@@ -87,7 +87,8 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - **Phase 0:** data and design. Done.
 - **v0.1 (built):** the waking loop. See `docs/build_log.md`.
 - **v0.2 (built):** stacking rooms, staff slots, power storage, ship status panel, assigning duties during revival, opening cutscene (placeholder), swappable sound and music, portrait tuning.
-- **v0.3:** art proof. Cel-shaded 3D ship, helm viewport, opening cutscene in 3D.
+- **v0.3 (built):** art proof. Cel-shaded 3D cutaway, helm viewport, 3D opening scenes.
+- **Next:** room upgrades (Mk I–III) and adjacency bonuses (pending Mat's OK), then remaining cutscene scenes in 3D.
 - **v0.4:** star map, travel, planet scans.
 - **v0.5:** off-duty crew life on the Humanaquarium engine.
 - **v0.6:** exposure and xenobiology.

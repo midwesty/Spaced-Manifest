@@ -117,15 +117,24 @@ function dialogue(lines, done, vars) {
     <div class="row"><button class="btn primary" id="dnext">Continue</button><button class="btn" id="dskip">Skip</button></div></div></div>`;
   const show = () => {
     const l = lines[i];
-    if (l.scene && l.scene !== scene) { scene = l.scene; $('#stage').innerHTML = sceneSVG(scene); }
+    if (l.scene && l.scene !== scene) {
+      scene = l.scene;
+      if (UI.sceneCtl) { UI.sceneCtl.dispose(); UI.sceneCtl = null; }
+      const st = $('#stage');
+      if ((scene === 'space' || scene === 'approach') && V3D.ok && !UI.settings.flat) {
+        st.innerHTML = `<div class="scene3d"><p class="sr-only">${scene === 'space' ? 'The Virgin Gale, a long industrial ship with a spinning habitat ring, drifts past a ringed orange gas giant.' : 'The ship turns toward a cluster of bright young stars beyond the gas giant.'}</p></div>`;
+        UI.sceneCtl = V3D.exterior(st.firstChild, scene);
+      } else st.innerHTML = sceneSVG(scene);
+    }
     if (l.sound) AUDIO.play(l.sound);
     if (l.who === 'CAM') AUDIO.play('cam');
     $('#dwho').textContent = l.who || '';
     $('#dline').textContent = l.text.replace(/\{(\w+)\}/g, (_, k) => (vars || {})[k] || '');
     $('#dnext').textContent = i === lines.length - 1 ? 'Begin' : 'Continue';
   };
-  $('#dnext').onclick = () => { i++; if (i >= lines.length) done(); else show(); };
-  $('#dskip').onclick = done;
+  const finish = () => { if (UI.sceneCtl) { UI.sceneCtl.dispose(); UI.sceneCtl = null; } done(); };
+  $('#dnext').onclick = () => { i++; if (i >= lines.length) finish(); else show(); };
+  $('#dskip').onclick = finish;
   show(); $('#dnext').focus();
 }
 /* Placeholder cutscene art, drawn in code. The v0.3 art pass replaces these with the 3D look. */
@@ -308,16 +317,37 @@ function viewShip(m) {
     }
   }
   svg += '</svg>';
-  const hc = SIM.hullCost();
-  m.innerHTML = `<h2 class="sr-only">Ship</h2>${statusPanel()}<div class="shipwrap">${svg}</div>
-   <p class="legend">Tap a room for details, or a dashed space to build. Dots show crew on duty there. Scroll sideways on small screens.</p>
+  const hc = SIM.hullCost(), use3d = V3D.ok && !UI.settings.flat;
+  m.innerHTML = `<h2 class="sr-only">Ship</h2>${statusPanel()}
+   ${use3d ? `<div id="ship3d" class="ship3d"></div>
+     <div class="row view-ctl" role="group" aria-label="Ship view controls"><button class="btn small" data-pan="-6" aria-label="Look toward the engines">◀</button><button class="btn small" data-pan="6" aria-label="Look toward the bow">▶</button>
+     <button class="btn small" data-zoom="1.2" aria-label="Zoom in">＋</button><button class="btn small" data-zoom="0.83" aria-label="Zoom out">－</button><button class="btn small" id="viewport">Look out the viewport</button></div>
+     <p class="legend">Drag sideways to move along the ship. Tap a room for details, or a dashed space to build. The same rooms are listed below.</p>` :
+   `<div class="shipwrap">${svg}</div>
+   <p class="legend">Tap a room for details, or a dashed space to build. Dots show crew on duty there. Scroll sideways on small screens.</p>`}
    <div class="row"><button class="btn" id="hull">Extend the hull (+4 sections per deck): ${hc.metals} metals, ${hc.parts} parts</button></div>
+   <h3 style="margin-top:14px">Empty space</h3><div class="list-rooms">${[0, 1, 2].flatMap(d => SIM.freeSpans(d).map(sp => `<button data-free="${d},${sp.x},${sp.w}"><strong>Build here</strong> <span class="muted">deck ${d + 1}, sections ${sp.x + 1}–${sp.x + sp.w} (${sp.w} wide)</span></button>`)).join('') || '<p class="muted">No free space. Extend the hull.</p>'}</div>
    <h3 style="margin-top:14px">All rooms</h3><div class="list-rooms">${S.rooms.map(r => {
      const def = D.room[r.type]; return `<button data-room="${r.uid}"><strong>${esc(def.label)}</strong> <span class="muted">deck ${r.deck + 1}</span><br>
      <span class="${r.built ? (r.cond < 30 ? 'bad' : 'muted') : 'warn'}" style="font-size:.85rem">${r.built ? (r.cond < 30 ? 'Broken' : 'Condition ' + Math.round(r.cond) + '%') : 'Under construction ' + Math.round(r.progress / (r.w * 6) * 100) + '%'}</span></button>`; }).join('')}</div>`;
   m.querySelectorAll('[data-room]').forEach(g => { g.onclick = () => openRoom(+g.dataset.room); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRoom(+g.dataset.room); } }; });
   m.querySelectorAll('[data-free]').forEach(g => { const [d, x, w] = g.dataset.free.split(',').map(Number); g.onclick = () => openBuild(d, x, w); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBuild(d, x, w); } }; });
   $('#hull').onclick = () => act(SIM.expandHull());
+  if (use3d) {
+    const host = $('#ship3d');
+    if (!UI.ship3d) UI.ship3d = V3D.shipView(host, { onRoom: openRoom, onFree: openBuild });
+    else UI.ship3d.attach(host);
+    if (UI.ship3d) UI.ship3d.update(S, SIM.D);
+    m.querySelectorAll('[data-pan]').forEach(b => b.onclick = () => UI.ship3d.panBy(+b.dataset.pan));
+    m.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => UI.ship3d.zoomBy(+b.dataset.zoom));
+    $('#viewport').onclick = openViewport;
+  }
+}
+function openViewport() {
+  const capt = S.captain && S.people[S.captain];
+  openSheet(`<h2>The viewport</h2><div id="vp"></div>
+    <p class="muted" style="font-size:.9rem">Through the glass: an orange gas giant with pale rings fills the view, and beyond it a cluster of young stars, amber, teal and white. Drag to look around.</p>`,
+    sh => { UI.vp = V3D.exterior(sh.querySelector('#vp'), 'helm', { figure: capt && capt.look }); });
 }
 const FLOWLABEL = { food: 'Food', water: 'Water', air: 'Air', power: 'Power', fuel: 'Fuel', research: 'Research', parts: 'Parts', metals: 'Metals' };
 function statusPanel() {
@@ -411,6 +441,7 @@ function viewMenu(m) {
   <section class="card"><h3>Settings</h3>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sbig"${st.big ? ' checked' : ''} style="width:22px;height:22px"> Larger text</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="scalm"${st.calm ? ' checked' : ''} style="width:22px;height:22px"> Reduce motion</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="sflat"${st.flat ? ' checked' : ''}${V3D.ok ? '' : ' disabled'} style="width:22px;height:22px"> Flat 2D graphics (faster on older phones)${V3D.ok ? '' : ' — this device has no 3D support'}</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spm"${st.pauseMenus ? ' checked' : ''} style="width:22px;height:22px"> Pause while a panel is open</label>
    <label class="field"><span>Music volume</span><input type="range" id="svm" min="0" max="1" step="0.05" value="${AUDIO.settings().music}"></label>
    <label class="field"><span>Sound effects volume</span><input type="range" id="svs" min="0" max="1" step="0.05" value="${AUDIO.settings().sfx}"></label>
@@ -428,6 +459,7 @@ function viewMenu(m) {
   $('#sbig').onchange = e => { st.big = e.target.checked; applySettings(); };
   $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); };
   $('#spm').onchange = e => { st.pauseMenus = e.target.checked; applySettings(); };
+  $('#sflat').onchange = e => { st.flat = e.target.checked; applySettings(); if (st.flat && UI.ship3d) { UI.ship3d.dispose(); UI.ship3d = null; } };
   $('#soff').onchange = e => { S.cfg.offlineMode = e.target.value; };
   const keepAudio = () => { UI.settings.audio = AUDIO.settings(); applySettings(); };
   $('#svm').oninput = e => { AUDIO.setVolume('music', +e.target.value); keepAudio(); };
@@ -473,6 +505,7 @@ function openSheet(html, wire) {
   (back.querySelector('#sheetbody button, #sheetbody select') || back.querySelector('#sheetclose')).focus();
 }
 function closeSheet(silent) {
+  if (UI.vp) { UI.vp.dispose(); UI.vp = null; }
   const b = $('#sheetback'); if (b) b.remove();
   const pf = UI.sheet && UI.sheet.prevFocus; UI.sheet = null;
   if (!silent) { renderAll(); if (pf && document.contains(pf)) pf.focus(); }

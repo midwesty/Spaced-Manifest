@@ -16,7 +16,8 @@ CHROME = shutil.which('google-chrome') or shutil.which('chromium')
 errors = []
 
 def play(p, name, vp, mobile):
-    b = p.chromium.launch(executable_path=CHROME) if CHROME else p.chromium.launch()
+    ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+    b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
     ctx = b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile)
     pg = ctx.new_page()
     pg.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
@@ -42,8 +43,9 @@ def no_overflow(pg, name, where):
 
 def steps(pg, name):
     pg.goto(URL); pg.wait_for_selector('#dnext')
-    pg.wait_for_timeout(1200); pg.screenshot(path=f'{SHOTS}/{name}_1_intro.png')
-    for _ in range(4): pg.click('#dnext')
+    pg.wait_for_timeout(2500); pg.screenshot(path=f'{SHOTS}/{name}_1_intro.png')
+    pg.click('#dnext'); pg.wait_for_timeout(2500); pg.screenshot(path=f'{SHOTS}/{name}_1a_approach.png')
+    for _ in range(3): pg.click('#dnext')
     pg.wait_for_timeout(2500); pg.screenshot(path=f'{SHOTS}/{name}_1b_podopen.png')
     pg.click('#dnext'); pg.wait_for_timeout(1200); pg.screenshot(path=f'{SHOTS}/{name}_1c_cam.png')
     if not pg.query_selector('#stage svg.scene'): errors.append(f'{name}: cutscene scene missing')
@@ -55,6 +57,12 @@ def steps(pg, name):
     pg.wait_for_selector('#top'); pg.wait_for_timeout(400)
     pg.screenshot(path=f'{SHOTS}/{name}_3_ship.png', full_page=True)
     if 'Ship status' not in pg.inner_text('#main'): errors.append(f'{name}: ship status panel missing')
+    if pg.evaluate('V3D.ok'):
+        if not pg.query_selector('#ship3d canvas'): errors.append(f'{name}: 3D ship view missing')
+        pg.wait_for_timeout(800); pg.locator('#ship3d').screenshot(path=f'{SHOTS}/{name}_3b_ship3d.png')
+        pg.click('#viewport'); pg.wait_for_selector('#vp canvas'); pg.wait_for_timeout(800)
+        pg.screenshot(path=f'{SHOTS}/{name}_3c_viewport.png'); pg.click('#sheetclose')
+    else: print(name, 'WebGL not available in this browser; 2D fallback used')
     # manifest: wake CAM's pick
     pg.click('[data-tab="manifest"]'); pg.click('.card.pick [data-wake]'); pg.wait_for_timeout(200)
     pg.screenshot(path=f'{SHOTS}/{name}_4_manifest.png')
@@ -86,7 +94,7 @@ def steps(pg, name):
     capt = pg.inner_text('#capt')
     if 'Mara' not in capt: errors.append(f'{name}: save did not restore ({capt})')
     # open a room sheet via keyboard
-    pg.click('[data-tab="ship"]'); pg.focus('.room-g[data-room]'); pg.keyboard.press('Enter'); pg.wait_for_selector('.sheet')
+    pg.click('[data-tab="ship"]'); pg.focus('.list-rooms button[data-room]'); pg.keyboard.press('Enter'); pg.wait_for_selector('.sheet')
     pg.screenshot(path=f'{SHOTS}/{name}_8_room.png')
 
 with sync_playwright() as p:

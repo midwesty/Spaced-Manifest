@@ -1,5 +1,15 @@
 # Build log
 
+## v0.3.0 — art proof: the 3D ship (Dec 6, 2026)
+- Ship tab is now a cel-shaded 3D dollhouse cutaway: three decks open at the front, rooms in department colors with props (grow beds, reactor core, cryo pods, bunks, tanks, crates, beds, shuttle), crew figures standing at their duty stations, reviving sleepers lying in the cryo bay, construction scaffolding with a progress bar, blinking red alarm on broken rooms, glowing engines.
+- Drag sideways to move along the ship, scroll/buttons to zoom, tap rooms or empty space. Buttons for panning and zooming so nobody needs to drag.
+- "Look out the viewport": the helm view (bridge frame, consoles, your captain at the helm) out to the ringed gas giant and the star cluster. Drag to look around. A text description is included.
+- Opening cutscene: the first two scenes (ship drifting past the gas giant, turning toward the cluster) are now real 3D. The cryo bay, pod and CAM scenes stay 2D placeholders for now.
+- New "Empty space" list with Build here buttons, so building works by keyboard and screen reader (the 3D view alone made that impossible).
+- "Flat 2D graphics" setting; phones without 3D support fall back to 2D automatically.
+- three.js 0.149 is included in js/vendor (MIT license), so nothing loads from outside sites.
+
+
 ## v0.2.0 — how the ship works (Dec 6, 2026)
 - Rooms stack: a second hydroponics bay, scrubber, reclaimer, reactor or aquaculture adds its automatic output.
 - Staff slots per room (from rooms.json). Extra people beyond the slots help at 25%.

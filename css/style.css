@@ -141,3 +141,10 @@ body.calm * { animation: none !important; transition: none !important; }
 input[type=range] { width: 100%; min-height: 44px; accent-color: var(--amber); }
 
 .flowicon svg { width: 16px; height: 16px; vertical-align: -3px; }
+
+/* 3D views */
+.ship3d { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #0b1120; min-height: 200px; }
+.view-ctl { margin-top: 8px; }
+.scene3d { width: 100%; max-width: 760px; }
+.scene3d canvas { border: 1px solid #2a2420; }
+#vp { margin: 8px 0; }
