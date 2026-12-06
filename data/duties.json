@@ -592,5 +592,27 @@
   "output": "AI efficiency; trust",
   "risk": "low",
   "exposure": "glassform:head:trace"
+ },
+ {
+  "id": "construct",
+  "label": "Construction",
+  "dept": "engineering",
+  "room": "anywhere",
+  "skill": "repair",
+  "shiftHours": 8,
+  "output": "builds rooms and hull sections",
+  "risk": "medium",
+  "exposure": ""
+ },
+ {
+  "id": "train",
+  "label": "Training",
+  "dept": "education",
+  "room": "anywhere",
+  "skill": "teaching",
+  "shiftHours": 6,
+  "output": "raises one chosen skill (groom your heir)",
+  "risk": "low",
+  "exposure": ""
  }
 ]

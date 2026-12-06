@@ -1,0 +1,92 @@
+"""Plays the real page in headless Chrome at phone and desktop size.
+Run from the repo root: python3 tests/browser.py
+Fails on any page error. Screenshots go to tests/shots/ for a person to look over."""
+import http.server, threading, os, sys, functools, shutil
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SHOTS = os.path.join(ROOT, 'tests', 'shots'); os.makedirs(SHOTS, exist_ok=True)
+Handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
+class Quiet(Handler.func):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=ROOT))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = f'http://127.0.0.1:{srv.server_address[1]}/index.html'
+CHROME = shutil.which('google-chrome') or shutil.which('chromium')
+errors = []
+
+def play(p, name, vp, mobile):
+    b = p.chromium.launch(executable_path=CHROME) if CHROME else p.chromium.launch()
+    ctx = b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile)
+    pg = ctx.new_page()
+    pg.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
+    pg.on('console', lambda m: m.type == 'error' and errors.append(f'{name} console: {m.text}'))
+    try:
+        steps(pg, name)
+    except Exception as e:
+        pg.screenshot(path=f'{SHOTS}/{name}_FAILED.png', full_page=True)
+        errors.append(f'{name}: step failed: ' + ' | '.join(l for l in str(e).splitlines()[:6] if 'waiting' in l or 'Timeout' in l or 'locator' in l))
+    b.close()
+
+def admin(pg, key):
+    """Open the menu and admin tools fresh, then press one admin button."""
+    pg.click('[data-tab="menu"]')
+    pg.evaluate("document.querySelector('#main details').open = true")
+    btn = pg.locator(f'[data-ad="{key}"]')
+    btn.scroll_into_view_if_needed()
+    btn.click()
+
+def no_overflow(pg, name, where):
+    w = pg.evaluate('[document.documentElement.clientWidth, document.documentElement.scrollWidth]')
+    if w[1] > w[0] + 1: errors.append(f'{name}: page wider than screen on {where} ({w[1]} > {w[0]})')
+
+def steps(pg, name):
+    pg.goto(URL); pg.wait_for_selector('#dnext')
+    pg.screenshot(path=f'{SHOTS}/{name}_1_intro.png')
+    pg.click('#dskip')
+    pg.wait_for_selector('#cfirst'); pg.fill('#cfirst', 'Mara'); pg.fill('#clast', 'Vey')
+    pg.click('[data-bg="engineer"]'); pg.click('#rlooks')
+    pg.screenshot(path=f'{SHOTS}/{name}_2_creator.png', full_page=True)
+    pg.click('#cdone'); pg.wait_for_selector('#dnext'); pg.click('#dskip')
+    pg.wait_for_selector('#top'); pg.wait_for_timeout(400)
+    pg.screenshot(path=f'{SHOTS}/{name}_3_ship.png', full_page=True)
+    # manifest: wake CAM's pick
+    pg.click('[data-tab="manifest"]'); pg.click('.card.pick [data-wake]'); pg.wait_for_timeout(200)
+    pg.screenshot(path=f'{SHOTS}/{name}_4_manifest.png')
+    # build a med bay in the first free space
+    pg.click('[data-tab="ship"]'); pg.click('[data-free]'); pg.wait_for_selector('.sheet')
+    pg.click('[data-b="medbay"]'); pg.wait_for_timeout(200)
+    # captain to construction
+    pg.click('[data-tab="crew"]'); pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pduty')
+    pg.select_option('#pduty', 'construct'); pg.keyboard.press('Escape')
+    # fast-forward with admin tools, then the crew view
+    admin(pg, 'week'); admin(pg, 'week')
+    pg.click('[data-tab="crew"]'); pg.wait_for_timeout(200)
+    pg.screenshot(path=f'{SHOTS}/{name}_5_crew.png', full_page=True); no_overflow(pg, name, 'crew')
+    # mission: orbital scan with the captain + someone else
+    pg.click('[data-tab="missions"]')
+    ids = pg.eval_on_selector_all('[data-tm]', 'els => els.map(e => e.dataset.tm)')
+    for tid in ids[:1]:
+        pg.locator(f'[data-tm="{tid}"]').check(); pg.wait_for_timeout(100)
+    pg.screenshot(path=f'{SHOTS}/{name}_6_missions.png', full_page=True)
+    pg.click('#mgo'); pg.wait_for_timeout(200)
+    admin(pg, 'day')
+    pg.click('[data-tab="log"]'); pg.wait_for_timeout(200)
+    pg.screenshot(path=f'{SHOTS}/{name}_7_log.png'); no_overflow(pg, name, 'log')
+    # speed buttons and a real-time tick
+    pg.click('[data-speed="8"]'); pg.wait_for_timeout(1200)
+    # reload: autosave restores the game
+    pg.click('[data-tab="menu"]'); pg.click('#msave'); pg.wait_for_timeout(300)
+    pg.reload(); pg.wait_for_selector('#top')
+    capt = pg.inner_text('#capt')
+    if 'Mara' not in capt: errors.append(f'{name}: save did not restore ({capt})')
+    # open a room sheet via keyboard
+    pg.click('[data-tab="ship"]'); pg.focus('.room-g[data-room]'); pg.keyboard.press('Enter'); pg.wait_for_selector('.sheet')
+    pg.screenshot(path=f'{SHOTS}/{name}_8_room.png')
+
+with sync_playwright() as p:
+    play(p, 'phone', {'width': 390, 'height': 844}, True)
+    play(p, 'desktop', {'width': 1280, 'height': 860}, False)
+srv.shutdown()
+for e in errors: print('ERROR', e)
+print('BROWSER OK' if not errors else f'{len(errors)} browser errors'); sys.exit(1 if errors else 0)

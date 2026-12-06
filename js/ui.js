@@ -1,0 +1,485 @@
+/* SPACED: Manifest — interface (v0.1). Reads/writes the simulation only through SIM's actions. */
+(function () {
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('#app'), live = $('#live');
+const FILES = { rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+  config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json' };
+const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
+let D, S;
+
+/* ---------- boot ---------- */
+async function boot() {
+  try {
+    const d = {};
+    await Promise.all(Object.entries(FILES).map(async ([k, f]) => { const r = await fetch('data/' + f); if (!r.ok) throw new Error(f); d[k] = await r.json(); }));
+    SIM.setData(d); D = d;
+  } catch (e) { app.innerHTML = '<p class="loading">Could not load game data (' + esc(e.message) + '). If you opened the file directly, use the GitHub Pages link instead.</p>'; return; }
+  try { Object.assign(UI.settings, JSON.parse(localStorage.getItem('spaced-manifest-settings') || '{}')); } catch (e) {}
+  applySettings();
+  SIM.on(ev => { if (ev.type === 'log' && (ev.kind === 'cam' || ev.kind === 'alert')) announce(ev.text); });
+  const saved = await STORE.loadAuto();
+  app.removeAttribute('aria-busy');
+  if (saved && saved.json) {
+    SIM.load(saved.json); S = SIM.S;
+    if (!S.captain && !S.over) return startIntro();
+    const away = S.lastReal ? Date.now() - S.lastReal : 0;
+    const summary = SIM.catchUp(away);
+    renderGame();
+    if (summary) toast('While you were away: ' + summary, 7000);
+  } else startIntro();
+  setInterval(tick, 250);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  window.addEventListener('pagehide', save);
+}
+function applySettings() {
+  document.body.classList.toggle('big', !!UI.settings.big);
+  document.body.classList.toggle('calm', !!UI.settings.calm);
+  try { localStorage.setItem('spaced-manifest-settings', JSON.stringify(UI.settings)); } catch (e) {}
+}
+function announce(t) { const p = document.createElement('p'); p.textContent = t; live.appendChild(p); while (live.childNodes.length > 5) live.removeChild(live.firstChild); }
+function toast(t, ms) {
+  let el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = t; clearTimeout(UI.toastT); UI.toastT = setTimeout(() => el.remove(), ms || 3500);
+}
+async function save() {
+  if (!S || !S.captain) return;
+  S.lastReal = Date.now();
+  await STORE.autosave(SIM.serialize(), Math.floor(S.t / SIM.DAY));
+}
+
+/* ---------- art: portraits and icons ---------- */
+function portrait(look, size, dead) {
+  look = look || {}; const s = size || 64;
+  const hair = {
+    buzz: '<path d="M18 26 Q32 10 46 26 L46 22 Q32 6 18 22Z"/>',
+    short: '<path d="M16 30 Q14 10 32 9 Q50 10 48 30 Q44 18 32 18 Q20 18 16 30Z"/>',
+    long: '<path d="M14 50 Q10 10 32 9 Q54 10 50 50 L46 50 Q46 22 32 18 Q18 22 18 50Z"/>',
+    bun: '<circle cx="32" cy="8" r="7"/><path d="M17 28 Q16 11 32 11 Q48 11 47 28 Q42 18 32 18 Q22 18 17 28Z"/>',
+    crest: '<path d="M27 4 L37 4 L36 24 L28 24Z"/>', bald: '',
+  }[look.hairStyle] || '';
+  return `<svg class="portrait" viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true">
+<rect width="64" height="64" fill="#0b1120"/>
+<path d="M8 64 Q10 46 32 44 Q54 46 56 64Z" fill="${esc(look.suit || '#6e7a6a')}" stroke="#06070a" stroke-width="2"/>
+<rect x="27" y="36" width="10" height="10" fill="${esc(look.skin || '#c98d63')}" stroke="#06070a" stroke-width="2"/>
+<ellipse cx="32" cy="27" rx="14" ry="16" fill="${esc(look.skin || '#c98d63')}" stroke="#06070a" stroke-width="2"/>
+<g fill="${esc(look.hair || '#1c1a17')}" stroke="#06070a" stroke-width="1.5">${hair}</g>
+<circle cx="26.5" cy="28" r="1.8" fill="#06070a"/><circle cx="37.5" cy="28" r="1.8" fill="#06070a"/>
+<path d="M27 36 Q32 38 37 36" stroke="#06070a" stroke-width="1.6" fill="none"/>
+${dead ? '<path d="M6 6 L58 58" stroke="#ff6b4a" stroke-width="3"/>' : ''}</svg>`;
+}
+const ICON = {
+  food: '<rect x="3" y="3" width="10" height="10" rx="2" fill="#8fd18a"/>',
+  water: '<path d="M8 1 Q14 9 8 15 Q2 9 8 1Z" fill="#4fc2b2"/>',
+  air: '<circle cx="8" cy="8" r="6" fill="none" stroke="#d9e8f0" stroke-width="2.5"/>',
+  fuel: '<path d="M3 14 L8 2 L13 14Z" fill="#f0a63a"/>',
+  metals: '<path d="M2 6 L8 2 L14 6 L14 12 L8 15 L2 12Z" fill="#9aa3a8"/>',
+  parts: '<path d="M8 1 L10 5 L15 6 L11 9 L12 15 L8 12 L4 15 L5 9 L1 6 L6 5Z" fill="#c8a46a"/>',
+  medicine: '<path d="M6 1 H10 V6 H15 V10 H10 V15 H6 V10 H1 V6 H6Z" fill="#ff6b4a"/>',
+  research: '<path d="M8 1 L15 8 L8 15 L1 8Z" fill="#b48ad8"/>',
+  power: '<path d="M9 1 L3 9 H8 L6 15 L13 6 H8Z" fill="#ffd24a"/>',
+  people: '<circle cx="8" cy="5" r="3.5" fill="#f1e6d0"/><path d="M2 15 Q8 6 14 15Z" fill="#f1e6d0"/>',
+  trust: '<circle cx="8" cy="8" r="6.5" fill="none" stroke="#4fc2b2" stroke-width="2"/><circle cx="8" cy="8" r="2.5" fill="#4fc2b2"/>',
+};
+const icon = k => `<svg viewBox="0 0 16 16" aria-hidden="true">${ICON[k] || ''}</svg>`;
+const TABICON = {
+  ship: '<path d="M2 12 Q12 4 22 12 Q12 20 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
+  crew: '<circle cx="8" cy="8" r="3" fill="currentColor"/><circle cx="16" cy="8" r="3" fill="currentColor"/><path d="M2 20 Q8 11 14 20M10 20 Q16 11 22 20" stroke="currentColor" stroke-width="2" fill="none"/>',
+  manifest: '<rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8 H16 M8 12 H16 M8 16 H13" stroke="currentColor" stroke-width="2"/>',
+  missions: '<path d="M4 20 L12 3 L20 20 L12 15Z" fill="none" stroke="currentColor" stroke-width="2"/>',
+  log: '<path d="M5 5 H19 M5 10 H19 M5 15 H19 M5 20 H13" stroke="currentColor" stroke-width="2"/>',
+  menu: '<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>',
+};
+const DEPTCOL = { command: '#c98a2e', helm: '#d9a85a', flight: '#b5562b', engineering: '#7d6a4a', life_support: '#4f8a84', agriculture: '#6e8a4a',
+  husbandry: '#8a6e4a', medical: '#a8504a', science: '#6a5a8a', fabrication: '#7a7a6a', logistics: '#5a6a7a', galley: '#a8783a',
+  security: '#5a4a4a', education: '#4a6a8a', comms: '#3a7a8a', eva: '#6a6a6a', culture: '#8a5a7a' };
+
+/* ---------- intro + creator ---------- */
+function startIntro() {
+  if (!SIM.S || !SIM.S.order) SIM.newGame((Date.now() % 2147483647) >>> 0);
+  S = SIM.S;
+  dialogue(D.story.opening, () => creator());
+}
+function dialogue(lines, done, vars) {
+  let i = 0;
+  app.innerHTML = `<div class="intro"><div class="dialog-box" role="region" aria-label="Story">
+    <div class="who" id="dwho"></div><p class="line" id="dline" aria-live="polite"></p>
+    <div class="row"><button class="btn primary" id="dnext">Continue</button><button class="btn" id="dskip">Skip</button></div></div></div>`;
+  const show = () => {
+    const l = lines[i];
+    $('#dwho').textContent = l.who || '';
+    $('#dline').textContent = l.text.replace(/\{(\w+)\}/g, (_, k) => (vars || {})[k] || '');
+    $('#dnext').textContent = i === lines.length - 1 ? 'Begin' : 'Continue';
+  };
+  $('#dnext').onclick = () => { i++; if (i >= lines.length) done(); else show(); };
+  $('#dskip').onclick = done;
+  show(); $('#dnext').focus();
+}
+const STATS6 = ['might', 'agility', 'wit', 'grit', 'tech', 'presence'];
+function creator() {
+  const L = D.story.looks, pick = a => a[Math.floor(Math.random() * a.length)];
+  const c = { first: '', last: '', gender: 'woman', attraction: 'both', age: 35, background: 'officer',
+    stats: { might: 2, agility: 2, wit: 2, grit: 2, tech: 2, presence: 2 },
+    look: { skin: pick(L.skin), hair: pick(L.hair), hairStyle: pick(L.hairStyle), suit: pick(L.suit) } };
+  const POINTS = 6, spent = () => STATS6.reduce((a, k) => a + c.stats[k], 0) - 12;
+  const randLooks = () => { c.look = { skin: pick(L.skin), hair: pick(L.hair), hairStyle: pick(L.hairStyle), suit: pick(L.suit) }; };
+  const randStats = () => { for (const k of STATS6) c.stats[k] = 2; for (let n = 0; n < POINTS; n++) { const k = pick(STATS6.filter(s => c.stats[s] < 6)); c.stats[k]++; } };
+  const sw = (key, list) => `<div class="swatches" role="radiogroup" aria-label="${key}">${list.map((col, i) =>
+    `<button type="button" class="swatch" role="radio" aria-checked="${c.look[key] === col}" aria-label="${key} option ${i + 1}" data-k="${key}" data-v="${col}" style="background:${col}"></button>`).join('')}</div>`;
+  const draw = () => {
+    const left = POINTS - spent();
+    app.innerHTML = `<div class="creator"><h1>Captain's record</h1><p class="muted">CAM recovered fragments. Fill in the rest. You can change your mind until you confirm.</p>
+    <div class="creator-grid"><div class="creator-preview card"><div style="display:flex;justify-content:center">${portrait(c.look, 160)}</div>
+      <p style="text-align:center;margin:.5em 0 0"><strong>${esc((c.first + ' ' + c.last).trim() || 'Unnamed')}</strong><br><span class="muted">${esc(D.story.backgrounds.find(b => b.id === c.background).label)}</span></p></div>
+    <div>
+     <section class="card"><h2>Name</h2>
+      <div class="row" style="flex-wrap:nowrap"><label class="field" style="flex:1"><span>First name</span><input type="text" id="cfirst" maxlength="20" value="${esc(c.first)}"></label>
+      <label class="field" style="flex:1"><span>Last name</span><input type="text" id="clast" maxlength="20" value="${esc(c.last)}"></label></div>
+      <div class="row" style="flex-wrap:nowrap"><label class="field" style="flex:1"><span>Gender</span><select id="cgender"><option value="woman"${c.gender === 'woman' ? ' selected' : ''}>Woman</option><option value="man"${c.gender === 'man' ? ' selected' : ''}>Man</option></select></label>
+      <label class="field" style="flex:1"><span>Attracted to</span><select id="cattr">${['men', 'women', 'both'].map(v => `<option value="${v}"${c.attraction === v ? ' selected' : ''}>${v[0].toUpperCase() + v.slice(1)}</option>`).join('')}</select></label>
+      <label class="field" style="flex:1"><span>Age</span><input type="number" id="cage" min="21" max="70" value="${c.age}"></label></div></section>
+     <section class="card"><h2>Appearance</h2><button class="btn small" id="rlooks">Randomize looks</button>
+      <h3 style="margin-top:10px">Skin</h3>${sw('skin', L.skin)}<h3 style="margin-top:10px">Hair color</h3>${sw('hair', L.hair)}
+      <label class="field"><span>Hair style</span><select id="chs">${L.hairStyle.map(h => `<option${c.look.hairStyle === h ? ' selected' : ''}>${h}</option>`).join('')}</select></label>
+      <h3>Suit color</h3>${sw('suit', L.suit)}</section>
+     <section class="card"><h2>Background</h2><div class="bgcards" role="radiogroup" aria-label="Background">${D.story.backgrounds.map(b =>
+       `<button type="button" class="bgcard" role="radio" aria-checked="${c.background === b.id}" data-bg="${b.id}"><strong>${esc(b.label)}</strong><br><span class="muted" style="font-size:.85rem">${esc(b.about)}</span></button>`).join('')}</div></section>
+     <section class="card"><h2>Stats</h2><p class="muted" style="margin:0 0 6px">Points left: <strong id="pleft">${left}</strong>. Each stat runs 1–6.</p>
+      <button class="btn small" id="rstats">Randomize stats</button>
+      ${STATS6.map(k => { const st = D.stats.find(x => x.id === k); return `<div class="stat-row"><span><strong>${st.label}</strong> <span class="muted" style="font-size:.85rem">${esc(st.about)}</span></span>
+        <button class="btn small" data-dec="${k}" aria-label="Lower ${st.label}"${c.stats[k] <= 1 ? ' disabled' : ''}>−</button><output aria-live="polite" aria-label="${st.label}">${c.stats[k]}</output>
+        <button class="btn small" data-inc="${k}" aria-label="Raise ${st.label}"${c.stats[k] >= 6 || left <= 0 ? ' disabled' : ''}>+</button></div>`; }).join('')}</section>
+     <div class="row" style="margin:12px 0 40px"><button class="btn primary" id="cdone">Confirm and take command</button><span id="cerr" class="warn" role="alert"></span></div>
+    </div></div></div>`;
+    const keep = () => { c.first = $('#cfirst').value.trim(); c.last = $('#clast').value.trim(); c.gender = $('#cgender').value; c.attraction = $('#cattr').value; c.age = Math.max(21, Math.min(70, +$('#cage').value || 35)); c.look.hairStyle = $('#chs').value; };
+    app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { keep(); c.look[b.dataset.k] = b.dataset.v; draw(); focusSel(`[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`); });
+    app.querySelectorAll('[data-bg]').forEach(b => b.onclick = () => { keep(); c.background = b.dataset.bg; draw(); focusSel(`[data-bg="${b.dataset.bg}"]`); });
+    app.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => { keep(); const k = b.dataset.inc; if (c.stats[k] < 6 && spent() < POINTS) c.stats[k]++; draw(); focusSel(`[data-inc="${k}"]`); });
+    app.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { keep(); const k = b.dataset.dec; if (c.stats[k] > 1) c.stats[k]--; draw(); focusSel(`[data-dec="${k}"]`); });
+    $('#rlooks').onclick = () => { keep(); randLooks(); draw(); focusSel('#rlooks'); };
+    $('#rstats').onclick = () => { keep(); randStats(); draw(); focusSel('#rstats'); };
+    $('#chs').onchange = () => { keep(); draw(); focusSel('#chs'); };
+    ['#cfirst', '#clast'].forEach(s => $(s).oninput = () => { keep(); });
+    $('#cdone').onclick = () => {
+      keep();
+      if (!c.first) { $('#cerr').textContent = 'Give your captain a first name.'; $('#cfirst').focus(); return; }
+      if (spent() < POINTS) { $('#cerr').textContent = 'Spend all your stat points (' + (POINTS - spent()) + ' left).'; return; }
+      SIM.createCaptain(c); S = SIM.S;
+      SIM.S.log.push({ t: S.t, text: 'Captain ' + SIM.fullName(S.people.CAPT) + ' takes command of The Virgin Gale.', kind: 'good' });
+      dialogue(D.story.briefing, () => { renderGame(); save(); }, { name: c.last || c.first });
+    };
+  };
+  randStats(); draw(); $('#cfirst').focus();
+}
+function focusSel(sel) { const el = app.querySelector(sel); if (el) el.focus(); }
+
+/* ---------- game shell ---------- */
+function renderGame() {
+  S = SIM.S;
+  const tabs = [['ship', 'Ship'], ['crew', 'Crew'], ['manifest', 'Manifest'], ['missions', 'Missions'], ['log', 'Log'], ['menu', 'Menu']];
+  app.innerHTML = `<div class="shell"><header class="top" id="top"></header><div class="cambar" id="cambar"></div>
+   <main id="main" tabindex="-1"></main>
+   <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}</button>`).join('')}</nav></div>`;
+  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { UI.tab = b.dataset.tab; app.querySelectorAll('[data-tab]').forEach(x => { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); renderMain(); $('#main').focus(); });
+  renderTop(); renderCam(); renderMain();
+}
+function clockText() {
+  const d = Math.floor(S.t / SIM.DAY) + 1, m = S.t % SIM.DAY;
+  return 'Day ' + d + ' · ' + String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+}
+function trustLevel() { const L = D.config.aiTrust.levels; let l = L[0]; for (const x of L) if (S.trust >= x.min) l = x; return l; }
+function resChips() {
+  const n = SIM.awake().length, foodDays = S.res.food / Math.max(1, n), waterDays = S.res.water / Math.max(1, n * 0.6);
+  const chip = (k, label, val, low, extra) => `<span class="chip${low ? ' low' : ''}" role="listitem">${icon(k)}<span>${label} <strong>${val}</strong>${extra || ''}${low ? '<span class="sr-only"> (low)</span>' : ''}</span></span>`;
+  return chip('people', 'Awake', n + '/' + SIM.beds(), false) +
+    chip('food', 'Food', Math.round(S.res.food), foodDays < 7, ' <span class="muted">(' + Math.floor(foodDays) + 'd)</span>') +
+    chip('water', 'Water', Math.round(S.res.water), waterDays < 10) +
+    chip('air', 'Air', Math.round(S.res.air) + '%', S.res.air < 40) +
+    chip('power', 'Power', Math.round(S.power.gen) + '/' + Math.round(S.power.use), S.power.short) +
+    chip('fuel', 'Fuel', Math.round(S.res.fuel), S.res.fuel < 8) +
+    chip('metals', 'Metals', Math.round(S.res.metals), false) +
+    chip('parts', 'Parts', Math.round(S.res.parts), S.res.parts < 5) +
+    chip('medicine', 'Medicine', Math.round(S.res.medicine), S.res.medicine < 3) +
+    chip('research', 'Research', Math.round(S.res.research), false) +
+    chip('trust', 'CAM trust', Math.round(S.trust), false, ' <span class="muted">' + trustLevel().label + '</span>');
+}
+function captText() { const c = S.captain && S.people[S.captain]; return '· Captain ' + (c ? SIM.fullName(c) : 'none') + (S.acting ? ' (away; ' + SIM.fullName(S.people[S.acting]) + ' has the bridge)' : ''); }
+function renderTop() {
+  const top = $('#top'); if (!top) return;
+  top.innerHTML = `<div class="line1"><div><span class="clock" id="clk">${clockText()}</span> <span class="muted" style="font-size:.85rem" id="capt">${esc(captText())}</span></div>
+    <div class="speeds" role="group" aria-label="Game speed">${[0, 1, 2, 4, 8].map(v => `<button data-speed="${v}" aria-pressed="${v === 0 ? UI.paused : !UI.paused && UI.speed === v}" aria-label="${v === 0 ? 'Pause' : 'Speed ' + v + 'x'}">${v === 0 ? '❚❚' : v + '×'}</button>`).join('')}</div></div>
+    <div class="resbar" id="resbar" role="list" aria-label="Ship resources">${resChips()}</div>`;
+  top.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => {
+    const v = +b.dataset.speed; if (v === 0) UI.paused = !UI.paused; else { UI.speed = v; UI.paused = false; }
+    top.querySelectorAll('[data-speed]').forEach(x => { const xv = +x.dataset.speed; x.setAttribute('aria-pressed', String(xv === 0 ? UI.paused : !UI.paused && UI.speed === xv)); });
+  });
+}
+function updateTop() {
+  const c = $('#clk'); if (!c) return renderTop();
+  c.textContent = clockText(); $('#capt').textContent = captText(); $('#resbar').innerHTML = resChips();
+}
+function renderCam() {
+  const el = $('#cambar'); if (!el) return;
+  const last = [...S.log].reverse().find(l => l.kind === 'cam' || l.kind === 'alert');
+  const sg = S.suggestion && S.people[S.suggestion.id];
+  el.innerHTML = `<span class="tag" aria-hidden="true">CAM</span><div style="flex:1"><div class="${last && last.kind === 'alert' ? 'bad' : ''}">${esc(last ? last.text : 'Standing by, Captain.')}</div>
+    ${sg ? `<div class="muted" style="font-size:.85rem">Suggests waking <button class="btn small" id="sgbtn" style="min-height:30px">${esc(nameFor(sg))}</button> — ${esc(S.suggestion.reason)}</div>` : ''}</div>`;
+  const b = $('#sgbtn'); if (b) b.onclick = () => openPerson(sg.id);
+}
+
+/* ---------- file visibility (CAM trust) ---------- */
+function vis(p) { return p.id === 'CAPT' || p.state !== 'asleep' ? 999 : p.fileIntegrity + S.trust * 0.6; }
+const CORRUPT = '<span class="corrupt" aria-label="corrupted">▒▒▒▒▒</span>';
+function nameFor(p) { return SIM.fullName(p); }
+
+/* ---------- main views ---------- */
+function renderMain() {
+  const m = $('#main'); if (!m) return;
+  if (S.over) { m.innerHTML = `<div class="over"><h1>The Virgin Gale drifts on, silent.</h1><p class="muted">No one is left awake or asleep.</p><button class="btn primary" id="again">Start over</button></div>`; $('#again').onclick = newGameConfirm; return; }
+  ({ ship: viewShip, crew: viewCrew, manifest: viewManifest, missions: viewMissions, log: viewLog, menu: viewMenu })[UI.tab](m);
+}
+const CELL = 58, DECKH = 74, PADX = 30, PADY = 26;
+function viewShip(m) {
+  const W = S.cols * CELL + PADX * 2, H = SIM.DECKS * DECKH + PADY * 2;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Side cutaway of The Virgin Gale. The same rooms are listed below.">
+   <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#2a2420"/><line x1="0" y1="0" x2="0" y2="8" stroke="#f0a63a" stroke-width="2" opacity=".5"/></pattern></defs>
+   <rect x="6" y="6" width="${W - 12}" height="${H - 12}" rx="${H / 2.6}" fill="#3a3a34" stroke="#06070a" stroke-width="4"/>
+   <rect x="${PADX - 6}" y="${PADY - 6}" width="${W - PADX * 2 + 12}" height="${H - PADY * 2 + 12}" fill="#1d1b19"/>`;
+  for (let d = 0; d < SIM.DECKS; d++) {
+    const y = PADY + d * DECKH;
+    for (const sp of SIM.freeSpans(d)) svg += `<g class="room-g" tabindex="0" role="button" aria-label="Empty space, deck ${d + 1}, ${sp.w} sections. Build here." data-free="${d},${sp.x},${sp.w}">
+      <rect x="${PADX + sp.x * CELL + 3}" y="${y + 4}" width="${sp.w * CELL - 6}" height="${DECKH - 8}" rx="6" fill="none" stroke="#6d6253" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="${PADX + (sp.x + sp.w / 2) * CELL}" y="${y + DECKH / 2 + 5}" text-anchor="middle" fill="#8f8270" font-size="14">+ build</text></g>`;
+    for (const r of S.rooms.filter(r => r.deck === d)) {
+      const def = D.room[r.type], x = PADX + r.x * CELL + 3, col = DEPTCOL[def.dept] || '#666';
+      const staff = SIM.working().filter(p => p.duty && D.duties.find(du => du.id === p.duty && du.room === r.type)).length;
+      const broken = r.built && r.cond < 30;
+      svg += `<g class="room-g" tabindex="0" role="button" data-room="${r.uid}" aria-label="${esc(def.label)}${r.built ? '' : ', under construction'}${broken ? ', broken' : ''}">
+        <rect class="room" x="${x}" y="${y + 4}" width="${r.w * CELL - 6}" height="${DECKH - 8}" rx="6" fill="${r.built ? col : 'url(#hatch)'}" stroke="${broken ? '#ff6b4a' : '#06070a'}" stroke-width="${broken ? 4 : 3}"/>
+        <rect x="${x + 6}" y="${y + 10}" width="${r.w * CELL - 18}" height="5" rx="2" fill="#f0a63a" opacity="${r.built ? .8 : .3}"/>
+        <text x="${x + 8}" y="${y + 34}" fill="#f1e6d0" font-size="13" font-weight="600">${esc(def.label)}</text>
+        <text x="${x + 8}" y="${y + 52}" fill="#f1e6d0" font-size="11" opacity=".8">${r.built ? (broken ? '⚠ broken' : staff ? '● '.repeat(Math.min(staff, 6)).trim() : '') : 'building ' + Math.round(r.progress / (r.w * 6) * 100) + '%'}</text></g>`;
+    }
+  }
+  svg += '</svg>';
+  const hc = SIM.hullCost();
+  m.innerHTML = `<h2 class="sr-only">Ship</h2><div class="shipwrap">${svg}</div>
+   <p class="legend">Tap a room for details, or a dashed space to build. Dots show crew on duty there. Scroll sideways on small screens.</p>
+   <div class="row"><button class="btn" id="hull">Extend the hull (+4 sections per deck): ${hc.metals} metals, ${hc.parts} parts</button></div>
+   <h3 style="margin-top:14px">All rooms</h3><div class="list-rooms">${S.rooms.map(r => {
+     const def = D.room[r.type]; return `<button data-room="${r.uid}"><strong>${esc(def.label)}</strong> <span class="muted">deck ${r.deck + 1}</span><br>
+     <span class="${r.built ? (r.cond < 30 ? 'bad' : 'muted') : 'warn'}" style="font-size:.85rem">${r.built ? (r.cond < 30 ? 'Broken' : 'Condition ' + Math.round(r.cond) + '%') : 'Under construction ' + Math.round(r.progress / (r.w * 6) * 100) + '%'}</span></button>`; }).join('')}</div>`;
+  m.querySelectorAll('[data-room]').forEach(g => { g.onclick = () => openRoom(+g.dataset.room); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRoom(+g.dataset.room); } }; });
+  m.querySelectorAll('[data-free]').forEach(g => { const [d, x, w] = g.dataset.free.split(',').map(Number); g.onclick = () => openBuild(d, x, w); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBuild(d, x, w); } }; });
+  $('#hull').onclick = () => act(SIM.expandHull());
+}
+function bar(v, label) { const c = v < 30 ? ' low' : v < 60 ? ' mid' : ''; return `<div class="bar${c}" role="img" aria-label="${label} ${Math.round(v)} percent"><i style="width:${Math.max(0, Math.min(100, v))}%"></i></div>`; }
+function roleBadges(p) {
+  return (p.isCaptain ? '<span class="badge capt">Captain' + (p.line > 1 ? ' #' + p.line : '') + '</span>' : '') + (S.heir === p.id ? '<span class="badge heir">Heir</span>' : '') + (S.acting === p.id ? '<span class="badge heir">Acting captain</span>' : '');
+}
+function stateText(p) { return { active: 'On their feet', reviving: 'Reviving (' + Math.max(0, Math.ceil(p.reviveLeft)) + 'd)', mission: 'Away on a mission', asleep: 'In cryo', dead: 'Dead' }[p.state]; }
+function viewCrew(m) {
+  const people = S.order.map(id => S.people[id]).filter(p => p.state !== 'asleep');
+  m.innerHTML = `<h2>Crew <span class="muted" style="font-size:.9rem">${SIM.awake().length} awake · ${SIM.beds()} bunks</span></h2>
+   <div class="people">${people.map(p => {
+     const duty = p.duty ? D.duties.find(d => d.id === p.duty) : null;
+     return `<article class="card person"${p.state === 'dead' ? ' style="opacity:.6"' : ''}>${portrait(p.look, 64, p.state === 'dead')}<div>
+      <h3 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h3>
+      <div class="muted" style="font-size:.85rem">${esc(p.earthProfession)} · ${stateText(p)}</div>
+      ${p.state !== 'dead' ? `<div class="kv" style="margin:6px 0"><span>Health</span>${bar(p.health, 'Health')}<span>Morale</span>${bar(p.morale, 'Morale')}</div>
+      <div style="font-size:.88rem">${duty ? 'Duty: <strong>' + esc(duty.label) + '</strong>' + (p.duty === 'train' ? ' (' + esc(D.skills.find(s => s.id === p.trainSkill).label) + ')' : '') + (SIM.isOffRole(p, p.duty) && p.duty !== 'train' ? ' <span class="warn">(untrained)</span>' : '') : (p.state === 'active' ? '<span class="warn">No duty assigned</span>' : '')}</div>` : `<div class="muted">${esc(p.cause || '')}</div>`}
+      <button class="btn small" data-person="${p.id}" style="margin-top:6px">${p.state === 'active' ? 'Assign / details' : 'Details'}</button></div></article>`; }).join('')}</div>`;
+  m.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
+}
+function viewManifest(m) {
+  const f = UI.mfilter || 'all';
+  let list = SIM.sleepers();
+  if (f === 'failing') list = list.filter(p => p.podCondition < 50);
+  list.sort((a, b) => (S.suggestion && b.id === S.suggestion.id) - (S.suggestion && a.id === S.suggestion.id) || a.podCondition - b.podCondition);
+  m.innerHTML = `<h2>Manifest <span class="muted" style="font-size:.9rem">${SIM.sleepers().length} asleep</span></h2>
+   <div class="row" role="group" aria-label="Filter"><button class="btn small" data-f="all" aria-pressed="${f === 'all'}">All</button><button class="btn small" data-f="failing" aria-pressed="${f === 'failing'}">Failing pods</button></div>
+   <p class="muted" style="font-size:.85rem">Waking costs 3 food and ${SIM.hasRoom('medbay') ? 2 : 3} medicine${SIM.hasRoom('medbay') ? '' : ' (2 with a med bay, and revival is gentler)'}. Corrupted fields recover as CAM's trust grows.</p>
+   <div class="people">${list.map(p => {
+     const v = vis(p), why = SIM.canWake(p.id), pick = S.suggestion && S.suggestion.id === p.id;
+     return `<article class="card person${pick ? ' pick' : ''}">${v >= 40 ? portrait(p.look, 64) : '<svg class="portrait" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect width="64" height="64" fill="#0b1120"/><text x="32" y="40" fill="#6d6253" font-size="24" text-anchor="middle">?</text></svg>'}<div>
+       <h3 style="margin:0">${esc(nameFor(p))}${pick ? ' <span class="badge heir">CAM suggests</span>' : ''}</h3>
+       <div class="muted" style="font-size:.85rem">Pod ${esc(p.pod)} · ${v >= 40 ? esc(p.earthProfession) : CORRUPT}</div>
+       <div class="kv" style="margin:6px 0"><span>Pod</span>${bar(p.podCondition, 'Pod condition')}</div>
+       <div style="font-size:.85rem">${v >= 60 ? Object.entries(p.skills).filter(([, l]) => l > 0).map(([k, l]) => esc(D.skills.find(s => s.id === k).label) + ' ' + l).join(' · ') : 'Skills: ' + CORRUPT}</div>
+       <div class="row" style="margin-top:6px"><button class="btn small primary" data-wake="${p.id}"${why ? ' aria-disabled="true" title="' + esc(why) + '"' : ''}>Wake</button><button class="btn small" data-person="${p.id}">File</button></div>
+       ${why ? `<div class="muted" style="font-size:.8rem">${esc(why)}</div>` : ''}</div></article>`; }).join('') || '<p class="muted">No pods match.</p>'}</div>`;
+  m.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { UI.mfilter = b.dataset.f; renderMain(); });
+  m.querySelectorAll('[data-wake]').forEach(b => b.onclick = () => act(SIM.wake(b.dataset.wake)));
+  m.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
+}
+function viewMissions(m) {
+  const types = Object.keys(SIM.MISSION_DEFS);
+  const sel = UI.mission || (UI.mission = { type: 'orbital_scan', team: [], supplies: false });
+  const crew = SIM.working();
+  sel.team = sel.team.filter(id => crew.some(p => p.id === id));
+  const def = D.missions.find(x => x.id === sel.type), md = SIM.MISSION_DEFS[sel.type];
+  const o = SIM.missionOdds(sel.type, sel.team, { supplies: sel.supplies });
+  const why = SIM.canLaunch(sel.type, sel.team, { supplies: sel.supplies });
+  const active = S.missions.filter(x => !x.done), recent = S.missions.filter(x => x.done).slice(-5).reverse();
+  m.innerHTML = `<h2>Missions</h2>
+   ${active.length ? `<section class="card"><h3>Out now</h3>${active.map(x => { const pct = (S.t - x.start) / (x.end - x.start) * 100; return `<div style="margin:6px 0"><strong>${esc(D.missions.find(d => d.id === x.type).label)}</strong> — ${x.team.map(id => esc(nameFor(S.people[id]))).join(', ')}<br>${bar(pct, 'Progress')}<span class="muted" style="font-size:.8rem">Back in about ${Math.max(0, Math.ceil((x.end - S.t) / 60))} game hours</span></div>`; }).join('')}</section>` : ''}
+   <section class="card"><h3>Plan a mission</h3>
+    <div class="optlist" role="radiogroup" aria-label="Mission type">${types.map(t => { const d = D.missions.find(x => x.id === t), av = SIM.missionAvailable(t); return `<button role="radio" aria-checked="${sel.type === t}" data-mt="${t}"${av ? '' : ' aria-disabled="true"'}><strong>${esc(d.label)}</strong> <span class="muted">· team ${d.minTeam}–${d.maxTeam} · ${SIM.MISSION_DEFS[t].days} days${SIM.MISSION_DEFS[t].fuel ? ' · ' + SIM.MISSION_DEFS[t].fuel + ' fuel' : ''}</span><br><span class="muted" style="font-size:.85rem">${esc(d.about)}${av ? '' : ' Needs a ' + esc(D.rooms.find(r => r.id === SIM.MISSION_DEFS[t].needs).label) + '.'}</span></button>`; }).join('')}</div>
+    <fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>Team</strong> <span class="muted" style="font-size:.85rem">(skills: ${def.skills.map(s => esc(D.skills.find(x => x.id === s).label)).join(', ')})</span></legend>
+     ${crew.map(p => `<label class="row" style="min-height:40px"><input type="checkbox" data-tm="${p.id}"${sel.team.includes(p.id) ? ' checked' : ''} style="width:22px;height:22px"> ${esc(nameFor(p))}${roleBadges(p)} <span class="muted" style="font-size:.85rem">${def.skills.map(s => esc(D.skills.find(x => x.id === s).label) + ' ' + SIM.effSkill(p, s).toFixed(1)).join(' · ')}</span></label>`).join('') || '<p class="muted">Nobody is free.</p>'}
+    </fieldset>
+    <label class="row" style="min-height:40px"><input type="checkbox" id="msup"${sel.supplies ? ' checked' : ''} style="width:22px;height:22px"> Pack extra supplies (+odds; 4 food, 4 parts)</label>
+    <p>Odds: <strong>${sel.team.length ? (o.exact ? o.odds + '%' : o.word) : '—'}</strong> ${sel.team.length && !o.exact ? '<span class="muted" style="font-size:.85rem">(a pilot or navigator on the team, or more CAM trust, shows the exact number)</span>' : ''}</p>
+    ${sel.team.includes(S.captain) ? '<p class="warn" style="font-size:.9rem">The captain is going. Leading from the front earns experience, but they can be hurt or killed. ' + (S.heir ? esc(nameFor(S.people[S.heir])) + ' (heir) will have the bridge.' : 'Name an heir first, or CAM will choose who holds the bridge.') + '</p>' : ''}
+    <button class="btn primary" id="mgo"${why ? ' aria-disabled="true"' : ''}>Launch</button> <span class="muted" style="font-size:.85rem">${esc(why)}</span>
+   </section>
+   ${recent.length ? `<section class="card"><h3>Recent</h3>${recent.map(x => `<div>${esc(D.missions.find(d => d.id === x.type).label)}: <strong class="${x.result === 'disaster' || x.result === 'failure' ? 'bad' : 'ok'}">${x.result}</strong></div>`).join('')}</section>` : ''}`;
+  m.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { sel.type = b.dataset.mt; renderMain(); });
+  m.querySelectorAll('[data-tm]').forEach(c => c.onchange = () => { const id = c.dataset.tm; sel.team = c.checked ? [...sel.team, id] : sel.team.filter(x => x !== id); renderMain(); focusSel(`[data-tm="${id}"]`); });
+  $('#msup').onchange = e => { sel.supplies = e.target.checked; renderMain(); focusSel('#msup'); };
+  $('#mgo').onclick = () => { const r = SIM.launch(sel.type, sel.team, { supplies: sel.supplies }); if (!r) sel.team = []; act(r); };
+}
+function viewLog(m) {
+  const fmt = t => 'Day ' + (Math.floor(t / SIM.DAY) + 1) + ' ' + String(Math.floor(t % SIM.DAY / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+  m.innerHTML = `<h2>Captain's log</h2><ul class="log">${[...S.log].reverse().slice(0, 150).map(l => `<li class="${l.kind}"><span class="muted" style="font-size:.8rem">${fmt(l.t)}</span><br>${l.kind === 'cam' ? '<strong>CAM:</strong> ' : ''}${esc(l.text.replace(/^CAM: /, ''))}</li>`).join('')}</ul>`;
+}
+function viewMenu(m) {
+  const st = UI.settings;
+  m.innerHTML = `<h2>Menu</h2>
+  <section class="card"><h3>Save</h3><div class="row"><button class="btn" id="msave">Save now</button><button class="btn" id="mexp">Export save file</button><button class="btn" id="mimp">Import save file</button></div>
+   <p class="muted" style="font-size:.85rem">The game saves itself every game day and when you leave. Export a file to move between phone and computer.</p>
+   <div class="row"><button class="btn" id="mbak">Restore an older autosave</button><button class="btn danger" id="mnew">New game</button></div></section>
+  <section class="card"><h3>Settings</h3>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="sbig"${st.big ? ' checked' : ''} style="width:22px;height:22px"> Larger text</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="scalm"${st.calm ? ' checked' : ''} style="width:22px;height:22px"> Reduce motion</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="spm"${st.pauseMenus ? ' checked' : ''} style="width:22px;height:22px"> Pause while a panel is open</label>
+   <label class="field"><span>While you're away</span><select id="soff">${D.config.offline.modes.map(x => `<option value="${x.id}"${S.cfg.offlineMode === x.id ? ' selected' : ''}>${x.id[0].toUpperCase() + x.id.slice(1)} — ${esc(x.note)}</option>`).join('')}</select></label></section>
+  <section class="card"><details><summary>Admin tools (testing)</summary>
+   <div class="row" style="margin-top:8px"><button class="btn small" data-ad="res">+50 of everything</button><button class="btn small" data-ad="trust">Trust +20</button><button class="btn small" data-ad="day">Skip 1 day</button><button class="btn small" data-ad="week">Skip 7 days</button><button class="btn small" data-ad="wake">Wake CAM's pick instantly</button><button class="btn small" data-ad="build">Finish construction</button><button class="btn small" data-ad="heal">Heal everyone</button></div>
+   ${Object.keys(S.cfg.switches).map(k => `<label class="row" style="min-height:36px"><input type="checkbox" data-sw="${k}"${S.cfg.switches[k] ? ' checked' : ''}> System on: ${k}</label>`).join('')}
+   <p class="muted" style="font-size:.8rem">Version ${SIM.VERSION} · seed ${S.seed} · fingerprint ${SIM.fingerprint()}</p></details></section>`;
+  $('#msave').onclick = async () => { await save(); toast('Saved.'); };
+  $('#mexp').onclick = () => { S.lastReal = Date.now(); STORE.exportFile(SIM.serialize(), 'spaced-manifest-day' + (Math.floor(S.t / SIM.DAY) + 1) + '.json'); };
+  $('#mimp').onclick = async () => { try { const j = await STORE.importFile(); const o = JSON.parse(j); if (!o.people || !o.rooms) throw new Error('Not a SPACED: Manifest save'); SIM.load(o); S = SIM.S; await save(); renderGame(); toast('Save imported.'); } catch (e) { toast('Import failed: ' + e.message); } };
+  $('#mbak').onclick = async () => { const list = await STORE.backups(); openSheet(`<h2>Older autosaves</h2><div class="optlist">${list.map((b, i) => `<button data-bk="${i}">Day ${b.day + 1} <span class="muted">· saved ${new Date(b.at).toLocaleString()}</span></button>`).join('') || '<p class="muted">None yet.</p>'}</div>`, sh => sh.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => { SIM.load(list[+b.dataset.bk].json); S = SIM.S; closeSheet(); renderGame(); toast('Restored.'); })); };
+  $('#mnew').onclick = newGameConfirm;
+  $('#sbig').onchange = e => { st.big = e.target.checked; applySettings(); };
+  $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); };
+  $('#spm').onchange = e => { st.pauseMenus = e.target.checked; applySettings(); };
+  $('#soff').onchange = e => { S.cfg.offlineMode = e.target.value; };
+  m.querySelectorAll('[data-sw]').forEach(c => c.onchange = () => { S.cfg.switches[c.dataset.sw] = c.checked; });
+  m.querySelectorAll('[data-ad]').forEach(b => b.onclick = () => {
+    const a = b.dataset.ad;
+    if (a === 'res') for (const k in S.res) S.res[k] = k === 'air' ? 100 : S.res[k] + 50;
+    if (a === 'trust') S.trust = Math.min(100, S.trust + 20);
+    if (a === 'day') SIM.advance(SIM.DAY);
+    if (a === 'week') SIM.advance(SIM.DAY * 7);
+    if (a === 'wake' && S.suggestion) { const id = S.suggestion.id; S.res.food += 3; S.res.medicine += 3; SIM.wake(id); S.people[id].reviveLeft = 0; SIM.advance(SIM.DAY); }
+    if (a === 'build') S.rooms.forEach(r => { if (!r.built) r.progress = r.w * 6; }), SIM.advance(SIM.DAY);
+    if (a === 'heal') SIM.awake().forEach(p => { p.health = 100; p.morale = 80; });
+    renderTop(); renderCam(); toast('Done.');
+  });
+}
+function newGameConfirm() {
+  openSheet(`<h2>Start a new game?</h2><p>This ship and crew will be gone. Export a save first if you want to keep it.</p><div class="row"><button class="btn danger" id="yes">Start over</button><button class="btn" id="no">Cancel</button></div>`, sh => {
+    sh.querySelector('#yes').onclick = async () => { await STORE.wipe(); closeSheet(); SIM.newGame((Date.now() % 2147483647) >>> 0); S = SIM.S; startIntro(); };
+    sh.querySelector('#no').onclick = closeSheet;
+  });
+}
+
+/* ---------- sheets (room, build, person) ---------- */
+function openSheet(html, wire) {
+  closeSheet(true);
+  UI.sheet = { prevFocus: document.activeElement };
+  const back = document.createElement('div'); back.className = 'sheet-back'; back.id = 'sheetback';
+  back.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheettitle"><button class="btn small close" id="sheetclose" aria-label="Close">✕</button><div id="sheetbody">${html}</div></div>`;
+  document.body.appendChild(back);
+  const h = back.querySelector('h2'); if (h) h.id = 'sheettitle';
+  back.onclick = e => { if (e.target === back) closeSheet(); };
+  back.querySelector('#sheetclose').onclick = () => closeSheet();
+  back.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeSheet();
+    if (e.key === 'Tab') { const f = [...back.querySelectorAll('button, select, input, [tabindex="0"]')].filter(x => !x.disabled); if (!f.length) return; const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+  });
+  if (wire) wire(back);
+  (back.querySelector('#sheetbody button, #sheetbody select') || back.querySelector('#sheetclose')).focus();
+}
+function closeSheet(silent) {
+  const b = $('#sheetback'); if (b) b.remove();
+  const pf = UI.sheet && UI.sheet.prevFocus; UI.sheet = null;
+  if (!silent) { renderAll(); if (pf && document.contains(pf)) pf.focus(); }
+}
+function openRoom(uid) {
+  const r = S.rooms.find(x => x.uid === uid); if (!r) return;
+  const def = D.room[r.type];
+  const duties = D.duties.filter(d => d.room === r.type);
+  const staff = SIM.working().filter(p => duties.some(d => d.id === p.duty));
+  openSheet(`<h2>${esc(def.label)}</h2><p class="muted">${esc(D.departments.find(d => d.id === def.dept).label)} · deck ${r.deck + 1} · ${def.w} sections · power ${def.power > 0 ? '+' + def.power : def.power}</p>
+   <p>${esc(def.notes)}</p>
+   ${r.built ? `<div class="kv"><span>Condition</span>${bar(r.cond, 'Condition')}</div>${r.cond < 30 ? '<p class="bad">Broken: it does nothing until repaired. Assign someone to Repair rounds or Fixing a breakdown.</p>' : ''}` :
+     `<p class="warn">Under construction: ${Math.round(r.progress / (r.w * 6) * 100)}%. CAM's drones help a little; assign people to Construction to speed it up.</p>`}
+   <h3>Duties here</h3>${duties.length ? '<ul>' + duties.map(d => `<li>${esc(d.label)} <span class="muted">(${esc(D.skills.find(s => s.id === d.skill).label)}) → ${esc(d.output)}</span></li>`).join('') + '</ul>' : '<p class="muted">No crew duties here yet.</p>'}
+   <h3>On duty now</h3><p>${staff.map(p => esc(nameFor(p))).join(', ') || '<span class="muted">Nobody</span>'}</p>`);
+}
+function openBuild(deck, x, w) {
+  const opts = D.rooms.filter(r => !['cryo_bay', 'bridge', 'ai_core', 'reactor'].includes(r.id) && r.w <= w);
+  openSheet(`<h2>Build on deck ${deck + 1}</h2><p class="muted">${w} free sections. Rooms take resources up front, then build over time.</p>
+   <div class="optlist">${opts.map(r => { const why = SIM.canBuild(r.id, deck, x); return `<button data-b="${r.id}"${why ? ' aria-disabled="true"' : ''}><strong>${esc(r.label)}</strong> <span class="muted">· ${r.w} sections · ${Object.entries(r.cost).filter(([, v]) => v).map(([k, v]) => v + ' ' + k).join(', ') || 'free'}</span><br><span class="muted" style="font-size:.85rem">${esc(r.notes)}</span>${why ? `<br><span class="warn" style="font-size:.85rem">${esc(why)}</span>` : ''}</button>`; }).join('')}</div>`,
+   sh => sh.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const r = SIM.build(b.dataset.b, deck, x); if (r) toast(r); else { closeSheet(); toast('Construction started. Assign someone to Construction.'); } }));
+}
+function openPerson(id) {
+  const p = S.people[id]; if (!p) return;
+  const v = vis(p), asleep = p.state === 'asleep';
+  const skills = Object.entries(p.skills).filter(([, l]) => l > 0);
+  const zones = Object.entries((p.exposure && p.exposure.hollow) || {});
+  const showExp = !asleep && SIM.hasRoom('medbay');
+  const fam = (p.family || []).map(f => { const o = S.people[f.id]; return o ? esc(f.rel) + ': ' + esc(nameFor(o)) : ''; }).filter(Boolean);
+  const groups = {};
+  if (p.state === 'active') for (const d of SIM.dutyOptions()) (groups[d.dept] = groups[d.dept] || []).push(d);
+  openSheet(`<div class="person">${v >= 40 ? portrait(p.look, 64, p.state === 'dead') : ''}<div><h2 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h2>
+    <div class="muted">${stateText(p)} · pod ${esc(p.pod)}</div></div></div>
+   <div class="kv" style="margin-top:10px">
+    <span>Profession</span><span>${v >= 40 ? esc(p.earthProfession) : CORRUPT}</span>
+    <span>Origin</span><span>${v >= 40 ? esc(p.origin) : CORRUPT}</span>
+    <span>Age</span><span>${v >= 40 ? p.ageAtSleep + ' at sleep' : CORRUPT}</span>
+    <span>Stats</span><span>${v >= 75 ? STATS6.map(k => esc(D.stats.find(s => s.id === k).label) + ' ' + p.stats[k]).join(' · ') : CORRUPT}</span>
+    <span>Skills</span><span>${v >= 60 ? skills.map(([k, l]) => esc(D.skills.find(s => s.id === k).label) + ' ' + l).join(' · ') || 'none' : CORRUPT}</span>
+    <span>Family aboard</span><span>${v >= 90 ? (fam.join('; ') || 'none listed') : CORRUPT}</span>
+    ${asleep ? `<span>Pod</span>${bar(p.podCondition, 'Pod condition')}` : `<span>Health</span>${bar(p.health, 'Health')}<span>Morale</span>${bar(p.morale, 'Morale')}`}
+    ${S.trust >= 85 && p.secret ? `<span>CAM's note</span><span class="warn">${esc(p.secret)}</span>` : ''}
+   </div>
+   ${showExp ? `<h3 style="margin-top:10px">Exposure scan (Hollow)</h3><p class="muted" style="font-size:.85rem">${zones.map(([z, ep]) => z + ' ' + ep).join(' · ')} — everyone aboard carries some from the long dark.</p>` : ''}
+   ${p.state === 'active' ? `<h3 style="margin-top:10px">Duty</h3>
+    <label class="field"><span>Assignment</span><select id="pduty"><option value="">No duty (rest)</option>${Object.entries(groups).map(([dep, ds]) => `<optgroup label="${esc(D.departments.find(d => d.id === dep).label)}">${ds.map(d => `<option value="${d.id}"${p.duty === d.id ? ' selected' : ''}>${esc(d.label)}${d.id !== 'train' && SIM.isOffRole(p, d.id) ? ' (untrained)' : ''} — ${SIM.effSkill(p, d.skill).toFixed(1)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    <label class="field" id="ptrainwrap"${p.duty === 'train' ? '' : ' hidden'}><span>Skill to train</span><select id="ptrain">${D.skills.map(s => `<option value="${s.id}"${p.trainSkill === s.id ? ' selected' : ''}>${esc(s.label)} (now ${p.skills[s.id] || 0})</option>`).join('')}</select></label>
+    <p class="muted" style="font-size:.82rem">The number is how well they'd do it. Untrained people still help, learn as they go, and slowly lose morale if they're stuck outside their calling.</p>
+    ${!p.isCaptain ? `<button class="btn" id="pheir"${S.heir === p.id ? ' disabled' : ''}>${S.heir === p.id ? 'Named heir' : 'Name as heir'}</button>` : ''}` : ''}
+   ${asleep ? `<div class="row" style="margin-top:10px"><button class="btn primary" id="pwake"${SIM.canWake(p.id) ? ' aria-disabled="true"' : ''}>Wake ${esc(p.name.first)}</button><span class="muted">${esc(SIM.canWake(p.id))}</span></div>` : ''}`,
+   sh => {
+     const d = sh.querySelector('#pduty');
+     if (d) d.onchange = () => { sh.querySelector('#ptrainwrap').hidden = d.value !== 'train'; SIM.assign(p.id, d.value, sh.querySelector('#ptrain').value); renderAll(true); };
+     const t = sh.querySelector('#ptrain'); if (t) t.onchange = () => { SIM.assign(p.id, 'train', t.value); };
+     const h = sh.querySelector('#pheir'); if (h) h.onclick = () => { act(SIM.setHeir(p.id)); openPerson(id); };
+     const w = sh.querySelector('#pwake'); if (w) w.onclick = () => { const r = SIM.wake(p.id); if (r) toast(r); else { closeSheet(); toast(nameFor(p) + ' is waking.'); } };
+   });
+}
+
+/* ---------- loop ---------- */
+function act(err) { if (err) toast(err); renderAll(); }
+function renderAll(keepMain) { if (!$('#top')) return; updateTop(); renderCam(); if (!keepMain) renderMain(); }
+function tick() {
+  if (!S || !S.captain || !$('#top')) return;
+  const sheetPause = UI.sheet && UI.settings.pauseMenus;
+  if (!UI.paused && !sheetPause && !S.over) {
+    const perReal = SIM.DAY / (D.config.time.realMinutesPerGameDayAt1x * 60);   // game min per real second
+    SIM.advance(Math.round(perReal * 0.25 * UI.speed));
+  }
+  const d = Math.floor(S.t / SIM.DAY);
+  updateTop();
+  if (S.log.length !== UI.lastLogLen) { UI.lastLogLen = S.log.length; renderCam(); if (!UI.sheet && (UI.tab === 'log' || UI.tab === 'missions')) renderMain(); }
+  if (d !== UI.lastDay) { UI.lastDay = d; if (!UI.sheet && UI.tab !== 'menu' && !(document.activeElement && /SELECT|INPUT/.test(document.activeElement.tagName))) renderMain(); save(); }
+}
+boot();
+})();

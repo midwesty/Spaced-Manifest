@@ -22,6 +22,11 @@ You carry humanity to the stars, and the stars change it.
 5. **Colonies.** Managed from the ship or in person; being in orbit gives bonuses. Colonies drift culturally and biologically. They can go independent and become factions.
 6. **Generational stories.** The Humanaquarium people sim runs off-duty life: romance, grudges, kids, faith, factions.
 
+## Opening and captains (decided Dec 6)
+- The game opens with your pod unsealing and CAM explaining where you are. Then the captain creator: name, gender, attraction, age, appearance (with randomize), a background (Officer, Pilot, Engineer, Medic, Scientist, Quartermaster) and 6 stat points on top of the SPACED six.
+- **Grooming an heir:** name an heir, then use the Training duty to drill them in the skills you want in the next captain.
+- **Captains on missions:** the captain can join or lead a mission. While away, the heir (or the best leader aboard) is acting captain. Captains earn experience on missions and can be hurt or killed. Death hands command to the heir, or to CAM's pick.
+
 ## Duty vs. off-duty
 - **On duty, the player decides:** shifts, stations, missions.
 - **Off duty, the people sim takes over** (Humanaquarium engine, copied into this game, never changing Humanaquarium itself).
@@ -70,7 +75,8 @@ Everything shown in 3D is also available as readable lists for screen readers. S
 Admin sheets, save export/import, a test harness and a validator from day one. Saves go in the browser's larger database (IndexedDB), not basic local storage. The simulation runs in a background thread (web worker) and fast-forwards deterministically. Same seed, same ship.
 
 ## Roadmap
-- **Phase 0 (this):** data and design.
+- **Phase 0:** data and design. Done.
+- **v0.1 (built):** the waking loop. See `docs/build_log.md`.
 - **v0.1 waking loop (2D):** cryo bay, med bay, 3–5 rooms, 30-sleeper manifest, AI opening + trust, one mission type, per-person resources, off-role penalty, saves, admin, harness.
 - **In parallel:** an art proof of the cel-shaded ship and helm viewport.
 - Then: travel and star map → colonies and exposure → fleet and trade → walkable ship.

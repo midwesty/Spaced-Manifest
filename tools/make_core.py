@@ -173,6 +173,8 @@ DUTIES = [
  ("lead_service","Leading a service","culture","chapel","counsel",2,"morale, faith","low",""),
  ("counsel_crew","Counseling crew","culture","medbay","counsel",3,"mental health","low",""),
  ("ai_core_maint","AI core maintenance","command","ai_core","electrical",3,"AI efficiency; trust","low","glassform:head:trace"),
+ ("construct","Construction","engineering","anywhere","repair",8,"builds rooms and hull sections","medium",""),
+ ("train","Training","education","anywhere","teaching",6,"raises one chosen skill (groom your heir)","low",""),
 ]
 
 SHIP_LEISURE = [

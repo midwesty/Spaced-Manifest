@@ -1,0 +1,16 @@
+# Build log
+
+## v0.1.0 — the waking loop (Dec 6, 2026)
+- Opening: the pod unseals, CAM explains, then the captain creator and CAM's briefing.
+- Ship: side cutaway of 3 decks (tap rooms, tap dashed space to build), plus a readable list of every room. Construction with CAM's drones as a small base rate. Extend the hull 4 sections at a time.
+- Manifest: 30 sleepers. Pods slowly fail. Waking costs food and medicine (less with a med bay). Revival takes days. Files are corrupted until CAM's trust is high enough. CAM suggests who to wake and why; following its advice raises trust.
+- Crew: duties from the data (56), off-role penalty and learning by doing, morale, health, a Training duty, naming an heir.
+- Resources per person per day: food, water (recycled), air (scrubbers and plants), power (reactor and fuel), plus metals, parts, medicine, research. Breakdowns and repairs.
+- Missions: Orbital scan (needs the bridge) and Salvage run (needs a hangar). Team pick, extra supplies, odds (exact with a pilot or navigator, or with enough trust), captain can lead, injuries and deaths.
+- Succession: heir, or CAM's pick if none. Game over only when nobody is left.
+- Time: 2 real minutes per game day at 1×; pause, 1×, 2×, 4×, 8×. Pauses while a panel is open (setting).
+- Saves: IndexedDB autosave every game day and when you leave, 3 rolling backups, export/import files. Catch-up while you were away (capped at 12 hours, safe mode by default).
+- Accessibility: everything in the cutaway is also in lists; keyboard access to rooms; focus kept inside panels; screen reader announcements for CAM; shape plus color on resource icons; larger text and reduced motion settings; no reflex timing.
+- Admin tools in Menu: resources, trust, skip time, instant wake, finish construction, heal, system switches, fingerprint.
+- Placeholder art: flat portraits and a flat 2D cutaway. The cel-shaded 3D look comes in the art proof.
+- Bugs found by the harness and fixed: starting food far too tight; construction too slow for one builder; a hidden screen-reader label stretched the page sideways on phones; toasts covered buttons; buttons could scroll under the tab bar.
