@@ -1,0 +1,1785 @@
+{
+ "version": "0.0.1-phase0",
+ "note": "First 30 of ~300. Captain (the player) is created separately and wakes first.",
+ "sleepers": [
+  {
+   "id": "S001",
+   "pod": "A-1-01",
+   "name": {
+    "first": "Malik",
+    "last": "Novak"
+   },
+   "gender": "man",
+   "attraction": "both",
+   "ageAtSleep": 41,
+   "origin": "Ceres Station",
+   "earthProfession": "Cryogenics Technician",
+   "industry": "Healthcare Support & Services",
+   "dept": "medical",
+   "stats": {
+    "might": 3,
+    "agility": 2,
+    "wit": 3,
+    "grit": 4,
+    "tech": 2,
+    "presence": 4
+   },
+   "skills": {
+    "cryo_tech": 4,
+    "medicine": 3,
+    "astrogation": 2,
+    "counsel": 2
+   },
+   "traits": {
+    "social": 5,
+    "ambition": 66,
+    "kindness": 7,
+    "impulse": 86,
+    "creativity": 34,
+    "drive": 28,
+    "vice": 80,
+    "romance": 39
+   },
+   "interests": [
+    "reading",
+    "collecting"
+   ],
+   "goal": "artist",
+   "podCondition": 57,
+   "fileIntegrity": 91,
+   "revivalDays": 2,
+   "exposure": {
+    "hollow": {
+     "head": 8,
+     "torso": 5,
+     "arms": 5,
+     "legs": 4,
+     "internal": 3
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 70
+  },
+  {
+   "id": "S002",
+   "pod": "A-1-02",
+   "name": {
+    "first": "Lucía",
+    "last": "Haddad"
+   },
+   "gender": "woman",
+   "attraction": "men",
+   "ageAtSleep": 48,
+   "origin": "Earth (Lima)",
+   "earthProfession": "Physician",
+   "industry": "Healthcare Practitioners",
+   "dept": "medical",
+   "stats": {
+    "might": 4,
+    "agility": 3,
+    "wit": 3,
+    "grit": 5,
+    "tech": 1,
+    "presence": 2
+   },
+   "skills": {
+    "medicine": 3,
+    "surgery": 3
+   },
+   "traits": {
+    "social": 50,
+    "ambition": 19,
+    "kindness": 12,
+    "impulse": 23,
+    "creativity": 90,
+    "drive": 11,
+    "vice": 18,
+    "romance": 81
+   },
+   "interests": [
+    "painting",
+    "nightlife"
+   ],
+   "goal": "peace",
+   "podCondition": 85,
+   "fileIntegrity": 59,
+   "revivalDays": 3,
+   "exposure": {
+    "hollow": {
+     "head": 2,
+     "torso": 14,
+     "arms": 14,
+     "legs": 6,
+     "internal": 5
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 52
+  },
+  {
+   "id": "S003",
+   "pod": "A-1-03",
+   "name": {
+    "first": "Idris",
+    "last": "Alvarez"
+   },
+   "gender": "man",
+   "attraction": "men",
+   "ageAtSleep": 55,
+   "origin": "Earth (Ozarks)",
+   "earthProfession": "Elevator Mechanic",
+   "industry": "Maintenance & Repair",
+   "dept": "engineering",
+   "stats": {
+    "might": 2,
+    "agility": 4,
+    "wit": 3,
+    "grit": 3,
+    "tech": 5,
+    "presence": 1
+   },
+   "skills": {
+    "repair": 3,
+    "electrical": 1,
+    "medicine": 2
+   },
+   "traits": {
+    "social": 53,
+    "ambition": 73,
+    "kindness": 5,
+    "impulse": 10,
+    "creativity": 91,
+    "drive": 92,
+    "vice": 56,
+    "romance": 5
+   },
+   "interests": [
+    "collecting",
+    "nightlife",
+    "faith"
+   ],
+   "goal": "builder",
+   "podCondition": 45,
+   "fileIntegrity": 70,
+   "revivalDays": 4,
+   "exposure": {
+    "hollow": {
+     "head": 10,
+     "torso": 8,
+     "arms": 5,
+     "legs": 11,
+     "internal": 10
+    }
+   },
+   "family": [],
+   "secret": "carries a sealed personal relic",
+   "aiPriority": 42
+  },
+  {
+   "id": "S004",
+   "pod": "A-1-04",
+   "name": {
+    "first": "Silas",
+    "last": "Halvorsen"
+   },
+   "gender": "man",
+   "attraction": "both",
+   "ageAtSleep": 58,
+   "origin": "Earth (Lima)",
+   "earthProfession": "HVAC Technician",
+   "industry": "Maintenance & Repair",
+   "dept": "life_support",
+   "stats": {
+    "might": 2,
+    "agility": 1,
+    "wit": 2,
+    "grit": 4,
+    "tech": 5,
+    "presence": 2
+   },
+   "skills": {
+    "life_systems": 5,
+    "repair": 1,
+    "diplomacy": 2
+   },
+   "traits": {
+    "social": 42,
+    "ambition": 36,
+    "kindness": 22,
+    "impulse": 26,
+    "creativity": 39,
+    "drive": 25,
+    "vice": 81,
+    "romance": 83
+   },
+   "interests": [
+    "tinkering",
+    "music"
+   ],
+   "goal": "family",
+   "podCondition": 51,
+   "fileIntegrity": 70,
+   "revivalDays": 5,
+   "exposure": {
+    "hollow": {
+     "head": 14,
+     "torso": 8,
+     "arms": 14,
+     "legs": 5,
+     "internal": 3
+    }
+   },
+   "family": [
+    {
+     "id": "S018",
+     "rel": "spouse"
+    }
+   ],
+   "secret": "",
+   "aiPriority": 24
+  },
+  {
+   "id": "S005",
+   "pod": "A-1-05",
+   "name": {
+    "first": "Noah",
+    "last": "Chen"
+   },
+   "gender": "man",
+   "attraction": "women",
+   "ageAtSleep": 39,
+   "origin": "Mars (Tharsis)",
+   "earthProfession": "Landscaper",
+   "industry": "Agriculture, Animals & Outdoors",
+   "dept": "agriculture",
+   "stats": {
+    "might": 4,
+    "agility": 3,
+    "wit": 3,
+    "grit": 3,
+    "tech": 3,
+    "presence": 2
+   },
+   "skills": {
+    "botany": 3,
+    "animal_care": 1,
+    "mining": 2
+   },
+   "traits": {
+    "social": 20,
+    "ambition": 20,
+    "kindness": 48,
+    "impulse": 85,
+    "creativity": 79,
+    "drive": 20,
+    "vice": 19,
+    "romance": 95
+   },
+   "interests": [
+    "reading",
+    "cooking"
+   ],
+   "goal": "fame",
+   "podCondition": 49,
+   "fileIntegrity": 73,
+   "revivalDays": 7,
+   "exposure": {
+    "hollow": {
+     "head": 12,
+     "torso": 4,
+     "arms": 13,
+     "legs": 11,
+     "internal": 12
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 37
+  },
+  {
+   "id": "S006",
+   "pod": "A-1-06",
+   "name": {
+    "first": "Kwame",
+    "last": "Reyes"
+   },
+   "gender": "man",
+   "attraction": "women",
+   "ageAtSleep": 55,
+   "origin": "Earth (Ozarks)",
+   "earthProfession": "Airline Pilot",
+   "industry": "Transportation & Logistics",
+   "dept": "flight",
+   "stats": {
+    "might": 5,
+    "agility": 3,
+    "wit": 4,
+    "grit": 1,
+    "tech": 1,
+    "presence": 4
+   },
+   "skills": {
+    "piloting": 5,
+    "navigation": 1,
+    "chemistry": 1,
+    "aquaculture": 2
+   },
+   "traits": {
+    "social": 11,
+    "ambition": 76,
+    "kindness": 25,
+    "impulse": 69,
+    "creativity": 81,
+    "drive": 94,
+    "vice": 90,
+    "romance": 76
+   },
+   "interests": [
+    "music",
+    "collecting"
+   ],
+   "goal": "artist",
+   "podCondition": 93,
+   "fileIntegrity": 58,
+   "revivalDays": 2,
+   "exposure": {
+    "hollow": {
+     "head": 12,
+     "torso": 5,
+     "arms": 5,
+     "legs": 2,
+     "internal": 5
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 80
+  },
+  {
+   "id": "S007",
+   "pod": "A-1-07",
+   "name": {
+    "first": "Kenji",
+    "last": "Sato"
+   },
+   "gender": "man",
+   "attraction": "both",
+   "ageAtSleep": 55,
+   "origin": "Earth (Osaka)",
+   "earthProfession": "Cook",
+   "industry": "Food & Beverage",
+   "dept": "galley",
+   "stats": {
+    "might": 2,
+    "agility": 4,
+    "wit": 2,
+    "grit": 3,
+    "tech": 6,
+    "presence": 1
+   },
+   "skills": {
+    "cooking": 3,
+    "botany": 2
+   },
+   "traits": {
+    "social": 37,
+    "ambition": 72,
+    "kindness": 19,
+    "impulse": 50,
+    "creativity": 26,
+    "drive": 82,
+    "vice": 55,
+    "romance": 86
+   },
+   "interests": [
+    "music",
+    "cooking"
+   ],
+   "goal": "peace",
+   "podCondition": 87,
+   "fileIntegrity": 48,
+   "revivalDays": 5,
+   "exposure": {
+    "hollow": {
+     "head": 6,
+     "torso": 13,
+     "arms": 12,
+     "legs": 4,
+     "internal": 6
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 48
+  },
+  {
+   "id": "S008",
+   "pod": "A-1-08",
+   "name": {
+    "first": "Santiago",
+    "last": "Ozturk"
+   },
+   "gender": "man",
+   "attraction": "women",
+   "ageAtSleep": 43,
+   "origin": "Titan (Kraken Shore)",
+   "earthProfession": "Research specialist",
+   "industry": "(ship-trained)",
+   "dept": "science",
+   "stats": {
+    "might": 3,
+    "agility": 1,
+    "wit": 5,
+    "grit": 3,
+    "tech": 3,
+    "presence": 3
+   },
+   "skills": {
+    "research": 5,
+    "repair": 3,
+    "teaching": 2,
+    "eva": 1
+   },
+   "traits": {
+    "social": 45,
+    "ambition": 80,
+    "kindness": 80,
+    "impulse": 5,
+    "creativity": 14,
+    "drive": 44,
+    "vice": 49,
+    "romance": 78
+   },
+   "interests": [
+    "gaming",
+    "volunteering"
+   ],
+   "goal": "helper",
+   "podCondition": 59,
+   "fileIntegrity": 96,
+   "revivalDays": 7,
+   "exposure": {
+    "hollow": {
+     "head": 5,
+     "torso": 2,
+     "arms": 3,
+     "legs": 14,
+     "internal": 3
+    }
+   },
+   "family": [],
+   "secret": "stowaway: not on the original roster",
+   "aiPriority": 59
+  },
+  {
+   "id": "S009",
+   "pod": "A-1-09",
+   "name": {
+    "first": "Ayesha",
+    "last": "Petrov"
+   },
+   "gender": "woman",
+   "attraction": "men",
+   "ageAtSleep": 25,
+   "origin": "Ceres Station",
+   "earthProfession": "Network Engineer",
+   "industry": "Computers & IT",
+   "dept": "engineering",
+   "stats": {
+    "might": 5,
+    "agility": 1,
+    "wit": 3,
+    "grit": 1,
+    "tech": 5,
+    "presence": 2
+   },
+   "skills": {
+    "electrical": 3,
+    "comms": 3
+   },
+   "traits": {
+    "social": 47,
+    "ambition": 47,
+    "kindness": 36,
+    "impulse": 94,
+    "creativity": 47,
+    "drive": 30,
+    "vice": 7,
+    "romance": 80
+   },
+   "interests": [
+    "tinkering",
+    "music"
+   ],
+   "goal": "family",
+   "podCondition": 53,
+   "fileIntegrity": 98,
+   "revivalDays": 3,
+   "exposure": {
+    "hollow": {
+     "head": 7,
+     "torso": 8,
+     "arms": 7,
+     "legs": 3,
+     "internal": 3
+    }
+   },
+   "family": [
+    {
+     "id": "S023",
+     "rel": "sibling"
+    }
+   ],
+   "secret": "",
+   "aiPriority": 46
+  },
+  {
+   "id": "S010",
+   "pod": "A-1-10",
+   "name": {
+    "first": "Sana",
+    "last": "Mwangi"
+   },
+   "gender": "woman",
+   "attraction": "men",
+   "ageAtSleep": 48,
+   "origin": "Europa Under-ice",
+   "earthProfession": "Reactor ops specialist",
+   "industry": "(ship-trained)",
+   "dept": "engineering",
+   "stats": {
+    "might": 2,
+    "agility": 2,
+    "wit": 4,
+    "grit": 2,
+    "tech": 5,
+    "presence": 2
+   },
+   "skills": {
+    "reactor_ops": 5,
+    "repair": 3,
+    "navigation": 2,
+    "xenobiology": 2
+   },
+   "traits": {
+    "social": 33,
+    "ambition": 29,
+    "kindness": 68,
+    "impulse": 36,
+    "creativity": 34,
+    "drive": 8,
+    "vice": 59,
+    "romance": 28
+   },
+   "interests": [
+    "reading",
+    "fishing",
+    "outdoors"
+   ],
+   "goal": "explorer",
+   "podCondition": 18,
+   "fileIntegrity": 84,
+   "revivalDays": 4,
+   "exposure": {
+    "hollow": {
+     "head": 5,
+     "torso": 13,
+     "arms": 2,
+     "legs": 5,
+     "internal": 14
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 0
+  },
+  {
+   "id": "S011",
+   "pod": "A-2-01",
+   "name": {
+    "first": "Hamid",
+    "last": "Osei"
+   },
+   "gender": "man",
+   "attraction": "women",
+   "ageAtSleep": 39,
+   "origin": "Europa Under-ice",
+   "earthProfession": "Air Traffic Controller",
+   "industry": "Transportation & Logistics",
+   "dept": "helm",
+   "stats": {
+    "might": 1,
+    "agility": 2,
+    "wit": 2,
+    "grit": 6,
+    "tech": 3,
+    "presence": 4
+   },
+   "skills": {
+    "navigation": 4,
+    "comms": 2,
+    "research": 1
+   },
+   "traits": {
+    "social": 53,
+    "ambition": 57,
+    "kindness": 25,
+    "impulse": 16,
+    "creativity": 83,
+    "drive": 58,
+    "vice": 86,
+    "romance": 68
+   },
+   "interests": [
+    "cooking",
+    "reading",
+    "nightlife"
+   ],
+   "goal": "helper",
+   "podCondition": 87,
+   "fileIntegrity": 34,
+   "revivalDays": 5,
+   "exposure": {
+    "hollow": {
+     "head": 4,
+     "torso": 5,
+     "arms": 13,
+     "legs": 6,
+     "internal": 6
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 59
+  },
+  {
+   "id": "S012",
+   "pod": "A-2-02",
+   "name": {
+    "first": "Arjun",
+    "last": "Morales"
+   },
+   "gender": "man",
+   "attraction": "women",
+   "ageAtSleep": 22,
+   "origin": "Ganymede Yards",
+   "earthProfession": "Animal Groomer",
+   "industry": "Agriculture, Animals & Outdoors",
+   "dept": "husbandry",
+   "stats": {
+    "might": 2,
+    "agility": 5,
+    "wit": 3,
+    "grit": 2,
+    "tech": 2,
+    "presence": 4
+   },
+   "skills": {
+    "animal_care": 3,
+    "breeding": 3
+   },
+   "traits": {
+    "social": 12,
+    "ambition": 95,
+    "kindness": 21,
+    "impulse": 42,
+    "creativity": 61,
+    "drive": 7,
+    "vice": 92,
+    "romance": 52
+   },
+   "interests": [
+    "fitness",
+    "nightlife",
+    "tinkering"
+   ],
+   "goal": "artist",
+   "podCondition": 83,
+   "fileIntegrity": 52,
+   "revivalDays": 6,
+   "exposure": {
+    "hollow": {
+     "head": 5,
+     "torso": 13,
+     "arms": 14,
+     "legs": 3,
+     "internal": 6
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 52
+  },
+  {
+   "id": "S013",
+   "pod": "A-2-03",
+   "name": {
+    "first": "Jonah",
+    "last": "Castillo"
+   },
+   "gender": "man",
+   "attraction": "women",
+   "ageAtSleep": 40,
+   "origin": "Kepler Belt habitats",
+   "earthProfession": "College Professor",
+   "industry": "Education & Training",
+   "dept": "education",
+   "stats": {
+    "might": 3,
+    "agility": 3,
+    "wit": 2,
+    "grit": 3,
+    "tech": 2,
+    "presence": 5
+   },
+   "skills": {
+    "teaching": 3,
+    "research": 2,
+    "xenobiology": 1,
+    "botany": 2
+   },
+   "traits": {
+    "social": 58,
+    "ambition": 43,
+    "kindness": 53,
+    "impulse": 22,
+    "creativity": 90,
+    "drive": 64,
+    "vice": 9,
+    "romance": 50
+   },
+   "interests": [
+    "fitness",
+    "volunteering",
+    "fishing"
+   ],
+   "goal": "rich",
+   "podCondition": 70,
+   "fileIntegrity": 91,
+   "revivalDays": 5,
+   "exposure": {
+    "hollow": {
+     "head": 2,
+     "torso": 9,
+     "arms": 6,
+     "legs": 5,
+     "internal": 11
+    }
+   },
+   "family": [
+    {
+     "id": "S028",
+     "rel": "parent"
+    }
+   ],
+   "secret": "AI flagged them for early waking and won't say why",
+   "aiPriority": 74
+  },
+  {
+   "id": "S014",
+   "pod": "A-2-04",
+   "name": {
+    "first": "Amara",
+    "last": "Ibrahim"
+   },
+   "gender": "woman",
+   "attraction": "men",
+   "ageAtSleep": 38,
+   "origin": "Earth (Lima)",
+   "earthProfession": "Crossing Guard",
+   "industry": "Public Safety & Security",
+   "dept": "security",
+   "stats": {
+    "might": 5,
+    "agility": 4,
+    "wit": 3,
+    "grit": 2,
+    "tech": 2,
+    "presence": 2
+   },
+   "skills": {
+    "security": 5,
+    "marksmanship": 3
+   },
+   "traits": {
+    "social": 53,
+    "ambition": 75,
+    "kindness": 6,
+    "impulse": 39,
+    "creativity": 74,
+    "drive": 94,
+    "vice": 37,
+    "romance": 53
+   },
+   "interests": [
+    "tinkering",
+    "tv"
+   ],
+   "goal": "rich",
+   "podCondition": 85,
+   "fileIntegrity": 37,
+   "revivalDays": 6,
+   "exposure": {
+    "hollow": {
+     "head": 13,
+     "torso": 2,
+     "arms": 6,
+     "legs": 12,
+     "internal": 6
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 60
+  },
+  {
+   "id": "S015",
+   "pod": "A-2-05",
+   "name": {
+    "first": "Ines",
+    "last": "Tanaka"
+   },
+   "gender": "woman",
+   "attraction": "men",
+   "ageAtSleep": 28,
+   "origin": "Proxima b",
+   "earthProfession": "Mining specialist",
+   "industry": "(ship-trained)",
+   "dept": "eva",
+   "stats": {
+    "might": 5,
+    "agility": 1,
+    "wit": 4,
+    "grit": 1,
+    "tech": 4,
+    "presence": 3
+   },
+   "skills": {
+    "mining": 4,
+    "repair": 3
+   },
+   "traits": {
+    "social": 28,
+    "ambition": 94,
+    "kindness": 27,
+    "impulse": 44,
+    "creativity": 9,
+    "drive": 75,
+    "vice": 81,
+    "romance": 66
+   },
+   "interests": [
+    "gaming",
+    "outdoors"
+   ],
+   "goal": "fame",
+   "podCondition": 88,
+   "fileIntegrity": 33,
+   "revivalDays": 3,
+   "exposure": {
+    "hollow": {
+     "head": 5,
+     "torso": 10,
+     "arms": 4,
+     "legs": 7,
+     "internal": 3
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 94
+  },
+  {
+   "id": "S016",
+   "pod": "A-2-06",
+   "name": {
+    "first": "Mara",
+    "last": "Quispe"
+   },
+   "gender": "woman",
+   "attraction": "women",
+   "ageAtSleep": 21,
+   "origin": "Europa Under-ice",
+   "earthProfession": "Microbiologist",
+   "industry": "Science & Environment",
+   "dept": "science",
+   "stats": {
+    "might": 1,
+    "agility": 4,
+    "wit": 5,
+    "grit": 2,
+    "tech": 2,
+    "presence": 4
+   },
+   "skills": {
+    "xenobiology": 3,
+    "research": 2
+   },
+   "traits": {
+    "social": 82,
+    "ambition": 26,
+    "kindness": 8,
+    "impulse": 93,
+    "creativity": 28,
+    "drive": 33,
+    "vice": 63,
+    "romance": 16
+   },
+   "interests": [
+    "tv",
+    "volunteering"
+   ],
+   "goal": "explorer",
+   "podCondition": 93,
+   "fileIntegrity": 98,
+   "revivalDays": 4,
+   "exposure": {
+    "hollow": {
+     "head": 10,
+     "torso": 9,
+     "arms": 13,
+     "legs": 3,
+     "internal": 7
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 62
+  },
+  {
+   "id": "S017",
+   "pod": "A-2-07",
+   "name": {
+    "first": "Ivan",
+    "last": "Ferreira"
+   },
+   "gender": "man",
+   "attraction": "women",
+   "ageAtSleep": 44,
+   "origin": "Ceres Station",
+   "earthProfession": "Mental Health Counselor",
+   "industry": "Mental Health & Social Services",
+   "dept": "culture",
+   "stats": {
+    "might": 3,
+    "agility": 3,
+    "wit": 1,
+    "grit": 2,
+    "tech": 4,
+    "presence": 5
+   },
+   "skills": {
+    "counsel": 4,
+    "diplomacy": 2
+   },
+   "traits": {
+    "social": 77,
+    "ambition": 33,
+    "kindness": 29,
+    "impulse": 74,
+    "creativity": 8,
+    "drive": 67,
+    "vice": 87,
+    "romance": 32
+   },
+   "interests": [
+    "gaming",
+    "tv"
+   ],
+   "goal": "artist",
+   "podCondition": 47,
+   "fileIntegrity": 62,
+   "revivalDays": 6,
+   "exposure": {
+    "hollow": {
+     "head": 9,
+     "torso": 5,
+     "arms": 11,
+     "legs": 3,
+     "internal": 12
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 14
+  },
+  {
+   "id": "S018",
+   "pod": "A-2-08",
+   "name": {
+    "first": "Rafael",
+    "last": "Vance"
+   },
+   "gender": "man",
+   "attraction": "both",
+   "ageAtSleep": 56,
+   "origin": "Titan (Kraken Shore)",
+   "earthProfession": "CNC Machinist",
+   "industry": "Manufacturing & Production",
+   "dept": "fabrication",
+   "stats": {
+    "might": 5,
+    "agility": 2,
+    "wit": 2,
+    "grit": 3,
+    "tech": 5,
+    "presence": 1
+   },
+   "skills": {
+    "fabricating": 5,
+    "repair": 1
+   },
+   "traits": {
+    "social": 71,
+    "ambition": 15,
+    "kindness": 52,
+    "impulse": 81,
+    "creativity": 43,
+    "drive": 64,
+    "vice": 38,
+    "romance": 43
+   },
+   "interests": [
+    "outdoors",
+    "gardening"
+   ],
+   "goal": "peace",
+   "podCondition": 99,
+   "fileIntegrity": 80,
+   "revivalDays": 2,
+   "exposure": {
+    "hollow": {
+     "head": 8,
+     "torso": 10,
+     "arms": 6,
+     "legs": 5,
+     "internal": 5
+    }
+   },
+   "family": [
+    {
+     "id": "S004",
+     "rel": "spouse"
+    }
+   ],
+   "secret": "was demoted before launch",
+   "aiPriority": 91
+  },
+  {
+   "id": "S019",
+   "pod": "A-2-09",
+   "name": {
+    "first": "Tariq",
+    "last": "Okafor"
+   },
+   "gender": "man",
+   "attraction": "women",
+   "ageAtSleep": 44,
+   "origin": "Luna (Shackleton)",
+   "earthProfession": "Truck Driver",
+   "industry": "Transportation & Logistics",
+   "dept": "logistics",
+   "stats": {
+    "might": 3,
+    "agility": 3,
+    "wit": 4,
+    "grit": 2,
+    "tech": 1,
+    "presence": 5
+   },
+   "skills": {
+    "logistics": 3,
+    "piloting": 3,
+    "counsel": 1,
+    "leadership": 2
+   },
+   "traits": {
+    "social": 49,
+    "ambition": 74,
+    "kindness": 12,
+    "impulse": 52,
+    "creativity": 17,
+    "drive": 22,
+    "vice": 88,
+    "romance": 41
+   },
+   "interests": [
+    "collecting",
+    "cooking"
+   ],
+   "goal": "family",
+   "podCondition": 66,
+   "fileIntegrity": 59,
+   "revivalDays": 3,
+   "exposure": {
+    "hollow": {
+     "head": 7,
+     "torso": 10,
+     "arms": 5,
+     "legs": 14,
+     "internal": 8
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 63
+  },
+  {
+   "id": "S020",
+   "pod": "A-2-10",
+   "name": {
+    "first": "Rosa",
+    "last": "Mensah"
+   },
+   "gender": "woman",
+   "attraction": "men",
+   "ageAtSleep": 44,
+   "origin": "Earth (Ozarks)",
+   "earthProfession": "Surgeon",
+   "industry": "Healthcare Practitioners",
+   "dept": "medical",
+   "stats": {
+    "might": 2,
+    "agility": 3,
+    "wit": 3,
+    "grit": 4,
+    "tech": 4,
+    "presence": 2
+   },
+   "skills": {
+    "surgery": 5,
+    "medicine": 2
+   },
+   "traits": {
+    "social": 61,
+    "ambition": 86,
+    "kindness": 6,
+    "impulse": 18,
+    "creativity": 31,
+    "drive": 46,
+    "vice": 93,
+    "romance": 38
+   },
+   "interests": [
+    "cooking",
+    "volunteering",
+    "tv"
+   ],
+   "goal": "explorer",
+   "podCondition": 88,
+   "fileIntegrity": 40,
+   "revivalDays": 7,
+   "exposure": {
+    "hollow": {
+     "head": 2,
+     "torso": 6,
+     "arms": 10,
+     "legs": 10,
+     "internal": 3
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 48
+  },
+  {
+   "id": "S021",
+   "pod": "A-3-01",
+   "name": {
+    "first": "Zainab",
+    "last": "Brennan"
+   },
+   "gender": "woman",
+   "attraction": "men",
+   "ageAtSleep": 52,
+   "origin": "Earth (Osaka)",
+   "earthProfession": "Valet Attendant",
+   "industry": "Personal Care & Hospitality",
+   "dept": "culture",
+   "stats": {
+    "might": 4,
+    "agility": 3,
+    "wit": 2,
+    "grit": 4,
+    "tech": 2,
+    "presence": 3
+   },
+   "skills": {
+    "counsel": 4,
+    "cooking": 2,
+    "xenobiology": 2
+   },
+   "traits": {
+    "social": 19,
+    "ambition": 48,
+    "kindness": 58,
+    "impulse": 66,
+    "creativity": 46,
+    "drive": 62,
+    "vice": 87,
+    "romance": 84
+   },
+   "interests": [
+    "nightlife",
+    "reading"
+   ],
+   "goal": "peace",
+   "podCondition": 69,
+   "fileIntegrity": 100,
+   "revivalDays": 6,
+   "exposure": {
+    "hollow": {
+     "head": 13,
+     "torso": 7,
+     "arms": 14,
+     "legs": 5,
+     "internal": 6
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 100
+  },
+  {
+   "id": "S022",
+   "pod": "A-3-02",
+   "name": {
+    "first": "Ruth",
+    "last": "Lund"
+   },
+   "gender": "woman",
+   "attraction": "men",
+   "ageAtSleep": 34,
+   "origin": "Mars (Hellas Basin)",
+   "earthProfession": "Locomotive Engineer",
+   "industry": "Transportation & Logistics",
+   "dept": "flight",
+   "stats": {
+    "might": 4,
+    "agility": 3,
+    "wit": 5,
+    "grit": 3,
+    "tech": 1,
+    "presence": 2
+   },
+   "skills": {
+    "piloting": 3,
+    "logistics": 3,
+    "life_systems": 1,
+    "fabricating": 2
+   },
+   "traits": {
+    "social": 42,
+    "ambition": 80,
+    "kindness": 49,
+    "impulse": 6,
+    "creativity": 47,
+    "drive": 41,
+    "vice": 71,
+    "romance": 78
+   },
+   "interests": [
+    "nightlife",
+    "outdoors"
+   ],
+   "goal": "peace",
+   "podCondition": 93,
+   "fileIntegrity": 68,
+   "revivalDays": 7,
+   "exposure": {
+    "hollow": {
+     "head": 13,
+     "torso": 12,
+     "arms": 10,
+     "legs": 10,
+     "internal": 9
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 9
+  },
+  {
+   "id": "S023",
+   "pod": "A-3-03",
+   "name": {
+    "first": "Imani",
+    "last": "Petrov"
+   },
+   "gender": "woman",
+   "attraction": "men",
+   "ageAtSleep": 29,
+   "origin": "Earth (Lima)",
+   "earthProfession": "Travel Agent",
+   "industry": "Retail & Sales",
+   "dept": "logistics",
+   "stats": {
+    "might": 2,
+    "agility": 2,
+    "wit": 3,
+    "grit": 4,
+    "tech": 2,
+    "presence": 5
+   },
+   "skills": {
+    "logistics": 4,
+    "diplomacy": 1,
+    "xenobiology": 2,
+    "life_systems": 2
+   },
+   "traits": {
+    "social": 6,
+    "ambition": 32,
+    "kindness": 84,
+    "impulse": 26,
+    "creativity": 50,
+    "drive": 56,
+    "vice": 40,
+    "romance": 19
+   },
+   "interests": [
+    "gaming",
+    "gardening",
+    "fitness"
+   ],
+   "goal": "artist",
+   "podCondition": 61,
+   "fileIntegrity": 75,
+   "revivalDays": 5,
+   "exposure": {
+    "hollow": {
+     "head": 4,
+     "torso": 9,
+     "arms": 3,
+     "legs": 6,
+     "internal": 2
+    }
+   },
+   "family": [
+    {
+     "id": "S009",
+     "rel": "sibling"
+    }
+   ],
+   "secret": "listed as dead on the manifest; their sibling Ayesha does not know they are aboard",
+   "aiPriority": 19
+  },
+  {
+   "id": "S024",
+   "pod": "A-3-04",
+   "name": {
+    "first": "Luca",
+    "last": "Holt"
+   },
+   "gender": "man",
+   "attraction": "women",
+   "ageAtSleep": 43,
+   "origin": "Proxima b",
+   "earthProfession": "Cloud Engineer",
+   "industry": "Computers & IT",
+   "dept": "engineering",
+   "stats": {
+    "might": 3,
+    "agility": 4,
+    "wit": 1,
+    "grit": 4,
+    "tech": 4,
+    "presence": 2
+   },
+   "skills": {
+    "electrical": 4,
+    "comms": 3,
+    "childcare": 2,
+    "life_systems": 1
+   },
+   "traits": {
+    "social": 79,
+    "ambition": 23,
+    "kindness": 67,
+    "impulse": 90,
+    "creativity": 56,
+    "drive": 70,
+    "vice": 63,
+    "romance": 54
+   },
+   "interests": [
+    "gaming",
+    "collecting"
+   ],
+   "goal": "family",
+   "podCondition": 100,
+   "fileIntegrity": 67,
+   "revivalDays": 3,
+   "exposure": {
+    "hollow": {
+     "head": 14,
+     "torso": 10,
+     "arms": 11,
+     "legs": 6,
+     "internal": 8
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 58
+  },
+  {
+   "id": "S025",
+   "pod": "A-3-05",
+   "name": {
+    "first": "Wren",
+    "last": "Moreau"
+   },
+   "gender": "woman",
+   "attraction": "men",
+   "ageAtSleep": 26,
+   "origin": "Titan (Kraken Shore)",
+   "earthProfession": "Marketing Manager",
+   "industry": "Marketing, Communications & Nonprofit",
+   "dept": "command",
+   "stats": {
+    "might": 3,
+    "agility": 2,
+    "wit": 5,
+    "grit": 2,
+    "tech": 2,
+    "presence": 4
+   },
+   "skills": {
+    "leadership": 3,
+    "logistics": 3
+   },
+   "traits": {
+    "social": 23,
+    "ambition": 18,
+    "kindness": 34,
+    "impulse": 32,
+    "creativity": 24,
+    "drive": 71,
+    "vice": 84,
+    "romance": 80
+   },
+   "interests": [
+    "tv",
+    "tinkering",
+    "cooking"
+   ],
+   "goal": "fame",
+   "podCondition": 68,
+   "fileIntegrity": 100,
+   "revivalDays": 2,
+   "exposure": {
+    "hollow": {
+     "head": 6,
+     "torso": 5,
+     "arms": 13,
+     "legs": 2,
+     "internal": 14
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 22
+  },
+  {
+   "id": "S026",
+   "pod": "A-3-06",
+   "name": {
+    "first": "Bram",
+    "last": "Kowalski"
+   },
+   "gender": "man",
+   "attraction": "women",
+   "ageAtSleep": 34,
+   "origin": "Earth (Lima)",
+   "earthProfession": "Peer Support Specialist",
+   "industry": "Mental Health & Social Services",
+   "dept": "culture",
+   "stats": {
+    "might": 5,
+    "agility": 2,
+    "wit": 2,
+    "grit": 3,
+    "tech": 2,
+    "presence": 4
+   },
+   "skills": {
+    "counsel": 4,
+    "medicine": 3
+   },
+   "traits": {
+    "social": 18,
+    "ambition": 90,
+    "kindness": 51,
+    "impulse": 48,
+    "creativity": 7,
+    "drive": 19,
+    "vice": 94,
+    "romance": 61
+   },
+   "interests": [
+    "nightlife",
+    "writing",
+    "fitness"
+   ],
+   "goal": "peace",
+   "podCondition": 97,
+   "fileIntegrity": 93,
+   "revivalDays": 6,
+   "exposure": {
+    "hollow": {
+     "head": 12,
+     "torso": 9,
+     "arms": 12,
+     "legs": 2,
+     "internal": 11
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 29
+  },
+  {
+   "id": "S027",
+   "pod": "A-3-07",
+   "name": {
+    "first": "Diego",
+    "last": "Fischer"
+   },
+   "gender": "man",
+   "attraction": "women",
+   "ageAtSleep": 26,
+   "origin": "Earth (Osaka)",
+   "earthProfession": "Compensation Analyst",
+   "industry": "Human Resources & Recruiting",
+   "dept": "command",
+   "stats": {
+    "might": 1,
+    "agility": 3,
+    "wit": 2,
+    "grit": 4,
+    "tech": 2,
+    "presence": 5
+   },
+   "skills": {
+    "diplomacy": 3,
+    "counsel": 1,
+    "medicine": 1
+   },
+   "traits": {
+    "social": 41,
+    "ambition": 37,
+    "kindness": 21,
+    "impulse": 61,
+    "creativity": 39,
+    "drive": 72,
+    "vice": 77,
+    "romance": 20
+   },
+   "interests": [
+    "painting",
+    "writing",
+    "internet"
+   ],
+   "goal": "family",
+   "podCondition": 53,
+   "fileIntegrity": 67,
+   "revivalDays": 7,
+   "exposure": {
+    "hollow": {
+     "head": 3,
+     "torso": 14,
+     "arms": 6,
+     "legs": 6,
+     "internal": 14
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 30
+  },
+  {
+   "id": "S028",
+   "pod": "A-3-08",
+   "name": {
+    "first": "June",
+    "last": "Castillo"
+   },
+   "gender": "woman",
+   "attraction": "women",
+   "ageAtSleep": 21,
+   "origin": "Earth (Lisbon)",
+   "earthProfession": "Social Services Director",
+   "industry": "Mental Health & Social Services",
+   "dept": "command",
+   "stats": {
+    "might": 1,
+    "agility": 2,
+    "wit": 3,
+    "grit": 3,
+    "tech": 3,
+    "presence": 5
+   },
+   "skills": {
+    "leadership": 5,
+    "logistics": 3
+   },
+   "traits": {
+    "social": 42,
+    "ambition": 18,
+    "kindness": 6,
+    "impulse": 56,
+    "creativity": 38,
+    "drive": 42,
+    "vice": 43,
+    "romance": 10
+   },
+   "interests": [
+    "collecting",
+    "reading",
+    "fishing"
+   ],
+   "goal": "explorer",
+   "podCondition": 92,
+   "fileIntegrity": 72,
+   "revivalDays": 7,
+   "exposure": {
+    "hollow": {
+     "head": 12,
+     "torso": 6,
+     "arms": 14,
+     "legs": 10,
+     "internal": 12
+    }
+   },
+   "family": [
+    {
+     "id": "S013",
+     "rel": "child"
+    }
+   ],
+   "secret": "",
+   "aiPriority": 83
+  },
+  {
+   "id": "S029",
+   "pod": "A-3-09",
+   "name": {
+    "first": "Theo",
+    "last": "Farouk"
+   },
+   "gender": "man",
+   "attraction": "women",
+   "ageAtSleep": 42,
+   "origin": "Earth (Ozarks)",
+   "earthProfession": "Mechanical Drafter",
+   "industry": "Engineering & Architecture",
+   "dept": "engineering",
+   "stats": {
+    "might": 1,
+    "agility": 5,
+    "wit": 3,
+    "grit": 2,
+    "tech": 5,
+    "presence": 2
+   },
+   "skills": {
+    "repair": 4,
+    "electrical": 1
+   },
+   "traits": {
+    "social": 95,
+    "ambition": 93,
+    "kindness": 18,
+    "impulse": 34,
+    "creativity": 21,
+    "drive": 20,
+    "vice": 29,
+    "romance": 59
+   },
+   "interests": [
+    "volunteering",
+    "faith",
+    "internet"
+   ],
+   "goal": "fame",
+   "podCondition": 69,
+   "fileIntegrity": 50,
+   "revivalDays": 7,
+   "exposure": {
+    "hollow": {
+     "head": 14,
+     "torso": 3,
+     "arms": 14,
+     "legs": 3,
+     "internal": 8
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 28
+  },
+  {
+   "id": "S030",
+   "pod": "A-3-10",
+   "name": {
+    "first": "Rhys",
+    "last": "Nakamura"
+   },
+   "gender": "man",
+   "attraction": "women",
+   "ageAtSleep": 31,
+   "origin": "Earth (Lima)",
+   "earthProfession": "Crisis Counselor",
+   "industry": "Mental Health & Social Services",
+   "dept": "culture",
+   "stats": {
+    "might": 3,
+    "agility": 3,
+    "wit": 1,
+    "grit": 5,
+    "tech": 3,
+    "presence": 3
+   },
+   "skills": {
+    "counsel": 3,
+    "diplomacy": 2,
+    "leadership": 2,
+    "logistics": 2
+   },
+   "traits": {
+    "social": 20,
+    "ambition": 69,
+    "kindness": 45,
+    "impulse": 12,
+    "creativity": 47,
+    "drive": 8,
+    "vice": 15,
+    "romance": 88
+   },
+   "interests": [
+    "nightlife",
+    "gardening",
+    "collecting"
+   ],
+   "goal": "helper",
+   "podCondition": 77,
+   "fileIntegrity": 51,
+   "revivalDays": 4,
+   "exposure": {
+    "hollow": {
+     "head": 11,
+     "torso": 4,
+     "arms": 4,
+     "legs": 4,
+     "internal": 3
+    }
+   },
+   "family": [],
+   "secret": "",
+   "aiPriority": 33
+  }
+ ]
+}

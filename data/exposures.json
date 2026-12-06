@@ -1,0 +1,1282 @@
+{
+ "version": "0.0.1-phase0",
+ "placeholderNames": true,
+ "zones": [
+  {
+   "id": "head",
+   "label": "Head",
+   "stat": "wit",
+   "alt": "presence",
+   "drives": "perception, research, leadership, piloting focus"
+  },
+  {
+   "id": "torso",
+   "label": "Torso",
+   "stat": "grit",
+   "alt": null,
+   "drives": "toughness, hazard resistance, armor"
+  },
+  {
+   "id": "arms",
+   "label": "Arms",
+   "stat": "might",
+   "alt": "tech",
+   "drives": "labor, tools, weapons, repair"
+  },
+  {
+   "id": "legs",
+   "label": "Legs",
+   "stat": "agility",
+   "alt": null,
+   "drives": "movement, terrain, EVA, swimming"
+  },
+  {
+   "id": "internal",
+   "label": "Internal",
+   "stat": "grit",
+   "alt": null,
+   "drives": "diet, breathing, metabolism, disease"
+  }
+ ],
+ "tiers": [
+  {
+   "tier": 1,
+   "ep": 25,
+   "statBonus": 1,
+   "reversible": true,
+   "note": "Med bay can reverse it."
+  },
+  {
+   "tier": 2,
+   "ep": 60,
+   "statBonus": 2,
+   "reversible": false,
+   "note": "Permanent. Unlocks the mission tag for this zone."
+  },
+  {
+   "tier": 3,
+   "ep": 100,
+   "statBonus": 3,
+   "reversible": false,
+   "note": "Permanent. Grants the ability. Strongest drawback. Can be inherited."
+  }
+ ],
+ "rules": {
+  "umbrella": "In SPACED canon all exposure types are kinds of radiation.",
+  "epScale": "Each person tracks exposure points (EP) per zone per type, 0-100+.",
+  "tolerance": {
+   "ep": 10,
+   "effect": "Tolerance perk: -10% hazard damage of that type. Tolerances from different types stack."
+  },
+  "dominance": "A zone shows the mutation of its highest type at or above 25 EP. Only one line per zone; tolerances still stack.",
+  "hybrids": "If two types are both 60+ in one zone, a hybrid mutation can form (hybrid table: future content).",
+  "sources": {
+   "environment": "Whole body while on a planet or in a hazard. Reduced by suit shielding (0-90%).",
+   "gear": "Only the zone the gear touches: weapons/tools to arms, armor to torso, boots to legs, helmets and neural links to head.",
+   "food": "Internal zone, from eating crops and meat of that type.",
+   "ship": "Long voyages build Hollow on everyone; some duties dose the worker's zones.",
+   "lab": "Mutation lab can target one zone deliberately (late game)."
+  },
+  "decay": "Without exposure, EP below a person's highest reached tier fades slowly (about 1 EP per game week). Tiers 2-3 never fade.",
+  "shieldOrAdapt": "Core choice: shielding costs resources and keeps people human; adapting is free, makes people better on that world, and angers the purist faction.",
+  "inheritance": {
+   "predisposition": "Children start with 30% of their parents' average EP per zone and type.",
+   "bornWith": "Each parent tier-3 mutation: 25% chance the child is born with its tier 1, rising to tier 3 if both parents carry it.",
+   "speciesForm": "When 60%+ of a colony shares the same zone mutations for 3 generations, the colony becomes a new species; the player names it."
+  },
+  "statFormula": "Zone tier adds statBonus to the zone's stat (or alt stat if the line says so). Missions read zone stats + mission tags.",
+  "missionTags": "Tier 2+ in a zone adds a tag, e.g. abyssal:legs -> 'swimmer', hollow:legs -> 'zero-g', magnetic:legs -> 'hull-walker'."
+ },
+ "types": [
+  {
+   "name": "Volcanic",
+   "formerly": "Volcanic",
+   "identity": "Heat, basalt and embers. Hardy, hot-blooded, hard to kill.",
+   "biomes": [
+    "lava fields",
+    "ash plains",
+    "geothermal vents"
+   ],
+   "resources": [
+    "metals",
+    "geothermal power",
+    "sulfur chemicals"
+   ],
+   "gear": [
+    "heat weapons (arms)",
+    "forge tools (arms)",
+    "heat-shield armor (torso)"
+   ],
+   "food": [
+    "ash-grain",
+    "ember peppers",
+    "vent-crab meat"
+   ],
+   "ship": [
+    "reactor duty (low dose)",
+    "forge/fabricator work"
+   ],
+   "crops": "heat-hardy, need little water",
+   "animals": "armored, slow, heat-tolerant livestock",
+   "hazard": "burns, heatstroke, gear warping",
+   "drawback": "Weak to cold; drinks 25% more water.",
+   "id": "volcanic",
+   "mutations": {
+    "head": [
+     {
+      "tier": 1,
+      "name": "Ember eyes",
+      "description": "faint orange glow in the eyes"
+     },
+     {
+      "tier": 2,
+      "name": "Heat sight",
+      "description": "sees heat signatures"
+     },
+     {
+      "tier": 3,
+      "name": "Basalt crest",
+      "description": "rocky crown; sees in infrared"
+     }
+    ],
+    "torso": [
+     {
+      "tier": 1,
+      "name": "Scaled patches",
+      "description": "dark scale patches on the skin"
+     },
+     {
+      "tier": 2,
+      "name": "Basalt plating",
+      "description": "rock-hard plates"
+     },
+     {
+      "tier": 3,
+      "name": "Furnace core",
+      "description": "body radiates heat; warms others"
+     }
+    ],
+    "arms": [
+     {
+      "tier": 1,
+      "name": "Heat calluses",
+      "description": "handles hot tools bare-handed"
+     },
+     {
+      "tier": 2,
+      "name": "Plated forearms",
+      "description": "stone-hard forearms"
+     },
+     {
+      "tier": 3,
+      "name": "Magma veins",
+      "description": "glowing arms; welds by touch"
+     }
+    ],
+    "legs": [
+     {
+      "tier": 1,
+      "name": "Ashwalker soles",
+      "description": "walks on hot ground"
+     },
+     {
+      "tier": 2,
+      "name": "Plated shins",
+      "description": "armored legs"
+     },
+     {
+      "tier": 3,
+      "name": "Cinder stride",
+      "description": "immune to hot terrain"
+     }
+    ],
+    "internal": [
+     {
+      "tier": 1,
+      "name": "Iron gut",
+      "description": "digests mineral-rich food"
+     },
+     {
+      "tier": 2,
+      "name": "Heat lungs",
+      "description": "breathes hot, thin gas"
+     },
+     {
+      "tier": 3,
+      "name": "Furnace metabolism",
+      "description": "eats 30% more, can't overheat"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Fungal",
+   "formerly": "Fungal",
+   "identity": "Spores and mycelium. Healers and growers, slowly becoming a colony themselves.",
+   "biomes": [
+    "spore jungles",
+    "fungal marshes",
+    "rot caves"
+   ],
+   "resources": [
+    "biomass",
+    "medicines",
+    "fiber"
+   ],
+   "gear": [
+    "spore tools (arms)",
+    "mycelium-weave armor (torso)"
+   ],
+   "food": [
+    "shelf-caps",
+    "spore bread",
+    "marsh truffles"
+   ],
+   "ship": [
+    "hydroponics and compost duty"
+   ],
+   "crops": "fast-growing fungal crops; thrive in the dark",
+   "animals": "soft, grazing, spore-carrying herd animals",
+   "hazard": "infection, spores spreading through ship air",
+   "drawback": "Spreads spores aboard (can contaminate hydroponics); dry air hurts.",
+   "id": "fungal",
+   "mutations": {
+    "head": [
+     {
+      "tier": 1,
+      "name": "Spore freckles",
+      "description": "pale speckles"
+     },
+     {
+      "tier": 2,
+      "name": "Mycelial hair",
+      "description": "hair grows as fine fungus"
+     },
+     {
+      "tier": 3,
+      "name": "Fruiting crown",
+      "description": "caps on the head; releases calming spores"
+     }
+    ],
+    "torso": [
+     {
+      "tier": 1,
+      "name": "Lichen skin",
+      "description": "lichen patches"
+     },
+     {
+      "tier": 2,
+      "name": "Mycelial weave",
+      "description": "wounds knit fast"
+     },
+     {
+      "tier": 3,
+      "name": "Symbiont bloom",
+      "description": "heals people nearby"
+     }
+    ],
+    "arms": [
+     {
+      "tier": 1,
+      "name": "Hyphae fingertips",
+      "description": "fine threads at the fingers"
+     },
+     {
+      "tier": 2,
+      "name": "Rootgrip",
+      "description": "grip that roots into surfaces"
+     },
+     {
+      "tier": 3,
+      "name": "Sporecaster",
+      "description": "releases spores that feed crops"
+     }
+    ],
+    "legs": [
+     {
+      "tier": 1,
+      "name": "Mossfoot",
+      "description": "moss-soft soles"
+     },
+     {
+      "tier": 2,
+      "name": "Rooting stance",
+      "description": "can't be knocked down"
+     },
+     {
+      "tier": 3,
+      "name": "Mycelial roots",
+      "description": "roots to feed; eats less"
+     }
+    ],
+    "internal": [
+     {
+      "tier": 1,
+      "name": "Spore gut",
+      "description": "digests fungal food"
+     },
+     {
+      "tier": 2,
+      "name": "Rot tolerance",
+      "description": "eats spoiled food safely"
+     },
+     {
+      "tier": 3,
+      "name": "Decomposer metabolism",
+      "description": "lives on biomass waste"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Magnetic",
+   "formerly": "Industrial",
+   "identity": "Iron worlds and magnetic storms. Born for machines and hulls.",
+   "biomes": [
+    "iron deserts",
+    "magnetic storm belts",
+    "metal-rich asteroids"
+   ],
+   "resources": [
+    "rare metals",
+    "magnets",
+    "heavy ores"
+   ],
+   "gear": [
+    "mag tools (arms)",
+    "ferrous armor (torso)",
+    "mag boots (legs)"
+   ],
+   "food": [
+    "iron-moss",
+    "ore-lichen"
+   ],
+   "ship": [
+    "mining bay",
+    "hull and hangar work"
+   ],
+   "crops": "mineral-hungry crops",
+   "animals": "dense, metal-shelled grazers",
+   "hazard": "navigation and electronics interference",
+   "drawback": "Disrupts med scanners and electronics nearby; heavy (sinks).",
+   "id": "magnetic",
+   "mutations": {
+    "head": [
+     {
+      "tier": 1,
+      "name": "Iron flecks",
+      "description": "metal flecks in the irises"
+     },
+     {
+      "tier": 2,
+      "name": "Field sense",
+      "description": "feels magnetic fields; navigation bonus"
+     },
+     {
+      "tier": 3,
+      "name": "Lodestone mind",
+      "description": "never lost; scrambles nearby screens"
+     }
+    ],
+    "torso": [
+     {
+      "tier": 1,
+      "name": "Metal-flecked skin",
+      "description": "glints in the light"
+     },
+     {
+      "tier": 2,
+      "name": "Ferrous plating",
+      "description": "iron plates under the skin"
+     },
+     {
+      "tier": 3,
+      "name": "Iron hide",
+      "description": "full metal hide"
+     }
+    ],
+    "arms": [
+     {
+      "tier": 1,
+      "name": "Magnetic grip",
+      "description": "tools stick to the hands"
+     },
+     {
+      "tier": 2,
+      "name": "Lodestone hands",
+      "description": "tech bonus with metal parts"
+     },
+     {
+      "tier": 3,
+      "name": "Field projector",
+      "description": "moves metal at a distance"
+     }
+    ],
+    "legs": [
+     {
+      "tier": 1,
+      "name": "Mag soles",
+      "description": "clings to metal decks"
+     },
+     {
+      "tier": 2,
+      "name": "Iron shins",
+      "description": "heavy, steady legs"
+     },
+     {
+      "tier": 3,
+      "name": "Hull walker",
+      "description": "walks hulls without boots"
+     }
+    ],
+    "internal": [
+     {
+      "tier": 1,
+      "name": "Metal tolerance",
+      "description": "eats mineral-rich food"
+     },
+     {
+      "tier": 2,
+      "name": "Ferrous blood",
+      "description": "resists blood loss"
+     },
+     {
+      "tier": 3,
+      "name": "Iron marrow",
+      "description": "very dense; can't swim"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Abyssal",
+   "formerly": "Abyssal",
+   "identity": "Deep oceans, crushing pressure, darkness. Swimmers and divers. Tentacles live here.",
+   "biomes": [
+    "ocean worlds",
+    "deep trenches",
+    "ice-capped seas (liquid layer)"
+   ],
+   "resources": [
+    "water",
+    "deep organisms",
+    "dissolved minerals"
+   ],
+   "gear": [
+    "dive gear (torso)",
+    "pressure weapons (arms)"
+   ],
+   "food": [
+    "trench fish",
+    "kelp",
+    "glow-squid"
+   ],
+   "ship": [
+    "aquaculture and reservoir duty"
+   ],
+   "crops": "aquatic crops; kelp and algae",
+   "animals": "aquatic livestock, glowing deep species",
+   "hazard": "pressure, drowning, darkness",
+   "drawback": "Suffers in dry air and bright light; slow on land.",
+   "id": "abyssal",
+   "mutations": {
+    "head": [
+     {
+      "tier": 1,
+      "name": "Wide pupils",
+      "description": "large dark pupils"
+     },
+     {
+      "tier": 2,
+      "name": "Void eyes",
+      "description": "sees in the dark"
+     },
+     {
+      "tier": 3,
+      "name": "Lantern eyes",
+      "description": "glowing eyes; sees in total dark"
+     }
+    ],
+    "torso": [
+     {
+      "tier": 1,
+      "name": "Pressure ribs",
+      "description": "pressure-hardened chest"
+     },
+     {
+      "tier": 2,
+      "name": "Gill slits",
+      "description": "gills along the ribs"
+     },
+     {
+      "tier": 3,
+      "name": "Abyssal hide",
+      "description": "slick, cold, pressure-proof skin"
+     }
+    ],
+    "arms": [
+     {
+      "tier": 1,
+      "name": "Webbed fingers",
+      "description": "webbing between fingers"
+     },
+     {
+      "tier": 2,
+      "name": "Finned forearms",
+      "description": "fins along the forearms"
+     },
+     {
+      "tier": 3,
+      "name": "Tentacle arms",
+      "description": "tentacles; extra grip and dexterity"
+     }
+    ],
+    "legs": [
+     {
+      "tier": 1,
+      "name": "Webbed feet",
+      "description": "webbed toes"
+     },
+     {
+      "tier": 2,
+      "name": "Finned legs",
+      "description": "fins on the calves"
+     },
+     {
+      "tier": 3,
+      "name": "Tentacle legs",
+      "description": "superb swimmer, slow on land"
+     }
+    ],
+    "internal": [
+     {
+      "tier": 1,
+      "name": "Brine tolerance",
+      "description": "drinks salt water"
+     },
+     {
+      "tier": 2,
+      "name": "Dive reflex",
+      "description": "holds breath a long time"
+     },
+     {
+      "tier": 3,
+      "name": "Water lungs",
+      "description": "breathes water; needs humid air"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Cryonic",
+   "formerly": "Cryonic",
+   "identity": "Ice and fuel ices. Slow, calm, enduring. Bodies that can hibernate.",
+   "biomes": [
+    "ice worlds",
+    "frozen moons",
+    "comet fields"
+   ],
+   "resources": [
+    "fuel ices",
+    "coolant",
+    "volatiles"
+   ],
+   "gear": [
+    "cryo weapons (arms)",
+    "insulated armor (torso)"
+   ],
+   "food": [
+    "frost tubers",
+    "ice-algae"
+   ],
+   "ship": [
+    "cryo bay technician work (low dose)",
+    "cold storage"
+   ],
+   "crops": "cold-tolerant, slow-growing, keep forever",
+   "animals": "insulated, slow-metabolism livestock",
+   "hazard": "hypothermia, frostbite",
+   "drawback": "Weak to heat; slower reactions in warm rooms.",
+   "id": "cryonic",
+   "mutations": {
+    "head": [
+     {
+      "tier": 1,
+      "name": "Frost-touched skin",
+      "description": "pale, rimed complexion"
+     },
+     {
+      "tier": 2,
+      "name": "Slow pulse",
+      "description": "calm under stress"
+     },
+     {
+      "tier": 3,
+      "name": "Glacier mind",
+      "description": "nearly panic-proof; seems cold to others"
+     }
+    ],
+    "torso": [
+     {
+      "tier": 1,
+      "name": "Frost layer",
+      "description": "insulating skin layer"
+     },
+     {
+      "tier": 2,
+      "name": "Blubber",
+      "description": "cold-proof fat layer"
+     },
+     {
+      "tier": 3,
+      "name": "Cryo core",
+      "description": "body runs cold"
+     }
+    ],
+    "arms": [
+     {
+      "tier": 1,
+      "name": "Cold hands",
+      "description": "numb to cold"
+     },
+     {
+      "tier": 2,
+      "name": "Frostbite-proof",
+      "description": "handles ice bare-handed"
+     },
+     {
+      "tier": 3,
+      "name": "Ice-shard nails",
+      "description": "cuts ice; cryo tool bonus"
+     }
+    ],
+    "legs": [
+     {
+      "tier": 1,
+      "name": "Snowshoe feet",
+      "description": "wide feet"
+     },
+     {
+      "tier": 2,
+      "name": "Frost-padded legs",
+      "description": "no grip lost on ice"
+     },
+     {
+      "tier": 3,
+      "name": "Glacier stride",
+      "description": "never slips"
+     }
+    ],
+    "internal": [
+     {
+      "tier": 1,
+      "name": "Slow metabolism",
+      "description": "eats 15% less"
+     },
+     {
+      "tier": 2,
+      "name": "Cryo tolerance",
+      "description": "cheaper, safer pod revival"
+     },
+     {
+      "tier": 3,
+      "name": "Hibernator",
+      "description": "can hibernate through voyages without a pod"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Corrosive",
+   "formerly": "Corrosive",
+   "identity": "Acid air and chemical seas. Chemists, salvagers, hard on their surroundings.",
+   "biomes": [
+    "acid-cloud worlds",
+    "chemical lakes",
+    "toxic swamps"
+   ],
+   "resources": [
+    "chemicals",
+    "fuel catalysts",
+    "solvents"
+   ],
+   "gear": [
+    "acid tools (arms)",
+    "chem-suit armor (torso)"
+   ],
+   "food": [
+    "bitter-root",
+    "acid-fruit"
+   ],
+   "ship": [
+    "chem lab",
+    "waste processing"
+   ],
+   "crops": "toxin-resistant crops that clean soil",
+   "animals": "caustic-skinned scavengers",
+   "hazard": "burns, equipment wears out faster",
+   "drawback": "Wears out clothes, gear and deck plating faster.",
+   "id": "corrosive",
+   "mutations": {
+    "head": [
+     {
+      "tier": 1,
+      "name": "Chem nose",
+      "description": "smells leaks and chemicals"
+     },
+     {
+      "tier": 2,
+      "name": "Acid tears",
+      "description": "eyes immune to irritants"
+     },
+     {
+      "tier": 3,
+      "name": "Chemical sense",
+      "description": "identifies compounds by smell; lab bonus"
+     }
+    ],
+    "torso": [
+     {
+      "tier": 1,
+      "name": "Resistant skin",
+      "description": "shrugs off chemical burns"
+     },
+     {
+      "tier": 2,
+      "name": "Acid sweat",
+      "description": "sweat eats through cloth"
+     },
+     {
+      "tier": 3,
+      "name": "Caustic hide",
+      "description": "corrodes anything that grabs them"
+     }
+    ],
+    "arms": [
+     {
+      "tier": 1,
+      "name": "Etched palms",
+      "description": "acid-proof hands"
+     },
+     {
+      "tier": 2,
+      "name": "Acid glands",
+      "description": "secretes acid from the palms"
+     },
+     {
+      "tier": 3,
+      "name": "Dissolving touch",
+      "description": "dissolves materials; salvage bonus"
+     }
+    ],
+    "legs": [
+     {
+      "tier": 1,
+      "name": "Resistant soles",
+      "description": "acid-proof feet"
+     },
+     {
+      "tier": 2,
+      "name": "Acid-proof legs",
+      "description": "wades through chemical pools"
+     },
+     {
+      "tier": 3,
+      "name": "Corrosive trail",
+      "description": "leaves corroded footprints on decks"
+     }
+    ],
+    "internal": [
+     {
+      "tier": 1,
+      "name": "Acid stomach",
+      "description": "eats toxic foods"
+     },
+     {
+      "tier": 2,
+      "name": "Toxin filter",
+      "description": "immune to poisons"
+     },
+     {
+      "tier": 3,
+      "name": "Acid blood",
+      "description": "blood corrodes; dangerous to treat"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Bioelectric",
+   "formerly": "Bioelectric",
+   "identity": "Storm worlds. Living current. Talks to machines, shorts them out.",
+   "biomes": [
+    "storm worlds",
+    "lightning plains",
+    "charged oceans"
+   ],
+   "resources": [
+    "stored power",
+    "conductors",
+    "batteries"
+   ],
+   "gear": [
+    "arc weapons (arms)",
+    "charged armor (torso)",
+    "neural links (head)"
+   ],
+   "food": [
+    "volt-berries",
+    "eel meat"
+   ],
+   "ship": [
+    "power systems duty",
+    "electronics repair"
+   ],
+   "crops": "crops that grow faster under charge",
+   "animals": "eel-like, charged livestock",
+   "hazard": "shocks, electrical shorts",
+   "drawback": "Shorts out delicate electronics; dangerous near water.",
+   "id": "bioelectric",
+   "mutations": {
+    "head": [
+     {
+      "tier": 1,
+      "name": "Static hair",
+      "description": "hair stands on end"
+     },
+     {
+      "tier": 2,
+      "name": "Neural spark",
+      "description": "faster reflexes"
+     },
+     {
+      "tier": 3,
+      "name": "Living antenna",
+      "description": "talks to machines; comms bonus"
+     }
+    ],
+    "torso": [
+     {
+      "tier": 1,
+      "name": "Static skin",
+      "description": "small shocks on touch"
+     },
+     {
+      "tier": 2,
+      "name": "Conductive veins",
+      "description": "visible charged veins"
+     },
+     {
+      "tier": 3,
+      "name": "Voltaic organs",
+      "description": "stores charge; powers devices"
+     }
+    ],
+    "arms": [
+     {
+      "tier": 1,
+      "name": "Spark fingers",
+      "description": "sparks at the fingertips"
+     },
+     {
+      "tier": 2,
+      "name": "Arc hands",
+      "description": "stuns on touch"
+     },
+     {
+      "tier": 3,
+      "name": "Live wire",
+      "description": "repairs and charges electronics by touch"
+     }
+    ],
+    "legs": [
+     {
+      "tier": 1,
+      "name": "Grounded feet",
+      "description": "never shocked"
+     },
+     {
+      "tier": 2,
+      "name": "Charged stride",
+      "description": "bursts of speed"
+     },
+     {
+      "tier": 3,
+      "name": "Storm runner",
+      "description": "outruns anything for short bursts"
+     }
+    ],
+    "internal": [
+     {
+      "tier": 1,
+      "name": "Charge storage",
+      "description": "hums faintly"
+     },
+     {
+      "tier": 2,
+      "name": "Electrolyte metabolism",
+      "description": "eats less, needs salts"
+     },
+     {
+      "tier": 3,
+      "name": "Battery heart",
+      "description": "recharges from ship power instead of eating some meals"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Hollow",
+   "formerly": "Hollow",
+   "identity": "Deep space itself. The void between stars. Every sleeper on this ship already carries some.",
+   "biomes": [
+    "deep space",
+    "airless moons",
+    "vacuum"
+   ],
+   "resources": [
+    "void relics",
+    "vacuum-grown crystals"
+   ],
+   "gear": [
+    "void-touched relics",
+    "EVA suits (all zones, low dose)"
+   ],
+   "food": [
+    "vacuum-cured rations"
+   ],
+   "ship": [
+    "long voyages (whole ship)",
+    "EVA work",
+    "cryo sleep (centuries of it)"
+   ],
+   "crops": "vacuum-hardy crops for airless moons",
+   "animals": "near-weightless, eerie species",
+   "hazard": "brittle bones, isolation, unsettling others",
+   "drawback": "Weak in high gravity; brittle bones; unsettles non-Hollow crew nearby.",
+   "id": "hollow",
+   "mutations": {
+    "head": [
+     {
+      "tier": 1,
+      "name": "Far stare",
+      "description": "an eerie calm"
+     },
+     {
+      "tier": 2,
+      "name": "Void sight",
+      "description": "sees in near-dark; notices anomalies"
+     },
+     {
+      "tier": 3,
+      "name": "Hollow mind",
+      "description": "senses other Hollow; unnerves others"
+     }
+    ],
+    "torso": [
+     {
+      "tier": 1,
+      "name": "Thin skin",
+      "description": "pale, near-translucent skin"
+     },
+     {
+      "tier": 2,
+      "name": "Vacuum tolerance",
+      "description": "survives brief vacuum"
+     },
+     {
+      "tier": 3,
+      "name": "Hollow chest",
+      "description": "uses half the air"
+     }
+    ],
+    "arms": [
+     {
+      "tier": 1,
+      "name": "Long fingers",
+      "description": "elongated hands"
+     },
+     {
+      "tier": 2,
+      "name": "Silent hands",
+      "description": "makes no sound"
+     },
+     {
+      "tier": 3,
+      "name": "Weightless touch",
+      "description": "zero-g handling; EVA bonus"
+     }
+    ],
+    "legs": [
+     {
+      "tier": 1,
+      "name": "Light feet",
+      "description": "light-footed"
+     },
+     {
+      "tier": 2,
+      "name": "Silent step",
+      "description": "footsteps can't be heard"
+     },
+     {
+      "tier": 3,
+      "name": "Voidwalker",
+      "description": "free in zero-g, weak in high gravity"
+     }
+    ],
+    "internal": [
+     {
+      "tier": 1,
+      "name": "Low hunger",
+      "description": "eats a little less"
+     },
+     {
+      "tier": 2,
+      "name": "Low air need",
+      "description": "breathes a little less"
+     },
+     {
+      "tier": 3,
+      "name": "Hollow metabolism",
+      "description": "eats and breathes 50% less; bones brittle"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Glassform",
+   "formerly": "Glassform",
+   "identity": "Crystal worlds. Silica biology. Beautiful, brilliant, fragile.",
+   "biomes": [
+    "crystal fields",
+    "silica deserts",
+    "geode caverns"
+   ],
+   "resources": [
+    "computing crystals",
+    "optics",
+    "silicates"
+   ],
+   "gear": [
+    "crystal tools (arms)",
+    "prism armor (torso)"
+   ],
+   "food": [
+    "salt-crystal greens"
+   ],
+   "ship": [
+    "optics and AI-core maintenance"
+   ],
+   "crops": "crystal-growing plants; yield optics",
+   "animals": "crystalline, chiming creatures",
+   "hazard": "shatter injuries, sound sensitivity",
+   "drawback": "Injuries are more severe; loud noise and vibration hurt.",
+   "id": "glassform",
+   "mutations": {
+    "head": [
+     {
+      "tier": 1,
+      "name": "Crystal flecks",
+      "description": "glints in the eyes"
+     },
+     {
+      "tier": 2,
+      "name": "Prism eyes",
+      "description": "sees a wider spectrum"
+     },
+     {
+      "tier": 3,
+      "name": "Lattice mind",
+      "description": "computing mind; can interface with AI crystal cores"
+     }
+    ],
+    "torso": [
+     {
+      "tier": 1,
+      "name": "Glassy patches",
+      "description": "glass-smooth skin patches"
+     },
+     {
+      "tier": 2,
+      "name": "Crystal plates",
+      "description": "armor that cracks"
+     },
+     {
+      "tier": 3,
+      "name": "Living geode",
+      "description": "body becomes a geode"
+     }
+    ],
+    "arms": [
+     {
+      "tier": 1,
+      "name": "Glass nails",
+      "description": "clear, hard nails"
+     },
+     {
+      "tier": 2,
+      "name": "Crystal knuckles",
+      "description": "crystal-ridged hands"
+     },
+     {
+      "tier": 3,
+      "name": "Resonant hands",
+      "description": "tunes crystals; optics crafting bonus"
+     }
+    ],
+    "legs": [
+     {
+      "tier": 1,
+      "name": "Glass soles",
+      "description": "clear-soled feet"
+     },
+     {
+      "tier": 2,
+      "name": "Crystal shins",
+      "description": "ringing, crystal legs"
+     },
+     {
+      "tier": 3,
+      "name": "Prism stride",
+      "description": "beautiful and fragile"
+     }
+    ],
+    "internal": [
+     {
+      "tier": 1,
+      "name": "Silica tolerance",
+      "description": "eats mineral food"
+     },
+     {
+      "tier": 2,
+      "name": "Mineral gut",
+      "description": "needs minerals in the diet"
+     },
+     {
+      "tier": 3,
+      "name": "Crystal bones",
+      "description": "strong but shatter in falls"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Parasitic",
+   "formerly": "Parasitic",
+   "identity": "Infested biospheres. One host, one passenger, slowly becoming one being.",
+   "biomes": [
+    "infested jungles",
+    "host-swarm swamps",
+    "burrow worlds"
+   ],
+   "resources": [
+    "exotic drugs",
+    "bio-compounds",
+    "research samples"
+   ],
+   "gear": [
+    "symbiote armor (torso)",
+    "bio-weapons (arms)"
+   ],
+   "food": [
+    "host-fruit",
+    "grub protein"
+   ],
+   "ship": [
+    "xeno lab (specimen handling)"
+   ],
+   "crops": "crops that need a host animal",
+   "animals": "host and parasite species pairs",
+   "hazard": "infection that changes behavior; spreads person to person",
+   "drawback": "Behavior sometimes isn't their own; can infect others; social stigma.",
+   "id": "parasitic",
+   "mutations": {
+    "head": [
+     {
+      "tier": 1,
+      "name": "The twitch",
+      "description": "mood swings from a passenger in the nerves"
+     },
+     {
+      "tier": 2,
+      "name": "Hive whisper",
+      "description": "senses other hosts"
+     },
+     {
+      "tier": 3,
+      "name": "Symbiote mind",
+      "description": "shares thoughts with the symbiote; some choices aren't theirs"
+     }
+    ],
+    "torso": [
+     {
+      "tier": 1,
+      "name": "Nodes",
+      "description": "lumps under the skin"
+     },
+     {
+      "tier": 2,
+      "name": "Symbiote node",
+      "description": "the symbiote heals and protects them"
+     },
+     {
+      "tier": 3,
+      "name": "Host body",
+      "description": "fully joined; very tough"
+     }
+    ],
+    "arms": [
+     {
+      "tier": 1,
+      "name": "Wrist tendrils",
+      "description": "tendrils at the wrists"
+     },
+     {
+      "tier": 2,
+      "name": "Grasping tendrils",
+      "description": "extra reach"
+     },
+     {
+      "tier": 3,
+      "name": "Symbiote limbs",
+      "description": "extra limbs"
+     }
+    ],
+    "legs": [
+     {
+      "tier": 1,
+      "name": "Twitching legs",
+      "description": "restless legs"
+     },
+     {
+      "tier": 2,
+      "name": "Tendril-braced legs",
+      "description": "braced, steady legs"
+     },
+     {
+      "tier": 3,
+      "name": "Driven gait",
+      "description": "never tires"
+     }
+    ],
+    "internal": [
+     {
+      "tier": 1,
+      "name": "Shared digestion",
+      "description": "eats odd foods"
+     },
+     {
+      "tier": 2,
+      "name": "Parasite immunity",
+      "description": "immune to other infections"
+     },
+     {
+      "tier": 3,
+      "name": "Symbiote metabolism",
+      "description": "needs the symbiote's special diet"
+     }
+    ]
+   }
+  }
+ ]
+}

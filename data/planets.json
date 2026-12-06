@@ -1,0 +1,156 @@
+{
+ "biomes": [
+  {
+   "id": "lava",
+   "label": "Lava world",
+   "exposure": "volcanic",
+   "resources": {
+    "metals": 3,
+    "chemicals": 2,
+    "fuel": 1
+   }
+  },
+  {
+   "id": "spore_jungle",
+   "label": "Spore jungle",
+   "exposure": "fungal",
+   "resources": {
+    "organics": 3,
+    "chemicals": 1,
+    "specimens": 3
+   }
+  },
+  {
+   "id": "iron_desert",
+   "label": "Iron desert",
+   "exposure": "magnetic",
+   "resources": {
+    "metals": 4,
+    "silicates": 1
+   }
+  },
+  {
+   "id": "ocean",
+   "label": "Ocean world",
+   "exposure": "abyssal",
+   "resources": {
+    "ice": 1,
+    "organics": 2,
+    "specimens": 3,
+    "water": 4
+   }
+  },
+  {
+   "id": "ice",
+   "label": "Ice world",
+   "exposure": "cryonic",
+   "resources": {
+    "ice": 4,
+    "fuel": 2
+   }
+  },
+  {
+   "id": "acid",
+   "label": "Acid world",
+   "exposure": "corrosive",
+   "resources": {
+    "chemicals": 4,
+    "fuel": 1
+   }
+  },
+  {
+   "id": "storm",
+   "label": "Storm world",
+   "exposure": "bioelectric",
+   "resources": {
+    "power": 3,
+    "metals": 1,
+    "specimens": 1
+   }
+  },
+  {
+   "id": "airless",
+   "label": "Airless moon",
+   "exposure": "hollow",
+   "resources": {
+    "silicates": 2,
+    "exotics": 1,
+    "metals": 1
+   }
+  },
+  {
+   "id": "crystal",
+   "label": "Crystal world",
+   "exposure": "glassform",
+   "resources": {
+    "crystals": 4,
+    "silicates": 2
+   }
+  },
+  {
+   "id": "infested",
+   "label": "Infested world",
+   "exposure": "parasitic",
+   "resources": {
+    "specimens": 4,
+    "exotics": 2,
+    "organics": 2
+   }
+  },
+  {
+   "id": "gas_giant",
+   "label": "Gas giant",
+   "exposure": "",
+   "resources": {
+    "fuel": 4,
+    "chemicals": 2
+   },
+   "note": "Can't land; skim only."
+  },
+  {
+   "id": "temperate",
+   "label": "Temperate world",
+   "exposure": "",
+   "resources": {
+    "organics": 2,
+    "water": 2,
+    "metals": 1
+   },
+   "note": "Rare. Earth-like. Mild mixed exposure."
+  }
+ ],
+ "traits": {
+  "gravity": [
+   "low",
+   "normal",
+   "high"
+  ],
+  "atmosphere": [
+   "none",
+   "thin",
+   "breathable",
+   "toxic",
+   "dense"
+  ],
+  "notes": "Gravity is a planet trait, not an exposure: low gravity weakens bones and suits Hollow crew; high gravity strains everyone and punishes Hollow."
+ },
+ "generation": "Seeded random per cluster with hand-made anchor planets in the first cluster. No system has every resource; at least two needed resources are always missing per system.",
+ "scanLevels": [
+  {
+   "level": 0,
+   "shows": "type and size"
+  },
+  {
+   "level": 1,
+   "shows": "biome, gravity, atmosphere, exposure type (orbital scan)"
+  },
+  {
+   "level": 2,
+   "shows": "resource map, hazards, life signs (survey landing)"
+  },
+  {
+   "level": 3,
+   "shows": "species list, exact deposits, colony suitability (scouting + samples)"
+  }
+ ]
+}

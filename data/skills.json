@@ -1,0 +1,233 @@
+[
+ {
+  "id": "leadership",
+  "label": "Leadership",
+  "dept": "command",
+  "stat": "presence",
+  "stat2": "wit"
+ },
+ {
+  "id": "diplomacy",
+  "label": "Diplomacy",
+  "dept": "command",
+  "stat": "presence",
+  "stat2": "wit"
+ },
+ {
+  "id": "piloting",
+  "label": "Piloting",
+  "dept": "flight",
+  "stat": "agility",
+  "stat2": "wit"
+ },
+ {
+  "id": "navigation",
+  "label": "Navigation",
+  "dept": "helm",
+  "stat": "wit",
+  "stat2": "tech"
+ },
+ {
+  "id": "astrogation",
+  "label": "Astrogation",
+  "dept": "helm",
+  "stat": "wit",
+  "stat2": "tech"
+ },
+ {
+  "id": "reactor_ops",
+  "label": "Reactor ops",
+  "dept": "engineering",
+  "stat": "tech",
+  "stat2": "grit"
+ },
+ {
+  "id": "repair",
+  "label": "Repair",
+  "dept": "engineering",
+  "stat": "tech",
+  "stat2": "might"
+ },
+ {
+  "id": "electrical",
+  "label": "Electrical",
+  "dept": "engineering",
+  "stat": "tech",
+  "stat2": "wit"
+ },
+ {
+  "id": "life_systems",
+  "label": "Life systems",
+  "dept": "life_support",
+  "stat": "tech",
+  "stat2": "wit"
+ },
+ {
+  "id": "botany",
+  "label": "Botany",
+  "dept": "agriculture",
+  "stat": "wit",
+  "stat2": "grit"
+ },
+ {
+  "id": "aquaculture",
+  "label": "Aquaculture",
+  "dept": "agriculture",
+  "stat": "wit",
+  "stat2": "agility"
+ },
+ {
+  "id": "animal_care",
+  "label": "Animal care",
+  "dept": "husbandry",
+  "stat": "presence",
+  "stat2": "grit"
+ },
+ {
+  "id": "breeding",
+  "label": "Breeding",
+  "dept": "husbandry",
+  "stat": "wit",
+  "stat2": "presence"
+ },
+ {
+  "id": "medicine",
+  "label": "Medicine",
+  "dept": "medical",
+  "stat": "wit",
+  "stat2": "presence"
+ },
+ {
+  "id": "surgery",
+  "label": "Surgery",
+  "dept": "medical",
+  "stat": "agility",
+  "stat2": "wit"
+ },
+ {
+  "id": "cryo_tech",
+  "label": "Cryo tech",
+  "dept": "medical",
+  "stat": "tech",
+  "stat2": "wit"
+ },
+ {
+  "id": "research",
+  "label": "Research",
+  "dept": "science",
+  "stat": "wit",
+  "stat2": "tech"
+ },
+ {
+  "id": "xenobiology",
+  "label": "Xenobiology",
+  "dept": "science",
+  "stat": "wit",
+  "stat2": "grit"
+ },
+ {
+  "id": "geology",
+  "label": "Geology",
+  "dept": "science",
+  "stat": "wit",
+  "stat2": "might"
+ },
+ {
+  "id": "chemistry",
+  "label": "Chemistry",
+  "dept": "science",
+  "stat": "wit",
+  "stat2": "tech"
+ },
+ {
+  "id": "fabricating",
+  "label": "Fabricating",
+  "dept": "fabrication",
+  "stat": "tech",
+  "stat2": "agility"
+ },
+ {
+  "id": "logistics",
+  "label": "Logistics",
+  "dept": "logistics",
+  "stat": "wit",
+  "stat2": "presence"
+ },
+ {
+  "id": "cooking",
+  "label": "Cooking",
+  "dept": "galley",
+  "stat": "agility",
+  "stat2": "presence"
+ },
+ {
+  "id": "security",
+  "label": "Security",
+  "dept": "security",
+  "stat": "might",
+  "stat2": "presence"
+ },
+ {
+  "id": "marksmanship",
+  "label": "Marksmanship",
+  "dept": "security",
+  "stat": "agility",
+  "stat2": "grit"
+ },
+ {
+  "id": "teaching",
+  "label": "Teaching",
+  "dept": "education",
+  "stat": "presence",
+  "stat2": "wit"
+ },
+ {
+  "id": "childcare",
+  "label": "Childcare",
+  "dept": "education",
+  "stat": "presence",
+  "stat2": "grit"
+ },
+ {
+  "id": "comms",
+  "label": "Comms",
+  "dept": "comms",
+  "stat": "tech",
+  "stat2": "presence"
+ },
+ {
+  "id": "eva",
+  "label": "EVA",
+  "dept": "eva",
+  "stat": "agility",
+  "stat2": "grit"
+ },
+ {
+  "id": "mining",
+  "label": "Mining",
+  "dept": "eva",
+  "stat": "might",
+  "stat2": "grit"
+ },
+ {
+  "id": "survival",
+  "label": "Survival",
+  "dept": "eva",
+  "stat": "grit",
+  "stat2": "wit"
+ },
+ {
+  "id": "counsel",
+  "label": "Counsel",
+  "dept": "culture",
+  "stat": "presence",
+  "stat2": "wit"
+ },
+ {
+  "id": "arts",
+  "label": "Arts",
+  "dept": "culture",
+  "stat": "presence",
+  "stat2": "agility"
+ }
+]

@@ -1,0 +1,214 @@
+{
+ "names": {
+  "game": "SPACED: Manifest",
+  "ship": "The Virgin Gale",
+  "ai": "CAM",
+  "aiExpansion": "Contrivance Automaton Machina (placeholder)",
+  "placeholder": true
+ },
+ "substances": {
+  "vaping": "Replaces smoking aboard (no open flame). Nicotine and stim vapes; full addiction system kept.",
+  "alcohol": "Ship hooch from the hydroponics still, plus rare real liquor from cargo.",
+  "drugs": "Stims and other drugs, made in labs or smuggled from colonies; alien species add new ones.",
+  "policy": "The council sets each one as legal, rationed or banned; that changes crime, morale and the black market.",
+  "addiction": "Humanaquarium's addiction system carries over unchanged."
+ },
+ "time": {
+  "clocks": "Two clocks, like Humanaquarium: a calendar clock and a separate aging clock.",
+  "realMinutesPerGameDayAt1x": 2,
+  "speeds": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "lifespanPlayHoursAt1x": {
+   "default": 40,
+   "min": 10,
+   "max": 120,
+   "note": "Player setting."
+  },
+  "travel": {
+   "planetHopGameDays": [
+    2,
+    5
+   ],
+   "neighborStarGameDays": [
+    15,
+    25
+   ],
+   "clusterEdgeGameDays": [
+    60,
+    120
+   ]
+  },
+  "greatCrossing": {
+   "gameYears": [
+    20,
+    60
+   ],
+   "modes": [
+    "sleep through (skip, watch crew only ages)",
+    "live through (normal speed, fast-forward allowed)"
+   ]
+  }
+ },
+ "offline": {
+  "continues": [
+   "missions",
+   "crops",
+   "construction",
+   "travel",
+   "research"
+  ],
+  "catchUpCapHours": 12,
+  "aiSafeMode": "While the player is away the AI rations, slows production and returns people to cryo before anyone would starve. No deaths while offline in the default mode.",
+  "report": "'While you were away' report written in the AI's voice.",
+  "modes": [
+   {
+    "id": "steward",
+    "default": true,
+    "note": "safe offline"
+   },
+   {
+    "id": "hardcore",
+    "note": "real consequences offline"
+   },
+   {
+    "id": "paused",
+    "note": "clock stops when closed"
+   }
+  ]
+ },
+ "failure": {
+  "gameOver": [
+   "ship destroyed",
+   "no awake crew and no living sleepers"
+  ],
+  "setbacks": [
+   "deaths",
+   "lost missions",
+   "pod failures",
+   "mutiny",
+   "colony independence (becomes a faction)"
+  ],
+  "saves": "Rolling autosaves + export/import. Optional ironman (single save)."
+ },
+ "aiTrust": {
+  "range": [
+   0,
+   100
+  ],
+  "start": 35,
+  "levels": [
+   {
+    "min": 0,
+    "label": "Guarded",
+    "gates": "Shows rough mission odds only; personnel files partly corrupted; conservative while you're away."
+   },
+   {
+    "min": 30,
+    "label": "Cooperative",
+    "gates": "Shows real mission odds; most files readable."
+   },
+   {
+    "min": 60,
+    "label": "Trusting",
+    "gates": "Reveals hidden odds and risks; full files; runs the ship well while you're away."
+   },
+   {
+    "min": 85,
+    "label": "Confiding",
+    "gates": "Shares its own mandate and secrets; story beats."
+   }
+  ],
+  "raisedBy": [
+   "keeping the mission on course",
+   "honesty in logs",
+   "maintaining the AI core",
+   "following its advice when it's right"
+  ],
+  "loweredBy": [
+   "ignoring its warnings",
+   "risky mutation experiments (at first)",
+   "deleting logs",
+   "letting people die needlessly"
+  ],
+  "succession": "Captain names an heir; if none, the AI names one (whoever best serves its mandate). The council can challenge an AI-picked heir."
+ },
+ "offRole": {
+  "rule": "Anyone can be assigned to any duty or mission.",
+  "penalty": "Effective skill = own skill in that area, or (best related stat × 0.4) if untrained. Related-department work (e.g. pilot on navigation) gets half penalty.",
+  "learnByDoing": "Each shift in an off-role duty gives skill XP; the penalty shrinks over time.",
+  "morale": "People stuck outside their calling lose a little morale each week, scaled by the Ambition trait.",
+  "dangerous": [
+   "surgery_op",
+   "reactor_shift",
+   "mutation_trial",
+   "hull_walk"
+  ],
+  "dangerousRule": "Untrained people on dangerous duties risk serious failure; the game warns before assigning."
+ },
+ "missionOdds": {
+  "formula": "base by difficulty + team skill (best + average) + zone stats/tags + gear + prep spending + specialist bonus − hazards − exposure unshielded − fatigue",
+  "prep": [
+   "extra supplies (+odds, costs resources)",
+   "research the target first (+odds, takes time)",
+   "assign a specialist (reveals hidden odds, like the old trade game's meteorologist)"
+  ],
+  "costs": [
+   "fuel",
+   "wear on craft and gear",
+   "crew time away"
+  ],
+  "outcomes": [
+   "great success",
+   "success",
+   "partial",
+   "failure",
+   "disaster (injury/death/lost craft)"
+  ]
+ },
+ "colonies": {
+  "management": "Manage any colony from the ship. Visiting gives the full people-sim view.",
+  "simDetail": "Full simulation when the ship is in orbit; lighter simulation otherwise.",
+  "shipPresence": {
+   "inOrbit": [
+    "+morale",
+    "+construction speed",
+    "+supply delivery (no shuttle delay)",
+    "colony issues resolved faster",
+    "full detail view"
+   ],
+   "away": [
+    "slower decisions (message delay)",
+    "independence pressure grows",
+    "supply runs needed"
+   ],
+   "shipCost": "While parked at one colony, the ship isn't exploring and other colonies get less attention."
+  },
+  "independence": "Low morale + long absence + strong colony identity can lead to independence. Independent colonies become factions: trade partners or rivals."
+ },
+ "factions": [
+  {
+   "id": "purists",
+   "label": "Purists (placeholder)",
+   "stance": "Keep humanity human. Shield everyone."
+  },
+  {
+   "id": "adaptists",
+   "label": "Adaptists (placeholder)",
+   "stance": "Let the stars change us."
+  },
+  {
+   "id": "loyalists",
+   "label": "Ship loyalists (placeholder)",
+   "stance": "Trust the AI and the mandate."
+  },
+  {
+   "id": "landers",
+   "label": "Landers (placeholder)",
+   "stance": "Get off the ship and settle down."
+  }
+ ]
+}

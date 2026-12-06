@@ -1,0 +1,146 @@
+[
+ {
+  "id": "cryo_vigil",
+  "label": "Keeping vigil by a sleeping relative's pod",
+  "room": "cryo_bay",
+  "notes": "One of the best story beats: family waiting for someone to be woken."
+ },
+ {
+  "id": "talk_to_ai",
+  "label": "Talking with the ship's AI",
+  "room": "anywhere",
+  "notes": "Some crew befriend it; some don't trust it."
+ },
+ {
+  "id": "earth_letters",
+  "label": "Writing letters to Earth that will never be sent",
+  "room": "quarters",
+  "notes": ""
+ },
+ {
+  "id": "earth_archive_night",
+  "label": "Earth archive night",
+  "room": "theater",
+  "notes": "Watching centuries-old Earth media together."
+ },
+ {
+  "id": "viewport_watch",
+  "label": "Watching the stars go by",
+  "room": "observation",
+  "notes": ""
+ },
+ {
+  "id": "new_world_watch",
+  "label": "Staring at the new planet",
+  "room": "observation",
+  "notes": "Only in orbit; big morale for first sightings."
+ },
+ {
+  "id": "ring_run",
+  "label": "Running laps around the ring",
+  "room": "gym",
+  "notes": ""
+ },
+ {
+  "id": "low_g_play",
+  "label": "Playing in the low-gravity hub",
+  "room": "rec_deck",
+  "notes": "Kids love it; Hollow-touched crew are naturals."
+ },
+ {
+  "id": "ring_ball",
+  "label": "Playing ring-ball",
+  "room": "rec_deck",
+  "notes": "The ship's own sport."
+ },
+ {
+  "id": "relic_hunt",
+  "label": "Exploring the sealed old decks",
+  "room": "anywhere",
+  "notes": "Risky; finds relics and story."
+ },
+ {
+  "id": "garden_plot",
+  "label": "Tending their own grow box",
+  "room": "quarters",
+  "notes": ""
+ },
+ {
+  "id": "specimen_watch",
+  "label": "Watching the specimens in the xeno lab",
+  "room": "xeno_lab",
+  "notes": ""
+ },
+ {
+  "id": "pet_alien",
+  "label": "Visiting the domesticated alien animals",
+  "room": "husbandry",
+  "notes": ""
+ },
+ {
+  "id": "memorial_visit",
+  "label": "Reading names on the memorial wall",
+  "room": "memorial",
+  "notes": ""
+ },
+ {
+  "id": "launch_day_story",
+  "label": "Telling the launch story to the kids",
+  "room": "quarters",
+  "notes": "Oral history; the story changes over generations."
+ },
+ {
+  "id": "ship_holiday",
+  "label": "Celebrating a ship holiday",
+  "room": "commons",
+  "notes": "Launch Day, Waking Day, First Landfall: holidays come from events."
+ },
+ {
+  "id": "still_run",
+  "label": "Brewing hooch in secret",
+  "room": "workshop",
+  "notes": "Illegal or tolerated, depending on council policy."
+ },
+ {
+  "id": "trade_rumors",
+  "label": "Swapping rumors about the AI",
+  "room": "lounge",
+  "notes": "Trust-level gossip."
+ },
+ {
+  "id": "colony_message",
+  "label": "Recording a message to family on a colony",
+  "room": "comms",
+  "notes": "Long delay; replies arrive later."
+ },
+ {
+  "id": "watch_launch",
+  "label": "Watching a shuttle launch",
+  "room": "observation",
+  "notes": ""
+ },
+ {
+  "id": "suit_mod",
+  "label": "Customizing their EVA suit",
+  "room": "workshop",
+  "notes": ""
+ },
+ {
+  "id": "mutation_mirror",
+  "label": "Studying their own mutation in the mirror",
+  "room": "quarters",
+  "notes": "Pride, fear, or both; depends on traits."
+ },
+ {
+  "id": "purist_meeting",
+  "label": "At a purist meeting",
+  "room": "commons",
+  "notes": "The anti-mutation faction."
+ },
+ {
+  "id": "adaptist_meeting",
+  "label": "At an adaptist meeting",
+  "room": "commons",
+  "notes": "The pro-adaptation faction."
+ }
+]

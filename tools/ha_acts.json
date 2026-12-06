@@ -1,0 +1,7047 @@
+[
+ {
+  "id": "sleep",
+  "label": "Sleeping",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "energy": 15,
+   "comfort": 2
+  },
+  "dur": [
+   420,
+   540
+  ],
+  "pose": "lie",
+  "prop": "bed",
+  "emo": "💤"
+ },
+ {
+  "id": "nap",
+  "label": "Napping",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "energy": 12
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "minAge": 3,
+  "pose": "lie",
+  "prop": "bed",
+  "emo": "💤"
+ },
+ {
+  "id": "eat_home",
+  "label": "Eating at home",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "hunger": 90,
+   "comfort": 3
+  },
+  "dur": [
+   25,
+   40
+  ],
+  "pose": "sit",
+  "prop": "plate",
+  "emo": "🍽️"
+ },
+ {
+  "id": "cook",
+  "label": "Cooking",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "hunger": 55,
+   "fun": 5
+  },
+  "dur": [
+   50,
+   70
+  ],
+  "minAge": 12,
+  "pose": "stand",
+  "prop": "pan",
+  "emo": "🍳"
+ },
+ {
+  "id": "snack",
+  "label": "Raiding the fridge",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "hunger": 90
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 4,
+  "pose": "stand",
+  "prop": "plate",
+  "emo": "🥪"
+ },
+ {
+  "id": "tv",
+  "label": "Watching TV",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 12,
+   "comfort": 6,
+   "energy": -1
+  },
+  "dur": [
+   60,
+   150
+  ],
+  "pose": "sit",
+  "prop": "tv",
+  "emo": "📺"
+ },
+ {
+  "id": "internet",
+  "label": "Online",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 10,
+   "social": 5
+  },
+  "dur": [
+   45,
+   120
+  ],
+  "minAge": 9,
+  "pose": "sit",
+  "prop": "laptop",
+  "emo": "💻"
+ },
+ {
+  "id": "doomscroll",
+  "label": "Doomscrolling",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "fun": 3,
+   "comfort": -2
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 12,
+  "pose": "sit",
+  "prop": "phone",
+  "emo": "📱"
+ },
+ {
+  "id": "gaming",
+  "label": "Gaming",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 16,
+   "energy": -1
+  },
+  "dur": [
+   60,
+   180
+  ],
+  "minAge": 6,
+  "pose": "sit",
+  "prop": "controller",
+  "emo": "🎮"
+ },
+ {
+  "id": "read",
+  "label": "Reading",
+  "at": [
+   "home",
+   "library"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 8,
+   "comfort": 6
+  },
+  "dur": [
+   45,
+   120
+  ],
+  "minAge": 6,
+  "pose": "sit",
+  "prop": "book",
+  "emo": "📖"
+ },
+ {
+  "id": "paint",
+  "label": "Painting",
+  "at": [
+   "home",
+   "gallery"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 12,
+   "comfort": 3
+  },
+  "dur": [
+   60,
+   150
+  ],
+  "minAge": 6,
+  "pose": "stand",
+  "prop": "easel",
+  "emo": "🎨"
+ },
+ {
+  "id": "guitar",
+  "label": "Playing guitar",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 12,
+   "comfort": 4
+  },
+  "dur": [
+   45,
+   120
+  ],
+  "minAge": 8,
+  "pose": "sit",
+  "prop": "guitar",
+  "emo": "🎸"
+ },
+ {
+  "id": "write",
+  "label": "Writing",
+  "at": [
+   "home",
+   "cafe"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "fun": 9,
+   "comfort": 2
+  },
+  "dur": [
+   45,
+   120
+  ],
+  "minAge": 10,
+  "pose": "sit",
+  "prop": "notebook",
+  "emo": "✍️"
+ },
+ {
+  "id": "garden",
+  "label": "Gardening",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "fun": 9,
+   "comfort": 7
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "minAge": 8,
+  "pose": "kneel",
+  "prop": "trowel",
+  "emo": "🌱"
+ },
+ {
+  "id": "tinker",
+  "label": "Tinkering",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 10
+  },
+  "dur": [
+   45,
+   120
+  ],
+  "minAge": 10,
+  "pose": "kneel",
+  "prop": "wrench",
+  "emo": "🔧"
+ },
+ {
+  "id": "workout_home",
+  "label": "Working out at home",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 3,
+   "energy": -6,
+   "comfort": 3
+  },
+  "dur": [
+   30,
+   50
+  ],
+  "minAge": 13,
+  "pose": "stand",
+  "prop": "dumbbell",
+  "emo": "🏋️"
+ },
+ {
+  "id": "gym",
+  "label": "At the gym",
+  "at": [
+   "gym"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 5,
+   "energy": -8,
+   "social": 4,
+   "comfort": 4
+  },
+  "dur": [
+   50,
+   90
+  ],
+  "minAge": 14,
+  "cost": 8,
+  "pose": "stand",
+  "prop": "barbell",
+  "emo": "💪"
+ },
+ {
+  "id": "jog",
+  "label": "Jogging",
+  "at": [
+   "park"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 6,
+   "energy": -10,
+   "comfort": 5
+  },
+  "dur": [
+   30,
+   50
+  ],
+  "minAge": 12,
+  "pose": "walk",
+  "prop": null,
+  "emo": "👟"
+ },
+ {
+  "id": "fish",
+  "label": "Fishing",
+  "at": [
+   "park",
+   "beach"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 12,
+   "comfort": 9
+  },
+  "dur": [
+   60,
+   180
+  ],
+  "minAge": 7,
+  "pose": "stand",
+  "prop": "rod",
+  "emo": "🎣"
+ },
+ {
+  "id": "hang_park",
+  "label": "Hanging out at the park",
+  "at": [
+   "park"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 10,
+   "fun": 6
+  },
+  "dur": [
+   40,
+   90
+  ],
+  "pose": "sit",
+  "prop": null,
+  "emo": "🌳"
+ },
+ {
+  "id": "play",
+  "label": "Playing",
+  "at": [
+   "park",
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 18,
+   "social": 6,
+   "energy": -4
+  },
+  "dur": [
+   30,
+   90
+  ],
+  "minAge": 2,
+  "maxAge": 13,
+  "pose": "stand",
+  "prop": "ball",
+  "emo": "⚽"
+ },
+ {
+  "id": "eat_out",
+  "label": "Eating out",
+  "at": [
+   "diner",
+   "restaurant",
+   "fastfood",
+   "brewpub"
+  ],
+  "room": "pub",
+  "fx": {
+   "hunger": 95,
+   "social": 6,
+   "fun": 4
+  },
+  "dur": [
+   35,
+   60
+  ],
+  "cost": 14,
+  "pose": "sit",
+  "prop": "plate",
+  "emo": "🍔"
+ },
+ {
+  "id": "coffee",
+  "label": "Getting coffee",
+  "at": [
+   "cafe",
+   "bakery"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 9,
+   "fun": 5,
+   "energy": 7
+  },
+  "dur": [
+   25,
+   50
+  ],
+  "minAge": 13,
+  "cost": 5,
+  "pose": "sit",
+  "prop": "cup",
+  "emo": "☕"
+ },
+ {
+  "id": "drink_bar",
+  "label": "Drinking at the bar",
+  "at": [
+   "bar",
+   "brewpub"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 12,
+   "fun": 12,
+   "comfort": 4
+  },
+  "dur": [
+   60,
+   150
+  ],
+  "minAge": 21,
+  "cost": 12,
+  "pose": "sit",
+  "prop": "beer",
+  "emo": "🍺"
+ },
+ {
+  "id": "drink_home",
+  "label": "Drinking alone",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 5,
+   "comfort": 7
+  },
+  "dur": [
+   45,
+   120
+  ],
+  "minAge": 18,
+  "cost": 4,
+  "pose": "sit",
+  "prop": "beer",
+  "emo": "🥃"
+ },
+ {
+  "id": "smoke",
+  "label": "Smoking",
+  "at": [
+   "home",
+   "park"
+  ],
+  "room": "yard",
+  "fx": {
+   "comfort": 9
+  },
+  "dur": [
+   8,
+   15
+  ],
+  "minAge": 18,
+  "pose": "stand",
+  "prop": "cig",
+  "emo": "🚬"
+ },
+ {
+  "id": "groceries",
+  "label": "Grocery shopping",
+  "at": [
+   "grocery"
+  ],
+  "room": "pub",
+  "fx": {},
+  "dur": [
+   30,
+   50
+  ],
+  "minAge": 16,
+  "special": "groceries",
+  "pose": "walk",
+  "prop": "bag",
+  "emo": "🛒"
+ },
+ {
+  "id": "shop",
+  "label": "Shopping",
+  "at": [
+   "boutique",
+   "thrift",
+   "record",
+   "hardware"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 10
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 12,
+  "cost": 25,
+  "pose": "walk",
+  "prop": "bag",
+  "emo": "🛍️"
+ },
+ {
+  "id": "church",
+  "label": "At church",
+  "at": [
+   "church"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 10,
+   "comfort": 12
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "pose": "sit",
+  "prop": null,
+  "emo": "⛪"
+ },
+ {
+  "id": "volunteer",
+  "label": "Volunteering",
+  "at": [
+   "shelter",
+   "community"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 8,
+   "comfort": 6,
+   "fun": 3
+  },
+  "dur": [
+   60,
+   150
+  ],
+  "minAge": 14,
+  "pose": "stand",
+  "prop": "box",
+  "emo": "🤝"
+ },
+ {
+  "id": "dance",
+  "label": "Dancing",
+  "at": [
+   "club"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 18,
+   "social": 10,
+   "energy": -6
+  },
+  "dur": [
+   60,
+   150
+  ],
+  "minAge": 18,
+  "cost": 10,
+  "pose": "stand",
+  "prop": null,
+  "emo": "💃"
+ },
+ {
+  "id": "sulk",
+  "label": "Sulking",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "comfort": 5
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "pose": "sit",
+  "prop": null,
+  "emo": "😞"
+ },
+ {
+  "id": "visit",
+  "label": "Visiting a friend",
+  "at": [
+   "friend"
+  ],
+  "room": "living",
+  "fx": {
+   "social": 14,
+   "fun": 6
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "special": "visit",
+  "pose": "sit",
+  "prop": "cup",
+  "emo": "🏠"
+ },
+ {
+  "id": "date",
+  "label": "On a date",
+  "at": [
+   "diner",
+   "cafe",
+   "bar",
+   "theater",
+   "bowling",
+   "restaurant",
+   "brewpub"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 16,
+   "fun": 12
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "minAge": 18,
+  "cost": 15,
+  "special": "date",
+  "pose": "sit",
+  "prop": "cup",
+  "emo": "❤️"
+ },
+ {
+  "id": "gig",
+  "label": "Playing a gig",
+  "at": [
+   "bar"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 16,
+   "social": 10
+  },
+  "dur": [
+   90,
+   120
+  ],
+  "special": "gig",
+  "pose": "stand",
+  "prop": "guitar",
+  "emo": "🎤"
+ },
+ {
+  "id": "panhandle",
+  "label": "Asking for change",
+  "at": [
+   "park"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 3
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "special": "panhandle",
+  "pose": "sit",
+  "prop": "cup",
+  "emo": "🥫"
+ },
+ {
+  "id": "steal",
+  "label": "Shoplifting",
+  "at": [
+   "grocery",
+   "boutique",
+   "hardware",
+   "thrift"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 6
+  },
+  "dur": [
+   15,
+   25
+  ],
+  "minAge": 13,
+  "special": "steal",
+  "pose": "walk",
+  "prop": "bag",
+  "emo": "🕶️"
+ },
+ {
+  "id": "clinic",
+  "label": "At the doctor",
+  "at": [
+   "clinic"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 6
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "cost": 60,
+  "special": "clinic",
+  "pose": "sit",
+  "prop": null,
+  "emo": "🩺"
+ },
+ {
+  "id": "shower",
+  "label": "Showering",
+  "at": [
+   "home"
+  ],
+  "room": "bath",
+  "fx": {
+   "hygiene": 300,
+   "comfort": 8,
+   "energy": 4
+  },
+  "dur": [
+   12,
+   25
+  ],
+  "minAge": 6,
+  "pose": "stand",
+  "prop": "towel",
+  "emo": "🚿"
+ },
+ {
+  "id": "bath",
+  "label": "Taking a bath",
+  "at": [
+   "home"
+  ],
+  "room": "bath",
+  "fx": {
+   "hygiene": 110,
+   "comfort": 10
+  },
+  "dur": [
+   30,
+   45
+  ],
+  "pose": "tub",
+  "prop": null,
+  "emo": "🛁"
+ },
+ {
+  "id": "get_ready",
+  "label": "Getting ready",
+  "at": [
+   "home"
+  ],
+  "room": "bath",
+  "fx": {
+   "hygiene": 90,
+   "comfort": 4
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 4,
+  "pose": "stand",
+  "prop": "toothbrush",
+  "emo": "🪥"
+ },
+ {
+  "id": "toilet",
+  "label": "In the bathroom",
+  "at": [
+   "here"
+  ],
+  "room": "bath",
+  "fx": {
+   "bladder": 900
+  },
+  "dur": [
+   4,
+   8
+  ],
+  "minAge": 3,
+  "special": "toilet",
+  "pose": "sit",
+  "prop": null,
+  "emo": "🚽"
+ },
+ {
+  "id": "haircut",
+  "label": "Getting a haircut",
+  "at": [
+   "salon",
+   "barbershop"
+  ],
+  "room": "pub",
+  "fx": {
+   "hygiene": 50,
+   "comfort": 12
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 4,
+  "cost": 30,
+  "pose": "sit",
+  "prop": null,
+  "emo": "💇"
+ },
+ {
+  "id": "dishes",
+  "label": "Doing the dishes",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "comfort": 3,
+   "fun": -2
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 10,
+  "pose": "bend",
+  "prop": "sponge",
+  "emo": "🧽"
+ },
+ {
+  "id": "laundry",
+  "label": "Doing laundry",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "fun": -2
+  },
+  "dur": [
+   25,
+   45
+  ],
+  "minAge": 12,
+  "pose": "bend",
+  "prop": "basket",
+  "emo": "🧺"
+ },
+ {
+  "id": "vacuum",
+  "label": "Vacuuming",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": -2,
+   "comfort": 4
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 12,
+  "pose": "bend",
+  "prop": "vacuum",
+  "emo": "🧹"
+ },
+ {
+  "id": "tidy_up",
+  "label": "Tidying up",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 5
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 5,
+  "pose": "bend",
+  "prop": "box",
+  "emo": "🧺"
+ },
+ {
+  "id": "trash",
+  "label": "Taking out the trash",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {},
+  "dur": [
+   5,
+   10
+  ],
+  "minAge": 9,
+  "pose": "walk",
+  "prop": "trash",
+  "emo": "🗑️"
+ },
+ {
+  "id": "clean_bath",
+  "label": "Scrubbing the bathroom",
+  "at": [
+   "home"
+  ],
+  "room": "bath",
+  "fx": {
+   "fun": -4,
+   "comfort": 6
+  },
+  "dur": [
+   20,
+   35
+  ],
+  "minAge": 13,
+  "pose": "bend",
+  "prop": "sponge",
+  "emo": "🧼"
+ },
+ {
+  "id": "make_bed",
+  "label": "Making the bed",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "comfort": 3
+  },
+  "dur": [
+   5,
+   8
+  ],
+  "minAge": 6,
+  "pose": "bend",
+  "prop": null,
+  "emo": "🛏️"
+ },
+ {
+  "id": "water_plants",
+  "label": "Watering the plants",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 4
+  },
+  "dur": [
+   5,
+   15
+  ],
+  "pose": "stand",
+  "prop": "can",
+  "emo": "🪴"
+ },
+ {
+  "id": "mow",
+  "label": "Mowing the lawn",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "fun": -2,
+   "energy": -6
+  },
+  "dur": [
+   40,
+   70
+  ],
+  "minAge": 13,
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "pose": "walk",
+  "prop": "mower",
+  "emo": "🌿"
+ },
+ {
+  "id": "rake",
+  "label": "Raking leaves",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "energy": -5,
+   "fun": 2
+  },
+  "dur": [
+   40,
+   70
+  ],
+  "minAge": 8,
+  "season": [
+   "Fall"
+  ],
+  "pose": "stand",
+  "prop": "rake",
+  "emo": "🍂"
+ },
+ {
+  "id": "shovel",
+  "label": "Shoveling snow",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "energy": -10
+  },
+  "dur": [
+   30,
+   50
+  ],
+  "minAge": 12,
+  "wx": [
+   "snow"
+  ],
+  "pose": "stand",
+  "prop": "shovel",
+  "emo": "❄️"
+ },
+ {
+  "id": "fridge_clean",
+  "label": "Cleaning out the fridge",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "fun": -3,
+   "comfort": 6
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "pose": "bend",
+  "prop": "sponge",
+  "emo": "🧊"
+ },
+ {
+  "id": "fix_leak",
+  "label": "Fixing a leak",
+  "at": [
+   "home"
+  ],
+  "room": "bath",
+  "fx": {
+   "fun": 2
+  },
+  "dur": [
+   40,
+   90
+  ],
+  "minAge": 16,
+  "pose": "kneel",
+  "prop": "wrench",
+  "emo": "🔧"
+ },
+ {
+  "id": "make_lunch",
+  "label": "Packing lunches",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "hunger": 40
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 10,
+  "pose": "stand",
+  "prop": "plate",
+  "emo": "🥪"
+ },
+ {
+  "id": "bake",
+  "label": "Baking",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "fun": 10,
+   "hunger": 15,
+   "comfort": 5
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "pose": "stand",
+  "prop": "bowl",
+  "emo": "🧁"
+ },
+ {
+  "id": "bills",
+  "label": "Paying bills",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": -2
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 18,
+  "special": "bills",
+  "pose": "sit",
+  "prop": "papers",
+  "emo": "🧾"
+ },
+ {
+  "id": "email",
+  "label": "Answering email",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": -1
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 16,
+  "special": "email",
+  "pose": "sit",
+  "prop": "laptop",
+  "emo": "📧"
+ },
+ {
+  "id": "taxes",
+  "label": "Doing taxes",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": -8,
+   "comfort": -6
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "minAge": 18,
+  "special": "taxes",
+  "season": [
+   "Spring"
+  ],
+  "pose": "sit",
+  "prop": "papers",
+  "emo": "🧮"
+ },
+ {
+  "id": "call",
+  "label": "On the phone",
+  "at": [
+   "home",
+   "here"
+  ],
+  "room": "living",
+  "fx": {
+   "social": 32
+  },
+  "dur": [
+   15,
+   60
+  ],
+  "minAge": 8,
+  "special": "call",
+  "pose": "phone",
+  "prop": "phone",
+  "emo": "📞"
+ },
+ {
+  "id": "text",
+  "label": "Texting",
+  "at": [
+   "here"
+  ],
+  "room": "living",
+  "fx": {
+   "social": 12,
+   "fun": 3
+  },
+  "dur": [
+   5,
+   12
+  ],
+  "minAge": 11,
+  "special": "call",
+  "pose": "sit",
+  "prop": "phone",
+  "emo": "💬"
+ },
+ {
+  "id": "video_call",
+  "label": "On a video call",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "social": 22,
+   "fun": 4
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 5,
+  "special": "call",
+  "pose": "sit",
+  "prop": "laptop",
+  "emo": "📹"
+ },
+ {
+  "id": "social_media",
+  "label": "Scrolling social media",
+  "at": [
+   "here"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "fun": 8,
+   "social": 4,
+   "comfort": -1
+  },
+  "dur": [
+   20,
+   60
+  ],
+  "minAge": 13,
+  "pose": "sit",
+  "prop": "phone",
+  "emo": "📱"
+ },
+ {
+  "id": "online_shop",
+  "label": "Shopping online",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 10
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 15,
+  "cost": 40,
+  "pose": "sit",
+  "prop": "laptop",
+  "emo": "📦"
+ },
+ {
+  "id": "coupons",
+  "label": "Clipping coupons",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "comfort": 4
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 16,
+  "pose": "sit",
+  "prop": "papers",
+  "emo": "✂️"
+ },
+ {
+  "id": "homework",
+  "label": "Doing homework",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "fun": -4
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 6,
+  "maxAge": 17,
+  "special": "homework",
+  "pose": "sit",
+  "prop": "book",
+  "emo": "📝"
+ },
+ {
+  "id": "color",
+  "label": "Coloring",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 14
+  },
+  "dur": [
+   20,
+   45
+  ],
+  "minAge": 3,
+  "maxAge": 10,
+  "pose": "sit",
+  "prop": "crayons",
+  "emo": "🖍️"
+ },
+ {
+  "id": "pretend",
+  "label": "Playing pretend",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 16,
+   "social": 4
+  },
+  "dur": [
+   20,
+   45
+  ],
+  "minAge": 3,
+  "maxAge": 9,
+  "pose": "stand",
+  "prop": null,
+  "emo": "🧸"
+ },
+ {
+  "id": "cartoons",
+  "label": "Watching cartoons",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 14,
+   "comfort": 4
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 2,
+  "maxAge": 11,
+  "pose": "sit",
+  "prop": "tv",
+  "emo": "📺"
+ },
+ {
+  "id": "tantrum",
+  "label": "Throwing a tantrum",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 4
+  },
+  "dur": [
+   5,
+   15
+  ],
+  "minAge": 2,
+  "maxAge": 8,
+  "pose": "stand",
+  "prop": null,
+  "emo": "😤"
+ },
+ {
+  "id": "sleepover",
+  "label": "At a sleepover",
+  "at": [
+   "friend"
+  ],
+  "room": "living",
+  "fx": {
+   "social": 24,
+   "fun": 18,
+   "energy": 6
+  },
+  "dur": [
+   600,
+   720
+  ],
+  "minAge": 7,
+  "maxAge": 15,
+  "special": "visit",
+  "pose": "lie",
+  "prop": null,
+  "emo": "🛌"
+ },
+ {
+  "id": "knit",
+  "label": "Knitting",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 10,
+   "comfort": 9
+  },
+  "dur": [
+   45,
+   120
+  ],
+  "pose": "sit",
+  "prop": "yarn",
+  "emo": "🧶"
+ },
+ {
+  "id": "puzzle",
+  "label": "Doing a jigsaw puzzle",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 10,
+   "comfort": 6
+  },
+  "dur": [
+   45,
+   120
+  ],
+  "minAge": 7,
+  "pose": "sit",
+  "prop": "puzzle",
+  "emo": "🧩"
+ },
+ {
+  "id": "crossword",
+  "label": "Doing the crossword",
+  "at": [
+   "home",
+   "cafe"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 8
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 12,
+  "pose": "sit",
+  "prop": "papers",
+  "emo": "✏️"
+ },
+ {
+  "id": "journal",
+  "label": "Journaling",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "comfort": 11
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 10,
+  "pose": "sit",
+  "prop": "notebook",
+  "emo": "📓"
+ },
+ {
+  "id": "meditate",
+  "label": "Meditating",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "comfort": 16
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 12,
+  "pose": "sit",
+  "prop": null,
+  "emo": "🧘"
+ },
+ {
+  "id": "yoga",
+  "label": "Doing yoga",
+  "at": [
+   "home",
+   "park"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 12,
+   "energy": -3
+  },
+  "dur": [
+   30,
+   50
+  ],
+  "minAge": 12,
+  "pose": "kneel",
+  "prop": null,
+  "emo": "🧘"
+ },
+ {
+  "id": "birdwatch",
+  "label": "Birdwatching",
+  "at": [
+   "park"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 10,
+   "comfort": 8
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "minAge": 8,
+  "pose": "stand",
+  "prop": "camera",
+  "emo": "🐦"
+ },
+ {
+  "id": "photo_walk",
+  "label": "Taking photos",
+  "at": [
+   "park"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 10,
+   "comfort": 4
+  },
+  "dur": [
+   40,
+   80
+  ],
+  "minAge": 10,
+  "pose": "walk",
+  "prop": "camera",
+  "emo": "📷"
+ },
+ {
+  "id": "woodwork",
+  "label": "Woodworking in the garage",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "fun": 12
+  },
+  "dur": [
+   60,
+   150
+  ],
+  "minAge": 14,
+  "pose": "stand",
+  "prop": "wrench",
+  "emo": "🪚"
+ },
+ {
+  "id": "board_games",
+  "label": "Board game night",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 14,
+   "social": 16
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "minAge": 6,
+  "special": "group",
+  "pose": "sit",
+  "prop": "board",
+  "emo": "🎲"
+ },
+ {
+  "id": "cards",
+  "label": "Playing cards",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 12,
+   "social": 12
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "minAge": 8,
+  "special": "group",
+  "pose": "sit",
+  "prop": "cards",
+  "emo": "🃏"
+ },
+ {
+  "id": "family_dinner",
+  "label": "Family dinner",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "hunger": 90,
+   "social": 22
+  },
+  "dur": [
+   40,
+   60
+  ],
+  "special": "group",
+  "pose": "sit",
+  "prop": "plate",
+  "emo": "🍲"
+ },
+ {
+  "id": "host_party",
+  "label": "Throwing a party",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "social": 30,
+   "fun": 22
+  },
+  "dur": [
+   120,
+   240
+  ],
+  "minAge": 21,
+  "cost": 60,
+  "special": "party",
+  "pose": "stand",
+  "prop": "cup",
+  "emo": "🎉"
+ },
+ {
+  "id": "karaoke",
+  "label": "Singing karaoke",
+  "at": [
+   "bar",
+   "brewpub"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 20,
+   "social": 12
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 21,
+  "pose": "stand",
+  "prop": "mic",
+  "emo": "🎤"
+ },
+ {
+  "id": "people_watch",
+  "label": "People-watching",
+  "at": [
+   "cafe",
+   "park",
+   "bakery"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 6,
+   "comfort": 6
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 12,
+  "pose": "sit",
+  "prop": "cup",
+  "emo": "👀"
+ },
+ {
+  "id": "daydream",
+  "label": "Daydreaming",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "comfort": 6,
+   "fun": 4
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "pose": "sit",
+  "prop": null,
+  "emo": "💭"
+ },
+ {
+  "id": "pray",
+  "label": "Praying",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "comfort": 14
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "pose": "kneel",
+  "prop": null,
+  "emo": "🙏"
+ },
+ {
+  "id": "window_shop",
+  "label": "Window shopping",
+  "at": [
+   "boutique",
+   "record",
+   "thrift"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 8
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 10,
+  "pose": "walk",
+  "prop": null,
+  "emo": "👀"
+ },
+ {
+  "id": "side_hustle",
+  "label": "Working a side hustle",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": -2
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "minAge": 16,
+  "special": "hustle",
+  "pose": "sit",
+  "prop": "laptop",
+  "emo": "💸"
+ },
+ {
+  "id": "stroll",
+  "label": "Taking a walk",
+  "at": [
+   "park"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 6,
+   "comfort": 9,
+   "energy": -3
+  },
+  "dur": [
+   20,
+   45
+  ],
+  "pose": "walk",
+  "prop": null,
+  "emo": "🚶"
+ },
+ {
+  "id": "sunbathe",
+  "label": "Sunbathing",
+  "at": [
+   "park",
+   "beach"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 12
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 12,
+  "season": [
+   "Summer"
+  ],
+  "wx": [
+   "sunny",
+   "hot"
+  ],
+  "pose": "lie",
+  "prop": null,
+  "emo": "😎"
+ },
+ {
+  "id": "snowman",
+  "label": "Building a snowman",
+  "at": [
+   "park",
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "fun": 18,
+   "social": 8
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 3,
+  "maxAge": 15,
+  "wx": [
+   "snow"
+  ],
+  "pose": "stand",
+  "prop": null,
+  "emo": "⛄"
+ },
+ {
+  "id": "bank_errand",
+  "label": "Running to the bank",
+  "at": [
+   "bank"
+  ],
+  "room": "pub",
+  "fx": {},
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 18,
+  "special": "bankrun",
+  "pose": "stand",
+  "prop": "papers",
+  "emo": "🏦"
+ },
+ {
+  "id": "checkup",
+  "label": "At a checkup",
+  "at": [
+   "clinic",
+   "dentist",
+   "eyecare",
+   "physio"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": -4
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 1,
+  "cost": 80,
+  "special": "checkup",
+  "pose": "sit",
+  "prop": null,
+  "emo": "🩺"
+ },
+ {
+  "id": "therapy",
+  "label": "In therapy",
+  "at": [
+   "clinic",
+   "community"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 22
+  },
+  "dur": [
+   45,
+   60
+  ],
+  "minAge": 12,
+  "cost": 90,
+  "special": "therapy",
+  "pose": "sit",
+  "prop": null,
+  "emo": "🛋️"
+ },
+ {
+  "id": "furniture",
+  "label": "Shopping for furniture",
+  "at": [
+   "boutique",
+   "hardware",
+   "thrift"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 8
+  },
+  "dur": [
+   40,
+   80
+  ],
+  "minAge": 20,
+  "cost": 600,
+  "special": "furniture",
+  "pose": "walk",
+  "prop": "bag",
+  "emo": "🛋️"
+ },
+ {
+  "id": "splurge",
+  "label": "Splurging",
+  "at": [
+   "boutique",
+   "record",
+   "hardware"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 20
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 18,
+  "special": "splurge",
+  "pose": "walk",
+  "prop": "bag",
+  "emo": "🛍️"
+ },
+ {
+  "id": "garage_cleanout",
+  "label": "Cleaning out the garage",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "fun": -3,
+   "comfort": 8
+  },
+  "dur": [
+   90,
+   180
+  ],
+  "minAge": 14,
+  "pose": "bend",
+  "prop": "box",
+  "emo": "📦"
+ },
+ {
+  "id": "spring_clean",
+  "label": "Spring cleaning",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": -3,
+   "comfort": 12
+  },
+  "dur": [
+   120,
+   200
+  ],
+  "minAge": 12,
+  "season": [
+   "Spring"
+  ],
+  "pose": "bend",
+  "prop": "broom",
+  "emo": "🧹"
+ },
+ {
+  "id": "gutters",
+  "label": "Cleaning the gutters",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "energy": -4
+  },
+  "dur": [
+   40,
+   70
+  ],
+  "minAge": 18,
+  "season": [
+   "Fall",
+   "Spring"
+  ],
+  "pose": "reach",
+  "prop": null,
+  "emo": "🪜"
+ },
+ {
+  "id": "decorate",
+  "label": "Decorating for the holidays",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 12,
+   "comfort": 8
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "season": [
+   "Winter"
+  ],
+  "pose": "reach",
+  "prop": "box",
+  "emo": "🎄"
+ },
+ {
+  "id": "paint_room",
+  "label": "Painting a room",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 4
+  },
+  "dur": [
+   120,
+   240
+  ],
+  "minAge": 16,
+  "pose": "reach",
+  "prop": "roller",
+  "emo": "🖌️"
+ },
+ {
+  "id": "rearrange",
+  "label": "Rearranging the furniture",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 6,
+   "comfort": 4
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "minAge": 14,
+  "pose": "bend",
+  "prop": "box",
+  "emo": "🛋️"
+ },
+ {
+  "id": "yard_sale",
+  "label": "Having a yard sale",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "social": 22,
+   "fun": 8
+  },
+  "dur": [
+   180,
+   300
+  ],
+  "minAge": 18,
+  "special": "yardsale",
+  "pose": "stand",
+  "prop": "box",
+  "emo": "🏷️"
+ },
+ {
+  "id": "babysit",
+  "label": "Babysitting the grandkids",
+  "at": [
+   "grandkid"
+  ],
+  "room": "living",
+  "fx": {
+   "social": 20,
+   "fun": 10
+  },
+  "dur": [
+   240,
+   480
+  ],
+  "minAge": 50,
+  "special": "babysit",
+  "pose": "sit",
+  "prop": "ball",
+  "emo": "👶"
+ },
+ {
+  "id": "walk_dog",
+  "label": "Walking the dog",
+  "at": [
+   "park"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 8,
+   "comfort": 8,
+   "energy": -4,
+   "social": 4
+  },
+  "dur": [
+   25,
+   50
+  ],
+  "minAge": 9,
+  "special": "pet",
+  "pose": "walk",
+  "prop": "leash",
+  "emo": "🐕"
+ },
+ {
+  "id": "feed_pet",
+  "label": "Feeding the pets",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "comfort": 3
+  },
+  "dur": [
+   5,
+   10
+  ],
+  "minAge": 6,
+  "special": "pet",
+  "pose": "bend",
+  "prop": "bowl",
+  "emo": "🥣"
+ },
+ {
+  "id": "play_pet",
+  "label": "Playing with the pet",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 14,
+   "comfort": 10
+  },
+  "dur": [
+   15,
+   40
+  ],
+  "minAge": 3,
+  "special": "pet",
+  "pose": "kneel",
+  "prop": "ball",
+  "emo": "🐾"
+ },
+ {
+  "id": "wash_dog",
+  "label": "Washing the dog",
+  "at": [
+   "home"
+  ],
+  "room": "bath",
+  "fx": {
+   "fun": 2,
+   "hygiene": -10
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 10,
+  "special": "pet",
+  "pose": "bend",
+  "prop": "sponge",
+  "emo": "🛁"
+ },
+ {
+  "id": "clean_tank",
+  "label": "Cleaning the fish tank",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": -2
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 10,
+  "special": "pet",
+  "pose": "bend",
+  "prop": "sponge",
+  "emo": "🐠"
+ },
+ {
+  "id": "clean_litter",
+  "label": "Scooping the litter box",
+  "at": [
+   "home"
+  ],
+  "room": "bath",
+  "fx": {
+   "fun": -4
+  },
+  "dur": [
+   5,
+   10
+  ],
+  "minAge": 9,
+  "special": "pet",
+  "pose": "bend",
+  "prop": "trash",
+  "emo": "🐈"
+ },
+ {
+  "id": "clean_cage",
+  "label": "Cleaning the cage",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "fun": -2
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 8,
+  "special": "pet",
+  "pose": "bend",
+  "prop": "sponge",
+  "emo": "🧹"
+ },
+ {
+  "id": "vet_visit",
+  "label": "At the vet",
+  "at": [
+   "vet"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": -2
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 16,
+  "cost": 180,
+  "special": "pet",
+  "pose": "sit",
+  "prop": null,
+  "emo": "🩺"
+ },
+ {
+  "id": "pet_supplies",
+  "label": "Buying pet supplies",
+  "at": [
+   "petshop"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 6
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 14,
+  "cost": 40,
+  "special": "petshop",
+  "pose": "walk",
+  "prop": "bag",
+  "emo": "🦴"
+ },
+ {
+  "id": "browse_pets",
+  "label": "Looking at puppies",
+  "at": [
+   "petshop",
+   "pound"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 12,
+   "comfort": 6
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "pose": "stand",
+  "prop": null,
+  "emo": "🐶"
+ },
+ {
+  "id": "get_gas",
+  "label": "Getting gas",
+  "at": [
+   "gas"
+  ],
+  "room": "pub",
+  "fx": {},
+  "dur": [
+   8,
+   15
+  ],
+  "minAge": 16,
+  "cost": 45,
+  "special": "gas",
+  "pose": "stand",
+  "prop": null,
+  "emo": "⛽"
+ },
+ {
+  "id": "car_wash",
+  "label": "Washing the car",
+  "at": [
+   "gas",
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "fun": 3,
+   "comfort": 4
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 16,
+  "special": "carwash",
+  "pose": "stand",
+  "prop": "sponge",
+  "emo": "🚿"
+ },
+ {
+  "id": "oil_change",
+  "label": "Getting the oil changed",
+  "at": [
+   "autoshop"
+  ],
+  "room": "pub",
+  "fx": {},
+  "dur": [
+   40,
+   70
+  ],
+  "minAge": 16,
+  "cost": 70,
+  "special": "oilchange",
+  "pose": "sit",
+  "prop": null,
+  "emo": "🛢️"
+ },
+ {
+  "id": "car_tinker",
+  "label": "Working on the car",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "fun": 12
+  },
+  "dur": [
+   60,
+   150
+  ],
+  "minAge": 14,
+  "special": "cartinker",
+  "pose": "kneel",
+  "prop": "wrench",
+  "emo": "🚗"
+ },
+ {
+  "id": "car_shopping",
+  "label": "Car shopping",
+  "at": [
+   "dealer"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 8
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "minAge": 16,
+  "special": "carshop",
+  "pose": "walk",
+  "prop": null,
+  "emo": "🚙"
+ },
+ {
+  "id": "cruise",
+  "label": "Cruising around town",
+  "at": [
+   "gas",
+   "park",
+   "diner"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 14,
+   "social": 6
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 16,
+  "maxAge": 24,
+  "special": "cruise",
+  "pose": "sit",
+  "prop": null,
+  "emo": "🚘"
+ },
+ {
+  "id": "egg_hunt",
+  "label": "Hunting for eggs",
+  "at": [
+   "park"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 24,
+   "social": 10
+  },
+  "dur": [
+   40,
+   70
+  ],
+  "minAge": 2,
+  "maxAge": 12,
+  "special": "event",
+  "pose": "walk",
+  "prop": "basket",
+  "emo": "🥚"
+ },
+ {
+  "id": "prom",
+  "label": "At prom",
+  "at": [
+   "school"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 24,
+   "social": 22
+  },
+  "dur": [
+   150,
+   210
+  ],
+  "minAge": 16,
+  "maxAge": 18,
+  "special": "event",
+  "pose": "stand",
+  "prop": null,
+  "emo": "💃"
+ },
+ {
+  "id": "fireworks",
+  "label": "Watching fireworks",
+  "at": [
+   "park"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 22,
+   "social": 12
+  },
+  "dur": [
+   50,
+   90
+  ],
+  "special": "event",
+  "pose": "stand",
+  "prop": null,
+  "emo": "🎆"
+ },
+ {
+  "id": "bbq",
+  "label": "At a cookout",
+  "at": [
+   "park",
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "hunger": 60,
+   "social": 18,
+   "fun": 12
+  },
+  "dur": [
+   90,
+   150
+  ],
+  "special": "event",
+  "pose": "stand",
+  "prop": "plate",
+  "emo": "🌭"
+ },
+ {
+  "id": "county_fair",
+  "label": "At the county fair",
+  "at": [
+   "farm"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 24,
+   "social": 14,
+   "hunger": 25
+  },
+  "dur": [
+   90,
+   180
+  ],
+  "cost": 30,
+  "special": "event",
+  "pose": "walk",
+  "prop": null,
+  "emo": "🎡"
+ },
+ {
+  "id": "trick_or_treat",
+  "label": "Trick-or-treating",
+  "at": [
+   "neighbor"
+  ],
+  "room": "yard",
+  "fx": {
+   "fun": 26,
+   "hunger": 6
+  },
+  "dur": [
+   12,
+   20
+  ],
+  "minAge": 3,
+  "maxAge": 13,
+  "special": "tot",
+  "pose": "walk",
+  "prop": "bag",
+  "emo": "🎃"
+ },
+ {
+  "id": "hand_candy",
+  "label": "Handing out candy",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "social": 10,
+   "fun": 8
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "minAge": 18,
+  "cost": 40,
+  "special": "event",
+  "pose": "stand",
+  "prop": "bowl",
+  "emo": "🍬"
+ },
+ {
+  "id": "thanksgiving",
+  "label": "Thanksgiving dinner",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "hunger": 100,
+   "social": 26,
+   "comfort": 10
+  },
+  "dur": [
+   90,
+   150
+  ],
+  "special": "event",
+  "pose": "sit",
+  "prop": "plate",
+  "emo": "🦃"
+ },
+ {
+  "id": "go_home_holiday",
+  "label": "Home for the holidays",
+  "at": [
+   "parents"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "hunger": 80,
+   "social": 28,
+   "comfort": 10
+  },
+  "dur": [
+   120,
+   180
+  ],
+  "minAge": 19,
+  "special": "famvisit",
+  "pose": "sit",
+  "prop": "plate",
+  "emo": "🏡"
+ },
+ {
+  "id": "presents",
+  "label": "Opening presents",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 26,
+   "social": 18,
+   "comfort": 10
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "special": "event",
+  "pose": "sit",
+  "prop": "box",
+  "emo": "🎁"
+ },
+ {
+  "id": "nye",
+  "label": "Ringing in the new year",
+  "at": [
+   "bar",
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 22,
+   "social": 20
+  },
+  "dur": [
+   90,
+   150
+  ],
+  "minAge": 16,
+  "special": "event",
+  "pose": "stand",
+  "prop": "cup",
+  "emo": "🥂"
+ },
+ {
+  "id": "football_game",
+  "label": "At the football game",
+  "at": [
+   "school"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 18,
+   "social": 16
+  },
+  "dur": [
+   120,
+   180
+  ],
+  "cost": 6,
+  "special": "event",
+  "pose": "stand",
+  "prop": null,
+  "emo": "🏈"
+ },
+ {
+  "id": "farmers_market",
+  "label": "At the farmers market",
+  "at": [
+   "park"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 10,
+   "social": 12
+  },
+  "dur": [
+   30,
+   70
+  ],
+  "minAge": 10,
+  "cost": 20,
+  "special": "event",
+  "pose": "walk",
+  "prop": "bag",
+  "emo": "🥕"
+ },
+ {
+  "id": "town_meeting",
+  "label": "At the town meeting",
+  "at": [
+   "cityhall"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 8,
+   "fun": -2
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "minAge": 21,
+  "special": "event",
+  "pose": "sit",
+  "prop": null,
+  "emo": "🏛️"
+ },
+ {
+  "id": "campaign",
+  "label": "Campaigning",
+  "at": [
+   "park",
+   "diner",
+   "church",
+   "cafe"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 14
+  },
+  "dur": [
+   60,
+   150
+  ],
+  "special": "campaign",
+  "pose": "stand",
+  "prop": "papers",
+  "emo": "📣"
+ },
+ {
+  "id": "vote",
+  "label": "Voting",
+  "at": [
+   "cityhall"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 4
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 18,
+  "special": "vote",
+  "pose": "stand",
+  "prop": "papers",
+  "emo": "🗳️"
+ },
+ {
+  "id": "dating_app",
+  "label": "Swiping on a dating app",
+  "at": [
+   "here"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "fun": 6,
+   "social": 4
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 18,
+  "special": "app",
+  "pose": "sit",
+  "prop": "phone",
+  "emo": "💘"
+ },
+ {
+  "id": "app_date",
+  "label": "On a first date",
+  "at": [
+   "cafe",
+   "bar",
+   "diner"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 18,
+   "fun": 12
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "minAge": 18,
+  "cost": 15,
+  "special": "appdate",
+  "pose": "sit",
+  "prop": "cup",
+  "emo": "💞"
+ },
+ {
+  "id": "post",
+  "label": "Posting online",
+  "at": [
+   "here"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 8,
+   "social": 6
+  },
+  "dur": [
+   10,
+   25
+  ],
+  "minAge": 13,
+  "special": "post",
+  "pose": "sit",
+  "prop": "phone",
+  "emo": "🤳"
+ },
+ {
+  "id": "clothes_shop",
+  "label": "Clothes shopping",
+  "at": [
+   "boutique",
+   "thrift"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 12
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 12,
+  "cost": 60,
+  "special": "clothes",
+  "pose": "walk",
+  "prop": "bag",
+  "emo": "👗"
+ },
+ {
+  "id": "skate",
+  "label": "Ice skating",
+  "at": [
+   "park"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 20,
+   "social": 8,
+   "energy": -6
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 5,
+  "special": "skate",
+  "pose": "walk",
+  "prop": null,
+  "emo": "⛸️"
+ },
+ {
+  "id": "movie",
+  "label": "At the movies",
+  "at": [
+   "theater"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 20,
+   "comfort": 6
+  },
+  "dur": [
+   100,
+   150
+  ],
+  "cost": 12,
+  "pose": "sit",
+  "prop": null,
+  "emo": "🎬"
+ },
+ {
+  "id": "bowl",
+  "label": "Bowling",
+  "at": [
+   "bowling"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 18,
+   "social": 14
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "minAge": 6,
+  "cost": 15,
+  "pose": "stand",
+  "prop": "ball",
+  "emo": "🎳"
+ },
+ {
+  "id": "concert",
+  "label": "At a concert",
+  "at": [
+   "venue"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 24,
+   "social": 14
+  },
+  "dur": [
+   90,
+   150
+  ],
+  "minAge": 16,
+  "cost": 25,
+  "pose": "stand",
+  "prop": null,
+  "emo": "🎸"
+ },
+ {
+  "id": "boating",
+  "label": "Out on the lake",
+  "at": [
+   "marina"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 22,
+   "comfort": 12
+  },
+  "dur": [
+   90,
+   180
+  ],
+  "minAge": 12,
+  "special": "boat",
+  "season": [
+   "Spring",
+   "Summer",
+   "Fall"
+  ],
+  "pose": "sit",
+  "prop": null,
+  "emo": "🚤"
+ },
+ {
+  "id": "lake_fish",
+  "label": "Fishing on the lake",
+  "at": [
+   "marina",
+   "beach"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 14,
+   "comfort": 12
+  },
+  "dur": [
+   90,
+   180
+  ],
+  "minAge": 8,
+  "cost": 8,
+  "special": "lakefish",
+  "season": [
+   "Spring",
+   "Summer",
+   "Fall"
+  ],
+  "pose": "stand",
+  "prop": "rod",
+  "emo": "🎣"
+ },
+ {
+  "id": "swim",
+  "label": "Swimming in the lake",
+  "at": [
+   "beach"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 20,
+   "hygiene": -4,
+   "energy": -6,
+   "comfort": 6
+  },
+  "dur": [
+   40,
+   90
+  ],
+  "minAge": 5,
+  "special": "swim",
+  "season": [
+   "Summer"
+  ],
+  "wx": [
+   "sunny",
+   "hot"
+  ],
+  "pose": "stand",
+  "prop": null,
+  "emo": "🏊"
+ },
+ {
+  "id": "beach_day",
+  "label": "At the beach",
+  "at": [
+   "beach"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 14,
+   "social": 6
+  },
+  "dur": [
+   60,
+   150
+  ],
+  "season": [
+   "Summer"
+  ],
+  "wx": [
+   "sunny",
+   "hot"
+  ],
+  "pose": "lie",
+  "prop": null,
+  "emo": "🏖️"
+ },
+ {
+  "id": "ice_fish",
+  "label": "Ice fishing",
+  "at": [
+   "beach",
+   "marina"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 14,
+   "comfort": 8
+  },
+  "dur": [
+   90,
+   180
+  ],
+  "minAge": 10,
+  "special": "icefish",
+  "season": [
+   "Winter"
+  ],
+  "pose": "kneel",
+  "prop": "rod",
+  "emo": "🎣"
+ },
+ {
+  "id": "visit_nursing",
+  "label": "Visiting family at the nursing home",
+  "at": [
+   "nursingfam"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 16,
+   "comfort": 4
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "minAge": 6,
+  "special": "nursevisit",
+  "pose": "sit",
+  "prop": "cup",
+  "emo": "🧓"
+ },
+ {
+  "id": "pay_respects",
+  "label": "Visiting a grave",
+  "at": [
+   "cemetery"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 8,
+   "social": -2
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 10,
+  "special": "grave",
+  "pose": "stand",
+  "prop": null,
+  "emo": "🪦"
+ },
+ {
+  "id": "hospital_visit",
+  "label": "Visiting someone in the hospital",
+  "at": [
+   "hospital"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 10,
+   "comfort": -2
+  },
+  "dur": [
+   40,
+   80
+  ],
+  "minAge": 8,
+  "special": "hospvisit",
+  "pose": "sit",
+  "prop": "cup",
+  "emo": "💐"
+ },
+ {
+  "id": "buy_cigs",
+  "label": "Buying cigarettes",
+  "at": [
+   "gas",
+   "grocery"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 4
+  },
+  "dur": [
+   5,
+   12
+  ],
+  "minAge": 18,
+  "special": "cigs",
+  "pose": "stand",
+  "prop": "bag",
+  "emo": "🚬"
+ },
+ {
+  "id": "quit_aid",
+  "label": "Buying nicotine patches",
+  "at": [
+   "grocery",
+   "clinic",
+   "gas"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 3
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 18,
+  "special": "quitaid",
+  "pose": "stand",
+  "prop": "bag",
+  "emo": "🩹"
+ },
+ {
+  "id": "rest_bed",
+  "label": "Resting in bed",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "energy": 8,
+   "comfort": 8
+  },
+  "dur": [
+   30,
+   90
+  ],
+  "pose": "lie",
+  "prop": "bed",
+  "emo": "🛌"
+ },
+ {
+  "id": "couch_relax",
+  "label": "Relaxing on the couch",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 12,
+   "energy": 3
+  },
+  "dur": [
+   20,
+   45
+  ],
+  "pose": "sit",
+  "prop": null,
+  "emo": "🛋️"
+ },
+ {
+  "id": "screen_break",
+  "label": "Taking a breather",
+  "at": [
+   "here"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 8
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 12,
+  "pose": "sit",
+  "prop": null,
+  "emo": "😮‍💨"
+ },
+ {
+  "id": "shave",
+  "label": "Shaving",
+  "at": [
+   "home"
+  ],
+  "room": "bath",
+  "fx": {
+   "hygiene": 160,
+   "comfort": 6
+  },
+  "dur": [
+   8,
+   15
+  ],
+  "minAge": 16,
+  "pose": "stand",
+  "prop": "toothbrush",
+  "emo": "🪒"
+ },
+ {
+  "id": "skincare",
+  "label": "Doing a skincare routine",
+  "at": [
+   "home"
+  ],
+  "room": "bath",
+  "fx": {
+   "hygiene": 120,
+   "comfort": 14
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 13,
+  "pose": "stand",
+  "prop": null,
+  "emo": "🧴"
+ },
+ {
+  "id": "makeup",
+  "label": "Putting on makeup",
+  "at": [
+   "home"
+  ],
+  "room": "bath",
+  "fx": {
+   "hygiene": 90,
+   "comfort": 10,
+   "fun": 6
+  },
+  "dur": [
+   8,
+   20
+  ],
+  "minAge": 14,
+  "pose": "stand",
+  "prop": null,
+  "emo": "💄"
+ },
+ {
+  "id": "nails",
+  "label": "Trimming their nails",
+  "at": [
+   "home"
+  ],
+  "room": "bath",
+  "fx": {
+   "hygiene": 80,
+   "comfort": 10
+  },
+  "dur": [
+   8,
+   15
+  ],
+  "minAge": 10,
+  "pose": "sit",
+  "prop": null,
+  "emo": "💅"
+ },
+ {
+  "id": "take_meds",
+  "label": "Taking their medication",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "comfort": 4
+  },
+  "dur": [
+   3,
+   6
+  ],
+  "minAge": 55,
+  "pose": "stand",
+  "prop": "cup",
+  "emo": "💊"
+ },
+ {
+  "id": "blood_pressure",
+  "label": "Checking their blood pressure",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 2
+  },
+  "dur": [
+   5,
+   10
+  ],
+  "minAge": 60,
+  "pose": "sit",
+  "prop": null,
+  "emo": "🩺"
+ },
+ {
+  "id": "cook_breakfast",
+  "label": "Making breakfast",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "hunger": 150,
+   "fun": 4
+  },
+  "dur": [
+   12,
+   25
+  ],
+  "minAge": 12,
+  "pose": "stand",
+  "prop": "pan",
+  "emo": "🍳"
+ },
+ {
+  "id": "eat_breakfast",
+  "label": "Eating breakfast",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "hunger": 130,
+   "comfort": 3
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "pose": "sit",
+  "prop": "plate",
+  "emo": "🥣"
+ },
+ {
+  "id": "tea",
+  "label": "Having a cup of tea",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "comfort": 30,
+   "fun": 6
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 10,
+  "pose": "sit",
+  "prop": "cup",
+  "emo": "🍵"
+ },
+ {
+  "id": "soda",
+  "label": "Having a soda",
+  "at": [
+   "here"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 20,
+   "energy": 12
+  },
+  "dur": [
+   5,
+   10
+  ],
+  "minAge": 6,
+  "pose": "sit",
+  "prop": "cup",
+  "emo": "🥤"
+ },
+ {
+  "id": "takeout",
+  "label": "Eating takeout",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "hunger": 85,
+   "fun": 6
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "cost": 18,
+  "pose": "sit",
+  "prop": "plate",
+  "emo": "🥡"
+ },
+ {
+  "id": "picnic",
+  "label": "Having a picnic",
+  "at": [
+   "park",
+   "beach"
+  ],
+  "room": "pub",
+  "fx": {
+   "hunger": 17.8,
+   "social": 12,
+   "fun": 10
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "wx": [
+   "sunny"
+  ],
+  "pose": "sit",
+  "prop": "plate",
+  "emo": "🧺"
+ },
+ {
+  "id": "packed_lunch",
+  "label": "Eating a packed lunch",
+  "at": [
+   "park",
+   "here"
+  ],
+  "room": "pub",
+  "fx": {
+   "hunger": 60
+  },
+  "dur": [
+   15,
+   25
+  ],
+  "minAge": 10,
+  "pose": "sit",
+  "prop": "plate",
+  "emo": "🥪"
+ },
+ {
+  "id": "wipe_kitchen",
+  "label": "Wiping down the kitchen",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "comfort": 4
+  },
+  "dur": [
+   8,
+   15
+  ],
+  "minAge": 10,
+  "pose": "bend",
+  "prop": "sponge",
+  "emo": "🧽"
+ },
+ {
+  "id": "put_groceries",
+  "label": "Putting away groceries",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "comfort": 2
+  },
+  "dur": [
+   8,
+   15
+  ],
+  "minAge": 8,
+  "pose": "reach",
+  "prop": "bag",
+  "emo": "🛍️"
+ },
+ {
+  "id": "organize_pantry",
+  "label": "Organizing the pantry",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "comfort": 6
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 14,
+  "pose": "reach",
+  "prop": "box",
+  "emo": "🥫"
+ },
+ {
+  "id": "clean_oven",
+  "label": "Cleaning the oven",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "comfort": 4,
+   "fun": -3
+  },
+  "dur": [
+   40,
+   70
+  ],
+  "minAge": 14,
+  "pose": "kneel",
+  "prop": "sponge",
+  "emo": "🧼"
+ },
+ {
+  "id": "leftovers",
+  "label": "Packing up leftovers",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "comfort": 2
+  },
+  "dur": [
+   8,
+   15
+  ],
+  "minAge": 12,
+  "pose": "stand",
+  "prop": "bowl",
+  "emo": "🍱"
+ },
+ {
+  "id": "meal_plan",
+  "label": "Planning meals for the week",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "comfort": 4
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 18,
+  "pose": "sit",
+  "prop": "papers",
+  "emo": "🗒️"
+ },
+ {
+  "id": "grill",
+  "label": "Grilling out",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "hunger": 40,
+   "fun": 10,
+   "social": 6
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 16,
+  "season": [
+   "Spring",
+   "Summer",
+   "Fall"
+  ],
+  "pose": "stand",
+  "prop": "pan",
+  "emo": "🍖"
+ },
+ {
+  "id": "soup",
+  "label": "Making a pot of soup",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "hunger": 20,
+   "comfort": 8
+  },
+  "dur": [
+   45,
+   75
+  ],
+  "minAge": 14,
+  "season": [
+   "Fall",
+   "Winter"
+  ],
+  "pose": "stand",
+  "prop": "pan",
+  "emo": "🍲"
+ },
+ {
+  "id": "bake_bread",
+  "label": "Baking bread",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "fun": 8,
+   "comfort": 8,
+   "hunger": 8
+  },
+  "dur": [
+   120,
+   180
+  ],
+  "minAge": 14,
+  "pose": "stand",
+  "prop": "bowl",
+  "emo": "🍞"
+ },
+ {
+  "id": "mop",
+  "label": "Mopping the floors",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "comfort": 4,
+   "fun": -2
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 12,
+  "pose": "bend",
+  "prop": "broom",
+  "emo": "🧹"
+ },
+ {
+  "id": "dust",
+  "label": "Dusting",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 3
+  },
+  "dur": [
+   15,
+   25
+  ],
+  "minAge": 10,
+  "pose": "reach",
+  "prop": null,
+  "emo": "🪶"
+ },
+ {
+  "id": "windows",
+  "label": "Washing the windows",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 4
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 12,
+  "pose": "reach",
+  "prop": "sponge",
+  "emo": "🪟"
+ },
+ {
+  "id": "deep_clean",
+  "label": "Deep-cleaning the house",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 10,
+   "fun": -4
+  },
+  "dur": [
+   90,
+   150
+  ],
+  "minAge": 14,
+  "pose": "bend",
+  "prop": "sponge",
+  "emo": "✨"
+ },
+ {
+  "id": "fold_laundry",
+  "label": "Folding laundry",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "comfort": 6
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 8,
+  "pose": "sit",
+  "prop": "basket",
+  "emo": "👕"
+ },
+ {
+  "id": "change_sheets",
+  "label": "Changing the sheets",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "comfort": 8
+  },
+  "dur": [
+   10,
+   15
+  ],
+  "minAge": 10,
+  "pose": "bend",
+  "prop": null,
+  "emo": "🛏️"
+ },
+ {
+  "id": "laundromat",
+  "label": "Doing laundry at the laundromat",
+  "at": [
+   "laundromat"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 3,
+   "social": 4
+  },
+  "dur": [
+   60,
+   105
+  ],
+  "minAge": 14,
+  "cost": 4,
+  "pose": "sit",
+  "prop": "basket",
+  "emo": "🧺"
+ },
+ {
+  "id": "dry_cleaning",
+  "label": "Picking up dry cleaning",
+  "at": [
+   "laundromat"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 3
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 20,
+  "cost": 15,
+  "pose": "stand",
+  "prop": "bag",
+  "emo": "👔"
+ },
+ {
+  "id": "mend",
+  "label": "Mending clothes",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 5
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 14,
+  "pose": "sit",
+  "prop": "yarn",
+  "emo": "🪡"
+ },
+ {
+  "id": "donate_clothes",
+  "label": "Sorting clothes to donate",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "comfort": 6
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 12,
+  "pose": "bend",
+  "prop": "box",
+  "emo": "📦"
+ },
+ {
+  "id": "assemble_furniture",
+  "label": "Assembling flat-pack furniture",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": -2,
+   "comfort": -3
+  },
+  "dur": [
+   45,
+   120
+  ],
+  "minAge": 16,
+  "pose": "kneel",
+  "prop": "wrench",
+  "emo": "🪛"
+ },
+ {
+  "id": "hang_pictures",
+  "label": "Hanging pictures",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 6,
+   "fun": 4
+  },
+  "dur": [
+   20,
+   45
+  ],
+  "minAge": 14,
+  "pose": "reach",
+  "prop": null,
+  "emo": "🖼️"
+ },
+ {
+  "id": "small_repairs",
+  "label": "Doing small repairs around the house",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 4
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 16,
+  "pose": "kneel",
+  "prop": "wrench",
+  "emo": "🔧"
+ },
+ {
+  "id": "smoke_detectors",
+  "label": "Testing the smoke detectors",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 4
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 18,
+  "pose": "reach",
+  "prop": null,
+  "emo": "🚨"
+ },
+ {
+  "id": "shelves",
+  "label": "Putting up shelves",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 6
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "minAge": 16,
+  "pose": "reach",
+  "prop": "wrench",
+  "emo": "🪚"
+ },
+ {
+  "id": "weeding",
+  "label": "Pulling weeds",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "comfort": 5,
+   "fun": 2
+  },
+  "dur": [
+   20,
+   45
+  ],
+  "minAge": 8,
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "pose": "kneel",
+  "prop": "trowel",
+  "emo": "🌿"
+ },
+ {
+  "id": "water_lawn",
+  "label": "Watering the lawn",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "comfort": 5
+  },
+  "dur": [
+   15,
+   25
+  ],
+  "minAge": 10,
+  "season": [
+   "Summer"
+  ],
+  "wx": [
+   "sunny",
+   "hot"
+  ],
+  "pose": "stand",
+  "prop": "can",
+  "emo": "💦"
+ },
+ {
+  "id": "plant_flowers",
+  "label": "Planting flowers",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "fun": 8,
+   "comfort": 8
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 6,
+  "season": [
+   "Spring"
+  ],
+  "pose": "kneel",
+  "prop": "trowel",
+  "emo": "🌷"
+ },
+ {
+  "id": "hedges",
+  "label": "Trimming the hedges",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "fun": 2
+  },
+  "dur": [
+   30,
+   50
+  ],
+  "minAge": 14,
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "pose": "stand",
+  "prop": null,
+  "emo": "✂️"
+ },
+ {
+  "id": "harvest",
+  "label": "Picking vegetables from the garden",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "fun": 8,
+   "comfort": 6
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 6,
+  "special": "harvest",
+  "season": [
+   "Summer",
+   "Fall"
+  ],
+  "pose": "kneel",
+  "prop": "basket",
+  "emo": "🍅"
+ },
+ {
+  "id": "compost",
+  "label": "Turning the compost",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "comfort": 3
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 12,
+  "pose": "stand",
+  "prop": "shovel",
+  "emo": "♻️"
+ },
+ {
+  "id": "household_shop",
+  "label": "Buying household supplies",
+  "at": [
+   "hardware",
+   "grocery",
+   "pharmacy"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 3
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 18,
+  "cost": 30,
+  "pose": "walk",
+  "prop": "bag",
+  "emo": "🧻"
+ },
+ {
+  "id": "electronics_shop",
+  "label": "Shopping for electronics",
+  "at": [
+   "techshop"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 10
+  },
+  "dur": [
+   20,
+   45
+  ],
+  "minAge": 14,
+  "cost": 80,
+  "pose": "walk",
+  "prop": null,
+  "emo": "📱"
+ },
+ {
+  "id": "gift_shop",
+  "label": "Shopping for a gift",
+  "at": [
+   "boutique",
+   "record",
+   "bakery",
+   "thrift"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 6,
+   "social": 3
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 10,
+  "cost": 30,
+  "pose": "walk",
+  "prop": "bag",
+  "emo": "🎁"
+ },
+ {
+  "id": "book_shop",
+  "label": "Browsing for books",
+  "at": [
+   "record",
+   "thrift",
+   "library"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 8,
+   "comfort": 4
+  },
+  "dur": [
+   20,
+   45
+  ],
+  "minAge": 10,
+  "pose": "walk",
+  "prop": "book",
+  "emo": "📚"
+ },
+ {
+  "id": "compare_prices",
+  "label": "Comparing prices online",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 3
+  },
+  "dur": [
+   15,
+   25
+  ],
+  "minAge": 16,
+  "pose": "sit",
+  "prop": "laptop",
+  "emo": "🔍"
+ },
+ {
+  "id": "pharmacy_run",
+  "label": "Picking up a prescription",
+  "at": [
+   "pharmacy"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 6
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 18,
+  "cost": 25,
+  "special": "pharmacy",
+  "pose": "stand",
+  "prop": "bag",
+  "emo": "💊"
+ },
+ {
+  "id": "post_office",
+  "label": "Mailing a package",
+  "at": [
+   "postoffice"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 2
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 14,
+  "cost": 10,
+  "pose": "stand",
+  "prop": "box",
+  "emo": "📮"
+ },
+ {
+  "id": "atm",
+  "label": "Grabbing cash at the ATM",
+  "at": [
+   "bank",
+   "gas"
+  ],
+  "room": "pub",
+  "fx": {},
+  "dur": [
+   3,
+   6
+  ],
+  "minAge": 18,
+  "pose": "stand",
+  "prop": null,
+  "emo": "🏧"
+ },
+ {
+  "id": "manicure",
+  "label": "Getting a manicure",
+  "at": [
+   "spa",
+   "salon"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 12,
+   "fun": 6,
+   "hygiene": 10
+  },
+  "dur": [
+   40,
+   60
+  ],
+  "minAge": 13,
+  "cost": 35,
+  "pose": "sit",
+  "prop": null,
+  "emo": "💅"
+ },
+ {
+  "id": "massage",
+  "label": "Getting a massage",
+  "at": [
+   "spa"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 20,
+   "energy": 4
+  },
+  "dur": [
+   50,
+   70
+  ],
+  "minAge": 18,
+  "cost": 80,
+  "pose": "lie",
+  "prop": null,
+  "emo": "💆"
+ },
+ {
+  "id": "tattoo_get",
+  "label": "Getting a tattoo",
+  "at": [
+   "tattoo"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 10,
+   "comfort": -6
+  },
+  "dur": [
+   60,
+   180
+  ],
+  "minAge": 18,
+  "cost": 150,
+  "special": "tattoo",
+  "pose": "sit",
+  "prop": null,
+  "emo": "🖋️"
+ },
+ {
+  "id": "barber",
+  "label": "Getting a shave and a haircut",
+  "at": [
+   "barbershop"
+  ],
+  "room": "pub",
+  "fx": {
+   "hygiene": 40,
+   "comfort": 12,
+   "social": 6
+  },
+  "dur": [
+   25,
+   40
+  ],
+  "minAge": 6,
+  "cost": 25,
+  "pose": "sit",
+  "prop": null,
+  "emo": "💈"
+ },
+ {
+  "id": "city_errand",
+  "label": "Running an errand at City Hall",
+  "at": [
+   "cityhall"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": -3
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 18,
+  "special": "cityerrand",
+  "pose": "stand",
+  "prop": "papers",
+  "emo": "🏛️"
+ },
+ {
+  "id": "notary",
+  "label": "Getting a document notarized",
+  "at": [
+   "bank",
+   "lawoffice"
+  ],
+  "room": "pub",
+  "fx": {},
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 18,
+  "pose": "sit",
+  "prop": "papers",
+  "emo": "📝"
+ },
+ {
+  "id": "dentist_visit",
+  "label": "At the dentist",
+  "at": [
+   "dentist"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": -6,
+   "hygiene": 20
+  },
+  "dur": [
+   45,
+   70
+  ],
+  "minAge": 3,
+  "cost": 90,
+  "special": "dental",
+  "pose": "sit",
+  "prop": null,
+  "emo": "🦷"
+ },
+ {
+  "id": "eye_exam",
+  "label": "Getting an eye exam",
+  "at": [
+   "eyecare"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 2
+  },
+  "dur": [
+   30,
+   50
+  ],
+  "minAge": 6,
+  "cost": 80,
+  "pose": "sit",
+  "prop": null,
+  "emo": "👓"
+ },
+ {
+  "id": "physio_session",
+  "label": "At physical therapy",
+  "at": [
+   "physio"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 10,
+   "energy": -4
+  },
+  "dur": [
+   45,
+   60
+  ],
+  "minAge": 12,
+  "cost": 70,
+  "special": "physio",
+  "pose": "stand",
+  "prop": null,
+  "emo": "🦵"
+ },
+ {
+  "id": "flu_shot",
+  "label": "Getting a flu shot",
+  "at": [
+   "pharmacy",
+   "clinic"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": -2
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 1,
+  "cost": 20,
+  "season": [
+   "Fall"
+  ],
+  "pose": "sit",
+  "prop": null,
+  "emo": "💉"
+ },
+ {
+  "id": "donate_blood",
+  "label": "Donating blood",
+  "at": [
+   "hospital"
+  ],
+  "room": "pub",
+  "fx": {
+   "energy": -6,
+   "comfort": 6
+  },
+  "dur": [
+   45,
+   70
+  ],
+  "minAge": 17,
+  "pose": "lie",
+  "prop": null,
+  "emo": "🩸"
+ },
+ {
+  "id": "feed_baby",
+  "label": "Feeding the baby",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "social": 6,
+   "comfort": 4
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 14,
+  "special": "kid",
+  "pose": "sit",
+  "prop": "bowl",
+  "emo": "🍼"
+ },
+ {
+  "id": "change_diaper",
+  "label": "Changing a diaper",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "comfort": -2
+  },
+  "dur": [
+   5,
+   10
+  ],
+  "minAge": 14,
+  "special": "kid",
+  "pose": "bend",
+  "prop": null,
+  "emo": "🧷"
+ },
+ {
+  "id": "bathe_kid",
+  "label": "Giving the kids a bath",
+  "at": [
+   "home"
+  ],
+  "room": "bath",
+  "fx": {
+   "social": 6
+  },
+  "dur": [
+   15,
+   25
+  ],
+  "minAge": 16,
+  "special": "kid",
+  "pose": "bend",
+  "prop": "towel",
+  "emo": "🛁"
+ },
+ {
+  "id": "bedtime_story",
+  "label": "Reading a bedtime story",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "social": 10,
+   "comfort": 8
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 14,
+  "special": "kid",
+  "pose": "sit",
+  "prop": "book",
+  "emo": "📖"
+ },
+ {
+  "id": "play_kid",
+  "label": "Playing with the kids",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "social": 12,
+   "fun": 10
+  },
+  "dur": [
+   20,
+   45
+  ],
+  "minAge": 12,
+  "special": "kid",
+  "pose": "kneel",
+  "prop": "ball",
+  "emo": "🧸"
+ },
+ {
+  "id": "help_homework",
+  "label": "Helping with homework",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "social": 8,
+   "comfort": -2
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 18,
+  "special": "kid",
+  "pose": "sit",
+  "prop": "book",
+  "emo": "✏️"
+ },
+ {
+  "id": "school_dropoff",
+  "label": "Dropping the kids at school",
+  "at": [
+   "school"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 4
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 18,
+  "special": "kid",
+  "pose": "sit",
+  "prop": null,
+  "emo": "🚸"
+ },
+ {
+  "id": "school_event",
+  "label": "At a school event",
+  "at": [
+   "school"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 12,
+   "fun": 6
+  },
+  "dur": [
+   60,
+   90
+  ],
+  "minAge": 18,
+  "special": "kid",
+  "pose": "sit",
+  "prop": null,
+  "emo": "🏫"
+ },
+ {
+  "id": "parent_teacher",
+  "label": "At a parent-teacher conference",
+  "at": [
+   "school"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": -4,
+   "social": 4
+  },
+  "dur": [
+   20,
+   30
+  ],
+  "minAge": 18,
+  "special": "kid",
+  "season": [
+   "Fall",
+   "Spring"
+  ],
+  "pose": "sit",
+  "prop": null,
+  "emo": "🍎"
+ },
+ {
+  "id": "kid_lunches",
+  "label": "Packing the kids’ lunches",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "comfort": 2
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 16,
+  "pose": "stand",
+  "prop": "plate",
+  "emo": "🍎"
+ },
+ {
+  "id": "teach_kid",
+  "label": "Teaching the kids something",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "social": 10,
+   "comfort": 6
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 18,
+  "special": "kid",
+  "pose": "kneel",
+  "prop": "book",
+  "emo": "🧑‍🏫"
+ },
+ {
+  "id": "comfort_kid",
+  "label": "Comforting an upset kid",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "social": 8
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 14,
+  "special": "kidsad",
+  "pose": "sit",
+  "prop": null,
+  "emo": "🫂"
+ },
+ {
+  "id": "groom_pet",
+  "label": "Brushing the pet",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 8,
+   "fun": 4
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 6,
+  "special": "pet",
+  "pose": "kneel",
+  "prop": null,
+  "emo": "🪮"
+ },
+ {
+  "id": "train_dog",
+  "label": "Training the dog",
+  "at": [
+   "home",
+   "park"
+  ],
+  "room": "yard",
+  "fx": {
+   "fun": 8
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 10,
+  "special": "pet",
+  "pose": "stand",
+  "prop": "leash",
+  "emo": "🦮"
+ },
+ {
+  "id": "study_exam",
+  "label": "Studying for an exam",
+  "at": [
+   "home",
+   "library"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "fun": -6,
+   "comfort": -3
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "minAge": 12,
+  "special": "study",
+  "pose": "sit",
+  "prop": "book",
+  "emo": "📚"
+ },
+ {
+  "id": "online_course",
+  "label": "Taking an online course",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 2,
+   "comfort": 2
+  },
+  "dur": [
+   40,
+   60
+  ],
+  "minAge": 18,
+  "special": "course",
+  "pose": "sit",
+  "prop": "laptop",
+  "emo": "🎓"
+ },
+ {
+  "id": "language",
+  "label": "Practicing a foreign language",
+  "at": [
+   "here"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 4
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 10,
+  "pose": "sit",
+  "prop": "phone",
+  "emo": "🗣️"
+ },
+ {
+  "id": "study_group",
+  "label": "At a study group",
+  "at": [
+   "library",
+   "cafe"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 10,
+   "fun": -2
+  },
+  "dur": [
+   60,
+   90
+  ],
+  "minAge": 14,
+  "special": "study",
+  "pose": "sit",
+  "prop": "book",
+  "emo": "📝"
+ },
+ {
+  "id": "tutoring",
+  "label": "At tutoring",
+  "at": [
+   "library"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": -2
+  },
+  "dur": [
+   45,
+   60
+  ],
+  "minAge": 7,
+  "maxAge": 17,
+  "special": "tutor",
+  "pose": "sit",
+  "prop": "book",
+  "emo": "🧮"
+ },
+ {
+  "id": "newspaper",
+  "label": "Reading the paper",
+  "at": [
+   "home",
+   "cafe",
+   "diner"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "fun": 6,
+   "comfort": 6
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 14,
+  "pose": "sit",
+  "prop": "papers",
+  "emo": "📰"
+ },
+ {
+  "id": "magazine",
+  "label": "Flipping through a magazine",
+  "at": [
+   "here"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 6,
+   "comfort": 4
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 10,
+  "pose": "sit",
+  "prop": "book",
+  "emo": "📔"
+ },
+ {
+  "id": "comics",
+  "label": "Reading comics",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "fun": 12
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 7,
+  "maxAge": 30,
+  "pose": "sit",
+  "prop": "book",
+  "emo": "🦸"
+ },
+ {
+  "id": "audiobook",
+  "label": "Listening to an audiobook",
+  "at": [
+   "home",
+   "here"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 8,
+   "comfort": 6
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 10,
+  "pose": "sit",
+  "prop": "phone",
+  "emo": "🎧"
+ },
+ {
+  "id": "write_letter",
+  "label": "Writing a letter",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "social": 8,
+   "comfort": 4
+  },
+  "dur": [
+   20,
+   30
+  ],
+  "minAge": 10,
+  "special": "letter",
+  "pose": "sit",
+  "prop": "notebook",
+  "emo": "✉️"
+ },
+ {
+  "id": "poetry",
+  "label": "Writing poetry",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "fun": 8,
+   "comfort": 6
+  },
+  "dur": [
+   20,
+   45
+  ],
+  "minAge": 12,
+  "pose": "sit",
+  "prop": "notebook",
+  "emo": "🪶"
+ },
+ {
+  "id": "browse_web",
+  "label": "Browsing the internet",
+  "at": [
+   "here"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 8
+  },
+  "dur": [
+   20,
+   50
+  ],
+  "minAge": 10,
+  "pose": "sit",
+  "prop": "laptop",
+  "emo": "🌐"
+ },
+ {
+  "id": "forum",
+  "label": "Arguing on an internet forum",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "fun": 4,
+   "social": 3,
+   "comfort": -2
+  },
+  "dur": [
+   30,
+   90
+  ],
+  "minAge": 13,
+  "pose": "sit",
+  "prop": "laptop",
+  "emo": "⌨️"
+ },
+ {
+  "id": "marketplace",
+  "label": "Browsing the online marketplace",
+  "at": [
+   "here"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 6
+  },
+  "dur": [
+   15,
+   35
+  ],
+  "minAge": 16,
+  "pose": "sit",
+  "prop": "phone",
+  "emo": "🛒"
+ },
+ {
+  "id": "personal_email",
+  "label": "Writing a personal email",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "social": 6
+  },
+  "dur": [
+   10,
+   15
+  ],
+  "minAge": 12,
+  "special": "call",
+  "pose": "sit",
+  "prop": "laptop",
+  "emo": "📧"
+ },
+ {
+  "id": "movie_home",
+  "label": "Watching a movie at home",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 10.9,
+   "comfort": 8
+  },
+  "dur": [
+   90,
+   130
+  ],
+  "pose": "sit",
+  "prop": "tv",
+  "emo": "🍿"
+ },
+ {
+  "id": "stream_show",
+  "label": "Streaming a show",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 14,
+   "comfort": 6
+  },
+  "dur": [
+   40,
+   90
+  ],
+  "pose": "sit",
+  "prop": "tv",
+  "emo": "📺"
+ },
+ {
+  "id": "online_videos",
+  "label": "Watching videos online",
+  "at": [
+   "here"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "fun": 12
+  },
+  "dur": [
+   20,
+   45
+  ],
+  "minAge": 6,
+  "pose": "sit",
+  "prop": "phone",
+  "emo": "▶️"
+ },
+ {
+  "id": "watch_news",
+  "label": "Watching the news",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": -1,
+   "fun": 3
+  },
+  "dur": [
+   20,
+   35
+  ],
+  "minAge": 16,
+  "pose": "sit",
+  "prop": "tv",
+  "emo": "🗞️"
+ },
+ {
+  "id": "watch_game",
+  "label": "Watching the game",
+  "at": [
+   "home",
+   "bar",
+   "brewpub"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 8.9,
+   "social": 4
+  },
+  "dur": [
+   90,
+   180
+  ],
+  "minAge": 8,
+  "pose": "sit",
+  "prop": "tv",
+  "emo": "🏟️"
+ },
+ {
+  "id": "cooking_show",
+  "label": "Watching a cooking show",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 10,
+   "comfort": 6
+  },
+  "dur": [
+   25,
+   45
+  ],
+  "pose": "sit",
+  "prop": "tv",
+  "emo": "👩‍🍳"
+ },
+ {
+  "id": "listen_music",
+  "label": "Listening to music",
+  "at": [
+   "here"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "fun": 10,
+   "comfort": 8
+  },
+  "dur": [
+   20,
+   60
+  ],
+  "minAge": 6,
+  "pose": "sit",
+  "prop": null,
+  "emo": "🎶"
+ },
+ {
+  "id": "podcast",
+  "label": "Listening to a podcast",
+  "at": [
+   "here"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 8,
+   "comfort": 4
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 13,
+  "pose": "sit",
+  "prop": "phone",
+  "emo": "🎙️"
+ },
+ {
+  "id": "radio_listen",
+  "label": "Listening to the radio",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "fun": 6,
+   "comfort": 6
+  },
+  "dur": [
+   20,
+   60
+  ],
+  "minAge": 30,
+  "pose": "sit",
+  "prop": null,
+  "emo": "📻"
+ },
+ {
+  "id": "chess",
+  "label": "Playing chess",
+  "at": [
+   "home",
+   "park",
+   "library"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 12,
+   "social": 8
+  },
+  "dur": [
+   25,
+   60
+  ],
+  "minAge": 8,
+  "special": "group",
+  "pose": "sit",
+  "prop": "board",
+  "emo": "♟️"
+ },
+ {
+  "id": "mobile_game",
+  "label": "Playing a game on their phone",
+  "at": [
+   "here"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 10
+  },
+  "dur": [
+   10,
+   30
+  ],
+  "minAge": 6,
+  "pose": "sit",
+  "prop": "phone",
+  "emo": "📱"
+ },
+ {
+  "id": "trivia",
+  "label": "At trivia night",
+  "at": [
+   "bar",
+   "brewpub"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 11.4,
+   "social": 11.4
+  },
+  "dur": [
+   90,
+   120
+  ],
+  "minAge": 21,
+  "pose": "sit",
+  "prop": "papers",
+  "emo": "🧠"
+ },
+ {
+  "id": "billiards",
+  "label": "Shooting pool",
+  "at": [
+   "bar",
+   "bowling"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 14,
+   "social": 10
+  },
+  "dur": [
+   40,
+   90
+  ],
+  "minAge": 16,
+  "pose": "stand",
+  "prop": null,
+  "emo": "🎱"
+ },
+ {
+  "id": "darts",
+  "label": "Playing darts",
+  "at": [
+   "bar",
+   "brewpub"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 12,
+   "social": 10
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 21,
+  "pose": "stand",
+  "prop": null,
+  "emo": "🎯"
+ },
+ {
+  "id": "tabletop_rpg",
+  "label": "Playing a tabletop RPG",
+  "at": [
+   "friend"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 6.2,
+   "social": 6.2
+  },
+  "dur": [
+   150,
+   240
+  ],
+  "minAge": 12,
+  "special": "visit",
+  "pose": "sit",
+  "prop": "board",
+  "emo": "🐉"
+ },
+ {
+  "id": "arcade",
+  "label": "Playing arcade games",
+  "at": [
+   "bowling"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 16,
+   "social": 4
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 6,
+  "maxAge": 40,
+  "cost": 10,
+  "pose": "stand",
+  "prop": null,
+  "emo": "🕹️"
+ },
+ {
+  "id": "draw",
+  "label": "Drawing",
+  "at": [
+   "home",
+   "park",
+   "cafe"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 10,
+   "comfort": 6
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 4,
+  "pose": "sit",
+  "prop": "notebook",
+  "emo": "✏️"
+ },
+ {
+  "id": "pottery",
+  "label": "Throwing pottery",
+  "at": [
+   "gallery",
+   "community"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 13.3,
+   "comfort": 8
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "minAge": 12,
+  "cost": 20,
+  "pose": "sit",
+  "prop": null,
+  "emo": "🏺"
+ },
+ {
+  "id": "scrapbook",
+  "label": "Scrapbooking",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 10,
+   "comfort": 8
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "minAge": 10,
+  "pose": "sit",
+  "prop": "papers",
+  "emo": "📒"
+ },
+ {
+  "id": "model_kit",
+  "label": "Building a model kit",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "fun": 12,
+   "comfort": 4
+  },
+  "dur": [
+   45,
+   120
+  ],
+  "minAge": 9,
+  "pose": "sit",
+  "prop": "wrench",
+  "emo": "✈️"
+ },
+ {
+  "id": "digital_art",
+  "label": "Making digital art",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "fun": 12
+  },
+  "dur": [
+   45,
+   120
+  ],
+  "minAge": 12,
+  "pose": "sit",
+  "prop": "laptop",
+  "emo": "🖌️"
+ },
+ {
+  "id": "jewelry",
+  "label": "Making jewelry",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 10,
+   "comfort": 6
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 10,
+  "pose": "sit",
+  "prop": null,
+  "emo": "📿"
+ },
+ {
+  "id": "decorate_cake",
+  "label": "Decorating a cake",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "fun": 12
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 10,
+  "pose": "stand",
+  "prop": "bowl",
+  "emo": "🎂"
+ },
+ {
+  "id": "piano",
+  "label": "Playing piano",
+  "at": [
+   "home",
+   "church",
+   "school"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 12,
+   "comfort": 6
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 6,
+  "pose": "sit",
+  "prop": null,
+  "emo": "🎹"
+ },
+ {
+  "id": "drums",
+  "label": "Playing the drums",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "fun": 16
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 10,
+  "special": "loud",
+  "pose": "sit",
+  "prop": null,
+  "emo": "🥁"
+ },
+ {
+  "id": "sing",
+  "label": "Singing",
+  "at": [
+   "here"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 10,
+   "comfort": 6
+  },
+  "dur": [
+   10,
+   25
+  ],
+  "minAge": 4,
+  "pose": "stand",
+  "prop": null,
+  "emo": "🎵"
+ },
+ {
+  "id": "write_song",
+  "label": "Writing a song",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "fun": 10,
+   "comfort": 6
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "minAge": 12,
+  "pose": "sit",
+  "prop": "guitar",
+  "emo": "🎼"
+ },
+ {
+  "id": "band_practice",
+  "label": "At band practice",
+  "at": [
+   "friend"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 10,
+   "social": 10
+  },
+  "dur": [
+   90,
+   150
+  ],
+  "minAge": 13,
+  "special": "visit",
+  "pose": "stand",
+  "prop": "guitar",
+  "emo": "🤘"
+ },
+ {
+  "id": "open_mic",
+  "label": "Playing an open mic",
+  "at": [
+   "bar",
+   "brewpub",
+   "venue",
+   "cafe"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 16,
+   "social": 10,
+   "comfort": -4
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 16,
+  "special": "openmic",
+  "pose": "stand",
+  "prop": "mic",
+  "emo": "🎤"
+ },
+ {
+  "id": "standup",
+  "label": "Doing stand-up at the open mic",
+  "at": [
+   "bar",
+   "brewpub"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 14,
+   "social": 8,
+   "comfort": -8
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 18,
+  "special": "standup",
+  "pose": "stand",
+  "prop": "mic",
+  "emo": "🎭"
+ },
+ {
+  "id": "record_podcast",
+  "label": "Recording a podcast",
+  "at": [
+   "home"
+  ],
+  "room": "bedroom",
+  "fx": {
+   "fun": 10,
+   "social": 4
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "minAge": 16,
+  "special": "post",
+  "pose": "sit",
+  "prop": "mic",
+  "emo": "🎙️"
+ },
+ {
+  "id": "walk_exercise",
+  "label": "Walking for exercise",
+  "at": [
+   "park",
+   "beach"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 4,
+   "comfort": 10,
+   "energy": -4
+  },
+  "dur": [
+   25,
+   45
+  ],
+  "minAge": 14,
+  "pose": "walk",
+  "prop": null,
+  "emo": "🚶"
+ },
+ {
+  "id": "stretch",
+  "label": "Stretching",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 8
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 10,
+  "pose": "kneel",
+  "prop": null,
+  "emo": "🤸"
+ },
+ {
+  "id": "pilates",
+  "label": "Doing Pilates",
+  "at": [
+   "home",
+   "gym"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 8,
+   "energy": -4
+  },
+  "dur": [
+   40,
+   55
+  ],
+  "minAge": 16,
+  "pose": "kneel",
+  "prop": null,
+  "emo": "🧘"
+ },
+ {
+  "id": "stationary_bike",
+  "label": "Riding a stationary bike",
+  "at": [
+   "gym"
+  ],
+  "room": "pub",
+  "fx": {
+   "energy": -8,
+   "comfort": 4
+  },
+  "dur": [
+   30,
+   50
+  ],
+  "minAge": 14,
+  "cost": 6,
+  "pose": "sit",
+  "prop": null,
+  "emo": "🚴"
+ },
+ {
+  "id": "hike",
+  "label": "Going for a hike",
+  "at": [
+   "park",
+   "cemetery"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 10,
+   "comfort": 10,
+   "energy": -10
+  },
+  "dur": [
+   90,
+   150
+  ],
+  "minAge": 8,
+  "pose": "walk",
+  "prop": null,
+  "emo": "🥾"
+ },
+ {
+  "id": "basketball",
+  "label": "Shooting hoops",
+  "at": [
+   "park",
+   "school",
+   "community"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 16,
+   "social": 10,
+   "energy": -10
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 8,
+  "maxAge": 55,
+  "pose": "stand",
+  "prop": "ball",
+  "emo": "🏀"
+ },
+ {
+  "id": "soccer",
+  "label": "Playing soccer",
+  "at": [
+   "park"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 18,
+   "social": 12,
+   "energy": -12
+  },
+  "dur": [
+   40,
+   70
+  ],
+  "minAge": 5,
+  "maxAge": 40,
+  "pose": "walk",
+  "prop": "ball",
+  "emo": "⚽"
+ },
+ {
+  "id": "tennis",
+  "label": "Playing tennis",
+  "at": [
+   "park"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 14,
+   "social": 10,
+   "energy": -10
+  },
+  "dur": [
+   45,
+   75
+  ],
+  "minAge": 10,
+  "season": [
+   "Spring",
+   "Summer",
+   "Fall"
+  ],
+  "pose": "stand",
+  "prop": "ball",
+  "emo": "🎾"
+ },
+ {
+  "id": "softball",
+  "label": "Playing softball",
+  "at": [
+   "park"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 13.3,
+   "social": 13.3,
+   "energy": -8
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "minAge": 16,
+  "maxAge": 60,
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "pose": "stand",
+  "prop": "ball",
+  "emo": "🥎"
+ },
+ {
+  "id": "volleyball",
+  "label": "Playing beach volleyball",
+  "at": [
+   "beach"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 16,
+   "social": 14,
+   "energy": -10
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "minAge": 12,
+  "maxAge": 50,
+  "season": [
+   "Summer"
+  ],
+  "wx": [
+   "sunny",
+   "hot"
+  ],
+  "pose": "stand",
+  "prop": "ball",
+  "emo": "🏐"
+ },
+ {
+  "id": "martial_arts",
+  "label": "At martial arts class",
+  "at": [
+   "gym",
+   "community"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 10,
+   "energy": -10,
+   "comfort": 6
+  },
+  "dur": [
+   45,
+   60
+  ],
+  "minAge": 6,
+  "cost": 10,
+  "pose": "stand",
+  "prop": null,
+  "emo": "🥋"
+ },
+ {
+  "id": "lift",
+  "label": "Lifting weights",
+  "at": [
+   "gym"
+  ],
+  "room": "pub",
+  "fx": {
+   "energy": -10,
+   "comfort": 6
+  },
+  "dur": [
+   40,
+   70
+  ],
+  "minAge": 15,
+  "cost": 6,
+  "pose": "stand",
+  "prop": "barbell",
+  "emo": "🏋️"
+ },
+ {
+  "id": "stargaze",
+  "label": "Stargazing",
+  "at": [
+   "park",
+   "beach",
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "comfort": 12,
+   "fun": 8
+  },
+  "dur": [
+   40,
+   80
+  ],
+  "minAge": 6,
+  "wx": [
+   "sunny",
+   "cloudy"
+  ],
+  "pose": "lie",
+  "prop": null,
+  "emo": "🌌"
+ },
+ {
+  "id": "nature_trail",
+  "label": "Walking a nature trail",
+  "at": [
+   "park"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 14,
+   "fun": 8,
+   "energy": -6
+  },
+  "dur": [
+   60,
+   100
+  ],
+  "minAge": 6,
+  "pose": "walk",
+  "prop": null,
+  "emo": "🌲"
+ },
+ {
+  "id": "horseback",
+  "label": "Riding horses",
+  "at": [
+   "farm"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 16,
+   "comfort": 8
+  },
+  "dur": [
+   60,
+   90
+  ],
+  "minAge": 8,
+  "cost": 40,
+  "pose": "sit",
+  "prop": null,
+  "emo": "🐎"
+ },
+ {
+  "id": "hunting",
+  "label": "Hunting",
+  "at": [
+   "farm"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 5,
+   "comfort": 5
+  },
+  "dur": [
+   180,
+   300
+  ],
+  "minAge": 16,
+  "special": "hunt",
+  "season": [
+   "Fall"
+  ],
+  "pose": "stand",
+  "prop": null,
+  "emo": "🦌"
+ },
+ {
+  "id": "geocache",
+  "label": "Geocaching",
+  "at": [
+   "park",
+   "cemetery",
+   "beach"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 12,
+   "comfort": 6
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "minAge": 8,
+  "pose": "walk",
+  "prop": "phone",
+  "emo": "🧭"
+ },
+ {
+  "id": "canoe",
+  "label": "Canoeing on the lake",
+  "at": [
+   "marina"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 13.3,
+   "comfort": 10,
+   "energy": -6
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "minAge": 10,
+  "cost": 25,
+  "season": [
+   "Summer",
+   "Fall"
+  ],
+  "pose": "sit",
+  "prop": null,
+  "emo": "🛶"
+ },
+ {
+  "id": "partner_time",
+  "label": "Spending time with their partner",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "social": 14.5,
+   "comfort": 10
+  },
+  "dur": [
+   45,
+   120
+  ],
+  "minAge": 18,
+  "special": "partner",
+  "pose": "sit",
+  "prop": null,
+  "emo": "💑"
+ },
+ {
+  "id": "visit_family",
+  "label": "Visiting family",
+  "at": [
+   "parents"
+  ],
+  "room": "living",
+  "fx": {
+   "social": 8.9,
+   "comfort": 6
+  },
+  "dur": [
+   90,
+   180
+  ],
+  "minAge": 19,
+  "special": "famvisit2",
+  "pose": "sit",
+  "prop": "cup",
+  "emo": "👨‍👩‍👧"
+ },
+ {
+  "id": "social_club",
+  "label": "At a lodge meeting",
+  "at": [
+   "community",
+   "church"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 13.3,
+   "fun": 6
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "minAge": 40,
+  "pose": "sit",
+  "prop": "cup",
+  "emo": "🦌"
+ },
+ {
+  "id": "porch_sit",
+  "label": "Sitting on the porch",
+  "at": [
+   "home"
+  ],
+  "room": "yard",
+  "fx": {
+   "comfort": 10,
+   "social": 6
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 30,
+  "season": [
+   "Spring",
+   "Summer",
+   "Fall"
+  ],
+  "pose": "sit",
+  "prop": "cup",
+  "emo": "🪑"
+ },
+ {
+  "id": "neighbor_chat",
+  "label": "Chatting with a neighbor",
+  "at": [
+   "neighbor"
+  ],
+  "room": "yard",
+  "fx": {
+   "social": 14,
+   "fun": 4
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 12,
+  "special": "neighbor",
+  "pose": "stand",
+  "prop": null,
+  "emo": "👋"
+ },
+ {
+  "id": "dinner_party",
+  "label": "At a dinner party",
+  "at": [
+   "friend"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "hunger": 8,
+   "social": 8,
+   "fun": 8
+  },
+  "dur": [
+   120,
+   180
+  ],
+  "minAge": 25,
+  "special": "visit",
+  "pose": "sit",
+  "prop": "plate",
+  "emo": "🍽️"
+ },
+ {
+  "id": "food_bank",
+  "label": "Volunteering at the food bank",
+  "at": [
+   "shelter",
+   "community"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 10,
+   "comfort": 8
+  },
+  "dur": [
+   90,
+   150
+  ],
+  "minAge": 14,
+  "pose": "stand",
+  "prop": "box",
+  "emo": "🥫"
+ },
+ {
+  "id": "cleanup",
+  "label": "Picking up litter at the park",
+  "at": [
+   "park",
+   "beach"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 8,
+   "social": 4
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "minAge": 8,
+  "pose": "bend",
+  "prop": "trash",
+  "emo": "🗑️"
+ },
+ {
+  "id": "mentor",
+  "label": "Mentoring a kid",
+  "at": [
+   "community",
+   "library"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 12,
+   "comfort": 8
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "minAge": 25,
+  "pose": "sit",
+  "prop": null,
+  "emo": "🤝"
+ },
+ {
+  "id": "jury_duty",
+  "label": "Serving on a jury",
+  "at": [
+   "courthouse"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": -6,
+   "social": 3.3
+  },
+  "dur": [
+   300,
+   420
+  ],
+  "minAge": 18,
+  "special": "jury",
+  "pose": "sit",
+  "prop": null,
+  "emo": "⚖️"
+ },
+ {
+  "id": "protest",
+  "label": "At a protest at City Hall",
+  "at": [
+   "cityhall",
+   "park"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 10,
+   "fun": 4
+  },
+  "dur": [
+   60,
+   120
+  ],
+  "minAge": 14,
+  "special": "protest",
+  "pose": "stand",
+  "prop": "papers",
+  "emo": "✊"
+ },
+ {
+  "id": "bible_study",
+  "label": "At Bible study",
+  "at": [
+   "church"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 12,
+   "comfort": 10
+  },
+  "dur": [
+   60,
+   90
+  ],
+  "minAge": 12,
+  "pose": "sit",
+  "prop": "book",
+  "emo": "📖"
+ },
+ {
+  "id": "gallery_visit",
+  "label": "Looking at art in the gallery",
+  "at": [
+   "gallery"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 10,
+   "comfort": 8
+  },
+  "dur": [
+   40,
+   75
+  ],
+  "minAge": 8,
+  "pose": "walk",
+  "prop": null,
+  "emo": "🖼️"
+ },
+ {
+  "id": "see_play",
+  "label": "Seeing a play",
+  "at": [
+   "venue",
+   "school",
+   "community"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 10,
+   "social": 8
+  },
+  "dur": [
+   100,
+   140
+  ],
+  "minAge": 8,
+  "cost": 18,
+  "pose": "sit",
+  "prop": null,
+  "emo": "🎭"
+ },
+ {
+  "id": "museum_trip",
+  "label": "Driving to a museum in the city",
+  "at": [
+   "highway"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 5,
+   "comfort": 5
+  },
+  "dur": [
+   180,
+   300
+  ],
+  "minAge": 16,
+  "cost": 25,
+  "pose": "sit",
+  "prop": null,
+  "emo": "🏛️"
+ },
+ {
+  "id": "zoo_trip",
+  "label": "Taking the kids to the zoo in the city",
+  "at": [
+   "highway"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 4,
+   "social": 4
+  },
+  "dur": [
+   240,
+   360
+  ],
+  "minAge": 21,
+  "cost": 60,
+  "season": [
+   "Spring",
+   "Summer",
+   "Fall"
+  ],
+  "pose": "walk",
+  "prop": null,
+  "emo": "🦒"
+ },
+ {
+  "id": "brewery_tour",
+  "label": "Taking the brewery tour",
+  "at": [
+   "brewpub"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 12,
+   "social": 8
+  },
+  "dur": [
+   45,
+   75
+  ],
+  "minAge": 21,
+  "cost": 15,
+  "pose": "walk",
+  "prop": "beer",
+  "emo": "🍺"
+ },
+ {
+  "id": "budget",
+  "label": "Working on the household budget",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "comfort": 2
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 18,
+  "special": "budget",
+  "pose": "sit",
+  "prop": "papers",
+  "emo": "📊"
+ },
+ {
+  "id": "bank_statements",
+  "label": "Going over bank statements",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": -2
+  },
+  "dur": [
+   15,
+   30
+  ],
+  "minAge": 18,
+  "special": "email",
+  "pose": "sit",
+  "prop": "laptop",
+  "emo": "🏦"
+ },
+ {
+  "id": "investments",
+  "label": "Checking on their investments",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 4
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 25,
+  "special": "invest",
+  "pose": "sit",
+  "prop": "laptop",
+  "emo": "📈"
+ },
+ {
+  "id": "donate",
+  "label": "Making a donation",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 10
+  },
+  "dur": [
+   5,
+   10
+  ],
+  "minAge": 18,
+  "special": "donate",
+  "pose": "sit",
+  "prop": "laptop",
+  "emo": "💝"
+ },
+ {
+  "id": "plan_trip",
+  "label": "Planning a vacation",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 12
+  },
+  "dur": [
+   45,
+   90
+  ],
+  "minAge": 18,
+  "special": "tripplan",
+  "pose": "sit",
+  "prop": "laptop",
+  "emo": "🗺️"
+ },
+ {
+  "id": "photos",
+  "label": "Organizing photos",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 6,
+   "fun": 4
+  },
+  "dur": [
+   30,
+   60
+  ],
+  "minAge": 12,
+  "pose": "sit",
+  "prop": "laptop",
+  "emo": "🖼️"
+ },
+ {
+  "id": "todo_list",
+  "label": "Making a to-do list",
+  "at": [
+   "home"
+  ],
+  "room": "kitchen",
+  "fx": {
+   "comfort": 6
+  },
+  "dur": [
+   5,
+   10
+  ],
+  "minAge": 12,
+  "pose": "sit",
+  "prop": "notebook",
+  "emo": "✅"
+ },
+ {
+  "id": "visit_inmate",
+  "label": "Visiting someone in prison",
+  "at": [
+   "prison"
+  ],
+  "room": "pub",
+  "fx": {
+   "social": 20,
+   "comfort": -2
+  },
+  "dur": [
+   50,
+   80
+  ],
+  "minAge": 8,
+  "special": "inmatevisit",
+  "pose": "sit",
+  "prop": null,
+  "emo": "🤝"
+ },
+ {
+  "id": "send_money",
+  "label": "Putting money on someone’s commissary",
+  "at": [
+   "here"
+  ],
+  "room": "living",
+  "fx": {
+   "comfort": 6
+  },
+  "dur": [
+   5,
+   10
+  ],
+  "minAge": 18,
+  "special": "commissary",
+  "pose": "sit",
+  "prop": "phone",
+  "emo": "💵"
+ },
+ {
+  "id": "community_service",
+  "label": "Doing community service",
+  "at": [
+   "park",
+   "beach",
+   "cityhall"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": -6,
+   "comfort": -2
+  },
+  "dur": [
+   120,
+   180
+  ],
+  "minAge": 13,
+  "special": "cs",
+  "pose": "bend",
+  "prop": "trash",
+  "emo": "🦺"
+ },
+ {
+  "id": "parole_checkin",
+  "label": "Checking in with their parole officer",
+  "at": [
+   "prison",
+   "courthouse"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": -4
+  },
+  "dur": [
+   20,
+   40
+  ],
+  "minAge": 13,
+  "special": "checkin",
+  "pose": "sit",
+  "prop": "papers",
+  "emo": "📋"
+ },
+ {
+  "id": "buy_locks",
+  "label": "Buying new locks after the break-in",
+  "at": [
+   "hardware"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 10
+  },
+  "dur": [
+   20,
+   30
+  ],
+  "minAge": 18,
+  "cost": 120,
+  "special": "locks",
+  "pose": "walk",
+  "prop": "bag",
+  "emo": "🔐"
+ },
+ {
+  "id": "use_drugs",
+  "label": "Getting high",
+  "at": [
+   "home"
+  ],
+  "room": "living",
+  "fx": {
+   "fun": 28,
+   "comfort": 18,
+   "energy": -4
+  },
+  "dur": [
+   40,
+   90
+  ],
+  "minAge": 18,
+  "special": "usedrugs",
+  "pose": "sit",
+  "prop": null,
+  "emo": "💨"
+ },
+ {
+  "id": "score_drugs",
+  "label": "Meeting someone in the parking lot",
+  "at": [
+   "park",
+   "bar",
+   "club"
+  ],
+  "room": "pub",
+  "fx": {
+   "comfort": 4
+  },
+  "dur": [
+   10,
+   20
+  ],
+  "minAge": 18,
+  "special": "score",
+  "pose": "stand",
+  "prop": null,
+  "emo": "🚗"
+ },
+ {
+  "id": "backroom",
+  "label": "Playing cards in a back room",
+  "at": [
+   "bar",
+   "club",
+   "brewpub",
+   "restaurant",
+   "diner"
+  ],
+  "room": "pub",
+  "fx": {
+   "fun": 20,
+   "social": 10
+  },
+  "dur": [
+   90,
+   180
+  ],
+  "minAge": 21,
+  "special": "backroom",
+  "pose": "sit",
+  "prop": null,
+  "emo": "🃏"
+ },
+ {
+  "id": "hotel_night",
+  "label": "Spending the night at the hotel",
+  "at": [
+   "hotel"
+  ],
+  "room": "room",
+  "fx": {
+   "energy": 15,
+   "comfort": 5
+  },
+  "dur": [
+   480,
+   600
+  ],
+  "minAge": 18,
+  "special": "hotel",
+  "pose": "lie",
+  "prop": "bed",
+  "emo": "🏨"
+ },
+ {
+  "id": "hotel_brunch",
+  "label": "Having brunch at the hotel",
+  "at": [
+   "hotel"
+  ],
+  "room": "dining",
+  "fx": {
+   "hunger": 70,
+   "social": 10,
+   "fun": 6
+  },
+  "dur": [
+   45,
+   80
+  ],
+  "minAge": 12,
+  "cost": 24,
+  "special": "hbrunch",
+  "pose": "sit",
+  "prop": "plate",
+  "emo": "🥂"
+ }
+]

@@ -1,0 +1,167 @@
+"""Builds data/exposures.json for SPACED: Manifest.
+Names are placeholders (rename freely in the Builder); effects, zones and rules are the spec.
+"""
+import json, os, sys
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'data', 'exposures.json')
+
+ZONES = [
+ {"id":"head","label":"Head","stat":"wit","alt":"presence","drives":"perception, research, leadership, piloting focus"},
+ {"id":"torso","label":"Torso","stat":"grit","alt":None,"drives":"toughness, hazard resistance, armor"},
+ {"id":"arms","label":"Arms","stat":"might","alt":"tech","drives":"labor, tools, weapons, repair"},
+ {"id":"legs","label":"Legs","stat":"agility","alt":None,"drives":"movement, terrain, EVA, swimming"},
+ {"id":"internal","label":"Internal","stat":"grit","alt":None,"drives":"diet, breathing, metabolism, disease"},
+]
+
+# zone -> [(name, visual/effect note) x3]  tier 1, 2, 3
+E = {
+"volcanic": dict(name="Volcanic", formerly="Volcanic", identity="Heat, basalt and embers. Hardy, hot-blooded, hard to kill.",
+  biomes=["lava fields","ash plains","geothermal vents"], resources=["metals","geothermal power","sulfur chemicals"],
+  gear=["heat weapons (arms)","forge tools (arms)","heat-shield armor (torso)"], food=["ash-grain","ember peppers","vent-crab meat"],
+  ship=["reactor duty (low dose)","forge/fabricator work"],
+  crops="heat-hardy, need little water", animals="armored, slow, heat-tolerant livestock",
+  hazard="burns, heatstroke, gear warping", drawback="Weak to cold; drinks 25% more water.",
+  zones={"head":[("Ember eyes","faint orange glow in the eyes"),("Heat sight","sees heat signatures"),("Basalt crest","rocky crown; sees in infrared")],
+   "torso":[("Scaled patches","dark scale patches on the skin"),("Basalt plating","rock-hard plates"),("Furnace core","body radiates heat; warms others")],
+   "arms":[("Heat calluses","handles hot tools bare-handed"),("Plated forearms","stone-hard forearms"),("Magma veins","glowing arms; welds by touch")],
+   "legs":[("Ashwalker soles","walks on hot ground"),("Plated shins","armored legs"),("Cinder stride","immune to hot terrain")],
+   "internal":[("Iron gut","digests mineral-rich food"),("Heat lungs","breathes hot, thin gas"),("Furnace metabolism","eats 30% more, can't overheat")]}),
+"fungal": dict(name="Fungal", formerly="Fungal", identity="Spores and mycelium. Healers and growers, slowly becoming a colony themselves.",
+  biomes=["spore jungles","fungal marshes","rot caves"], resources=["biomass","medicines","fiber"],
+  gear=["spore tools (arms)","mycelium-weave armor (torso)"], food=["shelf-caps","spore bread","marsh truffles"],
+  ship=["hydroponics and compost duty"],
+  crops="fast-growing fungal crops; thrive in the dark", animals="soft, grazing, spore-carrying herd animals",
+  hazard="infection, spores spreading through ship air", drawback="Spreads spores aboard (can contaminate hydroponics); dry air hurts.",
+  zones={"head":[("Spore freckles","pale speckles"),("Mycelial hair","hair grows as fine fungus"),("Fruiting crown","caps on the head; releases calming spores")],
+   "torso":[("Lichen skin","lichen patches"),("Mycelial weave","wounds knit fast"),("Symbiont bloom","heals people nearby")],
+   "arms":[("Hyphae fingertips","fine threads at the fingers"),("Rootgrip","grip that roots into surfaces"),("Sporecaster","releases spores that feed crops")],
+   "legs":[("Mossfoot","moss-soft soles"),("Rooting stance","can't be knocked down"),("Mycelial roots","roots to feed; eats less")],
+   "internal":[("Spore gut","digests fungal food"),("Rot tolerance","eats spoiled food safely"),("Decomposer metabolism","lives on biomass waste")]}),
+"magnetic": dict(name="Magnetic", formerly="Industrial", identity="Iron worlds and magnetic storms. Born for machines and hulls.",
+  biomes=["iron deserts","magnetic storm belts","metal-rich asteroids"], resources=["rare metals","magnets","heavy ores"],
+  gear=["mag tools (arms)","ferrous armor (torso)","mag boots (legs)"], food=["iron-moss","ore-lichen"],
+  ship=["mining bay","hull and hangar work"],
+  crops="mineral-hungry crops", animals="dense, metal-shelled grazers",
+  hazard="navigation and electronics interference", drawback="Disrupts med scanners and electronics nearby; heavy (sinks).",
+  zones={"head":[("Iron flecks","metal flecks in the irises"),("Field sense","feels magnetic fields; navigation bonus"),("Lodestone mind","never lost; scrambles nearby screens")],
+   "torso":[("Metal-flecked skin","glints in the light"),("Ferrous plating","iron plates under the skin"),("Iron hide","full metal hide")],
+   "arms":[("Magnetic grip","tools stick to the hands"),("Lodestone hands","tech bonus with metal parts"),("Field projector","moves metal at a distance")],
+   "legs":[("Mag soles","clings to metal decks"),("Iron shins","heavy, steady legs"),("Hull walker","walks hulls without boots")],
+   "internal":[("Metal tolerance","eats mineral-rich food"),("Ferrous blood","resists blood loss"),("Iron marrow","very dense; can't swim")]}),
+"abyssal": dict(name="Abyssal", formerly="Abyssal", identity="Deep oceans, crushing pressure, darkness. Swimmers and divers. Tentacles live here.",
+  biomes=["ocean worlds","deep trenches","ice-capped seas (liquid layer)"], resources=["water","deep organisms","dissolved minerals"],
+  gear=["dive gear (torso)","pressure weapons (arms)"], food=["trench fish","kelp","glow-squid"],
+  ship=["aquaculture and reservoir duty"],
+  crops="aquatic crops; kelp and algae", animals="aquatic livestock, glowing deep species",
+  hazard="pressure, drowning, darkness", drawback="Suffers in dry air and bright light; slow on land.",
+  zones={"head":[("Wide pupils","large dark pupils"),("Void eyes","sees in the dark"),("Lantern eyes","glowing eyes; sees in total dark")],
+   "torso":[("Pressure ribs","pressure-hardened chest"),("Gill slits","gills along the ribs"),("Abyssal hide","slick, cold, pressure-proof skin")],
+   "arms":[("Webbed fingers","webbing between fingers"),("Finned forearms","fins along the forearms"),("Tentacle arms","tentacles; extra grip and dexterity")],
+   "legs":[("Webbed feet","webbed toes"),("Finned legs","fins on the calves"),("Tentacle legs","superb swimmer, slow on land")],
+   "internal":[("Brine tolerance","drinks salt water"),("Dive reflex","holds breath a long time"),("Water lungs","breathes water; needs humid air")]}),
+"cryonic": dict(name="Cryonic", formerly="Cryonic", identity="Ice and fuel ices. Slow, calm, enduring. Bodies that can hibernate.",
+  biomes=["ice worlds","frozen moons","comet fields"], resources=["fuel ices","coolant","volatiles"],
+  gear=["cryo weapons (arms)","insulated armor (torso)"], food=["frost tubers","ice-algae"],
+  ship=["cryo bay technician work (low dose)","cold storage"],
+  crops="cold-tolerant, slow-growing, keep forever", animals="insulated, slow-metabolism livestock",
+  hazard="hypothermia, frostbite", drawback="Weak to heat; slower reactions in warm rooms.",
+  zones={"head":[("Frost-touched skin","pale, rimed complexion"),("Slow pulse","calm under stress"),("Glacier mind","nearly panic-proof; seems cold to others")],
+   "torso":[("Frost layer","insulating skin layer"),("Blubber","cold-proof fat layer"),("Cryo core","body runs cold")],
+   "arms":[("Cold hands","numb to cold"),("Frostbite-proof","handles ice bare-handed"),("Ice-shard nails","cuts ice; cryo tool bonus")],
+   "legs":[("Snowshoe feet","wide feet"),("Frost-padded legs","no grip lost on ice"),("Glacier stride","never slips")],
+   "internal":[("Slow metabolism","eats 15% less"),("Cryo tolerance","cheaper, safer pod revival"),("Hibernator","can hibernate through voyages without a pod")]}),
+"corrosive": dict(name="Corrosive", formerly="Corrosive", identity="Acid air and chemical seas. Chemists, salvagers, hard on their surroundings.",
+  biomes=["acid-cloud worlds","chemical lakes","toxic swamps"], resources=["chemicals","fuel catalysts","solvents"],
+  gear=["acid tools (arms)","chem-suit armor (torso)"], food=["bitter-root","acid-fruit"],
+  ship=["chem lab","waste processing"],
+  crops="toxin-resistant crops that clean soil", animals="caustic-skinned scavengers",
+  hazard="burns, equipment wears out faster", drawback="Wears out clothes, gear and deck plating faster.",
+  zones={"head":[("Chem nose","smells leaks and chemicals"),("Acid tears","eyes immune to irritants"),("Chemical sense","identifies compounds by smell; lab bonus")],
+   "torso":[("Resistant skin","shrugs off chemical burns"),("Acid sweat","sweat eats through cloth"),("Caustic hide","corrodes anything that grabs them")],
+   "arms":[("Etched palms","acid-proof hands"),("Acid glands","secretes acid from the palms"),("Dissolving touch","dissolves materials; salvage bonus")],
+   "legs":[("Resistant soles","acid-proof feet"),("Acid-proof legs","wades through chemical pools"),("Corrosive trail","leaves corroded footprints on decks")],
+   "internal":[("Acid stomach","eats toxic foods"),("Toxin filter","immune to poisons"),("Acid blood","blood corrodes; dangerous to treat")]}),
+"bioelectric": dict(name="Bioelectric", formerly="Bioelectric", identity="Storm worlds. Living current. Talks to machines, shorts them out.",
+  biomes=["storm worlds","lightning plains","charged oceans"], resources=["stored power","conductors","batteries"],
+  gear=["arc weapons (arms)","charged armor (torso)","neural links (head)"], food=["volt-berries","eel meat"],
+  ship=["power systems duty","electronics repair"],
+  crops="crops that grow faster under charge", animals="eel-like, charged livestock",
+  hazard="shocks, electrical shorts", drawback="Shorts out delicate electronics; dangerous near water.",
+  zones={"head":[("Static hair","hair stands on end"),("Neural spark","faster reflexes"),("Living antenna","talks to machines; comms bonus")],
+   "torso":[("Static skin","small shocks on touch"),("Conductive veins","visible charged veins"),("Voltaic organs","stores charge; powers devices")],
+   "arms":[("Spark fingers","sparks at the fingertips"),("Arc hands","stuns on touch"),("Live wire","repairs and charges electronics by touch")],
+   "legs":[("Grounded feet","never shocked"),("Charged stride","bursts of speed"),("Storm runner","outruns anything for short bursts")],
+   "internal":[("Charge storage","hums faintly"),("Electrolyte metabolism","eats less, needs salts"),("Battery heart","recharges from ship power instead of eating some meals")]}),
+"hollow": dict(name="Hollow", formerly="Hollow", identity="Deep space itself. The void between stars. Every sleeper on this ship already carries some.",
+  biomes=["deep space","airless moons","vacuum"], resources=["void relics","vacuum-grown crystals"],
+  gear=["void-touched relics","EVA suits (all zones, low dose)"], food=["vacuum-cured rations"],
+  ship=["long voyages (whole ship)","EVA work","cryo sleep (centuries of it)"],
+  crops="vacuum-hardy crops for airless moons", animals="near-weightless, eerie species",
+  hazard="brittle bones, isolation, unsettling others", drawback="Weak in high gravity; brittle bones; unsettles non-Hollow crew nearby.",
+  zones={"head":[("Far stare","an eerie calm"),("Void sight","sees in near-dark; notices anomalies"),("Hollow mind","senses other Hollow; unnerves others")],
+   "torso":[("Thin skin","pale, near-translucent skin"),("Vacuum tolerance","survives brief vacuum"),("Hollow chest","uses half the air")],
+   "arms":[("Long fingers","elongated hands"),("Silent hands","makes no sound"),("Weightless touch","zero-g handling; EVA bonus")],
+   "legs":[("Light feet","light-footed"),("Silent step","footsteps can't be heard"),("Voidwalker","free in zero-g, weak in high gravity")],
+   "internal":[("Low hunger","eats a little less"),("Low air need","breathes a little less"),("Hollow metabolism","eats and breathes 50% less; bones brittle")]}),
+"glassform": dict(name="Glassform", formerly="Glassform", identity="Crystal worlds. Silica biology. Beautiful, brilliant, fragile.",
+  biomes=["crystal fields","silica deserts","geode caverns"], resources=["computing crystals","optics","silicates"],
+  gear=["crystal tools (arms)","prism armor (torso)"], food=["salt-crystal greens"],
+  ship=["optics and AI-core maintenance"],
+  crops="crystal-growing plants; yield optics", animals="crystalline, chiming creatures",
+  hazard="shatter injuries, sound sensitivity", drawback="Injuries are more severe; loud noise and vibration hurt.",
+  zones={"head":[("Crystal flecks","glints in the eyes"),("Prism eyes","sees a wider spectrum"),("Lattice mind","computing mind; can interface with AI crystal cores")],
+   "torso":[("Glassy patches","glass-smooth skin patches"),("Crystal plates","armor that cracks"),("Living geode","body becomes a geode")],
+   "arms":[("Glass nails","clear, hard nails"),("Crystal knuckles","crystal-ridged hands"),("Resonant hands","tunes crystals; optics crafting bonus")],
+   "legs":[("Glass soles","clear-soled feet"),("Crystal shins","ringing, crystal legs"),("Prism stride","beautiful and fragile")],
+   "internal":[("Silica tolerance","eats mineral food"),("Mineral gut","needs minerals in the diet"),("Crystal bones","strong but shatter in falls")]}),
+"parasitic": dict(name="Parasitic", formerly="Parasitic", identity="Infested biospheres. One host, one passenger, slowly becoming one being.",
+  biomes=["infested jungles","host-swarm swamps","burrow worlds"], resources=["exotic drugs","bio-compounds","research samples"],
+  gear=["symbiote armor (torso)","bio-weapons (arms)"], food=["host-fruit","grub protein"],
+  ship=["xeno lab (specimen handling)"],
+  crops="crops that need a host animal", animals="host and parasite species pairs",
+  hazard="infection that changes behavior; spreads person to person", drawback="Behavior sometimes isn't their own; can infect others; social stigma.",
+  zones={"head":[("The twitch","mood swings from a passenger in the nerves"),("Hive whisper","senses other hosts"),("Symbiote mind","shares thoughts with the symbiote; some choices aren't theirs")],
+   "torso":[("Nodes","lumps under the skin"),("Symbiote node","the symbiote heals and protects them"),("Host body","fully joined; very tough")],
+   "arms":[("Wrist tendrils","tendrils at the wrists"),("Grasping tendrils","extra reach"),("Symbiote limbs","extra limbs")],
+   "legs":[("Twitching legs","restless legs"),("Tendril-braced legs","braced, steady legs"),("Driven gait","never tires")],
+   "internal":[("Shared digestion","eats odd foods"),("Parasite immunity","immune to other infections"),("Symbiote metabolism","needs the symbiote's special diet")]}),
+}
+
+TIERS = [
+ {"tier":1,"ep":25,"statBonus":1,"reversible":True,"note":"Med bay can reverse it."},
+ {"tier":2,"ep":60,"statBonus":2,"reversible":False,"note":"Permanent. Unlocks the mission tag for this zone."},
+ {"tier":3,"ep":100,"statBonus":3,"reversible":False,"note":"Permanent. Grants the ability. Strongest drawback. Can be inherited."},
+]
+
+RULES = {
+ "umbrella": "In SPACED canon all exposure types are kinds of radiation.",
+ "epScale": "Each person tracks exposure points (EP) per zone per type, 0-100+.",
+ "tolerance": {"ep":10,"effect":"Tolerance perk: -10% hazard damage of that type. Tolerances from different types stack."},
+ "dominance": "A zone shows the mutation of its highest type at or above 25 EP. Only one line per zone; tolerances still stack.",
+ "hybrids": "If two types are both 60+ in one zone, a hybrid mutation can form (hybrid table: future content).",
+ "sources": {
+   "environment":"Whole body while on a planet or in a hazard. Reduced by suit shielding (0-90%).",
+   "gear":"Only the zone the gear touches: weapons/tools to arms, armor to torso, boots to legs, helmets and neural links to head.",
+   "food":"Internal zone, from eating crops and meat of that type.",
+   "ship":"Long voyages build Hollow on everyone; some duties dose the worker's zones.",
+   "lab":"Mutation lab can target one zone deliberately (late game)."},
+ "decay": "Without exposure, EP below a person's highest reached tier fades slowly (about 1 EP per game week). Tiers 2-3 never fade.",
+ "shieldOrAdapt": "Core choice: shielding costs resources and keeps people human; adapting is free, makes people better on that world, and angers the purist faction.",
+ "inheritance": {
+   "predisposition":"Children start with 30% of their parents' average EP per zone and type.",
+   "bornWith":"Each parent tier-3 mutation: 25% chance the child is born with its tier 1, rising to tier 3 if both parents carry it.",
+   "speciesForm":"When 60%+ of a colony shares the same zone mutations for 3 generations, the colony becomes a new species; the player names it."},
+ "statFormula": "Zone tier adds statBonus to the zone's stat (or alt stat if the line says so). Missions read zone stats + mission tags.",
+ "missionTags": "Tier 2+ in a zone adds a tag, e.g. abyssal:legs -> 'swimmer', hollow:legs -> 'zero-g', magnetic:legs -> 'hull-walker'.",
+}
+
+out = {"version":"0.0.1-phase0","placeholderNames":True,"zones":ZONES,"tiers":TIERS,"rules":RULES,"types":[]}
+for tid, e in E.items():
+    t = {k:v for k,v in e.items() if k!='zones'}; t["id"]=tid; t["mutations"]={}
+    for z in ZONES:
+        lines = e["zones"][z["id"]]
+        assert len(lines)==3, (tid, z["id"])
+        t["mutations"][z["id"]] = [{"tier":i+1,"name":n,"description":d} for i,(n,d) in enumerate(lines)]
+    out["types"].append(t)
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+json.dump(out, open(OUT,'w',encoding='utf-8'), indent=1, ensure_ascii=False)
+print('types',len(out['types']),'mutations',sum(len(m)*3 for m in [t['mutations'] for t in out['types']]))

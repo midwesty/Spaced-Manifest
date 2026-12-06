@@ -1,0 +1,501 @@
+job,industry,skill1,skill2,dept,match
+Retail Sales Associate,Retail & Sales,logistics,diplomacy,logistics,industry
+Cashier,Retail & Sales,logistics,diplomacy,logistics,industry
+Store Manager,Retail & Sales,leadership,logistics,command,keyword
+Sales Manager,Retail & Sales,leadership,logistics,command,keyword
+Sales Representative,Retail & Sales,logistics,diplomacy,logistics,industry
+Account Executive,Retail & Sales,leadership,logistics,command,keyword
+Account Manager,Retail & Sales,leadership,logistics,command,keyword
+Sales Engineer,Retail & Sales,logistics,diplomacy,logistics,industry
+Real Estate Agent,Retail & Sales,logistics,diplomacy,logistics,industry
+Real Estate Broker,Retail & Sales,logistics,diplomacy,logistics,industry
+Insurance Agent,Retail & Sales,logistics,diplomacy,logistics,industry
+Travel Agent,Retail & Sales,logistics,diplomacy,logistics,industry
+Automobile Salesperson,Retail & Sales,logistics,diplomacy,logistics,industry
+Pharmaceutical Sales Representative,Retail & Sales,medicine,chemistry,medical,keyword
+Wholesale Sales Representative,Retail & Sales,logistics,diplomacy,logistics,industry
+Telemarketer,Retail & Sales,logistics,diplomacy,logistics,industry
+Merchandiser,Retail & Sales,logistics,diplomacy,logistics,industry
+Retail Buyer,Retail & Sales,logistics,diplomacy,logistics,industry
+Personal Shopper,Retail & Sales,logistics,diplomacy,logistics,industry
+Demonstrator,Retail & Sales,logistics,diplomacy,logistics,industry
+Restaurant Server,Food & Beverage,cooking,botany,galley,industry
+Bartender,Food & Beverage,cooking,botany,galley,industry
+Barista,Food & Beverage,cooking,botany,galley,industry
+Cook,Food & Beverage,cooking,botany,galley,keyword
+Chef,Food & Beverage,cooking,botany,galley,keyword
+Baker,Food & Beverage,cooking,botany,galley,keyword
+Pastry Chef,Food & Beverage,cooking,botany,galley,keyword
+Butcher,Food & Beverage,cooking,botany,galley,industry
+Food Preparation Worker,Food & Beverage,cooking,botany,galley,industry
+Dishwasher,Food & Beverage,cooking,botany,galley,industry
+Restaurant Manager,Food & Beverage,leadership,logistics,command,keyword
+Host,Food & Beverage,cooking,botany,galley,industry
+Caterer,Food & Beverage,cooking,botany,galley,industry
+Sommelier,Food & Beverage,cooking,botany,galley,industry
+Fast-Food Worker,Food & Beverage,cooking,botany,galley,industry
+Food Delivery Driver,Food & Beverage,cooking,botany,galley,industry
+Food Service Supervisor,Food & Beverage,leadership,logistics,command,keyword
+Brewer,Food & Beverage,cooking,botany,galley,industry
+Food Safety Inspector,Food & Beverage,cooking,botany,galley,industry
+Banquet Coordinator,Food & Beverage,cooking,botany,galley,industry
+Administrative Assistant,Office & Administration,logistics,comms,logistics,industry
+Executive Assistant,Office & Administration,leadership,logistics,command,keyword
+Receptionist,Office & Administration,logistics,comms,logistics,industry
+Office Manager,Office & Administration,leadership,logistics,command,keyword
+Data Entry Clerk,Office & Administration,logistics,comms,logistics,industry
+Records Clerk,Office & Administration,logistics,comms,logistics,industry
+File Clerk,Office & Administration,logistics,comms,logistics,industry
+Secretary,Office & Administration,logistics,comms,logistics,industry
+Customer Service Representative,Office & Administration,logistics,comms,logistics,industry
+Call Center Supervisor,Office & Administration,leadership,logistics,command,keyword
+Scheduling Coordinator,Office & Administration,logistics,comms,logistics,industry
+Mail Clerk,Office & Administration,logistics,comms,logistics,industry
+Switchboard Operator,Office & Administration,logistics,comms,logistics,industry
+Office Clerk,Office & Administration,logistics,comms,logistics,industry
+Document Controller,Office & Administration,logistics,comms,logistics,industry
+Virtual Assistant,Office & Administration,logistics,comms,logistics,industry
+Personal Assistant,Office & Administration,logistics,comms,logistics,industry
+Typist,Office & Administration,logistics,comms,logistics,industry
+Proofreader,Office & Administration,logistics,comms,logistics,industry
+Transcriptionist,Office & Administration,logistics,comms,logistics,industry
+General Manager,Business & Management,leadership,logistics,command,keyword
+Operations Manager,Business & Management,leadership,logistics,command,keyword
+Project Manager,Business & Management,leadership,logistics,command,keyword
+Program Manager,Business & Management,leadership,logistics,command,keyword
+Product Manager,Business & Management,leadership,logistics,command,keyword
+Business Analyst,Business & Management,leadership,logistics,command,industry
+Management Consultant,Business & Management,leadership,logistics,command,industry
+Business Development Manager,Business & Management,leadership,logistics,command,keyword
+Entrepreneur,Business & Management,leadership,logistics,command,industry
+Chief Executive Officer,Business & Management,security,marksmanship,security,keyword
+Chief Operating Officer,Business & Management,security,marksmanship,security,keyword
+Franchise Owner,Business & Management,leadership,logistics,command,industry
+Regional Manager,Business & Management,leadership,logistics,command,keyword
+Branch Manager,Business & Management,leadership,logistics,command,keyword
+Facilities Manager,Business & Management,leadership,logistics,command,keyword
+Quality Assurance Manager,Business & Management,leadership,logistics,command,keyword
+Compliance Manager,Business & Management,leadership,logistics,command,keyword
+Risk Manager,Business & Management,leadership,logistics,command,keyword
+Procurement Manager,Business & Management,leadership,logistics,command,keyword
+Change Management Specialist,Business & Management,leadership,logistics,command,industry
+Accountant,Accounting & Finance,logistics,leadership,logistics,industry
+Bookkeeper,Accounting & Finance,logistics,leadership,logistics,industry
+Auditor,Accounting & Finance,logistics,leadership,logistics,industry
+Tax Preparer,Accounting & Finance,logistics,leadership,logistics,industry
+Financial Analyst,Accounting & Finance,logistics,leadership,logistics,industry
+Financial Advisor,Accounting & Finance,logistics,leadership,logistics,industry
+Investment Banker,Accounting & Finance,logistics,leadership,logistics,industry
+Bank Teller,Accounting & Finance,logistics,leadership,logistics,industry
+Loan Officer,Accounting & Finance,security,marksmanship,security,keyword
+Mortgage Broker,Accounting & Finance,logistics,leadership,logistics,industry
+Credit Analyst,Accounting & Finance,electrical,comms,engineering,keyword
+Budget Analyst,Accounting & Finance,logistics,leadership,logistics,industry
+Payroll Specialist,Accounting & Finance,logistics,leadership,logistics,industry
+Accounts Payable Clerk,Accounting & Finance,logistics,leadership,logistics,industry
+Accounts Receivable Clerk,Accounting & Finance,logistics,leadership,logistics,industry
+Actuary,Accounting & Finance,logistics,leadership,logistics,industry
+Underwriter,Accounting & Finance,arts,comms,culture,keyword
+Debt Collector,Accounting & Finance,logistics,leadership,logistics,industry
+Financial Controller,Accounting & Finance,logistics,leadership,logistics,industry
+Treasurer,Accounting & Finance,logistics,leadership,logistics,industry
+Human Resources Generalist,Human Resources & Recruiting,diplomacy,counsel,command,industry
+Human Resources Manager,Human Resources & Recruiting,leadership,logistics,command,keyword
+Recruiter,Human Resources & Recruiting,diplomacy,counsel,command,industry
+Talent Acquisition Specialist,Human Resources & Recruiting,diplomacy,counsel,command,industry
+Training Specialist,Human Resources & Recruiting,diplomacy,counsel,command,industry
+Training Manager,Human Resources & Recruiting,leadership,logistics,command,keyword
+Compensation Analyst,Human Resources & Recruiting,diplomacy,counsel,command,industry
+Benefits Administrator,Human Resources & Recruiting,diplomacy,counsel,command,industry
+Labor Relations Specialist,Human Resources & Recruiting,diplomacy,counsel,command,industry
+Employee Relations Specialist,Human Resources & Recruiting,diplomacy,counsel,command,industry
+Onboarding Coordinator,Human Resources & Recruiting,diplomacy,counsel,command,industry
+Career Counselor,Human Resources & Recruiting,counsel,diplomacy,culture,keyword
+Job Coach,Human Resources & Recruiting,diplomacy,counsel,command,industry
+Staffing Coordinator,Human Resources & Recruiting,diplomacy,counsel,command,industry
+Workforce Development Specialist,Human Resources & Recruiting,diplomacy,counsel,command,industry
+Payroll Manager,Human Resources & Recruiting,leadership,logistics,command,keyword
+Human Resources Information Systems Analyst,Human Resources & Recruiting,diplomacy,counsel,command,industry
+Organizational Development Consultant,Human Resources & Recruiting,diplomacy,counsel,command,industry
+Executive Recruiter,Human Resources & Recruiting,leadership,logistics,command,keyword
+Employment Interviewer,Human Resources & Recruiting,diplomacy,counsel,command,industry
+Software Developer,Computers & IT,electrical,comms,engineering,keyword
+Web Developer,Computers & IT,electrical,comms,engineering,keyword
+Mobile App Developer,Computers & IT,electrical,comms,engineering,keyword
+Computer Programmer,Computers & IT,electrical,comms,engineering,industry
+IT Support Specialist,Computers & IT,electrical,comms,engineering,keyword
+Systems Administrator,Computers & IT,electrical,comms,engineering,keyword
+Network Administrator,Computers & IT,electrical,comms,engineering,keyword
+Database Administrator,Computers & IT,electrical,comms,engineering,industry
+Cybersecurity Analyst,Computers & IT,electrical,comms,engineering,industry
+Cloud Engineer,Computers & IT,electrical,comms,engineering,industry
+DevOps Engineer,Computers & IT,electrical,comms,engineering,industry
+IT Project Manager,Computers & IT,electrical,comms,engineering,keyword
+Computer Systems Analyst,Computers & IT,electrical,comms,engineering,industry
+IT Director,Computers & IT,electrical,comms,engineering,keyword
+Network Engineer,Computers & IT,electrical,comms,engineering,keyword
+Help Desk Technician,Computers & IT,repair,electrical,engineering,keyword
+Site Reliability Engineer,Computers & IT,electrical,comms,engineering,industry
+Computer Hardware Technician,Computers & IT,repair,electrical,engineering,keyword
+IT Auditor,Computers & IT,electrical,comms,engineering,keyword
+Solutions Architect,Computers & IT,electrical,comms,engineering,industry
+Data Analyst,Data & Research,research,comms,science,industry
+Data Scientist,Data & Research,research,comms,science,industry
+Data Engineer,Data & Research,research,comms,science,industry
+Statistician,Data & Research,research,comms,science,industry
+Research Assistant,Data & Research,research,comms,science,industry
+Market Research Analyst,Data & Research,research,comms,science,industry
+Survey Researcher,Data & Research,research,comms,science,industry
+Operations Research Analyst,Data & Research,research,comms,science,industry
+Business Intelligence Analyst,Data & Research,research,comms,science,industry
+Machine Learning Engineer,Data & Research,research,comms,science,industry
+AI Research Scientist,Data & Research,research,comms,science,industry
+Data Architect,Data & Research,research,comms,science,industry
+Database Developer,Data & Research,electrical,comms,engineering,keyword
+Quantitative Analyst,Data & Research,research,comms,science,industry
+Demographer,Data & Research,research,comms,science,industry
+Research Scientist,Data & Research,research,comms,science,industry
+Clinical Research Coordinator,Data & Research,research,comms,science,industry
+User Researcher,Data & Research,research,comms,science,industry
+Economist,Data & Research,research,comms,science,industry
+GIS Analyst,Data & Research,research,comms,science,industry
+Physician,Healthcare Practitioners,medicine,surgery,medical,keyword
+Surgeon,Healthcare Practitioners,surgery,medicine,medical,keyword
+Registered Nurse,Healthcare Practitioners,medicine,surgery,medical,keyword
+Licensed Practical Nurse,Healthcare Practitioners,medicine,surgery,medical,keyword
+Nurse Practitioner,Healthcare Practitioners,medicine,surgery,medical,keyword
+Physician Assistant,Healthcare Practitioners,medicine,surgery,medical,keyword
+Dentist,Healthcare Practitioners,medicine,surgery,medical,keyword
+Dental Hygienist,Healthcare Practitioners,medicine,surgery,medical,keyword
+Pharmacist,Healthcare Practitioners,medicine,chemistry,medical,keyword
+Physical Therapist,Healthcare Practitioners,medicine,counsel,medical,keyword
+Occupational Therapist,Healthcare Practitioners,medicine,counsel,medical,keyword
+Respiratory Therapist,Healthcare Practitioners,medicine,counsel,medical,keyword
+Speech-Language Pathologist,Healthcare Practitioners,medicine,surgery,medical,industry
+Optometrist,Healthcare Practitioners,medicine,surgery,medical,industry
+Podiatrist,Healthcare Practitioners,medicine,surgery,medical,industry
+Chiropractor,Healthcare Practitioners,arts,comms,culture,keyword
+Midwife,Healthcare Practitioners,medicine,surgery,medical,industry
+Radiologic Technologist,Healthcare Practitioners,medicine,surgery,medical,industry
+Diagnostic Medical Sonographer,Healthcare Practitioners,medicine,surgery,medical,industry
+Paramedic,Healthcare Practitioners,medicine,surgery,medical,keyword
+Certified Nursing Assistant,Healthcare Support & Services,medicine,childcare,medical,industry
+Home Health Aide,Healthcare Support & Services,medicine,childcare,medical,industry
+Personal Care Aide,Healthcare Support & Services,medicine,childcare,medical,industry
+Medical Assistant,Healthcare Support & Services,medicine,childcare,medical,industry
+Dental Assistant,Healthcare Support & Services,medicine,childcare,medical,industry
+Pharmacy Technician,Healthcare Support & Services,medicine,chemistry,medical,keyword
+Phlebotomist,Healthcare Support & Services,medicine,childcare,medical,industry
+Emergency Medical Technician,Healthcare Support & Services,repair,electrical,engineering,keyword
+Medical Laboratory Technician,Healthcare Support & Services,repair,electrical,engineering,keyword
+Medical Laboratory Scientist,Healthcare Support & Services,medicine,childcare,medical,industry
+Surgical Technologist,Healthcare Support & Services,medicine,childcare,medical,industry
+Medical Receptionist,Healthcare Support & Services,medicine,childcare,medical,industry
+Medical Biller,Healthcare Support & Services,medicine,childcare,medical,industry
+Medical Coder,Healthcare Support & Services,medicine,childcare,medical,industry
+Medical Records Specialist,Healthcare Support & Services,medicine,childcare,medical,industry
+Patient Transporter,Healthcare Support & Services,medicine,childcare,medical,industry
+Orderly,Healthcare Support & Services,medicine,childcare,medical,industry
+Sterile Processing Technician,Healthcare Support & Services,repair,electrical,engineering,keyword
+Dialysis Technician,Healthcare Support & Services,repair,electrical,engineering,keyword
+Patient Care Coordinator,Healthcare Support & Services,medicine,childcare,medical,industry
+Psychologist,Mental Health & Social Services,counsel,medicine,culture,industry
+Psychiatrist,Mental Health & Social Services,counsel,medicine,culture,industry
+Mental Health Counselor,Mental Health & Social Services,counsel,diplomacy,culture,keyword
+Marriage and Family Therapist,Mental Health & Social Services,counsel,diplomacy,culture,keyword
+Social Worker,Mental Health & Social Services,counsel,diplomacy,culture,keyword
+Substance Abuse Counselor,Mental Health & Social Services,counsel,diplomacy,culture,keyword
+School Counselor,Mental Health & Social Services,counsel,diplomacy,culture,keyword
+Crisis Counselor,Mental Health & Social Services,counsel,diplomacy,culture,keyword
+Case Manager,Mental Health & Social Services,leadership,logistics,command,keyword
+Child Welfare Worker,Mental Health & Social Services,childcare,teaching,education,keyword
+Community Health Worker,Mental Health & Social Services,counsel,medicine,culture,industry
+Rehabilitation Counselor,Mental Health & Social Services,counsel,diplomacy,culture,keyword
+Behavior Analyst,Mental Health & Social Services,counsel,medicine,culture,industry
+Behavior Technician,Mental Health & Social Services,repair,electrical,engineering,keyword
+Youth Worker,Mental Health & Social Services,counsel,medicine,culture,industry
+Housing Counselor,Mental Health & Social Services,counsel,diplomacy,culture,keyword
+Victim Advocate,Mental Health & Social Services,counsel,medicine,culture,industry
+Peer Support Specialist,Mental Health & Social Services,counsel,medicine,culture,industry
+Social Services Director,Mental Health & Social Services,leadership,logistics,command,keyword
+Community Outreach Coordinator,Mental Health & Social Services,counsel,medicine,culture,industry
+Preschool Teacher,Education & Training,teaching,research,education,keyword
+Kindergarten Teacher,Education & Training,teaching,research,education,keyword
+Elementary School Teacher,Education & Training,teaching,research,education,keyword
+Middle School Teacher,Education & Training,teaching,research,education,keyword
+High School Teacher,Education & Training,teaching,research,education,keyword
+Special Education Teacher,Education & Training,teaching,research,education,keyword
+College Professor,Education & Training,teaching,research,education,keyword
+Teaching Assistant,Education & Training,teaching,childcare,education,industry
+Substitute Teacher,Education & Training,teaching,research,education,keyword
+School Principal,Education & Training,teaching,childcare,education,industry
+School Superintendent,Education & Training,teaching,childcare,education,industry
+Academic Advisor,Education & Training,teaching,childcare,education,industry
+Tutor,Education & Training,teaching,research,education,keyword
+Librarian,Education & Training,teaching,childcare,education,industry
+Library Assistant,Education & Training,teaching,childcare,education,industry
+Instructional Designer,Education & Training,arts,comms,culture,keyword
+Corporate Trainer,Education & Training,teaching,childcare,education,industry
+Adult Literacy Instructor,Education & Training,teaching,research,education,keyword
+School Bus Aide,Education & Training,teaching,childcare,education,industry
+Education Administrator,Education & Training,teaching,childcare,education,industry
+Attorney,"Law, Government & Civic Work",diplomacy,security,command,industry
+Paralegal,"Law, Government & Civic Work",diplomacy,security,command,industry
+Judge,"Law, Government & Civic Work",diplomacy,security,command,industry
+Court Clerk,"Law, Government & Civic Work",diplomacy,security,command,industry
+Court Reporter,"Law, Government & Civic Work",diplomacy,security,command,industry
+Bailiff,"Law, Government & Civic Work",diplomacy,security,command,industry
+Legal Secretary,"Law, Government & Civic Work",diplomacy,security,command,industry
+Mediator,"Law, Government & Civic Work",diplomacy,security,command,industry
+Legal Researcher,"Law, Government & Civic Work",diplomacy,security,command,industry
+Compliance Officer,"Law, Government & Civic Work",security,marksmanship,security,keyword
+Policy Analyst,"Law, Government & Civic Work",diplomacy,security,command,industry
+Legislative Aide,"Law, Government & Civic Work",diplomacy,security,command,industry
+City Planner,"Law, Government & Civic Work",diplomacy,security,command,industry
+Public Administrator,"Law, Government & Civic Work",diplomacy,security,command,industry
+Tax Examiner,"Law, Government & Civic Work",diplomacy,security,command,industry
+Customs Officer,"Law, Government & Civic Work",security,marksmanship,security,keyword
+Postal Service Clerk,"Law, Government & Civic Work",diplomacy,security,command,industry
+Postal Carrier,"Law, Government & Civic Work",diplomacy,security,command,industry
+Elected Official,"Law, Government & Civic Work",diplomacy,security,command,industry
+Diplomat,"Law, Government & Civic Work",diplomacy,security,command,industry
+Police Officer,Public Safety & Security,security,marksmanship,security,keyword
+Detective,Public Safety & Security,security,marksmanship,security,keyword
+Sheriff's Deputy,Public Safety & Security,security,marksmanship,security,industry
+Correctional Officer,Public Safety & Security,security,marksmanship,security,keyword
+Probation Officer,Public Safety & Security,security,marksmanship,security,keyword
+Firefighter,Public Safety & Security,security,eva,security,keyword
+Fire Inspector,Public Safety & Security,security,marksmanship,security,industry
+Emergency Dispatcher,Public Safety & Security,logistics,piloting,logistics,keyword
+Security Guard,Public Safety & Security,security,marksmanship,security,keyword
+Security Manager,Public Safety & Security,leadership,logistics,command,keyword
+Private Investigator,Public Safety & Security,security,marksmanship,security,industry
+Lifeguard,Public Safety & Security,security,marksmanship,security,keyword
+Park Ranger,Public Safety & Security,security,marksmanship,security,industry
+Animal Control Officer,Public Safety & Security,animal_care,breeding,husbandry,keyword
+Emergency Management Specialist,Public Safety & Security,security,marksmanship,security,industry
+Forensic Science Technician,Public Safety & Security,repair,electrical,engineering,keyword
+Border Patrol Agent,Public Safety & Security,security,marksmanship,security,industry
+Transportation Security Officer,Public Safety & Security,security,marksmanship,security,keyword
+Crossing Guard,Public Safety & Security,security,marksmanship,security,keyword
+Hazardous Materials Responder,Public Safety & Security,security,marksmanship,security,industry
+Construction Laborer,Construction & Building Trades,repair,mining,engineering,industry
+Carpenter,Construction & Building Trades,repair,mining,engineering,industry
+Electrician,Construction & Building Trades,electrical,repair,engineering,keyword
+Plumber,Construction & Building Trades,life_systems,repair,life_support,keyword
+Pipefitter,Construction & Building Trades,repair,mining,engineering,industry
+Welder,Construction & Building Trades,fabricating,repair,fabrication,keyword
+Mason,Construction & Building Trades,repair,mining,engineering,industry
+Roofer,Construction & Building Trades,repair,mining,engineering,industry
+Drywall Installer,Construction & Building Trades,repair,mining,engineering,industry
+House Painter,Construction & Building Trades,repair,mining,engineering,industry
+Flooring Installer,Construction & Building Trades,repair,mining,engineering,industry
+Glazier,Construction & Building Trades,repair,mining,engineering,industry
+Ironworker,Construction & Building Trades,repair,mining,engineering,industry
+Concrete Finisher,Construction & Building Trades,repair,mining,engineering,industry
+Heavy Equipment Operator,Construction & Building Trades,repair,mining,engineering,industry
+Construction Manager,Construction & Building Trades,leadership,logistics,command,keyword
+Building Inspector,Construction & Building Trades,repair,mining,engineering,industry
+Surveyor,Construction & Building Trades,repair,mining,engineering,industry
+Insulation Installer,Construction & Building Trades,repair,mining,engineering,industry
+Solar Panel Installer,Construction & Building Trades,repair,mining,engineering,industry
+Automotive Mechanic,Maintenance & Repair,repair,electrical,engineering,keyword
+Diesel Mechanic,Maintenance & Repair,repair,electrical,engineering,keyword
+HVAC Technician,Maintenance & Repair,life_systems,repair,life_support,keyword
+Appliance Repair Technician,Maintenance & Repair,repair,electrical,engineering,keyword
+Industrial Maintenance Mechanic,Maintenance & Repair,repair,electrical,engineering,keyword
+Electric Motor Repair Technician,Maintenance & Repair,electrical,repair,engineering,keyword
+Elevator Mechanic,Maintenance & Repair,repair,electrical,engineering,keyword
+Bicycle Mechanic,Maintenance & Repair,repair,electrical,engineering,keyword
+Aircraft Mechanic,Maintenance & Repair,repair,electrical,engineering,keyword
+Marine Mechanic,Maintenance & Repair,repair,electrical,engineering,keyword
+Small Engine Mechanic,Maintenance & Repair,repair,electrical,engineering,keyword
+Locksmith,Maintenance & Repair,repair,electrical,engineering,industry
+Pest Control Technician,Maintenance & Repair,repair,electrical,engineering,keyword
+General Maintenance Worker,Maintenance & Repair,repair,electrical,engineering,industry
+Building Superintendent,Maintenance & Repair,repair,electrical,engineering,industry
+Equipment Service Technician,Maintenance & Repair,repair,electrical,engineering,keyword
+Telecommunications Technician,Maintenance & Repair,repair,electrical,engineering,keyword
+Wind Turbine Technician,Maintenance & Repair,repair,electrical,engineering,keyword
+Lineworker,Maintenance & Repair,repair,electrical,engineering,industry
+Computer Repair Technician,Maintenance & Repair,repair,electrical,engineering,keyword
+Truck Driver,Transportation & Logistics,logistics,piloting,logistics,keyword
+Bus Driver,Transportation & Logistics,piloting,logistics,flight,industry
+Taxi Driver,Transportation & Logistics,piloting,logistics,flight,industry
+Rideshare Driver,Transportation & Logistics,piloting,logistics,flight,industry
+Delivery Courier,Transportation & Logistics,logistics,piloting,logistics,keyword
+Train Conductor,Transportation & Logistics,piloting,logistics,flight,industry
+Locomotive Engineer,Transportation & Logistics,piloting,logistics,flight,industry
+Airline Pilot,Transportation & Logistics,piloting,navigation,flight,keyword
+Flight Attendant,Transportation & Logistics,piloting,navigation,flight,keyword
+Air Traffic Controller,Transportation & Logistics,navigation,comms,helm,keyword
+Ship Captain,Transportation & Logistics,piloting,logistics,flight,industry
+Sailor,Transportation & Logistics,piloting,logistics,flight,industry
+Forklift Operator,Transportation & Logistics,piloting,logistics,flight,industry
+Warehouse Associate,Transportation & Logistics,piloting,logistics,flight,industry
+Logistics Coordinator,Transportation & Logistics,piloting,logistics,flight,industry
+Supply Chain Analyst,Transportation & Logistics,piloting,logistics,flight,industry
+Freight Broker,Transportation & Logistics,piloting,logistics,flight,industry
+Shipping Clerk,Transportation & Logistics,piloting,logistics,flight,industry
+Inventory Control Specialist,Transportation & Logistics,piloting,logistics,flight,industry
+Dispatch Coordinator,Transportation & Logistics,piloting,logistics,flight,industry
+Assembly Line Worker,Manufacturing & Production,fabricating,repair,fabrication,industry
+Machine Operator,Manufacturing & Production,fabricating,repair,fabrication,industry
+CNC Machinist,Manufacturing & Production,fabricating,repair,fabrication,keyword
+Production Supervisor,Manufacturing & Production,leadership,logistics,command,keyword
+Production Planner,Manufacturing & Production,fabricating,repair,fabrication,industry
+Quality Control Inspector,Manufacturing & Production,fabricating,repair,fabrication,industry
+Factory Packer,Manufacturing & Production,arts,comms,culture,keyword
+Industrial Engineer,Manufacturing & Production,fabricating,repair,fabrication,industry
+Manufacturing Engineer,Manufacturing & Production,fabricating,repair,fabrication,industry
+Tool and Die Maker,Manufacturing & Production,fabricating,repair,fabrication,industry
+Metal Fabricator,Manufacturing & Production,fabricating,repair,fabrication,keyword
+Printing Press Operator,Manufacturing & Production,fabricating,repair,fabrication,industry
+Textile Machine Operator,Manufacturing & Production,fabricating,repair,fabrication,industry
+Food Processing Worker,Manufacturing & Production,fabricating,repair,fabrication,industry
+Packaging Machine Operator,Manufacturing & Production,fabricating,repair,fabrication,industry
+Chemical Plant Operator,Manufacturing & Production,chemistry,research,science,keyword
+Plant Manager,Manufacturing & Production,leadership,logistics,command,keyword
+Robotics Technician,Manufacturing & Production,repair,electrical,engineering,keyword
+Production Scheduler,Manufacturing & Production,fabricating,repair,fabrication,industry
+Materials Handler,Manufacturing & Production,fabricating,repair,fabrication,industry
+Civil Engineer,Engineering & Architecture,repair,fabricating,engineering,industry
+Mechanical Engineer,Engineering & Architecture,repair,electrical,engineering,keyword
+Electrical Engineer,Engineering & Architecture,electrical,repair,engineering,keyword
+Chemical Engineer,Engineering & Architecture,chemistry,research,science,keyword
+Aerospace Engineer,Engineering & Architecture,repair,fabricating,engineering,industry
+Biomedical Engineer,Engineering & Architecture,repair,fabricating,engineering,industry
+Environmental Engineer,Engineering & Architecture,repair,fabricating,engineering,industry
+Structural Engineer,Engineering & Architecture,repair,fabricating,engineering,industry
+Architect,Engineering & Architecture,repair,fabricating,engineering,industry
+Landscape Architect,Engineering & Architecture,botany,animal_care,agriculture,keyword
+Architectural Drafter,Engineering & Architecture,repair,fabricating,engineering,industry
+Mechanical Drafter,Engineering & Architecture,repair,electrical,engineering,keyword
+Electrical Engineering Technician,Engineering & Architecture,electrical,repair,engineering,keyword
+Civil Engineering Technician,Engineering & Architecture,repair,electrical,engineering,keyword
+Geotechnical Engineer,Engineering & Architecture,repair,fabricating,engineering,industry
+Petroleum Engineer,Engineering & Architecture,repair,fabricating,engineering,industry
+Nuclear Engineer,Engineering & Architecture,repair,fabricating,engineering,industry
+Marine Engineer,Engineering & Architecture,repair,fabricating,engineering,industry
+Transportation Engineer,Engineering & Architecture,repair,fabricating,engineering,industry
+Safety Engineer,Engineering & Architecture,repair,fabricating,engineering,industry
+Biologist,Science & Environment,xenobiology,research,science,keyword
+Chemist,Science & Environment,chemistry,research,science,keyword
+Physicist,Science & Environment,research,chemistry,science,industry
+Microbiologist,Science & Environment,xenobiology,research,science,keyword
+Environmental Scientist,Science & Environment,research,chemistry,science,industry
+Geologist,Science & Environment,geology,research,science,keyword
+Meteorologist,Science & Environment,research,chemistry,science,industry
+Hydrologist,Science & Environment,research,chemistry,science,industry
+Ecologist,Science & Environment,xenobiology,research,science,keyword
+Conservation Scientist,Science & Environment,research,chemistry,science,industry
+Wildlife Biologist,Science & Environment,xenobiology,research,science,keyword
+Zoologist,Science & Environment,animal_care,breeding,husbandry,keyword
+Botanist,Science & Environment,botany,animal_care,agriculture,keyword
+Marine Biologist,Science & Environment,xenobiology,research,science,keyword
+Astronomer,Science & Environment,astrogation,research,helm,keyword
+Archaeologist,Science & Environment,research,chemistry,science,industry
+Anthropologist,Science & Environment,research,chemistry,science,industry
+Laboratory Technician,Science & Environment,repair,electrical,engineering,keyword
+Environmental Health Specialist,Science & Environment,research,chemistry,science,industry
+Forester,Science & Environment,research,chemistry,science,industry
+Graphic Designer,"Arts, Design & Media",arts,comms,culture,keyword
+Illustrator,"Arts, Design & Media",arts,comms,culture,industry
+Photographer,"Arts, Design & Media",arts,comms,culture,keyword
+Videographer,"Arts, Design & Media",arts,comms,culture,industry
+Video Editor,"Arts, Design & Media",arts,comms,culture,industry
+Animator,"Arts, Design & Media",arts,comms,culture,industry
+Fashion Designer,"Arts, Design & Media",arts,comms,culture,keyword
+Interior Designer,"Arts, Design & Media",arts,comms,culture,keyword
+Industrial Designer,"Arts, Design & Media",arts,comms,culture,keyword
+Art Director,"Arts, Design & Media",leadership,logistics,command,keyword
+Copywriter,"Arts, Design & Media",arts,comms,culture,keyword
+Journalist,"Arts, Design & Media",arts,comms,culture,industry
+News Editor,"Arts, Design & Media",arts,comms,culture,industry
+Public Relations Specialist,"Arts, Design & Media",arts,comms,culture,industry
+Social Media Manager,"Arts, Design & Media",leadership,logistics,command,keyword
+Content Creator,"Arts, Design & Media",arts,comms,culture,industry
+Broadcast Producer,"Arts, Design & Media",arts,comms,culture,industry
+Radio Host,"Arts, Design & Media",arts,comms,culture,industry
+Audio Engineer,"Arts, Design & Media",arts,comms,culture,industry
+Sound Designer,"Arts, Design & Media",arts,comms,culture,keyword
+Musician,"Entertainment, Sports & Recreation",arts,comms,culture,keyword
+Singer,"Entertainment, Sports & Recreation",arts,survival,culture,industry
+Actor,"Entertainment, Sports & Recreation",arts,comms,culture,keyword
+Dancer,"Entertainment, Sports & Recreation",arts,survival,culture,industry
+Choreographer,"Entertainment, Sports & Recreation",arts,survival,culture,industry
+Film Director,"Entertainment, Sports & Recreation",leadership,logistics,command,keyword
+Film Producer,"Entertainment, Sports & Recreation",arts,survival,culture,industry
+Stage Manager,"Entertainment, Sports & Recreation",leadership,logistics,command,keyword
+Camera Operator,"Entertainment, Sports & Recreation",arts,survival,culture,industry
+Lighting Technician,"Entertainment, Sports & Recreation",repair,electrical,engineering,keyword
+Professional Athlete,"Entertainment, Sports & Recreation",arts,survival,culture,industry
+Sports Coach,"Entertainment, Sports & Recreation",arts,survival,culture,industry
+Personal Trainer,"Entertainment, Sports & Recreation",arts,survival,culture,industry
+Fitness Instructor,"Entertainment, Sports & Recreation",teaching,research,education,keyword
+Athletic Trainer,"Entertainment, Sports & Recreation",arts,survival,culture,industry
+Recreation Director,"Entertainment, Sports & Recreation",leadership,logistics,command,keyword
+Tour Guide,"Entertainment, Sports & Recreation",arts,survival,culture,industry
+Event Planner,"Entertainment, Sports & Recreation",arts,survival,culture,industry
+Disc Jockey,"Entertainment, Sports & Recreation",arts,survival,culture,industry
+Game Designer,"Entertainment, Sports & Recreation",arts,comms,culture,keyword
+Hair Stylist,Personal Care & Hospitality,counsel,cooking,culture,industry
+Barber,Personal Care & Hospitality,counsel,cooking,culture,industry
+Cosmetologist,Personal Care & Hospitality,counsel,cooking,culture,industry
+Nail Technician,Personal Care & Hospitality,repair,electrical,engineering,keyword
+Esthetician,Personal Care & Hospitality,counsel,cooking,culture,industry
+Massage Therapist,Personal Care & Hospitality,counsel,diplomacy,culture,keyword
+Makeup Artist,Personal Care & Hospitality,arts,comms,culture,keyword
+Tattoo Artist,Personal Care & Hospitality,arts,comms,culture,keyword
+Hotel Front Desk Clerk,Personal Care & Hospitality,counsel,cooking,culture,industry
+Hotel Manager,Personal Care & Hospitality,leadership,logistics,command,keyword
+Housekeeper,Personal Care & Hospitality,counsel,cooking,culture,industry
+Janitor,Personal Care & Hospitality,counsel,cooking,culture,industry
+Laundry Worker,Personal Care & Hospitality,counsel,cooking,culture,industry
+Concierge,Personal Care & Hospitality,counsel,cooking,culture,industry
+Valet Attendant,Personal Care & Hospitality,counsel,cooking,culture,industry
+Childcare Worker,Personal Care & Hospitality,childcare,teaching,education,keyword
+Nanny,Personal Care & Hospitality,childcare,teaching,education,keyword
+Funeral Director,Personal Care & Hospitality,leadership,logistics,command,keyword
+Wedding Planner,Personal Care & Hospitality,counsel,cooking,culture,industry
+Laundry and Dry Cleaning Operator,Personal Care & Hospitality,counsel,cooking,culture,industry
+Farmer,"Agriculture, Animals & Outdoors",botany,animal_care,agriculture,keyword
+Farmworker,"Agriculture, Animals & Outdoors",botany,animal_care,agriculture,keyword
+Rancher,"Agriculture, Animals & Outdoors",botany,animal_care,agriculture,industry
+Agricultural Equipment Operator,"Agriculture, Animals & Outdoors",botany,animal_care,agriculture,keyword
+Agronomist,"Agriculture, Animals & Outdoors",botany,animal_care,agriculture,industry
+Agricultural Inspector,"Agriculture, Animals & Outdoors",botany,animal_care,agriculture,keyword
+Gardener,"Agriculture, Animals & Outdoors",botany,animal_care,agriculture,keyword
+Landscaper,"Agriculture, Animals & Outdoors",botany,animal_care,agriculture,keyword
+Groundskeeper,"Agriculture, Animals & Outdoors",botany,animal_care,agriculture,industry
+Arborist,"Agriculture, Animals & Outdoors",botany,animal_care,agriculture,industry
+Veterinarian,"Agriculture, Animals & Outdoors",animal_care,breeding,husbandry,keyword
+Veterinary Technician,"Agriculture, Animals & Outdoors",animal_care,breeding,husbandry,keyword
+Animal Groomer,"Agriculture, Animals & Outdoors",animal_care,breeding,husbandry,keyword
+Pet Sitter,"Agriculture, Animals & Outdoors",botany,animal_care,agriculture,industry
+Dog Trainer,"Agriculture, Animals & Outdoors",botany,animal_care,agriculture,industry
+Animal Shelter Worker,"Agriculture, Animals & Outdoors",animal_care,breeding,husbandry,keyword
+Fisher,"Agriculture, Animals & Outdoors",eva,aquaculture,eva,keyword
+Fish Farm Worker,"Agriculture, Animals & Outdoors",botany,animal_care,agriculture,keyword
+Logging Equipment Operator,"Agriculture, Animals & Outdoors",botany,animal_care,agriculture,industry
+Greenhouse Worker,"Agriculture, Animals & Outdoors",botany,animal_care,agriculture,industry
+Marketing Manager,"Marketing, Communications & Nonprofit",leadership,logistics,command,keyword
+Digital Marketing Specialist,"Marketing, Communications & Nonprofit",comms,diplomacy,comms,industry
+SEO Specialist,"Marketing, Communications & Nonprofit",comms,diplomacy,comms,industry
+Advertising Account Manager,"Marketing, Communications & Nonprofit",leadership,logistics,command,keyword
+Media Buyer,"Marketing, Communications & Nonprofit",comms,diplomacy,comms,industry
+Brand Manager,"Marketing, Communications & Nonprofit",leadership,logistics,command,keyword
+Fundraiser,"Marketing, Communications & Nonprofit",comms,diplomacy,comms,industry
+Grant Writer,"Marketing, Communications & Nonprofit",arts,comms,culture,keyword
+Nonprofit Program Director,"Marketing, Communications & Nonprofit",electrical,comms,engineering,keyword
+Volunteer Coordinator,"Marketing, Communications & Nonprofit",comms,diplomacy,comms,industry
+Communications Director,"Marketing, Communications & Nonprofit",leadership,logistics,command,keyword
+Publicist,"Marketing, Communications & Nonprofit",comms,diplomacy,comms,industry
+Email Marketing Specialist,"Marketing, Communications & Nonprofit",comms,diplomacy,comms,industry
+Event Marketing Specialist,"Marketing, Communications & Nonprofit",comms,diplomacy,comms,industry
+Campaign Manager,"Marketing, Communications & Nonprofit",leadership,logistics,command,keyword
+Community Manager,"Marketing, Communications & Nonprofit",leadership,logistics,command,keyword
+Advertising Sales Representative,"Marketing, Communications & Nonprofit",comms,diplomacy,comms,industry
+Market Development Specialist,"Marketing, Communications & Nonprofit",comms,diplomacy,comms,industry
+Public Relations Manager,"Marketing, Communications & Nonprofit",leadership,logistics,command,keyword
+Technical Writer,"Marketing, Communications & Nonprofit",arts,comms,culture,keyword

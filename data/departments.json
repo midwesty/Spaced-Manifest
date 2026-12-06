@@ -1,0 +1,87 @@
+[
+ {
+  "id": "command",
+  "label": "Command",
+  "homeRoom": "bridge"
+ },
+ {
+  "id": "helm",
+  "label": "Helm & Navigation",
+  "homeRoom": "bridge"
+ },
+ {
+  "id": "flight",
+  "label": "Flight",
+  "homeRoom": "hangar"
+ },
+ {
+  "id": "engineering",
+  "label": "Engineering",
+  "homeRoom": "reactor"
+ },
+ {
+  "id": "life_support",
+  "label": "Life Support",
+  "homeRoom": "air_scrubber"
+ },
+ {
+  "id": "agriculture",
+  "label": "Agriculture",
+  "homeRoom": "hydroponics"
+ },
+ {
+  "id": "husbandry",
+  "label": "Husbandry",
+  "homeRoom": "husbandry"
+ },
+ {
+  "id": "medical",
+  "label": "Medical",
+  "homeRoom": "medbay"
+ },
+ {
+  "id": "science",
+  "label": "Science",
+  "homeRoom": "lab"
+ },
+ {
+  "id": "fabrication",
+  "label": "Fabrication",
+  "homeRoom": "fabricator"
+ },
+ {
+  "id": "logistics",
+  "label": "Logistics",
+  "homeRoom": "quartermaster"
+ },
+ {
+  "id": "galley",
+  "label": "Galley",
+  "homeRoom": "galley"
+ },
+ {
+  "id": "security",
+  "label": "Security",
+  "homeRoom": "brig"
+ },
+ {
+  "id": "education",
+  "label": "Education",
+  "homeRoom": "schoolroom"
+ },
+ {
+  "id": "comms",
+  "label": "Comms",
+  "homeRoom": "comms"
+ },
+ {
+  "id": "eva",
+  "label": "EVA & Mining",
+  "homeRoom": "mining_bay"
+ },
+ {
+  "id": "culture",
+  "label": "Culture & Faith",
+  "homeRoom": "chapel"
+ }
+]

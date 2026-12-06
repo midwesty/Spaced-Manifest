@@ -1,0 +1,98 @@
+"""Cross-checks every Phase 0 data file. Run: python3 tools/validate.py data
+Exits non-zero on any error so it can run before every commit."""
+import json, csv, os, sys
+D = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'data')
+err, warn = [], []
+J = lambda n: json.load(open(os.path.join(D, n), encoding='utf-8'))
+C = lambda n: list(csv.DictReader(open(os.path.join(D, n), encoding='utf-8')))
+def uniq(items, key, label):
+    seen = set()
+    for x in items:
+        if x[key] in seen: err.append(f'{label}: duplicate id {x[key]}')
+        seen.add(x[key])
+    return seen
+
+stats = uniq(J('stats.json'), 'id', 'stats')
+depts = uniq(J('departments.json'), 'id', 'departments')
+skills = J('skills.json'); skill_ids = uniq(skills, 'id', 'skills')
+rooms = J('rooms.json'); room_ids = uniq(rooms, 'id', 'rooms')
+SPECIAL = {'anywhere', 'quarters_other', 'colony'}
+res_ids = uniq(J('resources.json'), 'id', 'resources')
+for d in J('departments.json'):
+    if d['homeRoom'] not in room_ids: err.append(f"department {d['id']}: home room {d['homeRoom']} missing")
+for s in skills:
+    if s['dept'] not in depts: err.append(f"skill {s['id']}: dept {s['dept']} missing")
+    for k in ('stat', 'stat2'):
+        if s[k] not in stats: err.append(f"skill {s['id']}: stat {s[k]} missing")
+for r in rooms:
+    if r['dept'] not in depts: err.append(f"room {r['id']}: dept missing")
+    for k in r['cost']:
+        if k not in res_ids: err.append(f"room {r['id']}: cost resource {k} missing")
+duties = J('duties.json'); uniq(duties, 'id', 'duties')
+for x in duties:
+    if x['dept'] not in depts: err.append(f"duty {x['id']}: dept missing")
+    if x['room'] not in room_ids | SPECIAL: err.append(f"duty {x['id']}: room {x['room']} missing")
+    if x['skill'] not in skill_ids: err.append(f"duty {x['id']}: skill {x['skill']} missing")
+for x in J('ship_leisure.json'):
+    if x['room'] not in room_ids | SPECIAL: err.append(f"leisure {x['id']}: room {x['room']} missing")
+for m in J('missions.json'):
+    if m['dept'] not in depts: err.append(f"mission {m['id']}: dept missing")
+    for s in m['skills']:
+        if s not in skill_ids: err.append(f"mission {m['id']}: skill {s} missing")
+    if m['minTeam'] > m['maxTeam']: err.append(f"mission {m['id']}: team size")
+
+ex = J('exposures.json'); ex_ids = uniq(ex['types'], 'id', 'exposures')
+zones = [z['id'] for z in ex['zones']]
+if len(ex_ids) != 10: err.append(f'exposures: expected 10 types, got {len(ex_ids)}')
+names = {}
+for t in ex['types']:
+    for z in zones:
+        line = t['mutations'].get(z)
+        if not line or len(line) != 3: err.append(f"exposure {t['id']}: zone {z} needs 3 tiers"); continue
+        for m in line:
+            key = m['name'].lower()
+            if key in names: warn.append(f"mutation name '{m['name']}' used by {names[key]} and {t['id']}:{z}")
+            names[key] = f"{t['id']}:{z}"
+for c in J('colony_culture.json'):
+    if c['exposure'] not in ex_ids: err.append(f"culture: exposure {c['exposure']} missing")
+for b in J('planets.json')['biomes']:
+    if b['exposure'] and b['exposure'] not in ex_ids: err.append(f"biome {b['id']}: exposure missing")
+    for k in b['resources']:
+        if k not in res_ids: err.append(f"biome {b['id']}: resource {k} missing")
+
+DEC = {'keep', 'reskin', 'cut', 'colony', 'review'}
+tri = C('activities_triage.csv'); uniq([dict(r, k=r['source']+':'+r['id']) for r in tri], 'k', 'triage')
+for r in tri:
+    if r['decision'] not in DEC: err.append(f"triage {r['id']}: bad decision {r['decision']}")
+    if r['decision'] != 'cut' and r['room'] not in room_ids | SPECIAL: err.append(f"triage {r['id']}: room {r['room']} missing")
+    if r['colony_tag'] and r['colony_tag'] not in ex_ids | {'any'}: err.append(f"triage {r['id']}: colony tag {r['colony_tag']}")
+for r in C('activity_pool_triage.csv'):
+    if r['decision'] not in DEC: err.append(f"pool {r['id']}: bad decision")
+for r in C('jobs_to_departments.csv'):
+    for k in ('skill1', 'skill2'):
+        if r[k] not in skill_ids: err.append(f"job {r['job']}: skill {r[k]} missing")
+
+man = J('manifest_v01.json')['sleepers']; ids = uniq(man, 'id', 'manifest')
+pods = uniq([{'id': p['pod']} for p in man], 'id', 'pods')
+for p in man:
+    if set(p['stats']) != stats: err.append(f"{p['id']}: stats incomplete")
+    if any(not 1 <= v <= 6 for v in p['stats'].values()): err.append(f"{p['id']}: stat out of range")
+    for s in p['skills']:
+        if s not in skill_ids: err.append(f"{p['id']}: skill {s} missing")
+    if p['dept'] not in depts: err.append(f"{p['id']}: dept missing")
+    if p['ageAtSleep'] < 18: err.append(f"{p['id']}: under 18 (manifest is adults only)")
+    for z in p['exposure'].get('hollow', {}):
+        if z not in zones: err.append(f"{p['id']}: zone {z} missing")
+    for f in p['family']:
+        if f['id'] not in ids: err.append(f"{p['id']}: family {f['id']} missing")
+        back = next((x for x in man if x['id'] == f['id']), None)
+        if back and not any(g['id'] == p['id'] for g in back['family']): err.append(f"{p['id']}: family link not mirrored")
+        if f['rel'] == 'parent' and back and p['ageAtSleep'] - back['ageAtSleep'] < 18: err.append(f"{p['id']}: parent too young")
+covered = {s for p in man for s, v in p['skills'].items() if v >= 3}
+for need in ('cryo_tech', 'medicine', 'repair', 'life_systems', 'botany', 'piloting', 'cooking', 'reactor_ops'):
+    if need not in covered: err.append(f'manifest: nobody skilled (3+) in {need}; first-act puzzle breaks')
+
+print(f'checked {len(os.listdir(D))} files in {D}')
+for w in warn: print('WARN ', w)
+for e in err: print('ERROR', e)
+print('OK' if not err else f'{len(err)} errors'); sys.exit(1 if err else 0)

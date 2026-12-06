@@ -1,0 +1,32 @@
+[
+ {
+  "id": "might",
+  "label": "Might",
+  "about": "strength, heavy labor"
+ },
+ {
+  "id": "agility",
+  "label": "Agility",
+  "about": "speed, balance, piloting hands"
+ },
+ {
+  "id": "wit",
+  "label": "Wit",
+  "about": "reasoning, research, navigation"
+ },
+ {
+  "id": "grit",
+  "label": "Grit",
+  "about": "toughness, endurance, hazard resistance"
+ },
+ {
+  "id": "tech",
+  "label": "Tech",
+  "about": "machines, repair, systems"
+ },
+ {
+  "id": "presence",
+  "label": "Presence",
+  "about": "leadership, persuasion, care"
+ }
+]

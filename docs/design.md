@@ -1,0 +1,76 @@
+# SPACED: Manifest — design decisions (Phase 0)
+
+Decided in the scoping chat, Dec 2026. Numbers are first-pass tuning values.
+
+## Pitch
+You carry humanity to the stars, and the stars change it.
+
+**Ship:** *The Virgin Gale*. **AI:** CAM. **Title:** SPACED: Manifest (working).
+
+## Player and the AI
+- You play a **line of captains**. The first captain is the first sleeper woken.
+- The **ship's AI is the constant character** across generations. It isn't evil; it's conflicted. Its mandate (deliver a colony) sometimes conflicts with the crew's wellbeing.
+- **Trust** (0–100) gates information: mission odds, personnel files, how well the AI runs the ship while you're away. See `game_config.json > aiTrust`.
+- **Succession:** the captain names an heir. If not, the AI picks one (whoever best serves its mandate). The council can challenge an AI-picked heir. Captain's logs in the AI's voice double as recaps.
+- Tone: serious.
+
+## Core loops
+1. **The manifest.** ~300 named sleepers with stats, skills, Earth professions, traits, backstories, secrets. Waking costs resources and has dependencies (med bay for revival sickness, hangar before a pilot is useful). Pods slowly fail. Batch waking comes later.
+2. **Ship building.** Rooms on a deck grid. One layout drives three views: side cutaway of the whole ship, a top-down dollhouse floor plan per deck, and an optional first-person walk.
+3. **Missions.** Real-time dispatch with prep and dice odds. Prep spending, specialists who reveal hidden odds, fuel and wear costs (from Mat's old trade game).
+4. **Xenobiology.** Collect species, study them in labs, unlock materials, medicine and foods, domesticate, breed, run mutation experiments.
+5. **Colonies.** Managed from the ship or in person; being in orbit gives bonuses. Colonies drift culturally and biologically. They can go independent and become factions.
+6. **Generational stories.** The Humanaquarium people sim runs off-duty life: romance, grudges, kids, faith, factions.
+
+## Duty vs. off-duty
+- **On duty, the player decides:** shifts, stations, missions.
+- **Off duty, the people sim takes over** (Humanaquarium engine, copied into this game, never changing Humanaquarium itself).
+- **Off-role assignments:** anyone can do anything. Penalty is based on stats, related departments get half penalty, people learn by doing, morale drops for people stuck outside their calling, dangerous duties warn first.
+
+## Exposure (radiation)
+- 10 types, 5 body zones (head, torso, arms, legs, internal), 3 tiers each: 150 mutations. Names are placeholders.
+- **Stacking by zone.** Environment hits the whole body (reduced by shielding). Gear hits only the zone it touches. Food hits internal. Long voyages and some duties add exposure too.
+- One mutation line per zone (the highest type wins). Tolerances from all types stack. Hybrids at 60+ in two types (future content).
+- **Shield or adapt** is the core management tension.
+- **Inheritance:** children carry 30% of parents' exposure as predisposition; tier-3 traits can be born-with. A colony that shares the same mutations for 3 generations becomes a new species, and the player names it.
+- Every sleeper already carries some **Hollow** from centuries in deep space (plot hook).
+- Industrial was reworked into **Magnetic**. Gravity is a planet trait, not an exposure.
+
+## Substances
+Vaping replaces smoking aboard. Alcohol (ship hooch) and drugs (stims, lab-made, smuggled, alien) stay in. The full addiction system carries over. The council sets each one as legal, rationed or banned.
+
+## Time
+- Two clocks, like Humanaquarium: calendar and aging. About 2 real minutes per game day at 1x; speeds 1/2/4/8.
+- Travel: planet hops take days, a neighboring star 2–4 weeks (30–45 real minutes at 1x), the far edge of the cluster takes months.
+- **Great crossings** between clusters are the rare generational jumps: sleep through them or live through them.
+- The generations already passed before the game starts. You wake as the ship arrives in its first cluster.
+
+## While the player is away
+The clock keeps running, capped at about 12 hours of catch-up. In the default safe mode the AI keeps people alive (rations, slows down, returns people to cryo). "While you were away" report. Hardcore and pause-when-closed modes are options.
+
+## Failure
+Game over only if the ship is destroyed, or no awake crew and no living sleepers remain. Everything else is a setback that creates content. Rolling autosaves, export/import, optional single-save hardcore mode.
+
+## Colonies and ship presence
+Manage any colony remotely. In orbit you get the full people-sim view, morale, faster building and instant supplies. Away means message delays, supply runs, and growing independence pressure. Colonies can start with Earthians or already-mutated crew (fire people on a water world). Every variable blends into cultures, religions and powers. Each exposure type has culture seeds (`colony_culture.json`).
+
+## Planets
+Seeded generation with hand-made anchor planets in the first cluster. No system has everything. Four scan levels reveal biome → resources → species. Exploring is how you solve supply problems; trade routes between colonies follow from that.
+
+## Art
+Cel-shaded 3D with ink outlines and three-tone lighting (the Farm Buddy approach), skewed gritty: rust and olive industrial hulls, amber running lights, cold space, painted gas giants. '70s sci-fi paperback-cover palette. The helm viewport is the showpiece.
+
+## Platform
+Browser for the whole core game (management, dispatch, cutaway, star map, planets, walkable ship). Action combat (dogfights, shooter missions) is out of scope. If it's ever wanted, that's a Godot conversation.
+
+## Accessibility (standing requirement)
+Everything shown in 3D is also available as readable lists for screen readers. Shape plus color on every icon. Captions for the AI's voice. Reduced-motion option. No reflex timing. The walk view is optional. Phone and desktop.
+
+## Engineering rules (from Humanaquarium lessons)
+Admin sheets, save export/import, a test harness and a validator from day one. Saves go in the browser's larger database (IndexedDB), not basic local storage. The simulation runs in a background thread (web worker) and fast-forwards deterministically. Same seed, same ship.
+
+## Roadmap
+- **Phase 0 (this):** data and design.
+- **v0.1 waking loop (2D):** cryo bay, med bay, 3–5 rooms, 30-sleeper manifest, AI opening + trust, one mission type, per-person resources, off-role penalty, saves, admin, harness.
+- **In parallel:** an art proof of the cel-shaded ship and helm viewport.
+- Then: travel and star map → colonies and exposure → fleet and trade → walkable ship.

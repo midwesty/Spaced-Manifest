@@ -1,0 +1,112 @@
+[
+ {
+  "exposure": "volcanic",
+  "activities": [
+   "Soaking in the thermal baths",
+   "Ash farming",
+   "Forging by hand",
+   "Telling fire stories"
+  ],
+  "ritual": "The forge festival",
+  "beliefSeed": "The world tests you; heat proves you."
+ },
+ {
+  "exposure": "fungal",
+  "activities": [
+   "Tending the spore gardens",
+   "Mushroom foraging",
+   "Sharing spores with a newborn",
+   "Composting the dead"
+  ],
+  "ritual": "The Bloom: a festival when spores release",
+  "beliefSeed": "Everything returns to the mycelium."
+ },
+ {
+  "exposure": "magnetic",
+  "activities": [
+   "Ore prospecting",
+   "Compass-free wayfinding contests",
+   "Tuning lodestones",
+   "Hull-climbing"
+  ],
+  "ritual": "The Storm Watch, during magnetic storms",
+  "beliefSeed": "Iron remembers."
+ },
+ {
+  "exposure": "abyssal",
+  "activities": [
+   "Free-diving",
+   "Kelp harvesting",
+   "Night swimming with the glow-squid",
+   "Pressure-singing"
+  ],
+  "ritual": "The Descent: a coming-of-age dive",
+  "beliefSeed": "The deep keeps what the surface forgets."
+ },
+ {
+  "exposure": "cryonic",
+  "activities": [
+   "Ice carving",
+   "Long sleeps through storms",
+   "Ice fishing",
+   "Frost-reading"
+  ],
+  "ritual": "The Long Night, a winter hibernation together",
+  "beliefSeed": "Patience outlasts everything."
+ },
+ {
+  "exposure": "corrosive",
+  "activities": [
+   "Brewing chemicals",
+   "Scavenging wrecks",
+   "Etching art into metal",
+   "Testing the air"
+  ],
+  "ritual": "The Cleansing, a ritual burn of old belongings",
+  "beliefSeed": "Nothing lasts, so make it count."
+ },
+ {
+  "exposure": "bioelectric",
+  "activities": [
+   "Storm watching",
+   "Charge-sharing circles",
+   "Tinkering with salvaged electronics",
+   "Lightning races"
+  ],
+  "ritual": "The Strike: celebrating the first storm",
+  "beliefSeed": "We are the current."
+ },
+ {
+  "exposure": "hollow",
+  "activities": [
+   "Silent meditation",
+   "Stargazing without suits",
+   "Zero-g dancing",
+   "Listening to the void"
+  ],
+  "ritual": "The Quiet, a day without speaking",
+  "beliefSeed": "We came from the dark and we carry it."
+ },
+ {
+  "exposure": "glassform",
+  "activities": [
+   "Crystal tuning",
+   "Prism painting",
+   "Chime music",
+   "Polishing each other's growths"
+  ],
+  "ritual": "The Resonance: a crystal concert",
+  "beliefSeed": "Light passes through us."
+ },
+ {
+  "exposure": "parasitic",
+  "activities": [
+   "Feeding the symbiotes",
+   "Host pairing",
+   "Swarm-listening",
+   "Sharing thoughts"
+  ],
+  "ritual": "The Joining, when a new host accepts a symbiote",
+  "beliefSeed": "No one is ever alone."
+ }
+]

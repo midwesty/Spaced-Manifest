@@ -1,0 +1,124 @@
+[
+ {
+  "id": "air",
+  "label": "Air",
+  "category": "life",
+  "sources": "life support, plants",
+  "uses": "everyone, always",
+  "perPersonPerDay": 1.0
+ },
+ {
+  "id": "water",
+  "label": "Water",
+  "category": "life",
+  "sources": "reclaimer, ice, ocean worlds",
+  "uses": "drinking, hygiene, crops",
+  "perPersonPerDay": 3.0
+ },
+ {
+  "id": "food",
+  "label": "Food",
+  "category": "life",
+  "sources": "hydroponics, aquaculture, husbandry, missions",
+  "uses": "meals",
+  "perPersonPerDay": 1.0
+ },
+ {
+  "id": "power",
+  "label": "Power",
+  "category": "ship",
+  "sources": "reactor, storage, bioelectric worlds",
+  "uses": "every room"
+ },
+ {
+  "id": "fuel",
+  "label": "Fuel",
+  "category": "ship",
+  "sources": "gas giants, fuel ices (cryonic)",
+  "uses": "reactor, travel, shuttles"
+ },
+ {
+  "id": "metals",
+  "label": "Metals",
+  "category": "material",
+  "sources": "asteroids, magnetic & volcanic worlds",
+  "uses": "building, parts"
+ },
+ {
+  "id": "ice",
+  "label": "Ice & volatiles",
+  "category": "material",
+  "sources": "comets, cryonic worlds",
+  "uses": "water, fuel, coolant"
+ },
+ {
+  "id": "silicates",
+  "label": "Silicates",
+  "category": "material",
+  "sources": "rocky worlds, glassform",
+  "uses": "glass, optics, building"
+ },
+ {
+  "id": "organics",
+  "label": "Organics",
+  "category": "material",
+  "sources": "fungal & abyssal worlds, compost",
+  "uses": "crops, fabric, medicine"
+ },
+ {
+  "id": "chemicals",
+  "label": "Chemicals",
+  "category": "material",
+  "sources": "corrosive & volcanic worlds",
+  "uses": "medicine, fuel catalysts"
+ },
+ {
+  "id": "crystals",
+  "label": "Crystals",
+  "category": "rare",
+  "sources": "glassform worlds",
+  "uses": "optics, AI upgrades, training sim"
+ },
+ {
+  "id": "exotics",
+  "label": "Exotics",
+  "category": "rare",
+  "sources": "hollow relics, parasitic samples, xeno research",
+  "uses": "advanced tech, mutation lab"
+ },
+ {
+  "id": "parts",
+  "label": "Spare parts",
+  "category": "made",
+  "sources": "fabricator, salvage",
+  "uses": "repairs, upgrades; everything wears out"
+ },
+ {
+  "id": "medicine",
+  "label": "Medicine",
+  "category": "made",
+  "sources": "med bay, xeno lab",
+  "uses": "injuries, illness, exposure treatment"
+ },
+ {
+  "id": "research",
+  "label": "Research",
+  "category": "knowledge",
+  "sources": "labs, surveys, specimens",
+  "uses": "unlocks"
+ },
+ {
+  "id": "specimens",
+  "label": "Specimens",
+  "category": "knowledge",
+  "sources": "capture missions",
+  "uses": "xeno lab study, husbandry"
+ },
+ {
+  "id": "credits",
+  "label": "Ration credits",
+  "category": "social",
+  "sources": "issued by command",
+  "uses": "the crew's internal economy (Humanaquarium money system)"
+ }
+]
