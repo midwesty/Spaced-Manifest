@@ -1,24 +1,96 @@
 {
- "version": "0.1.0",
+ "version": "0.2.0",
  "ship": "The Virgin Gale",
  "ai": "CAM",
  "opening": [
-  {"who": "", "text": "Cold. A hiss of gas. Light through frosted glass."},
-  {"who": "", "text": "Pod A-0-00 unseals. Your lungs remember how to work, slowly."},
-  {"who": "CAM", "text": "Easy. Your body has been asleep for a very long time. Don't try to stand yet."},
-  {"who": "CAM", "text": "I am CAM, the mind of The Virgin Gale. I chose to wake you first."},
-  {"who": "CAM", "text": "We have arrived at the edge of a star cluster. The voyage is over. The work is not."},
-  {"who": "CAM", "text": "Three hundred sleepers are still in their pods. Some of those pods are failing."},
-  {"who": "CAM", "text": "I cannot wake them alone, and I should not decide alone who wakes. That is a captain's job."},
-  {"who": "CAM", "text": "Your own records were damaged in the long dark. Tell me who you are."}
+  {
+   "who": "",
+   "text": "The Virgin Gale. Centuries out from the last human world.",
+   "scene": "space"
+  },
+  {
+   "who": "",
+   "text": "Ahead, a cluster of young stars. Behind, nothing at all.",
+   "scene": "approach"
+  },
+  {
+   "who": "",
+   "text": "Deep inside, in rows of frosted glass, three hundred people sleep.",
+   "scene": "cryo"
+  },
+  {
+   "who": "",
+   "text": "Cold. A hiss of gas. Light through frosted glass.",
+   "scene": "pod"
+  },
+  {
+   "who": "",
+   "text": "Pod A-0-00 unseals. Your lungs remember how to work, slowly.",
+   "scene": "podopen",
+   "sound": "pod_open"
+  },
+  {
+   "who": "CAM",
+   "text": "Easy. Your body has been asleep for a very long time. Don't try to stand yet.",
+   "scene": "cam"
+  },
+  {
+   "who": "CAM",
+   "text": "I am CAM, the mind of The Virgin Gale. I chose to wake you first.",
+   "scene": "cam"
+  },
+  {
+   "who": "CAM",
+   "text": "We have arrived at the edge of a star cluster. The voyage is over. The work is not.",
+   "scene": "approach"
+  },
+  {
+   "who": "CAM",
+   "text": "Three hundred sleepers are still in their pods. Some of those pods are failing.",
+   "scene": "cryo"
+  },
+  {
+   "who": "CAM",
+   "text": "I cannot wake them alone, and I should not decide alone who wakes. That is a captain's job.",
+   "scene": "cam"
+  },
+  {
+   "who": "CAM",
+   "text": "Your own records were damaged in the long dark. Tell me who you are.",
+   "scene": "cam"
+  }
  ],
  "briefing": [
-  {"who": "CAM", "text": "Welcome back, Captain {name}."},
-  {"who": "CAM", "text": "Every person you wake needs air, water and food every day. Our stores are thin."},
-  {"who": "CAM", "text": "Pod A-1-10 is failing fastest. Someone with reactor training sleeps in it."},
-  {"who": "CAM", "text": "We have no med bay. Revival without one is rough. A builder would help."},
-  {"who": "CAM", "text": "Open the Manifest to see the sleepers. I will suggest who to wake, if you want my advice."},
-  {"who": "CAM", "text": "Their files are partly corrupted. As we learn to trust each other, I can recover more."}
+  {
+   "who": "CAM",
+   "text": "Welcome back, Captain {name}.",
+   "scene": "cam"
+  },
+  {
+   "who": "CAM",
+   "text": "Every person you wake needs air, water and food every day. Our stores are thin.",
+   "scene": "cam"
+  },
+  {
+   "who": "CAM",
+   "text": "Pod A-1-10 is failing fastest. Someone with reactor training sleeps in it.",
+   "scene": "cam"
+  },
+  {
+   "who": "CAM",
+   "text": "We have no med bay. Revival without one is rough. A builder would help.",
+   "scene": "cam"
+  },
+  {
+   "who": "CAM",
+   "text": "Open the Manifest to see the sleepers. I will suggest who to wake, if you want my advice.",
+   "scene": "cam"
+  },
+  {
+   "who": "CAM",
+   "text": "Their files are partly corrupted. As we learn to trust each other, I can recover more.",
+   "scene": "cam"
+  }
  ],
  "events": {
   "woke": "{name} is awake. Revival will take a few days.",
@@ -37,17 +109,94 @@
   "offline": "While you were away: {summary}"
  },
  "backgrounds": [
-  {"id": "officer", "label": "Officer", "about": "Trained to lead. Starts with leadership and diplomacy.", "skills": {"leadership": 3, "diplomacy": 2}},
-  {"id": "pilot", "label": "Pilot", "about": "Flew cargo between worlds. Starts with piloting and navigation.", "skills": {"piloting": 3, "navigation": 2}},
-  {"id": "engineer", "label": "Engineer", "about": "Kept old ships flying. Starts with repair and electrical.", "skills": {"repair": 3, "electrical": 2}},
-  {"id": "medic", "label": "Medic", "about": "A field doctor. Starts with medicine and cryo tech.", "skills": {"medicine": 3, "cryo_tech": 2}},
-  {"id": "scientist", "label": "Scientist", "about": "A researcher. Starts with research and xenobiology.", "skills": {"research": 3, "xenobiology": 2}},
-  {"id": "quartermaster", "label": "Quartermaster", "about": "Ran supply depots. Starts with logistics and botany.", "skills": {"logistics": 3, "botany": 2}}
+  {
+   "id": "officer",
+   "label": "Officer",
+   "about": "Trained to lead. Starts with leadership and diplomacy.",
+   "skills": {
+    "leadership": 3,
+    "diplomacy": 2
+   }
+  },
+  {
+   "id": "pilot",
+   "label": "Pilot",
+   "about": "Flew cargo between worlds. Starts with piloting and navigation.",
+   "skills": {
+    "piloting": 3,
+    "navigation": 2
+   }
+  },
+  {
+   "id": "engineer",
+   "label": "Engineer",
+   "about": "Kept old ships flying. Starts with repair and electrical.",
+   "skills": {
+    "repair": 3,
+    "electrical": 2
+   }
+  },
+  {
+   "id": "medic",
+   "label": "Medic",
+   "about": "A field doctor. Starts with medicine and cryo tech.",
+   "skills": {
+    "medicine": 3,
+    "cryo_tech": 2
+   }
+  },
+  {
+   "id": "scientist",
+   "label": "Scientist",
+   "about": "A researcher. Starts with research and xenobiology.",
+   "skills": {
+    "research": 3,
+    "xenobiology": 2
+   }
+  },
+  {
+   "id": "quartermaster",
+   "label": "Quartermaster",
+   "about": "Ran supply depots. Starts with logistics and botany.",
+   "skills": {
+    "logistics": 3,
+    "botany": 2
+   }
+  }
  ],
  "looks": {
-  "skin": ["#f3d3b8", "#e0b08c", "#c98d63", "#a56a43", "#7c4a2d", "#4f2f1d"],
-  "hair": ["#1c1a17", "#4a3020", "#8a5a2b", "#c9a46a", "#d9d2c4", "#b5562b", "#4fc2b2"],
-  "hairStyle": ["buzz", "short", "long", "bun", "crest", "bald"],
-  "suit": ["#6e7a6a", "#b5562b", "#3d4a52", "#8a8f86", "#c98a2e", "#5b4a6e"]
+  "skin": [
+   "#f3d3b8",
+   "#e0b08c",
+   "#c98d63",
+   "#a56a43",
+   "#7c4a2d",
+   "#4f2f1d"
+  ],
+  "hair": [
+   "#1c1a17",
+   "#4a3020",
+   "#8a5a2b",
+   "#c9a46a",
+   "#d9d2c4",
+   "#b5562b",
+   "#4fc2b2"
+  ],
+  "hairStyle": [
+   "buzz",
+   "short",
+   "long",
+   "bun",
+   "crest",
+   "bald"
+  ],
+  "suit": [
+   "#6e7a6a",
+   "#b5562b",
+   "#3d4a52",
+   "#8a8f86",
+   "#c98a2e",
+   "#5b4a6e"
+  ]
  }
 }

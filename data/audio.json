@@ -1,0 +1,21 @@
+{
+ "note": "To use your own sound, put the file in assets/audio/ and write its path in 'file' (for example \"assets/audio/wake.mp3\"). Leave 'file' empty to use the built-in placeholder. 'volume' is 0 to 1.",
+ "sfx": {
+  "click":          {"file": "", "synth": "click",   "volume": 0.4, "about": "Tabs and small buttons"},
+  "confirm":        {"file": "", "synth": "confirm", "volume": 0.6, "about": "Confirming a choice"},
+  "wake":           {"file": "", "synth": "wake",    "volume": 0.7, "about": "Starting a revival"},
+  "revived":        {"file": "", "synth": "revived", "volume": 0.6, "about": "Someone is on their feet"},
+  "build":          {"file": "", "synth": "build",   "volume": 0.6, "about": "Construction finished"},
+  "alert":          {"file": "", "synth": "alert",   "volume": 0.6, "about": "Shortages, breakdowns"},
+  "cam":            {"file": "", "synth": "cam",     "volume": 0.5, "about": "CAM speaks"},
+  "mission_launch": {"file": "", "synth": "launch",  "volume": 0.7, "about": "A mission departs"},
+  "mission_back":   {"file": "", "synth": "back",    "volume": 0.6, "about": "A mission returns"},
+  "death":          {"file": "", "synth": "death",   "volume": 0.6, "about": "Someone dies"},
+  "pod_open":       {"file": "", "synth": "pod",     "volume": 0.8, "about": "Cryo pod unseals (opening)"}
+ },
+ "music": {
+  "opening": {"file": "", "synth": "drone",   "volume": 0.5, "about": "Opening cutscene and captain creator"},
+  "ship":    {"file": "", "synth": "ambient", "volume": 0.4, "about": "Main ship theme"}
+ },
+ "defaults": {"music": 0.6, "sfx": 0.8}
+}

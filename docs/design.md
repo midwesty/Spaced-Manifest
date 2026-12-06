@@ -68,6 +68,15 @@ Cel-shaded 3D with ink outlines and three-tone lighting (the Farm Buddy approach
 ## Platform
 Browser for the whole core game (management, dispatch, cutaway, star map, planets, walkable ship). Action combat (dogfights, shooter missions) is out of scope. If it's ever wanted, that's a Godot conversation.
 
+## Orientation (decided Dec 6)
+Portrait is the main way to play on a phone. Landscape is supported, with slimmer bars. Desktop gets a wider layout. Later, the 3D helm view and walking the ship will suggest turning the phone sideways, but never require it.
+
+## Production rules (v0.2)
+Every working room gives a small automatic output. Crew on duty multiply it, filling the room's staff slots at full strength and helping at 25% beyond them. A second room of the same type adds both automatic output and slots. Power storage banks spare power for shortfalls. The Ship status panel itemizes every gain and cost.
+
+## Sound and cutscenes
+Every sound effect and music track has a slot in `data/audio.json`. Empty slots play built-in placeholders made in code. Mat swaps in his own files in `assets/audio/`. Opening lines can name a scene and a sound; the scenes are placeholder art until the 3D art pass.
+
 ## Accessibility (standing requirement)
 Everything shown in 3D is also available as readable lists for screen readers. Shape plus color on every icon. Captions for the AI's voice. Reduced-motion option. No reflex timing. The walk view is optional. Phone and desktop.
 
@@ -77,6 +86,12 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 ## Roadmap
 - **Phase 0:** data and design. Done.
 - **v0.1 (built):** the waking loop. See `docs/build_log.md`.
+- **v0.2 (built):** stacking rooms, staff slots, power storage, ship status panel, assigning duties during revival, opening cutscene (placeholder), swappable sound and music, portrait tuning.
+- **v0.3:** art proof. Cel-shaded 3D ship, helm viewport, opening cutscene in 3D.
+- **v0.4:** star map, travel, planet scans.
+- **v0.5:** off-duty crew life on the Humanaquarium engine.
+- **v0.6:** exposure and xenobiology.
+- **Then:** colonies, fleet and trade, walking the ship.
 - **v0.1 waking loop (2D):** cryo bay, med bay, 3–5 rooms, 30-sleeper manifest, AI opening + trust, one mission type, per-person resources, off-role penalty, saves, admin, harness.
 - **In parallel:** an art proof of the cel-shaded ship and helm viewport.
 - Then: travel and star map → colonies and exposure → fleet and trade → walkable ship.

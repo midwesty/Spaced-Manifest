@@ -103,5 +103,33 @@ ok(SIM.build('medbay', 0, 0).length > 0, 'cannot build on top of the bridge');
 SIM.S.res.metals = 500; SIM.S.res.parts = 100;
 const cols = SIM.S.cols; ok(SIM.expandHull() === '' && SIM.S.cols === cols + 4, 'hull expands');
 
+// 9. v0.2: a second hydroponics bay adds food; staff slots; batteries; pre-assign while reviving; old saves load
+SIM = freshSim(); SIM.newGame(21);
+SIM.createCaptain({ first: 'Grow', background: 'quartermaster', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
+SIM.powerStep(true); ok(!SIM.S.power.short, 'the starting ship is not short on power');
+const food1 = SIM.flows().sum.food;
+SIM.S.res.metals = 999; SIM.S.res.parts = 999; SIM.S.act = 3;
+SIM.expandHull();
+const span = SIM.freeSpans(1).find(sp => sp.w >= 3);
+ok(SIM.build('hydroponics', 1, span.x) === '', 'build second hydroponics');
+SIM.S.rooms.forEach(r => { r.built = true; r.progress = 99; });
+ok(SIM.flows().sum.food > food1 + 1, 'a second hydroponics bay adds food');
+SIM.assign('CAPT', 'tend_crops');
+const one = SIM.shiftOutput('tend_crops');
+ok(SIM.slots('hydroponics') === 4, 'two bays give four crop slots');
+const pod = SIM.sleepers()[0]; SIM.S.res.food += 10; SIM.S.res.medicine += 10; SIM.wake(pod.id);
+ok(SIM.assign(pod.id, 'cook_meals') === '', 'can pre-assign a reviving sleeper');
+SIM.advance(1440 * 10);
+ok(SIM.S.people[pod.id].state === 'active' && SIM.S.people[pod.id].duty === 'cook_meals', 'pre-assigned duty starts after revival');
+const sp2 = SIM.freeSpans(2).find(sp => sp.w >= 2);
+ok(SIM.build('power_storage', 2, sp2.x) === '', 'build power storage');
+SIM.S.rooms.forEach(r => { r.built = true; });
+SIM.assign('CAPT', 'reactor_shift'); SIM.assign(pod.id, 'reactor_shift');
+SIM.advance(1440 * 2);
+ok(SIM.S.batteryCap === 30 && SIM.S.battery > 0, 'power storage charges from surplus');
+const old = JSON.parse(SIM.serialize()); delete old.battery; delete old.batteryCap; old.version = '0.1.0';
+SIM = freshSim(); SIM.load(old); SIM.advance(1440 * 3); sane(SIM.S);
+ok(SIM.S.version === SIM.VERSION, 'a v0.1 save loads and keeps running');
+
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

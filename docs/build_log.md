@@ -1,5 +1,19 @@
 # Build log
 
+## v0.2.0 — how the ship works (Dec 6, 2026)
+- Rooms stack: a second hydroponics bay, scrubber, reclaimer, reactor or aquaculture adds its automatic output.
+- Staff slots per room (from rooms.json). Extra people beyond the slots help at 25%.
+- Power storage works: banks up to 30 spare power per room and spends it during shortfalls.
+- Balance fix: the starting ship drew 28 power from a 20-power reactor, so it ran at 60% from day one. The reactor now makes 30 on its own.
+- Ship status panel (Ship tab): net food, water, air, power, fuel, research and parts per day, each itemized by source.
+- Room panels show automatic output, crew slots filled, what crew add, and what another room would give.
+- You can give a reviving sleeper a duty; it starts when they're on their feet.
+- Opening cutscene: 6 animated placeholder scenes (space, approach, cryo bay, pod, pod opening, CAM's lens) tied to the story lines, with captions and Skip.
+- Sound: 11 effects and 2 music tracks, each with a file slot in data/audio.json and a built-in placeholder. Volume sliders and mute in Settings.
+- Portrait-first layout tuned; slim bars in landscape; desktop tab bar no longer covers content; power shows correctly from the first minute.
+- Old v0.1 saves load and keep running.
+
+
 ## v0.1.0 — the waking loop (Dec 6, 2026)
 - Opening: the pod unseals, CAM explains, then the captain creator and CAM's briefing.
 - Ship: side cutaway of 3 decks (tap rooms, tap dashed space to build), plus a readable list of every room. Construction with CAM's drones as a small base rate. Extend the hull 4 sections at a time.

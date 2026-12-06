@@ -1,0 +1,115 @@
+/* Sound and music. Every sound has a slot in data/audio.json: a file Mat supplies,
+   or (when the file is empty) a placeholder made in code with the Web Audio API.
+   Browsers only allow sound after the player taps something, so unlock() runs on the first tap. */
+(function (root) {
+'use strict';
+let M = null, ctx = null, master = null, musicGain = null, sfxGain = null;
+let vol = { music: 0.6, sfx: 0.8, muted: false };
+let track = null, trackEl = null, synthTimer = null, synthNodes = [];
+const buffers = {};
+
+function init(manifest, saved) {
+  M = manifest; vol.music = manifest.defaults.music; vol.sfx = manifest.defaults.sfx;
+  if (saved) Object.assign(vol, saved);
+}
+function unlock() {
+  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return;
+  ctx = new AC(); master = ctx.createGain(); master.connect(ctx.destination);
+  musicGain = ctx.createGain(); musicGain.connect(master); sfxGain = ctx.createGain(); sfxGain.connect(master);
+  apply();
+  if (track) { const t = track; track = null; music(t); }
+}
+function apply() {
+  if (!ctx) return;
+  master.gain.value = vol.muted ? 0 : 1; musicGain.gain.value = vol.music; sfxGain.gain.value = vol.sfx;
+  if (trackEl) trackEl.volume = vol.muted ? 0 : vol.music * ((M.music[track] || {}).volume || 1);
+}
+function setVolume(kind, v) { vol[kind] = v; apply(); }
+function setMuted(m) { vol.muted = m; apply(); }
+function settings() { return Object.assign({}, vol); }
+
+/* ---- placeholder effects ---- */
+function tone(freq, dur, type, gain, when, slideTo) {
+  const t = ctx.currentTime + (when || 0), o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain || 0.2, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(sfxGain); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(dur, gain, when, filterFreq) {
+  const t = ctx.currentTime + (when || 0), n = ctx.createBufferSource(), b = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  n.buffer = b; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filterFreq || 1200;
+  const g = ctx.createGain(); g.gain.setValueAtTime(gain || 0.2, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  n.connect(f); f.connect(g); g.connect(sfxGain); n.start(t);
+}
+const SYNTH = {
+  click: () => tone(880, 0.05, 'square', 0.05),
+  confirm: () => { tone(660, 0.1, 'triangle', 0.15); tone(990, 0.15, 'triangle', 0.12, 0.08); },
+  wake: () => { noise(0.8, 0.12, 0, 900); tone(220, 1.2, 'sine', 0.15, 0, 440); },
+  revived: () => { tone(523, 0.2, 'triangle', 0.15); tone(659, 0.2, 'triangle', 0.15, 0.12); tone(784, 0.35, 'triangle', 0.15, 0.24); },
+  build: () => { for (let i = 0; i < 3; i++) noise(0.08, 0.2, i * 0.12, 3000); tone(392, 0.4, 'triangle', 0.15, 0.4); },
+  alert: () => { tone(740, 0.18, 'square', 0.08); tone(554, 0.25, 'square', 0.08, 0.2); },
+  cam: () => { tone(1320, 0.08, 'sine', 0.06); tone(1760, 0.12, 'sine', 0.05, 0.07); },
+  launch: () => { noise(1.5, 0.2, 0, 400); tone(80, 1.5, 'sawtooth', 0.06, 0, 160); },
+  back: () => { tone(392, 0.2, 'triangle', 0.12); tone(523, 0.3, 'triangle', 0.12, 0.15); },
+  death: () => { tone(196, 1.2, 'sine', 0.15); tone(185, 1.4, 'sine', 0.1, 0.1); },
+  pod: () => { noise(2.2, 0.25, 0, 700); tone(110, 2, 'sine', 0.12, 0.2, 55); },
+};
+async function fileBuffer(path) {
+  if (buffers[path] !== undefined) return buffers[path];
+  buffers[path] = null;
+  try { const r = await fetch(path); buffers[path] = await ctx.decodeAudioData(await r.arrayBuffer()); } catch (e) { buffers[path] = false; }
+  return buffers[path];
+}
+async function play(id) {
+  if (!ctx || !M || vol.muted) return;
+  const s = M.sfx[id]; if (!s) return;
+  if (s.file) {
+    const b = await fileBuffer(s.file);
+    if (b) { const n = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = s.volume == null ? 1 : s.volume; n.buffer = b; n.connect(g); g.connect(sfxGain); n.start(); return; }
+  }
+  if (SYNTH[s.synth]) { const g0 = sfxGain.gain.value; SYNTH[s.synth](); sfxGain.gain.value = g0; }
+}
+
+/* ---- music: a file on loop, or a slow generated pad ---- */
+function stopMusic() {
+  if (trackEl) { trackEl.pause(); trackEl = null; }
+  clearInterval(synthTimer); synthTimer = null;
+  for (const n of synthNodes) { try { n.stop(ctx.currentTime + 2); } catch (e) {} }
+  synthNodes = [];
+}
+const CHORDS = {
+  drone: [[55, 82.4, 110], [51.9, 77.8, 103.8]],
+  ambient: [[110, 164.8, 220, 277.2], [98, 146.8, 196, 246.9], [87.3, 130.8, 174.6, 220], [103.8, 155.6, 207.7, 261.6]],
+};
+function padChord(freqs, dur) {
+  const t = ctx.currentTime, f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; f.connect(musicGain);
+  for (const fr of freqs) {
+    for (const det of [-4, 4]) {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = fr; o.detune.value = det;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.025, t + dur * 0.35); g.gain.linearRampToValueAtTime(0.0001, t + dur * 1.05);
+      o.connect(g); g.connect(f); o.start(t); o.stop(t + dur * 1.1); synthNodes.push(o);
+    }
+  }
+  if (synthNodes.length > 60) synthNodes.splice(0, synthNodes.length - 60);
+}
+function music(name) {
+  if (track === name && (trackEl || synthTimer)) return;
+  track = name; if (!ctx) return;
+  stopMusic();
+  const m = M.music[name]; if (!m) return;
+  if (m.file) {
+    trackEl = new Audio(m.file); trackEl.loop = true; apply();
+    trackEl.play().catch(() => { trackEl = null; startSynth(m.synth); });
+    trackEl.onerror = () => { trackEl = null; startSynth(m.synth); };
+  } else startSynth(m.synth);
+}
+function startSynth(kind) {
+  const ch = CHORDS[kind] || CHORDS.ambient, dur = kind === 'drone' ? 9 : 7; let i = 0;
+  const next = () => { if (!vol.muted) padChord(ch[i++ % ch.length], dur); };
+  next(); synthTimer = setInterval(next, dur * 1000 * 0.9);
+}
+root.AUDIO = { init, unlock, play, music, stopMusic, setVolume, setMuted, settings };
+})(window);

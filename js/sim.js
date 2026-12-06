@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3, START_COLS = 14, HULL_STEP = 4;
 let D = null, S = null;                 // data, state
@@ -33,13 +33,14 @@ function newGame(seed) {
   S = {
     version: VERSION, seed: seed >>> 0, rng: seed >>> 0, t: 8 * 60, act: 1, cols: START_COLS,
     res: { food: 110, water: 300, air: 100, fuel: 40, metals: 120, parts: 40, medicine: 20, research: 0 },
-    power: { gen: 0, use: 0, short: false },
+    power: { gen: 0, use: 0, short: false }, battery: 0, batteryCap: 0,
     trust: D.config.aiTrust.start, rooms: [], uid: 1, people: {}, order: [], captain: null, heir: null, acting: null,
     missions: [], log: [], stats: { woke: 0, deaths: 0, missions: 0, built: 0 }, over: false,
     flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true } },
     suggestion: null, lastReal: 0,
   };
   for (const [type, deck, x] of START_ROOMS) addRoom(type, deck, x, true);
+  powerStep(true);
   for (const p of D.manifest.sleepers) {
     S.people[p.id] = Object.assign(JSON.parse(JSON.stringify(p)), {
       state: 'asleep', reviveLeft: 0, duty: null, trainSkill: null, health: 100, morale: 60, xp: {}, isCaptain: false, look: randomLook(),
@@ -110,7 +111,7 @@ function log(text, kind) {
   if (S.log.length > 400) S.log.splice(0, S.log.length - 400);
   for (const f of listeners) f({ type: 'log', text, kind });
 }
-const say = (key, o) => log(fill(D.story.events[key] || key, o || {}), key === 'offline' ? 'cam' : (/died|starv|air|broken|power/.test(key) ? 'alert' : 'cam'));
+const say = (key, o) => { log(fill(D.story.events[key] || key, o || {}), key === 'offline' ? 'cam' : (/died|starv|air|broken|power/.test(key) ? 'alert' : 'cam')); for (const f of listeners) f({ type: 'event', key }); };
 
 /* ---------- actions ---------- */
 function canWake(id) {
@@ -133,7 +134,7 @@ function wake(id) {
   return '';
 }
 function assign(id, dutyId, trainSkill) {
-  const p = P(id); if (!p || p.state !== 'active') return 'Not available.';
+  const p = P(id); if (!p || (p.state !== 'active' && p.state !== 'reviving')) return 'Not available.';
   if (dutyId && !D.duty[dutyId]) return 'Unknown duty.';
   p.duty = dutyId || null; p.trainSkill = dutyId === 'train' ? (trainSkill || p.trainSkill || 'leadership') : null;
   return '';
@@ -312,35 +313,74 @@ function computeSuggestion() {
 }
 
 /* ---------- the daily tick ---------- */
+const okRooms = type => S.rooms.filter(r => r.type === type && r.built && r.cond >= 30);
+const okCount = type => okRooms(type).length;
+function slots(type) { return okRooms(type).reduce((a, r) => a + Math.max(1, D.room[type].staff || 1), 0); }
+/* Workers fill a room's staff slots at full strength; extra people help at 25%. */
 function shiftOutput(dutyId) {
-  return working().filter(p => p.duty === dutyId).reduce((a, p) => a + effSkill(p, D.duty[dutyId].skill), 0);
+  const d = D.duty[dutyId];
+  const ws = working().filter(p => p.duty === dutyId).map(p => effSkill(p, d.skill)).sort((a, b) => b - a);
+  if (d.room === 'anywhere') return ws.reduce((a, b) => a + b, 0);
+  const n = slots(d.room);
+  return ws.reduce((a, e, i) => a + (i < n ? e : e * 0.25), 0);
+}
+/* Power first: reactors, crew, storage batteries. Sets S.power for the day. */
+function powerStep(apply) {
+  const reactors = okCount('reactor'), fueled = S.res.fuel > 0;
+  const crew = reactors && fueled ? shiftOutput('reactor_shift') * 2 : 0;
+  const gen = reactors && fueled ? reactors * 30 + crew : 4;
+  const use = S.rooms.filter(r => r.built && r.cond >= 30).reduce((a, r) => a + Math.max(0, -D.room[r.type].power), 0);
+  const cap = okCount('power_storage') * 30;
+  let battery = Math.min(S.battery || 0, cap), short = false;
+  const net = gen - use;
+  if (net >= 0) battery = Math.min(cap, battery + net);
+  else if (battery >= -net) battery += net;
+  else { battery = 0; short = true; }
+  if (apply) { S.power = { gen: r1(gen), use: r1(use), short, crew: r1(crew), reactors }; S.battery = r1(battery); S.batteryCap = cap; }
+  return { gen, use, short, cap, battery };
+}
+/* Every daily resource flow, itemized. The day applies these; the status panel shows them. */
+function flows() {
+  const n = awake().length, out = shiftOutput, pf = S.power.short ? 0.6 : 1;
+  const F = { food: [], water: [], air: [], power: [], fuel: [], research: [], parts: [], metals: [] };
+  const add = (k, src, v) => { if (Math.abs(v) > 0.001) F[k].push({ src, v: Math.round(v * 100) / 100 }); };
+  const reactors = okCount('reactor'), fueled = S.res.fuel > 0;
+  if (reactors && fueled) { add('power', 'Reactor' + (reactors > 1 ? ' ×' + reactors : '') + ' (automatic)', reactors * 30); add('power', 'Reactor crew', out('reactor_shift') * 2); }
+  else add('power', reactors ? 'Backup cells (no fuel!)' : 'Backup cells (no working reactor!)', 4);
+  const byType = {};
+  for (const r of S.rooms) if (r.built && r.cond >= 30 && D.room[r.type].power < 0) byType[r.type] = (byType[r.type] || 0) + D.room[r.type].power;
+  for (const t in byType) add('power', D.room[t].label, byType[t]);
+  if (reactors && fueled) add('fuel', 'Reactor burn', -reactors * (out('refuel_reactor') > 0 ? 0.4 : 0.6));
+  const hydro = okCount('hydroponics');
+  if (hydro) { add('food', 'Hydroponics' + (hydro > 1 ? ' ×' + hydro : '') + ' (automatic)', hydro * 1.5 * pf); add('food', 'Crop crew', (out('tend_crops') * 1.1 + out('harvest_crops') * 0.5) * pf); }
+  const aqua = okCount('aquaculture');
+  if (aqua) { add('food', 'Aquaculture' + (aqua > 1 ? ' ×' + aqua : '') + ' (automatic)', aqua * 1 * pf); add('food', 'Fish tank crew', out('fish_tanks') * 0.8 * pf); }
+  const cooks = out('cook_meals') > 0;
+  add('food', 'Meals for ' + n + (cooks ? '' : ' (no cook: 10% waste)'), -n * (cooks ? 1 : 1.1));
+  const recl = okCount('water_reclaimer');
+  const rate = recl ? Math.min(0.97, 0.75 + 0.05 * recl + 0.03 * out('water_reclaim')) : 0.3;
+  add('water', 'Drinking and washing', -n * 3);
+  add('water', 'Reclaimed (' + Math.round(rate * 100) + '%' + (recl ? '' : ', no working reclaimer') + ')', n * 3 * rate);
+  const scrubbers = okCount('air_scrubber');
+  add('air', 'Scrubbers' + (scrubbers > 1 ? ' ×' + scrubbers : '') + ' (automatic)', scrubbers * 4 * 2 * pf);
+  add('air', 'Scrubber crew', out('scrubber_maint') * 1.5 * 2 * pf);
+  if (hydro) add('air', 'Plants in hydroponics', hydro * 2 * 2 * pf);
+  add('air', 'Breathing (' + n + ')', -n * 2);
+  if (okCount('lab')) add('research', 'Research crew', out('research_shift') * 0.5 * pf);
+  if (okCount('fabricator')) { const f = Math.min(out('fab_parts') * pf, S.res.metals); add('parts', 'Fabricator', f); add('metals', 'Fabricator feedstock', -f); }
+  const sum = {}; for (const k in F) sum[k] = F[k].reduce((a, x) => a + x.v, 0);
+  return { F, sum, pf };
 }
 function day() {
   const sw = S.cfg.switches, aw = awake(), work = working(), n = aw.length;
   const offline = !!S.offlineRun;
   const out = id => shiftOutput(id);
-  // power
-  const reactorOk = roomOk('reactor') && S.res.fuel > 0;
-  S.power.gen = reactorOk ? 20 + out('reactor_shift') * 2 : 4;
-  S.power.use = S.rooms.filter(r => r.built && r.cond >= 30).reduce((a, r) => a + Math.max(0, -D.room[r.type].power), 0);
-  S.power.short = S.power.use > S.power.gen;
-  if (reactorOk) S.res.fuel = Math.max(0, S.res.fuel - (out('refuel_reactor') > 0 ? 0.4 : 0.6));
-  const pf = S.power.short ? 0.6 : 1;
+  powerStep(true);
   if (S.power.short && !S.flags.powerWarned) { say('power'); S.flags.powerWarned = true; }
   if (!S.power.short) S.flags.powerWarned = false;
-  // production
-  if (roomOk('hydroponics')) S.res.food += (1.5 + out('tend_crops') * 1.1 + out('harvest_crops') * 0.5) * pf;
-  if (roomOk('aquaculture')) S.res.food += out('fish_tanks') * 0.8 * pf;
-  const cooks = out('cook_meals');
-  const eat = n * (cooks > 0 ? 1 : 1.1);
-  S.res.food -= eat;
-  const reclaim = roomOk('water_reclaimer') ? Math.min(0.95, 0.8 + out('water_reclaim') * 0.03) : 0.3;
-  S.res.water -= n * 3 * (1 - reclaim);
-  const scrub = (roomOk('air_scrubber') ? 4 : 0) + out('scrubber_maint') * 1.5 + (roomOk('hydroponics') ? 2 : 0);
-  S.res.air = clamp(S.res.air + (scrub - n) * 2 * pf, 0, 100);
-  S.res.research += out('research_shift') * 0.5 * pf;
-  const fab = Math.min(out('fab_parts'), S.res.metals);
-  if (roomOk('fabricator') && fab > 0) { S.res.parts += fab; S.res.metals -= fab; }
+  const fl = flows(), pf = fl.pf, cooks = out('cook_meals');
+  for (const k of ['food', 'water', 'fuel', 'research', 'parts', 'metals']) S.res[k] += fl.sum[k];
+  S.res.air = clamp(S.res.air + fl.sum.air, 0, 100);
   // healing
   const heal = (roomOk('medbay') ? 4 : 1) + out('med_shift') * 3;
   for (const p of aw) if (p.health < 100) { const h = Math.min(100 - p.health, heal + (p.state === 'reviving' ? 2 : 0)); p.health += h; if (h > 2 && S.res.medicine > 0 && p.health < 50) S.res.medicine = Math.max(0, S.res.medicine - 0.1); }
@@ -396,7 +436,7 @@ function day() {
     if (p.state === 'reviving') {
       p.reviveLeft -= 1 + revive * 0.25;
       if (p.reviveLeft <= 0) {
-        p.state = 'active'; p.duty = null; p.morale = 60;
+        p.state = 'active'; p.morale = 60;
         if (!hasRoom('medbay') && rand() < 0.08) { p.health = Math.min(p.health, 40); log(fullName(p) + ' had a hard revival without a med bay.', 'alert'); }
         say('revived', { name: fullName(p) });
       }
@@ -439,7 +479,13 @@ function catchUp(realMs) {
 
 /* ---------- save ---------- */
 function serialize() { return JSON.stringify(S); }
-function load(json) { S = typeof json === 'string' ? JSON.parse(json) : json; return S; }
+function load(json) {
+  S = typeof json === 'string' ? JSON.parse(json) : json;
+  if (S.battery == null) { S.battery = 0; S.batteryCap = 0; }   // saves from v0.1
+  S.version = VERSION;
+  powerStep(true);
+  return S;
+}
 function fingerprint() {
   const s = JSON.stringify(Object.assign({}, S, { lastReal: 0 }));
   let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -449,7 +495,7 @@ function fingerprint() {
 const api = {
   VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, expandHull, hullCost, freeSpans,
   launch, canLaunch, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
-  effSkill, isOffRole, dutyOptions, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
+  effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SIM = api;

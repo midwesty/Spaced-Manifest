@@ -5,7 +5,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
 const FILES = { rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
-  config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json' };
+  config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
 let D, S;
 
@@ -18,7 +18,15 @@ async function boot() {
   } catch (e) { app.innerHTML = '<p class="loading">Could not load game data (' + esc(e.message) + '). If you opened the file directly, use the GitHub Pages link instead.</p>'; return; }
   try { Object.assign(UI.settings, JSON.parse(localStorage.getItem('spaced-manifest-settings') || '{}')); } catch (e) {}
   applySettings();
-  SIM.on(ev => { if (ev.type === 'log' && (ev.kind === 'cam' || ev.kind === 'alert')) announce(ev.text); });
+  AUDIO.init(D.audio, UI.settings.audio);
+  const unlock = () => AUDIO.unlock();
+  document.addEventListener('pointerdown', unlock, true); document.addEventListener('keydown', unlock, true);
+  const SOUND = { woke: 'wake', revived: 'revived', built: 'build', podDied: 'death', captainDied: 'death', missionBack: 'mission_back',
+    starving: 'alert', air: 'alert', power: 'alert', broken: 'alert', act2: 'confirm', act3: 'confirm', aiPicked: 'cam', offline: 'cam' };
+  SIM.on(ev => {
+    if (ev.type === 'log' && (ev.kind === 'cam' || ev.kind === 'alert')) announce(ev.text);
+    if (ev.type === 'event' && SOUND[ev.key] && !S.offlineRun) AUDIO.play(SOUND[ev.key]);
+  });
   const saved = await STORE.loadAuto();
   app.removeAttribute('aria-busy');
   if (saved && saved.json) {
@@ -102,12 +110,16 @@ function startIntro() {
   dialogue(D.story.opening, () => creator());
 }
 function dialogue(lines, done, vars) {
-  let i = 0;
-  app.innerHTML = `<div class="intro"><div class="dialog-box" role="region" aria-label="Story">
+  let i = 0, scene = '';
+  AUDIO.music('opening');
+  app.innerHTML = `<div class="intro"><div class="stage" id="stage"></div><div class="dialog-box" role="region" aria-label="Story">
     <div class="who" id="dwho"></div><p class="line" id="dline" aria-live="polite"></p>
     <div class="row"><button class="btn primary" id="dnext">Continue</button><button class="btn" id="dskip">Skip</button></div></div></div>`;
   const show = () => {
     const l = lines[i];
+    if (l.scene && l.scene !== scene) { scene = l.scene; $('#stage').innerHTML = sceneSVG(scene); }
+    if (l.sound) AUDIO.play(l.sound);
+    if (l.who === 'CAM') AUDIO.play('cam');
     $('#dwho').textContent = l.who || '';
     $('#dline').textContent = l.text.replace(/\{(\w+)\}/g, (_, k) => (vars || {})[k] || '');
     $('#dnext').textContent = i === lines.length - 1 ? 'Begin' : 'Continue';
@@ -115,6 +127,38 @@ function dialogue(lines, done, vars) {
   $('#dnext').onclick = () => { i++; if (i >= lines.length) done(); else show(); };
   $('#dskip').onclick = done;
   show(); $('#dnext').focus();
+}
+/* Placeholder cutscene art, drawn in code. The v0.3 art pass replaces these with the 3D look. */
+function sceneSVG(name) {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const stars = n => Array.from({ length: n }, () => `<circle cx="${(rnd() * 400).toFixed(1)}" cy="${(rnd() * 240).toFixed(1)}" r="${(rnd() * 1.3 + .3).toFixed(2)}" fill="#f4ead2" opacity="${(rnd() * .7 + .3).toFixed(2)}"/>`).join('');
+  const ship = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-60" y="-4" width="120" height="8" rx="3" fill="#4f534e" stroke="#06070a" stroke-width="1.5"/>
+    <ellipse cx="10" cy="0" rx="6" ry="20" fill="none" stroke="#9a9d92" stroke-width="4"/><rect x="-46" y="-9" width="10" height="18" fill="#b5562b" stroke="#06070a"/><rect x="-32" y="-9" width="10" height="18" fill="#6e7a6a" stroke="#06070a"/>
+    <path d="M60 -6 L74 0 L60 6Z" fill="#8a8f86" stroke="#06070a"/><circle cx="-64" cy="0" r="4" fill="#ff8a3a"/><circle cx="-66" cy="0" r="7" fill="#ff8a3a" opacity=".25"/>
+    ${[...Array(6)].map((_, i) => `<rect x="${-14 + i * 4}" y="-1" width="2" height="2" fill="#f0a63a"/>`).join('')}</g>`;
+  const pods = (y, k, n) => Array.from({ length: n }, (_, i) => { const x = 200 + (i - (n - 1) / 2) * 46 * k; return `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-17" y="-34" width="34" height="68" rx="15" fill="#1d3a3a" stroke="#06070a" stroke-width="2"/><rect x="-11" y="-26" width="22" height="52" rx="10" fill="#4fc2b2" opacity=".35" class="glow"/><ellipse cx="0" cy="-12" rx="6" ry="7" fill="#0b1120" opacity=".5"/></g>`; }).join('');
+  const frost = Array.from({ length: 40 }, () => { const x = 120 + rnd() * 160, y = 30 + rnd() * 180; return `<path d="M${x.toFixed(0)} ${y.toFixed(0)} l${(rnd() * 10 - 5).toFixed(1)} ${(rnd() * 10 - 5).toFixed(1)}" stroke="#e6f4f2" stroke-width="1" opacity=".6"/>`; }).join('');
+  const S_ = {
+    space: [`A small ship drifts across a field of stars.`, `<rect width="400" height="240" fill="#0b1120"/><g class="drift">${stars(90)}</g><g class="glide">${ship(120, 130, .9)}</g>`],
+    approach: [`The ship moves toward a cluster of bright young stars.`, `<rect width="400" height="240" fill="#0b1120"/>${stars(60)}
+      ${[[250, 70, '#f0a63a', 9], [290, 95, '#4fc2b2', 6], [230, 105, '#f4ead2', 5], [310, 60, '#ff8a6a', 4], [270, 125, '#f4ead2', 3]].map(([x, y, c, r]) => `<circle cx="${x}" cy="${y}" r="${r * 3}" fill="${c}" opacity=".12" class="twinkle"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('')}
+      <g class="push">${ship(150, 170, 1.5)}</g>`],
+    cryo: [`Rows of frosted cryo pods glow faintly in a dark bay.`, `<rect width="400" height="240" fill="#0d1414"/><rect x="0" y="0" width="400" height="8" fill="#4fc2b2" opacity=".5" class="flicker"/>
+      <path d="M0 240 L130 120 L270 120 L400 240Z" fill="#141c1c"/>${pods(120, .55, 7)}${pods(150, .75, 5)}${pods(195, 1, 4)}`],
+    pod: [`Close up: a frosted pod lid, someone faint behind the glass.`, `<rect width="400" height="240" fill="#0d1414"/><rect x="110" y="16" width="180" height="214" rx="70" fill="#1d3a3a" stroke="#06070a" stroke-width="4"/>
+      <rect x="124" y="30" width="152" height="186" rx="60" fill="#4fc2b2" opacity=".28"/><ellipse cx="200" cy="96" rx="26" ry="30" fill="#0b1120" opacity=".45"/><path d="M150 216 Q200 150 250 216Z" fill="#0b1120" opacity=".45"/>
+      ${frost}<ellipse cx="150" cy="200" rx="90" ry="16" fill="#e6f4f2" opacity=".12" class="fog"/><ellipse cx="260" cy="210" rx="90" ry="14" fill="#e6f4f2" opacity=".1" class="fog2"/>`],
+    podopen: [`The pod lid lifts. Warm light spills in.`, `<rect width="400" height="240" fill="#0d1414"/><rect x="110" y="16" width="180" height="214" rx="70" fill="#14110f" stroke="#06070a" stroke-width="4"/>
+      <rect x="110" y="16" width="180" height="214" rx="70" fill="#f0a63a" opacity=".0" class="spill"/>
+      <g class="lid"><rect x="110" y="16" width="180" height="214" rx="70" fill="#1d3a3a" stroke="#06070a" stroke-width="4"/><rect x="124" y="30" width="152" height="186" rx="60" fill="#4fc2b2" opacity=".25"/>${frost}</g>
+      <ellipse cx="200" cy="220" rx="150" ry="22" fill="#e6f4f2" opacity=".18" class="fog"/>`],
+    cam: [`CAM's lens: rings of amber and teal light, slowly pulsing.`, `<rect width="400" height="240" fill="#0b0d10"/>
+      <circle cx="200" cy="120" r="92" fill="#14110f" stroke="#2a2420" stroke-width="10"/><circle cx="200" cy="120" r="70" fill="none" stroke="#f0a63a" stroke-width="3" opacity=".8"/>
+      <g class="spin"><path d="M200 42 A78 78 0 0 1 278 120" fill="none" stroke="#4fc2b2" stroke-width="4" stroke-linecap="round"/><path d="M200 198 A78 78 0 0 1 122 120" fill="none" stroke="#4fc2b2" stroke-width="2" stroke-linecap="round" opacity=".6"/></g>
+      <g class="pulse"><circle cx="200" cy="120" r="34" fill="#4fc2b2" opacity=".85"/><circle cx="200" cy="120" r="14" fill="#e6f4f2"/></g>`],
+  };
+  const sc = S_[name] || S_.space;
+  return `<svg class="scene scenein" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${sc[0]}">${sc[1]}</svg>`;
 }
 const STATS6 = ['might', 'agility', 'wit', 'grit', 'tech', 'presence'];
 function creator() {
@@ -181,8 +225,9 @@ function renderGame() {
   app.innerHTML = `<div class="shell"><header class="top" id="top"></header><div class="cambar" id="cambar"></div>
    <main id="main" tabindex="-1"></main>
    <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}</button>`).join('')}</nav></div>`;
-  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { UI.tab = b.dataset.tab; app.querySelectorAll('[data-tab]').forEach(x => { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); renderMain(); $('#main').focus(); });
+  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { AUDIO.play('click'); UI.tab = b.dataset.tab; app.querySelectorAll('[data-tab]').forEach(x => { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); renderMain(); $('#main').focus(); });
   renderTop(); renderCam(); renderMain();
+  AUDIO.music('ship');
 }
 function clockText() {
   const d = Math.floor(S.t / SIM.DAY) + 1, m = S.t % SIM.DAY;
@@ -196,7 +241,7 @@ function resChips() {
     chip('food', 'Food', Math.round(S.res.food), foodDays < 7, ' <span class="muted">(' + Math.floor(foodDays) + 'd)</span>') +
     chip('water', 'Water', Math.round(S.res.water), waterDays < 10) +
     chip('air', 'Air', Math.round(S.res.air) + '%', S.res.air < 40) +
-    chip('power', 'Power', Math.round(S.power.gen) + '/' + Math.round(S.power.use), S.power.short) +
+    chip('power', 'Power', Math.round(S.power.gen) + '/' + Math.round(S.power.use), S.power.short, S.batteryCap ? ' <span class="muted">⚡' + Math.round(S.battery) + '</span>' : '') +
     chip('fuel', 'Fuel', Math.round(S.res.fuel), S.res.fuel < 8) +
     chip('metals', 'Metals', Math.round(S.res.metals), false) +
     chip('parts', 'Parts', Math.round(S.res.parts), S.res.parts < 5) +
@@ -264,7 +309,7 @@ function viewShip(m) {
   }
   svg += '</svg>';
   const hc = SIM.hullCost();
-  m.innerHTML = `<h2 class="sr-only">Ship</h2><div class="shipwrap">${svg}</div>
+  m.innerHTML = `<h2 class="sr-only">Ship</h2>${statusPanel()}<div class="shipwrap">${svg}</div>
    <p class="legend">Tap a room for details, or a dashed space to build. Dots show crew on duty there. Scroll sideways on small screens.</p>
    <div class="row"><button class="btn" id="hull">Extend the hull (+4 sections per deck): ${hc.metals} metals, ${hc.parts} parts</button></div>
    <h3 style="margin-top:14px">All rooms</h3><div class="list-rooms">${S.rooms.map(r => {
@@ -273,6 +318,19 @@ function viewShip(m) {
   m.querySelectorAll('[data-room]').forEach(g => { g.onclick = () => openRoom(+g.dataset.room); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRoom(+g.dataset.room); } }; });
   m.querySelectorAll('[data-free]').forEach(g => { const [d, x, w] = g.dataset.free.split(',').map(Number); g.onclick = () => openBuild(d, x, w); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBuild(d, x, w); } }; });
   $('#hull').onclick = () => act(SIM.expandHull());
+}
+const FLOWLABEL = { food: 'Food', water: 'Water', air: 'Air', power: 'Power', fuel: 'Fuel', research: 'Research', parts: 'Parts', metals: 'Metals' };
+function statusPanel() {
+  const fl = SIM.flows(), f = n => (n > 0 ? '+' : '') + (Math.abs(n) >= 10 ? Math.round(n) : n.toFixed(1));
+  const rows = Object.keys(FLOWLABEL).filter(k => fl.F[k].length).map(k => {
+    const net = k === 'power' ? S.power.gen - S.power.use : fl.sum[k];
+    const cls = net < -0.05 ? 'bad' : net > 0.05 ? 'ok' : 'muted';
+    const unit = k === 'power' ? ' now' : k === 'air' ? ' %/day' : '/day';
+    return `<details><summary><span class="flowicon">${icon(k)}</span> ${FLOWLABEL[k]}: <strong class="${cls}" style="white-space:nowrap">${f(net)}${unit}</strong>${k === 'power' ? ' <span class="muted" style="font-size:.85rem">(' + Math.round(S.power.gen) + ' made, ' + Math.round(S.power.use) + ' used)</span>' : ''}</summary>
+      <ul style="margin:4px 0 8px;padding-left:22px;font-size:.88rem">${fl.F[k].map(x => `<li>${esc(x.src)}: <span class="${x.v < 0 ? 'bad' : 'ok'}">${f(x.v)}</span></li>`).join('')}
+      ${k === 'power' && S.batteryCap ? `<li>Batteries: ${Math.round(S.battery)}/${S.batteryCap} stored</li>` : ''}</ul></details>`;
+  }).join('');
+  return `<section class="card" aria-labelledby="stt"><h3 id="stt" style="margin:0 0 4px">Ship status <span class="muted" style="font-size:.8rem;font-weight:400">per game day · tap a line to see where it comes from</span></h3>${S.power.short ? '<p class="bad" style="margin:4px 0">Power short: everything runs at 60%.</p>' : ''}${rows}</section>`;
 }
 function bar(v, label) { const c = v < 30 ? ' low' : v < 60 ? ' mid' : ''; return `<div class="bar${c}" role="img" aria-label="${label} ${Math.round(v)} percent"><i style="width:${Math.max(0, Math.min(100, v))}%"></i></div>`; }
 function roleBadges(p) {
@@ -288,8 +346,8 @@ function viewCrew(m) {
       <h3 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h3>
       <div class="muted" style="font-size:.85rem">${esc(p.earthProfession)} · ${stateText(p)}</div>
       ${p.state !== 'dead' ? `<div class="kv" style="margin:6px 0"><span>Health</span>${bar(p.health, 'Health')}<span>Morale</span>${bar(p.morale, 'Morale')}</div>
-      <div style="font-size:.88rem">${duty ? 'Duty: <strong>' + esc(duty.label) + '</strong>' + (p.duty === 'train' ? ' (' + esc(D.skills.find(s => s.id === p.trainSkill).label) + ')' : '') + (SIM.isOffRole(p, p.duty) && p.duty !== 'train' ? ' <span class="warn">(untrained)</span>' : '') : (p.state === 'active' ? '<span class="warn">No duty assigned</span>' : '')}</div>` : `<div class="muted">${esc(p.cause || '')}</div>`}
-      <button class="btn small" data-person="${p.id}" style="margin-top:6px">${p.state === 'active' ? 'Assign / details' : 'Details'}</button></div></article>`; }).join('')}</div>`;
+      <div style="font-size:.88rem">${duty && p.state === 'reviving' ? 'Will start: ' : ''}${duty ? (p.state === 'reviving' ? '' : 'Duty: ') + '<strong>' + esc(duty.label) + '</strong>' + (p.duty === 'train' ? ' (' + esc(D.skills.find(s => s.id === p.trainSkill).label) + ')' : '') + (SIM.isOffRole(p, p.duty) && p.duty !== 'train' ? ' <span class="warn">(untrained)</span>' : '') : (p.state === 'active' ? '<span class="warn">No duty assigned</span>' : '')}</div>` : `<div class="muted">${esc(p.cause || '')}</div>`}
+      <button class="btn small" data-person="${p.id}" style="margin-top:6px">${p.state === 'active' || p.state === 'reviving' ? 'Assign / details' : 'Details'}</button></div></article>`; }).join('')}</div>`;
   m.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
 }
 function viewManifest(m) {
@@ -338,7 +396,7 @@ function viewMissions(m) {
   m.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { sel.type = b.dataset.mt; renderMain(); });
   m.querySelectorAll('[data-tm]').forEach(c => c.onchange = () => { const id = c.dataset.tm; sel.team = c.checked ? [...sel.team, id] : sel.team.filter(x => x !== id); renderMain(); focusSel(`[data-tm="${id}"]`); });
   $('#msup').onchange = e => { sel.supplies = e.target.checked; renderMain(); focusSel('#msup'); };
-  $('#mgo').onclick = () => { const r = SIM.launch(sel.type, sel.team, { supplies: sel.supplies }); if (!r) sel.team = []; act(r); };
+  $('#mgo').onclick = () => { const r = SIM.launch(sel.type, sel.team, { supplies: sel.supplies }); if (!r) { sel.team = []; AUDIO.play('mission_launch'); } act(r); };
 }
 function viewLog(m) {
   const fmt = t => 'Day ' + (Math.floor(t / SIM.DAY) + 1) + ' ' + String(Math.floor(t % SIM.DAY / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
@@ -354,6 +412,9 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="sbig"${st.big ? ' checked' : ''} style="width:22px;height:22px"> Larger text</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="scalm"${st.calm ? ' checked' : ''} style="width:22px;height:22px"> Reduce motion</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spm"${st.pauseMenus ? ' checked' : ''} style="width:22px;height:22px"> Pause while a panel is open</label>
+   <label class="field"><span>Music volume</span><input type="range" id="svm" min="0" max="1" step="0.05" value="${AUDIO.settings().music}"></label>
+   <label class="field"><span>Sound effects volume</span><input type="range" id="svs" min="0" max="1" step="0.05" value="${AUDIO.settings().sfx}"></label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="smute"${AUDIO.settings().muted ? ' checked' : ''} style="width:22px;height:22px"> Mute all sound</label>
    <label class="field"><span>While you're away</span><select id="soff">${D.config.offline.modes.map(x => `<option value="${x.id}"${S.cfg.offlineMode === x.id ? ' selected' : ''}>${x.id[0].toUpperCase() + x.id.slice(1)} — ${esc(x.note)}</option>`).join('')}</select></label></section>
   <section class="card"><details><summary>Admin tools (testing)</summary>
    <div class="row" style="margin-top:8px"><button class="btn small" data-ad="res">+50 of everything</button><button class="btn small" data-ad="trust">Trust +20</button><button class="btn small" data-ad="day">Skip 1 day</button><button class="btn small" data-ad="week">Skip 7 days</button><button class="btn small" data-ad="wake">Wake CAM's pick instantly</button><button class="btn small" data-ad="build">Finish construction</button><button class="btn small" data-ad="heal">Heal everyone</button></div>
@@ -368,6 +429,11 @@ function viewMenu(m) {
   $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); };
   $('#spm').onchange = e => { st.pauseMenus = e.target.checked; applySettings(); };
   $('#soff').onchange = e => { S.cfg.offlineMode = e.target.value; };
+  const keepAudio = () => { UI.settings.audio = AUDIO.settings(); applySettings(); };
+  $('#svm').oninput = e => { AUDIO.setVolume('music', +e.target.value); keepAudio(); };
+  $('#svs').oninput = e => { AUDIO.setVolume('sfx', +e.target.value); keepAudio(); };
+  $('#svs').onchange = () => AUDIO.play('confirm');
+  $('#smute').onchange = e => { AUDIO.setMuted(e.target.checked); keepAudio(); };
   m.querySelectorAll('[data-sw]').forEach(c => c.onchange = () => { S.cfg.switches[c.dataset.sw] = c.checked; });
   m.querySelectorAll('[data-ad]').forEach(b => b.onclick = () => {
     const a = b.dataset.ad;
@@ -420,14 +486,40 @@ function openRoom(uid) {
    <p>${esc(def.notes)}</p>
    ${r.built ? `<div class="kv"><span>Condition</span>${bar(r.cond, 'Condition')}</div>${r.cond < 30 ? '<p class="bad">Broken: it does nothing until repaired. Assign someone to Repair rounds or Fixing a breakdown.</p>' : ''}` :
      `<p class="warn">Under construction: ${Math.round(r.progress / (r.w * 6) * 100)}%. CAM's drones help a little; assign people to Construction to speed it up.</p>`}
+   ${roomReport(r)}
    <h3>Duties here</h3>${duties.length ? '<ul>' + duties.map(d => `<li>${esc(d.label)} <span class="muted">(${esc(D.skills.find(s => s.id === d.skill).label)}) → ${esc(d.output)}</span></li>`).join('') + '</ul>' : '<p class="muted">No crew duties here yet.</p>'}
    <h3>On duty now</h3><p>${staff.map(p => esc(nameFor(p))).join(', ') || '<span class="muted">Nobody</span>'}</p>`);
+}
+const ROOMREP = {
+  hydroponics: { res: 'food/day', base: 1.5, duty: 'tend_crops', per: 1.1, extra: 'Plants also add air for 2 people.' },
+  aquaculture: { res: 'food/day', base: 1, duty: 'fish_tanks', per: 0.8 },
+  reactor: { res: 'power', base: 30, duty: 'reactor_shift', per: 2, extra: 'Burns 0.6 fuel a day (0.4 with someone on Refueling).' },
+  air_scrubber: { res: 'people of air', base: 4, duty: 'scrubber_maint', per: 1.5 },
+  water_reclaimer: { res: '', base: 0, duty: 'water_reclaim', per: 0, extra: 'Recycles 80% of water used (+5% per extra reclaimer, +3% per crew skill point, max 97%).' },
+  lab: { res: 'research/day', base: 0, duty: 'research_shift', per: 0.5 },
+  fabricator: { res: 'parts/day (uses metals)', base: 0, duty: 'fab_parts', per: 1 },
+  medbay: { res: '', base: 0, duty: 'med_shift', per: 0, extra: 'Heals 4 health a day for everyone (+3 per medic skill point). Waking costs less medicine and revival is gentler.' },
+  galley: { res: '', base: 0, duty: 'cook_meals', per: 0, extra: 'With anyone cooking, meals waste nothing (otherwise +10% food) and morale goes up.' },
+  power_storage: { res: '', base: 0, duty: '', per: 0, extra: 'Stores up to 30 spare power and spends it when demand is higher than the reactor makes.' },
+  quarters: { res: '', base: 0, duty: '', per: 0, extra: 'Bunks for 4 people. More quarters = more people you can wake.' },
+};
+function roomReport(r) {
+  const R = ROOMREP[r.type]; if (!R || !r.built) return '';
+  const slots = SIM.slots(r.type), d = R.duty && D.duties.find(x => x.id === R.duty);
+  const workers = d ? SIM.working().filter(p => p.duty === R.duty) : [];
+  const same = S.rooms.filter(x => x.type === r.type && x.built && x.cond >= 30).length;
+  let h = '<div class="card" style="background:var(--panel2)">';
+  if (R.base) h += `<p style="margin:0">Automatic output: <strong>${R.base} ${R.res}</strong> per room${same > 1 ? ' (' + same + ' rooms working: ' + R.base * same + ')' : ''}.</p>`;
+  if (d && R.per) h += `<p style="margin:4px 0 0">Crew adds about <strong>${R.per} ${R.res} per skill point</strong>. Now on duty: ${workers.length} of ${slots} slots${workers.length ? ', adding ' + (SIM.shiftOutput(R.duty) * R.per).toFixed(1) : ''}. Beyond ${slots}, extra people help at 25%. Another room of this type adds more slots.</p>`;
+  else if (d) h += `<p style="margin:4px 0 0">Crew slots: ${workers.length} of ${slots} filled.</p>`;
+  if (R.extra) h += `<p style="margin:4px 0 0" class="muted">${esc(R.extra)}</p>`;
+  return h + '</div>';
 }
 function openBuild(deck, x, w) {
   const opts = D.rooms.filter(r => !['cryo_bay', 'bridge', 'ai_core', 'reactor'].includes(r.id) && r.w <= w);
   openSheet(`<h2>Build on deck ${deck + 1}</h2><p class="muted">${w} free sections. Rooms take resources up front, then build over time.</p>
    <div class="optlist">${opts.map(r => { const why = SIM.canBuild(r.id, deck, x); return `<button data-b="${r.id}"${why ? ' aria-disabled="true"' : ''}><strong>${esc(r.label)}</strong> <span class="muted">· ${r.w} sections · ${Object.entries(r.cost).filter(([, v]) => v).map(([k, v]) => v + ' ' + k).join(', ') || 'free'}</span><br><span class="muted" style="font-size:.85rem">${esc(r.notes)}</span>${why ? `<br><span class="warn" style="font-size:.85rem">${esc(why)}</span>` : ''}</button>`; }).join('')}</div>`,
-   sh => sh.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const r = SIM.build(b.dataset.b, deck, x); if (r) toast(r); else { closeSheet(); toast('Construction started. Assign someone to Construction.'); } }));
+   sh => sh.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const r = SIM.build(b.dataset.b, deck, x); if (r) toast(r); else { AUDIO.play('confirm'); closeSheet(); toast('Construction started. Assign someone to Construction.'); } }));
 }
 function openPerson(id) {
   const p = S.people[id]; if (!p) return;
@@ -437,7 +529,8 @@ function openPerson(id) {
   const showExp = !asleep && SIM.hasRoom('medbay');
   const fam = (p.family || []).map(f => { const o = S.people[f.id]; return o ? esc(f.rel) + ': ' + esc(nameFor(o)) : ''; }).filter(Boolean);
   const groups = {};
-  if (p.state === 'active') for (const d of SIM.dutyOptions()) (groups[d.dept] = groups[d.dept] || []).push(d);
+  const canAssign = p.state === 'active' || p.state === 'reviving';
+  if (canAssign) for (const d of SIM.dutyOptions()) (groups[d.dept] = groups[d.dept] || []).push(d);
   openSheet(`<div class="person">${v >= 40 ? portrait(p.look, 64, p.state === 'dead') : ''}<div><h2 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h2>
     <div class="muted">${stateText(p)} · pod ${esc(p.pod)}</div></div></div>
    <div class="kv" style="margin-top:10px">
@@ -451,7 +544,7 @@ function openPerson(id) {
     ${S.trust >= 85 && p.secret ? `<span>CAM's note</span><span class="warn">${esc(p.secret)}</span>` : ''}
    </div>
    ${showExp ? `<h3 style="margin-top:10px">Exposure scan (Hollow)</h3><p class="muted" style="font-size:.85rem">${zones.map(([z, ep]) => z + ' ' + ep).join(' · ')} — everyone aboard carries some from the long dark.</p>` : ''}
-   ${p.state === 'active' ? `<h3 style="margin-top:10px">Duty</h3>
+   ${canAssign ? `<h3 style="margin-top:10px">Duty</h3>${p.state === 'reviving' ? '<p class="muted" style="font-size:.85rem;margin:0">Still reviving. The duty starts as soon as they are on their feet.</p>' : ''}
     <label class="field"><span>Assignment</span><select id="pduty"><option value="">No duty (rest)</option>${Object.entries(groups).map(([dep, ds]) => `<optgroup label="${esc(D.departments.find(d => d.id === dep).label)}">${ds.map(d => `<option value="${d.id}"${p.duty === d.id ? ' selected' : ''}>${esc(d.label)}${d.id !== 'train' && SIM.isOffRole(p, d.id) ? ' (untrained)' : ''} — ${SIM.effSkill(p, d.skill).toFixed(1)}</option>`).join('')}</optgroup>`).join('')}</select></label>
     <label class="field" id="ptrainwrap"${p.duty === 'train' ? '' : ' hidden'}><span>Skill to train</span><select id="ptrain">${D.skills.map(s => `<option value="${s.id}"${p.trainSkill === s.id ? ' selected' : ''}>${esc(s.label)} (now ${p.skills[s.id] || 0})</option>`).join('')}</select></label>
     <p class="muted" style="font-size:.82rem">The number is how well they'd do it. Untrained people still help, learn as they go, and slowly lose morale if they're stuck outside their calling.</p>

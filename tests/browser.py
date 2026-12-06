@@ -42,7 +42,11 @@ def no_overflow(pg, name, where):
 
 def steps(pg, name):
     pg.goto(URL); pg.wait_for_selector('#dnext')
-    pg.screenshot(path=f'{SHOTS}/{name}_1_intro.png')
+    pg.wait_for_timeout(1200); pg.screenshot(path=f'{SHOTS}/{name}_1_intro.png')
+    for _ in range(4): pg.click('#dnext')
+    pg.wait_for_timeout(2500); pg.screenshot(path=f'{SHOTS}/{name}_1b_podopen.png')
+    pg.click('#dnext'); pg.wait_for_timeout(1200); pg.screenshot(path=f'{SHOTS}/{name}_1c_cam.png')
+    if not pg.query_selector('#stage svg.scene'): errors.append(f'{name}: cutscene scene missing')
     pg.click('#dskip')
     pg.wait_for_selector('#cfirst'); pg.fill('#cfirst', 'Mara'); pg.fill('#clast', 'Vey')
     pg.click('[data-bg="engineer"]'); pg.click('#rlooks')
@@ -50,6 +54,7 @@ def steps(pg, name):
     pg.click('#cdone'); pg.wait_for_selector('#dnext'); pg.click('#dskip')
     pg.wait_for_selector('#top'); pg.wait_for_timeout(400)
     pg.screenshot(path=f'{SHOTS}/{name}_3_ship.png', full_page=True)
+    if 'Ship status' not in pg.inner_text('#main'): errors.append(f'{name}: ship status panel missing')
     # manifest: wake CAM's pick
     pg.click('[data-tab="manifest"]'); pg.click('.card.pick [data-wake]'); pg.wait_for_timeout(200)
     pg.screenshot(path=f'{SHOTS}/{name}_4_manifest.png')
