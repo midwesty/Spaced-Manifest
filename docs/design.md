@@ -99,6 +99,8 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - **v0.3 (built):** art proof. Cel-shaded 3D cutaway, helm viewport, 3D opening scenes.
 - **v0.4 (built):** one-deck ship city in the game.
 - **v0.5 (built):** three decks, lift shafts, add-a-deck (up to 6).
+- **v0.6 (built):** lift shafts place their own free stops on every open deck (cost may come later); move rooms (25% cost, keeps crew); repaint (free); same-day undo.
+- **Next:** exterior view, ship stat block and hull parts (brainstorm with Mat first), then room upgrades and overlays.
 - **Next:** room upgrades and adjacency/service reach as radius effects; then the star map and travel (mass sets fuel per jump).
 - **v0.4:** star map, travel, planet scans.
 - **v0.5:** off-duty crew life on the Humanaquarium engine.

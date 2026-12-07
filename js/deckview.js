@@ -91,6 +91,11 @@ function create(container, opts) {
     const below = S.decks[DI + 1];
     if (below) { const bc = []; for (let i = 0; i < below.hull.length; i++) if (below.hull[i]) bc.push([i % W, (i / W) | 0]);
       deck.add(tiles(bc, 0.2, new T.MeshBasicMaterial({ color: 0x4fc2b2, transparent: true, opacity: 0.08, depthWrite: false }), -7, wx, wz)); }
+    // lift shafts waiting for a stop on this deck
+    for (const sh of (S.shafts || [])) if (!S.rooms.some(r => r.shaft === sh.id && (r.deck || 0) === DI)) {
+      const ring = add(deck, new T.TorusGeometry(0.7, 0.07, 6, 20), new T.MeshBasicMaterial({ color: 0xf0a63a, transparent: true, opacity: 0.6 }), wx(sh.x), 0.25, wz(sh.y)); ring.rotation.x = Math.PI / 2;
+      const lab = sprite('Lift stop waiting'); lab.scale.set(4.4, 1.1, 1); lab.position.set(wx(sh.x), 1.6, wz(sh.y)); deck.add(lab);
+    }
     for (const r of S.rooms) {
       if ((r.deck || 0) !== DI) continue;
       const def = D.room[r.type], mod = D.ship.modules[r.type]; if (!def || !mod) continue;
@@ -227,7 +232,7 @@ function create(container, opts) {
     attach(el) { el.appendChild(cv); size(); },
     update(state, data, sim, g, di) {
       S = state; D = data; SIM = sim; DI = Math.min(di || 0, S.decks.length - 1);
-      const s = JSON.stringify([DI, S.decks.length, S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || ''))]);
+      const s = JSON.stringify([DI, S.decks.length, (S.shafts || []).length, S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || ''))]);
       if (s !== sig) { sig = s; rebuild(); }
       drawGhost(g); size();
     },

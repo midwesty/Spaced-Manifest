@@ -1,5 +1,13 @@
 # Build log
 
+
+## v0.6.0 — lifts that place themselves, move, repaint, undo (Dec 7, 2026)
+- **Lift shafts:** place a lift once. A free stop appears at the same spot on every deck as soon as that spot is open (repaired, or a new deck added). The spot is reserved on decks that are still sealed, shown as an orange ring marked "Lift stop waiting". The lift's panel lists each deck's stop: open, waits for repair, no hull here, or blocked. Taking a lift apart removes the whole shaft.
+- **Move a room:** room panel → Move. Its crew and condition come along. Costs a quarter of the build price. Lifts stay put.
+- **Repaint:** room panel → Finish. Free.
+- **Undo:** the button above the build panel undoes ship edits (build, take apart, move, repaint, corridor, hull, repair, new deck) made on the same game day, up to 15 steps.
+- Older saves: existing lifts become shafts automatically.
+
 ## v0.5.0 — decks and lift shafts (Dec 7, 2026)
 - The Virgin Gale has three decks: the main deck plus a lower and an upper deck, each starting as three sealed sections you repair one at a time.
 - Lifts at the same spot on neighboring decks form a shaft. Access flows from the main deck's bridge, cryo bay and AI core through corridors, walk-through rooms and lift shafts. Rooms on other decks work once a shaft reaches them.
