@@ -100,7 +100,16 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - **v0.4 (built):** one-deck ship city in the game.
 - **v0.5 (built):** three decks, lift shafts, add-a-deck (up to 6).
 - **v0.6 (built):** lift shafts place their own free stops on every open deck (cost may come later); move rooms (25% cost, keeps crew); repaint (free); same-day undo.
-- **Next:** exterior view, ship stat block and hull parts (brainstorm with Mat first), then room upgrades and overlays.
+- **v0.7 (built):** exterior view generated from decks, ship stat block, heat (switchable), windows inside and out.
+- **Exterior plan (agreed with Mat, Dec 7):**
+  - One object can have an inside face, an outside face, or both. Through-hull pieces (docking bay, hangar, airlock, window, gunner pod hatch, drone rack) can be placed from either view and claim floor cells inside.
+  - Exterior parts build anywhere on the hull surface grid (top, bottom, each deck's outer wall); a part points out from its face, rotate spins it around that direction. List-based placement for phones and screen readers.
+  - Flex rule: when new hull covers a part, it slides outward on the same line; if it can't fit it goes to Stowed parts (free to place again). Nothing is destroyed; warning before confirming; undo covers it.
+  - Any piece opens the same panel from either view; crew assignment never requires switching views.
+  - Combat is simulated, not hands-on: you build and staff gunner pods, turrets, flak, missiles, drones; raids and battles resolve from stats and crew. Defense shoots down debris until combat exists. Drone bay + launch racks; drones staff stations at reduced efficiency, run by CAM.
+  - Windows are good only for now; a "Realistic exposure" difficulty option may add a small radiation cost later, with shutters.
+  - Build order: (1) groundwork [done in v0.7], (2) exterior builder: surface grid, parts, flex/stow, paint, name plate, (3) through-hull and crewed pieces with animations, (4) shipyard and small craft (templates, used by missions) before (5) simulated combat.
+- **Later:** room upgrades and overlays.
 - **Next:** room upgrades and adjacency/service reach as radius effects; then the star map and travel (mass sets fuel per jump).
 - **v0.4:** star map, travel, planet scans.
 - **v0.5:** off-duty crew life on the Humanaquarium engine.

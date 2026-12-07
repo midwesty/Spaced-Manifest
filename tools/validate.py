@@ -110,6 +110,18 @@ for t, x, y in sm['start']['rooms']:
     if cells & occ: err.append(f'start layout: {t} overlaps another room')
     occ |= cells
 
+# ship stats
+ss = J('ship_stats.json')
+stat_ids = {s['id'] for s in ss['stats']}
+for k in ss['base']:
+    if k not in stat_ids | {'thrust'}: err.append(f'ship_stats: base value {k} is not a stat')
+for rid, c in ss['rooms'].items():
+    if rid not in room_ids: err.append(f'ship_stats: {rid} is not a room')
+    for k in c:
+        if k not in stat_ids | {'heat', 'cool', 'thrust'}: err.append(f'ship_stats: {rid} adds unknown stat {k}')
+for k in ('cost', 'outsideView', 'insideView', 'viewCap'):
+    if k not in ss['windows']: err.append(f'ship_stats: windows missing {k}')
+
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)

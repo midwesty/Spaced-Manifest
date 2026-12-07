@@ -89,6 +89,16 @@ def steps(pg, name):
     pg.select_option('#bpy', index=11); pg.click('#bplace')
     if pg.evaluate(f"SIM.S.rooms.find(r => r.uid === {qid}).y") != 11: errors.append(f'{name}: moving a room failed: ' + pg.inner_text('#bpanel')[-100:])
     pg.click('#bundo')
+    # windows: add one on the main deck, then look at the exterior
+    pg.click('[data-dk="0"]'); pg.click('[data-bm="window"]')
+    spot = pg.evaluate("(() => { for (const r of SIM.S.rooms.filter(r => r.deck === 0)) for (const [x, y] of r.cells) for (const s of ['n','e','s','w']) if (!SIM.canWindow(x, y, s, 0) && SIM.windowFacing(x, y, s, 0) === 'outside') return [x, y, s]; })()")
+    pg.select_option('#bpx', index=spot[0]); pg.select_option('#bpy', index=spot[1]); pg.click(f'[data-ws="{spot[2]}"]'); pg.click('#bplace')
+    if pg.evaluate("SIM.S.windows.length") != 1: errors.append(f'{name}: adding a window failed: ' + pg.inner_text('#bpanel')[:200])
+    pg.click('[data-ext]'); pg.wait_for_selector('#xpanel')
+    if 'Cruise speed' not in pg.inner_text('#xpanel') or '1 facing space' not in pg.inner_text('#xpanel'): errors.append(f'{name}: exterior stats missing')
+    pg.wait_for_timeout(500)
+    if pg.evaluate('V3D.ok'): pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_3f_exterior.png')
+    pg.click('[data-dk="0"]')
     if pg.evaluate(f"SIM.S.rooms.find(r => r.uid === {qid}).y") != 8: errors.append(f'{name}: undo did not put the room back')
     pg.click('[data-dk="0"]')
     # captain to construction

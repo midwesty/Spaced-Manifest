@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
 let D, S;
@@ -302,8 +302,27 @@ function ghostInfo() {
   if (b.mode === 'build') return { cells: SIM.placeCells(b.type, b.gx, b.gy, { variant: b.variant, rot: b.rot }), why: SIM.canBuild(b.type, b.gx, b.gy, { variant: b.variant, rot: b.rot, deck: b.deck }) };
   if (b.mode === 'move') { const r = S.rooms.find(q => q.uid === b.moveUid); if (!r) { b.mode = 'look'; return null; }
     return { cells: SIM.cellsOf(r.type, r.variant, b.rot).map(([x, y]) => [b.gx + x, b.gy + y]), why: SIM.canMove(r.uid, b.gx, b.gy, b.rot) }; }
+  if (b.mode === 'window') return { cells: [[b.gx, b.gy]], why: SIM.canWindow(b.gx, b.gy, b.side || 'n', b.deck) };
   if (b.mode === 'hull') { const p = D.ship.hullPieces.find(h => h.id === b.piece); return { cells: SIM.maskCells(p.mask, b.rot).map(([x, y]) => [b.gx + x, b.gy + y]), why: SIM.canAddHull(b.piece, b.gx, b.gy, b.rot, b.deck) }; }
   return null;
+}
+const SIDE_NAME = { n: 'north', e: 'east', s: 'south', w: 'west' };
+function pickSide(x, y, d) {
+  const ok = ['n', 'e', 's', 'w'].filter(k => !SIM.canWindow(x, y, k, d));
+  return ok.find(k => SIM.windowFacing(x, y, k, d) === 'outside') || ok[0] || null;
+}
+function windowName(w) { const r = SIM.roomAt(w.x, w.y, w.deck); return (r ? D.room[r.type].label : 'Room') + ', ' + cellName(w.x, w.y) + ', ' + SIDE_NAME[w.side] + ' wall, ' + (SIM.windowFacing(w.x, w.y, w.side, w.deck) === 'outside' ? 'looks out into space' : 'looks into the next space'); }
+function exteriorPanel() {
+  const st = SIM.shipStats(), h = st.heat;
+  return `<h3 style="margin:0 0 4px">${esc(S.shipName || 'The Virgin Gale')} from outside</h3>
+   <p class="muted" style="margin:0 0 8px;font-size:.88rem">The hull is made from your decks: grow a deck and the outside grows with it. Lit panes are windows that face space. Hull parts (engines, fins, shield emitters, armor, guns, sensor dishes, radiators) come in the next update.</p>
+   <h4 style="margin:6px 0 4px">Ship stats</h4>
+   <dl class="statlist">${st.list.map(x => `<div><dt>${esc(x.label)}</dt><dd><strong>${x.value}</strong> <span class="muted">${esc(x.note)}</span></dd></div>`).join('')}</dl>
+   <h4 style="margin:10px 0 4px">Heat</h4>
+   <p style="margin:0;font-size:.9rem" class="${h.hot ? 'bad' : h.pct > 85 ? 'warn' : 'ok'}">${!h.on ? 'Heat is switched off (Menu → switches).' : h.hot ? '▲ Running hot: ' + h.pct + '%. Every room works at ' + Math.round(h.factor * 100) + '% and morale suffers.' : '● ' + h.pct + '% of what the hull can shed. ' + (h.pct > 85 ? 'Close to the limit.' : 'Fine.')}</p>
+   <p class="muted" style="margin:2px 0 0;font-size:.85rem">Made ${h.made} (reactors, workshops, fabricators, people). Shed ${h.shed} (every hull cell radiates a little; a water reservoir sinks 6, aquaculture 2). Radiators will come with hull parts.</p>
+   <h4 style="margin:10px 0 4px">Windows</h4>
+   <p style="margin:0;font-size:.9rem">${st.windows.outside} facing space · ${st.windows.inside} inside${S.stowed && S.stowed.window ? ' · ' + S.stowed.window + ' stowed (free to place again)' : ''}. Add them from any deck with the Windows tool.</p>`;
 }
 function viaText(r) {
   const c = SIM.connInfo(r.uid); if (!c) return 'no access: needs a corridor, or a walk-through room beside it, that leads back to the bridge';
@@ -324,15 +343,19 @@ function flatDeck() {
 }
 function viewShip(m) {
   const b = B(), use3d = DECKVIEW.ok && !UI.settings.flat, g = ghostInfo(), ms = SIM.mass();
-  const modes = [['look', 'Look'], ['build', 'Build'], ['corridor', 'Corridor'], ['hull', 'Hull'], ['repair', 'Repair']];
+  const modes = [['look', 'Look'], ['build', 'Build'], ['corridor', 'Corridor'], ['window', 'Windows'], ['hull', 'Hull'], ['repair', 'Repair']];
+  const ext = b.view === 'ext';
   const rail = `<div class="pal deckrail" role="radiogroup" aria-label="Deck">${S.decks.map((dk, i) => { const n = S.rooms.filter(r => (r.deck || 0) === i).length, sealed = dk.hull.filter(v => v === 2).length;
-     return `<button role="radio" aria-checked="${b.deck === i}" aria-pressed="${b.deck === i}" data-dk="${i}"><strong>${esc(deckName(i))}</strong><br><span class="muted" style="font-size:.78rem">${n} rooms${sealed ? ' · ' + sealed + ' sealed' : ''}</span></button>`; }).join('')}
+     return `<button role="radio" aria-checked="${!ext && b.deck === i}" aria-pressed="${!ext && b.deck === i}" data-dk="${i}"><strong>${esc(deckName(i))}</strong><br><span class="muted" style="font-size:.78rem">${n} rooms${sealed ? ' · ' + sealed + ' sealed' : ''}</span></button>`; }).join('')}
+     <button role="radio" data-ext aria-checked="${b.view === 'ext'}" aria-pressed="${b.view === 'ext'}"><strong>Exterior</strong><br><span class="muted" style="font-size:.78rem">hull, stats, heat</span></button>
      <button data-adddeck${SIM.canAddDeck() ? ' aria-disabled="true"' : ''}><strong>+ Add a deck</strong><br><span class="muted" style="font-size:.78rem">${D.ship.newDeckCost.metals} metals, ${D.ship.newDeckCost.parts} parts</span></button></div>`;
+  const st = SIM.shipStats();
+  if (ext) return viewExterior(m, rail, st);
   m.innerHTML = `<h2 class="sr-only">Ship</h2>${statusPanel()}${rail}
    <div class="deckwrap" id="deckhost">${use3d ? '' : flatDeck()}<div class="float-ctl" role="group" aria-label="Camera">
      ${use3d ? '<button id="rotL" aria-label="Turn view left">⟲</button><button id="rotR" aria-label="Turn view right">⟳</button><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="dhome" aria-label="Center the view">◎</button>' : ''}
      <button id="viewport" aria-label="Look out the viewport">⧉</button></div></div>
-   <p class="legend">${use3d ? 'Drag to move, pinch or ＋/－ to zoom, ⟲ ⟳ to turn.' : 'Top-down plan.'} Mass ${ms.mass} · fuel per jump ${ms.fuelPerJump}. Everything here can also be done from the panel below.</p>
+   <p class="legend">${use3d ? 'Drag to move, pinch or ＋/－ to zoom, ⟲ ⟳ to turn.' : 'Top-down plan.'} Mass ${ms.mass} · fuel per jump ${ms.fuelPerJump} · heat ${st.heat.on ? st.heat.pct + '%' + (st.heat.hot ? ' (hot!)' : '') : 'off'}. Everything here can also be done from the panel below.</p>
    <div class="modes" role="group" aria-label="Ship tool">${modes.map(([k, l]) => `<button data-bm="${k}" aria-pressed="${b.mode === k}">${l}</button>`).join('')}</div>
    <div class="row" style="justify-content:flex-end;margin:-2px 0 6px"><button class="btn small" id="bundo"${SIM.undoCount() ? '' : ' aria-disabled="true"'}>↶ Undo${SIM.undoCount() ? ' (' + SIM.undoCount() + ')' : ''}</button></div>
    <section class="card" id="bpanel">${buildPanel(g)}</section>
@@ -341,9 +364,10 @@ function viewShip(m) {
      <span class="${!r.built ? 'warn' : !linked || r.cond < 30 ? 'bad' : 'muted'}" style="font-size:.85rem">${!r.built ? 'Under construction ' + Math.round(r.progress / (r.cells.length * 3) * 100) + '%' : !linked ? 'No access' : r.cond < 30 ? 'Broken' : 'Condition ' + Math.round(r.cond) + '% · ' + esc(viaText(r))}</span></button>`; }).join('')}</div>`;
   m.querySelectorAll('[data-room]').forEach(x => x.onclick = () => openRoom(+x.dataset.room));
   $('#bundo').onclick = () => { const e = SIM.undo(); if (e) return toast(e); AUDIO.play('click'); renderAll(); focusSel('#bundo'); };
-  m.querySelectorAll('[data-dk]').forEach(x => x.onclick = () => { b.deck = +x.dataset.dk; AUDIO.play('click'); renderMain(); focusSel(`[data-dk="${b.deck}"]`); announce(deckName(b.deck) + ' selected.'); });
+  wireRail(m);
+  m.querySelectorAll('[data-dk]').forEach(x => x.onclick = () => { b.view = 'deck'; b.deck = +x.dataset.dk; AUDIO.play('click'); renderMain(); focusSel(`[data-dk="${b.deck}"]`); announce(deckName(b.deck) + ' selected.'); });
   const ad = m.querySelector('[data-adddeck]'); if (ad) ad.onclick = () => { SIM.snapshot('add a deck'); const e = SIM.addDeck(); if (e) return toast(e); AUDIO.play('build'); b.deck = S.decks.length - 1; renderAll(); toast(deckName(b.deck) + ' added. Any lift shafts already have a stop here.'); };
-  m.querySelectorAll('[data-bm]').forEach(x => x.onclick = () => { b.mode = x.dataset.bm; b.rot = 0; AUDIO.play('click'); renderMain(); focusSel(`[data-bm="${b.mode}"]`); });
+  m.querySelectorAll('[data-bm]').forEach(x => x.onclick = () => { b.mode = x.dataset.bm; b.rot = 0; if (b.mode === 'window') { const sd = pickSide(b.gx, b.gy, b.deck); if (sd) b.side = sd; } AUDIO.play('click'); renderMain(); focusSel(`[data-bm="${b.mode}"]`); });
   wireBuildPanel();
   $('#viewport').onclick = openViewport;
   if (use3d) {
@@ -359,10 +383,34 @@ function viewShip(m) {
     svg.onclick = e => { const r = svg.getBoundingClientRect(), dk = S.decks[b.deck]; deckTap(Math.floor((e.clientX - r.left) / r.width * dk.w), Math.floor((e.clientY - r.top) / r.height * dk.h)); };
   }
 }
+function wireRail(m) {
+  const b = B(), e = m.querySelector('[data-ext]');
+  if (e) e.onclick = () => { b.view = 'ext'; AUDIO.play('click'); renderMain(); focusSel('[data-ext]'); announce('Exterior view. Ship stats are listed below the picture.'); };
+}
+function viewExterior(m, rail, st) {
+  const b = B(), use3d = V3D.ok && !UI.settings.flat;
+  m.innerHTML = `<h2 class="sr-only">Ship exterior</h2>${statusPanel()}${rail}
+   <div class="deckwrap" id="deckhost">${use3d ? '' : '<p class="muted" style="padding:12px">The 3D exterior is off (flat mode). Everything about the hull is listed below.</p>'}<div class="float-ctl" role="group" aria-label="Camera">
+     ${use3d ? '<button id="rotL" aria-label="Turn view left">⟲</button><button id="rotR" aria-label="Turn view right">⟳</button><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="dhome" aria-label="Center the view">◎</button>' : ''}</div></div>
+   <p class="legend">${use3d ? 'Drag to turn the ship, ＋/－ to zoom.' : ''} The picture shows only what's listed below.</p>
+   <section class="card" id="xpanel">${exteriorPanel()}</section>`;
+  wireRail(m);
+  m.querySelectorAll('[data-dk]').forEach(x => x.onclick = () => { b.view = 'deck'; b.deck = +x.dataset.dk; AUDIO.play('click'); renderMain(); focusSel(`[data-dk="${b.deck}"]`); announce(deckName(b.deck) + ' selected.'); });
+  const ad = m.querySelector('[data-adddeck]'); if (ad) ad.onclick = () => { SIM.snapshot('add a deck'); const e = SIM.addDeck(); if (e) return toast(e); AUDIO.play('build'); renderAll(); toast('New deck added. The hull grew to fit it.'); };
+  if (use3d) {
+    const host = $('#deckhost');
+    if (!UI.hull) UI.hull = V3D.hullView(host, SIM); else UI.hull.attach(host);
+    if (!UI.hull) return;
+    host.insertBefore(UI.hull.canvas, host.firstChild); UI.hull.update(S);
+    $('#rotL').onclick = () => UI.hull.turn(-1); $('#rotR').onclick = () => UI.hull.turn(1);
+    $('#zin').onclick = () => UI.hull.zoom(0.8); $('#zout').onclick = () => UI.hull.zoom(1.25); $('#dhome').onclick = () => UI.hull.home();
+  }
+}
 function refreshPanel() { const p = $('#bpanel'); if (!p) return; const g = ghostInfo(); p.innerHTML = buildPanel(g); wireBuildPanel(); if (UI.deck && $('#deckhost') && !UI.settings.flat) UI.deck.update(S, D, SIM, g && { cells: g.cells, bad: !!g.why }, B().deck); else if ($('#flatdeck')) $('#flatdeck').outerHTML = flatDeck(); }
 function deckTap(x, y) {
   const b = B();
   if (b.mode === 'look') { const r = SIM.roomAt(x, y, b.deck); if (r) return openRoom(r.uid); if (S.decks[b.deck].corr[y * S.decks[b.deck].w + x]) toast('Corridor. To remove it, use Corridor → Erase, or build a room over it.'); return; }
+  if (b.mode === 'window') { b.gx = x; b.gy = y; const sd = pickSide(x, y, b.deck); if (sd) b.side = sd; refreshPanel(); return; }
   if (b.mode === 'build' || b.mode === 'hull') {
     const g = ghostInfo(), w = Math.max(...g.cells.map(c => c[0] - b.gx)) + 1, h = Math.max(...g.cells.map(c => c[1] - b.gy)) + 1;
     b.gx = Math.max(0, x - Math.floor(w / 2)); b.gy = Math.max(0, y - Math.floor(h / 2)); refreshPanel(); return;
@@ -375,14 +423,19 @@ function posControls(g) {
   const sel = (id, label, n, val, lab) => `<label class="field" style="flex:1;min-width:90px"><span>${label}</span><select id="${id}">${Array.from({ length: n }, (_, i) => `<option value="${i}"${i === val ? ' selected' : ''}>${lab(i)}</option>`).join('')}</select></label>`;
   return `<div class="row" style="flex-wrap:nowrap;gap:6px">${sel('bpx', 'Column', dk.w, b.gx, i => cellName(i, 0).replace(/\d+$/, ''))}${sel('bpy', 'Row', dk.h, b.gy, i => String(i + 1))}</div>
    <div class="row"><button class="btn small" data-nudge="-1,0" aria-label="Move left">◀</button><button class="btn small" data-nudge="0,-1" aria-label="Move up">▲</button><button class="btn small" data-nudge="0,1" aria-label="Move down">▼</button><button class="btn small" data-nudge="1,0" aria-label="Move right">▶</button>
-   <button class="btn small" id="brot">Rotate</button><button class="btn primary" id="bplace">${b.mode === 'hull' ? 'Add hull' : b.mode === 'move' ? 'Move here' : 'Build here'}</button>${b.mode === 'move' ? '<button class="btn small" id="bmovecancel">Cancel</button>' : ''}</div>
-   <p class="${g.why ? 'warn' : 'ok'}" style="font-size:.88rem;margin:4px 0 0" aria-live="polite">${cellName(b.gx, b.gy)}: ${esc(g.why || 'Fits here.')}</p>`;
+   ${b.mode === 'window' ? '' : '<button class="btn small" id="brot">Rotate</button>'}<button class="btn primary" id="bplace">${b.mode === 'hull' ? 'Add hull' : b.mode === 'move' ? 'Move here' : b.mode === 'window' ? 'Add window' : 'Build here'}</button>${b.mode === 'move' ? '<button class="btn small" id="bmovecancel">Cancel</button>' : ''}</div>
+   <p class="${g.why ? 'warn' : 'ok'}" style="font-size:.88rem;margin:4px 0 0" aria-live="polite">${cellName(b.gx, b.gy)}${b.mode === 'window' ? ', ' + SIDE_NAME[b.side || 'n'] + ' wall' : ''}: ${esc(g.why || (b.mode === 'window' ? (SIM.windowFacing(b.gx, b.gy, b.side || 'n', b.deck) === 'outside' ? 'Fits. This window looks out into space.' : 'Fits. An inside window.') : 'Fits here.'))}</p>`;
 }
 function buildPanel(g) {
   const b = B();
   if (b.mode === 'move') { const r = S.rooms.find(q => q.uid === b.moveUid); const c = SIM.moveCost(r);
     return `<h3 style="margin:0 0 6px">Move ${esc(D.room[r.type].label)}</h3><p class="muted" style="margin:0 0 6px;font-size:.88rem">Its crew and condition come along. Cost: ${Object.entries(c).map(([k, v]) => v + ' ' + k).join(', ') || 'free'}.</p>${posControls(g)}`; }
-  if (b.mode === 'look') return `<h3 style="margin:0">Look around ${esc(deckName(b.deck))}</h3><p class="muted" style="margin:4px 0 0">Other decks are reached by lifts: build a lift here and another at the same spot on the next deck to make a shaft. Tap a room to see what it does and who works there. Red markers and "no access" mean a room can't be reached: give it a corridor, or put it beside a walk-through room (park, bar, galley, mess hall, commons...).</p>`;
+  if (b.mode === 'window') { if (!b.side) b.side = 'n'; const here = (S.windows || []).filter(w => w.deck === b.deck);
+    return `<h3 style="margin:0 0 6px">Windows</h3><p class="muted" style="margin:0 0 6px;font-size:.88rem">A window goes in one wall of a room. Facing space, it shows on the outside of the ship too. Facing another room or a corridor, it's an inside window. Views lift everyone's morale a little. Cost: ${S.stowed && S.stowed.window ? 'free (' + S.stowed.window + ' stowed)' : D.shipStats.windows.cost.metals + ' metals'}. Tap a room's edge cell, then pick the wall.</p>
+     <div class="pal" role="radiogroup" aria-label="Wall">${['n', 'e', 's', 'w'].map(k => `<button role="radio" aria-checked="${b.side === k}" aria-pressed="${b.side === k}" data-ws="${k}">${SIDE_NAME[k][0].toUpperCase() + SIDE_NAME[k].slice(1)} wall</button>`).join('')}</div>
+     ${posControls(g)}
+     ${here.length ? `<h4 style="margin:8px 0 4px">Windows on ${esc(deckName(b.deck))}</h4><ul class="plain">${here.map(w => `<li>${esc(windowName(w))} <button class="btn small" data-wrm="${w.id}">Take down</button></li>`).join('')}</ul>` : ''}`; }
+  if (b.mode === 'look') return `<h3 style="margin:0">Look around ${esc(deckName(b.deck))}</h3><p class="muted" style="margin:4px 0 0">Other decks are reached by lifts: place one lift and it gets a stop on every deck. Tap a room to see what it does and who works there. Red markers and "no access" mean a room can't be reached: give it a corridor, or put it beside a walk-through room (park, bar, galley, mess hall, commons...).</p>`;
   if (b.mode === 'build') {
     const list = D.rooms.filter(r => !['cryo_bay', 'bridge', 'ai_core'].includes(r.id)).sort((a, c) => a.unlockAct - c.unlockAct || a.label.localeCompare(c.label));
     const mod = D.ship.modules[b.type], def = D.room[b.type];
@@ -410,6 +463,8 @@ function wireBuildPanel() {
   P.querySelectorAll('[data-bt]').forEach(x => x.onclick = () => { b.type = x.dataset.bt; b.variant = D.ship.modules[b.type].variants[0].id; keep(`[data-bt="${b.type}"]`); });
   P.querySelectorAll('[data-bv]').forEach(x => x.onclick = () => { b.variant = x.dataset.bv; keep(`[data-bv="${b.variant}"]`); });
   P.querySelectorAll('[data-bf]').forEach(x => x.onclick = () => { b.finish = x.dataset.bf; keep(`[data-bf="${b.finish}"]`); });
+  P.querySelectorAll('[data-ws]').forEach(x => x.onclick = () => { b.side = x.dataset.ws; keep(`[data-ws="${b.side}"]`); });
+  P.querySelectorAll('[data-wrm]').forEach(x => x.onclick = () => { SIM.snapshot('take down a window'); SIM.removeWindow(+x.dataset.wrm); AUDIO.play('click'); toast('Window taken down and stowed. Placing it again is free.'); renderAll(); focusSel('[data-ws="' + b.side + '"]'); });
   P.querySelectorAll('[data-bp]').forEach(x => x.onclick = () => { b.piece = x.dataset.bp; keep(`[data-bp="${b.piece}"]`); });
   P.querySelectorAll('[data-ce]').forEach(x => x.onclick = () => { b.erase = x.dataset.ce === '1'; keep(`[data-ce="${x.dataset.ce}"]`); });
   P.querySelectorAll('[data-nudge]').forEach(x => x.onclick = () => { const [dx, dy] = x.dataset.nudge.split(',').map(Number); const dk = S.decks[0]; b.gx = Math.max(0, Math.min(dk.w - 1, b.gx + dx)); b.gy = Math.max(0, Math.min(dk.h - 1, b.gy + dy)); keep(`[data-nudge="${x.dataset.nudge}"]`); });
@@ -419,6 +474,7 @@ function wireBuildPanel() {
   const rot = P.querySelector('#brot'); if (rot) rot.onclick = () => { b.rot = (b.rot + 1) % 4; keep('#brot'); };
   const pl = P.querySelector('#bplace');
   if (pl) pl.onclick = () => {
+    if (b.mode === 'window') { SIM.snapshot('add a window'); const e = SIM.addWindow(b.gx, b.gy, b.side, b.deck); if (e) { SIM.undo(true); toast(e); return; } AUDIO.play('confirm'); toast('Window added.'); renderAll(); focusSel('#bplace'); return; }
     const label = b.mode === 'hull' ? 'add hull' : b.mode === 'move' ? 'move a room' : 'build ' + D.room[b.type].label.toLowerCase();
     SIM.snapshot(label);
     const r = b.mode === 'hull' ? SIM.addHull(b.piece, b.gx, b.gy, b.rot, b.deck) : b.mode === 'move' ? SIM.moveRoom(b.moveUid, b.gx, b.gy, b.rot) : SIM.build(b.type, b.gx, b.gy, { variant: b.variant, rot: b.rot, finish: b.finish, deck: b.deck });
@@ -614,11 +670,13 @@ function openRoom(uid) {
    <h3>Duties here</h3>${duties.length ? '<ul>' + duties.map(d => `<li>${esc(d.label)} <span class="muted">(${esc(D.skills.find(s => s.id === d.skill).label)}) → ${esc(d.output)}</span></li>`).join('') + '</ul>' : '<p class="muted">No crew duties here yet.</p>'}
    <h3>On duty now</h3><p>${staff.map(p => esc(nameFor(p))).join(', ') || '<span class="muted">Nobody</span>'}</p>
    ${r.shaft ? `<h3>Lift stops</h3><ul>${SIM.shaftStatus(r.shaft).map(x => `<li>${esc(deckName(x.deck))}: ${esc(x.state)}</li>`).join('')}</ul>` : ''}
+   <h3>Windows</h3><p>${SIM.windowsOf(r.uid).length ? SIM.windowsOf(r.uid).map(w => esc(windowName(w))).join('<br>') : 'None yet.'}</p><div class="row"><button class="btn small" id="rwin">Add a window</button></div>
    <h3>Finish</h3><div class="pal" role="radiogroup" aria-label="Finish">${D.ship.finishes.map(f => `<button role="radio" aria-checked="${f.id === r.finish}" aria-pressed="${f.id === r.finish}" data-rf="${f.id}">${esc(f.label)}</button>`).join('')}</div>
    <div class="row" style="margin-top:10px">${r.type === 'lift' ? '' : '<button class="btn small" id="rmove">Move</button>'}<button class="btn small danger" id="rdemo">${r.type === 'lift' ? 'Remove the whole shaft' : 'Take it apart'} (half the materials back)</button></div>`,
    sh => {
      sh.querySelector('#rdemo').onclick = () => { SIM.snapshot('take apart ' + def.label.toLowerCase()); const e = SIM.demolish(uid); if (e) { SIM.undo(true); toast(e); } else { closeSheet(); toast(def.label + ' taken apart. Undo is above the panel.'); } };
      sh.querySelectorAll('[data-rf]').forEach(x => x.onclick = () => { SIM.snapshot('repaint'); SIM.repaint(uid, x.dataset.rf); AUDIO.play('click'); openRoom(uid); });
+     sh.querySelector('#rwin').onclick = () => { const b = B(); b.view = 'deck'; b.mode = 'window'; b.deck = r.deck || 0; let c = null; for (const [x, y] of r.cells) if (!c && pickSide(x, y, b.deck)) c = [x, y]; c = c || [r.x, r.y]; b.gx = c[0]; b.gy = c[1]; b.side = pickSide(c[0], c[1], b.deck) || 'n'; UI.tab = 'ship'; closeSheet(true); renderGame(); toast('Pick a wall for the window, then Add window.'); };
      const mv = sh.querySelector('#rmove'); if (mv) mv.onclick = () => { const b = B(); b.mode = 'move'; b.moveUid = uid; b.gx = r.x; b.gy = r.y; b.rot = r.rot || 0; b.deck = r.deck || 0; UI.tab = 'ship'; closeSheet(true); renderGame(); toast('Moving ' + def.label + '. Tap a new spot or use the controls, then Move here.'); };
    });
 }

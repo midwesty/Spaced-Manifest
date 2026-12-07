@@ -1,0 +1,51 @@
+{
+  "_note": "Ship stat block. Rooms and (later) exterior parts add to these. IDs never change; labels can.",
+  "stats": [
+    { "id": "speed", "label": "Cruise speed", "note": "Thrust divided by mass. Sets how long trips take." },
+    { "id": "thrust", "label": "Thrust", "note": "From the main drive. Engines on the hull add more (coming next)." },
+    { "id": "mass", "label": "Mass", "note": "Every hull cell, room and corridor. Heavier ships are slower and burn more fuel." },
+    { "id": "fuel", "label": "Fuel per jump", "note": "Mass times the drive's burn rate." },
+    { "id": "streamlining", "label": "Streamlining", "note": "100 is a smooth, compact hull. Long arms and ragged edges lower it. Matters for atmosphere and planet runs." },
+    { "id": "shields", "label": "Shields", "note": "Stops some radiation and debris before it reaches the crew. Emitters come with hull parts." },
+    { "id": "armor", "label": "Armor", "note": "Protects against breaches and slows wear." },
+    { "id": "defense", "label": "Defense", "note": "Point defense and guns. Shoots down debris now; used in raids and battles later." },
+    { "id": "sensors", "label": "Sensors", "note": "Better scans and a wider view on the star map." },
+    { "id": "cargo", "label": "Cargo space", "note": "How much the ship can haul back from missions." },
+    { "id": "docking", "label": "Docking", "note": "How many shuttles and craft can launch or dock at once." },
+    { "id": "view", "label": "Views", "note": "Windows and observation rooms. Lifts everyone's morale a little." }
+  ],
+  "base": { "thrust": 900, "shields": 0, "armor": 10, "defense": 0, "sensors": 5, "cargo": 100, "docking": 0 },
+  "speedFactor": 10,
+  "rooms": {
+    "reactor": { "heat": 12 },
+    "fabricator": { "heat": 4 },
+    "mining_bay": { "heat": 3, "cargo": 40, "docking": 1 },
+    "workshop": { "heat": 2 },
+    "galley": { "heat": 1 },
+    "power_storage": { "heat": 1 },
+    "ai_core": { "heat": 3, "sensors": 5 },
+    "bridge": { "sensors": 5 },
+    "comms": { "sensors": 15 },
+    "observation": { "sensors": 3, "view": 3 },
+    "quartermaster": { "cargo": 120 },
+    "hangar": { "heat": 1, "cargo": 60, "docking": 2 },
+    "eva_airlock": { "docking": 1 },
+    "water_reservoir": { "cool": 6 },
+    "aquaculture": { "cool": 2 }
+  },
+  "heat": {
+    "_note": "Heat made by rooms and people; shed by the hull surface and coolers. Running hot slows every room and dampens morale. Never kills anyone outright.",
+    "perPerson": 0.1,
+    "shedPerHullCell": 0.05,
+    "slowestOutput": 0.6,
+    "hotMorale": -4
+  },
+  "windows": {
+    "_note": "A window sits on one wall edge of a room. Facing outside the hull it shows space (and shows on the exterior); facing another room or corridor it is an inside window.",
+    "cost": { "metals": 8 },
+    "outsideView": 1.5,
+    "insideView": 0.5,
+    "viewCap": 8,
+    "viewMorale": 1
+  }
+}

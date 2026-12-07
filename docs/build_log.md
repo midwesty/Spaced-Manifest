@@ -1,6 +1,15 @@
 # Build log
 
 
+
+## v0.7.0 — the ship from outside: stats, heat, windows (Dec 7, 2026)
+- **Exterior view:** new "Exterior" button beside the decks. The hull is generated from your decks (grow a deck, the outside grows), with patched plating, sealed sections in dark unfinished plate, running lights, antennae, the main drive and the ship's name on the side. Drag to turn, ＋/－ to zoom; it turns slowly on its own unless reduced motion is on.
+- **Ship stat block** (data/ship_stats.json): cruise speed, thrust, mass, fuel per jump, streamlining, shields, armor, defense, sensors, cargo, docking, views. Rooms feed it now (comms → sensors, quartermaster → cargo, hangar → docking...). Hull parts will feed it next. All listed in words under the picture.
+- **Heat** (switchable, Menu → switches): reactors, workshops, fabricators and people make heat; every hull cell sheds a little; a water reservoir sinks 6, aquaculture 2. Over 100% the ship runs hot: rooms slow (down to 60%) and morale dips. Never kills anyone. The starting ship sits around 70%; a second reactor pushes it hot unless you add coolers or hull.
+- **Windows:** new Windows tool on every deck. A window sits in one wall of a room: facing space it shows on the exterior too; facing a room or corridor it's an inside window. Views lift morale (capped). 8 metals each. Rooms list their windows and have an "Add a window" button. Windows move with their room; if a room is taken apart or moved so the wall is gone, the window goes to stowed parts and placing it again is free. Undo covers windows.
+- Decks now have heights (main 0, lower below, upper above, new decks further down). The faint layer under a deck is now the deck truly below it.
+- Observation rooms now count as views instead of a flat morale bonus.
+
 ## v0.6.0 — lifts that place themselves, move, repaint, undo (Dec 7, 2026)
 - **Lift shafts:** place a lift once. A free stop appears at the same spot on every deck as soon as that spot is open (repaired, or a new deck added). The spot is reserved on decks that are still sealed, shown as an orange ring marked "Lift stop waiting". The lift's panel lists each deck's stop: open, waits for repair, no hull here, or blocked. Taking a lift apart removes the whole shaft.
 - **Move a room:** room panel → Move. Its crew and condition come along. Costs a quarter of the build price. Lifts stay put.

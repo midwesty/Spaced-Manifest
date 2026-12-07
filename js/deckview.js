@@ -88,9 +88,15 @@ function create(container, opts) {
     wm.instanceMatrix.needsUpdate = true; deck.add(wm);
     sealed.forEach(([x, y]) => { if ((x + y) % 2 === 0) add(deck, new T.BoxGeometry(CELL * 0.9, 0.04, 0.12), glow(0x6d4a1c), wx(x), 0.02, wz(y)).rotation.y = Math.PI / 4; });
     // the deck below, as a faint layer
-    const below = S.decks[DI + 1];
+    const below = S.decks[SIM.deckBelow(DI)];
     if (below) { const bc = []; for (let i = 0; i < below.hull.length; i++) if (below.hull[i]) bc.push([i % W, (i / W) | 0]);
       deck.add(tiles(bc, 0.2, new T.MeshBasicMaterial({ color: 0x4fc2b2, transparent: true, opacity: 0.08, depthWrite: false }), -7, wx, wz)); }
+    // windows: glass panes in room walls; ones facing space glow brighter
+    for (const w of (S.windows || [])) if (w.deck === DI) {
+      const [a, b] = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }[w.side], out = SIM.windowFacing(w.x, w.y, w.side, DI) === 'outside';
+      const p = add(deck, BOX, new T.MeshBasicMaterial({ color: out ? 0x9fe6ff : 0x6fb8c8, transparent: true, opacity: out ? 0.95 : 0.7 }), wx(w.x) + a * CELL * 0.5, 0.62, wz(w.y) + b * CELL * 0.5);
+      p.scale.set(a ? 0.2 : CELL * 0.62, 0.5, b ? 0.2 : CELL * 0.62);
+    }
     // lift shafts waiting for a stop on this deck
     for (const sh of (S.shafts || [])) if (!S.rooms.some(r => r.shaft === sh.id && (r.deck || 0) === DI)) {
       const ring = add(deck, new T.TorusGeometry(0.7, 0.07, 6, 20), new T.MeshBasicMaterial({ color: 0xf0a63a, transparent: true, opacity: 0.6 }), wx(sh.x), 0.25, wz(sh.y)); ring.rotation.x = Math.PI / 2;
@@ -232,7 +238,7 @@ function create(container, opts) {
     attach(el) { el.appendChild(cv); size(); },
     update(state, data, sim, g, di) {
       S = state; D = data; SIM = sim; DI = Math.min(di || 0, S.decks.length - 1);
-      const s = JSON.stringify([DI, S.decks.length, (S.shafts || []).length, S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || ''))]);
+      const s = JSON.stringify([DI, S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || ''))]);
       if (s !== sig) { sig = s; rebuild(); }
       drawGhost(g); size();
     },

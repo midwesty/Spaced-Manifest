@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); return s; }
@@ -208,5 +208,60 @@ ok(SIM.S.decks.length === 3 && SIM.S.rooms.every(r => r.deck === 0), 'a one-deck
 ok(Array.isArray(SIM.S.shafts), 'older saves get a shaft list');
 SIM.advance(1440 * 2); sane(SIM.S);
 
+
+// ---- 12. v0.7: ship stats, heat, windows, deck heights ----
+{
+  const SIM = freshSim(); SIM.newGame(11);
+  SIM.createCaptain({ first: 'Stat', last: 'Test', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
+  SIM.S.res.metals = 2000; SIM.S.res.parts = 400;
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const st = SIM.shipStats();
+  ok(st.list.length >= 10 && st.list.every(s => Number.isFinite(s.value)), 'every ship stat is a real number');
+  ok(st.val.speed > 0 && st.val.streamlining > 0 && st.val.streamlining <= 100, 'speed and streamlining look sane');
+  ok(!st.heat.hot && st.heat.pct > 30, 'the starting ship runs warm but not hot (' + st.heat.pct + '%)');
+  const lv = SIM.S.decks.map(d => d.level);
+  ok(lv[0] === 0 && lv[1] === -1 && lv[2] === 1, 'decks sit main, lower below, upper above');
+  ok(SIM.deckOrder()[0] === 2 && SIM.deckBelow(0) === 1 && SIM.deckBelow(2) === 0, 'deck order runs top to bottom');
+  // heat: a second and third reactor overheat a small hull
+  ok(SIM.build('reactor', 18, 11, {}) === '' && SIM.build('reactor', 22, 11, {}) === '', 'two more reactors placed'); SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const hot = SIM.shipStats().heat;
+  ok(hot.hot && hot.factor < 1 && hot.factor >= 0.6, 'extra reactors make the ship run hot and slow down (' + hot.pct + '%)');
+  ok(SIM.flows().pf < 1, 'running hot slows room output');
+  SIM.S.cfg.switches.heat = false;
+  ok(SIM.shipStats().heat.factor === 1, 'the heat switch turns it off');
+  SIM.S.cfg.switches.heat = true;
+  // windows
+  const bridge = SIM.S.rooms.find(r => r.type === 'bridge');
+  const metals = SIM.S.res.metals;
+  ok(SIM.canWindow(bridge.x, bridge.y, 'q').length > 0, 'a window needs a real wall side');
+  const mid = SIM.S.rooms.find(r => r.cells.length >= 4);
+  let inner = null; for (const [x, y] of mid.cells) for (const s of ['n', 'e', 's', 'w']) { const d = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }[s]; if (mid.cells.some(c => c[0] === x + d[0] && c[1] === y + d[1])) inner = [x, y, s]; }
+  ok(inner && SIM.canWindow(inner[0], inner[1], inner[2]).length > 0, "a window can't go in the middle of a room");
+  // find an outside wall and an inside wall on the bridge or any room
+  let outW = null, inW = null;
+  for (const r of SIM.S.rooms) for (const [x, y] of r.cells) for (const s of ['n', 'e', 's', 'w']) { if (SIM.canWindow(x, y, s)) continue; const f = SIM.windowFacing(x, y, s, 0); if (f === 'outside' && !outW) outW = [x, y, s, r]; if (f === 'inside' && !inW) inW = [x, y, s, r]; }
+  ok(outW && inW, 'there are walls for outside and inside windows');
+  ok(SIM.addWindow(outW[0], outW[1], outW[2]) === '' && SIM.S.res.metals === metals - 8, 'an outside window costs a little metal');
+  ok(SIM.addWindow(outW[0], outW[1], outW[2]).length > 0, 'no two windows on one spot');
+  ok(SIM.addWindow(inW[0], inW[1], inW[2]) === '', 'an inside window between rooms');
+  const sw = SIM.shipStats().windows;
+  ok(sw.outside === 1 && sw.inside === 1, 'windows are counted as outside and inside');
+  ok(SIM.shipStats().val.view > st.val.view, 'windows add to the ship\'s views');
+  // taking the room apart stows its window; placing it again is free
+  const wr = SIM.S.rooms.find(r => r.type === 'reactor' && r.x === 22);
+  let rw = null; for (const [x, y] of wr.cells) for (const s of ['n', 'e', 's', 'w']) if (!rw && !SIM.canWindow(x, y, s)) rw = [x, y, s];
+  ok(SIM.addWindow(rw[0], rw[1], rw[2]) === '', 'a window on the new reactor');
+  const dm = SIM.demolish(wr.uid);
+  ok(dm === '' && !SIM.S.windows.some(w => w.room === wr.uid) && SIM.S.stowed.window === 1, "a removed room's window is stowed " + dm);
+  const m2 = SIM.S.res.metals;
+  let spot = null; for (const r of SIM.S.rooms) for (const [x, y] of r.cells) for (const s of ['n', 'e', 's', 'w']) if (!spot && !SIM.canWindow(x, y, s)) spot = [x, y, s];
+  ok(SIM.addWindow(spot[0], spot[1], spot[2]) === '' && SIM.S.res.metals === m2 && SIM.S.stowed.window === 0, 'placing a stowed window is free');
+  // save and load keep windows
+  const json = SIM.serialize(), n = SIM.S.windows.length; SIM.load(json);
+  ok(SIM.S.windows.length === n && SIM.S.decks.every(d => d.level !== undefined), 'windows and deck heights survive save and load');
+  // undo brings a window back
+  SIM.snapshot('remove a window'); SIM.removeWindow(SIM.S.windows[0].id); SIM.undo();
+  ok(SIM.S.windows.length === n, 'undo restores a window');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
