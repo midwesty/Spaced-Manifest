@@ -4,6 +4,17 @@
 
 
 
+
+## v0.10.0 — the shipyard and small craft (Dec 7, 2026)
+- **Fleet** (Ship → Fleet): berths, the shipyard and your craft in one place.
+- **Berths:** hangars hold 2 craft spaces (more if bigger), docking bays 2. Shuttles and gunships take 1, freighters 2. Lose a berth and the craft is tethered outside until there's room; it moves back in by itself.
+- **Shipyard:** three designs (data/craft.json): Courier shuttle, Escort gunship, Bulk hauler. One build at a time. CAM's drones build a little each day; people on "Shuttle maintenance" and "Working the docking bay" build faster. New craft take a default name from the ship's list.
+- **Refit:** each craft is a small grid (stern on the left, nose on the right). Modules: cockpit (nose only, needed to fly), crew cabin, cargo hold, engine (stern only), fuel tank, armor, gun mount, sensor pod, med bed. Tap a cell to put the chosen module there; swapping one out gives half its materials back. Rename any craft. Scrap for half back. The grid is a screen-reader grid with every cell named.
+- **Missions:** salvage now flies a craft you pick (instead of needing a hangar). Craft change the run: speed sets trip length, mass and fuel tanks set fuel, cargo multiplies the haul (half to triple), armor, guns and sensors add odds, a med bed makes deaths less likely. Disasters damage the craft; it mends while docked (faster with shuttle maintenance). Seats limit team size.
+- **Exterior:** docked craft hold station off their bay, painted in the ship's colors, gently bobbing; craft under construction show as an amber frame. The fake demo shuttles are gone.
+- Older saves with a hangar find a working Courier shuttle in it.
+- Fix: plain text fields (names) now use the dark field style.
+
 ## v0.9.0 — through the hull: bays, pods, drones (Dec 7, 2026)
 - **Through-hull rooms:** hangar, docking bay (new), EVA airlock, mining bay, gunner pod (new), drone bay (new). Each is a room inside with an outside piece on the hull: bay doors, docking collar, airlock hatch, gun turret or drone launch rack. Build one from a deck (it must touch an outside wall, or open space above the top deck / below the bottom deck) or from Exterior → Parts → "Through the hull" (pick the spot on the hull; the room takes the floor behind it).
 - One object, two views: tapping the outside piece opens the same room panel as tapping the room. The room panel shows where its outside piece is. On the deck, the outside wall shows hazard stripes (or a ring for a top/bottom hatch).

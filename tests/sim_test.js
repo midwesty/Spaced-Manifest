@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); return s; }
@@ -372,6 +372,59 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.demolish(bay.uid) === '' && !SIM.S.parts.some(p => p.room === bay.uid), 'taking a bay apart removes its collar');
   const js = SIM.serialize(); const n = SIM.S.parts.length; SIM.load(js);
   ok(SIM.S.parts.length === n, 'through-hull pieces survive save and load');
+}
+
+// ---- 15. v0.10: shipyard, small craft, missions with craft ----
+{
+  const SIM = freshSim(); SIM.newGame(41);
+  SIM.createCaptain({ first: 'Yard', last: 'Test', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
+  SIM.S.res.metals = 5000; SIM.S.res.parts = 1500; SIM.S.res.fuel = 500;
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  ok(SIM.canBuildCraft('courier').length > 0, 'no craft without a berth');
+  ok(!SIM.missionAvailable('salvage'), 'salvage needs a craft');
+  for (const [x, y] of [[22, 8], [22, 9]]) SIM.setCorridor(x, y, true, 0);
+  const dk = SIM.S.decks[0], W = dk.w; let ny = 99; for (let y = 0; y < dk.h; y++) if (dk.hull[y * W + 22]) { ny = y; break; }
+  ok(SIM.placeThrough('docking_bay', 0, 22, ny, 'n') === '', 'a docking bay for a berth');
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  ok(SIM.berths().length === 1 && SIM.berths()[0].cap === 2, 'the docking bay has 2 berth spaces');
+  const m0 = SIM.S.res.metals;
+  ok(SIM.buildCraft('courier') === '', 'a courier shuttle is started');
+  const c = SIM.S.fleet[0];
+  ok(SIM.S.res.metals < m0 && c.name && c.name !== 'The Virgin Gale' && !c.built, 'it costs materials and gets a default name (' + c.name + ')');
+  ok(SIM.canBuildCraft('escort').length > 0, 'one craft at a time in the shipyard');
+  const cs = SIM.craftStats(c);
+  ok(cs.cockpit && cs.seats === 3 && cs.cargo === 30 && cs.speed > 0, 'courier stats: cockpit, 3 seats, cargo, speed');
+  for (let i = 0; i < 40 && !c.built; i++) SIM.advance(SIM.DAY);
+  ok(c.built && c.status === 'docked', 'the shuttle gets finished and docks');
+  ok(SIM.missionAvailable('salvage'), 'salvage opens up with a ready craft');
+  // refit rules
+  ok(SIM.canRefit(c.id, 1, 'engine').length > 0, 'engines only in the stern column');
+  ok(SIM.canRefit(c.id, 1, 'cockpit').length > 0, 'cockpits only in the nose column');
+  ok(SIM.refit(c.id, 4, 'gun') === '' && c.cells[4] === 'gun' && SIM.craftStats(c).defense === 6, 'refit swaps a module');
+  ok(SIM.refit(c.id, 2, null) === '' && SIM.craftReady(c).length > 0, 'without a cockpit it cannot fly');
+  ok(SIM.refit(c.id, 2, 'cockpit') === '' && SIM.craftReady(c) === '', 'cockpit back in, ready');
+  // a mission with the craft
+  SIM.S.order.filter(id => SIM.S.people[id].state === 'asleep').slice(0, 3).forEach(id => { SIM.S.people[id].state = 'active'; });
+  const crew = SIM.working().filter(p => !p.isCaptain).slice(0, 2).map(p => p.id);
+  ok(crew.length === 2, 'two crew for the run');
+  {
+    ok(SIM.canLaunch('salvage', crew, {}).length > 0, 'salvage needs a craft picked');
+    const fuel = SIM.missionFuel('salvage', { craft: c.id }), days = SIM.missionDays('salvage', { craft: c.id });
+    ok(fuel >= 1 && days > 0, 'craft set the fuel and trip length (' + fuel + ' fuel, ' + days + ' days)');
+    ok(SIM.launch('salvage', crew, { craft: c.id }) === '' && c.status === 'away', 'the craft goes out with the team');
+    ok(SIM.craftReady(c).length > 0 && SIM.canRefit(c.id, 4, 'armor').length > 0, 'an away craft cannot be refit or launched');
+    SIM.advance(SIM.DAY * 3);
+    ok(c.status === 'docked', 'the craft comes home');
+  }
+  // berth loss and rehousing
+  const bay = SIM.S.rooms.find(r => r.type === 'docking_bay');
+  SIM.snapshot('t'); SIM.demolish(bay.uid);
+  ok(c.berth === null, 'without its berth the craft is tethered outside');
+  SIM.undo();
+  ok(SIM.S.fleet[0].berth === bay.uid, 'undo brings the berth back');
+  const js = SIM.serialize(); SIM.load(js);
+  ok(SIM.S.fleet.length === 1 && SIM.S.fleet[0].name === c.name, 'the fleet survives save and load');
+  ok(SIM.scrapCraft(SIM.S.fleet[0].id) === '' && SIM.S.fleet.length === 0, 'a craft can be scrapped');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

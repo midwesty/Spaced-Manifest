@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
 let D, S;
@@ -408,9 +408,11 @@ function viewShip(m) {
   const rail = `<div class="pal deckrail" role="radiogroup" aria-label="Deck">${S.decks.map((dk, i) => { const n = S.rooms.filter(r => (r.deck || 0) === i).length, sealed = dk.hull.filter(v => v === 2).length;
      return `<button role="radio" aria-checked="${!ext && b.deck === i}" aria-pressed="${!ext && b.deck === i}" data-dk="${i}"><strong>${esc(deckName(i))}</strong><br><span class="muted" style="font-size:.78rem">${n} rooms${sealed ? ' · ' + sealed + ' sealed' : ''}</span></button>`; }).join('')}
      <button role="radio" data-ext aria-checked="${b.view === 'ext'}" aria-pressed="${b.view === 'ext'}"><strong>Exterior</strong><br><span class="muted" style="font-size:.78rem">hull, stats, heat</span></button>
+     <button role="radio" data-fleet aria-checked="${b.view === 'fleet'}" aria-pressed="${b.view === 'fleet'}"><strong>Fleet</strong><br><span class="muted" style="font-size:.78rem">${S.fleet.length ? S.fleet.length + ' craft' : 'shipyard'}</span></button>
      <button data-adddeck${SIM.canAddDeck() ? ' aria-disabled="true"' : ''}><strong>+ Add a deck</strong><br><span class="muted" style="font-size:.78rem">${D.ship.newDeckCost.metals} metals, ${D.ship.newDeckCost.parts} parts</span></button></div>`;
   const st = SIM.shipStats();
   if (ext) return viewExterior(m, rail, st);
+  if (b.view === 'fleet') return viewFleet(m, rail);
   m.innerHTML = `<h2 class="sr-only">Ship</h2>${statusPanel()}${rail}
    <div class="deckwrap" id="deckhost">${use3d ? '' : flatDeck()}<div class="float-ctl" role="group" aria-label="Camera">
      ${use3d ? '<button id="rotL" aria-label="Turn view left">⟲</button><button id="rotR" aria-label="Turn view right">⟳</button><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="dhome" aria-label="Center the view">◎</button>' : ''}
@@ -444,7 +446,8 @@ function viewShip(m) {
   }
 }
 function wireRail(m) {
-  const b = B(), e = m.querySelector('[data-ext]');
+  const b = B(), e = m.querySelector('[data-ext]'), fl = m.querySelector('[data-fleet]');
+  if (fl) fl.onclick = () => { b.view = 'fleet'; AUDIO.play('click'); renderMain(); focusSel('[data-fleet]'); announce('Fleet and shipyard.'); };
   if (e) e.onclick = () => { b.view = 'ext'; AUDIO.play('click'); renderMain(); focusSel('[data-ext]'); announce('Exterior view. Ship stats are listed below the picture.'); };
 }
 function viewExterior(m, rail, st) {
@@ -469,6 +472,57 @@ function viewExterior(m, rail, st) {
     $('#rotL').onclick = () => UI.hull.turn(-1); $('#rotR').onclick = () => UI.hull.turn(1);
     $('#zin').onclick = () => UI.hull.zoom(0.8); $('#zout').onclick = () => UI.hull.zoom(1.25); $('#dhome').onclick = () => UI.hull.home();
   }
+}
+/* ---------- the fleet: small craft and the shipyard ---------- */
+const CSTAT = [['seats', 'seats'], ['cargo', 'cargo'], ['speed', 'speed'], ['armor', 'armor'], ['defense', 'defense'], ['sensors', 'sensors'], ['economy', '% fuel saved'], ['mass', 'mass']];
+function craftLine(cs) { return CSTAT.filter(([k]) => cs[k]).map(([k, l]) => cs[k] + ' ' + l).join(' · '); }
+function costText(c) { return Object.entries(c).filter(([, v]) => v).map(([k, v]) => v + ' ' + k).join(', ') || 'free'; }
+function craftStatus(c) {
+  if (!c.built) return 'Being built: ' + Math.min(99, Math.round(c.progress / SIM.craftNeed(c) * 100)) + '%';
+  if (c.status === 'away') return 'Away on a mission';
+  if (!c.berth) return '▲ No berth: tethered outside';
+  const r = S.rooms.find(q => q.uid === c.berth); return 'Docked in the ' + (r ? D.room[r.type].label.toLowerCase() + ' (' + deckName(r.deck || 0) + ', ' + cellName(r.x, r.y) + ')' : 'bay') + (c.cond < 30 ? ' · ▲ too damaged to fly' : '');
+}
+function viewFleet(m, rail) {
+  const b = B(), bs = SIM.berths(), sel = S.fleet.find(c => c.id === UI.refit);
+  m.innerHTML = `<h2 class="sr-only">Fleet</h2>${statusPanel()}${rail}
+   <section class="card"><h3 style="margin:0 0 4px">Berths</h3>
+    ${bs.length ? '<ul class="plain">' + bs.map(x => `<li>${esc(D.room[x.room.type].label)} <span class="muted">${esc(deckName(x.room.deck || 0))}, ${cellName(x.room.x, x.room.y)}</span> <span>${x.used} of ${x.cap} used</span></li>`).join('') + '</ul><p class="muted" style="font-size:.85rem;margin:4px 0 0">A shuttle or gunship takes 1 space, a freighter 2. A hangar holds 2 (more if it\'s bigger), a docking bay 2.</p>'
+      : '<p class="muted" style="margin:0">No berths yet. Build a hangar or docking bay: Exterior → Parts → Through the hull, or from a deck against the hull\'s edge.</p>'}</section>
+   <section class="card"><h3 style="margin:0 0 4px">Shipyard</h3><p class="muted" style="margin:0 0 6px;font-size:.88rem">One craft at a time. People on "Shuttle maintenance" (hangar) and "Working the docking bay" build it faster. New craft take a name from the ship's list; rename them any time.</p>
+    <div class="optlist">${D.craft.templates.map(t => { const cl = D.craft.classes.find(c => c.id === t.class), fake = { cls: t.class, cells: t.cells }, cs = SIM.craftStats(fake), why = SIM.canBuildCraft(t.id);
+      return `<div class="card" style="margin:6px 0;padding:10px"><strong>${esc(t.label)}</strong> <span class="muted">· ${esc(cl.label)}</span><br><span style="font-size:.88rem">${esc(cl.about)}</span><br><span class="muted" style="font-size:.85rem">${esc(craftLine(cs))}</span><br><span style="font-size:.85rem">Cost: ${esc(costText(SIM.craftCost(fake)))} · about ${SIM.craftNeed(fake)} build-days of work</span><div class="row" style="margin-top:6px"><button class="btn small primary" data-cb="${t.id}"${why ? ' aria-disabled="true"' : ''}>Build</button> <span class="muted" style="font-size:.85rem">${esc(why)}</span></div></div>`; }).join('')}</div></section>
+   <section class="card"><h3 style="margin:0 0 4px">Your craft</h3>
+    ${S.fleet.length ? S.fleet.map(c => `<div style="padding:8px 0;border-bottom:1px solid rgba(241,230,208,.08)"><strong>${esc(c.name)}</strong> <span class="muted">· ${esc(D.craft.classes.find(q => q.id === c.cls).label)} · condition ${Math.round(c.cond)}%</span><br><span class="${!c.berth || c.cond < 30 ? 'bad' : 'muted'}" style="font-size:.88rem">${esc(craftStatus(c))}</span><br><span class="muted" style="font-size:.85rem">${esc(craftLine(SIM.craftStats(c)))}</span>
+      <div class="row" style="margin-top:6px"><button class="btn small" data-cr="${c.id}" aria-pressed="${UI.refit === c.id}">${UI.refit === c.id ? 'Close refit' : 'Refit and rename'}</button><button class="btn small danger" data-cs="${c.id}">Scrap (half back)</button></div></div>`).join('') : '<p class="muted" style="margin:0">None yet.</p>'}</section>
+   ${sel ? refitPanel(sel) : ''}`;
+  wireRail(m);
+  m.querySelectorAll('[data-dk]').forEach(x => x.onclick = () => { b.view = 'deck'; b.deck = +x.dataset.dk; AUDIO.play('click'); renderMain(); focusSel(`[data-dk="${b.deck}"]`); });
+  const ad = m.querySelector('[data-adddeck]'); if (ad) ad.onclick = () => { SIM.snapshot('add a deck'); const e = SIM.addDeck(); if (e) return toast(e); renderAll(); };
+  m.querySelectorAll('[data-cb]').forEach(x => x.onclick = () => { if (x.getAttribute('aria-disabled')) return toast(SIM.canBuildCraft(x.dataset.cb)); SIM.snapshot('start a craft'); const e = SIM.buildCraft(x.dataset.cb); if (e) { SIM.undo(true); return toast(e); } AUDIO.play('build'); toast('Work started on the ' + S.fleet[S.fleet.length - 1].name + '.'); renderAll(); focusSel(`[data-cb="${x.dataset.cb}"]`); });
+  m.querySelectorAll('[data-cr]').forEach(x => x.onclick = () => { UI.refit = UI.refit === +x.dataset.cr ? null : +x.dataset.cr; UI.refitMod = UI.refitMod || 'cargo'; renderMain(); focusSel(UI.refit ? '#refit h3' : `[data-cr="${x.dataset.cr}"]`); });
+  m.querySelectorAll('[data-cs]').forEach(x => x.onclick = () => { const c = S.fleet.find(q => q.id === +x.dataset.cs); SIM.snapshot('scrap ' + c.name); const e = SIM.scrapCraft(c.id); if (e) { SIM.undo(true); return toast(e); } if (UI.refit === c.id) UI.refit = null; toast(c.name + ' scrapped. Undo is on the deck screens.'); renderAll(); });
+  const rp = m.querySelector('#refit'); if (rp) {
+    const c = sel;
+    rp.querySelectorAll('[data-rm]').forEach(x => x.onclick = () => { UI.refitMod = x.dataset.rm; renderMain(); focusSel(`[data-rm="${UI.refitMod}"]`); });
+    rp.querySelectorAll('[data-rc]').forEach(x => x.onclick = () => { const i = +x.dataset.rc, mod = UI.refitMod === 'empty' ? null : UI.refitMod; SIM.snapshot('refit ' + c.name); const e = SIM.refit(c.id, i, mod); if (e) { SIM.undo(true); return toast(e); } AUDIO.play('click'); renderMain(); focusSel(`[data-rc="${i}"]`); });
+    rp.querySelector('#crn').onclick = () => { const e = SIM.renameCraft(c.id, rp.querySelector('#crname').value); if (e) return toast(e); toast('Renamed.'); renderMain(); focusSel('#crn'); };
+  }
+}
+function refitPanel(c) {
+  const cl = D.craft.classes.find(q => q.id === c.cls), md = UI.refitMod || 'cargo', mods = [...D.craft.modules, { id: 'empty', label: 'Empty', cost: {}, note: 'Clear a cell (half its materials back).' }];
+  const cur = mods.find(q => q.id === md);
+  let grid = '';
+  for (let y = 0; y < cl.h; y++) { grid += '<div role="row" class="cgrid-row">'; for (let x = 0; x < cl.w; x++) { const i = y * cl.w + x, m = c.cells[i], lab = m ? D.craft.modules.find(q => q.id === m).label : 'Empty';
+    grid += `<button role="gridcell" class="ccell${m ? ' on' : ''}" data-rc="${i}" aria-label="Row ${y + 1}, ${x === 0 ? 'stern' : x === cl.w - 1 ? 'nose' : 'column ' + (x + 1)}: ${esc(lab)}. Put ${esc(cur.label)} here.">${esc(lab)}</button>`; } grid += '</div>'; }
+  return `<section class="card" id="refit"><h3 style="margin:0 0 4px" tabindex="-1">Refit the ${esc(c.name)}</h3>
+    ${c.status === 'away' ? '<p class="warn">It is away. Refit when it comes home.</p>' : ''}
+    <div class="row"><label class="field" style="flex:1"><span>Name</span><input id="crname" maxlength="40" value="${esc(c.name)}"></label><button class="btn small" id="crn">Rename</button></div>
+    <h4 style="margin:8px 0 4px">Module</h4><div class="pal" role="radiogroup" aria-label="Module">${mods.map(q => `<button role="radio" aria-checked="${q.id === md}" aria-pressed="${q.id === md}" data-rm="${q.id}"><strong>${esc(q.label)}</strong><br><span class="muted" style="font-size:.78rem">${esc(costText(q.cost))}</span></button>`).join('')}</div>
+    <p style="font-size:.88rem;margin:6px 0">${esc(cur.note)}</p>
+    <p class="muted" style="font-size:.85rem;margin:4px 0">Stern (engines) on the left, nose (cockpit) on the right. Tap a cell to put the module there. Swapping out a module gives half its materials back.</p>
+    <div role="grid" aria-label="${esc(c.name)} layout" class="cgrid" style="--cw:${cl.w}">${grid}</div>
+    <p style="font-size:.88rem;margin:6px 0 0"><strong>Now:</strong> ${esc(craftLine(SIM.craftStats(c)))}${SIM.craftReady(c) && c.built ? ' · <span class="bad">' + esc(SIM.craftReady(c)) + '</span>' : ''}</p></section>`;
 }
 function xGhost() { const x = XB(); return x.mode === 'parts' ? { deck: x.deck, x: x.gx, y: x.gy, face: x.face, bad: !!xWhy() } : null; }
 function refreshX(sel) { const p = $('#xpanel'); if (!p) return; p.innerHTML = exteriorPanel(); wireExterior(); if (UI.hull) UI.hull.update(S, D, xGhost()); if (sel) focusSel(sel); }
@@ -643,16 +697,21 @@ function viewMissions(m) {
   const crew = SIM.working();
   sel.team = sel.team.filter(id => crew.some(p => p.id === id));
   const def = D.missions.find(x => x.id === sel.type), md = SIM.MISSION_DEFS[sel.type];
-  const o = SIM.missionOdds(sel.type, sel.team, { supplies: sel.supplies });
-  const why = SIM.canLaunch(sel.type, sel.team, { supplies: sel.supplies });
+  const needCraft = !!SIM.MISSION_DEFS[sel.type].craft, ready = S.fleet.filter(c => !SIM.craftReady(c));
+  if (needCraft && !ready.some(c => c.id === sel.craft)) sel.craft = ready[0] ? ready[0].id : null;
+  const prep = { supplies: sel.supplies, craft: needCraft ? sel.craft : null };
+  const o = SIM.missionOdds(sel.type, sel.team, prep);
+  const why = SIM.canLaunch(sel.type, sel.team, prep);
   const active = S.missions.filter(x => !x.done), recent = S.missions.filter(x => x.done).slice(-5).reverse();
   m.innerHTML = `<h2>Missions</h2>
    ${active.length ? `<section class="card"><h3>Out now</h3>${active.map(x => { const pct = (S.t - x.start) / (x.end - x.start) * 100; return `<div style="margin:6px 0"><strong>${esc(D.missions.find(d => d.id === x.type).label)}</strong> — ${x.team.map(id => esc(nameFor(S.people[id]))).join(', ')}<br>${bar(pct, 'Progress')}<span class="muted" style="font-size:.8rem">Back in about ${Math.max(0, Math.ceil((x.end - S.t) / 60))} game hours</span></div>`; }).join('')}</section>` : ''}
    <section class="card"><h3>Plan a mission</h3>
-    <div class="optlist" role="radiogroup" aria-label="Mission type">${types.map(t => { const d = D.missions.find(x => x.id === t), av = SIM.missionAvailable(t); return `<button role="radio" aria-checked="${sel.type === t}" data-mt="${t}"${av ? '' : ' aria-disabled="true"'}><strong>${esc(d.label)}</strong> <span class="muted">· team ${d.minTeam}–${d.maxTeam} · ${SIM.MISSION_DEFS[t].days} days${SIM.MISSION_DEFS[t].fuel ? ' · ' + SIM.MISSION_DEFS[t].fuel + ' fuel' : ''}</span><br><span class="muted" style="font-size:.85rem">${esc(d.about)}${av ? '' : ' Needs a ' + esc(D.rooms.find(r => r.id === SIM.MISSION_DEFS[t].needs).label) + '.'}</span></button>`; }).join('')}</div>
+    <div class="optlist" role="radiogroup" aria-label="Mission type">${types.map(t => { const d = D.missions.find(x => x.id === t), av = SIM.missionAvailable(t); return `<button role="radio" aria-checked="${sel.type === t}" data-mt="${t}"${av ? '' : ' aria-disabled="true"'}><strong>${esc(d.label)}</strong> <span class="muted">· team ${d.minTeam}–${d.maxTeam} · ${SIM.MISSION_DEFS[t].days} days${SIM.MISSION_DEFS[t].fuel ? ' · ' + SIM.MISSION_DEFS[t].fuel + ' fuel' : ''}</span><br><span class="muted" style="font-size:.85rem">${esc(d.about)}${av ? '' : SIM.MISSION_DEFS[t].craft ? ' Needs a craft that is docked and ready (Ship → Fleet).' : ' Needs a ' + esc(D.rooms.find(r => r.id === SIM.MISSION_DEFS[t].needs).label) + '.'}</span></button>`; }).join('')}</div>
     <fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>Team</strong> <span class="muted" style="font-size:.85rem">(skills: ${def.skills.map(s => esc(D.skills.find(x => x.id === s).label)).join(', ')})</span></legend>
      ${crew.map(p => `<label class="row" style="min-height:40px"><input type="checkbox" data-tm="${p.id}"${sel.team.includes(p.id) ? ' checked' : ''} style="width:22px;height:22px"> ${esc(nameFor(p))}${roleBadges(p)} <span class="muted" style="font-size:.85rem">${def.skills.map(s => esc(D.skills.find(x => x.id === s).label) + ' ' + SIM.effSkill(p, s).toFixed(1)).join(' · ')}</span></label>`).join('') || '<p class="muted">Nobody is free.</p>'}
     </fieldset>
+    ${needCraft ? `<fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>Craft</strong></legend>${S.fleet.length ? S.fleet.map(c => { const w = SIM.craftReady(c), cs = SIM.craftStats(c); return `<label class="row" style="min-height:40px"><input type="radio" name="mcraft" data-mc="${c.id}"${sel.craft === c.id ? ' checked' : ''}${w ? ' disabled' : ''} style="width:22px;height:22px"> ${esc(c.name)} <span class="muted" style="font-size:.85rem">${w ? esc(w) : esc(craftLine(cs))}</span></label>`; }).join('') : '<p class="muted">No craft yet. Build one in Ship → Fleet.</p>'}
+     ${sel.craft ? `<p class="muted" style="font-size:.85rem;margin:2px 0">With this craft: about ${SIM.missionDays(sel.type, prep)} days, ${SIM.missionFuel(sel.type, prep)} fuel. More cargo brings more back; armor and guns help everyone come home.</p>` : ''}</fieldset>` : ''}
     <label class="row" style="min-height:40px"><input type="checkbox" id="msup"${sel.supplies ? ' checked' : ''} style="width:22px;height:22px"> Pack extra supplies (+odds; 4 food, 4 parts)</label>
     <p>Odds: <strong>${sel.team.length ? (o.exact ? o.odds + '%' : o.word) : '—'}</strong> ${sel.team.length && !o.exact ? '<span class="muted" style="font-size:.85rem">(a pilot or navigator on the team, or more CAM trust, shows the exact number)</span>' : ''}</p>
     ${sel.team.includes(S.captain) ? '<p class="warn" style="font-size:.9rem">The captain is going. Leading from the front earns experience, but they can be hurt or killed. ' + (S.heir ? esc(nameFor(S.people[S.heir])) + ' (heir) will have the bridge.' : 'Name an heir first, or CAM will choose who holds the bridge.') + '</p>' : ''}
@@ -661,8 +720,9 @@ function viewMissions(m) {
    ${recent.length ? `<section class="card"><h3>Recent</h3>${recent.map(x => `<div>${esc(D.missions.find(d => d.id === x.type).label)}: <strong class="${x.result === 'disaster' || x.result === 'failure' ? 'bad' : 'ok'}">${x.result}</strong></div>`).join('')}</section>` : ''}`;
   m.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { sel.type = b.dataset.mt; renderMain(); });
   m.querySelectorAll('[data-tm]').forEach(c => c.onchange = () => { const id = c.dataset.tm; sel.team = c.checked ? [...sel.team, id] : sel.team.filter(x => x !== id); renderMain(); focusSel(`[data-tm="${id}"]`); });
+  m.querySelectorAll('[data-mc]').forEach(r => r.onchange = () => { sel.craft = +r.dataset.mc; renderMain(); focusSel(`[data-mc="${sel.craft}"]`); });
   $('#msup').onchange = e => { sel.supplies = e.target.checked; renderMain(); focusSel('#msup'); };
-  $('#mgo').onclick = () => { const r = SIM.launch(sel.type, sel.team, { supplies: sel.supplies }); if (!r) { sel.team = []; AUDIO.play('mission_launch'); } act(r); };
+  $('#mgo').onclick = () => { const r = SIM.launch(sel.type, sel.team, prep); if (!r) { sel.team = []; AUDIO.play('mission_launch'); } act(r); };
 }
 function viewLog(m) {
   const fmt = t => 'Day ' + (Math.floor(t / SIM.DAY) + 1) + ' ' + String(Math.floor(t % SIM.DAY / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');

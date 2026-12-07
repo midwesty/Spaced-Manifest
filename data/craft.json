@@ -1,0 +1,37 @@
+{
+  "_note": "Small craft built in the ship's hangars and docking bays. A craft is a small grid of module cells. The stern is the left column (engines), the nose is the right column (cockpit). IDs never change; labels can.",
+  "classes": [
+    { "id": "shuttle", "label": "Shuttle", "w": 3, "h": 2, "size": 1, "mass": 4, "hullCost": { "metals": 30, "parts": 10 }, "names": "shuttle", "about": "Small and quick. Two to four people and a little cargo." },
+    { "id": "gunship", "label": "Gunship", "w": 4, "h": 2, "size": 1, "mass": 6, "hullCost": { "metals": 50, "parts": 20 }, "names": "warship", "about": "An escort with room for guns and armor. Raids and dangerous runs." },
+    { "id": "freighter", "label": "Freighter", "w": 5, "h": 3, "size": 2, "mass": 10, "hullCost": { "metals": 80, "parts": 25 }, "names": "freighter", "about": "A hauler. Needs a big berth: a hangar, or a docking bay of its own." }
+  ],
+  "modules": [
+    { "id": "cockpit", "label": "Cockpit", "only": "nose", "cost": { "metals": 10, "parts": 5 }, "mass": 1, "stats": { "seats": 1, "sensors": 2 }, "note": "Every craft needs one, in the nose column." },
+    { "id": "cabin", "label": "Crew cabin", "cost": { "metals": 10 }, "mass": 1, "stats": { "seats": 2 }, "note": "Two more seats." },
+    { "id": "cargo", "label": "Cargo hold", "cost": { "metals": 10 }, "mass": 1, "stats": { "cargo": 30 }, "note": "Brings more back from salvage." },
+    { "id": "engine", "label": "Engine", "only": "stern", "cost": { "metals": 20, "parts": 10 }, "mass": 2, "stats": { "thrust": 30 }, "note": "Faster trips. Stern column only." },
+    { "id": "tank", "label": "Fuel tank", "cost": { "metals": 12 }, "mass": 1, "stats": { "economy": 15 }, "note": "Burns 15% less of the ship's fuel per trip." },
+    { "id": "armor", "label": "Armor", "cost": { "metals": 15 }, "mass": 2, "stats": { "armor": 4 }, "note": "Better odds of everyone coming home." },
+    { "id": "gun", "label": "Gun mount", "cost": { "metals": 20, "parts": 10 }, "mass": 1, "stats": { "defense": 6 }, "note": "Better odds on dangerous runs; used in raids later." },
+    { "id": "sensor", "label": "Sensor pod", "cost": { "metals": 10, "parts": 8 }, "mass": 1, "stats": { "sensors": 6 }, "note": "Better scans and finds." },
+    { "id": "medbed", "label": "Med bed", "cost": { "metals": 12, "parts": 6 }, "mass": 1, "stats": { "care": 1 }, "note": "If someone is hurt, they're less likely to die on the way home." }
+  ],
+  "templates": [
+    { "id": "courier", "label": "Courier shuttle", "class": "shuttle", "cells": ["engine", "cabin", "cockpit", "engine", "cargo", "medbed"] },
+    { "id": "escort", "label": "Escort gunship", "class": "gunship", "cells": ["engine", "armor", "gun", "cockpit", "engine", "gun", "armor", "sensor"] },
+    { "id": "hauler", "label": "Bulk hauler", "class": "freighter", "cells": ["engine", "cargo", "cargo", "cargo", "cockpit", "engine", "cargo", "cabin", "cargo", "tank", "engine", "cargo", "cargo", "cargo", "armor"] }
+  ],
+  "berths": { "hangar": 2, "docking_bay": 2 },
+  "rules": {
+    "speedFactor": 10,
+    "speedBase": 25,
+    "buildPerCell": 2,
+    "cargoBase": 30,
+    "dockedRepair": 3,
+    "disasterDamage": 40,
+    "armorOdds": 0.5,
+    "defenseOdds": 0.4,
+    "oddsCap": 15,
+    "careSave": 0.5
+  }
+}

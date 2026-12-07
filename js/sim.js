@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.9.0';
+const VERSION = '0.10.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -24,6 +24,7 @@ function setData(d) {
   D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
   D.through = {};
   for (const t in d.hullParts.throughHull) { if (t[0] === '_') continue; const th = d.hullParts.throughHull[t]; D.through[t] = th; D.part[th.id] = { id: th.id, label: th.label, shape: th.shape, faces: [], cost: {}, mass: 0, drag: 1, power: 0, stats: {}, note: 'Part of the ' + D.room[t].label + '. It moves with the room.', through: t }; }
+  D.craft = d.craft; D.ccls = idx(d.craft.classes); D.cmod = idx(d.craft.modules); D.ctpl = idx(d.craft.templates);
 }
 
 /* ---------- new game ---------- */
@@ -37,7 +38,7 @@ function newGame(seed) {
     flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true } },
     suggestion: null, lastReal: 0,
   };
-  S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; UNDO.length = 0;
+  S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; UNDO.length = 0;
   for (const [type, x, y] of D.ship.start.rooms) addRoom(type, cellsOf(type, 'standard', 0).map(([a, b]) => [x + a, y + b]), true, 'standard', 0, 'standard');
   relink(); powerStep(true);
   for (const p of D.manifest.sleepers) {
@@ -91,7 +92,7 @@ const buildNeed = r => r.cells.length * 3;
    up and down. A room works when it touches that network. */
 const CORE = ['bridge', 'cryo_bay', 'ai_core'];
 let CONN = new Map(), LIVE = [];
-function relink() { SSC = null; relinkCore(); checkWindows(); checkParts(); }
+function relink() { SSC = null; relinkCore(); checkWindows(); checkParts(); assignBerths(); }
 function relinkCore() {
   const ND = S.decks.length, info = new Map(), by = S.decks.map(() => new Map());
   for (const r of S.rooms) for (const [x, y] of r.cells) by[r.deck || 0].set(gi(x, y), r);
@@ -373,13 +374,13 @@ function repaint(uid, finish) {
 /* Undo for ship edits: snapshots of the layout and materials, cleared when a new game day starts. */
 const UNDO = [];
 function snapshot(label) {
-  UNDO.push({ label, day: Math.floor(S.t / DAY), json: JSON.stringify({ decks: S.decks, rooms: S.rooms, shafts: S.shafts || [], windows: S.windows || [], stowed: S.stowed, parts: S.parts || [], paint: S.paint, res: S.res, uid: S.uid }) });
+  UNDO.push({ label, day: Math.floor(S.t / DAY), json: JSON.stringify({ decks: S.decks, rooms: S.rooms, shafts: S.shafts || [], windows: S.windows || [], stowed: S.stowed, parts: S.parts || [], paint: S.paint, fleet: S.fleet || [], res: S.res, uid: S.uid }) });
   if (UNDO.length > 15) UNDO.shift();
 }
 function undo(silent) {
   while (UNDO.length && UNDO[UNDO.length - 1].day !== Math.floor(S.t / DAY)) UNDO.pop();
   const u = UNDO.pop(); if (!u) return 'Nothing to undo today.';
-  const o = JSON.parse(u.json); S.decks = o.decks; S.rooms = o.rooms; S.shafts = o.shafts; S.windows = o.windows || []; S.stowed = o.stowed || { window: 0, parts: {} }; S.parts = o.parts || []; S.paint = o.paint || S.paint; S.res = o.res; S.uid = o.uid;
+  const o = JSON.parse(u.json); S.decks = o.decks; S.rooms = o.rooms; S.shafts = o.shafts; S.windows = o.windows || []; S.stowed = o.stowed || { window: 0, parts: {} }; S.parts = o.parts || []; S.paint = o.paint || S.paint; S.fleet = o.fleet || S.fleet; S.res = o.res; S.uid = o.uid;
   relink(); if (!silent) log('Undone: ' + u.label + '.', 'info'); return '';
 }
 const undoCount = () => UNDO.filter(u => u.day === Math.floor(S.t / DAY)).length;
@@ -534,6 +535,82 @@ function gunnery() {
   const drone = Math.min(pods - crew, cap);
   return { pods, crew, drone, idle: pods - crew - drone, defense: crew * G.crewed + drone * G.drone };
 }
+/* ---------- small craft: the fleet ---------- */
+function newCraft(tpl) {
+  const t = D.ctpl[tpl], cl = D.ccls[t.class];
+  return { id: S.uid++, name: nameFor(cl.names), cls: t.class, tpl, cells: t.cells.slice(), cond: 100, built: false, progress: 0, berth: null, status: 'building' };
+}
+function craftStats(c) {
+  const cl = D.ccls[c.cls], v = { seats: 0, cargo: 0, thrust: 0, economy: 0, armor: 0, defense: 0, sensors: 0, care: 0 }; let mass = cl.mass, cockpit = false;
+  for (const m of c.cells) { if (!m) continue; const md = D.cmod[m]; mass += md.mass; if (m === 'cockpit') cockpit = true; for (const k in md.stats) v[k] += md.stats[k]; }
+  v.mass = mass; v.speed = Math.round(v.thrust / mass * D.craft.rules.speedFactor * 10) / 10; v.cockpit = cockpit; v.economy = Math.min(60, v.economy);
+  return v;
+}
+function craftCost(c) { const t = Object.assign({}, D.ccls[c.cls].hullCost); for (const m of c.cells) if (m) for (const k in D.cmod[m].cost) t[k] = (t[k] || 0) + D.cmod[m].cost[k]; return t; }
+const craftNeed = c => c.cells.filter(Boolean).length * D.craft.rules.buildPerCell;
+function berths() {
+  return S.rooms.filter(r => D.craft.berths[r.type] && r.built && !r.sealedIn).map(r => {
+    const cap = Math.max(1, Math.round(D.craft.berths[r.type] * (r.type === 'hangar' ? r.size : 1)));
+    return { room: r, cap, used: S.fleet.filter(c => c.berth === r.uid).reduce((a, c) => a + D.ccls[c.cls].size, 0) };
+  });
+}
+function freeBerth(size, skip) { const b = berths().find(b => b.cap - b.used + (skip && skip.berth === b.room.uid ? D.ccls[skip.cls].size : 0) >= size); return b ? b.room : null; }
+function assignBerths() {
+  if (!S.fleet) return;
+  const ok = new Set(berths().map(b => b.room.uid));
+  for (const c of S.fleet) if (c.berth && !ok.has(c.berth)) { c.berth = null; log('The ' + c.name + ' lost its berth. It is tethered outside until a hangar or docking bay has room.', 'bad'); }
+  for (const c of S.fleet) if (!c.berth && c.status !== 'away') { const r = freeBerth(D.ccls[c.cls].size); if (r) { c.berth = r.uid; log('The ' + c.name + ' moved into the ' + D.room[r.type].label.toLowerCase() + '.', 'info'); } }
+}
+function canBuildCraft(tpl) {
+  const t = D.ctpl[tpl]; if (!t) return 'No such design.';
+  if (S.fleet.some(c => !c.built)) return 'The shipyard is busy: one craft at a time.';
+  if (!freeBerth(D.ccls[t.class].size)) return D.ccls[t.class].size > 1 ? 'Needs a free big berth: an empty docking bay, or a hangar with room.' : 'Needs a free berth: build a hangar or docking bay (Exterior → Parts → Through the hull).';
+  return afford(craftCost({ cls: t.class, cells: t.cells }));
+}
+function buildCraft(tpl) {
+  const why = canBuildCraft(tpl); if (why) return why;
+  const c = newCraft(tpl); pay(craftCost(c)); c.berth = freeBerth(D.ccls[c.cls].size).uid; S.fleet.push(c);
+  log('Work started on the ' + c.name + ' (' + D.ccls[c.cls].label.toLowerCase() + '). Hangar and docking crews build it faster.', 'info'); return '';
+}
+function craftReady(c) {
+  if (!c.built) return 'The ' + c.name + ' is still being built.';
+  if (c.status === 'away') return 'The ' + c.name + ' is away.';
+  if (!c.berth) return 'The ' + c.name + ' has no berth.';
+  if (c.cond < 30) return 'The ' + c.name + ' is too damaged to fly. It mends while docked.';
+  if (!craftStats(c).cockpit) return 'The ' + c.name + ' has no cockpit.';
+  return '';
+}
+function canRefit(id, i, mod) {
+  const c = S.fleet.find(q => q.id === id); if (!c) return 'No such craft.';
+  if (c.status === 'away') return 'The ' + c.name + ' is away.';
+  const cl = D.ccls[c.cls]; if (i < 0 || i >= cl.w * cl.h) return 'Off the craft.';
+  if (!mod) return c.cells[i] ? '' : 'That cell is already empty.';
+  const md = D.cmod[mod]; if (!md) return 'No such module.';
+  const x = i % cl.w; if (md.only === 'stern' && x !== 0) return md.label + ' goes in the stern column (far left).'; if (md.only === 'nose' && x !== cl.w - 1) return md.label + ' goes in the nose column (far right).';
+  if (c.cells[i] === mod) return 'Already there.';
+  return afford(md.cost);
+}
+function refit(id, i, mod) {
+  const why = canRefit(id, i, mod); if (why) return why;
+  const c = S.fleet.find(q => q.id === id), old = c.cells[i];
+  if (old) for (const k in D.cmod[old].cost) S.res[k] += Math.floor(D.cmod[old].cost[k] / 2);
+  if (mod) pay(D.cmod[mod].cost);
+  c.cells[i] = mod || null; return '';
+}
+function renameCraft(id, name) { const c = S.fleet.find(q => q.id === id); name = String(name || '').trim().slice(0, 40); if (!c || !name) return 'It needs a name.'; c.name = name; return ''; }
+function scrapCraft(id) {
+  const c = S.fleet.find(q => q.id === id); if (!c) return 'No such craft.'; if (c.status === 'away') return 'It is away.';
+  const cost = craftCost(c); for (const k in cost) S.res[k] += Math.floor(cost[k] / 2);
+  S.fleet = S.fleet.filter(q => q !== c); log('The ' + c.name + ' was scrapped for parts.', 'info'); return '';
+}
+function missionFuel(type, prep) {
+  const md = MISSION_DEFS[type], c = md.craft && prep && prep.craft && S.fleet.find(q => q.id === prep.craft);
+  if (!c) return md.fuel; const cs = craftStats(c); return Math.max(1, Math.round(md.fuel * (cs.mass / 10) * (1 - cs.economy / 100)));
+}
+function missionDays(type, prep) {
+  const md = MISSION_DEFS[type], c = md.craft && prep && prep.craft && S.fleet.find(q => q.id === prep.craft);
+  if (!c) return md.days; return Math.round(md.days * clamp(D.craft.rules.speedBase / Math.max(5, craftStats(c).speed), 0.5, 2) * 100) / 100;
+}
 function partPower() { let make = 0, use = 0; for (const p of (S.parts || [])) { const w = D.part[p.part].power; if (w > 0) make += w; else use -= w; } return { make, use }; }
 function setPaint(main, trim) {
   if (main && D.hp.paint.main.some(c => c.id === main)) S.paint.main = main;
@@ -586,9 +663,9 @@ const corridorLive = (x, y, d) => !!(LIVE[d || 0] && LIVE[d || 0].has(gi(x, y)))
 /* ---------- missions ---------- */
 const MISSION_DEFS = {
   orbital_scan: { base: 70, days: 0.5, needs: 'bridge', fuel: 0, show: true },
-  salvage: { base: 40, days: 1.5, needs: 'hangar', fuel: 5, show: true },
+  salvage: { base: 40, days: 1.5, needs: 'hangar', craft: true, fuel: 5, show: true },
 };
-function missionAvailable(type) { const m = MISSION_DEFS[type]; return !!m && hasRoom(m.needs); }
+function missionAvailable(type) { const m = MISSION_DEFS[type]; if (!m) return false; return m.craft ? S.fleet.some(c => craftReady(c) === '') : hasRoom(m.needs); }
 function missionOdds(type, team, prep) {
   const md = MISSION_DEFS[type], def = D.mission[type];
   const members = team.map(P).filter(Boolean);
@@ -599,6 +676,8 @@ function missionOdds(type, team, prep) {
     odds += Math.max(...effs) * 4 + (effs.reduce((a, b) => a + b, 0) / effs.length) * 1.5;
   }
   if (prep && prep.supplies) odds += 10;
+  const cr = prep && prep.craft && S.fleet.find(c => c.id === prep.craft);
+  if (cr && md.craft) { const cs = craftStats(cr), R = D.craft.rules; odds += Math.min(R.oddsCap, cs.armor * R.armorOdds + cs.defense * R.defenseOdds) + Math.min(5, cs.sensors * 0.3) - (cr.cond < 60 ? 5 : 0); }
   const spec = members.some(p => (p.skills.piloting || 0) >= 3 || (p.skills.navigation || 0) >= 3);
   if (spec) odds += 5;
   odds -= members.filter(p => p.health < 60).length * 5;
@@ -608,8 +687,9 @@ function missionOdds(type, team, prep) {
 }
 function canLaunch(type, team, prep) {
   const md = MISSION_DEFS[type], def = D.mission[type];
-  if (!missionAvailable(type)) return 'Needs a ' + D.room[md.needs].label + '.';
+  if (!missionAvailable(type)) return md.craft ? 'Needs a craft that is docked and ready. Build one in Ship → Fleet.' : 'Needs a ' + D.room[md.needs].label + '.';
   if (!team.length) return 'Pick a team.';
+  if (md.craft) { const cr = prep && prep.craft && S.fleet.find(c => c.id === prep.craft); if (!cr) return 'Pick a craft.'; const w = craftReady(cr); if (w) return w; if (craftStats(cr).seats < team.length) return 'The ' + cr.name + ' only has ' + craftStats(cr).seats + ' seats.'; if (S.res.fuel < missionFuel(type, prep)) return 'Not enough fuel.'; }
   if (team.length < def.minTeam || team.length > def.maxTeam) return 'Team size ' + def.minTeam + '–' + def.maxTeam + '.';
   if (team.some(id => !P(id) || P(id).state !== 'active')) return 'Everyone on the team must be on their feet.';
   if (S.res.fuel < md.fuel) return 'Not enough fuel.';
@@ -621,9 +701,10 @@ function launch(type, team, prep) {
   const why = canLaunch(type, team, prep); if (why) return why;
   const md = MISSION_DEFS[type], def = D.mission[type];
   const o = missionOdds(type, team, prep);
-  S.res.fuel -= md.fuel; if (prep && prep.supplies) { S.res.food -= 4; S.res.parts -= 4; }
+  S.res.fuel -= missionFuel(type, prep); if (prep && prep.supplies) { S.res.food -= 4; S.res.parts -= 4; }
   for (const id of team) { const p = P(id); p.state = 'mission'; p.prevDuty = p.duty; p.duty = null; }
-  const m = { uid: S.uid++, type, team: team.slice(), prep: prep || {}, odds: o.odds, start: S.t, end: S.t + Math.round(md.days * DAY), done: false };
+  const m = { uid: S.uid++, type, team: team.slice(), prep: prep || {}, odds: o.odds, start: S.t, end: S.t + Math.round(missionDays(type, prep) * DAY), done: false };
+  const cr = md.craft && S.fleet.find(c => c.id === prep.craft); if (cr) { cr.status = 'away'; m.craft = cr.id; }
   S.missions.push(m);
   if (team.includes(S.captain)) {
     S.acting = pickActing();
@@ -647,7 +728,8 @@ function resolveMission(m) {
   const got = [];
   if (m.type === 'salvage') {
     const g = { metals: ri(20, 45), parts: ri(8, 18), fuel: ri(5, 14), food: ri(0, 10) };
-    for (const k in g) { const v = Math.round(g[k] * mult); if (v) { S.res[k] += v; got.push('+' + v + ' ' + k); } }
+    const cr0 = m.craft && S.fleet.find(c => c.id === m.craft), haul = cr0 ? clamp(craftStats(cr0).cargo / D.craft.rules.cargoBase, 0.5, 3) : 1;
+    for (const k in g) { const v = Math.round(g[k] * mult * haul); if (v) { S.res[k] += v; got.push('+' + v + ' ' + k); } }
   } else {
     const v = Math.round(ri(5, 10) * mult); if (v) { S.res.research += v; got.push('+' + v + ' research'); }
     if (mult) S.trust = clamp(S.trust + 1, 0, 100);
@@ -661,9 +743,11 @@ function resolveMission(m) {
   if (disaster) {
     const victim = P(m.team[Math.floor(rand() * m.team.length)]);
     victim.health = Math.max(5, victim.health - 50);
-    if (rand() < 0.35) { kill(victim, 'died on the ' + def.label.toLowerCase()); if (m.warned) S.trust = clamp(S.trust - 3, 0, 100); note = ' ' + fullName(victim) + ' did not come back.'; }
+    const crd = m.craft && S.fleet.find(c => c.id === m.craft); if (crd) crd.cond = Math.max(0, crd.cond - D.craft.rules.disasterDamage);
+    if (rand() < 0.35 * (crd && craftStats(crd).care ? 1 - D.craft.rules.careSave : 1)) { kill(victim, 'died on the ' + def.label.toLowerCase()); if (m.warned) S.trust = clamp(S.trust - 3, 0, 100); note = ' ' + fullName(victim) + ' did not come back.'; }
     else note = ' ' + fullName(victim) + ' was badly hurt.';
   }
+  { const c = m.craft && S.fleet.find(q => q.id === m.craft); if (c) c.status = 'docked'; }
   m.done = true; m.result = disaster ? 'disaster' : result;
   S.stats.missions++;
   const words = { great: 'A great haul.', success: 'Success.', partial: 'Partial success.', failure: 'They came back empty-handed.' };
@@ -833,6 +917,10 @@ function day() {
     site.progress += (1 + out('construct') * 1.5) * pf;   // CAM's drones always help a little
     if (site.progress >= buildNeed(site)) { site.built = true; S.stats.built++; relink(); say('built', { room: D.room[site.type].label }); computeSuggestion(); }
   }
+  // the shipyard: craft are built by hangar and docking crews (and a little by CAM's drones)
+  const yard = S.fleet.find(c => !c.built);
+  if (yard) { yard.progress += (1 + out('shuttle_maint') * 1.5 + out('dock_crew')) * pf; if (yard.progress >= craftNeed(yard)) { yard.built = true; yard.status = 'docked'; log('The ' + yard.name + ' (' + D.ccls[yard.cls].label.toLowerCase() + ') is finished and docked.', 'good'); } }
+  for (const c of S.fleet) if (c.built && c.status === 'docked') c.cond = clamp(c.cond + D.craft.rules.dockedRepair + out('shuttle_maint'), 0, 100);
   // breakdowns + repair
   if (sw.breakdowns) {
     const fix = out('repair_rounds') * 3 + out('fix_breakdown') * 6;
@@ -905,6 +993,9 @@ function load(json) {
   if (!S.windows) { S.windows = []; S.stowed = { window: 0 }; S.cfg.switches.heat = true; }  // v0.6
   if (S.decks.some(k => k.level === undefined)) setLevels();
   if (!S.parts) { S.parts = []; S.stowed.parts = S.stowed.parts || {}; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = S.shipName || D.names.start; }  // v0.7
+  if (!S.fleet) { S.fleet = [];   // v0.9: a ship that already has a hangar finds a shuttle in it
+    const hg = S.rooms.find(r => r.type === 'hangar' && r.built);
+    if (hg) { const c = newCraft('courier'); c.built = true; c.status = 'docked'; c.berth = hg.uid; S.fleet.push(c); log('CAM: Inventory turned up a working shuttle in the hangar. I have named it the ' + c.name + '.', 'cam'); } }
   UNDO.length = 0;
   S.version = VERSION;
   syncShafts(); relink(); powerStep(true);
@@ -940,7 +1031,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),

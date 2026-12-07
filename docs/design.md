@@ -111,6 +111,7 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
   - Build order: (1) groundwork [done in v0.7], (2) exterior builder: surface grid, parts, flex/stow, paint, name plate, (3) through-hull and crewed pieces with animations, (4) shipyard and small craft (templates, used by missions) before (5) simulated combat.
 - **v0.8 (built):** step 2 of the exterior plan: parts on any outer face, flex/stow, paint, name plates, ship-name pool. Parts are one cell each for now; bigger multi-cell parts and Mk II/III later.
 - **v0.9 (built):** step 3: through-hull rooms (hangar, docking bay, airlock, mining bay, gunner pod, drone bay) with outside pieces, sealed-in rule, gunnery (crew full, drones half), drone patrol repairs, animations. Next: step 4, shipyard and small craft.
+- **v0.10 (built):** step 4: berths, shipyard with templates, craft refit grid, craft on salvage missions. Craft are a small module grid (not the full deck builder): same ideas (shape, place, swap, rename), simpler for small ships. Larger custom hull shapes for craft can come later. Next: simulated combat scope (raids, battles) with Mat before building.
 - **Ship names:** the generation ship stays The Virgin Gale. Other craft get a default from data/ship_names.json by kind; players can rename any ship. No internal renaming of the Gale is needed.
 - **Later:** room upgrades and overlays.
 - **Next:** room upgrades and adjacency/service reach as radius effects; then the star map and travel (mass sets fuel per jump).

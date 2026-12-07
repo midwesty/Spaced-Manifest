@@ -34,7 +34,7 @@ h1 { font-size: 1.4rem; } h2 { font-size: 1.15rem; color: var(--amber); } h3 { f
 .bar > i { display: block; height: 100%; background: var(--teal); }
 .bar.low > i { background: var(--red); } .bar.mid > i { background: var(--amber); }
 label.field { display: block; margin: 8px 0; } label.field > span { display: block; font-size: .85rem; color: var(--muted); }
-input[type=text], input[type=number], select { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; min-height: 44px; width: 100%; }
+input:not([type]), input[type=text], input[type=number], select { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; min-height: 44px; width: 100%; }
 
 /* intro dialogue */
 .intro { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; background: radial-gradient(ellipse at 70% 20%, #2a1a10 0%, var(--space) 70%); padding: 24px 16px calc(24px + env(safe-area-inset-bottom)); }
@@ -172,3 +172,8 @@ input[type=range] { width: 100%; min-height: 44px; accent-color: var(--amber); }
 .statlist dt { font-weight: 600; } .statlist dd { margin: 0; font-size: .88rem; }
 ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: 4px 0; display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; border: 1px solid rgba(241,230,208,.5); }
+/* v0.10 craft refit grid */
+.cgrid { display: grid; gap: 4px; margin-top: 6px; }
+.cgrid-row { display: grid; grid-template-columns: repeat(var(--cw), minmax(0, 1fr)); gap: 4px; }
+.ccell { min-height: 56px; border-radius: 8px; border: 1px dashed rgba(241,230,208,.35); background: rgba(241,230,208,.04); color: inherit; font: inherit; font-size: .8rem; padding: 4px; }
+.ccell.on { border-style: solid; background: rgba(240,166,58,.16); border-color: rgba(240,166,58,.6); }

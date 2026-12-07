@@ -139,6 +139,21 @@ sn = J('ship_names.json'); alln = [n for v in sn['pools'].values() for n in v]
 if len(alln) != len(set(alln)): err.append('ship_names: a name appears twice')
 if sn['start'] in alln: err.append('ship_names: the start ship name is also in a pool')
 
+# small craft
+cr = J('craft.json'); cls = {c['id']: c for c in cr['classes']}; mods = {m['id']: m for m in cr['modules']}
+for t in cr['templates']:
+    c = cls.get(t['class'])
+    if not c: err.append(f"craft: {t['id']} has unknown class"); continue
+    if len(t['cells']) != c['w'] * c['h']: err.append(f"craft: {t['id']} needs {c['w'] * c['h']} cells")
+    if 'cockpit' not in t['cells']: err.append(f"craft: {t['id']} has no cockpit")
+    for k, m in enumerate(t['cells']):
+        if m is None: continue
+        if m not in mods: err.append(f"craft: {t['id']} uses unknown module {m}"); continue
+        x = k % c['w']; o = mods[m].get('only')
+        if (o == 'stern' and x != 0) or (o == 'nose' and x != c['w'] - 1): err.append(f"craft: {t['id']} has {m} outside its column")
+for b in cr['berths']:
+    if b not in room_ids: err.append(f'craft: berth {b} is not a room')
+
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)
