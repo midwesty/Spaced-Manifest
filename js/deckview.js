@@ -97,6 +97,12 @@ function create(container, opts) {
       const p = add(deck, BOX, new T.MeshBasicMaterial({ color: out ? 0x9fe6ff : 0x6fb8c8, transparent: true, opacity: out ? 0.95 : 0.7 }), wx(w.x) + a * CELL * 0.5, 0.62, wz(w.y) + b * CELL * 0.5);
       p.scale.set(a ? 0.2 : CELL * 0.62, 0.5, b ? 0.2 : CELL * 0.62);
     }
+    // through-hull rooms: their outside piece shows on the wall (hazard-striped) or as a hatch ring on the floor/ceiling
+    for (const p of (S.parts || [])) if (p.room && p.deck === DI) {
+      const sd = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }[p.face];
+      if (sd) { for (let k = -1; k <= 1; k++) { const seg = add(deck, BOX, glow(k === 0 ? 0x1e1f1e : 0xe0c03a), wx(p.x) + sd[0] * CELL * 0.5 + (sd[1] ? k * CELL * 0.28 : 0), 0.5, wz(p.y) + sd[1] * CELL * 0.5 + (sd[0] ? k * CELL * 0.28 : 0)); seg.scale.set(sd[0] ? 0.26 : CELL * 0.28, 0.7, sd[1] ? 0.26 : CELL * 0.28); } }
+      else { const ring = add(deck, new T.TorusGeometry(0.55, 0.1, 6, 20), glow(0xe0c03a), wx(p.x), 0.4, wz(p.y)); ring.rotation.x = Math.PI / 2; }
+    }
     // lift shafts waiting for a stop on this deck
     for (const sh of (S.shafts || [])) if (!S.rooms.some(r => r.shaft === sh.id && (r.deck || 0) === DI)) {
       const ring = add(deck, new T.TorusGeometry(0.7, 0.07, 6, 20), new T.MeshBasicMaterial({ color: 0xf0a63a, transparent: true, opacity: 0.6 }), wx(sh.x), 0.25, wz(sh.y)); ring.rotation.x = Math.PI / 2;
@@ -128,8 +134,8 @@ function create(container, opts) {
       const ci = SIM.connInfo(r.uid);
       if (ci && ci.door) { const [x, y, a, b] = ci.door; add(g, BOX, glow(0xf0a63a), wx(x) + a * CELL * 0.48, 0.55, wz(y) + b * CELL * 0.48).scale.set(a ? 0.12 : CELL * 0.45, 0.7, b ? 0.12 : CELL * 0.45); }
       const broken = r.cond < 30;
-      if (!linked || broken) { const w = add(g, new T.SphereGeometry(0.3, 10, 8), glow(0xff3b2a), cx, 2.4, cz); w.userData.blink = true; }
-      const lab = sprite(def.label + (!linked ? ' · no access' : broken ? ' · broken' : ''), !linked || broken); lab.position.set(cx, 3.2, cz); g.add(lab);
+      if (!linked || broken || r.sealedIn) { const w = add(g, new T.SphereGeometry(0.3, 10, 8), glow(0xff3b2a), cx, 2.4, cz); w.userData.blink = true; }
+      const lab = sprite(def.label + (!linked ? ' · no access' : r.sealedIn ? ' · sealed in' : broken ? ' · broken' : ''), !linked || broken || r.sealedIn); lab.position.set(cx, 3.2, cz); g.add(lab);
     }
     buildWalkers();
   }
@@ -238,7 +244,7 @@ function create(container, opts) {
     attach(el) { el.appendChild(cv); size(); },
     update(state, data, sim, g, di) {
       S = state; D = data; SIM = sim; DI = Math.min(di || 0, S.decks.length - 1);
-      const s = JSON.stringify([DI, S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || ''))]);
+      const s = JSON.stringify([DI, (S.parts || []).filter(p => p.room).map(p => p.id + p.face + p.x + ',' + p.y).join(''), S.rooms.map(r => r.sealedIn ? 1 : 0).join(''), S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || ''))]);
       if (s !== sig) { sig = s; rebuild(); }
       drawGhost(g); size();
     },

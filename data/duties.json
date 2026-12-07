@@ -561,6 +561,39 @@
   "exposure": ""
  },
  {
+  "id": "gun_crew",
+  "label": "Manning a gunner pod",
+  "dept": "security",
+  "room": "gun_pod",
+  "skill": "marksmanship",
+  "shiftHours": 8,
+  "output": "defense",
+  "risk": "medium",
+  "exposure": ""
+ },
+ {
+  "id": "drone_ops",
+  "label": "Running the drones",
+  "dept": "security",
+  "room": "drone_bay",
+  "skill": "electrical",
+  "shiftHours": 8,
+  "output": "drone coverage, hull patrols",
+  "risk": "low",
+  "exposure": ""
+ },
+ {
+  "id": "dock_crew",
+  "label": "Working the docking bay",
+  "dept": "flight",
+  "room": "docking_bay",
+  "skill": "logistics",
+  "shiftHours": 6,
+  "output": "faster loading, more cargo",
+  "risk": "low",
+  "exposure": ""
+ },
+ {
   "id": "lead_service",
   "label": "Leading a service",
   "dept": "culture",

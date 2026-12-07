@@ -342,12 +342,12 @@ function hullView(container, SIM, opts) {
   const { r, cv, size } = renderer(container, 0.62, 460);
   const scene = new T.Scene(); scene.background = new T.Color(0x0b1120); lights(scene); scene.add(stars(1200, 700));
   const cam = new T.PerspectiveCamera(40, 1.6, 0.1, 2000); scene.add(cam);
-  let ship = null, key = '', engines = [], blinkers = [], hullMesh = null, ghostObj = null, levels = {}, PD = null, yaw = 0.7, pitch = 0.45, dist = 1, base = 40, drag = null, touched = 0, alive = true, raf = 0, lastW = 0;
+  let ship = null, key = '', engines = [], blinkers = [], anims = [], hullMesh = null, ghostObj = null, levels = {}, PD = null, yaw = 0.7, pitch = 0.45, dist = 1, base = 40, drag = null, touched = 0, alive = true, raf = 0, lastW = 0;
   const C = 1, DH = 1.4, SIDES = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
   function build(S, D) {
     PD = D;
     if (ship) { scene.remove(ship); ship.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
-    ship = new T.Group(); engines = []; blinkers = [];
+    ship = new T.Group(); engines = []; blinkers = []; anims = [];
     const pos = [], nor = [], col = [], c3 = new T.Color();
     const pm = D.hullParts.paint, MAIN = new T.Color((pm.main.find(c => c.id === S.paint.main) || pm.main[0]).hex), TRIM = new T.Color((pm.trim.find(c => c.id === S.paint.trim) || pm.trim[0]).hex);
     const W = S.decks[0].w, Hh = S.decks[0].h, at = (d, x, y) => x >= 0 && y >= 0 && x < W && y < Hh ? S.decks[d].hull[y * W + x] : 0;
@@ -426,7 +426,7 @@ function hullView(container, SIM, opts) {
   }
   function orient(o, face) { o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(...NRM[face])); }
   function partMesh(p, S, D, MAIN, TRIM) {
-    const c = D.hullParts.parts.find(q => q.id === p.part); if (!c) return null;
+    const c = D.part[p.part]; if (!c) return null;
     const g = new T.Group(), main = toon(MAIN.clone().multiplyScalar(0.85).getHex()), trim = toon(TRIM.getHex()), dark = toon(0x3e4240);
     switch (c.shape) {
       case 'bell': add(g, new T.CylinderGeometry(0.42, 0.24, 0.8, 14, 1, true), dark, [0, 0.4, 0], null, 1.06); { const f = new T.Mesh(new T.CircleGeometry(0.4, 14), glow(0xffb06a)); f.position.y = 0.78; f.rotation.x = -Math.PI / 2; g.add(f); engines.push(f);
@@ -441,6 +441,30 @@ function hullView(container, SIM, opts) {
       case 'wing': add(g, new T.CylinderGeometry(0.04, 0.04, 0.4, 6), dark, [0, 0.2, 0], null, 0); add(g, box(1.8, 0.04, 0.7), toon(0x2a3a6a), [0, 0.42, 0], null, 1.04); break;
       case 'pod': add(g, box(0.8, 0.6, 0.8), main, [0, 0.3, 0], null, 1.05); add(g, box(0.82, 0.1, 0.82), trim, [0, 0.42, 0], null, 0); break;
       case 'light': add(g, new T.CylinderGeometry(0.08, 0.12, 0.2, 8), dark, [0, 0.1, 0], null, 0); add(g, new T.SphereGeometry(0.1, 8, 6), glow(0xfff0c8), [0, 0.24, 0], null, 0); break;
+      case 'bay_doors': {
+        add(g, box(1.0, 0.12, 0.96), dark, [0, 0.06, 0], null, 1.04);
+        const inner = new T.Mesh(new T.PlaneGeometry(0.8, 0.76), glow(0xffd8a0)); inner.rotation.x = -Math.PI / 2; inner.position.y = 0.125; g.add(inner);
+        const l = add(g, box(0.42, 0.06, 0.8), trim, [-0.21, 0.15, 0], null, 1.04), r2 = add(g, box(0.42, 0.06, 0.8), trim, [0.21, 0.15, 0], null, 1.04);
+        let shuttle = null;
+        if (D.through[c.through] && D.through[c.through].launches) { shuttle = new T.Group(); add(shuttle, box(0.34, 0.16, 0.5), toon(0xd8d2c4), [0, 0, 0], null, 1.08); add(shuttle, box(0.7, 0.04, 0.2), dark, [0, 0, -0.05], null, 0); const e2 = new T.Mesh(new T.CircleGeometry(0.06, 8), glow(0xffb06a)); e2.position.set(0, 0, -0.26); e2.rotation.y = Math.PI; shuttle.add(e2); shuttle.visible = false; g.add(shuttle); }
+        anims.push({ kind: 'doors', l, r: r2, shuttle, phase: (p.id % 7) * 3 }); } break;
+      case 'dock_collar': {
+        add(g, new T.CylinderGeometry(0.4, 0.46, 0.3, 16), dark, [0, 0.15, 0], null, 1.05);
+        add(g, new T.TorusGeometry(0.4, 0.06, 6, 20), trim, [0, 0.31, 0], [Math.PI / 2, 0, 0], 0);
+        const ring = new T.Mesh(new T.TorusGeometry(0.28, 0.03, 6, 20), glow(0x8fd18a)); ring.position.y = 0.32; ring.rotation.x = Math.PI / 2; g.add(ring); blinkers.push(ring);
+        const shuttle = new T.Group(); add(shuttle, box(0.34, 0.16, 0.5), toon(0xd8d2c4), [0, 0, 0], null, 1.08); add(shuttle, box(0.7, 0.04, 0.2), dark, [0, 0, -0.05], null, 0); shuttle.visible = false; g.add(shuttle);
+        anims.push({ kind: 'dock', shuttle, phase: (p.id % 5) * 4 }); } break;
+      case 'hatch': add(g, new T.CylinderGeometry(0.3, 0.3, 0.08, 14), dark, [0, 0.04, 0], null, 1.06); add(g, box(0.5, 0.03, 0.08), trim, [0, 0.09, 0], null, 0); add(g, box(0.08, 0.03, 0.5), trim, [0, 0.09, 0], null, 0); break;
+      case 'gun_turret': {
+        add(g, new T.CylinderGeometry(0.42, 0.48, 0.22, 12), dark, [0, 0.11, 0], null, 1.06);
+        const head = new T.Group(); head.position.y = 0.3; g.add(head);
+        add(head, new T.SphereGeometry(0.3, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), trim, [0, 0, 0], null, 1.06);
+        [-0.1, 0.1].forEach(z => add(head, new T.CylinderGeometry(0.04, 0.04, 0.8, 6), dark, [0.45, 0.1, z], [0, 0, Math.PI / 2], 0));
+        anims.push({ kind: 'sweep', head, phase: p.id }); } break;
+      case 'drone_rack': {
+        add(g, box(0.9, 0.1, 0.9), dark, [0, 0.05, 0], null, 1.04);
+        for (let i = 0; i < 3; i++) add(g, box(0.18, 0.12, 0.7), trim, [-0.3 + i * 0.3, 0.16, 0], null, 0);
+        for (let i = 0; i < 3; i++) { const dr = new T.Mesh(new T.OctahedronGeometry(0.12), glow(0x4fc2b2)); g.add(dr); anims.push({ kind: 'drone', dr, i, phase: p.id + i * 2.1 }); } } break;
       case 'plate_name': { const nm = labelPlane((S.shipName || 'The Virgin Gale').toUpperCase(), 3.2, 0.8, '#' + TRIM.getHexString(), 70); nm.position.y = 0.03; nm.rotation.x = -Math.PI / 2; g.add(nm); } break;
     }
     g.position.copy(anchor(S, p.deck, p.x, p.y, p.face)); orient(g, p.face);
@@ -482,6 +506,15 @@ function hullView(container, SIM, opts) {
     if (!calm() && !drag && performance.now() - touched > 4000) yaw += 0.0015;
     engines.forEach((f, i) => f.scale.setScalar(calm() ? 1 : 0.9 + 0.12 * Math.sin(t * 9 + i * 2)));
     blinkers.forEach((b, i) => { b.visible = calm() || Math.sin(t * 2.2 + i * 1.7) > -0.3; });
+    const still = calm();
+    for (const a of anims) {
+      if (a.kind === 'doors') { const cyc = still ? 0 : ((t + a.phase) % 20) / 20, open = cyc < 0.05 ? cyc / 0.05 : cyc < 0.45 ? 1 : cyc < 0.5 ? (0.5 - cyc) / 0.05 : 0;
+        a.l.position.x = -0.21 - open * 0.3; a.r.position.x = 0.21 + open * 0.3;
+        if (a.shuttle) { const f = cyc > 0.06 && cyc < 0.44 ? (cyc - 0.06) / 0.38 : -1; a.shuttle.visible = f >= 0; if (f >= 0) { const k = Math.sin(f * Math.PI); a.shuttle.position.set(0, 0.2 + k * 7, k * 3); a.shuttle.rotation.x = -Math.PI / 2 * (f < 0.5 ? 1 : -1); } } }
+      else if (a.kind === 'dock') { const cyc = still ? 0.5 : ((t + a.phase) % 26) / 26; a.shuttle.visible = cyc > 0.2; const k = cyc < 0.45 ? 1 - (cyc - 0.2) / 0.25 : cyc < 0.8 ? 0 : (cyc - 0.8) / 0.2; a.shuttle.position.set(0, 0.45 + Math.max(0, k) * 6, 0); a.shuttle.rotation.x = -Math.PI / 2; }
+      else if (a.kind === 'sweep') { a.head.rotation.y = still ? 0 : Math.sin(t * 0.4 + a.phase) * 1.2; }
+      else if (a.kind === 'drone') { if (still) { a.dr.position.set(-0.3 + a.i * 0.3, 0.3, 0); } else { const w = t * 0.5 + a.phase; a.dr.position.set(Math.cos(w) * (2 + a.i), 1.2 + Math.sin(w * 1.7) * 0.6, Math.sin(w) * (2 + a.i)); a.dr.rotation.y = w; } }
+    }
     const R = base * dist; cam.position.set(Math.sin(yaw) * Math.cos(pitch) * R, Math.sin(pitch) * R, Math.cos(yaw) * Math.cos(pitch) * R); cam.lookAt(0, 0, 0);
     r.render(scene, cam);
   }

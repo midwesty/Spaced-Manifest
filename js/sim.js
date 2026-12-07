@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.8.0';
+const VERSION = '0.9.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -22,6 +22,8 @@ const r1 = v => Math.round(v * 10) / 10;
 function setData(d) {
   D = d;
   D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
+  D.through = {};
+  for (const t in d.hullParts.throughHull) { if (t[0] === '_') continue; const th = d.hullParts.throughHull[t]; D.through[t] = th; D.part[th.id] = { id: th.id, label: th.label, shape: th.shape, faces: [], cost: {}, mass: 0, drag: 1, power: 0, stats: {}, note: 'Part of the ' + D.room[t].label + '. It moves with the room.', through: t }; }
 }
 
 /* ---------- new game ---------- */
@@ -228,7 +230,10 @@ function canBuild(type, x, y, o) {
   const def = D.room[type]; if (!def || !D.mods[type]) return 'Unknown room.';
   if (def.unlockAct > S.act) return 'Unlocks later (act ' + def.unlockAct + ').';
   if (CORE.includes(type)) return 'The ship has only one of these.';
-  return fits(placeCells(type, x, y, o), (o && o.deck) || 0) || afford(def.cost);
+  const cells = placeCells(type, x, y, o), d0 = (o && o.deck) || 0;
+  const why = fits(cells, d0); if (why) return why;
+  if (D.through[type] && !outsideFace(type, cells, d0, null)) return 'Needs an outside wall: place it against the edge of the hull, or on the top or bottom deck under open space.';
+  return afford(def.cost);
 }
 function build(type, x, y, o) {
   const why = canBuild(type, x, y, o); if (why) return why;
@@ -454,14 +459,17 @@ function mount(id, d, x, y, face) {
 }
 function unmount(uid) {
   const p = (S.parts || []).find(q => q.id === uid); if (!p) return 'No such part.';
+  if (p.room) return 'This is part of a room. Move or take apart the room instead.';
   S.parts = S.parts.filter(q => q !== p); S.stowed.parts[p.part] = (S.stowed.parts[p.part] || 0) + 1; SSC = null; return '';
 }
 /* Flex rule: when the hull grows over a part, it slides outward to the new edge on the same line (or up/down to the new top/bottom).
    If it can't fit there, it is stowed (free to mount again). Nothing is destroyed. */
 function checkParts(dry) {
   if (!S.parts) return { moved: 0, stowed: 0 };
+  if (!dry) attachThrough();
   let moved = 0, stowed = 0; const keep = [];
   for (const p0 of S.parts) {
+    if (p0.room) { keep.push(p0); continue; }
     const p = dry ? Object.assign({}, p0) : p0;
     if (faceOpen(p.deck, p.x, p.y, p.face)) { keep.push(p0); continue; }
     if (!inB(p.x, p.y) || !DK(p.deck).hull[gi(p.x, p.y)]) { stowed++; if (!dry) S.stowed.parts[p.part] = (S.stowed.parts[p.part] || 0) + 1; continue; }
@@ -480,6 +488,52 @@ function previewHull(id, x, y, rot, d) {
   for (const [a, b] of maskCells(p.mask, rot)) if (inB(x + a, y + b) && !DK(d).hull[gi(x + a, y + b)]) DK(d).hull[gi(x + a, y + b)] = 1;
   const r = checkParts(true); DK(d).hull = JSON.parse(snap); return r;
 }
+/* Through-hull rooms: their outside piece sits on an open outer face of one of their cells. */
+function outsideFace(type, cells, d, skipRoom, prefer) {
+  const th = D.through[type]; if (!th) return null;
+  const taken = (x, y, f) => (S.parts || []).some(p => p.room !== skipRoom && p.deck === d && p.x === x && p.y === y && p.face === f) || windowOn(d, x, y, f);
+  if (prefer && cells.some(c => c[0] === prefer.x && c[1] === prefer.y) && faceOpen(d, prefer.x, prefer.y, prefer.face) && !taken(prefer.x, prefer.y, prefer.face)) return prefer;
+  for (const f of th.faces) for (const [x, y] of cells) if (faceOpen(d, x, y, f) && !taken(x, y, f)) return { x, y, face: f };
+  return null;
+}
+function attachThrough() {
+  const live = new Set(S.rooms.map(r => r.uid));
+  S.parts = S.parts.filter(p => !p.room || live.has(p.room));
+  for (const r of S.rooms) {
+    if (!D.through[r.type]) continue;
+    const d = r.deck || 0, cur = S.parts.find(p => p.room === r.uid);
+    const ok = cur && r.cells.some(c => c[0] === cur.x && c[1] === cur.y) && cur.deck === d && faceOpen(d, cur.x, cur.y, cur.face);
+    if (ok) { if (r.sealedIn) { r.sealedIn = false; } continue; }
+    const f = outsideFace(r.type, r.cells, d, r.uid, r.prefer);
+    if (cur) S.parts = S.parts.filter(p => p !== cur);
+    if (f) { S.parts.push({ id: S.uid++, part: D.through[r.type].id, deck: d, x: f.x, y: f.y, face: f.face, room: r.uid }); if (r.sealedIn) log(D.room[r.type].label + ' opens to space again.', 'good'); r.sealedIn = false; }
+    else if (!r.sealedIn) { r.sealedIn = true; log(D.room[r.type].label + ' is sealed in: its outside wall is covered. Move it to the edge of the hull.', 'bad'); }
+  }
+}
+/* From the exterior: put a through-hull room behind a chosen spot on the hull. */
+function placeThrough(type, d, x, y, face) {
+  if (!D.through[type]) return 'That room does not open through the hull.';
+  if (!faceOpen(d, x, y, face)) return 'That face is inside the ship, not on the outside.';
+  if (partAt(d, x, y, face) || windowOn(d, x, y, face)) return 'Something is already mounted there.';
+  const v = D.mods[type].variants[0].id; let first = '';
+  for (let rot = 0; rot < 4; rot++) for (const [a, b] of cellsOf(type, v, rot)) {
+    const ox = x - a, oy = y - b, why = canBuild(type, ox, oy, { variant: v, rot, deck: d });
+    if (why) { first = first || why; continue; }
+    const e = build(type, ox, oy, { variant: v, rot, deck: d }); if (e) return e;
+    const r = S.rooms[S.rooms.length - 1]; r.prefer = { x, y, face };
+    const cur = S.parts.find(p => p.room === r.uid); if (cur) { cur.x = x; cur.y = y; cur.face = face; }
+    return '';
+  }
+  return 'No room behind that spot: ' + (first || 'something is in the way') ;
+}
+/* Gunner pods: crewed full strength, drone-run half, empty none. */
+function gunnery() {
+  const G = D.hp.gunnery, pods = okRooms('gun_pod').length;
+  const crew = Math.min(pods, working().filter(p => p.duty === 'gun_crew').length);
+  const cap = okRooms('drone_bay').length * G.dronesPerBay + (okRooms('drone_bay').length ? working().filter(p => p.duty === 'drone_ops').length * G.dronesPerCrew : 0);
+  const drone = Math.min(pods - crew, cap);
+  return { pods, crew, drone, idle: pods - crew - drone, defense: crew * G.crewed + drone * G.drone };
+}
 function partPower() { let make = 0, use = 0; for (const p of (S.parts || [])) { const w = D.part[p.part].power; if (w > 0) make += w; else use -= w; } return { make, use }; }
 function setPaint(main, trim) {
   if (main && D.hp.paint.main.some(c => c.id === main)) S.paint.main = main;
@@ -496,7 +550,7 @@ function nameFor(kind) {
 /* ---------- the ship's stat block ---------- */
 let SSC = null;   // cached stats; cleared by relink and each day
 function shipStats() {
-  const key = S.cfg.switches.heat + '|' + awake().length + '|' + (S.windows || []).length + '|' + S.rooms.length + '|' + (S.parts || []).length;
+  const key = S.cfg.switches.heat + '|' + awake().length + '|' + (S.windows || []).length + '|' + S.rooms.length + '|' + (S.parts || []).length + '|' + working().map(p => p.duty === 'gun_crew' || p.duty === 'drone_ops' || p.duty === 'dock_crew' ? p.duty[0] : '').join('');
   if (SSC && SSC.key === key && SSC.S === S) return SSC.v;
   const v0 = statsNow(); SSC = { key, S, v: v0 }; return v0;
 }
@@ -509,6 +563,7 @@ function statsNow() {
   }
   let drag = 0;
   for (const p of (S.parts || [])) { const c = D.part[p.part]; drag += c.drag; for (const k in c.stats) v[k] = (v[k] || 0) + c.stats[k]; }
+  const gun = gunnery(); v.defense += gun.defense; v.cargo += working().filter(p => p.duty === 'dock_crew').length * D.hp.gunnery.dockCrewCargo;
   let win = { outside: 0, inside: 0 };
   for (const w of (S.windows || [])) win[windowFacing(w.x, w.y, w.side, w.deck)]++;
   v.view += win.outside * H.windows.outsideView + win.inside * H.windows.insideView;
@@ -524,7 +579,7 @@ function statsNow() {
   const val = { speed: r1(v.thrust / Math.max(1, ms.mass) * H.speedFactor), thrust: v.thrust, mass: ms.mass, fuel: ms.fuelPerJump, streamlining: nd ? Math.max(0, Math.min(100, Math.round(sl / nd * 100 - drag))) : 0,
     shields: r1(v.shields), armor: r1(v.armor), defense: r1(v.defense), sensors: r1(v.sensors), cargo: Math.round(v.cargo), docking: Math.floor(v.docking), view: r1(v.view) };
   return { val, list: H.stats.map(s => ({ id: s.id, label: s.label, note: s.note, value: val[s.id] })),
-    heat: { made: r1(made), shed: r1(shed), pct: Math.round(pct * 100), hot: on && pct > 1, factor: Math.round(factor * 100) / 100, on }, windows: win };
+    gunnery: gun, heat: { made: r1(made), shed: r1(shed), pct: Math.round(pct * 100), hot: on && pct > 1, factor: Math.round(factor * 100) / 100, on }, windows: win };
 }
 const corridorLive = (x, y, d) => !!(LIVE[d || 0] && LIVE[d || 0].has(gi(x, y)));
 
@@ -668,7 +723,7 @@ function computeSuggestion() {
 }
 
 /* ---------- the daily tick ---------- */
-const okRooms = type => S.rooms.filter(r => r.type === type && r.built && r.cond >= 30 && isLinked(r));
+const okRooms = type => S.rooms.filter(r => r.type === type && r.built && r.cond >= 30 && isLinked(r) && !r.sealedIn);
 const okCount = type => Math.round(okRooms(type).reduce((a, r) => a + r.size, 0) * 100) / 100;   // bigger rooms count for more
 function slots(type) { return okRooms(type).reduce((a, r) => a + Math.max(1, Math.round((D.room[type].staff || 1) * r.size)), 0); }
 /* Workers fill a room's staff slots at full strength; extra people help at 25%. */
@@ -788,6 +843,8 @@ function day() {
       if (was >= 30 && r.cond < 30) say('broken', { room: D.room[r.type].label });
     }
   }
+  // drone patrols: each working drone bay mends the worst-off room a little
+  for (let i = 0; i < okRooms('drone_bay').length; i++) { const w = S.rooms.filter(r => r.built).sort((a, b) => a.cond - b.cond)[0]; if (w) w.cond = clamp(w.cond + D.hp.gunnery.patrolRepair, 0, 100); }
   // AI core
   S.trust = clamp(S.trust + out('ai_core_maint') * 0.15, 0, 100);
   // cryo
@@ -883,7 +940,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),

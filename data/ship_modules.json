@@ -1116,6 +1116,77 @@
      ]
     }
    ]
+  },
+  "docking_bay": {
+   "base": 4,
+   "walkthrough": false,
+   "variants": [
+    {
+     "id": "standard",
+     "label": "Standard",
+     "mask": [
+      "##",
+      "##"
+     ]
+    },
+    {
+     "id": "notched",
+     "label": "Notched (L)",
+     "mask": [
+      "##",
+      "#."
+     ]
+    },
+    {
+     "id": "long",
+     "label": "Long",
+     "mask": [
+      "####"
+     ]
+    }
+   ]
+  },
+  "gun_pod": {
+   "base": 1,
+   "walkthrough": false,
+   "variants": [
+    {
+     "id": "standard",
+     "label": "Standard",
+     "mask": [
+      "#"
+     ]
+    }
+   ]
+  },
+  "drone_bay": {
+   "base": 4,
+   "walkthrough": false,
+   "variants": [
+    {
+     "id": "standard",
+     "label": "Standard",
+     "mask": [
+      "##",
+      "##"
+     ]
+    },
+    {
+     "id": "notched",
+     "label": "Notched (L)",
+     "mask": [
+      "##",
+      "#."
+     ]
+    },
+    {
+     "id": "long",
+     "label": "Long",
+     "mask": [
+      "####"
+     ]
+    }
+   ]
   }
  },
  "hullPieces": [

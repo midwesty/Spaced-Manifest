@@ -669,5 +669,50 @@
    "metals": 10
   },
   "notes": "Links decks. People pass through it."
+ },
+ {
+  "id": "docking_bay",
+  "label": "Docking bay",
+  "dept": "flight",
+  "w": 2,
+  "h": 2,
+  "power": -2,
+  "staff": 1,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 40,
+   "parts": 15
+  },
+  "notes": "A docking collar through the hull: your shuttles and visiting craft tie up here. Needs an outside wall."
+ },
+ {
+  "id": "gun_pod",
+  "label": "Gunner pod",
+  "dept": "security",
+  "w": 1,
+  "h": 1,
+  "power": -1,
+  "staff": 1,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 30,
+   "parts": 15
+  },
+  "notes": "A crewed gun turret on the hull, reached through a hatch here. Drones can run it at half strength if no one is assigned. Needs an outside wall."
+ },
+ {
+  "id": "drone_bay",
+  "label": "Drone bay",
+  "dept": "security",
+  "w": 2,
+  "h": 2,
+  "power": -3,
+  "staff": 1,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 40,
+   "parts": 30
+  },
+  "notes": "CAM's drones launch from racks on the hull: they run unmanned gunner pods at half strength and patrol for damage. Needs an outside wall."
  }
 ]

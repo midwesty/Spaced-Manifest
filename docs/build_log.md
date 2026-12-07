@@ -3,6 +3,15 @@
 
 
 
+
+## v0.9.0 — through the hull: bays, pods, drones (Dec 7, 2026)
+- **Through-hull rooms:** hangar, docking bay (new), EVA airlock, mining bay, gunner pod (new), drone bay (new). Each is a room inside with an outside piece on the hull: bay doors, docking collar, airlock hatch, gun turret or drone launch rack. Build one from a deck (it must touch an outside wall, or open space above the top deck / below the bottom deck) or from Exterior → Parts → "Through the hull" (pick the spot on the hull; the room takes the floor behind it).
+- One object, two views: tapping the outside piece opens the same room panel as tapping the room. The room panel shows where its outside piece is. On the deck, the outside wall shows hazard stripes (or a ring for a top/bottom hatch).
+- If the hull grows over a room's outside piece, it moves to another open face of the room. If none is left the room is "sealed in" and does nothing until moved (red marker and a log message).
+- **Gunner pods:** assign people to "Manning a gunner pod" for full defense (10 each). With no one assigned, drones run a pod at half strength (5): each drone bay covers 2 pods, plus 1 per person on "Running the drones". Empty pods with no drones do nothing. Drone bays also patrol: each mends the worst-off room a little every day.
+- **Docking bay:** +2 docking, +40 cargo; people on "Working the docking bay" add cargo.
+- **Animation:** bay doors open on a cycle and a shuttle flies out and back; shuttles come and go at docking collars; turrets sweep; drones circle the ship. All of it holds still with reduced motion.
+
 ## v0.8.0 — the exterior builder (Dec 7, 2026)
 - **Hull parts** (data/hull_parts.json), mounted on any outer face of the hull: main engine (stern only), fin, nose fairing, armor plate, shield emitter, radiator, sensor dish, point-defense turret, solar wing, cargo pod, floodlight, name plate. Each shows what it adds before you place it. Parts feed the stat block (thrust, armor, shields, sensors, defense, cargo, cooling), add mass, change streamlining (fins and fairings help, bulky parts hurt) and some use or make power.
 - **Exterior tools:** Look / Parts / Paint, plus Undo. Pick a part, then tap the hull, choose deck, face, column and row, or press "Find a spot". A green or red marker shows the spot. Tap a mounted part to see it or take it off.

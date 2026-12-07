@@ -320,5 +320,58 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const js = SIM.serialize(); SIM.load(js);
   ok(SIM.S.parts.length === n - 1 && SIM.S.paint.main === 'rust', 'parts and paint survive save and load');
 }
+
+// ---- 14. v0.9: through-hull rooms, gunner pods, drones, docking ----
+{
+  const SIM = freshSim(); SIM.newGame(31);
+  SIM.createCaptain({ first: 'Bay', last: 'Test', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
+  SIM.S.res.metals = 4000; SIM.S.res.parts = 900;
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  ok(SIM.canBuild('gun_pod', 16, 12, {}).length > 0, 'a gunner pod in the middle of the deck is refused (no outside wall)');
+  // a gun pod on the main deck's south edge (row 13 is the last open row)
+  for (const [x, y] of [[18, 11], [18, 12], [22, 8], [22, 9], [20, 11], [21, 11]]) SIM.setCorridor(x, y, true, 0);
+  ok(SIM.build('gun_pod', 18, 13, {}) === '', 'a gunner pod against the hull edge');
+  const pod = SIM.S.rooms.find(r => r.type === 'gun_pod');
+  const att = SIM.S.parts.find(p => p.room === pod.uid);
+  ok(att && att.part === 'th_gun' && SIM.faceOpen(0, att.x, att.y, att.face), 'the pod put its turret on an open outer face (' + (att && att.face) + ')');
+  ok(SIM.unmount(att.id).length > 0, "a room's outside piece can't be taken off on its own");
+  // from the exterior: a docking bay behind a chosen spot on the north edge
+  const dk = SIM.S.decks[0], W = dk.w; let ny = 99; for (let y = 0; y < dk.h; y++) if (dk.hull[y * W + 22]) { ny = y; break; }
+  const before = SIM.shipStats().val.docking;
+  ok(SIM.placeThrough('docking_bay', 0, 22, ny, 'n') === '', 'a docking bay placed from outside claims floor behind it');
+  const bay = SIM.S.rooms.find(r => r.type === 'docking_bay'), bp = SIM.S.parts.find(p => p.room === bay.uid);
+  ok(bp.x === 22 && bp.y === ny && bp.face === 'n', 'the collar sits exactly where it was placed');
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  ok(SIM.shipStats().val.docking === before + 2, 'docking goes up');
+  ok(SIM.placeThrough('docking_bay', 0, 15, 10, 'n').length > 0, 'placing through an inside face is refused');
+  // gunnery: empty pod = 0, drones = half, crew = full
+  const g0 = SIM.gunnery();
+  ok(g0.pods === 1 && g0.defense === 0, 'an empty pod gives no defense');
+  ok(SIM.build('drone_bay', 20, 12, {}) === '', 'a drone bay goes in');
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  ok(SIM.gunnery().drone === 1 && SIM.gunnery().defense === 5, 'drones run the empty pod at half strength');
+  const cap = SIM.S.people[SIM.S.order.find(id => SIM.S.people[id].isCaptain)];
+  SIM.assign(cap.id, 'gun_crew');
+  ok(SIM.gunnery().crew === 1 && SIM.gunnery().defense === 10, 'a gunner gives full strength');
+  ok(SIM.shipStats().val.defense >= 10, 'defense shows in the stat block');
+  // sealing in: grow the hull over the pod's outside face
+  const hp = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'ship_modules.json'))).hullPieces;
+  const pa = SIM.S.parts.find(p => p.room === pod.uid);
+  let grew = false;
+  for (const h of hp) { for (let r = 0; r < 4 && !grew; r++) for (let oy = 10; oy < 20 && !grew; oy++) for (let ox = 14; ox <= 20 && !grew; ox++) {
+    if (SIM.canAddHull(h.id, ox, oy, r, 0)) continue;
+    const cells = SIM.maskCells(h.mask, r).map(([a, b]) => [ox + a, oy + b]);
+    if (pa.face === 's' && !cells.some(c => c[0] === pa.x && c[1] === pa.y + 1)) continue;
+    if (SIM.addHull(h.id, ox, oy, r, 0) === '') grew = true; } if (grew) break; }
+  if (pa.face === 's') {
+    ok(grew, 'hull grown over the pod');
+    const p2 = SIM.S.parts.find(p => p.room === pod.uid);
+    ok((p2 && SIM.faceOpen(0, p2.x, p2.y, p2.face)) || pod.sealedIn, 'the turret moved to another open face, or the pod is marked sealed in');
+  }
+  // moving and demolishing keep things tidy
+  ok(SIM.demolish(bay.uid) === '' && !SIM.S.parts.some(p => p.room === bay.uid), 'taking a bay apart removes its collar');
+  const js = SIM.serialize(); const n = SIM.S.parts.length; SIM.load(js);
+  ok(SIM.S.parts.length === n, 'through-hull pieces survive save and load');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

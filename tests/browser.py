@@ -26,7 +26,7 @@ def play(p, name, vp, mobile):
         steps(pg, name)
     except Exception as e:
         pg.screenshot(path=f'{SHOTS}/{name}_FAILED.png', full_page=True)
-        errors.append(f'{name}: step failed: ' + ' | '.join(l for l in str(e).splitlines()[:6] if 'waiting' in l or 'Timeout' in l or 'locator' in l))
+        errors.append(f"{name}: step failed: {type(e).__name__} {str(e)[:300]}")
     b.close()
 
 def admin(pg, key):
@@ -111,6 +111,25 @@ def steps(pg, name):
     if pg.evaluate('V3D.ok'): pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_3f_exterior.png')
     pg.click('#bundo')
     if pg.evaluate("SIM.S.paint.trim") == 'hazard': errors.append(f'{name}: undo did not reverse the paint')
+    # through-hull: a gunner pod, a docking bay and a drone bay from outside
+    pg.click('[data-xm="parts"]')
+    for room in ['gun_pod', 'docking_bay', 'drone_bay']:
+        pg.click(f'[data-xr="{room}"]'); pg.click('#xfind'); pg.click('#xmount')
+    got = pg.evaluate("['gun_pod','docking_bay','drone_bay'].filter(t => SIM.S.rooms.some(r => r.type === t))")
+    if len(got) < 3: errors.append(f'{name}: through-hull rooms missing, got {got}: ' + pg.inner_text('#xpanel')[:200])
+    if pg.evaluate("SIM.S.parts.filter(p => p.room).length") < 3: errors.append(f'{name}: outside pieces missing')
+    pg.evaluate("SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink()")
+    pg.click('[data-xm="look"]'); pg.wait_for_timeout(1500)
+    if pg.evaluate('V3D.ok'):
+        for i, k in enumerate([0, 3, 6, 9]):
+            pg.click('#dhome')
+            for _ in range(k): pg.click('#rotR')
+            pg.click('#zin'); pg.wait_for_timeout(250)
+            pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_3g_bays{i}.png')
+    pod = pg.evaluate("SIM.S.parts.find(p => p.room && p.part === 'th_gun').room")
+    pg.click('[data-dk="0"]'); pg.click(f'[data-room="{pod}"]'); pg.wait_for_selector('text=Outside')
+    if 'Gun turret on the' not in pg.inner_text('.sheet') if pg.locator('.sheet').count() else False: errors.append(f'{name}: pod sheet lacks its outside piece')
+    pg.keyboard.press('Escape')
     pg.click('[data-dk="0"]')
     if pg.evaluate(f"SIM.S.rooms.find(r => r.uid === {qid}).y") != 8: errors.append(f'{name}: undo did not put the room back')
     pg.click('[data-dk="0"]')

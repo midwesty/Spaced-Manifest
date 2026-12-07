@@ -96,6 +96,9 @@ ROOMS = [
  ("training_sim","Training sim","education",2,1,-3,1,3,{"metals":20,"parts":20,"crystals":5},"Faster cross-training."),
  ("ai_core","AI core","command",2,2,-5,0,1,{"metals":0},"The AI. Glassform crystals upgrade it."),
  ("lift","Lift","logistics",1,1,-1,0,1,{"metals":10},"Links decks. People pass through it."),
+ ("docking_bay","Docking bay","flight",2,2,-2,1,1,{"metals":40,"parts":15},"A docking collar through the hull: your shuttles and visiting craft tie up here. Needs an outside wall."),
+ ("gun_pod","Gunner pod","security",1,1,-1,1,1,{"metals":30,"parts":15},"A crewed gun turret on the hull, reached through a hatch here. Drones can run it at half strength if no one is assigned. Needs an outside wall."),
+ ("drone_bay","Drone bay","security",2,2,-3,1,1,{"metals":40,"parts":30},"CAM's drones launch from racks on the hull: they run unmanned gunner pods at half strength and patrol for damage. Needs an outside wall."),
 ]
 
 RESOURCES = [
@@ -171,6 +174,9 @@ DUTIES = [
  ("prep_mission","Prepping a mission","flight","hangar","piloting",4,"better mission odds","low",""),
  ("shuttle_maint","Shuttle maintenance","flight","hangar","repair",4,"fewer mission failures","low",""),
  ("flight_drills","Flight drills","flight","hangar","piloting",3,"pilot skill","medium",""),
+ ("gun_crew","Manning a gunner pod","security","gun_pod","marksmanship",8,"defense","medium",""),
+ ("drone_ops","Running the drones","security","drone_bay","electrical",8,"drone coverage, hull patrols","low",""),
+ ("dock_crew","Working the docking bay","flight","docking_bay","logistics",6,"faster loading, more cargo","low",""),
  ("lead_service","Leading a service","culture","chapel","counsel",2,"morale, faith","low",""),
  ("counsel_crew","Counseling crew","culture","medbay","counsel",3,"mental health","low",""),
  ("ai_core_maint","AI core maintenance","command","ai_core","electrical",3,"AI efficiency; trust","low","glassform:head:trace"),

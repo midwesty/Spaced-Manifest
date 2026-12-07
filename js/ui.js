@@ -322,6 +322,22 @@ function partSummary(c) {
   return bits.join(', ') || 'looks only';
 }
 function partWhere(p) { return deckName(p.deck) + ', ' + cellName(p.x, p.y) + ', ' + FACE_NAME(p.face); }
+function xWhy() {
+  const x = XB();
+  if (!x.room) return SIM.canMount(x.part, x.deck, x.gx, x.gy, x.face);
+  if (!SIM.faceOpen(x.deck, x.gx, x.gy, x.face)) return 'That face is inside the ship, not on the outside.';
+  if (S.parts.some(p => p.deck === x.deck && p.x === x.gx && p.y === x.gy && p.face === x.face)) return 'Something is already mounted there.';
+  return '';
+}
+function findThroughSpot(t) {
+  const x = XB(), th = D.through[t];
+  for (const d of SIM.deckOrder()) for (const f of th.faces) for (let yy = 0; yy < S.decks[d].h; yy++) for (let xx = 0; xx < S.decks[d].w; xx++) {
+    if (!SIM.faceOpen(d, xx, yy, f) || S.parts.some(p => p.deck === d && p.x === xx && p.y === yy && p.face === f)) continue;
+    const v = D.ship.modules[t].variants[0].id;
+    for (let rot = 0; rot < 4; rot++) for (const [a, b] of SIM.cellsOf(t, v, rot)) if (!SIM.canBuild(t, xx - a, yy - b, { variant: v, rot, deck: d })) { x.deck = d; x.gx = xx; x.gy = yy; x.face = f; return true; }
+  }
+  return false;
+}
 function findSpot(id) {
   const c = D.hullParts.parts.find(q => q.id === id), x = XB();
   for (const d of SIM.deckOrder()) for (const f of c.faces) for (let yy = 0; yy < S.decks[d].h; yy++) for (let xx = 0; xx < S.decks[d].w; xx++) if (!SIM.canMount(id, d, xx, yy, f)) { x.deck = d; x.gx = xx; x.gy = yy; x.face = f; return true; }
@@ -330,18 +346,20 @@ function findSpot(id) {
 function exteriorPanel() {
   const x = XB();
   if (x.mode === 'parts') {
-    const c = D.hullParts.parts.find(q => q.id === x.part); if (!c.faces.includes(x.face)) x.face = c.faces[0];
-    const why = SIM.canMount(x.part, x.deck, x.gx, x.gy, x.face), dk = S.decks[0];
+    const c = D.part[x.part]; if (!x.room && !c.faces.includes(x.face)) x.face = c.faces[0];
+    const why = xWhy(), dk = S.decks[0], faces = x.room ? Object.keys(D.hullParts.faces) : c.faces;
     const sel = (id, label, opts, val) => `<label class="field" style="flex:1;min-width:84px"><span>${label}</span><select id="${id}">${opts.map(([v, t]) => `<option value="${v}"${String(v) === String(val) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
     return `<h3 style="margin:0 0 6px">Hull parts</h3>
      <p class="muted" style="margin:0 0 6px;font-size:.88rem">Pick a part, then tap the hull, or choose the spot below, or use "Find a spot". The stern is the back of the ship, the nose is the front. Parts that get covered when the hull grows slide outward; if they can't, they're stowed and mounting them again is free.</p>
      <div class="pal" role="radiogroup" aria-label="Part">${D.hullParts.parts.map(q => { const st = (S.stowed.parts || {})[q.id] || 0; return `<button role="radio" aria-checked="${q.id === x.part}" aria-pressed="${q.id === x.part}" data-xp="${q.id}"><strong>${esc(q.label)}</strong><br><span class="muted" style="font-size:.78rem">${st ? st + ' stowed, free' : Object.entries(q.cost).map(([k, v]) => v + ' ' + k).join(', ') || 'free'}</span></button>`; }).join('')}</div>
-     <p style="font-size:.88rem;margin:6px 0"><strong>${esc(c.label)}:</strong> ${esc(partSummary(c))}. ${esc(c.note)} Fits on: ${c.faces.map(FACE_NAME).join(', ')}.</p>
-     <div class="row" style="gap:6px">${sel('xd', 'Deck', SIM.deckOrder().map(i => [i, deckName(i)]), x.deck)}${sel('xf', 'Face', c.faces.map(f => [f, FACE_NAME(f)]), x.face)}</div>
+     <h4 style="margin:8px 0 4px">Through the hull <span class="muted" style="font-weight:400;font-size:.8rem">(a room inside with its doors or turret outside)</span></h4>
+     <div class="pal" role="radiogroup" aria-label="Through-hull room">${Object.keys(D.through).map(t => { const r = D.room[t], locked = r.unlockAct > S.act; return `<button role="radio" aria-checked="${x.room === t}" aria-pressed="${x.room === t}" data-xr="${t}"${locked ? ' aria-disabled="true"' : ''}><strong>${esc(r.label)}</strong><br><span class="muted" style="font-size:.78rem">${locked ? 'Later (act ' + r.unlockAct + ')' : Object.entries(r.cost).filter(([, v]) => v).map(([k, v]) => v + ' ' + k).join(', ')}</span></button>`; }).join('')}</div>
+     ${x.room ? `<p style="font-size:.88rem;margin:6px 0"><strong>${esc(D.room[x.room].label)}:</strong> ${esc(D.room[x.room].notes)} Its ${esc(D.through[x.room].label.toLowerCase())} goes on the spot you pick; the room takes the floor right behind it.</p>` : `<p style="font-size:.88rem;margin:6px 0"><strong>${esc(c.label)}:</strong>`} ${x.room ? '' : esc(partSummary(c)) + '. ' + esc(c.note) + ' Fits on: ' + c.faces.map(FACE_NAME).join(', ') + '.</p>'}
+     <div class="row" style="gap:6px">${sel('xd', 'Deck', SIM.deckOrder().map(i => [i, deckName(i)]), x.deck)}${sel('xf', 'Face', faces.map(f => [f, FACE_NAME(f)]), x.face)}</div>
      <div class="row" style="gap:6px;flex-wrap:nowrap">${sel('xx', 'Column', Array.from({ length: dk.w }, (_, i) => [i, cellName(i, 0).replace(/\d+$/, '')]), x.gx)}${sel('xy', 'Row', Array.from({ length: dk.h }, (_, i) => [i, String(i + 1)]), x.gy)}</div>
-     <div class="row"><button class="btn small" id="xfind">Find a spot</button><button class="btn primary" id="xmount">Mount here</button></div>
+     <div class="row"><button class="btn small" id="xfind">Find a spot</button><button class="btn primary" id="xmount">${x.room ? 'Build ' + esc(D.room[x.room].label.toLowerCase()) + ' here' : 'Mount here'}</button></div>
      <p class="${why ? 'warn' : 'ok'}" style="font-size:.88rem;margin:4px 0 0" aria-live="polite">${esc(deckName(x.deck))}, ${cellName(x.gx, x.gy)}, ${esc(FACE_NAME(x.face))}: ${esc(why || 'Fits here.')}</p>
-     ${S.parts.length ? `<h4 style="margin:10px 0 4px">Mounted (${S.parts.length})</h4><ul class="plain">${S.parts.map(p => `<li>${esc(D.hullParts.parts.find(q => q.id === p.part).label)} <span class="muted">${esc(partWhere(p))}</span> <button class="btn small" data-xun="${p.id}">Take off</button></li>`).join('')}</ul>` : ''}`;
+     ${S.parts.length ? `<h4 style="margin:10px 0 4px">Mounted (${S.parts.length})</h4><ul class="plain">${S.parts.map(p => `<li>${esc(D.part[p.part].label)} <span class="muted">${esc(partWhere(p))}${p.room ? ' · part of the ' + esc(D.room[D.part[p.part].through].label) : ''}</span> ${p.room ? `<button class="btn small" data-room="${p.room}">Open room</button>` : `<button class="btn small" data-xun="${p.id}">Take off</button>`}</li>`).join('')}</ul>` : ''}`;
   }
   if (x.mode === 'paint') {
     const sw = (k, attr) => D.hullParts.paint[k].map(c => `<button role="radio" aria-checked="${S.paint[k] === c.id}" aria-pressed="${S.paint[k] === c.id}" data-${attr}="${c.id}"><span class="swatch" style="background:${c.hex}" aria-hidden="true"></span>${esc(c.label)}</button>`).join('');
@@ -359,6 +377,7 @@ function lookExterior() {
    <p class="muted" style="margin:0 0 8px;font-size:.88rem">The hull is made from your decks: grow a deck and the outside grows with it. Lit panes are windows that face space. Use Parts to mount engines, fins, armor and more; Paint to change colors and the name. Tap a mounted part to see it.</p>
    <h4 style="margin:6px 0 4px">Ship stats</h4>
    <dl class="statlist">${st.list.map(x => `<div><dt>${esc(x.label)}</dt><dd><strong>${x.value}</strong> <span class="muted">${esc(x.note)}</span></dd></div>`).join('')}</dl>
+   ${st.gunnery.pods ? `<h4 style="margin:10px 0 4px">Gunner pods</h4><p style="margin:0;font-size:.9rem">${st.gunnery.pods} pod${st.gunnery.pods > 1 ? 's' : ''}: ${st.gunnery.crew} crewed (full), ${st.gunnery.drone} run by drones (half), ${st.gunnery.idle} idle. Assign people to "Manning a gunner pod".</p>` : ''}
    <h4 style="margin:10px 0 4px">Heat</h4>
    <p style="margin:0;font-size:.9rem" class="${h.hot ? 'bad' : h.pct > 85 ? 'warn' : 'ok'}">${!h.on ? 'Heat is switched off (Menu → switches).' : h.hot ? '▲ Running hot: ' + h.pct + '%. Every room works at ' + Math.round(h.factor * 100) + '% and morale suffers.' : '● ' + h.pct + '% of what the hull can shed. ' + (h.pct > 85 ? 'Close to the limit.' : 'Fine.')}</p>
    <p class="muted" style="margin:2px 0 0;font-size:.85rem">Made ${h.made} (reactors, workshops, fabricators, people). Shed ${h.shed} (every hull cell radiates a little; a water reservoir sinks 6, aquaculture 2). Radiators on the hull shed 5 each.</p>
@@ -402,7 +421,7 @@ function viewShip(m) {
    <section class="card" id="bpanel">${buildPanel(g)}</section>
    <h3 style="margin-top:14px">Rooms on ${esc(deckName(b.deck))}</h3><div class="list-rooms">${S.rooms.filter(r => (r.deck || 0) === b.deck).map(r => { const def = D.room[r.type], linked = SIM.isLinked(r);
      return `<button data-room="${r.uid}"><strong>${esc(def.label)}</strong> <span class="muted">${cellName(r.x, r.y)} · ${r.cells.length} cells</span><br>
-     <span class="${!r.built ? 'warn' : !linked || r.cond < 30 ? 'bad' : 'muted'}" style="font-size:.85rem">${!r.built ? 'Under construction ' + Math.round(r.progress / (r.cells.length * 3) * 100) + '%' : !linked ? 'No access' : r.cond < 30 ? 'Broken' : 'Condition ' + Math.round(r.cond) + '% · ' + esc(viaText(r))}</span></button>`; }).join('')}</div>`;
+     <span class="${!r.built ? 'warn' : !linked || r.sealedIn || r.cond < 30 ? 'bad' : 'muted'}" style="font-size:.85rem">${!r.built ? 'Under construction ' + Math.round(r.progress / (r.cells.length * 3) * 100) + '%' : !linked ? 'No access' : r.sealedIn ? 'Sealed in (no outside wall)' : r.cond < 30 ? 'Broken' : 'Condition ' + Math.round(r.cond) + '% · ' + esc(viaText(r))}</span></button>`; }).join('')}</div>`;
   m.querySelectorAll('[data-room]').forEach(x => x.onclick = () => openRoom(+x.dataset.room));
   $('#bundo').onclick = () => { const e = SIM.undo(); if (e) return toast(e); AUDIO.play('click'); renderAll(); focusSel('#bundo'); };
   wireRail(m);
@@ -451,25 +470,27 @@ function viewExterior(m, rail, st) {
     $('#zin').onclick = () => UI.hull.zoom(0.8); $('#zout').onclick = () => UI.hull.zoom(1.25); $('#dhome').onclick = () => UI.hull.home();
   }
 }
-function xGhost() { const x = XB(); return x.mode === 'parts' ? { deck: x.deck, x: x.gx, y: x.gy, face: x.face, bad: !!SIM.canMount(x.part, x.deck, x.gx, x.gy, x.face) } : null; }
+function xGhost() { const x = XB(); return x.mode === 'parts' ? { deck: x.deck, x: x.gx, y: x.gy, face: x.face, bad: !!xWhy() } : null; }
 function refreshX(sel) { const p = $('#xpanel'); if (!p) return; p.innerHTML = exteriorPanel(); wireExterior(); if (UI.hull) UI.hull.update(S, D, xGhost()); if (sel) focusSel(sel); }
 function hullTap(t) {
-  if (t.part) { const p = S.parts.find(q => q.id === t.part); if (!p) return; const c = D.hullParts.parts.find(q => q.id === p.part);
+  if (t.part) { const p = S.parts.find(q => q.id === t.part); if (!p) return; if (p.room) return openRoom(p.room); const c = D.part[p.part];
     return openSheet(`<h2>${esc(c.label)}</h2><p class="muted">${esc(partWhere(p))}</p><p>${esc(partSummary(c))}.</p><p>${esc(c.note)}</p><div class="row"><button class="btn small danger" id="xoff">Take off (stowed, free to mount again)</button></div>`,
       sh => { sh.querySelector('#xoff').onclick = () => { SIM.snapshot('take off ' + c.label.toLowerCase()); SIM.unmount(p.id); closeSheet(); toast(c.label + ' stowed.'); renderAll(); }; }); }
   const x = XB(); if (x.mode !== 'parts') { x.mode = 'parts'; }
   x.deck = t.deck; x.gx = t.x; x.gy = t.y;
-  const c = D.hullParts.parts.find(q => q.id === x.part); x.face = t.face;
-  if (!c.faces.includes(t.face)) toast(c.label + ' only fits on the ' + c.faces.map(FACE_NAME).join(', ') + '.');
+  const c = D.part[x.part]; x.face = t.face;
+  if (!x.room && !c.faces.includes(t.face)) toast(c.label + ' only fits on the ' + c.faces.map(FACE_NAME).join(', ') + '.');
   if (!$('#xpanel') || !$('[data-xm="parts"][aria-pressed="true"]')) renderMain(); else refreshX();
 }
 function wireExterior() {
   const P = $('#xpanel'); if (!P) return; const x = XB();
-  P.querySelectorAll('[data-xp]').forEach(b => b.onclick = () => { x.part = b.dataset.xp; const c = D.hullParts.parts.find(q => q.id === x.part); if (!c.faces.includes(x.face) || SIM.canMount(x.part, x.deck, x.gx, x.gy, x.face)) findSpot(x.part); refreshX(`[data-xp="${x.part}"]`); });
+  P.querySelectorAll('[data-xr]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-disabled')) return toast('Unlocks later.'); x.room = b.dataset.xr; if (xWhy()) findThroughSpot(x.room); refreshX(`[data-xr="${x.room}"]`); });
+  P.querySelectorAll('[data-room]').forEach(b => b.onclick = () => openRoom(+b.dataset.room));
+  P.querySelectorAll('[data-xp]').forEach(b => b.onclick = () => { x.room = null; x.part = b.dataset.xp; const c = D.part[x.part]; if (!c.faces.includes(x.face) || SIM.canMount(x.part, x.deck, x.gx, x.gy, x.face)) findSpot(x.part); refreshX(`[data-xp="${x.part}"]`); });
   const on = (id, f) => { const e = P.querySelector(id); if (e) e.onchange = () => { f(e.value); refreshX(id); }; };
   on('#xd', v => x.deck = +v); on('#xf', v => x.face = v); on('#xx', v => x.gx = +v); on('#xy', v => x.gy = +v);
-  const fd = P.querySelector('#xfind'); if (fd) fd.onclick = () => { if (!findSpot(x.part)) toast('No open spot for that part right now.'); refreshX('#xfind'); };
-  const mt = P.querySelector('#xmount'); if (mt) mt.onclick = () => { SIM.snapshot('mount ' + x.part); const e = SIM.mount(x.part, x.deck, x.gx, x.gy, x.face); if (e) { SIM.undo(true); toast(e); return; } AUDIO.play('build'); toast('Mounted.'); renderAll(); focusSel('#xmount'); };
+  const fd = P.querySelector('#xfind'); if (fd) fd.onclick = () => { if (!(x.room ? findThroughSpot(x.room) : findSpot(x.part))) toast('No open spot for that part right now.'); refreshX('#xfind'); };
+  const mt = P.querySelector('#xmount'); if (mt) mt.onclick = () => { SIM.snapshot(x.room ? 'build ' + D.room[x.room].label.toLowerCase() : 'mount ' + x.part); const e = x.room ? SIM.placeThrough(x.room, x.deck, x.gx, x.gy, x.face) : SIM.mount(x.part, x.deck, x.gx, x.gy, x.face); if (x.room && !e) { AUDIO.play('build'); toast(D.room[x.room].label + ' started. Assign someone to Construction to speed it up; give it a corridor if it has no access.'); renderAll(); focusSel('#xmount'); return; } if (e) { SIM.undo(true); toast(e); return; } AUDIO.play('build'); toast('Mounted.'); renderAll(); focusSel('#xmount'); };
   P.querySelectorAll('[data-xun]').forEach(b => b.onclick = () => { SIM.snapshot('take off a part'); SIM.unmount(+b.dataset.xun); AUDIO.play('click'); toast('Part stowed. Mounting it again is free.'); renderAll(); focusSel('#xmount'); });
   P.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { SIM.snapshot('repaint the hull'); SIM.setPaint(b.dataset.pm, null); refreshX(`[data-pm="${b.dataset.pm}"]`); });
   P.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { SIM.snapshot('repaint the trim'); SIM.setPaint(null, b.dataset.pt); refreshX(`[data-pt="${b.dataset.pt}"]`); });
@@ -740,6 +761,7 @@ function openRoom(uid) {
    <h3>Duties here</h3>${duties.length ? '<ul>' + duties.map(d => `<li>${esc(d.label)} <span class="muted">(${esc(D.skills.find(s => s.id === d.skill).label)}) → ${esc(d.output)}</span></li>`).join('') + '</ul>' : '<p class="muted">No crew duties here yet.</p>'}
    <h3>On duty now</h3><p>${staff.map(p => esc(nameFor(p))).join(', ') || '<span class="muted">Nobody</span>'}</p>
    ${r.shaft ? `<h3>Lift stops</h3><ul>${SIM.shaftStatus(r.shaft).map(x => `<li>${esc(deckName(x.deck))}: ${esc(x.state)}</li>`).join('')}</ul>` : ''}
+   ${D.through[r.type] ? (() => { const op = S.parts.find(p => p.room === r.uid); return `<h3>Outside</h3><p class="${r.sealedIn ? 'bad' : ''}">${r.sealedIn ? '▲ Sealed in: its outside wall is covered, so it does nothing. Move it to the edge of the hull.' : op ? esc(D.through[r.type].label) + ' on the ' + esc(FACE_NAME(op.face)) + ' (' + cellName(op.x, op.y) + '). See it in Exterior.' : 'Not placed yet.'}</p>${r.type === 'gun_pod' ? `<p class="muted">${(() => { const g = SIM.gunnery(); return 'All pods: ' + g.crew + ' crewed, ' + g.drone + ' run by drones, ' + g.idle + ' idle.'; })()}</p>` : ''}`; })() : ''}
    <h3>Windows</h3><p>${SIM.windowsOf(r.uid).length ? SIM.windowsOf(r.uid).map(w => esc(windowName(w))).join('<br>') : 'None yet.'}</p><div class="row"><button class="btn small" id="rwin">Add a window</button></div>
    <h3>Finish</h3><div class="pal" role="radiogroup" aria-label="Finish">${D.ship.finishes.map(f => `<button role="radio" aria-checked="${f.id === r.finish}" aria-pressed="${f.id === r.finish}" data-rf="${f.id}">${esc(f.label)}</button>`).join('')}</div>
    <div class="row" style="margin-top:10px">${r.type === 'lift' ? '' : '<button class="btn small" id="rmove">Move</button>'}<button class="btn small danger" id="rdemo">${r.type === 'lift' ? 'Remove the whole shaft' : 'Take it apart'} (half the materials back)</button></div>`,
