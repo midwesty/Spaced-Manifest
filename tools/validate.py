@@ -154,6 +154,13 @@ for t in cr['templates']:
 for b in cr['berths']:
     if b not in room_ids: err.append(f'craft: berth {b} is not a room')
 
+# upgrades and overlays
+ug = J('upgrades.json')
+if [t['mk'] for t in ug['tiers']] != list(range(1, len(ug['tiers']) + 1)): err.append('upgrades: tiers must be Mk 1, 2, 3 in order')
+for r in ug['never']:
+    if r not in room_ids: err.append(f'upgrades: {r} is not a room')
+if len({o['id'] for o in ug['overlays']}) != len(ug['overlays']): err.append('upgrades: duplicate overlay id')
+
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)

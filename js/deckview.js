@@ -54,7 +54,21 @@ function props(g, type, cells, col, wx, wz) {
   }
 }
 
+/* Overlays: one value per room, shown as a color plus words (never color alone). Shared with the flat plan and the lists. */
+function lerpHex(a, b, t) { t = Math.max(0, Math.min(1, t)); const c = (s) => [(a >> s) & 255, (b >> s) & 255]; let o = 0; for (const sh of [16, 8, 0]) { const [x, y] = c(sh); o |= Math.round(x + (y - x) * t) << sh; } return o; }
+function overlayInfo(kind, r, S, D, SIM) {
+  const tier = (D.upgrades.tiers[(r.mk || 1) - 1]) || D.upgrades.tiers[0];
+  if (kind === 'access') { const ok = SIM.isLinked(r) && !r.sealedIn; return { col: ok ? 0x5ad17a : 0xd9472b, text: ok ? 'reachable' : r.sealedIn ? 'sealed in' : 'cut off' }; }
+  if (kind === 'condition') { const c = r.cond; return { col: c < 30 ? 0xd9472b : lerpHex(0xe0a03a, 0x5ad17a, (c - 30) / 70), text: Math.round(c) + '%' }; }
+  if (kind === 'staffing') { const ds = D.duties.filter(d => d.room === r.type).map(d => d.id); if (!ds.length) return { col: 0x6a6e6a, text: 'no staff needed' };
+    const n = SIM.working().filter(p => ds.includes(p.duty)).length, sl = SIM.slots(r.type); return { col: !n ? 0x6a6e6a : lerpHex(0xe0a03a, 0x5ad17a, n / Math.max(1, sl)), text: n + ' of ' + sl + ' places' }; }
+  if (kind === 'power') { const pw = D.room[r.type].power * (D.room[r.type].power < 0 ? r.size * tier.power : 1); return { col: pw > 0 ? 0x4fc2b2 : pw === 0 ? 0x6a6e6a : lerpHex(0xc9b07a, 0xd9762a, -pw / 6), text: (pw > 0 ? '+' : '') + Math.round(pw * 10) / 10 + ' power' }; }
+  if (kind === 'heat') { const h = D.shipStats.rooms[r.type] || {}; const v = (h.heat || 0) * r.size * tier.power - (h.cool || 0) * r.size; return { col: v > 0 ? lerpHex(0xd9a05a, 0xd9472b, v / 12) : v < 0 ? 0x4f8ac2 : 0x6a6e6a, text: v > 0 ? '+' + Math.round(v * 10) / 10 + ' heat' : v < 0 ? Math.round(-v * 10) / 10 + ' cooling' : 'no heat' }; }
+  if (kind === 'upgrades') { const nt = r.up ? D.upgrades.tiers[r.up - 1] : null; return { col: r.up ? 0xf0a63a : [0x8a8f86, 0x4fc2b2, 0xd9a85a][(r.mk || 1) - 1], text: tier.label + (nt ? ' → ' + nt.label + ' ' + Math.round((r.upProg || 0) / SIM.upgradeNeed(r) * 100) + '%' : '') }; }
+  return null;
+}
 function create(container, opts) {
+  opts = opts || {};
   if (!ok) return null;
   const R = new T.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setClearColor(0x0b1120);
   const cv = R.domElement; cv.setAttribute('aria-hidden', 'true'); cv.style.display = 'block'; cv.style.width = '100%'; cv.style.touchAction = 'none';
@@ -112,7 +126,8 @@ function create(container, opts) {
       if ((r.deck || 0) !== DI) continue;
       const def = D.room[r.type], mod = D.ship.modules[r.type]; if (!def || !mod) continue;
       const v = mod.variants.find(x => x.id === r.variant) || mod.variants[0], fin = D.ship.finishes.find(f => f.id === r.finish) || D.ship.finishes[0];
-      const base = DEPT[def.dept] || 0x777777, col = fin.tint ? mix(base, fin.tint, 0.55) : base, linked = SIM.isLinked(r);
+      const OV = opts.overlay && opts.overlay(), ov = OV && r.built ? overlayInfo(OV, r, S, D, SIM) : null;
+      const base = DEPT[def.dept] || 0x777777, col = ov ? ov.col : fin.tint ? mix(base, fin.tint, 0.55) : base, linked = SIM.isLinked(r);
       const g = new T.Group(); deck.add(g);
       const cx = r.cells.reduce((a, c) => a + wx(c[0]), 0) / r.cells.length, cz = r.cells.reduce((a, c) => a + wz(c[1]), 0) / r.cells.length;
       if (!r.built) {
@@ -135,7 +150,7 @@ function create(container, opts) {
       if (ci && ci.door) { const [x, y, a, b] = ci.door; add(g, BOX, glow(0xf0a63a), wx(x) + a * CELL * 0.48, 0.55, wz(y) + b * CELL * 0.48).scale.set(a ? 0.12 : CELL * 0.45, 0.7, b ? 0.12 : CELL * 0.45); }
       const broken = r.cond < 30;
       if (!linked || broken || r.sealedIn) { const w = add(g, new T.SphereGeometry(0.3, 10, 8), glow(0xff3b2a), cx, 2.4, cz); w.userData.blink = true; }
-      const lab = sprite(def.label + (!linked ? ' · no access' : r.sealedIn ? ' · sealed in' : broken ? ' · broken' : ''), !linked || broken || r.sealedIn); lab.position.set(cx, 3.2, cz); g.add(lab);
+      const lab = sprite(def.label + (ov ? ' · ' + ov.text : (r.mk || 1) > 1 ? ' ' + D.upgrades.tiers[r.mk - 1].label : '') + (!ov && !linked ? ' · no access' : !ov && r.sealedIn ? ' · sealed in' : !ov && broken ? ' · broken' : ''), !linked || broken || r.sealedIn); lab.position.set(cx, 3.2, cz); g.add(lab);
     }
     buildWalkers();
   }
@@ -244,7 +259,7 @@ function create(container, opts) {
     attach(el) { el.appendChild(cv); size(); },
     update(state, data, sim, g, di) {
       S = state; D = data; SIM = sim; DI = Math.min(di || 0, S.decks.length - 1);
-      const s = JSON.stringify([DI, (S.parts || []).filter(p => p.room).map(p => p.id + p.face + p.x + ',' + p.y).join(''), S.rooms.map(r => r.sealedIn ? 1 : 0).join(''), S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || ''))]);
+      const OVk = opts.overlay && opts.overlay(), s = JSON.stringify([DI, OVk, OVk ? S.rooms.filter(r => (r.deck || 0) === DI).map(r => (overlayInfo(OVk, r, S, D, SIM) || {}).text).join('|') : '', S.rooms.map(r => (r.mk || 1) + (r.up ? 'u' : '')).join(''), (S.parts || []).filter(p => p.room).map(p => p.id + p.face + p.x + ',' + p.y).join(''), S.rooms.map(r => r.sealedIn ? 1 : 0).join(''), S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || ''))]);
       if (s !== sig) { sig = s; rebuild(); }
       drawGhost(g); size();
     },
@@ -254,5 +269,5 @@ function create(container, opts) {
     dispose() { alive = false; cancelAnimationFrame(raf); R.dispose(); cv.remove(); },
   };
 }
-root.DECKVIEW = { ok, create };
+root.DECKVIEW = { ok, create, overlayInfo };
 })(window);

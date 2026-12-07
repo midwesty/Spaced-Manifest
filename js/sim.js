@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.10.0';
+const VERSION = '0.11.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -25,6 +25,7 @@ function setData(d) {
   D.through = {};
   for (const t in d.hullParts.throughHull) { if (t[0] === '_') continue; const th = d.hullParts.throughHull[t]; D.through[t] = th; D.part[th.id] = { id: th.id, label: th.label, shape: th.shape, faces: [], cost: {}, mass: 0, drag: 1, power: 0, stats: {}, note: 'Part of the ' + D.room[t].label + '. It moves with the room.', through: t }; }
   D.craft = d.craft; D.ccls = idx(d.craft.classes); D.cmod = idx(d.craft.modules); D.ctpl = idx(d.craft.templates);
+  D.up = d.upgrades;
 }
 
 /* ---------- new game ---------- */
@@ -87,6 +88,7 @@ function addRoom(type, cells, built, variant, rot, finish, deck) {
   S.rooms.push(r); return r;
 }
 const buildNeed = r => r.cells.length * 3;
+const TIER = r => D.up.tiers[(r.mk || 1) - 1] || D.up.tiers[0];
 /* Access: corridors and built walk-through rooms form a network flooding out from the main deck's core rooms
    (bridge, cryo bay, AI core). Lifts at the same spot on neighboring decks form a shaft that carries the network
    up and down. A room works when it touches that network. */
@@ -611,6 +613,27 @@ function missionDays(type, prep) {
   const md = MISSION_DEFS[type], c = md.craft && prep && prep.craft && S.fleet.find(q => q.id === prep.craft);
   if (!c) return md.days; return Math.round(md.days * clamp(D.craft.rules.speedBase / Math.max(5, craftStats(c).speed), 0.5, 2) * 100) / 100;
 }
+/* ---------- room upgrades (Mk I to III) ---------- */
+const upgradeNeed = r => r.cells.length * (D.up.tiers[(r.up || 2) - 1].work);
+function upgradeCost(r) {
+  const t = D.up.tiers[(r.mk || 1)]; if (!t) return null;
+  const c = {}; for (const k in D.room[r.type].cost) { const v = Math.ceil(D.room[r.type].cost[k] * t.costMul * r.size); if (v) c[k] = v; }
+  c.parts = Math.max(c.parts || 0, D.up.minParts * (t.mk - 1)); return c;
+}
+function canUpgrade(uid) {
+  const r = S.rooms.find(q => q.uid === uid); if (!r) return 'No such room.';
+  if (D.up.never.includes(r.type)) return 'This room has no upgrades.';
+  if (!r.built) return 'Finish building it first.';
+  if (r.up) return 'Already being upgraded.';
+  if (!D.up.tiers[(r.mk || 1)]) return 'Already at the top mark.';
+  if (S.rooms.some(q => q.up)) return 'One upgrade at a time: the crew is busy on another.';
+  return afford(upgradeCost(r));
+}
+function upgradeRoom(uid) {
+  const why = canUpgrade(uid); if (why) return why;
+  const r = S.rooms.find(q => q.uid === uid); pay(upgradeCost(r)); r.up = (r.mk || 1) + 1; r.upProg = 0;
+  log('Upgrade work started on the ' + D.room[r.type].label + ' (to ' + D.up.tiers[r.up - 1].label + '). It keeps working meanwhile.', 'info'); return '';
+}
 function partPower() { let make = 0, use = 0; for (const p of (S.parts || [])) { const w = D.part[p.part].power; if (w > 0) make += w; else use -= w; } return { make, use }; }
 function setPaint(main, trim) {
   if (main && D.hp.paint.main.some(c => c.id === main)) S.paint.main = main;
@@ -636,7 +659,7 @@ function statsNow() {
   for (const k of ['view', 'heat', 'cool']) v[k] = 0;
   for (const r of S.rooms) {
     const c = H.rooms[r.type]; if (!c || !r.built || r.cond < 30 || !isLinked(r)) continue;
-    for (const k in c) v[k] = (v[k] || 0) + c[k] * r.size;
+    for (const k in c) v[k] = (v[k] || 0) + c[k] * r.size * (k === 'heat' ? TIER(r).power : TIER(r).out);
   }
   let drag = 0;
   for (const p of (S.parts || [])) { const c = D.part[p.part]; drag += c.drag; for (const k in c.stats) v[k] = (v[k] || 0) + c.stats[k]; }
@@ -808,8 +831,8 @@ function computeSuggestion() {
 
 /* ---------- the daily tick ---------- */
 const okRooms = type => S.rooms.filter(r => r.type === type && r.built && r.cond >= 30 && isLinked(r) && !r.sealedIn);
-const okCount = type => Math.round(okRooms(type).reduce((a, r) => a + r.size, 0) * 100) / 100;   // bigger rooms count for more
-function slots(type) { return okRooms(type).reduce((a, r) => a + Math.max(1, Math.round((D.room[type].staff || 1) * r.size)), 0); }
+const okCount = type => Math.round(okRooms(type).reduce((a, r) => a + r.size * TIER(r).out, 0) * 100) / 100;   // bigger rooms count for more
+function slots(type) { return okRooms(type).reduce((a, r) => a + Math.max(1, Math.round((D.room[type].staff || 1) * r.size)) + TIER(r).slots, 0); }
 /* Workers fill a room's staff slots at full strength; extra people help at 25%. */
 function shiftOutput(dutyId) {
   const d = D.duty[dutyId];
@@ -823,7 +846,7 @@ function powerStep(apply) {
   const reactors = okCount('reactor'), fueled = S.res.fuel > 0;
   const crew = reactors && fueled ? shiftOutput('reactor_shift') * 2 : 0;
   const pp = partPower(), gen = (reactors && fueled ? reactors * 30 + crew : 4) + pp.make;
-  const use = S.rooms.filter(r => r.built && r.cond >= 30 && isLinked(r)).reduce((a, r) => a + Math.max(0, -D.room[r.type].power) * r.size, 0) + pp.use;
+  const use = S.rooms.filter(r => r.built && r.cond >= 30 && isLinked(r)).reduce((a, r) => a + Math.max(0, -D.room[r.type].power) * r.size * TIER(r).power, 0) + pp.use;
   const cap = okCount('power_storage') * 30;
   let battery = Math.min(S.battery || 0, cap), short = false;
   const net = gen - use;
@@ -842,7 +865,7 @@ function flows() {
   if (reactors && fueled) { add('power', 'Reactor' + (reactors > 1 ? ' ×' + reactors : '') + ' (automatic)', reactors * 30); add('power', 'Reactor crew', out('reactor_shift') * 2); }
   else add('power', reactors ? 'Backup cells (no fuel!)' : 'Backup cells (no working reactor!)', 4);
   const byType = {};
-  for (const r of S.rooms) if (r.built && r.cond >= 30 && D.room[r.type].power < 0) byType[r.type] = (byType[r.type] || 0) + D.room[r.type].power;
+  for (const r of S.rooms) if (r.built && r.cond >= 30 && isLinked(r) && D.room[r.type].power < 0) byType[r.type] = (byType[r.type] || 0) + D.room[r.type].power * r.size * TIER(r).power;
   for (const t in byType) add('power', D.room[t].label, byType[t]);
   { const pp = partPower(); add('power', 'Solar wings', pp.make); add('power', 'Hull parts (shields, sensors, turrets)', -pp.use); }
   if (reactors && fueled) add('fuel', 'Reactor burn', -reactors * (out('refuel_reactor') > 0 ? 0.4 : 0.6));
@@ -916,6 +939,9 @@ function day() {
   if (site) {
     site.progress += (1 + out('construct') * 1.5) * pf;   // CAM's drones always help a little
     if (site.progress >= buildNeed(site)) { site.built = true; S.stats.built++; relink(); say('built', { room: D.room[site.type].label }); computeSuggestion(); }
+  } else {
+    const up = S.rooms.find(r => r.up);
+    if (up) { up.upProg += (1 + out('construct') * 1.5) * pf; if (up.upProg >= upgradeNeed(up)) { up.mk = up.up; delete up.up; delete up.upProg; SSC = null; log(D.room[up.type].label + ' upgraded to ' + TIER(up).label + '.', 'good'); } }
   }
   // the shipyard: craft are built by hangar and docking crews (and a little by CAM's drones)
   const yard = S.fleet.find(c => !c.built);
@@ -1031,7 +1057,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),

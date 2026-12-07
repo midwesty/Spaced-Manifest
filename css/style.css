@@ -177,3 +177,4 @@ ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: 4px
 .cgrid-row { display: grid; grid-template-columns: repeat(var(--cw), minmax(0, 1fr)); gap: 4px; }
 .ccell { min-height: 56px; border-radius: 8px; border: 1px dashed rgba(241,230,208,.35); background: rgba(241,230,208,.04); color: inherit; font: inherit; font-size: .8rem; padding: 4px; }
 .ccell.on { border-style: solid; background: rgba(240,166,58,.16); border-color: rgba(240,166,58,.6); }
+.ovbar { margin: 4px 0; } .ovbar button { min-height: 36px; padding: 4px 10px; }

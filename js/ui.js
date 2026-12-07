@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
 let D, S;
@@ -396,7 +396,7 @@ function flatDeck() {
   let h = `<svg id="flatdeck" viewBox="0 0 ${dk.w * c} ${dk.h * c}" width="100%" role="img" aria-label="Top-down plan of the deck. Rooms are listed below."><rect width="${dk.w * c}" height="${dk.h * c}" fill="#0b1120"/>`;
   for (let y = 0; y < dk.h; y++) for (let x = 0; x < dk.w; x++) { const v = dk.hull[y * dk.w + x]; if (!v) continue;
     h += `<rect x="${x * c}" y="${y * c}" width="${c - 1}" height="${c - 1}" fill="${dk.corr[y * dk.w + x] ? '#5d625c' : v === 2 ? '#1a1816' : '#3a3632'}"/>`; }
-  for (const r of S.rooms.filter(r => (r.deck || 0) === d)) { const col = DC[D.room[r.type].dept] || '#777'; for (const [x, y] of r.cells) h += `<rect x="${x * c}" y="${y * c}" width="${c - 1}" height="${c - 1}" fill="${r.built ? col : '#6d4a1c'}" stroke="${SIM.isLinked(r) ? 'none' : '#ff6b4a'}"/>`;
+  for (const r of S.rooms.filter(r => (r.deck || 0) === d)) { const ovf = B().overlay && r.built ? DECKVIEW.overlayInfo(B().overlay, r, S, D, SIM) : null, col = ovf ? '#' + ovf.col.toString(16).padStart(6, '0') : DC[D.room[r.type].dept] || '#777'; for (const [x, y] of r.cells) h += `<rect x="${x * c}" y="${y * c}" width="${c - 1}" height="${c - 1}" fill="${r.built ? col : '#6d4a1c'}" stroke="${SIM.isLinked(r) ? 'none' : '#ff6b4a'}"/>`;
     h += `<text x="${r.cells[0][0] * c + 2}" y="${r.cells[0][1] * c + 12}" fill="#f1e6d0" font-size="9">${esc(D.room[r.type].label.slice(0, 10))}</text>`; }
   if (g) for (const [x, y] of g.cells) h += `<rect x="${x * c}" y="${y * c}" width="${c - 1}" height="${c - 1}" fill="${g.why ? '#ff5a3a' : '#8fd18a'}" opacity=".55"/>`;
   return h + '</svg>';
@@ -419,13 +419,17 @@ function viewShip(m) {
      <button id="viewport" aria-label="Look out the viewport">⧉</button></div></div>
    <p class="legend">${use3d ? 'Drag to move, pinch or ＋/－ to zoom, ⟲ ⟳ to turn.' : 'Top-down plan.'} Mass ${ms.mass} · fuel per jump ${ms.fuelPerJump} · heat ${st.heat.on ? st.heat.pct + '%' + (st.heat.hot ? ' (hot!)' : '') : 'off'}. Everything here can also be done from the panel below.</p>
    <div class="modes" role="group" aria-label="Ship tool">${modes.map(([k, l]) => `<button data-bm="${k}" aria-pressed="${b.mode === k}">${l}</button>`).join('')}</div>
+   <div class="pal ovbar" role="radiogroup" aria-label="Overlay"><span class="muted" style="font-size:.85rem;align-self:center">Overlay:</span>${[{ id: '', label: 'None' }, ...D.upgrades.overlays].map(o => `<button role="radio" aria-checked="${(b.overlay || '') === o.id}" aria-pressed="${(b.overlay || '') === o.id}" data-ov="${o.id}">${esc(o.label)}</button>`).join('')}</div>
+   ${b.overlay ? `<p class="muted" style="font-size:.85rem;margin:2px 0 6px">${esc(D.upgrades.overlays.find(o => o.id === b.overlay).about)} Each room's label and the list below spell out its value.</p>` : ''}
    <div class="row" style="justify-content:flex-end;margin:-2px 0 6px"><button class="btn small" id="bundo"${SIM.undoCount() ? '' : ' aria-disabled="true"'}>↶ Undo${SIM.undoCount() ? ' (' + SIM.undoCount() + ')' : ''}</button></div>
    <section class="card" id="bpanel">${buildPanel(g)}</section>
    <h3 style="margin-top:14px">Rooms on ${esc(deckName(b.deck))}</h3><div class="list-rooms">${S.rooms.filter(r => (r.deck || 0) === b.deck).map(r => { const def = D.room[r.type], linked = SIM.isLinked(r);
-     return `<button data-room="${r.uid}"><strong>${esc(def.label)}</strong> <span class="muted">${cellName(r.x, r.y)} · ${r.cells.length} cells</span><br>
+     const ovi = b.overlay && r.built ? DECKVIEW.overlayInfo(b.overlay, r, S, D, SIM) : null;
+     return `<button data-room="${r.uid}"><strong>${esc(def.label)}</strong>${(r.mk || 1) > 1 ? ' <span class="muted">' + D.upgrades.tiers[r.mk - 1].label + '</span>' : ''} <span class="muted">${cellName(r.x, r.y)} · ${r.cells.length} cells</span>${ovi ? '<br><span style="font-size:.85rem"><span class="swatch" aria-hidden="true" style="background:#' + ovi.col.toString(16).padStart(6, '0') + '"></span>' + esc(D.upgrades.overlays.find(o => o.id === b.overlay).label) + ': ' + esc(ovi.text) + '</span>' : ''}<br>
      <span class="${!r.built ? 'warn' : !linked || r.sealedIn || r.cond < 30 ? 'bad' : 'muted'}" style="font-size:.85rem">${!r.built ? 'Under construction ' + Math.round(r.progress / (r.cells.length * 3) * 100) + '%' : !linked ? 'No access' : r.sealedIn ? 'Sealed in (no outside wall)' : r.cond < 30 ? 'Broken' : 'Condition ' + Math.round(r.cond) + '% · ' + esc(viaText(r))}</span></button>`; }).join('')}</div>`;
   m.querySelectorAll('[data-room]').forEach(x => x.onclick = () => openRoom(+x.dataset.room));
   $('#bundo').onclick = () => { const e = SIM.undo(); if (e) return toast(e); AUDIO.play('click'); renderAll(); focusSel('#bundo'); };
+  m.querySelectorAll('[data-ov]').forEach(x => x.onclick = () => { b.overlay = x.dataset.ov || null; AUDIO.play('click'); renderMain(); focusSel(`[data-ov="${x.dataset.ov}"]`); announce((b.overlay ? D.upgrades.overlays.find(o => o.id === b.overlay).label : 'No') + ' overlay.'); });
   wireRail(m);
   m.querySelectorAll('[data-dk]').forEach(x => x.onclick = () => { b.view = 'deck'; b.deck = +x.dataset.dk; AUDIO.play('click'); renderMain(); focusSel(`[data-dk="${b.deck}"]`); announce(deckName(b.deck) + ' selected.'); });
   const ad = m.querySelector('[data-adddeck]'); if (ad) ad.onclick = () => { SIM.snapshot('add a deck'); const e = SIM.addDeck(); if (e) return toast(e); AUDIO.play('build'); b.deck = S.decks.length - 1; renderAll(); toast(deckName(b.deck) + ' added. Any lift shafts already have a stop here.'); };
@@ -434,7 +438,7 @@ function viewShip(m) {
   $('#viewport').onclick = openViewport;
   if (use3d) {
     const host = $('#deckhost');
-    if (!UI.deck) UI.deck = DECKVIEW.create(host, { onTap: deckTap, isPainting: () => B().mode === 'corridor', onPaint: (x, y) => { if (!UI.painting) { UI.painting = true; SIM.snapshot(B().erase ? 'erase corridor' : 'lay corridor'); } SIM.setCorridor(x, y, !B().erase, B().deck); UI.deck.update(S, D, SIM, null, B().deck); }, onPaintEnd: () => { UI.painting = false; renderAll(true); refreshPanel(); } });
+    if (!UI.deck) UI.deck = DECKVIEW.create(host, { overlay: () => B().overlay, onTap: deckTap, isPainting: () => B().mode === 'corridor', onPaint: (x, y) => { if (!UI.painting) { UI.painting = true; SIM.snapshot(B().erase ? 'erase corridor' : 'lay corridor'); } SIM.setCorridor(x, y, !B().erase, B().deck); UI.deck.update(S, D, SIM, null, B().deck); }, onPaintEnd: () => { UI.painting = false; renderAll(true); refreshPanel(); } });
     else UI.deck.attach(host);
     host.insertBefore(UI.deck.canvas, host.firstChild);
     UI.deck.update(S, D, SIM, g && { cells: g.cells, bad: !!g.why }, b.deck);
@@ -822,12 +826,16 @@ function openRoom(uid) {
    <h3>On duty now</h3><p>${staff.map(p => esc(nameFor(p))).join(', ') || '<span class="muted">Nobody</span>'}</p>
    ${r.shaft ? `<h3>Lift stops</h3><ul>${SIM.shaftStatus(r.shaft).map(x => `<li>${esc(deckName(x.deck))}: ${esc(x.state)}</li>`).join('')}</ul>` : ''}
    ${D.through[r.type] ? (() => { const op = S.parts.find(p => p.room === r.uid); return `<h3>Outside</h3><p class="${r.sealedIn ? 'bad' : ''}">${r.sealedIn ? '▲ Sealed in: its outside wall is covered, so it does nothing. Move it to the edge of the hull.' : op ? esc(D.through[r.type].label) + ' on the ' + esc(FACE_NAME(op.face)) + ' (' + cellName(op.x, op.y) + '). See it in Exterior.' : 'Not placed yet.'}</p>${r.type === 'gun_pod' ? `<p class="muted">${(() => { const g = SIM.gunnery(); return 'All pods: ' + g.crew + ' crewed, ' + g.drone + ' run by drones, ' + g.idle + ' idle.'; })()}</p>` : ''}`; })() : ''}
+   ${D.upgrades.never.includes(r.type) ? '' : (() => { const t = D.upgrades.tiers[(r.mk || 1) - 1], nt = D.upgrades.tiers[(r.mk || 1)], why = SIM.canUpgrade(r.uid);
+     return `<h3>Upgrades</h3><p><strong>${esc(t.label)}</strong>${r.up ? ' · upgrading to ' + esc(D.upgrades.tiers[r.up - 1].label) + ': ' + Math.round(r.upProg / SIM.upgradeNeed(r) * 100) + '% (it keeps working meanwhile)' : ''}</p>
+     ${nt && !r.up ? `<p style="font-size:.9rem">${esc(nt.label)}: makes ×${nt.out} (now ×${t.out}), ${nt.slots - t.slots > 0 ? '+' + (nt.slots - t.slots) + ' staff place, ' : ''}uses ×${nt.power} power. Cost: ${esc(costText(SIM.upgradeCost(r)))}. About ${Math.ceil(r.cells.length * nt.work)} build-days; people on Construction speed it up.</p><div class="row"><button class="btn small primary" id="rup"${why ? ' aria-disabled="true"' : ''}>Upgrade to ${esc(nt.label)}</button> <span class="muted" style="font-size:.85rem">${esc(why)}</span></div>` : !nt ? '<p class="muted">Top mark.</p>' : ''}`; })()}
    <h3>Windows</h3><p>${SIM.windowsOf(r.uid).length ? SIM.windowsOf(r.uid).map(w => esc(windowName(w))).join('<br>') : 'None yet.'}</p><div class="row"><button class="btn small" id="rwin">Add a window</button></div>
    <h3>Finish</h3><div class="pal" role="radiogroup" aria-label="Finish">${D.ship.finishes.map(f => `<button role="radio" aria-checked="${f.id === r.finish}" aria-pressed="${f.id === r.finish}" data-rf="${f.id}">${esc(f.label)}</button>`).join('')}</div>
    <div class="row" style="margin-top:10px">${r.type === 'lift' ? '' : '<button class="btn small" id="rmove">Move</button>'}<button class="btn small danger" id="rdemo">${r.type === 'lift' ? 'Remove the whole shaft' : 'Take it apart'} (half the materials back)</button></div>`,
    sh => {
      sh.querySelector('#rdemo').onclick = () => { SIM.snapshot('take apart ' + def.label.toLowerCase()); const e = SIM.demolish(uid); if (e) { SIM.undo(true); toast(e); } else { closeSheet(); toast(def.label + ' taken apart. Undo is above the panel.'); } };
      sh.querySelectorAll('[data-rf]').forEach(x => x.onclick = () => { SIM.snapshot('repaint'); SIM.repaint(uid, x.dataset.rf); AUDIO.play('click'); openRoom(uid); });
+     const ru = sh.querySelector('#rup'); if (ru) ru.onclick = () => { if (ru.getAttribute('aria-disabled')) return toast(SIM.canUpgrade(uid)); SIM.snapshot('upgrade ' + def.label.toLowerCase()); const e = SIM.upgradeRoom(uid); if (e) { SIM.undo(true); return toast(e); } AUDIO.play('build'); toast('Upgrade started.'); openRoom(uid); renderAll(true); };
      sh.querySelector('#rwin').onclick = () => { const b = B(); b.view = 'deck'; b.mode = 'window'; b.deck = r.deck || 0; let c = null; for (const [x, y] of r.cells) if (!c && pickSide(x, y, b.deck)) c = [x, y]; c = c || [r.x, r.y]; b.gx = c[0]; b.gy = c[1]; b.side = pickSide(c[0], c[1], b.deck) || 'n'; UI.tab = 'ship'; closeSheet(true); renderGame(); toast('Pick a wall for the window, then Add window.'); };
      const mv = sh.querySelector('#rmove'); if (mv) mv.onclick = () => { const b = B(); b.mode = 'move'; b.moveUid = uid; b.gx = r.x; b.gy = r.y; b.rot = r.rot || 0; b.deck = r.deck || 0; UI.tab = 'ship'; closeSheet(true); renderGame(); toast('Moving ' + def.label + '. Tap a new spot or use the controls, then Move here.'); };
    });

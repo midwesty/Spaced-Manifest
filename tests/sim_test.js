@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); return s; }
@@ -425,6 +425,27 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const js = SIM.serialize(); SIM.load(js);
   ok(SIM.S.fleet.length === 1 && SIM.S.fleet[0].name === c.name, 'the fleet survives save and load');
   ok(SIM.scrapCraft(SIM.S.fleet[0].id) === '' && SIM.S.fleet.length === 0, 'a craft can be scrapped');
+}
+
+// ---- 16. v0.11: room upgrades ----
+{
+  const SIM = freshSim(); SIM.newGame(51);
+  SIM.createCaptain({ first: 'Up', last: 'Test', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
+  SIM.S.res.metals = 3000; SIM.S.res.parts = 900;
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const hy = SIM.S.rooms.find(r => r.type === 'hydroponics'), food0 = SIM.flows().F.food.find(x => /Hydroponics/.test(x.src)).v;
+  const s0 = SIM.slots('hydroponics');
+  ok(SIM.canUpgrade(SIM.S.rooms.find(r => r.type === 'lift') ? SIM.S.rooms.find(r => r.type === 'lift').uid : -1).length > 0, 'some rooms have no upgrades');
+  const m0 = SIM.S.res.metals;
+  ok(SIM.upgradeRoom(hy.uid) === '' && hy.up === 2 && SIM.S.res.metals < m0, 'an upgrade starts and costs materials');
+  ok(SIM.canUpgrade(SIM.S.rooms.find(r => r.type === 'galley').uid).length > 0, 'one upgrade at a time');
+  for (let i = 0; i < 30 && hy.up; i++) SIM.advance(SIM.DAY);
+  ok(hy.mk === 2 && !hy.up, 'the upgrade finishes (Mk II)');
+  const food1 = SIM.flows().F.food.find(x => /Hydroponics/.test(x.src)).v;
+  ok(food1 > food0 * 1.2 && SIM.slots('hydroponics') === s0 + 1, 'Mk II makes more and has one more staff place');
+  ok(SIM.upgradeRoom(hy.uid) === '' && hy.up === 3, 'on to Mk III');
+  const js = SIM.serialize(); SIM.load(js);
+  ok(SIM.S.rooms.find(r => r.uid === hy.uid).up === 3, 'upgrades in progress survive save and load');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

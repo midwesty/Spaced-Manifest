@@ -5,6 +5,12 @@
 
 
 
+
+## v0.11.0 — room upgrades and overlays (Dec 7, 2026)
+- **Upgrades Mk I → II → III** (data/upgrades.json): open a room → Upgrades. Mk II makes ×1.3 with one more staff place; Mk III ×1.6 with two. Power use and heat rise a little (×1.15, ×1.3). Costs the room's price (Mk II) or double (Mk III), takes build-days like construction (people on Construction speed it up), one upgrade at a time, and the room keeps working meanwhile. Upgrades also boost what a room adds to ship stats. Lifts, memorials and airlocks have none.
+- **Overlays** on every deck: Access, Condition, Staffing, Power, Heat, Upgrades. Rooms are tinted and their labels spell out the value; the rooms list shows it too with a color chip, so color is never the only signal. Works in the flat plan as well.
+- Fix: the power lines in the status panel now count room size (they did already in the real power math).
+
 ## v0.10.0 — the shipyard and small craft (Dec 7, 2026)
 - **Fleet** (Ship → Fleet): berths, the shipyard and your craft in one place.
 - **Berths:** hangars hold 2 craft spaces (more if bigger), docking bays 2. Shuttles and gunships take 1, freighters 2. Lose a berth and the craft is tethered outside until there's room; it moves back in by itself.
