@@ -169,6 +169,18 @@ for p in cl['home']['planets']:
     if p['biome'] not in biomes: err.append(f"cluster: home planet {p['name']} has unknown biome")
 if cl['home']['star'] not in stars: err.append('cluster: home star type unknown')
 
+# mission rules
+mr = J('mission_rules.json'); mids = {x['id'] for x in J('missions.json')}
+for k, v in mr.items():
+    if k.startswith('_') or k in ('decisions', 'leads', 'convert'): continue
+    if k not in mids: err.append(f'mission_rules: {k} is not in missions.json')
+    if v.get('target') not in ('planet', 'system', 'lead'): err.append(f'mission_rules: {k} has a bad target')
+    if not v.get('craft') and v.get('needs') not in room_ids: err.append(f'mission_rules: {k} needs an unknown room')
+    for b in v.get('biomes', []) + v.get('notBiomes', []):
+        if b not in biomes: err.append(f'mission_rules: {k} names unknown biome {b}')
+for e in mr['decisions']:
+    if not any(o.get('safe') for o in e['options']): err.append(f"mission_rules: decision {e['id']} has no safe option for the steward")
+
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)

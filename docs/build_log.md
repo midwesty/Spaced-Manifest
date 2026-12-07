@@ -7,6 +7,16 @@
 
 
 
+
+## v0.13.0 — missions as a system: rules, operations, decisions, leads (Dec 7, 2026)
+- **Mission rules** (data/mission_rules.json) drive nine mission types: orbital scan, survey landing, scouting party, mining run, ice harvest, gas skimming, salvage, sample collecting and investigating a lead. Each says what it needs (a room or a ready craft), what it aims at (a world, the system, or a lead), which worlds qualify (scan level, biome), what it yields (fixed ranges or the world's own resources), whether a craft's hold multiplies the haul, and its chance of a mid-mission decision and of turning up a lead.
+- **Worlds open up in layers:** an orbital scan reveals the biome; a survey landing maps resources and hazards; a scouting party readies it for samples and settlement. Each layer unlocks more mission types there. Gas giants can be skimmed for fuel but never landed on. The first real goal at Landfall: build a docking bay and a shuttle, scan Amber, skim fuel, then cross to the next star.
+- **Operations board** (Space → Missions): every mission out, with its phase (▶ outbound, ■ on site, ◀ returning, ▲ waiting for you), team, craft, progress and time left in game hours and real minutes at the current speed.
+- **Decisions:** some missions stop partway with a choice (unstable ground, a storm, a side reading, a rich seam, someone hurt). No timer: the team holds until you answer. While you're away, the steward takes the safer option and says so. The Space tab shows "!" when a decision is waiting.
+- **Leads:** surveys, scouting and salvage can turn up leads (an energy reading, a broken hull, a repeating signal, crystal structures, a cave system). Each becomes an "Investigating a lead" mission. Signals and crystal ruins are seeds for first contact and the Glassreef story.
+- **New stores:** ice, silicates, organics, chemicals, crystals and exotics now exist, so rooms that cost crystals or exotics can finally be paid for. Specimens are studied for research until husbandry arrives.
+- Each mission type explains why it isn't available here ("needs a scanned gas giant here", "needs a ready craft"...). Recent missions list what they brought back.
+
 ## v0.12.0 — the star map and travel (Dec 7, 2026)
 - **The first cluster** (data/cluster.json): about 11 systems generated from the game's seed around the hand-made home system, **Landfall** (a yellow star with four worlds, including **Amber**, the ringed gas giant from the opening). Six kinds of star, each with its own shape and color on the map. Planets roll biome, size, gravity and air from the existing planet data. The map uses its own random stream, so it never changes the rest of the game's dice.
 - **Space tab** (was Missions): Star map and Missions. The map shows your sensor range (better sensors see farther; stars beyond it are "uncharted"), your position, the selected course, and the ship moving along it. Every system is also in a list, nearest first.

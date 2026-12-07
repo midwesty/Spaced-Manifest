@@ -183,6 +183,8 @@ def steps(pg, name):
         pg.locator(f'[data-tm="{tid}"]').check(); pg.wait_for_timeout(100)
     pg.screenshot(path=f'{SHOTS}/{name}_6_missions.png', full_page=True)
     pg.click('#mgo'); pg.wait_for_timeout(200)
+    if 'Outbound' not in pg.inner_text('main') and 'On site' not in pg.inner_text('main') and 'Returning' not in pg.inner_text('main'): errors.append(f'{name}: operations board shows no running mission')
+    pg.screenshot(path=f'{SHOTS}/{name}_6b_ops.png', full_page=True)
     admin(pg, 'day')
     pg.click('[data-tab="log"]'); pg.wait_for_timeout(200)
     pg.screenshot(path=f'{SHOTS}/{name}_7_log.png'); no_overflow(pg, name, 'log')

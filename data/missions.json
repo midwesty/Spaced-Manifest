@@ -203,5 +203,22 @@
   "rewards": [
    "saved crew"
   ]
+ },
+ {
+  "id": "investigate_lead",
+  "label": "Investigating a lead",
+  "about": "Follow up something strange a survey turned up.",
+  "dept": "science",
+  "skills": [
+   "research",
+   "survival"
+  ],
+  "minTeam": 1,
+  "maxTeam": 3,
+  "risk": "medium",
+  "rewards": [
+   "research",
+   "finds"
+  ]
  }
 ]

@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.12.0';
+const VERSION = '0.13.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -27,13 +27,14 @@ function setData(d) {
   D.craft = d.craft; D.ccls = idx(d.craft.classes); D.cmod = idx(d.craft.modules); D.ctpl = idx(d.craft.templates);
   D.up = d.upgrades;
   D.cluster = d.cluster; D.biome = idx(d.planets.biomes); D.star = idx(d.cluster.starTypes);
+  D.mrules = d.missionRules; loadMissionRules();
 }
 
 /* ---------- new game ---------- */
 function newGame(seed) {
   S = {
     version: VERSION, seed: seed >>> 0, rng: seed >>> 0, t: 8 * 60, act: 1,
-    res: { food: 110, water: 300, air: 100, fuel: 40, metals: 120, parts: 40, medicine: 20, research: 0 },
+    res: { food: 110, water: 300, air: 100, fuel: 40, metals: 120, parts: 40, medicine: 20, research: 0, ice: 0, silicates: 0, organics: 0, chemicals: 0, crystals: 0, exotics: 0 }, leads: [],
     power: { gen: 0, use: 0, short: false }, battery: 0, batteryCap: 0,
     trust: D.config.aiTrust.start, rooms: [], uid: 1, people: {}, order: [], captain: null, heir: null, acting: null,
     missions: [], log: [], stats: { woke: 0, deaths: 0, missions: 0, built: 0 }, over: false,
@@ -744,12 +745,24 @@ function statsNow() {
 }
 const corridorLive = (x, y, d) => !!(LIVE[d || 0] && LIVE[d || 0].has(gi(x, y)));
 
-/* ---------- missions ---------- */
-const MISSION_DEFS = {
-  orbital_scan: { base: 70, days: 0.5, needs: 'bridge', fuel: 0, show: true, target: 'planet' },
-  salvage: { base: 40, days: 1.5, needs: 'hangar', craft: true, fuel: 5, show: true },
-};
-function missionAvailable(type) { const m = MISSION_DEFS[type]; if (!m) return false; return m.craft ? S.fleet.some(c => craftReady(c) === '') : hasRoom(m.needs); }
+/* ---------- missions: rules from data/mission_rules.json ---------- */
+const MISSION_DEFS = {};
+function loadMissionRules() { for (const k in MISSION_DEFS) delete MISSION_DEFS[k]; for (const k in D.mrules) if (D.mission[k] && D.mrules[k] && typeof D.mrules[k] === 'object' && !Array.isArray(D.mrules[k])) MISSION_DEFS[k] = Object.assign({ show: true }, D.mrules[k]); }
+/* Everything a mission of this type could aim at here and now. */
+function missionTargets(type) {
+  const md = MISSION_DEFS[type]; if (!md || !S.map || S.map.trip) return [];
+  const sy = here();
+  if (md.target === 'system') return [{ id: sy.id, label: sy.name }];
+  if (md.target === 'lead') return (S.leads || []).filter(l => l.sys === sy.id).map(l => ({ id: l.id, label: l.label + (l.planet ? ' on ' + planetById(l.planet).name : '') }));
+  return sy.planets.filter(p => (md.scanMin === undefined || p.scan >= md.scanMin) && (md.scanMax === undefined || p.scan <= md.scanMax)
+    && (!md.biomes || md.biomes.includes(p.biome)) && (!md.notBiomes || !md.notBiomes.includes(p.biome))
+    && (md.repeat || !S.missions.some(m => !m.done && m.type === type && m.prep.target === p.id))).map(p => ({ id: p.id, label: p.name }));
+}
+function missionAvailable(type) {
+  const m = MISSION_DEFS[type]; if (!m) return false;
+  if (m.craft ? !S.fleet.some(c => craftReady(c) === '') : !hasRoom(m.needs)) return false;
+  return missionTargets(type).length > 0;
+}
 function missionOdds(type, team, prep) {
   const md = MISSION_DEFS[type], def = D.mission[type];
   const members = team.map(P).filter(Boolean);
@@ -762,6 +775,7 @@ function missionOdds(type, team, prep) {
   if (prep && prep.supplies) odds += 10;
   const cr = prep && prep.craft && S.fleet.find(c => c.id === prep.craft);
   if (cr && md.craft) { const cs = craftStats(cr), R = D.craft.rules; odds += Math.min(R.oddsCap, cs.armor * R.armorOdds + cs.defense * R.defenseOdds) + Math.min(5, cs.sensors * 0.3) - (cr.cond < 60 ? 5 : 0); }
+  if (md.starBonus && S.map) odds += md.starBonus[here().star] || 0;
   const spec = members.some(p => (p.skills.piloting || 0) >= 3 || (p.skills.navigation || 0) >= 3);
   if (spec) odds += 5;
   odds -= members.filter(p => p.health < 60).length * 5;
@@ -770,26 +784,31 @@ function missionOdds(type, team, prep) {
   return { odds, exact, word: odds >= 80 ? 'very good' : odds >= 60 ? 'good' : odds >= 40 ? 'risky' : 'poor' };
 }
 function canLaunch(type, team, prep) {
-  const md = MISSION_DEFS[type], def = D.mission[type];
-  if (!missionAvailable(type)) return md.craft ? 'Needs a craft that is docked and ready. Build one in Ship → Fleet.' : 'Needs a ' + D.room[md.needs].label + '.';
+  const md = MISSION_DEFS[type], def = D.mission[type]; if (!md) return 'Unknown mission.';
+  if (S.map && S.map.trip) return 'The ship is between stars. Missions wait until it arrives.';
+  if (md.craft ? !S.fleet.some(c => craftReady(c) === '') : !hasRoom(md.needs)) return md.craft ? 'Needs a craft that is docked and ready. Build one in Ship → Fleet.' : 'Needs a ' + D.room[md.needs].label + '.';
+  const tg = missionTargets(type); if (!tg.length) return 'Nothing here for this kind of mission right now.';
+  if (md.target !== 'system' && !(prep && tg.some(t => t.id === prep.target))) return md.target === 'lead' ? 'Pick a lead.' : 'Pick a world.';
   if (!team.length) return 'Pick a team.';
-  if (md.craft) { const cr = prep && prep.craft && S.fleet.find(c => c.id === prep.craft); if (!cr) return 'Pick a craft.'; const w = craftReady(cr); if (w) return w; if (craftStats(cr).seats < team.length) return 'The ' + cr.name + ' only has ' + craftStats(cr).seats + ' seats.'; if (S.res.fuel < missionFuel(type, prep)) return 'Not enough fuel.'; }
   if (team.length < def.minTeam || team.length > def.maxTeam) return 'Team size ' + def.minTeam + '–' + def.maxTeam + '.';
   if (team.some(id => !P(id) || P(id).state !== 'active')) return 'Everyone on the team must be on their feet.';
-  if (S.map && S.map.trip) return 'The ship is between stars. Missions wait until it arrives.';
-  if (md.target === 'planet') { const pl = prep && prep.target && here().planets.find(q => q.id === prep.target); if (!pl) return 'Pick a world in this system to scan.'; if (pl.scan >= 1) return pl.name + ' is already scanned.'; }
-  if (S.res.fuel < md.fuel) return 'Not enough fuel.';
+  if (md.craft) { const cr = prep && prep.craft && S.fleet.find(c => c.id === prep.craft); if (!cr) return 'Pick a craft.'; const w = craftReady(cr); if (w) return w; if (craftStats(cr).seats < team.length) return 'The ' + cr.name + ' only has ' + craftStats(cr).seats + ' seats.'; }
+  if (S.res.fuel < missionFuel(type, prep)) return 'Not enough fuel.';
   if (prep && prep.supplies && (S.res.food < 4 || S.res.parts < 4)) return 'Supplies cost 4 food and 4 parts.';
   if (team.length === working().length) return 'Someone has to stay aboard.';
   return '';
 }
 function launch(type, team, prep) {
+  prep = Object.assign({}, prep || {});
+  if (MISSION_DEFS[type] && MISSION_DEFS[type].target === 'system' && S.map) prep.target = S.map.here;
   const why = canLaunch(type, team, prep); if (why) return why;
   const md = MISSION_DEFS[type], def = D.mission[type];
   const o = missionOdds(type, team, prep);
-  S.res.fuel -= missionFuel(type, prep); if (prep && prep.supplies) { S.res.food -= 4; S.res.parts -= 4; }
+  S.res.fuel -= missionFuel(type, prep); if (prep.supplies) { S.res.food -= 4; S.res.parts -= 4; }
   for (const id of team) { const p = P(id); p.state = 'mission'; p.prevDuty = p.duty; p.duty = null; }
-  const m = { uid: S.uid++, type, team: team.slice(), prep: prep || {}, odds: o.odds, start: S.t, end: S.t + Math.round(missionDays(type, prep) * DAY), done: false };
+  const days = missionDays(type, prep);
+  const m = { uid: S.uid++, type, team: team.slice(), prep, odds: o.odds, start: S.t, end: S.t + Math.round(days * DAY), done: false, yieldMul: 1, leadBonus: 0, sys: S.map ? S.map.here : null };
+  if (md.decision && rand() < md.decision) { const ev = D.mrules.decisions[Math.floor(rand() * D.mrules.decisions.length)]; m.event = ev.id; m.decideAt = S.t + Math.round((m.end - S.t) * 0.5); }
   const cr = md.craft && S.fleet.find(c => c.id === prep.craft); if (cr) { cr.status = 'away'; m.craft = cr.id; }
   S.missions.push(m);
   if (team.includes(S.captain)) {
@@ -797,8 +816,47 @@ function launch(type, team, prep) {
     log('Captain ' + fullName(P(S.captain)) + ' is leading the ' + def.label + ' team. ' + (S.acting ? fullName(P(S.acting)) + ' has the bridge.' : 'Nobody has the bridge.'), 'info');
   }
   if (o.odds < 40) { m.warned = true; log('CAM: I estimate those odds as poor. I advise against it.', 'cam'); }
-  log(def.label + ' launched with ' + team.length + ' aboard.', 'info');
+  log(def.label + ' launched with ' + team.length + ' aboard' + (prep.target && planetById(prep.target) ? ' for ' + planetById(prep.target).name : '') + '.', 'info');
   return '';
+}
+/* Mid-mission choices: the mission holds until you answer. The steward takes the safe option while you're away. */
+function missionPhase(m) {
+  if (m.done) return 'back';
+  if (m.waiting) return 'waiting';
+  const k = (S.t - m.start) / Math.max(1, m.end - m.start);
+  return k < 0.3 ? 'outbound' : k < 0.7 ? 'on site' : 'returning';
+}
+function decide(uid, optId) {
+  const m = S.missions.find(q => q.uid === uid); if (!m || !m.waiting) return 'Nothing to decide.';
+  const ev = D.mrules.decisions.find(e => e.id === m.event), o = ev && ev.options.find(x => x.id === optId); if (!o) return 'Not an option.';
+  m.odds = clamp(m.odds + o.odds, 5, 95); m.yieldMul *= o.yield; m.end = Math.max(S.t + 30, m.end + Math.round(o.days * DAY)); m.leadBonus += o.lead || 0;
+  m.waiting = false; m.choice = o.id;
+  log(D.mission[m.type].label + ': ' + o.label.toLowerCase() + '.', 'info'); return '';
+}
+function missionStep(step) {
+  for (const m of S.missions) {
+    if (m.done) continue;
+    if (m.waiting) { if (S.offlineRun) { const ev = D.mrules.decisions.find(e => e.id === m.event); decide(m.uid, (ev.options.find(o => o.safe) || ev.options[0]).id); log('The steward chose the safe option for you.', 'cam'); } else { m.end += step; continue; } }
+    if (m.decideAt && !m.choice && !m.waiting && S.t >= m.decideAt) { m.waiting = true; const ev = D.mrules.decisions.find(e => e.id === m.event); log('Decision needed on the ' + D.mission[m.type].label.toLowerCase() + ': ' + ev.about + ' (Space → Missions)', 'bad'); continue; }
+    if (S.t >= m.end) resolveMission(m);
+  }
+}
+const ricv = (r) => Array.isArray(r) ? ri(r[0], r[1]) : r;
+function addYield(spec, mult, got, pl) {
+  const out = {};
+  if (spec && spec.from === 'biome' && pl) { const b = D.biome[pl.biome].resources; for (const k in b) if (!spec.only || spec.only.includes(k)) out[k] = (out[k] || 0) + b[k] * spec.mult * (0.7 + rand() * 0.6); }
+  else if (spec) for (const k in spec) out[k] = (out[k] || 0) + ricv(spec[k]);
+  const conv = D.mrules.convert || {};
+  for (const k in out) {
+    let v = Math.round(out[k] * mult); if (!v) continue;
+    const to = conv[k] && k !== '_note' ? conv[k] : { [k]: 1 };
+    for (const t in to) { const n = Math.round(v * to[t]); if (!n) continue; if (t === 'specimens') { S.res.research += n * 3; got.push('+' + n + ' specimen' + (n > 1 ? 's' : '') + ' (studied for research)'); continue; } S.res[t] = (S.res[t] || 0) + n; got.push('+' + n + ' ' + t); }
+  }
+}
+function newLead(m, pl) {
+  const L = D.mrules.leads, k = L[Math.floor(rand() * L.length)];
+  const lead = { id: 'lead' + S.uid++, kind: k.id, label: k.label, about: k.about, sys: m.sys, planet: pl ? pl.id : null, found: S.t };
+  (S.leads = S.leads || []).push(lead); return lead;
 }
 function pickActing() {
   if (S.heir && P(S.heir) && P(S.heir).state === 'active') return S.heir;
@@ -806,21 +864,27 @@ function pickActing() {
   return c.length ? c[0].id : null;
 }
 function resolveMission(m) {
-  const def = D.mission[m.type];
+  const def = D.mission[m.type], md = MISSION_DEFS[m.type] || {};
   const r = rand() * 100;
   let result = r <= m.odds * 0.25 ? 'great' : r <= m.odds ? 'success' : r <= m.odds + (100 - m.odds) * 0.5 ? 'partial' : 'failure';
   let disaster = result === 'failure' && rand() < 0.3;
-  const mult = { great: 1.5, success: 1, partial: 0.5, failure: 0 }[result];
-  const got = [];
-  if (m.type === 'salvage') {
-    const g = { metals: ri(20, 45), parts: ri(8, 18), fuel: ri(5, 14), food: ri(0, 10) };
-    const cr0 = m.craft && S.fleet.find(c => c.id === m.craft), haul = cr0 ? clamp(craftStats(cr0).cargo / D.craft.rules.cargoBase, 0.5, 3) : 1;
-    for (const k in g) { const v = Math.round(g[k] * mult * haul); if (v) { S.res[k] += v; got.push('+' + v + ' ' + k); } }
-  } else {
-    const v = Math.round(ri(5, 10) * mult); if (v) { S.res.research += v; got.push('+' + v + ' research'); }
-    const pl = m.prep && m.prep.target && planetById(m.prep.target);
-    if (pl && mult) { pl.scan = Math.max(pl.scan, 1); got.push(pl.name + ' is a ' + D.biome[pl.biome].label.toLowerCase() + ' (' + pl.gravity + ' gravity, ' + pl.atmosphere + ' air, ' + D.biome[pl.biome].exposure + ' exposure)'); }
-    if (mult) S.trust = clamp(S.trust + 1, 0, 100);
+  const mult = { great: 1.5, success: 1, partial: 0.5, failure: 0 }[result] * (m.yieldMul || 1);
+  const got = [], pl = m.prep && m.prep.target && planetById(m.prep.target);
+  const cr0 = m.craft && S.fleet.find(c => c.id === m.craft), haul = md.cargo && cr0 ? clamp(craftStats(cr0).cargo / D.craft.rules.cargoBase, 0.5, 3) : 1;
+  if (mult) {
+    if (md.research) { const v = Math.round(ricv(md.research) * mult); if (v) { S.res.research += v; got.push('+' + v + ' research'); } }
+    addYield(md.yield, mult * haul, got, pl);
+    if (md.scanTo && pl && pl.scan < md.scanTo) {
+      pl.scan = md.scanTo;
+      if (md.scanTo === 1) got.push(pl.name + ' is a ' + D.biome[pl.biome].label.toLowerCase() + ' (' + pl.gravity + ' gravity, ' + pl.atmosphere + ' air, ' + D.biome[pl.biome].exposure + ' exposure)');
+      else got.push(pl.name + ' is now ' + (md.scanTo === 2 ? 'surveyed: resources and hazards mapped' : 'scouted: ready for samples and settlement plans'));
+    }
+    if (m.type === 'investigate_lead') {
+      const lead = (S.leads || []).find(l => l.id === m.prep.target);
+      if (lead) { const k = D.mrules.leads.find(x => x.id === lead.kind); addYield(k.yield, mult, got, null); S.leads = S.leads.filter(l => l !== lead); if (k.note) log('CAM: Filed for later. ' + k.note, 'cam'); }
+    }
+    if (m.type === 'orbital_scan') S.trust = clamp(S.trust + 1, 0, 100);
+    if ((md.leadChance || m.leadBonus) && rand() < (md.leadChance || 0) + (m.leadBonus || 0)) { const l = newLead(m, pl); got.push('a lead: ' + l.label.toLowerCase() + (pl ? ' on ' + pl.name : '')); }
   }
   let note = '';
   for (const id of m.team) {
@@ -836,7 +900,7 @@ function resolveMission(m) {
     else note = ' ' + fullName(victim) + ' was badly hurt.';
   }
   { const c = m.craft && S.fleet.find(q => q.id === m.craft); if (c) c.status = 'docked'; }
-  m.done = true; m.result = disaster ? 'disaster' : result;
+  m.done = true; m.result = disaster ? 'disaster' : result; m.got = got.slice();
   S.stats.missions++;
   const words = { great: 'A great haul.', success: 'Success.', partial: 'Partial success.', failure: 'They came back empty-handed.' };
   say('missionBack', { mission: def.label, result: (disaster ? 'Disaster.' : words[result]) + (got.length ? ' ' + got.join(', ') + '.' : '') + note });
@@ -1054,7 +1118,7 @@ function advance(minutes) {
     const step = Math.min(STEP, left);
     const before = Math.floor(S.t / DAY);
     S.t += step; left -= step;
-    for (const m of S.missions) if (!m.done && S.t >= m.end) resolveMission(m);
+    missionStep(step);
     if (S.map && S.map.trip && S.t >= S.map.trip.end) arrive();
     if (Math.floor(S.t / DAY) > before) day();
   }
@@ -1089,6 +1153,8 @@ function load(json) {
     const hg = S.rooms.find(r => r.type === 'hangar' && r.built);
     if (hg) { const c = newCraft('courier'); c.built = true; c.status = 'docked'; c.berth = hg.uid; S.fleet.push(c); log('CAM: Inventory turned up a working shuttle in the hangar. I have named it the ' + c.name + '.', 'cam'); } }
   if (!S.map) S.map = genCluster();   // v0.11: the star map
+  if (!S.leads) S.leads = [];
+  for (const k of ['ice', 'silicates', 'organics', 'chemicals', 'crystals', 'exotics']) if (S.res[k] === undefined) S.res[k] = 0;   // v0.12: more stores
   UNDO.length = 0;
   S.version = VERSION;
   syncShafts(); relink(); powerStep(true);
@@ -1125,7 +1191,7 @@ function fingerprint() {
 
 const api = {
   VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
-  launch, canLaunch, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
+  launch, canLaunch, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),
 };

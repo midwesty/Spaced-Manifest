@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); return s; }
@@ -473,6 +473,52 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.S.map.here === near.id && !SIM.S.map.trip && SIM.chartLevel(near) === 2, 'arrived, and the system is charted');
   const json = SIM.serialize(); SIM.load(json);
   ok(SIM.S.map.here === near.id, 'the map survives save and load');
+}
+
+// ---- 18. v0.13: mission rules, decisions, leads ----
+{
+  const SIM = freshSim(); SIM.newGame(71);
+  SIM.createCaptain({ first: 'Ops', last: 'Test', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
+  SIM.S.res.metals = 5000; SIM.S.res.parts = 1500;
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  SIM.S.order.filter(id => SIM.S.people[id].state === 'asleep').slice(0, 4).forEach(id => { SIM.S.people[id].state = 'active'; });
+  for (const [x, y] of [[22, 8], [22, 9]]) SIM.setCorridor(x, y, true, 0);
+  const dk = SIM.S.decks[0], W = dk.w; let ny = 99; for (let y = 0; y < dk.h; y++) if (dk.hull[y * W + 22]) { ny = y; break; }
+  SIM.placeThrough('docking_bay', 0, 22, ny, 'n'); SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  SIM.buildCraft('courier'); const c = SIM.S.fleet[0]; c.built = true; c.status = 'docked';
+  const amber = SIM.S.map.systems[0].planets.find(p => p.name === 'Amber');
+  ok(!SIM.missionTargets('gas_skim').length, 'no skimming before Amber is scanned');
+  ok(SIM.missionTargets('orbital_scan').length === 4, 'four worlds to scan at Landfall');
+  amber.scan = 1;
+  ok(SIM.missionTargets('gas_skim').some(t => t.id === amber.id), 'once scanned, Amber can be skimmed for fuel');
+  ok(!SIM.missionTargets('survey_landing').some(t => t.id === amber.id), 'nobody lands on a gas giant');
+  const crew = SIM.working().filter(p => !p.isCaptain).slice(0, 2).map(p => p.id);
+  const fuel0 = SIM.S.res.fuel;
+  ok(SIM.launch('gas_skim', crew, { craft: c.id, target: amber.id }) === '', 'a fuel skim goes out');
+  const m = SIM.S.missions[SIM.S.missions.length - 1];
+  // force a decision partway
+  m.event = 'storm'; m.decideAt = m.start + 10; m.choice = undefined;
+  SIM.advance(30);
+  ok(m.waiting && SIM.missionPhase(m) === 'waiting', 'the mission stops to ask');
+  const end0 = m.end; SIM.advance(120);
+  ok(m.waiting && m.end > end0 && !m.done, 'it holds while it waits (no timer)');
+  ok(SIM.decide(m.uid, 'wait') === '' && !m.waiting, 'answering lets it carry on');
+  SIM.advance(SIM.DAY * 3);
+  ok(m.done && (m.result === 'failure' || m.result === 'disaster' || SIM.S.res.fuel > fuel0 - 5), 'it comes back, usually with fuel (' + m.result + ', ' + (m.got || []).join('; ') + ')');
+  // the steward answers when you're away
+  ok(SIM.launch('gas_skim', crew, { craft: c.id, target: amber.id }) === '', 'another skim');
+  const m2 = SIM.S.missions[SIM.S.missions.length - 1]; m2.event = 'rich_seam'; m2.decideAt = m2.start + 10;
+  SIM.S.offlineRun = true; SIM.advance(60); SIM.S.offlineRun = false;
+  ok(m2.choice === 'take', 'the steward took the safe option while you were away');
+  SIM.advance(SIM.DAY * 3);
+  // leads
+  SIM.S.leads.push({ id: 'leadX', kind: 'wreck', label: 'A broken hull', about: '', sys: 'landfall', planet: amber.id, found: 0 });
+  ok(SIM.missionTargets('investigate_lead').some(t => t.id === 'leadX'), 'a lead becomes a mission');
+  ok(SIM.launch('investigate_lead', crew, { craft: c.id, target: 'leadX' }) === '', 'investigating it');
+  const m3 = SIM.S.missions[SIM.S.missions.length - 1]; m3.decideAt = null;
+  SIM.advance(SIM.DAY * 4);
+  ok(m3.done && (m3.result === 'failure' || m3.result === 'disaster' || !SIM.S.leads.some(l => l.id === 'leadX')), 'a followed-up lead is used up');
+  ok(['ice', 'organics', 'chemicals', 'crystals', 'exotics'].every(k => SIM.S.res[k] !== undefined), 'the new stores exist');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

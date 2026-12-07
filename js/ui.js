@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
 let D, S;
@@ -233,7 +233,7 @@ function renderGame() {
   const tabs = [['ship', 'Ship'], ['crew', 'Crew'], ['manifest', 'Manifest'], ['missions', 'Space'], ['log', 'Log'], ['menu', 'Menu']];
   app.innerHTML = `<div class="shell"><header class="top" id="top"></header><div class="cambar" id="cambar"></div>
    <main id="main" tabindex="-1"></main>
-   <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}</button>`).join('')}</nav></div>`;
+   <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}${k === 'missions' && S.missions.some(x => x.waiting) ? ' <span class="badge" aria-label="decision waiting">!</span>' : ''}</button>`).join('')}</nav></div>`;
   app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { AUDIO.play('click'); UI.tab = b.dataset.tab; app.querySelectorAll('[data-tab]').forEach(x => { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); renderMain(); $('#main').focus(); });
   renderTop(); renderCam(); renderMain();
   AUDIO.music('ship');
@@ -752,6 +752,27 @@ function viewMap(m) {
   m.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => { UI.mission = Object.assign(UI.mission || { team: [], supplies: false }, { type: 'orbital_scan', target: b.dataset.scan }); UI.spaceSeg = 'missions'; renderMain(); focusSel('[data-mt="orbital_scan"]'); });
 }
 const SIM_sys = id => id && S.map.systems.find(q => q.id === id);
+function noTargetWhy(t) {
+  const md = SIM.MISSION_DEFS[t];
+  if (S.map.trip) return 'the ship is between stars';
+  if (md.craft && !S.fleet.some(c => !SIM.craftReady(c))) return 'needs a ready craft (Ship → Fleet)';
+  if (md.target === 'lead') return 'no leads here; surveys and scouting turn them up';
+  if (md.biomes) return 'needs a scanned ' + md.biomes.map(b => D.planets.biomes.find(x => x.id === b).label.toLowerCase()).join(' or ') + ' here';
+  if (md.scanMin === 2) return 'needs a surveyed world here (survey landing first)';
+  if (md.scanMin === 1) return 'needs a scanned world here (orbital scan first)';
+  return 'nothing left to do here';
+}
+function realMin(gameMin) { return Math.max(1, Math.round(gameMin / SIM.DAY * D.config.time.realMinutesPerGameDayAt1x / (UI.speed || 1))); }
+function opsRow(x) {
+  const def = D.missions.find(d => d.id === x.type), ph = SIM.missionPhase(x), pct = Math.min(100, (S.t - x.start) / (x.end - x.start) * 100), pl = x.prep && x.prep.target && SIM.planetById(x.prep.target);
+  const cr = x.craft && S.fleet.find(c => c.id === x.craft), left = Math.max(0, x.end - S.t);
+  const PH = { outbound: '▶ Outbound', 'on site': '■ On site', returning: '◀ Returning', waiting: '▲ Waiting for you' };
+  let html = `<div style="margin:8px 0;padding-bottom:8px;border-bottom:1px solid rgba(241,230,208,.08)"><strong>${esc(def.label)}</strong>${pl ? ' <span class="muted">· ' + esc(pl.name) + '</span>' : ''} <span class="${ph === 'waiting' ? 'warn' : 'muted'}" style="font-size:.85rem">${PH[ph]}</span><br><span class="muted" style="font-size:.85rem">${x.team.map(id => esc(nameFor(S.people[id]))).join(', ')}${cr ? ' · aboard the ' + esc(cr.name) : ''}</span><br>${bar(pct, 'Progress')}`;
+  if (ph === 'waiting') { const ev = D.missionRules.decisions.find(e => e.id === x.event);
+    html += `<p style="margin:6px 0">${esc(ev.about)}</p><div class="row">${ev.options.map(o => `<button class="btn small${o.safe ? '' : ' primary'}" data-dec="${x.uid}:${o.id}">${esc(o.label)}${o.safe ? ' (safer)' : ''}</button>`).join('')}</div><p class="muted" style="font-size:.8rem;margin:4px 0 0">No rush: the team holds until you choose. If you're away, the steward picks the safer option.</p>`; }
+  else html += `<span class="muted" style="font-size:.8rem">Back in about ${Math.ceil(left / 60)} game hours (about ${realMin(left)} min at ${UI.speed}×)</span>`;
+  return html + '</div>';
+}
 function viewMissions(m) {
   const types = Object.keys(SIM.MISSION_DEFS);
   const sel = UI.mission || (UI.mission = { type: 'orbital_scan', team: [], supplies: false });
@@ -760,20 +781,21 @@ function viewMissions(m) {
   const def = D.missions.find(x => x.id === sel.type), md = SIM.MISSION_DEFS[sel.type];
   const needCraft = !!SIM.MISSION_DEFS[sel.type].craft, ready = S.fleet.filter(c => !SIM.craftReady(c));
   if (needCraft && !ready.some(c => c.id === sel.craft)) sel.craft = ready[0] ? ready[0].id : null;
-  const needTarget = SIM.MISSION_DEFS[sel.type].target === 'planet', targets = needTarget && !S.map.trip ? SIM_sys(S.map.here).planets.filter(p => p.scan < 1) : [];
-  if (needTarget && !targets.some(p => p.id === sel.target)) sel.target = targets[0] ? targets[0].id : null;
+  const tkind = SIM.MISSION_DEFS[sel.type].target, targets = SIM.missionTargets(sel.type), needTarget = tkind !== 'system';
+  if (needTarget && !targets.some(t => t.id === sel.target)) sel.target = targets[0] ? targets[0].id : null;
   const prep = { supplies: sel.supplies, craft: needCraft ? sel.craft : null, target: needTarget ? sel.target : null };
   const o = SIM.missionOdds(sel.type, sel.team, prep);
   const why = SIM.canLaunch(sel.type, sel.team, prep);
   const active = S.missions.filter(x => !x.done), recent = S.missions.filter(x => x.done).slice(-5).reverse();
   m.innerHTML = `<h2 class="sr-only">Missions</h2>
-   ${active.length ? `<section class="card"><h3>Out now</h3>${active.map(x => { const pct = (S.t - x.start) / (x.end - x.start) * 100; return `<div style="margin:6px 0"><strong>${esc(D.missions.find(d => d.id === x.type).label)}</strong> — ${x.team.map(id => esc(nameFor(S.people[id]))).join(', ')}<br>${bar(pct, 'Progress')}<span class="muted" style="font-size:.8rem">Back in about ${Math.max(0, Math.ceil((x.end - S.t) / 60))} game hours</span></div>`; }).join('')}</section>` : ''}
+   <section class="card"><h3 style="margin:0 0 4px">Operations</h3>${active.length ? active.map(opsRow).join('') : '<p class="muted" style="margin:0">Nothing out right now.</p>'}</section>
+   ${(S.leads || []).length ? `<section class="card"><h3 style="margin:0 0 4px">Leads</h3><ul class="plain">${S.leads.map(l => { const pl = l.planet && SIM.planetById(l.planet), sy = SIM_sys(l.sys); return `<li><span><strong>${esc(l.label)}</strong> <span class="muted">· ${esc(pl ? pl.name : sy.name)}</span><br><span class="muted" style="font-size:.85rem">${esc(l.about)}</span></span>${l.sys === S.map.here && !S.map.trip ? `<button class="btn small" data-lead="${l.id}">Investigate</button>` : '<span class="muted" style="font-size:.85rem">in ' + esc(sy.name) + '</span>'}</li>`; }).join('')}</ul></section>` : ''}
    <section class="card"><h3>Plan a mission</h3>
-    <div class="optlist" role="radiogroup" aria-label="Mission type">${types.map(t => { const d = D.missions.find(x => x.id === t), av = SIM.missionAvailable(t); return `<button role="radio" aria-checked="${sel.type === t}" data-mt="${t}"${av ? '' : ' aria-disabled="true"'}><strong>${esc(d.label)}</strong> <span class="muted">· team ${d.minTeam}–${d.maxTeam} · ${SIM.MISSION_DEFS[t].days} days${SIM.MISSION_DEFS[t].fuel ? ' · ' + SIM.MISSION_DEFS[t].fuel + ' fuel' : ''}</span><br><span class="muted" style="font-size:.85rem">${esc(d.about)}${av ? '' : SIM.MISSION_DEFS[t].craft ? ' Needs a craft that is docked and ready (Ship → Fleet).' : ' Needs a ' + esc(D.rooms.find(r => r.id === SIM.MISSION_DEFS[t].needs).label) + '.'}</span></button>`; }).join('')}</div>
+    <div class="optlist" role="radiogroup" aria-label="Mission type">${types.map(t => { const d = D.missions.find(x => x.id === t), av = SIM.missionAvailable(t); return `<button role="radio" aria-checked="${sel.type === t}" data-mt="${t}"${av ? '' : ' aria-disabled="true"'}><strong>${esc(d.label)}</strong> <span class="muted">· team ${d.minTeam}–${d.maxTeam} · about ${SIM.MISSION_DEFS[t].days} day${SIM.MISSION_DEFS[t].days === 1 ? '' : 's'}${SIM.MISSION_DEFS[t].craft ? ' · needs a craft' : ''}</span><br><span class="muted" style="font-size:.85rem">${esc(d.about)}${av ? ' <span class="ok">· ' + SIM.missionTargets(t).length + ' here</span>' : ' <span class="muted">· ' + esc(noTargetWhy(t)) + '</span>'}</span></button>`; }).join('')}</div>
     <fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>Team</strong> <span class="muted" style="font-size:.85rem">(skills: ${def.skills.map(s => esc(D.skills.find(x => x.id === s).label)).join(', ')})</span></legend>
      ${crew.map(p => `<label class="row" style="min-height:40px"><input type="checkbox" data-tm="${p.id}"${sel.team.includes(p.id) ? ' checked' : ''} style="width:22px;height:22px"> ${esc(nameFor(p))}${roleBadges(p)} <span class="muted" style="font-size:.85rem">${def.skills.map(s => esc(D.skills.find(x => x.id === s).label) + ' ' + SIM.effSkill(p, s).toFixed(1)).join(' · ')}</span></label>`).join('') || '<p class="muted">Nobody is free.</p>'}
     </fieldset>
-    ${needTarget ? `<fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>World to scan</strong> <span class="muted" style="font-size:.85rem">(in ${esc(SIM_sys(S.map.here).name)})</span></legend>${targets.length ? targets.map(p => `<label class="row" style="min-height:40px"><input type="radio" name="mtarget" data-mtg="${p.id}"${sel.target === p.id ? ' checked' : ''} style="width:22px;height:22px"> ${esc(p.name)} <span class="muted" style="font-size:.85rem">${esc(p.size + ' ' + planetClass(p))}</span></label>`).join('') : `<p class="muted">${S.map.trip ? 'The ship is between stars.' : 'Every world here is scanned. Travel on from Space → Star map.'}</p>`}</fieldset>` : ''}
+    ${S.map.trip ? '' : `<fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>${tkind === 'lead' ? 'Lead' : tkind === 'system' ? 'Where' : 'World'}</strong> <span class="muted" style="font-size:.85rem">(in ${esc(SIM_sys(S.map.here).name)})</span></legend>${tkind === 'system' ? `<p style="margin:0">${esc(SIM_sys(S.map.here).name)} and the space around it.</p>` : targets.length ? targets.map(t => { const pl = SIM.planetById(t.id); return `<label class="row" style="min-height:40px"><input type="radio" name="mtarget" data-mtg="${t.id}"${sel.target === t.id ? ' checked' : ''} style="width:22px;height:22px"> ${esc(t.label)} <span class="muted" style="font-size:.85rem">${pl ? esc(planetLine(pl)) : ''}</span></label>`; }).join('') : `<p class="muted">${esc(noTargetWhy(sel.type))}</p>`}</fieldset>`}
     ${needCraft ? `<fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>Craft</strong></legend>${S.fleet.length ? S.fleet.map(c => { const w = SIM.craftReady(c), cs = SIM.craftStats(c); return `<label class="row" style="min-height:40px"><input type="radio" name="mcraft" data-mc="${c.id}"${sel.craft === c.id ? ' checked' : ''}${w ? ' disabled' : ''} style="width:22px;height:22px"> ${esc(c.name)} <span class="muted" style="font-size:.85rem">${w ? esc(w) : esc(craftLine(cs))}</span></label>`; }).join('') : '<p class="muted">No craft yet. Build one in Ship → Fleet.</p>'}
      ${sel.craft ? `<p class="muted" style="font-size:.85rem;margin:2px 0">With this craft: about ${SIM.missionDays(sel.type, prep)} days, ${SIM.missionFuel(sel.type, prep)} fuel. More cargo brings more back; armor and guns help everyone come home.</p>` : ''}</fieldset>` : ''}
     <label class="row" style="min-height:40px"><input type="checkbox" id="msup"${sel.supplies ? ' checked' : ''} style="width:22px;height:22px"> Pack extra supplies (+odds; 4 food, 4 parts)</label>
@@ -781,9 +803,11 @@ function viewMissions(m) {
     ${sel.team.includes(S.captain) ? '<p class="warn" style="font-size:.9rem">The captain is going. Leading from the front earns experience, but they can be hurt or killed. ' + (S.heir ? esc(nameFor(S.people[S.heir])) + ' (heir) will have the bridge.' : 'Name an heir first, or CAM will choose who holds the bridge.') + '</p>' : ''}
     <button class="btn primary" id="mgo"${why ? ' aria-disabled="true"' : ''}>Launch</button> <span class="muted" style="font-size:.85rem">${esc(why)}</span>
    </section>
-   ${recent.length ? `<section class="card"><h3>Recent</h3>${recent.map(x => `<div>${esc(D.missions.find(d => d.id === x.type).label)}: <strong class="${x.result === 'disaster' || x.result === 'failure' ? 'bad' : 'ok'}">${x.result}</strong></div>`).join('')}</section>` : ''}`;
+   ${recent.length ? `<section class="card"><h3>Recent</h3>${recent.map(x => `<div style="margin:4px 0">${esc(D.missions.find(d => d.id === x.type).label)}: <strong class="${x.result === 'disaster' || x.result === 'failure' ? 'bad' : 'ok'}">${x.result}</strong>${x.got && x.got.length ? '<br><span class="muted" style="font-size:.85rem">' + esc(x.got.join('; ')) + '</span>' : ''}</div>`).join('')}</section>` : ''}`;
   m.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { sel.type = b.dataset.mt; renderMain(); });
   m.querySelectorAll('[data-tm]').forEach(c => c.onchange = () => { const id = c.dataset.tm; sel.team = c.checked ? [...sel.team, id] : sel.team.filter(x => x !== id); renderMain(); focusSel(`[data-tm="${id}"]`); });
+  m.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { const [u, o] = b.dataset.dec.split(':'); const e = SIM.decide(+u, o); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
+  m.querySelectorAll('[data-lead]').forEach(b => b.onclick = () => { sel.type = 'investigate_lead'; sel.target = b.dataset.lead; renderMain(); focusSel('[data-mt="investigate_lead"]'); });
   m.querySelectorAll('[data-mtg]').forEach(r => r.onchange = () => { sel.target = r.dataset.mtg; renderMain(); focusSel(`[data-mtg="${sel.target}"]`); });
   m.querySelectorAll('[data-mc]').forEach(r => r.onchange = () => { sel.craft = +r.dataset.mc; renderMain(); focusSel(`[data-mc="${sel.craft}"]`); });
   $('#msup').onchange = e => { sel.supplies = e.target.checked; renderMain(); focusSel('#msup'); };
