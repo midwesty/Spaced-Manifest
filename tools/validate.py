@@ -92,6 +92,24 @@ covered = {s for p in man for s, v in p['skills'].items() if v >= 3}
 for need in ('cryo_tech', 'medicine', 'repair', 'life_systems', 'botany', 'piloting', 'cooking', 'reactor_ops'):
     if need not in covered: err.append(f'manifest: nobody skilled (3+) in {need}; first-act puzzle breaks')
 
+sm = J('ship_modules.json')
+for r in rooms:
+    if r['id'] not in sm['modules']: err.append(f"ship_modules: no module for room {r['id']}")
+for mid, m in sm['modules'].items():
+    if mid not in room_ids: err.append(f'ship_modules: {mid} is not a room')
+    for v in m['variants']:
+        if '#' not in ''.join(v['mask']): err.append(f"ship_modules: {mid}/{v['id']} has an empty shape")
+        if v.get('round') and (len(v['mask']) != len(v['mask'][0]) or '.' in ''.join(v['mask'])): err.append(f"ship_modules: {mid}/{v['id']} round shapes must be full squares")
+gw, gh = sm['start']['grid']; occ = set()
+def rect_cells(r): return {(x, y) for y in range(r[1], r[1] + r[3]) for x in range(r[0], r[0] + r[2])}
+open_cells = set().union(*[rect_cells(r) for r in sm['start']['open']])
+for t, x, y in sm['start']['rooms']:
+    rm = next(r for r in rooms if r['id'] == t)
+    cells = {(x + i, y + j) for i in range(rm['w']) for j in range(rm['h'])}
+    if not cells <= open_cells: err.append(f'start layout: {t} is outside the open hull')
+    if cells & occ: err.append(f'start layout: {t} overlaps another room')
+    occ |= cells
+
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)

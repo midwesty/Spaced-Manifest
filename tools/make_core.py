@@ -95,6 +95,7 @@ ROOMS = [
  ("mutation_lab","Mutation lab","science",2,2,-4,2,4,{"metals":40,"parts":30,"crystals":15,"exotics":5},"Targeted exposure experiments. Controversial."),
  ("training_sim","Training sim","education",2,1,-3,1,3,{"metals":20,"parts":20,"crystals":5},"Faster cross-training."),
  ("ai_core","AI core","command",2,2,-5,0,1,{"metals":0},"The AI. Glassform crystals upgrade it."),
+ ("lift","Lift","logistics",1,1,-1,0,1,{"metals":10},"Links decks. People pass through it."),
 ]
 
 RESOURCES = [

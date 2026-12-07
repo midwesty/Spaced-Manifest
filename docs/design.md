@@ -97,7 +97,8 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - **v0.1 (built):** the waking loop. See `docs/build_log.md`.
 - **v0.2 (built):** stacking rooms, staff slots, power storage, ship status panel, assigning duties during revival, opening cutscene (placeholder), swappable sound and music, portrait tuning.
 - **v0.3 (built):** art proof. Cel-shaded 3D cutaway, helm viewport, 3D opening scenes.
-- **Now:** one-deck ship-city prototype (proto/deck.html). If it feels right, the main ship view moves to multi-deck city building, with upgrades and adjacency as radius effects.
+- **v0.4 (built):** one-deck ship city in the game.
+- **Next:** multiple decks with lifts and a deck rail; then upgrades and adjacency as radius effects; then the star map and travel (mass sets fuel per jump).
 - **v0.4:** star map, travel, planet scans.
 - **v0.5:** off-duty crew life on the Humanaquarium engine.
 - **v0.6:** exposure and xenobiology.

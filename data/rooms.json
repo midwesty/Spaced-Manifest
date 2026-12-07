@@ -655,5 +655,19 @@
    "metals": 0
   },
   "notes": "The AI. Glassform crystals upgrade it."
+ },
+ {
+  "id": "lift",
+  "label": "Lift",
+  "dept": "logistics",
+  "w": 1,
+  "h": 1,
+  "power": -1,
+  "staff": 0,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 10
+  },
+  "notes": "Links decks. People pass through it."
  }
 ]

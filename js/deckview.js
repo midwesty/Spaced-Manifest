@@ -1,0 +1,236 @@
+/* SPACED: Manifest — the deck diorama (v0.4). Angled, cel-shaded city-builder view of a deck.
+   Reads the simulation; all building goes through SIM actions in ui.js. Crew walk to their duty rooms. */
+(function (root) {
+'use strict';
+const T = root.THREE;
+const ok = !!(root.V3D && root.V3D.ok);
+const calm = () => document.body.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CELL = 2, N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const DEPT = { command: 0xc98a2e, helm: 0xd9a85a, flight: 0xb5562b, engineering: 0x8a7550, life_support: 0x4f8a84, agriculture: 0x6e8a4a, husbandry: 0x8a6e4a,
+  medical: 0xa8504a, science: 0x6a5a8a, fabrication: 0x7a7a6a, logistics: 0x5a6a7a, galley: 0xa8783a, security: 0x5a4a4a, education: 0x4a6a8a, comms: 0x3a7a8a, eva: 0x6a6a6a, culture: 0x8a5a7a };
+let gm = null; const MATS = {};
+const toon = c => MATS[c] || (MATS[c] = new T.MeshToonMaterial({ color: c, gradientMap: gm || (gm = (() => { const t = new T.DataTexture(new Uint8Array([70, 70, 70, 255, 160, 160, 160, 255, 255, 255, 255, 255]), 3, 1, T.RGBAFormat); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; return t; })()) }));
+const glow = c => MATS['g' + c] || (MATS['g' + c] = new T.MeshBasicMaterial({ color: c }));
+let INK = null; const ink = () => INK || (INK = new T.MeshBasicMaterial({ color: 0x06070a, side: T.BackSide }));
+const BOX = ok ? new T.BoxGeometry(1, 1, 1) : null;
+function add(p, geo, m, x, y, z, ol) { const o = new T.Mesh(geo, m); o.position.set(x, y, z); p.add(o); if (ol) { const k = new T.Mesh(geo, ink()); k.scale.setScalar(ol); o.add(k); } return o; }
+const mix = (a, b, t) => new T.Color(a).lerp(new T.Color(b), t).getHex();
+function sprite(text, warn) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+  let fs = 60; x.font = '700 ' + fs + 'px system-ui,sans-serif'; while (x.measureText(text).width > 460 && fs > 26) { fs -= 4; x.font = '700 ' + fs + 'px system-ui,sans-serif'; }
+  const tw = x.measureText(text).width; x.fillStyle = warn ? 'rgba(90,20,10,.85)' : 'rgba(11,10,9,.8)'; x.beginPath(); (x.roundRect ? x.roundRect(256 - tw / 2 - 18, 22, tw + 36, 84, 16) : x.rect(256 - tw / 2 - 18, 22, tw + 36, 84)); x.fill();
+  x.fillStyle = warn ? '#ffd0c4' : '#f1e6d0'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 66);
+  const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true })); s.scale.set(5.6, 1.4, 1); s.renderOrder = 10; return s;
+}
+function tiles(cells, h, m, y, wx, wz, scale) {
+  const im = new T.InstancedMesh(BOX, m, Math.max(1, cells.length)); im.count = cells.length; const d = new T.Object3D();
+  cells.forEach(([x, z], i) => { d.position.set(wx(x), y, wz(z)); d.scale.set(CELL * (scale || 0.98), h, CELL * (scale || 0.98)); d.updateMatrix(); im.setMatrixAt(i, d.matrix); });
+  im.instanceMatrix.needsUpdate = true; return im;
+}
+function props(g, type, cells, col, wx, wz) {
+  const cx = cells.reduce((a, c) => a + wx(c[0]), 0) / cells.length, cz = cells.reduce((a, c) => a + wz(c[1]), 0) / cells.length;
+  const each = f => cells.forEach(([x, y], i) => f(wx(x), wz(y), i));
+  const dark = toon(0x2e2a26), metal = toon(0x8a8f86);
+  switch (type) {
+    case 'arboretum': each((x, z, i) => { add(g, new T.CylinderGeometry(0.12, 0.15, 0.6, 6), toon(0x6a4a2a), x + (i % 2 ? .4 : -.3), 0.5, z + .2); add(g, new T.ConeGeometry(0.55, 1.2, 8), toon(i % 3 ? 0x5f9a48 : 0x7fb055), x + (i % 2 ? .4 : -.3), 1.3, z + .2, 1.06); }); break;
+    case 'hydroponics': case 'aquaculture': each((x, z) => { for (let r = -1; r <= 1; r++) add(g, new T.BoxGeometry(1.6, 0.35, 0.3), toon(type === 'aquaculture' ? 0x3a8aa8 : 0x6fb04a), x, 0.35, z + r * 0.55); }); break;
+    case 'quarters': each((x, z, i) => { add(g, new T.BoxGeometry(1.5, 1.0 + (i % 2) * 0.4, 1.5), toon(col), x, 0.65, z, 1.04); add(g, new T.BoxGeometry(1.52, 0.12, 1.52), glow(0xf0a63a), x, 0.85, z); }); break;
+    case 'lounge': case 'mess_hall': case 'commons': each((x, z) => { add(g, new T.CylinderGeometry(0.4, 0.4, 0.5, 10), toon(0x3a2a20), x, 0.4, z, 1.06); add(g, new T.SphereGeometry(0.12, 8, 6), glow(0xff8a3a), x, 0.8, z); }); break;
+    case 'galley': each((x, z) => { add(g, new T.BoxGeometry(1.5, 0.6, 0.6), metal, x, 0.4, z, 1.04); add(g, new T.BoxGeometry(0.4, 0.05, 0.3), glow(0xff8a3a), x, 0.72, z); }); break;
+    case 'medbay': each((x, z) => { add(g, new T.BoxGeometry(1.2, 0.35, 0.6), toon(0xd9d2c4), x, 0.35, z); add(g, new T.BoxGeometry(0.25, 0.25, 0.05), glow(0xff6b4a), x, 0.9, z - .6); }); break;
+    case 'cryo_bay': each((x, z) => { add(g, new T.CylinderGeometry(0.35, 0.35, 1.5, 10), toon(0x1d3a3a), x - .4, 0.8, z, 1.05); add(g, new T.CylinderGeometry(0.35, 0.35, 1.5, 10), toon(0x1d3a3a), x + .4, 0.8, z, 1.05); add(g, new T.BoxGeometry(1.4, 0.06, 0.2), glow(0x4fc2b2), x, 1.6, z); }); break;
+    case 'reactor': add(g, new T.CylinderGeometry(1.2, 1.5, 2.4, 16), metal, cx, 1.3, cz, 1.04); add(g, new T.CylinderGeometry(0.6, 0.6, 2.6, 14), glow(0x7af0ff), cx, 1.4, cz); break;
+    case 'bridge': add(g, new T.BoxGeometry(cells.length > 3 ? 3.6 : 2, 0.6, 0.8), dark, cx, 0.4, cz, 1.04); add(g, new T.BoxGeometry(2.2, 0.06, 0.5), glow(0xf0a63a), cx, 0.74, cz); add(g, new T.CylinderGeometry(0.3, 0.35, 0.8, 10), metal, cx, 0.5, cz + 1.2, 1.05); break;
+    case 'ai_core': add(g, new T.SphereGeometry(0.9, 16, 12), glow(0x4fc2b2), cx, 1.4, cz); add(g, new T.TorusGeometry(1.2, 0.1, 8, 24), glow(0xf0a63a), cx, 1.4, cz).rotation.x = Math.PI / 2; break;
+    case 'water_reclaimer': case 'water_reservoir': each((x, z) => add(g, new T.CylinderGeometry(0.6, 0.6, 1.6, 14), toon(0x3a6a8a), x, 0.9, z, 1.04)); break;
+    case 'air_scrubber': each((x, z) => { add(g, new T.CylinderGeometry(0.6, 0.6, 0.3, 16), metal, x, 1.0, z, 1.05); add(g, new T.CylinderGeometry(0.45, 0.45, 0.32, 16), glow(0x4fc2b2), x, 1.0, z); }); break;
+    case 'quartermaster': case 'commissary': case 'swap_meet': each((x, z, i) => add(g, new T.BoxGeometry(0.8, 0.8, 0.8), toon(i % 2 ? 0xb5562b : 0x6e7a6a), x + (i % 2 ? .3 : -.3), 0.5, z, 1.05)); break;
+    case 'workshop': case 'fabricator': case 'mining_bay': each((x, z) => { add(g, new T.BoxGeometry(1.5, 0.6, 0.7), dark, x, 0.4, z, 1.04); add(g, new T.BoxGeometry(0.4, 0.4, 0.4), metal, x - .3, 0.9, z); }); break;
+    case 'lab': case 'xeno_lab': case 'mutation_lab': each((x, z, i) => { add(g, new T.BoxGeometry(1.4, 0.6, 0.6), toon(0xd9d2c4), x, 0.4, z); add(g, new T.CylinderGeometry(0.15, 0.15, 0.5, 8), glow(i % 2 ? 0xb48ad8 : 0x8fd18a), x, 1.0, z); }); break;
+    case 'hangar': add(g, new T.BoxGeometry(2.6, 0.8, 1.2), toon(0xb5562b), cx, 0.6, cz, 1.04); add(g, new T.ConeGeometry(0.6, 1.1, 8), toon(0xb5562b), cx + 1.8, 0.6, cz, 1.04).rotation.z = -Math.PI / 2; break;
+    case 'power_storage': each((x, z) => { add(g, new T.BoxGeometry(0.7, 1.4, 0.7), dark, x, 0.8, z, 1.05); add(g, new T.BoxGeometry(0.5, 0.1, 0.05), glow(0xffd24a), x, 1.2, z + .36); }); break;
+    case 'lift': add(g, new T.CylinderGeometry(0.7, 0.7, 3.2, 12), toon(0x4f534e), cx, 1.6, cz, 1.05); add(g, new T.TorusGeometry(0.75, 0.08, 6, 20), glow(0xf0a63a), cx, 2.6, cz).rotation.x = Math.PI / 2; break;
+    default: each((x, z, i) => { if (i % 2 === 0) add(g, new T.BoxGeometry(1.0, 0.6, 0.8), dark, x, 0.4, z, 1.04); });
+  }
+}
+
+function create(container, opts) {
+  if (!ok) return null;
+  const R = new T.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setClearColor(0x0b1120);
+  const cv = R.domElement; cv.setAttribute('aria-hidden', 'true'); cv.style.display = 'block'; cv.style.width = '100%'; cv.style.touchAction = 'none';
+  container.appendChild(cv);
+  const scene = new T.Scene();
+  const sun = new T.DirectionalLight(0xffe2b8, 1.2); sun.position.set(-20, 40, 18); scene.add(sun); scene.add(new T.AmbientLight(0x56648a, 0.65));
+  { const p = []; for (let i = 0; i < 700; i++) p.push((Math.random() - .5) * 400, -30 - Math.random() * 60, (Math.random() - .5) * 400);
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); scene.add(new T.Points(g, new T.PointsMaterial({ color: 0xf4ead2, size: 1.4, sizeAttenuation: false }))); }
+  const cam = new T.PerspectiveCamera(38, 1, 0.5, 1500);
+  const C = { tx: 4, tz: 0, yaw: Math.PI * 0.12, yawGoal: Math.PI * 0.12, dist: 46 };
+  let S = null, D = null, SIM = null, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], alive = true, raf = 0;
+  scene.add(deck); scene.add(ghost);
+  let W = 32, H = 20; const wx = x => (x + 0.5) * CELL - W * CELL / 2, wz = y => (y + 0.5) * CELL - H * CELL / 2;
+  function size() { const host = cv.parentElement || container; const w = host.clientWidth || 360, h = Math.round(Math.min(Math.max(innerHeight * 0.5, 300), 600)); R.setSize(w, h, false); cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  function rebuild() {
+    const dk = S.decks[0]; W = dk.w; H = dk.h;
+    scene.remove(deck); deck = new T.Group(); scene.add(deck);
+    const open = [], sealed = [], corr = [], dead = [], edges = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const v = dk.hull[y * W + x]; if (!v) continue;
+      if (dk.corr[y * W + x]) (SIM.corridorLive(x, y) ? corr : dead).push([x, y]); else (v === 2 ? sealed : open).push([x, y]);
+      for (const [a, b, ex, ez, sw, sd] of [[1, 0, .5, 0, .2, 1], [-1, 0, -.5, 0, .2, 1], [0, 1, 0, .5, 1, .2], [0, -1, 0, -.5, 1, .2]]) {
+        const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H || !dk.hull[ny * W + nx]) edges.push([wx(x) + ex * CELL, wz(y) + ez * CELL, sw, sd]);
+      }
+    }
+    deck.add(tiles(open, 0.3, toon(0x3a3632), -0.15, wx, wz)); deck.add(tiles(sealed, 0.3, toon(0x1a1816), -0.15, wx, wz));
+    deck.add(tiles(corr, 0.32, toon(0x5d625c), -0.13, wx, wz)); deck.add(tiles(corr, 0.02, glow(0xf0a63a), 0.04, wx, wz, 0.18));
+    deck.add(tiles(dead, 0.32, toon(0x4a3a34), -0.13, wx, wz)); deck.add(tiles(dead, 0.02, glow(0x8a3a2a), 0.04, wx, wz, 0.18));
+    const wm = new T.InstancedMesh(BOX, toon(0x8a8f86), Math.max(1, edges.length)); wm.count = edges.length; const d = new T.Object3D();
+    edges.forEach(([x, z, sw, sd], i) => { d.position.set(x, 0.55, z); d.scale.set(sw * CELL + (sw < 1 ? 0 : 0.2), 1.4, sd * CELL + (sd < 1 ? 0 : 0.2)); d.updateMatrix(); wm.setMatrixAt(i, d.matrix); });
+    wm.instanceMatrix.needsUpdate = true; deck.add(wm);
+    sealed.forEach(([x, y]) => { if ((x + y) % 2 === 0) add(deck, new T.BoxGeometry(CELL * 0.9, 0.04, 0.12), glow(0x6d4a1c), wx(x), 0.02, wz(y)).rotation.y = Math.PI / 4; });
+    for (const r of S.rooms) {
+      const def = D.room[r.type], mod = D.ship.modules[r.type]; if (!def || !mod) continue;
+      const v = mod.variants.find(x => x.id === r.variant) || mod.variants[0], fin = D.ship.finishes.find(f => f.id === r.finish) || D.ship.finishes[0];
+      const base = DEPT[def.dept] || 0x777777, col = fin.tint ? mix(base, fin.tint, 0.55) : base, linked = SIM.isLinked(r);
+      const g = new T.Group(); deck.add(g);
+      const cx = r.cells.reduce((a, c) => a + wx(c[0]), 0) / r.cells.length, cz = r.cells.reduce((a, c) => a + wz(c[1]), 0) / r.cells.length;
+      if (!r.built) {
+        g.add(tiles(r.cells, 0.2, new T.MeshBasicMaterial({ color: 0xf0a63a, transparent: true, opacity: 0.18 }), 0.05, wx, wz));
+        for (const [x, y] of r.cells) { const e = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(CELL * 0.9, 1.4, CELL * 0.9)), new T.LineBasicMaterial({ color: 0xf0a63a })); e.position.set(wx(x), 0.7, wz(y)); g.add(e); }
+        const pct = Math.min(1, r.progress / (r.cells.length * 3));
+        const lab = sprite(def.label + ' ' + Math.round(pct * 100) + '%'); lab.position.set(cx, 2.6, cz); g.add(lab); continue;
+      }
+      if (v.round) {
+        const n = Math.sqrt(r.cells.length);
+        add(g, new T.CylinderGeometry(n * CELL / 2 - 0.1, n * CELL / 2 - 0.1, 0.3, 32), toon(col), cx, 0.05, cz, 1.03);
+        add(g, new T.TorusGeometry(n * CELL / 2 - 0.15, 0.14, 6, 40), toon(mix(col, 0xffffff, 0.3)), cx, 0.35, cz).rotation.x = Math.PI / 2;
+      } else {
+        g.add(tiles(r.cells, 0.3, toon(col), 0.05, wx, wz));
+        for (const [x, y] of r.cells) for (const [a, b, ex, ez, sw, sd] of [[1, 0, .5, 0, .12, 1], [-1, 0, -.5, 0, .12, 1], [0, 1, 0, .5, 1, .12], [0, -1, 0, -.5, 1, .12]])
+          if (!r.cells.some(c => c[0] === x + a && c[1] === y + b)) add(g, BOX, toon(mix(col, 0xffffff, 0.25)), wx(x) + ex * CELL * 0.96, 0.45, wz(y) + ez * CELL * 0.96).scale.set(sw * CELL, 0.5, sd * CELL);
+      }
+      props(g, r.type, r.cells, col, wx, wz);
+      const ci = SIM.connInfo(r.uid);
+      if (ci && ci.door) { const [x, y, a, b] = ci.door; add(g, BOX, glow(0xf0a63a), wx(x) + a * CELL * 0.48, 0.55, wz(y) + b * CELL * 0.48).scale.set(a ? 0.12 : CELL * 0.45, 0.7, b ? 0.12 : CELL * 0.45); }
+      const broken = r.cond < 30;
+      if (!linked || broken) { const w = add(g, new T.SphereGeometry(0.3, 10, 8), glow(0xff3b2a), cx, 2.4, cz); w.userData.blink = true; }
+      const lab = sprite(def.label + (!linked ? ' · no access' : broken ? ' · broken' : ''), !linked || broken); lab.position.set(cx, 3.2, cz); g.add(lab);
+    }
+    buildWalkers();
+  }
+  /* crew: each active person walks to their duty room; idle people go to quarters; reviving people lie in the cryo bay */
+  function buildWalkers() {
+    walkers.forEach(w => scene.remove(w.f)); walkers = [];
+    const dk = S.decks[0], owner = new Map();
+    for (const r of S.rooms) for (const [x, y] of r.cells) owner.set(y * W + x, r);
+    const passable = i => { if (dk.corr[i]) return true; const r = owner.get(i); return r && r.built && D.ship.modules[r.type].walkthrough; };
+    const home = S.rooms.find(r => r.type === 'quarters' && r.built) || S.rooms.find(r => r.type === 'cryo_bay');
+    const cryo = S.rooms.find(r => r.type === 'cryo_bay');
+    let k = 0;
+    for (const id of S.order) {
+      const p = S.people[id]; if (!['active', 'reviving'].includes(p.state)) continue;
+      const du = p.duty && D.duty[p.duty];
+      let room = p.state === 'reviving' ? cryo : du && du.room !== 'anywhere' ? S.rooms.find(r => r.type === du.room && r.built) : home;
+      if (!room) room = home; if (!room) continue;
+      const f = new T.Group(), look = p.look || {};
+      const hex = s => parseInt(String(s || '#6e7a6a').slice(1), 16);
+      add(f, new T.CylinderGeometry(0.22, 0.26, 0.8, 8), toon(hex(look.suit)), 0, 0.45, 0, 1.1);
+      add(f, new T.SphereGeometry(0.2, 10, 8), toon(hex(look.skin)), 0, 1.05, 0, 1.1);
+      add(f, new T.SphereGeometry(0.205, 10, 6, 0, 6.283, 0, 1.4), toon(hex(look.hair)), 0, 1.08, 0);
+      scene.add(f);
+      const cells = room.cells, at = cells[k++ % cells.length];
+      f.position.set(wx(at[0]) + ((k % 3) - 1) * 0.45, 0, wz(at[1]) + ((k % 2) ? 0.4 : -0.4));
+      if (p.state === 'reviving') { f.rotation.z = Math.PI / 2.2; f.position.y = 0.35; walkers.push({ f, still: true }); continue; }
+      walkers.push({ f, room, cells: cells.map(([x, y]) => y * W + x), at: at[1] * W + at[0], path: [], t: 0, wait: Math.random() * 4, passable, owner });
+    }
+  }
+  function route(w) {
+    // wander: out to the corridor and back, or across the room
+    const goal = Math.random() < 0.5 ? w.cells[Math.floor(Math.random() * w.cells.length)] : (() => { const c = []; S.decks[0].corr.forEach((v, i) => { if (v) c.push(i); }); return c.length ? c[Math.floor(Math.random() * c.length)] : w.at; })();
+    const prev = new Map([[w.at, -1]]), q = [w.at];
+    const allowed = i => w.passable(i) || w.cells.includes(i);
+    while (q.length) { const c = q.shift(); if (c === goal) break; const x = c % W, y = (c / W) | 0;
+      for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const ni = ny * W + nx; if (!prev.has(ni) && allowed(ni)) { prev.set(ni, c); q.push(ni); } } }
+    if (!prev.has(goal)) return [];
+    const p = []; for (let c = goal; c !== w.at && c !== -1; c = prev.get(c)) p.unshift(c);
+    // come home afterwards
+    if (!w.cells.includes(goal)) w.returning = true;
+    return p.slice(0, 24);
+  }
+  function step(dt) {
+    for (const w of walkers) {
+      if (w.still) continue;
+      const ax = wx(w.at % W), az = wz((w.at / W) | 0);
+      if (!w.path.length) {
+        w.wait -= dt;
+        if (w.wait <= 0) {
+          if (w.returning) { w.returning = false; const goal = w.cells[0]; const save = w.cells; w.path = (() => { const prev = new Map([[w.at, -1]]), q = [w.at]; while (q.length) { const c = q.shift(); if (c === goal) break; const x = c % W, y = (c / W) | 0; for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const ni = ny * W + nx; if (!prev.has(ni) && (w.passable(ni) || save.includes(ni))) { prev.set(ni, c); q.push(ni); } } } if (!prev.has(goal)) return []; const p = []; for (let c = goal; c !== w.at && c !== -1; c = prev.get(c)) p.unshift(c); return p; })(); }
+          else w.path = route(w);
+          w.wait = 2 + Math.random() * 6; w.t = 0;
+        }
+        continue;
+      }
+      const nx = w.path[0], bx = wx(nx % W), bz = wz((nx / W) | 0);
+      w.t += dt * 1.5;
+      if (w.t >= 1) { w.at = w.path.shift(); w.t = 0; continue; }
+      w.f.position.set(ax + (bx - ax) * w.t, Math.abs(Math.sin(w.t * Math.PI)) * 0.06, az + (bz - az) * w.t);
+      w.f.rotation.y = Math.atan2(bx - ax, bz - az);
+    }
+  }
+  function drawGhost(g) {
+    scene.remove(ghost); ghost = new T.Group(); scene.add(ghost);
+    if (!g || !g.cells) return;
+    const m = new T.MeshBasicMaterial({ color: g.bad ? 0xff5a3a : 0x8fd18a, transparent: true, opacity: 0.45, depthWrite: false });
+    for (const [x, y] of g.cells) { const b = new T.Mesh(BOX, m); b.position.set(wx(x), 0.6, wz(y)); b.scale.set(CELL * 0.92, 1.0, CELL * 0.92); ghost.add(b); }
+  }
+  // camera + input
+  const ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 1, 0), 0), v2 = new T.Vector2(), hit = new T.Vector3();
+  function cellAt(cxp, cyp) {
+    const r = cv.getBoundingClientRect(); v2.set((cxp - r.left) / r.width * 2 - 1, -((cyp - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(v2, cam); if (!ray.ray.intersectPlane(plane, hit)) return null;
+    const x = Math.floor((hit.x + W * CELL / 2) / CELL), y = Math.floor((hit.z + H * CELL / 2) / CELL); return x >= 0 && y >= 0 && x < W && y < H ? [x, y] : null;
+  }
+  const ptrs = new Map(); let drag = null, pinch = null;
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), dist: C.dist }; drag = null; }
+    else { drag = { x: e.clientX, y: e.clientY, tx: C.tx, tz: C.tz, moved: 0, paint: opts.isPainting && opts.isPainting() }; if (drag.paint) { const c = cellAt(e.clientX, e.clientY); if (c) opts.onPaint(c[0], c[1]); } } });
+  cv.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; C.dist = Math.max(16, Math.min(110, pinch.dist * pinch.d / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])))); return; }
+    if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
+    if (drag.paint) { const c = cellAt(e.clientX, e.clientY); if (c) opts.onPaint(c[0], c[1]); return; }
+    const k = C.dist / 600, s = Math.sin(C.yaw), c = Math.cos(C.yaw);
+    C.tx = drag.tx - (dx * c + dy * s) * k * 1.6; C.tz = drag.tz - (-dx * s + dy * c) * k * 1.6;
+  });
+  cv.addEventListener('pointerup', e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null;
+    if (drag && drag.moved < 8 && !drag.paint) { const c = cellAt(e.clientX, e.clientY); if (c && opts.onTap) opts.onTap(c[0], c[1]); }
+    if (drag && drag.paint && opts.onPaintEnd) opts.onPaintEnd(); drag = null; });
+  cv.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); drag = null; pinch = null; });
+  cv.addEventListener('wheel', e => { e.preventDefault(); C.dist = Math.max(16, Math.min(110, C.dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
+  let last = performance.now();
+  (function loop(now) {
+    if (!alive) return; raf = requestAnimationFrame(loop);
+    if (!cv.isConnected || document.hidden || !S) { last = now; return; }
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    C.yaw += (C.yawGoal - C.yaw) * (calm() ? 1 : 0.15);
+    cam.position.set(C.tx + Math.sin(C.yaw) * C.dist * 0.62, C.dist * 0.78, C.tz + Math.cos(C.yaw) * C.dist * 0.62); cam.lookAt(C.tx, 0, C.tz);
+    if (!calm()) step(dt);
+    const blink = Math.sin(now / 160) > 0; deck.traverse(o => { if (o.userData.blink) o.visible = blink || calm(); });
+    R.render(scene, cam);
+  })(last);
+  return {
+    canvas: cv,
+    attach(el) { el.appendChild(cv); size(); },
+    update(state, data, sim, g) {
+      S = state; D = data; SIM = sim;
+      const s = JSON.stringify([S.decks[0].hull.join(''), S.decks[0].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || ''))]);
+      if (s !== sig) { sig = s; rebuild(); }
+      drawGhost(g); size();
+    },
+    turn(d) { C.yawGoal += d * Math.PI / 2; },
+    zoom(f) { C.dist = Math.max(16, Math.min(110, C.dist * f)); },
+    home() { C.tx = 4; C.tz = 0; C.dist = 46; },
+    dispose() { alive = false; cancelAnimationFrame(raf); R.dispose(); cv.remove(); },
+  };
+}
+root.DECKVIEW = { ok, create };
+})(window);

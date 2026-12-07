@@ -1,5 +1,17 @@
 # Build log
 
+## v0.4.0 — the ship as a city, in the game (Dec 7, 2026)
+- The Ship tab is now the deck builder from the prototype, wired to the real simulation. The old row-of-rooms cutaway is retired.
+- All 45 room types plus a new Lift are modules with shape variants (105 total) and 4 finishes. Bigger shapes count for more: output, staff slots and power use scale with size (a 4-cell bunk block = 2 base quarters = 8 bunks).
+- Rooms only work when they have access: a corridor that leads back to the bridge, cryo bay or AI core, directly or through walk-through rooms (park, bar, galley, mess hall, commons, observation, rec deck, commissary, swap meet, memorial, lift). Corridor stubs that lead nowhere don't count and show dark red.
+- Tools: Look, Build (room, shape, finish, position, rotate), Corridor (lay/erase, remove dead ends), Hull (5 pieces), Repair (sealed sections). Take rooms apart from their panel for half the materials back. Rooms can be built over corridor.
+- Your crew stand and wander in their duty rooms; reviving sleepers lie in the cryo bay; idle crew go to quarters.
+- Ship status warns about rooms with no access. Mass and fuel per jump shown (used when travel arrives).
+- Old saves convert automatically: starting rooms go to their new spots, other rooms are placed beside corridors, construction progress and condition carry over; anything that can't fit is refunded.
+- Flat 2D setting shows a top-down plan with the same tools. Corridor rule fix found by the tests: a room built over the main corridor no longer cuts the ship in half when it's walk-through.
+- Prototype page (proto/deck.html) left as it was.
+
+
 ## Deck prototype update — corridor editing (Dec 7, 2026)
 - Mat couldn't remove the starting corridor or build over it. Erasing only worked by starting a drag on corridor, which nothing explained.
 - Corridor tool now has explicit Lay corridor / Erase corridor buttons, plus "Remove corridor that leads nowhere" and "Remove all corridor".

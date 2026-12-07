@@ -4,9 +4,10 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
-const DECKS = 3, START_COLS = 14, HULL_STEP = 4;
+const DECKS = 1;   // v0.4: one deck (more decks + lifts next)
+const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 let D = null, S = null;                 // data, state
 const listeners = [];
 
@@ -20,18 +21,13 @@ const r1 = v => Math.round(v * 10) / 10;
 
 function setData(d) {
   D = d;
-  D.room = idx(d.rooms); D.skill = idx(d.skills); D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
+  D.mods = d.ship.modules; D.room = idx(d.rooms); D.skill = idx(d.skills); D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
 }
 
 /* ---------- new game ---------- */
-const START_ROOMS = [
-  ['bridge', 0, 0], ['ai_core', 0, 3], ['quarters', 0, 5], ['galley', 0, 7],
-  ['hydroponics', 1, 0], ['air_scrubber', 1, 3], ['water_reclaimer', 1, 5], ['quartermaster', 1, 7],
-  ['cryo_bay', 2, 0], ['reactor', 2, 4], ['workshop', 2, 7],
-];
 function newGame(seed) {
   S = {
-    version: VERSION, seed: seed >>> 0, rng: seed >>> 0, t: 8 * 60, act: 1, cols: START_COLS,
+    version: VERSION, seed: seed >>> 0, rng: seed >>> 0, t: 8 * 60, act: 1,
     res: { food: 110, water: 300, air: 100, fuel: 40, metals: 120, parts: 40, medicine: 20, research: 0 },
     power: { gen: 0, use: 0, short: false }, battery: 0, batteryCap: 0,
     trust: D.config.aiTrust.start, rooms: [], uid: 1, people: {}, order: [], captain: null, heir: null, acting: null,
@@ -39,8 +35,9 @@ function newGame(seed) {
     flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true } },
     suggestion: null, lastReal: 0,
   };
-  for (const [type, deck, x] of START_ROOMS) addRoom(type, deck, x, true);
-  powerStep(true);
+  S.decks = [startDeck()];
+  for (const [type, x, y] of D.ship.start.rooms) addRoom(type, cellsOf(type, 'standard', 0).map(([a, b]) => [x + a, y + b]), true, 'standard', 0, 'standard');
+  relink(); powerStep(true);
   for (const p of D.manifest.sleepers) {
     S.people[p.id] = Object.assign(JSON.parse(JSON.stringify(p)), {
       state: 'asleep', reviveLeft: 0, duty: null, trainSkill: null, health: 100, morale: 60, xp: {}, isCaptain: false, look: randomLook(),
@@ -53,11 +50,64 @@ function randomLook() {
   const L = D.story.looks, pk = a => a[Math.floor(rand() * a.length)];
   return { skin: pk(L.skin), hair: pk(L.hair), hairStyle: pk(L.hairStyle), suit: pk(L.suit) };
 }
-function addRoom(type, deck, x, built) {
-  const def = D.room[type];
-  const r = { uid: S.uid++, type, deck, x, w: def.w, built: !!built, progress: 0, cond: 100 };
+/* ---------- the deck grid ---------- */
+function startDeck() {
+  const st = D.ship.start, [w, h] = st.grid;
+  const dk = { w, h, hull: new Array(w * h).fill(0), corr: new Array(w * h).fill(0) };
+  const put = (r, arr, v) => { for (let y = r[1]; y < r[1] + r[3]; y++) for (let x = r[0]; x < r[0] + r[2]; x++) arr[y * w + x] = v; };
+  st.open.forEach(r => put(r, dk.hull, 1)); st.sealed.forEach(r => put(r, dk.hull, 2)); st.corridor.forEach(r => put(r, dk.corr, 1));
+  return dk;
+}
+const DK = () => S.decks[0];
+const gi = (x, y) => y * DK().w + x;
+const inB = (x, y) => x >= 0 && y >= 0 && x < DK().w && y < DK().h;
+function maskCells(mask, rot) {
+  let c = []; mask.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') c.push([x, y]); }));
+  for (let r = 0; r < ((rot || 0) % 4); r++) c = c.map(([x, y]) => [-y, x]);
+  const mx = Math.min(...c.map(p => p[0])), my = Math.min(...c.map(p => p[1]));
+  return c.map(([x, y]) => [x - mx, y - my]);
+}
+function variantOf(type, vid) { const m = D.mods[type]; return (m && (m.variants.find(v => v.id === vid) || m.variants[0])) || null; }
+function cellsOf(type, vid, rot) { const v = variantOf(type, vid); return maskCells(v.mask, v.round ? 0 : rot); }
+function roomAt(x, y) { return S.rooms.find(r => r.cells.some(c => c[0] === x && c[1] === y)); }
+function addRoom(type, cells, built, variant, rot, finish) {
+  const base = (D.mods[type] && D.mods[type].base) || cells.length;
+  const r = { uid: S.uid++, type, variant: variant || 'standard', rot: rot || 0, finish: finish || 'standard', cells, deck: 0,
+    x: Math.min(...cells.map(c => c[0])), y: Math.min(...cells.map(c => c[1])), size: Math.round(cells.length / base * 100) / 100,
+    built: !!built, progress: 0, cond: 100 };
   S.rooms.push(r); return r;
 }
+const buildNeed = r => r.cells.length * 3;
+/* Connection: rooms touching a corridor are connected; walk-through rooms pass it on to rooms beside them. */
+let CONN = new Map(), LIVE = new Set();
+function relink() {
+  const dk = DK(), by = new Map(), info = new Map();
+  for (const r of S.rooms) for (const [x, y] of r.cells) by.set(gi(x, y), r);
+  const CORE = ['bridge', 'cryo_bay', 'ai_core', 'lift'];
+  const walkable = i => dk.corr[i] || (by.has(i) && D.mods[by.get(i).type] && D.mods[by.get(i).type].walkthrough && by.get(i).built);
+  // flood the walkable network (corridors + built walk-through rooms) out from the ship's core rooms
+  const live = new Set(), q = [];
+  for (const r of S.rooms) if (CORE.includes(r.type)) {
+    for (const [x, y] of r.cells) { const i = gi(x, y); if (walkable(i) && !live.has(i)) { live.add(i); q.push(i); }
+      for (const [a, b] of N4) { const n = gi(x + a, y + b); if (inB(x + a, y + b) && walkable(n) && !live.has(n)) { live.add(n); q.push(n); } } }
+  }
+  while (q.length) { const c = q.pop(), x = c % dk.w, y = (c / dk.w) | 0; for (const [a, b] of N4) { const n = gi(x + a, y + b); if (inB(x + a, y + b) && walkable(n) && !live.has(n)) { live.add(n); q.push(n); } } }
+  LIVE = live;
+  for (const r of S.rooms) {
+    if (CORE.includes(r.type)) { info.set(r.uid, { via: 'core', door: null }); continue; }
+    if (r.cells.some(([x, y]) => live.has(gi(x, y)))) { info.set(r.uid, { via: 'network', door: null }); continue; }
+    let best = null;
+    for (const [x, y] of r.cells) for (const [a, b] of N4) {
+      const n = gi(x + a, y + b); if (!inB(x + a, y + b) || !live.has(n)) continue;
+      const o = by.get(n);
+      if (!o) { best = { via: 'corridor', door: [x, y, a, b] }; break; }
+      if (!best) best = { via: o.uid, door: [x, y, a, b] };
+    }
+    if (best) info.set(r.uid, best);
+  }
+  CONN = info;
+}
+const isLinked = r => CONN.has(r.uid);
 
 /* ---------- captain ---------- */
 function createCaptain(o) {
@@ -81,9 +131,9 @@ const awake = () => S.order.map(P).filter(p => p.state === 'active' || p.state =
 const working = () => S.order.map(P).filter(p => p.state === 'active');
 const sleepers = () => S.order.map(P).filter(p => p.state === 'asleep');
 const fullName = p => (p.name.first + ' ' + p.name.last).trim();
-const roomOk = type => S.rooms.some(r => r.type === type && r.built && r.cond >= 30);
+const roomOk = type => S.rooms.some(r => r.type === type && r.built && r.cond >= 30 && isLinked(r));
 const hasRoom = type => S.rooms.some(r => r.type === type && r.built);
-const beds = () => S.rooms.filter(r => r.type === 'quarters' && r.built).length * 4;
+const beds = () => Math.round(S.rooms.filter(r => r.type === 'quarters' && r.built && isLinked(r)).reduce((a, r) => a + r.size * 4, 0));
 
 function effSkill(p, skillId) {
   const sk = D.skill[skillId]; if (!sk) return 0;
@@ -141,37 +191,98 @@ function assign(id, dutyId, trainSkill) {
 }
 function setHeir(id) { const p = P(id); if (!p || p.isCaptain || p.state === 'dead' || p.state === 'asleep') return 'Not eligible.'; S.heir = id; log(fullName(p) + ' is named heir to the captaincy.', 'info'); return ''; }
 
-function canBuild(type, deck, x) {
-  const def = D.room[type]; if (!def) return 'Unknown room.';
+function fits(cells) {
+  const dk = DK();
+  for (const [x, y] of cells) {
+    if (!inB(x, y)) return 'Off the edge of the deck.';
+    if (dk.hull[gi(x, y)] === 0) return 'Outside the hull. Add a hull section first.';
+    if (dk.hull[gi(x, y)] === 2) return 'That area is sealed. Repair it first.';
+    if (roomAt(x, y)) return 'Another room is in the way.';
+  }
+  return '';
+}
+const afford = cost => { for (const k in cost) if ((S.res[k] || 0) < cost[k]) return 'Not enough ' + k + '.'; return ''; };
+const pay = cost => { for (const k in cost) S.res[k] -= cost[k]; };
+/* o = { variant, rot, finish } ; x, y = top-left of the shape */
+function placeCells(type, x, y, o) { return cellsOf(type, (o && o.variant) || 'standard', (o && o.rot) || 0).map(([a, b]) => [x + a, y + b]); }
+function canBuild(type, x, y, o) {
+  const def = D.room[type]; if (!def || !D.mods[type]) return 'Unknown room.';
   if (def.unlockAct > S.act) return 'Unlocks later (act ' + def.unlockAct + ').';
-  if (x < 0 || x + def.w > S.cols || deck < 0 || deck >= DECKS) return "Doesn't fit there.";
-  for (const r of S.rooms) if (r.deck === deck && x < r.x + r.w && r.x < x + def.w) return 'Space is taken.';
-  for (const k in def.cost) if ((S.res[k] || 0) < def.cost[k]) return 'Not enough ' + k + '.';
+  if (['cryo_bay', 'bridge', 'ai_core'].includes(type)) return 'The ship has only one of these.';
+  return fits(placeCells(type, x, y, o)) || afford(def.cost);
+}
+function build(type, x, y, o) {
+  const why = canBuild(type, x, y, o); if (why) return why;
+  const def = D.room[type], cells = placeCells(type, x, y, o), dk = DK();
+  pay(def.cost);
+  for (const [a, b] of cells) if (dk.corr[gi(a, b)]) { dk.corr[gi(a, b)] = 0; S.res.metals += D.ship.corridorCost.metals; }
+  addRoom(type, cells, false, o && o.variant, o && o.rot, o && o.finish);
+  relink();
+  log('Construction started: ' + def.label + '. Assign someone to Construction to speed it up.', 'info');
   return '';
 }
-function build(type, deck, x) {
-  const why = canBuild(type, deck, x); if (why) return why;
-  const def = D.room[type];
-  for (const k in def.cost) S.res[k] -= def.cost[k];
-  addRoom(type, deck, x, false);
-  log('Construction started: ' + def.label + '. Assign someone to Construction.', 'info');
+function demolish(uid) {
+  const r = S.rooms.find(x => x.uid === uid); if (!r) return 'No such room.';
+  if (['cryo_bay', 'bridge', 'ai_core', 'reactor'].includes(r.type) && S.rooms.filter(x => x.type === r.type).length < 2) return "The ship can't lose its only " + D.room[r.type].label.toLowerCase() + '.';
+  const def = D.room[r.type];
+  for (const k in def.cost) S.res[k] += Math.floor(def.cost[k] / 2);
+  S.rooms = S.rooms.filter(x => x !== r); relink();
+  log(def.label + ' taken apart. Half the materials were recovered.', 'info');
   return '';
 }
-function hullCost() { return { metals: 60 + (S.cols - START_COLS) * 10, parts: 15 }; }
-function expandHull() {
-  const c = hullCost();
-  if (S.res.metals < c.metals || S.res.parts < c.parts) return 'Not enough materials.';
-  S.res.metals -= c.metals; S.res.parts -= c.parts; S.cols += HULL_STEP;
-  log('The hull is extended. Every deck gained ' + HULL_STEP + ' sections.', 'info');
-  return '';
+function setCorridor(x, y, on) {
+  const dk = DK(); if (!inB(x, y)) return 'Off the deck.';
+  const i = gi(x, y);
+  if (on) {
+    if (dk.corr[i]) return ''; if (dk.hull[i] !== 1) return dk.hull[i] === 2 ? 'Sealed. Repair it first.' : 'Outside the hull.';
+    if (roomAt(x, y)) return 'A room is there.'; if (S.res.metals < D.ship.corridorCost.metals) return 'Not enough metals.';
+    dk.corr[i] = 1; S.res.metals -= D.ship.corridorCost.metals;
+  } else { if (!dk.corr[i]) return ''; dk.corr[i] = 0; S.res.metals += D.ship.corridorCost.metals; }
+  relink(); return '';
 }
-function freeSpans(deck) {
-  const occ = new Array(S.cols).fill(false);
-  for (const r of S.rooms) if (r.deck === deck) for (let i = r.x; i < r.x + r.w; i++) occ[i] = true;
-  const out = []; let s = -1;
-  for (let i = 0; i <= S.cols; i++) { if (i < S.cols && !occ[i]) { if (s < 0) s = i; } else if (s >= 0) { out.push({ x: s, w: i - s }); s = -1; } }
+function hullPiece(id) { return D.ship.hullPieces.find(h => h.id === id); }
+function canAddHull(id, x, y, rot) {
+  const p = hullPiece(id); if (!p) return 'Unknown piece.';
+  const dk = DK(); let touch = false;
+  for (const [a, b] of maskCells(p.mask, rot).map(([a, b]) => [x + a, y + b])) {
+    if (!inB(a, b)) return 'Past the edge of the build area.';
+    if (dk.hull[gi(a, b)]) return 'Overlaps the existing hull.';
+    for (const [m, n] of N4) if (inB(a + m, b + n) && dk.hull[gi(a + m, b + n)]) touch = true;
+  }
+  return touch ? afford(p.cost) : 'Hull sections must attach to the existing hull.';
+}
+function addHull(id, x, y, rot) {
+  const why = canAddHull(id, x, y, rot); if (why) return why;
+  const p = hullPiece(id), dk = DK(); pay(p.cost);
+  for (const [a, b] of maskCells(p.mask, rot)) dk.hull[gi(x + a, y + b)] = 1;
+  log('Hull extended: ' + p.label + '. The ship is heavier now.', 'info'); return '';
+}
+function repairSection(x, y) {
+  const dk = DK(); if (!inB(x, y) || dk.hull[gi(x, y)] !== 2) return 'That area is not sealed.';
+  const why = afford(D.ship.repairCost); if (why) return why;
+  pay(D.ship.repairCost);
+  const q = [[x, y]]; let n = 0;
+  while (q.length) { const [a, b] = q.pop(); if (!inB(a, b) || dk.hull[gi(a, b)] !== 2) continue; dk.hull[gi(a, b)] = 1; n++; for (const [m, k] of N4) q.push([a + m, b + k]); }
+  log('A sealed section was repaired: ' + n + ' cells opened for building.', 'good'); return '';
+}
+function sealedSections() {
+  const dk = DK(), seen = new Set(), out = [];
+  for (let y = 0; y < dk.h; y++) for (let x = 0; x < dk.w; x++) {
+    if (dk.hull[gi(x, y)] !== 2 || seen.has(gi(x, y))) continue;
+    const q = [[x, y]]; let n = 0;
+    while (q.length) { const [a, b] = q.pop(); if (!inB(a, b) || dk.hull[gi(a, b)] !== 2 || seen.has(gi(a, b))) continue; seen.add(gi(a, b)); n++; for (const [m, k] of N4) q.push([a + m, b + k]); }
+    out.push({ x, y, n });
+  }
   return out;
 }
+function mass() {
+  const dk = DK(); let hull = 0, corr = 0;
+  for (let i = 0; i < dk.hull.length; i++) { if (dk.hull[i]) hull++; if (dk.corr[i]) corr++; }
+  const m = hull + S.rooms.reduce((a, r) => a + r.cells.length * 0.6, 0) + corr * 0.1;
+  return { mass: Math.round(m), fuelPerJump: Math.round(m * D.ship.fuelPerMass * 10) / 10, hull };
+}
+function connInfo(uid) { return CONN.get(uid) || null; }
+const corridorLive = (x, y) => LIVE.has(gi(x, y));
 
 /* ---------- missions ---------- */
 const MISSION_DEFS = {
@@ -313,9 +424,9 @@ function computeSuggestion() {
 }
 
 /* ---------- the daily tick ---------- */
-const okRooms = type => S.rooms.filter(r => r.type === type && r.built && r.cond >= 30);
-const okCount = type => okRooms(type).length;
-function slots(type) { return okRooms(type).reduce((a, r) => a + Math.max(1, D.room[type].staff || 1), 0); }
+const okRooms = type => S.rooms.filter(r => r.type === type && r.built && r.cond >= 30 && isLinked(r));
+const okCount = type => Math.round(okRooms(type).reduce((a, r) => a + r.size, 0) * 100) / 100;   // bigger rooms count for more
+function slots(type) { return okRooms(type).reduce((a, r) => a + Math.max(1, Math.round((D.room[type].staff || 1) * r.size)), 0); }
 /* Workers fill a room's staff slots at full strength; extra people help at 25%. */
 function shiftOutput(dutyId) {
   const d = D.duty[dutyId];
@@ -329,7 +440,7 @@ function powerStep(apply) {
   const reactors = okCount('reactor'), fueled = S.res.fuel > 0;
   const crew = reactors && fueled ? shiftOutput('reactor_shift') * 2 : 0;
   const gen = reactors && fueled ? reactors * 30 + crew : 4;
-  const use = S.rooms.filter(r => r.built && r.cond >= 30).reduce((a, r) => a + Math.max(0, -D.room[r.type].power), 0);
+  const use = S.rooms.filter(r => r.built && r.cond >= 30 && isLinked(r)).reduce((a, r) => a + Math.max(0, -D.room[r.type].power) * r.size, 0);
   const cap = okCount('power_storage') * 30;
   let battery = Math.min(S.battery || 0, cap), short = false;
   const net = gen - use;
@@ -416,7 +527,7 @@ function day() {
   const site = S.rooms.find(r => !r.built);
   if (site) {
     site.progress += (1 + out('construct') * 1.5) * pf;   // CAM's drones always help a little
-    if (site.progress >= site.w * 6) { site.built = true; S.stats.built++; say('built', { room: D.room[site.type].label }); computeSuggestion(); }
+    if (site.progress >= buildNeed(site)) { site.built = true; S.stats.built++; relink(); say('built', { room: D.room[site.type].label }); computeSuggestion(); }
   }
   // breakdowns + repair
   if (sw.breakdowns) {
@@ -482,9 +593,33 @@ function serialize() { return JSON.stringify(S); }
 function load(json) {
   S = typeof json === 'string' ? JSON.parse(json) : json;
   if (S.battery == null) { S.battery = 0; S.batteryCap = 0; }   // saves from v0.1
+  if (!S.decks) migrateToDecks();                                // saves from v0.1-v0.3
   S.version = VERSION;
-  powerStep(true);
+  relink(); powerStep(true);
   return S;
+}
+/* v0.3 and older kept rooms in one row per deck. Move them onto the new deck grid:
+   starting rooms go to their new spots, anything else is placed in the first free space that fits
+   (or refunded if nothing fits). Built state, progress and condition carry over. */
+function migrateToDecks() {
+  const old = S.rooms || []; S.rooms = []; S.decks = [startDeck()]; delete S.cols;
+  const used = new Set();
+  for (const o of old) {
+    const slot = D.ship.start.rooms.find((r, i) => r[0] === o.type && !used.has(i));
+    let cells = null;
+    if (slot) { used.add(D.ship.start.rooms.indexOf(slot)); cells = cellsOf(o.type, 'standard', 0).map(([a, b]) => [slot[1] + a, slot[2] + b]); }
+    else {
+      search: for (const rot of [0, 1]) for (let y = 0; y < DK().h; y++) for (let x = 0; x < DK().w; x++) {
+        const c = cellsOf(o.type, 'standard', rot).map(([a, b]) => [x + a, y + b]);
+        if (!fits(c) && c.every(([a, b]) => !DK().corr[gi(a, b)]) && c.some(([a, b]) => N4.some(([m, n]) => inB(a + m, b + n) && DK().corr[gi(a + m, b + n)]))) { cells = c; break search; }
+      }
+    }
+    if (!cells) { const def = D.room[o.type]; for (const k in def.cost) S.res[k] += def.cost[k]; log(def.label + " didn't fit on the new deck plan; its materials were returned.", 'info'); continue; }
+    const r = addRoom(o.type, cells, o.built, 'standard', 0, 'standard');
+    r.uid = o.uid; r.cond = o.cond; r.progress = o.built ? 0 : Math.min(buildNeed(r) - 1, (o.progress || 0));
+    relink();
+  }
+  log('The Virgin Gale was resurveyed: decks are now full floor plans you can build on.', 'cam');
 }
 function fingerprint() {
   const s = JSON.stringify(Object.assign({}, S, { lastReal: 0 }));
@@ -493,7 +628,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, expandHull, hullCost, freeSpans,
+  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),

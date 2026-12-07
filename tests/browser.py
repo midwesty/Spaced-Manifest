@@ -58,8 +58,8 @@ def steps(pg, name):
     pg.screenshot(path=f'{SHOTS}/{name}_3_ship.png', full_page=True)
     if 'Ship status' not in pg.inner_text('#main'): errors.append(f'{name}: ship status panel missing')
     if pg.evaluate('V3D.ok'):
-        if not pg.query_selector('#ship3d canvas'): errors.append(f'{name}: 3D ship view missing')
-        pg.wait_for_timeout(800); pg.locator('#ship3d').screenshot(path=f'{SHOTS}/{name}_3b_ship3d.png')
+        if not pg.query_selector('#deckhost canvas'): errors.append(f'{name}: 3D deck view missing')
+        pg.wait_for_timeout(1200); pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_3b_deck.png')
         pg.click('#viewport'); pg.wait_for_selector('#vp canvas'); pg.wait_for_timeout(800)
         pg.screenshot(path=f'{SHOTS}/{name}_3c_viewport.png'); pg.click('#sheetclose')
     else: print(name, 'WebGL not available in this browser; 2D fallback used')
@@ -67,8 +67,11 @@ def steps(pg, name):
     pg.click('[data-tab="manifest"]'); pg.click('.card.pick [data-wake]'); pg.wait_for_timeout(200)
     pg.screenshot(path=f'{SHOTS}/{name}_4_manifest.png')
     # build a med bay in the first free space
-    pg.click('[data-tab="ship"]'); pg.click('[data-free]'); pg.wait_for_selector('.sheet')
-    pg.click('[data-b="medbay"]'); pg.wait_for_timeout(200)
+    pg.click('[data-tab="ship"]'); pg.click('[data-bm="build"]'); pg.click('[data-bt="medbay"]'); pg.click('[data-bv="ward"]')
+    pg.select_option('#bpx', index=17); pg.select_option('#bpy', index=11); pg.click('#bplace'); pg.wait_for_timeout(200)
+    if not pg.evaluate("SIM.S.rooms.some(r => r.type === 'medbay')"): errors.append(f'{name}: building the med bay failed: ' + pg.inner_text('#bpanel')[-120:])
+    pg.click('[data-bm="corridor"]'); pg.click('[data-bm="hull"]'); pg.click('[data-bm="repair"]'); pg.click('[data-rep]'); pg.click('[data-bm="look"]')
+    pg.wait_for_timeout(600); pg.screenshot(path=f'{SHOTS}/{name}_3d_built.png', full_page=True)
     # captain to construction
     pg.click('[data-tab="crew"]'); pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pduty')
     pg.select_option('#pduty', 'construct'); pg.keyboard.press('Escape')
