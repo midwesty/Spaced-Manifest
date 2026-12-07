@@ -55,10 +55,32 @@ function checkHull(cells, x, y) {
   }
   return touches ? '' : 'Hull sections must attach to the existing hull.';
 }
-function connected(m) {
-  if (m.type === 'lift') return true;
-  return m.cells.some(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => inB(x + a, y + b) && G.corr[I(x + a, y + b)]));
+/* Connection: a module touching a corridor is connected (door on that wall).
+   Walk-through rooms (parks, bars, galleys, lifts) pass the connection on to any room beside them.
+   Private rooms (quarters, reactor, med bay...) only connect to a corridor or a walk-through room. */
+const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+function connInfo() {
+  const info = new Map(), byCell = new Map();
+  for (const m of G.mods) for (const [x, y] of m.cells) byCell.set(I(x, y), m);
+  const q = [];
+  for (const m of G.mods) {
+    if (m.type === 'lift') { info.set(m.uid, { via: 'lift', door: null }); q.push(m); continue; }
+    for (const [x, y] of m.cells) { const e = N4.find(([a, b]) => inB(x + a, y + b) && G.corr[I(x + a, y + b)]);
+      if (e) { info.set(m.uid, { via: 'corridor', door: [x, y, e[0], e[1]] }); q.push(m); break; } }
+  }
+  while (q.length) {
+    const m = q.shift(); if (!MOD[m.type].walkthrough) continue;
+    for (const [x, y] of m.cells) for (const [a, b] of N4) {
+      const o = byCell.get(I(x + a, y + b)); if (!o || o === m || info.has(o.uid)) continue;
+      info.set(o.uid, { via: m.uid, door: [x, y, a, b] }); q.push(o);
+    }
+  }
+  return info;
 }
+let CONN = new Map();
+function refreshConn() { CONN = connInfo(); }
+function connected(m) { return CONN.has(m.uid); }
+function viaText(m) { const c = CONN.get(m.uid); if (!c) return 'not connected'; if (c.via === 'corridor') return 'door onto a corridor'; if (c.via === 'lift') return 'lift shaft'; const o = G.mods.find(x => x.uid === c.via); return 'door through the ' + (o ? MOD[o.type].label.toLowerCase() : 'next room'); }
 function stats() {
   let hull = 0, sealed = 0; for (const v of G.hull) { if (v) hull++; if (v === 2) sealed++; }
   const modCells = G.mods.reduce((a, m) => a + m.cells.length, 0);
@@ -115,6 +137,7 @@ function props(g, m, def, cells, col) {
   }
 }
 function buildDeck() {
+  refreshConn();
   scene.remove(deck); deck = new T.Group(); scene.add(deck);
   const open = [], sealed = [], corr = [], edges = [];
   for (let y = 0; y < G.h; y++) for (let x = 0; x < G.w; x++) {
@@ -150,6 +173,8 @@ function buildDeck() {
         if (!m.cells.some(c => c[0] === x + a && c[1] === y + b)) add(g, BOX, toon(mix(col, 0xffffff, 0.25)), wx(x) + ex * CELL * 0.96, 0.45, wz(y) + ez * CELL * 0.96).scale.set(sw * CELL, 0.5, sd * CELL);
     }
     props(g, m, def, m.cells, col);
+    const ci = CONN.get(m.uid);
+    if (ci && ci.door) { const [x, y, a, b] = ci.door; const dr = add(g, BOX, glow(0xf0a63a), wx(x) + a * CELL * 0.48, 0.55, wz(y) + b * CELL * 0.48); dr.scale.set(a ? 0.12 : CELL * 0.45, 0.7, b ? 0.12 : CELL * 0.45); }
     if (!connected(m)) { const w = add(g, new T.SphereGeometry(0.3, 10, 8), glow(0xff3b2a), wx(m.cells[0][0]), 2.2, wz(m.cells[0][1])); w.userData.blink = true; }
     const lab = sprite(v.label === def.label ? def.label : def.label + ' · ' + v.label);
     lab.position.set(m.cells.reduce((a, c) => a + wx(c[0]), 0) / m.cells.length, 3.2, m.cells.reduce((a, c) => a + wz(c[1]), 0) / m.cells.length); g.add(lab);
@@ -163,7 +188,9 @@ function buildWalkers() {
   walkers.forEach(w => scene.remove(w.f)); walkers = [];
   const walk = new Set(); G.corr.forEach((v, i) => { if (v && G.hull[i] === 1) walk.add(i); });
   const targets = [];
-  for (const m of G.mods) if (connected(m)) for (const [x, y] of m.cells) { walk.add(I(x, y)); targets.push(I(x, y)); }
+  for (const m of G.mods) if (connected(m)) for (const [x, y] of m.cells) { if (MOD[m.type].walkthrough) walk.add(I(x, y)); targets.push(I(x, y)); }
+  const owner = new Map(); for (const m of G.mods) for (const [x, y] of m.cells) owner.set(I(x, y), m.uid);
+  for (const t of targets) walk.add(t);
   const nodes = [...walk]; if (nodes.length < 2) return;
   const n = Math.min(18, 4 + Math.floor(stats().beds / 3));
   const suits = [0x6e7a6a, 0xb5562b, 0x3d4a52, 0xc98a2e, 0x5b4a6e, 0x8a8f86], skins = [0xf3d3b8, 0xc98d63, 0x7c4a2d, 0xa56a43];
@@ -174,14 +201,16 @@ function buildWalkers() {
     scene.add(f);
     const start = nodes[Math.floor(Math.random() * nodes.length)];
     f.position.set(wx(start % G.w), 0, wz((start / G.w) | 0));
-    walkers.push({ f, at: start, path: [], t: 0, wait: Math.random() * 3, walk, targets: targets.length ? targets : nodes });
+    walkers.push({ f, at: start, path: [], t: 0, wait: Math.random() * 3, walk, owner, targets: targets.length ? targets : nodes });
   }
 }
 function route(w) {
   const goal = w.targets[Math.floor(Math.random() * w.targets.length)];
+  const gOwner = w.owner.get(goal), here = w.owner.get(w.at);
+  const pass = i => { const o = w.owner.get(i); if (o == null) return true; const m = G.mods.find(x => x.uid === o); return (m && MOD[m.type].walkthrough) || o === gOwner || o === here; };
   const prev = new Map([[w.at, -1]]), q = [w.at];
   while (q.length) { const c = q.shift(); if (c === goal) break; const x = c % G.w, y = (c / G.w) | 0;
-    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + a, ny = y + b; if (!inB(nx, ny)) continue; const ni = I(nx, ny); if (w.walk.has(ni) && !prev.has(ni)) { prev.set(ni, c); q.push(ni); } } }
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + a, ny = y + b; if (!inB(nx, ny)) continue; const ni = I(nx, ny); if (w.walk.has(ni) && !prev.has(ni) && pass(ni)) { prev.set(ni, c); q.push(ni); } } }
   if (!prev.has(goal)) return [];
   const p = []; for (let c = goal; c !== w.at && c !== -1; c = prev.get(c)) p.unshift(c); return p;
 }
@@ -282,7 +311,7 @@ function place() {
   const why = curCheck(); if (why) { toast(why); return; }
   const cells = curCells().map(([dx, dy]) => [UI.gx + dx, UI.gy + dy]);
   if (UI.mode === 'hull') { const p = DATA.hullPieces.find(h => h.id === UI.piece); pay(p.cost); cells.forEach(([x, y]) => G.hull[I(x, y)] = 1); toast(p.label + ' added to the hull.'); }
-  else { pay(MOD[UI.mod].cost); const m = { uid: G.uid++, type: UI.mod, variant: UI.variant, finish: UI.finish, rot: UI.rot, cells }; G.mods.push(m);
+  else { pay(MOD[UI.mod].cost); const m = { uid: G.uid++, type: UI.mod, variant: UI.variant, finish: UI.finish, rot: UI.rot, cells }; G.mods.push(m); refreshConn();
     toast(MOD[UI.mod].label + ' built' + (connected(m) ? '.' : '. It needs a corridor next to it.')); }
   save(); buildDeck(); drawGhost(); renderUI();
 }
@@ -303,6 +332,7 @@ function posControls() {
    <p class="muted" style="font-size:.85rem;margin:4px 0 0">Tap the deck to move the green outline, or use the controls. Position ${cellName(UI.gx, UI.gy)}. ${esc(curCheck() || 'Fits here.')}</p>`;
 }
 function renderUI() {
+  refreshConn();
   const st = stats();
   $('#stats').innerHTML = `<span class="chip">Metals <strong>${G.metals}</strong></span><span class="chip">Hull <strong>${st.hull}</strong> cells (${st.km} km²)</span><span class="chip">Mass <strong>${st.mass}</strong></span><span class="chip">Fuel per jump <strong>${st.fuel}</strong></span><span class="chip">Beds <strong>${st.beds}</strong></span>${st.unconnected ? `<span class="chip low">${st.unconnected} not connected</span>` : ''}${st.sealed ? `<span class="chip">${st.sealed} sealed cells</span>` : ''}`;
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === UI.mode)));
@@ -310,15 +340,16 @@ function renderUI() {
   if (UI.mode === 'look') {
     const m = UI.sel && G.mods.find(x => x.uid === UI.sel);
     h = `<h2>Look around</h2><p class="muted" style="margin:0">Drag to move, pinch or use ＋/－ to zoom, ⟲ ⟳ to turn. Tap a module to inspect it.</p>`;
-    if (m) { const def = MOD[m.type], v = def.variants.find(x => x.id === m.variant); h += `<div class="card" style="margin-top:8px;background:var(--panel2)"><h3 style="margin:0">${esc(def.label)} · ${esc(v.label)}</h3><p class="muted" style="margin:4px 0">${m.cells.length} cells · ${esc(def.holds)} · ${connected(m) ? 'connected' : '<span class="bad">not connected to a corridor</span>'}</p><button class="btn small danger" id="demo">Remove</button></div>`; }
+    if (m) { const def = MOD[m.type], v = def.variants.find(x => x.id === m.variant); h += `<div class="card" style="margin-top:8px;background:var(--panel2)"><h3 style="margin:0">${esc(def.label)} · ${esc(v.label)}</h3><p class="muted" style="margin:4px 0">${m.cells.length} cells · ${esc(def.holds)} · ${def.walkthrough ? 'walk-through room' : 'private room'} · ${connected(m) ? esc(viaText(m)) : '<span class="bad">not connected: needs a corridor or a walk-through room beside it</span>'}</p><button class="btn small danger" id="demo">Remove</button></div>`; }
   } else if (UI.mode === 'build') {
     const def = MOD[UI.mod];
-    h = `<h2>Build a module</h2><div class="pal" role="radiogroup" aria-label="Module">${DATA.modules.map(m => `<button role="radio" aria-pressed="${m.id === UI.mod}" aria-checked="${m.id === UI.mod}" data-mod="${m.id}"><strong>${esc(m.label)}</strong><br><span class="muted" style="font-size:.8rem">${m.cost.metals} metals</span></button>`).join('')}</div>
+    h = `<h2>Build a module</h2><div class="pal" role="radiogroup" aria-label="Module">${DATA.modules.map(m => `<button role="radio" aria-pressed="${m.id === UI.mod}" aria-checked="${m.id === UI.mod}" data-mod="${m.id}"><strong>${esc(m.label)}</strong><br><span class="muted" style="font-size:.8rem">${m.cost.metals} metals · ${m.walkthrough ? 'walk-through' : 'private'}</span></button>`).join('')}</div>
+     <p class="muted" style="font-size:.85rem;margin:6px 0 0">Walk-through rooms pass the connection to rooms beside them. Private rooms need a corridor or a walk-through room next door. Doors appear by themselves (amber).</p>
      <h3 style="margin-top:8px">Shape</h3><div class="pal" role="radiogroup" aria-label="Shape">${def.variants.map(v => `<button role="radio" aria-pressed="${v.id === UI.variant}" aria-checked="${v.id === UI.variant}" data-var="${v.id}">${maskHTML(v.mask, v.round)}${esc(v.label)}</button>`).join('')}</div>
      <h3 style="margin-top:8px">Finish</h3><div class="pal" role="radiogroup" aria-label="Finish">${DATA.finishes.map(f => `<button role="radio" aria-pressed="${f.id === UI.finish}" aria-checked="${f.id === UI.finish}" data-fin="${f.id}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;background:${f.tint || def.color};border:1px solid #000"></span>${esc(f.label)}</button>`).join('')}</div>
      ${posControls()}`;
   } else if (UI.mode === 'corridor') {
-    h = `<h2>Corridors</h2><p style="margin:0">Drag across the deck to lay corridor (1 metal per cell). Start on an existing corridor to erase instead. Modules must touch a corridor to be connected; crew walk along them.</p>`;
+    h = `<h2>Corridors</h2><p style="margin:0">Drag across the deck to lay corridor (1 metal per cell). Start on an existing corridor to erase instead. Every room needs a way in: a corridor beside it, or a walk-through room (park, bar, galley, lift) that is itself connected. Crew walk corridors and cut through walk-through rooms, never through private ones.</p>`;
   } else if (UI.mode === 'hull') {
     h = `<h2>Grow the hull</h2><p class="muted" style="margin:0 0 6px">Pieces must attach to the existing hull. A bigger ship holds more, but costs more fuel every jump.</p>
      <div class="pal" role="radiogroup" aria-label="Hull piece">${DATA.hullPieces.map(p => `<button role="radio" aria-pressed="${p.id === UI.piece}" aria-checked="${p.id === UI.piece}" data-piece="${p.id}">${maskHTML(p.mask)}${esc(p.label)}<br><span class="muted" style="font-size:.8rem">${p.cost.metals} metals</span></button>`).join('')}</div>${posControls()}`;
@@ -339,7 +370,7 @@ function renderUI() {
     $('#rot').onclick = () => { UI.rot = (UI.rot + 1) % 4; drawGhost(); renderUI(); $('#rot').focus(); }; $('#place').onclick = () => { place(); $('#place') && $('#place').focus(); };
     $('#px').onchange = e => { UI.gx = +e.target.value; drawGhost(); renderUI(); $('#px').focus(); }; $('#py').onchange = e => { UI.gy = +e.target.value; drawGhost(); renderUI(); $('#py').focus(); }; }
   if ($('#demo')) $('#demo').onclick = () => demolish(UI.sel);
-  $('#list').innerHTML = G.mods.length ? `<ul style="padding-left:18px;margin:0">${G.mods.map(m => { const d = MOD[m.type], v = d.variants.find(x => x.id === m.variant); return `<li style="margin:4px 0">${esc(d.label)} · ${esc(v.label)} at ${cellName(m.cells[0][0], m.cells[0][1])}${connected(m) ? '' : ' <span class="bad">(not connected)</span>'} <button class="btn small" data-rm="${m.uid}" aria-label="Remove ${esc(d.label)}">Remove</button></li>`; }).join('')}</ul>` : '<p class="muted" style="margin:0">Nothing built yet. Try Build.</p>';
+  $('#list').innerHTML = G.mods.length ? `<ul style="padding-left:18px;margin:0">${G.mods.map(m => { const d = MOD[m.type], v = d.variants.find(x => x.id === m.variant); return `<li style="margin:4px 0">${esc(d.label)} · ${esc(v.label)} at ${cellName(m.cells[0][0], m.cells[0][1])}${connected(m) ? ' <span class="muted">(' + esc(viaText(m)) + ')</span>' : ' <span class="bad">(not connected)</span>'} <button class="btn small" data-rm="${m.uid}" aria-label="Remove ${esc(d.label)}">Remove</button></li>`; }).join('')}</ul>` : '<p class="muted" style="margin:0">Nothing built yet. Try Build.</p>';
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => demolish(+b.dataset.rm));
 }
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { UI.mode = b.dataset.mode; UI.rot = 0; drawGhost(); renderUI(); });
@@ -356,5 +387,5 @@ let last = performance.now();
   const blink = Math.sin(now / 160) > 0; deck.traverse(o => { if (o.userData.blink) o.visible = blink; });
   R.render(scene, cam);
 })(last);
-window.DECK = { G: () => G, stats, place, UI, buildDeck, renderUI };
+window.DECK = { G: () => G, stats, place, UI, buildDeck, renderUI, viaText: uid => viaText(G.mods.find(m => m.uid === uid)) };
 })();

@@ -75,7 +75,7 @@ Portrait is the main way to play on a phone. Landscape is supported, with slimme
 - The 3D side cutaway undersold the scale. The Virgin Gale becomes a stack of decks, each a large floor plan (about 10 m per cell) seen from an angled diorama view, like a city builder inside a ship.
 - Views: ship overview (decks as layers) → deck plan (main view; pan, pinch, turn) → module close-up (the existing dollhouse view) → walking the ship (later).
 - Building: snap-in modules only for now (no zone painting yet). Every module has shape variants (squares, L, U, courtyard, round domes and plazas, long promenades) and finishes (standard, rust and brass, olive, ivory and amber) so ships look unique.
-- Corridors are laid by the player; modules must touch one to be connected. Crew walk them. Lifts link decks.
+- Corridors are laid by the player. Walk-through rooms (parks, bars, galleys, lifts) pass the connection to rooms beside them; private rooms need a corridor or a walk-through room next door. Doors are placed automatically. Crew walk corridors and walk-through rooms. Lifts link decks. Explicit door placement may come later as an option.
 - Hull grows from pieces (straight, wide bay, corner, nose wedge, strip) that attach to the existing hull; no fully freeform shapes. The ship starts with a generic hull plus sealed sections to repair.
 - A bigger ship has more mass and burns more fuel per jump.
 - Later: zone painting, service reach (schools, parks, bars), upgrades and adjacency as radius effects, multiple decks.

@@ -1,5 +1,11 @@
 # Build log
 
+## Deck prototype update — rooms connect through each other (Dec 6, 2026)
+- Walk-through rooms (parks, bars, galleys, lifts) pass the connection to any room beside them. Private rooms (quarters, reactor, med bay, school, farms, workshop) connect only to a corridor or a walk-through room.
+- Doors appear by themselves as amber markers on the wall each room uses to get in.
+- Crew walk corridors and cut through walk-through rooms, but only enter a private room when it's where they're going.
+- Inspecting a room says how it's connected (door onto a corridor, or through the park, and so on). The build palette marks each room walk-through or private.
+
 ## Deck prototype (Dec 6, 2026) — proto/deck.html
 - One deck as an angled, cel-shaded diorama: pan by dragging, pinch or ＋/－ to zoom, ⟲ ⟳ to turn in 90° steps, ◎ to re-center.
 - Tools: Look (inspect, remove), Build (10 module types, 26 shape variants, 4 finishes, rotate, place), Corridor (drag to lay or erase), Hull (5 hull pieces that must attach), Repair (open sealed sections).
