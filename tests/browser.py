@@ -143,7 +143,7 @@ def steps(pg, name):
     pg.click('[data-ext]'); pg.wait_for_timeout(400)
     if pg.evaluate('V3D.ok'):
         pg.click('#dhome'); pg.click('#zin'); pg.wait_for_timeout(200); pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_3h_docked.png')
-    pg.click('[data-tab="missions"]'); pg.click('[data-mt="salvage"]')
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.click('[data-mt="salvage"]')
     if pg.locator('[data-mc]').count() < 1: errors.append(f'{name}: no craft picker on salvage')
     pg.click('[data-mt="orbital_scan"]')
     pg.click('[data-tab="ship"]'); pg.click('[data-dk="0"]')
@@ -167,8 +167,17 @@ def steps(pg, name):
     admin(pg, 'week'); admin(pg, 'week')
     pg.click('[data-tab="crew"]'); pg.wait_for_timeout(200)
     pg.screenshot(path=f'{SHOTS}/{name}_5_crew.png', full_page=True); no_overflow(pg, name, 'crew')
+    # the star map
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_selector('#starmap')
+    no_overflow(pg, name, 'map')
+    sysl = pg.eval_on_selector_all('[data-sysl]', 'els => els.map(e => e.dataset.sysl)')
+    pg.click(f'[data-sysl="{sysl[1]}"]')
+    if pg.locator('#setcourse').count() != 1: errors.append(f'{name}: no Set course button on another system')
+    pg.screenshot(path=f'{SHOTS}/{name}_5b_map.png', full_page=True)
+    pg.click(f'[data-sysl="{sysl[0]}"]')
+    if pg.locator('[data-scan]').count() < 1: errors.append(f'{name}: no Scan buttons in the home system')
     # mission: orbital scan with the captain + someone else
-    pg.click('[data-tab="missions"]')
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]')
     ids = pg.eval_on_selector_all('[data-tm]', 'els => els.map(e => e.dataset.tm)')
     for tid in ids[:1]:
         pg.locator(f'[data-tm="{tid}"]').check(); pg.wait_for_timeout(100)

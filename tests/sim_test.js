@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); return s; }
@@ -34,7 +34,7 @@ function script(SIM, seed, days) {
   SIM.assign(heir.id, 'train', 'leadership');
   // a scan mission with the captain along
   const team = ['CAPT'];
-  ok(SIM.launch('orbital_scan', team, { supplies: false }) === '', 'launch scan');
+  ok(SIM.launch('orbital_scan', team, { supplies: false, target: SIM.S.map.systems[0].planets.find(p => p.scan === 0).id }) === '', 'launch scan');
   ok(SIM.S.acting === heir.id, 'heir takes the bridge while captain is away');
   SIM.advance(1440 * days);
   return S;
@@ -446,6 +446,33 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.upgradeRoom(hy.uid) === '' && hy.up === 3, 'on to Mk III');
   const js = SIM.serialize(); SIM.load(js);
   ok(SIM.S.rooms.find(r => r.uid === hy.uid).up === 3, 'upgrades in progress survive save and load');
+}
+
+// ---- 17. v0.12: the star map and travel ----
+{
+  const SIM = freshSim(); SIM.newGame(61);
+  SIM.createCaptain({ first: 'Map', last: 'Test', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
+  const M = SIM.S.map;
+  ok(M.systems.length >= 9 && M.here === 'landfall' && M.systems[0].planets.some(p => p.name === 'Amber'), 'a cluster around Landfall, with Amber the gas giant');
+  ok(M.systems.every((a, i) => M.systems.every((b, j) => i === j || SIM.lyBetween(a, b) >= 12.9)), 'systems are spread out');
+  const again = freshSim(); again.newGame(61);
+  ok(JSON.stringify(again.S.map) === JSON.stringify(M), 'same seed, same cluster');
+  const other = freshSim(); other.newGame(62);
+  ok(JSON.stringify(other.S.map.systems.slice(1)) !== JSON.stringify(M.systems.slice(1)), 'another seed, another cluster');
+  { const r0 = again.S.rng; again.genCluster(); ok(again.S.rng === r0, 'making the map does not disturb the game\'s own dice'); }
+  ok(true, 'making the map does not disturb the game\'s own dice');
+  const near = M.systems.slice(1).sort((a, b) => SIM.lyBetween(M.systems[0], a) - SIM.lyBetween(M.systems[0], b))[0];
+  const t = SIM.tripFor(near.id);
+  ok(t.days > 0 && t.fuel > 0, 'a crossing takes days and fuel (' + t.ly + ' ly, ' + t.days + ' days, ' + t.fuel + ' fuel)');
+  SIM.S.res.fuel = 0; ok(SIM.canTravel(near.id).length > 0, 'no fuel, no crossing');
+  SIM.S.res.fuel = 500;
+  ok(SIM.chartLevel(near) >= 1, 'the nearest star is within sensor range');
+  ok(SIM.travel(near.id) === '' && SIM.S.map.trip, 'the ship sets out');
+  ok(SIM.canLaunch('orbital_scan', [SIM.S.captain], { target: 'x' }).length > 0, 'no missions between stars');
+  SIM.advance(Math.ceil(t.days + 1) * SIM.DAY);
+  ok(SIM.S.map.here === near.id && !SIM.S.map.trip && SIM.chartLevel(near) === 2, 'arrived, and the system is charted');
+  const json = SIM.serialize(); SIM.load(json);
+  ok(SIM.S.map.here === near.id, 'the map survives save and load');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

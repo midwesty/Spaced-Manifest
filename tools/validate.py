@@ -161,6 +161,14 @@ for r in ug['never']:
     if r not in room_ids: err.append(f'upgrades: {r} is not a room')
 if len({o['id'] for o in ug['overlays']}) != len(ug['overlays']): err.append('upgrades: duplicate overlay id')
 
+# the cluster
+cl = J('cluster.json'); pl = J('planets.json'); biomes = {b['id'] for b in pl['biomes']}; stars = {t['id'] for t in cl['starTypes']}
+for b in cl['biomeWeights']:
+    if b not in biomes: err.append(f'cluster: biome weight for unknown biome {b}')
+for p in cl['home']['planets']:
+    if p['biome'] not in biomes: err.append(f"cluster: home planet {p['name']} has unknown biome")
+if cl['home']['star'] not in stars: err.append('cluster: home star type unknown')
+
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)

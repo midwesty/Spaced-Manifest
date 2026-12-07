@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.11.0';
+const VERSION = '0.12.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -26,6 +26,7 @@ function setData(d) {
   for (const t in d.hullParts.throughHull) { if (t[0] === '_') continue; const th = d.hullParts.throughHull[t]; D.through[t] = th; D.part[th.id] = { id: th.id, label: th.label, shape: th.shape, faces: [], cost: {}, mass: 0, drag: 1, power: 0, stats: {}, note: 'Part of the ' + D.room[t].label + '. It moves with the room.', through: t }; }
   D.craft = d.craft; D.ccls = idx(d.craft.classes); D.cmod = idx(d.craft.modules); D.ctpl = idx(d.craft.templates);
   D.up = d.upgrades;
+  D.cluster = d.cluster; D.biome = idx(d.planets.biomes); D.star = idx(d.cluster.starTypes);
 }
 
 /* ---------- new game ---------- */
@@ -39,7 +40,7 @@ function newGame(seed) {
     flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true } },
     suggestion: null, lastReal: 0,
   };
-  S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; UNDO.length = 0;
+  S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; S.map = genCluster(); UNDO.length = 0;
   for (const [type, x, y] of D.ship.start.rooms) addRoom(type, cellsOf(type, 'standard', 0).map(([a, b]) => [x + a, y + b]), true, 'standard', 0, 'standard');
   relink(); powerStep(true);
   for (const p of D.manifest.sleepers) {
@@ -634,6 +635,66 @@ function upgradeRoom(uid) {
   const r = S.rooms.find(q => q.uid === uid); pay(upgradeCost(r)); r.up = (r.mk || 1) + 1; r.upProg = 0;
   log('Upgrade work started on the ' + D.room[r.type].label + ' (to ' + D.up.tiers[r.up - 1].label + '). It keeps working meanwhile.', 'info'); return '';
 }
+/* ---------- the star map: the first cluster, generated from the seed ---------- */
+function genCluster() {
+  const C = D.cluster; let st = (S.seed ^ 0x9e3779b9) >>> 0;
+  const r = () => { st = (st + 0x6D2B79F5) | 0; let t = Math.imul(st ^ st >>> 15, 1 | st); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = (w) => { const tot = Object.values(w).reduce((a, b) => a + b, 0); let x = r() * tot; for (const k in w) { x -= w[k]; if (x <= 0) return k; } return Object.keys(w)[0]; };
+  const used = new Set([C.home.name]);
+  const name = () => { for (let i = 0; i < 50; i++) { const n = C.names.start[Math.floor(r() * C.names.start.length)] + C.names.end[Math.floor(r() * C.names.end.length)]; if (!used.has(n)) { used.add(n); return n; } } return 'System ' + used.size; };
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+  const traits = (biome) => { const T = C.biomeTraits[biome] || {}, P = { gravity: ['low', 'normal', 'high'], atmosphere: ['none', 'thin', 'breathable', 'toxic', 'dense'] };
+    return { gravity: T.gravity || P.gravity[Math.floor(r() * 3)], atmosphere: T.atmosphere || (biome === 'temperate' ? 'breathable' : P.atmosphere[[0, 1, 3, 4][Math.floor(r() * 4)]]) }; };
+  const home = C.home, systems = [{ id: home.id, name: home.name, star: home.star, x: home.at[0], y: home.at[1], known: 2,
+    planets: home.planets.map((p, i) => Object.assign({ id: home.id + '_' + i, name: p.name, biome: p.biome, size: p.size, scan: 0, note: p.note || '' }, traits(p.biome))) }];
+  let tries = 0;
+  while (systems.length < C.systems && tries++ < 2000) {
+    const x = 6 + r() * (C.size[0] - 12), y = 6 + r() * (C.size[1] - 12);
+    if (systems.some(q => Math.hypot(q.x - x, q.y - y) < C.minGap)) continue;
+    const star = pick(Object.fromEntries(C.starTypes.map(t => [t.id, t.weight]))), sd = D.star[star], nm = name();
+    const n = sd.planets[0] + Math.floor(r() * (sd.planets[1] - sd.planets[0] + 1)), id = 'sys' + systems.length;
+    const planets = []; for (let i = 0; i < n; i++) { const b = pick(C.biomeWeights); planets.push(Object.assign({ id: id + '_' + i, name: nm + ' ' + ROMAN[i], biome: b, size: ['small', 'medium', 'large'][Math.floor(r() * 3)], scan: 0, note: '' }, traits(b))); }
+    systems.push({ id, name: nm, star, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, known: 0, planets });
+  }
+  const m = { systems, here: home.id, trip: null, visited: [home.id] };
+  return m;
+}
+const sysOf = id => S.map.systems.find(q => q.id === id);
+const here = () => sysOf(S.map.here);
+const lyBetween = (a, b) => Math.round(Math.hypot(a.x - b.x, a.y - b.y) * 10) / 10;
+function sensorRange() { return D.cluster.travel.sensorRange + shipStats().val.sensors * D.cluster.travel.sensorPerPoint; }
+function chartLevel(sys) {   // 0 uncharted, 1 star seen by sensors, 2 visited
+  if (S.map.visited.includes(sys.id)) return 2;
+  const h = here(); return h && lyBetween(h, sys) <= sensorRange() ? 1 : 0;
+}
+function tripFor(id) {
+  const to = sysOf(id), from = here(); if (!to || !from) return null;
+  const T = D.cluster.travel, st = shipStats().val, ly = lyBetween(from, to);
+  return { ly, days: Math.round(ly * T.daysPerLY * T.speedRef / Math.max(1, st.speed) * 10) / 10, fuel: Math.ceil(st.fuel * ly / T.fuelLY) };
+}
+function canTravel(id) {
+  if (S.map.trip) return 'The ship is already under way.';
+  if (id === S.map.here) return 'You are here.';
+  const t = tripFor(id); if (!t) return 'Unknown destination.';
+  if (S.missions.some(m => !m.done)) return 'A team is still out. The ship will not leave without them.';
+  if (S.fleet.some(c => c.status === 'away')) return 'A craft is still out.';
+  if (S.res.fuel < t.fuel) return 'Not enough fuel: this crossing needs ' + t.fuel + ' (you have ' + Math.floor(S.res.fuel) + ').';
+  return '';
+}
+function travel(id) {
+  const why = canTravel(id); if (why) return why;
+  const t = tripFor(id); S.res.fuel -= t.fuel;
+  S.map.trip = { from: S.map.here, to: id, start: S.t, end: S.t + Math.round(t.days * DAY), ly: t.ly };
+  log('The Virgin Gale is under way to ' + sysOf(id).name + ': ' + t.ly + ' light-years, about ' + t.days + ' days. ' + t.fuel + ' fuel burned for the crossing.', 'info');
+  return '';
+}
+function arrive() {
+  const tr = S.map.trip, to = sysOf(tr.to); S.map.here = tr.to; S.map.trip = null;
+  const first = !S.map.visited.includes(to.id); if (first) S.map.visited.push(to.id);
+  to.known = 2;
+  log('Arrived at ' + to.name + ' (' + D.star[to.star].label.toLowerCase() + '). ' + (to.planets.length ? to.planets.length + ' world' + (to.planets.length > 1 ? 's' : '') + ' in orbit' + (first ? ', none scanned yet.' : '.') : 'No worlds, only debris.'), 'good');
+}
+function planetById(id) { for (const sy of S.map.systems) { const p = sy.planets.find(q => q.id === id); if (p) return p; } return null; }
 function partPower() { let make = 0, use = 0; for (const p of (S.parts || [])) { const w = D.part[p.part].power; if (w > 0) make += w; else use -= w; } return { make, use }; }
 function setPaint(main, trim) {
   if (main && D.hp.paint.main.some(c => c.id === main)) S.paint.main = main;
@@ -685,7 +746,7 @@ const corridorLive = (x, y, d) => !!(LIVE[d || 0] && LIVE[d || 0].has(gi(x, y)))
 
 /* ---------- missions ---------- */
 const MISSION_DEFS = {
-  orbital_scan: { base: 70, days: 0.5, needs: 'bridge', fuel: 0, show: true },
+  orbital_scan: { base: 70, days: 0.5, needs: 'bridge', fuel: 0, show: true, target: 'planet' },
   salvage: { base: 40, days: 1.5, needs: 'hangar', craft: true, fuel: 5, show: true },
 };
 function missionAvailable(type) { const m = MISSION_DEFS[type]; if (!m) return false; return m.craft ? S.fleet.some(c => craftReady(c) === '') : hasRoom(m.needs); }
@@ -715,6 +776,8 @@ function canLaunch(type, team, prep) {
   if (md.craft) { const cr = prep && prep.craft && S.fleet.find(c => c.id === prep.craft); if (!cr) return 'Pick a craft.'; const w = craftReady(cr); if (w) return w; if (craftStats(cr).seats < team.length) return 'The ' + cr.name + ' only has ' + craftStats(cr).seats + ' seats.'; if (S.res.fuel < missionFuel(type, prep)) return 'Not enough fuel.'; }
   if (team.length < def.minTeam || team.length > def.maxTeam) return 'Team size ' + def.minTeam + '–' + def.maxTeam + '.';
   if (team.some(id => !P(id) || P(id).state !== 'active')) return 'Everyone on the team must be on their feet.';
+  if (S.map && S.map.trip) return 'The ship is between stars. Missions wait until it arrives.';
+  if (md.target === 'planet') { const pl = prep && prep.target && here().planets.find(q => q.id === prep.target); if (!pl) return 'Pick a world in this system to scan.'; if (pl.scan >= 1) return pl.name + ' is already scanned.'; }
   if (S.res.fuel < md.fuel) return 'Not enough fuel.';
   if (prep && prep.supplies && (S.res.food < 4 || S.res.parts < 4)) return 'Supplies cost 4 food and 4 parts.';
   if (team.length === working().length) return 'Someone has to stay aboard.';
@@ -755,6 +818,8 @@ function resolveMission(m) {
     for (const k in g) { const v = Math.round(g[k] * mult * haul); if (v) { S.res[k] += v; got.push('+' + v + ' ' + k); } }
   } else {
     const v = Math.round(ri(5, 10) * mult); if (v) { S.res.research += v; got.push('+' + v + ' research'); }
+    const pl = m.prep && m.prep.target && planetById(m.prep.target);
+    if (pl && mult) { pl.scan = Math.max(pl.scan, 1); got.push(pl.name + ' is a ' + D.biome[pl.biome].label.toLowerCase() + ' (' + pl.gravity + ' gravity, ' + pl.atmosphere + ' air, ' + D.biome[pl.biome].exposure + ' exposure)'); }
     if (mult) S.trust = clamp(S.trust + 1, 0, 100);
   }
   let note = '';
@@ -990,6 +1055,7 @@ function advance(minutes) {
     const before = Math.floor(S.t / DAY);
     S.t += step; left -= step;
     for (const m of S.missions) if (!m.done && S.t >= m.end) resolveMission(m);
+    if (S.map && S.map.trip && S.t >= S.map.trip.end) arrive();
     if (Math.floor(S.t / DAY) > before) day();
   }
   S.missions = S.missions.filter(m => !m.done || S.t - m.end < DAY * 3);
@@ -1022,6 +1088,7 @@ function load(json) {
   if (!S.fleet) { S.fleet = [];   // v0.9: a ship that already has a hangar finds a shuttle in it
     const hg = S.rooms.find(r => r.type === 'hangar' && r.built);
     if (hg) { const c = newCraft('courier'); c.built = true; c.status = 'docked'; c.berth = hg.uid; S.fleet.push(c); log('CAM: Inventory turned up a working shuttle in the hangar. I have named it the ' + c.name + '.', 'cam'); } }
+  if (!S.map) S.map = genCluster();   // v0.11: the star map
   UNDO.length = 0;
   S.version = VERSION;
   syncShafts(); relink(); powerStep(true);
@@ -1057,7 +1124,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),

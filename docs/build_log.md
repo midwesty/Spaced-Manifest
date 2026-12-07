@@ -6,6 +6,13 @@
 
 
 
+
+## v0.12.0 — the star map and travel (Dec 7, 2026)
+- **The first cluster** (data/cluster.json): about 11 systems generated from the game's seed around the hand-made home system, **Landfall** (a yellow star with four worlds, including **Amber**, the ringed gas giant from the opening). Six kinds of star, each with its own shape and color on the map. Planets roll biome, size, gravity and air from the existing planet data. The map uses its own random stream, so it never changes the rest of the game's dice.
+- **Space tab** (was Missions): Star map and Missions. The map shows your sensor range (better sensors see farther; stars beyond it are "uncharted"), your position, the selected course, and the ship moving along it. Every system is also in a list, nearest first.
+- **Travel:** pick a system and Set course. Days come from distance and the ship's cruise speed; fuel from the ship's fuel per jump and distance. The Gale won't leave with a team or craft still out, and missions wait while it's between stars. Arriving charts the system and lists its worlds.
+- **Orbital scans** now target a world in the current system and reveal its biome, gravity, air and exposure. Scan buttons sit right on the world list.
+
 ## v0.11.0 — room upgrades and overlays (Dec 7, 2026)
 - **Upgrades Mk I → II → III** (data/upgrades.json): open a room → Upgrades. Mk II makes ×1.3 with one more staff place; Mk III ×1.6 with two. Power use and heat rise a little (×1.15, ×1.3). Costs the room's price (Mk II) or double (Mk III), takes build-days like construction (people on Construction speed it up), one upgrade at a time, and the room keeps working meanwhile. Upgrades also boost what a room adds to ship stats. Lifts, memorials and airlocks have none.
 - **Overlays** on every deck: Access, Condition, Staffing, Power, Heat, Upgrades. Rooms are tinted and their labels spell out the value; the rooms list shows it too with a color chip, so color is never the only signal. Works in the flat plan as well.

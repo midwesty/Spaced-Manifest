@@ -1,0 +1,48 @@
+{
+  "_note": "The first star cluster. Generated from the game's seed (its own random stream, so the rest of the game is unchanged) around a hand-made home system. Positions are in light-years on a 100 x 70 chart. IDs never change.",
+  "size": [100, 70],
+  "systems": 11,
+  "minGap": 13,
+  "starTypes": [
+    { "id": "red", "label": "Red dwarf", "hex": "#d9472b", "shape": "circle", "planets": [1, 3], "weight": 4, "about": "Small, cool, long-lived. Close-in worlds bake on one side." },
+    { "id": "yellow", "label": "Yellow star", "hex": "#f0c04a", "shape": "star", "planets": [2, 5], "weight": 3, "about": "Steady and warm. The best odds of a world people could stand on." },
+    { "id": "white", "label": "White star", "hex": "#e8e2d2", "shape": "diamond", "planets": [1, 4], "weight": 2, "about": "Hot and bright. Harsh light, strange chemistry." },
+    { "id": "blue", "label": "Blue giant", "hex": "#7ab8ff", "shape": "burst", "planets": [0, 3], "weight": 1, "about": "Huge and violent. Radiation storms are common." },
+    { "id": "binary", "label": "Binary pair", "hex": "#f0a63a", "shape": "double", "planets": [1, 4], "weight": 1, "about": "Two stars circling each other. Odd orbits, odd seasons." },
+    { "id": "remnant", "label": "Dead star", "hex": "#9a8aaa", "shape": "ring", "planets": [0, 2], "weight": 1, "about": "The ember of a star that burned out. Wrecks and relics drift here." }
+  ],
+  "biomeWeights": { "lava": 2, "spore_jungle": 2, "iron_desert": 3, "ocean": 2, "ice": 3, "acid": 2, "storm": 2, "airless": 4, "crystal": 1, "infested": 1, "gas_giant": 3, "temperate": 1 },
+  "biomeTraits": {
+    "gas_giant": { "gravity": "high", "atmosphere": "dense" },
+    "airless": { "atmosphere": "none" },
+    "temperate": { "atmosphere": "breathable", "gravity": "normal" },
+    "acid": { "atmosphere": "toxic" },
+    "storm": { "atmosphere": "dense" },
+    "ice": { "atmosphere": "thin" },
+    "lava": { "atmosphere": "toxic" }
+  },
+  "names": {
+    "start": ["Ash", "Bel", "Cor", "Dra", "Ev", "Fen", "Gal", "Har", "Isk", "Jor", "Kel", "Lum", "Mor", "Nar", "Ost", "Pell", "Quor", "Rho", "Sel", "Tor", "Ul", "Ves", "Wyr", "Zan"],
+    "end": ["ane", "ith", "ora", "eth", "ion", "us", "ar", "ell", "ix", "oth", "a", "en", "ira", "ade", "um", "ost"]
+  },
+  "home": {
+    "id": "landfall",
+    "name": "Landfall",
+    "star": "yellow",
+    "at": [22, 38],
+    "planets": [
+      { "name": "Landfall I", "biome": "lava", "size": "small" },
+      { "name": "Amber", "biome": "gas_giant", "size": "large", "note": "The ringed giant you woke up beside." },
+      { "name": "Landfall III", "biome": "ice", "size": "medium" },
+      { "name": "Landfall IV", "biome": "iron_desert", "size": "medium" }
+    ]
+  },
+  "travel": {
+    "_note": "Days = distance x daysPerLY x speedRef / the ship's cruise speed. Fuel = the ship's fuel per jump x distance / fuelLY. The Gale won't leave while a team or craft is out.",
+    "daysPerLY": 1.2,
+    "speedRef": 16,
+    "fuelLY": 15,
+    "sensorRange": 25,
+    "sensorPerPoint": 0.6
+  }
+}
