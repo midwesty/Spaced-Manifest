@@ -40,7 +40,6 @@ function checkModule(cells, x, y) {
     if (!inB(cx, cy)) return 'Off the edge of the deck.';
     if (G.hull[I(cx, cy)] === 0) return 'Outside the hull. Add a hull section first.';
     if (G.hull[I(cx, cy)] === 2) return 'That area is sealed. Repair it first.';
-    if (G.corr[I(cx, cy)]) return 'A corridor is in the way.';
     if (occAt(cx, cy)) return 'Another module is in the way.';
   }
   return '';
@@ -267,7 +266,7 @@ $('#zin').onclick = () => { C.dist = Math.max(18, C.dist * 0.8); }; $('#zout').o
 $('#home').onclick = () => { C.tx = 0; C.tz = 0; C.dist = 52; };
 
 /* ---------- tools ---------- */
-const UI = { mode: 'look', mod: 'quarters', variant: 'block', finish: 'standard', rot: 0, gx: 12, gy: 7, piece: 'straight', sel: null, paintAdd: true };
+const UI = { corrErase: false, mode: 'look', mod: 'quarters', variant: 'block', finish: 'standard', rot: 0, gx: 12, gy: 7, piece: 'straight', sel: null, paintAdd: true };
 function curCells() { if (UI.mode === 'hull') { const p = DATA.hullPieces.find(h => h.id === UI.piece); return maskCells(p.mask, UI.rot); }
   const v = MOD[UI.mod].variants.find(x => x.id === UI.variant) || MOD[UI.mod].variants[0]; return maskCells(v.mask, v.round ? 0 : UI.rot); }
 function curCheck() {
@@ -284,7 +283,7 @@ function drawGhost() {
 function tap(cx, cy) {
   const c = cellAt(cx, cy); if (!c) return;
   const [x, y] = c;
-  if (UI.mode === 'look') { const m = occAt(x, y); UI.sel = m ? m.uid : null; renderUI(); if (m) live(MOD[m.type].label + ' selected.'); return; }
+  if (UI.mode === 'look') { const m = occAt(x, y); UI.sel = m ? m.uid : null; renderUI(); if (m) live(MOD[m.type].label + ' selected.'); else if (G.corr[I(x, y)]) toast('Corridor. To remove it, use Corridor → Erase, or build a room over it.'); return; }
   if (UI.mode === 'build' || UI.mode === 'hull') {
     const cells = curCells(), w = Math.max(...cells.map(p => p[0])) + 1, h = Math.max(...cells.map(p => p[1])) + 1;
     UI.gx = Math.max(0, Math.min(G.w - w, x - Math.floor(w / 2))); UI.gy = Math.max(0, Math.min(G.h - h, y - Math.floor(h / 2)));
@@ -294,7 +293,7 @@ function tap(cx, cy) {
 }
 function paintAt(cx, cy, first) {
   const c = cellAt(cx, cy); if (!c) return; const i = I(c[0], c[1]);
-  if (first) UI.paintAdd = !G.corr[i];
+  UI.paintAdd = !UI.corrErase;
   if (UI.paintAdd) { if (G.hull[i] !== 1 || G.corr[i] || occAt(c[0], c[1]) || G.metals < DATA.corridorCost.metals) return; G.corr[i] = 1; G.metals -= DATA.corridorCost.metals; }
   else if (G.corr[i]) { G.corr[i] = 0; G.metals += DATA.corridorCost.metals; }
   buildDeck();
@@ -311,7 +310,10 @@ function place() {
   const why = curCheck(); if (why) { toast(why); return; }
   const cells = curCells().map(([dx, dy]) => [UI.gx + dx, UI.gy + dy]);
   if (UI.mode === 'hull') { const p = DATA.hullPieces.find(h => h.id === UI.piece); pay(p.cost); cells.forEach(([x, y]) => G.hull[I(x, y)] = 1); toast(p.label + ' added to the hull.'); }
-  else { pay(MOD[UI.mod].cost); const m = { uid: G.uid++, type: UI.mod, variant: UI.variant, finish: UI.finish, rot: UI.rot, cells }; G.mods.push(m); refreshConn();
+  else { pay(MOD[UI.mod].cost);
+    let removed = 0; for (const [x, y] of cells) if (G.corr[I(x, y)]) { G.corr[I(x, y)] = 0; G.metals += DATA.corridorCost.metals; removed++; }
+    if (removed) live(removed + ' corridor cells cleared under the new room.');
+    const m = { uid: G.uid++, type: UI.mod, variant: UI.variant, finish: UI.finish, rot: UI.rot, cells }; G.mods.push(m); refreshConn();
     toast(MOD[UI.mod].label + ' built' + (connected(m) ? '.' : '. It needs a corridor next to it.')); }
   save(); buildDeck(); drawGhost(); renderUI();
 }
@@ -349,7 +351,9 @@ function renderUI() {
      <h3 style="margin-top:8px">Finish</h3><div class="pal" role="radiogroup" aria-label="Finish">${DATA.finishes.map(f => `<button role="radio" aria-pressed="${f.id === UI.finish}" aria-checked="${f.id === UI.finish}" data-fin="${f.id}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;background:${f.tint || def.color};border:1px solid #000"></span>${esc(f.label)}</button>`).join('')}</div>
      ${posControls()}`;
   } else if (UI.mode === 'corridor') {
-    h = `<h2>Corridors</h2><p style="margin:0">Drag across the deck to lay corridor (1 metal per cell). Start on an existing corridor to erase instead. Every room needs a way in: a corridor beside it, or a walk-through room (park, bar, galley, lift) that is itself connected. Crew walk corridors and cut through walk-through rooms, never through private ones.</p>`;
+    h = `<h2>Corridors</h2><div class="row" role="radiogroup" aria-label="Corridor tool" style="margin-bottom:8px"><button class="btn" role="radio" data-ce="0" aria-checked="${!UI.corrErase}" aria-pressed="${!UI.corrErase}">Lay corridor</button><button class="btn" role="radio" data-ce="1" aria-checked="${UI.corrErase}" aria-pressed="${UI.corrErase}">Erase corridor</button></div>
+     <p style="margin:0">${UI.corrErase ? 'Tap or drag over corridor to remove it (you get the metal back).' : 'Tap or drag across the deck to lay corridor (1 metal per cell).'} Rooms can also be built right over corridor; it's cleared automatically. Every room needs a way in: a corridor beside it, or a walk-through room (park, bar, galley, lift) that is itself connected. Crew walk corridors and cut through walk-through rooms, never through private ones.</p>
+     <div class="row" style="margin-top:8px"><button class="btn small" id="clearDead">Remove corridor that leads nowhere</button><button class="btn small danger" id="clearAll">Remove all corridor</button></div>`;
   } else if (UI.mode === 'hull') {
     h = `<h2>Grow the hull</h2><p class="muted" style="margin:0 0 6px">Pieces must attach to the existing hull. A bigger ship holds more, but costs more fuel every jump.</p>
      <div class="pal" role="radiogroup" aria-label="Hull piece">${DATA.hullPieces.map(p => `<button role="radio" aria-pressed="${p.id === UI.piece}" aria-checked="${p.id === UI.piece}" data-piece="${p.id}">${maskHTML(p.mask)}${esc(p.label)}<br><span class="muted" style="font-size:.8rem">${p.cost.metals} metals</span></button>`).join('')}</div>${posControls()}`;
@@ -364,12 +368,19 @@ function renderUI() {
   P.querySelectorAll('[data-var]').forEach(b => b.onclick = () => { UI.variant = b.dataset.var; drawGhost(); renderUI(); P.querySelector(`[data-var="${UI.variant}"]`).focus(); });
   P.querySelectorAll('[data-fin]').forEach(b => b.onclick = () => { UI.finish = b.dataset.fin; renderUI(); P.querySelector(`[data-fin="${UI.finish}"]`).focus(); });
   P.querySelectorAll('[data-piece]').forEach(b => b.onclick = () => { UI.piece = b.dataset.piece; drawGhost(); renderUI(); P.querySelector(`[data-piece="${UI.piece}"]`).focus(); });
+  P.querySelectorAll('[data-ce]').forEach(b => b.onclick = () => { UI.corrErase = b.dataset.ce === '1'; renderUI(); P.querySelector(`[data-ce="${b.dataset.ce}"]`).focus(); });
   P.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { const [x, y] = b.dataset.rep.split(',').map(Number); repairAt(x, y); });
   const nudge = (dx, dy, id) => { UI.gx = Math.max(0, Math.min(G.w - 1, UI.gx + dx)); UI.gy = Math.max(0, Math.min(G.h - 1, UI.gy + dy)); drawGhost(); renderUI(); $(id).focus(); };
   if ($('#nl')) { $('#nl').onclick = () => nudge(-1, 0, '#nl'); $('#nr').onclick = () => nudge(1, 0, '#nr'); $('#nu').onclick = () => nudge(0, -1, '#nu'); $('#nd').onclick = () => nudge(0, 1, '#nd');
     $('#rot').onclick = () => { UI.rot = (UI.rot + 1) % 4; drawGhost(); renderUI(); $('#rot').focus(); }; $('#place').onclick = () => { place(); $('#place') && $('#place').focus(); };
     $('#px').onchange = e => { UI.gx = +e.target.value; drawGhost(); renderUI(); $('#px').focus(); }; $('#py').onchange = e => { UI.gy = +e.target.value; drawGhost(); renderUI(); $('#py').focus(); }; }
   if ($('#demo')) $('#demo').onclick = () => demolish(UI.sel);
+  if ($('#clearAll')) $('#clearAll').onclick = () => { let n = 0; G.corr.forEach((v, i) => { if (v) { G.corr[i] = 0; n++; } }); G.metals += n * DATA.corridorCost.metals; save(); buildDeck(); renderUI(); toast(n + ' corridor cells removed.'); };
+  if ($('#clearDead')) $('#clearDead').onclick = () => {
+    const near = new Set(); for (const m of G.mods) for (const [x, y] of m.cells) for (const [a, b] of N4) if (inB(x + a, y + b)) near.add(I(x + a, y + b));
+    const keep = new Set(), q = [...near].filter(i => G.corr[i]); q.forEach(i => keep.add(i));
+    while (q.length) { const c = q.pop(), x = c % G.w, y = (c / G.w) | 0; for (const [a, b] of N4) { const n = I(x + a, y + b); if (inB(x + a, y + b) && G.corr[n] && !keep.has(n)) { keep.add(n); q.push(n); } } }
+    let n = 0; G.corr.forEach((v, i) => { if (v && !keep.has(i)) { G.corr[i] = 0; n++; } }); G.metals += n * DATA.corridorCost.metals; save(); buildDeck(); renderUI(); toast(n ? n + ' unused corridor cells removed.' : 'Every corridor leads to a room.'); };
   $('#list').innerHTML = G.mods.length ? `<ul style="padding-left:18px;margin:0">${G.mods.map(m => { const d = MOD[m.type], v = d.variants.find(x => x.id === m.variant); return `<li style="margin:4px 0">${esc(d.label)} · ${esc(v.label)} at ${cellName(m.cells[0][0], m.cells[0][1])}${connected(m) ? ' <span class="muted">(' + esc(viaText(m)) + ')</span>' : ' <span class="bad">(not connected)</span>'} <button class="btn small" data-rm="${m.uid}" aria-label="Remove ${esc(d.label)}">Remove</button></li>`; }).join('')}</ul>` : '<p class="muted" style="margin:0">Nothing built yet. Try Build.</p>';
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => demolish(+b.dataset.rm));
 }

@@ -1,5 +1,11 @@
 # Build log
 
+## Deck prototype update — corridor editing (Dec 7, 2026)
+- Mat couldn't remove the starting corridor or build over it. Erasing only worked by starting a drag on corridor, which nothing explained.
+- Corridor tool now has explicit Lay corridor / Erase corridor buttons, plus "Remove corridor that leads nowhere" and "Remove all corridor".
+- Rooms can be built over corridor; the corridor under them is cleared and refunded.
+- Tapping a corridor in Look mode explains how to remove it.
+
 ## Deck prototype update — rooms connect through each other (Dec 6, 2026)
 - Walk-through rooms (parks, bars, galleys, lifts) pass the connection to any room beside them. Private rooms (quarters, reactor, med bay, school, farms, workshop) connect only to a corridor or a walk-through room.
 - Doors appear by themselves as amber markers on the wall each room uses to get in.
