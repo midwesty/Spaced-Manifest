@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.7.0';
+const VERSION = '0.8.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -21,7 +21,7 @@ const r1 = v => Math.round(v * 10) / 10;
 
 function setData(d) {
   D = d;
-  D.mods = d.ship.modules; D.hs = d.shipStats; D.room = idx(d.rooms); D.skill = idx(d.skills); D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
+  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
 }
 
 /* ---------- new game ---------- */
@@ -35,7 +35,7 @@ function newGame(seed) {
     flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true } },
     suggestion: null, lastReal: 0,
   };
-  S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0 }; UNDO.length = 0;
+  S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; UNDO.length = 0;
   for (const [type, x, y] of D.ship.start.rooms) addRoom(type, cellsOf(type, 'standard', 0).map(([a, b]) => [x + a, y + b]), true, 'standard', 0, 'standard');
   relink(); powerStep(true);
   for (const p of D.manifest.sleepers) {
@@ -89,7 +89,7 @@ const buildNeed = r => r.cells.length * 3;
    up and down. A room works when it touches that network. */
 const CORE = ['bridge', 'cryo_bay', 'ai_core'];
 let CONN = new Map(), LIVE = [];
-function relink() { SSC = null; relinkCore(); checkWindows(); }
+function relink() { SSC = null; relinkCore(); checkWindows(); checkParts(); }
 function relinkCore() {
   const ND = S.decks.length, info = new Map(), by = S.decks.map(() => new Map());
   for (const r of S.rooms) for (const [x, y] of r.cells) by[r.deck || 0].set(gi(x, y), r);
@@ -317,7 +317,7 @@ function addDeck() {
 function mass() {
   let hull = 0, corr = 0;
   for (const dk of S.decks) for (let i = 0; i < dk.hull.length; i++) { if (dk.hull[i]) hull++; if (dk.corr[i]) corr++; }
-  const m = hull + S.rooms.reduce((a, r) => a + r.cells.length * 0.6, 0) + corr * 0.1;
+  const m = hull + S.rooms.reduce((a, r) => a + r.cells.length * 0.6, 0) + corr * 0.1 + (S.parts || []).reduce((a, p) => a + D.part[p.part].mass, 0);
   return { mass: Math.round(m), fuelPerJump: Math.round(m * D.ship.fuelPerMass * 10) / 10, hull };
 }
 /* Lift shafts: placed once, a stop appears on every deck where the spot is open (free). */
@@ -368,13 +368,13 @@ function repaint(uid, finish) {
 /* Undo for ship edits: snapshots of the layout and materials, cleared when a new game day starts. */
 const UNDO = [];
 function snapshot(label) {
-  UNDO.push({ label, day: Math.floor(S.t / DAY), json: JSON.stringify({ decks: S.decks, rooms: S.rooms, shafts: S.shafts || [], windows: S.windows || [], stowed: S.stowed, res: S.res, uid: S.uid }) });
+  UNDO.push({ label, day: Math.floor(S.t / DAY), json: JSON.stringify({ decks: S.decks, rooms: S.rooms, shafts: S.shafts || [], windows: S.windows || [], stowed: S.stowed, parts: S.parts || [], paint: S.paint, res: S.res, uid: S.uid }) });
   if (UNDO.length > 15) UNDO.shift();
 }
 function undo(silent) {
   while (UNDO.length && UNDO[UNDO.length - 1].day !== Math.floor(S.t / DAY)) UNDO.pop();
   const u = UNDO.pop(); if (!u) return 'Nothing to undo today.';
-  const o = JSON.parse(u.json); S.decks = o.decks; S.rooms = o.rooms; S.shafts = o.shafts; S.windows = o.windows || []; S.stowed = o.stowed || { window: 0 }; S.res = o.res; S.uid = o.uid;
+  const o = JSON.parse(u.json); S.decks = o.decks; S.rooms = o.rooms; S.shafts = o.shafts; S.windows = o.windows || []; S.stowed = o.stowed || { window: 0, parts: {} }; S.parts = o.parts || []; S.paint = o.paint || S.paint; S.res = o.res; S.uid = o.uid;
   relink(); if (!silent) log('Undone: ' + u.label + '.', 'info'); return '';
 }
 const undoCount = () => UNDO.filter(u => u.day === Math.floor(S.t / DAY)).length;
@@ -401,6 +401,7 @@ function canWindow(x, y, side, d) {
   const [a, b] = SIDES[side], o = inB(x + a, y + b) ? roomAt(x + a, y + b, d) : null;
   if (o === r) return 'That is the middle of the room, not a wall. Pick an edge cell and the wall that faces out.';
   if ((S.windows || []).some(w => w.deck === d && ((w.x === x && w.y === y && w.side === side) || (w.x === x + a && w.y === y + b && SIDES[w.side][0] === -a && SIDES[w.side][1] === -b)))) return 'There is already a window there.';
+  if (windowFacing(x, y, side, d) === 'outside' && (S.parts || []).some(p => p.deck === d && p.x === x && p.y === y && p.face === side)) return 'A hull part is mounted on the outside of that wall.';
   return (S.stowed && S.stowed.window > 0) ? '' : afford(D.hs.windows.cost);
 }
 function addWindow(x, y, side, d) {
@@ -427,10 +428,75 @@ function checkWindows() {
 }
 const windowsOf = uid => (S.windows || []).filter(w => w.room === uid);
 
+/* ---------- hull parts: mounted on any outer face of the hull ---------- */
+const deckAtLevel = L => S.decks.findIndex(k => (k.level || 0) === L);
+function faceOpen(d, x, y, face) {
+  if (!inB(x, y) || !DK(d).hull[gi(x, y)]) return false;
+  if (SIDES[face]) { const [a, b] = SIDES[face]; return !inB(x + a, y + b) || !DK(d).hull[gi(x + a, y + b)]; }
+  const o = deckAtLevel((DK(d).level || 0) + (face === 'top' ? 1 : -1));
+  return o < 0 || !DK(o).hull[gi(x, y)];
+}
+const partAt = (d, x, y, face, skip) => (S.parts || []).find(p => p !== skip && p.deck === d && p.x === x && p.y === y && p.face === face);
+const windowOn = (d, x, y, face) => SIDES[face] && (S.windows || []).some(w => w.deck === d && w.x === x && w.y === y && w.side === face && windowFacing(x, y, face, d) === 'outside');
+function canMount(id, d, x, y, face) {
+  const c = D.part[id]; if (!c) return 'No such part.';
+  if (!c.faces.includes(face)) return c.label + ' only fits on the ' + c.faces.map(f => D.hp.faces[f]).join(', ') + '.';
+  if (!inB(x, y) || !DK(d).hull[gi(x, y)]) return 'No hull there.';
+  if (!faceOpen(d, x, y, face)) return 'That face is inside the ship, not on the outside.';
+  if (partAt(d, x, y, face)) return 'Another part is mounted there.';
+  if (windowOn(d, x, y, face)) return 'There is a window there.';
+  return (S.stowed.parts[id] || 0) > 0 ? '' : afford(c.cost);
+}
+function mount(id, d, x, y, face) {
+  const why = canMount(id, d, x, y, face); if (why) return why;
+  if ((S.stowed.parts[id] || 0) > 0) S.stowed.parts[id]--; else pay(D.part[id].cost);
+  S.parts.push({ id: S.uid++, part: id, deck: d, x, y, face }); SSC = null; return '';
+}
+function unmount(uid) {
+  const p = (S.parts || []).find(q => q.id === uid); if (!p) return 'No such part.';
+  S.parts = S.parts.filter(q => q !== p); S.stowed.parts[p.part] = (S.stowed.parts[p.part] || 0) + 1; SSC = null; return '';
+}
+/* Flex rule: when the hull grows over a part, it slides outward to the new edge on the same line (or up/down to the new top/bottom).
+   If it can't fit there, it is stowed (free to mount again). Nothing is destroyed. */
+function checkParts(dry) {
+  if (!S.parts) return { moved: 0, stowed: 0 };
+  let moved = 0, stowed = 0; const keep = [];
+  for (const p0 of S.parts) {
+    const p = dry ? Object.assign({}, p0) : p0;
+    if (faceOpen(p.deck, p.x, p.y, p.face)) { keep.push(p0); continue; }
+    if (!inB(p.x, p.y) || !DK(p.deck).hull[gi(p.x, p.y)]) { stowed++; if (!dry) S.stowed.parts[p.part] = (S.stowed.parts[p.part] || 0) + 1; continue; }
+    if (SIDES[p.face]) { const [a, b] = SIDES[p.face]; while (inB(p.x + a, p.y + b) && DK(p.deck).hull[gi(p.x + a, p.y + b)]) { p.x += a; p.y += b; } }
+    else { const step = p.face === 'top' ? 1 : -1; let d = p.deck; while (true) { const o = deckAtLevel((DK(d).level || 0) + step); if (o < 0 || !DK(o).hull[gi(p.x, p.y)]) break; d = o; } p.deck = d; }
+    if (partAt(p.deck, p.x, p.y, p.face, p0) || windowOn(p.deck, p.x, p.y, p.face) || keep.some(k => k.deck === p.deck && k.x === p.x && k.y === p.y && k.face === p.face)) { stowed++; if (!dry) S.stowed.parts[p.part] = (S.stowed.parts[p.part] || 0) + 1; continue; }
+    moved++; keep.push(p0);
+  }
+  if (!dry) { S.parts = keep; if (moved || stowed) log('The hull changed shape: ' + (moved ? moved + ' hull part' + (moved > 1 ? 's' : '') + ' shifted outward' : '') + (moved && stowed ? ', ' : '') + (stowed ? stowed + ' stowed (free to mount again)' : '') + '.', 'info'); }
+  return { moved, stowed };
+}
+/* What a hull change would do to mounted parts, without doing it. */
+function previewHull(id, x, y, rot, d) {
+  const why = canAddHull(id, x, y, rot, d); if (why) return null;
+  const snap = JSON.stringify(DK(d).hull), p = D.ship.hullPieces.find(h => h.id === id);
+  for (const [a, b] of maskCells(p.mask, rot)) if (inB(x + a, y + b) && !DK(d).hull[gi(x + a, y + b)]) DK(d).hull[gi(x + a, y + b)] = 1;
+  const r = checkParts(true); DK(d).hull = JSON.parse(snap); return r;
+}
+function partPower() { let make = 0, use = 0; for (const p of (S.parts || [])) { const w = D.part[p.part].power; if (w > 0) make += w; else use -= w; } return { make, use }; }
+function setPaint(main, trim) {
+  if (main && D.hp.paint.main.some(c => c.id === main)) S.paint.main = main;
+  if (trim && D.hp.paint.trim.some(c => c.id === trim)) S.paint.trim = trim;
+  return '';
+}
+function renameShip(name) { name = String(name || '').trim().slice(0, 40); if (!name) return 'The ship needs a name.'; S.shipName = name; log('The ship is now called ' + name + '.', 'info'); return ''; }
+/* A default name for a new, captured or found craft: the first unused name in that kind's pool. */
+function nameFor(kind) {
+  const used = new Set([S.shipName, ...((S.fleet || []).map(f => f.name))]), pool = D.names.pools[kind] || D.names.pools.shuttle;
+  const free = pool.filter(n => !used.has(n)); return free.length ? free[Math.floor(rand() * free.length)] : pool[0] + ' ' + (used.size + 1);
+}
+
 /* ---------- the ship's stat block ---------- */
 let SSC = null;   // cached stats; cleared by relink and each day
 function shipStats() {
-  const key = S.cfg.switches.heat + '|' + awake().length + '|' + (S.windows || []).length + '|' + S.rooms.length;
+  const key = S.cfg.switches.heat + '|' + awake().length + '|' + (S.windows || []).length + '|' + S.rooms.length + '|' + (S.parts || []).length;
   if (SSC && SSC.key === key && SSC.S === S) return SSC.v;
   const v0 = statsNow(); SSC = { key, S, v: v0 }; return v0;
 }
@@ -441,6 +507,8 @@ function statsNow() {
     const c = H.rooms[r.type]; if (!c || !r.built || r.cond < 30 || !isLinked(r)) continue;
     for (const k in c) v[k] = (v[k] || 0) + c[k] * r.size;
   }
+  let drag = 0;
+  for (const p of (S.parts || [])) { const c = D.part[p.part]; drag += c.drag; for (const k in c.stats) v[k] = (v[k] || 0) + c.stats[k]; }
   let win = { outside: 0, inside: 0 };
   for (const w of (S.windows || [])) win[windowFacing(w.x, w.y, w.side, w.deck)]++;
   v.view += win.outside * H.windows.outsideView + win.inside * H.windows.insideView;
@@ -453,7 +521,7 @@ function statsNow() {
   const pct = shed > 0 ? made / shed : 2, on = S.cfg.switches.heat !== false;
   const factor = !on || pct <= 1 ? 1 : Math.max(H.heat.slowestOutput, 1 - (pct - 1));
   const r1 = n => Math.round(n * 10) / 10;
-  const val = { speed: r1(v.thrust / Math.max(1, ms.mass) * H.speedFactor), thrust: v.thrust, mass: ms.mass, fuel: ms.fuelPerJump, streamlining: nd ? Math.round(sl / nd * 100) : 0,
+  const val = { speed: r1(v.thrust / Math.max(1, ms.mass) * H.speedFactor), thrust: v.thrust, mass: ms.mass, fuel: ms.fuelPerJump, streamlining: nd ? Math.max(0, Math.min(100, Math.round(sl / nd * 100 - drag))) : 0,
     shields: r1(v.shields), armor: r1(v.armor), defense: r1(v.defense), sensors: r1(v.sensors), cargo: Math.round(v.cargo), docking: Math.floor(v.docking), view: r1(v.view) };
   return { val, list: H.stats.map(s => ({ id: s.id, label: s.label, note: s.note, value: val[s.id] })),
     heat: { made: r1(made), shed: r1(shed), pct: Math.round(pct * 100), hot: on && pct > 1, factor: Math.round(factor * 100) / 100, on }, windows: win };
@@ -615,8 +683,8 @@ function shiftOutput(dutyId) {
 function powerStep(apply) {
   const reactors = okCount('reactor'), fueled = S.res.fuel > 0;
   const crew = reactors && fueled ? shiftOutput('reactor_shift') * 2 : 0;
-  const gen = reactors && fueled ? reactors * 30 + crew : 4;
-  const use = S.rooms.filter(r => r.built && r.cond >= 30 && isLinked(r)).reduce((a, r) => a + Math.max(0, -D.room[r.type].power) * r.size, 0);
+  const pp = partPower(), gen = (reactors && fueled ? reactors * 30 + crew : 4) + pp.make;
+  const use = S.rooms.filter(r => r.built && r.cond >= 30 && isLinked(r)).reduce((a, r) => a + Math.max(0, -D.room[r.type].power) * r.size, 0) + pp.use;
   const cap = okCount('power_storage') * 30;
   let battery = Math.min(S.battery || 0, cap), short = false;
   const net = gen - use;
@@ -637,6 +705,7 @@ function flows() {
   const byType = {};
   for (const r of S.rooms) if (r.built && r.cond >= 30 && D.room[r.type].power < 0) byType[r.type] = (byType[r.type] || 0) + D.room[r.type].power;
   for (const t in byType) add('power', D.room[t].label, byType[t]);
+  { const pp = partPower(); add('power', 'Solar wings', pp.make); add('power', 'Hull parts (shields, sensors, turrets)', -pp.use); }
   if (reactors && fueled) add('fuel', 'Reactor burn', -reactors * (out('refuel_reactor') > 0 ? 0.4 : 0.6));
   const hydro = okCount('hydroponics');
   if (hydro) { add('food', 'Hydroponics' + (hydro > 1 ? ' ×' + hydro : '') + ' (automatic)', hydro * 1.5 * pf); add('food', 'Crop crew', (out('tend_crops') * 1.1 + out('harvest_crops') * 0.5) * pf); }
@@ -778,6 +847,7 @@ function load(json) {
   if (!S.shafts) { S.shafts = []; for (const r of S.rooms.filter(q => q.type === 'lift')) { let sh = S.shafts.find(s => s.x === r.cells[0][0] && s.y === r.cells[0][1]); if (!sh) { sh = { id: S.uid++, x: r.cells[0][0], y: r.cells[0][1], from: r.deck || 0 }; S.shafts.push(sh); } r.shaft = sh.id; } }  // v0.5
   if (!S.windows) { S.windows = []; S.stowed = { window: 0 }; S.cfg.switches.heat = true; }  // v0.6
   if (S.decks.some(k => k.level === undefined)) setLevels();
+  if (!S.parts) { S.parts = []; S.stowed.parts = S.stowed.parts || {}; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = S.shipName || D.names.start; }  // v0.7
   UNDO.length = 0;
   S.version = VERSION;
   syncShafts(); relink(); powerStep(true);
@@ -813,7 +883,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),

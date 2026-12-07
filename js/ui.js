@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
 let D, S;
@@ -312,15 +312,56 @@ function pickSide(x, y, d) {
   return ok.find(k => SIM.windowFacing(x, y, k, d) === 'outside') || ok[0] || null;
 }
 function windowName(w) { const r = SIM.roomAt(w.x, w.y, w.deck); return (r ? D.room[r.type].label : 'Room') + ', ' + cellName(w.x, w.y) + ', ' + SIDE_NAME[w.side] + ' wall, ' + (SIM.windowFacing(w.x, w.y, w.side, w.deck) === 'outside' ? 'looks out into space' : 'looks into the next space'); }
+function XB() { const b = B(); if (!b.x) b.x = { mode: 'look', part: 'engine', deck: 0, gx: 0, gy: 0, face: 'w' }; return b.x; }
+const FACE_NAME = f => D.hullParts.faces[f] || f;
+function partSummary(c) {
+  const bits = Object.entries(c.stats).map(([k, v]) => (v > 0 ? '+' : '') + v + ' ' + (k === 'cool' ? 'cooling' : k));
+  if (c.drag) bits.push((c.drag < 0 ? '+' + (-c.drag) : '−' + c.drag) + ' streamlining');
+  if (c.power) bits.push((c.power > 0 ? '+' : '') + c.power + ' power');
+  if (c.mass) bits.push('+' + c.mass + ' mass');
+  return bits.join(', ') || 'looks only';
+}
+function partWhere(p) { return deckName(p.deck) + ', ' + cellName(p.x, p.y) + ', ' + FACE_NAME(p.face); }
+function findSpot(id) {
+  const c = D.hullParts.parts.find(q => q.id === id), x = XB();
+  for (const d of SIM.deckOrder()) for (const f of c.faces) for (let yy = 0; yy < S.decks[d].h; yy++) for (let xx = 0; xx < S.decks[d].w; xx++) if (!SIM.canMount(id, d, xx, yy, f)) { x.deck = d; x.gx = xx; x.gy = yy; x.face = f; return true; }
+  return false;
+}
 function exteriorPanel() {
+  const x = XB();
+  if (x.mode === 'parts') {
+    const c = D.hullParts.parts.find(q => q.id === x.part); if (!c.faces.includes(x.face)) x.face = c.faces[0];
+    const why = SIM.canMount(x.part, x.deck, x.gx, x.gy, x.face), dk = S.decks[0];
+    const sel = (id, label, opts, val) => `<label class="field" style="flex:1;min-width:84px"><span>${label}</span><select id="${id}">${opts.map(([v, t]) => `<option value="${v}"${String(v) === String(val) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+    return `<h3 style="margin:0 0 6px">Hull parts</h3>
+     <p class="muted" style="margin:0 0 6px;font-size:.88rem">Pick a part, then tap the hull, or choose the spot below, or use "Find a spot". The stern is the back of the ship, the nose is the front. Parts that get covered when the hull grows slide outward; if they can't, they're stowed and mounting them again is free.</p>
+     <div class="pal" role="radiogroup" aria-label="Part">${D.hullParts.parts.map(q => { const st = (S.stowed.parts || {})[q.id] || 0; return `<button role="radio" aria-checked="${q.id === x.part}" aria-pressed="${q.id === x.part}" data-xp="${q.id}"><strong>${esc(q.label)}</strong><br><span class="muted" style="font-size:.78rem">${st ? st + ' stowed, free' : Object.entries(q.cost).map(([k, v]) => v + ' ' + k).join(', ') || 'free'}</span></button>`; }).join('')}</div>
+     <p style="font-size:.88rem;margin:6px 0"><strong>${esc(c.label)}:</strong> ${esc(partSummary(c))}. ${esc(c.note)} Fits on: ${c.faces.map(FACE_NAME).join(', ')}.</p>
+     <div class="row" style="gap:6px">${sel('xd', 'Deck', SIM.deckOrder().map(i => [i, deckName(i)]), x.deck)}${sel('xf', 'Face', c.faces.map(f => [f, FACE_NAME(f)]), x.face)}</div>
+     <div class="row" style="gap:6px;flex-wrap:nowrap">${sel('xx', 'Column', Array.from({ length: dk.w }, (_, i) => [i, cellName(i, 0).replace(/\d+$/, '')]), x.gx)}${sel('xy', 'Row', Array.from({ length: dk.h }, (_, i) => [i, String(i + 1)]), x.gy)}</div>
+     <div class="row"><button class="btn small" id="xfind">Find a spot</button><button class="btn primary" id="xmount">Mount here</button></div>
+     <p class="${why ? 'warn' : 'ok'}" style="font-size:.88rem;margin:4px 0 0" aria-live="polite">${esc(deckName(x.deck))}, ${cellName(x.gx, x.gy)}, ${esc(FACE_NAME(x.face))}: ${esc(why || 'Fits here.')}</p>
+     ${S.parts.length ? `<h4 style="margin:10px 0 4px">Mounted (${S.parts.length})</h4><ul class="plain">${S.parts.map(p => `<li>${esc(D.hullParts.parts.find(q => q.id === p.part).label)} <span class="muted">${esc(partWhere(p))}</span> <button class="btn small" data-xun="${p.id}">Take off</button></li>`).join('')}</ul>` : ''}`;
+  }
+  if (x.mode === 'paint') {
+    const sw = (k, attr) => D.hullParts.paint[k].map(c => `<button role="radio" aria-checked="${S.paint[k] === c.id}" aria-pressed="${S.paint[k] === c.id}" data-${attr}="${c.id}"><span class="swatch" style="background:${c.hex}" aria-hidden="true"></span>${esc(c.label)}</button>`).join('');
+    return `<h3 style="margin:0 0 6px">Paint and name</h3>
+     <h4 style="margin:4px 0">Hull color</h4><div class="pal" role="radiogroup" aria-label="Hull color">${sw('main', 'pm')}</div>
+     <h4 style="margin:8px 0 4px">Trim color <span class="muted" style="font-weight:400;font-size:.8rem">(stripes, fins, name)</span></h4><div class="pal" role="radiogroup" aria-label="Trim color">${sw('trim', 'pt')}</div>
+     <h4 style="margin:8px 0 4px">Ship's name</h4><div class="row"><label class="field" style="flex:1"><span class="sr-only">Ship's name</span><input id="xname" maxlength="40" value="${esc(S.shipName)}"></label><button class="btn small" id="xrename">Rename</button></div>
+     <p class="muted" style="font-size:.85rem;margin:4px 0 0">The name is painted on the side until you mount a Name plate part; then it goes wherever you put the plates.</p>`;
+  }
+  return lookExterior();
+}
+function lookExterior() {
   const st = SIM.shipStats(), h = st.heat;
   return `<h3 style="margin:0 0 4px">${esc(S.shipName || 'The Virgin Gale')} from outside</h3>
-   <p class="muted" style="margin:0 0 8px;font-size:.88rem">The hull is made from your decks: grow a deck and the outside grows with it. Lit panes are windows that face space. Hull parts (engines, fins, shield emitters, armor, guns, sensor dishes, radiators) come in the next update.</p>
+   <p class="muted" style="margin:0 0 8px;font-size:.88rem">The hull is made from your decks: grow a deck and the outside grows with it. Lit panes are windows that face space. Use Parts to mount engines, fins, armor and more; Paint to change colors and the name. Tap a mounted part to see it.</p>
    <h4 style="margin:6px 0 4px">Ship stats</h4>
    <dl class="statlist">${st.list.map(x => `<div><dt>${esc(x.label)}</dt><dd><strong>${x.value}</strong> <span class="muted">${esc(x.note)}</span></dd></div>`).join('')}</dl>
    <h4 style="margin:10px 0 4px">Heat</h4>
    <p style="margin:0;font-size:.9rem" class="${h.hot ? 'bad' : h.pct > 85 ? 'warn' : 'ok'}">${!h.on ? 'Heat is switched off (Menu → switches).' : h.hot ? '▲ Running hot: ' + h.pct + '%. Every room works at ' + Math.round(h.factor * 100) + '% and morale suffers.' : '● ' + h.pct + '% of what the hull can shed. ' + (h.pct > 85 ? 'Close to the limit.' : 'Fine.')}</p>
-   <p class="muted" style="margin:2px 0 0;font-size:.85rem">Made ${h.made} (reactors, workshops, fabricators, people). Shed ${h.shed} (every hull cell radiates a little; a water reservoir sinks 6, aquaculture 2). Radiators will come with hull parts.</p>
+   <p class="muted" style="margin:2px 0 0;font-size:.85rem">Made ${h.made} (reactors, workshops, fabricators, people). Shed ${h.shed} (every hull cell radiates a little; a water reservoir sinks 6, aquaculture 2). Radiators on the hull shed 5 each.</p>
    <h4 style="margin:10px 0 4px">Windows</h4>
    <p style="margin:0;font-size:.9rem">${st.windows.outside} facing space · ${st.windows.inside} inside${S.stowed && S.stowed.window ? ' · ' + S.stowed.window + ' stowed (free to place again)' : ''}. Add them from any deck with the Windows tool.</p>`;
 }
@@ -393,18 +434,46 @@ function viewExterior(m, rail, st) {
    <div class="deckwrap" id="deckhost">${use3d ? '' : '<p class="muted" style="padding:12px">The 3D exterior is off (flat mode). Everything about the hull is listed below.</p>'}<div class="float-ctl" role="group" aria-label="Camera">
      ${use3d ? '<button id="rotL" aria-label="Turn view left">⟲</button><button id="rotR" aria-label="Turn view right">⟳</button><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="dhome" aria-label="Center the view">◎</button>' : ''}</div></div>
    <p class="legend">${use3d ? 'Drag to turn the ship, ＋/－ to zoom.' : ''} The picture shows only what's listed below.</p>
+   <div class="modes" role="group" aria-label="Exterior tool">${[['look', 'Look'], ['parts', 'Parts'], ['paint', 'Paint']].map(([k, l]) => `<button data-xm="${k}" aria-pressed="${XB().mode === k}">${l}</button>`).join('')}</div>
+   <div class="row" style="justify-content:flex-end;margin:-2px 0 6px"><button class="btn small" id="bundo"${SIM.undoCount() ? '' : ' aria-disabled="true"'}>↶ Undo${SIM.undoCount() ? ' (' + SIM.undoCount() + ')' : ''}</button></div>
    <section class="card" id="xpanel">${exteriorPanel()}</section>`;
-  wireRail(m);
+  wireRail(m); wireExterior();
+  $('#bundo').onclick = () => { const e = SIM.undo(); if (e) return toast(e); AUDIO.play('click'); renderAll(); focusSel('#bundo'); };
+  m.querySelectorAll('[data-xm]').forEach(x => x.onclick = () => { XB().mode = x.dataset.xm; AUDIO.play('click'); renderMain(); focusSel(`[data-xm="${XB().mode}"]`); });
   m.querySelectorAll('[data-dk]').forEach(x => x.onclick = () => { b.view = 'deck'; b.deck = +x.dataset.dk; AUDIO.play('click'); renderMain(); focusSel(`[data-dk="${b.deck}"]`); announce(deckName(b.deck) + ' selected.'); });
   const ad = m.querySelector('[data-adddeck]'); if (ad) ad.onclick = () => { SIM.snapshot('add a deck'); const e = SIM.addDeck(); if (e) return toast(e); AUDIO.play('build'); renderAll(); toast('New deck added. The hull grew to fit it.'); };
   if (use3d) {
     const host = $('#deckhost');
-    if (!UI.hull) UI.hull = V3D.hullView(host, SIM); else UI.hull.attach(host);
+    if (!UI.hull) UI.hull = V3D.hullView(host, SIM, { onTap: hullTap }); else UI.hull.attach(host);
     if (!UI.hull) return;
-    host.insertBefore(UI.hull.canvas, host.firstChild); UI.hull.update(S);
+    host.insertBefore(UI.hull.canvas, host.firstChild); UI.hull.update(S, D, xGhost());
     $('#rotL').onclick = () => UI.hull.turn(-1); $('#rotR').onclick = () => UI.hull.turn(1);
     $('#zin').onclick = () => UI.hull.zoom(0.8); $('#zout').onclick = () => UI.hull.zoom(1.25); $('#dhome').onclick = () => UI.hull.home();
   }
+}
+function xGhost() { const x = XB(); return x.mode === 'parts' ? { deck: x.deck, x: x.gx, y: x.gy, face: x.face, bad: !!SIM.canMount(x.part, x.deck, x.gx, x.gy, x.face) } : null; }
+function refreshX(sel) { const p = $('#xpanel'); if (!p) return; p.innerHTML = exteriorPanel(); wireExterior(); if (UI.hull) UI.hull.update(S, D, xGhost()); if (sel) focusSel(sel); }
+function hullTap(t) {
+  if (t.part) { const p = S.parts.find(q => q.id === t.part); if (!p) return; const c = D.hullParts.parts.find(q => q.id === p.part);
+    return openSheet(`<h2>${esc(c.label)}</h2><p class="muted">${esc(partWhere(p))}</p><p>${esc(partSummary(c))}.</p><p>${esc(c.note)}</p><div class="row"><button class="btn small danger" id="xoff">Take off (stowed, free to mount again)</button></div>`,
+      sh => { sh.querySelector('#xoff').onclick = () => { SIM.snapshot('take off ' + c.label.toLowerCase()); SIM.unmount(p.id); closeSheet(); toast(c.label + ' stowed.'); renderAll(); }; }); }
+  const x = XB(); if (x.mode !== 'parts') { x.mode = 'parts'; }
+  x.deck = t.deck; x.gx = t.x; x.gy = t.y;
+  const c = D.hullParts.parts.find(q => q.id === x.part); x.face = t.face;
+  if (!c.faces.includes(t.face)) toast(c.label + ' only fits on the ' + c.faces.map(FACE_NAME).join(', ') + '.');
+  if (!$('#xpanel') || !$('[data-xm="parts"][aria-pressed="true"]')) renderMain(); else refreshX();
+}
+function wireExterior() {
+  const P = $('#xpanel'); if (!P) return; const x = XB();
+  P.querySelectorAll('[data-xp]').forEach(b => b.onclick = () => { x.part = b.dataset.xp; const c = D.hullParts.parts.find(q => q.id === x.part); if (!c.faces.includes(x.face) || SIM.canMount(x.part, x.deck, x.gx, x.gy, x.face)) findSpot(x.part); refreshX(`[data-xp="${x.part}"]`); });
+  const on = (id, f) => { const e = P.querySelector(id); if (e) e.onchange = () => { f(e.value); refreshX(id); }; };
+  on('#xd', v => x.deck = +v); on('#xf', v => x.face = v); on('#xx', v => x.gx = +v); on('#xy', v => x.gy = +v);
+  const fd = P.querySelector('#xfind'); if (fd) fd.onclick = () => { if (!findSpot(x.part)) toast('No open spot for that part right now.'); refreshX('#xfind'); };
+  const mt = P.querySelector('#xmount'); if (mt) mt.onclick = () => { SIM.snapshot('mount ' + x.part); const e = SIM.mount(x.part, x.deck, x.gx, x.gy, x.face); if (e) { SIM.undo(true); toast(e); return; } AUDIO.play('build'); toast('Mounted.'); renderAll(); focusSel('#xmount'); };
+  P.querySelectorAll('[data-xun]').forEach(b => b.onclick = () => { SIM.snapshot('take off a part'); SIM.unmount(+b.dataset.xun); AUDIO.play('click'); toast('Part stowed. Mounting it again is free.'); renderAll(); focusSel('#xmount'); });
+  P.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { SIM.snapshot('repaint the hull'); SIM.setPaint(b.dataset.pm, null); refreshX(`[data-pm="${b.dataset.pm}"]`); });
+  P.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { SIM.snapshot('repaint the trim'); SIM.setPaint(null, b.dataset.pt); refreshX(`[data-pt="${b.dataset.pt}"]`); });
+  const rn = P.querySelector('#xrename'); if (rn) rn.onclick = () => { const e = SIM.renameShip(P.querySelector('#xname').value); if (e) return toast(e); toast('Renamed.'); refreshX('#xrename'); };
 }
 function refreshPanel() { const p = $('#bpanel'); if (!p) return; const g = ghostInfo(); p.innerHTML = buildPanel(g); wireBuildPanel(); if (UI.deck && $('#deckhost') && !UI.settings.flat) UI.deck.update(S, D, SIM, g && { cells: g.cells, bad: !!g.why }, B().deck); else if ($('#flatdeck')) $('#flatdeck').outerHTML = flatDeck(); }
 function deckTap(x, y) {
@@ -424,6 +493,7 @@ function posControls(g) {
   return `<div class="row" style="flex-wrap:nowrap;gap:6px">${sel('bpx', 'Column', dk.w, b.gx, i => cellName(i, 0).replace(/\d+$/, ''))}${sel('bpy', 'Row', dk.h, b.gy, i => String(i + 1))}</div>
    <div class="row"><button class="btn small" data-nudge="-1,0" aria-label="Move left">◀</button><button class="btn small" data-nudge="0,-1" aria-label="Move up">▲</button><button class="btn small" data-nudge="0,1" aria-label="Move down">▼</button><button class="btn small" data-nudge="1,0" aria-label="Move right">▶</button>
    ${b.mode === 'window' ? '' : '<button class="btn small" id="brot">Rotate</button>'}<button class="btn primary" id="bplace">${b.mode === 'hull' ? 'Add hull' : b.mode === 'move' ? 'Move here' : b.mode === 'window' ? 'Add window' : 'Build here'}</button>${b.mode === 'move' ? '<button class="btn small" id="bmovecancel">Cancel</button>' : ''}</div>
+   ${b.mode === 'hull' && !g.why ? (() => { const pv = SIM.previewHull(b.piece, b.gx, b.gy, b.rot, b.deck); return pv && (pv.moved || pv.stowed) ? `<p class="warn" style="font-size:.88rem;margin:4px 0 0">Heads up: ${pv.moved ? pv.moved + ' hull part' + (pv.moved > 1 ? 's' : '') + ' will shift outward' : ''}${pv.moved && pv.stowed ? ', ' : ''}${pv.stowed ? pv.stowed + ' will be stowed (free to mount again)' : ''}. Undo can reverse it.</p>` : ''; })() : ''}
    <p class="${g.why ? 'warn' : 'ok'}" style="font-size:.88rem;margin:4px 0 0" aria-live="polite">${cellName(b.gx, b.gy)}${b.mode === 'window' ? ', ' + SIDE_NAME[b.side || 'n'] + ' wall' : ''}: ${esc(g.why || (b.mode === 'window' ? (SIM.windowFacing(b.gx, b.gy, b.side || 'n', b.deck) === 'outside' ? 'Fits. This window looks out into space.' : 'Fits. An inside window.') : 'Fits here.'))}</p>`;
 }
 function buildPanel(g) {

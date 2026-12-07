@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); return s; }
@@ -262,6 +262,63 @@ SIM.advance(1440 * 2); sane(SIM.S);
   // undo brings a window back
   SIM.snapshot('remove a window'); SIM.removeWindow(SIM.S.windows[0].id); SIM.undo();
   ok(SIM.S.windows.length === n, 'undo restores a window');
+}
+
+// ---- 13. v0.8: hull parts, flex rule, paint, names ----
+{
+  const SIM = freshSim(); SIM.newGame(21);
+  SIM.createCaptain({ first: 'Hull', last: 'Test', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
+  SIM.S.res.metals = 3000; SIM.S.res.parts = 600;
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  ok(SIM.S.shipName === 'The Virgin Gale', 'the ship keeps its name');
+  const before = SIM.shipStats().val;
+  // find the stern edge of the main deck: the westmost hull cell on row 10
+  const dk = SIM.S.decks[0], W = dk.w; let sx = 99; for (let x = 0; x < W; x++) if (dk.hull[10 * W + x]) { sx = x; break; }
+  ok(SIM.canMount('engine', 0, sx, 10, 'n').length > 0, 'engines only fit facing the stern');
+  ok(SIM.mount('engine', 0, sx, 10, 'w') === '', 'an engine mounts on the stern');
+  ok(SIM.mount('engine', 0, sx, 10, 'w').length > 0, 'one part per face');
+  ok(SIM.canMount('armor', 0, 15, 10, 'n').length > 0, "parts can't mount on an inside face");
+  const after = SIM.shipStats().val;
+  ok(after.thrust === before.thrust + 300 && after.speed > before.speed * 0.9, 'the engine adds thrust');
+  ok(after.mass > before.mass, 'parts add mass');
+  // top of the upper deck: a sensor dish and a radiator
+  const up = SIM.S.decks.findIndex(k => k.level === 1);
+  ok(SIM.mount('sensor', up, 10, 8, 'top') === '' && SIM.shipStats().val.sensors === after.sensors + 10, 'a sensor dish on top adds sensors');
+  ok(SIM.canMount('radiator', 0, 10, 8, 'top').length > 0, "the main deck's top is covered by the upper deck there");
+  const fin0 = SIM.shipStats().val.streamlining;
+  let ny = 99; for (let y = 0; y < dk.h; y++) if (dk.hull[y * W + 16]) { ny = y; break; }
+  ok(SIM.mount('fin', 0, 16, ny, 'n') === '' && SIM.shipStats().val.streamlining >= fin0, 'a fin helps streamlining');
+  const use0 = SIM.powerStep(false).use;
+  ok(SIM.mount('shield', 0, 18, ny, 'n') === '' && SIM.powerStep(false).use === use0 + 2, 'a shield emitter uses power');
+  // flex: grow the hull north under the fin; it slides outward
+  const fin = SIM.S.parts.find(p => p.part === 'fin');
+  const piece = SIM.D ? null : null;
+  const hp = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'ship_modules.json'))).hullPieces;
+  let grew = '', pv = null;
+  for (const h of hp) { for (let r = 0; r < 4 && !grew; r++) for (let oy = ny - 4; oy < ny && !grew; oy++) for (let ox = 13; ox <= 16 && !grew; ox++) {
+      const cells = SIM.maskCells(h.mask, r).map(([a, b]) => [ox + a, oy + b]);
+      if (!cells.some(c => c[0] === 16 && c[1] === ny - 1)) continue;
+      if (SIM.canAddHull(h.id, ox, oy, r, 0)) continue;
+      pv = SIM.previewHull(h.id, ox, oy, r, 0); grew = SIM.addHull(h.id, ox, oy, r, 0) || 'ok'; }
+    if (grew) break; }
+  ok(grew === 'ok', 'hull grown over the fin');
+  ok(pv && pv.moved + pv.stowed >= 1, 'the preview warns that parts will shift');
+  const fin2 = SIM.S.parts.find(p => p.id === fin.id);
+  ok((fin2 && fin2.y < ny && SIM.faceOpen(0, fin2.x, fin2.y, 'n')) || SIM.S.stowed.parts.fin === 1, 'the fin slid outward to the new edge (or was stowed)');
+  // stow and remount for free
+  const m0 = SIM.S.res.metals, eng = SIM.S.parts.find(p => p.part === 'engine');
+  ok(SIM.unmount(eng.id) === '' && SIM.S.stowed.parts.engine === 1, 'taking a part off stows it');
+  ok(SIM.mount('engine', 0, sx, 10, 'w') === '' && SIM.S.res.metals === m0, 'mounting a stowed part is free');
+  // paint, names
+  ok(SIM.setPaint('rust', 'hazard') === '' && SIM.S.paint.main === 'rust' && SIM.S.paint.trim === 'hazard', 'the hull can be painted');
+  ok(SIM.renameShip('  ') !== '' && SIM.renameShip('The Virgin Gale') === '', 'renaming needs a real name');
+  const nm = SIM.nameFor('freighter');
+  ok(typeof nm === 'string' && nm.length > 2 && nm !== 'The Virgin Gale', 'new craft get a default name (' + nm + ')');
+  // undo and save
+  SIM.snapshot('mount armor'); SIM.mount('armor', 0, 20, ny, 'n'); const n = SIM.S.parts.length; SIM.undo();
+  ok(SIM.S.parts.length === n - 1, 'undo takes a part back off');
+  const js = SIM.serialize(); SIM.load(js);
+  ok(SIM.S.parts.length === n - 1 && SIM.S.paint.main === 'rust', 'parts and paint survive save and load');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

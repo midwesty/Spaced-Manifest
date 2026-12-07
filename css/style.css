@@ -171,3 +171,4 @@ input[type=range] { width: 100%; min-height: 44px; accent-color: var(--amber); }
 .statlist > div { display: grid; grid-template-columns: minmax(96px, 34%) 1fr; gap: 8px; padding: 4px 0; border-bottom: 1px solid rgba(241,230,208,.08); }
 .statlist dt { font-weight: 600; } .statlist dd { margin: 0; font-size: .88rem; }
 ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: 4px 0; display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; border: 1px solid rgba(241,230,208,.5); }

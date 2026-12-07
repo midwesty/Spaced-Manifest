@@ -109,6 +109,8 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
   - Combat is simulated, not hands-on: you build and staff gunner pods, turrets, flak, missiles, drones; raids and battles resolve from stats and crew. Defense shoots down debris until combat exists. Drone bay + launch racks; drones staff stations at reduced efficiency, run by CAM.
   - Windows are good only for now; a "Realistic exposure" difficulty option may add a small radiation cost later, with shutters.
   - Build order: (1) groundwork [done in v0.7], (2) exterior builder: surface grid, parts, flex/stow, paint, name plate, (3) through-hull and crewed pieces with animations, (4) shipyard and small craft (templates, used by missions) before (5) simulated combat.
+- **v0.8 (built):** step 2 of the exterior plan: parts on any outer face, flex/stow, paint, name plates, ship-name pool. Parts are one cell each for now; bigger multi-cell parts and Mk II/III later.
+- **Ship names:** the generation ship stays The Virgin Gale. Other craft get a default from data/ship_names.json by kind; players can rename any ship. No internal renaming of the Gale is needed.
 - **Later:** room upgrades and overlays.
 - **Next:** room upgrades and adjacency/service reach as radius effects; then the star map and travel (mass sets fuel per jump).
 - **v0.4:** star map, travel, planet scans.

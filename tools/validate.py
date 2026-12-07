@@ -122,6 +122,23 @@ for rid, c in ss['rooms'].items():
 for k in ('cost', 'outsideView', 'insideView', 'viewCap'):
     if k not in ss['windows']: err.append(f'ship_stats: windows missing {k}')
 
+# hull parts and ship names
+hp = J('hull_parts.json'); seen = set()
+for prt in hp['parts']:
+    if prt['id'] in seen: err.append(f"hull_parts: duplicate id {prt['id']}")
+    seen.add(prt['id'])
+    for f in prt['faces']:
+        if f not in hp['faces']: err.append(f"hull_parts: {prt['id']} has unknown face {f}")
+    for k in prt['stats']:
+        if k not in stat_ids | {'heat', 'cool', 'thrust'}: err.append(f"hull_parts: {prt['id']} adds unknown stat {k}")
+    for k in ('cost', 'mass', 'drag', 'power', 'label', 'note', 'shape'):
+        if k not in prt: err.append(f"hull_parts: {prt['id']} missing {k}")
+for k in ('main', 'trim'):
+    if hp['paint']['default'][k] not in {c['id'] for c in hp['paint'][k]}: err.append(f'hull_parts: default {k} paint missing')
+sn = J('ship_names.json'); alln = [n for v in sn['pools'].values() for n in v]
+if len(alln) != len(set(alln)): err.append('ship_names: a name appears twice')
+if sn['start'] in alln: err.append('ship_names: the start ship name is also in a pool')
+
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)

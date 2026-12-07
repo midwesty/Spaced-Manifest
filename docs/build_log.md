@@ -2,6 +2,14 @@
 
 
 
+
+## v0.8.0 — the exterior builder (Dec 7, 2026)
+- **Hull parts** (data/hull_parts.json), mounted on any outer face of the hull: main engine (stern only), fin, nose fairing, armor plate, shield emitter, radiator, sensor dish, point-defense turret, solar wing, cargo pod, floodlight, name plate. Each shows what it adds before you place it. Parts feed the stat block (thrust, armor, shields, sensors, defense, cargo, cooling), add mass, change streamlining (fins and fairings help, bulky parts hurt) and some use or make power.
+- **Exterior tools:** Look / Parts / Paint, plus Undo. Pick a part, then tap the hull, choose deck, face, column and row, or press "Find a spot". A green or red marker shows the spot. Tap a mounted part to see it or take it off.
+- **Flex rule:** growing the hull over a part slides it outward to the new edge (or up to the new top). If it can't fit, it's stowed and mounting it again is free. The Hull tool warns before you confirm. Nothing is destroyed.
+- **Paint:** 8 hull colors and 6 trim colors (stripes, fins, name). The ship's name is painted on the side until you mount Name plates.
+- **Ship names:** The Virgin Gale keeps its name (renamable in Paint). data/ship_names.json holds default names for shuttles, freighters, warships and salvaged ships, for craft to come.
+
 ## v0.7.0 — the ship from outside: stats, heat, windows (Dec 7, 2026)
 - **Exterior view:** new "Exterior" button beside the decks. The hull is generated from your decks (grow a deck, the outside grows), with patched plating, sealed sections in dark unfinished plate, running lights, antennae, the main drive and the ship's name on the side. Drag to turn, ＋/－ to zoom; it turns slowly on its own unless reduced motion is on.
 - **Ship stat block** (data/ship_stats.json): cruise speed, thrust, mass, fuel per jump, streamlining, shields, armor, defense, sensors, cargo, docking, views. Rooms feed it now (comms → sensors, quartermaster → cargo, hangar → docking...). Hull parts will feed it next. All listed in words under the picture.

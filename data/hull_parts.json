@@ -1,0 +1,39 @@
+{
+  "_note": "Exterior hull parts (Mk I). Each mounts on one cell of the hull's surface: a deck's outer wall (n, e, s, w) or the top/bottom of the ship. 'w' is the stern, 'e' the nose. Stats add to the ship stat block; drag lowers streamlining. power: negative uses power, positive makes it. IDs never change.",
+  "faces": { "n": "port side", "s": "starboard side", "e": "nose", "w": "stern", "top": "top", "bottom": "underside" },
+  "parts": [
+    { "id": "engine", "label": "Main engine", "shape": "bell", "faces": ["w"], "cost": { "metals": 60, "parts": 15 }, "mass": 6, "drag": 1, "power": 0, "stats": { "thrust": 300, "heat": 4 }, "note": "Pushes the ship forward. Only works facing the stern." },
+    { "id": "fin", "label": "Fin", "shape": "fin", "faces": ["n", "s", "top", "bottom"], "cost": { "metals": 20 }, "mass": 2, "drag": -4, "power": 0, "stats": {}, "note": "Smooths the airflow: better streamlining for atmosphere and planet runs." },
+    { "id": "fairing", "label": "Nose fairing", "shape": "cone", "faces": ["e"], "cost": { "metals": 30 }, "mass": 3, "drag": -6, "power": 0, "stats": {}, "note": "A tapered cap for the nose. Big streamlining gain." },
+    { "id": "armor", "label": "Armor plate", "shape": "plate", "faces": ["n", "s", "e", "w", "top", "bottom"], "cost": { "metals": 30 }, "mass": 4, "drag": 1, "power": 0, "stats": { "armor": 6 }, "note": "Heavy plating against breaches and debris." },
+    { "id": "shield", "label": "Shield emitter", "shape": "emitter", "faces": ["n", "s", "e", "w", "top", "bottom"], "cost": { "metals": 40, "parts": 20 }, "mass": 2, "drag": 1, "power": -2, "stats": { "shields": 8, "heat": 2 }, "note": "Projects a field that turns away some radiation and debris. Uses power." },
+    { "id": "radiator", "label": "Radiator", "shape": "radiator", "faces": ["n", "s", "top", "bottom"], "cost": { "metals": 30, "parts": 5 }, "mass": 2, "drag": 2, "power": 0, "stats": { "cool": 5 }, "note": "Sheds heat into space." },
+    { "id": "sensor", "label": "Sensor dish", "shape": "dish", "faces": ["n", "s", "e", "top", "bottom"], "cost": { "metals": 25, "parts": 10 }, "mass": 1, "drag": 2, "power": -1, "stats": { "sensors": 10 }, "note": "Sharper scans and a wider view on the star map." },
+    { "id": "point_defense", "label": "Point-defense turret", "shape": "turret", "faces": ["n", "s", "e", "w", "top", "bottom"], "cost": { "metals": 40, "parts": 15 }, "mass": 3, "drag": 1, "power": -1, "stats": { "defense": 5, "heat": 1 }, "note": "Automatic. Shoots down debris now; fights in raids and battles later. Crewed gunner pods come later." },
+    { "id": "solar", "label": "Solar wing", "shape": "wing", "faces": ["n", "s", "top"], "cost": { "metals": 30, "parts": 10 }, "mass": 2, "drag": 4, "power": 2, "stats": {}, "note": "A little power from the nearest star." },
+    { "id": "cargo_pod", "label": "Cargo pod", "shape": "pod", "faces": ["n", "s", "w", "top", "bottom"], "cost": { "metals": 40 }, "mass": 8, "drag": 3, "power": 0, "stats": { "cargo": 80 }, "note": "Bolted-on storage for mission hauls." },
+    { "id": "floodlight", "label": "Floodlight", "shape": "light", "faces": ["n", "s", "e", "w", "top", "bottom"], "cost": { "metals": 5 }, "mass": 0, "drag": 0, "power": 0, "stats": {}, "note": "Just for looks." },
+    { "id": "name_plate", "label": "Name plate", "shape": "plate_name", "faces": ["n", "s", "top"], "cost": {}, "mass": 0, "drag": 0, "power": 0, "stats": {}, "note": "The ship's name, painted on. Free." }
+  ],
+  "paint": {
+    "main": [
+      { "id": "gunmetal", "label": "Gunmetal", "hex": "#8e938a" },
+      { "id": "bone", "label": "Bone", "hex": "#c9bfa6" },
+      { "id": "rust", "label": "Rust red", "hex": "#9a4a2c" },
+      { "id": "moss", "label": "Moss", "hex": "#6e7a5a" },
+      { "id": "navy", "label": "Deep navy", "hex": "#34445a" },
+      { "id": "ochre", "label": "Ochre", "hex": "#b98a3a" },
+      { "id": "charcoal", "label": "Charcoal", "hex": "#4a4c4a" },
+      { "id": "teal", "label": "Faded teal", "hex": "#4f8a84" }
+    ],
+    "trim": [
+      { "id": "amber", "label": "Amber", "hex": "#f0a63a" },
+      { "id": "hazard", "label": "Hazard yellow", "hex": "#e0c03a" },
+      { "id": "white", "label": "Chalk white", "hex": "#e8e2d2" },
+      { "id": "red", "label": "Signal red", "hex": "#c8402a" },
+      { "id": "black", "label": "Black", "hex": "#1e1f1e" },
+      { "id": "teal", "label": "Teal", "hex": "#4fc2b2" }
+    ],
+    "default": { "main": "gunmetal", "trim": "amber" }
+  }
+}

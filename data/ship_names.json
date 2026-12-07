@@ -1,0 +1,10 @@
+{
+  "_note": "Default ship names. The Virgin Gale is the generation ship. New, captured or found craft take an unused name from the pool for their kind; players can rename any ship. Add names freely; never reuse an id.",
+  "start": "The Virgin Gale",
+  "pools": {
+    "shuttle": ["Little Mercy", "Gull", "Wren", "Second Wind", "Tin Saint", "Spare Rib", "Kestrel", "Long Odds", "Ferryman", "Patience", "Lantern", "Thimble", "Darning Needle", "Moth", "Stray Dog", "Half Measure"],
+    "freighter": ["Heavy Heart", "Ox and Plough", "Old Sow", "Ballast", "Hope's Hold", "Bottom Line", "The Long Haul", "Tallow", "Grain of Salt", "Iron Larder", "Sweat Equity", "Burden of Proof", "Mule Train", "Plenty", "Cold Storage", "Workhorse"],
+    "warship": ["Last Word", "Grudge", "Hard Lesson", "Iron Psalm", "No Quarter", "Bad Tidings", "Gravedigger", "Answer", "Short Fuse", "Widowmaker", "Cold Comfort", "Reckoning", "Hammer and Tongs", "Spite", "Thornback", "Final Notice"],
+    "salvage": ["Found Penny", "Second Hand", "Orphan", "Driftwood", "Unclaimed", "Nameless", "Castaway", "Hand-Me-Down", "Lost and Found", "Wreckling", "Scavenger's Luck", "Pawned"]
+  }
+}
