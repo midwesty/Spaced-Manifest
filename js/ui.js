@@ -438,6 +438,7 @@ function viewMenu(m) {
   <section class="card"><h3>Save</h3><div class="row"><button class="btn" id="msave">Save now</button><button class="btn" id="mexp">Export save file</button><button class="btn" id="mimp">Import save file</button></div>
    <p class="muted" style="font-size:.85rem">The game saves itself every game day and when you leave. Export a file to move between phone and computer.</p>
    <div class="row"><button class="btn" id="mbak">Restore an older autosave</button><button class="btn danger" id="mnew">New game</button></div></section>
+  <section class="card"><h3>Prototypes</h3><p class="muted" style="font-size:.85rem;margin:0 0 6px">Early tests of where the game is heading. They don't touch your save.</p><a class="btn" href="proto/deck.html">Try the ship-city deck builder</a></section>
   <section class="card"><h3>Settings</h3>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sbig"${st.big ? ' checked' : ''} style="width:22px;height:22px"> Larger text</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="scalm"${st.calm ? ' checked' : ''} style="width:22px;height:22px"> Reduce motion</label>

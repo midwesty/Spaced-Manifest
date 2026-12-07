@@ -71,6 +71,15 @@ Browser for the whole core game (management, dispatch, cutaway, star map, planet
 ## Orientation (decided Dec 6)
 Portrait is the main way to play on a phone. Landscape is supported, with slimmer bars. Desktop gets a wider layout. Later, the 3D helm view and walking the ship will suggest turning the phone sideways, but never require it.
 
+## The ship as a city (decided Dec 6, prototype in proto/deck.html)
+- The 3D side cutaway undersold the scale. The Virgin Gale becomes a stack of decks, each a large floor plan (about 10 m per cell) seen from an angled diorama view, like a city builder inside a ship.
+- Views: ship overview (decks as layers) → deck plan (main view; pan, pinch, turn) → module close-up (the existing dollhouse view) → walking the ship (later).
+- Building: snap-in modules only for now (no zone painting yet). Every module has shape variants (squares, L, U, courtyard, round domes and plazas, long promenades) and finishes (standard, rust and brass, olive, ivory and amber) so ships look unique.
+- Corridors are laid by the player; modules must touch one to be connected. Crew walk them. Lifts link decks.
+- Hull grows from pieces (straight, wide bay, corner, nose wedge, strip) that attach to the existing hull; no fully freeform shapes. The ship starts with a generic hull plus sealed sections to repair.
+- A bigger ship has more mass and burns more fuel per jump.
+- Later: zone painting, service reach (schools, parks, bars), upgrades and adjacency as radius effects, multiple decks.
+
 ## Production rules (v0.2)
 Every working room gives a small automatic output. Crew on duty multiply it, filling the room's staff slots at full strength and helping at 25% beyond them. A second room of the same type adds both automatic output and slots. Power storage banks spare power for shortfalls. The Ship status panel itemizes every gain and cost.
 
@@ -88,7 +97,7 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - **v0.1 (built):** the waking loop. See `docs/build_log.md`.
 - **v0.2 (built):** stacking rooms, staff slots, power storage, ship status panel, assigning duties during revival, opening cutscene (placeholder), swappable sound and music, portrait tuning.
 - **v0.3 (built):** art proof. Cel-shaded 3D cutaway, helm viewport, 3D opening scenes.
-- **Next:** room upgrades (Mk I–III) and adjacency bonuses (pending Mat's OK), then remaining cutscene scenes in 3D.
+- **Now:** one-deck ship-city prototype (proto/deck.html). If it feels right, the main ship view moves to multi-deck city building, with upgrades and adjacency as radius effects.
 - **v0.4:** star map, travel, planet scans.
 - **v0.5:** off-duty crew life on the Humanaquarium engine.
 - **v0.6:** exposure and xenobiology.

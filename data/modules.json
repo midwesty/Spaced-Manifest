@@ -1,0 +1,63 @@
+{
+ "note": "Deck-builder modules (prototype). Each variant has a footprint mask: '#' = filled cell, '.' = empty. 'round' variants draw as domes/plazas on a square footprint. One cell is about 10 meters.",
+ "cellMeters": 10,
+ "finishes": [
+  {"id": "standard", "label": "Standard issue"},
+  {"id": "rust", "label": "Rust and brass", "tint": "#b5562b"},
+  {"id": "olive", "label": "Olive drab", "tint": "#6e7a6a"},
+  {"id": "ivory", "label": "Ivory and amber", "tint": "#d9d2c4"}
+ ],
+ "modules": [
+  {"id": "quarters", "label": "Quarters", "dept": "culture", "color": "#8a5a7a", "cost": {"metals": 20}, "holds": "4 people per cell", "variants": [
+   {"id": "block", "label": "Bunk block", "mask": ["##", "##"]},
+   {"id": "terrace", "label": "Terrace (L)", "mask": ["###", "#.."]},
+   {"id": "courtyard", "label": "Courtyard homes", "mask": ["###", "#.#", "###"]},
+   {"id": "row", "label": "Row homes", "mask": ["####"]}]},
+  {"id": "farms", "label": "Farms", "dept": "agriculture", "color": "#6e8a4a", "cost": {"metals": 30}, "holds": "food", "variants": [
+   {"id": "beds", "label": "Grow beds", "mask": ["###", "###"]},
+   {"id": "dome", "label": "Grow dome", "mask": ["###", "###", "###"], "round": true},
+   {"id": "stepped", "label": "Stepped terraces", "mask": ["##.", "###", ".##"]}]},
+  {"id": "park", "label": "Park", "dept": "culture", "color": "#4f8a4a", "cost": {"metals": 25}, "holds": "morale nearby", "variants": [
+   {"id": "lawn", "label": "Lawn", "mask": ["###", "###", "###"]},
+   {"id": "plaza", "label": "Round plaza", "mask": ["###", "###", "###"], "round": true},
+   {"id": "promenade", "label": "Promenade", "mask": ["####", "####"]},
+   {"id": "pocket", "label": "Pocket garden", "mask": ["#"]}]},
+  {"id": "bar", "label": "Bar", "dept": "culture", "color": "#a8783a", "cost": {"metals": 15}, "holds": "morale, nightlife", "variants": [
+   {"id": "corner", "label": "Corner bar", "mask": ["##", "#."]},
+   {"id": "lounge", "label": "Long lounge", "mask": ["###"]},
+   {"id": "round", "label": "Round bar", "mask": ["##", "##"], "round": true}]},
+  {"id": "school", "label": "School", "dept": "education", "color": "#4a6a8a", "cost": {"metals": 25}, "holds": "kids' learning", "variants": [
+   {"id": "classrooms", "label": "Classrooms", "mask": ["###", "##."]},
+   {"id": "campus", "label": "Campus", "mask": ["###", "###"]}]},
+  {"id": "medbay", "label": "Med bay", "dept": "medical", "color": "#a8504a", "cost": {"metals": 25}, "holds": "healing", "variants": [
+   {"id": "ward", "label": "Ward (U)", "mask": ["###", "#.#"]},
+   {"id": "clinic", "label": "Clinic", "mask": ["##", "##"]}]},
+  {"id": "galley", "label": "Galley", "dept": "galley", "color": "#a8783a", "cost": {"metals": 15}, "holds": "meals", "variants": [
+   {"id": "kitchen", "label": "Kitchen", "mask": ["##"]},
+   {"id": "food_hall", "label": "Food hall", "mask": ["###", "###"]}]},
+  {"id": "workshop", "label": "Workshop", "dept": "engineering", "color": "#8a7550", "cost": {"metals": 20}, "holds": "repairs, parts", "variants": [
+   {"id": "bench", "label": "Bench row", "mask": ["###"]},
+   {"id": "yard", "label": "Fab yard", "mask": ["###", "#.."]}]},
+  {"id": "reactor", "label": "Reactor", "dept": "engineering", "color": "#7d6a4a", "cost": {"metals": 60}, "holds": "power", "variants": [
+   {"id": "core", "label": "Reactor core", "mask": ["###", "###", "###"], "round": true}]},
+  {"id": "lift", "label": "Lift", "dept": "logistics", "color": "#c98a2e", "cost": {"metals": 10}, "holds": "links decks", "variants": [
+   {"id": "shaft", "label": "Lift shaft", "mask": ["#"]}]}
+ ],
+ "hullPieces": [
+  {"id": "straight", "label": "Straight section", "mask": ["####", "####", "####", "####"], "cost": {"metals": 40}},
+  {"id": "bay", "label": "Wide bay", "mask": ["######", "######", "######", "######"], "cost": {"metals": 60}},
+  {"id": "corner", "label": "Corner", "mask": ["####", "####", "##..", "##.."], "cost": {"metals": 30}},
+  {"id": "wedge", "label": "Nose wedge", "mask": ["####", "###.", "##..", "#..."], "cost": {"metals": 25}},
+  {"id": "strip", "label": "Thin strip", "mask": ["######", "######"], "cost": {"metals": 30}}
+ ],
+ "corridorCost": {"metals": 1},
+ "repairCost": {"metals": 30},
+ "fuelPerMass": 0.06,
+ "start": {
+  "grid": [32, 20],
+  "open": [[8, 7, 16, 6]],
+  "sealed": [[4, 7, 4, 6], [24, 8, 3, 4]],
+  "corridor": [[8, 10, 16, 1]],
+  "metals": 500
+ }
+}

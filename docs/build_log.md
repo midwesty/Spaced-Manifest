@@ -1,5 +1,14 @@
 # Build log
 
+## Deck prototype (Dec 6, 2026) — proto/deck.html
+- One deck as an angled, cel-shaded diorama: pan by dragging, pinch or ＋/－ to zoom, ⟲ ⟳ to turn in 90° steps, ◎ to re-center.
+- Tools: Look (inspect, remove), Build (10 module types, 26 shape variants, 4 finishes, rotate, place), Corridor (drag to lay or erase), Hull (5 hull pieces that must attach), Repair (open sealed sections).
+- Crew figures walk the corridors between connected modules. Unconnected modules get a blinking red marker.
+- Live readout: metals, hull area, mass, fuel per jump, beds, unconnected modules, sealed cells.
+- Everything can be done from the panel without touching the 3D view (column/row pickers, nudge arrows, list of modules with Remove, list of sealed sections).
+- Saves to this browser only; separate from the game save. Data in data/modules.json.
+
+
 ## v0.3.0 — art proof: the 3D ship (Dec 6, 2026)
 - Ship tab is now a cel-shaded 3D dollhouse cutaway: three decks open at the front, rooms in department colors with props (grow beds, reactor core, cryo pods, bunks, tanks, crates, beds, shuttle), crew figures standing at their duty stations, reviving sleepers lying in the cryo bay, construction scaffolding with a progress bar, blinking red alarm on broken rooms, glowing engines.
 - Drag sideways to move along the ship, scroll/buttons to zoom, tap rooms or empty space. Buttons for panning and zooming so nobody needs to drag.

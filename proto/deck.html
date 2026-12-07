@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<title>Deck prototype · SPACED: Manifest</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22%23f0a63a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  .dk { max-width: 1100px; margin: 0 auto; padding: 8px 10px 40px; }
+  .dk-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #view { position: relative; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #0b1120; touch-action: none; }
+  #view canvas { display: block; width: 100%; }
+  .modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0; }
+  .modes button { min-height: 48px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; font-size: .85rem; }
+  .modes button[aria-pressed="true"] { background: var(--amber); color: #1a1208; border-color: var(--amber); font-weight: 700; }
+  .pal { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+  .pal button { flex: none; min-height: 44px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; text-align: left; }
+  .pal button[aria-pressed="true"] { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
+  .mask { display: inline-grid; gap: 2px; vertical-align: middle; margin-right: 6px; }
+  .mask i { width: 8px; height: 8px; border-radius: 2px; background: transparent; }
+  .mask i.on { background: var(--teal); } .mask.round i.on { border-radius: 50%; }
+  .stat { font-variant-numeric: tabular-nums; }
+  .float-ctl { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .float-ctl button { width: 44px; height: 44px; border-radius: 10px; background: rgba(20,17,15,.85); border: 1px solid var(--line); font-size: 1.1rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#panel">Skip to building controls</a>
+<div class="dk">
+  <div class="dk-top"><h1 style="margin:0">Deck prototype</h1><a class="btn small" href="../index.html">Back to the game</a></div>
+  <p class="muted" style="margin:4px 0 8px;font-size:.9rem">A test of the ship-city idea: one deck, seen from above at an angle. Build modules, run corridors, grow the hull. Nothing here touches your saved game.</p>
+  <div class="row stat" id="stats" aria-live="polite"></div>
+  <div id="view"><div class="float-ctl" role="group" aria-label="Camera">
+    <button id="rotL" aria-label="Turn view left">⟲</button><button id="rotR" aria-label="Turn view right">⟳</button>
+    <button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="home" aria-label="Center the view">◎</button></div></div>
+  <div class="modes" role="group" aria-label="Tool">
+    <button data-mode="look">Look</button><button data-mode="build">Build</button><button data-mode="corridor">Corridor</button><button data-mode="hull">Hull</button><button data-mode="repair">Repair</button>
+  </div>
+  <section id="panel" class="card" tabindex="-1"></section>
+  <section class="card"><h2>On this deck</h2><div id="list"></div>
+    <div class="row" style="margin-top:8px"><button class="btn small danger" id="reset">Reset the prototype</button></div></section>
+</div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script src="../js/vendor/three.min.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>

@@ -97,7 +97,37 @@ def steps(pg, name):
     pg.click('[data-tab="ship"]'); pg.focus('.list-rooms button[data-room]'); pg.keyboard.press('Enter'); pg.wait_for_selector('.sheet')
     pg.screenshot(path=f'{SHOTS}/{name}_8_room.png')
 
+def deck(p, name, vp, mobile):
+    ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+    b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
+    pg = b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile).new_page()
+    pg.on('pageerror', lambda e: errors.append(f'{name} deck: {e}'))
+    pg.on('console', lambda m: m.type == 'error' and errors.append(f'{name} deck console: {m.text}'))
+    try:
+        pg.goto(URL.replace('index.html', 'proto/deck.html')); pg.wait_for_selector('#view canvas'); pg.wait_for_timeout(800)
+        pg.click('[data-mode="build"]'); pg.click('[data-mod="quarters"]'); pg.click('[data-var="courtyard"]')
+        pg.select_option('#px', index=12); pg.select_option('#py', index=7); pg.click('#place')
+        pg.click('[data-mod="park"]'); pg.click('[data-var="plaza"]'); pg.select_option('#px', index=16); pg.select_option('#py', index=7); pg.click('#place')
+        pg.click('[data-mod="farms"]'); pg.click('[data-var="stepped"]'); pg.select_option('#px', index=9); pg.select_option('#py', index=7); pg.click('#place')
+        pg.click('[data-mod="bar"]'); pg.click('[data-var="round"]'); pg.select_option('#px', index=20); pg.select_option('#py', index=11); pg.click('#place')
+        pg.click('[data-mode="hull"]'); pg.click('[data-piece="wedge"]'); pg.select_option('#px', index=12); pg.select_option('#py', index=13); pg.click('#rot'); pg.click('#place')
+        pg.click('[data-mode="repair"]'); pg.click('[data-rep]')
+        n = pg.evaluate('DECK.G().mods.length')
+        if n < 4: errors.append(f'{name} deck: only {n} modules placed')
+        st = pg.evaluate('DECK.stats()')
+        if st['sealed'] >= 24 + 12: errors.append(f'{name} deck: repair did nothing')
+        pg.click('[data-mode="look"]'); pg.wait_for_timeout(1500)
+        pg.screenshot(path=f'{SHOTS}/{name}_deck.png', full_page=False)
+        pg.locator('#view').screenshot(path=f'{SHOTS}/{name}_deck_view.png')
+        no_overflow(pg, name, 'deck')
+    except Exception as e:
+        pg.screenshot(path=f'{SHOTS}/{name}_deck_FAILED.png', full_page=True)
+        errors.append(f'{name} deck step failed: ' + str(e).splitlines()[0])
+    b.close()
+
 with sync_playwright() as p:
+    deck(p, 'phone', {'width': 390, 'height': 844}, True)
+    deck(p, 'desktop', {'width': 1280, 'height': 860}, False)
     play(p, 'phone', {'width': 390, 'height': 844}, True)
     play(p, 'desktop', {'width': 1280, 'height': 860}, False)
 srv.shutdown()
