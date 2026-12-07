@@ -50,8 +50,12 @@ out = {
   {'id': 'wedge', 'label': 'Nose wedge', 'mask': ['####', '###.', '##..', '#...'], 'cost': {'metals': 25}},
   {'id': 'strip', 'label': 'Thin strip', 'mask': ['######'] * 2, 'cost': {'metals': 30}}],
  'corridorCost': {'metals': 1}, 'repairCost': {'metals': 30}, 'fuelPerMass': 0.06,
+ 'newDeckCost': {'metals': 200, 'parts': 40}, 'maxDecks': 6,
  'start': {
   'grid': [32, 20], 'open': [[6, 6, 20, 8]], 'sealed': [[2, 7, 4, 6], [26, 8, 3, 4]], 'corridor': [[6, 10, 20, 1]],
+  'extraDecks': [
+   {'name': 'Lower deck', 'sealed': [[6, 6, 7, 8], [13, 6, 7, 8], [20, 6, 6, 8]]},
+   {'name': 'Upper deck', 'sealed': [[6, 6, 7, 8], [13, 6, 7, 8], [20, 6, 6, 8]]}],
   'rooms': [['cryo_bay', 6, 8], ['hydroponics', 10, 8], ['galley', 13, 8], ['quarters', 15, 9], ['ai_core', 17, 8], ['bridge', 19, 8],
             ['reactor', 6, 11], ['water_reclaimer', 9, 11], ['air_scrubber', 11, 11], ['quartermaster', 13, 11], ['workshop', 15, 11]]},
 }

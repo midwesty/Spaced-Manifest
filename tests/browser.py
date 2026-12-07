@@ -72,6 +72,18 @@ def steps(pg, name):
     if not pg.evaluate("SIM.S.rooms.some(r => r.type === 'medbay')"): errors.append(f'{name}: building the med bay failed: ' + pg.inner_text('#bpanel')[-120:])
     pg.click('[data-bm="corridor"]'); pg.click('[data-bm="hull"]'); pg.click('[data-bm="repair"]'); pg.click('[data-rep]'); pg.click('[data-bm="look"]')
     pg.wait_for_timeout(600); pg.screenshot(path=f'{SHOTS}/{name}_3d_built.png', full_page=True)
+    # a lift shaft down to the lower deck
+    pg.evaluate("SIM.S.res.metals += 500")
+    pg.click('[data-bm="build"]'); pg.click('[data-bt="lift"]'); pg.select_option('#bpx', index=22); pg.select_option('#bpy', index=9); pg.click('#bplace')
+    pg.click('[data-dk="1"]'); pg.click('[data-bm="repair"]'); pg.click('[data-rep]:last-child')
+    pg.click('[data-bm="build"]'); pg.click('[data-bt="lift"]'); pg.select_option('#bpx', index=22); pg.select_option('#bpy', index=9); pg.click('#bplace')
+    pg.click('[data-bt="quarters"]'); pg.click('[data-bv="block"]'); pg.select_option('#bpx', index=23); pg.select_option('#bpy', index=8); pg.click('#bplace')
+    pg.evaluate("SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink()")
+    pg.click('[data-bm="look"]'); pg.wait_for_timeout(800)
+    if not pg.evaluate("SIM.S.rooms.filter(r => r.deck === 1).every(r => SIM.isLinked(r)) && SIM.S.rooms.some(r => r.deck === 1 && r.type === 'quarters')"):
+        errors.append(f'{name}: lower deck rooms not connected through the lift shaft')
+    if pg.evaluate('V3D.ok'): pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_3e_lowerdeck.png')
+    pg.click('[data-dk="0"]')
     # captain to construction
     pg.click('[data-tab="crew"]'); pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pduty')
     pg.select_option('#pduty', 'construct'); pg.keyboard.press('Escape')

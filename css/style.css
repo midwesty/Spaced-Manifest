@@ -164,3 +164,5 @@ input[type=range] { width: 100%; min-height: 44px; accent-color: var(--amber); }
 .mask { display: inline-grid; gap: 2px; vertical-align: middle; margin-right: 6px; }
 .mask i { width: 8px; height: 8px; border-radius: 2px; }
 .mask i.on { background: var(--teal); } .mask.round i.on { border-radius: 50%; }
+
+.deckrail { margin: 8px 0; }

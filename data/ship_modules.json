@@ -1190,6 +1190,11 @@
   "metals": 30
  },
  "fuelPerMass": 0.06,
+ "newDeckCost": {
+  "metals": 200,
+  "parts": 40
+ },
+ "maxDecks": 6,
  "start": {
   "grid": [
    32,
@@ -1224,6 +1229,54 @@
     20,
     1
    ]
+  ],
+  "extraDecks": [
+   {
+    "name": "Lower deck",
+    "sealed": [
+     [
+      6,
+      6,
+      7,
+      8
+     ],
+     [
+      13,
+      6,
+      7,
+      8
+     ],
+     [
+      20,
+      6,
+      6,
+      8
+     ]
+    ]
+   },
+   {
+    "name": "Upper deck",
+    "sealed": [
+     [
+      6,
+      6,
+      7,
+      8
+     ],
+     [
+      13,
+      6,
+      7,
+      8
+     ],
+     [
+      20,
+      6,
+      6,
+      8
+     ]
+    ]
+   }
   ],
   "rooms": [
    [

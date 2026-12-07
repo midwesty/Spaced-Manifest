@@ -1,5 +1,14 @@
 # Build log
 
+## v0.5.0 — decks and lift shafts (Dec 7, 2026)
+- The Virgin Gale has three decks: the main deck plus a lower and an upper deck, each starting as three sealed sections you repair one at a time.
+- Lifts at the same spot on neighboring decks form a shaft. Access flows from the main deck's bridge, cryo bay and AI core through corridors, walk-through rooms and lift shafts. Rooms on other decks work once a shaft reaches them.
+- Deck switcher above the view (with room and sealed counts), "+ Add a deck" (200 metals, 40 parts, up to 6 decks) for an open deck frame below the others.
+- The deck below shows as a faint layer under the one you're viewing. Rooms list, room panel and all tools work per deck. Crew appear on the deck where they work.
+- Mass and fuel per jump count every deck.
+- v0.4 saves gain the two new decks automatically; older saves convert as before.
+
+
 ## v0.4.0 — the ship as a city, in the game (Dec 7, 2026)
 - The Ship tab is now the deck builder from the prototype, wired to the real simulation. The old row-of-rooms cutaway is retired.
 - All 45 room types plus a new Lift are modules with shape variants (105 total) and 4 finishes. Bigger shapes count for more: output, staff slots and power use scale with size (a 4-cell bunk block = 2 base quarters = 8 bunks).

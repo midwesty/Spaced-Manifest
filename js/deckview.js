@@ -65,17 +65,17 @@ function create(container, opts) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); scene.add(new T.Points(g, new T.PointsMaterial({ color: 0xf4ead2, size: 1.4, sizeAttenuation: false }))); }
   const cam = new T.PerspectiveCamera(38, 1, 0.5, 1500);
   const C = { tx: 4, tz: 0, yaw: Math.PI * 0.12, yawGoal: Math.PI * 0.12, dist: 46 };
-  let S = null, D = null, SIM = null, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], alive = true, raf = 0;
+  let S = null, D = null, SIM = null, DI = 0, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], alive = true, raf = 0;
   scene.add(deck); scene.add(ghost);
   let W = 32, H = 20; const wx = x => (x + 0.5) * CELL - W * CELL / 2, wz = y => (y + 0.5) * CELL - H * CELL / 2;
   function size() { const host = cv.parentElement || container; const w = host.clientWidth || 360, h = Math.round(Math.min(Math.max(innerHeight * 0.5, 300), 600)); R.setSize(w, h, false); cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
   function rebuild() {
-    const dk = S.decks[0]; W = dk.w; H = dk.h;
+    const dk = S.decks[DI]; W = dk.w; H = dk.h;
     scene.remove(deck); deck = new T.Group(); scene.add(deck);
     const open = [], sealed = [], corr = [], dead = [], edges = [];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const v = dk.hull[y * W + x]; if (!v) continue;
-      if (dk.corr[y * W + x]) (SIM.corridorLive(x, y) ? corr : dead).push([x, y]); else (v === 2 ? sealed : open).push([x, y]);
+      if (dk.corr[y * W + x]) (SIM.corridorLive(x, y, DI) ? corr : dead).push([x, y]); else (v === 2 ? sealed : open).push([x, y]);
       for (const [a, b, ex, ez, sw, sd] of [[1, 0, .5, 0, .2, 1], [-1, 0, -.5, 0, .2, 1], [0, 1, 0, .5, 1, .2], [0, -1, 0, -.5, 1, .2]]) {
         const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H || !dk.hull[ny * W + nx]) edges.push([wx(x) + ex * CELL, wz(y) + ez * CELL, sw, sd]);
       }
@@ -87,7 +87,12 @@ function create(container, opts) {
     edges.forEach(([x, z, sw, sd], i) => { d.position.set(x, 0.55, z); d.scale.set(sw * CELL + (sw < 1 ? 0 : 0.2), 1.4, sd * CELL + (sd < 1 ? 0 : 0.2)); d.updateMatrix(); wm.setMatrixAt(i, d.matrix); });
     wm.instanceMatrix.needsUpdate = true; deck.add(wm);
     sealed.forEach(([x, y]) => { if ((x + y) % 2 === 0) add(deck, new T.BoxGeometry(CELL * 0.9, 0.04, 0.12), glow(0x6d4a1c), wx(x), 0.02, wz(y)).rotation.y = Math.PI / 4; });
+    // the deck below, as a faint layer
+    const below = S.decks[DI + 1];
+    if (below) { const bc = []; for (let i = 0; i < below.hull.length; i++) if (below.hull[i]) bc.push([i % W, (i / W) | 0]);
+      deck.add(tiles(bc, 0.2, new T.MeshBasicMaterial({ color: 0x4fc2b2, transparent: true, opacity: 0.08, depthWrite: false }), -7, wx, wz)); }
     for (const r of S.rooms) {
+      if ((r.deck || 0) !== DI) continue;
       const def = D.room[r.type], mod = D.ship.modules[r.type]; if (!def || !mod) continue;
       const v = mod.variants.find(x => x.id === r.variant) || mod.variants[0], fin = D.ship.finishes.find(f => f.id === r.finish) || D.ship.finishes[0];
       const base = DEPT[def.dept] || 0x777777, col = fin.tint ? mix(base, fin.tint, 0.55) : base, linked = SIM.isLinked(r);
@@ -120,17 +125,17 @@ function create(container, opts) {
   /* crew: each active person walks to their duty room; idle people go to quarters; reviving people lie in the cryo bay */
   function buildWalkers() {
     walkers.forEach(w => scene.remove(w.f)); walkers = [];
-    const dk = S.decks[0], owner = new Map();
-    for (const r of S.rooms) for (const [x, y] of r.cells) owner.set(y * W + x, r);
+    const dk = S.decks[DI], owner = new Map();
+    for (const r of S.rooms) if ((r.deck || 0) === DI) for (const [x, y] of r.cells) owner.set(y * W + x, r);
     const passable = i => { if (dk.corr[i]) return true; const r = owner.get(i); return r && r.built && D.ship.modules[r.type].walkthrough; };
-    const home = S.rooms.find(r => r.type === 'quarters' && r.built) || S.rooms.find(r => r.type === 'cryo_bay');
+    const home = S.rooms.find(r => r.type === 'quarters' && r.built && SIM.isLinked(r)) || S.rooms.find(r => r.type === 'cryo_bay');
     const cryo = S.rooms.find(r => r.type === 'cryo_bay');
     let k = 0;
     for (const id of S.order) {
       const p = S.people[id]; if (!['active', 'reviving'].includes(p.state)) continue;
       const du = p.duty && D.duty[p.duty];
       let room = p.state === 'reviving' ? cryo : du && du.room !== 'anywhere' ? S.rooms.find(r => r.type === du.room && r.built) : home;
-      if (!room) room = home; if (!room) continue;
+      if (!room) room = home; if (!room || (room.deck || 0) !== DI) continue;
       const f = new T.Group(), look = p.look || {};
       const hex = s => parseInt(String(s || '#6e7a6a').slice(1), 16);
       add(f, new T.CylinderGeometry(0.22, 0.26, 0.8, 8), toon(hex(look.suit)), 0, 0.45, 0, 1.1);
@@ -145,7 +150,7 @@ function create(container, opts) {
   }
   function route(w) {
     // wander: out to the corridor and back, or across the room
-    const goal = Math.random() < 0.5 ? w.cells[Math.floor(Math.random() * w.cells.length)] : (() => { const c = []; S.decks[0].corr.forEach((v, i) => { if (v) c.push(i); }); return c.length ? c[Math.floor(Math.random() * c.length)] : w.at; })();
+    const goal = Math.random() < 0.5 ? w.cells[Math.floor(Math.random() * w.cells.length)] : (() => { const c = []; S.decks[DI].corr.forEach((v, i) => { if (v) c.push(i); }); return c.length ? c[Math.floor(Math.random() * c.length)] : w.at; })();
     const prev = new Map([[w.at, -1]]), q = [w.at];
     const allowed = i => w.passable(i) || w.cells.includes(i);
     while (q.length) { const c = q.shift(); if (c === goal) break; const x = c % W, y = (c / W) | 0;
@@ -220,9 +225,9 @@ function create(container, opts) {
   return {
     canvas: cv,
     attach(el) { el.appendChild(cv); size(); },
-    update(state, data, sim, g) {
-      S = state; D = data; SIM = sim;
-      const s = JSON.stringify([S.decks[0].hull.join(''), S.decks[0].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || ''))]);
+    update(state, data, sim, g, di) {
+      S = state; D = data; SIM = sim; DI = Math.min(di || 0, S.decks.length - 1);
+      const s = JSON.stringify([DI, S.decks.length, S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || ''))]);
       if (s !== sig) { sig = s; rebuild(); }
       drawGhost(g); size();
     },

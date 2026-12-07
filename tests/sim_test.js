@@ -166,5 +166,33 @@ ok(SIM.S.rooms.find(r => r.type === 'lab' && !r.built && r.progress === 3), 'con
 ok(SIM.beds() === 8, 'two quarters still give 8 bunks');
 SIM.advance(1440 * 5); sane(SIM.S);
 
+// 11. decks and lift shafts
+SIM = freshSim(); SIM.newGame(31);
+SIM.createCaptain({ first: 'Lift', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
+SIM.S.res.metals = 2000; SIM.S.res.parts = 500;
+ok(SIM.S.decks.length === 3, 'the ship starts with three decks');
+ok(SIM.sealedSections(1).length === 3, 'the lower deck starts as three sealed sections');
+ok(SIM.build('quarters', 22, 8, { variant: 'block', deck: 1 }).length > 0, "can't build on a sealed deck");
+ok(SIM.repairSection(22, 9, 1) === '' && SIM.sealedSections(1).length === 2, 'repairing opens one section of the lower deck, not all of it');
+ok(SIM.build('lift', 22, 9, { deck: 1 }) === '' && SIM.build('quarters', 23, 8, { variant: 'block', deck: 1 }) === '', 'lift and quarters on the lower deck');
+SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+const lowQ = SIM.S.rooms.find(r => r.type === 'quarters' && r.deck === 1);
+ok(!SIM.isLinked(lowQ), 'a lower-deck room is cut off until a lift shaft reaches it');
+ok(SIM.build('lift', 22, 9, { deck: 0 }) === '', 'lift on the main deck above the lower lift');
+SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+const lowLift = SIM.S.rooms.find(r => r.type === 'lift' && r.deck === 1);
+ok(SIM.isLinked(lowLift) && SIM.connInfo(lowLift.uid).via === 'shaft', 'the lift shaft carries access down');
+ok(SIM.isLinked(lowQ), 'quarters beside the lower lift are connected through it');
+ok(SIM.build('lift', 23, 10, { deck: 2 }).length > 0, 'nothing builds on the sealed upper deck');
+const b0 = SIM.beds(); ok(b0 >= 12, 'lower-deck quarters add beds (' + b0 + ')');
+ok(SIM.addDeck() === '' && SIM.S.decks.length === 4, 'a new deck frame can be added');
+ok(SIM.mass().mass > 0 && SIM.fits([[10, 10]], 3) === '', 'the new deck is open to build on');
+SIM.advance(1440 * 3); sane(SIM.S);
+// 12. a v0.4 save (one deck) gains the extra decks
+const v4 = JSON.parse(SIM.serialize()); v4.decks = [v4.decks[0]]; v4.rooms = v4.rooms.filter(r => r.deck === 0); v4.rooms.forEach(r => delete r.deck);
+SIM = freshSim(); SIM.load(v4);
+ok(SIM.S.decks.length === 3 && SIM.S.rooms.every(r => r.deck === 0), 'a one-deck save gains the lower and upper decks');
+SIM.advance(1440 * 2); sane(SIM.S);
+
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

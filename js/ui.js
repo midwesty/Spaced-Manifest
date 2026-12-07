@@ -295,26 +295,27 @@ function renderMain() {
 }
 /* ---------- Ship tab: the deck as a city builder ---------- */
 const COLS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', cellName = (x, y) => (x < 26 ? COLS[x] : 'A' + COLS[x - 26]) + (y + 1);
-function B() { return UI.build || (UI.build = { mode: 'look', type: 'quarters', variant: 'standard', rot: 0, finish: 'standard', gx: 22, gy: 11, piece: 'straight', erase: false }); }
+function B() { const b = UI.build || (UI.build = { mode: 'look', type: 'quarters', variant: 'standard', rot: 0, finish: 'standard', gx: 22, gy: 11, piece: 'straight', erase: false, deck: 0 }); if (b.deck == null || b.deck >= S.decks.length) b.deck = 0; return b; }
+const deckName = d => (S.decks[d] && S.decks[d].name) || 'Deck ' + (d + 1);
 function ghostInfo() {
   const b = B();
-  if (b.mode === 'build') return { cells: SIM.placeCells(b.type, b.gx, b.gy, { variant: b.variant, rot: b.rot }), why: SIM.canBuild(b.type, b.gx, b.gy, { variant: b.variant, rot: b.rot }) };
-  if (b.mode === 'hull') { const p = D.ship.hullPieces.find(h => h.id === b.piece); return { cells: SIM.maskCells(p.mask, b.rot).map(([x, y]) => [b.gx + x, b.gy + y]), why: SIM.canAddHull(b.piece, b.gx, b.gy, b.rot) }; }
+  if (b.mode === 'build') return { cells: SIM.placeCells(b.type, b.gx, b.gy, { variant: b.variant, rot: b.rot }), why: SIM.canBuild(b.type, b.gx, b.gy, { variant: b.variant, rot: b.rot, deck: b.deck }) };
+  if (b.mode === 'hull') { const p = D.ship.hullPieces.find(h => h.id === b.piece); return { cells: SIM.maskCells(p.mask, b.rot).map(([x, y]) => [b.gx + x, b.gy + y]), why: SIM.canAddHull(b.piece, b.gx, b.gy, b.rot, b.deck) }; }
   return null;
 }
 function viaText(r) {
   const c = SIM.connInfo(r.uid); if (!c) return 'no access: needs a corridor, or a walk-through room beside it, that leads back to the bridge';
-  if (c.via === 'core') return 'part of the ship\'s core'; if (c.via === 'corridor') return 'door onto a corridor'; if (c.via === 'network') return 'open to the corridor network';
+  if (c.via === 'core') return 'part of the ship\'s core'; if (c.via === 'shaft') return 'lift shaft to another deck'; if (c.via === 'corridor') return 'door onto a corridor'; if (c.via === 'network') return 'open to the corridor network';
   const o = S.rooms.find(x => x.uid === c.via); return 'door through the ' + (o ? D.room[o.type].label.toLowerCase() : 'next room');
 }
 function maskHTML(mask, round) { const w = Math.max(...mask.map(r => r.length)); return `<span class="mask${round ? ' round' : ''}" aria-hidden="true" style="grid-template-columns:repeat(${w},8px)">${mask.map(r => [...r.padEnd(w, '.')].map(ch => `<i class="${ch === '#' ? 'on' : ''}"></i>`).join('')).join('')}</span>`; }
 function flatDeck() {
-  const dk = S.decks[0], c = 18, g = ghostInfo();
+  const d = B().deck, dk = S.decks[d], c = 18, g = ghostInfo();
   const DC = { command: '#c98a2e', helm: '#d9a85a', flight: '#b5562b', engineering: '#8a7550', life_support: '#4f8a84', agriculture: '#6e8a4a', husbandry: '#8a6e4a', medical: '#a8504a', science: '#6a5a8a', fabrication: '#7a7a6a', logistics: '#5a6a7a', galley: '#a8783a', security: '#5a4a4a', education: '#4a6a8a', comms: '#3a7a8a', eva: '#6a6a6a', culture: '#8a5a7a' };
   let h = `<svg id="flatdeck" viewBox="0 0 ${dk.w * c} ${dk.h * c}" width="100%" role="img" aria-label="Top-down plan of the deck. Rooms are listed below."><rect width="${dk.w * c}" height="${dk.h * c}" fill="#0b1120"/>`;
   for (let y = 0; y < dk.h; y++) for (let x = 0; x < dk.w; x++) { const v = dk.hull[y * dk.w + x]; if (!v) continue;
     h += `<rect x="${x * c}" y="${y * c}" width="${c - 1}" height="${c - 1}" fill="${dk.corr[y * dk.w + x] ? '#5d625c' : v === 2 ? '#1a1816' : '#3a3632'}"/>`; }
-  for (const r of S.rooms) { const col = DC[D.room[r.type].dept] || '#777'; for (const [x, y] of r.cells) h += `<rect x="${x * c}" y="${y * c}" width="${c - 1}" height="${c - 1}" fill="${r.built ? col : '#6d4a1c'}" stroke="${SIM.isLinked(r) ? 'none' : '#ff6b4a'}"/>`;
+  for (const r of S.rooms.filter(r => (r.deck || 0) === d)) { const col = DC[D.room[r.type].dept] || '#777'; for (const [x, y] of r.cells) h += `<rect x="${x * c}" y="${y * c}" width="${c - 1}" height="${c - 1}" fill="${r.built ? col : '#6d4a1c'}" stroke="${SIM.isLinked(r) ? 'none' : '#ff6b4a'}"/>`;
     h += `<text x="${r.cells[0][0] * c + 2}" y="${r.cells[0][1] * c + 12}" fill="#f1e6d0" font-size="9">${esc(D.room[r.type].label.slice(0, 10))}</text>`; }
   if (g) for (const [x, y] of g.cells) h += `<rect x="${x * c}" y="${y * c}" width="${c - 1}" height="${c - 1}" fill="${g.why ? '#ff5a3a' : '#8fd18a'}" opacity=".55"/>`;
   return h + '</svg>';
@@ -322,42 +323,47 @@ function flatDeck() {
 function viewShip(m) {
   const b = B(), use3d = DECKVIEW.ok && !UI.settings.flat, g = ghostInfo(), ms = SIM.mass();
   const modes = [['look', 'Look'], ['build', 'Build'], ['corridor', 'Corridor'], ['hull', 'Hull'], ['repair', 'Repair']];
-  m.innerHTML = `<h2 class="sr-only">Ship</h2>${statusPanel()}
+  const rail = `<div class="pal deckrail" role="radiogroup" aria-label="Deck">${S.decks.map((dk, i) => { const n = S.rooms.filter(r => (r.deck || 0) === i).length, sealed = dk.hull.filter(v => v === 2).length;
+     return `<button role="radio" aria-checked="${b.deck === i}" aria-pressed="${b.deck === i}" data-dk="${i}"><strong>${esc(deckName(i))}</strong><br><span class="muted" style="font-size:.78rem">${n} rooms${sealed ? ' · ' + sealed + ' sealed' : ''}</span></button>`; }).join('')}
+     <button data-adddeck${SIM.canAddDeck() ? ' aria-disabled="true"' : ''}><strong>+ Add a deck</strong><br><span class="muted" style="font-size:.78rem">${D.ship.newDeckCost.metals} metals, ${D.ship.newDeckCost.parts} parts</span></button></div>`;
+  m.innerHTML = `<h2 class="sr-only">Ship</h2>${statusPanel()}${rail}
    <div class="deckwrap" id="deckhost">${use3d ? '' : flatDeck()}<div class="float-ctl" role="group" aria-label="Camera">
      ${use3d ? '<button id="rotL" aria-label="Turn view left">⟲</button><button id="rotR" aria-label="Turn view right">⟳</button><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="dhome" aria-label="Center the view">◎</button>' : ''}
      <button id="viewport" aria-label="Look out the viewport">⧉</button></div></div>
    <p class="legend">${use3d ? 'Drag to move, pinch or ＋/－ to zoom, ⟲ ⟳ to turn.' : 'Top-down plan.'} Mass ${ms.mass} · fuel per jump ${ms.fuelPerJump}. Everything here can also be done from the panel below.</p>
    <div class="modes" role="group" aria-label="Ship tool">${modes.map(([k, l]) => `<button data-bm="${k}" aria-pressed="${b.mode === k}">${l}</button>`).join('')}</div>
    <section class="card" id="bpanel">${buildPanel(g)}</section>
-   <h3 style="margin-top:14px">All rooms</h3><div class="list-rooms">${S.rooms.map(r => { const def = D.room[r.type], linked = SIM.isLinked(r);
+   <h3 style="margin-top:14px">Rooms on ${esc(deckName(b.deck))}</h3><div class="list-rooms">${S.rooms.filter(r => (r.deck || 0) === b.deck).map(r => { const def = D.room[r.type], linked = SIM.isLinked(r);
      return `<button data-room="${r.uid}"><strong>${esc(def.label)}</strong> <span class="muted">${cellName(r.x, r.y)} · ${r.cells.length} cells</span><br>
      <span class="${!r.built ? 'warn' : !linked || r.cond < 30 ? 'bad' : 'muted'}" style="font-size:.85rem">${!r.built ? 'Under construction ' + Math.round(r.progress / (r.cells.length * 3) * 100) + '%' : !linked ? 'No access' : r.cond < 30 ? 'Broken' : 'Condition ' + Math.round(r.cond) + '% · ' + esc(viaText(r))}</span></button>`; }).join('')}</div>`;
   m.querySelectorAll('[data-room]').forEach(x => x.onclick = () => openRoom(+x.dataset.room));
+  m.querySelectorAll('[data-dk]').forEach(x => x.onclick = () => { b.deck = +x.dataset.dk; AUDIO.play('click'); renderMain(); focusSel(`[data-dk="${b.deck}"]`); announce(deckName(b.deck) + ' selected.'); });
+  const ad = m.querySelector('[data-adddeck]'); if (ad) ad.onclick = () => { const e = SIM.addDeck(); if (e) return toast(e); AUDIO.play('build'); b.deck = S.decks.length - 1; renderAll(); toast(deckName(b.deck) + ' added. Build a lift on the main deck and one at the same spot here to reach it.'); };
   m.querySelectorAll('[data-bm]').forEach(x => x.onclick = () => { b.mode = x.dataset.bm; b.rot = 0; AUDIO.play('click'); renderMain(); focusSel(`[data-bm="${b.mode}"]`); });
   wireBuildPanel();
   $('#viewport').onclick = openViewport;
   if (use3d) {
     const host = $('#deckhost');
-    if (!UI.deck) UI.deck = DECKVIEW.create(host, { onTap: deckTap, isPainting: () => B().mode === 'corridor', onPaint: (x, y) => { SIM.setCorridor(x, y, !B().erase); UI.deck.update(S, D, SIM, null); }, onPaintEnd: () => { renderAll(true); refreshPanel(); } });
+    if (!UI.deck) UI.deck = DECKVIEW.create(host, { onTap: deckTap, isPainting: () => B().mode === 'corridor', onPaint: (x, y) => { SIM.setCorridor(x, y, !B().erase, B().deck); UI.deck.update(S, D, SIM, null, B().deck); }, onPaintEnd: () => { renderAll(true); refreshPanel(); } });
     else UI.deck.attach(host);
     host.insertBefore(UI.deck.canvas, host.firstChild);
-    UI.deck.update(S, D, SIM, g && { cells: g.cells, bad: !!g.why });
+    UI.deck.update(S, D, SIM, g && { cells: g.cells, bad: !!g.why }, b.deck);
     $('#rotL').onclick = () => UI.deck.turn(-1); $('#rotR').onclick = () => UI.deck.turn(1);
     $('#zin').onclick = () => UI.deck.zoom(0.8); $('#zout').onclick = () => UI.deck.zoom(1.25); $('#dhome').onclick = () => UI.deck.home();
   } else {
     const svg = $('#flatdeck');
-    svg.onclick = e => { const r = svg.getBoundingClientRect(), dk = S.decks[0]; deckTap(Math.floor((e.clientX - r.left) / r.width * dk.w), Math.floor((e.clientY - r.top) / r.height * dk.h)); };
+    svg.onclick = e => { const r = svg.getBoundingClientRect(), dk = S.decks[b.deck]; deckTap(Math.floor((e.clientX - r.left) / r.width * dk.w), Math.floor((e.clientY - r.top) / r.height * dk.h)); };
   }
 }
-function refreshPanel() { const p = $('#bpanel'); if (!p) return; const g = ghostInfo(); p.innerHTML = buildPanel(g); wireBuildPanel(); if (UI.deck && $('#deckhost') && !UI.settings.flat) UI.deck.update(S, D, SIM, g && { cells: g.cells, bad: !!g.why }); else if ($('#flatdeck')) $('#flatdeck').outerHTML = flatDeck(); }
+function refreshPanel() { const p = $('#bpanel'); if (!p) return; const g = ghostInfo(); p.innerHTML = buildPanel(g); wireBuildPanel(); if (UI.deck && $('#deckhost') && !UI.settings.flat) UI.deck.update(S, D, SIM, g && { cells: g.cells, bad: !!g.why }, B().deck); else if ($('#flatdeck')) $('#flatdeck').outerHTML = flatDeck(); }
 function deckTap(x, y) {
   const b = B();
-  if (b.mode === 'look') { const r = SIM.roomAt(x, y); if (r) return openRoom(r.uid); if (S.decks[0].corr[y * S.decks[0].w + x]) toast('Corridor. To remove it, use Corridor → Erase, or build a room over it.'); return; }
+  if (b.mode === 'look') { const r = SIM.roomAt(x, y, b.deck); if (r) return openRoom(r.uid); if (S.decks[b.deck].corr[y * S.decks[b.deck].w + x]) toast('Corridor. To remove it, use Corridor → Erase, or build a room over it.'); return; }
   if (b.mode === 'build' || b.mode === 'hull') {
     const g = ghostInfo(), w = Math.max(...g.cells.map(c => c[0] - b.gx)) + 1, h = Math.max(...g.cells.map(c => c[1] - b.gy)) + 1;
     b.gx = Math.max(0, x - Math.floor(w / 2)); b.gy = Math.max(0, y - Math.floor(h / 2)); refreshPanel(); return;
   }
-  if (b.mode === 'repair') { const r = SIM.repairSection(x, y); if (r) toast(r); else { AUDIO.play('build'); renderAll(); } }
+  if (b.mode === 'repair') { const r = SIM.repairSection(x, y, b.deck); if (r) toast(r); else { AUDIO.play('build'); renderAll(); } }
 }
 function posControls(g) {
   const dk = S.decks[0], b = B();
@@ -369,13 +375,13 @@ function posControls(g) {
 }
 function buildPanel(g) {
   const b = B();
-  if (b.mode === 'look') return `<h3 style="margin:0">Look around</h3><p class="muted" style="margin:4px 0 0">Tap a room to see what it does and who works there. Red markers and "no access" mean a room can't be reached: give it a corridor, or put it beside a walk-through room (park, bar, galley, mess hall, commons...).</p>`;
+  if (b.mode === 'look') return `<h3 style="margin:0">Look around ${esc(deckName(b.deck))}</h3><p class="muted" style="margin:4px 0 0">Other decks are reached by lifts: build a lift here and another at the same spot on the next deck to make a shaft. Tap a room to see what it does and who works there. Red markers and "no access" mean a room can't be reached: give it a corridor, or put it beside a walk-through room (park, bar, galley, mess hall, commons...).</p>`;
   if (b.mode === 'build') {
     const list = D.rooms.filter(r => !['cryo_bay', 'bridge', 'ai_core'].includes(r.id)).sort((a, c) => a.unlockAct - c.unlockAct || a.label.localeCompare(c.label));
     const mod = D.ship.modules[b.type], def = D.room[b.type];
     if (!mod.variants.some(v => v.id === b.variant)) b.variant = mod.variants[0].id;
     return `<h3 style="margin:0 0 6px">Build a room</h3><div class="pal" role="radiogroup" aria-label="Room">${list.map(r => { const locked = r.unlockAct > S.act; return `<button role="radio" aria-checked="${r.id === b.type}" aria-pressed="${r.id === b.type}" data-bt="${r.id}"${locked ? ' aria-disabled="true"' : ''}><strong>${esc(r.label)}</strong><br><span class="muted" style="font-size:.78rem">${locked ? 'Later (act ' + r.unlockAct + ')' : Object.entries(r.cost).filter(([, v]) => v).map(([k, v]) => v + ' ' + k).join(', ') || 'free'}${D.ship.modules[r.id].walkthrough ? ' · walk-through' : ''}</span></button>`; }).join('')}</div>
-     <p class="muted" style="font-size:.85rem;margin:6px 0">${esc(def.notes)}</p>
+     <p class="muted" style="font-size:.85rem;margin:6px 0">Building on ${esc(deckName(b.deck))}. ${esc(def.notes)}</p>
      <h4 style="margin:6px 0 4px">Shape <span class="muted" style="font-weight:400;font-size:.8rem">(bigger shapes make more and use more power)</span></h4><div class="pal" role="radiogroup" aria-label="Shape">${mod.variants.map(v => { const n = v.mask.join('').split('#').length - 1; return `<button role="radio" aria-checked="${v.id === b.variant}" aria-pressed="${v.id === b.variant}" data-bv="${v.id}">${maskHTML(v.mask, v.round)}${esc(v.label)} <span class="muted" style="font-size:.78rem">×${Math.round(n / mod.base * 100) / 100}</span></button>`; }).join('')}</div>
      <h4 style="margin:6px 0 4px">Finish</h4><div class="pal" role="radiogroup" aria-label="Finish">${D.ship.finishes.map(f => `<button role="radio" aria-checked="${f.id === b.finish}" aria-pressed="${f.id === b.finish}" data-bf="${f.id}">${esc(f.label)}</button>`).join('')}</div>
      ${posControls(g)}`;
@@ -387,7 +393,7 @@ function buildPanel(g) {
     return `<h3 style="margin:0 0 6px">Grow the hull</h3><p class="muted" style="margin:0 0 6px;font-size:.88rem">Pieces must attach to the hull. More hull means more room, more mass, and more fuel every jump.</p>
      <div class="pal" role="radiogroup" aria-label="Hull piece">${D.ship.hullPieces.map(p => `<button role="radio" aria-checked="${p.id === b.piece}" aria-pressed="${p.id === b.piece}" data-bp="${p.id}">${maskHTML(p.mask)}${esc(p.label)}<br><span class="muted" style="font-size:.78rem">${p.cost.metals} metals</span></button>`).join('')}</div>${posControls(g)}`;
   }
-  const secs = SIM.sealedSections();
+  const secs = SIM.sealedSections(b.deck);
   return `<h3 style="margin:0 0 6px">Repair sealed sections</h3><p class="muted" style="margin:0 0 6px;font-size:.88rem">Dark, striped areas were sealed during the voyage. Repairing one opens it for building (${D.ship.repairCost.metals} metals). Tap one on the deck, or pick it here.</p>
    <div class="optlist">${secs.map(x => `<button data-rep="${x.x},${x.y}">Sealed section at ${cellName(x.x, x.y)} · ${x.n} cells</button>`).join('') || '<p class="muted">Nothing left to repair.</p>'}</div>`;
 }
@@ -400,18 +406,18 @@ function wireBuildPanel() {
   P.querySelectorAll('[data-bp]').forEach(x => x.onclick = () => { b.piece = x.dataset.bp; keep(`[data-bp="${b.piece}"]`); });
   P.querySelectorAll('[data-ce]').forEach(x => x.onclick = () => { b.erase = x.dataset.ce === '1'; keep(`[data-ce="${x.dataset.ce}"]`); });
   P.querySelectorAll('[data-nudge]').forEach(x => x.onclick = () => { const [dx, dy] = x.dataset.nudge.split(',').map(Number); const dk = S.decks[0]; b.gx = Math.max(0, Math.min(dk.w - 1, b.gx + dx)); b.gy = Math.max(0, Math.min(dk.h - 1, b.gy + dy)); keep(`[data-nudge="${x.dataset.nudge}"]`); });
-  P.querySelectorAll('[data-rep]').forEach(x => x.onclick = () => { const [rx, ry] = x.dataset.rep.split(',').map(Number); const r = SIM.repairSection(rx, ry); if (r) toast(r); else { AUDIO.play('build'); renderAll(); } });
+  P.querySelectorAll('[data-rep]').forEach(x => x.onclick = () => { const [rx, ry] = x.dataset.rep.split(',').map(Number); const r = SIM.repairSection(rx, ry, b.deck); if (r) toast(r); else { AUDIO.play('build'); renderAll(); } });
   const sx = P.querySelector('#bpx'), sy = P.querySelector('#bpy');
   if (sx) { sx.onchange = () => { b.gx = +sx.value; keep('#bpx'); }; sy.onchange = () => { b.gy = +sy.value; keep('#bpy'); }; }
   const rot = P.querySelector('#brot'); if (rot) rot.onclick = () => { b.rot = (b.rot + 1) % 4; keep('#brot'); };
   const pl = P.querySelector('#bplace');
   if (pl) pl.onclick = () => {
-    const r = b.mode === 'hull' ? SIM.addHull(b.piece, b.gx, b.gy, b.rot) : SIM.build(b.type, b.gx, b.gy, { variant: b.variant, rot: b.rot, finish: b.finish });
+    const r = b.mode === 'hull' ? SIM.addHull(b.piece, b.gx, b.gy, b.rot, b.deck) : SIM.build(b.type, b.gx, b.gy, { variant: b.variant, rot: b.rot, finish: b.finish, deck: b.deck });
     if (r) { toast(r); return; }
     AUDIO.play('confirm'); toast(b.mode === 'hull' ? 'Hull extended.' : 'Construction started. Assign someone to Construction to speed it up.'); renderAll(); focusSel('#bplace');
   };
   const cd = P.querySelector('#cdead');
-  if (cd) cd.onclick = () => { const dk = S.decks[0]; let n = 0; for (let y = 0; y < dk.h; y++) for (let x = 0; x < dk.w; x++) if (dk.corr[y * dk.w + x] && !SIM.corridorLive(x, y)) { SIM.setCorridor(x, y, false); n++; } toast(n ? n + ' dead-end corridor cells removed.' : 'Every corridor leads somewhere.'); renderAll(); };
+  if (cd) cd.onclick = () => { const dk = S.decks[b.deck]; let n = 0; for (let y = 0; y < dk.h; y++) for (let x = 0; x < dk.w; x++) if (dk.corr[y * dk.w + x] && !SIM.corridorLive(x, y, b.deck)) { SIM.setCorridor(x, y, false, b.deck); n++; } toast(n ? n + ' dead-end corridor cells removed.' : 'Every corridor leads somewhere.'); renderAll(); };
 }
 function openViewport() {
   const capt = S.captain && S.people[S.captain];
@@ -588,7 +594,7 @@ function openRoom(uid) {
   const duties = D.duties.filter(d => d.room === r.type);
   const staff = SIM.working().filter(p => duties.some(d => d.id === p.duty));
   const v = SIM.variantOf(r.type, r.variant);
-  openSheet(`<h2>${esc(def.label)}</h2><p class="muted">${esc(D.departments.find(d => d.id === def.dept).label)} · ${esc(v.label)} · ${r.cells.length} cells at ${cellName(r.x, r.y)} · size ×${r.size} · power ${def.power > 0 ? '+' + def.power : Math.round(def.power * r.size * 10) / 10}</p>
+  openSheet(`<h2>${esc(def.label)}</h2><p class="muted">${esc(D.departments.find(d => d.id === def.dept).label)} · ${esc(deckName(r.deck || 0))} · ${esc(v.label)} · ${r.cells.length} cells at ${cellName(r.x, r.y)} · size ×${r.size} · power ${def.power > 0 ? '+' + def.power : Math.round(def.power * r.size * 10) / 10}</p>
    <p>${esc(def.notes)}</p><p class="${SIM.isLinked(r) ? 'muted' : 'bad'}" style="font-size:.9rem">Access: ${esc(viaText(r))}.</p>
    ${r.built ? `<div class="kv"><span>Condition</span>${bar(r.cond, 'Condition')}</div>${r.cond < 30 ? '<p class="bad">Broken: it does nothing until repaired. Assign someone to Repair rounds or Fixing a breakdown.</p>' : ''}` :
      `<p class="warn">Under construction: ${Math.round(r.progress / (r.cells.length * 3) * 100)}%. CAM's drones help a little; assign people to Construction to speed it up.</p>`}

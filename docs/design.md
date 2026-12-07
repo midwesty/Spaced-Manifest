@@ -98,7 +98,8 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - **v0.2 (built):** stacking rooms, staff slots, power storage, ship status panel, assigning duties during revival, opening cutscene (placeholder), swappable sound and music, portrait tuning.
 - **v0.3 (built):** art proof. Cel-shaded 3D cutaway, helm viewport, 3D opening scenes.
 - **v0.4 (built):** one-deck ship city in the game.
-- **Next:** multiple decks with lifts and a deck rail; then upgrades and adjacency as radius effects; then the star map and travel (mass sets fuel per jump).
+- **v0.5 (built):** three decks, lift shafts, add-a-deck (up to 6).
+- **Next:** room upgrades and adjacency/service reach as radius effects; then the star map and travel (mass sets fuel per jump).
 - **v0.4:** star map, travel, planet scans.
 - **v0.5:** off-duty crew life on the Humanaquarium engine.
 - **v0.6:** exposure and xenobiology.
