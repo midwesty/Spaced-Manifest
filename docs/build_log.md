@@ -16,6 +16,13 @@
 
 
 
+## v0.35.2 — fix: blank star map on iPhone (Dec 8, 2026)
+- iPhone Safari only allows a few 3D views at once and quietly takes the graphics away from older ones. Closed 3D views (the helm viewport, the opening scene) weren't handing theirs back, so after a while the star map was left with none and drew nothing.
+- Every 3D view now returns its graphics when closed. Any view that loses them (star map, hull, decks) rebuilds itself on the next screen update, and straight away if it's on screen.
+- The star map also resets its camera if it ever gets an impossible position, and one bad frame can't stop it for good.
+- Tapping Crew while a case is waiting opens Authority directly.
+- Browser test: forces the map to lose its graphics and checks it comes back; checks the Crew "!" opens the case.
+
 ## v0.35.1 — fix: admin "finish construction" (Dec 8, 2026)
 - The admin button set unfinished rooms to an impossible progress number (shown as NaN%), and they stopped building. It now finishes rooms, upgrades and craft properly.
 - Saves with stuck rooms are repaired on load: those rooms finish, since that's what the button meant to do.

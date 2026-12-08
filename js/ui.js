@@ -285,7 +285,7 @@ function renderGame() {
   app.innerHTML = `<div class="shell"><header class="top" id="top"></header><div class="cambar" id="cambar"></div>
    <main id="main" tabindex="-1"></main>
    <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}${k === 'missions' && (S.missions.some(x => x.waiting) || S.encounter) ? ' <span class="badge" aria-label="decision waiting">!</span>' : ''}${k === 'crew' && (S.cases || []).length ? ' <span class="badge" aria-label="cases waiting">!</span>' : ''}</button>`).join('')}</nav></div>`;
-  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { AUDIO.play('click'); UI.tab = b.dataset.tab; app.querySelectorAll('[data-tab]').forEach(x => { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); renderMain(); $('#main').focus(); });
+  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { AUDIO.play('click'); const nc = (S.cases || []).length; if (nc < (UI.casesSeen || 0)) UI.casesSeen = nc; if (b.dataset.tab === 'crew') { if (UI.tab !== 'crew' && nc > (UI.casesSeen || 0)) UI.crewSeg = 'authority'; UI.casesSeen = nc; } UI.tab = b.dataset.tab; app.querySelectorAll('[data-tab]').forEach(x => { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); renderMain(); $('#main').focus(); });
   renderTop(); renderCam(); renderMain();
   AUDIO.music('ship');
 }
@@ -506,6 +506,7 @@ function viewShip(m) {
   $('#viewport').onclick = openViewport;
   if (use3d) {
     const host = $('#deckhost');
+    if (UI.deck && UI.deck.lost) { UI.deck.dispose(); UI.deck = null; }
     if (!UI.deck) UI.deck = DECKVIEW.create(host, { overlay: () => B().overlay, onTap: deckTap, isPainting: () => B().mode === 'corridor', onPaint: (x, y) => { if (!UI.painting) { UI.painting = true; SIM.snapshot(B().erase ? 'erase corridor' : 'lay corridor'); } SIM.setCorridor(x, y, !B().erase, B().deck); UI.deck.update(S, D, SIM, null, B().deck); }, onPaintEnd: () => { UI.painting = false; renderAll(true); refreshPanel(); }, follow: () => UI.follow, onFollowDeck: d => { B().deck = d; renderMain(); } });
     else UI.deck.attach(host);
     host.insertBefore(UI.deck.canvas, host.firstChild);
@@ -539,6 +540,7 @@ function viewExterior(m, rail, st) {
   const ad = m.querySelector('[data-adddeck]'); if (ad) ad.onclick = () => { SIM.snapshot('add a deck'); const e = SIM.addDeck(); if (e) return toast(e); AUDIO.play('build'); renderAll(); toast('New deck added. The hull grew to fit it.'); };
   if (use3d) {
     const host = $('#deckhost');
+    if (UI.hull && UI.hull.lost) { UI.hull.dispose(); UI.hull = null; }
     if (!UI.hull) UI.hull = V3D.hullView(host, SIM, { onTap: hullTap }); else UI.hull.attach(host);
     if (!UI.hull) return;
     host.insertBefore(UI.hull.canvas, host.firstChild); UI.hull.update(S, D, xGhost());
@@ -927,6 +929,8 @@ function planetLine(p) {
 }
 /* ---------- creatures: drawn from their body plan (shape, limbs, extras, eyes, colors) ---------- */
 /* a person's picture: humans get a face; crew from other peoples are drawn with their own body, tinted by any body changes */
+let glLostAt = 0;
+document.addEventListener('webglcontextlost', e => { if (e.target && e.target.isConnected && Date.now() - glLostAt > 5000) glLostAt = Date.now(), setTimeout(() => { if (typeof renderMain === 'function') renderMain(); }, 300); }, true);
 function pic(p, size, dead) {
   if (!(SIM.isAlien(p) && !SIM.humanBody(p))) return portrait(p.look, size, dead === undefined ? p.state === 'dead' : dead, mutMap(p));
   const P0 = D.peoples.peoples.find(x => x.id === p.species), ms = SIM.mutations(p), ML = ms.length && D.mutationLooks.types[ms[0].m.type];
@@ -1072,7 +1076,7 @@ function viewMap(m) {
   m.querySelectorAll('[data-sys]').forEach(g => g.addEventListener('click', () => { UI.sysSel = g.dataset.sys; renderMain(); announce((SIM.chartLevel(SIM_sys(UI.sysSel)) ? SIM_sys(UI.sysSel).name : 'Uncharted system') + ' selected.'); }));
   m.querySelectorAll('[data-sysl]').forEach(b => b.onclick = () => { UI.sysSel = b.dataset.sysl; renderMain(); focusSel('#syspanel h3'); });
   const sc = $('#setcourse'); if (sc) sc.onclick = () => { if (sc.getAttribute('aria-disabled')) return toast(SIM.canTravel(sel.id)); const e = SIM.travel(sel.id); if (e) return toast(e); AUDIO.play('mission_launch'); toast('Course set for ' + sel.name + '.'); renderAll(); };
-  { const host = m.querySelector('#sysview'); if (host) { if (!UI.sysv) UI.sysv = V3D.systemView(host, SIM, { state: () => S, data: () => D, calm: () => UI.settings.calm, mode: () => UI.mapMode || (S.map.trip ? 'cluster' : 'system'), selected: () => UI.sysSel || S.map.here, onTap: pid => openWorld(pid), onTapSys: id => { UI.sysSel = id; renderMain(); const sp = $('#syspanel'); if (sp) sp.scrollIntoView({ block: 'nearest' }); announce((SIM.chartLevel(SIM_sys(id)) ? SIM_sys(id).name : 'Uncharted system') + ' selected.'); } }); else UI.sysv.attach(host); host.insertBefore(UI.sysv.canvas, host.firstChild); UI.sysv.update(S, D); $('#svin').onclick = () => UI.sysv.zoom(0.8); $('#svout').onclick = () => UI.sysv.zoom(1.25); $('#svhome').onclick = () => UI.sysv.home(); } }
+  { const host = m.querySelector('#sysview'); if (host) { if (UI.sysv && UI.sysv.lost) { UI.sysv.dispose(); UI.sysv = null; } if (!UI.sysv) UI.sysv = V3D.systemView(host, SIM, { state: () => S, data: () => D, calm: () => UI.settings.calm, mode: () => UI.mapMode || (S.map.trip ? 'cluster' : 'system'), selected: () => UI.sysSel || S.map.here, onTap: pid => openWorld(pid), onTapSys: id => { UI.sysSel = id; renderMain(); const sp = $('#syspanel'); if (sp) sp.scrollIntoView({ block: 'nearest' }); announce((SIM.chartLevel(SIM_sys(id)) ? SIM_sys(id).name : 'Uncharted system') + ' selected.'); } }); else UI.sysv.attach(host); host.insertBefore(UI.sysv.canvas, host.firstChild); try { UI.sysv.update(S, D); } catch (e) { console.error('star map:', e); } $('#svin').onclick = () => UI.sysv.zoom(0.8); $('#svout').onclick = () => UI.sysv.zoom(1.25); $('#svhome').onclick = () => UI.sysv.home(); } }
   m.querySelectorAll('[data-mapmode]').forEach(b => b.onclick = () => { UI.mapMode = b.dataset.mapmode; if (UI.mapMode !== 'cluster') UI.sysSel = S.map.here; renderMain(); focusSel(`[data-mapmode="${UI.mapMode}"]`); });
   m.querySelectorAll('[data-fly]').forEach(b => b.onclick = () => { const e = SIM.flyTo(b.dataset.fly); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
   m.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => { UI.mission = Object.assign(UI.mission || { team: [], supplies: false }, { type: 'orbital_scan', target: b.dataset.scan }); UI.spaceSeg = 'missions'; renderMain(); focusSel('[data-mt="orbital_scan"]'); });

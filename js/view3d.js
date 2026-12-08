@@ -36,7 +36,7 @@ function renderer(container, aspect, maxH) {
   r.setPixelRatio(Math.min(root.devicePixelRatio || 1, 2));
   r.setClearColor(0x0b1120);
   const cv = r.domElement; cv.setAttribute('aria-hidden', 'true'); cv.style.display = 'block'; cv.style.width = '100%'; cv.style.borderRadius = '12px'; cv.style.touchAction = 'pan-y';
-  container.appendChild(cv);
+  container.appendChild(cv); cv.addEventListener('webglcontextlost', () => { cv.dataset.lost = '1'; }); cv.addEventListener('webglcontextrestored', () => { delete cv.dataset.lost; });
   const size = () => { const host = cv.parentElement || container; const w = Math.max(200, host.clientWidth || 360); const h = Math.round(Math.min(w * aspect, maxH || 520)); r.setSize(w, h, false); cv.style.height = h + 'px'; return [w, h]; };
   return { r, cv, size };
 }
@@ -248,7 +248,7 @@ function shipView(container, opts) {
     attach(el) { el.appendChild(cv); container = el; lastW = 0; },
     zoomBy(f) { zoom = Math.max(0.7, Math.min(2.5, zoom * f)); },
     panBy(d) { pan += d; },
-    dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); cv.remove(); },
+    dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); try { r.forceContextLoss(); } catch (_) {} cv.remove(); },
   };
 }
 
@@ -332,7 +332,7 @@ function exterior(container, mode, opts) {
   }
   function loop() { if (!alive) return; raf = requestAnimationFrame(loop); if (!cv.isConnected || document.hidden) return; frame(); }
   loop();
-  return { canvas: cv, dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); cv.remove(); } };
+  return { canvas: cv, dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); try { r.forceContextLoss(); } catch (_) {} cv.remove(); } };
 }
 
 /* ---------- the hull, seen from outside: generated from the decks ---------- */
@@ -552,8 +552,8 @@ function hullView(container, SIM, opts) {
     canvas: cv,
     attach(host) { host.insertBefore(cv, host.firstChild); },
     update(S, D, ghost) { const k = JSON.stringify([S.decks.map(d => [d.level, d.hull.join('')]), (S.windows || []).map(w => [w.x, w.y, w.side, w.deck]), (S.parts || []).map(p => [p.id, p.part, p.deck, p.x, p.y, p.face]), S.paint, S.shipName, (S.fleet || []).map(c => [c.id, c.built, c.status, c.berth])]); if (k !== key) { key = k; build(S, D); } setGhost(S, ghost); },
-    get camera() { return { yaw, pitch, dist, panX, panY }; }, turn(dir) { yaw += dir * 0.5; touched = performance.now(); }, zoom(f) { dist = Math.max(0.4, Math.min(2.2, dist * f)); }, home() { yaw = 0.7; pitch = 0.45; dist = 1; panX = 0; panY = 0; },
-    dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); cv.remove(); }
+    get lost() { return cv.dataset.lost === '1'; }, get camera() { return { yaw, pitch, dist, panX, panY }; }, turn(dir) { yaw += dir * 0.5; touched = performance.now(); }, zoom(f) { dist = Math.max(0.4, Math.min(2.2, dist * f)); }, home() { yaw = 0.7; pitch = 0.45; dist = 1; panX = 0; panY = 0; },
+    dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); try { r.forceContextLoss(); } catch (_) {} cv.remove(); }
   };
 }
 
@@ -705,9 +705,13 @@ function systemView(container, SIM, opts) {
   const up = e => { const was = ptrs.size; ptrs.delete(e.pointerId); if (e.type === 'pointerup' && was === 1 && tapAt && Math.abs(e.clientX - tapAt[0]) + Math.abs(e.clientY - tapAt[1]) < 8) pick(e); if (ptrs.size < 2) pinch = null; drag = null; tapAt = null; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(14, Math.min(140, dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
-  let lastW = 0;
+  let lastW = 0, broke = null;
   function frame() {
-    if (!alive) return; raf = requestAnimationFrame(frame); if (!cv.isConnected || document.hidden) return;
+    if (!alive) return; raf = requestAnimationFrame(frame); if (!cv.isConnected || document.hidden || cv.dataset.lost) return;
+    if (![dist, yaw, pitch, pan.x, pan.y, pan.z, focus.x, focus.y, focus.z].every(Number.isFinite)) { pan.set(0, 0, 0); focus.set(0, 0, 0); dist = 60; yaw = 0.6; pitch = 0.75; }
+    try { frame1(); } catch (e) { if (!broke) { broke = e; console.error('star map:', e); if (opts.onBroke) opts.onBroke(e); } }
+  }
+  function frame1() {
     const [w, h] = size(); if (w !== lastW) { lastW = w; cam.aspect = w / h; cam.updateProjectionMatrix(); }
     const S = opts.state(), t = (performance.now() - t0) / 1000; if (!S.map) { r.render(scene, cam); return; }
     const md = mode(), inCl = md === 'cluster'; clGroup.visible = inCl; for (const o of scene.children) if (o.userData.sys) o.visible = !inCl; if (ship) ship.visible = !inCl && !!sys;
@@ -735,7 +739,7 @@ function systemView(container, SIM, opts) {
   }
   frame();
   let lastMode = null;
-  return { home() { pan.set(0, 0, 0); dist = 60; yaw = 0.6; pitch = 0.75; }, zoom(f) { dist = Math.max(10, Math.min(140, dist * f)); }, update(S, D) { build(S, D); size(); if (mode() !== lastMode) { lastMode = mode(); pan.set(0, 0, 0); } }, attach(el) { el.appendChild(cv); size(); }, dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); cv.remove(); }, get canvas() { return cv; } };
+  return { home() { pan.set(0, 0, 0); dist = 60; yaw = 0.6; pitch = 0.75; }, zoom(f) { dist = Math.max(10, Math.min(140, dist * f)); }, update(S, D) { build(S, D); size(); if (mode() !== lastMode) { lastMode = mode(); pan.set(0, 0, 0); } }, attach(el) { el.appendChild(cv); size(); }, get lost() { return cv.dataset.lost === '1' || !!broke; }, dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); try { r.forceContextLoss(); } catch (_) {} cv.remove(); }, get canvas() { return cv; } };
 }
 root.V3D = { ok, shipView, exterior, hullView, person, creature, systemView };
 })(window);

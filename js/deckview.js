@@ -72,7 +72,7 @@ function create(container, opts) {
   if (!ok) return null;
   const R = new T.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setClearColor(0x0b1120);
   const cv = R.domElement; cv.setAttribute('aria-hidden', 'true'); cv.style.display = 'block'; cv.style.width = '100%'; cv.style.touchAction = 'none';
-  container.appendChild(cv);
+  container.appendChild(cv); cv.addEventListener('webglcontextlost', () => { cv.dataset.lost = '1'; }); cv.addEventListener('webglcontextrestored', () => { delete cv.dataset.lost; });
   const scene = new T.Scene();
   const sun = new T.DirectionalLight(0xffe2b8, 1.2); sun.position.set(-20, 40, 18); scene.add(sun); scene.add(new T.AmbientLight(0x56648a, 0.65));
   { const p = []; for (let i = 0; i < 700; i++) p.push((Math.random() - .5) * 400, -30 - Math.random() * 60, (Math.random() - .5) * 400);
@@ -333,7 +333,8 @@ function create(container, opts) {
     turn(d) { C.yawGoal += d * Math.PI / 2; },
     zoom(f) { C.dist = Math.max(16, Math.min(110, C.dist * f)); },
     home() { C.tx = 4; C.tz = 0; C.dist = 46; },
-    dispose() { alive = false; cancelAnimationFrame(raf); R.dispose(); cv.remove(); },
+    get lost() { return cv.dataset.lost === '1'; },
+    dispose() { alive = false; cancelAnimationFrame(raf); R.dispose(); try { R.forceContextLoss(); } catch (_) {} cv.remove(); },
   };
 }
 root.DECKVIEW = { ok, create, overlayInfo };

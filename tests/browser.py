@@ -206,7 +206,9 @@ def steps(pg, name):
     pg.click('#camfold'); pg.click('[data-csub="people"]')
     # v0.31: authority (cases, brig, reputation) and the captain's hand on a person
     pg.evaluate("const p = SIM.working().find(q => !q.isCaptain) || SIM.sleepers()[0]; p.state = 'active'; p.reviveLeft = 0; SIM.S.cases = [{ id: 'caseT', pid: p.id, kind: 'theft', text: SIM.fullName(p) + ' stole from the stores', t: SIM.S.t }]; window.__suspect = p.id")
-    pg.click('[data-tab="crew"]'); pg.click('[data-csub="authority"]'); pg.wait_for_selector('[data-sent]')
+    pg.click('[data-tab="log"]'); pg.click('[data-tab="crew"]'); pg.wait_for_timeout(150)
+    if pg.locator('[data-sent]').count() < 1: errors.append(f'{name}: the Crew "!" did not open the waiting case')
+    pg.click('[data-csub="authority"]'); pg.wait_for_selector('[data-sent]')
     pg.screenshot(path=f'{SHOTS}/{name}_5l_authority.png', full_page=False); no_overflow(pg, name, 'authority')
     pg.click('[data-sent="caseT|warn"]'); pg.wait_for_timeout(100)
     if pg.evaluate("(SIM.S.cases || []).length") != 0: errors.append(f'{name}: sentencing did not close the case')
@@ -308,6 +310,11 @@ def steps(pg, name):
         pg.click('[data-mapmode="cluster"]'); pg.wait_for_timeout(700); pg.locator('#sysview').screenshot(path=f'{SHOTS}/{name}_5n_cluster.png')
         pg.click('[data-mapmode="follow"]'); pg.wait_for_timeout(1500); pg.locator('#sysview').screenshot(path=f'{SHOTS}/{name}_5o_follow.png')
         pg.click('[data-mapmode="system"]')
+        # a phone can take the 3D map's graphics away (iPhone Safari does this); it must come back
+        pg.evaluate("(() => { const cv = document.querySelector('#sysview canvas'); const gl = cv.getContext('webgl2') || cv.getContext('webgl'); gl.getExtension('WEBGL_lose_context').loseContext(); })()")
+        pg.wait_for_timeout(1200)
+        if pg.evaluate("!!UI_DEBUG.sysv && !UI_DEBUG.sysv.lost && document.querySelectorAll('#sysview canvas').length === 1") is not True: errors.append(f'{name}: star map did not recover after losing its graphics')
+        pg.locator('#sysview').screenshot(path=f'{SHOTS}/{name}_5p_recovered.png')
     if pg.locator('[data-fly]').count() < 1: errors.append(f'{name}: no Fly here buttons')
     else:
         pg.locator('[data-fly]').first.click(); pg.wait_for_timeout(100)

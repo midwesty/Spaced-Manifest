@@ -151,6 +151,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap names in the log, debriefs, reports and CAM's bar.
 - [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
 
+## Fixes (v0.35.2)
+- [ ] Star map: Cluster, System and Follow all draw on the iPhone, even after visiting the helm viewport and other 3D views a few times.
+- [ ] Crew "!" (a case waiting): tapping Crew opens Authority with the case.
+
 ## Living together (v0.35)
 - [ ] An alien crew member's panel lists what they're best at; their duty tiles show higher fit for those jobs.
 - [ ] Cindrak and Lumari on the same shift: some arguments; move one to another shift.
