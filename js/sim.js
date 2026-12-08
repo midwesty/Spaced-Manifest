@@ -1958,7 +1958,7 @@ function feedStep(m) {
     if (ph === 'event' && !(m.type === 'orbital_scan')) { const pl = m.prep && m.prep.target && (planetById(m.prep.target) || (speciesById(m.prep.target) && planetById(speciesById(m.prep.target).planet))); const E = F.events, pool = [];
       if (pl && pl.scan >= 2 && faunaOf(pl).some(x => x.known >= 1)) pool.push(...E.species); if (pl && E.biome[pl.biome]) pool.push(E.biome[pl.biome]); if (/mining|ice|salvage/.test(m.type)) pool.push(...E.ore); pool.push(...E.generic);
       t = pool[Math.floor(rand() * pool.length)]; }
-    else { const B = (F.byType && F.byType[m.type] && F.byType[m.type][ph]) || F.lines[ph], L = B[good ? 'good' : 'bad']; t = L[Math.floor(rand() * L.length)]; }
+    else { const B = (F.byType && F.byType[m.type] && F.byType[m.type][ph]) || F.lines[ph] || F.lines.work, L = B[good ? 'good' : 'bad']; t = L[Math.floor(rand() * L.length)]; }
     m.feed.push({ t: S.t, text: feedFill(m, t), tone: ph === 'event' ? 'event' : good ? 'good' : 'bad' }); m.news = true;
   }
 }

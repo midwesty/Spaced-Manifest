@@ -190,6 +190,16 @@
      "Wrapping up. It is what it is.",
      "Done, more or less."
     ]
+   },
+   "event": {
+    "good": [
+     "A strange glint on the night side of {planet}. Logged for a closer look.",
+     "Aurora over the pole. {crew} took a picture for the mess hall."
+    ],
+    "bad": [
+     "A solar gust scrambled a pass. Lost an hour.",
+     "Something big pinged the array. Probably debris."
+    ]
    }
   }
  }
