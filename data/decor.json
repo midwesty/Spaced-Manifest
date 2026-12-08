@@ -126,7 +126,8 @@
   "studied": "Preserved {species} specimen",
   "great_hunt": "{species} skull",
   "first_landing": "Stone from {planet}",
-  "first_capture": "First {species} collar"
+  "first_capture": "First {species} collar",
+  "first_contact": "A gift from the {people}"
  },
  "trophyMorale": 2
 }

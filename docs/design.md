@@ -121,6 +121,7 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
   - The native peoples' names are Mat's to choose; Claude proposes, the game uses placeholders until then.
   - First contact tone: mostly tense and slow, with the occasional warm surprise.
 - **v0.20 (built):** gene vault and cloning lab.
+- **v0.21 (built):** peoples D-step core: placement, signs, first contact with approaches, language, gifts, trade, sharing tech with consequences card, Poignant encounters. Still to come for peoples: recruiting aliens aboard (alien crew with their own body plans), peoples taming released animals, territory and expansion over generations, their own exposure drift.
 - **Ship names:** the generation ship stays The Virgin Gale. Other craft get a default from data/ship_names.json by kind; players can rename any ship. No internal renaming of the Gale is needed.
 - **Later:** room upgrades and overlays.
 - **Next:** room upgrades and adjacency/service reach as radius effects; then the star map and travel (mass sets fuel per jump).

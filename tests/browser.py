@@ -203,6 +203,15 @@ def steps(pg, name):
     if pg.locator('[data-sphunt]').count() < 1: errors.append(f'{name}: codex shows no species')
     no_overflow(pg, name, 'codex')
     pg.screenshot(path=f'{SHOTS}/{name}_5e_codex.png', full_page=True)
+    # peoples: pretend we can talk with the Thallin, check the consequences card, answer a Poignant hail
+    pg.evaluate("const st = SIM.S.peoples.thallin; st.contact = 3; st.attitude = 20; SIM.S.encounter = { kind: 'poignant', sys: SIM.S.map.here, day: 0 }")
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="peoples"]'); pg.wait_for_selector('[data-enc]')
+    no_overflow(pg, name, 'peoples')
+    pg.screenshot(path=f'{SHOTS}/{name}_5h_peoples.png', full_page=True)
+    pg.click('[data-share="thallin"]')
+    pg.wait_for_timeout(200)
+    pg.click('[data-enc="talk"]')
+    if pg.evaluate("!!SIM.S.encounter"): errors.append(f'{name}: answering the hail failed')
     # the star map
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_selector('#starmap')
     no_overflow(pg, name, 'map')

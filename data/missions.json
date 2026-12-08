@@ -238,5 +238,22 @@
    "organics",
    "hide"
   ]
+ },
+ {
+  "id": "first_contact",
+  "label": "First contact",
+  "about": "Meet a people for the first time. How it goes will be remembered.",
+  "dept": "command",
+  "skills": [
+   "diplomacy",
+   "survival"
+  ],
+  "minTeam": 2,
+  "maxTeam": 4,
+  "risk": "high",
+  "rewards": [
+   "contact",
+   "research"
+  ]
  }
 ]

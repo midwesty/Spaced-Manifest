@@ -243,6 +243,7 @@ MISSIONS = [
  ("rescue","Rescue","Bring back a team in trouble.","flight",["piloting","medicine"],2,4,"high",["saved crew"]),
  ("investigate_lead","Investigating a lead","Follow up something strange a survey turned up.","science",["research","survival"],1,3,"medium",["research","finds"]),
  ("hunt","Hunting","Hunt a native species for meat, hide and materials.","husbandry",["survival","marksmanship"],2,4,"medium",["food","organics","hide"]),
+ ("first_contact","First contact","Meet a people for the first time. How it goes will be remembered.","command",["diplomacy","survival"],2,4,"high",["contact","research"]),
 ]
 
 PLANET = {

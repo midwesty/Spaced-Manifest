@@ -174,7 +174,7 @@ mr = J('mission_rules.json'); mids = {x['id'] for x in J('missions.json')}
 for k, v in mr.items():
     if k.startswith('_') or k in ('decisions', 'leads', 'convert'): continue
     if k not in mids: err.append(f'mission_rules: {k} is not in missions.json')
-    if v.get('target') not in ('planet', 'system', 'lead', 'species'): err.append(f'mission_rules: {k} has a bad target')
+    if v.get('target') not in ('planet', 'system', 'lead', 'species', 'people'): err.append(f'mission_rules: {k} has a bad target')
     if not v.get('craft') and v.get('needs') not in room_ids: err.append(f'mission_rules: {k} needs an unknown room')
     for b in v.get('biomes', []) + v.get('notBiomes', []):
         if b not in biomes: err.append(f'mission_rules: {k} names unknown biome {b}')
@@ -231,6 +231,16 @@ for k in dc['slots']:
 for it in dc['items']:
     for r in it.get('onlyIn', []):
         if r not in room_ids: err.append(f"decor: {it['id']} only fits unknown room {r}")
+
+# peoples
+pe = J('peoples.json')
+for p in pe['peoples']:
+    if p['language'] not in pe['languages']: err.append(f"peoples: {p['id']} has unknown language")
+    if p['family'] != 'human' and p['family'] not in fids: err.append(f"peoples: {p['id']} descends from unknown family {p['family']}")
+    if p['cls'] not in fa['classes']: err.append(f"peoples: {p['id']} has unknown class")
+    if p['temper'] not in pe['contact']['tempers']: err.append(f"peoples: {p['id']} temper has no contact rules")
+    for b in p['biomes']:
+        if b not in biomes: err.append(f"peoples: {p['id']} lives in unknown biome {b}")
 
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)

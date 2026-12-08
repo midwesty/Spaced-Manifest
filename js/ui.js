@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
 let D, S;
@@ -281,7 +281,7 @@ function renderGame() {
   const tabs = [['ship', 'Ship'], ['crew', 'Crew'], ['manifest', 'Manifest'], ['missions', 'Space'], ['log', 'Log'], ['menu', 'Menu']];
   app.innerHTML = `<div class="shell"><header class="top" id="top"></header><div class="cambar" id="cambar"></div>
    <main id="main" tabindex="-1"></main>
-   <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}${k === 'missions' && S.missions.some(x => x.waiting) ? ' <span class="badge" aria-label="decision waiting">!</span>' : ''}</button>`).join('')}</nav></div>`;
+   <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}${k === 'missions' && (S.missions.some(x => x.waiting) || S.encounter) ? ' <span class="badge" aria-label="decision waiting">!</span>' : ''}</button>`).join('')}</nav></div>`;
   app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { AUDIO.play('click'); UI.tab = b.dataset.tab; app.querySelectorAll('[data-tab]').forEach(x => { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); renderMain(); $('#main').focus(); });
   renderTop(); renderCam(); renderMain();
   AUDIO.music('ship');
@@ -753,7 +753,8 @@ function viewAnimals(m) {
   m.querySelectorAll('[data-favor]').forEach(b => b.onclick = () => { SIM.setFavor(+b.dataset.favor, val('fav' + b.dataset.favor)); toast('Breeders will favor that.'); renderMain(); });
   m.querySelectorAll('[data-mutate]').forEach(b => b.onclick = () => { const e = SIM.mutateHerd(+b.dataset.mutate, val('mut' + b.dataset.mutate)); if (e) return toast(e); renderAll(); });
   m.querySelectorAll('[data-cross]').forEach(b => b.onclick = () => { const e = SIM.crossbreed(+b.dataset.cross, +val('crs' + b.dataset.cross)); if (e) return toast(e); renderAll(); });
-  m.querySelectorAll('[data-release2]').forEach(b => b.onclick = () => { const e = SIM.releaseHerd(+b.dataset.release2, val('rel' + b.dataset.release2), 2); if (e) return toast(e); renderAll(); });
+  m.querySelectorAll('[data-release2]').forEach(b => b.onclick = () => { const hid = +b.dataset.release2, pid = val('rel' + hid), pl = SIM.planetById(pid), go = () => { const e = SIM.releaseHerd(hid, pid, 2); if (e) return toast(e); renderAll(); };
+    if (pl && pl.people && S.peoples[pl.people] && S.peoples[pl.people].contact >= 1) consequences('release', D.peoples.peoples.find(x => x.id === pl.people).name, go); else go(); });
   m.querySelectorAll('[data-clone]').forEach(b => b.onclick = () => { const e = SIM.startClone(b.dataset.clone); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
   m.querySelectorAll('[data-thaw]').forEach(b => b.onclick = () => { const e = SIM.thaw(b.dataset.thaw); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); focusSel(`[data-thaw="${b.dataset.thaw}"]`); });
   m.querySelectorAll('[data-topens]').forEach(b => b.onclick = () => { const e = SIM.toPens(b.dataset.topens); if (e) return toast(e); renderAll(); });
@@ -796,10 +797,10 @@ function viewManifest(m) {
 /* ---------- Space: the star map and missions ---------- */
 function viewSpace(m) {
   const seg = UI.spaceSeg || 'map';
-  m.innerHTML = `<div class="pal" role="tablist" aria-label="Space" style="margin-bottom:8px">${[['map', 'Star map'], ['missions', 'Missions'], ['codex', 'Codex']].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-msub="${k}">${l}</button>`).join('')}</div><div id="spacebody"></div>`;
+  m.innerHTML = `<div class="pal" role="tablist" aria-label="Space" style="margin-bottom:8px">${[['map', 'Star map'], ['missions', 'Missions'], ['codex', 'Codex'], ['peoples', 'Peoples' + (S.encounter ? ' !' : '')]].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-msub="${k}">${l}</button>`).join('')}</div><div id="spacebody"></div>`;
   m.querySelectorAll('[data-msub]').forEach(b => b.onclick = () => { UI.spaceSeg = b.dataset.msub; AUDIO.play('click'); renderMain(); focusSel(`[data-msub="${UI.spaceSeg}"]`); });
   const body = $('#spacebody');
-  if (seg === 'missions') viewMissions(body); else if (seg === 'codex') viewCodex(body); else viewMap(body);
+  if (seg === 'missions') viewMissions(body); else if (seg === 'codex') viewCodex(body); else if (seg === 'peoples') viewPeoples(body); else viewMap(body);
 }
 const STARSHAPE = {
   circle: (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`,
@@ -814,7 +815,8 @@ function planetLine(p) {
   if (p.scan < 1) return p.size + ' ' + planetClass(p) + ' · not scanned';
   const b = D.planets.biomes.find(x => x.id === p.biome);
   const life = p.scan >= 2 ? SIM.faunaOf(p) : null;
-  return b.label + ' · ' + p.size + ' · ' + p.gravity + ' gravity · ' + p.atmosphere + ' air · ' + (b.exposure || 'no') + ' exposure · likely: ' + Object.keys(b.resources).join(', ') + (life ? ' · life: ' + (life.length ? life.length + ' species, ' + life.filter(x => x.known >= 1).length + ' seen' : 'none found') : '');
+  const ppl = p.people && S.peoples[p.people] && S.peoples[p.people].contact >= 1 ? ' · people: ' + D.peoples.peoples.find(x => x.id === p.people).name : '';
+  return (ppl ? '' : '') + b.label + ppl + ' · ' + p.size + ' · ' + p.gravity + ' gravity · ' + p.atmosphere + ' air · ' + (b.exposure || 'no') + ' exposure · likely: ' + Object.keys(b.resources).join(', ') + (life ? ' · life: ' + (life.length ? life.length + ' species, ' + life.filter(x => x.known >= 1).length + ' seen' : 'none found') : '');
 }
 /* ---------- creatures: drawn from their body plan (shape, limbs, extras, eyes, colors) ---------- */
 function creatureSVG(sp, size) {
@@ -862,6 +864,32 @@ function speciesInfo(sp) {
   if (sp.known >= 2) out.push('Diet: ' + f.diet + '. Temper: ' + D.fauna.temperWords[sp.temper] + '. Hardiness ' + sp.hardiness + ' of 5.');
   if (sp.known >= 3) out.push('Good for: ' + f.uses.map(u => D.fauna.useWords[u]).join(', ') + '. Tamability ' + Math.round(sp.tame * 100) + '%. Breeding rate ' + sp.fertility + ' of 5, smarts ' + sp.smarts + ' of 5. Class: ' + f.class + ' (breeds freely with its own family, sometimes with other ' + f.class + ' animals).');
   return out;
+}
+/* ---------- the peoples ---------- */
+function consequences(kind, who, onYes) {
+  const I = D.peoples.intervention[kind];
+  openSheet(`<h2>${esc(I.title)}${who ? ': ' + esc(who) : ''}</h2><p><strong>What changes.</strong> ${esc(I.changes)}</p><h3>Risks</h3><ul>${I.risks.map(r => `<li>${esc(r)}</li>`).join('')}</ul><p class="muted"><strong>CAM:</strong> ${esc(I.cam)}</p>
+    <div class="row"><button class="btn primary" id="cqyes">Do it</button><button class="btn" id="cqno">Not now</button></div>`, sh => { sh.querySelector('#cqyes').onclick = () => { closeSheet(); onYes(); }; sh.querySelector('#cqno').onclick = () => closeSheet(); });
+}
+function viewPeoples(m) {
+  const known = D.peoples.peoples.filter(p => S.peoples[p.id] && S.peoples[p.id].contact >= 1), enc = S.encounter;
+  const att = a => { const w = SIM.attWord(a); return `<span class="${a <= -10 ? 'bad' : a >= 15 ? 'ok' : 'warn'}">${w}</span> (${Math.round(a)})`; };
+  m.innerHTML = `${enc ? `<section class="card" style="border-color:#c8402a"><h3 style="margin:0 0 4px">▲ A Poignant ship is hailing us</h3><p style="margin:0 0 6px">${esc(D.peoples.poignant.hail)}</p><div class="row">${SIM.encounterOptions().map(o => `<button class="btn small${o.safe ? '' : ' primary'}" data-enc="${o.id}">${esc(o.label)}</button>`).join('')}</div><p class="muted" style="font-size:.8rem;margin:4px 0 0">No rush: they wait for an answer. If you're away, the steward gives them supplies if we can spare them. Refusing without guns or drones invites a boarding.</p></section>` : ''}
+   <section class="card"><h3 style="margin:0 0 4px">Peoples</h3><p class="muted" style="margin:0;font-size:.88rem">Others live in this cluster. Surveys turn up signs of them; a first contact mission meets them; study lets us really talk. Most can't leave their worlds. Names are placeholders until Mat chooses them.</p></section>
+   ${known.length ? known.map(p => { const st = S.peoples[p.id], here = SIM.peopleHere(p.id), L = D.peoples.languages[p.language];
+     const worlds = st.worlds.map(w => SIM.planetById(w)).filter(Boolean).map(w => w.name + ' (' + SIM_sys(S.map.systems.find(x => x.planets.some(q => q.id === w.id)).id).name + ')');
+     return `<article class="card" style="display:flex;gap:10px;align-items:flex-start">${creatureSVG({ look: p.look, hues: p.hues, size: 3, known: 3, desc: p.name }, 84)}<div style="flex:1"><strong>${esc(p.name)}</strong>${p.placeholder ? ' <span class="muted" style="font-size:.8rem">(placeholder name; or ' + esc(p.alt) + ')</span>' : ''}
+       <p style="margin:3px 0;font-size:.88rem">${esc(p.about)}</p>
+       <p class="muted" style="margin:3px 0;font-size:.85rem">${st.contact >= 2 ? D.peoples.techWords[st.tech] + ' · they speak in ' + esc(L.label) + ' · ' : ''}${p.fleet ? 'ships based near ' + esc(SIM_sys(st.base).name) : 'worlds: ' + esc(worlds.join(', '))}</p>
+       ${st.contact === 1 ? '<p style="font-size:.88rem;margin:3px 0">Only signs so far. Send a <strong>First contact</strong> mission from Missions when you are in their system.</p>' : ''}
+       ${st.contact >= 2 ? `<p style="margin:3px 0;font-size:.9rem">Toward us: ${att(st.attitude)}${st.outcome ? ' · first contact: ' + esc(st.outcome) : ''}${st.techUntil ? ' · taking in our technology' : ''}</p>` : ''}
+       ${st.contact === 2 ? `<div class="row">${bar(st.lang, 'Language')}<button class="btn small" data-lang="${p.id}">Study their language (${D.peoples.language.research} research)</button></div>` : ''}
+       ${st.contact >= 3 ? `<div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn small" data-gift="${p.id}">Gifts (${esc(costText(D.peoples.actions.gift.cost))})</button>${p.wants.map(w => `<button class="btn small" data-trade="${p.id}:${w}">Trade ${D.peoples.actions.trade.give} ${esc(w)}</button>`).join('')}${p.fleet ? '' : `<button class="btn small" data-share="${p.id}">Share technology…</button>`}</div>${here ? '' : '<p class="muted" style="font-size:.8rem;margin:2px 0">Dealings happen in their system.</p>'}` : ''}</div></article>`; }).join('') : '<p class="muted">No one yet. Survey worlds in other systems; some show signs of a people.</p>'}`;
+  m.querySelectorAll('[data-enc]').forEach(b => b.onclick = () => { const e = SIM.answerEncounter(b.dataset.enc); if (e) return toast(e); renderAll(); });
+  m.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { const e = SIM.studyLanguage(b.dataset.lang); if (e) return toast(e); renderMain(); focusSel(`[data-lang="${b.dataset.lang}"]`); });
+  m.querySelectorAll('[data-gift]').forEach(b => b.onclick = () => { const e = SIM.gift(b.dataset.gift); if (e) return toast(e); renderAll(); });
+  m.querySelectorAll('[data-trade]').forEach(b => b.onclick = () => { const [p, w] = b.dataset.trade.split(':'); const e = SIM.trade(p, w); if (e) return toast(e); renderAll(); });
+  m.querySelectorAll('[data-share]').forEach(b => b.onclick = () => { const id = b.dataset.share, w = SIM.canDeal(id, 'share_tech'); if (w) return toast(w); consequences('share_tech', D.peoples.peoples.find(x => x.id === id).name, () => { const e = SIM.shareTech(id); if (e) return toast(e); renderAll(); }); });
 }
 function viewCodex(m) {
   const all = SIM.allKnownSpecies(), focus = S.studyFocus && SIM.speciesById(S.studyFocus), cap = SIM.holdCap(), held = SIM.heldTotal();
@@ -915,6 +943,7 @@ function noTargetWhy(t) {
   if (S.map.trip) return 'the ship is between stars';
   if (md.craft && !S.fleet.some(c => !SIM.craftReady(c))) return 'needs a ready craft (Ship → Fleet)';
   if (md.target === 'lead') return 'no leads here; surveys and scouting turn them up';
+  if (md.target === 'people') return 'no signs of a people here yet (surveys find them)';
   if (md.target === 'species') return md.capture && !SIM.holdCap() ? 'needs a xenobiology lab to hold them' : 'no species seen here yet (survey landings and scouting find them)';
   if (md.biomes) return 'needs a scanned ' + md.biomes.map(b => D.planets.biomes.find(x => x.id === b).label.toLowerCase()).join(' or ') + ' here';
   if (md.scanMin === 2) return 'needs a surveyed world here (survey landing first)';
@@ -942,7 +971,7 @@ function viewMissions(m) {
   if (needCraft && !ready.some(c => c.id === sel.craft)) sel.craft = ready[0] ? ready[0].id : null;
   const tkind = SIM.MISSION_DEFS[sel.type].target, targets = SIM.missionTargets(sel.type), needTarget = tkind !== 'system';
   if (needTarget && !targets.some(t => t.id === sel.target)) sel.target = targets[0] ? targets[0].id : null;
-  const prep = { supplies: sel.supplies, suits: !!sel.suits, craft: needCraft ? sel.craft : null, target: needTarget ? sel.target : null };
+  const prep = { approach: sel.approach || 'careful', supplies: sel.supplies, suits: !!sel.suits, craft: needCraft ? sel.craft : null, target: needTarget ? sel.target : null };
   const o = SIM.missionOdds(sel.type, sel.team, prep);
   const why = SIM.canLaunch(sel.type, sel.team, prep);
   const active = S.missions.filter(x => !x.done), recent = S.missions.filter(x => x.done).slice(-5).reverse();
@@ -954,9 +983,10 @@ function viewMissions(m) {
     <fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>Team</strong> <span class="muted" style="font-size:.85rem">(skills: ${def.skills.map(s => esc(D.skills.find(x => x.id === s).label)).join(', ')})</span></legend>
      ${crew.map(p => `<label class="row" style="min-height:40px"><input type="checkbox" data-tm="${p.id}"${sel.team.includes(p.id) ? ' checked' : ''} style="width:22px;height:22px"> ${esc(nameFor(p))}${roleBadges(p)} <span class="muted" style="font-size:.85rem">${def.skills.map(s => esc(D.skills.find(x => x.id === s).label) + ' ' + SIM.effSkill(p, s).toFixed(1)).join(' · ')}</span></label>`).join('') || '<p class="muted">Nobody is free.</p>'}
     </fieldset>
-    ${S.map.trip ? '' : `<fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>${tkind === 'lead' ? 'Lead' : tkind === 'system' ? 'Where' : tkind === 'species' ? 'Species' : 'World'}</strong> <span class="muted" style="font-size:.85rem">(in ${esc(SIM_sys(S.map.here).name)})</span></legend>${tkind === 'system' ? `<p style="margin:0">${esc(SIM_sys(S.map.here).name)} and the space around it.</p>` : targets.length ? targets.map(t => { const pl = SIM.planetById(t.id), sp = !pl && SIM.speciesById(t.id); return `<label class="row" style="min-height:40px"><input type="radio" name="mtarget" data-mtg="${t.id}"${sel.target === t.id ? ' checked' : ''} style="width:22px;height:22px"> ${sp ? creatureSVG(sp, 48) : ''} ${esc(t.label)} <span class="muted" style="font-size:.85rem">${pl ? esc(planetLine(pl)) : sp ? esc(D.fauna.sizeWords[sp.size] + ', ' + (sp.known >= 2 ? D.fauna.temperWords[sp.temper] : 'temper unknown')) : ''}</span></label>`; }).join('') : `<p class="muted">${esc(noTargetWhy(sel.type))}</p>`}</fieldset>`}
+    ${S.map.trip ? '' : `<fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>${tkind === 'lead' ? 'Lead' : tkind === 'system' ? 'Where' : tkind === 'species' ? 'Species' : tkind === 'people' ? 'Who' : 'World'}</strong> <span class="muted" style="font-size:.85rem">(in ${esc(SIM_sys(S.map.here).name)})</span></legend>${tkind === 'system' ? `<p style="margin:0">${esc(SIM_sys(S.map.here).name)} and the space around it.</p>` : targets.length ? targets.map(t => { const pl = SIM.planetById(t.id), sp = !pl && SIM.speciesById(t.id); return `<label class="row" style="min-height:40px"><input type="radio" name="mtarget" data-mtg="${t.id}"${sel.target === t.id ? ' checked' : ''} style="width:22px;height:22px"> ${sp ? creatureSVG(sp, 48) : ''} ${esc(t.label)} <span class="muted" style="font-size:.85rem">${pl ? esc(planetLine(pl)) : sp ? esc(D.fauna.sizeWords[sp.size] + ', ' + (sp.known >= 2 ? D.fauna.temperWords[sp.temper] : 'temper unknown')) : ''}</span></label>`; }).join('') : `<p class="muted">${esc(noTargetWhy(sel.type))}</p>`}</fieldset>`}
     ${needCraft ? `<fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>Craft</strong></legend>${S.fleet.length ? S.fleet.map(c => { const w = SIM.craftReady(c), cs = SIM.craftStats(c); return `<label class="row" style="min-height:40px"><input type="radio" name="mcraft" data-mc="${c.id}"${sel.craft === c.id ? ' checked' : ''}${w ? ' disabled' : ''} style="width:22px;height:22px"> ${esc(c.name)} <span class="muted" style="font-size:.85rem">${w ? esc(w) : esc(craftLine(cs))}</span></label>`; }).join('') : '<p class="muted">No craft yet. Build one in Ship → Fleet.</p>'}
      ${sel.craft ? `<p class="muted" style="font-size:.85rem;margin:2px 0">With this craft: about ${SIM.missionDays(sel.type, prep)} days, ${SIM.missionFuel(sel.type, prep)} fuel. More cargo brings more back; armor and guns help everyone come home.</p>` : ''}</fieldset>` : ''}
+    ${SIM.MISSION_DEFS[sel.type].contact ? `<fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>Approach</strong></legend>${Object.entries(D.peoples.contact.approaches).map(([k, a]) => `<label class="row" style="min-height:40px"><input type="radio" name="mapp" data-mapp="${k}"${(sel.approach || 'careful') === k ? ' checked' : ''} style="width:22px;height:22px"> ${esc(a.label)}${a.cost ? ' <span class="muted" style="font-size:.85rem">(' + esc(costText(a.cost)) + ')</span>' : ''}</label>`).join('')}<p class="muted" style="font-size:.85rem;margin:2px 0">How it goes depends on who they are. Proud peoples respect strength; patient and secretive ones don't.</p></fieldset>` : ''}
     ${(() => { const mx = SIM.missionExposure(sel.type, prep); return mx ? `<p class="warn" style="font-size:.9rem;margin:8px 0 2px">▲ ${esc(D.exposures.types.find(t => t.id === mx.type).name)} exposure: about ${mx.per} points to every body zone of each person on the team${prep.suits ? ' (with suits)' : ''}. Changes start at 25.</p><label class="row" style="min-height:40px"><input type="checkbox" id="msuits"${sel.suits ? ' checked' : ''} style="width:22px;height:22px"> Sealed suits (cut exposure by ${Math.round(D.exposureRules.suits.cut * 100)}%; ${D.exposureRules.suits.partsPerPerson} parts each)</label>` : ''; })()}
     <label class="row" style="min-height:40px"><input type="checkbox" id="msup"${sel.supplies ? ' checked' : ''} style="width:22px;height:22px"> Pack extra supplies (+odds; 4 food, 4 parts)</label>
     <p>Odds: <strong>${sel.team.length ? (o.exact ? o.odds + '%' : o.word) : '—'}</strong> ${sel.team.length && !o.exact ? '<span class="muted" style="font-size:.85rem">(a pilot or navigator on the team, or more CAM trust, shows the exact number)</span>' : ''}</p>
@@ -968,6 +998,7 @@ function viewMissions(m) {
   m.querySelectorAll('[data-tm]').forEach(c => c.onchange = () => { const id = c.dataset.tm; sel.team = c.checked ? [...sel.team, id] : sel.team.filter(x => x !== id); renderMain(); focusSel(`[data-tm="${id}"]`); });
   m.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { const [u, o] = b.dataset.dec.split(':'); const e = SIM.decide(+u, o); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
   m.querySelectorAll('[data-lead]').forEach(b => b.onclick = () => { sel.type = 'investigate_lead'; sel.target = b.dataset.lead; renderMain(); focusSel('[data-mt="investigate_lead"]'); });
+  m.querySelectorAll('[data-mapp]').forEach(r => r.onchange = () => { sel.approach = r.dataset.mapp; renderMain(); focusSel(`[data-mapp="${sel.approach}"]`); });
   m.querySelectorAll('[data-mtg]').forEach(r => r.onchange = () => { sel.target = r.dataset.mtg; renderMain(); focusSel(`[data-mtg="${sel.target}"]`); });
   m.querySelectorAll('[data-mc]').forEach(r => r.onchange = () => { sel.craft = +r.dataset.mc; renderMain(); focusSel(`[data-mc="${sel.craft}"]`); });
   const su = $('#msuits'); if (su) su.onchange = e => { sel.suits = e.target.checked; renderMain(); focusSel('#msuits'); };

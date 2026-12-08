@@ -1,0 +1,325 @@
+{
+ "_note": "The peoples of the first cluster. Names are PLACEHOLDERS until Mat names them (alt = the other proposal). Each people is the thinking branch of an animal family, so its body follows that family's plan. tech: 0 tribal, 1 settled, 2 industrial (orbit at most), 3 interstellar. language: how they communicate, which decides how long until real talk. TODO marks text Mat will write.",
+ "peoples": [
+  {
+   "id": "thallin",
+   "name": "the Thallin",
+   "alt": "the Veil",
+   "placeholder": true,
+   "family": "rootling",
+   "cls": "plantlike",
+   "biomes": [
+    "spore_jungle",
+    "infested",
+    "temperate"
+   ],
+   "tech": 1,
+   "temper": "patient",
+   "language": "chemical",
+   "worlds": 2,
+   "about": "A rooted network of minds that thinks in seasons. Individuals walk, slowly, but the forest they grow from is the one that decides.",
+   "trades": {
+    "organics": 3,
+    "medicine": 1
+   },
+   "wants": [
+    "water",
+    "research"
+   ],
+   "look": {
+    "body": "tall",
+    "limbs": "legs",
+    "n": 3,
+    "extras": [
+     "frills",
+     "glow"
+    ],
+    "eyes": 0
+   },
+   "hues": [
+    "#5a7a3a",
+    "#d8e86a"
+   ]
+  },
+  {
+   "id": "cindrak",
+   "name": "the Cindrak",
+   "alt": "the Karst",
+   "placeholder": true,
+   "family": "ash_grazer",
+   "cls": "shelled",
+   "biomes": [
+    "lava",
+    "iron_desert"
+   ],
+   "tech": 2,
+   "temper": "proud",
+   "language": "speech",
+   "worlds": 2,
+   "about": "Shelled, heat-hardened and bound by honor. They raid the weak and respect the strong, and they have just begun to reach orbit.",
+   "trades": {
+    "metals": 3,
+    "chemicals": 2
+   },
+   "wants": [
+    "parts",
+    "food"
+   ],
+   "look": {
+    "body": "round",
+    "limbs": "legs",
+    "n": 4,
+    "extras": [
+     "shell",
+     "plates",
+     "horns"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#4a3a32",
+    "#d9762a"
+   ]
+  },
+  {
+   "id": "lumari",
+   "name": "the Lumari",
+   "alt": "the Undertide",
+   "placeholder": true,
+   "family": "reef_mantle",
+   "cls": "tentacled",
+   "biomes": [
+    "ocean",
+    "ice"
+   ],
+   "tech": 1,
+   "temper": "secretive",
+   "language": "light",
+   "worlds": 2,
+   "about": "Deep-ocean people who speak in patterns of light. They know old things about this cluster and say little.",
+   "trades": {
+    "water": 4,
+    "organics": 2,
+    "crystals": 1
+   },
+   "wants": [
+    "metals",
+    "medicine"
+   ],
+   "look": {
+    "body": "blob",
+    "limbs": "tentacles",
+    "n": 6,
+    "extras": [
+     "frills",
+     "glow"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#5a3a6a",
+    "#e05a9a"
+   ]
+  },
+  {
+   "id": "poignant",
+   "name": "the Poignant",
+   "alt": "the Drift (what others call their raiders)",
+   "placeholder": false,
+   "family": "human",
+   "cls": "bipedal",
+   "biomes": [],
+   "tech": 3,
+   "temper": "desperate",
+   "language": "old_speech",
+   "worlds": 0,
+   "fleet": true,
+   "about": "Descendants of the Poignance, the ark that left Earth centuries before The Virgin Gale. Generations of scavenging have changed them. TODO: Mat writes their history.",
+   "trades": {
+    "parts": 3,
+    "fuel": 2
+   },
+   "wants": [
+    "food",
+    "medicine",
+    "fuel"
+   ],
+   "look": {
+    "body": "tall",
+    "limbs": "legs",
+    "n": 2,
+    "extras": [
+     "plates",
+     "spikes"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#6a6e6a",
+    "#c8402a"
+   ]
+  }
+ ],
+ "relic": {
+  "id": "glassreef",
+  "name": "the Glassreef Builders",
+  "about": "Gone. Their crystal structures and automated defenses remain. Nobody knows what they called themselves."
+ },
+ "languages": {
+  "speech": {
+   "label": "spoken words",
+   "talk": 40
+  },
+  "chemical": {
+   "label": "scents and chemical signals",
+   "talk": 100
+  },
+  "light": {
+   "label": "patterns of light",
+   "talk": 80
+  },
+  "old_speech": {
+   "label": "an old form of our own language",
+   "talk": 10
+  }
+ },
+ "techWords": [
+  "tribal",
+  "settled",
+  "industrial",
+  "interstellar"
+ ],
+ "contact": {
+  "_note": "First contact: outcome from the people's temper, tech and the approach. attitude -100..100.",
+  "approaches": {
+   "careful": {
+    "label": "Approach slowly, watch first",
+    "odds": 10,
+    "att": 5,
+    "days": 1.5
+   },
+   "gifts": {
+    "label": "Arrive with gifts",
+    "odds": 0,
+    "att": 15,
+    "cost": {
+     "food": 10,
+     "metals": 10
+    }
+   },
+   "strength": {
+    "label": "Arrive in strength",
+    "odds": -5,
+    "att": -10
+   }
+  },
+  "tempers": {
+   "patient": {
+    "base": 15,
+    "strengthAtt": -15
+   },
+   "proud": {
+    "base": -10,
+    "strengthAtt": 20
+   },
+   "secretive": {
+    "base": 0,
+    "strengthAtt": -25
+   },
+   "desperate": {
+    "base": -20,
+    "strengthAtt": 10
+   }
+  },
+  "outcomes": [
+   {
+    "min": 40,
+    "id": "warm",
+    "text": "They came out to meet the team. Something like curiosity, something like welcome."
+   },
+   {
+    "min": 10,
+    "id": "wary",
+    "text": "They watched from a distance and let the team leave. Neither side looked away."
+   },
+   {
+    "min": -25,
+    "id": "cold",
+    "text": "They made it clear the team was not wanted. Nobody was hurt."
+   },
+   {
+    "min": -999,
+    "id": "hostile",
+    "text": "It went badly. The team pulled out under threat, and the people will remember."
+   }
+  ],
+  "worship": {
+   "maxTech": 0,
+   "chance": 0.3,
+   "text": "They knelt. Whatever they think we are, it is more than we are."
+  }
+ },
+ "language": {
+  "research": 10,
+  "perStudy": 20
+ },
+ "actions": {
+  "gift": {
+   "cost": {
+    "food": 15,
+    "metals": 10
+   },
+   "att": 8
+  },
+  "trade": {
+   "att": 2,
+   "give": 12
+  },
+  "share_tech": {
+   "att": 20,
+   "rival": -10,
+   "days": 60,
+   "cost": {
+    "research": 40,
+    "parts": 20
+   }
+  }
+ },
+ "intervention": {
+  "share_tech": {
+   "title": "Share technology",
+   "changes": "Over the next season their tech rises one level. What they make, how they live and who leads them will shift.",
+   "risks": [
+    "They may come to depend on us, and ask for more.",
+    "Their old ways and some of their culture may fade.",
+    "Rival peoples will notice and resent it.",
+    "What we hand over can't be taken back, and may end up somewhere we didn't intend."
+   ],
+   "cam": "I can model the next ten years. I cannot model the next hundred. Neither can you."
+  },
+  "release": {
+   "title": "Release animals on their world",
+   "changes": "New animals will live alongside the people here. If they can tame them, their food, work and reach may change for generations.",
+   "risks": [
+    "The animals may crowd out life they depend on.",
+    "A people that learns to ride or herd may expand, or go to war.",
+    "There is no recalling them once they breed."
+   ],
+   "cam": "Horses changed one continent's history in two hundred years. I mention it."
+  }
+ },
+ "poignant": {
+  "_note": "Encounters with Poignant ships. TODO: Mat writes their dialog; these are placeholders.",
+  "chancePerArrival": 0.35,
+  "tribute": {
+   "food": 20,
+   "fuel": 10
+  },
+  "theft": {
+   "food": 15,
+   "metals": 20,
+   "parts": 8
+  },
+  "hail": "A ship of patched hulls hails us in an accent CAM needs a moment to place. They want supplies. They say it the way people say it who have been told no before. (TODO: Mat's dialog)"
+ }
+}

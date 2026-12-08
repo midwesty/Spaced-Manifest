@@ -438,5 +438,18 @@
   "exposure": "medium",
   "repeat": true,
   "temperRisk": 5
+ },
+ "first_contact": {
+  "craft": true,
+  "target": "people",
+  "base": 60,
+  "days": 1,
+  "fuel": 3,
+  "research": [
+   10,
+   20
+  ],
+  "exposure": "low",
+  "contact": true
  }
 }

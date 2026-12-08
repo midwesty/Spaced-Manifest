@@ -53,3 +53,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Crew → Animals → Gene vault lists Earth animals; studied species and hybrids appear there too.
 - [ ] Build a cloning lab; clone chickens (4 days) — they appear in the pens.
 - [ ] A person's panel: Bank DNA (needs a med bay), then Grow a clone (20 days). The clone is "Name II", no skills, same look.
+
+## Peoples (v0.21)
+- [ ] Travel to other systems and survey worlds until "signs of a people" turns up.
+- [ ] Space → Missions → First contact: try each approach on different peoples; note how each feels.
+- [ ] Space → Peoples: study a language until you can talk; gifts and trade.
+- [ ] Share technology: the consequences card appears; a season later their tech level rises; others' attitude drops.
+- [ ] A Poignant ship hails you (more likely near their base): try give / talk / refuse (with and without guns).
+- [ ] Names: tell Claude the names you want for the four peoples.

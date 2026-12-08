@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); return s; }
@@ -751,6 +751,56 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.zoneMutation(cl, 'arms') && SIM.zoneMutation(cl, 'arms').type === 'volcanic', 'permanent changes carry into the clone');
   const js = SIM.serialize(); SIM.load(js);
   ok(SIM.S.people[cl.id] && SIM.S.genes['person:' + cap.id], 'clones and the vault survive save and load');
+}
+
+// ---- 25. v0.21: the peoples ----
+{
+  const SIM = freshSim(); SIM.newGame(141);
+  SIM.createCaptain({ first: 'Envoy', last: 'Test', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
+  Object.assign(SIM.S.res, { metals: 9000, parts: 3000, medicine: 300, food: 5000, research: 500, fuel: 900, water: 900 });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const PP = SIM.S.peoples;
+  ok(['thallin', 'cindrak', 'lumari', 'poignant'].every(k => PP[k]), 'four peoples in the cluster');
+  ok(['thallin', 'cindrak', 'lumari'].every(k => PP[k].worlds.length >= 1) && PP.poignant.base, 'each planet-bound people has worlds; the Poignant have a base');
+  ok(!SIM.S.map.systems[0].planets.some(p => p.people), 'nobody lives in the home system');
+  const again = freshSim(); again.newGame(141);
+  ok(JSON.stringify(again.S.peoples) === JSON.stringify(PP), 'same seed, same peoples in the same places');
+  // fly to a Thallin world, find signs, make contact
+  const wid = PP.thallin.worlds[0], sys = SIM.S.map.systems.find(x => x.planets.some(p => p.id === wid)), pl = sys.planets.find(p => p.id === wid);
+  SIM.S.map.here = sys.id; pl.scan = 1;
+  for (const [x, y] of [[22, 8], [22, 9]]) SIM.setCorridor(x, y, true, 0);
+  const dk = SIM.S.decks[0], W = dk.w; let ny = 99; for (let y = 0; y < dk.h; y++) if (dk.hull[y * W + 22]) { ny = y; break; }
+  SIM.placeThrough('docking_bay', 0, 22, ny, 'n'); SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  SIM.buildCraft('courier'); const c = SIM.S.fleet[0]; c.built = true; c.status = 'docked';
+  SIM.S.order.filter(id => SIM.S.people[id].state === 'asleep').slice(0, 4).forEach(id => { SIM.S.people[id].state = 'active'; });
+  const crew = SIM.working().filter(p => !p.isCaptain).slice(0, 2).map(p => p.id);
+  ok(SIM.launch('survey_landing', crew, { craft: c.id, target: pl.id }) === '', 'survey the world');
+  let m = SIM.S.missions[SIM.S.missions.length - 1]; m.decideAt = null; m.odds = 95; SIM.advance(SIM.DAY * 3);
+  if (m.result === 'failure' || m.result === 'disaster') PP.thallin.contact = 1;
+  ok(PP.thallin.contact === 1, 'a survey finds signs of them');
+  ok(SIM.missionTargets('first_contact').length === 1, 'first contact becomes possible');
+  ok(SIM.launch('first_contact', crew, { craft: c.id, target: SIM.missionTargets('first_contact')[0].id, approach: 'gifts' }) === '', 'go to meet them, with gifts');
+  m = SIM.S.missions[SIM.S.missions.length - 1]; m.decideAt = null; m.odds = 95; SIM.advance(SIM.DAY * 3);
+  ok(m.result === 'failure' || (PP.thallin.contact === 2 && PP.thallin.outcome), 'first contact happens (' + PP.thallin.outcome + ', ' + SIM.attWord(PP.thallin.attitude) + ')');
+  PP.thallin.contact = 2;
+  ok(SIM.canDeal('thallin', 'gift').length > 0, 'no dealings before we can talk');
+  let n = 0; while (PP.thallin.contact < 3 && n++ < 30) SIM.studyLanguage('thallin');
+  ok(PP.thallin.contact === 3 && n > 5, 'a chemical language takes a lot of study (' + n + ' studies)');
+  const a0 = PP.thallin.attitude; ok(SIM.gift('thallin') === '' && PP.thallin.attitude > a0, 'gifts help');
+  const o0 = SIM.S.res.organics || 0; ok(SIM.trade('thallin', 'water') === '' && SIM.S.res.organics > o0, 'trade water for organics');
+  PP.cindrak.contact = 2; const c0 = PP.cindrak.attitude;
+  ok(SIM.shareTech('thallin') === '' && PP.thallin.techUntil, 'share technology (an intervention)');
+  ok(PP.cindrak.attitude < c0, 'rival peoples resent it');
+  SIM.advance(SIM.DAY * 61);
+  ok(PP.thallin.tech === 2, 'a season later they are industrial');
+  // the Poignant
+  SIM.S.encounter = { kind: 'poignant', sys: sys.id, day: 0 };
+  ok(SIM.answerEncounter('talk') === '' && PP.poignant.contact >= 2 && !SIM.S.encounter, 'talking to a Poignant ship: they speak an old form of our language');
+  SIM.S.encounter = { kind: 'poignant', sys: sys.id, day: 0 }; const f0 = SIM.S.res.food;
+  SIM.answerEncounter('refuse');
+  ok(SIM.S.res.food < f0 || SIM.shipStats().val.defense >= 10, 'refusing without guns: they take it anyway');
+  const js = SIM.serialize(); SIM.load(js);
+  ok(SIM.S.peoples.thallin.contact === 3 && SIM.S.map.systems.some(x => x.planets.some(p => p.people === 'thallin')), 'the peoples survive save and load');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.20.0';
+const VERSION = '0.21.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -33,6 +33,7 @@ function setData(d) {
   D.hb = d.husbandry; D.earth = d.husbandry ? idx(d.husbandry.earth) : {};
   D.dec = d.decor; D.decItem = d.decor ? idx(d.decor.items) : {};
   D.mlooks = d.mutationLooks;
+  D.pp = d.peoples; D.ppl = d.peoples ? idx(d.peoples.peoples) : {};
 }
 
 /* ---------- new game ---------- */
@@ -46,7 +47,7 @@ function newGame(seed) {
     flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true } },
     suggestion: null, lastReal: 0,
   };
-  S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; S.map = genCluster(); S.fauna = {}; S.studyFocus = null; S.trophies = []; S.genes = {}; S.cloneJobs = []; S.herds = []; S.vault = Object.fromEntries(D.hb.earth.map(e => [e.id, e.vault])); UNDO.length = 0;
+  S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; S.map = genCluster(); S.fauna = {}; S.studyFocus = null; S.peoples = genPeoples(); S.encounter = null; S.trophies = []; S.genes = {}; S.cloneJobs = []; S.herds = []; S.vault = Object.fromEntries(D.hb.earth.map(e => [e.id, e.vault])); UNDO.length = 0;
   for (const [type, x, y] of D.ship.start.rooms) addRoom(type, cellsOf(type, 'standard', 0).map(([a, b]) => [x + a, y + b]), true, 'standard', 0, 'standard');
   relink(); powerStep(true);
   for (const p of D.manifest.sleepers) {
@@ -755,6 +756,7 @@ function arrive() {
   const tr = S.map.trip, to = sysOf(tr.to); S.map.here = tr.to; S.map.trip = null;
   const first = !S.map.visited.includes(to.id); if (first) S.map.visited.push(to.id);
   to.known = 2;
+  poignantCheck(to);
   log('Arrived at ' + to.name + ' (' + D.star[to.star].label.toLowerCase() + '). ' + (to.planets.length ? to.planets.length + ' world' + (to.planets.length > 1 ? 's' : '') + ' in orbit' + (first ? ', none scanned yet.' : '.') : 'No worlds, only debris.'), 'good');
 }
 function planetById(id) { for (const sy of S.map.systems) { const p = sy.planets.find(q => q.id === id); if (p) return p; } return null; }
@@ -967,6 +969,96 @@ function cloneDay() {
     S.cloneJobs = S.cloneJobs.filter(x => x !== j);
   }
 }
+/* ---------- the peoples ---------- */
+function genPeoples() {
+  if (!D.pp) return {};
+  let st = (S.seed ^ 0x2f6b1d) >>> 0; const r = () => { st = (st + 0x6D2B79F5) | 0; let t = Math.imul(st ^ st >>> 15, 1 | st); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const out = {}, taken = new Set(), sys = S.map.systems.filter(x => x.id !== S.map.here);
+  for (const p of D.pp.peoples) {
+    out[p.id] = { contact: 0, attitude: 0, lang: 0, worlds: [], tech: p.tech, techGiven: 0, techUntil: null, outcome: null, base: null };
+    if (p.fleet) { const cand = sys.filter(x => ['remnant', 'binary'].includes(x.star)); const b = (cand.length ? cand : sys)[Math.floor(r() * (cand.length || sys.length))]; out[p.id].base = b.id; continue; }
+    let pool = []; for (const sy of sys) for (const pl of sy.planets) if (p.biomes.includes(pl.biome) && !taken.has(pl.id)) pool.push(pl);
+    if (!pool.length) for (const sy of sys) for (const pl of sy.planets) if (pl.biome !== 'gas_giant' && !taken.has(pl.id)) pool.push(pl);
+    for (let k = 0; k < p.worlds && pool.length; k++) { const pl = pool.splice(Math.floor(r() * pool.length), 1)[0]; pl.people = p.id; taken.add(pl.id); out[p.id].worlds.push(pl.id); pool = pool.filter(q => S.map.systems.find(x => x.planets.includes(q)) !== S.map.systems.find(x => x.planets.includes(pl)) || r() < 0.3); }
+  }
+  return out;
+}
+function attWord(a) { return a <= -40 ? 'hostile' : a < -10 ? 'cold' : a < 15 ? 'wary' : a < 45 ? 'warm' : a < 75 ? 'friendly' : 'close'; }
+function firstContact(pid, plId, approach, result, got) {
+  const P0 = D.ppl[pid], st = S.peoples[pid], C = D.pp.contact, ap = C.approaches[approach], tm = C.tempers[P0.temper] || { base: 0, strengthAtt: 0 };
+  if (result === 'failure') { got.push('the team never found them'); return; }
+  let score = tm.base + ap.att + (approach === 'strength' ? tm.strengthAtt : 0) + (result === 'great' ? 15 : result === 'partial' ? -10 : 0) + ri(-10, 10);
+  let oc = C.outcomes.find(o => score >= o.min);
+  if (P0.tech <= C.worship.maxTech && score > 0 && rand() < C.worship.chance) { oc = { id: 'worship', text: C.worship.text }; score += 30; }
+  st.contact = 2; st.attitude = clamp(score, -100, 100); st.outcome = oc.id; st.metDay = Math.floor(S.t / DAY);
+  log('First contact with ' + P0.name + ' on ' + planetById(plId).name + '. ' + oc.text, oc.id === 'hostile' ? 'bad' : 'good');
+  log('CAM: They communicate in ' + D.pp.languages[P0.language].label + '. ' + (P0.language === 'old_speech' ? 'I can follow most of it already.' : 'Real conversation will take study.'), 'cam');
+  addTrophy('first_contact', { people: P0.name.replace(/^the /, '') }, got);
+  got.push('met ' + P0.name + ' (' + attWord(st.attitude) + ')');
+}
+function studyLanguage(pid) {
+  const st = S.peoples[pid], P0 = D.ppl[pid]; if (!st || st.contact < 2) return 'Meet them first.';
+  if (st.contact >= 3) return 'We can already talk.';
+  const why = afford({ research: D.pp.language.research }); if (why) return why; pay({ research: D.pp.language.research });
+  st.lang = Math.min(100, st.lang + D.pp.language.perStudy * 40 / D.pp.languages[P0.language].talk);
+  if (st.lang >= 100) { st.contact = 3; log('We can talk with ' + P0.name + ' now: haltingly, but really talk.', 'good'); }
+  return '';
+}
+function peopleHere(pid) { const st = S.peoples[pid]; if (!st || S.map.trip) return false; return D.ppl[pid].fleet ? st.base === S.map.here : st.worlds.some(w => here().planets.some(p => p.id === w)); }
+function canDeal(pid, act) {
+  const st = S.peoples[pid]; if (!st) return 'Unknown people.';
+  if (st.contact < 3) return 'We cannot really talk with them yet.';
+  if (!peopleHere(pid)) return 'They are not in this system.';
+  if (!S.fleet.some(c => craftReady(c) === '') && !D.ppl[pid].fleet) return 'Needs a ready craft to carry the envoys down.';
+  if (act === 'share_tech') { if (D.ppl[pid].tech >= 3) return 'They are already ahead of us there.'; if (st.techUntil) return 'They are still taking in what we gave.'; return afford(D.pp.actions.share_tech.cost); }
+  if (act === 'gift') return afford(D.pp.actions.gift.cost);
+  return '';
+}
+function gift(pid) { const why = canDeal(pid, 'gift'); if (why) return why; pay(D.pp.actions.gift.cost); const st = S.peoples[pid]; st.attitude = clamp(st.attitude + D.pp.actions.gift.att, -100, 100); log('Gifts carried to ' + D.ppl[pid].name + '. They are ' + attWord(st.attitude) + ' toward us.', 'info'); return ''; }
+function trade(pid, giveKey) {
+  const why = canDeal(pid, 'trade'); if (why) return why;
+  const P0 = D.ppl[pid], st = S.peoples[pid], A = D.pp.actions.trade; if (!P0.wants.includes(giveKey)) return 'They do not want that.';
+  if ((S.res[giveKey] || 0) < A.give) return 'Not enough ' + giveKey + '.';
+  if (st.attitude <= -40) return 'They will not trade with us.';
+  S.res[giveKey] -= A.give; const m = st.attitude >= 45 ? 1.4 : st.attitude >= 15 ? 1.1 : 0.8, got = [];
+  for (const k in P0.trades) { const v = Math.round(P0.trades[k] * 4 * m); S.res[k] = (S.res[k] || 0) + v; got.push('+' + v + ' ' + k); }
+  st.attitude = clamp(st.attitude + A.att, -100, 100); log('Traded ' + A.give + ' ' + giveKey + ' with ' + P0.name + ': ' + got.join(', ') + '.', 'good'); return '';
+}
+function shareTech(pid) {
+  const why = canDeal(pid, 'share_tech'); if (why) return why;
+  const A = D.pp.actions.share_tech, st = S.peoples[pid], P0 = D.ppl[pid]; pay(A.cost);
+  st.attitude = clamp(st.attitude + A.att, -100, 100); st.techGiven++; st.techUntil = Math.floor(S.t / DAY) + A.days;
+  for (const o in S.peoples) if (o !== pid && S.peoples[o].contact >= 2) S.peoples[o].attitude = clamp(S.peoples[o].attitude + A.rival, -100, 100);
+  (S.interventions = S.interventions || []).push({ day: Math.floor(S.t / DAY), people: pid, kind: 'share_tech' });
+  log('We shared technology with ' + P0.name + '. It will take them a season to take it in. Others noticed.', 'alert'); return '';
+}
+function peoplesDay() {
+  if (!S.peoples) return; const day = Math.floor(S.t / DAY);
+  for (const id in S.peoples) { const st = S.peoples[id];
+    if (st.techUntil && day >= st.techUntil) { st.techUntil = null; st.tech = Math.min(3, st.tech + 1); log(D.ppl[id].name + ' are now ' + D.pp.techWords[st.tech] + '. What they do with it is theirs.', 'alert'); }
+    if (st.contact >= 2) st.attitude += (0 - st.attitude) * 0.003; }
+}
+function poignantCheck(sys) {
+  const P0 = D.ppl.poignant, st = S.peoples && S.peoples.poignant; if (!P0 || !st || S.encounter) return;
+  const near = sys.id === st.base || lyBetween(sys, S.map.systems.find(x => x.id === st.base)) < 25;
+  if (!near || rand() > D.pp.poignant.chancePerArrival) return;
+  S.encounter = { kind: 'poignant', sys: sys.id, day: Math.floor(S.t / DAY) };
+  log('A Poignant ship has hailed us. Decision needed (Space → Peoples).', 'bad');
+}
+function encounterOptions() { return [{ id: 'tribute', label: 'Give them supplies (' + Object.entries(D.pp.poignant.tribute).map(([k, v]) => v + ' ' + k).join(', ') + ')', safe: true }, { id: 'talk', label: 'Talk first' }, { id: 'refuse', label: 'Refuse' }]; }
+function answerEncounter(opt) {
+  const e = S.encounter; if (!e) return 'Nothing to answer.';
+  const st = S.peoples.poignant, T = D.pp.poignant;
+  if (st.contact < 2) { st.contact = D.pp.languages.old_speech.talk <= 10 ? 3 : 2; st.lang = 100; addTrophy('first_contact', { people: 'Poignant' }); }
+  if (opt === 'tribute') { const why = afford(T.tribute); if (why) return why; pay(T.tribute); st.attitude = clamp(st.attitude + 10, -100, 100); log('We gave the Poignant ship supplies. They left without a word of thanks, but they left.', 'info'); }
+  else if (opt === 'talk') { st.attitude = clamp(st.attitude + 3, -100, 100); log('We talked. They are what is left of the Poignance, and they know what the Virgin Gale is. They will be back. (TODO: Mat writes this conversation.)', 'alert'); }
+  else { st.attitude = clamp(st.attitude - 15, -100, 100); const def = shipStats().val.defense;
+    if (def >= 10) log('We refused. They looked at our guns and turned away. For now.', 'info');
+    else { const lost = []; for (const k in T.theft) { const v = Math.min(S.res[k] || 0, T.theft[k]); S.res[k] -= v; if (v) lost.push(v + ' ' + k); } const r = S.rooms.filter(q => q.built)[Math.floor(rand() * S.rooms.filter(q => q.built).length)]; if (r) r.cond = Math.max(0, r.cond - 20);
+      log('We refused, and they took it anyway: ' + lost.join(', ') + ' gone, and the ' + (r ? D.room[r.type].label.toLowerCase() : 'hull') + ' damaged in the boarding. Guns or drones would have kept them off.', 'bad'); } }
+  S.encounter = null; return '';
+}
+function stewardEncounter() { const ok2 = !afford(D.pp.poignant.tribute); answerEncounter(ok2 ? 'tribute' : 'refuse'); log('The steward answered the Poignant ship for you.', 'cam'); }
 function canAdopt(pid, herdId) {
   const p = P(pid), h = S.herds.find(q => q.id === herdId); if (!p || !h) return 'Not possible.';
   if (p.pet) return fullName(p) + ' already has a pet.';
@@ -1091,6 +1183,7 @@ function missionTargets(type) {
   const sy = here();
   if (md.target === 'system') return [{ id: sy.id, label: sy.name }];
   if (md.target === 'species') return sy.planets.flatMap(p => p.scan >= 2 ? faunaOf(p) : []).filter(sp => sp.known >= (md.seenMin || 1) && sp.pop > 0).map(sp => ({ id: sp.id, label: sp.name + ' on ' + planetById(sp.planet).name }));
+  if (md.target === 'people') return sy.planets.filter(p => p.people && S.peoples[p.people] && S.peoples[p.people].contact === 1).map(p => ({ id: 'ppl:' + p.people + ':' + p.id, label: D.ppl[p.people].name + ' on ' + p.name }));
   if (md.target === 'lead') return (S.leads || []).filter(l => l.sys === sy.id).map(l => ({ id: l.id, label: l.label + (l.planet ? ' on ' + planetById(l.planet).name : '') }));
   return sy.planets.filter(p => (md.scanMin === undefined || p.scan >= md.scanMin) && (md.scanMax === undefined || p.scan <= md.scanMax)
     && (!md.biomes || md.biomes.includes(p.biome)) && (!md.notBiomes || !md.notBiomes.includes(p.biome))
@@ -1128,7 +1221,8 @@ function canLaunch(type, team, prep) {
   if (S.map && S.map.trip) return 'The ship is between stars. Missions wait until it arrives.';
   if (md.craft ? !S.fleet.some(c => craftReady(c) === '') : !hasRoom(md.needs)) return md.craft ? 'Needs a craft that is docked and ready. Build one in Ship → Fleet.' : 'Needs a ' + D.room[md.needs].label + '.';
   const tg = missionTargets(type); if (!tg.length) return 'Nothing here for this kind of mission right now.';
-  if (md.target !== 'system' && !(prep && tg.some(t => t.id === prep.target))) return md.target === 'lead' ? 'Pick a lead.' : md.target === 'species' ? 'Pick a species.' : 'Pick a world.';
+  if (md.target !== 'system' && !(prep && tg.some(t => t.id === prep.target))) return md.target === 'lead' ? 'Pick a lead.' : md.target === 'species' ? 'Pick a species.' : md.target === 'people' ? 'Pick who to meet.' : 'Pick a world.';
+  if (md.contact) { const ap = D.pp.contact.approaches[(prep && prep.approach) || 'careful']; if (!ap) return 'Pick an approach.'; if (ap.cost) { const w = afford(ap.cost); if (w) return 'Gifts: ' + w.toLowerCase(); } }
   if (md.capture && holdFree() < 1) return 'No room to hold live specimens. Build a xenobiology lab (each holds ' + D.fauna.study.holdPerLab + ').';
   if (!team.length) return 'Pick a team.';
   if (team.length < def.minTeam || team.length > def.maxTeam) return 'Team size ' + def.minTeam + '–' + def.maxTeam + '.';
@@ -1146,6 +1240,7 @@ function launch(type, team, prep) {
   const why = canLaunch(type, team, prep); if (why) return why;
   const md = MISSION_DEFS[type], def = D.mission[type];
   const o = missionOdds(type, team, prep);
+  if (md.contact) { prep.approach = prep.approach || 'careful'; const ap = D.pp.contact.approaches[prep.approach]; if (ap.cost) pay(ap.cost); }
   S.res.fuel -= missionFuel(type, prep); if (prep.supplies) { S.res.food -= 4; S.res.parts -= 4; } if (prep.suits) S.res.parts -= D.xr.suits.partsPerPerson * team.length;
   const mx = missionExposure(type, prep);
   for (const id of team) { const p = P(id); p.state = 'mission'; p.prevDuty = p.duty; p.duty = null; }
@@ -1212,8 +1307,8 @@ function resolveMission(m) {
   let result = r <= m.odds * 0.25 ? 'great' : r <= m.odds ? 'success' : r <= m.odds + (100 - m.odds) * 0.5 ? 'partial' : 'failure';
   let disaster = result === 'failure' && rand() < 0.3;
   const mult = { great: 1.5, success: 1, partial: 0.5, failure: 0 }[result] * (m.yieldMul || 1);
-  const spT = m.prep && m.prep.target && speciesById(m.prep.target);
-  const got = [], pl = m.prep && m.prep.target && (planetById(m.prep.target) || (spT && planetById(spT.planet)));
+  const spT = m.prep && m.prep.target && speciesById(m.prep.target), pT = m.prep && typeof m.prep.target === 'string' && m.prep.target.startsWith('ppl:') ? m.prep.target.split(':') : null;
+  const got = [], pl = m.prep && m.prep.target && (planetById(m.prep.target) || (spT && planetById(spT.planet)) || (pT && planetById(pT[2])));
   const cr0 = m.craft && S.fleet.find(c => c.id === m.craft), haul = md.cargo && cr0 ? clamp(craftStats(cr0).cargo / D.craft.rules.cargoBase, 0.5, 3) : 1;
   if (mult) {
     if (md.research) { const v = Math.round(ricv(md.research) * mult); if (v) { S.res.research += v; got.push('+' + v + ' research'); } }
@@ -1227,6 +1322,8 @@ function resolveMission(m) {
       const lead = (S.leads || []).find(l => l.id === m.prep.target);
       if (lead) { const k = D.mrules.leads.find(x => x.id === lead.kind); addYield(k.yield, mult, got, null); S.leads = S.leads.filter(l => l !== lead); const tp = lead.planet && planetById(lead.planet); addTrophy('investigate_lead', { lead: k.label, planet: tp ? tp.name : here().name }, got); if (k.note) log('CAM: Filed for later. ' + k.note, 'cam'); }
     }
+    if (md.contact && pT) firstContact(pT[1], pT[2], m.prep.approach || 'careful', result, got);
+    if ((m.type === 'survey_landing' || m.type === 'orbital_scan') && pl && pl.people && S.peoples[pl.people].contact === 0 && (m.type === 'survey_landing' || D.ppl[pl.people].tech >= 2)) { S.peoples[pl.people].contact = 1; got.push('signs of a people on ' + pl.name + (m.type === 'orbital_scan' ? ': lights on the night side' : ': tracks, tended ground, things made') + '. A first contact mission is possible'); }
     if (m.type === 'survey_landing' && pl && !pl.landed) { pl.landed = true; addTrophy('first_landing', { planet: pl.name }, got); }
     if (md.reveal && pl) { const hid = faunaOf(pl).filter(x => x.known < 1), n = Math.ceil(faunaOf(pl).length * md.reveal * Math.min(1, mult)); const seen = hid.slice(0, n); seen.forEach(x => { x.known = 1; }); if (seen.length) got.push('new life: ' + seen.map(x => x.name).join(', ')); else if (!faunaOf(pl).length) got.push('no life found'); }
     if (md.sample && pl) { const c = faunaOf(pl).filter(x => x.known === 1); if (c.length) { const x = c[Math.floor(rand() * c.length)]; x.known = 2; got.push('samples of the ' + x.name); } }
@@ -1416,6 +1513,7 @@ function day() {
   exposureDay(work);
   studyDay(out);
   herdDay(out);
+  peoplesDay();
   cloneDay();
   // xp from shifts
   for (const p of work) {
@@ -1480,6 +1578,7 @@ function advance(minutes) {
     S.t += step; left -= step;
     missionStep(step);
     if (S.map && S.map.trip && S.t >= S.map.trip.end) arrive();
+    if (S.encounter && S.offlineRun) stewardEncounter();
     if (Math.floor(S.t / DAY) > before) day();
   }
   S.missions = S.missions.filter(m => !m.done || S.t - m.end < DAY * 3);
@@ -1517,6 +1616,7 @@ function load(json) {
   if (!S.fauna) { S.fauna = {}; S.studyFocus = null; }   // v0.15: planet life
   if (!S.trophies) S.trophies = [];   // v0.17: decor and trophies
   if (!S.genes) { S.genes = {}; S.cloneJobs = []; }   // v0.19: the gene vault
+  if (!S.peoples) { S.peoples = genPeoples(); S.encounter = null; }   // v0.20: the peoples
   if (!S.herds) { S.herds = []; S.vault = Object.fromEntries(D.hb.earth.map(e => [e.id, e.vault]));   // v0.16: the seed vault
     if (!S.rooms.some(r => r.type === 'seed_vault')) { const v = D.mods.seed_vault.variants[0].id; let done = false;
       for (let y = 6; y < 14 && !done; y++) for (let x = 6; x < 26 && !done; x++) { const cells = placeCells('seed_vault', x, y, { variant: v }); if (!fits(cells, 0)) { const r = addRoom('seed_vault', cells, true, v, 0, 'standard', 0); done = true; } }
@@ -1557,7 +1657,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),

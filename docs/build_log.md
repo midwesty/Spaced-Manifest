@@ -15,6 +15,16 @@
 
 
 
+
+## v0.21.0 — the peoples (Dec 7, 2026)
+- **Four peoples** (data/peoples.json; names are placeholders for Mat to choose): the Thallin (rooted fungal network, settled, chemical language), the Cindrak (shelled, honor-bound, volcanic, industrial, spoken language), the Lumari (deep-ocean tentacled, settled, speak in light), and the Poignant (descendants of the Poignance, the ark that left Earth centuries before us; interstellar scavengers who speak an old form of our language). The Glassreef Builders are gone; only their relics remain. Each people descends from one of the animal families, so its body follows that family's plan. They are placed on suitable worlds from the game's seed; nobody lives at Landfall.
+- **Finding them:** survey landings on their worlds show signs of a people (industrial peoples show lights even from an orbital scan). The world list and the Peoples page then show them.
+- **First contact** (new mission): pick an approach (slow and careful, gifts, or in strength). How it goes depends on their temperament and tech: warm, wary, cold or hostile, and rarely, with a tribal people, worship. It sets their starting attitude and leaves a trophy.
+- **Language:** real talk needs study (research). Spoken languages come quickly, light takes longer, chemical signals longest; the Poignant are understood almost at once.
+- **Dealings** (in their system, with a ready craft): gifts, trade (each people wants certain goods and offers others, better terms when they like us), and **sharing technology**. Sharing is an intervention: a consequences card first shows what changes, the risks and CAM's view. After a season their tech rises a level; rival peoples resent it. Releasing animals on a world where a people lives shows the same kind of card.
+- **Poignant ships** may hail the Gale on arrival near their base. A decision with no timer: give supplies, talk, or refuse. Refusing without guns or drones means they board and take it anyway, damaging a room. The steward gives supplies while you're away if we can spare them. Their dialog is TODO for Mat.
+- **Space → Peoples** lists everyone known, with pictures, attitude in words and numbers, language progress and dealings.
+
 ## v0.20.0 — the gene vault and cloning (Dec 7, 2026)
 - **Gene vault** (Crew → Animals): the ship's DNA library. Every Earth animal is in it from the start; every fully studied species and every hybrid is banked automatically; people are banked from their panel with a working med bay (1 medicine). Banked people keep their permanent (tier 2+) body changes in the sample.
 - **Cloning lab** (new room; needs crystals and exotics): grows 2 animals of any banked kind in 4 days (so a vault that ran out of chickens isn't the end), or a person in 20 days. One job per lab.
