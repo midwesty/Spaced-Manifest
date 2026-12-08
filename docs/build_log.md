@@ -11,6 +11,16 @@
 
 
 
+
+## v0.17.0 — the seed vault, herds and pets (Dec 7, 2026)
+- **Seed vault** (new room, part of the starting ship beside the galley; older saves get one too): frozen embryos of 19 Earth animals (data/husbandry.json): chickens, ducks, goats, sheep, pigs, cattle, horses, donkeys, rabbits, dogs, cats, ferrets, canaries, tortoises, tilapia, goldfish, honeybees, lab mice and fruit flies. Finite and precious: when a kind runs out, it's gone (until cloning).
+- **Husbandry bay** is now available from the start (cost changed to metals and parts so you can build it). Each holds 12 space; animals take space by size.
+- **Thaw** 2 animals at a time (2 medicine); Earth animals arrive tame. Live specimens from the xeno lab can move into the pens.
+- **Herds** eat food daily, stay healthy with people on "Feeding the herds" and "Mucking out pens", breed when healthy and there's room, and produce once domesticated: eggs/milk/honey (food), fiber and wool (organics), lab animals (research). "Butchering" turns surplus food animals into food. Starved or neglected animals sicken and die.
+- **Taming:** wild species start at 0. People on "Taming a specimen" raise it (faster for naturally tame, gentle species). At 80% the herd is domesticated.
+- **Pets:** domesticated companion or fun animals can be adopted, one per person, named, with a personality (cuddly, energetic, escape artist, food thief, loud, biter, lazy) and little log stories. Owners get a morale boost; pets eat a little; they grow old and die, and their people grieve for a few days.
+- **Crew → Animals:** pens, holding, pets and the seed vault in one place. The person panel shows their pet.
+
 ## v0.16.0 — planet life and the Codex (Dec 7, 2026)
 - **30 hand-made animal families** (data/fauna.json) across the 12 kinds of world: ash grazers, cinder stalkers, frost lopers, sky whales, glass crabs, reef mantles, meadow hoppers and more. Each family has a **body class** (avian, aquatic, furred, reptilian, shelled, tentacled, plant-like, insect-like, two-legged, gas-floater) for the agreed breeding rules, plus how it moves, what it eats, size and temper ranges, how tamable it is, what it's good for, and its look.
 - **Every world rolls its own species** from the families that live in its biome (barren moons few, temperate worlds many), each with its own name ("Striped frost loper", "Greater dusk tide grazer"), size, temper, hardiness, breeding rate, smarts, tamability, colors and body. Generated from the game's seed per world, so the same seed always gives the same animals and nothing else in the game changes.

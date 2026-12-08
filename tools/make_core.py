@@ -91,7 +91,7 @@ ROOMS = [
  ("mining_bay","Mining bay","eva",3,2,-4,2,2,{"metals":40,"parts":20},"Refines ore and ice from missions."),
  ("lab","Research lab","science",2,2,-3,2,2,{"metals":20,"parts":15},"Research points; scans; tech."),
  ("xeno_lab","Xenobiology lab","science",3,2,-3,2,1,{"metals":30,"parts":20,"crystals":5},"Study captured species: materials, medicine, food."),
- ("husbandry","Husbandry bay","husbandry",3,2,-2,2,3,{"metals":30,"organics":20},"Domesticate and breed species; new meats."),
+ ("husbandry","Husbandry bay","husbandry",3,2,-2,2,1,{"metals":40,"parts":10},"Domesticate and breed species; new meats."),
  ("mutation_lab","Mutation lab","science",2,2,-4,2,4,{"metals":40,"parts":30,"crystals":15,"exotics":5},"Targeted exposure experiments. Controversial."),
  ("training_sim","Training sim","education",2,1,-3,1,3,{"metals":20,"parts":20,"crystals":5},"Faster cross-training."),
  ("ai_core","AI core","command",2,2,-5,0,1,{"metals":0},"The AI. Glassform crystals upgrade it."),
@@ -99,6 +99,7 @@ ROOMS = [
  ("docking_bay","Docking bay","flight",2,2,-2,1,1,{"metals":40,"parts":15},"A docking collar through the hull: your shuttles and visiting craft tie up here. Needs an outside wall."),
  ("gun_pod","Gunner pod","security",1,1,-1,1,1,{"metals":30,"parts":15},"A crewed gun turret on the hull, reached through a hatch here. Drones can run it at half strength if no one is assigned. Needs an outside wall."),
  ("drone_bay","Drone bay","security",2,2,-3,1,1,{"metals":40,"parts":30},"CAM's drones launch from racks on the hull: they run unmanned gunner pods at half strength and patrol for damage. Needs an outside wall."),
+ ("seed_vault","Seed vault","husbandry",2,1,-1,0,1,{"metals":40,"parts":20},"Frozen embryos and DNA of every Earth animal the ship carries. Irreplaceable."),
 ]
 
 RESOURCES = [

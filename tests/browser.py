@@ -174,6 +174,16 @@ def steps(pg, name):
     pg.click('[data-tab="ship"]'); pg.wait_for_timeout(600)
     if pg.evaluate('V3D.ok'): pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_5d_figures.png')
     pg.click('[data-tab="crew"]')
+    # animals: thaw chickens and dogs into a pen, adopt a dog
+    pg.evaluate("SIM.S.res.metals = 3000; SIM.S.res.parts = 500; SIM.S.res.medicine = 50; let sp=null; for (let y=11;y<=12&&!sp;y++) for (let x=8;x<=24&&!sp;x++) if (!SIM.canBuild('husbandry',x,y,{})) sp=[x,y]; SIM.build('husbandry',sp[0],sp[1],{}); SIM.S.rooms.forEach(r=>{r.built=true}); SIM.relink()")
+    pg.click('[data-tab="crew"]'); pg.click('[data-csub="animals"]'); pg.wait_for_selector('[data-thaw="chicken"]')
+    pg.click('[data-thaw="chicken"]'); pg.click('[data-thaw="dog"]')
+    if pg.evaluate("SIM.S.herds.length") != 2: errors.append(f'{name}: thawing failed')
+    pg.click('[data-adopt]')
+    if not pg.evaluate("SIM.S.order.some(id => SIM.S.people[id].pet)"): errors.append(f'{name}: adopting failed')
+    no_overflow(pg, name, 'animals')
+    pg.screenshot(path=f'{SHOTS}/{name}_5f_animals.png', full_page=True)
+    pg.click('[data-csub="people"]')
     # the codex: reveal the home worlds' life and look
     pg.evaluate("for (const p of SIM.S.map.systems[0].planets.slice(2)) { p.scan = 2; SIM.faunaOf(p).forEach((x, i) => { x.known = 1 + (i % 3); }); }")
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="codex"]'); pg.wait_for_timeout(200)

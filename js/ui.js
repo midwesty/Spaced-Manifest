@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
 let D, S;
@@ -339,7 +339,7 @@ function nameFor(p) { return SIM.fullName(p); }
 function renderMain() {
   const m = $('#main'); if (!m) return;
   if (S.over) { m.innerHTML = `<div class="over"><h1>The Virgin Gale drifts on, silent.</h1><p class="muted">No one is left awake or asleep.</p><button class="btn primary" id="again">Start over</button></div>`; $('#again').onclick = newGameConfirm; return; }
-  ({ ship: viewShip, crew: viewCrew, manifest: viewManifest, missions: viewSpace, log: viewLog, menu: viewMenu })[UI.tab](m);
+  ({ ship: viewShip, manifest: viewManifest, missions: viewSpace, crew: viewCrewTab, log: viewLog, menu: viewMenu })[UI.tab](m);
 }
 /* ---------- Ship tab: the deck as a city builder ---------- */
 const COLS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', cellName = (x, y) => (x < 26 ? COLS[x] : 'A' + COLS[x - 26]) + (y + 1);
@@ -709,9 +709,33 @@ function roleBadges(p) {
   return (p.isCaptain ? '<span class="badge capt">Captain' + (p.line > 1 ? ' #' + p.line : '') + '</span>' : '') + (S.heir === p.id ? '<span class="badge heir">Heir</span>' : '') + (S.acting === p.id ? '<span class="badge heir">Acting captain</span>' : '');
 }
 function stateText(p) { return { active: 'On their feet', reviving: 'Reviving (' + Math.max(0, Math.ceil(p.reviveLeft)) + 'd)', mission: 'Away on a mission', asleep: 'In cryo', dead: 'Dead' }[p.state]; }
+function viewCrewTab(m) {
+  const seg = UI.crewSeg || 'people';
+  m.innerHTML = `<div class="pal" role="tablist" aria-label="Crew" style="margin-bottom:8px">${[['people', 'People'], ['animals', 'Animals']].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-csub="${k}">${l}</button>`).join('')}</div><div id="crewbody"></div>`;
+  m.querySelectorAll('[data-csub]').forEach(b => b.onclick = () => { UI.crewSeg = b.dataset.csub; AUDIO.play('click'); renderMain(); focusSel(`[data-csub="${UI.crewSeg}"]`); });
+  if (seg === 'animals') viewAnimals($('#crewbody')); else viewCrew($('#crewbody'));
+}
+function herdPic(h, size) { const d = SIM.herdDef(h); return creatureSVG({ look: d.look, hues: d.hues, size: d.size, known: 3, desc: d.label }, size); }
+function viewAnimals(m) {
+  const H = D.husbandry.herds, space = SIM.penSpace(), used = SIM.penUsed(), held = SIM.allKnownSpecies().filter(sp => sp.held);
+  const pets = S.order.map(id => S.people[id]).filter(p => p && p.pet && p.state !== 'dead');
+  m.innerHTML = `<h2 class="sr-only">Animals</h2>
+   <section class="card"><h3 style="margin:0 0 4px">Pens</h3><p style="margin:0;font-size:.9rem">${used} of ${space} space used${space ? '' : ' · build a husbandry bay (Ship → Build) to keep animals'}. Animals eat food every day. People on "Feeding the herds" and "Mucking out pens" keep them healthy; "Taming a specimen" tames wild ones; "Butchering" turns surplus into food.</p></section>
+   ${S.herds.filter(h => h.count).map(h => { const d = SIM.herdDef(h), dom = h.tame >= H.domesticAt, comp = d.uses.includes('companion') || d.uses.includes('fun');
+     return `<article class="card" style="display:flex;gap:10px;align-items:flex-start">${herdPic(h, 84)}<div style="flex:1"><strong>${esc(d.label)}</strong> <span class="muted" style="font-size:.85rem">× ${h.count}${d.earth ? ' · from Earth' : ''}</span>
+       <p style="margin:3px 0;font-size:.88rem">${dom ? 'Domesticated' : 'Taming: ' + Math.round(h.tame / H.domesticAt * 100) + '%'} · health ${Math.round(h.health)}% · ${esc(d.uses.map(u => D.fauna.useWords[u] || u).join(', '))}</p>
+       ${dom && comp ? `<div class="row"><label class="field" style="flex:1"><span class="sr-only">Who adopts</span><select data-adoptwho="${h.id}">${S.order.map(id => S.people[id]).filter(p => p.state === 'active' && !p.pet).map(p => `<option value="${p.id}">${esc(nameFor(p))}</option>`).join('')}</select></label><button class="btn small" data-adopt="${h.id}">Adopt as a pet</button></div>` : ''}</div></article>`; }).join('')}
+   ${held.length ? `<section class="card"><h3 style="margin:0 0 4px">In the xeno lab's holding</h3><ul class="plain">${held.map(sp => `<li><span>${esc(sp.name)} × ${sp.held}</span><button class="btn small" data-topens="${sp.id}">Move to pens</button></li>`).join('')}</ul></section>` : ''}
+   ${pets.length ? `<section class="card"><h3 style="margin:0 0 4px">Pets</h3><ul class="plain">${pets.map(p => { const pers = D.husbandry.pets.personalities.find(x => x.id === p.pet.personality); return `<li><span><strong>${esc(p.pet.name)}</strong>, ${esc(nameFor(p))}'s ${esc(p.pet.label.toLowerCase())}<br><span class="muted" style="font-size:.85rem">${esc(pers ? pers.label : '')} · ${Math.floor((S.t - p.pet.born) / SIM.DAY)} days old</span></span></li>`; }).join('')}</ul></section>` : ''}
+   <h3>Seed vault</h3><p class="muted" style="font-size:.88rem;margin:0 0 6px">Frozen embryos from Earth. Each thaw raises ${H.thawPer} animals (${H.thawCost.medicine} medicine) and they arrive tame. When the vault runs out of a kind, that's it, unless we learn to clone.</p>
+   <div class="list-rooms">${D.husbandry.earth.map(e => { const why = SIM.canThaw(e.id), n = S.vault[e.id] || 0; return `<div class="card" style="display:flex;gap:8px;align-items:center;margin:4px 0;padding:8px">${creatureSVG({ look: e.look, hues: e.hues, size: e.size, known: 3, desc: e.label }, 56)}<div style="flex:1"><strong>${esc(e.label)}</strong> <span class="muted" style="font-size:.85rem">${n} embryo${n === 1 ? '' : 's'} · ${esc(e.uses.map(u => D.fauna.useWords[u] || u).join(', '))}</span></div><button class="btn small" data-thaw="${e.id}"${why ? ' aria-disabled="true"' : ''} aria-label="Thaw ${esc(e.label)}${why ? ': ' + esc(why) : ''}">Thaw</button></div>`; }).join('')}</div>`;
+  m.querySelectorAll('[data-thaw]').forEach(b => b.onclick = () => { const e = SIM.thaw(b.dataset.thaw); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); focusSel(`[data-thaw="${b.dataset.thaw}"]`); });
+  m.querySelectorAll('[data-topens]').forEach(b => b.onclick = () => { const e = SIM.toPens(b.dataset.topens); if (e) return toast(e); renderAll(); });
+  m.querySelectorAll('[data-adopt]').forEach(b => b.onclick = () => { const who = m.querySelector(`[data-adoptwho="${b.dataset.adopt}"]`).value; const e = SIM.adopt(who, +b.dataset.adopt); if (e) return toast(e); AUDIO.play('confirm'); toast('Adopted.'); renderAll(); });
+}
 function viewCrew(m) {
   const people = S.order.map(id => S.people[id]).filter(p => p.state !== 'asleep');
-  m.innerHTML = `<h2>Crew <span class="muted" style="font-size:.9rem">${SIM.awake().length} awake · ${SIM.beds()} bunks</span></h2>
+  m.innerHTML = `<h2 class="sr-only">Crew</h2><h3 style="margin:0 0 6px">People <span class="muted" style="font-size:.9rem">${SIM.awake().length} awake · ${SIM.beds()} bunks</span></h3>
    <div class="people">${people.map(p => {
      const duty = p.duty ? D.duties.find(d => d.id === p.duty) : null;
      return `<article class="card person"${p.state === 'dead' ? ' style="opacity:.6"' : ''}>${portrait(p.look, 64, p.state === 'dead', mutMap(p))}<div>
@@ -796,7 +820,7 @@ function creatureSVG(sp, size) {
   if (ex.includes('horns')) head += `<path d="M${fx - 2} ${fy - 4} q -2 -8 -7 -9 M${fx + 3} ${fy - 4} q 2 -8 6 -9" stroke="${c2}" stroke-width="2" fill="none"/>`;
   if (ex.includes('frills')) head += `<path d="M${fx - 6} ${fy} l -5 -6 l 2 8 l -5 2Z" fill="${c2}" opacity=".85"/>`;
   if (ex.includes('claws_front')) front += `<path d="M${cx + rx * 0.8} ${cy + ry * 0.4} l 8 4 l -4 -1 l 3 4" stroke="${c2}" stroke-width="1.8" fill="none"/>`;
-  const desc = describeCreature(sp);
+  const desc = sp.desc || describeCreature(sp);
   return `<svg viewBox="0 0 80 60" width="${s}" height="${s * 0.75}" role="img" aria-label="${esc(desc)}"><rect width="80" height="60" rx="6" fill="#0b1120"/><g transform="translate(${40 - 40 * sc} ${30 - 30 * sc}) scale(${sc})">${back}${body}${front}${head}</g></svg>`;
 }
 function describeCreature(sp) {
@@ -1079,6 +1103,7 @@ function openPerson(id) {
     <span>Stats</span><span>${v >= 75 ? STATS6.map(k => esc(D.stats.find(s => s.id === k).label) + ' ' + p.stats[k]).join(' · ') : CORRUPT}</span>
     <span>Skills</span><span>${v >= 60 ? skills.map(([k, l]) => esc(D.skills.find(s => s.id === k).label) + ' ' + l).join(' · ') || 'none' : CORRUPT}</span>
     <span>Family aboard</span><span>${v >= 90 ? (fam.join('; ') || 'none listed') : CORRUPT}</span>
+    ${p.pet ? `<span>Pet</span><span>${esc(p.pet.name)}, a ${esc(p.pet.label.toLowerCase())} (${esc((D.husbandry.pets.personalities.find(x => x.id === p.pet.personality) || {}).label || '')})</span>` : p.griefUntil && p.griefUntil > Math.floor(S.t / SIM.DAY) ? '<span>Grieving</span><span>Lost a pet recently</span>' : ''}
     ${asleep ? `<span>Pod</span>${bar(p.podCondition, 'Pod condition')}` : `<span>Health</span>${bar(p.health, 'Health')}<span>Morale</span>${bar(p.morale, 'Morale')}`}
     ${S.trust >= 85 && p.secret ? `<span>CAM's note</span><span class="warn">${esc(p.secret)}</span>` : ''}
    </div>

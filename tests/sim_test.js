@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); return s; }
@@ -607,6 +607,47 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(m3.result === 'failure' || m3.result === 'disaster' || sp2.pop < pop0, 'hunting thins the wild population (' + sp2.pop + ')');
   const js = SIM.serialize(); SIM.load(js);
   ok(SIM.speciesById(sp.id).known === 3, 'what you learned survives save and load');
+}
+
+// ---- 21. v0.17: seed vault, herds, taming, pets ----
+{
+  const SIM = freshSim(); SIM.newGame(101);
+  SIM.createCaptain({ first: 'Herd', last: 'Test', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
+  SIM.S.res.metals = 5000; SIM.S.res.parts = 1500; SIM.S.res.medicine = 100; SIM.S.res.food = 2000;
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  ok(SIM.S.rooms.some(r => r.type === 'seed_vault' && SIM.isLinked(r)), 'the ship starts with a working seed vault');
+  ok(SIM.S.vault.chicken === 24 && SIM.S.vault.dog === 6 && SIM.S.vault.goldfish === 30, 'the vault holds Earth embryos');
+  ok(SIM.canThaw('chicken').length > 0, 'no pens, no thawing');
+  let spot = null; for (let y = 11; y <= 12 && !spot; y++) for (let x = 8; x <= 24 && !spot; x++) if (!SIM.canBuild('husbandry', x, y, {})) spot = [x, y];
+  ok(spot && SIM.build('husbandry', spot[0], spot[1], {}) === '', 'a husbandry bay (open from the start now)');
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  ok(SIM.penSpace() >= 12, 'pens have room (' + SIM.penSpace() + ')');
+  ok(SIM.thaw('chicken') === '' && SIM.thaw('dog') === '' && SIM.S.vault.chicken === 22, 'thawing raises animals and uses up embryos');
+  const hens = SIM.S.herds.find(h => h.sp === 'chicken'), dogs = SIM.S.herds.find(h => h.sp === 'dog');
+  ok(hens.count === 2 && hens.tame === 1, 'Earth animals arrive tame');
+  SIM.S.order.filter(id => SIM.S.people[id].state === 'asleep').slice(0, 3).forEach(id => { SIM.S.people[id].state = 'active'; });
+  const keeper = SIM.working().find(p => !p.isCaptain); SIM.assign(keeper.id, 'feed_herd');
+  const f0 = SIM.flows().F.food.find(x => /Herd produce/.test(x.src));
+  ok(f0 && f0.v > 0, 'domesticated chickens lay eggs');
+  for (let i = 0; i < 60; i++) SIM.advance(SIM.DAY);
+  ok(hens.count > 2, 'cared-for animals breed (' + hens.count + ' chickens)');
+  // pets
+  const cap = SIM.S.people[SIM.S.captain];
+  ok(SIM.canAdopt(cap.id, hens.id).length > 0, "chickens aren't companions");
+  ok(SIM.adopt(cap.id, dogs.id, 'Rivet') === '' && cap.pet && cap.pet.name === 'Rivet', 'the captain adopts a dog named Rivet');
+  ok(SIM.canAdopt(cap.id, dogs.id).length > 0, 'one pet per person');
+  cap.pet.born -= cap.pet.lifespan * SIM.DAY + SIM.DAY; SIM.advance(SIM.DAY * 2);
+  ok(!cap.pet && cap.griefUntil > 0, 'pets grow old and die, and people grieve');
+  // a wild species tamed
+  const pl = SIM.S.map.systems[0].planets.find(p => p.biome === 'ice'); pl.scan = 2;
+  const sp = SIM.faunaOf(pl).slice().sort((a, b) => b.tame - a.tame)[0]; sp.known = 2; sp.held = 2;
+  ok(SIM.toPens(sp.id) === '' && SIM.S.herds.some(h => h.sp === sp.id), 'live specimens move into the pens');
+  const wh = SIM.S.herds.find(h => h.sp === sp.id); ok(wh.tame === 0, 'wild animals start untamed');
+  const tamer = SIM.working().filter(p => !p.isCaptain)[1]; SIM.assign(tamer.id, 'tame_specimen');
+  SIM.advance(SIM.DAY * 20);
+  ok(wh.tame > 0, 'taming makes progress (' + Math.round(wh.tame * 100) + '%)');
+  const js = SIM.serialize(); SIM.load(js);
+  ok(SIM.S.herds.length === 3 && SIM.S.vault.chicken === 22, 'herds and the vault survive save and load');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

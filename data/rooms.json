@@ -602,10 +602,10 @@
   "h": 2,
   "power": -2,
   "staff": 2,
-  "unlockAct": 3,
+  "unlockAct": 1,
   "cost": {
-   "metals": 30,
-   "organics": 20
+   "metals": 40,
+   "parts": 10
   },
   "notes": "Domesticate and breed species; new meats."
  },
@@ -714,5 +714,20 @@
    "parts": 30
   },
   "notes": "CAM's drones launch from racks on the hull: they run unmanned gunner pods at half strength and patrol for damage. Needs an outside wall."
+ },
+ {
+  "id": "seed_vault",
+  "label": "Seed vault",
+  "dept": "husbandry",
+  "w": 2,
+  "h": 1,
+  "power": -1,
+  "staff": 0,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 40,
+   "parts": 20
+  },
+  "notes": "Frozen embryos and DNA of every Earth animal the ship carries. Irreplaceable."
  }
 ]

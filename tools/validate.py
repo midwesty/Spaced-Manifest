@@ -212,6 +212,18 @@ for f in fa['families']:
 for b in biomes:
     if fa['perWorld'].get(b, [0, 0])[1] > 0 and not any(b in f['biomes'] for f in fa['families']): err.append(f'fauna: biome {b} expects life but no family lives there')
 
+# husbandry
+hb = J('husbandry.json'); duty_ids = {d['id'] for d in J('duties.json')}
+for e in hb['earth']:
+    if e['class'] not in fa['classes']: err.append(f"husbandry: {e['id']} has unknown class")
+    for u in e['uses']:
+        if u not in fa['useWords']: err.append(f"husbandry: {e['id']} has unknown use {u}")
+for d in ('feed_herd', 'muck_pens', 'tame_specimen', 'slaughter'):
+    if d not in duty_ids: err.append(f'husbandry: duty {d} missing')
+for pz in hb['pets']['personalities']:
+    for t in pz['stories']:
+        if '{pet}' not in t: err.append(f"husbandry: a {pz['id']} story never names the pet")
+
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)

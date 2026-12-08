@@ -1187,6 +1187,19 @@
      ]
     }
    ]
+  },
+  "seed_vault": {
+   "base": 2,
+   "walkthrough": false,
+   "variants": [
+    {
+     "id": "standard",
+     "label": "Standard",
+     "mask": [
+      "##"
+     ]
+    }
+   ]
   }
  },
  "hullPieces": [
@@ -1404,6 +1417,11 @@
     "workshop",
     15,
     11
+   ],
+   [
+    "seed_vault",
+    13,
+    7
    ]
   ]
  }

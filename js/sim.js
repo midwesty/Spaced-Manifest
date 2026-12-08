@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.16.0';
+const VERSION = '0.17.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -30,6 +30,7 @@ function setData(d) {
   D.mrules = d.missionRules; loadMissionRules();
   D.exp = d.exposures ? Object.assign({}, d.exposures, { type: idx(d.exposures.types) }) : null; D.xr = d.exposureRules;
   D.fauna = d.fauna; D.fam = d.fauna ? idx(d.fauna.families) : {};
+  D.hb = d.husbandry; D.earth = d.husbandry ? idx(d.husbandry.earth) : {};
 }
 
 /* ---------- new game ---------- */
@@ -43,7 +44,7 @@ function newGame(seed) {
     flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true } },
     suggestion: null, lastReal: 0,
   };
-  S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; S.map = genCluster(); S.fauna = {}; S.studyFocus = null; UNDO.length = 0;
+  S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; S.map = genCluster(); S.fauna = {}; S.studyFocus = null; S.herds = []; S.vault = Object.fromEntries(D.hb.earth.map(e => [e.id, e.vault])); UNDO.length = 0;
   for (const [type, x, y] of D.ship.start.rooms) addRoom(type, cellsOf(type, 'standard', 0).map(([a, b]) => [x + a, y + b]), true, 'standard', 0, 'standard');
   relink(); powerStep(true);
   for (const p of D.manifest.sleepers) {
@@ -789,6 +790,70 @@ function studyDay(out) {
     log('Study complete: the ' + sp.name + '. ' + D.fauna.classes[f.class].charAt(0).toUpperCase() + D.fauna.classes[f.class].slice(1) + ', ' + f.diet + '. Good for: ' + f.uses.map(u => D.fauna.useWords[u]).join(', ') + '. Tamability: ' + Math.round(sp.tame * 100) + '%. +20 research.', 'good'); }
 }
 function releaseSpecimens(id) { const sp = speciesById(id); if (!sp || !sp.held) return 'None held.'; const home = S.map.systems.find(sy => sy.planets.some(p => p.id === sp.planet)); if (home && home.id === S.map.here && !S.map.trip) sp.pop = Math.min(D.fauna.study.wildPop, sp.pop + sp.held); sp.held = 0; log('The ' + sp.name + ' specimens were released.', 'info'); return ''; }
+/* ---------- husbandry: herds in the pens, the seed vault, taming, pets ---------- */
+function herdDef(h) {
+  if (h.src === 'earth') { const e = D.earth[h.sp]; return { label: e.label, size: e.size, uses: e.uses, fertility: e.fertility, temper: 1, tame: 1, cls: e.class, look: e.look, hues: e.hues, lifespan: e.lifespan, earth: true }; }
+  const sp = speciesById(h.sp), f = sp && D.fam[sp.family];
+  return sp ? { label: sp.name, size: sp.size, uses: f.uses, fertility: sp.fertility, temper: sp.temper, tame: sp.tame, cls: f.class, look: sp.look, hues: sp.hues, lifespan: 300 + sp.hardiness * 200, earth: false } : { label: 'Unknown', size: 1, uses: [], fertility: 1, temper: 0, tame: 0, cls: '', look: {}, hues: ['#888', '#aaa'], lifespan: 400 };
+}
+const penSpace = () => okRooms('husbandry').reduce((a, r) => a + Math.round(D.hb.herds.spacePerRoom * r.size * TIER(r).out), 0);
+const penUsed = () => (S.herds || []).reduce((a, h) => a + h.count * herdDef(h).size, 0);
+function herdFor(src, sp) { let h = S.herds.find(q => q.src === src && q.sp === sp); if (!h) { h = { id: S.uid++, src, sp, count: 0, tame: src === 'earth' ? 1 : 0, health: 80 }; S.herds.push(h); } return h; }
+function canThaw(id) {
+  const e = D.earth[id]; if (!e) return 'No such animal.';
+  if (!roomOk('seed_vault')) return 'The seed vault is not working.';
+  if ((S.vault[id] || 0) < D.hb.herds.thawPer) return 'Not enough embryos left.';
+  if (penSpace() - penUsed() < e.size * D.hb.herds.thawPer) return 'No room in the pens. Build or upgrade a husbandry bay.';
+  return afford(D.hb.herds.thawCost);
+}
+function thaw(id) {
+  const why = canThaw(id); if (why) return why;
+  pay(D.hb.herds.thawCost); S.vault[id] -= D.hb.herds.thawPer; herdFor('earth', id).count += D.hb.herds.thawPer;
+  log(D.hb.herds.thawPer + ' ' + D.earth[id].label.toLowerCase() + ' embryos thawed and raised. ' + S.vault[id] + ' left in the vault.', 'good'); return '';
+}
+function toPens(spId) {
+  const sp = speciesById(spId); if (!sp || !sp.held) return 'None held.';
+  const room = penSpace() - penUsed(), n = Math.min(sp.held, Math.floor(room / sp.size)); if (n < 1) return 'No room in the pens.';
+  sp.held -= n; herdFor('wild', spId).count += n; log(n + ' ' + sp.name + (n > 1 ? 's' : '') + ' moved to the husbandry pens. Taming begins with people on "Taming a specimen".', 'info'); return '';
+}
+function herdDay(out) {
+  if (!S.herds || !S.herds.length) { petDay(); return; }
+  const H = D.hb.herds, animals = S.herds.reduce((a, h) => a + h.count, 0), care = out('feed_herd') + out('muck_pens'), fed = S.res.food > 0;
+  const wild = S.herds.filter(h => h.count && h.tame < H.domesticAt);
+  for (const h of S.herds) {
+    if (!h.count) continue; const d = herdDef(h);
+    h.health = clamp(h.health + (!fed ? -8 : care * H.careNeedPer >= animals ? 2 : -2), 10, 100);
+    if (h.count >= 2 && h.health > 50 && penUsed() + d.size <= penSpace()) { const b = h.count * H.birthRate * d.fertility; const nb = Math.floor(b) + (rand() < b % 1 ? 1 : 0); if (nb) h.count += nb; }
+    if (h.health <= 15 && rand() < 0.2) { h.count--; log('One of the ' + d.label.toLowerCase() + (h.src === 'earth' ? '' : 's') + ' died in the pens. They need feeding and care.', 'bad'); }
+    if (wild.includes(h)) { h.tame = Math.min(1, h.tame + out('tame_specimen') * H.tamePerOutput * d.tame / (1 + d.temper * 0.3) / wild.length);
+      if (h.tame >= H.domesticAt) log('The ' + d.label + ' herd is domesticated. They breed in the pens, work, and some could become pets.', 'good'); }
+  }
+  const sl = Math.floor(out('slaughter')); if (sl > 0) { const h = S.herds.filter(q => q.count > 2 && herdDef(q).uses.includes('food')).sort((a, b) => b.count - a.count)[0]; if (h) { const n = Math.min(sl, h.count - 2); h.count -= n; S.res.food += n * herdDef(h).size * H.slaughterFood; } }
+  petDay();
+}
+function canAdopt(pid, herdId) {
+  const p = P(pid), h = S.herds.find(q => q.id === herdId); if (!p || !h) return 'Not possible.';
+  if (p.pet) return fullName(p) + ' already has a pet.';
+  const d = herdDef(h); if (h.tame < D.hb.herds.domesticAt) return 'Not tame yet.';
+  if (!d.uses.includes('companion') && !d.uses.includes('fun')) return 'Not a companion animal.';
+  if (h.count < 1) return 'None left.'; return '';
+}
+function adopt(pid, herdId, name) {
+  const why = canAdopt(pid, herdId); if (why) return why;
+  const p = P(pid), h = S.herds.find(q => q.id === herdId), d = herdDef(h), PT = D.hb.pets;
+  h.count--; const pers = PT.personalities[Math.floor(rand() * PT.personalities.length)];
+  p.pet = { name: (name || PT.names[Math.floor(rand() * PT.names.length)]).slice(0, 30), src: h.src, sp: h.sp, label: d.label, personality: pers.id, born: S.t, lifespan: d.lifespan };
+  log(fullName(p) + ' adopted a ' + d.label.toLowerCase() + ' and named it ' + p.pet.name + '. It is ' + pers.label + '.', 'good'); return '';
+}
+function petDay() {
+  const PT = D.hb.pets, today = Math.floor(S.t / DAY);
+  for (const id of S.order) {
+    const p = S.people[id]; if (!p || !p.pet || p.state === 'dead') continue;
+    const age = (S.t - p.pet.born) / DAY;
+    if (age > p.pet.lifespan) { log(p.pet.name + ', ' + fullName(p) + '\'s ' + p.pet.label.toLowerCase() + ', died of old age. ' + p.name.first + ' is taking it hard.', 'bad'); p.griefUntil = today + PT.griefDays; delete p.pet; continue; }
+    if (p.state === 'active' && rand() < PT.storyChance) { const pers = PT.personalities.find(x => x.id === p.pet.personality), t = pers.stories[Math.floor(rand() * pers.stories.length)]; log(t.replace(/\{pet\}/g, p.pet.name).replace(/\{owner\}/g, p.name.first), 'info'); }
+  }
+}
 function partPower() { let make = 0, use = 0; for (const p of (S.parts || [])) { const w = D.part[p.part].power; if (w > 0) make += w; else use -= w; } return { make, use }; }
 function setPaint(main, trim) {
   if (main && D.hp.paint.main.some(c => c.id === main)) S.paint.main = main;
@@ -1102,6 +1167,10 @@ function flows() {
   for (const r of S.rooms) if (r.built && r.cond >= 30 && isLinked(r) && D.room[r.type].power < 0) byType[r.type] = (byType[r.type] || 0) + D.room[r.type].power * r.size * TIER(r).power;
   for (const t in byType) add('power', D.room[t].label, byType[t]);
   if (S.fauna) add('food', 'Live specimens', -heldTotal() * 0.2);
+  if (S.herds) { const H = D.hb.herds; let eat = 0; const pr = { food: 0, fiber: 0, research: 0 };
+    for (const h of S.herds) { const d = herdDef(h); eat += h.count * d.size * H.feedPerSize; if (h.tame >= H.domesticAt) for (const u of d.uses) if (pr[u] !== undefined) pr[u] += h.count * d.size * H.produce[u] * (h.health / 100); }
+    add('food', 'Herds (feed)', -eat); add('food', 'Herd produce (eggs, milk, honey)', pr.food); add('organics', 'Fiber and wool', pr.fiber); add('research', 'Lab animals', pr.research);
+    add('food', 'Pets', -S.order.filter(id => S.people[id] && S.people[id].pet && S.people[id].state !== 'dead').length * D.hb.pets.food); }
   { const pp = partPower(); add('power', 'Solar wings', pp.make); add('power', 'Hull parts (shields, sensors, turrets)', -pp.use); }
   if (reactors && fueled) add('fuel', 'Reactor burn', -reactors * (out('refuel_reactor') > 0 ? 0.4 : 0.6));
   const hydro = okCount('hydroponics');
@@ -1133,7 +1202,7 @@ function day() {
   if (S.power.short && !S.flags.powerWarned) { say('power'); S.flags.powerWarned = true; }
   if (!S.power.short) S.flags.powerWarned = false;
   const fl = flows(), pf = fl.pf, cooks = out('cook_meals');
-  for (const k of ['food', 'water', 'fuel', 'research', 'parts', 'metals']) S.res[k] += fl.sum[k];
+  for (const k of ['food', 'water', 'fuel', 'research', 'parts', 'metals', 'organics']) S.res[k] = (S.res[k] || 0) + (fl.sum[k] || 0);
   S.res.air = clamp(S.res.air + fl.sum.air, 0, 100);
   // healing
   const heal = (roomOk('medbay') ? 4 : 1) + out('med_shift') * 3;
@@ -1158,13 +1227,14 @@ function day() {
   if (SST.heat.hot && !S.flags.hotWarned) { S.flags.hotWarned = true; log('The ship is running hot (' + SST.heat.pct + '% of what the hull can shed). Every room slows down. Add coolers like a water reservoir, or more hull.', 'bad'); }
   if (!SST.heat.hot) S.flags.hotWarned = false;
   for (const p of work) {
-    let target = 60 + (cooks > 0 ? 5 : -5) + (roomOk('mess_hall') ? 5 : 0) + (S.power.short ? -8 : 0) + MOODX;
+    let target = 60 + (cooks > 0 ? 5 : -5) + (roomOk('mess_hall') ? 5 : 0) + (S.power.short ? -8 : 0) + MOODX + (p.pet ? D.hb.pets.moraleOwner : 0) + (p.griefUntil && p.griefUntil > Math.floor(S.t / DAY) ? D.hb.pets.griefMorale : 0);
     if (p.duty && isOffRole(p, p.duty)) target -= 6 * ((p.traits.ambition || 50) / 50);
     if (!p.duty) target -= 4;
     p.morale = clamp(p.morale + (target - p.morale) * 0.15, 0, 100);
   }
   exposureDay(work);
   studyDay(out);
+  herdDay(out);
   // xp from shifts
   for (const p of work) {
     if (!p.duty) continue;
@@ -1263,6 +1333,10 @@ function load(json) {
   if (!S.map) S.map = genCluster();   // v0.11: the star map
   if (!S.leads) S.leads = [];
   if (!S.fauna) { S.fauna = {}; S.studyFocus = null; }   // v0.15: planet life
+  if (!S.herds) { S.herds = []; S.vault = Object.fromEntries(D.hb.earth.map(e => [e.id, e.vault]));   // v0.16: the seed vault
+    if (!S.rooms.some(r => r.type === 'seed_vault')) { const v = D.mods.seed_vault.variants[0].id; let done = false;
+      for (let y = 6; y < 14 && !done; y++) for (let x = 6; x < 26 && !done; x++) { const cells = placeCells('seed_vault', x, y, { variant: v }); if (!fits(cells, 0)) { const r = addRoom('seed_vault', cells, true, v, 0, 'standard', 0); done = true; } }
+      log('CAM: I have opened the seed vault records. Embryos of every Earth animal we carry are listed under Crew → Animals.', 'cam'); } }
   for (const k of ['ice', 'silicates', 'organics', 'chemicals', 'crystals', 'exotics']) if (S.res[k] === undefined) S.res[k] = 0;   // v0.12: more stores
   UNDO.length = 0;
   S.version = VERSION;
@@ -1299,7 +1373,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),

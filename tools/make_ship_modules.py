@@ -57,7 +57,7 @@ out = {
    {'name': 'Lower deck', 'sealed': [[6, 6, 7, 8], [13, 6, 7, 8], [20, 6, 6, 8]]},
    {'name': 'Upper deck', 'sealed': [[6, 6, 7, 8], [13, 6, 7, 8], [20, 6, 6, 8]]}],
   'rooms': [['cryo_bay', 6, 8], ['hydroponics', 10, 8], ['galley', 13, 8], ['quarters', 15, 9], ['ai_core', 17, 8], ['bridge', 19, 8],
-            ['reactor', 6, 11], ['water_reclaimer', 9, 11], ['air_scrubber', 11, 11], ['quartermaster', 13, 11], ['workshop', 15, 11]]},
+            ['reactor', 6, 11], ['water_reclaimer', 9, 11], ['air_scrubber', 11, 11], ['quartermaster', 13, 11], ['workshop', 15, 11], ['seed_vault', 13, 7]]},
 }
 json.dump(out, open(os.path.join(D, 'ship_modules.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 print('modules', len(mods), 'variants', sum(len(m['variants']) for m in mods.values()))
