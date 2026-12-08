@@ -419,5 +419,120 @@
       "crystal": "#6a5a8a",
       "infested": "#4a3a3a"
     }
+  },
+  "governance": {
+    "_note": "Part 2 (v0.43): a governor runs the colony day to day. You build (you decide everything), advise (the governor proposes; you approve), or self-run (the governor builds). Up to two directives steer them. Requests come to you; answering them builds loyalty.",
+    "modes": [
+      {
+        "id": "build",
+        "label": "You build",
+        "about": "You decide everything. The governor only fills jobs."
+      },
+      {
+        "id": "advise",
+        "label": "Advise",
+        "about": "The governor proposes what to build next; you approve or decline."
+      },
+      {
+        "id": "self",
+        "label": "Self-run",
+        "about": "The governor builds what the colony needs on their own and asks you only for supplies."
+      }
+    ],
+    "directives": [
+      {
+        "id": "grow",
+        "label": "Grow",
+        "icon": "▲",
+        "about": "More beds, a bigger claim."
+      },
+      {
+        "id": "food",
+        "label": "Food",
+        "icon": "❦",
+        "about": "Farms first."
+      },
+      {
+        "id": "mining",
+        "label": "Mining",
+        "icon": "⛏",
+        "about": "Mines and workshops."
+      },
+      {
+        "id": "defense",
+        "label": "Defense",
+        "icon": "⛨",
+        "about": "Watchtowers and guards."
+      },
+      {
+        "id": "comfort",
+        "label": "Comfort",
+        "icon": "♥",
+        "about": "Clinics, domes, a spare storehouse."
+      }
+    ],
+    "maxDirectives": 2,
+    "thinkEvery": 3,
+    "requestDays": 10,
+    "proposalDays": 6,
+    "loyalty": {
+      "granted": 6,
+      "declined": -3,
+      "ignored": -6,
+      "approved": 2,
+      "vetoed": -1,
+      "lowAt": 30,
+      "lowMorale": -6
+    },
+    "reserve": {
+      "metals": 10,
+      "parts": 2
+    },
+    "needs": {
+      "water": [
+        "condenser",
+        "well"
+      ],
+      "food": [
+        "greenhouse",
+        "farm_field"
+      ],
+      "power": [
+        "solar_array"
+      ],
+      "beds": [
+        "bunkhouse",
+        "dome"
+      ],
+      "storage": [
+        "storehouse"
+      ],
+      "sick": [
+        "clinic"
+      ]
+    },
+    "wants": {
+      "grow": [
+        "bunkhouse",
+        "dome"
+      ],
+      "food": [
+        "farm_field",
+        "greenhouse"
+      ],
+      "mining": [
+        "mine",
+        "workshop"
+      ],
+      "defense": [
+        "watchtower",
+        "watchtower"
+      ],
+      "comfort": [
+        "clinic",
+        "dome",
+        "storehouse"
+      ]
+    }
   }
 }

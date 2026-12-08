@@ -151,6 +151,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap names in the log, debriefs, reports and CAM's bar.
 - [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
 
+## Colonies, part 2 (v0.43)
+- [ ] Colony page → Look: the town in 3D; colonists walk the paths. Build/Path switch to the flat map.
+- [ ] Appoint a governor. Advise: wait for a proposal (Space "!"), approve one, decline one.
+- [ ] Self-run with a directive or two: does the governor build sensible things?
+- [ ] Starve it of metals: it asks the Gale. Send it while overhead; watch loyalty. Ignore one and watch it fall.
+
 ## Colonies, part 1 (v0.42)
 - [ ] Survey-land on a world, then Space → Colonies: three sites with soil, water, ore and shelter.
 - [ ] Pick a template and founders (crew and/or sleepers woken on the ground). Read "Check what we need" and the warnings.

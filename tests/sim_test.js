@@ -1308,5 +1308,31 @@ SIM.advance(1440 * 2); sane(SIM.S);
     const n1 = SIM.colonistsOf(c).length, d1 = c.buildings.filter(b => b.built).length; for (let i = 0; i < 10; i++) SIM.advance(SIM.DAY); ok(SIM.colonistsOf(c).length > 0, 'the colony keeps running while the Gale is away (' + n1 + ' → ' + SIM.colonistsOf(c).length + ', food ' + Math.round(c.res.food) + ', water ' + Math.round(c.res.water) + ', ' + c.log.slice(-3).map(l => l.text).join(' | ') + ')');
   }
 }
+// ---- 47. v0.43: colonies, part 2 - governor, control levels, directives, requests ----
+{
+  const SIM = freshSim(); SIM.newGame(71); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); Object.assign(SIM.S.res, { metals: 3000, parts: 800, food: 3000, water: 3000, medicine: 100 });
+  for (const [x, y] of [[22, 8], [22, 9]]) SIM.setCorridor(x, y, true, 0);
+  { const dk = SIM.S.decks[0], W = dk.w; let ny = 99; for (let y = 0; y < dk.h; y++) if (dk.hull[y * W + 22]) { ny = y; break; } SIM.placeThrough('docking_bay', 0, 22, ny, 'n'); }
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); SIM.buildCraft('courier'); SIM.S.fleet.forEach(c => { c.built = true; c.status = 'docked'; c.cond = 100; });
+  const sys = SIM.S.map.systems.find(x => x.id === SIM.S.map.here), pl = sys.planets.find(p => p.biome !== 'gas_giant'); pl.scan = 2; pl.atmosphere = 'breathable';
+  const site = SIM.sitesOf(pl).sort((a, b) => b.water - a.water)[0];
+  ok(SIM.foundColony({ planet: pl.id, site: site.id, template: 'outpost', crew: [], wake: 10 }) === '', 'an outpost of ten sleepers is founded');
+  const c = SIM.S.colonies[0]; for (let i = 0; i < 4; i++) SIM.advance(SIM.DAY);
+  ok(SIM.setColonyMode(c.id, 'self') !== '', 'self-run needs a governor');
+  const gov = SIM.colonistsOf(c).sort((a, b) => (b.skills.leadership || 0) - (a.skills.leadership || 0))[0];
+  ok(SIM.setGovernor(c.id, gov.id) === '' && c.mode === 'advise', 'a governor is appointed; the colony moves to advise');
+  ok(SIM.setDirectives(c.id, ['food', 'mining', 'defense']) !== '' && SIM.setDirectives(c.id, ['food', 'defense']) === '', 'up to two directives');
+  c.res.metals = 400; c.res.parts = 100; let saw = false; for (let i = 0; i < 20 && !saw; i++) { SIM.advance(SIM.DAY); if (c.proposal) saw = true; }
+  ok(saw, 'in advise mode the governor proposes (' + (c.proposal && c.proposal.type + ': ' + c.proposal.why) + ')');
+  const nb = c.buildings.length; ok(SIM.answerColonyProposal(c.id, true) === '' && c.buildings.length === nb + 1, 'approving it plans the building');
+  ok(SIM.setColonyMode(c.id, 'self') === '', 'switch to self-run');
+  const b0 = c.buildings.length; for (let i = 0; i < 30; i++) SIM.advance(SIM.DAY);
+  ok(c.buildings.length > b0, 'self-run: the governor builds on their own (' + b0 + ' → ' + c.buildings.length + ')');
+  c.res.metals = 0; c.res.parts = 0; c.request = null; let asked = false; for (let i = 0; i < 12 && !asked; i++) { SIM.advance(SIM.DAY); if (c.request) asked = true; }
+  ok(asked, 'short of materials, the colony asks the Gale (' + (c.request && c.request.n + ' ' + c.request.res + ' ' + c.request.why) + ')');
+  if (c.request) { const l0 = c.loyalty; ok(SIM.answerColonyRequest(c.id, true) === '' && c.loyalty > l0 && !c.request, 'granting a request raises loyalty'); }
+  ok(typeof SIM.loyaltyWord(c.loyalty) === 'string', 'loyalty in words: ' + SIM.loyaltyWord(c.loyalty));
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.42.0';
+const VERSION = '0.43.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -2819,7 +2819,7 @@ function foundColony(o) {
   const C = D.col, pl = planetById(o.planet), T = D.ctplt[o.template], site = sitesOf(pl).find(x => x.id === o.site), size = C.rules.grid;
   const crew = (o.crew || []).map(P).filter(p => p && p.state === 'active' && !p.isCaptain), sleep = pickSleepers(o.wake || 0).map(P), n = crew.length + sleep.length;
   const kit = Object.assign({}, T.kit); kit.food = Math.max(kit.food, n * D.col.rules.kitFoodDays); kit.water = Math.max(kit.water, n * D.col.rules.kitWaterDays); pay(kit);
-  const c = { id: 'col' + S.uid++, name: site.name, planet: pl.id, sys: here().id, site: site.id, siteInfo: site, template: T.id, founded: Math.floor(S.t / DAY), size, claim: C.rules.claimStart, path: new Array(size * size).fill(0), buildings: [], res: Object.assign({}, kit), loyalty: C.rules.loyaltyStart, log: [], governor: null };
+  const c = { mode: 'build', directives: [], request: null, proposal: null, id: 'col' + S.uid++, name: site.name, planet: pl.id, sys: here().id, site: site.id, siteInfo: site, template: T.id, founded: Math.floor(S.t / DAY), size, claim: C.rules.claimStart, path: new Array(size * size).fill(0), buildings: [], res: Object.assign({}, kit), loyalty: C.rules.loyaltyStart, log: [], governor: null };
   S.colonies = S.colonies || []; S.colonies.push(c);
   const h0 = Math.floor(size / 2) - 1; c.buildings.push({ uid: S.uid++, type: 'landing_hub', x: h0, y: h0, built: true, progress: 0, cond: 100 });
   const a = (size - c.claim) / 2; for (let i = a; i < a + c.claim; i++) { c.path[cIdx(c, i, h0 + 3)] = 1; c.path[cIdx(c, h0 + 3, i)] = 1; } for (let i = h0 - 1; i <= h0 + 3; i++) { c.path[cIdx(c, i, h0 - 1)] = 1; c.path[cIdx(c, h0 - 1, i)] = 1; }
@@ -2870,7 +2870,7 @@ function colonyDay(c) {
   const noAir = !st.breathe && st.sealedBeds < n, crowd = st.beds < n;
   const exp = D.biome[pl.biome].exposure, sheltered = st.breathe ? Math.min(1, st.beds / Math.max(1, n)) : Math.min(1, st.sealedBeds / Math.max(1, n));
   for (const p of ps.filter(q => q.state === 'colony')) {
-    let target = 58 + st.morale + (hungry ? -15 : 0) + (thirsty ? -15 : 0) + (crowd ? -8 : 0) + (p.cjob === 'idle' ? -4 : 0) + (st.power < 0 ? -4 : 0) + (D.cn ? cSum('morale') * 0.5 : 0);
+    let target = 58 + st.morale + (D.col.governance && c.loyalty < D.col.governance.loyalty.lowAt ? D.col.governance.loyalty.lowMorale : 0) + (hungry ? -15 : 0) + (thirsty ? -15 : 0) + (crowd ? -8 : 0) + (p.cjob === 'idle' ? -4 : 0) + (st.power < 0 ? -4 : 0) + (D.cn ? cSum('morale') * 0.5 : 0);
     p.morale = clamp(p.morale + (target - p.morale) * 0.15, 0, 100);
     p.health = clamp(p.health + (hungry ? -6 : 0) + (thirsty ? -4 : 0) + (noAir ? -10 : 0) + (p.health < 100 ? 1 + med * 2 : 0), 0, 100);
     if (D.exp && D.exp.type[exp] && R.dose) dose(p, exp, 'all', R.dose * (1 - c.siteInfo.shelter) * (1 - sheltered * (1 - R.shelteredDose)));
@@ -2878,6 +2878,7 @@ function colonyDay(c) {
   }
   if ((hungry || thirsty || noAir) && !c.warned) { c.warned = true; log(c.name + ' colony is in trouble: ' + [hungry && 'out of food', thirsty && 'out of water', noAir && 'not enough sealed beds to breathe'].filter(Boolean).join(', ') + '.', 'bad'); } if (!hungry && !thirsty && !noAir) c.warned = false;
   c.loyalty = clamp(c.loyalty + ((ps.reduce((a, p) => a + p.morale, 0) / Math.max(1, ps.length)) - 55) * 0.02, 0, 100);
+  governorDay(c, st, { hungry, thirsty, noAir, n });
   if ((day - c.founded) % R.reportEvery === 0 && day > c.founded) log('Colony news from ' + c.name + ': ' + n + ' people, food ' + Math.floor(c.res.food || 0) + ', water ' + Math.floor(c.res.water || 0) + ', ' + c.buildings.filter(b => b.built).length + ' of ' + c.buildings.length + ' buildings up, loyalty ' + Math.round(c.loyalty) + '.', 'info');
 }
 function colonyHere(c) { return !!(S.map && !S.map.trip && S.map.here === c.sys); }
@@ -2886,6 +2887,56 @@ function colonyToShip(cid, k, n) { const c = colonyById(cid); if (!c || !colonyH
 function moveToColony(pid, cid) { const c = colonyById(cid), p = P(pid); if (!c || !colonyHere(c)) return 'The Gale has to be in that system.'; if (!p || p.state !== 'active' || p.isCaptain) return 'Only awake crew (not the captain).'; p.state = 'colony'; p.colony = c.id; p.duty = null; p.cjob = 'idle'; autoJobs(c); clog(c, fullName(p) + ' came down from the Gale.'); return ''; }
 function moveToShip(pid) { const p = P(pid), c = p && colonyById(p.colony); if (!c || !colonyHere(c)) return 'The Gale has to be in that system.'; if (p.state !== 'colony') return 'Not yet.'; if (awake().length >= beds()) return 'No free bunks on the Gale.'; p.state = 'active'; delete p.colony; p.cjob = null; p.cjobLock = false; if (LIFEON()) lifeInit(p); clog(c, fullName(p) + ' went back up to the Gale.'); return ''; }
 function renameColony(cid, name) { const c = colonyById(cid); name = String(name || '').trim().slice(0, 40); if (!c || !name) return 'Give it a name.'; c.name = name; return ''; }
+/* ---------- colonies, part 2 (v0.43): a governor, three levels of control, directives, requests, loyalty ---------- */
+const GV = () => D.col && D.col.governance;
+function setGovernor(cid, pid) { const c = colonyById(cid), p = pid && P(pid); if (!c) return 'No colony.'; if (pid && (!p || p.colony !== c.id || p.state !== 'colony')) return 'Only someone living there.';
+  c.governor = pid || null; if (!pid) c.mode = 'build'; else if (c.mode === 'build' && !c.modeSet) c.mode = 'advise';
+  clog(c, pid ? fullName(p) + ' is now governor.' : 'No governor.'); log(pid ? fullName(p) + ' is governor of ' + c.name + '.' : c.name + ' has no governor.', 'info'); return ''; }
+function setColonyMode(cid, mode) { const c = colonyById(cid); if (!c || !GV().modes.some(m => m.id === mode)) return 'Not an option.'; if (mode !== 'build' && !c.governor) return 'Appoint a governor first.'; c.mode = mode; c.modeSet = true; if (mode === 'build') c.proposal = null; return ''; }
+function setDirectives(cid, list) { const c = colonyById(cid), G = GV(); if (!c) return 'No colony.'; list = (list || []).filter(d => G.directives.some(x => x.id === d)); if (list.length > G.maxDirectives) return 'At most ' + G.maxDirectives + ' directives.'; c.directives = list; return ''; }
+function affordC(c, cost, reserve) { for (const k in cost) if ((c.res[k] || 0) < cost[k] + ((reserve || {})[k] || 0)) return false; return true; }
+function colonyNeed(c, st, f) {   // what the colony most needs next, as a list of building types to try, and why
+  const G = GV(), ps = colonistsOf(c), n = ps.length, R = D.col.rules, pl = planetById(c.planet), unbuilt = c.buildings.filter(b => !b.built).length, has = t => c.buildings.some(b => b.type === t);
+  const sick = ps.some(p => p.health < 50), waterIn = st.water, waterNeed = n * R.waterPerPerson, farms = c.buildings.filter(b => D.cbld[b.type].jobs && D.cbld[b.type].jobs.farmer).length;
+  const fieldOk = D.col.rules.fieldAir.includes(pl.atmosphere), out = [];
+  if (waterIn < waterNeed || f.thirsty) out.push([G.needs.water.filter(t => t !== 'well' || c.siteInfo.water >= 0.6), 'we need more water']);
+  if (f.hungry || farms * 2 < Math.ceil(n / 3)) out.push([G.needs.food.filter(t => t !== 'farm_field' || (fieldOk && c.siteInfo.fertility >= 0.5)), 'we need more food']);
+  if (st.power < 0) out.push([G.needs.power, 'we are short of power']);
+  if ((st.breathe ? st.beds : st.sealedBeds) < n + 2) out.push([st.breathe ? G.needs.beds : ['dome', 'bunkhouse'], 'we are running out of beds']);
+  if (sick && !has('clinic')) out.push([G.needs.sick, 'people are sick and we have no clinic']);
+  if (unbuilt >= 2) return [];   // finish what's started first
+  for (const d of (c.directives || [])) out.push([G.wants[d].filter(t => t !== 'farm_field' || fieldOk), 'the ' + G.directives.find(x => x.id === d).label.toLowerCase() + ' directive']);
+  return out.filter(o => o[0].length);
+}
+function governorDay(c, st, f) {
+  const G = GV(); if (!G || !c.governor) return; const gov = P(c.governor), day = Math.floor(S.t / DAY);
+  if (!gov || gov.state !== 'colony') { c.governor = null; c.mode = 'build'; clog(c, 'The colony lost its governor.'); log(c.name + ' has lost its governor. Appoint another.', 'bad'); return; }
+  // requests and proposals time out
+  if (c.request && day >= c.request.until) { const met = c.request.res && (c.res[c.request.res] || 0) >= c.request.have + c.request.n * 0.8; c.loyalty = clamp(c.loyalty + (met ? G.loyalty.granted : G.loyalty.ignored), 0, 100); clog(c, met ? 'Our request was met. Thank you.' : 'Our request went unanswered.'); if (!met) log(c.name + '’s request went unanswered. Loyalty fell.', 'bad'); c.request = null; }
+  if (c.request && c.request.res && (c.res[c.request.res] || 0) >= c.request.have + c.request.n) { c.loyalty = clamp(c.loyalty + G.loyalty.granted, 0, 100); clog(c, 'The Gale sent what we asked for.'); log(c.name + ' got the ' + c.request.res + ' it asked for. Loyalty rose.', 'good'); c.request = null; }
+  if (c.proposal && day >= c.proposal.until) { clog(c, 'The governor’s plan for a ' + D.cbld[c.proposal.type].label.toLowerCase() + ' lapsed.'); c.proposal = null; }
+  const every = Math.max(1, G.thinkEvery - Math.floor(effSkill(gov, 'leadership') / 2)); if ((day - c.founded) % every) return;
+  autoJobs(c);
+  if (c.mode === 'build' || c.proposal) return;
+  for (const [types, why] of colonyNeed(c, st, f)) {
+    for (const t of types) { const d = D.cbld[t]; if (!d) continue;
+      if (!affordC(c, d.cost, G.reserve)) { if (!c.request) { const k = Object.keys(d.cost).find(k => (c.res[k] || 0) < d.cost[k] + (G.reserve[k] || 0)); const nn = Math.ceil((d.cost[k] + (G.reserve[k] || 0) - (c.res[k] || 0)) * 1.5 + 10);
+          c.request = { res: k, n: nn, have: Math.floor(c.res[k] || 0), why: 'for a ' + d.label.toLowerCase() + ' (' + why + ')', until: day + G.requestDays }; clog(c, 'Asked the Gale for ' + nn + ' ' + k + ' ' + c.request.why + '.'); log(c.name + ' asks for ' + nn + ' ' + k + ' ' + c.request.why + '. (Space → Colonies)', 'alert'); }
+        continue; }
+      let sp = autoSpot(c, t); if (!sp && c.mode === 'self') { if (!growClaim(c.id)) { clog(c, 'Grew the claim to make room.'); sp = autoSpot(c, t); } }
+      if (!sp) continue;
+      if (c.mode === 'self') { placeColony(c.id, t, sp.x, sp.y); clog(c, gov.name.first + ' started a ' + d.label.toLowerCase() + ': ' + why + '.'); autoJobs(c); }
+      else { c.proposal = { type: t, why, until: day + G.proposalDays }; clog(c, gov.name.first + ' proposes a ' + d.label.toLowerCase() + ': ' + why + '.'); log(fullName(gov) + ', governor of ' + c.name + ', proposes a ' + d.label.toLowerCase() + ': ' + why + '. (Space → Colonies)', 'alert'); }
+      return; }
+  }
+}
+function answerColonyProposal(cid, yes) { const c = colonyById(cid), G = GV(); if (!c || !c.proposal) return 'Nothing proposed.'; const t = c.proposal.type; c.proposal = null;
+  if (!yes) { c.loyalty = clamp(c.loyalty + G.loyalty.vetoed, 0, 100); clog(c, 'The captain said no to the ' + D.cbld[t].label.toLowerCase() + '.'); return ''; }
+  const e = placeColony(c.id, t); if (e) return e; c.loyalty = clamp(c.loyalty + G.loyalty.approved, 0, 100); clog(c, 'The captain approved the ' + D.cbld[t].label.toLowerCase() + '.'); autoJobs(c); return ''; }
+function answerColonyRequest(cid, yes) { const c = colonyById(cid), G = GV(); if (!c || !c.request) return 'No request.'; const R0 = c.request;
+  if (!yes) { c.request = null; c.loyalty = clamp(c.loyalty + G.loyalty.declined, 0, 100); clog(c, 'The captain turned down our request.'); return ''; }
+  const e = shipToColony(c.id, R0.res, R0.n); if (e) return e; c.request = null; c.loyalty = clamp(c.loyalty + G.loyalty.granted, 0, 100); clog(c, 'The Gale sent the ' + R0.n + ' ' + R0.res + ' we asked for.'); log('We sent ' + c.name + ' the ' + R0.n + ' ' + R0.res + ' it asked for.', 'good'); return ''; }
+function loyaltyWord(v) { return v >= 75 ? 'devoted' : v >= 55 ? 'loyal' : v >= 30 ? 'uneasy' : 'resentful'; }
 /* catch-up after the player was away: capped, AI safe mode by default */
 function catchUp(realMs) {
   if (S.cfg.offlineMode === 'paused' || !realMs || realMs < 60000) return null;
@@ -2964,7 +3015,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, spawnHazard, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, spawnHazard, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

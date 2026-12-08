@@ -16,6 +16,16 @@
 
 
 
+## v0.43.0 — colonies, part 2: governors, control, the 3D town (Dec 8, 2026)
+- **Governor:** appoint any colonist on the colony page. Better leadership means they think things over more often.
+- **How much you run it:** *You build* (you decide everything; the governor fills jobs), *Advise* (the governor proposes the next building with a reason, and you approve or say not now), *Self-run* (the governor builds what's needed, growing the claim when it runs out of room). Appointing a governor moves a colony to Advise unless you've chosen otherwise.
+- **Directives (up to two):** grow, food, mining, defense, comfort. The governor sees to urgent needs first (water, food, power, beds, a clinic when people are sick), then the directives, and finishes what's started before planning more.
+- **Requests:** when the colony can't afford what it needs, it asks the Gale for supplies (with the reason and a deadline). Send it while overhead, turn it down, or let it lapse. Loyalty rises when you help and falls when you don't; a resentful colony is unhappy.
+- **Loyalty** shows in words and shape (★ devoted or loyal, ● uneasy, ▲ resentful).
+- **The 3D town:** on the colony page, Look shows the town in 3D: the world's ground and sky color, the claim, paths, buildings with roofs (fields with rows, a glass dome, tilted solar panels, a watchtower, a mine head, the hub's beacon), planned buildings as wireframes, and colonists walking the paths. Build and Path switch to the flat map for placing things. Reduced motion stops the walking.
+- The Space tab and the Colonies tab show "!" when a governor proposes or a colony asks for something.
+- Tests: sim section 47 (governor, modes, directives, proposals, self-run building, requests, loyalty). The browser test sets a governor, a mode and a directive, and draws the 3D town.
+
 ## v0.42.0 — colonies, part 1: founding (Dec 8, 2026)
 - **Space → Colonies → Found a colony.** Each surveyed world (not gas giants) has three sites with soil, water, ore and natural shelter. Pick a site and a template: outpost, farm, mining camp or dome. Then pick founders: crew who go down (they leave their posts) and any number of **sleepers woken straight from cryo on the ground** (CAM picks the best-suited, in sound pods). At least 8 founders.
 - **Check what we need** lists everything blocking the landing: founders, a ready craft, the starter kit (food and water scale with the number of founders), air (worlds you can't breathe on need sealed beds for everyone), fields on the wrong air. **Warnings** flag what will hurt later: too little water, poor soil, no farms, little natural shelter from the world's exposure.

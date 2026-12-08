@@ -741,5 +741,65 @@ function systemView(container, SIM, opts) {
   let lastMode = null;
   return { home() { pan.set(0, 0, 0); dist = 60; yaw = 0.6; pitch = 0.75; }, zoom(f) { dist = Math.max(10, Math.min(140, dist * f)); }, update(S, D) { build(S, D); size(); if (mode() !== lastMode) { lastMode = mode(); pan.set(0, 0, 0); } }, attach(el) { el.appendChild(cv); size(); }, get lost() { return cv.dataset.lost === '1' || !!broke; }, dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); try { r.forceContextLoss(); } catch (_) {} cv.remove(); }, get canvas() { return cv; } };
 }
-root.V3D = { ok, shipView, exterior, hullView, person, creature, systemView };
+/* ---------- a colony town (v0.43): ground, buildings, paths, people walking. Reads the state; the map and lists below hold everything ---------- */
+function townView(container, SIM, opts) {
+  if (!ok) return null; opts = opts || {};
+  const { r, cv, size } = renderer(container, 0.62, 440); cv.style.touchAction = 'none';
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(40, 1.6, 0.1, 600); lights(scene);
+  let key = '', grp = new T.Group(), walkers = [], yaw = 0.8, pitch = 0.7, dist = 17, alive = true, raf = 0, sky = null; scene.add(grp);
+  const ptrs = new Map(); let drag = null, pinch = null;
+  function roof(g, w, d, h, y, col, kind) {
+    if (kind === 'gable') { const sh = new T.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(0, h); sh.lineTo(w / 2, 0); sh.lineTo(-w / 2, 0); const geo = new T.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false }); geo.translate(0, 0, -d / 2); add(g, geo, toon(col), [0, y, 0], null, 1.03); }
+    else add(g, box(w + 0.1, 0.15, d + 0.1), toon(col), [0, y + 0.07, 0], null, 1.03);
+  }
+  function building(b, d, c) {
+    const g = new T.Group(), W = d.w - 0.25, D2 = d.h - 0.25, col = new T.Color(d.color).getHex(), dark = new T.Color(d.color).multiplyScalar(0.6).getHex(), built = b.built;
+    const mat = built ? toon(col) : new T.MeshBasicMaterial({ color: col, wireframe: true, transparent: true, opacity: 0.6 });
+    const t = b.type;
+    if (t === 'farm_field') { add(g, box(W, 0.08, D2), toon(0x5a4a32), [0, 0.04, 0], null, 0); if (built) for (let i = 0; i < 5; i++) add(g, box(W - 0.2, 0.22, 0.18), toon(0x6e8a4a), [0, 0.15, -D2 / 2 + 0.3 + i * (D2 - 0.6) / 4], null, 0); }
+    else if (t === 'dome') { add(g, new T.CylinderGeometry(W / 2, W / 2, 0.3, 24), toon(0x8a8f86), [0, 0.15, 0], null, 1.03); add(g, new T.SphereGeometry(W / 2 - 0.05, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), built ? new T.MeshToonMaterial({ color: 0x9fd8d0, transparent: true, opacity: 0.55, gradientMap: gradient() }) : mat, [0, 0.3, 0], null, 0); }
+    else if (t === 'solar_array') { for (let i = 0; i < 2; i++) { add(g, box(0.08, 0.5, 0.08), toon(0x5a5a5a), [-0.5 + i, 0.25, 0], null, 0); add(g, box(0.9, 0.05, D2 * 0.9), built ? toon(0x2a3f6a) : mat, [-0.5 + i, 0.55, 0], [0.5, 0, 0], 1.05); } }
+    else if (t === 'watchtower') { add(g, new T.CylinderGeometry(0.18, 0.26, 2.2, 8), mat, [0, 1.1, 0], null, 1.05); add(g, box(0.8, 0.5, 0.8), mat, [0, 2.4, 0], null, 1.05); if (built) roof(g, 0.9, 0.9, 0.4, 2.65, dark, 'gable'); }
+    else if (t === 'well') { add(g, new T.CylinderGeometry(0.35, 0.38, 0.45, 12), mat, [0, 0.22, 0], null, 1.05); if (built) add(g, new T.CylinderGeometry(0.28, 0.28, 0.05, 12), glow(0x3a7a9a), [0, 0.46, 0], null, 0); }
+    else if (t === 'mine') { add(g, box(W, 0.9, D2), mat, [0, 0.45, 0], null, 1.03); add(g, new T.ConeGeometry(0.5, 1.2, 4), mat, [W / 2 - 0.4, 1.4, -D2 / 2 + 0.4], null, 1.05); if (built) add(g, box(0.6, 0.5, 0.05), glow(0x1a1410), [0, 0.3, D2 / 2 + 0.03], null, 0); }
+    else { const H = t === 'landing_hub' ? 1.6 : t === 'condenser' ? 0.7 : 1.1; add(g, box(W, H, D2), mat, [0, H / 2, 0], null, 1.03);
+      if (built) { roof(g, W, D2, t === 'landing_hub' ? 0.2 : 0.7, H, dark, t === 'landing_hub' || t === 'condenser' || t === 'greenhouse' ? 'flat' : 'gable');
+        add(g, box(0.4, 0.6, 0.05), glow(0xffd88a), [0, 0.4, D2 / 2 + 0.03], null, 0);
+        if (t === 'landing_hub') { add(g, new T.CylinderGeometry(0.05, 0.05, 1.2, 6), toon(0x9aa098), [W / 2 - 0.3, H + 0.8, -D2 / 2 + 0.3], null, 0); add(g, new T.SphereGeometry(0.18, 10, 8), glow(0xff6a3a), [W / 2 - 0.3, H + 1.45, -D2 / 2 + 0.3], null, 0); }
+        if (t === 'greenhouse') add(g, box(W * 0.9, 0.05, D2 * 0.9), glow(0x9fe08a), [0, H + 0.12, 0], null, 0); } }
+    g.position.set(b.x + d.w / 2 - c.size / 2, 0, b.y + d.h / 2 - c.size / 2); return g;
+  }
+  function build(c, D) {
+    const k = JSON.stringify([c.claim, c.buildings.map(b => [b.uid, b.built]), c.path.join(''), SIM.colonistsOf(c).length]); if (k === key) return; key = k;
+    scene.remove(grp); grp = new T.Group(); scene.add(grp); walkers = [];
+    const pl = SIM.planetById(c.planet), gcol = new T.Color(D.colonies.sites.ground[pl.biome] || '#55604a');
+    r.setClearColor(new T.Color(pl.atmosphere === 'breathable' ? '#7a9ab8' : pl.atmosphere === 'none' ? '#0b1120' : pl.atmosphere === 'toxic' ? '#8a8a4a' : '#9a7a6a').multiplyScalar(0.55));
+    add(grp, new T.CircleGeometry(c.size * 1.6, 48), toon(gcol.clone().multiplyScalar(0.8).getHex()), [0, -0.02, 0], [-Math.PI / 2, 0, 0], 0);
+    const a = (c.size - c.claim) / 2; add(grp, new T.PlaneGeometry(c.claim, c.claim), toon(gcol.getHex()), [0, 0, 0], [-Math.PI / 2, 0, 0], 0);
+    for (let i = 0; i < 30; i++) { const ang = i * 2.39, rr = c.size * 0.7 + (i % 7) * 1.3; add(grp, new T.DodecahedronGeometry(0.3 + (i % 4) * 0.25, 0), toon(gcol.clone().multiplyScalar(0.6).getHex()), [Math.cos(ang) * rr, 0.1, Math.sin(ang) * rr], [i, i * 2, 0], 1.04); }
+    const pm = toon(0x8a7a58); for (let y = 0; y < c.size; y++) for (let x = 0; x < c.size; x++) if (c.path[y * c.size + x]) add(grp, box(1, 0.04, 1), pm, [x + 0.5 - c.size / 2, 0.02, y + 0.5 - c.size / 2], null, 0);
+    for (const b of c.buildings) grp.add(building(b, D.colonies.buildings.find(x => x.id === b.type), c));
+    const paths = []; for (let y = 0; y < c.size; y++) for (let x = 0; x < c.size; x++) if (c.path[y * c.size + x]) paths.push([x, y]);
+    const ps = SIM.colonistsOf(c).filter(p => p.state === 'colony').slice(0, 24);
+    ps.forEach((p, i) => { if (!paths.length) return; let f; try { f = person(p.look || {}, null, D.mutationLooks); } catch (e) { f = new T.Mesh(new T.CapsuleGeometry ? new T.CapsuleGeometry(0.15, 0.4, 4, 8) : box(0.3, 0.7, 0.3), toon(0xd9a85a)); } f.scale.multiplyScalar(0.55); grp.add(f); const st = paths[(i * 37) % paths.length]; walkers.push({ f, at: st.slice(), to: st.slice(), t: 0, sp: 0.6 + (i % 5) * 0.15 }); f.position.set(st[0] + 0.5 - c.size / 2, 0.05, st[1] + 0.5 - c.size / 2); });
+    grp.userData.paths = paths; grp.userData.size = c.size;
+  }
+  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), dist }; drag = null; } else drag = { x: e.clientX, y: e.clientY, yaw, pitch }; });
+  cv.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; dist = Math.max(8, Math.min(60, pinch.dist * pinch.d / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])))); return; } if (!drag) return; yaw = drag.yaw - (e.clientX - drag.x) * 0.008; pitch = Math.max(0.25, Math.min(1.4, drag.pitch + (e.clientY - drag.y) * 0.006)); });
+  const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; drag = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(8, Math.min(60, dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
+  let lastW = 0, last = performance.now();
+  function frame() {
+    if (!alive) return; raf = requestAnimationFrame(frame); if (!cv.isConnected || document.hidden || cv.dataset.lost) return;
+    const [w, h] = size(); if (w !== lastW) { lastW = w; cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; const P = grp.userData.paths || [], N = grp.userData.size || 20;
+    if (!calm()) for (const wk of walkers) { const tx = wk.to[0] + 0.5 - N / 2, tz = wk.to[1] + 0.5 - N / 2, dx = tx - wk.f.position.x, dz = tz - wk.f.position.z, dd = Math.hypot(dx, dz);
+      if (dd < 0.05) { const opts2 = P.filter(q => Math.abs(q[0] - wk.to[0]) + Math.abs(q[1] - wk.to[1]) === 1); if (opts2.length) wk.to = opts2[Math.floor(Math.random() * opts2.length)].slice(); }
+      else { const s = Math.min(dd, wk.sp * dt); wk.f.position.x += dx / dd * s; wk.f.position.z += dz / dd * s; wk.f.rotation.y = Math.atan2(dx, dz); } }
+    cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, 0, 0); r.render(scene, cam);
+  }
+  frame();
+  return { update(c, D) { build(c, D); size(); }, attach(el) { el.insertBefore(cv, el.firstChild); size(); }, zoom(f) { dist = Math.max(8, Math.min(60, dist * f)); }, home() { yaw = 0.8; pitch = 0.7; dist = 17; }, get lost() { return cv.dataset.lost === '1'; }, get canvas() { return cv; }, dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); try { r.forceContextLoss(); } catch (_) {} cv.remove(); } };
+}
+root.V3D = { ok, shipView, exterior, hullView, person, creature, systemView, townView };
 })(window);

@@ -114,7 +114,7 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - Templates pre-plan the bare necessities; "check what we need" blocks the landing until it's possible; warnings flag what will hurt.
 - Colonies are independent once set up: they run every day wherever the Gale is; news arrives in the log and the paper.
 - The first colony is a milestone, the first of many.
-- Part 2: governor, management levels (you build / advise / self-run), up to two directives, reports and requests, loyalty, 3D town. Part 3: council seat, raids, colony politics.
+- Part 2 (built v0.43): governor, You build / Advise / Self-run, up to two directives, requests with deadlines, loyalty, the 3D town. Part 3: council seat, raids, colony births and growth, colony politics.
 
 ## Roadmap notes (Dec 2026)
 - Visual events: hazards and fights shown in every view (meteors and shield flares on the exterior and decks, ships and weapon fire in the system view), a bridge port view, later first person. To scope.
