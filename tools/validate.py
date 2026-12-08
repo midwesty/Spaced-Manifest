@@ -181,6 +181,16 @@ for k, v in mr.items():
 for e in mr['decisions']:
     if not any(o.get('safe') for o in e['options']): err.append(f"mission_rules: decision {e['id']} has no safe option for the steward")
 
+# exposure in play
+xr = J('exposure_rules.json'); exids = {t['id'] for t in J('exposures.json')['types']}
+for k, v in mr.items():
+    if isinstance(v, dict) and v.get('exposure') and v['exposure'] not in xr['doses']: err.append(f'mission_rules: {k} exposure level unknown')
+for d in J('duties.json'):
+    e = d.get('exposure') or ''
+    if e.count(':') == 2 and (e.split(':')[0] not in exids or e.split(':')[2] not in xr['doses']): err.append(f"duties: {d['id']} has a bad exposure {e}")
+for b in J('planets.json')['biomes']:
+    if b.get('exposure') and b['exposure'] not in exids: err.append(f"planets: {b['id']} exposure {b['exposure']} unknown")
+
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)

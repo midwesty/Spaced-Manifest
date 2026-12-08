@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); return s; }
@@ -519,6 +519,38 @@ SIM.advance(1440 * 2); sane(SIM.S);
   SIM.advance(SIM.DAY * 4);
   ok(m3.done && (m3.result === 'failure' || m3.result === 'disaster' || !SIM.S.leads.some(l => l.id === 'leadX')), 'a followed-up lead is used up');
   ok(['ice', 'organics', 'chemicals', 'crystals', 'exotics'].every(k => SIM.S.res[k] !== undefined), 'the new stores exist');
+}
+
+// ---- 19. v0.14: exposure in play ----
+{
+  const SIM = freshSim(); SIM.newGame(81);
+  SIM.createCaptain({ first: 'Exp', last: 'Test', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
+  SIM.S.res.metals = 999; SIM.S.res.parts = 999; ok(SIM.build('medbay', 18, 11, {}) === '', 'a med bay');
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const p = SIM.S.people[SIM.S.captain];
+  const wit0 = SIM.statOf(p, 'agility');
+  SIM.dose(p, 'volcanic', 'legs', 30);
+  const m = SIM.zoneMutation(p, 'legs');
+  ok(m && m.type === 'volcanic' && m.tier === 1 && m.name, 'enough volcanic exposure changes the legs (' + (m && m.name) + ')');
+  ok(SIM.statOf(p, 'agility') === wit0 + 1, 'a tier 1 change adds +1 to the zone stat');
+  ok(SIM.S.log.some(l => /tier 1/.test(l.text || l.msg || '')), 'the change is logged');
+  ok(SIM.tolerances(p).includes('volcanic'), 'and brings tolerance');
+  ok(SIM.canReverse(p.id, 'volcanic', 'legs') === '', 'a med bay can reverse a tier 1 change');
+  SIM.S.res.medicine = 50; ok(SIM.reverseMutation(p.id, 'volcanic', 'legs') === '' && !SIM.zoneMutation(p, 'legs'), 'reversed');
+  SIM.dose(p, 'abyssal', 'legs', 65);
+  ok(SIM.zoneMutation(p, 'legs').tier === 2 && SIM.canReverse(p.id, 'abyssal', 'legs').length > 0, 'tier 2 is permanent');
+  SIM.dose(p, 'fungal', 'arms', 12); const a0 = p.exposure.fungal.arms;
+  SIM.advance(SIM.DAY * 10);
+  ok(p.exposure.fungal.arms < a0, 'low exposure fades without more of it');
+  const leg = p.exposure.abyssal.legs; ok(leg >= 65, 'tier 2 never fades');
+  // missions dose the team with the world's exposure; suits cut it
+  const pl = SIM.S.map.systems[0].planets.find(q => q.biome === 'lava');
+  pl.scan = 1;
+  const full = SIM.missionExposure('survey_landing', { target: pl.id }), suited = SIM.missionExposure('survey_landing', { target: pl.id, suits: true });
+  ok(full && full.type === 'volcanic' && full.per > 0 && suited.per < full.per * 0.5, 'a landing on the lava world doses volcanic; suits cut it (' + full.per + ' vs ' + suited.per + ')');
+  ok(SIM.missionExposure('orbital_scan', { target: pl.id }) === null, 'orbital scans expose no one');
+  const js = SIM.serialize(); SIM.load(js);
+  ok(SIM.zoneMutation(SIM.S.people[SIM.S.captain], 'legs').type === 'abyssal', 'changes survive save and load');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

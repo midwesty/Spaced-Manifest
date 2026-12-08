@@ -8,6 +8,15 @@
 
 
 
+
+## v0.14.0 — exposure in play (Dec 7, 2026)
+- The exposure design from Phase 0 now runs (data/exposures.json rules, doses in data/exposure_rules.json). Everyone tracks exposure points per type per body zone.
+- **Sources:** landing missions dose the whole team with that world's exposure (scaled by mission length and type; orbital scans dose no one); some duties dose a zone (reactor shifts: volcanic, internal; rewiring: bioelectric, arms; hull walks: hollow, everywhere...); crossings between stars build Hollow on everyone aboard.
+- **Changes:** at 25 points a zone shows the strongest type's tier 1 change, permanent at 60 (tier 2), complete at 100 (tier 3). Each tier adds to the zone's stat (head: wit, torso and internal: grit, arms: might, legs: agility), which feeds skills. Every change is logged with what it looks like. 10+ points of a type gives tolerance: better odds on worlds of that type.
+- **Sealed suits** (2 parts per person) cut a mission's exposure by 60%. The mission screen warns how much each person will take.
+- **Fading and reversal:** tier 1 fades without fresh exposure; tiers 2 and 3 never do. A working med bay can reverse a tier 1 change for 10 medicine.
+- The person panel shows body changes in words (what it looks like, the stat bonus, the type's drawback) and, with a med bay, a full exposure scan.
+
 ## v0.13.0 — missions as a system: rules, operations, decisions, leads (Dec 7, 2026)
 - **Mission rules** (data/mission_rules.json) drive nine mission types: orbital scan, survey landing, scouting party, mining run, ice harvest, gas skimming, salvage, sample collecting and investigating a lead. Each says what it needs (a room or a ready craft), what it aims at (a world, the system, or a lead), which worlds qualify (scan level, biome), what it yields (fixed ranges or the world's own resources), whether a craft's hold multiplies the haul, and its chance of a mid-mission decision and of turning up a lead.
 - **Worlds open up in layers:** an orbital scan reveals the biome; a survey landing maps resources and hazards; a scouting party readies it for samples and settlement. Each layer unlocks more mission types there. Gas giants can be skimmed for fuel but never landed on. The first real goal at Landfall: build a docking bay and a shuttle, scan Amber, skim fuel, then cross to the next star.

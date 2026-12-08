@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.13.0';
+const VERSION = '0.14.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -28,6 +28,7 @@ function setData(d) {
   D.up = d.upgrades;
   D.cluster = d.cluster; D.biome = idx(d.planets.biomes); D.star = idx(d.cluster.starTypes);
   D.mrules = d.missionRules; loadMissionRules();
+  D.exp = d.exposures ? Object.assign({}, d.exposures, { type: idx(d.exposures.types) }) : null; D.xr = d.exposureRules;
 }
 
 /* ---------- new game ---------- */
@@ -164,13 +165,69 @@ function effSkill(p, skillId) {
   const sk = D.skill[skillId]; if (!sk) return 0;
   const lvl = p.skills[skillId] || 0;
   let e;
-  if (lvl > 0) e = lvl + (p.xp[skillId] || 0) / ((lvl + 1) * 10);
+  if (lvl > 0) e = lvl + (p.xp[skillId] || 0) / ((lvl + 1) * 10) + mutBonus(p, sk.stat) * D.xr.altBonusShare;
   else {
-    const best = Math.max(p.stats[sk.stat] || 1, p.stats[sk.stat2] || 1);
+    const best = Math.max(statOf(p, sk.stat) || 1, statOf(p, sk.stat2) || 1);
     const related = Object.keys(p.skills).some(k => p.skills[k] > 0 && D.skill[k] && D.skill[k].dept === sk.dept);
     e = best * (related ? 0.7 : 0.4);
   }
   return e * (0.5 + 0.5 * p.health / 100) * (0.8 + 0.4 * p.morale / 100);
+}
+/* ---------- exposure: points per type per body zone; tiers bring mutations ---------- */
+const tierOf = ep => ep >= 100 ? 3 : ep >= 60 ? 2 : ep >= 25 ? 1 : 0;
+function zoneMutation(p, zone) {
+  let best = null;
+  for (const t in (p.exposure || {})) { const ep = (p.exposure[t] || {})[zone] || 0; if (ep >= 25 && (!best || ep > best.ep)) best = { type: t, ep }; }
+  if (!best) return null;
+  const tier = tierOf(best.ep), T = D.exp.type[best.type], m = T && T.mutations[zone] && T.mutations[zone].find(x => x.tier === tier);
+  return { type: best.type, typeLabel: T ? T.name : best.type, tier, ep: best.ep, name: m ? m.name : '', description: m ? m.description : '', drawback: T ? T.drawback : '' };
+}
+function mutations(p) { return D.exp.zones.map(z => ({ zone: z.id, label: z.label, m: zoneMutation(p, z.id) })).filter(x => x.m); }
+function mutBonus(p, stat) {
+  if (!D.exp) return 0; let b = 0;
+  for (const z of D.exp.zones) { if (z.stat !== stat && z.alt !== stat) continue; const m = zoneMutation(p, z.id); if (m) b += D.exp.tiers[m.tier - 1].statBonus; }
+  return b;
+}
+const statOf = (p, st) => (p.stats[st] || 0) + mutBonus(p, st);
+function tolerances(p) { return Object.keys(p.exposure || {}).filter(t => Object.values(p.exposure[t]).some(v => v >= D.exp.rules.tolerance.ep)); }
+function dose(p, type, zone, amt) {
+  if (!amt || !D.exp || !D.exp.type[type] || p.state === 'dead') return;
+  const zs = zone === 'all' ? D.exp.zones.map(z => z.id) : [zone];
+  p.exposure = p.exposure || {}; const e = p.exposure[type] = p.exposure[type] || {};
+  p.expPeak = p.expPeak || {}; const pk = p.expPeak[type] = p.expPeak[type] || {};
+  for (const z of zs) {
+    const before = zoneMutation(p, z), was = e[z] || 0; e[z] = r1(was + amt);
+    if (tierOf(e[z]) > (pk[z] || 0)) pk[z] = tierOf(e[z]);
+    const after = zoneMutation(p, z);
+    if (after && (!before || before.tier !== after.tier || before.type !== after.type)) log(fullName(p) + ': ' + after.name + ' (' + after.typeLabel.toLowerCase() + ', ' + D.exp.zones.find(q => q.id === z).label.toLowerCase() + ', tier ' + after.tier + '). ' + after.description.charAt(0).toUpperCase() + after.description.slice(1) + '.', after.tier >= 2 ? 'alert' : 'info');
+  }
+}
+function exposureDay(work) {
+  if (!D.exp) return;
+  const X = D.xr;
+  for (const p of work) { const d = p.duty && D.duty[p.duty]; if (!d || !d.exposure || !/:/.test(d.exposure)) continue; const [t, z, lv] = d.exposure.split(':'); dose(p, t, z, (X.doses[lv] || 0) * 0.5); }
+  if (S.map && S.map.trip) for (const p of awake()) if (p.state !== 'mission') dose(p, 'hollow', 'all', X.voyagePerDay);
+  // without fresh exposure, low-tier points fade; tiers 2 and 3 never fade
+  for (const id of S.order) { const p = P(id); if (!p || p.state === 'dead' || !p.exposure) continue;
+    for (const t in p.exposure) for (const z in p.exposure[t]) { const pk = ((p.expPeak || {})[t] || {})[z] || 0; if (pk >= 2 || t === 'hollow') continue; p.exposure[t][z] = r1(Math.max(0, p.exposure[t][z] - X.decayPerDay)); } }
+}
+function canReverse(pid, type, zone) {
+  const p = P(pid); if (!p) return 'No one.';
+  if (!roomOk('medbay')) return 'Needs a working med bay.';
+  const ep = ((p.exposure || {})[type] || {})[zone] || 0, pk = ((p.expPeak || {})[type] || {})[zone] || 0;
+  if (tierOf(ep) !== 1 || pk >= 2) return 'Only a tier 1 change can be reversed.';
+  return afford(D.xr.reverse.cost);
+}
+function reverseMutation(pid, type, zone) {
+  const why = canReverse(pid, type, zone); if (why) return why;
+  pay(D.xr.reverse.cost); const p = P(pid); p.exposure[type][zone] = D.xr.reverse.to; p.expPeak[type][zone] = 0;
+  log('The med bay reversed ' + fullName(p) + '\'s ' + D.exp.zones.find(z => z.id === zone).label.toLowerCase() + ' change.', 'info'); return '';
+}
+function missionExposure(type, prep) {
+  const md = MISSION_DEFS[type], pl = prep && prep.target && planetById(prep.target);
+  if (!md || !pl || !md.exposure || md.exposure === 'none' || !D.biome[pl.biome].exposure) return null;
+  const per = D.xr.doses[md.exposure] * missionDays(type, prep) * D.xr.missionOnSite * (prep.suits ? 1 - D.xr.suits.cut : 1);
+  return { type: D.biome[pl.biome].exposure, per: Math.round(per * 10) / 10 };
 }
 function dutyOptions() {
   return D.duties.filter(d => d.room === 'anywhere' || hasRoom(d.room));
@@ -779,6 +836,7 @@ function missionOdds(type, team, prep) {
   const spec = members.some(p => (p.skills.piloting || 0) >= 3 || (p.skills.navigation || 0) >= 3);
   if (spec) odds += 5;
   odds -= members.filter(p => p.health < 60).length * 5;
+  { const pl = prep && prep.target && S.map && planetById(prep.target); if (pl) { const xt = D.biome[pl.biome].exposure; odds += members.filter(p => tolerances(p).includes(xt)).length * D.xr.toleranceOdds; } }
   odds = Math.round(clamp(odds, 5, 95));
   const exact = spec || S.trust >= 30;
   return { odds, exact, word: odds >= 80 ? 'very good' : odds >= 60 ? 'good' : odds >= 40 ? 'risky' : 'poor' };
@@ -795,6 +853,7 @@ function canLaunch(type, team, prep) {
   if (md.craft) { const cr = prep && prep.craft && S.fleet.find(c => c.id === prep.craft); if (!cr) return 'Pick a craft.'; const w = craftReady(cr); if (w) return w; if (craftStats(cr).seats < team.length) return 'The ' + cr.name + ' only has ' + craftStats(cr).seats + ' seats.'; }
   if (S.res.fuel < missionFuel(type, prep)) return 'Not enough fuel.';
   if (prep && prep.supplies && (S.res.food < 4 || S.res.parts < 4)) return 'Supplies cost 4 food and 4 parts.';
+  if (prep && prep.suits && S.res.parts < D.xr.suits.partsPerPerson * team.length + (prep.supplies ? 4 : 0)) return 'Sealed suits cost ' + D.xr.suits.partsPerPerson + ' parts each.';
   if (team.length === working().length) return 'Someone has to stay aboard.';
   return '';
 }
@@ -804,10 +863,11 @@ function launch(type, team, prep) {
   const why = canLaunch(type, team, prep); if (why) return why;
   const md = MISSION_DEFS[type], def = D.mission[type];
   const o = missionOdds(type, team, prep);
-  S.res.fuel -= missionFuel(type, prep); if (prep.supplies) { S.res.food -= 4; S.res.parts -= 4; }
+  S.res.fuel -= missionFuel(type, prep); if (prep.supplies) { S.res.food -= 4; S.res.parts -= 4; } if (prep.suits) S.res.parts -= D.xr.suits.partsPerPerson * team.length;
+  const mx = missionExposure(type, prep);
   for (const id of team) { const p = P(id); p.state = 'mission'; p.prevDuty = p.duty; p.duty = null; }
   const days = missionDays(type, prep);
-  const m = { uid: S.uid++, type, team: team.slice(), prep, odds: o.odds, start: S.t, end: S.t + Math.round(days * DAY), done: false, yieldMul: 1, leadBonus: 0, sys: S.map ? S.map.here : null };
+  const m = { uid: S.uid++, type, team: team.slice(), prep, odds: o.odds, exposure: mx, start: S.t, end: S.t + Math.round(days * DAY), done: false, yieldMul: 1, leadBonus: 0, sys: S.map ? S.map.here : null };
   if (md.decision && rand() < md.decision) { const ev = D.mrules.decisions[Math.floor(rand() * D.mrules.decisions.length)]; m.event = ev.id; m.decideAt = S.t + Math.round((m.end - S.t) * 0.5); }
   const cr = md.craft && S.fleet.find(c => c.id === prep.craft); if (cr) { cr.status = 'away'; m.craft = cr.id; }
   S.missions.push(m);
@@ -888,7 +948,7 @@ function resolveMission(m) {
   }
   let note = '';
   for (const id of m.team) {
-    const p = P(id); p.state = 'active'; p.duty = p.prevDuty || null; delete p.prevDuty;
+    const p = P(id); if (m.exposure && m.exposure.per) dose(p, m.exposure.type, 'all', m.exposure.per); p.state = 'active'; p.duty = p.prevDuty || null; delete p.prevDuty;
     for (const sk of def.skills) gainXp(p, sk, mult ? 5 : 2);
     if (p.isCaptain) gainXp(p, 'leadership', 4);
   }
@@ -1057,6 +1117,7 @@ function day() {
     if (!p.duty) target -= 4;
     p.morale = clamp(p.morale + (target - p.morale) * 0.15, 0, 100);
   }
+  exposureDay(work);
   // xp from shifts
   for (const p of work) {
     if (!p.duty) continue;
@@ -1191,7 +1252,7 @@ function fingerprint() {
 
 const api = {
   VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
-  launch, canLaunch, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
+  launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),
 };

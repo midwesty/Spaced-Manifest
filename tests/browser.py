@@ -167,6 +167,9 @@ def steps(pg, name):
     admin(pg, 'week'); admin(pg, 'week')
     pg.click('[data-tab="crew"]'); pg.wait_for_timeout(200)
     pg.screenshot(path=f'{SHOTS}/{name}_5_crew.png', full_page=True); no_overflow(pg, name, 'crew')
+    pg.evaluate("SIM.dose(SIM.S.people[SIM.S.captain], 'abyssal', 'legs', 30); SIM.dose(SIM.S.people[SIM.S.captain], 'volcanic', 'arms', 62)")
+    pg.click(f'[data-person="{pg.evaluate("SIM.S.captain")}"]'); pg.wait_for_selector('text=Body changes')
+    pg.screenshot(path=f'{SHOTS}/{name}_5c_changes.png', full_page=True); pg.keyboard.press('Escape')
     # the star map
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_selector('#starmap')
     no_overflow(pg, name, 'map')

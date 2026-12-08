@@ -1,0 +1,11 @@
+{
+  "_note": "How exposure is dosed in play. Rules for tiers, zones and mutations live in exposures.json. Amounts are exposure points (EP) per day.",
+  "doses": { "none": 0, "trace": 0.2, "low": 1, "medium": 2.5, "high": 5 },
+  "missionOnSite": 0.6,
+  "voyagePerDay": 0.25,
+  "suits": { "cut": 0.6, "partsPerPerson": 2 },
+  "decayPerDay": 0.14,
+  "reverse": { "cost": { "medicine": 10 }, "to": 20 },
+  "toleranceOdds": 2,
+  "altBonusShare": 0.2
+}
