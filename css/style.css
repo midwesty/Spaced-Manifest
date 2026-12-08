@@ -34,7 +34,7 @@ h1 { font-size: 1.4rem; } h2 { font-size: 1.15rem; color: var(--amber); } h3 { f
 .bar > i { display: block; height: 100%; background: var(--teal); }
 .bar.low > i { background: var(--red); } .bar.mid > i { background: var(--amber); }
 label.field { display: block; margin: 8px 0; } label.field > span { display: block; font-size: .85rem; color: var(--muted); }
-input:not([type]), input[type=text], input[type=number], select { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; min-height: 44px; width: 100%; }
+input:not([type]), input[type=text], input[type=search], input[type=number], select { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; min-height: 44px; width: 100%; }
 
 /* intro dialogue */
 .intro { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; background: radial-gradient(ellipse at 70% 20%, #2a1a10 0%, var(--space) 70%); padding: 24px 16px calc(24px + env(safe-area-inset-bottom)); }
@@ -179,3 +179,12 @@ ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: 4px
 .ccell { min-height: 56px; border-radius: 8px; border: 1px dashed rgba(241,230,208,.35); background: rgba(241,230,208,.04); color: inherit; font: inherit; font-size: .8rem; padding: 4px; }
 .ccell.on { border-style: solid; background: rgba(240,166,58,.16); border-color: rgba(240,166,58,.6); }
 .ovbar { margin: 4px 0; } .ovbar button { min-height: 36px; padding: 4px 10px; }
+
+.finder { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; margin: 4px 0 6px; }
+.finder .field { margin: 0; }
+.finder .fsel span { font-size: .75rem; }
+.finder .fmore { flex: 1 1 100%; }
+.finder .fmore summary { cursor: pointer; font-size: .9rem; padding: 4px 0; }
+.favbtn[aria-pressed="true"] { color: #f0b44c; }
+.bq { margin: 6px 0 0; padding-left: 20px; } .bq li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.finder [data-fav-only][aria-pressed="true"], .row [data-rprio][aria-pressed="true"] { background: var(--amber); color: #1a1208; border-color: var(--amber); font-weight: 700; }

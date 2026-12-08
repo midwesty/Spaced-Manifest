@@ -474,11 +474,14 @@ function viewShip(m) {
    ${b.overlay ? `<p class="muted" style="font-size:.85rem;margin:2px 0 6px">${esc(D.upgrades.overlays.find(o => o.id === b.overlay).about)} Each room's label and the list below spell out its value.</p>` : ''}
    <div class="row" style="justify-content:flex-end;margin:-2px 0 6px"><button class="btn small" id="bundo"${SIM.undoCount() ? '' : ' aria-disabled="true"'}>↶ Undo${SIM.undoCount() ? ' (' + SIM.undoCount() + ')' : ''}</button></div>
    <section class="card" id="bpanel">${buildPanel(g)}</section>
+   ${(() => { const q = SIM.buildQueue(); if (!q.length) return ''; return `<details class="card" id="bqueue"${UI.qOpen === false ? '' : ' open'}><summary><strong>Build queue</strong> <span class="muted" style="font-size:.85rem">${q.length} job${q.length > 1 ? 's' : ''} · builders work top to bottom</span></summary><ol class="bq">${q.map((r, i) => `<li><span>${i === 0 ? '<strong>▶ Now:</strong> ' : ''}${esc(D.room[r.type].label)}${r.built ? ' → ' + esc(D.upgrades.tiers[r.up - 1].label) : ''} <span class="muted">${esc(deckName(r.deck || 0))} · ${r.built ? Math.round((r.upProg || 0) / SIM.upgradeNeed(r) * 100) : Math.round(r.progress / SIM.buildNeed(r) * 100)}%</span></span><label class="field fsel"><span class="sr-only">Priority for ${esc(D.room[r.type].label)}</span><select data-prio="${r.uid}">${['high', 'normal', 'low'].map(p => `<option value="${p}"${(r.prio || 'normal') === p ? ' selected' : ''}>${p === 'high' ? '▲ High' : p === 'low' ? '▼ Low' : '● Normal'}</option>`).join('')}</select></label></li>`).join('')}</ol></details>`; })()}
    <h3 style="margin-top:14px">Rooms on ${esc(deckName(b.deck))}</h3><div class="list-rooms">${S.rooms.filter(r => (r.deck || 0) === b.deck).map(r => { const def = D.room[r.type], linked = SIM.isLinked(r);
      const ovi = b.overlay && r.built ? DECKVIEW.overlayInfo(b.overlay, r, S, D, SIM) : null;
      return `<button data-room="${r.uid}"><strong>${esc(def.label)}</strong>${(r.mk || 1) > 1 ? ' <span class="muted">' + D.upgrades.tiers[r.mk - 1].label + '</span>' : ''} <span class="muted">${cellName(r.x, r.y)} · ${r.cells.length} cells</span>${ovi ? '<br><span style="font-size:.85rem"><span class="swatch" aria-hidden="true" style="background:#' + ovi.col.toString(16).padStart(6, '0') + '"></span>' + esc(D.upgrades.overlays.find(o => o.id === b.overlay).label) + ': ' + esc(ovi.text) + '</span>' : ''}<br>
      <span class="${!r.built ? 'warn' : !linked || r.sealedIn || r.cond < 30 ? 'bad' : 'muted'}" style="font-size:.85rem">${!r.built ? 'Under construction ' + Math.round(r.progress / (r.cells.length * 3) * 100) + '%' : !linked ? 'No access' : r.sealedIn ? 'Sealed in (no outside wall)' : r.cond < 30 ? 'Broken' : 'Condition ' + Math.round(r.cond) + '% · ' + esc(viaText(r))}</span></button>`; }).join('')}</div>`;
   m.querySelectorAll('[data-room]').forEach(x => x.onclick = () => openRoom(+x.dataset.room));
+  m.querySelectorAll('[data-prio]').forEach(x => x.onchange = () => { const e = SIM.setPriority(+x.dataset.prio, x.value); if (e) return toast(e); renderMain(); focusSel(`[data-prio="${x.dataset.prio}"]`); announce('Priority set to ' + x.value + '.'); });
+  { const bq = m.querySelector('#bqueue'); if (bq) bq.ontoggle = () => { UI.qOpen = bq.open; }; }
   $('#bundo').onclick = () => { const e = SIM.undo(); if (e) return toast(e); AUDIO.play('click'); renderAll(); focusSel('#bundo'); };
   m.querySelectorAll('[data-ov]').forEach(x => x.onclick = () => { b.overlay = x.dataset.ov || null; AUDIO.play('click'); renderMain(); focusSel(`[data-ov="${x.dataset.ov}"]`); announce((b.overlay ? D.upgrades.overlays.find(o => o.id === b.overlay).label : 'No') + ' overlay.'); });
   wireRail(m);
@@ -655,7 +658,8 @@ function buildPanel(g) {
   }
   const secs = SIM.sealedSections(b.deck);
   return `<h3 style="margin:0 0 6px">Repair sealed sections</h3><p class="muted" style="margin:0 0 6px;font-size:.88rem">Dark, striped areas were sealed during the voyage. Repairing one opens it for building (${D.ship.repairCost.metals} metals). Tap one on the deck, or pick it here.</p>
-   <div class="optlist">${secs.map(x => `<button data-rep="${x.x},${x.y}">Sealed section at ${cellName(x.x, x.y)} · ${x.n} cells</button>`).join('') || '<p class="muted">Nothing left to repair.</p>'}</div>`;
+   <div class="optlist">${secs.map(x => `<div class="row" style="gap:6px;flex-wrap:wrap"><button data-rep="${x.x},${x.y}">Repair section at ${cellName(x.x, x.y)} · ${x.n} cells</button><button data-strip="${x.x},${x.y}" class="danger">Strip for scrap (+${x.n * (D.ship.stripPerCell || 3)} metals)</button></div>`).join('') || '<p class="muted">Nothing left to repair.</p>'}</div>
+   ${secs.length ? '<p class="muted" style="font-size:.82rem;margin:4px 0 0">Stripping gives metal now, but that part of the hull is gone. You can add new hull there later at full price.</p>' : ''}`;
 }
 function wireBuildPanel() {
   const P = $('#bpanel'); if (!P) return; const b = B();
@@ -668,6 +672,7 @@ function wireBuildPanel() {
   P.querySelectorAll('[data-bp]').forEach(x => x.onclick = () => { b.piece = x.dataset.bp; keep(`[data-bp="${b.piece}"]`); });
   P.querySelectorAll('[data-ce]').forEach(x => x.onclick = () => { b.erase = x.dataset.ce === '1'; keep(`[data-ce="${x.dataset.ce}"]`); });
   P.querySelectorAll('[data-nudge]').forEach(x => x.onclick = () => { const [dx, dy] = x.dataset.nudge.split(',').map(Number); const dk = S.decks[0]; b.gx = Math.max(0, Math.min(dk.w - 1, b.gx + dx)); b.gy = Math.max(0, Math.min(dk.h - 1, b.gy + dy)); keep(`[data-nudge="${x.dataset.nudge}"]`); });
+  P.querySelectorAll('[data-strip]').forEach(x => x.onclick = () => { const [rx, ry] = x.dataset.strip.split(',').map(Number); SIM.snapshot('strip a section'); const r = SIM.stripSection(rx, ry, b.deck); if (r) toast(r); else { AUDIO.play('build'); renderAll(); toast('Stripped for scrap.'); } });
   P.querySelectorAll('[data-rep]').forEach(x => x.onclick = () => { const [rx, ry] = x.dataset.rep.split(',').map(Number); SIM.snapshot('repair a section'); const r = SIM.repairSection(rx, ry, b.deck); if (r) toast(r); else { AUDIO.play('build'); renderAll(); } });
   const sx = P.querySelector('#bpx'), sy = P.querySelector('#bpy');
   if (sx) { sx.onchange = () => { b.gx = +sx.value; keep('#bpx'); }; sy.onchange = () => { b.gy = +sy.value; keep('#bpy'); }; }
@@ -765,39 +770,95 @@ function viewAnimals(m) {
   m.querySelectorAll('[data-topens]').forEach(b => b.onclick = () => { const e = SIM.toPens(b.dataset.topens); if (e) return toast(e); renderAll(); });
   m.querySelectorAll('[data-adopt]').forEach(b => b.onclick = () => { const who = m.querySelector(`[data-adoptwho="${b.dataset.adopt}"]`).value; const e = SIM.adopt(who, +b.dataset.adopt); if (e) return toast(e); AUDIO.play('confirm'); toast('Adopted.'); renderAll(); });
 }
+/* ---------- finder: search, filters, sort and favorites for Crew and Manifest ---------- */
+function F(key) { UI.find = UI.find || {}; return UI.find[key] = UI.find[key] || { q: '', dept: '', skill: '', sex: '', age: '', state: '', people: '', fav: false, sort: '' }; }
+const isFav = p => !!(S.favs && S.favs[p.id]);
+function finderHTML(key, sorts) {
+  const f = F(key), sel = (id, label, opts) => `<label class="field fsel"><span>${label}</span><select data-fk="${id}"><option value="">Any</option>${opts.map(([v, l]) => `<option value="${esc(v)}"${f[id] === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+  const peoples = [...new Set(S.order.map(id => S.people[id]).filter(SIM.isAlien).map(p => p.species))];
+  const n = ['dept', 'skill', 'sex', 'age', 'state', 'people'].filter(k => f[k]).length + (f.fav ? 1 : 0);
+  return `<div class="finder" role="search" aria-label="Find people">
+    <label class="field" style="flex:1 1 180px"><span class="sr-only">Search</span><input type="search" data-fk="q" value="${esc(f.q)}" placeholder="Search name, job, skill, origin…" autocomplete="off"></label>
+    <label class="field fsel"><span>Sort</span><select data-fk="sort">${sorts.map(([v, l]) => `<option value="${v}"${f.sort === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+    <button class="btn small" data-fav-only aria-pressed="${f.fav}">★ Favorites</button>
+    <details class="fmore"${n ? ' open' : ''}><summary>Filters${n ? ' (' + n + ')' : ''}</summary><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">
+      ${sel('dept', 'Department', D.departments.map(d => [d.id, d.label]))}
+      ${sel('skill', 'Has skill', D.skills.map(k => [k.id, k.label]))}
+      ${sel('sex', 'Sex', [['woman', 'Woman'], ['man', 'Man'], ['none', 'Other / none']])}
+      ${sel('age', 'Age', [['0-29', 'Under 30'], ['30-44', '30–44'], ['45-59', '45–59'], ['60-200', '60 and up']])}
+      ${key === 'crew' ? sel('state', 'State', [['active', 'Aboard'], ['reviving', 'Reviving'], ['mission', 'On a mission'], ['dead', 'Dead']]) : ''}
+      ${peoples.length ? sel('people', 'People', [['human', 'Human (Earth)'], ...peoples.map(id => [id, D.peoples.peoples.find(q => q.id === id).name.replace(/^the /, '')])]) : ''}
+      ${n ? '<button class="btn small" data-fclear>Clear filters</button>' : ''}</div></details></div>`;
+}
+function applyFinder(key, list, seeOk) {
+  const f = F(key), q = f.q.trim().toLowerCase(), see = seeOk || (() => 999);
+  let out = list.filter(p => {
+    const v = see(p), job = v >= 40 ? p.earthProfession : '', sk = v >= 60 ? Object.keys(p.skills).filter(k => p.skills[k] > 0) : [];
+    if (f.fav && !isFav(p)) return false;
+    if (f.dept && (v < 40 || p.dept !== f.dept)) return false;
+    if (f.skill && !sk.includes(f.skill)) return false;
+    if (f.sex && (v < 40 || (f.sex === 'none' ? ['woman', 'man'].includes(p.gender) : p.gender !== f.sex))) return false;
+    if (f.age) { const [lo, hi] = f.age.split('-').map(Number); if (v < 40 || p.ageAtSleep < lo || p.ageAtSleep > hi) return false; }
+    if (f.state && p.state !== f.state) return false;
+    if (f.people && (f.people === 'human' ? SIM.isAlien(p) : p.species !== f.people)) return false;
+    if (q) { const hay = [nameFor(p), job, v >= 40 ? p.origin : '', ...sk.map(k => D.skills.find(x => x.id === k).label), p.duty ? (D.duties.find(d => d.id === p.duty) || {}).label : ''].join(' ').toLowerCase(); if (!q.split(/\s+/).every(w => hay.includes(w))) return false; }
+    return true; });
+  const best = p => Math.max(0, ...Object.values(p.skills || {}));
+  const by = { name: (a, b) => nameFor(a).localeCompare(nameFor(b)), age: (a, b) => a.ageAtSleep - b.ageAtSleep, morale: (a, b) => a.morale - b.morale, health: (a, b) => a.health - b.health,
+    skill: (a, b) => (f.skill ? (b.skills[f.skill] || 0) - (a.skills[f.skill] || 0) : best(b) - best(a)), pod: (a, b) => a.podCondition - b.podCondition, fav: (a, b) => isFav(b) - isFav(a) };
+  if (by[f.sort]) out = out.slice().sort(by[f.sort]);
+  return out;
+}
+function wireFinder(m, key, redraw) {
+  const f = F(key);
+  m.querySelectorAll('[data-fk]').forEach(el => { const k = el.dataset.fk;
+    if (k === 'q') el.oninput = () => { f.q = el.value; redraw(); };
+    else el.onchange = () => { f[k] = el.value; redraw(true); }; });
+  const fo = m.querySelector('[data-fav-only]'); if (fo) fo.onclick = () => { f.fav = !f.fav; redraw(true); };
+  const fc = m.querySelector('[data-fclear]'); if (fc) fc.onclick = () => { Object.assign(f, { dept: '', skill: '', sex: '', age: '', state: '', people: '', fav: false }); redraw(true); };
+}
+const favBtn = p => `<button class="btn small favbtn" data-fav="${p.id}" aria-pressed="${isFav(p)}" aria-label="${isFav(p) ? 'Remove from' : 'Add to'} favorites: ${esc(nameFor(p))}">${isFav(p) ? '★' : '☆'}</button>`;
+function wireFavs(m, redraw) { m.querySelectorAll('[data-fav]').forEach(b => b.onclick = () => { S.favs = S.favs || {}; if (S.favs[b.dataset.fav]) delete S.favs[b.dataset.fav]; else S.favs[b.dataset.fav] = true; redraw(); }); }
 function viewCrew(m) {
-  const people = S.order.map(id => S.people[id]).filter(p => p.state !== 'asleep');
+  const all = S.order.map(id => S.people[id]).filter(p => p.state !== 'asleep');
   m.innerHTML = `<h2 class="sr-only">Crew</h2><h3 style="margin:0 0 6px">People <span class="muted" style="font-size:.9rem">${SIM.awake().length} awake · ${SIM.beds()} bunks</span></h3>
-   <div class="people">${people.map(p => {
+   ${finderHTML('crew', [['', 'Ship order'], ['name', 'Name'], ['age', 'Age'], ['skill', 'Best skill'], ['morale', 'Lowest morale'], ['health', 'Lowest health'], ['fav', 'Favorites first']])}<div id="plist"></div>`;
+  const draw = full => { if (full) return renderMain(); const people = applyFinder('crew', all), host = m.querySelector('#plist');
+  host.innerHTML = `<p class="muted sr-live" aria-live="polite" style="font-size:.85rem;margin:4px 0">${people.length === all.length ? '' : 'Showing ' + people.length + ' of ' + all.length}</p><div class="people">${people.map(p => {
      const duty = p.duty ? D.duties.find(d => d.id === p.duty) : null;
      return `<article class="card person"${p.state === 'dead' ? ' style="opacity:.6"' : ''}>${pic(p, 64)}<div>
       <h3 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h3>
       <div class="muted" style="font-size:.85rem">${esc(p.earthProfession)} · ${stateText(p)}</div>
       ${p.state !== 'dead' ? `<div class="kv" style="margin:6px 0"><span>Health</span>${bar(p.health, 'Health')}<span>Morale</span>${bar(p.morale, 'Morale')}</div>
       <div style="font-size:.88rem">${duty && p.state === 'reviving' ? 'Will start: ' : ''}${duty ? (p.state === 'reviving' ? '' : 'Duty: ') + '<strong>' + esc(duty.label) + '</strong>' + (p.duty === 'train' ? ' (' + esc(D.skills.find(s => s.id === p.trainSkill).label) + ')' : '') + (SIM.isOffRole(p, p.duty) && p.duty !== 'train' ? ' <span class="warn">(untrained)</span>' : '') : (p.state === 'active' ? '<span class="warn">No duty assigned</span>' : '')}</div>` : `<div class="muted">${esc(p.cause || '')}</div>`}
-      <button class="btn small" data-person="${p.id}" style="margin-top:6px">${p.state === 'active' || p.state === 'reviving' ? 'Assign / details' : 'Details'}</button></div></article>`; }).join('')}</div>`;
-  m.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
+      <div class="row" style="margin-top:6px"><button class="btn small" data-person="${p.id}">${p.state === 'active' || p.state === 'reviving' ? 'Assign / details' : 'Details'}</button>${favBtn(p)}</div></div></article>`; }).join('') || '<p class="muted">Nobody matches.</p>'}</div>`;
+  host.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person)); wireFavs(host, () => draw()); };
+  wireFinder(m, 'crew', draw); draw();
 }
 function viewManifest(m) {
   const f = UI.mfilter || 'all';
-  let list = SIM.sleepers();
-  if (f === 'failing') list = list.filter(p => p.podCondition < 50);
-  list.sort((a, b) => (S.suggestion && b.id === S.suggestion.id) - (S.suggestion && a.id === S.suggestion.id) || a.podCondition - b.podCondition);
+  let base = SIM.sleepers();
+  if (f === 'failing') base = base.filter(p => p.podCondition < 50);
+  base.sort((a, b) => (S.suggestion && b.id === S.suggestion.id) - (S.suggestion && a.id === S.suggestion.id) || a.podCondition - b.podCondition);
   m.innerHTML = `<h2>Manifest <span class="muted" style="font-size:.9rem">${SIM.sleepers().length} asleep</span></h2>
    <div class="row" role="group" aria-label="Filter"><button class="btn small" data-f="all" aria-pressed="${f === 'all'}">All</button><button class="btn small" data-f="failing" aria-pressed="${f === 'failing'}">Failing pods</button></div>
    <p class="muted" style="font-size:.85rem">Waking costs 3 food and ${SIM.hasRoom('medbay') ? 2 : 3} medicine${SIM.hasRoom('medbay') ? '' : ' (2 with a med bay, and revival is gentler)'}. Corrupted fields recover as CAM's trust grows.</p>
-   <div class="people">${list.map(p => {
+   ${finderHTML('manifest', [['', "CAM's pick, then failing pods"], ['name', 'Name'], ['age', 'Age'], ['skill', 'Best skill'], ['pod', 'Worst pod first'], ['fav', 'Favorites first']])}
+   <p class="muted" style="font-size:.8rem;margin:2px 0">Search and filters only see what the files show. Corrupted fields can't be searched until CAM's trust grows.</p><div id="plist"></div>`;
+  const draw = full => { if (full) return renderMain(); const list = applyFinder('manifest', base, vis), host = m.querySelector('#plist');
+  host.innerHTML = `<p class="muted" aria-live="polite" style="font-size:.85rem;margin:4px 0">${list.length === base.length ? '' : 'Showing ' + list.length + ' of ' + base.length}</p><div class="people">${list.map(p => {
      const v = vis(p), why = SIM.canWake(p.id), pick = S.suggestion && S.suggestion.id === p.id;
      return `<article class="card person${pick ? ' pick' : ''}">${v >= 40 ? pic(p, 64, false) : '<svg class="portrait" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect width="64" height="64" fill="#0b1120"/><text x="32" y="40" fill="#6d6253" font-size="24" text-anchor="middle">?</text></svg>'}<div>
        <h3 style="margin:0">${esc(nameFor(p))}${pick ? ' <span class="badge heir">CAM suggests</span>' : ''}</h3>
        <div class="muted" style="font-size:.85rem">Pod ${esc(p.pod)} · ${v >= 40 ? esc(p.earthProfession) : CORRUPT}</div>
        <div class="kv" style="margin:6px 0"><span>Pod</span>${bar(p.podCondition, 'Pod condition')}</div>
        <div style="font-size:.85rem">${v >= 60 ? Object.entries(p.skills).filter(([, l]) => l > 0).map(([k, l]) => esc(D.skills.find(s => s.id === k).label) + ' ' + l).join(' · ') : 'Skills: ' + CORRUPT}</div>
-       <div class="row" style="margin-top:6px"><button class="btn small primary" data-wake="${p.id}"${why ? ' aria-disabled="true" title="' + esc(why) + '"' : ''}>Wake</button><button class="btn small" data-person="${p.id}">File</button></div>
+       <div class="row" style="margin-top:6px"><button class="btn small primary" data-wake="${p.id}"${why ? ' aria-disabled="true" title="' + esc(why) + '"' : ''}>Wake</button><button class="btn small" data-person="${p.id}">File</button>${favBtn(p)}</div>
        ${why ? `<div class="muted" style="font-size:.8rem">${esc(why)}</div>` : ''}</div></article>`; }).join('') || '<p class="muted">No pods match.</p>'}</div>`;
+  host.querySelectorAll('[data-wake]').forEach(b => b.onclick = () => act(SIM.wake(b.dataset.wake)));
+  host.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person)); wireFavs(host, () => draw()); };
   m.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { UI.mfilter = b.dataset.f; renderMain(); });
-  m.querySelectorAll('[data-wake]').forEach(b => b.onclick = () => act(SIM.wake(b.dataset.wake)));
-  m.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
+  wireFinder(m, 'manifest', draw); draw();
 }
 /* ---------- Space: the star map and missions ---------- */
 function viewSpace(m) {
@@ -1113,7 +1174,7 @@ function openRoom(uid) {
   openSheet(`<h2>${esc(def.label)}</h2><p class="muted">${esc(D.departments.find(d => d.id === def.dept).label)} · ${esc(deckName(r.deck || 0))} · ${esc(v.label)} · ${r.cells.length} cells at ${cellName(r.x, r.y)} · size ×${r.size} · power ${def.power > 0 ? '+' + def.power : Math.round(def.power * r.size * 10) / 10}</p>
    <p>${esc(def.notes)}</p><p class="${SIM.isLinked(r) ? 'muted' : 'bad'}" style="font-size:.9rem">Access: ${esc(viaText(r))}.</p>
    ${r.built ? `<div class="kv"><span>Condition</span>${bar(r.cond, 'Condition')}</div>${r.cond < 30 ? '<p class="bad">Broken: it does nothing until repaired. Assign someone to Repair rounds or Fixing a breakdown.</p>' : ''}` :
-     `<p class="warn">Under construction: ${Math.round(r.progress / (r.cells.length * 3) * 100)}%. CAM's drones help a little; assign people to Construction to speed it up.</p>`}
+     `<p class="warn">Under construction: ${Math.round(r.progress / (r.cells.length * 3) * 100)}%. CAM's drones help a little; assign people to Construction to speed it up.</p><div class="row" role="group" aria-label="Build priority">${['high', 'normal', 'low'].map(p => `<button class="btn small" data-rprio="${p}" aria-pressed="${(r.prio || 'normal') === p}">${p === 'high' ? '▲ High priority' : p === 'low' ? '▼ Low' : '● Normal'}</button>`).join('')}</div>`}
    ${roomReport(r)}
    <h3>Duties here</h3>${duties.length ? '<ul>' + duties.map(d => `<li>${esc(d.label)} <span class="muted">(${esc(D.skills.find(s => s.id === d.skill).label)}) → ${esc(d.output)}</span></li>`).join('') + '</ul>' : '<p class="muted">No crew duties here yet.</p>'}
    <h3>On duty now</h3><p>${staff.map(p => esc(nameFor(p))).join(', ') || '<span class="muted">Nobody</span>'}</p>
@@ -1133,6 +1194,7 @@ function openRoom(uid) {
      sh.querySelector('#rdemo').onclick = () => { SIM.snapshot('take apart ' + def.label.toLowerCase()); const e = SIM.demolish(uid); if (e) { SIM.undo(true); toast(e); } else { closeSheet(); toast(def.label + ' taken apart. Undo is above the panel.'); } };
      sh.querySelectorAll('[data-rf]').forEach(x => x.onclick = () => { SIM.snapshot('repaint'); SIM.repaint(uid, x.dataset.rf); AUDIO.play('click'); openRoom(uid); });
      const ru = sh.querySelector('#rup'); if (ru) ru.onclick = () => { if (ru.getAttribute('aria-disabled')) return toast(SIM.canUpgrade(uid)); SIM.snapshot('upgrade ' + def.label.toLowerCase()); const e = SIM.upgradeRoom(uid); if (e) { SIM.undo(true); return toast(e); } AUDIO.play('build'); toast('Upgrade started.'); openRoom(uid); renderAll(true); };
+     sh.querySelectorAll('[data-rprio]').forEach(x => x.onclick = () => { const e = SIM.setPriority(uid, x.dataset.rprio); if (e) return toast(e); openRoom(uid); renderAll(true); });
      const tn = sh.querySelector('#rtune'); if (tn) tn.onchange = () => { const e = SIM.tuneHabitat(uid, tn.value); if (e) return toast(e); renderAll(true); };
      sh.querySelectorAll('[data-rdec]').forEach(b => b.onclick = () => { SIM.snapshot('remove decor'); SIM.removeDecor(uid, +b.dataset.rdec); openRoom(uid); renderAll(true); });
      const dg = sh.querySelector('#rdecgo'); if (dg) dg.onclick = () => { const v = sh.querySelector('#rdecadd').value; SIM.snapshot('add decor'); const e = SIM.addDecor(uid, v); if (e) { SIM.undo(true); return toast(e); } AUDIO.play('confirm'); openRoom(uid); renderAll(true); focusSel('#rdecgo'); };

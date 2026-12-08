@@ -49,7 +49,7 @@ out = {
   {'id': 'corner', 'label': 'Corner', 'mask': ['####', '####', '##..', '##..'], 'cost': {'metals': 30}},
   {'id': 'wedge', 'label': 'Nose wedge', 'mask': ['####', '###.', '##..', '#...'], 'cost': {'metals': 25}},
   {'id': 'strip', 'label': 'Thin strip', 'mask': ['######'] * 2, 'cost': {'metals': 30}}],
- 'corridorCost': {'metals': 1}, 'repairCost': {'metals': 30}, 'fuelPerMass': 0.06,
+ 'corridorCost': {'metals': 1}, 'repairCost': {'metals': 30}, 'stripPerCell': 3, 'droneScrap': 1, 'fuelPerMass': 0.06,
  'newDeckCost': {'metals': 200, 'parts': 40}, 'maxDecks': 6,
  'start': {
   'grid': [32, 20], 'open': [[6, 6, 20, 8]], 'sealed': [[2, 7, 4, 6], [26, 8, 3, 4]], 'corridor': [[6, 10, 20, 1]],

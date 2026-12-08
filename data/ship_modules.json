@@ -1360,6 +1360,8 @@
  "repairCost": {
   "metals": 30
  },
+ "stripPerCell": 3,
+ "droneScrap": 1,
  "fuelPerMass": 0.06,
  "newDeckCost": {
   "metals": 200,

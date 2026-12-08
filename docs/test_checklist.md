@@ -72,3 +72,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Write: one "how they see us" sentence per people (and their names).
 - [ ] Exterior on the phone: one finger turns/tilts, two-finger pinch zooms, two-finger drag pans, the page doesn't scroll (v0.22.1).
 - [ ] Ship tab: fold Ship status by tapping its title; folded, it shows warnings (v0.22.2).
+
+## Finding people and building (v0.23)
+- [ ] Manifest and Crew: search ("medic", a name), filters, sort; star a few favorites and use ★ Favorites.
+- [ ] Build two rooms; in the Build queue set the second to High; it gets built first.
+- [ ] New game: starting metal feels right (220)? Strip a sealed section for scrap and see the space disappear.

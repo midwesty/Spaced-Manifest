@@ -16,6 +16,17 @@
 
 
 
+## v0.23.0 — finding people, build priority, a better start (Dec 8, 2026)
+- **Search, filters, sorting and favorites** on Crew and Manifest:
+  - type to search by name, job, skill, origin or duty
+  - filter by department, skill, sex, age, state and people
+  - sort by name, age, best skill, worst pod, morale or health
+  - ★ favorites, with a favorites-only button
+  - On the manifest, search only sees what the files show; corrupted fields stay hidden until CAM's trust grows.
+- **Build priority:** a Build queue card on the Ship tab lists every job in order, each with ▲ High / ● Normal / ▼ Low. Builders work the top job; new rooms come before upgrades at the same priority. An unfinished room's panel has the same buttons.
+- **A better start:** 220 metal and 60 parts (was 120/40). CAM's drones recycle 1 metal of scrap a day.
+- **Strip for scrap:** the Repair list can strip a sealed dead section instead of repairing it (3 metal per cell, about 70 on the main deck). That part of the hull is gone; it can be rebuilt later at full price.
+
 ## v0.22.2 — small fixes from Mat's play notes (Dec 8, 2026)
 - Ship status on the Ship tab folds up (tap its title). Folded, it still shows warnings, such as resources running low. Remembered between visits.
 - Moving a room says plainly that it costs a quarter of the build cost and how much you have.

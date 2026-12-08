@@ -840,5 +840,19 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const js0 = SIM.serialize(); SIM.load(js0);
   ok(SIM.aliensOf('thallin').length === 1 && SIM.S.people[T.id].species === 'thallin', 'alien crew survive save and load');
 }}
+// ---- 27. v0.23: build priority, starting metal, scrap ----
+{
+  const SIM = freshSim(); SIM.newGame(7); SIM.createCaptain({ name: { first: 'Test', last: 'Cap' } });
+  ok(SIM.S.res.metals >= 200, 'more starting metal (' + SIM.S.res.metals + ')');
+  const spots = []; for (let y = 11; y <= 13 && spots.length < 2; y++) for (let x = 6; x < 26 && spots.length < 2; x++) if (!SIM.canBuild('quarters', x, y) && !spots.some(([a, b]) => Math.abs(a - x) < 3 && Math.abs(b - y) < 3)) { SIM.build('quarters', x, y); spots.push([x, y]); }
+  const q0 = SIM.buildQueue(); ok(q0.length >= 2, 'two jobs queued');
+  const last = q0[q0.length - 1]; ok(SIM.setPriority(last.uid, 'high') === '' && SIM.buildQueue()[0] === last, 'high priority jumps the queue');
+  const m0 = SIM.S.res.metals; SIM.advance(SIM.DAY);
+  ok(last.progress > 0 && q0[0].progress === 0, 'builders work the high-priority job first');
+  ok(SIM.S.res.metals >= m0 + 1, 'CAM\'s drones recycle a little scrap each day');
+  const sec = SIM.sealedSections(0)[0], m1 = SIM.S.res.metals;
+  ok(SIM.stripSection(sec.x, sec.y, 0) === '' && SIM.S.res.metals === m1 + sec.n * 3, 'stripping a sealed section gives metal');
+  ok(SIM.sealedSections(0).length === SIM.sealedSections(0).filter(x => x.x !== sec.x || x.y !== sec.y).length && SIM.canBuild('quarters', sec.x, sec.y) !== '', 'and that space is gone');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

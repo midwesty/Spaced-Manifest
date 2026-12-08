@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.22.2';
+const VERSION = '0.23.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -40,7 +40,7 @@ function setData(d) {
 function newGame(seed) {
   S = {
     version: VERSION, seed: seed >>> 0, rng: seed >>> 0, t: 8 * 60, act: 1,
-    res: { food: 110, water: 300, air: 100, fuel: 40, metals: 120, parts: 40, medicine: 20, research: 0, ice: 0, silicates: 0, organics: 0, chemicals: 0, crystals: 0, exotics: 0 }, leads: [],
+    res: { food: 110, water: 300, air: 100, fuel: 40, metals: 220, parts: 60, medicine: 20, research: 0, ice: 0, silicates: 0, organics: 0, chemicals: 0, crystals: 0, exotics: 0 }, leads: [],
     power: { gen: 0, use: 0, short: false }, battery: 0, batteryCap: 0,
     trust: D.config.aiTrust.start, rooms: [], uid: 1, people: {}, order: [], captain: null, heir: null, acting: null,
     missions: [], log: [], stats: { woke: 0, deaths: 0, missions: 0, built: 0 }, over: false,
@@ -351,6 +351,19 @@ function addHull(id, x, y, rot, d) {
   const p = hullPiece(id), dk = DK(d); pay(p.cost);
   for (const [a, b] of maskCells(p.mask, rot)) dk.hull[gi(x + a, y + b)] = 1;
   log('Hull extended: ' + p.label + '. The ship is heavier now.', 'info'); syncShafts(); relink(); return '';
+}
+const PRIO = { high: 2, normal: 1, low: 0 };
+function buildQueue() {
+  const jobs = S.rooms.filter(r => !r.built || r.up);
+  return jobs.map((r, i) => [r, i]).sort((a, b) => (PRIO[b[0].prio || 'normal'] - PRIO[a[0].prio || 'normal']) || ((a[0].built ? 1 : 0) - (b[0].built ? 1 : 0)) || a[1] - b[1]).map(x => x[0]);
+}
+function setPriority(uid, p) { const r = S.rooms.find(q => q.uid === uid); if (!r || (r.built && !r.up)) return 'Nothing is being built there.'; if (!(p in PRIO)) return 'Unknown priority.'; if (p === 'normal') delete r.prio; else r.prio = p; return ''; }
+function stripSection(x, y, d) {
+  const dk = DK(d); if (!inB(x, y) || dk.hull[gi(x, y)] !== 2) return 'That area is not sealed.';
+  const rect = sealedRectAt(x, y, d), q = [[x, y]]; let n = 0;
+  while (q.length) { const [a, b] = q.pop(); if (!inB(a, b) || dk.hull[gi(a, b)] !== 2 || (rect && !inRect(rect, a, b))) continue; dk.hull[gi(a, b)] = 0; n++; for (const [m, k] of N4) q.push([a + m, b + k]); }
+  const got = n * (D.ship.stripPerCell || 3); S.res.metals += got;
+  log('A dead section was stripped for scrap: +' + got + ' metals. That part of the hull is gone; new hull can be added there later.', 'good'); syncShafts(); relink(); return '';
 }
 function repairSection(x, y, d) {
   const dk = DK(d); if (!inB(x, y) || dk.hull[gi(x, y)] !== 2) return 'That area is not sealed.';
@@ -1609,14 +1622,14 @@ function day() {
     else gainXp(p, D.duty[p.duty].skill, 0.6);
   }
   // construction
-  const site = S.rooms.find(r => !r.built);
-  if (site) {
-    site.progress += (1 + out('construct') * 1.5) * pf;   // CAM's drones always help a little
-    if (site.progress >= buildNeed(site)) { site.built = true; S.stats.built++; relink(); say('built', { room: D.room[site.type].label }); computeSuggestion(); }
-  } else {
-    const up = S.rooms.find(r => r.up);
-    if (up) { up.upProg += (1 + out('construct') * 1.5) * pf; if (up.upProg >= upgradeNeed(up)) { up.mk = up.up; delete up.up; delete up.upProg; SSC = null; log(D.room[up.type].label + ' upgraded to ' + TIER(up).label + '.', 'good'); } }
+  const job = buildQueue()[0];   // highest priority first; new rooms before upgrades at the same priority
+  if (job && !job.built) {
+    const site = job; site.progress += (1 + out('construct') * 1.5) * pf;   // CAM's drones always help a little
+    if (site.progress >= buildNeed(site)) { site.built = true; delete site.prio; S.stats.built++; relink(); say('built', { room: D.room[site.type].label }); computeSuggestion(); }
+  } else if (job) {
+    const up = job; up.upProg += (1 + out('construct') * 1.5) * pf; if (up.upProg >= upgradeNeed(up)) { up.mk = up.up; delete up.up; delete up.upProg; delete up.prio; SSC = null; log(D.room[up.type].label + ' upgraded to ' + TIER(up).label + '.', 'good'); }
   }
+  if (D.ship.droneScrap) S.res.metals += D.ship.droneScrap;   // CAM's drones pick scrap out of the dead spaces
   // the shipyard: craft are built by hangar and docking crews (and a little by CAM's drones)
   const yard = S.fleet.find(c => !c.built);
   if (yard) { yard.progress += (1 + out('shuttle_maint') * 1.5 + out('dock_crew')) * pf; if (yard.progress >= craftNeed(yard)) { yard.built = true; yard.status = 'docked'; log('The ' + yard.name + ' (' + D.ccls[yard.cls].label.toLowerCase() + ') is finished and docked.', 'good'); } }
@@ -1747,7 +1760,7 @@ const api = {
   VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
-  isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
+  buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SIM = api;
