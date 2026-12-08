@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
@@ -1209,6 +1209,45 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.prisonerAct('prT', 'join') === '' && SIM.S.people[SIM.S.order[SIM.S.order.length - 1]].formerPrisoner, 'a willing prisoner joins as crew');
   for (let i = 0; i < 5; i++) SIM.advance(SIM.DAY);
   ok(Object.values(SIM.S.res).every(Number.isFinite), 'days pass cleanly with prisoners aboard');
+}
+// ---- 44. v0.39: the council ----
+{
+  const SIM = freshSim(); SIM.newGame(59); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); SIM.S.res.food = 900; SIM.S.res.water = 900;
+  for (const p of SIM.sleepers().slice(0, 6)) { SIM.S.people[p.id].state = 'active'; SIM.S.people[p.id].reviveLeft = 0; }
+  const K = SIM.council(), crew = SIM.working().filter(p => !p.isCaptain);
+  ok(K.influence > 0 && K.laws.rationing === 'normal' && K.laws.births === 'allowed', 'the council starts with influence and default laws');
+  // with nobody seated, the captain's word is law
+  const r0 = SIM.proposeLaw('births', 'paused'); ok(r0.passed && SIM.S.cfg.births === 'paused', 'with no council seated, a proposal just passes (and births follow the law)');
+  SIM.proposeLaw('births', 'allowed');
+  // seat councillors: they keep their jobs
+  crew[0].duty = 'construct'; ok(SIM.appoint('command', crew[0].id) === '' && crew[0].duty === 'construct' && SIM.councilSeatOf(crew[0].id) === 'command', 'a councillor keeps their regular job');
+  ['engineering', 'life', 'medical', 'science'].forEach((s, i) => SIM.appoint(s, crew[i + 1].id));
+  ok(SIM.councillors().length === 5, 'five seats filled');
+  ok(SIM.appoint('command', SIM.S.captain) !== '', 'the captain cannot sit on the council');
+  // votes follow personality: make everyone hate long shifts
+  for (const { p } of SIM.councillors()) { p.traits.kindness = 95; p.traits.ambition = 5; p.traits.drive = 5; p.morale = 40; }
+  K.influence = 50; const r1 = SIM.proposeLaw('work_hours', 'long');
+  ok(!r1.passed && r1.votes.length === 5 && r1.votes.every(v => v.why), 'a kind, unambitious council votes down long shifts, with reasons');
+  const t0 = SIM.S.trust; ok(SIM.forceLaw('work_hours', 'long') === '' && K.laws.work_hours === 'long' && SIM.S.trust < t0 && K.grievance >= 2, 'forcing it through costs trust and builds grievance');
+  ok(SIM.workMul() > 1.1, 'long shifts raise output');
+  // edicts
+  ok(SIM.setEdict('curfew', true) === '' && SIM.cMul('crimeMul') === 0.5, 'a curfew halves crime');
+  // reappointment costs
+  const inf = K.influence; ok(SIM.appoint('command', crew[5].id) === '' && K.influence === inf - 3, 'replacing a councillor costs influence');
+  // pushed too far: ultimatum, then the slowdown
+  K.grievance = 10; K.proposal = null; SIM.advance(SIM.DAY);
+  ok(K.ultimatum && K.ultimatum.law, 'a grieved council gives an ultimatum');
+  for (let i = 0; i < 6; i++) SIM.advance(SIM.DAY);
+  ok(!K.ultimatum && K.slowUntil > SIM.S.t, 'ignore it and work slows');
+  // their own proposals
+  K.grievance = 0; let saw = false; for (let i = 0; i < 40 && !saw; i++) { SIM.advance(SIM.DAY); if (K.proposal) saw = true; }
+  ok(saw, 'councillors bring proposals of their own');
+  if (K.proposal) { const law = K.proposal.law, opt = K.proposal.opt; ok(SIM.answerProposal(true) === '' && K.laws[law] === opt, 'accepting a proposal makes it law'); }
+  // influence runs out: edicts lapse
+  K.influence = 0.5; SIM.setEdict('curfew', true); K.edicts.martial_law = true; SIM.advance(SIM.DAY); SIM.advance(SIM.DAY);
+  ok(!K.edicts.martial_law, 'out of influence, the costliest edict lapses');
+  SIM.S.cfg.switches.council = false; ok(SIM.workMul() === 1 && SIM.cMul('crimeMul') === 1, 'switching the council off removes its effects');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

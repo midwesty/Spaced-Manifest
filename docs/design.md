@@ -102,6 +102,12 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - Ship combat (v0.38): win and the raider is disabled: let it go, take cargo, or board it (a mission; captain can lead). Boarded ships are stripped or kept. Prisoners: ransom, send home, bounty, parole, release, or join if they ask. No slavery for the player.
 - We fire first only to stop crimes we witness or to save people. Roadmap: more aggressive choices for players who want to play both sides (likely costing CAM's trust).
 
+## The council (decided Dec 2026; built v0.39)
+- Appointed for now (elections later, as a law). Councillors keep their regular jobs; the council is an extra duty. Five department seats; colonies get seats later.
+- Influence is the currency until colonies mint money. Laws are voted on; edicts are the captain's switches with a daily influence upkeep; forcing a law costs influence and trust.
+- The council has a will of its own: proposals of its own, grievance from overrides and vetoes, ultimatums with consequences. Captain controls (births, the steward's sentence) live under laws and edicts now.
+- Later: a fuller council page (proposal queue, debates), elections, department heads, colony representatives.
+
 ## Roadmap
 - **Phase 0:** data and design. Done.
 - **v0.1 (built):** the waking loop. See `docs/build_log.md`.

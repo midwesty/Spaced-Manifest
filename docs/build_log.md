@@ -16,6 +16,16 @@
 
 
 
+## v0.39.0 — the council (Dec 8, 2026)
+- **Crew → Council.** Five appointed seats: Command, Engineering, Life support, Medical and Science. Councillors keep their regular jobs and get a small morale lift for the honor. Replacing one costs influence, and the person removed resents it.
+- **Influence** is the currency: it grows daily with CAM's trust, plus a little for successful missions and hazards handled well. You spend it to propose laws, force them through, replace councillors and keep edicts running. If it runs out, the costliest edict lapses.
+- **Laws (voted on):** rationing, work hours, births (moved here from Settings), the steward's sentence (moved here too), salvage share and prisoner treatment. Each councillor votes from their personality, their department and how they feel about you, and you see every vote with its reason. If a law fails, you can force it through at a cost in influence and trust, and the council remembers.
+- **Edicts (your switches, no vote):** double shifts, curfew, festival days, martial law, open door, the captain eats last, and CAM watching the corridors. Each has an upside, a downside and a daily influence cost.
+- **The council pushes back:** councillors bring their own proposals (accept or veto). Overrides, vetoes and ignored proposals build grievance. Push too far and they give an **ultimatum**: change a law within 5 days, or work slows, trust drops and they sulk.
+- Councillors show a "Council" badge on their file. Switch: Menu → admin → switches → council.
+- Fix: the Crew "!" now opens Authority for any new case (it counted cases before, so a new one could be missed).
+- Tests: sim section 44 (seats, jobs kept, votes with reasons, forcing, edicts, reappointment, ultimatum and slowdown, the council's own proposals, edicts lapsing, the switch). The browser test covers appointing, putting a law to a vote and switching an edict.
+
 ## v0.38.0 — ship combat: prizes, boarding, prisoners (Dec 8, 2026)
 - **Win a fight and the raider is disabled.** It shows up as a prize at the top of Space → Missions, and the Space tab gets a "!". You can let them go (their people like that), take their cargo, or board it. Its people come to tow it away in about 2 days, and it's left behind if we fly off.
 - **Boarding is a mission** ("Board a disabled ship"): team of 2–6, security and marksmanship skills, launched from an EVA airlock. It works mid-trip too. Odds drop if they outnumber the team. Win, and their crew go to the brig (4 places per brig), and any captives they held are freed and can join us. The boarded ship can be **stripped** for metals and parts, or **kept** as a gunship if there's a free berth.

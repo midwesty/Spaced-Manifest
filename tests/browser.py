@@ -336,6 +336,17 @@ def steps(pg, name):
         pg.click('[data-pris="prT|release"]'); pg.wait_for_timeout(100)
         if pg.evaluate("SIM.S.prisoners.length") != 0: errors.append(f'{name}: releasing a prisoner failed')
     pg.evaluate("SIM.S.prizes = []")
+    # v0.39: the council
+    pg.click('[data-tab="crew"]'); pg.click('[data-csub="council"]'); pg.wait_for_selector('[data-seat="command"]')
+    pid = pg.evaluate("SIM.working().find(p => !p.isCaptain).id")
+    pg.select_option('[data-seat="command"]', pid); pg.wait_for_timeout(150)
+    if pg.evaluate(f"SIM.councilSeatOf('{pid}')") != 'command': errors.append(f'{name}: appointing a councillor failed')
+    pg.select_option('[data-lawsel="rationing"]', 'generous'); pg.click('[data-propose="rationing"]'); pg.wait_for_timeout(150)
+    if pg.evaluate("SIM.S.council.votes.length") < 1: errors.append(f'{name}: putting a law to a vote failed')
+    pg.check('[data-edict="festival"]'); pg.wait_for_timeout(100)
+    if not pg.evaluate("SIM.S.council.edicts.festival"): errors.append(f'{name}: edict did not switch on')
+    pg.screenshot(path=f'{SHOTS}/{name}_5u_council.png', full_page=True); no_overflow(pg, name, 'council')
+    pg.uncheck('[data-edict="festival"]')
     # the star map
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_selector('#syspanel')
     no_overflow(pg, name, 'map')

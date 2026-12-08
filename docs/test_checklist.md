@@ -151,6 +151,14 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap names in the log, debriefs, reports and CAM's bar.
 - [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
 
+## The council (v0.39)
+- [ ] Crew → Council: appoint five councillors. They keep their jobs (check their file: "Council" badge).
+- [ ] Put a law to a vote: read each vote and its reason. If it fails, try forcing it through (costs influence and trust).
+- [ ] Births and the steward's sentence are now laws (Settings just says where they went).
+- [ ] Switch an edict on and watch influence drain daily. Let it run out: the costliest edict lapses.
+- [ ] Wait for a councillor's proposal (Crew "!" and Council "!"): accept one, veto one.
+- [ ] Veto and force things until they give an ultimatum. Ignore it and see the slowdown, or give in.
+
 ## Ship combat (v0.38)
 - [ ] Beat raiders in a fight (guns or drones help): Space → Missions shows a Prizes card with the disabled ship.
 - [ ] Take their cargo; let one go; with an EVA airlock, Board it… picks the boarding mission. Win and check the brig.

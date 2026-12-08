@@ -1,0 +1,53 @@
+{
+  "_note": "The council (v0.39). Appointed seats; councillors keep their regular jobs. Laws are voted on; edicts are the captain's switches with an influence upkeep. Councillors vote from their personality, their department and how they feel about the captain; they make their own proposals and, if pushed too far, ultimatums. IDs never change; labels can.",
+  "seats": [
+    { "id": "command", "label": "Command seat", "dept": ["command", "helm", "comms", "security"] },
+    { "id": "engineering", "label": "Engineering seat", "dept": ["engineering", "fabrication", "logistics", "eva", "flight"] },
+    { "id": "life", "label": "Life support seat", "dept": ["life_support", "agriculture", "galley", "husbandry"] },
+    { "id": "medical", "label": "Medical seat", "dept": ["medical", "education"] },
+    { "id": "science", "label": "Science seat", "dept": ["science", "culture"] }
+  ],
+  "influence": { "start": 12, "max": 100, "perDay": 0.4, "perTrust": 0.01, "mission": 1, "hazard": 0.5, "propose": 4, "force": 15, "forceTrust": 8, "replace": 3, "vetoCost": 0 },
+  "mood": { "seatMoodlet": 3, "grievanceUltimatum": 6, "proposalEvery": 7, "proposalOdds": 0.5, "proposalDays": 5, "ultimatumDays": 5, "ultimatumTrust": 10, "ultimatumMorale": 10, "slowdownDays": 5, "slowdownMul": 0.85, "captainBias": 0.5 },
+  "laws": [
+    { "id": "rationing", "label": "Rationing", "about": "How much everyone eats.", "default": "normal", "options": [
+      { "id": "lean", "label": "Lean rations", "note": "Everyone eats 20% less. Morale −4.", "fx": { "foodMul": 0.8, "morale": -4 }, "lean": { "drive": 1, "kindness": -1 }, "depts": { "life": 2, "medical": -2 } },
+      { "id": "normal", "label": "Normal rations", "note": "As it's always been.", "fx": {}, "lean": {} },
+      { "id": "generous", "label": "Generous rations", "note": "Everyone eats 20% more. Morale +3.", "fx": { "foodMul": 1.2, "morale": 3 }, "lean": { "kindness": 1, "drive": -1 }, "depts": { "life": -2, "medical": 1 } }
+    ] },
+    { "id": "work_hours", "label": "Work hours", "about": "How long a shift runs.", "default": "standard", "options": [
+      { "id": "short", "label": "Short shifts", "note": "Work output ×0.9. Morale +3.", "fx": { "workMul": 0.9, "morale": 3 }, "lean": { "kindness": 1, "ambition": -1 }, "depts": { "medical": 1, "engineering": -2 } },
+      { "id": "standard", "label": "Standard shifts", "note": "As it's always been.", "fx": {}, "lean": {} },
+      { "id": "long", "label": "Long shifts", "note": "Work output ×1.12. Morale −4.", "fx": { "workMul": 1.12, "morale": -4 }, "lean": { "ambition": 1, "drive": 1, "kindness": -1 }, "depts": { "engineering": 2, "medical": -2 } }
+    ] },
+    { "id": "births", "label": "Births aboard", "about": "Whether couples may have children. (This used to be in Settings.)", "default": "allowed", "options": [
+      { "id": "allowed", "label": "Births allowed", "note": "Couples may start families.", "fx": { "births": "allowed" }, "lean": { "romance": 1, "kindness": 1 }, "depts": { "medical": 1 } },
+      { "id": "paused", "label": "Births paused", "note": "Couples wait. Some will resent it.", "fx": { "births": "paused", "morale": -1 }, "lean": { "drive": 1, "romance": -1 }, "depts": { "life": 2 } }
+    ] },
+    { "id": "sentencing", "label": "The steward's sentence", "about": "What the steward hands out when you aren't there to rule on a case.", "default": "latrines", "options": [
+      { "id": "warning", "label": "A warning", "note": "Mercy first.", "fx": { "steward": "warn" }, "lean": { "kindness": 2 } },
+      { "id": "latrines", "label": "Latrine duty", "note": "The usual.", "fx": { "steward": "latrines" }, "lean": {} },
+      { "id": "brig", "label": "The brig", "note": "Hard line. Needs a brig.", "fx": { "steward": "brig" }, "lean": { "kindness": -2, "drive": 1 }, "depts": { "command": 2 } }
+    ] },
+    { "id": "salvage_share", "label": "Salvage share", "about": "Whether the crew get a cut of what missions bring back.", "default": "none", "options": [
+      { "id": "none", "label": "Everything to the ship", "note": "No cut.", "fx": {}, "lean": { "drive": 1 }, "depts": { "engineering": 1 } },
+      { "id": "tenth", "label": "A tenth to the crew", "note": "Mission yields ×0.9. Morale +2.", "fx": { "yieldMul": 0.9, "morale": 2 }, "lean": { "kindness": 1, "ambition": 1 } }
+    ] },
+    { "id": "prisoners", "label": "Prisoner treatment", "about": "How the brig treats prisoners.", "default": "humane", "options": [
+      { "id": "humane", "label": "Humane", "note": "Prisoners soften faster. Their people notice.", "fx": { "soften": 1.5 }, "lean": { "kindness": 2 }, "depts": { "medical": 1 } },
+      { "id": "strict", "label": "Strict", "note": "Fewer escapes. Prisoners stay bitter longer.", "fx": { "soften": 0.5, "escape": 0.5 }, "lean": { "kindness": -2, "drive": 1 }, "depts": { "command": 2 } }
+    ] }
+  ],
+  "edicts": [
+    { "id": "double_shifts", "label": "Double shifts", "icon": "⚙", "about": "Everyone works harder: output ×1.2, morale −5.", "upkeep": 0.6, "fx": { "workMul": 1.2, "morale": -5 }, "lean": { "kindness": -1, "drive": 1 } },
+    { "id": "curfew", "label": "Curfew", "icon": "☾", "about": "Halves crime. Morale −2.", "upkeep": 0.3, "fx": { "crimeMul": 0.5, "morale": -2 }, "lean": { "drive": 1, "impulse": -1 } },
+    { "id": "festival", "label": "Festival days", "icon": "✦", "about": "Morale +6. Output ×0.9, and everyone eats a little more.", "upkeep": 0.5, "fx": { "morale": 6, "workMul": 0.9, "foodMul": 1.1 }, "lean": { "social": 1, "drive": -1 } },
+    { "id": "martial_law", "label": "Martial law", "icon": "⚔", "about": "Crime nearly stops. Morale −6, and CAM's trust slips daily.", "upkeep": 0.8, "fx": { "crimeMul": 0.2, "morale": -6, "trustPerDay": -0.3 }, "lean": { "kindness": -2, "drive": 1 } },
+    { "id": "open_door", "label": "Open door", "icon": "⌂", "about": "Other peoples offer volunteers twice as often.", "upkeep": 0.3, "fx": { "volunteerMul": 0.5 }, "lean": { "social": 1, "kindness": 1 } },
+    { "id": "captain_last", "label": "The captain eats last", "icon": "♥", "about": "A gesture the crew notices: morale +2, the captain's own −4.", "upkeep": 0.1, "fx": { "morale": 2, "captainMorale": -4 }, "lean": { "kindness": 1 } },
+    { "id": "cam_watch", "label": "CAM watches the corridors", "icon": "◉", "about": "Crime −40%. CAM's trust slips a little each day.", "upkeep": 0.2, "fx": { "crimeMul": 0.6, "trustPerDay": -0.15 }, "lean": { "drive": 1, "impulse": -1 } }
+  ],
+  "ultimatums": [
+    { "text": "{name} speaks for the council: repeal {law} within {days} days, or they stop cooperating." }
+  ]
+}

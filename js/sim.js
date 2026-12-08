@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.38.0';
+const VERSION = '0.39.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -21,7 +21,7 @@ const r1 = v => Math.round(v * 10) / 10;
 
 function setData(d) {
   D = d;
-  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.st = d.stations || null; D.feed = d.missionFeed || null; D.ev = d.events || null; if (D.st) { D.st._of = {}; for (const r in D.st.stations) for (const k of [D.st.stations[r].crew].concat(D.st.stations[r].specialists)) D.st._of[k] = r; } D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
+  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.st = d.stations || null; D.feed = d.missionFeed || null; D.ev = d.events || null; D.cn = d.council || null; if (D.st) { D.st._of = {}; for (const r in D.st.stations) for (const k of [D.st.stations[r].crew].concat(D.st.stations[r].specialists)) D.st._of[k] = r; } D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
   D.through = {};
   for (const t in d.hullParts.throughHull) { if (t[0] === '_') continue; const th = d.hullParts.throughHull[t]; D.through[t] = th; D.part[th.id] = { id: th.id, label: th.label, shape: th.shape, faces: [], cost: {}, mass: 0, drag: 1, power: 0, stats: {}, note: 'Part of the ' + D.room[t].label + '. It moves with the room.', through: t }; }
   D.craft = d.craft; D.ccls = idx(d.craft.classes); D.cmod = idx(d.craft.modules); D.ctpl = idx(d.craft.templates);
@@ -44,7 +44,7 @@ function newGame(seed) {
     power: { gen: 0, use: 0, short: false }, battery: 0, batteryCap: 0,
     trust: D.config.aiTrust.start, rooms: [], uid: 1, people: {}, order: [], captain: null, heir: null, acting: null,
     missions: [], log: [], stats: { woke: 0, deaths: 0, missions: 0, built: 0 }, over: false,
-    flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true, life: true, volunteer: true, crime: true, events: true, sandbox: false } },
+    flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true, life: true, volunteer: true, crime: true, events: true, council: true, sandbox: false } },
     suggestion: null, lastReal: 0,
   };
   S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; S.map = genCluster(); S.fauna = {}; S.studyFocus = null; S.peoples = genPeoples(); S.encounter = null; S.trophies = []; S.genes = {}; S.cloneJobs = []; S.herds = []; S.vault = Object.fromEntries(D.hb.earth.map(e => [e.id, e.vault])); UNDO.length = 0;
@@ -958,7 +958,7 @@ function mutateHerd(herdId, type) {
   log('The ' + d.label + ' herd was exposed to ' + D.exp.type[type].name.toLowerCase() + ' in the mutation lab' + (after && (!before || after.tier !== before.tier || after.type !== before.type) ? ': tier ' + after.tier + ' changes show (hardier, more productive, new colors).' : '. No visible change yet.'), 'info'); return '';
 }
 function bestAt(p, duty) { const C = isAlien(p) && D.ppl[p.species].crew; return C && C.bestAt && C.bestAt[duty] || 1; }   // each people has jobs it does better than anyone (v0.35)
-function out0(duty) { return working().filter(p => p.duty === duty && !p.injured).reduce((a, p) => a + effSkill(p, D.duty[duty].skill) * bestAt(p, duty), 0); }
+function out0(duty) { return working().filter(p => p.duty === duty && !p.injured).reduce((a, p) => a + effSkill(p, D.duty[duty].skill) * bestAt(p, duty), 0) * workMul(); }
 function relation(a, b) { const A = baseDef(a), B = baseDef(b); if (A.family && A.family === B.family) return 'family'; if (A.cls && A.cls === B.cls) return 'class'; return 'none'; }
 function canCross(aId, bId) {
   const a = S.herds.find(q => q.id === aId), b = S.herds.find(q => q.id === bId);
@@ -1484,7 +1484,7 @@ function crimeDay() {
   for (const p of working()) {
     if (p.isCaptain || inBrig(p) || (FM() && ageOf(p) < C.minAge) || day - (p.lastCrime || -99) < C.cooldownDays) continue;
     const g = grudgeOf(p), pr = (45 - p.morale) * 0.4 + (tr(p, 'impulse') - 50) / 5 + (tr(p, 'vice') - 50) / 8 + (50 - tr(p, 'kindness')) / 5 + (g ? -g.a / 6 : 0) + (p.latrinesUntil > S.t ? -10 : 0) - security() * 3 - (rep().kind < -25 ? 6 : 0);
-    if (pr < -15 || rand() > Math.min(C.cap, C.base * Math.exp(pr / C.scale))) continue;
+    if (pr < -15 || rand() > Math.min(C.cap, C.base * Math.exp(pr / C.scale)) * cMul('crimeMul')) continue;
     const opts = C.kinds.map(k => ({ k, w: k.w === 'grudge' ? (g ? 3 : 0) : k.w === 'temper' ? (g && tr(p, 'impulse') > 60 ? 2 : 0) : k.w === 'vice' ? tr(p, 'vice') / 30 : 1 })).filter(o => o.w > 0);
     const tot = opts.reduce((a, o) => a + o.w, 0); let r = rand() * tot, K = opts[0].k; for (const o of opts) { r -= o.w; if (r <= 0) { K = o.k; break; } }
     p.lastCrime = day; const victim = (K.id === 'assault' || K.id === 'harassment' || K.id === 'vandalism') && g ? g.q : null; let what = fullName(p) + ' ' + K.label + (victim && K.id !== 'vandalism' ? ' ' + fullName(victim) : '');
@@ -1504,7 +1504,7 @@ function crimeDay() {
     if (!brigs.length || (!guards && rand() < C.escapeChance)) { p.brigUntil = 0; moodlet(p, 'Broke out of the brig', 10, 2); log(fullName(p) + (brigs.length ? ' slipped out of the unguarded brig.' : ' walked out: there is no working brig.'), 'bad'); }
   }
   // offline: the steward sentences by the default
-  if (S.offlineRun) for (const c of (S.cases || []).slice()) sentence(c.id, C.stewardSentence, true);
+  if (S.offlineRun) for (const c of (S.cases || []).slice()) sentence(c.id, stewardSentence(C.stewardSentence), true);
 }
 function crowdReacts(p, harsh, deserved, what) {   // every crew member weighs the captain's act by their own personality
   const R = rep(); R.kind = clamp(R.kind - harsh * 6 + (harsh <= 0 ? 4 : 0), -100, 100); R.fair = clamp(R.fair + (deserved ? 3 : harsh > 0 ? -6 : 1), -100, 100);
@@ -1725,7 +1725,7 @@ function crewDay() {
   for (const pid in S.peoples) { const st = S.peoples[pid], P0 = D.ppl[pid]; if (!P0.crew) continue;
     if (st.offer && day >= st.offer.until) { log(fullName(st.offer.person) + ' of ' + P0.name + ' stopped waiting for us.', 'info'); st.offer = null; }
     if (!st.offer && st.contact >= 3 && st.attitude >= C.minAttitude && day >= (st.nextOffer || 0) && aliensOf(pid).length < C.maxPerPeople) {
-      st.offer = { person: makeVolunteer(pid), until: day + C.offerDays }; st.nextOffer = day + C.everyDays;
+      st.offer = { person: makeVolunteer(pid), until: day + C.offerDays }; st.nextOffer = day + Math.max(1, Math.round(C.everyDays * cMul('volunteerMul')));
       log(fullName(st.offer.person) + ' of ' + P0.name + ' asks to join the crew. (Space → Peoples)', 'good'); }
     const here = aliensOf(pid).filter(p => p.state !== 'asleep').length; if (here) st.attitude = clamp(st.attitude + C.attitudePerDay, -100, 100);
   }
@@ -2047,7 +2047,8 @@ function resolveMission(m) {
   let result = r <= m.odds * 0.25 ? 'great' : r <= m.odds ? 'success' : r <= m.odds + (100 - m.odds) * 0.5 ? 'partial' : 'failure';
   let disaster = result === 'failure' && rand() < 0.3;
   const spY = specFor(m.type), roY = rolesOf(m.prep), yB = spY && spY.yieldPer && roY.spec && m.team.includes(roY.spec) ? 1 + Math.min(0.3, spY.yieldPer * roleEff(spY.id, roY.spec)) : 1;
-  const mult = { great: 1.5, success: 1, partial: 0.5, failure: 0 }[result] * (m.yieldMul || 1) * yB;
+  const mult = { great: 1.5, success: 1, partial: 0.5, failure: 0 }[result] * (m.yieldMul || 1) * yB * cMul('yieldMul');
+  if ((result === 'great' || result === 'success') && CO()) gainInfluence(CO().influence.mission);
   const spT = m.prep && m.prep.target && speciesById(m.prep.target), pT = m.prep && typeof m.prep.target === 'string' && m.prep.target.startsWith('ppl:') ? m.prep.target.split(':') : null;
   const got = [], pl = m.prep && m.prep.target && (planetById(m.prep.target) || (spT && planetById(spT.planet)) || (pT && planetById(pT[2])));
   const cr0 = m.craft && S.fleet.find(c => c.id === m.craft), haul = md.cargo && cr0 ? clamp(craftStats(cr0).cargo / D.craft.rules.cargoBase, 0.5, 3) : 1;
@@ -2158,7 +2159,8 @@ const okRooms = type => S.rooms.filter(r => r.type === type && r.built && r.cond
 const okCount = type => Math.round(okRooms(type).reduce((a, r) => a + r.size * TIER(r).out, 0) * 100) / 100;   // bigger rooms count for more
 function slots(type) { return okRooms(type).reduce((a, r) => a + Math.max(1, Math.round((D.room[type].staff || 1) * r.size)) + TIER(r).slots, 0); }
 /* Workers fill a room's staff slots at full strength; extra people help at 25%. */
-function shiftOutput(dutyId) {
+function shiftOutput(dutyId) { return shiftOutput0(dutyId) * workMul(); }
+function shiftOutput0(dutyId) {
   const d = D.duty[dutyId];
   if (STX()) { if (STX().aliases[dutyId]) return 0; const room = STX()._of[dutyId], stn = room && STX().stations[room];
     if (stn && stn.crew === dutyId) { const ds = stationDuties(room), n = slots(room);
@@ -2209,7 +2211,7 @@ function flows() {
   if (aqua) { add('food', 'Aquaculture' + (aqua > 1 ? ' ×' + aqua : '') + ' (automatic)', aqua * 1 * pf); add('food', 'Fish tank crew', out('fish_tanks') * 0.8 * pf); }
   const cooks = out('cook_meals') > 0, aw = awake(), nh = Math.round(aw.filter(p => !isAlien(p) || D.ppl[p.species].family === 'human').reduce((a, p) => a + (FM() && ageOf(p) < 12 ? FM().kidFood : 1), 0) * 10) / 10, groups = {};
   for (const p of aw) if (isAlien(p) && D.ppl[p.species].family !== 'human') (groups[p.species] = groups[p.species] || []).push(p);
-  add('food', 'Meals for ' + nh + (cooks ? '' : ' (no cook: 10% waste)'), -nh * (cooks ? 1 : 1.1));
+  add('food', 'Meals for ' + nh + (cooks ? '' : ' (no cook: 10% waste)'), -nh * (cooks ? 1 : 1.1) * cMul('foodMul'));
   let alienWater = 0, alienAir = 0;
   for (const pid in groups) { const C = D.ppl[pid].crew, k = groups[pid].length, nm = D.ppl[pid].name.replace(/^the /, '') + ' crew (' + k + ')';
     for (const r in C.diet) { if (r === 'water') alienWater += C.diet[r] * k; else add(r, nm, -C.diet[r] * k); }
@@ -2270,6 +2272,7 @@ function day() {
     let target = 60 + (cooks > 0 ? 5 : -5) + (roomOk('mess_hall') ? 5 : 0) + (S.power.short ? -8 : 0) + MOODX + (p.pet ? D.hb.pets.moraleOwner : 0) + decorMorale(p) + crewMood(p) + lifeMood(p) + stationMorale(p) + (p.griefUntil && p.griefUntil > Math.floor(S.t / DAY) ? D.hb.pets.griefMorale : 0);
     if (p.duty && isOffRole(p, p.duty)) target -= 6 * ((p.traits.ambition || 50) / 50);
     if (!p.duty) target -= 4;
+    if (CO()) target += cSum('morale') + (councilSeatOf(p.id) ? CO().mood.seatMoodlet : 0) + (p.isCaptain ? cSum('captainMorale') : 0);
     p.morale = clamp(p.morale + (target - p.morale) * 0.15, 0, 100);
   }
   exposureDay(work);
@@ -2279,7 +2282,7 @@ function day() {
   crewDay();
   familyDay();
   stationDay();
-  crimeDay(); prisonDay();
+  crimeDay(); prisonDay(); councilDay();
   if (D.mgr) { personnelDay(); cryoDay(); volunteerDay(); }
   cloneDay();
   // xp from shifts
@@ -2487,6 +2490,7 @@ function resolveHazard() {
   const md = mul('mood'), mo = opts.reduce((a, o) => a + (o.mood || 0), 0); if (mo) for (const p of working()) moodlet(p, mo < 0 ? 'A tense few hours' : 'A good day', mo, 1);
   const tr = opts.reduce((a, o) => a + (o.trust || 0), 0); if (tr) S.trust = clamp(S.trust + tr, 0, 100);
   const tp = has('trap'); if (tp && rand() < tp.trap) { lines.push('It was a trap. Raiders were waiting behind the wreck.'); log(K.icon + ' ' + K.label + ': ' + lines.join(' '), 'bad'); recordHazard(h, K, ch, lines, 'bad'); spawnHazard('raiders', 1); return; }
+  if (outcome === 'good' && CO()) gainInfluence(CO().influence.hazard);
   log(K.icon + ' ' + (outcome === 'good' ? K.good : K.after) + ' ' + lines.join(' '), outcome === 'good' ? 'good' : 'bad');
   recordHazard(h, K, ch, lines, outcome);
 }
@@ -2565,12 +2569,115 @@ function prisonDay() {
   const guards = out0('guard_brig'), over = brigUsed() > brigCap();
   for (const x of [...(S.prisoners || [])]) {
     const name = x.name.first + ' ' + x.name.last;
-    if ((!guards || over) && rand() < PR.escapeUnguarded * (over ? 3 : 1)) { const v = Math.min(Math.floor(S.res.parts || 0), ri(1, 5)); S.res.parts -= v; S.prisoners = S.prisoners.filter(q => q !== x); log(name + ' escaped from the brig' + (v ? ' with ' + v + ' parts' : '') + '. ' + (over ? 'The brig is over capacity.' : 'Nobody was guarding it.'), 'bad'); continue; }
-    if (rand() < PR.soften) { const was = x.mood; x.mood = x.mood === 'bitter' ? 'wary' : 'willing'; if (was !== 'willing' && x.mood === 'willing') log(name + ', a prisoner from the ' + x.from + ', has asked to join the crew.', 'alert'); }
+    if ((!guards || over) && rand() < PR.escapeUnguarded * (over ? 3 : 1) * cMul('escape')) { const v = Math.min(Math.floor(S.res.parts || 0), ri(1, 5)); S.res.parts -= v; S.prisoners = S.prisoners.filter(q => q !== x); log(name + ' escaped from the brig' + (v ? ' with ' + v + ' parts' : '') + '. ' + (over ? 'The brig is over capacity.' : 'Nobody was guarding it.'), 'bad'); continue; }
+    if (rand() < PR.soften * cMul('soften')) { const was = x.mood; x.mood = x.mood === 'bitter' ? 'wary' : 'willing'; if (was !== 'willing' && x.mood === 'willing') log(name + ', a prisoner from the ' + x.from + ', has asked to join the crew.', 'alert'); }
   }
   for (const p of S.order.map(P).filter(q => q && q.parole && q.state === 'active')) {
     if (S.t >= p.parole) { p.parole = 0; p.bitter = false; log(fullName(p) + ' finished parole. One of us now.', 'good'); continue; }
     if (p.bitter && rand() < PR.paroleRunOdds / (1 + security())) { const v = Math.min(Math.floor(S.res.food || 0), ri(5, 15)); S.res.food -= v; p.state = 'departed'; p.duty = null; p.parole = 0; log(fullName(p) + ' broke parole and ran, taking ' + v + ' food.', 'bad'); }
+  }
+}
+/* ---------- the council (v0.39): appointed seats (councillors keep their jobs), laws voted on, the captain's edicts, influence.
+   Councillors vote from personality, department and how they feel about the captain; they propose laws and, pushed too far, give ultimatums ---------- */
+const CO = () => (D.cn && S.cfg.switches.council !== false ? D.cn : null);
+function council() {
+  if (!S.council) { const C = D.cn; S.council = { seats: {}, laws: {}, edicts: {}, influence: C ? C.influence.start : 0, grievance: 0, proposal: null, ultimatum: null, slowUntil: 0, votes: [], lastFailed: null };
+    if (C) { for (const st of C.seats) S.council.seats[st.id] = null; for (const L of C.laws) S.council.laws[L.id] = L.id === 'births' ? (S.cfg.births === 'paused' ? 'paused' : 'allowed') : L.default; } }
+  return S.council;
+}
+const lawDef = id => D.cn.laws.find(l => l.id === id);
+const lawOpt = (id, o) => lawDef(id).options.find(x => x.id === o);
+function councilFx() { const C = CO(); if (!C) return []; const K = council(), out = [];
+  for (const L of C.laws) { const o = lawOpt(L.id, K.laws[L.id] || L.default); if (o && o.fx) out.push(o.fx); }
+  for (const E of C.edicts) if (K.edicts[E.id]) out.push(E.fx);
+  return out; }
+function cMul(k) { return councilFx().reduce((a, f) => a * (f[k] != null ? f[k] : 1), 1); }
+function cSum(k) { return councilFx().reduce((a, f) => a + (f[k] || 0), 0); }
+function workMul() { const C = CO(); return C ? cMul('workMul') * (council().slowUntil > S.t ? C.mood.slowdownMul : 1) : 1; }
+function stewardSentence(dflt) { const f = councilFx().find(x => x.steward); return f ? f.steward : dflt; }
+function gainInfluence(v) { const C = CO(); if (!C || !v) return; const K = council(); K.influence = clamp(K.influence + v, -50, C.influence.max); }
+function councilSeatOf(pid) { if (!S.council) return null; for (const k in S.council.seats) if (S.council.seats[k] === pid) return k; return null; }
+function councillors() { const K = council(); return Object.entries(K.seats).filter(([, pid]) => pid && P(pid)).map(([seat, pid]) => ({ seat, p: P(pid) })); }
+function leanScore(p, lean, seat, depts) { let s = 0; for (const t in (lean || {})) s += lean[t] * ((p.traits[t] == null ? 50 : p.traits[t]) - 50) / 10; if (depts && depts[seat]) s += depts[seat] * 3; return s; }
+function optScore(p, seat, lawId, optId) { const o = lawOpt(lawId, optId); return leanScore(p, o.lean, seat, o.depts); }
+function captainBias(p) { const C = CO(); return C.mood.captainBias * ((p.morale - 50) / 10 + (S.trust - 50) / 20) - council().grievance * 0.6; }
+function voteWhy(p, seat, lawId, optId, bias) {
+  const o = lawOpt(lawId, optId), parts = [];
+  const TW = { kindness: ['kind heart', 'hard heart'], drive: ['drive', 'easygoing nature'], ambition: ['ambition', 'modesty'], impulse: ['impulsiveness', 'caution'], social: ['love of company', 'love of quiet'], romance: ['romantic streak', 'practical streak'], creativity: ['creativity', 'practical mind'], vice: ['vices', 'clean living'] };
+  for (const t in (o.lean || {})) { const tv = (p.traits[t] == null ? 50 : p.traits[t]) - 50, v = o.lean[t] * tv; if (Math.abs(v) >= 25) parts.push([Math.abs(v), 'their ' + ((TW[t] || [t, t])[tv > 0 ? 0 : 1])]); }
+  if (o.depts && o.depts[seat]) parts.push([Math.abs(o.depts[seat]) * 30, o.depts[seat] > 0 ? 'good for their department' : 'bad for their department']);
+  if (bias != null && Math.abs(bias) >= 1.5) parts.push([Math.abs(bias) * 20, bias > 0 ? 'they trust the captain' : 'they’re unhappy with the captain']);
+  parts.sort((a, b) => b[0] - a[0]); return parts.length ? parts[0][1] : 'no strong feelings';
+}
+function tally(lawId, optId, fromCaptain) {
+  const K = council(), cur = K.laws[lawId], votes = [];
+  for (const { seat, p } of councillors()) { const bias = fromCaptain ? captainBias(p) : 0, d = optScore(p, seat, lawId, optId) - optScore(p, seat, lawId, cur) + bias; votes.push({ pid: p.id, seat, yes: d > 0, why: voteWhy(p, seat, lawId, optId, fromCaptain ? bias : null) }); }
+  const yes = votes.filter(v => v.yes).length; return { votes, yes, passed: !votes.length || yes * 2 > votes.length };
+}
+function applyLaw(lawId, optId, how) {
+  const K = council(), o = lawOpt(lawId, optId); K.laws[lawId] = optId; if (o.fx && o.fx.births) S.cfg.births = o.fx.births;
+  if (K.ultimatum && K.ultimatum.law === lawId && K.ultimatum.opt === optId) { K.ultimatum = null; K.grievance = 0; log('The council’s demand is met. They’re back on side.', 'good'); }
+  if (K.proposal && K.proposal.law === lawId) K.proposal = null;
+  log('New law: ' + lawDef(lawId).label.toLowerCase() + ' → ' + o.label.toLowerCase() + ' (' + how + ').', 'info');
+}
+function canPropose(lawId, optId) { const C = CO(); if (!C) return 'The council is switched off.'; const L = lawDef(lawId); if (!L || !lawOpt(lawId, optId)) return 'No such law.'; if (council().laws[lawId] === optId) return 'That’s already the law.'; if (council().influence < C.influence.propose) return 'Not enough influence (needs ' + C.influence.propose + ').'; return ''; }
+function proposeLaw(lawId, optId) {
+  const why = canPropose(lawId, optId); if (why) return { error: why }; const C = CO(), K = council();
+  K.influence -= C.influence.propose; const t = tally(lawId, optId, true), rec = { t: S.t, law: lawId, opt: optId, by: 'captain', votes: t.votes, passed: t.passed };
+  K.votes.push(rec); if (K.votes.length > 20) K.votes.shift();
+  if (t.passed) { applyLaw(lawId, optId, t.votes.length ? 'passed ' + t.yes + ' to ' + (t.votes.length - t.yes) : 'no council seated: your word is law'); K.lastFailed = null; }
+  else { K.lastFailed = { law: lawId, opt: optId }; log('The council voted down ' + lawOpt(lawId, optId).label.toLowerCase() + ', ' + t.yes + ' to ' + (t.votes.length - t.yes) + '. You can force it through, at a cost.', 'bad'); }
+  return rec;
+}
+function forceLaw(lawId, optId) { const C = CO(), K = council(); if (!C) return 'The council is switched off.'; if (!K.lastFailed || K.lastFailed.law !== lawId || K.lastFailed.opt !== optId) return 'Propose it first.'; if (K.influence < C.influence.force) return 'Not enough influence (needs ' + C.influence.force + ').';
+  K.influence -= C.influence.force; S.trust = clamp(S.trust - C.influence.forceTrust, 0, 100); K.grievance += 2; K.lastFailed = null; applyLaw(lawId, optId, 'forced through over the council'); for (const { p } of councillors()) moodlet(p, 'The captain overruled the council', -8, 5); return ''; }
+function appoint(seatId, pid) {
+  const C = CO(), K = council(); if (!C) return 'The council is switched off.'; if (!(seatId in K.seats)) return 'No such seat.';
+  const p = pid && P(pid); if (pid && (!p || p.state !== 'active')) return 'Only crew who are awake and aboard.'; if (pid && p.isCaptain) return 'The captain doesn’t sit on the council.';
+  const old = K.seats[seatId] && P(K.seats[seatId]);
+  if (old && old.id !== pid) { if (K.influence < C.influence.replace) return 'Replacing a councillor takes ' + C.influence.replace + ' influence.'; K.influence -= C.influence.replace; moodlet(old, 'Removed from the council', -10, 5); K.grievance += 1; }
+  if (pid) { const was = councilSeatOf(pid); if (was && was !== seatId) K.seats[was] = null; }
+  K.seats[seatId] = pid || null;
+  log(pid ? fullName(p) + ' now holds the ' + C.seats.find(x => x.id === seatId).label.toLowerCase() + ' (on top of their regular job).' : 'The ' + C.seats.find(x => x.id === seatId).label.toLowerCase() + ' is empty.', 'info'); return '';
+}
+function setEdict(id, on) {
+  const C = CO(), K = council(); if (!C) return 'The council is switched off.'; const E = C.edicts.find(e => e.id === id); if (!E) return 'No such edict.';
+  if (on && K.influence < E.upkeep * 3) return 'Not enough influence to keep it running.';
+  K.edicts[id] = !!on; if (on) for (const { p } of councillors()) if (leanScore(p, E.lean) < -2) K.grievance += 0.5;
+  log((on ? 'Edict: ' : 'Edict lifted: ') + E.label.toLowerCase() + '.', 'info'); return '';
+}
+function answerProposal(accept) {
+  const K = council(), pr = K.proposal; if (!pr) return 'No proposal waiting.';
+  K.proposal = null; const p = P(pr.by);
+  if (accept) { applyLaw(pr.law, pr.opt, 'proposed by ' + (p ? fullName(p) : 'the council') + ', accepted by the captain'); K.grievance = Math.max(0, K.grievance - 1); }
+  else { K.grievance += 1; if (p) moodlet(p, 'The captain vetoed their proposal', -6, 4); log('You vetoed the council’s proposal on ' + lawDef(pr.law).label.toLowerCase() + '.', 'info'); }
+  return '';
+}
+function meetUltimatum() { const K = council(), U = K.ultimatum; if (!U) return 'No demand on the table.'; applyLaw(U.law, U.opt, 'the council’s demand, met'); return ''; }
+function councilDay() {
+  const C = CO(); if (!C) return; const K = council(), day = Math.floor(S.t / DAY);
+  for (const k in K.seats) { const p = K.seats[k] && P(K.seats[k]); if (K.seats[k] && (!p || p.state !== 'active')) { log((p ? fullName(p) : 'A councillor') + ' can no longer sit on the council. The ' + C.seats.find(x => x.id === k).label.toLowerCase() + ' is empty.', 'info'); K.seats[k] = null; } }
+  gainInfluence(C.influence.perDay + S.trust * C.influence.perTrust);
+  for (const E of C.edicts) if (K.edicts[E.id]) K.influence -= E.upkeep;
+  if (K.influence < 0) { const on = C.edicts.filter(e => K.edicts[e.id]).sort((a, b) => b.upkeep - a.upkeep)[0]; if (on) { K.edicts[on.id] = false; log('We ran out of influence: the ' + on.label.toLowerCase() + ' edict lapsed.', 'bad'); } }
+  const tp = cSum('trustPerDay'); if (tp) S.trust = clamp(S.trust + tp, 0, 100);
+  const seated = councillors(); if (!seated.length) return;
+  // proposals expire; ultimatums come due
+  if (K.proposal && day >= K.proposal.until) { if (!S.offlineRun) K.grievance += 1; log('The council’s proposal on ' + lawDef(K.proposal.law).label.toLowerCase() + ' lapsed unanswered.', 'info'); K.proposal = null; }
+  if (K.ultimatum && day >= K.ultimatum.until) { const U = K.ultimatum; K.ultimatum = null; K.grievance = Math.ceil(C.mood.grievanceUltimatum / 2); K.slowUntil = S.t + C.mood.slowdownDays * DAY; S.trust = clamp(S.trust - C.mood.ultimatumTrust, 0, 100);
+    for (const { p } of seated) moodlet(p, 'The captain ignored the council', -C.mood.ultimatumMorale, 7);
+    log('The council’s deadline passed. They’ve stopped cooperating: work slows for ' + C.mood.slowdownDays + ' days, and word spreads.', 'bad'); }
+  // a councillor brings a proposal
+  if (!K.proposal && !K.ultimatum && day % C.mood.proposalEvery === 0 && rand() < C.mood.proposalOdds) {
+    let best = null; for (const { seat, p } of seated) for (const L of C.laws) for (const o of L.options) { if (o.id === K.laws[L.id]) continue; const d = optScore(p, seat, L.id, o.id) - optScore(p, seat, L.id, K.laws[L.id]); if (d > 2 && (!best || d > best.d)) best = { d, by: p.id, law: L.id, opt: o.id }; }
+    if (best) { const t = tally(best.law, best.opt, false); K.proposal = { by: best.by, law: best.law, opt: best.opt, until: day + C.mood.proposalDays, yes: t.yes, of: t.votes.length };
+      log(fullName(P(best.by)) + ' proposes to the council: ' + lawOpt(best.law, best.opt).label.toLowerCase() + ' (' + t.yes + ' of ' + t.votes.length + ' councillors back it). Your call: Crew → Council.', 'alert'); }
+  }
+  // pushed too far: an ultimatum
+  if (!K.ultimatum && K.grievance >= C.mood.grievanceUltimatum) {
+    let worst = null; for (const { seat, p } of seated) for (const L of C.laws) for (const o of L.options) { if (o.id === K.laws[L.id]) continue; const d = optScore(p, seat, L.id, o.id) - optScore(p, seat, L.id, K.laws[L.id]) + (50 - p.morale) / 10; if (!worst || d > worst.d) worst = { d, by: p.id, law: L.id, opt: o.id }; }
+    if (worst) { K.ultimatum = { by: worst.by, law: worst.law, opt: worst.opt, until: day + C.mood.ultimatumDays }; K.proposal = null;
+      log(C.ultimatums[0].text.replace('{name}', fullName(P(worst.by))).replace('{law}', lawDef(worst.law).label.toLowerCase() + ' (to ' + lawOpt(worst.law, worst.opt).label.toLowerCase() + ')').replace('{days}', C.mood.ultimatumDays), 'bad'); }
   }
 }
 /* catch-up after the player was away: capped, AI safe mode by default */
@@ -2651,7 +2758,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, spawnHazard, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, spawnHazard, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
