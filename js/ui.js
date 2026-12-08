@@ -7,7 +7,9 @@ const app = $('#app'), live = $('#live');
 const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
-window.UI_DEBUG = UI;   // read-only peek for the test harness
+window.UI_DEBUG = UI;
+try { UI.statusOpen = localStorage.getItem('manifest.statusOpen') !== '0'; } catch (_) {}
+document.addEventListener('toggle', e => { if (e.target && e.target.id === 'statusbox') { UI.statusOpen = e.target.open; try { localStorage.setItem('manifest.statusOpen', e.target.open ? '1' : '0'); } catch (_) {} } }, true);   // read-only peek for the test harness
 let D, S;
 
 /* ---------- boot ---------- */
@@ -627,7 +629,7 @@ function posControls(g) {
 function buildPanel(g) {
   const b = B();
   if (b.mode === 'move') { const r = S.rooms.find(q => q.uid === b.moveUid); const c = SIM.moveCost(r);
-    return `<h3 style="margin:0 0 6px">Move ${esc(D.room[r.type].label)}</h3><p class="muted" style="margin:0 0 6px;font-size:.88rem">Its crew and condition come along. Cost: ${Object.entries(c).map(([k, v]) => v + ' ' + k).join(', ') || 'free'}.</p>${posControls(g)}`; }
+    return `<h3 style="margin:0 0 6px">Move ${esc(D.room[r.type].label)}</h3><p class="muted" style="margin:0 0 6px;font-size:.88rem">Its crew and condition come along. Moving costs a quarter of the build cost (new fittings, seals and cable): ${Object.entries(c).map(([k, v]) => v + ' ' + k).join(', ') || 'free'}.${Object.entries(c).filter(([k, v]) => (S.res[k] || 0) < v).map(([k, v]) => ` <span class="bad">You have ${Math.floor(S.res[k] || 0)} ${k}.</span>`).join('')}</p>${posControls(g)}`; }
   if (b.mode === 'window') { if (!b.side) b.side = 'n'; const here = (S.windows || []).filter(w => w.deck === b.deck);
     return `<h3 style="margin:0 0 6px">Windows</h3><p class="muted" style="margin:0 0 6px;font-size:.88rem">A window goes in one wall of a room. Facing space, it shows on the outside of the ship too. Facing another room or a corridor, it's an inside window. Views lift everyone's morale a little. Cost: ${S.stowed && S.stowed.window ? 'free (' + S.stowed.window + ' stowed)' : D.shipStats.windows.cost.metals + ' metals'}. Tap a room's edge cell, then pick the wall.</p>
      <div class="pal" role="radiogroup" aria-label="Wall">${['n', 'e', 's', 'w'].map(k => `<button role="radio" aria-checked="${b.side === k}" aria-pressed="${b.side === k}" data-ws="${k}">${SIDE_NAME[k][0].toUpperCase() + SIDE_NAME[k].slice(1)} wall</button>`).join('')}</div>
@@ -703,7 +705,9 @@ function statusPanel() {
       ${k === 'power' && S.batteryCap ? `<li>Batteries: ${Math.round(S.battery)}/${S.batteryCap} stored</li>` : ''}</ul></details>`;
   }).join('');
   const cut = S.rooms.filter(r => r.built && !SIM.isLinked(r)).length;
-  return `<section class="card" aria-labelledby="stt"><h3 id="stt" style="margin:0 0 4px">Ship status <span class="muted" style="font-size:.8rem;font-weight:400">per game day · tap a line to see where it comes from</span></h3>${S.power.short ? '<p class="bad" style="margin:4px 0">Power short: everything runs at 60%.</p>' : ''}${cut ? `<p class="bad" style="margin:4px 0">${cut} room${cut > 1 ? 's have' : ' has'} no access and do${cut > 1 ? '' : 'es'} nothing until connected.</p>` : ''}${rows}</section>`;
+  const short = Object.keys(fl.F).filter(k => k !== 'power' && fl.F[k].reduce((t, x) => t + x.v, 0) < 0 && S.res[k] !== undefined && S.res[k] < 30).map(k => FLOWLABEL[k]);
+  const warn = (S.power.short ? 1 : 0) + (cut ? 1 : 0) + short.length;
+  return `<details class="card statusbox" id="statusbox"${UI.statusOpen === false ? '' : ' open'}><summary><h3 id="stt" style="margin:0 0 4px;display:inline">Ship status</h3> <span class="muted" style="font-size:.8rem;font-weight:400">${UI.statusOpen === false ? (warn ? '<span class="bad">⚠ ' + warn + ' warning' + (warn > 1 ? 's' : '') + (short.length ? ': ' + esc(short.join(', ')) + ' running low' : '') + '</span> · tap to open' : 'all steady · tap to open') : 'per game day · tap a line to see where it comes from · tap the title to fold'}</span></summary>${S.power.short ? '<p class="bad" style="margin:4px 0">Power short: everything runs at 60%.</p>' : ''}${cut ? `<p class="bad" style="margin:4px 0">${cut} room${cut > 1 ? 's have' : ' has'} no access and do${cut > 1 ? '' : 'es'} nothing until connected.</p>` : ''}${rows}</details>`;
 }
 function bar(v, label) { const c = v < 30 ? ' low' : v < 60 ? ' mid' : ''; return `<div class="bar${c}" role="img" aria-label="${label} ${Math.round(v)} percent"><i style="width:${Math.max(0, Math.min(100, v))}%"></i></div>`; }
 function roleBadges(p) {

@@ -16,6 +16,10 @@
 
 
 
+## v0.22.2 — small fixes from Mat's play notes (Dec 8, 2026)
+- Ship status on the Ship tab folds up (tap its title). Folded, it still shows warnings, such as resources running low. Remembered between visits.
+- Moving a room says plainly that it costs a quarter of the build cost and how much you have.
+
 ## v0.22.1 — exterior touch fix (Dec 8, 2026)
 - Mat couldn't pinch, zoom or drag the exterior view on his phone. The page was grabbing vertical drags as scrolling, and there was no pinch at all. Now: one finger turns and tilts the ship, two fingers pinch to zoom and drag to pan, a tap still picks a spot, and the page stays put while you touch the ship. The Home button resets the view. The browser test now does a real touch drag and pinch on the phone size.
 

@@ -71,3 +71,4 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Put someone back in cryo from their panel ("Back to cryo") and wake them again.
 - [ ] Write: one "how they see us" sentence per people (and their names).
 - [ ] Exterior on the phone: one finger turns/tilts, two-finger pinch zooms, two-finger drag pans, the page doesn't scroll (v0.22.1).
+- [ ] Ship tab: fold Ship status by tapping its title; folded, it shows warnings (v0.22.2).
