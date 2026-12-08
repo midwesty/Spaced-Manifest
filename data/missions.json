@@ -220,5 +220,23 @@
    "research",
    "finds"
   ]
+ },
+ {
+  "id": "hunt",
+  "label": "Hunting",
+  "about": "Hunt a native species for meat, hide and materials.",
+  "dept": "husbandry",
+  "skills": [
+   "survival",
+   "marksmanship"
+  ],
+  "minTeam": 2,
+  "maxTeam": 4,
+  "risk": "medium",
+  "rewards": [
+   "food",
+   "organics",
+   "hide"
+  ]
  }
 ]

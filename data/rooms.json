@@ -586,7 +586,7 @@
   "h": 2,
   "power": -3,
   "staff": 2,
-  "unlockAct": 3,
+  "unlockAct": 1,
   "cost": {
    "metals": 30,
    "parts": 20,

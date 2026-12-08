@@ -1,0 +1,1321 @@
+{
+ "_note": "Planet life. Hand-made families; each world rolls its own species from the families that live in its biome. class decides breeding: same family breeds freely; same class sometimes (often sterile); different classes only with the gene lab. size 1 tiny to 5 huge; temper 0 docile to 5 savage; tame 0..1. IDs never change.",
+ "classes": {
+  "avian": "winged",
+  "aquatic": "fish-like swimmer",
+  "furred": "furred walker",
+  "reptilian": "scaled walker",
+  "shelled": "shelled walker",
+  "tentacled": "soft, tentacled",
+  "plantlike": "plant-like",
+  "insectile": "many-legged, insect-like",
+  "bipedal": "two-legged walker",
+  "floater": "gas-floater"
+ },
+ "families": [
+  {
+   "id": "ash_grazer",
+   "label": "ash grazer",
+   "class": "shelled",
+   "biomes": [
+    "lava",
+    "iron_desert"
+   ],
+   "move": "walks",
+   "diet": "licks minerals",
+   "size": [
+    3,
+    5
+   ],
+   "temper": [
+    0,
+    2
+   ],
+   "tame": 0.5,
+   "uses": [
+    "food",
+    "materials",
+    "labor"
+   ],
+   "look": {
+    "body": "round",
+    "limbs": "legs",
+    "n": 6,
+    "extras": [
+     "shell",
+     "plates"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#4a3a32",
+    "#d9762a"
+   ]
+  },
+  {
+   "id": "cinder_stalker",
+   "label": "cinder stalker",
+   "class": "reptilian",
+   "biomes": [
+    "lava",
+    "iron_desert",
+    "storm"
+   ],
+   "move": "walks",
+   "diet": "hunts",
+   "size": [
+    2,
+    4
+   ],
+   "temper": [
+    3,
+    5
+   ],
+   "tame": 0.15,
+   "uses": [
+    "hide",
+    "materials"
+   ],
+   "look": {
+    "body": "long",
+    "limbs": "legs",
+    "n": 4,
+    "extras": [
+     "spikes",
+     "glow"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#3a2a24",
+    "#ff7a2a"
+   ]
+  },
+  {
+   "id": "vent_crawler",
+   "label": "vent crawler",
+   "class": "insectile",
+   "biomes": [
+    "lava",
+    "acid",
+    "ocean"
+   ],
+   "move": "crawls",
+   "diet": "scavenges",
+   "size": [
+    1,
+    2
+   ],
+   "temper": [
+    1,
+    3
+   ],
+   "tame": 0.2,
+   "uses": [
+    "chemicals",
+    "research"
+   ],
+   "look": {
+    "body": "flat",
+    "limbs": "legs",
+    "n": 8,
+    "extras": [
+     "antennae"
+    ],
+    "eyes": 4
+   },
+   "hues": [
+    "#5a4a3a",
+    "#e0c03a"
+   ]
+  },
+  {
+   "id": "spore_drifter",
+   "label": "spore drifter",
+   "class": "plantlike",
+   "biomes": [
+    "spore_jungle",
+    "infested"
+   ],
+   "move": "drifts",
+   "diet": "feeds on light",
+   "size": [
+    1,
+    2
+   ],
+   "temper": [
+    0,
+    1
+   ],
+   "tame": 0.3,
+   "uses": [
+    "medicine",
+    "organics",
+    "fun"
+   ],
+   "look": {
+    "body": "blob",
+    "limbs": "none",
+    "n": 0,
+    "extras": [
+     "glow",
+     "frills"
+    ],
+    "eyes": 0
+   },
+   "hues": [
+    "#8aa84a",
+    "#e0f07a"
+   ]
+  },
+  {
+   "id": "canopy_glider",
+   "label": "canopy glider",
+   "class": "avian",
+   "biomes": [
+    "spore_jungle",
+    "temperate",
+    "storm"
+   ],
+   "move": "glides",
+   "diet": "eats fruit and insects",
+   "size": [
+    1,
+    2
+   ],
+   "temper": [
+    0,
+    2
+   ],
+   "tame": 0.6,
+   "uses": [
+    "companion",
+    "fun",
+    "food"
+   ],
+   "look": {
+    "body": "round",
+    "limbs": "wings",
+    "n": 2,
+    "extras": [
+     "frills"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#4a7a6a",
+    "#f0a63a"
+   ]
+  },
+  {
+   "id": "mire_hulk",
+   "label": "mire hulk",
+   "class": "furred",
+   "biomes": [
+    "spore_jungle",
+    "temperate"
+   ],
+   "move": "walks",
+   "diet": "grazes",
+   "size": [
+    4,
+    5
+   ],
+   "temper": [
+    0,
+    2
+   ],
+   "tame": 0.7,
+   "uses": [
+    "food",
+    "fiber",
+    "labor"
+   ],
+   "look": {
+    "body": "long",
+    "limbs": "legs",
+    "n": 4,
+    "extras": [
+     "horns"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#6a5a3a",
+    "#c9a46a"
+   ]
+  },
+  {
+   "id": "rootling",
+   "label": "rootling",
+   "class": "plantlike",
+   "biomes": [
+    "spore_jungle",
+    "temperate",
+    "infested"
+   ],
+   "move": "shuffles",
+   "diet": "drinks sunlight and soil",
+   "size": [
+    1,
+    3
+   ],
+   "temper": [
+    0,
+    1
+   ],
+   "tame": 0.4,
+   "uses": [
+    "food",
+    "medicine",
+    "fun"
+   ],
+   "look": {
+    "body": "tall",
+    "limbs": "legs",
+    "n": 3,
+    "extras": [
+     "frills",
+     "glow"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#5a7a3a",
+    "#d8e86a"
+   ]
+  },
+  {
+   "id": "dune_runner",
+   "label": "dune runner",
+   "class": "reptilian",
+   "biomes": [
+    "iron_desert",
+    "temperate"
+   ],
+   "move": "runs",
+   "diet": "eats seeds and bugs",
+   "size": [
+    2,
+    3
+   ],
+   "temper": [
+    1,
+    3
+   ],
+   "tame": 0.55,
+   "uses": [
+    "labor",
+    "hide",
+    "food"
+   ],
+   "look": {
+    "body": "tall",
+    "limbs": "legs",
+    "n": 2,
+    "extras": [
+     "sail"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#9a6a3a",
+    "#e0c07a"
+   ]
+  },
+  {
+   "id": "burrow_mole",
+   "label": "burrowing delver",
+   "class": "furred",
+   "biomes": [
+    "iron_desert",
+    "ice"
+   ],
+   "move": "burrows",
+   "diet": "eats roots and grubs",
+   "size": [
+    1,
+    2
+   ],
+   "temper": [
+    1,
+    2
+   ],
+   "tame": 0.5,
+   "uses": [
+    "fiber",
+    "labor",
+    "companion"
+   ],
+   "look": {
+    "body": "round",
+    "limbs": "legs",
+    "n": 4,
+    "extras": [
+     "claws_front"
+    ],
+    "eyes": 1
+   },
+   "hues": [
+    "#6a5a4a",
+    "#b0a090"
+   ]
+  },
+  {
+   "id": "rust_beetle",
+   "label": "rust beetle",
+   "class": "insectile",
+   "biomes": [
+    "iron_desert",
+    "acid",
+    "crystal"
+   ],
+   "move": "crawls",
+   "diet": "eats metal oxides",
+   "size": [
+    1,
+    2
+   ],
+   "temper": [
+    0,
+    2
+   ],
+   "tame": 0.35,
+   "uses": [
+    "materials",
+    "research"
+   ],
+   "look": {
+    "body": "round",
+    "limbs": "legs",
+    "n": 6,
+    "extras": [
+     "shell",
+     "horns"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#8a4a2a",
+    "#d0703a"
+   ]
+  },
+  {
+   "id": "deep_lantern",
+   "label": "deep lantern",
+   "class": "aquatic",
+   "biomes": [
+    "ocean",
+    "ice"
+   ],
+   "move": "swims",
+   "diet": "hunts small fish",
+   "size": [
+    1,
+    3
+   ],
+   "temper": [
+    1,
+    3
+   ],
+   "tame": 0.3,
+   "uses": [
+    "food",
+    "fun",
+    "research"
+   ],
+   "look": {
+    "body": "long",
+    "limbs": "fins",
+    "n": 2,
+    "extras": [
+     "glow",
+     "antennae"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#2a4a6a",
+    "#4fe0d0"
+   ]
+  },
+  {
+   "id": "reef_mantle",
+   "label": "reef mantle",
+   "class": "tentacled",
+   "biomes": [
+    "ocean",
+    "acid"
+   ],
+   "move": "swims",
+   "diet": "filters and grabs",
+   "size": [
+    2,
+    4
+   ],
+   "temper": [
+    1,
+    3
+   ],
+   "tame": 0.25,
+   "uses": [
+    "food",
+    "medicine",
+    "research"
+   ],
+   "look": {
+    "body": "blob",
+    "limbs": "tentacles",
+    "n": 6,
+    "extras": [
+     "frills"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#5a3a6a",
+    "#e05a9a"
+   ]
+  },
+  {
+   "id": "shell_strider",
+   "label": "shell strider",
+   "class": "shelled",
+   "biomes": [
+    "ocean",
+    "ice",
+    "crystal"
+   ],
+   "move": "walks",
+   "diet": "scavenges the shallows",
+   "size": [
+    1,
+    3
+   ],
+   "temper": [
+    1,
+    3
+   ],
+   "tame": 0.4,
+   "uses": [
+    "food",
+    "materials"
+   ],
+   "look": {
+    "body": "flat",
+    "limbs": "legs",
+    "n": 8,
+    "extras": [
+     "shell",
+     "claws_front"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#7a4a3a",
+    "#f0a63a"
+   ]
+  },
+  {
+   "id": "kelp_drifter",
+   "label": "kelp drifter",
+   "class": "plantlike",
+   "biomes": [
+    "ocean",
+    "temperate"
+   ],
+   "move": "floats",
+   "diet": "drinks sunlight",
+   "size": [
+    2,
+    4
+   ],
+   "temper": [
+    0,
+    0
+   ],
+   "tame": 0.3,
+   "uses": [
+    "food",
+    "fiber",
+    "organics"
+   ],
+   "look": {
+    "body": "long",
+    "limbs": "fins",
+    "n": 4,
+    "extras": [
+     "frills"
+    ],
+    "eyes": 0
+   },
+   "hues": [
+    "#3a6a4a",
+    "#8fd18a"
+   ]
+  },
+  {
+   "id": "frost_loper",
+   "label": "frost loper",
+   "class": "furred",
+   "biomes": [
+    "ice",
+    "temperate"
+   ],
+   "move": "runs",
+   "diet": "hunts and scavenges",
+   "size": [
+    2,
+    3
+   ],
+   "temper": [
+    1,
+    3
+   ],
+   "tame": 0.85,
+   "uses": [
+    "companion",
+    "labor",
+    "hide"
+   ],
+   "look": {
+    "body": "long",
+    "limbs": "legs",
+    "n": 4,
+    "extras": [
+     "frills"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#c8d0d8",
+    "#4a6a8a"
+   ]
+  },
+  {
+   "id": "ice_wyrm",
+   "label": "ice wyrm",
+   "class": "reptilian",
+   "biomes": [
+    "ice",
+    "crystal"
+   ],
+   "move": "burrows",
+   "diet": "hunts burrowers",
+   "size": [
+    3,
+    5
+   ],
+   "temper": [
+    3,
+    5
+   ],
+   "tame": 0.1,
+   "uses": [
+    "hide",
+    "materials",
+    "research"
+   ],
+   "look": {
+    "body": "serpent",
+    "limbs": "none",
+    "n": 0,
+    "extras": [
+     "spikes",
+     "crystals"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#a8c8d8",
+    "#9fe6ff"
+   ]
+  },
+  {
+   "id": "brine_skater",
+   "label": "brine skater",
+   "class": "insectile",
+   "biomes": [
+    "ice",
+    "ocean",
+    "acid"
+   ],
+   "move": "skates",
+   "diet": "eats algae",
+   "size": [
+    1,
+    1
+   ],
+   "temper": [
+    0,
+    1
+   ],
+   "tame": 0.3,
+   "uses": [
+    "fun",
+    "research"
+   ],
+   "look": {
+    "body": "flat",
+    "limbs": "legs",
+    "n": 6,
+    "extras": [
+     "antennae"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#6a8a9a",
+    "#d0f0ff"
+   ]
+  },
+  {
+   "id": "acid_slug",
+   "label": "acid slug",
+   "class": "tentacled",
+   "biomes": [
+    "acid",
+    "infested"
+   ],
+   "move": "crawls",
+   "diet": "dissolves anything",
+   "size": [
+    1,
+    3
+   ],
+   "temper": [
+    1,
+    2
+   ],
+   "tame": 0.2,
+   "uses": [
+    "chemicals",
+    "medicine"
+   ],
+   "look": {
+    "body": "blob",
+    "limbs": "none",
+    "n": 0,
+    "extras": [
+     "glow",
+     "antennae"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#8aa83a",
+    "#d0f04a"
+   ]
+  },
+  {
+   "id": "storm_kite",
+   "label": "storm kite",
+   "class": "avian",
+   "biomes": [
+    "storm",
+    "gas_giant"
+   ],
+   "move": "soars",
+   "diet": "snatches drifting prey",
+   "size": [
+    2,
+    3
+   ],
+   "temper": [
+    2,
+    4
+   ],
+   "tame": 0.35,
+   "uses": [
+    "fun",
+    "research",
+    "companion"
+   ],
+   "look": {
+    "body": "round",
+    "limbs": "wings",
+    "n": 2,
+    "extras": [
+     "sail",
+     "glow"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#3a4a8a",
+    "#7ab8ff"
+   ]
+  },
+  {
+   "id": "static_eel",
+   "label": "static eel",
+   "class": "aquatic",
+   "biomes": [
+    "storm",
+    "ocean"
+   ],
+   "move": "swims through air and water",
+   "diet": "eats small prey",
+   "size": [
+    2,
+    4
+   ],
+   "temper": [
+    2,
+    4
+   ],
+   "tame": 0.15,
+   "uses": [
+    "research",
+    "materials"
+   ],
+   "look": {
+    "body": "serpent",
+    "limbs": "fins",
+    "n": 2,
+    "extras": [
+     "glow"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#2a3a6a",
+    "#9fd0ff"
+   ]
+  },
+  {
+   "id": "lichen_mat",
+   "label": "lichen mat",
+   "class": "plantlike",
+   "biomes": [
+    "airless",
+    "crystal",
+    "ice"
+   ],
+   "move": "spreads",
+   "diet": "eats starlight and rock",
+   "size": [
+    1,
+    2
+   ],
+   "temper": [
+    0,
+    0
+   ],
+   "tame": 0.2,
+   "uses": [
+    "medicine",
+    "organics",
+    "research"
+   ],
+   "look": {
+    "body": "flat",
+    "limbs": "none",
+    "n": 0,
+    "extras": [
+     "glow"
+    ],
+    "eyes": 0
+   },
+   "hues": [
+    "#6a6a5a",
+    "#c0c8a0"
+   ]
+  },
+  {
+   "id": "vacuum_mite",
+   "label": "vacuum mite",
+   "class": "insectile",
+   "biomes": [
+    "airless",
+    "crystal"
+   ],
+   "move": "crawls",
+   "diet": "grazes lichen",
+   "size": [
+    1,
+    1
+   ],
+   "temper": [
+    0,
+    1
+   ],
+   "tame": 0.2,
+   "uses": [
+    "research",
+    "fun"
+   ],
+   "look": {
+    "body": "round",
+    "limbs": "legs",
+    "n": 8,
+    "extras": [
+     "plates"
+    ],
+    "eyes": 6
+   },
+   "hues": [
+    "#5a5a6a",
+    "#c0c8e0"
+   ]
+  },
+  {
+   "id": "glass_crab",
+   "label": "glass crab",
+   "class": "shelled",
+   "biomes": [
+    "crystal",
+    "airless"
+   ],
+   "move": "walks",
+   "diet": "grinds crystal",
+   "size": [
+    1,
+    3
+   ],
+   "temper": [
+    1,
+    3
+   ],
+   "tame": 0.3,
+   "uses": [
+    "materials",
+    "research",
+    "fun"
+   ],
+   "look": {
+    "body": "flat",
+    "limbs": "legs",
+    "n": 6,
+    "extras": [
+     "crystals",
+     "claws_front"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#a8e0d8",
+    "#e0fff8"
+   ]
+  },
+  {
+   "id": "prism_moth",
+   "label": "prism moth",
+   "class": "avian",
+   "biomes": [
+    "crystal",
+    "temperate"
+   ],
+   "move": "flutters",
+   "diet": "sips mineral water",
+   "size": [
+    1,
+    1
+   ],
+   "temper": [
+    0,
+    1
+   ],
+   "tame": 0.5,
+   "uses": [
+    "fun",
+    "companion",
+    "research"
+   ],
+   "look": {
+    "body": "round",
+    "limbs": "wings",
+    "n": 4,
+    "extras": [
+     "antennae",
+     "glow"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#c8b8e8",
+    "#f0e0ff"
+   ]
+  },
+  {
+   "id": "hive_swarm",
+   "label": "hive swarmer",
+   "class": "insectile",
+   "biomes": [
+    "infested",
+    "spore_jungle"
+   ],
+   "move": "swarms",
+   "diet": "eats everything",
+   "size": [
+    1,
+    2
+   ],
+   "temper": [
+    2,
+    4
+   ],
+   "tame": 0.05,
+   "uses": [
+    "research",
+    "chemicals"
+   ],
+   "look": {
+    "body": "round",
+    "limbs": "wings",
+    "n": 2,
+    "extras": [
+     "antennae",
+     "spikes"
+    ],
+    "eyes": 4
+   },
+   "hues": [
+    "#5a4a2a",
+    "#e0c03a"
+   ]
+  },
+  {
+   "id": "host_crawler",
+   "label": "host crawler",
+   "class": "tentacled",
+   "biomes": [
+    "infested"
+   ],
+   "move": "crawls",
+   "diet": "lives inside other animals",
+   "size": [
+    1,
+    2
+   ],
+   "temper": [
+    2,
+    4
+   ],
+   "tame": 0.05,
+   "uses": [
+    "research",
+    "medicine"
+   ],
+   "look": {
+    "body": "blob",
+    "limbs": "tentacles",
+    "n": 8,
+    "extras": [
+     "glow"
+    ],
+    "eyes": 1
+   },
+   "hues": [
+    "#7a3a4a",
+    "#e05a7a"
+   ]
+  },
+  {
+   "id": "sky_whale",
+   "label": "sky whale",
+   "class": "floater",
+   "biomes": [
+    "gas_giant"
+   ],
+   "move": "floats",
+   "diet": "filters drifting life",
+   "size": [
+    5,
+    5
+   ],
+   "temper": [
+    0,
+    1
+   ],
+   "tame": 0.2,
+   "uses": [
+    "research",
+    "fun",
+    "materials"
+   ],
+   "look": {
+    "body": "long",
+    "limbs": "fins",
+    "n": 4,
+    "extras": [
+     "sail",
+     "glow"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#6a7a9a",
+    "#f0d8a0"
+   ]
+  },
+  {
+   "id": "gas_jelly",
+   "label": "gas jelly",
+   "class": "floater",
+   "biomes": [
+    "gas_giant",
+    "storm"
+   ],
+   "move": "drifts",
+   "diet": "stings drifting prey",
+   "size": [
+    1,
+    3
+   ],
+   "temper": [
+    1,
+    3
+   ],
+   "tame": 0.15,
+   "uses": [
+    "chemicals",
+    "research",
+    "fun"
+   ],
+   "look": {
+    "body": "blob",
+    "limbs": "tentacles",
+    "n": 6,
+    "extras": [
+     "glow"
+    ],
+    "eyes": 0
+   },
+   "hues": [
+    "#9a6aa8",
+    "#f0a0e0"
+   ]
+  },
+  {
+   "id": "meadow_hopper",
+   "label": "meadow hopper",
+   "class": "furred",
+   "biomes": [
+    "temperate",
+    "spore_jungle"
+   ],
+   "move": "hops",
+   "diet": "grazes",
+   "size": [
+    1,
+    1
+   ],
+   "temper": [
+    0,
+    1
+   ],
+   "tame": 0.8,
+   "uses": [
+    "companion",
+    "food",
+    "fun"
+   ],
+   "look": {
+    "body": "round",
+    "limbs": "legs",
+    "n": 2,
+    "extras": [
+     "frills"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#a88a6a",
+    "#f0e0c0"
+   ]
+  },
+  {
+   "id": "tide_grazer",
+   "label": "tide grazer",
+   "class": "aquatic",
+   "biomes": [
+    "ocean",
+    "ice",
+    "temperate"
+   ],
+   "move": "swims and hauls out",
+   "diet": "grazes kelp",
+   "size": [
+    2,
+    4
+   ],
+   "temper": [
+    0,
+    2
+   ],
+   "tame": 0.6,
+   "uses": [
+    "food",
+    "hide",
+    "companion"
+   ],
+   "look": {
+    "body": "long",
+    "limbs": "fins",
+    "n": 4,
+    "extras": [
+     "frills"
+    ],
+    "eyes": 2
+   },
+   "hues": [
+    "#5a6a6a",
+    "#c8d0c8"
+   ]
+  }
+ ],
+ "perWorld": {
+  "airless": [
+   0,
+   2
+  ],
+  "gas_giant": [
+   1,
+   2
+  ],
+  "crystal": [
+   1,
+   3
+  ],
+  "lava": [
+   1,
+   3
+  ],
+  "acid": [
+   1,
+   3
+  ],
+  "storm": [
+   1,
+   3
+  ],
+  "infested": [
+   2,
+   4
+  ],
+  "ice": [
+   2,
+   4
+  ],
+  "iron_desert": [
+   2,
+   4
+  ],
+  "ocean": [
+   2,
+   5
+  ],
+  "spore_jungle": [
+   3,
+   5
+  ],
+  "temperate": [
+   3,
+   6
+  ]
+ },
+ "words": {
+  "size": {
+   "1": [
+    "Pygmy",
+    "Lesser",
+    "Small"
+   ],
+   "2": [
+    "Little",
+    "Common",
+    ""
+   ],
+   "3": [
+    "Common",
+    "",
+    "Banded"
+   ],
+   "4": [
+    "Greater",
+    "Great",
+    "Broad"
+   ],
+   "5": [
+    "Giant",
+    "Titan",
+    "Elder"
+   ]
+  },
+  "color": [
+   "Ash",
+   "Ember",
+   "Pale",
+   "Mottled",
+   "Banded",
+   "Rust",
+   "Dusk",
+   "Silver",
+   "Black",
+   "Spotted",
+   "Ringed",
+   "Striped",
+   "Hooded",
+   "Crested",
+   "Glass",
+   "Bone"
+  ],
+  "temper": {
+   "0": [
+    "Placid",
+    "Gentle"
+   ],
+   "5": [
+    "Savage",
+    "Dread"
+   ]
+  }
+ },
+ "sizeWords": [
+  "",
+  "tiny",
+  "small",
+  "medium",
+  "large",
+  "huge"
+ ],
+ "temperWords": [
+  "docile",
+  "calm",
+  "wary",
+  "skittish",
+  "aggressive",
+  "savage"
+ ],
+ "useWords": {
+  "food": "food",
+  "fiber": "fiber",
+  "hide": "hide",
+  "medicine": "medicine",
+  "labor": "work animal",
+  "companion": "companion",
+  "materials": "materials",
+  "research": "research value",
+  "chemicals": "chemicals",
+  "organics": "organics",
+  "fun": "fun to keep"
+ },
+ "study": {
+  "need": 24,
+  "perOutput": 1.5,
+  "holdPerLab": 4,
+  "wildPop": 100
+ },
+ "yields": {
+  "hunt": {
+   "food": 10,
+   "organics": 4,
+   "hide": 3
+  },
+  "capture": [
+   1,
+   3
+  ]
+ }
+}

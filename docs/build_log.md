@@ -10,6 +10,16 @@
 
 
 
+
+## v0.16.0 — planet life and the Codex (Dec 7, 2026)
+- **30 hand-made animal families** (data/fauna.json) across the 12 kinds of world: ash grazers, cinder stalkers, frost lopers, sky whales, glass crabs, reef mantles, meadow hoppers and more. Each family has a **body class** (avian, aquatic, furred, reptilian, shelled, tentacled, plant-like, insect-like, two-legged, gas-floater) for the agreed breeding rules, plus how it moves, what it eats, size and temper ranges, how tamable it is, what it's good for, and its look.
+- **Every world rolls its own species** from the families that live in its biome (barren moons few, temperate worlds many), each with its own name ("Striped frost loper", "Greater dusk tide grazer"), size, temper, hardiness, breeding rate, smarts, tamability, colors and body. Generated from the game's seed per world, so the same seed always gives the same animals and nothing else in the game changes.
+- **Finding them:** survey landings reveal about half a world's species, scouting parties the rest. Worlds show "life: N species, M seen" once surveyed.
+- **Codex** (Space → Codex): every species you've seen, grouped by world, with a picture drawn from its body plan, a full description in words, and what you know: ◔ seen, ◑ sampled (diet, temper, hardiness), ● studied (uses, tamability, breeding rate, smarts, breeding class).
+- **New missions:** Specimen capture brings live animals home (needs room to hold them), Hunting brings food, organics and hide (hide becomes parts) and thins the wild population. Overhunt and the species is gone from that world, and CAM warns you before it gets there. Sample collecting now samples a seen species. Temper and size make captures and hunts riskier.
+- **The xenobiology lab** is now available from the start. Each one holds 4 live specimens (they eat a little food) and studies one species at a time with people on "Studying a specimen"; live specimens study faster. A finished study gives +20 research.
+- Release held specimens back to their world when you're in that system.
+
 ## v0.15.0 — you can see the changes (Dec 7, 2026)
 - **Body changes show on people** everywhere: the 3D crew walking the decks, the small portraits in lists, and a new full-body picture in the person panel (shown once someone has a change).
 - data/mutation_looks.json gives each exposure type a color, a glow and four signature shapes. Tier 1 is an accent (glowing eyes, a patch, colored hands or feet). Tier 2 recolors and plates the zone. Tier 3 changes its shape, matched to the change's name: Basalt crest, Furnace core, Magma veins, Tentacle arms and legs, Lantern eyes (glowing antennae), Living geode shell, Mycelial roots, and so on.

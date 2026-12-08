@@ -174,7 +174,7 @@ mr = J('mission_rules.json'); mids = {x['id'] for x in J('missions.json')}
 for k, v in mr.items():
     if k.startswith('_') or k in ('decisions', 'leads', 'convert'): continue
     if k not in mids: err.append(f'mission_rules: {k} is not in missions.json')
-    if v.get('target') not in ('planet', 'system', 'lead'): err.append(f'mission_rules: {k} has a bad target')
+    if v.get('target') not in ('planet', 'system', 'lead', 'species'): err.append(f'mission_rules: {k} has a bad target')
     if not v.get('craft') and v.get('needs') not in room_ids: err.append(f'mission_rules: {k} needs an unknown room')
     for b in v.get('biomes', []) + v.get('notBiomes', []):
         if b not in biomes: err.append(f'mission_rules: {k} names unknown biome {b}')
@@ -198,6 +198,19 @@ for t in exids:
 for t, v in ml['types'].items():
     for z in ('head', 'torso', 'arms', 'legs'):
         if v.get(z) not in ml['shapes'][z]: err.append(f'mutation_looks: {t} {z} shape {v.get(z)} is not in the library')
+
+# planet life
+fa = J('fauna.json'); fids = set()
+for f in fa['families']:
+    if f['id'] in fids: err.append(f"fauna: duplicate family {f['id']}")
+    fids.add(f['id'])
+    if f['class'] not in fa['classes']: err.append(f"fauna: {f['id']} has unknown class")
+    for b in f['biomes']:
+        if b not in biomes: err.append(f"fauna: {f['id']} lives in unknown biome {b}")
+    for u in f['uses']:
+        if u not in fa['useWords']: err.append(f"fauna: {f['id']} has unknown use {u}")
+for b in biomes:
+    if fa['perWorld'].get(b, [0, 0])[1] > 0 and not any(b in f['biomes'] for f in fa['families']): err.append(f'fauna: biome {b} expects life but no family lives there')
 
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)

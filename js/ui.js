@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
 let D, S;
@@ -746,10 +746,10 @@ function viewManifest(m) {
 /* ---------- Space: the star map and missions ---------- */
 function viewSpace(m) {
   const seg = UI.spaceSeg || 'map';
-  m.innerHTML = `<div class="pal" role="tablist" aria-label="Space" style="margin-bottom:8px">${[['map', 'Star map'], ['missions', 'Missions']].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-msub="${k}">${l}</button>`).join('')}</div><div id="spacebody"></div>`;
+  m.innerHTML = `<div class="pal" role="tablist" aria-label="Space" style="margin-bottom:8px">${[['map', 'Star map'], ['missions', 'Missions'], ['codex', 'Codex']].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-msub="${k}">${l}</button>`).join('')}</div><div id="spacebody"></div>`;
   m.querySelectorAll('[data-msub]').forEach(b => b.onclick = () => { UI.spaceSeg = b.dataset.msub; AUDIO.play('click'); renderMain(); focusSel(`[data-msub="${UI.spaceSeg}"]`); });
   const body = $('#spacebody');
-  if (seg === 'missions') viewMissions(body); else viewMap(body);
+  if (seg === 'missions') viewMissions(body); else if (seg === 'codex') viewCodex(body); else viewMap(body);
 }
 const STARSHAPE = {
   circle: (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`,
@@ -763,7 +763,66 @@ function planetClass(p) { return p.biome === 'gas_giant' ? 'gas giant' : p.biome
 function planetLine(p) {
   if (p.scan < 1) return p.size + ' ' + planetClass(p) + ' · not scanned';
   const b = D.planets.biomes.find(x => x.id === p.biome);
-  return b.label + ' · ' + p.size + ' · ' + p.gravity + ' gravity · ' + p.atmosphere + ' air · ' + b.exposure + ' exposure · likely: ' + Object.keys(b.resources).join(', ');
+  const life = p.scan >= 2 ? SIM.faunaOf(p) : null;
+  return b.label + ' · ' + p.size + ' · ' + p.gravity + ' gravity · ' + p.atmosphere + ' air · ' + (b.exposure || 'no') + ' exposure · likely: ' + Object.keys(b.resources).join(', ') + (life ? ' · life: ' + (life.length ? life.length + ' species, ' + life.filter(x => x.known >= 1).length + ' seen' : 'none found') : '');
+}
+/* ---------- creatures: drawn from their body plan (shape, limbs, extras, eyes, colors) ---------- */
+function creatureSVG(sp, size) {
+  const L = sp.look, c1 = esc(sp.hues[0]), c2 = esc(sp.hues[1]), s = size || 80, unk = sp.known < 1;
+  if (unk) return `<svg viewBox="0 0 80 60" width="${s}" height="${s * 0.75}" aria-hidden="true"><rect width="80" height="60" rx="6" fill="#0b1120"/><text x="40" y="38" text-anchor="middle" font-size="22" fill="#6d6253">?</text></svg>`;
+  const sc = 0.7 + sp.size * 0.08, B = { round: [40, 32, 18, 13], long: [40, 32, 24, 10], flat: [40, 36, 22, 7], tall: [40, 28, 12, 17], blob: [40, 33, 17, 14], serpent: [40, 32, 26, 6] }[L.body] || [40, 32, 18, 12];
+  const [cx, cy, rx, ry] = B, hx = cx + rx * 0.85, hy = cy - ry * 0.4, ex = L.extras || [];
+  let back = '', front = '';
+  // limbs
+  if (L.limbs === 'legs' && L.n) { const n = L.n, span = rx * 1.6; for (let i = 0; i < n; i++) { const x = cx - span / 2 + (n > 1 ? span * i / (n - 1) : span / 2), fr = i % 2; { const lg = `<path d="M${x} ${cy + ry * 0.6} L${x + (fr ? 3 : -3)} ${cy + ry + 9}" stroke="${fr ? c1 : '#2a2a2a'}" stroke-width="2.4" stroke-linecap="round"/>`; if (fr) front += lg; else back += lg; } } }
+  if (L.limbs === 'tentacles') for (let i = 0; i < Math.max(3, L.n); i++) { const x = cx - rx * 0.7 + i * (rx * 1.4 / Math.max(2, L.n - 1)); front += `<path d="M${x} ${cy + ry * 0.7} q ${i % 2 ? 4 : -4} 6 0 12 q ${i % 2 ? -4 : 4} 4 0 8" stroke="${c1}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`; }
+  if (L.limbs === 'fins') { back += `<path d="M${cx - rx} ${cy} L${cx - rx - 10} ${cy - 8} L${cx - rx - 10} ${cy + 8}Z" fill="${c2}" opacity=".85"/>`; front += `<path d="M${cx - 4} ${cy + ry * 0.6} l -8 8 l 12 -3Z" fill="${c2}"/>`; }
+  if (L.limbs === 'wings') back += `<path d="M${cx - 6} ${cy - ry * 0.5} Q ${cx - 22} ${cy - ry - 18} ${cx - 30} ${cy - 4} Q ${cx - 16} ${cy - 6} ${cx - 4} ${cy}Z" fill="${c2}" opacity=".8"/><path d="M${cx + 2} ${cy - ry * 0.5} Q ${cx - 4} ${cy - ry - 22} ${cx - 16} ${cy - ry - 6} Z" fill="${c2}" opacity=".6"/>`;
+  // body
+  let body = L.body === 'serpent' ? `<path d="M${cx - rx} ${cy + 4} Q ${cx - rx / 2} ${cy - 10} ${cx} ${cy} T ${cx + rx} ${cy - 4}" stroke="${c1}" stroke-width="${ry * 1.6}" fill="none" stroke-linecap="round"/>`
+    : L.body === 'blob' ? `<path d="M${cx - rx} ${cy + ry * 0.6} Q ${cx - rx} ${cy - ry} ${cx} ${cy - ry} Q ${cx + rx} ${cy - ry} ${cx + rx} ${cy + ry * 0.6} Q ${cx} ${cy + ry * 1.1} ${cx - rx} ${cy + ry * 0.6}Z" fill="${c1}" stroke="#06070a" stroke-width="1.2"/>`
+    : `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c1}" stroke="#06070a" stroke-width="1.2"/>`;
+  if (ex.includes('shell')) body += `<path d="M${cx - rx} ${cy} Q ${cx} ${cy - ry * 2.2} ${cx + rx} ${cy}Z" fill="${c2}" opacity=".85" stroke="#06070a" stroke-width="1"/><path d="M${cx - rx * 0.5} ${cy - ry * 0.9} L${cx - rx * 0.4} ${cy} M${cx} ${cy - ry * 1.1} L${cx} ${cy} M${cx + rx * 0.5} ${cy - ry * 0.9} L${cx + rx * 0.4} ${cy}" stroke="#06070a" stroke-width=".8"/>`;
+  if (ex.includes('plates')) body += `<path d="M${cx - rx * 0.6} ${cy - ry * 0.7} v ${ry * 1.4} M${cx} ${cy - ry} v ${ry * 2} M${cx + rx * 0.6} ${cy - ry * 0.7} v ${ry * 1.4}" stroke="#06070a" stroke-width=".8" opacity=".6"/>`;
+  if (ex.includes('spikes')) for (let i = 0; i < 4; i++) { const x = cx - rx * 0.6 + i * rx * 0.4; body += `<path d="M${x - 2} ${cy - ry * 0.8} L${x} ${cy - ry - 7} L${x + 2} ${cy - ry * 0.8}Z" fill="${c2}"/>`; }
+  if (ex.includes('sail')) body += `<path d="M${cx - rx * 0.6} ${cy - ry * 0.8} Q ${cx} ${cy - ry - 16} ${cx + rx * 0.4} ${cy - ry * 0.8}Z" fill="${c2}" opacity=".85"/>`;
+  if (ex.includes('crystals')) body += `<path d="M${cx - 8} ${cy - ry} l3 -10 l3 10Z M${cx} ${cy - ry - 1} l3 -13 l3 13Z M${cx + 8} ${cy - ry} l2 -8 l3 8Z" fill="${c2}" stroke="#06070a" stroke-width=".6"/>`;
+  if (ex.includes('glow')) body += `<circle cx="${cx - rx * 0.4}" cy="${cy}" r="2" fill="${c2}"/><circle cx="${cx + rx * 0.1}" cy="${cy + ry * 0.3}" r="1.6" fill="${c2}"/><circle cx="${cx - rx * 0.1}" cy="${cy - ry * 0.3}" r="1.4" fill="${c2}"/>`;
+  // head and face
+  let head = L.body === 'serpent' || L.body === 'blob' || L.body === 'flat' ? '' : `<circle cx="${hx}" cy="${hy}" r="${Math.max(5, ry * 0.6)}" fill="${c1}" stroke="#06070a" stroke-width="1.2"/>`;
+  const fx = L.body === 'serpent' ? cx + rx : head ? hx : cx + rx * 0.5, fy = L.body === 'serpent' ? cy - 4 : head ? hy : cy - ry * 0.3;
+  for (let i = 0; i < (L.eyes || 0); i++) head += `<circle cx="${fx - 1 + (i % 2) * 3}" cy="${fy - 2 + Math.floor(i / 2) * 2.6}" r="1.2" fill="${ex.includes('glow') ? c2 : '#06070a'}"/>`;
+  if (ex.includes('antennae')) head += `<path d="M${fx} ${fy - 4} l -4 -9 M${fx + 2} ${fy - 4} l 5 -8" stroke="#06070a" stroke-width="1"/><circle cx="${fx - 4}" cy="${fy - 13}" r="1.4" fill="${c2}"/><circle cx="${fx + 7}" cy="${fy - 12}" r="1.4" fill="${c2}"/>`;
+  if (ex.includes('horns')) head += `<path d="M${fx - 2} ${fy - 4} q -2 -8 -7 -9 M${fx + 3} ${fy - 4} q 2 -8 6 -9" stroke="${c2}" stroke-width="2" fill="none"/>`;
+  if (ex.includes('frills')) head += `<path d="M${fx - 6} ${fy} l -5 -6 l 2 8 l -5 2Z" fill="${c2}" opacity=".85"/>`;
+  if (ex.includes('claws_front')) front += `<path d="M${cx + rx * 0.8} ${cy + ry * 0.4} l 8 4 l -4 -1 l 3 4" stroke="${c2}" stroke-width="1.8" fill="none"/>`;
+  const desc = describeCreature(sp);
+  return `<svg viewBox="0 0 80 60" width="${s}" height="${s * 0.75}" role="img" aria-label="${esc(desc)}"><rect width="80" height="60" rx="6" fill="#0b1120"/><g transform="translate(${40 - 40 * sc} ${30 - 30 * sc}) scale(${sc})">${back}${body}${front}${head}</g></svg>`;
+}
+function describeCreature(sp) {
+  if (sp.known < 1) return 'An unknown lifeform.';
+  const f = D.fauna.families.find(x => x.id === sp.family), L = sp.look;
+  const limbs = L.limbs === 'legs' ? L.n + ' legs' : L.limbs === 'tentacles' ? L.n + ' tentacles' : L.limbs === 'fins' ? 'fins' : L.limbs === 'wings' ? 'wings' : 'no limbs';
+  const ex = (L.extras || []).map(e => ({ shell: 'a shell', plates: 'plating', spikes: 'spikes', sail: 'a back sail', crystals: 'crystal growths', glow: 'glowing spots', antennae: 'antennae', horns: 'horns', frills: 'frills', claws_front: 'big front claws' })[e]).filter(Boolean);
+  return `A ${D.fauna.sizeWords[sp.size]} ${D.fauna.classes[f.class]} with ${limbs}${L.eyes ? ', ' + L.eyes + ' eye' + (L.eyes > 1 ? 's' : '') : ''}${ex.length ? ', ' + ex.join(', ') : ''}. It ${f.move}.`;
+}
+function speciesInfo(sp) {
+  const f = D.fauna.families.find(x => x.id === sp.family), out = [describeCreature(sp)];
+  if (sp.known >= 2) out.push('Diet: ' + f.diet + '. Temper: ' + D.fauna.temperWords[sp.temper] + '. Hardiness ' + sp.hardiness + ' of 5.');
+  if (sp.known >= 3) out.push('Good for: ' + f.uses.map(u => D.fauna.useWords[u]).join(', ') + '. Tamability ' + Math.round(sp.tame * 100) + '%. Breeding rate ' + sp.fertility + ' of 5, smarts ' + sp.smarts + ' of 5. Class: ' + f.class + ' (breeds freely with its own family, sometimes with other ' + f.class + ' animals).');
+  return out;
+}
+function viewCodex(m) {
+  const all = SIM.allKnownSpecies(), focus = S.studyFocus && SIM.speciesById(S.studyFocus), cap = SIM.holdCap(), held = SIM.heldTotal();
+  const byPlanet = {}; for (const sp of all) (byPlanet[sp.planet] = byPlanet[sp.planet] || []).push(sp);
+  const LV = ['unseen', '◔ seen', '◑ sampled', '● studied'];
+  m.innerHTML = `<section class="card"><h3 style="margin:0 0 4px">Codex</h3><p class="muted" style="margin:0;font-size:.88rem">Every species you've seen. Survey landings and scouting parties find them; sample collecting or a live capture lets the xenobiology lab study them (people on "Studying a specimen"). Studying reveals what they're good for and how tame they can become.</p>
+    <p style="margin:6px 0 0;font-size:.9rem">${all.length} species known · holding ${held} of ${cap} live specimens${cap ? '' : ' (build a xenobiology lab to hold them)'} · ${focus ? 'studying the ' + esc(focus.name) + ' (' + Math.round(focus.study / D.fauna.study.need * 100) + '%)' : 'lab not studying anything'}</p></section>
+   ${all.length ? Object.entries(byPlanet).map(([pid, list]) => { const pl = SIM.planetById(pid); return `<h3>${esc(pl.name)} <span class="muted" style="font-weight:400;font-size:.85rem">${esc(D.planets.biomes.find(b => b.id === pl.biome).label)}</span></h3>` + list.map(sp => `<article class="card" style="display:flex;gap:10px;align-items:flex-start">${creatureSVG(sp, 96)}<div style="flex:1"><strong>${esc(sp.name)}</strong> <span class="muted" style="font-size:.85rem">${LV[sp.known]}${sp.held ? ' · ' + sp.held + ' held' : ''}${sp.pop < 100 ? ' · wild numbers ' + sp.pop + '%' : ''}</span>${speciesInfo(sp).map(t => `<p style="margin:3px 0;font-size:.88rem">${esc(t)}</p>`).join('')}
+      <div class="row" style="margin-top:4px">${sp.known === 2 || (sp.known < 3 && sp.held) ? `<button class="btn small" data-study="${sp.id}"${S.studyFocus === sp.id ? ' aria-pressed="true"' : ''}>${S.studyFocus === sp.id ? 'Being studied' : 'Study this'}</button>` : ''}${sp.pop > 0 ? `<button class="btn small" data-sphunt="specimen_hunt:${sp.id}">Capture</button><button class="btn small" data-sphunt="hunt:${sp.id}">Hunt</button>` : '<span class="bad" style="font-size:.85rem">Gone from the wild</span>'}${sp.held ? `<button class="btn small" data-release="${sp.id}">Release</button>` : ''}</div></div></article>`).join(''); }).join('') : '<p class="muted">No life found yet. Scan a world, then send a survey landing.</p>'}`;
+  m.querySelectorAll('[data-study]').forEach(b => b.onclick = () => { const e = SIM.setStudy(b.dataset.study); if (e) return toast(e); toast('The lab is on it. Assign someone to "Studying a specimen".'); renderMain(); });
+  m.querySelectorAll('[data-sphunt]').forEach(b => b.onclick = () => { const [t, id] = b.dataset.sphunt.split(':'); UI.mission = Object.assign(UI.mission || { team: [], supplies: false }, { type: t, target: id }); UI.spaceSeg = 'missions'; renderMain(); focusSel(`[data-mt="${t}"]`); });
+  m.querySelectorAll('[data-release]').forEach(b => b.onclick = () => { const e = SIM.releaseSpecimens(b.dataset.release); if (e) return toast(e); toast('Released.'); renderMain(); });
 }
 function viewMap(m) {
   const M = S.map, sel = SIM_sys(UI.sysSel) || SIM_sys(M.here), tr = M.trip;
@@ -805,6 +864,7 @@ function noTargetWhy(t) {
   if (S.map.trip) return 'the ship is between stars';
   if (md.craft && !S.fleet.some(c => !SIM.craftReady(c))) return 'needs a ready craft (Ship → Fleet)';
   if (md.target === 'lead') return 'no leads here; surveys and scouting turn them up';
+  if (md.target === 'species') return md.capture && !SIM.holdCap() ? 'needs a xenobiology lab to hold them' : 'no species seen here yet (survey landings and scouting find them)';
   if (md.biomes) return 'needs a scanned ' + md.biomes.map(b => D.planets.biomes.find(x => x.id === b).label.toLowerCase()).join(' or ') + ' here';
   if (md.scanMin === 2) return 'needs a surveyed world here (survey landing first)';
   if (md.scanMin === 1) return 'needs a scanned world here (orbital scan first)';
@@ -843,7 +903,7 @@ function viewMissions(m) {
     <fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>Team</strong> <span class="muted" style="font-size:.85rem">(skills: ${def.skills.map(s => esc(D.skills.find(x => x.id === s).label)).join(', ')})</span></legend>
      ${crew.map(p => `<label class="row" style="min-height:40px"><input type="checkbox" data-tm="${p.id}"${sel.team.includes(p.id) ? ' checked' : ''} style="width:22px;height:22px"> ${esc(nameFor(p))}${roleBadges(p)} <span class="muted" style="font-size:.85rem">${def.skills.map(s => esc(D.skills.find(x => x.id === s).label) + ' ' + SIM.effSkill(p, s).toFixed(1)).join(' · ')}</span></label>`).join('') || '<p class="muted">Nobody is free.</p>'}
     </fieldset>
-    ${S.map.trip ? '' : `<fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>${tkind === 'lead' ? 'Lead' : tkind === 'system' ? 'Where' : 'World'}</strong> <span class="muted" style="font-size:.85rem">(in ${esc(SIM_sys(S.map.here).name)})</span></legend>${tkind === 'system' ? `<p style="margin:0">${esc(SIM_sys(S.map.here).name)} and the space around it.</p>` : targets.length ? targets.map(t => { const pl = SIM.planetById(t.id); return `<label class="row" style="min-height:40px"><input type="radio" name="mtarget" data-mtg="${t.id}"${sel.target === t.id ? ' checked' : ''} style="width:22px;height:22px"> ${esc(t.label)} <span class="muted" style="font-size:.85rem">${pl ? esc(planetLine(pl)) : ''}</span></label>`; }).join('') : `<p class="muted">${esc(noTargetWhy(sel.type))}</p>`}</fieldset>`}
+    ${S.map.trip ? '' : `<fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>${tkind === 'lead' ? 'Lead' : tkind === 'system' ? 'Where' : tkind === 'species' ? 'Species' : 'World'}</strong> <span class="muted" style="font-size:.85rem">(in ${esc(SIM_sys(S.map.here).name)})</span></legend>${tkind === 'system' ? `<p style="margin:0">${esc(SIM_sys(S.map.here).name)} and the space around it.</p>` : targets.length ? targets.map(t => { const pl = SIM.planetById(t.id), sp = !pl && SIM.speciesById(t.id); return `<label class="row" style="min-height:40px"><input type="radio" name="mtarget" data-mtg="${t.id}"${sel.target === t.id ? ' checked' : ''} style="width:22px;height:22px"> ${sp ? creatureSVG(sp, 48) : ''} ${esc(t.label)} <span class="muted" style="font-size:.85rem">${pl ? esc(planetLine(pl)) : sp ? esc(D.fauna.sizeWords[sp.size] + ', ' + (sp.known >= 2 ? D.fauna.temperWords[sp.temper] : 'temper unknown')) : ''}</span></label>`; }).join('') : `<p class="muted">${esc(noTargetWhy(sel.type))}</p>`}</fieldset>`}
     ${needCraft ? `<fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>Craft</strong></legend>${S.fleet.length ? S.fleet.map(c => { const w = SIM.craftReady(c), cs = SIM.craftStats(c); return `<label class="row" style="min-height:40px"><input type="radio" name="mcraft" data-mc="${c.id}"${sel.craft === c.id ? ' checked' : ''}${w ? ' disabled' : ''} style="width:22px;height:22px"> ${esc(c.name)} <span class="muted" style="font-size:.85rem">${w ? esc(w) : esc(craftLine(cs))}</span></label>`; }).join('') : '<p class="muted">No craft yet. Build one in Ship → Fleet.</p>'}
      ${sel.craft ? `<p class="muted" style="font-size:.85rem;margin:2px 0">With this craft: about ${SIM.missionDays(sel.type, prep)} days, ${SIM.missionFuel(sel.type, prep)} fuel. More cargo brings more back; armor and guns help everyone come home.</p>` : ''}</fieldset>` : ''}
     ${(() => { const mx = SIM.missionExposure(sel.type, prep); return mx ? `<p class="warn" style="font-size:.9rem;margin:8px 0 2px">▲ ${esc(D.exposures.types.find(t => t.id === mx.type).name)} exposure: about ${mx.per} points to every body zone of each person on the team${prep.suits ? ' (with suits)' : ''}. Changes start at 25.</p><label class="row" style="min-height:40px"><input type="checkbox" id="msuits"${sel.suits ? ' checked' : ''} style="width:22px;height:22px"> Sealed suits (cut exposure by ${Math.round(D.exposureRules.suits.cut * 100)}%; ${D.exposureRules.suits.partsPerPerson} parts each)</label>` : ''; })()}

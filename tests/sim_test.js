@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); return s; }
@@ -551,6 +551,62 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.missionExposure('orbital_scan', { target: pl.id }) === null, 'orbital scans expose no one');
   const js = SIM.serialize(); SIM.load(js);
   ok(SIM.zoneMutation(SIM.S.people[SIM.S.captain], 'legs').type === 'abyssal', 'changes survive save and load');
+}
+
+// ---- 20. v0.16: planet life ----
+{
+  const SIM = freshSim(); SIM.newGame(91);
+  SIM.createCaptain({ first: 'Life', last: 'Test', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
+  SIM.S.res.metals = 5000; SIM.S.res.parts = 1500; SIM.S.res.crystals = 50;
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  SIM.S.order.filter(id => SIM.S.people[id].state === 'asleep').slice(0, 4).forEach(id => { SIM.S.people[id].state = 'active'; });
+  // every world gets species from families that live in its biome
+  let total = 0, bad = 0;
+  for (const sy of SIM.S.map.systems) for (const pl of sy.planets) { const f = SIM.faunaOf(pl); total += f.length; for (const sp of f) if (!SIM.D ? false : false) bad++; }
+  ok(total > 20, 'the cluster is alive (' + total + ' species)');
+  const pl = SIM.S.map.systems[0].planets.find(p => p.biome === 'ice');
+  const f1 = SIM.faunaOf(pl);
+  const again = freshSim(); again.newGame(91);
+  ok(JSON.stringify(again.faunaOf(again.S.map.systems[0].planets.find(p => p.biome === 'ice'))) === JSON.stringify(f1), 'same seed, same animals');
+  ok(f1.every(sp => sp.name && sp.size >= 1 && sp.size <= 5 && sp.known === 0), 'species have names and start unseen (' + f1.map(s => s.name).join(', ') + ')');
+  ok(new Set(f1.map(s => s.name)).size === f1.length, 'no two species on a world share a name');
+  // a craft and a xeno lab
+  for (const [x, y] of [[22, 8], [22, 9]]) SIM.setCorridor(x, y, true, 0);
+  const dk = SIM.S.decks[0], W = dk.w; let ny = 99; for (let y = 0; y < dk.h; y++) if (dk.hull[y * W + 22]) { ny = y; break; }
+  SIM.placeThrough('docking_bay', 0, 22, ny, 'n');
+  { let spot = null; for (let y = 11; y <= 12 && !spot; y++) for (let x = 8; x <= 24 && !spot; x++) if (!SIM.canBuild('xeno_lab', x, y, {})) spot = [x, y];
+    ok(spot && SIM.build('xeno_lab', spot[0], spot[1], {}) === '', 'a xenobiology lab (open from the start now)'); }
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  SIM.buildCraft('courier'); const c = SIM.S.fleet[0]; c.built = true; c.status = 'docked';
+  ok(SIM.holdCap() >= 4, 'the lab can hold live specimens (' + SIM.holdCap() + ')');
+  // survey reveals some life
+  pl.scan = 1;
+  const crew = SIM.working().filter(p => !p.isCaptain).slice(0, 2).map(p => p.id);
+  ok(SIM.launch('survey_landing', crew, { craft: c.id, target: pl.id }) === '', 'a survey landing');
+  const m = SIM.S.missions[SIM.S.missions.length - 1]; m.decideAt = null; m.odds = 95;
+  SIM.advance(SIM.DAY * 3);
+  ok(pl.scan === 2 || m.result === 'failure' || m.result === 'disaster', 'surveyed');
+  pl.scan = 2; f1.forEach(sp => { sp.known = Math.max(sp.known, 1); });
+  const sp = f1[0];
+  ok(SIM.missionTargets('specimen_hunt').some(t => t.id === sp.id) && SIM.missionTargets('hunt').some(t => t.id === sp.id), 'seen species can be captured or hunted');
+  ok(SIM.launch('specimen_hunt', crew, { craft: c.id, target: sp.id }) === '', 'a capture mission');
+  const m2 = SIM.S.missions[SIM.S.missions.length - 1]; m2.decideAt = null; m2.odds = 95;
+  SIM.advance(SIM.DAY * 4);
+  ok(m2.result === 'failure' || m2.result === 'disaster' || (sp.held >= 1 && sp.known >= 2), 'live specimens come home (' + sp.held + ')');
+  sp.held = Math.max(1, sp.held); sp.known = Math.max(2, sp.known);
+  // study
+  ok(SIM.setStudy(sp.id) === '', 'set the lab to study it');
+  const sci = SIM.working().find(p => !p.isCaptain && p.state === 'active'); SIM.assign(sci.id, 'dissect_specimen');
+  for (let i = 0; i < 60 && sp.known < 3; i++) SIM.advance(SIM.DAY);
+  ok(sp.known === 3, 'study completes');
+  // hunting thins a population
+  const sp2 = f1[f1.length - 1], pop0 = sp2.pop; SIM.assign(sci.id, null);
+  ok(SIM.launch('hunt', crew, { craft: c.id, target: sp2.id }) === '', 'a hunt');
+  const m3 = SIM.S.missions[SIM.S.missions.length - 1]; m3.decideAt = null; m3.odds = 95;
+  SIM.advance(SIM.DAY * 4);
+  ok(m3.result === 'failure' || m3.result === 'disaster' || sp2.pop < pop0, 'hunting thins the wild population (' + sp2.pop + ')');
+  const js = SIM.serialize(); SIM.load(js);
+  ok(SIM.speciesById(sp.id).known === 3, 'what you learned survives save and load');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

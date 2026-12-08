@@ -90,7 +90,7 @@ ROOMS = [
  ("eva_airlock","EVA airlock","eva",1,1,-1,0,2,{"metals":15,"parts":10},"Spacewalks, hull repair."),
  ("mining_bay","Mining bay","eva",3,2,-4,2,2,{"metals":40,"parts":20},"Refines ore and ice from missions."),
  ("lab","Research lab","science",2,2,-3,2,2,{"metals":20,"parts":15},"Research points; scans; tech."),
- ("xeno_lab","Xenobiology lab","science",3,2,-3,2,3,{"metals":30,"parts":20,"crystals":5},"Study captured species: materials, medicine, food."),
+ ("xeno_lab","Xenobiology lab","science",3,2,-3,2,1,{"metals":30,"parts":20,"crystals":5},"Study captured species: materials, medicine, food."),
  ("husbandry","Husbandry bay","husbandry",3,2,-2,2,3,{"metals":30,"organics":20},"Domesticate and breed species; new meats."),
  ("mutation_lab","Mutation lab","science",2,2,-4,2,4,{"metals":40,"parts":30,"crystals":15,"exotics":5},"Targeted exposure experiments. Controversial."),
  ("training_sim","Training sim","education",2,1,-3,1,3,{"metals":20,"parts":20,"crystals":5},"Faster cross-training."),
@@ -238,6 +238,8 @@ MISSIONS = [
  ("outpost_build","Build an outpost","Set up a mining or research outpost.","engineering",["repair","mining"],3,6,"medium",["outpost"]),
  ("colony_supply","Colony supply run","Deliver goods to a colony.","logistics",["piloting","logistics"],1,3,"low",["colony upkeep","colony goods"]),
  ("rescue","Rescue","Bring back a team in trouble.","flight",["piloting","medicine"],2,4,"high",["saved crew"]),
+ ("investigate_lead","Investigating a lead","Follow up something strange a survey turned up.","science",["research","survival"],1,3,"medium",["research","finds"]),
+ ("hunt","Hunting","Hunt a native species for meat, hide and materials.","husbandry",["survival","marksmanship"],2,4,"medium",["food","organics","hide"]),
 ]
 
 PLANET = {

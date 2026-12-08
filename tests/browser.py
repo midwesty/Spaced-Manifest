@@ -174,6 +174,12 @@ def steps(pg, name):
     pg.click('[data-tab="ship"]'); pg.wait_for_timeout(600)
     if pg.evaluate('V3D.ok'): pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_5d_figures.png')
     pg.click('[data-tab="crew"]')
+    # the codex: reveal the home worlds' life and look
+    pg.evaluate("for (const p of SIM.S.map.systems[0].planets.slice(2)) { p.scan = 2; SIM.faunaOf(p).forEach((x, i) => { x.known = 1 + (i % 3); }); }")
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="codex"]'); pg.wait_for_timeout(200)
+    if pg.locator('[data-sphunt]').count() < 1: errors.append(f'{name}: codex shows no species')
+    no_overflow(pg, name, 'codex')
+    pg.screenshot(path=f'{SHOTS}/{name}_5e_codex.png', full_page=True)
     # the star map
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_selector('#starmap')
     no_overflow(pg, name, 'map')
