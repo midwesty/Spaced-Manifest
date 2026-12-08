@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.27.1';
+const VERSION = '0.28.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -457,13 +457,13 @@ function repaint(uid, finish) {
 /* Undo for ship edits: snapshots of the layout and materials, cleared when a new game day starts. */
 const UNDO = [];
 function snapshot(label) {
-  UNDO.push({ label, day: Math.floor(S.t / DAY), json: JSON.stringify({ decks: S.decks, rooms: S.rooms, shafts: S.shafts || [], windows: S.windows || [], stowed: S.stowed, parts: S.parts || [], paint: S.paint, fleet: S.fleet || [], res: S.res, uid: S.uid }) });
+  UNDO.push({ label, day: Math.floor(S.t / DAY), json: JSON.stringify({ decks: S.decks, rooms: S.rooms, shafts: S.shafts || [], windows: S.windows || [], stowed: S.stowed, parts: S.parts || [], paint: S.paint, fleet: S.fleet || [], modStore: S.modStore || {}, res: S.res, uid: S.uid }) });
   if (UNDO.length > 15) UNDO.shift();
 }
 function undo(silent) {
   while (UNDO.length && UNDO[UNDO.length - 1].day !== Math.floor(S.t / DAY)) UNDO.pop();
   const u = UNDO.pop(); if (!u) return 'Nothing to undo today.';
-  const o = JSON.parse(u.json); S.decks = o.decks; S.rooms = o.rooms; S.shafts = o.shafts; S.windows = o.windows || []; S.stowed = o.stowed || { window: 0, parts: {} }; S.parts = o.parts || []; S.paint = o.paint || S.paint; S.fleet = o.fleet || S.fleet; S.res = o.res; S.uid = o.uid;
+  const o = JSON.parse(u.json); S.decks = o.decks; S.rooms = o.rooms; S.shafts = o.shafts; S.windows = o.windows || []; S.stowed = o.stowed || { window: 0, parts: {} }; S.parts = o.parts || []; S.paint = o.paint || S.paint; S.fleet = o.fleet || S.fleet; S.modStore = o.modStore || S.modStore; S.res = o.res; S.uid = o.uid;
   relink(); if (!silent) log('Undone: ' + u.label + '.', 'info'); return '';
 }
 const undoCount = () => UNDO.filter(u => u.day === Math.floor(S.t / DAY)).length;
@@ -671,20 +671,30 @@ function canRefit(id, i, mod) {
   const md = D.cmod[mod]; if (!md) return 'No such module.';
   const x = i % cl.w; if (md.only === 'stern' && x !== 0) return md.label + ' goes in the stern column (far left).'; if (md.only === 'nose' && x !== cl.w - 1) return md.label + ' goes in the nose column (far right).';
   if (c.cells[i] === mod) return 'Already there.';
+  if ((S.modStore || {})[mod] > 0) return '';
   return afford(md.cost);
 }
 function refit(id, i, mod) {
   const why = canRefit(id, i, mod); if (why) return why;
   const c = S.fleet.find(q => q.id === id), old = c.cells[i];
-  if (old) for (const k in D.cmod[old].cost) S.res[k] += Math.floor(D.cmod[old].cost[k] / 2);
-  if (mod) pay(D.cmod[mod].cost);
+  S.modStore = S.modStore || {};
+  if (old) S.modStore[old] = (S.modStore[old] || 0) + 1;   // removed modules go to the parts store (v0.28)
+  if (mod) { if (S.modStore[mod] > 0) { S.modStore[mod]--; if (!S.modStore[mod]) delete S.modStore[mod]; } else pay(D.cmod[mod].cost); }
   c.cells[i] = mod || null; return '';
+}
+const SCRAP_BACK = 0.75;
+function scrapModule(mod, n) {
+  const have = (S.modStore || {})[mod] || 0; n = Math.min(n || 1, have); if (!n) return 'None in store.';
+  const got = {}; for (const k in D.cmod[mod].cost) { const v = Math.floor(D.cmod[mod].cost[k] * SCRAP_BACK * n); S.res[k] = (S.res[k] || 0) + v; got[k] = v; }
+  S.modStore[mod] -= n; if (!S.modStore[mod]) delete S.modStore[mod];
+  log('Scrapped ' + n + ' ' + D.cmod[mod].label.toLowerCase() + ' module' + (n > 1 ? 's' : '') + ': ' + Object.entries(got).map(([k, v]) => v + ' ' + k).join(', ') + ' back.', 'info'); return '';
 }
 function renameCraft(id, name) { const c = S.fleet.find(q => q.id === id); name = String(name || '').trim().slice(0, 40); if (!c || !name) return 'It needs a name.'; c.name = name; return ''; }
 function scrapCraft(id) {
   const c = S.fleet.find(q => q.id === id); if (!c) return 'No such craft.'; if (c.status === 'away') return 'It is away.';
-  const cost = craftCost(c); for (const k in cost) S.res[k] += Math.floor(cost[k] / 2);
-  S.fleet = S.fleet.filter(q => q !== c); log('The ' + c.name + ' was scrapped for parts.', 'info'); return '';
+  S.modStore = S.modStore || {}; for (const m of c.cells) if (m) S.modStore[m] = (S.modStore[m] || 0) + 1;
+  const hc = D.ccls[c.cls].hullCost; for (const k in hc) S.res[k] += Math.floor(hc[k] * SCRAP_BACK);
+  S.fleet = S.fleet.filter(q => q !== c); log('The ' + c.name + ' was broken up. Its modules went to the parts store; the hull gave back ' + Object.entries(hc).map(([k, v]) => Math.floor(v * SCRAP_BACK) + ' ' + k).join(', ') + '.', 'info'); return '';
 }
 function missionFuel(type, prep) {
   const md = MISSION_DEFS[type], c = md.craft && prep && prep.craft && S.fleet.find(q => q.id === prep.craft);
@@ -2131,7 +2141,7 @@ const api = {
   VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
-  kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
+  scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SIM = api;

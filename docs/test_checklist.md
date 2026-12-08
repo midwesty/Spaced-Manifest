@@ -106,3 +106,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Menu → Settings → Births aboard: Paused.
 - [ ] When someone dies: a service next afternoon; friends and family grieve; the partner shows Widowed.
 - [ ] Does a game year (120 days) feel right for aging? Generations?
+
+## Parts store (v0.28)
+- [ ] Ship → Fleet → refit: take a module out; it shows "1 in store (free)"; put it in another craft for free.
+- [ ] Scrap a stored module (75% back). Break up a craft: its modules land in the store.

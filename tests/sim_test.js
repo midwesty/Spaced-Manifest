@@ -972,5 +972,21 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.S.log.some(l => /A service for/.test(l.text)), 'the service is held and logged');
   ok(m.pstat === 'widowed', 'their partner is widowed');
 }
+// ---- 32. v0.28: craft parts store ----
+{
+  const SIM = freshSim(); SIM.newGame(3); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.res.metals = 3000; SIM.S.res.parts = 1000; SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  for (const [x, y] of [[22, 8], [22, 9]]) SIM.setCorridor(x, y, true, 0);
+  { const dk = SIM.S.decks[0], W = dk.w; let ny = 99; for (let y = 0; y < dk.h; y++) if (dk.hull[y * W + 22]) { ny = y; break; } SIM.placeThrough('docking_bay', 0, 22, ny, 'n'); }
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); SIM.buildCraft('courier'); const c = SIM.S.fleet[0]; c.built = true; c.status = 'docked';
+  const i = c.cells.findIndex(m => m === 'cargo') >= 0 ? c.cells.findIndex(m => m === 'cargo') : c.cells.findIndex(m => m && m !== 'cockpit' && m !== 'engine');
+  const mod = c.cells[i], m0 = SIM.S.res.metals;
+  ok(SIM.refit(c.id, i, null) === '' && SIM.S.modStore[mod] === 1 && SIM.S.res.metals === m0, 'taking a module out stores it (no refund yet)');
+  ok(SIM.refit(c.id, i, mod) === '' && !SIM.S.modStore[mod] && SIM.S.res.metals === m0, 'putting it back from the store is free');
+  SIM.refit(c.id, i, null); const m1 = SIM.S.res.metals;
+  ok(SIM.scrapModule(mod) === '' && SIM.S.res.metals > m1 && !SIM.S.modStore[mod], 'scrapping a stored module gives 75% back');
+  const nm = c.cells.filter(Boolean).length; SIM.scrapCraft(c.id);
+  ok(Object.values(SIM.S.modStore).reduce((a, b) => a + b, 0) === nm, 'breaking up a craft keeps its modules');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

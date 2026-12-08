@@ -571,11 +571,12 @@ function viewFleet(m, rail) {
     const c = sel;
     rp.querySelectorAll('[data-rm]').forEach(x => x.onclick = () => { UI.refitMod = x.dataset.rm; renderMain(); focusSel(`[data-rm="${UI.refitMod}"]`); });
     rp.querySelectorAll('[data-rc]').forEach(x => x.onclick = () => { const i = +x.dataset.rc, mod = UI.refitMod === 'empty' ? null : UI.refitMod; SIM.snapshot('refit ' + c.name); const e = SIM.refit(c.id, i, mod); if (e) { SIM.undo(true); return toast(e); } AUDIO.play('click'); renderMain(); focusSel(`[data-rc="${i}"]`); });
+    rp.querySelectorAll('[data-scrapmod]').forEach(x => x.onclick = () => { const e = SIM.scrapModule(x.dataset.scrapmod, 1); if (e) return toast(e); AUDIO.play('click'); renderAll(true); renderMain(); });
     rp.querySelector('#crn').onclick = () => { const e = SIM.renameCraft(c.id, rp.querySelector('#crname').value); if (e) return toast(e); toast('Renamed.'); renderMain(); focusSel('#crn'); };
   }
 }
 function refitPanel(c) {
-  const cl = D.craft.classes.find(q => q.id === c.cls), md = UI.refitMod || 'cargo', mods = [...D.craft.modules, { id: 'empty', label: 'Empty', cost: {}, note: 'Clear a cell (half its materials back).' }];
+  const cl = D.craft.classes.find(q => q.id === c.cls), md = UI.refitMod || 'cargo', mods = [...D.craft.modules, { id: 'empty', label: 'Empty', cost: {}, note: 'Clear a cell. The module goes to the parts store.' }], store = S.modStore || {};
   const cur = mods.find(q => q.id === md);
   let grid = '';
   for (let y = 0; y < cl.h; y++) { grid += '<div role="row" class="cgrid-row">'; for (let x = 0; x < cl.w; x++) { const i = y * cl.w + x, m = c.cells[i], lab = m ? D.craft.modules.find(q => q.id === m).label : 'Empty';
@@ -583,10 +584,11 @@ function refitPanel(c) {
   return `<section class="card" id="refit"><h3 style="margin:0 0 4px" tabindex="-1">Refit the ${esc(c.name)}</h3>
     ${c.status === 'away' ? '<p class="warn">It is away. Refit when it comes home.</p>' : ''}
     <div class="row"><label class="field" style="flex:1"><span>Name</span><input id="crname" maxlength="40" value="${esc(c.name)}"></label><button class="btn small" id="crn">Rename</button></div>
-    <h4 style="margin:8px 0 4px">Module</h4><div class="pal" role="radiogroup" aria-label="Module">${mods.map(q => `<button role="radio" aria-checked="${q.id === md}" aria-pressed="${q.id === md}" data-rm="${q.id}"><strong>${esc(q.label)}</strong><br><span class="muted" style="font-size:.78rem">${esc(costText(q.cost))}</span></button>`).join('')}</div>
+    <h4 style="margin:8px 0 4px">Module</h4><div class="pal" role="radiogroup" aria-label="Module">${mods.map(q => `<button role="radio" aria-checked="${q.id === md}" aria-pressed="${q.id === md}" data-rm="${q.id}"><strong>${esc(q.label)}</strong><br><span class="muted" style="font-size:.78rem">${store[q.id] ? '<span class="ok">' + store[q.id] + ' in store (free)</span>' : esc(costText(q.cost))}</span></button>`).join('')}</div>
     <p style="font-size:.88rem;margin:6px 0">${esc(cur.note)}</p>
-    <p class="muted" style="font-size:.85rem;margin:4px 0">Stern (engines) on the left, nose (cockpit) on the right. Tap a cell to put the module there. Swapping out a module gives half its materials back.</p>
+    <p class="muted" style="font-size:.85rem;margin:4px 0">Stern (engines) on the left, nose (cockpit) on the right. Tap a cell to put the module there. Modules you take out go to the parts store, ready to fit to any craft.</p>
     <div role="grid" aria-label="${esc(c.name)} layout" class="cgrid" style="--cw:${cl.w}">${grid}</div>
+    ${Object.keys(store).length ? `<h4 style="margin:10px 0 4px">Parts store</h4><ul class="plain">${Object.entries(store).map(([k, n]) => { const mdd = D.craft.modules.find(q => q.id === k); return `<li><span>${esc(mdd.label)} × ${n}</span><button class="btn small danger" data-scrapmod="${k}">Scrap one (${esc(costText(Object.fromEntries(Object.entries(mdd.cost).map(([r, v]) => [r, Math.floor(v * 0.75)]))))} back)</button></li>`; }).join('')}</ul>` : ''}
     <p style="font-size:.88rem;margin:6px 0 0"><strong>Now:</strong> ${esc(craftLine(SIM.craftStats(c)))}${SIM.craftReady(c) && c.built ? ' · <span class="bad">' + esc(SIM.craftReady(c)) + '</span>' : ''}</p></section>`;
 }
 function xGhost() { const x = XB(); return x.mode === 'parts' ? { deck: x.deck, x: x.gx, y: x.gy, face: x.face, bad: !!xWhy() } : null; }

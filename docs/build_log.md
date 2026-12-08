@@ -16,6 +16,13 @@
 
 
 
+## v0.28.0 — craft parts store (Dec 8, 2026)
+- Taking a module out of a craft (refit to Empty, or swapping) puts it in the **parts store** instead of refunding half.
+- The refit panel shows "N in store (free)" on each module: fitting a stored module costs nothing, so parts move between craft.
+- The parts store list can **scrap** a module for 75% of its materials.
+- Breaking up a craft sends all its modules to the store and returns 75% of the hull.
+- Undo includes the store. The selected mission type is also highlighted with a ✓ (v0.27.1).
+
 ## v0.27.0 — families: the Humanaquarium port, part 2 (Dec 8, 2026)
 - **Ported from Humanaquarium** (read only): its romance check, couple rules, pregnancy, birth, death rates and funerals, with the same numbers where they fit. Settings live in data/life.json → family.
 - **Romance:** a new "flirt" interaction between compatible adults. It follows attraction, a sensible age gap and no relatives; other body plans aren't included yet.
