@@ -198,10 +198,11 @@ def steps(pg, name):
     # speed buttons and a real-time tick
     pg.click('[data-speed="8"]'); pg.wait_for_timeout(1200)
     # reload: autosave restores the game
+    pg.click('[data-speed="0"]'); before = pg.evaluate("SIM.S.people[SIM.S.captain].name.first")
     pg.click('[data-tab="menu"]'); pg.click('#msave'); pg.wait_for_timeout(300)
     pg.reload(); pg.wait_for_selector('#top')
     capt = pg.inner_text('#capt')
-    if 'Mara' not in capt: errors.append(f'{name}: save did not restore ({capt})')
+    if before not in capt: errors.append(f'{name}: save did not restore ({capt}, expected {before})')
     # open a room sheet via keyboard
     pg.click('[data-tab="ship"]'); pg.focus('.list-rooms button[data-room]'); pg.keyboard.press('Enter'); pg.wait_for_selector('.sheet')
     pg.screenshot(path=f'{SHOTS}/{name}_8_room.png')
