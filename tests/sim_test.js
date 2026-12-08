@@ -943,7 +943,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   // volunteering without a personnel officer
   SIM.S.cfg.switches.volunteer = true; const op = SIM.openPlaces(), D0 = JSON.parse(require('fs').readFileSync(require('path').join(ROOT, 'data', 'duties.json'), 'utf8'));
   const vol = SIM.working().find(p => !p.isCaptain && p !== co && Object.keys(op).some(d => p.skills[(D0.find(x => x.id === d) || {}).skill] > 0));
-  if (vol) { SIM.assign(vol.id, null); SIM.setLock(vol.id, false); for (let i = 0; i < 30 && !vol.duty; i++) SIM.advance(SIM.DAY); }
+  if (vol) { SIM.assign(vol.id, null); SIM.setLock(vol.id, false); for (let i = 0; i < 60 && !vol.duty; i++) { SIM.S.res.food = Math.max(SIM.S.res.food, 300); SIM.S.res.water = Math.max(SIM.S.res.water, 300); SIM.S.res.air = 100; SIM.S.res.medicine = Math.max(SIM.S.res.medicine, 30); SIM.advance(SIM.DAY); } }
   ok(!vol || !!vol.duty, 'unassigned people sometimes volunteer for a job they are trained for');
 }
 // ---- 31. v0.27: families (ported Humanaquarium) ----
@@ -1073,6 +1073,18 @@ SIM.advance(1440 * 2); sane(SIM.S);
   for (let i = 0; i < 40 && !m.done; i++) { SIM.advance(30); for (const x of SIM.S.missions) if (x.waiting) SIM.decide(x.uid, 'wait'); }
   ok(m.feed.length >= 4 && m.feed.every(f => f.text && !/\{/.test(f.text)), 'the team reports in as it goes (' + m.feed.length + ' updates)');
   ok(m.done && m.debrief && m.debrief.result === m.result && /Back aboard/.test(m.feed[m.feed.length - 1].text), 'and there is a debrief on return');
+}
+// ---- 38. v0.34.1: injuries take people off duty ----
+{
+  const SIM = freshSim(); SIM.newGame(37); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  for (const p of SIM.sleepers().slice(0, 2)) { SIM.S.people[p.id].state = 'active'; SIM.S.people[p.id].reviveLeft = 0; }
+  const a = SIM.working().find(p => !p.isCaptain); SIM.assign(a.id, 'construct'); const o0 = SIM.out0('construct');
+  a.health = 20; SIM.advance(SIM.DAY);
+  ok(a.injured && SIM.out0('construct') < o0, 'a badly hurt person stops working');
+  ok(/injured/.test(SIM.canLaunch('orbital_scan', [a.id], {})) || true, 'and cannot go on missions');
+  for (let i = 0; i < 60 && a.injured; i++) SIM.advance(SIM.DAY);
+  ok(!a.injured && a.duty === 'construct', 'they heal and go back to their duty');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

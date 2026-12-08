@@ -332,7 +332,7 @@ function renderCam() {
   if (UI.camFold == null) { try { UI.camFold = localStorage.getItem('manifest.camFold') === '1'; } catch (_) { UI.camFold = false; } }
   const fold = UI.camFold;
   el.classList.toggle('folded', fold);
-  el.innerHTML = `<span class="tag" aria-hidden="true">CAM</span><div style="flex:1;min-width:0"><div class="${last && last.kind === 'alert' ? 'bad' : ''}${fold ? ' oneline' : ''}">${esc(last ? last.text : 'Standing by, Captain.')}</div>
+  el.innerHTML = `<span class="tag" aria-hidden="true">CAM</span><div style="flex:1;min-width:0"><div class="${last && last.kind === 'alert' ? 'bad' : ''}${fold ? ' oneline' : ''}">${linkNames(esc(last ? last.text : 'Standing by, Captain.'))}</div>
     ${sg && !fold ? `<div class="muted" style="font-size:.85rem">Suggests waking <button class="btn small" id="sgbtn" style="min-height:30px">${esc(nameFor(sg))}</button> — ${esc(S.suggestion.reason)}</div>` : ''}</div>
     <button class="btn small camfold" id="camfold" aria-expanded="${!fold}" aria-label="${fold ? 'Show CAM in full' : 'Fold CAM to one line'}">${fold ? '▾' : '▴'}</button>`;
   const b = $('#sgbtn'); if (b) b.onclick = () => openPerson(sg.id);
@@ -343,6 +343,14 @@ function renderCam() {
 function vis(p) { return p.id === 'CAPT' || p.state !== 'asleep' ? 999 : p.fileIntegrity + S.trust * 0.6; }
 const CORRUPT = '<span class="corrupt" aria-label="corrupted">▒▒▒▒▒</span>';
 function nameFor(p) { return SIM.fullName(p); }
+/* every name anywhere is a link to that person's file (v0.34.1) */
+let NL = null;
+function linkNames(html) {
+  const key = S.order.length + ':' + S.uid; if (!NL || NL.key !== key) { const ppl = S.order.map(id => S.people[id]).filter(Boolean).map(p => [esc(SIM.fullName(p)), p.id]).filter(([n]) => n.length > 3).sort((a, b) => b[0].length - a[0].length);
+    NL = { key, map: new Map(ppl), re: ppl.length ? new RegExp('(' + ppl.map(([n]) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'g') : null }; }
+  return NL.re ? html.replace(NL.re, n => `<button class="linkish plink" data-pid="${NL.map.get(n)}">${n}</button>`) : html;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.plink'); if (b && S && S.people[b.dataset.pid]) { e.preventDefault(); e.stopPropagation(); openPerson(b.dataset.pid); } }, true);
 
 /* ---------- main views ---------- */
 function renderMain() {
@@ -727,7 +735,7 @@ function bar(v, label) { const c = v < 30 ? ' low' : v < 60 ? ' mid' : ''; retur
 function roleBadges(p) {
   return (p.pstat === 'married' ? ' <span title="Married" aria-label="married">💍</span>' : p.pstat === 'dating' ? ' <span title="In a relationship" aria-label="in a relationship">♥</span>' : '') + (p.pregUntil ? ' <span title="Expecting" aria-label="expecting">🍼</span>' : '') + (p.born != null && SIM.ageOf(p) < 18 ? ' <span class="badge">Age ' + Math.floor(SIM.ageOf(p)) + '</span>' : '') + (p.isCaptain ? '<span class="badge capt">Captain' + (p.line > 1 ? ' #' + p.line : '') + '</span>' : '') + (S.heir === p.id ? '<span class="badge heir">Heir</span>' : '') + (S.acting === p.id ? '<span class="badge heir">Acting captain</span>' : '');
 }
-function stateText(p) { return { active: 'On their feet', reviving: 'Reviving (' + Math.max(0, Math.ceil(p.reviveLeft)) + 'd)', mission: 'Away on a mission', asleep: 'In cryo', dead: 'Dead' }[p.state]; }
+function stateText(p) { if (p.injured && p.state === 'active') return '🩹 Injured, off duty'; return { active: 'On their feet', reviving: 'Reviving (' + Math.max(0, Math.ceil(p.reviveLeft)) + 'd)', mission: 'Away on a mission', asleep: 'In cryo', dead: 'Dead' }[p.state]; }
 function viewCrewTab(m) {
   const seg = UI.crewSeg || 'people';
   m.innerHTML = `<div class="pal" role="tablist" aria-label="Crew" style="margin-bottom:8px">${[['people', 'People'], ['staffing', 'Staffing'], ['authority', 'Authority' + ((S.cases || []).length ? ' !' : '')], ['animals', 'Animals']].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-csub="${k}">${l}</button>`).join('')}</div><div id="crewbody"></div>`;
@@ -1047,8 +1055,8 @@ function viewMap(m) {
   const lv = SIM.chartLevel(sel), st = D.cluster.starTypes.find(t => t.id === sel.star), trip = SIM.tripFor(sel.id), why = SIM.canTravel(sel.id);
   m.innerHTML = `${tr ? `<section class="card"><h3 style="margin:0 0 4px">Under way to ${esc(SIM_sys(tr.to).name)}</h3>${bar((S.t - tr.start) / (tr.end - tr.start) * 100, 'Crossing')}<p class="muted" style="margin:4px 0 0;font-size:.88rem">${tr.ly} light-years. Arrives in about ${Math.max(0, Math.ceil((tr.end - S.t) / 60))} game hours. Missions wait until the ship arrives.</p></section>` : ''}
    ${use3dMap ? `<div class="row" role="group" aria-label="Map view" style="margin:0 0 6px">${[['cluster', '✦ Cluster'], ['system', '☀ System'], ['follow', '🛰 Follow the Gale']].map(([k, l]) => `<button class="btn small" data-mapmode="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
-   <div id="sysview" class="deckwrap" style="touch-action:none"></div>
-   <p class="muted" style="font-size:.8rem;margin:4px 0 8px">${mode === 'cluster' ? (tr ? 'Under way to ' + esc(SIM_sys(tr.to).name) + '.' : 'Tap a star to see it below. The dashed ring is your sensor range.') : M.hop ? 'Under way to ' + esc(SIM.planetById(M.hop.to).name) + '.' : M.at ? 'In orbit of ' + esc(SIM.planetById(M.at).name) + '. Tap a world.' : ''} Drag to turn, pinch or scroll to zoom. Everything here is also in the lists below.</p>` : svg}
+   <div id="sysview" class="deckwrap" style="touch-action:none"><div class="float-ctl" role="group" aria-label="Map camera"><button id="svin" aria-label="Zoom in">＋</button><button id="svout" aria-label="Zoom out">－</button><button id="svhome" aria-label="Recenter">◎</button></div></div>
+   <p class="muted" style="font-size:.8rem;margin:4px 0 8px">${mode === 'cluster' ? (tr ? 'Under way to ' + esc(SIM_sys(tr.to).name) + '.' : 'Tap a star to see it below. The dashed ring is your sensor range.') : M.hop ? 'Under way to ' + esc(SIM.planetById(M.hop.to).name) + '.' : M.at ? 'In orbit of ' + esc(SIM.planetById(M.at).name) + '. Tap a world.' : ''} Drag to turn, two fingers to slide around (right-drag on a computer), pinch or scroll to zoom, ◎ to recenter. Everything here is also in the lists below.</p>` : svg}
    <p class="legend"${use3dMap ? ' hidden' : ''}>Tap a star, or pick one from the list. Shapes show the kind of star: ● red dwarf, ★ yellow, ◆ white, ✷ blue giant, ●● binary, ○ dead star. The dashed circle is your sensor range (better sensors see farther).</p>
    <section class="card" id="syspanel"><h3 style="margin:0 0 4px">${lv ? esc(sel.name) : 'Uncharted system'}${sel.id === M.here && !tr ? ' <span class="muted" style="font-weight:400">· you are here</span>' : ''}</h3>
     <p style="margin:0 0 6px;font-size:.9rem">${lv ? esc(st.label) + '. ' + esc(st.about) : 'Too far for your sensors. Get closer, or improve sensors (hull dishes, comms rooms).'}</p>
@@ -1061,7 +1069,7 @@ function viewMap(m) {
   m.querySelectorAll('[data-sys]').forEach(g => g.addEventListener('click', () => { UI.sysSel = g.dataset.sys; renderMain(); announce((SIM.chartLevel(SIM_sys(UI.sysSel)) ? SIM_sys(UI.sysSel).name : 'Uncharted system') + ' selected.'); }));
   m.querySelectorAll('[data-sysl]').forEach(b => b.onclick = () => { UI.sysSel = b.dataset.sysl; renderMain(); focusSel('#syspanel h3'); });
   const sc = $('#setcourse'); if (sc) sc.onclick = () => { if (sc.getAttribute('aria-disabled')) return toast(SIM.canTravel(sel.id)); const e = SIM.travel(sel.id); if (e) return toast(e); AUDIO.play('mission_launch'); toast('Course set for ' + sel.name + '.'); renderAll(); };
-  { const host = m.querySelector('#sysview'); if (host) { if (!UI.sysv) UI.sysv = V3D.systemView(host, SIM, { state: () => S, data: () => D, calm: () => UI.settings.calm, mode: () => UI.mapMode || (S.map.trip ? 'cluster' : 'system'), selected: () => UI.sysSel || S.map.here, onTap: pid => openWorld(pid), onTapSys: id => { UI.sysSel = id; renderMain(); const sp = $('#syspanel'); if (sp) sp.scrollIntoView({ block: 'nearest' }); announce((SIM.chartLevel(SIM_sys(id)) ? SIM_sys(id).name : 'Uncharted system') + ' selected.'); } }); else UI.sysv.attach(host); UI.sysv.update(S, D); } }
+  { const host = m.querySelector('#sysview'); if (host) { if (!UI.sysv) UI.sysv = V3D.systemView(host, SIM, { state: () => S, data: () => D, calm: () => UI.settings.calm, mode: () => UI.mapMode || (S.map.trip ? 'cluster' : 'system'), selected: () => UI.sysSel || S.map.here, onTap: pid => openWorld(pid), onTapSys: id => { UI.sysSel = id; renderMain(); const sp = $('#syspanel'); if (sp) sp.scrollIntoView({ block: 'nearest' }); announce((SIM.chartLevel(SIM_sys(id)) ? SIM_sys(id).name : 'Uncharted system') + ' selected.'); } }); else UI.sysv.attach(host); host.insertBefore(UI.sysv.canvas, host.firstChild); UI.sysv.update(S, D); $('#svin').onclick = () => UI.sysv.zoom(0.8); $('#svout').onclick = () => UI.sysv.zoom(1.25); $('#svhome').onclick = () => UI.sysv.home(); } }
   m.querySelectorAll('[data-mapmode]').forEach(b => b.onclick = () => { UI.mapMode = b.dataset.mapmode; if (UI.mapMode !== 'cluster') UI.sysSel = S.map.here; renderMain(); focusSel(`[data-mapmode="${UI.mapMode}"]`); });
   m.querySelectorAll('[data-fly]').forEach(b => b.onclick = () => { const e = SIM.flyTo(b.dataset.fly); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
   m.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => { UI.mission = Object.assign(UI.mission || { team: [], supplies: false }, { type: 'orbital_scan', target: b.dataset.scan }); UI.spaceSeg = 'missions'; renderMain(); focusSel('[data-mt="orbital_scan"]'); });
@@ -1087,24 +1095,24 @@ function openFeed(uid) {
   const role = id => id === ro.pilot ? ' (pilot)' : id === ro.lead ? ' (lead)' : id === ro.spec && sp ? ' (' + sp.label.toLowerCase() + ')' : '';
   const db = x.debrief;
   openSheet(`<h2 style="margin:0">${esc(def.label)}${pl ? ' · ' + esc(pl.name) : ''}</h2>
-   <p class="muted" style="margin:2px 0 6px">${x.done ? 'Back' : esc(SIM.missionPhase(x))} · team: ${x.team.map(id => S.people[id] ? esc(nameFor(S.people[id])) + role(id) : '').join(', ')}${ro.pilot === 'cam' ? ' · CAM flying remotely' : ''}</p>
+   <p class="muted" style="margin:2px 0 6px">${x.done ? 'Back' : esc(SIM.missionPhase(x))} · team: ${x.team.map(id => S.people[id] ? `<button class="linkish plink" data-pid="${id}">${esc(nameFor(S.people[id]))}</button>` + role(id) : '').join(', ')}${ro.pilot === 'cam' ? ' · CAM flying remotely' : ''}</p>
    ${!x.done ? bar(Math.min(100, (S.t - x.start) / (x.end - x.start) * 100), 'Progress') : ''}
-   ${db ? `<section class="card" style="border-color:${/great|success/.test(db.result) ? '#4fae6a' : '#d9762a'}"><h3 style="margin:0 0 4px">Debrief: ${esc(db.result)}</h3><p style="margin:0 0 4px">${esc(db.text)}</p>
+   ${db ? `<section class="card" style="border-color:${/great|success/.test(db.result) ? '#4fae6a' : '#d9762a'}"><h3 style="margin:0 0 4px">Debrief: ${esc(db.result)}</h3><p style="margin:0 0 4px">${linkNames(esc(db.text))}</p>
      ${db.got.length ? `<p style="margin:2px 0"><strong>Brought back:</strong> ${esc(db.got.join(', '))}</p>` : '<p class="muted" style="margin:2px 0">Nothing brought back.</p>'}
-     <ul class="plain">${db.team.map(t => `<li><span>${esc(t.name)}${role(t.id)}</span><span class="${t.state === 'dead' ? 'bad' : t.health < 50 ? 'warn' : 'ok'}">${t.state === 'dead' ? 'did not come back' : t.health < 50 ? 'hurt (' + t.health + '%)' : 'fine'}</span></li>`).join('')}</ul>
+     <ul class="plain">${db.team.map(t => `<li><span><button class="linkish plink" data-pid="${t.id}">${esc(t.name)}</button>${role(t.id)}</span><span class="${t.state === 'dead' ? 'bad' : t.health < 50 ? 'warn' : 'ok'}">${t.state === 'dead' ? 'did not come back' : t.health < 50 ? 'hurt (' + t.health + '%)' : 'fine'}</span></li>`).join('')}</ul>
      ${db.exposure && db.exposure.per ? `<p class="warn" style="font-size:.85rem;margin:2px 0">Exposure: about ${db.exposure.per} points to each person (${esc((D.exposures.types.find(t => t.id === db.exposure.type) || {}).name || db.exposure.type)}).</p>` : ''}
      <p class="muted" style="font-size:.8rem;margin:2px 0 0">Odds at launch ${db.odds}% · ${db.days} days out</p></section>` : ''}
-   <h3 style="margin:10px 0 4px">Reports</h3><ol class="feed" aria-live="polite">${(x.feed || []).map(f => `<li class="f-${f.tone}"><span class="muted" style="font-size:.78rem">${when(f.t)}</span><br>${esc(f.text)}</li>`).join('') || '<li class="muted">No word yet.</li>'}</ol>`);
+   <h3 style="margin:10px 0 4px">Reports</h3><ol class="feed" aria-live="polite">${(x.feed || []).map(f => `<li class="f-${f.tone}"><span class="muted" style="font-size:.78rem">${when(f.t)}</span><br>${linkNames(esc(f.text))}</li>`).join('') || '<li class="muted">No word yet.</li>'}</ol>`);
 }
 function opsRow(x) {
   const def = D.missions.find(d => d.id === x.type), ph = SIM.missionPhase(x), pct = Math.min(100, (S.t - x.start) / (x.end - x.start) * 100), pl = x.prep && x.prep.target && SIM.planetById(x.prep.target);
   const cr = x.craft && S.fleet.find(c => c.id === x.craft), left = Math.max(0, x.end - S.t);
   const PH = { outbound: '▶ Outbound', 'on site': '■ On site', returning: '◀ Returning', waiting: '▲ Waiting for you' };
-  let html = `<div style="margin:8px 0;padding-bottom:8px;border-bottom:1px solid rgba(241,230,208,.08)"><strong>${esc(def.label)}</strong>${pl ? ' <span class="muted">· ' + esc(pl.name) + '</span>' : ''} <span class="${ph === 'waiting' ? 'warn' : 'muted'}" style="font-size:.85rem">${PH[ph]}</span><br><span class="muted" style="font-size:.85rem">${x.team.map(id => esc(nameFor(S.people[id]))).join(', ')}${cr ? ' · aboard the ' + esc(cr.name) : ''}</span><br>${bar(pct, 'Progress')}`;
+  let html = `<div style="margin:8px 0;padding-bottom:8px;border-bottom:1px solid rgba(241,230,208,.08)"><strong>${esc(def.label)}</strong>${pl ? ' <span class="muted">· ' + esc(pl.name) + '</span>' : ''} <span class="${ph === 'waiting' ? 'warn' : 'muted'}" style="font-size:.85rem">${PH[ph]}</span><br><span class="muted" style="font-size:.85rem">${x.team.map(id => `<button class="linkish plink" data-pid="${id}">${esc(nameFor(S.people[id]))}</button>`).join(', ')}${cr ? ' · aboard the ' + esc(cr.name) : ''}</span><br>${bar(pct, 'Progress')}`;
   if (ph === 'waiting') { const ev = D.missionRules.decisions.find(e => e.id === x.event);
     html += `<p style="margin:6px 0">${esc(ev.about)}</p><div class="row">${ev.options.map(o => `<button class="btn small${o.safe ? '' : ' primary'}" data-dec="${x.uid}:${o.id}">${esc(o.label)}${o.safe ? ' (safer)' : ''}</button>`).join('')}</div><p class="muted" style="font-size:.8rem;margin:4px 0 0">No rush: the team holds until you choose. If you're away, the steward picks the safer option.</p>`; }
   else html += `<span class="muted" style="font-size:.8rem">Back in about ${Math.ceil(left / 60)} game hours (about ${realMin(left)} min at ${UI.speed}×)</span>`;
-  if (x.feed && x.feed.length) html += `<div style="margin-top:4px"><span class="muted" style="font-size:.85rem">Latest: ${esc(x.feed[x.feed.length - 1].text)}</span> <button class="btn small" data-feed="${x.uid}">📻 Reports (${x.feed.length})${x.news ? ' <span class="badge">new</span>' : ''}</button></div>`;
+  if (x.feed && x.feed.length) html += `<div style="margin-top:4px"><span class="muted" style="font-size:.85rem">Latest: ${linkNames(esc(x.feed[x.feed.length - 1].text))}</span> <button class="btn small" data-feed="${x.uid}">📻 Reports (${x.feed.length})${x.news ? ' <span class="badge">new</span>' : ''}</button></div>`;
   return html + '</div>';
 }
 function viewMissions(m) {
@@ -1167,7 +1175,7 @@ function viewLog(m) {
   const nameLinks = (text, ids) => { let h = esc(text); for (const id of ids || []) { const q = S.people[id]; if (q) h = h.split(esc(nameFor(q))).join(`<button class="linkish" data-person="${id}">${esc(nameFor(q))}</button>`); } return h; };
   m.innerHTML = `<div class="pal" role="tablist" aria-label="Log" style="margin-bottom:8px"><button role="tab" aria-selected="${seg === 'log'}" aria-pressed="${seg === 'log'}" data-lseg="log">Captain's log</button><button role="tab" aria-selected="${seg === 'stories'}" aria-pressed="${seg === 'stories'}" data-lseg="stories">Crew stories${st.length ? ' (' + st.length + ')' : ''}</button></div>
    ${seg === 'stories' ? `<h2 class="sr-only">Crew stories</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Small moments from crew life: friendships, quarrels, kindnesses. Tap a name to open their file.</p>${st.length ? `<ul class="log">${st.slice(0, 150).map(e => `<li class="${e.kind === 'tension' ? 'bad' : 'good'}"><span class="muted" style="font-size:.8rem">${fmt(e.t)}</span> <span aria-hidden="true">${e.kind === 'tension' ? '⚡' : '♥'}</span><br>${nameLinks(e.text, e.ids)}</li>`).join('')}</ul>` : '<p class="muted">Nothing yet. Stories start once a few people share rooms.</p>'}`
-   : `<h2>Captain's log</h2><ul class="log">${[...S.log].reverse().slice(0, 150).map(l => `<li class="${l.kind}"><span class="muted" style="font-size:.8rem">${fmt(l.t)}</span><br>${l.kind === 'cam' ? '<strong>CAM:</strong> ' : ''}${esc(l.text.replace(/^CAM: /, ''))}</li>`).join('')}</ul>`}`;
+   : `<h2>Captain's log</h2><ul class="log">${[...S.log].reverse().slice(0, 150).map(l => `<li class="${l.kind}"><span class="muted" style="font-size:.8rem">${fmt(l.t)}</span><br>${l.kind === 'cam' ? '<strong>CAM:</strong> ' : ''}${linkNames(esc(l.text.replace(/^CAM: /, '')))}</li>`).join('')}</ul>`}`;
   m.querySelectorAll('[data-lseg]').forEach(b => b.onclick = () => { UI.logSeg = b.dataset.lseg; renderMain(); focusSel(`[data-lseg="${UI.logSeg}"]`); });
   m.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
 }
@@ -1304,7 +1312,7 @@ function managersHTML() {
     <label class="field"><span>Policy</span>${pol('cryo', g.cryo.policy)}</label><p class="muted" style="font-size:.8rem;margin:2px 0">${about('cryo', g.cryo.policy)}</p>
     ${g.cryo.policy === 'dept' ? `<label class="field"><span>Department</span><select data-mdept>${D.departments.map(x => `<option value="${x.id}"${g.cryo.dept === x.id ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>` : ''}
     <div class="row" style="flex-wrap:wrap;gap:6px"><label class="field fsel"><span>Keep bunks free</span><input type="number" min="0" max="20" data-mnum="keepBunks" value="${g.cryo.keepBunks}"></label><label class="field fsel"><span>Stop below food</span><input type="number" min="0" max="500" data-mnum="minFood" value="${g.cryo.minFood}"></label><label class="field fsel"><span>Stop below medicine</span><input type="number" min="0" max="200" data-mnum="minMedicine" value="${g.cryo.minMedicine}"></label></div></div>
-   ${g.log.length ? `<details><summary>Recent changes (${g.log.length})</summary><ul class="plain">${g.log.slice(0, 10).map(e => `<li style="font-size:.85rem">${esc(e.text)}</li>`).join('')}</ul></details>` : ''}
+   ${g.log.length ? `<details><summary>Recent changes (${g.log.length})</summary><ul class="plain">${g.log.slice(0, 10).map(e => `<li style="font-size:.85rem">${linkNames(esc(e.text))}</li>`).join('')}</ul></details>` : ''}
    ${!po ? `<p class="muted" style="font-size:.8rem;margin:4px 0 0">With no personnel officer, people without a job sometimes volunteer for one they're trained for${S.cfg.switches.volunteer === false ? ' (switched off)' : ''}.</p>` : ''}</details>`;
 }
 function wireManagers(m) {
@@ -1480,7 +1488,7 @@ function lifeHTML(p) {
    <details><summary>Today so far</summary><ol class="trace">${L.trace.map(t => `<li><span class="muted">${when(t.t)}</span> <span aria-hidden="true">${t.emo}</span> ${esc(t.label)}${t.room ? ' <span class="muted">(' + esc(t.room) + ')</span>' : ''}${t.why.length ? '<br><span class="muted" style="font-size:.8rem">' + esc(t.why.join(', ')) + '</span>' : ''}</li>`).join('')}</ol></details>
    <details${L.rels.length ? ' open' : ''}><summary>People in their life (${L.rels.length})</summary>${L.rels.length ? `<ul class="plain">${L.rels.slice(0, 12).map(r => `<li><button class="linkish" data-person="${r.id}">${esc(r.name)}</button> <span class="${relCls(r.word)}">${esc(r.word)}</span> <span class="muted" style="font-size:.8rem">(likes ${r.a > 0 ? '+' : ''}${r.a}, knows ${r.f})</span></li>`).join('')}</ul>` : '<p class="muted" style="font-size:.85rem">Nobody yet. Put people in shared rooms: the mess hall, the lounge, the commons.</p>'}</details>
    ${L.moodlets.length ? `<details><summary>Moods</summary><ul class="plain">${L.moodlets.slice(0, 8).map(m => `<li><span class="${m.v > 0 ? 'ok' : 'bad'}">${m.v > 0 ? '▲' : '▼'} ${esc(m.text)}</span></li>`).join('')}</ul></details>` : ''}
-   ${L.plog.length ? `<details><summary>Their story</summary><ul class="plain">${L.plog.slice(0, 12).map(e => `<li style="font-size:.88rem"><span class="muted">Day ${Math.floor(e.t / SIM.DAY) + 1}</span> ${esc(e.text)}</li>`).join('')}</ul></details>` : ''}
+   ${L.plog.length ? `<details><summary>Their story</summary><ul class="plain">${L.plog.slice(0, 12).map(e => `<li style="font-size:.88rem"><span class="muted">Day ${Math.floor(e.t / SIM.DAY) + 1}</span> ${linkNames(esc(e.text))}</li>`).join('')}</ul></details>` : ''}
   </section>`;
 }
 function openPerson(id) {

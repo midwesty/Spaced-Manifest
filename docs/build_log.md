@@ -16,6 +16,11 @@
 
 
 
+## v0.34.1 — map panning, names everywhere, injuries (Dec 8, 2026)
+- **Moving the map:** System and Cluster views can now be moved, not just turned and zoomed. Two fingers slide the view (right-drag or shift-drag on a computer). New on-screen ＋ / － / ◎ recenter buttons.
+- **Every name is a link:** names in the Captain's log, CAM's bar, mission reports, debriefs, the operations board, managers' changes and a person's story all open that person's file.
+- **Injuries:** when someone's health falls below 35 they are **injured**. They go off duty, rest in the med bay (or their bunk), and can't go on missions. They heal 3 a day in a med bay, 1 a day without, plus the usual healing. They're back on their old duty at 60. CAM logs both changes. Their card shows 🩹 Injured, off duty.
+
 ## v0.34.0 — one star map, three views (Dec 8, 2026)
 - **Space → Star map is now one 3D view** with three buttons, replacing the stacked maps (Mat's idea):
   - **✦ Cluster:** every system as a glowing star in its color (gray if uncharted), names on charted ones, your sensor range as a teal ring, an amber ring where you are, a white ring on the one you've picked, and the dashed course line with the Gale crossing it during a jump. A faint spiral galaxy sits far below, showing the cluster's place. Tap a star to see it in the panel below.

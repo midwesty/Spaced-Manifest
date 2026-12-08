@@ -694,8 +694,14 @@ function systemView(container, SIM, opts) {
   const ptrs = new Map(); let pinch = null, tapAt = null;
   const ray = new T.Raycaster(), v2 = new T.Vector2();
   function pick(e) { const b = cv.getBoundingClientRect(); v2.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(v2, cam); if (mode() === 'cluster') { const hits = ray.intersectObjects(Object.values(clStars), false); if (hits.length && opts.onTapSys) opts.onTapSys(hits[0].object.userData.sys); return; } const hits = ray.intersectObjects(Object.values(worlds), false); if (hits.length && opts.onTap) opts.onTap(hits[0].object.userData.pid); }
-  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), dist }; drag = null; tapAt = null; } else { drag = { x: e.clientX, y: e.clientY, yaw, pitch }; tapAt = [e.clientX, e.clientY]; } });
-  cv.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; dist = Math.max(14, Math.min(140, pinch.dist * pinch.d / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])))); return; } if (!drag) return; yaw = drag.yaw - (e.clientX - drag.x) * 0.008; pitch = Math.max(0.15, Math.min(1.4, drag.pitch + (e.clientY - drag.y) * 0.006)); });
+  const pan = new T.Vector3();   // two fingers (or right-drag / shift-drag) slide the view around
+  const panBy = (dx, dy) => { const k = dist / 260, s = Math.sin(yaw), c = Math.cos(yaw); pan.x -= (dx * c - dy * s) * k * (mode() === 'cluster' ? 2.6 : 1); pan.z -= (-dx * s - dy * c) * k * (mode() === 'cluster' ? 2.6 : 1); };
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), dist, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; drag = null; tapAt = null; } else { drag = { x: e.clientX, y: e.clientY, yaw, pitch, pan: e.button === 2 || e.shiftKey, lx: e.clientX, ly: e.clientY }; tapAt = [e.clientX, e.clientY]; } });
+  cv.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; dist = Math.max(10, Math.min(140, pinch.dist * pinch.d / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])))); panBy(mx - pinch.mx, my - pinch.my); pinch.mx = mx; pinch.my = my; return; }
+    if (!drag) return; if (drag.pan) { panBy(e.clientX - drag.lx, e.clientY - drag.ly); drag.lx = e.clientX; drag.ly = e.clientY; return; }
+    yaw = drag.yaw - (e.clientX - drag.x) * 0.008; pitch = Math.max(0.15, Math.min(1.4, drag.pitch + (e.clientY - drag.y) * 0.006)); });
   const up = e => { const was = ptrs.size; ptrs.delete(e.pointerId); if (e.type === 'pointerup' && was === 1 && tapAt && Math.abs(e.clientX - tapAt[0]) + Math.abs(e.clientY - tapAt[1]) < 8) pick(e); if (ptrs.size < 2) pinch = null; drag = null; tapAt = null; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(14, Math.min(140, dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
@@ -711,7 +717,7 @@ function systemView(container, SIM, opts) {
       else { const c = at(hs.x, hs.y), a = calm() ? 0.5 : t * 0.5; sp = c.clone().add(new T.Vector3(Math.cos(a) * 3.6, 0.8, Math.sin(a) * 3.6)); shipC.rotation.set(0, -a, 0); hereRing.visible = true; }
       shipC.position.copy(sp); shipC.userData.eng.scale.setScalar(calm() ? 1 : 0.85 + 0.3 * Math.sin(t * 9));
       selRing.position.copy(at(sel.x, sel.y)); selRing.visible = sel !== hs;
-      focus.lerp(new T.Vector3(0, 0, 0), calm() ? 1 : 0.06); const R = dist * 2.6, P = Math.max(pitch, 0.9);
+      focus.lerp(pan.clone(), calm() ? 1 : 0.2); const R = dist * 2.6, P = Math.max(pitch, 0.9);
       cam.position.set(focus.x + Math.sin(yaw) * Math.cos(P) * R, focus.y + Math.sin(P) * R, focus.z + Math.cos(yaw) * Math.cos(P) * R); cam.lookAt(focus); r.render(scene, cam); return; }
     if (!sys) { r.render(scene, cam); return; }
     for (const id in worlds) { const m = worlds[id]; m.position.copy(posOf(m.userData.i, t)); m.userData.lb.lookAt(cam.position); if (!calm()) m.rotation.y += 0.003; }
@@ -722,13 +728,14 @@ function systemView(container, SIM, opts) {
     else sp = new T.Vector3(orbitR(sys.planets.length) + 4, 0, 0);
     ship.position.copy(sp); ship.userData.eng.scale.setScalar(calm() ? 1 : 0.85 + 0.3 * Math.sin(t * 9));
     if (at && !M.hop) { ring.visible = true; ring.position.set(at.position.x, -at.userData.rad - 0.4, at.position.z); ring.scale.setScalar(at.userData.rad + 0.8); } else ring.visible = false;
-    const fol = md === 'follow', goal = fol && (at || M.hop) ? ship.position : new T.Vector3(0, 0, 0); focus.lerp(goal, calm() ? 1 : 0.06);
+    const fol = md === 'follow', goal = fol && (at || M.hop) ? ship.position.clone().add(pan) : pan.clone(); focus.lerp(goal, calm() ? 1 : fol ? 0.06 : 0.2);
     const R = fol ? Math.min(dist, 30) : dist;
     cam.position.set(focus.x + Math.sin(yaw) * Math.cos(pitch) * R, focus.y + Math.sin(pitch) * R, focus.z + Math.cos(yaw) * Math.cos(pitch) * R); cam.lookAt(focus);
     r.render(scene, cam);
   }
   frame();
-  return { update(S, D) { build(S, D); size(); }, attach(el) { el.appendChild(cv); size(); }, dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); cv.remove(); }, get canvas() { return cv; } };
+  let lastMode = null;
+  return { home() { pan.set(0, 0, 0); dist = 60; yaw = 0.6; pitch = 0.75; }, zoom(f) { dist = Math.max(10, Math.min(140, dist * f)); }, update(S, D) { build(S, D); size(); if (mode() !== lastMode) { lastMode = mode(); pan.set(0, 0, 0); } }, attach(el) { el.appendChild(cv); size(); }, dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); cv.remove(); }, get canvas() { return cv; } };
 }
 root.V3D = { ok, shipView, exterior, hullView, person, creature, systemView };
 })(window);

@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.34.0';
+const VERSION = '0.34.1';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -957,7 +957,7 @@ function mutateHerd(herdId, type) {
   const after = herdMut(h), d = baseDef(h);
   log('The ' + d.label + ' herd was exposed to ' + D.exp.type[type].name.toLowerCase() + ' in the mutation lab' + (after && (!before || after.tier !== before.tier || after.type !== before.type) ? ': tier ' + after.tier + ' changes show (hardier, more productive, new colors).' : '. No visible change yet.'), 'info'); return '';
 }
-function out0(duty) { return working().filter(p => p.duty === duty).reduce((a, p) => a + effSkill(p, D.duty[duty].skill), 0); }
+function out0(duty) { return working().filter(p => p.duty === duty && !p.injured).reduce((a, p) => a + effSkill(p, D.duty[duty].skill), 0); }
 function relation(a, b) { const A = baseDef(a), B = baseDef(b); if (A.family && A.family === B.family) return 'family'; if (A.cls && A.cls === B.cls) return 'class'; return 'none'; }
 function canCross(aId, bId) {
   const a = S.herds.find(q => q.id === aId), b = S.herds.find(q => q.id === bId);
@@ -1197,6 +1197,7 @@ function setAct(p, A, room, dur, why, label) {
 const WORK = { id: 'work', label: 'Working', emo: '🛠️', pose: 'stand' }, REVIVE = { id: 'reviving', label: 'Recovering from revival', emo: '❄️', pose: 'lie' };
 function decideLife(p) {
   const h = hourNow(), lh = localHour(p, h), I = lifeIdx(), L = D.life;
+  if (p.injured) { const mb = okR('medbay')[0]; return setAct(p, { id: 'recovering', label: mb ? 'Recovering in the med bay' : 'Resting in their bunk, hurt', emo: '🩹', pose: 'lie' }, mb || homeRoom(p), 240, ['injured']); }
   if (inBrig(p)) { const b = okR('brig')[0]; return setAct(p, { id: 'brig', label: 'Locked in the brig', emo: '🔒', pose: 'sit' }, b || homeRoom(p), 180, ['serving a sentence']); }
   if (p.latrinesUntil > S.t && hourNow() >= 17 && hourNow() < 19) return setAct(p, { id: 'latrines', label: 'On latrine duty', emo: '🧽', pose: 'stand' }, okR('laundry')[0] || homeRoom(p), 120, ['a punishment']);
   if (p.state === 'reviving') return setAct(p, REVIVE, S.rooms.find(r => r.type === 'cryo_bay') || homeRoom(p), 120, ['still thawing out']);
@@ -1299,7 +1300,8 @@ function lifeStep(dt) {
     if (p.act) { const A = lifeIdx()[p.act.id]; if (A && A.fx) for (const n in A.fx) p.needs[n] += A.fx[n] * dt / 60; if (p.act.id === 'work') { p.needs.fun -= 0.5 * dt / 60; p.needs.social += 1 * dt / 60; } }
     for (const n of L.needs) p.needs[n.id] = clamp(p.needs[n.id], 0, 100);
     if (p.needs.hunger < 8 && p.act && !/eat|food|breakfast|lunch|dinner|meal|snack|takeout|fridge/.test(p.act.id) && rand() < 0.05) p.act.until = S.t;
-    if (p.act && p.act.id !== 'work' && p.act.id !== 'reviving' && p.act.id !== 'brig' && p.act.id !== 'captain_meeting' && !(p.leaveUntil > S.t) && p.duty && onShift(p, hourNow()) && p.needs.hunger > 15 && p.needs.energy > 8 && !(p.act.id === 'sleep' && p.needs.energy < 25)) { if (p.act.id === 'sleep') plog(p, 'Dragged themselves out of bed for their shift.'); p.act.until = S.t; }   // the shift calls
+    if (p.injured && p.act && p.act.id !== 'recovering') p.act.until = S.t;
+    if (!p.injured && p.act && p.act.id !== 'work' && p.act.id !== 'reviving' && p.act.id !== 'brig' && p.act.id !== 'captain_meeting' && !(p.leaveUntil > S.t) && p.duty && onShift(p, hourNow()) && p.needs.hunger > 15 && p.needs.energy > 8 && !(p.act.id === 'sleep' && p.needs.energy < 25)) { if (p.act.id === 'sleep') plog(p, 'Dragged themselves out of bed for their shift.'); p.act.until = S.t; }   // the shift calls
     if (!p.act || S.t >= p.act.until) decideLife(p);
     if (p.act && p.act.room != null && p.act.id !== 'sleep' && p.act.id !== 'reviving') { const k = p.act.room; if (!occ.has(k)) occ.set(k, []); occ.get(k).push(p); }
   }
@@ -1920,6 +1922,7 @@ function canLaunch(type, team, prep) {
   { const ro = rolesOf(prep), held = ['pilot', 'lead', 'spec'].map(k => ro[k]).filter(x => x && x !== 'cam'); if (new Set(held).size < held.length) return 'One person, one role.'; }
   if (team.length < def.minTeam || team.length > def.maxTeam) return 'Team size ' + def.minTeam + '–' + def.maxTeam + '.';
   if (team.some(id => !P(id) || P(id).state !== 'active')) return 'Everyone on the team must be on their feet.';
+  if (team.some(id => P(id).injured)) return fullName(P(team.find(id => P(id).injured))) + ' is injured and needs to heal first.';
   if (md.craft) { const cr = prep && prep.craft && S.fleet.find(c => c.id === prep.craft); if (!cr) return 'Pick a craft.'; const w = craftReady(cr); if (w) return w; if (craftStats(cr).seats < team.length) return 'The ' + cr.name + ' only has ' + craftStats(cr).seats + ' seats.'; }
   if (S.res.fuel < missionFuel(type, prep)) return 'Not enough fuel.';
   if (prep && prep.supplies && (S.res.food < 4 || S.res.parts < 4)) return 'Supplies cost 4 food and 4 parts.';
@@ -2139,9 +2142,9 @@ function shiftOutput(dutyId) {
   const d = D.duty[dutyId];
   if (STX()) { if (STX().aliases[dutyId]) return 0; const room = STX()._of[dutyId], stn = room && STX().stations[room];
     if (stn && stn.crew === dutyId) { const ds = stationDuties(room), n = slots(room);
-      const ws = working().filter(p => ds.includes(p.duty)).map(p => Math.max(...stn.skills.map(k => effSkill(p, k)), effSkill(p, D.duty[p.duty].skill))).sort((a, b) => b - a);
+      const ws = working().filter(p => ds.includes(p.duty) && !p.injured).map(p => Math.max(...stn.skills.map(k => effSkill(p, k)), effSkill(p, D.duty[p.duty].skill))).sort((a, b) => b - a);
       return ws.reduce((a, e, i) => a + (i < n ? e : e * 0.25), 0); } }
-  const ws = working().filter(p => p.duty === dutyId).map(p => effSkill(p, d.skill)).sort((a, b) => b - a);
+  const ws = working().filter(p => p.duty === dutyId && !p.injured).map(p => effSkill(p, d.skill)).sort((a, b) => b - a);
   if (d.room === 'anywhere') return ws.reduce((a, b) => a + b, 0);
   const n = slots(d.room);
   return ws.reduce((a, e, i) => a + (i < n ? e : e * 0.25), 0);
@@ -2217,6 +2220,11 @@ function day() {
   S.res.air = clamp(S.res.air + fl.sum.air, 0, 100);
   // healing
   const heal = (roomOk('medbay') ? 4 : 1) + out('med_shift') * 3;
+  for (const p of aw) {   // v0.34.1: badly hurt people stop working and rest (in the med bay if there is one) until they're back to 60
+    if (!p.injured && p.health < 35 && p.state === 'active') { p.injured = true; log(fullName(p) + ' is injured and off duty until they heal' + (roomOk('medbay') ? ' (resting in the med bay).' : '. There is no med bay: healing will be slow.'), 'bad'); }
+    else if (p.injured && p.health >= 60) { p.injured = false; log(fullName(p) + ' has healed and is back on duty.', 'good'); }
+    if (p.injured) p.health = Math.min(100, p.health + (roomOk('medbay') ? 3 : 1));   // bed rest
+  }
   for (const p of aw) if (p.health < 100) { const h = Math.min(100 - p.health, heal + (p.state === 'reviving' ? 2 : 0)); p.health += h; if (h > 2 && S.res.medicine > 0 && p.health < 50) S.res.medicine = Math.max(0, S.res.medicine - 0.1); }
   // needs
   if (sw.needs) {

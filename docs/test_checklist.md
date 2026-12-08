@@ -145,3 +145,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## Star map views (v0.34)
 - [ ] Space → Star map: Cluster / System / Follow the Gale buttons; tap a star in Cluster to select it; Set course; watch the ship cross during the jump.
 - [ ] Is the slimmer ship better? Does the galaxy backdrop help or distract?
+
+## Map, names, injuries (v0.34.1)
+- [ ] System view: slide around with two fingers; ＋/－/◎ buttons.
+- [ ] Tap names in the log, debriefs, reports and CAM's bar.
+- [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
