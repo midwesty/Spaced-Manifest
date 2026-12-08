@@ -108,6 +108,14 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - The council has a will of its own: proposals of its own, grievance from overrides and vetoes, ultimatums with consequences. Captain controls (births, the steward's sentence) live under laws and edicts now.
 - Later: a fuller council page (proposal queue, debates), elections, department heads, colony representatives.
 
+## Colonies (decided Dec 2026; part 1 built v0.42)
+- Outdoor towns, not indoor decks: separate buildings on the ground, joined by paths, inside a claim that grows. Their own visuals (top-down map now; 3D town later).
+- Founders: at least 8, from the crew or woken straight from cryo on the ground: colonies are where the ark's sleepers finally go.
+- Templates pre-plan the bare necessities; "check what we need" blocks the landing until it's possible; warnings flag what will hurt.
+- Colonies are independent once set up: they run every day wherever the Gale is; news arrives in the log and the paper.
+- The first colony is a milestone, the first of many.
+- Part 2: governor, management levels (you build / advise / self-run), up to two directives, reports and requests, loyalty, 3D town. Part 3: council seat, raids, colony politics.
+
 ## Roadmap notes (Dec 2026)
 - Visual events: hazards and fights shown in every view (meteors and shield flares on the exterior and decks, ships and weapon fire in the system view), a bridge port view, later first person. To scope.
 - The Daily Gale (built v0.41): a morning paper from yesterday's log. Later: classified ads (crew requests), letters to the editor, council quotes, colony news.

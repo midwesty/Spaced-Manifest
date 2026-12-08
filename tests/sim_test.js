@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
@@ -1272,6 +1272,41 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const ps = SIM.S.papers || [];
   ok(ps.length >= 3 && ps.every(x => x.headline && x.editorial), 'a paper comes out each morning, with a headline and CAM’s editorial (' + (ps[ps.length - 1] || {}).headline + ')');
   ok(new Set(ps.map(x => x.day)).size === ps.length && ps[ps.length - 1].issue === ps.length, 'one issue a day, numbered');
+}
+// ---- 46. v0.42: founding a colony ----
+{
+  const SIM = freshSim(); SIM.newGame(67); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); Object.assign(SIM.S.res, { metals: 2000, parts: 600, food: 2000, water: 2000, medicine: 100 });
+  for (const p of SIM.sleepers().slice(0, 4)) { SIM.S.people[p.id].state = 'active'; SIM.S.people[p.id].reviveLeft = 0; }
+  const sys = SIM.S.map.systems.find(x => x.id === SIM.S.map.here); let pl = sys.planets.find(p => p.biome !== 'gas_giant'); pl.scan = 2; pl.atmosphere = 'breathable';
+  const sites = SIM.sitesOf(pl); ok(sites.length === 3 && sites.every(x => x.fertility >= 0 && x.name), 'a surveyed world has three sites (' + sites.map(x => x.name).join(', ') + ')');
+  const crew = SIM.working().filter(p => !p.isCaptain).map(p => p.id);
+  const wet = sites.slice().sort((a, b) => b.water - a.water)[0]; sites[0] = wet;
+  let need = SIM.foundingCheck({ planet: pl.id, site: sites[0].id, template: 'farm', crew, wake: 0 });
+  ok(need.some(x => /founders/.test(x)) && need.some(x => /craft/.test(x)), '“check what we need” lists founders and a craft (' + need.length + ' things)');
+  for (const [x, y] of [[22, 8], [22, 9]]) SIM.setCorridor(x, y, true, 0);
+  { const dk = SIM.S.decks[0], W = dk.w; let ny = 99; for (let y = 0; y < dk.h; y++) if (dk.hull[y * W + 22]) { ny = y; break; } SIM.placeThrough('docking_bay', 0, 22, ny, 'n'); }
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); SIM.buildCraft('courier'); SIM.S.fleet.forEach(c => { c.built = true; c.status = 'docked'; c.cond = 100; });
+  need = SIM.foundingCheck({ planet: pl.id, site: sites[0].id, template: 'farm', crew, wake: 6 });
+  ok(!need.some(x => /founders/.test(x)), 'crew plus sleepers woken on the ground make enough founders');
+  ok(Array.isArray(SIM.foundingWarnings({ planet: pl.id, site: sites[0].id, template: 'farm', crew, wake: 6 })), 'warnings are listed before landing');
+  const r = SIM.foundColony({ planet: pl.id, site: sites[0].id, template: 'farm', crew, wake: 6 });
+  ok(r === '', 'founded: ' + r);
+  if (r === '') {
+    ok(r === '' && SIM.S.colonies.length === 1, 'the colony is founded: ' + r);
+    const c = SIM.S.colonies[0]; ok(c.buildings.length >= 6 && c.buildings.filter(b => b.built).length === 1, 'the template plans the buildings; only the hub stands at first');
+    ok(c.buildings.every(b => SIM.bldLinked(c, b)), 'every planned building touches a path');
+    ok(SIM.colonistsOf(c).length === crew.length + 6 && SIM.working().filter(p => !p.isCaptain).length === 0, 'the founders left the ship');
+    for (let i = 0; i < 30; i++) SIM.advance(SIM.DAY);
+    ok(c.buildings.filter(b => b.built).length >= 4, 'founders build the town (' + c.buildings.filter(b => b.built).length + ' of ' + c.buildings.length + ')');
+    ok(SIM.colonistsOf(c).every(p => p.state === 'colony'), 'sleepers woke up on the ground');
+    ok(c.res.food > 0 && SIM.colonistsOf(c).some(p => p.cjob === 'farmer'), 'farmers keep it fed (' + Math.round(c.res.food) + ' food, ' + JSON.stringify(c.siteInfo) + ', jobs ' + SIM.colonistsOf(c).map(p => p.cjob).join(',') + ')');
+    c.res.metals += 200; c.res.parts += 40; SIM.placeColony(c.id, 'condenser'); SIM.placeColony(c.id, 'condenser'); SIM.placeColony(c.id, 'solar_array'); for (let i = 0; i < 6; i++) SIM.advance(SIM.DAY);
+    ok(SIM.placeColony(c.id, 'storehouse') === '' && c.buildings.some(b => b.type === 'storehouse'), 'more buildings can be added next to a path');
+    const m0 = SIM.S.res.metals; ok(SIM.shipToColony(c.id, 'metals', 50) === '' && SIM.S.res.metals === m0 - 50, 'the Gale can send supplies down');
+    SIM.S.map.here = SIM.S.map.systems.find(x => x.id !== c.sys).id; ok(SIM.shipToColony(c.id, 'metals', 5) !== '', 'only when it is in the same system');
+    const n1 = SIM.colonistsOf(c).length, d1 = c.buildings.filter(b => b.built).length; for (let i = 0; i < 10; i++) SIM.advance(SIM.DAY); ok(SIM.colonistsOf(c).length > 0, 'the colony keeps running while the Gale is away (' + n1 + ' → ' + SIM.colonistsOf(c).length + ', food ' + Math.round(c.res.food) + ', water ' + Math.round(c.res.water) + ', ' + c.log.slice(-3).map(l => l.text).join(' | ') + ')');
+  }
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

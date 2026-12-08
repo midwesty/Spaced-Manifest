@@ -151,6 +151,15 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap names in the log, debriefs, reports and CAM's bar.
 - [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
 
+## Colonies, part 1 (v0.42)
+- [ ] Survey-land on a world, then Space → Colonies: three sites with soil, water, ore and shelter.
+- [ ] Pick a template and founders (crew and/or sleepers woken on the ground). Read "Check what we need" and the warnings.
+- [ ] Found it (needs a ready craft). Open it: the town map, buildings going up, sleepers waking on the ground, jobs filling.
+- [ ] Build: pick a building, tap the map or "let the builders pick a spot". Lay a path to reach a new area. Grow the claim.
+- [ ] With the Gale overhead: send food or metals down, send someone down to live, bring someone up.
+- [ ] Fly away for a while: colony news keeps coming in the log and the paper.
+- [ ] Try a world with bad air: it needs the dome template.
+
 ## The Daily Gale (v0.41)
 - [ ] Log → 📰 The Daily Gale: a new issue each morning. Read a few back issues: do the headlines pick the right story?
 - [ ] Menu → Settings → "Open The Daily Gale each morning": it pops open at dawn.

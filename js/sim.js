@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.41.0';
+const VERSION = '0.42.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -21,7 +21,7 @@ const r1 = v => Math.round(v * 10) / 10;
 
 function setData(d) {
   D = d;
-  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.st = d.stations || null; D.feed = d.missionFeed || null; D.ev = d.events || null; D.cn = d.council || null; D.paper = d.paper || null; if (D.st) { D.st._of = {}; for (const r in D.st.stations) for (const k of [D.st.stations[r].crew].concat(D.st.stations[r].specialists)) D.st._of[k] = r; } D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
+  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.st = d.stations || null; D.feed = d.missionFeed || null; D.ev = d.events || null; D.cn = d.council || null; D.paper = d.paper || null; D.col = d.colonies || null; if (D.col) { D.cbld = idx(D.col.buildings); D.cjob = idx(D.col.jobs); D.ctplt = idx(D.col.templates); } if (D.st) { D.st._of = {}; for (const r in D.st.stations) for (const k of [D.st.stations[r].crew].concat(D.st.stations[r].specialists)) D.st._of[k] = r; } D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
   D.through = {};
   for (const t in d.hullParts.throughHull) { if (t[0] === '_') continue; const th = d.hullParts.throughHull[t]; D.through[t] = th; D.part[th.id] = { id: th.id, label: th.label, shape: th.shape, faces: [], cost: {}, mass: 0, drag: 1, power: 0, stats: {}, note: 'Part of the ' + D.room[t].label + '. It moves with the room.', through: t }; }
   D.craft = d.craft; D.ccls = idx(d.craft.classes); D.cmod = idx(d.craft.modules); D.ctpl = idx(d.craft.templates);
@@ -44,7 +44,7 @@ function newGame(seed) {
     power: { gen: 0, use: 0, short: false }, battery: 0, batteryCap: 0,
     trust: D.config.aiTrust.start, rooms: [], uid: 1, people: {}, order: [], captain: null, heir: null, acting: null,
     missions: [], log: [], stats: { woke: 0, deaths: 0, missions: 0, built: 0 }, over: false,
-    flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true, life: true, volunteer: true, crime: true, events: true, council: true, sandbox: false } },
+    flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true, life: true, volunteer: true, crime: true, events: true, council: true, colonies: true, sandbox: false } },
     suggestion: null, lastReal: 0,
   };
   S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; S.map = genCluster(); S.fauna = {}; S.studyFocus = null; S.peoples = genPeoples(); S.encounter = null; S.trophies = []; S.genes = {}; S.cloneJobs = []; S.herds = []; S.vault = Object.fromEntries(D.hb.earth.map(e => [e.id, e.vault])); UNDO.length = 0;
@@ -2286,7 +2286,7 @@ function day() {
   crewDay();
   familyDay();
   stationDay();
-  crimeDay(); prisonDay(); councilDay();
+  crimeDay(); prisonDay(); councilDay(); for (const c of (S.colonies || [])) colonyDay(c);
   if (D.mgr) { personnelDay(); cryoDay(); volunteerDay(); }
   cloneDay();
   // xp from shifts
@@ -2732,6 +2732,160 @@ function printPaper() {
   S.papers = S.papers || []; S.papers.push({ day: today, issue: S.papers.length ? S.papers[S.papers.length - 1].issue + 1 : 1, headline: head || pick(PA.quiet, 'h'), sections: secs.filter(x => x.items.length).map(x => ({ title: x.title, items: x.items })), gossip, editorial: ed, quote, morale: Math.round(mo), awake: aw.length, food: Math.round(S.res.food) });
   if (S.papers.length > PA.keep) S.papers.splice(0, S.papers.length - PA.keep);
 }
+/* ---------- colonies (v0.42): outdoor towns on surveyed worlds. Separate buildings on the ground, joined by paths;
+   founders from the crew or woken straight from cryo on the ground; they run every day, wherever the Gale is ---------- */
+const COL = () => (D.col && S.cfg.switches.colonies !== false ? D.col : null);
+function sitesOf(pl) {
+  const C = D.col; if (!C || !pl || pl.scan < 2 || C.rules.noColony.includes(pl.biome)) return [];
+  const X = C.sites, out = [];
+  for (let i = 0; i < 3; i++) { const h = k => (hstr(pl.id + ':' + i + ':' + k) % 1000) / 1000;
+    const fert = Math.round((X.fertility[pl.biome] || 0.5) * (0.6 + h('f') * 0.8) * 100) / 100, water = Math.round((X.water[pl.biome] || 0.5) * (0.6 + h('w') * 0.8) * 100) / 100, ore = Math.round((0.5 + h('o')) * 100) / 100, shelter = Math.round(h('s') * 50) / 100;
+    out.push({ id: pl.id + ':s' + i, name: X.names[hstr(pl.id + i) % X.names.length], fertility: fert, water, ore, shelter, taken: (S.colonies || []).some(c => c.site === pl.id + ':s' + i) }); }
+  return out;
+}
+const colonyById = id => (S.colonies || []).find(c => c.id === id);
+const colonistsOf = c => S.order.map(P).filter(p => p && p.colony === c.id && (p.state === 'colony' || p.state === 'colony_reviving'));
+const cIdx = (c, x, y) => y * c.size + x;
+function inClaim(c, x, y) { const a = (c.size - c.claim) / 2; return x >= a && y >= a && x < a + c.claim && y < a + c.claim; }
+function bldAt(c, x, y) { return c.buildings.find(b => { const d = D.cbld[b.type]; return x >= b.x && y >= b.y && x < b.x + d.w && y < b.y + d.h; }); }
+function areaFree(c, x, y, w, h) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { if (!inClaim(c, i, j) || bldAt(c, i, j) || c.path[cIdx(c, i, j)]) return false; } return true; }
+function colonyNet(c) {   // path tiles reachable from the hub
+  const hub = c.buildings.find(b => D.cbld[b.type].founding); const seen = new Set(), q = []; if (!hub) return seen; const hd = D.cbld[hub.type];
+  for (let j = hub.y - 1; j <= hub.y + hd.h; j++) for (let i = hub.x - 1; i <= hub.x + hd.w; i++) if (i >= 0 && j >= 0 && i < c.size && j < c.size && c.path[cIdx(c, i, j)] && !seen.has(cIdx(c, i, j))) { seen.add(cIdx(c, i, j)); q.push([i, j]); }
+  while (q.length) { const [x, y] = q.pop(); for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= c.size || ny >= c.size) continue; const k = cIdx(c, nx, ny); if (c.path[k] && !seen.has(k)) { seen.add(k); q.push([nx, ny]); } } }
+  return seen;
+}
+function bldLinked(c, b, net) { const d = D.cbld[b.type]; if (d.founding) return true; net = net || colonyNet(c);
+  for (let j = b.y - 1; j <= b.y + d.h; j++) for (let i = b.x - 1; i <= b.x + d.w; i++) { if ((i === b.x - 1 || i === b.x + d.w) && (j === b.y - 1 || j === b.y + d.h)) continue; if (i < 0 || j < 0 || i >= c.size || j >= c.size) continue; if (net.has(cIdx(c, i, j))) return true; const o = bldAt(c, i, j); if (o && D.cbld[o.type].founding) return true; }
+  return false; }
+function autoSpot(c, type) {
+  const d = D.cbld[type], net = colonyNet(c), mid = c.size / 2; let best = null;
+  for (let y = 0; y < c.size; y++) for (let x = 0; x < c.size; x++) { if (!areaFree(c, x, y, d.w, d.h)) continue; const fake = { type, x, y }; if (!bldLinked(c, fake, net)) continue; const dd = Math.abs(x + d.w / 2 - mid) + Math.abs(y + d.h / 2 - mid); if (!best || dd < best.dd) best = { x, y, dd }; }
+  return best;
+}
+function canPlace(cid, type, x, y) {
+  const c = colonyById(cid), d = D.cbld[type]; if (!c || !d) return 'Nothing to place.'; if (d.founding) return 'Every colony has just one landing hub.';
+  const pl = planetById(c.planet); if (d.field && !D.col.rules.fieldAir.includes(pl.atmosphere)) return 'Open fields need air you can breathe (or thin air). Build a greenhouse.';
+  if (!areaFree(c, x, y, d.w, d.h)) return 'Not enough clear ground inside the claim there.';
+  if (!bldLinked(c, { type, x, y })) return 'It has to touch a path (or the hub) so people can reach it.';
+  for (const k in d.cost) if ((c.res[k] || 0) < d.cost[k]) return 'The colony needs ' + d.cost[k] + ' ' + k + ' (has ' + Math.floor(c.res[k] || 0) + ').';
+  return '';
+}
+function placeColony(cid, type, x, y, free) {
+  const c = colonyById(cid); if (x == null) { const sp = autoSpot(c, type); if (!sp) return 'No clear spot next to a path. Lay more path or grow the claim.'; x = sp.x; y = sp.y; }
+  if (!free) { const why = canPlace(cid, type, x, y); if (why) return why; for (const k in D.cbld[type].cost) c.res[k] -= D.cbld[type].cost[k]; }
+  c.buildings.push({ uid: S.uid++, type, x, y, built: !!D.cbld[type].founding, progress: 0, cond: 100 }); return '';
+}
+function setColonyPath(cid, x, y, on) {
+  const c = colonyById(cid); if (!c) return 'No colony.'; const k = cIdx(c, x, y), C = D.col.rules;
+  if (on) { if (c.path[k]) return ''; if (!inClaim(c, x, y)) return 'Outside the claim.'; if (bldAt(c, x, y)) return 'A building is there.'; if ((c.res.metals || 0) < C.pathCost.metals) return 'The colony is out of metals.'; c.res.metals -= C.pathCost.metals; c.path[k] = 1; }
+  else { if (!c.path[k]) return ''; c.path[k] = 0; c.res.metals += C.pathCost.metals; }
+  return '';
+}
+function growClaim(cid) { const c = colonyById(cid), C = D.col.rules; if (!c) return 'No colony.'; if (c.claim >= c.size) return 'The claim already covers the whole map.'; for (const k in C.claimCost) if ((c.res[k] || 0) < C.claimCost[k]) return 'The colony needs ' + C.claimCost[k] + ' ' + k + '.'; for (const k in C.claimCost) c.res[k] -= C.claimCost[k]; c.claim = Math.min(c.size, c.claim + C.claimGrow); return ''; }
+function bldNeed(b) { const d = D.cbld[b.type]; return (d.cost.metals || 0) / 2 + d.w * d.h * 3; }
+function pickSleepers(n) {
+  const want = ['botany', 'repair', 'mining', 'medicine', 'fabricating', 'security'];
+  return S.order.map(P).filter(p => p.state === 'asleep' && !p.isCaptain && p.podCondition > 20).map(p => [p, want.reduce((a, k) => a + (p.skills[k] || 0), 0) + p.podCondition / 50]).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0].id);
+}
+function foundingCheck(o) {
+  const C = COL(), need = []; if (!C) return ['Colonies are switched off.'];
+  const pl = planetById(o.planet), T = D.ctplt[o.template]; if (!pl) need.push('Pick a world.'); if (!T) need.push('Pick a template.'); if (!pl || !T) return need;
+  if (S.map.trip || S.map.hop) need.push('The Gale has to be in orbit, not traveling.');
+  else if (!here().planets.some(q => q.id === pl.id)) need.push('The Gale has to be in ' + pl.name + '’s system.');
+  const site = sitesOf(pl).find(x => x.id === o.site); if (!site) need.push('Pick a site (survey the world first).'); else if (site.taken) need.push('That site already has a colony.');
+  const crew = (o.crew || []).map(P).filter(p => p && p.state === 'active' && !p.isCaptain), n = crew.length + (o.wake || 0);
+  if (n < C.rules.minFounders) need.push('At least ' + C.rules.minFounders + ' founders (you have ' + n + '). Add crew, or wake sleepers on the ground.');
+  if ((o.wake || 0) > pickSleepers(o.wake || 0).length) need.push('Not enough sleepers in good pods.');
+  if (!S.fleet.some(c => craftReady(c) === '')) need.push('A craft that is docked and ready, to land them.');
+  const kit = Object.assign({}, T.kit); kit.food = Math.max(kit.food, n * D.col.rules.kitFoodDays); kit.water = Math.max(kit.water, n * D.col.rules.kitWaterDays);
+  for (const k in kit) if ((S.res[k] || 0) < kit[k]) need.push('Starter kit: ' + kit[k] + ' ' + k + ' (the Gale has ' + Math.floor(S.res[k] || 0) + ').');
+  const bc = {}; for (const b of T.build) for (const k in D.cbld[b].cost) bc[k] = (bc[k] || 0) + D.cbld[b].cost[k]; for (const k in bc) if ((kit[k] || 0) < bc[k]) need.push('The kit doesn’t cover the planned buildings (' + bc[k] + ' ' + k + ').');
+  if (T.build.some(b => D.cbld[b].field) && !C.rules.fieldAir.includes(pl.atmosphere)) need.push('This template has open fields, and ' + pl.name + '’s air is ' + pl.atmosphere + '. Pick another template or world.');
+  if (!C.rules.breathable.includes(pl.atmosphere) && T.build.reduce((a, b) => a + (D.cbld[b].sealed ? D.cbld[b].beds || 0 : 0), 0) < n) need.push('The air there isn’t breathable: the plan needs sealed beds for all ' + n + ' (build a dome template, or bring fewer).');
+  return need;
+}
+function foundingWarnings(o) {   // not blockers: things that will hurt later
+  const C = D.col, pl = planetById(o.planet), T = D.ctplt[o.template], site = pl && sitesOf(pl).find(x => x.id === o.site), out = []; if (!pl || !T || !site) return out;
+  const n = (o.crew || []).length + (o.wake || 0), water = T.build.reduce((a, b) => a + (D.cbld[b].water || 0) * (D.cbld[b].wellWater ? site.water : 1), 0), needW = n * C.rules.waterPerPerson;
+  if (water < needW) out.push('Water: the plan makes about ' + Math.round(water * 10) / 10 + ' a day, and ' + n + ' people need ' + needW + '. Add a condenser after landing, or pick a wetter site.');
+  const farms = T.build.filter(b => D.cbld[b].jobs && D.cbld[b].jobs.farmer); if (!farms.length) out.push('Food: no farms in the plan. The kit lasts about ' + C.rules.kitFoodDays + ' days; build a greenhouse or send food down.');
+  else if (farms.some(b => D.cbld[b].field) && site.fertility < 0.5) out.push('Food: this site’s soil is poor (' + Math.round(site.fertility * 100) + '%). Fields will struggle.');
+  if (D.exp.type[D.biome[pl.biome].exposure] && site.shelter < 0.2) out.push('Exposure: little natural shelter here; people will slowly change (' + D.exp.type[D.biome[pl.biome].exposure].name.toLowerCase() + ').');
+  return out;
+}
+function foundColony(o) {
+  const need = foundingCheck(o); if (need.length) return need[0];
+  const C = D.col, pl = planetById(o.planet), T = D.ctplt[o.template], site = sitesOf(pl).find(x => x.id === o.site), size = C.rules.grid;
+  const crew = (o.crew || []).map(P).filter(p => p && p.state === 'active' && !p.isCaptain), sleep = pickSleepers(o.wake || 0).map(P), n = crew.length + sleep.length;
+  const kit = Object.assign({}, T.kit); kit.food = Math.max(kit.food, n * D.col.rules.kitFoodDays); kit.water = Math.max(kit.water, n * D.col.rules.kitWaterDays); pay(kit);
+  const c = { id: 'col' + S.uid++, name: site.name, planet: pl.id, sys: here().id, site: site.id, siteInfo: site, template: T.id, founded: Math.floor(S.t / DAY), size, claim: C.rules.claimStart, path: new Array(size * size).fill(0), buildings: [], res: Object.assign({}, kit), loyalty: C.rules.loyaltyStart, log: [], governor: null };
+  S.colonies = S.colonies || []; S.colonies.push(c);
+  const h0 = Math.floor(size / 2) - 1; c.buildings.push({ uid: S.uid++, type: 'landing_hub', x: h0, y: h0, built: true, progress: 0, cond: 100 });
+  const a = (size - c.claim) / 2; for (let i = a; i < a + c.claim; i++) { c.path[cIdx(c, i, h0 + 3)] = 1; c.path[cIdx(c, h0 + 3, i)] = 1; } for (let i = h0 - 1; i <= h0 + 3; i++) { c.path[cIdx(c, i, h0 - 1)] = 1; c.path[cIdx(c, h0 - 1, i)] = 1; }
+  for (const b of T.build) if (!D.cbld[b].founding) { const why = placeColony(c.id, b, null, null, false); if (why) clog(c, 'No room for a planned ' + D.cbld[b].label.toLowerCase() + ': ' + why); }
+  for (const p of crew) { p.state = 'colony'; p.colony = c.id; p.duty = null; }
+  for (const p of sleep) { p.state = 'colony_reviving'; p.colony = c.id; p.reviveLeft = Math.max(1, p.revivalDays || 2); }
+  autoJobs(c);
+  log('We founded ' + c.name + ' on ' + pl.name + ': ' + n + ' founders (' + sleep.length + ' woken on the ground), a ' + T.label.toLowerCase() + '. From today it runs on its own.', 'good');
+  story(c.name + ' was founded on ' + pl.name + '. ' + n + ' people stepped onto ground that was not a deck.', crew.map(p => p.id), 'warm');
+  clog(c, 'Founded. ' + n + ' of us, a landing hub, and a plan.'); return '';
+}
+function clog(c, text) { c.log.push({ t: S.t, text }); if (c.log.length > 60) c.log.shift(); }
+function autoJobs(c) {
+  const ps = colonistsOf(c).filter(p => p.state === 'colony' && !p.cjobLock), slots = colonySlots(c), want = [];
+  if (c.buildings.some(b => !b.built)) want.push('builder', 'builder');
+  for (const j of ['farmer', 'medic', 'miner', 'maker', 'guard']) for (let i = 0; i < (slots[j] || 0); i++) want.push(j);
+  if (c.buildings.some(b => !b.built)) want.push('builder', 'builder');
+  const free = ps.slice(); for (const p of free) p.cjob = 'idle';
+  for (const j of want) { const sk = D.cjob[j].skill; free.sort((a, b) => effSkill(b, sk) - effSkill(a, sk)); const p = free.find(q => q.cjob === 'idle'); if (p) p.cjob = j; }
+  for (const p of free) if (p.cjob === 'idle' && c.buildings.some(b => !b.built)) p.cjob = 'builder';
+}
+function setColonyJob(pid, job) { const p = P(pid); if (!p || !p.colony || !D.cjob[job]) return 'Not possible.'; p.cjob = job; p.cjobLock = true; return ''; }
+function colonySlots(c) { const s = {}; const net = colonyNet(c); for (const b of c.buildings) { const d = D.cbld[b.type]; if (!b.built || b.cond < 30 || !bldLinked(c, b, net)) continue; for (const j in (d.jobs || {})) s[j] = (s[j] || 0) + d.jobs[j]; } return s; }
+function colonyStats(c) {
+  const net = colonyNet(c), on = c.buildings.filter(b => b.built && b.cond >= 30 && bldLinked(c, b, net)), sum = k => on.reduce((a, b) => a + (D.cbld[b.type][k] || 0), 0);
+  const pl = planetById(c.planet), breathe = D.col.rules.breathable.includes(pl.atmosphere);
+  return { power: sum('power'), beds: sum('beds'), sealedBeds: on.filter(b => D.cbld[b.type].sealed).reduce((a, b) => a + (D.cbld[b.type].beds || 0), 0), storage: sum('storage'), defense: sum('defense'), morale: sum('morale'), water: on.reduce((a, b) => a + (D.cbld[b.type].water || 0) * (D.cbld[b.type].wellWater ? c.siteInfo.water : 1), 0), breathe, people: colonistsOf(c).length };
+}
+function colonyDay(c) {
+  if (!COL()) return; const R = D.col.rules, ps = colonistsOf(c), pl = planetById(c.planet), st = colonyStats(c), pf = st.power < 0 ? 0.6 : 1, day = Math.floor(S.t / DAY);
+  for (const p of ps) if (p.state === 'colony_reviving' && --p.reviveLeft <= 0) { p.state = 'colony'; p.cjob = p.cjob || 'idle'; clog(c, fullName(p) + ' woke up on the ground.'); if (!p.cjobLock) autoJobs(c); }
+  const work = ps.filter(p => p.state === 'colony' && p.health > 35), slots = colonySlots(c);
+  const eff = j => { const sk = D.cjob[j].skill, ws = work.filter(p => p.cjob === j).map(p => Math.max(0.5, effSkill(p, sk))).sort((a, b) => b - a); const n = j === 'builder' ? 99 : (slots[j] || 0); return ws.slice(0, n).reduce((a, b) => a + b, 0) * pf * (D.cn ? workMul() : 1); };
+  // build
+  let bp = eff('builder') * R.buildPerSkill; if (work.some(p => p.cjob === 'builder')) bp = Math.max(bp, R.buildMin);
+  for (const b of c.buildings) { if (b.built || bp <= 0) continue; const nd = bldNeed(b), take = Math.min(bp, nd - b.progress); b.progress += take; bp -= take; if (b.progress >= nd) { b.built = true; clog(c, 'Finished the ' + D.cbld[b.type].label.toLowerCase() + '.'); autoJobs(c); } }
+  // produce
+  const farms = c.buildings.filter(b => b.built && D.cbld[b.type].jobs && D.cbld[b.type].jobs.farmer), fieldShare = farms.length ? farms.filter(b => D.cbld[b.type].field).length / farms.length : 0, fert = fieldShare * c.siteInfo.fertility + (1 - fieldShare) * 1;
+  const add = (k, v) => { c.res[k] = Math.max(0, (c.res[k] || 0) + v); };
+  add('food', eff('farmer') * D.col.rules.farmRate * fert); add('water', st.water * pf);
+  const mine = eff('miner'); if (mine) { const br = D.biome[pl.biome].resources; for (const k in br) add(k, mine * 0.5 * br[k] * c.siteInfo.ore); }
+  const mk = Math.min(eff('maker'), (c.res.metals || 0) / 2); if (mk > 0) { add('metals', -mk * 2); add('parts', mk); }
+  const med = eff('medic');
+  // eat, drink, breathe, rest
+  const n = ps.filter(p => p.state === 'colony').length, needF = n * R.foodPerPerson, needW = n * R.waterPerPerson, hungry = (c.res.food || 0) < needF, thirsty = (c.res.water || 0) < needW;
+  add('food', -needF); add('water', -needW);
+  const cap = st.storage; for (const k in c.res) if (!['food', 'water', 'metals', 'parts', 'medicine'].includes(k) && c.res[k] > cap) c.res[k] = cap;
+  const noAir = !st.breathe && st.sealedBeds < n, crowd = st.beds < n;
+  const exp = D.biome[pl.biome].exposure, sheltered = st.breathe ? Math.min(1, st.beds / Math.max(1, n)) : Math.min(1, st.sealedBeds / Math.max(1, n));
+  for (const p of ps.filter(q => q.state === 'colony')) {
+    let target = 58 + st.morale + (hungry ? -15 : 0) + (thirsty ? -15 : 0) + (crowd ? -8 : 0) + (p.cjob === 'idle' ? -4 : 0) + (st.power < 0 ? -4 : 0) + (D.cn ? cSum('morale') * 0.5 : 0);
+    p.morale = clamp(p.morale + (target - p.morale) * 0.15, 0, 100);
+    p.health = clamp(p.health + (hungry ? -6 : 0) + (thirsty ? -4 : 0) + (noAir ? -10 : 0) + (p.health < 100 ? 1 + med * 2 : 0), 0, 100);
+    if (D.exp && D.exp.type[exp] && R.dose) dose(p, exp, 'all', R.dose * (1 - c.siteInfo.shelter) * (1 - sheltered * (1 - R.shelteredDose)));
+    if (p.health <= 0) { kill(p, 'died at ' + c.name); clog(c, fullName(p) + ' died.'); log(fullName(p) + ' died at ' + c.name + ' colony.', 'bad'); }
+  }
+  if ((hungry || thirsty || noAir) && !c.warned) { c.warned = true; log(c.name + ' colony is in trouble: ' + [hungry && 'out of food', thirsty && 'out of water', noAir && 'not enough sealed beds to breathe'].filter(Boolean).join(', ') + '.', 'bad'); } if (!hungry && !thirsty && !noAir) c.warned = false;
+  c.loyalty = clamp(c.loyalty + ((ps.reduce((a, p) => a + p.morale, 0) / Math.max(1, ps.length)) - 55) * 0.02, 0, 100);
+  if ((day - c.founded) % R.reportEvery === 0 && day > c.founded) log('Colony news from ' + c.name + ': ' + n + ' people, food ' + Math.floor(c.res.food || 0) + ', water ' + Math.floor(c.res.water || 0) + ', ' + c.buildings.filter(b => b.built).length + ' of ' + c.buildings.length + ' buildings up, loyalty ' + Math.round(c.loyalty) + '.', 'info');
+}
+function colonyHere(c) { return !!(S.map && !S.map.trip && S.map.here === c.sys); }
+function shipToColony(cid, k, n) { const c = colonyById(cid); if (!c || !colonyHere(c)) return 'The Gale has to be in that system.'; n = Math.floor(n); if (!(n > 0) || (S.res[k] || 0) < n) return 'The Gale doesn’t have that much.'; S.res[k] -= n; c.res[k] = (c.res[k] || 0) + n; return ''; }
+function colonyToShip(cid, k, n) { const c = colonyById(cid); if (!c || !colonyHere(c)) return 'The Gale has to be in that system.'; n = Math.floor(n); if (!(n > 0) || (c.res[k] || 0) < n) return 'The colony doesn’t have that much.'; c.res[k] -= n; S.res[k] = (S.res[k] || 0) + n; return ''; }
+function moveToColony(pid, cid) { const c = colonyById(cid), p = P(pid); if (!c || !colonyHere(c)) return 'The Gale has to be in that system.'; if (!p || p.state !== 'active' || p.isCaptain) return 'Only awake crew (not the captain).'; p.state = 'colony'; p.colony = c.id; p.duty = null; p.cjob = 'idle'; autoJobs(c); clog(c, fullName(p) + ' came down from the Gale.'); return ''; }
+function moveToShip(pid) { const p = P(pid), c = p && colonyById(p.colony); if (!c || !colonyHere(c)) return 'The Gale has to be in that system.'; if (p.state !== 'colony') return 'Not yet.'; if (awake().length >= beds()) return 'No free bunks on the Gale.'; p.state = 'active'; delete p.colony; p.cjob = null; p.cjobLock = false; if (LIFEON()) lifeInit(p); clog(c, fullName(p) + ' went back up to the Gale.'); return ''; }
+function renameColony(cid, name) { const c = colonyById(cid); name = String(name || '').trim().slice(0, 40); if (!c || !name) return 'Give it a name.'; c.name = name; return ''; }
 /* catch-up after the player was away: capped, AI safe mode by default */
 function catchUp(realMs) {
   if (S.cfg.offlineMode === 'paused' || !realMs || realMs < 60000) return null;
@@ -2810,7 +2964,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, spawnHazard, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, spawnHazard, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

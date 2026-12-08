@@ -1,0 +1,423 @@
+{
+  "_note": "Colonies (v0.42): outdoor towns on surveyed worlds. Separate buildings on the ground, joined by paths. A template plans the bare necessities; founders (crew, or sleepers woken on the ground) build it from a starter kit. Colonies run every day wherever the Gale is. IDs never change; labels can.",
+  "rules": {
+    "minFounders": 8,
+    "grid": 20,
+    "claimStart": 12,
+    "claimGrow": 2,
+    "claimCost": {
+      "metals": 40
+    },
+    "pathCost": {
+      "metals": 1
+    },
+    "foodPerPerson": 1,
+    "waterPerPerson": 0.5,
+    "dose": 0.25,
+    "shelteredDose": 0.4,
+    "buildPerSkill": 3,
+    "buildMin": 1,
+    "loyaltyStart": 70,
+    "reportEvery": 7,
+    "breathable": [
+      "breathable"
+    ],
+    "fieldAir": [
+      "breathable",
+      "thin"
+    ],
+    "noColony": [
+      "gas_giant"
+    ],
+    "kitFoodDays": 20,
+    "kitWaterDays": 10,
+    "farmRate": 2.4
+  },
+  "jobs": [
+    {
+      "id": "builder",
+      "label": "Builder",
+      "skill": "repair",
+      "icon": "⚒"
+    },
+    {
+      "id": "farmer",
+      "label": "Farmer",
+      "skill": "botany",
+      "icon": "❦"
+    },
+    {
+      "id": "miner",
+      "label": "Miner",
+      "skill": "mining",
+      "icon": "⛏"
+    },
+    {
+      "id": "maker",
+      "label": "Maker",
+      "skill": "fabricating",
+      "icon": "⚙"
+    },
+    {
+      "id": "medic",
+      "label": "Medic",
+      "skill": "medicine",
+      "icon": "✚"
+    },
+    {
+      "id": "guard",
+      "label": "Guard",
+      "skill": "security",
+      "icon": "⛨"
+    },
+    {
+      "id": "idle",
+      "label": "No job",
+      "skill": "",
+      "icon": "·"
+    }
+  ],
+  "buildings": [
+    {
+      "id": "landing_hub",
+      "label": "Landing hub",
+      "icon": "⌂",
+      "w": 3,
+      "h": 3,
+      "color": "#c98a2e",
+      "cost": {
+        "metals": 0
+      },
+      "beds": 6,
+      "sealed": true,
+      "power": 8,
+      "storage": 300,
+      "founding": true,
+      "about": "The first building: bunks, power, comms and stores in one."
+    },
+    {
+      "id": "bunkhouse",
+      "label": "Bunkhouse",
+      "icon": "▭",
+      "w": 2,
+      "h": 2,
+      "color": "#8a7550",
+      "cost": {
+        "metals": 30,
+        "parts": 4
+      },
+      "beds": 6,
+      "sealed": true,
+      "about": "Sealed bunks for six."
+    },
+    {
+      "id": "dome",
+      "label": "Habitat dome",
+      "icon": "◠",
+      "w": 4,
+      "h": 4,
+      "color": "#4f8a84",
+      "cost": {
+        "metals": 90,
+        "parts": 20
+      },
+      "beds": 14,
+      "sealed": true,
+      "power": -2,
+      "morale": 3,
+      "about": "A big sealed dome: room and air for fourteen. Worlds you can't breathe on need these."
+    },
+    {
+      "id": "farm_field",
+      "label": "Farm field",
+      "icon": "❦",
+      "w": 3,
+      "h": 3,
+      "color": "#6e8a4a",
+      "cost": {
+        "metals": 10
+      },
+      "jobs": {
+        "farmer": 2
+      },
+      "field": true,
+      "about": "Open fields. Only where the air is breathable or thin; yield follows the site's soil."
+    },
+    {
+      "id": "greenhouse",
+      "label": "Greenhouse",
+      "icon": "⌂",
+      "w": 2,
+      "h": 3,
+      "color": "#7fa35a",
+      "cost": {
+        "metals": 35,
+        "parts": 6
+      },
+      "jobs": {
+        "farmer": 2
+      },
+      "power": -2,
+      "about": "Sealed growing beds. Works anywhere."
+    },
+    {
+      "id": "well",
+      "label": "Well",
+      "icon": "◎",
+      "w": 1,
+      "h": 1,
+      "color": "#3a7a8a",
+      "cost": {
+        "metals": 8
+      },
+      "water": 5,
+      "wellWater": true,
+      "about": "Water from the ground. Better on wet sites."
+    },
+    {
+      "id": "condenser",
+      "label": "Water condenser",
+      "icon": "≋",
+      "w": 2,
+      "h": 1,
+      "color": "#4f8ac2",
+      "cost": {
+        "metals": 20,
+        "parts": 4
+      },
+      "water": 4,
+      "power": -1,
+      "about": "Pulls water out of the air. Works anywhere."
+    },
+    {
+      "id": "solar_array",
+      "label": "Solar array",
+      "icon": "☀",
+      "w": 2,
+      "h": 2,
+      "color": "#d9a85a",
+      "cost": {
+        "metals": 20,
+        "parts": 6
+      },
+      "power": 6,
+      "about": "Power."
+    },
+    {
+      "id": "mine",
+      "label": "Mine",
+      "icon": "⛏",
+      "w": 2,
+      "h": 2,
+      "color": "#7a6a5a",
+      "cost": {
+        "metals": 30,
+        "parts": 8
+      },
+      "jobs": {
+        "miner": 3
+      },
+      "power": -2,
+      "about": "Digs what the world has. Yield follows the site's ore."
+    },
+    {
+      "id": "workshop",
+      "label": "Workshop",
+      "icon": "⚙",
+      "w": 2,
+      "h": 2,
+      "color": "#7a7a6a",
+      "cost": {
+        "metals": 25,
+        "parts": 4
+      },
+      "jobs": {
+        "maker": 2
+      },
+      "power": -1,
+      "about": "Turns metals into parts."
+    },
+    {
+      "id": "clinic",
+      "label": "Clinic",
+      "icon": "✚",
+      "w": 2,
+      "h": 2,
+      "color": "#a8504a",
+      "cost": {
+        "metals": 25,
+        "parts": 6
+      },
+      "jobs": {
+        "medic": 1
+      },
+      "power": -1,
+      "about": "Heals the hurt and sick."
+    },
+    {
+      "id": "watchtower",
+      "label": "Watchtower",
+      "icon": "⛨",
+      "w": 1,
+      "h": 1,
+      "color": "#5a4a4a",
+      "cost": {
+        "metals": 15
+      },
+      "jobs": {
+        "guard": 1
+      },
+      "defense": 3,
+      "about": "Eyes on the horizon."
+    },
+    {
+      "id": "storehouse",
+      "label": "Storehouse",
+      "icon": "▣",
+      "w": 2,
+      "h": 2,
+      "color": "#6a5a4a",
+      "cost": {
+        "metals": 20
+      },
+      "storage": 300,
+      "about": "More room for supplies."
+    }
+  ],
+  "templates": [
+    {
+      "id": "outpost",
+      "label": "Outpost",
+      "about": "The smallest foothold: shelter, water, power and a watchtower.",
+      "build": [
+        "landing_hub",
+        "bunkhouse",
+        "condenser",
+        "solar_array",
+        "watchtower"
+      ],
+      "kit": {
+        "metals": 120,
+        "parts": 30,
+        "food": 90,
+        "water": 60,
+        "medicine": 6
+      }
+    },
+    {
+      "id": "farm",
+      "label": "Farm",
+      "about": "Fields and a well, for a world you can breathe on.",
+      "build": [
+        "landing_hub",
+        "bunkhouse",
+        "farm_field",
+        "farm_field",
+        "well",
+        "solar_array"
+      ],
+      "kit": {
+        "metals": 130,
+        "parts": 30,
+        "food": 70,
+        "water": 40,
+        "medicine": 6
+      }
+    },
+    {
+      "id": "mining",
+      "label": "Mining camp",
+      "about": "Dig, and make parts from what comes up.",
+      "build": [
+        "landing_hub",
+        "bunkhouse",
+        "mine",
+        "workshop",
+        "condenser",
+        "solar_array"
+      ],
+      "kit": {
+        "metals": 180,
+        "parts": 40,
+        "food": 100,
+        "water": 70,
+        "medicine": 6
+      }
+    },
+    {
+      "id": "dome",
+      "label": "Dome",
+      "about": "For worlds you can't breathe on: a sealed dome, a greenhouse and power.",
+      "build": [
+        "landing_hub",
+        "dome",
+        "greenhouse",
+        "condenser",
+        "solar_array",
+        "solar_array"
+      ],
+      "kit": {
+        "metals": 260,
+        "parts": 70,
+        "food": 100,
+        "water": 70,
+        "medicine": 8
+      }
+    }
+  ],
+  "sites": {
+    "names": [
+      "Northern Shelf",
+      "Crater Basin",
+      "Riverbend",
+      "Glass Flats",
+      "Long Valley",
+      "Windward Ridge",
+      "Sunken Plain",
+      "Old Shore",
+      "Red Mesa",
+      "Quiet Hollow",
+      "Lantern Rise",
+      "Saltpan"
+    ],
+    "fertility": {
+      "temperate": 1.1,
+      "spore_jungle": 1.2,
+      "ocean": 0.8,
+      "iron_desert": 0.3,
+      "ice": 0.2,
+      "lava": 0,
+      "acid": 0.1,
+      "storm": 0.5,
+      "airless": 0,
+      "crystal": 0.3,
+      "infested": 0.9
+    },
+    "water": {
+      "temperate": 1,
+      "spore_jungle": 1.1,
+      "ocean": 1.5,
+      "iron_desert": 0.3,
+      "ice": 1.4,
+      "lava": 0.1,
+      "acid": 0.4,
+      "storm": 0.9,
+      "airless": 0.2,
+      "crystal": 0.5,
+      "infested": 0.8
+    },
+    "ground": {
+      "temperate": "#4f6b3a",
+      "spore_jungle": "#3f5a3a",
+      "ocean": "#3a5a6a",
+      "iron_desert": "#8a5a3a",
+      "ice": "#a8b8c8",
+      "lava": "#4a2a22",
+      "acid": "#6a7a3a",
+      "storm": "#5a5a6a",
+      "airless": "#6a6a6a",
+      "crystal": "#6a5a8a",
+      "infested": "#4a3a3a"
+    }
+  }
+}

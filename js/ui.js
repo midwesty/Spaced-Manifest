@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true }, toastT: 0, lastLogLen: 0 };
 window.UI_DEBUG = UI;
@@ -738,7 +738,7 @@ function bar(v, label) { const c = v < 30 ? ' low' : v < 60 ? ' mid' : ''; retur
 function roleBadges(p) {
   return (p.pstat === 'married' ? ' <span title="Married" aria-label="married">💍</span>' : p.pstat === 'dating' ? ' <span title="In a relationship" aria-label="in a relationship">♥</span>' : '') + (p.pregUntil ? ' <span title="Expecting" aria-label="expecting">🍼</span>' : '') + (p.born != null && SIM.ageOf(p) < 18 ? ' <span class="badge">Age ' + Math.floor(SIM.ageOf(p)) + '</span>' : '') + (p.isCaptain ? '<span class="badge capt">Captain' + (p.line > 1 ? ' #' + p.line : '') + '</span>' : '') + (S.heir === p.id ? '<span class="badge heir">Heir</span>' : '') + (SIM.councilSeatOf(p.id) ? '<span class="badge">Council</span>' : '') + (S.acting === p.id ? '<span class="badge heir">Acting captain</span>' : '');
 }
-function stateText(p) { if (p.injured && p.state === 'active') return '🩹 Injured, off duty'; if (p.state === 'ambassador') return 'Away as our envoy'; if (p.state === 'departed') return 'Left the ship'; if (p.parole && p.state === 'active') return 'On parole'; return { active: 'On their feet', reviving: 'Reviving (' + Math.max(0, Math.ceil(p.reviveLeft)) + 'd)', mission: 'Away on a mission', asleep: 'In cryo', dead: 'Dead' }[p.state]; }
+function stateText(p) { if (p.injured && p.state === 'active') return '🩹 Injured, off duty'; if (p.state === 'ambassador') return 'Away as our envoy'; if (p.state === 'departed') return 'Left the ship'; if (p.state === 'colony' || p.state === 'colony_reviving') { const c = SIM.colonyById(p.colony); return (p.state === 'colony_reviving' ? 'Waking up at ' : 'Living at ') + (c ? c.name : 'a colony'); } if (p.parole && p.state === 'active') return 'On parole'; return { active: 'On their feet', reviving: 'Reviving (' + Math.max(0, Math.ceil(p.reviveLeft)) + 'd)', mission: 'Away on a mission', asleep: 'In cryo', dead: 'Dead' }[p.state]; }
 function viewCrewTab(m) {
   const seg = UI.crewSeg || 'people';
   m.innerHTML = `<div class="pal" role="tablist" aria-label="Crew" style="margin-bottom:8px">${[['people', 'People'], ['staffing', 'Staffing'], ['authority', 'Authority' + ((S.cases || []).length ? ' !' : '')], ['council', 'Council' + (S.council && (S.council.proposal || S.council.ultimatum) ? ' !' : '')], ['animals', 'Animals']].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-csub="${k}">${l}</button>`).join('')}</div><div id="crewbody"></div>`;
@@ -916,10 +916,10 @@ function viewManifest(m) {
 /* ---------- Space: the star map and missions ---------- */
 function viewSpace(m) {
   const seg = UI.spaceSeg || 'map';
-  m.innerHTML = `<div class="pal" role="tablist" aria-label="Space" style="margin-bottom:8px">${[['map', 'Star map'], ['missions', 'Missions'], ['codex', 'Codex'], ['peoples', 'Peoples' + (S.encounter ? ' !' : '')]].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-msub="${k}">${l}</button>`).join('')}</div><div id="spacebody"></div>`;
+  m.innerHTML = `<div class="pal" role="tablist" aria-label="Space" style="margin-bottom:8px">${[['map', 'Star map'], ['missions', 'Missions'], ['codex', 'Codex'], ['peoples', 'Peoples' + (S.encounter ? ' !' : '')], ['colonies', 'Colonies' + ((S.colonies || []).length ? ' (' + S.colonies.length + ')' : '')]].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-msub="${k}">${l}</button>`).join('')}</div><div id="spacebody"></div>`;
   m.querySelectorAll('[data-msub]').forEach(b => b.onclick = () => { UI.spaceSeg = b.dataset.msub; AUDIO.play('click'); renderMain(); focusSel(`[data-msub="${UI.spaceSeg}"]`); });
   const body = $('#spacebody');
-  if (seg === 'missions') viewMissions(body); else if (seg === 'codex') viewCodex(body); else if (seg === 'peoples') viewPeoples(body); else viewMap(body);
+  if (seg === 'missions') viewMissions(body); else if (seg === 'codex') viewCodex(body); else if (seg === 'peoples') viewPeoples(body); else if (seg === 'colonies') viewColonies(body); else viewMap(body);
 }
 const STARSHAPE = {
   circle: (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`,
@@ -1025,6 +1025,99 @@ function viewPeoples(m) {
   m.querySelectorAll('[data-decline]').forEach(b => b.onclick = () => { SIM.declineOffer(b.dataset.decline); renderAll(); });
   m.querySelectorAll('[data-trade]').forEach(b => b.onclick = () => { const [p, w] = b.dataset.trade.split(':'); const e = SIM.trade(p, w); if (e) return toast(e); renderAll(); });
   m.querySelectorAll('[data-share]').forEach(b => b.onclick = () => { const id = b.dataset.share, w = SIM.canDeal(id, 'share_tech'); if (w) return toast(w); consequences('share_tech', D.peoples.peoples.find(x => x.id === id).name, () => { const e = SIM.shareTech(id); if (e) return toast(e); renderAll(); }); });
+}
+/* ---------- colonies (v0.42) ---------- */
+const CRES = ['food', 'water', 'metals', 'parts', 'medicine'];
+function viewColonies(m) {
+  const C = D.colonies; if (!C || S.cfg.switches.colonies === false) { m.innerHTML = '<section class="card"><p class="muted" style="margin:0">Colonies are switched off (Menu → admin → switches).</p></section>'; return; }
+  if (UI.colony && SIM.colonyById(UI.colony)) return viewColony(m, SIM.colonyById(UI.colony));
+  const cols = S.colonies || [];
+  m.innerHTML = `${cols.map(c => { const pl = SIM.planetById(c.planet), ps = SIM.colonistsOf(c); return `<section class="card"><h3 style="margin:0 0 2px">${esc(c.name)} <span class="muted" style="font-weight:400;font-size:.85rem">· ${esc(pl.name)} · founded day ${c.founded + 1}</span></h3>
+     <p style="margin:2px 0;font-size:.9rem">${ps.length} people · food ${Math.floor(c.res.food || 0)} · water ${Math.floor(c.res.water || 0)} · ${c.buildings.filter(b => b.built).length} of ${c.buildings.length} buildings · loyalty ${Math.round(c.loyalty)}${SIM.colonyHere(c) ? ' · <span class="ok">the Gale is overhead</span>' : ''}</p>
+     <button class="btn small primary" data-colopen="${c.id}">Open ${esc(c.name)}</button></section>`; }).join('')}
+   ${foundHTML()}`;
+  m.querySelectorAll('[data-colopen]').forEach(b => b.onclick = () => { UI.colony = b.dataset.colopen; renderMain(); focusSel('#colhead'); });
+  wireFound(m);
+}
+function foundHTML() {
+  const F = UI.found || (UI.found = { template: 'outpost', crew: [], wake: 8 }), C = D.colonies;
+  if (S.map.trip) return '<section class="card"><h3 style="margin:0 0 4px">Found a colony</h3><p class="muted" style="margin:0">The Gale is between stars. Colonies are founded from orbit.</p></section>';
+  const worlds = SIM_sys(S.map.here).planets.filter(p => p.biome !== 'gas_giant');
+  const ok = worlds.filter(p => p.scan >= 2); if (!ok.some(p => p.id === F.planet)) F.planet = ok[0] ? ok[0].id : null;
+  const pl = F.planet && SIM.planetById(F.planet), sites = pl ? SIM.sitesOf(pl) : []; if (!sites.some(x => x.id === F.site && !x.taken)) F.site = (sites.find(x => !x.taken) || {}).id;
+  const crew = SIM.working().filter(p => !p.isCaptain); F.crew = F.crew.filter(id => crew.some(p => p.id === id));
+  const o = { planet: F.planet, site: F.site, template: F.template, crew: F.crew, wake: F.wake }, need = pl ? SIM.foundingCheck(o) : [], warn = pl ? SIM.foundingWarnings(o) : [];
+  const pct = v => Math.round(v * 100) + '%';
+  return `<section class="card"><h3 style="margin:0 0 4px">Found a colony</h3>
+   <p class="muted" style="font-size:.85rem;margin:0 0 6px">An outdoor town on a surveyed world. At least ${C.rules.minFounders} founders: crew, or sleepers woken straight from cryo on the ground. Once it's set up it runs on its own, wherever the Gale goes.</p>
+   ${!ok.length ? `<p class="muted" style="margin:0">No surveyed worlds here. A survey landing maps a world's sites (${worlds.length ? worlds.map(p => esc(p.name)).join(', ') : 'none here'}).</p></section>` : `
+   <label class="field"><span>World</span><select id="fworld">${ok.map(p => `<option value="${p.id}"${p.id === F.planet ? ' selected' : ''}>${esc(p.name)} · ${esc(D.planets.biomes.find(b => b.id === p.biome).label)} · ${esc(p.atmosphere)} air · ${esc(p.gravity)} gravity</option>`).join('')}</select></label>
+   <fieldset class="hzstep"><legend>Site</legend><div class="optlist" role="radiogroup" aria-label="Site">${sites.map(x => `<button role="radio" aria-checked="${x.id === F.site}" data-fsite="${x.id}"${x.taken ? ' aria-disabled="true"' : ''}><strong>${esc(x.name)}</strong>${x.taken ? ' <span class="muted">· taken</span>' : ''}<br><span class="muted" style="font-size:.85rem">soil ${pct(x.fertility)} · water ${pct(x.water)} · ore ${pct(x.ore)} · natural shelter ${pct(x.shelter)}</span></button>`).join('')}</div></fieldset>
+   <fieldset class="hzstep"><legend>Template</legend><div class="optlist" role="radiogroup" aria-label="Template">${C.templates.map(t => `<button role="radio" aria-checked="${t.id === F.template}" data-ftpl="${t.id}"><strong>${esc(t.label)}</strong> <span class="muted">· ${esc(t.about)}</span><br><span class="muted" style="font-size:.85rem">${esc(t.build.map(b => D.colonies.buildings.find(x => x.id === b).label).join(', '))} · kit ${esc(Object.entries(t.kit).map(([k, v]) => v + ' ' + k).join(', '))}</span></button>`).join('')}</div></fieldset>
+   <fieldset class="hzstep"><legend>Founders: ${F.crew.length + F.wake}</legend>
+     <label class="field"><span>Wake from cryo, on the ground</span><input type="number" id="fwake" min="0" max="60" value="${F.wake}"></label>
+     <p class="muted" style="font-size:.82rem;margin:0 0 4px">CAM picks the best-suited sleepers in sound pods${F.wake ? ': ' + esc(SIM.pickSleepers(F.wake).map(id => nameFor(S.people[id])).slice(0, 6).join(', ')) + (F.wake > 6 ? '…' : '') : ''}.</p>
+     ${crew.length ? `<p style="margin:4px 0 2px;font-size:.9rem">Crew who go down (they leave their posts on the Gale):</p>${crew.map(p => `<label class="row" style="min-height:34px"><input type="checkbox" data-fcrew="${p.id}"${F.crew.includes(p.id) ? ' checked' : ''}> ${esc(nameFor(p))} <span class="muted" style="font-size:.82rem">· ${p.duty ? esc(D.duties.find(d => d.id === p.duty).label) : 'no job'}</span></label>`).join('')}` : ''}</fieldset>
+   <h4 style="margin:8px 0 2px">Check what we need</h4>
+   ${need.length ? `<ul class="plain">${need.map(x => `<li style="display:block"><span class="bad">▲</span> ${esc(x)}</li>`).join('')}</ul>` : '<p class="ok" style="margin:0">● Everything the plan needs is here.</p>'}
+   ${warn.length ? `<ul class="plain">${warn.map(x => `<li style="display:block"><span class="warn">●</span> ${esc(x)}</li>`).join('')}</ul>` : ''}
+   <button class="btn primary" id="fgo"${need.length ? ' aria-disabled="true"' : ''} style="margin-top:8px">Found the colony</button></section>`}`;
+}
+function wireFound(m) {
+  const F = UI.found; const re = (sel) => { renderMain(); if (sel) focusSel(sel); };
+  const w = $('#fworld'); if (w) w.onchange = () => { F.planet = w.value; F.site = null; re('#fworld'); };
+  m.querySelectorAll('[data-fsite]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-disabled')) return; F.site = b.dataset.fsite; re(`[data-fsite="${F.site}"]`); });
+  m.querySelectorAll('[data-ftpl]').forEach(b => b.onclick = () => { F.template = b.dataset.ftpl; re(`[data-ftpl="${F.template}"]`); });
+  const wk = $('#fwake'); if (wk) wk.onchange = () => { F.wake = Math.max(0, Math.min(60, +wk.value || 0)); re('#fwake'); };
+  m.querySelectorAll('[data-fcrew]').forEach(c => c.onchange = () => { const id = c.dataset.fcrew; F.crew = c.checked ? [...F.crew, id] : F.crew.filter(x => x !== id); re(`[data-fcrew="${id}"]`); });
+  const go = $('#fgo'); if (go) go.onclick = () => { const e = SIM.foundColony({ planet: F.planet, site: F.site, template: F.template, crew: F.crew, wake: F.wake }); if (e) return toast(e); AUDIO.play('confirm'); UI.colony = S.colonies[S.colonies.length - 1].id; UI.found = null; renderAll(); focusSel('#colhead'); };
+}
+function colonyMapSVG(c) {
+  const T = 16, N = c.size, pl = SIM.planetById(c.planet), g = D.colonies.sites.ground[pl.biome] || '#55604a', a = (N - c.claim) / 2, net = SIM.colonyNet(c), sel = UI.cplace;
+  let out = `<svg viewBox="0 0 ${N * T} ${N * T}" class="colmap" role="img" aria-label="Map of ${esc(c.name)}: ${c.buildings.length} buildings. The list below has everything on it."><rect width="${N * T}" height="${N * T}" fill="${g}"/>`;
+  for (let i = 0; i < 40; i++) { const x = (SIM.colonyById ? (i * 73 + c.size * 13) % (N * T) : 0), y = (i * 151 + 29) % (N * T); out += `<circle cx="${x}" cy="${y}" r="${1 + (i % 3)}" fill="#000" opacity=".12"/>`; }
+  out += `<path d="M0 0H${N * T}V${N * T}H0Z M${a * T} ${a * T}V${(a + c.claim) * T}H${(a + c.claim) * T}V${a * T}Z" fill="#000" opacity=".38" fill-rule="evenodd"/><rect x="${a * T}" y="${a * T}" width="${c.claim * T}" height="${c.claim * T}" fill="none" stroke="#f1e6d0" stroke-opacity=".35" stroke-dasharray="4 3"/>`;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (c.path[y * N + x]) out += `<rect x="${x * T}" y="${y * T}" width="${T}" height="${T}" fill="#c9b48a" opacity="${net.has(y * N + x) ? .9 : .5}"/>`;
+  for (const b of c.buildings) { const d = D.colonies.buildings.find(x => x.id === b.type), X = b.x * T + 1, Y = b.y * T + 1, W = d.w * T - 2, H = d.h * T - 2, linked = SIM.bldLinked(c, b, net);
+    out += `<g opacity="${b.built ? 1 : .55}"><rect x="${X + 2}" y="${Y + 3}" width="${W}" height="${H}" rx="${b.type === 'dome' ? W / 2 : 3}" fill="#000" opacity=".3"/><rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="${b.type === 'dome' ? W / 2 : 3}" fill="${d.color}" stroke="${linked ? '#1b1712' : '#d9472b'}" stroke-width="${linked ? 1 : 2}"${b.built ? '' : ' stroke-dasharray="3 2"'}/>`
+      + (b.type !== 'dome' && b.type !== 'farm_field' && b.type !== 'well' ? `<rect x="${X}" y="${Y}" width="${W}" height="${Math.max(4, H * 0.32)}" rx="3" fill="#000" opacity=".22"/>` : '')
+      + (b.type === 'farm_field' ? [1, 2, 3, 4].map(k => `<line x1="${X + 3}" x2="${X + W - 3}" y1="${Y + k * H / 5}" y2="${Y + k * H / 5}" stroke="#2f4a22" stroke-width="2"/>`).join('') : '')
+      + `<text x="${X + W / 2}" y="${Y + H / 2 + 5}" text-anchor="middle" font-size="${Math.min(14, W * 0.6)}" fill="#fff8e8">${d.icon}</text>`
+      + (b.built ? '' : `<rect x="${X + 2}" y="${Y + H - 4}" width="${(W - 4) * Math.min(1, b.progress / SIM.bldNeed(b))}" height="3" fill="#f0a63a"/>`) + `</g>`; }
+  return out + '</svg>';
+}
+function viewColony(m, c) {
+  const pl = SIM.planetById(c.planet), st = SIM.colonyStats(c), ps = SIM.colonistsOf(c), here = SIM.colonyHere(c), net = SIM.colonyNet(c), slots = SIM.colonySlots(c), mode = UI.cmode || 'look';
+  const B = D.colonies.buildings.filter(b => !b.founding);
+  m.innerHTML = `<button class="btn small" id="colback">← All colonies</button>
+   <section class="card"><h3 id="colhead" tabindex="-1" style="margin:4px 0 2px">${esc(c.name)} <span class="muted" style="font-weight:400;font-size:.85rem">· ${esc(pl.name)} · ${esc(pl.atmosphere)} air · founded day ${c.founded + 1}</span></h3>
+    <p style="margin:2px 0;font-size:.9rem">${ps.length} people · beds ${st.beds}${st.breathe ? '' : ' (' + st.sealedBeds + ' sealed)'} · power ${st.power >= 0 ? '+' : ''}${st.power} · water +${Math.round(st.water * 10) / 10}/day · defense ${st.defense} · loyalty ${Math.round(c.loyalty)}</p>
+    <p style="margin:2px 0;font-size:.9rem">${Object.entries(c.res).filter(([, v]) => v >= 1).map(([k, v]) => k + ' ' + Math.floor(v)).join(' · ')}</p>
+    ${st.power < 0 ? '<p class="bad" style="margin:2px 0">▲ Not enough power: everything works at 60%. Build a solar array.</p>' : ''}${!st.breathe && st.sealedBeds < ps.length ? '<p class="bad" style="margin:2px 0">▲ Not enough sealed beds for the air here: people are getting sick.</p>' : ''}</section>
+   <div class="colmapwrap" id="colmap">${colonyMapSVG(c)}</div>
+   <div class="pal" role="radiogroup" aria-label="Map tool" style="margin:6px 0">${[['look', 'Look'], ['build', 'Build'], ['path', 'Path']].map(([k, l]) => `<button role="radio" aria-checked="${mode === k}" aria-pressed="${mode === k}" data-cmode="${k}">${l}</button>`).join('')}<button class="btn small" id="cgrow">Grow the claim (${esc(Object.entries(D.colonies.rules.claimCost).map(([k, v]) => v + ' ' + k).join(', '))})</button></div>
+   ${mode === 'build' ? `<section class="card"><p class="muted" style="font-size:.85rem;margin:0 0 6px">Pick a building, then tap the map where its top-left corner goes, or let the builders pick a spot. Buildings must touch a path. The colony pays from its own stores.</p><div class="optlist" role="radiogroup" aria-label="Building">${B.map(d => { const why = (c.res.metals || 0) < (d.cost.metals || 0) || (c.res.parts || 0) < (d.cost.parts || 0); return `<button role="radio" aria-checked="${UI.cplace === d.id}" data-cpick="${d.id}"><strong>${d.icon} ${esc(d.label)}</strong> <span class="muted">· ${d.w}×${d.h} · ${esc(Object.entries(d.cost).filter(([, v]) => v).map(([k, v]) => v + ' ' + k).join(', ') || 'free')}${why ? ' · <span class="bad">can’t afford</span>' : ''}</span><br><span class="muted" style="font-size:.85rem">${esc(d.about)}</span></button>`; }).join('')}</div>${UI.cplace ? `<button class="btn primary" id="cauto" style="margin-top:6px">Let the builders pick a spot</button>` : ''}</section>` : mode === 'path' ? `<p class="muted" style="font-size:.85rem">Tap tiles to lay or lift path (${D.colonies.rules.pathCost.metals} metal each). Paths link buildings to the hub; anything not linked (red outline) can't be reached.</p>` : ''}
+   <section class="card"><h3 style="margin:0 0 4px">Buildings</h3><ul class="plain">${c.buildings.map(b => { const d = D.colonies.buildings.find(x => x.id === b.type), lk = SIM.bldLinked(c, b, net); return `<li style="display:block;margin:3px 0"><strong>${d.icon} ${esc(d.label)}</strong> <span class="muted" style="font-size:.85rem">· ${b.built ? (b.cond < 30 ? '<span class="bad">broken</span>' : 'working') : 'being built ' + Math.round(b.progress / SIM.bldNeed(b) * 100) + '%'}${lk ? '' : ' · <span class="bad">▲ not linked to a path</span>'}${d.jobs ? ' · jobs: ' + Object.entries(d.jobs).map(([j, n]) => n + ' ' + D.colonies.jobs.find(x => x.id === j).label.toLowerCase()).join(', ') : ''}</span></li>`; }).join('')}</ul></section>
+   <section class="card"><h3 style="margin:0 0 4px">People</h3><p class="muted" style="font-size:.82rem;margin:0 0 6px">Jobs fill themselves as buildings finish; pick one by hand and it stays put. Places: ${Object.entries(slots).map(([j, n]) => n + ' ' + D.colonies.jobs.find(x => x.id === j).label.toLowerCase()).join(', ') || 'none yet'}; builders are always welcome.</p>
+    ${ps.map(p => `<div class="row" style="gap:6px;align-items:center;margin:3px 0;flex-wrap:wrap"><button class="linkish" data-person="${p.id}" style="flex:1;min-width:140px;text-align:left">${esc(nameFor(p))}</button><span class="muted" style="font-size:.82rem">${p.state === 'colony_reviving' ? 'waking up' : 'health ' + Math.round(p.health) + ' · morale ' + Math.round(p.morale)}</span>${p.state === 'colony' ? `<select data-cjob="${p.id}" aria-label="Job for ${esc(nameFor(p))}">${D.colonies.jobs.map(j => `<option value="${j.id}"${p.cjob === j.id ? ' selected' : ''}>${j.icon} ${esc(j.label)}</option>`).join('')}</select>${here ? `<button class="btn small" data-cup="${p.id}">Up to the Gale</button>` : ''}` : ''}</div>`).join('')}</section>
+   ${here ? `<section class="card"><h3 style="margin:0 0 4px">The Gale is overhead</h3><div class="row" style="gap:6px;flex-wrap:wrap"><select id="ctk">${CRES.map(k => `<option value="${k}">${k}</option>`).join('')}</select><input type="number" id="ctn" min="1" value="20" style="width:80px" aria-label="Amount"><button class="btn small" id="cdown">Send down</button><button class="btn small" id="cup">Bring up</button></div>
+     ${SIM.working().filter(p => !p.isCaptain).length ? `<div class="row" style="gap:6px;margin-top:6px"><select id="cmv">${SIM.working().filter(p => !p.isCaptain).map(p => `<option value="${p.id}">${esc(nameFor(p))}</option>`).join('')}</select><button class="btn small" id="cmvgo">Send down to live here</button></div>` : ''}</section>` : '<p class="muted" style="font-size:.85rem">When the Gale is in this system you can send supplies and people down, or bring them up.</p>'}
+   <section class="card"><h3 style="margin:0 0 4px">Colony log</h3><ul class="plain" style="font-size:.88rem">${c.log.slice(-12).reverse().map(l => `<li style="display:block"><span class="muted">Day ${Math.floor(l.t / SIM.DAY) + 1}</span> ${linkNames(esc(l.text))}</li>`).join('')}</ul></section>`;
+  const re = sel => { renderMain(); if (sel) focusSel(sel); };
+  $('#colback').onclick = () => { UI.colony = null; re(); };
+  m.querySelectorAll('[data-cmode]').forEach(b => b.onclick = () => { UI.cmode = b.dataset.cmode; if (UI.cmode !== 'build') UI.cplace = null; re(`[data-cmode="${UI.cmode}"]`); });
+  m.querySelectorAll('[data-cpick]').forEach(b => b.onclick = () => { UI.cplace = b.dataset.cpick; re(`[data-cpick="${UI.cplace}"]`); });
+  const au = $('#cauto'); if (au) au.onclick = () => { const e = SIM.placeColony(c.id, UI.cplace); if (e) return toast(e); AUDIO.play('build'); toast('Planned. Builders will get to it.'); SIM.autoJobs(c); re('#cauto'); };
+  $('#cgrow').onclick = () => { const e = SIM.growClaim(c.id); if (e) return toast(e); toast('The claim grew.'); re('#cgrow'); };
+  const svg = m.querySelector('#colmap svg'); if (svg) svg.addEventListener('click', e => { const r = svg.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * c.size), y = Math.floor((e.clientY - r.top) / r.height * c.size);
+    if (mode === 'path') { const e2 = SIM.setColonyPath(c.id, x, y, !c.path[y * c.size + x]); if (e2) return toast(e2); renderMain(); }
+    else if (mode === 'build' && UI.cplace) { const why = SIM.canPlace(c.id, UI.cplace, x, y); if (why) return toast(why); SIM.placeColony(c.id, UI.cplace, x, y); AUDIO.play('build'); SIM.autoJobs(c); renderMain(); }
+    else { const b = SIM.bldAt(c, x, y); if (b) toast(D.colonies.buildings.find(q => q.id === b.type).label + (b.built ? '' : ' (being built)')); } });
+  m.querySelectorAll('[data-cjob]').forEach(sl => sl.onchange = () => { SIM.setColonyJob(sl.dataset.cjob, sl.value); toast('Job set.'); });
+  m.querySelectorAll('[data-cup]').forEach(b => b.onclick = () => { const e = SIM.moveToShip(b.dataset.cup); if (e) return toast(e); renderAll(); });
+  m.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
+  const dn = $('#cdown'); if (dn) { dn.onclick = () => { const e = SIM.shipToColony(c.id, $('#ctk').value, +$('#ctn').value); if (e) return toast(e); renderAll(); }; $('#cup').onclick = () => { const e = SIM.colonyToShip(c.id, $('#ctk').value, +$('#ctn').value); if (e) return toast(e); renderAll(); }; }
+  const mv = $('#cmvgo'); if (mv) mv.onclick = () => { const e = SIM.moveToColony($('#cmv').value, c.id); if (e) return toast(e); renderAll(); };
 }
 function viewCodex(m) {
   const all = SIM.allKnownSpecies(), studying = S.rooms.filter(r => r.type === 'xeno_lab' && r.study).map(r => SIM.speciesById(r.study)).filter(Boolean), cap = SIM.holdCap(), held = SIM.heldTotal();

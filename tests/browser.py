@@ -364,6 +364,22 @@ def steps(pg, name):
     if not pg.evaluate("SIM.S.council.edicts.festival"): errors.append(f'{name}: edict did not switch on')
     pg.screenshot(path=f'{SHOTS}/{name}_5u_council.png', full_page=True); no_overflow(pg, name, 'council')
     pg.uncheck('[data-edict="festival"]')
+    # v0.42: found a colony
+    pg.evaluate("Object.assign(SIM.S.res, { metals: 3000, parts: 800, food: 2000, water: 2000, medicine: 100 }); SIM.S.fleet.forEach(c => { c.built = true; c.status = 'docked'; c.cond = 100; }); const pl = SIM.S.map.systems.find(x => x.id === SIM.S.map.here).planets.find(p => p.biome !== 'gas_giant'); pl.scan = 2; pl.atmosphere = 'breathable'; UI_DEBUG.paused = true")
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="colonies"]'); pg.wait_for_selector('#fgo')
+    pg.click('[data-ftpl="outpost"]'); pg.fill('#fwake', '10'); pg.dispatch_event('#fwake', 'change'); pg.wait_for_timeout(150)
+    pg.screenshot(path=f'{SHOTS}/{name}_5x_found.png', full_page=True); no_overflow(pg, name, 'found a colony')
+    need = pg.evaluate("SIM.foundingCheck({ planet: UI_DEBUG.found.planet, site: UI_DEBUG.found.site, template: UI_DEBUG.found.template, crew: UI_DEBUG.found.crew, wake: UI_DEBUG.found.wake })")
+    if need: errors.append(f'{name}: founding blocked: {need}')
+    else:
+        pg.click('#fgo'); pg.wait_for_selector('#colhead')
+        if pg.evaluate("(SIM.S.colonies || []).length") != 1: errors.append(f'{name}: colony not founded')
+        if pg.locator('svg.colmap').count() != 1: errors.append(f'{name}: no colony map')
+        pg.click('[data-cmode="build"]'); pg.click('[data-cpick="storehouse"]'); pg.click('#cauto'); pg.wait_for_timeout(100)
+        if not pg.evaluate("SIM.S.colonies[0].buildings.some(b => b.type === 'storehouse')"): errors.append(f'{name}: placing a colony building failed')
+        pg.screenshot(path=f'{SHOTS}/{name}_5y_colony.png', full_page=True); no_overflow(pg, name, 'colony')
+        pg.click('#colback')
+    pg.evaluate("UI_DEBUG.paused = false")
     # the star map
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_selector('#syspanel')
     no_overflow(pg, name, 'map')

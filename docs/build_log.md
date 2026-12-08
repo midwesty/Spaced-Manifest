@@ -16,6 +16,16 @@
 
 
 
+## v0.42.0 — colonies, part 1: founding (Dec 8, 2026)
+- **Space → Colonies → Found a colony.** Each surveyed world (not gas giants) has three sites with soil, water, ore and natural shelter. Pick a site and a template: outpost, farm, mining camp or dome. Then pick founders: crew who go down (they leave their posts) and any number of **sleepers woken straight from cryo on the ground** (CAM picks the best-suited, in sound pods). At least 8 founders.
+- **Check what we need** lists everything blocking the landing: founders, a ready craft, the starter kit (food and water scale with the number of founders), air (worlds you can't breathe on need sealed beds for everyone), fields on the wrong air. **Warnings** flag what will hurt later: too little water, poor soil, no farms, little natural shelter from the world's exposure.
+- **A town, not a ship:** separate buildings on the planet's ground, joined by paths, inside a claim that can grow. A top-down map shows the ground in the world's colors, roofed buildings, fields, a dome and paths. Thirteen kinds of building: landing hub, bunkhouse, dome, farm field, greenhouse, well, condenser, solar array, mine, workshop, clinic, watchtower and storehouse. Buildings must touch a path. Place one by tapping the map, or let the builders pick a spot. Paths can be laid or lifted.
+- **It runs every day, wherever the Gale is:** founders build the plan from the kit, jobs fill themselves (builder, farmer, miner, maker, medic, guard; you can set them by hand), farms follow the soil, mines follow the world's resources and the site's ore, water and power matter, sealed beds matter where the air is bad, the world's exposure slowly changes people (natural shelter and beds reduce it), and hunger, thirst or bad air hurt and can kill. The colony keeps its own log; weekly colony news goes in the ship's log and the paper.
+- **When the Gale is overhead:** send supplies down or bring them up, send crew down to live there, or bring colonists back aboard.
+- Switch: Menu → admin → switches → colonies. Data: colonies.json.
+- Next (part 2): governor, the three management levels, directives, reports and requests, loyalty, and a 3D view of the town.
+- Tests: sim section 46 (sites, the needs check, founding with crew and sleepers, the town building itself, farming, adding buildings, transfers, running while the Gale is away). The browser test founds a colony through the screens and places a building.
+
 ## v0.41.0 — The Daily Gale (Dec 8, 2026)
 - **A morning paper.** Every game morning a new issue is written from yesterday. It has a headline (the biggest story, picked in this order: births and deaths, hazards, the council, away teams, law and order, the rest), sections for each of those, one item of gossip from the crew's stories, crew numbers, morale and food, and an editorial from CAM that reads the mood and its trust in you.
 - Once you write the "how they see us" sentences for the peoples (peoples.json → seesUs), the paper sometimes quotes them.
