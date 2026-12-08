@@ -14,6 +14,12 @@
 
 
 
+
+## v0.20.0 — the gene vault and cloning (Dec 7, 2026)
+- **Gene vault** (Crew → Animals): the ship's DNA library. Every Earth animal is in it from the start; every fully studied species and every hybrid is banked automatically; people are banked from their panel with a working med bay (1 medicine). Banked people keep their permanent (tier 2+) body changes in the sample.
+- **Cloning lab** (new room; needs crystals and exotics): grows 2 animals of any banked kind in 4 days (so a vault that ran out of chickens isn't the end), or a person in 20 days. One job per lab.
+- **Cloned people** arrive as adults (18) with the same body, stats, temperament and permanent changes, a name with "II", no skills and no memories. Their panel says who they were grown from. CAM has thoughts.
+
 ## v0.19.0 — breeding, the mutation lab, crossbreeding, release (Dec 7, 2026)
 Each herd card in Crew → Animals has a "Breeding, mutation, release" section:
 - **Breed for** a trait (bigger, breeds faster, hardier, calmer, produces more). Every birth nudges the herd that way, faster with people on "Breeding animals". Shown on the card as "Bred for: produces more +0.4".

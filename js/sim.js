@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.19.0';
+const VERSION = '0.20.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -46,7 +46,7 @@ function newGame(seed) {
     flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true } },
     suggestion: null, lastReal: 0,
   };
-  S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; S.map = genCluster(); S.fauna = {}; S.studyFocus = null; S.trophies = []; S.herds = []; S.vault = Object.fromEntries(D.hb.earth.map(e => [e.id, e.vault])); UNDO.length = 0;
+  S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; S.map = genCluster(); S.fauna = {}; S.studyFocus = null; S.trophies = []; S.genes = {}; S.cloneJobs = []; S.herds = []; S.vault = Object.fromEntries(D.hb.earth.map(e => [e.id, e.vault])); UNDO.length = 0;
   for (const [type, x, y] of D.ship.start.rooms) addRoom(type, cellsOf(type, 'standard', 0).map(([a, b]) => [x + a, y + b]), true, 'standard', 0, 'standard');
   relink(); powerStep(true);
   for (const p of D.manifest.sleepers) {
@@ -885,6 +885,7 @@ function crossbreed(aId, bId) {
   const fertile = rand() < C.fertileChance, look = { body: A.look.body, limbs: B.look.limbs, n: B.look.n, extras: [...new Set([...(A.look.extras || []).slice(0, 2), ...(B.look.extras || []).slice(0, 2)])], eyes: A.look.eyes };
   const hyb = { label: A.label + ' × ' + B.label.toLowerCase(), size: Math.round((A.size + B.size) / 2), uses: [...new Set([...A.uses, ...B.uses])], fertility: (A.fertility + B.fertility) / 2, cls: A.cls, family: 'hybrid:' + [A.family, B.family].sort().join('+'), look, hues: [A.hues[0], B.hues[1]], hardiness: Math.max(A.hardiness || 3, B.hardiness || 3) + 1, fertile, parents: [A.label, B.label] };
   const h = { id: S.uid++, src: 'hybrid', sp: hyb.family, count: 1, tame: 1, health: 90, hybrid: hyb }; S.herds.push(h);
+  S.genes['hybrid:' + hyb.family] = { kind: 'hybrid', label: hyb.label, hybrid: hyb, day: Math.floor(S.t / DAY) };
   log('A ' + hyb.label.toLowerCase() + ' was born. Hardier than either parent' + (fertile ? ', and fertile: a new breed could start here.' : ', but sterile, like a mule.'), 'good'); return '';
 }
 function releaseFit(herdId, planetId) {
@@ -913,6 +914,58 @@ function releaseHerd(herdId, planetId, n) {
   if (outcome === 'invasive') { for (const x of faunaOf(pl)) if (x !== sp && !x.introduced) x.pop = Math.max(0, x.pop - ri(R.nativeHit[0], R.nativeHit[1])); log('The ' + d.label.toLowerCase() + ' took to ' + pl.name + ' too well. They are spreading fast and pushing out the native life.', 'bad'); }
   else log('The ' + d.label.toLowerCase() + ' ' + (outcome === 'settled' ? 'settled in on ' + pl.name + ' and found a place among the native life.' : 'are hanging on, barely, on ' + pl.name + '.'), outcome === 'settled' ? 'good' : 'info');
   return '';
+}
+/* ---------- the gene vault and cloning ---------- */
+function geneList() {
+  const out = D.hb.earth.map(e => ({ key: 'earth:' + e.id, kind: 'earth', label: e.label }));
+  for (const x of allKnownSpecies()) if (x.known >= 3 && !x.introduced) out.push({ key: 'sp:' + x.id, kind: 'species', label: x.name });
+  for (const k in S.genes) out.push(Object.assign({ key: k }, S.genes[k]));
+  return out;
+}
+function bankDNA(pid) {
+  const p = P(pid); if (!p || p.state === 'dead') return 'Not possible.';
+  if (!roomOk('medbay')) return 'Needs a working med bay.';
+  if (S.genes['person:' + pid]) return 'Already in the vault.';
+  const why = afford(D.hb.genes.bankPerson); if (why) return why; pay(D.hb.genes.bankPerson);
+  const keep = {}; for (const t in (p.exposure || {})) for (const z in p.exposure[t]) if (tierOf(p.exposure[t][z]) >= D.hb.genes.person.keepTier) { keep[t] = keep[t] || {}; keep[t][z] = 60; }
+  S.genes['person:' + pid] = { kind: 'person', label: fullName(p), pid, base: JSON.parse(JSON.stringify({ name: p.name, gender: p.gender, attraction: p.attraction, origin: p.origin, earthProfession: p.earthProfession, industry: p.industry, dept: p.dept, stats: p.stats, traits: p.traits, interests: p.interests, look: p.look })), exposure: keep, day: Math.floor(S.t / DAY) };
+  log(fullName(p) + "'s DNA is now in the gene vault.", 'info'); return '';
+}
+function canClone(key) {
+  const g = geneList().find(x => x.key === key); if (!g) return 'Not in the vault.';
+  if (!roomOk('cloning_lab')) return 'Needs a working cloning lab.';
+  if (S.cloneJobs.some(j => j.key === key)) return 'Already growing.';
+  if (S.cloneJobs.length >= okRooms('cloning_lab').length) return 'The lab is busy.';
+  return afford(g.kind === 'person' ? D.hb.genes.person.cost : D.hb.genes.animal.cost);
+}
+function startClone(key) {
+  const why = canClone(key); if (why) return why;
+  const g = geneList().find(x => x.key === key), G = g.kind === 'person' ? D.hb.genes.person : D.hb.genes.animal;
+  pay(G.cost); S.cloneJobs.push({ id: S.uid++, key, label: g.label, kind: g.kind, done: S.t + G.days * DAY });
+  log('The cloning lab started growing ' + (g.kind === 'person' ? 'a clone of ' + g.label : g.label.toLowerCase() + 's') + '. About ' + G.days + ' days.', g.kind === 'person' ? 'alert' : 'info');
+  if (g.kind === 'person') log('CAM: A body, not a person. Whatever grows in that tank will not remember being ' + g.label + '. I would like that written down somewhere.', 'cam');
+  return '';
+}
+function cloneDay() {
+  for (const j of (S.cloneJobs || []).slice()) {
+    if (S.t < j.done) continue;
+    const [kind, id] = [j.key.slice(0, j.key.indexOf(':')), j.key.slice(j.key.indexOf(':') + 1)];
+    if (kind === 'earth' || kind === 'sp' || kind === 'hybrid') {
+      const need = 2 * (kind === 'earth' ? D.earth[id].size : 2); if (penUsed() + need > penSpace()) continue;   // waits for pen room
+      if (kind === 'earth') herdFor('earth', id).count += D.hb.genes.animal.count;
+      else if (kind === 'sp') herdFor('wild', id).count += D.hb.genes.animal.count;
+      else { const g = S.genes[j.key]; const h = { id: S.uid++, src: 'hybrid', sp: g.hybrid.family, count: 2, tame: 1, health: 90, hybrid: g.hybrid }; S.herds.push(h); }
+      log('The cloning lab finished: ' + j.label.toLowerCase() + ' ×' + D.hb.genes.animal.count + ' in the pens.', 'good');
+    } else if (kind === 'person') {
+      const g = S.genes[j.key], nid = 'c' + S.uid++;
+      const B = JSON.parse(JSON.stringify(g.base));
+      S.people[nid] = Object.assign(B, { id: nid, pod: 'clone tank', name: { first: B.name.first, last: B.name.last + ' II' }, ageAtSleep: D.hb.genes.person.age, earthProfession: 'None (grown aboard)', goal: '', secret: '', family: [g.pid], podCondition: 100, fileIntegrity: 100, revivalDays: 0, aiPriority: 50,
+        skills: {}, xp: {}, state: 'active', reviveLeft: 0, duty: null, trainSkill: null, health: 100, morale: 50, isCaptain: false, exposure: JSON.parse(JSON.stringify(g.exposure || {})), clone: true, cloneOf: g.pid });
+      S.order.push(nid);
+      log(B.name.first + ' ' + B.name.last + ' II stepped out of the tank: the body of ' + g.label + ', a mind of their own, and no memories at all. The crew does not know how to act around them yet.', 'alert');
+    }
+    S.cloneJobs = S.cloneJobs.filter(x => x !== j);
+  }
 }
 function canAdopt(pid, herdId) {
   const p = P(pid), h = S.herds.find(q => q.id === herdId); if (!p || !h) return 'Not possible.';
@@ -1363,6 +1416,7 @@ function day() {
   exposureDay(work);
   studyDay(out);
   herdDay(out);
+  cloneDay();
   // xp from shifts
   for (const p of work) {
     if (!p.duty) continue;
@@ -1462,6 +1516,7 @@ function load(json) {
   if (!S.leads) S.leads = [];
   if (!S.fauna) { S.fauna = {}; S.studyFocus = null; }   // v0.15: planet life
   if (!S.trophies) S.trophies = [];   // v0.17: decor and trophies
+  if (!S.genes) { S.genes = {}; S.cloneJobs = []; }   // v0.19: the gene vault
   if (!S.herds) { S.herds = []; S.vault = Object.fromEntries(D.hb.earth.map(e => [e.id, e.vault]));   // v0.16: the seed vault
     if (!S.rooms.some(r => r.type === 'seed_vault')) { const v = D.mods.seed_vault.variants[0].id; let done = false;
       for (let y = 6; y < 14 && !done; y++) for (let x = 6; x < 26 && !done; x++) { const cells = placeCells('seed_vault', x, y, { variant: v }); if (!fits(cells, 0)) { const r = addRoom('seed_vault', cells, true, v, 0, 'standard', 0); done = true; } }
@@ -1502,7 +1557,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),

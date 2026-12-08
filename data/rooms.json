@@ -744,5 +744,22 @@
    "parts": 10
   },
   "notes": "The captain's own room: more space for decor, aquariums and trophies. Passes down the captain line. One per ship."
+ },
+ {
+  "id": "cloning_lab",
+  "label": "Cloning lab",
+  "dept": "science",
+  "w": 2,
+  "h": 2,
+  "power": -4,
+  "staff": 1,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 60,
+   "parts": 40,
+   "crystals": 10,
+   "exotics": 10
+  },
+  "notes": "Grows animals and people from the gene vault. Animals take days, people take weeks. A clone has the body, never the memories."
  }
 ]

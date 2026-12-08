@@ -101,6 +101,7 @@ ROOMS = [
  ("drone_bay","Drone bay","security",2,2,-3,1,1,{"metals":40,"parts":30},"CAM's drones launch from racks on the hull: they run unmanned gunner pods at half strength and patrol for damage. Needs an outside wall."),
  ("seed_vault","Seed vault","husbandry",2,1,-1,0,1,{"metals":40,"parts":20},"Frozen embryos and DNA of every Earth animal the ship carries. Irreplaceable."),
  ("captains_quarters","Captain's quarters","command",2,2,-1,0,1,{"metals":30,"parts":10},"The captain's own room: more space for decor, aquariums and trophies. Passes down the captain line. One per ship."),
+ ("cloning_lab","Cloning lab","science",2,2,-4,1,1,{"metals":60,"parts":40,"crystals":10,"exotics":10},"Grows animals and people from the gene vault. Animals take days, people take weeks. A clone has the body, never the memories."),
 ]
 
 RESOURCES = [

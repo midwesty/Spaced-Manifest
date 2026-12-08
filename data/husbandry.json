@@ -736,5 +736,29 @@
     25
    ]
   }
+ },
+ "genes": {
+  "_note": "The gene vault: Earth DNA came aboard with the ship; studied species and hybrids are banked automatically; people are banked in the med bay. Cloning needs a cloning lab.",
+  "bankPerson": {
+   "medicine": 1
+  },
+  "animal": {
+   "cost": {
+    "medicine": 4,
+    "exotics": 1
+   },
+   "days": 4,
+   "count": 2
+  },
+  "person": {
+   "cost": {
+    "medicine": 20,
+    "exotics": 5,
+    "parts": 10
+   },
+   "days": 20,
+   "age": 18,
+   "keepTier": 2
+  }
  }
 }

@@ -725,5 +725,32 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const js = SIM.serialize(); SIM.load(js);
   ok(SIM.S.herds.some(h => h.src === 'hybrid') && SIM.faunaOf(SIM.S.map.systems[0].planets.find(p => p.biome === 'ice')).some(x => x.introduced), 'hybrids and introduced species survive save and load');
 }
+
+// ---- 24. v0.20: the gene vault and cloning ----
+{
+  const SIM = freshSim(); SIM.newGame(131);
+  SIM.createCaptain({ first: 'Vat', last: 'Test', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
+  Object.assign(SIM.S.res, { metals: 9000, parts: 3000, medicine: 300, food: 5000, crystals: 100, exotics: 100 });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const free = t => { for (let y = 11; y <= 13; y++) for (let x = 6; x <= 25; x++) if (!SIM.canBuild(t, x, y, {})) return [x, y]; return null; };
+  for (const t of ['husbandry', 'cloning_lab', 'medbay']) { const sp = free(t); ok(sp && SIM.build(t, sp[0], sp[1], {}) === '', 'built a ' + t); }
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  ok(SIM.geneList().some(g => g.key === 'earth:chicken'), 'Earth DNA is in the vault from the start');
+  SIM.S.vault.chicken = 0;
+  ok(SIM.startClone('earth:chicken') === '' && SIM.canClone('earth:dog').length > 0, 'clone chickens back (one job at a time)');
+  SIM.advance(SIM.DAY * 5);
+  ok(SIM.S.herds.some(h => h.sp === 'chicken' && h.count >= 2), 'chickens again, even with the vault empty');
+  const cap = SIM.S.people[SIM.S.captain]; SIM.dose(cap, 'volcanic', 'arms', 70);
+  ok(SIM.bankDNA(cap.id) === '' && SIM.geneList().some(g => g.key === 'person:' + cap.id), "the captain's DNA is banked in the med bay");
+  const n0 = SIM.S.order.length;
+  ok(SIM.startClone('person:' + cap.id) === '', 'a person can be cloned');
+  SIM.advance(SIM.DAY * 21);
+  ok(SIM.S.order.length === n0 + 1, 'the clone steps out');
+  const cl = SIM.S.people[SIM.S.order[SIM.S.order.length - 1]];
+  ok(cl.clone && cl.name.last.endsWith('II') && Object.keys(cl.skills).length === 0 && cl.stats.might === cap.stats.might, 'same body and stats, no skills, a name of their own');
+  ok(SIM.zoneMutation(cl, 'arms') && SIM.zoneMutation(cl, 'arms').type === 'volcanic', 'permanent changes carry into the clone');
+  const js = SIM.serialize(); SIM.load(js);
+  ok(SIM.S.people[cl.id] && SIM.S.genes['person:' + cap.id], 'clones and the vault survive save and load');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

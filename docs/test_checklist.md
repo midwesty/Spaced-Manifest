@@ -48,3 +48,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Build a mutation lab (needs crystals and exotics from leads/samples), expose a herd: its colors change and it gets hardier.
 - [ ] Crossbreed two furred herds (e.g. dogs and goats): eventually a hybrid is born (usually sterile). Dogs × chickens is refused.
 - [ ] Release 2 animals on a surveyed world here; check the Codex for the introduced species and the log for how it went.
+
+## Gene vault and cloning (v0.20)
+- [ ] Crew → Animals → Gene vault lists Earth animals; studied species and hybrids appear there too.
+- [ ] Build a cloning lab; clone chickens (4 days) — they appear in the pens.
+- [ ] A person's panel: Bank DNA (needs a med bay), then Grow a clone (20 days). The clone is "Name II", no skills, same look.
