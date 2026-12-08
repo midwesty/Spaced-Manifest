@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); return s; }

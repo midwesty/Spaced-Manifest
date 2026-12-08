@@ -191,6 +191,14 @@ for d in J('duties.json'):
 for b in J('planets.json')['biomes']:
     if b.get('exposure') and b['exposure'] not in exids: err.append(f"planets: {b['id']} exposure {b['exposure']} unknown")
 
+# mutation looks
+ml = J('mutation_looks.json')
+for t in exids:
+    if t not in ml['types']: err.append(f'mutation_looks: no look for {t}')
+for t, v in ml['types'].items():
+    for z in ('head', 'torso', 'arms', 'legs'):
+        if v.get(z) not in ml['shapes'][z]: err.append(f'mutation_looks: {t} {z} shape {v.get(z)} is not in the library')
+
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)

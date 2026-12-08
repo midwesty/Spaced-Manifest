@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
 let D, S;
@@ -58,7 +58,55 @@ async function save() {
 }
 
 /* ---------- art: portraits and icons ---------- */
-function portrait(look, size, dead) {
+function mutMap(p) { const o = {}; if (p && p.exposure) for (const x of SIM.mutations(p)) o[x.zone] = Object.assign({ tier: x.m.tier, type: x.m.type }, D.mutationLooks.types[x.m.type]); return o; }
+/* Head changes on the small portrait: glowing eyes, the zone's color, and the tier 3 shape. */
+function headFx(mz) {
+  const H = mz.head; if (!H) return { eyes: '#06070a', skin: null, top: '' };
+  const c = esc(H.color), g = esc(H.glow);
+  const shapes = { crest: `<path d="M27 12 L32 0 L37 12Z" fill="${c}"/>`, caps: `<ellipse cx="22" cy="13" rx="6" ry="4" fill="${c}"/><ellipse cx="42" cy="13" rx="6" ry="4" fill="${c}"/>`,
+    spikes: `<path d="M22 14 L24 3 L27 13Z M30 12 L32 1 L34 12Z M37 13 L40 3 L42 14Z" fill="${c}"/>`, frills: `<path d="M18 22 L6 14 L10 30Z M46 22 L58 14 L54 30Z" fill="${c}"/>`,
+    horns: `<path d="M24 14 Q18 4 14 2 Q20 8 22 16Z M40 14 Q46 4 50 2 Q44 8 42 16Z" fill="${g}"/>`, antennae: `<path d="M27 12 L22 1 M37 12 L42 1" stroke="${c}" stroke-width="1.5"/><circle cx="22" cy="2" r="2" fill="${g}"/><circle cx="42" cy="2" r="2" fill="${g}"/>`,
+    elongate: `<ellipse cx="32" cy="12" rx="11" ry="11" fill="${c}"/>`, facets: `<path d="M20 15 L25 5 L32 11 L39 5 L44 15Z" fill="${g}"/>`, tendrils: `<path d="M24 40 Q22 48 26 56 M40 40 Q42 48 38 56" stroke="${c}" stroke-width="2" fill="none"/>` };
+  return { eyes: g, skin: H.tier >= 2 ? H.color : null, top: H.tier >= 3 ? (shapes[H.head] || '') : '' };
+}
+/* The full body, with every zone's changes. Used in the person panel. */
+function bodySVG(p, size) {
+  const look = p.look || {}, mz = mutMap(p), s = size || 120, skin = esc(look.skin || '#c98d63'), suit = esc(look.suit || '#6e7a6a');
+  const Z = z => mz[z], col = (z, base) => Z(z) && Z(z).tier >= 2 ? esc(Z(z).color) : base, H = headFx(mz);
+  const A = Z('arms'), L = Z('legs'), Tq = Z('torso'), I = Z('internal');
+  const stilt = L && L.tier >= 3 && L.legs === 'stilts', tail = L && L.tier >= 3 && L.legs === 'tail', tent = A && A.tier >= 3 && A.arms === 'tentacles';
+  let o = `<svg class="bodyfig" viewBox="0 0 60 100" width="${s * 0.6}" height="${s}" role="img" aria-label="Full body of ${esc(p.name ? p.name.first : 'this person')}${Object.keys(mz).length ? ', with the changes listed beside it' : ''}"><rect width="60" height="100" fill="#0b1120" rx="4"/>`;
+  // legs
+  const tleg = L && L.tier >= 3 && L.legs === 'tentacles';
+  if (tleg) o += `<path d="M25 56 C 20 70 30 80 18 94" stroke="${esc(L.color)}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M35 56 C 40 70 30 80 42 94" stroke="${esc(L.color)}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  else if (tail) o += `<path d="M30 56 Q30 80 46 92 Q50 95 52 90" stroke="${esc(L.color)}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  else { const lh = stilt ? 40 : 32, lw = stilt ? 5 : 7; o += `<rect x="${29 - lw}" y="56" width="${lw}" height="${lh}" fill="${col('legs', suit)}" stroke="#06070a"/><rect x="31" y="56" width="${lw}" height="${lh}" fill="${col('legs', suit)}" stroke="#06070a"/>`;
+    const fy = 56 + lh; if (L && L.tier === 1) o += `<ellipse cx="25" cy="${fy}" rx="4" ry="2" fill="${esc(L.color)}"/><ellipse cx="35" cy="${fy}" rx="4" ry="2" fill="${esc(L.color)}"/>`;
+    if (L && L.tier >= 3 && L.legs === 'roots') o += `<path d="M25 ${fy} l-5 6 M25 ${fy} l0 7 M25 ${fy} l5 6 M35 ${fy} l-5 6 M35 ${fy} l0 7 M35 ${fy} l5 6" stroke="${esc(L.color)}" stroke-width="1.5"/>`;
+    if (L && L.tier >= 3 && L.legs === 'veins') o += `<path d="M25 58 L24 72 L26 86 M35 58 L36 72 L34 86" stroke="${esc(L.glow)}" stroke-width="1.4" fill="none"/>`;
+    if (L && L.tier >= 3 && L.legs === 'webbing') o += `<path d="M22 70 L16 82 L22 84Z M38 70 L44 82 L38 84Z" fill="${esc(L.color)}"/>`; }
+  // torso
+  o += `<rect x="19" y="26" width="22" height="32" rx="4" fill="${col('torso', suit)}" stroke="${I && I.tier >= 2 ? esc(I.glow) : '#06070a'}" stroke-width="${I && I.tier >= 2 ? 1.5 : 1}"/>`;
+  if (Tq && Tq.tier === 1) o += `<ellipse cx="34" cy="38" rx="4" ry="3" fill="${esc(Tq.color)}"/>`;
+  if (Tq && Tq.tier === 2) o += `<path d="M20 36 H40 M20 44 H40" stroke="#06070a" stroke-width=".8" opacity=".6"/>`;
+  if (Tq && Tq.tier >= 3) o += ({ shell: `<path d="M17 50 Q16 22 30 22 Q44 22 43 50Z" fill="${esc(Tq.color)}" stroke="#06070a"/><path d="M20 32 H40 M19 40 H41" stroke="#06070a" stroke-width=".8"/>`, core: `<circle cx="30" cy="40" r="7" fill="${esc(Tq.glow)}" opacity=".35"/><circle cx="30" cy="40" r="3.5" fill="${esc(Tq.glow)}"/>`,
+    growths: `<circle cx="24" cy="34" r="3" fill="${esc(Tq.color)}" stroke="#06070a"/><circle cx="35" cy="46" r="3.5" fill="${esc(Tq.color)}" stroke="#06070a"/><circle cx="33" cy="31" r="2" fill="${esc(Tq.color)}" stroke="#06070a"/>`,
+    fins: `<path d="M41 30 L52 36 L41 46Z" fill="${esc(Tq.color)}" stroke="#06070a"/>`, frost: `<path d="M19 27 L15 20 L22 26 M41 27 L45 20 L38 26" stroke="${esc(Tq.glow)}" stroke-width="2"/>` })[Tq.torso] || '';
+  // arms
+  if (tent) o += `<path d="M18 30 C 8 40 20 48 10 62" stroke="${esc(A.color)}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M42 30 C 52 40 40 48 50 62" stroke="${esc(A.color)}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  else { o += `<rect x="11" y="28" width="7" height="24" rx="3" fill="${col('arms', suit)}" stroke="#06070a"/><rect x="42" y="28" width="7" height="24" rx="3" fill="${col('arms', suit)}" stroke="#06070a"/>`;
+    const hc = A ? esc(A.color) : skin; o += `<circle cx="14.5" cy="54" r="3" fill="${hc}" stroke="#06070a"/><circle cx="45.5" cy="54" r="3" fill="${hc}" stroke="#06070a"/>`;
+    if (A && A.tier >= 3) o += ({ claws: `<path d="M12 56 L13 62 L15 57 L16 62 L17 56Z M43 56 L44 62 L46 57 L47 62 L48 56Z" fill="${esc(A.glow)}"/>`, blades: `<path d="M11 38 L3 58 L12 50Z M49 38 L57 58 L48 50Z" fill="${esc(A.glow)}" stroke="#06070a" stroke-width=".6"/>`,
+      sparks: `<path d="M12 30 L16 36 L12 42 L16 48 M48 30 L44 36 L48 42 L44 48" stroke="${esc(A.glow)}" stroke-width="1.2" fill="none"/>`, veins: `<path d="M14 30 L15 40 L13 50 M46 30 L45 40 L47 50" stroke="${esc(A.glow)}" stroke-width="1.4" fill="none"/>`, vines: `<path d="M11 32 Q18 36 11 40 Q18 44 11 48 M49 32 Q42 36 49 40 Q42 44 49 48" stroke="${esc(A.color)}" stroke-width="1.5" fill="none"/>` })[A.arms] || ''; }
+  // head
+  o += `<rect x="27" y="21" width="6" height="6" fill="${skin}" stroke="#06070a"/>`;
+  if (H.top && mz.head.head === 'elongate') o += `<ellipse cx="30" cy="8" rx="8" ry="9" fill="${esc(mz.head.color)}" stroke="#06070a"/>`;
+  o += `<circle cx="30" cy="15" r="9" fill="${H.skin ? esc(H.skin) : skin}" stroke="#06070a"/><path d="M21 13 Q30 3 39 13 Q35 9 30 9 Q25 9 21 13Z" fill="${esc(look.hair || '#1c1a17')}"/>`;
+  o += `<circle cx="27" cy="16" r="1.3" fill="${H.eyes}"/><circle cx="33" cy="16" r="1.3" fill="${H.eyes}"/>`;
+  if (H.top && mz.head.head !== 'elongate') o += `<g transform="translate(14 0) scale(0.5)">${H.top}</g>`;
+  return o + '</svg>';
+}
+function portrait(look, size, dead, mz) {
   look = look || {}; const s = size || 64;
   const hair = {
     buzz: '<path d="M18 26 Q32 10 46 26 L46 22 Q32 6 18 22Z"/>',
@@ -71,9 +119,9 @@ function portrait(look, size, dead) {
 <rect width="64" height="64" fill="#0b1120"/>
 <path d="M8 64 Q10 46 32 44 Q54 46 56 64Z" fill="${esc(look.suit || '#6e7a6a')}" stroke="#06070a" stroke-width="2"/>
 <rect x="27" y="36" width="10" height="10" fill="${esc(look.skin || '#c98d63')}" stroke="#06070a" stroke-width="2"/>
-<ellipse cx="32" cy="27" rx="14" ry="16" fill="${esc(look.skin || '#c98d63')}" stroke="#06070a" stroke-width="2"/>
+${(mz && mz.head && mz.head.tier >= 3 && mz.head.head === 'elongate') ? `<ellipse cx="32" cy="16" rx="12" ry="14" fill="${esc(mz.head.color)}" stroke="#06070a" stroke-width="2"/>` : ''}<ellipse cx="32" cy="27" rx="14" ry="16" fill="${esc((mz && headFx(mz).skin) || look.skin || '#c98d63')}" stroke="#06070a" stroke-width="2"/>
 <g fill="${esc(look.hair || '#1c1a17')}" stroke="#06070a" stroke-width="1.5">${hair}</g>
-<circle cx="26.5" cy="28" r="1.8" fill="#06070a"/><circle cx="37.5" cy="28" r="1.8" fill="#06070a"/>
+<circle cx="26.5" cy="28" r="1.8" fill="${mz ? headFx(mz).eyes : '#06070a'}"/><circle cx="37.5" cy="28" r="1.8" fill="${mz ? headFx(mz).eyes : '#06070a'}"/>${mz && headFx(mz).top && mz.head.head !== 'elongate' ? headFx(mz).top : ''}
 <path d="M27 36 Q32 38 37 36" stroke="#06070a" stroke-width="1.6" fill="none"/>
 ${dead ? '<path d="M6 6 L58 58" stroke="#ff6b4a" stroke-width="3"/>' : ''}</svg>`;
 }
@@ -666,7 +714,7 @@ function viewCrew(m) {
   m.innerHTML = `<h2>Crew <span class="muted" style="font-size:.9rem">${SIM.awake().length} awake · ${SIM.beds()} bunks</span></h2>
    <div class="people">${people.map(p => {
      const duty = p.duty ? D.duties.find(d => d.id === p.duty) : null;
-     return `<article class="card person"${p.state === 'dead' ? ' style="opacity:.6"' : ''}>${portrait(p.look, 64, p.state === 'dead')}<div>
+     return `<article class="card person"${p.state === 'dead' ? ' style="opacity:.6"' : ''}>${portrait(p.look, 64, p.state === 'dead', mutMap(p))}<div>
       <h3 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h3>
       <div class="muted" style="font-size:.85rem">${esc(p.earthProfession)} · ${stateText(p)}</div>
       ${p.state !== 'dead' ? `<div class="kv" style="margin:6px 0"><span>Health</span>${bar(p.health, 'Health')}<span>Morale</span>${bar(p.morale, 'Morale')}</div>
@@ -684,7 +732,7 @@ function viewManifest(m) {
    <p class="muted" style="font-size:.85rem">Waking costs 3 food and ${SIM.hasRoom('medbay') ? 2 : 3} medicine${SIM.hasRoom('medbay') ? '' : ' (2 with a med bay, and revival is gentler)'}. Corrupted fields recover as CAM's trust grows.</p>
    <div class="people">${list.map(p => {
      const v = vis(p), why = SIM.canWake(p.id), pick = S.suggestion && S.suggestion.id === p.id;
-     return `<article class="card person${pick ? ' pick' : ''}">${v >= 40 ? portrait(p.look, 64) : '<svg class="portrait" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect width="64" height="64" fill="#0b1120"/><text x="32" y="40" fill="#6d6253" font-size="24" text-anchor="middle">?</text></svg>'}<div>
+     return `<article class="card person${pick ? ' pick' : ''}">${v >= 40 ? portrait(p.look, 64, false, mutMap(p)) : '<svg class="portrait" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect width="64" height="64" fill="#0b1120"/><text x="32" y="40" fill="#6d6253" font-size="24" text-anchor="middle">?</text></svg>'}<div>
        <h3 style="margin:0">${esc(nameFor(p))}${pick ? ' <span class="badge heir">CAM suggests</span>' : ''}</h3>
        <div class="muted" style="font-size:.85rem">Pod ${esc(p.pod)} · ${v >= 40 ? esc(p.earthProfession) : CORRUPT}</div>
        <div class="kv" style="margin:6px 0"><span>Pod</span>${bar(p.podCondition, 'Pod condition')}</div>
@@ -962,7 +1010,7 @@ function openPerson(id) {
   const groups = {};
   const canAssign = p.state === 'active' || p.state === 'reviving';
   if (canAssign) for (const d of SIM.dutyOptions()) (groups[d.dept] = groups[d.dept] || []).push(d);
-  openSheet(`<div class="person">${v >= 40 ? portrait(p.look, 64, p.state === 'dead') : ''}<div><h2 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h2>
+  openSheet(`<div class="person">${v >= 40 ? (SIM.mutations(p).length ? bodySVG(p, 170) : portrait(p.look, 64, p.state === 'dead')) : ''}<div><h2 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h2>
     <div class="muted">${stateText(p)} · pod ${esc(p.pod)}</div></div></div>
    <div class="kv" style="margin-top:10px">
     <span>Profession</span><span>${v >= 40 ? esc(p.earthProfession) : CORRUPT}</span>

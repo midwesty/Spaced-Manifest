@@ -1,0 +1,121 @@
+{
+  "_note": "How body changes look, shared by the 2D body picture, the portrait and the 3D crew figures. Tier 1: an accent (eyes, patches, hands, feet). Tier 2: the zone takes the type's color with plating. Tier 3: the zone changes shape (one shape per zone per type, from the shape library). Add shapes to the library and the renderers draw them. IDs never change. Shapes are chosen to match each tier 3 change's name (Furnace core, Tentacle legs, Lantern eyes...).",
+  "shapes": {
+    "head": [
+      "crest",
+      "caps",
+      "spikes",
+      "frills",
+      "horns",
+      "antennae",
+      "elongate",
+      "facets",
+      "tendrils"
+    ],
+    "torso": [
+      "shell",
+      "core",
+      "growths",
+      "fins",
+      "frost"
+    ],
+    "arms": [
+      "tentacles",
+      "claws",
+      "blades",
+      "sparks",
+      "vines",
+      "veins"
+    ],
+    "legs": [
+      "tail",
+      "roots",
+      "stilts",
+      "webbing",
+      "veins",
+      "tentacles"
+    ]
+  },
+  "types": {
+    "volcanic": {
+      "color": "#4a3328",
+      "glow": "#ff7a2a",
+      "head": "crest",
+      "torso": "core",
+      "arms": "veins",
+      "legs": "veins"
+    },
+    "fungal": {
+      "color": "#7a8a4a",
+      "glow": "#d8e86a",
+      "head": "caps",
+      "torso": "growths",
+      "arms": "vines",
+      "legs": "roots"
+    },
+    "magnetic": {
+      "color": "#646a76",
+      "glow": "#c0c8e0",
+      "head": "spikes",
+      "torso": "shell",
+      "arms": "sparks",
+      "legs": "stilts"
+    },
+    "abyssal": {
+      "color": "#3f7a8a",
+      "glow": "#4fe0d0",
+      "head": "antennae",
+      "torso": "fins",
+      "arms": "tentacles",
+      "legs": "tentacles"
+    },
+    "cryonic": {
+      "color": "#cfe6f0",
+      "glow": "#9fe6ff",
+      "head": "horns",
+      "torso": "core",
+      "arms": "claws",
+      "legs": "stilts"
+    },
+    "corrosive": {
+      "color": "#8aa83a",
+      "glow": "#d0f04a",
+      "head": "antennae",
+      "torso": "growths",
+      "arms": "veins",
+      "legs": "roots"
+    },
+    "bioelectric": {
+      "color": "#3a4a8a",
+      "glow": "#7ab8ff",
+      "head": "antennae",
+      "torso": "core",
+      "arms": "sparks",
+      "legs": "veins"
+    },
+    "hollow": {
+      "color": "#cfc8d8",
+      "glow": "#e8e0ff",
+      "head": "elongate",
+      "torso": "core",
+      "arms": "claws",
+      "legs": "stilts"
+    },
+    "glassform": {
+      "color": "#a8e0d8",
+      "glow": "#e0fff8",
+      "head": "facets",
+      "torso": "shell",
+      "arms": "blades",
+      "legs": "stilts"
+    },
+    "parasitic": {
+      "color": "#7a3a4a",
+      "glow": "#e05a7a",
+      "head": "tendrils",
+      "torso": "growths",
+      "arms": "vines",
+      "legs": "roots"
+    }
+  }
+}

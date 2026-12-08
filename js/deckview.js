@@ -168,11 +168,8 @@ function create(container, opts) {
       const du = p.duty && D.duty[p.duty];
       let room = p.state === 'reviving' ? cryo : du && du.room !== 'anywhere' ? S.rooms.find(r => r.type === du.room && r.built) : home;
       if (!room) room = home; if (!room || (room.deck || 0) !== DI) continue;
-      const f = new T.Group(), look = p.look || {};
-      const hex = s => parseInt(String(s || '#6e7a6a').slice(1), 16);
-      add(f, new T.CylinderGeometry(0.22, 0.26, 0.8, 8), toon(hex(look.suit)), 0, 0.45, 0, 1.1);
-      add(f, new T.SphereGeometry(0.2, 10, 8), toon(hex(look.skin)), 0, 1.05, 0, 1.1);
-      add(f, new T.SphereGeometry(0.205, 10, 6, 0, 6.283, 0, 1.4), toon(hex(look.hair)), 0, 1.08, 0);
+      const mz = {}; for (const x of SIM.mutations(p)) mz[x.zone] = { type: x.m.type, tier: x.m.tier };
+      const f = root.V3D.person(p.look, mz, D.mutationLooks);
       scene.add(f);
       const cells = room.cells, at = cells[k++ % cells.length];
       f.position.set(wx(at[0]) + ((k % 3) - 1) * 0.45, 0, wz(at[1]) + ((k % 2) ? 0.4 : -0.4));
@@ -259,7 +256,7 @@ function create(container, opts) {
     attach(el) { el.appendChild(cv); size(); },
     update(state, data, sim, g, di) {
       S = state; D = data; SIM = sim; DI = Math.min(di || 0, S.decks.length - 1);
-      const OVk = opts.overlay && opts.overlay(), s = JSON.stringify([DI, OVk, OVk ? S.rooms.filter(r => (r.deck || 0) === DI).map(r => (overlayInfo(OVk, r, S, D, SIM) || {}).text).join('|') : '', S.rooms.map(r => (r.mk || 1) + (r.up ? 'u' : '')).join(''), (S.parts || []).filter(p => p.room).map(p => p.id + p.face + p.x + ',' + p.y).join(''), S.rooms.map(r => r.sealedIn ? 1 : 0).join(''), S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || ''))]);
+      const OVk = opts.overlay && opts.overlay(), s = JSON.stringify([DI, OVk, OVk ? S.rooms.filter(r => (r.deck || 0) === DI).map(r => (overlayInfo(OVk, r, S, D, SIM) || {}).text).join('|') : '', S.rooms.map(r => (r.mk || 1) + (r.up ? 'u' : '')).join(''), (S.parts || []).filter(p => p.room).map(p => p.id + p.face + p.x + ',' + p.y).join(''), S.rooms.map(r => r.sealedIn ? 1 : 0).join(''), S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || '') + SIM.mutations(S.people[id]).map(x => x.zone + x.m.type + x.m.tier).join(''))]);
       if (s !== sig) { sig = s; rebuild(); }
       drawGhost(g); size();
     },

@@ -9,6 +9,13 @@
 
 
 
+
+## v0.15.0 — you can see the changes (Dec 7, 2026)
+- **Body changes show on people** everywhere: the 3D crew walking the decks, the small portraits in lists, and a new full-body picture in the person panel (shown once someone has a change).
+- data/mutation_looks.json gives each exposure type a color, a glow and four signature shapes. Tier 1 is an accent (glowing eyes, a patch, colored hands or feet). Tier 2 recolors and plates the zone. Tier 3 changes its shape, matched to the change's name: Basalt crest, Furnace core, Magma veins, Tentacle arms and legs, Lantern eyes (glowing antennae), Living geode shell, Mycelial roots, and so on.
+- A shared shape library (crest, caps, spikes, frills, horns, antennae, elongated head, facets, tendrils; shell, core, growths, fins, frost; tentacles, claws, blades, sparks, vines, veins; tail, roots, stilts, webbing, tentacle legs) that both the 2D and 3D renderers draw. New shapes can be added and reused by animals later.
+- The words stay alongside: every picture has the same changes listed in text.
+
 ## v0.14.0 — exposure in play (Dec 7, 2026)
 - The exposure design from Phase 0 now runs (data/exposures.json rules, doses in data/exposure_rules.json). Everyone tracks exposure points per type per body zone.
 - **Sources:** landing missions dose the whole team with that world's exposure (scaled by mission length and type; orbital scans dose no one); some duties dose a zone (reactor shifts: volcanic, internal; rewiring: bioelectric, arms; hull walks: hollow, everywhere...); crossings between stars build Hollow on everyone aboard.
