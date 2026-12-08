@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.26.0';
+const VERSION = '0.27.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -194,7 +194,7 @@ function mutBonus(p, stat) {
   return b;
 }
 const statOf = (p, st) => (p.stats[st] || 0) + mutBonus(p, st);
-function tolerances(p) { return Object.keys(p.exposure || {}).filter(t => Object.values(p.exposure[t]).some(v => v >= D.exp.rules.tolerance.ep)); }
+function tolerances(p) { const t = Object.keys(p.exposure || {}).filter(t => Object.values(p.exposure[t]).some(v => v >= D.exp.rules.tolerance.ep)); for (const x of p.innate || []) if (!t.includes(x)) t.push(x); return t; }
 function dose(p, type, zone, amt) {
   if (!amt || !D.exp || !D.exp.type[type] || p.state === 'dead') return;
   if (PC() && isAlien(p) && homeType(p) === type && !p._dosing) amt *= PC().homeDose;
@@ -274,6 +274,8 @@ function wake(id) {
 function assign(id, dutyId, trainSkill) {
   const p = P(id); if (!p || (p.state !== 'active' && p.state !== 'reviving')) return 'Not available.';
   if (dutyId && !D.duty[dutyId]) return 'Unknown duty.';
+  if (dutyId && FM() && ageOf(p) < FM().workAge) return 'Too young to work. Children go to school.';
+  if (dutyId && dutyId !== 'train' && FM() && ageOf(p) < FM().adultAge) return 'Under 18: apprenticeship (Training) only.';
   p.duty = dutyId || null; p.trainSkill = dutyId === 'train' ? (trainSkill || p.trainSkill || 'leadership') : null;
   return '';
 }
@@ -1100,6 +1102,8 @@ function relWord(r) { const L = D.life.social; return r.st || (r.a >= L.closeAt 
 function plog(p, text) { p.plog = p.plog || []; p.plog.unshift({ t: S.t, text }); if (p.plog.length > 30) p.plog.pop(); }
 function story(text, ids, kind) { S.stories = S.stories || []; S.stories.push({ t: S.t, text, ids, kind: kind || 'life' }); if (S.stories.length > 200) S.stories.splice(0, S.stories.length - 200); }
 function homeRoom(p) {
+  if (p.homeWith && P(p.homeWith) && P(p.homeWith).state !== 'dead' && p.id > p.homeWith) return homeRoom(P(p.homeWith));
+  if (FM() && ageOf(p) < 18 && (p.parents || []).length) { const pa = p.parents.map(P).find(q => q && q.state !== 'dead'); if (pa) return homeRoom(pa); }
   if (p.isCaptain) { const cq = okR('captains_quarters')[0]; if (cq) return cq; }
   if (isAlien(p) && D.ppl[p.species].crew && D.ppl[p.species].crew.lives.length) { const hb = okR('habitat').find(r => r.tune === p.species) || D.ppl[p.species].crew.lives.map(t => okR(t)[0]).find(Boolean); if (hb) return hb; }
   const qs = okR('quarters'); return qs.length ? qs[hstr(p.id) % qs.length] : (S.rooms.find(r => r.type === 'cryo_bay') || null);
@@ -1119,13 +1123,20 @@ const WORK = { id: 'work', label: 'Working', emo: '🛠️', pose: 'stand' }, RE
 function decideLife(p) {
   const h = hourNow(), lh = localHour(p, h), I = lifeIdx(), L = D.life;
   if (p.state === 'reviving') return setAct(p, REVIVE, S.rooms.find(r => r.type === 'cryo_bay') || homeRoom(p), 120, ['still thawing out']);
+  if (FM()) {
+    const F = FM(), st = stageOf(p);
+    if (st === 'baby') { const sl = p.needs.energy < 45 || h >= 19 || h < 7; const BA = F.babyActs[sl ? 'sleep' : 'play']; return setAct(p, { id: sl ? 'sleep' : 'baby_play', label: sl ? 'Sleeping' : 'Playing on the floor', emo: sl ? '💤' : '🧸', pose: sl ? 'lie' : 'sit' }, okR('nursery')[0] && !sl ? okR('nursery')[0] : homeRoom(p), BA[0] + rand() * (BA[1] - BA[0]), [sl ? 'babies sleep a lot' : 'babies play']); }
+    const fn = (S.funerals || []).find(f => !f.done && f.day === Math.floor(S.t / DAY) && f.room != null && !(p.fnSeen === f.pid) && mourner(p, f.pid));
+    if (fn && h + (S.t % 60) / 60 >= F.funeral.start && h < F.funeral.end) { p.fnSeen = fn.pid; fn.att.push(p.id); const dp = P(fn.pid); return setAct(p, { id: 'funeral', label: 'At the service for ' + (dp ? dp.name.first : 'a friend'), emo: '🕯️', pose: 'stand' }, S.rooms.find(r => r.uid === fn.room), Math.max(30, F.funeral.end * 60 - (S.t % DAY)), ['saying goodbye']); }
+    const ag = ageOf(p); if (ag >= F.schoolAges[0] && ag < F.schoolAges[1] && lh >= 8 && lh < 14 && !p.duty && okR('schoolroom').length) return setAct(p, { id: 'school', label: 'In class', emo: '📚', pose: 'sit' }, okR('schoolroom')[0], (14 - lh) * 60 - (S.t % 60), ['school day']);
+  }
   // work comes first during their shift (they still break for a meal when starving)
-  if (p.duty && onShift(p, h) && p.needs.hunger > 15 && p.needs.energy > 8) {
+  if (p.duty && onShift(p, h) && p.needs.hunger > 15 && p.needs.energy > 8 && (!FM() || ageOf(p) >= FM().workAge)) {
     const du = D.duty[p.duty], rm = du && du.room && du.room !== 'anywhere' ? (okR(du.room)[hstr(p.id) % Math.max(1, okR(du.room).length)] || homeRoom(p)) : roomFor(p, ['bridge', 'workshop', 'commons'], false) || homeRoom(p);
     const left = ((SHIFT(p).end - h + 24) % 24 || 24) * 60 - (S.t % 60);
     return setAct(p, WORK, rm, Math.min(left, 240), [p.shift + ' shift'], du ? du.label : 'Working');
   }
-  const out = [], age = p.ageAtSleep || 30;
+  const out = [], age = ageOf(p);
   for (const A of L.acts) {
     if (A.minAge && age < A.minAge) continue; if (A.maxAge && age > A.maxAge) continue;
     if (A.hours && !(lh >= A.hours[0] && lh < A.hours[1])) continue;
@@ -1179,6 +1190,7 @@ const INTER = [
   { id: 'brag', w: a => tr(a, 'ambition') / 40, fx: [-2, 2], m: 0 },
   { id: 'teach', w: (a, b) => Object.keys(a.skills || {}).some(k => (a.skills[k] || 0) - ((b.skills || {})[k] || 0) >= 3) ? 1.5 : 0, fx: [4, 3], m: 2, t: 'taught a thing or two to' },
   { id: 'gossip', w: () => 1.5, fx: [3, 2], m: 1 },
+  { id: 'flirt', w: (a, b, r) => FM() && canRomance(a, b) ? tr(a, 'romance') / 14 + (r.r || 0) / 10 + (!a.partner ? 3 : 0) + (a.partner && a.partner !== b.id ? -(100 - tr(a, 'impulse')) / 20 : 0) : 0, fx: [2, 2], m: 3, t: 'flirted with', romance: true },
 ];
 const SOCIAL_ROOMS = new Set(['mess_hall', 'lounge', 'commons', 'rec_deck', 'gym', 'theater', 'arboretum', 'observation', 'galley', 'chapel', 'swap_meet', 'schoolroom', 'studio']);
 function interact(a, b, room) {
@@ -1187,9 +1199,10 @@ function interact(a, b, room) {
   const r2 = relOf(b, a), before = relWord(r), before2 = relWord(r2), L = D.life.social;
   r.a = clamp(r.a + I.fx[0] * L.likeStep / 1.6 * (0.6 + rand() * 0.8), -100, 100); r.f = clamp(r.f + I.fx[1] * L.familiarStep / 1.2, 0, 100);
   r2.a = clamp(r2.a + I.fx[0] * 0.7 * (0.6 + rand() * 0.8), -100, 100); r2.f = clamp(r2.f + I.fx[1], 0, 100);
+  if (I.romance) { r.r = clamp((r.r || 0) + FM().flirt.romanceStep, 0, 100); r2.r = clamp((r2.r || 0) + FM().flirt.romanceStep * (canRomance(b, a) && r2.a > 0 ? 0.8 : 0.1), 0, 100); romanceCheck(a, b, r, r2); }
   if (I.m) { moodlet(b, (I.m > 0 ? 'Good moment with ' : 'Bad moment with ') + a.name.first, I.m, 1, a.id); }
-  if (I.t) { const where = room ? D.room[room.type].label.toLowerCase() : 'the ship'; plog(a, cap1(I.t) + ' ' + fullName(b) + ' in the ' + where + '.'); plog(b, fullName(a) + ' ' + I.t + ' them in the ' + where + '.');
-    if (rand() < 0.35) story(fullName(a) + ' ' + I.t + ' ' + fullName(b) + ' in the ' + where + '.', [a.id, b.id], I.fx[0] < 0 ? 'tension' : 'warm'); }
+  if (I.t) { const lb = room ? D.room[room.type].label.toLowerCase() : 'ship', where = (/^(bridge|rec deck|observation|hangar)/.test(lb) ? 'on the ' : 'in the ') + lb; plog(a, cap1(I.t) + ' ' + fullName(b) + ' ' + where + '.'); plog(b, fullName(a) + ' ' + I.t + ' them ' + where + '.');
+    if (rand() < 0.35) story(fullName(a) + ' ' + I.t + ' ' + fullName(b) + ' ' + where + '.', [a.id, b.id], I.fx[0] < 0 ? 'tension' : 'warm'); }
   const after = relWord(r);
   if (after !== before && ['friend', 'close friend', 'rival', 'enemy'].includes(after)) {
     const msg = after === 'friend' ? fullName(a) + ' and ' + fullName(b) + ' have become friends.' : after === 'close friend' ? fullName(a) + ' and ' + fullName(b) + ' are close now. They save each other a seat.' : after === 'rival' ? fullName(a) + ' can’t stand ' + fullName(b) + '. It’s becoming a thing.' : fullName(a) + ' and ' + fullName(b) + ' are enemies now.';
@@ -1236,6 +1249,106 @@ function lifeOf(p) {
     shift: p.shift ? SHIFT(p) : null, trace: p.trace || [], plog: p.plog || [], moodlets: (p.moodlets || []).slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v)),
     rels: Object.keys(p.rel || {}).map(id => ({ p: P(id), r: p.rel[id] })).filter(x => x.p && x.r.f >= 10).map(x => ({ id: x.p.id, name: fullName(x.p), word: relWord(x.r), a: Math.round(x.r.a), f: Math.round(x.r.f) })).sort((a, b) => Math.abs(b.a) - Math.abs(a.a)) };
 }
+/* ---------- families (v0.27): Humanaquarium's romance, couples, children, aging, deaths and funerals, ported ---------- */
+const FM = () => D.life && D.life.family;
+const yearNow = () => S.t / DAY / (FM() ? FM().daysPerYear : 120);
+function ageOf(p) { return p.ageY != null ? p.ageY : (p.ageAtSleep || 30); }
+function stageOf(p) { const a = ageOf(p); for (const [lim, st] of FM().stages) if (a < lim) return st; return 'elder'; }
+const adultP = p => ageOf(p) >= (FM() ? FM().adultAge : 18);
+function sexOf(p) { return p.gender === 'woman' ? 'f' : p.gender === 'man' ? 'm' : 'x'; }
+function likes(a, b) { const s = sexOf(b); return a.attraction === 'both' || (a.attraction === 'women' && s === 'f') || (a.attraction === 'men' && s === 'm'); }
+function kinIds(p) { const out = new Set([p.id]); for (const f of p.family || []) out.add(f.id); for (const x of (p.parents || []).concat(p.children || [])) out.add(x); for (const pa of p.parents || []) { const q = P(pa); if (q) for (const c of q.children || []) out.add(c); for (const g of (q && q.parents) || []) out.add(g); } return out; }
+function canRomance(a, b) {
+  if (!FM() || a === b || a.state === 'dead' || b.state === 'dead') return false;
+  if (!humanBody(a) || !humanBody(b)) return false;   // other body plans: not yet (see the breeding rules)
+  const aa = ageOf(a), ab = ageOf(b); if (aa < 18 || ab < 18) return false;
+  if (Math.abs(aa - ab) > Math.max(6, Math.min(aa, ab) * 0.25 + 3)) return false;
+  if (!likes(a, b) || !likes(b, a)) return false;
+  return !kinIds(a).has(b.id);
+}
+function partnerOf(p) { return p.partner ? P(p.partner) : null; }
+function couple(a, b, st) { a.partner = b.id; b.partner = a.id; a.pstat = b.pstat = st; a.since = b.since = yearNow(); const r1 = relOf(a, b), r2 = relOf(b, a); r1.st = r2.st = st === 'married' ? 'spouse' : 'dating'; }
+function romanceCheck(a, b, r, r2) {
+  const F = FM().flirt; if (!canRomance(a, b) || a.partner === b.id) return;
+  if (a.partner) { const pt = partnerOf(a); if (pt && pt.act && b.act && pt.act.room === a.act.room && tr(pt, 'impulse') > 55) { relOf(pt, a).a -= 8; relOf(pt, b).a -= 10; moodlet(pt, 'Jealous of ' + b.name.first, -10, 1, b.id); plog(pt, 'Watched ' + a.name.first + ' flirt with ' + fullName(b) + '.'); } }
+  if ((r.r || 0) > F.datingAt[0] && (r2.r || 0) > F.datingAt[1] && r.a > F.datingAt[2] && r2.a > 5) {
+    if (!a.partner && !b.partner) { couple(a, b, 'dating'); moodlet(a, 'Started seeing ' + b.name.first, 15, 2, b.id); moodlet(b, 'Started seeing ' + a.name.first, 15, 2, a.id); const t = fullName(a) + ' and ' + fullName(b) + ' are seeing each other. The whole deck knows.'; story(t, [a.id, b.id], 'warm'); log(t, 'life'); }
+    else if (!r.affair && rand() < F.affairChance && ((a.partner && tr(a, 'impulse') > 58 && tr(a, 'kindness') < 60) || (b.partner && tr(b, 'impulse') > 58 && tr(b, 'kindness') < 60))) { r.affair = r2.affair = true; plog(a, 'Started something secret with ' + fullName(b) + '.'); plog(b, 'Started something secret with ' + fullName(a) + '.'); }
+  }
+}
+function breakup(p, q, why) {
+  const wasMarried = p.pstat === 'married'; p.partner = q.partner = null; p.pstat = q.pstat = null; delete p.homeWith; delete q.homeWith;
+  const r = relOf(p, q), r2 = relOf(q, p); r.st = r2.st = 'ex'; r.r = r2.r = 10;
+  moodlet(p, (wasMarried ? 'Divorced from ' : 'Broke up with ') + q.name.first, -22, 4, q.id); moodlet(q, (wasMarried ? 'Divorced from ' : 'Broke up with ') + p.name.first, -22, 4, p.id);
+  const t = fullName(p) + ' and ' + fullName(q) + (wasMarried ? ' are divorcing' : ' broke up') + (why ? ' ' + why : '') + '.'; story(t, [p.id, q.id], 'tension'); log(t, 'life');
+}
+function makeChild(mom, dad, how) {
+  const F = FM(), parents = [mom, dad].filter(Boolean), id = 'B' + S.uid++;
+  const tr2 = {}; for (const k of ['social', 'ambition', 'kindness', 'impulse', 'creativity', 'drive', 'vice', 'romance']) { const a = tr(parents[0], k), b = parents[1] ? tr(parents[1], k) : a; tr2[k] = Math.round(clamp((a + b) / 2 + (rand() - 0.5) * 36, 2, 98)); }
+  const stats = {}; for (const st of D.stats) { const a = (parents[0].stats || {})[st.id] || 2, b = parents[1] ? (parents[1].stats || {})[st.id] || 2 : a; stats[st.id] = clamp(Math.round((a + b) / 2 + (rand() - 0.5) * 2), 1, 6); }
+  const look = randomLook(); const src = parents[Math.floor(rand() * parents.length)]; if (src.look) { look.skin = src.look.skin; if (rand() < 0.6) look.hair = src.look.hair; }
+  const gender = rand() < 0.5 ? 'woman' : 'man', last = mom.pstat === 'married' && dad && rand() < 0.6 ? dad.name.last : mom.name.last;
+  const firsts = D.story.childNames || ['Aria', 'Kael', 'Juno', 'Ravi', 'Mira', 'Theo', 'Nova', 'Ezra', 'Lena', 'Orin', 'Sol', 'Vega', 'Ines', 'Tomas', 'Wren', 'Idris'];
+  const k = S.people[id] = { id, pod: 'born aboard', name: { first: firsts[Math.floor(rand() * firsts.length)], last }, gender, attraction: rand() < 0.9 ? (gender === 'woman' ? 'men' : 'women') : 'both', ageAtSleep: 0, ageY: 0,
+    origin: 'Born aboard The Virgin Gale', earthProfession: 'None (born aboard)', industry: '', dept: '', stats, skills: {}, traits: tr2, interests: [...new Set(parents.flatMap(q => q.interests || []))].slice(0, 2), goal: '', secret: '', family: parents.map(q => ({ id: q.id, rel: 'parent' })),
+    podCondition: 100, fileIntegrity: 100, revivalDays: 1, aiPriority: 50, state: 'active', reviveLeft: 0, duty: null, health: 95, morale: 70, xp: {}, exposure: {}, look, parents: parents.map(q => q.id), children: [], born: S.t, bornHow: how || 'born' };
+  const inn = {}; for (const q of parents) for (const m of mutations(q)) if (m.m.tier >= F.innateFromTier) inn[m.m.type] = true; if (Object.keys(inn).length) k.innate = Object.keys(inn);
+  if (parents.some(q => q.species === 'poignant')) k.species = parents.every(q => q.species === 'poignant') ? 'poignant' : undefined;
+  S.order.push(id); for (const q of parents) { (q.children = q.children || []).push(id); q.family = (q.family || []).concat({ id, rel: 'child' }); const r1 = relOf(q, k), r2 = relOf(k, q); r1.st = r2.st = 'family'; r1.a = r2.a = 80; r1.f = r2.f = 90; moodlet(q, 'New baby', 25, 3, id); }
+  lifeInit(k); S.stats.births = (S.stats.births || 0) + 1;
+  const t = fullName(k) + ' was ' + (how === 'embryo' ? 'born from the embryo bank to ' : 'born to ') + parents.map(fullName).join(' and ') + '. The first cry carried down the corridor.' + (k.innate ? ' CAM notes an unusual tolerance: ' + k.innate.join(', ') + '.' : '');
+  story(t, [k.id].concat(parents.map(q => q.id)), 'warm'); log(t, 'good');
+  return k;
+}
+function familyDay() {
+  if (!FM() || !LIFEON()) return; const F = FM(), dy = 1 / F.daysPerYear;
+  if (S.cfg.births == null) S.cfg.births = 'allowed';
+  for (const p of S.order.map(P).filter(q => q && ['active', 'reviving', 'mission'].includes(q.state))) {
+    const before = ageOf(p); p.ageY = before + dy; const a = p.ageY;
+    if (Math.floor(a) > Math.floor(before)) { const ai = Math.floor(a);
+      if (ai === F.adultAge) { const t = fullName(p) + ' turned ' + ai + '. An adult now: they can take any duty.'; story(t, [p.id], 'warm'); log(t, 'life'); moodlet(p, 'Came of age', 12, 3); }
+      else if (ai === F.workAge) { story(fullName(p) + ' turned ' + ai + ' and can start an apprenticeship (Training duty).', [p.id], 'warm'); } }
+    // mortality (awake only; cryo pauses aging)
+    const M = F.mortality, py = a < 1 ? M.baby : a < M.from ? M.young : M.base * Math.exp(M.k * (a - M.from));
+    if (p.state !== 'mission' && rand() < py * dy) { const pick = arr => arr[Math.floor(rand() * arr.length)]; kill(p, a >= 75 ? pick(F.oldCauses) : pick(F.youngCauses)); continue; }
+  }
+  // couples (once per pair)
+  for (const p of S.order.map(P).filter(q => q && q.partner && q.state !== 'dead')) {
+    const q = partnerOf(p); if (!q || q.state === 'dead') { p.partner = null; p.pstat = p.pstat === 'married' ? 'widowed' : null; continue; } if (p.id > q.id) continue;
+    const r = relOf(p, q), r2 = relOf(q, p);
+    for (const x of [p, q]) { const y = x === p ? q : p; for (const [id, rr] of Object.entries(x.rel || {})) { if (!rr.affair || id === y.id) continue; if (rand() < 0.12 / 7) { rr.affair = false; const z = P(id); if (z && z.rel && z.rel[x.id]) z.rel[x.id].affair = false; relOf(y, x).a -= 60; moodlet(y, 'Betrayed by ' + x.name.first, -35, 6, x.id); const t = fullName(y) + ' found out about ' + fullName(x) + ' and ' + (z ? fullName(z) : 'someone') + '. Half the deck heard it.'; story(t, [y.id, x.id].concat(z ? [z.id] : []), 'tension'); log(t, 'life'); } } }
+    if (r.a < F.breakupAt || r2.a < F.breakupAt) { breakup(p, q); continue; }
+    const MR = F.marry;
+    if (p.pstat === 'dating') {
+      if (yearNow() - p.since > MR.afterYears && ageOf(p) >= MR.minAge && ageOf(q) >= MR.minAge && r.a > MR.aff[0] && r2.a > MR.aff[1] && (r.r || 0) > MR.romance && rand() < MR.chancePerDay) {
+        couple(p, q, 'married'); moodlet(p, 'Just married', 30, 4, q.id); moodlet(q, 'Just married', 30, 4, p.id); p.homeWith = q.id;
+        const room = okR('chapel')[0] || okR('observation')[0] || okR('commons')[0], t = fullName(p) + ' and ' + fullName(q) + ' were married' + (room ? ' in the ' + D.room[room.type].label.toLowerCase() : '') + (S.captain && P(S.captain) && P(S.captain).state === 'active' ? ', with the captain officiating' : '') + '.';
+        story(t, [p.id, q.id], 'warm'); log(t, 'good');
+      } else if (yearNow() - p.since > 0.5 && r.a > 35 && r2.a > 35 && !p.homeWith && rand() < 0.08 / 7) { p.homeWith = q.id; story(fullName(p) + ' and ' + fullName(q) + ' moved into the same quarters.', [p.id, q.id], 'warm'); }
+    }
+    // children
+    if (S.cfg.births === 'allowed') {
+      const PR = F.pregnancy, mom = sexOf(p) === 'f' ? p : sexOf(q) === 'f' ? q : null, dad = mom === p ? q : p;
+      if (mom && sexOf(dad) === 'm' && !mom.pregUntil && ageOf(mom) >= PR.ages[0] && ageOf(mom) < PR.ages[1] && humanBody(mom) && humanBody(dad)) {
+        const kids = (mom.children || []).filter(c => P(c) && P(c).state !== 'dead').length, want = Math.round(((mom.kidsWanted ?? (2 + hstr(mom.id) % 3)) + (dad.kidsWanted ?? (2 + hstr(dad.id) % 3))) / 2);
+        const fert = (PR.fert.find(([lim]) => ageOf(mom) < lim) || [0, 0])[1], pr = (kids < want ? PR.wantChance : PR.doneChance) * fert * (mom.pstat === 'married' ? 1 : PR.datingMul);
+        if (rand() < pr) { mom.pregUntil = yearNow() + PR.years; mom.pregBy = dad.id; moodlet(mom, 'Expecting', 15, 3); moodlet(dad, 'Expecting', 12, 3); plog(mom, 'Found out she is pregnant.'); plog(dad, 'Found out they are expecting.'); story(fullName(mom) + ' and ' + fullName(dad) + ' are expecting.', [mom.id, dad.id], 'warm'); }
+      } else if (!mom || sexOf(dad) !== 'm') {
+        const E = F.embryo; if (p.pstat === 'married' && okR(E.needs).length && (p.children || []).length < 2 && rand() < E.chancePerDay) makeChild(p, q, 'embryo');
+      }
+    }
+  }
+  for (const mom of S.order.map(P).filter(q => q && q.pregUntil && q.state !== 'dead')) if (yearNow() >= mom.pregUntil) { const dad = P(mom.pregBy); mom.pregUntil = 0; mom.pregBy = null; makeChild(mom, dad && dad.state !== 'dead' ? dad : null); }
+  // funerals: tomorrow's service
+  for (const f of S.funerals || []) if (!f.done && Math.floor(S.t / DAY) > f.day) { f.done = true; const p = P(f.pid); const n = f.att.length; const t = 'A service for ' + (p ? fullName(p) : 'a crew member') + ' was held in the ' + f.where + '. ' + (n ? n + ' came to say goodbye.' : 'Nobody came.'); story(t, [f.pid].concat(f.att.slice(0, 4)), 'tension'); log(t, 'life'); }
+}
+function scheduleFuneral(p) {
+  if (!FM()) return; const F = FM().funeral, room = F.rooms.map(t => okRooms(t)[0]).find(Boolean); S.funerals = (S.funerals || []).filter(f => !f.done || S.t - f.day * DAY < DAY * 30);
+  S.funerals.push({ pid: p.id, day: Math.floor(S.t / DAY) + 1, room: room ? room.uid : null, where: room ? D.room[room.type].label.toLowerCase() : 'airlock, committed to the stars', att: [] });
+  for (const q of S.order.map(P).filter(x => x && x.state !== 'dead' && x.rel && x.rel[p.id])) { const r = q.rel[p.id], fam = ['spouse', 'family', 'dating'].includes(r.st) || (q.parents || []).includes(p.id) || (p.parents || []).includes(q.id);
+    if (fam || r.a > 40) { const g = fam ? F.familyGrief : F.grief; moodlet(q, 'Grieving ' + p.name.first, g[0], g[1], p.id); plog(q, 'Lost ' + fullName(p) + '.'); } }
+}
+function mourner(p, pid) { const r = p.rel && p.rel[pid]; return !!r && (['family', 'spouse', 'dating', 'ex'].includes(r.st) || r.a > 40); }
 /* ---------- managers (v0.26): a personnel officer and a cryo officer run things by your policy; hand assignments are locked ---------- */
 const MG = () => D.mgr;
 function mgrState() { S.mgr = S.mgr || {}; const M = MG(); if (!S.mgr.personnel) S.mgr.personnel = { on: true, policy: 'best_fit', order: M.personnel.defaultOrder.slice() }; if (!S.mgr.cryo) S.mgr.cryo = Object.assign({ on: true, policy: 'cam', dept: '' }, M.cryo.defaults); S.mgr.log = S.mgr.log || []; return S.mgr; }
@@ -1255,7 +1368,7 @@ function personnelDay() {
   S.flags.hadPersonnel = true; if (!C.on) return;
   const R = M.personnel, eff = effSkill(of, R.skill), moves = Math.min(R.maxMoves, R.movesBase + Math.floor(eff * R.movesPerSkill));
   const rank = d => { const i = C.order.indexOf(D.duty[d].dept); return i < 0 ? 0 : (C.order.length - i) * 0.08; };
-  const free = p => !p.lock && !p.isCaptain && p.id !== of.id && p.duty !== 'train' && p.duty !== M.cryo.duty;
+  const free = p => !p.lock && !p.isCaptain && p.id !== of.id && p.duty !== 'train' && p.duty !== M.cryo.duty && (!FM() || ageOf(p) >= 18);
   let done = 0;
   for (let k = 0; k < moves; k++) {
     const open = openPlaces(), ids = Object.keys(open).filter(d => open[d] > 0); if (!ids.length) break;
@@ -1297,7 +1410,7 @@ function volunteerDay() {
   const M = MG(); if (!M || officer('personnel') || S.cfg.switches.volunteer === false) return;
   const open = openPlaces(), ids = Object.keys(open).filter(d => open[d] > 0); if (!ids.length) return;
   for (const p of working()) {
-    if (p.duty || p.lock || p.isCaptain || rand() > M.volunteer.chancePerDay) continue;
+    if (p.duty || p.lock || p.isCaptain || (FM() && ageOf(p) < 18) || rand() > M.volunteer.chancePerDay) continue;
     const opts = ids.filter(d => open[d] > 0 && (!M.volunteer.needSkill || p.skills[D.duty[d].skill] > 0 || (p.interests || []).some(i => (D.duty[d].label + ' ' + D.duty[d].skill).toLowerCase().includes(i.slice(0, 5)))));
     if (!opts.length) continue; const d = opts.sort((a, b) => effSkill(p, D.duty[b].skill) - effSkill(p, D.duty[a].skill))[0];
     p.duty = d; open[d]--; log(fullName(p) + ' started helping out: ' + D.duty[d].label.toLowerCase() + '. Nobody asked them to.', 'life');
@@ -1713,6 +1826,7 @@ function kill(p, why) {
   p.state = 'dead'; p.duty = null; p.diedAt = S.t; p.cause = why;
   S.stats.deaths++;
   if (S.heir === p.id) S.heir = null;
+  if (FM()) scheduleFuneral(p);
   if (isAlien(p) && S.peoples[p.species] && PC()) { const st = S.peoples[p.species]; st.attitude = clamp(st.attitude + PC().deathAttitude, -100, 100); log(D.ppl[p.species].name.replace(/^./, c => c.toUpperCase()) + ' will hear that ' + fullName(p) + ' died with us. They are ' + attWord(st.attitude) + ' toward us now.', 'bad'); }
   if (p.isCaptain) succession(p);
   checkOver();
@@ -1722,7 +1836,7 @@ function succession(old) {
   let heir = S.heir && P(S.heir) && ['active', 'reviving', 'mission'].includes(P(S.heir).state) ? P(S.heir) : null;
   let picked = false;
   if (!heir) {
-    const c = awake().sort((a, b) => (effSkill(b, 'leadership') + b.aiPriority / 25) - (effSkill(a, 'leadership') + a.aiPriority / 25));
+    const c = awake().filter(q => !FM() || ageOf(q) >= 18).sort((a, b) => (effSkill(b, 'leadership') + b.aiPriority / 25) - (effSkill(a, 'leadership') + a.aiPriority / 25));
     heir = c[0] || null; picked = !!heir;
   }
   if (!heir) { S.captain = null; return; }
@@ -1803,7 +1917,7 @@ function flows() {
   if (hydro) { add('food', 'Hydroponics' + (hydro > 1 ? ' ×' + hydro : '') + ' (automatic)', hydro * 1.5 * pf); add('food', 'Crop crew', (out('tend_crops') * 1.1 + out('harvest_crops') * 0.5) * pf); }
   const aqua = okCount('aquaculture');
   if (aqua) { add('food', 'Aquaculture' + (aqua > 1 ? ' ×' + aqua : '') + ' (automatic)', aqua * 1 * pf); add('food', 'Fish tank crew', out('fish_tanks') * 0.8 * pf); }
-  const cooks = out('cook_meals') > 0, aw = awake(), nh = aw.filter(p => !isAlien(p) || D.ppl[p.species].family === 'human').length, groups = {};
+  const cooks = out('cook_meals') > 0, aw = awake(), nh = Math.round(aw.filter(p => !isAlien(p) || D.ppl[p.species].family === 'human').reduce((a, p) => a + (FM() && ageOf(p) < 12 ? FM().kidFood : 1), 0) * 10) / 10, groups = {};
   for (const p of aw) if (isAlien(p) && D.ppl[p.species].family !== 'human') (groups[p.species] = groups[p.species] || []).push(p);
   add('food', 'Meals for ' + nh + (cooks ? '' : ' (no cook: 10% waste)'), -nh * (cooks ? 1 : 1.1));
   let alienWater = 0, alienAir = 0;
@@ -1868,6 +1982,7 @@ function day() {
   herdDay(out);
   peoplesDay();
   crewDay();
+  familyDay();
   if (D.mgr) { personnelDay(); cryoDay(); volunteerDay(); }
   cloneDay();
   // xp from shifts
@@ -2016,7 +2131,7 @@ const api = {
   VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
-  setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
+  kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SIM = api;

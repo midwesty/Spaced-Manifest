@@ -187,6 +187,7 @@ function create(container, opts) {
       const mz = {}; for (const x of SIM.mutations(p)) mz[x.zone] = { type: x.m.type, tier: x.m.tier };
       let f; if (SIM.isAlien(p) && !SIM.humanBody(p)) { const P0 = D.peoples.peoples.find(x => x.id === p.species), ms = SIM.mutations(p), ML = ms.length && D.mutationLooks.types[ms[0].m.type]; f = root.V3D.creature(P0.look, [P0.hues[0], ML ? ML.glow : P0.hues[1]], 2); f.scale.multiplyScalar(1.6); }
       else f = root.V3D.person(p.look, mz, D.mutationLooks);
+      if (SIM.ageOf) { const ag = SIM.ageOf(p); if (ag < 18) f.scale.multiplyScalar(ag < 3 ? 0.4 : ag < 13 ? 0.6 : 0.85); }
       scene.add(f); f.visible = here;
       const cells = room.cells, at = cells[k++ % cells.length];
       f.position.set(wx(at[0]) + ((k % 3) - 1) * 0.45, 0, wz(at[1]) + ((k % 2) ? 0.4 : -0.4));

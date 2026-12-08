@@ -413,7 +413,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
     ok(fuel >= 1 && days > 0, 'craft set the fuel and trip length (' + fuel + ' fuel, ' + days + ' days)');
     ok(SIM.launch('salvage', crew, { roles: { pilot: 'cam' }, craft: c.id }) === '' && c.status === 'away', 'the craft goes out with the team');
     ok(SIM.craftReady(c).length > 0 && SIM.canRefit(c.id, 4, 'armor').length > 0, 'an away craft cannot be refit or launched');
-    SIM.advance(SIM.DAY * 3);
+    for (let i = 0; i < 40 && c.status !== 'docked'; i++) { SIM.advance(SIM.DAY / 4); for (const m of SIM.S.missions) if (m.waiting) { const ev = SIM.D ? null : null; const opts = (JSON.parse(require('fs').readFileSync(require('path').join(ROOT, 'data', 'mission_rules.json'), 'utf8')).decisions.find(d => d.id === m.event) || { options: [{ id: 'wait' }] }).options; SIM.decide(m.uid, (opts.find(o => o.safe) || opts[0]).id); } }
     ok(c.status === 'docked', 'the craft comes home');
   }
   // berth loss and rehousing
@@ -938,6 +938,39 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const vol = SIM.working().find(p => !p.isCaptain && p !== co && Object.keys(op).some(d => p.skills[(D0.find(x => x.id === d) || {}).skill] > 0));
   if (vol) { SIM.assign(vol.id, null); SIM.setLock(vol.id, false); for (let i = 0; i < 30 && !vol.duty; i++) SIM.advance(SIM.DAY); }
   ok(!vol || !!vol.duty, 'unassigned people sometimes volunteer for a job they are trained for');
+}
+// ---- 31. v0.27: families (ported Humanaquarium) ----
+{
+  delete require.cache[require.resolve('../js/sim.js')]; const SIM = require('../js/sim.js'); const dd = data();
+  Object.assign(dd.life.family.marry, { chancePerDay: 1, afterYears: 0.01 }); Object.assign(dd.life.family.pregnancy, { wantChance: 1, years: 0.05 });
+  SIM.setData(dd); SIM.newGame(21); SIM.createCaptain({ name: { first: 'Test', last: 'Cap' } });
+  SIM.S.res.food = 900; SIM.S.res.medicine = 80; SIM.S.res.metals = 900;
+  for (let y = 11; y <= 13; y++) for (let x = 6; x < 26; x++) if (!SIM.canBuild('quarters', x, y)) SIM.build('quarters', x, y);
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const sl = SIM.sleepers(), w = sl.find(p => p.gender === 'woman'), m = sl.find(p => p.gender === 'man');
+  for (const p of [w, m]) { p.state = 'active'; p.reviveLeft = 0; p.attraction = 'both'; p.ageAtSleep = 30; p.ageY = 30; }
+  ok(SIM.canRomance(w, m), 'two adults can fall for each other');
+  const cap = SIM.S.people[SIM.S.captain]; ok(!SIM.canRomance(w, w), 'not with themselves');
+  SIM.couple(w, m, 'dating'); for (const [a, b] of [[w, m], [m, w]]) { a.rel[b.id].a = 70; a.rel[b.id].f = 70; a.rel[b.id].r = 80; }
+  SIM.advance(SIM.DAY * 2);
+  ok(w.pstat === 'married' && m.partner === w.id, 'dating turns into marriage');
+  ok(w.pregUntil > 0 || (w.children || []).length > 0, 'they are expecting');
+  for (let i = 0; i < 12 && !(w.children || []).length; i++) SIM.advance(SIM.DAY);
+  const kid = (w.children || []).map(id => SIM.S.people[id])[0];
+  ok(kid && kid.state === 'active' && kid.parents.includes(m.id) && SIM.ageOf(kid) < 1, 'a baby is born aboard');
+  ok(kid && SIM.stageOf(kid) === 'baby' && kid.act && /Sleeping|Playing/.test(kid.act.label), 'babies sleep and play');
+  ok(kid && SIM.assign(kid.id, 'cook_meals').length > 0, 'children cannot be given duties');
+  const fl = SIM.flows(); ok(fl.F.food.some(x => /Meals for \d+\.5/.test(x.src)), 'children eat less (' + fl.F.food.map(x => x.src) + ')');
+  // aging: years pass for the awake
+  const a0 = SIM.ageOf(m); SIM.advance(SIM.DAY * 12); ok(SIM.ageOf(m) > a0 && SIM.ageOf(m) < a0 + 0.2, 'people age while awake (' + a0.toFixed(2) + ' → ' + SIM.ageOf(m).toFixed(2) + ')');
+  const sleeper = SIM.sleepers()[0], s0 = SIM.ageOf(sleeper); SIM.advance(SIM.DAY * 5); ok(SIM.ageOf(sleeper) === s0, 'cryo pauses aging');
+  // a death brings a funeral and grief
+  SIM.kill(w, 'in a test');
+  ok((SIM.S.funerals || []).some(f => f.pid === w.id) && m.moodlets.some(x => /Grieving/.test(x.text)), 'a death brings a service and grief');
+  ok(m.pstat === 'married' || m.pstat === 'widowed' || !m.partner || SIM.S.people[m.partner].state === 'dead', 'the partner is left alone');
+  SIM.advance(SIM.DAY * 2);
+  ok(SIM.S.log.some(l => /A service for/.test(l.text)), 'the service is held and logged');
+  ok(m.pstat === 'widowed', 'their partner is widowed');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

@@ -16,6 +16,26 @@
 
 
 
+## v0.27.0 — families: the Humanaquarium port, part 2 (Dec 8, 2026)
+- **Ported from Humanaquarium** (read only): its romance check, couple rules, pregnancy, birth, death rates and funerals, with the same numbers where they fit. Settings live in data/life.json → family.
+- **Romance:** a new "flirt" interaction between compatible adults. It follows attraction, a sensible age gap and no relatives; other body plans aren't included yet.
+  - Romance builds until two people start seeing each other.
+  - Jealousy if a partner is in the room. Rare secret affairs, which can be found out.
+- **Couples:** dating couples move into the same quarters after a while and marry (with the captain officiating if on their feet). They break up or divorce if affection sours.
+- **Children:**
+  - pregnancy (about 9 game weeks), with the number of children each parent wants
+  - same-sex married couples can have a child from the embryo bank (needs the seed vault)
+  - births can be paused in Menu → Settings until the council exists
+  - babies sleep and play; children 6–17 go to class in the schoolroom
+  - work at 14 (Training only), any duty at 18
+  - children eat half rations and are drawn smaller on the deck
+- **Inheritance:** traits and stats are a blend of the parents. Parents' permanent body changes (tier 2+) give the child a tolerance. Poignant + human children are born void-tolerant (Mat's idea).
+- **Aging:** a game year is 120 days. People age only while awake, so cryo pauses it. Humanaquarium's mortality curve applies to the awake; birthdays at 14 and 18 are noted.
+- **Deaths:** a service is held the next afternoon in the chapel, memorial, observation lounge or commons (or "committed to the stars" if none exists). Family and friends attend and grieve; partners are widowed.
+- **Panels:** age now (with age at sleep), partner (💍 married, ♥ seeing), expecting 🍼, children and parents as links, inborn tolerances. Crew cards show the same badges.
+- **Crew stories** gain weddings, breakups, discovered affairs, births and services.
+- Next in the port: crime, the brig and sentencing; the captain's hand, CAM's hidden hand and the sandbox switch.
+
 ## v0.26.0 — managers (Dec 8, 2026)
 - **Two new duties: personnel officer** (bridge, leadership) **and cryo officer** (cryo bay, cryo tech). Crew → Staffing → Managers appoints them, sets policies and shows their recent changes.
 - **Personnel officer:** fills and rebalances stations every day. Policies: best fit, fill empty places, keep people where they are, happiness first (only trained jobs). The department priority list is reorderable. Better leadership means more changes a day.

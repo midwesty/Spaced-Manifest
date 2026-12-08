@@ -106,6 +106,21 @@ life = {
     'social': {'meetPerTick': 0.25, 'likeStep': 1.6, 'familiarStep': 1.2, 'clashChance': 0.04, 'friendAt': 30, 'closeAt': 60, 'rivalAt': -25, 'maxRel': 30},
     'traits': json.load(open(os.path.join(ROOT, 'tools/source/ha_extra.json')))['traits'],
     'acts': acts,
+    'family': {
+        '_note': 'Ported from Humanaquarium: romance, couples, children, aging, deaths and funerals. Years pass only for people awake (cryo pauses aging).',
+        'daysPerYear': 120, 'adultAge': 18, 'workAge': 14, 'schoolAges': [6, 18], 'stages': [[3, 'baby'], [13, 'child'], [18, 'teen'], [66, 'adult'], [999, 'elder']],
+        'flirt': {'romanceStep': 8, 'datingAt': [35, 25, 8], 'affairChance': 0.1},
+        'marry': {'afterYears': 0.75, 'minAge': 20, 'aff': [45, 40], 'romance': 60, 'chancePerDay': 0.017},
+        'breakupAt': -5,
+        'pregnancy': {'ages': [19, 45], 'years': 0.75, 'wantChance': 0.035, 'doneChance': 0.0015, 'datingMul': 0.5, 'fert': [[35, 1], [40, 0.6], [45, 0.25]]},
+        'embryo': {'chancePerDay': 0.008, 'needs': 'seed_vault'},
+        'mortality': {'baby': 0.004, 'young': 0.0007, 'base': 0.00045, 'k': 0.088, 'from': 30},
+        'oldCauses': ['peacefully in their sleep', 'of heart failure', 'after a long life', 'in their favorite chair in the observation lounge'],
+        'youngCauses': ['in a workshop accident', 'after a fall in the lift shaft', 'of a sudden illness', 'of an aneurysm'],
+        'funeral': {'rooms': ['chapel', 'memorial', 'observation', 'commons'], 'start': 12.5, 'end': 14.5, 'grief': [-15, 5], 'familyGrief': [-30, 8]},
+        'kidFood': 0.5, 'innateFromTier': 2,
+        'babyActs': {'sleep': [90, 240], 'play': [30, 60]},
+    },
 }
 json.dump(life, open(os.path.join(ROOT, 'data/life.json'), 'w'), indent=1, ensure_ascii=False)
 print(f'life.json: {len(acts)} activities ({len(acts) - len(leis)} from Humanaquarium, {len(leis)} ship), dropped {len(dropped)}')

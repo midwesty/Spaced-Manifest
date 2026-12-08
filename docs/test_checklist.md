@@ -98,3 +98,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Assign someone yourself: they show 🔒 and the officer leaves them alone. Unlock them and see what happens.
 - [ ] Appoint a cryo officer, pick a policy and limits; watch them wake people and stop at the food limit.
 - [ ] Without a personnel officer, someone with no job eventually volunteers.
+
+## Families (v0.27)
+- [ ] With several people awake and shared rooms (mess hall, lounge, commons), within a game year or so someone starts seeing someone (Crew stories, ♥ badge).
+- [ ] A couple marries, moves in together, has a baby (🍼 then a new crew card). Open the baby: parents are links; babies sleep and play.
+- [ ] Children go to class (needs a schoolroom); try giving a child a duty (refused).
+- [ ] Menu → Settings → Births aboard: Paused.
+- [ ] When someone dies: a service next afternoon; friends and family grieve; the partner shows Widowed.
+- [ ] Does a game year (120 days) feel right for aging? Generations?

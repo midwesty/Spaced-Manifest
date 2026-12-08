@@ -723,7 +723,7 @@ function statusPanel() {
 }
 function bar(v, label) { const c = v < 30 ? ' low' : v < 60 ? ' mid' : ''; return `<div class="bar${c}" role="img" aria-label="${label} ${Math.round(v)} percent"><i style="width:${Math.max(0, Math.min(100, v))}%"></i></div>`; }
 function roleBadges(p) {
-  return (p.isCaptain ? '<span class="badge capt">Captain' + (p.line > 1 ? ' #' + p.line : '') + '</span>' : '') + (S.heir === p.id ? '<span class="badge heir">Heir</span>' : '') + (S.acting === p.id ? '<span class="badge heir">Acting captain</span>' : '');
+  return (p.pstat === 'married' ? ' <span title="Married" aria-label="married">💍</span>' : p.pstat === 'dating' ? ' <span title="In a relationship" aria-label="in a relationship">♥</span>' : '') + (p.pregUntil ? ' <span title="Expecting" aria-label="expecting">🍼</span>' : '') + (p.born != null && SIM.ageOf(p) < 18 ? ' <span class="badge">Age ' + Math.floor(SIM.ageOf(p)) + '</span>' : '') + (p.isCaptain ? '<span class="badge capt">Captain' + (p.line > 1 ? ' #' + p.line : '') + '</span>' : '') + (S.heir === p.id ? '<span class="badge heir">Heir</span>' : '') + (S.acting === p.id ? '<span class="badge heir">Acting captain</span>' : '');
 }
 function stateText(p) { return { active: 'On their feet', reviving: 'Reviving (' + Math.max(0, Math.ceil(p.reviveLeft)) + 'd)', mission: 'Away on a mission', asleep: 'In cryo', dead: 'Dead' }[p.state]; }
 function viewCrewTab(m) {
@@ -805,13 +805,13 @@ function applyFinder(key, list, seeOk) {
     if (f.dept && (v < 40 || p.dept !== f.dept)) return false;
     if (f.skill && !sk.includes(f.skill)) return false;
     if (f.sex && (v < 40 || (f.sex === 'none' ? ['woman', 'man'].includes(p.gender) : p.gender !== f.sex))) return false;
-    if (f.age) { const [lo, hi] = f.age.split('-').map(Number); if (v < 40 || p.ageAtSleep < lo || p.ageAtSleep > hi) return false; }
+    if (f.age) { const [lo, hi] = f.age.split('-').map(Number); if (v < 40 || SIM.ageOf(p) < lo || SIM.ageOf(p) > hi) return false; }
     if (f.state && p.state !== f.state) return false;
     if (f.people && (f.people === 'human' ? SIM.isAlien(p) : p.species !== f.people)) return false;
     if (q) { const hay = [nameFor(p), job, v >= 40 ? p.origin : '', ...sk.map(k => D.skills.find(x => x.id === k).label), p.duty ? (D.duties.find(d => d.id === p.duty) || {}).label : ''].join(' ').toLowerCase(); if (!q.split(/\s+/).every(w => hay.includes(w))) return false; }
     return true; });
   const best = p => Math.max(0, ...Object.values(p.skills || {}));
-  const by = { name: (a, b) => nameFor(a).localeCompare(nameFor(b)), age: (a, b) => a.ageAtSleep - b.ageAtSleep, morale: (a, b) => a.morale - b.morale, health: (a, b) => a.health - b.health,
+  const by = { name: (a, b) => nameFor(a).localeCompare(nameFor(b)), age: (a, b) => SIM.ageOf(a) - SIM.ageOf(b), morale: (a, b) => a.morale - b.morale, health: (a, b) => a.health - b.health,
     skill: (a, b) => (f.skill ? (b.skills[f.skill] || 0) - (a.skills[f.skill] || 0) : best(b) - best(a)), pod: (a, b) => a.podCondition - b.podCondition, fav: (a, b) => isFav(b) - isFav(a) };
   if (by[f.sort]) out = out.slice().sort(by[f.sort]);
   return out;
@@ -1116,6 +1116,7 @@ function viewMenu(m) {
    <div class="row"><button class="btn" id="mbak">Restore an older autosave</button><button class="btn danger" id="mnew">New game</button></div></section>
   <section class="card"><h3>Prototypes</h3><p class="muted" style="font-size:.85rem;margin:0 0 6px">Early tests of where the game is heading. They don't touch your save.</p><a class="btn" href="proto/deck.html">Try the ship-city deck builder</a></section>
   <section class="card"><h3>Settings</h3>
+   <label class="field"><span>Births aboard</span><select id="sbirth"><option value="allowed"${S.cfg.births !== 'paused' ? ' selected' : ''}>Allowed</option><option value="paused"${S.cfg.births === 'paused' ? ' selected' : ''}>Paused (until the council can decide)</option></select></label>
    <label class="field"><span>Life speed: real minutes per game day at 1×</span><select id="space">${[[2, '2 minutes (standard)'], [4, '4 minutes (relaxed)'], [8, '8 minutes (slow life, easy to follow people)'], [16, '16 minutes (very slow)']].map(([v, l]) => `<option value="${v}"${PACE() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
    <p class="muted" style="font-size:.8rem;margin:0 0 6px">Slows everything together: people, building, travel and missions keep their proportions. Saved with this game.</p>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sbig"${st.big ? ' checked' : ''} style="width:22px;height:22px"> Larger text</label>
@@ -1135,6 +1136,7 @@ function viewMenu(m) {
   $('#mimp').onclick = async () => { try { const j = await STORE.importFile(); const o = JSON.parse(j); if (!o.people || !o.rooms) throw new Error('Not a SPACED: Manifest save'); SIM.load(o); S = SIM.S; await save(); renderGame(); toast('Save imported.'); } catch (e) { toast('Import failed: ' + e.message); } };
   $('#mbak').onclick = async () => { const list = await STORE.backups(); openSheet(`<h2>Older autosaves</h2><div class="optlist">${list.map((b, i) => `<button data-bk="${i}">Day ${b.day + 1} <span class="muted">· saved ${new Date(b.at).toLocaleString()}</span></button>`).join('') || '<p class="muted">None yet.</p>'}</div>`, sh => sh.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => { SIM.load(list[+b.dataset.bk].json); S = SIM.S; closeSheet(); renderGame(); toast('Restored.'); })); };
   $('#mnew').onclick = newGameConfirm;
+  $('#sbirth').onchange = e => { S.cfg.births = e.target.value; toast(e.target.value === 'paused' ? 'Births are paused. Couples will wait.' : 'Births are allowed.'); };
   $('#space').onchange = e => { S.cfg.pace = +e.target.value; toast('A game day now takes ' + S.cfg.pace + ' real minutes at 1×.'); };
   $('#sbig').onchange = e => { st.big = e.target.checked; applySettings(); };
   $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); };
@@ -1348,6 +1350,15 @@ function fitTier(v) { return v >= 3 ? 'good' : v >= 1.6 ? 'ok' : 'poor'; }
 function fitMark(v, plain) { const t = fitTier(v), sym = t === 'good' ? '▲' : t === 'ok' ? '●' : '▼'; return plain ? sym + ' ' + v.toFixed(1) : `<span class="fit fit-${t}">${sym} ${v.toFixed(1)}</span>`; }
 function fitColor(v) { const k = Math.max(0, Math.min(1, v / 4.5)); const a = [217, 71, 43], m = [224, 160, 58], g = [90, 209, 122], c = k < 0.5 ? a.map((x, i) => x + (m[i] - x) * k * 2) : m.map((x, i) => x + (g[i] - x) * (k - 0.5) * 2); return 'rgb(' + c.map(Math.round).join(',') + ')'; }
 function nowText(p) { if (!SIM.LIFEON() || !p.act || !['active', 'reviving'].includes(p.state)) return ''; const L = SIM.lifeOf(p); return `<div class="nowline"><span class="emo" aria-hidden="true">${p.act.emo}</span> ${esc(p.act.label)}${L.roomLabel ? ' <span class="muted">· ' + esc(L.roomLabel) + (S.decks.length > 1 ? ', ' + esc(deckName(L.deck).toLowerCase()) : '') + '</span>' : ''}</div>`; }
+function familyRows(p) {
+  const link = id => { const q = S.people[id]; return q ? `<button class="linkish" data-fam="${id}">${esc(nameFor(q))}</button>${q.state === 'dead' ? ' <span class="muted">(died)</span>' : ''}` : ''; };
+  let h = '';
+  if (p.partner || p.pstat === 'widowed') h += `<span>Partner</span><span>${p.pstat === 'widowed' ? 'Widowed' : (p.pstat === 'married' ? '💍 Married to ' : '♥ Seeing ') + link(p.partner)}${p.pregUntil ? ' · 🍼 expecting' : ''}</span>`;
+  const kids = (p.children || []).filter(id => S.people[id]); if (kids.length) h += `<span>Children</span><span>${kids.map(link).join(', ')}</span>`;
+  const par = (p.parents || []).filter(id => S.people[id]); if (par.length) h += `<span>Parents</span><span>${par.map(link).join(', ')}</span>`;
+  if (p.innate && p.innate.length) h += `<span>Born with</span><span class="ok">Tolerance to ${esc(p.innate.map(t => (D.exposures.types.find(x => x.id === t) || {}).name || t).join(', '))}</span>`;
+  return h;
+}
 function lifeHTML(p) {
   if (!SIM.LIFEON() || !['active', 'reviving'].includes(p.state) || !p.act) return '';
   const L = SIM.lifeOf(p), when = t => { const m = t % SIM.DAY; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
@@ -1355,7 +1366,7 @@ function lifeHTML(p) {
   return `<section class="lifebox" aria-labelledby="lifeh"><h3 id="lifeh" style="margin:10px 0 4px">Right now</h3>
    <p class="nowbig"><span class="emo" aria-hidden="true">${p.act.emo}</span> <strong>${esc(p.act.label)}</strong>${L.roomLabel ? ' · ' + esc(L.roomLabel) : ''}${p.act.why.length ? `<br><span class="muted" style="font-size:.85rem">Why: ${esc(p.act.why.join(', '))}</span>` : ''}</p>
    <div class="row"><button class="btn small" id="pfollow">👁 Follow on the deck</button>${favBtn(p)}
-    <label class="field fsel"><span>Shift</span><select id="pshift">${D.life.shifts.map(sh => `<option value="${sh.id}"${p.shift === sh.id ? ' selected' : ''}>${esc(sh.label)} (${sh.start}:00–${sh.end}:00)</option>`).join('')}</select></label></div>
+    ${SIM.ageOf(p) < 14 ? '' : `<label class="field fsel"><span>Shift</span><select id="pshift">${D.life.shifts.map(sh => `<option value="${sh.id}"${p.shift === sh.id ? ' selected' : ''}>${esc(sh.label)} (${sh.start}:00–${sh.end}:00)</option>`).join('')}</select></label>`}</div>
    <details><summary>Needs</summary><div class="kv" style="margin:4px 0">${L.needs.map(n => `<span>${esc(n.label)}</span>${bar(n.v, n.label)}`).join('')}</div></details>
    <details><summary>Today so far</summary><ol class="trace">${L.trace.map(t => `<li><span class="muted">${when(t.t)}</span> <span aria-hidden="true">${t.emo}</span> ${esc(t.label)}${t.room ? ' <span class="muted">(' + esc(t.room) + ')</span>' : ''}${t.why.length ? '<br><span class="muted" style="font-size:.8rem">' + esc(t.why.join(', ')) + '</span>' : ''}</li>`).join('')}</ol></details>
    <details${L.rels.length ? ' open' : ''}><summary>People in their life (${L.rels.length})</summary>${L.rels.length ? `<ul class="plain">${L.rels.slice(0, 12).map(r => `<li><button class="linkish" data-person="${r.id}">${esc(r.name)}</button> <span class="${relCls(r.word)}">${esc(r.word)}</span> <span class="muted" style="font-size:.8rem">(likes ${r.a > 0 ? '+' : ''}${r.a}, knows ${r.f})</span></li>`).join('')}</ul>` : '<p class="muted" style="font-size:.85rem">Nobody yet. Put people in shared rooms: the mess hall, the lounge, the commons.</p>'}</details>
@@ -1379,7 +1390,8 @@ function openPerson(id) {
     <span>Profession</span><span>${v >= 40 ? esc(p.earthProfession) : CORRUPT}</span>
     <span>Origin</span><span>${v >= 40 ? esc(p.origin) : CORRUPT}</span>
     ${SIM.isAlien(p) ? (() => { const P0 = D.peoples.peoples.find(x => x.id === p.species), C = P0.crew, home = SIM.hasHome(p); return `<span>People</span><span>${esc(P0.name.replace(/^./, c => c.toUpperCase()))}</span><span>Needs</span><span>${esc(Object.entries(C.diet).map(([k, v]) => v + ' ' + k).join(', '))} a day${C.air > 0 ? '; breathes out air' : ''}</span><span>Home</span><span class="${home ? 'ok' : 'bad'}">${C.lives.length ? (home ? '✓ ' : '✗ none: ') + esc(C.lives.map(t => D.rooms.find(r => r.id === t).label.toLowerCase()).join(' or ')) : 'anywhere aboard'}</span>`; })() : ''}
-    <span>Age</span><span>${v >= 40 ? p.ageAtSleep + ' at sleep' : CORRUPT}</span>
+    <span>Age</span><span>${v >= 40 ? (p.born != null ? Math.floor(SIM.ageOf(p)) + ' (born aboard, day ' + (Math.floor(p.born / SIM.DAY) + 1) + ')' : Math.floor(SIM.ageOf(p)) + (Math.floor(SIM.ageOf(p)) !== p.ageAtSleep ? ' (' + p.ageAtSleep + ' at sleep)' : ' at sleep')) : CORRUPT}</span>
+    ${familyRows(p)}
     <span>Stats</span><span>${v >= 75 ? STATS6.map(k => esc(D.stats.find(s => s.id === k).label) + ' ' + p.stats[k]).join(' · ') : CORRUPT}</span>
     <span>Skills</span><span>${v >= 60 ? skills.map(([k, l]) => esc(D.skills.find(s => s.id === k).label) + ' ' + l).join(' · ') || 'none' : CORRUPT}</span>
     <span>Family aboard</span><span>${v >= 90 ? (fam.join('; ') || 'none listed') : CORRUPT}</span>
@@ -1404,6 +1416,7 @@ function openPerson(id) {
      const bk = sh.querySelector('#pbank'); if (bk) bk.onclick = () => { const e = SIM.bankDNA(p.id); if (e) return toast(e); toast('DNA banked.'); openPerson(id); };
      const pc = sh.querySelector('#pclone'); if (pc) pc.onclick = () => { const e = SIM.startClone('person:' + p.id); if (e) return toast(e); toast('The cloning lab has started.'); openPerson(id); renderAll(true); };
      sh.querySelectorAll('[data-rev]').forEach(b => b.onclick = () => { const [t, z] = b.dataset.rev.split(':'); const e = SIM.reverseMutation(p.id, t, z); if (e) return toast(e); toast('Reversed.'); openPerson(id); renderAll(true); });
+     sh.querySelectorAll('[data-fam]').forEach(x => x.onclick = () => openPerson(x.dataset.fam));
      const pl = sh.querySelector('#plock'); if (pl) pl.onclick = () => { SIM.setLock(p.id, !p.lock); openPerson(id); };
      const pg = sh.querySelector('#pgrid'); if (pg) pg.onclick = () => openDutyPicker(p.id);
      const d = sh.querySelector('#pduty');
