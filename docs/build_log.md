@@ -16,6 +16,10 @@
 
 
 
+## v0.37.1 — fix: lifts to the upper deck (Dec 8, 2026)
+- Lifts connected decks by their order in the list instead of by height. The upper deck is listed after the lower one, so a lift from the main deck never reached it: the stop said "no access" and corridors laid from it stayed red (cut off). Lifts now connect to the decks directly above and below.
+- Test: a lift stop on the upper deck is reachable. Browser test updated for the Crew "!" jumping to Authority.
+
 ## v0.37.0 — damage model: armor by side, exposure, repair crews (Dec 8, 2026)
 - **Armor by side:** the hull's general armor covers every side, and armor plates count 2.5× on the side they're mounted on. Ship → Exterior lists armor for each side, and the hazard panel shows armor on the side about to be hit (when sensors can tell).
 - **Exposure overlay** (Ship → Overlay → Exposure): each room shows which outer sides it sits on. Green rooms are inside and sheltered. Hits land on the rooms nearest the side that's hit; decks above and below shelter the rooms under them, so a hit on the top of the ship may strike only empty hull.

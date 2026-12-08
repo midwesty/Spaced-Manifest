@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.37.0';
+const VERSION = '0.37.1';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -116,7 +116,7 @@ function relinkCore() {
     const [d, c] = q.pop(), x = c % S.decks[0].w, y = (c / S.decks[0].w) | 0;
     for (const [a, b] of N4) mark(d, x + a, y + b);
     const here = by[d].get(c);
-    if (here && here.type === 'lift' && here.built) for (const nd of [d - 1, d + 1]) {
+    if (here && here.type === 'lift' && here.built) for (const nd of [deckAtLevel((S.decks[d].level || 0) - 1), deckAtLevel((S.decks[d].level || 0) + 1)]) {   // v0.37.1: neighbours by height, not list order
       if (nd < 0 || nd >= ND) continue; const o = by[nd].get(c);
       if (o && o.type === 'lift' && o.built && !liftsVia.has(o.uid)) { liftsVia.add(o.uid); seed(o); }
     }

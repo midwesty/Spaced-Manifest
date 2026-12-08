@@ -1159,5 +1159,15 @@ SIM.advance(1440 * 2); sane(SIM.S);
   let n = 0; while (a.cond < 30 && n++ < 40) SIM.advance(SIM.DAY);
   ok(a.cond >= 30 && !a.breached && SIM.S.log.some(l => /sealed the breach/.test(l.text)), 'repair crews seal the breach and the room comes back (' + n + ' days)');
 }
+// ---- 42. v0.37.1: a lift reaches the deck above, even though that deck was listed after the one below ----
+{
+  const SIM = freshSim(); SIM.newGame(5); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); SIM.S.res.metals = 5000; SIM.S.res.parts = 900;
+  const up = SIM.S.decks.findIndex(d => d.level === 1), dk = SIM.S.decks[0], W = dk.w; let lift = null;
+  for (let y = 0; y < dk.h && !lift; y++) for (let x = 0; x < W && !lift; x++) { if (SIM.canBuild('lift', x, y, { deck: 0 }) || !SIM.S.decks[up].hull[y * W + x]) continue; SIM.build('lift', x, y, { deck: 0 }); const r = SIM.S.rooms[SIM.S.rooms.length - 1]; r.built = true; SIM.relink(); if (SIM.isLinked(r)) lift = [x, y]; else SIM.demolish(r.uid); }
+  SIM.repairSection(lift[0], lift[1], up); SIM.advance(60); SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const stop = SIM.S.rooms.find(r => r.type === 'lift' && r.deck === up);
+  ok(up > 1 && stop && SIM.isLinked(stop), 'the lift stop on the upper deck is reachable');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

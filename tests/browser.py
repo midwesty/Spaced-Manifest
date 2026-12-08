@@ -189,14 +189,14 @@ def steps(pg, name):
     if pg.evaluate(f"SIM.S.rooms.find(r => r.uid === {qid}).y") != 8: errors.append(f'{name}: undo did not put the room back')
     pg.click('[data-dk="0"]')
     # captain to construction
-    pg.click('[data-tab="crew"]'); pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pduty')
+    pg.click('[data-tab="crew"]'); pg.click('[data-csub="people"]'); pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pduty')
     pg.select_option('#pduty', 'construct'); pg.keyboard.press('Escape')
     # fast-forward with admin tools, then the crew view
     admin(pg, 'week'); admin(pg, 'week')
     pg.evaluate("SIM.build && (() => { for (let y = 11; y <= 13; y++) for (let x = 6; x < 26; x++) if (!SIM.canBuild('quarters', x, y)) { SIM.build('quarters', x, y); return; } })()")
     admin(pg, 'build')
     if pg.evaluate("SIM.S.rooms.some(r => !r.built || !Number.isFinite(r.progress))"): errors.append(f'{name}: finish-construction left rooms unbuilt or broken')
-    pg.click('[data-tab="crew"]'); pg.wait_for_timeout(200)
+    pg.click('[data-tab="crew"]'); pg.click('[data-csub="people"]'); pg.wait_for_timeout(200)
     pg.screenshot(path=f'{SHOTS}/{name}_5_crew.png', full_page=True); no_overflow(pg, name, 'crew')
     # v0.25: duty picker grid, staffing board, folding CAM
     pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pgrid'); pg.click('#pgrid'); pg.wait_for_selector('.dgrid')
