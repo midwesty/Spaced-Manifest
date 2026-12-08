@@ -130,3 +130,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] CAM's hidden hand: spoil rations, a rumor, a nudge; trust drops; sometimes the crew finds out.
 - [ ] Menu → admin → switches → sandbox: raw god powers appear on panels.
 - [ ] Is crime too frequent or too rare?
+
+## Mission reports (v0.32)
+- [ ] Launch a mission; the operations board shows the latest report; 📻 Reports opens the full feed as it grows.
+- [ ] Do the reports read like the outcome? Do they mention the right pilot, planet and creatures?
+- [ ] Recent → Debrief: result, haul, who's hurt, exposure.

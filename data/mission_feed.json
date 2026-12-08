@@ -1,0 +1,196 @@
+{
+ "_note": "Mission reports (v0.32): lines the team sends back while a mission runs. {pilot} {lead} {spec} {crew} {planet} {biome} {craft} {species} {system} fill in. Tone follows how the mission is going to end.",
+ "steps": [
+  0.06,
+  0.2,
+  0.36,
+  0.52,
+  0.68,
+  0.84,
+  0.96
+ ],
+ "phases": [
+  "depart",
+  "transit",
+  "arrive",
+  "work",
+  "event",
+  "work2",
+  "return"
+ ],
+ "lines": {
+  "depart": {
+   "good": [
+    "{craft} cleared the bay. {pilot} at the stick, steady as a rock.",
+    "Clamps released. {lead} ran the checklist twice and everyone is strapped in.",
+    "We're away. {crew} waved at the observation window like tourists."
+   ],
+   "bad": [
+    "{craft} cleared the bay, rough. {pilot} overcorrected twice.",
+    "Late start: a seal light blinked red until {spec} slapped it.",
+    "We're away. Nobody's talking much."
+   ]
+  },
+  "transit": {
+   "good": [
+    "Smooth flight. {pilot} says the lane is clean.",
+    "A little turbulence crossing the {system} wake. Hull fine.",
+    "{crew} slept most of the way. Good sign."
+   ],
+   "bad": [
+    "Turbulence. Something rattled loose in the hold. {spec} is on it.",
+    "Sensors hiccuped for a minute. {pilot} flew it by hand.",
+    "Fuel reading is off. Probably a bad gauge. Probably."
+   ]
+  },
+  "arrive": {
+   "good": [
+    "On site at {planet}. {biome} as far as we can see.",
+    "Down safe on {planet}. {lead} has us moving in pairs.",
+    "Arrived. The view of {planet} is unreal."
+   ],
+   "bad": [
+    "On site at {planet}. Visibility is bad: {biome}, and worse than the scans said.",
+    "Rough landing on {planet}. Nobody hurt. One strut complaining.",
+    "Arrived late. Lost time finding a safe spot."
+   ]
+  },
+  "work": {
+   "good": [
+    "Work's going well. {spec} found what we came for faster than expected.",
+    "Good haul so far. {crew} is pacing themselves.",
+    "{lead} split the team; both halves reporting progress."
+   ],
+   "bad": [
+    "Slow going. Equipment keeps fouling.",
+    "{crew} is struggling with the conditions here.",
+    "Half the readings are junk. Trying again."
+   ]
+  },
+  "work2": {
+   "good": [
+    "Packing up the good stuff. Morale is high.",
+    "We're ahead of schedule. {lead} wants one more sweep.",
+    "{spec} is grinning. That's either very good or very bad."
+   ],
+   "bad": [
+    "Not much to show yet. Pushing on.",
+    "{lead} is calling it soon. We've had enough of {planet}.",
+    "A storm is building. Packing fast."
+   ]
+  },
+  "return": {
+   "good": [
+    "Heading home. {pilot} has the Gale on scope.",
+    "Lifting off. Tell the galley we're hungry.",
+    "On approach. {crew} has stories."
+   ],
+   "bad": [
+    "Heading home. Quiet ride back.",
+    "Lifting off. We'll talk when we're aboard.",
+    "On approach. Have the med bay ready, just in case."
+   ]
+  }
+ },
+ "events": {
+  "species": [
+   "A herd of {species} crossed the ridge. {crew} watched from cover.",
+   "Something big moved below us. {spec} thinks it was a {species}.",
+   "{species} tracks everywhere. Fresh ones."
+  ],
+  "biome": {
+   "lava": "The ground is warm through our boots. Vents everywhere.",
+   "ice": "Everything creaks. The ice sings when the wind picks up.",
+   "ocean": "Spray on the visors. The sea never stops moving.",
+   "iron_desert": "Red dust in every seal already.",
+   "spore_jungle": "Spores drift like snow. Suits stay sealed.",
+   "gas_giant": "Fierce winds at this altitude. The craft is bucking.",
+   "airless": "No air, no sound. Just our own breathing.",
+   "acid": "The rain hisses on the hull. Don't touch anything.",
+   "crystal": "Light bends everywhere. It's beautiful and disorienting.",
+   "infested": "Things skitter at the edge of the lamps.",
+   "storm": "Lightning every few seconds. {pilot} keeps us low.",
+   "temperate": "It almost feels like Earth. Nobody wants to leave."
+  },
+  "ore": [
+   "Found an ore seam. {spec} is very pleased.",
+   "Crystals in the rock face. Taking samples."
+  ],
+  "generic": [
+   "Strange signal on the band for a minute. Gone now.",
+   "{crew} found something half-buried. Bringing it back.",
+   "Long day. Everyone's fine."
+  ]
+ },
+ "debrief": {
+  "great": "An outstanding run.",
+  "success": "The job's done.",
+  "partial": "Partly done.",
+  "failure": "It didn't work out.",
+  "disaster": "It went badly wrong."
+ },
+ "byType": {
+  "orbital_scan": {
+   "depart": {
+    "good": [
+     "The bridge has the scanners warming up. {crew} is on the board.",
+     "Scan array deployed. Clean signal."
+    ],
+    "bad": [
+     "The scan array stuck halfway out. {crew} coaxed it.",
+     "Calibration is fighting us this morning."
+    ]
+   },
+   "transit": {
+    "good": [
+     "First passes over {planet}. Data coming in thick.",
+     "Lining up the orbit. {crew} is humming."
+    ],
+    "bad": [
+     "Interference from the star. Re-running a pass.",
+     "Half the first pass is noise."
+    ]
+   },
+   "arrive": {
+    "good": [
+     "Full orbit around {planet}. Mapping the surface.",
+     "The {biome} below is clearer than expected."
+    ],
+    "bad": [
+     "Clouds over most of {planet}. Patience.",
+     "Sensors keep losing lock on {planet}."
+    ]
+   },
+   "work": {
+    "good": [
+     "Resource readings stacking up nicely.",
+     "{crew} flagged three spots worth a landing."
+    ],
+    "bad": [
+     "Readings disagree with each other.",
+     "Slow going: the data needs cleaning."
+    ]
+   },
+   "work2": {
+    "good": [
+     "Composition charts nearly done.",
+     "Good picture of {planet} now."
+    ],
+    "bad": [
+     "Still gaps in the map.",
+     "{crew} wants another day. We don't have it."
+    ]
+   },
+   "return": {
+    "good": [
+     "Wrapping up the scan. Filing the report.",
+     "Done. {crew} is proud of this one."
+    ],
+    "bad": [
+     "Wrapping up. It is what it is.",
+     "Done, more or less."
+    ]
+   }
+  }
+ }
+}

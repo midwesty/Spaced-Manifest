@@ -311,6 +311,12 @@ def steps(pg, name):
     if 'Outbound' not in pg.inner_text('main') and 'On site' not in pg.inner_text('main') and 'Returning' not in pg.inner_text('main'): errors.append(f'{name}: operations board shows no running mission')
     pg.screenshot(path=f'{SHOTS}/{name}_6b_ops.png', full_page=True)
     admin(pg, 'day')
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_timeout(100)
+    if pg.locator('[data-feed]').count() < 1: errors.append(f'{name}: no mission reports or debrief button')
+    else:
+        pg.locator('[data-feed]').first.click(); pg.wait_for_selector('.feed li')
+        if 'Debrief' not in pg.inner_text('.sheet') and pg.locator('.feed li').count() < 2: errors.append(f'{name}: mission feed empty')
+        pg.screenshot(path=f'{SHOTS}/{name}_6c_debrief.png', full_page=False); pg.keyboard.press('Escape')
     pg.click('[data-tab="log"]'); pg.wait_for_timeout(200)
     pg.screenshot(path=f'{SHOTS}/{name}_7_log.png'); no_overflow(pg, name, 'log')
     # speed buttons and a real-time tick

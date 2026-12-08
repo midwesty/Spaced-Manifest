@@ -16,6 +16,14 @@
 
 
 
+## v0.32.0 — mission reports (Dec 8, 2026)
+- **Teams report in** about seven times per mission: departure, transit, arrival, the work, an event, more work, heading home. Each report is tinted by tone (green going well, amber rough, blue something seen).
+- **The story matches the outcome:** the result is rolled at launch (decisions can still change the odds), and reports lean the way it will end. A few bumps still turn up on runs that go fine.
+- **Real details:** the pilot (or CAM flying remotely), the lead and the specialist by name, the planet and its world type, creatures actually known there, ore on mining runs. Orbital scans have their own lines. Decisions show as "Holding for orders".
+- **Operations board:** each running mission shows its latest line and a 📻 Reports button, with a "new" badge.
+- **Recent missions** have a **Debrief** button: the result, what came back, each person (fine, hurt or didn't come back), exposure taken, odds at launch and days out, plus the full report log.
+- Data: data/mission_feed.json (lines per phase, good and rough, plus events by world type).
+
 ## v0.31.0 — crime, the brig and authority: the Humanaquarium port, part 3 (Dec 8, 2026)
 - **Crime** (switch: crime), the Humanaquarium idea scaled to a ship: pressure (low morale, grudges, impulse, vice, unkindness) against restraint (security on patrol, a harsh captain's reputation, a recent punishment).
   - Crimes: stealing from the stores (small, and never from a nearly empty store), running an illegal still, smashing up a room, attacking or harassing someone they hold a grudge against.

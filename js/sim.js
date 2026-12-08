@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.31.0';
+const VERSION = '0.32.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -21,7 +21,7 @@ const r1 = v => Math.round(v * 10) / 10;
 
 function setData(d) {
   D = d;
-  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.st = d.stations || null; if (D.st) { D.st._of = {}; for (const r in D.st.stations) for (const k of [D.st.stations[r].crew].concat(D.st.stations[r].specialists)) D.st._of[k] = r; } D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
+  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.st = d.stations || null; D.feed = d.missionFeed || null; if (D.st) { D.st._of = {}; for (const r in D.st.stations) for (const k of [D.st.stations[r].crew].concat(D.st.stations[r].specialists)) D.st._of[k] = r; } D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
   D.through = {};
   for (const t in d.hullParts.throughHull) { if (t[0] === '_') continue; const th = d.hullParts.throughHull[t]; D.through[t] = th; D.part[th.id] = { id: th.id, label: th.label, shape: th.shape, faces: [], cost: {}, mass: 0, drag: 1, power: 0, stats: {}, note: 'Part of the ' + D.room[t].label + '. It moves with the room.', through: t }; }
   D.craft = d.craft; D.ccls = idx(d.craft.classes); D.cmod = idx(d.craft.modules); D.ctpl = idx(d.craft.templates);
@@ -1913,7 +1913,7 @@ function launch(type, team, prep) {
   const mx = missionExposure(type, prep);
   for (const id of team) { const p = P(id); p.state = 'mission'; p.prevDuty = p.duty; p.duty = null; }
   const days = missionDays(type, prep);
-  const m = { uid: S.uid++, type, team: team.slice(), prep, odds: o.odds, exposure: mx, start: S.t, end: S.t + Math.round(days * DAY), done: false, yieldMul: 1, leadBonus: 0, sys: S.map ? S.map.here : null };
+  const m = { uid: S.uid++, roll: rand() * 100, feed: [], fi: 0, type, team: team.slice(), prep, odds: o.odds, exposure: mx, start: S.t, end: S.t + Math.round(days * DAY), done: false, yieldMul: 1, leadBonus: 0, sys: S.map ? S.map.here : null };
   if (md.decision && rand() < md.decision) { const ev = D.mrules.decisions[Math.floor(rand() * D.mrules.decisions.length)]; m.event = ev.id; m.decideAt = S.t + Math.round((m.end - S.t) * 0.5); }
   const cr = md.craft && S.fleet.find(c => c.id === prep.craft); if (cr) { cr.status = 'away'; m.craft = cr.id; }
   S.missions.push(m);
@@ -1939,11 +1939,35 @@ function decide(uid, optId) {
   m.waiting = false; m.choice = o.id;
   log(D.mission[m.type].label + ': ' + o.label.toLowerCase() + '.', 'info'); return '';
 }
+/* ---------- mission reports (v0.32): the team reports in as they go; the tone follows how it will end ---------- */
+function feedFill(m, t) {
+  const ro = rolesOf(m.prep), nm = id => id === 'cam' ? 'CAM (remote)' : P(id) ? P(id).name.first : 'someone', crew = m.team.map(P).filter(Boolean);
+  const pl = m.prep && m.prep.target && (planetById(m.prep.target) || (speciesById(m.prep.target) && planetById(speciesById(m.prep.target).planet)));
+  const sps = pl && pl.scan >= 2 ? faunaOf(pl).filter(x => x.known >= 1) : [], c = m.craft && S.fleet.find(x => x.id === m.craft);
+  const any = () => crew.length ? crew[Math.floor(rand() * crew.length)].name.first : 'the team';
+  return t.replace(/\{pilot\}/g, ro.pilot ? nm(ro.pilot) : 'CAM (remote)').replace(/\{lead\}/g, ro.lead ? nm(ro.lead) : any()).replace(/\{spec\}/g, ro.spec ? nm(ro.spec) : any()).replace(/\{crew\}/g, any())
+    .replace(/\{planet\}/g, pl ? pl.name : 'the site').replace(/\{biome\}/g, pl ? D.biome[pl.biome].label.toLowerCase() : 'open space').replace(/\{craft\}/g, c ? 'The ' + c.name : 'The craft')
+    .replace(/\{species\}/g, sps.length ? sps[Math.floor(rand() * sps.length)].name : 'creature').replace(/\{system\}/g, S.map ? here().name : 'the');
+}
+function feedStep(m) {
+  const F = D.feed; if (!F || !m.feed) return; const k = (S.t - m.start) / Math.max(1, m.end - m.start);
+  while ((m.fi || 0) < F.steps.length && k >= F.steps[m.fi || 0]) {
+    const ph = F.phases[m.fi || 0]; m.fi = (m.fi || 0) + 1;
+    const good = m.roll != null ? m.roll <= m.odds + (rand() - 0.5) * 20 : rand() < m.odds / 100;
+    let t;
+    if (ph === 'event' && !(m.type === 'orbital_scan')) { const pl = m.prep && m.prep.target && (planetById(m.prep.target) || (speciesById(m.prep.target) && planetById(speciesById(m.prep.target).planet))); const E = F.events, pool = [];
+      if (pl && pl.scan >= 2 && faunaOf(pl).some(x => x.known >= 1)) pool.push(...E.species); if (pl && E.biome[pl.biome]) pool.push(E.biome[pl.biome]); if (/mining|ice|salvage/.test(m.type)) pool.push(...E.ore); pool.push(...E.generic);
+      t = pool[Math.floor(rand() * pool.length)]; }
+    else { const B = (F.byType && F.byType[m.type] && F.byType[m.type][ph]) || F.lines[ph], L = B[good ? 'good' : 'bad']; t = L[Math.floor(rand() * L.length)]; }
+    m.feed.push({ t: S.t, text: feedFill(m, t), tone: ph === 'event' ? 'event' : good ? 'good' : 'bad' }); m.news = true;
+  }
+}
 function missionStep(step) {
   for (const m of S.missions) {
     if (m.done) continue;
     if (m.waiting) { if (S.offlineRun) { const ev = D.mrules.decisions.find(e => e.id === m.event); decide(m.uid, (ev.options.find(o => o.safe) || ev.options[0]).id); log('The steward chose the safe option for you.', 'cam'); } else { m.end += step; continue; } }
-    if (m.decideAt && !m.choice && !m.waiting && S.t >= m.decideAt) { m.waiting = true; const ev = D.mrules.decisions.find(e => e.id === m.event); log('Decision needed on the ' + D.mission[m.type].label.toLowerCase() + ': ' + ev.about + ' (Space → Missions)', 'bad'); continue; }
+    if (m.decideAt && !m.choice && !m.waiting && S.t >= m.decideAt) { m.waiting = true; const ev = D.mrules.decisions.find(e => e.id === m.event); if (m.feed) { m.feed.push({ t: S.t, text: 'Holding for orders: ' + ev.about, tone: 'event' }); m.news = true; } log('Decision needed on the ' + D.mission[m.type].label.toLowerCase() + ': ' + ev.about + ' (Space → Missions)', 'bad'); continue; }
+    if (!m.waiting) feedStep(m);
     if (S.t >= m.end) resolveMission(m);
   }
 }
@@ -1971,7 +1995,7 @@ function pickActing() {
 }
 function resolveMission(m) {
   const def = D.mission[m.type], md = MISSION_DEFS[m.type] || {};
-  const r = rand() * 100;
+  const r = m.roll != null ? m.roll : rand() * 100;
   let result = r <= m.odds * 0.25 ? 'great' : r <= m.odds ? 'success' : r <= m.odds + (100 - m.odds) * 0.5 ? 'partial' : 'failure';
   let disaster = result === 'failure' && rand() < 0.3;
   const spY = specFor(m.type), roY = rolesOf(m.prep), yB = spY && spY.yieldPer && roY.spec && m.team.includes(roY.spec) ? 1 + Math.min(0.3, spY.yieldPer * roleEff(spY.id, roY.spec)) : 1;
@@ -2019,6 +2043,8 @@ function resolveMission(m) {
   }
   { const c = m.craft && S.fleet.find(q => q.id === m.craft); if (c) c.status = 'docked'; }
   m.done = true; m.result = disaster ? 'disaster' : result; m.got = got.slice();
+  if (m.feed) { const words = D.feed ? D.feed.debrief : {}; m.debrief = { result: m.result, text: (words[m.result] || '') + note, got: got.slice(), team: m.team.map(id => ({ id, name: P(id) ? fullName(P(id)) : '?', state: P(id) ? P(id).state : 'dead', health: P(id) ? Math.round(P(id).health) : 0 })), exposure: m.exposure ? Object.assign({}, m.exposure) : null, odds: m.odds, days: Math.round((S.t - m.start) / DAY * 10) / 10 };
+    m.feed.push({ t: S.t, text: 'Back aboard. ' + (words[m.result] || '') + (got.length ? ' Brought back: ' + got.join(', ') + '.' : '') + note, tone: /great|success/.test(m.result) ? 'good' : 'bad' }); m.news = true; }
   S.stats.missions++;
   const words = { great: 'A great haul.', success: 'Success.', partial: 'Partial success.', failure: 'They came back empty-handed.' };
   say('missionBack', { mission: def.label, result: (disaster ? 'Disaster.' : words[result]) + (got.length ? ' ' + got.join(', ') + '.' : '') + note });
@@ -2349,7 +2375,7 @@ const api = {
   VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
-  rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
+  feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SIM = api;

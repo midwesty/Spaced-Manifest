@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); return s; }
@@ -1056,6 +1056,18 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const t0 = SIM.S.trust; ok(SIM.camHand(a.id, 'spoil') === '' && SIM.S.trust < t0, "CAM's hidden hand costs trust");
   ok(/sandbox/.test(SIM.sandbox(a.id, 'lightning')), 'raw god powers need the sandbox switch');
   SIM.S.cfg.switches.sandbox = true; const h0 = a.health; ok(SIM.sandbox(a.id, 'lightning') === '' && a.health < h0, 'with it on, lightning strikes');
+}
+// ---- 37. v0.32: mission reports ----
+{
+  const SIM = freshSim(); SIM.newGame(31); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  for (const p of SIM.sleepers().slice(0, 2)) { SIM.S.people[p.id].state = 'active'; SIM.S.people[p.id].reviveLeft = 0; }
+  const crew = SIM.working().filter(p => !p.isCaptain).slice(0, 1).map(p => p.id), tg = SIM.missionTargets('orbital_scan')[0];
+  ok(SIM.launch('orbital_scan', crew, { target: tg.id }) === '', 'an orbital scan goes out');
+  const m = SIM.S.missions[SIM.S.missions.length - 1];
+  for (let i = 0; i < 40 && !m.done; i++) { SIM.advance(30); for (const x of SIM.S.missions) if (x.waiting) SIM.decide(x.uid, 'wait'); }
+  ok(m.feed.length >= 4 && m.feed.every(f => f.text && !/\{/.test(f.text)), 'the team reports in as it goes (' + m.feed.length + ' updates)');
+  ok(m.done && m.debrief && m.debrief.result === m.result && /Back aboard/.test(m.feed[m.feed.length - 1].text), 'and there is a debrief on return');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

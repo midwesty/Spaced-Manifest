@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
 window.UI_DEBUG = UI;
@@ -1061,6 +1061,22 @@ function noTargetWhy(t) {
   return 'nothing left to do here';
 }
 function realMin(gameMin) { return Math.max(1, Math.round(gameMin / SIM.DAY * PACE() / (UI.speed || 1))); }
+function openFeed(uid) {
+  const x = S.missions.find(q => q.uid === uid); if (!x) return; x.news = false; renderAll(true);
+  const def = D.missions.find(d => d.id === x.type), pl = x.prep && x.prep.target && SIM.planetById(x.prep.target), ro = (x.prep && x.prep.roles) || {}, sp = SIM.specFor(x.type);
+  const when = t => 'Day ' + (Math.floor(t / SIM.DAY) + 1) + ' ' + String(Math.floor(t % SIM.DAY / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+  const role = id => id === ro.pilot ? ' (pilot)' : id === ro.lead ? ' (lead)' : id === ro.spec && sp ? ' (' + sp.label.toLowerCase() + ')' : '';
+  const db = x.debrief;
+  openSheet(`<h2 style="margin:0">${esc(def.label)}${pl ? ' · ' + esc(pl.name) : ''}</h2>
+   <p class="muted" style="margin:2px 0 6px">${x.done ? 'Back' : esc(SIM.missionPhase(x))} · team: ${x.team.map(id => S.people[id] ? esc(nameFor(S.people[id])) + role(id) : '').join(', ')}${ro.pilot === 'cam' ? ' · CAM flying remotely' : ''}</p>
+   ${!x.done ? bar(Math.min(100, (S.t - x.start) / (x.end - x.start) * 100), 'Progress') : ''}
+   ${db ? `<section class="card" style="border-color:${/great|success/.test(db.result) ? '#4fae6a' : '#d9762a'}"><h3 style="margin:0 0 4px">Debrief: ${esc(db.result)}</h3><p style="margin:0 0 4px">${esc(db.text)}</p>
+     ${db.got.length ? `<p style="margin:2px 0"><strong>Brought back:</strong> ${esc(db.got.join(', '))}</p>` : '<p class="muted" style="margin:2px 0">Nothing brought back.</p>'}
+     <ul class="plain">${db.team.map(t => `<li><span>${esc(t.name)}${role(t.id)}</span><span class="${t.state === 'dead' ? 'bad' : t.health < 50 ? 'warn' : 'ok'}">${t.state === 'dead' ? 'did not come back' : t.health < 50 ? 'hurt (' + t.health + '%)' : 'fine'}</span></li>`).join('')}</ul>
+     ${db.exposure && db.exposure.per ? `<p class="warn" style="font-size:.85rem;margin:2px 0">Exposure: about ${db.exposure.per} points to each person (${esc((D.exposures.types.find(t => t.id === db.exposure.type) || {}).name || db.exposure.type)}).</p>` : ''}
+     <p class="muted" style="font-size:.8rem;margin:2px 0 0">Odds at launch ${db.odds}% · ${db.days} days out</p></section>` : ''}
+   <h3 style="margin:10px 0 4px">Reports</h3><ol class="feed" aria-live="polite">${(x.feed || []).map(f => `<li class="f-${f.tone}"><span class="muted" style="font-size:.78rem">${when(f.t)}</span><br>${esc(f.text)}</li>`).join('') || '<li class="muted">No word yet.</li>'}</ol>`);
+}
 function opsRow(x) {
   const def = D.missions.find(d => d.id === x.type), ph = SIM.missionPhase(x), pct = Math.min(100, (S.t - x.start) / (x.end - x.start) * 100), pl = x.prep && x.prep.target && SIM.planetById(x.prep.target);
   const cr = x.craft && S.fleet.find(c => c.id === x.craft), left = Math.max(0, x.end - S.t);
@@ -1069,6 +1085,7 @@ function opsRow(x) {
   if (ph === 'waiting') { const ev = D.missionRules.decisions.find(e => e.id === x.event);
     html += `<p style="margin:6px 0">${esc(ev.about)}</p><div class="row">${ev.options.map(o => `<button class="btn small${o.safe ? '' : ' primary'}" data-dec="${x.uid}:${o.id}">${esc(o.label)}${o.safe ? ' (safer)' : ''}</button>`).join('')}</div><p class="muted" style="font-size:.8rem;margin:4px 0 0">No rush: the team holds until you choose. If you're away, the steward picks the safer option.</p>`; }
   else html += `<span class="muted" style="font-size:.8rem">Back in about ${Math.ceil(left / 60)} game hours (about ${realMin(left)} min at ${UI.speed}×)</span>`;
+  if (x.feed && x.feed.length) html += `<div style="margin-top:4px"><span class="muted" style="font-size:.85rem">Latest: ${esc(x.feed[x.feed.length - 1].text)}</span> <button class="btn small" data-feed="${x.uid}">📻 Reports (${x.feed.length})${x.news ? ' <span class="badge">new</span>' : ''}</button></div>`;
   return html + '</div>';
 }
 function viewMissions(m) {
@@ -1111,9 +1128,10 @@ function viewMissions(m) {
     ${sel.team.includes(S.captain) ? '<p class="warn" style="font-size:.9rem">The captain is going. Leading from the front earns experience, but they can be hurt or killed. ' + (S.heir ? esc(nameFor(S.people[S.heir])) + ' (heir) will have the bridge.' : 'Name an heir first, or CAM will choose who holds the bridge.') + '</p>' : ''}
     <button class="btn primary" id="mgo"${why ? ' aria-disabled="true"' : ''}>Launch</button> <span class="muted" style="font-size:.85rem">${esc(why)}</span>
    </section>
-   ${recent.length ? `<section class="card"><h3>Recent</h3>${recent.map(x => `<div style="margin:4px 0">${esc(D.missions.find(d => d.id === x.type).label)}: <strong class="${x.result === 'disaster' || x.result === 'failure' ? 'bad' : 'ok'}">${x.result}</strong>${x.got && x.got.length ? '<br><span class="muted" style="font-size:.85rem">' + esc(x.got.join('; ')) + '</span>' : ''}</div>`).join('')}</section>` : ''}`;
+   ${recent.length ? `<section class="card"><h3>Recent</h3>${recent.map(x => `<div style="margin:4px 0">${esc(D.missions.find(d => d.id === x.type).label)}: <strong class="${x.result === 'disaster' || x.result === 'failure' ? 'bad' : 'ok'}">${x.result}</strong>${x.debrief ? ` <button class="btn small" data-feed="${x.uid}">Debrief${x.news ? ' <span class="badge">new</span>' : ''}</button>` : ''}${x.got && x.got.length ? '<br><span class="muted" style="font-size:.85rem">' + esc(x.got.join('; ')) + '</span>' : ''}</div>`).join('')}</section>` : ''}`;
   m.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { sel.type = b.dataset.mt; renderMain(); });
   m.querySelectorAll('[data-tm]').forEach(c => c.onchange = () => { const id = c.dataset.tm; sel.team = c.checked ? [...sel.team, id] : sel.team.filter(x => x !== id); renderMain(); focusSel(`[data-tm="${id}"]`); });
+  m.querySelectorAll('[data-feed]').forEach(b => b.onclick = () => openFeed(+b.dataset.feed));
   m.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { const [u, o] = b.dataset.dec.split(':'); const e = SIM.decide(+u, o); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
   m.querySelectorAll('[data-lead]').forEach(b => b.onclick = () => { sel.type = 'investigate_lead'; sel.target = b.dataset.lead; renderMain(); focusSel('[data-mt="investigate_lead"]'); });
   m.querySelectorAll('[data-mapp]').forEach(r => r.onchange = () => { sel.approach = r.dataset.mapp; renderMain(); focusSel(`[data-mapp="${sel.approach}"]`); });

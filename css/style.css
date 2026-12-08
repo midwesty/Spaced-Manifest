@@ -210,3 +210,4 @@ ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: 4px
 .drole { display: inline-block; font-size: .72rem; padding: 1px 6px; border-radius: 8px; border: 1px solid var(--line); margin: 2px 0; width: fit-content; }
 .drole-crew { border-color: #4fc2b2; color: #8fe0d4; } .drole-spec { border-color: #f0b44c; color: #f0c77c; } .drole-post { border-color: #b48cf0; color: #cdb4f5; } .drole-any { color: var(--muted); }
 .meter { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: .85rem; } .meter .bar { flex: 1; }
+.feed { list-style: none; padding: 0; margin: 0; } .feed li { padding: 6px 8px; border-left: 3px solid var(--line); margin: 4px 0; font-size: .9rem; } .feed li.f-good { border-left-color: #4fae6a; } .feed li.f-bad { border-left-color: #d9762a; } .feed li.f-event { border-left-color: #4fa8d8; }
