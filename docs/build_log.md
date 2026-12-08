@@ -16,6 +16,22 @@
 
 
 
+## v0.35.0 — living together (Dec 8, 2026)
+- **Each people has jobs it does best** (data: peoples.json → crew.bestAt): their output counts extra (×1.2 to ×1.6), shown on their panel and in their duty fits.
+  - Thallin: crops, the arboretum, the scrubbers ("plants answer to them")
+  - Cindrak: ore refining, the reactor, gunner pods, fabrication
+  - Lumari: comms watch, helm watch, fish tanks, signal decoding
+  - Poignant: hull walks, craft maintenance, flight drills
+- **Frictions, rare and fixable** (Mat's guardrail): only between peoples that rub each other the wrong way (Cindrak–Thallin, Cindrak–Lumari).
+  - Arguments between them are more likely.
+  - Sharing a shift costs a little morale. Different shifts, a counselor or a commons host fixes it.
+  - Everyone else mixes freely. The Peoples page names each people's friction.
+- **One crew:** the first friendship across two peoples is announced, and while any such friendship exists, everyone gets a small morale lift.
+- **Envoys:** send an alien crew member home as our envoy (their panel, in their system).
+  - Their people warm to us (+15).
+  - Dealings (gifts, trade, sharing tech) work from anywhere, and trade terms are 25% better.
+  - Bring them home from the Peoples page when you're back in their system.
+
 ## v0.34.1 — map panning, names everywhere, injuries (Dec 8, 2026)
 - **Moving the map:** System and Cluster views can now be moved, not just turned and zoomed. Two fingers slide the view (right-drag or shift-drag on a computer). New on-screen ＋ / － / ◎ recenter buttons.
 - **Every name is a link:** names in the Captain's log, CAM's bar, mission reports, debriefs, the operations board, managers' changes and a person's story all open that person's file.

@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.34.1';
+const VERSION = '0.35.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -957,7 +957,8 @@ function mutateHerd(herdId, type) {
   const after = herdMut(h), d = baseDef(h);
   log('The ' + d.label + ' herd was exposed to ' + D.exp.type[type].name.toLowerCase() + ' in the mutation lab' + (after && (!before || after.tier !== before.tier || after.type !== before.type) ? ': tier ' + after.tier + ' changes show (hardier, more productive, new colors).' : '. No visible change yet.'), 'info'); return '';
 }
-function out0(duty) { return working().filter(p => p.duty === duty && !p.injured).reduce((a, p) => a + effSkill(p, D.duty[duty].skill), 0); }
+function bestAt(p, duty) { const C = isAlien(p) && D.ppl[p.species].crew; return C && C.bestAt && C.bestAt[duty] || 1; }   // each people has jobs it does better than anyone (v0.35)
+function out0(duty) { return working().filter(p => p.duty === duty && !p.injured).reduce((a, p) => a + effSkill(p, D.duty[duty].skill) * bestAt(p, duty), 0); }
 function relation(a, b) { const A = baseDef(a), B = baseDef(b); if (A.family && A.family === B.family) return 'family'; if (A.cls && A.cls === B.cls) return 'class'; return 'none'; }
 function canCross(aId, bId) {
   const a = S.herds.find(q => q.id === aId), b = S.herds.find(q => q.id === bId);
@@ -1100,6 +1101,7 @@ function peopleHere(pid) { const st = S.peoples[pid]; if (!st || S.map.trip) ret
 function canDeal(pid, act) {
   const st = S.peoples[pid]; if (!st) return 'Unknown people.';
   if (st.contact < 3) return 'We cannot really talk with them yet.';
+  if (st.ambassador && P(st.ambassador)) return '';   // our envoy handles it from anywhere
   if (!peopleHere(pid)) return 'They are not in this system.';
   if (!S.fleet.some(c => craftReady(c) === '') && !D.ppl[pid].fleet) return 'Needs a ready craft to carry the envoys down.';
   if (act === 'share_tech') { if (D.ppl[pid].tech >= 3) return 'They are already ahead of us there.'; if (st.techUntil) return 'They are still taking in what we gave.'; return afford(D.pp.actions.share_tech.cost); }
@@ -1112,7 +1114,7 @@ function trade(pid, giveKey) {
   const P0 = D.ppl[pid], st = S.peoples[pid], A = D.pp.actions.trade; if (!P0.wants.includes(giveKey)) return 'They do not want that.';
   if ((S.res[giveKey] || 0) < A.give) return 'Not enough ' + giveKey + '.';
   if (st.attitude <= -40) return 'They will not trade with us.';
-  S.res[giveKey] -= A.give; const m = st.attitude >= 45 ? 1.4 : st.attitude >= 15 ? 1.1 : 0.8, got = [];
+  S.res[giveKey] -= A.give; const m = (st.attitude >= 45 ? 1.4 : st.attitude >= 15 ? 1.1 : 0.8) * (st.ambassador && PC() ? PC().ambassador.tradeMul : 1), got = [];
   for (const k in P0.trades) { const v = Math.round(P0.trades[k] * 4 * m); S.res[k] = (S.res[k] || 0) + v; got.push('+' + v + ' ' + k); }
   st.attitude = clamp(st.attitude + A.att, -100, 100); log('Traded ' + A.give + ' ' + giveKey + ' with ' + P0.name + ': ' + got.join(', ') + '.', 'good'); return '';
 }
@@ -1272,7 +1274,9 @@ const INTER = [
 ];
 const SOCIAL_ROOMS = new Set(['mess_hall', 'lounge', 'commons', 'rec_deck', 'gym', 'theater', 'arboretum', 'observation', 'galley', 'chapel', 'swap_meet', 'schoolroom', 'studio']);
 function interact(a, b, room) {
-  const calm = STX() ? 1 / (1 + EF('security_patrol').calm * out0('security_patrol') + EF('guard_brig').calm * out0('guard_brig')) : 1;
+  const fr = feud(a, b), FR = PC() && PC().frictions;
+  const calm0 = STX() ? 1 / (1 + EF('security_patrol').calm * out0('security_patrol') + EF('guard_brig').calm * out0('guard_brig')) : 1;
+  const calm = calm0 * (fr ? FR.argueMul : 1);
   const r = relOf(a, b), ws = INTER.map(x => Math.max(0, x.w(a, b, r)) * (x.fx[0] < -5 ? calm : 1)), tot = ws.reduce((x, y) => x + y, 0); let k = rand() * tot, I = INTER[0];
   for (let i = 0; i < INTER.length; i++) { k -= ws[i]; if (k <= 0) { I = INTER[i]; break; } }
   const r2 = relOf(b, a), before = relWord(r), before2 = relWord(r2), L = D.life.social;
@@ -1283,6 +1287,7 @@ function interact(a, b, room) {
   if (I.t) { const lb = room ? D.room[room.type].label.toLowerCase() : 'ship', where = (/^(bridge|rec deck|observation|hangar)/.test(lb) ? 'on the ' : 'in the ') + lb; plog(a, cap1(I.t) + ' ' + fullName(b) + ' ' + where + '.'); plog(b, fullName(a) + ' ' + I.t + ' them ' + where + '.');
     if (rand() < 0.35) story(fullName(a) + ' ' + I.t + ' ' + fullName(b) + ' ' + where + '.', [a.id, b.id], I.fx[0] < 0 ? 'tension' : 'warm'); }
   const after = relWord(r);
+  if (after !== before && /friend/.test(after) && peopleOf(a) !== peopleOf(b) && !S.flags['oneCrew_' + [peopleOf(a), peopleOf(b)].sort().join('_')]) { S.flags['oneCrew_' + [peopleOf(a), peopleOf(b)].sort().join('_')] = true; const t = 'A first: ' + fullName(a) + ' and ' + fullName(b) + ' are friends across peoples. The crew noticed.'; story(t, [a.id, b.id], 'warm'); log(t, 'good'); }
   if (after !== before && ['friend', 'close friend', 'rival', 'enemy'].includes(after)) {
     const msg = after === 'friend' ? fullName(a) + ' and ' + fullName(b) + ' have become friends.' : after === 'close friend' ? fullName(a) + ' and ' + fullName(b) + ' are close now. They save each other a seat.' : after === 'rival' ? fullName(a) + ' can’t stand ' + fullName(b) + '. It’s becoming a thing.' : fullName(a) + ' and ' + fullName(b) + ' are enemies now.';
     story(msg, [a.id, b.id], after.includes('friend') ? 'warm' : 'tension'); log(msg, 'life'); plog(a, msg);
@@ -1678,6 +1683,10 @@ function recruit(pid) {
   if (aliensOf(pid).length === 1) log('CAM: The first of ' + P0.name + ' to live among us. The crew will need time. So will ' + (P0.family === 'human' ? 'they' : 'it') + '.', 'cam');
   return '';
 }
+function canAmbassador(id) { const p = P(id); if (!p || !isAlien(p) || p.state !== 'active') return 'Only crew from another people, aboard and well.'; const st = S.peoples[p.species]; if (st.ambassador) return 'They already have an envoy of ours: ' + (P(st.ambassador) ? fullName(P(st.ambassador)) : 'someone') + '.'; if (!peopleHere(p.species)) return 'We have to be in their system to send them home.'; return ''; }
+function sendAmbassador(id) { const why = canAmbassador(id); if (why) return why; const p = P(id), st = S.peoples[p.species], A = PC().ambassador; p.state = 'ambassador'; p.duty = null; st.ambassador = id; st.attitude = clamp(st.attitude + A.attitude, -100, 100);
+  log(fullName(p) + ' went home as our envoy to ' + D.ppl[p.species].name + '. We can deal with them from anywhere now, on better terms.', 'good'); story(fullName(p) + ' left the Gale to speak for us among ' + D.ppl[p.species].name + '.', [p.id], 'warm'); return ''; }
+function recallAmbassador(pid) { const st = S.peoples[pid]; if (!st || !st.ambassador) return 'No envoy there.'; if (!peopleHere(pid)) return 'We have to be in their system to bring them back.'; const p = P(st.ambassador); if (p) { p.state = 'active'; lifeInit(p); } st.ambassador = null; log(fullName(p) + ' came back aboard.', 'info'); return ''; }
 function declineOffer(pid) { const st = S.peoples[pid]; if (!st || !st.offer) return 'Nothing to decline.'; log('We turned down ' + fullName(st.offer.person) + ' of ' + D.ppl[pid].name + ', kindly.', 'info'); st.offer = null; return ''; }
 function homeCap(pid) {
   const lives = D.ppl[pid].crew.lives; if (!lives.length) return Infinity;
@@ -1690,7 +1699,15 @@ function unease() {   // human crew get used to each people aboard: uneasy at fi
   for (const pid in S.peoples) { if (!aliensOf(pid).some(p => p.state !== 'asleep')) continue; const f = Math.min(1, (day - (S.peoples[pid].aboardSince || day)) / U.days); m += U.start + (U.after - U.start) * f; }
   return m;
 }
-function crewMood(p) { if (!PC()) return 0; if (isAlien(p)) return hasHome(p) ? 0 : PC().noHome.morale; return unease(); }
+const peopleOf = p => (isAlien(p) ? p.species : 'human');
+function feud(a, b) { const F = PC() && PC().frictions; if (!F) return false; const x = peopleOf(a), y = peopleOf(b); return x !== y && F.pairs.some(([m, n]) => (m === x && n === y) || (m === y && n === x)); }
+function oneCrew() { return S.order.map(P).some(p => p && p.state === 'active' && Object.keys(p.rel || {}).some(id => { const q = P(id); return q && q.state === 'active' && peopleOf(q) !== peopleOf(p) && /friend/.test(relWord(p.rel[id])); })); }
+function frictionMood(p) {   // living beside a people yours can't stand, on the same shift, wears on you
+  const F = PC() && PC().frictions; if (!F || p.state !== 'active') return 0;
+  const near = working().filter(q => q !== p && q.shift === p.shift && feud(p, q)); if (!near.length) return 0;
+  const calmers = out0('counsel_crew') + out0('commons_host'); return Math.min(0, F.moodPerDay * Math.min(3, near.length) + calmers);
+}
+function crewMood(p) { if (!PC()) return 0; const base = isAlien(p) ? (hasHome(p) ? 0 : PC().noHome.morale) : unease(); return base + frictionMood(p) + (PC().oneCrew && S.flags.oneCrewCache ? PC().oneCrew.morale : 0); }
 function canFreeze(id) {
   const p = P(id); if (!p || p.state !== 'active') return 'Only someone awake and aboard.';
   if (p.isCaptain) return 'The captain stays awake.';
@@ -1704,7 +1721,7 @@ function freeze(id) {
   log(fullName(p) + ' went back into cryo. They can be woken again like any sleeper.', 'info'); return '';
 }
 function crewDay() {
-  if (!PC()) return; const C = PC(), day = Math.floor(S.t / DAY);
+  if (!PC()) return; const C = PC(), day = Math.floor(S.t / DAY); S.flags.oneCrewCache = oneCrew();
   for (const pid in S.peoples) { const st = S.peoples[pid], P0 = D.ppl[pid]; if (!P0.crew) continue;
     if (st.offer && day >= st.offer.until) { log(fullName(st.offer.person) + ' of ' + P0.name + ' stopped waiting for us.', 'info'); st.offer = null; }
     if (!st.offer && st.contact >= 3 && st.attitude >= C.minAttitude && day >= (st.nextOffer || 0) && aliensOf(pid).length < C.maxPerPeople) {
@@ -2142,9 +2159,9 @@ function shiftOutput(dutyId) {
   const d = D.duty[dutyId];
   if (STX()) { if (STX().aliases[dutyId]) return 0; const room = STX()._of[dutyId], stn = room && STX().stations[room];
     if (stn && stn.crew === dutyId) { const ds = stationDuties(room), n = slots(room);
-      const ws = working().filter(p => ds.includes(p.duty) && !p.injured).map(p => Math.max(...stn.skills.map(k => effSkill(p, k)), effSkill(p, D.duty[p.duty].skill))).sort((a, b) => b - a);
+      const ws = working().filter(p => ds.includes(p.duty) && !p.injured).map(p => Math.max(...stn.skills.map(k => effSkill(p, k)), effSkill(p, D.duty[p.duty].skill)) * bestAt(p, p.duty)).sort((a, b) => b - a);
       return ws.reduce((a, e, i) => a + (i < n ? e : e * 0.25), 0); } }
-  const ws = working().filter(p => p.duty === dutyId && !p.injured).map(p => effSkill(p, d.skill)).sort((a, b) => b - a);
+  const ws = working().filter(p => p.duty === dutyId && !p.injured).map(p => effSkill(p, d.skill) * bestAt(p, dutyId)).sort((a, b) => b - a);
   if (d.room === 'anywhere') return ws.reduce((a, b) => a + b, 0);
   const n = slots(d.room);
   return ws.reduce((a, e, i) => a + (i < n ? e : e * 0.25), 0);
@@ -2412,7 +2429,7 @@ const api = {
   VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
-  orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
+  bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SIM = api;

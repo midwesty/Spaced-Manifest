@@ -1086,5 +1086,24 @@ SIM.advance(1440 * 2); sane(SIM.S);
   for (let i = 0; i < 60 && a.injured; i++) SIM.advance(SIM.DAY);
   ok(!a.injured && a.duty === 'construct', 'they heal and go back to their duty');
 }
+// ---- 39. v0.35: living together ----
+{
+  const SIM = freshSim(); SIM.newGame(41); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const PP = SIM.S.peoples, wid = PP.lumari.worlds[0], sys = SIM.S.map.systems.find(x => x.planets.some(p => p.id === wid)); SIM.S.map.here = sys.id;
+  for (const pid of ['lumari', 'cindrak']) { PP[pid].contact = 3; PP[pid].attitude = 50; PP[pid].nextOffer = 0; PP[pid].offer = null; }
+  SIM.advance(SIM.DAY);
+  SIM.S.res.metals = 3000; SIM.S.res.parts = 900; for (const [x, y] of [[22, 8], [22, 9]]) SIM.setCorridor(x, y, true, 0);
+  { const dk = SIM.S.decks[0], W = dk.w; let ny = 99; for (let y = 0; y < dk.h; y++) if (dk.hull[y * W + 22]) { ny = y; break; } SIM.placeThrough('docking_bay', 0, 22, ny, 'n'); }
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); SIM.buildCraft('courier'); SIM.S.fleet.forEach(c => { c.built = true; c.status = 'docked'; c.cond = 100; });
+  for (let y = 11; y <= 13; y++) for (let x = 6; x < 26; x++) if (!SIM.canBuild('quarters', x, y)) SIM.build('quarters', x, y); SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  ok(SIM.recruit('lumari') === '', 'a Lumari joins: ' + SIM.canRecruit('lumari'));
+  const L = SIM.aliensOf('lumari')[0];
+  ok(SIM.bestAt(L, 'comms_watch') > 1 && SIM.bestAt(L, 'cook_meals') === 1, 'each people has jobs it does best');
+  const fake = { species: 'cindrak', id: 'zz' }; ok(SIM.feud(L, fake), 'Cindrak and Lumari rub each other the wrong way');
+  ok(SIM.sendAmbassador(L.id) === '' && L.state === 'ambassador' && PP.lumari.ambassador === L.id, 'a Lumari goes home as our envoy');
+  SIM.S.map.here = SIM.S.map.systems.find(x => x.id !== sys.id && !x.planets.some(p => p.id === wid)).id;
+  ok(SIM.canDeal('lumari', 'trade') === '', 'and we can deal with them from anywhere');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

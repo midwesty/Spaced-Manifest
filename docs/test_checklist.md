@@ -150,3 +150,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] System view: slide around with two fingers; ＋/－/◎ buttons.
 - [ ] Tap names in the log, debriefs, reports and CAM's bar.
 - [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
+
+## Living together (v0.35)
+- [ ] An alien crew member's panel lists what they're best at; their duty tiles show higher fit for those jobs.
+- [ ] Cindrak and Lumari on the same shift: some arguments; move one to another shift.
+- [ ] Send someone home as envoy; trade with their people from another system.

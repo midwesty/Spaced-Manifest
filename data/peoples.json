@@ -79,7 +79,14 @@
      "of the Wet Season",
      "of Long Shade"
     ],
-    "note": "Drinks instead of eats, and breathes out more air than it takes in. Wilts without soil: a habitat, hydroponics or an arboretum."
+    "note": "Drinks instead of eats, and breathes out more air than it takes in. Wilts without soil: a habitat, hydroponics or an arboretum.",
+    "bestAt": {
+     "tend_crops": 1.5,
+     "groundskeeper": 1.6,
+     "crossbreed_crops": 1.5,
+     "scrubber_maint": 1.3
+    },
+    "bestWhy": "Plants answer to them."
    },
    "seesUs": "TODO (Mat): one sentence on how the Thallin see humans, for CAM to quote."
   },
@@ -161,7 +168,14 @@
      "Slag-Kin",
      "Ashfall"
     ],
-    "note": "Grinds metal into its diet. Needs heat: a habitat or a berth near the reactor."
+    "note": "Grinds metal into its diet. Needs heat: a habitat or a berth near the reactor.",
+    "bestAt": {
+     "refine_ore": 1.5,
+     "reactor_shift": 1.4,
+     "gun_crew": 1.4,
+     "fab_parts": 1.3
+    },
+    "bestWhy": "Heat and metal are home to them."
    },
    "seesUs": "TODO (Mat): one sentence on how the Cindrak see humans, for CAM to quote."
   },
@@ -244,7 +258,14 @@
      "Deepglow",
      "Coldwater"
     ],
-    "note": "Lives wet. Needs a habitat or the aquaculture tanks. Speaks in light, so it reads screens and signals fast."
+    "note": "Lives wet. Needs a habitat or the aquaculture tanks. Speaks in light, so it reads screens and signals fast.",
+    "bestAt": {
+     "comms_watch": 1.6,
+     "helm_watch": 1.4,
+     "fish_tanks": 1.5,
+     "decode_signal": 1.5
+    },
+    "bestWhy": "They read light and signals the way we read words."
    },
    "seesUs": "TODO (Mat): one sentence on how the Lumari see humans, for CAM to quote."
   },
@@ -325,7 +346,14 @@
      "zone": "all",
      "ep": 40
     },
-    "note": "Human, three centuries removed. Born in the void, changed by it, and not always trusted by our own crew."
+    "note": "Human, three centuries removed. Born in the void, changed by it, and not always trusted by our own crew.",
+    "bestAt": {
+     "hull_walk": 1.5,
+     "shuttle_maint": 1.3,
+     "flight_drills": 1.4,
+     "refine_ore": 1.2
+    },
+    "bestWhy": "Born to vacuum and salvage."
    },
    "seesUs": "TODO (Mat): one sentence on how the Poignant see humans, for CAM to quote."
   }
@@ -516,6 +544,30 @@
     "medicine": 1
    },
    "revivalDays": 1
+  },
+  "frictions": {
+   "_note": "Peoples that rub each other the wrong way aboard. Separate shifts or habitats calm it; a counselor or commons host helps.",
+   "pairs": [
+    [
+     "cindrak",
+     "thallin"
+    ],
+    [
+     "cindrak",
+     "lumari"
+    ]
+   ],
+   "argueMul": 2.5,
+   "moodPerDay": -2
+  },
+  "ambassador": {
+   "attitude": 15,
+   "tradeMul": 1.25,
+   "_note": "An alien crew member sent home as envoy: dealings work from anywhere; better terms."
+  },
+  "oneCrew": {
+   "morale": 2,
+   "_note": "At least one friendship across peoples aboard lifts everyone a little."
   }
  }
 }
