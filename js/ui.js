@@ -1230,7 +1230,7 @@ function viewMenu(m) {
     if (a === 'day') SIM.advance(SIM.DAY);
     if (a === 'week') SIM.advance(SIM.DAY * 7);
     if (a === 'wake' && S.suggestion) { const id = S.suggestion.id; S.res.food += 3; S.res.medicine += 3; SIM.wake(id); S.people[id].reviveLeft = 0; SIM.advance(SIM.DAY); }
-    if (a === 'build') S.rooms.forEach(r => { if (!r.built) r.progress = r.w * 6; }), SIM.advance(SIM.DAY);
+    if (a === 'build') { S.rooms.forEach(r => { if (!r.built) r.progress = SIM.buildNeed(r); if (r.up) r.upProg = SIM.upgradeNeed(r); }); S.fleet.forEach(c => { if (!c.built) c.progress = SIM.craftNeed(c); }); SIM.advance(SIM.DAY); }
     if (a === 'heal') SIM.awake().forEach(p => { p.health = 100; p.morale = 80; });
     renderTop(); renderCam(); toast('Done.');
   });

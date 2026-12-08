@@ -16,6 +16,11 @@
 
 
 
+## v0.35.1 — fix: admin "finish construction" (Dec 8, 2026)
+- The admin button set unfinished rooms to an impossible progress number (shown as NaN%), and they stopped building. It now finishes rooms, upgrades and craft properly.
+- Saves with stuck rooms are repaired on load: those rooms finish, since that's what the button meant to do.
+- The browser test now presses the button and checks every room really finished.
+
 ## v0.35.0 — living together (Dec 8, 2026)
 - **Each people has jobs it does best** (data: peoples.json → crew.bestAt): their output counts extra (×1.2 to ×1.6), shown on their panel and in their duty fits.
   - Thallin: crops, the arboretum, the scrubbers ("plants answer to them")

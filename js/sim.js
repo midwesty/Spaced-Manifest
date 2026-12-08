@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.35.0';
+const VERSION = '0.35.1';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -2287,7 +2287,7 @@ function day() {
   // construction
   const job = buildQueue()[0];   // highest priority first; new rooms before upgrades at the same priority
   if (job && !job.built) {
-    const site = job; site.progress += (1 + out('construct') * 1.5) * pf;   // CAM's drones always help a little
+    const site = job; if (!Number.isFinite(site.progress)) site.progress = 0; site.progress += (1 + out('construct') * 1.5) * pf;   // CAM's drones always help a little
     if (site.progress >= buildNeed(site)) { site.built = true; delete site.prio; S.stats.built++; relink(); say('built', { room: D.room[site.type].label }); computeSuggestion(); }
   } else if (job) {
     const up = job; up.upProg += (1 + out('construct') * 1.5) * pf; if (up.upProg >= upgradeNeed(up)) { up.mk = up.up; delete up.up; delete up.upProg; delete up.prio; SSC = null; log(D.room[up.type].label + ' upgraded to ' + TIER(up).label + '.', 'good'); }
@@ -2367,6 +2367,7 @@ function catchUp(realMs) {
 function serialize() { return JSON.stringify(S); }
 function load(json) {
   S = typeof json === 'string' ? JSON.parse(json) : json;
+  for (const r of S.rooms || []) { if (!r.built && !Number.isFinite(r.progress)) r.progress = r.cells.length * 3; if (r.up && !Number.isFinite(r.upProg)) r.upProg = 0; }   // v0.35.1: repair rooms stuck at NaN by the old admin button
   if (D.st) for (const id in S.people || {}) { const p = S.people[id]; if (p.duty && D.st.aliases[p.duty]) p.duty = D.st.aliases[p.duty]; if (p.prevDuty && D.st.aliases[p.prevDuty]) p.prevDuty = D.st.aliases[p.prevDuty]; }   // v0.29 folded duties
   if (S.battery == null) { S.battery = 0; S.batteryCap = 0; }   // saves from v0.1
   if (!S.decks) migrateToDecks();                                // saves from v0.1-v0.3
