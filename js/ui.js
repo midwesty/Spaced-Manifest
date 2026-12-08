@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true }, toastT: 0, lastLogLen: 0 };
 window.UI_DEBUG = UI;
@@ -284,7 +284,7 @@ function renderGame() {
   const tabs = [['ship', 'Ship'], ['crew', 'Crew'], ['manifest', 'Manifest'], ['missions', 'Space'], ['log', 'Log'], ['menu', 'Menu']];
   app.innerHTML = `<div class="shell"><header class="top" id="top"></header><div class="cambar" id="cambar"></div><div id="hazbar"></div>
    <main id="main" tabindex="-1"></main>
-   <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}${k === 'missions' && (S.missions.some(x => x.waiting) || S.encounter || SIM.prizesHere().length) ? ' <span class="badge" aria-label="decision waiting">!</span>' : ''}${k === 'crew' && ((S.cases || []).length || (S.council && (S.council.proposal || S.council.ultimatum))) ? ' <span class="badge" aria-label="cases waiting">!</span>' : ''}</button>`).join('')}</nav></div>`;
+   <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}${k === 'missions' && (S.missions.some(x => x.waiting) || S.encounter || SIM.prizesHere().length) ? ' <span class="badge" aria-label="decision waiting">!</span>' : ''}${k === 'log' && paperUnread() ? ' <span class="badge" aria-label="new paper">📰</span>' : ''}${k === 'crew' && ((S.cases || []).length || (S.council && (S.council.proposal || S.council.ultimatum))) ? ' <span class="badge" aria-label="cases waiting">!</span>' : ''}</button>`).join('')}</nav></div>`;
   app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { AUDIO.play('click'); const cs = S.cases || [], nc = cs.map(c => c.id).join(','); if (b.dataset.tab === 'crew') { if (UI.tab !== 'crew' && cs.length && cs.some(c => !(UI.casesSeen || '').split(',').includes(c.id))) UI.crewSeg = 'authority'; UI.casesSeen = nc; } UI.tab = b.dataset.tab; app.querySelectorAll('[data-tab]').forEach(x => { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); renderMain(); $('#main').focus(); });
   renderTop(); renderCam(); renderMain();
   AUDIO.music('ship');
@@ -1223,10 +1223,11 @@ function viewLog(m) {
   const fmt = t => 'Day ' + (Math.floor(t / SIM.DAY) + 1) + ' ' + String(Math.floor(t % SIM.DAY / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
   const seg = UI.logSeg || 'log', st = (S.stories || []).slice().reverse();
   const nameLinks = (text, ids) => { let h = esc(text); for (const id of ids || []) { const q = S.people[id]; if (q) h = h.split(esc(nameFor(q))).join(`<button class="linkish" data-person="${id}">${esc(nameFor(q))}</button>`); } return h; };
-  m.innerHTML = `<div class="pal" role="tablist" aria-label="Log" style="margin-bottom:8px"><button role="tab" aria-selected="${seg === 'log'}" aria-pressed="${seg === 'log'}" data-lseg="log">Captain's log</button><button role="tab" aria-selected="${seg === 'stories'}" aria-pressed="${seg === 'stories'}" data-lseg="stories">Crew stories${st.length ? ' (' + st.length + ')' : ''}</button></div>
-   ${seg === 'stories' ? `<h2 class="sr-only">Crew stories</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Small moments from crew life: friendships, quarrels, kindnesses. Tap a name to open their file.</p>${st.length ? `<ul class="log">${st.slice(0, 150).map(e => `<li class="${e.kind === 'tension' ? 'bad' : 'good'}"><span class="muted" style="font-size:.8rem">${fmt(e.t)}</span> <span aria-hidden="true">${e.kind === 'tension' ? '⚡' : '♥'}</span><br>${nameLinks(e.text, e.ids)}</li>`).join('')}</ul>` : '<p class="muted">Nothing yet. Stories start once a few people share rooms.</p>'}`
+  m.innerHTML = `<div class="pal" role="tablist" aria-label="Log" style="margin-bottom:8px"><button role="tab" aria-selected="${seg === 'log'}" aria-pressed="${seg === 'log'}" data-lseg="log">Captain's log</button><button role="tab" aria-selected="${seg === 'stories'}" aria-pressed="${seg === 'stories'}" data-lseg="stories">Crew stories${st.length ? ' (' + st.length + ')' : ''}</button>${D.paper ? `<button role="tab" aria-selected="${seg === 'paper'}" aria-pressed="${seg === 'paper'}" data-lseg="paper">📰 ${esc(D.paper.name)}${paperUnread() ? ' <span class="badge">new</span>' : ''}</button>` : ''}</div>
+   ${seg === 'paper' ? paperHTML() : seg === 'stories' ? `<h2 class="sr-only">Crew stories</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Small moments from crew life: friendships, quarrels, kindnesses. Tap a name to open their file.</p>${st.length ? `<ul class="log">${st.slice(0, 150).map(e => `<li class="${e.kind === 'tension' ? 'bad' : 'good'}"><span class="muted" style="font-size:.8rem">${fmt(e.t)}</span> <span aria-hidden="true">${e.kind === 'tension' ? '⚡' : '♥'}</span><br>${nameLinks(e.text, e.ids)}</li>`).join('')}</ul>` : '<p class="muted">Nothing yet. Stories start once a few people share rooms.</p>'}`
    : `<h2>Captain's log</h2><ul class="log">${[...S.log].reverse().slice(0, 150).map(l => `<li class="${l.kind}"><span class="muted" style="font-size:.8rem">${fmt(l.t)}</span><br>${l.kind === 'cam' ? '<strong>CAM:</strong> ' : ''}${linkNames(esc(l.text.replace(/^CAM: /, '')))}</li>`).join('')}</ul>`}`;
   m.querySelectorAll('[data-lseg]').forEach(b => b.onclick = () => { UI.logSeg = b.dataset.lseg; renderMain(); focusSel(`[data-lseg="${UI.logSeg}"]`); });
+  if (seg === 'paper') { const ps = S.papers || []; if (ps.length) UI.paperSeen = ps[ps.length - 1].issue; document.querySelectorAll('[data-tab="log"] .badge').forEach(b => b.remove()); m.querySelectorAll('[data-issue]').forEach(b => b.onclick = () => { UI.paperIssue = +b.dataset.issue; renderMain(); focusSel('#paperhead'); }); }
   m.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
 }
 function viewMenu(m) {
@@ -1244,6 +1245,7 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="sbig"${st.big ? ' checked' : ''} style="width:22px;height:22px"> Larger text</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="scalm"${st.calm ? ' checked' : ''} style="width:22px;height:22px"> Reduce motion</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sflat"${st.flat ? ' checked' : ''}${V3D.ok ? '' : ' disabled'} style="width:22px;height:22px"> Flat 2D graphics (faster on older phones)${V3D.ok ? '' : ' — this device has no 3D support'}</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="spaper"${st.paperPop ? ' checked' : ''} style="width:22px;height:22px"> Open The Daily Gale each morning</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spw"${st.pauseWarn !== false ? ' checked' : ''} style="width:22px;height:22px"> Pause when sensors warn of a hazard</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spm"${st.pauseMenus ? ' checked' : ''} style="width:22px;height:22px"> Pause while a panel is open</label>
    <label class="field"><span>Music volume</span><input type="range" id="svm" min="0" max="1" step="0.05" value="${AUDIO.settings().music}"></label>
@@ -1263,6 +1265,7 @@ function viewMenu(m) {
   $('#sbig').onchange = e => { st.big = e.target.checked; applySettings(); };
   $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); };
   wireStanding($('#main'));
+  $('#spaper').onchange = e => { st.paperPop = e.target.checked; applySettings(); };
   $('#spw').onchange = e => { st.pauseWarn = e.target.checked; applySettings(); };
   $('#spm').onchange = e => { st.pauseMenus = e.target.checked; applySettings(); };
   $('#sflat').onchange = e => { st.flat = e.target.checked; applySettings(); if (st.flat && UI.deck) { UI.deck.dispose(); UI.deck = null; } };
@@ -1685,6 +1688,28 @@ function standingHTML() {
   </details></section>`;
 }
 function wireStanding(m) { m.querySelectorAll('[data-stand]').forEach(sel => sel.onchange = () => { const [k, st] = sel.dataset.stand.split(':'); SIM.setStanding(k, st, sel.value); toast('Standing order changed.'); }); }
+/* ---------- The Daily Gale (v0.41) ---------- */
+function paperUnread() { const ps = S.papers || []; return ps.length && ps[ps.length - 1].issue !== UI.paperSeen; }
+function paperWatch() {
+  const ps = S.papers || []; if (!ps.length) return; const last = ps[ps.length - 1];
+  if (last.issue !== UI.paperBadge) { UI.paperBadge = last.issue; const t = document.querySelector('[data-tab="log"]'); if (t && !t.querySelector('.badge')) renderTop0(); }
+  if (UI.settings.paperPop && last.issue !== UI.paperSeen && !UI.sheet && !S.offlineRun) { UI.paperSeen = last.issue; openSheet(`<div class="paper">${paperBody(last)}</div><div class="row" style="margin-top:8px"><button class="btn primary" id="ppclose">Back to work</button></div>`, () => { $('#ppclose').onclick = () => closeSheet(); }); }
+}
+function renderTop0() { const n = document.querySelector('nav.tabs'); if (!n) return; n.querySelectorAll('[data-tab="log"]').forEach(b => { if (!b.querySelector('.badge')) b.insertAdjacentHTML('beforeend', ' <span class="badge" aria-label="new paper">📰</span>'); }); }
+function paperBody(x) {
+  return `<header class="paperhead"><div class="papername">${esc(D.paper.name)}</div><div class="muted" style="font-size:.8rem">Issue ${x.issue} · morning of day ${x.day + 1} · ${x.awake} awake · morale ${x.morale}% · food ${x.food}</div></header>
+   <h3 id="paperhead" tabindex="-1" style="margin:8px 0 6px;font-size:1.15rem">${linkNames(esc(x.headline))}</h3>
+   ${x.sections.map(sx => `<h4 style="margin:10px 0 2px">${esc(sx.title)}</h4><ul class="plain" style="margin:0">${sx.items.map(i => `<li style="display:block;margin:3px 0"><span class="${i.kind === 'bad' || i.kind === 'alert' ? 'bad' : i.kind === 'good' ? 'ok' : 'muted'}" aria-hidden="true">${i.kind === 'bad' || i.kind === 'alert' ? '▲' : i.kind === 'good' ? '●' : '·'}</span> ${linkNames(esc(i.text))}</li>`).join('')}</ul>`).join('')}
+   ${x.gossip ? `<h4 style="margin:10px 0 2px">Overheard in the corridors</h4><p style="margin:0">${linkNames(esc(x.gossip))}</p>` : ''}
+   ${x.quote ? `<p style="margin:10px 0 0;font-style:italic">${esc(x.quote)}</p>` : ''}
+   <h4 style="margin:10px 0 2px">From CAM</h4><p style="margin:0">${esc(x.editorial)}</p>`;
+}
+function paperHTML() {
+  const ps = S.papers || []; if (!ps.length) return `<p class="muted">The first issue of ${esc(D.paper.name)} comes out tomorrow morning.</p>`;
+  const x = ps.find(p => p.issue === UI.paperIssue) || ps[ps.length - 1];
+  return `<section class="card paper">${paperBody(x)}</section>
+   <section class="card"><h3 style="margin:0 0 4px">Back issues</h3><div class="row" style="flex-wrap:wrap;gap:4px">${ps.slice().reverse().map(p => `<button class="btn small" data-issue="${p.issue}"${p === x ? ' aria-pressed="true"' : ''}>Day ${p.day + 1}</button>`).join('')}</div></section>`;
+}
 function tick() {
   if (!S || !S.captain || !$('#top')) return;
   const sheetPause = UI.sheet && UI.settings.pauseMenus;
@@ -1693,7 +1718,7 @@ function tick() {
     SIM.advance(Math.round(perReal * 0.25 * UI.speed));
   }
   const d = Math.floor(S.t / SIM.DAY);
-  updateTop(); followText(); hazardWatch();
+  updateTop(); followText(); hazardWatch(); paperWatch();
   if (S.log.length !== UI.lastLogLen) { UI.lastLogLen = S.log.length; renderCam(); if (!UI.sheet && (UI.tab === 'log' || UI.tab === 'missions')) renderMain(); }
   if (d !== UI.lastDay) { UI.lastDay = d; if (!UI.sheet && UI.tab !== 'menu' && !(document.activeElement && /SELECT|INPUT/.test(document.activeElement.tagName))) renderMain(); save(); }
 }

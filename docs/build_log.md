@@ -16,6 +16,13 @@
 
 
 
+## v0.41.0 — The Daily Gale (Dec 8, 2026)
+- **A morning paper.** Every game morning a new issue is written from yesterday. It has a headline (the biggest story, picked in this order: births and deaths, hazards, the council, away teams, law and order, the rest), sections for each of those, one item of gossip from the crew's stories, crew numbers, morale and food, and an editorial from CAM that reads the mood and its trust in you.
+- Once you write the "how they see us" sentences for the peoples (peoples.json → seesUs), the paper sometimes quotes them.
+- **Log → 📰 The Daily Gale**, with back issues (the last 30 days). The Log tab shows 📰 when a new issue is unread. Menu → Settings → "Open The Daily Gale each morning" pops it open (off by default: at 8× an issue comes every 15 seconds).
+- Data: paper.json (sections, keywords, quiet-day lines, CAM's editorials).
+- Tests: sim section 45; the browser test opens the paper.
+
 ## v0.40.0 — our own breeds, herd rules (Dec 8, 2026)
 - **Codex → Our breeds:** every hybrid we've made is listed as a breed that exists nowhere else. Each shows its generation, parents and whether it's fertile. You can **name it** and **clone it** (cloning adds to the same herd now instead of starting a new one).
 - **Sterile breeds can turn fertile:** an 8% chance per cloning batch, or 15% per mutation-lab exposure. Once fertile, the breed grows on its own.

@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.40.0';
+const VERSION = '0.41.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -21,7 +21,7 @@ const r1 = v => Math.round(v * 10) / 10;
 
 function setData(d) {
   D = d;
-  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.st = d.stations || null; D.feed = d.missionFeed || null; D.ev = d.events || null; D.cn = d.council || null; if (D.st) { D.st._of = {}; for (const r in D.st.stations) for (const k of [D.st.stations[r].crew].concat(D.st.stations[r].specialists)) D.st._of[k] = r; } D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
+  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.st = d.stations || null; D.feed = d.missionFeed || null; D.ev = d.events || null; D.cn = d.council || null; D.paper = d.paper || null; if (D.st) { D.st._of = {}; for (const r in D.st.stations) for (const k of [D.st.stations[r].crew].concat(D.st.stations[r].specialists)) D.st._of[k] = r; } D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
   D.through = {};
   for (const t in d.hullParts.throughHull) { if (t[0] === '_') continue; const th = d.hullParts.throughHull[t]; D.through[t] = th; D.part[th.id] = { id: th.id, label: th.label, shape: th.shape, faces: [], cost: {}, mass: 0, drag: 1, power: 0, stats: {}, note: 'Part of the ' + D.room[t].label + '. It moves with the room.', through: t }; }
   D.craft = d.craft; D.ccls = idx(d.craft.classes); D.cmod = idx(d.craft.modules); D.ctpl = idx(d.craft.templates);
@@ -2234,7 +2234,7 @@ function flows() {
   return { F, sum, pf };
 }
 function day() {
-  SSC = null;
+  SSC = null; printPaper();
   const sw = S.cfg.switches, aw = awake(), work = working(), n = aw.length;
   const offline = !!S.offlineRun;
   const out = id => shiftOutput(id);
@@ -2715,6 +2715,23 @@ function giftAnimal(herdId, pid) {
   st.attitude = clamp(st.attitude + att, -100, 100);
   log('We gave ' + D.ppl[pid].name + ' ' + (n === 2 ? 'a breeding pair of ' : 'a ') + d.label.toLowerCase() + (n === 2 ? 's' : '') + '.' + (rew ? ' Nothing like it exists anywhere else; they sent back ' + Object.entries(rew).map(([k, v]) => v + ' ' + k).join(', ') + '.' : ''), 'good'); return '';
 }
+/* ---------- The Daily Gale (v0.41): each morning, a paper written from yesterday ---------- */
+function printPaper() {
+  const PA = D.paper; if (!PA) return; const today = Math.floor(S.t / DAY), from = (today - 1) * DAY, to = today * DAY;
+  if (today < 1 || (S.papers && S.papers.length && S.papers[S.papers.length - 1].day === today)) return;
+  const pick = (arr, salt) => arr[(hstr(String(today) + salt) % arr.length)];
+  const lines = S.log.filter(l => l.t >= from && l.t < to && l.kind !== 'cam' && !/^CAM:/.test(l.text));
+  const secs = PA.sections.map(x => ({ id: x.id, title: x.title, re: new RegExp(x.match, 'i'), items: [] }));
+  for (const l of lines) { const sx = secs.find(x => x.re.test(l.text)); if (sx && sx.items.length < 6) sx.items.push({ text: l.text, kind: l.kind }); }
+  let head = null; for (const id of PA.headlinePriority) { const sx = secs.find(x => x.id === id); const it = sx.items.find(i => i.kind === 'bad' || i.kind === 'alert') || sx.items.find(i => i.kind === 'good') || (id !== 'ship' && sx.items[0]); if (it) { head = it.text; sx.items.splice(sx.items.indexOf(it), 1); break; } }
+  const st = (S.stories || []).filter(x => x.t >= from && x.t < to), gossip = st.length ? pick(st, 'g').text : null;
+  const aw = working(), mo = aw.length ? aw.reduce((a, p) => a + p.morale, 0) / aw.length : 50, E = PA.editorial;
+  let ed = S.trust < 25 ? pick(E.lowTrust, 'e') : pick(mo >= 65 ? E.high : mo < 40 ? E.low : E.mid, 'e');
+  const met = Object.keys(S.peoples || {}).filter(pid => S.peoples[pid].contact >= 2 && D.ppl[pid] && D.ppl[pid].seesUs && !/^TODO/.test(D.ppl[pid].seesUs));
+  const quote = met.length && hstr(String(today)) % 3 === 0 ? PA.seesUs.replace('{people}', D.ppl[pick(met, 'q')].name).replace('{line}', D.ppl[pick(met, 'q')].seesUs) : null;
+  S.papers = S.papers || []; S.papers.push({ day: today, issue: S.papers.length ? S.papers[S.papers.length - 1].issue + 1 : 1, headline: head || pick(PA.quiet, 'h'), sections: secs.filter(x => x.items.length).map(x => ({ title: x.title, items: x.items })), gossip, editorial: ed, quote, morale: Math.round(mo), awake: aw.length, food: Math.round(S.res.food) });
+  if (S.papers.length > PA.keep) S.papers.splice(0, S.papers.length - PA.keep);
+}
 /* catch-up after the player was away: capped, AI safe mode by default */
 function catchUp(realMs) {
   if (S.cfg.offlineMode === 'paused' || !realMs || realMs < 60000) return null;
@@ -2793,7 +2810,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, spawnHazard, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, spawnHazard, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

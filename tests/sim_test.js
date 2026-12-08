@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
@@ -1262,6 +1262,16 @@ SIM.advance(1440 * 2); sane(SIM.S);
   K.influence = 0.5; SIM.setEdict('curfew', true); K.edicts.martial_law = true; SIM.advance(SIM.DAY); SIM.advance(SIM.DAY);
   ok(!K.edicts.martial_law, 'out of influence, the costliest edict lapses');
   SIM.S.cfg.switches.council = false; ok(SIM.workMul() === 1 && SIM.cMul('crimeMul') === 1, 'switching the council off removes its effects');
+}
+// ---- 45. v0.41: The Daily Gale ----
+{
+  const SIM = freshSim(); SIM.newGame(61); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); SIM.S.res.food = 900; SIM.S.res.water = 900;
+  for (const p of SIM.sleepers().slice(0, 4)) { SIM.S.people[p.id].state = 'active'; SIM.S.people[p.id].reviveLeft = 0; }
+  for (let i = 0; i < 4; i++) SIM.advance(SIM.DAY);
+  const ps = SIM.S.papers || [];
+  ok(ps.length >= 3 && ps.every(x => x.headline && x.editorial), 'a paper comes out each morning, with a headline and CAM’s editorial (' + (ps[ps.length - 1] || {}).headline + ')');
+  ok(new Set(ps.map(x => x.day)).size === ps.length && ps[ps.length - 1].issue === ps.length, 'one issue a day, numbered');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

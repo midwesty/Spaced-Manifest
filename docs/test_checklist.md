@@ -151,6 +151,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap names in the log, debriefs, reports and CAM's bar.
 - [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
 
+## The Daily Gale (v0.41)
+- [ ] Log → 📰 The Daily Gale: a new issue each morning. Read a few back issues: do the headlines pick the right story?
+- [ ] Menu → Settings → "Open The Daily Gale each morning": it pops open at dawn.
+
 ## Our own breeds (v0.40)
 - [ ] Space → Codex → Our breeds: your horse × cow is there. Name it.
 - [ ] Clone it (needs a cloning lab): the clones join the same herd. Keep cloning or exposing it: sometimes it turns fertile.

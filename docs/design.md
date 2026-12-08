@@ -110,7 +110,7 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 
 ## Roadmap notes (Dec 2026)
 - Visual events: hazards and fights shown in every view (meteors and shield flares on the exterior and decks, ships and weapon fire in the system view), a bridge port view, later first person. To scope.
-- The Daily Gale: a morning paper (headline, births and deaths, council votes, missions, hazards, crime, gossip, a CAM editorial; the "how they see us" lines). Next up.
+- The Daily Gale (built v0.41): a morning paper from yesterday's log. Later: classified ads (crew requests), letters to the editor, council quotes, colony news.
 - Manager orders: personnel minimums per job, a don't-touch list, waking orders for the cryo officer.
 - Animals: our own breeds (v0.40); breeds as trade goods; draft breeds that help with work.
 

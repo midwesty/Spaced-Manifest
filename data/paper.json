@@ -1,0 +1,22 @@
+{
+  "_note": "The Daily Gale (v0.41): a morning paper written from yesterday's log, stories, votes and hazards. Section matching is by keywords in log lines. CAM writes the editorial. IDs never change; labels and lines can.",
+  "name": "The Daily Gale",
+  "keep": 30,
+  "sections": [
+    { "id": "life", "title": "Births and deaths", "match": "born|died|lost to space|funeral|buried|passed|expecting|married" },
+    { "id": "hazards", "title": "Hazards", "match": "Sensors|meteor|flare|ion cloud|distress|wreck|raider|breach|salvage team|rescue|Repair crews" },
+    { "id": "council", "title": "The council", "match": "law|council|Edict|ultimatum|propos|veto|seat" },
+    { "id": "away", "title": "Away teams", "match": "mission|team|scan|survey|Back aboard|first contact|landing|scout|hunt|capture" },
+    { "id": "order", "title": "Law and order", "match": "brig|stole|missing|theft|fight|ruled|parole|prisoner|escaped|sentence|latrine" },
+    { "id": "ship", "title": "Around the ship", "match": "." }
+  ],
+  "headlinePriority": ["life", "hazards", "council", "away", "order", "ship"],
+  "quiet": ["A quiet day aboard the Gale.", "Nothing broke, nobody shouted. Mark the calendar.", "The stars held still and so did we."],
+  "editorial": {
+    "high": ["The crew is in good spirits. I would like that recorded before something changes it.", "Morale is high. I am told this is the part where people sing.", "A good day. I have filed it under evidence that this can work."],
+    "mid": ["Steady as she goes. Nobody is happy and nobody is miserable, which on a ship this old counts as a win.", "The crew is holding. Holding is underrated.", "Quiet halls, full bowls, short tempers. Ordinary, in other words."],
+    "low": ["Morale is low. I am not the one who can fix that, Captain.", "People are tired. Tired people make mistakes. I am watching for both.", "The halls are quieter than they should be. It is not the good kind of quiet."],
+    "lowTrust": ["I will keep this short. You know where I stand.", "I have opinions about the last few days. I will keep them to myself, for now."]
+  },
+  "seesUs": "Overheard from {people}: “{line}”"
+}
