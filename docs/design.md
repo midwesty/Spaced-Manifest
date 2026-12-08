@@ -121,6 +121,8 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
   - The native peoples' names are Mat's to choose; Claude proposes, the game uses placeholders until then.
   - First contact tone: mostly tense and slow, with the occasional warm surprise.
 - **v0.20 (built):** gene vault and cloning lab.
+- **"How they see us" (Mat, Dec 8):** when Mat names each people he'll also write one sentence on how they see humans. It lives in data/peoples.json as `seesUs` (TODO until written); CAM quotes it at first contact and the Peoples page shows it.
+- **v0.22 (built):** alien crew: volunteers from warm peoples, own diets, air, homes (alien habitat room, or a fitting room like hydroponics), home-exposure tolerance, crew unease turning to pride, back-to-cryo for anyone but the captain. Still to come for peoples: peoples taming released animals, territories over generations, their own exposure drift, children of mixed crews (humanoids only, per the breeding rules).
 - **v0.21 (built):** peoples D-step core: placement, signs, first contact with approaches, language, gifts, trade, sharing tech with consequences card, Poignant encounters. Still to come for peoples: recruiting aliens aboard (alien crew with their own body plans), peoples taming released animals, territory and expansion over generations, their own exposure drift.
 - **Ship names:** the generation ship stays The Virgin Gale. Other craft get a default from data/ship_names.json by kind; players can rename any ship. No internal renaming of the Gale is needed.
 - **Later:** room upgrades and overlays.

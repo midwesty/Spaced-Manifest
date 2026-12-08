@@ -1230,6 +1230,35 @@
     }
    ]
   },
+  "habitat": {
+   "base": 4,
+   "walkthrough": false,
+   "variants": [
+    {
+     "id": "standard",
+     "label": "Standard",
+     "mask": [
+      "##",
+      "##"
+     ]
+    },
+    {
+     "id": "notched",
+     "label": "Notched (L)",
+     "mask": [
+      "##",
+      "#."
+     ]
+    },
+    {
+     "id": "long",
+     "label": "Long",
+     "mask": [
+      "####"
+     ]
+    }
+   ]
+  },
   "cloning_lab": {
    "base": 4,
    "walkthrough": false,

@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.21.0';
+const VERSION = '0.22.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -21,7 +21,7 @@ const r1 = v => Math.round(v * 10) / 10;
 
 function setData(d) {
   D = d;
-  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
+  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
   D.through = {};
   for (const t in d.hullParts.throughHull) { if (t[0] === '_') continue; const th = d.hullParts.throughHull[t]; D.through[t] = th; D.part[th.id] = { id: th.id, label: th.label, shape: th.shape, faces: [], cost: {}, mass: 0, drag: 1, power: 0, stats: {}, note: 'Part of the ' + D.room[t].label + '. It moves with the room.', through: t }; }
   D.craft = d.craft; D.ccls = idx(d.craft.classes); D.cmod = idx(d.craft.modules); D.ctpl = idx(d.craft.templates);
@@ -197,6 +197,7 @@ const statOf = (p, st) => (p.stats[st] || 0) + mutBonus(p, st);
 function tolerances(p) { return Object.keys(p.exposure || {}).filter(t => Object.values(p.exposure[t]).some(v => v >= D.exp.rules.tolerance.ep)); }
 function dose(p, type, zone, amt) {
   if (!amt || !D.exp || !D.exp.type[type] || p.state === 'dead') return;
+  if (PC() && isAlien(p) && homeType(p) === type && !p._dosing) amt *= PC().homeDose;
   const zs = zone === 'all' ? D.exp.zones.map(z => z.id) : [zone];
   p.exposure = p.exposure || {}; const e = p.exposure[type] = p.exposure[type] || {};
   p.expPeak = p.expPeak || {}; const pk = p.expPeak[type] = p.expPeak[type] || {};
@@ -993,6 +994,7 @@ function firstContact(pid, plId, approach, result, got) {
   st.contact = 2; st.attitude = clamp(score, -100, 100); st.outcome = oc.id; st.metDay = Math.floor(S.t / DAY);
   log('First contact with ' + P0.name + ' on ' + planetById(plId).name + '. ' + oc.text, oc.id === 'hostile' ? 'bad' : 'good');
   log('CAM: They communicate in ' + D.pp.languages[P0.language].label + '. ' + (P0.language === 'old_speech' ? 'I can follow most of it already.' : 'Real conversation will take study.'), 'cam');
+  if (P0.seesUs && !/^TODO/.test(P0.seesUs)) log('CAM: ' + P0.seesUs, 'cam');
   addTrophy('first_contact', { people: P0.name.replace(/^the /, '') }, got);
   got.push('met ' + P0.name + ' (' + attWord(st.attitude) + ')');
 }
@@ -1057,6 +1059,83 @@ function answerEncounter(opt) {
     else { const lost = []; for (const k in T.theft) { const v = Math.min(S.res[k] || 0, T.theft[k]); S.res[k] -= v; if (v) lost.push(v + ' ' + k); } const r = S.rooms.filter(q => q.built)[Math.floor(rand() * S.rooms.filter(q => q.built).length)]; if (r) r.cond = Math.max(0, r.cond - 20);
       log('We refused, and they took it anyway: ' + lost.join(', ') + ' gone, and the ' + (r ? D.room[r.type].label.toLowerCase() : 'hull') + ' damaged in the boarding. Guns or drones would have kept them off.', 'bad'); } }
   S.encounter = null; return '';
+}
+/* ---------- alien crew (v0.22): volunteers from warm peoples, their own bodies, diets and homes ---------- */
+const PC = () => D.pp && D.pp.crew;
+const isAlien = p => !!(p && p.species && D.ppl[p.species]);
+const humanBody = p => !isAlien(p) || D.ppl[p.species].family === 'human';
+function homeType(p) {
+  if (!isAlien(p)) return null; const P0 = D.ppl[p.species];
+  if (P0.crew.start) return P0.crew.start.type;
+  const st = S.peoples[p.species], pl = st && st.worlds[0] && planetById(st.worlds[0]);
+  return pl ? D.biome[pl.biome].exposure : null;
+}
+function homeBiome(p) { const st = isAlien(p) && S.peoples[p.species], pl = st && st.worlds[0] && planetById(st.worlds[0]); return pl ? pl.biome : null; }
+function aliensOf(pid) { return S.order.map(P).filter(p => p && p.species === pid && p.state !== 'dead'); }
+function makeVolunteer(pid) {
+  const P0 = D.ppl[pid], C = P0.crew, pk = a => a[Math.floor(rand() * a.length)];
+  const stats = {}; for (const st of D.stats) stats[st.id] = clamp(2 + ri(0, 2) + (C.stats[st.id] || 0), 1, 6);
+  const skills = {}, pool = C.skills.slice(); for (let i = 0; i < 2 && pool.length; i++) skills[pool.splice(Math.floor(rand() * pool.length), 1)[0]] = ri(2, 4);
+  const traits = {}; for (const k of ['social', 'ambition', 'kindness', 'impulse', 'creativity', 'drive', 'vice', 'romance']) traits[k] = ri(5, 95);
+  const human = P0.family === 'human';
+  return { name: { first: pk(C.first), last: pk(C.last) }, gender: human ? pk(['woman', 'man']) : 'none', attraction: 'both', ageAtSleep: ri(20, 50), origin: human ? 'The Poignance fleet' : P0.name.replace(/^the /, '').replace(/^./, c => c.toUpperCase()) + ' homeworld',
+    earthProfession: 'None (not from Earth)', industry: '', dept: '', stats, skills, traits, interests: [], goal: '', secret: '', family: [], podCondition: 100, fileIntegrity: 100, revivalDays: 1, aiPriority: 50,
+    look: human ? randomLook() : null, species: pid };
+}
+function canRecruit(pid) {
+  const st = S.peoples[pid]; if (!st || !st.offer) return 'No one has offered to join.';
+  if (!peopleHere(pid)) return 'They are not in this system.';
+  if (!D.ppl[pid].fleet && !S.fleet.some(c => craftReady(c) === '')) return 'Needs a ready craft to bring them aboard.';
+  if (awake().length >= beds()) return 'No free bunks. Build more quarters.';
+  return '';
+}
+function recruit(pid) {
+  const why = canRecruit(pid); if (why) return why;
+  const st = S.peoples[pid], P0 = D.ppl[pid], C = P0.crew, id = 'x' + S.uid++;
+  const p = S.people[id] = Object.assign(st.offer.person, { id, pod: 'none', state: 'active', reviveLeft: 0, duty: null, trainSkill: null, health: 90, morale: 60, xp: {}, isCaptain: false, exposure: {}, joined: Math.floor(S.t / DAY) });
+  if (C.start) { p._dosing = true; for (const z of D.exp.zones) dose(p, C.start.type, z.id, C.start.ep); delete p._dosing; }
+  S.order.push(id); st.offer = null; if (st.aboardSince == null) st.aboardSince = Math.floor(S.t / DAY);
+  log(fullName(p) + ' of ' + P0.name + ' came aboard. ' + C.note, 'good');
+  if (aliensOf(pid).length === 1) log('CAM: The first of ' + P0.name + ' to live among us. The crew will need time. So will ' + (P0.family === 'human' ? 'they' : 'it') + '.', 'cam');
+  return '';
+}
+function declineOffer(pid) { const st = S.peoples[pid]; if (!st || !st.offer) return 'Nothing to decline.'; log('We turned down ' + fullName(st.offer.person) + ' of ' + D.ppl[pid].name + ', kindly.', 'info'); st.offer = null; return ''; }
+function homeCap(pid) {
+  const lives = D.ppl[pid].crew.lives; if (!lives.length) return Infinity;
+  return okRooms('habitat').filter(r => r.tune === pid).length * 4 + lives.filter(t => t !== 'habitat').reduce((a, t) => a + okRooms(t).length * 4, 0);
+}
+function hasHome(p) { if (!isAlien(p)) return true; const cap = homeCap(p.species); if (cap === Infinity) return true; return aliensOf(p.species).filter(q => q.state === 'active' || q.state === 'reviving').indexOf(p) < cap; }
+function tuneHabitat(roomId, pid) { const r = S.rooms.find(q => q.uid === roomId); if (!r || r.type !== 'habitat') return 'Not a habitat.'; if (pid && (!D.ppl[pid] || !S.peoples[pid] || S.peoples[pid].contact < 2)) return 'We have not met them.'; r.tune = pid || null; log('Habitat retuned' + (pid ? ' for ' + D.ppl[pid].name : '') + '.', 'info'); return ''; }
+function unease() {   // human crew get used to each people aboard: uneasy at first, proud later
+  if (!PC()) return 0; const U = PC().unease, day = Math.floor(S.t / DAY); let m = 0;
+  for (const pid in S.peoples) { if (!aliensOf(pid).some(p => p.state !== 'asleep')) continue; const f = Math.min(1, (day - (S.peoples[pid].aboardSince || day)) / U.days); m += U.start + (U.after - U.start) * f; }
+  return m;
+}
+function crewMood(p) { if (!PC()) return 0; if (isAlien(p)) return hasHome(p) ? 0 : PC().noHome.morale; return unease(); }
+function canFreeze(id) {
+  const p = P(id); if (!p || p.state !== 'active') return 'Only someone awake and aboard.';
+  if (p.isCaptain) return 'The captain stays awake.';
+  if (!roomOk('cryo_bay')) return 'Needs a working cryo bay.';
+  return afford(PC() ? PC().freeze.cost : { medicine: 1 });
+}
+function freeze(id) {
+  const why = canFreeze(id); if (why) return why;
+  const p = P(id); pay(PC().freeze.cost); p.state = 'asleep'; p.duty = null; p.trainSkill = null; p.revivalDays = PC().freeze.revivalDays; p.podCondition = 100;
+  if (S.heir === id) S.heir = null;
+  log(fullName(p) + ' went back into cryo. They can be woken again like any sleeper.', 'info'); return '';
+}
+function crewDay() {
+  if (!PC()) return; const C = PC(), day = Math.floor(S.t / DAY);
+  for (const pid in S.peoples) { const st = S.peoples[pid], P0 = D.ppl[pid]; if (!P0.crew) continue;
+    if (st.offer && day >= st.offer.until) { log(fullName(st.offer.person) + ' of ' + P0.name + ' stopped waiting for us.', 'info'); st.offer = null; }
+    if (!st.offer && st.contact >= 3 && st.attitude >= C.minAttitude && day >= (st.nextOffer || 0) && aliensOf(pid).length < C.maxPerPeople) {
+      st.offer = { person: makeVolunteer(pid), until: day + C.offerDays }; st.nextOffer = day + C.everyDays;
+      log(fullName(st.offer.person) + ' of ' + P0.name + ' asks to join the crew. (Space → Peoples)', 'good'); }
+    const here = aliensOf(pid).filter(p => p.state !== 'asleep').length; if (here) st.attitude = clamp(st.attitude + C.attitudePerDay, -100, 100);
+  }
+  for (const r of okRooms('habitat')) if (!r.tune) { const need = Object.keys(S.peoples).find(pid => aliensOf(pid).some(q => !hasHome(q))); if (need) { r.tune = need; log('The new habitat was tuned for ' + D.ppl[need].name + '.', 'info'); } }
+  for (const p of awake()) if (isAlien(p) && p.state !== 'mission' && !hasHome(p)) { p.health = clamp(p.health + C.noHome.health, 0, 100);
+    if (!S.flags['home_' + p.species]) { S.flags['home_' + p.species] = true; log(fullName(p) + ' has nowhere that feels like home and is getting sick. ' + D.ppl[p.species].name.replace(/^./, c => c.toUpperCase()) + ' need: ' + D.ppl[p.species].crew.lives.map(t => D.room[t].label.toLowerCase()).join(' or ') + '.', 'bad'); } }
 }
 function stewardEncounter() { const ok2 = !afford(D.pp.poignant.tribute); answerEncounter(ok2 ? 'tribute' : 'refuse'); log('The steward answered the Poignant ship for you.', 'cam'); }
 function canAdopt(pid, herdId) {
@@ -1212,6 +1291,7 @@ function missionOdds(type, team, prep) {
   odds -= members.filter(p => p.health < 60).length * 5;
   { const sp = prep && prep.target && speciesById(prep.target); if (sp && md.temperRisk) odds -= sp.temper * md.temperRisk + (md.capture ? sp.size * 2 : 0); }
   { const pl = prep && prep.target && S.map && (planetById(prep.target) || (speciesById(prep.target) && planetById(speciesById(prep.target).planet))); if (pl) { const xt = D.biome[pl.biome].exposure; odds += members.filter(p => tolerances(p).includes(xt)).length * D.xr.toleranceOdds; } }
+  { const pl = prep && prep.target && S.map && planetById(prep.target); if (pl && PC() && members.some(p => homeBiome(p) === pl.biome)) odds += PC().missionHomeOdds; }
   odds = Math.round(clamp(odds, 5, 95));
   const exact = spec || S.trust >= 30;
   return { odds, exact, word: odds >= 80 ? 'very good' : odds >= 60 ? 'good' : odds >= 40 ? 'risky' : 'poor' };
@@ -1366,6 +1446,7 @@ function kill(p, why) {
   p.state = 'dead'; p.duty = null; p.diedAt = S.t; p.cause = why;
   S.stats.deaths++;
   if (S.heir === p.id) S.heir = null;
+  if (isAlien(p) && S.peoples[p.species] && PC()) { const st = S.peoples[p.species]; st.attitude = clamp(st.attitude + PC().deathAttitude, -100, 100); log(D.ppl[p.species].name.replace(/^./, c => c.toUpperCase()) + ' will hear that ' + fullName(p) + ' died with us. They are ' + attWord(st.attitude) + ' toward us now.', 'bad'); }
   if (p.isCaptain) succession(p);
   checkOver();
 }
@@ -1455,17 +1536,22 @@ function flows() {
   if (hydro) { add('food', 'Hydroponics' + (hydro > 1 ? ' ×' + hydro : '') + ' (automatic)', hydro * 1.5 * pf); add('food', 'Crop crew', (out('tend_crops') * 1.1 + out('harvest_crops') * 0.5) * pf); }
   const aqua = okCount('aquaculture');
   if (aqua) { add('food', 'Aquaculture' + (aqua > 1 ? ' ×' + aqua : '') + ' (automatic)', aqua * 1 * pf); add('food', 'Fish tank crew', out('fish_tanks') * 0.8 * pf); }
-  const cooks = out('cook_meals') > 0;
-  add('food', 'Meals for ' + n + (cooks ? '' : ' (no cook: 10% waste)'), -n * (cooks ? 1 : 1.1));
+  const cooks = out('cook_meals') > 0, aw = awake(), nh = aw.filter(p => !isAlien(p) || D.ppl[p.species].family === 'human').length, groups = {};
+  for (const p of aw) if (isAlien(p) && D.ppl[p.species].family !== 'human') (groups[p.species] = groups[p.species] || []).push(p);
+  add('food', 'Meals for ' + nh + (cooks ? '' : ' (no cook: 10% waste)'), -nh * (cooks ? 1 : 1.1));
+  let alienWater = 0, alienAir = 0;
+  for (const pid in groups) { const C = D.ppl[pid].crew, k = groups[pid].length, nm = D.ppl[pid].name.replace(/^the /, '') + ' crew (' + k + ')';
+    for (const r in C.diet) { if (r === 'water') alienWater += C.diet[r] * k; else add(r, nm, -C.diet[r] * k); }
+    alienAir += (C.air || 0) * k; }
   const recl = okCount('water_reclaimer');
   const rate = recl ? Math.min(0.97, 0.75 + 0.05 * recl + 0.03 * out('water_reclaim')) : 0.3;
-  add('water', 'Drinking and washing', -n * 3);
-  add('water', 'Reclaimed (' + Math.round(rate * 100) + '%' + (recl ? '' : ', no working reclaimer') + ')', n * 3 * rate);
+  add('water', 'Drinking and washing', -nh * 3); add('water', 'Other crew (their own needs)', -alienWater);
+  add('water', 'Reclaimed (' + Math.round(rate * 100) + '%' + (recl ? '' : ', no working reclaimer') + ')', (nh * 3 + alienWater) * rate);
   const scrubbers = okCount('air_scrubber');
   add('air', 'Scrubbers' + (scrubbers > 1 ? ' ×' + scrubbers : '') + ' (automatic)', scrubbers * 4 * 2 * pf);
   add('air', 'Scrubber crew', out('scrubber_maint') * 1.5 * 2 * pf);
   if (hydro) add('air', 'Plants in hydroponics', hydro * 2 * 2 * pf);
-  add('air', 'Breathing (' + n + ')', -n * 2);
+  add('air', 'Breathing (' + nh + ')', -nh * 2); add('air', alienAir >= 0 ? 'Other crew breathing out' : 'Other crew breathing', alienAir);
   if (okCount('lab')) add('research', 'Research crew', out('research_shift') * 0.5 * pf);
   if (okCount('fabricator')) { const f = Math.min(out('fab_parts') * pf, S.res.metals); add('parts', 'Fabricator', f); add('metals', 'Fabricator feedstock', -f); }
   const sum = {}; for (const k in F) sum[k] = F[k].reduce((a, x) => a + x.v, 0);
@@ -1505,7 +1591,7 @@ function day() {
   if (SST.heat.hot && !S.flags.hotWarned) { S.flags.hotWarned = true; log('The ship is running hot (' + SST.heat.pct + '% of what the hull can shed). Every room slows down. Add coolers like a water reservoir, or more hull.', 'bad'); }
   if (!SST.heat.hot) S.flags.hotWarned = false;
   for (const p of work) {
-    let target = 60 + (cooks > 0 ? 5 : -5) + (roomOk('mess_hall') ? 5 : 0) + (S.power.short ? -8 : 0) + MOODX + (p.pet ? D.hb.pets.moraleOwner : 0) + decorMorale(p) + (p.griefUntil && p.griefUntil > Math.floor(S.t / DAY) ? D.hb.pets.griefMorale : 0);
+    let target = 60 + (cooks > 0 ? 5 : -5) + (roomOk('mess_hall') ? 5 : 0) + (S.power.short ? -8 : 0) + MOODX + (p.pet ? D.hb.pets.moraleOwner : 0) + decorMorale(p) + crewMood(p) + (p.griefUntil && p.griefUntil > Math.floor(S.t / DAY) ? D.hb.pets.griefMorale : 0);
     if (p.duty && isOffRole(p, p.duty)) target -= 6 * ((p.traits.ambition || 50) / 50);
     if (!p.duty) target -= 4;
     p.morale = clamp(p.morale + (target - p.morale) * 0.15, 0, 100);
@@ -1514,6 +1600,7 @@ function day() {
   studyDay(out);
   herdDay(out);
   peoplesDay();
+  crewDay();
   cloneDay();
   // xp from shifts
   for (const p of work) {
@@ -1660,6 +1747,7 @@ const api = {
   VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
+  isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SIM = api;

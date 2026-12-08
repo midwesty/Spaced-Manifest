@@ -212,6 +212,22 @@ def steps(pg, name):
     pg.wait_for_timeout(200)
     pg.click('[data-enc="talk"]')
     if pg.evaluate("!!SIM.S.encounter"): errors.append(f'{name}: answering the hail failed')
+    # alien crew: a Poignant volunteer (no craft needed for a fleet people), plus a Thallin to check how other bodies draw
+    home = pg.evaluate("SIM.S.map.here")
+    pg.evaluate("const st = SIM.S.peoples.poignant; st.contact = 3; st.attitude = 40; st.nextOffer = 0; st.offer = null; SIM.S.map.here = st.base; SIM.advance(SIM.DAY)")
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="peoples"]')
+    if pg.locator('[data-recruit="poignant"]').count() != 1: errors.append(f'{name}: no Poignant volunteer offered')
+    else:
+        pg.screenshot(path=f'{SHOTS}/{name}_5i_volunteer.png', full_page=True)
+        pg.click('[data-recruit="poignant"]'); pg.wait_for_timeout(150)
+        if pg.evaluate("SIM.aliensOf('poignant').length") != 1: errors.append(f'{name}: recruiting failed: ' + pg.evaluate("SIM.canRecruit('poignant')"))
+    pg.evaluate(f"SIM.S.map.here = '{home}'; const src = SIM.S.people[SIM.S.order[1]]; SIM.S.people.xT = Object.assign(JSON.parse(JSON.stringify(src)), {{ id: 'xT', species: 'thallin', look: null, state: 'active', duty: null, name: {{ first: 'Vess', last: 'of the Veil' }}, pet: null }}); SIM.S.order.push('xT')")
+    pg.click('[data-tab="crew"]'); pg.click('[data-csub="people"]'); pg.wait_for_selector('[data-person="xT"]')
+    no_overflow(pg, name, 'alien crew')
+    pg.click('[data-person="xT"]'); pg.wait_for_selector('#pfreeze')
+    pg.screenshot(path=f'{SHOTS}/{name}_5j_alien.png', full_page=True)
+    pg.click('#pfreeze'); pg.wait_for_timeout(150)
+    if pg.evaluate("SIM.S.people.xT.state") != 'asleep': errors.append(f'{name}: back to cryo failed')
     # the star map
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_selector('#starmap')
     no_overflow(pg, name, 'map')

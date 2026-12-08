@@ -746,6 +746,22 @@
   "notes": "The captain's own room: more space for decor, aquariums and trophies. Passes down the captain line. One per ship."
  },
  {
+  "id": "habitat",
+  "label": "Alien habitat",
+  "dept": "culture",
+  "w": 2,
+  "h": 2,
+  "power": -3,
+  "staff": 1,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 40,
+   "parts": 20,
+   "chemicals": 5
+  },
+  "notes": "A sealed room tuned to one people's home world: its heat, wet, soil or light. Crew from that world live here (4 per room). Retune it any time."
+ },
+ {
   "id": "cloning_lab",
   "label": "Cloning lab",
   "dept": "science",

@@ -39,7 +39,49 @@
    "hues": [
     "#5a7a3a",
     "#d8e86a"
-   ]
+   ],
+   "crew": {
+    "stats": {
+     "wit": 1,
+     "grit": 1,
+     "agility": -1
+    },
+    "skills": [
+     "botany",
+     "chemistry",
+     "medicine",
+     "research",
+     "life_systems"
+    ],
+    "diet": {
+     "water": 2.5
+    },
+    "air": 1,
+    "lives": [
+     "habitat",
+     "hydroponics",
+     "arboretum"
+    ],
+    "first": [
+     "Vess",
+     "Orrun",
+     "Thal",
+     "Ilm",
+     "Saaro",
+     "Wend",
+     "Ulo",
+     "Mirr"
+    ],
+    "last": [
+     "of the Veil",
+     "of the Third Grove",
+     "of Deep Root",
+     "of the Wet Season",
+     "of Long Shade"
+    ],
+    "note": "Drinks instead of eats, and breathes out more air than it takes in. Wilts without soil: a habitat, hydroponics or an arboretum."
+   },
+   "seesUs": "TODO (Mat): one sentence on how the Thallin see humans, for CAM to quote."
   },
   {
    "id": "cindrak",
@@ -79,7 +121,49 @@
    "hues": [
     "#4a3a32",
     "#d9762a"
-   ]
+   ],
+   "crew": {
+    "stats": {
+     "might": 2,
+     "grit": 1,
+     "presence": -1
+    },
+    "skills": [
+     "mining",
+     "security",
+     "fabricating",
+     "marksmanship",
+     "geology"
+    ],
+    "diet": {
+     "metals": 0.4,
+     "food": 0.4
+    },
+    "air": -2,
+    "lives": [
+     "habitat",
+     "reactor"
+    ],
+    "first": [
+     "Kesh",
+     "Varr",
+     "Durn",
+     "Ashka",
+     "Thorek",
+     "Brisk",
+     "Ondra",
+     "Cael"
+    ],
+    "last": [
+     "Ember-Shell",
+     "Cinderback",
+     "Third Vent",
+     "Slag-Kin",
+     "Ashfall"
+    ],
+    "note": "Grinds metal into its diet. Needs heat: a habitat or a berth near the reactor."
+   },
+   "seesUs": "TODO (Mat): one sentence on how the Cindrak see humans, for CAM to quote."
   },
   {
    "id": "lumari",
@@ -119,7 +203,50 @@
    "hues": [
     "#5a3a6a",
     "#e05a9a"
-   ]
+   ],
+   "crew": {
+    "stats": {
+     "agility": 1,
+     "wit": 1,
+     "might": -1
+    },
+    "skills": [
+     "aquaculture",
+     "comms",
+     "navigation",
+     "xenobiology",
+     "arts"
+    ],
+    "diet": {
+     "water": 1.5,
+     "organics": 0.3,
+     "food": 0.3
+    },
+    "air": -1,
+    "lives": [
+     "habitat",
+     "aquaculture"
+    ],
+    "first": [
+     "Ilu",
+     "Sennai",
+     "Oru",
+     "Mirae",
+     "Tesk",
+     "Wiloa",
+     "Navi",
+     "Pell"
+    ],
+    "last": [
+     "Bright-Below",
+     "Slow Tide",
+     "Fourth Current",
+     "Deepglow",
+     "Coldwater"
+    ],
+    "note": "Lives wet. Needs a habitat or the aquaculture tanks. Speaks in light, so it reads screens and signals fast."
+   },
+   "seesUs": "TODO (Mat): one sentence on how the Lumari see humans, for CAM to quote."
   },
   {
    "id": "poignant",
@@ -157,7 +284,50 @@
    "hues": [
     "#6a6e6a",
     "#c8402a"
-   ]
+   ],
+   "crew": {
+    "stats": {
+     "grit": 1,
+     "tech": 1
+    },
+    "skills": [
+     "piloting",
+     "eva",
+     "repair",
+     "survival",
+     "astrogation",
+     "security"
+    ],
+    "diet": {
+     "food": 1
+    },
+    "air": -2,
+    "lives": [],
+    "first": [
+     "Ansel",
+     "Mirabel",
+     "Corwin",
+     "Isolde",
+     "Tamsin",
+     "Ezra",
+     "Lark",
+     "Odile"
+    ],
+    "last": [
+     "Vane",
+     "Harrow",
+     "Kestrel",
+     "Marrow",
+     "Sable"
+    ],
+    "start": {
+     "type": "hollow",
+     "zone": "all",
+     "ep": 40
+    },
+    "note": "Human, three centuries removed. Born in the void, changed by it, and not always trusted by our own crew."
+   },
+   "seesUs": "TODO (Mat): one sentence on how the Poignant see humans, for CAM to quote."
   }
  ],
  "relic": {
@@ -321,5 +491,31 @@
    "parts": 8
   },
   "hail": "A ship of patched hulls hails us in an accent CAM needs a moment to place. They want supplies. They say it the way people say it who have been told no before. (TODO: Mat's dialog)"
+ },
+ "crew": {
+  "_note": "Alien crew: warm peoples (attitude 15+) we can talk with offer a volunteer now and then. They need a ride (a ready craft) and a bunk.",
+  "minAttitude": 15,
+  "everyDays": 30,
+  "offerDays": 10,
+  "maxPerPeople": 4,
+  "homeDose": 0.3,
+  "missionHomeOdds": 8,
+  "noHome": {
+   "morale": -15,
+   "health": -0.5
+  },
+  "unease": {
+   "start": -3,
+   "days": 60,
+   "after": 1
+  },
+  "attitudePerDay": 0.05,
+  "deathAttitude": -20,
+  "freeze": {
+   "cost": {
+    "medicine": 1
+   },
+   "revivalDays": 1
+  }
  }
 }

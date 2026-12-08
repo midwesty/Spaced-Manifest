@@ -16,6 +16,17 @@
 
 
 
+## v0.22.0 — alien crew (Dec 8, 2026)
+- **Volunteers:** once a people is warm toward us (attitude 15+) and we can really talk, one of them asks to join about once a month (Space → Peoples). The offer waits 10 days. Bring them aboard in their system: a ready craft carries them up (the Poignant come by ship), and they need a bunk. Up to 4 per people.
+- **Their own bodies and needs** (data/peoples.json → crew): the Thallin drink water instead of eating and breathe out air; the Cindrak grind metal into their food; the Lumari need water and organics; the Poignant eat like us. Each people's skills and stats lean their own way.
+- **A home aboard:** new room, the **alien habitat** (tuned to one people, holds 4). Plant people also live in hydroponics or an arboretum, the Lumari in aquaculture tanks, the Cindrak near the reactor. Without a home they lose morale and slowly get sick; CAM warns once.
+- **Exposure:** their home world's exposure barely touches them (30%). Poignant volunteers arrive already changed by centuries in the void. Body changes tint how other peoples are drawn.
+- **The crew adjusts:** the first of a people aboard makes the human crew uneasy (small morale dip) that turns into pride over about two months. Having them aboard keeps their people warm toward us; if one dies with us, their people hear about it.
+- **Missions:** someone from a world's own biome on the team improves the odds there.
+- **Back to cryo:** anyone awake except the captain can be frozen again (cryo bay, 1 medicine) and woken later like any sleeper. Useful for long trips and for crew we can't feed.
+- **How other peoples look:** crew from non-human peoples appear with their own body in lists, panels and walking the decks in 3D.
+- Each people now has a **"How they see us"** sentence for Mat to write; once written, CAM quotes it at first contact and the Peoples page shows it.
+
 ## v0.21.0 — the peoples (Dec 7, 2026)
 - **Four peoples** (data/peoples.json; names are placeholders for Mat to choose): the Thallin (rooted fungal network, settled, chemical language), the Cindrak (shelled, honor-bound, volcanic, industrial, spoken language), the Lumari (deep-ocean tentacled, settled, speak in light), and the Poignant (descendants of the Poignance, the ark that left Earth centuries before us; interstellar scavengers who speak an old form of our language). The Glassreef Builders are gone; only their relics remain. Each people descends from one of the animal families, so its body follows that family's plan. They are placed on suitable worlds from the game's seed; nobody lives at Landfall.
 - **Finding them:** survey landings on their worlds show signs of a people (industrial peoples show lights even from an orbital scan). The world list and the Peoples page then show them.

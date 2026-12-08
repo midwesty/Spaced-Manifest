@@ -801,6 +801,44 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.S.res.food < f0 || SIM.shipStats().val.defense >= 10, 'refusing without guns: they take it anyway');
   const js = SIM.serialize(); SIM.load(js);
   ok(SIM.S.peoples.thallin.contact === 3 && SIM.S.map.systems.some(x => x.planets.some(p => p.people === 'thallin')), 'the peoples survive save and load');
-}
+// ---- 26. v0.22: alien crew (same game as 25) ----
+{
+  const PP = SIM.S.peoples, wid = PP.thallin.worlds[0], sys = SIM.S.map.systems.find(x => x.planets.some(p => p.id === wid));
+  SIM.S.map.here = sys.id; SIM.S.map.trip = null;
+  PP.thallin.attitude = 50; PP.thallin.nextOffer = 0; PP.thallin.offer = null;
+  SIM.S.res.water = 500; SIM.S.res.medicine = 40; SIM.S.res.food = 300;
+  SIM.advance(SIM.DAY);
+  ok(PP.thallin.offer && PP.thallin.offer.person.species === 'thallin', 'a warm people offers a volunteer');
+  SIM.S.fleet.forEach(c => { c.status = 'docked'; c.cond = 100; c.built = true; });
+  // make sure there is a bunk
+  for (let y = 11; y <= 13 && SIM.awake().length >= SIM.beds(); y++) for (let x = 6; x < 26 && SIM.awake().length >= SIM.beds(); x++) if (!SIM.canBuild('quarters', x, y)) { SIM.build('quarters', x, y); SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); }
+  const n0 = SIM.awake().length;
+  ok(SIM.recruit('thallin') === '', 'bring the volunteer aboard: ' + SIM.canRecruit('thallin'));
+  const T = SIM.aliensOf('thallin')[0];
+  ok(T && SIM.isAlien(T) && SIM.awake().length === n0 + 1, 'they are crew now');
+  const fl = SIM.flows();
+  ok(fl.F.water.some(x => /Other crew/.test(x.src)) && !fl.F.food.some(x => /Thallin/.test(x.src)), 'the Thallin drink instead of eat');
+  ok(fl.F.air.some(x => /breathing out/.test(x.src) && x.v > 0), 'and breathe out air');
+  ok(SIM.hasHome(T) === SIM.S.rooms.some(r => ['hydroponics', 'arboretum'].includes(r.type) && r.built), 'hydroponics counts as home for a plant people');
+  ok(SIM.unease() < 0, 'the human crew is uneasy at first');
+  const e0 = JSON.stringify(T.exposure); const ht = SIM.homeType(T); SIM.dose(T, ht, 'arms', 10);
+  ok(T.exposure[ht].arms === 3, 'their home exposure barely touches them (' + T.exposure[ht].arms + ')');
+  const a0 = PP.thallin.attitude; SIM.advance(SIM.DAY * 10);
+  ok(PP.thallin.attitude > a0 - 1, 'having one of them aboard keeps the relationship warm');
+  ok(SIM.freeze(T.id) === '' && T.state === 'asleep', 'alien crew can go into cryo');
+  ok(SIM.canWake(T.id) === '' && SIM.wake(T.id) === '', 'and be woken again');
+  ok(SIM.freeze(SIM.S.captain).length > 0, 'the captain cannot be frozen');
+  // Poignant volunteers arrive changed by the void
+  PP.poignant.contact = 3; PP.poignant.attitude = 40; PP.poignant.nextOffer = 0; PP.poignant.offer = null; SIM.S.map.here = PP.poignant.base;
+  SIM.advance(SIM.DAY);
+  ok(PP.poignant.offer, 'the Poignant offer too');
+  if (SIM.awake().length >= SIM.beds()) { const q = SIM.working().find(p => !p.isCaptain && !SIM.isAlien(p)); SIM.freeze(q.id); }
+  ok(SIM.recruit('poignant') === '', 'a Poignant joins: ' + SIM.canRecruit('poignant'));
+  const Q = SIM.aliensOf('poignant')[0];
+  ok(Q && Q.look && SIM.mutations(Q).length > 0, 'they eat like us but carry void changes (' + SIM.mutations(Q).map(m => m.m.name).join(', ') + ')');
+  const at = PP.poignant.attitude; Q.health = 0; SIM.S.people[Q.id].state = 'active';
+  const js0 = SIM.serialize(); SIM.load(js0);
+  ok(SIM.aliensOf('thallin').length === 1 && SIM.S.people[T.id].species === 'thallin', 'alien crew survive save and load');
+}}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

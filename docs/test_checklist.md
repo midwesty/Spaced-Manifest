@@ -61,3 +61,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Share technology: the consequences card appears; a season later their tech level rises; others' attitude drops.
 - [ ] A Poignant ship hails you (more likely near their base): try give / talk / refuse (with and without guns).
 - [ ] Names: tell Claude the names you want for the four peoples.
+
+## Alien crew (v0.22)
+- [ ] Get a people to warm (gifts, trade). Within a month one asks to join (Space → Peoples, with a ★ card).
+- [ ] Bring them aboard (in their system, ready craft, free bunk). They show with their own body in Crew and on the deck.
+- [ ] Their panel lists what they eat and where they can live. Without a home they get sick: build an alien habitat (room panel: "Tuned for").
+- [ ] Resources tab: the Thallin drink instead of eat and breathe out air; Cindrak eat metal.
+- [ ] A Poignant volunteer arrives with void body changes.
+- [ ] Put someone back in cryo from their panel ("Back to cryo") and wake them again.
+- [ ] Write: one "how they see us" sentence per people (and their names).

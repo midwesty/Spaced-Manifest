@@ -183,7 +183,8 @@ function create(container, opts) {
       let room = p.state === 'reviving' ? cryo : du && du.room !== 'anywhere' ? S.rooms.find(r => r.type === du.room && r.built) : home;
       if (!room) room = home; if (!room || (room.deck || 0) !== DI) continue;
       const mz = {}; for (const x of SIM.mutations(p)) mz[x.zone] = { type: x.m.type, tier: x.m.tier };
-      const f = root.V3D.person(p.look, mz, D.mutationLooks);
+      let f; if (SIM.isAlien(p) && !SIM.humanBody(p)) { const P0 = D.peoples.peoples.find(x => x.id === p.species), ms = SIM.mutations(p), ML = ms.length && D.mutationLooks.types[ms[0].m.type]; f = root.V3D.creature(P0.look, [P0.hues[0], ML ? ML.glow : P0.hues[1]], 2); f.scale.multiplyScalar(1.6); }
+      else f = root.V3D.person(p.look, mz, D.mutationLooks);
       scene.add(f);
       const cells = room.cells, at = cells[k++ % cells.length];
       f.position.set(wx(at[0]) + ((k % 3) - 1) * 0.45, 0, wz(at[1]) + ((k % 2) ? 0.4 : -0.4));

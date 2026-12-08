@@ -765,7 +765,7 @@ function viewCrew(m) {
   m.innerHTML = `<h2 class="sr-only">Crew</h2><h3 style="margin:0 0 6px">People <span class="muted" style="font-size:.9rem">${SIM.awake().length} awake · ${SIM.beds()} bunks</span></h3>
    <div class="people">${people.map(p => {
      const duty = p.duty ? D.duties.find(d => d.id === p.duty) : null;
-     return `<article class="card person"${p.state === 'dead' ? ' style="opacity:.6"' : ''}>${portrait(p.look, 64, p.state === 'dead', mutMap(p))}<div>
+     return `<article class="card person"${p.state === 'dead' ? ' style="opacity:.6"' : ''}>${pic(p, 64)}<div>
       <h3 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h3>
       <div class="muted" style="font-size:.85rem">${esc(p.earthProfession)} · ${stateText(p)}</div>
       ${p.state !== 'dead' ? `<div class="kv" style="margin:6px 0"><span>Health</span>${bar(p.health, 'Health')}<span>Morale</span>${bar(p.morale, 'Morale')}</div>
@@ -783,7 +783,7 @@ function viewManifest(m) {
    <p class="muted" style="font-size:.85rem">Waking costs 3 food and ${SIM.hasRoom('medbay') ? 2 : 3} medicine${SIM.hasRoom('medbay') ? '' : ' (2 with a med bay, and revival is gentler)'}. Corrupted fields recover as CAM's trust grows.</p>
    <div class="people">${list.map(p => {
      const v = vis(p), why = SIM.canWake(p.id), pick = S.suggestion && S.suggestion.id === p.id;
-     return `<article class="card person${pick ? ' pick' : ''}">${v >= 40 ? portrait(p.look, 64, false, mutMap(p)) : '<svg class="portrait" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect width="64" height="64" fill="#0b1120"/><text x="32" y="40" fill="#6d6253" font-size="24" text-anchor="middle">?</text></svg>'}<div>
+     return `<article class="card person${pick ? ' pick' : ''}">${v >= 40 ? pic(p, 64, false) : '<svg class="portrait" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect width="64" height="64" fill="#0b1120"/><text x="32" y="40" fill="#6d6253" font-size="24" text-anchor="middle">?</text></svg>'}<div>
        <h3 style="margin:0">${esc(nameFor(p))}${pick ? ' <span class="badge heir">CAM suggests</span>' : ''}</h3>
        <div class="muted" style="font-size:.85rem">Pod ${esc(p.pod)} · ${v >= 40 ? esc(p.earthProfession) : CORRUPT}</div>
        <div class="kv" style="margin:6px 0"><span>Pod</span>${bar(p.podCondition, 'Pod condition')}</div>
@@ -819,6 +819,13 @@ function planetLine(p) {
   return (ppl ? '' : '') + b.label + ppl + ' · ' + p.size + ' · ' + p.gravity + ' gravity · ' + p.atmosphere + ' air · ' + (b.exposure || 'no') + ' exposure · likely: ' + Object.keys(b.resources).join(', ') + (life ? ' · life: ' + (life.length ? life.length + ' species, ' + life.filter(x => x.known >= 1).length + ' seen' : 'none found') : '');
 }
 /* ---------- creatures: drawn from their body plan (shape, limbs, extras, eyes, colors) ---------- */
+/* a person's picture: humans get a face; crew from other peoples are drawn with their own body, tinted by any body changes */
+function pic(p, size, dead) {
+  if (!(SIM.isAlien(p) && !SIM.humanBody(p))) return portrait(p.look, size, dead === undefined ? p.state === 'dead' : dead, mutMap(p));
+  const P0 = D.peoples.peoples.find(x => x.id === p.species), ms = SIM.mutations(p), ML = ms.length && D.mutationLooks.types[ms[0].m.type];
+  const svg = creatureSVG({ look: P0.look, hues: [P0.hues[0], ML ? ML.glow : P0.hues[1]], size: 2, known: 3, desc: nameFor(p) }, size);
+  return `<span class="portrait alienpic" role="img" aria-label="${esc(nameFor(p) + ', one of ' + P0.name + (ms.length ? ', with body changes' : ''))}" style="display:inline-block${p.state === 'dead' ? ';opacity:.5;filter:grayscale(1)' : ''}">${svg}</span>`;
+}
 function creatureSVG(sp, size) {
   const L = sp.look, c1 = esc(sp.hues[0]), c2 = esc(sp.hues[1]), s = size || 80, unk = sp.known < 1;
   if (unk) return `<svg viewBox="0 0 80 60" width="${s}" height="${s * 0.75}" aria-hidden="true"><rect width="80" height="60" rx="6" fill="#0b1120"/><text x="40" y="38" text-anchor="middle" font-size="22" fill="#6d6253">?</text></svg>`;
@@ -883,11 +890,15 @@ function viewPeoples(m) {
        <p class="muted" style="margin:3px 0;font-size:.85rem">${st.contact >= 2 ? D.peoples.techWords[st.tech] + ' · they speak in ' + esc(L.label) + ' · ' : ''}${p.fleet ? 'ships based near ' + esc(SIM_sys(st.base).name) : 'worlds: ' + esc(worlds.join(', '))}</p>
        ${st.contact === 1 ? '<p style="font-size:.88rem;margin:3px 0">Only signs so far. Send a <strong>First contact</strong> mission from Missions when you are in their system.</p>' : ''}
        ${st.contact >= 2 ? `<p style="margin:3px 0;font-size:.9rem">Toward us: ${att(st.attitude)}${st.outcome ? ' · first contact: ' + esc(st.outcome) : ''}${st.techUntil ? ' · taking in our technology' : ''}</p>` : ''}
+       ${st.contact >= 3 && p.crew ? (() => { const ab = SIM.aliensOf(p.id), o = st.offer, why = o ? SIM.canRecruit(p.id) : ''; return `<p style="margin:3px 0;font-size:.88rem">Aboard: ${ab.length ? esc(ab.map(nameFor).join(', ')) : 'none yet'}${st.attitude < D.peoples.crew.minAttitude ? ' · <span class="muted">they will offer volunteers once they are warm toward us</span>' : ''}</p>${o ? `<div class="card" style="margin:6px 0;border-color:#4fae6a"><strong>★ ${esc(nameFor(o.person))} asks to join the crew</strong><p style="margin:3px 0;font-size:.85rem">${esc(Object.entries(o.person.skills).map(([k, l]) => D.skills.find(x => x.id === k).label + ' ' + l).join(' · '))} · ${esc(D.stats.filter(x => o.person.stats[x.id] >= 4).map(x => x.label).join(', ') || 'no standout stats')}</p><p class="muted" style="margin:3px 0;font-size:.82rem">${esc(p.crew.note)} Waits ${Math.max(0, o.until - Math.floor(S.t / SIM.DAY))} more days.</p><div class="row"><button class="btn small primary" data-recruit="${p.id}"${why ? ' aria-disabled="true"' : ''}>Bring aboard</button><button class="btn small" data-decline="${p.id}">Decline kindly</button></div>${why ? `<p class="muted" style="font-size:.8rem;margin:2px 0">${esc(why)}</p>` : ''}</div>` : ''}`; })() : ''}
+       ${p.seesUs && !/^TODO/.test(p.seesUs) && st.contact >= 2 ? `<p class="muted" style="font-size:.85rem;margin:3px 0"><em>How they see us:</em> ${esc(p.seesUs)}</p>` : ''}
        ${st.contact === 2 ? `<div class="row">${bar(st.lang, 'Language')}<button class="btn small" data-lang="${p.id}">Study their language (${D.peoples.language.research} research)</button></div>` : ''}
        ${st.contact >= 3 ? `<div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn small" data-gift="${p.id}">Gifts (${esc(costText(D.peoples.actions.gift.cost))})</button>${p.wants.map(w => `<button class="btn small" data-trade="${p.id}:${w}">Trade ${D.peoples.actions.trade.give} ${esc(w)}</button>`).join('')}${p.fleet ? '' : `<button class="btn small" data-share="${p.id}">Share technology…</button>`}</div>${here ? '' : '<p class="muted" style="font-size:.8rem;margin:2px 0">Dealings happen in their system.</p>'}` : ''}</div></article>`; }).join('') : '<p class="muted">No one yet. Survey worlds in other systems; some show signs of a people.</p>'}`;
   m.querySelectorAll('[data-enc]').forEach(b => b.onclick = () => { const e = SIM.answerEncounter(b.dataset.enc); if (e) return toast(e); renderAll(); });
   m.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { const e = SIM.studyLanguage(b.dataset.lang); if (e) return toast(e); renderMain(); focusSel(`[data-lang="${b.dataset.lang}"]`); });
   m.querySelectorAll('[data-gift]').forEach(b => b.onclick = () => { const e = SIM.gift(b.dataset.gift); if (e) return toast(e); renderAll(); });
+  m.querySelectorAll('[data-recruit]').forEach(b => b.onclick = () => { const e = SIM.recruit(b.dataset.recruit); if (e) return toast(e); AUDIO.play('confirm'); toast('Welcome aboard.'); renderAll(); });
+  m.querySelectorAll('[data-decline]').forEach(b => b.onclick = () => { SIM.declineOffer(b.dataset.decline); renderAll(); });
   m.querySelectorAll('[data-trade]').forEach(b => b.onclick = () => { const [p, w] = b.dataset.trade.split(':'); const e = SIM.trade(p, w); if (e) return toast(e); renderAll(); });
   m.querySelectorAll('[data-share]').forEach(b => b.onclick = () => { const id = b.dataset.share, w = SIM.canDeal(id, 'share_tech'); if (w) return toast(w); consequences('share_tech', D.peoples.peoples.find(x => x.id === id).name, () => { const e = SIM.shareTech(id); if (e) return toast(e); renderAll(); }); });
 }
@@ -1106,6 +1117,7 @@ function openRoom(uid) {
    ${D.upgrades.never.includes(r.type) ? '' : (() => { const t = D.upgrades.tiers[(r.mk || 1) - 1], nt = D.upgrades.tiers[(r.mk || 1)], why = SIM.canUpgrade(r.uid);
      return `<h3>Upgrades</h3><p><strong>${esc(t.label)}</strong>${r.up ? ' · upgrading to ' + esc(D.upgrades.tiers[r.up - 1].label) + ': ' + Math.round(r.upProg / SIM.upgradeNeed(r) * 100) + '% (it keeps working meanwhile)' : ''}</p>
      ${nt && !r.up ? `<p style="font-size:.9rem">${esc(nt.label)}: makes ×${nt.out} (now ×${t.out}), ${nt.slots - t.slots > 0 ? '+' + (nt.slots - t.slots) + ' staff place, ' : ''}uses ×${nt.power} power. Cost: ${esc(costText(SIM.upgradeCost(r)))}. About ${Math.ceil(r.cells.length * nt.work)} build-days; people on Construction speed it up.</p><div class="row"><button class="btn small primary" id="rup"${why ? ' aria-disabled="true"' : ''}>Upgrade to ${esc(nt.label)}</button> <span class="muted" style="font-size:.85rem">${esc(why)}</span></div>` : !nt ? '<p class="muted">Top mark.</p>' : ''}`; })()}
+   ${r.type === 'habitat' ? (() => { const met = D.peoples.peoples.filter(q => S.peoples[q.id] && S.peoples[q.id].contact >= 2 && q.crew && q.crew.lives.includes('habitat')); return `<h3>Tuned for</h3><label class="field"><span class="sr-only">Habitat tuned for</span><select id="rtune"><option value="">Not tuned yet${met.length ? ' (tunes itself to whoever needs it)' : ''}</option>${met.map(q => `<option value="${q.id}"${r.tune === q.id ? ' selected' : ''}>${esc(q.name.replace(/^./, c => c.toUpperCase()))} (${SIM.aliensOf(q.id).length} aboard)</option>`).join('')}</select></label><p class="muted" style="font-size:.82rem;margin:2px 0">Holds 4 crew from that world. Others can't live in it while it's tuned this way.</p>`; })() : ''}
    ${r.built ? (() => { const sl = SIM.decorSlots(r), dl = r.decor || [], opts = D.decor.items.filter(it => !it.onlyIn || it.onlyIn.includes(r.type)).map(it => [it.id, it.label + ' (' + costText(it.cost) + ', +' + it.morale + ')']).concat(S.trophies.filter(t => !S.rooms.some(q => (q.decor || []).some(e => e.trophy === t.id))).map(t => [t.id, '🏆 ' + t.label]));
      return `<h3>Decor <span class="muted" style="font-weight:400;font-size:.85rem">${dl.length} of ${sl} · lifts whoever works here${r.type === 'captains_quarters' ? ' (and the captain)' : ''}</span></h3>${dl.length ? '<ul class="plain">' + dl.map((e, i) => `<li><span>${e.trophy ? '🏆 ' + esc((S.trophies.find(t => t.id === e.trophy) || {}).label || 'Trophy') : esc(D.decor.items.find(x => x.id === e.item).label) + (e.fish ? ' (' + esc(e.fish.label.toLowerCase()) + ')' : '')}</span><button class="btn small" data-rdec="${i}">Remove</button></li>`).join('') + '</ul>' : ''}
      ${dl.length < sl ? `<div class="row"><label class="field" style="flex:1"><span class="sr-only">Decor to add</span><select id="rdecadd">${opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></label><button class="btn small" id="rdecgo">Add</button></div>` : ''}`; })() : ''}
@@ -1116,6 +1128,7 @@ function openRoom(uid) {
      sh.querySelector('#rdemo').onclick = () => { SIM.snapshot('take apart ' + def.label.toLowerCase()); const e = SIM.demolish(uid); if (e) { SIM.undo(true); toast(e); } else { closeSheet(); toast(def.label + ' taken apart. Undo is above the panel.'); } };
      sh.querySelectorAll('[data-rf]').forEach(x => x.onclick = () => { SIM.snapshot('repaint'); SIM.repaint(uid, x.dataset.rf); AUDIO.play('click'); openRoom(uid); });
      const ru = sh.querySelector('#rup'); if (ru) ru.onclick = () => { if (ru.getAttribute('aria-disabled')) return toast(SIM.canUpgrade(uid)); SIM.snapshot('upgrade ' + def.label.toLowerCase()); const e = SIM.upgradeRoom(uid); if (e) { SIM.undo(true); return toast(e); } AUDIO.play('build'); toast('Upgrade started.'); openRoom(uid); renderAll(true); };
+     const tn = sh.querySelector('#rtune'); if (tn) tn.onchange = () => { const e = SIM.tuneHabitat(uid, tn.value); if (e) return toast(e); renderAll(true); };
      sh.querySelectorAll('[data-rdec]').forEach(b => b.onclick = () => { SIM.snapshot('remove decor'); SIM.removeDecor(uid, +b.dataset.rdec); openRoom(uid); renderAll(true); });
      const dg = sh.querySelector('#rdecgo'); if (dg) dg.onclick = () => { const v = sh.querySelector('#rdecadd').value; SIM.snapshot('add decor'); const e = SIM.addDecor(uid, v); if (e) { SIM.undo(true); return toast(e); } AUDIO.play('confirm'); openRoom(uid); renderAll(true); focusSel('#rdecgo'); };
      sh.querySelector('#rwin').onclick = () => { const b = B(); b.view = 'deck'; b.mode = 'window'; b.deck = r.deck || 0; let c = null; for (const [x, y] of r.cells) if (!c && pickSide(x, y, b.deck)) c = [x, y]; c = c || [r.x, r.y]; b.gx = c[0]; b.gy = c[1]; b.side = pickSide(c[0], c[1], b.deck) || 'n'; UI.tab = 'ship'; closeSheet(true); renderGame(); toast('Pick a wall for the window, then Add window.'); };
@@ -1157,11 +1170,12 @@ function openPerson(id) {
   const groups = {};
   const canAssign = p.state === 'active' || p.state === 'reviving';
   if (canAssign) for (const d of SIM.dutyOptions()) (groups[d.dept] = groups[d.dept] || []).push(d);
-  openSheet(`<div class="person">${v >= 40 ? (SIM.mutations(p).length ? bodySVG(p, 170) : portrait(p.look, 64, p.state === 'dead')) : ''}<div><h2 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h2>
+  openSheet(`<div class="person">${v >= 40 ? (SIM.isAlien(p) && !SIM.humanBody(p) ? pic(p, 110) : SIM.mutations(p).length ? bodySVG(p, 170) : portrait(p.look, 64, p.state === 'dead')) : ''}<div><h2 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h2>
     <div class="muted">${stateText(p)} · pod ${esc(p.pod)}</div></div></div>
    <div class="kv" style="margin-top:10px">
     <span>Profession</span><span>${v >= 40 ? esc(p.earthProfession) : CORRUPT}</span>
     <span>Origin</span><span>${v >= 40 ? esc(p.origin) : CORRUPT}</span>
+    ${SIM.isAlien(p) ? (() => { const P0 = D.peoples.peoples.find(x => x.id === p.species), C = P0.crew, home = SIM.hasHome(p); return `<span>People</span><span>${esc(P0.name.replace(/^./, c => c.toUpperCase()))}</span><span>Needs</span><span>${esc(Object.entries(C.diet).map(([k, v]) => v + ' ' + k).join(', '))} a day${C.air > 0 ? '; breathes out air' : ''}</span><span>Home</span><span class="${home ? 'ok' : 'bad'}">${C.lives.length ? (home ? '✓ ' : '✗ none: ') + esc(C.lives.map(t => D.rooms.find(r => r.id === t).label.toLowerCase()).join(' or ')) : 'anywhere aboard'}</span>`; })() : ''}
     <span>Age</span><span>${v >= 40 ? p.ageAtSleep + ' at sleep' : CORRUPT}</span>
     <span>Stats</span><span>${v >= 75 ? STATS6.map(k => esc(D.stats.find(s => s.id === k).label) + ' ' + p.stats[k]).join(' · ') : CORRUPT}</span>
     <span>Skills</span><span>${v >= 60 ? skills.map(([k, l]) => esc(D.skills.find(s => s.id === k).label) + ' ' + l).join(' · ') || 'none' : CORRUPT}</span>
@@ -1178,7 +1192,7 @@ function openPerson(id) {
     <label class="field"><span>Assignment</span><select id="pduty"><option value="">No duty (rest)</option>${Object.entries(groups).map(([dep, ds]) => `<optgroup label="${esc(D.departments.find(d => d.id === dep).label)}">${ds.map(d => `<option value="${d.id}"${p.duty === d.id ? ' selected' : ''}>${esc(d.label)}${d.id !== 'train' && SIM.isOffRole(p, d.id) ? ' (untrained)' : ''} — ${SIM.effSkill(p, d.skill).toFixed(1)}</option>`).join('')}</optgroup>`).join('')}</select></label>
     <label class="field" id="ptrainwrap"${p.duty === 'train' ? '' : ' hidden'}><span>Skill to train</span><select id="ptrain">${D.skills.map(s => `<option value="${s.id}"${p.trainSkill === s.id ? ' selected' : ''}>${esc(s.label)} (now ${p.skills[s.id] || 0})</option>`).join('')}</select></label>
     <p class="muted" style="font-size:.82rem">The number is how well they'd do it. Untrained people still help, learn as they go, and slowly lose morale if they're stuck outside their calling.</p>
-    ${!p.isCaptain ? `<button class="btn" id="pheir"${S.heir === p.id ? ' disabled' : ''}>${S.heir === p.id ? 'Named heir' : 'Name as heir'}</button>` : ''}` : ''}
+    <div class="row">${!p.isCaptain ? `<button class="btn" id="pheir"${S.heir === p.id ? ' disabled' : ''}>${S.heir === p.id ? 'Named heir' : 'Name as heir'}</button>` : ''}${p.state === 'active' && !p.isCaptain ? `<button class="btn" id="pfreeze"${SIM.canFreeze(p.id) ? ' aria-disabled="true"' : ''}>Back to cryo (${esc(costText(D.peoples.crew.freeze.cost))})</button>` : ''}</div>` : ''}
    ${asleep ? `<div class="row" style="margin-top:10px"><button class="btn primary" id="pwake"${SIM.canWake(p.id) ? ' aria-disabled="true"' : ''}>Wake ${esc(p.name.first)}</button><span class="muted">${esc(SIM.canWake(p.id))}</span></div>` : ''}`,
    sh => {
      const bk = sh.querySelector('#pbank'); if (bk) bk.onclick = () => { const e = SIM.bankDNA(p.id); if (e) return toast(e); toast('DNA banked.'); openPerson(id); };
@@ -1188,6 +1202,7 @@ function openPerson(id) {
      if (d) d.onchange = () => { sh.querySelector('#ptrainwrap').hidden = d.value !== 'train'; SIM.assign(p.id, d.value, sh.querySelector('#ptrain').value); renderAll(true); };
      const t = sh.querySelector('#ptrain'); if (t) t.onchange = () => { SIM.assign(p.id, 'train', t.value); };
      const h = sh.querySelector('#pheir'); if (h) h.onclick = () => { act(SIM.setHeir(p.id)); openPerson(id); };
+     const fz = sh.querySelector('#pfreeze'); if (fz) fz.onclick = () => { const e = SIM.freeze(p.id); if (e) return toast(e); toast(p.name.first + ' is back in cryo.'); closeSheet(); renderAll(true); };
      const w = sh.querySelector('#pwake'); if (w) w.onclick = () => { const r = SIM.wake(p.id); if (r) toast(r); else { closeSheet(); toast(nameFor(p) + ' is waking.'); } };
    });
 }
