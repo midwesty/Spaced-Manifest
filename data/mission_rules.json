@@ -1,530 +1,542 @@
 {
- "_note": "How each mission works. needs: a room, or craft: true for a docked craft. target: planet, system or lead. scanMin/scanMax: what the world must be scanned to. scanTo: what success raises it to. yield: resource ranges, or from: 'biome' (that world's resources x mult). cargo: a craft's hold multiplies the yield. decision: chance of a choice part-way. leadChance: chance of turning up a lead. exposure: how much the world's exposure the team takes (used once exposure is in play). repeat: can be run again on the same world. IDs match data/missions.json.",
- "orbital_scan": {
-  "needs": "bridge",
-  "target": "planet",
-  "scanMax": 0,
-  "base": 70,
-  "days": 0.5,
-  "fuel": 0,
-  "scanTo": 1,
-  "research": [
-   5,
-   10
-  ],
-  "exposure": "none"
- },
- "survey_landing": {
-  "craft": true,
-  "target": "planet",
-  "scanMin": 1,
-  "scanMax": 1,
-  "notBiomes": [
-   "gas_giant"
-  ],
-  "base": 55,
-  "days": 1,
-  "fuel": 3,
-  "scanTo": 2,
-  "research": [
-   8,
-   15
-  ],
-  "yield": {
-   "from": "biome",
-   "mult": 3
+  "_note": "How each mission works. needs: a room, or craft: true for a docked craft. target: planet, system or lead. scanMin/scanMax: what the world must be scanned to. scanTo: what success raises it to. yield: resource ranges, or from: 'biome' (that world's resources x mult). cargo: a craft's hold multiplies the yield. decision: chance of a choice part-way. leadChance: chance of turning up a lead. exposure: how much the world's exposure the team takes (used once exposure is in play). repeat: can be run again on the same world. IDs match data/missions.json.",
+  "orbital_scan": {
+    "needs": "bridge",
+    "target": "planet",
+    "scanMax": 0,
+    "base": 70,
+    "days": 0.5,
+    "fuel": 0,
+    "scanTo": 1,
+    "research": [
+      5,
+      10
+    ],
+    "exposure": "none"
   },
-  "leadChance": 0.35,
-  "decision": 0.4,
-  "exposure": "low",
-  "reveal": 0.5
- },
- "scout_party": {
-  "craft": true,
-  "target": "planet",
-  "scanMin": 2,
-  "scanMax": 2,
-  "notBiomes": [
-   "gas_giant"
-  ],
-  "base": 50,
-  "days": 3,
-  "fuel": 5,
-  "scanTo": 3,
-  "research": [
-   15,
-   30
-  ],
-  "leadChance": 0.6,
-  "decision": 0.5,
-  "exposure": "medium",
-  "reveal": 1
- },
- "mining_run": {
-  "craft": true,
-  "target": "planet",
-  "scanMin": 2,
-  "notBiomes": [
-   "gas_giant"
-  ],
-  "base": 55,
-  "days": 2,
-  "fuel": 4,
-  "yield": {
-   "from": "biome",
-   "mult": 12
+  "survey_landing": {
+    "craft": true,
+    "target": "planet",
+    "scanMin": 1,
+    "scanMax": 1,
+    "notBiomes": [
+      "gas_giant"
+    ],
+    "base": 55,
+    "days": 1,
+    "fuel": 3,
+    "scanTo": 2,
+    "research": [
+      8,
+      15
+    ],
+    "yield": {
+      "from": "biome",
+      "mult": 3
+    },
+    "leadChance": 0.35,
+    "decision": 0.4,
+    "exposure": "low",
+    "reveal": 0.5
   },
-  "cargo": true,
-  "decision": 0.35,
-  "exposure": "medium",
-  "repeat": true
- },
- "ice_harvest": {
-  "craft": true,
-  "target": "planet",
-  "scanMin": 1,
-  "biomes": [
-   "ice",
-   "ocean"
-  ],
-  "base": 60,
-  "days": 1.5,
-  "fuel": 3,
-  "yield": {
-   "water": [
-    30,
-    60
-   ],
-   "fuel": [
-    10,
-    22
-   ],
-   "ice": [
-    5,
-    15
-   ]
+  "scout_party": {
+    "craft": true,
+    "target": "planet",
+    "scanMin": 2,
+    "scanMax": 2,
+    "notBiomes": [
+      "gas_giant"
+    ],
+    "base": 50,
+    "days": 3,
+    "fuel": 5,
+    "scanTo": 3,
+    "research": [
+      15,
+      30
+    ],
+    "leadChance": 0.6,
+    "decision": 0.5,
+    "exposure": "medium",
+    "reveal": 1
   },
-  "cargo": true,
-  "decision": 0.25,
-  "exposure": "low",
-  "repeat": true
- },
- "gas_skim": {
-  "craft": true,
-  "target": "planet",
-  "scanMin": 1,
-  "biomes": [
-   "gas_giant"
-  ],
-  "base": 55,
-  "days": 1,
-  "fuel": 2,
-  "yield": {
-   "fuel": [
-    22,
-    45
-   ]
+  "mining_run": {
+    "craft": true,
+    "target": "planet",
+    "scanMin": 2,
+    "notBiomes": [
+      "gas_giant"
+    ],
+    "base": 55,
+    "days": 2,
+    "fuel": 4,
+    "yield": {
+      "from": "biome",
+      "mult": 12
+    },
+    "cargo": true,
+    "decision": 0.35,
+    "exposure": "medium",
+    "repeat": true
   },
-  "cargo": true,
-  "decision": 0.35,
-  "exposure": "low",
-  "repeat": true
- },
- "salvage": {
-  "craft": true,
-  "target": "system",
-  "base": 40,
-  "days": 1.5,
-  "fuel": 5,
-  "yield": {
-   "metals": [
-    20,
-    45
-   ],
-   "parts": [
-    8,
-    18
-   ],
-   "fuel": [
-    5,
-    14
-   ],
-   "food": [
-    0,
-    10
-   ]
+  "ice_harvest": {
+    "craft": true,
+    "target": "planet",
+    "scanMin": 1,
+    "biomes": [
+      "ice",
+      "ocean"
+    ],
+    "base": 60,
+    "days": 1.5,
+    "fuel": 3,
+    "yield": {
+      "water": [
+        30,
+        60
+      ],
+      "fuel": [
+        10,
+        22
+      ],
+      "ice": [
+        5,
+        15
+      ]
+    },
+    "cargo": true,
+    "decision": 0.25,
+    "exposure": "low",
+    "repeat": true
   },
-  "cargo": true,
-  "starBonus": {
-   "remnant": 15,
-   "binary": 5
+  "gas_skim": {
+    "craft": true,
+    "target": "planet",
+    "scanMin": 1,
+    "biomes": [
+      "gas_giant"
+    ],
+    "base": 55,
+    "days": 1,
+    "fuel": 2,
+    "yield": {
+      "fuel": [
+        22,
+        45
+      ]
+    },
+    "cargo": true,
+    "decision": 0.35,
+    "exposure": "low",
+    "repeat": true
   },
-  "leadChance": 0.15,
-  "decision": 0.3,
-  "exposure": "low",
-  "repeat": true
- },
- "sample_collect": {
-  "craft": true,
-  "target": "planet",
-  "scanMin": 2,
-  "notBiomes": [
-   "gas_giant"
-  ],
-  "base": 65,
-  "days": 1,
-  "fuel": 3,
-  "research": [
-   10,
-   20
-  ],
-  "yield": {
-   "from": "biome",
-   "only": [
-    "organics",
-    "chemicals",
-    "crystals",
-    "exotics"
-   ],
-   "mult": 4
+  "salvage": {
+    "craft": true,
+    "target": "system",
+    "base": 40,
+    "days": 1.5,
+    "fuel": 5,
+    "yield": {
+      "metals": [
+        20,
+        45
+      ],
+      "parts": [
+        8,
+        18
+      ],
+      "fuel": [
+        5,
+        14
+      ],
+      "food": [
+        0,
+        10
+      ]
+    },
+    "cargo": true,
+    "starBonus": {
+      "remnant": 15,
+      "binary": 5
+    },
+    "leadChance": 0.15,
+    "decision": 0.3,
+    "exposure": "low",
+    "repeat": true
   },
-  "exposure": "low",
-  "repeat": true,
-  "sample": true
- },
- "investigate_lead": {
-  "craft": true,
-  "target": "lead",
-  "base": 50,
-  "days": 2,
-  "fuel": 4,
-  "research": [
-   10,
-   25
-  ],
-  "decision": 0.5,
-  "exposure": "medium"
- },
- "decisions": [
-  {
-   "id": "unstable_ground",
-   "about": "The landing site is breaking up under the team.",
-   "options": [
+  "sample_collect": {
+    "craft": true,
+    "target": "planet",
+    "scanMin": 2,
+    "notBiomes": [
+      "gas_giant"
+    ],
+    "base": 65,
+    "days": 1,
+    "fuel": 3,
+    "research": [
+      10,
+      20
+    ],
+    "yield": {
+      "from": "biome",
+      "only": [
+        "organics",
+        "chemicals",
+        "crystals",
+        "exotics"
+      ],
+      "mult": 4
+    },
+    "exposure": "low",
+    "repeat": true,
+    "sample": true
+  },
+  "investigate_lead": {
+    "craft": true,
+    "target": "lead",
+    "base": 50,
+    "days": 2,
+    "fuel": 4,
+    "research": [
+      10,
+      25
+    ],
+    "decision": 0.5,
+    "exposure": "medium"
+  },
+  "decisions": [
     {
-     "id": "push",
-     "label": "Push on",
-     "odds": -15,
-     "yield": 1.3,
-     "days": 0
+      "id": "unstable_ground",
+      "about": "The landing site is breaking up under the team.",
+      "options": [
+        {
+          "id": "push",
+          "label": "Push on",
+          "odds": -15,
+          "yield": 1.3,
+          "days": 0
+        },
+        {
+          "id": "pull_back",
+          "label": "Pull back to safer ground",
+          "odds": 10,
+          "yield": 0.6,
+          "days": 0,
+          "safe": true
+        }
+      ]
     },
     {
-     "id": "pull_back",
-     "label": "Pull back to safer ground",
-     "odds": 10,
-     "yield": 0.6,
-     "days": 0,
-     "safe": true
-    }
-   ]
-  },
-  {
-   "id": "storm",
-   "about": "A storm front is rolling in fast.",
-   "options": [
-    {
-     "id": "wait",
-     "label": "Wait it out",
-     "odds": 5,
-     "yield": 1,
-     "days": 0.5,
-     "safe": true
+      "id": "storm",
+      "about": "A storm front is rolling in fast.",
+      "options": [
+        {
+          "id": "wait",
+          "label": "Wait it out",
+          "odds": 5,
+          "yield": 1,
+          "days": 0.5,
+          "safe": true
+        },
+        {
+          "id": "fly",
+          "label": "Fly through it",
+          "odds": -12,
+          "yield": 1,
+          "days": 0
+        }
+      ]
     },
     {
-     "id": "fly",
-     "label": "Fly through it",
-     "odds": -12,
-     "yield": 1,
-     "days": 0
-    }
-   ]
-  },
-  {
-   "id": "side_reading",
-   "about": "Instruments pick up something odd off the planned route.",
-   "options": [
-    {
-     "id": "look",
-     "label": "Take a look",
-     "odds": -5,
-     "yield": 1,
-     "days": 0.5,
-     "lead": 0.6
+      "id": "side_reading",
+      "about": "Instruments pick up something odd off the planned route.",
+      "options": [
+        {
+          "id": "look",
+          "label": "Take a look",
+          "odds": -5,
+          "yield": 1,
+          "days": 0.5,
+          "lead": 0.6
+        },
+        {
+          "id": "stay",
+          "label": "Stay on task",
+          "odds": 0,
+          "yield": 1,
+          "days": 0,
+          "safe": true
+        }
+      ]
     },
     {
-     "id": "stay",
-     "label": "Stay on task",
-     "odds": 0,
-     "yield": 1,
-     "days": 0,
-     "safe": true
-    }
-   ]
-  },
-  {
-   "id": "rich_seam",
-   "about": "The crew found a richer seam, but it's deeper and less stable.",
-   "options": [
-    {
-     "id": "dig",
-     "label": "Go deeper",
-     "odds": -10,
-     "yield": 1.5,
-     "days": 0.5
+      "id": "rich_seam",
+      "about": "The crew found a richer seam, but it's deeper and less stable.",
+      "options": [
+        {
+          "id": "dig",
+          "label": "Go deeper",
+          "odds": -10,
+          "yield": 1.5,
+          "days": 0.5
+        },
+        {
+          "id": "take",
+          "label": "Take what's easy",
+          "odds": 5,
+          "yield": 1,
+          "days": 0,
+          "safe": true
+        }
+      ]
     },
     {
-     "id": "take",
-     "label": "Take what's easy",
-     "odds": 5,
-     "yield": 1,
-     "days": 0,
-     "safe": true
+      "id": "crew_hurt",
+      "about": "Someone took a bad fall. They say they can keep going.",
+      "options": [
+        {
+          "id": "carry_on",
+          "label": "Carry on",
+          "odds": -8,
+          "yield": 1,
+          "days": 0
+        },
+        {
+          "id": "come_home",
+          "label": "Bring everyone home now",
+          "odds": 15,
+          "yield": 0.5,
+          "days": -0.3,
+          "safe": true
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "crew_hurt",
-   "about": "Someone took a bad fall. They say they can keep going.",
-   "options": [
+  ],
+  "leads": [
     {
-     "id": "carry_on",
-     "label": "Carry on",
-     "odds": -8,
-     "yield": 1,
-     "days": 0
+      "id": "anomaly",
+      "label": "An energy reading",
+      "about": "Something under the surface gives off a steady pulse.",
+      "yield": {
+        "research": [
+          15,
+          30
+        ],
+        "exotics": [
+          1,
+          3
+        ]
+      }
     },
     {
-     "id": "come_home",
-     "label": "Bring everyone home now",
-     "odds": 15,
-     "yield": 0.5,
-     "days": -0.3,
-     "safe": true
+      "id": "wreck",
+      "label": "A broken hull",
+      "about": "A ship came down here a long time ago.",
+      "yield": {
+        "metals": [
+          20,
+          40
+        ],
+        "parts": [
+          10,
+          20
+        ],
+        "research": [
+          5,
+          10
+        ]
+      }
+    },
+    {
+      "id": "signal",
+      "label": "A repeating signal",
+      "about": "Short, patterned, too regular to be nature.",
+      "yield": {
+        "research": [
+          20,
+          35
+        ]
+      },
+      "note": "First contact will grow out of these."
+    },
+    {
+      "id": "ruin",
+      "label": "Crystal structures",
+      "about": "Shapes in the rock that look built, not grown.",
+      "yield": {
+        "crystals": [
+          4,
+          10
+        ],
+        "research": [
+          10,
+          25
+        ]
+      },
+      "note": "The Glassreef builders. Their story comes later."
+    },
+    {
+      "id": "cave",
+      "label": "A cave system",
+      "about": "Deep caves, warmer than they should be.",
+      "yield": {
+        "organics": [
+          10,
+          25
+        ],
+        "specimens": [
+          1,
+          3
+        ],
+        "research": [
+          5,
+          15
+        ]
+      }
     }
-   ]
+  ],
+  "convert": {
+    "_note": "Biome resources that the ship stores as something else.",
+    "silicates": {
+      "metals": 0.5
+    },
+    "water": {
+      "water": 3
+    },
+    "hide": {
+      "parts": 0.5
+    }
+  },
+  "specimen_hunt": {
+    "craft": true,
+    "target": "species",
+    "seenMin": 1,
+    "base": 45,
+    "days": 2,
+    "fuel": 4,
+    "research": [
+      5,
+      12
+    ],
+    "capture": true,
+    "decision": 0.4,
+    "exposure": "medium",
+    "repeat": true,
+    "temperRisk": 6
+  },
+  "hunt": {
+    "craft": true,
+    "target": "species",
+    "seenMin": 1,
+    "base": 55,
+    "days": 1.5,
+    "fuel": 3,
+    "hunt": true,
+    "cargo": true,
+    "decision": 0.3,
+    "exposure": "medium",
+    "repeat": true,
+    "temperRisk": 5
+  },
+  "first_contact": {
+    "craft": true,
+    "target": "people",
+    "base": 60,
+    "days": 1,
+    "fuel": 3,
+    "research": [
+      10,
+      20
+    ],
+    "exposure": "low",
+    "contact": true
+  },
+  "roles": {
+    "_note": "Mission roles (v0.25). Craft missions need a pilot (anyone, or CAM flying remotely). A lead and the mission specialist are optional but help. One person, one role.",
+    "pilot": {
+      "label": "Pilot",
+      "skill": "piloting",
+      "par": 2.5,
+      "oddsPer": 3,
+      "cam": {
+        "base": 2.0,
+        "perTrust": 0.02,
+        "label": "CAM (flying remotely)"
+      }
+    },
+    "lead": {
+      "label": "Mission lead",
+      "skill": "leadership",
+      "oddsPer": 2,
+      "captainBonus": 4,
+      "noLeadPenalty": 3,
+      "noLeadFrom": 3
+    },
+    "spec": {
+      "medic": {
+        "label": "Medic",
+        "skill": "medicine",
+        "about": "Fewer injuries and deaths when things go wrong.",
+        "saveLife": 0.12
+      },
+      "engineer": {
+        "label": "Engineer",
+        "skill": "repair",
+        "about": "Keeps the gear and craft working; better yields.",
+        "yieldPer": 0.04
+      },
+      "navigator": {
+        "label": "Navigator",
+        "skill": "astrogation",
+        "about": "Finds the safe lanes; less fuel.",
+        "fuelSave": 0.06
+      },
+      "scientist": {
+        "label": "Scientist",
+        "skill": "research",
+        "about": "Gets more out of what they find.",
+        "yieldPer": 0.05
+      },
+      "security": {
+        "label": "Security",
+        "skill": "security",
+        "about": "Watches the team’s back.",
+        "saveLife": 0.08
+      },
+      "linguist": {
+        "label": "Comms specialist",
+        "skill": "comms",
+        "about": "Reads signals and gestures; contact goes smoother.",
+        "oddsBonus": 1
+      }
+    },
+    "specOddsPer": 1.5,
+    "byMission": {
+      "survey_landing": "medic",
+      "scout_party": "medic",
+      "mining_run": "engineer",
+      "ice_harvest": "engineer",
+      "gas_skim": "navigator",
+      "salvage": "engineer",
+      "sample_collect": "scientist",
+      "investigate_lead": "security",
+      "specimen_hunt": "medic",
+      "hunt": "medic",
+      "first_contact": "linguist",
+      "orbital_scan": "scientist"
+    }
+  },
+  "board": {
+    "craft": false,
+    "target": "prize",
+    "base": 45,
+    "days": 0.25,
+    "fuel": 0,
+    "yield": {},
+    "decision": 0,
+    "exposure": "none",
+    "repeat": false,
+    "needs": "eva_airlock"
   }
- ],
- "leads": [
-  {
-   "id": "anomaly",
-   "label": "An energy reading",
-   "about": "Something under the surface gives off a steady pulse.",
-   "yield": {
-    "research": [
-     15,
-     30
-    ],
-    "exotics": [
-     1,
-     3
-    ]
-   }
-  },
-  {
-   "id": "wreck",
-   "label": "A broken hull",
-   "about": "A ship came down here a long time ago.",
-   "yield": {
-    "metals": [
-     20,
-     40
-    ],
-    "parts": [
-     10,
-     20
-    ],
-    "research": [
-     5,
-     10
-    ]
-   }
-  },
-  {
-   "id": "signal",
-   "label": "A repeating signal",
-   "about": "Short, patterned, too regular to be nature.",
-   "yield": {
-    "research": [
-     20,
-     35
-    ]
-   },
-   "note": "First contact will grow out of these."
-  },
-  {
-   "id": "ruin",
-   "label": "Crystal structures",
-   "about": "Shapes in the rock that look built, not grown.",
-   "yield": {
-    "crystals": [
-     4,
-     10
-    ],
-    "research": [
-     10,
-     25
-    ]
-   },
-   "note": "The Glassreef builders. Their story comes later."
-  },
-  {
-   "id": "cave",
-   "label": "A cave system",
-   "about": "Deep caves, warmer than they should be.",
-   "yield": {
-    "organics": [
-     10,
-     25
-    ],
-    "specimens": [
-     1,
-     3
-    ],
-    "research": [
-     5,
-     15
-    ]
-   }
-  }
- ],
- "convert": {
-  "_note": "Biome resources that the ship stores as something else.",
-  "silicates": {
-   "metals": 0.5
-  },
-  "water": {
-   "water": 3
-  },
-  "hide": {
-   "parts": 0.5
-  }
- },
- "specimen_hunt": {
-  "craft": true,
-  "target": "species",
-  "seenMin": 1,
-  "base": 45,
-  "days": 2,
-  "fuel": 4,
-  "research": [
-   5,
-   12
-  ],
-  "capture": true,
-  "decision": 0.4,
-  "exposure": "medium",
-  "repeat": true,
-  "temperRisk": 6
- },
- "hunt": {
-  "craft": true,
-  "target": "species",
-  "seenMin": 1,
-  "base": 55,
-  "days": 1.5,
-  "fuel": 3,
-  "hunt": true,
-  "cargo": true,
-  "decision": 0.3,
-  "exposure": "medium",
-  "repeat": true,
-  "temperRisk": 5
- },
- "first_contact": {
-  "craft": true,
-  "target": "people",
-  "base": 60,
-  "days": 1,
-  "fuel": 3,
-  "research": [
-   10,
-   20
-  ],
-  "exposure": "low",
-  "contact": true
- },
- "roles": {
-  "_note": "Mission roles (v0.25). Craft missions need a pilot (anyone, or CAM flying remotely). A lead and the mission specialist are optional but help. One person, one role.",
-  "pilot": {
-   "label": "Pilot",
-   "skill": "piloting",
-   "par": 2.5,
-   "oddsPer": 3,
-   "cam": {
-    "base": 2.0,
-    "perTrust": 0.02,
-    "label": "CAM (flying remotely)"
-   }
-  },
-  "lead": {
-   "label": "Mission lead",
-   "skill": "leadership",
-   "oddsPer": 2,
-   "captainBonus": 4,
-   "noLeadPenalty": 3,
-   "noLeadFrom": 3
-  },
-  "spec": {
-   "medic": {
-    "label": "Medic",
-    "skill": "medicine",
-    "about": "Fewer injuries and deaths when things go wrong.",
-    "saveLife": 0.12
-   },
-   "engineer": {
-    "label": "Engineer",
-    "skill": "repair",
-    "about": "Keeps the gear and craft working; better yields.",
-    "yieldPer": 0.04
-   },
-   "navigator": {
-    "label": "Navigator",
-    "skill": "astrogation",
-    "about": "Finds the safe lanes; less fuel.",
-    "fuelSave": 0.06
-   },
-   "scientist": {
-    "label": "Scientist",
-    "skill": "research",
-    "about": "Gets more out of what they find.",
-    "yieldPer": 0.05
-   },
-   "security": {
-    "label": "Security",
-    "skill": "security",
-    "about": "Watches the team’s back.",
-    "saveLife": 0.08
-   },
-   "linguist": {
-    "label": "Comms specialist",
-    "skill": "comms",
-    "about": "Reads signals and gestures; contact goes smoother.",
-    "oddsBonus": 1
-   }
-  },
-  "specOddsPer": 1.5,
-  "byMission": {
-   "survey_landing": "medic",
-   "scout_party": "medic",
-   "mining_run": "engineer",
-   "ice_harvest": "engineer",
-   "gas_skim": "navigator",
-   "salvage": "engineer",
-   "sample_collect": "scientist",
-   "investigate_lead": "security",
-   "specimen_hunt": "medic",
-   "hunt": "medic",
-   "first_contact": "linguist",
-   "orbital_scan": "scientist"
-  }
- }
 }

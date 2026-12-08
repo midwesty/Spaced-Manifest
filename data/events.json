@@ -426,5 +426,89 @@
       "good": "The raiders are gone.",
       "after": "The raiders are gone."
     }
-  ]
+  ],
+  "combat": {
+    "_note": "Ship combat (v0.38). Win a fight and the raider is disabled: let it go, take its cargo, or board it (a mission). Boarded ships can be stripped or kept as a gunship. Prisoners go to the brig. No slavery: prisoners are ransomed, returned, handed over for a bounty, paroled, released, or join us if they want to.",
+    "prizeDays": 2,
+    "crew": [
+      3,
+      8
+    ],
+    "cargo": {
+      "food": [
+        10,
+        40
+      ],
+      "metals": [
+        20,
+        60
+      ],
+      "parts": [
+        5,
+        20
+      ]
+    },
+    "stripMetals": [
+      50,
+      110
+    ],
+    "stripParts": [
+      10,
+      25
+    ],
+    "keepAs": "escort",
+    "keepCond": 40,
+    "captiveOdds": 0.3,
+    "captives": [
+      1,
+      3
+    ],
+    "names": [
+      "Thorn",
+      "Lament",
+      "Gallows Hymn",
+      "Last Word",
+      "Undertow",
+      "Grief",
+      "Debt",
+      "Ash Saint"
+    ],
+    "attitude": {
+      "release": 4,
+      "cargo": -3,
+      "strip": -2,
+      "keep": -4,
+      "board": -3
+    },
+    "brigPer": 4,
+    "prisoners": {
+      "food": 0.8,
+      "moods": {
+        "bitter": 0.4,
+        "wary": 0.45,
+        "willing": 0.15
+      },
+      "soften": 0.04,
+      "escapeUnguarded": 0.03,
+      "ransom": {
+        "metals": 20,
+        "parts": 6
+      },
+      "bounty": {
+        "food": 15,
+        "metals": 15
+      },
+      "attitude": {
+        "ransom": -2,
+        "return": 6,
+        "bounty": -6,
+        "bountyTo": 4,
+        "release": 3,
+        "parole": 1,
+        "join": 2
+      },
+      "paroleDays": 30,
+      "paroleRunOdds": 0.012
+    }
+  }
 }

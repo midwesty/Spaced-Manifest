@@ -16,6 +16,14 @@
 
 
 
+## v0.38.0 — ship combat: prizes, boarding, prisoners (Dec 8, 2026)
+- **Win a fight and the raider is disabled.** It shows up as a prize at the top of Space → Missions, and the Space tab gets a "!". You can let them go (their people like that), take their cargo, or board it. Its people come to tow it away in about 2 days, and it's left behind if we fly off.
+- **Boarding is a mission** ("Board a disabled ship"): team of 2–6, security and marksmanship skills, launched from an EVA airlock. It works mid-trip too. Odds drop if they outnumber the team. Win, and their crew go to the brig (4 places per brig), and any captives they held are freed and can join us. The boarded ship can be **stripped** for metals and parts, or **kept** as a gunship if there's a free berth.
+- **Prisoners** (Crew → Authority → Prisoners): each is bitter ▲, wary ● or wants to join ★. Options: welcome aboard (only if they ask), parole (they work aboard under watch for 30 days; bitter ones may run), ransom (their people pay supplies and resent it), send home free (they like that), hand over for a bounty to another people we know, or release. Prisoners eat. They soften over time. An unguarded or over-full brig lets them escape.
+- How we treat raiders and prisoners changes the Poignant's attitude toward us. No slavery: nobody is sold or forced to work.
+- Data: events.json → combat; new mission "board" (missions.json, mission_rules.json).
+- Tests: sim section 43 (disabled ship, cargo, boarding, the brig filling, stripping, release, parole, joining, prisoners eating). The browser test covers the prize card and the prisoner list.
+
 ## v0.37.1 — fix: lifts to the upper deck (Dec 8, 2026)
 - Lifts connected decks by their order in the list instead of by height. The upper deck is listed after the lower one, so a lift from the main deck never reached it: the stop said "no access" and corridors laid from it stayed red (cut off). Lifts now connect to the decks directly above and below.
 - Test: a lift stop on the upper deck is reachable. Browser test updated for the Crew "!" jumping to Authority.

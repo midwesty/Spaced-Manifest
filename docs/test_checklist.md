@@ -151,6 +151,13 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap names in the log, debriefs, reports and CAM's bar.
 - [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
 
+## Ship combat (v0.38)
+- [ ] Beat raiders in a fight (guns or drones help): Space → Missions shows a Prizes card with the disabled ship.
+- [ ] Take their cargo; let one go; with an EVA airlock, Board it… picks the boarding mission. Win and check the brig.
+- [ ] Strip a boarded ship, or keep it as a gunship (needs a free berth).
+- [ ] Crew → Authority → Prisoners: parole one, ransom one, send one home, hand one over for a bounty, release one. Watch one soften and ask to join.
+- [ ] Leave the brig unguarded: prisoners may escape.
+
 ## Damage model (v0.37)
 - [ ] Ship → Exterior: "Armor by side". Mount an armor plate on one side and that side's number jumps.
 - [ ] Ship → Overlay → Exposure: outer rooms are amber or red and say which sides; inner rooms are green.

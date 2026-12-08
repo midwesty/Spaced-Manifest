@@ -1,259 +1,277 @@
 [
- {
-  "id": "orbital_scan",
-  "label": "Orbital scan",
-  "about": "Scan a planet from orbit.",
-  "dept": "helm",
-  "skills": [
-   "navigation",
-   "research"
-  ],
-  "minTeam": 1,
-  "maxTeam": 1,
-  "risk": "low",
-  "rewards": [
-   "planet data",
-   "resource map"
-  ]
- },
- {
-  "id": "survey_landing",
-  "label": "Survey landing",
-  "about": "Land a small team to confirm what the scan found.",
-  "dept": "science",
-  "skills": [
-   "geology",
-   "survival"
-  ],
-  "minTeam": 2,
-  "maxTeam": 3,
-  "risk": "medium",
-  "rewards": [
-   "research",
-   "exposure readings"
-  ]
- },
- {
-  "id": "scout_party",
-  "label": "Scouting party",
-  "about": "Explore a region and map it.",
-  "dept": "eva",
-  "skills": [
-   "survival",
-   "navigation"
-  ],
-  "minTeam": 2,
-  "maxTeam": 4,
-  "risk": "medium",
-  "rewards": [
-   "map",
-   "specimens (sometimes)"
-  ]
- },
- {
-  "id": "mining_run",
-  "label": "Mining run",
-  "about": "Dig ore on a planet or asteroid.",
-  "dept": "eva",
-  "skills": [
-   "mining",
-   "eva"
-  ],
-  "minTeam": 3,
-  "maxTeam": 5,
-  "risk": "medium",
-  "rewards": [
-   "metals",
-   "silicates",
-   "crystals"
-  ]
- },
- {
-  "id": "ice_harvest",
-  "label": "Ice harvest",
-  "about": "Cut ice from a comet or frozen moon.",
-  "dept": "eva",
-  "skills": [
-   "mining",
-   "eva"
-  ],
-  "minTeam": 2,
-  "maxTeam": 4,
-  "risk": "medium",
-  "rewards": [
-   "ice",
-   "water",
-   "fuel"
-  ]
- },
- {
-  "id": "gas_skim",
-  "label": "Gas skimming",
-  "about": "Fly a craft through a gas giant's upper atmosphere.",
-  "dept": "flight",
-  "skills": [
-   "piloting",
-   "astrogation"
-  ],
-  "minTeam": 1,
-  "maxTeam": 2,
-  "risk": "high",
-  "rewards": [
-   "fuel",
-   "chemicals"
-  ]
- },
- {
-  "id": "salvage",
-  "label": "Salvage a derelict",
-  "about": "Board a wreck or ruin and strip it.",
-  "dept": "eva",
-  "skills": [
-   "eva",
-   "repair"
-  ],
-  "minTeam": 2,
-  "maxTeam": 4,
-  "risk": "high",
-  "rewards": [
-   "parts",
-   "exotics",
-   "story"
-  ]
- },
- {
-  "id": "specimen_hunt",
-  "label": "Specimen capture",
-  "about": "Find and capture a native species alive.",
-  "dept": "husbandry",
-  "skills": [
-   "animal_care",
-   "xenobiology",
-   "survival"
-  ],
-  "minTeam": 2,
-  "maxTeam": 4,
-  "risk": "high",
-  "rewards": [
-   "specimens"
-  ]
- },
- {
-  "id": "sample_collect",
-  "label": "Sample collection",
-  "about": "Collect plants, spores and soil.",
-  "dept": "science",
-  "skills": [
-   "xenobiology",
-   "botany"
-  ],
-  "minTeam": 1,
-  "maxTeam": 3,
-  "risk": "low",
-  "rewards": [
-   "specimens",
-   "organics"
-  ]
- },
- {
-  "id": "outpost_build",
-  "label": "Build an outpost",
-  "about": "Set up a mining or research outpost.",
-  "dept": "engineering",
-  "skills": [
-   "repair",
-   "mining"
-  ],
-  "minTeam": 3,
-  "maxTeam": 6,
-  "risk": "medium",
-  "rewards": [
-   "outpost"
-  ]
- },
- {
-  "id": "colony_supply",
-  "label": "Colony supply run",
-  "about": "Deliver goods to a colony.",
-  "dept": "logistics",
-  "skills": [
-   "piloting",
-   "logistics"
-  ],
-  "minTeam": 1,
-  "maxTeam": 3,
-  "risk": "low",
-  "rewards": [
-   "colony upkeep",
-   "colony goods"
-  ]
- },
- {
-  "id": "rescue",
-  "label": "Rescue",
-  "about": "Bring back a team in trouble.",
-  "dept": "flight",
-  "skills": [
-   "piloting",
-   "medicine"
-  ],
-  "minTeam": 2,
-  "maxTeam": 4,
-  "risk": "high",
-  "rewards": [
-   "saved crew"
-  ]
- },
- {
-  "id": "investigate_lead",
-  "label": "Investigating a lead",
-  "about": "Follow up something strange a survey turned up.",
-  "dept": "science",
-  "skills": [
-   "research",
-   "survival"
-  ],
-  "minTeam": 1,
-  "maxTeam": 3,
-  "risk": "medium",
-  "rewards": [
-   "research",
-   "finds"
-  ]
- },
- {
-  "id": "hunt",
-  "label": "Hunting",
-  "about": "Hunt a native species for meat, hide and materials.",
-  "dept": "husbandry",
-  "skills": [
-   "survival",
-   "marksmanship"
-  ],
-  "minTeam": 2,
-  "maxTeam": 4,
-  "risk": "medium",
-  "rewards": [
-   "food",
-   "organics",
-   "hide"
-  ]
- },
- {
-  "id": "first_contact",
-  "label": "First contact",
-  "about": "Meet a people for the first time. How it goes will be remembered.",
-  "dept": "command",
-  "skills": [
-   "diplomacy",
-   "survival"
-  ],
-  "minTeam": 2,
-  "maxTeam": 4,
-  "risk": "high",
-  "rewards": [
-   "contact",
-   "research"
-  ]
- }
+  {
+    "id": "orbital_scan",
+    "label": "Orbital scan",
+    "about": "Scan a planet from orbit.",
+    "dept": "helm",
+    "skills": [
+      "navigation",
+      "research"
+    ],
+    "minTeam": 1,
+    "maxTeam": 1,
+    "risk": "low",
+    "rewards": [
+      "planet data",
+      "resource map"
+    ]
+  },
+  {
+    "id": "survey_landing",
+    "label": "Survey landing",
+    "about": "Land a small team to confirm what the scan found.",
+    "dept": "science",
+    "skills": [
+      "geology",
+      "survival"
+    ],
+    "minTeam": 2,
+    "maxTeam": 3,
+    "risk": "medium",
+    "rewards": [
+      "research",
+      "exposure readings"
+    ]
+  },
+  {
+    "id": "scout_party",
+    "label": "Scouting party",
+    "about": "Explore a region and map it.",
+    "dept": "eva",
+    "skills": [
+      "survival",
+      "navigation"
+    ],
+    "minTeam": 2,
+    "maxTeam": 4,
+    "risk": "medium",
+    "rewards": [
+      "map",
+      "specimens (sometimes)"
+    ]
+  },
+  {
+    "id": "mining_run",
+    "label": "Mining run",
+    "about": "Dig ore on a planet or asteroid.",
+    "dept": "eva",
+    "skills": [
+      "mining",
+      "eva"
+    ],
+    "minTeam": 3,
+    "maxTeam": 5,
+    "risk": "medium",
+    "rewards": [
+      "metals",
+      "silicates",
+      "crystals"
+    ]
+  },
+  {
+    "id": "ice_harvest",
+    "label": "Ice harvest",
+    "about": "Cut ice from a comet or frozen moon.",
+    "dept": "eva",
+    "skills": [
+      "mining",
+      "eva"
+    ],
+    "minTeam": 2,
+    "maxTeam": 4,
+    "risk": "medium",
+    "rewards": [
+      "ice",
+      "water",
+      "fuel"
+    ]
+  },
+  {
+    "id": "gas_skim",
+    "label": "Gas skimming",
+    "about": "Fly a craft through a gas giant's upper atmosphere.",
+    "dept": "flight",
+    "skills": [
+      "piloting",
+      "astrogation"
+    ],
+    "minTeam": 1,
+    "maxTeam": 2,
+    "risk": "high",
+    "rewards": [
+      "fuel",
+      "chemicals"
+    ]
+  },
+  {
+    "id": "salvage",
+    "label": "Salvage a derelict",
+    "about": "Board a wreck or ruin and strip it.",
+    "dept": "eva",
+    "skills": [
+      "eva",
+      "repair"
+    ],
+    "minTeam": 2,
+    "maxTeam": 4,
+    "risk": "high",
+    "rewards": [
+      "parts",
+      "exotics",
+      "story"
+    ]
+  },
+  {
+    "id": "specimen_hunt",
+    "label": "Specimen capture",
+    "about": "Find and capture a native species alive.",
+    "dept": "husbandry",
+    "skills": [
+      "animal_care",
+      "xenobiology",
+      "survival"
+    ],
+    "minTeam": 2,
+    "maxTeam": 4,
+    "risk": "high",
+    "rewards": [
+      "specimens"
+    ]
+  },
+  {
+    "id": "sample_collect",
+    "label": "Sample collection",
+    "about": "Collect plants, spores and soil.",
+    "dept": "science",
+    "skills": [
+      "xenobiology",
+      "botany"
+    ],
+    "minTeam": 1,
+    "maxTeam": 3,
+    "risk": "low",
+    "rewards": [
+      "specimens",
+      "organics"
+    ]
+  },
+  {
+    "id": "outpost_build",
+    "label": "Build an outpost",
+    "about": "Set up a mining or research outpost.",
+    "dept": "engineering",
+    "skills": [
+      "repair",
+      "mining"
+    ],
+    "minTeam": 3,
+    "maxTeam": 6,
+    "risk": "medium",
+    "rewards": [
+      "outpost"
+    ]
+  },
+  {
+    "id": "colony_supply",
+    "label": "Colony supply run",
+    "about": "Deliver goods to a colony.",
+    "dept": "logistics",
+    "skills": [
+      "piloting",
+      "logistics"
+    ],
+    "minTeam": 1,
+    "maxTeam": 3,
+    "risk": "low",
+    "rewards": [
+      "colony upkeep",
+      "colony goods"
+    ]
+  },
+  {
+    "id": "rescue",
+    "label": "Rescue",
+    "about": "Bring back a team in trouble.",
+    "dept": "flight",
+    "skills": [
+      "piloting",
+      "medicine"
+    ],
+    "minTeam": 2,
+    "maxTeam": 4,
+    "risk": "high",
+    "rewards": [
+      "saved crew"
+    ]
+  },
+  {
+    "id": "investigate_lead",
+    "label": "Investigating a lead",
+    "about": "Follow up something strange a survey turned up.",
+    "dept": "science",
+    "skills": [
+      "research",
+      "survival"
+    ],
+    "minTeam": 1,
+    "maxTeam": 3,
+    "risk": "medium",
+    "rewards": [
+      "research",
+      "finds"
+    ]
+  },
+  {
+    "id": "hunt",
+    "label": "Hunting",
+    "about": "Hunt a native species for meat, hide and materials.",
+    "dept": "husbandry",
+    "skills": [
+      "survival",
+      "marksmanship"
+    ],
+    "minTeam": 2,
+    "maxTeam": 4,
+    "risk": "medium",
+    "rewards": [
+      "food",
+      "organics",
+      "hide"
+    ]
+  },
+  {
+    "id": "first_contact",
+    "label": "First contact",
+    "about": "Meet a people for the first time. How it goes will be remembered.",
+    "dept": "command",
+    "skills": [
+      "diplomacy",
+      "survival"
+    ],
+    "minTeam": 2,
+    "maxTeam": 4,
+    "risk": "high",
+    "rewards": [
+      "contact",
+      "research"
+    ]
+  },
+  {
+    "id": "board",
+    "label": "Board a disabled ship",
+    "about": "Send a team aboard a raider we beat. Win, and its crew are our prisoners and the ship is ours to strip or keep.",
+    "dept": "security",
+    "skills": [
+      "security",
+      "marksmanship"
+    ],
+    "minTeam": 2,
+    "maxTeam": 6,
+    "risk": "high",
+    "rewards": [
+      "prisoners",
+      "cargo",
+      "a ship"
+    ]
+  }
 ]

@@ -99,7 +99,8 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - Kinds (data/events.json): meteor showers, solar flares (orbit only, worse at hot or unstable stars), ion clouds (in transit), distress calls (survivors can join; sometimes a trap), derelicts (salvage), raiders. The first event is a guaranteed early meteor shower; the first fight is Poignant raiders.
 - Damage lands on the rooms nearest the side that's hit. Armor and shields soften it. Shields are one pool you can spread or angle to one side. A room knocked to 0 is a breach: it vents and seals itself off; crew inside can rarely be lost to space.
 - Armor by side (v0.37): general hull armor covers all sides; plates count extra on their own side. The Exposure overlay shows outer rooms. Repair crews go to the worst damage first. Empty decks and hull sections act as a buffer.
-- Next: ship combat with captures, prisoners and the brig.
+- Ship combat (v0.38): win and the raider is disabled: let it go, take cargo, or board it (a mission; captain can lead). Boarded ships are stripped or kept. Prisoners: ransom, send home, bounty, parole, release, or join if they ask. No slavery for the player.
+- We fire first only to stop crimes we witness or to save people. Roadmap: more aggressive choices for players who want to play both sides (likely costing CAM's trust).
 
 ## Roadmap
 - **Phase 0:** data and design. Done.

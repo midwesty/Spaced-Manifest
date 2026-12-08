@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.37.1';
+const VERSION = '0.38.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -1855,7 +1855,8 @@ function loadMissionRules() { for (const k in MISSION_DEFS) delete MISSION_DEFS[
 /* Everything a mission of this type could aim at here and now. */
 function targetBusy(id) { return S.missions.some(m => !m.done && m.prep && m.prep.target === id); }   // a team is already out on it
 function missionTargets(type) {
-  const md = MISSION_DEFS[type]; if (!md || !S.map || S.map.trip) return [];
+  const md = MISSION_DEFS[type]; if (md && md.target === 'prize') return prizesHere().filter(z => !z.boarded && !targetBusy(z.id)).map(z => ({ id: z.id, label: 'The ' + z.name + ' (' + z.crew + ' aboard)' }));
+  if (!md || !S.map || S.map.trip) return [];
   if (md.target === 'lead' || md.target === 'people' || md.target === 'species') return missionTargets0(type).filter(t => !targetBusy(t.id));
   return missionTargets0(type);
 }
@@ -1904,6 +1905,7 @@ function missionOdds(type, team, prep) {
   const members = team.map(P).filter(Boolean);
   if (!members.length) return { odds: 0, exact: false };
   let odds = md.base;
+  if (md.target === 'prize' && prep && prep.target) { const z = prizeById(prep.target); if (z) odds -= Math.max(0, z.crew - members.length) * 4; }
   for (const sk of def.skills) {
     const effs = members.map(p => effSkill(p, sk));
     odds += Math.max(...effs) * 4 + (effs.reduce((a, b) => a + b, 0) / effs.length) * 1.5;
@@ -1926,8 +1928,8 @@ function missionOdds(type, team, prep) {
 }
 function canLaunch(type, team, prep) {
   const md = MISSION_DEFS[type], def = D.mission[type]; if (!md) return 'Unknown mission.';
-  if (S.map && S.map.trip) return 'The ship is between stars. Missions wait until it arrives.';
-  if (S.map && S.map.hop) return 'The ship is moving between worlds. Missions wait until it is in orbit.';
+  if (S.map && S.map.trip && md.target !== 'prize') return 'The ship is between stars. Missions wait until it arrives.';
+  if (S.map && S.map.hop && md.target !== 'prize') return 'The ship is moving between worlds. Missions wait until it is in orbit.';
   if (md.craft ? !S.fleet.some(c => craftReady(c) === '') : !hasRoom(md.needs)) return md.craft ? 'Needs a craft that is docked and ready. Build one in Ship → Fleet.' : 'Needs a ' + D.room[md.needs].label + '.';
   const tg = missionTargets(type); if (!tg.length) return 'Nothing here for this kind of mission right now.';
   if (md.target !== 'system' && prep && prep.target && targetBusy(prep.target) && !md.repeat) return 'A team is already out on that.';
@@ -2073,6 +2075,7 @@ function resolveMission(m) {
     if (m.type === 'orbital_scan') S.trust = clamp(S.trust + 1, 0, 100);
     if ((md.leadChance || m.leadBonus) && rand() < (md.leadChance || 0) + (m.leadBonus || 0)) { const l = newLead(m, pl); got.push('a lead: ' + l.label.toLowerCase() + (pl ? ' on ' + pl.name : '')); }
   }
+  if (m.type === 'board') boardResult(m, result, got);
   let note = '';
   for (const id of m.team) {
     const p = P(id); if (m.exposure && m.exposure.per) dose(p, m.exposure.type, 'all', m.exposure.per); p.state = 'active'; p.duty = p.prevDuty || null; delete p.prevDuty;
@@ -2186,6 +2189,7 @@ function flows() {
   const n = awake().length, out = shiftOutput, pf = (S.power.short ? 0.6 : 1) * shipStats().heat.factor;
   const F = { food: [], water: [], air: [], power: [], fuel: [], research: [], parts: [], metals: [], organics: [] };
   const add = (k, src, v) => { if (Math.abs(v) > 0.001) F[k].push({ src, v: Math.round(v * 100) / 100 }); };
+  if ((S.prisoners || []).length && D.ev && D.ev.combat) add('food', 'Prisoners in the brig (' + S.prisoners.length + ')', -S.prisoners.length * D.ev.combat.prisoners.food);
   const reactors = okCount('reactor'), fueled = S.res.fuel > 0;
   if (reactors && fueled) { add('power', 'Reactor' + (reactors > 1 ? ' ×' + reactors : '') + ' (automatic)', reactors * 30); add('power', 'Reactor crew', out('reactor_shift') * 2); }
   else add('power', reactors ? 'Backup cells (no fuel!)' : 'Backup cells (no working reactor!)', 4);
@@ -2275,7 +2279,7 @@ function day() {
   crewDay();
   familyDay();
   stationDay();
-  crimeDay();
+  crimeDay(); prisonDay();
   if (D.mgr) { personnelDay(); cryoDay(); volunteerDay(); }
   cloneDay();
   // xp from shifts
@@ -2468,7 +2472,7 @@ function resolveHazard() {
     else { let fight = !!has('fightNow');
       if (has('evade')) { if (rand() < evadeOdds(false)) { hits = 0; lines.push('We outran them.'); } else { fight = true; lines.push('They caught us. We had to fight.'); } }
       if (fight) { const our = shipStats().val.defense + shipStats().val.armor * 0.5, roll = our * (0.7 + rand() * 0.6);
-        if (roll >= h.str) { hits = Math.floor(hits / 2); lines.push('Our guns drove them off' + (hits ? ', but not before they landed a few shots' : '') + '.'); if (rand() < 0.4) { const g = ri(5, 15); S.res.parts += g; lines.push('We picked ' + g + ' parts out of the debris they left.'); } }
+        if (roll >= h.str) { hits = Math.floor(hits / 2); lines.push('Our guns disabled their ship' + (hits ? ', but not before they landed a few shots' : '') + '.'); makePrize(K.people); if (rand() < 0.4) { const g = ri(5, 15); S.res.parts += g; lines.push('We picked ' + g + ' parts out of the debris they left.'); } }
         else { outcome = 'bad'; const took = []; for (const k in B.theft) { const v = Math.min(Math.floor(S.res[k] || 0), B.theft[k]); S.res[k] -= v; if (v) took.push(v + ' ' + k); }
           lines.push('They were too strong for us (our defense ' + Math.round(our) + ' against roughly ' + Math.round(h.str) + '). They boarded and took ' + (took.join(', ') || 'nothing we had') + '.'); if (st) st.attitude = clamp(st.attitude - 5, -100, 100); } } }
   } else if (has('evade') && hits) { if (rand() < evadeOdds(false)) { hits = Math.floor(hits * 0.25); lines.push('The pilot wove through most of it.'); } else lines.push('We tried to dodge and couldn’t.'); }
@@ -2490,6 +2494,84 @@ function recordHazard(h, K, ch, lines, outcome) {
   S.hazLog = S.hazLog || []; S.hazLog.push({ t: S.t, kind: K.id, picks: Object.fromEntries(Object.entries(ch).map(([k, o]) => [k, o.id])), lines, outcome, auto: !Object.keys(h.picks || {}).length });
   if (S.hazLog.length > D.ev.rules.historyKeep) S.hazLog.splice(0, S.hazLog.length - D.ev.rules.historyKeep);
   if (outcome === 'bad') story(K.label + ': ' + lines.join(' '), [], 'hard');
+}
+/* ---------- ship combat (v0.38): disabled raiders, boarding, prisoners and the brig. No slavery: prisoners go home, get handed over, earn parole, or join us if they choose ---------- */
+const CB = () => D.ev && D.ev.combat;
+const prizeLoc = () => (S.map && S.map.trip ? 'trip:' + S.map.trip.start : S.map ? S.map.here : '');
+function prizesHere() { return (S.prizes || []).filter(z => z.loc === prizeLoc() && S.t < z.until); }
+function prizeById(id) { return (S.prizes || []).find(z => z.id === id); }
+function makePrize(pid) {
+  const C = CB(); if (!C) return null; S.prizes = S.prizes || [];
+  const cargo = {}; for (const k in C.cargo) cargo[k] = ri(C.cargo[k][0], C.cargo[k][1]);
+  const z = { id: 'prize' + S.uid++, name: C.names[Math.floor(rand() * C.names.length)], pid: pid || 'poignant', loc: prizeLoc(), crew: ri(C.crew[0], C.crew[1]), cargo, captives: rand() < C.captiveOdds ? ri(C.captives[0], C.captives[1]) : 0, until: S.t + C.prizeDays * DAY, boarded: false, cargoTaken: false };
+  S.prizes.push(z); log('The raider ship ' + z.name + ' is dead in space with ' + z.crew + ' aboard. Decide what to do with it (Space → Missions → Prizes). Its people will come for it in about ' + C.prizeDays + ' days.', 'alert'); return z;
+}
+const pAtt = (pid, v) => { const st = S.peoples && S.peoples[pid]; if (st && v) st.attitude = clamp(st.attitude + v, -100, 100); };
+function prizeAct(id, act) {
+  const C = CB(), z = prizeById(id); if (!z || !prizesHere().includes(z)) return 'That ship is gone.';
+  if (S.missions.some(m => !m.done && m.prep && m.prep.target === id)) return 'Our boarding team is still over there.';
+  if (act === 'release') { S.prizes = S.prizes.filter(x => x !== z); pAtt(z.pid, C.attitude.release); S.trust = clamp(S.trust + 1, 0, 100); log('We let the ' + z.name + ' go. They limped off.', 'info'); return ''; }
+  if (act === 'cargo') { if (z.cargoTaken) return 'We already took its cargo.'; const got = []; for (const k in z.cargo) { S.res[k] = (S.res[k] || 0) + z.cargo[k]; got.push(z.cargo[k] + ' ' + k); } z.cargoTaken = true; pAtt(z.pid, C.attitude.cargo); log('We took the ' + z.name + '’s cargo: ' + got.join(', ') + '.', 'good'); return ''; }
+  if (act === 'strip' || act === 'keep') { if (!z.boarded) return 'Board it first.';
+    if (act === 'keep') { const fb = freeBerth(D.ccls[D.ctpl[C.keepAs].class].size); if (!fb) return 'No free berth for it. A docking bay or a hangar with room.'; const c = newCraft(C.keepAs); c.built = true; c.status = 'docked'; c.cond = C.keepCond; c.berth = fb.uid; c.name = 'The ' + z.name; S.fleet.push(c); log('The ' + z.name + ' is ours now: a battered ' + D.ccls[c.cls].label.toLowerCase() + ' in the fleet. Docked repairs will bring it up.', 'good'); }
+    else { const mt = ri(C.stripMetals[0], C.stripMetals[1]), pt = ri(C.stripParts[0], C.stripParts[1]); S.res.metals += mt; S.res.parts += pt; log('We stripped the ' + z.name + ': ' + mt + ' metals and ' + pt + ' parts.', 'good'); }
+    if (!z.cargoTaken) { for (const k in z.cargo) S.res[k] = (S.res[k] || 0) + z.cargo[k]; }
+    S.prizes = S.prizes.filter(x => x !== z); pAtt(z.pid, C.attitude[act]); return ''; }
+  return 'Unknown order.';
+}
+function brigCap() { const C = CB(); return C ? okR('brig').length * C.brigPer : 0; }
+function brigUsed() { return (S.prisoners || []).length + S.order.map(P).filter(p => p && inBrig(p)).length; }
+function makePrisoner(pid, from) {
+  const C = CB(), P0 = D.ppl[pid], pk = a => a[Math.floor(rand() * a.length)], M = C.prisoners.moods;
+  const r = rand(), mood = r < M.bitter ? 'bitter' : r < M.bitter + M.wary ? 'wary' : 'willing';
+  return { id: 'pr' + S.uid++, name: { first: pk(P0.crew.first), last: pk(P0.crew.last) }, pid, mood, taken: Math.floor(S.t / DAY), from };
+}
+function boardResult(m, result, got) {
+  const C = CB(), z = prizeById(m.prep.target); if (!z) return;
+  if (result === 'failure') { pAtt(z.pid, C.attitude.board); got.push('they held the ' + z.name); return; }
+  z.boarded = true; pAtt(z.pid, C.attitude.board);
+  const fight = result === 'partial' ? Math.ceil(z.crew / 2) : result === 'success' ? 1 : 0, alive = Math.max(0, z.crew - fight);
+  const room = Math.max(0, brigCap() - brigUsed()), take = Math.min(alive, room); S.prisoners = S.prisoners || [];
+  for (let i = 0; i < take; i++) S.prisoners.push(makePrisoner(z.pid, z.name));
+  if (take) got.push(take + ' prisoner' + (take > 1 ? 's' : '') + ' in the brig');
+  if (alive > take) got.push((alive - take) + ' left locked aboard their ship: no room in the brig' + (brigCap() ? '' : ' (we have no brig)'));
+  if (fight) got.push(fight + ' of theirs fought to the end');
+  if (z.captives) { const lines = []; rescueSurvivors(z.captives, lines); got.push('captives freed: ' + lines.join(' ')); z.captives = 0; }
+  got.push('the ' + z.name + ' is ours to strip or keep');
+}
+function prisonerAct(id, act, to) {
+  const C = CB(), PR = C.prisoners, x = (S.prisoners || []).find(q => q.id === id); if (!x) return 'No such prisoner.';
+  const st = S.peoples[x.pid], name = x.name.first + ' ' + x.name.last, gone = () => { S.prisoners = S.prisoners.filter(q => q !== x); };
+  if (act === 'ransom' || act === 'return') { if (!st || st.contact < 2) return 'We can’t talk to their people yet.'; if (canDeal(x.pid, 'trade')) return canDeal(x.pid, 'trade');
+    if (act === 'ransom') { for (const k in PR.ransom) S.res[k] = (S.res[k] || 0) + PR.ransom[k]; log(D.ppl[x.pid].name.replace(/^./, c => c.toUpperCase()) + ' paid ' + Object.entries(PR.ransom).map(([k, v]) => v + ' ' + k).join(' and ') + ' to get ' + name + ' back. They won’t forget it.', 'good'); }
+    else log('We sent ' + name + ' home to ' + D.ppl[x.pid].name + ', asking nothing for it.', 'good');
+    pAtt(x.pid, PR.attitude[act]); gone(); return ''; }
+  if (act === 'bounty') { const st2 = S.peoples[to]; if (!to || to === x.pid || !st2 || st2.contact < 2) return 'Pick a people we know.'; const w = canDeal(to, 'trade'); if (w) return w;
+    for (const k in PR.bounty) S.res[k] = (S.res[k] || 0) + PR.bounty[k]; pAtt(to, PR.attitude.bountyTo); pAtt(x.pid, PR.attitude.bounty); log('We handed ' + name + ' over to ' + D.ppl[to].name + ' for the bounty on raiders.', 'info'); gone(); return ''; }
+  if (act === 'release') { pAtt(x.pid, PR.attitude.release); S.trust = clamp(S.trust + 1, 0, 100); log('We let ' + name + ' go at the next beacon.', 'info'); gone(); return ''; }
+  if (act === 'parole' || act === 'join') {
+    if (act === 'join' && x.mood !== 'willing') return 'They haven’t asked to join.';
+    if (awake().length >= beds()) return 'No free bunks. Build more quarters.';
+    const pid = 'x' + S.uid++, p = S.people[pid] = Object.assign(makeVolunteer(x.pid), { id: pid, name: x.name, pod: 'none', state: 'active', reviveLeft: 0, duty: null, trainSkill: null, health: 80, morale: act === 'join' ? 60 : 40, xp: {}, isCaptain: false, exposure: {}, joined: Math.floor(S.t / DAY), formerPrisoner: true });
+    const C0 = D.ppl[x.pid].crew; if (C0.start) { p._dosing = true; for (const z of D.exp.zones) dose(p, C0.start.type, z.id, C0.start.ep); delete p._dosing; }
+    if (act === 'parole') { p.parole = S.t + PR.paroleDays * DAY; p.bitter = x.mood === 'bitter'; if (p.bitter) p.traits.vice = Math.max(p.traits.vice, 70); }
+    S.order.push(pid); if (LIFEON()) lifeInit(p); pAtt(x.pid, PR.attitude[act]); gone();
+    log(act === 'join' ? name + ' of ' + D.ppl[x.pid].name + ' joined the crew of their own free will.' : name + ' is out on parole: working aboard under watch for ' + PR.paroleDays + ' days.', 'good'); return ''; }
+  return 'Unknown order.';
+}
+function prisonDay() {
+  const C = CB(); if (!C) return; const PR = C.prisoners;
+  S.prizes = (S.prizes || []).filter(z => { if (S.t < z.until && (z.loc === prizeLoc() || S.missions.some(m => !m.done && m.prep && m.prep.target === z.id))) return true; log('The ' + z.name + ' is gone: ' + (S.t >= z.until ? 'its people came and towed it away.' : 'we left it behind.'), 'info'); return false; });
+  const guards = out0('guard_brig'), over = brigUsed() > brigCap();
+  for (const x of [...(S.prisoners || [])]) {
+    const name = x.name.first + ' ' + x.name.last;
+    if ((!guards || over) && rand() < PR.escapeUnguarded * (over ? 3 : 1)) { const v = Math.min(Math.floor(S.res.parts || 0), ri(1, 5)); S.res.parts -= v; S.prisoners = S.prisoners.filter(q => q !== x); log(name + ' escaped from the brig' + (v ? ' with ' + v + ' parts' : '') + '. ' + (over ? 'The brig is over capacity.' : 'Nobody was guarding it.'), 'bad'); continue; }
+    if (rand() < PR.soften) { const was = x.mood; x.mood = x.mood === 'bitter' ? 'wary' : 'willing'; if (was !== 'willing' && x.mood === 'willing') log(name + ', a prisoner from the ' + x.from + ', has asked to join the crew.', 'alert'); }
+  }
+  for (const p of S.order.map(P).filter(q => q && q.parole && q.state === 'active')) {
+    if (S.t >= p.parole) { p.parole = 0; p.bitter = false; log(fullName(p) + ' finished parole. One of us now.', 'good'); continue; }
+    if (p.bitter && rand() < PR.paroleRunOdds / (1 + security())) { const v = Math.min(Math.floor(S.res.food || 0), ri(5, 15)); S.res.food -= v; p.state = 'departed'; p.duty = null; p.parole = 0; log(fullName(p) + ' broke parole and ran, taking ' + v + ' food.', 'bad'); }
+  }
 }
 /* catch-up after the player was away: capped, AI safe mode by default */
 function catchUp(realMs) {
@@ -2569,7 +2651,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, spawnHazard, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, spawnHazard, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

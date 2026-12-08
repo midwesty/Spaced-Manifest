@@ -284,7 +284,7 @@ function renderGame() {
   const tabs = [['ship', 'Ship'], ['crew', 'Crew'], ['manifest', 'Manifest'], ['missions', 'Space'], ['log', 'Log'], ['menu', 'Menu']];
   app.innerHTML = `<div class="shell"><header class="top" id="top"></header><div class="cambar" id="cambar"></div><div id="hazbar"></div>
    <main id="main" tabindex="-1"></main>
-   <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}${k === 'missions' && (S.missions.some(x => x.waiting) || S.encounter) ? ' <span class="badge" aria-label="decision waiting">!</span>' : ''}${k === 'crew' && (S.cases || []).length ? ' <span class="badge" aria-label="cases waiting">!</span>' : ''}</button>`).join('')}</nav></div>`;
+   <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}${k === 'missions' && (S.missions.some(x => x.waiting) || S.encounter || SIM.prizesHere().length) ? ' <span class="badge" aria-label="decision waiting">!</span>' : ''}${k === 'crew' && (S.cases || []).length ? ' <span class="badge" aria-label="cases waiting">!</span>' : ''}</button>`).join('')}</nav></div>`;
   app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { AUDIO.play('click'); const nc = (S.cases || []).length; if (nc < (UI.casesSeen || 0)) UI.casesSeen = nc; if (b.dataset.tab === 'crew') { if (UI.tab !== 'crew' && nc > (UI.casesSeen || 0)) UI.crewSeg = 'authority'; UI.casesSeen = nc; } UI.tab = b.dataset.tab; app.querySelectorAll('[data-tab]').forEach(x => { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); renderMain(); $('#main').focus(); });
   renderTop(); renderCam(); renderMain();
   AUDIO.music('ship');
@@ -738,7 +738,7 @@ function bar(v, label) { const c = v < 30 ? ' low' : v < 60 ? ' mid' : ''; retur
 function roleBadges(p) {
   return (p.pstat === 'married' ? ' <span title="Married" aria-label="married">💍</span>' : p.pstat === 'dating' ? ' <span title="In a relationship" aria-label="in a relationship">♥</span>' : '') + (p.pregUntil ? ' <span title="Expecting" aria-label="expecting">🍼</span>' : '') + (p.born != null && SIM.ageOf(p) < 18 ? ' <span class="badge">Age ' + Math.floor(SIM.ageOf(p)) + '</span>' : '') + (p.isCaptain ? '<span class="badge capt">Captain' + (p.line > 1 ? ' #' + p.line : '') + '</span>' : '') + (S.heir === p.id ? '<span class="badge heir">Heir</span>' : '') + (S.acting === p.id ? '<span class="badge heir">Acting captain</span>' : '');
 }
-function stateText(p) { if (p.injured && p.state === 'active') return '🩹 Injured, off duty'; if (p.state === 'ambassador') return 'Away as our envoy'; return { active: 'On their feet', reviving: 'Reviving (' + Math.max(0, Math.ceil(p.reviveLeft)) + 'd)', mission: 'Away on a mission', asleep: 'In cryo', dead: 'Dead' }[p.state]; }
+function stateText(p) { if (p.injured && p.state === 'active') return '🩹 Injured, off duty'; if (p.state === 'ambassador') return 'Away as our envoy'; if (p.state === 'departed') return 'Left the ship'; if (p.parole && p.state === 'active') return 'On parole'; return { active: 'On their feet', reviving: 'Reviving (' + Math.max(0, Math.ceil(p.reviveLeft)) + 'd)', mission: 'Away on a mission', asleep: 'In cryo', dead: 'Dead' }[p.state]; }
 function viewCrewTab(m) {
   const seg = UI.crewSeg || 'people';
   m.innerHTML = `<div class="pal" role="tablist" aria-label="Crew" style="margin-bottom:8px">${[['people', 'People'], ['staffing', 'Staffing'], ['authority', 'Authority' + ((S.cases || []).length ? ' !' : '')], ['animals', 'Animals']].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-csub="${k}">${l}</button>`).join('')}</div><div id="crewbody"></div>`;
@@ -1085,6 +1085,7 @@ function viewMap(m) {
 const SIM_sys = id => id && S.map.systems.find(q => q.id === id);
 function noTargetWhy(t) {
   const md = SIM.MISSION_DEFS[t];
+  if (md.target === 'prize') return SIM.prizesHere().length && !SIM.hasRoom(md.needs) ? 'needs an EVA airlock' : 'no disabled ship here: beat raiders in a fight first';
   if (S.map.trip) return 'the ship is between stars';
   if (md.craft && !S.fleet.some(c => !SIM.craftReady(c))) return 'needs a ready craft (Ship → Fleet)';
   if (md.target === 'lead') return 'no leads here; surveys and scouting turn them up';
@@ -1176,6 +1177,28 @@ function viewMissions(m) {
   const su = $('#msuits'); if (su) su.onchange = e => { sel.suits = e.target.checked; renderMain(); focusSel('#msuits'); };
   $('#msup').onchange = e => { sel.supplies = e.target.checked; renderMain(); focusSel('#msup'); };
   $('#mgo').onclick = () => { const r = SIM.launch(sel.type, sel.team, prep); if (!r) { sel.team = []; AUDIO.play('mission_launch'); } act(r); };
+  const pz = SIM.prizesHere(); if (pz.length) { m.insertAdjacentHTML('afterbegin', prizesHTML(pz)); wirePrizes(m, sel); }
+}
+function prizesHTML(pz) {
+  const air = SIM.hasRoom('eva_airlock');
+  return `<section class="card" style="border-color:#c8402a"><h3 style="margin:0 0 4px">✖ Prizes: disabled ships</h3>${pz.map(z => { const busy = S.missions.some(m => !m.done && m.prep && m.prep.target === z.id), left = Math.max(1, Math.round((z.until - S.t) / 60));
+    return `<div class="card" style="padding:8px;margin:6px 0"><strong>The ${esc(z.name)}</strong> <span class="muted">· ${esc(D.peoples.peoples.find(x => x.id === z.pid).name)} raiders · ${z.boarded ? 'boarded, ours' : z.crew + ' aboard'} · gone in about ${left} h</span>
+     <p class="muted" style="font-size:.85rem;margin:2px 0">${z.cargoTaken ? 'Cargo taken.' : 'Cargo: ' + Object.entries(z.cargo).map(([k, v]) => v + ' ' + k).join(', ') + '.'}${busy ? ' <strong>Our boarding team is over there now.</strong>' : ''}</p>
+     <div class="row" style="flex-wrap:wrap;gap:4px">${z.boarded ? `<button class="btn small primary" data-prize="${z.id}|strip">Strip it for metals and parts</button><button class="btn small" data-prize="${z.id}|keep">Keep it as a gunship</button>` : `<button class="btn small" data-prize="${z.id}|release">Let them go</button>${z.cargoTaken ? '' : `<button class="btn small" data-prize="${z.id}|cargo">Take their cargo</button>`}<button class="btn small primary" data-pboard="${z.id}"${busy || !air ? ' aria-disabled="true"' : ''}>Board it…</button>`}</div></div>`; }).join('')}
+   <p class="muted" style="font-size:.8rem;margin:4px 0 0">Boarding is a mission: pick a team below. Win, and their crew go to the brig (${SIM.brigUsed()} of ${SIM.brigCap()} places used)${air ? '' : '. <strong>Boarding needs an EVA airlock</strong>'}. How we treat them, their people will remember.</p></section>`;
+}
+function wirePrizes(m, sel) {
+  m.querySelectorAll('[data-prize]').forEach(b => b.onclick = () => { const [id, a] = b.dataset.prize.split('|'); const e = SIM.prizeAct(id, a); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
+  m.querySelectorAll('[data-pboard]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-disabled')) return toast(SIM.hasRoom('eva_airlock') ? 'A team is already over there.' : 'Boarding needs an EVA airlock.'); sel.type = 'board'; sel.target = b.dataset.pboard; renderMain(); focusSel('[data-mt="board"]'); announce('Boarding mission selected. Pick a team.'); });
+}
+function prisonersHTML() {
+  const pr = S.prisoners || []; if (!pr.length && !SIM.brigCap()) return '';
+  const MOOD = { bitter: ['▲', 'bad', 'Bitter'], wary: ['●', 'warn', 'Wary'], willing: ['★', 'ok', 'Wants to join'] }, known = Object.keys(S.peoples).filter(pid => S.peoples[pid].contact >= 2);
+  return `<section class="card"><h3 style="margin:0 0 4px">Prisoners <span class="muted" style="font-weight:400;font-size:.85rem">· ${SIM.brigUsed()} of ${SIM.brigCap()} brig places</span></h3>
+   ${pr.length ? pr.map(x => { const [sh, cl, w] = MOOD[x.mood], P0 = D.peoples.peoples.find(q => q.id === x.pid), others = known.filter(k => k !== x.pid);
+     return `<div class="card" style="padding:8px;margin:6px 0"><strong>${esc(x.name.first + ' ' + x.name.last)}</strong> <span class="muted">· ${esc(P0.name)} · from the ${esc(x.from)} · held ${Math.floor(S.t / SIM.DAY) - x.taken} days</span> <span class="${cl}">${sh} ${w}</span>
+      <div class="row" style="flex-wrap:wrap;gap:4px;margin-top:4px">${x.mood === 'willing' ? `<button class="btn small primary" data-pris="${x.id}|join">Welcome them aboard</button>` : ''}<button class="btn small" data-pris="${x.id}|parole">Parole</button><button class="btn small" data-pris="${x.id}|ransom">Ransom</button><button class="btn small" data-pris="${x.id}|return">Send home free</button>${others.length ? `<select data-bto="${x.id}" aria-label="Bounty to"><option value="">Hand over for a bounty…</option>${others.map(k => `<option value="${k}">${esc(D.peoples.peoples.find(q => q.id === k).name)}</option>`).join('')}</select>` : ''}<button class="btn small" data-pris="${x.id}|release">Release</button></div></div>`; }).join('') : '<p class="muted" style="margin:0">Nobody held.</p>'}
+   <p class="muted" style="font-size:.8rem;margin:4px 0 0">Prisoners eat. Bitter ones soften with time; some ask to join. Without a guard on the brig they may escape. Parolees work under watch for a month; bitter ones may run.</p></section>`;
 }
 function viewLog(m) {
   const fmt = t => 'Day ' + (Math.floor(t / SIM.DAY) + 1) + ' ' + String(Math.floor(t % SIM.DAY / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
@@ -1473,7 +1496,10 @@ function viewAuthority(m) {
       <div class="row" style="flex-wrap:wrap;gap:4px;margin-top:4px">${C.sentences.map(x => { const no = x.needs && !SIM.hasRoom(x.needs); return `<button class="btn small${x.harsh >= 2 ? ' danger' : ''}" data-sent="${c.id}|${x.id}"${no ? ' aria-disabled="true"' : ''} title="${esc(x.about)}">${esc(x.label)}</button>`; }).join('')}</div></div>` : ''; }).join('') : '<p class="muted" style="margin:0">No cases. Security on patrol catches more of what goes on.</p>'}
     <p class="muted" style="font-size:.8rem;margin:4px 0 0">While you're away, the steward gives latrine duty.</p></section>
    <section class="card"><h3 style="margin:0 0 4px">The brig</h3>${SIM.hasRoom('brig') ? (brig.length ? `<ul class="plain">${brig.map(p => `<li><span><button class="linkish" data-person="${p.id}">${esc(nameFor(p))}</button></span><span class="muted">${Math.ceil((p.brigUntil - S.t) / SIM.DAY)} days left</span></li>`).join('')}</ul>` : '<p class="muted" style="margin:0">Empty.</p>') + (SIM.out0 && SIM.out0('guard_brig') ? '' : '<p class="warn" style="font-size:.85rem;margin:4px 0 0">No guard on duty: prisoners may slip out.</p>') : '<p class="muted" style="margin:0">No brig built. Build one to lock people up.</p>'}</section>
+   ${prisonersHTML()}
    ${recs.length ? `<section class="card"><h3 style="margin:0 0 4px">Records</h3><ul class="plain">${recs.map(p => `<li style="display:block"><button class="linkish" data-person="${p.id}">${esc(nameFor(p))}</button> <span class="muted" style="font-size:.82rem">${p.record.map(r => esc(r.text.replace(nameFor(p) + ' ', '')) + ' → ' + esc(r.sentence.toLowerCase())).join('; ')}</span></li>`).join('')}</ul></section>` : ''}`;
+  m.querySelectorAll('[data-pris]').forEach(b => b.onclick = () => { const [id, a] = b.dataset.pris.split('|'); const e = SIM.prisonerAct(id, a); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
+  m.querySelectorAll('[data-bto]').forEach(sl => sl.onchange = () => { if (!sl.value) return; const e = SIM.prisonerAct(sl.dataset.bto, 'bounty', sl.value); if (e) { sl.value = ''; return toast(e); } AUDIO.play('confirm'); renderAll(); });
   m.querySelectorAll('[data-sent]').forEach(b => b.onclick = () => { const [cid, sid] = b.dataset.sent.split('|'); const e = SIM.sentence(cid, sid); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
   m.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
 }

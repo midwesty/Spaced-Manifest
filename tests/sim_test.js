@@ -1169,5 +1169,46 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const stop = SIM.S.rooms.find(r => r.type === 'lift' && r.deck === up);
   ok(up > 1 && stop && SIM.isLinked(stop), 'the lift stop on the upper deck is reachable');
 }
+// ---- 43. v0.38: ship combat - disabled raiders, boarding, prisoners, the brig ----
+{
+  EVENTS_ON = true;
+  const SIM = freshSim(); SIM.newGame(53); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); SIM.S.res.metals = 5000; SIM.S.res.parts = 900; SIM.S.res.food = 900; SIM.S.res.water = 900;
+  SIM.S.flags.firstMeteor = true; SIM.S.flags.firstRaid = true; SIM.S.hazNext = 1e12;
+  for (const p of SIM.sleepers().slice(0, 6)) { SIM.S.people[p.id].state = 'active'; SIM.S.people[p.id].reviveLeft = 0; }
+  // a brig, an airlock and quarters
+  SIM.S.act = 5; const place = (type) => { for (let y = 0; y < 30; y++) for (let x = 0; x < 40; x++) if (!SIM.canBuild(type, x, y)) { SIM.build(type, x, y); const r = SIM.S.rooms[SIM.S.rooms.length - 1]; r.built = true; SIM.relink(); if (SIM.isLinked(r) && !r.sealedIn) return true; SIM.demolish(r.uid); } return false; };
+  for (const [x, y] of [[22, 7], [22, 8], [22, 9]]) SIM.setCorridor(x, y, true, 0);
+  { const dk = SIM.S.decks[0], W = dk.w; let ny = 99; for (let y = 0; y < dk.h; y++) if (dk.hull[y * W + 22]) { ny = y; break; } SIM.placeThrough('eva_airlock', 0, 22, ny, 'n'); }
+  for (let y = 11; y <= 13; y++) for (let x = 6; x < 26; x++) if (!SIM.canBuild('quarters', x, y)) SIM.build('quarters', x, y);
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  ok(place('brig') && SIM.S.rooms.some(r => r.type === 'eva_airlock' && SIM.isLinked(r)), 'a brig and an airlock go in');
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  // win a fight: the raider is disabled
+  SIM.spawnHazard('raiders', 1); SIM.S.hazard.str = 0.01; SIM.pickHazard('posture', 'fight'); SIM.advance(90);
+  const z = SIM.prizesHere()[0]; ok(z && z.crew >= 3, 'beating raiders leaves their ship disabled with its crew aboard');
+  ok(SIM.prizeAct(z.id, 'strip') !== '', 'it can only be stripped after boarding');
+  const f0 = SIM.S.res.food; ok(SIM.prizeAct(z.id, 'cargo') === '' && SIM.S.res.food > f0, 'we can take its cargo');
+  // board it
+  const team = SIM.working().filter(p => !p.isCaptain).slice(0, 4).map(p => p.id);
+  ok(SIM.missionTargets('board').length === 1, 'boarding is a mission with the disabled ship as its target');
+  SIM.S.prisoners = []; const why = SIM.launch('board', team, { target: z.id }); ok(why === '', 'a boarding team goes over: ' + why);
+  const m = SIM.S.missions[SIM.S.missions.length - 1]; m.roll = 1;   // a sure win for the test
+  for (let i = 0; i < 20 && !m.done; i++) { SIM.advance(60); for (const x of SIM.S.missions) if (x.waiting) SIM.decide(x.uid, 'wait'); }
+  ok(m.done && z.boarded && SIM.S.prisoners.length > 0 && SIM.S.prisoners.length <= SIM.brigCap(), 'a won boarding fills the brig, up to its size (' + SIM.S.prisoners.length + ' of ' + SIM.brigCap() + ')');
+  const m0 = SIM.S.res.metals; ok(SIM.prizeAct(z.id, 'strip') === '' && SIM.S.res.metals > m0 && !SIM.prizesHere().length, 'the boarded ship is stripped for metals');
+  // prisoners: release, parole, join
+  const pr = SIM.S.prisoners; const a = pr[0];
+  ok(SIM.prisonerAct(a.id, 'release') === '' && !SIM.S.prisoners.includes(a), 'a prisoner can be released');
+  if (SIM.S.prisoners.length) { const b = SIM.S.prisoners[0]; b.mood = 'wary'; ok(SIM.prisonerAct(b.id, 'join') !== '', 'only those who ask can join');
+    const n0 = SIM.S.order.length; ok(SIM.prisonerAct(b.id, 'parole') === '' && SIM.S.order.length === n0 + 1 && SIM.S.people[SIM.S.order[n0]].parole, 'parole puts them to work under watch'); }
+  // food and the day
+  SIM.S.prisoners.push({ id: 'prT', name: { first: 'A', last: 'B' }, pid: 'poignant', mood: 'bitter', taken: 0, from: 'test' });
+  ok(SIM.flows().F.food.some(x => /Prisoners/.test(x.src)), 'prisoners eat');
+  SIM.S.prisoners.find(x => x.id === 'prT').mood = 'willing';
+  ok(SIM.prisonerAct('prT', 'join') === '' && SIM.S.people[SIM.S.order[SIM.S.order.length - 1]].formerPrisoner, 'a willing prisoner joins as crew');
+  for (let i = 0; i < 5; i++) SIM.advance(SIM.DAY);
+  ok(Object.values(SIM.S.res).every(Number.isFinite), 'days pass cleanly with prisoners aboard');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

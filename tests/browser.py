@@ -317,6 +317,25 @@ def steps(pg, name):
         if pg.locator('[data-stand="raiders:posture"]').count() != 1: errors.append(f'{name}: no standing orders in the menu')
         pg.screenshot(path=f'{SHOTS}/{name}_5r_standing.png', full_page=False)
         pg.evaluate("UI_DEBUG.paused = false")
+    # v0.38: a disabled raider and a prisoner
+    pg.evaluate("SIM.makePrize('poignant'); SIM.S.prisoners = [{ id: 'prT', name: { first: 'Ash', last: 'Vell' }, pid: 'poignant', mood: 'willing', taken: 0, from: 'Thorn' }]")
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_timeout(150)
+    if pg.locator('[data-prize$="|cargo"]').count() != 1: errors.append(f'{name}: no prize card in Missions')
+    else:
+        pg.screenshot(path=f'{SHOTS}/{name}_5s_prize.png', full_page=False); no_overflow(pg, name, 'prize')
+        f0 = pg.evaluate("SIM.S.res.food"); pg.click('[data-prize$="|cargo"]'); pg.wait_for_timeout(100)
+        if pg.evaluate("SIM.S.res.food") <= f0: errors.append(f'{name}: taking the cargo did nothing')
+        if pg.evaluate("SIM.hasRoom('eva_airlock')"):
+            pg.click('[data-pboard]'); pg.wait_for_timeout(100)
+            if pg.evaluate("UI_DEBUG.mission.type") != 'board': errors.append(f'{name}: Board did not pick the boarding mission')
+        elif 'EVA airlock' not in pg.inner_text('#main'): errors.append(f'{name}: no word that boarding needs an airlock')
+    pg.click('[data-tab="crew"]'); pg.click('[data-csub="authority"]'); pg.wait_for_timeout(150)
+    if pg.locator('[data-pris="prT|join"]').count() != 1: errors.append(f'{name}: no prisoner list')
+    else:
+        pg.screenshot(path=f'{SHOTS}/{name}_5t_prisoners.png', full_page=True); no_overflow(pg, name, 'prisoners')
+        pg.click('[data-pris="prT|release"]'); pg.wait_for_timeout(100)
+        if pg.evaluate("SIM.S.prisoners.length") != 0: errors.append(f'{name}: releasing a prisoner failed')
+    pg.evaluate("SIM.S.prizes = []")
     # the star map
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_selector('#syspanel')
     no_overflow(pg, name, 'map')
