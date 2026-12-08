@@ -151,6 +151,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap names in the log, debriefs, reports and CAM's bar.
 - [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
 
+## Damage model (v0.37)
+- [ ] Ship → Exterior: "Armor by side". Mount an armor plate on one side and that side's number jumps.
+- [ ] Ship → Overlay → Exposure: outer rooms are amber or red and say which sides; inner rooms are green.
+- [ ] After a meteor shower, with someone on Repair rounds, the worst room mends first; a breached room logs when it's back.
+
 ## Events and hazards (v0.36)
 - [ ] Around day 4 a meteor shower is announced: a red bar appears, the game pauses, Decide opens the choices.
 - [ ] Pick brace / evade and angle shields. Done resumes. When it hits, the log says which rooms took damage.

@@ -16,6 +16,13 @@
 
 
 
+## v0.37.0 — damage model: armor by side, exposure, repair crews (Dec 8, 2026)
+- **Armor by side:** the hull's general armor covers every side, and armor plates count 2.5× on the side they're mounted on. Ship → Exterior lists armor for each side, and the hazard panel shows armor on the side about to be hit (when sensors can tell).
+- **Exposure overlay** (Ship → Overlay → Exposure): each room shows which outer sides it sits on. Green rooms are inside and sheltered. Hits land on the rooms nearest the side that's hit; decks above and below shelter the rooms under them, so a hit on the top of the ship may strike only empty hull.
+- **Repair crews** put half their effort into the worst-damaged room and spread the rest. A breached room logs when it's back in service. If nobody is on repair duty when damage lands, the report says so.
+- Turning events off drops anything pending.
+- Tests: sim section 41 (armor on one side, exposure, repair crews sealing a breach). The browser test checks the exposure overlay.
+
 ## v0.36.0 — events and hazards (Dec 8, 2026)
 - **Sensors warn of hazards ahead** with a red bar on every screen showing what's coming and how long until it arrives. The game pauses so you can decide (Menu → Settings to turn that off). Nothing is timed.
 - **Six kinds** (data/events.json): meteor showers, solar flares, ion clouds, distress calls, derelicts and raiders. Where you are matters: flares only in orbit (worse at hot or unstable stars), ion clouds only in transit, and raiders are likelier near Poignant space.

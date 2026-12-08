@@ -1142,5 +1142,22 @@ SIM.advance(1440 * 2); sane(SIM.S);
   SIM.S.cfg.switches.events = false; SIM.S.hazNext = 0; for (let i = 0; i < 10; i++) SIM.advance(SIM.DAY);
   ok(!SIM.S.hazard, 'switching events off stops them');
 }
+// ---- 41. v0.37: damage model - armor by side, exposure, repair crews ----
+{
+  EVENTS_ON = true;
+  const SIM = freshSim(); SIM.newGame(47); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); SIM.S.res.metals = 3000; SIM.S.res.parts = 600;
+  const dk = SIM.S.decks[0], W = dk.w; let sx = 99; for (let x = 0; x < W; x++) if (dk.hull[10 * W + x]) { sx = x; break; }
+  const w0 = SIM.faceArmor('w'), e0 = SIM.faceArmor('e');
+  ok(SIM.mount('armor', 0, sx, 10, 'w') === '', 'an armor plate mounts on the stern');
+  ok(SIM.faceArmor('w') > w0 + 6 && SIM.faceArmor('e') === e0, 'it guards the stern most and nothing extra elsewhere (' + SIM.faceArmor('w') + ' vs ' + SIM.faceArmor('e') + ')');
+  const outer = SIM.exposedRooms('n')[0]; ok(SIM.exposureOf(outer).includes('n'), 'rooms know which outer sides they sit on');
+  // repair crews go to the worst damage first, and breached rooms come back into service
+  for (const p of SIM.sleepers().slice(0, 3)) { SIM.S.people[p.id].state = 'active'; SIM.S.people[p.id].reviveLeft = 0; SIM.assign(p.id, 'repair_rounds'); }
+  SIM.S.res.food = 900; SIM.S.res.water = 900; SIM.S.flags.firstMeteor = true; SIM.S.hazNext = 1e9;
+  const a = SIM.S.rooms.find(r => r.type === 'galley'), b = SIM.S.rooms.find(r => r.type === 'workshop'); a.cond = 0; a.breached = true; b.cond = 50;
+  let n = 0; while (a.cond < 30 && n++ < 40) SIM.advance(SIM.DAY);
+  ok(a.cond >= 30 && !a.breached && SIM.S.log.some(l => /sealed the breach/.test(l.text)), 'repair crews seal the breach and the room comes back (' + n + ' days)');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

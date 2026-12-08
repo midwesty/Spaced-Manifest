@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.36.0';
+const VERSION = '0.37.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -2300,11 +2300,13 @@ function day() {
   // breakdowns + repair
   if (sw.breakdowns) {
     const fix = out('repair_rounds') * 3 + out('fix_breakdown') * 6 + (STX() ? EF('hull_walk').fix * out('hull_walk') : 0);
+    const focus = D.ev && D.ev.rules.repairFocus || 0, worst = S.rooms.filter(r => r.built && r.cond < 60).sort((a, b) => a.cond - b.cond)[0], even = worst ? 1 - focus : 1;
     for (const r of S.rooms) {
       if (!r.built) continue;
       const was = r.cond;
-      r.cond = clamp(r.cond - rand() * 1.4 * (STX() && staffed(r.type) ? STX().staffed.wearCut : 1) + fix / Math.max(1, S.rooms.length) * 1.5, 0, 100);
+      r.cond = clamp(r.cond - rand() * 1.4 * (STX() && staffed(r.type) ? STX().staffed.wearCut : 1) + fix / Math.max(1, S.rooms.length) * 1.5 * even + (r === worst ? fix * 1.5 * focus : 0), 0, 100);
       if (was >= 30 && r.cond < 30) say('broken', { room: D.room[r.type].label });
+      if (r.breached && r.cond >= 30) { r.breached = false; log('Repair crews sealed the breach: the ' + D.room[r.type].label.toLowerCase() + ' is back in service.', 'good'); }
     }
   }
   // drone patrols: each working drone bay mends the worst-off room a little
@@ -2394,7 +2396,7 @@ function spawnHazard(kindId, leadHours) {
   return S.hazard;
 }
 function hazardStep(step) {
-  const E = EV(); if (!E) return;
+  const E = EV(); if (!E) { if (S.hazard) S.hazard = null; return; }   // switched off: anything pending is dropped
   if (S.hazard) { if (S.t >= S.hazard.at) resolveHazard(); return; }
   if (Math.floor(S.t / 60) === Math.floor((S.t - step) / 60)) return;   // roll once an hour
   const day = S.t / DAY, R = E.rules; S.flags = S.flags || {};
@@ -2405,28 +2407,36 @@ function hazardStep(step) {
 }
 function exposedRooms(face) {   // the rooms nearest the side that's hit: shots pass empty hull and corridors and stop at the first rooms
   const built = S.rooms.filter(r => r.built); if (!built.length) return [];
-  if (face === 'top' || face === 'bottom') { const lv = r => (S.decks[r.deck] && S.decks[r.deck].level) || 0, best = face === 'top' ? Math.max(...built.map(lv)) : Math.min(...built.map(lv)); return built.filter(r => lv(r) === best); }
+  if (face === 'top' || face === 'bottom') return built.filter(r => r.cells.some(c => faceOpen(r.deck, c[0], c[1], face)));   // decks above or below shelter the rooms under them
   const [a, b] = SIDES[face], depth = r => Math.min(...r.cells.map(c => -(c[0] * a + c[1] * b))), out = [];
   for (const d of new Set(built.map(r => r.deck))) { const on = built.filter(r => r.deck === d), m = Math.min(...on.map(depth)); out.push(...on.filter(r => depth(r) <= m + 2)); }
   return out;
 }
 function evadeOdds(captain) { const R = D.ev.rules, best = Math.max(0, ...working().filter(p => !p.injured).map(p => effSkill(p, 'piloting'))); return Math.min(R.evadeCap, R.evadeBase + best * R.evadePerSkill + (captain ? R.captainBonus : 0)); }
+function faceArmor(face) {   // the hull's general armor covers every side; armor plates count extra on the side they're mounted on
+  const R = D.ev.rules, plates = (S.parts || []).filter(p => D.part[p.part] && D.part[p.part].stats && D.part[p.part].stats.armor), all = plates.reduce((a, p) => a + D.part[p.part].stats.armor, 0);
+  const general = Math.max(0, shipStats().val.armor - all), here = plates.filter(p => p.face === face).reduce((a, p) => a + D.part[p.part].stats.armor, 0);
+  return Math.round((general + here * (R.armorLocal || 1)) * 10) / 10;
+}
+function exposureOf(r) { return D.ev ? D.ev.faces.filter(f => exposedRooms(f.id).includes(r)).map(f => f.id) : []; }
 function shieldCut(face, pickF) { const R = D.ev.rules, sh = Math.min(R.shieldCap, shipStats().val.shields * R.shieldPerPoint); if (!pickF || pickF === 'spread') return sh; return Math.min(0.9, sh * (pickF === face ? R.shieldAngled : R.shieldOffAngle)); }
 function hurt(p, amt, why) { if (p.state !== 'active' && p.state !== 'reviving') return; p.health = Math.max(1, p.health - amt); plog && p.act && plog(p, why); }
 function hullHits(n, face, shieldPick, injuryMul, lines) {
-  const R = D.ev.rules, ar = Math.min(R.armorCap, shipStats().val.armor * R.armorPerPoint), sh = shieldCut(face, shieldPick); let hurtN = 0, lost = 0;
-  const hit = {};
+  const R = D.ev.rules, ar = Math.min(R.armorCap, faceArmor(face) * R.armorPerPoint), sh = shieldCut(face, shieldPick); let hurtN = 0, lost = 0;
+  const hit = {}; let empty = 0;
   for (let i = 0; i < n; i++) {
-    const pool = exposedRooms(face), r = pool.length ? pool[Math.floor(rand() * pool.length)] : S.rooms.filter(q => q.built)[0]; if (!r) break;
+    const pool = exposedRooms(face), r = pool.length ? pool[Math.floor(rand() * pool.length)] : null; if (!r) { empty++; continue; }
     const dmg = ri(R.hitDamage[0], R.hitDamage[1]) * (1 - ar) * (1 - sh), was = r.cond; r.cond = Math.max(0, Math.round(r.cond - dmg)); hit[r.uid] = r;
     const inside = working().filter(p => p.at === r.uid);
     for (const p of inside) if (rand() < Math.min(0.9, dmg * R.injuryPerDamage) * injuryMul) { hurt(p, ri(R.injuryHealth[0], R.injuryHealth[1]), 'Hurt when the hull was hit.'); hurtN++; }
-    if (was > 0 && r.cond === 0) { lines.push('Breach in the ' + D.room[r.type].label.toLowerCase() + ': it vented and sealed itself off. It needs repairs before it works again.');
+    if (was > 0 && r.cond === 0) { r.breached = true; lines.push('Breach in the ' + D.room[r.type].label.toLowerCase() + ': it vented and sealed itself off. It needs repairs before it works again.');
       for (const p of inside) if (p.state === 'active' && rand() < R.spaceLossOdds * injuryMul) { kill(p, 'lost to space in a hull breach'); lost++; lines.push(fullName(p) + ' was lost to space in the breach.'); } }
   }
   const names = Object.values(hit).map(r => D.room[r.type].label.toLowerCase());
   if (n) lines.push(n + ' hit' + (n > 1 ? 's' : '') + ' on our ' + faceLabel(face) + (names.length ? ', damaging the ' + [...new Set(names)].join(', ') : '') + '.' + (ar || sh ? ' Armor' + (sh ? ' and shields' : '') + ' took ' + Math.round((1 - (1 - ar) * (1 - sh)) * 100) + '% of it.' : ''));
+  if (empty) lines.push(empty + ' struck empty hull sections, which took the blow for the rooms inside.');
   if (hurtN) lines.push(hurtN + ' crew hurt.');
+  if (Object.keys(hit).length && !working().some(p => p.duty === 'repair_rounds' || p.duty === 'fix_breakdown')) lines.push('Nobody is on repair duty: the damage won’t mend until someone is.');
   return { hurtN, lost };
 }
 function zapRooms(n, lines) {
@@ -2559,7 +2569,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, spawnHazard, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, spawnHazard, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

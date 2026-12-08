@@ -65,6 +65,7 @@ function overlayInfo(kind, r, S, D, SIM) {
   if (kind === 'power') { const pw = D.room[r.type].power * (D.room[r.type].power < 0 ? r.size * tier.power : 1); return { col: pw > 0 ? 0x4fc2b2 : pw === 0 ? 0x6a6e6a : lerpHex(0xc9b07a, 0xd9762a, -pw / 6), text: (pw > 0 ? '+' : '') + Math.round(pw * 10) / 10 + ' power' }; }
   if (kind === 'heat') { const h = D.shipStats.rooms[r.type] || {}; const v = (h.heat || 0) * r.size * tier.power - (h.cool || 0) * r.size; return { col: v > 0 ? lerpHex(0xd9a05a, 0xd9472b, v / 12) : v < 0 ? 0x4f8ac2 : 0x6a6e6a, text: v > 0 ? '+' + Math.round(v * 10) / 10 + ' heat' : v < 0 ? Math.round(-v * 10) / 10 + ' cooling' : 'no heat' }; }
   if (kind === 'upgrades') { const nt = r.up ? D.upgrades.tiers[r.up - 1] : null; return { col: r.up ? 0xf0a63a : [0x8a8f86, 0x4fc2b2, 0xd9a85a][(r.mk || 1) - 1], text: tier.label + (nt ? ' → ' + nt.label + ' ' + Math.round((r.upProg || 0) / SIM.upgradeNeed(r) * 100) + '%' : '') }; }
+  if (kind === 'exposure') { const fs = SIM.exposureOf(r), L = { e: 'nose', w: 'stern', n: 'port', s: 'starboard', top: 'top', bottom: 'underside' }; return { col: !fs.length ? 0x5ad17a : fs.length === 1 ? 0xe0a03a : 0xd9472b, text: fs.length ? 'outer: ' + fs.map(f => L[f]).join(', ') : 'inner (sheltered)' }; }
   return null;
 }
 function create(container, opts) {

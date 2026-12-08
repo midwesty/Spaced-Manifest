@@ -98,7 +98,8 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - Three ways to take part: sit out (standing orders answer), captain on the bridge (1–3 untimed decisions), or captain on the away team (better odds, risk to the captain).
 - Kinds (data/events.json): meteor showers, solar flares (orbit only, worse at hot or unstable stars), ion clouds (in transit), distress calls (survivors can join; sometimes a trap), derelicts (salvage), raiders. The first event is a guaranteed early meteor shower; the first fight is Poignant raiders.
 - Damage lands on the rooms nearest the side that's hit. Armor and shields soften it. Shields are one pool you can spread or angle to one side. A room knocked to 0 is a breach: it vents and seals itself off; crew inside can rarely be lost to space.
-- Next: the full damage model (armor per face, hull exposure overlay, repair crews), then ship combat with captures, prisoners and the brig.
+- Armor by side (v0.37): general hull armor covers all sides; plates count extra on their own side. The Exposure overlay shows outer rooms. Repair crews go to the worst damage first. Empty decks and hull sections act as a buffer.
+- Next: ship combat with captures, prisoners and the brig.
 
 ## Roadmap
 - **Phase 0:** data and design. Done.
