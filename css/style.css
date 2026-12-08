@@ -193,3 +193,13 @@ ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: 4px
 .lifebox details { margin: 4px 0; } .lifebox summary { cursor: pointer; padding: 4px 0; font-weight: 600; }
 .linkish { background: none; border: none; color: var(--amber); text-decoration: underline; padding: 0; min-height: 0; font: inherit; cursor: pointer; }
 .followbar { position: absolute; left: 8px; right: 8px; top: 8px; background: rgba(11,17,32,.88); border: 1px solid var(--amber); border-radius: 10px; padding: 6px 10px; display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: .88rem; z-index: 3; }
+.fit { font-weight: 700; white-space: nowrap; } .fit-good { color: #5ad17a; } .fit-ok { color: #e0a03a; } .fit-poor { color: #e2603f; }
+.dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; }
+.dtile { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 8px; border: 1px solid var(--line); border-left: 6px solid #888; border-radius: 10px; background: var(--panel2); color: inherit; font: inherit; font-size: .88rem; cursor: pointer; min-height: 44px; }
+.dtile.cur { outline: 2px solid var(--amber); } .dtile[aria-disabled="true"] { opacity: .5; }
+.sboard { overflow: auto; max-height: 70vh; border: 1px solid var(--line); border-radius: 10px; }
+.sboard table { border-collapse: collapse; font-size: .82rem; } .sboard th, .sboard td { padding: 3px; border-bottom: 1px solid var(--line); }
+.sboard thead th { position: sticky; top: 0; background: var(--panel); z-index: 2; vertical-align: bottom; height: 110px; } .sboard thead th span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+.sboard tbody th { position: sticky; left: 0; background: var(--panel); text-align: left; z-index: 1; min-width: 120px; }
+.scell { width: 32px; height: 32px; border-radius: 6px; border: 2px solid transparent; color: #10141c; font-weight: 800; cursor: pointer; } .scell.cur { border-color: #fff; box-shadow: 0 0 0 2px var(--amber); }
+#cambar .oneline { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #cambar .camfold { min-height: 32px; padding: 2px 10px; align-self: flex-start; }

@@ -324,13 +324,19 @@ function updateTop() {
   const c = $('#clk'); if (!c) return renderTop();
   c.textContent = clockText(); $('#capt').textContent = captText(); $('#resbar').innerHTML = resChips();
 }
+const PACE = () => (S && S.cfg && S.cfg.pace) || D.config.time.realMinutesPerGameDayAt1x;
 function renderCam() {
   const el = $('#cambar'); if (!el) return;
   const last = [...S.log].reverse().find(l => l.kind === 'cam' || l.kind === 'alert');
   const sg = S.suggestion && S.people[S.suggestion.id];
-  el.innerHTML = `<span class="tag" aria-hidden="true">CAM</span><div style="flex:1"><div class="${last && last.kind === 'alert' ? 'bad' : ''}">${esc(last ? last.text : 'Standing by, Captain.')}</div>
-    ${sg ? `<div class="muted" style="font-size:.85rem">Suggests waking <button class="btn small" id="sgbtn" style="min-height:30px">${esc(nameFor(sg))}</button> — ${esc(S.suggestion.reason)}</div>` : ''}</div>`;
+  if (UI.camFold == null) { try { UI.camFold = localStorage.getItem('manifest.camFold') === '1'; } catch (_) { UI.camFold = false; } }
+  const fold = UI.camFold;
+  el.classList.toggle('folded', fold);
+  el.innerHTML = `<span class="tag" aria-hidden="true">CAM</span><div style="flex:1;min-width:0"><div class="${last && last.kind === 'alert' ? 'bad' : ''}${fold ? ' oneline' : ''}">${esc(last ? last.text : 'Standing by, Captain.')}</div>
+    ${sg && !fold ? `<div class="muted" style="font-size:.85rem">Suggests waking <button class="btn small" id="sgbtn" style="min-height:30px">${esc(nameFor(sg))}</button> — ${esc(S.suggestion.reason)}</div>` : ''}</div>
+    <button class="btn small camfold" id="camfold" aria-expanded="${!fold}" aria-label="${fold ? 'Show CAM in full' : 'Fold CAM to one line'}">${fold ? '▾' : '▴'}</button>`;
   const b = $('#sgbtn'); if (b) b.onclick = () => openPerson(sg.id);
+  $('#camfold').onclick = () => { UI.camFold = !UI.camFold; try { localStorage.setItem('manifest.camFold', UI.camFold ? '1' : '0'); } catch (_) {} renderCam(); };
 }
 
 /* ---------- file visibility (CAM trust) ---------- */
@@ -722,9 +728,9 @@ function roleBadges(p) {
 function stateText(p) { return { active: 'On their feet', reviving: 'Reviving (' + Math.max(0, Math.ceil(p.reviveLeft)) + 'd)', mission: 'Away on a mission', asleep: 'In cryo', dead: 'Dead' }[p.state]; }
 function viewCrewTab(m) {
   const seg = UI.crewSeg || 'people';
-  m.innerHTML = `<div class="pal" role="tablist" aria-label="Crew" style="margin-bottom:8px">${[['people', 'People'], ['animals', 'Animals']].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-csub="${k}">${l}</button>`).join('')}</div><div id="crewbody"></div>`;
+  m.innerHTML = `<div class="pal" role="tablist" aria-label="Crew" style="margin-bottom:8px">${[['people', 'People'], ['staffing', 'Staffing'], ['animals', 'Animals']].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-csub="${k}">${l}</button>`).join('')}</div><div id="crewbody"></div>`;
   m.querySelectorAll('[data-csub]').forEach(b => b.onclick = () => { UI.crewSeg = b.dataset.csub; AUDIO.play('click'); renderMain(); focusSel(`[data-csub="${UI.crewSeg}"]`); });
-  if (seg === 'animals') viewAnimals($('#crewbody')); else viewCrew($('#crewbody'));
+  if (seg === 'animals') viewAnimals($('#crewbody')); else if (seg === 'staffing') viewStaffing($('#crewbody')); else viewCrew($('#crewbody'));
 }
 function herdPic(h, size) { const d = SIM.herdDef(h); return creatureSVG({ look: d.look, hues: d.hues, size: d.size, known: 3, desc: d.label }, size); }
 function herdTools(h, d, dom) {
@@ -1028,7 +1034,7 @@ function noTargetWhy(t) {
   if (md.scanMin === 1) return 'needs a scanned world here (orbital scan first)';
   return 'nothing left to do here';
 }
-function realMin(gameMin) { return Math.max(1, Math.round(gameMin / SIM.DAY * D.config.time.realMinutesPerGameDayAt1x / (UI.speed || 1))); }
+function realMin(gameMin) { return Math.max(1, Math.round(gameMin / SIM.DAY * PACE() / (UI.speed || 1))); }
 function opsRow(x) {
   const def = D.missions.find(d => d.id === x.type), ph = SIM.missionPhase(x), pct = Math.min(100, (S.t - x.start) / (x.end - x.start) * 100), pl = x.prep && x.prep.target && SIM.planetById(x.prep.target);
   const cr = x.craft && S.fleet.find(c => c.id === x.craft), left = Math.max(0, x.end - S.t);
@@ -1049,7 +1055,10 @@ function viewMissions(m) {
   if (needCraft && !ready.some(c => c.id === sel.craft)) sel.craft = ready[0] ? ready[0].id : null;
   const tkind = SIM.MISSION_DEFS[sel.type].target, targets = SIM.missionTargets(sel.type), needTarget = tkind !== 'system';
   if (needTarget && !targets.some(t => t.id === sel.target)) sel.target = targets[0] ? targets[0].id : null;
-  const prep = { approach: sel.approach || 'careful', supplies: sel.supplies, suits: !!sel.suits, craft: needCraft ? sel.craft : null, target: needTarget ? sel.target : null };
+  sel.roles = sel.roles || {}; for (const k of ['pilot', 'lead', 'spec']) if (sel.roles[k] && sel.roles[k] !== 'cam' && !sel.team.includes(sel.roles[k])) delete sel.roles[k];
+  if (needCraft && sel.team.length && !sel.roles.pilot) { const best = sel.team.filter(id => id !== sel.roles.lead && id !== sel.roles.spec).map(id => [id, SIM.roleEff('pilot', id)]).sort((a, b) => b[1] - a[1])[0]; sel.roles.pilot = best && best[1] >= SIM.roleEff('pilot', 'cam') ? best[0] : 'cam'; }
+  if (!needCraft) delete sel.roles.pilot;
+  const prep = { approach: sel.approach || 'careful', supplies: sel.supplies, suits: !!sel.suits, craft: needCraft ? sel.craft : null, target: needTarget ? sel.target : null, roles: Object.assign({}, sel.roles) };
   const o = SIM.missionOdds(sel.type, sel.team, prep);
   const why = SIM.canLaunch(sel.type, sel.team, prep);
   const active = S.missions.filter(x => !x.done), recent = S.missions.filter(x => x.done).slice(-5).reverse();
@@ -1061,13 +1070,18 @@ function viewMissions(m) {
     <fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>Team</strong> <span class="muted" style="font-size:.85rem">(skills: ${def.skills.map(s => esc(D.skills.find(x => x.id === s).label)).join(', ')})</span></legend>
      ${crew.map(p => `<label class="row" style="min-height:40px"><input type="checkbox" data-tm="${p.id}"${sel.team.includes(p.id) ? ' checked' : ''} style="width:22px;height:22px"> ${esc(nameFor(p))}${roleBadges(p)} <span class="muted" style="font-size:.85rem">${def.skills.map(s => esc(D.skills.find(x => x.id === s).label) + ' ' + SIM.effSkill(p, s).toFixed(1)).join(' · ')}</span></label>`).join('') || '<p class="muted">Nobody is free.</p>'}
     </fieldset>
+    ${sel.team.length ? (() => { const spc = SIM.specFor(sel.type), opt = (role, cur, withCam, none) => `${none ? `<option value="">${esc(none)}</option>` : ''}${withCam ? `<option value="cam"${cur === 'cam' ? ' selected' : ''}>CAM, flying remotely — ${fitMark(SIM.roleEff('pilot', 'cam'), true)}</option>` : ''}${sel.team.map(id => `<option value="${id}"${cur === id ? ' selected' : ''}>${esc(nameFor(S.people[id]))} — ${fitMark(SIM.roleEff(role, id), true)}</option>`).join('')}`;
+      return `<fieldset class="roles" style="border:0;padding:0;margin:8px 0"><legend><strong>Roles</strong> <span class="muted" style="font-size:.85rem">one person, one role · ▲ good ● okay ▼ poor</span></legend>
+      ${needCraft ? `<label class="field"><span>Pilot (required)</span><select data-role="pilot">${opt('pilot', sel.roles.pilot, true)}</select></label>` : ''}
+      <label class="field"><span>Mission lead</span><select data-role="lead">${opt('lead', sel.roles.lead, false, 'Nobody in charge')}</select></label>
+      ${spc ? `<label class="field"><span>${esc(spc.label)} <span class="muted" style="font-size:.8rem">(${esc(spc.about)})</span></span><select data-role="spec">${opt(spc.id, sel.roles.spec, false, 'None')}</select></label>` : ''}</fieldset>`; })() : ''}
     ${S.map.trip ? '' : `<fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>${tkind === 'lead' ? 'Lead' : tkind === 'system' ? 'Where' : tkind === 'species' ? 'Species' : tkind === 'people' ? 'Who' : 'World'}</strong> <span class="muted" style="font-size:.85rem">(in ${esc(SIM_sys(S.map.here).name)})</span></legend>${tkind === 'system' ? `<p style="margin:0">${esc(SIM_sys(S.map.here).name)} and the space around it.</p>` : targets.length ? targets.map(t => { const pl = SIM.planetById(t.id), sp = !pl && SIM.speciesById(t.id); return `<label class="row" style="min-height:40px"><input type="radio" name="mtarget" data-mtg="${t.id}"${sel.target === t.id ? ' checked' : ''} style="width:22px;height:22px"> ${sp ? creatureSVG(sp, 48) : ''} ${esc(t.label)} <span class="muted" style="font-size:.85rem">${pl ? esc(planetLine(pl)) : sp ? esc(D.fauna.sizeWords[sp.size] + ', ' + (sp.known >= 2 ? D.fauna.temperWords[sp.temper] : 'temper unknown')) : ''}</span></label>`; }).join('') : `<p class="muted">${esc(noTargetWhy(sel.type))}</p>`}</fieldset>`}
     ${needCraft ? `<fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>Craft</strong></legend>${S.fleet.length ? S.fleet.map(c => { const w = SIM.craftReady(c), cs = SIM.craftStats(c); return `<label class="row" style="min-height:40px"><input type="radio" name="mcraft" data-mc="${c.id}"${sel.craft === c.id ? ' checked' : ''}${w ? ' disabled' : ''} style="width:22px;height:22px"> ${esc(c.name)} <span class="muted" style="font-size:.85rem">${w ? esc(w) : esc(craftLine(cs))}</span></label>`; }).join('') : '<p class="muted">No craft yet. Build one in Ship → Fleet.</p>'}
      ${sel.craft ? `<p class="muted" style="font-size:.85rem;margin:2px 0">With this craft: about ${SIM.missionDays(sel.type, prep)} days, ${SIM.missionFuel(sel.type, prep)} fuel. More cargo brings more back; armor and guns help everyone come home.</p>` : ''}</fieldset>` : ''}
     ${SIM.MISSION_DEFS[sel.type].contact ? `<fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>Approach</strong></legend>${Object.entries(D.peoples.contact.approaches).map(([k, a]) => `<label class="row" style="min-height:40px"><input type="radio" name="mapp" data-mapp="${k}"${(sel.approach || 'careful') === k ? ' checked' : ''} style="width:22px;height:22px"> ${esc(a.label)}${a.cost ? ' <span class="muted" style="font-size:.85rem">(' + esc(costText(a.cost)) + ')</span>' : ''}</label>`).join('')}<p class="muted" style="font-size:.85rem;margin:2px 0">How it goes depends on who they are. Proud peoples respect strength; patient and secretive ones don't.</p></fieldset>` : ''}
     ${(() => { const mx = SIM.missionExposure(sel.type, prep); return mx ? `<p class="warn" style="font-size:.9rem;margin:8px 0 2px">▲ ${esc(D.exposures.types.find(t => t.id === mx.type).name)} exposure: about ${mx.per} points to every body zone of each person on the team${prep.suits ? ' (with suits)' : ''}. Changes start at 25.</p><label class="row" style="min-height:40px"><input type="checkbox" id="msuits"${sel.suits ? ' checked' : ''} style="width:22px;height:22px"> Sealed suits (cut exposure by ${Math.round(D.exposureRules.suits.cut * 100)}%; ${D.exposureRules.suits.partsPerPerson} parts each)</label>` : ''; })()}
     <label class="row" style="min-height:40px"><input type="checkbox" id="msup"${sel.supplies ? ' checked' : ''} style="width:22px;height:22px"> Pack extra supplies (+odds; 4 food, 4 parts)</label>
-    <p>Odds: <strong>${sel.team.length ? (o.exact ? o.odds + '%' : o.word) : '—'}</strong> ${sel.team.length && !o.exact ? '<span class="muted" style="font-size:.85rem">(a pilot or navigator on the team, or more CAM trust, shows the exact number)</span>' : ''}</p>
+    <p>Odds: <strong>${sel.team.length ? (o.exact ? o.odds + '%' : o.word) : '—'}</strong>${sel.team.length && o.notes && o.notes.length ? ' <span class="muted" style="font-size:.85rem">(' + esc(o.notes.join(', ')) + ')</span>' : ''} ${sel.team.length && !o.exact ? '<span class="muted" style="font-size:.85rem">(a pilot or navigator on the team, or more CAM trust, shows the exact number)</span>' : ''}</p>
     ${sel.team.includes(S.captain) ? '<p class="warn" style="font-size:.9rem">The captain is going. Leading from the front earns experience, but they can be hurt or killed. ' + (S.heir ? esc(nameFor(S.people[S.heir])) + ' (heir) will have the bridge.' : 'Name an heir first, or CAM will choose who holds the bridge.') + '</p>' : ''}
     <button class="btn primary" id="mgo"${why ? ' aria-disabled="true"' : ''}>Launch</button> <span class="muted" style="font-size:.85rem">${esc(why)}</span>
    </section>
@@ -1078,6 +1092,7 @@ function viewMissions(m) {
   m.querySelectorAll('[data-lead]').forEach(b => b.onclick = () => { sel.type = 'investigate_lead'; sel.target = b.dataset.lead; renderMain(); focusSel('[data-mt="investigate_lead"]'); });
   m.querySelectorAll('[data-mapp]').forEach(r => r.onchange = () => { sel.approach = r.dataset.mapp; renderMain(); focusSel(`[data-mapp="${sel.approach}"]`); });
   m.querySelectorAll('[data-mtg]').forEach(r => r.onchange = () => { sel.target = r.dataset.mtg; renderMain(); focusSel(`[data-mtg="${sel.target}"]`); });
+  m.querySelectorAll('[data-role]').forEach(r => r.onchange = () => { const k = r.dataset.role; for (const o of ['pilot', 'lead', 'spec']) if (o !== k && sel.roles[o] === r.value) delete sel.roles[o]; if (r.value) sel.roles[k] = r.value; else delete sel.roles[k]; renderMain(); focusSel(`[data-role="${k}"]`); });
   m.querySelectorAll('[data-mc]').forEach(r => r.onchange = () => { sel.craft = +r.dataset.mc; renderMain(); focusSel(`[data-mc="${sel.craft}"]`); });
   const su = $('#msuits'); if (su) su.onchange = e => { sel.suits = e.target.checked; renderMain(); focusSel('#msuits'); };
   $('#msup').onchange = e => { sel.supplies = e.target.checked; renderMain(); focusSel('#msup'); };
@@ -1101,6 +1116,8 @@ function viewMenu(m) {
    <div class="row"><button class="btn" id="mbak">Restore an older autosave</button><button class="btn danger" id="mnew">New game</button></div></section>
   <section class="card"><h3>Prototypes</h3><p class="muted" style="font-size:.85rem;margin:0 0 6px">Early tests of where the game is heading. They don't touch your save.</p><a class="btn" href="proto/deck.html">Try the ship-city deck builder</a></section>
   <section class="card"><h3>Settings</h3>
+   <label class="field"><span>Life speed: real minutes per game day at 1×</span><select id="space">${[[2, '2 minutes (standard)'], [4, '4 minutes (relaxed)'], [8, '8 minutes (slow life, easy to follow people)'], [16, '16 minutes (very slow)']].map(([v, l]) => `<option value="${v}"${PACE() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+   <p class="muted" style="font-size:.8rem;margin:0 0 6px">Slows everything together: people, building, travel and missions keep their proportions. Saved with this game.</p>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sbig"${st.big ? ' checked' : ''} style="width:22px;height:22px"> Larger text</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="scalm"${st.calm ? ' checked' : ''} style="width:22px;height:22px"> Reduce motion</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sflat"${st.flat ? ' checked' : ''}${V3D.ok ? '' : ' disabled'} style="width:22px;height:22px"> Flat 2D graphics (faster on older phones)${V3D.ok ? '' : ' — this device has no 3D support'}</label>
@@ -1118,6 +1135,7 @@ function viewMenu(m) {
   $('#mimp').onclick = async () => { try { const j = await STORE.importFile(); const o = JSON.parse(j); if (!o.people || !o.rooms) throw new Error('Not a SPACED: Manifest save'); SIM.load(o); S = SIM.S; await save(); renderGame(); toast('Save imported.'); } catch (e) { toast('Import failed: ' + e.message); } };
   $('#mbak').onclick = async () => { const list = await STORE.backups(); openSheet(`<h2>Older autosaves</h2><div class="optlist">${list.map((b, i) => `<button data-bk="${i}">Day ${b.day + 1} <span class="muted">· saved ${new Date(b.at).toLocaleString()}</span></button>`).join('') || '<p class="muted">None yet.</p>'}</div>`, sh => sh.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => { SIM.load(list[+b.dataset.bk].json); S = SIM.S; closeSheet(); renderGame(); toast('Restored.'); })); };
   $('#mnew').onclick = newGameConfirm;
+  $('#space').onchange = e => { S.cfg.pace = +e.target.value; toast('A game day now takes ' + S.cfg.pace + ' real minutes at 1×.'); };
   $('#sbig').onchange = e => { st.big = e.target.checked; applySettings(); };
   $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); };
   $('#spm').onchange = e => { st.pauseMenus = e.target.checked; applySettings(); };
@@ -1172,6 +1190,56 @@ function closeSheet(silent) {
   const pf = UI.sheet && UI.sheet.prevFocus; UI.sheet = null;
   if (!silent) { renderAll(); if (pf && document.contains(pf)) pf.focus(); }
 }
+/* ---------- duty picker grid, staffing board, room staff (v0.25) ---------- */
+function dutyFit(p, d) { return d.skill ? SIM.effSkill(p, d.skill) : 2; }
+function dutyWorkers(id) { return SIM.working().filter(q => q.duty === id); }
+function openDutyPicker(pid, dept) {
+  const p = S.people[pid]; if (!p) return; UI.dp = UI.dp || { sort: 'fit', q: '' }; const st = UI.dp; if (dept !== undefined) st.dept = dept;
+  const avail = new Set(SIM.dutyOptions().map(d => d.id)), q = st.q.trim().toLowerCase();
+  let list = D.duties.filter(d => (!st.dept || d.dept === st.dept) && (!q || (d.label + ' ' + (D.skills.find(k => k.id === d.skill) || {}).label + ' ' + D.departments.find(x => x.id === d.dept).label).toLowerCase().includes(q)));
+  list = list.map(d => ({ d, v: dutyFit(p, d), ok: avail.has(d.id), n: dutyWorkers(d.id).length }));
+  list.sort((a, b) => (b.ok - a.ok) || (st.sort === 'fit' ? b.v - a.v : st.sort === 'open' ? a.n - b.n || b.v - a.v : (a.d.dept > b.d.dept ? 1 : a.d.dept < b.d.dept ? -1 : b.v - a.v)));
+  const tile = x => { const d = x.d, sk = D.skills.find(k => k.id === d.skill), dep = D.departments.find(k => k.id === d.dept), cur = p.duty === d.id;
+    return `<button class="dtile${cur ? ' cur' : ''}" data-pick="${d.id}" style="border-left-color:${fitColor(x.v)}"${x.ok ? '' : ' aria-disabled="true"'} aria-label="${esc(d.label)}, ${esc(dep.label)}, fit ${fitTier(x.v)} ${x.v.toFixed(1)}${x.ok ? '' : ', needs a ' + esc((D.room[d.room] || {}).label || d.room)}${cur ? ', current duty' : ''}">
+      <strong>${esc(d.label)}</strong><span class="muted">${esc(dep.label)}${sk ? ' · ' + esc(sk.label) : ''}</span>
+      <span>${fitMark(x.v)} <span class="muted">· ${x.n} working${cur ? ' · <b>current</b>' : ''}</span></span>${x.ok ? '' : `<span class="bad" style="font-size:.78rem">Needs a ${esc((D.room[d.room] || {}).label || d.room)}</span>`}</button>`; };
+  openSheet(`<h2 style="margin:0 0 4px">Duty for ${esc(nameFor(p))}</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Color and symbol show how well they'd do each job: ▲ good · ● okay · ▼ poor. Untrained people still help and learn.</p>
+    <div class="finder"><label class="field" style="flex:1 1 160px"><span class="sr-only">Search duties</span><input type="search" id="dpq" value="${esc(st.q)}" placeholder="Search jobs, skills…"></label>
+     <label class="field fsel"><span>Sort</span><select id="dpsort"><option value="fit"${st.sort === 'fit' ? ' selected' : ''}>Best fit</option><option value="dept"${st.sort === 'dept' ? ' selected' : ''}>Department</option><option value="open"${st.sort === 'open' ? ' selected' : ''}>Fewest working</option></select></label>
+     <label class="field fsel"><span>Department</span><select id="dpdept"><option value="">All</option>${D.departments.map(x => `<option value="${x.id}"${st.dept === x.id ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label></div>
+    <div class="row" style="margin:4px 0"><button class="btn small" data-pick="">No duty (rest)</button></div>
+    <div class="dgrid">${list.map(tile).join('') || '<p class="muted">No jobs match.</p>'}</div>`,
+    sh => {
+      const re = () => openDutyPicker(pid);
+      const qi = sh.querySelector('#dpq'); qi.oninput = () => { st.q = qi.value; clearTimeout(UI.dpT); UI.dpT = setTimeout(() => { re(); const n = $('#dpq'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); };
+      sh.querySelector('#dpsort').onchange = e => { st.sort = e.target.value; re(); }; sh.querySelector('#dpdept').onchange = e => { st.dept = e.target.value; re(); };
+      sh.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return toast(b.querySelector('.bad').textContent); const e = SIM.assign(pid, b.dataset.pick || null, b.dataset.pick === 'train' ? (p.trainSkill || 'leadership') : undefined); if (e) return toast(e); AUDIO.play('confirm'); toast(b.dataset.pick ? p.name.first + ': ' + D.duty[b.dataset.pick].label : p.name.first + ' is off duty.'); renderAll(true); if (UI.dpBack) { const f = UI.dpBack; UI.dpBack = null; f(); } else openPerson(pid); });
+    });
+}
+function viewStaffing(m) {
+  const ppl = SIM.working().concat(S.order.map(id => S.people[id]).filter(p => p.state === 'reviving'));
+  const deps = D.departments, best = (p, dep) => Math.max(0, ...D.duties.filter(d => d.dept === dep.id).map(d => dutyFit(p, d)));
+  m.innerHTML = `<h2 class="sr-only">Staffing board</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Each square is how well that person would do the best job in a department: ▲ good · ● okay · ▼ poor. The outlined square is their current department. Tap a square to pick a duty there.</p>
+   <div class="sboard" role="region" aria-label="Staffing board" tabindex="0"><table><thead><tr><th scope="col">Person</th>${deps.map(d => `<th scope="col"><span>${esc(d.label)}</span></th>`).join('')}</tr></thead><tbody>
+   ${ppl.map(p => { const cd = p.duty && D.duty[p.duty] ? D.duty[p.duty].dept : null; return `<tr><th scope="row"><button class="linkish" data-person="${p.id}">${esc(nameFor(p))}</button><br><span class="muted" style="font-size:.75rem">${p.duty && D.duty[p.duty] ? esc(D.duty[p.duty].label) : 'no duty'}</span></th>${deps.map(d => { const v = best(p, d), t = fitTier(v); return `<td><button class="scell${cd === d.id ? ' cur' : ''}" data-sb="${p.id}|${d.id}" style="background:${fitColor(v)}" aria-label="${esc(nameFor(p))}, ${esc(d.label)}: ${t} fit ${v.toFixed(1)}${cd === d.id ? ', current' : ''}">${t === 'good' ? '▲' : t === 'ok' ? '●' : '▼'}</button></td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>`;
+  m.querySelectorAll('[data-sb]').forEach(b => b.onclick = () => { const [pid, dep] = b.dataset.sb.split('|'); UI.dpBack = () => { closeSheet(); renderMain(); }; openDutyPicker(pid, dep); });
+  m.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
+}
+function roomStaffHTML(r) {
+  if (!r.built) return ''; const ds = D.duties.filter(d => d.room === r.type); if (!ds.length) return '';
+  const sl = SIM.slots(r.type), n = ds.reduce((a, d) => a + dutyWorkers(d.id).length, 0);
+  return `<h3 style="margin-top:10px">Staff <span class="muted" style="font-size:.85rem">${n} working · about ${sl} place${sl === 1 ? '' : 's'} in ${okCountText(r.type)}</span></h3>
+   ${ds.map(d => { const ws = dutyWorkers(d.id); return `<div class="card" style="padding:8px;margin:6px 0"><strong>${esc(d.label)}</strong> <span class="muted" style="font-size:.82rem">${esc((D.skills.find(k => k.id === d.skill) || {}).label || '')}</span>
+     <ul class="plain">${ws.map(q => `<li><span><button class="linkish" data-person="${q.id}">${esc(nameFor(q))}</button> ${fitMark(dutyFit(q, d))}</span><button class="btn small" data-unstaff="${q.id}" aria-label="Take ${esc(nameFor(q))} off ${esc(d.label)}">✕</button></li>`).join('') || '<li class="muted">Nobody yet.</li>'}</ul>
+     <button class="btn small" data-staff="${d.id}">+ Add someone</button></div>`; }).join('')}`;
+}
+function okCountText(type) { const n = S.rooms.filter(q => q.type === type && q.built).length; return n + ' ' + (D.room[type].label.toLowerCase()) + (n === 1 ? '' : ' rooms'); }
+function openStaffPicker(dutyId, back) {
+  const d = D.duty[dutyId], ppl = SIM.working().filter(p => p.duty !== dutyId).map(p => ({ p, v: dutyFit(p, d) })).sort((a, b) => b.v - a.v);
+  openSheet(`<h2 style="margin:0 0 4px">${esc(d.label)}</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Best fit first. Their current duty is shown; picking moves them here.</p>
+   <ul class="plain">${ppl.map(x => `<li><span>${pic(x.p, 40)} <strong>${esc(nameFor(x.p))}</strong> ${fitMark(x.v)}<br><span class="muted" style="font-size:.8rem">now: ${x.p.duty && D.duty[x.p.duty] ? esc(D.duty[x.p.duty].label) : 'no duty'}</span></span><button class="btn small primary" data-take="${x.p.id}">Assign</button></li>`).join('') || '<li class="muted">Nobody is free.</li>'}</ul>`,
+    sh => sh.querySelectorAll('[data-take]').forEach(b => b.onclick = () => { const e = SIM.assign(b.dataset.take, dutyId); if (e) return toast(e); AUDIO.play('confirm'); renderAll(true); back(); }));
+}
 function openRoom(uid) {
   const r = S.rooms.find(x => x.uid === uid); if (!r) return;
   const def = D.room[r.type];
@@ -1190,6 +1258,7 @@ function openRoom(uid) {
    ${D.upgrades.never.includes(r.type) ? '' : (() => { const t = D.upgrades.tiers[(r.mk || 1) - 1], nt = D.upgrades.tiers[(r.mk || 1)], why = SIM.canUpgrade(r.uid);
      return `<h3>Upgrades</h3><p><strong>${esc(t.label)}</strong>${r.up ? ' · upgrading to ' + esc(D.upgrades.tiers[r.up - 1].label) + ': ' + Math.round(r.upProg / SIM.upgradeNeed(r) * 100) + '% (it keeps working meanwhile)' : ''}</p>
      ${nt && !r.up ? `<p style="font-size:.9rem">${esc(nt.label)}: makes ×${nt.out} (now ×${t.out}), ${nt.slots - t.slots > 0 ? '+' + (nt.slots - t.slots) + ' staff place, ' : ''}uses ×${nt.power} power. Cost: ${esc(costText(SIM.upgradeCost(r)))}. About ${Math.ceil(r.cells.length * nt.work)} build-days; people on Construction speed it up.</p><div class="row"><button class="btn small primary" id="rup"${why ? ' aria-disabled="true"' : ''}>Upgrade to ${esc(nt.label)}</button> <span class="muted" style="font-size:.85rem">${esc(why)}</span></div>` : !nt ? '<p class="muted">Top mark.</p>' : ''}`; })()}
+   ${roomStaffHTML(r)}
    ${r.type === 'habitat' ? (() => { const met = D.peoples.peoples.filter(q => S.peoples[q.id] && S.peoples[q.id].contact >= 2 && q.crew && q.crew.lives.includes('habitat')); return `<h3>Tuned for</h3><label class="field"><span class="sr-only">Habitat tuned for</span><select id="rtune"><option value="">Not tuned yet${met.length ? ' (tunes itself to whoever needs it)' : ''}</option>${met.map(q => `<option value="${q.id}"${r.tune === q.id ? ' selected' : ''}>${esc(q.name.replace(/^./, c => c.toUpperCase()))} (${SIM.aliensOf(q.id).length} aboard)</option>`).join('')}</select></label><p class="muted" style="font-size:.82rem;margin:2px 0">Holds 4 crew from that world. Others can't live in it while it's tuned this way.</p>`; })() : ''}
    ${r.built ? (() => { const sl = SIM.decorSlots(r), dl = r.decor || [], opts = D.decor.items.filter(it => !it.onlyIn || it.onlyIn.includes(r.type)).map(it => [it.id, it.label + ' (' + costText(it.cost) + ', +' + it.morale + ')']).concat(S.trophies.filter(t => !S.rooms.some(q => (q.decor || []).some(e => e.trophy === t.id))).map(t => [t.id, '🏆 ' + t.label]));
      return `<h3>Decor <span class="muted" style="font-weight:400;font-size:.85rem">${dl.length} of ${sl} · lifts whoever works here${r.type === 'captains_quarters' ? ' (and the captain)' : ''}</span></h3>${dl.length ? '<ul class="plain">' + dl.map((e, i) => `<li><span>${e.trophy ? '🏆 ' + esc((S.trophies.find(t => t.id === e.trophy) || {}).label || 'Trophy') : esc(D.decor.items.find(x => x.id === e.item).label) + (e.fish ? ' (' + esc(e.fish.label.toLowerCase()) + ')' : '')}</span><button class="btn small" data-rdec="${i}">Remove</button></li>`).join('') + '</ul>' : ''}
@@ -1201,6 +1270,9 @@ function openRoom(uid) {
      sh.querySelector('#rdemo').onclick = () => { SIM.snapshot('take apart ' + def.label.toLowerCase()); const e = SIM.demolish(uid); if (e) { SIM.undo(true); toast(e); } else { closeSheet(); toast(def.label + ' taken apart. Undo is above the panel.'); } };
      sh.querySelectorAll('[data-rf]').forEach(x => x.onclick = () => { SIM.snapshot('repaint'); SIM.repaint(uid, x.dataset.rf); AUDIO.play('click'); openRoom(uid); });
      const ru = sh.querySelector('#rup'); if (ru) ru.onclick = () => { if (ru.getAttribute('aria-disabled')) return toast(SIM.canUpgrade(uid)); SIM.snapshot('upgrade ' + def.label.toLowerCase()); const e = SIM.upgradeRoom(uid); if (e) { SIM.undo(true); return toast(e); } AUDIO.play('build'); toast('Upgrade started.'); openRoom(uid); renderAll(true); };
+     sh.querySelectorAll('[data-staff]').forEach(x => x.onclick = () => openStaffPicker(x.dataset.staff, () => openRoom(uid)));
+     sh.querySelectorAll('[data-unstaff]').forEach(x => x.onclick = () => { SIM.assign(x.dataset.unstaff, null); renderAll(true); openRoom(uid); });
+     sh.querySelectorAll('.card [data-person]').forEach(x => x.onclick = () => openPerson(x.dataset.person));
      sh.querySelectorAll('[data-rprio]').forEach(x => x.onclick = () => { const e = SIM.setPriority(uid, x.dataset.rprio); if (e) return toast(e); openRoom(uid); renderAll(true); });
      const tn = sh.querySelector('#rtune'); if (tn) tn.onchange = () => { const e = SIM.tuneHabitat(uid, tn.value); if (e) return toast(e); renderAll(true); };
      sh.querySelectorAll('[data-rdec]').forEach(b => b.onclick = () => { SIM.snapshot('remove decor'); SIM.removeDecor(uid, +b.dataset.rdec); openRoom(uid); renderAll(true); });
@@ -1242,6 +1314,9 @@ function followText() {
   if (fb.dataset.t !== txt) { fb.dataset.t = txt; fb.innerHTML = `<span>${txt}</span><span class="row" style="gap:4px"><button class="btn small" id="fbopen">File</button><button class="btn small" id="fbstop">✕ Stop following</button></span>`;
     fb.querySelector('#fbopen').onclick = () => openPerson(p.id); fb.querySelector('#fbstop').onclick = () => { UI.follow = null; fb.remove(); announce('Stopped following.'); }; }
 }
+function fitTier(v) { return v >= 3 ? 'good' : v >= 1.6 ? 'ok' : 'poor'; }
+function fitMark(v, plain) { const t = fitTier(v), sym = t === 'good' ? '▲' : t === 'ok' ? '●' : '▼'; return plain ? sym + ' ' + v.toFixed(1) : `<span class="fit fit-${t}">${sym} ${v.toFixed(1)}</span>`; }
+function fitColor(v) { const k = Math.max(0, Math.min(1, v / 4.5)); const a = [217, 71, 43], m = [224, 160, 58], g = [90, 209, 122], c = k < 0.5 ? a.map((x, i) => x + (m[i] - x) * k * 2) : m.map((x, i) => x + (g[i] - x) * (k - 0.5) * 2); return 'rgb(' + c.map(Math.round).join(',') + ')'; }
 function nowText(p) { if (!SIM.LIFEON() || !p.act || !['active', 'reviving'].includes(p.state)) return ''; const L = SIM.lifeOf(p); return `<div class="nowline"><span class="emo" aria-hidden="true">${p.act.emo}</span> ${esc(p.act.label)}${L.roomLabel ? ' <span class="muted">· ' + esc(L.roomLabel) + (S.decks.length > 1 ? ', ' + esc(deckName(L.deck).toLowerCase()) : '') + '</span>' : ''}</div>`; }
 function lifeHTML(p) {
   if (!SIM.LIFEON() || !['active', 'reviving'].includes(p.state) || !p.act) return '';
@@ -1288,7 +1363,8 @@ function openPerson(id) {
    ${p.state !== 'dead' || S.genes['person:' + p.id] ? `<div class="row" style="margin:6px 0">${S.genes['person:' + p.id] ? `<span class="muted" style="font-size:.85rem">DNA in the gene vault.</span> <button class="btn small" id="pclone">Grow a clone</button>` : `<button class="btn small" id="pbank">Bank DNA (med bay, ${D.husbandry.genes.bankPerson.medicine} medicine)</button>`}</div>` : ''}
    ${showExp ? `<h3 style="margin-top:10px">Exposure scan</h3><div class="muted" style="font-size:.85rem">${Object.entries(p.exposure || {}).filter(([, z]) => Object.values(z).some(v => v >= 1)).map(([t, z]) => `<div><strong>${esc(D.exposures.types.find(x => x.id === t).name)}</strong>: ${D.exposures.zones.map(q => q.label.toLowerCase() + ' ' + Math.round(z[q.id] || 0)).join(' · ')}</div>`).join('') || 'Clean.'}<div style="margin-top:4px">Changes start at 25, become permanent at 60, and are complete at 100. ${SIM.tolerances(p).length ? 'Tolerant to: ' + SIM.tolerances(p).map(t => esc(D.exposures.types.find(x => x.id === t).name.toLowerCase())).join(', ') + ' (better odds on those worlds).' : ''}</div></div>` : (!asleep ? '<p class="muted" style="font-size:.85rem">A med bay can scan exposure in detail.</p>' : '')}
    ${canAssign ? `<h3 style="margin-top:10px">Duty</h3>${p.state === 'reviving' ? '<p class="muted" style="font-size:.85rem;margin:0">Still reviving. The duty starts as soon as they are on their feet.</p>' : ''}
-    <label class="field"><span>Assignment</span><select id="pduty"><option value="">No duty (rest)</option>${Object.entries(groups).map(([dep, ds]) => `<optgroup label="${esc(D.departments.find(d => d.id === dep).label)}">${ds.map(d => `<option value="${d.id}"${p.duty === d.id ? ' selected' : ''}>${esc(d.label)}${d.id !== 'train' && SIM.isOffRole(p, d.id) ? ' (untrained)' : ''} — ${SIM.effSkill(p, d.skill).toFixed(1)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    <button class="btn primary" id="pgrid" style="margin:4px 0">Choose a duty… <span class="muted" style="font-weight:400">(now: ${p.duty && D.duty[p.duty] ? esc(D.duty[p.duty].label) : 'none'}${p.duty && D.duty[p.duty] ? ' ' + fitMark(dutyFit(p, D.duty[p.duty]), true) : ''})</span></button>
+    <label class="field"><span>Or pick from the list</span><select id="pduty"><option value="">No duty (rest)</option>${Object.entries(groups).map(([dep, ds]) => `<optgroup label="${esc(D.departments.find(d => d.id === dep).label)}">${ds.map(d => `<option value="${d.id}"${p.duty === d.id ? ' selected' : ''}>${esc(d.label)}${d.id !== 'train' && SIM.isOffRole(p, d.id) ? ' (untrained)' : ''} — ${SIM.effSkill(p, d.skill).toFixed(1)}</option>`).join('')}</optgroup>`).join('')}</select></label>
     <label class="field" id="ptrainwrap"${p.duty === 'train' ? '' : ' hidden'}><span>Skill to train</span><select id="ptrain">${D.skills.map(s => `<option value="${s.id}"${p.trainSkill === s.id ? ' selected' : ''}>${esc(s.label)} (now ${p.skills[s.id] || 0})</option>`).join('')}</select></label>
     <p class="muted" style="font-size:.82rem">The number is how well they'd do it. Untrained people still help, learn as they go, and slowly lose morale if they're stuck outside their calling.</p>
     <div class="row">${!p.isCaptain ? `<button class="btn" id="pheir"${S.heir === p.id ? ' disabled' : ''}>${S.heir === p.id ? 'Named heir' : 'Name as heir'}</button>` : ''}${p.state === 'active' && !p.isCaptain ? `<button class="btn" id="pfreeze"${SIM.canFreeze(p.id) ? ' aria-disabled="true"' : ''}>Back to cryo (${esc(costText(D.peoples.crew.freeze.cost))})</button>` : ''}</div>` : ''}
@@ -1297,6 +1373,7 @@ function openPerson(id) {
      const bk = sh.querySelector('#pbank'); if (bk) bk.onclick = () => { const e = SIM.bankDNA(p.id); if (e) return toast(e); toast('DNA banked.'); openPerson(id); };
      const pc = sh.querySelector('#pclone'); if (pc) pc.onclick = () => { const e = SIM.startClone('person:' + p.id); if (e) return toast(e); toast('The cloning lab has started.'); openPerson(id); renderAll(true); };
      sh.querySelectorAll('[data-rev]').forEach(b => b.onclick = () => { const [t, z] = b.dataset.rev.split(':'); const e = SIM.reverseMutation(p.id, t, z); if (e) return toast(e); toast('Reversed.'); openPerson(id); renderAll(true); });
+     const pg = sh.querySelector('#pgrid'); if (pg) pg.onclick = () => openDutyPicker(p.id);
      const d = sh.querySelector('#pduty');
      if (d) d.onchange = () => { sh.querySelector('#ptrainwrap').hidden = d.value !== 'train'; SIM.assign(p.id, d.value, sh.querySelector('#ptrain').value); renderAll(true); };
      const t = sh.querySelector('#ptrain'); if (t) t.onchange = () => { SIM.assign(p.id, 'train', t.value); };
@@ -1317,7 +1394,7 @@ function tick() {
   if (!S || !S.captain || !$('#top')) return;
   const sheetPause = UI.sheet && UI.settings.pauseMenus;
   if (!UI.paused && !sheetPause && !S.over) {
-    const perReal = SIM.DAY / (D.config.time.realMinutesPerGameDayAt1x * 60);   // game min per real second
+    const perReal = SIM.DAY / (PACE() * 60);   // game min per real second
     SIM.advance(Math.round(perReal * 0.25 * UI.speed));
   }
   const d = Math.floor(S.t / SIM.DAY);

@@ -191,6 +191,15 @@ def steps(pg, name):
     admin(pg, 'week'); admin(pg, 'week')
     pg.click('[data-tab="crew"]'); pg.wait_for_timeout(200)
     pg.screenshot(path=f'{SHOTS}/{name}_5_crew.png', full_page=True); no_overflow(pg, name, 'crew')
+    # v0.25: duty picker grid, staffing board, folding CAM
+    pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pgrid'); pg.click('#pgrid'); pg.wait_for_selector('.dgrid')
+    pg.screenshot(path=f'{SHOTS}/{name}_5h_picker.png', full_page=False)
+    pg.locator('.dtile:not([aria-disabled])').first.click(); pg.wait_for_timeout(150)
+    pg.keyboard.press('Escape'); pg.click('[data-tab="crew"]'); pg.click('[data-csub="staffing"]'); pg.wait_for_selector('.sboard')
+    pg.screenshot(path=f'{SHOTS}/{name}_5i_board.png', full_page=False); no_overflow(pg, name, 'staffing board')
+    pg.click('#camfold'); pg.wait_for_timeout(50)
+    if pg.locator('#cambar.folded').count() != 1: errors.append(f'{name}: CAM did not fold')
+    pg.click('#camfold'); pg.click('[data-csub="people"]')
     # daily life: everyone shows what they're doing; a panel explains why; follow someone on the deck; crew stories
     if pg.locator('.nowline').count() < 1: errors.append(f'{name}: crew cards do not show what people are doing')
     pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pfollow')
@@ -278,6 +287,7 @@ def steps(pg, name):
     for tid in ids[:1]:
         pg.locator(f'[data-tm="{tid}"]').check(); pg.wait_for_timeout(100)
     pg.screenshot(path=f'{SHOTS}/{name}_6_missions.png', full_page=True)
+    if pg.locator('[data-role="lead"]').count() != 1: errors.append(f'{name}: no mission lead picker')
     pg.click('#mgo'); pg.wait_for_timeout(200)
     if 'Outbound' not in pg.inner_text('main') and 'On site' not in pg.inner_text('main') and 'Returning' not in pg.inner_text('main'): errors.append(f'{name}: operations board shows no running mission')
     pg.screenshot(path=f'{SHOTS}/{name}_6b_ops.png', full_page=True)

@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.24.0';
+const VERSION = '0.25.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -1449,6 +1449,24 @@ function missionAvailable(type) {
   if (m.craft ? !S.fleet.some(c => craftReady(c) === '') : !hasRoom(m.needs)) return false;
   return missionTargets(type).length > 0;
 }
+/* mission roles (v0.25): pilot (anyone, or CAM remotely), lead, one specialist */
+const RL = () => D.mrules && D.mrules.roles;
+function roleEff(role, who) {
+  const R = RL(); if (!R) return 0;
+  if (role === 'pilot' && who === 'cam') return R.pilot.cam.base + S.trust * R.pilot.cam.perTrust;
+  const p = P(who); if (!p) return 0; const sk = role === 'pilot' ? R.pilot.skill : role === 'lead' ? R.lead.skill : (R.spec[role] || {}).skill;
+  return sk ? effSkill(p, sk) : 0;
+}
+function specFor(type) { const R = RL(); return R && R.byMission[type] ? Object.assign({ id: R.byMission[type] }, R.spec[R.byMission[type]]) : null; }
+function rolesOf(prep) { return (prep && prep.roles) || {}; }
+function roleOdds(type, team, prep) {
+  const R = RL(), md = MISSION_DEFS[type]; if (!R) return { odds: 0, notes: [] }; const ro = rolesOf(prep), notes = []; let o = 0;
+  if (md.craft && ro.pilot) { const e = roleEff('pilot', ro.pilot), v = (e - R.pilot.par) * R.pilot.oddsPer; o += v; notes.push('pilot ' + (v >= 0 ? '+' : '') + Math.round(v)); }
+  if (ro.lead && team.includes(ro.lead)) { const v = roleEff('lead', ro.lead) * R.lead.oddsPer + (ro.lead === S.captain ? R.lead.captainBonus : 0); o += v; notes.push('lead +' + Math.round(v)); }
+  else if (team.length >= R.lead.noLeadFrom) { o -= R.lead.noLeadPenalty; notes.push('nobody in charge −' + R.lead.noLeadPenalty); }
+  const sp = specFor(type); if (sp && ro.spec && team.includes(ro.spec)) { const v = roleEff(sp.id, ro.spec) * R.specOddsPer + (sp.oddsBonus || 0) * 3; o += v; notes.push(sp.label.toLowerCase() + ' +' + Math.round(v)); }
+  return { odds: o, notes };
+}
 function missionOdds(type, team, prep) {
   const md = MISSION_DEFS[type], def = D.mission[type];
   const members = team.map(P).filter(Boolean);
@@ -1462,15 +1480,16 @@ function missionOdds(type, team, prep) {
   const cr = prep && prep.craft && S.fleet.find(c => c.id === prep.craft);
   if (cr && md.craft) { const cs = craftStats(cr), R = D.craft.rules; odds += Math.min(R.oddsCap, cs.armor * R.armorOdds + cs.defense * R.defenseOdds) + Math.min(5, cs.sensors * 0.3) - (cr.cond < 60 ? 5 : 0); }
   if (md.starBonus && S.map) odds += md.starBonus[here().star] || 0;
-  const spec = members.some(p => (p.skills.piloting || 0) >= 3 || (p.skills.navigation || 0) >= 3);
-  if (spec) odds += 5;
+  const RO = RL() ? roleOdds(type, team, prep) : null; if (RO) odds += RO.odds;
+  const ro = rolesOf(prep), spec = RO ? ((ro.pilot && ro.pilot !== 'cam' && roleEff('pilot', ro.pilot) >= 3) || members.some(p => (p.skills.navigation || 0) >= 3)) : members.some(p => (p.skills.piloting || 0) >= 3 || (p.skills.navigation || 0) >= 3);
+  if (!RO && spec) odds += 5;
   odds -= members.filter(p => p.health < 60).length * 5;
   { const sp = prep && prep.target && speciesById(prep.target); if (sp && md.temperRisk) odds -= sp.temper * md.temperRisk + (md.capture ? sp.size * 2 : 0); }
   { const pl = prep && prep.target && S.map && (planetById(prep.target) || (speciesById(prep.target) && planetById(speciesById(prep.target).planet))); if (pl) { const xt = D.biome[pl.biome].exposure; odds += members.filter(p => tolerances(p).includes(xt)).length * D.xr.toleranceOdds; } }
   { const pl = prep && prep.target && S.map && planetById(prep.target); if (pl && PC() && members.some(p => homeBiome(p) === pl.biome)) odds += PC().missionHomeOdds; }
   odds = Math.round(clamp(odds, 5, 95));
   const exact = spec || S.trust >= 30;
-  return { odds, exact, word: odds >= 80 ? 'very good' : odds >= 60 ? 'good' : odds >= 40 ? 'risky' : 'poor' };
+  return { odds, exact, notes: RO ? RO.notes : [], word: odds >= 80 ? 'very good' : odds >= 60 ? 'good' : odds >= 40 ? 'risky' : 'poor' };
 }
 function canLaunch(type, team, prep) {
   const md = MISSION_DEFS[type], def = D.mission[type]; if (!md) return 'Unknown mission.';
@@ -1481,6 +1500,8 @@ function canLaunch(type, team, prep) {
   if (md.contact) { const ap = D.pp.contact.approaches[(prep && prep.approach) || 'careful']; if (!ap) return 'Pick an approach.'; if (ap.cost) { const w = afford(ap.cost); if (w) return 'Gifts: ' + w.toLowerCase(); } }
   if (md.capture && holdFree() < 1) return 'No room to hold live specimens. Build a xenobiology lab (each holds ' + D.fauna.study.holdPerLab + ').';
   if (!team.length) return 'Pick a team.';
+  if (RL() && md.craft) { const pi = rolesOf(prep).pilot; if (!pi) return 'Pick a pilot (anyone on the team, or let CAM fly remotely).'; if (pi !== 'cam' && !team.includes(pi)) return 'The pilot has to be on the team.'; }
+  { const ro = rolesOf(prep), held = ['pilot', 'lead', 'spec'].map(k => ro[k]).filter(x => x && x !== 'cam'); if (new Set(held).size < held.length) return 'One person, one role.'; }
   if (team.length < def.minTeam || team.length > def.maxTeam) return 'Team size ' + def.minTeam + '–' + def.maxTeam + '.';
   if (team.some(id => !P(id) || P(id).state !== 'active')) return 'Everyone on the team must be on their feet.';
   if (md.craft) { const cr = prep && prep.craft && S.fleet.find(c => c.id === prep.craft); if (!cr) return 'Pick a craft.'; const w = craftReady(cr); if (w) return w; if (craftStats(cr).seats < team.length) return 'The ' + cr.name + ' only has ' + craftStats(cr).seats + ' seats.'; }
@@ -1497,7 +1518,8 @@ function launch(type, team, prep) {
   const md = MISSION_DEFS[type], def = D.mission[type];
   const o = missionOdds(type, team, prep);
   if (md.contact) { prep.approach = prep.approach || 'careful'; const ap = D.pp.contact.approaches[prep.approach]; if (ap.cost) pay(ap.cost); }
-  S.res.fuel -= missionFuel(type, prep); if (prep.supplies) { S.res.food -= 4; S.res.parts -= 4; } if (prep.suits) S.res.parts -= D.xr.suits.partsPerPerson * team.length;
+  { const sp = specFor(type), ro = rolesOf(prep); if (sp && sp.fuelSave && ro.spec && team.includes(ro.spec)) prep.fuelSaved = Math.round(missionFuel(type, prep) * Math.min(0.4, sp.fuelSave * roleEff(sp.id, ro.spec)) * 10) / 10; }
+  S.res.fuel -= missionFuel(type, prep) - (prep.fuelSaved || 0); if (prep.supplies) { S.res.food -= 4; S.res.parts -= 4; } if (prep.suits) S.res.parts -= D.xr.suits.partsPerPerson * team.length;
   const mx = missionExposure(type, prep);
   for (const id of team) { const p = P(id); p.state = 'mission'; p.prevDuty = p.duty; p.duty = null; }
   const days = missionDays(type, prep);
@@ -1562,7 +1584,8 @@ function resolveMission(m) {
   const r = rand() * 100;
   let result = r <= m.odds * 0.25 ? 'great' : r <= m.odds ? 'success' : r <= m.odds + (100 - m.odds) * 0.5 ? 'partial' : 'failure';
   let disaster = result === 'failure' && rand() < 0.3;
-  const mult = { great: 1.5, success: 1, partial: 0.5, failure: 0 }[result] * (m.yieldMul || 1);
+  const spY = specFor(m.type), roY = rolesOf(m.prep), yB = spY && spY.yieldPer && roY.spec && m.team.includes(roY.spec) ? 1 + Math.min(0.3, spY.yieldPer * roleEff(spY.id, roY.spec)) : 1;
+  const mult = { great: 1.5, success: 1, partial: 0.5, failure: 0 }[result] * (m.yieldMul || 1) * yB;
   const spT = m.prep && m.prep.target && speciesById(m.prep.target), pT = m.prep && typeof m.prep.target === 'string' && m.prep.target.startsWith('ppl:') ? m.prep.target.split(':') : null;
   const got = [], pl = m.prep && m.prep.target && (planetById(m.prep.target) || (spT && planetById(spT.planet)) || (pT && planetById(pT[2])));
   const cr0 = m.craft && S.fleet.find(c => c.id === m.craft), haul = md.cargo && cr0 ? clamp(craftStats(cr0).cargo / D.craft.rules.cargoBase, 0.5, 3) : 1;
@@ -1600,7 +1623,8 @@ function resolveMission(m) {
     const victim = P(m.team[Math.floor(rand() * m.team.length)]);
     victim.health = Math.max(5, victim.health - 50);
     const crd = m.craft && S.fleet.find(c => c.id === m.craft); if (crd) crd.cond = Math.max(0, crd.cond - D.craft.rules.disasterDamage);
-    if (rand() < 0.35 * (crd && craftStats(crd).care ? 1 - D.craft.rules.careSave : 1)) { kill(victim, 'died on the ' + def.label.toLowerCase()); if (m.warned) S.trust = clamp(S.trust - 3, 0, 100); note = ' ' + fullName(victim) + ' did not come back.'; }
+    const sp0 = specFor(m.type), ro0 = rolesOf(m.prep), save = sp0 && sp0.saveLife && ro0.spec && m.team.includes(ro0.spec) && P(ro0.spec).state !== 'dead' ? Math.min(0.6, sp0.saveLife * roleEff(sp0.id, ro0.spec)) : 0;
+    if (rand() < 0.35 * (1 - save) * (crd && craftStats(crd).care ? 1 - D.craft.rules.careSave : 1)) { kill(victim, 'died on the ' + def.label.toLowerCase()); if (m.warned) S.trust = clamp(S.trust - 3, 0, 100); note = ' ' + fullName(victim) + ' did not come back.'; }
     else note = ' ' + fullName(victim) + ' was badly hurt.';
   }
   { const c = m.craft && S.fleet.find(q => q.id === m.craft); if (c) c.status = 'docked'; }
@@ -1852,7 +1876,7 @@ function catchUp(realMs) {
   if (S.cfg.offlineMode === 'paused' || !realMs || realMs < 60000) return null;
   const capMs = D.config.offline.catchUpCapHours * 3600000;
   const ms = Math.min(realMs, capMs);
-  const gameMin = Math.floor(ms / (D.config.time.realMinutesPerGameDayAt1x * 60000) * DAY);
+  const gameMin = Math.floor(ms / (((S.cfg && S.cfg.pace) || D.config.time.realMinutesPerGameDayAt1x) * 60000) * DAY);
   const before = { day: Math.floor(S.t / DAY), deaths: S.stats.deaths, food: S.res.food, missions: S.stats.missions };
   S.offlineRun = true; advance(gameMin); S.offlineRun = false;
   const summary = (Math.floor(S.t / DAY) - before.day) + ' days passed. ' + (S.stats.missions - before.missions) + ' missions returned. ' +
@@ -1924,7 +1948,7 @@ const api = {
   VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
-  lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
+  roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SIM = api;

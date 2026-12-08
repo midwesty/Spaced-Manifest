@@ -451,5 +451,80 @@
   ],
   "exposure": "low",
   "contact": true
+ },
+ "roles": {
+  "_note": "Mission roles (v0.25). Craft missions need a pilot (anyone, or CAM flying remotely). A lead and the mission specialist are optional but help. One person, one role.",
+  "pilot": {
+   "label": "Pilot",
+   "skill": "piloting",
+   "par": 2.5,
+   "oddsPer": 3,
+   "cam": {
+    "base": 2.0,
+    "perTrust": 0.02,
+    "label": "CAM (flying remotely)"
+   }
+  },
+  "lead": {
+   "label": "Mission lead",
+   "skill": "leadership",
+   "oddsPer": 2,
+   "captainBonus": 4,
+   "noLeadPenalty": 3,
+   "noLeadFrom": 3
+  },
+  "spec": {
+   "medic": {
+    "label": "Medic",
+    "skill": "medicine",
+    "about": "Fewer injuries and deaths when things go wrong.",
+    "saveLife": 0.12
+   },
+   "engineer": {
+    "label": "Engineer",
+    "skill": "repair",
+    "about": "Keeps the gear and craft working; better yields.",
+    "yieldPer": 0.04
+   },
+   "navigator": {
+    "label": "Navigator",
+    "skill": "astrogation",
+    "about": "Finds the safe lanes; less fuel.",
+    "fuelSave": 0.06
+   },
+   "scientist": {
+    "label": "Scientist",
+    "skill": "research",
+    "about": "Gets more out of what they find.",
+    "yieldPer": 0.05
+   },
+   "security": {
+    "label": "Security",
+    "skill": "security",
+    "about": "Watches the team’s back.",
+    "saveLife": 0.08
+   },
+   "linguist": {
+    "label": "Comms specialist",
+    "skill": "comms",
+    "about": "Reads signals and gestures; contact goes smoother.",
+    "oddsBonus": 1
+   }
+  },
+  "specOddsPer": 1.5,
+  "byMission": {
+   "survey_landing": "medic",
+   "scout_party": "medic",
+   "mining_run": "engineer",
+   "ice_harvest": "engineer",
+   "gas_skim": "navigator",
+   "salvage": "engineer",
+   "sample_collect": "scientist",
+   "investigate_lead": "security",
+   "specimen_hunt": "medic",
+   "hunt": "medic",
+   "first_contact": "linguist",
+   "orbital_scan": "scientist"
+  }
  }
 }

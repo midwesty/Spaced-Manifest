@@ -85,3 +85,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Follow on the deck: the camera trails them with a ring under their feet; they walk between rooms and take the lift.
 - [ ] Build a mess hall / lounge / commons and wake a few people: friendships and rivalries show in Log → Crew stories.
 - [ ] Does it feel alive? Too busy? Too slow? Too many or too few stories?
+
+## Crew management (v0.25)
+- [ ] Person panel → Choose a duty…: tiles, colors, search, sort, department filter.
+- [ ] Crew → Staffing: the board reads at a glance; tapping a square opens that department's duties.
+- [ ] Tap a built room: Staff section; add and remove people from there.
+- [ ] Missions with a craft: a pilot is required (try CAM flying); pick a lead and the specialist; watch the odds notes change.
+- [ ] Fold CAM with ▴. Menu → Settings → Life speed 8: is it easier to follow people?

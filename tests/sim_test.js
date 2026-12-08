@@ -409,9 +409,9 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(crew.length === 2, 'two crew for the run');
   {
     ok(SIM.canLaunch('salvage', crew, {}).length > 0, 'salvage needs a craft picked');
-    const fuel = SIM.missionFuel('salvage', { craft: c.id }), days = SIM.missionDays('salvage', { craft: c.id });
+    const fuel = SIM.missionFuel('salvage', { roles: { pilot: 'cam' }, craft: c.id }), days = SIM.missionDays('salvage', { roles: { pilot: 'cam' }, craft: c.id });
     ok(fuel >= 1 && days > 0, 'craft set the fuel and trip length (' + fuel + ' fuel, ' + days + ' days)');
-    ok(SIM.launch('salvage', crew, { craft: c.id }) === '' && c.status === 'away', 'the craft goes out with the team');
+    ok(SIM.launch('salvage', crew, { roles: { pilot: 'cam' }, craft: c.id }) === '' && c.status === 'away', 'the craft goes out with the team');
     ok(SIM.craftReady(c).length > 0 && SIM.canRefit(c.id, 4, 'armor').length > 0, 'an away craft cannot be refit or launched');
     SIM.advance(SIM.DAY * 3);
     ok(c.status === 'docked', 'the craft comes home');
@@ -494,7 +494,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(!SIM.missionTargets('survey_landing').some(t => t.id === amber.id), 'nobody lands on a gas giant');
   const crew = SIM.working().filter(p => !p.isCaptain).slice(0, 2).map(p => p.id);
   const fuel0 = SIM.S.res.fuel;
-  ok(SIM.launch('gas_skim', crew, { craft: c.id, target: amber.id }) === '', 'a fuel skim goes out');
+  ok(SIM.launch('gas_skim', crew, { roles: { pilot: 'cam' }, craft: c.id, target: amber.id }) === '', 'a fuel skim goes out');
   const m = SIM.S.missions[SIM.S.missions.length - 1];
   // force a decision partway
   m.event = 'storm'; m.decideAt = m.start + 10; m.choice = undefined;
@@ -506,7 +506,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   SIM.advance(SIM.DAY * 3);
   ok(m.done && (m.result === 'failure' || m.result === 'disaster' || SIM.S.res.fuel > fuel0 - 5), 'it comes back, usually with fuel (' + m.result + ', ' + (m.got || []).join('; ') + ')');
   // the steward answers when you're away
-  ok(SIM.launch('gas_skim', crew, { craft: c.id, target: amber.id }) === '', 'another skim');
+  ok(SIM.launch('gas_skim', crew, { roles: { pilot: 'cam' }, craft: c.id, target: amber.id }) === '', 'another skim');
   const m2 = SIM.S.missions[SIM.S.missions.length - 1]; m2.event = 'rich_seam'; m2.decideAt = m2.start + 10;
   SIM.S.offlineRun = true; SIM.advance(60); SIM.S.offlineRun = false;
   ok(m2.choice === 'take', 'the steward took the safe option while you were away');
@@ -514,7 +514,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   // leads
   SIM.S.leads.push({ id: 'leadX', kind: 'wreck', label: 'A broken hull', about: '', sys: 'landfall', planet: amber.id, found: 0 });
   ok(SIM.missionTargets('investigate_lead').some(t => t.id === 'leadX'), 'a lead becomes a mission');
-  ok(SIM.launch('investigate_lead', crew, { craft: c.id, target: 'leadX' }) === '', 'investigating it');
+  ok(SIM.launch('investigate_lead', crew, { roles: { pilot: 'cam' }, craft: c.id, target: 'leadX' }) === '', 'investigating it');
   const m3 = SIM.S.missions[SIM.S.missions.length - 1]; m3.decideAt = null;
   SIM.advance(SIM.DAY * 4);
   ok(m3.done && (m3.result === 'failure' || m3.result === 'disaster' || !SIM.S.leads.some(l => l.id === 'leadX')), 'a followed-up lead is used up');
@@ -582,14 +582,14 @@ SIM.advance(1440 * 2); sane(SIM.S);
   // survey reveals some life
   pl.scan = 1;
   const crew = SIM.working().filter(p => !p.isCaptain).slice(0, 2).map(p => p.id);
-  ok(SIM.launch('survey_landing', crew, { craft: c.id, target: pl.id }) === '', 'a survey landing');
+  ok(SIM.launch('survey_landing', crew, { roles: { pilot: 'cam' }, craft: c.id, target: pl.id }) === '', 'a survey landing');
   const m = SIM.S.missions[SIM.S.missions.length - 1]; m.decideAt = null; m.odds = 95;
   SIM.advance(SIM.DAY * 3);
   ok(pl.scan === 2 || m.result === 'failure' || m.result === 'disaster', 'surveyed');
   pl.scan = 2; f1.forEach(sp => { sp.known = Math.max(sp.known, 1); });
   const sp = f1[0];
   ok(SIM.missionTargets('specimen_hunt').some(t => t.id === sp.id) && SIM.missionTargets('hunt').some(t => t.id === sp.id), 'seen species can be captured or hunted');
-  ok(SIM.launch('specimen_hunt', crew, { craft: c.id, target: sp.id }) === '', 'a capture mission');
+  ok(SIM.launch('specimen_hunt', crew, { roles: { pilot: 'cam' }, craft: c.id, target: sp.id }) === '', 'a capture mission');
   const m2 = SIM.S.missions[SIM.S.missions.length - 1]; m2.decideAt = null; m2.odds = 95;
   SIM.advance(SIM.DAY * 4);
   ok(m2.result === 'failure' || m2.result === 'disaster' || (sp.held >= 1 && sp.known >= 2), 'live specimens come home (' + sp.held + ')');
@@ -601,7 +601,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(sp.known === 3, 'study completes');
   // hunting thins a population
   const sp2 = f1[f1.length - 1], pop0 = sp2.pop; SIM.assign(sci.id, null);
-  ok(SIM.launch('hunt', crew, { craft: c.id, target: sp2.id }) === '', 'a hunt');
+  ok(SIM.launch('hunt', crew, { roles: { pilot: 'cam' }, craft: c.id, target: sp2.id }) === '', 'a hunt');
   const m3 = SIM.S.missions[SIM.S.missions.length - 1]; m3.decideAt = null; m3.odds = 95;
   SIM.advance(SIM.DAY * 4);
   ok(m3.result === 'failure' || m3.result === 'disaster' || sp2.pop < pop0, 'hunting thins the wild population (' + sp2.pop + ')');
@@ -774,12 +774,12 @@ SIM.advance(1440 * 2); sane(SIM.S);
   SIM.buildCraft('courier'); const c = SIM.S.fleet[0]; c.built = true; c.status = 'docked';
   SIM.S.order.filter(id => SIM.S.people[id].state === 'asleep').slice(0, 4).forEach(id => { SIM.S.people[id].state = 'active'; });
   const crew = SIM.working().filter(p => !p.isCaptain).slice(0, 2).map(p => p.id);
-  ok(SIM.launch('survey_landing', crew, { craft: c.id, target: pl.id }) === '', 'survey the world');
+  ok(SIM.launch('survey_landing', crew, { roles: { pilot: 'cam' }, craft: c.id, target: pl.id }) === '', 'survey the world');
   let m = SIM.S.missions[SIM.S.missions.length - 1]; m.decideAt = null; m.odds = 95; SIM.advance(SIM.DAY * 3);
   if (m.result === 'failure' || m.result === 'disaster') PP.thallin.contact = 1;
   ok(PP.thallin.contact === 1, 'a survey finds signs of them');
   ok(SIM.missionTargets('first_contact').length === 1, 'first contact becomes possible');
-  ok(SIM.launch('first_contact', crew, { craft: c.id, target: SIM.missionTargets('first_contact')[0].id, approach: 'gifts' }) === '', 'go to meet them, with gifts');
+  ok(SIM.launch('first_contact', crew, { roles: { pilot: 'cam' }, craft: c.id, target: SIM.missionTargets('first_contact')[0].id, approach: 'gifts' }) === '', 'go to meet them, with gifts');
   m = SIM.S.missions[SIM.S.missions.length - 1]; m.decideAt = null; m.odds = 95; SIM.advance(SIM.DAY * 3);
   ok(m.result === 'failure' || (PP.thallin.contact === 2 && PP.thallin.outcome), 'first contact happens (' + PP.thallin.outcome + ', ' + SIM.attWord(PP.thallin.attitude) + ')');
   PP.thallin.contact = 2;
@@ -881,6 +881,31 @@ SIM.advance(1440 * 2); sane(SIM.S);
   SIM.S.cfg.switches.life = false; const before = JSON.stringify(nb.needs); SIM.advance(SIM.DAY); ok(JSON.stringify(nb.needs) === before, 'life switch off freezes it');
   SIM.S.cfg.switches.life = true;
   const js = SIM.serialize(); SIM.load(js); ok(SIM.S.people[cook.id].act && SIM.S.people[cook.id].needs, 'daily life survives save and load');
+}
+// ---- 29. v0.25: mission roles ----
+{
+  const SIM = freshSim(); SIM.newGame(5); SIM.createCaptain({ name: { first: 'Test', last: 'Cap' } });
+  SIM.S.res.metals = 900; SIM.S.res.parts = 300; SIM.S.res.fuel = 300; SIM.S.res.food = 300;
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  for (const [x, y] of [[22, 8], [22, 9]]) SIM.setCorridor(x, y, true, 0);
+  { const dk = SIM.S.decks[0], W = dk.w; let ny = 99; for (let y = 0; y < dk.h; y++) if (dk.hull[y * W + 22]) { ny = y; break; } SIM.placeThrough('docking_bay', 0, 22, ny, 'n'); }
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); SIM.buildCraft('courier');
+  SIM.S.fleet.forEach(c => { c.built = true; c.status = 'docked'; c.cond = 100; });
+  for (const p of SIM.sleepers().slice(0, 4)) { SIM.S.people[p.id].state = 'active'; SIM.S.people[p.id].reviveLeft = 0; }
+  const c = SIM.S.fleet[0], crew = SIM.working().filter(p => !p.isCaptain).slice(0, 2).map(p => p.id);
+  if (c) {
+    const sys = SIM.S.map.here, prep = { craft: c.id };
+    ok(/pilot/i.test(SIM.canLaunch('salvage', crew, prep)), 'a craft mission needs a pilot');
+    ok(/on the team/.test(SIM.canLaunch('salvage', crew, { craft: c.id, roles: { pilot: SIM.S.captain } })), 'the pilot must be on the team');
+    ok(SIM.canLaunch('salvage', crew, { craft: c.id, roles: { pilot: 'cam' } }) === '', 'CAM can fly remotely');
+    ok(/one role/.test(SIM.canLaunch('salvage', crew, { craft: c.id, roles: { pilot: crew[0], lead: crew[0] } })), 'one person, one role');
+    const a = SIM.missionOdds('salvage', crew, { craft: c.id, roles: { pilot: 'cam' } }).odds;
+    SIM.S.people[crew[0]].skills.piloting = 5; SIM.S.people[crew[1]].skills.repair = 5;
+    const b = SIM.missionOdds('salvage', crew, { craft: c.id, roles: { pilot: crew[0], spec: crew[1] } });
+    ok(b.odds > a && b.notes.some(n => /pilot/.test(n)) && b.notes.some(n => /engineer/.test(n)), 'a good pilot and an engineer raise the odds (' + a + ' → ' + b.odds + ': ' + b.notes + ')');
+    SIM.S.people[crew[0]].skills.piloting = 0; SIM.S.people[crew[0]].stats.agility = 1; SIM.S.people[crew[0]].stats.wit = 1;
+    ok(SIM.roleEff('pilot', 'cam') > SIM.roleEff('pilot', crew[0]), 'CAM flies better than someone with no training');
+  } else ok(false, 'no craft to test roles');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

@@ -16,6 +16,21 @@
 
 
 
+## v0.25.0 — crew management (Dec 8, 2026)
+- **Duty picker grid:** "Choose a duty…" on a person's panel opens tiles grouped by department.
+  - Each tile shows fit as a color (red to amber to green) plus a symbol and number (▲ good, ● okay, ▼ poor).
+  - Each tile also shows how many are working there and whether the room exists.
+  - Search, sort (best fit, department, fewest working) and a department filter. The old list is still there.
+- **Staffing board** (Crew → Staffing): people down the side, departments across the top. Each square is that person's best fit in the department; their current department is outlined. Tap a square to pick a duty there.
+- **Room staff:** a built room's panel lists its jobs and who is in them. "+ Add someone" lists the crew by fit; ✕ takes someone off.
+- **Mission roles** (data: mission_rules.json → roles):
+  - **Pilot** is required for craft missions. Anyone can fly, or CAM flies remotely at a penalty, which beats a pilot with no training.
+  - **Mission lead** is optional. No lead on a team of 3 or more costs a little.
+  - **One specialist per mission type:** medic on landings and hunts saves lives; engineer on mining and salvage raises yield; navigator on gas skims saves fuel; scientist on samples; security on leads; comms specialist on first contact.
+  - The odds line shows what each role adds. The best pilot is picked by default.
+- **CAM folds** to one line (▴/▾), remembered on this device.
+- **Life speed** (Menu → Settings): 2, 4, 8 or 16 real minutes per game day at 1×. It slows everything together and is saved with the game.
+
 ## v0.24.0 — daily life: the Humanaquarium port, part 1 (Dec 8, 2026)
 - **Ported, not rewritten:** Humanaquarium's activity table was dumped read-only (tools/source/ha_acts_full.json) and converted by tools/make_life.py into data/life.json:
   - town places mapped to ship rooms (bar → lounge, park → arboretum, diner → mess hall, church → chapel)

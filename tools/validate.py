@@ -172,7 +172,7 @@ if cl['home']['star'] not in stars: err.append('cluster: home star type unknown'
 # mission rules
 mr = J('mission_rules.json'); mids = {x['id'] for x in J('missions.json')}
 for k, v in mr.items():
-    if k.startswith('_') or k in ('decisions', 'leads', 'convert'): continue
+    if k.startswith('_') or k in ('decisions', 'leads', 'convert', 'roles'): continue
     if k not in mids: err.append(f'mission_rules: {k} is not in missions.json')
     if v.get('target') not in ('planet', 'system', 'lead', 'species', 'people'): err.append(f'mission_rules: {k} has a bad target')
     if not v.get('craft') and v.get('needs') not in room_ids: err.append(f'mission_rules: {k} needs an unknown room')
@@ -254,6 +254,15 @@ for a in lf['acts']:
     if len(a['dur']) != 2 or a['dur'][0] > a['dur'][1]: err.append(f"life act {a['id']}: bad duration")
 for sh in lf['shifts']:
     if not (0 <= sh['start'] < 24 and 0 <= sh['end'] <= 24): err.append(f"shift {sh['id']}: bad hours")
+# mission roles (v0.25)
+ro = mr.get('roles', {}); sk_ids = {x['id'] for x in J('skills.json')}
+for k in ('pilot', 'lead'):
+    if ro and ro[k]['skill'] not in sk_ids: err.append(f'roles: {k} skill missing')
+for k, v in ro.get('spec', {}).items():
+    if v['skill'] not in sk_ids: err.append(f'roles: specialist {k} skill missing')
+for m, sp in ro.get('byMission', {}).items():
+    if m not in mids: err.append(f'roles: {m} is not a mission')
+    if sp not in ro.get('spec', {}): err.append(f'roles: {m} names unknown specialist {sp}')
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)
