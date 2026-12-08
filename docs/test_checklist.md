@@ -110,3 +110,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## Parts store (v0.28)
 - [ ] Ship → Fleet → refit: take a module out; it shows "1 in store (free)"; put it in another craft for free.
 - [ ] Scrap a stored module (75% back). Break up a craft: its modules land in the store.
+
+## Stations (v0.29)
+- [ ] Tap a room: Staff shows Station crew and Specialists with what each does; "Staffed ✓" when anyone is there.
+- [ ] Put only a Botanist in hydroponics: Ship status → food shows Crop crew and Botanist lines.
+- [ ] Old saves: anyone who was Planting or Harvesting is now Hydroponics crew.
+- [ ] Try a few new jobs (lounge staff, counselor, chemist, mission planner) and look for their effect in Ship status / morale / odds.

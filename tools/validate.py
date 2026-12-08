@@ -270,6 +270,24 @@ for k in ('personnel', 'cryo'):
     if mgj[k]['skill'] not in sk_ids: err.append(f'managers: {k} skill missing')
 for d in mgj['personnel']['defaultOrder']:
     if d not in dep_ids: err.append(f'managers: unknown department {d}')
+# stations (v0.29): every duty belongs somewhere and does something
+stj = J('stations.json'); simsrc = open(os.path.join(os.path.dirname(D.rstrip('/')) or '.', 'js', 'sim.js')).read() if os.path.exists(os.path.join(os.path.dirname(D.rstrip('/')) or '.', 'js', 'sim.js')) else ''
+covered = set(stj['aliases']) | set(stj['managers']) | set(stj['anywhere'])
+for r, v in stj['stations'].items():
+    if r not in room_ids: err.append(f'stations: unknown room {r}')
+    for k in [v['crew']] + v['specialists']:
+        covered.add(k)
+        if k not in duty_ids: err.append(f'stations: {r} names unknown duty {k}')
+    for k in v['skills']:
+        if k not in sk_ids: err.append(f'stations: {r} unknown skill {k}')
+for a, b in stj['aliases'].items():
+    if b not in duty_ids: err.append(f'stations: alias {a} points at unknown duty {b}')
+EFFECT_KEYS = {'morale','air','water','power','research','travelTime','travelFuel','fuelSave','foodMul','heal','lowMorale','fade','medicine','suitCut','leadChance','ice','odds','xp','trainMul','calm','waste','kidXp','parentMorale','lang','fix','ore','griefCut','alienHealth','cloneSpeed'}
+for d in J('duties.json'):
+    i = d['id']
+    if i not in covered: err.append(f'duty {i} is not part of any station (stations.json)')
+    if i in stj['aliases'] or i in stj['managers']: continue
+    if f"'{i}'" not in simsrc and not (set(stj['effects'].get(i, {})) & EFFECT_KEYS): err.append(f'duty {i} does nothing: give it an effect in stations.json or use it in the sim')
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)

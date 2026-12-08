@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.28.0';
+const VERSION = '0.29.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -21,7 +21,7 @@ const r1 = v => Math.round(v * 10) / 10;
 
 function setData(d) {
   D = d;
-  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
+  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.st = d.stations || null; if (D.st) { D.st._of = {}; for (const r in D.st.stations) for (const k of [D.st.stations[r].crew].concat(D.st.stations[r].specialists)) D.st._of[k] = r; } D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
   D.through = {};
   for (const t in d.hullParts.throughHull) { if (t[0] === '_') continue; const th = d.hullParts.throughHull[t]; D.through[t] = th; D.part[th.id] = { id: th.id, label: th.label, shape: th.shape, faces: [], cost: {}, mass: 0, drag: 1, power: 0, stats: {}, note: 'Part of the ' + D.room[t].label + '. It moves with the room.', through: t }; }
   D.craft = d.craft; D.ccls = idx(d.craft.classes); D.cmod = idx(d.craft.modules); D.ctpl = idx(d.craft.templates);
@@ -236,7 +236,7 @@ function missionExposure(type, prep) {
   return { type: D.biome[pl.biome].exposure, per: Math.round(per * 10) / 10 };
 }
 function dutyOptions() {
-  return D.duties.filter(d => d.room === 'anywhere' || hasRoom(d.room));
+  return D.duties.filter(d => !(D.st && D.st.aliases[d.id]) && (d.room === 'anywhere' || hasRoom(d.room)));
 }
 function isOffRole(p, dutyId) {
   const d = D.duty[dutyId]; if (!d) return false;
@@ -760,7 +760,8 @@ function chartLevel(sys) {   // 0 uncharted, 1 star seen by sensors, 2 visited
 function tripFor(id) {
   const to = sysOf(id), from = here(); if (!to || !from) return null;
   const T = D.cluster.travel, st = shipStats().val, ly = lyBetween(from, to);
-  return { ly, days: Math.round(ly * T.daysPerLY * T.speedRef / Math.max(1, st.speed) * 10) / 10, fuel: Math.ceil(st.fuel * ly / T.fuelLY) };
+  const tc = STX() ? effAmt('helm_watch', 'travelTime') : 0, fc = STX() ? effAmt('plot_course', 'travelFuel') : 0;
+  return { ly, days: Math.round(ly * T.daysPerLY * T.speedRef / Math.max(1, st.speed) * (1 - tc) * 10) / 10, fuel: Math.ceil(st.fuel * ly / T.fuelLY * (1 - fc)) };
 }
 function canTravel(id) {
   if (S.map.trip) return 'The ship is already under way.';
@@ -863,7 +864,7 @@ function toPens(spId) {
 }
 function herdDay(out) {
   if (!S.herds || !S.herds.length) { petDay(); return; }
-  const H = D.hb.herds, animals = S.herds.reduce((a, h) => a + h.count, 0), care = out('feed_herd') + out('muck_pens'), fed = S.res.food > 0;
+  const H = D.hb.herds, animals = S.herds.reduce((a, h) => a + h.count, 0), care = out('feed_herd') + (STX() ? 0 : out('muck_pens')), fed = S.res.food > 0;
   const wild = S.herds.filter(h => h.count && h.tame < H.domesticAt);
   for (const h of S.herds) {
     if (!h.count) continue; const d = herdDef(h);
@@ -1204,7 +1205,8 @@ const INTER = [
 ];
 const SOCIAL_ROOMS = new Set(['mess_hall', 'lounge', 'commons', 'rec_deck', 'gym', 'theater', 'arboretum', 'observation', 'galley', 'chapel', 'swap_meet', 'schoolroom', 'studio']);
 function interact(a, b, room) {
-  const r = relOf(a, b), ws = INTER.map(x => Math.max(0, x.w(a, b, r))), tot = ws.reduce((x, y) => x + y, 0); let k = rand() * tot, I = INTER[0];
+  const calm = STX() ? 1 / (1 + EF('security_patrol').calm * out0('security_patrol') + EF('guard_brig').calm * out0('guard_brig')) : 1;
+  const r = relOf(a, b), ws = INTER.map(x => Math.max(0, x.w(a, b, r)) * (x.fx[0] < -5 ? calm : 1)), tot = ws.reduce((x, y) => x + y, 0); let k = rand() * tot, I = INTER[0];
   for (let i = 0; i < INTER.length; i++) { k -= ws[i]; if (k <= 0) { I = INTER[i]; break; } }
   const r2 = relOf(b, a), before = relWord(r), before2 = relWord(r2), L = D.life.social;
   r.a = clamp(r.a + I.fx[0] * L.likeStep / 1.6 * (0.6 + rand() * 0.8), -100, 100); r.f = clamp(r.f + I.fx[1] * L.familiarStep / 1.2, 0, 100);
@@ -1359,6 +1361,44 @@ function scheduleFuneral(p) {
     if (fam || r.a > 40) { const g = fam ? F.familyGrief : F.grief; moodlet(q, 'Grieving ' + p.name.first, g[0], g[1], p.id); plog(q, 'Lost ' + fullName(p) + '.'); } }
 }
 function mourner(p, pid) { const r = p.rel && p.rel[pid]; return !!r && (['family', 'spouse', 'dating', 'ex'].includes(r.st) || r.a > 40); }
+/* ---------- stations (v0.29): one crew duty per working room plus specialists; every duty does something ---------- */
+const STX = () => D.st;
+function stationOfDuty(id) { return STX() && STX()._of[id]; }
+function stationDuties(room) { const s = STX() && STX().stations[room]; return s ? [s.crew].concat(s.specialists) : []; }
+function staffed(room) { const ds = stationDuties(room); return ds.length > 0 && working().some(p => ds.includes(p.duty)); }
+const sp = id => out0(id);   // a specialist's own output: their skill in that job
+const EF = id => (STX() && STX().effects[id]) || {};
+function effAmt(id, key) { const e = EF(id), v = (e[key] || 0) * sp(id); return e.cap != null ? Math.min(e.cap, v) : v; }
+function stationMorale(p) {
+  if (!STX()) return 0; let m = 0;
+  for (const id in STX().effects) { const e = STX().effects[id]; if (e.morale && sp(id) > 0) m += Math.min(e.cap || 99, e.morale * sp(id)); }
+  if (p.morale < 45 && sp('counsel_crew') > 0) m += effAmt('counsel_crew', 'lowMorale');
+  if (FM() && (p.children || []).some(id => P(id) && P(id).state !== 'dead' && ageOf(P(id)) < 6) && sp('run_creche') > 0) m += effAmt('run_creche', 'parentMorale');
+  if ((p.moodlets || []).some(x => /^Grieving/.test(x.text)) && sp('memorial_keeper') > 0) m += 15 * effAmt('memorial_keeper', 'griefCut');
+  return Math.min(10, m);
+}
+function stationDay() {
+  if (!STX()) return;
+  // chemist: medicine from organics
+  if (sp('synth_medicine') > 0) { const e = EF('synth_medicine'), use = Math.min(S.res.organics || 0, e.organics * sp('synth_medicine')); if (use > 0) { S.res.organics -= use; S.res.medicine += use / e.organics * e.medicine; } }
+  // ore and ice
+  if (sp('refine_ore') > 0) { const c = (D.mrules.convert && D.mrules.convert.silicates) || { metals: 0.5 }, n = Math.min(S.res.silicates || 0, EF('refine_ore').ore * sp('refine_ore')); if (n > 0) { S.res.silicates -= n; for (const k in c) S.res[k] = (S.res[k] || 0) + n * c[k]; } }
+  if (sp('process_ice') > 0) { const n = Math.min(S.res.ice || 0, EF('process_ice').ice * sp('process_ice')); if (n > 0) { S.res.ice -= n; S.res.water += n * 3; S.res.fuel += n * 0.25; } }
+  // surgeon: the badly hurt heal faster
+  if (sp('surgery_op') > 0) for (const p of awake()) if (p.health < 40) p.health = Math.min(100, p.health + EF('surgery_op').heal * sp('surgery_op'));
+  // exposure tech: unsettled exposure fades
+  if (sp('exposure_scan') > 0) { const f = effAmt('exposure_scan', 'fade'); for (const p of awake()) for (const t in p.exposure || {}) for (const z in p.exposure[t]) if (p.exposure[t][z] < 60) p.exposure[t][z] = Math.max(0, p.exposure[t][z] * (1 - f)); }
+  // teaching, drills, mentoring
+  if (sp('teach_class') > 0 && FM()) for (const k of working().concat(S.order.map(P).filter(q => q && q.state === 'active'))) { const a = ageOf(k); if (a >= 6 && a < 18 && k.act && k.act.id === 'school') { const sk = Object.keys(D.skill)[hstr(k.id + Math.floor(S.t / DAY / 30)) % Object.keys(D.skill).length]; gainXp(k, sk, EF('teach_class').kidXp * sp('teach_class')); } }
+  if (sp('flight_drills') > 0) for (const p of working()) if ((p.skills.piloting || 0) > 0) gainXp(p, 'piloting', EF('flight_drills').xp * sp('flight_drills'));
+  const tm = effAmt('mentor_trainee', 'trainMul') + effAmt('archivist', 'trainMul') + effAmt('sim_instructor', 'trainMul');
+  if (tm > 0) for (const p of working()) if (p.duty === 'train' && p.trainSkill) gainXp(p, p.trainSkill, 1.2 * tm);
+  // comms: language study creeps forward; signal analyst finds leads
+  if (sp('comms_watch') > 0) for (const pid in S.peoples || {}) { const st = S.peoples[pid]; if (st.contact === 2 && st.lang < 100) { st.lang = Math.min(100, st.lang + EF('comms_watch').lang * sp('comms_watch') * 40 / D.pp.languages[D.ppl[pid].language].talk); if (st.lang >= 100) { st.contact = 3; log('The comms watch cracked enough of ' + D.ppl[pid].name + '’s language to really talk.', 'good'); } } }
+  if (sp('decode_signal') > 0 && S.map && rand() < effAmt('decode_signal', 'leadChance')) { const L = newLead({ sys: S.map.here }, null); log('A signal analyst picked something out of the noise: ' + L.label + '. (Space → Missions → Leads)', 'good'); }
+  // habitat keeper: alien crew without a proper home suffer less
+  if (sp('habitat_keeper') > 0) for (const p of working()) if (isAlien(p) && !hasHome(p)) p.health = Math.min(100, p.health - (PC() ? PC().noHome.health : 0) * effAmt('habitat_keeper', 'alienHealth'));
+}
 /* ---------- managers (v0.26): a personnel officer and a cryo officer run things by your policy; hand assignments are locked ---------- */
 const MG = () => D.mgr;
 function mgrState() { S.mgr = S.mgr || {}; const M = MG(); if (!S.mgr.personnel) S.mgr.personnel = { on: true, policy: 'best_fit', order: M.personnel.defaultOrder.slice() }; if (!S.mgr.cryo) S.mgr.cryo = Object.assign({ on: true, policy: 'cam', dept: '' }, M.cryo.defaults); S.mgr.log = S.mgr.log || []; return S.mgr; }
@@ -1657,6 +1697,7 @@ function roleOdds(type, team, prep) {
   const sp = specFor(type); if (sp && ro.spec && team.includes(ro.spec)) { const v = roleEff(sp.id, ro.spec) * R.specOddsPer + (sp.oddsBonus || 0) * 3; o += v; notes.push(sp.label.toLowerCase() + ' +' + Math.round(v)); }
   return { odds: o, notes };
 }
+function suitCost() { return Math.ceil(D.xr.suits.partsPerPerson * (STX() && sp('fab_gear') > 0 ? 1 - EF('fab_gear').suitCut : 1)); }
 function missionOdds(type, team, prep) {
   const md = MISSION_DEFS[type], def = D.mission[type];
   const members = team.map(P).filter(Boolean);
@@ -1667,6 +1708,7 @@ function missionOdds(type, team, prep) {
     odds += Math.max(...effs) * 4 + (effs.reduce((a, b) => a + b, 0) / effs.length) * 1.5;
   }
   if (prep && prep.supplies) odds += 10;
+  if (STX() && sp('prep_mission') > 0) odds += effAmt('prep_mission', 'odds');
   const cr = prep && prep.craft && S.fleet.find(c => c.id === prep.craft);
   if (cr && md.craft) { const cs = craftStats(cr), R = D.craft.rules; odds += Math.min(R.oddsCap, cs.armor * R.armorOdds + cs.defense * R.defenseOdds) + Math.min(5, cs.sensors * 0.3) - (cr.cond < 60 ? 5 : 0); }
   if (md.starBonus && S.map) odds += md.starBonus[here().star] || 0;
@@ -1697,7 +1739,7 @@ function canLaunch(type, team, prep) {
   if (md.craft) { const cr = prep && prep.craft && S.fleet.find(c => c.id === prep.craft); if (!cr) return 'Pick a craft.'; const w = craftReady(cr); if (w) return w; if (craftStats(cr).seats < team.length) return 'The ' + cr.name + ' only has ' + craftStats(cr).seats + ' seats.'; }
   if (S.res.fuel < missionFuel(type, prep)) return 'Not enough fuel.';
   if (prep && prep.supplies && (S.res.food < 4 || S.res.parts < 4)) return 'Supplies cost 4 food and 4 parts.';
-  if (prep && prep.suits && S.res.parts < D.xr.suits.partsPerPerson * team.length + (prep.supplies ? 4 : 0)) return 'Sealed suits cost ' + D.xr.suits.partsPerPerson + ' parts each.';
+  if (prep && prep.suits && S.res.parts < suitCost() * team.length + (prep.supplies ? 4 : 0)) return 'Sealed suits cost ' + suitCost() + ' parts each.';
   if (team.length === working().length) return 'Someone has to stay aboard.';
   return '';
 }
@@ -1709,7 +1751,7 @@ function launch(type, team, prep) {
   const o = missionOdds(type, team, prep);
   if (md.contact) { prep.approach = prep.approach || 'careful'; const ap = D.pp.contact.approaches[prep.approach]; if (ap.cost) pay(ap.cost); }
   { const sp = specFor(type), ro = rolesOf(prep); if (sp && sp.fuelSave && ro.spec && team.includes(ro.spec)) prep.fuelSaved = Math.round(missionFuel(type, prep) * Math.min(0.4, sp.fuelSave * roleEff(sp.id, ro.spec)) * 10) / 10; }
-  S.res.fuel -= missionFuel(type, prep) - (prep.fuelSaved || 0); if (prep.supplies) { S.res.food -= 4; S.res.parts -= 4; } if (prep.suits) S.res.parts -= D.xr.suits.partsPerPerson * team.length;
+  S.res.fuel -= missionFuel(type, prep) - (prep.fuelSaved || 0); if (prep.supplies) { S.res.food -= 4; S.res.parts -= 4; } if (prep.suits) S.res.parts -= suitCost() * team.length;
   const mx = missionExposure(type, prep);
   for (const id of team) { const p = P(id); p.state = 'mission'; p.prevDuty = p.duty; p.duty = null; }
   const days = missionDays(type, prep);
@@ -1885,6 +1927,10 @@ function slots(type) { return okRooms(type).reduce((a, r) => a + Math.max(1, Mat
 /* Workers fill a room's staff slots at full strength; extra people help at 25%. */
 function shiftOutput(dutyId) {
   const d = D.duty[dutyId];
+  if (STX()) { if (STX().aliases[dutyId]) return 0; const room = STX()._of[dutyId], stn = room && STX().stations[room];
+    if (stn && stn.crew === dutyId) { const ds = stationDuties(room), n = slots(room);
+      const ws = working().filter(p => ds.includes(p.duty)).map(p => Math.max(...stn.skills.map(k => effSkill(p, k)), effSkill(p, D.duty[p.duty].skill))).sort((a, b) => b - a);
+      return ws.reduce((a, e, i) => a + (i < n ? e : e * 0.25), 0); } }
   const ws = working().filter(p => p.duty === dutyId).map(p => effSkill(p, d.skill)).sort((a, b) => b - a);
   if (d.room === 'anywhere') return ws.reduce((a, b) => a + b, 0);
   const n = slots(d.room);
@@ -1922,9 +1968,9 @@ function flows() {
     add('food', 'Herds (feed)', -eat); add('food', 'Herd produce (eggs, milk, honey)', pr.food); add('organics', 'Fiber and wool', pr.fiber); add('research', 'Lab animals', pr.research);
     add('food', 'Pets', -S.order.filter(id => S.people[id] && S.people[id].pet && S.people[id].state !== 'dead').length * D.hb.pets.food); }
   { const pp = partPower(); add('power', 'Solar wings', pp.make); add('power', 'Hull parts (shields, sensors, turrets)', -pp.use); }
-  if (reactors && fueled) add('fuel', 'Reactor burn', -reactors * (out('refuel_reactor') > 0 ? 0.4 : 0.6));
+  if (reactors && fueled) add('fuel', 'Reactor burn', -reactors * 0.6 * (1 - (STX() ? effAmt('refuel_reactor', 'fuelSave') : (out('refuel_reactor') > 0 ? 0.33 : 0))));
   const hydro = okCount('hydroponics');
-  if (hydro) { add('food', 'Hydroponics' + (hydro > 1 ? ' ×' + hydro : '') + ' (automatic)', hydro * 1.5 * pf); add('food', 'Crop crew', (out('tend_crops') * 1.1 + out('harvest_crops') * 0.5) * pf); }
+  if (hydro) { add('food', 'Hydroponics' + (hydro > 1 ? ' ×' + hydro : '') + ' (automatic)', hydro * 1.5 * pf); add('food', 'Crop crew', out('tend_crops') * 1.3 * pf); if (STX() && sp('crossbreed_crops') > 0) add('food', 'Botanist (better strains)', (hydro * 1.5 + out('tend_crops') * 1.3) * effAmt('crossbreed_crops', 'foodMul') * pf); }
   const aqua = okCount('aquaculture');
   if (aqua) { add('food', 'Aquaculture' + (aqua > 1 ? ' ×' + aqua : '') + ' (automatic)', aqua * 1 * pf); add('food', 'Fish tank crew', out('fish_tanks') * 0.8 * pf); }
   const cooks = out('cook_meals') > 0, aw = awake(), nh = Math.round(aw.filter(p => !isAlien(p) || D.ppl[p.species].family === 'human').reduce((a, p) => a + (FM() && ageOf(p) < 12 ? FM().kidFood : 1), 0) * 10) / 10, groups = {};
@@ -1982,7 +2028,7 @@ function day() {
   if (SST.heat.hot && !S.flags.hotWarned) { S.flags.hotWarned = true; log('The ship is running hot (' + SST.heat.pct + '% of what the hull can shed). Every room slows down. Add coolers like a water reservoir, or more hull.', 'bad'); }
   if (!SST.heat.hot) S.flags.hotWarned = false;
   for (const p of work) {
-    let target = 60 + (cooks > 0 ? 5 : -5) + (roomOk('mess_hall') ? 5 : 0) + (S.power.short ? -8 : 0) + MOODX + (p.pet ? D.hb.pets.moraleOwner : 0) + decorMorale(p) + crewMood(p) + lifeMood(p) + (p.griefUntil && p.griefUntil > Math.floor(S.t / DAY) ? D.hb.pets.griefMorale : 0);
+    let target = 60 + (cooks > 0 ? 5 : -5) + (roomOk('mess_hall') ? 5 : 0) + (S.power.short ? -8 : 0) + MOODX + (p.pet ? D.hb.pets.moraleOwner : 0) + decorMorale(p) + crewMood(p) + lifeMood(p) + stationMorale(p) + (p.griefUntil && p.griefUntil > Math.floor(S.t / DAY) ? D.hb.pets.griefMorale : 0);
     if (p.duty && isOffRole(p, p.duty)) target -= 6 * ((p.traits.ambition || 50) / 50);
     if (!p.duty) target -= 4;
     p.morale = clamp(p.morale + (target - p.morale) * 0.15, 0, 100);
@@ -1993,6 +2039,7 @@ function day() {
   peoplesDay();
   crewDay();
   familyDay();
+  stationDay();
   if (D.mgr) { personnelDay(); cryoDay(); volunteerDay(); }
   cloneDay();
   // xp from shifts
@@ -2016,11 +2063,11 @@ function day() {
   for (const c of S.fleet) if (c.built && c.status === 'docked') c.cond = clamp(c.cond + D.craft.rules.dockedRepair + out('shuttle_maint'), 0, 100);
   // breakdowns + repair
   if (sw.breakdowns) {
-    const fix = out('repair_rounds') * 3 + out('fix_breakdown') * 6;
+    const fix = out('repair_rounds') * 3 + out('fix_breakdown') * 6 + (STX() ? EF('hull_walk').fix * out('hull_walk') : 0);
     for (const r of S.rooms) {
       if (!r.built) continue;
       const was = r.cond;
-      r.cond = clamp(r.cond - rand() * 1.4 + fix / Math.max(1, S.rooms.length) * 1.5, 0, 100);
+      r.cond = clamp(r.cond - rand() * 1.4 * (STX() && staffed(r.type) ? STX().staffed.wearCut : 1) + fix / Math.max(1, S.rooms.length) * 1.5, 0, 100);
       if (was >= 30 && r.cond < 30) say('broken', { room: D.room[r.type].label });
     }
   }
@@ -2082,6 +2129,7 @@ function catchUp(realMs) {
 function serialize() { return JSON.stringify(S); }
 function load(json) {
   S = typeof json === 'string' ? JSON.parse(json) : json;
+  if (D.st) for (const id in S.people || {}) { const p = S.people[id]; if (p.duty && D.st.aliases[p.duty]) p.duty = D.st.aliases[p.duty]; if (p.prevDuty && D.st.aliases[p.prevDuty]) p.prevDuty = D.st.aliases[p.prevDuty]; }   // v0.29 folded duties
   if (S.battery == null) { S.battery = 0; S.batteryCap = 0; }   // saves from v0.1
   if (!S.decks) migrateToDecks();                                // saves from v0.1-v0.3
   if (S.decks.length === 1) { S.decks[0].name = S.decks[0].name || 'Main deck'; S.decks.push(...D.ship.start.extraDecks.map(extraDeck)); S.rooms.forEach(r => { r.deck = r.deck || 0; }); }  // v0.4
@@ -2141,7 +2189,7 @@ const api = {
   VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
-  scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
+  out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SIM = api;

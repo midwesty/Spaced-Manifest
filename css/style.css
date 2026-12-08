@@ -207,3 +207,5 @@ ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: 4px
 .dorder { margin: 4px 0; padding-left: 22px; font-size: .88rem; } .dorder li { display: flex; justify-content: space-between; align-items: center; padding: 2px 0; } .dorder .btn { min-height: 30px; padding: 2px 8px; }
 .optlist [role="radio"][aria-checked="true"] { border-color: var(--amber); box-shadow: inset 0 0 0 2px var(--amber); background: rgba(240,180,76,.12); }
 .optlist [role="radio"][aria-checked="true"]::before { content: "✓ "; color: var(--amber); font-weight: 800; }
+.drole { display: inline-block; font-size: .72rem; padding: 1px 6px; border-radius: 8px; border: 1px solid var(--line); margin: 2px 0; width: fit-content; }
+.drole-crew { border-color: #4fc2b2; color: #8fe0d4; } .drole-spec { border-color: #f0b44c; color: #f0c77c; } .drole-post { border-color: #b48cf0; color: #cdb4f5; } .drole-any { color: var(--muted); }

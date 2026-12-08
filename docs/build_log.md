@@ -16,6 +16,31 @@
 
 
 
+## v0.29.0 — stations: crew plus specialists, and every duty does something (Dec 8, 2026)
+- **New data, data/stations.json:** each working room has one **station crew** duty for the everyday work, plus specialist posts (most rooms 0–1, a few 2–3).
+  - The crew uses the best of the station's two related skills.
+  - **Specialists count as crew too,** as Mat asked: one botanist alone keeps hydroponics running and adds their specialty.
+  - A **staffed** room wears half as fast.
+- **Folded duties:** planting and harvesting fold into hydroponics crew; mucking the pens into feeding the herd. Saves move people over automatically. The old IDs stay in the data as aliases.
+- **Every duty now does something.** 29 duties had no effect; each now has one:
+  - helm officer: shorter jumps; navigator: less jump fuel
+  - fuel handler: reactor burns less
+  - botanist: more food
+  - surgeon: badly hurt heal fast; counselor: lifts low morale; exposure tech: unsettled exposure fades
+  - sample analyst: research; chemist: medicine from organics; gear maker: suits cost half
+  - baker, ration desk and services: morale
+  - stores crew: less waste
+  - teacher: children learn in class; crèche: parents worry less
+  - comms watch: language study creeps forward; signal analyst: new leads
+  - hull walks: repairs; ore refining: silicates into metals; ice processing: ice into water and fuel
+  - mission planner: better odds; flight instructor: pilots stay sharp; mentor: faster training
+  - security patrol and brig guard: fewer arguments and fights
+  - leak checks: air and water; rewiring: power
+- **16 new crew duties for social and service rooms:** lounge staff, gym trainer, stage crew, studio artist, rec deck staff, groundskeeper, commons host, laundry, barber, swap meet runner, archivist, memorial keeper, habitat keeper, seed vault keeper, cloning tech, sim instructor, observation guide. People work the bars now.
+- **The validator** refuses any duty that isn't part of a station or that does nothing.
+- **Duty tiles and room staff panels** label each job (Station crew / Specialist: Botanist / Anywhere / Manager post) and say what it does. Room panels say whether the room is staffed.
+- This station model will carry over to colony buildings.
+
 ## v0.28.0 — craft parts store (Dec 8, 2026)
 - Taking a module out of a craft (refit to Empty, or swapping) puts it in the **parts store** instead of refunding half.
 - The refit panel shows "N in store (free)" on each module: fitting a stored module costs nothing, so parts move between craft.

@@ -1,0 +1,655 @@
+{
+ "_note": "Stations (v0.29): every working room has one crew duty that does the everyday work, plus specialist posts with one extra effect each. Specialists also count as crew for the everyday work. Managers are separate posts. Aliased duties are old IDs folded into a crew duty (saves move people over).",
+ "aliases": {
+  "plant_beds": "tend_crops",
+  "harvest_crops": "tend_crops",
+  "muck_pens": "feed_herd"
+ },
+ "managers": [
+  "personnel_officer",
+  "cryo_officer"
+ ],
+ "anywhere": {
+  "fix_breakdown": "Repairs whatever breaks.",
+  "construct": "Builds rooms, hull and upgrades.",
+  "train": "Raises one chosen skill.",
+  "mentor_trainee": "Everyone on Training learns faster.",
+  "security_patrol": "Fewer arguments and fights aboard.",
+  "leak_check": "Saves air and water.",
+  "rewire": "More power from the same reactor."
+ },
+ "stations": {
+  "bridge": {
+   "crew": "command_watch",
+   "skills": [
+    "leadership",
+    "navigation"
+   ],
+   "specialists": [
+    "helm_watch",
+    "plot_course"
+   ]
+  },
+  "council": {
+   "crew": "council_session",
+   "skills": [
+    "diplomacy",
+    "leadership"
+   ],
+   "specialists": []
+  },
+  "reactor": {
+   "crew": "reactor_shift",
+   "skills": [
+    "reactor_ops",
+    "electrical"
+   ],
+   "specialists": [
+    "refuel_reactor"
+   ]
+  },
+  "workshop": {
+   "crew": "repair_rounds",
+   "skills": [
+    "repair",
+    "electrical"
+   ],
+   "specialists": []
+  },
+  "air_scrubber": {
+   "crew": "scrubber_maint",
+   "skills": [
+    "life_systems",
+    "repair"
+   ],
+   "specialists": []
+  },
+  "water_reclaimer": {
+   "crew": "water_reclaim",
+   "skills": [
+    "life_systems",
+    "repair"
+   ],
+   "specialists": []
+  },
+  "hydroponics": {
+   "crew": "tend_crops",
+   "skills": [
+    "botany",
+    "life_systems"
+   ],
+   "specialists": [
+    "crossbreed_crops"
+   ]
+  },
+  "aquaculture": {
+   "crew": "fish_tanks",
+   "skills": [
+    "aquaculture",
+    "animal_care"
+   ],
+   "specialists": []
+  },
+  "husbandry": {
+   "crew": "feed_herd",
+   "skills": [
+    "animal_care",
+    "breeding"
+   ],
+   "specialists": [
+    "breed_animals",
+    "tame_specimen",
+    "slaughter"
+   ]
+  },
+  "medbay": {
+   "crew": "med_shift",
+   "skills": [
+    "medicine",
+    "surgery"
+   ],
+   "specialists": [
+    "surgery_op",
+    "counsel_crew",
+    "exposure_scan"
+   ]
+  },
+  "cryo_bay": {
+   "crew": "pod_maint",
+   "skills": [
+    "cryo_tech",
+    "medicine"
+   ],
+   "specialists": [
+    "revive_sleeper"
+   ]
+  },
+  "lab": {
+   "crew": "research_shift",
+   "skills": [
+    "research",
+    "chemistry"
+   ],
+   "specialists": [
+    "analyze_samples"
+   ]
+  },
+  "xeno_lab": {
+   "crew": "dissect_specimen",
+   "skills": [
+    "xenobiology",
+    "animal_care"
+   ],
+   "specialists": [
+    "synth_medicine"
+   ]
+  },
+  "mutation_lab": {
+   "crew": "mutation_trial",
+   "skills": [
+    "xenobiology",
+    "chemistry"
+   ],
+   "specialists": []
+  },
+  "fabricator": {
+   "crew": "fab_parts",
+   "skills": [
+    "fabricating",
+    "repair"
+   ],
+   "specialists": [
+    "fab_gear"
+   ]
+  },
+  "quartermaster": {
+   "crew": "inventory",
+   "skills": [
+    "logistics"
+   ],
+   "specialists": []
+  },
+  "commissary": {
+   "crew": "ration_desk",
+   "skills": [
+    "logistics",
+    "cooking"
+   ],
+   "specialists": []
+  },
+  "galley": {
+   "crew": "cook_meals",
+   "skills": [
+    "cooking"
+   ],
+   "specialists": [
+    "bake_bread_duty"
+   ]
+  },
+  "brig": {
+   "crew": "guard_brig",
+   "skills": [
+    "security"
+   ],
+   "specialists": []
+  },
+  "schoolroom": {
+   "crew": "teach_class",
+   "skills": [
+    "teaching"
+   ],
+   "specialists": []
+  },
+  "nursery": {
+   "crew": "run_creche",
+   "skills": [
+    "childcare",
+    "teaching"
+   ],
+   "specialists": []
+  },
+  "comms": {
+   "crew": "comms_watch",
+   "skills": [
+    "comms",
+    "electrical"
+   ],
+   "specialists": [
+    "decode_signal"
+   ]
+  },
+  "eva_airlock": {
+   "crew": "hull_walk",
+   "skills": [
+    "eva",
+    "repair"
+   ],
+   "specialists": []
+  },
+  "mining_bay": {
+   "crew": "refine_ore",
+   "skills": [
+    "mining",
+    "geology"
+   ],
+   "specialists": [
+    "process_ice"
+   ]
+  },
+  "hangar": {
+   "crew": "shuttle_maint",
+   "skills": [
+    "repair",
+    "piloting"
+   ],
+   "specialists": [
+    "prep_mission",
+    "flight_drills"
+   ]
+  },
+  "docking_bay": {
+   "crew": "dock_crew",
+   "skills": [
+    "logistics",
+    "piloting"
+   ],
+   "specialists": []
+  },
+  "gun_pod": {
+   "crew": "gun_crew",
+   "skills": [
+    "marksmanship",
+    "security"
+   ],
+   "specialists": []
+  },
+  "drone_bay": {
+   "crew": "drone_ops",
+   "skills": [
+    "electrical",
+    "repair"
+   ],
+   "specialists": []
+  },
+  "ai_core": {
+   "crew": "ai_core_maint",
+   "skills": [
+    "electrical",
+    "research"
+   ],
+   "specialists": []
+  },
+  "chapel": {
+   "crew": "lead_service",
+   "skills": [
+    "counsel",
+    "arts"
+   ],
+   "specialists": []
+  },
+  "lounge": {
+   "crew": "lounge_staff",
+   "skills": [
+    "cooking",
+    "counsel"
+   ],
+   "specialists": []
+  },
+  "gym": {
+   "crew": "gym_staff",
+   "skills": [
+    "survival",
+    "teaching"
+   ],
+   "specialists": []
+  },
+  "theater": {
+   "crew": "stage_crew",
+   "skills": [
+    "arts"
+   ],
+   "specialists": []
+  },
+  "studio": {
+   "crew": "studio_work",
+   "skills": [
+    "arts"
+   ],
+   "specialists": []
+  },
+  "rec_deck": {
+   "crew": "rec_staff",
+   "skills": [
+    "teaching",
+    "survival"
+   ],
+   "specialists": []
+  },
+  "arboretum": {
+   "crew": "groundskeeper",
+   "skills": [
+    "botany"
+   ],
+   "specialists": []
+  },
+  "commons": {
+   "crew": "commons_host",
+   "skills": [
+    "counsel",
+    "diplomacy"
+   ],
+   "specialists": []
+  },
+  "laundry": {
+   "crew": "laundry_crew",
+   "skills": [
+    "life_systems"
+   ],
+   "specialists": []
+  },
+  "grooming": {
+   "crew": "barber",
+   "skills": [
+    "arts"
+   ],
+   "specialists": []
+  },
+  "swap_meet": {
+   "crew": "swap_runner",
+   "skills": [
+    "logistics"
+   ],
+   "specialists": []
+  },
+  "archive": {
+   "crew": "archivist",
+   "skills": [
+    "research",
+    "teaching"
+   ],
+   "specialists": []
+  },
+  "memorial": {
+   "crew": "memorial_keeper",
+   "skills": [
+    "counsel"
+   ],
+   "specialists": []
+  },
+  "habitat": {
+   "crew": "habitat_keeper",
+   "skills": [
+    "xenobiology",
+    "animal_care"
+   ],
+   "specialists": []
+  },
+  "seed_vault": {
+   "crew": "vault_keeper",
+   "skills": [
+    "breeding",
+    "medicine"
+   ],
+   "specialists": []
+  },
+  "cloning_lab": {
+   "crew": "cloning_tech",
+   "skills": [
+    "medicine",
+    "xenobiology"
+   ],
+   "specialists": []
+  },
+  "training_sim": {
+   "crew": "sim_instructor",
+   "skills": [
+    "teaching"
+   ],
+   "specialists": []
+  },
+  "observation": {
+   "crew": "observation_guide",
+   "skills": [
+    "navigation",
+    "counsel"
+   ],
+   "specialists": []
+  }
+ },
+ "staffed": {
+  "_note": "A room with anyone on its crew or a specialist post counts as staffed: it wears more slowly.",
+  "wearCut": 0.5
+ },
+ "effects": {
+  "helm_watch": {
+   "label": "Helm officer",
+   "about": "Shorter trips between stars (up to 25%).",
+   "travelTime": 0.05,
+   "cap": 0.25
+  },
+  "plot_course": {
+   "label": "Navigator",
+   "about": "Less fuel per jump (up to 25%).",
+   "travelFuel": 0.05,
+   "cap": 0.25
+  },
+  "refuel_reactor": {
+   "label": "Fuel handler",
+   "about": "The reactor burns less fuel.",
+   "fuelSave": 0.06,
+   "cap": 0.5
+  },
+  "crossbreed_crops": {
+   "label": "Botanist",
+   "about": "Better crop strains: more food from hydroponics (up to 30%).",
+   "foodMul": 0.06,
+   "cap": 0.3
+  },
+  "breed_animals": {
+   "label": "Breeder"
+  },
+  "tame_specimen": {
+   "label": "Tamer"
+  },
+  "slaughter": {
+   "label": "Butcher"
+  },
+  "surgery_op": {
+   "label": "Surgeon",
+   "about": "Badly hurt crew heal much faster.",
+   "heal": 2
+  },
+  "counsel_crew": {
+   "label": "Counselor",
+   "about": "Lifts anyone whose morale is low.",
+   "lowMorale": 1.5,
+   "cap": 6
+  },
+  "exposure_scan": {
+   "label": "Exposure technician",
+   "about": "Exposure that hasn’t settled in fades faster.",
+   "fade": 0.06,
+   "cap": 0.4
+  },
+  "revive_sleeper": {
+   "label": "Revival specialist"
+  },
+  "analyze_samples": {
+   "label": "Sample analyst",
+   "about": "Extra research from what the missions bring back.",
+   "research": 0.8
+  },
+  "synth_medicine": {
+   "label": "Chemist",
+   "about": "Makes medicine from organics.",
+   "medicine": 0.3,
+   "organics": 0.2
+  },
+  "fab_gear": {
+   "label": "Gear maker",
+   "about": "Sealed suits cost half.",
+   "suitCut": 0.5
+  },
+  "bake_bread_duty": {
+   "label": "Baker",
+   "about": "Fresh bread: a morale lift.",
+   "morale": 0.8,
+   "cap": 3
+  },
+  "decode_signal": {
+   "label": "Signal analyst",
+   "about": "Now and then turns up a new lead.",
+   "leadChance": 0.02,
+   "cap": 0.15
+  },
+  "process_ice": {
+   "label": "Ice processor",
+   "about": "Turns ice into water and a little fuel.",
+   "ice": 2
+  },
+  "prep_mission": {
+   "label": "Mission planner",
+   "about": "Better odds on every mission (up to +8).",
+   "odds": 2,
+   "cap": 8
+  },
+  "flight_drills": {
+   "label": "Flight instructor",
+   "about": "Pilots aboard keep their skills sharp.",
+   "xp": 0.4
+  },
+  "mentor_trainee": {
+   "about": "Everyone on Training learns faster.",
+   "trainMul": 0.3,
+   "cap": 1
+  },
+  "security_patrol": {
+   "about": "Fewer arguments and fights.",
+   "calm": 0.15
+  },
+  "guard_brig": {
+   "about": "Fewer arguments and fights; holds prisoners (coming).",
+   "calm": 0.1
+  },
+  "leak_check": {
+   "about": "Saves air and water.",
+   "air": 1,
+   "water": 0.8
+  },
+  "rewire": {
+   "about": "More power.",
+   "power": 1.5
+  },
+  "council_session": {
+   "morale": 0.5,
+   "cap": 2,
+   "about": "A steadier ship."
+  },
+  "inventory": {
+   "about": "Less waste in the stores (up to 12% of meals).",
+   "waste": 0.03,
+   "cap": 0.12
+  },
+  "ration_desk": {
+   "about": "Fair shares: morale.",
+   "morale": 0.8,
+   "cap": 4
+  },
+  "teach_class": {
+   "about": "Children in class learn skills.",
+   "kidXp": 0.6
+  },
+  "run_creche": {
+   "about": "Parents of small children worry less.",
+   "parentMorale": 1.5,
+   "cap": 4
+  },
+  "comms_watch": {
+   "about": "Language study creeps forward on its own.",
+   "lang": 0.5
+  },
+  "hull_walk": {
+   "about": "Extra repairs across the ship.",
+   "fix": 3
+  },
+  "refine_ore": {
+   "about": "Refines silicates into metals.",
+   "ore": 2
+  },
+  "lead_service": {
+   "about": "Services lift morale.",
+   "morale": 0.8,
+   "cap": 3
+  },
+  "lounge_staff": {
+   "morale": 0.6,
+   "cap": 2
+  },
+  "gym_staff": {
+   "morale": 0.5,
+   "cap": 2
+  },
+  "stage_crew": {
+   "morale": 0.6,
+   "cap": 2
+  },
+  "studio_work": {
+   "morale": 0.5,
+   "cap": 2
+  },
+  "rec_staff": {
+   "morale": 0.6,
+   "cap": 2
+  },
+  "groundskeeper": {
+   "air": 0.6,
+   "morale": 0.3,
+   "cap": 1
+  },
+  "commons_host": {
+   "morale": 0.6,
+   "cap": 2
+  },
+  "laundry_crew": {
+   "morale": 0.4,
+   "cap": 1.5
+  },
+  "barber": {
+   "morale": 0.4,
+   "cap": 1.5
+  },
+  "swap_runner": {
+   "morale": 0.5,
+   "cap": 1.5
+  },
+  "archivist": {
+   "research": 0.6,
+   "trainMul": 0.15,
+   "cap": 0.5
+  },
+  "memorial_keeper": {
+   "griefCut": 0.25,
+   "cap": 0.75
+  },
+  "habitat_keeper": {
+   "alienHealth": 0.25,
+   "cap": 0.5
+  },
+  "vault_keeper": {
+   "cloneSpeed": 0.1,
+   "cap": 0.5
+  },
+  "cloning_tech": {
+   "cloneSpeed": 0.15,
+   "cap": 0.6
+  },
+  "sim_instructor": {
+   "trainMul": 0.25,
+   "cap": 1
+  },
+  "observation_guide": {
+   "morale": 0.5,
+   "cap": 2
+  }
+ }
+}

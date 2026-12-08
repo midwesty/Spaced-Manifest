@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); return s; }
@@ -987,6 +987,24 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.scrapModule(mod) === '' && SIM.S.res.metals > m1 && !SIM.S.modStore[mod], 'scrapping a stored module gives 75% back');
   const nm = c.cells.filter(Boolean).length; SIM.scrapCraft(c.id);
   ok(Object.values(SIM.S.modStore).reduce((a, b) => a + b, 0) === nm, 'breaking up a craft keeps its modules');
+}
+// ---- 33. v0.29: stations: crew + specialists, every duty does something ----
+{
+  const SIM = freshSim(); SIM.newGame(13); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.res.metals = 900; SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  for (const p of SIM.sleepers().slice(0, 4)) { SIM.S.people[p.id].state = 'active'; SIM.S.people[p.id].reviveLeft = 0; SIM.S.people[p.id].duty = null; }
+  const [a, b] = SIM.working().filter(p => !p.isCaptain);
+  ok(!SIM.dutyOptions().some(d => d.id === 'harvest_crops'), 'folded duties are gone from the list');
+  if (SIM.hasRoom('hydroponics')) {
+    ok(!SIM.staffed('hydroponics'), 'hydroponics starts unstaffed');
+    SIM.assign(a.id, 'crossbreed_crops');
+    ok(SIM.staffed('hydroponics') && SIM.out0('crossbreed_crops') > 0, 'a botanist alone counts as staff');
+    const fl = SIM.flows(); ok(fl.F.food.some(x => /Crop crew/.test(x.src) && x.v > 0) && fl.F.food.some(x => /Botanist/.test(x.src)), 'the botanist does the everyday work and adds better strains');
+  }
+  const js = JSON.parse(SIM.serialize()); js.people[b.id].duty = 'harvest_crops'; SIM.load(JSON.stringify(js));
+  ok(SIM.S.people[b.id].duty === 'tend_crops', 'old saves move people from folded duties to the crew duty');
+  const before = SIM.tripFor ? null : null;
+  SIM.assign(b.id, 'security_patrol'); ok(SIM.out0('security_patrol') > 0, 'security patrol has someone on it');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

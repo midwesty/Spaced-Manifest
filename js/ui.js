@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
 window.UI_DEBUG = UI;
@@ -1196,17 +1196,26 @@ function closeSheet(silent) {
 }
 /* ---------- duty picker grid, staffing board, room staff (v0.25) ---------- */
 function handAssign(id, duty, tr) { const e = SIM.assign(id, duty, tr); if (!e && D.managers) SIM.setLock(id, true); return e; }   // the captain's own assignments are locked: managers won't move them
-function dutyFit(p, d) { return d.skill ? SIM.effSkill(p, d.skill) : 2; }
+function dutyRole(id) {   // crew, specialist, post (manager) or anywhere
+  const st = D.stations; if (!st) return { kind: 'job', label: '' };
+  if (st.managers.includes(id)) return { kind: 'post', label: 'Manager post' };
+  if (st.anywhere[id]) return { kind: 'any', label: 'Anywhere', about: st.anywhere[id] };
+  const room = SIM.stationOfDuty(id), stn = room && st.stations[room], e = st.effects[id] || {};
+  if (stn && stn.crew === id) return { kind: 'crew', label: 'Station crew', about: e.about || 'Does the everyday work in the ' + D.room[room].label.toLowerCase() + '.' };
+  if (stn) return { kind: 'spec', label: 'Specialist' + (e.label ? ': ' + e.label : ''), about: e.about || D.duty[id].output };
+  return { kind: 'job', label: '' };
+}
+function dutyFit(p, d) { if (!d.skill) return 2; const room = D.stations && SIM.stationOfDuty(d.id), stn = room && D.stations.stations[room], own = SIM.effSkill(p, d.skill); return stn && stn.crew === d.id ? Math.max(own, ...stn.skills.map(k => SIM.effSkill(p, k))) : own; }   // station crew use the best of the station's skills
 function dutyWorkers(id) { return SIM.working().filter(q => q.duty === id); }
 function openDutyPicker(pid, dept) {
   const p = S.people[pid]; if (!p) return; UI.dp = UI.dp || { sort: 'fit', q: '' }; const st = UI.dp; if (dept !== undefined) st.dept = dept;
   const avail = new Set(SIM.dutyOptions().map(d => d.id)), q = st.q.trim().toLowerCase();
-  let list = D.duties.filter(d => (!st.dept || d.dept === st.dept) && (!q || (d.label + ' ' + (D.skills.find(k => k.id === d.skill) || {}).label + ' ' + D.departments.find(x => x.id === d.dept).label).toLowerCase().includes(q)));
+  let list = D.duties.filter(d => !(D.stations && D.stations.aliases[d.id]) && (!st.dept || d.dept === st.dept) && (!q || (d.label + ' ' + (D.skills.find(k => k.id === d.skill) || {}).label + ' ' + D.departments.find(x => x.id === d.dept).label).toLowerCase().includes(q)));
   list = list.map(d => ({ d, v: dutyFit(p, d), ok: avail.has(d.id), n: dutyWorkers(d.id).length }));
   list.sort((a, b) => (b.ok - a.ok) || (st.sort === 'fit' ? b.v - a.v : st.sort === 'open' ? a.n - b.n || b.v - a.v : (a.d.dept > b.d.dept ? 1 : a.d.dept < b.d.dept ? -1 : b.v - a.v)));
   const tile = x => { const d = x.d, sk = D.skills.find(k => k.id === d.skill), dep = D.departments.find(k => k.id === d.dept), cur = p.duty === d.id;
     return `<button class="dtile${cur ? ' cur' : ''}" data-pick="${d.id}" style="border-left-color:${fitColor(x.v)}"${x.ok ? '' : ' aria-disabled="true"'} aria-label="${esc(d.label)}, ${esc(dep.label)}, fit ${fitTier(x.v)} ${x.v.toFixed(1)}${x.ok ? '' : ', needs a ' + esc((D.room[d.room] || {}).label || d.room)}${cur ? ', current duty' : ''}">
-      <strong>${esc(d.label)}</strong><span class="muted">${esc(dep.label)}${sk ? ' · ' + esc(sk.label) : ''}</span>
+      <strong>${esc(d.label)}</strong><span class="muted">${esc(dep.label)}${sk ? ' · ' + esc(sk.label) : ''}</span>${(() => { const ro = dutyRole(d.id); return ro.label ? `<span class="drole drole-${ro.kind}">${esc(ro.label)}</span>${ro.about ? `<span class="muted" style="font-size:.76rem">${esc(ro.about)}</span>` : ''}` : ''; })()}
       <span>${fitMark(x.v)} <span class="muted">· ${x.n} working${cur ? ' · <b>current</b>' : ''}</span></span>${x.ok ? '' : `<span class="bad" style="font-size:.78rem">Needs a ${esc((D.room[d.room] || {}).label || d.room)}</span>`}</button>`; };
   openSheet(`<h2 style="margin:0 0 4px">Duty for ${esc(nameFor(p))}</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Color and symbol show how well they'd do each job: ▲ good · ● okay · ▼ poor. Untrained people still help and learn.</p>
     <div class="finder"><label class="field" style="flex:1 1 160px"><span class="sr-only">Search duties</span><input type="search" id="dpq" value="${esc(st.q)}" placeholder="Search jobs, skills…"></label>
@@ -1260,10 +1269,11 @@ function viewStaffing(m) {
   m.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
 }
 function roomStaffHTML(r) {
-  if (!r.built) return ''; const ds = D.duties.filter(d => d.room === r.type); if (!ds.length) return '';
+  if (!r.built) return ''; const stn = D.stations && D.stations.stations[r.type], ds = (stn ? SIM.stationDuties(r.type).concat(D.stations.managers.filter(id => D.duty[id].room === r.type)) : D.duties.filter(d => d.room === r.type).map(d => d.id)).map(id => D.duty[id]); if (!ds.length) return '';
   const sl = SIM.slots(r.type), n = ds.reduce((a, d) => a + dutyWorkers(d.id).length, 0);
   return `<h3 style="margin-top:10px">Staff <span class="muted" style="font-size:.85rem">${n} working · about ${sl} place${sl === 1 ? '' : 's'} in ${okCountText(r.type)}</span></h3>
-   ${ds.map(d => { const ws = dutyWorkers(d.id); return `<div class="card" style="padding:8px;margin:6px 0"><strong>${esc(d.label)}</strong> <span class="muted" style="font-size:.82rem">${esc((D.skills.find(k => k.id === d.skill) || {}).label || '')}</span>
+   ${stn ? `<p style="font-size:.85rem;margin:2px 0" class="${SIM.staffed(r.type) ? 'ok' : 'warn'}">${SIM.staffed(r.type) ? '✓ Staffed: specialists count as crew too, and a staffed room wears more slowly.' : '▲ Nobody here. It runs on its own at a base level and wears faster.'}</p>` : ''}
+   ${ds.map(d => { const ws = dutyWorkers(d.id), ro = dutyRole(d.id); return `<div class="card" style="padding:8px;margin:6px 0"><strong>${esc(d.label)}</strong> ${ro.label ? `<span class="drole drole-${ro.kind}">${esc(ro.label)}</span>` : ''} <span class="muted" style="font-size:.82rem">${esc((D.skills.find(k => k.id === d.skill) || {}).label || '')}</span>${ro.about ? `<br><span class="muted" style="font-size:.8rem">${esc(ro.about)}</span>` : ''}
      <ul class="plain">${ws.map(q => `<li><span><button class="linkish" data-person="${q.id}">${esc(nameFor(q))}</button> ${fitMark(dutyFit(q, d))}</span><button class="btn small" data-unstaff="${q.id}" aria-label="Take ${esc(nameFor(q))} off ${esc(d.label)}">✕</button></li>`).join('') || '<li class="muted">Nobody yet.</li>'}</ul>
      <button class="btn small" data-staff="${d.id}">+ Add someone</button></div>`; }).join('')}`;
 }
