@@ -684,5 +684,46 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const js = SIM.serialize(); SIM.load(js);
   ok(SIM.S.rooms.find(r => r.type === 'captains_quarters').decor.length >= 3, 'decor survives save and load');
 }
+
+// ---- 23. v0.19: breeding, mutation lab, crossbreeding, release ----
+{
+  const SIM = freshSim(); SIM.newGame(121);
+  SIM.createCaptain({ first: 'Gene', last: 'Test', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
+  Object.assign(SIM.S.res, { metals: 9000, parts: 3000, medicine: 200, food: 5000, crystals: 100, exotics: 50, organics: 100 });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const free = t => { for (let y = 11; y <= 13; y++) for (let x = 6; x <= 25; x++) if (!SIM.canBuild(t, x, y, {})) return [x, y]; return null; };
+  for (const t of ['husbandry', 'husbandry', 'mutation_lab']) { const sp = free(t); ok(sp && SIM.build(t, sp[0], sp[1], {}) === '', 'built a ' + t); }
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  SIM.thaw('dog'); SIM.thaw('goat'); SIM.thaw('chicken');
+  const dogs = SIM.S.herds.find(h => h.sp === 'dog'), goats = SIM.S.herds.find(h => h.sp === 'goat'), hens = SIM.S.herds.find(h => h.sp === 'chicken');
+  // a tamed alien furred animal to cross with the dogs
+  const pl = SIM.S.map.systems[0].planets.find(p => p.biome === 'ice'); pl.scan = 2;
+  const fl = SIM.faunaOf(pl).find(x => SIM.D ? false : x.family === 'frost_loper') || SIM.faunaOf(pl).find(x => ['frost_loper', 'burrow_mole', 'tide_grazer'].includes(x.family));
+  ok(SIM.relation(dogs, goats) === 'class' && SIM.relation(dogs, hens) === 'none', 'dogs and goats share a class (furred); dogs and chickens do not');
+  ok(SIM.canCross(dogs.id, hens.id).length > 0, 'different classes cannot interbreed');
+  ok(SIM.canCross(dogs.id, goats.id) === '', 'same class can try');
+  let tries = 0, before = SIM.S.herds.length; while (SIM.S.herds.length === before && tries++ < 40) SIM.crossbreed(dogs.id, goats.id);
+  const hyb = SIM.S.herds.find(h => h.src === 'hybrid');
+  ok(hyb && hyb.count === 1 && SIM.herdDef(hyb).label.includes('×'), 'sooner or later a hybrid is born (' + (hyb && SIM.herdDef(hyb).label) + ', ' + tries + ' tries)');
+  ok(hyb && SIM.herdDef(hyb).hardiness > 3, 'hybrids are hardy');
+  // selective breeding
+  ok(SIM.setFavor(hens.id, 'yield') === '', 'favor egg production in the chickens');
+  SIM.S.order.filter(id => SIM.S.people[id].state === 'asleep').slice(0, 3).forEach(id => { SIM.S.people[id].state = 'active'; });
+  const ks = SIM.working().slice(0, 3); SIM.assign(ks[0].id, 'feed_herd'); SIM.assign(ks[1].id, 'muck_pens'); SIM.assign(ks[2].id, 'breed_animals');
+  for (let i = 0; i < 60; i++) { hens.health = Math.max(hens.health, 90); dogs.count = Math.min(dogs.count, 2); goats.count = Math.min(goats.count, 3); SIM.advance(SIM.DAY); }
+  ok((hens.traits || {}).yield > 0, 'favored trait shifts as chicks are born (' + ((hens.traits || {}).yield || 0).toFixed(2) + ', ' + hens.count + ' hens, space ' + SIM.penUsed() + '/' + SIM.penSpace() + ', ' + SIM.S.res.food + ' food)');
+  // mutation
+  ok(SIM.mutateHerd(goats.id, 'cryonic') === '' && SIM.herdMut(goats) && SIM.herdMut(goats).tier === 1, 'one exposure: a first, small change');
+  SIM.mutateHerd(goats.id, 'cryonic');
+  ok(SIM.herdMut(goats) && SIM.herdMut(goats).tier >= 2 && SIM.herdDef(goats).hues[0] !== '#c9bfa6', 'more exposure: the goats change, and look it');
+  // release
+  ok(SIM.canRelease(goats.id, pl.id, 2) === '', 'goats can be released on the ice world here');
+  const fit = SIM.releaseFit(goats.id, pl.id), n0 = SIM.faunaOf(pl).length, g0 = goats.count;
+  ok(fit > 0.7, 'cold-adapted goats suit an ice world (' + fit + ')');
+  ok(SIM.releaseHerd(goats.id, pl.id, 2) === '' && goats.count === g0 - 2, 'released');
+  ok(SIM.faunaOf(pl).length === n0 + 1 && SIM.faunaOf(pl)[n0].introduced, 'they live there now, as an introduced species');
+  const js = SIM.serialize(); SIM.load(js);
+  ok(SIM.S.herds.some(h => h.src === 'hybrid') && SIM.faunaOf(SIM.S.map.systems[0].planets.find(p => p.biome === 'ice')).some(x => x.introduced), 'hybrids and introduced species survive save and load');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

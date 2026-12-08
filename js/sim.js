@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.18.0';
+const VERSION = '0.19.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -32,6 +32,7 @@ function setData(d) {
   D.fauna = d.fauna; D.fam = d.fauna ? idx(d.fauna.families) : {};
   D.hb = d.husbandry; D.earth = d.husbandry ? idx(d.husbandry.earth) : {};
   D.dec = d.decor; D.decItem = d.decor ? idx(d.decor.items) : {};
+  D.mlooks = d.mutationLooks;
 }
 
 /* ---------- new game ---------- */
@@ -793,10 +794,24 @@ function studyDay(out) {
 }
 function releaseSpecimens(id) { const sp = speciesById(id); if (!sp || !sp.held) return 'None held.'; const home = S.map.systems.find(sy => sy.planets.some(p => p.id === sp.planet)); if (home && home.id === S.map.here && !S.map.trip) sp.pop = Math.min(D.fauna.study.wildPop, sp.pop + sp.held); sp.held = 0; log('The ' + sp.name + ' specimens were released.', 'info'); return ''; }
 /* ---------- husbandry: herds in the pens, the seed vault, taming, pets ---------- */
+function baseDef(h) {
+  if (h.src === 'hybrid') return Object.assign({ temper: 1, tame: 1, lifespan: 800, earth: false }, h.hybrid);
+  if (h.src === 'earth') { const e = D.earth[h.sp]; return { label: e.label, size: e.size, uses: e.uses, fertility: e.fertility, temper: 1, tame: 1, cls: e.class, family: 'earth:' + e.id, look: e.look, hues: e.hues, lifespan: e.lifespan, earth: true }; }
+  const sp = speciesById(h.sp);
+  if (sp && sp.earth) { const e = D.earth[sp.earth]; return { label: e.label, size: e.size, uses: e.uses, fertility: e.fertility, temper: 1, tame: 1, cls: e.class, family: 'earth:' + e.id, look: e.look, hues: e.hues, lifespan: e.lifespan, earth: true }; }
+  const f = sp && D.fam[sp.family];
+  return sp && f ? { label: sp.name, size: sp.size, uses: f.uses, fertility: sp.fertility, temper: sp.temper, tame: sp.tame, cls: f.class, family: f.id, look: sp.look, hues: sp.hues, lifespan: 300 + sp.hardiness * 200, hardiness: sp.hardiness, earth: false }
+    : { label: 'Unknown', size: 1, uses: [], fertility: 1, temper: 0, tame: 0, cls: '', family: '', look: {}, hues: ['#888888', '#aaaaaa'], lifespan: 400 };
+}
+function herdMut(h) { let best = null; for (const t in (h.exposure || {})) { const tier = tierOf(h.exposure[t]); if (tier && (!best || tier > best.tier)) best = { type: t, tier }; } return best; }
 function herdDef(h) {
-  if (h.src === 'earth') { const e = D.earth[h.sp]; return { label: e.label, size: e.size, uses: e.uses, fertility: e.fertility, temper: 1, tame: 1, cls: e.class, look: e.look, hues: e.hues, lifespan: e.lifespan, earth: true }; }
-  const sp = speciesById(h.sp), f = sp && D.fam[sp.family];
-  return sp ? { label: sp.name, size: sp.size, uses: f.uses, fertility: sp.fertility, temper: sp.temper, tame: sp.tame, cls: f.class, look: sp.look, hues: sp.hues, lifespan: 300 + sp.hardiness * 200, earth: false } : { label: 'Unknown', size: 1, uses: [], fertility: 1, temper: 0, tame: 0, cls: '', look: {}, hues: ['#888', '#aaa'], lifespan: 400 };
+  const d = Object.assign({}, baseDef(h)), tr = h.traits || {}, mu = herdMut(h), ML = D.mlooks;
+  d.size = clamp(Math.round(d.size + (tr.size || 0)), 1, 5); d.fertility = clamp(d.fertility + (tr.fertility || 0), 0.5, 6);
+  d.temper = clamp(d.temper - (tr.temper || 0), 0, 5); d.hardiness = (d.hardiness || 3) + (tr.hardiness || 0) + (mu ? mu.tier * D.hb.breeding.mutate.tierHardy : 0);
+  d.yieldMul = 1 + (tr.yield || 0) * 0.15 + (mu ? mu.tier * D.hb.breeding.mutate.tierYield : 0);
+  if (mu && ML && ML.types[mu.type]) { d.hues = mu.tier >= 2 ? [ML.types[mu.type].color, ML.types[mu.type].glow] : [d.hues[0], ML.types[mu.type].glow]; if (mu.tier >= 3) d.look = Object.assign({}, d.look, { extras: [...new Set([...(d.look.extras || []), 'glow'])] }); d.mutation = mu; }
+  if (h.src === 'hybrid') d.fertile = h.hybrid.fertile;
+  return d;
 }
 const penSpace = () => okRooms('husbandry').reduce((a, r) => a + Math.round(D.hb.herds.spacePerRoom * r.size * TIER(r).out), 0);
 const penUsed = () => (S.herds || []).reduce((a, h) => a + h.count * herdDef(h).size, 0);
@@ -825,13 +840,79 @@ function herdDay(out) {
   for (const h of S.herds) {
     if (!h.count) continue; const d = herdDef(h);
     h.health = clamp(h.health + (!fed ? -8 : care * H.careNeedPer >= animals ? 2 : -2), 10, 100);
-    if (h.count >= 2 && h.health > 50 && penUsed() + d.size <= penSpace()) { const b = h.count * H.birthRate * d.fertility; const nb = Math.floor(b) + (rand() < b % 1 ? 1 : 0); if (nb) h.count += nb; }
+    if (h.count >= 2 && h.health > 50 && d.fertile !== false && penUsed() + d.size <= penSpace()) { const br = 1 + out('breed_animals') * 0.3, b = h.count * H.birthRate * d.fertility * br; const nb = Math.floor(b) + (rand() < b % 1 ? 1 : 0);
+      if (nb) { h.count += nb; if (h.favor) { const B = D.hb.breeding; h.traits = h.traits || {}; h.traits[h.favor] = Math.min(B.shiftCap, (h.traits[h.favor] || 0) + B.shiftPerBirth * nb * (1 + out('breed_animals') * (B.breederBoost - 1))); } } }
     if (h.health <= 15 && rand() < 0.2) { h.count--; log('One of the ' + d.label.toLowerCase() + (h.src === 'earth' ? '' : 's') + ' died in the pens. They need feeding and care.', 'bad'); }
     if (wild.includes(h)) { h.tame = Math.min(1, h.tame + out('tame_specimen') * H.tamePerOutput * d.tame / (1 + d.temper * 0.3) / wild.length);
       if (h.tame >= H.domesticAt) log('The ' + d.label + ' herd is domesticated. They breed in the pens, work, and some could become pets.', 'good'); }
   }
   const sl = Math.floor(out('slaughter')); if (sl > 0) { const h = S.herds.filter(q => q.count > 2 && herdDef(q).uses.includes('food')).sort((a, b) => b.count - a.count)[0]; if (h) { const n = Math.min(sl, h.count - 2); h.count -= n; S.res.food += n * herdDef(h).size * H.slaughterFood; } }
   petDay();
+}
+/* ---------- breeding: favor a trait, expose to mutate, crossbreed, release ---------- */
+function setFavor(herdId, trait) { const h = S.herds.find(q => q.id === herdId); if (!h) return 'No such herd.'; if (trait && !D.hb.breeding.traits[trait]) return 'Not a trait.'; h.favor = trait || null; return ''; }
+function canMutate(herdId, type) {
+  const h = S.herds.find(q => q.id === herdId); if (!h || !h.count) return 'No such herd.';
+  if (!roomOk('mutation_lab')) return 'Needs a working mutation lab.';
+  if (!D.exp.type[type] || type === 'hollow') return 'Pick an exposure the lab can make.';
+  return afford(D.hb.breeding.mutate.cost);
+}
+function mutateHerd(herdId, type) {
+  const why = canMutate(herdId, type); if (why) return why;
+  const h = S.herds.find(q => q.id === herdId), before = herdMut(h); pay(D.hb.breeding.mutate.cost);
+  h.exposure = h.exposure || {}; h.exposure[type] = (h.exposure[type] || 0) + D.hb.breeding.mutate.ep + out0('mutation_trial') * 5;
+  const after = herdMut(h), d = baseDef(h);
+  log('The ' + d.label + ' herd was exposed to ' + D.exp.type[type].name.toLowerCase() + ' in the mutation lab' + (after && (!before || after.tier !== before.tier || after.type !== before.type) ? ': tier ' + after.tier + ' changes show (hardier, more productive, new colors).' : '. No visible change yet.'), 'info'); return '';
+}
+function out0(duty) { return working().filter(p => p.duty === duty).reduce((a, p) => a + effSkill(p, D.duty[duty].skill), 0); }
+function relation(a, b) { const A = baseDef(a), B = baseDef(b); if (A.family && A.family === B.family) return 'family'; if (A.cls && A.cls === B.cls) return 'class'; return 'none'; }
+function canCross(aId, bId) {
+  const a = S.herds.find(q => q.id === aId), b = S.herds.find(q => q.id === bId);
+  if (!a || !b || a === b) return 'Pick two different herds.';
+  if (!a.count || !b.count) return 'Both herds need animals.';
+  if (a.tame < D.hb.herds.domesticAt || b.tame < D.hb.herds.domesticAt) return 'Both need to be domesticated first.';
+  const rel = relation(a, b); if (rel === 'none') return 'Different body classes (' + baseDef(a).cls + ' and ' + baseDef(b).cls + ') cannot interbreed. A gene lab might, later.';
+  if (rel === 'family') return 'Same family: they already breed together in the pens.';
+  if (penUsed() + Math.round((baseDef(a).size + baseDef(b).size) / 2) > penSpace()) return 'No room in the pens.';
+  return afford(D.hb.breeding.cross.cost);
+}
+function crossOdds(aId, bId) { const C = D.hb.breeding.cross; return Math.min(0.6, C.sameClass + out0('breed_animals') * C.perBreederOutput); }
+function crossbreed(aId, bId) {
+  const why = canCross(aId, bId); if (why) return why;
+  const C = D.hb.breeding.cross, a = S.herds.find(q => q.id === aId), b = S.herds.find(q => q.id === bId), A = herdDef(a), B = herdDef(b);
+  pay(C.cost);
+  if (rand() > crossOdds(aId, bId)) { log('The ' + A.label.toLowerCase() + ' and ' + B.label.toLowerCase() + ' cross did not take this time.', 'info'); return ''; }
+  const fertile = rand() < C.fertileChance, look = { body: A.look.body, limbs: B.look.limbs, n: B.look.n, extras: [...new Set([...(A.look.extras || []).slice(0, 2), ...(B.look.extras || []).slice(0, 2)])], eyes: A.look.eyes };
+  const hyb = { label: A.label + ' × ' + B.label.toLowerCase(), size: Math.round((A.size + B.size) / 2), uses: [...new Set([...A.uses, ...B.uses])], fertility: (A.fertility + B.fertility) / 2, cls: A.cls, family: 'hybrid:' + [A.family, B.family].sort().join('+'), look, hues: [A.hues[0], B.hues[1]], hardiness: Math.max(A.hardiness || 3, B.hardiness || 3) + 1, fertile, parents: [A.label, B.label] };
+  const h = { id: S.uid++, src: 'hybrid', sp: hyb.family, count: 1, tame: 1, health: 90, hybrid: hyb }; S.herds.push(h);
+  log('A ' + hyb.label.toLowerCase() + ' was born. Hardier than either parent' + (fertile ? ', and fertile: a new breed could start here.' : ', but sterile, like a mule.'), 'good'); return '';
+}
+function releaseFit(herdId, planetId) {
+  const h = S.herds.find(q => q.id === herdId), pl = planetById(planetId); if (!h || !pl) return 0;
+  const R = D.hb.breeding.release, d = herdDef(h), mu = herdMut(h);
+  let fit = ((R.fit[pl.biome] || {})[d.cls] || 0) + (d.hardiness - 3) * R.hardyBonus;
+  if (mu && mu.type === D.biome[pl.biome].exposure) fit += 0.1 * mu.tier;
+  return Math.round(clamp(fit, 0, 1.2) * 100) / 100;
+}
+function canRelease(herdId, planetId, n) {
+  const h = S.herds.find(q => q.id === herdId), pl = planetById(planetId); if (!h || !pl) return 'Pick a herd and a world.';
+  if (S.map.trip || !here().planets.includes(pl)) return 'You can only release on a world in this system.';
+  if (pl.scan < 2) return 'Survey the world first.';
+  if (n < D.hb.breeding.release.min || n > h.count) return 'Release at least ' + D.hb.breeding.release.min + ' (you have ' + h.count + ').';
+  return '';
+}
+function releaseHerd(herdId, planetId, n) {
+  const why = canRelease(herdId, planetId, n); if (why) return why;
+  const R = D.hb.breeding.release, h = S.herds.find(q => q.id === herdId), pl = planetById(planetId), d = herdDef(h), fit = releaseFit(herdId, planetId);
+  h.count -= n;
+  const outcome = fit < 0.2 ? 'died' : fit < R.settle ? 'struggles' : fit < R.invasive ? 'settled' : 'invasive';
+  if (outcome === 'died') { log('The released ' + d.label.toLowerCase() + ' could not survive on ' + pl.name + '. None lasted a season.', 'bad'); return ''; }
+  const sp = { id: pl.id + '_s9' + S.uid++, planet: pl.id, family: h.src === 'wild' ? baseDef(h).family : null, earth: h.src === 'earth' ? h.sp : null, introduced: true, name: d.label + ' (introduced)', size: d.size, temper: d.temper, hardiness: Math.round(d.hardiness), fertility: Math.round(d.fertility), smarts: 2, tame: d.tame, hues: d.hues.slice(), look: d.look, cls: d.cls, uses: d.uses,
+    pop: outcome === 'struggles' ? 15 : outcome === 'settled' ? 45 : 80, known: 3, study: 0, held: 0 };
+  faunaOf(pl).push(sp);
+  if (outcome === 'invasive') { for (const x of faunaOf(pl)) if (x !== sp && !x.introduced) x.pop = Math.max(0, x.pop - ri(R.nativeHit[0], R.nativeHit[1])); log('The ' + d.label.toLowerCase() + ' took to ' + pl.name + ' too well. They are spreading fast and pushing out the native life.', 'bad'); }
+  else log('The ' + d.label.toLowerCase() + ' ' + (outcome === 'settled' ? 'settled in on ' + pl.name + ' and found a place among the native life.' : 'are hanging on, barely, on ' + pl.name + '.'), outcome === 'settled' ? 'good' : 'info');
+  return '';
 }
 function canAdopt(pid, herdId) {
   const p = P(pid), h = S.herds.find(q => q.id === herdId); if (!p || !h) return 'Not possible.';
@@ -1205,7 +1286,7 @@ function powerStep(apply) {
 /* Every daily resource flow, itemized. The day applies these; the status panel shows them. */
 function flows() {
   const n = awake().length, out = shiftOutput, pf = (S.power.short ? 0.6 : 1) * shipStats().heat.factor;
-  const F = { food: [], water: [], air: [], power: [], fuel: [], research: [], parts: [], metals: [] };
+  const F = { food: [], water: [], air: [], power: [], fuel: [], research: [], parts: [], metals: [], organics: [] };
   const add = (k, src, v) => { if (Math.abs(v) > 0.001) F[k].push({ src, v: Math.round(v * 100) / 100 }); };
   const reactors = okCount('reactor'), fueled = S.res.fuel > 0;
   if (reactors && fueled) { add('power', 'Reactor' + (reactors > 1 ? ' ×' + reactors : '') + ' (automatic)', reactors * 30); add('power', 'Reactor crew', out('reactor_shift') * 2); }
@@ -1215,7 +1296,7 @@ function flows() {
   for (const t in byType) add('power', D.room[t].label, byType[t]);
   if (S.fauna) add('food', 'Live specimens', -heldTotal() * 0.2);
   if (S.herds) { const H = D.hb.herds; let eat = 0; const pr = { food: 0, fiber: 0, research: 0 };
-    for (const h of S.herds) { const d = herdDef(h); eat += h.count * d.size * H.feedPerSize; if (h.tame >= H.domesticAt) for (const u of d.uses) if (pr[u] !== undefined) pr[u] += h.count * d.size * H.produce[u] * (h.health / 100); }
+    for (const h of S.herds) { const d = herdDef(h); eat += h.count * d.size * H.feedPerSize; if (h.tame >= H.domesticAt) for (const u of d.uses) if (pr[u] !== undefined) pr[u] += h.count * d.size * H.produce[u] * (h.health / 100) * (d.yieldMul || 1); }
     add('food', 'Herds (feed)', -eat); add('food', 'Herd produce (eggs, milk, honey)', pr.food); add('organics', 'Fiber and wool', pr.fiber); add('research', 'Lab animals', pr.research);
     add('food', 'Pets', -S.order.filter(id => S.people[id] && S.people[id].pet && S.people[id].state !== 'dead').length * D.hb.pets.food); }
   { const pp = partPower(); add('power', 'Solar wings', pp.make); add('power', 'Hull parts (shields, sensors, turrets)', -pp.use); }
@@ -1421,7 +1502,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),

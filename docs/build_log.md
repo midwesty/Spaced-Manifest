@@ -13,6 +13,14 @@
 
 
 
+
+## v0.19.0 — breeding, the mutation lab, crossbreeding, release (Dec 7, 2026)
+Each herd card in Crew → Animals has a "Breeding, mutation, release" section:
+- **Breed for** a trait (bigger, breeds faster, hardier, calmer, produces more). Every birth nudges the herd that way, faster with people on "Breeding animals". Shown on the card as "Bred for: produces more +0.4".
+- **Mutation lab** (now available from the start; costs crystals and exotics): expose a herd to any exposure except Hollow (1 exotic each time). Tiers come at the same points as people (25/60/100): the herd gets hardier and more productive and takes on that exposure's colors and, at tier 3, a glow.
+- **Crossbreed** two domesticated herds, following the agreed rules: same family already breed together; same body class can cross with a chance (better with breeders), producing a hardy hybrid that is usually sterile (like a mule) but sometimes fertile (a new breed); different body classes can't (a gene lab later). Example: dog × goat (both furred) can work; dog × chicken can't.
+- **Release** animals onto a surveyed world in the current system. Fit comes from how well the body class suits that biome, hardiness, and whether the herd carries that world's exposure. Under 20% they die off, a middle fit settles in, a high fit can turn invasive and crowd out native species. Released animals become an introduced species on that world (in the Codex), ready for native peoples to tame later.
+
 ## v0.18.0 — decor, the captain's quarters, aquariums, trophies, 3D animals (Dec 7, 2026)
 - **Decor** (data/decor.json): every room has decor slots (1 by default, more in social rooms and bigger rooms). Items: plants, rug, bookshelf, wall art, warm lamp, window seat (needs a window to space), pet bed, aquarium, the captain's desk and a star chart. Decor lifts the morale of whoever works in that room. Add and remove from the room panel; undo works.
 - **Captain's quarters** (new room, one per ship): 6 decor slots, its own morale for the captain, and it passes down the captain line.

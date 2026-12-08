@@ -181,6 +181,8 @@ def steps(pg, name):
     if pg.evaluate("SIM.S.herds.length") != 2: errors.append(f'{name}: thawing failed')
     pg.click('[data-adopt]')
     if not pg.evaluate("SIM.S.order.some(id => SIM.S.people[id].pet)"): errors.append(f'{name}: adopting failed')
+    pg.locator('details summary').first.click()
+    pg.click('[data-favor]')
     no_overflow(pg, name, 'animals')
     pg.screenshot(path=f'{SHOTS}/{name}_5f_animals.png', full_page=True)
     pg.click('[data-csub="people"]')

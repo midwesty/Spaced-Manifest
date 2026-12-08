@@ -42,3 +42,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Crew → Animals: thaw chickens or dogs (needs a husbandry bay); herds breed with care; wild species tame over time.
 - [ ] Adopt a pet; see its stories in the log.
 - [ ] Captain's quarters: add decor, an aquarium (needs tame fish), trophies from missions and studies. Animals and fish show on the deck.
+
+## Breeding (v0.19)
+- [ ] A herd card → Breeding, mutation, release → Breed for a trait; after some births the card shows "Bred for…".
+- [ ] Build a mutation lab (needs crystals and exotics from leads/samples), expose a herd: its colors change and it gets hardier.
+- [ ] Crossbreed two furred herds (e.g. dogs and goats): eventually a hybrid is born (usually sterile). Dogs × chickens is refused.
+- [ ] Release 2 animals on a surveyed world here; check the Codex for the introduced species and the log for how it went.

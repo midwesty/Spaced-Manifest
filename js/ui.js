@@ -716,6 +716,22 @@ function viewCrewTab(m) {
   if (seg === 'animals') viewAnimals($('#crewbody')); else viewCrew($('#crewbody'));
 }
 function herdPic(h, size) { const d = SIM.herdDef(h); return creatureSVG({ look: d.look, hues: d.hues, size: d.size, known: 3, desc: d.label }, size); }
+function herdTools(h, d, dom) {
+  const B = D.husbandry.breeding, mu = SIM.herdMut(h), tr = h.traits || {}, notes = [];
+  if (mu) notes.push(D.exposures.types.find(t => t.id === mu.type).name + ' changes, tier ' + mu.tier + ' (hardier, more productive)');
+  const shown = Object.entries(tr).filter(([, v]) => v > 0.05).map(([k, v]) => B.traits[k] + ' +' + v.toFixed(1)); if (shown.length) notes.push('Bred for: ' + shown.join(', '));
+  if (h.src === 'hybrid') notes.push(h.hybrid.fertile ? 'Fertile hybrid: a new breed' : 'Sterile hybrid, like a mule');
+  const others = S.herds.filter(o => o !== h && o.count && o.tame >= D.husbandry.herds.domesticAt);
+  const worlds = S.map.trip ? [] : SIM_sys(S.map.here).planets.filter(p => p.scan >= 2);
+  const sel = (id, label, opts) => `<label class="field" style="flex:1;min-width:120px"><span>${label}</span><select id="${id}">${opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></label>`;
+  return `${notes.length ? `<p class="muted" style="margin:2px 0;font-size:.85rem">${esc(notes.join(' · '))}</p>` : ''}
+   <details style="margin-top:4px"><summary style="cursor:pointer;font-size:.88rem">Breeding, mutation, release</summary>
+    <div class="row" style="gap:6px;margin-top:6px">${sel('fav' + h.id, 'Breed for', [['', 'nothing in particular'], ...Object.entries(B.traits).map(([k, v]) => [k, v])])}<button class="btn small" data-favor="${h.id}">Set</button></div>
+    ${SIM.roomOk ? '' : ''}<div class="row" style="gap:6px">${sel('mut' + h.id, 'Expose in the mutation lab', D.exposures.types.filter(t => t.id !== 'hollow').map(t => [t.id, t.name + ' (1 exotic)']))}<button class="btn small" data-mutate="${h.id}">Expose</button></div>
+    ${dom && others.length ? `<div class="row" style="gap:6px">${sel('crs' + h.id, 'Crossbreed with', others.map(o => [o.id, SIM.herdDef(o).label + (SIM.relation(h, o) === 'class' ? ' (same class)' : SIM.relation(h, o) === 'family' ? ' (same family)' : ' (different class)')]))}<button class="btn small" data-cross="${h.id}">Try</button></div>` : ''}
+    ${worlds.length && h.count >= 2 ? `<div class="row" style="gap:6px">${sel('rel' + h.id, 'Release 2 on', worlds.map(p => [p.id, p.name + ' (fit ' + Math.round(SIM.releaseFit(h.id, p.id) * 100) + '%)']))}<button class="btn small" data-release2="${h.id}">Release</button></div><p class="muted" style="font-size:.8rem;margin:2px 0">Under 20% fit they die off; around 45–85% they settle in; higher and they may turn invasive and crowd out native life.</p>` : ''}
+   </details>`;
+}
 function viewAnimals(m) {
   const H = D.husbandry.herds, space = SIM.penSpace(), used = SIM.penUsed(), held = SIM.allKnownSpecies().filter(sp => sp.held);
   const pets = S.order.map(id => S.people[id]).filter(p => p && p.pet && p.state !== 'dead');
@@ -724,11 +740,17 @@ function viewAnimals(m) {
    ${S.herds.filter(h => h.count).map(h => { const d = SIM.herdDef(h), dom = h.tame >= H.domesticAt, comp = d.uses.includes('companion') || d.uses.includes('fun');
      return `<article class="card" style="display:flex;gap:10px;align-items:flex-start">${herdPic(h, 84)}<div style="flex:1"><strong>${esc(d.label)}</strong> <span class="muted" style="font-size:.85rem">× ${h.count}${d.earth ? ' · from Earth' : ''}</span>
        <p style="margin:3px 0;font-size:.88rem">${dom ? 'Domesticated' : 'Taming: ' + Math.round(h.tame / H.domesticAt * 100) + '%'} · health ${Math.round(h.health)}% · ${esc(d.uses.map(u => D.fauna.useWords[u] || u).join(', '))}</p>
+       ${herdTools(h, d, dom)}
        ${dom && comp ? `<div class="row"><label class="field" style="flex:1"><span class="sr-only">Who adopts</span><select data-adoptwho="${h.id}">${S.order.map(id => S.people[id]).filter(p => p.state === 'active' && !p.pet).map(p => `<option value="${p.id}">${esc(nameFor(p))}</option>`).join('')}</select></label><button class="btn small" data-adopt="${h.id}">Adopt as a pet</button></div>` : ''}</div></article>`; }).join('')}
    ${held.length ? `<section class="card"><h3 style="margin:0 0 4px">In the xeno lab's holding</h3><ul class="plain">${held.map(sp => `<li><span>${esc(sp.name)} × ${sp.held}</span><button class="btn small" data-topens="${sp.id}">Move to pens</button></li>`).join('')}</ul></section>` : ''}
    ${pets.length ? `<section class="card"><h3 style="margin:0 0 4px">Pets</h3><ul class="plain">${pets.map(p => { const pers = D.husbandry.pets.personalities.find(x => x.id === p.pet.personality); return `<li><span><strong>${esc(p.pet.name)}</strong>, ${esc(nameFor(p))}'s ${esc(p.pet.label.toLowerCase())}<br><span class="muted" style="font-size:.85rem">${esc(pers ? pers.label : '')} · ${Math.floor((S.t - p.pet.born) / SIM.DAY)} days old</span></span></li>`; }).join('')}</ul></section>` : ''}
    <h3>Seed vault</h3><p class="muted" style="font-size:.88rem;margin:0 0 6px">Frozen embryos from Earth. Each thaw raises ${H.thawPer} animals (${H.thawCost.medicine} medicine) and they arrive tame. When the vault runs out of a kind, that's it, unless we learn to clone.</p>
    <div class="list-rooms">${D.husbandry.earth.map(e => { const why = SIM.canThaw(e.id), n = S.vault[e.id] || 0; return `<div class="card" style="display:flex;gap:8px;align-items:center;margin:4px 0;padding:8px">${creatureSVG({ look: e.look, hues: e.hues, size: e.size, known: 3, desc: e.label }, 56)}<div style="flex:1"><strong>${esc(e.label)}</strong> <span class="muted" style="font-size:.85rem">${n} embryo${n === 1 ? '' : 's'} · ${esc(e.uses.map(u => D.fauna.useWords[u] || u).join(', '))}</span></div><button class="btn small" data-thaw="${e.id}"${why ? ' aria-disabled="true"' : ''} aria-label="Thaw ${esc(e.label)}${why ? ': ' + esc(why) : ''}">Thaw</button></div>`; }).join('')}</div>`;
+  const val = id => m.querySelector('#' + id).value;
+  m.querySelectorAll('[data-favor]').forEach(b => b.onclick = () => { SIM.setFavor(+b.dataset.favor, val('fav' + b.dataset.favor)); toast('Breeders will favor that.'); renderMain(); });
+  m.querySelectorAll('[data-mutate]').forEach(b => b.onclick = () => { const e = SIM.mutateHerd(+b.dataset.mutate, val('mut' + b.dataset.mutate)); if (e) return toast(e); renderAll(); });
+  m.querySelectorAll('[data-cross]').forEach(b => b.onclick = () => { const e = SIM.crossbreed(+b.dataset.cross, +val('crs' + b.dataset.cross)); if (e) return toast(e); renderAll(); });
+  m.querySelectorAll('[data-release2]').forEach(b => b.onclick = () => { const e = SIM.releaseHerd(+b.dataset.release2, val('rel' + b.dataset.release2), 2); if (e) return toast(e); renderAll(); });
   m.querySelectorAll('[data-thaw]').forEach(b => b.onclick = () => { const e = SIM.thaw(b.dataset.thaw); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); focusSel(`[data-thaw="${b.dataset.thaw}"]`); });
   m.querySelectorAll('[data-topens]').forEach(b => b.onclick = () => { const e = SIM.toPens(b.dataset.topens); if (e) return toast(e); renderAll(); });
   m.querySelectorAll('[data-adopt]').forEach(b => b.onclick = () => { const who = m.querySelector(`[data-adoptwho="${b.dataset.adopt}"]`).value; const e = SIM.adopt(who, +b.dataset.adopt); if (e) return toast(e); AUDIO.play('confirm'); toast('Adopted.'); renderAll(); });
@@ -825,13 +847,14 @@ function creatureSVG(sp, size) {
 }
 function describeCreature(sp) {
   if (sp.known < 1) return 'An unknown lifeform.';
-  const f = D.fauna.families.find(x => x.id === sp.family), L = sp.look;
+  const f = D.fauna.families.find(x => x.id === sp.family) || { class: sp.cls || 'furred', move: 'lives here now' }, L = sp.look;
   const limbs = L.limbs === 'legs' ? L.n + ' legs' : L.limbs === 'tentacles' ? L.n + ' tentacles' : L.limbs === 'fins' ? 'fins' : L.limbs === 'wings' ? 'wings' : 'no limbs';
   const ex = (L.extras || []).map(e => ({ shell: 'a shell', plates: 'plating', spikes: 'spikes', sail: 'a back sail', crystals: 'crystal growths', glow: 'glowing spots', antennae: 'antennae', horns: 'horns', frills: 'frills', claws_front: 'big front claws' })[e]).filter(Boolean);
   return `A ${D.fauna.sizeWords[sp.size]} ${D.fauna.classes[f.class]} with ${limbs}${L.eyes ? ', ' + L.eyes + ' eye' + (L.eyes > 1 ? 's' : '') : ''}${ex.length ? ', ' + ex.join(', ') : ''}. It ${f.move}.`;
 }
 function speciesInfo(sp) {
-  const f = D.fauna.families.find(x => x.id === sp.family), out = [describeCreature(sp)];
+  const f = D.fauna.families.find(x => x.id === sp.family) || { diet: 'what it finds', uses: sp.uses || [], class: sp.cls || '' }, out = [describeCreature(sp)];
+  if (sp.introduced) out.push('Brought here by your crew.');
   if (sp.known >= 2) out.push('Diet: ' + f.diet + '. Temper: ' + D.fauna.temperWords[sp.temper] + '. Hardiness ' + sp.hardiness + ' of 5.');
   if (sp.known >= 3) out.push('Good for: ' + f.uses.map(u => D.fauna.useWords[u]).join(', ') + '. Tamability ' + Math.round(sp.tame * 100) + '%. Breeding rate ' + sp.fertility + ' of 5, smarts ' + sp.smarts + ' of 5. Class: ' + f.class + ' (breeds freely with its own family, sometimes with other ' + f.class + ' animals).');
   return out;

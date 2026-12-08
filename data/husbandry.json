@@ -582,5 +582,159 @@
     ]
    }
   ]
+ },
+ "breeding": {
+  "_note": "Selective breeding, crossbreeding, mutation and release. Trait shifts per newborn while a trait is favored; crossbreeding odds by relationship; release outcomes by how well a body class suits a biome.",
+  "traits": {
+   "size": "bigger",
+   "fertility": "breeds faster",
+   "hardiness": "hardier",
+   "temper": "calmer",
+   "yield": "produces more"
+  },
+  "shiftPerBirth": 0.04,
+  "shiftCap": 2,
+  "breederBoost": 1.5,
+  "cross": {
+   "sameFamily": 0.9,
+   "sameClass": 0.15,
+   "perBreederOutput": 0.05,
+   "fertileChance": 0.2,
+   "cost": {
+    "medicine": 4
+   }
+  },
+  "mutate": {
+   "cost": {
+    "exotics": 1
+   },
+   "ep": 30,
+   "tierYield": 0.1,
+   "tierHardy": 1
+  },
+  "release": {
+   "min": 2,
+   "fit": {
+    "temperate": {
+     "furred": 1,
+     "avian": 1,
+     "insectile": 0.9,
+     "reptilian": 0.8,
+     "plantlike": 0.9,
+     "aquatic": 0.6,
+     "shelled": 0.7,
+     "tentacled": 0.5,
+     "floater": 0,
+     "bipedal": 0.8
+    },
+    "spore_jungle": {
+     "furred": 0.7,
+     "avian": 0.8,
+     "insectile": 1,
+     "plantlike": 1,
+     "reptilian": 0.7,
+     "tentacled": 0.6,
+     "aquatic": 0.4,
+     "shelled": 0.6,
+     "floater": 0
+    },
+    "ocean": {
+     "aquatic": 1,
+     "tentacled": 1,
+     "shelled": 0.8,
+     "plantlike": 0.7,
+     "avian": 0.5,
+     "furred": 0.3,
+     "reptilian": 0.4,
+     "insectile": 0.3,
+     "floater": 0
+    },
+    "ice": {
+     "furred": 0.7,
+     "aquatic": 0.8,
+     "shelled": 0.6,
+     "avian": 0.4,
+     "reptilian": 0.2,
+     "insectile": 0.3,
+     "plantlike": 0.4,
+     "tentacled": 0.4,
+     "floater": 0
+    },
+    "iron_desert": {
+     "reptilian": 1,
+     "shelled": 0.8,
+     "insectile": 0.9,
+     "furred": 0.5,
+     "avian": 0.4,
+     "plantlike": 0.3,
+     "aquatic": 0,
+     "tentacled": 0.1,
+     "floater": 0
+    },
+    "lava": {
+     "shelled": 0.7,
+     "reptilian": 0.6,
+     "insectile": 0.5,
+     "furred": 0.1,
+     "avian": 0.1,
+     "plantlike": 0.1,
+     "aquatic": 0,
+     "tentacled": 0,
+     "floater": 0
+    },
+    "acid": {
+     "tentacled": 0.7,
+     "insectile": 0.7,
+     "shelled": 0.6,
+     "plantlike": 0.4,
+     "furred": 0.1,
+     "avian": 0.1,
+     "reptilian": 0.3,
+     "aquatic": 0.3,
+     "floater": 0
+    },
+    "storm": {
+     "avian": 0.7,
+     "insectile": 0.5,
+     "shelled": 0.5,
+     "reptilian": 0.5,
+     "furred": 0.4,
+     "plantlike": 0.3,
+     "aquatic": 0.3,
+     "tentacled": 0.3,
+     "floater": 0.5
+    },
+    "airless": {
+     "plantlike": 0.3,
+     "insectile": 0.3,
+     "shelled": 0.3
+    },
+    "crystal": {
+     "shelled": 0.7,
+     "insectile": 0.6,
+     "plantlike": 0.5,
+     "avian": 0.4,
+     "reptilian": 0.4
+    },
+    "infested": {
+     "insectile": 0.8,
+     "tentacled": 0.8,
+     "plantlike": 0.6,
+     "furred": 0.4,
+     "avian": 0.4,
+     "reptilian": 0.4
+    },
+    "gas_giant": {
+     "floater": 1
+    }
+   },
+   "invasive": 0.85,
+   "settle": 0.45,
+   "hardyBonus": 0.04,
+   "nativeHit": [
+    10,
+    25
+   ]
+  }
  }
 }

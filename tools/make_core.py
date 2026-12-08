@@ -92,7 +92,7 @@ ROOMS = [
  ("lab","Research lab","science",2,2,-3,2,2,{"metals":20,"parts":15},"Research points; scans; tech."),
  ("xeno_lab","Xenobiology lab","science",3,2,-3,2,1,{"metals":30,"parts":20,"crystals":5},"Study captured species: materials, medicine, food."),
  ("husbandry","Husbandry bay","husbandry",3,2,-2,2,1,{"metals":40,"parts":10},"Domesticate and breed species; new meats."),
- ("mutation_lab","Mutation lab","science",2,2,-4,2,4,{"metals":40,"parts":30,"crystals":15,"exotics":5},"Targeted exposure experiments. Controversial."),
+ ("mutation_lab","Mutation lab","science",2,2,-4,2,1,{"metals":40,"parts":30,"crystals":15,"exotics":5},"Targeted exposure experiments. Controversial."),
  ("training_sim","Training sim","education",2,1,-3,1,3,{"metals":20,"parts":20,"crystals":5},"Faster cross-training."),
  ("ai_core","AI core","command",2,2,-5,0,1,{"metals":0},"The AI. Glassform crystals upgrade it."),
  ("lift","Lift","logistics",1,1,-1,0,1,{"metals":10},"Links decks. People pass through it."),
