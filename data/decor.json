@@ -1,0 +1,132 @@
+{
+ "_note": "Decor: things people put in rooms. Every room has decor slots; the captain's quarters has the most. Decor lifts the morale of the people who work in that room (the captain's quarters lifts the captain). Aquariums take two fish from a domesticated aquatic herd. Trophies come from missions and studies. IDs never change.",
+ "slots": {
+  "default": 1,
+  "captains_quarters": 6,
+  "quarters": 2,
+  "lounge": 3,
+  "mess_hall": 3,
+  "commons": 3,
+  "observation": 2,
+  "galley": 2,
+  "arboretum": 2,
+  "rec_deck": 3
+ },
+ "items": [
+  {
+   "id": "plants",
+   "label": "Potted plants",
+   "cost": {
+    "organics": 5
+   },
+   "morale": 1,
+   "about": "Green things in pots. Somebody waters them."
+  },
+  {
+   "id": "rug",
+   "label": "Woven rug",
+   "cost": {
+    "organics": 8
+   },
+   "morale": 1,
+   "about": "Warm underfoot, made from ship fiber."
+  },
+  {
+   "id": "bookshelf",
+   "label": "Bookshelf",
+   "cost": {
+    "metals": 10
+   },
+   "morale": 1,
+   "about": "Printed books from the archive, dog-eared already."
+  },
+  {
+   "id": "art",
+   "label": "Wall art",
+   "cost": {
+    "parts": 4
+   },
+   "morale": 1,
+   "about": "A painting by someone aboard. They won't say who."
+  },
+  {
+   "id": "lamp",
+   "label": "Warm lamp",
+   "cost": {
+    "parts": 3
+   },
+   "morale": 1,
+   "about": "Light that isn't ship-white."
+  },
+  {
+   "id": "window_seat",
+   "label": "Window seat",
+   "cost": {
+    "metals": 8,
+    "organics": 4
+   },
+   "morale": 2,
+   "about": "A cushioned ledge. Best with a window in the room.",
+   "needsWindow": true
+  },
+  {
+   "id": "pet_bed",
+   "label": "Pet bed",
+   "cost": {
+    "organics": 4
+   },
+   "morale": 1,
+   "about": "For a pet. Pets sleep wherever they like anyway."
+  },
+  {
+   "id": "aquarium",
+   "label": "Aquarium",
+   "cost": {
+    "metals": 12,
+    "parts": 4
+   },
+   "morale": 2,
+   "about": "A tank of fish from the pens.",
+   "fish": 2
+  },
+  {
+   "id": "captains_desk",
+   "label": "Captain's desk",
+   "cost": {
+    "metals": 15,
+    "parts": 5
+   },
+   "morale": 2,
+   "about": "Heavy, scarred, handed down captain to captain.",
+   "onlyIn": [
+    "captains_quarters"
+   ]
+  },
+  {
+   "id": "star_chart",
+   "label": "Star chart",
+   "cost": {
+    "parts": 6
+   },
+   "morale": 1,
+   "about": "The cluster as you've charted it, hand-inked.",
+   "onlyIn": [
+    "captains_quarters",
+    "bridge",
+    "observation"
+   ]
+  }
+ ],
+ "caps": {
+  "room": 4,
+  "captain": 8
+ },
+ "trophies": {
+  "investigate_lead": "{lead} from {planet}",
+  "studied": "Preserved {species} specimen",
+  "great_hunt": "{species} skull",
+  "first_landing": "Stone from {planet}",
+  "first_capture": "First {species} collar"
+ },
+ "trophyMorale": 2
+}

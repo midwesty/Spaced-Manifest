@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); return s; }
@@ -648,6 +648,41 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(wh.tame > 0, 'taming makes progress (' + Math.round(wh.tame * 100) + '%)');
   const js = SIM.serialize(); SIM.load(js);
   ok(SIM.S.herds.length === 3 && SIM.S.vault.chicken === 22, 'herds and the vault survive save and load');
+}
+
+// ---- 22. v0.18: decor, the captain's quarters, aquariums, trophies ----
+{
+  const SIM = freshSim(); SIM.newGame(111);
+  SIM.createCaptain({ first: 'Deco', last: 'Test', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
+  SIM.S.res.metals = 5000; SIM.S.res.parts = 1500; SIM.S.res.organics = 200; SIM.S.res.medicine = 50; SIM.S.res.food = 2000;
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const free = t => { for (let y = 11; y <= 13; y++) for (let x = 6; x <= 25; x++) if (!SIM.canBuild(t, x, y, {})) return [x, y]; return null; };
+  let sp = free('captains_quarters');
+  ok(sp && SIM.build('captains_quarters', sp[0], sp[1], {}) === '', "the captain's quarters");
+  ok(SIM.canBuild('captains_quarters', 6, 6, {}).length > 0, "only one captain's quarters");
+  sp = free('husbandry'); SIM.build('husbandry', sp[0], sp[1], {});
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const cq = SIM.S.rooms.find(r => r.type === 'captains_quarters'), gal = SIM.S.rooms.find(r => r.type === 'galley');
+  ok(SIM.decorSlots(cq) === 6 && SIM.decorSlots(gal) >= 2, "the captain's quarters has more decor slots");
+  const cap = SIM.S.people[SIM.S.captain], m0 = SIM.decorMorale(cap);
+  ok(m0 > 0, "having quarters at all lifts the captain");
+  ok(SIM.addDecor(cq.uid, 'captains_desk') === '' && SIM.addDecor(cq.uid, 'plants') === '', 'decor goes in');
+  ok(SIM.canDecor(gal.uid, 'captains_desk').length > 0, "the captain's desk only goes in the captain's quarters");
+  ok(SIM.decorMorale(cap) > m0, 'decor lifts the captain');
+  ok(SIM.canDecor(cq.uid, 'aquarium').length > 0, 'an aquarium needs tame fish');
+  SIM.thaw('goldfish'); SIM.thaw('goldfish');
+  ok(SIM.addDecor(cq.uid, 'aquarium') === '' && cq.decor.some(e => e.fish && e.fish.label === 'Goldfish'), 'a goldfish aquarium in the quarters');
+  const gf = SIM.S.herds.find(h => h.sp === 'goldfish');
+  const before = gf.count; ok(SIM.removeDecor(cq.uid, cq.decor.findIndex(e => e.fish)) === '' && gf.count === before + 2, 'taking the tank down returns the fish');
+  // trophies from study
+  const pl = SIM.S.map.systems[0].planets.find(p => p.biome === 'ice'); pl.scan = 2;
+  const s0 = SIM.faunaOf(pl)[0]; s0.known = 2; s0.study = 999; SIM.S.studyFocus = s0.id;
+  const sci = SIM.working().find(p => p.state === 'active'); SIM.assign(sci.id, 'dissect_specimen'); SIM.advance(SIM.DAY);
+  ok(SIM.S.trophies.some(t => /Preserved/.test(t.label)), 'a finished study leaves a trophy');
+  const t = SIM.S.trophies[0];
+  ok(SIM.addDecor(cq.uid, t.id) === '' && SIM.canDecor(gal.uid, t.id).length > 0, 'trophies go on display, one place at a time');
+  const js = SIM.serialize(); SIM.load(js);
+  ok(SIM.S.rooms.find(r => r.type === 'captains_quarters').decor.length >= 3, 'decor survives save and load');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

@@ -1,0 +1,44 @@
+# What to test (kept up to date with each version)
+
+Plain-language list of everything built since Mat last tested (v0.5). Tick as you go; tell Claude anything that feels off.
+Tip: Menu → admin tools can add resources or skip time if something takes too long to reach.
+
+## Building the ship (v0.6, v0.11, v0.7)
+- [ ] Place a lift on the main deck: stops appear on the other decks once those spots are repaired. Orange "Lift stop waiting" rings on sealed decks.
+- [ ] Open a room → Move: it moves with its crew; costs a quarter of its price. Repaint changes its finish.
+- [ ] Undo (button above the build panel) reverses ship edits made the same day.
+- [ ] Room → Upgrades: Mk II then Mk III. The room keeps working while upgrading.
+- [ ] Overlay buttons above the deck: Access, Condition, Staffing, Power, Heat, Upgrades. Labels and the room list spell out values.
+- [ ] Windows tool: tap a room's edge, pick a wall, Add window. Facing space it also shows on the exterior.
+
+## Exterior (v0.7–v0.9)
+- [ ] Exterior button beside the decks: the hull matches your decks; drag to turn.
+- [ ] Ship stats and Heat read sensibly. A second reactor makes the ship run hot.
+- [ ] Parts mode: mount engines (stern only), fins, armor, dishes, turrets… Tap the hull or use Find a spot. Stats change.
+- [ ] Grow the hull over a mounted part: it slides outward or gets stowed (free to remount). The Hull tool warns first.
+- [ ] Paint mode: hull and trim colors; rename the ship.
+- [ ] Through the hull: docking bay, gunner pod, drone bay. Tapping the outside piece opens the room panel. Gunner pods: crew vs drones vs idle.
+
+## Fleet (v0.10)
+- [ ] Ship → Fleet: build a Courier shuttle (needs a docking bay or hangar). Refit grid: swap modules, rename.
+- [ ] Salvage (Space → Missions) picks a craft; speed, cargo and armor change the run.
+
+## Space (v0.12–v0.13)
+- [ ] Space → Star map: tap stars, see sensor range, Set course, watch the crossing.
+- [ ] The opening goal: docking bay + shuttle → orbital scan Amber → gas skimming for fuel → cross to the next star.
+- [ ] Survey landing and scouting party on scanned worlds; mining, ice harvest.
+- [ ] A mission that stops for a decision ("!" on the Space tab): it waits until you answer.
+- [ ] Leads appear and can be investigated.
+
+## People (v0.14–v0.15)
+- [ ] Landing missions warn about exposure; sealed suits cut it.
+- [ ] Body changes appear in the log, on the person panel (full-body picture), on portraits and on the 3D crew.
+- [ ] A med bay can reverse a tier 1 change.
+
+## Life (v0.16–v0.18)
+- [ ] Surveys reveal species; Space → Codex shows them with pictures and words.
+- [ ] Build a xenobiology lab; Capture brings live animals; Study (people on "Studying a specimen") completes.
+- [ ] Hunting brings food; overhunting thins a species (CAM warns).
+- [ ] Crew → Animals: thaw chickens or dogs (needs a husbandry bay); herds breed with care; wild species tame over time.
+- [ ] Adopt a pet; see its stories in the log.
+- [ ] Captain's quarters: add decor, an aquarium (needs tame fish), trophies from missions and studies. Animals and fish show on the deck.

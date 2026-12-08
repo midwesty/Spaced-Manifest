@@ -729,5 +729,20 @@
    "parts": 20
   },
   "notes": "Frozen embryos and DNA of every Earth animal the ship carries. Irreplaceable."
+ },
+ {
+  "id": "captains_quarters",
+  "label": "Captain's quarters",
+  "dept": "command",
+  "w": 2,
+  "h": 2,
+  "power": -1,
+  "staff": 0,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 30,
+   "parts": 10
+  },
+  "notes": "The captain's own room: more space for decor, aquariums and trophies. Passes down the captain line. One per ship."
  }
 ]

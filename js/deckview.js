@@ -79,7 +79,7 @@ function create(container, opts) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); scene.add(new T.Points(g, new T.PointsMaterial({ color: 0xf4ead2, size: 1.4, sizeAttenuation: false }))); }
   const cam = new T.PerspectiveCamera(38, 1, 0.5, 1500);
   const C = { tx: 4, tz: 0, yaw: Math.PI * 0.12, yawGoal: Math.PI * 0.12, dist: 46 };
-  let S = null, D = null, SIM = null, DI = 0, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], alive = true, raf = 0;
+  let S = null, D = null, SIM = null, DI = 0, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], crit = [], ctime = 0, alive = true, raf = 0;
   scene.add(deck); scene.add(ghost);
   let W = 32, H = 20; const wx = x => (x + 0.5) * CELL - W * CELL / 2, wz = y => (y + 0.5) * CELL - H * CELL / 2;
   function size() { const host = cv.parentElement || container; const w = host.clientWidth || 360, h = Math.round(Math.min(Math.max(innerHeight * 0.5, 300), 600)); R.setSize(w, h, false); cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
@@ -156,13 +156,27 @@ function create(container, opts) {
   }
   /* crew: each active person walks to their duty room; idle people go to quarters; reviving people lie in the cryo bay */
   function buildWalkers() {
-    walkers.forEach(w => scene.remove(w.f)); walkers = [];
+    walkers.forEach(w => scene.remove(w.f)); walkers = []; crit.forEach(c => scene.remove(c.m)); crit = [];
     const dk = S.decks[DI], owner = new Map();
     for (const r of S.rooms) if ((r.deck || 0) === DI) for (const [x, y] of r.cells) owner.set(y * W + x, r);
     const passable = i => { if (dk.corr[i]) return true; const r = owner.get(i); return r && r.built && D.ship.modules[r.type].walkthrough; };
     const home = S.rooms.find(r => r.type === 'quarters' && r.built && SIM.isLinked(r)) || S.rooms.find(r => r.type === 'cryo_bay');
     const cryo = S.rooms.find(r => r.type === 'cryo_bay');
     let k = 0;
+    // animals: herds wander their pens, held specimens sit in the xeno lab, fish swim in aquariums
+    const critters = [];
+    const placeIn = (rooms, list, max) => { let k2 = 0; for (const it of list) for (let n = 0; n < Math.min(it.n, max); n++) { const r = rooms[k2++ % rooms.length]; if (!r) return; const c = r.cells[(k2 * 7 + n) % r.cells.length]; const m = root.V3D.creature(it.look, it.hues, it.size); m.scale.multiplyScalar(1.6); m.position.set(wx(c[0]) + ((n % 3) - 1) * 0.35, 0.02, wz(c[1]) + (n % 2 ? 0.3 : -0.3)); m.rotation.y = (k2 * 1.7 + n) % 6.28; scene.add(m); critters.push({ m, c, ph: k2 + n, r }); } };
+    if (root.V3D && root.V3D.creature) {
+      const pens = S.rooms.filter(r => r.type === 'husbandry' && r.built && (r.deck || 0) === DI);
+      if (pens.length && S.herds) placeIn(pens, S.herds.filter(h => h.count).map(h => { const d = SIM.herdDef(h); return { look: d.look, hues: d.hues, size: d.size, n: h.count }; }), 4);
+      const labs = S.rooms.filter(r => r.type === 'xeno_lab' && r.built && (r.deck || 0) === DI);
+      if (labs.length) placeIn(labs, SIM.allKnownSpecies().filter(x => x.held).map(x => ({ look: x.look, hues: x.hues, size: x.size, n: x.held })), 2);
+      for (const r of S.rooms) if ((r.deck || 0) === DI && (r.decor || []).some(e => e.fish)) {
+        const c = r.cells[r.cells.length - 1], tank = add(deck, BOX, new T.MeshBasicMaterial({ color: 0x4fa8d8, transparent: true, opacity: 0.55 }), wx(c[0]) + 0.3, 0.55, wz(c[1]) + 0.3); tank.scale.set(0.9, 0.6, 0.5);
+        const fish = r.decor.find(e => e.fish).fish, d = SIM.herdDef(fish), f2 = root.V3D.creature(d.look, d.hues, 1); f2.scale.multiplyScalar(0.5); f2.position.set(wx(c[0]) + 0.3, 0.42, wz(c[1]) + 0.3); scene.add(f2); critters.push({ m: f2, c, ph: 3, swim: true, x0: wx(c[0]) + 0.3 });
+      }
+    }
+    crit = critters;
     for (const id of S.order) {
       const p = S.people[id]; if (!['active', 'reviving'].includes(p.state)) continue;
       const du = p.duty && D.duty[p.duty];
@@ -191,6 +205,8 @@ function create(container, opts) {
     return p.slice(0, 24);
   }
   function step(dt) {
+    ctime += dt;
+    for (const c of crit) { if (c.swim) { c.m.position.x = c.x0 + Math.sin(ctime * 0.8 + c.ph) * 0.25; c.m.rotation.y = Math.cos(ctime * 0.8 + c.ph) > 0 ? 0 : Math.PI; } else { c.m.rotation.y += Math.sin(ctime * 0.3 + c.ph) * dt * 0.6; c.m.position.y = 0.02 + Math.abs(Math.sin(ctime * 2 + c.ph)) * 0.02; } }
     for (const w of walkers) {
       if (w.still) continue;
       const ax = wx(w.at % W), az = wz((w.at / W) | 0);
@@ -256,7 +272,7 @@ function create(container, opts) {
     attach(el) { el.appendChild(cv); size(); },
     update(state, data, sim, g, di) {
       S = state; D = data; SIM = sim; DI = Math.min(di || 0, S.decks.length - 1);
-      const OVk = opts.overlay && opts.overlay(), s = JSON.stringify([DI, OVk, OVk ? S.rooms.filter(r => (r.deck || 0) === DI).map(r => (overlayInfo(OVk, r, S, D, SIM) || {}).text).join('|') : '', S.rooms.map(r => (r.mk || 1) + (r.up ? 'u' : '')).join(''), (S.parts || []).filter(p => p.room).map(p => p.id + p.face + p.x + ',' + p.y).join(''), S.rooms.map(r => r.sealedIn ? 1 : 0).join(''), S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || '') + SIM.mutations(S.people[id]).map(x => x.zone + x.m.type + x.m.tier).join(''))]);
+      const OVk = opts.overlay && opts.overlay(), s = JSON.stringify([DI, OVk, (S.herds || []).map(h => h.sp + h.count).join(''), S.rooms.map(r => (r.decor || []).length).join(''), S.fauna ? SIM.heldTotal() : 0, OVk ? S.rooms.filter(r => (r.deck || 0) === DI).map(r => (overlayInfo(OVk, r, S, D, SIM) || {}).text).join('|') : '', S.rooms.map(r => (r.mk || 1) + (r.up ? 'u' : '')).join(''), (S.parts || []).filter(p => p.room).map(p => p.id + p.face + p.x + ',' + p.y).join(''), S.rooms.map(r => r.sealedIn ? 1 : 0).join(''), S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || '') + SIM.mutations(S.people[id]).map(x => x.zone + x.m.type + x.m.tier).join(''))]);
       if (s !== sig) { sig = s; rebuild(); }
       drawGhost(g); size();
     },

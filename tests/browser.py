@@ -184,6 +184,17 @@ def steps(pg, name):
     no_overflow(pg, name, 'animals')
     pg.screenshot(path=f'{SHOTS}/{name}_5f_animals.png', full_page=True)
     pg.click('[data-csub="people"]')
+    # captain's quarters with decor; pens on the deck show animals
+    pg.evaluate("let sp=null; for (let y=11;y<=13&&!sp;y++) for (let x=6;x<=25&&!sp;x++) if (!SIM.canBuild('captains_quarters',x,y,{})) sp=[x,y]; if (sp) { SIM.build('captains_quarters',sp[0],sp[1],{}); SIM.S.rooms.forEach(r=>{r.built=true}); SIM.relink(); SIM.S.res.organics = 50; }")
+    cq = pg.evaluate("(SIM.S.rooms.find(r => r.type === 'captains_quarters') || {}).uid")
+    if cq:
+        pg.click('[data-tab="ship"]'); pg.click('[data-dk="0"]'); pg.click(f'[data-room="{cq}"]'); pg.wait_for_selector('#rdecgo')
+        pg.select_option('#rdecadd', index=0); pg.click('#rdecgo')
+        if pg.evaluate(f"(SIM.S.rooms.find(r => r.uid === {cq}).decor || []).length") != 1: errors.append(f'{name}: adding decor failed')
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(500)
+        if pg.evaluate('V3D.ok'): pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_5g_pens.png')
+    else: errors.append(f'{name}: no room for the captain\'s quarters in the test')
+    pg.click('[data-tab="crew"]')
     # the codex: reveal the home worlds' life and look
     pg.evaluate("for (const p of SIM.S.map.systems[0].planets.slice(2)) { p.scan = 2; SIM.faunaOf(p).forEach((x, i) => { x.known = 1 + (i % 3); }); }")
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="codex"]'); pg.wait_for_timeout(200)

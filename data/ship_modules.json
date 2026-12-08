@@ -1200,6 +1200,35 @@
      ]
     }
    ]
+  },
+  "captains_quarters": {
+   "base": 4,
+   "walkthrough": false,
+   "variants": [
+    {
+     "id": "standard",
+     "label": "Standard",
+     "mask": [
+      "##",
+      "##"
+     ]
+    },
+    {
+     "id": "notched",
+     "label": "Notched (L)",
+     "mask": [
+      "##",
+      "#."
+     ]
+    },
+    {
+     "id": "long",
+     "label": "Long",
+     "mask": [
+      "####"
+     ]
+    }
+   ]
   }
  },
  "hullPieces": [

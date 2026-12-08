@@ -100,6 +100,7 @@ ROOMS = [
  ("gun_pod","Gunner pod","security",1,1,-1,1,1,{"metals":30,"parts":15},"A crewed gun turret on the hull, reached through a hatch here. Drones can run it at half strength if no one is assigned. Needs an outside wall."),
  ("drone_bay","Drone bay","security",2,2,-3,1,1,{"metals":40,"parts":30},"CAM's drones launch from racks on the hull: they run unmanned gunner pods at half strength and patrol for damage. Needs an outside wall."),
  ("seed_vault","Seed vault","husbandry",2,1,-1,0,1,{"metals":40,"parts":20},"Frozen embryos and DNA of every Earth animal the ship carries. Irreplaceable."),
+ ("captains_quarters","Captain's quarters","command",2,2,-1,0,1,{"metals":30,"parts":10},"The captain's own room: more space for decor, aquariums and trophies. Passes down the captain line. One per ship."),
 ]
 
 RESOURCES = [

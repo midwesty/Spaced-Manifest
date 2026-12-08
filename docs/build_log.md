@@ -12,6 +12,15 @@
 
 
 
+
+## v0.18.0 — decor, the captain's quarters, aquariums, trophies, 3D animals (Dec 7, 2026)
+- **Decor** (data/decor.json): every room has decor slots (1 by default, more in social rooms and bigger rooms). Items: plants, rug, bookshelf, wall art, warm lamp, window seat (needs a window to space), pet bed, aquarium, the captain's desk and a star chart. Decor lifts the morale of whoever works in that room. Add and remove from the room panel; undo works.
+- **Captain's quarters** (new room, one per ship): 6 decor slots, its own morale for the captain, and it passes down the captain line.
+- **Aquariums** take two tame fish from the pens (thawed goldfish or tilapia, or a tamed alien swimmer); taking the tank down returns them. The fish swim in a tank on the deck.
+- **Trophies** come from your story: stone from a world's first landing, finds from investigated leads, the first collar of a captured species, a skull from a great hunt, a preserved specimen after a study. Put them on display in any decor slot.
+- **3D animals** built from the same body plans as the Codex pictures: herds wander their husbandry pens, held specimens sit in the xeno lab, fish swim in aquariums. Still with reduced motion.
+- **docs/test_checklist.md**: everything to test since v0.5, kept current.
+
 ## v0.17.0 — the seed vault, herds and pets (Dec 7, 2026)
 - **Seed vault** (new room, part of the starting ship beside the galley; older saves get one too): frozen embryos of 19 Earth animals (data/husbandry.json): chickens, ducks, goats, sheep, pigs, cattle, horses, donkeys, rabbits, dogs, cats, ferrets, canaries, tortoises, tilapia, goldfish, honeybees, lab mice and fruit flies. Finite and precious: when a kind runs out, it's gone (until cloning).
 - **Husbandry bay** is now available from the start (cost changed to metals and parts so you can build it). Each holds 12 space; animals take space by size.

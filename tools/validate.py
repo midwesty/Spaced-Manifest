@@ -224,6 +224,14 @@ for pz in hb['pets']['personalities']:
     for t in pz['stories']:
         if '{pet}' not in t: err.append(f"husbandry: a {pz['id']} story never names the pet")
 
+# decor
+dc = J('decor.json')
+for k in dc['slots']:
+    if k != 'default' and k not in room_ids: err.append(f'decor: slots for unknown room {k}')
+for it in dc['items']:
+    for r in it.get('onlyIn', []):
+        if r not in room_ids: err.append(f"decor: {it['id']} only fits unknown room {r}")
+
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)

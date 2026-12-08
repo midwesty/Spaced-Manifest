@@ -603,5 +603,33 @@ function person(look, muts, ML) {
   return g;
 }
 
-root.V3D = { ok, shipView, exterior, hullView, person };
+/* ---------- creatures in 3D, from the same body plan as the Codex pictures ---------- */
+function creature(look, hues, size) {
+  look = look || {}; const g = new T.Group(), hx = c => parseInt(String(c || '#888888').slice(1), 16);
+  const c1 = toon(hx(hues && hues[0])), c2 = toon(hx(hues && hues[1])), sc = 0.35 + (size || 2) * 0.12, ex = look.extras || [];
+  const dims = { round: [0.5, 0.4, 0.45], long: [0.75, 0.32, 0.36], flat: [0.6, 0.2, 0.5], tall: [0.35, 0.6, 0.35], blob: [0.5, 0.42, 0.5], serpent: [0.9, 0.18, 0.2] }[look.body] || [0.5, 0.4, 0.45];
+  const [bx, by, bz] = dims, legH = look.limbs === 'legs' ? 0.28 : look.limbs === 'wings' || look.limbs === 'fins' ? 0.4 : 0.05, cy = legH + by / 2;
+  const body = add(g, new T.SphereGeometry(0.5, 12, 9), c1, [0, cy, 0], null, 1.08); body.scale.set(bx * 2, by * 2, bz * 2);
+  if (look.limbs === 'legs' && look.n) { const per = Math.ceil(look.n / 2); for (let i = 0; i < look.n; i++) { const side = i % 2 ? 1 : -1, k = Math.floor(i / 2), x = per > 1 ? -bx * 0.7 + k * (bx * 1.4 / (per - 1)) : 0; add(g, new T.CylinderGeometry(0.04, 0.035, legH + 0.05, 5), c1, [x, legH / 2, side * bz * 0.6], null, 1.15); } }
+  if (look.limbs === 'tentacles') for (let i = 0; i < Math.max(3, look.n); i++) { const a = i / Math.max(3, look.n) * Math.PI * 2; for (let j = 0; j < 3; j++) add(g, new T.SphereGeometry(0.05 - j * 0.01, 5, 4), c1, [Math.cos(a) * (bx * 0.6 + j * 0.06), Math.max(0.03, cy - by / 2 - j * 0.08), Math.sin(a) * (bz * 0.6 + j * 0.06)], null, 0); }
+  if (look.limbs === 'fins') { add(g, new T.ConeGeometry(0.16, 0.3, 3), c2, [-bx - 0.1, cy, 0], [0, 0, Math.PI / 2], 1.1); [-1, 1].forEach(sd => add(g, new T.ConeGeometry(0.08, 0.22, 3), c2, [0, cy - 0.05, sd * (bz + 0.05)], [sd * 1.3, 0, 0], 0)); }
+  if (look.limbs === 'wings') [-1, 1].forEach(sd => { const w = add(g, box(0.5, 0.03, 0.5), c2, [-0.05, cy + by * 0.4, sd * (bz + 0.22)], [sd * 0.4, 0, 0], 1.1); });
+  if (ex.includes('shell')) { const sh = add(g, new T.SphereGeometry(0.5, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), c2, [0, cy + by * 0.1, 0], null, 1.06); sh.scale.set(bx * 2.1, by * 2, bz * 2.1); }
+  if (ex.includes('spikes')) for (let i = 0; i < 4; i++) add(g, new T.ConeGeometry(0.04, 0.16, 4), c2, [-bx * 0.5 + i * bx * 0.33, cy + by, 0], null, 0);
+  if (ex.includes('sail')) add(g, new T.ConeGeometry(0.25, 0.35, 3), c2, [0, cy + by + 0.12, 0], [Math.PI / 2, 0, 0], 1.1).scale.set(1, 0.15, 1);
+  if (ex.includes('crystals')) [-0.12, 0, 0.12].forEach((x, i) => add(g, new T.OctahedronGeometry(0.07 + i * 0.02), c2, [x, cy + by + 0.05, 0], null, 1.1));
+  if (ex.includes('glow')) [[-0.1, 0.1], [0.12, -0.05]].forEach(([x, z]) => add(g, new T.SphereGeometry(0.04, 5, 4), glow(hx(hues && hues[1])), [x, cy + by * 0.7, z + bz * 0.6], null, 0));
+  // head
+  const hasHead = !['blob', 'flat', 'serpent'].includes(look.body), hp = [bx + (hasHead ? 0.12 : 0), cy + (hasHead ? by * 0.35 : 0), 0];
+  if (hasHead) add(g, new T.SphereGeometry(Math.max(0.12, by * 0.45), 10, 8), c1, hp, null, 1.1);
+  for (let i = 0; i < Math.min(look.eyes || 0, 6); i++) add(g, new T.SphereGeometry(0.025, 5, 4), ex.includes('glow') ? glow(hx(hues && hues[1])) : toon(0x06070a), [hp[0] + 0.1, hp[1] + 0.04 + Math.floor(i / 2) * 0.05, (i % 2 ? 1 : -1) * 0.06], null, 0);
+  if (ex.includes('horns')) [-1, 1].forEach(sd => add(g, new T.ConeGeometry(0.03, 0.18, 5), c2, [hp[0], hp[1] + 0.15, sd * 0.07], [0, 0, -0.4], 0));
+  if (ex.includes('antennae')) [-1, 1].forEach(sd => add(g, new T.CylinderGeometry(0.01, 0.01, 0.22, 4), c2, [hp[0] + 0.03, hp[1] + 0.16, sd * 0.05], [sd * 0.3, 0, -0.3], 0));
+  if (ex.includes('frills')) [-1, 1].forEach(sd => add(g, new T.ConeGeometry(0.07, 0.16, 3), c2, [hp[0] - 0.08, hp[1], sd * 0.12], [sd * 1.2, 0, 0], 0));
+  if (ex.includes('claws_front')) [-1, 1].forEach(sd => add(g, new T.ConeGeometry(0.04, 0.16, 4), c2, [bx + 0.15, cy - by * 0.4, sd * 0.15], [0, 0, -1.4], 0));
+  g.scale.setScalar(sc);
+  return g;
+}
+
+root.V3D = { ok, shipView, exterior, hullView, person, creature };
 })(window);
