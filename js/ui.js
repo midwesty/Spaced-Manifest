@@ -7,6 +7,7 @@ const app = $('#app'), live = $('#live');
 const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
+window.UI_DEBUG = UI;   // read-only peek for the test harness
 let D, S;
 
 /* ---------- boot ---------- */

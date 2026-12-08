@@ -16,6 +16,9 @@
 
 
 
+## v0.22.1 — exterior touch fix (Dec 8, 2026)
+- Mat couldn't pinch, zoom or drag the exterior view on his phone. The page was grabbing vertical drags as scrolling, and there was no pinch at all. Now: one finger turns and tilts the ship, two fingers pinch to zoom and drag to pan, a tap still picks a spot, and the page stays put while you touch the ship. The Home button resets the view. The browser test now does a real touch drag and pinch on the phone size.
+
 ## v0.22.0 — alien crew (Dec 8, 2026)
 - **Volunteers:** once a people is warm toward us (attitude 15+) and we can really talk, one of them asks to join about once a month (Space → Peoples). The offer waits 10 days. Bring them aboard in their system: a ready craft carries them up (the Poignant come by ship), and they need a bunk. Up to 4 per people.
 - **Their own bodies and needs** (data/peoples.json → crew): the Thallin drink water instead of eating and breathe out air; the Cindrak grind metal into their food; the Lumari need water and organics; the Poignant eat like us. Each people's skills and stats lean their own way.

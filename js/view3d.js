@@ -511,12 +511,21 @@ function hullView(container, SIM, opts) {
     const x = Math.floor(p.x / C - n.x * 0.01), y = Math.floor(p.z / C - n.z * 0.01), L = Math.floor(p.y / DH - n.y * 0.01), d = levels[L];
     if (d === undefined) return; opts.onTap({ deck: d, x, y, face });
   }
-  let downAt = null;
-  cv.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
-  cv.addEventListener('pointerup', e => { if (downAt && Math.abs(e.clientX - downAt[0]) + Math.abs(e.clientY - downAt[1]) < 8) pick(e); downAt = null; });
-  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw, pitch }; touched = performance.now(); });
-  cv.addEventListener('pointermove', e => { if (!drag) return; cv.style.touchAction = 'none'; yaw = drag.yaw - (e.clientX - drag.x) * 0.008; pitch = Math.max(-1.2, Math.min(1.3, drag.pitch + (e.clientY - drag.y) * 0.006)); touched = performance.now(); });
-  const up = () => { drag = null; cv.style.touchAction = 'pan-y'; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  // touch and mouse: one finger turns, two fingers pinch to zoom and drag to pan, a tap picks; the page never scrolls under the ship
+  cv.style.touchAction = 'none';
+  const ptrs = new Map(); let pinch = null, tapAt = null, panX = 0, panY = 0;
+  const two = () => { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; };
+  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} ptrs.set(e.pointerId, [e.clientX, e.clientY]); touched = performance.now();
+    if (ptrs.size === 2) { const g = two(); pinch = { d: g.d, mx: g.mx, my: g.my, dist, panX, panY }; drag = null; tapAt = null; }
+    else if (ptrs.size === 1) { drag = { x: e.clientX, y: e.clientY, yaw, pitch }; tapAt = [e.clientX, e.clientY]; } });
+  cv.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]); touched = performance.now();
+    if (pinch && ptrs.size === 2) { const g = two(), k = base * dist / 500; dist = Math.max(0.4, Math.min(2.2, pinch.dist * pinch.d / Math.max(20, g.d)));
+      panX = pinch.panX - (g.mx - pinch.mx) * k; panY = pinch.panY + (g.my - pinch.my) * k; return; }
+    if (!drag) return; yaw = drag.yaw - (e.clientX - drag.x) * 0.008; pitch = Math.max(-1.2, Math.min(1.3, drag.pitch + (e.clientY - drag.y) * 0.006)); });
+  const up = e => { const was = ptrs.size; ptrs.delete(e.pointerId);
+    if (e.type === 'pointerup' && was === 1 && tapAt && Math.abs(e.clientX - tapAt[0]) + Math.abs(e.clientY - tapAt[1]) < 8) pick(e);
+    if (ptrs.size < 2) pinch = null; if (ptrs.size === 1) { const [q] = [...ptrs.values()]; drag = { x: q[0], y: q[1], yaw, pitch }; } else drag = null; tapAt = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(0.4, Math.min(2.2, dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
   function frame() {
     const [w, h] = size(); if (w !== lastW) { lastW = w; cam.aspect = w / h; cam.updateProjectionMatrix(); }
@@ -534,7 +543,7 @@ function hullView(container, SIM, opts) {
       else if (a.kind === 'sweep') { a.head.rotation.y = still ? 0 : Math.sin(t * 0.4 + a.phase) * 1.2; }
       else if (a.kind === 'drone') { if (still) { a.dr.position.set(-0.3 + a.i * 0.3, 0.3, 0); } else { const w = t * 0.5 + a.phase; a.dr.position.set(Math.cos(w) * (2 + a.i), 1.2 + Math.sin(w * 1.7) * 0.6, Math.sin(w) * (2 + a.i)); a.dr.rotation.y = w; } }
     }
-    const R = base * dist; cam.position.set(Math.sin(yaw) * Math.cos(pitch) * R, Math.sin(pitch) * R, Math.cos(yaw) * Math.cos(pitch) * R); cam.lookAt(0, 0, 0);
+    const R = base * dist, px = Math.cos(yaw) * panX, pz = -Math.sin(yaw) * panX; cam.position.set(px + Math.sin(yaw) * Math.cos(pitch) * R, panY + Math.sin(pitch) * R, pz + Math.cos(yaw) * Math.cos(pitch) * R); cam.lookAt(px, panY, pz);
     r.render(scene, cam);
   }
   function loop() { if (!alive) return; raf = requestAnimationFrame(loop); if (!cv.isConnected || document.hidden) return; frame(); }
@@ -543,7 +552,7 @@ function hullView(container, SIM, opts) {
     canvas: cv,
     attach(host) { host.insertBefore(cv, host.firstChild); },
     update(S, D, ghost) { const k = JSON.stringify([S.decks.map(d => [d.level, d.hull.join('')]), (S.windows || []).map(w => [w.x, w.y, w.side, w.deck]), (S.parts || []).map(p => [p.id, p.part, p.deck, p.x, p.y, p.face]), S.paint, S.shipName, (S.fleet || []).map(c => [c.id, c.built, c.status, c.berth])]); if (k !== key) { key = k; build(S, D); } setGhost(S, ghost); },
-    turn(dir) { yaw += dir * 0.5; touched = performance.now(); }, zoom(f) { dist = Math.max(0.4, Math.min(2.2, dist * f)); }, home() { yaw = 0.7; pitch = 0.45; dist = 1; },
+    get camera() { return { yaw, pitch, dist, panX, panY }; }, turn(dir) { yaw += dir * 0.5; touched = performance.now(); }, zoom(f) { dist = Math.max(0.4, Math.min(2.2, dist * f)); }, home() { yaw = 0.7; pitch = 0.45; dist = 1; panX = 0; panY = 0; },
     dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); cv.remove(); }
   };
 }

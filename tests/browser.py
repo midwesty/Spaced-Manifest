@@ -109,6 +109,20 @@ def steps(pg, name):
     if 'Thrust' not in pg.inner_text('#xpanel'): errors.append(f'{name}: stats missing after parts')
     pg.wait_for_timeout(600)
     if pg.evaluate('V3D.ok'): pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_3f_exterior.png')
+    if name == 'phone' and pg.evaluate('V3D.ok'):   # real touch: a vertical drag must turn the ship, not scroll the page; a pinch must zoom
+        cdp = pg.context.new_cdp_session(pg); bx = pg.locator('#deckhost canvas').first.bounding_box(); cx, cy = bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2
+        T = lambda kind, pts: cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, (x, y) in enumerate(pts)]})
+        y0 = pg.evaluate('scrollY'); T('touchStart', [(cx, cy)])
+        for k in range(1, 8): T('touchMove', [(cx, cy - k * 12)])
+        T('touchEnd', []); pg.wait_for_timeout(100)
+        if pg.evaluate('scrollY') != y0: errors.append(f'{name}: dragging the exterior scrolled the page')
+        if abs(pg.evaluate('UI_DEBUG.hull.camera.pitch') - 0.45) < 0.05: errors.append(f'{name}: dragging up did not tilt the ship')
+        before = pg.evaluate('UI_DEBUG.hull.camera.dist'); p0 = pg.evaluate('UI_DEBUG.hull.camera.pitch')
+        T('touchStart', [(cx - 30, cy), (cx + 30, cy)])
+        for k in range(1, 8): T('touchMove', [(cx - 30 - k * 12, cy), (cx + 30 + k * 12, cy)])
+        T('touchEnd', []); pg.wait_for_timeout(200)
+        if pg.evaluate('UI_DEBUG.hull.camera.dist') >= before: errors.append(f'{name}: pinching the exterior did not zoom in')
+        pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_3f2_pinched.png')
     pg.click('#bundo')
     if pg.evaluate("SIM.S.paint.trim") == 'hazard': errors.append(f'{name}: undo did not reverse the paint')
     # through-hull: a gunner pod, a docking bay and a drone bay from outside
