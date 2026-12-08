@@ -16,6 +16,15 @@
 
 
 
+## v0.26.0 — managers (Dec 8, 2026)
+- **Two new duties: personnel officer** (bridge, leadership) **and cryo officer** (cryo bay, cryo tech). Crew → Staffing → Managers appoints them, sets policies and shows their recent changes.
+- **Personnel officer:** fills and rebalances stations every day. Policies: best fit, fill empty places, keep people where they are, happiness first (only trained jobs). The department priority list is reorderable. Better leadership means more changes a day.
+- **Cryo officer:** wakes sleepers every day. Policies: CAM's picks, failing pods first, fill skill gaps, one department. Limits: bunks to keep free, and stop below a set food or medicine level.
+- **Locks:** anyone the captain assigns by hand is 🔒 locked, and managers never move them. Lock or unlock anyone from their panel.
+- **Managers are people:** their moves go in the log, they gain experience, and CAM speaks up if the personnel post empties.
+- **Volunteering** (switch: volunteer): with no personnel officer, people without a job sometimes take one they're trained for, the way Humanaquarium people find work.
+- Data: data/managers.json.
+
 ## v0.25.0 — crew management (Dec 8, 2026)
 - **Duty picker grid:** "Choose a duty…" on a person's panel opens tiles grouped by department.
   - Each tile shows fit as a color (red to amber to green) plus a symbol and number (▲ good, ● okay, ▼ poor).

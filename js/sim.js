@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.25.0';
+const VERSION = '0.26.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -21,7 +21,7 @@ const r1 = v => Math.round(v * 10) / 10;
 
 function setData(d) {
   D = d;
-  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
+  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
   D.through = {};
   for (const t in d.hullParts.throughHull) { if (t[0] === '_') continue; const th = d.hullParts.throughHull[t]; D.through[t] = th; D.part[th.id] = { id: th.id, label: th.label, shape: th.shape, faces: [], cost: {}, mass: 0, drag: 1, power: 0, stats: {}, note: 'Part of the ' + D.room[t].label + '. It moves with the room.', through: t }; }
   D.craft = d.craft; D.ccls = idx(d.craft.classes); D.cmod = idx(d.craft.modules); D.ctpl = idx(d.craft.templates);
@@ -44,7 +44,7 @@ function newGame(seed) {
     power: { gen: 0, use: 0, short: false }, battery: 0, batteryCap: 0,
     trust: D.config.aiTrust.start, rooms: [], uid: 1, people: {}, order: [], captain: null, heir: null, acting: null,
     missions: [], log: [], stats: { woke: 0, deaths: 0, missions: 0, built: 0 }, over: false,
-    flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true, life: true } },
+    flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true, life: true, volunteer: true } },
     suggestion: null, lastReal: 0,
   };
   S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; S.map = genCluster(); S.fauna = {}; S.studyFocus = null; S.peoples = genPeoples(); S.encounter = null; S.trophies = []; S.genes = {}; S.cloneJobs = []; S.herds = []; S.vault = Object.fromEntries(D.hb.earth.map(e => [e.id, e.vault])); UNDO.length = 0;
@@ -1236,6 +1236,73 @@ function lifeOf(p) {
     shift: p.shift ? SHIFT(p) : null, trace: p.trace || [], plog: p.plog || [], moodlets: (p.moodlets || []).slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v)),
     rels: Object.keys(p.rel || {}).map(id => ({ p: P(id), r: p.rel[id] })).filter(x => x.p && x.r.f >= 10).map(x => ({ id: x.p.id, name: fullName(x.p), word: relWord(x.r), a: Math.round(x.r.a), f: Math.round(x.r.f) })).sort((a, b) => Math.abs(b.a) - Math.abs(a.a)) };
 }
+/* ---------- managers (v0.26): a personnel officer and a cryo officer run things by your policy; hand assignments are locked ---------- */
+const MG = () => D.mgr;
+function mgrState() { S.mgr = S.mgr || {}; const M = MG(); if (!S.mgr.personnel) S.mgr.personnel = { on: true, policy: 'best_fit', order: M.personnel.defaultOrder.slice() }; if (!S.mgr.cryo) S.mgr.cryo = Object.assign({ on: true, policy: 'cam', dept: '' }, M.cryo.defaults); S.mgr.log = S.mgr.log || []; return S.mgr; }
+function officer(kind) { const M = MG(); return M && working().find(p => p.duty === M[kind].duty) || null; }
+function mlog(text) { const g = mgrState(); g.log.unshift({ t: S.t, text }); if (g.log.length > 30) g.log.pop(); log(text, 'info'); }
+function setLock(id, on) { const p = P(id); if (!p) return 'No one.'; if (on) p.lock = true; else delete p.lock; return ''; }
+function setManager(kind, patch) { const g = mgrState(); if (!g[kind]) return 'Unknown manager.'; Object.assign(g[kind], patch); return ''; }
+function openPlaces() {   // duty -> how many more could work there (rooms share their staff places)
+  const out = {}, byRoom = {};
+  for (const d of dutyOptions()) { if (d.id === 'train' || d.id === MG().personnel.duty || d.id === MG().cryo.duty) continue; if (d.room === 'anywhere') { out[d.id] = 1; continue; } (byRoom[d.room] = byRoom[d.room] || []).push(d); }
+  for (const room in byRoom) { const cap = slots(room), used = working().filter(p => byRoom[room].some(d => d.id === p.duty)).length, free = cap - used; if (free > 0) for (const d of byRoom[room]) out[d.id] = free; }
+  return out;
+}
+function personnelDay() {
+  const M = MG(); if (!M) return; const g = mgrState(), C = g.personnel, of = officer('personnel');
+  if (!of) { if (S.flags.hadPersonnel) { S.flags.hadPersonnel = false; log('CAM: Nobody holds the personnel officer post. Staffing is back in your hands.', 'cam'); } return; }
+  S.flags.hadPersonnel = true; if (!C.on) return;
+  const R = M.personnel, eff = effSkill(of, R.skill), moves = Math.min(R.maxMoves, R.movesBase + Math.floor(eff * R.movesPerSkill));
+  const rank = d => { const i = C.order.indexOf(D.duty[d].dept); return i < 0 ? 0 : (C.order.length - i) * 0.08; };
+  const free = p => !p.lock && !p.isCaptain && p.id !== of.id && p.duty !== 'train' && p.duty !== M.cryo.duty;
+  let done = 0;
+  for (let k = 0; k < moves; k++) {
+    const open = openPlaces(), ids = Object.keys(open).filter(d => open[d] > 0); if (!ids.length) break;
+    let best = null;
+    for (const p of working().filter(free)) {
+      const cur = p.duty && D.duty[p.duty] ? effSkill(p, D.duty[p.duty].skill) : -9;
+      if (p.duty && (C.policy === 'fill_empty' || C.policy === 'stable')) continue;
+      for (const d of ids) { if (d === p.duty) continue; const dd = D.duty[d], v = effSkill(p, dd.skill);
+        if (C.policy === 'happy' && !(p.skills[dd.skill] > 0)) continue;
+        if (C.policy === 'stable' && v < 1.6) continue;
+        const gain = p.duty ? v - cur - R.swapGain : v + 3;
+        if (gain <= 0) continue; const sc = gain + rank(d); if (!best || sc > best.sc) best = { p, d, sc, v }; } }
+    if (!best) break;
+    const from = best.p.duty && D.duty[best.p.duty] ? D.duty[best.p.duty].label.toLowerCase() : 'no job';
+    best.p.duty = best.d; best.p.trainSkill = null; done++;
+    mlog('Personnel officer ' + fullName(of) + ' moved ' + fullName(best.p) + ' from ' + from + ' to ' + D.duty[best.d].label.toLowerCase() + ' (' + (best.v >= 3 ? 'a good fit' : best.v >= 1.6 ? 'a fair fit' : 'the best free place') + ').');
+  }
+  if (done) gainXp(of, R.skill, done);
+}
+function cryoDay() {
+  const M = MG(); if (!M) return; const g = mgrState(), C = g.cryo, of = officer('cryo');
+  if (!of || !C.on) return;
+  const R = M.cryo, n = Math.min(R.maxPerDay, R.perDayBase + (R.perSkillHalf ? Math.floor(effSkill(of, R.skill) / 2) : 0));
+  for (let k = 0; k < n; k++) {
+    if (beds() - awake().length <= C.keepBunks) return; if (S.res.food < C.minFood || S.res.medicine < C.minMedicine) return;
+    const sl = sleepers().filter(p => canWake(p.id) === ''); if (!sl.length) return;
+    let pick = null, why = '';
+    if (C.policy === 'cam' && S.suggestion && sl.some(p => p.id === S.suggestion.id)) { pick = P(S.suggestion.id); why = 'CAM’s pick'; }
+    else if (C.policy === 'failing' || C.policy === 'cam') { pick = sl.slice().sort((a, b) => a.podCondition - b.podCondition)[0]; why = 'pod at ' + Math.round(pick.podCondition) + '%'; }
+    else if (C.policy === 'gaps') { const open = openPlaces(), need = Object.keys(open).filter(d => !working().some(p => p.duty === d && effSkill(p, D.duty[d].skill) >= 3)); let bv = -1;
+      for (const p of sl) for (const d of need) { const v = (p.skills[D.duty[d].skill] || 0); if (v > bv) { bv = v; pick = p; why = 'for ' + D.duty[d].label.toLowerCase(); } } if (!pick) { pick = sl[0]; why = 'next in line'; } }
+    else if (C.policy === 'dept') { const ins = sl.filter(p => p.dept === C.dept); pick = (ins.length ? ins : sl).slice().sort((a, b) => a.podCondition - b.podCondition)[0]; why = ins.length ? 'trained for ' + ((D.departments.find(x => x.id === C.dept) || {}).label || 'that department').toLowerCase() : 'nobody left from that department'; }
+    if (!pick) return;
+    if (wake(pick.id) === '') { mlog('Cryo officer ' + fullName(of) + ' began waking ' + fullName(pick) + ' (' + why + ').'); gainXp(of, R.skill, 1); }
+    else return;
+  }
+}
+function volunteerDay() {
+  const M = MG(); if (!M || officer('personnel') || S.cfg.switches.volunteer === false) return;
+  const open = openPlaces(), ids = Object.keys(open).filter(d => open[d] > 0); if (!ids.length) return;
+  for (const p of working()) {
+    if (p.duty || p.lock || p.isCaptain || rand() > M.volunteer.chancePerDay) continue;
+    const opts = ids.filter(d => open[d] > 0 && (!M.volunteer.needSkill || p.skills[D.duty[d].skill] > 0 || (p.interests || []).some(i => (D.duty[d].label + ' ' + D.duty[d].skill).toLowerCase().includes(i.slice(0, 5)))));
+    if (!opts.length) continue; const d = opts.sort((a, b) => effSkill(p, D.duty[b].skill) - effSkill(p, D.duty[a].skill))[0];
+    p.duty = d; open[d]--; log(fullName(p) + ' started helping out: ' + D.duty[d].label.toLowerCase() + '. Nobody asked them to.', 'life');
+  }
+}
 /* ---------- alien crew (v0.22): volunteers from warm peoples, their own bodies, diets and homes ---------- */
 const PC = () => D.pp && D.pp.crew;
 const isAlien = p => !!(p && p.species && D.ppl[p.species]);
@@ -1801,6 +1868,7 @@ function day() {
   herdDay(out);
   peoplesDay();
   crewDay();
+  if (D.mgr) { personnelDay(); cryoDay(); volunteerDay(); }
   cloneDay();
   // xp from shifts
   for (const p of work) {
@@ -1948,7 +2016,7 @@ const api = {
   VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
-  roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
+  setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SIM = api;

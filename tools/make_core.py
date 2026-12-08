@@ -181,6 +181,8 @@ DUTIES = [
  ("gun_crew","Manning a gunner pod","security","gun_pod","marksmanship",8,"defense","medium",""),
  ("drone_ops","Running the drones","security","drone_bay","electrical",8,"drone coverage, hull patrols","low",""),
  ("dock_crew","Working the docking bay","flight","docking_bay","logistics",6,"faster loading, more cargo","low",""),
+ ("personnel_officer","Personnel officer","command","bridge","leadership",8,"staffs the ship by your policy","low",""),
+ ("cryo_officer","Cryo officer","medical","cryo_bay","cryo_tech",8,"wakes sleepers by your policy","low",""),
  ("lead_service","Leading a service","culture","chapel","counsel",2,"morale, faith","low",""),
  ("counsel_crew","Counseling crew","culture","medbay","counsel",3,"mental health","low",""),
  ("ai_core_maint","AI core maintenance","command","ai_core","electrical",3,"AI efficiency; trust","low","glassform:head:trace"),

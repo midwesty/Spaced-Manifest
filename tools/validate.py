@@ -263,6 +263,13 @@ for k, v in ro.get('spec', {}).items():
 for m, sp in ro.get('byMission', {}).items():
     if m not in mids: err.append(f'roles: {m} is not a mission')
     if sp not in ro.get('spec', {}): err.append(f'roles: {m} names unknown specialist {sp}')
+# managers (v0.26)
+mgj = J('managers.json'); duty_ids = {x['id'] for x in J('duties.json')}; dep_ids = {x['id'] for x in J('departments.json')}
+for k in ('personnel', 'cryo'):
+    if mgj[k]['duty'] not in duty_ids: err.append(f'managers: {k} duty missing')
+    if mgj[k]['skill'] not in sk_ids: err.append(f'managers: {k} skill missing')
+for d in mgj['personnel']['defaultOrder']:
+    if d not in dep_ids: err.append(f'managers: unknown department {d}')
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)

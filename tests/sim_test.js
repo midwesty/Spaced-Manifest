@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); return s; }
@@ -906,6 +906,38 @@ SIM.advance(1440 * 2); sane(SIM.S);
     SIM.S.people[crew[0]].skills.piloting = 0; SIM.S.people[crew[0]].stats.agility = 1; SIM.S.people[crew[0]].stats.wit = 1;
     ok(SIM.roleEff('pilot', 'cam') > SIM.roleEff('pilot', crew[0]), 'CAM flies better than someone with no training');
   } else ok(false, 'no craft to test roles');
+}
+// ---- 30. v0.26: managers ----
+{
+  const SIM = freshSim(); SIM.newGame(9); SIM.createCaptain({ name: { first: 'Test', last: 'Cap' } });
+  SIM.S.res.food = 400; SIM.S.res.medicine = 80; SIM.S.res.metals = 900;
+  for (let y = 11; y <= 13; y++) for (let x = 6; x < 26; x++) if (!SIM.canBuild('quarters', x, y)) SIM.build('quarters', x, y);
+  for (let y = 11; y <= 13; y++) for (let x = 6; x < 26; x++) if (!SIM.canBuild('galley', x, y)) { SIM.build('galley', x, y); break; }
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  for (const p of SIM.sleepers().slice(0, 5)) { SIM.S.people[p.id].state = 'active'; SIM.S.people[p.id].reviveLeft = 0; SIM.S.people[p.id].duty = null; }
+  const ppl = SIM.working().filter(p => !p.isCaptain), boss = ppl[0], locked = ppl[1];
+  SIM.S.cfg.switches.volunteer = false;
+  SIM.assign(locked.id, null); SIM.setLock(locked.id, true);
+  SIM.assign(boss.id, 'personnel_officer'); SIM.setLock(boss.id, true);
+  SIM.advance(SIM.DAY * 3);
+  const moved = SIM.mgrState().log.filter(e => /Personnel officer/.test(e.text)).length;
+  ok(moved > 0, 'the personnel officer staffs people (' + moved + ' moves)');
+  ok(!locked.duty, 'but never moves someone the captain locked');
+  ok(SIM.working().filter(p => !p.isCaptain && !p.lock).every(p => p.duty), 'everyone unlocked has a job');
+  SIM.assign(boss.id, null); SIM.advance(SIM.DAY);
+  ok(SIM.S.log.some(l => /personnel officer post/.test(l.text)), 'CAM says when the post is empty');
+  // cryo officer
+  const co = ppl[2]; SIM.assign(co.id, 'cryo_officer'); SIM.setLock(co.id, true);
+  SIM.setManager('cryo', { policy: 'failing', keepBunks: 0 });
+  const asleep0 = SIM.sleepers().length; SIM.advance(SIM.DAY);
+  ok(SIM.sleepers().length < asleep0 && SIM.mgrState().log.some(e => /Cryo officer/.test(e.text)), 'the cryo officer wakes someone by policy');
+  SIM.setManager('cryo', { minFood: 99999 }); const a1 = SIM.sleepers().length; SIM.advance(SIM.DAY);
+  ok(SIM.sleepers().length === a1, 'and stops at the food limit');
+  // volunteering without a personnel officer
+  SIM.S.cfg.switches.volunteer = true; const op = SIM.openPlaces(), D0 = JSON.parse(require('fs').readFileSync(require('path').join(ROOT, 'data', 'duties.json'), 'utf8'));
+  const vol = SIM.working().find(p => !p.isCaptain && p !== co && Object.keys(op).some(d => p.skills[(D0.find(x => x.id === d) || {}).skill] > 0));
+  if (vol) { SIM.assign(vol.id, null); SIM.setLock(vol.id, false); for (let i = 0; i < 30 && !vol.duty; i++) SIM.advance(SIM.DAY); }
+  ok(!vol || !!vol.duty, 'unassigned people sometimes volunteer for a job they are trained for');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

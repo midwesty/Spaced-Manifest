@@ -1,0 +1,90 @@
+{
+ "_note": "Managers (v0.26): crew who run parts of the ship by your policy. Hand assignments are locked and never moved.",
+ "personnel": {
+  "duty": "personnel_officer",
+  "skill": "leadership",
+  "movesBase": 1,
+  "movesPerSkill": 1,
+  "maxMoves": 6,
+  "swapGain": 1.0,
+  "policies": [
+   {
+    "id": "best_fit",
+    "label": "Best fit",
+    "about": "Fill empty places, and move people to jobs they're much better at."
+   },
+   {
+    "id": "fill_empty",
+    "label": "Fill empty places",
+    "about": "Only give jobs to people with none. Nobody else moves."
+   },
+   {
+    "id": "stable",
+    "label": "Keep people where they are",
+    "about": "Fill empty places only when someone has no job and is clearly suited."
+   },
+   {
+    "id": "happy",
+    "label": "Happiness first",
+    "about": "Only trained jobs: nobody is put outside their calling."
+   }
+  ],
+  "defaultOrder": [
+   "life_support",
+   "galley",
+   "medical",
+   "agriculture",
+   "engineering",
+   "command",
+   "helm",
+   "logistics",
+   "science",
+   "security",
+   "flight",
+   "eva",
+   "fabrication",
+   "husbandry",
+   "comms",
+   "education",
+   "culture"
+  ]
+ },
+ "cryo": {
+  "duty": "cryo_officer",
+  "skill": "cryo_tech",
+  "perDayBase": 1,
+  "perSkillHalf": true,
+  "maxPerDay": 3,
+  "policies": [
+   {
+    "id": "cam",
+    "label": "CAM's picks",
+    "about": "Wake whoever CAM suggests."
+   },
+   {
+    "id": "failing",
+    "label": "Failing pods first",
+    "about": "Save the people whose pods are giving out."
+   },
+   {
+    "id": "gaps",
+    "label": "Fill skill gaps",
+    "about": "Wake people for the jobs nobody can do well."
+   },
+   {
+    "id": "dept",
+    "label": "A department",
+    "about": "Wake people trained for one department."
+   }
+  ],
+  "defaults": {
+   "keepBunks": 1,
+   "minFood": 30,
+   "minMedicine": 8
+  }
+ },
+ "volunteer": {
+  "chancePerDay": 0.15,
+  "needSkill": true
+ }
+}

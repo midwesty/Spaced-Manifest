@@ -92,3 +92,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap a built room: Staff section; add and remove people from there.
 - [ ] Missions with a craft: a pilot is required (try CAM flying); pick a lead and the specialist; watch the odds notes change.
 - [ ] Fold CAM with ▴. Menu → Settings → Life speed 8: is it easier to follow people?
+
+## Managers (v0.26)
+- [ ] Crew → Staffing → Managers → Appoint… a personnel officer; leave some people without jobs; next day they're staffed (log says who moved whom).
+- [ ] Assign someone yourself: they show 🔒 and the officer leaves them alone. Unlock them and see what happens.
+- [ ] Appoint a cryo officer, pick a policy and limits; watch them wake people and stop at the food limit.
+- [ ] Without a personnel officer, someone with no job eventually volunteers.

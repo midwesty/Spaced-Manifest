@@ -594,6 +594,28 @@
   "exposure": ""
  },
  {
+  "id": "personnel_officer",
+  "label": "Personnel officer",
+  "dept": "command",
+  "room": "bridge",
+  "skill": "leadership",
+  "shiftHours": 8,
+  "output": "staffs the ship by your policy",
+  "risk": "low",
+  "exposure": ""
+ },
+ {
+  "id": "cryo_officer",
+  "label": "Cryo officer",
+  "dept": "medical",
+  "room": "cryo_bay",
+  "skill": "cryo_tech",
+  "shiftHours": 8,
+  "output": "wakes sleepers by your policy",
+  "risk": "low",
+  "exposure": ""
+ },
+ {
   "id": "lead_service",
   "label": "Leading a service",
   "dept": "culture",

@@ -197,6 +197,7 @@ def steps(pg, name):
     pg.locator('.dtile:not([aria-disabled])').first.click(); pg.wait_for_timeout(150)
     pg.keyboard.press('Escape'); pg.click('[data-tab="crew"]'); pg.click('[data-csub="staffing"]'); pg.wait_for_selector('.sboard')
     pg.screenshot(path=f'{SHOTS}/{name}_5i_board.png', full_page=False); no_overflow(pg, name, 'staffing board')
+    if pg.locator('#mgrs').count() != 1: errors.append(f'{name}: no managers card')
     pg.click('#camfold'); pg.wait_for_timeout(50)
     if pg.locator('#cambar.folded').count() != 1: errors.append(f'{name}: CAM did not fold')
     pg.click('#camfold'); pg.click('[data-csub="people"]')

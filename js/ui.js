@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
 window.UI_DEBUG = UI;
@@ -1191,6 +1191,7 @@ function closeSheet(silent) {
   if (!silent) { renderAll(); if (pf && document.contains(pf)) pf.focus(); }
 }
 /* ---------- duty picker grid, staffing board, room staff (v0.25) ---------- */
+function handAssign(id, duty, tr) { const e = SIM.assign(id, duty, tr); if (!e && D.managers) SIM.setLock(id, true); return e; }   // the captain's own assignments are locked: managers won't move them
 function dutyFit(p, d) { return d.skill ? SIM.effSkill(p, d.skill) : 2; }
 function dutyWorkers(id) { return SIM.working().filter(q => q.duty === id); }
 function openDutyPicker(pid, dept) {
@@ -1213,15 +1214,44 @@ function openDutyPicker(pid, dept) {
       const re = () => openDutyPicker(pid);
       const qi = sh.querySelector('#dpq'); qi.oninput = () => { st.q = qi.value; clearTimeout(UI.dpT); UI.dpT = setTimeout(() => { re(); const n = $('#dpq'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); };
       sh.querySelector('#dpsort').onchange = e => { st.sort = e.target.value; re(); }; sh.querySelector('#dpdept').onchange = e => { st.dept = e.target.value; re(); };
-      sh.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return toast(b.querySelector('.bad').textContent); const e = SIM.assign(pid, b.dataset.pick || null, b.dataset.pick === 'train' ? (p.trainSkill || 'leadership') : undefined); if (e) return toast(e); AUDIO.play('confirm'); toast(b.dataset.pick ? p.name.first + ': ' + D.duty[b.dataset.pick].label : p.name.first + ' is off duty.'); renderAll(true); if (UI.dpBack) { const f = UI.dpBack; UI.dpBack = null; f(); } else openPerson(pid); });
+      sh.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return toast(b.querySelector('.bad').textContent); const e = handAssign(pid, b.dataset.pick || null, b.dataset.pick === 'train' ? (p.trainSkill || 'leadership') : undefined); if (e) return toast(e); AUDIO.play('confirm'); toast(b.dataset.pick ? p.name.first + ': ' + D.duty[b.dataset.pick].label : p.name.first + ' is off duty.'); renderAll(true); if (UI.dpBack) { const f = UI.dpBack; UI.dpBack = null; f(); } else openPerson(pid); });
     });
+}
+function managersHTML() {
+  if (!D.managers) return ''; const g = SIM.mgrState(), M = D.managers, po = SIM.officer('personnel'), co = SIM.officer('cryo');
+  const who = (o, duty) => (o ? `<strong>${esc(nameFor(o))}</strong> ${fitMark(SIM.effSkill(o, D.duty[duty].skill))} ` : `<span class="muted">Nobody yet.</span> `) + `<button class="btn small" data-appoint="${duty}">${o ? 'Change…' : 'Appoint…'}</button>`;
+  const pol = (kind, cur) => `<select data-mpol="${kind}">${M[kind].policies.map(x => `<option value="${x.id}"${cur === x.id ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select>`;
+  const about = (kind, cur) => esc((M[kind].policies.find(x => x.id === cur) || {}).about || '');
+  return `<details class="card" id="mgrs"${(UI.mgrOpen == null ? !!(po || co) : UI.mgrOpen) ? ' open' : ''}><summary><strong>Managers</strong> <span class="muted" style="font-size:.85rem">${po || co ? 'running things by your policy' : 'none appointed'} · people you assign yourself are 🔒 locked</span></summary>
+   <div class="mgr"><h4>Personnel officer <label class="row inl"><input type="checkbox" data-mon="personnel"${g.personnel.on ? ' checked' : ''}> on</label></h4><p style="margin:2px 0">${who(po, M.personnel.duty)}</p>
+    <label class="field"><span>Policy</span>${pol('personnel', g.personnel.policy)}</label><p class="muted" style="font-size:.8rem;margin:2px 0">${about('personnel', g.personnel.policy)} Better leadership means more changes a day.</p>
+    <details><summary>Department priority</summary><ol class="dorder">${g.personnel.order.map((d, i) => `<li><span>${esc((D.departments.find(x => x.id === d) || {}).label || d)}</span><span><button class="btn small" data-mup="${i}" aria-label="Move ${esc(d)} up"${i ? '' : ' disabled'}>▲</button><button class="btn small" data-mdn="${i}" aria-label="Move ${esc(d)} down"${i < g.personnel.order.length - 1 ? '' : ' disabled'}>▼</button></span></li>`).join('')}</ol></details></div>
+   <div class="mgr"><h4>Cryo officer <label class="row inl"><input type="checkbox" data-mon="cryo"${g.cryo.on ? ' checked' : ''}> on</label></h4><p style="margin:2px 0">${who(co, M.cryo.duty)}</p>
+    <label class="field"><span>Policy</span>${pol('cryo', g.cryo.policy)}</label><p class="muted" style="font-size:.8rem;margin:2px 0">${about('cryo', g.cryo.policy)}</p>
+    ${g.cryo.policy === 'dept' ? `<label class="field"><span>Department</span><select data-mdept>${D.departments.map(x => `<option value="${x.id}"${g.cryo.dept === x.id ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>` : ''}
+    <div class="row" style="flex-wrap:wrap;gap:6px"><label class="field fsel"><span>Keep bunks free</span><input type="number" min="0" max="20" data-mnum="keepBunks" value="${g.cryo.keepBunks}"></label><label class="field fsel"><span>Stop below food</span><input type="number" min="0" max="500" data-mnum="minFood" value="${g.cryo.minFood}"></label><label class="field fsel"><span>Stop below medicine</span><input type="number" min="0" max="200" data-mnum="minMedicine" value="${g.cryo.minMedicine}"></label></div></div>
+   ${g.log.length ? `<details><summary>Recent changes (${g.log.length})</summary><ul class="plain">${g.log.slice(0, 10).map(e => `<li style="font-size:.85rem">${esc(e.text)}</li>`).join('')}</ul></details>` : ''}
+   ${!po ? `<p class="muted" style="font-size:.8rem;margin:4px 0 0">With no personnel officer, people without a job sometimes volunteer for one they're trained for${S.cfg.switches.volunteer === false ? ' (switched off)' : ''}.</p>` : ''}</details>`;
+}
+function wireManagers(m) {
+  const g = SIM.mgrState(), re = () => renderMain();
+  const mg = m.querySelector('#mgrs'); if (mg) mg.ontoggle = () => { UI.mgrOpen = mg.open; };
+  m.querySelectorAll('[data-appoint]').forEach(x => x.onclick = () => openStaffPicker(x.dataset.appoint, () => { closeSheet(); renderMain(); }));
+  m.querySelectorAll('[data-mon]').forEach(x => x.onchange = () => SIM.setManager(x.dataset.mon, { on: x.checked }));
+  m.querySelectorAll('[data-mpol]').forEach(x => x.onchange = () => { SIM.setManager(x.dataset.mpol, { policy: x.value }); re(); });
+  const dd = m.querySelector('[data-mdept]'); if (dd) dd.onchange = () => SIM.setManager('cryo', { dept: dd.value });
+  m.querySelectorAll('[data-mnum]').forEach(x => x.onchange = () => SIM.setManager('cryo', { [x.dataset.mnum]: Math.max(0, +x.value || 0) }));
+  const mv = (i, j) => { const o = g.personnel.order.slice(); [o[i], o[j]] = [o[j], o[i]]; SIM.setManager('personnel', { order: o }); re(); };
+  m.querySelectorAll('[data-mup]').forEach(x => x.onclick = () => mv(+x.dataset.mup, +x.dataset.mup - 1));
+  m.querySelectorAll('[data-mdn]').forEach(x => x.onclick = () => mv(+x.dataset.mdn, +x.dataset.mdn + 1));
 }
 function viewStaffing(m) {
   const ppl = SIM.working().concat(S.order.map(id => S.people[id]).filter(p => p.state === 'reviving'));
   const deps = D.departments, best = (p, dep) => Math.max(0, ...D.duties.filter(d => d.dept === dep.id).map(d => dutyFit(p, d)));
-  m.innerHTML = `<h2 class="sr-only">Staffing board</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Each square is how well that person would do the best job in a department: ▲ good · ● okay · ▼ poor. The outlined square is their current department. Tap a square to pick a duty there.</p>
+  m.innerHTML = managersHTML() + `<h2 class="sr-only">Staffing board</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Each square is how well that person would do the best job in a department: ▲ good · ● okay · ▼ poor. The outlined square is their current department. Tap a square to pick a duty there.</p>
    <div class="sboard" role="region" aria-label="Staffing board" tabindex="0"><table><thead><tr><th scope="col">Person</th>${deps.map(d => `<th scope="col"><span>${esc(d.label)}</span></th>`).join('')}</tr></thead><tbody>
    ${ppl.map(p => { const cd = p.duty && D.duty[p.duty] ? D.duty[p.duty].dept : null; return `<tr><th scope="row"><button class="linkish" data-person="${p.id}">${esc(nameFor(p))}</button><br><span class="muted" style="font-size:.75rem">${p.duty && D.duty[p.duty] ? esc(D.duty[p.duty].label) : 'no duty'}</span></th>${deps.map(d => { const v = best(p, d), t = fitTier(v); return `<td><button class="scell${cd === d.id ? ' cur' : ''}" data-sb="${p.id}|${d.id}" style="background:${fitColor(v)}" aria-label="${esc(nameFor(p))}, ${esc(d.label)}: ${t} fit ${v.toFixed(1)}${cd === d.id ? ', current' : ''}">${t === 'good' ? '▲' : t === 'ok' ? '●' : '▼'}</button></td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>`;
+  wireManagers(m);
   m.querySelectorAll('[data-sb]').forEach(b => b.onclick = () => { const [pid, dep] = b.dataset.sb.split('|'); UI.dpBack = () => { closeSheet(); renderMain(); }; openDutyPicker(pid, dep); });
   m.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
 }
@@ -1238,7 +1268,7 @@ function openStaffPicker(dutyId, back) {
   const d = D.duty[dutyId], ppl = SIM.working().filter(p => p.duty !== dutyId).map(p => ({ p, v: dutyFit(p, d) })).sort((a, b) => b.v - a.v);
   openSheet(`<h2 style="margin:0 0 4px">${esc(d.label)}</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Best fit first. Their current duty is shown; picking moves them here.</p>
    <ul class="plain">${ppl.map(x => `<li><span>${pic(x.p, 40)} <strong>${esc(nameFor(x.p))}</strong> ${fitMark(x.v)}<br><span class="muted" style="font-size:.8rem">now: ${x.p.duty && D.duty[x.p.duty] ? esc(D.duty[x.p.duty].label) : 'no duty'}</span></span><button class="btn small primary" data-take="${x.p.id}">Assign</button></li>`).join('') || '<li class="muted">Nobody is free.</li>'}</ul>`,
-    sh => sh.querySelectorAll('[data-take]').forEach(b => b.onclick = () => { const e = SIM.assign(b.dataset.take, dutyId); if (e) return toast(e); AUDIO.play('confirm'); renderAll(true); back(); }));
+    sh => sh.querySelectorAll('[data-take]').forEach(b => b.onclick = () => { const e = handAssign(b.dataset.take, dutyId); if (e) return toast(e); AUDIO.play('confirm'); renderAll(true); back(); }));
 }
 function openRoom(uid) {
   const r = S.rooms.find(x => x.uid === uid); if (!r) return;
@@ -1271,7 +1301,7 @@ function openRoom(uid) {
      sh.querySelectorAll('[data-rf]').forEach(x => x.onclick = () => { SIM.snapshot('repaint'); SIM.repaint(uid, x.dataset.rf); AUDIO.play('click'); openRoom(uid); });
      const ru = sh.querySelector('#rup'); if (ru) ru.onclick = () => { if (ru.getAttribute('aria-disabled')) return toast(SIM.canUpgrade(uid)); SIM.snapshot('upgrade ' + def.label.toLowerCase()); const e = SIM.upgradeRoom(uid); if (e) { SIM.undo(true); return toast(e); } AUDIO.play('build'); toast('Upgrade started.'); openRoom(uid); renderAll(true); };
      sh.querySelectorAll('[data-staff]').forEach(x => x.onclick = () => openStaffPicker(x.dataset.staff, () => openRoom(uid)));
-     sh.querySelectorAll('[data-unstaff]').forEach(x => x.onclick = () => { SIM.assign(x.dataset.unstaff, null); renderAll(true); openRoom(uid); });
+     sh.querySelectorAll('[data-unstaff]').forEach(x => x.onclick = () => { handAssign(x.dataset.unstaff, null); renderAll(true); openRoom(uid); });
      sh.querySelectorAll('.card [data-person]').forEach(x => x.onclick = () => openPerson(x.dataset.person));
      sh.querySelectorAll('[data-rprio]').forEach(x => x.onclick = () => { const e = SIM.setPriority(uid, x.dataset.rprio); if (e) return toast(e); openRoom(uid); renderAll(true); });
      const tn = sh.querySelector('#rtune'); if (tn) tn.onchange = () => { const e = SIM.tuneHabitat(uid, tn.value); if (e) return toast(e); renderAll(true); };
@@ -1364,6 +1394,7 @@ function openPerson(id) {
    ${showExp ? `<h3 style="margin-top:10px">Exposure scan</h3><div class="muted" style="font-size:.85rem">${Object.entries(p.exposure || {}).filter(([, z]) => Object.values(z).some(v => v >= 1)).map(([t, z]) => `<div><strong>${esc(D.exposures.types.find(x => x.id === t).name)}</strong>: ${D.exposures.zones.map(q => q.label.toLowerCase() + ' ' + Math.round(z[q.id] || 0)).join(' · ')}</div>`).join('') || 'Clean.'}<div style="margin-top:4px">Changes start at 25, become permanent at 60, and are complete at 100. ${SIM.tolerances(p).length ? 'Tolerant to: ' + SIM.tolerances(p).map(t => esc(D.exposures.types.find(x => x.id === t).name.toLowerCase())).join(', ') + ' (better odds on those worlds).' : ''}</div></div>` : (!asleep ? '<p class="muted" style="font-size:.85rem">A med bay can scan exposure in detail.</p>' : '')}
    ${canAssign ? `<h3 style="margin-top:10px">Duty</h3>${p.state === 'reviving' ? '<p class="muted" style="font-size:.85rem;margin:0">Still reviving. The duty starts as soon as they are on their feet.</p>' : ''}
     <button class="btn primary" id="pgrid" style="margin:4px 0">Choose a duty… <span class="muted" style="font-weight:400">(now: ${p.duty && D.duty[p.duty] ? esc(D.duty[p.duty].label) : 'none'}${p.duty && D.duty[p.duty] ? ' ' + fitMark(dutyFit(p, D.duty[p.duty]), true) : ''})</span></button>
+    ${D.managers ? `<p style="font-size:.85rem;margin:2px 0">${p.lock ? '🔒 Locked: managers won’t move them.' : 'Unlocked: a personnel officer may move them.'} <button class="btn small" id="plock">${p.lock ? 'Unlock' : 'Lock'}</button></p>` : ''}
     <label class="field"><span>Or pick from the list</span><select id="pduty"><option value="">No duty (rest)</option>${Object.entries(groups).map(([dep, ds]) => `<optgroup label="${esc(D.departments.find(d => d.id === dep).label)}">${ds.map(d => `<option value="${d.id}"${p.duty === d.id ? ' selected' : ''}>${esc(d.label)}${d.id !== 'train' && SIM.isOffRole(p, d.id) ? ' (untrained)' : ''} — ${SIM.effSkill(p, d.skill).toFixed(1)}</option>`).join('')}</optgroup>`).join('')}</select></label>
     <label class="field" id="ptrainwrap"${p.duty === 'train' ? '' : ' hidden'}><span>Skill to train</span><select id="ptrain">${D.skills.map(s => `<option value="${s.id}"${p.trainSkill === s.id ? ' selected' : ''}>${esc(s.label)} (now ${p.skills[s.id] || 0})</option>`).join('')}</select></label>
     <p class="muted" style="font-size:.82rem">The number is how well they'd do it. Untrained people still help, learn as they go, and slowly lose morale if they're stuck outside their calling.</p>
@@ -1373,10 +1404,11 @@ function openPerson(id) {
      const bk = sh.querySelector('#pbank'); if (bk) bk.onclick = () => { const e = SIM.bankDNA(p.id); if (e) return toast(e); toast('DNA banked.'); openPerson(id); };
      const pc = sh.querySelector('#pclone'); if (pc) pc.onclick = () => { const e = SIM.startClone('person:' + p.id); if (e) return toast(e); toast('The cloning lab has started.'); openPerson(id); renderAll(true); };
      sh.querySelectorAll('[data-rev]').forEach(b => b.onclick = () => { const [t, z] = b.dataset.rev.split(':'); const e = SIM.reverseMutation(p.id, t, z); if (e) return toast(e); toast('Reversed.'); openPerson(id); renderAll(true); });
+     const pl = sh.querySelector('#plock'); if (pl) pl.onclick = () => { SIM.setLock(p.id, !p.lock); openPerson(id); };
      const pg = sh.querySelector('#pgrid'); if (pg) pg.onclick = () => openDutyPicker(p.id);
      const d = sh.querySelector('#pduty');
-     if (d) d.onchange = () => { sh.querySelector('#ptrainwrap').hidden = d.value !== 'train'; SIM.assign(p.id, d.value, sh.querySelector('#ptrain').value); renderAll(true); };
-     const t = sh.querySelector('#ptrain'); if (t) t.onchange = () => { SIM.assign(p.id, 'train', t.value); };
+     if (d) d.onchange = () => { sh.querySelector('#ptrainwrap').hidden = d.value !== 'train'; handAssign(p.id, d.value, sh.querySelector('#ptrain').value); renderAll(true); };
+     const t = sh.querySelector('#ptrain'); if (t) t.onchange = () => { handAssign(p.id, 'train', t.value); };
      const h = sh.querySelector('#pheir'); if (h) h.onclick = () => { act(SIM.setHeir(p.id)); openPerson(id); };
      const fo = sh.querySelector('#pfollow'); if (fo) fo.onclick = () => { UI.follow = p.id; const L = SIM.lifeOf(p); closeSheet(); UI.tab = 'ship'; const b = B(); b.view = 'deck'; if (L.deck != null) b.deck = L.deck; renderAll(); toast('Following ' + p.name.first + '. Tap ✕ Stop following to let go.'); };
      const ps = sh.querySelector('#pshift'); if (ps) ps.onchange = () => { const e = SIM.setShift(p.id, ps.value); if (e) return toast(e); toast(p.name.first + ' moves to the ' + ps.value + ' shift.'); };
