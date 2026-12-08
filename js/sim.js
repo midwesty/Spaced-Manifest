@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.32.0';
+const VERSION = '0.33.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -764,7 +764,7 @@ function tripFor(id) {
   return { ly, days: Math.round(ly * T.daysPerLY * T.speedRef / Math.max(1, st.speed) * (1 - tc) * 10) / 10, fuel: Math.ceil(st.fuel * ly / T.fuelLY * (1 - fc)) };
 }
 function canTravel(id) {
-  if (S.map.trip) return 'The ship is already under way.';
+  if (S.map.trip || S.map.hop) return 'The ship is already under way.';
   if (id === S.map.here) return 'You are here.';
   const t = tripFor(id); if (!t) return 'Unknown destination.';
   if (S.missions.some(m => !m.done)) return 'A team is still out. The ship will not leave without them.';
@@ -779,8 +779,28 @@ function travel(id) {
   log('The Virgin Gale is under way to ' + sysOf(id).name + ': ' + t.ly + ' light-years, about ' + t.days + ' days. ' + t.fuel + ' fuel burned for the crossing.', 'info');
   return '';
 }
+/* in-system flight (v0.33): the Gale orbits one world at a time; hops take hours, longer for worlds farther apart */
+const orbitIx = pid => { const i = +String(pid).split('_').pop(); return isNaN(i) ? 0 : i; };
+function ensureAt() { if (S.map && S.map.at === undefined) { const h = here(); S.map.at = h && h.planets.length ? h.planets[0].id : null; } }
+function orbitHere() { ensureAt(); return S.map && S.map.at ? planetById(S.map.at) : null; }
+function hopFor(pid) {
+  const pl = planetById(pid), at = orbitHere(); if (!pl || !at) return null; const T = D.cluster.travel, st = shipStats().val, d = Math.abs(orbitIx(pid) - orbitIx(at.id));
+  return { hours: Math.round((1 + 1.5 * d) * T.speedRef / Math.max(1, st.speed) * 10) / 10, fuel: Math.round(d * 0.5 * 10) / 10, steps: d };
+}
+function canFly(pid) {
+  if (!S.map) return 'No map.'; if (S.map.trip) return 'The ship is between stars.'; if (S.map.hop) return 'Already under way.';
+  const pl = planetById(pid); if (!pl || !here().planets.some(p => p.id === pid)) return 'Not in this system.'; if (S.map.at === pid) return 'Already in orbit here.';
+  const h = hopFor(pid); if (S.res.fuel < h.fuel) return 'Not enough fuel (' + h.fuel + ').'; return '';
+}
+function flyTo(pid) {
+  const why = canFly(pid); if (why) return why; const h = hopFor(pid); S.res.fuel -= h.fuel;
+  S.map.hop = { from: S.map.at, to: pid, start: S.t, end: S.t + Math.round(h.hours * 60) };
+  log('Under way to ' + planetById(pid).name + ': about ' + h.hours + ' hours.', 'info'); return '';
+}
+function hopArrive() { const h = S.map.hop; S.map.at = h.to; S.map.hop = null; const pl = planetById(h.to); log('In orbit of ' + pl.name + '. ' + (pl.scan < 1 ? 'Unscanned: the bridge can scan it now.' : planetLine0(pl)), 'info'); }
+function planetLine0(pl) { return D.biome[pl.biome].label + ', ' + pl.size + '.'; }
 function arrive() {
-  const tr = S.map.trip, to = sysOf(tr.to); S.map.here = tr.to; S.map.trip = null;
+  const tr = S.map.trip, to = sysOf(tr.to); S.map.here = tr.to; S.map.trip = null; S.map.hop = null; S.map.at = to.planets.length ? to.planets[to.planets.length - 1].id : null;
   const first = !S.map.visited.includes(to.id); if (first) S.map.visited.push(to.id);
   to.known = 2;
   poignantCheck(to);
@@ -1822,6 +1842,11 @@ function missionTargets(type) {
 }
 function missionTargets0(type) {
   const md = MISSION_DEFS[type];
+  if (!md.craft && md.target === 'planet' && S.map) { ensureAt(); return missionTargets1(type).filter(t => t.id === S.map.at); }   // the bridge only scans the world the Gale orbits
+  return missionTargets1(type);
+}
+function missionTargets1(type) {
+  const md = MISSION_DEFS[type];
   const sy = here();
   if (md.target === 'system') return [{ id: sy.id, label: sy.name }];
   if (md.target === 'species') return sy.planets.flatMap(p => p.scan >= 2 ? faunaOf(p) : []).filter(sp => sp.known >= (md.seenMin || 1) && sp.pop > 0).map(sp => ({ id: sp.id, label: sp.name + ' on ' + planetById(sp.planet).name }));
@@ -1883,6 +1908,7 @@ function missionOdds(type, team, prep) {
 function canLaunch(type, team, prep) {
   const md = MISSION_DEFS[type], def = D.mission[type]; if (!md) return 'Unknown mission.';
   if (S.map && S.map.trip) return 'The ship is between stars. Missions wait until it arrives.';
+  if (S.map && S.map.hop) return 'The ship is moving between worlds. Missions wait until it is in orbit.';
   if (md.craft ? !S.fleet.some(c => craftReady(c) === '') : !hasRoom(md.needs)) return md.craft ? 'Needs a craft that is docked and ready. Build one in Ship → Fleet.' : 'Needs a ' + D.room[md.needs].label + '.';
   const tg = missionTargets(type); if (!tg.length) return 'Nothing here for this kind of mission right now.';
   if (md.target !== 'system' && prep && prep.target && targetBusy(prep.target) && !md.repeat) return 'A team is already out on that.';
@@ -2283,6 +2309,7 @@ function day() {
 /* ---------- time ---------- */
 function advance(minutes) {
   if (S.over) return;
+  ensureAt();
   let left = Math.floor(minutes);
   while (left > 0 && !S.over) {
     const step = Math.min(STEP, left);
@@ -2291,6 +2318,7 @@ function advance(minutes) {
     missionStep(step);
     lifeStep(step);
     if (S.map && S.map.trip && S.t >= S.map.trip.end) arrive();
+    if (S.map && S.map.hop && S.t >= S.map.hop.end) hopArrive();
     if (S.encounter && S.offlineRun) stewardEncounter();
     if (Math.floor(S.t / DAY) > before) day();
   }
@@ -2326,6 +2354,7 @@ function load(json) {
     const hg = S.rooms.find(r => r.type === 'hangar' && r.built);
     if (hg) { const c = newCraft('courier'); c.built = true; c.status = 'docked'; c.berth = hg.uid; S.fleet.push(c); log('CAM: Inventory turned up a working shuttle in the hangar. I have named it the ' + c.name + '.', 'cam'); } }
   if (!S.map) S.map = genCluster();   // v0.11: the star map
+  ensureAt();   // v0.33: which world the Gale orbits
   if (!S.leads) S.leads = [];
   if (!S.fauna) { S.fauna = {}; S.studyFocus = null; }   // v0.15: planet life
   if (S.fauna && !S.rooms.some(r => r.type === 'xeno_lab' && r.held)) { const held = []; for (const k in S.fauna) for (const x of S.fauna[k]) if (x.held) held.push([x.id, x.held]); relink(); for (const [id, n] of held) { for (const x of Object.values(S.fauna).flat()) if (x.id === id) x.held = 0; putInLabs(id, n); } if (S.studyFocus) { const l = S.rooms.find(r => r.type === 'xeno_lab'); if (l) l.study = S.studyFocus; S.studyFocus = null; } }   // v0.30: per-lab holding
@@ -2375,7 +2404,7 @@ const api = {
   VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
-  feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
+  orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SIM = api;

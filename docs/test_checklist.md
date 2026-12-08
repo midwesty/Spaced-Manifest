@@ -135,3 +135,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Launch a mission; the operations board shows the latest report; 📻 Reports opens the full feed as it grows.
 - [ ] Do the reports read like the outcome? Do they mention the right pilot, planet and creatures?
 - [ ] Recent → Debrief: result, haul, who's hurt, exposure.
+
+## Moving around a system (v0.33)
+- [ ] Space → Star map: the 3D system view; your ship by Landfall I; tap a world.
+- [ ] Fly to Landfall IV (longer) and Landfall II (shorter); watch the ship cross; missions wait while under way.
+- [ ] Only the world you orbit shows Scan. "Follow the Gale" zooms in.
+- [ ] Send screenshots of the system view on your phone.

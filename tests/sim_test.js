@@ -488,7 +488,12 @@ SIM.advance(1440 * 2); sane(SIM.S);
   SIM.buildCraft('courier'); const c = SIM.S.fleet[0]; c.built = true; c.status = 'docked';
   const amber = SIM.S.map.systems[0].planets.find(p => p.name === 'Amber');
   ok(!SIM.missionTargets('gas_skim').length, 'no skimming before Amber is scanned');
-  ok(SIM.missionTargets('orbital_scan').length === 4, 'four worlds to scan at Landfall');
+  ok(SIM.missionTargets('orbital_scan').length === 1 && SIM.missionTargets('orbital_scan')[0].id === SIM.S.map.at, 'the bridge can only scan the world the Gale orbits');
+  { const far = SIM.S.map.systems[0].planets[3], h = SIM.hopFor(far.id), near = SIM.hopFor(SIM.S.map.systems[0].planets[1].id);
+    ok(h.hours > near.hours, 'farther worlds take longer to reach (' + near.hours + 'h vs ' + h.hours + 'h)');
+    const at0 = SIM.S.map.at; ok(SIM.flyTo(far.id) === '' && /moving between worlds/.test(SIM.canLaunch('orbital_scan', ['x'], {})), 'no missions while the ship is moving');
+    SIM.advance(Math.ceil(h.hours * 60) + 10); ok(SIM.S.map.at === far.id && SIM.missionTargets('orbital_scan')[0].id === far.id, 'in orbit of the new world, the bridge can scan it');
+    SIM.flyTo(at0); SIM.advance(Math.ceil(h.hours * 60) + 10); }
   amber.scan = 1;
   ok(SIM.missionTargets('gas_skim').some(t => t.id === amber.id), 'once scanned, Amber can be skimmed for fuel');
   ok(!SIM.missionTargets('survey_landing').some(t => t.id === amber.id), 'nobody lands on a gas giant');

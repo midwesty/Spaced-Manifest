@@ -16,6 +16,18 @@
 
 
 
+## v0.33.0 — moving around a system (Dec 8, 2026)
+- **The Gale orbits one world at a time.** A new game starts in orbit of Landfall I. Arriving in a new system puts you at its outermost world.
+- **Fly here:** hops between worlds take game hours, longer for worlds farther apart and slower for a heavier ship. Neighbors are about an hour and a half; across the home system, about six. Short hops burn a little fuel.
+- **The bridge only scans the world you're orbiting** (Mat's rule). Craft missions can still reach any world in the system. No missions launch while the ship is between worlds.
+- **3D system view** (Space → Star map, for the system you're in):
+  - the star in its color, worlds on their orbits, colored by type once scanned (gray until then), gas giants with rings
+  - the Gale circling its world with an amber ring underneath, and arcing across while under way
+  - drag to turn, pinch or scroll to zoom
+  - tap a world for its details and Fly here / Scan
+  - "Follow the Gale" zooms in to the ship
+  - Reduced motion holds everything still. The world list below says the same things in words.
+
 ## v0.32.0 — mission reports (Dec 8, 2026)
 - **Teams report in** about seven times per mission: departure, transit, arrival, the work, an event, more work, heading home. Each report is tinted by tone (green going well, amber rough, blue something seen).
 - **The story matches the outcome:** the result is rolled at launch (decisions can still change the odds), and reports lean the way it will end. A few bumps still turn up on runs that go fine.

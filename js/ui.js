@@ -1013,6 +1013,19 @@ function viewCodex(m) {
   m.querySelectorAll('[data-sphunt]').forEach(b => b.onclick = () => { const [t, id] = b.dataset.sphunt.split(':'); UI.mission = Object.assign(UI.mission || { team: [], supplies: false }, { type: t, target: id }); UI.spaceSeg = 'missions'; renderMain(); focusSel(`[data-mt="${t}"]`); });
   m.querySelectorAll('[data-release]').forEach(b => b.onclick = () => { const e = SIM.releaseSpecimens(b.dataset.release); if (e) return toast(e); toast('Released.'); renderMain(); });
 }
+function openWorld(pid) {
+  const p = SIM.planetById(pid), M = S.map, sel = SIM_sys(M.here); if (!p) return;
+  openSheet(`<h2 style="margin:0">${esc(p.name)}</h2><p class="muted" style="margin:2px 0 6px">${esc(planetLine(p))}${p.note ? ' · ' + esc(p.note) : ''}</p><div class="row">${planetActs(p, sel, M, M.trip)}</div>
+    <p class="muted" style="font-size:.85rem">Only the world the Gale orbits can be scanned from the bridge. Craft missions can reach any world in this system.</p>`,
+    sh => { sh.querySelectorAll('[data-fly]').forEach(b => b.onclick = () => { const e = SIM.flyTo(b.dataset.fly); if (e) return toast(e); AUDIO.play('confirm'); closeSheet(); renderAll(); });
+      sh.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => { closeSheet(); UI.mission = Object.assign(UI.mission || { team: [], supplies: false }, { type: 'orbital_scan', target: b.dataset.scan }); UI.spaceSeg = 'missions'; renderMain(); }); });
+}
+function planetActs(p, sel, M, tr) {
+  if (sel.id !== M.here || tr) return '';
+  if (M.hop && M.hop.to === p.id) return `<span class="warn" style="font-size:.85rem">▶ Under way · ${Math.max(1, Math.ceil((M.hop.end - S.t) / 60))}h</span>`;
+  if (M.at === p.id) return `<span class="row" style="gap:4px"><span class="ok" style="font-size:.85rem">🛰 In orbit</span>${p.scan < 1 && !M.hop ? `<button class="btn small" data-scan="${p.id}">Scan</button>` : ''}</span>`;
+  const h = SIM.hopFor(p.id); return h && !M.hop ? `<button class="btn small" data-fly="${p.id}">Fly here · ${h.hours}h${h.fuel ? ', ' + h.fuel + ' fuel' : ''}</button>` : '';
+}
 function viewMap(m) {
   const M = S.map, sel = SIM_sys(UI.sysSel) || SIM_sys(M.here), tr = M.trip;
   const W = D.cluster.size[0], H = D.cluster.size[1], hereS = SIM_sys(M.here), rng = SIM.sensorRange();
@@ -1038,13 +1051,17 @@ function viewMap(m) {
    <section class="card" id="syspanel"><h3 style="margin:0 0 4px">${lv ? esc(sel.name) : 'Uncharted system'}${sel.id === M.here && !tr ? ' <span class="muted" style="font-weight:400">· you are here</span>' : ''}</h3>
     <p style="margin:0 0 6px;font-size:.9rem">${lv ? esc(st.label) + '. ' + esc(st.about) : 'Too far for your sensors. Get closer, or improve sensors (hull dishes, comms rooms).'}</p>
     ${sel.id !== M.here ? `<p style="margin:0 0 6px;font-size:.9rem">${trip.ly} light-years away · about ${trip.days} days · ${trip.fuel} fuel (you have ${Math.floor(S.res.fuel)})</p><div class="row"><button class="btn primary" id="setcourse"${why ? ' aria-disabled="true"' : ''}>Set course</button> <span class="muted" style="font-size:.85rem">${esc(why)}</span></div>` : ''}
-    ${lv === 2 ? `<h4 style="margin:10px 0 4px">Worlds</h4>${sel.planets.length ? '<ul class="plain">' + sel.planets.map(p => `<li><span><strong>${esc(p.name)}</strong><br><span class="muted" style="font-size:.85rem">${esc(planetLine(p))}${p.note ? ' · ' + esc(p.note) : ''}</span></span>${sel.id === M.here && !tr && p.scan < 1 ? `<button class="btn small" data-scan="${p.id}">Scan</button>` : ''}</li>`).join('') + '</ul>' : '<p class="muted">No worlds here.</p>'}` : lv ? '<p class="muted" style="font-size:.88rem">Visit to see its worlds.</p>' : ''}
+    ${sel.id === M.here && !tr && V3D.ok && !UI.settings.flat ? `<div class="row" role="group" aria-label="System view" style="margin:8px 0 4px"><button class="btn small" data-sysfocus="0" aria-pressed="${!UI.orbitFocus}">☀ Whole system</button><button class="btn small" data-sysfocus="1" aria-pressed="${!!UI.orbitFocus}">🛰 Follow the Gale</button></div><div id="sysview" class="deckwrap" style="touch-action:none"></div><p class="muted" style="font-size:.8rem;margin:4px 0">${M.hop ? 'Under way to ' + esc(SIM.planetById(M.hop.to).name) + '.' : M.at ? 'In orbit of ' + esc(SIM.planetById(M.at).name) + '.' : ''} Drag to turn, pinch or scroll to zoom, tap a world. Gray worlds are unscanned. Everything here is also in the list below.</p>` : ''}
+    ${lv === 2 ? `<h4 style="margin:10px 0 4px">Worlds</h4>${sel.planets.length ? '<ul class="plain">' + sel.planets.map(p => `<li><span><strong>${esc(p.name)}</strong><br><span class="muted" style="font-size:.85rem">${esc(planetLine(p))}${p.note ? ' · ' + esc(p.note) : ''}</span></span>${planetActs(p, sel, M, tr)}</li>`).join('') + '</ul>' : '<p class="muted">No worlds here.</p>'}` : lv ? '<p class="muted" style="font-size:.88rem">Visit to see its worlds.</p>' : ''}
    </section>
    <h3>Systems</h3><div class="list-rooms">${M.systems.slice().sort((a, b) => SIM.lyBetween(hereS, a) - SIM.lyBetween(hereS, b)).map(sy => { const l = SIM.chartLevel(sy), t = D.cluster.starTypes.find(q => q.id === sy.star);
      return `<button data-sysl="${sy.id}" aria-pressed="${sel.id === sy.id}"><strong>${l ? esc(sy.name) : 'Uncharted system'}</strong> <span class="muted">${sy.id === M.here ? 'here' : SIM.lyBetween(hereS, sy) + ' ly'}</span><br><span class="muted" style="font-size:.85rem">${l ? esc(t.label) + (l === 2 ? ' · ' + sy.planets.length + ' worlds · ' + sy.planets.filter(p => p.scan >= 1).length + ' scanned' : ' · not visited') : 'beyond sensor range'}</span></button>`; }).join('')}</div>`;
   m.querySelectorAll('[data-sys]').forEach(g => g.addEventListener('click', () => { UI.sysSel = g.dataset.sys; renderMain(); announce((SIM.chartLevel(SIM_sys(UI.sysSel)) ? SIM_sys(UI.sysSel).name : 'Uncharted system') + ' selected.'); }));
   m.querySelectorAll('[data-sysl]').forEach(b => b.onclick = () => { UI.sysSel = b.dataset.sysl; renderMain(); focusSel('#syspanel h3'); });
   const sc = $('#setcourse'); if (sc) sc.onclick = () => { if (sc.getAttribute('aria-disabled')) return toast(SIM.canTravel(sel.id)); const e = SIM.travel(sel.id); if (e) return toast(e); AUDIO.play('mission_launch'); toast('Course set for ' + sel.name + '.'); renderAll(); };
+  { const host = m.querySelector('#sysview'); if (host) { if (!UI.sysv) UI.sysv = V3D.systemView(host, SIM, { state: () => S, calm: () => UI.settings.calm, focusOrbit: () => UI.orbitFocus, onTap: pid => openWorld(pid) }); else UI.sysv.attach(host); UI.sysv.update(S, D); } }
+  m.querySelectorAll('[data-sysfocus]').forEach(b => b.onclick = () => { UI.orbitFocus = b.dataset.sysfocus === '1'; renderMain(); });
+  m.querySelectorAll('[data-fly]').forEach(b => b.onclick = () => { const e = SIM.flyTo(b.dataset.fly); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
   m.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => { UI.mission = Object.assign(UI.mission || { team: [], supplies: false }, { type: 'orbital_scan', target: b.dataset.scan }); UI.spaceSeg = 'missions'; renderMain(); focusSel('[data-mt="orbital_scan"]'); });
 }
 const SIM_sys = id => id && S.map.systems.find(q => q.id === id);

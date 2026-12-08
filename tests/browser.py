@@ -299,7 +299,15 @@ def steps(pg, name):
     if pg.locator('#setcourse').count() != 1: errors.append(f'{name}: no Set course button on another system')
     pg.screenshot(path=f'{SHOTS}/{name}_5b_map.png', full_page=True)
     pg.click(f'[data-sysl="{sysl[0]}"]')
-    if pg.locator('[data-scan]').count() < 1: errors.append(f'{name}: no Scan buttons in the home system')
+    if pg.locator('[data-scan]').count() < 1 and pg.evaluate("SIM.planetById(SIM.S.map.at).scan") < 1: errors.append(f'{name}: no Scan button for the world in orbit')
+    if pg.evaluate('V3D.ok'):
+        pg.wait_for_selector('#sysview canvas'); pg.wait_for_timeout(600); pg.locator('#sysview').screenshot(path=f'{SHOTS}/{name}_5m_system.png')
+    if pg.locator('[data-fly]').count() < 1: errors.append(f'{name}: no Fly here buttons')
+    else:
+        pg.locator('[data-fly]').first.click(); pg.wait_for_timeout(100)
+        if not pg.evaluate('!!SIM.S.map.hop'): errors.append(f'{name}: flying to another world did not start')
+        else:
+            pg.evaluate('SIM.advance(SIM.S.map.hop.end - SIM.S.t + 5)'); pg.click('[data-msub="missions"]'); pg.click('[data-msub="map"]')
     # mission: orbital scan with the captain + someone else
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]')
     ids = pg.eval_on_selector_all('[data-tm]', 'els => els.map(e => e.dataset.tm)')
