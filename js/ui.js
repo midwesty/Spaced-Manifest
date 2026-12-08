@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
 window.UI_DEBUG = UI;
@@ -492,11 +492,12 @@ function viewShip(m) {
   $('#viewport').onclick = openViewport;
   if (use3d) {
     const host = $('#deckhost');
-    if (!UI.deck) UI.deck = DECKVIEW.create(host, { overlay: () => B().overlay, onTap: deckTap, isPainting: () => B().mode === 'corridor', onPaint: (x, y) => { if (!UI.painting) { UI.painting = true; SIM.snapshot(B().erase ? 'erase corridor' : 'lay corridor'); } SIM.setCorridor(x, y, !B().erase, B().deck); UI.deck.update(S, D, SIM, null, B().deck); }, onPaintEnd: () => { UI.painting = false; renderAll(true); refreshPanel(); } });
+    if (!UI.deck) UI.deck = DECKVIEW.create(host, { overlay: () => B().overlay, onTap: deckTap, isPainting: () => B().mode === 'corridor', onPaint: (x, y) => { if (!UI.painting) { UI.painting = true; SIM.snapshot(B().erase ? 'erase corridor' : 'lay corridor'); } SIM.setCorridor(x, y, !B().erase, B().deck); UI.deck.update(S, D, SIM, null, B().deck); }, onPaintEnd: () => { UI.painting = false; renderAll(true); refreshPanel(); }, follow: () => UI.follow, onFollowDeck: d => { B().deck = d; renderMain(); } });
     else UI.deck.attach(host);
     host.insertBefore(UI.deck.canvas, host.firstChild);
     UI.deck.update(S, D, SIM, g && { cells: g.cells, bad: !!g.why }, b.deck);
     $('#rotL').onclick = () => UI.deck.turn(-1); $('#rotR').onclick = () => UI.deck.turn(1);
+    if (UI.follow && S.people[UI.follow]) { const fb = document.createElement('div'); fb.className = 'followbar'; fb.id = 'followbar'; fb.setAttribute('role', 'status'); host.appendChild(fb); followText(); }
     $('#zin').onclick = () => UI.deck.zoom(0.8); $('#zout').onclick = () => UI.deck.zoom(1.25); $('#dhome').onclick = () => UI.deck.home();
   } else {
     const svg = $('#flatdeck');
@@ -828,7 +829,7 @@ function viewCrew(m) {
      const duty = p.duty ? D.duties.find(d => d.id === p.duty) : null;
      return `<article class="card person"${p.state === 'dead' ? ' style="opacity:.6"' : ''}>${pic(p, 64)}<div>
       <h3 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h3>
-      <div class="muted" style="font-size:.85rem">${esc(p.earthProfession)} · ${stateText(p)}</div>
+      <div class="muted" style="font-size:.85rem">${esc(p.earthProfession)} · ${stateText(p)}</div>${nowText(p)}
       ${p.state !== 'dead' ? `<div class="kv" style="margin:6px 0"><span>Health</span>${bar(p.health, 'Health')}<span>Morale</span>${bar(p.morale, 'Morale')}</div>
       <div style="font-size:.88rem">${duty && p.state === 'reviving' ? 'Will start: ' : ''}${duty ? (p.state === 'reviving' ? '' : 'Duty: ') + '<strong>' + esc(duty.label) + '</strong>' + (p.duty === 'train' ? ' (' + esc(D.skills.find(s => s.id === p.trainSkill).label) + ')' : '') + (SIM.isOffRole(p, p.duty) && p.duty !== 'train' ? ' <span class="warn">(untrained)</span>' : '') : (p.state === 'active' ? '<span class="warn">No duty assigned</span>' : '')}</div>` : `<div class="muted">${esc(p.cause || '')}</div>`}
       <div class="row" style="margin-top:6px"><button class="btn small" data-person="${p.id}">${p.state === 'active' || p.state === 'reviving' ? 'Assign / details' : 'Details'}</button>${favBtn(p)}</div></div></article>`; }).join('') || '<p class="muted">Nobody matches.</p>'}</div>`;
@@ -1084,7 +1085,13 @@ function viewMissions(m) {
 }
 function viewLog(m) {
   const fmt = t => 'Day ' + (Math.floor(t / SIM.DAY) + 1) + ' ' + String(Math.floor(t % SIM.DAY / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
-  m.innerHTML = `<h2>Captain's log</h2><ul class="log">${[...S.log].reverse().slice(0, 150).map(l => `<li class="${l.kind}"><span class="muted" style="font-size:.8rem">${fmt(l.t)}</span><br>${l.kind === 'cam' ? '<strong>CAM:</strong> ' : ''}${esc(l.text.replace(/^CAM: /, ''))}</li>`).join('')}</ul>`;
+  const seg = UI.logSeg || 'log', st = (S.stories || []).slice().reverse();
+  const nameLinks = (text, ids) => { let h = esc(text); for (const id of ids || []) { const q = S.people[id]; if (q) h = h.split(esc(nameFor(q))).join(`<button class="linkish" data-person="${id}">${esc(nameFor(q))}</button>`); } return h; };
+  m.innerHTML = `<div class="pal" role="tablist" aria-label="Log" style="margin-bottom:8px"><button role="tab" aria-selected="${seg === 'log'}" aria-pressed="${seg === 'log'}" data-lseg="log">Captain's log</button><button role="tab" aria-selected="${seg === 'stories'}" aria-pressed="${seg === 'stories'}" data-lseg="stories">Crew stories${st.length ? ' (' + st.length + ')' : ''}</button></div>
+   ${seg === 'stories' ? `<h2 class="sr-only">Crew stories</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Small moments from crew life: friendships, quarrels, kindnesses. Tap a name to open their file.</p>${st.length ? `<ul class="log">${st.slice(0, 150).map(e => `<li class="${e.kind === 'tension' ? 'bad' : 'good'}"><span class="muted" style="font-size:.8rem">${fmt(e.t)}</span> <span aria-hidden="true">${e.kind === 'tension' ? '⚡' : '♥'}</span><br>${nameLinks(e.text, e.ids)}</li>`).join('')}</ul>` : '<p class="muted">Nothing yet. Stories start once a few people share rooms.</p>'}`
+   : `<h2>Captain's log</h2><ul class="log">${[...S.log].reverse().slice(0, 150).map(l => `<li class="${l.kind}"><span class="muted" style="font-size:.8rem">${fmt(l.t)}</span><br>${l.kind === 'cam' ? '<strong>CAM:</strong> ' : ''}${esc(l.text.replace(/^CAM: /, ''))}</li>`).join('')}</ul>`}`;
+  m.querySelectorAll('[data-lseg]').forEach(b => b.onclick = () => { UI.logSeg = b.dataset.lseg; renderMain(); focusSel(`[data-lseg="${UI.logSeg}"]`); });
+  m.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
 }
 function viewMenu(m) {
   const st = UI.settings;
@@ -1227,6 +1234,30 @@ function roomReport(r) {
   if (R.extra) h += `<p style="margin:4px 0 0" class="muted">${esc(R.extra)}</p>`;
   return h + '</div>';
 }
+/* ---------- daily life on the person panel ---------- */
+function followText() {
+  const fb = $('#followbar'), p = UI.follow && S.people[UI.follow]; if (!fb) return;
+  if (!p || !['active', 'reviving'].includes(p.state)) { UI.follow = null; fb.remove(); return; }
+  const L = SIM.lifeOf(p), txt = `👁 <strong>${esc(p.name.first)}</strong>: <span aria-hidden="true">${p.act ? p.act.emo : ''}</span> ${esc(p.act ? p.act.label : '')}${L.roomLabel ? ' · ' + esc(L.roomLabel) : ''}`;
+  if (fb.dataset.t !== txt) { fb.dataset.t = txt; fb.innerHTML = `<span>${txt}</span><span class="row" style="gap:4px"><button class="btn small" id="fbopen">File</button><button class="btn small" id="fbstop">✕ Stop following</button></span>`;
+    fb.querySelector('#fbopen').onclick = () => openPerson(p.id); fb.querySelector('#fbstop').onclick = () => { UI.follow = null; fb.remove(); announce('Stopped following.'); }; }
+}
+function nowText(p) { if (!SIM.LIFEON() || !p.act || !['active', 'reviving'].includes(p.state)) return ''; const L = SIM.lifeOf(p); return `<div class="nowline"><span class="emo" aria-hidden="true">${p.act.emo}</span> ${esc(p.act.label)}${L.roomLabel ? ' <span class="muted">· ' + esc(L.roomLabel) + (S.decks.length > 1 ? ', ' + esc(deckName(L.deck).toLowerCase()) : '') + '</span>' : ''}</div>`; }
+function lifeHTML(p) {
+  if (!SIM.LIFEON() || !['active', 'reviving'].includes(p.state) || !p.act) return '';
+  const L = SIM.lifeOf(p), when = t => { const m = t % SIM.DAY; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  const relCls = w => /friend/.test(w) ? 'ok' : /rival|enemy/.test(w) ? 'bad' : 'muted';
+  return `<section class="lifebox" aria-labelledby="lifeh"><h3 id="lifeh" style="margin:10px 0 4px">Right now</h3>
+   <p class="nowbig"><span class="emo" aria-hidden="true">${p.act.emo}</span> <strong>${esc(p.act.label)}</strong>${L.roomLabel ? ' · ' + esc(L.roomLabel) : ''}${p.act.why.length ? `<br><span class="muted" style="font-size:.85rem">Why: ${esc(p.act.why.join(', '))}</span>` : ''}</p>
+   <div class="row"><button class="btn small" id="pfollow">👁 Follow on the deck</button>${favBtn(p)}
+    <label class="field fsel"><span>Shift</span><select id="pshift">${D.life.shifts.map(sh => `<option value="${sh.id}"${p.shift === sh.id ? ' selected' : ''}>${esc(sh.label)} (${sh.start}:00–${sh.end}:00)</option>`).join('')}</select></label></div>
+   <details><summary>Needs</summary><div class="kv" style="margin:4px 0">${L.needs.map(n => `<span>${esc(n.label)}</span>${bar(n.v, n.label)}`).join('')}</div></details>
+   <details><summary>Today so far</summary><ol class="trace">${L.trace.map(t => `<li><span class="muted">${when(t.t)}</span> <span aria-hidden="true">${t.emo}</span> ${esc(t.label)}${t.room ? ' <span class="muted">(' + esc(t.room) + ')</span>' : ''}${t.why.length ? '<br><span class="muted" style="font-size:.8rem">' + esc(t.why.join(', ')) + '</span>' : ''}</li>`).join('')}</ol></details>
+   <details${L.rels.length ? ' open' : ''}><summary>People in their life (${L.rels.length})</summary>${L.rels.length ? `<ul class="plain">${L.rels.slice(0, 12).map(r => `<li><button class="linkish" data-person="${r.id}">${esc(r.name)}</button> <span class="${relCls(r.word)}">${esc(r.word)}</span> <span class="muted" style="font-size:.8rem">(likes ${r.a > 0 ? '+' : ''}${r.a}, knows ${r.f})</span></li>`).join('')}</ul>` : '<p class="muted" style="font-size:.85rem">Nobody yet. Put people in shared rooms: the mess hall, the lounge, the commons.</p>'}</details>
+   ${L.moodlets.length ? `<details><summary>Moods</summary><ul class="plain">${L.moodlets.slice(0, 8).map(m => `<li><span class="${m.v > 0 ? 'ok' : 'bad'}">${m.v > 0 ? '▲' : '▼'} ${esc(m.text)}</span></li>`).join('')}</ul></details>` : ''}
+   ${L.plog.length ? `<details><summary>Their story</summary><ul class="plain">${L.plog.slice(0, 12).map(e => `<li style="font-size:.88rem"><span class="muted">Day ${Math.floor(e.t / SIM.DAY) + 1}</span> ${esc(e.text)}</li>`).join('')}</ul></details>` : ''}
+  </section>`;
+}
 function openPerson(id) {
   const p = S.people[id]; if (!p) return;
   const v = vis(p), asleep = p.state === 'asleep';
@@ -1251,6 +1282,7 @@ function openPerson(id) {
     ${asleep ? `<span>Pod</span>${bar(p.podCondition, 'Pod condition')}` : `<span>Health</span>${bar(p.health, 'Health')}<span>Morale</span>${bar(p.morale, 'Morale')}`}
     ${S.trust >= 85 && p.secret ? `<span>CAM's note</span><span class="warn">${esc(p.secret)}</span>` : ''}
    </div>
+   ${lifeHTML(p)}
    ${(() => { const ms = SIM.mutations(p); return ms.length ? `<h3 style="margin-top:10px">Body changes</h3><ul class="plain">${ms.map(x => `<li><span><strong>${esc(x.label)}: ${esc(x.m.name)}</strong> <span class="muted">(${esc(x.m.typeLabel)}, tier ${x.m.tier})</span><br><span class="muted" style="font-size:.85rem">${esc(x.m.description.charAt(0).toUpperCase() + x.m.description.slice(1))}. +${D.exposures.tiers[x.m.tier - 1].statBonus} ${esc(D.exposures.zones.find(z => z.id === x.zone).stat)}. ${esc(x.m.drawback)}</span></span>${showExp && x.m.tier === 1 && !SIM.canReverse(p.id, x.m.type, x.zone) ? `<button class="btn small" data-rev="${x.m.type}:${x.zone}">Reverse (${D.exposureRules.reverse.cost.medicine} medicine)</button>` : ''}</li>`).join('')}</ul>` : ''; })()}
    ${p.clone ? `<p class="muted" style="font-size:.88rem">Grown in the cloning lab from ${esc((S.people[p.cloneOf] && nameFor(S.people[p.cloneOf])) || 'a banked sample')}. Same body, a life of their own.</p>` : ''}
    ${p.state !== 'dead' || S.genes['person:' + p.id] ? `<div class="row" style="margin:6px 0">${S.genes['person:' + p.id] ? `<span class="muted" style="font-size:.85rem">DNA in the gene vault.</span> <button class="btn small" id="pclone">Grow a clone</button>` : `<button class="btn small" id="pbank">Bank DNA (med bay, ${D.husbandry.genes.bankPerson.medicine} medicine)</button>`}</div>` : ''}
@@ -1269,6 +1301,10 @@ function openPerson(id) {
      if (d) d.onchange = () => { sh.querySelector('#ptrainwrap').hidden = d.value !== 'train'; SIM.assign(p.id, d.value, sh.querySelector('#ptrain').value); renderAll(true); };
      const t = sh.querySelector('#ptrain'); if (t) t.onchange = () => { SIM.assign(p.id, 'train', t.value); };
      const h = sh.querySelector('#pheir'); if (h) h.onclick = () => { act(SIM.setHeir(p.id)); openPerson(id); };
+     const fo = sh.querySelector('#pfollow'); if (fo) fo.onclick = () => { UI.follow = p.id; const L = SIM.lifeOf(p); closeSheet(); UI.tab = 'ship'; const b = B(); b.view = 'deck'; if (L.deck != null) b.deck = L.deck; renderAll(); toast('Following ' + p.name.first + '. Tap ✕ Stop following to let go.'); };
+     const ps = sh.querySelector('#pshift'); if (ps) ps.onchange = () => { const e = SIM.setShift(p.id, ps.value); if (e) return toast(e); toast(p.name.first + ' moves to the ' + ps.value + ' shift.'); };
+     sh.querySelectorAll('.lifebox [data-person]').forEach(x => x.onclick = () => openPerson(x.dataset.person));
+     sh.querySelectorAll('.lifebox [data-fav]').forEach(x => x.onclick = () => { S.favs = S.favs || {}; if (S.favs[x.dataset.fav]) delete S.favs[x.dataset.fav]; else S.favs[x.dataset.fav] = true; openPerson(id); });
      const fz = sh.querySelector('#pfreeze'); if (fz) fz.onclick = () => { const e = SIM.freeze(p.id); if (e) return toast(e); toast(p.name.first + ' is back in cryo.'); closeSheet(); renderAll(true); };
      const w = sh.querySelector('#pwake'); if (w) w.onclick = () => { const r = SIM.wake(p.id); if (r) toast(r); else { closeSheet(); toast(nameFor(p) + ' is waking.'); } };
    });
@@ -1285,7 +1321,7 @@ function tick() {
     SIM.advance(Math.round(perReal * 0.25 * UI.speed));
   }
   const d = Math.floor(S.t / SIM.DAY);
-  updateTop();
+  updateTop(); followText();
   if (S.log.length !== UI.lastLogLen) { UI.lastLogLen = S.log.length; renderCam(); if (!UI.sheet && (UI.tab === 'log' || UI.tab === 'missions')) renderMain(); }
   if (d !== UI.lastDay) { UI.lastDay = d; if (!UI.sheet && UI.tab !== 'menu' && !(document.activeElement && /SELECT|INPUT/.test(document.activeElement.tagName))) renderMain(); save(); }
 }

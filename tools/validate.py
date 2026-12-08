@@ -242,6 +242,18 @@ for p in pe['peoples']:
     for b in p['biomes']:
         if b not in biomes: err.append(f"peoples: {p['id']} lives in unknown biome {b}")
 
+# daily life (v0.24)
+lf = J('life.json'); need_ids = {n['id'] for n in lf['needs']}
+uniq(lf['acts'], 'id', 'life acts')
+for a in lf['acts']:
+    for r in a['rooms']:
+        if r not in room_ids: err.append(f"life act {a['id']}: room {r} missing")
+    if not a['rooms'] and not a.get('here'): err.append(f"life act {a['id']}: nowhere to do it")
+    for k in a['fx']:
+        if k not in need_ids: err.append(f"life act {a['id']}: unknown need {k}")
+    if len(a['dur']) != 2 or a['dur'][0] > a['dur'][1]: err.append(f"life act {a['id']}: bad duration")
+for sh in lf['shifts']:
+    if not (0 <= sh['start'] < 24 and 0 <= sh['end'] <= 24): err.append(f"shift {sh['id']}: bad hours")
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)

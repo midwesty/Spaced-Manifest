@@ -1,0 +1,212 @@
+{
+ "traits": [
+  {
+   "id": "social",
+   "label": "Outgoing",
+   "lo": "Homebody"
+  },
+  {
+   "id": "ambition",
+   "label": "Ambitious",
+   "lo": "Laid-back"
+  },
+  {
+   "id": "kindness",
+   "label": "Kind",
+   "lo": "Mean"
+  },
+  {
+   "id": "impulse",
+   "label": "Impulsive",
+   "lo": "Careful"
+  },
+  {
+   "id": "creativity",
+   "label": "Creative",
+   "lo": "Practical"
+  },
+  {
+   "id": "drive",
+   "label": "Fitness drive",
+   "lo": "Couch-bound"
+  },
+  {
+   "id": "vice",
+   "label": "Vice-prone",
+   "lo": "Straight-laced"
+  },
+  {
+   "id": "romance",
+   "label": "Romantic",
+   "lo": "Unromantic"
+  },
+  {
+   "id": "neat",
+   "label": "Neat",
+   "lo": "Messy"
+  },
+  {
+   "id": "standards",
+   "label": "High standards",
+   "lo": "Easygoing"
+  },
+  {
+   "id": "groomed",
+   "label": "Well-groomed",
+   "lo": "Scruffy"
+  },
+  {
+   "id": "frugal",
+   "label": "Frugal",
+   "lo": "Spendy"
+  },
+  {
+   "id": "honest",
+   "label": "Honest",
+   "lo": "Shifty"
+  },
+  {
+   "id": "jealous",
+   "label": "Jealous",
+   "lo": "Trusting"
+  },
+  {
+   "id": "temper",
+   "label": "Hot-tempered",
+   "lo": "Calm"
+  },
+  {
+   "id": "patience",
+   "label": "Patient",
+   "lo": "Restless"
+  },
+  {
+   "id": "humor",
+   "label": "Funny",
+   "lo": "Serious"
+  },
+  {
+   "id": "curious",
+   "label": "Curious",
+   "lo": "Set in their ways"
+  },
+  {
+   "id": "risk",
+   "label": "Risk-taker",
+   "lo": "Cautious"
+  },
+  {
+   "id": "optimism",
+   "label": "Optimistic",
+   "lo": "Gloomy"
+  },
+  {
+   "id": "loyal",
+   "label": "Loyal",
+   "lo": "Fickle"
+  }
+ ],
+ "interests": [
+  {
+   "id": "painting",
+   "label": "Painting",
+   "pro": "self_artist"
+  },
+  {
+   "id": "music",
+   "label": "Music",
+   "pro": "self_musician"
+  },
+  {
+   "id": "writing",
+   "label": "Writing",
+   "pro": "self_writer"
+  },
+  {
+   "id": "gaming",
+   "label": "Video games"
+  },
+  {
+   "id": "tv",
+   "label": "TV"
+  },
+  {
+   "id": "gardening",
+   "label": "Gardening"
+  },
+  {
+   "id": "fishing",
+   "label": "Fishing"
+  },
+  {
+   "id": "cooking",
+   "label": "Cooking"
+  },
+  {
+   "id": "fitness",
+   "label": "Fitness"
+  },
+  {
+   "id": "reading",
+   "label": "Reading"
+  },
+  {
+   "id": "tinkering",
+   "label": "Tinkering"
+  },
+  {
+   "id": "internet",
+   "label": "The internet"
+  },
+  {
+   "id": "faith",
+   "label": "Church"
+  },
+  {
+   "id": "volunteering",
+   "label": "Volunteering"
+  },
+  {
+   "id": "nightlife",
+   "label": "Nightlife"
+  },
+  {
+   "id": "dancing",
+   "label": "Dancing"
+  },
+  {
+   "id": "collecting",
+   "label": "Collecting records"
+  },
+  {
+   "id": "outdoors",
+   "label": "The outdoors"
+  },
+  {
+   "id": "crafts",
+   "label": "Crafts and puzzles"
+  },
+  {
+   "id": "photography",
+   "label": "Photography"
+  },
+  {
+   "id": "animals",
+   "label": "Animals",
+   "pro": "self_dogwalker"
+  },
+  {
+   "id": "cars",
+   "label": "Cars"
+  }
+ ],
+ "needWord": {
+  "energy": "tired",
+  "hunger": "hungry",
+  "fun": "bored",
+  "social": "lonely",
+  "comfort": "stressed",
+  "hygiene": "feels grubby",
+  "bladder": "needs the bathroom"
+ }
+}

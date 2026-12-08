@@ -79,7 +79,7 @@ function create(container, opts) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); scene.add(new T.Points(g, new T.PointsMaterial({ color: 0xf4ead2, size: 1.4, sizeAttenuation: false }))); }
   const cam = new T.PerspectiveCamera(38, 1, 0.5, 1500);
   const C = { tx: 4, tz: 0, yaw: Math.PI * 0.12, yawGoal: Math.PI * 0.12, dist: 46 };
-  let S = null, D = null, SIM = null, DI = 0, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], crit = [], ctime = 0, alive = true, raf = 0;
+  let lastFp = null, ringW = null, rt = 0, S = null, D = null, SIM = null, DI = 0, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], crit = [], ctime = 0, alive = true, raf = 0;
   scene.add(deck); scene.add(ghost);
   let W = 32, H = 20; const wx = x => (x + 0.5) * CELL - W * CELL / 2, wz = y => (y + 0.5) * CELL - H * CELL / 2;
   function size() { const host = cv.parentElement || container; const w = host.clientWidth || 360, h = Math.round(Math.min(Math.max(innerHeight * 0.5, 300), 600)); R.setSize(w, h, false); cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
@@ -177,24 +177,66 @@ function create(container, opts) {
       }
     }
     crit = critters;
+    const life = SIM.LIFEON && SIM.LIFEON();
     for (const id of S.order) {
       const p = S.people[id]; if (!['active', 'reviving'].includes(p.state)) continue;
       const du = p.duty && D.duty[p.duty];
-      let room = p.state === 'reviving' ? cryo : du && du.room !== 'anywhere' ? S.rooms.find(r => r.type === du.room && r.built) : home;
-      if (!room) room = home; if (!room || (room.deck || 0) !== DI) continue;
+      let room = life && p.act && p.act.room != null ? S.rooms.find(r => r.uid === p.act.room) : p.state === 'reviving' ? cryo : du && du.room !== 'anywhere' ? S.rooms.find(r => r.type === du.room && r.built) : home;
+      if (!room) room = home; if (!room) continue;
+      const here = (room.deck || 0) === DI; if (!here && !life) continue;
       const mz = {}; for (const x of SIM.mutations(p)) mz[x.zone] = { type: x.m.type, tier: x.m.tier };
       let f; if (SIM.isAlien(p) && !SIM.humanBody(p)) { const P0 = D.peoples.peoples.find(x => x.id === p.species), ms = SIM.mutations(p), ML = ms.length && D.mutationLooks.types[ms[0].m.type]; f = root.V3D.creature(P0.look, [P0.hues[0], ML ? ML.glow : P0.hues[1]], 2); f.scale.multiplyScalar(1.6); }
       else f = root.V3D.person(p.look, mz, D.mutationLooks);
-      scene.add(f);
+      scene.add(f); f.visible = here;
       const cells = room.cells, at = cells[k++ % cells.length];
       f.position.set(wx(at[0]) + ((k % 3) - 1) * 0.45, 0, wz(at[1]) + ((k % 2) ? 0.4 : -0.4));
-      if (p.state === 'reviving') { f.rotation.z = Math.PI / 2.2; f.position.y = 0.35; walkers.push({ f, still: true }); continue; }
-      walkers.push({ f, room, cells: cells.map(([x, y]) => y * W + x), at: at[1] * W + at[0], path: [], t: 0, wait: Math.random() * 4, passable, owner });
+      if (p.state === 'reviving' && !life) { f.rotation.z = Math.PI / 2.2; f.position.y = 0.35; walkers.push({ f, still: true }); continue; }
+      const w = { f, pid: id, room, roomUid: room.uid, cells: cells.map(([x, y]) => y * W + x), at: at[1] * W + at[0], path: [], t: 0, wait: Math.random() * 4, passable, owner, life };
+      if (life && p.act) { w.emo = p.act.emo; w.bub = bubble(p.act.emo); f.add(w.bub); w.lying = false; }
+      walkers.push(w);
+    }
+  }
+  const EMO = new Map();
+  function bubble(emo) {   // a small activity icon floating over someone's head
+    let tex = EMO.get(emo);
+    if (!tex) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = 'rgba(11,17,32,.78)'; g.beginPath(); g.arc(32, 32, 28, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#f0b44c'; g.lineWidth = 3; g.stroke(); g.font = '34px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(emo || '•', 32, 35); tex = new T.CanvasTexture(c); EMO.set(emo, tex); }
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, depthTest: false, transparent: true })); sp.scale.set(0.62, 0.62, 1); sp.position.set(0, 2.05, 0); sp.renderOrder = 5; return sp;
+  }
+  function bfs(from, goals, extra) {
+    const G = new Set(goals), prev = new Map([[from, -1]]), q = [from]; let end = -1;
+    const allowed = i => G.has(i) || extra.has(i) || walkersPass(i);
+    while (q.length) { const c = q.shift(); if (G.has(c)) { end = c; break; } const x = c % W, y = (c / W) | 0;
+      for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const ni = ny * W + nx; if (!prev.has(ni) && allowed(ni)) { prev.set(ni, c); q.push(ni); } } }
+    if (end < 0) return null; const p = []; for (let c = end; c !== from && c !== -1; c = prev.get(c)) p.unshift(c); return p;
+  }
+  let walkersPass = () => false;
+  function liftCells() { const out = []; for (const r of S.rooms) if (r.type === 'lift' && (r.deck || 0) === DI) for (const [x, y] of r.cells) out.push(y * W + x); return out; }
+  function retarget() {   // follow each person's daily life: walk to the room of what they're doing now
+    for (const w of walkers) {
+      if (!w.life || w.still) continue; walkersPass = w.passable;
+      const p = S.people[w.pid]; if (!p || !p.act) continue;
+      if (w.emo !== p.act.emo) { w.emo = p.act.emo; if (w.bub) w.f.remove(w.bub); w.bub = bubble(p.act.emo); w.f.add(w.bub); }
+      const lie = (p.act.id === 'sleep' || p.act.id === 'reviving') && !w.path.length;
+      if (lie !== w.lying) { w.lying = lie; w.f.rotation.z = lie ? Math.PI / 2.2 : 0; w.f.position.y = lie ? 0.35 : 0; }
+      if (p.act.room == null || p.act.room === w.roomUid) continue;
+      const tr = S.rooms.find(r => r.uid === p.act.room); if (!tr) continue;
+      w.roomUid = tr.uid; w.lying = false; w.f.rotation.z = 0;
+      const tcells = tr.cells.map(([x, y]) => y * W + x);
+      if ((tr.deck || 0) === DI) {
+        if (!w.f.visible) { const lc = liftCells(); w.at = lc.length ? lc[0] : tcells[0]; w.f.position.set(wx(w.at % W), 0, wz((w.at / W) | 0)); w.f.visible = true; }
+        const path = calm() ? null : bfs(w.at, tcells, new Set(w.cells));
+        w.room = tr; w.cells = tcells; w.leaving = false;
+        if (path && path.length) { w.path = path.slice(0, 60); w.t = 0; w.wait = 1; }
+        else { w.at = tcells[(tcells.length / 2) | 0]; w.path = []; w.f.position.set(wx(w.at % W), 0, wz((w.at / W) | 0)); }
+      } else if (w.f.visible) {
+        const lc = liftCells(), path = calm() || !lc.length ? null : bfs(w.at, lc, new Set(w.cells));
+        if (path && path.length) { w.path = path.slice(0, 60); w.t = 0; w.leaving = true; } else w.f.visible = false;
+      }
     }
   }
   function route(w) {
     // wander: out to the corridor and back, or across the room
-    const goal = Math.random() < 0.5 ? w.cells[Math.floor(Math.random() * w.cells.length)] : (() => { const c = []; S.decks[DI].corr.forEach((v, i) => { if (v) c.push(i); }); return c.length ? c[Math.floor(Math.random() * c.length)] : w.at; })();
+    const goal = w.life || Math.random() < 0.5 ? w.cells[Math.floor(Math.random() * w.cells.length)] : (() => { const c = []; S.decks[DI].corr.forEach((v, i) => { if (v) c.push(i); }); return c.length ? c[Math.floor(Math.random() * c.length)] : w.at; })();
     const prev = new Map([[w.at, -1]]), q = [w.at];
     const allowed = i => w.passable(i) || w.cells.includes(i);
     while (q.length) { const c = q.shift(); if (c === goal) break; const x = c % W, y = (c / W) | 0;
@@ -211,7 +253,10 @@ function create(container, opts) {
     for (const w of walkers) {
       if (w.still) continue;
       const ax = wx(w.at % W), az = wz((w.at / W) | 0);
+      if (!w.f.visible) continue;
       if (!w.path.length) {
+        if (w.leaving) { w.leaving = false; w.f.visible = false; continue; }
+        if (w.lying) continue;
         w.wait -= dt;
         if (w.wait <= 0) {
           if (w.returning) { w.returning = false; const goal = w.cells[0]; const save = w.cells; w.path = (() => { const prev = new Map([[w.at, -1]]), q = [w.at]; while (q.length) { const c = q.shift(); if (c === goal) break; const x = c % W, y = (c / W) | 0; for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const ni = ny * W + nx; if (!prev.has(ni) && (w.passable(ni) || save.includes(ni))) { prev.set(ni, c); q.push(ni); } } } if (!prev.has(goal)) return []; const p = []; for (let c = goal; c !== w.at && c !== -1; c = prev.get(c)) p.unshift(c); return p; })(); }
@@ -264,7 +309,14 @@ function create(container, opts) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     C.yaw += (C.yawGoal - C.yaw) * (calm() ? 1 : 0.15);
     cam.position.set(C.tx + Math.sin(C.yaw) * C.dist * 0.62, C.dist * 0.78, C.tz + Math.cos(C.yaw) * C.dist * 0.62); cam.lookAt(C.tx, 0, C.tz);
+    rt += dt; if (rt > 0.3) { rt = 0; retarget(); }
     if (!calm()) step(dt);
+    const fp = opts.follow && opts.follow();
+    if (fp !== lastFp) { lastFp = fp; if (ringW) { ringW.f.remove(ringW.ring); ringW = null; } if (fp) C.dist = Math.min(C.dist, 26); }
+    if (fp && (!ringW || ringW.pid !== fp || !walkers.includes(ringW))) { const w0 = walkers.find(x => x.pid === fp); if (w0) { if (!w0.ring) { w0.ring = new T.Mesh(new T.RingGeometry(0.42, 0.56, 28), new T.MeshBasicMaterial({ color: 0xf0b44c, side: T.DoubleSide, depthTest: false, transparent: true })); w0.ring.rotation.x = -Math.PI / 2; w0.ring.position.y = 0.04; w0.ring.renderOrder = 4; } w0.f.add(w0.ring); ringW = w0; } }
+    if (fp) { const w = walkers.find(x => x.pid === fp); const p = S.people[fp];
+      if (w && w.f.visible) { C.tx += (w.f.position.x - C.tx) * (calm() ? 1 : 0.08); C.tz += (w.f.position.z - C.tz) * (calm() ? 1 : 0.08); }
+      else if (p && p.act && p.act.room != null && opts.onFollowDeck) { const r = S.rooms.find(q => q.uid === p.act.room); if (r && (r.deck || 0) !== DI && !(w && w.leaving)) opts.onFollowDeck(r.deck || 0); } }
     const blink = Math.sin(now / 160) > 0; deck.traverse(o => { if (o.userData.blink) o.visible = blink || calm(); });
     R.render(scene, cam);
   })(last);

@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); return s; }
@@ -853,6 +853,34 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const sec = SIM.sealedSections(0)[0], m1 = SIM.S.res.metals;
   ok(SIM.stripSection(sec.x, sec.y, 0) === '' && SIM.S.res.metals === m1 + sec.n * 3, 'stripping a sealed section gives metal');
   ok(SIM.sealedSections(0).length === SIM.sealedSections(0).filter(x => x.x !== sec.x || x.y !== sec.y).length && SIM.canBuild('quarters', sec.x, sec.y) !== '', 'and that space is gone');
+}
+// ---- 28. v0.24: daily life (ported Humanaquarium engine) ----
+{
+  const SIM = freshSim(); SIM.newGame(11); SIM.createCaptain({ name: { first: 'Test', last: 'Cap' } });
+  SIM.S.res.food = 500; SIM.S.res.medicine = 50; SIM.S.res.metals = 600;
+  for (let y = 11; y <= 13; y++) for (let x = 6; x < 26; x++) if (!SIM.canBuild('quarters', x, y)) SIM.build('quarters', x, y);
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  for (const p of SIM.sleepers().slice(0, 6)) { SIM.S.people[p.id].state = 'active'; SIM.S.people[p.id].reviveLeft = 0; }
+  const crew = SIM.working(); const cook = crew.find(p => !p.isCaptain); SIM.assign(cook.id, 'cook_meals');
+  SIM.advance(SIM.DAY * 3);
+  ok(crew.every(p => p.act && p.act.label && p.needs && Object.values(p.needs).every(v => v >= 0 && v <= 100)), 'everyone is doing something, needs in range');
+  ok(crew.some(p => (p.trace || []).some(t => t.label === 'Sleeping')), 'people sleep');
+  ok(crew.every(p => (p.trace || []).length >= 3), 'and do several things a day');
+  SIM.setShift(cook.id, 'day'); SIM.advance(((34 * 60) - (SIM.S.t % SIM.DAY)) % SIM.DAY || SIM.DAY);   // to 10:00
+  ok(cook.act.id === 'work' && cook.act.why.some(w => /shift/.test(w)), 'the cook is at work mid-shift (' + cook.act.label + ' at ' + Math.floor((SIM.S.t % SIM.DAY) / 60) + 'h)');
+  SIM.advance(SIM.DAY * 6);
+  const rels = crew.reduce((a, p) => a + Object.keys(p.rel || {}).length, 0);
+  ok(rels > 0, 'people get to know each other (' + rels + ' acquaintances)');
+  ok((SIM.S.stories || []).length > 0 || crew.some(p => (p.plog || []).length), 'small stories are recorded');
+  const L = SIM.lifeOf(cook); ok(L.needs.length === 6 && L.shift && L.trace.length, 'lifeOf gives the panel what it needs');
+  // night shift sleeps in the day
+  const nb = crew.find(p => !p.isCaptain && p !== cook); SIM.setShift(nb.id, 'night'); SIM.advance(SIM.DAY * 2);
+  const sleptAt = nb.trace.filter(t => t.label === 'Sleeping').map(t => Math.floor((t.t % SIM.DAY) / 60));
+  ok(sleptAt.length === 0 || sleptAt.some(h => h >= 6 && h <= 18), 'a night-shift worker sleeps in the day (' + sleptAt + ')');
+  // the switch turns it off
+  SIM.S.cfg.switches.life = false; const before = JSON.stringify(nb.needs); SIM.advance(SIM.DAY); ok(JSON.stringify(nb.needs) === before, 'life switch off freezes it');
+  SIM.S.cfg.switches.life = true;
+  const js = SIM.serialize(); SIM.load(js); ok(SIM.S.people[cook.id].act && SIM.S.people[cook.id].needs, 'daily life survives save and load');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

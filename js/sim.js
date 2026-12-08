@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.23.0';
+const VERSION = '0.24.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -21,7 +21,7 @@ const r1 = v => Math.round(v * 10) / 10;
 
 function setData(d) {
   D = d;
-  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
+  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
   D.through = {};
   for (const t in d.hullParts.throughHull) { if (t[0] === '_') continue; const th = d.hullParts.throughHull[t]; D.through[t] = th; D.part[th.id] = { id: th.id, label: th.label, shape: th.shape, faces: [], cost: {}, mass: 0, drag: 1, power: 0, stats: {}, note: 'Part of the ' + D.room[t].label + '. It moves with the room.', through: t }; }
   D.craft = d.craft; D.ccls = idx(d.craft.classes); D.cmod = idx(d.craft.modules); D.ctpl = idx(d.craft.templates);
@@ -44,7 +44,7 @@ function newGame(seed) {
     power: { gen: 0, use: 0, short: false }, battery: 0, batteryCap: 0,
     trust: D.config.aiTrust.start, rooms: [], uid: 1, people: {}, order: [], captain: null, heir: null, acting: null,
     missions: [], log: [], stats: { woke: 0, deaths: 0, missions: 0, built: 0 }, over: false,
-    flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true } },
+    flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true, life: true } },
     suggestion: null, lastReal: 0,
   };
   S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; S.map = genCluster(); S.fauna = {}; S.studyFocus = null; S.peoples = genPeoples(); S.encounter = null; S.trophies = []; S.genes = {}; S.cloneJobs = []; S.herds = []; S.vault = Object.fromEntries(D.hb.earth.map(e => [e.id, e.vault])); UNDO.length = 0;
@@ -1073,6 +1073,169 @@ function answerEncounter(opt) {
       log('We refused, and they took it anyway: ' + lost.join(', ') + ' gone, and the ' + (r ? D.room[r.type].label.toLowerCase() : 'hull') + ' damaged in the boarding. Guns or drones would have kept them off.', 'bad'); } }
   S.encounter = null; return '';
 }
+/* ---------- daily life (v0.24): Humanaquarium's people engine, ported (HA itself is read only) and rewired to ship rooms ----------
+   Needs fall by the hour; each person scores the activities open to them (need deficits, interests, traits, repetition, hour)
+   and picks among the best; people sharing a room talk, joke, argue and help, which builds friendships and rivalries. */
+let OKC = null; const okR = t => { if (!OKC) return okRooms(t); let v = OKC.get(t); if (!v) { v = okRooms(t); OKC.set(t, v); } return v; };
+const LIFEON = () => !!(D.life && S.cfg.switches.life !== false);
+const hstr = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+let ACTX = null;
+function lifeIdx() { if (!ACTX || ACTX._d !== D.life) { ACTX = { _d: D.life }; for (const a of D.life.acts) ACTX[a.id] = a; } return ACTX; }
+const hourNow = () => Math.floor((S.t % DAY) / 60);
+const tr = (p, k) => (p.traits && p.traits[k] != null ? p.traits[k] : 50);
+function shiftFor(p) { if (p.isCaptain) return 'day'; const h = hstr(p.id) % 10; return h < 5 ? 'day' : h < 8 ? 'swing' : 'night'; }
+const SHIFT = p => D.life.shifts.find(s => s.id === (p.shift || 'day')) || D.life.shifts[0];
+function onShift(p, h) { const s = SHIFT(p); return s.start < s.end ? h >= s.start && h < s.end : h >= s.start || h < s.end; }
+const localHour = (p, h) => (h - SHIFT(p).start + 7 + 48) % 24;   // every shift lives the same day, shifted: work starts at "7"
+function setShift(id, sh) { const p = P(id); if (!p || !D.life.shifts.some(s => s.id === sh)) return 'Unknown shift.'; p.shift = sh; if (p.act && p.act.id === 'work') p.act.until = S.t; return ''; }
+function lifeInit(p) {
+  if (!D.life) return; p.needs = p.needs || {};
+  for (const n of D.life.needs) if (p.needs[n.id] == null) p.needs[n.id] = 55 + hstr(p.id + n.id) % 40;
+  p.rel = p.rel || {}; p.moodlets = p.moodlets || []; p.recent = p.recent || []; p.trace = p.trace || []; p.plog = p.plog || [];
+  if (!p.shift) p.shift = shiftFor(p);
+}
+function moodlet(p, text, v, days, who) { p.moodlets = (p.moodlets || []).filter(m => m.text !== text); p.moodlets.push({ text, v, until: S.t + days * DAY, who: who || null }); }
+function relOf(a, b) { a.rel = a.rel || {}; let r = a.rel[b.id]; if (!r) { r = a.rel[b.id] = { a: 0, f: 0 }; const k = Object.keys(a.rel); if (k.length > D.life.social.maxRel + 5) { k.sort((x, y) => (Math.abs(a.rel[x].a) + a.rel[x].f) - (Math.abs(a.rel[y].a) + a.rel[y].f)); for (const id of k.slice(0, k.length - D.life.social.maxRel)) if (id !== b.id && !a.rel[id].st) delete a.rel[id]; } } return r; }
+function relWord(r) { const L = D.life.social; return r.st || (r.a >= L.closeAt && r.f >= 40 ? 'close friend' : r.a >= L.friendAt && r.f >= 20 ? 'friend' : r.a <= -45 ? 'enemy' : r.a <= L.rivalAt ? 'rival' : 'knows'); }
+function plog(p, text) { p.plog = p.plog || []; p.plog.unshift({ t: S.t, text }); if (p.plog.length > 30) p.plog.pop(); }
+function story(text, ids, kind) { S.stories = S.stories || []; S.stories.push({ t: S.t, text, ids, kind: kind || 'life' }); if (S.stories.length > 200) S.stories.splice(0, S.stories.length - 200); }
+function homeRoom(p) {
+  if (p.isCaptain) { const cq = okR('captains_quarters')[0]; if (cq) return cq; }
+  if (isAlien(p) && D.ppl[p.species].crew && D.ppl[p.species].crew.lives.length) { const hb = okR('habitat').find(r => r.tune === p.species) || D.ppl[p.species].crew.lives.map(t => okR(t)[0]).find(Boolean); if (hb) return hb; }
+  const qs = okR('quarters'); return qs.length ? qs[hstr(p.id) % qs.length] : (S.rooms.find(r => r.type === 'cryo_bay') || null);
+}
+function roomFor(p, types, here) {
+  if (here) { const cur = S.rooms.find(r => r.uid === p.at); return cur || homeRoom(p); }
+  for (const t of types) { if (t === 'quarters') return homeRoom(p); const rs = okR(t); if (rs.length) { const same = rs.filter(r => (r.deck || 0) === ((S.rooms.find(q => q.uid === p.at) || {}).deck || 0)); const pool = same.length && rand() < 0.7 ? same : rs; return pool[Math.floor(rand() * pool.length)]; } }
+  return null;
+}
+function setAct(p, A, room, dur, why, label) {
+  p.act = { id: A.id, label: label || A.label, emo: A.emo || '•', pose: A.pose || 'stand', room: room ? room.uid : null, start: S.t, until: S.t + Math.max(10, Math.round(dur)), why: why || [] };
+  p.at = p.act.room;
+  p.recent = (p.recent || []).concat(A.id).slice(-6);
+  p.trace = (p.trace || []); p.trace.unshift({ t: S.t, label: p.act.label, emo: p.act.emo, why: p.act.why, room: room ? D.room[room.type].label : '' }); if (p.trace.length > 8) p.trace.pop();
+}
+const WORK = { id: 'work', label: 'Working', emo: '🛠️', pose: 'stand' }, REVIVE = { id: 'reviving', label: 'Recovering from revival', emo: '❄️', pose: 'lie' };
+function decideLife(p) {
+  const h = hourNow(), lh = localHour(p, h), I = lifeIdx(), L = D.life;
+  if (p.state === 'reviving') return setAct(p, REVIVE, S.rooms.find(r => r.type === 'cryo_bay') || homeRoom(p), 120, ['still thawing out']);
+  // work comes first during their shift (they still break for a meal when starving)
+  if (p.duty && onShift(p, h) && p.needs.hunger > 15 && p.needs.energy > 8) {
+    const du = D.duty[p.duty], rm = du && du.room && du.room !== 'anywhere' ? (okR(du.room)[hstr(p.id) % Math.max(1, okR(du.room).length)] || homeRoom(p)) : roomFor(p, ['bridge', 'workshop', 'commons'], false) || homeRoom(p);
+    const left = ((SHIFT(p).end - h + 24) % 24 || 24) * 60 - (S.t % 60);
+    return setAct(p, WORK, rm, Math.min(left, 240), [p.shift + ' shift'], du ? du.label : 'Working');
+  }
+  const out = [], age = p.ageAtSleep || 30;
+  for (const A of L.acts) {
+    if (A.minAge && age < A.minAge) continue; if (A.maxAge && age > A.maxAge) continue;
+    if (A.hours && !(lh >= A.hours[0] && lh < A.hours[1])) continue;
+    if (A.lowMood && p.morale > 40) continue;
+    if (A.with === 'partner' && !p.partner) continue;
+    if (A.with === 'pet' || A.pet) { if (!p.pet) continue; }
+    if (A.with === 'sick' && p.health > 60) continue;
+    if (A.with === 'sleeper' && !(p.family || []).length) continue;
+    if (A.orbit && !(S.map && S.map.here)) continue;
+    if (A.changed && !(p.exposure && mutations(p).length)) continue;
+    if (A.sickOnly && p.health > 50) continue;
+    const room = A.here ? null : A.rooms.find(t => t === 'quarters' || okR(t).length);
+    if (!A.here && !room) continue;
+    let s = A.bias || 0; const why = [];
+    for (const n in A.fx) { const def = 100 - (p.needs[n] == null ? 60 : p.needs[n]), fx = A.fx[n]; if (fx <= 0) { if (n === 'energy' && p.needs.energy < 30) s -= 18; continue; } const c = Math.min(fx, def) * def / 100 * 0.9; s += c; if (def > 55 && c > 8) why.push((L.needs.find(x => x.id === n) || {}).word || n); }
+    if (A.id === 'sleep') { s = (100 - p.needs.energy) * 0.8 + (lh >= 22 || lh < 6 ? 45 : 0) - (lh >= 9 && lh < 20 ? 50 : 0); why.length = 0; if (p.needs.energy < 35) why.push('exhausted'); if (lh >= 22 || lh < 6) why.push('it’s late'); }
+    if (A.interest && (p.interests || []).includes(A.interest)) { s += 14; why.push('loves ' + A.interest); }
+    if (A.social) { s += (tr(p, 'social') - 50) / 4; if (tr(p, 'social') > 68) why.push('outgoing'); }
+    else if (room === 'quarters' && tr(p, 'social') < 32) { s += 6; why.push('homebody'); }
+    if (A.fit) { s += (tr(p, 'drive') - 50) / 3; if (tr(p, 'drive') > 65) why.push('fitness-driven'); }
+    if (A.art) s += (tr(p, 'creativity') - 50) / 5;
+    if (A.sub) { s += (tr(p, 'vice') - 45) / 6; if (p.morale < 38) { s += (38 - p.morale) * 0.5 * (tr(p, 'vice') / 55); why.push('feeling low'); } if (tr(p, 'vice') < 40) s -= 10; }
+    if (A.comfort && p.morale < 40 && !A.sub) { s += (40 - p.morale) * 0.6; why.push('feeling low'); }
+    if (A.chore) s += (tr(p, 'drive') - 50) / 8;
+    if (A.tw) for (const k in A.tw) s += (tr(p, k) - 50) * A.tw[k];
+    if (A.with === 'friend') { const fr = Object.keys(p.rel || {}).map(P).filter(q => q && q.state === 'active' && p.rel[q.id].a > 25); if (!fr.length) continue; s += 8; why.push('misses a friend'); }
+    if (A.with === 'partner') { s += 22 + tr(p, 'romance') / 6; why.push('wants time with ' + P(p.partner).name.first); }
+    if (A.with === 'party') { const fr = Object.values(p.rel || {}).filter(r => r.a > 25).length; if (fr < 3) continue; s += fr * 2 - 6; why.push('feels like celebrating'); }
+    if (A.with === 'sleeper') { s += 6; why.push('misses family in cryo'); }
+    s -= (p.recent || []).filter(x => x === A.id).length * L.repeatPenalty;
+    if ((lh >= 23 || lh < 6) && A.id !== 'sleep' && A.id !== 'nap') s -= 15;
+    s += rand() * 6;
+    out.push({ A, s, why, room });
+  }
+  out.sort((a, b) => b.s - a.s);
+  const top = out.slice(0, L.pickTop); if (!top.length) return setAct(p, { id: 'idle', label: 'Killing time', emo: '…' }, homeRoom(p), 30, []);
+  const tot = top.reduce((a, c) => a + Math.max(1, c.s), 0); let r = rand() * tot, ch = top[0];
+  for (const c of top) { r -= Math.max(1, c.s); if (r <= 0) { ch = c; break; } }
+  const A = ch.A, dur = A.dur[0] + rand() * (A.dur[1] - A.dur[0]);
+  let rm = roomFor(p, A.rooms, A.here); let label = A.label;
+  if (A.with === 'friend' && A.id === 'visit') { const fr = Object.keys(p.rel).map(P).filter(q => q && q.state === 'active' && p.rel[q.id].a > 25).sort((a, b) => p.rel[b.id].a - p.rel[a.id].a)[0]; if (fr) { rm = homeRoom(fr); label = 'Visiting ' + fr.name.first; } }
+  setAct(p, A, rm, dur, ch.why.slice(0, 3), label);
+}
+const INTER = [
+  { id: 'chat', w: () => 10, fx: [2, 3], m: 1 },
+  { id: 'joke', w: a => 2 + tr(a, 'social') / 30 + tr(a, 'creativity') / 40, fx: [4, 2], m: 3, t: 'shared a laugh with' },
+  { id: 'deep', w: (a, b, r) => (r.f > 40 ? 6 : 1), fx: [6, 3], m: 4, t: 'had a heart-to-heart with' },
+  { id: 'argue', w: (a, b, r) => Math.max(0, (tr(a, 'impulse') + (100 - tr(a, 'kindness'))) / 70 - 1) + (r.a < -10 ? 5 : 0) + (a.morale < 30 ? 4 : 0), fx: [-10, 1], m: -8, t: 'argued with' },
+  { id: 'insult', w: (a, b, r) => Math.max(0, (60 - tr(a, 'kindness')) / 25) + (r.a < -30 ? 4 : 0) - (tr(a, 'kindness') > 70 ? 3 : 0), fx: [-18, 1], m: -10, t: 'insulted' },
+  { id: 'help', w: a => tr(a, 'kindness') / 30, fx: [6, 2], m: 4, t: 'helped out' },
+  { id: 'brag', w: a => tr(a, 'ambition') / 40, fx: [-2, 2], m: 0 },
+  { id: 'teach', w: (a, b) => Object.keys(a.skills || {}).some(k => (a.skills[k] || 0) - ((b.skills || {})[k] || 0) >= 3) ? 1.5 : 0, fx: [4, 3], m: 2, t: 'taught a thing or two to' },
+  { id: 'gossip', w: () => 1.5, fx: [3, 2], m: 1 },
+];
+const SOCIAL_ROOMS = new Set(['mess_hall', 'lounge', 'commons', 'rec_deck', 'gym', 'theater', 'arboretum', 'observation', 'galley', 'chapel', 'swap_meet', 'schoolroom', 'studio']);
+function interact(a, b, room) {
+  const r = relOf(a, b), ws = INTER.map(x => Math.max(0, x.w(a, b, r))), tot = ws.reduce((x, y) => x + y, 0); let k = rand() * tot, I = INTER[0];
+  for (let i = 0; i < INTER.length; i++) { k -= ws[i]; if (k <= 0) { I = INTER[i]; break; } }
+  const r2 = relOf(b, a), before = relWord(r), before2 = relWord(r2), L = D.life.social;
+  r.a = clamp(r.a + I.fx[0] * L.likeStep / 1.6 * (0.6 + rand() * 0.8), -100, 100); r.f = clamp(r.f + I.fx[1] * L.familiarStep / 1.2, 0, 100);
+  r2.a = clamp(r2.a + I.fx[0] * 0.7 * (0.6 + rand() * 0.8), -100, 100); r2.f = clamp(r2.f + I.fx[1], 0, 100);
+  if (I.m) { moodlet(b, (I.m > 0 ? 'Good moment with ' : 'Bad moment with ') + a.name.first, I.m, 1, a.id); }
+  if (I.t) { const where = room ? D.room[room.type].label.toLowerCase() : 'the ship'; plog(a, cap1(I.t) + ' ' + fullName(b) + ' in the ' + where + '.'); plog(b, fullName(a) + ' ' + I.t + ' them in the ' + where + '.');
+    if (rand() < 0.35) story(fullName(a) + ' ' + I.t + ' ' + fullName(b) + ' in the ' + where + '.', [a.id, b.id], I.fx[0] < 0 ? 'tension' : 'warm'); }
+  const after = relWord(r);
+  if (after !== before && ['friend', 'close friend', 'rival', 'enemy'].includes(after)) {
+    const msg = after === 'friend' ? fullName(a) + ' and ' + fullName(b) + ' have become friends.' : after === 'close friend' ? fullName(a) + ' and ' + fullName(b) + ' are close now. They save each other a seat.' : after === 'rival' ? fullName(a) + ' can’t stand ' + fullName(b) + '. It’s becoming a thing.' : fullName(a) + ' and ' + fullName(b) + ' are enemies now.';
+    story(msg, [a.id, b.id], after.includes('friend') ? 'warm' : 'tension'); log(msg, 'life'); plog(a, msg);
+    if (after.includes('friend')) moodlet(a, 'New friend: ' + b.name.first, 6, 4, b.id); else moodlet(a, 'Rivalry with ' + b.name.first, -5, 4, b.id);
+  }
+  void before2;
+}
+const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+function lifeStep(dt) {
+  if (!LIFEON() || S.offlineRun) return;   // catch-up skips the hour-by-hour detail (too slow over many days); life resumes on return
+  OKC = new Map(); const L = D.life, ppl = S.order.map(P).filter(p => p && (p.state === 'active' || p.state === 'reviving')), occ = new Map();
+  for (const p of ppl) {
+    lifeInit(p); const sleeping = p.act && (p.act.id === 'sleep' || p.act.id === 'reviving');
+    for (const n of L.needs) { let dec = n.perHour; if (sleeping) dec = n.id === 'energy' ? 0 : dec * 0.35; if (n.id === 'social') dec *= 0.5 + tr(p, 'social') / 100; p.needs[n.id] -= dec * dt / 60; }
+    if (p.act) { const A = lifeIdx()[p.act.id]; if (A && A.fx) for (const n in A.fx) p.needs[n] += A.fx[n] * dt / 60; if (p.act.id === 'work') { p.needs.fun -= 0.5 * dt / 60; p.needs.social += 1 * dt / 60; } }
+    for (const n of L.needs) p.needs[n.id] = clamp(p.needs[n.id], 0, 100);
+    if (p.needs.hunger < 8 && p.act && !/eat|food|breakfast|lunch|dinner|meal|snack|takeout|fridge/.test(p.act.id) && rand() < 0.05) p.act.until = S.t;
+    if (p.act && p.act.id !== 'work' && p.act.id !== 'reviving' && p.duty && onShift(p, hourNow()) && p.needs.hunger > 15 && p.needs.energy > 8 && !(p.act.id === 'sleep' && p.needs.energy < 25)) { if (p.act.id === 'sleep') plog(p, 'Dragged themselves out of bed for their shift.'); p.act.until = S.t; }   // the shift calls
+    if (!p.act || S.t >= p.act.until) decideLife(p);
+    if (p.act && p.act.room != null && p.act.id !== 'sleep' && p.act.id !== 'reviving') { const k = p.act.room; if (!occ.has(k)) occ.set(k, []); occ.get(k).push(p); }
+  }
+  for (const [uid, list] of occ) {
+    if (list.length < 2) continue; const room = S.rooms.find(r => r.uid === uid), socialRoom = room && SOCIAL_ROOMS.has(room.type);
+    const tries = Math.min(5, Math.ceil(list.length / 2));
+    for (let i = 0; i < tries; i++) {
+      if (rand() > L.social.meetPerTick * dt / 10 * (socialRoom ? 1 : 0.4)) continue;
+      const a = list[Math.floor(rand() * list.length)], b = list[Math.floor(rand() * list.length)]; if (a === b) continue;
+      const A = lifeIdx()[a.act.id]; if (!(A && A.social) && !socialRoom && a.act.id !== 'work') continue;
+      interact(a, b, room);
+    }
+  }
+  for (const p of ppl) p.moodlets = (p.moodlets || []).filter(m => m.until > S.t);
+  OKC = null;
+}
+function lifeMood(p) {   // folded into the daily morale target
+  if (!LIFEON() || !p.needs) return 0; const M = D.life.moraleFromNeeds; let m = 0, all = true;
+  for (const n of D.life.needs) { const v = p.needs[n.id]; if (v < M.low) m += M.perLow; if (v < M.allGood) all = false; }
+  return m + (all ? M.bonus : 0) + (p.moodlets || []).reduce((a, x) => a + x.v, 0) * 0.5;
+}
+function lifeOf(p) {
+  const room = p.act && S.rooms.find(r => r.uid === p.act.room);
+  return { act: p.act, room, roomLabel: room ? D.room[room.type].label : '', deck: room ? (room.deck || 0) : null, needs: D.life ? D.life.needs.map(n => ({ id: n.id, label: n.label, v: Math.round((p.needs || {})[n.id] || 0) })) : [],
+    shift: p.shift ? SHIFT(p) : null, trace: p.trace || [], plog: p.plog || [], moodlets: (p.moodlets || []).slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v)),
+    rels: Object.keys(p.rel || {}).map(id => ({ p: P(id), r: p.rel[id] })).filter(x => x.p && x.r.f >= 10).map(x => ({ id: x.p.id, name: fullName(x.p), word: relWord(x.r), a: Math.round(x.r.a), f: Math.round(x.r.f) })).sort((a, b) => Math.abs(b.a) - Math.abs(a.a)) };
+}
 /* ---------- alien crew (v0.22): volunteers from warm peoples, their own bodies, diets and homes ---------- */
 const PC = () => D.pp && D.pp.crew;
 const isAlien = p => !!(p && p.species && D.ppl[p.species]);
@@ -1604,7 +1767,7 @@ function day() {
   if (SST.heat.hot && !S.flags.hotWarned) { S.flags.hotWarned = true; log('The ship is running hot (' + SST.heat.pct + '% of what the hull can shed). Every room slows down. Add coolers like a water reservoir, or more hull.', 'bad'); }
   if (!SST.heat.hot) S.flags.hotWarned = false;
   for (const p of work) {
-    let target = 60 + (cooks > 0 ? 5 : -5) + (roomOk('mess_hall') ? 5 : 0) + (S.power.short ? -8 : 0) + MOODX + (p.pet ? D.hb.pets.moraleOwner : 0) + decorMorale(p) + crewMood(p) + (p.griefUntil && p.griefUntil > Math.floor(S.t / DAY) ? D.hb.pets.griefMorale : 0);
+    let target = 60 + (cooks > 0 ? 5 : -5) + (roomOk('mess_hall') ? 5 : 0) + (S.power.short ? -8 : 0) + MOODX + (p.pet ? D.hb.pets.moraleOwner : 0) + decorMorale(p) + crewMood(p) + lifeMood(p) + (p.griefUntil && p.griefUntil > Math.floor(S.t / DAY) ? D.hb.pets.griefMorale : 0);
     if (p.duty && isOffRole(p, p.duty)) target -= 6 * ((p.traits.ambition || 50) / 50);
     if (!p.duty) target -= 4;
     p.morale = clamp(p.morale + (target - p.morale) * 0.15, 0, 100);
@@ -1677,6 +1840,7 @@ function advance(minutes) {
     const before = Math.floor(S.t / DAY);
     S.t += step; left -= step;
     missionStep(step);
+    lifeStep(step);
     if (S.map && S.map.trip && S.t >= S.map.trip.end) arrive();
     if (S.encounter && S.offlineRun) stewardEncounter();
     if (Math.floor(S.t / DAY) > before) day();
@@ -1760,7 +1924,7 @@ const api = {
   VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
-  buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
+  lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SIM = api;

@@ -16,6 +16,35 @@
 
 
 
+## v0.24.0 — daily life: the Humanaquarium port, part 1 (Dec 8, 2026)
+- **Ported, not rewritten:** Humanaquarium's activity table was dumped read-only (tools/source/ha_acts_full.json) and converted by tools/make_life.py into data/life.json:
+  - town places mapped to ship rooms (bar → lounge, park → arboretum, diner → mess hall, church → chapel)
+  - car, money, weather and election activities dropped
+  - labels given ship tech: holo-vids, tablets, the shipnet, vaping
+  - the 24 ship-only activities from phase 0 added: keeping vigil by a pod, watching the stars, ring-ball
+  - 191 activities in all
+- **The engine follows Humanaquarium's:**
+  - six needs fall by the hour
+  - each person scores what's open to them (need deficits, interests, personality, repetition, time of day) and picks among the best
+  - activities fill needs while they last
+- **Shifts:** day, swing or night, set on the person panel. Work comes first during a shift, and people get dragged out of bed for it. Night workers live the same day shifted.
+- **People talk:** crew sharing a room, mostly in social rooms like the mess hall, lounge and commons, chat, joke, have heart-to-hearts, argue, help, teach and gossip. Friendships and rivalries build from it, with moods ("Good moment with Ana") and small stories.
+- **Morale:** needs and moods now feed into it (small effect).
+- **Person panel, "Right now":**
+  - what they're doing, where and why
+  - their shift
+  - needs bars
+  - today so far
+  - the people in their life
+  - moods
+  - their story
+- **Crew cards** show what each person is doing at a glance.
+- **Follow on the deck:** the deck camera trails the person, with an amber ring under them and a bar saying what they're doing. It switches decks when they take the lift.
+- **On the deck:** crew walk to the room of whatever they're doing, with an activity icon over their heads, and lie down to sleep.
+- **Log → Crew stories:** friendships, quarrels and kindnesses, with tappable names.
+- **System switch:** life (Menu → admin). Catch-up after time away skips the hour-by-hour detail for speed.
+- Next in the port: relationships and families (romance, partners, children, aging, deaths and funerals), then crime, the brig and the captain's authority.
+
 ## v0.23.0 — finding people, build priority, a better start (Dec 8, 2026)
 - **Search, filters, sorting and favorites** on Crew and Manifest:
   - type to search by name, job, skill, origin or duty

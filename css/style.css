@@ -188,3 +188,8 @@ ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: 4px
 .favbtn[aria-pressed="true"] { color: #f0b44c; }
 .bq { margin: 6px 0 0; padding-left: 20px; } .bq li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--line); }
 .finder [data-fav-only][aria-pressed="true"], .row [data-rprio][aria-pressed="true"] { background: var(--amber); color: #1a1208; border-color: var(--amber); font-weight: 700; }
+.nowline { font-size: .85rem; margin-top: 2px; } .nowline .emo, .nowbig .emo { font-size: 1.1em; }
+.nowbig { margin: 2px 0 6px; } .trace { margin: 4px 0; padding-left: 18px; font-size: .88rem; } .trace li { margin: 3px 0; }
+.lifebox details { margin: 4px 0; } .lifebox summary { cursor: pointer; padding: 4px 0; font-weight: 600; }
+.linkish { background: none; border: none; color: var(--amber); text-decoration: underline; padding: 0; min-height: 0; font: inherit; cursor: pointer; }
+.followbar { position: absolute; left: 8px; right: 8px; top: 8px; background: rgba(11,17,32,.88); border: 1px solid var(--amber); border-radius: 10px; padding: 6px 10px; display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: .88rem; z-index: 3; }

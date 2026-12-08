@@ -77,3 +77,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Manifest and Crew: search ("medic", a name), filters, sort; star a few favorites and use ★ Favorites.
 - [ ] Build two rooms; in the Build queue set the second to High; it gets built first.
 - [ ] New game: starting metal feels right (220)? Strip a sealed section for scrap and see the space disappear.
+
+## Daily life (v0.24)
+- [ ] Crew cards show what each person is doing (icon + activity + room).
+- [ ] Open someone: "Right now" says what, where and why. Check Needs, Today so far, People in their life.
+- [ ] Change someone's shift to night; next day they sleep in the daytime.
+- [ ] Follow on the deck: the camera trails them with a ring under their feet; they walk between rooms and take the lift.
+- [ ] Build a mess hall / lounge / commons and wake a few people: friendships and rivalries show in Log → Crew stories.
+- [ ] Does it feel alive? Too busy? Too slow? Too many or too few stories?
