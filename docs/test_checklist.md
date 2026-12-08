@@ -151,6 +151,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap names in the log, debriefs, reports and CAM's bar.
 - [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
 
+## Our own breeds (v0.40)
+- [ ] Space → Codex → Our breeds: your horse × cow is there. Name it.
+- [ ] Clone it (needs a cloning lab): the clones join the same herd. Keep cloning or exposing it: sometimes it turns fertile.
+- [ ] Cross it with another furred animal: a third-generation breed.
+- [ ] Crew → Animals → a herd → Herd size, slaughter, gifts: set a limit (stop breeding / slaughter extras), slaughter one, give a pair to a people.
+
 ## The council (v0.39)
 - [ ] Crew → Council: appoint five councillors. They keep their jobs (check their file: "Council" badge).
 - [ ] Put a law to a vote: read each vote and its reason. If it fails, try forcing it through (costs influence and trust).

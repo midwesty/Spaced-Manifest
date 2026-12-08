@@ -108,6 +108,12 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - The council has a will of its own: proposals of its own, grievance from overrides and vetoes, ultimatums with consequences. Captain controls (births, the steward's sentence) live under laws and edicts now.
 - Later: a fuller council page (proposal queue, debates), elections, department heads, colony representatives.
 
+## Roadmap notes (Dec 2026)
+- Visual events: hazards and fights shown in every view (meteors and shield flares on the exterior and decks, ships and weapon fire in the system view), a bridge port view, later first person. To scope.
+- The Daily Gale: a morning paper (headline, births and deaths, council votes, missions, hazards, crime, gossip, a CAM editorial; the "how they see us" lines). Next up.
+- Manager orders: personnel minimums per job, a don't-touch list, waking orders for the cryo officer.
+- Animals: our own breeds (v0.40); breeds as trade goods; draft breeds that help with work.
+
 ## Roadmap
 - **Phase 0:** data and design. Done.
 - **v0.1 (built):** the waking loop. See `docs/build_log.md`.

@@ -1,764 +1,781 @@
 {
- "_note": "Earth animals in the seed vault, herds, taming and pets. Earth animals thaw already domesticated; wild species must be tamed. Numbers per game day. IDs never change.",
- "earth": [
-  {
-   "id": "chicken",
-   "label": "Chicken",
-   "class": "avian",
-   "size": 1,
-   "uses": [
-    "food"
-   ],
-   "lifespan": 500,
-   "fertility": 5,
-   "vault": 24,
-   "look": {
-    "body": "round",
-    "limbs": "legs",
-    "n": 2,
-    "extras": [
-     "frills"
-    ],
-    "eyes": 2
-   },
-   "hues": [
-    "#e8e2d2",
-    "#c8402a"
-   ]
-  },
-  {
-   "id": "duck",
-   "label": "Duck",
-   "class": "avian",
-   "size": 1,
-   "uses": [
-    "food",
-    "fun"
-   ],
-   "lifespan": 600,
-   "fertility": 4,
-   "vault": 10,
-   "look": {
-    "body": "round",
-    "limbs": "legs",
-    "n": 2,
-    "extras": [],
-    "eyes": 2
-   },
-   "hues": [
-    "#e8e2d2",
-    "#e0c03a"
-   ]
-  },
-  {
-   "id": "goat",
-   "label": "Goat",
-   "class": "furred",
-   "size": 2,
-   "uses": [
-    "food",
-    "fiber"
-   ],
-   "lifespan": 900,
-   "fertility": 3,
-   "vault": 12,
-   "look": {
-    "body": "long",
-    "limbs": "legs",
-    "n": 4,
-    "extras": [
-     "horns"
-    ],
-    "eyes": 2
-   },
-   "hues": [
-    "#c9bfa6",
-    "#4a3a2a"
-   ]
-  },
-  {
-   "id": "sheep",
-   "label": "Sheep",
-   "class": "furred",
-   "size": 2,
-   "uses": [
-    "fiber",
-    "food"
-   ],
-   "lifespan": 900,
-   "fertility": 3,
-   "vault": 10,
-   "look": {
-    "body": "round",
-    "limbs": "legs",
-    "n": 4,
-    "extras": [
-     "frills"
-    ],
-    "eyes": 2
-   },
-   "hues": [
-    "#f0ead8",
-    "#2a2420"
-   ]
-  },
-  {
-   "id": "pig",
-   "label": "Pig",
-   "class": "furred",
-   "size": 3,
-   "uses": [
-    "food"
-   ],
-   "lifespan": 900,
-   "fertility": 4,
-   "vault": 8,
-   "look": {
-    "body": "round",
-    "limbs": "legs",
-    "n": 4,
-    "extras": [],
-    "eyes": 2
-   },
-   "hues": [
-    "#e0a8a0",
-    "#9a5a5a"
-   ]
-  },
-  {
-   "id": "cattle",
-   "label": "Cattle",
-   "class": "furred",
-   "size": 4,
-   "uses": [
-    "food",
-    "labor"
-   ],
-   "lifespan": 1200,
-   "fertility": 2,
-   "vault": 6,
-   "look": {
-    "body": "long",
-    "limbs": "legs",
-    "n": 4,
-    "extras": [
-     "horns"
-    ],
-    "eyes": 2
-   },
-   "hues": [
-    "#5a4030",
-    "#e8e2d2"
-   ]
-  },
-  {
-   "id": "horse",
-   "label": "Horse",
-   "class": "furred",
-   "size": 4,
-   "uses": [
-    "labor",
-    "companion"
-   ],
-   "lifespan": 1400,
-   "fertility": 2,
-   "vault": 4,
-   "look": {
-    "body": "tall",
-    "limbs": "legs",
-    "n": 4,
-    "extras": [
-     "frills"
-    ],
-    "eyes": 2
-   },
-   "hues": [
-    "#8a5a3a",
-    "#2a1e18"
-   ]
-  },
-  {
-   "id": "donkey",
-   "label": "Donkey",
-   "class": "furred",
-   "size": 3,
-   "uses": [
-    "labor"
-   ],
-   "lifespan": 1400,
-   "fertility": 2,
-   "vault": 4,
-   "look": {
-    "body": "long",
-    "limbs": "legs",
-    "n": 4,
-    "extras": [],
-    "eyes": 2
-   },
-   "hues": [
-    "#8a8278",
-    "#3a3430"
-   ]
-  },
-  {
-   "id": "rabbit",
-   "label": "Rabbit",
-   "class": "furred",
-   "size": 1,
-   "uses": [
-    "food",
-    "companion"
-   ],
-   "lifespan": 450,
-   "fertility": 5,
-   "vault": 10,
-   "look": {
-    "body": "round",
-    "limbs": "legs",
-    "n": 2,
-    "extras": [
-     "antennae"
-    ],
-    "eyes": 2
-   },
-   "hues": [
-    "#c8b8a0",
-    "#f0e8e0"
-   ]
-  },
-  {
-   "id": "dog",
-   "label": "Dog",
-   "class": "furred",
-   "size": 2,
-   "uses": [
-    "companion",
-    "labor"
-   ],
-   "lifespan": 1100,
-   "fertility": 3,
-   "vault": 6,
-   "look": {
-    "body": "long",
-    "limbs": "legs",
-    "n": 4,
-    "extras": [
-     "frills"
-    ],
-    "eyes": 2
-   },
-   "hues": [
-    "#a8743a",
-    "#3a2a1a"
-   ]
-  },
-  {
-   "id": "cat",
-   "label": "Cat",
-   "class": "furred",
-   "size": 1,
-   "uses": [
-    "companion"
-   ],
-   "lifespan": 1200,
-   "fertility": 3,
-   "vault": 6,
-   "look": {
-    "body": "long",
-    "limbs": "legs",
-    "n": 4,
-    "extras": [
-     "antennae"
-    ],
-    "eyes": 2
-   },
-   "hues": [
-    "#7a7068",
-    "#e0c03a"
-   ]
-  },
-  {
-   "id": "ferret",
-   "label": "Ferret",
-   "class": "furred",
-   "size": 1,
-   "uses": [
-    "companion",
-    "fun"
-   ],
-   "lifespan": 600,
-   "fertility": 3,
-   "vault": 4,
-   "look": {
-    "body": "serpent",
-    "limbs": "none",
-    "n": 0,
-    "extras": [],
-    "eyes": 2
-   },
-   "hues": [
-    "#d8c8a8",
-    "#5a4a3a"
-   ]
-  },
-  {
-   "id": "canary",
-   "label": "Canary",
-   "class": "avian",
-   "size": 1,
-   "uses": [
-    "companion",
-    "fun"
-   ],
-   "lifespan": 700,
-   "fertility": 4,
-   "vault": 6,
-   "look": {
-    "body": "round",
-    "limbs": "wings",
-    "n": 2,
-    "extras": [],
-    "eyes": 2
-   },
-   "hues": [
-    "#f0d040",
-    "#e0a020"
-   ]
-  },
-  {
-   "id": "tortoise",
-   "label": "Tortoise",
-   "class": "reptilian",
-   "size": 2,
-   "uses": [
-    "companion",
-    "fun"
-   ],
-   "lifespan": 4000,
-   "fertility": 1,
-   "vault": 3,
-   "look": {
-    "body": "round",
-    "limbs": "legs",
-    "n": 4,
-    "extras": [
-     "shell"
-    ],
-    "eyes": 2
-   },
-   "hues": [
-    "#6a7a4a",
-    "#3a4a2a"
-   ]
-  },
-  {
-   "id": "tilapia",
-   "label": "Tilapia",
-   "class": "aquatic",
-   "size": 1,
-   "uses": [
-    "food"
-   ],
-   "lifespan": 400,
-   "fertility": 5,
-   "vault": 40,
-   "look": {
-    "body": "long",
-    "limbs": "fins",
-    "n": 2,
-    "extras": [],
-    "eyes": 1
-   },
-   "hues": [
-    "#8a9a9a",
-    "#d8e0e0"
-   ]
-  },
-  {
-   "id": "goldfish",
-   "label": "Goldfish",
-   "class": "aquatic",
-   "size": 1,
-   "uses": [
-    "fun",
-    "companion"
-   ],
-   "lifespan": 1500,
-   "fertility": 4,
-   "vault": 30,
-   "look": {
-    "body": "round",
-    "limbs": "fins",
-    "n": 2,
-    "extras": [],
-    "eyes": 1
-   },
-   "hues": [
-    "#f0802a",
-    "#f0c04a"
-   ]
-  },
-  {
-   "id": "honeybee",
-   "label": "Honeybee colony",
-   "class": "insectile",
-   "size": 1,
-   "uses": [
-    "food",
-    "fun"
-   ],
-   "lifespan": 800,
-   "fertility": 4,
-   "vault": 4,
-   "look": {
-    "body": "round",
-    "limbs": "wings",
-    "n": 2,
-    "extras": [
-     "antennae"
-    ],
-    "eyes": 2
-   },
-   "hues": [
-    "#e0b03a",
-    "#2a2420"
-   ]
-  },
-  {
-   "id": "lab_mouse",
-   "label": "Lab mouse",
-   "class": "furred",
-   "size": 1,
-   "uses": [
-    "research"
-   ],
-   "lifespan": 300,
-   "fertility": 5,
-   "vault": 50,
-   "look": {
-    "body": "round",
-    "limbs": "legs",
-    "n": 4,
-    "extras": [
-     "antennae"
-    ],
-    "eyes": 2
-   },
-   "hues": [
-    "#e8e2e2",
-    "#e09aa0"
-   ]
-  },
-  {
-   "id": "fruit_fly",
-   "label": "Fruit fly culture",
-   "class": "insectile",
-   "size": 1,
-   "uses": [
-    "research"
-   ],
-   "lifespan": 120,
-   "fertility": 5,
-   "vault": 200,
-   "look": {
-    "body": "round",
-    "limbs": "wings",
-    "n": 2,
-    "extras": [],
-    "eyes": 2
-   },
-   "hues": [
-    "#a87a4a",
-    "#c8402a"
-   ]
-  }
- ],
- "herds": {
-  "spacePerRoom": 12,
-  "feedPerSize": 0.25,
-  "birthRate": 0.006,
-  "tamePerOutput": 0.03,
-  "domesticAt": 0.8,
-  "careNeedPer": 8,
-  "thawPer": 2,
-  "thawCost": {
-   "medicine": 2
-  },
-  "produce": {
-   "food": 0.08,
-   "fiber": 0.1,
-   "research": 0.03,
-   "fun": 0
-  },
-  "slaughterFood": 10
- },
- "pets": {
-  "moraleOwner": 5,
-  "food": 0.2,
-  "storyChance": 0.03,
-  "griefDays": 6,
-  "griefMorale": -12,
-  "names": [
-   "Biscuit",
-   "Moss",
-   "Ripley",
-   "Pepper",
-   "Kettle",
-   "Juno",
-   "Static",
-   "Comet",
-   "Rivet",
-   "Ember",
-   "Sprocket",
-   "Tuesday",
-   "Wren",
-   "Bolt",
-   "Mango",
-   "Ash",
-   "Pixel",
-   "Clover",
-   "Nova",
-   "Gizmo",
-   "Smudge",
-   "Fennel",
-   "Patch",
-   "Orbit"
-  ],
-  "personalities": [
-   {
-    "id": "cuddly",
-    "label": "cuddly",
-    "stories": [
-     "{pet} spent the night curled on {owner}'s chest. {owner} slept better than they have in weeks.",
-     "{pet} followed {owner} to every shift today and sat by their feet."
-    ]
-   },
-   {
-    "id": "energetic",
-    "label": "energetic",
-    "stories": [
-     "{pet} ran laps of the corridor until the night shift begged {owner} to do something.",
-     "{pet} knocked over a tray in the galley chasing nothing at all."
-    ]
-   },
-   {
-    "id": "escape",
-    "label": "an escape artist",
-    "stories": [
-     "{pet} got into the vents again. {owner} found them two decks away, very pleased with themselves.",
-     "{pet} slipped out of {owner}'s quarters and turned up in the reactor room. Nobody knows how."
-    ]
-   },
-   {
-    "id": "thief",
-    "label": "a food thief",
-    "stories": [
-     "{pet} stole a ration bar off someone's plate in the mess. {owner} apologized. {pet} did not.",
-     "Half a loaf went missing from the galley. Everyone looked at {pet}."
-    ]
-   },
-   {
-    "id": "loud",
-    "label": "loud",
-    "stories": [
-     "{pet} spent the whole night shift calling for {owner}. The deck is tired.",
-     "{pet} answered the ship's alarms with alarms of its own."
-    ]
-   },
-   {
-    "id": "biter",
-    "label": "a biter",
-    "stories": [
-     "{pet} bit a medic who got too close. {owner} says it was a misunderstanding.",
-     "{pet} took a nip at the captain's boot. It's become a ship joke."
-    ]
-   },
-   {
-    "id": "lazy",
-    "label": "lazy",
-    "stories": [
-     "{pet} found the warmest panel on the deck and hasn't moved in a day.",
-     "{owner} carried {pet} to the mess. {pet} allowed it."
-    ]
-   }
-  ]
- },
- "breeding": {
-  "_note": "Selective breeding, crossbreeding, mutation and release. Trait shifts per newborn while a trait is favored; crossbreeding odds by relationship; release outcomes by how well a body class suits a biome.",
-  "traits": {
-   "size": "bigger",
-   "fertility": "breeds faster",
-   "hardiness": "hardier",
-   "temper": "calmer",
-   "yield": "produces more"
-  },
-  "shiftPerBirth": 0.04,
-  "shiftCap": 2,
-  "breederBoost": 1.5,
-  "cross": {
-   "sameFamily": 0.9,
-   "sameClass": 0.15,
-   "perBreederOutput": 0.05,
-   "fertileChance": 0.2,
-   "cost": {
-    "medicine": 4
-   }
-  },
-  "mutate": {
-   "cost": {
-    "exotics": 1
-   },
-   "ep": 30,
-   "tierYield": 0.1,
-   "tierHardy": 1
-  },
-  "release": {
-   "min": 2,
-   "fit": {
-    "temperate": {
-     "furred": 1,
-     "avian": 1,
-     "insectile": 0.9,
-     "reptilian": 0.8,
-     "plantlike": 0.9,
-     "aquatic": 0.6,
-     "shelled": 0.7,
-     "tentacled": 0.5,
-     "floater": 0,
-     "bipedal": 0.8
+  "_note": "Earth animals in the seed vault, herds, taming and pets. Earth animals thaw already domesticated; wild species must be tamed. Numbers per game day. IDs never change.",
+  "earth": [
+    {
+      "id": "chicken",
+      "label": "Chicken",
+      "class": "avian",
+      "size": 1,
+      "uses": [
+        "food"
+      ],
+      "lifespan": 500,
+      "fertility": 5,
+      "vault": 24,
+      "look": {
+        "body": "round",
+        "limbs": "legs",
+        "n": 2,
+        "extras": [
+          "frills"
+        ],
+        "eyes": 2
+      },
+      "hues": [
+        "#e8e2d2",
+        "#c8402a"
+      ]
     },
-    "spore_jungle": {
-     "furred": 0.7,
-     "avian": 0.8,
-     "insectile": 1,
-     "plantlike": 1,
-     "reptilian": 0.7,
-     "tentacled": 0.6,
-     "aquatic": 0.4,
-     "shelled": 0.6,
-     "floater": 0
+    {
+      "id": "duck",
+      "label": "Duck",
+      "class": "avian",
+      "size": 1,
+      "uses": [
+        "food",
+        "fun"
+      ],
+      "lifespan": 600,
+      "fertility": 4,
+      "vault": 10,
+      "look": {
+        "body": "round",
+        "limbs": "legs",
+        "n": 2,
+        "extras": [],
+        "eyes": 2
+      },
+      "hues": [
+        "#e8e2d2",
+        "#e0c03a"
+      ]
     },
-    "ocean": {
-     "aquatic": 1,
-     "tentacled": 1,
-     "shelled": 0.8,
-     "plantlike": 0.7,
-     "avian": 0.5,
-     "furred": 0.3,
-     "reptilian": 0.4,
-     "insectile": 0.3,
-     "floater": 0
+    {
+      "id": "goat",
+      "label": "Goat",
+      "class": "furred",
+      "size": 2,
+      "uses": [
+        "food",
+        "fiber"
+      ],
+      "lifespan": 900,
+      "fertility": 3,
+      "vault": 12,
+      "look": {
+        "body": "long",
+        "limbs": "legs",
+        "n": 4,
+        "extras": [
+          "horns"
+        ],
+        "eyes": 2
+      },
+      "hues": [
+        "#c9bfa6",
+        "#4a3a2a"
+      ]
     },
-    "ice": {
-     "furred": 0.7,
-     "aquatic": 0.8,
-     "shelled": 0.6,
-     "avian": 0.4,
-     "reptilian": 0.2,
-     "insectile": 0.3,
-     "plantlike": 0.4,
-     "tentacled": 0.4,
-     "floater": 0
+    {
+      "id": "sheep",
+      "label": "Sheep",
+      "class": "furred",
+      "size": 2,
+      "uses": [
+        "fiber",
+        "food"
+      ],
+      "lifespan": 900,
+      "fertility": 3,
+      "vault": 10,
+      "look": {
+        "body": "round",
+        "limbs": "legs",
+        "n": 4,
+        "extras": [
+          "frills"
+        ],
+        "eyes": 2
+      },
+      "hues": [
+        "#f0ead8",
+        "#2a2420"
+      ]
     },
-    "iron_desert": {
-     "reptilian": 1,
-     "shelled": 0.8,
-     "insectile": 0.9,
-     "furred": 0.5,
-     "avian": 0.4,
-     "plantlike": 0.3,
-     "aquatic": 0,
-     "tentacled": 0.1,
-     "floater": 0
+    {
+      "id": "pig",
+      "label": "Pig",
+      "class": "furred",
+      "size": 3,
+      "uses": [
+        "food"
+      ],
+      "lifespan": 900,
+      "fertility": 4,
+      "vault": 8,
+      "look": {
+        "body": "round",
+        "limbs": "legs",
+        "n": 4,
+        "extras": [],
+        "eyes": 2
+      },
+      "hues": [
+        "#e0a8a0",
+        "#9a5a5a"
+      ]
     },
-    "lava": {
-     "shelled": 0.7,
-     "reptilian": 0.6,
-     "insectile": 0.5,
-     "furred": 0.1,
-     "avian": 0.1,
-     "plantlike": 0.1,
-     "aquatic": 0,
-     "tentacled": 0,
-     "floater": 0
+    {
+      "id": "cattle",
+      "label": "Cattle",
+      "class": "furred",
+      "size": 4,
+      "uses": [
+        "food",
+        "labor"
+      ],
+      "lifespan": 1200,
+      "fertility": 2,
+      "vault": 6,
+      "look": {
+        "body": "long",
+        "limbs": "legs",
+        "n": 4,
+        "extras": [
+          "horns"
+        ],
+        "eyes": 2
+      },
+      "hues": [
+        "#5a4030",
+        "#e8e2d2"
+      ]
     },
-    "acid": {
-     "tentacled": 0.7,
-     "insectile": 0.7,
-     "shelled": 0.6,
-     "plantlike": 0.4,
-     "furred": 0.1,
-     "avian": 0.1,
-     "reptilian": 0.3,
-     "aquatic": 0.3,
-     "floater": 0
+    {
+      "id": "horse",
+      "label": "Horse",
+      "class": "furred",
+      "size": 4,
+      "uses": [
+        "labor",
+        "companion"
+      ],
+      "lifespan": 1400,
+      "fertility": 2,
+      "vault": 4,
+      "look": {
+        "body": "tall",
+        "limbs": "legs",
+        "n": 4,
+        "extras": [
+          "frills"
+        ],
+        "eyes": 2
+      },
+      "hues": [
+        "#8a5a3a",
+        "#2a1e18"
+      ]
     },
-    "storm": {
-     "avian": 0.7,
-     "insectile": 0.5,
-     "shelled": 0.5,
-     "reptilian": 0.5,
-     "furred": 0.4,
-     "plantlike": 0.3,
-     "aquatic": 0.3,
-     "tentacled": 0.3,
-     "floater": 0.5
+    {
+      "id": "donkey",
+      "label": "Donkey",
+      "class": "furred",
+      "size": 3,
+      "uses": [
+        "labor"
+      ],
+      "lifespan": 1400,
+      "fertility": 2,
+      "vault": 4,
+      "look": {
+        "body": "long",
+        "limbs": "legs",
+        "n": 4,
+        "extras": [],
+        "eyes": 2
+      },
+      "hues": [
+        "#8a8278",
+        "#3a3430"
+      ]
     },
-    "airless": {
-     "plantlike": 0.3,
-     "insectile": 0.3,
-     "shelled": 0.3
+    {
+      "id": "rabbit",
+      "label": "Rabbit",
+      "class": "furred",
+      "size": 1,
+      "uses": [
+        "food",
+        "companion"
+      ],
+      "lifespan": 450,
+      "fertility": 5,
+      "vault": 10,
+      "look": {
+        "body": "round",
+        "limbs": "legs",
+        "n": 2,
+        "extras": [
+          "antennae"
+        ],
+        "eyes": 2
+      },
+      "hues": [
+        "#c8b8a0",
+        "#f0e8e0"
+      ]
     },
-    "crystal": {
-     "shelled": 0.7,
-     "insectile": 0.6,
-     "plantlike": 0.5,
-     "avian": 0.4,
-     "reptilian": 0.4
+    {
+      "id": "dog",
+      "label": "Dog",
+      "class": "furred",
+      "size": 2,
+      "uses": [
+        "companion",
+        "labor"
+      ],
+      "lifespan": 1100,
+      "fertility": 3,
+      "vault": 6,
+      "look": {
+        "body": "long",
+        "limbs": "legs",
+        "n": 4,
+        "extras": [
+          "frills"
+        ],
+        "eyes": 2
+      },
+      "hues": [
+        "#a8743a",
+        "#3a2a1a"
+      ]
     },
-    "infested": {
-     "insectile": 0.8,
-     "tentacled": 0.8,
-     "plantlike": 0.6,
-     "furred": 0.4,
-     "avian": 0.4,
-     "reptilian": 0.4
+    {
+      "id": "cat",
+      "label": "Cat",
+      "class": "furred",
+      "size": 1,
+      "uses": [
+        "companion"
+      ],
+      "lifespan": 1200,
+      "fertility": 3,
+      "vault": 6,
+      "look": {
+        "body": "long",
+        "limbs": "legs",
+        "n": 4,
+        "extras": [
+          "antennae"
+        ],
+        "eyes": 2
+      },
+      "hues": [
+        "#7a7068",
+        "#e0c03a"
+      ]
     },
-    "gas_giant": {
-     "floater": 1
+    {
+      "id": "ferret",
+      "label": "Ferret",
+      "class": "furred",
+      "size": 1,
+      "uses": [
+        "companion",
+        "fun"
+      ],
+      "lifespan": 600,
+      "fertility": 3,
+      "vault": 4,
+      "look": {
+        "body": "serpent",
+        "limbs": "none",
+        "n": 0,
+        "extras": [],
+        "eyes": 2
+      },
+      "hues": [
+        "#d8c8a8",
+        "#5a4a3a"
+      ]
+    },
+    {
+      "id": "canary",
+      "label": "Canary",
+      "class": "avian",
+      "size": 1,
+      "uses": [
+        "companion",
+        "fun"
+      ],
+      "lifespan": 700,
+      "fertility": 4,
+      "vault": 6,
+      "look": {
+        "body": "round",
+        "limbs": "wings",
+        "n": 2,
+        "extras": [],
+        "eyes": 2
+      },
+      "hues": [
+        "#f0d040",
+        "#e0a020"
+      ]
+    },
+    {
+      "id": "tortoise",
+      "label": "Tortoise",
+      "class": "reptilian",
+      "size": 2,
+      "uses": [
+        "companion",
+        "fun"
+      ],
+      "lifespan": 4000,
+      "fertility": 1,
+      "vault": 3,
+      "look": {
+        "body": "round",
+        "limbs": "legs",
+        "n": 4,
+        "extras": [
+          "shell"
+        ],
+        "eyes": 2
+      },
+      "hues": [
+        "#6a7a4a",
+        "#3a4a2a"
+      ]
+    },
+    {
+      "id": "tilapia",
+      "label": "Tilapia",
+      "class": "aquatic",
+      "size": 1,
+      "uses": [
+        "food"
+      ],
+      "lifespan": 400,
+      "fertility": 5,
+      "vault": 40,
+      "look": {
+        "body": "long",
+        "limbs": "fins",
+        "n": 2,
+        "extras": [],
+        "eyes": 1
+      },
+      "hues": [
+        "#8a9a9a",
+        "#d8e0e0"
+      ]
+    },
+    {
+      "id": "goldfish",
+      "label": "Goldfish",
+      "class": "aquatic",
+      "size": 1,
+      "uses": [
+        "fun",
+        "companion"
+      ],
+      "lifespan": 1500,
+      "fertility": 4,
+      "vault": 30,
+      "look": {
+        "body": "round",
+        "limbs": "fins",
+        "n": 2,
+        "extras": [],
+        "eyes": 1
+      },
+      "hues": [
+        "#f0802a",
+        "#f0c04a"
+      ]
+    },
+    {
+      "id": "honeybee",
+      "label": "Honeybee colony",
+      "class": "insectile",
+      "size": 1,
+      "uses": [
+        "food",
+        "fun"
+      ],
+      "lifespan": 800,
+      "fertility": 4,
+      "vault": 4,
+      "look": {
+        "body": "round",
+        "limbs": "wings",
+        "n": 2,
+        "extras": [
+          "antennae"
+        ],
+        "eyes": 2
+      },
+      "hues": [
+        "#e0b03a",
+        "#2a2420"
+      ]
+    },
+    {
+      "id": "lab_mouse",
+      "label": "Lab mouse",
+      "class": "furred",
+      "size": 1,
+      "uses": [
+        "research"
+      ],
+      "lifespan": 300,
+      "fertility": 5,
+      "vault": 50,
+      "look": {
+        "body": "round",
+        "limbs": "legs",
+        "n": 4,
+        "extras": [
+          "antennae"
+        ],
+        "eyes": 2
+      },
+      "hues": [
+        "#e8e2e2",
+        "#e09aa0"
+      ]
+    },
+    {
+      "id": "fruit_fly",
+      "label": "Fruit fly culture",
+      "class": "insectile",
+      "size": 1,
+      "uses": [
+        "research"
+      ],
+      "lifespan": 120,
+      "fertility": 5,
+      "vault": 200,
+      "look": {
+        "body": "round",
+        "limbs": "wings",
+        "n": 2,
+        "extras": [],
+        "eyes": 2
+      },
+      "hues": [
+        "#a87a4a",
+        "#c8402a"
+      ]
     }
-   },
-   "invasive": 0.85,
-   "settle": 0.45,
-   "hardyBonus": 0.04,
-   "nativeHit": [
-    10,
-    25
-   ]
-  }
- },
- "genes": {
-  "_note": "The gene vault: Earth DNA came aboard with the ship; studied species and hybrids are banked automatically; people are banked in the med bay. Cloning needs a cloning lab.",
-  "bankPerson": {
-   "medicine": 1
+  ],
+  "herds": {
+    "spacePerRoom": 12,
+    "feedPerSize": 0.25,
+    "birthRate": 0.006,
+    "tamePerOutput": 0.03,
+    "domesticAt": 0.8,
+    "careNeedPer": 8,
+    "thawPer": 2,
+    "thawCost": {
+      "medicine": 2
+    },
+    "produce": {
+      "food": 0.08,
+      "fiber": 0.1,
+      "research": 0.03,
+      "fun": 0
+    },
+    "slaughterFood": 10
   },
-  "animal": {
-   "cost": {
-    "medicine": 4,
-    "exotics": 1
-   },
-   "days": 4,
-   "count": 2
+  "pets": {
+    "moraleOwner": 5,
+    "food": 0.2,
+    "storyChance": 0.03,
+    "griefDays": 6,
+    "griefMorale": -12,
+    "names": [
+      "Biscuit",
+      "Moss",
+      "Ripley",
+      "Pepper",
+      "Kettle",
+      "Juno",
+      "Static",
+      "Comet",
+      "Rivet",
+      "Ember",
+      "Sprocket",
+      "Tuesday",
+      "Wren",
+      "Bolt",
+      "Mango",
+      "Ash",
+      "Pixel",
+      "Clover",
+      "Nova",
+      "Gizmo",
+      "Smudge",
+      "Fennel",
+      "Patch",
+      "Orbit"
+    ],
+    "personalities": [
+      {
+        "id": "cuddly",
+        "label": "cuddly",
+        "stories": [
+          "{pet} spent the night curled on {owner}'s chest. {owner} slept better than they have in weeks.",
+          "{pet} followed {owner} to every shift today and sat by their feet."
+        ]
+      },
+      {
+        "id": "energetic",
+        "label": "energetic",
+        "stories": [
+          "{pet} ran laps of the corridor until the night shift begged {owner} to do something.",
+          "{pet} knocked over a tray in the galley chasing nothing at all."
+        ]
+      },
+      {
+        "id": "escape",
+        "label": "an escape artist",
+        "stories": [
+          "{pet} got into the vents again. {owner} found them two decks away, very pleased with themselves.",
+          "{pet} slipped out of {owner}'s quarters and turned up in the reactor room. Nobody knows how."
+        ]
+      },
+      {
+        "id": "thief",
+        "label": "a food thief",
+        "stories": [
+          "{pet} stole a ration bar off someone's plate in the mess. {owner} apologized. {pet} did not.",
+          "Half a loaf went missing from the galley. Everyone looked at {pet}."
+        ]
+      },
+      {
+        "id": "loud",
+        "label": "loud",
+        "stories": [
+          "{pet} spent the whole night shift calling for {owner}. The deck is tired.",
+          "{pet} answered the ship's alarms with alarms of its own."
+        ]
+      },
+      {
+        "id": "biter",
+        "label": "a biter",
+        "stories": [
+          "{pet} bit a medic who got too close. {owner} says it was a misunderstanding.",
+          "{pet} took a nip at the captain's boot. It's become a ship joke."
+        ]
+      },
+      {
+        "id": "lazy",
+        "label": "lazy",
+        "stories": [
+          "{pet} found the warmest panel on the deck and hasn't moved in a day.",
+          "{owner} carried {pet} to the mess. {pet} allowed it."
+        ]
+      }
+    ]
   },
-  "person": {
-   "cost": {
-    "medicine": 20,
-    "exotics": 5,
-    "parts": 10
-   },
-   "days": 20,
-   "age": 18,
-   "keepTier": 2
+  "breeding": {
+    "_note": "Selective breeding, crossbreeding, mutation and release. Trait shifts per newborn while a trait is favored; crossbreeding odds by relationship; release outcomes by how well a body class suits a biome.",
+    "traits": {
+      "size": "bigger",
+      "fertility": "breeds faster",
+      "hardiness": "hardier",
+      "temper": "calmer",
+      "yield": "produces more"
+    },
+    "shiftPerBirth": 0.04,
+    "shiftCap": 2,
+    "breederBoost": 1.5,
+    "cross": {
+      "sameFamily": 0.9,
+      "sameClass": 0.15,
+      "perBreederOutput": 0.05,
+      "fertileChance": 0.2,
+      "cost": {
+        "medicine": 4
+      }
+    },
+    "mutate": {
+      "cost": {
+        "exotics": 1
+      },
+      "ep": 30,
+      "tierYield": 0.1,
+      "tierHardy": 1
+    },
+    "release": {
+      "min": 2,
+      "fit": {
+        "temperate": {
+          "furred": 1,
+          "avian": 1,
+          "insectile": 0.9,
+          "reptilian": 0.8,
+          "plantlike": 0.9,
+          "aquatic": 0.6,
+          "shelled": 0.7,
+          "tentacled": 0.5,
+          "floater": 0,
+          "bipedal": 0.8
+        },
+        "spore_jungle": {
+          "furred": 0.7,
+          "avian": 0.8,
+          "insectile": 1,
+          "plantlike": 1,
+          "reptilian": 0.7,
+          "tentacled": 0.6,
+          "aquatic": 0.4,
+          "shelled": 0.6,
+          "floater": 0
+        },
+        "ocean": {
+          "aquatic": 1,
+          "tentacled": 1,
+          "shelled": 0.8,
+          "plantlike": 0.7,
+          "avian": 0.5,
+          "furred": 0.3,
+          "reptilian": 0.4,
+          "insectile": 0.3,
+          "floater": 0
+        },
+        "ice": {
+          "furred": 0.7,
+          "aquatic": 0.8,
+          "shelled": 0.6,
+          "avian": 0.4,
+          "reptilian": 0.2,
+          "insectile": 0.3,
+          "plantlike": 0.4,
+          "tentacled": 0.4,
+          "floater": 0
+        },
+        "iron_desert": {
+          "reptilian": 1,
+          "shelled": 0.8,
+          "insectile": 0.9,
+          "furred": 0.5,
+          "avian": 0.4,
+          "plantlike": 0.3,
+          "aquatic": 0,
+          "tentacled": 0.1,
+          "floater": 0
+        },
+        "lava": {
+          "shelled": 0.7,
+          "reptilian": 0.6,
+          "insectile": 0.5,
+          "furred": 0.1,
+          "avian": 0.1,
+          "plantlike": 0.1,
+          "aquatic": 0,
+          "tentacled": 0,
+          "floater": 0
+        },
+        "acid": {
+          "tentacled": 0.7,
+          "insectile": 0.7,
+          "shelled": 0.6,
+          "plantlike": 0.4,
+          "furred": 0.1,
+          "avian": 0.1,
+          "reptilian": 0.3,
+          "aquatic": 0.3,
+          "floater": 0
+        },
+        "storm": {
+          "avian": 0.7,
+          "insectile": 0.5,
+          "shelled": 0.5,
+          "reptilian": 0.5,
+          "furred": 0.4,
+          "plantlike": 0.3,
+          "aquatic": 0.3,
+          "tentacled": 0.3,
+          "floater": 0.5
+        },
+        "airless": {
+          "plantlike": 0.3,
+          "insectile": 0.3,
+          "shelled": 0.3
+        },
+        "crystal": {
+          "shelled": 0.7,
+          "insectile": 0.6,
+          "plantlike": 0.5,
+          "avian": 0.4,
+          "reptilian": 0.4
+        },
+        "infested": {
+          "insectile": 0.8,
+          "tentacled": 0.8,
+          "plantlike": 0.6,
+          "furred": 0.4,
+          "avian": 0.4,
+          "reptilian": 0.4
+        },
+        "gas_giant": {
+          "floater": 1
+        }
+      },
+      "invasive": 0.85,
+      "settle": 0.45,
+      "hardyBonus": 0.04,
+      "nativeHit": [
+        10,
+        25
+      ]
+    }
+  },
+  "genes": {
+    "_note": "The gene vault: Earth DNA came aboard with the ship; studied species and hybrids are banked automatically; people are banked in the med bay. Cloning needs a cloning lab.",
+    "bankPerson": {
+      "medicine": 1
+    },
+    "animal": {
+      "cost": {
+        "medicine": 4,
+        "exotics": 1
+      },
+      "days": 4,
+      "count": 2
+    },
+    "person": {
+      "cost": {
+        "medicine": 20,
+        "exotics": 5,
+        "parts": 10
+      },
+      "days": 20,
+      "age": 18,
+      "keepTier": 2
+    }
+  },
+  "breeds": {
+    "_note": "Our own breeds (v0.40): hybrids we made. Name them, clone them, eat them, gift them, cross them again. Sterile breeds can turn fertile by chance when cloned or mutated.",
+    "cloneFertile": 0.08,
+    "mutateFertile": 0.15,
+    "moralePerBreed": 1,
+    "moraleCap": 3,
+    "researchPerBreed": 0.3,
+    "giftAttitude": 8,
+    "giftRepeat": 0.5,
+    "giftCommon": 4,
+    "giftReward": {
+      "metals": 15,
+      "parts": 5,
+      "food": 10
+    },
+    "cullFood": 10
   }
- }
 }

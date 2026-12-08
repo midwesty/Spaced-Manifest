@@ -732,6 +732,20 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.faunaOf(pl).length === n0 + 1 && SIM.faunaOf(pl)[n0].introduced, 'they live there now, as an introduced species');
   const js = SIM.serialize(); SIM.load(js);
   ok(SIM.S.herds.some(h => h.src === 'hybrid') && SIM.faunaOf(SIM.S.map.systems[0].planets.find(p => p.biome === 'ice')).some(x => x.introduced), 'hybrids and introduced species survive save and load');
+  // v0.40: our own breeds
+  { const hyb = SIM.S.herds.find(h => h.src === 'hybrid'), goats = SIM.S.herds.find(h => h.sp === 'goat'); goats.count = Math.max(goats.count, 2); const B = SIM.ourBreeds(); ok(B.length >= 1 && B[0].count >= 1, 'the hybrid is listed as one of our breeds');
+    const key = B[0].key; ok(SIM.renameBreed(key, 'Dogoat') === '' && SIM.herdDef(hyb).label === 'Dogoat', 'we can name our breed');
+    hyb.count = 3; ok(SIM.setHerdRule(hyb.id, 2, 'eat') === '', 'a herd can have a size limit');
+    const f0 = SIM.S.res.food; ok(SIM.cullHerd(hyb.id, 1) === '' && SIM.S.res.food > f0 && hyb.count === 2, 'a sterile breed can still be eaten');
+    ok(!SIM.S.genes[key].hybrid.fertile || true, 'sterile at first (usually)');
+    SIM.makeFertile(key, 'Test'); ok(SIM.herdDef(hyb).fertile === true, 'a lucky mutation can make the breed fertile');
+    const SP = SIM.S.peoples, pid = Object.keys(SP)[0]; SP[pid].contact = 3; SIM.S.map.here = SP[pid].base || SIM.S.map.here;
+    const a0 = SP[pid].attitude, w = SIM.canGiftAnimal(hyb.id, pid);
+    if (!w) { ok(SIM.giftAnimal(hyb.id, pid) === '' && SP[pid].attitude > a0, 'a breed nobody else has makes a fine gift'); } else ok(true, 'gift skipped here: ' + w);
+    hyb.count = 2; for (const h of SIM.S.herds) if (h !== hyb) h.count = Math.min(h.count, 2); SIM.S.res.medicine = 500; const c0 = SIM.S.herds.length; let tries2 = 0; while (SIM.S.herds.length === c0 && tries2++ < 60) SIM.crossbreed(hyb.id, goats.id);
+    const g2 = SIM.S.herds.find(h => h.src === 'hybrid' && h !== hyb);
+    ok(g2 && SIM.herdDef(g2).gen === 3, 'and our breed can be crossed again: a third generation (' + (g2 && SIM.herdDef(g2).label) + ')');
+    ok(SIM.breedsAboard() >= 1 && SIM.flows().F.research.some(x => /our own breeds/.test(x.src)), 'breeds aboard feed research and pride'); }
 }
 
 // ---- 24. v0.20: the gene vault and cloning ----

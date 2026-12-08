@@ -16,6 +16,15 @@
 
 
 
+## v0.40.0 — our own breeds, herd rules (Dec 8, 2026)
+- **Codex → Our breeds:** every hybrid we've made is listed as a breed that exists nowhere else. Each shows its generation, parents and whether it's fertile. You can **name it** and **clone it** (cloning adds to the same herd now instead of starting a new one).
+- **Sterile breeds can turn fertile:** an 8% chance per cloning batch, or 15% per mutation-lab exposure. Once fertile, the breed grows on its own.
+- **Cross again:** hybrids can be crossed with any animal of the same body class, including other hybrids. Each cross is a new generation (gen 3, 4…).
+- **Animals → each herd → Herd size, slaughter, gifts:** set a size limit, and pick what happens when it's reached: stop breeding, or slaughter the extras for food. "Slaughter one" works on any herd, sterile breeds included. You can give a pair (or one, if sterile) to a people we know. Our own breeds are a fine gift: a big attitude boost, plus supplies the first time each people gets that breed.
+- **Pride:** each breed aboard adds a little morale (up to +3) and research.
+- Data: husbandry.json → breeds.
+- Tests: section 23 extended (naming, size limit, slaughter, turning fertile, gifting, a third-generation cross, research). The browser test covers the herd rule, slaughter and naming in the Codex. Also fixed a test that assumed only one Poignant aboard; a rescue can bring another.
+
 ## v0.39.0 — the council (Dec 8, 2026)
 - **Crew → Council.** Five appointed seats: Command, Engineering, Life support, Medical and Science. Councillors keep their regular jobs and get a small morale lift for the honor. Replacing one costs influence, and the person removed resents it.
 - **Influence** is the currency: it grows daily with CAM's trust, plus a little for successful missions and hazards handled well. You spend it to propose laws, force them through, replace councillors and keep edicts running. If it runs out, the costliest edict lapses.

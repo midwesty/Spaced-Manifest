@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.39.0';
+const VERSION = '0.40.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -933,8 +933,9 @@ function herdDay(out) {
   for (const h of S.herds) {
     if (!h.count) continue; const d = herdDef(h);
     h.health = clamp(h.health + (!fed ? -8 : care * H.careNeedPer >= animals ? 2 : -2), 10, 100);
-    if (h.count >= 2 && h.health > 50 && d.fertile !== false && penUsed() + d.size <= penSpace()) { const br = 1 + out('breed_animals') * 0.3, b = h.count * H.birthRate * d.fertility * br; const nb = Math.floor(b) + (rand() < b % 1 ? 1 : 0);
+    if (h.count >= 2 && h.health > 50 && d.fertile !== false && penUsed() + d.size <= penSpace() && !(h.cap && h.extra !== 'eat' && h.count >= h.cap)) { const br = 1 + out('breed_animals') * 0.3, b = h.count * H.birthRate * d.fertility * br; const nb = Math.floor(b) + (rand() < b % 1 ? 1 : 0);
       if (nb) { h.count += nb; if (h.favor) { const B = D.hb.breeding; h.traits = h.traits || {}; h.traits[h.favor] = Math.min(B.shiftCap, (h.traits[h.favor] || 0) + B.shiftPerBirth * nb * (1 + out('breed_animals') * (B.breederBoost - 1))); } } }
+    if (h.cap && h.extra === 'eat' && h.count > h.cap) { const n = h.count - h.cap; h.count = h.cap; S.res.food += n * d.size * D.hb.herds.slaughterFood; h.lastCull = n; }
     if (h.health <= 15 && rand() < 0.2) { h.count--; log('One of the ' + d.label.toLowerCase() + (h.src === 'earth' ? '' : 's') + ' died in the pens. They need feeding and care.', 'bad'); }
     if (wild.includes(h)) { h.tame = Math.min(1, h.tame + out('tame_specimen') * H.tamePerOutput * d.tame / (1 + d.temper * 0.3) / wild.length);
       if (h.tame >= H.domesticAt) log('The ' + d.label + ' herd is domesticated. They breed in the pens, work, and some could become pets.', 'good'); }
@@ -955,6 +956,7 @@ function mutateHerd(herdId, type) {
   const h = S.herds.find(q => q.id === herdId), before = herdMut(h); pay(D.hb.breeding.mutate.cost);
   h.exposure = h.exposure || {}; h.exposure[type] = (h.exposure[type] || 0) + D.hb.breeding.mutate.ep + out0('mutation_trial') * 5;
   const after = herdMut(h), d = baseDef(h);
+  if (h.src === 'hybrid' && !h.hybrid.fertile && D.hb.breeds && rand() < D.hb.breeds.mutateFertile) makeFertile('hybrid:' + h.sp, 'The exposure');
   log('The ' + d.label + ' herd was exposed to ' + D.exp.type[type].name.toLowerCase() + ' in the mutation lab' + (after && (!before || after.tier !== before.tier || after.type !== before.type) ? ': tier ' + after.tier + ' changes show (hardier, more productive, new colors).' : '. No visible change yet.'), 'info'); return '';
 }
 function bestAt(p, duty) { const C = isAlien(p) && D.ppl[p.species].crew; return C && C.bestAt && C.bestAt[duty] || 1; }   // each people has jobs it does better than anyone (v0.35)
@@ -977,7 +979,7 @@ function crossbreed(aId, bId) {
   pay(C.cost);
   if (rand() > crossOdds(aId, bId)) { log('The ' + A.label.toLowerCase() + ' and ' + B.label.toLowerCase() + ' cross did not take this time.', 'info'); return ''; }
   const fertile = rand() < C.fertileChance, look = { body: A.look.body, limbs: B.look.limbs, n: B.look.n, extras: [...new Set([...(A.look.extras || []).slice(0, 2), ...(B.look.extras || []).slice(0, 2)])], eyes: A.look.eyes };
-  const hyb = { label: A.label + ' × ' + B.label.toLowerCase(), size: Math.round((A.size + B.size) / 2), uses: [...new Set([...A.uses, ...B.uses])], fertility: (A.fertility + B.fertility) / 2, cls: A.cls, family: 'hybrid:' + [A.family, B.family].sort().join('+'), look, hues: [A.hues[0], B.hues[1]], hardiness: Math.max(A.hardiness || 3, B.hardiness || 3) + 1, fertile, parents: [A.label, B.label] };
+  const hyb = { label: A.label + ' × ' + B.label.toLowerCase(), size: Math.round((A.size + B.size) / 2), uses: [...new Set([...A.uses, ...B.uses])], fertility: (A.fertility + B.fertility) / 2, cls: A.cls, family: 'hybrid:' + [A.family, B.family].sort().join('+'), look, hues: [A.hues[0], B.hues[1]], hardiness: Math.max(A.hardiness || 3, B.hardiness || 3) + 1, fertile, parents: [A.label, B.label], gen: Math.max(A.gen || 1, B.gen || 1) + 1 };
   const h = { id: S.uid++, src: 'hybrid', sp: hyb.family, count: 1, tame: 1, health: 90, hybrid: hyb }; S.herds.push(h);
   S.genes['hybrid:' + hyb.family] = { kind: 'hybrid', label: hyb.label, hybrid: hyb, day: Math.floor(S.t / DAY) };
   log('A ' + hyb.label.toLowerCase() + ' was born. Hardier than either parent' + (fertile ? ', and fertile: a new breed could start here.' : ', but sterile, like a mule.'), 'good'); return '';
@@ -1048,7 +1050,8 @@ function cloneDay() {
       const need = 2 * (kind === 'earth' ? D.earth[id].size : 2); if (penUsed() + need > penSpace()) continue;   // waits for pen room
       if (kind === 'earth') herdFor('earth', id).count += D.hb.genes.animal.count;
       else if (kind === 'sp') herdFor('wild', id).count += D.hb.genes.animal.count;
-      else { const g = S.genes[j.key]; const h = { id: S.uid++, src: 'hybrid', sp: g.hybrid.family, count: 2, tame: 1, health: 90, hybrid: g.hybrid }; S.herds.push(h); }
+      else { const g = S.genes[j.key]; let h = S.herds.find(q => q.src === 'hybrid' && q.sp === g.hybrid.family); if (!h) { h = { id: S.uid++, src: 'hybrid', sp: g.hybrid.family, count: 0, tame: 1, health: 90, hybrid: JSON.parse(JSON.stringify(g.hybrid)) }; S.herds.push(h); } h.count += D.hb.genes.animal.count;
+        if (!g.hybrid.fertile && D.hb.breeds && rand() < D.hb.breeds.cloneFertile) makeFertile(j.key, 'A copying error in the tank'); }
       log('The cloning lab finished: ' + j.label.toLowerCase() + ' ×' + D.hb.genes.animal.count + ' in the pens.', 'good');
     } else if (kind === 'person') {
       const g = S.genes[j.key], nid = 'c' + S.uid++;
@@ -2201,7 +2204,7 @@ function flows() {
   if (S.fauna) add('food', 'Live specimens', -heldTotal() * 0.2);
   if (S.herds) { const H = D.hb.herds; let eat = 0; const pr = { food: 0, fiber: 0, research: 0 };
     for (const h of S.herds) { const d = herdDef(h); eat += h.count * d.size * H.feedPerSize; if (h.tame >= H.domesticAt) for (const u of d.uses) if (pr[u] !== undefined) pr[u] += h.count * d.size * H.produce[u] * (h.health / 100) * (d.yieldMul || 1); }
-    add('food', 'Herds (feed)', -eat); add('food', 'Herd produce (eggs, milk, honey)', pr.food); add('organics', 'Fiber and wool', pr.fiber); add('research', 'Lab animals', pr.research);
+    add('food', 'Herds (feed)', -eat); add('food', 'Herd produce (eggs, milk, honey)', pr.food); add('organics', 'Fiber and wool', pr.fiber); add('research', 'Lab animals', pr.research); if (D.hb.breeds) add('research', 'Studying our own breeds', breedsAboard() * D.hb.breeds.researchPerBreed);
     add('food', 'Pets', -S.order.filter(id => S.people[id] && S.people[id].pet && S.people[id].state !== 'dead').length * D.hb.pets.food); }
   { const pp = partPower(); add('power', 'Solar wings', pp.make); add('power', 'Hull parts (shields, sensors, turrets)', -pp.use); }
   if (reactors && fueled) add('fuel', 'Reactor burn', -reactors * 0.6 * (1 - (STX() ? effAmt('refuel_reactor', 'fuelSave') : (out('refuel_reactor') > 0 ? 0.33 : 0))));
@@ -2272,6 +2275,7 @@ function day() {
     let target = 60 + (cooks > 0 ? 5 : -5) + (roomOk('mess_hall') ? 5 : 0) + (S.power.short ? -8 : 0) + MOODX + (p.pet ? D.hb.pets.moraleOwner : 0) + decorMorale(p) + crewMood(p) + lifeMood(p) + stationMorale(p) + (p.griefUntil && p.griefUntil > Math.floor(S.t / DAY) ? D.hb.pets.griefMorale : 0);
     if (p.duty && isOffRole(p, p.duty)) target -= 6 * ((p.traits.ambition || 50) / 50);
     if (!p.duty) target -= 4;
+    if (D.hb.breeds) target += Math.min(D.hb.breeds.moraleCap, breedsAboard() * D.hb.breeds.moralePerBreed);
     if (CO()) target += cSum('morale') + (councilSeatOf(p.id) ? CO().mood.seatMoodlet : 0) + (p.isCaptain ? cSum('captainMorale') : 0);
     p.morale = clamp(p.morale + (target - p.morale) * 0.15, 0, 100);
   }
@@ -2680,6 +2684,37 @@ function councilDay() {
       log(C.ultimatums[0].text.replace('{name}', fullName(P(worst.by))).replace('{law}', lawDef(worst.law).label.toLowerCase() + ' (to ' + lawOpt(worst.law, worst.opt).label.toLowerCase() + ')').replace('{days}', C.mood.ultimatumDays), 'bad'); }
   }
 }
+/* ---------- our own breeds (v0.40): name them, clone them, eat them, gift them, cross them again ---------- */
+function breedsAboard() { return new Set((S.herds || []).filter(h => h.src === 'hybrid' && h.count > 0).map(h => h.sp)).size; }
+function ourBreeds() { return Object.entries(S.genes || {}).filter(([, g]) => g.kind === 'hybrid').map(([key, g]) => { const hs = (S.herds || []).filter(h => h.src === 'hybrid' && h.sp === g.hybrid.family); return { key, g, count: hs.reduce((a, h) => a + h.count, 0), herd: hs[0] || null }; }); }
+function makeFertile(key, cause) {
+  const g = S.genes[key]; if (!g || g.hybrid.fertile) return; g.hybrid.fertile = true;
+  for (const h of S.herds) if (h.src === 'hybrid' && h.sp === g.hybrid.family) h.hybrid.fertile = true;
+  log(cause + ' turned the ' + g.label.toLowerCase() + ' fertile. A new breed can grow on its own now.', 'good'); story('The ' + g.label + ' became a breed of its own: fertile, and found nowhere else.', [], 'warm');
+}
+function renameBreed(key, name) {
+  const g = S.genes[key]; if (!g || g.kind !== 'hybrid') return 'Not one of our breeds.'; name = String(name || '').trim().slice(0, 40); if (!name) return 'Give it a name.';
+  g.label = name; g.hybrid.label = name; for (const h of S.herds) if (h.src === 'hybrid' && h.sp === g.hybrid.family) h.hybrid.label = name; return '';
+}
+function setHerdRule(herdId, cap, extra) { const h = S.herds.find(q => q.id === herdId); if (!h) return 'No such herd.'; h.cap = cap > 0 ? Math.round(cap) : null; h.extra = extra === 'eat' ? 'eat' : 'stop'; return ''; }
+function cullHerd(herdId, n) {
+  const h = S.herds.find(q => q.id === herdId); if (!h || !h.count) return 'No animals there.'; n = Math.min(h.count, Math.max(1, n || 1));
+  const d = herdDef(h), f = Math.round(n * d.size * D.hb.herds.slaughterFood * (d.yieldMul || 1)); h.count -= n; S.res.food += f;
+  log('We slaughtered ' + n + ' ' + d.label.toLowerCase() + (n > 1 ? 's' : '') + ' for ' + f + ' food.', 'info'); return '';
+}
+function canGiftAnimal(herdId, pid) {
+  const h = S.herds.find(q => q.id === herdId); if (!h || !h.count) return 'No animals there.'; const d = herdDef(h);
+  const need = d.fertile === false ? 1 : 2; if (h.count < need) return 'Needs ' + (need === 2 ? 'a breeding pair' : 'one animal') + ' to give.';
+  const st = S.peoples && S.peoples[pid]; if (!st || st.contact < 2) return 'We don’t know them well enough.'; return canDeal(pid, 'gift');
+}
+function giftAnimal(herdId, pid) {
+  const why = canGiftAnimal(herdId, pid); if (why) return why; const B = D.hb.breeds, h = S.herds.find(q => q.id === herdId), d = herdDef(h), st = S.peoples[pid], n = d.fertile === false ? 1 : 2;
+  h.count -= n; const g = h.src === 'hybrid' ? S.genes['hybrid:' + h.sp] : null;
+  let att = B.giftCommon, rew = null;
+  if (g) { g.given = g.given || []; const first = !g.given.includes(pid); att = Math.round(B.giftAttitude * (first ? 1 : B.giftRepeat)); if (first) { rew = B.giftReward; for (const k in rew) S.res[k] = (S.res[k] || 0) + rew[k]; } g.given.push(pid); }
+  st.attitude = clamp(st.attitude + att, -100, 100);
+  log('We gave ' + D.ppl[pid].name + ' ' + (n === 2 ? 'a breeding pair of ' : 'a ') + d.label.toLowerCase() + (n === 2 ? 's' : '') + '.' + (rew ? ' Nothing like it exists anywhere else; they sent back ' + Object.entries(rew).map(([k, v]) => v + ' ' + k).join(', ') + '.' : ''), 'good'); return '';
+}
 /* catch-up after the player was away: capped, AI safe mode by default */
 function catchUp(realMs) {
   if (S.cfg.offlineMode === 'paused' || !realMs || realMs < 60000) return null;
@@ -2758,7 +2793,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, spawnHazard, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, spawnHazard, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
