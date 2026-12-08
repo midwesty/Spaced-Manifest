@@ -16,6 +16,15 @@
 
 
 
+## v0.30.0 — the lab rework (Dec 8, 2026)
+- **Each xenobiology lab runs its own study,** picked on the Lab board (Crew → Animals → Labs) or from the Codex. Two labs can study two species at once, or both work on one.
+- **Animals are held per lab.** A capture fills the labs with the most room first. Each lab shows its own count and capacity.
+- **Crew matter:** the people on the lab's crew (or its chemist) do the study and care for the animals. Each person works in a set lab, the same one they walk to on the deck. With no carers, or no food, the animals' condition falls; at worst one dies, and CAM warns before that.
+- **Freezing:** held animals can be frozen in the cryo bay (6 places per bay; they don't eat) and thawed back into a lab.
+- **DNA on file automatically:** any species a lab has held, captured or frozen is in the gene vault for cloning, marked "catalogued, not yet studied" until the study is done.
+- **3D:** held animals stand in the lab they're actually in.
+- Old saves: held animals are spread into the labs, and the old single study becomes the first lab's study.
+
 ## v0.29.0 — stations: crew plus specialists, and every duty does something (Dec 8, 2026)
 - **New data, data/stations.json:** each working room has one **station crew** duty for the everyday work, plus specialist posts (most rooms 0–1, a few 2–3).
   - The crew uses the best of the station's two related skills.

@@ -593,7 +593,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const m2 = SIM.S.missions[SIM.S.missions.length - 1]; m2.decideAt = null; m2.odds = 95;
   SIM.advance(SIM.DAY * 4);
   ok(m2.result === 'failure' || m2.result === 'disaster' || (sp.held >= 1 && sp.known >= 2), 'live specimens come home (' + sp.held + ')');
-  sp.held = Math.max(1, sp.held); sp.known = Math.max(2, sp.known);
+  if (!sp.held) SIM.putInLabs(sp.id, 1); sp.known = Math.max(2, sp.known);
   // study
   ok(SIM.setStudy(sp.id) === '', 'set the lab to study it');
   const sci = SIM.working().find(p => !p.isCaptain && p.state === 'active'); SIM.assign(sci.id, 'dissect_specimen');
@@ -640,7 +640,8 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(!cap.pet && cap.griefUntil > 0, 'pets grow old and die, and people grieve');
   // a wild species tamed
   const pl = SIM.S.map.systems[0].planets.find(p => p.biome === 'ice'); pl.scan = 2;
-  const sp = SIM.faunaOf(pl).slice().sort((a, b) => b.tame - a.tame)[0]; sp.known = 2; sp.held = 2;
+  { SIM.S.res.crystals = 50; let sp2 = null; for (let y = 11; y <= 12 && !sp2; y++) for (let x = 8; x <= 24 && !sp2; x++) if (!SIM.canBuild('xeno_lab', x, y, {})) sp2 = [x, y]; if (sp2) SIM.build('xeno_lab', sp2[0], sp2[1], {}); SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); }
+  const sp = SIM.faunaOf(pl).slice().sort((a, b) => b.tame - a.tame)[0]; sp.known = 2; SIM.putInLabs(sp.id, 2);
   ok(SIM.toPens(sp.id) === '' && SIM.S.herds.some(h => h.sp === sp.id), 'live specimens move into the pens');
   const wh = SIM.S.herds.find(h => h.sp === sp.id); ok(wh.tame === 0, 'wild animals start untamed');
   const tamer = SIM.working().filter(p => !p.isCaptain)[1]; SIM.assign(tamer.id, 'tame_specimen');
@@ -676,7 +677,8 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const before = gf.count; ok(SIM.removeDecor(cq.uid, cq.decor.findIndex(e => e.fish)) === '' && gf.count === before + 2, 'taking the tank down returns the fish');
   // trophies from study
   const pl = SIM.S.map.systems[0].planets.find(p => p.biome === 'ice'); pl.scan = 2;
-  const s0 = SIM.faunaOf(pl)[0]; s0.known = 2; s0.study = 999; SIM.S.studyFocus = s0.id;
+  { SIM.S.res.crystals = 50; SIM.S.res.metals += 200; SIM.S.res.parts += 100; let sp2 = null; for (let y = 11; y <= 12 && !sp2; y++) for (let x = 8; x <= 24 && !sp2; x++) if (!SIM.canBuild('xeno_lab', x, y, {})) sp2 = [x, y]; if (sp2) SIM.build('xeno_lab', sp2[0], sp2[1], {}); SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); }
+  const s0 = SIM.faunaOf(pl)[0]; s0.known = 2; s0.study = 999; ok(SIM.setStudy(s0.id) === '', 'a lab takes on the study');
   const sci = SIM.working().find(p => p.state === 'active'); SIM.assign(sci.id, 'dissect_specimen'); SIM.advance(SIM.DAY);
   ok(SIM.S.trophies.some(t => /Preserved/.test(t.label)), 'a finished study leaves a trophy');
   const t = SIM.S.trophies[0];
@@ -1005,6 +1007,28 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.S.people[b.id].duty === 'tend_crops', 'old saves move people from folded duties to the crew duty');
   const before = SIM.tripFor ? null : null;
   SIM.assign(b.id, 'security_patrol'); ok(SIM.out0('security_patrol') > 0, 'security patrol has someone on it');
+}
+// ---- 34. v0.30: labs: per-lab studies, animal care, freezing, DNA on file ----
+{
+  const SIM = freshSim(); SIM.newGame(17); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.res.metals = 3000; SIM.S.res.parts = 900; SIM.S.res.crystals = 60; SIM.S.res.food = 900; SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  let n = 0; for (let y = 11; y <= 12 && n < 2; y++) for (let x = 8; x <= 24 && n < 2; x++) if (!SIM.canBuild('xeno_lab', x, y, {})) { SIM.build('xeno_lab', x, y, {}); n++; }
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const labs = SIM.S.rooms.filter(r => r.type === 'xeno_lab' && SIM.isLinked(r));
+  ok(labs.length === 2, 'two working labs');
+  const pl = SIM.S.map.systems[0].planets.find(p => p.biome === 'ice') || SIM.S.map.systems[0].planets[0]; pl.scan = 2;
+  const [a, b] = SIM.faunaOf(pl); a.known = 2; b.known = 2;
+  ok(SIM.putInLabs(a.id, 3) === 3 && a.held === 3, 'specimens go into lab holding');
+  ok(SIM.geneList().some(g => g.key === 'sp:' + a.id), 'their DNA is on file as soon as a lab has one');
+  ok(SIM.setStudy(a.id, labs[0].uid) === '' && SIM.setStudy(b.id, labs[1].uid) === '' && labs[0].study === a.id && labs[1].study === b.id, 'each lab runs its own study');
+  for (let i = 0; i < 6; i++) SIM.advance(SIM.DAY);
+  const lab0 = labs.find(r => SIM.labHeld(r) > 0); ok(lab0 && lab0.spc < 100, 'animals with nobody caring for them decline (' + (lab0 && lab0.spc) + ')');
+  for (const p of SIM.sleepers().slice(0, 4)) { SIM.S.people[p.id].state = 'active'; SIM.S.people[p.id].reviveLeft = 0; SIM.assign(p.id, 'dissect_specimen'); }
+  const s0 = a.study + b.study; SIM.advance(SIM.DAY * 2);
+  ok(a.study + b.study > s0, 'crew in the labs make progress');
+  ok(SIM.freezeSpecimen(a.id, 2) === '' && SIM.S.frozen[a.id] === 2 && a.held === 1, 'specimens can be frozen in the cryo bay');
+  ok(SIM.thawSpecimen(a.id, 1) === '' && a.held === 2, 'and thawed back into a lab');
+  const js = SIM.serialize(); SIM.load(js); ok(SIM.speciesById(a.id).held === 2, 'lab holding survives save and load');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

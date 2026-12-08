@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.29.0';
+const VERSION = '0.30.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -810,18 +810,62 @@ function faunaOf(pl) {
 }
 function speciesById(id) { if (!id || typeof id !== 'string' || !id.includes('_s')) return null; const pid = id.slice(0, id.lastIndexOf('_s')), pl = planetById(pid); return pl ? faunaOf(pl).find(x => x.id === id) || null : null; }
 function allKnownSpecies() { const o = []; for (const k in S.fauna) for (const x of S.fauna[k]) if (x.known >= 1) o.push(x); return o; }
-const holdCap = () => okRooms('xeno_lab').reduce((a, r) => a + Math.round(D.fauna.study.holdPerLab * r.size), 0);
-const heldTotal = () => { let n = 0; for (const k in S.fauna) for (const x of S.fauna[k]) n += x.held; return n; };
+const holdCap = () => okRooms('xeno_lab').reduce((a, r) => a + labCap(r), 0);
+const heldTotal = () => S.rooms.filter(r => r.type === 'xeno_lab').reduce((a, r) => a + labHeld(r), 0);
 const holdFree = () => holdCap() - heldTotal();
-function setStudy(id) { const sp = speciesById(id); if (!sp) return 'No such species.'; if (sp.known < 2) return 'Needs samples or a live specimen first.'; if (sp.known >= 3) return 'Already studied.'; S.studyFocus = id; return ''; }
-function studyDay(out) {
-  const sp = S.studyFocus && speciesById(S.studyFocus); if (!sp) return;
-  const o = out('dissect_specimen'); if (!o) return;
-  sp.study += o * D.fauna.study.perOutput * (sp.held ? 1.5 : 1);
-  if (sp.study >= D.fauna.study.need) { sp.known = 3; S.studyFocus = null; S.res.research += 20; addTrophy('studied', { species: sp.name }); const f = D.fam[sp.family];
-    log('Study complete: the ' + sp.name + '. ' + D.fauna.classes[f.class].charAt(0).toUpperCase() + D.fauna.classes[f.class].slice(1) + ', ' + f.diet + '. Good for: ' + f.uses.map(u => D.fauna.useWords[u]).join(', ') + '. Tamability: ' + Math.round(sp.tame * 100) + '%. +20 research.', 'good'); }
+/* labs (v0.30): each xenobiology lab runs its own study, holds its own animals, and needs crew to feed and care for them */
+const LABS = () => okRooms('xeno_lab');
+const labCap = r => Math.round(D.fauna.study.holdPerLab * r.size);
+const labHeld = r => Object.values(r.held || {}).reduce((a, b) => a + b, 0);
+function labStaff(r) { const ls = LABS(), ds = STX() ? stationDuties('xeno_lab') : ['dissect_specimen']; return working().filter(p => ds.includes(p.duty) && ls[hstr(p.id) % Math.max(1, ls.length)] === r); }
+function syncHeld() { for (const k in S.fauna) for (const x of S.fauna[k]) x.held = 0; for (const r of S.rooms) if (r.type === 'xeno_lab') for (const id in r.held || {}) { const sp = speciesById(id); if (sp) sp.held += r.held[id]; } }
+function putInLabs(spId, n) {   // fills the labs with the most space first; returns how many fit
+  let left = n; for (const r of LABS().slice().sort((a, b) => (labCap(b) - labHeld(b)) - (labCap(a) - labHeld(a)))) { const f = Math.min(left, labCap(r) - labHeld(r)); if (f > 0) { r.held = r.held || {}; r.held[spId] = (r.held[spId] || 0) + f; left -= f; } if (!left) break; }
+  syncHeld(); return n - left;
 }
-function releaseSpecimens(id) { const sp = speciesById(id); if (!sp || !sp.held) return 'None held.'; const home = S.map.systems.find(sy => sy.planets.some(p => p.id === sp.planet)); if (home && home.id === S.map.here && !S.map.trip) sp.pop = Math.min(D.fauna.study.wildPop, sp.pop + sp.held); sp.held = 0; log('The ' + sp.name + ' specimens were released.', 'info'); return ''; }
+function takeFromLabs(spId, n) { let left = n; for (const r of S.rooms.filter(q => q.type === 'xeno_lab')) { const h = (r.held || {})[spId] || 0, t = Math.min(h, left); if (t) { r.held[spId] -= t; if (!r.held[spId]) delete r.held[spId]; left -= t; } if (!left) break; } syncHeld(); return n - left; }
+function setStudy(id, labUid) {
+  const sp = speciesById(id); if (!sp) return 'No such species.'; if (sp.known < 2) return 'Needs samples or a live specimen first.'; if (sp.known >= 3) return 'Already studied.';
+  const ls = LABS(); if (!ls.length) return 'Needs a working xenobiology lab.';
+  const r = labUid != null ? ls.find(q => q.uid === labUid) : (ls.find(q => q.study === id) || ls.find(q => !q.study) || ls[0]); if (!r) return 'No such lab.';
+  r.study = id; return '';
+}
+function clearStudy(labUid) { const r = S.rooms.find(q => q.uid === labUid); if (r) r.study = null; return ''; }
+function labDay() {
+  const H = D.hb.herds;
+  for (const r of LABS()) {
+    const staff = labStaff(r), n = labHeld(r);
+    // care: each carer handles a few animals; unfed or unattended animals decline, and at worst one dies
+    if (n) { r.spc = r.spc == null ? 100 : r.spc; const care = staff.reduce((a, p) => a + Math.max(1, effSkill(p, 'animal_care')), 0) * H.careNeedPer / 3, fed = S.res.food > 0;
+      r.spc = clamp(r.spc + (!fed ? -15 : care >= n ? 6 : -8 * (1 - care / n)), 0, 100);
+      if (r.spc < 50 && !r.spWarned) { r.spWarned = true; log('The animals in the xeno lab are ' + (!fed ? 'going hungry' : 'not getting enough care') + '. Put more crew in the lab' + (!fed ? ' and get food in' : '') + '.', 'bad'); }
+      if (r.spc >= 70) r.spWarned = false;
+      if (r.spc <= 0) { const ids = Object.keys(r.held), id = ids[Math.floor(rand() * ids.length)], sp = speciesById(id); r.held[id]--; if (!r.held[id]) delete r.held[id]; syncHeld(); r.spc = 40; log('A ' + (sp ? sp.name : 'specimen') + ' died in the xeno lab.', 'bad'); } }
+    // study
+    const sp = r.study && speciesById(r.study); if (!sp) { if (r.study) r.study = null; continue; }
+    if (sp.known >= 3) { r.study = null; continue; }
+    const o = staff.reduce((a, p) => a + Math.max(effSkill(p, 'xenobiology'), effSkill(p, D.duty[p.duty].skill)), 0); if (!o) continue;
+    sp.study += o * D.fauna.study.perOutput * ((r.held || {})[sp.id] ? 1.5 : 1);
+    if (sp.study >= D.fauna.study.need) { sp.known = 3; for (const q of LABS()) if (q.study === sp.id) q.study = null; S.res.research += 20; addTrophy('studied', { species: sp.name }); const f = D.fam[sp.family];
+      log('Study complete: the ' + sp.name + '. ' + D.fauna.classes[f.class].charAt(0).toUpperCase() + D.fauna.classes[f.class].slice(1) + ', ' + f.diet + '. Good for: ' + f.uses.map(u => D.fauna.useWords[u]).join(', ') + '. Tamability: ' + Math.round(sp.tame * 100) + '%. +20 research.', 'good'); }
+  }
+}
+function studyDay() { labDay(); }
+/* frozen specimens: kept in the cryo bay; they don't eat and don't age */
+const frozenCap = () => okRooms('cryo_bay').reduce((a, r) => a + Math.round(6 * r.size), 0);
+const frozenTotal = () => Object.values(S.frozen || {}).reduce((a, b) => a + b, 0);
+function freezeSpecimen(spId, n) {
+  const sp = speciesById(spId); if (!sp || !sp.held) return 'None held.'; if (!roomOk('cryo_bay')) return 'Needs a working cryo bay.';
+  n = Math.min(n || sp.held, sp.held, frozenCap() - frozenTotal()); if (n < 1) return 'The cryo bay has no room for animals (' + frozenCap() + ' places).';
+  takeFromLabs(spId, n); S.frozen = S.frozen || {}; S.frozen[spId] = (S.frozen[spId] || 0) + n;
+  log(n + ' ' + sp.name + (n > 1 ? 's' : '') + ' frozen in the cryo bay.', 'info'); return '';
+}
+function thawSpecimen(spId, n) {
+  const sp = speciesById(spId), have = (S.frozen || {})[spId] || 0; if (!sp || !have) return 'None frozen.';
+  n = Math.min(n || 1, have); const put = putInLabs(spId, n); if (!put) return 'No room in the labs. Build another xenobiology lab or free a place.';
+  S.frozen[spId] -= put; if (!S.frozen[spId]) delete S.frozen[spId]; log(put + ' ' + sp.name + (put > 1 ? 's' : '') + ' thawed into the xeno lab.', 'info'); return '';
+}
+function releaseSpecimens(id) { const sp = speciesById(id); if (!sp || !sp.held) return 'None held.'; const n = sp.held, home = S.map.systems.find(sy => sy.planets.some(p => p.id === sp.planet)); if (home && home.id === S.map.here && !S.map.trip) sp.pop = Math.min(D.fauna.study.wildPop, sp.pop + n); takeFromLabs(id, n); log('The ' + sp.name + ' specimens were released.', 'info'); return ''; }
 /* ---------- husbandry: herds in the pens, the seed vault, taming, pets ---------- */
 function baseDef(h) {
   if (h.src === 'hybrid') return Object.assign({ temper: 1, tame: 1, lifespan: 800, earth: false }, h.hybrid);
@@ -860,7 +904,7 @@ function thaw(id) {
 function toPens(spId) {
   const sp = speciesById(spId); if (!sp || !sp.held) return 'None held.';
   const room = penSpace() - penUsed(), n = Math.min(sp.held, Math.floor(room / sp.size)); if (n < 1) return 'No room in the pens.';
-  sp.held -= n; herdFor('wild', spId).count += n; log(n + ' ' + sp.name + (n > 1 ? 's' : '') + ' moved to the husbandry pens. Taming begins with people on "Taming a specimen".', 'info'); return '';
+  takeFromLabs(spId, n); herdFor('wild', spId).count += n; log(n + ' ' + sp.name + (n > 1 ? 's' : '') + ' moved to the husbandry pens. Taming begins with people on "Taming a specimen".', 'info'); return '';
 }
 function herdDay(out) {
   if (!S.herds || !S.herds.length) { petDay(); return; }
@@ -947,7 +991,7 @@ function releaseHerd(herdId, planetId, n) {
 /* ---------- the gene vault and cloning ---------- */
 function geneList() {
   const out = D.hb.earth.map(e => ({ key: 'earth:' + e.id, kind: 'earth', label: e.label }));
-  for (const x of allKnownSpecies()) if (x.known >= 3 && !x.introduced) out.push({ key: 'sp:' + x.id, kind: 'species', label: x.name });
+  for (const x of allKnownSpecies()) if ((x.known >= 3 || x.captured || x.held || (S.frozen || {})[x.id]) && !x.introduced) out.push({ key: 'sp:' + x.id, kind: 'species', label: x.name + (x.known >= 3 ? '' : ' (catalogued, not yet studied)') });   // v0.30: DNA is filed as soon as a lab has one
   for (const k in S.genes) out.push(Object.assign({ key: k }, S.genes[k]));
   return out;
 }
@@ -1838,7 +1882,7 @@ function resolveMission(m) {
     if (m.type === 'survey_landing' && pl && !pl.landed) { pl.landed = true; addTrophy('first_landing', { planet: pl.name }, got); }
     if (md.reveal && pl) { const hid = faunaOf(pl).filter(x => x.known < 1), n = Math.ceil(faunaOf(pl).length * md.reveal * Math.min(1, mult)); const seen = hid.slice(0, n); seen.forEach(x => { x.known = 1; }); if (seen.length) got.push('new life: ' + seen.map(x => x.name).join(', ')); else if (!faunaOf(pl).length) got.push('no life found'); }
     if (md.sample && pl) { const c = faunaOf(pl).filter(x => x.known === 1); if (c.length) { const x = c[Math.floor(rand() * c.length)]; x.known = 2; got.push('samples of the ' + x.name); } }
-    if (md.capture && spT) { const n = Math.min(holdFree(), Math.max(1, Math.round(ri(D.fauna.yields.capture[0], D.fauna.yields.capture[1]) * Math.min(1, mult)))); if (n > 0) { if (!spT.captured) { spT.captured = true; addTrophy('first_capture', { species: spT.name }, got); } spT.held += n; spT.pop = Math.max(0, spT.pop - n); spT.known = Math.max(spT.known, 2); got.push(n + ' live ' + spT.name + (n > 1 ? 's' : '') + ' in holding'); } }
+    if (md.capture && spT) { const n = Math.min(holdFree(), Math.max(1, Math.round(ri(D.fauna.yields.capture[0], D.fauna.yields.capture[1]) * Math.min(1, mult)))); if (n > 0) { if (!spT.captured) { spT.captured = true; addTrophy('first_capture', { species: spT.name }, got); } putInLabs(spT.id, n); spT.pop = Math.max(0, spT.pop - n); spT.known = Math.max(spT.known, 2); got.push(n + ' live ' + spT.name + (n > 1 ? 's' : '') + ' in holding'); } }
     if (md.hunt && spT && result === 'great') addTrophy('great_hunt', { species: spT.name }, got);
     if (md.hunt && spT) { const Y = D.fauna.yields.hunt, spec = {}; for (const k in Y) spec[k] = Y[k] * spT.size; addYield(spec, mult * haul, got, null); spT.pop = Math.max(0, spT.pop - ri(5, 12)); spT.known = Math.max(spT.known, 2);
       if (spT.pop <= 0) log('The ' + spT.name + ' is gone from ' + planetById(spT.planet).name + '. We hunted it out.', 'bad'); else if (spT.pop < 30) log('CAM: The ' + spT.name + ' population is thinning (' + spT.pop + '% left). Another few hunts could finish it.', 'cam'); }
@@ -2143,6 +2187,7 @@ function load(json) {
   if (!S.map) S.map = genCluster();   // v0.11: the star map
   if (!S.leads) S.leads = [];
   if (!S.fauna) { S.fauna = {}; S.studyFocus = null; }   // v0.15: planet life
+  if (S.fauna && !S.rooms.some(r => r.type === 'xeno_lab' && r.held)) { const held = []; for (const k in S.fauna) for (const x of S.fauna[k]) if (x.held) held.push([x.id, x.held]); relink(); for (const [id, n] of held) { for (const x of Object.values(S.fauna).flat()) if (x.id === id) x.held = 0; putInLabs(id, n); } if (S.studyFocus) { const l = S.rooms.find(r => r.type === 'xeno_lab'); if (l) l.study = S.studyFocus; S.studyFocus = null; } }   // v0.30: per-lab holding
   if (!S.trophies) S.trophies = [];   // v0.17: decor and trophies
   if (!S.genes) { S.genes = {}; S.cloneJobs = []; }   // v0.19: the gene vault
   if (!S.peoples) { S.peoples = genPeoples(); S.encounter = null; }   // v0.20: the peoples
@@ -2189,7 +2234,7 @@ const api = {
   VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
-  out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
+  geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SIM = api;

@@ -230,6 +230,7 @@ def steps(pg, name):
     # animals: thaw chickens and dogs into a pen, adopt a dog
     pg.evaluate("SIM.S.res.metals = 3000; SIM.S.res.parts = 500; SIM.S.res.medicine = 50; let sp=null; for (let y=11;y<=12&&!sp;y++) for (let x=8;x<=24&&!sp;x++) if (!SIM.canBuild('husbandry',x,y,{})) sp=[x,y]; SIM.build('husbandry',sp[0],sp[1],{}); SIM.S.rooms.forEach(r=>{r.built=true}); SIM.relink()")
     pg.click('[data-tab="crew"]'); pg.click('[data-csub="animals"]'); pg.wait_for_selector('[data-thaw="chicken"]')
+    if 'Labs' not in pg.inner_text('main'): errors.append(f'{name}: no lab board')
     pg.click('[data-thaw="chicken"]'); pg.click('[data-thaw="dog"]')
     if pg.evaluate("SIM.S.herds.length") != 2: errors.append(f'{name}: thawing failed')
     pg.click('[data-adopt]')

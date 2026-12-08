@@ -116,3 +116,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Put only a Botanist in hydroponics: Ship status → food shows Crop crew and Botanist lines.
 - [ ] Old saves: anyone who was Planting or Harvesting is now Hydroponics crew.
 - [ ] Try a few new jobs (lounge staff, counselor, chemist, mission planner) and look for their effect in Ship status / morale / odds.
+
+## Labs (v0.30)
+- [ ] Crew → Animals → Labs: each lab shows its study, crew, held animals and their condition.
+- [ ] Two labs studying two species at once. Leave a lab unstaffed with animals in it: condition drops, CAM warns.
+- [ ] Freeze an animal (cryo bay), thaw it back. Gene vault lists captured species right away.
+- [ ] The animals stand in the right lab on the 3D deck.
