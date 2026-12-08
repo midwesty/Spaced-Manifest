@@ -647,10 +647,33 @@ function systemView(container, SIM, opts) {
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1.6, 0.1, 900); lights(scene); scene.add(stars(500, 400));
   let sys = null, key = '', star = null, worlds = {}, ship = null, ring = null, yaw = 0.6, pitch = 0.75, dist = 60, focus = new T.Vector3(), alive = true, raf = 0, drag = null, t0 = performance.now();
   const calm = () => !!(opts.calm && opts.calm());
+  const mode = () => (opts.mode ? opts.mode() : 'system');
   const orbitR = i => 9 + i * 7;
   const posOf = (i, t) => { const a = i * 2.1 + (calm() ? 0 : t * 0.02 / (1 + i * 0.6)); return new T.Vector3(Math.cos(a) * orbitR(i), 0, Math.sin(a) * orbitR(i)); };
-  function makeShip() { const g = new T.Group(); add(g, box(1.6, 0.5, 0.7), toon(0x8a8f86)); add(g, box(0.5, 0.35, 0.9), toon(0xd9a85a), [-0.3, 0.35, 0]); const e = add(g, new T.SphereGeometry(0.22, 10, 8), glow(0x7fd8ff), [-0.95, 0, 0], null, 0); g.userData.eng = e; g.scale.setScalar(1.8); return g; }
+  function makeShip() {   // a slim long hull: nose cone, spine, two swept fins, engine glow
+    const g = new T.Group(), hull = toon(0x9aa098);
+    add(g, new T.CylinderGeometry(0.16, 0.24, 2.2, 10), hull, [0, 0, 0], [0, 0, Math.PI / 2], 1.08);
+    add(g, new T.ConeGeometry(0.16, 0.6, 10), hull, [1.4, 0, 0], [0, 0, -Math.PI / 2], 1.08);
+    add(g, box(0.7, 0.05, 0.9), toon(0xd9a85a), [-0.6, 0, 0], [0, 0.35, 0], 1.1); add(g, box(0.5, 0.4, 0.05), toon(0xd9a85a), [-0.75, 0.2, 0]);
+    const e = add(g, new T.SphereGeometry(0.2, 10, 8), glow(0x7fd8ff), [-1.2, 0, 0], null, 0); g.userData.eng = e; g.scale.setScalar(1.3); return g; }
+  const clGroup = new T.Group(); scene.add(clGroup); let clKey = '', clStars = {}, shipC = null, selRing = null, hereRing = null, rangeRing = null, tripLine = null;
+  (function galaxy() { const p = [], c = []; for (let i = 0; i < 2400; i++) { const arm = i % 2, rr = Math.pow(Math.random(), 0.6) * 260, a = rr * 0.03 + arm * Math.PI + (Math.random() - 0.5) * 0.6; p.push(Math.cos(a) * rr * 1.6, -320 + (Math.random() - 0.5) * 10, Math.sin(a) * rr * 1.6 - 200); const k = 1 - rr / 260; c.push(0.9 * k + 0.3, 0.75 * k + 0.25, 0.6 + 0.3 * (1 - k)); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); const pts = new T.Points(g, new T.PointsMaterial({ size: 1.1, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.35 })); clGroup.add(pts); })();
+  function buildCluster(S, D) {
+    const M = S.map, W = D.cluster.size[0], H = D.cluster.size[1], k = M.systems.map(x => SIM.chartLevel(x)).join('') + M.here + (M.trip ? M.trip.to : '') + SIM.sensorRange(); if (k === clKey) return; clKey = k;
+    for (const o of [...clGroup.children]) if (o.userData.cl) clGroup.remove(o); clStars = {};
+    const at = (x, y) => new T.Vector3((x - W / 2) * 1.6, 0, (y - H / 2) * 1.6);
+    for (const sy of M.systems) { const lv = SIM.chartLevel(sy), st = D.cluster.starTypes.find(t => t.id === sy.star), col = lv ? new T.Color(st.hex) : new T.Color('#55595a');
+      const m = add(clGroup, new T.SphereGeometry(lv ? 2.0 : 1.0, 16, 12), glow(col), at(sy.x, sy.y).toArray(), null, 0); m.userData.cl = true; m.userData.sys = sy.id; clStars[sy.id] = m;
+      if (lv) { const h = add(m, new T.SphereGeometry(3.1, 16, 12), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.18 }), [0, 0, 0], null, 0); const lb = labelPlane(sy.name, 16, 4); lb.position.set(0, 5, 0); m.add(lb); m.userData.lb = lb; } }
+    const mk = (r1, r2, c, op) => { const g = new T.Mesh(new T.RingGeometry(r1, r2, 64), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide, transparent: true, opacity: op })); g.rotation.x = -Math.PI / 2; g.userData.cl = true; clGroup.add(g); return g; };
+    const hs = M.systems.find(x => x.id === M.here); rangeRing = mk(SIM.sensorRange() * 1.6 - 0.25, SIM.sensorRange() * 1.6, 0x4fc2b2, 0.6); rangeRing.position.copy(at(hs.x, hs.y));
+    hereRing = mk(3.8, 4.4, 0xf0a63a, 1); hereRing.position.copy(at(hs.x, hs.y)); selRing = mk(4.8, 5.2, 0xf1e6d0, 0.8);
+    if (M.trip) { const a = M.systems.find(x => x.id === M.trip.from), b = M.systems.find(x => x.id === M.trip.to); tripLine = new T.Line(new T.BufferGeometry().setFromPoints([at(a.x, a.y), at(b.x, b.y)]), new T.LineDashedMaterial({ color: 0xf0a63a, dashSize: 1.5, gapSize: 1 })); tripLine.computeLineDistances(); tripLine.userData.cl = true; clGroup.add(tripLine); }
+    if (!shipC) { shipC = makeShip(); shipC.scale.setScalar(2.2); } shipC.userData.cl = true; clGroup.add(shipC); clGroup.userData.at = at;
+  }
   function build(S, D) {
+    buildCluster(S, D);
     sys = S.map.systems.find(x => x.id === S.map.here); const k = sys ? sys.id + sys.planets.map(p => p.scan).join('') : ''; if (k === key) return; key = k;
     for (const o of [...scene.children]) if (o.userData.sys) scene.remove(o); worlds = {};
     if (!sys) return; const st = D.cluster.starTypes.find(t => t.id === sys.star), sc = new T.Color(st ? st.hex : '#ffd27a');
@@ -670,7 +693,7 @@ function systemView(container, SIM, opts) {
   }
   const ptrs = new Map(); let pinch = null, tapAt = null;
   const ray = new T.Raycaster(), v2 = new T.Vector2();
-  function pick(e) { const b = cv.getBoundingClientRect(); v2.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(v2, cam); const hits = ray.intersectObjects(Object.values(worlds), false); if (hits.length && opts.onTap) opts.onTap(hits[0].object.userData.pid); }
+  function pick(e) { const b = cv.getBoundingClientRect(); v2.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(v2, cam); if (mode() === 'cluster') { const hits = ray.intersectObjects(Object.values(clStars), false); if (hits.length && opts.onTapSys) opts.onTapSys(hits[0].object.userData.sys); return; } const hits = ray.intersectObjects(Object.values(worlds), false); if (hits.length && opts.onTap) opts.onTap(hits[0].object.userData.pid); }
   cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), dist }; drag = null; tapAt = null; } else { drag = { x: e.clientX, y: e.clientY, yaw, pitch }; tapAt = [e.clientX, e.clientY]; } });
   cv.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; dist = Math.max(14, Math.min(140, pinch.dist * pinch.d / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])))); return; } if (!drag) return; yaw = drag.yaw - (e.clientX - drag.x) * 0.008; pitch = Math.max(0.15, Math.min(1.4, drag.pitch + (e.clientY - drag.y) * 0.006)); });
   const up = e => { const was = ptrs.size; ptrs.delete(e.pointerId); if (e.type === 'pointerup' && was === 1 && tapAt && Math.abs(e.clientX - tapAt[0]) + Math.abs(e.clientY - tapAt[1]) < 8) pick(e); if (ptrs.size < 2) pinch = null; drag = null; tapAt = null; };
@@ -680,7 +703,17 @@ function systemView(container, SIM, opts) {
   function frame() {
     if (!alive) return; raf = requestAnimationFrame(frame); if (!cv.isConnected || document.hidden) return;
     const [w, h] = size(); if (w !== lastW) { lastW = w; cam.aspect = w / h; cam.updateProjectionMatrix(); }
-    const S = opts.state(), t = (performance.now() - t0) / 1000; if (!sys || !S.map) { r.render(scene, cam); return; }
+    const S = opts.state(), t = (performance.now() - t0) / 1000; if (!S.map) { r.render(scene, cam); return; }
+    const md = mode(), inCl = md === 'cluster'; clGroup.visible = inCl; for (const o of scene.children) if (o.userData.sys) o.visible = !inCl; if (ship) ship.visible = !inCl && !!sys;
+    if (inCl) { const M = S.map, at = clGroup.userData.at, hs = M.systems.find(x => x.id === M.here), sel = M.systems.find(x => x.id === (opts.selected ? opts.selected() : M.here)) || hs;
+      for (const id in clStars) { const lb = clStars[id].userData.lb; if (lb) lb.lookAt(cam.position); }
+      let sp; if (M.trip) { const a = M.systems.find(x => x.id === M.trip.from), b = M.systems.find(x => x.id === M.trip.to), k = Math.min(1, Math.max(0, (S.t - M.trip.start) / Math.max(1, M.trip.end - M.trip.start))); sp = at(a.x, a.y).lerp(at(b.x, b.y), k); shipC.lookAt(at(b.x, b.y)); shipC.rotateY(-Math.PI / 2); hereRing.visible = false; }
+      else { const c = at(hs.x, hs.y), a = calm() ? 0.5 : t * 0.5; sp = c.clone().add(new T.Vector3(Math.cos(a) * 3.6, 0.8, Math.sin(a) * 3.6)); shipC.rotation.set(0, -a, 0); hereRing.visible = true; }
+      shipC.position.copy(sp); shipC.userData.eng.scale.setScalar(calm() ? 1 : 0.85 + 0.3 * Math.sin(t * 9));
+      selRing.position.copy(at(sel.x, sel.y)); selRing.visible = sel !== hs;
+      focus.lerp(new T.Vector3(0, 0, 0), calm() ? 1 : 0.06); const R = dist * 2.6, P = Math.max(pitch, 0.9);
+      cam.position.set(focus.x + Math.sin(yaw) * Math.cos(P) * R, focus.y + Math.sin(P) * R, focus.z + Math.cos(yaw) * Math.cos(P) * R); cam.lookAt(focus); r.render(scene, cam); return; }
+    if (!sys) { r.render(scene, cam); return; }
     for (const id in worlds) { const m = worlds[id]; m.position.copy(posOf(m.userData.i, t)); m.userData.lb.lookAt(cam.position); if (!calm()) m.rotation.y += 0.003; }
     const M = S.map, at = M.at && worlds[M.at];
     let sp;
@@ -689,8 +722,8 @@ function systemView(container, SIM, opts) {
     else sp = new T.Vector3(orbitR(sys.planets.length) + 4, 0, 0);
     ship.position.copy(sp); ship.userData.eng.scale.setScalar(calm() ? 1 : 0.85 + 0.3 * Math.sin(t * 9));
     if (at && !M.hop) { ring.visible = true; ring.position.set(at.position.x, -at.userData.rad - 0.4, at.position.z); ring.scale.setScalar(at.userData.rad + 0.8); } else ring.visible = false;
-    const goal = opts.focusOrbit && opts.focusOrbit() && (at || M.hop) ? ship.position : new T.Vector3(0, 0, 0); focus.lerp(goal, calm() ? 1 : 0.06);
-    const R = opts.focusOrbit && opts.focusOrbit() ? Math.min(dist, 22) : dist;
+    const fol = md === 'follow', goal = fol && (at || M.hop) ? ship.position : new T.Vector3(0, 0, 0); focus.lerp(goal, calm() ? 1 : 0.06);
+    const R = fol ? Math.min(dist, 30) : dist;
     cam.position.set(focus.x + Math.sin(yaw) * Math.cos(pitch) * R, focus.y + Math.sin(pitch) * R, focus.z + Math.cos(yaw) * Math.cos(pitch) * R); cam.lookAt(focus);
     r.render(scene, cam);
   }

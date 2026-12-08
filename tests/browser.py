@@ -292,7 +292,7 @@ def steps(pg, name):
     pg.click('#pfreeze'); pg.wait_for_timeout(150)
     if pg.evaluate("SIM.S.people.xT.state") != 'asleep': errors.append(f'{name}: back to cryo failed')
     # the star map
-    pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_selector('#starmap')
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_selector('#syspanel')
     no_overflow(pg, name, 'map')
     sysl = pg.eval_on_selector_all('[data-sysl]', 'els => els.map(e => e.dataset.sysl)')
     pg.click(f'[data-sysl="{sysl[1]}"]')
@@ -302,6 +302,9 @@ def steps(pg, name):
     if pg.locator('[data-scan]').count() < 1 and pg.evaluate("SIM.planetById(SIM.S.map.at).scan") < 1: errors.append(f'{name}: no Scan button for the world in orbit')
     if pg.evaluate('V3D.ok'):
         pg.wait_for_selector('#sysview canvas'); pg.wait_for_timeout(600); pg.locator('#sysview').screenshot(path=f'{SHOTS}/{name}_5m_system.png')
+        pg.click('[data-mapmode="cluster"]'); pg.wait_for_timeout(700); pg.locator('#sysview').screenshot(path=f'{SHOTS}/{name}_5n_cluster.png')
+        pg.click('[data-mapmode="follow"]'); pg.wait_for_timeout(1500); pg.locator('#sysview').screenshot(path=f'{SHOTS}/{name}_5o_follow.png')
+        pg.click('[data-mapmode="system"]')
     if pg.locator('[data-fly]').count() < 1: errors.append(f'{name}: no Fly here buttons')
     else:
         pg.locator('[data-fly]').first.click(); pg.wait_for_timeout(100)

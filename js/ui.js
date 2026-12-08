@@ -1027,7 +1027,7 @@ function planetActs(p, sel, M, tr) {
   const h = SIM.hopFor(p.id); return h && !M.hop ? `<button class="btn small" data-fly="${p.id}">Fly here · ${h.hours}h${h.fuel ? ', ' + h.fuel + ' fuel' : ''}</button>` : '';
 }
 function viewMap(m) {
-  const M = S.map, sel = SIM_sys(UI.sysSel) || SIM_sys(M.here), tr = M.trip;
+  const M = S.map, sel = SIM_sys(UI.sysSel) || SIM_sys(M.here), tr = M.trip, use3dMap = V3D.ok && !UI.settings.flat, mode = UI.mapMode || (tr ? 'cluster' : 'system');
   const W = D.cluster.size[0], H = D.cluster.size[1], hereS = SIM_sys(M.here), rng = SIM.sensorRange();
   let svg = `<svg id="starmap" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Star map of the cluster. Every system is also listed below." style="background:#0b1120;border-radius:12px;display:block">`;
   for (let i = 0; i < 70; i++) { const a = (i * 7919) % W, b = (i * 104729) % H; svg += `<circle cx="${a}" cy="${b}" r="0.18" fill="#f4ead2" opacity=".35"/>`; }
@@ -1046,12 +1046,14 @@ function viewMap(m) {
   svg += '</svg>';
   const lv = SIM.chartLevel(sel), st = D.cluster.starTypes.find(t => t.id === sel.star), trip = SIM.tripFor(sel.id), why = SIM.canTravel(sel.id);
   m.innerHTML = `${tr ? `<section class="card"><h3 style="margin:0 0 4px">Under way to ${esc(SIM_sys(tr.to).name)}</h3>${bar((S.t - tr.start) / (tr.end - tr.start) * 100, 'Crossing')}<p class="muted" style="margin:4px 0 0;font-size:.88rem">${tr.ly} light-years. Arrives in about ${Math.max(0, Math.ceil((tr.end - S.t) / 60))} game hours. Missions wait until the ship arrives.</p></section>` : ''}
-   ${svg}
-   <p class="legend">Tap a star, or pick one from the list. Shapes show the kind of star: ● red dwarf, ★ yellow, ◆ white, ✷ blue giant, ●● binary, ○ dead star. The dashed circle is your sensor range (better sensors see farther).</p>
+   ${use3dMap ? `<div class="row" role="group" aria-label="Map view" style="margin:0 0 6px">${[['cluster', '✦ Cluster'], ['system', '☀ System'], ['follow', '🛰 Follow the Gale']].map(([k, l]) => `<button class="btn small" data-mapmode="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
+   <div id="sysview" class="deckwrap" style="touch-action:none"></div>
+   <p class="muted" style="font-size:.8rem;margin:4px 0 8px">${mode === 'cluster' ? (tr ? 'Under way to ' + esc(SIM_sys(tr.to).name) + '.' : 'Tap a star to see it below. The dashed ring is your sensor range.') : M.hop ? 'Under way to ' + esc(SIM.planetById(M.hop.to).name) + '.' : M.at ? 'In orbit of ' + esc(SIM.planetById(M.at).name) + '. Tap a world.' : ''} Drag to turn, pinch or scroll to zoom. Everything here is also in the lists below.</p>` : svg}
+   <p class="legend"${use3dMap ? ' hidden' : ''}>Tap a star, or pick one from the list. Shapes show the kind of star: ● red dwarf, ★ yellow, ◆ white, ✷ blue giant, ●● binary, ○ dead star. The dashed circle is your sensor range (better sensors see farther).</p>
    <section class="card" id="syspanel"><h3 style="margin:0 0 4px">${lv ? esc(sel.name) : 'Uncharted system'}${sel.id === M.here && !tr ? ' <span class="muted" style="font-weight:400">· you are here</span>' : ''}</h3>
     <p style="margin:0 0 6px;font-size:.9rem">${lv ? esc(st.label) + '. ' + esc(st.about) : 'Too far for your sensors. Get closer, or improve sensors (hull dishes, comms rooms).'}</p>
     ${sel.id !== M.here ? `<p style="margin:0 0 6px;font-size:.9rem">${trip.ly} light-years away · about ${trip.days} days · ${trip.fuel} fuel (you have ${Math.floor(S.res.fuel)})</p><div class="row"><button class="btn primary" id="setcourse"${why ? ' aria-disabled="true"' : ''}>Set course</button> <span class="muted" style="font-size:.85rem">${esc(why)}</span></div>` : ''}
-    ${sel.id === M.here && !tr && V3D.ok && !UI.settings.flat ? `<div class="row" role="group" aria-label="System view" style="margin:8px 0 4px"><button class="btn small" data-sysfocus="0" aria-pressed="${!UI.orbitFocus}">☀ Whole system</button><button class="btn small" data-sysfocus="1" aria-pressed="${!!UI.orbitFocus}">🛰 Follow the Gale</button></div><div id="sysview" class="deckwrap" style="touch-action:none"></div><p class="muted" style="font-size:.8rem;margin:4px 0">${M.hop ? 'Under way to ' + esc(SIM.planetById(M.hop.to).name) + '.' : M.at ? 'In orbit of ' + esc(SIM.planetById(M.at).name) + '.' : ''} Drag to turn, pinch or scroll to zoom, tap a world. Gray worlds are unscanned. Everything here is also in the list below.</p>` : ''}
+    
     ${lv === 2 ? `<h4 style="margin:10px 0 4px">Worlds</h4>${sel.planets.length ? '<ul class="plain">' + sel.planets.map(p => `<li><span><strong>${esc(p.name)}</strong><br><span class="muted" style="font-size:.85rem">${esc(planetLine(p))}${p.note ? ' · ' + esc(p.note) : ''}</span></span>${planetActs(p, sel, M, tr)}</li>`).join('') + '</ul>' : '<p class="muted">No worlds here.</p>'}` : lv ? '<p class="muted" style="font-size:.88rem">Visit to see its worlds.</p>' : ''}
    </section>
    <h3>Systems</h3><div class="list-rooms">${M.systems.slice().sort((a, b) => SIM.lyBetween(hereS, a) - SIM.lyBetween(hereS, b)).map(sy => { const l = SIM.chartLevel(sy), t = D.cluster.starTypes.find(q => q.id === sy.star);
@@ -1059,8 +1061,8 @@ function viewMap(m) {
   m.querySelectorAll('[data-sys]').forEach(g => g.addEventListener('click', () => { UI.sysSel = g.dataset.sys; renderMain(); announce((SIM.chartLevel(SIM_sys(UI.sysSel)) ? SIM_sys(UI.sysSel).name : 'Uncharted system') + ' selected.'); }));
   m.querySelectorAll('[data-sysl]').forEach(b => b.onclick = () => { UI.sysSel = b.dataset.sysl; renderMain(); focusSel('#syspanel h3'); });
   const sc = $('#setcourse'); if (sc) sc.onclick = () => { if (sc.getAttribute('aria-disabled')) return toast(SIM.canTravel(sel.id)); const e = SIM.travel(sel.id); if (e) return toast(e); AUDIO.play('mission_launch'); toast('Course set for ' + sel.name + '.'); renderAll(); };
-  { const host = m.querySelector('#sysview'); if (host) { if (!UI.sysv) UI.sysv = V3D.systemView(host, SIM, { state: () => S, calm: () => UI.settings.calm, focusOrbit: () => UI.orbitFocus, onTap: pid => openWorld(pid) }); else UI.sysv.attach(host); UI.sysv.update(S, D); } }
-  m.querySelectorAll('[data-sysfocus]').forEach(b => b.onclick = () => { UI.orbitFocus = b.dataset.sysfocus === '1'; renderMain(); });
+  { const host = m.querySelector('#sysview'); if (host) { if (!UI.sysv) UI.sysv = V3D.systemView(host, SIM, { state: () => S, data: () => D, calm: () => UI.settings.calm, mode: () => UI.mapMode || (S.map.trip ? 'cluster' : 'system'), selected: () => UI.sysSel || S.map.here, onTap: pid => openWorld(pid), onTapSys: id => { UI.sysSel = id; renderMain(); const sp = $('#syspanel'); if (sp) sp.scrollIntoView({ block: 'nearest' }); announce((SIM.chartLevel(SIM_sys(id)) ? SIM_sys(id).name : 'Uncharted system') + ' selected.'); } }); else UI.sysv.attach(host); UI.sysv.update(S, D); } }
+  m.querySelectorAll('[data-mapmode]').forEach(b => b.onclick = () => { UI.mapMode = b.dataset.mapmode; if (UI.mapMode !== 'cluster') UI.sysSel = S.map.here; renderMain(); focusSel(`[data-mapmode="${UI.mapMode}"]`); });
   m.querySelectorAll('[data-fly]').forEach(b => b.onclick = () => { const e = SIM.flyTo(b.dataset.fly); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
   m.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => { UI.mission = Object.assign(UI.mission || { team: [], supplies: false }, { type: 'orbital_scan', target: b.dataset.scan }); UI.spaceSeg = 'missions'; renderMain(); focusSel('[data-mt="orbital_scan"]'); });
 }

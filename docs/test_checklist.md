@@ -141,3 +141,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Fly to Landfall IV (longer) and Landfall II (shorter); watch the ship cross; missions wait while under way.
 - [ ] Only the world you orbit shows Scan. "Follow the Gale" zooms in.
 - [ ] Send screenshots of the system view on your phone.
+
+## Star map views (v0.34)
+- [ ] Space → Star map: Cluster / System / Follow the Gale buttons; tap a star in Cluster to select it; Set course; watch the ship cross during the jump.
+- [ ] Is the slimmer ship better? Does the galaxy backdrop help or distract?

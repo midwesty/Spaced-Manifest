@@ -16,6 +16,14 @@
 
 
 
+## v0.34.0 — one star map, three views (Dec 8, 2026)
+- **Space → Star map is now one 3D view** with three buttons, replacing the stacked maps (Mat's idea):
+  - **✦ Cluster:** every system as a glowing star in its color (gray if uncharted), names on charted ones, your sensor range as a teal ring, an amber ring where you are, a white ring on the one you've picked, and the dashed course line with the Gale crossing it during a jump. A faint spiral galaxy sits far below, showing the cluster's place. Tap a star to see it in the panel below.
+  - **☀ System:** the system you're in, as in v0.33.
+  - **🛰 Follow the Gale:** follows the ship, a bit farther back than before.
+- **The ship is slimmer:** a long hull with a nose cone, swept fins and an engine glow.
+- The flat-graphics setting keeps the old 2D chart. The system list and world list below still say everything in words.
+
 ## v0.33.0 — moving around a system (Dec 8, 2026)
 - **The Gale orbits one world at a time.** A new game starts in orbit of Landfall I. Arriving in a new system puts you at its outermost world.
 - **Fly here:** hops between worlds take game hours, longer for worlds farther apart and slower for a heavier ship. Neighbors are about an hour and a half; across the home system, about six. Short hops burn a little fuel.
