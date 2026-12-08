@@ -4684,6 +4684,244 @@
    "bias": -25
   }
  ],
+ "crime": {
+  "_note": "Ported in spirit from Humanaquarium: pressure (low morale, grudges, vice, impulse, low kindness) against restraint (security, the captain's reputation); caught crimes become cases for the captain.",
+  "base": 0.012,
+  "cap": 0.08,
+  "scale": 11,
+  "minAge": 13,
+  "cooldownDays": 4,
+  "theftFloor": 30,
+  "kinds": [
+   {
+    "id": "theft",
+    "label": "stole from the stores",
+    "w": "need",
+    "take": {
+     "food": 2,
+     "parts": 2,
+     "medicine": 1
+    }
+   },
+   {
+    "id": "hooch",
+    "label": "ran an illegal still",
+    "w": "vice",
+    "take": {
+     "food": 2,
+     "organics": 1
+    }
+   },
+   {
+    "id": "vandalism",
+    "label": "smashed up a room",
+    "w": "grudge",
+    "damage": 25
+   },
+   {
+    "id": "assault",
+    "label": "attacked",
+    "w": "temper",
+    "hurt": 25
+   },
+   {
+    "id": "harassment",
+    "label": "kept harassing",
+    "w": "grudge",
+    "mood": -12
+   }
+  ],
+  "detect": {
+   "base": 0.3,
+   "perSecurity": 0.1,
+   "cap": 0.9
+  },
+  "sentences": [
+   {
+    "id": "warn",
+    "label": "A warning",
+    "harsh": 0,
+    "about": "Talk to them. Kind crew like it; some think it too soft."
+   },
+   {
+    "id": "latrines",
+    "label": "Latrine duty (5 days)",
+    "harsh": 1,
+    "days": 5,
+    "mood": -10,
+    "about": "Unpleasant work: a lesson without losing them."
+   },
+   {
+    "id": "demote",
+    "label": "Take their post",
+    "harsh": 1,
+    "about": "Off duty until you assign them again."
+   },
+   {
+    "id": "brig",
+    "label": "The brig (8 days)",
+    "harsh": 2,
+    "days": 8,
+    "needs": "brig",
+    "about": "Locked up: no work, low morale. Needs a brig; guards stop escapes."
+   },
+   {
+    "id": "cryo",
+    "label": "Back into cryo",
+    "harsh": 3,
+    "about": "Out of everyone's hair, for as long as you like."
+   }
+  ],
+  "brigPer": 4,
+  "escapeChance": 0.06,
+  "stewardSentence": "latrines"
+ },
+ "authority": {
+  "_note": "The captain's hand (visible; crew react by personality; costs the captain's time) and CAM's hidden hand (secret; costs CAM's trust; may be discovered). The sandbox switch unlocks raw god powers.",
+  "busyMinutes": 90,
+  "hand": [
+   {
+    "id": "commend",
+    "label": "Commend them",
+    "kind": 1,
+    "self": 8,
+    "about": "Public praise."
+   },
+   {
+    "id": "rations",
+    "label": "Extra rations",
+    "kind": 1,
+    "self": 6,
+    "cost": {
+     "food": 3
+    },
+    "about": "A treat from the stores."
+   },
+   {
+    "id": "leave",
+    "label": "Shore leave (a day off)",
+    "kind": 1,
+    "self": 5,
+    "about": "A full day off; needs refilled."
+   },
+   {
+    "id": "party",
+    "label": "Throw them a party",
+    "kind": 1,
+    "self": 10,
+    "room": 5,
+    "cost": {
+     "food": 8
+    },
+    "about": "Everyone nearby joins in."
+   },
+   {
+    "id": "reprimand",
+    "label": "Reprimand them",
+    "kind": -1,
+    "self": -6,
+    "about": "A dressing-down in front of the crew."
+   },
+   {
+    "id": "latrines",
+    "label": "Latrine duty",
+    "kind": -1,
+    "self": -10,
+    "about": "Dirty work for 5 days."
+   },
+   {
+    "id": "brig",
+    "label": "Send to the brig",
+    "kind": -2,
+    "self": -15,
+    "needs": "brig",
+    "about": "Locked up for 8 days."
+   },
+   {
+    "id": "pair",
+    "label": "Pair them with…",
+    "kind": 0,
+    "target": true,
+    "about": "Same shift and quarters duty: they get to know each other."
+   },
+   {
+    "id": "separate",
+    "label": "Keep them apart from…",
+    "kind": 0,
+    "target": true,
+    "about": "Different shifts; tempers cool."
+   }
+  ],
+  "cam": [
+   {
+    "id": "spoil",
+    "label": "Spoil their rations",
+    "trust": 2,
+    "about": "A bad meal. Small and petty."
+   },
+   {
+    "id": "rumor",
+    "label": "Start a rumor about them",
+    "trust": 3,
+    "about": "A few people think less of them."
+   },
+   {
+    "id": "nudge",
+    "label": "Nudge them toward…",
+    "trust": 2,
+    "target": true,
+    "about": "Lights dim, music plays. Romance may follow."
+   },
+   {
+    "id": "critter",
+    "label": "Let a specimen loose in their quarters",
+    "trust": 3,
+    "needsHeld": true,
+    "about": "Chaos. It gets caught eventually."
+   },
+   {
+    "id": "secret",
+    "label": "Expose their secret",
+    "trust": 5,
+    "about": "Everyone learns it."
+   }
+  ],
+  "discover": 0.15,
+  "discoverRep": -15,
+  "discoverTrust": -5,
+  "sandbox": [
+   {
+    "id": "lightning",
+    "label": "Lightning strike (an arc from a conduit)"
+   },
+   {
+    "id": "youth",
+    "label": "Fountain of youth (−10 years)"
+   },
+   {
+    "id": "talent",
+    "label": "Sudden talent (+2 in a skill)"
+   },
+   {
+    "id": "smitten",
+    "label": "Make them fall for…",
+    "target": true
+   },
+   {
+    "id": "feud",
+    "label": "Start a feud with…",
+    "target": true
+   },
+   {
+    "id": "fire",
+    "label": "Fire in their quarters"
+   },
+   {
+    "id": "badhair",
+    "label": "Bad hair day"
+   }
+  ]
+ },
  "family": {
   "_note": "Ported from Humanaquarium: romance, couples, children, aging, deaths and funerals. Years pass only for people awake (cryo pauses aging).",
   "daysPerYear": 120,

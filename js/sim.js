@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.30.1';
+const VERSION = '0.31.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -44,7 +44,7 @@ function newGame(seed) {
     power: { gen: 0, use: 0, short: false }, battery: 0, batteryCap: 0,
     trust: D.config.aiTrust.start, rooms: [], uid: 1, people: {}, order: [], captain: null, heir: null, acting: null,
     missions: [], log: [], stats: { woke: 0, deaths: 0, missions: 0, built: 0 }, over: false,
-    flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true, life: true, volunteer: true } },
+    flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true, life: true, volunteer: true, crime: true, sandbox: false } },
     suggestion: null, lastReal: 0,
   };
   S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; S.map = genCluster(); S.fauna = {}; S.studyFocus = null; S.peoples = genPeoples(); S.encounter = null; S.trophies = []; S.genes = {}; S.cloneJobs = []; S.herds = []; S.vault = Object.fromEntries(D.hb.earth.map(e => [e.id, e.vault])); UNDO.length = 0;
@@ -1177,6 +1177,8 @@ function setAct(p, A, room, dur, why, label) {
 const WORK = { id: 'work', label: 'Working', emo: '🛠️', pose: 'stand' }, REVIVE = { id: 'reviving', label: 'Recovering from revival', emo: '❄️', pose: 'lie' };
 function decideLife(p) {
   const h = hourNow(), lh = localHour(p, h), I = lifeIdx(), L = D.life;
+  if (inBrig(p)) { const b = okR('brig')[0]; return setAct(p, { id: 'brig', label: 'Locked in the brig', emo: '🔒', pose: 'sit' }, b || homeRoom(p), 180, ['serving a sentence']); }
+  if (p.latrinesUntil > S.t && hourNow() >= 17 && hourNow() < 19) return setAct(p, { id: 'latrines', label: 'On latrine duty', emo: '🧽', pose: 'stand' }, okR('laundry')[0] || homeRoom(p), 120, ['a punishment']);
   if (p.state === 'reviving') return setAct(p, REVIVE, S.rooms.find(r => r.type === 'cryo_bay') || homeRoom(p), 120, ['still thawing out']);
   if (FM()) {
     const F = FM(), st = stageOf(p);
@@ -1186,7 +1188,7 @@ function decideLife(p) {
     const ag = ageOf(p); if (ag >= F.schoolAges[0] && ag < F.schoolAges[1] && lh >= 8 && lh < 14 && !p.duty && okR('schoolroom').length) return setAct(p, { id: 'school', label: 'In class', emo: '📚', pose: 'sit' }, okR('schoolroom')[0], (14 - lh) * 60 - (S.t % 60), ['school day']);
   }
   // work comes first during their shift (they still break for a meal when starving)
-  if (p.duty && onShift(p, h) && p.needs.hunger > 15 && p.needs.energy > 8 && (!FM() || ageOf(p) >= FM().workAge)) {
+  if (p.duty && !(p.leaveUntil > S.t) && onShift(p, h) && p.needs.hunger > 15 && p.needs.energy > 8 && (!FM() || ageOf(p) >= FM().workAge)) {
     const du = D.duty[p.duty], rm = du && du.room && du.room !== 'anywhere' ? (okR(du.room)[hstr(p.id) % Math.max(1, okR(du.room).length)] || homeRoom(p)) : roomFor(p, ['bridge', 'workshop', 'commons'], false) || homeRoom(p);
     const left = ((SHIFT(p).end - h + 24) % 24 || 24) * 60 - (S.t % 60);
     return setAct(p, WORK, rm, Math.min(left, 240), [p.shift + ' shift'], du ? du.label : 'Working');
@@ -1277,7 +1279,7 @@ function lifeStep(dt) {
     if (p.act) { const A = lifeIdx()[p.act.id]; if (A && A.fx) for (const n in A.fx) p.needs[n] += A.fx[n] * dt / 60; if (p.act.id === 'work') { p.needs.fun -= 0.5 * dt / 60; p.needs.social += 1 * dt / 60; } }
     for (const n of L.needs) p.needs[n.id] = clamp(p.needs[n.id], 0, 100);
     if (p.needs.hunger < 8 && p.act && !/eat|food|breakfast|lunch|dinner|meal|snack|takeout|fridge/.test(p.act.id) && rand() < 0.05) p.act.until = S.t;
-    if (p.act && p.act.id !== 'work' && p.act.id !== 'reviving' && p.duty && onShift(p, hourNow()) && p.needs.hunger > 15 && p.needs.energy > 8 && !(p.act.id === 'sleep' && p.needs.energy < 25)) { if (p.act.id === 'sleep') plog(p, 'Dragged themselves out of bed for their shift.'); p.act.until = S.t; }   // the shift calls
+    if (p.act && p.act.id !== 'work' && p.act.id !== 'reviving' && p.act.id !== 'brig' && p.act.id !== 'captain_meeting' && !(p.leaveUntil > S.t) && p.duty && onShift(p, hourNow()) && p.needs.hunger > 15 && p.needs.energy > 8 && !(p.act.id === 'sleep' && p.needs.energy < 25)) { if (p.act.id === 'sleep') plog(p, 'Dragged themselves out of bed for their shift.'); p.act.until = S.t; }   // the shift calls
     if (!p.act || S.t >= p.act.until) decideLife(p);
     if (p.act && p.act.room != null && p.act.id !== 'sleep' && p.act.id !== 'reviving') { const k = p.act.room; if (!occ.has(k)) occ.set(k, []); occ.get(k).push(p); }
   }
@@ -1442,6 +1444,111 @@ function stationDay() {
   if (sp('decode_signal') > 0 && S.map && rand() < effAmt('decode_signal', 'leadChance')) { const L = newLead({ sys: S.map.here }, null); log('A signal analyst picked something out of the noise: ' + L.label + '. (Space → Missions → Leads)', 'good'); }
   // habitat keeper: alien crew without a proper home suffer less
   if (sp('habitat_keeper') > 0) for (const p of working()) if (isAlien(p) && !hasHome(p)) p.health = Math.min(100, p.health - (PC() ? PC().noHome.health : 0) * effAmt('habitat_keeper', 'alienHealth'));
+}
+/* ---------- crime, the brig and authority (v0.31): Humanaquarium's port, part 3 ---------- */
+const CR = () => D.life && D.life.crime, AU = () => D.life && D.life.authority;
+function rep() { S.rep = S.rep || { kind: 0, fair: 0 }; return S.rep; }
+const repWord = () => { const r = rep(); return (r.kind > 25 ? 'kind' : r.kind < -25 ? 'harsh' : 'even-handed') + (r.fair > 25 ? ' and fair' : r.fair < -25 ? ' and arbitrary' : ''); };
+function grudgeOf(p) { let g = null; for (const id in p.rel || {}) { const q = P(id); if (q && q.state === 'active' && p.rel[id].a < -30 && (!g || p.rel[id].a < g.a)) g = { q, a: p.rel[id].a }; } return g; }
+function inBrig(p) { return p.brigUntil && p.brigUntil > S.t; }
+function security() { return out0('security_patrol') + out0('guard_brig'); }
+function crimeDay() {
+  const C = CR(); if (!C || !LIFEON() || S.cfg.switches.crime === false) return; const day = Math.floor(S.t / DAY);
+  for (const p of working()) {
+    if (p.isCaptain || inBrig(p) || (FM() && ageOf(p) < C.minAge) || day - (p.lastCrime || -99) < C.cooldownDays) continue;
+    const g = grudgeOf(p), pr = (45 - p.morale) * 0.4 + (tr(p, 'impulse') - 50) / 5 + (tr(p, 'vice') - 50) / 8 + (50 - tr(p, 'kindness')) / 5 + (g ? -g.a / 6 : 0) + (p.latrinesUntil > S.t ? -10 : 0) - security() * 3 - (rep().kind < -25 ? 6 : 0);
+    if (pr < -15 || rand() > Math.min(C.cap, C.base * Math.exp(pr / C.scale))) continue;
+    const opts = C.kinds.map(k => ({ k, w: k.w === 'grudge' ? (g ? 3 : 0) : k.w === 'temper' ? (g && tr(p, 'impulse') > 60 ? 2 : 0) : k.w === 'vice' ? tr(p, 'vice') / 30 : 1 })).filter(o => o.w > 0);
+    const tot = opts.reduce((a, o) => a + o.w, 0); let r = rand() * tot, K = opts[0].k; for (const o of opts) { r -= o.w; if (r <= 0) { K = o.k; break; } }
+    p.lastCrime = day; const victim = (K.id === 'assault' || K.id === 'harassment' || K.id === 'vandalism') && g ? g.q : null; let what = fullName(p) + ' ' + K.label + (victim && K.id !== 'vandalism' ? ' ' + fullName(victim) : '');
+    if (K.take) for (const k in K.take) if ((S.res[k] || 0) > C.theftFloor) S.res[k] -= K.take[k];   // small, and never from a store that's nearly empty
+    if (K.damage) { const rm = (victim && homeRoom(victim)) || S.rooms.filter(x => x.built)[Math.floor(rand() * S.rooms.filter(x => x.built).length)]; if (rm) { rm.cond = Math.max(0, rm.cond - K.damage); what += ' (the ' + D.room[rm.type].label.toLowerCase() + ')'; } }
+    if (K.hurt && victim) { victim.health = Math.max(5, victim.health - K.hurt); moodlet(victim, 'Attacked by ' + p.name.first, -20, 5, p.id); relOf(victim, p).a -= 30; }
+    if (K.mood && victim) { moodlet(victim, 'Harassed by ' + p.name.first, K.mood, 4, p.id); relOf(victim, p).a -= 15; }
+    const D2 = C.detect, caught = rand() < Math.min(D2.cap, D2.base + D2.perSecurity * security());
+    plog(p, (caught ? 'Got caught: ' : 'Got away with it: ') + what.replace(fullName(p) + ' ', '') + '.');
+    if (caught) { S.cases = S.cases || []; S.cases.push({ id: 'case' + S.uid++, pid: p.id, kind: K.id, text: what, victim: victim ? victim.id : null, t: S.t }); log('Security caught it: ' + what + '. The case is waiting for the captain. (Crew → Cases)', 'bad'); story(what + '.', [p.id].concat(victim ? [victim.id] : []), 'tension'); }
+    else if (victim || K.take || K.damage) log('Something happened aboard: ' + (K.take ? 'supplies went missing from the stores' : K.damage ? 'a room was smashed up' : 'someone was ' + (K.id === 'assault' ? 'attacked' : 'harassed')) + '. Nobody saw who.', 'bad');
+  }
+  // the brig: release, escapes; latrines end
+  const brigs = okR('brig'), guards = out0('guard_brig');
+  for (const p of S.order.map(P).filter(q => q && q.brigUntil)) {
+    if (S.t >= p.brigUntil) { p.brigUntil = 0; log(fullName(p) + ' was released from the brig.', 'info'); continue; }
+    if (!brigs.length || (!guards && rand() < C.escapeChance)) { p.brigUntil = 0; moodlet(p, 'Broke out of the brig', 10, 2); log(fullName(p) + (brigs.length ? ' slipped out of the unguarded brig.' : ' walked out: there is no working brig.'), 'bad'); }
+  }
+  // offline: the steward sentences by the default
+  if (S.offlineRun) for (const c of (S.cases || []).slice()) sentence(c.id, C.stewardSentence, true);
+}
+function crowdReacts(p, harsh, deserved, what) {   // every crew member weighs the captain's act by their own personality
+  const R = rep(); R.kind = clamp(R.kind - harsh * 6 + (harsh <= 0 ? 4 : 0), -100, 100); R.fair = clamp(R.fair + (deserved ? 3 : harsh > 0 ? -6 : 1), -100, 100);
+  let up = 0, down = 0;
+  for (const q of working()) { if (q === p || q.isCaptain) continue;
+    const likes = harsh > 0 ? (deserved ? (tr(q, 'ambition') + (100 - tr(q, 'kindness'))) / 2 + 15 : (100 - tr(q, 'kindness')) - 15) : tr(q, 'kindness') + (deserved ? -20 : 10);
+    const v = (likes - 50) / 12; if (Math.abs(v) < 1) continue; moodlet(q, (v > 0 ? 'Approves of the captain' : 'Resents the captain') + ': ' + what, Math.round(clamp(v, -4, 4)), 2); if (v > 0) up++; else down++; }
+  return { up, down };
+}
+function sentence(caseId, sid, steward) {
+  const C = CR(), c = (S.cases || []).find(x => x.id === caseId); if (!c) return 'No such case.'; const s = C.sentences.find(x => x.id === sid); if (!s) return 'Unknown sentence.';
+  const p = P(c.pid); if (!p || p.state === 'dead') { S.cases = S.cases.filter(x => x !== c); return ''; }
+  if (s.needs && !okR(s.needs).length) return 'Needs a working ' + D.room[s.needs].label.toLowerCase() + '.';
+  if (sid === 'latrines') { p.latrinesUntil = S.t + s.days * DAY; moodlet(p, 'Latrine duty', s.mood, s.days); }
+  if (sid === 'demote') { p.duty = null; delete p.lock; }
+  if (sid === 'brig') { p.brigUntil = S.t + s.days * DAY; p.duty = null; moodlet(p, 'In the brig', -20, s.days); }
+  if (sid === 'cryo') { p.state = 'asleep'; p.duty = null; p.revivalDays = 1; if (S.heir === p.id) S.heir = null; }
+  (p.record = p.record || []).push({ t: S.t, crime: c.kind, text: c.text, sentence: s.label });
+  S.cases = S.cases.filter(x => x !== c);
+  const r = crowdReacts(p, s.harsh, true, s.label.toLowerCase());
+  log((steward ? 'The steward ruled on ' : 'The captain ruled on ') + fullName(p) + ': ' + s.label.toLowerCase() + '. ' + (r.up || r.down ? r.up + ' approve, ' + r.down + ' grumble.' : ''), 'info');
+  return '';
+}
+function capBusy() { return S.capBusyUntil && S.capBusyUntil > S.t ? Math.ceil((S.capBusyUntil - S.t) / 60) : 0; }
+function captainHand(id, act, otherId) {
+  const A = AU(); if (!A) return 'Not available.'; const a = A.hand.find(x => x.id === act); if (!a) return 'Unknown.';
+  const p = P(id), cap = S.captain && P(S.captain); if (!p || p.state !== 'active') return 'They need to be aboard and on their feet.'; if (!cap || cap.state !== 'active') return 'The captain is not aboard.';
+  if (p === cap) return 'Not on yourself.'; const b = capBusy(); if (b) return 'The captain is busy for about ' + b + ' more hour' + (b > 1 ? 's' : '') + '.';
+  if (a.needs && !okR(a.needs).length) return 'Needs a working ' + D.room[a.needs].label.toLowerCase() + '.';
+  if (a.cost) { const w = afford(a.cost); if (w) return w; pay(a.cost); }
+  const q = otherId && P(otherId); if (a.target && (!q || q === p)) return 'Pick someone else.';
+  const deserved = (p.record || []).length > 0 || !!(S.cases || []).find(c => c.pid === p.id);
+  if (a.self) moodlet(p, a.label + ' (the captain)', a.self, a.id === 'latrines' ? 5 : 3, cap.id);
+  relOf(p, cap).a += a.kind > 0 ? 6 : a.kind < 0 ? -8 : 0;
+  if (act === 'leave') { for (const n in p.needs || {}) p.needs[n] = 95; p.leaveUntil = S.t + DAY; }
+  if (act === 'party') { const room = p.act && S.rooms.find(r => r.uid === p.act.room); for (const x of working().filter(x => x.act && room && x.act.room === room.uid && x !== p)) moodlet(x, 'Party for ' + p.name.first, a.room, 1); story('The captain threw a party for ' + fullName(p) + (room ? ' in the ' + D.room[room.type].label.toLowerCase() : '') + '.', [p.id], 'warm'); }
+  if (act === 'latrines') p.latrinesUntil = S.t + 5 * DAY;
+  if (act === 'brig') { p.brigUntil = S.t + 8 * DAY; p.duty = null; }
+  if (act === 'pair') { q.shift = p.shift; for (const [x, y] of [[p, q], [q, p]]) { const r = relOf(x, y); r.f = clamp(r.f + 15, 0, 100); r.a = clamp(r.a + 5, -100, 100); } }
+  if (act === 'separate') { q.shift = D.life.shifts.find(s => s.id !== p.shift).id; for (const [x, y] of [[p, q], [q, p]]) relOf(x, y).a = clamp(relOf(x, y).a + 8, -100, 100); }
+  S.capBusyUntil = S.t + A.busyMinutes;
+  if (cap.act) cap.act.until = S.t; cap.act = { id: 'captain_meeting', label: 'Meeting with ' + p.name.first, emo: '🎖️', pose: 'stand', room: p.act ? p.act.room : null, start: S.t, until: S.t + A.busyMinutes, why: ["the captain's business"] };
+  const r = a.kind !== 0 ? crowdReacts(p, a.kind < 0 ? -a.kind : 0, a.kind < 0 ? deserved : true, a.label.toLowerCase()) : { up: 0, down: 0 };
+  log('Captain: ' + a.label.replace('…', ' ' + (q ? fullName(q) : '')).toLowerCase().replace(/^./, c => c.toUpperCase()) + ' — ' + fullName(p) + '.' + (r.up || r.down ? ' ' + r.up + ' approve, ' + r.down + ' grumble.' : ''), 'info');
+  return '';
+}
+function camHand(id, act, otherId) {
+  const A = AU(); if (!A) return 'Not available.'; const a = A.cam.find(x => x.id === act); if (!a) return 'Unknown.';
+  const p = P(id); if (!p || p.state !== 'active') return 'They need to be aboard.'; const q = otherId && P(otherId); if (a.target && (!q || q === p)) return 'Pick someone else.';
+  if (S.trust < a.trust + 5) return 'CAM won’t. Its trust in you is too low for this.';
+  if (a.needsHeld && !heldTotal()) return 'No live specimens aboard.';
+  S.trust = clamp(S.trust - a.trust, 0, 100);
+  if (act === 'spoil') { moodlet(p, 'A rotten meal', -8, 1); p.health = Math.max(5, p.health - 8); }
+  if (act === 'rumor') { const others = working().filter(x => x !== p && !x.isCaptain); for (let i = 0; i < Math.min(4, others.length); i++) { const x = others[Math.floor(rand() * others.length)]; relOf(x, p).a -= 10; } plog(p, 'People are whispering about them.'); }
+  if (act === 'nudge') { for (const [x, y] of [[p, q], [q, p]]) { const r = relOf(x, y); r.r = clamp((r.r || 0) + 20, 0, 100); r.a += 5; } if (canRomance(p, q)) romanceCheck(p, q, relOf(p, q), relOf(q, p)); }
+  if (act === 'critter') { moodlet(p, 'Something was loose in their quarters', -12, 2); story('A specimen got loose in ' + fullName(p) + '’s quarters. It took four people and a laundry bag.', [p.id], 'tension'); }
+  if (act === 'secret') { if (!p.secret) { S.trust += a.trust; return 'They have no secret on file.'; } for (const x of working()) if (x !== p) relOf(x, p).a -= 8; moodlet(p, 'Their secret got out', -20, 5); log('Word spread through the ship: ' + p.secret, 'bad'); p.secret = ''; }
+  if (rand() < A.discover) { const R = rep(); R.fair = clamp(R.fair + A.discoverRep, -100, 100); S.trust = clamp(S.trust + A.discoverTrust, 0, 100); for (const x of working()) moodlet(x, 'The captain used CAM against the crew', -6, 4); log('It came out that the captain had CAM ' + a.label.toLowerCase().replace('…', 'push people together') + '. The crew are shaken.', 'bad'); }
+  else log('CAM: Done. I would rather not be asked again.', 'cam');
+  return '';
+}
+function sandbox(id, act, otherId) {
+  if (!S.cfg.switches.sandbox) return 'The sandbox switch is off (Menu → admin → switches).'; const p = P(id), q = otherId && P(otherId); if (!p) return 'No one.';
+  if (act === 'lightning') { p.health = Math.max(1, p.health - 60); log('An arc jumped from a conduit and struck ' + fullName(p) + '.', 'bad'); }
+  if (act === 'youth') { p.ageY = Math.max(18, ageOf(p) - 10); log(fullName(p) + ' woke up ten years younger. Nobody can explain it.', 'good'); }
+  if (act === 'talent') { const ks = Object.keys(D.skill), k = ks[Math.floor(rand() * ks.length)]; p.skills[k] = (p.skills[k] || 0) + 2; log(fullName(p) + ' is suddenly good at ' + D.skill[k].label.toLowerCase() + '.', 'good'); }
+  if (act === 'smitten' && q) { const r = relOf(p, q); r.r = 90; r.a = Math.max(r.a, 40); if (canRomance(p, q)) romanceCheck(p, q, r, relOf(q, p)); log(fullName(p) + ' has fallen hard for ' + fullName(q) + '.', 'life'); }
+  if (act === 'feud' && q) { relOf(p, q).a = -60; relOf(q, p).a = -60; log(fullName(p) + ' and ' + fullName(q) + ' are at each other’s throats.', 'life'); }
+  if (act === 'fire') { const r = homeRoom(p); if (r) r.cond = Math.max(0, r.cond - 50); moodlet(p, 'Fire in their quarters', -15, 3); log('A fire broke out in ' + fullName(p) + '’s quarters.', 'bad'); }
+  if (act === 'badhair') moodlet(p, 'Bad hair day', -4, 1);
+  return '';
 }
 /* ---------- managers (v0.26): a personnel officer and a cryo officer run things by your policy; hand assignments are locked ---------- */
 const MG = () => D.mgr;
@@ -2091,6 +2198,7 @@ function day() {
   crewDay();
   familyDay();
   stationDay();
+  crimeDay();
   if (D.mgr) { personnelDay(); cryoDay(); volunteerDay(); }
   cloneDay();
   // xp from shifts
@@ -2241,7 +2349,7 @@ const api = {
   VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
-  targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
+  rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SIM = api;

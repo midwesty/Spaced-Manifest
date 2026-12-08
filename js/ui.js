@@ -284,7 +284,7 @@ function renderGame() {
   const tabs = [['ship', 'Ship'], ['crew', 'Crew'], ['manifest', 'Manifest'], ['missions', 'Space'], ['log', 'Log'], ['menu', 'Menu']];
   app.innerHTML = `<div class="shell"><header class="top" id="top"></header><div class="cambar" id="cambar"></div>
    <main id="main" tabindex="-1"></main>
-   <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}${k === 'missions' && (S.missions.some(x => x.waiting) || S.encounter) ? ' <span class="badge" aria-label="decision waiting">!</span>' : ''}</button>`).join('')}</nav></div>`;
+   <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}${k === 'missions' && (S.missions.some(x => x.waiting) || S.encounter) ? ' <span class="badge" aria-label="decision waiting">!</span>' : ''}${k === 'crew' && (S.cases || []).length ? ' <span class="badge" aria-label="cases waiting">!</span>' : ''}</button>`).join('')}</nav></div>`;
   app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { AUDIO.play('click'); UI.tab = b.dataset.tab; app.querySelectorAll('[data-tab]').forEach(x => { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); renderMain(); $('#main').focus(); });
   renderTop(); renderCam(); renderMain();
   AUDIO.music('ship');
@@ -730,9 +730,9 @@ function roleBadges(p) {
 function stateText(p) { return { active: 'On their feet', reviving: 'Reviving (' + Math.max(0, Math.ceil(p.reviveLeft)) + 'd)', mission: 'Away on a mission', asleep: 'In cryo', dead: 'Dead' }[p.state]; }
 function viewCrewTab(m) {
   const seg = UI.crewSeg || 'people';
-  m.innerHTML = `<div class="pal" role="tablist" aria-label="Crew" style="margin-bottom:8px">${[['people', 'People'], ['staffing', 'Staffing'], ['animals', 'Animals']].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-csub="${k}">${l}</button>`).join('')}</div><div id="crewbody"></div>`;
+  m.innerHTML = `<div class="pal" role="tablist" aria-label="Crew" style="margin-bottom:8px">${[['people', 'People'], ['staffing', 'Staffing'], ['authority', 'Authority' + ((S.cases || []).length ? ' !' : '')], ['animals', 'Animals']].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-csub="${k}">${l}</button>`).join('')}</div><div id="crewbody"></div>`;
   m.querySelectorAll('[data-csub]').forEach(b => b.onclick = () => { UI.crewSeg = b.dataset.csub; AUDIO.play('click'); renderMain(); focusSel(`[data-csub="${UI.crewSeg}"]`); });
-  if (seg === 'animals') viewAnimals($('#crewbody')); else if (seg === 'staffing') viewStaffing($('#crewbody')); else viewCrew($('#crewbody'));
+  if (seg === 'animals') viewAnimals($('#crewbody')); else if (seg === 'authority') viewAuthority($('#crewbody')); else if (seg === 'staffing') viewStaffing($('#crewbody')); else viewCrew($('#crewbody'));
 }
 /* ---------- the lab board (v0.30) ---------- */
 function labBoardHTML() {
@@ -1402,6 +1402,35 @@ function familyRows(p) {
   if (p.innate && p.innate.length) h += `<span>Born with</span><span class="ok">Tolerance to ${esc(p.innate.map(t => (D.exposures.types.find(x => x.id === t) || {}).name || t).join(', '))}</span>`;
   return h;
 }
+/* ---------- authority (v0.31): cases, the brig, the captain's reputation ---------- */
+function viewAuthority(m) {
+  const C = D.life.crime, cases = S.cases || [], R = SIM.rep(), brig = S.order.map(id => S.people[id]).filter(p => SIM.inBrig(p)), recs = S.order.map(id => S.people[id]).filter(p => (p.record || []).length);
+  const meter = (v, lo, hi) => `<span class="meter"><span class="muted">${lo}</span>${bar((v + 100) / 2, lo + ' to ' + hi)}<span class="muted">${hi}</span></span>`;
+  m.innerHTML = `<h2 class="sr-only">Authority</h2>
+   <section class="card"><h3 style="margin:0 0 4px">The captain's reputation</h3><p style="margin:0 0 4px">The crew think the captain is <strong>${esc(SIM.repWord())}</strong>.</p>
+    <div>${meter(-R.kind, 'kind', 'harsh')}${meter(-R.fair, 'fair', 'arbitrary')}</div>
+    <p class="muted" style="font-size:.82rem;margin:4px 0 0">Each act is weighed by each person: kind crew prefer mercy; hard-nosed crew respect punishment, if it was deserved. Open anyone's file for the captain's hand.</p></section>
+   <section class="card"><h3 style="margin:0 0 4px">Cases ${cases.length ? '<span class="badge">' + cases.length + '</span>' : ''}</h3>
+    ${cases.length ? cases.map(c => { const p = S.people[c.pid]; return p ? `<div class="card" style="padding:8px;margin:6px 0"><strong><button class="linkish" data-person="${p.id}">${esc(nameFor(p))}</button></strong> ${esc(c.text.replace(nameFor(p) + ' ', ''))} <span class="muted" style="font-size:.8rem">· day ${Math.floor(c.t / SIM.DAY) + 1}${(p.record || []).length ? ' · ' + p.record.length + ' earlier' : ' · first offense'}</span>
+      <div class="row" style="flex-wrap:wrap;gap:4px;margin-top:4px">${C.sentences.map(x => { const no = x.needs && !SIM.hasRoom(x.needs); return `<button class="btn small${x.harsh >= 2 ? ' danger' : ''}" data-sent="${c.id}|${x.id}"${no ? ' aria-disabled="true"' : ''} title="${esc(x.about)}">${esc(x.label)}</button>`; }).join('')}</div></div>` : ''; }).join('') : '<p class="muted" style="margin:0">No cases. Security on patrol catches more of what goes on.</p>'}
+    <p class="muted" style="font-size:.8rem;margin:4px 0 0">While you're away, the steward gives latrine duty.</p></section>
+   <section class="card"><h3 style="margin:0 0 4px">The brig</h3>${SIM.hasRoom('brig') ? (brig.length ? `<ul class="plain">${brig.map(p => `<li><span><button class="linkish" data-person="${p.id}">${esc(nameFor(p))}</button></span><span class="muted">${Math.ceil((p.brigUntil - S.t) / SIM.DAY)} days left</span></li>`).join('')}</ul>` : '<p class="muted" style="margin:0">Empty.</p>') + (SIM.out0 && SIM.out0('guard_brig') ? '' : '<p class="warn" style="font-size:.85rem;margin:4px 0 0">No guard on duty: prisoners may slip out.</p>') : '<p class="muted" style="margin:0">No brig built. Build one to lock people up.</p>'}</section>
+   ${recs.length ? `<section class="card"><h3 style="margin:0 0 4px">Records</h3><ul class="plain">${recs.map(p => `<li style="display:block"><button class="linkish" data-person="${p.id}">${esc(nameFor(p))}</button> <span class="muted" style="font-size:.82rem">${p.record.map(r => esc(r.text.replace(nameFor(p) + ' ', '')) + ' → ' + esc(r.sentence.toLowerCase())).join('; ')}</span></li>`).join('')}</ul></section>` : ''}`;
+  m.querySelectorAll('[data-sent]').forEach(b => b.onclick = () => { const [cid, sid] = b.dataset.sent.split('|'); const e = SIM.sentence(cid, sid); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
+  m.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
+}
+function handHTML(p) {
+  const A = D.life.authority; if (!A || p.state !== 'active' || p.isCaptain) return '';
+  const others = SIM.working().filter(q => q !== p && !q.isCaptain), busy = SIM.capBusy();
+  const tsel = id => `<select data-htarget="${id}" aria-label="Who"><option value="">Who…</option>${others.map(q => `<option value="${q.id}">${esc(nameFor(q))}</option>`).join('')}</select>`;
+  const btn = (kind, a, extra) => `<span class="row" style="gap:4px"><button class="btn small${(a.kind || 0) < 0 ? ' danger' : ''}" data-hand="${kind}|${a.id}" title="${esc(a.about)}"${a.needs && !SIM.hasRoom(a.needs) ? ' aria-disabled="true"' : ''}>${esc(a.label.replace('…', ''))}${extra || ''}</button>${a.target ? tsel(kind + a.id) : ''}</span>`;
+  return `<details class="lifebox"><summary>Captain's hand${busy ? ' <span class="muted" style="font-weight:400">(busy ~' + busy + 'h)</span>' : ''}</summary><p class="muted" style="font-size:.8rem;margin:2px 0">Visible to everyone. Each takes the captain about ${Math.round(A.busyMinutes / 60 * 10) / 10} hours, and the crew react by personality.</p>
+    <div class="row" style="flex-wrap:wrap;gap:4px">${A.hand.map(a => btn('cap', a)).join('')}</div></details>
+   <details class="lifebox"><summary>CAM's hidden hand</summary><p class="muted" style="font-size:.8rem;margin:2px 0">Done quietly by CAM. Costs CAM's trust (now ${Math.round(S.trust)}), and the crew may find out.</p>
+    <div class="row" style="flex-wrap:wrap;gap:4px">${A.cam.map(a => btn('cam', a, ' (−' + a.trust + ' trust)')).join('')}</div></details>
+   ${S.cfg.switches.sandbox ? `<details class="lifebox"><summary>Sandbox powers</summary><div class="row" style="flex-wrap:wrap;gap:4px">${A.sandbox.map(a => btn('sb', a)).join('')}</div></details>` : ''}
+   ${(p.record || []).length ? `<p style="font-size:.85rem;margin:6px 0 0"><strong>Record:</strong> ${p.record.map(r => esc(r.text.replace(nameFor(p) + ' ', '')) + ' → ' + esc(r.sentence.toLowerCase())).join('; ')}</p>` : ''}`;
+}
 function lifeHTML(p) {
   if (!SIM.LIFEON() || !['active', 'reviving'].includes(p.state) || !p.act) return '';
   const L = SIM.lifeOf(p), when = t => { const m = t % SIM.DAY; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
@@ -1443,6 +1472,7 @@ function openPerson(id) {
     ${S.trust >= 85 && p.secret ? `<span>CAM's note</span><span class="warn">${esc(p.secret)}</span>` : ''}
    </div>
    ${lifeHTML(p)}
+   ${handHTML(p)}
    ${(() => { const ms = SIM.mutations(p); return ms.length ? `<h3 style="margin-top:10px">Body changes</h3><ul class="plain">${ms.map(x => `<li><span><strong>${esc(x.label)}: ${esc(x.m.name)}</strong> <span class="muted">(${esc(x.m.typeLabel)}, tier ${x.m.tier})</span><br><span class="muted" style="font-size:.85rem">${esc(x.m.description.charAt(0).toUpperCase() + x.m.description.slice(1))}. +${D.exposures.tiers[x.m.tier - 1].statBonus} ${esc(D.exposures.zones.find(z => z.id === x.zone).stat)}. ${esc(x.m.drawback)}</span></span>${showExp && x.m.tier === 1 && !SIM.canReverse(p.id, x.m.type, x.zone) ? `<button class="btn small" data-rev="${x.m.type}:${x.zone}">Reverse (${D.exposureRules.reverse.cost.medicine} medicine)</button>` : ''}</li>`).join('')}</ul>` : ''; })()}
    ${p.clone ? `<p class="muted" style="font-size:.88rem">Grown in the cloning lab from ${esc((S.people[p.cloneOf] && nameFor(S.people[p.cloneOf])) || 'a banked sample')}. Same body, a life of their own.</p>` : ''}
    ${p.state !== 'dead' || S.genes['person:' + p.id] ? `<div class="row" style="margin:6px 0">${S.genes['person:' + p.id] ? `<span class="muted" style="font-size:.85rem">DNA in the gene vault.</span> <button class="btn small" id="pclone">Grow a clone</button>` : `<button class="btn small" id="pbank">Bank DNA (med bay, ${D.husbandry.genes.bankPerson.medicine} medicine)</button>`}</div>` : ''}
@@ -1460,6 +1490,8 @@ function openPerson(id) {
      const pc = sh.querySelector('#pclone'); if (pc) pc.onclick = () => { const e = SIM.startClone('person:' + p.id); if (e) return toast(e); toast('The cloning lab has started.'); openPerson(id); renderAll(true); };
      sh.querySelectorAll('[data-rev]').forEach(b => b.onclick = () => { const [t, z] = b.dataset.rev.split(':'); const e = SIM.reverseMutation(p.id, t, z); if (e) return toast(e); toast('Reversed.'); openPerson(id); renderAll(true); });
      sh.querySelectorAll('[data-fam]').forEach(x => x.onclick = () => openPerson(x.dataset.fam));
+     sh.querySelectorAll('[data-hand]').forEach(x => x.onclick = () => { const [kind, act] = x.dataset.hand.split('|'), ts = sh.querySelector(`[data-htarget="${kind + act}"]`), other = ts ? ts.value : null;
+       if (ts && !other) return toast('Pick who first.'); const e = kind === 'cap' ? SIM.captainHand(p.id, act, other) : kind === 'cam' ? SIM.camHand(p.id, act, other) : SIM.sandbox(p.id, act, other); if (e) return toast(e); AUDIO.play('confirm'); renderAll(true); openPerson(id); });
      const pl = sh.querySelector('#plock'); if (pl) pl.onclick = () => { SIM.setLock(p.id, !p.lock); openPerson(id); };
      const pg = sh.querySelector('#pgrid'); if (pg) pg.onclick = () => openDutyPicker(p.id);
      const d = sh.querySelector('#pduty');

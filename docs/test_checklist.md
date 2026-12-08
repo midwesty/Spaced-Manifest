@@ -122,3 +122,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Two labs studying two species at once. Leave a lab unstaffed with animals in it: condition drops, CAM warns.
 - [ ] Freeze an animal (cryo bay), thaw it back. Gene vault lists captured species right away.
 - [ ] The animals stand in the right lab on the 3D deck.
+
+## Crime and authority (v0.31)
+- [ ] With low morale and some grudges, crimes happen; some get caught (log). Crew → Authority: sentence cases; see the record.
+- [ ] Build a brig; send someone there; with no guard on duty they may escape.
+- [ ] A person's panel → Captain's hand: commend, party, reprimand, pair with someone. The captain is busy ~1.5h between acts. Watch the reputation meters.
+- [ ] CAM's hidden hand: spoil rations, a rumor, a nudge; trust drops; sometimes the crew finds out.
+- [ ] Menu → admin → switches → sandbox: raw god powers appear on panels.
+- [ ] Is crime too frequent or too rare?

@@ -16,6 +16,20 @@
 
 
 
+## v0.31.0 — crime, the brig and authority: the Humanaquarium port, part 3 (Dec 8, 2026)
+- **Crime** (switch: crime), the Humanaquarium idea scaled to a ship: pressure (low morale, grudges, impulse, vice, unkindness) against restraint (security on patrol, a harsh captain's reputation, a recent punishment).
+  - Crimes: stealing from the stores (small, and never from a nearly empty store), running an illegal still, smashing up a room, attacking or harassing someone they hold a grudge against.
+  - Security on duty (patrol and brig guard) catches more. Uncaught crimes are logged as "nobody saw who".
+- **Cases** (Crew → Authority, with a ! on the Crew tab): sentence each caught crime. Options: a warning, latrine duty, take their post, the brig (8 days; needs a brig), or back into cryo. Every sentence goes on their record. While you're away the steward gives latrine duty.
+- **The brig:** prisoners sit in the brig and don't work. Without a guard on duty they may slip out, and with no working brig they walk out.
+- **The captain's hand** (a person's panel): commend, extra rations, shore leave, a party, reprimand, latrine duty, the brig, pair them with someone, keep them apart.
+  - Visible to all. Each act takes about 1.5 hours of the captain's time, one at a time.
+  - Every crew member reacts by personality. Kind crew prefer mercy; hard-nosed crew respect punishment if it was deserved.
+  - Reputation tracks kind ↔ harsh and fair ↔ arbitrary.
+- **CAM's hidden hand:** spoil their rations, start a rumor, nudge two people together, let a specimen loose in their quarters, expose their secret. Each costs CAM's trust, and CAM refuses when trust is too low. Sometimes the crew finds out: reputation and trust fall.
+- **Sandbox switch** (off by default): lightning strike, fountain of youth, sudden talent, make them fall for someone, start a feud, fire in their quarters, bad hair day.
+- Daily life: prisoners spend the day in the brig, latrine duty happens in the evenings, shore leave means no shift that day, and the captain's meetings show on the deck.
+
 ## v0.30.1 — mission fixes from Mat's testing (Dec 8, 2026)
 - No duplicate missions: a lead, species or people with a team already out on it isn't offered again, and launching twice on one target is refused. The Leads list says "A team is out on it".
 - The team list shows every role each person could take on this mission, before you pick anyone: pilot (craft missions), lead, and the mission's specialist, each with ▲ ● ▼ and a number.

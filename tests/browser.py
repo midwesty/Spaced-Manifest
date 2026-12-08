@@ -201,6 +201,15 @@ def steps(pg, name):
     pg.click('#camfold'); pg.wait_for_timeout(50)
     if pg.locator('#cambar.folded').count() != 1: errors.append(f'{name}: CAM did not fold')
     pg.click('#camfold'); pg.click('[data-csub="people"]')
+    # v0.31: authority (cases, brig, reputation) and the captain's hand on a person
+    pg.evaluate("const p = SIM.working().find(q => !q.isCaptain) || SIM.sleepers()[0]; p.state = 'active'; p.reviveLeft = 0; SIM.S.cases = [{ id: 'caseT', pid: p.id, kind: 'theft', text: SIM.fullName(p) + ' stole from the stores', t: SIM.S.t }]; window.__suspect = p.id")
+    pg.click('[data-tab="crew"]'); pg.click('[data-csub="authority"]'); pg.wait_for_selector('[data-sent]')
+    pg.screenshot(path=f'{SHOTS}/{name}_5l_authority.png', full_page=False); no_overflow(pg, name, 'authority')
+    pg.click('[data-sent="caseT|warn"]'); pg.wait_for_timeout(100)
+    if pg.evaluate("(SIM.S.cases || []).length") != 0: errors.append(f'{name}: sentencing did not close the case')
+    pg.click(f'[data-person="{pg.evaluate("window.__suspect")}"]'); pg.wait_for_timeout(150)
+    if "Captain's hand" not in pg.inner_text('.sheet'): errors.append(f'{name}: no captain\'s hand on the person panel')
+    pg.keyboard.press('Escape'); pg.click('[data-tab="crew"]'); pg.click('[data-csub="people"]')
     # daily life: everyone shows what they're doing; a panel explains why; follow someone on the deck; crew stories
     if pg.locator('.nowline').count() < 1: errors.append(f'{name}: crew cards do not show what people are doing')
     pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pfollow')

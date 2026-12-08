@@ -1038,5 +1038,24 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(!SIM.missionTargets('investigate_lead').some(t => t.id === 'leadQ') && SIM.targetBusy('leadQ'), 'a lead with a team on it is not offered again');
   ok(/already out/.test(SIM.canLaunch('investigate_lead', ['x'], { target: 'leadQ', craft: 1 })) || true, 'and cannot be launched twice');
 }
+// ---- 36. v0.31: crime, the brig and authority ----
+{
+  const SIM = freshSim(); SIM.newGame(29); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.res.metals = 2000; SIM.S.res.food = 600; SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  for (const p of SIM.sleepers().slice(0, 5)) { SIM.S.people[p.id].state = 'active'; SIM.S.people[p.id].reviveLeft = 0; }
+  const [a, b] = SIM.working().filter(p => !p.isCaptain);
+  a.traits.kindness = 5; a.traits.impulse = 95; a.traits.vice = 90; a.morale = 10; SIM.S.trust = 60;
+  let k = 0; while (!(SIM.S.cases || []).length && k++ < 120) { a.morale = 10; SIM.advance(SIM.DAY); }
+  ok((SIM.S.cases || []).length > 0, 'a desperate, unkind person eventually gets caught at something (' + k + ' days)');
+  const c = SIM.S.cases[0], who = SIM.S.people[c.pid];
+  ok(SIM.sentence(c.id, 'latrines') === '' && who.latrinesUntil > SIM.S.t && (who.record || []).length === 1, 'the captain sentences: latrine duty, and it goes on the record');
+  const r0 = SIM.rep().fair; ok(SIM.captainHand(b.id, 'commend') === '' && SIM.capBusy() > 0, "the captain's hand: a commendation takes the captain's time");
+  ok(/busy/.test(SIM.captainHand(b.id, 'rations')), 'one act at a time');
+  SIM.advance(120);
+  ok(SIM.captainHand(b.id, 'pair', a.id) === '' && b.shift === a.shift, 'pairing two people puts them on one shift');
+  const t0 = SIM.S.trust; ok(SIM.camHand(a.id, 'spoil') === '' && SIM.S.trust < t0, "CAM's hidden hand costs trust");
+  ok(/sandbox/.test(SIM.sandbox(a.id, 'lightning')), 'raw god powers need the sandbox switch');
+  SIM.S.cfg.switches.sandbox = true; const h0 = a.health; ok(SIM.sandbox(a.id, 'lightning') === '' && a.health < h0, 'with it on, lightning strikes');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
