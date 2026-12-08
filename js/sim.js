@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.35.2';
+const VERSION = '0.36.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -21,7 +21,7 @@ const r1 = v => Math.round(v * 10) / 10;
 
 function setData(d) {
   D = d;
-  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.st = d.stations || null; D.feed = d.missionFeed || null; if (D.st) { D.st._of = {}; for (const r in D.st.stations) for (const k of [D.st.stations[r].crew].concat(D.st.stations[r].specialists)) D.st._of[k] = r; } D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
+  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.st = d.stations || null; D.feed = d.missionFeed || null; D.ev = d.events || null; if (D.st) { D.st._of = {}; for (const r in D.st.stations) for (const k of [D.st.stations[r].crew].concat(D.st.stations[r].specialists)) D.st._of[k] = r; } D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
   D.through = {};
   for (const t in d.hullParts.throughHull) { if (t[0] === '_') continue; const th = d.hullParts.throughHull[t]; D.through[t] = th; D.part[th.id] = { id: th.id, label: th.label, shape: th.shape, faces: [], cost: {}, mass: 0, drag: 1, power: 0, stats: {}, note: 'Part of the ' + D.room[t].label + '. It moves with the room.', through: t }; }
   D.craft = d.craft; D.ccls = idx(d.craft.classes); D.cmod = idx(d.craft.modules); D.ctpl = idx(d.craft.templates);
@@ -44,7 +44,7 @@ function newGame(seed) {
     power: { gen: 0, use: 0, short: false }, battery: 0, batteryCap: 0,
     trust: D.config.aiTrust.start, rooms: [], uid: 1, people: {}, order: [], captain: null, heir: null, acting: null,
     missions: [], log: [], stats: { woke: 0, deaths: 0, missions: 0, built: 0 }, over: false,
-    flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true, life: true, volunteer: true, crime: true, sandbox: false } },
+    flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true, life: true, volunteer: true, crime: true, events: true, sandbox: false } },
     suggestion: null, lastReal: 0,
   };
   S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; S.map = genCluster(); S.fauna = {}; S.studyFocus = null; S.peoples = genPeoples(); S.encounter = null; S.trophies = []; S.genes = {}; S.cloneJobs = []; S.herds = []; S.vault = Object.fromEntries(D.hb.earth.map(e => [e.id, e.vault])); UNDO.length = 0;
@@ -2345,9 +2345,141 @@ function advance(minutes) {
     if (S.map && S.map.trip && S.t >= S.map.trip.end) arrive();
     if (S.map && S.map.hop && S.t >= S.map.hop.end) hopArrive();
     if (S.encounter && S.offlineRun) stewardEncounter();
+    hazardStep(step);
     if (Math.floor(S.t / DAY) > before) day();
   }
   S.missions = S.missions.filter(m => !m.done || S.t - m.end < DAY * 3);
+}
+/* ---------- events and hazards (v0.36): sensors warn, the captain picks a response on the bridge or standing orders do;
+   damage lands on the outer rooms of the side that's hit, softened by armor and shields; a room knocked to 0 vents and seals itself ---------- */
+const EV = () => (D.ev && S.cfg.switches.events !== false ? D.ev : null);
+const evKind = id => D.ev && D.ev.kinds.find(k => k.id === id);
+const faceLabel = f => { const x = D.ev && D.ev.faces.find(q => q.id === f); return x ? x.label : f; };
+function warnHours() { const R = D.ev.rules; return Math.min(R.warnMaxHours, R.warnBaseHours + shipStats().val.sensors * R.warnPerSensor); }
+function stepOptions(kindId, stepId) {
+  const K = evKind(kindId), st = K && K.steps.find(x => x.id === stepId); if (!st) return [];
+  if (!st.shields) return st.options;
+  const sh = shipStats().val.shields, none = sh <= 0 ? ' (we have no shields yet: mount shield emitters on the hull)' : '';
+  return [{ id: 'spread', label: 'Spread evenly', note: 'Every side gets the same cover.' + none }].concat(D.ev.faces.map(f => ({ id: f.id, label: f.shape + ' Angle to the ' + f.label, note: 'Strong on that side, thin everywhere else.' + none })));
+}
+function hazardPick(h, st) { const sd = (S.standing || {})[h.kind] || {}; return (h.picks || {})[st.id] || sd[st.id] || st.default; }
+function pickHazard(stepId, optId) {
+  const h = S.hazard; if (!h) return 'Nothing is coming.'; const K = evKind(h.kind), st = K.steps.find(x => x.id === stepId);
+  if (!st || !stepOptions(h.kind, stepId).some(o => o.id === optId)) return 'Not an option.';
+  h.picks = h.picks || {}; h.picks[stepId] = optId; return '';
+}
+function setStanding(kindId, stepId, optId) {
+  const K = evKind(kindId), st = K && K.steps.find(x => x.id === stepId); if (!st || !stepOptions(kindId, stepId).some(o => o.id === optId)) return 'Not an option.';
+  S.standing = S.standing || {}; S.standing[kindId] = S.standing[kindId] || {}; S.standing[kindId][stepId] = optId; return '';
+}
+function standingOf(kindId, stepId) { const K = evKind(kindId), st = K.steps.find(x => x.id === stepId); return ((S.standing || {})[kindId] || {})[stepId] || st.default; }
+function pickKind() {
+  const trip = !!(S.map && S.map.trip), sys = S.map && S.map.systems.find(x => x.id === S.map.here), list = [];
+  for (const K of D.ev.kinds) {
+    if (K.where === 'trip' && !trip) continue; if (K.where === 'orbit' && trip) continue;
+    let w = trip ? (K.tripWeight || K.weight) : (K.orbitWeight || K.weight);
+    if (K.stars) w *= (sys && K.stars[sys.star]) || 1;
+    if (K.people) { const st = S.peoples && S.peoples[K.people]; if (!st) continue; const base = S.map.systems.find(x => x.id === st.base); if (sys && base && (sys.id === base.id || lyBetween(sys, base) < 25)) w *= 3; }
+    list.push([K, w]);
+  }
+  let t = rand() * list.reduce((a, x) => a + x[1], 0); for (const [K, w] of list) { if ((t -= w) <= 0) return K; } return list.length ? list[list.length - 1][0] : null;
+}
+function spawnHazard(kindId, leadHours) {
+  const E = EV(); if (!E || S.hazard) return null; const K = evKind(kindId); if (!K) return null;
+  const faces = ['e', 'w', 'n', 's', 'n', 's', 'top', 'bottom'], face = faces[Math.floor(rand() * faces.length)], known = shipStats().val.sensors >= E.rules.faceSensors;
+  const lead = leadHours != null ? leadHours : warnHours(), day = Math.floor(S.t / DAY);
+  S.hazard = { uid: S.uid++, kind: K.id, at: S.t + Math.round(lead * 60), warned: S.t, face, faceKnown: known, picks: {}, str: K.base.fight ? E.rules.raiderStrength[0] + rand() * (E.rules.raiderStrength[1] - E.rules.raiderStrength[0]) + day * E.rules.raiderPerDay : 0 };
+  const where = K.warn.replace('{face}', K.base.hits ? (known ? ' on our ' + faceLabel(face) : ' (sensors can’t tell from which side)') : '');
+  log('▲ Sensors: ' + where + ' About ' + Math.max(1, Math.round(lead)) + ' hours out. Decide on the bridge, or standing orders will.', 'bad');
+  return S.hazard;
+}
+function hazardStep(step) {
+  const E = EV(); if (!E) return;
+  if (S.hazard) { if (S.t >= S.hazard.at) resolveHazard(); return; }
+  if (Math.floor(S.t / 60) === Math.floor((S.t - step) / 60)) return;   // roll once an hour
+  const day = S.t / DAY, R = E.rules; S.flags = S.flags || {};
+  if (!S.flags.firstMeteor && day >= R.firstMeteorDay) { S.flags.firstMeteor = true; spawnHazard('meteor_shower'); return; }
+  if (!S.flags.firstRaid && day >= R.firstRaidDay && S.peoples && S.peoples.poignant) { S.flags.firstRaid = true; spawnHazard('raiders'); return; }
+  if (!S.flags.firstMeteor || S.t < (S.hazNext || 0)) return;   // nothing random before the first, guaranteed shower
+  if (rand() < R.basePerDay * (S.map && S.map.trip ? R.tripMul : 1) / R.rollsPerDay) { const K = pickKind(); if (K) spawnHazard(K.id); }
+}
+function exposedRooms(face) {   // the rooms nearest the side that's hit: shots pass empty hull and corridors and stop at the first rooms
+  const built = S.rooms.filter(r => r.built); if (!built.length) return [];
+  if (face === 'top' || face === 'bottom') { const lv = r => (S.decks[r.deck] && S.decks[r.deck].level) || 0, best = face === 'top' ? Math.max(...built.map(lv)) : Math.min(...built.map(lv)); return built.filter(r => lv(r) === best); }
+  const [a, b] = SIDES[face], depth = r => Math.min(...r.cells.map(c => -(c[0] * a + c[1] * b))), out = [];
+  for (const d of new Set(built.map(r => r.deck))) { const on = built.filter(r => r.deck === d), m = Math.min(...on.map(depth)); out.push(...on.filter(r => depth(r) <= m + 2)); }
+  return out;
+}
+function evadeOdds(captain) { const R = D.ev.rules, best = Math.max(0, ...working().filter(p => !p.injured).map(p => effSkill(p, 'piloting'))); return Math.min(R.evadeCap, R.evadeBase + best * R.evadePerSkill + (captain ? R.captainBonus : 0)); }
+function shieldCut(face, pickF) { const R = D.ev.rules, sh = Math.min(R.shieldCap, shipStats().val.shields * R.shieldPerPoint); if (!pickF || pickF === 'spread') return sh; return Math.min(0.9, sh * (pickF === face ? R.shieldAngled : R.shieldOffAngle)); }
+function hurt(p, amt, why) { if (p.state !== 'active' && p.state !== 'reviving') return; p.health = Math.max(1, p.health - amt); plog && p.act && plog(p, why); }
+function hullHits(n, face, shieldPick, injuryMul, lines) {
+  const R = D.ev.rules, ar = Math.min(R.armorCap, shipStats().val.armor * R.armorPerPoint), sh = shieldCut(face, shieldPick); let hurtN = 0, lost = 0;
+  const hit = {};
+  for (let i = 0; i < n; i++) {
+    const pool = exposedRooms(face), r = pool.length ? pool[Math.floor(rand() * pool.length)] : S.rooms.filter(q => q.built)[0]; if (!r) break;
+    const dmg = ri(R.hitDamage[0], R.hitDamage[1]) * (1 - ar) * (1 - sh), was = r.cond; r.cond = Math.max(0, Math.round(r.cond - dmg)); hit[r.uid] = r;
+    const inside = working().filter(p => p.at === r.uid);
+    for (const p of inside) if (rand() < Math.min(0.9, dmg * R.injuryPerDamage) * injuryMul) { hurt(p, ri(R.injuryHealth[0], R.injuryHealth[1]), 'Hurt when the hull was hit.'); hurtN++; }
+    if (was > 0 && r.cond === 0) { lines.push('Breach in the ' + D.room[r.type].label.toLowerCase() + ': it vented and sealed itself off. It needs repairs before it works again.');
+      for (const p of inside) if (p.state === 'active' && rand() < R.spaceLossOdds * injuryMul) { kill(p, 'lost to space in a hull breach'); lost++; lines.push(fullName(p) + ' was lost to space in the breach.'); } }
+  }
+  const names = Object.values(hit).map(r => D.room[r.type].label.toLowerCase());
+  if (n) lines.push(n + ' hit' + (n > 1 ? 's' : '') + ' on our ' + faceLabel(face) + (names.length ? ', damaging the ' + [...new Set(names)].join(', ') : '') + '.' + (ar || sh ? ' Armor' + (sh ? ' and shields' : '') + ' took ' + Math.round((1 - (1 - ar) * (1 - sh)) * 100) + '% of it.' : ''));
+  if (hurtN) lines.push(hurtN + ' crew hurt.');
+  return { hurtN, lost };
+}
+function zapRooms(n, lines) {
+  const pool = S.rooms.filter(r => r.built && D.room[r.type].power < 0 && r.cond > 0), hitL = [];
+  for (let i = 0; i < n && pool.length; i++) { const r = pool[Math.floor(rand() * pool.length)]; r.cond = Math.max(0, r.cond - ri(10, 25)); hitL.push(D.room[r.type].label.toLowerCase()); }
+  if (hitL.length) lines.push('Burnt-out systems in the ' + [...new Set(hitL)].join(', ') + '.');
+}
+function rescueSurvivors(n, lines) {
+  if (!PC()) return; const opts = Object.keys(S.peoples || {}).filter(pid => D.ppl[pid] && D.ppl[pid].crew && homeCap(pid) === Infinity); let came = 0;
+  for (let i = 0; i < n; i++) { if (!opts.length || awake().length >= beds()) break; const pid = opts.includes('poignant') && rand() < 0.6 ? 'poignant' : opts[Math.floor(rand() * opts.length)], id = 'x' + S.uid++;
+    const p = S.people[id] = Object.assign(makeVolunteer(pid), { id, pod: 'none', state: 'active', reviveLeft: 0, duty: null, trainSkill: null, health: 60, morale: 55, xp: {}, isCaptain: false, exposure: {}, joined: Math.floor(S.t / DAY), rescued: true });
+    const C0 = D.ppl[pid].crew; if (C0.start) { p._dosing = true; for (const z of D.exp.zones) dose(p, C0.start.type, z.id, C0.start.ep); delete p._dosing; } S.order.push(id); if (S.peoples[pid].aboardSince == null) S.peoples[pid].aboardSince = Math.floor(S.t / DAY); if (LIFEON()) lifeInit(p); moodlet(p, 'Pulled from a dying ship', 6, 10); came++; lines.push(fullName(p) + ' of ' + D.ppl[pid].name + ' was rescued and joined the crew.'); }
+  if (!came) lines.push(n && awake().length >= beds() ? 'The survivors are safe. With no free bunks, we left them at the nearest beacon.' : 'We were too late: nobody was left alive.');
+}
+function resolveHazard() {
+  const h = S.hazard, K = evKind(h.kind), R = D.ev.rules, B = K.base, lines = [], ch = {};
+  S.hazard = null; S.hazNext = S.t + R.minGapDays * DAY;
+  for (const st of K.steps) { let id = hazardPick(h, st); let o = stepOptions(K.id, st.id).find(x => x.id === id) || stepOptions(K.id, st.id)[0];
+    if (o.cost && afford(o.cost)) { const fb = st.options.find(x => !x.cost) || o; lines.push('We couldn’t afford “' + o.label.toLowerCase() + '”, so: ' + fb.label.toLowerCase() + '.'); o = fb; }
+    if (o.cost) pay(o.cost); ch[st.id] = o; }
+  const opts = Object.values(ch), mul = k => opts.reduce((a, o) => a * (o[k] != null ? o[k] : 1), 1), has = k => opts.find(o => o[k]);
+  const capt = S.captain && P(S.captain), captGo = !!has('captain') && capt && capt.state === 'active' && !capt.injured;
+  if (has('captain') && !captGo) lines.push('The captain couldn’t go, so the team went without them.');
+  const shieldPick = (K.steps.find(st => st.shields) && ch[K.steps.find(st => st.shields).id].id) || 'spread';
+  let hits = B.hits ? ri(B.hits[0], B.hits[1]) : 0, outcome = 'good';
+  if (K.id === 'raiders') {
+    const st = S.peoples && S.peoples.poignant;
+    if (has('pay')) { hits = 0; lines.push('We paid. They took the supplies and left.'); if (st) st.attitude = clamp(st.attitude + 3, -100, 100); }
+    else { let fight = !!has('fightNow');
+      if (has('evade')) { if (rand() < evadeOdds(false)) { hits = 0; lines.push('We outran them.'); } else { fight = true; lines.push('They caught us. We had to fight.'); } }
+      if (fight) { const our = shipStats().val.defense + shipStats().val.armor * 0.5, roll = our * (0.7 + rand() * 0.6);
+        if (roll >= h.str) { hits = Math.floor(hits / 2); lines.push('Our guns drove them off' + (hits ? ', but not before they landed a few shots' : '') + '.'); if (rand() < 0.4) { const g = ri(5, 15); S.res.parts += g; lines.push('We picked ' + g + ' parts out of the debris they left.'); } }
+        else { outcome = 'bad'; const took = []; for (const k in B.theft) { const v = Math.min(Math.floor(S.res[k] || 0), B.theft[k]); S.res[k] -= v; if (v) took.push(v + ' ' + k); }
+          lines.push('They were too strong for us (our defense ' + Math.round(our) + ' against roughly ' + Math.round(h.str) + '). They boarded and took ' + (took.join(', ') || 'nothing we had') + '.'); if (st) st.attitude = clamp(st.attitude - 5, -100, 100); } } }
+  } else if (has('evade') && hits) { if (rand() < evadeOdds(false)) { hits = Math.floor(hits * 0.25); lines.push('The pilot wove through most of it.'); } else lines.push('We tried to dodge and couldn’t.'); }
+  if (hits) { const r = hullHits(hits, h.face, shieldPick, mul('injuryMul'), lines); if (r.lost || r.hurtN > 2) outcome = 'bad'; }
+  if (B.rad) { const amt = B.rad * mul('radMul'); if (amt > 0.2) { for (const p of awake()) if (p.state !== 'mission') dose(p, B.radType, 'all', amt); lines.push('Everyone aboard took a dose of ' + B.radType + ' exposure.'); } else lines.push('The crew sheltered in the core and came out fine.'); }
+  if (B.zap) zapRooms(Math.round(ri(B.zap[0], B.zap[1]) * mul('zapMul')), lines);
+  const dl = has('delayHours'); if (dl) { if (S.map.trip) { S.map.trip.end += dl.delayHours * 60; lines.push('The detour added ' + dl.delayHours + ' hours to the trip.'); } }
+  const lt = has('loot'); if (lt) { const got = []; const lm = mul('lootMul'); for (const k in lt.loot) { const v = Math.round(ri(lt.loot[k][0], lt.loot[k][1]) * lm); S.res[k] = (S.res[k] || 0) + v; got.push(v + ' ' + k); } lines.push('Salvage: ' + got.join(', ') + '.'); }
+  const rk = has('risk'); if (rk && rand() < rk.risk * (captGo ? 0.5 : 1)) { const team = working().filter(p => !p.isCaptain && !p.injured); const v = team[Math.floor(rand() * team.length)]; if (v) { hurt(v, ri(25, 45), 'Hurt on an away team.'); lines.push(fullName(v) + ' was hurt on the away team.'); outcome = 'bad'; } }
+  const rs = has('rescue'); if (rs) rescueSurvivors(ri(rs.rescue[0], rs.rescue[1]) + (captGo ? 1 : 0), lines);
+  if (captGo) { if (rand() < R.captainRisk) { hurt(capt, ri(20, 40), 'Hurt leading an away team.'); lines.push('The captain was hurt leading the team.'); } else lines.push('The captain led the team. The crew noticed.'); for (const p of working()) moodlet(p, 'The captain went out with the team', 3, 3); }
+  const md = mul('mood'), mo = opts.reduce((a, o) => a + (o.mood || 0), 0); if (mo) for (const p of working()) moodlet(p, mo < 0 ? 'A tense few hours' : 'A good day', mo, 1);
+  const tr = opts.reduce((a, o) => a + (o.trust || 0), 0); if (tr) S.trust = clamp(S.trust + tr, 0, 100);
+  const tp = has('trap'); if (tp && rand() < tp.trap) { lines.push('It was a trap. Raiders were waiting behind the wreck.'); log(K.icon + ' ' + K.label + ': ' + lines.join(' '), 'bad'); recordHazard(h, K, ch, lines, 'bad'); spawnHazard('raiders', 1); return; }
+  log(K.icon + ' ' + (outcome === 'good' ? K.good : K.after) + ' ' + lines.join(' '), outcome === 'good' ? 'good' : 'bad');
+  recordHazard(h, K, ch, lines, outcome);
+}
+function recordHazard(h, K, ch, lines, outcome) {
+  S.hazLog = S.hazLog || []; S.hazLog.push({ t: S.t, kind: K.id, picks: Object.fromEntries(Object.entries(ch).map(([k, o]) => [k, o.id])), lines, outcome, auto: !Object.keys(h.picks || {}).length });
+  if (S.hazLog.length > D.ev.rules.historyKeep) S.hazLog.splice(0, S.hazLog.length - D.ev.rules.historyKeep);
+  if (outcome === 'bad') story(K.label + ': ' + lines.join(' '), [], 'hard');
 }
 /* catch-up after the player was away: capped, AI safe mode by default */
 function catchUp(realMs) {
@@ -2427,7 +2559,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, spawnHazard, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

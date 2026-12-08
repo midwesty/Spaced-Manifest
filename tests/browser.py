@@ -32,7 +32,7 @@ def play(p, name, vp, mobile):
 def admin(pg, key):
     """Open the menu and admin tools fresh, then press one admin button."""
     pg.click('[data-tab="menu"]')
-    pg.evaluate("document.querySelector('#main details').open = true")
+    pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
     btn = pg.locator(f'[data-ad="{key}"]')
     btn.scroll_into_view_if_needed()
     btn.click()
@@ -296,6 +296,23 @@ def steps(pg, name):
     pg.screenshot(path=f'{SHOTS}/{name}_5j_alien.png', full_page=True)
     pg.click('#pfreeze'); pg.wait_for_timeout(150)
     if pg.evaluate("SIM.S.people.xT.state") != 'asleep': errors.append(f'{name}: back to cryo failed')
+    # v0.36: hazards - a warning bar, auto pause, the bridge decision, standing orders
+    pg.evaluate("SIM.S.hazard = null; SIM.spawnHazard('meteor_shower', 3)"); pg.wait_for_timeout(700)
+    if pg.locator('#hazgo').count() != 1: errors.append(f'{name}: no hazard warning bar')
+    elif not pg.evaluate("UI_DEBUG.paused"): errors.append(f'{name}: the game did not pause on a sensor warning')
+    else:
+        pg.click('#hazgo'); pg.wait_for_selector('[data-hz="approach:evade"]')
+        pg.screenshot(path=f'{SHOTS}/{name}_5q_hazard.png', full_page=False); no_overflow(pg, name, 'hazard')
+        pg.click('[data-hz="approach:evade"]')
+        if pg.evaluate("SIM.S.hazard.picks.approach") != 'evade': errors.append(f'{name}: hazard choice did not stick')
+        pg.click('#hzstand'); pg.click('#hzdone'); pg.wait_for_timeout(100)
+        if pg.evaluate("SIM.standingOf('meteor_shower', 'approach')") != 'evade': errors.append(f'{name}: standing orders not saved')
+        pg.evaluate("SIM.advance(SIM.S.hazard.at - SIM.S.t + 10)"); pg.wait_for_timeout(400)
+        if pg.locator('#hazgo').count() != 0: errors.append(f'{name}: hazard bar stayed after the hazard passed')
+        pg.click('[data-tab="menu"]'); pg.evaluate("document.querySelector('#standbox').open = true")
+        if pg.locator('[data-stand="raiders:posture"]').count() != 1: errors.append(f'{name}: no standing orders in the menu')
+        pg.screenshot(path=f'{SHOTS}/{name}_5r_standing.png', full_page=False)
+        pg.evaluate("UI_DEBUG.paused = false")
     # the star map
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_selector('#syspanel')
     no_overflow(pg, name, 'map')

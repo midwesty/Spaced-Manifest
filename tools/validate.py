@@ -288,6 +288,24 @@ for d in J('duties.json'):
     if i not in covered: err.append(f'duty {i} is not part of any station (stations.json)')
     if i in stj['aliases'] or i in stj['managers']: continue
     if f"'{i}'" not in simsrc and not (set(stj['effects'].get(i, {})) & EFFECT_KEYS): err.append(f'duty {i} does nothing: give it an effect in stations.json or use it in the sim')
+# events and hazards (v0.36)
+evj = J('events.json'); res_ids = {x['id'] for x in J('resources.json')} if isinstance(J('resources.json'), list) else set(J('resources.json').get('resources', {}) and [x['id'] for x in J('resources.json')['resources']])
+face_ids = {f['id'] for f in evj['faces']}; ek = [k['id'] for k in evj['kinds']]
+if len(ek) != len(set(ek)): err.append('events: duplicate kind ids')
+exp_ids = {t['id'] for t in J('exposures.json')['types']}; star_ids = {t['id'] for t in J('cluster.json')['starTypes']}
+for k in evj['kinds']:
+    if k['where'] not in ('any', 'trip', 'orbit'): err.append(f"events: {k['id']} where must be any/trip/orbit")
+    if k['base'].get('radType') and k['base']['radType'] not in exp_ids: err.append(f"events: {k['id']} radType unknown")
+    for st in k.get('stars', {}):
+        if st not in star_ids: err.append(f"events: {k['id']} star type {st} unknown")
+    if k.get('people') and k['people'] not in {x['id'] for x in J('peoples.json')['peoples']}: err.append(f"events: {k['id']} people unknown")
+    for st in k['steps']:
+        if st.get('shields'): continue
+        oids = [o['id'] for o in st['options']]
+        if st['default'] not in oids: err.append(f"events: {k['id']}.{st['id']} default is not an option")
+        for o in st['options']:
+            for r in list(o.get('cost', {})) + list(o.get('loot', {})):
+                if res_ids and r not in res_ids: err.append(f"events: {k['id']}.{st['id']}.{o['id']} unknown resource {r}")
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)

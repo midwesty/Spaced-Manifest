@@ -92,6 +92,14 @@ Everything shown in 3D is also available as readable lists for screen readers. S
 ## Engineering rules (from Humanaquarium lessons)
 Admin sheets, save export/import, a test harness and a validator from day one. Saves go in the browser's larger database (IndexedDB), not basic local storage. The simulation runs in a background thread (web worker) and fast-forwards deterministically. Same seed, same ship.
 
+## Events, hazards and combat (decided Dec 2026; events built v0.36)
+- The Virgin Gale can't be destroyed. It can be crippled, set adrift or boarded, and people can die.
+- Sensors warn ahead (better sensors: more warning, and they tell which side will be hit). The game pauses on a warning (setting). Nothing is timed.
+- Three ways to take part: sit out (standing orders answer), captain on the bridge (1–3 untimed decisions), or captain on the away team (better odds, risk to the captain).
+- Kinds (data/events.json): meteor showers, solar flares (orbit only, worse at hot or unstable stars), ion clouds (in transit), distress calls (survivors can join; sometimes a trap), derelicts (salvage), raiders. The first event is a guaranteed early meteor shower; the first fight is Poignant raiders.
+- Damage lands on the rooms nearest the side that's hit. Armor and shields soften it. Shields are one pool you can spread or angle to one side. A room knocked to 0 is a breach: it vents and seals itself off; crew inside can rarely be lost to space.
+- Next: the full damage model (armor per face, hull exposure overlay, repair crews), then ship combat with captures, prisoners and the brig.
+
 ## Roadmap
 - **Phase 0:** data and design. Done.
 - **v0.1 (built):** the waking loop. See `docs/build_log.md`.

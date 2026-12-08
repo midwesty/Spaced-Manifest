@@ -1,0 +1,131 @@
+{
+  "_note": "Events and hazards (v0.36). Sensors warn ahead of time. The captain picks a response on the bridge (untimed: the game pauses on a warning unless that's turned off), or standing orders answer. IDs never change; labels can. Numbers are tuning. Damage lands on the outer rooms of the side that's hit; armor and shields soften it; a room knocked to 0 is a breach: it vents and seals itself off.",
+  "rules": {
+    "rollsPerDay": 24,
+    "basePerDay": 0.09,
+    "tripMul": 1.7,
+    "minGapDays": 3,
+    "firstMeteorDay": 4,
+    "firstRaidDay": 24,
+    "warnBaseHours": 2,
+    "warnPerSensor": 0.6,
+    "warnMaxHours": 14,
+    "faceSensors": 2,
+    "hitDamage": [14, 30],
+    "armorPerPoint": 0.05,
+    "armorCap": 0.6,
+    "shieldPerPoint": 0.06,
+    "shieldCap": 0.7,
+    "shieldAngled": 1.6,
+    "shieldOffAngle": 0.6,
+    "injuryPerDamage": 0.025,
+    "injuryHealth": [20, 40],
+    "spaceLossOdds": 0.06,
+    "evadeBase": 0.3,
+    "evadePerSkill": 0.08,
+    "evadeCap": 0.85,
+    "captainBonus": 0.15,
+    "captainRisk": 0.1,
+    "raiderStrength": [6, 14],
+    "raiderPerDay": 0.05,
+    "historyKeep": 30
+  },
+  "faces": [
+    { "id": "e", "label": "nose", "shape": "▲" },
+    { "id": "w", "label": "stern", "shape": "▼" },
+    { "id": "n", "label": "port side", "shape": "◀" },
+    { "id": "s", "label": "starboard side", "shape": "▶" },
+    { "id": "top", "label": "top", "shape": "⬆" },
+    { "id": "bottom", "label": "underside", "shape": "⬇" }
+  ],
+  "kinds": [
+    {
+      "id": "meteor_shower", "label": "Meteor shower", "icon": "☄", "shape": "▲", "where": "any", "weight": 3, "tripWeight": 4,
+      "warn": "A meteor shower is coming in{face}.",
+      "base": { "hits": [2, 5] },
+      "steps": [
+        { "id": "approach", "label": "How do we take it?", "default": "brace", "options": [
+          { "id": "hold", "label": "Hold course, keep working", "note": "No time lost. People caught in outer rooms may get hurt." },
+          { "id": "brace", "label": "Brace: everyone to inner rooms", "note": "Far fewer injuries. A few hours of work lost.", "injuryMul": 0.25, "mood": -2 },
+          { "id": "evade", "label": "Evade: the pilot weaves through", "note": "May dodge most of it. Costs 1 fuel. Better with a skilled pilot.", "evade": true, "cost": { "fuel": 1 } }
+        ] },
+        { "id": "shields", "label": "Shields", "default": "spread", "shields": true }
+      ],
+      "good": "The meteor shower passed.", "after": "The meteor shower is over."
+    },
+    {
+      "id": "solar_flare", "label": "Solar flare", "icon": "✺", "shape": "◆", "where": "orbit", "weight": 2, "stars": { "blue": 3, "white": 2, "binary": 2, "remnant": 2, "red": 1.5 },
+      "warn": "The star is building toward a flare.",
+      "base": { "rad": 1.2, "radType": "magnetic", "zap": [0, 2] },
+      "steps": [
+        { "id": "shelter", "label": "The crew", "default": "shelter", "options": [
+          { "id": "shelter", "label": "Shelter in the core of the ship", "note": "Almost no radiation. Everyone's a little stir-crazy after.", "radMul": 0.1, "mood": -3 },
+          { "id": "work", "label": "Keep working", "note": "Everyone awake takes a dose of radiation.", "radMul": 1 }
+        ] },
+        { "id": "power", "label": "Power", "default": "shunt", "options": [
+          { "id": "shunt", "label": "Shunt power away from the outer rooms", "note": "Fewer burnt-out systems.", "zapMul": 0.3 },
+          { "id": "ride", "label": "Ride it out", "note": "The flare may burn out a room or two.", "zapMul": 1 }
+        ] }
+      ],
+      "good": "The flare has passed.", "after": "The flare has passed."
+    },
+    {
+      "id": "ion_cloud", "label": "Ion cloud", "icon": "≋", "shape": "■", "where": "trip", "weight": 2,
+      "warn": "An ion cloud lies across our course.",
+      "base": { "zap": [1, 3] },
+      "steps": [
+        { "id": "course", "label": "Course", "default": "around", "options": [
+          { "id": "through", "label": "Straight through", "note": "No delay. Its static may burn out a few rooms.", "zapMul": 1 },
+          { "id": "around", "label": "Go around it", "note": "Safe. The trip takes 8 hours longer and 1 more fuel.", "zapMul": 0, "delayHours": 8, "cost": { "fuel": 1 } }
+        ] }
+      ],
+      "good": "We're clear of the ion cloud.", "after": "We're clear of the ion cloud."
+    },
+    {
+      "id": "distress_call", "label": "Distress call", "icon": "✚", "shape": "●", "where": "any", "weight": 2,
+      "warn": "Sensors pick up a distress call nearby.",
+      "base": {},
+      "steps": [
+        { "id": "answer", "label": "Answer it?", "default": "help", "options": [
+          { "id": "help", "label": "Send help", "note": "Costs food and medicine. Survivors might join us. Sometimes it's a trap.", "cost": { "food": 10, "medicine": 2 }, "rescue": [1, 3], "trap": 0.15, "trust": 1 },
+          { "id": "ignore", "label": "Keep going", "note": "Nothing spent. The crew will know we didn't stop.", "mood": -2, "trust": -2 }
+        ] },
+        { "id": "lead", "label": "Who goes?", "default": "crew", "away": true, "options": [
+          { "id": "crew", "label": "A rescue team", "note": "The captain stays aboard." },
+          { "id": "captain", "label": "The captain leads it", "note": "Better odds and the crew loves it. The captain could get hurt.", "captain": true }
+        ] }
+      ],
+      "good": "The rescue went well.", "after": "The distress call is answered."
+    },
+    {
+      "id": "derelict", "label": "Derelict", "icon": "⌂", "shape": "◇", "where": "any", "weight": 2, "orbitWeight": 3,
+      "warn": "Sensors found a drifting wreck.",
+      "base": {},
+      "steps": [
+        { "id": "salvage", "label": "The wreck", "default": "strip", "options": [
+          { "id": "strip", "label": "Strip it for salvage", "note": "Metals and parts. Wrecks are dangerous: someone could get hurt.", "loot": { "metals": [15, 45], "parts": [4, 14] }, "risk": 0.25 },
+          { "id": "leave", "label": "Leave it be", "note": "Nothing gained, nothing risked." }
+        ] },
+        { "id": "lead", "label": "Who goes?", "default": "crew", "away": true, "options": [
+          { "id": "crew", "label": "A salvage team", "note": "The captain stays aboard." },
+          { "id": "captain", "label": "The captain leads it", "note": "Finds more and lowers the risk. The captain could get hurt.", "captain": true, "lootMul": 1.3 }
+        ] }
+      ],
+      "good": "The salvage team is back.", "after": "We're done with the wreck."
+    },
+    {
+      "id": "raiders", "label": "Raiders", "icon": "⚔", "shape": "✖", "where": "any", "weight": 1, "people": "poignant",
+      "warn": "Raiders on an intercept course{face}.",
+      "base": { "hits": [2, 4], "fight": true, "theft": { "food": 25, "metals": 20, "parts": 6 } },
+      "steps": [
+        { "id": "posture", "label": "What do we do?", "default": "fight", "options": [
+          { "id": "pay", "label": "Pay them off", "note": "Costs supplies. Nobody gets hurt.", "cost": { "food": 20, "metals": 15 }, "pay": true },
+          { "id": "run", "label": "Run", "note": "The pilot tries to outrun them. Costs 2 fuel. If they catch us, it's a fight.", "evade": true, "cost": { "fuel": 2 } },
+          { "id": "fight", "label": "Stand and fight", "note": "Our guns and drones against theirs. Lose, and they board and take what they want.", "fightNow": true }
+        ] },
+        { "id": "shields", "label": "Shields", "default": "spread", "shields": true }
+      ],
+      "good": "The raiders are gone.", "after": "The raiders are gone."
+    }
+  ]
+}

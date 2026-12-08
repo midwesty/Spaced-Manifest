@@ -4,9 +4,9 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', events: 'events.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
-const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true }, toastT: 0, lastLogLen: 0 };
+const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true }, toastT: 0, lastLogLen: 0 };
 window.UI_DEBUG = UI;
 try { UI.statusOpen = localStorage.getItem('manifest.statusOpen') !== '0'; } catch (_) {}
 document.addEventListener('toggle', e => { if (e.target && e.target.id === 'statusbox') { UI.statusOpen = e.target.open; try { localStorage.setItem('manifest.statusOpen', e.target.open ? '1' : '0'); } catch (_) {} } }, true);   // read-only peek for the test harness
@@ -282,7 +282,7 @@ function focusSel(sel) { const el = app.querySelector(sel); if (el) el.focus(); 
 function renderGame() {
   S = SIM.S;
   const tabs = [['ship', 'Ship'], ['crew', 'Crew'], ['manifest', 'Manifest'], ['missions', 'Space'], ['log', 'Log'], ['menu', 'Menu']];
-  app.innerHTML = `<div class="shell"><header class="top" id="top"></header><div class="cambar" id="cambar"></div>
+  app.innerHTML = `<div class="shell"><header class="top" id="top"></header><div class="cambar" id="cambar"></div><div id="hazbar"></div>
    <main id="main" tabindex="-1"></main>
    <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}${k === 'missions' && (S.missions.some(x => x.waiting) || S.encounter) ? ' <span class="badge" aria-label="decision waiting">!</span>' : ''}${k === 'crew' && (S.cases || []).length ? ' <span class="badge" aria-label="cases waiting">!</span>' : ''}</button>`).join('')}</nav></div>`;
   app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { AUDIO.play('click'); const nc = (S.cases || []).length; if (nc < (UI.casesSeen || 0)) UI.casesSeen = nc; if (b.dataset.tab === 'crew') { if (UI.tab !== 'crew' && nc > (UI.casesSeen || 0)) UI.crewSeg = 'authority'; UI.casesSeen = nc; } UI.tab = b.dataset.tab; app.querySelectorAll('[data-tab]').forEach(x => { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); renderMain(); $('#main').focus(); });
@@ -1193,6 +1193,7 @@ function viewMenu(m) {
    <p class="muted" style="font-size:.85rem">The game saves itself every game day and when you leave. Export a file to move between phone and computer.</p>
    <div class="row"><button class="btn" id="mbak">Restore an older autosave</button><button class="btn danger" id="mnew">New game</button></div></section>
   <section class="card"><h3>Prototypes</h3><p class="muted" style="font-size:.85rem;margin:0 0 6px">Early tests of where the game is heading. They don't touch your save.</p><a class="btn" href="proto/deck.html">Try the ship-city deck builder</a></section>
+  ${standingHTML()}
   <section class="card"><h3>Settings</h3>
    <label class="field"><span>Births aboard</span><select id="sbirth"><option value="allowed"${S.cfg.births !== 'paused' ? ' selected' : ''}>Allowed</option><option value="paused"${S.cfg.births === 'paused' ? ' selected' : ''}>Paused (until the council can decide)</option></select></label>
    <label class="field"><span>Life speed: real minutes per game day at 1×</span><select id="space">${[[2, '2 minutes (standard)'], [4, '4 minutes (relaxed)'], [8, '8 minutes (slow life, easy to follow people)'], [16, '16 minutes (very slow)']].map(([v, l]) => `<option value="${v}"${PACE() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
@@ -1200,6 +1201,7 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="sbig"${st.big ? ' checked' : ''} style="width:22px;height:22px"> Larger text</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="scalm"${st.calm ? ' checked' : ''} style="width:22px;height:22px"> Reduce motion</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sflat"${st.flat ? ' checked' : ''}${V3D.ok ? '' : ' disabled'} style="width:22px;height:22px"> Flat 2D graphics (faster on older phones)${V3D.ok ? '' : ' — this device has no 3D support'}</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="spw"${st.pauseWarn !== false ? ' checked' : ''} style="width:22px;height:22px"> Pause when sensors warn of a hazard</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spm"${st.pauseMenus ? ' checked' : ''} style="width:22px;height:22px"> Pause while a panel is open</label>
    <label class="field"><span>Music volume</span><input type="range" id="svm" min="0" max="1" step="0.05" value="${AUDIO.settings().music}"></label>
    <label class="field"><span>Sound effects volume</span><input type="range" id="svs" min="0" max="1" step="0.05" value="${AUDIO.settings().sfx}"></label>
@@ -1218,6 +1220,8 @@ function viewMenu(m) {
   $('#space').onchange = e => { S.cfg.pace = +e.target.value; toast('A game day now takes ' + S.cfg.pace + ' real minutes at 1×.'); };
   $('#sbig').onchange = e => { st.big = e.target.checked; applySettings(); };
   $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); };
+  wireStanding($('#main'));
+  $('#spw').onchange = e => { st.pauseWarn = e.target.checked; applySettings(); };
   $('#spm').onchange = e => { st.pauseMenus = e.target.checked; applySettings(); };
   $('#sflat').onchange = e => { st.flat = e.target.checked; applySettings(); if (st.flat && UI.deck) { UI.deck.dispose(); UI.deck = null; } };
   $('#soff').onchange = e => { S.cfg.offlineMode = e.target.value; };
@@ -1564,6 +1568,45 @@ function openPerson(id) {
 /* ---------- loop ---------- */
 function act(err) { if (err) toast(err); renderAll(); }
 function renderAll(keepMain) { if (!$('#top')) return; updateTop(); renderCam(); if (!keepMain) renderMain(); }
+/* ---------- hazards (v0.36): a warning bar on every screen, the bridge decision, standing orders ---------- */
+function hazLeft(h) { const m = Math.max(0, h.at - S.t); return m >= 60 ? 'about ' + Math.round(m / 60) + ' h' : Math.max(1, Math.round(m)) + ' min'; }
+function setPaused(v) { UI.paused = v; document.querySelectorAll('[data-speed]').forEach(x => { const xv = +x.dataset.speed; x.setAttribute('aria-pressed', String(xv === 0 ? UI.paused : !UI.paused && UI.speed === xv)); }); }
+function hazardWatch() {
+  const el = $('#hazbar'); if (!el) return; const h = S.hazard;
+  if (!h) { if (el.innerHTML) el.innerHTML = ''; UI.hazKey = ''; return; }
+  const K = SIM.evKind(h.kind), chosen = Object.keys(h.picks || {}).length, key = h.uid + '|' + hazLeft(h) + '|' + chosen;
+  if (h.uid !== UI.hazSeen) { UI.hazSeen = h.uid; if (UI.settings.pauseWarn !== false && !UI.paused && !S.offlineRun) { setPaused(true); toast('Sensors: ' + K.label.toLowerCase() + ' ahead. Paused so you can decide.'); } announce('Warning: ' + K.label + ' in ' + hazLeft(h) + '.'); }
+  if (key === UI.hazKey) return; UI.hazKey = key;
+  el.innerHTML = `<div class="hazbar" role="status"><span class="hzicon" aria-hidden="true">⚠ ${K.icon}</span><span style="flex:1;min-width:0"><strong>${esc(K.label)}</strong> in ${hazLeft(h)}${K.base.hits ? (h.faceKnown ? ' · from the ' + esc(faceName(h.face)) : ' · side unknown') : ''}. <span class="muted">${chosen ? 'Your orders are set.' : 'Standing orders will answer.'}</span></span><button class="btn small primary" id="hazgo">Decide</button></div>`;
+  $('#hazgo').onclick = openHazard;
+}
+function faceName(f) { const x = D.events.faces.find(q => q.id === f); return x ? x.shape + ' ' + x.label : f; }
+function stepHTML(kindId, st, cur, attr) {
+  return `<fieldset class="hzstep"><legend>${esc(st.label)}</legend><div class="optlist" role="radiogroup" aria-label="${esc(st.label)}">${SIM.stepOptions(kindId, st.id).map(o => `<button role="radio" aria-checked="${o.id === cur}" ${attr}="${st.id}:${o.id}"><strong>${esc(o.label)}</strong>${o.id === st.default ? ' <span class="muted">· default</span>' : ''}<br><span class="muted" style="font-size:.85rem">${esc(o.note || '')}${o.evade ? ' Odds of getting away: ' + Math.round(SIM.evadeOdds(false) * 100) + '%.' : ''}</span></button>`).join('')}</div></fieldset>`;
+}
+function openHazard() {
+  const h = S.hazard; if (!h) return; const K = SIM.evKind(h.kind), st = SIM.shipStats().val;
+  openSheet(`<h2>${K.icon} ${esc(K.label)}</h2>
+    <p>Arrives in <strong>${hazLeft(h)}</strong>${K.base.hits ? (h.faceKnown ? ', hitting our <strong>' + esc(faceName(h.face)) + '</strong>' : '. Our sensors can’t tell which side will be hit (better sensors would)') : ''}. Nothing is timed: take as long as you like${UI.paused ? ' (the game is paused)' : ''}.</p>
+    ${K.base.hits ? `<p class="muted" style="font-size:.85rem">Armor ${st.armor} · shields ${st.shields} · defense ${st.defense}. Hits land on the rooms nearest that side: ${esc([...new Set(SIM.exposedRooms(h.face).map(r => D.rooms.find(x => x.id === r.type).label.toLowerCase()))].join(', ') || 'none')}.</p>` : ''}
+    ${K.base.fight ? `<p class="muted" style="font-size:.85rem">Their strength: roughly ${Math.round(h.str)}. Ours: ${Math.round(st.defense + st.armor * 0.5)} (guns, drones and half our armor).</p>` : ''}
+    ${K.steps.map(x => stepHTML(K.id, x, SIM.hazardPick(h, x), 'data-hz')).join('')}
+    <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px"><button class="btn" id="hzstand">Make these my standing orders for ${esc(K.label.toLowerCase())}</button><button class="btn primary" id="hzdone">Done${UI.paused ? ' · resume' : ''}</button></div>`, sh => {
+    sh.querySelectorAll('[data-hz]').forEach(b => b.onclick = () => { const [a, o] = b.dataset.hz.split(':'); const e = SIM.pickHazard(a, o); if (e) return toast(e); AUDIO.play('click'); b.parentElement.querySelectorAll('[role=radio]').forEach(x => x.setAttribute('aria-checked', String(x === b))); UI.hazKey = ''; });
+    $('#hzstand').onclick = () => { for (const x of K.steps) SIM.setStanding(K.id, x.id, SIM.hazardPick(S.hazard || h, x)); toast('Standing orders saved for ' + K.label.toLowerCase() + '.'); };
+    $('#hzdone').onclick = () => { closeSheet(); setPaused(false); };
+  });
+}
+function standingHTML() {
+  if (!D.events) return '';
+  const hist = (S.hazLog || []).slice(-5).reverse();
+  return `<section class="card"><details id="standbox"><summary><strong>Standing orders</strong> <span class="muted">· what the crew does when you don't decide</span></summary>
+   <p class="muted" style="font-size:.85rem">When sensors warn of a hazard you can decide on the bridge. If you don't, or you're away, these orders answer. ${S.cfg.switches.events === false ? '<strong>Events are switched off.</strong>' : ''}</p>
+   ${D.events.kinds.map(K => `<h4 style="margin:10px 0 2px">${K.icon} ${esc(K.label)}</h4>${K.steps.map(x => `<label class="field"><span>${esc(x.label)}</span><select data-stand="${K.id}:${x.id}">${SIM.stepOptions(K.id, x.id).map(o => `<option value="${o.id}"${SIM.standingOf(K.id, x.id) === o.id ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select></label>`).join('')}`).join('')}
+   ${hist.length ? `<h4 style="margin:12px 0 2px">Recent</h4>${hist.map(x => { const K = SIM.evKind(x.kind); return `<p style="margin:4px 0;font-size:.9rem"><span class="${x.outcome === 'good' ? 'ok' : 'bad'}">${x.outcome === 'good' ? '●' : '▲'}</span> Day ${Math.floor(x.t / SIM.DAY) + 1} · ${K.icon} ${esc(K.label)}${x.auto ? ' <span class="muted">(standing orders)</span>' : ''}: ${linkNames(esc(x.lines.join(' ')))}</p>`; }).join('')}` : ''}
+  </details></section>`;
+}
+function wireStanding(m) { m.querySelectorAll('[data-stand]').forEach(sel => sel.onchange = () => { const [k, st] = sel.dataset.stand.split(':'); SIM.setStanding(k, st, sel.value); toast('Standing order changed.'); }); }
 function tick() {
   if (!S || !S.captain || !$('#top')) return;
   const sheetPause = UI.sheet && UI.settings.pauseMenus;
@@ -1572,7 +1615,7 @@ function tick() {
     SIM.advance(Math.round(perReal * 0.25 * UI.speed));
   }
   const d = Math.floor(S.t / SIM.DAY);
-  updateTop(); followText();
+  updateTop(); followText(); hazardWatch();
   if (S.log.length !== UI.lastLogLen) { UI.lastLogLen = S.log.length; renderCam(); if (!UI.sheet && (UI.tab === 'log' || UI.tab === 'missions')) renderMain(); }
   if (d !== UI.lastDay) { UI.lastDay = d; if (!UI.sheet && UI.tab !== 'menu' && !(document.activeElement && /SELECT|INPUT/.test(document.activeElement.tagName))) renderMain(); save(); }
 }

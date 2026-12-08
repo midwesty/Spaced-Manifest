@@ -16,6 +16,17 @@
 
 
 
+## v0.36.0 — events and hazards (Dec 8, 2026)
+- **Sensors warn of hazards ahead** with a red bar on every screen showing what's coming and how long until it arrives. The game pauses so you can decide (Menu → Settings to turn that off). Nothing is timed.
+- **Six kinds** (data/events.json): meteor showers, solar flares, ion clouds, distress calls, derelicts and raiders. Where you are matters: flares only in orbit (worse at hot or unstable stars), ion clouds only in transit, and raiders are likelier near Poignant space.
+- **The bridge decision:** one to three choices per hazard. Brace, hold or evade. Angle shields to one side. Shelter or keep working. Go around or straight through. Answer or ignore. Strip a wreck or leave it. Pay, run or fight. Distress calls and wrecks let the captain lead the team (better odds; the captain can get hurt).
+- **Standing orders** (Menu → Standing orders) answer whenever you don't, including while you're away. The hazard panel can save your choices as standing orders. The same card lists recent hazards.
+- **Damage:** hits land on the rooms nearest the side that's hit. Armor and shields cut the damage. People in a hit room can be hurt (bracing mostly prevents it). A room knocked to 0 vents and seals itself off; very rarely someone inside is lost to space. Flares give magnetic exposure; flares and ion clouds can burn out systems.
+- **Guaranteed early meteor shower** around day 4 (nothing random comes before it). **First raid** around day 24: Poignant raiders.
+- Rescued survivors join the crew if there are bunks.
+- Switch: Menu → admin → switches → events.
+- Tests: sim section 40 (warning, choices, standing orders, salvage, raiders, breaches, 90 days with everything on, the switch). The browser test covers the bar, pause, decision, standing orders and the menu.
+
 ## v0.35.2 — fix: blank star map on iPhone (Dec 8, 2026)
 - iPhone Safari only allows a few 3D views at once and quietly takes the graphics away from older ones. Closed 3D views (the helm viewport, the opening scene) weren't handing theirs back, so after a while the star map was left with none and drew nothing.
 - Every 3D view now returns its graphics when closed. Any view that loses them (star map, hull, decks) rebuilds itself on the next screen update, and straight away if it's on screen.

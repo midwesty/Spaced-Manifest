@@ -151,6 +151,16 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap names in the log, debriefs, reports and CAM's bar.
 - [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
 
+## Events and hazards (v0.36)
+- [ ] Around day 4 a meteor shower is announced: a red bar appears, the game pauses, Decide opens the choices.
+- [ ] Pick brace / evade and angle shields. Done resumes. When it hits, the log says which rooms took damage.
+- [ ] Do nothing on the next one: standing orders answer (log and Menu → Standing orders → Recent say so).
+- [ ] Menu → Standing orders: change an order and check the next event of that kind uses it.
+- [ ] Try a derelict with the captain leading; try a distress call (survivors may join if there are bunks).
+- [ ] Around day 24: Poignant raiders. Try paying, running and fighting (fighting with no guns should go badly).
+- [ ] Menu → Settings: "Pause when sensors warn" off: the game keeps running and standing orders answer if you don't.
+- [ ] Admin switches: events off stops them.
+
 ## Fixes (v0.35.2)
 - [ ] Star map: Cluster, System and Follow all draw on the iPhone, even after visiting the helm viewport and other 3D views a few times.
 - [ ] Crew "!" (a case waiting): tapping Crew opens Authority with the case.

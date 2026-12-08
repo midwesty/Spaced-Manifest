@@ -8,10 +8,11 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'),
   };
 }
-function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); return s; }
+function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
+let EVENTS_ON = false;
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
 
@@ -1104,6 +1105,42 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.sendAmbassador(L.id) === '' && L.state === 'ambassador' && PP.lumari.ambassador === L.id, 'a Lumari goes home as our envoy');
   SIM.S.map.here = SIM.S.map.systems.find(x => x.id !== sys.id && !x.planets.some(p => p.id === wid)).id;
   ok(SIM.canDeal('lumari', 'trade') === '', 'and we can deal with them from anywhere');
+}
+// ---- 40. v0.36: events and hazards ----
+{
+  EVENTS_ON = true;
+  const SIM = freshSim(); SIM.newGame(43); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  for (const p of SIM.sleepers().slice(0, 3)) { SIM.S.people[p.id].state = 'active'; SIM.S.people[p.id].reviveLeft = 0; }
+  SIM.S.res.food = 500; SIM.S.res.water = 900;
+  for (let i = 0; i < 6 && !SIM.S.hazard; i++) SIM.advance(SIM.DAY);
+  const h = SIM.S.hazard; ok(h && h.kind === 'meteor_shower' && h.at > SIM.S.t, 'a meteor shower is guaranteed early, with warning');
+  ok(SIM.stepOptions('meteor_shower', 'shields').length === 7, 'shields can spread or angle to any of six sides');
+  ok(SIM.pickHazard('approach', 'brace') === '' && SIM.pickHazard('approach', 'nope') !== '', 'the captain picks a response on the bridge');
+  ok(SIM.setStanding('derelict', 'salvage', 'leave') === '' && SIM.standingOf('derelict', 'salvage') === 'leave', 'standing orders can be set per kind');
+  ok(SIM.exposedRooms(h.face).length > 0, 'some rooms face the side that will be hit');
+  const before = SIM.S.rooms.reduce((a, r) => a + r.cond, 0); SIM.advance(h.at - SIM.S.t + 10);
+  ok(!SIM.S.hazard && SIM.S.hazLog.length === 1 && SIM.S.hazLog[0].picks.approach === 'brace', 'it arrives and resolves with our choice');
+  ok(SIM.S.rooms.reduce((a, r) => a + r.cond, 0) <= before, 'outer rooms take the damage (' + SIM.S.hazLog[0].lines.join(' ') + ')');
+  // unattended: standing orders answer
+  SIM.spawnHazard('derelict', 1); const m0 = SIM.S.res.metals; SIM.advance(90);
+  ok(SIM.S.hazLog.length === 2 && SIM.S.hazLog[1].auto && SIM.S.hazLog[1].picks.salvage === 'leave' && SIM.S.res.metals >= m0 - 1, 'with nobody deciding, standing orders do');
+  SIM.setStanding('derelict', 'salvage', 'strip'); SIM.spawnHazard('derelict', 1); SIM.advance(90);
+  ok(SIM.S.res.metals > m0, 'stripping a wreck brings salvage');
+  // raiders: a weak ship that stands and fights loses supplies
+  SIM.spawnHazard('raiders', 1); SIM.S.hazard.str = 999; SIM.pickHazard('posture', 'fight'); const f0 = SIM.S.res.food; SIM.advance(90);
+  ok(SIM.S.res.food < f0 && /too strong/.test(SIM.S.hazLog[SIM.S.hazLog.length - 1].lines.join(' ')), 'raiders too strong for us board and take supplies');
+  SIM.spawnHazard('raiders', 1); SIM.pickHazard('posture', 'pay'); const r0 = SIM.S.res.metals; SIM.advance(90);
+  ok(SIM.S.res.metals === r0 - 15, 'paying them off costs supplies and nothing else');
+  // a breach seals one room only
+  const tgt = SIM.exposedRooms('e')[0]; tgt.cond = 5; SIM.spawnHazard('meteor_shower', 1); SIM.S.hazard.face = 'e'; SIM.pickHazard('approach', 'hold'); SIM.advance(90);
+  ok(SIM.S.rooms.filter(r => r.cond > 0).length >= SIM.S.rooms.length - 3, 'breaches stay in the rooms that were hit');
+  // a long stretch with everything on: events keep coming, nothing breaks
+  { const n0 = SIM.S.hazLog.length; SIM.S.res.food = 2000; SIM.S.res.water = 3000; SIM.S.res.fuel = 200; for (let i = 0; i < 90; i++) { SIM.advance(SIM.DAY); if (SIM.S.res.food < 500) SIM.S.res.food = 2000; }
+    ok(SIM.S.hazLog.length > n0 + 3 && SIM.S.rooms.every(r => Number.isFinite(r.cond)) && Object.values(SIM.S.res).every(Number.isFinite), 'over 90 days events keep coming and nothing breaks (' + (SIM.S.hazLog.length - n0) + ': ' + [...new Set(SIM.S.hazLog.map(x => x.kind))].join(', ') + ')'); }
+  // the switch
+  SIM.S.cfg.switches.events = false; SIM.S.hazNext = 0; for (let i = 0; i < 10; i++) SIM.advance(SIM.DAY);
+  ok(!SIM.S.hazard, 'switching events off stops them');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

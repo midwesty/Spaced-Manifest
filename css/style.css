@@ -211,3 +211,8 @@ ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: 4px
 .drole-crew { border-color: #4fc2b2; color: #8fe0d4; } .drole-spec { border-color: #f0b44c; color: #f0c77c; } .drole-post { border-color: #b48cf0; color: #cdb4f5; } .drole-any { color: var(--muted); }
 .meter { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: .85rem; } .meter .bar { flex: 1; }
 .feed { list-style: none; padding: 0; margin: 0; } .feed li { padding: 6px 8px; border-left: 3px solid var(--line); margin: 4px 0; font-size: .9rem; } .feed li.f-good { border-left-color: #4fae6a; } .feed li.f-bad { border-left-color: #d9762a; } .feed li.f-event { border-left-color: #4fa8d8; }
+/* v0.36 hazards */
+.hazbar { display: flex; gap: 8px; align-items: center; background: #2a1410; border-bottom: 2px solid #c8402a; padding: 6px 10px; font-size: .92rem; }
+.hazbar .hzicon { color: #f0a63a; font-weight: 700; flex: none; }
+.hzstep { border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 8px 8px; margin: 8px 0; }
+.hzstep legend { font-weight: 700; padding: 0 4px; }
