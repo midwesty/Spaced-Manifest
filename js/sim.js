@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.30.0';
+const VERSION = '0.30.1';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -1707,8 +1707,14 @@ const corridorLive = (x, y, d) => !!(LIVE[d || 0] && LIVE[d || 0].has(gi(x, y)))
 const MISSION_DEFS = {};
 function loadMissionRules() { for (const k in MISSION_DEFS) delete MISSION_DEFS[k]; for (const k in D.mrules) if (D.mission[k] && D.mrules[k] && typeof D.mrules[k] === 'object' && !Array.isArray(D.mrules[k])) MISSION_DEFS[k] = Object.assign({ show: true }, D.mrules[k]); }
 /* Everything a mission of this type could aim at here and now. */
+function targetBusy(id) { return S.missions.some(m => !m.done && m.prep && m.prep.target === id); }   // a team is already out on it
 function missionTargets(type) {
   const md = MISSION_DEFS[type]; if (!md || !S.map || S.map.trip) return [];
+  if (md.target === 'lead' || md.target === 'people' || md.target === 'species') return missionTargets0(type).filter(t => !targetBusy(t.id));
+  return missionTargets0(type);
+}
+function missionTargets0(type) {
+  const md = MISSION_DEFS[type];
   const sy = here();
   if (md.target === 'system') return [{ id: sy.id, label: sy.name }];
   if (md.target === 'species') return sy.planets.flatMap(p => p.scan >= 2 ? faunaOf(p) : []).filter(sp => sp.known >= (md.seenMin || 1) && sp.pop > 0).map(sp => ({ id: sp.id, label: sp.name + ' on ' + planetById(sp.planet).name }));
@@ -1772,6 +1778,7 @@ function canLaunch(type, team, prep) {
   if (S.map && S.map.trip) return 'The ship is between stars. Missions wait until it arrives.';
   if (md.craft ? !S.fleet.some(c => craftReady(c) === '') : !hasRoom(md.needs)) return md.craft ? 'Needs a craft that is docked and ready. Build one in Ship → Fleet.' : 'Needs a ' + D.room[md.needs].label + '.';
   const tg = missionTargets(type); if (!tg.length) return 'Nothing here for this kind of mission right now.';
+  if (md.target !== 'system' && prep && prep.target && targetBusy(prep.target) && !md.repeat) return 'A team is already out on that.';
   if (md.target !== 'system' && !(prep && tg.some(t => t.id === prep.target))) return md.target === 'lead' ? 'Pick a lead.' : md.target === 'species' ? 'Pick a species.' : md.target === 'people' ? 'Pick who to meet.' : 'Pick a world.';
   if (md.contact) { const ap = D.pp.contact.approaches[(prep && prep.approach) || 'careful']; if (!ap) return 'Pick an approach.'; if (ap.cost) { const w = afford(ap.cost); if (w) return 'Gifts: ' + w.toLowerCase(); } }
   if (md.capture && holdFree() < 1) return 'No room to hold live specimens. Build a xenobiology lab (each holds ' + D.fauna.study.holdPerLab + ').';
@@ -2234,7 +2241,7 @@ const api = {
   VERSION, DAY, DECKS, setData, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
-  geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
+  targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
   get S() { return S; }, get D() { return D; }, on: f => listeners.push(f), rand: () => rand(),
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SIM = api;

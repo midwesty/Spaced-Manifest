@@ -16,6 +16,10 @@
 
 
 
+## v0.30.1 — mission fixes from Mat's testing (Dec 8, 2026)
+- No duplicate missions: a lead, species or people with a team already out on it isn't offered again, and launching twice on one target is refused. The Leads list says "A team is out on it".
+- The team list shows every role each person could take on this mission, before you pick anyone: pilot (craft missions), lead, and the mission's specialist, each with ▲ ● ▼ and a number.
+
 ## v0.30.0 — the lab rework (Dec 8, 2026)
 - **Each xenobiology lab runs its own study,** picked on the Lab board (Crew → Animals → Labs) or from the Codex. Two labs can study two species at once, or both work on one.
 - **Animals are held per lab.** A capture fills the labs with the most room first. Each lab shows its own count and capacity.

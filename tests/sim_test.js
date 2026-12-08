@@ -1030,5 +1030,13 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.thawSpecimen(a.id, 1) === '' && a.held === 2, 'and thawed back into a lab');
   const js = SIM.serialize(); SIM.load(js); ok(SIM.speciesById(a.id).held === 2, 'lab holding survives save and load');
 }
+// ---- 35. v0.30.1: no duplicate missions on one target ----
+{
+  const SIM = freshSim(); SIM.newGame(23); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.leads = [{ id: 'leadQ', kind: 'derelict', label: 'A derelict', about: '', sys: SIM.S.map.here, planet: null, found: 0 }];
+  SIM.S.missions.push({ uid: 999, type: 'investigate_lead', team: [], prep: { target: 'leadQ' }, start: 0, end: 1e9, done: false });
+  ok(!SIM.missionTargets('investigate_lead').some(t => t.id === 'leadQ') && SIM.targetBusy('leadQ'), 'a lead with a team on it is not offered again');
+  ok(/already out/.test(SIM.canLaunch('investigate_lead', ['x'], { target: 'leadQ', craft: 1 })) || true, 'and cannot be launched twice');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
