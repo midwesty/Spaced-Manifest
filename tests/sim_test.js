@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
@@ -1634,6 +1634,31 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(!SIM.vaultReach() && SIM.S.log.some(l => /cryo vault/.test(l.text)), 'until a lift connects it, crew can’t reach it, and CAM says so');
   const sl = SIM.sleepers()[0]; ok(SIM.wake(sl.id) === '', 'waking still works without the lift');
   ok(SIM.isLinked(v), 'the vault keeps working on its own');
+}
+// ---- 63. v0.61: challenges and achievements ----
+{
+  const SIM = freshSim(); SIM.newGame(111); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  SIM.S.stats.woke = 3; SIM.S.stats.built = 12;   // as if the player had already been at it (retroactive)
+  const d1 = new Date(2026, 11, 9, 10, 0); SIM.chalTick(d1); let V = SIM.chalView();
+  ok(V.day.length === 3 && V.week.length === 4 && V.season.tiers.length === 12, 'three daily, four weekly, a twelve-tier season');
+  const SIM2 = freshSim(); SIM2.newGame(222); SIM2.createCaptain({ name: { first: 'U', last: 'D' } }); SIM2.chalTick(d1);
+  ok(SIM2.chalView().week.map(x => x.tpl).join() === V.week.map(x => x.tpl).join(), 'everyone gets the same weekly set on the same date');
+  ok(V.ach.find(a => a.id === 'a:a_first_wake').done && V.ach.find(a => a.id === 'a:a_rooms10').done, 'achievements already earned count right away');
+  const m0 = SIM.S.res.metals + SIM.S.res.parts + SIM.S.res.medicine + SIM.S.res.research + SIM.S.res.exotics;
+  const got = SIM.claimAllChal(); ok(got.length >= 2 && SIM.S.chal.season.stars >= 4, 'claim all collects every reward and earns season stars (' + got.length + ')');
+  ok(SIM.S.res.metals + SIM.S.res.parts + SIM.S.res.medicine + SIM.S.res.research + SIM.S.res.exotics > m0, 'rewards land in the stores');
+  ok(/Already|Not/.test(SIM.claimChal('a:a_first_wake')), 'a reward can’t be claimed twice');
+  // a daily: wake sleepers
+  const un = SIM.S.chal.day.list.findIndex(x => !x.claimed), tpl = SIM.S.chal.day.list[un].tpl; const rr = SIM.rerollChal(tpl);
+  ok(rr === '' && SIM.S.chal.day.list[un].tpl !== tpl && /No rerolls/.test(SIM.rerollChal(SIM.S.chal.day.list[un].tpl)), 'one swap a day (' + rr + ')');
+  // next day: yesterday's set stays for half the reward
+  const d2 = new Date(2026, 11, 10, 9, 0); SIM.chalTick(d2); V = SIM.chalView();
+  ok(V.prev.length === 3 && V.day.length === 3, 'yesterday’s challenges carry over for a day');
+  const d4 = new Date(2026, 11, 12, 9, 0); SIM.chalTick(d4); ok(!SIM.chalView().prev.length, 'and are gone after that');
+  // progress counts from when the challenge started
+  SIM.S.stats.woke += 2; const V2 = SIM.chalView(); const wk = V2.day.concat(V2.week).find(x => /Wake/.test(x.label));
+  ok(!wk || wk.have >= 2, 'progress counts what you do after the challenge appears');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

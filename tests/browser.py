@@ -414,6 +414,11 @@ def steps(pg, name):
     # v0.56: credits
     pg.click('[data-tab="crew"]'); pg.click('[data-csub="economy"]'); pg.wait_for_selector('#ecouncil')
     pg.locator('#main').screenshot(path=f'{SHOTS}/{name}_10_credits.png')
+    # v0.61: challenges
+    pg.click('[data-tab="log"]'); pg.click('[data-lseg="chal"]'); pg.wait_for_timeout(200)
+    if pg.locator('.crow').count() < 10: errors.append(f'{name}: challenges page is missing rows')
+    pg.wait_for_timeout(300); pg.screenshot(path=f'{SHOTS}/{name}_12_challenges.png', full_page=True)
+    if pg.locator('#claimall').count(): pg.click('#claimall'); pg.wait_for_timeout(200)
     # v0.55: production page
     pg.click('[data-tab="log"]'); pg.click('[data-lseg="prod"]'); pg.wait_for_timeout(150)
     if pg.locator('[data-pres]').count() == 9:

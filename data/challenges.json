@@ -1,0 +1,594 @@
+{
+  "_note": "v0.61 challenges and achievements. Daily and weekly sets are picked from the date, so everyone gets the same ones. Progress counts what you do that real day or week. Rewards scale with how many people are awake. Edit freely: ids never change, labels and numbers can.",
+  "on": true,
+  "daily": {
+    "count": 3,
+    "rerolls": 1,
+    "graceShare": 0.5,
+    "stars": 1
+  },
+  "weekly": {
+    "count": 4,
+    "stars": 3
+  },
+  "season": {
+    "days": 28,
+    "epoch": "2026-12-07",
+    "starsPerTier": 4,
+    "tiers": 12,
+    "special": {
+      "4": "embryos",
+      "8": "lead",
+      "12": "recruit"
+    }
+  },
+  "achievementStars": 2,
+  "rewards": {
+    "_note": "amount = base + perAwake x people awake. 'kind' is a resource, or a special: embryos, lead, recruit, festival, trust, credits.",
+    "daily": [
+      {
+        "kind": "metals",
+        "base": 25,
+        "perAwake": 2
+      },
+      {
+        "kind": "parts",
+        "base": 10,
+        "perAwake": 1
+      },
+      {
+        "kind": "food",
+        "base": 15,
+        "perAwake": 1.5
+      },
+      {
+        "kind": "water",
+        "base": 20,
+        "perAwake": 2
+      },
+      {
+        "kind": "fuel",
+        "base": 8,
+        "perAwake": 0.5
+      },
+      {
+        "kind": "medicine",
+        "base": 4,
+        "perAwake": 0.3
+      },
+      {
+        "kind": "research",
+        "base": 10,
+        "perAwake": 0.8
+      }
+    ],
+    "weekly": [
+      {
+        "kind": "metals",
+        "base": 150,
+        "perAwake": 10
+      },
+      {
+        "kind": "parts",
+        "base": 60,
+        "perAwake": 5
+      },
+      {
+        "kind": "food",
+        "base": 90,
+        "perAwake": 9
+      },
+      {
+        "kind": "fuel",
+        "base": 50,
+        "perAwake": 3
+      },
+      {
+        "kind": "medicine",
+        "base": 25,
+        "perAwake": 2
+      },
+      {
+        "kind": "exotics",
+        "base": 2,
+        "perAwake": 0.1
+      },
+      {
+        "kind": "credits",
+        "base": 300,
+        "perAwake": 15
+      }
+    ],
+    "season": [
+      {
+        "kind": "metals",
+        "base": 200,
+        "perAwake": 12
+      },
+      {
+        "kind": "parts",
+        "base": 80,
+        "perAwake": 6
+      },
+      {
+        "kind": "exotics",
+        "base": 3,
+        "perAwake": 0.15
+      },
+      {
+        "kind": "festival",
+        "base": 1,
+        "perAwake": 0
+      },
+      {
+        "kind": "credits",
+        "base": 400,
+        "perAwake": 20
+      },
+      {
+        "kind": "trust",
+        "base": 5,
+        "perAwake": 0
+      }
+    ],
+    "achievement": [
+      {
+        "kind": "metals",
+        "base": 80,
+        "perAwake": 4
+      },
+      {
+        "kind": "parts",
+        "base": 30,
+        "perAwake": 2
+      },
+      {
+        "kind": "medicine",
+        "base": 10,
+        "perAwake": 0.5
+      },
+      {
+        "kind": "exotics",
+        "base": 1,
+        "perAwake": 0.05
+      },
+      {
+        "kind": "research",
+        "base": 40,
+        "perAwake": 2
+      }
+    ]
+  },
+  "dailyPool": [
+    {
+      "id": "d_missions",
+      "label": "Complete {n} missions",
+      "metric": "missions_ok",
+      "n": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "d_mining",
+      "label": "Bring back a mining run",
+      "metric": "mission:mining_run",
+      "n": [
+        1,
+        1
+      ],
+      "needs": "mission:mining_run"
+    },
+    {
+      "id": "d_scan",
+      "label": "Finish {n} orbital scans",
+      "metric": "mission:orbital_scan",
+      "n": [
+        1,
+        2
+      ],
+      "needs": "mission:orbital_scan"
+    },
+    {
+      "id": "d_research",
+      "label": "Earn {n} research",
+      "metric": "made:research",
+      "n": [
+        20,
+        40
+      ],
+      "scale": 0.5,
+      "needs": "room:lab"
+    },
+    {
+      "id": "d_parts",
+      "label": "Make {n} parts",
+      "metric": "made:parts",
+      "n": [
+        15,
+        30
+      ],
+      "needs": "room:fabricator"
+    },
+    {
+      "id": "d_food",
+      "label": "Grow {n} food",
+      "metric": "made:food",
+      "n": [
+        30,
+        60
+      ],
+      "scale": 1
+    },
+    {
+      "id": "d_wake",
+      "label": "Wake {n} sleepers",
+      "metric": "woke",
+      "n": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "d_build",
+      "label": "Finish building {n} rooms",
+      "metric": "built",
+      "n": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "d_lang",
+      "label": "Learn {n}% more of an alien language",
+      "metric": "lang",
+      "n": [
+        3,
+        6
+      ],
+      "needs": "peoples"
+    },
+    {
+      "id": "d_hearing",
+      "label": "Hold a hearing",
+      "metric": "hearings",
+      "n": [
+        1,
+        1
+      ],
+      "needs": "cases"
+    },
+    {
+      "id": "d_trade",
+      "label": "Spend {n} credits at crew businesses",
+      "metric": "bizSales",
+      "n": [
+        20,
+        40
+      ],
+      "needs": "biz"
+    },
+    {
+      "id": "d_colony",
+      "label": "Send supplies to a colony",
+      "metric": "colonySupply",
+      "n": [
+        1,
+        1
+      ],
+      "needs": "colony"
+    },
+    {
+      "id": "d_herd",
+      "label": "Grow your herds by {n}",
+      "metric": "herdBirths",
+      "n": [
+        2,
+        4
+      ],
+      "needs": "herds"
+    },
+    {
+      "id": "d_repair",
+      "label": "Get every room above 70% condition",
+      "metric": "allRepaired",
+      "n": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "d_morale",
+      "label": "Get the crew's average morale to {n}",
+      "metric": "avgMorale",
+      "n": [
+        60,
+        70
+      ],
+      "absolute": true
+    }
+  ],
+  "weeklyPool": [
+    {
+      "id": "w_travel",
+      "label": "Visit a new star system",
+      "metric": "visited",
+      "n": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "w_build",
+      "label": "Finish building {n} rooms",
+      "metric": "built",
+      "n": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "w_missions",
+      "label": "Complete {n} missions",
+      "metric": "missions_ok",
+      "n": [
+        8,
+        12
+      ]
+    },
+    {
+      "id": "w_wake",
+      "label": "Wake {n} sleepers",
+      "metric": "woke",
+      "n": [
+        4,
+        6
+      ]
+    },
+    {
+      "id": "w_research",
+      "label": "Earn {n} research",
+      "metric": "made:research",
+      "n": [
+        120,
+        200
+      ],
+      "needs": "room:lab"
+    },
+    {
+      "id": "w_colony",
+      "label": "Grow your colonies by {n} people",
+      "metric": "colonists",
+      "n": [
+        3,
+        5
+      ],
+      "needs": "colony"
+    },
+    {
+      "id": "w_found",
+      "label": "Found a colony",
+      "metric": "colonies",
+      "n": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "w_run",
+      "label": "Complete a supply run",
+      "metric": "runsDone",
+      "n": [
+        1,
+        2
+      ],
+      "needs": "jump"
+    },
+    {
+      "id": "w_lang",
+      "label": "Learn {n}% more of an alien language",
+      "metric": "lang",
+      "n": [
+        15,
+        25
+      ],
+      "needs": "peoples"
+    },
+    {
+      "id": "w_craft",
+      "label": "Build a new craft",
+      "metric": "crafts",
+      "n": [
+        1,
+        1
+      ],
+      "needs": "room:hangar"
+    },
+    {
+      "id": "w_births",
+      "label": "Welcome a baby aboard or at a colony",
+      "metric": "births",
+      "n": [
+        1,
+        1
+      ]
+    }
+  ],
+  "achievements": [
+    {
+      "id": "a_first_wake",
+      "label": "Good morning",
+      "about": "Wake your first sleeper.",
+      "metric": "woke",
+      "n": 1
+    },
+    {
+      "id": "a_ten_awake",
+      "label": "A crew",
+      "about": "Have 10 people awake at once.",
+      "metric": "awakeMax",
+      "n": 10
+    },
+    {
+      "id": "a_fifty_awake",
+      "label": "A village",
+      "about": "Have 50 people awake at once.",
+      "metric": "awakeMax",
+      "n": 50
+    },
+    {
+      "id": "a_hundred_awake",
+      "label": "A town",
+      "about": "Have 100 people awake at once.",
+      "metric": "awakeMax",
+      "n": 100
+    },
+    {
+      "id": "a_rooms10",
+      "label": "Shipwright",
+      "about": "Build 10 rooms.",
+      "metric": "built",
+      "n": 10
+    },
+    {
+      "id": "a_rooms40",
+      "label": "Master builder",
+      "about": "Build 40 rooms.",
+      "metric": "built",
+      "n": 40
+    },
+    {
+      "id": "a_missions10",
+      "label": "Away team",
+      "about": "Complete 10 missions.",
+      "metric": "missions_ok",
+      "n": 10
+    },
+    {
+      "id": "a_missions100",
+      "label": "Old hands",
+      "about": "Complete 100 missions.",
+      "metric": "missions_ok",
+      "n": 100
+    },
+    {
+      "id": "a_system2",
+      "label": "Beyond the first star",
+      "about": "Visit a second star system.",
+      "metric": "visited",
+      "n": 2
+    },
+    {
+      "id": "a_system10",
+      "label": "Wanderers",
+      "about": "Visit 10 star systems.",
+      "metric": "visited",
+      "n": 10
+    },
+    {
+      "id": "a_colony",
+      "label": "A new home",
+      "about": "Found your first colony.",
+      "metric": "colonies",
+      "n": 1
+    },
+    {
+      "id": "a_colonists50",
+      "label": "Settlers",
+      "about": "Have 50 people living in colonies.",
+      "metric": "colonists",
+      "n": 50
+    },
+    {
+      "id": "a_born",
+      "label": "First of a new generation",
+      "about": "A child is born.",
+      "metric": "births",
+      "n": 1
+    },
+    {
+      "id": "a_clone",
+      "label": "Again",
+      "about": "Grow a clone of a person.",
+      "metric": "clones",
+      "n": 1
+    },
+    {
+      "id": "a_alien",
+      "label": "Not alone",
+      "about": "Welcome someone from another people aboard.",
+      "metric": "aliens",
+      "n": 1
+    },
+    {
+      "id": "a_language",
+      "label": "We understand each other",
+      "about": "Fully learn an alien language.",
+      "metric": "langMax",
+      "n": 100
+    },
+    {
+      "id": "a_herd",
+      "label": "Ark",
+      "about": "Raise a herd of 10 animals.",
+      "metric": "herdMax",
+      "n": 10
+    },
+    {
+      "id": "a_craft",
+      "label": "Our own little ship",
+      "about": "Build your first craft.",
+      "metric": "crafts",
+      "n": 1
+    },
+    {
+      "id": "a_run",
+      "label": "Long haul",
+      "about": "Complete a supply run to another system.",
+      "metric": "runsDone",
+      "n": 1
+    },
+    {
+      "id": "a_research1000",
+      "label": "Scholars",
+      "about": "Earn 1,000 research over the voyage.",
+      "metric": "made:research",
+      "n": 1000
+    },
+    {
+      "id": "a_wedding",
+      "label": "Here comes the bride",
+      "about": "Hold a wedding.",
+      "metric": "weddings",
+      "n": 1
+    },
+    {
+      "id": "a_business",
+      "label": "Open for business",
+      "about": "A crew business opens.",
+      "metric": "businesses",
+      "n": 1
+    },
+    {
+      "id": "a_hearing",
+      "label": "Order in the court",
+      "about": "Hold a hearing.",
+      "metric": "hearings",
+      "n": 1
+    },
+    {
+      "id": "a_day100",
+      "label": "Hundred days",
+      "about": "Reach day 100 of the voyage.",
+      "metric": "day",
+      "n": 100
+    },
+    {
+      "id": "a_day365",
+      "label": "A year out",
+      "about": "Reach day 365 of the voyage.",
+      "metric": "day",
+      "n": 365
+    }
+  ]
+}

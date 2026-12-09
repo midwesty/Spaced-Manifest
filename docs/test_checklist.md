@@ -234,6 +234,13 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Ship → Overlay → Exposure: outer rooms are amber or red and say which sides; inner rooms are green.
 - [ ] After a meteor shower, with someone on Repair rounds, the worst room mends first; a breached room logs when it's back.
 
+## Challenges (v0.61)
+- [ ] Log → Challenges: your earned achievements are claimable right away; Claim all works.
+- [ ] Do a daily (for example wake a sleeper); the bar fills; claim it.
+- [ ] Swap one daily. Come back tomorrow: yesterday's unclaimed set is there at half reward.
+- [ ] Compare with your partner: same dailies and weeklies (unless one ship can't do a goal yet).
+- [ ] Are the rewards too small or too big for early game?
+
 ## Cryo vault (v0.60)
 - [ ] Load your save: the cryo bay is gone from the main deck and the vault is on the lower deck. CAM's message appears.
 - [ ] Wake someone before building the lift: it works.

@@ -16,6 +16,17 @@
 
 
 
+## v0.61.0 — challenges and achievements (Dec 9, 2026)
+- **Log → Challenges** (🏅 on the Log tab when something is ready). Each reward is tap to claim, or use **Claim all**.
+- **Daily:** 3 a day, resetting at your local midnight, with one swap a day. If you miss them, finish yesterday's set today for half the reward.
+- **Weekly:** 4 a week, starting Mondays.
+- **Same for everyone:** the daily and weekly sets come from the date, and the game skips goals your ship can't do yet (for example research goals with no lab).
+- **Season:** 4 weeks long with 12 tiers. Stars come from dailies (1), weeklies (3) and achievements (2). Tiers 4, 8 and 12 give special rewards: rare embryos for the seed vault, a lead to explore in your current system, and a new recruit (a castaway, or a sleeper who wakes early).
+- **Achievements:** 25 milestones, from the first sleeper woken to a year out, with rewards. Anything you've already done counts as soon as you load.
+- **Rewards:** supply drops sized to how many people are awake. They can be metals, parts, food, water, fuel, medicine, research, exotics, credits, CAM trust or a festival day.
+- **Editing:** all of it lives in data/challenges.json, ready for the builder. There's an admin switch: `challenges`.
+- Fixed: a mission waiting for orders without a known event no longer breaks the missions list.
+
 ## v0.60.0 — the cryo vault (Dec 9, 2026)
 - **One cryo vault:** all 300 sleepers rest in a single vault (10×6, pods stacked two high) at the back of the lower deck. It counts as one room: one crew, one set of repairs, the same upgrades as before. It isn't offered in the build list.
 - **New games:** start with the vault downstairs, a corridor beside it, and a lift from the main corridor down to it. The back two-thirds of the lower deck starts open. Lifts no longer use power.
