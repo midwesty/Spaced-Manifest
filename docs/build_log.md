@@ -16,6 +16,16 @@
 
 
 
+## v0.45.0 — the full manifest: 300 sleepers (Dec 8, 2026)
+- **300 sleepers** instead of 30. The original 30 are unchanged; 270 more come from tools/make_manifest.py (same seed, same manifest). The mix: 27 military, security and adventurers (marines, scouts, expedition guides, search-and-rescue, drone operators, gunnery, a militia sergeant...); 40 science and medicine; 54 engineers and techs; 40 farming, food and life support; 109 ordinary city jobs from Humanaquarium's list of 500 real roles (read-only copy).
+- **Every job has a ship version** shown on the person's file as "Aboard": a bartender runs a lounge counter, a teacher teaches with holo-lessons, an IT worker tends the shipnet. Jobs map to departments and skills as before, which drive duties, managers and colony jobs.
+- **Adults only** (19 to 64). Names from around the world. About 12% carry a secret.
+- **Families among the sleepers:** 14 couples, 8 pairs of siblings and 5 parents with grown children (plus the original three links), sharing last names where it fits.
+- **Pods** run in banks A to J. About 8% of the new pods are already weak.
+- Performance checked: the Manifest page renders 300 in about 56 ms; a game day takes about 7 ms.
+- Mat will hand-write some sleepers later; they'll replace generated ones by id.
+- Tests: two older tests depended on exact random draws (chicken breeding luck, a hit on the top of the ship); both now test the rule instead of the draw.
+
 ## v0.44.1 — fix: people on the decks (Dec 8, 2026)
 - People and animals no longer move while the game is paused (the deck animation ran on the real clock).
 - People only cross between a room and what's outside it at a door. Each room has one door onto a corridor or a walk-through room (walk-through rooms open on every side), and the wall has a gap there. They used to cut straight through walls.

@@ -151,6 +151,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap names in the log, debriefs, reports and CAM's bar.
 - [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
 
+## The full manifest (v0.45)
+- [ ] Start a new game: Manifest shows 300 asleep. Use the finder to filter by department and job.
+- [ ] Open a few files: profession plus "Aboard" (the ship version of their job), families, secrets.
+- [ ] Wake one half of a couple or a sibling pair: do they ask about the other?
+- [ ] Note: existing saves keep their 30; the 300 come with a new game.
+
 ## Manager orders, test colony, rescues (v0.44)
 - [ ] Crew → Staffing → Managers → Minimums: "at least 2 on cooking". Watch the personnel officer fill it first.
 - [ ] Cryo officer: the "wake for minimums" box and "don't wake if food under N days".
