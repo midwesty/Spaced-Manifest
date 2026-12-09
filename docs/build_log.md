@@ -16,6 +16,12 @@
 
 
 
+## v0.60.0 — the cryo vault (Dec 9, 2026)
+- **One cryo vault:** all 300 sleepers rest in a single vault (10×6, pods stacked two high) at the back of the lower deck. It counts as one room: one crew, one set of repairs, the same upgrades as before. It isn't offered in the build list.
+- **New games:** start with the vault downstairs, a corridor beside it, and a lift from the main corridor down to it. The back two-thirds of the lower deck starts open. Lifts no longer use power.
+- **Existing saves:** on load, your main-deck cryo bay moves into the vault (keeping its Mk level and decor), and its old spot becomes free floor. CAM tells you to build a lift down and a corridor to the vault.
+- **Before the lift connects:** the sleepers stay safe and waking still works (CAM's pod conveyors bring them up). But cryo crew can't work there, and repair crews can't reach it.
+
 ## v0.59.0 — animals at colonies (Dec 9, 2026)
 - **Ranch:** a new colony building with 12 pen spaces and 2 rancher jobs.
 - **Rancher:** a new colony job that uses the animal care skill. Ranchers are filled automatically like other jobs.

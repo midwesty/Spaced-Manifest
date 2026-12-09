@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.59.0';
+const VERSION = '0.60.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -49,6 +49,7 @@ function newGame(seed) {
   };
   S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; S.map = genCluster(); S.fauna = {}; S.studyFocus = null; S.peoples = genPeoples(); S.encounter = null; S.trophies = []; S.genes = {}; S.cloneJobs = []; S.herds = []; S.vault = Object.fromEntries(D.hb.earth.map(e => [e.id, e.vault])); UNDO.length = 0;
   for (const [type, x, y] of D.ship.start.rooms) addRoom(type, cellsOf(type, 'standard', 0).map(([a, b]) => [x + a, y + b]), true, 'standard', 0, 'standard');
+  if (D.ship.start.vault) placeCryoVault(true); S.vaultV = 1;
   relink(); powerStep(true);
   for (const p of D.manifest.sleepers) {
     S.people[p.id] = Object.assign(JSON.parse(JSON.stringify(p)), {
@@ -88,10 +89,37 @@ function maskCells(mask, rot) {
 function variantOf(type, vid) { const m = D.mods[type]; return (m && (m.variants.find(v => v.id === vid) || m.variants[0])) || null; }
 function cellsOf(type, vid, rot) { const v = variantOf(type, vid); return maskCells(v.mask, v.round ? 0 : rot); }
 function roomAt(x, y, d) { d = d || 0; return S.rooms.find(r => (r.deck || 0) === d && r.cells.some(c => c[0] === x && c[1] === y)); }
+/* ---------- the cryo vault (v0.60): all 300 sleepers in one vault on the lower deck, at the back of the ship ---------- */
+function vaultReach() { const v = S.rooms.find(r => r.type === 'cryo_bay' && r.variant === 'vault'); return !v || (v.deck || 0) === 0 || !!v.reach; }
+function placeCryoVault(isNew) {
+  const V = D.ship.start.vault, lower = deckAtLevel(-1); if (!V || lower < 0) return 'no lower deck';
+  const dk = S.decks[lower], mask = variantOf('cryo_bay', 'vault').mask, w = mask[0].length, h = mask.length;
+  const cor = []; for (const [cx, cy, cw, ch] of V.corridor) for (let y = cy; y < cy + ch; y++) for (let x = cx; x < cx + cw; x++) cor.push([x, y]);
+  const free = (x0, y0) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { if (!inB(x, y) || !dk.hull[gi(x, y)] || roomAt(x, y, lower)) return false; } return true; };
+  let at = free(V.x, V.y) ? [V.x, V.y] : null, dx = 0;
+  for (let y = 0; y < dk.h && !at; y++) for (let x = 0; x < dk.w && !at; x++) if (free(x, y)) { at = [x, y]; dx = x - V.x; }   // something's built there: the nearest free spot toward the back
+  if (!at) return 'no room';
+  const cells = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) cells.push([at[0] + x, at[1] + y]);
+  for (const [x, y] of cells) { dk.hull[gi(x, y)] = 1; dk.corr[gi(x, y)] = 0; }
+  const bays = S.rooms.filter(r => r.type === 'cryo_bay'), keep = bays[0];
+  let v;
+  if (keep) { const decor = keep.decor; Object.assign(keep, { deck: lower, cells, x: at[0], y: at[1], variant: 'vault', rot: 0, size: 1, built: true }); keep.decor = decor; v = keep; for (const b of bays.slice(1)) S.rooms.splice(S.rooms.indexOf(b), 1); }
+  else v = addRoom('cryo_bay', cells, true, 'vault', 0, 'standard', lower);
+  if (dx === 0 || isNew) for (const [x, y] of cor) { if (inB(x + dx, y) && !roomAt(x + dx, y, lower)) { dk.hull[gi(x + dx, y)] = 1; dk.corr[gi(x + dx, y)] = 1; } }
+  // open the sealed sections the vault sits in (free): the back two-thirds of the lower deck
+  const touched = cells.concat(cor.map(([x, y]) => [x + dx, y])).concat(isNew ? [V.lift] : []), rects = [];
+  for (const [x, y] of touched) { const rc = sealedRectAt(x, y, lower); if (rc && !rects.includes(rc)) rects.push(rc); }
+  for (const rc of rects) for (let y = rc[1]; y < rc[1] + rc[3]; y++) for (let x = rc[0]; x < rc[0] + rc[2]; x++) if (dk.hull[gi(x, y)] === 2) dk.hull[gi(x, y)] = 1;
+  if (isNew) {   // a lift shaft joined to the main corridor; its lower stop meets the vault corridor (the upper stop appears when that section is repaired)
+    const [lx, ly] = V.lift, sh = { id: S.uid++, x: lx, y: ly, from: 0 }; S.shafts = S.shafts || []; S.shafts.push(sh);
+    for (const d of [0, lower]) { if (roomAt(lx, ly, d)) continue; S.decks[d].hull[gi(lx, ly)] = 1; S.decks[d].corr[gi(lx, ly)] = 0; const L = addRoom('lift', [[lx, ly]], true, 'standard', 0, 'standard', d); L.shaft = sh.id; }
+  }
+  if (!isNew) relink(); return '';
+}
 function addRoom(type, cells, built, variant, rot, finish, deck) {
-  const base = (D.mods[type] && D.mods[type].base) || cells.length;
+  const base = (D.mods[type] && D.mods[type].base) || cells.length, vv = variantOf(type, variant || 'standard');
   const r = { uid: S.uid++, type, variant: variant || 'standard', rot: rot || 0, finish: finish || 'standard', cells, deck: deck || 0,
-    x: Math.min(...cells.map(c => c[0])), y: Math.min(...cells.map(c => c[1])), size: Math.round(cells.length / base * 100) / 100,
+    x: Math.min(...cells.map(c => c[0])), y: Math.min(...cells.map(c => c[1])), size: vv && vv.size ? vv.size : Math.round(cells.length / base * 100) / 100,
     built: !!built, progress: 0, cond: 100 };
   S.rooms.push(r); return r;
 }
@@ -125,6 +153,7 @@ function relinkCore() {
   for (const r of S.rooms) {
     const d = r.deck || 0;
     if (d === 0 && CORE.includes(r.type)) { info.set(r.uid, { via: 'core', door: null }); continue; }
+    if (r.type === 'cryo_bay' && r.variant === 'vault') { r.reach = r.cells.some(([x, y]) => N4.some(([a, b]) => inB(x + a, y + b) && live[d].has(gi(x + a, y + b)))); info.set(r.uid, { via: 'core', door: null }); continue; }
     if (liftsVia.has(r.uid)) { info.set(r.uid, { via: 'shaft', door: null }); continue; }
     if (r.cells.some(([x, y]) => live[d].has(gi(x, y)))) { info.set(r.uid, { via: 'network', door: null }); continue; }
     let best = null;
@@ -2478,6 +2507,7 @@ function slots(type) { return okRooms(type).reduce((a, r) => a + Math.max(1, Mat
 function shiftOutput(dutyId) { return shiftOutput0(dutyId) * workMul(); }
 function shiftOutput0(dutyId) {
   const d = D.duty[dutyId];
+  if (d && d.room === 'cryo_bay' && !vaultReach()) return 0;   // nobody can get down to the vault yet
   if (STX()) { if (STX().aliases[dutyId]) return 0; const room = STX()._of[dutyId], stn = room && STX().stations[room];
     if (stn && stn.crew === dutyId) { const ds = stationDuties(room), n = slots(room);
       const ws = working().filter(p => ds.includes(p.duty) && !p.injured).map(p => Math.max(...stn.skills.map(k => effSkill(p, k)), effSkill(p, D.duty[p.duty].skill)) * bestAt(p, p.duty)).sort((a, b) => b - a);
@@ -2654,8 +2684,8 @@ function day() {
     const focus = D.ev && D.ev.rules.repairFocus || 0, worst = S.rooms.filter(r => r.built && r.cond < 60).sort((a, b) => a.cond - b.cond)[0], even = worst ? 1 - focus : 1;
     for (const r of S.rooms) {
       if (!r.built) continue;
-      const was = r.cond;
-      r.cond = clamp(r.cond - rand() * 1.4 * (STX() && staffed(r.type) ? STX().staffed.wearCut : 1) + fix / Math.max(1, S.rooms.length) * 1.5 * even + (r === worst ? fix * 1.5 * focus : 0), 0, 100);
+      const was = r.cond, cut = r.variant === 'vault' && !r.reach ? 0 : 1;   // repair crews can't reach a vault with no way down
+      r.cond = clamp(r.cond - rand() * 1.4 * (STX() && staffed(r.type) && cut ? STX().staffed.wearCut : 1) + cut * (fix / Math.max(1, S.rooms.length) * 1.5 * even + (r === worst ? fix * 1.5 * focus : 0)), 0, 100);
       if (was >= 30 && r.cond < 30) say('broken', { room: D.room[r.type].label });
       if (r.breached && r.cond >= 30) { r.breached = false; log('Repair crews sealed the breach: the ' + D.room[r.type].label.toLowerCase() + ' is back in service.', 'good'); }
     }
@@ -3680,6 +3710,7 @@ function load(json) {
       for (let y = 6; y < 14 && !done; y++) for (let x = 6; x < 26 && !done; x++) { const cells = placeCells('seed_vault', x, y, { variant: v }); if (!fits(cells, 0)) { const r = addRoom('seed_vault', cells, true, v, 0, 'standard', 0); done = true; } }
       log('CAM: I have opened the seed vault records. Embryos of every Earth animal we carry are listed under Crew → Animals.', 'cam'); } }
   for (const k of ['ice', 'silicates', 'organics', 'chemicals', 'crystals', 'exotics']) if (S.res[k] === undefined) S.res[k] = 0;   // v0.12: more stores
+  if (!S.vaultV) { S.vaultV = 1; if (D.ship.start.vault && S.decks.length > 1 && !S.rooms.some(r => r.variant === 'vault')) { const e = placeCryoVault(false); log(e ? 'CAM: I could not find room on the lower deck for the new cryo vault (' + e + '). The sleepers stay where they are.' : 'CAM: The sleepers now rest in one cryo vault at the back of the lower deck: all 300 pods, one crew, one set of repairs. Build a lift down and a corridor to it so the crew can reach it. Waking still works; my pod conveyors bring them up.', 'cam'); } }
   UNDO.length = 0;
   S.version = VERSION;
   syncShafts(); relink(); powerStep(true);
@@ -3715,7 +3746,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

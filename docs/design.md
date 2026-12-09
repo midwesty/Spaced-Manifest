@@ -190,4 +190,6 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - The captain's credits: rewards, bribes, traders, hiring alien specialists; currencies collected over time with exchange rates.
 - Colonies part 3 (built v0.58): free growth with a births law (governor can pause when out of room); council seat at 20; raids with defenses, captives, ransom, rescue; independence friendly or hostile by treatment, with envoys, rejoin, retake, grant; colony money once settled (pop 15, 60 days, market), exchange board.
 - Admin teleport on the star map: testing only, remove before release.
+- Cryo vault (built v0.60): one room for all 300 sleepers at the back of the lower deck; old saves migrate; new games get a lift and corridor. Cloning stays as is. A second vault and pod limits can be scoped later.
+- Challenges (Dec 9): daily (3, reroll, a day's grace at half rewards), weekly (4), 4-week season track, achievements (retroactive for testers), tap to claim plus Claim all, supply drops. Rewards to be tunable in the builder.
 

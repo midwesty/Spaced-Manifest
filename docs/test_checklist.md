@@ -234,6 +234,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Ship → Overlay → Exposure: outer rooms are amber or red and say which sides; inner rooms are green.
 - [ ] After a meteor shower, with someone on Repair rounds, the worst room mends first; a breached room logs when it's back.
 
+## Cryo vault (v0.60)
+- [ ] Load your save: the cryo bay is gone from the main deck and the vault is on the lower deck. CAM's message appears.
+- [ ] Wake someone before building the lift: it works.
+- [ ] Build a lift reaching the lower deck plus a corridor to the vault: the cryo crew can work, and repairs reach it.
+- [ ] Start a new game: the vault, corridor and lift are already there.
+
 ## Animals at colonies (v0.59)
 - [ ] Build a ranch at a colony; ranchers get assigned.
 - [ ] With the Gale overhead, send some hens (or any herd) down from the colony's Animals card; bring one back up.

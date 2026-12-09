@@ -1,781 +1,781 @@
 [
- {
-  "id": "cryo_bay",
-  "label": "Cryo bay",
-  "dept": "medical",
-  "w": 4,
-  "h": 2,
-  "power": -6,
-  "staff": 2,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 0
+  {
+    "id": "cryo_bay",
+    "label": "Cryo bay",
+    "dept": "medical",
+    "w": 4,
+    "h": 2,
+    "power": -6,
+    "staff": 2,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 0
+    },
+    "notes": "Holds the sleepers. Already built; upgrades add batch waking."
   },
-  "notes": "Holds the sleepers. Already built; upgrades add batch waking."
- },
- {
-  "id": "medbay",
-  "label": "Med bay",
-  "dept": "medical",
-  "w": 3,
-  "h": 2,
-  "power": -3,
-  "staff": 3,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 20,
-   "parts": 10
+  {
+    "id": "medbay",
+    "label": "Med bay",
+    "dept": "medical",
+    "w": 3,
+    "h": 2,
+    "power": -3,
+    "staff": 3,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 20,
+      "parts": 10
+    },
+    "notes": "Revival sickness recovery, injuries, exposure scans."
   },
-  "notes": "Revival sickness recovery, injuries, exposure scans."
- },
- {
-  "id": "quarters",
-  "label": "Quarters",
-  "dept": "culture",
-  "w": 2,
-  "h": 1,
-  "power": -1,
-  "staff": 0,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 10
+  {
+    "id": "quarters",
+    "label": "Quarters",
+    "dept": "culture",
+    "w": 2,
+    "h": 1,
+    "power": -1,
+    "staff": 0,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 10
+    },
+    "notes": "Bunks for 4; upgrade to family quarters."
   },
-  "notes": "Bunks for 4; upgrade to family quarters."
- },
- {
-  "id": "galley",
-  "label": "Galley",
-  "dept": "galley",
-  "w": 2,
-  "h": 2,
-  "power": -2,
-  "staff": 2,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 15,
-   "parts": 5
+  {
+    "id": "galley",
+    "label": "Galley",
+    "dept": "galley",
+    "w": 2,
+    "h": 2,
+    "power": -2,
+    "staff": 2,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 15,
+      "parts": 5
+    },
+    "notes": "Turns raw food into meals; morale from good cooks."
   },
-  "notes": "Turns raw food into meals; morale from good cooks."
- },
- {
-  "id": "mess_hall",
-  "label": "Mess hall",
-  "dept": "galley",
-  "w": 3,
-  "h": 2,
-  "power": -1,
-  "staff": 0,
-  "unlockAct": 2,
-  "cost": {
-   "metals": 20
+  {
+    "id": "mess_hall",
+    "label": "Mess hall",
+    "dept": "galley",
+    "w": 3,
+    "h": 2,
+    "power": -1,
+    "staff": 0,
+    "unlockAct": 2,
+    "cost": {
+      "metals": 20
+    },
+    "notes": "Social hub; eating together raises morale."
   },
-  "notes": "Social hub; eating together raises morale."
- },
- {
-  "id": "commissary",
-  "label": "Commissary",
-  "dept": "logistics",
-  "w": 2,
-  "h": 1,
-  "power": -1,
-  "staff": 1,
-  "unlockAct": 2,
-  "cost": {
-   "metals": 10
+  {
+    "id": "commissary",
+    "label": "Commissary",
+    "dept": "logistics",
+    "w": 2,
+    "h": 1,
+    "power": -1,
+    "staff": 1,
+    "unlockAct": 2,
+    "cost": {
+      "metals": 10
+    },
+    "notes": "Ration pickup; ration-credit economy."
   },
-  "notes": "Ration pickup; ration-credit economy."
- },
- {
-  "id": "hydroponics",
-  "label": "Hydroponics",
-  "dept": "agriculture",
-  "w": 3,
-  "h": 2,
-  "power": -4,
-  "staff": 2,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 20,
-   "parts": 10
+  {
+    "id": "hydroponics",
+    "label": "Hydroponics",
+    "dept": "agriculture",
+    "w": 3,
+    "h": 2,
+    "power": -4,
+    "staff": 2,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 20,
+      "parts": 10
+    },
+    "notes": "Plant food and air. Alien crops once studied."
   },
-  "notes": "Plant food and air. Alien crops once studied."
- },
- {
-  "id": "aquaculture",
-  "label": "Aquaculture",
-  "dept": "agriculture",
-  "w": 3,
-  "h": 2,
-  "power": -3,
-  "staff": 2,
-  "unlockAct": 2,
-  "cost": {
-   "metals": 25,
-   "parts": 10
+  {
+    "id": "aquaculture",
+    "label": "Aquaculture",
+    "dept": "agriculture",
+    "w": 3,
+    "h": 2,
+    "power": -3,
+    "staff": 2,
+    "unlockAct": 2,
+    "cost": {
+      "metals": 25,
+      "parts": 10
+    },
+    "notes": "Fish and algae; uses water."
   },
-  "notes": "Fish and algae; uses water."
- },
- {
-  "id": "arboretum",
-  "label": "Arboretum",
-  "dept": "agriculture",
-  "w": 4,
-  "h": 3,
-  "power": -3,
-  "staff": 1,
-  "unlockAct": 3,
-  "cost": {
-   "metals": 40,
-   "organics": 30
+  {
+    "id": "arboretum",
+    "label": "Arboretum",
+    "dept": "agriculture",
+    "w": 4,
+    "h": 3,
+    "power": -3,
+    "staff": 1,
+    "unlockAct": 3,
+    "cost": {
+      "metals": 40,
+      "organics": 30
+    },
+    "notes": "Park deck. Big morale, some air."
   },
-  "notes": "Park deck. Big morale, some air."
- },
- {
-  "id": "water_reclaimer",
-  "label": "Water reclaimer",
-  "dept": "life_support",
-  "w": 2,
-  "h": 2,
-  "power": -3,
-  "staff": 1,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 15,
-   "parts": 10
+  {
+    "id": "water_reclaimer",
+    "label": "Water reclaimer",
+    "dept": "life_support",
+    "w": 2,
+    "h": 2,
+    "power": -3,
+    "staff": 1,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 15,
+      "parts": 10
+    },
+    "notes": "Recycles water; efficiency upgrades."
   },
-  "notes": "Recycles water; efficiency upgrades."
- },
- {
-  "id": "air_scrubber",
-  "label": "Air scrubber",
-  "dept": "life_support",
-  "w": 2,
-  "h": 1,
-  "power": -2,
-  "staff": 1,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 10,
-   "parts": 10
+  {
+    "id": "air_scrubber",
+    "label": "Air scrubber",
+    "dept": "life_support",
+    "w": 2,
+    "h": 1,
+    "power": -2,
+    "staff": 1,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 10,
+      "parts": 10
+    },
+    "notes": "Removes CO2; plants help."
   },
-  "notes": "Removes CO2; plants help."
- },
- {
-  "id": "water_reservoir",
-  "label": "Reservoir",
-  "dept": "life_support",
-  "w": 3,
-  "h": 2,
-  "power": 0,
-  "staff": 0,
-  "unlockAct": 3,
-  "cost": {
-   "metals": 30
+  {
+    "id": "water_reservoir",
+    "label": "Reservoir",
+    "dept": "life_support",
+    "w": 3,
+    "h": 2,
+    "power": 0,
+    "staff": 0,
+    "unlockAct": 3,
+    "cost": {
+      "metals": 30
+    },
+    "notes": "Water storage; doubles as a swimming pool."
   },
-  "notes": "Water storage; doubles as a swimming pool."
- },
- {
-  "id": "reactor",
-  "label": "Reactor",
-  "dept": "engineering",
-  "w": 3,
-  "h": 3,
-  "power": 20,
-  "staff": 2,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 0
+  {
+    "id": "reactor",
+    "label": "Reactor",
+    "dept": "engineering",
+    "w": 3,
+    "h": 3,
+    "power": 20,
+    "staff": 2,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 0
+    },
+    "notes": "Main power. Fuel-hungry. Accidents are rare and bad."
   },
-  "notes": "Main power. Fuel-hungry. Accidents are rare and bad."
- },
- {
-  "id": "power_storage",
-  "label": "Power storage",
-  "dept": "engineering",
-  "w": 2,
-  "h": 1,
-  "power": 0,
-  "staff": 0,
-  "unlockAct": 2,
-  "cost": {
-   "metals": 15,
-   "parts": 10
+  {
+    "id": "power_storage",
+    "label": "Power storage",
+    "dept": "engineering",
+    "w": 2,
+    "h": 1,
+    "power": 0,
+    "staff": 0,
+    "unlockAct": 2,
+    "cost": {
+      "metals": 15,
+      "parts": 10
+    },
+    "notes": "Batteries; smooths shortages."
   },
-  "notes": "Batteries; smooths shortages."
- },
- {
-  "id": "bridge",
-  "label": "Bridge",
-  "dept": "command",
-  "w": 3,
-  "h": 2,
-  "power": -2,
-  "staff": 2,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 0
+  {
+    "id": "bridge",
+    "label": "Bridge",
+    "dept": "command",
+    "w": 3,
+    "h": 2,
+    "power": -2,
+    "staff": 2,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 0
+    },
+    "notes": "Helm, viewport, star map. Captain's station."
   },
-  "notes": "Helm, viewport, star map. Captain's station."
- },
- {
-  "id": "observation",
-  "label": "Observation deck",
-  "dept": "culture",
-  "w": 3,
-  "h": 1,
-  "power": -1,
-  "staff": 0,
-  "unlockAct": 2,
-  "cost": {
-   "metals": 20,
-   "crystals": 5
+  {
+    "id": "observation",
+    "label": "Observation deck",
+    "dept": "culture",
+    "w": 3,
+    "h": 1,
+    "power": -1,
+    "staff": 0,
+    "unlockAct": 2,
+    "cost": {
+      "metals": 20,
+      "crystals": 5
+    },
+    "notes": "Big viewport. Morale; stargazing; dates."
   },
-  "notes": "Big viewport. Morale; stargazing; dates."
- },
- {
-  "id": "comms",
-  "label": "Comms",
-  "dept": "comms",
-  "w": 2,
-  "h": 1,
-  "power": -2,
-  "staff": 1,
-  "unlockAct": 2,
-  "cost": {
-   "metals": 10,
-   "parts": 10
+  {
+    "id": "comms",
+    "label": "Comms",
+    "dept": "comms",
+    "w": 2,
+    "h": 1,
+    "power": -2,
+    "staff": 1,
+    "unlockAct": 2,
+    "cost": {
+      "metals": 10,
+      "parts": 10
+    },
+    "notes": "Messages to colonies (with delay); signals."
   },
-  "notes": "Messages to colonies (with delay); signals."
- },
- {
-  "id": "archive",
-  "label": "Archive",
-  "dept": "education",
-  "w": 2,
-  "h": 2,
-  "power": -1,
-  "staff": 1,
-  "unlockAct": 2,
-  "cost": {
-   "metals": 10,
-   "parts": 5
+  {
+    "id": "archive",
+    "label": "Archive",
+    "dept": "education",
+    "w": 2,
+    "h": 2,
+    "power": -1,
+    "staff": 1,
+    "unlockAct": 2,
+    "cost": {
+      "metals": 10,
+      "parts": 5
+    },
+    "notes": "Earth's library. Cross-training courses."
   },
-  "notes": "Earth's library. Cross-training courses."
- },
- {
-  "id": "schoolroom",
-  "label": "Schoolroom",
-  "dept": "education",
-  "w": 2,
-  "h": 2,
-  "power": -1,
-  "staff": 1,
-  "unlockAct": 3,
-  "cost": {
-   "metals": 15
+  {
+    "id": "schoolroom",
+    "label": "Schoolroom",
+    "dept": "education",
+    "w": 2,
+    "h": 2,
+    "power": -1,
+    "staff": 1,
+    "unlockAct": 3,
+    "cost": {
+      "metals": 15
+    },
+    "notes": "Kids' schooling; adult classes."
   },
-  "notes": "Kids' schooling; adult classes."
- },
- {
-  "id": "nursery",
-  "label": "Crèche",
-  "dept": "education",
-  "w": 2,
-  "h": 1,
-  "power": -1,
-  "staff": 1,
-  "unlockAct": 3,
-  "cost": {
-   "metals": 10
+  {
+    "id": "nursery",
+    "label": "Crèche",
+    "dept": "education",
+    "w": 2,
+    "h": 1,
+    "power": -1,
+    "staff": 1,
+    "unlockAct": 3,
+    "cost": {
+      "metals": 10
+    },
+    "notes": "Childcare so parents can work."
   },
-  "notes": "Childcare so parents can work."
- },
- {
-  "id": "chapel",
-  "label": "Chapel",
-  "dept": "culture",
-  "w": 2,
-  "h": 1,
-  "power": -1,
-  "staff": 0,
-  "unlockAct": 3,
-  "cost": {
-   "metals": 10
+  {
+    "id": "chapel",
+    "label": "Chapel",
+    "dept": "culture",
+    "w": 2,
+    "h": 1,
+    "power": -1,
+    "staff": 0,
+    "unlockAct": 3,
+    "cost": {
+      "metals": 10
+    },
+    "notes": "Faith, funerals, weddings. Faiths change on colonies."
   },
-  "notes": "Faith, funerals, weddings. Faiths change on colonies."
- },
- {
-  "id": "commons",
-  "label": "Commons",
-  "dept": "culture",
-  "w": 3,
-  "h": 2,
-  "power": -1,
-  "staff": 0,
-  "unlockAct": 2,
-  "cost": {
-   "metals": 15
+  {
+    "id": "commons",
+    "label": "Commons",
+    "dept": "culture",
+    "w": 3,
+    "h": 2,
+    "power": -1,
+    "staff": 0,
+    "unlockAct": 2,
+    "cost": {
+      "metals": 15
+    },
+    "notes": "Meetings, markets, fairs."
   },
-  "notes": "Meetings, markets, fairs."
- },
- {
-  "id": "lounge",
-  "label": "Lounge",
-  "dept": "culture",
-  "w": 2,
-  "h": 2,
-  "power": -1,
-  "staff": 1,
-  "unlockAct": 3,
-  "cost": {
-   "metals": 15,
-   "organics": 5
+  {
+    "id": "lounge",
+    "label": "Lounge",
+    "dept": "culture",
+    "w": 2,
+    "h": 2,
+    "power": -1,
+    "staff": 1,
+    "unlockAct": 3,
+    "cost": {
+      "metals": 15,
+      "organics": 5
+    },
+    "notes": "Drinks, music, gambling."
   },
-  "notes": "Drinks, music, gambling."
- },
- {
-  "id": "gym",
-  "label": "Gym",
-  "dept": "culture",
-  "w": 2,
-  "h": 1,
-  "power": -1,
-  "staff": 0,
-  "unlockAct": 2,
-  "cost": {
-   "metals": 15
+  {
+    "id": "gym",
+    "label": "Gym",
+    "dept": "culture",
+    "w": 2,
+    "h": 1,
+    "power": -1,
+    "staff": 0,
+    "unlockAct": 2,
+    "cost": {
+      "metals": 15
+    },
+    "notes": "Fitness; offsets low-gravity bone loss."
   },
-  "notes": "Fitness; offsets low-gravity bone loss."
- },
- {
-  "id": "rec_deck",
-  "label": "Rec deck",
-  "dept": "culture",
-  "w": 3,
-  "h": 2,
-  "power": -1,
-  "staff": 0,
-  "unlockAct": 3,
-  "cost": {
-   "metals": 25
+  {
+    "id": "rec_deck",
+    "label": "Rec deck",
+    "dept": "culture",
+    "w": 3,
+    "h": 2,
+    "power": -1,
+    "staff": 0,
+    "unlockAct": 3,
+    "cost": {
+      "metals": 25
+    },
+    "notes": "Sports, arcade, ring-ball."
   },
-  "notes": "Sports, arcade, ring-ball."
- },
- {
-  "id": "theater",
-  "label": "Theater",
-  "dept": "culture",
-  "w": 3,
-  "h": 2,
-  "power": -1,
-  "staff": 0,
-  "unlockAct": 4,
-  "cost": {
-   "metals": 25
+  {
+    "id": "theater",
+    "label": "Theater",
+    "dept": "culture",
+    "w": 3,
+    "h": 2,
+    "power": -1,
+    "staff": 0,
+    "unlockAct": 4,
+    "cost": {
+      "metals": 25
+    },
+    "notes": "Screenings, plays, concerts."
   },
-  "notes": "Screenings, plays, concerts."
- },
- {
-  "id": "studio",
-  "label": "Studio",
-  "dept": "culture",
-  "w": 2,
-  "h": 1,
-  "power": -1,
-  "staff": 0,
-  "unlockAct": 3,
-  "cost": {
-   "metals": 10
+  {
+    "id": "studio",
+    "label": "Studio",
+    "dept": "culture",
+    "w": 2,
+    "h": 1,
+    "power": -1,
+    "staff": 0,
+    "unlockAct": 3,
+    "cost": {
+      "metals": 10
+    },
+    "notes": "Art, pottery, music."
   },
-  "notes": "Art, pottery, music."
- },
- {
-  "id": "swap_meet",
-  "label": "Swap meet",
-  "dept": "logistics",
-  "w": 2,
-  "h": 1,
-  "power": 0,
-  "staff": 0,
-  "unlockAct": 3,
-  "cost": {
-   "metals": 10
+  {
+    "id": "swap_meet",
+    "label": "Swap meet",
+    "dept": "logistics",
+    "w": 2,
+    "h": 1,
+    "power": 0,
+    "staff": 0,
+    "unlockAct": 3,
+    "cost": {
+      "metals": 10
+    },
+    "notes": "Crew trade goods for credits."
   },
-  "notes": "Crew trade goods for credits."
- },
- {
-  "id": "quartermaster",
-  "label": "Quartermaster",
-  "dept": "logistics",
-  "w": 2,
-  "h": 2,
-  "power": -1,
-  "staff": 1,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 0
+  {
+    "id": "quartermaster",
+    "label": "Quartermaster",
+    "dept": "logistics",
+    "w": 2,
+    "h": 2,
+    "power": -1,
+    "staff": 1,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 0
+    },
+    "notes": "Storage, credits, contracts."
   },
-  "notes": "Storage, credits, contracts."
- },
- {
-  "id": "council",
-  "label": "Council chamber",
-  "dept": "command",
-  "w": 2,
-  "h": 2,
-  "power": -1,
-  "staff": 0,
-  "unlockAct": 3,
-  "cost": {
-   "metals": 20
+  {
+    "id": "council",
+    "label": "Council chamber",
+    "dept": "command",
+    "w": 2,
+    "h": 2,
+    "power": -1,
+    "staff": 0,
+    "unlockAct": 3,
+    "cost": {
+      "metals": 20
+    },
+    "notes": "Government; tribunals; elections."
   },
-  "notes": "Government; tribunals; elections."
- },
- {
-  "id": "brig",
-  "label": "Brig",
-  "dept": "security",
-  "w": 2,
-  "h": 1,
-  "power": -1,
-  "staff": 1,
-  "unlockAct": 3,
-  "cost": {
-   "metals": 20,
-   "parts": 5
+  {
+    "id": "brig",
+    "label": "Brig",
+    "dept": "security",
+    "w": 2,
+    "h": 1,
+    "power": -1,
+    "staff": 1,
+    "unlockAct": 3,
+    "cost": {
+      "metals": 20,
+      "parts": 5
+    },
+    "notes": "Holding cells."
   },
-  "notes": "Holding cells."
- },
- {
-  "id": "memorial",
-  "label": "Memorial wall",
-  "dept": "culture",
-  "w": 1,
-  "h": 1,
-  "power": 0,
-  "staff": 0,
-  "unlockAct": 2,
-  "cost": {
-   "metals": 5
+  {
+    "id": "memorial",
+    "label": "Memorial wall",
+    "dept": "culture",
+    "w": 1,
+    "h": 1,
+    "power": 0,
+    "staff": 0,
+    "unlockAct": 2,
+    "cost": {
+      "metals": 5
+    },
+    "notes": "Names of the dead. Ashes go to the reclaimers."
   },
-  "notes": "Names of the dead. Ashes go to the reclaimers."
- },
- {
-  "id": "laundry",
-  "label": "Laundry",
-  "dept": "life_support",
-  "w": 1,
-  "h": 1,
-  "power": -1,
-  "staff": 0,
-  "unlockAct": 2,
-  "cost": {
-   "metals": 10
+  {
+    "id": "laundry",
+    "label": "Laundry",
+    "dept": "life_support",
+    "w": 1,
+    "h": 1,
+    "power": -1,
+    "staff": 0,
+    "unlockAct": 2,
+    "cost": {
+      "metals": 10
+    },
+    "notes": "Water-hungry; recycles."
   },
-  "notes": "Water-hungry; recycles."
- },
- {
-  "id": "grooming",
-  "label": "Grooming station",
-  "dept": "culture",
-  "w": 1,
-  "h": 1,
-  "power": -1,
-  "staff": 1,
-  "unlockAct": 3,
-  "cost": {
-   "metals": 5
+  {
+    "id": "grooming",
+    "label": "Grooming station",
+    "dept": "culture",
+    "w": 1,
+    "h": 1,
+    "power": -1,
+    "staff": 1,
+    "unlockAct": 3,
+    "cost": {
+      "metals": 5
+    },
+    "notes": "Haircuts, barber."
   },
-  "notes": "Haircuts, barber."
- },
- {
-  "id": "workshop",
-  "label": "Workshop",
-  "dept": "engineering",
-  "w": 2,
-  "h": 1,
-  "power": -2,
-  "staff": 1,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 10,
-   "parts": 5
+  {
+    "id": "workshop",
+    "label": "Workshop",
+    "dept": "engineering",
+    "w": 2,
+    "h": 1,
+    "power": -2,
+    "staff": 1,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 10,
+      "parts": 5
+    },
+    "notes": "Repairs, parts, tinkering."
   },
-  "notes": "Repairs, parts, tinkering."
- },
- {
-  "id": "fabricator",
-  "label": "Fabricator",
-  "dept": "fabrication",
-  "w": 2,
-  "h": 2,
-  "power": -4,
-  "staff": 1,
-  "unlockAct": 2,
-  "cost": {
-   "metals": 30,
-   "parts": 20
+  {
+    "id": "fabricator",
+    "label": "Fabricator",
+    "dept": "fabrication",
+    "w": 2,
+    "h": 2,
+    "power": -4,
+    "staff": 1,
+    "unlockAct": 2,
+    "cost": {
+      "metals": 30,
+      "parts": 20
+    },
+    "notes": "Makes parts, gear, furniture, clothes."
   },
-  "notes": "Makes parts, gear, furniture, clothes."
- },
- {
-  "id": "hangar",
-  "label": "Hangar",
-  "dept": "flight",
-  "w": 4,
-  "h": 2,
-  "power": -3,
-  "staff": 2,
-  "unlockAct": 2,
-  "cost": {
-   "metals": 50,
-   "parts": 20
+  {
+    "id": "hangar",
+    "label": "Hangar",
+    "dept": "flight",
+    "w": 4,
+    "h": 2,
+    "power": -3,
+    "staff": 2,
+    "unlockAct": 2,
+    "cost": {
+      "metals": 50,
+      "parts": 20
+    },
+    "notes": "Shuttles and mission craft. Pilots need this."
   },
-  "notes": "Shuttles and mission craft. Pilots need this."
- },
- {
-  "id": "eva_airlock",
-  "label": "EVA airlock",
-  "dept": "eva",
-  "w": 1,
-  "h": 1,
-  "power": -1,
-  "staff": 0,
-  "unlockAct": 2,
-  "cost": {
-   "metals": 15,
-   "parts": 10
+  {
+    "id": "eva_airlock",
+    "label": "EVA airlock",
+    "dept": "eva",
+    "w": 1,
+    "h": 1,
+    "power": -1,
+    "staff": 0,
+    "unlockAct": 2,
+    "cost": {
+      "metals": 15,
+      "parts": 10
+    },
+    "notes": "Spacewalks, hull repair."
   },
-  "notes": "Spacewalks, hull repair."
- },
- {
-  "id": "mining_bay",
-  "label": "Mining bay",
-  "dept": "eva",
-  "w": 3,
-  "h": 2,
-  "power": -4,
-  "staff": 2,
-  "unlockAct": 2,
-  "cost": {
-   "metals": 40,
-   "parts": 20
+  {
+    "id": "mining_bay",
+    "label": "Mining bay",
+    "dept": "eva",
+    "w": 3,
+    "h": 2,
+    "power": -4,
+    "staff": 2,
+    "unlockAct": 2,
+    "cost": {
+      "metals": 40,
+      "parts": 20
+    },
+    "notes": "Refines ore and ice from missions."
   },
-  "notes": "Refines ore and ice from missions."
- },
- {
-  "id": "lab",
-  "label": "Research lab",
-  "dept": "science",
-  "w": 2,
-  "h": 2,
-  "power": -3,
-  "staff": 2,
-  "unlockAct": 2,
-  "cost": {
-   "metals": 20,
-   "parts": 15
+  {
+    "id": "lab",
+    "label": "Research lab",
+    "dept": "science",
+    "w": 2,
+    "h": 2,
+    "power": -3,
+    "staff": 2,
+    "unlockAct": 2,
+    "cost": {
+      "metals": 20,
+      "parts": 15
+    },
+    "notes": "Research points; scans; tech."
   },
-  "notes": "Research points; scans; tech."
- },
- {
-  "id": "xeno_lab",
-  "label": "Xenobiology lab",
-  "dept": "science",
-  "w": 3,
-  "h": 2,
-  "power": -3,
-  "staff": 2,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 30,
-   "parts": 20,
-   "crystals": 5
+  {
+    "id": "xeno_lab",
+    "label": "Xenobiology lab",
+    "dept": "science",
+    "w": 3,
+    "h": 2,
+    "power": -3,
+    "staff": 2,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 30,
+      "parts": 20,
+      "crystals": 5
+    },
+    "notes": "Study captured species: materials, medicine, food."
   },
-  "notes": "Study captured species: materials, medicine, food."
- },
- {
-  "id": "husbandry",
-  "label": "Husbandry bay",
-  "dept": "husbandry",
-  "w": 3,
-  "h": 2,
-  "power": -2,
-  "staff": 2,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 40,
-   "parts": 10
+  {
+    "id": "husbandry",
+    "label": "Husbandry bay",
+    "dept": "husbandry",
+    "w": 3,
+    "h": 2,
+    "power": -2,
+    "staff": 2,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 40,
+      "parts": 10
+    },
+    "notes": "Domesticate and breed species; new meats."
   },
-  "notes": "Domesticate and breed species; new meats."
- },
- {
-  "id": "mutation_lab",
-  "label": "Mutation lab",
-  "dept": "science",
-  "w": 2,
-  "h": 2,
-  "power": -4,
-  "staff": 2,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 40,
-   "parts": 30,
-   "crystals": 15,
-   "exotics": 5
+  {
+    "id": "mutation_lab",
+    "label": "Mutation lab",
+    "dept": "science",
+    "w": 2,
+    "h": 2,
+    "power": -4,
+    "staff": 2,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 40,
+      "parts": 30,
+      "crystals": 15,
+      "exotics": 5
+    },
+    "notes": "Targeted exposure experiments. Controversial."
   },
-  "notes": "Targeted exposure experiments. Controversial."
- },
- {
-  "id": "training_sim",
-  "label": "Training sim",
-  "dept": "education",
-  "w": 2,
-  "h": 1,
-  "power": -3,
-  "staff": 1,
-  "unlockAct": 3,
-  "cost": {
-   "metals": 20,
-   "parts": 20,
-   "crystals": 5
+  {
+    "id": "training_sim",
+    "label": "Training sim",
+    "dept": "education",
+    "w": 2,
+    "h": 1,
+    "power": -3,
+    "staff": 1,
+    "unlockAct": 3,
+    "cost": {
+      "metals": 20,
+      "parts": 20,
+      "crystals": 5
+    },
+    "notes": "Faster cross-training."
   },
-  "notes": "Faster cross-training."
- },
- {
-  "id": "ai_core",
-  "label": "AI core",
-  "dept": "command",
-  "w": 2,
-  "h": 2,
-  "power": -5,
-  "staff": 0,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 0
+  {
+    "id": "ai_core",
+    "label": "AI core",
+    "dept": "command",
+    "w": 2,
+    "h": 2,
+    "power": -5,
+    "staff": 0,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 0
+    },
+    "notes": "The AI. Glassform crystals upgrade it."
   },
-  "notes": "The AI. Glassform crystals upgrade it."
- },
- {
-  "id": "lift",
-  "label": "Lift",
-  "dept": "logistics",
-  "w": 1,
-  "h": 1,
-  "power": -1,
-  "staff": 0,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 10
+  {
+    "id": "lift",
+    "label": "Lift",
+    "dept": "logistics",
+    "w": 1,
+    "h": 1,
+    "power": 0,
+    "staff": 0,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 10
+    },
+    "notes": "Links decks. People pass through it."
   },
-  "notes": "Links decks. People pass through it."
- },
- {
-  "id": "docking_bay",
-  "label": "Docking bay",
-  "dept": "flight",
-  "w": 2,
-  "h": 2,
-  "power": -2,
-  "staff": 1,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 40,
-   "parts": 15
+  {
+    "id": "docking_bay",
+    "label": "Docking bay",
+    "dept": "flight",
+    "w": 2,
+    "h": 2,
+    "power": -2,
+    "staff": 1,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 40,
+      "parts": 15
+    },
+    "notes": "A docking collar through the hull: your shuttles and visiting craft tie up here. Needs an outside wall."
   },
-  "notes": "A docking collar through the hull: your shuttles and visiting craft tie up here. Needs an outside wall."
- },
- {
-  "id": "gun_pod",
-  "label": "Gunner pod",
-  "dept": "security",
-  "w": 1,
-  "h": 1,
-  "power": -1,
-  "staff": 1,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 30,
-   "parts": 15
+  {
+    "id": "gun_pod",
+    "label": "Gunner pod",
+    "dept": "security",
+    "w": 1,
+    "h": 1,
+    "power": -1,
+    "staff": 1,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 30,
+      "parts": 15
+    },
+    "notes": "A crewed gun turret on the hull, reached through a hatch here. Drones can run it at half strength if no one is assigned. Needs an outside wall."
   },
-  "notes": "A crewed gun turret on the hull, reached through a hatch here. Drones can run it at half strength if no one is assigned. Needs an outside wall."
- },
- {
-  "id": "drone_bay",
-  "label": "Drone bay",
-  "dept": "security",
-  "w": 2,
-  "h": 2,
-  "power": -3,
-  "staff": 1,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 40,
-   "parts": 30
+  {
+    "id": "drone_bay",
+    "label": "Drone bay",
+    "dept": "security",
+    "w": 2,
+    "h": 2,
+    "power": -3,
+    "staff": 1,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 40,
+      "parts": 30
+    },
+    "notes": "CAM's drones launch from racks on the hull: they run unmanned gunner pods at half strength and patrol for damage. Needs an outside wall."
   },
-  "notes": "CAM's drones launch from racks on the hull: they run unmanned gunner pods at half strength and patrol for damage. Needs an outside wall."
- },
- {
-  "id": "seed_vault",
-  "label": "Seed vault",
-  "dept": "husbandry",
-  "w": 2,
-  "h": 1,
-  "power": -1,
-  "staff": 0,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 40,
-   "parts": 20
+  {
+    "id": "seed_vault",
+    "label": "Seed vault",
+    "dept": "husbandry",
+    "w": 2,
+    "h": 1,
+    "power": -1,
+    "staff": 0,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 40,
+      "parts": 20
+    },
+    "notes": "Frozen embryos and DNA of every Earth animal the ship carries. Irreplaceable."
   },
-  "notes": "Frozen embryos and DNA of every Earth animal the ship carries. Irreplaceable."
- },
- {
-  "id": "captains_quarters",
-  "label": "Captain's quarters",
-  "dept": "command",
-  "w": 2,
-  "h": 2,
-  "power": -1,
-  "staff": 0,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 30,
-   "parts": 10
+  {
+    "id": "captains_quarters",
+    "label": "Captain's quarters",
+    "dept": "command",
+    "w": 2,
+    "h": 2,
+    "power": -1,
+    "staff": 0,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 30,
+      "parts": 10
+    },
+    "notes": "The captain's own room: more space for decor, aquariums and trophies. Passes down the captain line. One per ship."
   },
-  "notes": "The captain's own room: more space for decor, aquariums and trophies. Passes down the captain line. One per ship."
- },
- {
-  "id": "habitat",
-  "label": "Alien habitat",
-  "dept": "culture",
-  "w": 2,
-  "h": 2,
-  "power": -3,
-  "staff": 1,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 40,
-   "parts": 20,
-   "chemicals": 5
+  {
+    "id": "habitat",
+    "label": "Alien habitat",
+    "dept": "culture",
+    "w": 2,
+    "h": 2,
+    "power": -3,
+    "staff": 1,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 40,
+      "parts": 20,
+      "chemicals": 5
+    },
+    "notes": "A sealed room tuned to one people's home world: its heat, wet, soil or light. Crew from that world live here (4 per room). Retune it any time."
   },
-  "notes": "A sealed room tuned to one people's home world: its heat, wet, soil or light. Crew from that world live here (4 per room). Retune it any time."
- },
- {
-  "id": "cloning_lab",
-  "label": "Cloning lab",
-  "dept": "science",
-  "w": 2,
-  "h": 2,
-  "power": -4,
-  "staff": 1,
-  "unlockAct": 1,
-  "cost": {
-   "metals": 60,
-   "parts": 40,
-   "crystals": 10,
-   "exotics": 10
-  },
-  "notes": "Grows animals and people from the gene vault. Animals take days, people take weeks. A clone has the body, never the memories."
- }
+  {
+    "id": "cloning_lab",
+    "label": "Cloning lab",
+    "dept": "science",
+    "w": 2,
+    "h": 2,
+    "power": -4,
+    "staff": 1,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 60,
+      "parts": 40,
+      "crystals": 10,
+      "exotics": 10
+    },
+    "notes": "Grows animals and people from the gene vault. Animals take days, people take weeks. A clone has the body, never the memories."
+  }
 ]

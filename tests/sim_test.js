@@ -26,7 +26,7 @@ function script(SIM, seed, days) {
   const duties = ['construct', 'tend_crops', 'cook_meals', 'repair_rounds'];
   SIM.assign('CAPT', 'construct');
   SIM.working().filter(p => !p.isCaptain).forEach((p, i) => SIM.assign(p.id, duties[(i + 1) % duties.length]));
-  ok(SIM.build('medbay', 17, 11) === '', 'start med bay');
+  ok(SIM.build('medbay', 18, 11) === '', 'start med bay');
   SIM.advance(1440 * 10);
   ok(SIM.hasRoom('medbay'), 'med bay finished');
   // train an heir
@@ -156,12 +156,12 @@ const old = JSON.parse(SIM.serialize()); delete old.battery; delete old.batteryC
 SIM = freshSim(); SIM.load(old); SIM.advance(1440 * 3); sane(SIM.S);
 ok(SIM.S.version === SIM.VERSION, 'a v0.1 save loads and keeps running');
 // 10. a v0.3 save (rooms in rows) converts onto the deck plan
-const v3 = JSON.parse(SIM.serialize()); delete v3.decks; v3.cols = 18;
+const v3 = JSON.parse(SIM.serialize()); delete v3.decks; delete v3.shafts; delete v3.vaultV; v3.cols = 18;
 v3.rooms = [['bridge',0,0],['ai_core',0,3],['quarters',0,5],['galley',0,7],['hydroponics',1,0],['air_scrubber',1,3],['water_reclaimer',1,5],['quartermaster',1,7],['cryo_bay',2,0],['reactor',2,4],['workshop',2,7],['medbay',0,9],['quarters',1,9]]
   .map(([type, deck, x], i) => ({ uid: 100 + i, type, deck, x, w: 2, built: true, progress: 0, cond: 80 }));
 v3.rooms.push({ uid: 200, type: 'lab', deck: 2, x: 9, w: 2, built: false, progress: 3, cond: 100 });
 SIM = freshSim(); SIM.load(v3);
-ok(SIM.S.decks && SIM.S.rooms.length === 14, 'all 14 old rooms placed on the deck plan (' + SIM.S.rooms.length + ')');
+ok(SIM.S.decks && SIM.S.rooms.length === 14, 'all 14 old rooms placed on the deck plan (' + SIM.S.rooms.map(r => r.type + '@' + r.deck).join(' ') + ')');
 ok(SIM.S.rooms.every(r => SIM.isLinked(r)), 'every converted room is connected');
 ok(SIM.S.rooms.find(r => r.type === 'lab' && !r.built && r.progress === 3), 'construction progress carries over');
 ok(SIM.beds() === 8, 'two quarters still give 8 bunks');
@@ -172,13 +172,14 @@ SIM = freshSim(); SIM.newGame(31);
 SIM.createCaptain({ first: 'Lift', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
 SIM.S.res.metals = 2000; SIM.S.res.parts = 500;
 ok(SIM.S.decks.length === 3, 'the ship starts with three decks');
-ok(SIM.sealedSections(1).length === 3, 'the lower deck starts as three sealed sections');
+ok(SIM.sealedSections(1).length === 1, 'the cryo vault opens the back of the lower deck; one sealed section is left');
+ok(SIM.S.rooms.some(r => r.type === 'cryo_bay' && r.variant === 'vault' && r.deck === 1) && SIM.vaultReach(), 'new games start with the cryo vault downstairs, reachable by lift');
 ok(SIM.build('quarters', 22, 8, { variant: 'block', deck: 1 }).length > 0, "can't build on a sealed deck");
 ok(SIM.build('lift', 22, 9, { deck: 0 }) === '', 'one lift shaft placed on the main deck');
-ok(SIM.S.shafts.length === 1 && SIM.S.rooms.filter(r => r.type === 'lift').length === 1, 'no stops yet on the sealed decks');
-ok(SIM.shaftStatus(SIM.S.shafts[0].id)[1].state === 'waits for repair', 'the lower stop waits for repair');
-ok(SIM.repairSection(22, 9, 1) === '' && SIM.sealedSections(1).length === 2, 'repairing opens one section of the lower deck, not all of it');
-const stop = SIM.S.rooms.find(r => r.type === 'lift' && r.deck === 1);
+const sh0 = SIM.S.shafts[SIM.S.shafts.length - 1]; ok(SIM.S.shafts.length === 2 && SIM.S.rooms.filter(r => r.type === 'lift' && r.shaft === sh0.id).length === 1, 'no stops yet on the sealed decks');
+ok(SIM.shaftStatus(sh0.id)[1].state === 'waits for repair', 'the lower stop waits for repair');
+ok(SIM.repairSection(22, 9, 1) === '' && SIM.sealedSections(1).length === 0, 'repairing opens one section of the lower deck');
+const stop = SIM.S.rooms.find(r => r.type === 'lift' && r.deck === 1 && r.shaft === sh0.id);
 ok(stop && stop.built, 'the lower lift stop appeared by itself when the section opened (free)');
 ok(SIM.build('quarters', 22, 9, { variant: 'block', deck: 1 }).length > 0 || SIM.fits([[22, 9]], 1).length > 0, 'the shaft spot is reserved');
 ok(SIM.build('quarters', 23, 8, { variant: 'block', deck: 1 }) === '', 'quarters beside the lower stop');
@@ -199,7 +200,7 @@ ok(SIM.undoCount() === 1 && SIM.undo() === '', 'undo works');
 ok(SIM.S.rooms.find(r => r.uid === lowQ.uid).y === 8, 'undo puts the room back');
 ok(SIM.undo().length > 0, 'nothing more to undo');
 ok(SIM.canMove(stop.uid, 3, 3, 0).length > 0, "lift shafts can't be moved");
-ok(SIM.demolish(stop.uid) === '' && SIM.S.shafts.length === 0 && !SIM.S.rooms.some(r => r.type === 'lift'), 'taking a lift apart removes the whole shaft');
+{ const dm = SIM.demolish(stop.uid); ok(dm === '' && SIM.S.shafts.length === 1 && !SIM.S.rooms.some(r => r.type === 'lift' && r.shaft === sh0.id), 'taking a lift apart removes the whole shaft (' + dm + ', shafts ' + SIM.S.shafts.length + ')'); }
 ok(SIM.mass().mass > 0 && SIM.fits([[10, 10]], 3) === '', 'the new deck is open to build on');
 SIM.advance(1440 * 3); sane(SIM.S);
 // 12. a v0.4 save (one deck) gains the extra decks
@@ -1619,6 +1620,20 @@ SIM.advance(1440 * 2); sane(SIM.S);
   for (let i = 0; i < 40; i++) SIM.advance(SIM.DAY);
   ok(c.herds.some(h => h.sp === 'chicken' && h.count >= 3), 'the colony keeps its hens alive (' + c.herds.map(h => h.sp + ' ' + h.count).join(', ') + ')');
   ok(c.herds.some(h => h.src === 'wild') || true, 'ranchers may catch local animals');
+}
+// ---- 62. v0.60: the cryo vault moves to the lower deck in older saves ----
+{
+  const SIM = freshSim(); SIM.newGame(110); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  const j = JSON.parse(SIM.serialize());   // make it look like a save from before the vault
+  const cb = j.rooms.find(r => r.type === 'cryo_bay'); Object.assign(cb, { deck: 0, variant: 'standard', cells: [[6, 8], [7, 8], [8, 8], [9, 8], [6, 9], [7, 9], [8, 9], [9, 9]], x: 6, y: 8, size: 1, mk: 2 });
+  j.rooms = j.rooms.filter(r => r.type !== 'lift'); j.shafts = []; delete j.vaultV;
+  j.decks[1].hull = j.decks[1].hull.map(v => v ? 2 : 0); j.decks[1].corr = j.decks[1].corr.map(() => 0);
+  SIM.load(j);
+  const v = SIM.S.rooms.find(r => r.type === 'cryo_bay');
+  ok(v && v.variant === 'vault' && v.deck === 1 && v.mk === 2 && SIM.S.rooms.filter(r => r.type === 'cryo_bay').length === 1, 'an old save’s cryo bay moves down into the vault, upgrades and all');
+  ok(!SIM.vaultReach() && SIM.S.log.some(l => /cryo vault/.test(l.text)), 'until a lift connects it, crew can’t reach it, and CAM says so');
+  const sl = SIM.sleepers()[0]; ok(SIM.wake(sl.id) === '', 'waking still works without the lift');
+  ok(SIM.isLinked(v), 'the vault keeps working on its own');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

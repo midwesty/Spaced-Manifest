@@ -78,7 +78,7 @@ def steps(pg, name):
     pg.screenshot(path=f'{SHOTS}/{name}_4_manifest.png')
     # build a med bay in the first free space
     pg.click('[data-tab="ship"]'); pg.click('[data-bm="build"]'); pg.click('[data-bt="medbay"]'); pg.click('[data-bv="ward"]')
-    pg.select_option('#bpx', index=17); pg.select_option('#bpy', index=11); pg.click('#bplace'); pg.wait_for_timeout(200)
+    pg.select_option('#bpx', index=18); pg.select_option('#bpy', index=11); pg.click('#bplace'); pg.wait_for_timeout(200)
     if not pg.evaluate("SIM.S.rooms.some(r => r.type === 'medbay')"): errors.append(f'{name}: building the med bay failed: ' + pg.inner_text('#bpanel')[-120:])
     pg.click('[data-bm="corridor"]'); pg.click('[data-bm="hull"]'); pg.click('[data-bm="repair"]'); pg.click('[data-rep]'); pg.click('[data-bm="look"]')
     pg.wait_for_timeout(600); pg.screenshot(path=f'{SHOTS}/{name}_3d_built.png', full_page=True)
