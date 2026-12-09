@@ -1687,7 +1687,7 @@ function nowText(p) { if (!SIM.LIFEON() || !p.act || !['active', 'reviving'].inc
 function familyRows(p) {
   const link = id => { const q = S.people[id]; return q ? `<button class="linkish" data-fam="${id}">${esc(nameFor(q))}</button>${q.state === 'dead' ? ' <span class="muted">(died)</span>' : ''}` : ''; };
   let h = '';
-  if (p.partner || p.pstat === 'widowed') h += `<span>Partner</span><span>${p.pstat === 'widowed' ? 'Widowed' : (p.pstat === 'married' ? '💍 Married to ' : '♥ Seeing ') + link(p.partner)}${p.pregUntil ? ' · 🍼 expecting' : ''}</span>`;
+  if (p.partner || p.pstat === 'widowed') h += `<span>Partner</span><span>${p.pstat === 'widowed' ? 'Widowed' : (p.pstat === 'married' ? '💍 Married to ' : p.engaged ? '💍 Engaged to ' : '♥ Seeing ') + link(p.partner)}${p.engaged ? ' · wedding on day ' + (p.engaged + 1) : ''}${p.pregUntil ? ' · 🍼 expecting' : ''}</span>`;
   const kids = (p.children || []).filter(id => S.people[id]); if (kids.length) h += `<span>Children</span><span>${kids.map(link).join(', ')}</span>`;
   const par = (p.parents || []).filter(id => S.people[id]); if (par.length) h += `<span>Parents</span><span>${par.map(link).join(', ')}</span>`;
   if (p.innate && p.innate.length) h += `<span>Born with</span><span class="ok">Tolerance to ${esc(p.innate.map(t => (D.exposures.types.find(x => x.id === t) || {}).name || t).join(', '))}</span>`;

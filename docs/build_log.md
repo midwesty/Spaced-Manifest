@@ -16,6 +16,20 @@
 
 
 
+## v0.48.0 — the people close to you, weddings, birthdays, holidays (Dec 8, 2026)
+Ported in spirit from Humanaquarium (read only):
+- **Loved ones feel it.** When someone goes to the brig, gets latrine duty, loses their post, goes back into cryo, gets hurt, or leaves for a colony, their partner, family and close friends get a mood about it and a line in their story.
+- **Blame:** when it's the captain's sentence (not the steward's), those close to the person think less of the captain; partners and family say so.
+- **The captain's own partner:** sentencing them hurts the captain, strains the relationship, and can end it.
+- **The brig has visitors:** partners most often, then family, then friends. Inmates sharing the brig can get into fights (both hurt, a day longer) or become friends.
+- **Grudges:** a victim's close ones turn against the attacker; payback is noticed and logged; kind people sometimes decide to let it go.
+- **Weddings are events.** Couples get engaged, set a day, and marry in the best room aboard (arboretum, observation lounge, chapel, commons...). Close friends and family come and the galley feeds them; the captain officiates if awake. A wedding is put off if one of them is in the brig. Files show "Engaged to … · wedding on day N".
+- **Birthdays** once a ship year (friends make a fuss; the big ones are noted).
+- **Ship holidays:** Launch Day, the Long Night, Green Day (if there's hydroponics), Remembrance. A small morale lift and a little extra food.
+- The Daily Gale picks all of these up.
+- Data: life.json → close, family.wedding, calendar.
+- Tests: section 31 (engagement, then the wedding), section 51 (close ones, blame, visits, the captain's partner, birthdays, holidays).
+
 ## v0.47.0 — the colony builder works like the ship's (Dec 8, 2026)
 - **Same way of building as the decks.** Modes: Look, Build, Path, Move, with Undo. Build: pick from the same kind of tile palette, tap the map to drop a green or red outline, nudge with the arrows or pick a column and row, Rotate, then **Build here**. The status line says why a spot won't work. "Or let the builders pick a spot" is still there.
 - **Paths are painted by dragging**, like corridors, with an Erase toggle. Growing the claim lives in Path.

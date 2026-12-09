@@ -11,7 +11,7 @@
     {
       "id": "life",
       "title": "Births and deaths",
-      "match": "born|died|lost to space|funeral|buried|passed|expecting|married"
+      "match": "born|died|lost to space|funeral|buried|passed|expecting|married|engaged|wedding|turned \\d+ today"
     },
     {
       "id": "hazards",
@@ -31,7 +31,7 @@
     {
       "id": "order",
       "title": "Law and order",
-      "match": "brig|stole|missing|theft|fight|ruled|parole|prisoner|escaped|sentence|latrine"
+      "match": "brig|stole|missing|theft|fight|ruled|parole|prisoner|escaped|sentence|latrine|visited|fight in the brig"
     },
     {
       "id": "ship",

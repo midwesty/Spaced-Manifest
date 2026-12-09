@@ -151,6 +151,13 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap names in the log, debriefs, reports and CAM's bar.
 - [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
 
+## The people close to you (v0.48)
+- [ ] Send someone with a partner or close friend to the brig: check the partner's moods and story; check how they feel about the captain.
+- [ ] Watch for brig visits (person's story) and, with two inmates, a fight.
+- [ ] A dating couple gets engaged, then marries on the day set; guests get a mood.
+- [ ] Birthdays in the log; a ship holiday (Launch Day is day 1 of each ship year).
+- [ ] Your captain dating someone you then sentence: the captain's moods, and maybe a breakup.
+
 ## Colony builder (v0.47)
 - [ ] Colony → Build: pick a building, tap the 3D town, nudge, Rotate, Build here. Does it feel like building on the ship?
 - [ ] Path: drag to lay path; Erase; grow the claim.

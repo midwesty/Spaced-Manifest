@@ -982,9 +982,10 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.canRomance(w, m), 'two adults can fall for each other');
   const cap = SIM.S.people[SIM.S.captain]; ok(!SIM.canRomance(w, w), 'not with themselves');
   SIM.couple(w, m, 'dating'); for (const [a, b] of [[w, m], [m, w]]) { a.rel[b.id].a = 70; a.rel[b.id].f = 70; a.rel[b.id].r = 80; }
-  SIM.advance(SIM.DAY * 2);
-  ok(w.pstat === 'married' && m.partner === w.id, 'dating turns into marriage');
-  ok(w.pregUntil > 0 || (w.children || []).length > 0, 'they are expecting');
+  SIM.advance(SIM.DAY * 2); ok(w.engaged > 0 && m.engaged === w.engaged, 'dating turns into an engagement, with a wedding day set');
+  for (let i = 0; i < 12 && w.pstat !== 'married'; i++) SIM.advance(SIM.DAY);
+  ok(w.pstat === 'married' && m.partner === w.id && SIM.S.log.some(l => /were married/.test(l.text)), 'the wedding day comes and they marry');
+  SIM.advance(SIM.DAY); ok(w.pregUntil > 0 || (w.children || []).length > 0, 'they are expecting');
   for (let i = 0; i < 12 && !(w.children || []).length; i++) SIM.advance(SIM.DAY);
   const kid = (w.children || []).map(id => SIM.S.people[id])[0];
   ok(kid && kid.state === 'active' && kid.parents.includes(m.id) && SIM.ageOf(kid) < 1, 'a baby is born aboard');
@@ -1381,6 +1382,27 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(moved && c.res.metals < m0, 'a building can be moved for a quarter of its metals');
   const m1 = c.res.metals; ok(SIM.demolishBld(c.id, st.uid) === '' && c.res.metals > m1 && !c.buildings.includes(st), 'and cancelled or taken down, with a refund');
   ok(SIM.demolishBld(c.id, c.buildings.find(b => b.type === 'landing_hub').uid) !== '', 'the landing hub stays');
+}
+// ---- 51. v0.48: the people close to you, brig visits and fights, letting go, birthdays and holidays ----
+{
+  const SIM = freshSim(); SIM.newGame(89); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); Object.assign(SIM.S.res, { food: 3000, water: 3000, metals: 900, parts: 300 }); SIM.S.act = 5;
+  const place = t => { for (let y = 0; y < 30; y++) for (let x = 0; x < 40; x++) if (!SIM.canBuild(t, x, y)) { SIM.build(t, x, y); const r = SIM.S.rooms[SIM.S.rooms.length - 1]; r.built = true; SIM.relink(); if (SIM.isLinked(r)) return true; SIM.demolish(r.uid); } return false; };
+  ok(place('brig'), 'a brig');
+  const ppl = SIM.sleepers().slice(0, 6); for (const p of ppl) { SIM.S.people[p.id].state = 'active'; SIM.S.people[p.id].reviveLeft = 0; SIM.lifeInit && SIM.lifeInit(SIM.S.people[p.id]); }
+  const [a, b, c] = ppl.map(p => SIM.S.people[p.id]); SIM.couple(a, b, 'dating'); SIM.relOf(c, a).a = 60;
+  SIM.S.cases = [{ id: 'k1', pid: a.id, kind: 'theft', text: 'test', t: SIM.S.t }]; SIM.sentence('k1', 'brig', false);
+  ok(b.moodlets.some(m => /in the brig/.test(m.text)) && c.moodlets.some(m => /in the brig/.test(m.text)), 'a partner and a close friend feel it when someone goes to the brig');
+  ok(SIM.relOf(b, SIM.S.people[SIM.S.captain]).a < 0, 'and the partner blames the captain who sent them');
+  let visited = false; for (let i = 0; i < 6 && !visited; i++) { SIM.advance(SIM.DAY); visited = a.moodlets.some(m => /Visited by/.test(m.text)); }
+  ok(visited, 'loved ones visit the brig');
+  // the captain's own partner
+  const cap = SIM.S.people[SIM.S.captain]; a.brigUntil = 0; SIM.breakup(a, b); SIM.couple(a, cap, 'dating'); SIM.relOf(a, cap).a = 15;
+  SIM.S.cases = [{ id: 'k2', pid: a.id, kind: 'theft', text: 'test', t: SIM.S.t }]; SIM.sentence('k2', 'brig', false);
+  ok(cap.moodlets.some(m => /Had to sentence/.test(m.text)) && (a.partner !== cap.id || SIM.relOf(a, cap).a < 15), 'sentencing your own partner costs the captain, and maybe the relationship');
+  // birthdays and holidays
+  const F = 120; let bd = false, hol = false; for (let i = 0; i < F + 2 && !(bd && hol); i++) { SIM.advance(SIM.DAY); bd = bd || SIM.S.log.some(l => /turned \d+ today/.test(l.text)); hol = hol || SIM.S.log.some(l => /Launch Day|Long Night|Green Day|Remembrance/.test(l.text)); }
+  ok(bd, 'birthdays are celebrated'); ok(hol, 'the ship keeps its holidays');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
