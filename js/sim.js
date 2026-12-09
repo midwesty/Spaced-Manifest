@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.53.0';
+const VERSION = '0.54.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -306,6 +306,16 @@ function canBuild(type, x, y, o) {
   if (D.through[type] && !outsideFace(type, cells, d0, null)) return 'Needs an outside wall: place it against the edge of the hull, or on the top or bottom deck under open space.';
   return afford(def.cost);
 }
+/* ---------- copying a room (v0.54): a copy is built like any room, then catches up to the original's upgrades and decor ---------- */
+function copyPlan(uid) { const r = S.rooms.find(q => q.uid === uid); if (!r) return null; return { mk: r.mk || 1, decor: (r.decor || []).filter(e => e.item && !e.fish).map(e => e.item), from: D.room[r.type].label }; }
+function setPlan(uid, plan) { const r = S.rooms.find(q => q.uid === uid); if (r && plan) r.plan = JSON.parse(JSON.stringify(plan)); }
+function followPlan(r) {
+  const pl = r.plan; if (!pl || !r.built) return;
+  while (pl.decor && pl.decor.length) { const it = pl.decor[0]; if (canDecor(r.uid, it)) break; addDecor(r.uid, it); pl.decor.shift(); }
+  if ((r.mk || 1) < pl.mk && !r.up) { if (!canUpgrade(r.uid)) upgradeRoom(r.uid); else return; }
+  if ((r.mk || 1) >= pl.mk && !(pl.decor || []).length) delete r.plan;
+}
+function planDay() { for (const r of S.rooms) if (r.plan && r.built && !r.up) followPlan(r); }   // retry when we can afford it
 function build(type, x, y, o) {
   const why = canBuild(type, x, y, o); if (why) return why;
   const d = (o && o.deck) || 0, def = D.room[type], cells = placeCells(type, x, y, o), dk = DK(d);
@@ -1975,7 +1985,39 @@ function canLaunch(type, team, prep) {
   if (team.length === working().length) return 'Someone has to stay aboard.';
   return '';
 }
+/* ---------- auto-staffing a mission (v0.54): best results, training, or safest; protected people stay home ---------- */
+function autoTeam(type, prep, how) {
+  how = how || 'best'; const md = MISSION_DEFS[type], def = D.mission[type]; if (!md || !def) return { team: [], roles: {}, left: [] };
+  const mins = (mgrState().personnel || {}).mins || {}, onDuty = {}; for (const p of working()) if (p.duty) onDuty[p.duty] = (onDuty[p.duty] || 0) + 1;
+  const kids = new Set(); for (const id of S.order) { const k = P(id); if (k && k.state !== 'dead' && FM() && ageOf(k) < 1) for (const pa of (k.parents || [])) kids.add(pa); }
+  const left = [];
+  const ok = p => { const why = p.isCaptain ? 'the captain' : p.noAway ? 'kept aboard' : p.injured ? 'hurt' : p.health < (how === 'safe' ? 75 : 50) ? 'not well' : kids.has(p.id) ? 'a baby at home' : FM() && ageOf(p) < 18 ? 'too young' : councilSeatOf(p.id) && S.council && (S.council.proposal || S.council.ultimatum) ? 'needed at a council vote' : p.duty && mins[p.duty] && onDuty[p.duty] <= mins[p.duty] ? 'needed to keep ' + D.duty[p.duty].label.toLowerCase() + ' at its minimum' : '';
+    if (why) left.push({ id: p.id, why }); return !why; };
+  const pool = working().filter(p => p.state === 'active' && ok(p));
+  const sk = p => def.skills.reduce((a, k) => a + effSkill(p, k), 0) / Math.max(1, def.skills.length);
+  const cr = md.craft && prep && prep.craft && S.fleet.find(c => c.id === prep.craft), seats = cr ? craftStats(cr).seats : 99, max = Math.min(def.maxTeam, seats);
+  const team = [];
+  const score = t => missionOdds(type, t, Object.assign({}, prep, { roles: {} })).odds || 0;
+  if (how === 'train') {   // one expert to keep them safe, then the people who most need the practice
+    const ex = pool.slice().sort((a, b) => sk(b) - sk(a))[0]; if (ex) team.push(ex.id);
+    for (const p of pool.filter(p => p !== ex).sort((a, b) => sk(a) - sk(b) || b.health - a.health)) { if (team.length >= Math.min(max, Math.max(def.minTeam, 3))) break; team.push(p.id); }
+  } else {
+    const rank = how === 'safe' ? p => sk(p) * 2 + p.health / 25 + Object.values(p.skills || {}).reduce((a, b) => a + b, 0) / 6 : sk;
+    const cands = pool.slice().sort((a, b) => rank(b) - rank(a)).slice(0, 14);
+    while (team.length < max) { let best = null, bs = team.length ? score(team) : -1;
+      for (const p of cands) { if (team.includes(p.id)) continue; const v = score([...team, p.id]) + (how === 'safe' ? rank(p) * 0.3 : 0); if (v > bs + (team.length < def.minTeam ? -999 : 0.5)) { bs = v; best = p.id; } }
+      if (!best) break; team.push(best); if (how === 'safe' && team.length >= def.minTeam + 1) break; }
+  }
+  const roles = {}, R = RL();
+  if (R) { const pick = (role, eff) => { const c = team.filter(id => !Object.values(roles).includes(id)).map(id => [id, eff(id)]).sort((a, b) => b[1] - a[1])[0]; return c ? c[0] : null; };
+    if (md.craft) { const pi = pick('pilot', id => roleEff('pilot', id)); roles.pilot = pi && roleEff('pilot', pi) >= roleEff('pilot', 'cam') ? pi : 'cam'; }
+    const ld = pick('lead', id => roleEff('lead', id)); if (ld) roles.lead = ld;
+    const spc = specFor(type); if (spc) { const sp = pick('spec', id => roleEff(spc.id, id)); if (sp) roles.spec = sp; } }
+  return { team, roles, left: left.filter(x => x.why !== 'the captain') };
+}
+function setNoAway(id, on) { const p = P(id); if (!p) return 'No one.'; if (on) p.noAway = true; else delete p.noAway; return ''; }
 function launch(type, team, prep) {
+  S.lastTeam = S.lastTeam || {}; S.lastTeam[type] = { team: team.slice(), roles: Object.assign({}, (prep && prep.roles) || {}) };
   prep = Object.assign({}, prep || {});
   if (MISSION_DEFS[type] && MISSION_DEFS[type].target === 'system' && S.map) prep.target = S.map.here;
   const why = canLaunch(type, team, prep); if (why) return why;
@@ -2272,7 +2314,7 @@ function flows() {
   return { F, sum, pf };
 }
 function day() {
-  SSC = null; printPaper(); dnaDay(); mishapDay();
+  SSC = null; printPaper(); dnaDay(); mishapDay(); planDay();
   const sw = S.cfg.switches, aw = awake(), work = working(), n = aw.length;
   const offline = !!S.offlineRun;
   const out = id => shiftOutput(id);
@@ -2337,9 +2379,9 @@ function day() {
   const job = buildQueue()[0];   // highest priority first; new rooms before upgrades at the same priority
   if (job && !job.built) {
     const site = job; if (!Number.isFinite(site.progress)) site.progress = 0; site.progress += (1 + out('construct') * 1.5) * pf;   // CAM's drones always help a little
-    if (site.progress >= buildNeed(site)) { site.built = true; delete site.prio; S.stats.built++; relink(); say('built', { room: D.room[site.type].label }); computeSuggestion(); }
+    if (site.progress >= buildNeed(site)) { site.built = true; delete site.prio; S.stats.built++; relink(); say('built', { room: D.room[site.type].label }); computeSuggestion(); followPlan(site); }
   } else if (job) {
-    const up = job; up.upProg += (1 + out('construct') * 1.5) * pf; if (up.upProg >= upgradeNeed(up)) { up.mk = up.up; delete up.up; delete up.upProg; delete up.prio; SSC = null; log(D.room[up.type].label + ' upgraded to ' + TIER(up).label + '.', 'good'); }
+    const up = job; up.upProg += (1 + out('construct') * 1.5) * pf; if (up.upProg >= upgradeNeed(up)) { up.mk = up.up; delete up.up; delete up.upProg; delete up.prio; SSC = null; followPlan(up); log(D.room[up.type].label + ' upgraded to ' + TIER(up).label + '.', 'good'); }
   }
   if (D.ship.droneScrap) S.res.metals += D.ship.droneScrap;   // CAM's drones pick scrap out of the dead spaces
   // the shipyard: craft are built by hangar and docking crews (and a little by CAM's drones)
@@ -3236,7 +3278,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

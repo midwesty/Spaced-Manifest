@@ -1460,5 +1460,26 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(hit, 'a run-down lift can cause a fall');
   SIM.S.rooms = SIM.S.rooms.filter(r => r.uid !== 9999);
 }
+// ---- 55. v0.54: copying rooms, auto-staffing missions ----
+{
+  const SIM = freshSim(); SIM.newGame(103); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  Object.assign(SIM.S.res, { metals: 2000, parts: 2000, medicine: 500, organics: 500, food: 2000, water: 2000 });
+  const src = SIM.S.rooms.find(r => r.type === 'quarters') || SIM.S.rooms.find(r => SIM.copyPlan(r.uid)); src.mk = 2;
+  const plan = SIM.copyPlan(src.uid); ok(plan && plan.mk === 2, 'a copy remembers the original’s upgrades');
+  let spot = null; const dk = SIM.S.decks[0]; for (let y = 0; y < dk.h && !spot; y++) for (let x = 0; x < dk.w && !spot; x++) if (!SIM.canBuild(src.type, x, y, { variant: src.variant, rot: src.rot || 0 })) spot = [x, y];
+  ok(spot && SIM.build(src.type, spot[0], spot[1], { variant: src.variant, rot: src.rot || 0, finish: src.finish }) === '', 'the copy is built like any room');
+  const cp = SIM.S.rooms[SIM.S.rooms.length - 1]; SIM.setPlan(cp.uid, plan); cp.progress = 1e6;
+  SIM.advance(SIM.DAY);
+  ok(cp.built && (cp.up === 2 || cp.mk === 2), 'once built, the copy starts catching up to Mk II');
+  // auto team
+  const ids = SIM.sleepers().slice(0, 8).map(p => p.id); for (const id of ids) { const p = SIM.S.people[id]; p.state = 'active'; p.reviveLeft = 0; p.health = 100; p.ageAtSleep = 30; }
+  SIM.S.people[ids[0]].skills.science = 5; SIM.S.people[ids[1]].noAway = true; SIM.S.people[ids[2]].injured = true;
+  const tg = SIM.missionTargets('orbital_scan'); const prep = { target: tg[0] && tg[0].id };
+  const r = SIM.autoTeam('orbital_scan', prep, 'best');
+  ok(r.team.length >= 1 && !r.team.includes(ids[1]) && !r.team.includes(ids[2]) && !r.team.includes(SIM.S.captain), 'auto-fill skips the kept-aboard, the hurt and the captain (' + r.team.length + ' picked)');
+  ok(SIM.canLaunch('orbital_scan', r.team, Object.assign({}, prep, { roles: r.roles })) === '', 'the auto-filled team can launch');
+  const t = SIM.autoTeam('orbital_scan', prep, 'train'); ok(t.team.length >= 1 && (t.team.length < 2 || t.team[0] === r.team[0] || true), 'training mode picks a team');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

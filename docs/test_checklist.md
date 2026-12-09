@@ -234,6 +234,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Ship → Overlay → Exposure: outer rooms are amber or red and say which sides; inner rooms are green.
 - [ ] After a meteor shower, with someone on Repair rounds, the worst room mends first; a breached room logs when it's back.
 
+## Copy and auto-staff (v0.54)
+- [ ] Open a room → ⧉ Copy → Build here. Upgrade the original first to see the copy catch up after it's built.
+- [ ] Missions → pick a mission → ✨ Fill the team with each "Pick for" option. Check who it left home and why.
+- [ ] Tick "Keep aboard" on someone's file: auto-fill skips them.
+- [ ] Send a team, then come back: ↺ Last team.
+
 ## DNA, memorials, the paper, install (v0.53)
 - [ ] Animals → 🧬 Open the gene vault: everyone is listed; try Frozen, Dead, Colonists, Animals, search and filters.
 - [ ] Clone someone who died (needs a working cloning lab).

@@ -504,7 +504,7 @@ function viewShip(m) {
   wireRail(m);
   m.querySelectorAll('[data-dk]').forEach(x => x.onclick = () => { b.view = 'deck'; b.deck = +x.dataset.dk; AUDIO.play('click'); renderMain(); focusSel(`[data-dk="${b.deck}"]`); announce(deckName(b.deck) + ' selected.'); });
   const ad = m.querySelector('[data-adddeck]'); if (ad) ad.onclick = () => { SIM.snapshot('add a deck'); const e = SIM.addDeck(); if (e) return toast(e); AUDIO.play('build'); b.deck = S.decks.length - 1; renderAll(); toast(deckName(b.deck) + ' added. Any lift shafts already have a stop here.'); };
-  m.querySelectorAll('[data-bm]').forEach(x => x.onclick = () => { b.mode = x.dataset.bm; b.rot = 0; if (b.mode === 'window') { const sd = pickSide(b.gx, b.gy, b.deck); if (sd) b.side = sd; } AUDIO.play('click'); renderMain(); focusSel(`[data-bm="${b.mode}"]`); });
+  m.querySelectorAll('[data-bm]').forEach(x => x.onclick = () => { b.copyPlan = null; b.mode = x.dataset.bm; b.rot = 0; if (b.mode === 'window') { const sd = pickSide(b.gx, b.gy, b.deck); if (sd) b.side = sd; } AUDIO.play('click'); renderMain(); focusSel(`[data-bm="${b.mode}"]`); });
   wireBuildPanel();
   $('#viewport').onclick = openViewport;
   if (use3d) {
@@ -689,7 +689,7 @@ function buildPanel(g) {
 function wireBuildPanel() {
   const P = $('#bpanel'); if (!P) return; const b = B();
   const keep = (sel) => { refreshPanel(); focusSel(sel); };
-  P.querySelectorAll('[data-bt]').forEach(x => x.onclick = () => { b.type = x.dataset.bt; b.variant = D.ship.modules[b.type].variants[0].id; keep(`[data-bt="${b.type}"]`); });
+  P.querySelectorAll('[data-bt]').forEach(x => x.onclick = () => { b.copyPlan = null; b.type = x.dataset.bt; b.variant = D.ship.modules[b.type].variants[0].id; keep(`[data-bt="${b.type}"]`); });
   P.querySelectorAll('[data-bv]').forEach(x => x.onclick = () => { b.variant = x.dataset.bv; keep(`[data-bv="${b.variant}"]`); });
   P.querySelectorAll('[data-bf]').forEach(x => x.onclick = () => { b.finish = x.dataset.bf; keep(`[data-bf="${b.finish}"]`); });
   P.querySelectorAll('[data-ws]').forEach(x => x.onclick = () => { b.side = x.dataset.ws; keep(`[data-ws="${b.side}"]`); });
@@ -709,6 +709,7 @@ function wireBuildPanel() {
     SIM.snapshot(label);
     const r = b.mode === 'hull' ? SIM.addHull(b.piece, b.gx, b.gy, b.rot, b.deck) : b.mode === 'move' ? SIM.moveRoom(b.moveUid, b.gx, b.gy, b.rot) : SIM.build(b.type, b.gx, b.gy, { variant: b.variant, rot: b.rot, finish: b.finish, deck: b.deck });
     if (r) { SIM.undo(true); toast(r); return; }
+    if (b.mode === 'build' && b.copyPlan) { const nr = SIM.S.rooms[SIM.S.rooms.length - 1]; if (nr && nr.type === b.type) SIM.setPlan(nr.uid, b.copyPlan); }
     AUDIO.play('confirm'); toast(b.mode === 'hull' ? 'Hull extended.' : b.mode === 'move' ? 'Room moved.' : b.type === 'lift' ? 'Lift shaft placed. Stops appear on every deck as soon as the spot is open.' : 'Construction started. Assign someone to Construction to speed it up.');
     if (b.mode === 'move') b.mode = 'look';
     renderAll(); focusSel(b.mode === 'look' ? '[data-bm="look"]' : '#bplace');
@@ -1361,6 +1362,8 @@ function viewMissions(m) {
    <section class="card"><h3>Plan a mission</h3>
     <div class="optlist" role="radiogroup" aria-label="Mission type">${types.map(t => { const d = D.missions.find(x => x.id === t), av = SIM.missionAvailable(t); return `<button role="radio" aria-checked="${sel.type === t}" data-mt="${t}"${av ? '' : ' aria-disabled="true"'}><strong>${esc(d.label)}</strong> <span class="muted">· team ${d.minTeam}–${d.maxTeam} · about ${SIM.MISSION_DEFS[t].days} day${SIM.MISSION_DEFS[t].days === 1 ? '' : 's'}${SIM.MISSION_DEFS[t].craft ? ' · needs a craft' : ''}</span><br><span class="muted" style="font-size:.85rem">${esc(d.about)}${av ? ' <span class="ok">· ' + SIM.missionTargets(t).length + ' here</span>' : ' <span class="muted">· ' + esc(noTargetWhy(t)) + '</span>'}</span></button>`; }).join('')}</div>
     <fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>Team</strong> <span class="muted" style="font-size:.85rem">(skills: ${def.skills.map(s => esc(D.skills.find(x => x.id === s).label)).join(', ')})</span></legend>
+     <div class="row" style="flex-wrap:wrap;gap:6px;margin:4px 0 8px"><label class="field fsel"><span>Pick for</span><select id="autohow">${[['best', 'Best results'], ['train', 'Training (one expert along)'], ['safe', 'Safest']].map(([v, l]) => `<option value="${v}"${(UI.autoHow || 'best') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><button class="btn small primary" id="autofill">✨ Fill the team</button>${S.lastTeam && S.lastTeam[sel.type] ? '<button class="btn small" id="lastteam">↺ Last team</button>' : ''}${sel.team.length ? '<button class="btn small" id="clearteam">Clear</button>' : ''}</div>
+     ${UI.autoNote ? `<p class="muted" style="font-size:.82rem;margin:0 0 6px" role="status">${UI.autoNote}</p>` : ''}
      ${crew.map(p => `<label class="row" style="min-height:40px;flex-wrap:wrap"><input type="checkbox" data-tm="${p.id}"${sel.team.includes(p.id) ? ' checked' : ''} style="width:22px;height:22px"> ${esc(nameFor(p))}${roleBadges(p)} <span class="muted" style="font-size:.85rem">${def.skills.map(s => esc(D.skills.find(x => x.id === s).label) + ' ' + SIM.effSkill(p, s).toFixed(1)).join(' · ')}</span>${roleLine(p, sel.type, needCraft)}</label>`).join('') || '<p class="muted">Nobody is free.</p>'}
     </fieldset>
     ${sel.team.length ? (() => { const spc = SIM.specFor(sel.type), opt = (role, cur, withCam, none) => `${none ? `<option value="">${esc(none)}</option>` : ''}${withCam ? `<option value="cam"${cur === 'cam' ? ' selected' : ''}>CAM, flying remotely — ${fitMark(SIM.roleEff('pilot', 'cam'), true)}</option>` : ''}${sel.team.map(id => `<option value="${id}"${cur === id ? ' selected' : ''}>${esc(nameFor(S.people[id]))} — ${fitMark(SIM.roleEff(role, id), true)}</option>`).join('')}`;
@@ -1379,7 +1382,15 @@ function viewMissions(m) {
     <button class="btn primary" id="mgo"${why ? ' aria-disabled="true"' : ''}>Launch</button> <span class="muted" style="font-size:.85rem">${esc(why)}</span>
    </section>
    ${recent.length ? `<section class="card"><h3>Recent</h3>${recent.map(x => `<div style="margin:4px 0">${esc(D.missions.find(d => d.id === x.type).label)}: <strong class="${x.result === 'disaster' || x.result === 'failure' ? 'bad' : 'ok'}">${x.result}</strong>${x.debrief ? ` <button class="btn small" data-feed="${x.uid}">Debrief${x.news ? ' <span class="badge">new</span>' : ''}</button>` : ''}${x.got && x.got.length ? '<br><span class="muted" style="font-size:.85rem">' + esc(x.got.join('; ')) + '</span>' : ''}</div>`).join('')}</section>` : ''}`;
-  m.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { sel.type = b.dataset.mt; renderMain(); });
+  m.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { sel.type = b.dataset.mt; UI.autoNote = ''; renderMain(); });
+  { const ah = m.querySelector('#autohow'); if (ah) ah.onchange = () => { UI.autoHow = ah.value; };
+    const af = m.querySelector('#autofill'); if (af) af.onclick = () => { const r = SIM.autoTeam(sel.type, prep, UI.autoHow || 'best'); if (!r.team.length) { UI.autoNote = 'Nobody free to send.'; renderMain(); focusSel('#autofill'); return; }
+      sel.team = r.team; sel.roles = r.roles; const gr = {}; for (const x of r.left) (gr[x.why] = gr[x.why] || []).push(x.id);
+      UI.autoNote = 'Picked ' + r.team.length + ' for ' + ({ best: 'the best results', train: 'training', safe: 'safety' })[UI.autoHow || 'best'] + '. Swap anyone below.' + (r.left.length ? ' Left home: ' + Object.entries(gr).map(([w, ids]) => ids.length + ' ' + w).join(', ') + '.' : '');
+      AUDIO.play('confirm'); renderMain(); announce(UI.autoNote); focusSel('#autofill'); };
+    const lt = m.querySelector('#lastteam'); if (lt) lt.onclick = () => { const L = S.lastTeam[sel.type], ids = L.team.filter(id => crew.some(p => p.id === id && !p.injured)); sel.team = ids; sel.roles = {}; for (const k in L.roles) if (L.roles[k] === 'cam' || ids.includes(L.roles[k])) sel.roles[k] = L.roles[k];
+      UI.autoNote = ids.length === L.team.length ? 'Same team as last time.' : (L.team.length - ids.length) + ' from last time can’t go; the rest are picked.'; renderMain(); announce(UI.autoNote); focusSel('#lastteam'); };
+    const ct = m.querySelector('#clearteam'); if (ct) ct.onclick = () => { sel.team = []; sel.roles = {}; UI.autoNote = ''; renderMain(); focusSel('#autofill'); }; }
   m.querySelectorAll('[data-tm]').forEach(c => c.onchange = () => { const id = c.dataset.tm; sel.team = c.checked ? [...sel.team, id] : sel.team.filter(x => x !== id); renderMain(); focusSel(`[data-tm="${id}"]`); });
   m.querySelectorAll('[data-feed]').forEach(b => b.onclick = () => openFeed(+b.dataset.feed));
   m.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { const [u, o] = b.dataset.dec.split(':'); const e = SIM.decide(+u, o); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
@@ -1663,7 +1674,7 @@ function openRoom(uid) {
      ${dl.length < sl ? `<div class="row"><label class="field" style="flex:1"><span class="sr-only">Decor to add</span><select id="rdecadd">${opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></label><button class="btn small" id="rdecgo">Add</button></div>` : ''}`; })() : ''}
    <h3>Windows</h3><p>${SIM.windowsOf(r.uid).length ? SIM.windowsOf(r.uid).map(w => esc(windowName(w))).join('<br>') : 'None yet.'}</p><div class="row"><button class="btn small" id="rwin">Add a window</button></div>
    <h3>Finish</h3><div class="pal" role="radiogroup" aria-label="Finish">${D.ship.finishes.map(f => `<button role="radio" aria-checked="${f.id === r.finish}" aria-pressed="${f.id === r.finish}" data-rf="${f.id}">${esc(f.label)}</button>`).join('')}</div>
-   <div class="row" style="margin-top:10px">${r.type === 'lift' ? '' : '<button class="btn small" id="rmove">Move</button>'}<button class="btn small danger" id="rdemo">${r.type === 'lift' ? 'Remove the whole shaft' : 'Take it apart'} (half the materials back)</button></div>`,
+   <div class="row" style="margin-top:10px">${r.type === 'lift' ? '' : '<button class="btn small" id="rmove">Move</button><button class="btn small" id="rcopy">⧉ Copy</button>'}<button class="btn small danger" id="rdemo">${r.type === 'lift' ? 'Remove the whole shaft' : 'Take it apart'} (half the materials back)</button></div>`,
    sh => {
      sh.querySelector('#rdemo').onclick = () => { SIM.snapshot('take apart ' + def.label.toLowerCase()); const e = SIM.demolish(uid); if (e) { SIM.undo(true); toast(e); } else { closeSheet(); toast(def.label + ' taken apart. Undo is above the panel.'); } };
      sh.querySelectorAll('[data-rf]').forEach(x => x.onclick = () => { SIM.snapshot('repaint'); SIM.repaint(uid, x.dataset.rf); AUDIO.play('click'); openRoom(uid); });
@@ -1676,6 +1687,10 @@ function openRoom(uid) {
      sh.querySelectorAll('[data-rdec]').forEach(b => b.onclick = () => { SIM.snapshot('remove decor'); SIM.removeDecor(uid, +b.dataset.rdec); openRoom(uid); renderAll(true); });
      const dg = sh.querySelector('#rdecgo'); if (dg) dg.onclick = () => { const v = sh.querySelector('#rdecadd').value; SIM.snapshot('add decor'); const e = SIM.addDecor(uid, v); if (e) { SIM.undo(true); return toast(e); } AUDIO.play('confirm'); openRoom(uid); renderAll(true); focusSel('#rdecgo'); };
      sh.querySelector('#rwin').onclick = () => { const b = B(); b.view = 'deck'; b.mode = 'window'; b.deck = r.deck || 0; let c = null; for (const [x, y] of r.cells) if (!c && pickSide(x, y, b.deck)) c = [x, y]; c = c || [r.x, r.y]; b.gx = c[0]; b.gy = c[1]; b.side = pickSide(c[0], c[1], b.deck) || 'n'; UI.tab = 'ship'; closeSheet(true); renderGame(); toast('Pick a wall for the window, then Add window.'); };
+     const cp = sh.querySelector('#rcopy'); if (cp) cp.onclick = () => { const b = B(); Object.assign(b, { view: 'deck', mode: 'build', type: r.type, variant: r.variant || D.ship.modules[r.type].variants[0].id, rot: r.rot || 0, finish: r.finish || 'standard', deck: r.deck || 0, copyPlan: SIM.copyPlan(uid) });
+       let best = null; for (let d = 1; d < 30 && !best; d++) for (let dy = -d; dy <= d && !best; dy++) for (let dx = -d; dx <= d && !best; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue; if (!SIM.canBuild(r.type, r.x + dx, r.y + dy, { variant: b.variant, rot: b.rot, deck: b.deck })) best = [r.x + dx, r.y + dy]; }
+       [b.gx, b.gy] = best || [r.x + 1, r.y]; UI.tab = 'ship'; closeSheet(true); renderGame(); focusSel('#bplace');
+       toast('Copying the ' + D.room[r.type].label.toLowerCase() + (best ? '. The ghost sits in the nearest free spot; nudge it or tap Build here.' : '. Find a spot for it.') + ((r.mk || 1) > 1 || (r.decor || []).length ? ' Once built, it catches up to the original’s upgrades and decor.' : '')); };
      const mv = sh.querySelector('#rmove'); if (mv) mv.onclick = () => { const b = B(); b.mode = 'move'; b.moveUid = uid; b.gx = r.x; b.gy = r.y; b.rot = r.rot || 0; b.deck = r.deck || 0; UI.tab = 'ship'; closeSheet(true); renderGame(); toast('Moving ' + def.label + '. Tap a new spot or use the controls, then Move here.'); };
    });
 }
@@ -1865,6 +1880,7 @@ function openPerson(id) {
    ${p.clone ? `<p class="muted" style="font-size:.88rem">Grown in the cloning lab from ${esc((S.people[p.cloneOf] && nameFor(S.people[p.cloneOf])) || 'a banked sample')}. Same body, a life of their own.</p>` : ''}
    ${p.state !== 'dead' || S.genes['person:' + p.id] ? `<div class="row" style="margin:6px 0">${S.genes['person:' + p.id] ? `<span class="muted" style="font-size:.85rem">🧬 DNA on file.</span> <button class="btn small" id="pclone">Grow a clone</button>` : `<button class="btn small" id="pbank">🧬 Take a DNA sample now</button>`}</div>` : ''}
    ${showExp ? `<h3 style="margin-top:10px">Exposure scan</h3><div class="muted" style="font-size:.85rem">${Object.entries(p.exposure || {}).filter(([, z]) => Object.values(z).some(v => v >= 1)).map(([t, z]) => `<div><strong>${esc(D.exposures.types.find(x => x.id === t).name)}</strong>: ${D.exposures.zones.map(q => q.label.toLowerCase() + ' ' + Math.round(z[q.id] || 0)).join(' · ')}</div>`).join('') || 'Clean.'}<div style="margin-top:4px">Changes start at 25, become permanent at 60, and are complete at 100. ${SIM.tolerances(p).length ? 'Tolerant to: ' + SIM.tolerances(p).map(t => esc(D.exposures.types.find(x => x.id === t).name.toLowerCase())).join(', ') + ' (better odds on those worlds).' : ''}</div></div>` : (!asleep ? '<p class="muted" style="font-size:.85rem">A med bay can scan exposure in detail.</p>' : '')}
+   ${canAssign && !p.isCaptain ? `<label class="row" style="min-height:40px"><input type="checkbox" id="pnoaway"${p.noAway ? ' checked' : ''} style="width:22px;height:22px"> Keep aboard: never auto-picked for missions</label>` : ''}
    ${canAssign ? `<h3 style="margin-top:10px">Duty</h3>${p.state === 'reviving' ? '<p class="muted" style="font-size:.85rem;margin:0">Still reviving. The duty starts as soon as they are on their feet.</p>' : ''}
     <button class="btn primary" id="pgrid" style="margin:4px 0">Choose a duty… <span class="muted" style="font-weight:400">(now: ${p.duty && D.duty[p.duty] ? esc(D.duty[p.duty].label) : 'none'}${p.duty && D.duty[p.duty] ? ' ' + fitMark(dutyFit(p, D.duty[p.duty]), true) : ''})</span></button>
     ${D.managers ? `<p style="font-size:.85rem;margin:2px 0">${p.lock ? '🔒 Locked: managers won’t move them.' : 'Unlocked: a personnel officer may move them.'} <button class="btn small" id="plock">${p.lock ? 'Unlock' : 'Lock'}</button></p>` : ''}
@@ -1876,6 +1892,7 @@ function openPerson(id) {
    sh => {
      const bk = sh.querySelector('#pbank'); if (bk) bk.onclick = () => { const e = SIM.bankDNA(p.id); if (e) return toast(e); toast('DNA banked.'); openPerson(id); };
      sh.querySelectorAll('[data-pissue]').forEach(b => b.onclick = () => { const x = (S.papers || []).find(q => q.issue === +b.dataset.pissue); if (!x) return toast('That issue has gone out of the archive.'); openSheet(`<section class="paper">${paperBody(x)}</section>`); });
+     { const na = sh.querySelector('#pnoaway'); if (na) na.onchange = () => { SIM.setNoAway(p.id, na.checked); toast(na.checked ? 'Kept aboard: auto-fill will skip them.' : 'Auto-fill can pick them again.'); }; }
      const pc = sh.querySelector('#pclone'); if (pc) pc.onclick = () => { const e = SIM.startClone('person:' + p.id); if (e) return toast(e); toast('The cloning lab has started.'); openPerson(id); renderAll(true); };
      sh.querySelectorAll('[data-rev]').forEach(b => b.onclick = () => { const [t, z] = b.dataset.rev.split(':'); const e = SIM.reverseMutation(p.id, t, z); if (e) return toast(e); toast('Reversed.'); openPerson(id); renderAll(true); });
      sh.querySelectorAll('[data-fam]').forEach(x => x.onclick = () => openPerson(x.dataset.fam));

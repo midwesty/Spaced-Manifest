@@ -16,6 +16,12 @@
 
 
 
+## v0.54.0 — copy a room, auto-staff missions (Dec 9, 2026)
+- **⧉ Copy** on any room (except lifts): the build ghost appears in the nearest free spot with the same type, layout, rotation and finish. Build as many copies as you like. Each copy, once built, catches up to the original's Mk level and decor by itself as resources allow.
+- **✨ Fill the team** on the mission planner, picking for **Best results**, **Training** (one expert plus the people who need the practice) or **Safest** (healthiest, most experienced). It also sets pilot, lead and specialist. You can still swap anyone.
+- Auto-fill leaves home: the captain, anyone marked **Keep aboard** (new checkbox on each file), the hurt or unwell, parents of babies, under-18s, councillors while a vote or ultimatum is open, and anyone whose job would fall below your personnel minimums. It tells you who stayed home and why.
+- **↺ Last team** reuses the team you last sent on that kind of mission (minus anyone who can't go now).
+
 ## v0.53.0 — everyone's DNA on file, memorials, the paper on files, install button (Dec 9, 2026)
 - **DNA on file:** the ship samples everyone who lives aboard or stays a day: crew, all sleepers, prisoners, survivors, colonists. The living are re-sampled daily, so body changes carry into a clone. Old saves fill everyone in when they load. "Bank DNA" became "🧬 DNA on file".
 - **Gene vault** is now its own screen: Everyone / Living aboard / Frozen / Dead / Away / Colonists / Prisoners / Animals, plus search, the crew filters and sorting. Anyone can be cloned in a cloning lab, dead or alive (same body, no memories).

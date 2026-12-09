@@ -99,6 +99,12 @@ def steps(pg, name):
     pg.select_option('#bpy', index=11); pg.click('#bplace')
     if pg.evaluate(f"SIM.S.rooms.find(r => r.uid === {qid}).y") != 11: errors.append(f'{name}: moving a room failed: ' + pg.inner_text('#bpanel')[-100:])
     pg.click('#bundo')
+    # v0.54: copy a room
+    pg.click(f'[data-room="{qid}"]'); pg.wait_for_selector('#rcopy'); pg.click('#rcopy'); pg.wait_for_selector('#bplace')
+    n0 = pg.evaluate("SIM.S.rooms.length"); pg.click('#bplace')
+    if pg.evaluate("SIM.S.rooms.length") != n0 + 1: errors.append(f'{name}: copying a room did not build a copy: ' + pg.inner_text('#bpanel')[-120:])
+    else: pg.click('#bundo')
+    pg.click('[data-bm="look"]')
     # windows: add one on the main deck, then look at the exterior
     pg.click('[data-dk="0"]'); pg.click('[data-bm="window"]')
     spot = pg.evaluate("(() => { for (const r of SIM.S.rooms.filter(r => r.deck === 0)) for (const [x, y] of r.cells) for (const s of ['n','e','s','w']) if (!SIM.canWindow(x, y, s, 0) && SIM.windowFacing(x, y, s, 0) === 'outside') return [x, y, s]; })()")
@@ -170,6 +176,8 @@ def steps(pg, name):
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.click('[data-mt="salvage"]')
     if pg.locator('[data-mc]').count() < 1: errors.append(f'{name}: no craft picker on salvage')
     pg.click('[data-mt="orbital_scan"]')
+    pg.click('#autofill'); pg.wait_for_timeout(150)
+    if 'Picked' not in pg.inner_text('#main') and 'Nobody free' not in pg.inner_text('#main'): errors.append(f'{name}: auto-fill gave no result')
     pg.click('[data-tab="ship"]'); pg.click('[data-dk="0"]')
     # overlays and an upgrade
     pg.click('[data-ov="condition"]')
