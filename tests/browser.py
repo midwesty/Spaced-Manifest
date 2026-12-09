@@ -402,6 +402,22 @@ def steps(pg, name):
         if a and b and len(a) == len(b) and any(abs(p['x'] - q['x']) + abs(p['z'] - q['z']) > 0.01 for p, q in zip(a, b)): errors.append(f'{name}: people kept walking while paused')
         pg.evaluate("UI_DEBUG.paused = false"); pg.wait_for_timeout(2500)
         if not all(w['ok'] for w in pg.evaluate("UI_DEBUG.deck.debugWalkers()")): errors.append(f'{name}: someone is routed through a wall')
+    # v0.51: events play live in the views
+    if pg.evaluate('V3D.ok'):
+        pg.click('[data-tab="ship"]'); pg.click('[data-ext]'); pg.wait_for_selector('#deckhost canvas'); pg.wait_for_timeout(500)
+        pg.evaluate("UI_DEBUG.paused = true; SIM.S.hazard = null; SIM.S.hazNext = 0; SIM.spawnHazard('meteor_shower', 1); SIM.pickHazard('approach', 'hold'); SIM.advance(90)")
+        pg.wait_for_timeout(2600)
+        if not pg.evaluate("UI_DEBUG.hull && UI_DEBUG.hull.fxBusy"): errors.append(f'{name}: the meteor shower did not play on the exterior')
+        if pg.locator('#fxcap:not([hidden])').count() != 1: errors.append(f'{name}: no event caption')
+        pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_6a_meteors.png')
+        pg.wait_for_timeout(1500); pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_6b_meteors.png')
+        pg.evaluate("SIM.S.hazard = null; SIM.spawnHazard('raiders', 1); SIM.S.hazard.str = 0.01; SIM.pickHazard('posture', 'fight'); SIM.advance(90)")
+        pg.wait_for_timeout(5500); pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_6c_raiders.png')
+        pg.wait_for_timeout(4500); pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_6d_raiders.png')
+        pg.click('[data-dk="0"]'); pg.wait_for_timeout(600)
+        pg.evaluate("SIM.S.hazard = null; SIM.spawnHazard('meteor_shower', 1); SIM.S.hazard.face = 'n'; SIM.pickHazard('approach', 'hold'); SIM.advance(90)")
+        pg.wait_for_timeout(2300); pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_6e_deckhit.png')
+        pg.evaluate("SIM.S.prizes = []; UI_DEBUG.paused = false")
     # the star map
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_selector('#syspanel')
     no_overflow(pg, name, 'map')

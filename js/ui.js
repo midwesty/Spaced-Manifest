@@ -6,7 +6,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const app = $('#app'), live = $('#live');
 const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
-const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true }, toastT: 0, lastLogLen: 0 };
+const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true, eventSlow: true }, toastT: 0, lastLogLen: 0 };
 window.UI_DEBUG = UI;
 try { UI.statusOpen = localStorage.getItem('manifest.statusOpen') !== '0'; } catch (_) {}
 document.addEventListener('toggle', e => { if (e.target && e.target.id === 'statusbox') { UI.statusOpen = e.target.open; try { localStorage.setItem('manifest.statusOpen', e.target.open ? '1' : '0'); } catch (_) {} } }, true);   // read-only peek for the test harness
@@ -282,7 +282,7 @@ function focusSel(sel) { const el = app.querySelector(sel); if (el) el.focus(); 
 function renderGame() {
   S = SIM.S;
   const tabs = [['ship', 'Ship'], ['crew', 'Crew'], ['manifest', 'Manifest'], ['missions', 'Space'], ['log', 'Log'], ['menu', 'Menu']];
-  app.innerHTML = `<div class="shell"><header class="top" id="top"></header><div class="cambar" id="cambar"></div><div id="hazbar"></div>
+  app.innerHTML = `<div class="shell"><header class="top" id="top"></header><div class="cambar" id="cambar"></div><div id="hazbar"></div><div id="fxcap" class="fxcap" role="status" aria-live="polite" hidden></div>
    <main id="main" tabindex="-1"></main>
    <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}${k === 'missions' && (S.missions.some(x => x.waiting) || S.encounter || SIM.prizesHere().length || (S.colonies || []).some(c => c.proposal || c.request)) ? ' <span class="badge" aria-label="decision waiting">!</span>' : ''}${k === 'log' && paperUnread() ? ' <span class="badge" aria-label="new paper">📰</span>' : ''}${k === 'crew' && ((S.cases || []).length || (S.council && (S.council.proposal || S.council.ultimatum))) ? ' <span class="badge" aria-label="cases waiting">!</span>' : ''}</button>`).join('')}</nav></div>`;
   app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { AUDIO.play('click'); const cs = S.cases || [], nc = cs.map(c => c.id).join(','); if (b.dataset.tab === 'crew') { if (UI.tab !== 'crew' && cs.length && cs.some(c => !(UI.casesSeen || '').split(',').includes(c.id))) UI.crewSeg = 'authority'; UI.casesSeen = nc; } UI.tab = b.dataset.tab; app.querySelectorAll('[data-tab]').forEach(x => { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); renderMain(); $('#main').focus(); });
@@ -1435,6 +1435,7 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="scalm"${st.calm ? ' checked' : ''} style="width:22px;height:22px"> Reduce motion</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sflat"${st.flat ? ' checked' : ''}${V3D.ok ? '' : ' disabled'} style="width:22px;height:22px"> Flat 2D graphics (faster on older phones)${V3D.ok ? '' : ' — this device has no 3D support'}</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spaper"${st.paperPop ? ' checked' : ''} style="width:22px;height:22px"> Open The Daily Gale each morning</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="sevs"${st.eventSlow !== false ? ' checked' : ''} style="width:22px;height:22px"> Slow to 1× while an event plays out</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spw"${st.pauseWarn !== false ? ' checked' : ''} style="width:22px;height:22px"> Pause when sensors warn of a hazard</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spm"${st.pauseMenus ? ' checked' : ''} style="width:22px;height:22px"> Pause while a panel is open</label>
    <label class="field"><span>Music volume</span><input type="range" id="svm" min="0" max="1" step="0.05" value="${AUDIO.settings().music}"></label>
@@ -1455,6 +1456,7 @@ function viewMenu(m) {
   $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); };
   wireStanding($('#main'));
   $('#spaper').onchange = e => { st.paperPop = e.target.checked; applySettings(); };
+  $('#sevs').onchange = e => { st.eventSlow = e.target.checked; applySettings(); };
   $('#spw').onchange = e => { st.pauseWarn = e.target.checked; applySettings(); };
   $('#spm').onchange = e => { st.pauseMenus = e.target.checked; applySettings(); };
   $('#sflat').onchange = e => { st.flat = e.target.checked; applySettings(); if (st.flat && UI.deck) { UI.deck.dispose(); UI.deck = null; } };
@@ -1914,6 +1916,29 @@ function paperHTML() {
   return `<section class="card paper">${paperBody(x)}</section>
    <section class="card"><h3 style="margin:0 0 4px">Back issues</h3><div class="row" style="flex-wrap:wrap;gap:4px">${ps.slice().reverse().map(p => `<button class="btn small" data-issue="${p.issue}"${p === x ? ' aria-pressed="true"' : ''}>Day ${p.day + 1}</button>`).join('')}</div></section>`;
 }
+/* ---------- events play live (v0.51): every open 3D view shows it, sounds play, captions tell it, the game slows to 1× ---------- */
+function eventWatch() {
+  const L = S.hazLog || [], last = L[L.length - 1]; if (!last) return;
+  if (UI.fxSeen == null) { UI.fxSeen = last.uid; return; }   // nothing replays on load
+  if (last.uid === UI.fxSeen) return; UI.fxSeen = last.uid; if (S.offlineRun || !last.fx) return;
+  playHazard(last);
+}
+function playHazard(e) {
+  const K = SIM.evKind(e.kind), spec = Object.assign({ kind: e.kind }, e.fx), calmNow = UI.settings.calm || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (!calmNow) for (const v of [UI.hull, UI.deck, UI.vp]) { try { v && v.playEvent && v.playEvent(spec); } catch (err) { console.error('event view:', err); } }
+  if (UI.settings.eventSlow !== false && !UI.paused && UI.speed > 1) { const was = UI.speed; UI.speed = 1; UI.fxRestore = was; setPaused(false); setTimeout(() => { if (UI.fxRestore && UI.speed === 1) { UI.speed = UI.fxRestore; setPaused(UI.paused); } UI.fxRestore = null; }, 14000); }
+  // sound, timed to the pictures
+  const sfx = (id, at) => setTimeout(() => AUDIO.play(id), at * 1000), hits = spec.hits || [];
+  if (['meteor_shower', 'raiders', 'attack_witnessed', 'solar_flare', 'ion_cloud'].includes(e.kind)) sfx('klaxon', 0);
+  if (e.kind === 'meteor_shower') hits.forEach((h, i) => { sfx(spec.shieldCut > 0.05 ? 'shield' : 'impact', 1.6 + i * 0.4); if (spec.shieldCut > 0.05) sfx('impact', 1.75 + i * 0.4); if (h.breach) sfx('vent', 1.9 + i * 0.4); });
+  if (e.kind === 'raiders' || e.kind === 'attack_witnessed') { sfx('rumble', 0.4); for (let i = 0; i < 10; i++) sfx('laser', 3 + i * 0.55); hits.forEach((h, i) => { sfx('impact', 4.5 + i * 0.9); if (h.breach) sfx('vent', 4.7 + i * 0.9); }); if (spec.won && spec.weFired) sfx('explosion', 9.5); }
+  if (e.kind === 'solar_flare') { sfx('flare', 0.6); (spec.zaps || []).forEach((z, i) => sfx('ion', 3 + i * 0.7)); }
+  if (e.kind === 'ion_cloud') { for (let i = 0; i < 6; i++) sfx('ion', 1 + i * 1.6); }
+  if (e.kind === 'derelict' || e.kind === 'distress_call') { for (let i = 0; i < 4; i++) sfx('cam', 0.5 + i * 1.5); if (spec.trap) { sfx('klaxon', 7); sfx('rumble', 7.4); } }
+  // captions: what happened, one line at a time
+  const cap = $('#fxcap'); if (!cap) return; const lines = [K.icon + ' ' + K.label + (spec.face && hits.length ? ': hits on the ' + (D.events.faces.find(f => f.id === spec.face) || {}).label : '')].concat(e.lines || []);
+  cap.hidden = false; clearInterval(UI.fxCapTimer); let i = 0; const show = () => { if (i >= lines.length) { clearInterval(UI.fxCapTimer); setTimeout(() => { cap.hidden = true; }, 2500); return; } cap.innerHTML = linkNames(esc(lines[i++])); }; show(); UI.fxCapTimer = setInterval(show, 3200);
+}
 function tick() {
   if (!S || !S.captain || !$('#top')) return;
   const sheetPause = UI.sheet && UI.settings.pauseMenus;
@@ -1922,7 +1947,7 @@ function tick() {
     SIM.advance(Math.round(perReal * 0.25 * UI.speed));
   }
   const d = Math.floor(S.t / SIM.DAY);
-  updateTop(); followText(); hazardWatch(); paperWatch();
+  updateTop(); followText(); hazardWatch(); paperWatch(); eventWatch();
   if (S.log.length !== UI.lastLogLen) { UI.lastLogLen = S.log.length; renderCam(); if (!UI.sheet && (UI.tab === 'log' || UI.tab === 'missions')) renderMain(); }
   if (d !== UI.lastDay) { UI.lastDay = d; if (!UI.sheet && UI.tab !== 'menu' && !(document.activeElement && /SELECT|INPUT/.test(document.activeElement.tagName))) renderMain(); save(); }
 }

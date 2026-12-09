@@ -56,6 +56,16 @@ const SYNTH = {
   back: () => { tone(392, 0.2, 'triangle', 0.12); tone(523, 0.3, 'triangle', 0.12, 0.15); },
   death: () => { tone(196, 1.2, 'sine', 0.15); tone(185, 1.4, 'sine', 0.1, 0.1); },
   pod: () => { noise(2.2, 0.25, 0, 700); tone(110, 2, 'sine', 0.12, 0.2, 55); },
+  // v0.51: events
+  impact: () => { tone(70, 0.6, 'sine', 0.5, 0, 32); noise(0.35, 0.45, 0, 2400); noise(1.2, 0.18, 0.05, 500); tone(140, 0.25, 'triangle', 0.15, 0.02, 60); },
+  explosion: () => { tone(55, 1.8, 'sine', 0.6, 0, 22); noise(0.5, 0.6, 0, 3000); noise(2.6, 0.35, 0.1, 700); noise(3.2, 0.2, 0.4, 260); tone(90, 0.9, 'sawtooth', 0.08, 0.05, 30); },
+  klaxon: () => { for (let i = 0; i < 3; i++) { tone(620, 0.32, 'square', 0.09, i * 0.75); tone(470, 0.32, 'square', 0.09, i * 0.75 + 0.36); } },
+  shield: () => { tone(320, 0.7, 'sine', 0.18, 0, 480); tone(483, 0.6, 'sine', 0.1, 0.02, 720); noise(0.4, 0.08, 0, 6000); },
+  laser: () => { tone(1900, 0.22, 'sawtooth', 0.07, 0, 240); tone(950, 0.18, 'square', 0.03, 0.01, 180); },
+  flare: () => { noise(4.5, 0.32, 0, 900); tone(60, 4, 'sine', 0.2, 0, 90); noise(3, 0.15, 1, 4000); },
+  ion: () => { for (let i = 0; i < 7; i++) noise(0.06 + Math.random() * 0.08, 0.25, i * 0.13 + Math.random() * 0.1, 5000); tone(2400, 0.08, 'square', 0.04, 0.3); },
+  vent: () => { noise(3.5, 0.28, 0, 7000); noise(3.5, 0.12, 0, 1200); },
+  rumble: () => { tone(42, 3, 'sawtooth', 0.12, 0, 60); noise(3, 0.12, 0, 220); },
 };
 async function fileBuffer(path) {
   if (buffers[path] !== undefined) return buffers[path];

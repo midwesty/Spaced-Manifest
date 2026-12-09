@@ -234,6 +234,14 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Ship → Overlay → Exposure: outer rooms are amber or red and say which sides; inner rooms are green.
 - [ ] After a meteor shower, with someone on Repair rounds, the worst room mends first; a breached room logs when it's back.
 
+## Events play out live (v0.51)
+- [ ] Wait for a meteor shower (day 4) with the exterior open: rocks come from one side, shields ripple, hits land with sparks and smoke. Captions run at the top; the game slows to 1× then returns to your speed.
+- [ ] Same event while inside a deck: red alert lighting, shake, impacts in hit rooms on that deck.
+- [ ] Bridge port view during an event: it plays out ahead of you.
+- [ ] Raiders (around day 24, or Menu → admin): enemy ships, laser fire, an explosion if you win.
+- [ ] Sounds: klaxon, impacts, lasers, explosion. Tell me which ones need to be better or replaced.
+- [ ] Turn on calm mode / reduced motion: no effects, captions and sound still come.
+
 ## Events and hazards (v0.36)
 - [ ] Around day 4 a meteor shower is announced: a red bar appears, the game pauses, Decide opens the choices.
 - [ ] Pick brace / evade and angle shields. Done resumes. When it hits, the log says which rooms took damage.

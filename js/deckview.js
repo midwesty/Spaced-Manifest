@@ -80,6 +80,7 @@ function create(container, opts) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); scene.add(new T.Points(g, new T.PointsMaterial({ color: 0xf4ead2, size: 1.4, sizeAttenuation: false }))); }
   const cam = new T.PerspectiveCamera(38, 1, 0.5, 1500);
   const C = { tx: 4, tz: 0, yaw: Math.PI * 0.12, yawGoal: Math.PI * 0.12, dist: 46 };
+  const FXL = root.FX ? root.FX.layer(scene, { scale: 2 }) : null, alertLight = new T.AmbientLight(0xff2a1a, 0); scene.add(alertLight);   // v0.51: events inside
   let lastFp = null, ringW = null, rt = 0, S = null, D = null, SIM = null, DI = 0, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], crit = [], ctime = 0, alive = true, raf = 0;
   scene.add(deck); scene.add(ghost);
   let W = 32, H = 20; const wx = x => (x + 0.5) * CELL - W * CELL / 2, wz = y => (y + 0.5) * CELL - H * CELL / 2;
@@ -334,6 +335,7 @@ function create(container, opts) {
     cam.position.set(C.tx + Math.sin(C.yaw) * C.dist * 0.62, C.dist * 0.78, C.tz + Math.cos(C.yaw) * C.dist * 0.62); cam.lookAt(C.tx, 0, C.tz);
     rt += dt; if (rt > 0.3) { rt = 0; retarget(); }
     if (!calm() && !(opts.paused && opts.paused())) step(dt);
+    if (FXL) { FXL.tick(dt); const sk = FXL.shake; if (sk > 0) cam.position.add(new T.Vector3((Math.random() - 0.5) * sk * 2, (Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk * 2)); const tn = FXL.tint; alertLight.intensity = tn ? tn.a * 2.2 : 0; R.setClearColor(tn ? new T.Color(0x0b1120).lerp(new T.Color(tn.color), tn.a * 0.6) : 0x0b1120); }
     const fp = opts.follow && opts.follow();
     if (fp !== lastFp) { lastFp = fp; if (ringW) { ringW.f.remove(ringW.ring); ringW = null; } if (fp) C.dist = Math.min(C.dist, 26); }
     if (fp && (!ringW || ringW.pid !== fp || !walkers.includes(ringW))) { const w0 = walkers.find(x => x.pid === fp); if (w0) { if (!w0.ring) { w0.ring = new T.Mesh(new T.RingGeometry(0.42, 0.56, 28), new T.MeshBasicMaterial({ color: 0xf0b44c, side: T.DoubleSide, depthTest: false, transparent: true })); w0.ring.rotation.x = -Math.PI / 2; w0.ring.position.y = 0.04; w0.ring.renderOrder = 4; } w0.f.add(w0.ring); ringW = w0; } }
@@ -356,6 +358,7 @@ function create(container, opts) {
     zoom(f) { C.dist = Math.max(16, Math.min(110, C.dist * f)); },
     home() { C.tx = 4; C.tz = 0; C.dist = 46; },
     get lost() { return cv.dataset.lost === '1'; },
+    playEvent(spec) { if (!FXL || !S) return; FXL.setShip({ center: new T.Vector3(0, 0, 0), size: new T.Vector3(W * CELL, 3, H * CELL), point: h => new T.Vector3(wx(h.cell[0]), 1.0, wz(h.cell[1])) }); FXL.play(Object.assign({}, spec, { inside: true, onDeck: h => (h.deck || 0) === DI })); },
     debugWalkers() { return walkers.filter(w => !w.still).map(w => ({ x: w.f.position.x, z: w.f.position.z, ok: [w.at, ...w.path].every((c, i, a) => !i || canStep(a[i - 1], c)) })); },
     dispose() { alive = false; cancelAnimationFrame(raf); R.dispose(); try { R.forceContextLoss(); } catch (_) {} cv.remove(); },
   };

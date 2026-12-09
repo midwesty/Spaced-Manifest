@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.50.0';
+const VERSION = '0.51.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -2451,12 +2451,15 @@ function faceArmor(face) {   // the hull's general armor covers every side; armo
 function exposureOf(r) { return D.ev ? D.ev.faces.filter(f => exposedRooms(f.id).includes(r)).map(f => f.id) : []; }
 function shieldCut(face, pickF) { const R = D.ev.rules, sh = Math.min(R.shieldCap, shipStats().val.shields * R.shieldPerPoint); if (!pickF || pickF === 'spread') return sh; return Math.min(0.9, sh * (pickF === face ? R.shieldAngled : R.shieldOffAngle)); }
 function hurt(p, amt, why) { if (p.state !== 'active' && p.state !== 'reviving') return; p.health = Math.max(1, p.health - amt); plog && p.act && plog(p, why); }
+let FXN = null;   // v0.51: what a hazard did, for the views to replay
+function fxCell(r, face) { const [a, b] = SIDES[face] || [0, 0]; let best = r.cells[0], bv = -1e9; for (const c of r.cells) { const v = c[0] * a + c[1] * b; if (v > bv) { bv = v; best = c; } } return best; }
 function hullHits(n, face, shieldPick, injuryMul, lines) {
   const R = D.ev.rules, ar = Math.min(R.armorCap, faceArmor(face) * R.armorPerPoint), sh = shieldCut(face, shieldPick); let hurtN = 0, lost = 0;
   const hit = {}; let empty = 0;
   for (let i = 0; i < n; i++) {
     const pool = exposedRooms(face), r = pool.length ? pool[Math.floor(rand() * pool.length)] : null; if (!r) { empty++; continue; }
     const dmg = ri(R.hitDamage[0], R.hitDamage[1]) * (1 - ar) * (1 - sh), was = r.cond; r.cond = Math.max(0, Math.round(r.cond - dmg)); hit[r.uid] = r;
+    if (FXN) FXN.hits.push({ deck: r.deck || 0, level: (S.decks[r.deck || 0] || {}).level || 0, cell: fxCell(r, face), dmg: Math.round(dmg), breach: was > 0 && r.cond === 0 });
     const inside = working().filter(p => p.at === r.uid);
     for (const p of inside) if (rand() < Math.min(0.9, dmg * R.injuryPerDamage) * injuryMul) { hurt(p, ri(R.injuryHealth[0], R.injuryHealth[1]), 'Hurt when the hull was hit.'); hurtN++; }
     if (was > 0 && r.cond === 0) { r.breached = true; lines.push('Breach in the ' + D.room[r.type].label.toLowerCase() + ': it vented and sealed itself off. It needs repairs before it works again.');
@@ -2471,7 +2474,7 @@ function hullHits(n, face, shieldPick, injuryMul, lines) {
 }
 function zapRooms(n, lines) {
   const pool = S.rooms.filter(r => r.built && D.room[r.type].power < 0 && r.cond > 0), hitL = [];
-  for (let i = 0; i < n && pool.length; i++) { const r = pool[Math.floor(rand() * pool.length)]; r.cond = Math.max(0, r.cond - ri(10, 25)); hitL.push(D.room[r.type].label.toLowerCase()); }
+  for (let i = 0; i < n && pool.length; i++) { const r = pool[Math.floor(rand() * pool.length)]; r.cond = Math.max(0, r.cond - ri(10, 25)); hitL.push(D.room[r.type].label.toLowerCase()); if (FXN) FXN.zaps.push({ deck: r.deck || 0, level: (S.decks[r.deck || 0] || {}).level || 0, cell: r.cells[Math.floor(r.cells.length / 2)] }); }
   if (hitL.length) lines.push('Burnt-out systems in the ' + [...new Set(hitL)].join(', ') + '.');
 }
 function rescueSurvivors(n, lines) {
@@ -2482,7 +2485,7 @@ function rescueSurvivors(n, lines) {
   if (!came) lines.push(n && awake().length >= beds() ? 'The survivors are safe. With no free bunks, we left them at the nearest beacon.' : 'We were too late: nobody was left alive.');
 }
 function resolveHazard() {
-  const h = S.hazard, K = evKind(h.kind), R = D.ev.rules, B = K.base, lines = [], ch = {};
+  const h = S.hazard, K = evKind(h.kind), R = D.ev.rules, B = K.base, lines = [], ch = {}; FXN = { hits: [], zaps: [], won: true, weFired: true };
   S.hazard = null; S.hazNext = S.t + R.minGapDays * DAY;
   for (const st of K.steps) { let id = hazardPick(h, st); let o = stepOptions(K.id, st.id).find(x => x.id === id) || stepOptions(K.id, st.id)[0];
     if (o.cost && afford(o.cost)) { const fb = st.options.find(x => !x.cost) || o; lines.push('We couldn’t afford “' + o.label.toLowerCase() + '”, so: ' + fb.label.toLowerCase() + '.'); o = fb; }
@@ -2494,21 +2497,21 @@ function resolveHazard() {
   let hits = B.hits ? ri(B.hits[0], B.hits[1]) : 0, outcome = 'good';
   if (K.id === 'raiders') {
     const st = S.peoples && S.peoples.poignant;
-    if (has('pay')) { hits = 0; lines.push('We paid. They took the supplies and left.'); if (st) st.attitude = clamp(st.attitude + 3, -100, 100); }
+    if (has('pay')) { hits = 0; FXN.weFired = false; lines.push('We paid. They took the supplies and left.'); if (st) st.attitude = clamp(st.attitude + 3, -100, 100); }
     else { let fight = !!has('fightNow');
       if (has('evade')) { if (rand() < evadeOdds(false)) { hits = 0; lines.push('We outran them.'); } else { fight = true; lines.push('They caught us. We had to fight.'); } }
       if (fight) { const our = shipStats().val.defense + shipStats().val.armor * 0.5, roll = our * (0.7 + rand() * 0.6);
         if (roll >= h.str) { hits = Math.floor(hits / 2); lines.push('Our guns disabled their ship' + (hits ? ', but not before they landed a few shots' : '') + '.'); makePrize(K.people); if (rand() < 0.4) { const g = ri(5, 15); S.res.parts += g; lines.push('We picked ' + g + ' parts out of the debris they left.'); } }
-        else { outcome = 'bad'; const took = []; for (const k in B.theft) { const v = Math.min(Math.floor(S.res[k] || 0), B.theft[k]); S.res[k] -= v; if (v) took.push(v + ' ' + k); }
+        else { outcome = 'bad'; FXN.won = false; const took = []; for (const k in B.theft) { const v = Math.min(Math.floor(S.res[k] || 0), B.theft[k]); S.res[k] -= v; if (v) took.push(v + ' ' + k); }
           lines.push('They were too strong for us (our defense ' + Math.round(our) + ' against roughly ' + Math.round(h.str) + '). They boarded and took ' + (took.join(', ') || 'nothing we had') + '.'); if (st) st.attitude = clamp(st.attitude - 5, -100, 100); } } }
   } else if (K.id === 'attack_witnessed') {
     const vn = h.victim ? D.ppl[h.victim].name : 'the settlers', vst = h.victim && S.peoples[h.victim], our = shipStats().val.defense + shipStats().val.armor * 0.5;
     if (has('intervene')) { const roll = our * (0.7 + rand() * 0.6);
       if (roll >= h.str) { hits = Math.floor(hits / 2); lines.push('We fired first and drove the raiders off ' + vn + '’s ship. They’re alive because we stopped.'); if (vst) vst.attitude = clamp(vst.attitude + 12, -100, 100); makePrize('poignant'); const rs = []; if (rand() < 0.5) { rescueSurvivors(ri(1, 2), rs); lines.push(...rs); } for (const p of working()) moodlet(p, 'We saved them', 4, 4); S.trust = clamp(S.trust + 2, 0, 100); }
-      else { outcome = 'bad'; const took = []; for (const k in B.theft) { const v = Math.min(Math.floor(S.res[k] || 0), B.theft[k]); S.res[k] -= v; if (v) took.push(v + ' ' + k); } lines.push('We fired first, but they were too strong (our ' + Math.round(our) + ' against roughly ' + Math.round(h.str) + '). They turned on us and took ' + (took.join(', ') || 'nothing') + '. ' + vn.replace(/^./, c => c.toUpperCase()) + ' got away in the confusion.'); if (vst) vst.attitude = clamp(vst.attitude + 6, -100, 100); } }
-    else if (has('warnOff')) { hits = 0; if (our * (0.6 + rand() * 0.8) >= h.str * 0.8) { lines.push('We hailed them and showed our guns. The raiders broke off. ' + vn.replace(/^./, c => c.toUpperCase()) + ' slipped away.'); if (vst) vst.attitude = clamp(vst.attitude + 6, -100, 100); S.trust = clamp(S.trust + 1, 0, 100); }
+      else { outcome = 'bad'; FXN.won = false; const took = []; for (const k in B.theft) { const v = Math.min(Math.floor(S.res[k] || 0), B.theft[k]); S.res[k] -= v; if (v) took.push(v + ' ' + k); } lines.push('We fired first, but they were too strong (our ' + Math.round(our) + ' against roughly ' + Math.round(h.str) + '). They turned on us and took ' + (took.join(', ') || 'nothing') + '. ' + vn.replace(/^./, c => c.toUpperCase()) + ' got away in the confusion.'); if (vst) vst.attitude = clamp(vst.attitude + 6, -100, 100); } }
+    else if (has('warnOff')) { hits = 0; FXN.weFired = false; if (our * (0.6 + rand() * 0.8) >= h.str * 0.8) { lines.push('We hailed them and showed our guns. The raiders broke off. ' + vn.replace(/^./, c => c.toUpperCase()) + ' slipped away.'); if (vst) vst.attitude = clamp(vst.attitude + 6, -100, 100); S.trust = clamp(S.trust + 1, 0, 100); }
       else { outcome = 'bad'; lines.push('We hailed them. They laughed and finished what they started. ' + vn.replace(/^./, c => c.toUpperCase()) + ' lost their ship.'); for (const p of working()) moodlet(p, 'We only watched', -3, 3); } }
-    else { hits = 0; outcome = 'bad'; lines.push('We stayed out of it. ' + vn.replace(/^./, c => c.toUpperCase()) + ' lost their ship, and everyone aboard the Gale watched it happen.'); if (vst) vst.attitude = clamp(vst.attitude - 4, -100, 100); }
+    else { hits = 0; outcome = 'bad'; FXN.weFired = false; FXN.won = false; lines.push('We stayed out of it. ' + vn.replace(/^./, c => c.toUpperCase()) + ' lost their ship, and everyone aboard the Gale watched it happen.'); if (vst) vst.attitude = clamp(vst.attitude - 4, -100, 100); }
   } else if (has('evade') && hits) { if (rand() < evadeOdds(false)) { hits = Math.floor(hits * 0.25); lines.push('The pilot wove through most of it.'); } else lines.push('We tried to dodge and couldn’t.'); }
   if (hits) { const r = hullHits(hits, h.face, shieldPick, mul('injuryMul'), lines); if (r.lost || r.hurtN > 2) outcome = 'bad'; }
   if (B.rad) { const amt = B.rad * mul('radMul'); if (amt > 0.2) { for (const p of awake()) if (p.state !== 'mission') dose(p, B.radType, 'all', amt); lines.push('Everyone aboard took a dose of ' + B.radType + ' exposure.'); } else lines.push('The crew sheltered in the core and came out fine.'); }
@@ -2520,13 +2523,14 @@ function resolveHazard() {
   if (captGo) { if (rand() < R.captainRisk) { hurt(capt, ri(20, 40), 'Hurt leading an away team.'); lines.push('The captain was hurt leading the team.'); } else lines.push('The captain led the team. The crew noticed.'); for (const p of working()) moodlet(p, 'The captain went out with the team', 3, 3); }
   const md = mul('mood'), mo = opts.reduce((a, o) => a + (o.mood || 0), 0); if (mo) for (const p of working()) moodlet(p, mo < 0 ? 'A tense few hours' : 'A good day', mo, 1);
   const tr = opts.reduce((a, o) => a + (o.trust || 0), 0); if (tr) S.trust = clamp(S.trust + tr, 0, 100);
-  const tp = has('trap'); if (tp && rand() < tp.trap) { lines.push('It was a trap. Raiders were waiting behind the wreck.'); log(K.icon + ' ' + K.label + ': ' + lines.join(' '), 'bad'); recordHazard(h, K, ch, lines, 'bad'); spawnHazard('raiders', 1); return; }
+  const tp = has('trap'); if (tp && rand() < tp.trap) { FXN.trap = true; lines.push('It was a trap. Raiders were waiting behind the wreck.'); log(K.icon + ' ' + K.label + ': ' + lines.join(' '), 'bad'); recordHazard(h, K, ch, lines, 'bad'); spawnHazard('raiders', 1); return; }
   if (outcome === 'good' && CO()) gainInfluence(CO().influence.hazard);
   log(K.icon + ' ' + (outcome === 'good' ? K.good : K.after) + ' ' + lines.join(' '), outcome === 'good' ? 'good' : 'bad');
   recordHazard(h, K, ch, lines, outcome);
 }
 function recordHazard(h, K, ch, lines, outcome) {
-  S.hazLog = S.hazLog || []; S.hazLog.push({ t: S.t, kind: K.id, picks: Object.fromEntries(Object.entries(ch).map(([k, o]) => [k, o.id])), lines, outcome, auto: !Object.keys(h.picks || {}).length });
+  const fx = FXN ? Object.assign(FXN, { face: h.face, shields: shipStats().val.shields, shieldCut: shieldCut(h.face, (K.steps.find(st => st.shields) && ch[K.steps.find(st => st.shields).id] || {}).id || 'spread') }) : null; FXN = null;
+  S.hazLog = S.hazLog || []; S.hazLog.push({ fx, uid: S.uid++, t: S.t, kind: K.id, picks: Object.fromEntries(Object.entries(ch).map(([k, o]) => [k, o.id])), lines, outcome, auto: !Object.keys(h.picks || {}).length });
   if (S.hazLog.length > D.ev.rules.historyKeep) S.hazLog.splice(0, S.hazLog.length - D.ev.rules.historyKeep);
   if (outcome === 'bad') story(K.label + ': ' + lines.join(' '), [], 'hard');
 }

@@ -117,7 +117,7 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - Part 2 (built v0.43): governor, You build / Advise / Self-run, up to two directives, requests with deadlines, loyalty, the 3D town. Part 3: council seat, raids, colony births and growth, colony politics.
 
 ## Roadmap notes (Dec 2026)
-- Visual events: hazards and fights shown in every view (meteors and shield flares on the exterior and decks, ships and weapon fire in the system view), a bridge port view, later first person. To scope.
+- Visual events (built v0.51): events play around the ship in every open 3D view (exterior, decks, port view) using the real hit rooms, with synth audio, captions, and a drop to 1× while they play (setting). Reduced motion keeps sound and captions only. System-view effects and colony raids still to come.
 - The Daily Gale (built v0.41): a morning paper from yesterday's log. Later: classified ads (crew requests), letters to the editor, council quotes, colony news.
 - Manager orders (built v0.44): personnel minimums per job, 🔒 as the leave-alone list, cryo waking orders (fill minimums, food-days limit).
 - Animals: our own breeds (v0.40); breeds as trade goods; draft breeds that help with work.

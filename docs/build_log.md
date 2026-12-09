@@ -16,6 +16,18 @@
 
 
 
+## v0.51.0 — events play out live (Dec 8, 2026)
+- No cutaways: when an event resolves, it plays out **around the ship in whatever 3D view is open** — the exterior hull view, the deck you're on, and the bridge port view.
+- **Meteor showers:** glowing rocks with trails stream in from the side they came from; shields flash as a hex ripple when they hold, and rocks that get through hit the exact rooms that took damage — flash, sparks, smoke, flying debris, and a white vent of air on a breach.
+- **Raiders / attacks you witness:** red ships close in, trade laser fire with yours, hits land on the damaged rooms; if you win and fired, their ship blows apart.
+- **Solar flares** wash the ship in orange light with arcs over the rooms that got zapped; **ion clouds** crackle blue lightning; **derelicts and distress calls** show a drifting wreck (and the ambush ship if it was a trap).
+- **Inside a deck:** red-alert lighting, the camera shakes on hits, impacts and smoke appear in the rooms that were hit on that deck.
+- **Sound:** new synth sounds — red-alert klaxon, hull impact, shield hit, laser fire, explosion, flare roar, ion crackle, venting air, engine rumble — timed to the pictures. Each has a slot in data/audio.json so real recordings can replace them later.
+- **Captions:** a bar at the top tells what's happening, line by line, and is read out by screen readers.
+- **Speed:** the game drops to 1× while an event plays and goes back to your speed after (Menu → setting "Slow to 1× while an event plays out"). The decision pause at the warning is unchanged.
+- **Reduced motion / calm mode:** no effects or shake; you still get sound and captions.
+- Not yet: effects in the star-system view, and colony raids.
+
 ## v0.50.0 — outfits (Dec 8, 2026)
 - From Humanaquarium's outfits, made ship-shaped: on shift, people wear their **department's uniform** (command red, engineering gold, medical white, science blue, security black...); asleep, **sleepwear**; on the day of a wedding, **their best**; otherwise **their own clothes**. The 3D figures change clothes in place as the day goes on, and the person's file says what they're wearing.
 - Data: life.json → outfits (colors per department).
