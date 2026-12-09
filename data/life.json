@@ -5267,8 +5267,8 @@
     }
   },
   "mishaps": {
-    "on": true,
-    "about": "Rare accidents aboard (v0.53). Lift shafts: a fall is likelier where a lift is in poor shape or a shaft has an open, unfinished stop.",
+    "on": false,
+    "about": "Rare accidents aboard (v0.53). OFF for now (Mat, Dec 9): deaths stay as Humanaquarium has them. Roadmap: expand into a varied ship-wide and colony accident pack.",
     "liftDaily": 0.004,
     "badLiftMul": 4,
     "openShaftMul": 3,

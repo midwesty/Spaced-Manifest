@@ -525,6 +525,18 @@ def steps(pg, name):
     # open a room sheet via keyboard
     pg.click('[data-tab="ship"]'); pg.focus('.list-rooms button[data-room]'); pg.keyboard.press('Enter'); pg.wait_for_selector('.sheet')
     pg.screenshot(path=f'{SHOTS}/{name}_8_room.png')
+    # v0.57: supply runs
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+    pg.evaluate("(() => { SIM.S.res.metals = 3000; SIM.S.res.fuel = 500; SIM.S.res.food = 3000; SIM.S.res.water = 3000; if (!(SIM.S.colonies || []).length) SIM.adminColony(); const h = SIM.S.map.here, o = SIM.S.map.systems.find(q => q.id !== h); SIM.S.map.here = o.id; SIM.S.fleet.push({ id: 9999, name: 'Test Hauler', cls: 'freighter', tpl: 'longhauler', cells: SIM.D.ctpl.longhauler.cells.slice(), cond: 100, built: true, progress: 0, berth: null, status: 'docked' }); })()")
+    pg.click('[data-tab="ship"]'); pg.wait_for_timeout(100)
+    pg.click('[data-fleet]'); pg.wait_for_timeout(150)
+    if pg.locator('#newrun').count():
+        pg.click('#newrun'); pg.wait_for_selector('#rgo'); pg.fill('[data-rq="food"]', '50'); pg.locator('[data-rq="food"]').dispatch_event('change'); pg.wait_for_timeout(100)
+        pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_11_supplyrun.png')
+        pg.click('#rgo'); pg.wait_for_timeout(200)
+        if not pg.evaluate("(SIM.S.runs || []).length"): errors.append(f'{name}: the supply run did not launch: ' + pg.inner_text('.sheet')[-200:] if pg.locator('.sheet').count() else f'{name}: no run')
+    else: errors.append(f'{name}: no supply-run button on the fleet page')
+
 
 def deck(p, name, vp, mobile):
     ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']

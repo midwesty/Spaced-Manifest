@@ -564,6 +564,66 @@ function craftStatus(c) {
   if (!c.berth) return '▲ No berth: tethered outside';
   const r = S.rooms.find(q => q.uid === c.berth); return 'Docked in the ' + (r ? D.room[r.type].label.toLowerCase() + ' (' + deckName(r.deck || 0) + ', ' + cellName(r.x, r.y) + ')' : 'bay') + (c.cond < 30 ? ' · ▲ too damaged to fly' : '');
 }
+/* ---------- supply runs and routes (v0.57) ---------- */
+const RUNRES = ['food', 'water', 'metals', 'parts', 'organics', 'medicine'];
+function runsHTML() {
+  const runs = S.runs || [], routes = S.routes || [], jc = SIM.jumpCraft(), day = Math.floor(S.t / SIM.DAY);
+  if (!jc.length && !runs.length && !(S.colonies || []).length) return '';
+  const cname = id => (S.fleet.find(c => c.id === id) || {}).name || 'a lost craft', col = id => ((S.colonies || []).find(c => c.id === id) || {}).name || 'a lost colony';
+  return `<section class="card"><h3 style="margin:0 0 4px">🚀 Supply runs</h3>
+    <p class="muted" style="font-size:.85rem;margin:0 0 6px">A freighter or gunship with a jump drive can fly to your colonies in other systems on its own, faster than the Gale, and meets the Gale wherever it is when it comes back.</p>
+    ${runs.length ? `<ul class="plain">${runs.map(r => `<li style="display:block"><strong>${esc(cname(r.craft))}</strong> ${r.leg === 'out' ? `→ ${esc(col(r.colony))}, arrives day ${Math.floor(r.arrive / SIM.DAY) + 1}` : `← heading back${Object.keys(r.got).length ? ' with ' + esc(Object.entries(r.got).map(([k, n]) => n + ' ' + k).join(', ')) : ''}, due day ${Math.floor(r.ret / SIM.DAY) + 1}`}${r.route ? ' <span class="muted">(route)</span>' : ''}<br><span class="muted" style="font-size:.85rem">${r.leg === 'out' ? 'Carrying ' + esc(SIM.runWhat(r)) : 'Delivered ' + esc(r.delivered || 'its load')} · crew ${r.crew.map(id => `<button class="linkish plink" data-pid="${id}">${esc(nameFor(S.people[id]))}</button>`).join(', ')}</span></li>`).join('')}</ul>` : ''}
+    ${routes.length ? `<h4 style="margin:8px 0 2px">Standing routes</h4><ul class="plain">${routes.map(rt => `<li style="display:block"><strong>${esc(cname(rt.craft))}</strong> → ${esc(col(rt.colony))} every ${rt.every} days <span class="muted" style="font-size:.85rem">· next day ${Math.max(day, rt.next) + 1} · ${rt.runs} run${rt.runs === 1 ? '' : 's'}</span><br><span class="muted" style="font-size:.85rem">Takes ${Object.entries(rt.cargo).filter(([, n]) => n > 0).map(([k, n]) => n + ' ' + k).join(', ') || 'nothing'}${rt.sleepers ? ', ' + rt.sleepers + ' sleepers' : ''}; ${rt.back === 'surplus' ? 'brings back surplus' : 'comes back empty'}</span>${rt.why ? `<br><span class="warn" style="font-size:.85rem">Held up: ${esc(rt.why)}</span>` : ''} <button class="btn small" data-rtdrop="${rt.id}">Stop this route</button></li>`).join('')}</ul>` : ''}
+    <button class="btn small primary" id="newrun"${jc.length ? '' : ' aria-disabled="true"'}>＋ New supply run${jc.length ? '' : ' (needs a jump drive)'}</button>
+    ${jc.length ? '' : '<p class="muted" style="font-size:.85rem;margin:4px 0 0">Build a Long-range hauler in the shipyard, or refit a freighter or gunship with a Jump drive.</p>'}</section>`;
+}
+function wireRuns(m) {
+  const nr = m.querySelector('#newrun'); if (nr) nr.onclick = () => { if (nr.getAttribute('aria-disabled')) return toast(SIM.canRun({})); openRunSheet({}); };
+  m.querySelectorAll('[data-rtdrop]').forEach(b => b.onclick = () => { SIM.dropRoute(b.dataset.rtdrop); toast('Route stopped. A run already under way will finish.'); renderMain(); });
+}
+function openRunSheet(pre) {
+  const jc = SIM.jumpCraft().filter(c => c.status !== 'away' && c.status !== 'run'), cols = (S.colonies || []).filter(c => c.sys !== S.map.here || S.map.trip);
+  if (!jc.length) return toast(SIM.jumpCraft().length ? 'Every jump-capable craft is out.' : SIM.canRun({}));
+  if (!cols.length) return toast('No colonies in other systems yet.');
+  const R = UI.run = Object.assign({ craft: jc[0].id, colony: cols[0].id, crew: SIM.runCrew(1), people: [], cargo: {}, sleepers: 0, back: 'surplus', every: 0 }, UI.run && UI.run.keep ? UI.run : {}, pre, { keep: false });
+  if (!jc.some(c => c.id === R.craft)) R.craft = jc[0].id; if (!cols.some(c => c.id === R.colony)) R.colony = cols[0].id;
+  const aw = SIM.working().filter(p => p.state === 'active' && !p.isCaptain), pil = aw.slice().sort((a, b) => SIM.effSkill(b, 'piloting') - SIM.effSkill(a, 'piloting'));
+  const draw = (focus) => {
+    const pl = SIM.runPlan(R), why = SIM.canRun(R), co = (S.colonies || []).find(c => c.id === R.colony), req = co && co.request, late = req && pl && pl.arriveDay > req.until;
+    openSheet(`<h2>Supply run</h2>
+      <div class="row" style="flex-wrap:wrap;gap:6px"><label class="field fsel"><span>Craft</span><select id="rcraft">${jc.map(c => `<option value="${c.id}"${c.id === R.craft ? ' selected' : ''}>${esc(c.name)} (${esc(D.craft.classes.find(q => q.id === c.cls).label)})</option>`).join('')}</select></label>
+       <label class="field fsel"><span>To</span><select id="rcol">${cols.map(c => `<option value="${c.id}"${c.id === R.colony ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+       <label class="field fsel"><span>Pilot</span><select id="rpilot">${pil.map(p => `<option value="${p.id}"${R.crew[0] === p.id ? ' selected' : ''}>${esc(nameFor(p))} (piloting ${Math.round(SIM.effSkill(p, 'piloting'))})</option>`).join('')}</select></label></div>
+      ${pl ? `<p style="font-size:.9rem;margin:6px 0" role="status">${pl.out.ly} light-years: there in <strong>${pl.out.days} days</strong> (day ${pl.arriveDay + 1}), back in about ${pl.home.days} more. Fuel ${pl.fuel} of ${Math.floor(S.res.fuel)}. Seats ${pl.seats} of ${pl.seatCap}. Cargo ${pl.load} of ${pl.cargoCap}.${req ? (late ? ` <span class="warn">${esc(co.name)}’s request is due day ${req.until + 1}: this arrives late, worth half the goodwill.</span>` : ` <span class="ok">In time for ${esc(co.name)}’s request (due day ${req.until + 1}).</span>`) : ''}</p>` : ''}
+      <fieldset style="border:0;padding:0;margin:6px 0"><legend><strong>Cargo</strong></legend><div class="row" style="flex-wrap:wrap;gap:6px">${RUNRES.map(k => `<label class="field" style="width:96px"><span>${esc(k)} <span class="muted">(${Math.floor(S.res[k] || 0)})</span></span><input type="number" min="0" step="10" data-rq="${k}" value="${R.cargo[k] || 0}" inputmode="numeric"></label>`).join('')}
+       <label class="field" style="width:120px"><span>Frozen sleepers <span class="muted">(${D.craft.rules.jump.podCargo} cargo each)</span></span><input type="number" min="0" max="20" id="rsleep" value="${R.sleepers}" inputmode="numeric"></label></div></fieldset>
+      <details${R.people.length ? ' open' : ''}><summary>Awake crew to move there (${R.people.length})</summary><ul class="plain">${aw.filter(p => !R.crew.includes(p.id)).map(p => `<li><label class="row" style="gap:6px"><input type="checkbox" data-rpp="${p.id}"${R.people.includes(p.id) ? ' checked' : ''} style="width:20px;height:20px"> ${esc(nameFor(p))} <span class="muted" style="font-size:.82rem">${esc(stateText(p))}</span></label></li>`).join('')}</ul></details>
+      <label class="field fsel"><span>Coming back</span><select id="rback"><option value="surplus"${R.back === 'surplus' ? ' selected' : ''}>Bring back the colony’s surplus</option><option value="none"${R.back === 'none' ? ' selected' : ''}>Come back empty</option></select></label>
+      <label class="row" style="min-height:40px;gap:6px"><input type="checkbox" id="rrep"${R.every ? ' checked' : ''} style="width:22px;height:22px"> Repeat as a standing route every <input type="number" id="revery" min="5" max="120" value="${R.every || 20}" style="width:70px" inputmode="numeric"> days</label>
+      ${why ? `<p class="warn" role="alert" style="font-size:.9rem">${esc(why)}</p>` : ''}
+      <div class="row"><button class="btn primary" id="rgo"${why ? ' aria-disabled="true"' : ''}>🚀 Launch</button></div>`, sh => {
+      const re = sel => { if (!sh.isConnected || R.busy) return; R.busy = true; R.keep = true; try { draw(sel); } finally { R.busy = false; } };
+      sh.querySelector('#rcraft').onchange = e => { R.craft = +e.target.value || e.target.value; re('#rcraft'); };
+      sh.querySelector('#rcol').onchange = e => { R.colony = e.target.value; re('#rcol'); };
+      sh.querySelector('#rpilot').onchange = e => { R.crew = [e.target.value]; R.people = R.people.filter(id => id !== e.target.value); re('#rpilot'); };
+      sh.querySelectorAll('[data-rq]').forEach(i => i.onchange = () => { R.cargo[i.dataset.rq] = Math.max(0, Math.floor(+i.value || 0)); re(`[data-rq="${i.dataset.rq}"]`); });
+      sh.querySelector('#rsleep').onchange = e => { R.sleepers = Math.max(0, Math.floor(+e.target.value || 0)); re('#rsleep'); };
+      sh.querySelectorAll('[data-rpp]').forEach(i => i.onchange = () => { const id = i.dataset.rpp; R.people = i.checked ? R.people.concat([id]) : R.people.filter(x => x !== id); re(`[data-rpp="${id}"]`); });
+      sh.querySelector('#rback').onchange = e => { R.back = e.target.value; };
+      sh.querySelector('#rrep').onchange = e => { R.every = e.target.checked ? (+sh.querySelector('#revery').value || 20) : 0; };
+      sh.querySelector('#revery').onchange = e => { if (R.every) R.every = +e.target.value || 20; };
+      sh.querySelector('#rgo').onclick = () => {
+        const w = SIM.canRun(R); if (w) return toast(w);
+        if (R.every) { const e = SIM.addRoute({ craft: R.craft, colony: R.colony, every: R.every, cargo: R.cargo, sleepers: R.sleepers, back: R.back }); if (e) return toast(e); }
+        const e = SIM.launchRun(R, R.every ? (S.routes[S.routes.length - 1] || {}).id : null); if (e) return toast(e);
+        if (R.every) { const rt = S.routes[S.routes.length - 1]; rt.next = Math.floor(S.t / SIM.DAY) + rt.every; rt.runs = 1; }
+        UI.run = null; AUDIO.play('confirm'); closeSheet(); renderAll(); announce('The craft has jumped.');
+      };
+    });
+    if (focus) { const el = document.querySelector('.sheet ' + focus); if (el) el.focus(); }
+  };
+  draw();
+}
 function viewFleet(m, rail) {
   const b = B(), bs = SIM.berths(), sel = S.fleet.find(c => c.id === UI.refit);
   m.innerHTML = `<h2 class="sr-only">Fleet</h2>${statusPanel()}${rail}
@@ -573,6 +633,7 @@ function viewFleet(m, rail) {
    <section class="card"><h3 style="margin:0 0 4px">Shipyard</h3><p class="muted" style="margin:0 0 6px;font-size:.88rem">One craft at a time. People on "Shuttle maintenance" (hangar) and "Working the docking bay" build it faster. New craft take a name from the ship's list; rename them any time.</p>
     <div class="optlist">${D.craft.templates.map(t => { const cl = D.craft.classes.find(c => c.id === t.class), fake = { cls: t.class, cells: t.cells }, cs = SIM.craftStats(fake), why = SIM.canBuildCraft(t.id);
       return `<div class="card" style="margin:6px 0;padding:10px"><strong>${esc(t.label)}</strong> <span class="muted">· ${esc(cl.label)}</span><br><span style="font-size:.88rem">${esc(cl.about)}</span><br><span class="muted" style="font-size:.85rem">${esc(craftLine(cs))}</span><br><span style="font-size:.85rem">Cost: ${esc(costText(SIM.craftCost(fake)))} · about ${SIM.craftNeed(fake)} build-days of work</span><div class="row" style="margin-top:6px"><button class="btn small primary" data-cb="${t.id}"${why ? ' aria-disabled="true"' : ''}>Build</button> <span class="muted" style="font-size:.85rem">${esc(why)}</span></div></div>`; }).join('')}</div></section>
+   ${runsHTML()}
    <section class="card"><h3 style="margin:0 0 4px">Your craft</h3>
     ${S.fleet.length ? S.fleet.map(c => `<div style="padding:8px 0;border-bottom:1px solid rgba(241,230,208,.08)"><strong>${esc(c.name)}</strong> <span class="muted">· ${esc(D.craft.classes.find(q => q.id === c.cls).label)} · condition ${Math.round(c.cond)}%</span><br><span class="${!c.berth || c.cond < 30 ? 'bad' : 'muted'}" style="font-size:.88rem">${esc(craftStatus(c))}</span><br><span class="muted" style="font-size:.85rem">${esc(craftLine(SIM.craftStats(c)))}</span>
       <div class="row" style="margin-top:6px"><button class="btn small" data-cr="${c.id}" aria-pressed="${UI.refit === c.id}">${UI.refit === c.id ? 'Close refit' : 'Refit and rename'}</button><button class="btn small danger" data-cs="${c.id}">Scrap (half back)</button></div></div>`).join('') : '<p class="muted" style="margin:0">None yet.</p>'}</section>
@@ -583,6 +644,7 @@ function viewFleet(m, rail) {
   m.querySelectorAll('[data-cb]').forEach(x => x.onclick = () => { if (x.getAttribute('aria-disabled')) return toast(SIM.canBuildCraft(x.dataset.cb)); SIM.snapshot('start a craft'); const e = SIM.buildCraft(x.dataset.cb); if (e) { SIM.undo(true); return toast(e); } AUDIO.play('build'); toast('Work started on the ' + S.fleet[S.fleet.length - 1].name + '.'); renderAll(); focusSel(`[data-cb="${x.dataset.cb}"]`); });
   m.querySelectorAll('[data-cr]').forEach(x => x.onclick = () => { UI.refit = UI.refit === +x.dataset.cr ? null : +x.dataset.cr; UI.refitMod = UI.refitMod || 'cargo'; renderMain(); focusSel(UI.refit ? '#refit h3' : `[data-cr="${x.dataset.cr}"]`); });
   m.querySelectorAll('[data-cs]').forEach(x => x.onclick = () => { const c = S.fleet.find(q => q.id === +x.dataset.cs); SIM.snapshot('scrap ' + c.name); const e = SIM.scrapCraft(c.id); if (e) { SIM.undo(true); return toast(e); } if (UI.refit === c.id) UI.refit = null; toast(c.name + ' scrapped. Undo is on the deck screens.'); renderAll(); });
+  wireRuns(m);
   const rp = m.querySelector('#refit'); if (rp) {
     const c = sel;
     rp.querySelectorAll('[data-rm]').forEach(x => x.onclick = () => { UI.refitMod = x.dataset.rm; renderMain(); focusSel(`[data-rm="${UI.refitMod}"]`); });
@@ -744,7 +806,7 @@ function bar(v, label) { const c = v < 30 ? ' low' : v < 60 ? ' mid' : ''; retur
 function roleBadges(p) {
   return (p.pstat === 'married' ? ' <span title="Married" aria-label="married">💍</span>' : p.pstat === 'dating' ? ' <span title="In a relationship" aria-label="in a relationship">♥</span>' : '') + (p.pregUntil ? ' <span title="Expecting" aria-label="expecting">🍼</span>' : '') + (p.born != null && SIM.ageOf(p) < 18 ? ' <span class="badge">Age ' + Math.floor(SIM.ageOf(p)) + '</span>' : '') + (p.isCaptain ? '<span class="badge capt">Captain' + (p.line > 1 ? ' #' + p.line : '') + '</span>' : '') + (S.heir === p.id ? '<span class="badge heir">Heir</span>' : '') + (SIM.councilSeatOf(p.id) ? '<span class="badge">Council</span>' : '') + (S.acting === p.id ? '<span class="badge heir">Acting captain</span>' : '');
 }
-function stateText(p) { if (p.injured && p.state === 'active') return '🩹 Injured, off duty'; if (p.state === 'ambassador') return 'Away as our envoy'; if (p.state === 'departed') return 'Left the ship'; if (p.state === 'leave') return 'On shore leave'; if (p.state === 'colony' || p.state === 'colony_reviving') { const c = SIM.colonyById(p.colony); return (p.state === 'colony_reviving' ? 'Waking up at ' : 'Living at ') + (c ? c.name : 'a colony'); } if (p.parole && p.state === 'active') return 'On parole'; return { active: 'On their feet', reviving: 'Reviving (' + Math.max(0, Math.ceil(p.reviveLeft)) + 'd)', mission: 'Away on a mission', asleep: 'In cryo', dead: 'Dead' }[p.state]; }
+function stateText(p) { if (p.state === 'transit') return '❄ In cryo, on the way to a colony'; if (p.state === 'mission' && p.onRun) return '🚀 On a supply run'; if (p.injured && p.state === 'active') return '🩹 Injured, off duty'; if (p.state === 'ambassador') return 'Away as our envoy'; if (p.state === 'departed') return 'Left the ship'; if (p.state === 'leave') return 'On shore leave'; if (p.state === 'colony' || p.state === 'colony_reviving') { const c = SIM.colonyById(p.colony); return (p.state === 'colony_reviving' ? 'Waking up at ' : 'Living at ') + (c ? c.name : 'a colony'); } if (p.parole && p.state === 'active') return 'On parole'; return { active: 'On their feet', reviving: 'Reviving (' + Math.max(0, Math.ceil(p.reviveLeft)) + 'd)', mission: 'Away on a mission', asleep: 'In cryo', dead: 'Dead' }[p.state]; }
 /* ---------- Gale credits (v0.56): the treasury, prices, wages and crew businesses ---------- */
 const CR = v => SIM.credFmt(v);
 function viewEconomy(m) {
@@ -1123,7 +1185,8 @@ function govHTML(c, ps, here) {
    <fieldset class="hzstep"><legend>How much you run it</legend><div class="optlist" role="radiogroup" aria-label="How much you run it">${G.modes.map(md => `<button role="radio" aria-checked="${c.mode === md.id}" data-cmodeg="${md.id}"${md.id !== 'build' && !gov ? ' aria-disabled="true"' : ''}><strong>${esc(md.label)}</strong><br><span class="muted" style="font-size:.85rem">${esc(md.about)}</span></button>`).join('')}</div></fieldset>
    <fieldset class="hzstep"><legend>Directives (up to ${G.maxDirectives})</legend>${G.directives.map(d => `<label style="display:flex;gap:10px;align-items:center;min-height:36px"><input type="checkbox" data-cdir="${d.id}"${(c.directives || []).includes(d.id) ? ' checked' : ''} style="width:22px;height:22px"> <span><strong>${d.icon} ${esc(d.label)}</strong> <span class="muted" style="font-size:.85rem">· ${esc(d.about)}</span></span></label>`).join('')}</fieldset>
    ${c.proposal ? `<div class="card" style="border-color:#e0a03a;padding:8px"><strong>● ${esc(gov ? gov.name.first : 'The governor')} proposes a ${esc(D.colonies.buildings.find(b => b.id === c.proposal.type).label.toLowerCase())}</strong>: ${esc(c.proposal.why)}. <span class="muted">Lapses in ${Math.max(0, c.proposal.until - day)} days.</span><div class="row" style="margin-top:4px"><button class="btn small primary" id="cpyes">Approve</button><button class="btn small" id="cpno">Not now</button></div></div>` : ''}
-   ${c.request ? `<div class="card" style="border-color:#e0a03a;padding:8px"><strong>● They ask the Gale for ${c.request.n} ${esc(c.request.res)}</strong> ${esc(c.request.why)}. <span class="muted">${Math.max(0, c.request.until - day)} days to answer.</span><div class="row" style="margin-top:4px"><button class="btn small primary" id="cryes"${here ? '' : ' aria-disabled="true"'}>Send it${here ? '' : ' (the Gale must be overhead)'}</button><button class="btn small" id="crno">Turn it down</button></div></div>` : ''}
+   ${c.request ? `<div class="card" style="border-color:#e0a03a;padding:8px"><strong>● They ask the Gale for ${c.request.n} ${esc(c.request.res)}</strong> ${esc(c.request.why)}. <span class="muted">${Math.max(0, c.request.until - day)} days to answer.</span><div class="row" style="margin-top:4px">${here ? '<button class="btn small primary" id="cryes">Send it</button>' : c.request.coming ? '<span class="ok" style="font-size:.88rem">A supply run is on its way.</span>' : `<button class="btn small primary" id="crrun">Send it by supply run…</button>`}<button class="btn small" id="crno">Turn it down</button></div></div>` : ''}
+   ${!here ? `<div class="row" style="margin-top:6px"><button class="btn small" id="colrun">🚀 Send a supply run…</button></div>` : ''}
   </section>`;
 }
 function wireGov(m, c, re) {
@@ -1131,6 +1194,7 @@ function wireGov(m, c, re) {
   m.querySelectorAll('[data-cmodeg]').forEach(b => b.onclick = () => { const e = SIM.setColonyMode(c.id, b.dataset.cmodeg); if (e) return toast(e); re(`[data-cmodeg="${b.dataset.cmodeg}"]`); });
   m.querySelectorAll('[data-cdir]').forEach(x => x.onchange = () => { const list = [...m.querySelectorAll('[data-cdir]')].filter(y => y.checked).map(y => y.dataset.cdir), e = SIM.setDirectives(c.id, list); if (e) { x.checked = false; return toast(e); } re(`[data-cdir="${x.dataset.cdir}"]`); });
   const py = $('#cpyes'); if (py) { py.onclick = () => { const e = SIM.answerColonyProposal(c.id, true); if (e) return toast(e); AUDIO.play('build'); renderAll(); }; $('#cpno').onclick = () => { SIM.answerColonyProposal(c.id, false); renderAll(); }; }
+  { const rr = $('#crrun'); if (rr) rr.onclick = () => openRunSheet({ colony: c.id, cargo: { [c.request.res]: c.request.n } }); const cr = $('#colrun'); if (cr) cr.onclick = () => openRunSheet({ colony: c.id }); }
   const ry = $('#cryes'); if (ry) { ry.onclick = () => { if (ry.getAttribute('aria-disabled')) return toast('The Gale has to be in that system.'); const e = SIM.answerColonyRequest(c.id, true); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); }; $('#crno').onclick = () => { SIM.answerColonyRequest(c.id, false); renderAll(); }; }
 }
 /* ---------- the colony builder (v0.47): the same way of building as the ship: modes, a palette, tap to drop an outline,

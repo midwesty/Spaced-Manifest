@@ -16,6 +16,18 @@
 
 
 
+## v0.57.0 — supply runs and routes to far colonies (Dec 9, 2026)
+- **Lift accidents switched off** (Mat's call): deaths stay as Humanaquarium has them. The code stays, switched off in life.json → mishaps.
+- **Jump drive:** a new craft module (60 metals, 40 parts) that fits only freighters and gunships. There's also a new shipyard design, the **Long-range hauler**: a freighter with a jump drive, two cabins and lots of cargo space.
+- **Supply runs** (Fleet → 🚀 Supply runs, or a colony's "Send a supply run…"):
+  - **Load:** pick a jump-capable craft, a colony in another system and a pilot. Load cargo (food, water, metals, parts, organics, medicine), awake crew to move there, and frozen sleepers (10 cargo each; they're woken at the colony, groggy).
+  - **Coming back:** with the colony's surplus or empty.
+  - **Speed:** about three times as fast as the Gale. Fuel depends on distance and the craft's weight.
+  - **The Gale stays free:** it can travel while a run is out. The craft meets it wherever it is, and waits for it to finish a crossing.
+  - **Risk:** raiders can hit a run each way and steal part of the cargo or hurt the crew. Guns and armor cut the odds. Rarely, a craft is lost with everyone aboard.
+- **Standing routes:** "Repeat every N days" turns a run into a route. It picks its own pilot (never anyone marked Keep aboard), never takes food or water the ship needs, and tells you why when it's held up. You can stop it any time.
+- **Colony requests from afar:** "Send it by supply run…" fills in what they asked for and shows whether it arrives before the deadline. While help is on the way, the deadline doesn't count against you. Late help earns half the goodwill.
+
 ## v0.56.0 — Gale credits and crew businesses (Dec 9, 2026)
 - **Gale credits (₲)** are the ship's money, ported from Humanaquarium's money, jobs and businesses and made ship-shaped.
 - **Wages:** everyone on their feet is paid daily from the ship's treasury. Trainees get less, and anyone without a duty gets a small stipend.

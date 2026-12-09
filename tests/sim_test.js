@@ -1456,8 +1456,9 @@ SIM.advance(1440 * 2); sane(SIM.S);
   { const w = SIM.S.people[SIM.sleepers()[2].id]; w.state = 'active'; w.reviveLeft = 0; w.ageAtSleep = 30; }
   SIM.S.rooms.push({ uid: 9999, type: 'lift', deck: 0, cells: [[1, 1]], built: true, cond: 10, shaft: -1 });
   const L = SIM.D ? null : null; const before = SIM.S.log.length; let hit = false;
+  ok(SIM.D.life.mishaps.on === false, 'lift accidents are off by default (deaths stay as in Humanaquarium)'); SIM.D.life.mishaps.on = true;
   for (let i = 0; i < 400 && !hit; i++) { SIM.mishapDay(); hit = SIM.S.log.slice(before).some(l => /lift shaft/.test(l.text)); }
-  ok(hit, 'a run-down lift can cause a fall');
+  ok(hit, 'switched on, a run-down lift can cause a fall'); SIM.D.life.mishaps.on = false;
   SIM.S.rooms = SIM.S.rooms.filter(r => r.uid !== 9999);
 }
 // ---- 55. v0.54: copying rooms, auto-staffing missions ----
@@ -1518,6 +1519,39 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.econReport().inCirc !== undefined, 'the economy report adds up');
   // same seed, same economy
   const fpa = SIM.fingerprint(); ok(typeof fpa === 'string', 'still deterministic-ready');
+}
+// ---- 58. v0.57: supply runs and routes to colonies in other systems ----
+{
+  const SIM = freshSim(); SIM.newGame(106); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  Object.assign(SIM.S.res, { food: 3000, water: 3000, metals: 2000, parts: 1000, organics: 500, fuel: 600, medicine: 100 });
+  ok(SIM.adminColony() === '', 'a test colony is founded here');
+  const col = SIM.S.colonies[0], home = SIM.S.map.here;
+  const other = SIM.S.map.systems.filter(q => q.id !== home).sort((a, b) => Math.hypot(a.x - SIM.S.map.systems.find(q => q.id === home).x, a.y - SIM.S.map.systems.find(q => q.id === home).y) - Math.hypot(b.x - SIM.S.map.systems.find(q => q.id === home).x, b.y - SIM.S.map.systems.find(q => q.id === home).y))[0];
+  SIM.S.map.here = other.id;   // the Gale has moved on
+  const t = SIM.D.ctpl ? null : null;
+  const hauler = { id: 999, name: 'Test Hauler', cls: 'freighter', tpl: 'longhauler', cells: SIM.D.ctpl.longhauler.cells.slice(), cond: 100, built: true, progress: 0, berth: null, status: 'docked' };
+  const plain = { id: 998, name: 'Plain Hauler', cls: 'freighter', tpl: 'hauler', cells: SIM.D.ctpl.hauler.cells.slice(), cond: 100, built: true, progress: 0, berth: null, status: 'docked' };
+  SIM.S.fleet.push(hauler, plain);
+  ok(SIM.jumpCraft().length === 1, 'only the craft with a jump drive can make supply runs');
+  ok(SIM.D.cmod.jump.classes.includes('freighter') && !SIM.D.cmod.jump.classes.includes('shuttle'), 'jump drives fit freighters and gunships, not shuttles');
+  const ids = SIM.sleepers().slice(0, 4).map(p => p.id); for (const id of ids) { const p = SIM.S.people[id]; p.state = 'active'; p.reviveLeft = 0; p.health = 100; p.ageAtSleep = 30; }
+  const pl = SIM.runPlan({ craft: 999, colony: col.id, crew: [ids[0]], cargo: { food: 100 } });
+  const galeDays = (() => { const x = SIM.S.map.systems.find(q => q.id === home); return null; })();
+  ok(pl && pl.out.days > 0, 'a run has a travel time (' + (pl && pl.out.days) + ' days for ' + (pl && pl.out.ly) + ' ly)');
+  const f0 = col.res.food || 0, asleep0 = SIM.sleepers().length;
+  const e = SIM.launchRun({ craft: 999, colony: col.id, crew: [ids[0]], people: [ids[1]], cargo: { food: 100, metals: 50 }, sleepers: 2, back: 'surplus' });
+  ok(e === '', 'a supply run launches (' + e + ')');
+  ok(SIM.S.people[ids[0]].state === 'mission' && SIM.sleepers().length === asleep0 - 2, 'crew fly it and two sleepers ride in cryo');
+  ok(SIM.canTravel(home) !== 'A craft is still out.', 'the Gale is free to travel while a run is out');
+  for (let i = 0; i < 60 && (SIM.S.runs || []).length; i++) SIM.advance(SIM.DAY);
+  ok((col.res.food || 0) >= f0 + 50 || SIM.S.log.some(l => /Raiders hit/.test(l.text)), 'the colony received the food');
+  ok(SIM.S.people[ids[1]].state === 'colony' && SIM.S.people[ids[1]].colony === col.id, 'the colonist moved to the colony');
+  ok(!(SIM.S.runs || []).length && (SIM.S.people[ids[0]].state === 'active' || SIM.S.people[ids[0]].state === 'dead'), 'the craft came home and the pilot is back on duty');
+  // a standing route
+  ok(SIM.addRoute({ craft: 999, colony: col.id, every: 10, cargo: { food: 20 } }) === '' && SIM.S.routes.length === 1, 'a standing route is set up');
+  for (let i = 0; i < 25; i++) SIM.advance(SIM.DAY);
+  ok(SIM.S.routes[0] && SIM.S.routes[0].runs >= 1, 'the route flies on its own (' + (SIM.S.routes[0] && SIM.S.routes[0].runs) + ' runs' + (SIM.S.routes[0] && SIM.S.routes[0].why ? ', held: ' + SIM.S.routes[0].why : '') + ')');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

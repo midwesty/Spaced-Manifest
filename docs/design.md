@@ -182,3 +182,10 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 ## First person roadmap (Dec 9, 2026)
 - Mat: worth investing in. Next steps: proper doors and door frames, human-scale furniture and station consoles, interacting with stations (use, repair, check), talking with people in place, colony first person, animals at eye level, better ride-along when someone lies down.
 
+## Decisions Dec 9, 2026 (afternoon)
+- Lift-shaft accidents (v0.53 mishaps) are OFF; deaths stay as HA. Roadmap: a varied ship-wide and colony accident pack (many rooms, mostly injuries, cooldowns, condition and skill driven, switches).
+- Cloning: body only now (A). Later research unlock: mind archive (C) with skills and memories, council ethics, family reactions.
+- Food types split (meat, eggs/dairy, vegetables, grains, fish, alien): roadmap.
+- Remote logistics (built v0.57): jump drives only on freighters and gunships; jump craft are faster than the Gale; supply runs carry cargo, crew and frozen sleepers; standing routes; far requests. Next: trade runs to peoples, colony spaceports.
+- The captain's credits: rewards, bribes, traders, hiring alien specialists; currencies collected over time with exchange rates.
+

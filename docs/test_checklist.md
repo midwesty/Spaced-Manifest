@@ -234,6 +234,14 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Ship → Overlay → Exposure: outer rooms are amber or red and say which sides; inner rooms are green.
 - [ ] After a meteor shower, with someone on Repair rounds, the worst room mends first; a breached room logs when it's back.
 
+## Supply runs (v0.57)
+- [ ] Build a Long-range hauler (or refit a freighter or gunship with a Jump drive; a shuttle should refuse it).
+- [ ] Found a colony, fly the Gale to another system, then Fleet → New supply run. Check the travel time, fuel, seats and cargo lines.
+- [ ] Send food, a colonist and a frozen sleeper. They arrive; the craft comes back with surplus.
+- [ ] Travel the Gale while a run is out: the craft finds you.
+- [ ] Answer a colony request from far away, both in time and late.
+- [ ] Set up a standing route; watch it fly on its own and get held up when you're short.
+
 ## Gale credits (v0.56)
 - [ ] Crew → Credits after a few days: the treasury, prices and payroll make sense.
 - [ ] Open a few files: credits, wage, money habit, and business if they have one.

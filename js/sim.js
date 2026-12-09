@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.56.0';
+const VERSION = '0.57.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -634,7 +634,7 @@ function newCraft(tpl) {
   return { id: S.uid++, name: nameFor(cl.names), cls: t.class, tpl, cells: t.cells.slice(), cond: 100, built: false, progress: 0, berth: null, status: 'building' };
 }
 function craftStats(c) {
-  const cl = D.ccls[c.cls], v = { seats: 0, cargo: 0, thrust: 0, economy: 0, armor: 0, defense: 0, sensors: 0, care: 0 }; let mass = cl.mass, cockpit = false;
+  const cl = D.ccls[c.cls], v = { seats: 0, cargo: 0, thrust: 0, economy: 0, armor: 0, defense: 0, sensors: 0, care: 0, jump: 0 }; let mass = cl.mass, cockpit = false;
   for (const m of c.cells) { if (!m) continue; const md = D.cmod[m]; mass += md.mass; if (m === 'cockpit') cockpit = true; for (const k in md.stats) v[k] += md.stats[k]; }
   v.mass = mass; v.speed = Math.round(v.thrust / mass * D.craft.rules.speedFactor * 10) / 10; v.cockpit = cockpit; v.economy = Math.min(60, v.economy);
   return v;
@@ -679,6 +679,7 @@ function canRefit(id, i, mod) {
   const cl = D.ccls[c.cls]; if (i < 0 || i >= cl.w * cl.h) return 'Off the craft.';
   if (!mod) return c.cells[i] ? '' : 'That cell is already empty.';
   const md = D.cmod[mod]; if (!md) return 'No such module.';
+  if (md.classes && !md.classes.includes(c.cls)) return md.label + ' only fits a ' + md.classes.map(k => D.ccls[k].label.toLowerCase()).join(' or ') + '.';
   const x = i % cl.w; if (md.only === 'stern' && x !== 0) return md.label + ' goes in the stern column (far left).'; if (md.only === 'nose' && x !== cl.w - 1) return md.label + ' goes in the nose column (far right).';
   if (c.cells[i] === mod) return 'Already there.';
   if ((S.modStore || {})[mod] > 0) return '';
@@ -772,6 +773,117 @@ function tripFor(id) {
   const T = D.cluster.travel, st = shipStats().val, ly = lyBetween(from, to);
   const tc = STX() ? effAmt('helm_watch', 'travelTime') : 0, fc = STX() ? effAmt('plot_course', 'travelFuel') : 0;
   return { ly, days: Math.round(ly * T.daysPerLY * T.speedRef / Math.max(1, st.speed) * (1 - tc) * 10) / 10, fuel: Math.ceil(st.fuel * ly / T.fuelLY * (1 - fc)) };
+}
+/* ---------- supply runs and routes (v0.57): jump-capable freighters and gunships carry cargo, crew and frozen sleepers
+   to your colonies in other systems, bring surplus home, and meet the Gale wherever it is ---------- */
+const JR = () => D.craft.rules.jump;
+function jumpCraft() { return (S.fleet || []).filter(c => c.built && craftStats(c).jump > 0); }
+function galeSys() { return S.map.trip ? S.map.trip.to : S.map.here; }
+function colPop(col) { return S.order.filter(id => { const p = P(id); return p && p.colony === col.id && p.state === 'colony'; }).length; }
+function runLeg(c, fromSys, toSys) {
+  const a = sysOf(fromSys), b = sysOf(toSys); if (!a || !b) return null; const J = JR(), st = craftStats(c), T = D.cluster.travel, ly = lyBetween(a, b);
+  return { ly, days: Math.max(J.minDays, Math.round(ly * T.daysPerLY * T.speedRef / Math.max(1, st.speed) * J.daysMul * 10) / 10), fuel: Math.ceil(ly * st.mass * J.fuelPerLYMass * (1 - st.economy / 100)) };
+}
+function runPlan(o) {   // o: { craft, colony, crew:[], people:[], cargo:{res:n}, sleepers:n, back:'surplus'|'none' }
+  const c = S.fleet.find(q => q.id === o.craft), col = colonyById(o.colony); if (!c || !col) return null;
+  const st = craftStats(c), out = runLeg(c, galeSys(), col.sys), home = runLeg(c, col.sys, galeSys()); if (!out || !home) return null;
+  const load = Object.values(o.cargo || {}).reduce((a, n) => a + (+n || 0), 0) + (o.sleepers || 0) * JR().podCargo, seats = (o.crew || []).length + (o.people || []).length;
+  return { out, home, fuel: out.fuel + home.fuel, load, cargoCap: st.cargo, seats, seatCap: st.seats, arrive: S.t + Math.round(out.days * DAY), back: S.t + Math.round((out.days + home.days) * DAY), arriveDay: Math.floor((S.t + out.days * DAY) / DAY) };
+}
+function canRun(o) {
+  if (!jumpCraft().length) return 'You need a freighter or gunship with a jump drive (Fleet → refit one, or build a Long-range hauler).';
+  const c = S.fleet.find(q => q.id === o.craft); if (!c || !c.built) return 'Pick a craft.'; if (!craftStats(c).jump) return 'The ' + c.name + ' has no jump drive.';
+  if (c.status === 'away' || c.status === 'run') return 'The ' + c.name + ' is away.'; if (!craftStats(c).cockpit) return 'The ' + c.name + ' has no cockpit.';
+  const col = colonyById(o.colony); if (!col) return 'Pick a colony.'; if (col.sys === S.map.here && !S.map.trip) return col.name + ' is in this system: send things down directly from the colony screen.';
+  const crew = (o.crew || []).map(P); if (crew.length < JR().minCrew) return 'Someone has to fly it.'; if (crew.some(p => !p || p.state !== 'active' || p.isCaptain)) return 'The crew must be awake and aboard (not the captain).';
+  const pp = (o.people || []).map(P); if (pp.some(p => !p || p.state !== 'active' || p.isCaptain || (o.crew || []).includes(p.id))) return 'Colonists must be awake crew, not the flight crew.';
+  const pl = runPlan(o); if (!pl) return 'No route there.'; if (pl.seats > pl.seatCap) return 'Only ' + pl.seatCap + ' seats aboard the ' + c.name + '.'; if (pl.load > pl.cargoCap) return 'Too much cargo: ' + pl.load + ' of ' + pl.cargoCap + (o.sleepers ? ' (each frozen sleeper takes ' + JR().podCargo + ')' : '') + '.';
+  for (const k in o.cargo || {}) if ((S.res[k] || 0) < (o.cargo[k] || 0)) return 'Not enough ' + k + ' aboard.';
+  if ((o.sleepers || 0) > pickSleepers(o.sleepers || 0).length) return 'Not that many sleepers fit to go.';
+  if (S.res.fuel < pl.fuel) return 'Not enough fuel: the round trip needs ' + pl.fuel + ' (you have ' + Math.floor(S.res.fuel) + ').';
+  return '';
+}
+function launchRun(o, routeId) {
+  const why = canRun(o); if (why) return why; const c = S.fleet.find(q => q.id === o.craft), col = colonyById(o.colony), pl = runPlan(o);
+  S.res.fuel -= pl.fuel; const cargo = {}; for (const k in o.cargo || {}) { const n = Math.floor(o.cargo[k] || 0); if (n > 0) { S.res[k] -= n; cargo[k] = n; } }
+  const pods = pickSleepers(o.sleepers || 0).slice(); for (const id of pods) P(id).state = 'transit';
+  for (const id of (o.crew || []).concat(o.people || [])) { const p = P(id); p.state = 'mission'; p.duty = null; p.onRun = true; }
+  S.runs = S.runs || []; S.runId = (S.runId || 0) + 1;
+  const r = { id: S.runId, craft: c.id, colony: col.id, crew: (o.crew || []).slice(), people: (o.people || []).slice(), pods, cargo, back: o.back || 'surplus', leg: 'out', start: S.t, arrive: pl.arrive, ret: null, route: routeId || null, got: {}, delivered: null };
+  S.runs.push(r); c.status = 'run';
+  log('The ' + c.name + ' jumped for ' + col.name + ' with ' + runWhat(r) + '. Arrives in about ' + pl.out.days + ' days.', 'info'); clog(col, 'The ' + c.name + ' is on its way from the Gale.');
+  if (col.request && col.request.res && cargo[col.request.res]) col.request.coming = r.id;
+  return '';
+}
+function runWhat(r) { const bits = Object.entries(r.cargo).filter(([, n]) => n > 0).map(([k, n]) => n + ' ' + k); if (r.people.length) bits.push(r.people.length + ' colonist' + (r.people.length > 1 ? 's' : '')); if (r.pods.length) bits.push(r.pods.length + ' frozen sleeper' + (r.pods.length > 1 ? 's' : '')); return bits.length ? bits.join(', ') : 'an empty hold'; }
+function runRisk(r, c) {   // raiders between the stars; armor and guns help
+  const J = JR(), st = craftStats(c), ch = Math.max(0.01, J.riskPerLeg - st.defense * J.riskDefense / 6 - st.armor * J.riskDefense / 8);
+  if (rand() >= ch) return false; const loss = J.lossShare[0] + rand() * (J.lossShare[1] - J.lossShare[0]);
+  const hold = r.leg === 'out' ? r.cargo : r.got, lost = []; for (const k in hold) { const n = Math.floor(hold[k] * loss); if (n > 0) { hold[k] -= n; lost.push(n + ' ' + k); } }
+  if (rand() < J.lostCraft * (1 - Math.min(0.9, st.armor / 20))) return 'lost';
+  for (const id of r.crew) { const p = P(id); if (p) p.health = Math.max(5, p.health - ri(J.hurt[0], J.hurt[1])); }
+  log('Raiders hit the ' + c.name + ' between the stars.' + (lost.length ? ' Lost: ' + lost.join(', ') + '.' : '') + ' The crew are hurt, but it got away.', 'bad');
+  return true;
+}
+function runsDay() {
+  if (!S.runs || !S.runs.length) { routesDay(); return; } const J = JR();
+  for (const r of S.runs.slice()) {
+    const c = S.fleet.find(q => q.id === r.craft), col = colonyById(r.colony);
+    if (!c) { S.runs.splice(S.runs.indexOf(r), 1); continue; }
+    if (r.leg === 'out' && S.t >= r.arrive) {
+      if (runRisk(r, c) === 'lost') { runLost(r, c); continue; }
+      if (!col) { r.leg = 'home'; r.ret = S.t + DAY; log('The ' + c.name + ' found no colony to deliver to and turned back.', 'bad'); continue; }
+      for (const k in r.cargo) col.res[k] = (col.res[k] || 0) + r.cargo[k];
+      for (const id of r.people) { const p = P(id); if (!p) continue; delete p.onRun; hardship(p, 'colony'); p.state = 'colony'; p.colony = col.id; p.duty = null; p.cjob = 'idle'; clog(col, fullName(p) + ' arrived on the ' + c.name + '.'); }
+      for (const id of r.pods) { const p = P(id); if (!p) continue; p.state = 'colony'; p.colony = col.id; p.reviveLeft = 0; p.duty = null; p.cjob = 'idle'; p.health = Math.min(p.health, 80); p.groggyUntil = S.t + D.col.rules.groggyDays * DAY; p.joined = Math.floor(S.t / DAY); clog(col, fullName(p) + ' was woken from cryo, groggy.'); }
+      autoJobs(col);
+      const room = craftStats(c).cargo; let used = 0;
+      if (r.back === 'surplus') { const G = GV(); for (const k of ['metals', 'food', 'organics', 'parts', 'water', 'research']) { const spare = Math.floor((col.res[k] || 0) - ((G.reserve || {})[k] || 0) * 1.5 - (k === 'food' ? colPop(col) * 10 : k === 'water' ? colPop(col) * 6 : 0)); const n = Math.max(0, Math.min(spare, room - used)); if (n > 0) { col.res[k] -= n; r.got[k] = n; used += n; } } }
+      const req = col.request; if (req && req.coming === r.id) { if (Math.floor(S.t / DAY) > req.until) { col.loyalty = clamp(col.loyalty + GV().loyalty.granted * J.lateLoyalty, 0, 100); clog(col, 'The help we asked for came, late.'); col.request = null; } }
+      col.loyalty = clamp(col.loyalty + 1, 0, 100); r.delivered = runWhat(r);
+      log('The ' + c.name + ' reached ' + col.name + ' and delivered ' + r.delivered + '.' + (used ? ' It loaded ' + Object.entries(r.got).map(([k, n]) => n + ' ' + k).join(', ') + ' for the Gale.' : ''), 'good');
+      r.leg = 'home'; r.atSys = col.sys; const lg = runLeg(c, col.sys, galeSys()); r.ret = S.t + Math.round((lg ? lg.days : 1) * DAY); r.people = []; r.pods = []; r.cargo = {}; continue;
+    }
+    if (r.leg === 'home' && S.t >= r.ret) {
+      if (S.map.trip) { r.ret = S.map.trip.end + Math.round(DAY / 4); continue; }   // the Gale is under way: the craft meets it when it arrives
+      if (runRisk(r, c) === 'lost') { runLost(r, c); continue; }
+      for (const k in r.got) S.res[k] = (S.res[k] || 0) + r.got[k];
+      for (const id of r.crew) { const p = P(id); if (p && p.state === 'mission') { p.state = 'active'; delete p.onRun; } }
+      c.status = 'docked'; if (!c.berth || !berths().some(b => b.room.uid === c.berth)) { const b = freeBerth(D.ccls[c.cls].size); c.berth = b ? b.uid : null; }
+      log('The ' + c.name + ' is back aboard' + (Object.keys(r.got).length ? ' with ' + Object.entries(r.got).map(([k, n]) => n + ' ' + k).join(', ') : '') + '.', 'good');
+      S.runs.splice(S.runs.indexOf(r), 1);
+    }
+  }
+  routesDay();
+}
+function runLost(r, c) {
+  log('We lost contact with the ' + c.name + '. The craft and everyone aboard are gone.', 'bad');
+  for (const id of r.crew.concat(r.people)) { const p = P(id); if (p && p.state !== 'dead') kill(p, 'lost aboard the ' + c.name + ' between the stars'); }
+  for (const id of r.pods) { const p = P(id); if (p && p.state !== 'dead') kill(p, 'lost in cryo aboard the ' + c.name); }
+  S.fleet.splice(S.fleet.indexOf(c), 1); S.runs.splice(S.runs.indexOf(r), 1);
+  for (const rt of S.routes || []) if (rt.craft === c.id) rt.dead = 1;
+}
+function runCrew(n) {   // routes pick their own pilot: the best free pilot who isn't protected
+  return working().filter(p => p.state === 'active' && !p.isCaptain && !p.noAway && !p.injured && p.health >= 60 && !(FM() && ageOf(p) < 18)).sort((a, b) => effSkill(b, 'piloting') - effSkill(a, 'piloting')).slice(0, n).map(p => p.id);
+}
+function addRoute(o) {   // o: { craft, colony, every, cargo:{}, sleepers, back }
+  const c = S.fleet.find(q => q.id === o.craft), col = colonyById(o.colony); if (!c || !craftStats(c).jump) return 'Pick a craft with a jump drive.'; if (!col) return 'Pick a colony.';
+  const every = Math.max(5, Math.min(120, Math.floor(o.every || 20))); S.routes = S.routes || []; if (S.routes.some(rt => rt.craft === o.craft)) return 'The ' + c.name + ' already runs a route.';
+  S.runId = (S.runId || 0) + 1; S.routes.push({ id: 'rt' + S.runId, craft: c.id, colony: col.id, every, cargo: Object.assign({}, o.cargo || {}), sleepers: o.sleepers || 0, back: o.back || 'surplus', next: Math.floor(S.t / DAY), runs: 0, skipped: 0 });
+  log('A standing supply route: the ' + c.name + ' to ' + col.name + ' every ' + every + ' days.', 'info'); return '';
+}
+function dropRoute(id) { const n = (S.routes || []).length; S.routes = (S.routes || []).filter(r => r.id !== id); return S.routes.length < n ? '' : 'No such route.'; }
+function routesDay() {
+  const day = Math.floor(S.t / DAY);
+  for (const rt of S.routes || []) {
+    if (day < rt.next) continue; const c = S.fleet.find(q => q.id === rt.craft); if (!c) { rt.dead = 1; continue; } if (c.status === 'away' || c.status === 'run') continue;
+    if (!colonyById(rt.colony) || (colonyById(rt.colony).sys === S.map.here && !S.map.trip)) { rt.next = day + 1; continue; }   // nothing to fly while the Gale is there
+    const cargo = {}; for (const k in rt.cargo) cargo[k] = Math.min(rt.cargo[k], Math.max(0, Math.floor((S.res[k] || 0) - (k === 'food' ? awake().length * 15 : k === 'water' ? awake().length * 10 : k === 'fuel' ? 40 : 0))));
+    const o = { craft: c.id, colony: rt.colony, crew: runCrew(1), people: [], cargo, sleepers: Math.min(rt.sleepers, pickSleepers(rt.sleepers).length), back: rt.back };
+    const e = launchRun(o, rt.id); if (e) { rt.skipped++; rt.why = e; rt.next = day + 1; if (rt.skipped === 1 || rt.skipped % 10 === 0) log('The supply route to ' + colonyById(rt.colony).name + ' is held up: ' + e, 'alert'); continue; }
+    rt.runs++; rt.skipped = 0; rt.why = null; rt.next = day + rt.every;
+  }
+  if (S.routes) S.routes = S.routes.filter(r => !r.dead);
 }
 function canTravel(id) {
   if (S.map.trip || S.map.hop) return 'The ship is already under way.';
@@ -2446,7 +2558,7 @@ function flows() {
   return { F, sum, pf };
 }
 function day() {
-  SSC = null; printPaper(); dnaDay(); mishapDay(); planDay(); econDay();
+  SSC = null; printPaper(); dnaDay(); mishapDay(); planDay(); econDay(); runsDay();
   const sw = S.cfg.switches, aw = awake(), work = working(), n = aw.length;
   const offline = !!S.offlineRun;
   const out = id => shiftOutput(id);
@@ -3171,7 +3283,8 @@ function governorDay(c, st, f) {
   const G = GV(); if (!G || !c.governor) return; const gov = P(c.governor), day = Math.floor(S.t / DAY);
   if (!gov || gov.state !== 'colony') { c.governor = null; c.mode = 'build'; clog(c, 'The colony lost its governor.'); log(c.name + ' has lost its governor. Appoint another.', 'bad'); return; }
   // requests and proposals time out
-  if (c.request && day >= c.request.until) { const met = c.request.res && (c.res[c.request.res] || 0) >= c.request.have + c.request.n * 0.8; c.loyalty = clamp(c.loyalty + (met ? G.loyalty.granted : G.loyalty.ignored), 0, 100); clog(c, met ? 'Our request was met. Thank you.' : 'Our request went unanswered.'); if (!met) log(c.name + '’s request went unanswered. Loyalty fell.', 'bad'); c.request = null; }
+  if (c.request && c.request.coming && day >= c.request.until) { if (!c.request.toldLate) { c.request.toldLate = 1; clog(c, 'The deadline passed, but the Gale’s supply run is on its way.'); } }
+  else if (c.request && day >= c.request.until) { const met = c.request.res && (c.res[c.request.res] || 0) >= c.request.have + c.request.n * 0.8; c.loyalty = clamp(c.loyalty + (met ? G.loyalty.granted : G.loyalty.ignored), 0, 100); clog(c, met ? 'Our request was met. Thank you.' : 'Our request went unanswered.'); if (!met) log(c.name + '’s request went unanswered. Loyalty fell.', 'bad'); c.request = null; }
   if (c.request && c.request.res && (c.res[c.request.res] || 0) >= c.request.have + c.request.n) { c.loyalty = clamp(c.loyalty + G.loyalty.granted, 0, 100); clog(c, 'The Gale sent what we asked for.'); log(c.name + ' got the ' + c.request.res + ' it asked for. Loyalty rose.', 'good'); c.request = null; }
   if (c.proposal && day >= c.proposal.until) { clog(c, 'The governor’s plan for a ' + D.cbld[c.proposal.type].label.toLowerCase() + ' lapsed.'); c.proposal = null; }
   const every = Math.max(1, G.thinkEvery - Math.floor(effSkill(gov, 'leadership') / 2)); if ((day - c.founded) % every) return;
@@ -3411,7 +3524,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
