@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.54.0';
+const VERSION = '0.55.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -2270,6 +2270,32 @@ function powerStep(apply) {
   return { gen, use, short, cap, battery };
 }
 /* Every daily resource flow, itemized. The day applies these; the status panel shows them. */
+/* ---------- production records (v0.55): what each source made and used, today and over the voyage ---------- */
+const PRODK = ['food', 'water', 'air', 'power', 'fuel', 'research', 'parts', 'metals', 'organics'];
+const prodKey = l => String(l).replace(/\s*×[\d.]+/g, '').replace(/\d+(\.\d+)?%?/g, '#').replace(/\s+/g, ' ').trim();
+function recordProd(fl) {
+  const P0 = S.prod = S.prod || { days: [], src: {}, res: {}, snap: null }, today = Math.floor(S.t / DAY);
+  const other = {}; if (P0.snap) for (const k of PRODK) if (k !== 'air' && k !== 'power') { const d = (S.res[k] || 0) - (fl.sum[k] || 0) - P0.snap[k]; if (Math.abs(d) > 0.05) other[k] = Math.round(d * 10) / 10; }
+  const row = { day: today, res: {}, src: {} };
+  for (const k of PRODK) { let made = 0, used = 0;
+    for (const x of fl.F[k] || []) { const key = k + '|' + prodKey(x.src), L = P0.src[key] = P0.src[key] || { k, label: x.src, made: 0, used: 0, days: 0, best: 0, bestDay: 0, first: today, zero: 0 };
+      L.label = x.src; L.days++; if (x.v > 0) { made += x.v; L.made += x.v; if (x.v > L.best) { L.best = x.v; L.bestDay = today; } } else used -= x.v, L.used -= x.v; L.last = x.v; L.lastDay = today; row.src[key] = x.v; }
+    if (other[k]) { const key = k + '|Other', L = P0.src[key] = P0.src[key] || { k, label: 'Other: missions, trades, building, events', made: 0, used: 0, days: 0, best: 0, bestDay: 0, first: today, zero: 0 };
+      L.days++; if (other[k] > 0) { made += other[k]; L.made += other[k]; } else { used -= other[k]; L.used -= other[k]; } L.last = other[k]; L.lastDay = today; row.src[key] = other[k]; }
+    for (const key in P0.src) if (P0.src[key].k === k && P0.src[key].lastDay !== today && P0.src[key].lastDay === today - 1) P0.src[key].zero = (P0.src[key].zero || 0) + 1;   // a source that went quiet
+    row.res[k] = { made: Math.round(made * 10) / 10, used: Math.round(used * 10) / 10 };
+    const R = P0.res[k] = P0.res[k] || { made: 0, used: 0 }; R.made += made; R.used += used; }
+  P0.days.push(row); if (P0.days.length > 30) P0.days.shift();
+  P0.snap = {}; for (const k of PRODK) P0.snap[k] = S.res[k] || 0;
+}
+function prodReport() {   // for the Production page
+  const P0 = S.prod || { days: [], src: {}, res: {} }, D7 = P0.days.slice(-7), today = P0.days[P0.days.length - 1];
+  return PRODK.map(k => { const t = today ? today.res[k] : { made: 0, used: 0 }, wk = D7.map(r => (r.res[k] ? r.res[k].made - r.res[k].used : 0)), avg = wk.length ? wk.reduce((a, b) => a + b, 0) / wk.length : 0;
+    const half = Math.floor(wk.length / 2), a = wk.slice(0, half), b = wk.slice(half), m = x => x.length ? x.reduce((p, q) => p + q, 0) / x.length : 0, trend = wk.length >= 4 ? m(b) - m(a) : 0;
+    const srcs = Object.keys(P0.src).filter(key => P0.src[key].k === k).map(key => Object.assign({ key, today: today && today.src[key] != null ? today.src[key] : 0, week: D7.reduce((acc, r) => acc + (r.src[key] || 0), 0), series: P0.days.map(r => r.src[key] || 0) }, P0.src[key]));
+    return { k, made: t ? t.made : 0, used: t ? t.used : 0, net: t ? Math.round((t.made - t.used) * 10) / 10 : 0, avg: Math.round(avg * 10) / 10, trend: Math.round(trend * 10) / 10, life: P0.res[k] || { made: 0, used: 0 }, stock: S.res[k] || 0, series: P0.days.map(r => r.res[k] ? Math.round((r.res[k].made - r.res[k].used) * 10) / 10 : 0), srcs };
+  });
+}
 function flows() {
   const n = awake().length, out = shiftOutput, pf = (S.power.short ? 0.6 : 1) * shipStats().heat.factor;
   const F = { food: [], water: [], air: [], power: [], fuel: [], research: [], parts: [], metals: [], organics: [] };
@@ -2324,6 +2350,7 @@ function day() {
   const fl = flows(), pf = fl.pf, cooks = out('cook_meals');
   for (const k of ['food', 'water', 'fuel', 'research', 'parts', 'metals', 'organics']) S.res[k] = (S.res[k] || 0) + (fl.sum[k] || 0);
   S.res.air = clamp(S.res.air + fl.sum.air, 0, 100);
+  recordProd(fl);
   // healing
   const heal = (roomOk('medbay') ? 4 : 1) + out('med_shift') * 3;
   for (const p of aw) {   // v0.34.1: badly hurt people stop working and rest (in the med bay if there is one) until they're back to 60
@@ -3278,7 +3305,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

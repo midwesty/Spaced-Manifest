@@ -410,6 +410,14 @@ def steps(pg, name):
         if a and b and len(a) == len(b) and any(abs(p['x'] - q['x']) + abs(p['z'] - q['z']) > 0.01 for p, q in zip(a, b)): errors.append(f'{name}: people kept walking while paused')
         pg.evaluate("UI_DEBUG.paused = false"); pg.wait_for_timeout(2500)
         if not all(w['ok'] for w in pg.evaluate("UI_DEBUG.deck.debugWalkers()")): errors.append(f'{name}: someone is routed through a wall')
+    # v0.55: production page
+    pg.click('[data-tab="log"]'); pg.click('[data-lseg="prod"]'); pg.wait_for_timeout(150)
+    if pg.locator('[data-pres]').count() == 9:
+        pg.click('[data-pres="food"]'); pg.wait_for_timeout(100)
+        if pg.locator('[data-psrc]').count() < 1: errors.append(f'{name}: production shows no food sources')
+        else: pg.locator('[data-psrc]').first.click(); pg.wait_for_selector('.sheet:has-text("Lifetime made")'); pg.keyboard.press('Escape')
+        pg.locator('#main').screenshot(path=f'{SHOTS}/{name}_9_production.png')
+    elif 'first day' not in pg.inner_text('#main'): errors.append(f'{name}: production page missing')
     # v0.53: gene vault, the dead keep their file, install card
     pg.evaluate("(() => { const p = SIM.S.people[SIM.sleepers()[5].id]; p.state = 'active'; SIM.kill(p, 'fell down a lift shaft'); SIM.S.genes = SIM.S.genes || {}; SIM.captureDNA(p); UI_DEBUG.deadTest = p.id; })()")
     pg.evaluate("UI_DEBUG.openVault()"); pg.wait_for_selector('[data-vgrp="dead"]'); pg.click('[data-vgrp="dead"]'); pg.wait_for_timeout(200)

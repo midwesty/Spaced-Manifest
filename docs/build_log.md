@@ -16,6 +16,12 @@
 
 
 
+## v0.55.0 — production page (Dec 9, 2026)
+- **Log → Production:** every resource (food, water, air, power, fuel, research, parts, metals, organics), showing today's made, used and net, the 7-day average with a trend arrow, a 14-day sparkline, and a status mark (✓ fine, ▼ shrinking with days left, ! trouble).
+- **Tap a resource** for every source that makes or uses it, with today, the week, and a "stopped" flag when a source has gone quiet. Missions, trades, building and events show as their own "Other" line.
+- **Tap a source** for its record: lifetime made and used, days running, average, best day, times it stopped, and a 30-day chart, with a button to the room.
+- Food is one resource for now; meat, vegetables and so on would be a split worth scoping.
+
 ## v0.54.0 — copy a room, auto-staff missions (Dec 9, 2026)
 - **⧉ Copy** on any room (except lifts): the build ghost appears in the nearest free spot with the same type, layout, rotation and finish. Build as many copies as you like. Each copy, once built, catches up to the original's Mk level and decor by itself as resources allow.
 - **✨ Fill the team** on the mission planner, picking for **Best results**, **Training** (one expert plus the people who need the practice) or **Safest** (healthiest, most experienced). It also sets pilot, lead and specialist. You can still swap anyone.

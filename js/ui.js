@@ -1425,16 +1425,60 @@ function prisonersHTML() {
       <div class="row" style="flex-wrap:wrap;gap:4px;margin-top:4px">${x.mood === 'willing' ? `<button class="btn small primary" data-pris="${x.id}|join">Welcome them aboard</button>` : ''}<button class="btn small" data-pris="${x.id}|parole">Parole</button><button class="btn small" data-pris="${x.id}|ransom">Ransom</button><button class="btn small" data-pris="${x.id}|return">Send home free</button>${others.length ? `<select data-bto="${x.id}" aria-label="Bounty to"><option value="">Hand over for a bounty…</option>${others.map(k => `<option value="${k}">${esc(D.peoples.peoples.find(q => q.id === k).name)}</option>`).join('')}</select>` : ''}<button class="btn small" data-pris="${x.id}|release">Release</button></div></div>`; }).join('') : '<p class="muted" style="margin:0">Nobody held.</p>'}
    <p class="muted" style="font-size:.8rem;margin:4px 0 0">Prisoners eat. Bitter ones soften with time; some ask to join. Without a guard on the brig they may escape. Parolees work under watch for a month; bitter ones may run.</p></section>`;
 }
+/* ---------- production (v0.55): what the ship makes and uses, at a glance and over the voyage ---------- */
+const RESL = { food: 'Food', water: 'Water', air: 'Air', power: 'Power', fuel: 'Fuel', research: 'Research', parts: 'Parts', metals: 'Metals', organics: 'Organics' };
+const num = v => (v > 0 ? '+' : '') + (Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10);
+function spark(series, w, h, label) {
+  if (!series.length) return ''; const mx = Math.max(1, ...series.map(Math.abs)), x = i => series.length < 2 ? w / 2 : i / (series.length - 1) * (w - 4) + 2, y = v => h / 2 - v / mx * (h / 2 - 2);
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}"><line x1="0" x2="${w}" y1="${h / 2}" y2="${h / 2}" stroke="rgba(241,230,208,.25)"/><polyline fill="none" stroke="#f0b44c" stroke-width="2" points="${series.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')}"/></svg>`;
+}
+function prodMark(r) {   // shape and color: ✓ fine, ▼ shrinking but holding, ! running out
+  const n = SIM.awake().length || 1, per = { food: n, water: n * 0.6, fuel: 1, parts: 1, metals: 1, organics: 1, research: 1 }[r.k] || 1;
+  if (r.k === 'air') return S.res.air < 40 ? ['bad', '!', 'air is low'] : r.avg < 0 ? ['warn', '▼', 'air is thinning'] : ['ok', '✓', 'air is steady'];
+  if (r.k === 'power') return r.net < 0 || S.power.short ? ['bad', '!', 'not enough power'] : ['ok', '✓', 'enough power'];
+  if (r.avg >= 0) return ['ok', '✓', 'holding or growing'];
+  const days = r.stock / Math.max(0.01, -r.avg); return days < 10 ? ['bad', '!', 'runs out in about ' + Math.floor(days) + ' days'] : ['warn', '▼', 'shrinking; about ' + Math.floor(days) + ' days left'];
+}
+function prodHTML() {
+  const R = SIM.prodReport(); if (!(S.prod && S.prod.days.length)) return '<h2>Production</h2><p class="muted">The first day’s numbers come in at dawn.</p>';
+  const open = UI.prodOpen || null;
+  return `<h2>Production</h2><p class="muted" style="font-size:.88rem;margin:0 0 6px">Today’s numbers, the 7-day trend and the whole voyage. Tap a resource for what makes and uses it; tap a source for its record. <span aria-hidden="true">✓</span> fine · <span aria-hidden="true">▼</span> shrinking · <span aria-hidden="true">!</span> trouble.</p>
+   <div class="prodlist">${R.map(r => { const [cls, sh, why] = prodMark(r), tr = r.trend > 0.05 ? '↗' : r.trend < -0.05 ? '↘' : '→';
+     return `<section class="card prodrow"><button class="prodhead" data-pres="${r.k}" aria-expanded="${open === r.k}"><span class="${cls} prodmark" aria-hidden="true">${sh}</span>${icon(r.k)}<span class="prodname"><strong>${RESL[r.k]}</strong><br><span class="muted" style="font-size:.8rem">${r.k === 'air' ? Math.round(S.res.air) + '%' : r.k === 'power' ? 'made and used each day' : Math.round(r.stock) + ' in store'}</span></span>
+       <span class="prodnums"><span>${num(r.made)} made</span><span>${num(-r.used)} used</span><strong class="${r.net < 0 ? 'bad' : 'ok'}">${num(r.net)} today</strong></span>
+       <span class="prodtrend">${spark(r.series.slice(-14), 70, 26, RESL[r.k] + ' net per day, last ' + Math.min(14, r.series.length) + ' days')}<span class="muted" style="font-size:.78rem">7-day ${num(r.avg)}/day ${tr}</span></span>
+       <span class="sr-only">${why}</span></button>
+       ${open === r.k ? `<p class="${cls}" style="font-size:.85rem;margin:6px 0 2px">${esc(why.replace(/^./, c => c.toUpperCase()))}. Over the voyage: ${Math.round(r.life.made)} made, ${Math.round(r.life.used)} used.</p>
+        <ul class="plain">${r.srcs.sort((a, b) => Math.abs(b.week) - Math.abs(a.week)).map(x => `<li><button class="linkish" data-psrc="${esc(x.key)}">${esc(x.label)}</button><span class="muted" style="font-size:.82rem;text-align:right">today <strong class="${x.today < 0 ? 'bad' : x.today > 0 ? 'ok' : ''}">${num(x.today)}</strong> · week ${num(x.week)}${x.lastDay !== S.prod.days[S.prod.days.length - 1].day ? ' · <span class="warn">stopped</span>' : ''}</span></li>`).join('')}</ul>` : ''}</section>`; }).join('')}</div>`;
+}
+function wireProd(m) {
+  m.querySelectorAll('[data-pres]').forEach(b => b.onclick = () => { UI.prodOpen = UI.prodOpen === b.dataset.pres ? null : b.dataset.pres; renderMain(); focusSel(`[data-pres="${b.dataset.pres}"]`); });
+  m.querySelectorAll('[data-psrc]').forEach(b => b.onclick = () => openProdSource(b.dataset.psrc));
+}
+function openProdSource(key) {
+  const x = S.prod && S.prod.src[key]; if (!x) return; const series = S.prod.days.map(r => r.src[key] || 0), today = S.prod.days[S.prod.days.length - 1].day;
+  const room = S.rooms.find(r => D.room[r.type] && x.label.startsWith(D.room[r.type].label));
+  openSheet(`<h2>${esc(x.label)}</h2><p class="muted">${RESL[x.k]} · since day ${x.first + 1}</p>
+    <div class="kv"><span>Lifetime made</span><span>${Math.round(x.made * 10) / 10}</span><span>Lifetime used</span><span>${Math.round(x.used * 10) / 10}</span>
+     <span>Days running</span><span>${x.days}</span><span>Average per day</span><span>${num((x.made - x.used) / Math.max(1, x.days))}</span>
+     ${x.best ? `<span>Best day</span><span>${num(x.best)} on day ${x.bestDay + 1}</span>` : ''}
+     <span>Latest</span><span>${num(x.last || 0)}${x.lastDay !== today ? ' <span class="warn">(stopped on day ' + (x.lastDay + 1) + ')</span>' : ''}</span>
+     ${x.zero ? `<span>Times it stopped</span><span>${x.zero}</span>` : ''}</div>
+    <h3>Last ${series.length} days</h3>${spark(series, 300, 70, x.label + ', per day: ' + series.map(v => Math.round(v * 10) / 10).join(', '))}
+    <p class="muted" style="font-size:.85rem">If a source stops or dips: check the room is staffed, powered, linked and in good condition (Ship → overlays).</p>
+    ${room ? `<button class="btn small" id="psroom">Open a ${esc(D.room[room.type].label.toLowerCase())}</button>` : ''}`, sh => { const b = sh.querySelector('#psroom'); if (b) b.onclick = () => openRoom(room.uid); });
+}
 function viewLog(m) {
   const fmt = t => 'Day ' + (Math.floor(t / SIM.DAY) + 1) + ' ' + String(Math.floor(t % SIM.DAY / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
   const seg = UI.logSeg || 'log', st = (S.stories || []).slice().reverse();
   const nameLinks = (text, ids) => { let h = esc(text); for (const id of ids || []) { const q = S.people[id]; if (q) h = h.split(esc(nameFor(q))).join(`<button class="linkish" data-person="${id}">${esc(nameFor(q))}</button>`); } return h; };
-  m.innerHTML = `<div class="pal" role="tablist" aria-label="Log" style="margin-bottom:8px"><button role="tab" aria-selected="${seg === 'log'}" aria-pressed="${seg === 'log'}" data-lseg="log">Captain's log</button><button role="tab" aria-selected="${seg === 'stories'}" aria-pressed="${seg === 'stories'}" data-lseg="stories">Crew stories${st.length ? ' (' + st.length + ')' : ''}</button>${D.paper ? `<button role="tab" aria-selected="${seg === 'paper'}" aria-pressed="${seg === 'paper'}" data-lseg="paper">📰 ${esc(D.paper.name)}${paperUnread() ? ' <span class="badge">new</span>' : ''}</button>` : ''}</div>
-   ${seg === 'paper' ? paperHTML() : seg === 'stories' ? `<h2 class="sr-only">Crew stories</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Small moments from crew life: friendships, quarrels, kindnesses. Tap a name to open their file.</p>${st.length ? `<ul class="log">${st.slice(0, 150).map(e => `<li class="${e.kind === 'tension' ? 'bad' : 'good'}"><span class="muted" style="font-size:.8rem">${fmt(e.t)}</span> <span aria-hidden="true">${e.kind === 'tension' ? '⚡' : '♥'}</span><br>${nameLinks(e.text, e.ids)}</li>`).join('')}</ul>` : '<p class="muted">Nothing yet. Stories start once a few people share rooms.</p>'}`
+  m.innerHTML = `<div class="pal" role="tablist" aria-label="Log" style="margin-bottom:8px"><button role="tab" aria-selected="${seg === 'log'}" aria-pressed="${seg === 'log'}" data-lseg="log">Captain's log</button><button role="tab" aria-selected="${seg === 'prod'}" aria-pressed="${seg === 'prod'}" data-lseg="prod">Production</button><button role="tab" aria-selected="${seg === 'stories'}" aria-pressed="${seg === 'stories'}" data-lseg="stories">Crew stories${st.length ? ' (' + st.length + ')' : ''}</button>${D.paper ? `<button role="tab" aria-selected="${seg === 'paper'}" aria-pressed="${seg === 'paper'}" data-lseg="paper">📰 ${esc(D.paper.name)}${paperUnread() ? ' <span class="badge">new</span>' : ''}</button>` : ''}</div>
+   ${seg === 'prod' ? prodHTML() : seg === 'paper' ? paperHTML() : seg === 'stories' ? `<h2 class="sr-only">Crew stories</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Small moments from crew life: friendships, quarrels, kindnesses. Tap a name to open their file.</p>${st.length ? `<ul class="log">${st.slice(0, 150).map(e => `<li class="${e.kind === 'tension' ? 'bad' : 'good'}"><span class="muted" style="font-size:.8rem">${fmt(e.t)}</span> <span aria-hidden="true">${e.kind === 'tension' ? '⚡' : '♥'}</span><br>${nameLinks(e.text, e.ids)}</li>`).join('')}</ul>` : '<p class="muted">Nothing yet. Stories start once a few people share rooms.</p>'}`
    : `<h2>Captain's log</h2><ul class="log">${[...S.log].reverse().slice(0, 150).map(l => `<li class="${l.kind}"><span class="muted" style="font-size:.8rem">${fmt(l.t)}</span><br>${l.kind === 'cam' ? '<strong>CAM:</strong> ' : ''}${linkNames(esc(l.text.replace(/^CAM: /, '')))}</li>`).join('')}</ul>`}`;
   m.querySelectorAll('[data-lseg]').forEach(b => b.onclick = () => { UI.logSeg = b.dataset.lseg; renderMain(); focusSel(`[data-lseg="${UI.logSeg}"]`); });
   if (seg === 'paper') { const ps = S.papers || []; if (ps.length) UI.paperSeen = ps[ps.length - 1].issue; document.querySelectorAll('[data-tab="log"] .badge').forEach(b => b.remove()); m.querySelectorAll('[data-issue]').forEach(b => b.onclick = () => { UI.paperIssue = +b.dataset.issue; renderMain(); focusSel('#paperhead'); }); }
   m.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
+  if (seg === 'prod') wireProd(m);
 }
 /* ---------- install to the home screen (v0.53) ---------- */
 let INSTALL = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (UI.tab === 'menu') renderMain(); });

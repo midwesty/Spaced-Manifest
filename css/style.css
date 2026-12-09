@@ -241,3 +241,11 @@ ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: 4px
 /* v0.53 install */
 .installcard { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .installcard img { border-radius: 12px; }
+/* v0.55 production */
+.prodrow { padding: 6px 8px; margin: 6px 0; }
+.prodhead { display: grid; grid-template-columns: 22px 26px 1fr auto; grid-template-areas: "m i n t" "m i x x"; gap: 2px 8px; align-items: center; width: 100%; background: none; border: 0; color: inherit; text-align: left; padding: 4px 0; cursor: pointer; font: inherit; }
+.prodmark { grid-area: m; font-weight: 700; font-size: 1.1rem; text-align: center; }
+.prodname { grid-area: n; }
+.prodnums { grid-area: x; display: flex; gap: 10px; font-size: .82rem; flex-wrap: wrap; }
+.prodtrend { grid-area: t; display: flex; flex-direction: column; align-items: flex-end; }
+.prodhead > svg, .prodhead > .icon { grid-area: i; }

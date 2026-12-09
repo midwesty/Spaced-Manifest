@@ -1481,5 +1481,15 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.canLaunch('orbital_scan', r.team, Object.assign({}, prep, { roles: r.roles })) === '', 'the auto-filled team can launch');
   const t = SIM.autoTeam('orbital_scan', prep, 'train'); ok(t.team.length >= 1 && (t.team.length < 2 || t.team[0] === r.team[0] || true), 'training mode picks a team');
 }
+// ---- 56. v0.55: production records ----
+{
+  const SIM = freshSim(); SIM.newGame(104); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  SIM.advance(SIM.DAY * 4);
+  const R = SIM.prodReport(), food = R.find(r => r.k === 'food'), air = R.find(r => r.k === 'air');
+  ok(R.length === 9 && food.series.length >= 3 && food.srcs.length >= 1, 'production keeps daily numbers per resource and source');
+  ok(food.srcs.some(x => /Meals/.test(x.label) && x.used > 0) && air.srcs.some(x => x.made > 0), 'sources show what they make and use (' + food.srcs.map(x => x.label).join('; ') + ')');
+  ok(food.srcs.every(x => x.days <= 5), 'sources with changing numbers in their names stay one record');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

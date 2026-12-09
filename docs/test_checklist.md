@@ -234,6 +234,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Ship → Overlay → Exposure: outer rooms are amber or red and say which sides; inner rooms are green.
 - [ ] After a meteor shower, with someone on Repair rounds, the worst room mends first; a breached room logs when it's back.
 
+## Production (v0.55)
+- [ ] Log → Production after a few days: marks, numbers and trends make sense.
+- [ ] Tap Food, then a source: the record sheet opens.
+- [ ] Break or unstaff a farm room: its source shows "stopped" and Food's mark changes.
+
 ## Copy and auto-staff (v0.54)
 - [ ] Open a room → ⧉ Copy → Build here. Upgrade the original first to see the copy catch up after it's built.
 - [ ] Missions → pick a mission → ✨ Fill the team with each "Pick for" option. Check who it left home and why.
