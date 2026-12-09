@@ -5416,5 +5416,99 @@
       "case": 120,
       "found": 0.3
     }
+  },
+  "pantry": {
+    "_note": "v0.65: food is still one number in the stores, but the pantry tracks what kind it is. A varied diet lifts morale.",
+    "types": [
+      {
+        "id": "veg",
+        "label": "Vegetables",
+        "icon": "🥬"
+      },
+      {
+        "id": "grain",
+        "label": "Grains and bread",
+        "icon": "🌾"
+      },
+      {
+        "id": "fish",
+        "label": "Fish and algae",
+        "icon": "🐟"
+      },
+      {
+        "id": "meat",
+        "label": "Meat",
+        "icon": "🍖"
+      },
+      {
+        "id": "dairy",
+        "label": "Eggs, milk and honey",
+        "icon": "🥚"
+      },
+      {
+        "id": "alien",
+        "label": "Alien foods",
+        "icon": "✦"
+      }
+    ],
+    "sources": [
+      [
+        "Hydroponics",
+        {
+          "veg": 0.65,
+          "grain": 0.35
+        }
+      ],
+      [
+        "Crop crew",
+        {
+          "veg": 0.6,
+          "grain": 0.4
+        }
+      ],
+      [
+        "Botanist",
+        {
+          "veg": 0.5,
+          "grain": 0.5
+        }
+      ],
+      [
+        "Aquaculture",
+        {
+          "fish": 1
+        }
+      ],
+      [
+        "Fish tank",
+        {
+          "fish": 1
+        }
+      ],
+      [
+        "Herd produce",
+        {
+          "dairy": 1
+        }
+      ]
+    ],
+    "otherTo": {
+      "grain": 1
+    },
+    "start": {
+      "grain": 0.6,
+      "veg": 0.4
+    },
+    "variety": {
+      "countAt": 0.06,
+      "mood": {
+        "1": -3,
+        "2": 0,
+        "3": 2,
+        "4": 3,
+        "5": 4,
+        "6": 5
+      }
+    }
   }
 }

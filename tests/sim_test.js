@@ -1677,5 +1677,16 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(/No traders/.test(SIM.buyFromTraders('metals', 10)), 'no traders without a people or market here');
   ok(/speaking terms|contact/.test(SIM.hireSpecialist('nope', 20)) || SIM.hireable().length === 0, 'nobody to hire before contact');
 }
+// ---- 65. v0.65: the pantry ----
+{
+  const SIM = freshSim(); SIM.newGame(113); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  SIM.advance(SIM.DAY * 3);
+  const mix = SIM.pantryMix(), tot = mix.reduce((a, x) => a + x.n, 0);
+  ok(mix.length === 6 && Math.abs(tot - SIM.S.res.food) <= 6, 'the pantry adds up to the food in the stores (' + tot + ' vs ' + Math.round(SIM.S.res.food) + ')');
+  ok(mix.find(x => x.id === 'veg').n > 0 && SIM.dietVariety() >= 2, 'hydroponics fills it with vegetables and grains');
+  SIM.S.herds = [{ id: 9101, src: 'earth', sp: 'chicken', count: 20, tame: 1, health: 90 }]; SIM.advance(SIM.DAY * 5);
+  ok(SIM.pantryMix().find(x => x.id === 'dairy').n > 0, 'herds add eggs and milk');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

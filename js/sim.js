@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.64.0';
+const VERSION = '0.65.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -1205,12 +1205,12 @@ function herdDay(out) {
     h.health = clamp(h.health + (!fed ? -8 : care * H.careNeedPer >= animals ? 2 : -2), 10, 100);
     if (h.count >= 2 && h.health > 50 && d.fertile !== false && penUsed() + d.size <= penSpace() && !(h.cap && h.extra !== 'eat' && h.count >= h.cap)) { const br = 1 + out('breed_animals') * 0.3, b = h.count * H.birthRate * d.fertility * br; const nb = Math.floor(b) + (rand() < b % 1 ? 1 : 0);
       if (nb) { h.count += nb; bump('herdBirths', nb); if (h.favor) { const B = D.hb.breeding; h.traits = h.traits || {}; h.traits[h.favor] = Math.min(B.shiftCap, (h.traits[h.favor] || 0) + B.shiftPerBirth * nb * (1 + out('breed_animals') * (B.breederBoost - 1))); } } }
-    if (h.cap && h.extra === 'eat' && h.count > h.cap) { const n = h.count - h.cap; h.count = h.cap; S.res.food += n * d.size * D.hb.herds.slaughterFood; h.lastCull = n; }
+    if (h.cap && h.extra === 'eat' && h.count > h.cap) { const n = h.count - h.cap; h.count = h.cap; S.res.food += n * d.size * D.hb.herds.slaughterFood; S.meatToday = (S.meatToday || 0) + n * d.size * D.hb.herds.slaughterFood; h.lastCull = n; }
     if (h.health <= 15 && rand() < 0.2) { h.count--; log('One of the ' + d.label.toLowerCase() + (h.src === 'earth' ? '' : 's') + ' died in the pens. They need feeding and care.', 'bad'); }
     if (wild.includes(h)) { h.tame = Math.min(1, h.tame + out('tame_specimen') * H.tamePerOutput * d.tame / (1 + d.temper * 0.3) / wild.length);
       if (h.tame >= H.domesticAt) log('The ' + d.label + ' herd is domesticated. They breed in the pens, work, and some could become pets.', 'good'); }
   }
-  const sl = Math.floor(out('slaughter')); if (sl > 0) { const h = S.herds.filter(q => q.count > 2 && herdDef(q).uses.includes('food')).sort((a, b) => b.count - a.count)[0]; if (h) { const n = Math.min(sl, h.count - 2); h.count -= n; S.res.food += n * herdDef(h).size * H.slaughterFood; } }
+  const sl = Math.floor(out('slaughter')); if (sl > 0) { const h = S.herds.filter(q => q.count > 2 && herdDef(q).uses.includes('food')).sort((a, b) => b.count - a.count)[0]; if (h) { const n = Math.min(sl, h.count - 2); h.count -= n; S.res.food += n * herdDef(h).size * H.slaughterFood; S.meatToday = (S.meatToday || 0) + n * herdDef(h).size * H.slaughterFood; } }
   petDay();
 }
 /* ---------- breeding: favor a trait, expose to mutate, crossbreed, release ---------- */
@@ -2704,6 +2704,22 @@ function powerStep(apply) {
 /* ---------- production records (v0.55): what each source made and used, today and over the voyage ---------- */
 const PRODK = ['food', 'water', 'air', 'power', 'fuel', 'research', 'parts', 'metals', 'organics'];
 const prodKey = l => String(l).replace(/\s*×[\d.]+/g, '').replace(/\d+(\.\d+)?%?/g, '#').replace(/\s+/g, ' ').trim();
+/* ---------- the pantry (v0.65): what kind of food is in the stores; a varied diet lifts morale ---------- */
+const PAN = () => D.life && D.life.pantry;
+function pantryDay(fl, otherFood) {
+  const K = PAN(); if (!K) return; const T = K.types.map(t => t.id); S.pantry = S.pantry || Object.fromEntries(T.map(t => [t, (K.start[t] || 0) * (S.res.food || 0)]));
+  const add = (mix, v) => { for (const t in mix) S.pantry[t] = (S.pantry[t] || 0) + v * mix[t]; };
+  const herdAlien = (() => { let a = 0, t = 0; for (const h of S.herds || []) { if (h.tame < D.hb.herds.domesticAt) continue; const d = herdDef(h), v = d.uses.includes('food') ? h.count * d.size : 0; t += v; if (!d.earth) a += v; } return t ? a / t : 0; })();
+  for (const x of fl.F.food || []) if (x.v > 0) { if (x.src.startsWith('Herd produce')) { add({ dairy: 1 - herdAlien, alien: herdAlien }, x.v); continue; } const m = K.sources.find(([pre]) => x.src.startsWith(pre)); add(m ? m[1] : K.otherTo, x.v); }
+  const meat = S.meatToday || 0; if (meat) add({ meat: 1 }, meat); S.meatToday = 0;
+  const alien = S.alienFoodToday || 0; if (alien) add({ alien: 1 }, alien); S.alienFoodToday = 0;
+  if (otherFood > meat + alien) add(K.otherTo, otherFood - meat - alien);
+  const sum = T.reduce((a, t) => a + Math.max(0, S.pantry[t] || 0), 0), want = Math.max(0, S.res.food || 0);   // eating and everything else: scale to what's really in the stores
+  for (const t of T) S.pantry[t] = sum > 0 ? Math.max(0, S.pantry[t] || 0) * want / sum : (K.start[t] || 0) * want;
+}
+function pantryMix() { const K = PAN(); if (!K || !S.pantry) return []; const tot = K.types.reduce((a, t) => a + (S.pantry[t.id] || 0), 0) || 1; return K.types.map(t => ({ id: t.id, label: t.label, icon: t.icon, n: Math.round(S.pantry[t.id] || 0), share: (S.pantry[t.id] || 0) / tot })); }
+function dietVariety() { const K = PAN(); if (!K || !S.pantry || (S.res.food || 0) < 1) return 0; return pantryMix().filter(x => x.share >= K.variety.countAt).length; }
+function dietMood() { const K = PAN(); if (!K) return 0; const n = dietVariety(); return n ? (K.variety.mood[String(Math.min(6, n))] || 0) : 0; }
 function recordProd(fl) {
   const P0 = S.prod = S.prod || { days: [], src: {}, res: {}, snap: null }, today = Math.floor(S.t / DAY);
   const other = {}; if (P0.snap) for (const k of PRODK) if (k !== 'air' && k !== 'power') { const d = (S.res[k] || 0) - (fl.sum[k] || 0) - P0.snap[k]; if (Math.abs(d) > 0.05) other[k] = Math.round(d * 10) / 10; }
@@ -2717,6 +2733,7 @@ function recordProd(fl) {
     row.res[k] = { made: Math.round(made * 10) / 10, used: Math.round(used * 10) / 10 };
     const R = P0.res[k] = P0.res[k] || { made: 0, used: 0 }; R.made += made; R.used += used; }
   P0.days.push(row); if (P0.days.length > 30) P0.days.shift();
+  pantryDay(fl, Math.max(0, other.food || 0));
   P0.snap = {}; for (const k of PRODK) P0.snap[k] = S.res[k] || 0;
 }
 function prodReport() {   // for the Production page
@@ -2815,6 +2832,7 @@ function day() {
     if (p.duty && isOffRole(p, p.duty)) target -= 6 * ((p.traits.ambition || 50) / 50);
     if (!p.duty) target -= 4;
     if (D.hb.breeds) target += Math.min(D.hb.breeds.moraleCap, breedsAboard() * D.hb.breeds.moralePerBreed);
+    target += dietMood();
     if (CO()) target += cSum('morale') + (councilSeatOf(p.id) ? CO().mood.seatMoodlet : 0) + (p.isCaptain ? cSum('captainMorale') : 0);
     p.morale = clamp(p.morale + (target - p.morale) * 0.15, 0, 100);
   }
@@ -3253,7 +3271,7 @@ function renameBreed(key, name) {
 function setHerdRule(herdId, cap, extra) { const h = S.herds.find(q => q.id === herdId); if (!h) return 'No such herd.'; h.cap = cap > 0 ? Math.round(cap) : null; h.extra = extra === 'eat' ? 'eat' : 'stop'; return ''; }
 function cullHerd(herdId, n) {
   const h = S.herds.find(q => q.id === herdId); if (!h || !h.count) return 'No animals there.'; n = Math.min(h.count, Math.max(1, n || 1));
-  const d = herdDef(h), f = Math.round(n * d.size * D.hb.herds.slaughterFood * (d.yieldMul || 1)); h.count -= n; S.res.food += f;
+  const d = herdDef(h), f = Math.round(n * d.size * D.hb.herds.slaughterFood * (d.yieldMul || 1)); h.count -= n; S.res.food += f; S.meatToday = (S.meatToday || 0) + f;
   log('We slaughtered ' + n + ' ' + d.label.toLowerCase() + (n > 1 ? 's' : '') + ' for ' + f + ' food.', 'info'); return '';
 }
 function canGiftAnimal(herdId, pid) {
@@ -3916,7 +3934,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

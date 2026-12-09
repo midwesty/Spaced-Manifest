@@ -16,6 +16,18 @@
 
 
 
+## v0.65.0 — food types (Dec 9, 2026)
+- **The pantry:** food is still one number in the stores, but the game now tracks what kind it is.
+  - 🥬 Vegetables and 🌾 grains come from hydroponics.
+  - 🐟 Fish and algae come from aquaculture.
+  - 🥚 Eggs, milk and honey come from Earth herds.
+  - 🍖 Meat comes from butchering and culls.
+  - ✦ Alien foods come from alien herds.
+  - Missions and trades mostly bring back grain.
+- **A varied diet lifts morale:** 1 kind −3, 2 kinds 0, 3 kinds +2, up to +5 for all six.
+- **Where to see it:** Log → Production → Food shows the pantry mix and its morale effect.
+- Rules live in life.json → pantry. Recipes and colony pantries can come later.
+
 ## v0.64.0 — crew status at a glance (Dec 9, 2026)
 - **Status badges:** each crew card gets an outline and a badge that combines a shape, a color and a word:
   - ⧗ Waking (with days left)
