@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.45.0';
+const VERSION = '0.46.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -2822,7 +2822,6 @@ function foundingCheck(o) {
   for (const k in kit) if ((S.res[k] || 0) < kit[k]) need.push('Starter kit: ' + kit[k] + ' ' + k + ' (the Gale has ' + Math.floor(S.res[k] || 0) + ').');
   const bc = {}; for (const b of T.build) for (const k in D.cbld[b].cost) bc[k] = (bc[k] || 0) + D.cbld[b].cost[k]; for (const k in bc) if ((kit[k] || 0) < bc[k]) need.push('The kit doesn’t cover the planned buildings (' + bc[k] + ' ' + k + ').');
   if (T.build.some(b => D.cbld[b].field) && !C.rules.fieldAir.includes(pl.atmosphere)) need.push('This template has open fields, and ' + pl.name + '’s air is ' + pl.atmosphere + '. Pick another template or world.');
-  if (!C.rules.breathable.includes(pl.atmosphere) && T.build.reduce((a, b) => a + (D.cbld[b].sealed ? D.cbld[b].beds || 0 : 0), 0) < n) need.push('The air there isn’t breathable: the plan needs sealed beds for all ' + n + ' (build a dome template, or bring fewer).');
   return need;
 }
 function foundingWarnings(o) {   // not blockers: things that will hurt later
@@ -2831,6 +2830,7 @@ function foundingWarnings(o) {   // not blockers: things that will hurt later
   if (water < needW) out.push('Water: the plan makes about ' + Math.round(water * 10) / 10 + ' a day, and ' + n + ' people need ' + needW + '. Add a condenser after landing, or pick a wetter site.');
   const farms = T.build.filter(b => D.cbld[b].jobs && D.cbld[b].jobs.farmer); if (!farms.length) out.push('Food: no farms in the plan. The kit lasts about ' + C.rules.kitFoodDays + ' days; build a greenhouse or send food down.');
   else if (farms.some(b => D.cbld[b].field) && site.fertility < 0.5) out.push('Food: this site’s soil is poor (' + Math.round(site.fertility * 100) + '%). Fields will struggle.');
+  if (!C.rules.breathable.includes(pl.atmosphere) && T.build.reduce((a, b) => a + (D.cbld[b].sealed ? D.cbld[b].beds || 0 : 0), 0) < n) out.push('Air: it isn’t breathable there. Pressure tents hold everyone at first, but the plan has sealed beds for only ' + T.build.reduce((a, b) => a + (D.cbld[b].sealed ? D.cbld[b].beds || 0 : 0), 0) + ' of ' + n + '. Build a bunkhouse or dome soon.');
   if (D.exp.type[D.biome[pl.biome].exposure] && site.shelter < 0.2) out.push('Exposure: little natural shelter here; people will slowly change (' + D.exp.type[D.biome[pl.biome].exposure].name.toLowerCase() + ').');
   return out;
 }
@@ -2845,7 +2845,8 @@ function foundColony(o, force) {
   const a = (size - c.claim) / 2; for (let i = a; i < a + c.claim; i++) { c.path[cIdx(c, i, h0 + 3)] = 1; c.path[cIdx(c, h0 + 3, i)] = 1; } for (let i = h0 - 1; i <= h0 + 3; i++) { c.path[cIdx(c, i, h0 - 1)] = 1; c.path[cIdx(c, h0 - 1, i)] = 1; }
   for (const b of T.build) if (!D.cbld[b].founding) { const why = placeColony(c.id, b, null, null, false); if (why) clog(c, 'No room for a planned ' + D.cbld[b].label.toLowerCase() + ': ' + why); }
   for (const p of crew) { p.state = 'colony'; p.colony = c.id; p.duty = null; }
-  for (const p of sleep) { p.state = 'colony_reviving'; p.colony = c.id; p.reviveLeft = Math.max(1, p.revivalDays || 2); }
+  for (const p of sleep) { p.state = 'colony'; p.colony = c.id; p.reviveLeft = 0; p.duty = null; p.health = Math.min(p.health, 80); p.groggyUntil = S.t + D.col.rules.groggyDays * DAY; p.joined = Math.floor(S.t / DAY); }   // v0.46: revived on the way down; groggy for a few days
+  c.tents = crew.length + sleep.length;   // pressure tents: sealed bunks for everyone until real homes are built
   autoJobs(c);
   log('We founded ' + c.name + ' on ' + pl.name + ': ' + n + ' founders (' + sleep.length + ' woken on the ground), a ' + T.label.toLowerCase() + '. From today it runs on its own.', 'good');
   story(c.name + ' was founded on ' + pl.name + '. ' + n + ' people stepped onto ground that was not a deck.', crew.map(p => p.id), 'warm');
@@ -2874,13 +2875,14 @@ function colonySlots(c) { const s = {}; const net = colonyNet(c); for (const b o
 function colonyStats(c) {
   const net = colonyNet(c), on = c.buildings.filter(b => b.built && b.cond >= 30 && bldLinked(c, b, net)), sum = k => on.reduce((a, b) => a + (D.cbld[b.type][k] || 0), 0);
   const pl = planetById(c.planet), breathe = D.col.rules.breathable.includes(pl.atmosphere);
-  return { power: sum('power'), beds: sum('beds'), sealedBeds: on.filter(b => D.cbld[b.type].sealed).reduce((a, b) => a + (D.cbld[b.type].beds || 0), 0), storage: sum('storage'), defense: sum('defense'), morale: sum('morale'), water: on.reduce((a, b) => a + (D.cbld[b.type].water || 0) * (D.cbld[b.type].wellWater ? c.siteInfo.water : 1), 0), breathe, people: colonistsOf(c).length };
+  const tents = c.tents || 0;
+  return { tents, realBeds: sum('beds'), power: sum('power'), beds: sum('beds') + tents, sealedBeds: tents + on.filter(b => D.cbld[b.type].sealed).reduce((a, b) => a + (D.cbld[b.type].beds || 0), 0), storage: sum('storage'), defense: sum('defense'), morale: sum('morale'), water: on.reduce((a, b) => a + (D.cbld[b.type].water || 0) * (D.cbld[b.type].wellWater ? c.siteInfo.water : 1), 0), breathe, people: colonistsOf(c).length };
 }
 function colonyDay(c) {
   if (!COL()) return; const R = D.col.rules, ps = colonistsOf(c), pl = planetById(c.planet), st = colonyStats(c), pf = st.power < 0 ? 0.6 : 1, day = Math.floor(S.t / DAY);
   for (const p of ps) if (p.state === 'colony_reviving' && --p.reviveLeft <= 0) { p.state = 'colony'; p.cjob = p.cjob || 'idle'; clog(c, fullName(p) + ' woke up on the ground.'); if (!p.cjobLock) autoJobs(c); }
   const work = ps.filter(p => p.state === 'colony' && p.health > 35), slots = colonySlots(c);
-  const eff = j => { const sk = D.cjob[j].skill, ws = work.filter(p => p.cjob === j).map(p => Math.max(0.5, effSkill(p, sk))).sort((a, b) => b - a); const n = j === 'builder' ? 99 : (slots[j] || 0); return ws.slice(0, n).reduce((a, b) => a + b, 0) * pf * (D.cn ? workMul() : 1); };
+  const eff = j => { const sk = D.cjob[j].skill, ws = work.filter(p => p.cjob === j).map(p => Math.max(0.5, effSkill(p, sk)) * (p.groggyUntil > S.t ? R.groggyMul : 1)).sort((a, b) => b - a); const n = j === 'builder' ? 99 : (slots[j] || 0); return ws.slice(0, n).reduce((a, b) => a + b, 0) * pf * (D.cn ? workMul() : 1); };
   // build
   let bp = eff('builder') * R.buildPerSkill; if (work.some(p => p.cjob === 'builder')) bp = Math.max(bp, R.buildMin);
   for (const b of c.buildings) { if (b.built || bp <= 0) continue; const nd = bldNeed(b), take = Math.min(bp, nd - b.progress); b.progress += take; bp -= take; if (b.progress >= nd) { b.built = true; clog(c, 'Finished the ' + D.cbld[b.type].label.toLowerCase() + '.'); autoJobs(c); } }
@@ -2895,10 +2897,12 @@ function colonyDay(c) {
   const n = ps.filter(p => p.state === 'colony').length, needF = n * R.foodPerPerson, needW = n * R.waterPerPerson, hungry = (c.res.food || 0) < needF, thirsty = (c.res.water || 0) < needW;
   add('food', -needF); add('water', -needW);
   const cap = st.storage; for (const k in c.res) if (!['food', 'water', 'metals', 'parts', 'medicine'].includes(k) && c.res[k] > cap) c.res[k] = cap;
+  if (c.tents && (st.breathe ? st.realBeds : st.sealedBeds - c.tents) >= n) { c.tents = 0; clog(c, 'Everyone has a real bed now. The pressure tents are folded away.'); }
+  const inTents = c.tents ? Math.max(0, n - (st.breathe ? st.realBeds : st.sealedBeds - c.tents)) : 0;
   const noAir = !st.breathe && st.sealedBeds < n, crowd = st.beds < n;
   const exp = D.biome[pl.biome].exposure, sheltered = st.breathe ? Math.min(1, st.beds / Math.max(1, n)) : Math.min(1, st.sealedBeds / Math.max(1, n));
   for (const p of ps.filter(q => q.state === 'colony')) {
-    let target = 58 + st.morale + (D.col.governance && c.loyalty < D.col.governance.loyalty.lowAt ? D.col.governance.loyalty.lowMorale : 0) + (hungry ? -15 : 0) + (thirsty ? -15 : 0) + (crowd ? -8 : 0) + (p.cjob === 'idle' ? -4 : 0) + (st.power < 0 ? -4 : 0) + (D.cn ? cSum('morale') * 0.5 : 0);
+    let target = 58 + st.morale + (D.col.governance && c.loyalty < D.col.governance.loyalty.lowAt ? D.col.governance.loyalty.lowMorale : 0) + (hungry ? -15 : 0) + (thirsty ? -15 : 0) + (crowd ? -8 : 0) + (p.cjob === 'idle' ? -4 : 0) + (st.power < 0 ? -4 : 0) + (inTents ? R.tentMorale * inTents / Math.max(1, n) : 0) + (D.cn ? cSum('morale') * 0.5 : 0);
     p.morale = clamp(p.morale + (target - p.morale) * 0.15, 0, 100);
     p.health = clamp(p.health + (hungry ? -6 : 0) + (thirsty ? -4 : 0) + (noAir ? -10 : 0) + (p.health < 100 ? 1 + med * 2 : 0), 0, 100);
     if (D.exp && D.exp.type[exp] && R.dose) dose(p, exp, 'all', R.dose * (1 - c.siteInfo.shelter) * (1 - sheltered * (1 - R.shelteredDose)));

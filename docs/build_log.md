@@ -16,6 +16,12 @@
 
 
 
+## v0.46.0 — colony founding fixes: wake on the way down, pressure tents (Dec 8, 2026)
+- **Sleepers revive on the way down.** Founders taken from cryo arrive awake and get to work at once, groggy at half speed for 3 days (shown on the colony page). No more ten people lying in pods while nothing gets built.
+- **Pressure tents** come with every starter kit: a sealed bunk for each founder, so there's no air or bed warning on day one. People in tents are a little less happy. When everyone has a real bed (sealed ones where the air is bad), the tents fold away and the colony log says so. Tents show around the hub in the 3D town.
+- Bad air no longer blocks founding; instead the warnings say how many sealed beds the plan has, and that a bunkhouse or dome is needed soon.
+- Tests: section 46 checks founders arrive groggy and awake, and that the tents cover everyone.
+
 ## v0.45.0 — the full manifest: 300 sleepers (Dec 8, 2026)
 - **300 sleepers** instead of 30. The original 30 are unchanged; 270 more come from tools/make_manifest.py (same seed, same manifest). The mix: 27 military, security and adventurers (marines, scouts, expedition guides, search-and-rescue, drone operators, gunnery, a militia sergeant...); 40 science and medicine; 54 engineers and techs; 40 farming, food and life support; 109 ordinary city jobs from Humanaquarium's list of 500 real roles (read-only copy).
 - **Every job has a ship version** shown on the person's file as "Aboard": a bartender runs a lounge counter, a teacher teaches with holo-lessons, an IT worker tends the shipnet. Jobs map to departments and skills as before, which drive duties, managers and colony jobs.

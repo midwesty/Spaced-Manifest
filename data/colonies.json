@@ -31,7 +31,10 @@
     ],
     "kitFoodDays": 20,
     "kitWaterDays": 10,
-    "farmRate": 2.4
+    "farmRate": 2.4,
+    "groggyDays": 3,
+    "groggyMul": 0.5,
+    "tentMorale": -3
   },
   "jobs": [
     {

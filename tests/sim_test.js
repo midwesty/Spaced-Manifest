@@ -1312,6 +1312,8 @@ SIM.advance(1440 * 2); sane(SIM.S);
     const c = SIM.S.colonies[0]; ok(c.buildings.length >= 6 && c.buildings.filter(b => b.built).length === 1, 'the template plans the buildings; only the hub stands at first');
     ok(c.buildings.every(b => SIM.bldLinked(c, b)), 'every planned building touches a path');
     ok(SIM.colonistsOf(c).length === crew.length + 6 && SIM.working().filter(p => !p.isCaptain).length === 0, 'the founders left the ship');
+    ok(SIM.colonistsOf(c).every(p => p.state === 'colony') && SIM.colonistsOf(c).some(p => p.groggyUntil > SIM.S.t), 'sleepers revive on the way down and arrive groggy, ready to work');
+    ok(SIM.colonyStats(c).tents === crew.length + 6 && SIM.colonyStats(c).sealedBeds >= crew.length + 6, 'pressure tents give everyone a sealed bunk from day one');
     for (let i = 0; i < 30; i++) SIM.advance(SIM.DAY);
     ok(c.buildings.filter(b => b.built).length >= 4, 'founders build the town (' + c.buildings.filter(b => b.built).length + ' of ' + c.buildings.length + ')');
     ok(SIM.colonistsOf(c).every(p => p.state === 'colony'), 'sleepers woke up on the ground');

@@ -151,6 +151,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap names in the log, debriefs, reports and CAM's bar.
 - [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
 
+## Colony founding fixes (v0.46)
+- [ ] Found a colony with sleepers: they arrive awake ("groggy from cryo") and start building.
+- [ ] No sealed-bed warning at first: "N in pressure tents until homes are built". Tents show in the 3D town and fold away once there are enough real beds.
+
 ## The full manifest (v0.45)
 - [ ] Start a new game: Manifest shows 300 asleep. Use the finder to filter by department and job.
 - [ ] Open a few files: profession plus "Aboard" (the ship version of their job), families, secrets.

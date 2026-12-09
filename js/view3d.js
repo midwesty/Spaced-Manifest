@@ -770,7 +770,7 @@ function townView(container, SIM, opts) {
     g.position.set(b.x + d.w / 2 - c.size / 2, 0, b.y + d.h / 2 - c.size / 2); return g;
   }
   function build(c, D) {
-    const k = JSON.stringify([c.claim, c.buildings.map(b => [b.uid, b.built]), c.path.join(''), SIM.colonistsOf(c).length]); if (k === key) return; key = k;
+    const k = JSON.stringify([c.claim, c.buildings.map(b => [b.uid, b.built]), c.path.join(''), SIM.colonistsOf(c).length, c.tents || 0]); if (k === key) return; key = k;
     scene.remove(grp); grp = new T.Group(); scene.add(grp); walkers = [];
     const pl = SIM.planetById(c.planet), gcol = new T.Color(D.colonies.sites.ground[pl.biome] || '#55604a');
     r.setClearColor(new T.Color(pl.atmosphere === 'breathable' ? '#7a9ab8' : pl.atmosphere === 'none' ? '#0b1120' : pl.atmosphere === 'toxic' ? '#8a8a4a' : '#9a7a6a').multiplyScalar(0.55));
@@ -779,6 +779,8 @@ function townView(container, SIM, opts) {
     for (let i = 0; i < 30; i++) { const ang = i * 2.39, rr = c.size * 0.7 + (i % 7) * 1.3; add(grp, new T.DodecahedronGeometry(0.3 + (i % 4) * 0.25, 0), toon(gcol.clone().multiplyScalar(0.6).getHex()), [Math.cos(ang) * rr, 0.1, Math.sin(ang) * rr], [i, i * 2, 0], 1.04); }
     const pm = toon(0x8a7a58); for (let y = 0; y < c.size; y++) for (let x = 0; x < c.size; x++) if (c.path[y * c.size + x]) add(grp, box(1, 0.04, 1), pm, [x + 0.5 - c.size / 2, 0.02, y + 0.5 - c.size / 2], null, 0);
     for (const b of c.buildings) grp.add(building(b, D.colonies.buildings.find(x => x.id === b.type), c));
+    { const hub = c.buildings.find(b => b.type === 'landing_hub'), nT = Math.min(12, Math.ceil((c.tents || 0) / 2)); if (hub) for (let i = 0; i < nT; i++) { const sh = new T.Shape(); sh.moveTo(-0.45, 0); sh.lineTo(0, 0.6); sh.lineTo(0.45, 0); sh.lineTo(-0.45, 0); const geo = new T.ExtrudeGeometry(sh, { depth: 0.8, bevelEnabled: false }); geo.translate(0, 0, -0.4);
+      const ang = i / Math.max(1, nT) * Math.PI * 2, rr = 3.2; add(grp, geo, toon(i % 2 ? 0xd8c8a0 : 0xc8b890), [hub.x + 1.5 - c.size / 2 + Math.cos(ang) * rr, 0, hub.y + 1.5 - c.size / 2 + Math.sin(ang) * rr], [0, -ang, 0], 1.04); } }   // pressure tents around the hub
     const paths = []; for (let y = 0; y < c.size; y++) for (let x = 0; x < c.size; x++) if (c.path[y * c.size + x]) paths.push([x, y]);
     const ps = SIM.colonistsOf(c).filter(p => p.state === 'colony').slice(0, 24);
     ps.forEach((p, i) => { if (!paths.length) return; let f; try { f = person(p.look || {}, null, D.mutationLooks); } catch (e) { f = new T.Mesh(new T.CapsuleGeometry ? new T.CapsuleGeometry(0.15, 0.4, 4, 8) : box(0.3, 0.7, 0.3), toon(0xd9a85a)); } f.scale.multiplyScalar(0.55); grp.add(f); const st = paths[(i * 37) % paths.length]; walkers.push({ f, at: st.slice(), to: st.slice(), t: 0, sp: 0.6 + (i % 5) * 0.15 }); f.position.set(st[0] + 0.5 - c.size / 2, 0.05, st[1] + 0.5 - c.size / 2); });
