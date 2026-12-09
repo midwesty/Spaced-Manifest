@@ -416,6 +416,11 @@ def steps(pg, name):
     # v0.56: credits
     pg.click('[data-tab="crew"]'); pg.click('[data-csub="economy"]'); pg.wait_for_selector('#ecouncil')
     pg.locator('#main').screenshot(path=f'{SHOTS}/{name}_10_credits.png')
+    # v0.63: captain's orders on a file
+    pg.evaluate("UI_DEBUG.ordOpen = true"); pid = pg.evaluate("SIM.working().find(p => !p.isCaptain && p.state === 'active').id")
+    pg.evaluate(f"UI_DEBUG.openPerson && UI_DEBUG.openPerson('{pid}')")
+    if pg.locator('.sheet #ordk').count():
+        pg.select_option('.sheet #ordk', 'praise'); pg.wait_for_timeout(150); pg.click('.sheet #ordgo'); pg.wait_for_timeout(150); pg.keyboard.press('Escape')
     # v0.61: challenges
     pg.click('[data-tab="log"]'); pg.click('[data-lseg="chal"]'); pg.wait_for_timeout(200)
     if pg.locator('.crow').count() < 10: errors.append(f'{name}: challenges page is missing rows')

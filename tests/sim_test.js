@@ -1660,5 +1660,22 @@ SIM.advance(1440 * 2); sane(SIM.S);
   SIM.S.stats.woke += 2; const V2 = SIM.chalView(); const wk = V2.day.concat(V2.week).find(x => /Wake/.test(x.label));
   ok(!wk || wk.have >= 2, 'progress counts what you do after the challenge appears');
 }
+// ---- 64. v0.63: the captain's orders and spending ----
+{
+  const SIM = freshSim(); SIM.newGame(112); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); Object.assign(SIM.S.res, { food: 3000, water: 3000 });
+  const sl = SIM.sleepers().slice(0, 4); for (const p of sl) { p.state = 'active'; p.reviveLeft = 0; p.health = 100; p.ageAtSleep = 30; SIM.lifeInit(p); }
+  const a = sl[0]; SIM.assign(a.id, 'tend_crops'); const base = SIM.flows().sum.food;
+  ok(SIM.giveOrder(a.id, 'double', 3) === '' && SIM.flows().sum.food > base, 'double shifts get more work done');
+  SIM.advance(SIM.DAY * 4); ok(a.health < 100 && !SIM.ordersOf(a).double, 'double shifts wear on them and end on time');
+  ok(SIM.giveOrder(a.id, 'promote') === '' && a.lead && SIM.giveOrder(a.id, 'promote').length > 0, 'promote to department lead (once)');
+  ok(SIM.giveOrder(a.id, 'demote') === '' && !a.lead, 'and demote');
+  ok(SIM.giveOrder(sl[1].id, 'mentor', 5, { other: a.id }) === '' && SIM.ordersOf(sl[1]).mentor, 'mentoring');
+  ok(SIM.giveOrder(sl[2].id, 'confine', 2) === '' && SIM.ordersOf(sl[2]).confine && SIM.giveOrder(sl[2].id, 'pardon') === '' && !SIM.ordersOf(sl[2]).confine, 'confine, then pardon');
+  SIM.econ(); SIM.S.econ.treasury = 1000; const c0 = SIM.wallet(sl[3]); ok(SIM.giveOrder(sl[3].id, 'bonus', 0, { amount: 50 }) === '' && sl[3].cr === c0 + 50 && SIM.S.econ.treasury === 950, 'a bonus comes out of the treasury');
+  ok(SIM.giveOrder(sl[3].id, 'aide') === '' && SIM.S.aide === sl[3].id, 'an aide');
+  ok(/No traders/.test(SIM.buyFromTraders('metals', 10)), 'no traders without a people or market here');
+  ok(/speaking terms|contact/.test(SIM.hireSpecialist('nope', 20)) || SIM.hireable().length === 0, 'nobody to hire before contact');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

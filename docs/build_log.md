@@ -16,6 +16,25 @@
 
 
 
+## v0.63.0 — the captain's orders and spending (Dec 9, 2026)
+- **Captain's orders** (on each person's file, under Hand of the Captain). No case and no record; each runs for the days you pick. The available orders:
+  - **Work:** double shifts (twice the work, tiring after 2 days; the driven mind less), light duty (half the work, faster healing).
+  - **Rations:** extra rations or short rations (saves food, hurts mood).
+  - **In front of the crew:** praise them (they and the crew's opinion of them rise), berate them (stings; driven people take it as a challenge, others resent it).
+  - **Rank:** promote to department lead (better pay under "pay by rank", replaces the old lead), demote.
+  - **Your aide:** your meetings take half the time.
+  - **Help:** a mentor (an expert teaches their best skill; the two grow closer), a private talk.
+  - **Money:** a gift from your own credits, a bonus from the treasury.
+  - **Rest:** a day off.
+  - **Restrictions:** confine to quarters (no work, a cooling-off order), curfew (less trouble).
+  - **Pardon:** ends brig time, latrine duty, confinement, curfew, short rations or double shifts.
+- **Leaning on people:** if you lean on the same person too often (double shifts, short rations, berating, confinement), it builds a grudge.
+- **Crew → Credits → Spend the treasury:**
+  - **Buy from traders:** possible when a people you've met is in their own system, or a colony with a market is here. Prices follow the ship's price level.
+  - **Hire specialists:** on contract from peoples you're on speaking terms with. They're skilled, need a bunk, and go home when the contract ends.
+- **Crew → Authority:** "₲ Make it go away" pays witnesses to drop a case, with about a 30% chance it gets out.
+- All numbers live in life.json → orders.
+
 ## v0.62.0 — room descriptions and real staff effects (Dec 9, 2026)
 - **ⓘ About this room** on every room's sheet and in the build panel when you pick a room type. It covers:
   - what the room does by itself

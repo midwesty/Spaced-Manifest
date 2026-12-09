@@ -5286,5 +5286,135 @@
   "dna": {
     "about": "v0.53: the ship samples the DNA of anyone who lives aboard or stays a day. Everyone is on file; anyone can be cloned in a cloning lab, living or dead.",
     "auto": true
+  },
+  "orders": {
+    "_note": "v0.63: the captain's personal orders (Hand of the Captain → Orders). Not punishments: no case, no record. Numbers are per day unless noted.",
+    "grudgeAfter": 3,
+    "double": {
+      "label": "Double shifts",
+      "days": 3,
+      "work": 2,
+      "health": 1.5,
+      "graceDays": 2,
+      "mood": -4,
+      "reaction": true,
+      "about": "Twice the work. Tiring after a couple of days; the driven mind less."
+    },
+    "light": {
+      "label": "Light duty",
+      "days": 3,
+      "work": 0.5,
+      "health": 1.5,
+      "mood": 2,
+      "about": "Half the work, faster healing, a better mood."
+    },
+    "extra": {
+      "label": "Extra rations",
+      "days": 3,
+      "food": 0.5,
+      "mood": 3,
+      "about": "A treat every day from the stores."
+    },
+    "short": {
+      "label": "Short rations",
+      "days": 3,
+      "food": 0.4,
+      "mood": -4,
+      "reaction": true,
+      "about": "Saves food. They won't like it."
+    },
+    "confine": {
+      "label": "Confine to quarters",
+      "days": 2,
+      "mood": -8,
+      "reaction": true,
+      "about": "A cooling-off order, not a sentence. No work while it lasts."
+    },
+    "curfew": {
+      "label": "Curfew",
+      "days": 5,
+      "mood": -3,
+      "about": "Back in quarters early: fewer chances for trouble."
+    },
+    "praise": {
+      "label": "Praise them in public",
+      "mood": 8,
+      "about": "Lifts them, and the crew's opinion of them."
+    },
+    "berate": {
+      "label": "Berate them in public",
+      "mood": -8,
+      "reaction": true,
+      "about": "Stings. The driven may push harder; others start to resent you."
+    },
+    "promote": {
+      "label": "Promote to department lead",
+      "mood": 10,
+      "about": "Leads their department: better pay under 'pay by rank', and respect."
+    },
+    "demote": {
+      "label": "Demote",
+      "mood": -12,
+      "about": "Takes the lead role away. They won't like it."
+    },
+    "aide": {
+      "label": "Make them your aide",
+      "mood": 6,
+      "about": "Your right hand: talks and meetings take you half the time."
+    },
+    "mentor": {
+      "label": "Mentor them with…",
+      "days": 10,
+      "xp": 1.5,
+      "about": "An expert teaches them their best skill; the two grow closer."
+    },
+    "talk": {
+      "label": "A private talk",
+      "mood": 5,
+      "about": "Mood, and their bond with you."
+    },
+    "gift": {
+      "label": "A gift from your own credits",
+      "credits": 30,
+      "mood": 6,
+      "about": "Paid from the captain's own wallet."
+    },
+    "bonus": {
+      "label": "A bonus from the treasury",
+      "credits": 60,
+      "mood": 5,
+      "about": "Credits from the ship's treasury."
+    },
+    "dayoff": {
+      "label": "A day off",
+      "mood": 4,
+      "about": "A full day to rest; needs refilled."
+    },
+    "pardon": {
+      "label": "Pardon",
+      "mood": 8,
+      "about": "Ends their brig time, latrine duty, confinement, curfew, short rations or double shifts."
+    },
+    "trade": {
+      "_note": "Credits per unit from traders, times the price level.",
+      "prices": {
+        "metals": 3,
+        "parts": 6,
+        "food": 2,
+        "water": 1,
+        "fuel": 4,
+        "medicine": 8,
+        "organics": 3,
+        "exotics": 60
+      }
+    },
+    "hire": {
+      "perDay": 12,
+      "skillBonus": 1
+    },
+    "bribe": {
+      "case": 120,
+      "found": 0.3
+    }
   }
 }

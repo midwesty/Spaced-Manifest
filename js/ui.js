@@ -7,7 +7,7 @@ const app = $('#app'), live = $('#live');
 const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', economy: 'economy.json', challenges: 'challenges.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true, eventSlow: true }, toastT: 0, lastLogLen: 0 };
-window.UI_DEBUG = UI; UI.openVault = openVault;
+window.UI_DEBUG = UI; UI.openVault = openVault; UI.openPerson = openPerson;
 try { UI.statusOpen = localStorage.getItem('manifest.statusOpen') !== '0'; } catch (_) {}
 document.addEventListener('toggle', e => { if (e.target && e.target.id === 'statusbox') { UI.statusOpen = e.target.open; try { localStorage.setItem('manifest.statusOpen', e.target.open ? '1' : '0'); } catch (_) {} } }, true);   // read-only peek for the test harness
 let D, S;
@@ -809,9 +809,21 @@ function bar(v, label) { const c = v < 30 ? ' low' : v < 60 ? ' mid' : ''; retur
 function roleBadges(p) {
   return (p.pstat === 'married' ? ' <span title="Married" aria-label="married">💍</span>' : p.pstat === 'dating' ? ' <span title="In a relationship" aria-label="in a relationship">♥</span>' : '') + (p.pregUntil ? ' <span title="Expecting" aria-label="expecting">🍼</span>' : '') + (p.born != null && SIM.ageOf(p) < 18 ? ' <span class="badge">Age ' + Math.floor(SIM.ageOf(p)) + '</span>' : '') + (p.isCaptain ? '<span class="badge capt">Captain' + (p.line > 1 ? ' #' + p.line : '') + '</span>' : '') + (S.heir === p.id ? '<span class="badge heir">Heir</span>' : '') + (SIM.councilSeatOf(p.id) ? '<span class="badge">Council</span>' : '') + (S.acting === p.id ? '<span class="badge heir">Acting captain</span>' : '');
 }
-function stateText(p) { if (p.state === 'captive') return '⛓ Held by raiders'; if (p.state === 'transit') return '❄ In cryo, on the way to a colony'; if (p.state === 'mission' && p.onRun) return '🚀 On a supply run'; if (p.injured && p.state === 'active') return '🩹 Injured, off duty'; if (p.state === 'ambassador') return 'Away as our envoy'; if (p.state === 'departed') return 'Left the ship'; if (p.state === 'leave') return 'On shore leave'; if (p.state === 'colony' || p.state === 'colony_reviving') { const c = SIM.colonyById(p.colony); return (p.state === 'colony_reviving' ? 'Waking up at ' : 'Living at ') + (c ? c.name : 'a colony'); } if (p.parole && p.state === 'active') return 'On parole'; return { active: 'On their feet', reviving: 'Reviving (' + Math.max(0, Math.ceil(p.reviveLeft)) + 'd)', mission: 'Away on a mission', asleep: 'In cryo', dead: 'Dead' }[p.state]; }
+function stateText(p) { if (p.state === 'departed' && p.hired) return 'Went home (contract ended)'; if (p.state === 'captive') return '⛓ Held by raiders'; if (p.state === 'transit') return '❄ In cryo, on the way to a colony'; if (p.state === 'mission' && p.onRun) return '🚀 On a supply run'; if (p.injured && p.state === 'active') return '🩹 Injured, off duty'; if (p.state === 'ambassador') return 'Away as our envoy'; if (p.state === 'departed') return 'Left the ship'; if (p.state === 'leave') return 'On shore leave'; if (p.state === 'colony' || p.state === 'colony_reviving') { const c = SIM.colonyById(p.colony); return (p.state === 'colony_reviving' ? 'Waking up at ' : 'Living at ') + (c ? c.name : 'a colony'); } if (p.parole && p.state === 'active') return 'On parole'; return { active: 'On their feet', reviving: 'Reviving (' + Math.max(0, Math.ceil(p.reviveLeft)) + 'd)', mission: 'Away on a mission', asleep: 'In cryo', dead: 'Dead' }[p.state]; }
 /* ---------- Gale credits (v0.56): the treasury, prices, wages and crew businesses ---------- */
 const CR = v => SIM.credFmt(v);
+function spendHTML() {
+  const t = SIM.traderHere(), T = D.life.orders.trade, hire = SIM.hireable();
+  return `<section class="card"><h3 style="margin:0 0 4px">Spend the treasury</h3>
+   ${t ? `<p style="font-size:.9rem;margin:0 0 4px">Traders from <strong>${esc(t.name)}</strong> are here.</p><div class="row" style="flex-wrap:wrap;gap:6px;align-items:flex-end"><label class="field fsel"><span>Buy</span><select id="tres">${Object.keys(T.prices).map(k => `<option value="${k}">${esc(k)} (${SIM.credFmt(SIM.tradePrice(k))} each)</option>`).join('')}</select></label><label class="field" style="width:80px"><span>How many</span><input type="number" id="tn" min="1" value="20" inputmode="numeric"></label><button class="btn small" id="tbuy">Buy</button></div>`
+     : '<p class="muted" style="font-size:.88rem;margin:0 0 4px">No traders here. A people you’ve met, in their own system, or a colony with a market square will trade for credits.</p>'}
+   ${hire.length ? `<div class="row" style="flex-wrap:wrap;gap:6px;align-items:flex-end;margin-top:6px"><label class="field fsel"><span>Hire a specialist from</span><select id="hpp">${hire.map(pid => `<option value="${pid}">${esc(D.peoples.peoples.find(x => x.id === pid).name)}</option>`).join('')}</select></label><label class="field fsel"><span>Contract</span><select id="hdays">${[10, 20, 30, 60].map(n => `<option value="${n}">${n} days (${SIM.credFmt(D.life.orders.hire.perDay * n * (S.econ ? S.econ.price : 1))})</option>`).join('')}</select></label><button class="btn small" id="hgo">Hire</button></div><p class="muted" style="font-size:.82rem;margin:2px 0">They’re skilled, need a bunk, and go home when the contract ends.</p>` : '<p class="muted" style="font-size:.85rem;margin:4px 0 0">Once you’re on speaking terms with another people, you can hire their specialists here.</p>'}
+   <p class="muted" style="font-size:.82rem;margin:6px 0 0">Bonuses, gifts and other orders are on each person’s file, under Captain’s orders. A case can be made to go away from Crew → Authority.</p></section>`;
+}
+function wireSpend(m) {
+  const b = m.querySelector('#tbuy'); if (b) b.onclick = () => { const e = SIM.buyFromTraders(m.querySelector('#tres').value, +m.querySelector('#tn').value); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); };
+  const h = m.querySelector('#hgo'); if (h) h.onclick = () => { const e = SIM.hireSpecialist(m.querySelector('#hpp').value, +m.querySelector('#hdays').value); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); };
+}
 function viewEconomy(m) {
   const R = SIM.econReport(), E = D.economy, H = R.hist, lastP = H.length > 7 ? H[H.length - 8].price : 1, pArrow = R.price > lastP + 0.01 ? '↗ rising' : R.price < lastP - 0.01 ? '↘ easing' : '→ steady';
   const open = R.biz.filter(b => b.open), closed = R.biz.filter(b => !b.open).slice(-6).reverse(), law = id => { const L = D.council && D.council.laws.find(x => x.id === id); const cur = S.council && S.council.laws[id] || (L && L.default); const o = L && L.options.find(x => x.id === cur); return o ? o.label : cur; };
@@ -828,6 +840,7 @@ function viewEconomy(m) {
     <p class="muted" style="font-size:.85rem;margin:6px 0 0">Everyone on their feet is paid each day. When the treasury runs dry the ship prints credits to make payroll, and prices climb. The Council sets the Wages and Business tax laws.</p>
     <button class="btn small" id="ecouncil">Wages and tax in the Council…</button></section>
    ${exchangeHTML()}
+   ${spendHTML()}
    <section class="card"><h3 style="margin:0 0 4px">Crew businesses (${open.length})</h3>
     ${open.length ? `<ul class="plain">${open.map(b => { const k = SIM.bizKind(b.kind), r = S.rooms.find(q => q.uid === b.room); return `<li style="display:block;margin:6px 0"><strong>${esc(b.name)}</strong> <span class="muted" style="font-size:.85rem">${esc(k.label)} · ${r ? esc(D.room[r.type].label) : '?'} · ${b.ship ? 'run by the ship' : 'owner ' + pname(b.owner)}</span><br>
       <span style="font-size:.88rem">${b.today} customer${b.today === 1 ? '' : 's'} yesterday · cash ${CR(b.cash)} · ${b.life} sales in ${b.days} days${b.fail ? ` · <span class="bad">losing money (${b.fail} day${b.fail > 1 ? 's' : ''})</span>` : ''}${b.helpers.length ? ' · helpers: ' + b.helpers.map(pname).join(', ') : ''}</span> ${spark(b.hist || [], 70, 20, b.name + ' takings per day')}
@@ -842,6 +855,7 @@ function viewEconomy(m) {
     <div><strong style="font-size:.88rem">Most saved</strong><ol style="margin:4px 0;padding-left:20px;font-size:.88rem">${R.richest.map(id => `<li>${pname(id)} ${CR(S.people[id].cr)}</li>`).join('')}</ol></div>
     <div><strong style="font-size:.88rem">Least</strong><ol style="margin:4px 0;padding-left:20px;font-size:.88rem">${R.poorest.map(id => `<li>${pname(id)} <span class="${S.people[id].cr < 0 ? 'bad' : ''}">${CR(S.people[id].cr)}</span></li>`).join('')}</ol></div></div></section>`;
   wireExchange(m);
+  wireSpend(m);
   m.querySelector('#ecouncil').onclick = () => { UI.crewSeg = 'council'; renderMain(); focusSel('[data-csub="council"]'); };
   m.querySelectorAll('[data-btake]').forEach(b => b.onclick = () => { const e = SIM.closeBiz(+b.dataset.btake, 'nationalize'); if (e) return toast(e); AUDIO.play('click'); renderMain(); });
   m.querySelectorAll('[data-bshut]').forEach(b => b.onclick = () => { const e = SIM.closeBiz(+b.dataset.bshut, 'order'); if (e) return toast(e); AUDIO.play('click'); renderMain(); });
@@ -2061,11 +2075,12 @@ function viewAuthority(m) {
     <p class="muted" style="font-size:.82rem;margin:4px 0 0">Each act is weighed by each person: kind crew prefer mercy; hard-nosed crew respect punishment, if it was deserved. Open anyone's file for the captain's hand.</p></section>
    <section class="card"><h3 style="margin:0 0 4px">Cases ${cases.length ? '<span class="badge">' + cases.length + '</span>' : ''}</h3>
     ${cases.length ? cases.map(c => { const p = S.people[c.pid]; return p ? `<div class="card" style="padding:8px;margin:6px 0"><strong><button class="linkish" data-person="${p.id}">${esc(nameFor(p))}</button></strong> ${esc(c.text.replace(nameFor(p) + ' ', ''))} <span class="muted" style="font-size:.8rem">· day ${Math.floor(c.t / SIM.DAY) + 1}${(p.record || []).length ? ' · ' + p.record.length + ' earlier' : ' · first offense'}</span>
-      <div class="row" style="flex-wrap:wrap;gap:4px;margin-top:4px">${C.sentences.map(x => { const no = x.needs && !SIM.hasRoom(x.needs); return `<button class="btn small${x.harsh >= 2 ? ' danger' : ''}" data-sent="${c.id}|${x.id}"${no ? ' aria-disabled="true"' : ''} title="${esc(x.about)}">${esc(x.label)}</button>`; }).join('')}<button class="btn small" data-hearing="${c.id}" title="Let a hearing decide: the council if it's seated, otherwise three crew.">⚖ Hold a hearing</button></div>${c.found && S.people[c.found] ? `<p class="muted" style="font-size:.82rem;margin:4px 0 0">Solved by ${esc(nameFor(S.people[c.found]))} after an investigation.</p>` : ''}</div>` : ''; }).join('') : '<p class="muted" style="margin:0">No cases. Security on patrol catches more of what goes on.</p>'}
+      <div class="row" style="flex-wrap:wrap;gap:4px;margin-top:4px">${C.sentences.map(x => { const no = x.needs && !SIM.hasRoom(x.needs); return `<button class="btn small${x.harsh >= 2 ? ' danger' : ''}" data-sent="${c.id}|${x.id}"${no ? ' aria-disabled="true"' : ''} title="${esc(x.about)}">${esc(x.label)}</button>`; }).join('')}<button class="btn small" data-hearing="${c.id}" title="Let a hearing decide: the council if it's seated, otherwise three crew.">⚖ Hold a hearing</button>${D.economy && D.economy.on ? `<button class="btn small" data-bribe="${c.id}" title="Pay witnesses to drop it. People may find out.">₲ Make it go away (${SIM.credFmt(D.life.orders.bribe.case * (S.econ ? S.econ.price : 1))})</button>` : ''}</div>${c.found && S.people[c.found] ? `<p class="muted" style="font-size:.82rem;margin:4px 0 0">Solved by ${esc(nameFor(S.people[c.found]))} after an investigation.</p>` : ''}</div>` : ''; }).join('') : '<p class="muted" style="margin:0">No cases. Security on patrol catches more of what goes on.</p>'}
     <p class="muted" style="font-size:.8rem;margin:4px 0 0">While you're away, the steward gives latrine duty.</p></section>
    <section class="card"><h3 style="margin:0 0 4px">The brig</h3>${SIM.hasRoom('brig') ? (brig.length ? `<ul class="plain">${brig.map(p => `<li><span><button class="linkish" data-person="${p.id}">${esc(nameFor(p))}</button></span><span class="muted">${Math.ceil((p.brigUntil - S.t) / SIM.DAY)} days left</span></li>`).join('')}</ul>` : '<p class="muted" style="margin:0">Empty.</p>') + (SIM.out0 && SIM.out0('guard_brig') ? '' : '<p class="warn" style="font-size:.85rem;margin:4px 0 0">No guard on duty: prisoners may slip out.</p>') : '<p class="muted" style="margin:0">No brig built. Build one to lock people up.</p>'}</section>
    ${prisonersHTML()}
    ${recs.length ? `<section class="card"><h3 style="margin:0 0 4px">Records</h3><ul class="plain">${recs.map(p => `<li style="display:block"><button class="linkish" data-person="${p.id}">${esc(nameFor(p))}</button> <span class="muted" style="font-size:.82rem">${p.record.map(r => esc(r.text.replace(nameFor(p) + ' ', '')) + ' → ' + esc(r.sentence.toLowerCase())).join('; ')}</span></li>`).join('')}</ul></section>` : ''}`;
+  m.querySelectorAll('[data-bribe]').forEach(b => b.onclick = () => { const e = SIM.bribeCase(b.dataset.bribe); if (e) return toast(e); AUDIO.play('click'); renderAll(); });
   m.querySelectorAll('[data-hearing]').forEach(b => b.onclick = () => { const r = SIM.hearing(b.dataset.hearing); if (r.error) return toast(r.error); AUDIO.play('confirm'); renderAll(); toast(r.guilty ? 'Guilty: ' + r.who + ' chose the sentence.' : 'Not guilty. The case is closed.'); });
   m.querySelectorAll('[data-pris]').forEach(b => b.onclick = () => { const [id, a] = b.dataset.pris.split('|'); const e = SIM.prisonerAct(id, a); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
   m.querySelectorAll('[data-bto]').forEach(sl => sl.onchange = () => { if (!sl.value) return; const e = SIM.prisonerAct(sl.dataset.bto, 'bounty', sl.value); if (e) { sl.value = ''; return toast(e); } AUDIO.play('confirm'); renderAll(); });
@@ -2105,6 +2120,29 @@ function viewCouncil(m) {
   const ca = $('#cacc'); if (ca) ca.onclick = () => { SIM.answerProposal(true); AUDIO.play('confirm'); renderAll(); };
   const cv = $('#cveto'); if (cv) cv.onclick = () => { SIM.answerProposal(false); AUDIO.play('click'); renderAll(); };
 }
+/* the captain's personal orders (v0.63) */
+const ORDER_LIST = ['double', 'light', 'extra', 'short', 'praise', 'berate', 'promote', 'demote', 'aide', 'mentor', 'talk', 'gift', 'bonus', 'dayoff', 'confine', 'curfew', 'pardon'];
+function ordersHTML(p, others) {
+  const R = D.life.orders; if (!R) return ''; const o = SIM.ordersOf(p), day = Math.floor(S.t / SIM.DAY), sel = UI.ordSel || 'double', d = R[sel];
+  const active = Object.entries(o).filter(([k]) => R[k]).map(([k, v]) => esc(R[k].label) + (v.until ? ' (to day ' + (v.until + 1) + ')' : '') + (k === 'mentor' && S.people[v.by] ? ' by ' + esc(nameFor(S.people[v.by])) : ''));
+  return `<details class="lifebox"${UI.ordOpen ? ' open' : ''} id="ordbox"><summary>Captain's orders</summary>
+    <p class="muted" style="font-size:.8rem;margin:2px 0">Your prerogative: no case, no record. How they take it depends on who they are, and how often you lean on them.</p>
+    ${p.lead || S.aide === p.id || active.length ? `<p style="font-size:.88rem;margin:4px 0">${p.lead ? '★ Leads their department. ' : ''}${S.aide === p.id ? '◆ Your aide. ' : ''}${active.length ? 'Now: ' + active.join(', ') : ''}</p>` : ''}
+    <div class="row" style="flex-wrap:wrap;gap:6px;align-items:flex-end">
+     <label class="field fsel"><span>Order</span><select id="ordk">${ORDER_LIST.filter(k => R[k]).map(k => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(R[k].label)}</option>`).join('')}</select></label>
+     ${d.days ? `<label class="field fsel"><span>For</span><select id="ordd">${[1, 2, 3, 5, 7, 10, 14].map(n => `<option value="${n}"${n === (UI.ordDays || d.days) ? ' selected' : ''}>${n} day${n > 1 ? 's' : ''}</option>`).join('')}</select></label>` : ''}
+     ${sel === 'mentor' ? `<label class="field fsel"><span>Mentor</span><select id="ordo">${others.map(q => `<option value="${q.id}">${esc(nameFor(q))}</option>`).join('')}</select></label>` : ''}
+     ${sel === 'gift' || sel === 'bonus' ? `<label class="field" style="width:90px"><span>Credits</span><input type="number" id="orda" min="5" step="5" value="${d.credits}" inputmode="numeric"></label>` : ''}
+     <button class="btn small primary" id="ordgo">Give the order</button></div>
+    <p class="muted" style="font-size:.82rem;margin:4px 0">ⓘ ${esc(d.about)}</p></details>`;
+}
+function wireOrders(sh, p) {
+  const k = sh.querySelector('#ordk'); if (!k) return; const box = sh.querySelector('#ordbox'); if (box) box.addEventListener('toggle', () => { UI.ordOpen = box.open; });
+  const redraw = () => { openPerson(p.id); const el = document.querySelector('.sheet #ordk'); if (el) el.focus(); };
+  k.onchange = () => { UI.ordSel = k.value; UI.ordDays = null; UI.ordOpen = true; redraw(); };
+  const dd = sh.querySelector('#ordd'); if (dd) dd.onchange = () => { UI.ordDays = +dd.value; };
+  sh.querySelector('#ordgo').onclick = () => { const o = sh.querySelector('#ordo'), a = sh.querySelector('#orda'); const e = SIM.giveOrder(p.id, k.value, dd ? +dd.value : 0, { other: o && o.value, amount: a && +a.value }); if (e) return toast(e); AUDIO.play('confirm'); toast('Order given.'); UI.ordOpen = true; renderAll(); openPerson(p.id); };
+}
 function handHTML(p) {
   const A = D.life.authority; if (!A || p.state !== 'active' || p.isCaptain) return '';
   const others = SIM.working().filter(q => q !== p && !q.isCaptain), busy = SIM.capBusy();
@@ -2112,6 +2150,7 @@ function handHTML(p) {
   const btn = (kind, a, extra) => `<span class="row" style="gap:4px"><button class="btn small${(a.kind || 0) < 0 ? ' danger' : ''}" data-hand="${kind}|${a.id}" title="${esc(a.about)}"${a.needs && !SIM.hasRoom(a.needs) ? ' aria-disabled="true"' : ''}>${esc(a.label.replace('…', ''))}${extra || ''}</button>${a.target ? tsel(kind + a.id) : ''}</span>`;
   return `<details class="lifebox"><summary>Captain's hand${busy ? ' <span class="muted" style="font-weight:400">(busy ~' + busy + 'h)</span>' : ''}</summary><p class="muted" style="font-size:.8rem;margin:2px 0">Visible to everyone. Each takes the captain about ${Math.round(A.busyMinutes / 60 * 10) / 10} hours, and the crew react by personality.</p>
     <div class="row" style="flex-wrap:wrap;gap:4px">${A.hand.map(a => btn('cap', a)).join('')}</div></details>
+   ${ordersHTML(p, others)}
    <details class="lifebox"><summary>CAM's hidden hand</summary><p class="muted" style="font-size:.8rem;margin:2px 0">Done quietly by CAM. Costs CAM's trust (now ${Math.round(S.trust)}), and the crew may find out.</p>
     <div class="row" style="flex-wrap:wrap;gap:4px">${A.cam.map(a => btn('cam', a, ' (−' + a.trust + ' trust)')).join('')}</div></details>
    ${S.cfg.switches.sandbox ? `<details class="lifebox"><summary>Sandbox powers</summary><div class="row" style="flex-wrap:wrap;gap:4px">${A.sandbox.map(a => btn('sb', a)).join('')}</div></details>` : ''}
@@ -2202,6 +2241,7 @@ function openPerson(id) {
      const pc = sh.querySelector('#pclone'); if (pc) pc.onclick = () => { const e = SIM.startClone('person:' + p.id); if (e) return toast(e); toast('The cloning lab has started.'); openPerson(id); renderAll(true); };
      sh.querySelectorAll('[data-rev]').forEach(b => b.onclick = () => { const [t, z] = b.dataset.rev.split(':'); const e = SIM.reverseMutation(p.id, t, z); if (e) return toast(e); toast('Reversed.'); openPerson(id); renderAll(true); });
      sh.querySelectorAll('[data-fam]').forEach(x => x.onclick = () => openPerson(x.dataset.fam));
+     wireOrders(sh, p);
      sh.querySelectorAll('[data-hand]').forEach(x => x.onclick = () => { const [kind, act] = x.dataset.hand.split('|'), ts = sh.querySelector(`[data-htarget="${kind + act}"]`), other = ts ? ts.value : null;
        if (ts && !other) return toast('Pick who first.'); const e = kind === 'cap' ? SIM.captainHand(p.id, act, other) : kind === 'cam' ? SIM.camHand(p.id, act, other) : SIM.sandbox(p.id, act, other); if (e) return toast(e); AUDIO.play('confirm'); renderAll(true); openPerson(id); });
      const en = sh.querySelector('#penvoy'); if (en) en.onclick = () => { const e = SIM.sendAmbassador(p.id); if (e) return toast(e); AUDIO.play('confirm'); closeSheet(); renderAll(); };
