@@ -5235,5 +5235,35 @@
   "childcare": {
     "underAge": 6,
     "mood": -3
+  },
+  "outfits": {
+    "_note": "v0.50: outfits, from Humanaquarium's outfits made ship-shaped. On duty people wear their department's uniform; at a wedding, their best; asleep, sleepwear; otherwise their own clothes.",
+    "uniform": {
+      "command": "#b23a2e",
+      "helm": "#b23a2e",
+      "security": "#3a3a3a",
+      "flight": "#c98a2e",
+      "engineering": "#c9a227",
+      "fabrication": "#c9a227",
+      "logistics": "#8a6a3a",
+      "eva": "#d96a2e",
+      "life_support": "#3a8a7a",
+      "agriculture": "#5a8a3a",
+      "husbandry": "#6a7a3a",
+      "galley": "#e8e0d0",
+      "medical": "#e8eef2",
+      "science": "#3a6ab2",
+      "comms": "#5a5ab2",
+      "education": "#7a5aa2",
+      "culture": "#a24a7a"
+    },
+    "formal": "#1f2230",
+    "sleep": "#8aa0c0",
+    "labels": {
+      "uniform": "{dept} uniform",
+      "formal": "their best clothes",
+      "sleep": "sleepwear",
+      "own": "their own clothes"
+    }
   }
 }

@@ -151,6 +151,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap names in the log, debriefs, reports and CAM's bar.
 - [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
 
+## Outfits (v0.50)
+- [ ] Watch the decks over a day: uniforms on shift, own clothes off shift, sleepwear in bed. A file shows "Wearing".
+
 ## Justice, habits, shore leave (v0.49)
 - [ ] Wait for "Nobody saw who" in the log, with someone on security patrol: a few days later "X worked it out" and a case appears.
 - [ ] On a case: ⚖ Hold a hearing. Read the result.

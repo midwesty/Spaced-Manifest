@@ -187,7 +187,7 @@ function create(container, opts) {
       const here = (room.deck || 0) === DI; if (!here && !life) continue;
       const mz = {}; for (const x of SIM.mutations(p)) mz[x.zone] = { type: x.m.type, tier: x.m.tier };
       let f; if (SIM.isAlien(p) && !SIM.humanBody(p)) { const P0 = D.peoples.peoples.find(x => x.id === p.species), ms = SIM.mutations(p), ML = ms.length && D.mutationLooks.types[ms[0].m.type]; f = root.V3D.creature(P0.look, [P0.hues[0], ML ? ML.glow : P0.hues[1]], 2); f.scale.multiplyScalar(1.6); }
-      else f = root.V3D.person(p.look, mz, D.mutationLooks);
+      else f = root.V3D.person(SIM.outfitOf ? SIM.outfitOf(p).look : p.look, mz, D.mutationLooks);
       if (SIM.ageOf) { const ag = SIM.ageOf(p); if (ag < 18) f.scale.multiplyScalar(ag < 3 ? 0.4 : ag < 13 ? 0.6 : 0.85); }
       scene.add(f); f.visible = here;
       const cells = room.cells, at = cells[k++ % cells.length];
@@ -233,6 +233,9 @@ function create(container, opts) {
     for (const w of walkers) {
       if (!w.life || w.still) continue; walkersPass = w.passable;
       const p = S.people[w.pid]; if (!p || !p.act) continue;
+      if (SIM.outfitOf && !SIM.isAlien(p)) { const o = SIM.outfitOf(p); if (w.outfit !== o.kind) { if (w.outfit != null) {   // v0.50: change clothes in place
+          const mz = {}; for (const x of SIM.mutations(p)) mz[x.zone] = { type: x.m.type, tier: x.m.tier }; const nf = root.V3D.person(o.look, mz, D.mutationLooks); nf.position.copy(w.f.position); nf.rotation.copy(w.f.rotation); nf.scale.copy(w.f.scale); nf.visible = w.f.visible;
+          if (w.bub) { w.f.remove(w.bub); nf.add(w.bub); } if (w.ring) { w.f.remove(w.ring); nf.add(w.ring); } scene.remove(w.f); scene.add(nf); w.f = nf; } w.outfit = o.kind; } }
       if (w.emo !== p.act.emo) { w.emo = p.act.emo; if (w.bub) w.f.remove(w.bub); w.bub = bubble(p.act.emo); w.f.add(w.bub); }
       const lie = (p.act.id === 'sleep' || p.act.id === 'reviving') && !w.path.length;
       if (lie !== w.lying) { w.lying = lie; w.f.rotation.z = lie ? Math.PI / 2.2 : 0; w.f.position.y = lie ? 0.35 : 0; }

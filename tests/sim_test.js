@@ -1427,5 +1427,15 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.shoreLeave([rest[1].id, rest[2].id]) === '' && rest[1].state === 'leave', 'crew go down on shore leave');
   SIM.advance(SIM.DAY * 3); ok(rest[1].state === 'active' && rest[1].moodlets.some(m => /shore leave/.test(m.text)), 'and come back happier');
 }
+// ---- 53. v0.50: outfits ----
+{
+  const SIM = freshSim(); SIM.newGame(101); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const p = SIM.S.people[SIM.sleepers()[0].id]; p.state = 'active'; p.reviveLeft = 0; SIM.lifeInit(p); SIM.assign(p.id, 'cook_meals');
+  p.act = { id: 'work', room: null }; ok(SIM.outfitOf(p).kind === 'uniform' && SIM.outfitOf(p).look.suit !== p.look.suit, 'on shift, people wear their department’s uniform');
+  p.act = { id: 'sleep', room: null }; ok(SIM.outfitOf(p).kind === 'sleep', 'asleep, sleepwear');
+  SIM.S.people[p.id].moodlets = [{ text: 'Went to A and B’s wedding', v: 6, until: SIM.S.t + 2 * SIM.DAY }]; ok(SIM.outfitOf(p).kind === 'formal', 'at a wedding, their best');
+  p.moodlets = []; p.act = { id: 'eat', room: null }; ok(SIM.outfitOf(p).kind === 'own', 'otherwise, their own clothes');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

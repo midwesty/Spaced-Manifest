@@ -1798,7 +1798,8 @@ function openPerson(id) {
   openSheet(`<div class="person">${v >= 40 ? (SIM.isAlien(p) && !SIM.humanBody(p) ? pic(p, 110) : SIM.mutations(p).length ? bodySVG(p, 170) : portrait(p.look, 64, p.state === 'dead')) : ''}<div><h2 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h2>
     <div class="muted">${stateText(p)} · pod ${esc(p.pod)}</div></div></div>
    <div class="kv" style="margin-top:10px">
-    <span>Profession</span><span>${v >= 40 ? esc(p.earthProfession) : CORRUPT}</span>${SIM.habitOf && SIM.habitOf(p) ? `
+    <span>Profession</span><span>${v >= 40 ? esc(p.earthProfession) : CORRUPT}</span>${['active', 'reviving'].includes(p.state) && SIM.outfitOf ? `
+    <span>Wearing</span><span>${esc(SIM.outfitOf(p).label.replace(/^./, c => c.toUpperCase()))}</span>` : ''}${SIM.habitOf && SIM.habitOf(p) ? `
     <span>Habit</span><span>${esc(SIM.habitOf(p).label.replace(/^./, c => c.toUpperCase()))}</span>` : ''}${p.shipRole && v >= 40 ? `
     <span>Aboard</span><span>${esc(p.shipRole.replace(/^./, c => c.toUpperCase()))}</span>` : ''}
     <span>Origin</span><span>${v >= 40 ? esc(p.origin) : CORRUPT}</span>

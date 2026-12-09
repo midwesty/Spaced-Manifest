@@ -16,6 +16,11 @@
 
 
 
+## v0.50.0 — outfits (Dec 8, 2026)
+- From Humanaquarium's outfits, made ship-shaped: on shift, people wear their **department's uniform** (command red, engineering gold, medical white, science blue, security black...); asleep, **sleepwear**; on the day of a wedding, **their best**; otherwise **their own clothes**. The 3D figures change clothes in place as the day goes on, and the person's file says what they're wearing.
+- Data: life.json → outfits (colors per department).
+- Tests: section 53.
+
 ## v0.49.0 — investigations, hearings, habits, shore leave, childcare (Dec 8, 2026)
 From Humanaquarium's police, courts, smokers and trips, made ship-shaped:
 - **Investigations:** crimes nobody saw go on file. Security on patrol (and the brig guard) work them over the following days; the better their security skill, the sooner. A solved case lands in Crew → Authority marked "Solved by … after an investigation". After 10 days a case goes cold.
