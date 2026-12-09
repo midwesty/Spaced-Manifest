@@ -1356,5 +1356,12 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const sys = SIM.S.map.systems.find(x => x.id === SIM.S.map.here); if (!sys.planets.some(p => p.biome !== 'gas_giant')) sys.planets[0].biome = 'temperate';
   const e = SIM.adminColony(); ok(e === '' && SIM.S.colonies.length === 1 && SIM.colonistsOf(SIM.S.colonies[0]).length >= 8, 'the admin button founds a test colony at once: ' + e);
 }
+// ---- 49. v0.45: old saves gain the new sleepers ----
+{
+  const SIM = freshSim(); SIM.newGame(79); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  ok(SIM.sleepers().length === 300, 'a new game has 300 sleepers');
+  const js = JSON.parse(SIM.serialize()); for (const id of Object.keys(js.people)) if (/^S(0[3-9]\d|[1-3]\d\d)$/.test(id) && id > 'S030') { delete js.people[id]; js.order = js.order.filter(x => x !== id); }
+  SIM.load(JSON.stringify(js)); ok(SIM.sleepers().length === 300 && SIM.S.log[0].text.includes('restoring the cargo manifest'), 'an old 30-sleeper save gains the rest on load');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

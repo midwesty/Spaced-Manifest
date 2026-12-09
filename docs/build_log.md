@@ -24,6 +24,7 @@
 - **Pods** run in banks A to J. About 8% of the new pods are already weak.
 - Performance checked: the Manifest page renders 300 in about 56 ms; a game day takes about 7 ms.
 - Mat will hand-write some sleepers later; they'll replace generated ones by id.
+- Existing saves gain the 270 new sleepers on load (asleep, in their pods), with a note from CAM in the log.
 - Tests: two older tests depended on exact random draws (chicken breeding luck, a hit on the top of the ship); both now test the rule instead of the draw.
 
 ## v0.44.1 — fix: people on the decks (Dec 8, 2026)

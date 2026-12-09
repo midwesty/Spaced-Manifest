@@ -2985,6 +2985,8 @@ function load(json) {
   S = typeof json === 'string' ? JSON.parse(json) : json;
   for (const r of S.rooms || []) { if (!r.built && !Number.isFinite(r.progress)) r.progress = r.cells.length * 3; if (r.up && !Number.isFinite(r.upProg)) r.upProg = 0; }   // v0.35.1: repair rooms stuck at NaN by the old admin button
   if (D.st) for (const id in S.people || {}) { const p = S.people[id]; if (p.duty && D.st.aliases[p.duty]) p.duty = D.st.aliases[p.duty]; if (p.prevDuty && D.st.aliases[p.prevDuty]) p.prevDuty = D.st.aliases[p.prevDuty]; }   // v0.29 folded duties
+  { let added = 0; for (const m of D.manifest.sleepers) if (S.people && !S.people[m.id]) { S.people[m.id] = Object.assign(JSON.parse(JSON.stringify(m)), { state: 'asleep', reviveLeft: 0, duty: null, trainSkill: null, health: 100, morale: 60, xp: {}, isCaptain: false, look: randomLook() }); S.order.push(m.id); added++; }
+    if (added) (S.log = S.log || []).unshift({ t: S.t || 0, text: 'CAM: I finished restoring the cargo manifest. ' + added + ' more sleepers are listed in the cryo banks.', kind: 'cam' }); }   // v0.45: new sleepers merge into old saves
   if (S.battery == null) { S.battery = 0; S.batteryCap = 0; }   // saves from v0.1
   if (!S.decks) migrateToDecks();                                // saves from v0.1-v0.3
   if (S.decks.length === 1) { S.decks[0].name = S.decks[0].name || 'Main deck'; S.decks.push(...D.ship.start.extraDecks.map(extraDeck)); S.rooms.forEach(r => { r.deck = r.deck || 0; }); }  // v0.4

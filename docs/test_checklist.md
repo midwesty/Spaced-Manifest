@@ -155,7 +155,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Start a new game: Manifest shows 300 asleep. Use the finder to filter by department and job.
 - [ ] Open a few files: profession plus "Aboard" (the ship version of their job), families, secrets.
 - [ ] Wake one half of a couple or a sibling pair: do they ask about the other?
-- [ ] Note: existing saves keep their 30; the 300 come with a new game.
+- [ ] Your existing save gains the 270 new sleepers when it loads (CAM notes it in the log).
 
 ## Manager orders, test colony, rescues (v0.44)
 - [ ] Crew → Staffing → Managers → Minimums: "at least 2 on cooking". Watch the personnel officer fill it first.
