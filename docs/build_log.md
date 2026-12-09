@@ -16,6 +16,16 @@
 
 
 
+## v0.52.0 — first person (Dec 8, 2026)
+- New 👁 button on the deck view (and 🎥 Ride along on anyone's file). Three ways in:
+  - **Walk as the captain:** eye level, real walls and a ceiling, you can only pass through doors. The captain's own figure steps aside while you're them.
+  - **Ride along:** a camera just behind someone's shoulder as they live their day; it follows them between decks. Drag to look around.
+  - **Free camera:** fly anywhere, through walls, rise and lower.
+- **Controls:** a thumbstick (bottom left) plus drag-to-look on phones; W A S D / arrows / Q E (turn) / R F (up, down) on desktop.
+- **Accessible way (no thumbstick, no timing):** tap the floor to walk there; or use the buttons under the view: turn, step forward or back, "Walk to…" any room on the deck, open the room you're in, talk to whoever is nearest, take the lift to another deck, leave first person. A line under the view always says where you are and who's nearby, and screen readers hear each new room.
+- Tap a person in first person to open their file.
+- Fixed: the first-ever event in a new game didn't play (the watcher treated it as already seen); event captions could vanish if the screen redrew mid-event; a loaded save no longer replays its last event.
+
 ## v0.51.0 — events play out live (Dec 8, 2026)
 - No cutaways: when an event resolves, it plays out **around the ship in whatever 3D view is open** — the exterior hull view, the deck you're on, and the bridge port view.
 - **Meteor showers:** glowing rocks with trails stream in from the side they came from; shields flash as a hex ripple when they hold, and rocks that get through hit the exact rooms that took damage — flash, sparks, smoke, flying debris, and a white vent of air on a breach.

@@ -73,7 +73,7 @@ function create(container, opts) {
   if (!ok) return null;
   const R = new T.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setClearColor(0x0b1120);
   const cv = R.domElement; cv.setAttribute('aria-hidden', 'true'); cv.style.display = 'block'; cv.style.width = '100%'; cv.style.touchAction = 'none';
-  container.appendChild(cv); cv.addEventListener('webglcontextlost', () => { cv.dataset.lost = '1'; }); cv.addEventListener('webglcontextrestored', () => { delete cv.dataset.lost; });
+  const wrap = document.createElement('div'); wrap.className = 'dvwrap'; wrap.appendChild(cv); container.appendChild(wrap); cv.addEventListener('webglcontextlost', () => { cv.dataset.lost = '1'; }); cv.addEventListener('webglcontextrestored', () => { delete cv.dataset.lost; });
   const scene = new T.Scene();
   const sun = new T.DirectionalLight(0xffe2b8, 1.2); sun.position.set(-20, 40, 18); scene.add(sun); scene.add(new T.AmbientLight(0x56648a, 0.65));
   { const p = []; for (let i = 0; i < 700; i++) p.push((Math.random() - .5) * 400, -30 - Math.random() * 60, (Math.random() - .5) * 400);
@@ -86,6 +86,7 @@ function create(container, opts) {
   let W = 32, H = 20; const wx = x => (x + 0.5) * CELL - W * CELL / 2, wz = y => (y + 0.5) * CELL - H * CELL / 2;
   function size() { const host = cv.parentElement || container; const w = host.clientWidth || 360, h = Math.round(Math.min(Math.max(innerHeight * 0.5, 300), 600)); R.setSize(w, h, false); cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
   function rebuild() {
+    const fc = FP.on && FP.mode !== 'ride' && W ? fpCell() : null;
     const dk = S.decks[DI]; W = dk.w; H = dk.h; computeDoors(dk);
     scene.remove(deck); deck = new T.Group(); scene.add(deck);
     const open = [], sealed = [], corr = [], dead = [], edges = [];
@@ -101,7 +102,8 @@ function create(container, opts) {
     deck.add(tiles(dead, 0.32, toon(0x4a3a34), -0.13, wx, wz)); deck.add(tiles(dead, 0.02, glow(0x8a3a2a), 0.04, wx, wz, 0.18));
     const wm = new T.InstancedMesh(BOX, toon(0x8a8f86), Math.max(1, edges.length)); wm.count = edges.length; const d = new T.Object3D();
     edges.forEach(([x, z, sw, sd], i) => { d.position.set(x, 0.55, z); d.scale.set(sw * CELL + (sw < 1 ? 0 : 0.2), 1.4, sd * CELL + (sd < 1 ? 0 : 0.2)); d.updateMatrix(); wm.setMatrixAt(i, d.matrix); });
-    wm.instanceMatrix.needsUpdate = true; deck.add(wm);
+    wm.instanceMatrix.needsUpdate = true; deck.add(wm); wm.userData.hullWall = 1;
+    { const hc = []; for (let i = 0; i < dk.hull.length; i++) if (dk.hull[i]) hc.push([i % W, (i / W) | 0]); const ceil = tiles(hc, 0.1, toon(0x2b2e33), 3.05, wx, wz, 1.02); ceil.userData.ceil = 1; ceil.visible = false; deck.add(ceil); }
     sealed.forEach(([x, y]) => { if ((x + y) % 2 === 0) add(deck, new T.BoxGeometry(CELL * 0.9, 0.04, 0.12), glow(0x6d4a1c), wx(x), 0.02, wz(y)).rotation.y = Math.PI / 4; });
     // the deck below, as a faint layer
     const below = S.decks[SIM.deckBelow(DI)];
@@ -145,7 +147,7 @@ function create(container, opts) {
       } else {
         g.add(tiles(r.cells, 0.3, toon(col), 0.05, wx, wz));
         for (const [x, y] of r.cells) for (const [a, b, ex, ez, sw, sd] of [[1, 0, .5, 0, .12, 1], [-1, 0, -.5, 0, .12, 1], [0, 1, 0, .5, 1, .12], [0, -1, 0, -.5, 1, .12]])
-          if (!r.cells.some(c => c[0] === x + a && c[1] === y + b) && !DOORS.has((y * W + x) + '>' + ((y + b) * W + x + a))) add(g, BOX, toon(mix(col, 0xffffff, 0.25)), wx(x) + ex * CELL * 0.96, 0.45, wz(y) + ez * CELL * 0.96).scale.set(sw * CELL, 0.5, sd * CELL);
+          if (!r.cells.some(c => c[0] === x + a && c[1] === y + b) && !DOORS.has((y * W + x) + '>' + ((y + b) * W + x + a))) { const wm2 = add(g, BOX, toon(mix(col, 0xffffff, 0.25)), wx(x) + ex * CELL * 0.96, 0.45, wz(y) + ez * CELL * 0.96); wm2.scale.set(sw * CELL, 0.5, sd * CELL); wm2.userData.wall = 1; }
       }
       props(g, r.type, r.cells, col, wx, wz);
       const ci = SIM.connInfo(r.uid);
@@ -155,6 +157,7 @@ function create(container, opts) {
       const lab = sprite(def.label + (ov ? ' · ' + ov.text : (r.mk || 1) > 1 ? ' ' + D.upgrades.tiers[r.mk - 1].label : '') + (!ov && !linked ? ' · no access' : !ov && r.sealedIn ? ' · sealed in' : !ov && broken ? ' · broken' : ''), !linked || broken || r.sealedIn); lab.position.set(cx, 3.2, cz); g.add(lab);
     }
     buildWalkers();
+    if (FP.on) { fpDress(true); if (fc) fpPlace(fc[0], fc[1]); }
   }
   /* crew: each active person walks to their duty room; idle people go to quarters; reviving people lie in the cryo bay */
   function buildWalkers() {
@@ -304,6 +307,95 @@ function create(container, opts) {
   }
   // camera + input
   const ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 1, 0), 0), v2 = new T.Vector2(), hit = new T.Vector3();
+  /* ---------- first person (v0.52): walk as the captain, ride along behind someone's eyes, or fly a free camera ---------- */
+  const FP = { on: false, mode: null, pid: null, x: 0, z: 0, y: 1.1, yaw: 0, pitch: -0.05, look: 0, mv: [0, 0], turn: 0, rise: 0, path: [], bob: 0 };
+  const cellIdx = (x, z) => { const cx = Math.floor((x + W * CELL / 2) / CELL), cy = Math.floor((z + H * CELL / 2) / CELL); return cx < 0 || cy < 0 || cx >= W || cy >= H ? -1 : cy * W + cx; };
+  const fpCell = () => { const i = cellIdx(FP.x, FP.z); return i < 0 ? [0, 0] : [i % W, (i / W) | 0]; };
+  function walkable(i) { if (i < 0 || !S) return false; const dk = S.decks[DI]; return !!(dk.hull[i] && (dk.corr[i] || OWN.get(i))); }
+  function fpPlace(cx, cy) {   // stand on this cell, or the nearest one you can stand on
+    let best = -1; const start = Math.max(0, Math.min(H - 1, cy)) * W + Math.max(0, Math.min(W - 1, cx));
+    if (walkable(start)) best = start; else { let bd = 1e9; for (let i = 0; i < W * H; i++) if (walkable(i)) { const d = Math.abs(i % W - cx) + Math.abs(((i / W) | 0) - cy); if (d < bd) { bd = d; best = i; } } }
+    if (best < 0) best = start; FP.x = wx(best % W); FP.z = wz((best / W) | 0); FP.path = [];
+  }
+  function fpTry(nx, nz) {   // move with walls: slide along them, pass only through doors
+    const probe = (px, pz) => { const a = cellIdx(FP.x, FP.z), b = cellIdx(px, pz); if (b === a) return true; if (!walkable(a)) return walkable(b); return walkable(b) && canStep(a, b); };
+    const r = 0.3, dx = nx - FP.x, dz = nz - FP.z;
+    if (dx && probe(nx + Math.sign(dx) * r, FP.z)) FP.x = nx;
+    if (dz && probe(FP.x, nz + Math.sign(dz) * r)) FP.z = nz;
+  }
+  function fpRoute(goal) {
+    const from = cellIdx(FP.x, FP.z), prev = new Map([[from, -1]]), q = [from];
+    while (q.length) { const c = q.shift(); if (c === goal) break; const x = c % W, y = (c / W) | 0;
+      for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const ni = ny * W + nx; if (!prev.has(ni) && walkable(ni) && (!walkable(c) || canStep(c, ni))) { prev.set(ni, c); q.push(ni); } } }
+    if (!prev.has(goal)) return null; const p = []; for (let c = goal; c !== from && c !== -1; c = prev.get(c)) p.unshift(c); return p;
+  }
+  function fpDress(on) {   // tall walls and a ceiling when you're down among the crew; labels become small signs
+    deck.traverse(o => {
+      if (o.userData.wall) { o.scale.y = on ? 2.9 : 0.5; o.position.y = on ? 1.55 : 0.45; }
+      if (o.userData.hullWall) o.scale.y = on ? 2.45 : 1;
+      if (o.userData.ceil) o.visible = on && FP.mode !== 'free';
+    });
+    scene.traverse(o => { if (o.isSprite) { if (o.userData.dt0 == null) { o.userData.dt0 = o.material.depthTest; o.userData.s0 = o.scale.clone(); }
+      o.material.depthTest = on ? true : o.userData.dt0; if (o.renderOrder === 10) o.scale.copy(o.userData.s0).multiplyScalar(on && FP.mode !== 'free' ? 0.4 : 1); } });
+    cam.fov = on ? 72 : 38; cam.near = on ? 0.05 : 0.5; cam.updateProjectionMatrix();
+  }
+  function fpWalker() { return walkers.find(w => w.pid === FP.pid && !w.still); }
+  function fpFrame(dt, now) {
+    const cm = calm();
+    if (FP.mode === 'ride') {
+      const w = fpWalker();
+      if (w && w.f.visible) { FP.x = w.f.position.x; FP.z = w.f.position.z; if (w.bub) w.bub.visible = false; if (w.ring) w.ring.visible = false;
+        let d = w.f.rotation.y - FP.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); FP.yaw += d * (cm ? 1 : Math.min(1, dt * 3)); FP.y = 1.75 * w.f.scale.y; }
+      FP.look += FP.turn * dt * 2;
+    } else {
+      FP.yaw += FP.turn * dt * 2;
+      const sp = FP.mode === 'free' ? 7 : 3.4, f = FP.mv[0], st = FP.mv[1];
+      if (f || st) FP.path = [];
+      let nx = FP.x, nz = FP.z;
+      if (FP.path.length) { const c = FP.path[0], tx = wx(c % W), tz = wz((c / W) | 0), dx = tx - FP.x, dz = tz - FP.z, d = Math.hypot(dx, dz);
+        if (d < 0.15) FP.path.shift(); else { nx += dx / d * Math.min(d, sp * dt); nz += dz / d * Math.min(d, sp * dt); let dy = Math.atan2(dx, dz) - FP.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); FP.yaw += dy * (cm ? 1 : Math.min(1, dt * 5)); } }
+      else { const sy = Math.sin(FP.yaw), cy = Math.cos(FP.yaw); nx += (sy * f - cy * st) * sp * dt; nz += (cy * f + sy * st) * sp * dt;
+        if (FP.mode === 'free') FP.y = Math.max(0.3, Math.min(40, FP.y + (FP.rise + (f ? Math.sin(FP.pitch) * f : 0)) * sp * dt)); }
+      const moving = nx !== FP.x || nz !== FP.z;
+      if (FP.mode === 'free') { FP.x = nx; FP.z = nz; } else if (moving) fpTry(nx, nz);
+      if (FP.mode === 'captain') { FP.bob = moving && !cm ? FP.bob + dt * 9 : 0; FP.y = 1.12 + Math.sin(FP.bob) * 0.03; }
+      if (FP.mode === 'captain') for (const w of walkers) if (w.pid === S.captain) w.f.visible = false;
+    }
+    const yaw = FP.yaw + FP.look, cp = Math.cos(FP.pitch), ahead = FP.mode === 'ride' ? -1.1 : 0;   // ride along: just behind their shoulder
+    const ex = FP.x + Math.sin(yaw) * ahead, ez = FP.z + Math.cos(yaw) * ahead;
+    cam.position.set(ex, FP.y, ez); cam.lookAt(ex + Math.sin(yaw) * cp, FP.y + Math.sin(FP.pitch), ez + Math.cos(yaw) * cp);
+  }
+  function fpEnter(mode, pid) {
+    FP.on = true; FP.mode = mode; FP.pid = pid || null; FP.look = 0; FP.pitch = mode === 'ride' ? -0.25 : -0.05; FP.mv = [0, 0]; FP.turn = 0; FP.rise = 0; FP.path = [];
+    const w = mode === 'ride' ? fpWalker() : mode === 'captain' ? walkers.find(x => x.pid === S.captain && x.f.visible) : null;
+    if (w) { FP.x = w.f.position.x; FP.z = w.f.position.z; FP.yaw = w.f.rotation.y; }
+    else if (mode === 'free') { FP.x = C.tx; FP.z = C.tz + 12; FP.yaw = Math.PI; }
+    else { const pick = t => S.rooms.find(r => r.type === t && (r.deck || 0) === DI); const r0 = pick('captains_quarters') || pick('bridge') || pick('lift'); const c = r0 ? r0.cells[0] : [C.tx / CELL + W / 2 | 0, C.tz / CELL + H / 2 | 0]; fpPlace(c[0], c[1]); FP.yaw = 0; }
+    FP.y = mode === 'free' ? 9 : 1.12; if (mode === 'free') FP.pitch = -0.6; fpDress(true); stickEl.hidden = mode === 'ride'; ovl.hidden = false; const hn = ovl.querySelector('.fphint'); hn.hidden = false; clearTimeout(FP.hintT); FP.hintT = setTimeout(() => { hn.hidden = true; }, 7000);
+  }
+  function fpExit() { if (!FP.on) return; FP.on = false; fpDress(false); ovl.hidden = true; buildWalkers(); C.tx = FP.x; C.tz = FP.z; }
+  // on-screen thumbstick (left), drag anywhere else to look; keys: W A S D or arrows, Q/E turn, R/F rise and fall in the free camera
+  const ovl = document.createElement('div'); ovl.className = 'fpui'; ovl.hidden = true; ovl.setAttribute('aria-hidden', 'true');
+  ovl.innerHTML = '<div class="fpstick"><div class="fpknob"></div></div><div class="fphint">Drag to look · tap the floor to walk there · tap someone to see their file</div><div class="fpcross">+</div>';
+  wrap.appendChild(ovl); const stickEl = ovl.querySelector('.fpstick'), knob = ovl.querySelector('.fpknob');
+  { let sid = null, c0 = null; const R0 = 44;
+    stickEl.addEventListener('pointerdown', e => { e.stopPropagation(); sid = e.pointerId; stickEl.setPointerCapture(sid); const r = stickEl.getBoundingClientRect(); c0 = [r.left + r.width / 2, r.top + r.height / 2]; move(e); });
+    const move = e => { if (e.pointerId !== sid) return; let dx = e.clientX - c0[0], dy = e.clientY - c0[1]; const d = Math.hypot(dx, dy); if (d > R0) { dx *= R0 / d; dy *= R0 / d; } knob.style.transform = `translate(${dx}px,${dy}px)`; FP.mv = [-dy / R0, dx / R0]; };
+    stickEl.addEventListener('pointermove', move);
+    const end = e => { if (e.pointerId !== sid) return; sid = null; knob.style.transform = ''; FP.mv = [0, 0]; };
+    stickEl.addEventListener('pointerup', end); stickEl.addEventListener('pointercancel', end); }
+  const keys = new Set(), KEYS = { w: 1, s: 1, a: 1, d: 1, q: 1, e: 1, r: 1, f: 1, arrowup: 1, arrowdown: 1, arrowleft: 1, arrowright: 1 };
+  function keyMix() { const k = x => keys.has(x) ? 1 : 0;
+    FP.mv = [k('w') + k('arrowup') - k('s') - k('arrowdown'), k('d') - k('a')].map(v => Math.max(-1, Math.min(1, v)));
+    FP.turn = Math.max(-1, Math.min(1, k('arrowleft') + k('q') - k('arrowright') - k('e'))); FP.rise = k('r') - k('f'); }
+  const kd = e => { if (!FP.on || !cv.isConnected || /input|select|textarea/i.test((e.target && e.target.tagName) || '')) return; const k = e.key.toLowerCase(); if (!KEYS[k]) return; e.preventDefault(); keys.add(k); keyMix(); };
+  const ku = e => { const k = e.key.toLowerCase(); if (!keys.delete(k)) return; if (FP.on) keyMix(); };
+  root.addEventListener('keydown', kd); root.addEventListener('keyup', ku);
+  function pickPerson(cxp, cyp) {
+    const r = cv.getBoundingClientRect(); v2.set((cxp - r.left) / r.width * 2 - 1, -((cyp - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam);
+    const vis = walkers.filter(w => w.pid && w.f.visible); const hits = ray.intersectObjects(vis.map(w => w.f), true); if (!hits.length || hits[0].distance > 14) return null;
+    let o = hits[0].object; while (o && !vis.some(w => w.f === o)) o = o.parent; const w = vis.find(x => x.f === o); return w ? w.pid : null;
+  }
   function cellAt(cxp, cyp) {
     const r = cv.getBoundingClientRect(); v2.set((cxp - r.left) / r.width * 2 - 1, -((cyp - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(v2, cam); if (!ray.ray.intersectPlane(plane, hit)) return null;
@@ -311,21 +403,23 @@ function create(container, opts) {
   }
   const ptrs = new Map(); let drag = null, pinch = null;
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), dist: C.dist }; drag = null; }
+    if (ptrs.size === 2 && !FP.on) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), dist: C.dist }; drag = null; }
     else { drag = { x: e.clientX, y: e.clientY, tx: C.tx, tz: C.tz, moved: 0, paint: opts.isPainting && opts.isPainting() }; if (drag.paint) { const c = cellAt(e.clientX, e.clientY); if (c) opts.onPaint(c[0], c[1]); } } });
   cv.addEventListener('pointermove', e => {
     if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; C.dist = Math.max(16, Math.min(110, pinch.dist * pinch.d / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])))); return; }
     if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
+    if (FP.on) { const lx = drag.lx == null ? drag.x : drag.lx, ly = drag.ly == null ? drag.y : drag.ly; drag.lx = e.clientX; drag.ly = e.clientY; const k = calm() ? 0.004 : 0.006; if (FP.mode === 'ride') FP.look -= (e.clientX - lx) * k; else FP.yaw -= (e.clientX - lx) * k; FP.pitch = Math.max(-1.2, Math.min(1.1, FP.pitch - (e.clientY - ly) * k)); return; }
     if (drag.paint) { const c = cellAt(e.clientX, e.clientY); if (c) opts.onPaint(c[0], c[1]); return; }
     const k = C.dist / 600, s = Math.sin(C.yaw), c = Math.cos(C.yaw);
     C.tx = drag.tx - (dx * c + dy * s) * k * 1.6; C.tz = drag.tz - (-dx * s + dy * c) * k * 1.6;
   });
   cv.addEventListener('pointerup', e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null;
+    if (drag && drag.moved < 8 && FP.on) { const pid = pickPerson(e.clientX, e.clientY); if (pid && opts.onPerson) opts.onPerson(pid); else if (FP.mode !== 'ride') { const c = cellAt(e.clientX, e.clientY); if (c) { const pth = FP.mode === 'free' ? [c[1] * W + c[0]] : fpRoute(c[1] * W + c[0]); if (pth) FP.path = pth; } } drag = null; return; }
     if (drag && drag.moved < 8 && !drag.paint) { const c = cellAt(e.clientX, e.clientY); if (c && opts.onTap) opts.onTap(c[0], c[1]); }
     if (drag && drag.paint && opts.onPaintEnd) opts.onPaintEnd(); drag = null; });
   cv.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); drag = null; pinch = null; });
-  cv.addEventListener('wheel', e => { e.preventDefault(); C.dist = Math.max(16, Math.min(110, C.dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
+  cv.addEventListener('wheel', e => { e.preventDefault(); if (FP.on) { FP.pitch = Math.max(-1.2, Math.min(1.1, FP.pitch - e.deltaY * 0.001)); return; } C.dist = Math.max(16, Math.min(110, C.dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
   let last = performance.now();
   (function loop(now) {
     if (!alive) return; raf = requestAnimationFrame(loop);
@@ -335,6 +429,7 @@ function create(container, opts) {
     cam.position.set(C.tx + Math.sin(C.yaw) * C.dist * 0.62, C.dist * 0.78, C.tz + Math.cos(C.yaw) * C.dist * 0.62); cam.lookAt(C.tx, 0, C.tz);
     rt += dt; if (rt > 0.3) { rt = 0; retarget(); }
     if (!calm() && !(opts.paused && opts.paused())) step(dt);
+    if (FP.on) fpFrame(dt, now);
     if (FXL) { FXL.tick(dt); const sk = FXL.shake; if (sk > 0) cam.position.add(new T.Vector3((Math.random() - 0.5) * sk * 2, (Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk * 2)); const tn = FXL.tint; alertLight.intensity = tn ? tn.a * 2.2 : 0; R.setClearColor(tn ? new T.Color(0x0b1120).lerp(new T.Color(tn.color), tn.a * 0.6) : 0x0b1120); }
     const fp = opts.follow && opts.follow();
     if (fp !== lastFp) { lastFp = fp; if (ringW) { ringW.f.remove(ringW.ring); ringW = null; } if (fp) C.dist = Math.min(C.dist, 26); }
@@ -346,8 +441,8 @@ function create(container, opts) {
     R.render(scene, cam);
   })(last);
   return {
-    canvas: cv,
-    attach(el) { el.appendChild(cv); size(); },
+    canvas: wrap,
+    attach(el) { el.appendChild(wrap); size(); },
     update(state, data, sim, g, di) {
       S = state; D = data; SIM = sim; DI = Math.min(di || 0, S.decks.length - 1);
       const OVk = opts.overlay && opts.overlay(), s = JSON.stringify([DI, OVk, (S.herds || []).map(h => h.sp + h.count).join(''), S.rooms.map(r => (r.decor || []).length).join(''), S.fauna ? S.rooms.filter(r => r.type === 'xeno_lab').map(r => JSON.stringify(r.held || {})).join('') : 0, OVk ? S.rooms.filter(r => (r.deck || 0) === DI).map(r => (overlayInfo(OVk, r, S, D, SIM) || {}).text).join('|') : '', S.rooms.map(r => (r.mk || 1) + (r.up ? 'u' : '')).join(''), (S.parts || []).filter(p => p.room).map(p => p.id + p.face + p.x + ',' + p.y).join(''), S.rooms.map(r => r.sealedIn ? 1 : 0).join(''), S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || '') + SIM.mutations(S.people[id]).map(x => x.zone + x.m.type + x.m.tier).join(''))]);
@@ -358,9 +453,17 @@ function create(container, opts) {
     zoom(f) { C.dist = Math.max(16, Math.min(110, C.dist * f)); },
     home() { C.tx = 4; C.tz = 0; C.dist = 46; },
     get lost() { return cv.dataset.lost === '1'; },
+    fpEnter(mode, pid) { if (S) fpEnter(mode, pid); },
+    fpExit() { fpExit(); },
+    fpWalkTo(x, y) { if (!FP.on || FP.mode === 'ride') return false; const p = FP.mode === 'free' ? [y * W + x] : fpRoute(y * W + x); if (p) FP.path = p; return !!p; },
+    fpTurn(d) { if (FP.on) { if (FP.mode === 'ride') FP.look += d * Math.PI / 4; else FP.yaw += d * Math.PI / 4; } },
+    fpStep(d) { if (FP.on && FP.mode !== 'ride') { const c = fpCell(), sy = Math.sin(FP.yaw), cy = Math.cos(FP.yaw), ax = Math.abs(sy) > Math.abs(cy) ? [Math.sign(sy), 0] : [0, Math.sign(cy)], tx = c[0] + ax[0] * d, ty = c[1] + ax[1] * d; if (tx >= 0 && ty >= 0 && tx < W && ty < H) { const p = FP.mode === 'free' ? [ty * W + tx] : fpRoute(ty * W + tx); if (p) FP.path = p; } } },
+    fpRise(d) { if (FP.on && FP.mode === 'free') FP.y = Math.max(0.3, Math.min(40, FP.y + d * 2)); },
+    fpInfo() { if (!FP.on || !S) return null; const c = fpCell(), i = c[1] * W + c[0], r = OWN.get(i), near = walkers.filter(w => w.pid && w.f.visible && w.pid !== FP.pid && !(FP.mode === 'captain' && w.pid === S.captain)).map(w => [w.pid, Math.hypot(w.f.position.x - FP.x, w.f.position.z - FP.z)]).filter(a => a[1] < 5).sort((a, b) => a[1] - b[1]).map(a => a[0]);
+      return { mode: FP.mode, pid: FP.pid, cell: c, room: r ? r.uid : null, corridor: !!S.decks[DI].corr[i], near, lift: !!(r && r.type === 'lift'), moving: !!FP.path.length, x: FP.x, z: FP.z, yaw: FP.yaw }; },
     playEvent(spec) { if (!FXL || !S) return; FXL.setShip({ center: new T.Vector3(0, 0, 0), size: new T.Vector3(W * CELL, 3, H * CELL), point: h => new T.Vector3(wx(h.cell[0]), 1.0, wz(h.cell[1])) }); FXL.play(Object.assign({}, spec, { inside: true, onDeck: h => (h.deck || 0) === DI })); },
     debugWalkers() { return walkers.filter(w => !w.still).map(w => ({ x: w.f.position.x, z: w.f.position.z, ok: [w.at, ...w.path].every((c, i, a) => !i || canStep(a[i - 1], c)) })); },
-    dispose() { alive = false; cancelAnimationFrame(raf); R.dispose(); try { R.forceContextLoss(); } catch (_) {} cv.remove(); },
+    dispose() { alive = false; cancelAnimationFrame(raf); root.removeEventListener('keydown', kd); root.removeEventListener('keyup', ku); R.dispose(); try { R.forceContextLoss(); } catch (_) {} wrap.remove(); },
   };
 }
 root.DECKVIEW = { ok, create, overlayInfo };

@@ -280,6 +280,7 @@ function focusSel(sel) { const el = app.querySelector(sel); if (el) el.focus(); 
 
 /* ---------- game shell ---------- */
 function renderGame() {
+  UI.fxSeen = null;   // a loaded or new game never replays its last event
   S = SIM.S;
   const tabs = [['ship', 'Ship'], ['crew', 'Crew'], ['manifest', 'Manifest'], ['missions', 'Space'], ['log', 'Log'], ['menu', 'Menu']];
   app.innerHTML = `<div class="shell"><header class="top" id="top"></header><div class="cambar" id="cambar"></div><div id="hazbar"></div><div id="fxcap" class="fxcap" role="status" aria-live="polite" hidden></div>
@@ -482,7 +483,8 @@ function viewShip(m) {
   m.innerHTML = `<h2 class="sr-only">Ship</h2>${statusPanel()}${rail}
    <div class="deckwrap" id="deckhost">${use3d ? '' : flatDeck()}<div class="float-ctl" role="group" aria-label="Camera">
      ${use3d ? '<button id="rotL" aria-label="Turn view left">⟲</button><button id="rotR" aria-label="Turn view right">⟳</button><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="dhome" aria-label="Center the view">◎</button>' : ''}
-     <button id="viewport" aria-label="Look out the viewport">⧉</button></div></div>
+     <button id="viewport" aria-label="Look out the viewport">⧉</button>${use3d ? `<button id="fpbtn" aria-label="${UI.fp ? 'Leave first person' : 'First person: walk the deck'}" aria-pressed="${!!UI.fp}">👁</button>` : ''}</div></div>
+   ${use3d && UI.fp ? '<div id="fpbar" class="fpbar" role="group" aria-label="First person controls"></div>' : ''}
    <p class="legend">${use3d ? 'Drag to move, pinch or ＋/－ to zoom, ⟲ ⟳ to turn.' : 'Top-down plan.'} Mass ${ms.mass} · fuel per jump ${ms.fuelPerJump} · heat ${st.heat.on ? st.heat.pct + '%' + (st.heat.hot ? ' (hot!)' : '') : 'off'}. Everything here can also be done from the panel below.</p>
    <div class="modes" role="group" aria-label="Ship tool">${modes.map(([k, l]) => `<button data-bm="${k}" aria-pressed="${b.mode === k}">${l}</button>`).join('')}</div>
    <div class="pal ovbar" role="radiogroup" aria-label="Overlay"><span class="muted" style="font-size:.85rem;align-self:center">Overlay:</span>${[{ id: '', label: 'None' }, ...D.upgrades.overlays].map(o => `<button role="radio" aria-checked="${(b.overlay || '') === o.id}" aria-pressed="${(b.overlay || '') === o.id}" data-ov="${o.id}">${esc(o.label)}</button>`).join('')}</div>
@@ -508,12 +510,15 @@ function viewShip(m) {
   if (use3d) {
     const host = $('#deckhost');
     if (UI.deck && UI.deck.lost) { UI.deck.dispose(); UI.deck = null; }
-    if (!UI.deck) UI.deck = DECKVIEW.create(host, { paused: () => UI.paused, overlay: () => B().overlay, onTap: deckTap, isPainting: () => B().mode === 'corridor', onPaint: (x, y) => { if (!UI.painting) { UI.painting = true; SIM.snapshot(B().erase ? 'erase corridor' : 'lay corridor'); } SIM.setCorridor(x, y, !B().erase, B().deck); UI.deck.update(S, D, SIM, null, B().deck); }, onPaintEnd: () => { UI.painting = false; renderAll(true); refreshPanel(); }, follow: () => UI.follow, onFollowDeck: d => { B().deck = d; renderMain(); } });
+    if (!UI.deck) UI.deck = DECKVIEW.create(host, { paused: () => UI.paused, overlay: () => B().overlay, onTap: deckTap, isPainting: () => B().mode === 'corridor', onPaint: (x, y) => { if (!UI.painting) { UI.painting = true; SIM.snapshot(B().erase ? 'erase corridor' : 'lay corridor'); } SIM.setCorridor(x, y, !B().erase, B().deck); UI.deck.update(S, D, SIM, null, B().deck); }, onPaintEnd: () => { UI.painting = false; renderAll(true); refreshPanel(); }, follow: () => UI.follow, onFollowDeck: d => { B().deck = d; renderMain(); }, onPerson: id => openPerson(id) });
     else UI.deck.attach(host);
     host.insertBefore(UI.deck.canvas, host.firstChild);
     UI.deck.update(S, D, SIM, g && { cells: g.cells, bad: !!g.why }, b.deck);
+    if (UI.fp && !UI.deck.fpInfo()) UI.deck.fpEnter(UI.fp.mode, UI.fp.pid);
+    $('#fpbtn').onclick = () => UI.fp ? fpLeave() : openFirstPerson();
+    if (UI.fp) { UI.fpSig = null; fpWatch(); }
     $('#rotL').onclick = () => UI.deck.turn(-1); $('#rotR').onclick = () => UI.deck.turn(1);
-    if (UI.follow && S.people[UI.follow]) { const fb = document.createElement('div'); fb.className = 'followbar'; fb.id = 'followbar'; fb.setAttribute('role', 'status'); host.appendChild(fb); followText(); }
+    if (UI.follow && S.people[UI.follow] && !UI.fp) { const fb = document.createElement('div'); fb.className = 'followbar'; fb.id = 'followbar'; fb.setAttribute('role', 'status'); host.appendChild(fb); followText(); }
     $('#zin').onclick = () => UI.deck.zoom(0.8); $('#zout').onclick = () => UI.deck.zoom(1.25); $('#dhome').onclick = () => UI.deck.home();
   } else {
     const svg = $('#flatdeck');
@@ -1778,7 +1783,7 @@ function lifeHTML(p) {
   const relCls = w => /friend/.test(w) ? 'ok' : /rival|enemy/.test(w) ? 'bad' : 'muted';
   return `<section class="lifebox" aria-labelledby="lifeh"><h3 id="lifeh" style="margin:10px 0 4px">Right now</h3>
    <p class="nowbig"><span class="emo" aria-hidden="true">${p.act.emo}</span> <strong>${esc(p.act.label)}</strong>${L.roomLabel ? ' · ' + esc(L.roomLabel) : ''}${p.act.why.length ? `<br><span class="muted" style="font-size:.85rem">Why: ${esc(p.act.why.join(', '))}</span>` : ''}</p>
-   <div class="row"><button class="btn small" id="pfollow">👁 Follow on the deck</button>${favBtn(p)}
+   <div class="row"><button class="btn small" id="pfollow">👁 Follow on the deck</button><button class="btn small" id="pride">🎥 Ride along</button>${favBtn(p)}
     ${SIM.ageOf(p) < 14 ? '' : `<label class="field fsel"><span>Shift</span><select id="pshift">${D.life.shifts.map(sh => `<option value="${sh.id}"${p.shift === sh.id ? ' selected' : ''}>${esc(sh.label)} (${sh.start}:00–${sh.end}:00)</option>`).join('')}</select></label>`}</div>
    <details><summary>Needs</summary><div class="kv" style="margin:4px 0">${L.needs.map(n => `<span>${esc(n.label)}</span>${bar(n.v, n.label)}`).join('')}</div></details>
    <details><summary>Today so far</summary><ol class="trace">${L.trace.map(t => `<li><span class="muted">${when(t.t)}</span> <span aria-hidden="true">${t.emo}</span> ${esc(t.label)}${t.room ? ' <span class="muted">(' + esc(t.room) + ')</span>' : ''}${t.why.length ? '<br><span class="muted" style="font-size:.8rem">' + esc(t.why.join(', ')) + '</span>' : ''}</li>`).join('')}</ol></details>
@@ -1843,6 +1848,7 @@ function openPerson(id) {
      if (d) d.onchange = () => { sh.querySelector('#ptrainwrap').hidden = d.value !== 'train'; handAssign(p.id, d.value, sh.querySelector('#ptrain').value); renderAll(true); };
      const t = sh.querySelector('#ptrain'); if (t) t.onchange = () => { handAssign(p.id, 'train', t.value); };
      const h = sh.querySelector('#pheir'); if (h) h.onclick = () => { act(SIM.setHeir(p.id)); openPerson(id); };
+     const rd = sh.querySelector('#pride'); if (rd) rd.onclick = () => { closeSheet(); startFirstPerson('ride', p.id); };
      const fo = sh.querySelector('#pfollow'); if (fo) fo.onclick = () => { UI.follow = p.id; const L = SIM.lifeOf(p); closeSheet(); UI.tab = 'ship'; const b = B(); b.view = 'deck'; if (L.deck != null) b.deck = L.deck; renderAll(); toast('Following ' + p.name.first + '. Tap ✕ Stop following to let go.'); };
      const ps = sh.querySelector('#pshift'); if (ps) ps.onchange = () => { const e = SIM.setShift(p.id, ps.value); if (e) return toast(e); toast(p.name.first + ' moves to the ' + ps.value + ' shift.'); };
      sh.querySelectorAll('.lifebox [data-person]').forEach(x => x.onclick = () => openPerson(x.dataset.person));
@@ -1918,8 +1924,9 @@ function paperHTML() {
 }
 /* ---------- events play live (v0.51): every open 3D view shows it, sounds play, captions tell it, the game slows to 1× ---------- */
 function eventWatch() {
-  const L = S.hazLog || [], last = L[L.length - 1]; if (!last) return;
-  if (UI.fxSeen == null) { UI.fxSeen = last.uid; return; }   // nothing replays on load
+  const L = S.hazLog || [], last = L[L.length - 1];
+  if (UI.fxSeen == null) { UI.fxSeen = last ? last.uid : 0; return; }   // nothing replays on load
+  if (!last) return;
   if (last.uid === UI.fxSeen) return; UI.fxSeen = last.uid; if (S.offlineRun || !last.fx) return;
   playHazard(last);
 }
@@ -1936,8 +1943,66 @@ function playHazard(e) {
   if (e.kind === 'ion_cloud') { for (let i = 0; i < 6; i++) sfx('ion', 1 + i * 1.6); }
   if (e.kind === 'derelict' || e.kind === 'distress_call') { for (let i = 0; i < 4; i++) sfx('cam', 0.5 + i * 1.5); if (spec.trap) { sfx('klaxon', 7); sfx('rumble', 7.4); } }
   // captions: what happened, one line at a time
-  const cap = $('#fxcap'); if (!cap) return; const lines = [K.icon + ' ' + K.label + (spec.face && hits.length ? ': hits on the ' + (D.events.faces.find(f => f.id === spec.face) || {}).label : '')].concat(e.lines || []);
-  cap.hidden = false; clearInterval(UI.fxCapTimer); let i = 0; const show = () => { if (i >= lines.length) { clearInterval(UI.fxCapTimer); setTimeout(() => { cap.hidden = true; }, 2500); return; } cap.innerHTML = linkNames(esc(lines[i++])); }; show(); UI.fxCapTimer = setInterval(show, 3200);
+  const lines = [K.icon + ' ' + K.label + (spec.face && hits.length ? ': hits on the ' + (D.events.faces.find(f => f.id === spec.face) || {}).label : '')].concat(e.lines || []);
+  clearInterval(UI.fxCapTimer); const t0 = Date.now(), end = lines.length * 3200 + 2500;
+  const show = () => { const cap = $('#fxcap'); if (!cap) return; const el = Date.now() - t0; if (el > end) { cap.hidden = true; clearInterval(UI.fxCapTimer); return; }
+    const k = Math.min(lines.length - 1, Math.floor(el / 3200)); if (cap.dataset.k !== String(t0 + ':' + k)) { cap.dataset.k = t0 + ':' + k; cap.innerHTML = linkNames(esc(lines[k])); } cap.hidden = false; };
+  show(); UI.fxCapTimer = setInterval(show, 300);
+}
+/* ---------- first person (v0.52): walk the deck as the captain, ride along with someone, or fly a free camera ---------- */
+function openFirstPerson() {
+  const cap = S.captain && S.people[S.captain], capOk = cap && cap.state === 'active', here = S.order.map(id => S.people[id]).filter(p => p.state === 'active');
+  openSheet(`<h2>First person</h2><p class="muted">See the ship at eye level. Thumbstick or W A S D to move, drag to look; or tap the floor to walk there, and use the buttons under the view. Tap a person to open their file.</p>
+   <div class="stack">
+    <button class="btn" id="fpcap"${capOk ? '' : ' aria-disabled="true"'}>🧑‍✈️ Walk as the captain${capOk ? '' : ' (the captain is not up and about)'}</button>
+    <label class="row">Ride along with <select id="fpwho">${here.map(p => `<option value="${p.id}"${p.id === UI.follow ? ' selected' : ''}>${esc(SIM.fullName(p))}${p.act ? ' · ' + esc(p.act.label) : ''}</option>`).join('')}</select></label>
+    <button class="btn" id="fpride"${here.length ? '' : ' aria-disabled="true"'}>🎥 Ride along: see through their eyes as they go about their day</button>
+    <button class="btn" id="fpfree">🛸 Free camera: fly anywhere, through walls</button>
+   </div>`, sh => {
+    sh.querySelector('#fpcap').onclick = () => { if (!capOk) return toast('The captain needs to be awake.'); closeSheet(); startFirstPerson('captain'); };
+    sh.querySelector('#fpride').onclick = () => { const id = sh.querySelector('#fpwho').value; if (!id) return; closeSheet(); startFirstPerson('ride', id); };
+    sh.querySelector('#fpfree').onclick = () => { closeSheet(); startFirstPerson('free'); };
+  });
+}
+function startFirstPerson(mode, pid) {
+  const b = B(); UI.tab = 'ship'; b.view = 'deck';
+  if (mode === 'ride') { UI.follow = pid; const L = SIM.lifeOf(S.people[pid]); if (L.deck != null) b.deck = L.deck; }
+  if (mode === 'captain') { const L = SIM.lifeOf(S.people[S.captain]); if (L && L.deck != null) b.deck = L.deck; }
+  UI.fp = { mode, pid: pid || null }; if (UI.deck) UI.deck.fpExit();
+  renderAll(); AUDIO.play('click');
+  announce(mode === 'captain' ? 'Walking as the captain. Use the buttons under the view to step, turn, or walk to a room.' : mode === 'ride' ? 'Riding along with ' + SIM.fullName(S.people[pid]) + '.' : 'Free camera.');
+}
+function fpLeave() { if (UI.deck) UI.deck.fpExit(); if (UI.fp && UI.fp.mode === 'ride') UI.follow = null; UI.fp = null; renderMain(); announce('Back to the deck view.'); focusSel('#fpbtn'); }
+function fpWatch() {
+  const bar = $('#fpbar'); if (!bar || !UI.fp || !UI.deck) return;
+  const I = UI.deck.fpInfo(); if (!I) return;
+  if (I.mode === 'ride' && !(S.people[I.pid] && S.people[I.pid].state === 'active')) return fpLeave();
+  const b = B(), room = I.room != null ? S.rooms.find(r => r.uid === I.room) : null, rl = room ? D.room[room.type].label : I.corridor ? 'Corridor' : 'Open deck';
+  const lifts = room && room.type === 'lift' && UI.fp.mode !== 'ride' ? S.rooms.filter(r => r.type === 'lift' && r.shaft === room.shaft && (r.deck || 0) !== b.deck && r.built) : [];
+  const who = I.mode === 'captain' ? '🧑‍✈️ Captain' : I.mode === 'ride' ? '🎥 ' + esc(S.people[I.pid].name.first) + (S.people[I.pid].act ? ' · ' + esc(S.people[I.pid].act.label) : '') : '🛸 Free camera';
+  const near = I.near.slice(0, 3).map(id => S.people[id]).filter(Boolean);
+  const sig = JSON.stringify([I.mode, I.pid, I.room, I.corridor, I.near.slice(0, 3), lifts.map(r => r.uid), b.deck, S.people[I.pid] && S.people[I.pid].act && S.people[I.pid].act.label]);
+  if (bar.dataset.sig === sig) return; const roomChanged = bar.dataset.room !== String(I.room); bar.dataset.sig = sig; bar.dataset.room = String(I.room);
+  const ae = document.activeElement, keep = ae && bar.contains(ae) ? (ae.dataset.fp ? `[data-fp="${ae.dataset.fp}"]` : ae.id ? '#' + ae.id : null) : null;
+  const rooms = S.rooms.filter(r => (r.deck || 0) === b.deck && D.room[r.type]);
+  const walk = I.mode !== 'ride';
+  bar.innerHTML = `<div class="fpwhere">${who} · <strong>${esc(rl)}</strong> on ${esc(deckName(b.deck))}${near.length ? ' · nearby: ' + near.map(p => esc(p.name.first)).join(', ') : ''}</div>
+    ${walk ? `<button class="btn small" data-fp="tl" aria-label="Turn left">⟲</button><button class="btn small" data-fp="fw" aria-label="Step forward">↑</button><button class="btn small" data-fp="bk" aria-label="Step back">↓</button><button class="btn small" data-fp="tr" aria-label="Turn right">⟳</button>` : `<button class="btn small" data-fp="tl" aria-label="Look left">⟲</button><button class="btn small" data-fp="tr" aria-label="Look right">⟳</button>`}
+    ${I.mode === 'free' ? '<button class="btn small" data-fp="up" aria-label="Rise">⤒</button><button class="btn small" data-fp="dn" aria-label="Lower">⤓</button>' : ''}
+    ${walk ? `<label class="row" style="gap:4px"><span class="sr-only">Walk to</span><select id="fpgo"><option value="">Walk to…</option>${rooms.map(r => `<option value="${r.uid}">${esc(D.room[r.type].label)}</option>`).join('')}</select></label>` : ''}
+    ${room ? `<button class="btn small" data-fp="use">${esc(rl)}…</button>` : ''}
+    ${near.length ? `<button class="btn small" data-fp="talk">Talk to ${esc(near[0].name.first)}</button>` : ''}
+    ${I.mode === 'ride' ? `<button class="btn small" data-fp="file">${esc(S.people[I.pid].name.first)}'s file</button>` : ''}
+    ${lifts.map(r => `<button class="btn small" data-fplift="${r.deck || 0}">⇅ Lift to ${esc(deckName(r.deck || 0))}</button>`).join('')}
+    <button class="btn small" data-fp="exit">✕ Leave first person</button>`;
+  bar.querySelectorAll('[data-fp]').forEach(x => x.onclick = () => { const a = x.dataset.fp, V = UI.deck;
+    if (a === 'tl') V.fpTurn(1); else if (a === 'tr') V.fpTurn(-1); else if (a === 'fw') V.fpStep(1); else if (a === 'bk') V.fpStep(-1); else if (a === 'up') V.fpRise(1); else if (a === 'dn') V.fpRise(-1);
+    else if (a === 'use') deckTap(I.cell[0], I.cell[1]); else if (a === 'talk') openPerson(near[0].id); else if (a === 'file') openPerson(I.pid); else if (a === 'exit') fpLeave(); });
+  bar.querySelectorAll('[data-fplift]').forEach(x => x.onclick = () => { b.deck = +x.dataset.fplift; AUDIO.play('click'); renderMain(); announce('Took the lift to ' + deckName(b.deck) + '.'); focusSel('#fpbar [data-fp="fw"]'); });
+  const go = bar.querySelector('#fpgo'); if (go) go.onchange = () => { const r = S.rooms.find(q => q.uid === +go.value); if (!r) return; const c = r.cells[Math.floor(r.cells.length / 2)];
+    if (UI.deck.fpWalkTo(c[0], c[1])) announce('Walking to the ' + D.room[r.type].label.toLowerCase() + '.'); else toast("There's no way in from here."); };
+  if (keep) { const k = bar.querySelector(keep); if (k) k.focus(); }
+  if (roomChanged && I.mode !== 'ride') announce(rl + '.');
 }
 function tick() {
   if (!S || !S.captain || !$('#top')) return;
@@ -1947,7 +2012,7 @@ function tick() {
     SIM.advance(Math.round(perReal * 0.25 * UI.speed));
   }
   const d = Math.floor(S.t / SIM.DAY);
-  updateTop(); followText(); hazardWatch(); paperWatch(); eventWatch();
+  updateTop(); followText(); hazardWatch(); paperWatch(); eventWatch(); fpWatch();
   if (S.log.length !== UI.lastLogLen) { UI.lastLogLen = S.log.length; renderCam(); if (!UI.sheet && (UI.tab === 'log' || UI.tab === 'missions')) renderMain(); }
   if (d !== UI.lastDay) { UI.lastDay = d; if (!UI.sheet && UI.tab !== 'menu' && !(document.activeElement && /SELECT|INPUT/.test(document.activeElement.tagName))) renderMain(); save(); }
 }

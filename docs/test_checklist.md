@@ -234,6 +234,15 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Ship → Overlay → Exposure: outer rooms are amber or red and say which sides; inner rooms are green.
 - [ ] After a meteor shower, with someone on Repair rounds, the worst room mends first; a breached room logs when it's back.
 
+## First person (v0.52)
+- [ ] Ship → a deck → 👁 → Walk as the captain. Thumbstick (phone) or WASD (desktop) moves; drag looks. Walls stop you; doors let you through.
+- [ ] Tap the floor somewhere: you walk there. "Walk to…" a room works too.
+- [ ] Stand in a lift: "⇅ Lift to …" takes you to that deck.
+- [ ] Tap a crew member: their file opens. "Talk to …" does the same for the nearest person.
+- [ ] Ride along (from 👁 or a person's file): the camera follows them, including to other decks.
+- [ ] Free camera: fly over and through everything; ⤒ ⤓ rise and lower.
+- [ ] Turn on reduced motion: no head bob, turning is instant; everything still works.
+
 ## Events play out live (v0.51)
 - [ ] Wait for a meteor shower (day 4) with the exterior open: rocks come from one side, shields ripple, hits land with sparks and smoke. Captions run at the top; the game slows to 1× then returns to your speed.
 - [ ] Same event while inside a deck: red alert lighting, shake, impacts in hit rooms on that deck.

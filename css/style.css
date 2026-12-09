@@ -226,3 +226,15 @@ ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: 4px
 .dtile[aria-checked="true"] { outline: 2px solid var(--amber); }
 /* v0.51 event captions */
 .fxcap { position: sticky; top: 0; z-index: 5; background: rgba(20, 10, 8, .92); border-left: 4px solid #d9472b; color: #f4ead2; padding: 6px 10px; font-size: .92rem; }
+/* v0.52 first person */
+.dvwrap { position: relative; }
+.fpui[hidden] { display: none; }
+.fpui { position: absolute; inset: 0; pointer-events: none; }
+.fpstick { position: absolute; left: 14px; bottom: 14px; width: 112px; height: 112px; border-radius: 50%; background: rgba(11,17,32,.45); border: 2px solid rgba(240,180,76,.7); pointer-events: auto; touch-action: none; }
+.fpstick[hidden] { display: none; }
+.fpknob { position: absolute; left: 34px; top: 34px; width: 44px; height: 44px; border-radius: 50%; background: rgba(240,180,76,.85); border: 2px solid #f4ead2; }
+.fphint { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font-size: .75rem; color: #f4ead2; background: rgba(11,17,32,.6); padding: 2px 8px; border-radius: 8px; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; }
+.fpcross { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); color: rgba(244,234,210,.7); font-size: 1.2rem; }
+.fpbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px; background: rgba(11,17,32,.85); border-top: 2px solid #f0b44c; }
+.fpbar .fpwhere { flex: 1 1 100%; font-size: .9rem; }
+.fphint[hidden] { display: none; }
