@@ -1365,5 +1365,22 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const js = JSON.parse(SIM.serialize()); for (const id of Object.keys(js.people)) if (/^S(0[3-9]\d|[1-3]\d\d)$/.test(id) && id > 'S030') { delete js.people[id]; js.order = js.order.filter(x => x !== id); }
   SIM.load(JSON.stringify(js)); ok(SIM.sleepers().length === 300 && SIM.S.log[0].text.includes('restoring the cargo manifest'), 'an old 30-sleeper save gains the rest on load');
 }
+// ---- 50. v0.47: the colony builder works like the ship's: rotate, move, take down, undo ----
+{
+  const SIM = freshSim(); SIM.newGame(83); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const sys = SIM.S.map.systems.find(x => x.id === SIM.S.map.here); if (!sys.planets.some(p => p.biome !== 'gas_giant')) sys.planets[0].biome = 'temperate';
+  ok(SIM.adminColony() === '', 'a test colony'); const c = SIM.S.colonies[0]; c.res.metals = 500; c.res.parts = 100;
+  const sp = SIM.autoSpot(c, 'greenhouse'); ok(!!sp, 'there is a spot for a greenhouse');
+  SIM.colonySnapshot(c.id, 'build'); const n0 = c.buildings.length;
+  let placed = ''; for (const rot of [1, 0]) { placed = ''; for (let y = 0; y < c.size && !placed; y++) for (let x = 0; x < c.size && !placed; x++) if (!SIM.canPlace(c.id, 'greenhouse', x, y, rot)) { SIM.placeColony(c.id, 'greenhouse', x, y, false, rot); placed = rot ? 'rotated' : 'upright'; } if (placed) break; }
+  const gh = c.buildings[c.buildings.length - 1]; ok(placed && gh.type === 'greenhouse' && SIM.bdims('greenhouse', gh.rot).join() === (gh.rot ? '3,2' : '2,3'), 'buildings rotate like ship rooms (' + placed + ')');
+  ok(SIM.colonyUndo(c.id) === '' && c.buildings.length === n0, 'undo takes it back');
+  SIM.placeColony(c.id, 'storehouse'); const st = c.buildings[c.buildings.length - 1], m0 = c.res.metals;
+  let moved = false; for (let y = 0; y < c.size && !moved; y++) for (let x = 0; x < c.size && !moved; x++) if ((x !== st.x || y !== st.y) && !SIM.canMoveBld(c.id, st.uid, x, y, 0)) { moved = SIM.moveBld(c.id, st.uid, x, y, 0) === ''; }
+  ok(moved && c.res.metals < m0, 'a building can be moved for a quarter of its metals');
+  const m1 = c.res.metals; ok(SIM.demolishBld(c.id, st.uid) === '' && c.res.metals > m1 && !c.buildings.includes(st), 'and cancelled or taken down, with a refund');
+  ok(SIM.demolishBld(c.id, c.buildings.find(b => b.type === 'landing_hub').uid) !== '', 'the landing hub stays');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

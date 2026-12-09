@@ -16,6 +16,15 @@
 
 
 
+## v0.47.0 — the colony builder works like the ship's (Dec 8, 2026)
+- **Same way of building as the decks.** Modes: Look, Build, Path, Move, with Undo. Build: pick from the same kind of tile palette, tap the map to drop a green or red outline, nudge with the arrows or pick a column and row, Rotate, then **Build here**. The status line says why a spot won't work. "Or let the builders pick a spot" is still there.
+- **Paths are painted by dragging**, like corridors, with an Erase toggle. Growing the claim lives in Path.
+- **Move** a building (a quarter of its metals) and **take it down** (half the metals back; cancelling an unbuilt one refunds it all). Tap a building in Look for its panel. The landing hub stays put.
+- **Undo** covers building, paths, moving, taking down and growing the claim, for the current day, like the ship.
+- **The 3D town is the building view now** (the flat map is only for flat mode), with the decks' camera: drag to slide, ⟲ ⟳ to turn, pinch or ＋/－ to zoom, ◎ to recenter.
+- Buildings can rotate (their footprint turns), on the map, in 3D and in the rules.
+- Tests: section 50 (rotation, undo, moving, taking down, the hub stays). The browser test builds through the outline and Build here.
+
 ## v0.46.0 — colony founding fixes: wake on the way down, pressure tents (Dec 8, 2026)
 - **Sleepers revive on the way down.** Founders taken from cryo arrive awake and get to work at once, groggy at half speed for 3 days (shown on the colony page). No more ten people lying in pods while nothing gets built.
 - **Pressure tents** come with every starter kit: a sealed bunk for each founder, so there's no air or bed warning on day one. People in tents are a little less happy. When everyone has a real bed (sealed ones where the air is bad), the tents fold away and the colony log says so. Tents show around the hub in the 3D town.

@@ -151,6 +151,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap names in the log, debriefs, reports and CAM's bar.
 - [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
 
+## Colony builder (v0.47)
+- [ ] Colony → Build: pick a building, tap the 3D town, nudge, Rotate, Build here. Does it feel like building on the ship?
+- [ ] Path: drag to lay path; Erase; grow the claim.
+- [ ] Look: tap a building → Move it / Take it down. Move mode: tap a building, tap where it goes, Move here.
+- [ ] Undo a few things.
+
 ## Colony founding fixes (v0.46)
 - [ ] Found a colony with sleepers: they arrive awake ("groggy from cryo") and start building.
 - [ ] No sealed-bed warning at first: "N in pressure tents until homes are built". Tents show in the 3D town and fold away once there are enough real beds.

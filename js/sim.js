@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.46.0';
+const VERSION = '0.47.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -2767,34 +2767,35 @@ const colonyById = id => (S.colonies || []).find(c => c.id === id);
 const colonistsOf = c => S.order.map(P).filter(p => p && p.colony === c.id && (p.state === 'colony' || p.state === 'colony_reviving'));
 const cIdx = (c, x, y) => y * c.size + x;
 function inClaim(c, x, y) { const a = (c.size - c.claim) / 2; return x >= a && y >= a && x < a + c.claim && y < a + c.claim; }
-function bldAt(c, x, y) { return c.buildings.find(b => { const d = D.cbld[b.type]; return x >= b.x && y >= b.y && x < b.x + d.w && y < b.y + d.h; }); }
-function areaFree(c, x, y, w, h) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { if (!inClaim(c, i, j) || bldAt(c, i, j) || c.path[cIdx(c, i, j)]) return false; } return true; }
+function bdims(type, rot) { const d = D.cbld[type]; return rot ? [d.h, d.w] : [d.w, d.h]; }   // v0.47: buildings rotate like ship rooms
+function bldAt(c, x, y) { return c.buildings.find(b => { const [w, h] = bdims(b.type, b.rot); return x >= b.x && y >= b.y && x < b.x + w && y < b.y + h; }); }
+function areaFree(c, x, y, w, h, ignore) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { const o = bldAt(c, i, j); if (!inClaim(c, i, j) || (o && o !== ignore) || c.path[cIdx(c, i, j)]) return false; } return true; }
 function colonyNet(c) {   // path tiles reachable from the hub
-  const hub = c.buildings.find(b => D.cbld[b.type].founding); const seen = new Set(), q = []; if (!hub) return seen; const hd = D.cbld[hub.type];
-  for (let j = hub.y - 1; j <= hub.y + hd.h; j++) for (let i = hub.x - 1; i <= hub.x + hd.w; i++) if (i >= 0 && j >= 0 && i < c.size && j < c.size && c.path[cIdx(c, i, j)] && !seen.has(cIdx(c, i, j))) { seen.add(cIdx(c, i, j)); q.push([i, j]); }
+  const hub = c.buildings.find(b => D.cbld[b.type].founding); const seen = new Set(), q = []; if (!hub) return seen; const [hw, hh] = bdims(hub.type, hub.rot);
+  for (let j = hub.y - 1; j <= hub.y + hh; j++) for (let i = hub.x - 1; i <= hub.x + hw; i++) if (i >= 0 && j >= 0 && i < c.size && j < c.size && c.path[cIdx(c, i, j)] && !seen.has(cIdx(c, i, j))) { seen.add(cIdx(c, i, j)); q.push([i, j]); }
   while (q.length) { const [x, y] = q.pop(); for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= c.size || ny >= c.size) continue; const k = cIdx(c, nx, ny); if (c.path[k] && !seen.has(k)) { seen.add(k); q.push([nx, ny]); } } }
   return seen;
 }
-function bldLinked(c, b, net) { const d = D.cbld[b.type]; if (d.founding) return true; net = net || colonyNet(c);
-  for (let j = b.y - 1; j <= b.y + d.h; j++) for (let i = b.x - 1; i <= b.x + d.w; i++) { if ((i === b.x - 1 || i === b.x + d.w) && (j === b.y - 1 || j === b.y + d.h)) continue; if (i < 0 || j < 0 || i >= c.size || j >= c.size) continue; if (net.has(cIdx(c, i, j))) return true; const o = bldAt(c, i, j); if (o && D.cbld[o.type].founding) return true; }
+function bldLinked(c, b, net) { const d = D.cbld[b.type]; if (d.founding) return true; net = net || colonyNet(c); const [bw, bh] = bdims(b.type, b.rot);
+  for (let j = b.y - 1; j <= b.y + bh; j++) for (let i = b.x - 1; i <= b.x + bw; i++) { if ((i === b.x - 1 || i === b.x + bw) && (j === b.y - 1 || j === b.y + bh)) continue; if (i < 0 || j < 0 || i >= c.size || j >= c.size) continue; if (net.has(cIdx(c, i, j))) return true; const o = bldAt(c, i, j); if (o && D.cbld[o.type].founding) return true; }
   return false; }
 function autoSpot(c, type) {
   const d = D.cbld[type], net = colonyNet(c), mid = c.size / 2; let best = null;
   for (let y = 0; y < c.size; y++) for (let x = 0; x < c.size; x++) { if (!areaFree(c, x, y, d.w, d.h)) continue; const fake = { type, x, y }; if (!bldLinked(c, fake, net)) continue; const dd = Math.abs(x + d.w / 2 - mid) + Math.abs(y + d.h / 2 - mid); if (!best || dd < best.dd) best = { x, y, dd }; }
   return best;
 }
-function canPlace(cid, type, x, y) {
+function canPlace(cid, type, x, y, rot) {
   const c = colonyById(cid), d = D.cbld[type]; if (!c || !d) return 'Nothing to place.'; if (d.founding) return 'Every colony has just one landing hub.';
   const pl = planetById(c.planet); if (d.field && !D.col.rules.fieldAir.includes(pl.atmosphere)) return 'Open fields need air you can breathe (or thin air). Build a greenhouse.';
-  if (!areaFree(c, x, y, d.w, d.h)) return 'Not enough clear ground inside the claim there.';
-  if (!bldLinked(c, { type, x, y })) return 'It has to touch a path (or the hub) so people can reach it.';
+  const [pw, ph] = bdims(type, rot); if (!areaFree(c, x, y, pw, ph)) return 'Not enough clear ground inside the claim there.';
+  if (!bldLinked(c, { type, x, y, rot: rot ? 1 : 0 })) return 'It has to touch a path (or the hub) so people can reach it.';
   for (const k in d.cost) if ((c.res[k] || 0) < d.cost[k]) return 'The colony needs ' + d.cost[k] + ' ' + k + ' (has ' + Math.floor(c.res[k] || 0) + ').';
   return '';
 }
-function placeColony(cid, type, x, y, free) {
-  const c = colonyById(cid); if (x == null) { const sp = autoSpot(c, type); if (!sp) return 'No clear spot next to a path. Lay more path or grow the claim.'; x = sp.x; y = sp.y; }
-  if (!free) { const why = canPlace(cid, type, x, y); if (why) return why; for (const k in D.cbld[type].cost) c.res[k] -= D.cbld[type].cost[k]; }
-  c.buildings.push({ uid: S.uid++, type, x, y, built: !!D.cbld[type].founding, progress: 0, cond: 100 }); return '';
+function placeColony(cid, type, x, y, free, rot) {
+  const c = colonyById(cid); rot = rot ? 1 : 0; if (x == null) { rot = 0; const sp = autoSpot(c, type); if (!sp) return 'No clear spot next to a path. Lay more path or grow the claim.'; x = sp.x; y = sp.y; }
+  if (!free) { const why = canPlace(cid, type, x, y, rot); if (why) return why; for (const k in D.cbld[type].cost) c.res[k] -= D.cbld[type].cost[k]; }
+  c.buildings.push({ uid: S.uid++, type, x, y, rot, built: !!D.cbld[type].founding, progress: 0, cond: 100 }); return '';
 }
 function setColonyPath(cid, x, y, on) {
   const c = colonyById(cid); if (!c) return 'No colony.'; const k = cIdx(c, x, y), C = D.col.rules;
@@ -2803,6 +2804,20 @@ function setColonyPath(cid, x, y, on) {
   return '';
 }
 function growClaim(cid) { const c = colonyById(cid), C = D.col.rules; if (!c) return 'No colony.'; if (c.claim >= c.size) return 'The claim already covers the whole map.'; for (const k in C.claimCost) if ((c.res[k] || 0) < C.claimCost[k]) return 'The colony needs ' + C.claimCost[k] + ' ' + k + '.'; for (const k in C.claimCost) c.res[k] -= C.claimCost[k]; c.claim = Math.min(c.size, c.claim + C.claimGrow); return ''; }
+function canMoveBld(cid, uid, x, y, rot) {
+  const c = colonyById(cid), b = c && c.buildings.find(q => q.uid === uid); if (!b) return 'Nothing there.'; if (D.cbld[b.type].founding) return 'The landing hub stays where it landed.';
+  const [w, h] = bdims(b.type, rot); if (!areaFree(c, x, y, w, h, b)) return 'Not enough clear ground there.'; if (!bldLinked(c, { type: b.type, x, y, rot: rot ? 1 : 0 })) return 'It has to touch a path (or the hub).';
+  const cost = Math.ceil((D.cbld[b.type].cost.metals || 0) * 0.25); if ((c.res.metals || 0) < cost) return 'Moving it takes ' + cost + ' metals.'; return '';
+}
+function moveBld(cid, uid, x, y, rot) { const why = canMoveBld(cid, uid, x, y, rot); if (why) return why; const c = colonyById(cid), b = c.buildings.find(q => q.uid === uid); c.res.metals -= Math.ceil((D.cbld[b.type].cost.metals || 0) * 0.25); b.x = x; b.y = y; b.rot = rot ? 1 : 0; clog(c, 'Moved the ' + D.cbld[b.type].label.toLowerCase() + '.'); return ''; }
+function demolishBld(cid, uid) {
+  const c = colonyById(cid), b = c && c.buildings.find(q => q.uid === uid); if (!b) return 'Nothing there.'; if (D.cbld[b.type].founding) return 'The landing hub can’t be taken down.';
+  const back = b.built ? 0.5 : 1; for (const k in D.cbld[b.type].cost) c.res[k] = (c.res[k] || 0) + Math.floor(D.cbld[b.type].cost[k] * back);
+  c.buildings = c.buildings.filter(q => q !== b); clog(c, (b.built ? 'Took down' : 'Cancelled') + ' the ' + D.cbld[b.type].label.toLowerCase() + '.'); autoJobs(c); return '';
+}
+function colonySnapshot(cid, label) { const c = colonyById(cid); if (!c) return; S.colUndo = S.colUndo || {}; const st = S.colUndo[cid] = S.colUndo[cid] || []; st.push({ label, day: Math.floor(S.t / DAY), json: JSON.stringify({ buildings: c.buildings, path: c.path, res: c.res, claim: c.claim }) }); if (st.length > 12) st.shift(); }
+function colonyUndoCount(cid) { const st = (S.colUndo || {})[cid] || [], day = Math.floor(S.t / DAY); return st.filter(u => u.day === day).length; }
+function colonyUndo(cid) { const st = (S.colUndo || {})[cid] || [], day = Math.floor(S.t / DAY), c = colonyById(cid); const u = st.length && st[st.length - 1]; if (!c || !u || u.day !== day) return 'Nothing to undo today.'; st.pop(); Object.assign(c, JSON.parse(u.json)); autoJobs(c); return ''; }
 function bldNeed(b) { const d = D.cbld[b.type]; return (d.cost.metals || 0) / 2 + d.w * d.h * 3; }
 function pickSleepers(n) {
   const want = ['botany', 'repair', 'mining', 'medicine', 'fabricating', 'security'];
@@ -3049,7 +3064,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, spawnHazard, adminColony, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, spawnHazard, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

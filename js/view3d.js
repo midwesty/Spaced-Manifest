@@ -746,14 +746,14 @@ function townView(container, SIM, opts) {
   if (!ok) return null; opts = opts || {};
   const { r, cv, size } = renderer(container, 0.62, 440); cv.style.touchAction = 'none';
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(40, 1.6, 0.1, 600); lights(scene);
-  let key = '', grp = new T.Group(), walkers = [], yaw = 0.8, pitch = 0.7, dist = 17, alive = true, raf = 0, sky = null; scene.add(grp);
-  const ptrs = new Map(); let drag = null, pinch = null;
+  let key = '', grp = new T.Group(), walkers = [], alive = true, raf = 0, sky = null, ghost = new T.Group(), N0 = 20; scene.add(grp); scene.add(ghost);
+  const C = { tx: 0, tz: 0, dist: 22, yaw: 0.8, yawGoal: 0.8 };   // v0.47: the same camera as the decks: drag slides, ⟲ ⟳ turn, pinch zooms
   function roof(g, w, d, h, y, col, kind) {
     if (kind === 'gable') { const sh = new T.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(0, h); sh.lineTo(w / 2, 0); sh.lineTo(-w / 2, 0); const geo = new T.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false }); geo.translate(0, 0, -d / 2); add(g, geo, toon(col), [0, y, 0], null, 1.03); }
     else add(g, box(w + 0.1, 0.15, d + 0.1), toon(col), [0, y + 0.07, 0], null, 1.03);
   }
   function building(b, d, c) {
-    const g = new T.Group(), W = d.w - 0.25, D2 = d.h - 0.25, col = new T.Color(d.color).getHex(), dark = new T.Color(d.color).multiplyScalar(0.6).getHex(), built = b.built;
+    const [bw, bh] = SIM.bdims(b.type, b.rot), g = new T.Group(), W = bw - 0.25, D2 = bh - 0.25, col = new T.Color(d.color).getHex(), dark = new T.Color(d.color).multiplyScalar(0.6).getHex(), built = b.built;
     const mat = built ? toon(col) : new T.MeshBasicMaterial({ color: col, wireframe: true, transparent: true, opacity: 0.6 });
     const t = b.type;
     if (t === 'farm_field') { add(g, box(W, 0.08, D2), toon(0x5a4a32), [0, 0.04, 0], null, 0); if (built) for (let i = 0; i < 5; i++) add(g, box(W - 0.2, 0.22, 0.18), toon(0x6e8a4a), [0, 0.15, -D2 / 2 + 0.3 + i * (D2 - 0.6) / 4], null, 0); }
@@ -767,7 +767,7 @@ function townView(container, SIM, opts) {
         add(g, box(0.4, 0.6, 0.05), glow(0xffd88a), [0, 0.4, D2 / 2 + 0.03], null, 0);
         if (t === 'landing_hub') { add(g, new T.CylinderGeometry(0.05, 0.05, 1.2, 6), toon(0x9aa098), [W / 2 - 0.3, H + 0.8, -D2 / 2 + 0.3], null, 0); add(g, new T.SphereGeometry(0.18, 10, 8), glow(0xff6a3a), [W / 2 - 0.3, H + 1.45, -D2 / 2 + 0.3], null, 0); }
         if (t === 'greenhouse') add(g, box(W * 0.9, 0.05, D2 * 0.9), glow(0x9fe08a), [0, H + 0.12, 0], null, 0); } }
-    g.position.set(b.x + d.w / 2 - c.size / 2, 0, b.y + d.h / 2 - c.size / 2); return g;
+    g.position.set(b.x + bw / 2 - c.size / 2, 0, b.y + bh / 2 - c.size / 2); return g;
   }
   function build(c, D) {
     const k = JSON.stringify([c.claim, c.buildings.map(b => [b.uid, b.built]), c.path.join(''), SIM.colonistsOf(c).length, c.tents || 0]); if (k === key) return; key = k;
@@ -786,10 +786,24 @@ function townView(container, SIM, opts) {
     ps.forEach((p, i) => { if (!paths.length) return; let f; try { f = person(p.look || {}, null, D.mutationLooks); } catch (e) { f = new T.Mesh(new T.CapsuleGeometry ? new T.CapsuleGeometry(0.15, 0.4, 4, 8) : box(0.3, 0.7, 0.3), toon(0xd9a85a)); } f.scale.multiplyScalar(0.55); grp.add(f); const st = paths[(i * 37) % paths.length]; walkers.push({ f, at: st.slice(), to: st.slice(), t: 0, sp: 0.6 + (i % 5) * 0.15 }); f.position.set(st[0] + 0.5 - c.size / 2, 0.05, st[1] + 0.5 - c.size / 2); });
     grp.userData.paths = paths; grp.userData.size = c.size;
   }
-  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), dist }; drag = null; } else drag = { x: e.clientX, y: e.clientY, yaw, pitch }; });
-  cv.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; dist = Math.max(8, Math.min(60, pinch.dist * pinch.d / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])))); return; } if (!drag) return; yaw = drag.yaw - (e.clientX - drag.x) * 0.008; pitch = Math.max(0.25, Math.min(1.4, drag.pitch + (e.clientY - drag.y) * 0.006)); });
-  const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; drag = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(8, Math.min(60, dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
+  const ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 1, 0), 0), v2 = new T.Vector2(), hit = new T.Vector3();
+  function cellAt(cx, cy) { const rc = cv.getBoundingClientRect(); v2.set((cx - rc.left) / rc.width * 2 - 1, -((cy - rc.top) / rc.height) * 2 + 1); ray.setFromCamera(v2, cam); if (!ray.ray.intersectPlane(plane, hit)) return null; const x = Math.floor(hit.x + N0 / 2), y = Math.floor(hit.z + N0 / 2); return x >= 0 && y >= 0 && x < N0 && y < N0 ? [x, y] : null; }
+  const ptrs = new Map(); let drag = null, pinch = null;
+  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), dist: C.dist }; drag = null; }
+    else { drag = { x: e.clientX, y: e.clientY, tx: C.tx, tz: C.tz, moved: 0, paint: opts.isPainting && opts.isPainting() }; if (drag.paint) { const c = cellAt(e.clientX, e.clientY); if (c) opts.onPaint(c[0], c[1]); } } });
+  cv.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; C.dist = Math.max(8, Math.min(60, pinch.dist * pinch.d / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])))); return; }
+    if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
+    if (drag.paint) { const c = cellAt(e.clientX, e.clientY); if (c) opts.onPaint(c[0], c[1]); return; }
+    const k = C.dist / 600, sn = Math.sin(C.yaw), cs = Math.cos(C.yaw); C.tx = drag.tx - (dx * cs + dy * sn) * k * 1.6; C.tz = drag.tz - (-dx * sn + dy * cs) * k * 1.6; });
+  cv.addEventListener('pointerup', e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null;
+    if (drag && drag.moved < 8 && !drag.paint) { const c = cellAt(e.clientX, e.clientY); if (c && opts.onTap) opts.onTap(c[0], c[1]); }
+    if (drag && drag.paint && opts.onPaintEnd) opts.onPaintEnd(); drag = null; });
+  cv.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); drag = null; pinch = null; });
+  cv.addEventListener('wheel', e => { e.preventDefault(); C.dist = Math.max(8, Math.min(60, C.dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
+  function drawGhost(g, n) { scene.remove(ghost); ghost = new T.Group(); scene.add(ghost); if (!g || !g.cells) return; const m = new T.MeshBasicMaterial({ color: g.bad ? 0xff5a3a : 0x8fd18a, transparent: true, opacity: 0.45, depthWrite: false });
+    for (const [x, y] of g.cells) { const b = new T.Mesh(new T.BoxGeometry(0.94, 0.8, 0.94), m); b.position.set(x + 0.5 - n / 2, 0.4, y + 0.5 - n / 2); ghost.add(b); } }
   let lastW = 0, last = performance.now();
   function frame() {
     if (!alive) return; raf = requestAnimationFrame(frame); if (!cv.isConnected || document.hidden || cv.dataset.lost) return;
@@ -798,10 +812,10 @@ function townView(container, SIM, opts) {
     if (!calm()) for (const wk of walkers) { const tx = wk.to[0] + 0.5 - N / 2, tz = wk.to[1] + 0.5 - N / 2, dx = tx - wk.f.position.x, dz = tz - wk.f.position.z, dd = Math.hypot(dx, dz);
       if (dd < 0.05) { const opts2 = P.filter(q => Math.abs(q[0] - wk.to[0]) + Math.abs(q[1] - wk.to[1]) === 1); if (opts2.length) wk.to = opts2[Math.floor(Math.random() * opts2.length)].slice(); }
       else { const s = Math.min(dd, wk.sp * dt); wk.f.position.x += dx / dd * s; wk.f.position.z += dz / dd * s; wk.f.rotation.y = Math.atan2(dx, dz); } }
-    cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, 0, 0); r.render(scene, cam);
+    C.yaw += (C.yawGoal - C.yaw) * (calm() ? 1 : 0.15); cam.position.set(C.tx + Math.sin(C.yaw) * C.dist * 0.62, C.dist * 0.78, C.tz + Math.cos(C.yaw) * C.dist * 0.62); cam.lookAt(C.tx, 0, C.tz); r.render(scene, cam);
   }
   frame();
-  return { update(c, D) { build(c, D); size(); }, attach(el) { el.insertBefore(cv, el.firstChild); size(); }, zoom(f) { dist = Math.max(8, Math.min(60, dist * f)); }, home() { yaw = 0.8; pitch = 0.7; dist = 17; }, get lost() { return cv.dataset.lost === '1'; }, get canvas() { return cv; }, dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); try { r.forceContextLoss(); } catch (_) {} cv.remove(); } };
+  return { update(c, D, g) { N0 = c.size; build(c, D); drawGhost(g, c.size); size(); }, attach(el) { el.insertBefore(cv, el.firstChild); size(); }, zoom(f) { C.dist = Math.max(8, Math.min(60, C.dist * f)); }, turn(d) { C.yawGoal += d * Math.PI / 2; }, home() { C.tx = 0; C.tz = 0; C.dist = 22; C.yawGoal = 0.8; }, get lost() { return cv.dataset.lost === '1'; }, get canvas() { return cv; }, dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); try { r.forceContextLoss(); } catch (_) {} cv.remove(); } };
 }
 root.V3D = { ok, shipView, exterior, hullView, person, creature, systemView, townView };
 })(window);
