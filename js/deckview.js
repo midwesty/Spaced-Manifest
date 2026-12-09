@@ -85,7 +85,7 @@ function create(container, opts) {
   let W = 32, H = 20; const wx = x => (x + 0.5) * CELL - W * CELL / 2, wz = y => (y + 0.5) * CELL - H * CELL / 2;
   function size() { const host = cv.parentElement || container; const w = host.clientWidth || 360, h = Math.round(Math.min(Math.max(innerHeight * 0.5, 300), 600)); R.setSize(w, h, false); cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
   function rebuild() {
-    const dk = S.decks[DI]; W = dk.w; H = dk.h;
+    const dk = S.decks[DI]; W = dk.w; H = dk.h; computeDoors(dk);
     scene.remove(deck); deck = new T.Group(); scene.add(deck);
     const open = [], sealed = [], corr = [], dead = [], edges = [];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -144,7 +144,7 @@ function create(container, opts) {
       } else {
         g.add(tiles(r.cells, 0.3, toon(col), 0.05, wx, wz));
         for (const [x, y] of r.cells) for (const [a, b, ex, ez, sw, sd] of [[1, 0, .5, 0, .12, 1], [-1, 0, -.5, 0, .12, 1], [0, 1, 0, .5, 1, .12], [0, -1, 0, -.5, 1, .12]])
-          if (!r.cells.some(c => c[0] === x + a && c[1] === y + b)) add(g, BOX, toon(mix(col, 0xffffff, 0.25)), wx(x) + ex * CELL * 0.96, 0.45, wz(y) + ez * CELL * 0.96).scale.set(sw * CELL, 0.5, sd * CELL);
+          if (!r.cells.some(c => c[0] === x + a && c[1] === y + b) && !DOORS.has((y * W + x) + '>' + ((y + b) * W + x + a))) add(g, BOX, toon(mix(col, 0xffffff, 0.25)), wx(x) + ex * CELL * 0.96, 0.45, wz(y) + ez * CELL * 0.96).scale.set(sw * CELL, 0.5, sd * CELL);
       }
       props(g, r.type, r.cells, col, wx, wz);
       const ci = SIM.connInfo(r.uid);
@@ -193,7 +193,7 @@ function create(container, opts) {
       const cells = room.cells, at = cells[k++ % cells.length];
       f.position.set(wx(at[0]) + ((k % 3) - 1) * 0.45, 0, wz(at[1]) + ((k % 2) ? 0.4 : -0.4));
       if (p.state === 'reviving' && !life) { f.rotation.z = Math.PI / 2.2; f.position.y = 0.35; walkers.push({ f, still: true }); continue; }
-      const w = { f, pid: id, room, roomUid: room.uid, cells: cells.map(([x, y]) => y * W + x), at: at[1] * W + at[0], path: [], t: 0, wait: Math.random() * 4, passable, owner, life };
+      const w = { f, pid: id, room, roomUid: room.uid, cells: cells.map(([x, y]) => y * W + x), at: at[1] * W + at[0], path: [], t: 0, wait: Math.random() * 4, passable, owner, life, off: [(k % 2 ? 1 : -1) * 0.78, ((k >> 1) % 2 ? 1 : -1) * 0.78] };
       if (life && p.act) { w.emo = p.act.emo; w.bub = bubble(p.act.emo); f.add(w.bub); w.lying = false; }
       walkers.push(w);
     }
@@ -208,10 +208,26 @@ function create(container, opts) {
     const G = new Set(goals), prev = new Map([[from, -1]]), q = [from]; let end = -1;
     const allowed = i => G.has(i) || extra.has(i) || walkersPass(i);
     while (q.length) { const c = q.shift(); if (G.has(c)) { end = c; break; } const x = c % W, y = (c / W) | 0;
-      for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const ni = ny * W + nx; if (!prev.has(ni) && allowed(ni)) { prev.set(ni, c); q.push(ni); } } }
+      for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const ni = ny * W + nx; if (!prev.has(ni) && allowed(ni) && canStep(c, ni)) { prev.set(ni, c); q.push(ni); } } }
     if (end < 0) return null; const p = []; for (let c = end; c !== from && c !== -1; c = prev.get(c)) p.unshift(c); return p;
   }
   let walkersPass = () => false;
+  // doors (v0.44.1): people cross between a room and what's outside it only at a door; walls get a gap there
+  let DOORS = new Set(), OWN = new Map();
+  function computeDoors(dk) {
+    DOORS = new Set(); OWN = new Map();
+    const rooms = S.rooms.filter(r => (r.deck || 0) === DI); for (const r of rooms) for (const [x, y] of r.cells) OWN.set(y * W + x, r);
+    const open = i => { if (dk.corr[i]) return true; const o = OWN.get(i); return o && D.ship.modules[o.type] && D.ship.modules[o.type].walkthrough; };
+    for (const r of rooms) {
+      const walk = D.ship.modules[r.type] && D.ship.modules[r.type].walkthrough, cand = [];
+      for (const [x, y] of r.cells) for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const ni = ny * W + nx; if (r.cells.some(c => c[0] === nx && c[1] === ny)) continue; if (open(ni) && OWN.get(ni) !== r) cand.push([y * W + x, ni, x, y, a, b]); }
+      if (!cand.length) continue;
+      let use = cand;
+      if (!walk) { const ci = SIM.connInfo(r.uid), d = ci && ci.door; const m = d && cand.find(c => c[2] === d[0] && c[3] === d[1] && c[4] === d[2] && c[5] === d[3]); use = [m || cand.find(c => dk.corr[c[1]]) || cand[0]]; }
+      for (const c of use) { DOORS.add(c[0] + '>' + c[1]); DOORS.add(c[1] + '>' + c[0]); }
+    }
+  }
+  const canStep = (a, b) => OWN.get(a) === OWN.get(b) || DOORS.has(a + '>' + b);   // same room (or both corridor), or through a door
   function liftCells() { const out = []; for (const r of S.rooms) if (r.type === 'lift' && (r.deck || 0) === DI) for (const [x, y] of r.cells) out.push(y * W + x); return out; }
   function retarget() {   // follow each person's daily life: walk to the room of what they're doing now
     for (const w of walkers) {
@@ -242,7 +258,7 @@ function create(container, opts) {
     const prev = new Map([[w.at, -1]]), q = [w.at];
     const allowed = i => w.passable(i) || w.cells.includes(i);
     while (q.length) { const c = q.shift(); if (c === goal) break; const x = c % W, y = (c / W) | 0;
-      for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const ni = ny * W + nx; if (!prev.has(ni) && allowed(ni)) { prev.set(ni, c); q.push(ni); } } }
+      for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const ni = ny * W + nx; if (!prev.has(ni) && allowed(ni) && canStep(c, ni)) { prev.set(ni, c); q.push(ni); } } }
     if (!prev.has(goal)) return [];
     const p = []; for (let c = goal; c !== w.at && c !== -1; c = prev.get(c)) p.unshift(c);
     // come home afterwards
@@ -254,22 +270,24 @@ function create(container, opts) {
     for (const c of crit) { if (c.swim) { c.m.position.x = c.x0 + Math.sin(ctime * 0.8 + c.ph) * 0.25; c.m.rotation.y = Math.cos(ctime * 0.8 + c.ph) > 0 ? 0 : Math.PI; } else { c.m.rotation.y += Math.sin(ctime * 0.3 + c.ph) * dt * 0.6; c.m.position.y = 0.02 + Math.abs(Math.sin(ctime * 2 + c.ph)) * 0.02; } }
     for (const w of walkers) {
       if (w.still) continue;
-      const ax = wx(w.at % W), az = wz((w.at / W) | 0);
+      const ox = i => { const o = OWN.get(i); return o && !(D.ship.modules[o.type] || {}).walkthrough ? 1 : o ? 0.6 : 0.3; };   // stand beside fixtures, not in them
+      const ka = ox(w.at), ax = wx(w.at % W) + w.off[0] * ka, az = wz((w.at / W) | 0) + w.off[1] * ka;
       if (!w.f.visible) continue;
       if (!w.path.length) {
         if (w.leaving) { w.leaving = false; w.f.visible = false; continue; }
         if (w.lying) continue;
+        if (!w.settled) { w.f.position.x = ax; w.f.position.z = az; w.settled = true; }
         w.wait -= dt;
         if (w.wait <= 0) {
-          if (w.returning) { w.returning = false; const goal = w.cells[0]; const save = w.cells; w.path = (() => { const prev = new Map([[w.at, -1]]), q = [w.at]; while (q.length) { const c = q.shift(); if (c === goal) break; const x = c % W, y = (c / W) | 0; for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const ni = ny * W + nx; if (!prev.has(ni) && (w.passable(ni) || save.includes(ni))) { prev.set(ni, c); q.push(ni); } } } if (!prev.has(goal)) return []; const p = []; for (let c = goal; c !== w.at && c !== -1; c = prev.get(c)) p.unshift(c); return p; })(); }
+          if (w.returning) { w.returning = false; const goal = w.cells[0]; const save = w.cells; w.path = (() => { const prev = new Map([[w.at, -1]]), q = [w.at]; while (q.length) { const c = q.shift(); if (c === goal) break; const x = c % W, y = (c / W) | 0; for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const ni = ny * W + nx; if (!prev.has(ni) && (w.passable(ni) || save.includes(ni)) && canStep(c, ni)) { prev.set(ni, c); q.push(ni); } } } if (!prev.has(goal)) return []; const p = []; for (let c = goal; c !== w.at && c !== -1; c = prev.get(c)) p.unshift(c); return p; })(); }
           else w.path = route(w);
           w.wait = 2 + Math.random() * 6; w.t = 0;
         }
         continue;
       }
-      const nx = w.path[0], bx = wx(nx % W), bz = wz((nx / W) | 0);
+      const nx = w.path[0], kb = ox(nx), bx = wx(nx % W) + w.off[0] * kb, bz = wz((nx / W) | 0) + w.off[1] * kb;
       w.t += dt * 1.5;
-      if (w.t >= 1) { w.at = w.path.shift(); w.t = 0; continue; }
+      w.settled = false; if (w.t >= 1) { w.at = w.path.shift(); w.t = 0; continue; }
       w.f.position.set(ax + (bx - ax) * w.t, Math.abs(Math.sin(w.t * Math.PI)) * 0.06, az + (bz - az) * w.t);
       w.f.rotation.y = Math.atan2(bx - ax, bz - az);
     }
@@ -312,7 +330,7 @@ function create(container, opts) {
     C.yaw += (C.yawGoal - C.yaw) * (calm() ? 1 : 0.15);
     cam.position.set(C.tx + Math.sin(C.yaw) * C.dist * 0.62, C.dist * 0.78, C.tz + Math.cos(C.yaw) * C.dist * 0.62); cam.lookAt(C.tx, 0, C.tz);
     rt += dt; if (rt > 0.3) { rt = 0; retarget(); }
-    if (!calm()) step(dt);
+    if (!calm() && !(opts.paused && opts.paused())) step(dt);
     const fp = opts.follow && opts.follow();
     if (fp !== lastFp) { lastFp = fp; if (ringW) { ringW.f.remove(ringW.ring); ringW = null; } if (fp) C.dist = Math.min(C.dist, 26); }
     if (fp && (!ringW || ringW.pid !== fp || !walkers.includes(ringW))) { const w0 = walkers.find(x => x.pid === fp); if (w0) { if (!w0.ring) { w0.ring = new T.Mesh(new T.RingGeometry(0.42, 0.56, 28), new T.MeshBasicMaterial({ color: 0xf0b44c, side: T.DoubleSide, depthTest: false, transparent: true })); w0.ring.rotation.x = -Math.PI / 2; w0.ring.position.y = 0.04; w0.ring.renderOrder = 4; } w0.f.add(w0.ring); ringW = w0; } }
@@ -335,6 +353,7 @@ function create(container, opts) {
     zoom(f) { C.dist = Math.max(16, Math.min(110, C.dist * f)); },
     home() { C.tx = 4; C.tz = 0; C.dist = 46; },
     get lost() { return cv.dataset.lost === '1'; },
+    debugWalkers() { return walkers.filter(w => !w.still).map(w => ({ x: w.f.position.x, z: w.f.position.z, ok: [w.at, ...w.path].every((c, i, a) => !i || canStep(a[i - 1], c)) })); },
     dispose() { alive = false; cancelAnimationFrame(raf); R.dispose(); try { R.forceContextLoss(); } catch (_) {} cv.remove(); },
   };
 }

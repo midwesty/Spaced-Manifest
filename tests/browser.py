@@ -388,6 +388,13 @@ def steps(pg, name):
         pg.screenshot(path=f'{SHOTS}/{name}_5y_colony.png', full_page=True); no_overflow(pg, name, 'colony')
         pg.click('#colback')
     pg.evaluate("UI_DEBUG.paused = false")
+    # v0.44.1: deck people stop when paused and only cross walls at doors
+    pg.click('[data-tab="ship"]'); pg.wait_for_timeout(600)
+    if pg.evaluate("!!(UI_DEBUG.deck && UI_DEBUG.deck.debugWalkers)"):
+        pg.evaluate("UI_DEBUG.paused = true"); pg.wait_for_timeout(300); a = pg.evaluate("UI_DEBUG.deck.debugWalkers()"); pg.wait_for_timeout(1200); b = pg.evaluate("UI_DEBUG.deck.debugWalkers()")
+        if a and b and len(a) == len(b) and any(abs(p['x'] - q['x']) + abs(p['z'] - q['z']) > 0.01 for p, q in zip(a, b)): errors.append(f'{name}: people kept walking while paused')
+        pg.evaluate("UI_DEBUG.paused = false"); pg.wait_for_timeout(2500)
+        if not all(w['ok'] for w in pg.evaluate("UI_DEBUG.deck.debugWalkers()")): errors.append(f'{name}: someone is routed through a wall')
     # the star map
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_selector('#syspanel')
     no_overflow(pg, name, 'map')

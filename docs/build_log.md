@@ -16,6 +16,12 @@
 
 
 
+## v0.44.1 — fix: people on the decks (Dec 8, 2026)
+- People and animals no longer move while the game is paused (the deck animation ran on the real clock).
+- People only cross between a room and what's outside it at a door. Each room has one door onto a corridor or a walk-through room (walk-through rooms open on every side), and the wall has a gap there. They used to cut straight through walls.
+- People stand beside the furniture instead of in it: each person keeps a spot toward a corner of the cell, and centers only to lie down.
+- Browser test: positions don't change while paused, and every route crosses walls only at doors.
+
 ## v0.44.0 — manager orders, a test colony, firing first to save people (Dec 8, 2026)
 - **Personnel officer → Minimums** (Crew → Staffing → Managers): "always keep at least N on this job". The officer fills these first and never empties another minimum to do it. People you assigned by hand (🔒) stay put; the 🔒 button on anyone's file is the "leave them alone" list.
 - **Cryo officer → waking orders:** wake people trained for any job below its minimum first (on by default), and don't wake anyone if food is under a set number of days.
