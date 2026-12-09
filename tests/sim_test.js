@@ -955,6 +955,14 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.sleepers().length < asleep0 && SIM.mgrState().log.some(e => /Cryo officer/.test(e.text)), 'the cryo officer wakes someone by policy');
   SIM.setManager('cryo', { minFood: 99999 }); const a1 = SIM.sleepers().length; SIM.advance(SIM.DAY);
   ok(SIM.sleepers().length === a1, 'and stops at the food limit');
+  // v0.44: minimums and waking orders
+  SIM.setManager('cryo', { minFood: 0 }); SIM.assign(boss.id, 'personnel_officer'); SIM.setLock(boss.id, true);
+  ok(SIM.setMinimum('cook_meals', 2) === '' && SIM.mgrState().personnel.mins.cook_meals === 2, 'a minimum can be set');
+  SIM.advance(SIM.DAY * 2);
+  ok(SIM.working().filter(p => p.duty === 'cook_meals').length >= 2 || SIM.mgrState().log.some(e => /your minimum/.test(e.text)), 'the personnel officer fills the minimum first (' + SIM.working().filter(p => p.duty === 'cook_meals').length + ' cooks)');
+  SIM.setManager('cryo', { minFoodDays: 9999 }); const a2 = SIM.sleepers().length; SIM.advance(SIM.DAY);
+  ok(SIM.sleepers().length === a2, 'the cryo officer won’t wake anyone below the food-days limit');
+  SIM.setManager('cryo', { minFoodDays: 0 }); SIM.setMinimum('cook_meals', 0); ok(!SIM.mgrState().personnel.mins.cook_meals, 'a minimum can be removed');
   // volunteering without a personnel officer
   SIM.S.cfg.switches.volunteer = true; const op = SIM.openPlaces(), D0 = JSON.parse(require('fs').readFileSync(require('path').join(ROOT, 'data', 'duties.json'), 'utf8'));
   const vol = SIM.working().find(p => !p.isCaptain && p !== co && Object.keys(op).some(d => p.skills[(D0.find(x => x.id === d) || {}).skill] > 0));
@@ -1152,6 +1160,13 @@ SIM.advance(1440 * 2); sane(SIM.S);
   // a long stretch with everything on: events keep coming, nothing breaks
   { const n0 = SIM.S.hazLog.length; SIM.S.res.food = 2000; SIM.S.res.water = 3000; SIM.S.res.fuel = 200; for (let i = 0; i < 90; i++) { SIM.advance(SIM.DAY); if (SIM.S.res.food < 500) SIM.S.res.food = 2000; }
     ok(SIM.S.hazLog.length > n0 + 3 && SIM.S.rooms.every(r => Number.isFinite(r.cond)) && Object.values(SIM.S.res).every(Number.isFinite), 'over 90 days events keep coming and nothing breaks (' + (SIM.S.hazLog.length - n0) + ': ' + [...new Set(SIM.S.hazLog.map(x => x.kind))].join(', ') + ')'); }
+  // v0.44: firing first to save people
+  { SIM.S.hazard = null; const PP = SIM.S.peoples; for (const k in PP) PP[k].contact = Math.max(PP[k].contact, 1);
+    SIM.spawnHazard('attack_witnessed', 1); const h2 = SIM.S.hazard; ok(h2 && h2.kind === 'attack_witnessed', 'sensors can show raiders attacking someone else (' + (h2 && h2.victim) + ')');
+    h2.str = 0.01; SIM.pickHazard('act', 'intervene'); const pz0 = (SIM.S.prizes || []).length, v = h2.victim, a0 = v ? PP[v].attitude : 0; SIM.advance(90);
+    ok((SIM.S.prizes || []).length > pz0 && (!v || PP[v].attitude > a0), 'firing first to save them wins their people’s gratitude and a prize');
+    SIM.spawnHazard('attack_witnessed', 1); SIM.pickHazard('act', 'stay_out'); const t0 = SIM.S.trust; SIM.advance(90);
+    ok(SIM.S.trust < t0 + 0.01 && /stayed out/.test(SIM.S.hazLog[SIM.S.hazLog.length - 1].lines.join(' ')), 'staying out costs trust and the crew’s peace of mind'); }
   // the switch
   SIM.S.cfg.switches.events = false; SIM.S.hazNext = 0; for (let i = 0; i < 10; i++) SIM.advance(SIM.DAY);
   ok(!SIM.S.hazard, 'switching events off stops them');
@@ -1333,6 +1348,13 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(asked, 'short of materials, the colony asks the Gale (' + (c.request && c.request.n + ' ' + c.request.res + ' ' + c.request.why) + ')');
   if (c.request) { const l0 = c.loyalty; ok(SIM.answerColonyRequest(c.id, true) === '' && c.loyalty > l0 && !c.request, 'granting a request raises loyalty'); }
   ok(typeof SIM.loyaltyWord(c.loyalty) === 'string', 'loyalty in words: ' + SIM.loyaltyWord(c.loyalty));
+}
+// ---- 48. v0.44: admin test colony ----
+{
+  const SIM = freshSim(); SIM.newGame(73); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const sys = SIM.S.map.systems.find(x => x.id === SIM.S.map.here); if (!sys.planets.some(p => p.biome !== 'gas_giant')) sys.planets[0].biome = 'temperate';
+  const e = SIM.adminColony(); ok(e === '' && SIM.S.colonies.length === 1 && SIM.colonistsOf(SIM.S.colonies[0]).length >= 8, 'the admin button founds a test colony at once: ' + e);
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

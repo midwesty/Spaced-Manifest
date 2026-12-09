@@ -1368,7 +1368,7 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="smute"${AUDIO.settings().muted ? ' checked' : ''} style="width:22px;height:22px"> Mute all sound</label>
    <label class="field"><span>While you're away</span><select id="soff">${D.config.offline.modes.map(x => `<option value="${x.id}"${S.cfg.offlineMode === x.id ? ' selected' : ''}>${x.id[0].toUpperCase() + x.id.slice(1)} — ${esc(x.note)}</option>`).join('')}</select></label></section>
   <section class="card"><details><summary>Admin tools (testing)</summary>
-   <div class="row" style="margin-top:8px"><button class="btn small" data-ad="res">+50 of everything</button><button class="btn small" data-ad="trust">Trust +20</button><button class="btn small" data-ad="day">Skip 1 day</button><button class="btn small" data-ad="week">Skip 7 days</button><button class="btn small" data-ad="wake">Wake CAM's pick instantly</button><button class="btn small" data-ad="build">Finish construction</button><button class="btn small" data-ad="heal">Heal everyone</button></div>
+   <div class="row" style="margin-top:8px"><button class="btn small" data-ad="res">+50 of everything</button><button class="btn small" data-ad="trust">Trust +20</button><button class="btn small" data-ad="day">Skip 1 day</button><button class="btn small" data-ad="colony">Found a test colony here</button><button class="btn small" data-ad="week">Skip 7 days</button><button class="btn small" data-ad="wake">Wake CAM's pick instantly</button><button class="btn small" data-ad="build">Finish construction</button><button class="btn small" data-ad="heal">Heal everyone</button></div>
    ${Object.keys(S.cfg.switches).map(k => `<label class="row" style="min-height:36px"><input type="checkbox" data-sw="${k}"${S.cfg.switches[k] ? ' checked' : ''}> System on: ${k}</label>`).join('')}
    <p class="muted" style="font-size:.8rem">Version ${SIM.VERSION} · seed ${S.seed} · fingerprint ${SIM.fingerprint()}</p></details></section>`;
   $('#msave').onclick = async () => { await save(); toast('Saved.'); };
@@ -1395,6 +1395,7 @@ function viewMenu(m) {
     const a = b.dataset.ad;
     if (a === 'res') for (const k in S.res) S.res[k] = k === 'air' ? 100 : S.res[k] + 50;
     if (a === 'trust') S.trust = Math.min(100, S.trust + 20);
+    if (a === 'colony') { const e = SIM.adminColony(); if (e) return toast(e); renderTop(); renderCam(); return toast('Test colony founded: Space → Colonies.'); }
     if (a === 'day') SIM.advance(SIM.DAY);
     if (a === 'week') SIM.advance(SIM.DAY * 7);
     if (a === 'wake' && S.suggestion) { const id = S.suggestion.id; S.res.food += 3; S.res.medicine += 3; SIM.wake(id); S.people[id].reviveLeft = 0; SIM.advance(SIM.DAY); }
@@ -1480,9 +1481,15 @@ function managersHTML() {
    <div class="mgr"><h4>Personnel officer <label class="row inl"><input type="checkbox" data-mon="personnel"${g.personnel.on ? ' checked' : ''}> on</label></h4><p style="margin:2px 0">${who(po, M.personnel.duty)}</p>
     <label class="field"><span>Policy</span>${pol('personnel', g.personnel.policy)}</label><p class="muted" style="font-size:.8rem;margin:2px 0">${about('personnel', g.personnel.policy)} Better leadership means more changes a day.</p>
     <details><summary>Department priority</summary><ol class="dorder">${g.personnel.order.map((d, i) => `<li><span>${esc((D.departments.find(x => x.id === d) || {}).label || d)}</span><span><button class="btn small" data-mup="${i}" aria-label="Move ${esc(d)} up"${i ? '' : ' disabled'}>▲</button><button class="btn small" data-mdn="${i}" aria-label="Move ${esc(d)} down"${i < g.personnel.order.length - 1 ? '' : ' disabled'}>▼</button></span></li>`).join('')}</ol></details></div>
+    <details${UI.minOpen ? ' open' : ''} id="minbox"><summary>Minimums: always keep at least…</summary>
+     ${Object.entries(g.personnel.mins || {}).map(([d, n]) => `<div class="row" style="gap:6px;align-items:center;margin:3px 0"><span style="flex:1">${n} on ${esc(D.duties.find(x => x.id === d).label.toLowerCase())} <span class="muted" style="font-size:.82rem">(now ${SIM.working().filter(p => p.duty === d).length})</span></span><button class="btn small" data-mindel="${d}" aria-label="Remove this minimum">✕</button></div>`).join('') || '<p class="muted" style="font-size:.85rem;margin:2px 0">No minimums set.</p>'}
+     <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px"><select id="minduty" aria-label="Job">${D.duties.filter(d => d.id !== 'train').map(d => `<option value="${d.id}">${esc(d.label)}</option>`).join('')}</select><input type="number" id="minn" min="1" max="20" value="1" style="width:64px" aria-label="At least"><button class="btn small" id="minadd">Add</button></div>
+     <p class="muted" style="font-size:.8rem;margin:2px 0">The officer fills these first, without emptying another minimum. People you assigned by hand (🔒) stay put.</p></details>
    <div class="mgr"><h4>Cryo officer <label class="row inl"><input type="checkbox" data-mon="cryo"${g.cryo.on ? ' checked' : ''}> on</label></h4><p style="margin:2px 0">${who(co, M.cryo.duty)}</p>
     <label class="field"><span>Policy</span>${pol('cryo', g.cryo.policy)}</label><p class="muted" style="font-size:.8rem;margin:2px 0">${about('cryo', g.cryo.policy)}</p>
     ${g.cryo.policy === 'dept' ? `<label class="field"><span>Department</span><select data-mdept>${D.departments.map(x => `<option value="${x.id}"${g.cryo.dept === x.id ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>` : ''}
+    <label class="row" style="min-height:36px"><input type="checkbox" data-mchk="fillMins"${g.cryo.fillMins !== false ? ' checked' : ''}> Wake people trained for any job below its minimum first</label>
+    <label class="field fsel"><span>Don't wake anyone if food is under this many days</span><input type="number" min="0" max="60" data-mnum="minFoodDays" value="${g.cryo.minFoodDays || 0}"></label>
     <div class="row" style="flex-wrap:wrap;gap:6px"><label class="field fsel"><span>Keep bunks free</span><input type="number" min="0" max="20" data-mnum="keepBunks" value="${g.cryo.keepBunks}"></label><label class="field fsel"><span>Stop below food</span><input type="number" min="0" max="500" data-mnum="minFood" value="${g.cryo.minFood}"></label><label class="field fsel"><span>Stop below medicine</span><input type="number" min="0" max="200" data-mnum="minMedicine" value="${g.cryo.minMedicine}"></label></div></div>
    ${g.log.length ? `<details><summary>Recent changes (${g.log.length})</summary><ul class="plain">${g.log.slice(0, 10).map(e => `<li style="font-size:.85rem">${linkNames(esc(e.text))}</li>`).join('')}</ul></details>` : ''}
    ${!po ? `<p class="muted" style="font-size:.8rem;margin:4px 0 0">With no personnel officer, people without a job sometimes volunteer for one they're trained for${S.cfg.switches.volunteer === false ? ' (switched off)' : ''}.</p>` : ''}</details>`;
@@ -1495,6 +1502,10 @@ function wireManagers(m) {
   m.querySelectorAll('[data-mpol]').forEach(x => x.onchange = () => { SIM.setManager(x.dataset.mpol, { policy: x.value }); re(); });
   const dd = m.querySelector('[data-mdept]'); if (dd) dd.onchange = () => SIM.setManager('cryo', { dept: dd.value });
   m.querySelectorAll('[data-mnum]').forEach(x => x.onchange = () => SIM.setManager('cryo', { [x.dataset.mnum]: Math.max(0, +x.value || 0) }));
+  m.querySelectorAll('[data-mchk]').forEach(x => x.onchange = () => SIM.setManager('cryo', { [x.dataset.mchk]: x.checked }));
+  const mb = m.querySelector('#minbox'); if (mb) mb.ontoggle = () => { UI.minOpen = mb.open; };
+  const ma = m.querySelector('#minadd'); if (ma) ma.onclick = () => { const e = SIM.setMinimum($('#minduty').value, +$('#minn').value); if (e) return toast(e); UI.minOpen = true; re(); };
+  m.querySelectorAll('[data-mindel]').forEach(x => x.onclick = () => { SIM.setMinimum(x.dataset.mindel, 0); UI.minOpen = true; re(); });
   const mv = (i, j) => { const o = g.personnel.order.slice(); [o[i], o[j]] = [o[j], o[i]]; SIM.setManager('personnel', { order: o }); re(); };
   m.querySelectorAll('[data-mup]').forEach(x => x.onclick = () => mv(+x.dataset.mup, +x.dataset.mup - 1));
   m.querySelectorAll('[data-mdn]').forEach(x => x.onclick = () => mv(+x.dataset.mdn, +x.dataset.mdn + 1));

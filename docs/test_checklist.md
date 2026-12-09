@@ -151,6 +151,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap names in the log, debriefs, reports and CAM's bar.
 - [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
 
+## Manager orders, test colony, rescues (v0.44)
+- [ ] Crew → Staffing → Managers → Minimums: "at least 2 on cooking". Watch the personnel officer fill it first.
+- [ ] Cryo officer: the "wake for minimums" box and "don't wake if food under N days".
+- [ ] Menu → admin → "Found a test colony here", then Space → Colonies.
+- [ ] Wait for "raiders attacking a ship" (or force events with time): fire first, hail them, or stay out.
+
 ## Colonies, part 2 (v0.43)
 - [ ] Colony page → Look: the town in 3D; colonists walk the paths. Build/Path switch to the flat map.
 - [ ] Appoint a governor. Advise: wait for a proposal (Space "!"), approve one, decline one.

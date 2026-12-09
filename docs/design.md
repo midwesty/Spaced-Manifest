@@ -100,7 +100,7 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - Damage lands on the rooms nearest the side that's hit. Armor and shields soften it. Shields are one pool you can spread or angle to one side. A room knocked to 0 is a breach: it vents and seals itself off; crew inside can rarely be lost to space.
 - Armor by side (v0.37): general hull armor covers all sides; plates count extra on their own side. The Exposure overlay shows outer rooms. Repair crews go to the worst damage first. Empty decks and hull sections act as a buffer.
 - Ship combat (v0.38): win and the raider is disabled: let it go, take cargo, or board it (a mission; captain can lead). Boarded ships are stripped or kept. Prisoners: ransom, send home, bounty, parole, release, or join if they ask. No slavery for the player.
-- We fire first only to stop crimes we witness or to save people. Roadmap: more aggressive choices for players who want to play both sides (likely costing CAM's trust).
+- We fire first only to stop crimes we witness or to save people (built v0.44: raiders attacking someone else). Roadmap: more aggressive choices for players who want to play both sides (likely costing CAM's trust).
 
 ## The council (decided Dec 2026; built v0.39)
 - Appointed for now (elections later, as a law). Councillors keep their regular jobs; the council is an extra duty. Five department seats; colonies get seats later.
@@ -119,7 +119,7 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 ## Roadmap notes (Dec 2026)
 - Visual events: hazards and fights shown in every view (meteors and shield flares on the exterior and decks, ships and weapon fire in the system view), a bridge port view, later first person. To scope.
 - The Daily Gale (built v0.41): a morning paper from yesterday's log. Later: classified ads (crew requests), letters to the editor, council quotes, colony news.
-- Manager orders: personnel minimums per job, a don't-touch list, waking orders for the cryo officer.
+- Manager orders (built v0.44): personnel minimums per job, 🔒 as the leave-alone list, cryo waking orders (fill minimums, food-days limit).
 - Animals: our own breeds (v0.40); breeds as trade goods; draft breeds that help with work.
 
 ## Roadmap

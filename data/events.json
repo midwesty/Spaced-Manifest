@@ -425,6 +425,63 @@
       ],
       "good": "The raiders are gone.",
       "after": "The raiders are gone."
+    },
+    {
+      "id": "attack_witnessed",
+      "label": "Raiders attacking a ship",
+      "icon": "⚠",
+      "shape": "✚",
+      "where": "any",
+      "weight": 1,
+      "victims": true,
+      "warn": "Sensors: raiders are attacking a {victim} ship. They haven’t seen us yet.{face}",
+      "base": {
+        "hits": [
+          1,
+          3
+        ],
+        "fight": true,
+        "theft": {
+          "food": 15,
+          "metals": 10
+        }
+      },
+      "steps": [
+        {
+          "id": "act",
+          "label": "What do we do?",
+          "default": "warn",
+          "options": [
+            {
+              "id": "intervene",
+              "label": "Fire first: stop them",
+              "note": "We open fire to save the people on that ship. Win, and we rescue them and the raiders' ship is ours to deal with. Lose, and they turn on us.",
+              "intervene": true
+            },
+            {
+              "id": "warn",
+              "label": "Hail them: back off",
+              "note": "A show of strength. They may leave if our guns look serious; if not, the people on that ship are on their own.",
+              "warnOff": true
+            },
+            {
+              "id": "stay_out",
+              "label": "Stay out of it",
+              "note": "Not our fight. The crew will know we watched.",
+              "mood": -3,
+              "trust": -2
+            }
+          ]
+        },
+        {
+          "id": "shields",
+          "label": "Shields",
+          "default": "spread",
+          "shields": true
+        }
+      ],
+      "good": "The attack is over.",
+      "after": "The attack is over."
     }
   ],
   "combat": {

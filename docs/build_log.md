@@ -16,6 +16,13 @@
 
 
 
+## v0.44.0 — manager orders, a test colony, firing first to save people (Dec 8, 2026)
+- **Personnel officer → Minimums** (Crew → Staffing → Managers): "always keep at least N on this job". The officer fills these first and never empties another minimum to do it. People you assigned by hand (🔒) stay put; the 🔒 button on anyone's file is the "leave them alone" list.
+- **Cryo officer → waking orders:** wake people trained for any job below its minimum first (on by default), and don't wake anyone if food is under a set number of days.
+- **Admin → "Found a test colony here":** skips the checks and founds a colony on the first solid world in this system with ten sleepers, so colonies can be tested without playing up to one.
+- **New encounter: raiders attacking someone else.** Sensors spot raiders attacking another people's ship (or settlers). Choices: *fire first* to stop them (win: their people are grateful, the crew is proud, the raiders' ship becomes a prize, survivors may join; lose: the raiders turn on us), *hail them to back off* (works if our guns look serious), or *stay out of it* (it costs trust and the crew's peace of mind). This is our rule: we fire first only to stop a crime or save people.
+- Tests: section 30 (minimums, the food-days limit), section 40 (the new encounter), section 48 (test colony).
+
 ## v0.43.0 — colonies, part 2: governors, control, the 3D town (Dec 8, 2026)
 - **Governor:** appoint any colonist on the colony page. Better leadership means they think things over more often.
 - **How much you run it:** *You build* (you decide everything; the governor fills jobs), *Advise* (the governor proposes the next building with a reason, and you approve or say not now), *Self-run* (the governor builds what's needed, growing the claim when it runs out of room). Appointing a governor moves a colony to Advise unless you've chosen otherwise.
