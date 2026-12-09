@@ -14,6 +14,11 @@
       "match": "born|died|lost to space|funeral|buried|passed|expecting|married|engaged|wedding|turned \\d+ today"
     },
     {
+      "id": "business",
+      "title": "Business and credits",
+      "match": "opened .* in the|closed its doors|took over|took on .* to help|Prices are up|credits"
+    },
+    {
       "id": "hazards",
       "title": "Hazards",
       "match": "Sensors|meteor|flare|ion cloud|distress|wreck|raider|breach|salvage team|rescue|Repair crews"
@@ -46,6 +51,7 @@
     "council",
     "away",
     "order",
+    "business",
     "ship"
   ],
   "quiet": [

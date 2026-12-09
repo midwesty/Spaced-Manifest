@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.55.0';
+const VERSION = '0.56.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -21,7 +21,7 @@ const r1 = v => Math.round(v * 10) / 10;
 
 function setData(d) {
   D = d;
-  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.st = d.stations || null; D.feed = d.missionFeed || null; D.ev = d.events || null; D.cn = d.council || null; D.paper = d.paper || null; D.col = d.colonies || null; if (D.col) { D.cbld = idx(D.col.buildings); D.cjob = idx(D.col.jobs); D.ctplt = idx(D.col.templates); } if (D.st) { D.st._of = {}; for (const r in D.st.stations) for (const k of [D.st.stations[r].crew].concat(D.st.stations[r].specialists)) D.st._of[k] = r; } D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
+  D.mods = d.ship.modules; D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.st = d.stations || null; D.feed = d.missionFeed || null; D.ev = d.events || null; D.cn = d.council || null; D.eco = d.economy || null; D.paper = d.paper || null; D.col = d.colonies || null; if (D.col) { D.cbld = idx(D.col.buildings); D.cjob = idx(D.col.jobs); D.ctplt = idx(D.col.templates); } if (D.st) { D.st._of = {}; for (const r in D.st.stations) for (const k of [D.st.stations[r].crew].concat(D.st.stations[r].specialists)) D.st._of[k] = r; } D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
   D.through = {};
   for (const t in d.hullParts.throughHull) { if (t[0] === '_') continue; const th = d.hullParts.throughHull[t]; D.through[t] = th; D.part[th.id] = { id: th.id, label: th.label, shape: th.shape, faces: [], cost: {}, mass: 0, drag: 1, power: 0, stats: {}, note: 'Part of the ' + D.room[t].label + '. It moves with the room.', through: t }; }
   D.craft = d.craft; D.ccls = idx(d.craft.classes); D.cmod = idx(d.craft.modules); D.ctpl = idx(d.craft.templates);
@@ -44,7 +44,7 @@ function newGame(seed) {
     power: { gen: 0, use: 0, short: false }, battery: 0, batteryCap: 0,
     trust: D.config.aiTrust.start, rooms: [], uid: 1, people: {}, order: [], captain: null, heir: null, acting: null,
     missions: [], log: [], stats: { woke: 0, deaths: 0, missions: 0, built: 0 }, over: false,
-    flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true, life: true, volunteer: true, crime: true, events: true, council: true, colonies: true, sandbox: false } },
+    flags: {}, cfg: { offlineMode: 'steward', switches: { podDecay: true, breakdowns: true, needs: true, heat: true, life: true, volunteer: true, crime: true, events: true, council: true, colonies: true, economy: true, sandbox: false } },
     suggestion: null, lastReal: 0,
   };
   S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; S.map = genCluster(); S.fauna = {}; S.studyFocus = null; S.peoples = genPeoples(); S.encounter = null; S.trophies = []; S.genes = {}; S.cloneJobs = []; S.herds = []; S.vault = Object.fromEntries(D.hb.earth.map(e => [e.id, e.vault])); UNDO.length = 0;
@@ -1500,11 +1500,117 @@ const repWord = () => { const r = rep(); return (r.kind > 25 ? 'kind' : r.kind <
 function grudgeOf(p) { let g = null; for (const id in p.rel || {}) { const q = P(id); if (q && q.state === 'active' && p.rel[id].a < -30 && (!g || p.rel[id].a < g.a)) g = { q, a: p.rel[id].a }; } return g; }
 function inBrig(p) { return p.brigUntil && p.brigUntil > S.t; }
 function security() { return out0('security_patrol') + out0('guard_brig'); }
+/* ---------- Gale credits (v0.56): wages, spending, debt, prices, and crew businesses (from Humanaquarium, ship-shaped) ---------- */
+const ECO = () => (D.eco && D.eco.on && S.cfg.switches.economy !== false ? D.eco : null);
+function econ() { const E = D.eco; if (!S.econ) S.econ = { treasury: E ? E.start.treasury : 0, printed: 0, price: 1, priceWeek: [1], biz: [], hist: [], nextBiz: 1, paid: 0, taxed: 0 }; return S.econ; }
+function wallet(p) { if (p.cr == null) { const E = D.eco; p.cr = E ? E.start.wallet[0] + hstr(p.id + 'cr') % (E.start.wallet[1] - E.start.wallet[0]) : 0; } return p.cr; }
+function moneySense(p) { return Math.round((100 - tr(p, 'impulse')) * 0.6 + (100 - tr(p, 'vice')) * 0.25 + tr(p, 'drive') * 0.15); }
+function moneyHabit(p) { const m = moneySense(p); return m > 70 ? 'Careful with credits' : m > 55 ? 'Sensible with credits' : m > 40 ? 'Spends a bit freely' : m > 28 ? 'Lives day to day' : 'Credits burn a hole in their pocket'; }
+function wagePolicy() { const f = councilFx().find(x => x.wagePolicy); return f ? f.wagePolicy : 'equal'; }
+function taxRate() { const f = councilFx().find(x => x.taxRate != null); return f ? f.taxRate : 0.1; }
+function isHead(p) { return !!(councilSeatOf(p.id) || p.isCaptain || (S.council && Object.values(S.council.seats || {}).includes(p.id))); }
+function wageOf(p) {
+  const E = ECO(); if (!E || !['active'].includes(p.state) || inBrig(p) || (FM() && ageOf(p) < 16)) return 0; const W = E.wages, pol = wagePolicy();
+  if (!p.duty) return W.stipend; if (p.duty === 'train') return W.trainee;
+  if (pol === 'skill') { const sk = D.duty[p.duty] && D.duty[p.duty].skill; return Math.round(W.skillBase + W.skillPer * (sk ? effSkill(p, sk) : 1)); }
+  if (pol === 'rank') return Math.round(W.rankBase * (isHead(p) ? W.rankMul : 1));
+  return W.equal;
+}
+const credFmt = v => (v < 0 ? '−' : '') + '₲' + Math.abs(Math.round(v));
+function bizKind(id) { return ECO() && ECO().business.kinds.find(k => k.id === id); }
+function bizSkill(p, k) { return D.skill[k.skill] ? effSkill(p, k.skill) * 20 : tr(p, k.skill); }
+function openBizIn(room) { return econ().biz.filter(b => b.open && b.room === room.uid); }
+function bizSlots(room) { const E = ECO(); return E ? (E.business.slotsPerRoom[room.type] || 0) : 0; }
+function bizName(k, p) { const n = k.names[hstr(p.id + k.id) % k.names.length]; return n.replace('{last}', p.name.last).replace('{first}', p.name.first); }
+function canOpenBiz(pid, kindId, roomUid) {
+  const E = ECO(); if (!E) return 'The economy is switched off.'; const p = P(pid), k = bizKind(kindId), r = S.rooms.find(q => q.uid === roomUid);
+  if (!p || p.state !== 'active') return 'They need to be on their feet.'; if (FM() && ageOf(p) < 18) return 'Only adults run businesses.';
+  if (!k) return 'Pick a kind of business.'; if (!r || !r.built) return 'Pick a room.'; if (!k.rooms.includes(r.type)) return k.label + ' can’t go in a ' + D.room[r.type].label.toLowerCase() + '.';
+  if (openBizIn(r).length >= bizSlots(r)) return 'No free stall space in that room.';
+  if (econ().biz.some(b => b.open && b.owner === pid)) return 'They already run a business.';
+  const cost = Math.round(E.business.startCost * econ().price); if (wallet(p) < cost) return 'They need ' + credFmt(cost) + ' to start (they have ' + credFmt(wallet(p)) + ').';
+  return '';
+}
+function openBiz(pid, kindId, roomUid, quiet) {
+  const why = canOpenBiz(pid, kindId, roomUid); if (why) return why; const E = ECO(), G = econ(), p = P(pid), k = bizKind(kindId), r = S.rooms.find(q => q.uid === roomUid);
+  const cost = Math.round(E.business.startCost * G.price); p.cr -= cost;
+  const b = { id: G.nextBiz++, kind: k.id, name: bizName(k, p), owner: pid, room: r.uid, cash: cost, open: true, since: Math.floor(S.t / DAY), luck: 0.85 + rand() * 0.3, fail: 0, today: 0, life: 0, lifeRev: 0, helpers: [], best: 0, days: 0 };
+  G.biz.push(b); plog(p, 'Opened ' + b.name + '.'); moodlet(p, 'Opened a business', 8, 3);
+  log(E.business.lines.open.replace('{name}', fullName(p)).replace('{biz}', b.name).replace('{room}', D.room[r.type].label.toLowerCase()), 'good'); return '';
+}
+function closeBiz(id, how) {
+  const E = ECO(), G = econ(), b = G.biz.find(x => x.id === id); if (!b || !b.open) return 'Not open.'; const p = P(b.owner), L = E.business.lines;
+  if (how === 'nationalize') { b.owner = 'ship'; b.ship = true; if (p) { moodlet(p, 'The ship took my business', -12, 10); plog(p, 'Lost ' + b.name + ' to the ship.'); } S.trust = clamp(S.trust - 1, 0, 100); log(L.nationalize.replace('{biz}', b.name).replace('{name}', p ? fullName(p) : 'The owner'), 'alert'); return ''; }
+  b.open = false; b.closed = Math.floor(S.t / DAY); if (p && b.cash > 0) p.cr += b.cash; b.cash = 0;
+  if (how === 'order') { if (p) moodlet(p, 'The captain closed my business', -8, 7); log(L.shut.replace('{biz}', b.name), 'alert'); }
+  else { if (p) { moodlet(p, 'My business failed', -10, 7); plog(p, b.name + ' closed.'); } log(L.close.replace('{biz}', b.name).replace('{name}', p ? fullName(p) : 'The owner').replace('{days}', b.days), 'bad'); }
+  return '';
+}
+function econDay() {
+  const E = ECO(); if (!E) return; const G = econ(), B = E.business, today = Math.floor(S.t / DAY), aw = working().filter(p => p.state === 'active');
+  let paid = 0, printed = 0, taxed = 0;
+  // wages
+  for (const p of aw) { wallet(p); const w = wageOf(p); if (!w) continue; let get = w; if (p.cr < 0) { const rep = Math.min(-p.cr, w * E.wages.debtRepay); p.cr += rep; get -= rep; G.treasury += rep; } p.cr += get; paid += w; G.treasury -= w; }
+  if (G.treasury < 0) { printed = -G.treasury; G.printed += printed; G.treasury = 0; }
+  // spending: treats, hobbies, gifts — at crew businesses where there are any, the ship's galley and lounge otherwise
+  const open = G.biz.filter(b => b.open); for (const b of open) { b.today = 0; b.rev = 0; }
+  const supply = (k, n) => { for (const r in k.supplies || {}) S.res[r] = Math.max(0, (S.res[r] || 0) - k.supplies[r] * n); };
+  for (const p of aw) {
+    if (FM() && ageOf(p) < 14) continue; const ref = E.wages.equal * G.price, buys = (rand() < E.spend.chance ? 1 : 0) + (rand() < E.spend.second ? 1 : 0) + (p.cr > ref * 5 ? 1 : 0) + (p.cr > ref * 12 ? 1 : 0);   // the better off spend more
+    for (let i = 0; i < buys; i++) {
+      const cats = E.spend.categories.map(c => [c, tr(p, c.trait) + 10]); let t = rand() * cats.reduce((a, c) => a + c[1], 0), C = cats[0][0]; for (const [c, w] of cats) { t -= w; if (t <= 0) { C = c; break; } }
+      const price = Math.round(C.price * G.price), room = p.cr - price, floor = moneySense(p) > 55 ? price * 2 : moneySense(p) > 35 ? 0 : -E.debt.limit;
+      if (room < floor) continue;
+      const shops = open.filter(b => bizKind(b.kind).cat === C.id);   // no crew business for it? the ship's stores sell it, and the credits go back to the treasury
+      p.cr -= price;
+      if (shops.length) { const w = shops.map(b => (0.5 + bizSkill(P(b.owner) || p, bizKind(b.kind)) / 100) * b.luck * (p.rel && p.rel[b.owner] && p.rel[b.owner].a > 20 ? 1.4 : 1)); let u = rand() * w.reduce((a, x) => a + x, 0), pick = shops[0]; for (let j = 0; j < shops.length; j++) { u -= w[j]; if (u <= 0) { pick = shops[j]; break; } }
+        pick.today++; pick.rev += price; const tx = Math.round(price * taxRate()); pick.cash += price - tx; G.treasury += tx; taxed += tx; const k = bizKind(pick.kind); supply(k, 1); pick.cash -= k.supplyCost; G.treasury += k.supplyCost; }
+      else if (C.gift) { const fr = Object.entries(p.rel || {}).filter(([id, r]) => P(id) && P(id).state === 'active' && r.a > 30).sort((a, b) => b[1].a - a[1].a)[0]; if (!fr) { p.cr += price; continue; } const q = P(fr[0]); G.treasury += price; relOf(q, p).a = Math.min(100, relOf(q, p).a + 3); relOf(p, q).a = Math.min(100, relOf(p, q).a + 1); moodlet(q, 'Got a gift from ' + p.name.first, 3, 2, p.id); }
+      else G.treasury += price;
+      moodlet(p, 'Bought ' + C.label, C.mood, 1); if (C.xp && D.duty[p.duty]) gainXp(p, D.duty[p.duty].skill, C.xp);
+    }
+    if (p.cr < 0) moodlet(p, 'In debt', E.debt.mood, 1); else p.moodlets = (p.moodlets || []).filter(m => m.text !== 'In debt');
+  }
+  // businesses: pay helpers, owners take a draw, losers close, the busy hire
+  for (const b of open) {
+    const k = bizKind(b.kind), own = P(b.owner); b.days++; b.life += b.today; b.lifeRev += b.rev; if (b.rev > b.best) { b.best = b.rev; b.bestDay = today; }
+    b.hist = (b.hist || []).concat([b.rev]).slice(-30);
+    b.helpers = b.helpers.filter(id => P(id) && P(id).state === 'active'); for (const id of b.helpers) { b.cash -= B.helperWage; P(id).cr = wallet(P(id)) + B.helperWage; }
+    if (b.ship) { if (b.cash > 0) { G.treasury += b.cash; b.cash = 0; } continue; }
+    if (!own || own.state === 'dead' || own.state === 'departed') { closeBiz(b.id, 'fail'); continue; }
+    if (b.cash > B.drawAbove) { const d = Math.round((b.cash - B.drawAbove) * B.drawShare); b.cash -= d; own.cr = wallet(own) + d; }
+    b.fail = b.cash < 0 ? b.fail + 1 : 0; if (b.fail >= B.failDays) { closeBiz(b.id, 'fail'); continue; }
+    if (b.today >= B.helperAt && b.helpers.length < 2) { const h = aw.filter(q => q.id !== b.owner && wallet(q) < 60 && !G.biz.some(z => z.open && z.helpers.includes(q.id)) && !(FM() && ageOf(q) < 16)).sort((x, y) => wallet(x) - wallet(y))[0];
+      if (h) { b.helpers.push(h.id); log(B.lines.hire.replace('{biz}', b.name).replace('{name}', fullName(h)), 'info'); } }
+  }
+  // new ventures: ambitious people with savings and a free stall
+  if (rand() < B.openChance) {
+    const rooms = S.rooms.filter(r => r.built && bizSlots(r) > openBizIn(r).length && isLinked(r));
+    const who = aw.filter(p => tr(p, 'ambition') >= B.minAmbition && wallet(p) >= B.minSavings * G.price && !G.biz.some(b => b.open && b.owner === p.id) && !p.isCaptain && !(FM() && ageOf(p) < 18));
+    if (rooms.length && who.length) { const p = who.sort((a, b) => tr(b, 'ambition') + wallet(b) / 10 - tr(a, 'ambition') - wallet(a) / 10)[0];
+      const opts = []; for (const k of B.kinds) for (const r of rooms) if (k.rooms.includes(r.type)) opts.push([k, r, bizSkill(p, k) + 20 - open.filter(b => b.kind === k.id).length * 25]);
+      opts.sort((a, b) => b[2] - a[2]); if (opts.length) openBiz(p.id, opts[0][0].id, opts[0][1].uid); }
+  }
+  // prices: printing to make payroll pushes them up; they settle back slowly
+  const H30 = (G.hist || []).slice(-29), pr30 = H30.reduce((a, h) => a + h.printed, 0) + printed, pd30 = H30.reduce((a, h) => a + h.paid, 0) + paid;
+  const target = 1 + E.prices.printInflation * pr30 / Math.max(1, pd30); G.price = Math.round(Math.max(1, G.price + (target - G.price) * (target > G.price ? 0.25 : E.prices.settleBack * 25)) * 1000) / 1000;   // printing to cover payroll pushes prices up; they settle back slowly
+  G.priceWeek = (G.priceWeek || []).concat([G.price]).slice(-7);
+  if (G.price > G.priceWeek[0] * (1 + E.prices.upAlarm) && !(G.alarmDay > today - 7)) { G.alarmDay = today; log(B.lines.inflation, 'alert'); for (const p of aw) moodlet(p, 'Prices are up', -3, 3); }
+  G.paid = paid; G.taxed = taxed; G.printedToday = printed;
+  G.hist = (G.hist || []).concat([{ day: today, treasury: Math.round(G.treasury), paid, taxed, printed: Math.round(printed), price: G.price, biz: G.biz.filter(b => b.open).length }]).slice(-30);
+}
+function econReport() {
+  const G = econ(), live = S.order.map(P).filter(p => p && p.state !== 'dead' && p.cr != null);
+  const total = live.reduce((a, p) => a + p.cr, 0), debt = live.filter(p => p.cr < 0);
+  return { treasury: G.treasury, price: G.price, printed: G.printed, paid: G.paid || 0, taxed: G.taxed || 0, inCirc: Math.round(total), debtors: debt.length, debt: Math.round(debt.reduce((a, p) => a - p.cr, 0)), biz: G.biz, hist: G.hist || [], policy: wagePolicy(), tax: taxRate(),
+    richest: live.slice().sort((a, b) => b.cr - a.cr).slice(0, 5).map(p => p.id), poorest: live.slice().sort((a, b) => a.cr - b.cr).slice(0, 5).map(p => p.id) };
+}
+function bizOf(pid) { return S.econ ? S.econ.biz.find(b => b.open && (b.owner === pid || b.helpers.includes(pid))) : null; }
 function crimeDay() {
   const C = CR(); if (!C || !LIFEON() || S.cfg.switches.crime === false) return; const day = Math.floor(S.t / DAY);
   for (const p of working()) {
     if (p.isCaptain || inBrig(p) || (FM() && ageOf(p) < C.minAge) || day - (p.lastCrime || -99) < C.cooldownDays) continue;
-    const g = grudgeOf(p), pr = (45 - p.morale) * 0.4 + (tr(p, 'impulse') - 50) / 5 + (tr(p, 'vice') - 50) / 8 + (50 - tr(p, 'kindness')) / 5 + (g ? -g.a / 6 : 0) + (p.latrinesUntil > S.t ? -10 : 0) - security() * 3 - (rep().kind < -25 ? 6 : 0);
+    const g = grudgeOf(p), pr = (ECO() && p.cr < 0 ? Math.min(ECO().crime.debtCap, -p.cr * ECO().crime.debtPressure) : 0) + (45 - p.morale) * 0.4 + (tr(p, 'impulse') - 50) / 5 + (tr(p, 'vice') - 50) / 8 + (50 - tr(p, 'kindness')) / 5 + (g ? -g.a / 6 : 0) + (p.latrinesUntil > S.t ? -10 : 0) - security() * 3 - (rep().kind < -25 ? 6 : 0);
     if (pr < -15 || rand() > Math.min(C.cap, C.base * Math.exp(pr / C.scale)) * cMul('crimeMul')) continue;
     const opts = C.kinds.map(k => ({ k, w: k.w === 'grudge' ? (g ? 3 : 0) : k.w === 'temper' ? (g && tr(p, 'impulse') > 60 ? 2 : 0) : k.w === 'vice' ? tr(p, 'vice') / 30 : 1 })).filter(o => o.w > 0);
     const tot = opts.reduce((a, o) => a + o.w, 0); let r = rand() * tot, K = opts[0].k; for (const o of opts) { r -= o.w; if (r <= 0) { K = o.k; break; } }
@@ -2340,7 +2446,7 @@ function flows() {
   return { F, sum, pf };
 }
 function day() {
-  SSC = null; printPaper(); dnaDay(); mishapDay(); planDay();
+  SSC = null; printPaper(); dnaDay(); mishapDay(); planDay(); econDay();
   const sw = S.cfg.switches, aw = awake(), work = working(), n = aw.length;
   const offline = !!S.offlineRun;
   const out = id => shiftOutput(id);
@@ -3305,7 +3411,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

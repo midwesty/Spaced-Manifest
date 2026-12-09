@@ -234,6 +234,13 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Ship → Overlay → Exposure: outer rooms are amber or red and say which sides; inner rooms are green.
 - [ ] After a meteor shower, with someone on Repair rounds, the worst room mends first; a breached room logs when it's back.
 
+## Gale credits (v0.56)
+- [ ] Crew → Credits after a few days: the treasury, prices and payroll make sense.
+- [ ] Open a few files: credits, wage, money habit, and business if they have one.
+- [ ] Back someone's business; watch its customers over a few days. Then try taking one over and closing one.
+- [ ] Council: change Wages to "Pay by skill" and see wages change. Set tax to high and see whether businesses struggle.
+- [ ] Is it fun or fiddly? How should credits matter more (buying favors, bribes, rewards for crew)?
+
 ## Production (v0.55)
 - [ ] Log → Production after a few days: marks, numbers and trends make sense.
 - [ ] Tap Food, then a source: the record sheet opens.

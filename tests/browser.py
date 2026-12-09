@@ -410,6 +410,9 @@ def steps(pg, name):
         if a and b and len(a) == len(b) and any(abs(p['x'] - q['x']) + abs(p['z'] - q['z']) > 0.01 for p, q in zip(a, b)): errors.append(f'{name}: people kept walking while paused')
         pg.evaluate("UI_DEBUG.paused = false"); pg.wait_for_timeout(2500)
         if not all(w['ok'] for w in pg.evaluate("UI_DEBUG.deck.debugWalkers()")): errors.append(f'{name}: someone is routed through a wall')
+    # v0.56: credits
+    pg.click('[data-tab="crew"]'); pg.click('[data-csub="economy"]'); pg.wait_for_selector('#ecouncil')
+    pg.locator('#main').screenshot(path=f'{SHOTS}/{name}_10_credits.png')
     # v0.55: production page
     pg.click('[data-tab="log"]'); pg.click('[data-lseg="prod"]'); pg.wait_for_timeout(150)
     if pg.locator('[data-pres]').count() == 9:

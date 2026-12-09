@@ -16,6 +16,29 @@
 
 
 
+## v0.56.0 — Gale credits and crew businesses (Dec 9, 2026)
+- **Gale credits (₲)** are the ship's money, ported from Humanaquarium's money, jobs and businesses and made ship-shaped.
+- **Wages:** everyone on their feet is paid daily from the ship's treasury. Trainees get less, and anyone without a duty gets a small stipend.
+- **Two new council laws:**
+  - **Wages:** equal pay, pay by skill, or pay by rank (department heads and councillors earn more).
+  - **Business tax:** none, 10% or 25%.
+- **Spending:** each day people may buy a treat, a drink, a new look, hobby supplies, a game night or lessons (which give skill practice), or a gift for someone they like (which helps the friendship). What they buy depends on their personality and how much they have, and the better-off spend more. Purchases lift their mood. With no crew business selling something, the ship's stores sell it and the credits go back to the treasury.
+- **Habits and debt:** each file shows the person's money habit, from "Careful with credits" to "Credits burn a hole in their pocket". Impulsive people can go into debt down to −₲60. Debt hurts their mood, is repaid from wages, and pushes them toward crime.
+- **Prices:** if the treasury runs dry, the ship prints credits to make payroll and prices rise. You get a ship-wide "Prices are up" alert and a mood hit. Prices settle back slowly.
+- **Crew businesses:** ambitious crew with savings open them in public rooms: snack stall, bar, tailor, barber and stylist, crafts and art supplies, game room, or tutoring.
+  - **Where:** the commons, swap meet, lounge, galley, quartermaster, workshop, their own quarters and more. Each room has a set number of stalls.
+  - **How they run:** they compete for customers (friends of the owner shop there more), pay tax, and use a little of the ship's stores. They hire helpers when busy, and the owner takes the profit.
+  - **Failing:** three days in the red and they close.
+- **Crew → Credits:** shows the treasury, money in crew pockets, debt, prices with trends, yesterday's payroll, tax and printing, and the two laws.
+  - It also lists every business with its customers, cash, sales, helpers and trend.
+  - You can **take a business over for the ship** (the owner is unhappy and trust drops) or **close it**.
+  - **Back someone's business:** they pay from their own savings.
+  - A who-has-the-most and the-least list rounds it off.
+- **Rooms:** room sheets list their businesses and free stalls.
+- **The paper** gets a "Business and credits" section.
+- Switch: `economy` (Menu → admin switches).
+- **Later:** colony currencies and exchange rates, and money from peoples.
+
 ## v0.55.0 — production page (Dec 9, 2026)
 - **Log → Production:** every resource (food, water, air, power, fuel, research, parts, metals, organics), showing today's made, used and net, the 7-day average with a trend arrow, a 14-day sparkline, and a status mark (✓ fine, ▼ shrinking with days left, ! trouble).
 - **Tap a resource** for every source that makes or uses it, with today, the week, and a "stopped" flag when a source has gone quiet. Missions, trades, building and events show as their own "Other" line.

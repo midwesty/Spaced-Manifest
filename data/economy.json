@@ -1,0 +1,308 @@
+{
+  "_note": "v0.56: Gale credits, wages, spending, crew businesses. From Humanaquarium's money, jobs and businesses, made ship-shaped. Other currencies (colonies, peoples) and exchange rates come later.",
+  "on": true,
+  "currency": {
+    "id": "gale",
+    "name": "Gale credit",
+    "plural": "Gale credits",
+    "short": "credits",
+    "symbol": "₲"
+  },
+  "start": {
+    "treasury": 6000,
+    "wallet": [
+      20,
+      80
+    ]
+  },
+  "wages": {
+    "about": "Paid each day to everyone on their feet. The council's Wages law picks the rule.",
+    "equal": 20,
+    "skillBase": 12,
+    "skillPer": 4,
+    "rankBase": 18,
+    "rankMul": 1.6,
+    "trainee": 10,
+    "stipend": 8,
+    "debtRepay": 0.4
+  },
+  "prices": {
+    "about": "Printing credits to cover a short treasury raises prices for everyone.",
+    "printInflation": 0.6,
+    "settleBack": 0.004,
+    "upAlarm": 0.1
+  },
+  "debt": {
+    "limit": 60,
+    "mood": -3
+  },
+  "spend": {
+    "about": "Each day people may treat themselves, buy for a hobby, or give a gift, depending on their wallet and habits.",
+    "chance": 0.55,
+    "second": 0.25,
+    "categories": [
+      {
+        "id": "food",
+        "label": "a treat",
+        "price": 6,
+        "trait": "impulse",
+        "mood": 2,
+        "ship": true,
+        "shipRooms": [
+          "galley",
+          "mess_hall"
+        ]
+      },
+      {
+        "id": "drink",
+        "label": "a drink",
+        "price": 7,
+        "trait": "vice",
+        "mood": 3,
+        "ship": true,
+        "shipRooms": [
+          "lounge",
+          "commons"
+        ]
+      },
+      {
+        "id": "style",
+        "label": "a new look",
+        "price": 14,
+        "trait": "romance",
+        "mood": 4
+      },
+      {
+        "id": "hobby",
+        "label": "hobby supplies",
+        "price": 10,
+        "trait": "creativity",
+        "mood": 3
+      },
+      {
+        "id": "fun",
+        "label": "a game night",
+        "price": 8,
+        "trait": "social",
+        "mood": 3
+      },
+      {
+        "id": "learn",
+        "label": "lessons",
+        "price": 12,
+        "trait": "ambition",
+        "mood": 2,
+        "xp": 2
+      },
+      {
+        "id": "gift",
+        "label": "a gift",
+        "price": 9,
+        "trait": "kindness",
+        "mood": 2,
+        "gift": true
+      }
+    ]
+  },
+  "business": {
+    "about": "Crew open side businesses in public rooms and run them off-shift. Profits go to the owner; losses can close them.",
+    "openChance": 0.15,
+    "minSavings": 150,
+    "minAmbition": 55,
+    "startCost": 120,
+    "slotsPerRoom": {
+      "commons": 3,
+      "swap_meet": 4,
+      "lounge": 2,
+      "observation": 2,
+      "mess_hall": 2,
+      "galley": 1,
+      "rec_deck": 2,
+      "studio": 2,
+      "grooming": 2,
+      "laundry": 1,
+      "archive": 2,
+      "schoolroom": 1,
+      "theater": 1,
+      "gym": 1,
+      "arboretum": 1,
+      "quartermaster": 2,
+      "workshop": 1,
+      "quarters": 1
+    },
+    "drawAbove": 120,
+    "drawShare": 0.5,
+    "failDays": 3,
+    "helperAt": 6,
+    "helperWage": 8,
+    "kinds": [
+      {
+        "id": "snacks",
+        "label": "Snack stall",
+        "cat": "food",
+        "names": [
+          "{last}'s Snacks",
+          "The Little Galley",
+          "{first}'s Kitchen Window",
+          "Second Helpings"
+        ],
+        "rooms": [
+          "swap_meet",
+          "commons",
+          "mess_hall",
+          "lounge",
+          "observation",
+          "galley",
+          "quartermaster"
+        ],
+        "skill": "cooking",
+        "supplies": {
+          "food": 0.4
+        },
+        "supplyCost": 2
+      },
+      {
+        "id": "bar",
+        "label": "Bar",
+        "cat": "drink",
+        "names": [
+          "The {last} Arms",
+          "Last Orbit",
+          "{first}'s Bar",
+          "The Cryo Lounge"
+        ],
+        "rooms": [
+          "lounge",
+          "commons",
+          "observation",
+          "rec_deck",
+          "galley",
+          "quartermaster"
+        ],
+        "skill": "social",
+        "supplies": {
+          "organics": 0.15
+        },
+        "supplyCost": 2
+      },
+      {
+        "id": "tailor",
+        "label": "Tailor",
+        "cat": "style",
+        "names": [
+          "{last} & Thread",
+          "Spacewear by {first}",
+          "The Mending Room"
+        ],
+        "rooms": [
+          "swap_meet",
+          "commons",
+          "laundry",
+          "quarters",
+          "workshop",
+          "quartermaster"
+        ],
+        "skill": "fabricating",
+        "supplies": {
+          "organics": 0.3
+        },
+        "supplyCost": 3
+      },
+      {
+        "id": "barber",
+        "label": "Barber and stylist",
+        "cat": "style",
+        "names": [
+          "{first}'s Chair",
+          "Zero-G Cuts",
+          "{last} Styles"
+        ],
+        "rooms": [
+          "grooming",
+          "swap_meet",
+          "commons",
+          "quarters"
+        ],
+        "skill": "social",
+        "supplies": {},
+        "supplyCost": 1
+      },
+      {
+        "id": "crafts",
+        "label": "Crafts and art supplies",
+        "cat": "hobby",
+        "names": [
+          "{last} Makes",
+          "The Workbench",
+          "{first}'s Corner"
+        ],
+        "rooms": [
+          "swap_meet",
+          "studio",
+          "commons",
+          "archive",
+          "workshop",
+          "quarters",
+          "quartermaster"
+        ],
+        "skill": "arts",
+        "supplies": {
+          "parts": 0.1,
+          "organics": 0.1
+        },
+        "supplyCost": 3
+      },
+      {
+        "id": "games",
+        "label": "Game room",
+        "cat": "fun",
+        "names": [
+          "{last}'s Table",
+          "The Dice House",
+          "Deep Space Games"
+        ],
+        "rooms": [
+          "rec_deck",
+          "lounge",
+          "commons",
+          "quarters",
+          "galley"
+        ],
+        "skill": "social",
+        "supplies": {},
+        "supplyCost": 1
+      },
+      {
+        "id": "tutor",
+        "label": "Tutoring",
+        "cat": "learn",
+        "names": [
+          "{last} Lessons",
+          "Study Hall",
+          "{first} Teaches"
+        ],
+        "rooms": [
+          "schoolroom",
+          "archive",
+          "commons",
+          "quarters"
+        ],
+        "skill": "teaching",
+        "supplies": {},
+        "supplyCost": 0
+      }
+    ],
+    "lines": {
+      "open": "{name} opened {biz} in the {room}.",
+      "close": "{biz} closed its doors after {days} days. {name} ran out of credits.",
+      "shut": "On the captain's order, {biz} is closed.",
+      "nationalize": "The ship took over {biz}. {name} is not happy about it.",
+      "hire": "{biz} took on {name} to help after shifts.",
+      "inflation": "Prices are up across the ship: the treasury has been printing credits to make payroll."
+    }
+  },
+  "crime": {
+    "debtPressure": 0.25,
+    "debtCap": 12
+  }
+}

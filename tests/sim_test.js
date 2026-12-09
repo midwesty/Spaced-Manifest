@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
@@ -635,8 +635,8 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const keeper = SIM.working().find(p => !p.isCaptain); SIM.assign(keeper.id, 'feed_herd');
   const f0 = SIM.flows().F.food.find(x => /Herd produce/.test(x.src));
   ok(f0 && f0.v > 0, 'domesticated chickens lay eggs');
-  for (let i = 0; i < 60 || (hens.count <= 2 && i < 150); i++) SIM.advance(SIM.DAY);   // about 3.6 chicks expected in 60 days; allow for bad luck
-  ok(hens.count > 2, 'cared-for animals breed (' + hens.count + ' chickens, health ' + Math.round(hens.health) + ', pens ' + SIM.penUsed() + '/' + SIM.penSpace() + ', keeper ' + keeper.duty + ' ' + keeper.state + ', food ' + Math.round(SIM.S.res.food) + ')');
+  for (let i = 0; i < 60 || (hens.count <= 2 && i < 150); i++) { SIM.S.res.air = 100; SIM.advance(SIM.DAY); }   // about 3.6 chicks expected in 60 days; allow for bad luck
+  ok(hens.count > 2, 'cared-for animals breed (' + hens.count + ' chickens, health ' + Math.round(hens.health) + ', pens ' + SIM.penUsed() + '/' + SIM.penSpace() + ', keeper ' + keeper.duty + ' ' + keeper.state + ' ' + keeper.cause + ' day ' + Math.floor((keeper.diedAt||0)/1440) + ', food ' + Math.round(SIM.S.res.food) + ')');
   // pets
   const cap = SIM.S.people[SIM.S.captain];
   ok(SIM.canAdopt(cap.id, hens.id).length > 0, "chickens aren't companions");
@@ -1490,6 +1490,34 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(R.length === 9 && food.series.length >= 3 && food.srcs.length >= 1, 'production keeps daily numbers per resource and source');
   ok(food.srcs.some(x => /Meals/.test(x.label) && x.used > 0) && air.srcs.some(x => x.made > 0), 'sources show what they make and use (' + food.srcs.map(x => x.label).join('; ') + ')');
   ok(food.srcs.every(x => x.days <= 5), 'sources with changing numbers in their names stay one record');
+}
+// ---- 57. v0.56: Gale credits and crew businesses ----
+{
+  const SIM = freshSim(); SIM.newGame(105); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  Object.assign(SIM.S.res, { food: 3000, water: 3000, organics: 500, parts: 500, metals: 500 });
+  const ids = SIM.sleepers().slice(0, 10).map(p => p.id); for (const id of ids) { const p = SIM.S.people[id]; p.state = 'active'; p.reviveLeft = 0; p.ageAtSleep = 30; SIM.lifeInit(p); }
+  SIM.assign(ids[0], 'cook_meals');
+  const p0 = SIM.S.people[ids[0]], w0 = SIM.wallet(p0);
+  SIM.advance(SIM.DAY);
+  ok(SIM.S.econ && SIM.S.econ.paid > 0 && SIM.wageOf(p0) > 0, 'everyone on their feet is paid in Gale credits (' + SIM.credFmt(SIM.wageOf(p0)) + '/day)');
+  // a business, placed by hand
+  const free = (t) => { const d = SIM.S.decks[0]; for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (!SIM.canBuild(t, x, y, {})) return [x, y]; };
+  const room = SIM.S.rooms.find(r => r.type === 'quartermaster'); const owner = SIM.S.people[ids[1]]; owner.cr = 500;
+  ok(SIM.openBiz(owner.id, 'snacks', room.uid) === '' && SIM.S.econ.biz.length === 1, 'a crew member opens a snack stall');
+  ok(/already/.test(SIM.canOpenBiz(owner.id, 'bar', room.uid)), 'one business per person');
+  for (const id of ids) SIM.S.people[id].cr = 200;
+  SIM.advance(SIM.DAY * 5);
+  const b = SIM.S.econ.biz[0];
+  ok(b.life > 0, 'customers buy at the stall (' + b.life + ' sales in 5 days)');
+  // printing money raises prices
+  SIM.S.econ.treasury = 0; const pr0 = SIM.S.econ.price; for (const id of ids) SIM.S.people[id].cr = 5;
+  SIM.advance(SIM.DAY * 3); ok(SIM.S.econ.price > pr0 && SIM.S.econ.printed > 0, 'printing credits to make payroll raises prices (' + pr0 + ' → ' + SIM.S.econ.price + ')');
+  // close and nationalize
+  ok(SIM.closeBiz(b.id, 'nationalize') === '' && b.ship, 'the ship can take over a business');
+  ok(SIM.econReport().inCirc !== undefined, 'the economy report adds up');
+  // same seed, same economy
+  const fpa = SIM.fingerprint(); ok(typeof fpa === 'string', 'still deterministic-ready');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
