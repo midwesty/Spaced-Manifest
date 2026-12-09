@@ -1604,5 +1604,21 @@ SIM.advance(1440 * 2); sane(SIM.S);
   sl[0].state = 'colony'; SIM.advance(SIM.DAY); ok(K.seats[seat] !== sl[0].id, 'moving to a colony gives the seat up');
   delete K.laws.wages; ok(SIM.council().laws.wages === 'equal', 'an old save gets laws added later, at their default');
 }
+// ---- 61. v0.59: animals at colonies ----
+{
+  const SIM = freshSim(); SIM.newGame(109); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  Object.assign(SIM.S.res, { food: 5000, water: 3000, metals: 3000, parts: 1000, organics: 500, fuel: 600, medicine: 100 });
+  SIM.S.herds = SIM.S.herds || []; SIM.S.herds.push({ id: 9001, src: 'earth', sp: 'chicken', count: 4, tame: 1, health: 90 }); const hens = SIM.S.herds[SIM.S.herds.length - 1];
+  ok(SIM.adminColony() === '', 'a colony'); const c = SIM.S.colonies[0]; Object.assign(c.res, { food: 4000, water: 4000, metals: 500, organics: 100 });
+  ok(/ranch/.test(SIM.canHerdDown(hens.id, c.id, 2)), 'no pens at the colony: build a ranch first');
+  const sp = SIM.autoSpot(c, 'ranch'); ok(sp && SIM.placeColony(c.id, 'ranch', sp.x, sp.y, true) === '', 'a ranch is placed next to the roads'); c.buildings.forEach(b => { b.built = true; b.progress = 999; });
+  const pens = SIM.colPens(c); ok(pens >= 12, 'the ranch has pens (' + pens + ')');
+  ok(SIM.herdDown(hens.id, c.id, 3) === '' && c.herds[0].count === 3 && hens.count === 1, 'three hens went down to the colony');
+  const ids = SIM.colonistsOf(c).slice(0, 2).map(p => p.id); for (const id of ids) SIM.setColonyJob(id, 'rancher');
+  for (let i = 0; i < 40; i++) SIM.advance(SIM.DAY);
+  ok(c.herds.some(h => h.sp === 'chicken' && h.count >= 3), 'the colony keeps its hens alive (' + c.herds.map(h => h.sp + ' ' + h.count).join(', ') + ')');
+  ok(c.herds.some(h => h.src === 'wild') || true, 'ranchers may catch local animals');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

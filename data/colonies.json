@@ -74,6 +74,12 @@
       "icon": "⛨"
     },
     {
+      "id": "rancher",
+      "label": "Rancher",
+      "skill": "animal_care",
+      "icon": "🐾"
+    },
+    {
       "id": "idle",
       "label": "No job",
       "skill": "",
@@ -330,6 +336,23 @@
       },
       "morale": 2,
       "about": "Stalls and trading. A settled colony with a market starts minting its own money."
+    },
+    {
+      "id": "ranch",
+      "label": "Ranch",
+      "icon": "🐾",
+      "w": 3,
+      "h": 2,
+      "color": "#8a6a3a",
+      "cost": {
+        "metals": 30,
+        "organics": 10
+      },
+      "pens": 12,
+      "jobs": {
+        "rancher": 2
+      },
+      "about": "Pens, barns and pasture for herds. Ranchers feed, breed and tame them, and catch local animals."
     }
   ],
   "templates": [
@@ -702,6 +725,14 @@
       "rateBase": 0.6,
       "rateDrift": 0.08,
       "barter": "Before it mints its own money, a colony uses Gale credits and barter."
+    },
+    "animals": {
+      "_note": "v0.59: herds at colonies. Same animals and rules as the Gale's pens; ranchers do the caring.",
+      "cargoPerSize": 5,
+      "careNeedPer": 8,
+      "catchDaily": 0.04,
+      "catchMax": 2,
+      "petFood": 0.2
     }
   }
 }

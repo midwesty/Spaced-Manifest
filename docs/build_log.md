@@ -16,6 +16,18 @@
 
 
 
+## v0.59.0 — animals at colonies (Dec 9, 2026)
+- **Ranch:** a new colony building with 12 pen spaces and 2 rancher jobs.
+- **Rancher:** a new colony job that uses the animal care skill. Ranchers are filled automatically like other jobs.
+- **Sending animals:**
+  - **In person:** when the Gale is overhead, send any herd down from the colony's new **Animals** card, or bring animals back up.
+  - **By supply run:** a new Animals section on the supply-run sheet (5 cargo per size). The colony needs pen space waiting. A hostile colony's turned-away run brings them home.
+- **At the colony:** herds work like the Gale's pens.
+  - They eat the colony's food, and domesticated herds produce food and fiber (fiber becomes organics).
+  - They breed while there's pen space (faster with skilled breeders), stay healthy with enough ranchers, and sicken and die without care or food. Overcrowded pens get thinned for meat.
+- **Local animals:** ranchers catch local animals on the colony's own planet, tame them over time and mark them known in the Codex.
+- **Pets:** colonists' pets now eat the colony's food instead of the Gale's.
+
 ## v0.58.1 — fixes from Mat's testing (Dec 9, 2026)
 - **Council page blank on older saves:** the Wages and Business tax laws (added in v0.56) were missing from saves made before them, and the page crashed drawing them. Missing laws now start at their default.
 - **Councillors keep their seats** on missions, supply runs, shore leave and envoy duty. They can't vote while away, and the seat shows "(away)". They give it up only if they die, leave the ship, go into cryo, or move to a colony.

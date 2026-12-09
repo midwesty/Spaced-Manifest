@@ -401,6 +401,7 @@ def steps(pg, name):
         pg.click('[data-cmodeg="self"]'); pg.check('[data-cdir="food"]'); pg.wait_for_timeout(100)
         if pg.evaluate("SIM.S.colonies[0].mode") != 'self' or pg.evaluate("SIM.S.colonies[0].directives.join()") != 'food': errors.append(f'{name}: control level or directive not set')
         pg.screenshot(path=f'{SHOTS}/{name}_5y_colony.png', full_page=True); no_overflow(pg, name, 'colony')
+        if pg.locator('summary:has-text("Animals")').count() != 1: errors.append(f'{name}: no Animals card on the colony page')
         pg.click('#colback')
     pg.evaluate("UI_DEBUG.paused = false")
     # v0.44.1: deck people stop when paused and only cross walls at doors

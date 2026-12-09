@@ -597,6 +597,7 @@ function openRunSheet(pre) {
       ${pl ? `<p style="font-size:.9rem;margin:6px 0" role="status">${pl.out.ly} light-years: there in <strong>${pl.out.days} days</strong> (day ${pl.arriveDay + 1}), back in about ${pl.home.days} more. Fuel ${pl.fuel} of ${Math.floor(S.res.fuel)}. Seats ${pl.seats} of ${pl.seatCap}. Cargo ${pl.load} of ${pl.cargoCap}.${req ? (late ? ` <span class="warn">${esc(co.name)}’s request is due day ${req.until + 1}: this arrives late, worth half the goodwill.</span>` : ` <span class="ok">In time for ${esc(co.name)}’s request (due day ${req.until + 1}).</span>`) : ''}</p>` : ''}
       <fieldset style="border:0;padding:0;margin:6px 0"><legend><strong>Cargo</strong></legend><div class="row" style="flex-wrap:wrap;gap:6px">${RUNRES.map(k => `<label class="field" style="width:96px"><span>${esc(k)} <span class="muted">(${Math.floor(S.res[k] || 0)})</span></span><input type="number" min="0" step="10" data-rq="${k}" value="${R.cargo[k] || 0}" inputmode="numeric"></label>`).join('')}
        <label class="field" style="width:120px"><span>Frozen sleepers <span class="muted">(${D.craft.rules.jump.podCargo} cargo each)</span></span><input type="number" min="0" max="20" id="rsleep" value="${R.sleepers}" inputmode="numeric"></label></div></fieldset>
+      ${(S.herds || []).some(h => h.count > 0) ? `<details${Object.values(R.animals || {}).some(n => n > 0) ? ' open' : ''}><summary>Animals (${D.colonies.part3.animals.cargoPerSize} cargo per size)</summary><div class="row" style="flex-wrap:wrap;gap:6px">${S.herds.filter(h => h.count > 0).map(h => `<label class="field" style="width:130px"><span>${esc(SIM.herdDef(h).label)} <span class="muted">(${h.count})</span></span><input type="number" min="0" max="${h.count}" data-ran="${h.id}" value="${(R.animals || {})[h.id] || 0}" inputmode="numeric"></label>`).join('')}</div></details>` : ''}
       <details${R.people.length ? ' open' : ''}><summary>Awake crew to move there (${R.people.length})</summary><ul class="plain">${aw.filter(p => !R.crew.includes(p.id)).map(p => `<li><label class="row" style="gap:6px"><input type="checkbox" data-rpp="${p.id}"${R.people.includes(p.id) ? ' checked' : ''} style="width:20px;height:20px"> ${esc(nameFor(p))} <span class="muted" style="font-size:.82rem">${esc(stateText(p))}</span></label></li>`).join('')}</ul></details>
       <label class="field fsel"><span>Coming back</span><select id="rback"><option value="surplus"${R.back === 'surplus' ? ' selected' : ''}>Bring back the colony’s surplus</option><option value="none"${R.back === 'none' ? ' selected' : ''}>Come back empty</option></select></label>
       <label class="row" style="min-height:40px;gap:6px"><input type="checkbox" id="rrep"${R.every ? ' checked' : ''} style="width:22px;height:22px"> Repeat as a standing route every <input type="number" id="revery" min="5" max="120" value="${R.every || 20}" style="width:70px" inputmode="numeric"> days</label>
@@ -607,6 +608,7 @@ function openRunSheet(pre) {
       sh.querySelector('#rcol').onchange = e => { R.colony = e.target.value; re('#rcol'); };
       sh.querySelector('#rpilot').onchange = e => { R.crew = [e.target.value]; R.people = R.people.filter(id => id !== e.target.value); re('#rpilot'); };
       sh.querySelectorAll('[data-rq]').forEach(i => i.onchange = () => { R.cargo[i.dataset.rq] = Math.max(0, Math.floor(+i.value || 0)); re(`[data-rq="${i.dataset.rq}"]`); });
+      sh.querySelectorAll('[data-ran]').forEach(i => i.onchange = () => { R.animals = R.animals || {}; R.animals[i.dataset.ran] = Math.max(0, Math.floor(+i.value || 0)); re(`[data-ran="${i.dataset.ran}"]`); });
       sh.querySelector('#rsleep').onchange = e => { R.sleepers = Math.max(0, Math.floor(+e.target.value || 0)); re('#rsleep'); };
       sh.querySelectorAll('[data-rpp]').forEach(i => i.onchange = () => { const id = i.dataset.rpp; R.people = i.checked ? R.people.concat([id]) : R.people.filter(x => x !== id); re(`[data-rpp="${id}"]`); });
       sh.querySelector('#rback').onchange = e => { R.back = e.target.value; };
@@ -1366,6 +1368,20 @@ function collapsify(root, page) {
     d.addEventListener('toggle', () => { UI.fold[key] = d.open; }); sec.replaceWith(d);
   });
 }
+/* animals at colonies (v0.59) */
+function colAnimalsHTML(c, here) {
+  const pens = SIM.colPens(c), used = SIM.colPenUsed(c), herds = (c.herds || []).filter(h => h.count > 0), ship = (S.herds || []).filter(h => h.count > 0), ranchers = SIM.colonistsOf(c).filter(p => p.cjob === 'rancher').length, dom = D.husbandry.herds.domesticAt;
+  if (!pens && !herds.length && !ship.length) return '';
+  return `<section class="card"><h3 style="margin:0 0 4px">Animals</h3>
+   <p style="font-size:.9rem;margin:0 0 4px">Pens ${used} of ${pens}${pens ? '' : ' <span class="muted">(build a ranch to keep animals)</span>'} · ${ranchers} rancher${ranchers === 1 ? '' : 's'}${pens && !ranchers ? ' <span class="warn">(nobody tending them)</span>' : ''}</p>
+   ${herds.length ? `<ul class="plain">${herds.map(h => { const d = SIM.herdDef(h); return `<li style="display:block"><strong>${esc(d.label)}</strong> × ${h.count} <span class="muted" style="font-size:.85rem">· ${h.tame >= dom ? 'domesticated' : 'taming ' + Math.round(h.tame / dom * 100) + '%'} · health ${Math.round(h.health)} · ${esc(d.uses.join(', ') || 'no use yet')}</span>${here ? ` <button class="btn small" data-hup="${h.id}">Bring 1 up</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="muted" style="font-size:.88rem;margin:0">No herds here yet. Ranchers catch local animals on their own; send animals down from the Gale, or by supply run.</p>'}
+   ${here && ship.length ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><label class="field fsel"><span>From the Gale’s pens</span><select id="hdown">${ship.map(h => `<option value="${h.id}">${esc(SIM.herdDef(h).label)} (${h.count})</option>`).join('')}</select></label><label class="field" style="width:80px"><span>How many</span><input type="number" id="hdn" min="1" value="2" inputmode="numeric"></label><button class="btn small" id="hdgo">Send down</button></div>` : ''}
+  </section>`;
+}
+function wireColAnimals(m, c) {
+  const g = m.querySelector('#hdgo'); if (g) g.onclick = () => { const e = SIM.herdDown(+m.querySelector('#hdown').value, c.id, +m.querySelector('#hdn').value); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); };
+  m.querySelectorAll('[data-hup]').forEach(b => b.onclick = () => { const e = SIM.herdUp(c.id, +b.dataset.hup, 1); if (e) return toast(e); AUDIO.play('click'); renderAll(); });
+}
 function viewColony(m, c) {
   const pl = SIM.planetById(c.planet), st = SIM.colonyStats(c), ps = SIM.colonistsOf(c), here = SIM.colonyHere(c), net = SIM.colonyNet(c), slots = SIM.colonySlots(c), mode = CB().mode;
   const B = D.colonies.buildings.filter(b => !b.founding);
@@ -1380,6 +1396,7 @@ function viewColony(m, c) {
    <section class="card"><h3 style="margin:0 0 4px">Buildings</h3><ul class="plain">${c.buildings.map(b => { const d = D.colonies.buildings.find(x => x.id === b.type), lk = SIM.bldLinked(c, b, net); return `<li style="display:block;margin:3px 0"><strong>${d.icon} ${esc(d.label)}</strong> <span class="muted" style="font-size:.85rem">· ${b.built ? (b.cond < 30 ? '<span class="bad">broken</span>' : 'working') : 'being built ' + Math.round(b.progress / SIM.bldNeed(b) * 100) + '%'}${lk ? '' : ' · <span class="bad">▲ not linked to a path</span>'}${d.jobs ? ' · jobs: ' + Object.entries(d.jobs).map(([j, n]) => n + ' ' + D.colonies.jobs.find(x => x.id === j).label.toLowerCase()).join(', ') : ''}</span></li>`; }).join('')}</ul></section>
    <section class="card"><h3 style="margin:0 0 4px">People</h3><p class="muted" style="font-size:.82rem;margin:0 0 6px">Jobs fill themselves as buildings finish; pick one by hand and it stays put. Places: ${Object.entries(slots).map(([j, n]) => n + ' ' + D.colonies.jobs.find(x => x.id === j).label.toLowerCase()).join(', ') || 'none yet'}; builders are always welcome.</p>
     ${ps.map(p => `<div class="row" style="gap:6px;align-items:center;margin:3px 0;flex-wrap:wrap"><button class="linkish" data-person="${p.id}" style="flex:1;min-width:140px;text-align:left">${esc(nameFor(p))}</button><span class="muted" style="font-size:.82rem">${p.state === 'colony_reviving' ? 'waking up' : (p.groggyUntil > S.t ? 'groggy from cryo · ' : '') + 'health ' + Math.round(p.health) + ' · morale ' + Math.round(p.morale)}</span>${p.state === 'colony' ? `<select data-cjob="${p.id}" aria-label="Job for ${esc(nameFor(p))}">${D.colonies.jobs.map(j => `<option value="${j.id}"${p.cjob === j.id ? ' selected' : ''}>${j.icon} ${esc(j.label)}</option>`).join('')}</select>${here ? `<button class="btn small" data-cup="${p.id}">Up to the Gale</button>` : ''}` : ''}</div>`).join('')}</section>
+   ${colAnimalsHTML(c, here)}
    ${here ? `<section class="card"><h3 style="margin:0 0 4px">The Gale is overhead</h3><div class="row" style="gap:6px;flex-wrap:wrap"><select id="ctk">${CRES.map(k => `<option value="${k}">${k}</option>`).join('')}</select><input type="number" id="ctn" min="1" value="20" style="width:80px" aria-label="Amount"><button class="btn small" id="cdown">Send down</button><button class="btn small" id="cup">Bring up</button></div>
      ${SIM.working().filter(p => !p.isCaptain).length ? `<div class="row" style="gap:6px;margin-top:6px"><select id="cmv">${SIM.working().filter(p => !p.isCaptain).map(p => `<option value="${p.id}">${esc(nameFor(p))}</option>`).join('')}</select><button class="btn small" id="cmvgo">Send down to live here</button></div>` : ''}</section>` : '<p class="muted" style="font-size:.85rem">When the Gale is in this system you can send supplies and people down, or bring them up.</p>'}
    <section class="card"><h3 style="margin:0 0 4px">Colony log</h3><ul class="plain" style="font-size:.88rem">${c.log.slice(-12).reverse().map(l => `<li style="display:block"><span class="muted">Day ${Math.floor(l.t / SIM.DAY) + 1}</span> ${linkNames(esc(l.text))}</li>`).join('')}</ul></section>`;
@@ -1387,6 +1404,7 @@ function viewColony(m, c) {
   const re = sel => { renderMain(); if (sel) focusSel(sel); };
   wireGov(m, c, re);
   wireColony3(m, c, re);
+  wireColAnimals(m, c);
   wireColonyBuilder(m, c);
   $('#colback').onclick = () => { UI.colony = null; re(); };
   m.querySelectorAll('[data-cjob]').forEach(sl => sl.onchange = () => { SIM.setColonyJob(sl.dataset.cjob, sl.value); toast('Job set.'); });

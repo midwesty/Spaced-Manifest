@@ -234,6 +234,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Ship → Overlay → Exposure: outer rooms are amber or red and say which sides; inner rooms are green.
 - [ ] After a meteor shower, with someone on Repair rounds, the worst room mends first; a breached room logs when it's back.
 
+## Animals at colonies (v0.59)
+- [ ] Build a ranch at a colony; ranchers get assigned.
+- [ ] With the Gale overhead, send some hens (or any herd) down from the colony's Animals card; bring one back up.
+- [ ] Send animals by supply run to a colony in another system.
+- [ ] Wait a few weeks: herds breed and produce; ranchers catch local animals and tame them.
+
 ## Colonies part 3 (v0.58)
 - [ ] Menu → admin → turn on Teleport, then jump around the map.
 - [ ] A colony's "Growth and standing" card: births law, council seat progress, defense, money.
