@@ -265,3 +265,14 @@ details.fold[open] > summary { margin-bottom: 6px; }
 .cbar > span, .ctrack > span { display: block; height: 100%; background: #f0b44c; }
 .ctrack { height: 12px; border-radius: 6px; background: rgba(241,230,208,.15); overflow: hidden; margin: 4px 0 8px; }
 .about > summary { cursor: pointer; color: var(--accent, #f0b44c); font-size: .9rem; margin: 4px 0; }
+/* v0.64 crew status at a glance */
+.strow { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 2px; }
+.stbadge { display: inline-block; font-size: .75rem; padding: 1px 7px; border-radius: 10px; border: 1.5px solid; font-weight: 600; }
+.stbadge.st-waking { color: #9fd6ff; border-color: #4f9fe0; } .card.person.st-waking { box-shadow: inset 0 0 0 2px #4f9fe0; }
+.stbadge.st-hurt { color: #ff9a8a; border-color: #d9472b; } .card.person.st-hurt { box-shadow: inset 0 0 0 2px #d9472b; }
+.stbadge.st-away { color: #c9c3b6; border-color: #8a8f86; border-style: dotted; } .card.person.st-away { box-shadow: inset 0 0 0 2px #8a8f86; }
+.stbadge.st-brig { color: #e0b0ff; border-color: #9b59d0; } .card.person.st-brig { box-shadow: inset 0 0 0 2px #9b59d0; }
+.stbadge.st-nojob { color: #f0d88a; border-color: #c9a227; border-style: dashed; } .card.person.st-nojob { outline: 2px dashed #c9a227; outline-offset: -2px; }
+.stbadge.st-low { color: #f0b44c; border-color: #e0a03a; } .card.person.st-low { box-shadow: inset 0 0 0 2px #e0a03a; }
+.stbadge.st-baby { color: #ffc6e0; border-color: #d97aa6; }
+.qchip.on { background: #f0b44c; color: #14110f; }

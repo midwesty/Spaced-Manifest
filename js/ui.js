@@ -981,7 +981,7 @@ function applyFinder(key, list, seeOk) {
     return true; });
   const best = p => Math.max(0, ...Object.values(p.skills || {}));
   const by = { name: (a, b) => nameFor(a).localeCompare(nameFor(b)), age: (a, b) => SIM.ageOf(a) - SIM.ageOf(b), morale: (a, b) => a.morale - b.morale, health: (a, b) => a.health - b.health,
-    skill: (a, b) => (f.skill ? (b.skills[f.skill] || 0) - (a.skills[f.skill] || 0) : best(b) - best(a)), pod: (a, b) => a.podCondition - b.podCondition, fav: (a, b) => isFav(b) - isFav(a) };
+    skill: (a, b) => (f.skill ? (b.skills[f.skill] || 0) - (a.skills[f.skill] || 0) : best(b) - best(a)), pod: (a, b) => a.podCondition - b.podCondition, fav: (a, b) => isFav(b) - isFav(a), ready: (a, b) => readyIn(a) - readyIn(b), dept: (a, b) => String(a.dept || '').localeCompare(String(b.dept || '')) || nameFor(a).localeCompare(nameFor(b)) };
   if (by[f.sort]) out = out.slice().sort(by[f.sort]);
   return out;
 }
@@ -995,15 +995,46 @@ function wireFinder(m, key, redraw) {
 }
 const favBtn = p => `<button class="btn small favbtn" data-fav="${p.id}" aria-pressed="${isFav(p)}" aria-label="${isFav(p) ? 'Remove from' : 'Add to'} favorites: ${esc(nameFor(p))}">${isFav(p) ? '★' : '☆'}</button>`;
 function wireFavs(m, redraw) { m.querySelectorAll('[data-fav]').forEach(b => b.onclick = () => { S.favs = S.favs || {}; if (S.favs[b.dataset.fav]) delete S.favs[b.dataset.fav]; else S.favs[b.dataset.fav] = true; redraw(); }); }
+/* crew status at a glance (v0.64): an outline and a badge on each card (shape + color + word), a summary strip, quick filters */
+const STAT = {
+  waking: { k: 'waking', icon: '⧗', word: 'Waking', about: 'Still coming out of cryo; not available yet.' },
+  hurt: { k: 'hurt', icon: '✚', word: 'Hurt or sick', about: 'Injured or in poor health.' },
+  away: { k: 'away', icon: '➜', word: 'Away', about: 'On a mission, a supply run, shore leave, or living in a colony.' },
+  brig: { k: 'brig', icon: '▥', word: 'In the brig', about: 'Serving a sentence or confined.' },
+  nojob: { k: 'nojob', icon: '◌', word: 'No job', about: 'Awake but not assigned to anything.' },
+  low: { k: 'low', icon: '☁', word: 'Low morale', about: 'Unhappy: watch for trouble.' },
+  baby: { k: 'baby', icon: '◡', word: 'Expecting', about: 'Expecting a baby, or a new parent.' }
+};
+function readyIn(p) { return p.state === 'reviving' ? p.reviveLeft || 0 : p.state === 'active' ? -1 : 999; }
+function isAvail(p) { return p.state === 'active' && !p.injured && !SIM.inBrig(p) && p.health >= 40; }
+function statusOf(p) {
+  const out = [], o = p.orders || {};
+  if (p.state === 'reviving') out.push(Object.assign({}, STAT.waking, { label: 'Waking · ' + Math.max(1, Math.ceil(p.reviveLeft || 0)) + 'd' }));
+  if (['mission', 'leave', 'colony', 'captive', 'transit', 'ambassador'].includes(p.state)) out.push(Object.assign({}, STAT.away, { label: p.state === 'colony' ? 'At a colony' : p.state === 'leave' ? 'Shore leave' : p.onRun ? 'Supply run' : p.state === 'captive' ? 'Captive' : 'Away' }));
+  if (p.state === 'active' && (SIM.inBrig(p) || (o.confine))) out.push(Object.assign({}, STAT.brig, { label: o.confine ? 'Confined' : 'In the brig' }));
+  if (['active', 'reviving'].includes(p.state) && (p.injured || p.health < 40)) out.push(Object.assign({}, STAT.hurt, { label: p.injured ? 'Hurt' : 'Unwell' }));
+  if (p.state === 'active' && !p.duty && !SIM.inBrig(p) && SIM.ageOf(p) >= 14) out.push(Object.assign({}, STAT.nojob, { label: 'No job' }));
+  if (['active', 'reviving'].includes(p.state) && p.morale < 35) out.push(Object.assign({}, STAT.low, { label: 'Low morale' }));
+  if (p.pregUntil) out.push(Object.assign({}, STAT.baby, { label: 'Expecting' }));
+  return out;
+}
+function crewStripHTML(all) {
+  const c = k => all.filter(p => statusOf(p).some(x => x.k === k)).length, avail = all.filter(isAvail).length, waking = all.filter(p => p.state === 'reviving'), next = waking.length ? Math.max(1, Math.ceil(Math.min(...waking.map(p => p.reviveLeft || 0)))) : 0;
+  const chip = (k, n, txt) => n || UI.crewQuick === k ? `<button class="btn small qchip${UI.crewQuick === k ? ' on' : ''}" data-quick="${k}" aria-pressed="${UI.crewQuick === k}">${txt}</button>` : '';
+  return `<div class="row qstrip" role="group" aria-label="Quick filters" style="flex-wrap:wrap;gap:6px;margin:4px 0 8px">${chip('avail', avail, '✓ ' + avail + ' available')}${chip('waking', c('waking'), '⧗ ' + c('waking') + ' waking' + (next ? ' (next in ' + next + 'd)' : ''))}${chip('hurt', c('hurt'), '✚ ' + c('hurt') + ' hurt')}${chip('away', c('away'), '➜ ' + c('away') + ' away')}${chip('nojob', c('nojob'), '◌ ' + c('nojob') + ' no job')}${chip('low', c('low'), '☁ ' + c('low') + ' low morale')}${chip('brig', c('brig'), '▥ ' + c('brig') + ' in the brig')}</div>`;
+}
 function viewCrew(m) {
   const all = S.order.map(id => S.people[id]).filter(p => p.state !== 'asleep');
   m.innerHTML = `<h2 class="sr-only">Crew</h2><h3 style="margin:0 0 6px">People <span class="muted" style="font-size:.9rem">${SIM.awake().length} awake · ${SIM.beds()} bunks</span></h3>
-   ${finderHTML('crew', [['', 'Ship order'], ['name', 'Name'], ['age', 'Age'], ['skill', 'Best skill'], ['morale', 'Lowest morale'], ['health', 'Lowest health'], ['fav', 'Favorites first']])}<div id="plist"></div>`;
-  const draw = full => { if (full) return renderMain(); const people = applyFinder('crew', all), host = m.querySelector('#plist');
+   ${crewStripHTML(all)}${finderHTML('crew', [['', 'Ship order'], ['ready', 'Ready soonest'], ['dept', 'By department'], ['name', 'Name'], ['age', 'Age'], ['skill', 'Best skill'], ['morale', 'Lowest morale'], ['health', 'Lowest health'], ['fav', 'Favorites first']])}
+   <details class="legend"><summary>What the outlines mean</summary><ul class="plain" style="font-size:.85rem">${Object.values(STAT).map(x => `<li><span class="stbadge st-${x.k}">${x.icon} ${esc(x.word)}</span> ${esc(x.about)}</li>`).join('')}</ul></details><div id="plist"></div>`;
+  m.querySelectorAll('[data-quick]').forEach(b => b.onclick = () => { UI.crewQuick = UI.crewQuick === b.dataset.quick ? null : b.dataset.quick; renderMain(); focusSel(`[data-quick="${b.dataset.quick}"]`); });
+  const draw = full => { if (full) return renderMain(); const people = applyFinder('crew', UI.crewQuick ? all.filter(p => statusOf(p).some(x => x.k === UI.crewQuick) || (UI.crewQuick === 'avail' && isAvail(p))) : all), host = m.querySelector('#plist');
   host.innerHTML = `<p class="muted sr-live" aria-live="polite" style="font-size:.85rem;margin:4px 0">${people.length === all.length ? '' : 'Showing ' + people.length + ' of ' + all.length}</p><div class="people">${people.map(p => {
      const duty = p.duty ? D.duties.find(d => d.id === p.duty) : null;
-     return `<article class="card person"${p.state === 'dead' ? ' style="opacity:.6"' : ''}>${pic(p, 64)}<div>
-      <h3 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h3>
+     const sts = statusOf(p);
+     return `<article class="card person${sts.length ? ' st-' + sts[0].k : ''}"${p.state === 'dead' ? ' style="opacity:.6"' : ''}>${pic(p, 64)}<div>
+      ${sts.length ? `<div class="strow">${sts.map(x => `<span class="stbadge st-${x.k}">${x.icon} ${esc(x.label)}</span>`).join('')}</div>` : ''}<h3 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h3>
       <div class="muted" style="font-size:.85rem">${esc(p.earthProfession)} · ${stateText(p)}</div>${nowText(p)}
       ${p.state !== 'dead' ? `<div class="kv" style="margin:6px 0"><span>Health</span>${bar(p.health, 'Health')}<span>Morale</span>${bar(p.morale, 'Morale')}</div>
       <div style="font-size:.88rem">${duty && p.state === 'reviving' ? 'Will start: ' : ''}${duty ? (p.state === 'reviving' ? '' : 'Duty: ') + '<strong>' + esc(duty.label) + '</strong>' + (p.duty === 'train' ? ' (' + esc(D.skills.find(s => s.id === p.trainSkill).label) + ')' : '') + (SIM.isOffRole(p, p.duty) && p.duty !== 'train' ? ' <span class="warn">(untrained)</span>' : '') : (p.state === 'active' ? '<span class="warn">No duty assigned</span>' : '')}</div>` : `<div class="muted">${esc(p.cause || '')}</div>`}

@@ -16,6 +16,19 @@
 
 
 
+## v0.64.0 — crew status at a glance (Dec 9, 2026)
+- **Status badges:** each crew card gets an outline and a badge that combines a shape, a color and a word:
+  - ⧗ Waking (with days left)
+  - ✚ Hurt or unwell
+  - ➜ Away (mission, supply run, shore leave, colony, captive)
+  - ▥ In the brig or confined
+  - ◌ No job (dashed)
+  - ☁ Low morale
+  - ◡ Expecting
+- **Summary strip:** counts at the top of People ("✓ 12 available · ⧗ 3 waking (next in 2d) · ✚ 1 hurt…"). Tap one to filter to those people; tap again to clear.
+- **New sorts:** "Ready soonest" and "By department".
+- **Legend:** a "What the outlines mean" key.
+
 ## v0.63.0 — the captain's orders and spending (Dec 9, 2026)
 - **Captain's orders** (on each person's file, under Hand of the Captain). No case and no record; each runs for the days you pick. The available orders:
   - **Work:** double shifts (twice the work, tiring after 2 days; the driven mind less), light duty (half the work, faster healing).
