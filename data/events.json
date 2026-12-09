@@ -567,5 +567,19 @@
       "paroleDays": 30,
       "paroleRunOdds": 0.012
     }
+  },
+  "shoreLeave": {
+    "_note": "v0.49: shore leave (Humanaquarium's trips, made ship-shaped). Crew go down to a breathable world, or to a colony, for a couple of days.",
+    "days": 2,
+    "mood": 12,
+    "moodDays": 5,
+    "air": [
+      "breathable",
+      "thin"
+    ],
+    "dose": 0.2,
+    "hurtOdds": 0.05,
+    "colonyLoyalty": 3,
+    "max": 8
   }
 }

@@ -5185,5 +5185,55 @@
         "foodPerPerson": 0
       }
     ]
+  },
+  "justice": {
+    "_note": "v0.49, ported in spirit from Humanaquarium's police, detectives and courts (read only). Security investigates crimes nobody saw; any case can go to a hearing instead of the captain's ruling.",
+    "investigate": {
+      "base": 0.06,
+      "perSkill": 0.025,
+      "cap": 0.5,
+      "coldDays": 10
+    },
+    "hearing": {
+      "jurors": 3,
+      "strong": 0.85,
+      "found": 0.65,
+      "kindLeans": 0.004,
+      "friendLeans": 0.006,
+      "fairRep": 3
+    }
+  },
+  "habits": {
+    "_note": "v0.49: vice habits from Humanaquarium's smokers and drinkers, made ship-shaped. People with a strong vice trait pick one up.",
+    "viceAbove": 68,
+    "kinds": [
+      {
+        "id": "smokes",
+        "label": "synth-smokes",
+        "mood": 2,
+        "health": -0.06,
+        "food": 0
+      },
+      {
+        "id": "drink",
+        "label": "a drink after shift",
+        "mood": 3,
+        "health": -0.04,
+        "food": 0.1
+      },
+      {
+        "id": "gambling",
+        "label": "card games for rations",
+        "mood": 2,
+        "health": 0,
+        "food": 0,
+        "rel": 4
+      }
+    ],
+    "hoochBonus": 2
+  },
+  "childcare": {
+    "underAge": 6,
+    "mood": -3
   }
 }

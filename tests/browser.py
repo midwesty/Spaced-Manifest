@@ -214,6 +214,7 @@ def steps(pg, name):
     if pg.locator('[data-sent]').count() < 1: errors.append(f'{name}: the Crew "!" did not open the waiting case')
     pg.click('[data-csub="authority"]'); pg.wait_for_selector('[data-sent]')
     pg.screenshot(path=f'{SHOTS}/{name}_5l_authority.png', full_page=False); no_overflow(pg, name, 'authority')
+    if pg.locator('[data-hearing="caseT"]').count() != 1: errors.append(f'{name}: no hearing button on cases')
     pg.click('[data-sent="caseT|warn"]'); pg.wait_for_timeout(100)
     if pg.evaluate("(SIM.S.cases || []).length") != 0: errors.append(f'{name}: sentencing did not close the case')
     pg.click(f'[data-person="{pg.evaluate("window.__suspect")}"]'); pg.wait_for_timeout(150)

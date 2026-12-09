@@ -16,6 +16,16 @@
 
 
 
+## v0.49.0 — investigations, hearings, habits, shore leave, childcare (Dec 8, 2026)
+From Humanaquarium's police, courts, smokers and trips, made ship-shaped:
+- **Investigations:** crimes nobody saw go on file. Security on patrol (and the brig guard) work them over the following days; the better their security skill, the sooner. A solved case lands in Crew → Authority marked "Solved by … after an investigation". After 10 days a case goes cold.
+- **Hearings:** any case can go to "⚖ Hold a hearing" instead of the captain's ruling. The council hears it if at least three are seated; otherwise three crew. Kind jurors and the accused's friends lean toward mercy; evidence from an investigation is weaker than being caught in the act. Not guilty closes the case; guilty, and the jurors pick the sentence. Either way the captain looks fairer, and nobody blames the captain for it.
+- **Habits:** people with a strong vice pick one up: synth-smokes, a drink after shift, or card games for rations. A small daily lift; smokes and drink wear on health; drink costs a little food (and is better with a still running somewhere); card players win and lose friendships. Shown on the person's file.
+- **Shore leave:** in orbit of a world with air you can breathe (scanned), or one with your colony, "Shore leave…" sends up to 8 crew down for 2 days in a ready craft. They come back happier, a little changed by the world, occasionally with a sprain. At a colony they make friends there and loyalty rises.
+- **Childcare:** with small children aboard and nobody on childcare duty, their parents are stretched thin.
+- Households were already in: partners share quarters, children live with a parent.
+- Tests: section 52 (an investigation, a hearing, a habit, shore leave there and back).
+
 ## v0.48.0 — the people close to you, weddings, birthdays, holidays (Dec 8, 2026)
 Ported in spirit from Humanaquarium (read only):
 - **Loved ones feel it.** When someone goes to the brig, gets latrine duty, loses their post, goes back into cryo, gets hurt, or leaves for a colony, their partner, family and close friends get a mood about it and a line in their story.

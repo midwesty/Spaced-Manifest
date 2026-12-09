@@ -151,6 +151,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap names in the log, debriefs, reports and CAM's bar.
 - [ ] Someone badly hurt shows 🩹, rests in the med bay, returns to duty at 60 health.
 
+## Justice, habits, shore leave (v0.49)
+- [ ] Wait for "Nobody saw who" in the log, with someone on security patrol: a few days later "X worked it out" and a case appears.
+- [ ] On a case: ⚖ Hold a hearing. Read the result.
+- [ ] A crew file with a high vice shows a Habit.
+- [ ] Orbit a breathable, scanned world (or your colony): Shore leave… → pick crew → they come back in 2 days with a mood.
+
 ## The people close to you (v0.48)
 - [ ] Send someone with a partner or close friend to the brig: check the partner's moods and story; check how they feel about the captain.
 - [ ] Watch for brig visits (person's story) and, with two inmates, a fight.

@@ -1404,5 +1404,28 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const F = 120; let bd = false, hol = false; for (let i = 0; i < F + 2 && !(bd && hol); i++) { SIM.advance(SIM.DAY); bd = bd || SIM.S.log.some(l => /turned \d+ today/.test(l.text)); hol = hol || SIM.S.log.some(l => /Launch Day|Long Night|Green Day|Remembrance/.test(l.text)); }
   ok(bd, 'birthdays are celebrated'); ok(hol, 'the ship keeps its holidays');
 }
+// ---- 52. v0.49: investigations, hearings, habits, shore leave ----
+{
+  const SIM = freshSim(); SIM.newGame(97); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); Object.assign(SIM.S.res, { food: 3000, water: 3000, metals: 900, parts: 300 });
+  const ppl = SIM.sleepers().slice(0, 7).map(p => SIM.S.people[p.id]); for (const p of ppl) { p.state = 'active'; p.reviveLeft = 0; SIM.lifeInit(p); }
+  const [perp, det, ...rest] = ppl; SIM.assign(det.id, 'security_patrol'); det.skills.security = 6;
+  SIM.S.unsolved = [{ id: 'u1', pid: perp.id, kind: 'theft', text: SIM.fullName(perp) + ' stole from the stores', victim: null, t: SIM.S.t }];
+    for (let i = 0; i < 12 && SIM.S.unsolved.length; i++) SIM.advance(SIM.DAY);
+  const solved = (SIM.S.cases || []).find(c => c.pid === perp.id && c.found);
+  ok(solved || !SIM.S.unsolved.length, 'security investigates crimes nobody saw (' + (solved ? 'solved by ' + SIM.fullName(SIM.S.people[solved.found]) : 'went cold') + ')');
+  SIM.S.cases = [{ id: 'k9', pid: perp.id, kind: 'theft', text: 'test', t: SIM.S.t }];
+  const h = SIM.hearing('k9'); ok(h && !h.error && h.votes.length >= 3 && !(SIM.S.cases || []).some(c => c.id === 'k9'), 'a hearing decides the case instead of the captain (' + (h.guilty ? 'guilty: ' + h.sentence : 'not guilty') + ')');
+  rest[0].traits.vice = 95; ok(SIM.habitOf(rest[0]), 'a strong vice brings a habit (' + (SIM.habitOf(rest[0]) || {}).label + ')');
+  SIM.advance(SIM.DAY); ok(rest[0].moodlets.some(m => /Enjoying/.test(m.text)), 'habits lift the mood a little');
+  // shore leave
+  const pl = SIM.S.map.systems.find(x => x.id === SIM.S.map.here).planets.find(p => p.biome !== 'gas_giant'); SIM.S.map.at = pl.id; pl.scan = 2; pl.atmosphere = 'breathable';
+  ok(/craft/.test(SIM.canShoreLeave([rest[1].id])), 'shore leave needs a ready craft');
+  for (const [x, y] of [[22, 8], [22, 9]]) SIM.setCorridor(x, y, true, 0);
+  { const dk = SIM.S.decks[0], W = dk.w; let ny = 99; for (let y = 0; y < dk.h; y++) if (dk.hull[y * W + 22]) { ny = y; break; } SIM.placeThrough('docking_bay', 0, 22, ny, 'n'); }
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); SIM.buildCraft('courier'); SIM.S.fleet.forEach(c => { c.built = true; c.status = 'docked'; c.cond = 100; });
+  ok(SIM.shoreLeave([rest[1].id, rest[2].id]) === '' && rest[1].state === 'leave', 'crew go down on shore leave');
+  SIM.advance(SIM.DAY * 3); ok(rest[1].state === 'active' && rest[1].moodlets.some(m => /shore leave/.test(m.text)), 'and come back happier');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
