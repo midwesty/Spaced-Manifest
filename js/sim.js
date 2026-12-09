@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.58.0';
+const VERSION = '0.58.1';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -807,7 +807,7 @@ function launchRun(o, routeId) {
   const why = canRun(o); if (why) return why; const c = S.fleet.find(q => q.id === o.craft), col = colonyById(o.colony), pl = runPlan(o);
   S.res.fuel -= pl.fuel; const cargo = {}; for (const k in o.cargo || {}) { const n = Math.floor(o.cargo[k] || 0); if (n > 0) { S.res[k] -= n; cargo[k] = n; } }
   const pods = pickSleepers(o.sleepers || 0).slice(); for (const id of pods) P(id).state = 'transit';
-  for (const id of (o.crew || []).concat(o.people || [])) { const p = P(id); p.state = 'mission'; p.duty = null; p.onRun = true; }
+  for (const id of (o.crew || []).concat(o.people || [])) { const p = P(id); p.state = 'mission'; p.prevDuty = p.duty; p.duty = null; p.onRun = true; }
   S.runs = S.runs || []; S.runId = (S.runId || 0) + 1;
   const r = { id: S.runId, craft: c.id, colony: col.id, crew: (o.crew || []).slice(), people: (o.people || []).slice(), pods, cargo, back: o.back || 'surplus', leg: 'out', start: S.t, arrive: pl.arrive, ret: null, route: routeId || null, got: {}, delivered: null };
   S.runs.push(r); c.status = 'run';
@@ -852,7 +852,7 @@ function runsDay() {
       if (S.map.trip) { r.ret = S.map.trip.end + Math.round(DAY / 4); continue; }   // the Gale is under way: the craft meets it when it arrives
       if (runRisk(r, c) === 'lost') { runLost(r, c); continue; }
       for (const k in r.got) S.res[k] = (S.res[k] || 0) + r.got[k];
-      for (const id of r.crew) { const p = P(id); if (p && p.state === 'mission') { p.state = 'active'; delete p.onRun; } }
+      for (const id of r.crew) { const p = P(id); if (p && p.state === 'mission') { p.state = 'active'; p.duty = p.prevDuty || null; delete p.prevDuty; delete p.onRun; } }
       c.status = 'docked'; if (!c.berth || !berths().some(b => b.room.uid === c.berth)) { const b = freeBerth(D.ccls[c.cls].size); c.berth = b ? b.uid : null; }
       log('The ' + c.name + ' is back aboard' + (Object.keys(r.got).length ? ' with ' + Object.entries(r.got).map(([k, n]) => n + ' ' + k).join(', ') : '') + '.', 'good');
       S.runs.splice(S.runs.indexOf(r), 1);
@@ -2935,6 +2935,7 @@ const CO = () => (D.cn && S.cfg.switches.council !== false ? D.cn : null);
 function council() {
   if (!S.council) { const C = D.cn; S.council = { seats: {}, laws: {}, edicts: {}, influence: C ? C.influence.start : 0, grievance: 0, proposal: null, ultimatum: null, slowUntil: 0, votes: [], lastFailed: null };
     if (C) { for (const st of C.seats) S.council.seats[st.id] = null; for (const L of C.laws) S.council.laws[L.id] = L.id === 'births' ? (S.cfg.births === 'paused' ? 'paused' : 'allowed') : L.default; } }
+  const C2 = D.cn; if (C2) for (const L of C2.laws) if (S.council.laws[L.id] == null) S.council.laws[L.id] = L.default;   // laws added in later versions start at their default in old saves
   return S.council;
 }
 const lawDef = id => D.cn.laws.find(l => l.id === id);
@@ -2949,7 +2950,8 @@ function workMul() { const C = CO(); return C ? cMul('workMul') * (council().slo
 function stewardSentence(dflt) { const f = councilFx().find(x => x.steward); return f ? f.steward : dflt; }
 function gainInfluence(v) { const C = CO(); if (!C || !v) return; const K = council(); K.influence = clamp(K.influence + v, -50, C.influence.max); }
 function councilSeatOf(pid) { if (!S.council) return null; for (const k in S.council.seats) if (S.council.seats[k] === pid) return k; return null; }
-function councillors() { const K = council(); return Object.entries(K.seats).filter(([, pid]) => pid && P(pid)).map(([seat, pid]) => ({ seat, p: P(pid) })); }
+const SEAT_KEEP = ['active', 'reviving', 'mission', 'leave', 'ambassador'];   // away on a mission, shore leave or as an envoy: they keep their seat (but can't vote while away)
+function councillors() { const K = council(); return Object.entries(K.seats).filter(([seat, pid]) => pid && P(pid) && (P(pid).state === 'active' || (seat.startsWith('col:') && P(pid).state === 'colony'))).map(([seat, pid]) => ({ seat, p: P(pid) })); }
 function leanScore(p, lean, seat, depts) { let s = 0; for (const t in (lean || {})) s += lean[t] * ((p.traits[t] == null ? 50 : p.traits[t]) - 50) / 10; if (depts && depts[seat]) s += depts[seat] * 3; return s; }
 function optScore(p, seat, lawId, optId) { const o = lawOpt(lawId, optId); return leanScore(p, o.lean, seat, o.depts); }
 function captainBias(p) { const C = CO(); return C.mood.captainBias * ((p.morale - 50) / 10 + (S.trust - 50) / 20) - council().grievance * 0.6; }
@@ -3008,7 +3010,7 @@ function answerProposal(accept) {
 function meetUltimatum() { const K = council(), U = K.ultimatum; if (!U) return 'No demand on the table.'; applyLaw(U.law, U.opt, 'the council’s demand, met'); return ''; }
 function councilDay() {
   const C = CO(); if (!C) return; const K = council(), day = Math.floor(S.t / DAY);
-  for (const k in K.seats) { if (k.startsWith('col:')) continue; const p = K.seats[k] && P(K.seats[k]); if (K.seats[k] && (!p || p.state !== 'active')) { log((p ? fullName(p) : 'A councillor') + ' can no longer sit on the council. The ' + C.seats.find(x => x.id === k).label.toLowerCase() + ' is empty.', 'info'); K.seats[k] = null; } }
+  for (const k in K.seats) { if (k.startsWith('col:')) continue; const p = K.seats[k] && P(K.seats[k]); if (K.seats[k] && (!p || !SEAT_KEEP.includes(p.state))) { log((p ? fullName(p) : 'A councillor') + ' can no longer sit on the council. The ' + C.seats.find(x => x.id === k).label.toLowerCase() + ' is empty.', 'info'); K.seats[k] = null; } }
   gainInfluence(C.influence.perDay + S.trust * C.influence.perTrust);
   for (const E of C.edicts) if (K.edicts[E.id]) K.influence -= E.upkeep;
   if (K.influence < 0) { const on = C.edicts.filter(e => K.edicts[e.id]).sort((a, b) => b.upkeep - a.upkeep)[0]; if (on) { K.edicts[on.id] = false; log('We ran out of influence: the ' + on.label.toLowerCase() + ' edict lapsed.', 'bad'); } }

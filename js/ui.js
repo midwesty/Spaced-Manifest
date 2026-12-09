@@ -285,7 +285,7 @@ function renderGame() {
   const tabs = [['ship', 'Ship'], ['crew', 'Crew'], ['manifest', 'Manifest'], ['missions', 'Space'], ['log', 'Log'], ['menu', 'Menu']];
   app.innerHTML = `<div class="shell"><header class="top" id="top"></header><div class="cambar" id="cambar"></div><div id="hazbar"></div><div id="fxcap" class="fxcap" role="status" aria-live="polite" hidden></div>
    <main id="main" tabindex="-1"></main>
-   <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}${k === 'missions' && (S.missions.some(x => x.waiting) || S.encounter || SIM.prizesHere().length || (S.colonies || []).some(c => c.proposal || c.request)) ? ' <span class="badge" aria-label="decision waiting">!</span>' : ''}${k === 'log' && paperUnread() ? ' <span class="badge" aria-label="new paper">📰</span>' : ''}${k === 'crew' && ((S.cases || []).length || (S.council && (S.council.proposal || S.council.ultimatum))) ? ' <span class="badge" aria-label="cases waiting">!</span>' : ''}</button>`).join('')}</nav></div>`;
+   <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}${k === 'missions' && spaceAttention().length ? ' <span class="badge" aria-label="decision waiting">!</span>' : ''}${k === 'log' && paperUnread() ? ' <span class="badge" aria-label="new paper">📰</span>' : ''}${k === 'crew' && ((S.cases || []).length || (S.council && (S.council.proposal || S.council.ultimatum))) ? ' <span class="badge" aria-label="cases waiting">!</span>' : ''}</button>`).join('')}</nav></div>`;
   app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { AUDIO.play('click'); const cs = S.cases || [], nc = cs.map(c => c.id).join(','); if (b.dataset.tab === 'crew') { if (UI.tab !== 'crew' && cs.length && cs.some(c => !(UI.casesSeen || '').split(',').includes(c.id))) UI.crewSeg = 'authority'; UI.casesSeen = nc; } UI.tab = b.dataset.tab; app.querySelectorAll('[data-tab]').forEach(x => { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); renderMain(); $('#main').focus(); });
   renderTop(); renderCam(); renderMain();
   AUDIO.music('ship');
@@ -1020,9 +1020,25 @@ function viewManifest(m) {
   wireFinder(m, 'manifest', draw); draw();
 }
 /* ---------- Space: the star map and missions ---------- */
+/* everything under Space that is waiting on the captain (v0.58.1): the tab badge shows while any is left, and clears when they're handled */
+function spaceAttention() {
+  const out = [];
+  for (const x of S.missions) if (x.waiting) out.push({ seg: 'missions', text: '📻 The ' + esc((D.missions.find(d => d.id === x.type) || {}).label || 'away') + ' team needs a decision' });
+  if (S.encounter) out.push({ seg: 'peoples', text: '👽 An encounter is waiting for your answer' });
+  for (const z of SIM.prizesHere()) if (!z.seen) out.push({ seg: 'missions', text: '✖ A disabled ship, the ' + esc(z.name) + ', is drifting nearby' });
+  for (const c of S.colonies || []) { if (c.indep) continue;
+    if (c.request && !c.request.coming) out.push({ seg: 'colonies', colony: c.id, text: '🏘 ' + esc(c.name) + ' asks for ' + c.request.n + ' ' + esc(c.request.res) });
+    if (c.proposal) out.push({ seg: 'colonies', colony: c.id, text: '🏘 ' + esc(c.name) + '’s governor proposes a ' + esc((D.colonies.buildings.find(b => b.id === c.proposal.type) || {}).label || 'building').toLowerCase() }); }
+  for (const g of S.captives || []) { const c = (S.colonies || []).find(q => q.id === g.colony); out.push({ seg: 'colonies', colony: g.colony, text: '⛓ ' + g.people.length + ' from ' + esc(c ? c.name : 'a colony') + ' held by raiders' }); }
+  return out;
+}
 function viewSpace(m) {
   const seg = UI.spaceSeg || 'map';
-  m.innerHTML = `<div class="pal" role="tablist" aria-label="Space" style="margin-bottom:8px">${[['map', 'Star map'], ['missions', 'Missions'], ['codex', 'Codex'], ['peoples', 'Peoples' + (S.encounter ? ' !' : '')], ['colonies', 'Colonies' + ((S.colonies || []).some(c => c.proposal || c.request) ? ' !' : (S.colonies || []).length ? ' (' + S.colonies.length + ')' : '')]].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-msub="${k}">${l}</button>`).join('')}</div><div id="spacebody"></div>`;
+  if (seg === 'missions') for (const z of SIM.prizesHere()) z.seen = true;   // you've seen the prize: it stops nagging, but stays until it drifts off
+  const att = spaceAttention(), segHas = k => att.some(a => a.seg === k);
+  m.innerHTML = `<div class="pal" role="tablist" aria-label="Space" style="margin-bottom:8px">${[['map', 'Star map'], ['missions', 'Missions'], ['codex', 'Codex'], ['peoples', 'Peoples'], ['colonies', 'Colonies' + ((S.colonies || []).length && !segHas('colonies') ? ' (' + S.colonies.length + ')' : '')]].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-msub="${k}">${l}${segHas(k) ? ' <span class="badge" aria-label="needs you">!</span>' : ''}</button>`).join('')}</div>
+   ${att.length ? `<section class="card" style="border-color:#e0a03a;padding:8px;margin-bottom:8px"><h3 style="margin:0 0 4px;font-size:1rem">Needs you (${att.length})</h3><ul class="plain">${att.map((a, i) => `<li><span>${a.text}</span><button class="btn small" data-attn="${i}">Go</button></li>`).join('')}</ul></section>` : ''}<div id="spacebody"></div>`;
+  m.querySelectorAll('[data-attn]').forEach(b => b.onclick = () => { const a = att[+b.dataset.attn]; UI.spaceSeg = a.seg; if (a.colony) UI.colony = a.colony; AUDIO.play('click'); renderMain(); focusSel(`[data-msub="${a.seg}"]`); });
   m.querySelectorAll('[data-msub]').forEach(b => b.onclick = () => { UI.spaceSeg = b.dataset.msub; AUDIO.play('click'); renderMain(); focusSel(`[data-msub="${UI.spaceSeg}"]`); });
   const body = $('#spacebody');
   if (seg === 'missions') viewMissions(body); else if (seg === 'codex') viewCodex(body); else if (seg === 'peoples') viewPeoples(body); else if (seg === 'colonies') viewColonies(body); else viewMap(body);
@@ -1339,6 +1355,17 @@ function colonyMapSVG(c, ghost) {
   if (ghost) for (const [x, y] of ghost.cells) out += `<rect x="${x * T}" y="${y * T}" width="${T}" height="${T}" fill="${ghost.bad ? '#ff5a3a' : '#8fd18a'}" opacity=".5"/>`;
   return out + '</svg>';
 }
+/* make a page's cards collapsible (v0.58.1): each titled card after the first becomes a disclosure; open or closed is remembered */
+function collapsify(root, page) {
+  UI.fold = UI.fold || {}; const secs = [...root.querySelectorAll(':scope > section.card')];
+  secs.forEach((sec, i) => {
+    if (i === 0) return; const h = sec.querySelector(':scope > h3'); if (!h) return;
+    const key = page + ':' + h.textContent.trim().replace(/[^A-Za-z ]/g, '').split(' ').slice(0, 2).join(' ').toLowerCase();
+    const d = document.createElement('details'); d.className = sec.className + ' fold'; if (sec.getAttribute('style')) d.setAttribute('style', sec.getAttribute('style')); d.open = UI.fold[key] !== false;
+    const sum = document.createElement('summary'); sum.appendChild(h); d.appendChild(sum); while (sec.firstChild) d.appendChild(sec.firstChild);
+    d.addEventListener('toggle', () => { UI.fold[key] = d.open; }); sec.replaceWith(d);
+  });
+}
 function viewColony(m, c) {
   const pl = SIM.planetById(c.planet), st = SIM.colonyStats(c), ps = SIM.colonistsOf(c), here = SIM.colonyHere(c), net = SIM.colonyNet(c), slots = SIM.colonySlots(c), mode = CB().mode;
   const B = D.colonies.buildings.filter(b => !b.founding);
@@ -1347,15 +1374,16 @@ function viewColony(m, c) {
     <p style="margin:2px 0;font-size:.9rem">${ps.length} people · beds ${st.beds}${st.breathe ? '' : ' (' + st.sealedBeds + ' sealed)'}${st.tents ? ' · ' + st.tents + ' in pressure tents until homes are built' : ''} · power ${st.power >= 0 ? '+' : ''}${st.power} · water +${Math.round(st.water * 10) / 10}/day · defense ${st.defense} · loyalty ${Math.round(c.loyalty)}</p>
     <p style="margin:2px 0;font-size:.9rem">${Object.entries(c.res).filter(([, v]) => v >= 1).map(([k, v]) => k + ' ' + Math.floor(v)).join(' · ')}</p>
     ${st.power < 0 ? '<p class="bad" style="margin:2px 0">▲ Not enough power: everything works at 60%. Build a solar array.</p>' : ''}${!st.breathe && st.sealedBeds < ps.length ? '<p class="bad" style="margin:2px 0">▲ Not enough sealed beds for the air here: people are getting sick.</p>' : ''}</section>
+   ${colonyBuilderHTML(c)}
    ${govHTML(c, ps, here)}
    ${colony3HTML(c, here)}
-   ${colonyBuilderHTML(c)}
    <section class="card"><h3 style="margin:0 0 4px">Buildings</h3><ul class="plain">${c.buildings.map(b => { const d = D.colonies.buildings.find(x => x.id === b.type), lk = SIM.bldLinked(c, b, net); return `<li style="display:block;margin:3px 0"><strong>${d.icon} ${esc(d.label)}</strong> <span class="muted" style="font-size:.85rem">· ${b.built ? (b.cond < 30 ? '<span class="bad">broken</span>' : 'working') : 'being built ' + Math.round(b.progress / SIM.bldNeed(b) * 100) + '%'}${lk ? '' : ' · <span class="bad">▲ not linked to a path</span>'}${d.jobs ? ' · jobs: ' + Object.entries(d.jobs).map(([j, n]) => n + ' ' + D.colonies.jobs.find(x => x.id === j).label.toLowerCase()).join(', ') : ''}</span></li>`; }).join('')}</ul></section>
    <section class="card"><h3 style="margin:0 0 4px">People</h3><p class="muted" style="font-size:.82rem;margin:0 0 6px">Jobs fill themselves as buildings finish; pick one by hand and it stays put. Places: ${Object.entries(slots).map(([j, n]) => n + ' ' + D.colonies.jobs.find(x => x.id === j).label.toLowerCase()).join(', ') || 'none yet'}; builders are always welcome.</p>
     ${ps.map(p => `<div class="row" style="gap:6px;align-items:center;margin:3px 0;flex-wrap:wrap"><button class="linkish" data-person="${p.id}" style="flex:1;min-width:140px;text-align:left">${esc(nameFor(p))}</button><span class="muted" style="font-size:.82rem">${p.state === 'colony_reviving' ? 'waking up' : (p.groggyUntil > S.t ? 'groggy from cryo · ' : '') + 'health ' + Math.round(p.health) + ' · morale ' + Math.round(p.morale)}</span>${p.state === 'colony' ? `<select data-cjob="${p.id}" aria-label="Job for ${esc(nameFor(p))}">${D.colonies.jobs.map(j => `<option value="${j.id}"${p.cjob === j.id ? ' selected' : ''}>${j.icon} ${esc(j.label)}</option>`).join('')}</select>${here ? `<button class="btn small" data-cup="${p.id}">Up to the Gale</button>` : ''}` : ''}</div>`).join('')}</section>
    ${here ? `<section class="card"><h3 style="margin:0 0 4px">The Gale is overhead</h3><div class="row" style="gap:6px;flex-wrap:wrap"><select id="ctk">${CRES.map(k => `<option value="${k}">${k}</option>`).join('')}</select><input type="number" id="ctn" min="1" value="20" style="width:80px" aria-label="Amount"><button class="btn small" id="cdown">Send down</button><button class="btn small" id="cup">Bring up</button></div>
      ${SIM.working().filter(p => !p.isCaptain).length ? `<div class="row" style="gap:6px;margin-top:6px"><select id="cmv">${SIM.working().filter(p => !p.isCaptain).map(p => `<option value="${p.id}">${esc(nameFor(p))}</option>`).join('')}</select><button class="btn small" id="cmvgo">Send down to live here</button></div>` : ''}</section>` : '<p class="muted" style="font-size:.85rem">When the Gale is in this system you can send supplies and people down, or bring them up.</p>'}
    <section class="card"><h3 style="margin:0 0 4px">Colony log</h3><ul class="plain" style="font-size:.88rem">${c.log.slice(-12).reverse().map(l => `<li style="display:block"><span class="muted">Day ${Math.floor(l.t / SIM.DAY) + 1}</span> ${linkNames(esc(l.text))}</li>`).join('')}</ul></section>`;
+  collapsify(m, 'col');
   const re = sel => { renderMain(); if (sel) focusSel(sel); };
   wireGov(m, c, re);
   wireColony3(m, c, re);
@@ -1976,7 +2004,7 @@ function viewCouncil(m) {
   const C = D.council; if (!C || S.cfg.switches.council === false) { m.innerHTML = '<section class="card"><p class="muted" style="margin:0">The council is switched off (Menu → admin → switches).</p></section>'; return; }
   const K = SIM.council(), day = Math.floor(S.t / SIM.DAY), upkeep = C.edicts.filter(e => K.edicts[e.id]).reduce((a, e) => a + e.upkeep, 0), gain = C.influence.perDay + S.trust * C.influence.perTrust;
   const gw = K.grievance >= C.mood.grievanceUltimatum * 0.7 ? ['▲', 'bad', 'Angry'] : K.grievance >= 2 ? ['●', 'warn', 'Restless'] : ['★', 'ok', 'Content'];
-  const crew = SIM.working().filter(p => !p.isCaptain), seatOpts = (cur) => `<option value="">— empty —</option>${crew.map(p => `<option value="${p.id}"${p.id === cur ? ' selected' : ''}>${esc(nameFor(p))}${p.duty ? ' · ' + esc(D.duties.find(d => d.id === p.duty).label) : ''}${SIM.councilSeatOf(p.id) && p.id !== cur ? ' (holds another seat)' : ''}</option>`).join('')}`;
+  const crew = SIM.working().filter(p => !p.isCaptain), seatOpts = (cur) => `<option value="">— empty —</option>${cur && S.people[cur] && !crew.some(p => p.id === cur) ? `<option value="${cur}" selected>${esc(nameFor(S.people[cur]))} (away: ${esc(stateText(S.people[cur]).toLowerCase())})</option>` : ''}${crew.map(p => `<option value="${p.id}"${p.id === cur ? ' selected' : ''}>${esc(nameFor(p))}${p.duty ? ' · ' + esc(D.duties.find(d => d.id === p.duty).label) : ''}${SIM.councilSeatOf(p.id) && p.id !== cur ? ' (holds another seat)' : ''}</option>`).join('')}`;
   const nm = id => { const p = S.people[id]; return p ? `<button class="linkish" data-person="${p.id}">${esc(nameFor(p))}</button>` : 'someone'; };
   const lawName = (l, o) => esc(C.laws.find(x => x.id === l).options.find(x => x.id === o).label);
   const last = K.votes[K.votes.length - 1];
@@ -1987,7 +2015,7 @@ function viewCouncil(m) {
    ${K.ultimatum ? `<section class="card" style="border-color:#c8402a"><h3 style="margin:0 0 4px">▲ Ultimatum</h3><p style="margin:0 0 6px">${nm(K.ultimatum.by)} speaks for the council: change <strong>${esc(C.laws.find(x => x.id === K.ultimatum.law).label.toLowerCase())}</strong> to <strong>${lawName(K.ultimatum.law, K.ultimatum.opt)}</strong> within ${Math.max(0, K.ultimatum.until - day)} days, or they stop cooperating (work slows, trust drops).</p><div class="row"><button class="btn small primary" id="cmeet">Give them this</button></div></section>` : ''}
    ${K.proposal ? `<section class="card" style="border-color:#e0a03a"><h3 style="margin:0 0 4px">● A proposal from the council</h3><p style="margin:0 0 6px">${nm(K.proposal.by)} proposes <strong>${lawName(K.proposal.law, K.proposal.opt)}</strong> (${esc(C.laws.find(x => x.id === K.proposal.law).label.toLowerCase())}). ${K.proposal.yes} of ${K.proposal.of} councillors back it. Lapses in ${Math.max(0, K.proposal.until - day)} days.</p><p class="muted" style="font-size:.85rem;margin:0 0 6px">${esc(C.laws.find(x => x.id === K.proposal.law).options.find(o => o.id === K.proposal.opt).note)}</p><div class="row"><button class="btn small primary" id="cacc">Accept</button><button class="btn small" id="cveto">Veto</button></div></section>` : ''}
    <section class="card"><h3 style="margin:0 0 4px">Seats</h3><p class="muted" style="font-size:.82rem;margin:0 0 6px">Councillors keep their regular jobs. Each votes from their personality, their department and how they feel about you.</p>
-     ${C.seats.map(st => { const pid = K.seats[st.id], p = pid && S.people[pid]; return `<label class="field"><span>${esc(st.label)}${p ? ' · ' + nm(pid) : ''}</span><select data-seat="${st.id}">${seatOpts(pid)}</select></label>`; }).join('')}${Object.keys(K.seats).filter(k => k.startsWith('col:')).map(k => { const col = (S.colonies || []).find(c => 'col:' + c.id === k), pid = K.seats[k]; return col ? `<p style="margin:6px 0 0;font-size:.9rem">🏘 <strong>${esc(col.name)}</strong> · ${pid ? nm(pid) : 'choosing someone'} <span class="muted" style="font-size:.82rem">(the colony picks its own)</span></p>` : ''; }).join('')}</section>
+     ${C.seats.map(st => { const pid = K.seats[st.id], p = pid && S.people[pid]; return `<label class="field"><span>${esc(st.label)}${p ? ' · ' + nm(pid) + (p.state !== 'active' ? ' <span class="muted">(away, keeps the seat, can’t vote until back)</span>' : '') : ''}</span><select data-seat="${st.id}">${seatOpts(pid)}</select></label>`; }).join('')}${Object.keys(K.seats).filter(k => k.startsWith('col:')).map(k => { const col = (S.colonies || []).find(c => 'col:' + c.id === k), pid = K.seats[k]; return col ? `<p style="margin:6px 0 0;font-size:.9rem">🏘 <strong>${esc(col.name)}</strong> · ${pid ? nm(pid) : 'choosing someone'} <span class="muted" style="font-size:.82rem">(the colony picks its own)</span></p>` : ''; }).join('')}</section>
    <section class="card"><h3 style="margin:0 0 4px">Laws</h3>
      ${C.laws.map(L => { const cur = K.laws[L.id], lf = K.lastFailed && K.lastFailed.law === L.id;
        return `<div style="margin:8px 0;padding-top:6px;border-top:1px solid var(--line)"><strong>${esc(L.label)}:</strong> ${lawName(L.id, cur)} <span class="muted" style="font-size:.85rem">· ${esc(L.about)}</span>

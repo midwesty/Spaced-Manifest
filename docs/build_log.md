@@ -16,6 +16,13 @@
 
 
 
+## v0.58.1 — fixes from Mat's testing (Dec 9, 2026)
+- **Council page blank on older saves:** the Wages and Business tax laws (added in v0.56) were missing from saves made before them, and the page crashed drawing them. Missing laws now start at their default.
+- **Councillors keep their seats** on missions, supply runs, shore leave and envoy duty. They can't vote while away, and the seat shows "(away)". They give it up only if they die, leave the ship, go into cryo, or move to a colony.
+- Supply-run crews now go back to their old jobs when they return, as mission and shore-leave crews already did.
+- **The Space "!" badge** now lists exactly what's waiting under a new "Needs you" card at the top of Space, each with a Go button: a team needing a decision, an encounter, a disabled ship nearby, a colony request or proposal, or captives. It clears when each is handled. A disabled ship stops nagging once you've looked at it, and each sub-tab shows its own "!".
+- **Colony page:** the map now sits right under the colony's summary. Every card below it (Running, Growth and standing, Buildings, People, The Gale is overhead, Colony log) folds open and closed, and remembers how you left it.
+
 ## v0.58.0 — colonies part 3, admin teleport (Dec 9, 2026)
 - **Admin teleport (testing only; take it out later):** Menu → admin → "⚡ Teleport on the star map", then pick any star and tap ⚡ Teleport here.
 - **Growth:**

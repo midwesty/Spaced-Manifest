@@ -249,3 +249,11 @@ ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: 4px
 .prodnums { grid-area: x; display: flex; gap: 10px; font-size: .82rem; flex-wrap: wrap; }
 .prodtrend { grid-area: t; display: flex; flex-direction: column; align-items: flex-end; }
 .prodhead > svg, .prodhead > .icon { grid-area: i; }
+/* v0.58.1 collapsible cards */
+details.fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::before { content: "▸"; color: var(--accent, #f0b44c); font-size: .9rem; transition: transform .15s; }
+details.fold[open] > summary::before { transform: rotate(90deg); }
+details.fold > summary > h3 { display: inline; margin: 0 !important; }
+details.fold[open] > summary { margin-bottom: 6px; }
+@media (prefers-reduced-motion: reduce) { details.fold > summary::before { transition: none; } }

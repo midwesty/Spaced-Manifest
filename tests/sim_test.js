@@ -1592,5 +1592,17 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(c.cur && c.cur.rate > 0, 'a settled colony with a market mints its own money (' + (c.cur && c.cur.name) + ')');
   SIM.econ().treasury = 5000; ok(SIM.exchange(c.cur.code, 100) === '' && SIM.econ().fx[c.cur.code] === 100, 'the captain can buy it on the exchange');
 }
+// ---- 60. v0.58.1: councillors keep their seats while away; old saves get new laws ----
+{
+  const SIM = freshSim(); SIM.newGame(108); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const sl = SIM.sleepers().slice(0, 6); for (const p of sl) { p.state = 'active'; p.reviveLeft = 0; p.ageAtSleep = 30; }
+  const K = SIM.council(), seat = SIM.D.cn.seats[0].id; K.influence = 99; ok(SIM.appoint(seat, sl[0].id) === '', 'appointed');
+  sl[0].state = 'mission'; SIM.advance(SIM.DAY * 2);
+  ok(K.seats[seat] === sl[0].id, 'a councillor on a mission keeps the seat');
+  sl[0].state = 'leave'; SIM.advance(SIM.DAY); ok(K.seats[seat] === sl[0].id, 'and on shore leave');
+  sl[0].state = 'colony'; SIM.advance(SIM.DAY); ok(K.seats[seat] !== sl[0].id, 'moving to a colony gives the seat up');
+  delete K.laws.wages; ok(SIM.council().laws.wages === 'equal', 'an old save gets laws added later, at their default');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
