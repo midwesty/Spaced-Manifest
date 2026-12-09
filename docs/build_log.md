@@ -16,6 +16,27 @@
 
 
 
+## v0.58.0 — colonies part 3, admin teleport (Dec 9, 2026)
+- **Admin teleport (testing only; take it out later):** Menu → admin → "⚡ Teleport on the star map", then pick any star and tap ⚡ Teleport here.
+- **Growth:**
+  - Colonists fall in love, pair up, marry and have children, the same way people do aboard. Babies are born into the colony, colonists age, and children don't work until 14.
+  - A colony law can pause births. The player can set it, or a governor does it when there's no room and nothing to build with, and lifts it again when there's room.
+  - Self-run governors already grow the claim and build as needed.
+- **Council seat:** at 20 people a colony gets a seat on the Gale's council. It picks its own councillor (the governor, or its most respected person) and gives the seat up if it shrinks below 17.
+- **Raids:**
+  - Raiders hit colonies from about 3 weeks after founding. Richer colonies are hit more often, and raiders get stronger over time.
+  - Defense comes from buildings plus guards: watchtower 3, and the new **Palisade wall** 3 and **Defense turret** 8.
+  - If raiders break through, they loot and hurt people, and may carry off 1–3 colonists to a camp in a nearby system.
+  - You can **pay the ransom** from the treasury, or **storm the camp** when the Gale is in that system (pick a team; security skill matters). Captives not freed within 30 days are sold off.
+- **Independence:**
+  - Every colony keeps a record of how it's been treated: requests granted, ignored or turned down, supply runs, raids, rescues, ransoms.
+  - If loyalty stays under 20 for 30 days, it declares independence: as **friends** if treated fairly, as an **enemy** if not.
+  - **Friendly:** they run themselves, take supply runs as gifts, and sell you their surplus for credits.
+  - **Hostile:** they give up their council seat, turn supply runs away, raise raid risk on runs there, and unhappy crew may desert to them while the Gale is in their system.
+  - Your options are **send envoys with gifts** (raises regard; a hostile colony with enough regard turns friendly), **ask them to rejoin**, **retake by force** (deaths likely, trust aboard −15), or **grant independence** yourself (they stay friends).
+- **Colony money:** colonies use Gale credits and barter at first. Once a colony has about 15 people, is 60 days old and has a new **Market square**, it mints its own money, named after the colony (for example "Lantern marks"). Its rate drifts with the colony's food, size and loyalty.
+- **Exchange board** (Crew → Credits): every currency and its rate trend; buy or sell 100 at a time with the treasury.
+
 ## v0.57.0 — supply runs and routes to far colonies (Dec 9, 2026)
 - **Lift accidents switched off** (Mat's call): deaths stay as Humanaquarium has them. The code stays, switched off in life.json → mishaps.
 - **Jump drive:** a new craft module (60 metals, 40 parts) that fits only freighters and gunships. There's also a new shipyard design, the **Long-range hauler**: a freighter with a jump drive, two cabins and lots of cargo space.

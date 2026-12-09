@@ -234,6 +234,15 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Ship → Overlay → Exposure: outer rooms are amber or red and say which sides; inner rooms are green.
 - [ ] After a meteor shower, with someone on Repair rounds, the worst room mends first; a breached room logs when it's back.
 
+## Colonies part 3 (v0.58)
+- [ ] Menu → admin → turn on Teleport, then jump around the map.
+- [ ] A colony's "Growth and standing" card: births law, council seat progress, defense, money.
+- [ ] Let a colony grow past 20 (supply runs with sleepers help): the seat shows on the council.
+- [ ] Wait for a raid (or keep a rich, undefended colony): ransom the captives, or teleport to the camp and storm it.
+- [ ] Neglect a colony (turn requests down) until it breaks away; try envoys, rejoining, and retaking.
+- [ ] Grant a colony independence: does it stay friendly?
+- [ ] Build a Market square in a settled colony: its money appears on the Credits exchange board.
+
 ## Supply runs (v0.57)
 - [ ] Build a Long-range hauler (or refit a freighter or gunship with a Jump drive; a shuttle should refuse it).
 - [ ] Found a colony, fly the Gale to another system, then Fleet → New supply run. Check the travel time, fuel, seats and cargo lines.

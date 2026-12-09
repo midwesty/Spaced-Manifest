@@ -188,4 +188,6 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - Food types split (meat, eggs/dairy, vegetables, grains, fish, alien): roadmap.
 - Remote logistics (built v0.57): jump drives only on freighters and gunships; jump craft are faster than the Gale; supply runs carry cargo, crew and frozen sleepers; standing routes; far requests. Next: trade runs to peoples, colony spaceports.
 - The captain's credits: rewards, bribes, traders, hiring alien specialists; currencies collected over time with exchange rates.
+- Colonies part 3 (built v0.58): free growth with a births law (governor can pause when out of room); council seat at 20; raids with defenses, captives, ransom, rescue; independence friendly or hostile by treatment, with envoys, rejoin, retake, grant; colony money once settled (pop 15, 60 days, market), exchange board.
+- Admin teleport on the star map: testing only, remove before release.
 

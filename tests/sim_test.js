@@ -1553,5 +1553,44 @@ SIM.advance(1440 * 2); sane(SIM.S);
   for (let i = 0; i < 25; i++) SIM.advance(SIM.DAY);
   ok(SIM.S.routes[0] && SIM.S.routes[0].runs >= 1, 'the route flies on its own (' + (SIM.S.routes[0] && SIM.S.routes[0].runs) + ' runs' + (SIM.S.routes[0] && SIM.S.routes[0].why ? ', held: ' + SIM.S.routes[0].why : '') + ')');
 }
+// ---- 59. v0.58: colonies part 3 ----
+{
+  const SIM = freshSim(); SIM.newGame(107); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  Object.assign(SIM.S.res, { food: 3000, water: 3000, metals: 3000, parts: 1000, organics: 500, fuel: 600, medicine: 100 });
+  ok(SIM.adminColony() === '', 'a colony');
+  const c = SIM.S.colonies[0]; Object.assign(c.res, { food: 5000, water: 5000, metals: 2000, parts: 500 });
+  // teleport (admin)
+  const other = SIM.S.map.systems.find(q => q.id !== SIM.S.map.here), back = SIM.S.map.here;
+  ok(SIM.teleport(other.id) === '' && SIM.S.map.here === other.id && !SIM.S.map.trip, 'admin teleport arrives at once');
+  ok(SIM.teleport(back) === '' && SIM.S.map.here === back, 'and back');
+  // births law
+  ok(SIM.setColonyLaw(c.id, 'births', 'paused') === '' && c.laws.births === 'paused', 'a colony can pause births by law');
+  SIM.setColonyLaw(c.id, 'births', 'allowed');
+  // a baby born to colonists stays in the colony
+  const ps = SIM.colonistsOf(c), mom = ps.find(p => SIM.D.life && (p.gender === 'woman')), dad = ps.find(p => p.gender === 'man');
+  if (mom && dad) { const k = SIM.makeChild ? SIM.makeChild(mom, dad) : null; if (k) ok(k.state === 'colony' && k.colony === c.id, 'a baby born at the colony lives there'); }
+  // a council seat at 20 people
+  const more = SIM.sleepers().slice(0, 14); for (const p of more) { p.state = 'colony'; p.colony = c.id; p.cjob = 'idle'; p.reviveLeft = 0; }
+  SIM.advance(SIM.DAY * 2);
+  ok(SIM.colPop(c) >= 20 && SIM.S.council && SIM.S.council.seats['col:' + c.id], 'a colony of 20+ gets a council seat (' + SIM.colPop(c) + ' people)');
+  // raids and captives
+  c.founded -= 30; let raided = false; for (let i = 0; i < 2000 && !raided; i++) { SIM.S.colonies[0].res.food = Math.max(c.res.food, 5000); const n0 = (c.raids || []).length; SIM.D.col.part3.raids.daily = 0.5; SIM.advance(SIM.DAY); raided = (c.raids || []).length > n0 && !c.raids[c.raids.length - 1].won && (SIM.S.captives || []).length; }
+  SIM.D.col.part3.raids.daily = 0.005;
+  ok(raided, 'raiders can break through and carry people off');
+  const g = SIM.S.captives[0]; SIM.econ().treasury = 99999;
+  ok(SIM.payRansom(g.id) === '' && !(SIM.S.captives || []).some(x => x.id === g.id) && SIM.S.people[g.people[0]].state === 'colony', 'paying the ransom brings them home');
+  // independence
+  c.loyalty = 5; c.treat = -10; c.lowDays = 29; SIM.advance(SIM.DAY);
+  ok(c.indep && c.indep.stance === 'hostile', 'a mistreated colony with low loyalty breaks away as an enemy');
+  ok(!SIM.S.council.seats['col:' + c.id], 'a hostile colony gives up its seat');
+  SIM.econ().treasury = 99999; for (let i = 0; i < 6; i++) SIM.negotiate(c.id);
+  ok(c.indep.regard >= 50, 'envoys and gifts win back regard (' + Math.round(c.indep.regard) + ')');
+  // money
+  c.founded -= 100; SIM.placeColony(c.id, 'market', 0, 0, true); c.buildings.forEach(b => { b.built = true; });
+  SIM.advance(SIM.DAY);
+  ok(c.cur && c.cur.rate > 0, 'a settled colony with a market mints its own money (' + (c.cur && c.cur.name) + ')');
+  SIM.econ().treasury = 5000; ok(SIM.exchange(c.cur.code, 100) === '' && SIM.econ().fx[c.cur.code] === 100, 'the captain can buy it on the exchange');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

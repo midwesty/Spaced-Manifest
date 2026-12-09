@@ -285,6 +285,51 @@
       },
       "storage": 300,
       "about": "More room for supplies."
+    },
+    {
+      "id": "palisade",
+      "label": "Palisade wall",
+      "icon": "▥",
+      "w": 3,
+      "h": 1,
+      "color": "#6d6a5c",
+      "cost": {
+        "metals": 20
+      },
+      "defense": 3,
+      "about": "A wall section. Every section makes the colony harder to raid."
+    },
+    {
+      "id": "turret",
+      "label": "Defense turret",
+      "icon": "⌖",
+      "w": 1,
+      "h": 1,
+      "color": "#9a3a2e",
+      "cost": {
+        "metals": 60,
+        "parts": 20
+      },
+      "defense": 8,
+      "jobs": {
+        "guard": 1
+      },
+      "power": -2,
+      "about": "An automated gun with a guard to aim it. Raiders think twice."
+    },
+    {
+      "id": "market",
+      "label": "Market square",
+      "icon": "⚖",
+      "w": 2,
+      "h": 2,
+      "color": "#b08a3a",
+      "cost": {
+        "metals": 25,
+        "parts": 4
+      },
+      "morale": 2,
+      "about": "Stalls and trading. A settled colony with a market starts minting its own money."
     }
   ],
   "templates": [
@@ -536,6 +581,127 @@
         "dome",
         "storehouse"
       ]
+    }
+  },
+  "part3": {
+    "_note": "v0.58 colonies part 3: growth, a council seat, raids and captives, independence, colony money.",
+    "growth": {
+      "romanceDaily": 0.012,
+      "childWorkAge": 14,
+      "birthsLawDefault": "allowed",
+      "governorPauseWhenFull": true
+    },
+    "seat": {
+      "at": 20
+    },
+    "raids": {
+      "startAfter": 20,
+      "daily": 0.005,
+      "wealthPer": 1e-05,
+      "strength": [
+        2,
+        6
+      ],
+      "growthPerMonth": 0.6,
+      "guardPer": 1.5,
+      "loot": [
+        0.15,
+        0.35
+      ],
+      "captiveChance": 0.5,
+      "captives": [
+        1,
+        3
+      ],
+      "hurt": [
+        10,
+        35
+      ],
+      "holdDays": 30,
+      "ransom": {
+        "credits": [
+          150,
+          400
+        ]
+      },
+      "camps": "a raider camp",
+      "lines": {
+        "repelled": "Raiders hit {col} and were driven off.",
+        "looted": "Raiders hit {col}: they took {loot}.",
+        "captives": "They carried off {who}. The raiders want {ransom} or they'll sell them on.",
+        "sold": "The raiders sold off the captives from {col}: {who}. We never saw them again.",
+        "freed": "{who} are free and home at {col}.",
+        "failed": "The rescue failed: the raiders held their camp."
+      }
+    },
+    "rescue": {
+      "base": 0.35,
+      "perSecurity": 0.06,
+      "perDefense": 0.03,
+      "galeBonus": 0.15,
+      "hurt": [
+        15,
+        40
+      ]
+    },
+    "independence": {
+      "lowAt": 20,
+      "days": 30,
+      "treat": {
+        "granted": 3,
+        "late": 1,
+        "declined": -2,
+        "ignored": -3,
+        "supply": 1,
+        "repelled": 1,
+        "rescued": 4,
+        "ransom": 2,
+        "sold": -4,
+        "retaken": -6,
+        "granted_indep": 5
+      },
+      "desertDaily": 0.02,
+      "desertMorale": 35,
+      "hostileRunRisk": 2,
+      "rejoinRegard": 85,
+      "giftRegard": 2,
+      "negotiate": {
+        "credits": 300,
+        "regard": 15
+      },
+      "retake": {
+        "base": 0.45,
+        "perSecurity": 0.04,
+        "trust": -15,
+        "deaths": [
+          0,
+          3
+        ]
+      },
+      "lines": {
+        "friendly": "{col} has declared independence. They part as friends: they'll trade, and still answer when we call.",
+        "hostile": "{col} has declared independence. After how they were treated, they want nothing to do with the Gale.",
+        "granted": "The captain granted {col} its independence. They're grateful.",
+        "rejoin": "{col} asks to rejoin the Gale's colonies.",
+        "retaken": "The Gale's security took {col} back by force.",
+        "retakeFail": "The attempt to retake {col} failed.",
+        "desert": "{name} slipped away to {col}."
+      }
+    },
+    "money": {
+      "pop": 15,
+      "days": 60,
+      "names": [
+        "marks",
+        "notes",
+        "shells",
+        "scrip",
+        "crowns",
+        "chits"
+      ],
+      "rateBase": 0.6,
+      "rateDrift": 0.08,
+      "barter": "Before it mints its own money, a colony uses Gale credits and barter."
     }
   }
 }
