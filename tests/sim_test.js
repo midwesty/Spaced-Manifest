@@ -1437,5 +1437,28 @@ SIM.advance(1440 * 2); sane(SIM.S);
   SIM.S.people[p.id].moodlets = [{ text: 'Went to A and B’s wedding', v: 6, until: SIM.S.t + 2 * SIM.DAY }]; ok(SIM.outfitOf(p).kind === 'formal', 'at a wedding, their best');
   p.moodlets = []; p.act = { id: 'eat', room: null }; ok(SIM.outfitOf(p).kind === 'own', 'otherwise, their own clothes');
 }
+// ---- 54. v0.53: DNA on file, mishaps, the paper on people's files ----
+{
+  const SIM = freshSim(); SIM.newGame(102); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  SIM.advance(SIM.DAY);
+  const n = SIM.S.order.length, on = SIM.S.order.filter(id => SIM.S.genes['person:' + id]).length;
+  ok(on === n && n >= 300, 'after a day aboard, everyone (sleepers too) has DNA on file (' + on + '/' + n + ')');
+  const p = SIM.S.people[SIM.sleepers()[0].id]; p.state = 'active'; p.reviveLeft = 0;
+  SIM.kill(p, 'fell down a lift shaft'); ok(SIM.S.genes['person:' + p.id] && SIM.geneList().some(g => g.key === 'person:' + p.id), 'the dead stay in the vault');
+  // old saves fill in on load
+  const j = JSON.parse(JSON.stringify(SIM.S)); j.genes = {}; delete j.dnaV; SIM.load(j);
+  ok(SIM.S.order.every(id => SIM.S.genes['person:' + id]), 'an old save gets everyone on file when it loads');
+  // the paper on people's files
+  const q = SIM.S.people[SIM.sleepers()[1].id]; SIM.pressNote({ day: 9, issue: 77, headline: SIM.fullName(q) + ' wins the chili cook-off', sections: [] });
+  ok(q.press && q.press[0].issue === 77 && q.press[0].front, 'a front-page story lands on that person’s file');
+  // lift shaft falls are possible and rare
+  { const w = SIM.S.people[SIM.sleepers()[2].id]; w.state = 'active'; w.reviveLeft = 0; w.ageAtSleep = 30; }
+  SIM.S.rooms.push({ uid: 9999, type: 'lift', deck: 0, cells: [[1, 1]], built: true, cond: 10, shaft: -1 });
+  const L = SIM.D ? null : null; const before = SIM.S.log.length; let hit = false;
+  for (let i = 0; i < 400 && !hit; i++) { SIM.mishapDay(); hit = SIM.S.log.slice(before).some(l => /lift shaft/.test(l.text)); }
+  ok(hit, 'a run-down lift can cause a fall');
+  SIM.S.rooms = SIM.S.rooms.filter(r => r.uid !== 9999);
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

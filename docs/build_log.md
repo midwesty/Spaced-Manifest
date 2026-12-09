@@ -16,6 +16,14 @@
 
 
 
+## v0.53.0 — everyone's DNA on file, memorials, the paper on files, install button (Dec 9, 2026)
+- **DNA on file:** the ship samples everyone who lives aboard or stays a day: crew, all sleepers, prisoners, survivors, colonists. The living are re-sampled daily, so body changes carry into a clone. Old saves fill everyone in when they load. "Bank DNA" became "🧬 DNA on file".
+- **Gene vault** is now its own screen: Everyone / Living aboard / Frozen / Dead / Away / Colonists / Prisoners / Animals, plus search, the crew filters and sorting. Anyone can be cloned in a cloning lab, dead or alive (same body, no memories).
+- **Lift shaft falls:** a rare accident, likelier on a run-down lift or a shaft with an unfinished stop. Can injure or kill. (life.json → mishaps, with an on/off switch.)
+- **The dead keep their full file**, plus an "In memory" card: when and how they died, their age, the farewell, who they left behind, the people in their life, and their story.
+- **📰 In the Daily Gale:** each file lists every issue that mentioned that person (front page marked); tap one to read that issue while it's still in the archive. Old saves pick up mentions from the issues they have.
+- **Install on home screen:** Menu → 📲 Install. Its own icon, full screen, works offline after the first load. iPhone shows the Share → Add to Home Screen steps and how to carry your save over (the iPhone app keeps a separate save, so export then import).
+
 ## v0.52.0 — first person (Dec 8, 2026)
 - New 👁 button on the deck view (and 🎥 Ride along on anyone's file). Three ways in:
   - **Walk as the captain:** eye level, real walls and a ceiling, you can only pass through doors. The captain's own figure steps aside while you're them.

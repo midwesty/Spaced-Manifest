@@ -7,7 +7,7 @@ const app = $('#app'), live = $('#live');
 const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true, eventSlow: true }, toastT: 0, lastLogLen: 0 };
-window.UI_DEBUG = UI;
+window.UI_DEBUG = UI; UI.openVault = openVault;
 try { UI.statusOpen = localStorage.getItem('manifest.statusOpen') !== '0'; } catch (_) {}
 document.addEventListener('toggle', e => { if (e.target && e.target.id === 'statusbox') { UI.statusOpen = e.target.open; try { localStorage.setItem('manifest.statusOpen', e.target.open ? '1' : '0'); } catch (_) {} } }, true);   // read-only peek for the test harness
 let D, S;
@@ -810,9 +810,10 @@ function viewAnimals(m) {
    ${pets.length ? `<section class="card"><h3 style="margin:0 0 4px">Pets</h3><ul class="plain">${pets.map(p => { const pers = D.husbandry.pets.personalities.find(x => x.id === p.pet.personality); return `<li><span><strong>${esc(p.pet.name)}</strong>, ${esc(nameFor(p))}'s ${esc(p.pet.label.toLowerCase())}<br><span class="muted" style="font-size:.85rem">${esc(pers ? pers.label : '')} · ${Math.floor((S.t - p.pet.born) / SIM.DAY)} days old</span></span></li>`; }).join('')}</ul></section>` : ''}
    <section class="card"><h3 style="margin:0 0 4px">Gene vault</h3><p class="muted" style="margin:0 0 6px;font-size:.88rem">DNA the ship carries: every Earth animal, every species you've fully studied, every hybrid, and anyone banked in the med bay. A cloning lab grows animals back in ${D.husbandry.genes.animal.days} days, people in ${D.husbandry.genes.person.days}.</p>
     ${S.cloneJobs.length ? '<p style="font-size:.9rem;margin:0 0 6px">Growing: ' + S.cloneJobs.map(j => esc(j.label) + ' (' + Math.max(0, Math.ceil((j.done - S.t) / SIM.DAY)) + ' days)').join(', ') + '</p>' : ''}
-    <details><summary style="cursor:pointer;font-size:.9rem">${SIM.geneList().length} samples</summary><ul class="plain">${SIM.geneList().map(g => { const why = SIM.canClone(g.key); return `<li><span>${esc(g.label)} <span class="muted" style="font-size:.8rem">${g.kind}</span></span><button class="btn small" data-clone="${esc(g.key)}"${why ? ' aria-disabled="true"' : ''} aria-label="Clone ${esc(g.label)}${why ? ': ' + esc(why) : ''}">Clone</button></li>`; }).join('')}</ul></details></section>
+    <button class="btn" id="vaultopen">🧬 Open the gene vault (${SIM.geneList().length} samples)</button></section>
    <h3>Seed vault</h3><p class="muted" style="font-size:.88rem;margin:0 0 6px">Frozen embryos from Earth. Each thaw raises ${H.thawPer} animals (${H.thawCost.medicine} medicine) and they arrive tame. When the vault runs out of a kind, that's it, unless we learn to clone.</p>
    <div class="list-rooms">${D.husbandry.earth.map(e => { const why = SIM.canThaw(e.id), n = S.vault[e.id] || 0; return `<div class="card" style="display:flex;gap:8px;align-items:center;margin:4px 0;padding:8px">${creatureSVG({ look: e.look, hues: e.hues, size: e.size, known: 3, desc: e.label }, 56)}<div style="flex:1"><strong>${esc(e.label)}</strong> <span class="muted" style="font-size:.85rem">${n} embryo${n === 1 ? '' : 's'} · ${esc(e.uses.map(u => D.fauna.useWords[u] || u).join(', '))}</span></div><button class="btn small" data-thaw="${e.id}"${why ? ' aria-disabled="true"' : ''} aria-label="Thaw ${esc(e.label)}${why ? ': ' + esc(why) : ''}">Thaw</button></div>`; }).join('')}</div>`;
+  { const vo = m.querySelector('#vaultopen'); if (vo) vo.onclick = () => openVault(); }
   const val = id => m.querySelector('#' + id).value;
   m.querySelectorAll('[data-favor]').forEach(b => b.onclick = () => { SIM.setFavor(+b.dataset.favor, val('fav' + b.dataset.favor)); toast('Breeders will favor that.'); renderMain(); });
   m.querySelectorAll('[data-mutate]').forEach(b => b.onclick = () => { const e = SIM.mutateHerd(+b.dataset.mutate, val('mut' + b.dataset.mutate)); if (e) return toast(e); renderAll(); });
@@ -1424,9 +1425,28 @@ function viewLog(m) {
   if (seg === 'paper') { const ps = S.papers || []; if (ps.length) UI.paperSeen = ps[ps.length - 1].issue; document.querySelectorAll('[data-tab="log"] .badge').forEach(b => b.remove()); m.querySelectorAll('[data-issue]').forEach(b => b.onclick = () => { UI.paperIssue = +b.dataset.issue; renderMain(); focusSel('#paperhead'); }); }
   m.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
 }
+/* ---------- install to the home screen (v0.53) ---------- */
+let INSTALL = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (UI.tab === 'menu') renderMain(); });
+window.addEventListener('appinstalled', () => { INSTALL = null; toast('Installed. Open SPACED: Manifest from your home screen.'); if (UI.tab === 'menu') renderMain(); });
+const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function installCard() {
+  if (standalone()) return `<section class="card installcard"><img src="assets/icons/icon-192.png" alt="" width="56" height="56"><div><strong>Installed</strong><br><span class="muted" style="font-size:.88rem">You're playing the home-screen app.</span></div></section>`;
+  return `<section class="card installcard"><img src="assets/icons/icon-192.png" alt="" width="56" height="56"><div style="flex:1"><strong>Play it like an app</strong><br><span class="muted" style="font-size:.88rem">Full screen, no browser bar, its own icon, and it opens even with a weak connection.</span></div><button class="btn primary" id="minstall">📲 Install</button></section>`;
+}
+function wireInstall(m) {
+  const b = m.querySelector('#minstall'); if (!b) return;
+  b.onclick = async () => {
+    if (INSTALL) { INSTALL.prompt(); const r = await INSTALL.userChoice.catch(() => null); INSTALL = null; if (r && r.outcome === 'accepted') toast('Installing…'); renderMain(); return; }
+    openSheet(`<h2>Add to your home screen</h2>${isIOS() ? `<ol><li>Tap the <strong>Share</strong> button <span aria-hidden="true">(the square with an arrow up)</span> at the bottom of Safari.</li><li>Scroll down and tap <strong>Add to Home Screen</strong>.</li><li>Tap <strong>Add</strong>. The Manifest icon appears with your apps.</li></ol>`
+      : `<ol><li>In Chrome or Edge, open the browser menu <span aria-hidden="true">(⋮)</span>.</li><li>Choose <strong>Install SPACED: Manifest</strong> (or <strong>Add to Home screen</strong> on Android).</li><li>Confirm. It opens in its own window from then on.</li></ol><p class="muted" style="font-size:.88rem">If you don't see the option, reload the page once and try again.</p>`}
+      <p class="muted" style="font-size:.88rem">${isIOS() ? '<strong>Your save:</strong> on iPhone the home-screen app keeps its own save, separate from Safari. Before installing, use Menu → Export save file here, then Import save file inside the app.' : 'Your save carries over to the installed app.'}</p>`);
+  };
+}
 function viewMenu(m) {
   const st = UI.settings;
   m.innerHTML = `<h2>Menu</h2>
+  ${installCard()}
   <section class="card"><h3>Save</h3><div class="row"><button class="btn" id="msave">Save now</button><button class="btn" id="mexp">Export save file</button><button class="btn" id="mimp">Import save file</button></div>
    <p class="muted" style="font-size:.85rem">The game saves itself every game day and when you leave. Export a file to move between phone and computer.</p>
    <div class="row"><button class="btn" id="mbak">Restore an older autosave</button><button class="btn danger" id="mnew">New game</button></div></section>
@@ -1453,6 +1473,7 @@ function viewMenu(m) {
    <p class="muted" style="font-size:.8rem">Version ${SIM.VERSION} · seed ${S.seed} · fingerprint ${SIM.fingerprint()}</p></details></section>`;
   $('#msave').onclick = async () => { await save(); toast('Saved.'); };
   $('#mexp').onclick = () => { S.lastReal = Date.now(); STORE.exportFile(SIM.serialize(), 'spaced-manifest-day' + (Math.floor(S.t / SIM.DAY) + 1) + '.json'); };
+  wireInstall(m);
   $('#mimp').onclick = async () => { try { const j = await STORE.importFile(); const o = JSON.parse(j); if (!o.people || !o.rooms) throw new Error('Not a SPACED: Manifest save'); SIM.load(o); S = SIM.S; await save(); renderGame(); toast('Save imported.'); } catch (e) { toast('Import failed: ' + e.message); } };
   $('#mbak').onclick = async () => { const list = await STORE.backups(); openSheet(`<h2>Older autosaves</h2><div class="optlist">${list.map((b, i) => `<button data-bk="${i}">Day ${b.day + 1} <span class="muted">· saved ${new Date(b.at).toLocaleString()}</span></button>`).join('') || '<p class="muted">None yet.</p>'}</div>`, sh => sh.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => { SIM.load(list[+b.dataset.bk].json); S = SIM.S; closeSheet(); renderGame(); toast('Restored.'); })); };
   $('#mnew').onclick = newGameConfirm;
@@ -1792,6 +1813,22 @@ function lifeHTML(p) {
    ${L.plog.length ? `<details><summary>Their story</summary><ul class="plain">${L.plog.slice(0, 12).map(e => `<li style="font-size:.88rem"><span class="muted">Day ${Math.floor(e.t / SIM.DAY) + 1}</span> ${linkNames(esc(e.text))}</li>`).join('')}</ul></details>` : ''}
   </section>`;
 }
+/* v0.53: the dead keep their whole file; everyone's file lists their times in the paper */
+function memorialHTML(p) {
+  const day = p.diedAt != null ? Math.floor(p.diedAt / SIM.DAY) + 1 : null, fu = (S.funerals || []).find(f => f.pid === p.id);
+  const left = S.order.map(id => S.people[id]).filter(q => q && q.state !== 'dead' && q.rel && q.rel[p.id] && (['family', 'spouse', 'dating'].includes(q.rel[p.id].st) || q.rel[p.id].a > 40 || (q.parents || []).includes(p.id) || (p.parents || []).includes(q.id)));
+  const L = SIM.lifeOf(p);
+  return `<section class="card" style="margin-top:10px;border-left:4px solid #8a8f86"><h3 style="margin:0 0 4px">In memory</h3>
+   <div class="kv"><span>Died</span><span>${day ? 'Day ' + day : 'Unknown'}${p.cause ? ', ' + esc(p.cause) : ''}</span><span>Aged</span><span>${Math.floor(SIM.ageOf(p))}</span>
+   ${fu ? `<span>Farewell</span><span>${esc(fu.where.replace(/^./, c => c.toUpperCase()))}, day ${fu.day}</span>` : ''}
+   <span>Left behind</span><span>${left.length ? left.map(q => `<button class="linkish plink" data-pid="${q.id}">${esc(nameFor(q))}</button>`).join(', ') : 'No one close aboard'}</span></div>
+   ${L.rels.length ? `<details><summary>People in their life (${L.rels.length})</summary><ul class="plain">${L.rels.slice(0, 12).map(r => `<li><button class="linkish plink" data-pid="${r.id}">${esc(r.name)}</button> <span class="muted">${esc(r.word)}</span></li>`).join('')}</ul></details>` : ''}
+   ${L.plog.length ? `<details open><summary>Their story</summary><ul class="plain">${L.plog.slice(0, 20).map(e => `<li style="font-size:.88rem"><span class="muted">Day ${Math.floor(e.t / SIM.DAY) + 1}</span> ${linkNames(esc(e.text))}</li>`).join('')}</ul></details>` : ''}</section>`;
+}
+function pressHTML(p) {
+  const pr = p.press || []; if (!pr.length) return '';
+  return `<details style="margin-top:8px"><summary>📰 In ${esc(D.paper.name)} (${pr.length})</summary><ul class="plain">${pr.map(x => `<li style="display:block;font-size:.88rem"><button class="linkish" data-pissue="${x.issue}">Day ${x.day}, issue ${x.issue}${x.front ? ' · front page' : ''}</button><br>${linkNames(esc(x.text))}</li>`).join('')}</ul></details>`;
+}
 function openPerson(id) {
   const p = S.people[id]; if (!p) return;
   const v = vis(p), asleep = p.state === 'asleep';
@@ -1821,10 +1858,12 @@ function openPerson(id) {
     ${S.trust >= 85 && p.secret ? `<span>CAM's note</span><span class="warn">${esc(p.secret)}</span>` : ''}
    </div>
    ${lifeHTML(p)}
+   ${p.state === 'dead' ? memorialHTML(p) : ''}
+   ${pressHTML(p)}
    ${handHTML(p)}
    ${(() => { const ms = SIM.mutations(p); return ms.length ? `<h3 style="margin-top:10px">Body changes</h3><ul class="plain">${ms.map(x => `<li><span><strong>${esc(x.label)}: ${esc(x.m.name)}</strong> <span class="muted">(${esc(x.m.typeLabel)}, tier ${x.m.tier})</span><br><span class="muted" style="font-size:.85rem">${esc(x.m.description.charAt(0).toUpperCase() + x.m.description.slice(1))}. +${D.exposures.tiers[x.m.tier - 1].statBonus} ${esc(D.exposures.zones.find(z => z.id === x.zone).stat)}. ${esc(x.m.drawback)}</span></span>${showExp && x.m.tier === 1 && !SIM.canReverse(p.id, x.m.type, x.zone) ? `<button class="btn small" data-rev="${x.m.type}:${x.zone}">Reverse (${D.exposureRules.reverse.cost.medicine} medicine)</button>` : ''}</li>`).join('')}</ul>` : ''; })()}
    ${p.clone ? `<p class="muted" style="font-size:.88rem">Grown in the cloning lab from ${esc((S.people[p.cloneOf] && nameFor(S.people[p.cloneOf])) || 'a banked sample')}. Same body, a life of their own.</p>` : ''}
-   ${p.state !== 'dead' || S.genes['person:' + p.id] ? `<div class="row" style="margin:6px 0">${S.genes['person:' + p.id] ? `<span class="muted" style="font-size:.85rem">DNA in the gene vault.</span> <button class="btn small" id="pclone">Grow a clone</button>` : `<button class="btn small" id="pbank">Bank DNA (med bay, ${D.husbandry.genes.bankPerson.medicine} medicine)</button>`}</div>` : ''}
+   ${p.state !== 'dead' || S.genes['person:' + p.id] ? `<div class="row" style="margin:6px 0">${S.genes['person:' + p.id] ? `<span class="muted" style="font-size:.85rem">🧬 DNA on file.</span> <button class="btn small" id="pclone">Grow a clone</button>` : `<button class="btn small" id="pbank">🧬 Take a DNA sample now</button>`}</div>` : ''}
    ${showExp ? `<h3 style="margin-top:10px">Exposure scan</h3><div class="muted" style="font-size:.85rem">${Object.entries(p.exposure || {}).filter(([, z]) => Object.values(z).some(v => v >= 1)).map(([t, z]) => `<div><strong>${esc(D.exposures.types.find(x => x.id === t).name)}</strong>: ${D.exposures.zones.map(q => q.label.toLowerCase() + ' ' + Math.round(z[q.id] || 0)).join(' · ')}</div>`).join('') || 'Clean.'}<div style="margin-top:4px">Changes start at 25, become permanent at 60, and are complete at 100. ${SIM.tolerances(p).length ? 'Tolerant to: ' + SIM.tolerances(p).map(t => esc(D.exposures.types.find(x => x.id === t).name.toLowerCase())).join(', ') + ' (better odds on those worlds).' : ''}</div></div>` : (!asleep ? '<p class="muted" style="font-size:.85rem">A med bay can scan exposure in detail.</p>' : '')}
    ${canAssign ? `<h3 style="margin-top:10px">Duty</h3>${p.state === 'reviving' ? '<p class="muted" style="font-size:.85rem;margin:0">Still reviving. The duty starts as soon as they are on their feet.</p>' : ''}
     <button class="btn primary" id="pgrid" style="margin:4px 0">Choose a duty… <span class="muted" style="font-weight:400">(now: ${p.duty && D.duty[p.duty] ? esc(D.duty[p.duty].label) : 'none'}${p.duty && D.duty[p.duty] ? ' ' + fitMark(dutyFit(p, D.duty[p.duty]), true) : ''})</span></button>
@@ -1836,6 +1875,7 @@ function openPerson(id) {
    ${asleep ? `<div class="row" style="margin-top:10px"><button class="btn primary" id="pwake"${SIM.canWake(p.id) ? ' aria-disabled="true"' : ''}>Wake ${esc(p.name.first)}</button><span class="muted">${esc(SIM.canWake(p.id))}</span></div>` : ''}`,
    sh => {
      const bk = sh.querySelector('#pbank'); if (bk) bk.onclick = () => { const e = SIM.bankDNA(p.id); if (e) return toast(e); toast('DNA banked.'); openPerson(id); };
+     sh.querySelectorAll('[data-pissue]').forEach(b => b.onclick = () => { const x = (S.papers || []).find(q => q.issue === +b.dataset.pissue); if (!x) return toast('That issue has gone out of the archive.'); openSheet(`<section class="paper">${paperBody(x)}</section>`); });
      const pc = sh.querySelector('#pclone'); if (pc) pc.onclick = () => { const e = SIM.startClone('person:' + p.id); if (e) return toast(e); toast('The cloning lab has started.'); openPerson(id); renderAll(true); };
      sh.querySelectorAll('[data-rev]').forEach(b => b.onclick = () => { const [t, z] = b.dataset.rev.split(':'); const e = SIM.reverseMutation(p.id, t, z); if (e) return toast(e); toast('Reversed.'); openPerson(id); renderAll(true); });
      sh.querySelectorAll('[data-fam]').forEach(x => x.onclick = () => openPerson(x.dataset.fam));
@@ -2003,6 +2043,31 @@ function fpWatch() {
     if (UI.deck.fpWalkTo(c[0], c[1])) announce('Walking to the ' + D.room[r.type].label.toLowerCase() + '.'); else toast("There's no way in from here."); };
   if (keep) { const k = bar.querySelector(keep); if (k) k.focus(); }
   if (roomChanged && I.mode !== 'ride') announce(rl + '.');
+}
+/* ---------- the gene vault (v0.53): everyone who has lived aboard is on file; filter, find, clone ---------- */
+function openVault(keepFocus) {
+  UI.vault = UI.vault || { grp: 'all', more: 0 };
+  const V = UI.vault, G = SIM.geneList(), people = [], animals = [];
+  for (const g of G) { if (g.kind === 'person') { const p = S.people[g.pid]; if (p) people.push([g, p]); } else animals.push(g); }
+  const grpOf = p => p.state === 'dead' ? 'dead' : p.state === 'asleep' ? 'frozen' : ['colony', 'colony_reviving'].includes(p.state) ? 'colony' : SIM.inBrig && SIM.inBrig(p) || p.state === 'prisoner' ? 'prisoner' : ['mission', 'leave', 'ambassador', 'departed'].includes(p.state) ? 'away' : 'living';
+  const GR = [['all', 'Everyone'], ['living', 'Living aboard'], ['frozen', 'Frozen'], ['dead', 'Dead'], ['away', 'Away'], ['colony', 'Colonists'], ['prisoner', 'Prisoners'], ['animals', 'Animals']];
+  const cnt = k => k === 'animals' ? animals.length : k === 'all' ? people.length : people.filter(([, p]) => grpOf(p) === k).length;
+  let list = V.grp === 'animals' ? [] : applyFinder('vault', people.filter(([, p]) => V.grp === 'all' || grpOf(p) === V.grp).map(x => x[1]), vis);
+  const shown = list.slice(0, 40 + V.more);
+  const row = p => { const k = 'person:' + p.id, why = SIM.canClone(k); return `<li><span style="display:flex;gap:8px;align-items:center">${pic(p, 36)}<span><button class="linkish plink" data-pid="${p.id}">${esc(nameFor(p))}</button><br><span class="muted" style="font-size:.8rem">${esc(stateText(p))}${p.state === 'dead' && p.cause ? ' · ' + esc(p.cause) : ''}</span></span></span><button class="btn small" data-vclone="${esc(k)}"${why ? ' aria-disabled="true"' : ''} aria-label="Clone ${esc(nameFor(p))}${why ? ': ' + esc(why) : ''}">Clone</button></li>`; };
+  const arow = g => { const why = SIM.canClone(g.key); return `<li><span>${esc(g.label)} <span class="muted" style="font-size:.8rem">${esc(g.kind)}</span></span><button class="btn small" data-vclone="${esc(g.key)}"${why ? ' aria-disabled="true"' : ''} aria-label="Clone ${esc(g.label)}${why ? ': ' + esc(why) : ''}">Clone</button></li>`; };
+  openSheet(`<h2>Gene vault</h2><p class="muted" style="font-size:.88rem">The ship samples the DNA of everyone who lives aboard or stays a day, and keeps it after they die. A cloning lab grows a body back: same genes, none of the memories.${S.cloneJobs.length ? '<br><strong>Growing:</strong> ' + S.cloneJobs.map(j => esc(j.label) + ' (' + Math.max(0, Math.ceil((j.done - S.t) / SIM.DAY)) + ' days)').join(', ') : ''}</p>
+    <div class="pal" role="radiogroup" aria-label="Show">${GR.map(([k, l]) => `<button role="radio" aria-checked="${V.grp === k}" aria-pressed="${V.grp === k}" data-vgrp="${k}">${esc(l)} (${cnt(k)})</button>`).join('')}</div>
+    ${V.grp === 'animals' ? `<ul class="plain">${animals.map(arow).join('')}</ul>` : `${finderHTML('vault', [['', 'Manifest order'], ['name', 'Name'], ['age', 'Age'], ['skill', 'Best skill']])}
+    <p class="muted" style="font-size:.85rem" role="status">${list.length} ${list.length === 1 ? 'person' : 'people'}</p><ul class="plain">${shown.map(row).join('')}</ul>
+    ${list.length > shown.length ? `<button class="btn small" id="vmore">Show ${Math.min(40, list.length - shown.length)} more</button>` : ''}`}`, sh => {
+    const redo = sel => { openVault(sel); };
+    sh.querySelectorAll('[data-vgrp]').forEach(b => b.onclick = () => { V.grp = b.dataset.vgrp; V.more = 0; redo(`[data-vgrp="${V.grp}"]`); });
+    if (V.grp !== 'animals') wireFinder(sh, 'vault', (hard) => redo(hard ? null : '[data-fk="q"]'));
+    const mo = sh.querySelector('#vmore'); if (mo) mo.onclick = () => { V.more += 40; redo('#vmore'); };
+    sh.querySelectorAll('[data-vclone]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return toast(b.getAttribute('aria-label').split(': ').slice(1).join(': ') || 'Not now.'); const e = SIM.startClone(b.dataset.vclone); if (e) return toast(e); AUDIO.play('confirm'); toast('Growing in the cloning lab.'); redo(); });
+  });
+  if (keepFocus) { const el = document.querySelector('.sheet ' + keepFocus) || document.querySelector(keepFocus); if (el) { el.focus(); if (el.type === 'search') { const v = el.value; el.value = ''; el.value = v; } } }
 }
 function tick() {
   if (!S || !S.captain || !$('#top')) return;

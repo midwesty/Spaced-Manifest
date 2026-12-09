@@ -402,6 +402,16 @@ def steps(pg, name):
         if a and b and len(a) == len(b) and any(abs(p['x'] - q['x']) + abs(p['z'] - q['z']) > 0.01 for p, q in zip(a, b)): errors.append(f'{name}: people kept walking while paused')
         pg.evaluate("UI_DEBUG.paused = false"); pg.wait_for_timeout(2500)
         if not all(w['ok'] for w in pg.evaluate("UI_DEBUG.deck.debugWalkers()")): errors.append(f'{name}: someone is routed through a wall')
+    # v0.53: gene vault, the dead keep their file, install card
+    pg.evaluate("(() => { const p = SIM.S.people[SIM.sleepers()[5].id]; p.state = 'active'; SIM.kill(p, 'fell down a lift shaft'); SIM.S.genes = SIM.S.genes || {}; SIM.captureDNA(p); UI_DEBUG.deadTest = p.id; })()")
+    pg.evaluate("UI_DEBUG.openVault()"); pg.wait_for_selector('[data-vgrp="dead"]'); pg.click('[data-vgrp="dead"]'); pg.wait_for_timeout(200)
+    if pg.locator('[data-vclone]').count() < 1: errors.append(f'{name}: the dead are not listed in the gene vault')
+    pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_8a_vault.png')
+    pg.locator('.sheet .plink').first.click(); pg.wait_for_timeout(300)
+    if pg.locator('.sheet:has-text("In memory")').count() < 1: errors.append(f'{name}: a dead person has no memorial on their file')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(100); pg.keyboard.press('Escape')
+    pg.click('[data-tab="menu"]'); pg.wait_for_selector('.installcard')
+    pg.click('#minstall'); pg.wait_for_selector('.sheet:has-text("home screen")'); pg.keyboard.press('Escape')
     # v0.51: events play live in the views
     if pg.evaluate('V3D.ok'):
         pg.click('[data-tab="ship"]'); pg.click('[data-ext]'); pg.wait_for_selector('#deckhost canvas'); pg.wait_for_timeout(500)

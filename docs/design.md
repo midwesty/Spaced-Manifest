@@ -170,3 +170,15 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - **v0.1 waking loop (2D):** cryo bay, med bay, 3–5 rooms, 30-sleeper manifest, AI opening + trust, one mission type, per-person resources, off-role penalty, saves, admin, harness.
 - **In parallel:** an art proof of the cel-shaded ship and helm viewport.
 - Then: travel and star map → colonies and exposure → fleet and trade → walkable ship.
+
+## DNA, records and install (decided Dec 9, 2026)
+- The ship samples the DNA of everyone who lives aboard or stays a day, keeps it after death, and re-samples the living daily. Anyone can be cloned (body, not memories). New recruits are captured automatically.
+- The dead keep a full file with a memorial; each file lists the person's appearances in the Daily Gale.
+- The game installs as a home-screen app (manifest, service worker network-first, icons in assets/icons; placeholder art, replaceable).
+
+## Currency (decided Dec 9, 2026)
+- A ship currency, Gale credits, worth most aboard. More currencies later (colonies, peoples) with exchange rates. Feeds HA's jobs, wages and businesses port.
+
+## First person roadmap (Dec 9, 2026)
+- Mat: worth investing in. Next steps: proper doors and door frames, human-scale furniture and station consoles, interacting with stations (use, repair, check), talking with people in place, colony first person, animals at eye level, better ride-along when someone lies down.
+

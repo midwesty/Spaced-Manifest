@@ -5265,5 +5265,26 @@
       "sleep": "sleepwear",
       "own": "their own clothes"
     }
+  },
+  "mishaps": {
+    "on": true,
+    "about": "Rare accidents aboard (v0.53). Lift shafts: a fall is likelier where a lift is in poor shape or a shaft has an open, unfinished stop.",
+    "liftDaily": 0.004,
+    "badLiftMul": 4,
+    "openShaftMul": 3,
+    "deathChance": 0.2,
+    "injury": [
+      30,
+      55
+    ],
+    "lines": {
+      "hurt": "{name} fell down the lift shaft on {deck} and was badly hurt.",
+      "dead": "{name} fell down the lift shaft on {deck}. They did not survive.",
+      "cam": "CAM: I have logged the lift shaft fall. I am adding a check on the safety gates to my list. It should have been there already."
+    }
+  },
+  "dna": {
+    "about": "v0.53: the ship samples the DNA of anyone who lives aboard or stays a day. Everyone is on file; anyone can be cloned in a cloning lab, living or dead.",
+    "auto": true
   }
 }

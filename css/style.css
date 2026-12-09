@@ -238,3 +238,6 @@ ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: 4px
 .fpbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px; background: rgba(11,17,32,.85); border-top: 2px solid #f0b44c; }
 .fpbar .fpwhere { flex: 1 1 100%; font-size: .9rem; }
 .fphint[hidden] { display: none; }
+/* v0.53 install */
+.installcard { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.installcard img { border-radius: 12px; }

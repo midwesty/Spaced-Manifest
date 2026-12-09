@@ -234,6 +234,14 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Ship → Overlay → Exposure: outer rooms are amber or red and say which sides; inner rooms are green.
 - [ ] After a meteor shower, with someone on Repair rounds, the worst room mends first; a breached room logs when it's back.
 
+## DNA, memorials, the paper, install (v0.53)
+- [ ] Animals → 🧬 Open the gene vault: everyone is listed; try Frozen, Dead, Colonists, Animals, search and filters.
+- [ ] Clone someone who died (needs a working cloning lab).
+- [ ] Open a dead person's file: full page plus "In memory".
+- [ ] A file with 📰 In the Daily Gale: tap an issue to read it.
+- [ ] Menu → 📲 Install. On iPhone: export your save first, add to home screen, open it, import the save.
+- [ ] Lift shaft falls happen rarely (more on a damaged lift).
+
 ## First person (v0.52)
 - [ ] Ship → a deck → 👁 → Walk as the captain. Thumbstick (phone) or WASD (desktop) moves; drag looks. Walls stop you; doors let you through.
 - [ ] Tap the floor somewhere: you walk there. "Walk to…" a room works too.

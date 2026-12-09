@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.52.0';
+const VERSION = '0.53.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -1018,17 +1018,22 @@ function geneList() {
   for (const k in S.genes) out.push(Object.assign({ key: k }, S.genes[k]));
   return out;
 }
+function geneRec(p) {   // v0.53: the record the ship keeps on everyone
+  const pid = p.id, keep = {}; for (const t in (p.exposure || {})) for (const z in p.exposure[t]) if (tierOf(p.exposure[t][z]) >= D.hb.genes.person.keepTier) { keep[t] = keep[t] || {}; keep[t][z] = 60; }
+  return { kind: 'person', label: fullName(p), pid, base: JSON.parse(JSON.stringify({ name: p.name, gender: p.gender, attraction: p.attraction, origin: p.origin, earthProfession: p.earthProfession, industry: p.industry, dept: p.dept, stats: p.stats, traits: p.traits, interests: p.interests, look: p.look })), exposure: keep, day: Math.floor(S.t / DAY) };
+}
+function captureDNA(p) { if (!p || !S.genes || S.genes['person:' + p.id] || p.id === undefined) return false; S.genes['person:' + p.id] = Object.assign(geneRec(p), { auto: true, at: S.t }); return true; }
+function dnaDay() {   // the ship samples everyone who lives aboard or stays a day
+  if (!(D.life && D.life.dna && D.life.dna.auto)) return; S.genes = S.genes || {};
+  S.dnaV = 1; for (const id of S.order) { const p = P(id); if (!p) continue; if (!captureDNA(p) && ['active', 'reviving', 'mission', 'leave', 'colony'].includes(p.state)) Object.assign(S.genes['person:' + id], geneRec(p)); }   // the living are re-sampled, so changes carry
+}
 function bankDNA(pid) {
-  const p = P(pid); if (!p || p.state === 'dead') return 'Not possible.';
-  if (!roomOk('medbay')) return 'Needs a working med bay.';
-  if (S.genes['person:' + pid]) return 'Already in the vault.';
-  const why = afford(D.hb.genes.bankPerson); if (why) return why; pay(D.hb.genes.bankPerson);
-  const keep = {}; for (const t in (p.exposure || {})) for (const z in p.exposure[t]) if (tierOf(p.exposure[t][z]) >= D.hb.genes.person.keepTier) { keep[t] = keep[t] || {}; keep[t][z] = 60; }
-  S.genes['person:' + pid] = { kind: 'person', label: fullName(p), pid, base: JSON.parse(JSON.stringify({ name: p.name, gender: p.gender, attraction: p.attraction, origin: p.origin, earthProfession: p.earthProfession, industry: p.industry, dept: p.dept, stats: p.stats, traits: p.traits, interests: p.interests, look: p.look })), exposure: keep, day: Math.floor(S.t / DAY) };
-  log(fullName(p) + "'s DNA is now in the gene vault.", 'info'); return '';
+  const p = P(pid); if (!p) return 'Not possible.';
+  if (S.genes['person:' + pid]) { Object.assign(S.genes['person:' + pid], geneRec(p)); return ''; }
+  captureDNA(p); log(fullName(p) + "'s DNA is now in the gene vault.", 'info'); return '';
 }
 function canClone(key) {
-  const g = geneList().find(x => x.key === key); if (!g) return 'Not in the vault.';
+  const g = S.genes[key] ? Object.assign({ key }, S.genes[key]) : geneList().find(x => x.key === key); if (!g) return 'Not in the vault.';
   if (!roomOk('cloning_lab')) return 'Needs a working cloning lab.';
   if (S.cloneJobs.some(j => j.key === key)) return 'Already growing.';
   if (S.cloneJobs.length >= okRooms('cloning_lab').length) return 'The lab is busy.';
@@ -1036,7 +1041,7 @@ function canClone(key) {
 }
 function startClone(key) {
   const why = canClone(key); if (why) return why;
-  const g = geneList().find(x => x.key === key), G = g.kind === 'person' ? D.hb.genes.person : D.hb.genes.animal;
+  const g = S.genes[key] ? Object.assign({ key }, S.genes[key]) : geneList().find(x => x.key === key), G = g.kind === 'person' ? D.hb.genes.person : D.hb.genes.animal;
   pay(G.cost); S.cloneJobs.push({ id: S.uid++, key, label: g.label, kind: g.kind, done: S.t + G.days * DAY });
   log('The cloning lab started growing ' + (g.kind === 'person' ? 'a clone of ' + g.label : g.label.toLowerCase() + 's') + '. About ' + G.days + ' days.', g.kind === 'person' ? 'alert' : 'info');
   if (g.kind === 'person') log('CAM: A body, not a person. Whatever grows in that tank will not remember being ' + g.label + '. I would like that written down somewhere.', 'cam');
@@ -2129,6 +2134,21 @@ function gainXp(p, sk, n) {
   const lvl = p.skills[sk] || 0, need = (lvl + 1) * 10;
   if (lvl < 5 && p.xp[sk] >= need) { p.xp[sk] -= need; p.skills[sk] = lvl + 1; log(fullName(p) + ' improved at ' + D.skill[sk].label + ' (level ' + (lvl + 1) + ').', 'good'); }
 }
+/* ---------- mishaps (v0.53): rare accidents aboard ---------- */
+function mishapDay() {
+  const M = D.life && D.life.mishaps; if (!M || !M.on || S.offlineRun && S.cfg.safeOffline) return;
+  const lifts = S.rooms.filter(r => r.type === 'lift' && r.built); if (!lifts.length) return;
+  for (const r of lifts) {
+    const open = (S.shafts || []).find(sh => sh.id === r.shaft) && shaftStatus(r.shaft).some(x => x.state === 'building' || x.state === 'pending');
+    const ch = M.liftDaily * (r.cond < 40 ? M.badLiftMul : 1) * (open ? M.openShaftMul : 1);
+    if (rand() >= ch) continue;
+    const who = working().filter(p => !p.isCaptain && ageOf(p) >= 14 && !p.injured); if (!who.length) return;
+    const p = who[Math.floor(rand() * who.length)], dk = (S.decks[r.deck || 0] && S.decks[r.deck || 0].name) || 'deck ' + ((r.deck || 0) + 1), fill = t => t.replace('{name}', fullName(p)).replace('{deck}', dk);
+    if (rand() < M.deathChance) { log(fill(M.lines.dead), 'bad'); kill(p, 'fell down a lift shaft'); }
+    else { p.health = Math.max(5, p.health - ri(M.injury[0], M.injury[1])); log(fill(M.lines.hurt), 'bad'); }
+    log(M.lines.cam, 'cam'); return;
+  }
+}
 function kill(p, why) {
   p.state = 'dead'; p.duty = null; p.diedAt = S.t; p.cause = why;
   S.stats.deaths++;
@@ -2252,7 +2272,7 @@ function flows() {
   return { F, sum, pf };
 }
 function day() {
-  SSC = null; printPaper();
+  SSC = null; printPaper(); dnaDay(); mishapDay();
   const sw = S.cfg.switches, aw = awake(), work = working(), n = aw.length;
   const offline = !!S.offlineRun;
   const out = id => shiftOutput(id);
@@ -2761,7 +2781,13 @@ function printPaper() {
   const met = Object.keys(S.peoples || {}).filter(pid => S.peoples[pid].contact >= 2 && D.ppl[pid] && D.ppl[pid].seesUs && !/^TODO/.test(D.ppl[pid].seesUs));
   const quote = met.length && hstr(String(today)) % 3 === 0 ? PA.seesUs.replace('{people}', D.ppl[pick(met, 'q')].name).replace('{line}', D.ppl[pick(met, 'q')].seesUs) : null;
   S.papers = S.papers || []; S.papers.push({ day: today, issue: S.papers.length ? S.papers[S.papers.length - 1].issue + 1 : 1, headline: head || pick(PA.quiet, 'h'), sections: secs.filter(x => x.items.length).map(x => ({ title: x.title, items: x.items })), gossip, editorial: ed, quote, morale: Math.round(mo), awake: aw.length, food: Math.round(S.res.food) });
+  S.pressDone = 1; pressNote(S.papers[S.papers.length - 1]);
   if (S.papers.length > PA.keep) S.papers.splice(0, S.papers.length - PA.keep);
+}
+function pressNote(pp) {   // v0.53: who was in today's paper, kept on their file
+  if (!pp) return; const bits = [[pp.headline, true]]; for (const sx of pp.sections || []) for (const it of (sx.items || [])) bits.push([typeof it === 'string' ? it : it.text, false]); if (pp.gossip) bits.push([pp.gossip, false]);
+  for (const id of S.order) { const p = P(id), nm = fullName(p); if (nm.length < 4) continue; const hit = bits.find(([t]) => t && t.includes(nm)); if (!hit) continue;
+    p.press = p.press || []; if (p.press.some(x => x.issue === pp.issue)) continue; p.press.unshift({ day: pp.day, issue: pp.issue, text: hit[0], front: hit[1] }); if (p.press.length > 40) p.press.length = 40; }
 }
 /* ---------- colonies (v0.42): outdoor towns on surveyed worlds. Separate buildings on the ground, joined by paths;
    founders from the crew or woken straight from cryo on the ground; they run every day, wherever the Gale is ---------- */
@@ -3145,6 +3171,9 @@ function catchUp(realMs) {
 function serialize() { return JSON.stringify(S); }
 function load(json) {
   S = typeof json === 'string' ? JSON.parse(json) : json;
+  S.genes = S.genes || {}; if (D.life && D.life.dna && D.life.dna.auto && !S.dnaV) for (const id of S.order || []) { const q = S.people[id]; if (q && !S.genes['person:' + id]) S.genes['person:' + id] = Object.assign(geneRec(q), { auto: true, at: q.diedAt || S.t || 0 }); }   // v0.53: everyone on file
+  if (!S.dnaV) S.dnaV = 1;
+  if (S.papers && !S.pressDone) { S.pressDone = 1; for (const pp of S.papers) pressNote(pp); }
   for (const r of S.rooms || []) { if (!r.built && !Number.isFinite(r.progress)) r.progress = r.cells.length * 3; if (r.up && !Number.isFinite(r.upProg)) r.upProg = 0; }   // v0.35.1: repair rooms stuck at NaN by the old admin button
   if (D.st) for (const id in S.people || {}) { const p = S.people[id]; if (p.duty && D.st.aliases[p.duty]) p.duty = D.st.aliases[p.duty]; if (p.prevDuty && D.st.aliases[p.prevDuty]) p.prevDuty = D.st.aliases[p.prevDuty]; }   // v0.29 folded duties
   { let added = 0; for (const m of D.manifest.sleepers) if (S.people && !S.people[m.id]) { S.people[m.id] = Object.assign(JSON.parse(JSON.stringify(m)), { state: 'asleep', reviveLeft: 0, duty: null, trainSkill: null, health: 100, morale: 60, xp: {}, isCaptain: false, look: randomLook() }); S.order.push(m.id); added++; }
@@ -3207,7 +3236,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
