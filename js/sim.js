@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.61.0';
+const VERSION = '0.62.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -1312,7 +1312,7 @@ function canClone(key) {
 function startClone(key) {
   const why = canClone(key); if (why) return why;
   const g = S.genes[key] ? Object.assign({ key }, S.genes[key]) : geneList().find(x => x.key === key), G = g.kind === 'person' ? D.hb.genes.person : D.hb.genes.animal;
-  pay(G.cost); S.cloneJobs.push({ id: S.uid++, key, label: g.label, kind: g.kind, done: S.t + G.days * DAY });
+  pay(G.cost); const fast = STX() ? Math.min(0.5, effAmt('cloning_tech', 'cloneSpeed') + effAmt('vault_keeper', 'cloneSpeed')) : 0; S.cloneJobs.push({ id: S.uid++, key, label: g.label, kind: g.kind, done: S.t + Math.round(G.days * DAY * (1 - fast)) });
   log('The cloning lab started growing ' + (g.kind === 'person' ? 'a clone of ' + g.label : g.label.toLowerCase() + 's') + '. About ' + G.days + ' days.', g.kind === 'person' ? 'alert' : 'info');
   if (g.kind === 'person') log('CAM: A body, not a person. Whatever grows in that tank will not remember being ' + g.label + '. I would like that written down somewhere.', 'cam');
   return '';
@@ -2702,6 +2702,7 @@ function flows() {
   const scrubbers = okCount('air_scrubber');
   add('air', 'Scrubbers' + (scrubbers > 1 ? ' ×' + scrubbers : '') + ' (automatic)', scrubbers * 4 * 2 * pf);
   add('air', 'Scrubber crew', out('scrubber_maint') * 1.5 * 2 * pf);
+  if (STX() && okCount('arboretum')) add('air', 'Groundskeeper', effAmt('groundskeeper', 'air') * pf);
   if (hydro) add('air', 'Plants in hydroponics', hydro * 2 * 2 * pf);
   add('air', 'Breathing (' + nh + ')', -nh * 2); add('air', alienAir >= 0 ? 'Other crew breathing out' : 'Other crew breathing', alienAir);
   if (okCount('lab')) add('research', 'Research crew', out('research_shift') * 0.5 * pf);
@@ -2710,7 +2711,7 @@ function flows() {
   return { F, sum, pf };
 }
 function day() {
-  SSC = null; printPaper(); dnaDay(); mishapDay(); planDay(); econDay(); runsDay(); captiveDay();
+  SSC = null; printPaper(); dnaDay(); mishapDay(); planDay(); econDay(); runsDay(); captiveDay(); if (STX() && sp('gym_staff') > 0) { const hh = effAmt('gym_staff', 'healthAll') * 4; for (const p of working()) if (p.health < 100) p.health = Math.min(100, p.health + hh); }
   const sw = S.cfg.switches, aw = awake(), work = working(), n = aw.length;
   const offline = !!S.offlineRun;
   const out = id => shiftOutput(id);

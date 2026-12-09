@@ -734,6 +734,7 @@ function buildPanel(g) {
     if (!mod.variants.some(v => v.id === b.variant)) b.variant = mod.variants[0].id;
     return `<h3 style="margin:0 0 6px">Build a room</h3><div class="pal" role="radiogroup" aria-label="Room">${list.map(r => { const locked = r.unlockAct > S.act; return `<button role="radio" aria-checked="${r.id === b.type}" aria-pressed="${r.id === b.type}" data-bt="${r.id}"${locked ? ' aria-disabled="true"' : ''}><strong>${esc(r.label)}</strong><br><span class="muted" style="font-size:.78rem">${locked ? 'Later (act ' + r.unlockAct + ')' : Object.entries(r.cost).filter(([, v]) => v).map(([k, v]) => v + ' ' + k).join(', ') || 'free'}${D.ship.modules[r.id].walkthrough ? ' · walk-through' : ''}</span></button>`; }).join('')}</div>
      <p class="muted" style="font-size:.85rem;margin:6px 0">Building on ${esc(deckName(b.deck))}. ${b.type === 'lift' ? 'Place a lift shaft once: a free stop appears at the same spot on every deck as soon as that spot is open (repaired, or a new deck added).' : esc(def.notes)}</p>
+     ${roomAboutHTML(b.type, false)}
      <h4 style="margin:6px 0 4px">Shape <span class="muted" style="font-weight:400;font-size:.8rem">(bigger shapes make more and use more power)</span></h4><div class="pal" role="radiogroup" aria-label="Shape">${mod.variants.filter(v => !v.hidden).map(v => { const n = v.mask.join('').split('#').length - 1; return `<button role="radio" aria-checked="${v.id === b.variant}" aria-pressed="${v.id === b.variant}" data-bv="${v.id}">${maskHTML(v.mask, v.round)}${esc(v.label)} <span class="muted" style="font-size:.78rem">×${Math.round(n / mod.base * 100) / 100}</span></button>`; }).join('')}</div>
      <h4 style="margin:6px 0 4px">Finish</h4><div class="pal" role="radiogroup" aria-label="Finish">${D.ship.finishes.map(f => `<button role="radio" aria-checked="${f.id === b.finish}" aria-pressed="${f.id === b.finish}" data-bf="${f.id}">${esc(f.label)}</button>`).join('')}</div>
      ${posControls(g)}`;
@@ -1934,6 +1935,22 @@ function openStaffPicker(dutyId, back) {
    <ul class="plain">${ppl.map(x => `<li><span>${pic(x.p, 40)} <strong>${esc(nameFor(x.p))}</strong> ${fitMark(x.v)}<br><span class="muted" style="font-size:.8rem">now: ${x.p.duty && D.duty[x.p.duty] ? esc(D.duty[x.p.duty].label) : 'no duty'}</span></span><button class="btn small primary" data-take="${x.p.id}">Assign</button></li>`).join('') || '<li class="muted">Nobody is free.</li>'}</ul>`,
     sh => sh.querySelectorAll('[data-take]').forEach(b => b.onclick = () => { const e = handAssign(b.dataset.take, dutyId); if (e) return toast(e); AUDIO.play('confirm'); renderAll(true); back(); }));
 }
+/* what a room does, and what its staff add (v0.62): from rooms.json and stations.json */
+function staffEffects(type) {
+  const st = D.stations && D.stations.stations[type], E = (D.stations && D.stations.effects) || {}, out = [];
+  if (st) { const cd = D.duties.find(d => d.id === st.crew); if (cd) out.push({ id: cd.id, label: cd.label, about: (E[cd.id] && E[cd.id].about) || ('Does the room’s everyday work: ' + cd.output + '.'), crew: true }); for (const sid of st.specialists || []) { const sd = D.duties.find(d => d.id === sid); if (sd) out.push({ id: sid, label: (E[sid] && E[sid].label) || sd.label, about: (E[sid] && E[sid].about) || sd.output }); } }
+  else for (const d of D.duties.filter(x => x.room === type && !(D.stations && D.stations.aliases[x.id]))) out.push({ id: d.id, label: (E[d.id] && E[d.id].label) || d.label, about: (E[d.id] && E[d.id].about) || d.output });
+  return out;
+}
+function roomAboutHTML(type, open) {
+  const def = D.room[type]; if (!def || !def.about) return '';
+  const fx = staffEffects(type), wall = /outside wall/i.test(def.notes || '');
+  return `<details class="about"${open ? '' : ''}><summary>ⓘ About this room</summary>
+    <p style="margin:4px 0"><strong>By itself:</strong> ${esc(def.about)}</p>
+    <p style="margin:4px 0"><strong>Staff:</strong> ${esc(def.staffTip || '')}</p>
+    ${fx.length ? `<ul class="plain" style="font-size:.88rem">${fx.map(f => `<li style="display:block"><strong>${esc(f.label)}</strong>${f.crew ? ' <span class="muted">(crew)</span>' : ''}: ${esc(f.about)}</li>`).join('')}</ul>` : ''}
+    <p class="muted" style="font-size:.82rem;margin:4px 0">Power ${def.power > 0 ? '+' + def.power : def.power} per size${def.staff ? ' · ' + def.staff + ' staff slots per size' : ''}${wall ? ' · needs an outside wall' : ''}. Any room with staff wears out half as fast.</p></details>`;
+}
 function openRoom(uid) {
   const r = S.rooms.find(x => x.uid === uid); if (!r) return;
   const def = D.room[r.type];
@@ -1941,6 +1958,7 @@ function openRoom(uid) {
   const staff = SIM.working().filter(p => duties.some(d => d.id === p.duty));
   const v = SIM.variantOf(r.type, r.variant);
   openSheet(`<h2>${esc(def.label)}</h2><p class="muted">${esc(D.departments.find(d => d.id === def.dept).label)} · ${esc(deckName(r.deck || 0))} · ${esc(v.label)} · ${r.cells.length} cells at ${cellName(r.x, r.y)} · size ×${r.size} · power ${def.power > 0 ? '+' + def.power : Math.round(def.power * r.size * 10) / 10}</p>
+   ${roomAboutHTML(r.type, true)}
    <p>${esc(def.notes)}</p><p class="${SIM.isLinked(r) ? 'muted' : 'bad'}" style="font-size:.9rem">Access: ${esc(viaText(r))}.</p>
    ${r.built ? `<div class="kv"><span>Condition</span>${bar(r.cond, 'Condition')}</div>${r.cond < 30 ? '<p class="bad">Broken: it does nothing until repaired. Assign someone to Repair rounds or Fixing a breakdown.</p>' : ''}` :
      `<p class="warn">Under construction: ${Math.round(r.progress / (r.cells.length * 3) * 100)}%. CAM's drones help a little; assign people to Construction to speed it up.</p><div class="row" role="group" aria-label="Build priority">${['high', 'normal', 'low'].map(p => `<button class="btn small" data-rprio="${p}" aria-pressed="${(r.prio || 'normal') === p}">${p === 'high' ? '▲ High priority' : p === 'low' ? '▼ Low' : '● Normal'}</button>`).join('')}</div>`}
@@ -2172,7 +2190,7 @@ function openPerson(id) {
    ${canAssign ? `<h3 style="margin-top:10px">Duty</h3>${p.state === 'reviving' ? '<p class="muted" style="font-size:.85rem;margin:0">Still reviving. The duty starts as soon as they are on their feet.</p>' : ''}
     <button class="btn primary" id="pgrid" style="margin:4px 0">Choose a duty… <span class="muted" style="font-weight:400">(now: ${p.duty && D.duty[p.duty] ? esc(D.duty[p.duty].label) : 'none'}${p.duty && D.duty[p.duty] ? ' ' + fitMark(dutyFit(p, D.duty[p.duty]), true) : ''})</span></button>
     ${D.managers ? `<p style="font-size:.85rem;margin:2px 0">${p.lock ? '🔒 Locked: managers won’t move them.' : 'Unlocked: a personnel officer may move them.'} <button class="btn small" id="plock">${p.lock ? 'Unlock' : 'Lock'}</button></p>` : ''}
-    <label class="field"><span>Or pick from the list</span><select id="pduty"><option value="">No duty (rest)</option>${Object.entries(groups).map(([dep, ds]) => `<optgroup label="${esc(D.departments.find(d => d.id === dep).label)}">${ds.map(d => `<option value="${d.id}"${p.duty === d.id ? ' selected' : ''}>${esc(d.label)}${d.id !== 'train' && SIM.isOffRole(p, d.id) ? ' (untrained)' : ''} — ${SIM.effSkill(p, d.skill).toFixed(1)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    <label class="field"><span>Or pick from the list</span><select id="pduty"><option value="">No duty (rest)</option>${Object.entries(groups).map(([dep, ds]) => `<optgroup label="${esc(D.departments.find(d => d.id === dep).label)}">${ds.map(d => `<option value="${d.id}"${p.duty === d.id ? ' selected' : ''}>${esc(d.label)}${d.id !== 'train' && SIM.isOffRole(p, d.id) ? ' (untrained)' : ''} — ${SIM.effSkill(p, d.skill).toFixed(1)}</option>`).join('')}</optgroup>`).join('')}</select></label>${p.duty ? (() => { const E = (D.stations && D.stations.effects) || {}, d = D.duties.find(x => x.id === p.duty), sid = D.stations && SIM.stationOfDuty(p.duty), st = sid && D.stations.stations[sid]; const txt = (E[p.duty] && E[p.duty].about) || (st && st.crew === p.duty ? 'Does the ' + D.room[sid].label.toLowerCase() + '’s everyday work: ' + d.output + '.' : d && d.output); return txt ? `<p class="muted" style="font-size:.85rem;margin:4px 0">ⓘ ${esc(txt)}</p>` : ''; })() : ''}
     <label class="field" id="ptrainwrap"${p.duty === 'train' ? '' : ' hidden'}><span>Skill to train</span><select id="ptrain">${D.skills.map(s => `<option value="${s.id}"${p.trainSkill === s.id ? ' selected' : ''}>${esc(s.label)} (now ${p.skills[s.id] || 0})</option>`).join('')}</select></label>
     <p class="muted" style="font-size:.82rem">The number is how well they'd do it. Untrained people still help, learn as they go, and slowly lose morale if they're stuck outside their calling.</p>
     <div class="row">${!p.isCaptain ? `<button class="btn" id="pheir"${S.heir === p.id ? ' disabled' : ''}>${S.heir === p.id ? 'Named heir' : 'Name as heir'}</button>` : ''}${p.state === 'active' && !p.isCaptain ? `<button class="btn" id="pfreeze"${SIM.canFreeze(p.id) ? ' aria-disabled="true"' : ''}>Back to cryo (${esc(costText(D.peoples.crew.freeze.cost))})</button>` : ''}</div>` : ''}

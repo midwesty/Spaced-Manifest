@@ -264,3 +264,4 @@ details.fold[open] > summary { margin-bottom: 6px; }
 .cbar { display: inline-block; width: 110px; height: 8px; border-radius: 4px; background: rgba(241,230,208,.15); vertical-align: middle; overflow: hidden; }
 .cbar > span, .ctrack > span { display: block; height: 100%; background: #f0b44c; }
 .ctrack { height: 12px; border-radius: 6px; background: rgba(241,230,208,.15); overflow: hidden; margin: 4px 0 8px; }
+.about > summary { cursor: pointer; color: var(--accent, #f0b44c); font-size: .9rem; margin: 4px 0; }

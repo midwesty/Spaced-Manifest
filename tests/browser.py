@@ -100,7 +100,9 @@ def steps(pg, name):
     if pg.evaluate(f"SIM.S.rooms.find(r => r.uid === {qid}).y") != 11: errors.append(f'{name}: moving a room failed: ' + pg.inner_text('#bpanel')[-100:])
     pg.click('#bundo')
     # v0.54: copy a room
-    pg.click(f'[data-room="{qid}"]'); pg.wait_for_selector('#rcopy'); pg.click('#rcopy'); pg.wait_for_selector('#bplace')
+    pg.click(f'[data-room="{qid}"]'); pg.wait_for_selector('#rcopy');
+    if pg.locator('.sheet details.about').count() != 1: errors.append(f'{name}: no About this room on the room sheet')
+    pg.click('#rcopy'); pg.wait_for_selector('#bplace')
     n0 = pg.evaluate("SIM.S.rooms.length"); pg.click('#bplace')
     if pg.evaluate("SIM.S.rooms.length") != n0 + 1: errors.append(f'{name}: copying a room did not build a copy: ' + pg.inner_text('#bpanel')[-120:])
     else: pg.click('#bundo')

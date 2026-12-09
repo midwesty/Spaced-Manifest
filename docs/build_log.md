@@ -16,6 +16,19 @@
 
 
 
+## v0.62.0 — room descriptions and real staff effects (Dec 9, 2026)
+- **ⓘ About this room** on every room's sheet and in the build panel when you pick a room type. It covers:
+  - what the room does by itself
+  - what staff add, listing each crew and specialist job with its effect
+  - power and staff slots, and whether it needs an outside wall
+- **Duty effects:** each person's duty picker shows what their current duty does.
+- **Jobs that did nothing now matter:**
+  - **Morale lifts:** lounge staff, stage crew, studio artist, rec deck staff, observation guide, laundry crew, barber, swap meet runner.
+  - **Gym staff:** everyone heals a little faster.
+  - **Groundskeeper:** more air from the arboretum, plus morale.
+  - **Faster cloning:** cloning technician (up to 40%) and seed vault keeper (up to 25%), stacking to 50%.
+- The descriptions live in rooms.json (`about`, `staffTip`) and stations.json, ready for the builder and tutorials.
+
 ## v0.61.0 — challenges and achievements (Dec 9, 2026)
 - **Log → Challenges** (🏅 on the Log tab when something is ready). Each reward is tap to claim, or use **Claim all**.
 - **Daily:** 3 a day, resetting at your local midnight, with one swap a day. If you miss them, finish yesterday's set today for half the reward.

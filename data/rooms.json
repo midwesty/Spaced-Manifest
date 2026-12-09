@@ -11,7 +11,9 @@
     "cost": {
       "metals": 0
     },
-    "notes": "Holds the sleepers. Already built; upgrades add batch waking."
+    "notes": "Holds the sleepers. Already built; upgrades add batch waking.",
+    "about": "Keeps the sleepers frozen and wakes them. CAM keeps the pods alive even in a blackout.",
+    "staffTip": "Without a cryo crew, waking is slower and pods wear faster."
   },
   {
     "id": "medbay",
@@ -26,7 +28,9 @@
       "metals": 20,
       "parts": 10
     },
-    "notes": "Revival sickness recovery, injuries, exposure scans."
+    "notes": "Revival sickness recovery, injuries, exposure scans.",
+    "about": "Heals the hurt and sick, speeds recovery after waking (less medicine per wake), and treats exposure.",
+    "staffTip": "No med bay: waking takes 50% longer and costs more medicine."
   },
   {
     "id": "quarters",
@@ -40,7 +44,9 @@
     "cost": {
       "metals": 10
     },
-    "notes": "Bunks for 4; upgrade to family quarters."
+    "notes": "Bunks for 4; upgrade to family quarters.",
+    "about": "Bunks: every bed lets one more person be awake.",
+    "staffTip": "You can only wake as many people as you have beds."
   },
   {
     "id": "galley",
@@ -55,7 +61,9 @@
       "metals": 15,
       "parts": 5
     },
-    "notes": "Turns raw food into meals; morale from good cooks."
+    "notes": "Turns raw food into meals; morale from good cooks.",
+    "about": "Lets cooks work. Everyone eats from the stores either way.",
+    "staffTip": "A cook on shift: no food waste and +5 morale for everyone. No cook: 10% more food used and −5 morale."
   },
   {
     "id": "mess_hall",
@@ -69,7 +77,9 @@
     "cost": {
       "metals": 20
     },
-    "notes": "Social hub; eating together raises morale."
+    "notes": "Social hub; eating together raises morale.",
+    "about": "Eating together: +5 morale for everyone.",
+    "staffTip": "Needs no staff."
   },
   {
     "id": "commissary",
@@ -83,7 +93,9 @@
     "cost": {
       "metals": 10
     },
-    "notes": "Ration pickup; ration-credit economy."
+    "notes": "Ration pickup; ration-credit economy.",
+    "about": "Hands out rations.",
+    "staffTip": "Ration desk staff make shares feel fair: a morale lift."
   },
   {
     "id": "hydroponics",
@@ -98,7 +110,9 @@
       "metals": 20,
       "parts": 10
     },
-    "notes": "Plant food and air. Alien crops once studied."
+    "notes": "Plant food and air. Alien crops once studied.",
+    "about": "Grows food and makes air on its own.",
+    "staffTip": "Crop crew grow much more; a botanist breeds better strains (up to +30% food)."
   },
   {
     "id": "aquaculture",
@@ -113,7 +127,9 @@
       "metals": 25,
       "parts": 10
     },
-    "notes": "Fish and algae; uses water."
+    "notes": "Fish and algae; uses water.",
+    "about": "Fish and algae: food on its own.",
+    "staffTip": "Fish tank crew add more food."
   },
   {
     "id": "arboretum",
@@ -128,7 +144,9 @@
       "metals": 40,
       "organics": 30
     },
-    "notes": "Park deck. Big morale, some air."
+    "notes": "Park deck. Big morale, some air.",
+    "about": "A park: big morale and a little air.",
+    "staffTip": "A groundskeeper adds air and morale."
   },
   {
     "id": "water_reclaimer",
@@ -143,7 +161,9 @@
       "metals": 15,
       "parts": 10
     },
-    "notes": "Recycles water; efficiency upgrades."
+    "notes": "Recycles water; efficiency upgrades.",
+    "about": "Recycles drinking and washing water.",
+    "staffTip": "Crew raise the recycling rate a lot; without them most water is lost."
   },
   {
     "id": "air_scrubber",
@@ -158,7 +178,9 @@
       "metals": 10,
       "parts": 10
     },
-    "notes": "Removes CO2; plants help."
+    "notes": "Removes CO2; plants help.",
+    "about": "Scrubs air on its own.",
+    "staffTip": "Scrubber crew add a lot more air."
   },
   {
     "id": "water_reservoir",
@@ -172,7 +194,9 @@
     "cost": {
       "metals": 30
     },
-    "notes": "Water storage; doubles as a swimming pool."
+    "notes": "Water storage; doubles as a swimming pool.",
+    "about": "Stores water; doubles as a pool.",
+    "staffTip": "Needs no staff."
   },
   {
     "id": "reactor",
@@ -186,7 +210,9 @@
     "cost": {
       "metals": 0
     },
-    "notes": "Main power. Fuel-hungry. Accidents are rare and bad."
+    "notes": "Main power. Fuel-hungry. Accidents are rare and bad.",
+    "about": "Main power, while it has fuel.",
+    "staffTip": "Reactor crew add power; a fuel handler burns less fuel."
   },
   {
     "id": "power_storage",
@@ -201,7 +227,9 @@
       "metals": 15,
       "parts": 10
     },
-    "notes": "Batteries; smooths shortages."
+    "notes": "Batteries; smooths shortages.",
+    "about": "Batteries that cover short power gaps.",
+    "staffTip": "Needs no staff."
   },
   {
     "id": "bridge",
@@ -215,7 +243,9 @@
     "cost": {
       "metals": 0
     },
-    "notes": "Helm, viewport, star map. Captain's station."
+    "notes": "Helm, viewport, star map. Captain's station.",
+    "about": "The ship's control room. The ship can't lose it.",
+    "staffTip": "A helm officer shortens trips (up to 25%); a navigator saves fuel (up to 25%). The personnel officer staffs the ship to your rules."
   },
   {
     "id": "observation",
@@ -230,7 +260,9 @@
       "metals": 20,
       "crystals": 5
     },
-    "notes": "Big viewport. Morale; stargazing; dates."
+    "notes": "Big viewport. Morale; stargazing; dates.",
+    "about": "A big viewport: morale, stargazing and dates.",
+    "staffTip": "An observation guide adds a morale lift."
   },
   {
     "id": "comms",
@@ -245,7 +277,9 @@
       "metals": 10,
       "parts": 10
     },
-    "notes": "Messages to colonies (with delay); signals."
+    "notes": "Messages to colonies (with delay); signals.",
+    "about": "Talks to colonies and peoples; picks up signals.",
+    "staffTip": "Comms crew learn alien languages; a signal analyst sometimes finds new leads."
   },
   {
     "id": "archive",
@@ -260,7 +294,9 @@
       "metals": 10,
       "parts": 5
     },
-    "notes": "Earth's library. Cross-training courses."
+    "notes": "Earth's library. Cross-training courses.",
+    "about": "Earth's library.",
+    "staffTip": "An archivist helps trainees learn faster."
   },
   {
     "id": "schoolroom",
@@ -274,7 +310,9 @@
     "cost": {
       "metals": 15
     },
-    "notes": "Kids' schooling; adult classes."
+    "notes": "Kids' schooling; adult classes.",
+    "about": "Classes for children and adults.",
+    "staffTip": "A teacher gives children in class real skills."
   },
   {
     "id": "nursery",
@@ -288,7 +326,9 @@
     "cost": {
       "metals": 10
     },
-    "notes": "Childcare so parents can work."
+    "notes": "Childcare so parents can work.",
+    "about": "Childcare.",
+    "staffTip": "Crèche staff let parents of small children worry less (morale)."
   },
   {
     "id": "chapel",
@@ -302,7 +342,9 @@
     "cost": {
       "metals": 10
     },
-    "notes": "Faith, funerals, weddings. Faiths change on colonies."
+    "notes": "Faith, funerals, weddings. Faiths change on colonies.",
+    "about": "Faith, funerals and weddings.",
+    "staffTip": "A service leader lifts morale."
   },
   {
     "id": "commons",
@@ -316,7 +358,9 @@
     "cost": {
       "metals": 15
     },
-    "notes": "Meetings, markets, fairs."
+    "notes": "Meetings, markets, fairs.",
+    "about": "Meetings, markets and fairs; a place for crew businesses.",
+    "staffTip": "Needs no staff."
   },
   {
     "id": "lounge",
@@ -331,7 +375,9 @@
       "metals": 15,
       "organics": 5
     },
-    "notes": "Drinks, music, gambling."
+    "notes": "Drinks, music, gambling.",
+    "about": "Drinks, music and games in free time; a place for crew businesses.",
+    "staffTip": "Lounge staff add a morale lift."
   },
   {
     "id": "gym",
@@ -345,7 +391,9 @@
     "cost": {
       "metals": 15
     },
-    "notes": "Fitness; offsets low-gravity bone loss."
+    "notes": "Fitness; offsets low-gravity bone loss.",
+    "about": "Fitness; offsets low-gravity bone loss.",
+    "staffTip": "Gym staff help everyone heal a little faster."
   },
   {
     "id": "rec_deck",
@@ -359,7 +407,9 @@
     "cost": {
       "metals": 25
     },
-    "notes": "Sports, arcade, ring-ball."
+    "notes": "Sports, arcade, ring-ball.",
+    "about": "Sports and games in free time.",
+    "staffTip": "Rec deck staff add a morale lift."
   },
   {
     "id": "theater",
@@ -373,7 +423,9 @@
     "cost": {
       "metals": 25
     },
-    "notes": "Screenings, plays, concerts."
+    "notes": "Screenings, plays, concerts.",
+    "about": "Screenings, plays and concerts.",
+    "staffTip": "Stage crew add a morale lift."
   },
   {
     "id": "studio",
@@ -387,7 +439,9 @@
     "cost": {
       "metals": 10
     },
-    "notes": "Art, pottery, music."
+    "notes": "Art, pottery, music.",
+    "about": "Art, pottery and music.",
+    "staffTip": "A studio artist adds a morale lift."
   },
   {
     "id": "swap_meet",
@@ -401,7 +455,9 @@
     "cost": {
       "metals": 10
     },
-    "notes": "Crew trade goods for credits."
+    "notes": "Crew trade goods for credits.",
+    "about": "A market: room for up to four crew businesses.",
+    "staffTip": "A swap meet runner adds a small morale lift."
   },
   {
     "id": "quartermaster",
@@ -415,7 +471,9 @@
     "cost": {
       "metals": 0
     },
-    "notes": "Storage, credits, contracts."
+    "notes": "Storage, credits, contracts.",
+    "about": "Stores and contracts; room for crew businesses.",
+    "staffTip": "Inventory crew cut food waste (up to 12%)."
   },
   {
     "id": "council",
@@ -429,7 +487,9 @@
     "cost": {
       "metals": 20
     },
-    "notes": "Government; tribunals; elections."
+    "notes": "Government; tribunals; elections.",
+    "about": "Where the council meets.",
+    "staffTip": "Council sessions steady the ship (morale)."
   },
   {
     "id": "brig",
@@ -444,7 +504,9 @@
       "metals": 20,
       "parts": 5
     },
-    "notes": "Holding cells."
+    "notes": "Holding cells.",
+    "about": "Holding cells for prisoners and sentences.",
+    "staffTip": "Guards hold prisoners and cut fights aboard."
   },
   {
     "id": "memorial",
@@ -458,7 +520,9 @@
     "cost": {
       "metals": 5
     },
-    "notes": "Names of the dead. Ashes go to the reclaimers."
+    "notes": "Names of the dead. Ashes go to the reclaimers.",
+    "about": "Names of the dead.",
+    "staffTip": "A memorial keeper helps grief fade faster."
   },
   {
     "id": "laundry",
@@ -472,7 +536,9 @@
     "cost": {
       "metals": 10
     },
-    "notes": "Water-hungry; recycles."
+    "notes": "Water-hungry; recycles.",
+    "about": "Clean clothes; uses water.",
+    "staffTip": "Laundry crew add a small morale lift."
   },
   {
     "id": "grooming",
@@ -486,7 +552,9 @@
     "cost": {
       "metals": 5
     },
-    "notes": "Haircuts, barber."
+    "notes": "Haircuts, barber.",
+    "about": "Haircuts and grooming.",
+    "staffTip": "A barber adds a small morale lift."
   },
   {
     "id": "workshop",
@@ -501,7 +569,9 @@
       "metals": 10,
       "parts": 5
     },
-    "notes": "Repairs, parts, tinkering."
+    "notes": "Repairs, parts, tinkering.",
+    "about": "The base for repair crews.",
+    "staffTip": "Repair crews fix rooms all over the ship; nobody on repair means things fall apart."
   },
   {
     "id": "fabricator",
@@ -516,7 +586,9 @@
       "metals": 30,
       "parts": 20
     },
-    "notes": "Makes parts, gear, furniture, clothes."
+    "notes": "Makes parts, gear, furniture, clothes.",
+    "about": "Turns metals into parts.",
+    "staffTip": "Fabricator crew set how many parts; a gear maker halves suit costs."
   },
   {
     "id": "hangar",
@@ -531,7 +603,9 @@
       "metals": 50,
       "parts": 20
     },
-    "notes": "Shuttles and mission craft. Pilots need this."
+    "notes": "Shuttles and mission craft. Pilots need this.",
+    "about": "Holds and launches craft.",
+    "staffTip": "Hangar crew keep craft repaired; a mission planner raises every mission's odds; a flight instructor keeps pilots sharp."
   },
   {
     "id": "eva_airlock",
@@ -546,7 +620,9 @@
       "metals": 15,
       "parts": 10
     },
-    "notes": "Spacewalks, hull repair."
+    "notes": "Spacewalks, hull repair.",
+    "about": "Spacewalks.",
+    "staffTip": "Hull walkers repair across the ship."
   },
   {
     "id": "mining_bay",
@@ -561,7 +637,9 @@
       "metals": 40,
       "parts": 20
     },
-    "notes": "Refines ore and ice from missions."
+    "notes": "Refines ore and ice from missions.",
+    "about": "Refines what missions bring back.",
+    "staffTip": "Crew refine silicates into metals; an ice processor makes water and fuel."
   },
   {
     "id": "lab",
@@ -576,7 +654,9 @@
       "metals": 20,
       "parts": 15
     },
-    "notes": "Research points; scans; tech."
+    "notes": "Research points; scans; tech.",
+    "about": "Research.",
+    "staffTip": "Research crew make research; a sample analyst gets more from mission finds."
   },
   {
     "id": "xeno_lab",
@@ -592,7 +672,9 @@
       "parts": 20,
       "crystals": 5
     },
-    "notes": "Study captured species: materials, medicine, food."
+    "notes": "Study captured species: materials, medicine, food.",
+    "about": "Studies captured species.",
+    "staffTip": "Crew study specimens; a chemist turns organics into medicine."
   },
   {
     "id": "husbandry",
@@ -607,7 +689,9 @@
       "metals": 40,
       "parts": 10
     },
-    "notes": "Domesticate and breed species; new meats."
+    "notes": "Domesticate and breed species; new meats.",
+    "about": "Pens for animals.",
+    "staffTip": "Keepers feed and care; specialists breed, tame and butcher."
   },
   {
     "id": "mutation_lab",
@@ -624,7 +708,9 @@
       "crystals": 15,
       "exotics": 5
     },
-    "notes": "Targeted exposure experiments. Controversial."
+    "notes": "Targeted exposure experiments. Controversial.",
+    "about": "Controlled exposure experiments on animals.",
+    "staffTip": "Crew run the trials."
   },
   {
     "id": "training_sim",
@@ -640,7 +726,9 @@
       "parts": 20,
       "crystals": 5
     },
-    "notes": "Faster cross-training."
+    "notes": "Faster cross-training.",
+    "about": "Fast cross-training.",
+    "staffTip": "A sim instructor helps trainees learn faster."
   },
   {
     "id": "ai_core",
@@ -654,7 +742,9 @@
     "cost": {
       "metals": 0
     },
-    "notes": "The AI. Glassform crystals upgrade it."
+    "notes": "The AI. Glassform crystals upgrade it.",
+    "about": "CAM itself. The ship can't lose it.",
+    "staffTip": "Core maintenance slowly raises CAM's trust."
   },
   {
     "id": "lift",
@@ -668,7 +758,9 @@
     "cost": {
       "metals": 10
     },
-    "notes": "Links decks. People pass through it."
+    "notes": "Links decks. People pass through it.",
+    "about": "Joins decks. People and the access network pass through it.",
+    "staffTip": "Needs no staff and no power."
   },
   {
     "id": "docking_bay",
@@ -683,7 +775,9 @@
       "metals": 40,
       "parts": 15
     },
-    "notes": "A docking collar through the hull: your shuttles and visiting craft tie up here. Needs an outside wall."
+    "notes": "A docking collar through the hull: your shuttles and visiting craft tie up here. Needs an outside wall.",
+    "about": "A docking collar for your craft and visitors. Needs an outside wall.",
+    "staffTip": "Dock crew carry more cargo."
   },
   {
     "id": "gun_pod",
@@ -698,7 +792,9 @@
       "metals": 30,
       "parts": 15
     },
-    "notes": "A crewed gun turret on the hull, reached through a hatch here. Drones can run it at half strength if no one is assigned. Needs an outside wall."
+    "notes": "A crewed gun turret on the hull, reached through a hatch here. Drones can run it at half strength if no one is assigned. Needs an outside wall.",
+    "about": "A crewed gun on the hull. Needs an outside wall.",
+    "staffTip": "A gunner gives full strength; drones run it at half."
   },
   {
     "id": "drone_bay",
@@ -713,7 +809,9 @@
       "metals": 40,
       "parts": 30
     },
-    "notes": "CAM's drones launch from racks on the hull: they run unmanned gunner pods at half strength and patrol for damage. Needs an outside wall."
+    "notes": "CAM's drones launch from racks on the hull: they run unmanned gunner pods at half strength and patrol for damage. Needs an outside wall.",
+    "about": "CAM's drones: run empty gun pods and patrol for damage. Needs an outside wall.",
+    "staffTip": "Drone operators run more pods."
   },
   {
     "id": "seed_vault",
@@ -728,7 +826,9 @@
       "metals": 40,
       "parts": 20
     },
-    "notes": "Frozen embryos and DNA of every Earth animal the ship carries. Irreplaceable."
+    "notes": "Frozen embryos and DNA of every Earth animal the ship carries. Irreplaceable.",
+    "about": "Frozen embryos and DNA of every Earth animal aboard.",
+    "staffTip": "A vault keeper makes clones grow faster."
   },
   {
     "id": "captains_quarters",
@@ -743,7 +843,9 @@
       "metals": 30,
       "parts": 10
     },
-    "notes": "The captain's own room: more space for decor, aquariums and trophies. Passes down the captain line. One per ship."
+    "notes": "The captain's own room: more space for decor, aquariums and trophies. Passes down the captain line. One per ship.",
+    "about": "The captain's room, with extra space for decor.",
+    "staffTip": "Needs no staff."
   },
   {
     "id": "habitat",
@@ -759,7 +861,9 @@
       "parts": 20,
       "chemicals": 5
     },
-    "notes": "A sealed room tuned to one people's home world: its heat, wet, soil or light. Crew from that world live here (4 per room). Retune it any time."
+    "notes": "A sealed room tuned to one people's home world: its heat, wet, soil or light. Crew from that world live here (4 per room). Retune it any time.",
+    "about": "A home tuned to another people's world.",
+    "staffTip": "A habitat keeper keeps alien crew healthy."
   },
   {
     "id": "cloning_lab",
@@ -776,6 +880,8 @@
       "crystals": 10,
       "exotics": 10
     },
-    "notes": "Grows animals and people from the gene vault. Animals take days, people take weeks. A clone has the body, never the memories."
+    "notes": "Grows animals and people from the gene vault. Animals take days, people take weeks. A clone has the body, never the memories.",
+    "about": "Grows animals (days) and people (weeks) from the gene vault. Clones have the body, never the memories.",
+    "staffTip": "A cloning technician makes clones grow faster."
   }
 ]
