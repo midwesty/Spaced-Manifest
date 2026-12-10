@@ -16,6 +16,12 @@
 
 
 
+## v0.67.1 — peoples in friends' galaxies (Dec 9, 2026)
+- A friend's galaxy now has its alien peoples exactly where the friend's game put them (placed from their galaxy number, the same way). Same peoples as at home, spread across both galaxies; your relationship with each people stays your own.
+- Roaming peoples (like the Poignance fleet) get a base in each galaxy.
+- Galaxies linked under v0.67 fill in their peoples on the next check-in.
+- Placing peoples was split into its own step; every existing galaxy places them exactly as before (checked on six seeds).
+
 ## v0.67.0 — the shared universe and the portal (Dec 9, 2026)
 - **Shared home system:** Landfall is everyone's crossroads. Friends' colonies there show on our map, and ours on theirs.
 - **The portal:** once linked, a portal in orbit of Landfall leads to each friend's galaxy, rebuilt in our game from their galaxy number (same stars, worlds and creatures they see). Star map → pick a galaxy. Crossing adds about 4 hours to a trip; then their galaxy flies like ours. Distances between galaxies run through Landfall.

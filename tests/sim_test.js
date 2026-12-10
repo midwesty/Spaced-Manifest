@@ -1736,6 +1736,15 @@ SIM.advance(1440 * 2); sane(SIM.S);
   A.S.fh.members = [{ id: 'shipAAAA', ship: 'Jerk Gale', status: 'active', info: A.fleetInfo() }, { id: 'shipBBBB', ship: 'Lark', status: 'active', info: B.fleetInfo() }];
   ok(A.fleetApply() === 1 && A.S.map.systems.length === n0 + B.S.map.systems.length - 1, 'the friend’s galaxy joins our map, minus the shared home');
   ok(A.fleetApply() === 0, 'only once');
+  { const pids = Object.keys(B.S.peoples), same = pids.every(pid => B.S.peoples[pid].worlds.every(w => A.S.peoples[pid].worlds.includes(A.brCode('shipBBBB') + '_' + w)));
+    ok(pids.length && same, 'their peoples live where their game put them');
+    const fl = pids.find(pid => B.S.peoples[pid].base); ok(!fl || (A.S.peoples[fl].bases || []).includes(A.brCode('shipBBBB') + '_' + B.S.peoples[fl].base), 'a roaming people has a base in their galaxy too');
+    const pw = pids.find(pid => B.S.peoples[pid].worlds.length), w = pw && A.brCode('shipBBBB') + '_' + B.S.peoples[pw].worlds[0], wsys = w && A.S.map.systems.find(q => q.planets.some(p => p.id === w));
+    ok(!pw || (A.planetById(w).people === pw && wsys && A.teleport(wsys.id) === '' && A.peopleHere(pw)), 'and you can meet them there');
+    if (wsys) A.teleport('landfall');
+    // a galaxy added by v0.67 (no peoples yet) gets them on the next check-in
+    for (const pid of pids) A.S.peoples[pid].worlds = A.S.peoples[pid].worlds.filter(x => x.indexOf(A.brCode('shipBBBB')) !== 0); A.S.fh.brPeople = {};
+    A.fleetApply(); ok(pids.every(pid => B.S.peoples[pid].worlds.every(w2 => A.S.peoples[pid].worlds.includes(A.brCode('shipBBBB') + '_' + w2))), 'older linked galaxies fill in their peoples'); }
   const code = A.brCode('shipBBBB'), fs1 = A.S.map.systems.find(s => s.br === code && s.lid === 'sys1'), bs1 = B.S.map.systems.find(s => s.id === 'sys1');
   ok(fs1 && fs1.name === bs1.name && fs1.planets.length === bs1.planets.length, 'their systems match what they see');
   if (fs1.planets[0] && bs1.planets[0]) { fs1.planets[0].scan = 2; bs1.planets[0].scan = 2; ok(JSON.stringify(A.faunaOf(fs1.planets[0]).map(f => f.name)) === JSON.stringify(B.faunaOf(bs1.planets[0]).map(f => f.name)), 'their planets grow the same creatures in both games'); }

@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.67.0';
+const VERSION = '0.67.1';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -1347,17 +1347,23 @@ function cloneDay() {
   }
 }
 /* ---------- the peoples ---------- */
-function genPeoples() {
-  if (!D.pp) return {};
-  let st = (S.seed ^ 0x2f6b1d) >>> 0; const r = () => { st = (st + 0x6D2B79F5) | 0; let t = Math.imul(st ^ st >>> 15, 1 | st); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const out = {}, taken = new Set(), sys = S.map.systems.filter(x => x.id !== S.map.here);
+const nearBase = (st, sys) => [st.base].concat(st.bases || []).some(id => { const b = id && sysOf(id); return b && (b.id === sys.id || lyBetween(sys, b) < 25); });   // a fleet people can have a base in each galaxy
+function placePeoples(seed, systems, skip) {   // where each people lives in a galaxy; v0.67.1: also run for friends' galaxies, from their number
+  let st = (seed ^ 0x2f6b1d) >>> 0; const r = () => { st = (st + 0x6D2B79F5) | 0; let t = Math.imul(st ^ st >>> 15, 1 | st); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const out = {}, taken = new Set(), sys = systems.filter(x => x.id !== skip), sysOfPl = pl => systems.find(x => x.planets.includes(pl));
   for (const p of D.pp.peoples) {
-    out[p.id] = { contact: 0, attitude: 0, lang: 0, worlds: [], tech: p.tech, techGiven: 0, techUntil: null, outcome: null, base: null };
+    out[p.id] = { worlds: [], base: null };
     if (p.fleet) { const cand = sys.filter(x => ['remnant', 'binary'].includes(x.star)); const b = (cand.length ? cand : sys)[Math.floor(r() * (cand.length || sys.length))]; out[p.id].base = b.id; continue; }
     let pool = []; for (const sy of sys) for (const pl of sy.planets) if (p.biomes.includes(pl.biome) && !taken.has(pl.id)) pool.push(pl);
     if (!pool.length) for (const sy of sys) for (const pl of sy.planets) if (pl.biome !== 'gas_giant' && !taken.has(pl.id)) pool.push(pl);
-    for (let k = 0; k < p.worlds && pool.length; k++) { const pl = pool.splice(Math.floor(r() * pool.length), 1)[0]; pl.people = p.id; taken.add(pl.id); out[p.id].worlds.push(pl.id); pool = pool.filter(q => S.map.systems.find(x => x.planets.includes(q)) !== S.map.systems.find(x => x.planets.includes(pl)) || r() < 0.3); }
+    for (let k = 0; k < p.worlds && pool.length; k++) { const pl = pool.splice(Math.floor(r() * pool.length), 1)[0]; pl.people = p.id; taken.add(pl.id); out[p.id].worlds.push(pl.id); pool = pool.filter(q => sysOfPl(q) !== sysOfPl(pl) || r() < 0.3); }
   }
+  return out;
+}
+function genPeoples() {
+  if (!D.pp) return {};
+  const at = placePeoples(S.seed, S.map.systems, S.map.here), out = {};
+  for (const p of D.pp.peoples) out[p.id] = { contact: 0, attitude: 0, lang: 0, worlds: at[p.id].worlds, tech: p.tech, techGiven: 0, techUntil: null, outcome: null, base: at[p.id].base };
   return out;
 }
 function attWord(a) { return a <= -40 ? 'hostile' : a < -10 ? 'cold' : a < 15 ? 'wary' : a < 45 ? 'warm' : a < 75 ? 'friendly' : 'close'; }
@@ -1382,7 +1388,7 @@ function studyLanguage(pid) {
   if (st.lang >= 100) { st.contact = 3; log('We can talk with ' + P0.name + ' now: haltingly, but really talk.', 'good'); }
   return '';
 }
-function peopleHere(pid) { const st = S.peoples[pid]; if (!st || S.map.trip) return false; return D.ppl[pid].fleet ? st.base === S.map.here : st.worlds.some(w => here().planets.some(p => p.id === w)); }
+function peopleHere(pid) { const st = S.peoples[pid]; if (!st || S.map.trip) return false; return D.ppl[pid].fleet ? (st.base === S.map.here || (st.bases || []).includes(S.map.here)) : st.worlds.some(w => here().planets.some(p => p.id === w)); }
 function canDeal(pid, act) {
   const st = S.peoples[pid]; if (!st) return 'Unknown people.';
   if (st.contact < 3) return 'We cannot really talk with them yet.';
@@ -1419,7 +1425,7 @@ function peoplesDay() {
 }
 function poignantCheck(sys) {
   const P0 = D.ppl.poignant, st = S.peoples && S.peoples.poignant; if (!P0 || !st || S.encounter) return;
-  const near = sys.id === st.base || lyBetween(sys, S.map.systems.find(x => x.id === st.base)) < 25;
+  const near = nearBase(st, sys);
   if (!near || rand() > D.pp.poignant.chancePerArrival) return;
   S.encounter = { kind: 'poignant', sys: sys.id, day: Math.floor(S.t / DAY) };
   log('A Poignant ship has hailed us. Decision needed (Space → Peoples).', 'bad');
@@ -2956,7 +2962,7 @@ function pickKind() {
     if (K.where === 'trip' && !trip) continue; if (K.where === 'orbit' && trip) continue;
     let w = trip ? (K.tripWeight || K.weight) : (K.orbitWeight || K.weight);
     if (K.stars) w *= (sys && K.stars[sys.star]) || 1;
-    if (K.people) { const st = S.peoples && S.peoples[K.people]; if (!st) continue; const base = S.map.systems.find(x => x.id === st.base); if (sys && base && (sys.id === base.id || lyBetween(sys, base) < 25)) w *= 3; }
+    if (K.people) { const st = S.peoples && S.peoples[K.people]; if (!st) continue; if (sys && nearBase(st, sys)) w *= 3; }
     list.push([K, w]);
   }
   let t = rand() * list.reduce((a, x) => a + x[1], 0); for (const [K, w] of list) { if ((t -= w) <= 0) return K; } return list.length ? list[list.length - 1][0] : null;
@@ -4058,6 +4064,14 @@ function fleetBranch(fid, seed, name) {   // add a friend's galaxy to our map (o
     S.map.systems.push(Object.assign(sy, { id: code + '_' + sy.id, lid: sy.id, br: code, brName: name, known: 0, planets: sy.planets.map(p => Object.assign(p, { id: code + '_' + p.id, lid: p.id, seed })) })); }
   return true;
 }
+function fleetBranchPeoples(code, seed) {   // the peoples of a friend's galaxy, where their game put them
+  const F = fleetState(); F.brPeople = F.brPeople || {}; if (F.brPeople[code] || !D.pp || !S.peoples || !S.map.systems.some(q => q.br === code)) return false;
+  seed = Number(seed) >>> 0; const g = genClusterFor(seed), at = placePeoples(seed, g.systems, D.cluster.home.id);
+  for (const pid in at) { const st = S.peoples[pid]; if (!st) continue;
+    for (const lp of at[pid].worlds) { const id = code + '_' + lp, pl = planetById(id); if (pl) { pl.people = pid; if (!st.worlds.includes(id)) st.worlds.push(id); } }
+    if (at[pid].base) { const b = code + '_' + at[pid].base; if (sysOf(b)) { st.bases = st.bases || []; if (!st.bases.includes(b)) st.bases.push(b); } } }
+  F.brPeople[code] = true; return true;
+}
 function fleetBranches() {   // the galaxies on our map: ours, then each friend's
   const out = [{ code: '', name: 'Our galaxy', open: true }], seen = new Set();
   for (const q of S.map.systems) if (q.br && !seen.has(q.br)) { seen.add(q.br); out.push({ code: q.br, name: q.brName || 'A friend', open: fleetBranchOpen(q.br) }); }
@@ -4069,6 +4083,7 @@ function fleetApply() {
   const F = fleetState(), seen = {}; let added = 0;
   for (const m of F.members || []) { if (m.id === F.id || m.status !== 'active' || !m.info) continue; const i = m.info;
     if (i.seed != null && isFinite(Number(i.seed)) && fleetBranch(m.id, i.seed, m.ship)) { added++; log('A portal opened in orbit of ' + D.cluster.home.name + ': it leads to the ' + bareShip(m.ship) + '’s galaxy.', 'good'); }
+    if (i.seed != null && isFinite(Number(i.seed))) fleetBranchPeoples(brCode(m.id), i.seed);   // v0.67.1: also fills in galaxies added before peoples came along
     for (const g of Array.isArray(i.vis) ? i.vis.slice(0, 200) : []) { const id = lidOf(String(g)); if (sysOf(id)) seen[id] = true; } }
   F.seen = seen; return added;
 }
