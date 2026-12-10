@@ -354,4 +354,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Ship → Exterior shows both ships joined by a tube or collar.
 - [ ] Shore leave aboard: crew leave for 2 days and come back with a moodlet; 🚶 Go aboard walks their ship.
 - [ ] Setting off (or Undock) undocks.
+- [ ] (v0.71) ⚖ Trade… with a friend: our side leaves the stores; when they accept, their side arrives on its own; if they decline, ours comes home.
+- [ ] Offer supplies from a colony: payment lands at that colony.
+- [ ] A repeating route: offers go out on schedule; ticking Always accept settles later ones automatically.
 

@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.70.0';
+const VERSION = '0.71.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -3916,6 +3916,9 @@ function fleetPackCrew(pid) {
   const people = grp.map(q => { const o = JSON.parse(JSON.stringify(q)); for (const k of FLEET_LOCAL) delete o[k]; o.isCaptain = false; o.wasState = q.state; return o; });
   return { ids: grp.map(q => q.id), label: groupText(grp), payload: { v: 1, ver: VERSION, ship: S.shipName, t: S.t, lead: pid, people } };
 }
+function giftStore(g) { if (!g || !g.src) return null; const c = (S.colonies || []).find(x => x.id === g.src); return c || false; }
+function takeGift(g) { const c = giftStore(g); if (c) { c.res[g.res] -= g.n; return; } if (g.kind === 'res') S.res[g.res] -= g.n; else if (g.kind === 'credits') econ().treasury -= g.n; else if (g.kind === 'embryos') S.vault[g.sp] -= g.n; }
+function putGift(g) { const c = giftStore(g); if (c) { c.res[g.res] = (c.res[g.res] || 0) + g.n; return; } if (g.kind === 'res') S.res[g.res] = (S.res[g.res] || 0) + g.n; else if (g.kind === 'credits') econ().treasury += g.n; else if (g.kind === 'embryos') { S.vault = S.vault || {}; S.vault[g.sp] = (S.vault[g.sp] || 0) + g.n; } }
 function giftText(g) {
   if (!g) return 'nothing';
   if (g.kind === 'res') return Math.floor(g.n) + ' ' + resLabel(g.res).toLowerCase();
@@ -3935,6 +3938,7 @@ function fleetGiftCheck(g, to) {
   if (!fleetOn() || !fleetState().joined) return 'Join a fleet first, in Space → Comms.';
   if (to !== undefined && !fleetMember(to)) return 'Pick a ship in the fleet.';
   const why = giftShape(g); if (why) return why;
+  if (g.src) { const c = giftStore(g); if (!c) return 'That colony isn’t ours.'; if (g.kind !== 'res') return 'Colonies can only trade supplies.'; if ((c.res[g.res] || 0) < g.n) return c.name + ' only has ' + Math.floor(c.res[g.res] || 0) + ' ' + resLabel(g.res).toLowerCase() + '.'; return ''; }
   if (g.kind === 'res' && (S.res[g.res] || 0) < g.n) return 'We only have ' + Math.floor(S.res[g.res] || 0) + ' ' + resLabel(g.res).toLowerCase() + '.';
   if (g.kind === 'credits') { if (!ECO()) return 'The economy is switched off.'; if (econ().treasury < g.n) return 'The treasury holds ' + credFmt(econ().treasury) + '.'; }
   if (g.kind === 'embryos' && ((S.vault || {})[g.sp] || 0) < g.n) return 'The seed vault has ' + ((S.vault || {})[g.sp] || 0) + '.';
@@ -3943,6 +3947,12 @@ function fleetGiftCheck(g, to) {
 /* put something "in the post": crew leave the ship for now, gifts leave the stores. Undone if it comes back. */
 function fleetHold(mid, kind, data, to) {
   const F = fleetState(), m = fleetMember(to); if (!m) return 'Pick a ship in the fleet.'; if (F.out[mid]) return 'Already sent.';
+  if (kind === 'trade') {
+    const why = fleetGiftCheck(data.give, to) || giftShape(data.want); if (why) return why;
+    takeGift(data.give);
+    F.out[mid] = { kind, to, toName: bareShip(m.ship), at: S.t, gift: Object.assign({}, data.give), want: Object.assign({}, data.want), route: data.route || null, label: giftText(data.give) + ' for ' + giftText(data.want) };
+    log('⚖ Offered the ' + bareShip(m.ship) + ' ' + giftText(data.give) + ' for ' + giftText(data.want) + '.', 'info'); return '';
+  }
   if (kind === 'crew') {
     const why = fleetCanTransfer(data.lead, to); if (why) return why;
     const prev = {};
@@ -3952,7 +3962,7 @@ function fleetHold(mid, kind, data, to) {
     log(flLine('crewOut', { who: data.label, ship: bareShip(m.ship) }), 'info');
   } else {
     const why = fleetGiftCheck(data, to); if (why) return why;
-    if (data.kind === 'res') S.res[data.res] -= data.n; else if (data.kind === 'credits') econ().treasury -= data.n; else if (data.kind === 'embryos') S.vault[data.sp] -= data.n;
+    takeGift(data);
     F.out[mid] = { kind, to, toName: bareShip(m.ship), at: S.t, gift: Object.assign({}, data), label: giftText(data) };
     log(flLine('giftOut', { what: giftText(data), ship: bareShip(m.ship) }), 'info');
   }
@@ -3967,13 +3977,14 @@ function fleetResolve(mid, status) {
   if (status === 'claimed') {
     if (o.kind === 'crew') { for (const id of o.ids) { const p = P(id); if (!p) continue; captureDNA(p); p.fleet = { status: 'gone', to: o.toName }; p.cause = 'transferred to the ' + o.toName; plog(p, 'Transferred to the ' + o.toName + '.'); }
       log(flLine('crewGone', { who: o.label, ship: o.toName }), 'good'); }
+    else if (o.kind === 'trade') { F.owed = F.owed || {}; F.owed[mid] = { want: o.want, src: o.gift.src || null, toName: o.toName, label: o.label, at: S.t }; log('⚖ The ' + o.toName + ' took our trade (' + o.label + '). Their side is on its way.', 'good'); }
     else log(flLine('giftTaken', { what: o.label, ship: o.toName }), 'good');
     return true;
   }
   const why = FLEET_WHY[status] || status;
   if (o.kind === 'crew') { for (const id of o.ids) { const p = P(id); if (!p || !p.fleet) continue; p.state = (o.prev[id] || {}).state || 'active'; p.duty = (o.prev[id] || {}).duty || null; delete p.fleet; }
     if (!quiet) log(flLine('crewBack', { who: o.label, why }), 'info'); }
-  else { const g = o.gift; if (g.kind === 'res') S.res[g.res] = (S.res[g.res] || 0) + g.n; else if (g.kind === 'credits') econ().treasury += g.n; else if (g.kind === 'embryos') S.vault[g.sp] = (S.vault[g.sp] || 0) + g.n;
+  else { putGift(o.gift);
     if (!quiet) log(flLine('giftBack', { what: o.label, why }), 'info'); }
   return true;
 }
@@ -3995,7 +4006,7 @@ function fleetCheckIn(mail) {
 }
 function fleetMailText(mail) {
   const pl = fleetParse(mail); if (!pl) return 'a damaged package';
-  if (mail.kind === 'gift') return giftText(pl.gift);
+  if (mail.kind === 'gift') return pl.trade ? giftText(pl.gift) + ' for ' + giftText(pl.trade.want) : giftText(pl.gift);
   const L = pl.people || [], lead = L.find(o => o.id === pl.lead) || L[0];
   return lead ? lead.name.first + ' ' + lead.name.last + (L.length > 1 ? ' and ' + (L.length - 1) + ' family member' + (L.length > 2 ? 's' : '') : '') : 'crew';
 }
@@ -4159,6 +4170,24 @@ function fleetShoreLeave(ids) {
   for (const p of ps) { p.state = 'leave'; p.leaveUntil = S.t + K.leaveDays * DAY; p.leaveAt = null; p.leaveShip = F.dock.ship; p.prevDuty = p.duty; }
   log(ps.length + ' crew crossed the airlock for ' + K.leaveDays + ' days of shore leave aboard the ' + F.dock.ship + '.', 'good'); return '';
 }
+/* v0.71: trades. The offer holds our side until they answer; when they take it, their side comes back as a payment
+   our game accepts by itself. Offers can come from the ship or from one of our colonies, and can repeat (a route). */
+function fleetTradeCheck(mail) {   // can we take this offer? (we pay what they want from our ship)
+  const pl = fleetParse(mail); if (!pl || !pl.trade) return 'Not a trade.';
+  const why = giftShape(pl.gift) || giftShape(pl.trade.want); if (why) return why;
+  const w = pl.trade.want;
+  if (w.kind === 'res' && (S.res[w.res] || 0) < w.n) return 'We’d need ' + w.n + ' ' + resLabel(w.res).toLowerCase() + ' (we have ' + Math.floor(S.res[w.res] || 0) + ').';
+  if (w.kind === 'credits' && (!ECO() || econ().treasury < w.n)) return 'We’d need ' + credFmt(w.n) + ' in the treasury.';
+  if (w.kind === 'embryos' && ((S.vault || {})[w.sp] || 0) < w.n) return 'We’d need ' + w.n + ' embryos of that kind.';
+  return '';
+}
+function fleetTradePaid(mail) {   // their side of a trade we offered: straight into the store we offered from
+  const F = fleetState(), pl = fleetParse(mail); if (!pl || !pl.pay || !F.owed || !F.owed[pl.pay]) return 'Not ours.';
+  const o = F.owed[pl.pay], why = giftShape(pl.gift); if (why) return why;
+  const g = Object.assign({}, pl.gift, o.src && pl.gift.kind === 'res' && giftStore({ src: o.src }) ? { src: o.src } : {});
+  delete F.owed[pl.pay]; putGift(g);
+  log('⚖ Trade complete with the ' + o.toName + ': ' + giftText(pl.gift) + ' arrived' + (g.src ? ' at ' + giftStore(g).name : '') + '.', 'good'); return '';
+}
 function fleetLeave() {
   const F = fleetState(); for (const mid of Object.keys(F.out)) fleetResolve(mid, 'returned');
   Object.assign(F, { joined: false, members: [], gales: {}, inbox: [], outbox: [], cursor: 0, galeAt: 0 });
@@ -4234,7 +4263,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, fleetOn, fleetState, fleetGroup, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, shipSnapshot, snapKey, fleetEvFollow, fleetEventIn, fleetEvOut, fleetHzLog, fleetDockInfo, fleetCanDock, fleetDock, dockShared, dockMood, fleetShoreLeave, canDockHere, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, fleetOn, fleetState, fleetGroup, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, shipSnapshot, snapKey, fleetEvFollow, fleetEventIn, fleetEvOut, fleetHzLog, fleetDockInfo, fleetCanDock, fleetDock, dockShared, dockMood, fleetShoreLeave, canDockHere, fleetTradeCheck, fleetTradePaid, giftStore, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

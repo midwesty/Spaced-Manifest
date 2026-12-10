@@ -2540,6 +2540,7 @@ async function fleetSync() {
     const fresh = F.inbox.filter(x => !had.has(x.id));
     for (const mid in r.watch || {}) SIM.fleetResolve(mid, r.watch[mid]);
     FST.ok = Date.now(); FST.err = ''; FST.fails = 0;
+    fleetAuto().catch(e => console.warn('fleet auto:', e));
     if (fresh.length) { const t = fresh.length === 1 ? (fresh[0].kind === 'crew' ? 'Crew from the ' + fresh[0].fromName + ' want to come aboard.' : 'A gift arrived from the ' + fresh[0].fromName + '.') : fresh.length + ' deliveries arrived from the fleet.'; toast('📡 ' + t + ' Space → Comms.', 6000); announce(t); AUDIO.play('confirm'); }
     fleetRefresh(fresh.length || portals ? 'mail' : add.length || Object.keys(r.watch || {}).some(k => r.watch[k] !== 'sent') || (r.gales || []).length);
   } catch (e) { FST.err = e.message || String(e); FST.fails++; fleetRefresh(false); }
@@ -2626,6 +2627,66 @@ async function fleetSendCrew(pid, to) {
   catch (e) { SIM.fleetResolve(mid, 'failed'); return 'Not sent: ' + (e.message || e); }
   return '';
 }
+/* v0.71: trades */
+async function fleetSendTrade(to, give, want, route) {
+  const mid = newMid(), why = SIM.fleetHold(mid, 'trade', { give, want, route: route || null }, to); if (why) return why;
+  try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to, kind: 'gift', mid, note: '⚖ trade offer, ' + SIM.giftText(give) + ' for ' + SIM.giftText(want), payload: JSON.stringify({ v: 1, ship: S.shipName, gift: give, trade: { want, route: route || null } }) }); if (!r.ok) throw new Error(r.error); }
+  catch (e) { SIM.fleetResolve(mid, 'failed'); return 'Not sent: ' + (e.message || e); }
+  return '';
+}
+async function fleetTakeTrade(id, always) {
+  const mail = S.fh.inbox.find(x => x.id === id); if (!mail) return 'Already handled.';
+  const why = SIM.fleetTradeCheck(mail); if (why) return why;
+  const pl = SIM.fleetParse(mail); let r; try { r = await FLEET.call(fleetCfg(), { act: 'claim', ship: shipCard(), mid: id, accept: true }); } catch (e) { return e.message; }
+  S.fh.inbox = S.fh.inbox.filter(x => x.id !== id); if (!r.ok) return r.error;
+  const e = SIM.fleetAccept(Object.assign({}, mail, { payload: r.payload || mail.payload }), mail.fromName); if (e) return e;
+  if (always && pl.trade.route) { S.fh.autoRoute = S.fh.autoRoute || {}; S.fh.autoRoute[pl.trade.route] = true; }
+  S.fh.unpaid = (S.fh.unpaid || []).concat([{ to: mail.from, toName: mail.fromName, want: pl.trade.want, pay: id }]); await fleetPayQueue(); return '';
+}
+async function fleetPayQueue() {   // our side of trades we took; retried each check-in until it goes through
+  const F = S.fh, left = [];
+  for (const u of F.unpaid || []) { const mid = newMid(), why = SIM.fleetHold(mid, 'gift', u.want, u.to); if (why) { left.push(u); continue; }
+    try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to: u.to, kind: 'gift', mid, note: '⚖ trade payment', payload: JSON.stringify({ v: 1, ship: S.shipName, gift: u.want, pay: u.pay }) }); if (!r.ok) throw new Error(r.error); }
+    catch (e) { SIM.fleetResolve(mid, 'failed'); left.push(u); } }
+  F.unpaid = left;
+}
+async function fleetAuto() {   // payments for our trades, and offers from routes we said to always accept
+  const F = S.fh; let did = 0;
+  for (const x of F.inbox.slice()) { const pl = SIM.fleetParse(x); if (!pl || x.kind !== 'gift') continue;
+    if (pl.pay && F.owed && F.owed[pl.pay]) { try { const r = await FLEET.call(fleetCfg(), { act: 'claim', ship: shipCard(), mid: x.id, accept: true }); F.inbox = F.inbox.filter(y => y.id !== x.id); if (r.ok) { SIM.fleetTradePaid(Object.assign({}, x, { payload: r.payload || x.payload })); did++; } } catch (e) {} }
+    else if (pl.trade && pl.trade.route && (F.autoRoute || {})[pl.trade.route] && SIM.fleetTradeCheck(x) === '') { if (!(await fleetTakeTrade(x.id, true))) did++; } }
+  if ((F.unpaid || []).length) await fleetPayQueue();
+  const now = Date.now();
+  for (const rt of F.routes || []) { if (!rt.on || now < (rt.next || 0)) continue; rt.next = now + rt.every * 3600000;
+    if (!(F.members || []).some(m => m.id === rt.to && m.status === 'active')) { rt.last = 'skipped: they’re not in the fleet'; continue; }
+    if (Object.values(F.out).some(o => o.route === rt.id)) { rt.last = 'skipped: the last offer is still waiting'; continue; }
+    const e = await fleetSendTrade(rt.to, rt.give, rt.want, rt.id); rt.last = e ? 'skipped: ' + e : 'offered ' + new Date().toLocaleString(); if (!e) did++; }
+  if (did) fleetRefresh('mail');
+}
+function openTradeSheet(to, pre) {
+  const G = D.fleet.gifts, eco = S.cfg.switches.economy !== false && D.economy && D.economy.on, cols = (S.colonies || []).filter(c => !c.indep);
+  const earth = D.husbandry.earth, T0 = pre || {};
+  const pick = (id, g, from) => { const k = (g || {}).kind || 'res'; return `<div class="row" style="gap:6px;flex-wrap:wrap"><select id="${id}k" aria-label="Kind">${[['res', 'Supplies'], ...(eco ? [['credits', 'Credits']] : []), ['embryos', 'Embryos']].map(([v, l]) => `<option value="${v}"${k === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
+    <select id="${id}w" aria-label="Which">${k === 'embryos' ? earth.map(e => `<option value="${e.id}"${(g || {}).sp === e.id ? ' selected' : ''}>${esc(e.label)}</option>`).join('') : k === 'credits' ? '<option value="">credits</option>' : G.res.map(r => `<option value="${r}"${(g || {}).res === r ? ' selected' : ''}>${esc(SIM.resLabel(r))}</option>`).join('')}</select>
+    <input id="${id}n" type="number" inputmode="numeric" min="1" step="1" value="${(g || {}).n || 10}" aria-label="How many" style="width:6em">
+    ${from && k === 'res' && cols.length ? `<select id="${id}s" aria-label="From"><option value="">from the ship</option>${cols.map(c => `<option value="${esc(c.id)}"${(g || {}).src === c.id ? ' selected' : ''}>from ${esc(c.name)}</option>`).join('')}</select>` : ''}</div>`; };
+  const read = (sh, id, from) => { const k = sh.querySelector('#' + id + 'k').value, w = sh.querySelector('#' + id + 'w').value, n = Math.floor(+sh.querySelector('#' + id + 'n').value), sv = sh.querySelector('#' + id + 's');
+    const g = k === 'res' ? { kind: 'res', res: w, n } : k === 'embryos' ? { kind: 'embryos', sp: w, n } : { kind: 'credits', n }; if (from && sv && sv.value) g.src = sv.value; return g; };
+  const body = () => `<h3 style="margin:0 0 4px">We give</h3>${pick('tg', T0.give, true)}<h3 style="margin:10px 0 4px">We want</h3>${pick('tw', T0.want, false)}
+    <label class="field" style="margin-top:10px"><span>How often</span><select id="trep"><option value="0">Just once</option><option value="1">Every hour (handy for testing)</option><option value="24">Every day</option><option value="72">Every 3 days</option><option value="168">Every week</option></select></label>
+    <p class="muted" style="font-size:.82rem;margin:4px 0">Repeats run on real time (your clocks differ). What we give leaves our stores when the offer goes out and comes back if they turn it down.</p>
+    <p id="tmsg" role="status" class="muted"></p><div class="row"><button class="btn primary" id="tsend">⚖ Offer the trade</button><button class="btn" id="tno">Cancel</button></div>`;
+  const wire = sh => {
+    ['tgk', 'twk', 'tgs'].forEach(i => { const e = sh.querySelector('#' + i); if (e) e.onchange = () => { T0.give = read(sh, 'tg', true); T0.want = read(sh, 'tw', false); sh.querySelector('#tbody').innerHTML = body(); wire(sh); }; });
+    sh.querySelector('#tno').onclick = () => closeSheet();
+    sh.querySelector('#tsend').onclick = async () => { const give = read(sh, 'tg', true), want = read(sh, 'tw', false), every = +sh.querySelector('#trep').value, msg = sh.querySelector('#tmsg');
+      const pre1 = SIM.fleetGiftCheck(give, to) || SIM.giftShape(want); if (pre1) { msg.textContent = pre1; AUDIO.play('error'); return; }
+      let route = null; if (every) { route = 'rt' + Date.now().toString(36); S.fh.routes = (S.fh.routes || []).concat([{ id: route, to, toName: shipName(to), give, want, every, next: Date.now() + every * 3600000, on: true, last: 'first offer sent' }]); }
+      msg.textContent = 'Sending…'; const e = await fleetSendTrade(to, give, want, route); if (e) { msg.textContent = e; if (route) S.fh.routes = S.fh.routes.filter(r => r.id !== route); AUDIO.play('error'); return; }
+      AUDIO.play('confirm'); closeSheet(); toast('Trade offered to the ' + shipName(to) + (route ? ', and it repeats.' : '.')); renderAll(); };
+  };
+  openSheet(`<h2>Trade with the ${esc(shipName(to))}</h2><div id="tbody">${body()}</div>`, wire);
+}
 async function fleetClaim(id, accept) {
   const mail = S.fh.inbox.find(x => x.id === id); if (!mail) return 'Already handled.';
   if (accept) { const why = SIM.fleetCheckIn(mail); if (why) return why; }
@@ -2664,8 +2725,12 @@ function viewComms(m) {
   const ships = otherShips(), outs = Object.entries(F.out), feed = F.feed.slice().reverse().slice(0, 60), poll = F.poll || G.poll.default;
   const online = s => Date.now() - (s.seen || 0) < (poll * 2 + 30) * 1000;
   const shipRow = s => { const i = s.info || {}; return `<li style="display:block;padding:6px 0;border-bottom:1px solid #ffffff14"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><span><strong>⛵ The ${esc(s.ship)}</strong> <span class="${online(s) ? 'ok' : 'muted'}" style="font-size:.82rem">${online(s) ? '● online now' : '○ last seen ' + agoText(s.seen)}</span><br><span class="muted" style="font-size:.85rem">${esc(s.captain || '')}${i.day ? ' · Day ' + esc(i.day) : ''}${i.awake != null ? ' · ' + esc(i.awake) + ' awake, ' + esc(i.asleep) + ' asleep' : ''}${i.here ? ' · ' + esc(i.here) : ''}${i.morale != null ? ' · morale ' + esc(i.morale) + '%' : ''}${i.colonies ? ' · ' + esc(i.colonies) + ' colon' + (i.colonies > 1 ? 'ies' : 'y') : ''}</span>${i.headline ? `<br><span style="font-size:.85rem">📰 “${esc(i.headline)}”</span>` : ''}</span>
-     <span class="row" style="gap:4px"><button class="btn small" data-flsend="${esc(s.id)}">🎁 Send…</button>${F.gales[s.id] ? `<button class="btn small" data-flgale="${esc(s.id)}">📰 Their Gale</button>` : ''}${(F.shipsAt || {})[s.id] ? `<button class="btn small" data-flvisit="${esc(s.id)}">👁 View their ship</button>` : ''}${!F.dock && SIM.fleetCanDock(s) === '' ? `<button class="btn small primary" data-fldock="${esc(s.id)}">🔗 Dock</button>` : ''}${F.dock && F.dock.fid === s.id ? '<span class="ok" style="font-size:.85rem">🔗 docked</span>' : ''}</span></div>${(F.shipsAt || {})[s.id] ? '' : `<p class="muted" style="font-size:.8rem;margin:2px 0 0">Their ship plans arrive the next time they open the game.</p>`}</li>`; };
-  const mailRow = x => { const bad = SIM.fleetCheckIn(x), txt = SIM.fleetMailText(x); return `<li style="display:block;padding:6px 0"><span>${x.kind === 'crew' ? '🧑‍🚀 <strong>' + esc(txt) + '</strong> want' + (/ and /.test(txt) ? '' : 's') + ' to come aboard from the ' + esc(x.fromName) : '🎁 A gift from the ' + esc(x.fromName) + ': <strong>' + esc(txt) + '</strong>'}</span>${bad ? `<br><span class="bad" style="font-size:.85rem">▲ ${esc(bad)}</span>` : ''}
+     <span class="row" style="gap:4px"><button class="btn small" data-flsend="${esc(s.id)}">🎁 Send…</button><button class="btn small" data-fltrade="${esc(s.id)}">⚖ Trade…</button>${F.gales[s.id] ? `<button class="btn small" data-flgale="${esc(s.id)}">📰 Their Gale</button>` : ''}${(F.shipsAt || {})[s.id] ? `<button class="btn small" data-flvisit="${esc(s.id)}">👁 View their ship</button>` : ''}${!F.dock && SIM.fleetCanDock(s) === '' ? `<button class="btn small primary" data-fldock="${esc(s.id)}">🔗 Dock</button>` : ''}${F.dock && F.dock.fid === s.id ? '<span class="ok" style="font-size:.85rem">🔗 docked</span>' : ''}</span></div>${(F.shipsAt || {})[s.id] ? '' : `<p class="muted" style="font-size:.8rem;margin:2px 0 0">Their ship plans arrive the next time they open the game.</p>`}</li>`; };
+  const mailRow = x => { const pl = SIM.fleetParse(x); if (pl && pl.trade) { const bad = SIM.fleetCheckIn(x) || SIM.fleetTradeCheck(x);
+      return `<li style="display:block;padding:6px 0"><span>⚖ The ${esc(x.fromName)} offers <strong>${esc(SIM.giftText(pl.gift))}</strong> for <strong>${esc(SIM.giftText(pl.trade.want))}</strong>${pl.trade.route ? ' <span class="muted" style="font-size:.82rem">· a repeating route</span>' : ''}</span>${bad ? `<br><span class="bad" style="font-size:.85rem">▲ ${esc(bad)}</span>` : ''}
+      ${pl.trade.route ? `<label class="row" style="gap:6px;font-size:.85rem;min-height:36px"><input type="checkbox" data-flalways="${esc(x.id)}" style="width:20px;height:20px"> Always accept this route</label>` : ''}
+      <div class="row" style="gap:4px;margin-top:4px"><button class="btn small primary" data-fltake="${esc(x.id)}"${bad ? ' aria-disabled="true"' : ''}>Accept trade</button><button class="btn small" data-flcounter="${esc(x.id)}">Counter…</button><button class="btn small" data-flno="${esc(x.id)}">Decline</button></div></li>`; }
+    const bad = SIM.fleetCheckIn(x), txt = SIM.fleetMailText(x); return `<li style="display:block;padding:6px 0"><span>${x.kind === 'crew' ? '🧑‍🚀 <strong>' + esc(txt) + '</strong> want' + (/ and /.test(txt) ? '' : 's') + ' to come aboard from the ' + esc(x.fromName) : '🎁 A gift from the ' + esc(x.fromName) + ': <strong>' + esc(txt) + '</strong>'}</span>${bad ? `<br><span class="bad" style="font-size:.85rem">▲ ${esc(bad)}</span>` : ''}
      <div class="row" style="gap:4px;margin-top:4px">${x.kind === 'crew' && !bad ? `<button class="btn small" data-flview="${esc(x.id)}">Their files</button>` : ''}<button class="btn small primary" data-flok="${esc(x.id)}"${bad ? ' aria-disabled="true"' : ''}>${x.kind === 'crew' ? 'Welcome aboard' : 'Accept'}</button><button class="btn small" data-flno="${esc(x.id)}">Decline</button></div></li>`; };
   m.innerHTML = `<h2 class="sr-only">Comms</h2>
    ${(F.hubV || 3) < 3 ? `<section class="card" style="border-color:#e0a03a"><p style="margin:0">▲ The fleet’s hub script is an older version, so the newest fleet features (friends’ galaxies, colonies, ship viewing) can’t all come through. The host should paste the new Code.gs into Apps Script, then Deploy → Manage deployments → Edit → New version.</p></section>` : ''}
@@ -2679,6 +2744,8 @@ function viewComms(m) {
     <p class="muted" style="font-size:.82rem;margin:6px 0 0">To send crew, open their file and choose 🚀 Transfer to another ship. Their family and pet go with them. To dock, both ships need a docking bay or an EVA airlock and must be in the same system.</p>
     <label class="row" style="min-height:40px;font-size:.88rem"><input type="checkbox" id="flallow"${F.allowDock !== false ? ' checked' : ''} style="width:22px;height:22px"> Let fleet ships dock with us, even while I’m away</label></section>
    ${outs.length ? `<section class="card"><h3 style="margin:0 0 4px">On the way</h3><ul class="plain">${outs.map(([mid, o]) => `<li><span>${o.kind === 'crew' ? '🧑‍🚀 ' : '🎁 '}${esc(o.label)} → the ${esc(o.toName)} <span class="muted" style="font-size:.82rem">· waiting for them to accept</span></span><button class="btn small" data-flback="${esc(mid)}">Call back</button></li>`).join('')}</ul></section>` : ''}
+   ${(F.routes || []).length ? `<section class="card"><h3 style="margin:0 0 4px">Trade routes</h3><ul class="plain">${F.routes.map(rt => `<li style="display:block;padding:4px 0"><span>⚖ ${esc(SIM.giftText(rt.give))} for ${esc(SIM.giftText(rt.want))} with the ${esc(rt.toName)} <span class="muted" style="font-size:.82rem">· every ${rt.every < 24 ? rt.every + ' hour' + (rt.every > 1 ? 's' : '') : rt.every / 24 + ' day' + (rt.every > 24 ? 's' : '')} · ${rt.on ? 'next ' + esc(agoText(2 * Date.now() - rt.next).replace(' ago', '') ) : 'paused'} · ${esc(rt.last || '')}</span></span>
+     <div class="row" style="gap:4px;margin-top:2px"><button class="btn small" data-flrt="${esc(rt.id)}">${rt.on ? 'Pause' : 'Resume'}</button><button class="btn small" data-flrtx="${esc(rt.id)}">Remove</button></div></li>`).join('')}</ul></section>` : ''}
    <section class="card"><h3 style="margin:0 0 4px">Fleet chatter</h3>
     <div class="row" style="gap:6px;flex-wrap:nowrap"><label class="sr-only" for="flmsgin">Message the fleet</label><input id="flmsgin" maxlength="${G.messageMax}" placeholder="Message the fleet…" style="flex:1;min-width:0" value="${esc(UI.flDraft || '')}"><button class="btn small" id="flpost">Send</button></div>
     ${F.outbox.length ? `<p class="muted" style="font-size:.82rem;margin:4px 0 0">${F.outbox.length} message${F.outbox.length > 1 ? 's' : ''} waiting for the next check-in.</p>` : ''}
@@ -2693,6 +2760,11 @@ function viewComms(m) {
   const ab = $('#flaboard'); if (ab) ab.onclick = () => goAboard(F.dock.fid);
   const sl = $('#flsl'); if (sl) sl.onclick = () => openFleetLeave();
   const ud = $('#flundock'); if (ud) ud.onclick = () => { SIM.fleetDock(null); if (UI.hull && UI.hull.setGuest) UI.hull.setGuest(null); UI.dockG = null; FST.next = 0; fleetSync(); renderAll(); };
+  m.querySelectorAll('[data-fltrade]').forEach(b => b.onclick = () => openTradeSheet(b.dataset.fltrade));
+  m.querySelectorAll('[data-fltake]').forEach(b => b.onclick = () => busy(b, () => { const al = m.querySelector(`[data-flalways="${b.dataset.fltake}"]`); return fleetTakeTrade(b.dataset.fltake, al && al.checked); }));
+  m.querySelectorAll('[data-flcounter]').forEach(b => b.onclick = () => { const x = F.inbox.find(y => y.id === b.dataset.flcounter), pl = x && SIM.fleetParse(x); if (!pl) return; const g = Object.assign({}, pl.gift); delete g.src; openTradeSheet(x.from, { give: Object.assign({}, pl.trade.want), want: g }); });
+  m.querySelectorAll('[data-flrt]').forEach(b => b.onclick = () => { const rt = (F.routes || []).find(r => r.id === b.dataset.flrt); if (rt) { rt.on = !rt.on; if (rt.on) rt.next = Date.now(); } renderMain(); focusSel(`[data-flrt="${b.dataset.flrt}"]`); });
+  m.querySelectorAll('[data-flrtx]').forEach(b => b.onclick = () => { F.routes = (F.routes || []).filter(r => r.id !== b.dataset.flrtx); toast('Route removed.'); renderMain(); });
   m.querySelectorAll('[data-flreplay]').forEach(b => b.onclick = () => { const [fid, uid] = b.dataset.flreplay.split('|'); fleetReplay(fid, uid); });
   $('#flnow').onclick = () => { FST.next = 0; fleetSync(); const st = $('#flstat'); if (st) st.textContent = 'Checking in…'; };
   $('#flpoll').onchange = e => { F.poll = +e.target.value; FST.next = Date.now() + F.poll * 1000; toast('Checking in every ' + e.target.selectedOptions[0].textContent + '.'); };

@@ -16,6 +16,14 @@
 
 
 
+## v0.71.0 — trades and trade routes (Dec 10, 2026)
+- **⚖ Trade…** on any fleet ship: offer supplies, credits or embryos for supplies, credits or embryos. What we give is held (leaves our stores) until they answer; turned down or called back, it comes home.
+- **From a colony:** supplies can be offered from one of our colonies' stores, and the other side's payment lands at that colony.
+- **Taking an offer:** Accept trade (if we can pay), Decline, or Counter… (opens a trade with the sides swapped). Our side is sent automatically and retried until it goes through.
+- **Settling:** when they take our offer, their side arrives as a payment our game accepts by itself.
+- **Routes:** a trade can repeat every hour (for testing), day, 3 days or week, on real time. Pause or remove routes in Comms. The other player can tick "Always accept this route" so later offers settle on their own when they can pay.
+- No hub update needed (trades travel as gifts with terms attached).
+
 ## v0.70.0 — docking (Dec 10, 2026)
 - **Dock:** two fleet ships in the same system, each with a docking bay or an EVA airlock, can lock together (Comms → 🔗 Dock). Works even if the friend is offline, unless they've unticked "Let fleet ships dock with us, even while I'm away". Their game notices on their next check-in.
 - **Outside:** the exterior view shows their real ship alongside ours, joined by a flexible tube (airlocks) or a rigid collar (both docking bays).

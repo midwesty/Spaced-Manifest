@@ -1819,5 +1819,27 @@ SIM.advance(1440 * 2); sane(SIM.S);
   if (far) { X.travel(far.id); ok(!X.S.fh.dock && X.dockMood() === 0, 'setting off undocks us'); }
   ok(X.fleetDockInfo().can === true && Array.isArray(X.fleetDockInfo().rooms), 'we tell the fleet whether we can dock');
 }
+// ---- 71. v0.71: trades between ships, from the ship or a colony, and the payments that settle them ----
+{
+  const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(701); X.createCaptain({ name: { first: 'T', last: 'R' } });
+  X.S.cfg.switches.fleet = true; Object.assign(X.fleetState(), { id: 'shipXXXX', joined: true, members: [{ id: 'shipLARK', ship: 'Lark', status: 'active' }] });
+  const m0 = X.S.res.metals, f0 = X.S.res.food;
+  ok(X.fleetHold('t1', 'trade', { give: { kind: 'res', res: 'metals', n: 50 }, want: { kind: 'res', res: 'food', n: 20 } }, 'shipLARK') === '' && X.S.res.metals === m0 - 50, 'an offer holds what we give');
+  X.fleetResolve('t1', 'declined'); ok(X.S.res.metals === m0, 'turned down: it comes home');
+  X.fleetHold('t2', 'trade', { give: { kind: 'res', res: 'metals', n: 50 }, want: { kind: 'res', res: 'food', n: 20 } }, 'shipLARK'); X.fleetResolve('t2', 'claimed');
+  ok(X.S.fh.owed && X.S.fh.owed.t2, 'taken: we’re owed their side');
+  ok(X.fleetTradePaid({ kind: 'gift', payload: JSON.stringify({ gift: { kind: 'res', res: 'food', n: 20 }, pay: 't2' }) }) === '' && X.S.res.food === f0 + 20 && !X.S.fh.owed.t2, 'their payment settles it');
+  ok(X.fleetTradePaid({ kind: 'gift', payload: JSON.stringify({ gift: { kind: 'res', res: 'food', n: 20 }, pay: 't2' }) }) !== '', 'and only once');
+  // a colony can trade from its own stores
+  X.adminColony(); const c = X.S.colonies[X.S.colonies.length - 1]; c.res.organics = 30;
+  ok(X.fleetGiftCheck({ kind: 'res', res: 'organics', n: 40, src: c.id }, 'shipLARK') !== '', 'a colony can’t give more than it has');
+  ok(X.fleetHold('t3', 'trade', { give: { kind: 'res', res: 'organics', n: 30, src: c.id }, want: { kind: 'res', res: 'parts', n: 5 } }, 'shipLARK') === '' && c.res.organics === 0, 'a colony’s offer comes out of its stores');
+  X.fleetResolve('t3', 'claimed'); const p0 = c.res.parts || 0;
+  X.fleetTradePaid({ kind: 'gift', payload: JSON.stringify({ gift: { kind: 'res', res: 'parts', n: 5 }, pay: 't3' }) }); ok((c.res.parts || 0) === p0 + 5, 'and the payment lands at that colony');
+  // taking someone else's offer
+  const offer = { kind: 'gift', payload: JSON.stringify({ gift: { kind: 'res', res: 'water', n: 10 }, trade: { want: { kind: 'res', res: 'medicine', n: 4999 } } }) };
+  ok(/need/.test(X.fleetTradeCheck(offer)), 'we can see when we can’t afford an offer');
+  ok(X.fleetTradeCheck({ kind: 'gift', payload: JSON.stringify({ gift: { kind: 'res', res: 'water', n: 10 }, trade: { want: { kind: 'res', res: 'metals', n: 5 } } }) }) === '', 'and when we can');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

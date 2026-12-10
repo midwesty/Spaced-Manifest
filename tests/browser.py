@@ -659,6 +659,29 @@ def steps(pg, name):
         if pg.locator('[data-ext]').count(): pg.locator('[data-ext]').first.click(); pg.wait_for_timeout(2500); pg.screenshot(path=f'{SHOTS}/{name}_17b_docked_ext.png')
         pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(200); pg.click('#flundock'); pg.wait_for_timeout(500)
         if pg.evaluate('!!SIM.S.fh.dock'): errors.append(f'{name}: undocking failed')
+    # v0.71: offer the Lark a trade; the Lark takes it and pays; then the Lark offers a repeating route we always accept
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
+    pg.locator('[data-fltrade]').first.click(); pg.wait_for_selector('#tsend')
+    pg.select_option('#tgw', 'metals'); pg.fill('#tgn', '40'); pg.select_option('#tww', 'food'); pg.fill('#twn', '15')
+    pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_18_trade.png')
+    met = pg.evaluate('SIM.S.res.metals'); pg.click('#tsend'); pg.wait_for_timeout(800)
+    if pg.evaluate('SIM.S.res.metals') != met - 40: errors.append(f'{name}: the trade offer did not hold our metals')
+    pg.evaluate("""() => { const h = FLEET._mock.hub, F = { id: 'mockLark01', name: 'Wandering Lark' }, me = SIM.S.fh.id;
+      const r = h({ pass: 'test', ship: F, act: 'sync' }); const off = r.inbox.find(x => /trade/.test(x.payload));
+      if (off) { h({ pass: 'test', ship: F, act: 'claim', mid: off.id, accept: true });
+        h({ pass: 'test', ship: F, act: 'send', to: me, kind: 'gift', mid: 'mockPay' + Date.now().toString(36), payload: JSON.stringify({ v: 1, gift: { kind: 'res', res: 'food', n: 15 }, pay: off.id }) }); }
+      h({ pass: 'test', ship: F, act: 'send', to: me, kind: 'gift', mid: 'mockRt1' + Date.now().toString(36), payload: JSON.stringify({ v: 1, gift: { kind: 'res', res: 'water', n: 7 }, trade: { want: { kind: 'res', res: 'parts', n: 2 }, route: 'rtLark' } }) }); }""")
+    food = pg.evaluate('SIM.S.res.food'); pg.click('#flnow'); pg.wait_for_timeout(2500)
+    if pg.evaluate('SIM.S.res.food') < food + 15: errors.append(f'{name}: the Lark’s payment did not settle the trade')
+    if pg.locator('[data-fltake]').count() < 1: errors.append(f'{name}: the Lark’s route offer is not in deliveries')
+    else:
+        pg.locator('[data-flalways]').first.check(); wat = pg.evaluate('SIM.S.res.water'); pg.locator('[data-fltake]').first.click(); pg.wait_for_timeout(1500)
+        if pg.evaluate('SIM.S.res.water') < wat + 7: errors.append(f'{name}: accepting the trade did not bring the water')
+        if not pg.evaluate("(SIM.S.fh.autoRoute || {}).rtLark"): errors.append(f'{name}: always-accept was not remembered')
+        pg.evaluate("""() => FLEET._mock.hub({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'send', to: SIM.S.fh.id, kind: 'gift', mid: 'mockRt2' + Date.now().toString(36), payload: JSON.stringify({ v: 1, gift: { kind: 'res', res: 'water', n: 7 }, trade: { want: { kind: 'res', res: 'parts', n: 2 }, route: 'rtLark' } }) })""")
+        wat = pg.evaluate('SIM.S.res.water'); pg.click('#flnow'); pg.wait_for_timeout(2500)
+        if pg.evaluate('SIM.S.res.water') < wat + 7: errors.append(f'{name}: the repeating route was not accepted by itself')
+    pg.screenshot(path=f'{SHOTS}/{name}_18b_trades.png', full_page=True); no_overflow(pg, name, 'trades')
 
 
 def deck(p, name, vp, mobile):
