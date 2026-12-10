@@ -138,6 +138,21 @@
     },
     "dockMood": 2,
     "travelMul": 5,
-    "hallMax": 40
+    "hallMax": 40,
+    "council": {
+      "_about": "v0.76: the captains' council. Votes are advisory; whoever holds the helm carries them out (or acts without one).",
+      "hours": 24,
+      "maxOpen": 12,
+      "fees": {
+        "dock": {
+          "label": "Docking fee (credits, once per docking)",
+          "max": 500
+        },
+        "hall": {
+          "label": "Trading hall cut (% of each sale, to the station's stores)",
+          "max": 25
+        }
+      }
+    }
   }
 }

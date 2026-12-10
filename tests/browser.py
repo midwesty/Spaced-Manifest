@@ -755,6 +755,15 @@ def steps(pg, name):
         pg.locator('[data-sthall]').first.click(); pg.wait_for_selector('#hpost', timeout=10000)
         if pg.locator('[data-hx]').count() < 1: errors.append(f'{name}: our offer is not in the hall')
         pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_22_hall.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+    # v0.76: the captains' council
+    if pg.locator('[data-stcouncil]').count() < 1: errors.append(f'{name}: no Council button')
+    else:
+        pg.locator('[data-stcouncil]').first.click(); pg.wait_for_selector('#cgo', timeout=10000)
+        pg.select_option('#ck', 'rename'); pg.fill('#cn', 'Haven Prime'); pg.click('#cgo'); pg.wait_for_timeout(800)
+        for _ in range(2): pg.click('#flnow'); pg.wait_for_timeout(2500)
+        pg.locator('[data-stcouncil]').first.click(); pg.wait_for_selector('#cgo', timeout=10000)
+        if 'Haven Prime' not in pg.inner_text('.sheet'): errors.append(f'{name}: the proposal is not on the council')
+        pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_23_council.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
 
 
 def deck(p, name, vp, mobile):

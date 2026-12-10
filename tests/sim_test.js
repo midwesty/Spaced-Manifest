@@ -1927,5 +1927,23 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(X.stationSysGid() === (X.S.map.here === 'landfall' ? 'landfall' : 'babc123_' + X.S.map.here), 'it tells the fleet where it is');
   X.travel(far.id); ok(X.stationSysGid() === '', 'and that it’s on the move');
 }
+// ---- 76. v0.76: the captains' council at a station ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const X = freshSim(); X.setData(FD()); X.newGame(1201); X.createCaptain({ first: 'Station', last: 'Master' }); X.makeStation({ id: 'stCNCL01', name: 'Agora', founder: 'A' });
+  const t0 = 1e12;
+  const v1 = X.stcPropose('rename', { name: 'New Agora' }, 'shipAAAA', 'the Gale', t0); ok(/^v\d+$/.test(v1), 'a captain proposes');
+  ok(X.stcVote(v1, 'shipBBBB', 'yes', t0 + 1000) === '' && X.stcVote(v1, 'shipCCCC', 'no', t0 + 2000) === '', 'others vote from anywhere');
+  X.stcTally(t0 + 25 * 3600000); const p1 = X.stc().props.find(p => p.id === v1); ok(p1.status === 'passed', 'most votes cast wins after a day (' + p1.result + ')');
+  ok(X.stcVote(v1, 'shipDDDD', 'no', t0 + 26 * 3600000) !== '', 'no voting after it closes');
+  ok(X.stcCarry(v1, 'Captain A') === '' && X.S.station.name === 'New Agora', 'the helm carries it out');
+  const v2 = X.stcPropose('fee', { fee: 'hall', value: 10 }, 'shipAAAA', 'the Gale', t0); X.stcVote(v2, 'shipBBBB', 'no', t0); X.stcTally(t0 + 25 * 3600000);
+  ok(X.stc().props.find(p => p.id === v2).status === 'failed', 'a tie fails');
+  ok(X.stcCarry(v2, 'Captain A') === '' && X.stc().fees.hall === 10, 'but the helm can act anyway');
+  const id = X.hallPost('shipAAAA', 'the Gale', { kind: 'res', res: 'metals', n: 10 }, { kind: 'res', res: 'food', n: 100 }), food = X.S.res.food;
+  X.hallBuy(id, 'shipBBBB', 'the Lark'); ok(X.bankOf('shipAAAA').food === 90 && X.S.res.food === food + 10, 'the hall cut goes to the station’s stores');
+  const v3 = X.stcPropose('law', { law: 'births', opt: 'paused' }, 'shipAAAA', 'the Gale', t0); ok(/^v/.test(v3) && X.stcCarry(v3, 'A') === '' && X.S.council.laws.births === 'paused', 'station laws use the ship council’s laws');
+  const v4 = X.stcPropose('helm', { key: 'shipBBBB', name: 'the Lark', allow: false }, 'shipAAAA', 'the Gale', t0); X.stcCarry(v4, 'A'); ok(X.stcBanned('shipBBBB') && !X.stcBanned('shipAAAA'), 'helm rights can be taken away');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

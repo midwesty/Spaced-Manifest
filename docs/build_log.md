@@ -16,6 +16,12 @@
 
 
 
+## v0.76.0 — the captains' council (Dec 10, 2026)
+- **🏛 Council** at every station (Comms → stations). Any fleet captain proposes and votes from anywhere. A vote runs a day of real time; most votes cast wins; a tie fails.
+- **What you vote on:** the same laws your ship's council uses (taxes, wages, births and the rest, for the station's residents); the docking fee (credits, paid once per docking) and the trading hall cut (% of each sale, to the station's stores), both starting at zero; renaming the station; taking away or giving back a captain's helm rights (the game enforces this one).
+- **Advisory:** whoever holds the helm carries out a passed vote with one tap — or does it anyway without one. No in-game penalty: the real captains sort out their feelings.
+- Moving the station stays free for anyone at the helm for now.
+
 ## v0.75.0 — space stations, part 4: trading hall, plaques, the stations' Gale, slow travel (Dec 10, 2026)
 - **⚖ Trading hall** at every station: post an offer (your goods wait in the hall); anyone in the fleet can buy it, and their payment lands in your bank account at that station. Take an offer down and the goods go to your account. Works by mail through whoever runs the station when you don't.
 - **Plaques:** every room built at a station remembers who built it (shown when viewing the station).

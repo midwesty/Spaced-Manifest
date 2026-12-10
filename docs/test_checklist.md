@@ -369,4 +369,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] (v0.75) ⚖ Trading hall: post an offer; a friend buys it; your bank account at the station shows their payment.
 - [ ] View a station: rooms show "built by".
 - [ ] At a station's helm, set course: the trip is much longer; docked ships undock; Comms shows it "on the move".
+- [ ] (v0.76) 🏛 Council: propose a rename from your ship; your friend votes; after a day (or right away with "Do it anyway" at the helm) it's carried out.
+- [ ] Set a docking fee: docking costs that many credits once; set a hall cut: sales put the cut in the station's stores.
+- [ ] Take a captain's helm rights: they get a message instead of the helm.
 
