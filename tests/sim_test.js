@@ -1894,5 +1894,20 @@ SIM.advance(1440 * 2); sane(SIM.S);
   H.fleetResolve('ms1', 'claimed'); ok(/Haven/.test(p.cause), 'they live there now');
   X.advance(X.DAY * 3); ok(X.S.order.map(id => X.S.people[id]).every(q => q.health > 0), 'residents live on aboard the station');
 }
+// ---- 74. v0.74: the station bank and supplies from a station to our colonies ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const H = freshSim(); H.setData(FD()); H.newGame(1001); H.createCaptain({ name: { first: 'B', last: 'K' } });
+  const X = freshSim(); X.setData(FD()); X.newGame(1002); X.createCaptain({ first: 'Station', last: 'Master' }); X.makeStation({ id: 'stBANK01', name: 'Vault Haven', founder: 'B', map: H.S.map, sys: H.S.map.here, peoples: H.S.peoples });
+  const g = { kind: 'res', res: 'metals', n: 300 }, stores = X.S.res.metals;
+  ok(X.bankDeposit('shipAAAA', 'the Gale', g) === '' && X.bankOf('shipAAAA').metals === 300 && X.S.res.metals === stores, 'deposits go to your own account, not the station’s stores');
+  ok(/holds/.test(X.bankWithdraw('shipBBBB', 'the Lark', g)), 'nobody else can draw on your account');
+  ok(X.bankWithdraw('shipAAAA', 'the Gale', { kind: 'res', res: 'metals', n: 100 }) === '' && X.bankOf('shipAAAA').metals === 200, 'you can draw on it');
+  X.S.res.metals = 0; ok(X.bankOf('shipAAAA').metals === 200, 'emptying the stores (a raid) leaves the bank alone');
+  const V = freshSim(); V.setData(FD()); V.load(JSON.parse(X.serialize())); ok(V.bankOf('shipAAAA').metals === 200, 'the bank saves with the station');
+  H.adminColony(); const c = H.S.colonies[H.S.colonies.length - 1], f0 = c.res.food || 0;
+  ok(H.scheduleDrop(c.id, { kind: 'res', res: 'food', n: 50 }, 2, 'Vault Haven') === '', 'supplies set off for a colony');
+  H.advance(H.DAY); ok((c.res.food || 0) < f0 + 50, 'not there yet'); H.advance(H.DAY * 2); ok((c.res.food || 0) >= f0 + 50 - 40, 'and then they arrive (' + Math.round(c.res.food) + ')');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

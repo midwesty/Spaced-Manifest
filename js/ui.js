@@ -2658,7 +2658,8 @@ async function fleetPayQueue() {   // our side of trades we took; retried each c
 async function fleetAuto() {   // payments for our trades, and offers from routes we said to always accept
   const F = HOME.S.fh; let did = 0;
   for (const x of F.inbox.slice()) { const pl = HOME.fleetParse(x); if (!pl || x.kind !== 'gift') continue;
-    if (pl.pay && F.owed && F.owed[pl.pay]) { try { const r = await FLEET.call(fleetCfg(), { act: 'claim', ship: shipCard(), mid: x.id, accept: true }); F.inbox = F.inbox.filter(y => y.id !== x.id); if (r.ok) { HOME.fleetTradePaid(Object.assign({}, x, { payload: r.payload || x.payload })); did++; } } catch (e) {} }
+    if (pl.fromBank) { try { const r = await FLEET.call(fleetCfg(), { act: 'claim', ship: shipCard(), mid: x.id, accept: true }); F.inbox = F.inbox.filter(y => y.id !== x.id); if (r.ok) { HOME.fleetAccept(Object.assign({}, x, { payload: r.payload || x.payload }), pl.fromBank + ' bank'); did++; } } catch (e) {} }
+    else if (pl.pay && F.owed && F.owed[pl.pay]) { try { const r = await FLEET.call(fleetCfg(), { act: 'claim', ship: shipCard(), mid: x.id, accept: true }); F.inbox = F.inbox.filter(y => y.id !== x.id); if (r.ok) { HOME.fleetTradePaid(Object.assign({}, x, { payload: r.payload || x.payload })); did++; } } catch (e) {} }
     else if (pl.trade && pl.trade.route && (F.autoRoute || {})[pl.trade.route] && HOME.fleetTradeCheck(x) === '') { if (!(await fleetTakeTrade(x.id, true))) did++; } }
   if ((F.unpaid || []).length) await fleetPayQueue();
   const now = Date.now();
@@ -2997,7 +2998,11 @@ async function stationKeepers(F) {   // after a check-in: keep a fleet station n
         const X = await newEngine(); X.load(JSON.parse(r.data)); catchUpStation(X, r.at); STA.keep[x.id] = { X, local: false, savedAt: Date.now() }; } catch (e) { console.warn('keep station:', e); } }
     else if (mine && !mine.local && x.keeper === me) { try { await FLEET.call(fleetCfg(), { act: 'stkeep', ship: shipCard(), id: x.id }); } catch (e) {} } }
   for (const m of F.stMailIn || []) { const E = (atHelm() && STA.id === m.to) ? STA.X : STA.keep[m.to] && STA.keep[m.to].X; if (!E) continue;
-    try { const r = await FLEET.call(fleetCfg(), { act: 'claim', ship: shipCard(), mid: m.id, accept: true }); if (r.ok) { const mm = Object.assign({}, m, { payload: r.payload || m.payload }); if (m.kind === 'crew') { E.fleetAccept(mm, m.fromName); E.stationNote('welcomed new residents from the ' + HOME.bareShip(m.fromName), 'the station'); } else { const pl = JSON.parse(mm.payload); E.stationDonate(pl.gift, 'the ' + HOME.bareShip(m.fromName)); } } } catch (e) {} }
+    try { const r = await FLEET.call(fleetCfg(), { act: 'claim', ship: shipCard(), mid: m.id, accept: true }); if (r.ok) { const mm = Object.assign({}, m, { payload: r.payload || m.payload }); if (m.kind === 'crew') { E.fleetAccept(mm, m.fromName); E.stationNote('welcomed new residents from the ' + HOME.bareShip(m.fromName), 'the station'); }
+      else { const pl = JSON.parse(mm.payload);
+        if (pl.bankOut && pl.bank) { if (E.bankWithdraw(String(pl.bank), pl.who, pl.bankOut) === '') { try { await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to: String(pl.to || m.from), kind: 'gift', mid: newMid(), note: 'from the ' + E.S.station.name + ' bank', payload: JSON.stringify({ v: 1, ship: E.S.station.name, gift: pl.bankOut, fromBank: E.S.station.name }) }); } catch (e) { E.bankDeposit(String(pl.bank), pl.who, pl.bankOut); } } }
+        else if (pl.bank) E.bankDeposit(String(pl.bank), pl.who, pl.gift);
+        else E.stationDonate(pl.gift, 'the ' + HOME.bareShip(m.fromName)); } } } catch (e) {} }
   F.stMailIn = [];
 }
 async function donateToStation(st, g) {
@@ -3017,8 +3022,8 @@ function stationsCard() {
   if (!STN()) return ''; const L = stationList(), H = HOME.S, here = H.map && !H.map.trip ? H.map.here : null, K = STN();
   const where = id => { const q = (H.map.systems || []).find(s => s.id === id); return q ? q.name + (q.br ? ' (the ' + (q.brName || 'friend') + '’s galaxy)' : '') : 'somewhere far away'; };
   return `<section class="card" style="border-color:#c98a2e"><h3 style="margin:0 0 4px">🛰 Space stations</h3>
-    ${L.length ? `<ul class="plain">${L.map(x => `<li style="display:block;padding:6px 0;border-bottom:1px solid #ffffff14"><strong>${esc(x.name)}</strong> <span class="muted" style="font-size:.85rem">· at ${esc(where(x.sys))}${x.local ? ' · ours alone' : ''} · ${x.helm ? (x.helm === (H.fh && H.fh.id) || x.helm === 'me' ? 'you have the helm' : 'the ' + esc(shipName(x.helm)) + ' has the helm') : x.keeper ? 'running' : 'waiting for someone to come aboard'}</span>
-      <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${atHelm() && STA.id === x.id ? `<button class="btn small primary" data-stleave>⬅ Back to my ship</button>` : `<button class="btn small primary" data-sthelm="${esc(x.id)}"${x.helm && x.helm !== (H.fh && H.fh.id) && x.helm !== 'me' ? ' aria-disabled="true"' : ''}>🛰 Take the helm</button>`}<button class="btn small" data-stview="${esc(x.id)}">👁 View</button><button class="btn small" data-stgive="${esc(x.id)}">🎁 Donate…</button>${!atHelm() && here && x.sys === here && !(H.fh && H.fh.dock) ? `<button class="btn small primary" data-stdock="${esc(x.id)}">🔗 Dock</button>` : ''}${H.fh && H.fh.dock && H.fh.dock.fid === x.id ? '<span class="ok" style="font-size:.85rem">🔗 docked</span>' : ''}</div></li>`).join('')}</ul>` : '<p class="muted" style="margin:0 0 6px">No stations yet.</p>'}
+    ${L.length ? `<ul class="plain">${L.map(x => `<li style="display:block;padding:6px 0;border-bottom:1px solid #ffffff14"><strong>${esc(x.name)}</strong> <span class="muted" style="font-size:.85rem">· at ${esc(where(x.sys))}${x.local ? ' · ours alone' : ''} · ${atHelm() && STA.id === x.id ? 'you have the helm' : x.helm ? (x.helm === (H.fh && H.fh.id) || x.helm === 'me' ? 'you have the helm' : 'the ' + esc(shipName(x.helm)) + ' has the helm') : x.keeper ? 'running' : 'waiting for someone to come aboard'}</span>
+      <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${atHelm() && STA.id === x.id ? `<button class="btn small primary" data-stleave>⬅ Back to my ship</button>` : `<button class="btn small primary" data-sthelm="${esc(x.id)}"${x.helm && x.helm !== (H.fh && H.fh.id) && x.helm !== 'me' ? ' aria-disabled="true"' : ''}>🛰 Take the helm</button>`}<button class="btn small" data-stview="${esc(x.id)}">👁 View</button><button class="btn small" data-stgive="${esc(x.id)}">🎁 Donate…</button><button class="btn small" data-stbank="${esc(x.id)}">🏦 Bank</button>${atHelm() && STA.id === x.id ? `<button class="btn small" data-stdrop="${esc(x.id)}">📦 Supply my colonies</button>` : ''}${!atHelm() && here && x.sys === here && !(H.fh && H.fh.dock) ? `<button class="btn small primary" data-stdock="${esc(x.id)}">🔗 Dock</button>` : ''}${H.fh && H.fh.dock && H.fh.dock.fid === x.id ? '<span class="ok" style="font-size:.85rem">🔗 docked</span>' : ''}</div></li>`).join('')}</ul>` : '<p class="muted" style="margin:0 0 6px">No stations yet.</p>'}
     ${atHelm() ? '' : `<details style="margin-top:6px"><summary>Found a station here${here ? ' at ' + esc(where(here)) : ''}</summary>
       <p style="font-size:.88rem">A round station, ${K.decks.length} decks, ${K.size} squares across, with ${K.ports} docking ports. It costs ${esc(Object.entries(K.cost).map(([a, b]) => b + ' ' + a).join(' and '))} from our stores, and opens with ${Object.values(K.package)[0]} of each basic supply in its own stores. ${fleetLive() ? 'The whole fleet can use it.' : 'It’s yours alone (join a fleet to share stations).'}</p>
       <label class="field"><span>Station name</span><input id="stname" maxlength="40" autocomplete="off" value="${esc(UI.stName || '')}"></label>
@@ -3030,6 +3035,8 @@ function wireStations(m) {
     const e = await foundStation(m.querySelector('#stname').value, false); if (e) { const mm = $('#stmsg'); if (mm) mm.textContent = e; fb.disabled = false; AUDIO.play('error'); } else UI.stName = ''; };
   m.querySelectorAll('[data-sthelm]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return toast('Someone else has the helm right now.'); takeHelm(b.dataset.sthelm); });
   m.querySelectorAll('[data-stleave]').forEach(b => b.onclick = () => leaveHelm());
+  m.querySelectorAll('[data-stbank]').forEach(b => b.onclick = () => { const st = stationList().find(x => x.id === b.dataset.stbank); if (st) openBank(st); });
+  m.querySelectorAll('[data-stdrop]').forEach(b => b.onclick = () => { const st = stationList().find(x => x.id === b.dataset.stdrop); if (st) openDrop(st); });
   m.querySelectorAll('[data-stdock]').forEach(b => b.onclick = async () => { const st = stationList().find(x => x.id === b.dataset.stdock); if (!st) return; b.disabled = true;
     let rooms = []; try { const E = STA.keep[st.id] && STA.keep[st.id].X; rooms = E ? [...new Set(E.S.rooms.map(r => r.type))] : [...new Set(JSON.parse(await stationData(st)).rooms.map(r => r.type))]; } catch (e) {}
     HOME.fleetState(); HOME.fleetDock({ fid: st.id, ship: st.name, rooms, station: true }); AUDIO.play('confirm'); toast('🔗 Docked at ' + st.name + '. Repairs run much faster here.'); renderAll(); });
@@ -3039,6 +3046,44 @@ function wireStations(m) {
       sh.querySelector('#dgx').onclick = () => closeSheet();
       sh.querySelector('#dgo').onclick = async () => { const g = { kind: 'res', res: sh.querySelector('#dgw').value, n: Math.floor(+sh.querySelector('#dgn').value) }, e = await donateToStation(st, g); if (e) { sh.querySelector('#dgm').textContent = e; AUDIO.play('error'); return; } AUDIO.play('confirm'); closeSheet(); toast('Donated ' + HOME.giftText(g) + ' to ' + st.name + '.'); renderAll(); };
     }); });
+}
+/* v0.74: the station bank, and supplies from a station to our colonies */
+const bankKeyMe = () => (HOME.S.fh && HOME.S.fh.id) || 'me';
+const engineFor = id => (atHelm() && STA.id === id) ? STA.X : (STA.keep[id] && STA.keep[id].X) || null;
+function openBank(st) {
+  const E = engineFor(st.id), key = bankKeyMe(), who = 'the ' + HOME.bareShip(HOME.S.shipName), acct = E ? E.bankOf(key) : null, G = D.fleet.gifts;
+  const lines = acct ? Object.entries(acct).filter(([k, v]) => k[0] !== '_' && v > 0).map(([k, v]) => `<li><span>${esc(k.startsWith('embryo:') ? k.slice(7) + ' embryos' : k === 'credits' ? 'credits' : HOME.resLabel(k))}</span><strong>${Math.floor(v)}</strong></li>`).join('') : '';
+  openSheet(`<h2>🏦 ${esc(st.name)} bank</h2><p style="font-size:.9rem">Your own safe-deposit account. It’s kept apart from the station’s stores, so raiders who hit the station can’t touch it.</p>
+    ${E ? `<h3 style="margin:6px 0">Your account</h3><ul class="plain">${lines || '<li class="muted">Empty.</li>'}</ul>` : `<p class="muted" style="font-size:.88rem">Another ship is running the station right now, so your balance isn’t shown here. Deposits and withdrawals still go through; they’re handled as that ship checks in.</p>`}
+    <label class="field"><span>Supply</span><select id="bkw">${G.res.map(r => `<option value="${r}">${esc(HOME.resLabel(r))} (we have ${Math.floor(HOME.S.res[r] || 0)})</option>`).join('')}</select></label>
+    <label class="field"><span>How many</span><input id="bkn" type="number" min="1" step="1" value="100"></label>
+    <p id="bkm" role="status" class="muted"></p><div class="row"><button class="btn primary" id="bkin">Deposit</button><button class="btn" id="bkout">Withdraw</button><button class="btn" id="bkx">Close</button></div>`, sh => {
+    const g = () => ({ kind: 'res', res: sh.querySelector('#bkw').value, n: Math.floor(+sh.querySelector('#bkn').value) }), say = t => { sh.querySelector('#bkm').textContent = t; };
+    sh.querySelector('#bkx').onclick = () => closeSheet();
+    sh.querySelector('#bkin').onclick = async () => { const gg = g(), why = HOME.giftShape(gg) || ((HOME.S.res[gg.res] || 0) < gg.n ? 'We don’t have that much.' : ''); if (why) return say(why);
+      if (E) { HOME.stationTake(gg); E.bankDeposit(key, who, gg); AUDIO.play('confirm'); closeSheet(); toast('Deposited ' + HOME.giftText(gg) + '.'); return renderAll(); }
+      HOME.stationTake(gg); const mid = newMid(); try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to: st.id, kind: 'gift', mid, note: 'a bank deposit', payload: JSON.stringify({ v: 1, gift: gg, bank: key, who }) }); if (!r.ok) throw new Error(r.error); } catch (e) { HOME.stationGiveBack(gg); return say('Not sent: ' + (e.message || e)); }
+      AUDIO.play('confirm'); closeSheet(); toast('Deposit on its way to the bank.'); renderAll(); };
+    sh.querySelector('#bkout').onclick = async () => { const gg = g(), why = HOME.giftShape(gg); if (why) return say(why);
+      if (E) { const e = E.bankWithdraw(key, who, gg); if (e) return say(e); HOME.stationGiveBack(gg); AUDIO.play('confirm'); closeSheet(); toast('Withdrew ' + HOME.giftText(gg) + '.'); return renderAll(); }
+      const mid = newMid(); try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to: st.id, kind: 'gift', mid, note: 'a bank withdrawal', payload: JSON.stringify({ v: 1, bankOut: gg, bank: key, who, to: HOME.S.fh.id }) }); if (!r.ok) throw new Error(r.error); } catch (e) { return say('Not sent: ' + (e.message || e)); }
+      AUDIO.play('confirm'); closeSheet(); toast('Withdrawal requested: it arrives when the station’s ship checks in.'); };
+  });
+}
+function openDrop(st) {   // from the station's stores to one of our colonies
+  const E = engineFor(st.id), cols = (HOME.S.colonies || []).filter(c => !c.indep); if (!E) return toast('Take the station’s helm first.'); if (!cols.length) return toast('We have no colonies to supply yet.');
+  openSheet(`<h2>📦 Supplies from ${esc(st.name)}</h2><p style="font-size:.9rem">A fast courier from the station’s stores to one of our colonies.</p>
+    <label class="field"><span>To</span><select id="drc">${cols.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
+    <label class="field"><span>Supply</span><select id="drw">${D.fleet.gifts.res.map(r => `<option value="${r}">${esc(HOME.resLabel(r))} (station has ${Math.floor(E.S.res[r] || 0)})</option>`).join('')}</select></label>
+    <label class="field"><span>How many</span><input id="drn" type="number" min="1" step="1" value="100"></label><p id="drm" role="status" class="muted"></p>
+    <div class="row"><button class="btn primary" id="drgo">Send</button><button class="btn" id="drx">Cancel</button></div>`, sh => {
+    sh.querySelector('#drx').onclick = () => closeSheet();
+    sh.querySelector('#drgo').onclick = () => { const g = { kind: 'res', res: sh.querySelector('#drw').value, n: Math.floor(+sh.querySelector('#drn').value) }, c = cols.find(x => x.id === sh.querySelector('#drc').value), msg = sh.querySelector('#drm');
+      const why = HOME.giftShape(g) || ((E.S.res[g.res] || 0) < g.n ? 'The station only has ' + Math.floor(E.S.res[g.res] || 0) + '.' : ''); if (why) { msg.textContent = why; return; }
+      const a = HOME.sysOf(st.sys), b = HOME.sysOf(c.sys), days = a && b ? Math.max(0.5, Math.round(HOME.lyBetween(a, b) / 10 * 10) / 10) : 3;
+      E.stationTake(g); E.stationNote('sent ' + HOME.giftText(g) + ' to the colony ' + c.name, 'Captain of the ' + HOME.bareShip(HOME.S.shipName)); const e = HOME.scheduleDrop(c.id, g, days, st.name); if (e) { E.stationGiveBack(g); msg.textContent = e; return; }
+      AUDIO.play('confirm'); closeSheet(); toast('📦 On its way to ' + c.name + ': about ' + Math.max(1, Math.round(days)) + ' days.'); renderAll(); };
+  });
 }
 function helmBar() {
   let el = $('#helmbar'); if (!atHelm()) { if (el) el.remove(); return; }

@@ -364,4 +364,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Two players: one at the helm, the other sees "has the helm"; after handing back, the other can take it. Donations arrive in the station's stores.
 - [ ] (v0.73) At a station's system: 🔗 Dock; the docked card shows its rooms and morale; repairs run faster; 🚶 Go aboard walks the station.
 - [ ] Transfer someone "Live aboard" a station: they leave your ship; take the station's helm and they're on its crew list.
+- [ ] (v0.74) 🏦 Bank: deposit leaves your stores; take the helm and the station shows your account; withdraw brings it back.
+- [ ] At a station's helm: 📦 Supply my colonies; the colony receives it after the stated days.
 

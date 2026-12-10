@@ -16,6 +16,11 @@
 
 
 
+## v0.74.0 — space stations, part 3: the bank and supplying colonies (Dec 10, 2026)
+- **🏦 Bank:** every captain has a safe-deposit account at each station, kept apart from the station's stores (raids hit the stores, not the vault). Deposit and withdraw from Comms → stations. If another ship is running the station, deposits and withdrawals go by mail and are handled as it checks in; withdrawals arrive back by themselves.
+- **📦 Supply my colonies:** at a station's helm, send supplies from the station's stores to any of your colonies by fast courier (about a day per 10 light-years), wherever your ship is.
+- **Remote helm:** taking a station's helm already works from anywhere, so you can run it (missions with its residents, building, staffing) while your ship is galaxies away.
+
 ## v0.73.0 — space stations, part 2: life aboard (Dec 10, 2026)
 - **Dock at a station:** any number of fleet ships at once, when the station is in your system (Comms → stations → 🔗 Dock). No airlock needed on your side: the station's docking arms reach you. Undocks when you leave.
 - **Faster repairs:** while docked at a station, your ship's repairs run about three times faster plus a steady boost from the station's crews.

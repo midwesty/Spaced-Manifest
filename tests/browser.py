@@ -727,6 +727,23 @@ def steps(pg, name):
                 if not pg.evaluate(f"Object.values(UI_DEBUG.STA.keep).some(k => k.X.S.order.length > 1)"): errors.append(f'{name}: the station did not take them in')
         else: errors.append(f'{name}: the station is not being kept in the background')
         pg.screenshot(path=f'{SHOTS}/{name}_20_station_life.png', full_page=True); no_overflow(pg, name, 'station life')
+    # v0.74: the station bank, and supplies from the station to a colony of ours
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
+    if pg.locator('[data-stbank]').count() < 1: errors.append(f'{name}: no Bank button')
+    else:
+        met = pg.evaluate('SIM.S.res.metals')
+        pg.locator('[data-stbank]').first.click(); pg.wait_for_selector('#bkin'); pg.select_option('#bkw', 'metals'); pg.fill('#bkn', '100'); pg.click('#bkin'); pg.wait_for_timeout(1200)
+        if pg.evaluate('SIM.S.res.metals') > met - 100: errors.append(f'{name}: the deposit did not leave our stores')
+        pg.locator('[data-sthelm]').first.click(); pg.wait_for_selector('#helmbar', timeout=15000); pg.wait_for_timeout(600)
+        if pg.evaluate("Object.values(SIM.S.bank || {}).some(a => a.metals >= 100)") is not True: errors.append(f'{name}: the bank deposit is not in the station')
+        if pg.evaluate("(UI_DEBUG.STA && (window.SIM.S.station ? 1 : 0))") and pg.evaluate("1"):
+            pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
+            if pg.locator('[data-stdrop]').count():
+                pg.locator('[data-stdrop]').first.click(); pg.wait_for_timeout(400)
+                if pg.locator('#drgo').count(): pg.fill('#drn', '40'); pg.click('#drgo'); pg.wait_for_timeout(500)
+            pg.screenshot(path=f'{SHOTS}/{name}_21_station_helm_comms.png', full_page=True)
+        pg.click('#helmback'); pg.wait_for_timeout(1500)
+        if pg.locator('#helmbar').count(): errors.append(f'{name}: still at the helm')
 
 
 def deck(p, name, vp, mobile):
