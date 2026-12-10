@@ -719,8 +719,21 @@ function systemView(container, SIM, opts) {
     if (![dist, yaw, pitch, pan.x, pan.y, pan.z, focus.x, focus.y, focus.z].every(Number.isFinite)) { pan.set(0, 0, 0); focus.set(0, 0, 0); dist = 60; yaw = 0.6; pitch = 0.75; }
     try { frame1(); } catch (e) { if (!broke) { broke = e; console.error('star map:', e); if (opts.onBroke) opts.onBroke(e); } }
   }
+  const fships = {};   // v0.68: ships of the fleet in this system, as of their last check-in
+  function friendShips(t, mine) {
+    const list = (opts.friends ? opts.friends() : []).filter(k => sys && k.sys === sys.id), seen = {};
+    list.forEach((k, i) => { seen[k.fid] = true; let o = fships[k.fid];
+      if (!o) { o = makeShip(); o.userData.fr = true; const lb = labelPlane('The ' + k.ship, 7.5, 1.9); lb.position.set(0, 3.8, 0); o.add(lb); o.userData.lb = lb; scene.add(o); fships[k.fid] = o; }
+      const w = k.planet && worlds[k.planet], a = (calm() ? 0.8 : t * 0.6) + 2.2 + i * 1.3;
+      if (w) o.position.copy(w.position).add(new T.Vector3(Math.cos(a) * (w.userData.rad + 2.6), 1.0, Math.sin(a) * (w.userData.rad + 2.6)));
+      else o.position.set(Math.cos(a) * (orbitR(sys.planets.length) + 6), 1.2, Math.sin(a) * (orbitR(sys.planets.length) + 6));
+      if (mine && o.position.distanceTo(mine) < 1.6) o.position.y += 1.8;
+      o.rotation.set(0, -a, 0); o.visible = true; o.userData.lb.lookAt(cam.position); if (o.userData.eng) o.userData.eng.scale.setScalar(calm() ? 1 : 0.85 + 0.3 * Math.sin(t * 9 + i)); });
+    for (const id in fships) if (!seen[id]) fships[id].visible = false;
+  }
   function frame1() {
     const [w, h] = size(); if (w !== lastW) { lastW = w; cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    if (mode() === 'cluster' || !sys) for (const id in fships) fships[id].visible = false;
     const S = opts.state(), t = (performance.now() - t0) / 1000; if (!S.map) { r.render(scene, cam); return; }
     const md = mode(), inCl = md === 'cluster'; clGroup.visible = inCl; for (const o of scene.children) if (o.userData.sys) o.visible = !inCl; if (ship) ship.visible = !inCl && !!sys;
     if (inCl) { const M = S.map, at = clGroup.userData.at, hs = M.systems.find(x => x.id === M.here), sel = M.systems.find(x => x.id === (opts.selected ? opts.selected() : M.here)) || hs;
@@ -739,6 +752,7 @@ function systemView(container, SIM, opts) {
     else if (at) { const a = calm() ? 0.8 : t * 0.6; sp = at.position.clone().add(new T.Vector3(Math.cos(a) * (at.userData.rad + 1.6), 0.6, Math.sin(a) * (at.userData.rad + 1.6))); ship.rotation.set(0, -a, 0); }
     else sp = new T.Vector3(orbitR(sys.planets.length) + 4, 0, 0);
     ship.position.copy(sp); ship.userData.eng.scale.setScalar(calm() ? 1 : 0.85 + 0.3 * Math.sin(t * 9));
+    friendShips(t, sp);
     if (at && !M.hop) { ring.visible = true; ring.position.set(at.position.x, -at.userData.rad - 0.4, at.position.z); ring.scale.setScalar(at.userData.rad + 0.8); } else ring.visible = false;
     const fol = md === 'follow', goal = fol && (at || M.hop) ? ship.position.clone().add(pan) : pan.clone(); focus.lerp(goal, calm() ? 1 : fol ? 0.06 : 0.2);
     const R = fol ? Math.min(dist, 30) : dist;

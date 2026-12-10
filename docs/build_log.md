@@ -16,6 +16,12 @@
 
 
 
+## v0.68.0 — see each other's ships (Dec 10, 2026)
+- **Ships in space:** friends' ships orbit the planet they're at (or the star) in the system view, with their name, as of their last check-in.
+- **View their ship, look only:** Space → Comms (or the ship's line in a system) → 👁 View their ship. Their real build: exterior, every deck, their crew up and about, and 🚶 walk around (step, turn, tap the floor). It loads into a separate, frozen copy of the engine, so nothing changes in either game. Works from anywhere, even when they're offline.
+- **Ship plans:** each game posts a look-only copy of its ship to the hub when the ship changes (and every 5 minutes so the crew move). No hub link or password, ever. Hub script version 3 stores them split across cells.
+- A check-in without news now keeps a ship's last news at the hub (a fix found while testing).
+
 ## v0.67.1 — peoples in friends' galaxies (Dec 9, 2026)
 - A friend's galaxy now has its alien peoples exactly where the friend's game put them (placed from their galaxy number, the same way). Same peoples as at home, spread across both galaxies; your relationship with each people stays your own.
 - Roaming peoples (like the Poignance fleet) get a base in each galaxy.

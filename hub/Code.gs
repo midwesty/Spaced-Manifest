@@ -1,4 +1,4 @@
-/* SPACED: Manifest — Fleet Hub, version 2 (Google Apps Script)
+/* SPACED: Manifest — Fleet Hub, version 3 (Google Apps Script)
 
    What this is: a tiny "mailroom" for a group of friends. Each game checks in every half
    minute or so, posts its news, and picks up gifts and crew sent to it. Nothing here can
@@ -20,14 +20,15 @@
      - Remove a player: in the Members tab, type removed in their status cell.
      - Everything else (Mail, Feed, Gale) is the game's own record; it trims itself. */
 
-var HUB_V = 2;   // 2 (v0.67): room for each ship's galaxy, position and colonies
+var HUB_V = 3;   // 2 (v0.67): room for each ship's galaxy, position and colonies; 3 (v0.68): ship plans for viewing
 var TABS = {
   Members: ['shipId', 'ship', 'captain', 'joined', 'seen', 'status', 'info'],
   Mail: ['id', 'at', 'from', 'fromName', 'to', 'kind', 'payload', 'status', 'updated'],
   Feed: ['n', 'at', 'from', 'fromName', 'kind', 'text'],
-  Gale: ['shipId', 'at', 'paper']
+  Gale: ['shipId', 'at', 'paper'],
+  Ships: ['shipId', 'at', 'parts', 's1', 's2', 's3']
 };
-var LIMIT = { name: 60, text: 300, info: 16000, paper: 20000, payload: 45000, posts: 10, feedKeep: 600, feedTrim: 200, feedSend: 100 };
+var LIMIT = { snapCell: 45000, snap: 135000, name: 60, text: 300, info: 16000, paper: 20000, payload: 45000, posts: 10, feedKeep: 600, feedTrim: 200, feedSend: 100 };
 
 function setup() {
   var ss = SpreadsheetApp.getActive();
@@ -71,6 +72,7 @@ function handle(b) {
     if (b.act === 'claim') return claim(b, me);
     if (b.act === 'recall') return recall(b, me);
     if (b.act === 'leave') return leave(me);
+    if (b.act === 'ship') return shipPlans(b);
     return { ok: false, error: 'Unknown request.' };
   } finally { lock.releaseLock(); }
 }
@@ -88,14 +90,19 @@ function join(ship, me, cap) {
 }
 
 function sync(b, ship, me) {
-  var now = Date.now(), info = typeof b.info === 'object' && b.info ? JSON.stringify(b.info) : '{}';
-  if (info.length > LIMIT.info) info = '{}';
+  var now = Date.now(), info = typeof b.info === 'object' && b.info ? JSON.stringify(b.info) : (me.info || '{}');   // a check-in without news keeps the last news
+  if (info.length > LIMIT.info) info = me.info || '{}';
   put('Members', me._r, [me.shipId, txt(ship.name, LIMIT.name) || me.ship, txt(ship.captain, LIMIT.name) || me.captain, me.joined, now, 'active', info]);
   var posts = Array.isArray(b.posts) ? b.posts.slice(0, LIMIT.posts) : [];
   for (var i = 0; i < posts.length; i++) { var p = posts[i] || {}; if (p.text) post(me.shipId, txt(ship.name, LIMIT.name) || me.ship, txt(p.kind, 20) || 'news', txt(p.text, LIMIT.text)); }
   if (typeof b.gale === 'string' && b.gale.length < LIMIT.paper) {
     var g = rows('Gale').filter(function (x) { return x.shipId === me.shipId; })[0], gv = [me.shipId, now, b.gale];
     if (g) put('Gale', g._r, gv); else add('Gale', gv);
+  }
+  if (typeof b.snap === 'string' && b.snap.length <= LIMIT.snap) {   // a look-only copy of the ship, split across up to three cells
+    var parts = [b.snap.slice(0, LIMIT.snapCell), b.snap.slice(LIMIT.snapCell, 2 * LIMIT.snapCell), b.snap.slice(2 * LIMIT.snapCell)];
+    var sr = rows('Ships').filter(function (x) { return x.shipId === me.shipId; })[0], sv = [me.shipId, now, parts.filter(function (x) { return x; }).length, parts[0], parts[1], parts[2]];
+    if (sr) put('Ships', sr._r, sv); else add('Ships', sv);
   }
   trimFeed();
   var since = Number(b.since) || 0, galeSince = Number(b.galeSince) || 0;
@@ -112,7 +119,8 @@ function sync(b, ship, me) {
     feed: feed.map(function (f) { return { n: Number(f.n), at: Number(f.at), from: f.from, fromName: f.fromName, kind: f.kind, text: f.text }; }),
     gales: rows('Gale').filter(function (x) { return Number(x.at) > galeSince && x.shipId !== me.shipId; }).map(function (x) { return { id: x.shipId, at: Number(x.at), paper: x.paper }; }),
     inbox: mail.filter(function (x) { return x.to === me.shipId && x.status === 'sent'; }).map(function (x) { return { id: x.id, at: Number(x.at), from: x.from, fromName: x.fromName, kind: x.kind, payload: x.payload }; }),
-    watch: watch
+    watch: watch,
+    ships: rows('Ships').reduce(function (o, x) { if (x.shipId !== me.shipId) o[x.shipId] = Number(x.at); return o; }, {})
   };
 }
 
@@ -138,6 +146,12 @@ function claim(b, me) {
   put('Mail', m._r, [m.id, m.at, m.from, m.fromName, m.to, m.kind, '', accept ? 'claimed' : 'declined', now]);
   post(me.shipId, me.ship, 'mail', me.ship + (accept ? ' welcomed ' : ' turned down ') + (m.kind === 'crew' ? 'crew' : 'a gift') + ' from ' + m.fromName + '.');
   return { ok: true, accept: accept, payload: accept ? payload : '' };
+}
+
+function shipPlans(b) {
+  var x = rows('Ships').filter(function (r) { return r.shipId === String(b.id || ''); })[0];
+  if (!x) return { ok: false, error: 'Their ship plans haven’t come through yet. They arrive the next time that player opens the game.' };
+  return { ok: true, at: Number(x.at), snap: String(x.s1 || '') + String(x.s2 || '') + String(x.s3 || '') };
 }
 
 function recall(b, me) {

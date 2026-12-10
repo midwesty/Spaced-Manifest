@@ -603,6 +603,24 @@ def steps(pg, name):
         if 'portal' not in t.lower() and 'days' not in t: errors.append(f'{name}: no trip shown into the friend’s galaxy')
         pg.screenshot(path=f'{SHOTS}/{name}_14_friendgalaxy.png', full_page=True); no_overflow(pg, name, 'friend galaxy')
         pg.locator('[data-mapbr=""]').first.click(); pg.wait_for_timeout(200)
+    # v0.68: view and walk the pretend friend's ship, and see it in the system view
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
+    if pg.locator('[data-flvisit]').count() < 1: errors.append(f'{name}: no View their ship button')
+    else:
+        pg.locator('[data-flvisit]').first.click(); pg.wait_for_selector('#visit', timeout=15000); pg.wait_for_timeout(900)
+        if 'Wandering Lark' not in pg.inner_text('#visit'): errors.append(f'{name}: the visit did not open the Lark')
+        pg.screenshot(path=f'{SHOTS}/{name}_15_visit_ext.png')
+        pg.locator('#visit [data-vdk="0"]').first.click(); pg.wait_for_timeout(700); pg.click('#vwalk2'); pg.wait_for_timeout(400)
+        pg.click('[data-vf="fw"]'); pg.click('[data-vf="tl"]'); pg.wait_for_timeout(600)
+        pg.screenshot(path=f'{SHOTS}/{name}_15b_visit_walk.png'); no_overflow(pg, name, 'visit')
+        food = pg.evaluate('SIM.S.res.food')
+        pg.click('#vclose'); pg.wait_for_timeout(300)
+        if pg.locator('#visit').count(): errors.append(f'{name}: the visit did not close')
+        if pg.evaluate('SIM.S.res.food') != food: errors.append(f'{name}: visiting changed our game')
+    code = pg.evaluate("SIM.brCode('mockLark01')")
+    pg.evaluate(f"SIM.teleport('{code}_sys3')"); pg.click('[data-msub="map"]'); pg.wait_for_timeout(300)
+    if pg.locator('[data-mapmode="system"]').count(): pg.click('[data-mapmode="system"]'); pg.wait_for_timeout(1200)
+    pg.screenshot(path=f'{SHOTS}/{name}_15c_system_friend.png'); pg.evaluate("SIM.teleport('landfall')")
 
 
 def deck(p, name, vp, mobile):

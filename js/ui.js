@@ -1541,7 +1541,7 @@ function viewMap(m) {
    <section class="card" id="syspanel"><h3 style="margin:0 0 4px">${lv ? esc(sel.name) : 'Uncharted system'}${sel.id === M.here && !tr ? ' <span class="muted" style="font-weight:400">· you are here</span>' : ''}</h3>
     <p style="margin:0 0 6px;font-size:.9rem">${lv ? esc(st.label) + '. ' + esc(st.about) : 'Too far for your sensors. Get closer, or improve sensors (hull dishes, comms rooms).'}${sel.br ? ' <span class="muted">In the ' + esc(sel.brName || 'friend') + '’s galaxy' + (S.map.visited.includes(sel.id) ? '' : S.fh && S.fh.seen && S.fh.seen[sel.id] ? ', charted by their crew' : '') + '.</span>' : ''}</p>
     ${sel.id === D.cluster.home.id && branches.length > 1 ? `<div class="card" style="border-color:#b58cff;padding:8px;margin:0 0 8px"><strong>🌀 The portal</strong><p style="margin:2px 0 6px;font-size:.88rem">Every ark began here. The portal in orbit links to each ship in our fleet: crossing takes about ${Math.round((D.fleet.portal || { hours: 4 }).hours)} hours, then you fly their galaxy like ours. Jump-capable craft can run supplies through it too.</p><div class="row" style="flex-wrap:wrap;gap:4px">${branches.filter(b => b.code).map(b => `<button class="btn small" data-mapbr="${esc(b.code)}"${b.open ? '' : ' aria-disabled="true"'}>See the ${esc(b.name)}’s galaxy${b.open ? '' : ' (closed)'}</button>`).join('')}</div></div>` : ''}
-    ${mineHere(sel.id).length ? `<ul class="plain" style="margin:0 0 6px;font-size:.88rem">${mineHere(sel.id).map(k => `<li><span>${k.kind === 'ship' ? '⛵ The ' + esc(k.ship) + (k.to ? ' · leaving for ' + esc((SIM_sys(k.to) || {}).name || 'elsewhere') : ' · here') + ' <span class="muted">· as of ' + esc(agoText(k.seen || 0)) + '</span>' : '🏘 ' + esc(k.name) + ' · the ' + esc(k.ship) + '’s colony' + (k.planet ? ' on ' + esc((SIM.planetById(k.planet) || {}).name || '') : '') + ' · ' + k.pop + ' people'}</span></li>`).join('')}</ul>` : ''}
+    ${mineHere(sel.id).length ? `<ul class="plain" style="margin:0 0 6px;font-size:.88rem">${mineHere(sel.id).map(k => `<li><span>${k.kind === 'ship' ? '⛵ The ' + esc(k.ship) + (k.to ? ' · leaving for ' + esc((SIM_sys(k.to) || {}).name || 'elsewhere') : ' · here') + ' <span class="muted">· as of ' + esc(agoText(k.seen || 0)) + '</span>' + ((S.fh.shipsAt || {})[k.fid] ? ` <button class="btn small" data-flvisit="${esc(k.fid)}">👁 View ship</button>` : '') : '🏘 ' + esc(k.name) + ' · the ' + esc(k.ship) + '’s colony' + (k.planet ? ' on ' + esc((SIM.planetById(k.planet) || {}).name || '') : '') + ' · ' + k.pop + ' people'}</span></li>`).join('')}</ul>` : ''}
     ${sel.id !== M.here ? `<p style="margin:0 0 6px;font-size:.9rem">${trip.ly} light-years away · about ${trip.days} days · ${trip.fuel} fuel (you have ${Math.floor(S.res.fuel)})</p><div class="row">${UI.settings.teleport ? '<button class="btn" id="tport">⚡ Teleport here</button>' : ''}<button class="btn primary" id="setcourse"${why ? ' aria-disabled="true"' : ''}>Set course</button> <span class="muted" style="font-size:.85rem">${esc(why)}</span></div>` : ''}
     
     ${lv === 2 ? `<h4 style="margin:10px 0 4px">Worlds</h4>${sel.planets.length ? '<ul class="plain">' + sel.planets.map(p => `<li><span><strong>${esc(p.name)}</strong><br><span class="muted" style="font-size:.85rem">${esc(planetLine(p))}${p.note ? ' · ' + esc(p.note) : ''}</span></span>${planetActs(p, sel, M, tr)}</li>`).join('') + '</ul>' : '<p class="muted">No worlds here.</p>'}` : lv ? '<p class="muted" style="font-size:.88rem">Visit to see its worlds.</p>' : ''}
@@ -1552,7 +1552,8 @@ function viewMap(m) {
   m.querySelectorAll('[data-sysl]').forEach(b => b.onclick = () => { UI.sysSel = b.dataset.sysl; renderMain(); focusSel('#syspanel h3'); });
   { const tp = $('#tport'); if (tp) tp.onclick = () => { const e = SIM.teleport(sel.id); if (e) return toast(e); AUDIO.play('confirm'); toast('Teleported to ' + sel.name + '.'); renderAll(); }; }
   const sc = $('#setcourse'); if (sc) sc.onclick = () => { if (sc.getAttribute('aria-disabled')) return toast(SIM.canTravel(sel.id)); const e = SIM.travel(sel.id); if (e) return toast(e); UI.mapBr = null; AUDIO.play('mission_launch'); toast('Course set for ' + sel.name + '.'); renderAll(); };
-  { const host = m.querySelector('#sysview'); if (host) { if (UI.sysv && UI.sysv.lost) { UI.sysv.dispose(); UI.sysv = null; } if (!UI.sysv) UI.sysv = V3D.systemView(host, SIM, { branch: () => mapBranch(), state: () => S, data: () => D, calm: () => UI.settings.calm, mode: () => UI.mapMode || (S.map.trip ? 'cluster' : 'system'), selected: () => UI.sysSel || S.map.here, onTap: pid => openWorld(pid), onTapSys: id => { UI.sysSel = id; renderMain(); const sp = $('#syspanel'); if (sp) sp.scrollIntoView({ block: 'nearest' }); announce((SIM.chartLevel(SIM_sys(id)) ? SIM_sys(id).name : 'Uncharted system') + ' selected.'); } }); else UI.sysv.attach(host); host.insertBefore(UI.sysv.canvas, host.firstChild); try { UI.sysv.update(S, D); } catch (e) { console.error('star map:', e); } $('#svin').onclick = () => UI.sysv.zoom(0.8); $('#svout').onclick = () => UI.sysv.zoom(1.25); $('#svhome').onclick = () => UI.sysv.home(); } }
+  { const host = m.querySelector('#sysview'); if (host) { if (UI.sysv && UI.sysv.lost) { UI.sysv.dispose(); UI.sysv = null; } if (!UI.sysv) UI.sysv = V3D.systemView(host, SIM, { friends: () => (SIM.fleetMarks ? SIM.fleetMarks().filter(k => k.kind === 'ship') : []), branch: () => mapBranch(), state: () => S, data: () => D, calm: () => UI.settings.calm, mode: () => UI.mapMode || (S.map.trip ? 'cluster' : 'system'), selected: () => UI.sysSel || S.map.here, onTap: pid => openWorld(pid), onTapSys: id => { UI.sysSel = id; renderMain(); const sp = $('#syspanel'); if (sp) sp.scrollIntoView({ block: 'nearest' }); announce((SIM.chartLevel(SIM_sys(id)) ? SIM_sys(id).name : 'Uncharted system') + ' selected.'); } }); else UI.sysv.attach(host); host.insertBefore(UI.sysv.canvas, host.firstChild); try { UI.sysv.update(S, D); } catch (e) { console.error('star map:', e); } $('#svin').onclick = () => UI.sysv.zoom(0.8); $('#svout').onclick = () => UI.sysv.zoom(1.25); $('#svhome').onclick = () => UI.sysv.home(); } }
+  m.querySelectorAll('[data-flvisit]').forEach(b => b.onclick = () => openShipVisit(b.dataset.flvisit, `[data-flvisit="${b.dataset.flvisit}"]`));
   m.querySelectorAll('[data-mapbr]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return toast('That portal is closed: their ship isn’t in our fleet now.'); UI.mapBr = b.dataset.mapbr; UI.sysSel = D.cluster.home.id; AUDIO.play('click'); renderMain(); focusSel(`[data-mapbr="${UI.mapBr}"]`); announce(UI.mapBr ? 'Showing the ' + ((branches.find(x => x.code === UI.mapBr) || {}).name || '') + '’s galaxy.' : 'Showing our galaxy.'); });
   m.querySelectorAll('[data-mapmode]').forEach(b => b.onclick = () => { UI.mapMode = b.dataset.mapmode; if (UI.mapMode !== 'cluster') UI.sysSel = S.map.here; renderMain(); focusSel(`[data-mapmode="${UI.mapMode}"]`); });
   m.querySelectorAll('[data-fly]').forEach(b => b.onclick = () => { const e = SIM.flyTo(b.dataset.fly); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
@@ -2516,6 +2517,7 @@ async function fleetSync() {
   const galeNew = last && last.issue !== F.galeSent ? last : null;
   const body = { act: 'sync', ship: shipCard(), info: SIM.fleetInfo(), posts: posts.concat(auto).slice(0, 10), since: F.cursor, galeSince: F.galeAt, watch: Object.keys(F.out) };
   if (galeNew) body.gale = JSON.stringify(Object.assign({}, galeNew, { ship: S.shipName }));
+  let snapK = null; try { snapK = SIM.snapKey(); if (snapK !== F.snapKey || Date.now() - (FST.snapAt || 0) > 300000) { const sn = JSON.stringify(SIM.shipSnapshot()); if (sn.length <= 135000) body.snap = sn; } } catch (e) { console.warn('ship plans:', e); }
   try {
     const r = await FLEET.call(fleetCfg(), body);
     if (S.fh !== F) return;   // a different game was loaded meanwhile
@@ -2523,7 +2525,7 @@ async function fleetSync() {
       if (r.code === 'removed' || r.code === 'member') { SIM.fleetLeave(); toast(r.code === 'removed' ? 'The fleet host removed this ship from the fleet.' : 'This ship is no longer in that fleet. Join again from Space → Comms.', 7000); fleetRefresh(true); return; }
       throw new Error(r.error || 'The hub said no.');
     }
-    F.hubV = r.v || 1;
+    F.hubV = r.v || 1; F.shipsAt = r.ships || F.shipsAt || {}; if (body.snap) { F.snapKey = snapK; FST.snapAt = Date.now(); }
     F.outbox.splice(0, posts.length); if (hz.length) F.hazSent = hz[hz.length - 1].uid; if (galeNew) F.galeSent = galeNew.issue;
     F.members = Array.isArray(r.members) ? r.members.map(m => Object.assign(m, { ship: SIM.bareShip(m.ship) })) : F.members;
     const portals = SIM.fleetApply(); if (portals) { toast('🌀 A portal opened in orbit of ' + D.cluster.home.name + '. Star map → pick a friend’s galaxy.', 7000); announce('A portal opened to a friend’s galaxy.'); }
@@ -2603,11 +2605,11 @@ function viewComms(m) {
   const ships = otherShips(), outs = Object.entries(F.out), feed = F.feed.slice().reverse().slice(0, 60), poll = F.poll || G.poll.default;
   const online = s => Date.now() - (s.seen || 0) < (poll * 2 + 30) * 1000;
   const shipRow = s => { const i = s.info || {}; return `<li style="display:block;padding:6px 0;border-bottom:1px solid #ffffff14"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><span><strong>⛵ The ${esc(s.ship)}</strong> <span class="${online(s) ? 'ok' : 'muted'}" style="font-size:.82rem">${online(s) ? '● online now' : '○ last seen ' + agoText(s.seen)}</span><br><span class="muted" style="font-size:.85rem">${esc(s.captain || '')}${i.day ? ' · Day ' + esc(i.day) : ''}${i.awake != null ? ' · ' + esc(i.awake) + ' awake, ' + esc(i.asleep) + ' asleep' : ''}${i.here ? ' · ' + esc(i.here) : ''}${i.morale != null ? ' · morale ' + esc(i.morale) + '%' : ''}${i.colonies ? ' · ' + esc(i.colonies) + ' colon' + (i.colonies > 1 ? 'ies' : 'y') : ''}</span>${i.headline ? `<br><span style="font-size:.85rem">📰 “${esc(i.headline)}”</span>` : ''}</span>
-     <span class="row" style="gap:4px"><button class="btn small" data-flsend="${esc(s.id)}">🎁 Send…</button>${F.gales[s.id] ? `<button class="btn small" data-flgale="${esc(s.id)}">📰 Their Gale</button>` : ''}</span></div></li>`; };
+     <span class="row" style="gap:4px"><button class="btn small" data-flsend="${esc(s.id)}">🎁 Send…</button>${F.gales[s.id] ? `<button class="btn small" data-flgale="${esc(s.id)}">📰 Their Gale</button>` : ''}${(F.shipsAt || {})[s.id] ? `<button class="btn small" data-flvisit="${esc(s.id)}">👁 View their ship</button>` : ''}</span></div>${(F.shipsAt || {})[s.id] ? '' : `<p class="muted" style="font-size:.8rem;margin:2px 0 0">Their ship plans arrive the next time they open the game.</p>`}</li>`; };
   const mailRow = x => { const bad = SIM.fleetCheckIn(x), txt = SIM.fleetMailText(x); return `<li style="display:block;padding:6px 0"><span>${x.kind === 'crew' ? '🧑‍🚀 <strong>' + esc(txt) + '</strong> want' + (/ and /.test(txt) ? '' : 's') + ' to come aboard from the ' + esc(x.fromName) : '🎁 A gift from the ' + esc(x.fromName) + ': <strong>' + esc(txt) + '</strong>'}</span>${bad ? `<br><span class="bad" style="font-size:.85rem">▲ ${esc(bad)}</span>` : ''}
      <div class="row" style="gap:4px;margin-top:4px">${x.kind === 'crew' && !bad ? `<button class="btn small" data-flview="${esc(x.id)}">Their files</button>` : ''}<button class="btn small primary" data-flok="${esc(x.id)}"${bad ? ' aria-disabled="true"' : ''}>${x.kind === 'crew' ? 'Welcome aboard' : 'Accept'}</button><button class="btn small" data-flno="${esc(x.id)}">Decline</button></div></li>`; };
   m.innerHTML = `<h2 class="sr-only">Comms</h2>
-   ${(F.hubV || 2) < 2 ? `<section class="card" style="border-color:#e0a03a"><p style="margin:0">▲ The fleet’s hub script is an older version, so friends’ galaxies and colonies can’t come through. The host should paste the new Code.gs into Apps Script, then Deploy → Manage deployments → Edit → New version.</p></section>` : ''}
+   ${(F.hubV || 3) < 3 ? `<section class="card" style="border-color:#e0a03a"><p style="margin:0">▲ The fleet’s hub script is an older version, so the newest fleet features (friends’ galaxies, colonies, ship viewing) can’t all come through. The host should paste the new Code.gs into Apps Script, then Deploy → Manage deployments → Edit → New version.</p></section>` : ''}
    ${SIM.fleetOn() ? '' : `<section class="card" style="border-color:#e0a03a"><p style="margin:0 0 6px">The Fleet Hub is switched off, so the game isn’t checking in.</p><button class="btn small" id="flon">Switch it back on</button></section>`}
    <section class="card"><h3 id="flhead" tabindex="-1" style="margin:0 0 4px">📡 Fleet Hub</h3><p style="margin:0;font-size:.9rem">Linked · ${ships.length + 1} ship${ships.length ? 's' : ''} in the fleet</p><p id="flstat" class="muted" style="margin:2px 0 6px;font-size:.85rem">${esc(fleetStatusText())}</p>
     <div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn small" id="flnow">↻ Check now</button><label class="row" style="gap:6px;font-size:.85rem">Check every <select id="flpoll">${G.poll.choices.map(v => `<option value="${v}"${poll === v ? ' selected' : ''}>${v < 60 ? v + ' seconds' : v / 60 + ' minute' + (v > 60 ? 's' : '')}</option>`).join('')}</select></label><button class="btn small danger" id="flleave">Leave the fleet</button></div></section>
@@ -2632,6 +2634,7 @@ function viewComms(m) {
   m.querySelectorAll('[data-flsend]').forEach(b => b.onclick = () => openGiftSheet(b.dataset.flsend));
   m.querySelectorAll('[data-flgale]').forEach(b => b.onclick = () => { UI.tab = 'log'; UI.logSeg = 'paper'; UI.galeFleet = true; UI.galeShip = b.dataset.flgale; renderAll(); focusSel('#paperhead'); });
   m.querySelectorAll('[data-flview]').forEach(b => b.onclick = () => openArrivalFiles(b.dataset.flview));
+  m.querySelectorAll('[data-flvisit]').forEach(b => b.onclick = () => openShipVisit(b.dataset.flvisit, `[data-flvisit="${b.dataset.flvisit}"]`));
   const busy = async (b, fn) => { if (b.getAttribute('aria-disabled') === 'true') return; b.disabled = true; const e = await fn(); if (e) { toast(e); AUDIO.play('error'); } else AUDIO.play('confirm'); renderAll(); };
   m.querySelectorAll('[data-flok]').forEach(b => b.onclick = () => busy(b, () => fleetClaim(b.dataset.flok, true)));
   m.querySelectorAll('[data-flno]').forEach(b => b.onclick = () => busy(b, () => fleetClaim(b.dataset.flno, false)));
@@ -2696,6 +2699,58 @@ function galeFleetHTML() {
    ${secs.slice(0, 12).map(sx => `<h4 style="margin:10px 0 2px">${T(sx && sx.title)}</h4><ul class="plain" style="margin:0">${(Array.isArray(sx && sx.items) ? sx.items : []).slice(0, 20).map(i => `<li style="display:block;margin:3px 0"><span class="${i.kind === 'bad' || i.kind === 'alert' ? 'bad' : i.kind === 'good' ? 'ok' : 'muted'}" aria-hidden="true">${i.kind === 'bad' || i.kind === 'alert' ? '▲' : i.kind === 'good' ? '●' : '·'}</span> ${T(i && i.text)}</li>`).join('')}</ul>`).join('')}
    ${x.gossip ? `<h4 style="margin:10px 0 2px">Overheard in their corridors</h4><p style="margin:0">${T(x.gossip)}</p>` : ''}
    ${x.editorial ? `<h4 style="margin:10px 0 2px">From their CAM</h4><p style="margin:0">${T(x.editorial)}</p>` : ''}</section>`;
+}
+/* ---------- v0.68: a friend's ship, look-only: their real decks, hull and crew, in a frozen copy of the engine ---------- */
+async function openShipVisit(fid, from) {
+  const m = (S.fh.members || []).find(x => x.id === fid); if (!m) return;
+  UI.visitFrom = from || null; toast('Opening the ' + SIM.bareShip(m.ship) + '…', 2500);
+  let r, snap, X;
+  try { r = await FLEET.call(fleetCfg(), { act: 'ship', ship: shipCard(), id: fid }); if (!r.ok) throw new Error(r.error); snap = JSON.parse(r.snap); }
+  catch (e) { AUDIO.play('error'); return toast(e.message || String(e), 7000); }
+  try { X = await FLEET.sandbox(); X.setData(D); X.load(snap); }
+  catch (e) { console.warn('visit:', e); AUDIO.play('error'); return toast('Their ship plans didn’t load. They may be on a different version of the game: both reload, then try again.', 7000); }
+  closeVisit(true);
+  UI.visit = { fid, X, name: SIM.bareShip(m.ship), view: 'ext', deck: 0, at: r.at, fp: false };
+  renderVisit(); AUDIO.play('confirm'); announce('Viewing the ' + UI.visit.name + '. Look only: nothing here changes either game.');
+}
+function closeVisit(quiet) {
+  const v = UI.visit; if (!v) return;
+  if (UI.vdeck) { UI.vdeck.dispose(); UI.vdeck = null; } if (UI.vhull) { UI.vhull.dispose(); UI.vhull = null; }
+  const el = $('#visit'); if (el) el.remove(); document.removeEventListener('keydown', visitKey); UI.visit = null;
+  if (!quiet) { renderAll(); if (UI.visitFrom) focusSel(UI.visitFrom); }
+}
+function visitKey(e) { if (e.key === 'Escape' && UI.visit) { e.preventDefault(); closeVisit(); } }
+function renderVisit() {
+  const v = UI.visit; if (!v) return; const XS = v.X.S, deckN = i => (XS.decks[i] && XS.decks[i].name) || 'Deck ' + (i + 1);
+  let el = $('#visit'); if (!el) { el = document.createElement('div'); el.id = 'visit'; el.className = 'visit'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'vhead'); document.body.appendChild(el); document.addEventListener('keydown', visitKey); }
+  if (UI.vdeck) { UI.vdeck.dispose(); UI.vdeck = null; } if (UI.vhull) { UI.vhull.dispose(); UI.vhull = null; }
+  const crew = v.X.working().concat(v.X.awake()).filter((p, i, a) => a.indexOf(p) === i), rooms = XS.rooms.filter(r => (r.deck || 0) === v.deck);
+  const where = p => { const L = v.X.lifeOf ? v.X.lifeOf(p) : null; const rm = L && L.room != null ? XS.rooms.find(q => q.uid === L.room) : null; return rm ? (D.room[rm.type] || { label: rm.type }).label : ''; };
+  el.innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div><h2 id="vhead" tabindex="-1" style="margin:0">⛵ The ${esc(v.name)}</h2><p class="muted" style="margin:2px 0 0;font-size:.85rem">Look only · their ship as of ${esc(agoText(v.at))} · nothing here changes either game</p></div><button class="btn" id="vclose" aria-label="Close and return to your ship">✕ Back to my ship</button></div>
+    <div class="pal" role="group" aria-label="What to look at" style="margin:8px 0">${`<button aria-pressed="${v.view === 'ext'}" data-vv="ext">Exterior</button>` + XS.decks.map((d, i) => `<button aria-pressed="${v.view === 'deck' && v.deck === i}" data-vdk="${i}">${esc(deckN(i))}</button>`).join('')}</div>
+    <div class="deckwrap" id="vhost">${V3D.ok && !UI.settings.flat ? '' : '<p class="muted" style="padding:12px">3D is off on this device (flat mode). Everything aboard is listed below.</p>'}<div class="float-ctl" role="group" aria-label="Camera"><button id="vrl" aria-label="Turn left">⟲</button><button id="vrr" aria-label="Turn right">⟳</button><button id="vzi" aria-label="Zoom in">+</button><button id="vzo" aria-label="Zoom out">−</button><button id="vhome" aria-label="Recenter">◎</button>${v.view === 'deck' ? `<button id="vwalk" aria-pressed="${v.fp}" aria-label="${v.fp ? 'Stop walking' : 'Walk around this deck'}">👁</button>` : ''}</div></div>
+    ${v.view === 'deck' && v.fp ? `<div class="fpbar" role="group" aria-label="Walking controls" style="margin-top:6px"><button class="btn small" data-vf="tl" aria-label="Turn left">⟲ Turn</button><button class="btn small" data-vf="fw" aria-label="Step forward">▲ Forward</button><button class="btn small" data-vf="bk" aria-label="Step back">▼ Back</button><button class="btn small" data-vf="tr" aria-label="Turn right">Turn ⟳</button></div>` : ''}
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${v.view === 'deck' ? `<button class="btn small" id="vwalk2">${v.fp ? 'Stop walking' : '🚶 Walk around this deck'}</button>` : `<button class="btn small" data-vdk="0">Go aboard: ${esc(deckN(0))}</button>`}</div>
+    <h3 style="margin:12px 0 4px">${v.view === 'deck' ? 'Rooms on ' + esc(deckN(v.deck)) : 'Aboard'}</h3>
+    ${v.view === 'deck' ? `<ul class="plain">${rooms.map(r => `<li><span>${esc((D.room[r.type] || { label: r.type }).label)}</span></li>`).join('') || '<li class="muted">Nothing built here yet.</li>'}</ul>`
+      : `<p style="margin:0;font-size:.9rem">${XS.decks.length} deck${XS.decks.length > 1 ? 's' : ''} · ${XS.rooms.length} rooms · ${crew.length} crew up and about.</p>`}
+    <h3 style="margin:12px 0 4px">Their crew up and about</h3><ul class="plain">${crew.map(p => `<li><span>${esc(v.X.fullName(p))}${p.isCaptain ? ' <span class="muted">· captain</span>' : ''} <span class="muted" style="font-size:.85rem">· ${esc(where(p) || 'aboard')}</span></span></li>`).join('') || '<li class="muted">Everyone is asleep.</li>'}</ul>`;
+  const host = $('#vhost');
+  if (V3D.ok && !UI.settings.flat) {
+    if (v.view === 'ext') { UI.vhull = V3D.hullView(host, v.X, { onTap: () => {} }); if (UI.vhull) { host.insertBefore(UI.vhull.canvas, host.firstChild); UI.vhull.update(XS, D, null); } }
+    else { UI.vdeck = DECKVIEW.create(host, { paused: () => false, overlay: () => null, onTap: () => {}, isPainting: () => false, onPaint: () => {}, onPerson: pid => { const p = XS.people[pid]; if (p) toast(v.X.fullName(p) + ' of the ' + v.name + '.'); } });
+      if (UI.vdeck) { UI.vdeck.attach(host); host.insertBefore(UI.vdeck.canvas, host.firstChild); UI.vdeck.update(XS, D, v.X, null, v.deck); if (v.fp) UI.vdeck.fpEnter('visit'); } }
+  }
+  const cam = () => UI.vhull || UI.vdeck;
+  $('#vclose').onclick = () => closeVisit();
+  $('#vrl').onclick = () => { const c = cam(); if (c) c.turn(-1); }; $('#vrr').onclick = () => { const c = cam(); if (c) c.turn(1); };
+  $('#vzi').onclick = () => { const c = cam(); if (c) c.zoom(0.8); }; $('#vzo').onclick = () => { const c = cam(); if (c) c.zoom(1.25); }; $('#vhome').onclick = () => { const c = cam(); if (c) c.home(); };
+  el.querySelectorAll('[data-vv]').forEach(b => b.onclick = () => { v.view = 'ext'; v.fp = false; renderVisit(); focusSel('[data-vv]'); });
+  el.querySelectorAll('[data-vdk]').forEach(b => b.onclick = () => { v.view = 'deck'; v.deck = +b.dataset.vdk; v.fp = false; renderVisit(); focusSel(`[data-vdk="${v.deck}"]`); announce(deckN(v.deck) + ' of the ' + v.name + '.'); });
+  const walk = () => { v.fp = !v.fp; renderVisit(); focusSel(v.fp ? '[data-vf="fw"]' : '#vwalk2'); announce(v.fp ? 'Walking aboard the ' + v.name + '. Use the buttons to step and turn, or tap the floor to walk there.' : 'Stopped walking.'); };
+  const w1 = $('#vwalk'), w2 = $('#vwalk2'); if (w1) w1.onclick = walk; if (w2 && v.view === 'deck') w2.onclick = walk;
+  el.querySelectorAll('[data-vf]').forEach(b => b.onclick = () => { const d = UI.vdeck; if (!d) return; const k = b.dataset.vf; if (k === 'tl') d.fpTurn(-1); else if (k === 'tr') d.fpTurn(1); else d.fpStep(k === 'fw' ? 1 : -1); });
+  if (!el.dataset.focused) { el.dataset.focused = '1'; focusSel('#vhead'); }
 }
 function tick() {
   if (!S || !S.captain || !$('#top')) return;

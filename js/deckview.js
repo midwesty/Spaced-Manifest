@@ -370,7 +370,7 @@ function create(container, opts) {
     const w = mode === 'ride' ? fpWalker() : mode === 'captain' ? walkers.find(x => x.pid === S.captain && x.f.visible) : null;
     if (w) { FP.x = w.f.position.x; FP.z = w.f.position.z; FP.yaw = w.f.rotation.y; }
     else if (mode === 'free') { FP.x = C.tx; FP.z = C.tz + 12; FP.yaw = Math.PI; }
-    else { const pick = t => S.rooms.find(r => r.type === t && (r.deck || 0) === DI); const r0 = pick('captains_quarters') || pick('bridge') || pick('lift'); const c = r0 ? r0.cells[0] : [C.tx / CELL + W / 2 | 0, C.tz / CELL + H / 2 | 0]; fpPlace(c[0], c[1]); FP.yaw = 0; }
+    else { const pick = t => S.rooms.find(r => r.type === t && (r.deck || 0) === DI); const r0 = mode === 'visit' ? (pick('docking_bay') || pick('eva_airlock') || pick('lift') || pick('bridge') || S.rooms.find(r => (r.deck || 0) === DI)) : (pick('captains_quarters') || pick('bridge') || pick('lift')); const c = r0 ? r0.cells[0] : [C.tx / CELL + W / 2 | 0, C.tz / CELL + H / 2 | 0]; fpPlace(c[0], c[1]); FP.yaw = 0; }
     FP.y = mode === 'free' ? 9 : 1.12; if (mode === 'free') FP.pitch = -0.6; fpDress(true); stickEl.hidden = mode === 'ride'; ovl.hidden = false; const hn = ovl.querySelector('.fphint'); hn.hidden = false; clearTimeout(FP.hintT); FP.hintT = setTimeout(() => { hn.hidden = true; }, 7000);
   }
   function fpExit() { if (!FP.on) return; FP.on = false; fpDress(false); ovl.hidden = true; buildWalkers(); C.tx = FP.x; C.tz = FP.z; }

@@ -1766,5 +1766,23 @@ SIM.advance(1440 * 2); sane(SIM.S);
   A.S.fh.members = A.S.fh.members.filter(m => m.id !== 'shipBBBB'); const back = A.S.map.systems.find(s => s.br === code && s.lid === 'sys2');
   ok(/closed/.test(A.canTravel(back.id)) && A.canTravel(mine.id) !== 'Unknown destination.', 'their portal closes when they leave; home stays reachable');
 }
+// ---- 68. v0.68: ship plans for friends to view: a look-only copy that loads into a separate engine ----
+{
+  const FLEETC = require('../js/fleet.js'), hub = FLEETC.hubFromSource(fs.readFileSync(path.join(ROOT, 'hub', 'Code.gs'), 'utf8'), 'pw');
+  const A = { id: 'shipAAAA', name: 'Gale' }, B = { id: 'shipBBBB', name: 'Lark' }, c = (ship, o) => hub(Object.assign({ pass: 'pw', ship }, o));
+  c(A, { act: 'join' }); c(B, { act: 'join' });
+  const big = JSON.stringify({ pad: 'x'.repeat(100000) });
+  ok(c(B, { act: 'sync', snap: big }).ok && c(A, { act: 'sync' }).ships.shipBBBB > 0, 'the hub keeps ship plans and lists them');
+  ok(c(A, { act: 'ship', id: 'shipBBBB' }).snap === big, 'big plans come back whole (split across cells)');
+  ok(!c(A, { act: 'ship', id: 'shipNONE' }).ok, 'no plans yet: a plain explanation');
+  const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(401); X.createCaptain({ name: { first: 'V', last: 'W' } });
+  for (let i = 0; i < 4; i++) { const s = X.S.suggestion; if (s) X.wake(s.id); X.S.res.air = 9999; X.advance(X.DAY * 3); }
+  Object.assign(X.fleetState(), { id: 'shipXXXX', url: 'https://script.google.com/secret', pass: 'hunter2', joined: true });
+  const sn = JSON.stringify(X.shipSnapshot());
+  ok(!/hunter2|secret/.test(sn) && sn.length < 135000, 'ship plans never carry the hub link or password (' + sn.length + ' chars)');
+  const k0 = X.snapKey(); X.advance(X.DAY); ok(X.snapKey() === k0, 'plans only re-send when the ship changes');
+  const fp = X.fingerprint(), V = freshSim(); V.setData(Object.assign(data(), { fleet: load('fleet.json') })); V.load(JSON.parse(sn));
+  ok(V.S.rooms.length === X.S.rooms.length && V.S.decks.length === X.S.decks.length && V.working().length === X.working().length && X.fingerprint() === fp, 'the plans load into a separate engine without touching ours');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

@@ -344,4 +344,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Pretend fleet: in the Wandering Lark's galaxy, Pellar (or the system they're in) shows their ship and their colony Greenhope; Landfall shows Lark Landing.
 - [ ] Set course into a friend's galaxy: the trip mentions the portal; arrive, scan, found a colony; your friend sees it on their map.
 - [ ] Send a supply run from a colony in a friend's galaxy back home.
+- [ ] (v0.68) Comms → 👁 View their ship opens the friend's real ship: exterior, decks, crew list; 🚶 walk works; Back to my ship returns you with nothing changed.
+- [ ] Fly to the system a friend is in: their ship orbits with them in the system view.
+- [ ] A friend who hasn't opened v0.68 yet shows "Their ship plans arrive the next time they open the game".
 
