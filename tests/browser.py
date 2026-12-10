@@ -639,6 +639,26 @@ def steps(pg, name):
         pg.screenshot(path=f'{SHOTS}/{name}_16_replay.png'); pg.click('#vclose'); pg.wait_for_timeout(200)
     else: errors.append(f'{name}: no Replay button on the Lark’s event')
     pg.evaluate('SIM.S.hazard = null')
+    # v0.70: dock with the Lark at Landfall, shore leave aboard, go aboard, see both ships outside, undock
+    pg.evaluate("""() => { const h = FLEET._mock.hub, F = { id: 'mockLark01', name: 'Wandering Lark', captain: 'Captain Ines Ruiz' };
+      if (!SIM.S.rooms.some(r => r.type === 'eva_airlock' || r.type === 'docking_bay')) { const r0 = SIM.S.rooms.find(r => r.type === 'lift') || SIM.S.rooms[0]; SIM.S.rooms.push(Object.assign(JSON.parse(JSON.stringify(r0)), { uid: 990001, type: 'eva_airlock' })); }
+      h({ pass: 'test', ship: F, act: 'sync', info: { day: 41, awake: 18, asleep: 260, morale: 64, seed: 424242, loc: { s: 'landfall', p: null, to: null, k: 0, since: Date.now() - 9e6 }, dock: { can: true, allow: true, rooms: ['gym', 'theater', 'docking_bay', 'quarters'] } } }); }""")
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(200); pg.click('#flnow'); pg.wait_for_timeout(1500)
+    if pg.locator('[data-fldock]').count() < 1: errors.append(f'{name}: no Dock button with the Lark at Landfall')
+    else:
+        pg.locator('[data-fldock]').first.click(); pg.wait_for_timeout(1200)
+        if 'Docked with the Wandering Lark' not in pg.inner_text('#main'): errors.append(f'{name}: docking did not show')
+        pg.screenshot(path=f'{SHOTS}/{name}_17_docked.png', full_page=True); no_overflow(pg, name, 'docked')
+        pg.click('#flsl'); pg.wait_for_selector('[data-sl]'); pg.locator('[data-sl]').first.check(); pg.click('#slgo'); pg.wait_for_timeout(300)
+        if pg.evaluate("SIM.working().concat(Object.values(SIM.S.people)).filter(p => p.leaveShip).length") < 1: errors.append(f'{name}: shore leave aboard did not start')
+        if pg.locator('#flaboard').count():
+            pg.click('#flaboard'); pg.wait_for_selector('#visit', timeout=15000); pg.wait_for_timeout(800)
+            if pg.locator('[data-vf="fw"]').count() < 1: errors.append(f'{name}: going aboard did not start walking')
+            pg.click('#vclose'); pg.wait_for_timeout(200)
+        pg.click('[data-tab="ship"]'); pg.wait_for_timeout(200)
+        if pg.locator('[data-ext]').count(): pg.locator('[data-ext]').first.click(); pg.wait_for_timeout(2500); pg.screenshot(path=f'{SHOTS}/{name}_17b_docked_ext.png')
+        pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(200); pg.click('#flundock'); pg.wait_for_timeout(500)
+        if pg.evaluate('!!SIM.S.fh.dock'): errors.append(f'{name}: undocking failed')
 
 
 def deck(p, name, vp, mobile):

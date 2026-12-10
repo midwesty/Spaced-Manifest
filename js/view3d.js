@@ -347,7 +347,7 @@ function hullView(container, SIM, opts) {
   const scene = new T.Scene(); scene.background = new T.Color(0x0b1120); lights(scene); scene.add(stars(1200, 700));
   const cam = new T.PerspectiveCamera(40, 1.6, 0.1, 2000); scene.add(cam);
   const FXL = root.FX ? root.FX.layer(scene, { scale: 1 }) : null, BG = new T.Color(0x0b1120);   // v0.51: events play around the ship
-  let ship = null, key = '', engines = [], blinkers = [], anims = [], hullMesh = null, ghostObj = null, levels = {}, PD = null, yaw = 0.7, pitch = 0.45, dist = 1, base = 40, drag = null, touched = 0, alive = true, raf = 0, lastW = 0;
+  let guest = null, link = null, ship = null, key = '', engines = [], blinkers = [], anims = [], hullMesh = null, ghostObj = null, levels = {}, PD = null, yaw = 0.7, pitch = 0.45, dist = 1, base = 40, drag = null, touched = 0, alive = true, raf = 0, lastW = 0;
   const C = 1, DH = 1.4, SIDES = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
   function build(S, D) {
     PD = D;
@@ -559,6 +559,22 @@ function hullView(container, SIM, opts) {
     canvas: cv,
     attach(host) { host.insertBefore(cv, host.firstChild); },
     update(S, D, ghost) { const k = JSON.stringify([S.decks.map(d => [d.level, d.hull.join('')]), (S.windows || []).map(w => [w.x, w.y, w.side, w.deck]), (S.parts || []).map(p => [p.id, p.part, p.deck, p.x, p.y, p.face]), S.paint, S.shipName, (S.fleet || []).map(c => [c.id, c.built, c.status, c.berth])]); if (k !== key) { key = k; build(S, D); } setGhost(S, ghost); },
+    setGuest(GS, D, MS, o) {   // v0.70: a docked friend's ship alongside ours, joined by a tube (airlocks) or a collar (docking bays)
+      if (guest) { scene.remove(guest); guest.traverse(q => { if (q.geometry) q.geometry.dispose(); }); guest = null; }
+      if (link) { scene.remove(link); link.traverse(q => { if (q.geometry) q.geometry.dispose(); }); link = null; }
+      if (!GS) { key = ''; return; }
+      try {
+        const own = ship; ship = null; build(GS, D); guest = ship; ship = own; key = ''; build(MS, D); key = 'guest';
+        const b1 = new T.Box3().setFromObject(ship), b2 = new T.Box3().setFromObject(guest), gap = o && o.collar ? 1.2 : 3.2;
+        guest.position.z += b1.max.z - b2.min.z + gap; guest.position.x += ((b1.min.x + b1.max.x) - (b2.min.x + b2.max.x)) / 2;
+        const z0 = b1.max.z, z1 = b1.max.z + gap, y = (b1.min.y + b1.max.y) / 2, x = (b1.min.x + b1.max.x) / 2;
+        link = new T.Group(); const m = new T.MeshToonMaterial({ color: o && o.collar ? 0x9aa3ad : 0xd8c9a8 });
+        const tube = new T.Mesh(o && o.collar ? new T.BoxGeometry(1.4, 1.0, gap) : new T.CylinderGeometry(0.32, 0.32, gap, 14, 4), m);
+        if (!(o && o.collar)) tube.rotation.x = Math.PI / 2; tube.position.set(x, y, (z0 + z1) / 2); link.add(tube);
+        for (const z of [z0, z1]) { const ring = new T.Mesh(new T.TorusGeometry(o && o.collar ? 0.8 : 0.42, 0.08, 6, 18), new T.MeshBasicMaterial({ color: 0xf0b44c })); ring.position.set(x, y, z); link.add(ring); }
+        scene.add(link); base = Math.max(base, (b2.max.z - b2.min.z + b1.max.z - b1.min.z + gap) * 1.1);
+      } catch (e) { console.warn('docked ship:', e); guest = null; }
+    },
     playEvent(spec) { if (FXL) FXL.play(spec); }, get fxBusy() { return !!(FXL && FXL.busy); },
     get lost() { return cv.dataset.lost === '1'; }, get camera() { return { yaw, pitch, dist, panX, panY }; }, turn(dir) { yaw += dir * 0.5; touched = performance.now(); }, zoom(f) { dist = Math.max(0.4, Math.min(2.2, dist * f)); }, home() { yaw = 0.7; pitch = 0.45; dist = 1; panX = 0; panY = 0; },
     dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); try { r.forceContextLoss(); } catch (_) {} cv.remove(); }

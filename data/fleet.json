@@ -53,5 +53,39 @@
   "portal": {
     "hours": 4,
     "about": "The portal in orbit of the home system: crossing into a friend’s galaxy (or back) adds this many hours to any trip."
+  },
+  "dock": {
+    "_about": "v0.70: docking with a friend's ship in the same system. Either ship needs one of these rooms.",
+    "rooms": [
+      "docking_bay",
+      "eva_airlock"
+    ],
+    "share": [
+      "galley",
+      "mess_hall",
+      "commissary",
+      "arboretum",
+      "observation",
+      "archive",
+      "chapel",
+      "commons",
+      "lounge",
+      "gym",
+      "rec_deck",
+      "theater",
+      "studio",
+      "swap_meet",
+      "memorial",
+      "grooming",
+      "habitat",
+      "medbay"
+    ],
+    "perRoom": 2,
+    "cap": 8,
+    "newFaces": 2,
+    "leaveDays": 2,
+    "leaveMood": 10,
+    "leaveMoodDays": 5,
+    "leaveMax": 8
   }
 }

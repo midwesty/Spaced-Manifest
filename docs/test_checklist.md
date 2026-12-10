@@ -350,4 +350,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] (v0.69) Two players parked in the same system: only one gets random events, and the other gets the same ones a moment later; Comms names who calls the events.
 - [ ] ▶ Replay on a friend's event in chatter plays it on their ship.
 - [ ] 🆘 Call the fleet for help shows in their chatter with 🎁 Send help.
+- [ ] (v0.70) Both ships in one system with an airlock or docking bay: 🔗 Dock appears; docked card lists their rooms we lack and the morale bonus.
+- [ ] Ship → Exterior shows both ships joined by a tube or collar.
+- [ ] Shore leave aboard: crew leave for 2 days and come back with a moodlet; 🚶 Go aboard walks their ship.
+- [ ] Setting off (or Undock) undocks.
 

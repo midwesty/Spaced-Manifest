@@ -1799,5 +1799,25 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(mine > 0 && X.fleetEvOut() && X.fleetEvOut().kind === X.S.hazard.kind, 'alone again, we roll our own and offer it to the fleet');
   ok(X.fleetHzLog().length > 0 && X.fleetHzLog().every(e => e.uid != null && Array.isArray(e.lines)), 'recent events are kept short for replays');
 }
+// ---- 70. v0.70: docking with a friend's ship: shared rooms, shore leave aboard, undocking when we leave ----
+{
+  const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(601); X.createCaptain({ name: { first: 'D', last: 'K' } });
+  for (let i = 0; i < 4; i++) { const s = X.S.suggestion; if (s) X.wake(s.id); X.S.res.air = 9999; X.advance(X.DAY * 3); }
+  X.S.cfg.switches.fleet = true; Object.assign(X.fleetState(), { id: 'shipXXXX', joined: true });
+  const lark = { id: 'shipLARK', ship: 'Lark', status: 'active', info: { loc: { s: 'landfall', to: null }, dock: { can: true, allow: true, rooms: ['gym', 'theater', 'docking_bay', 'quarters'] } } };
+  X.S.fh.members = [lark];
+  ok(/docking bay|airlock/.test(X.fleetCanDock(lark)), 'we need a docking bay or an EVA airlock (' + X.fleetCanDock(lark) + ')');
+  X.S.rooms.push({ uid: 99901, type: 'eva_airlock', x: 0, y: 0, deck: 0, cells: [[0, 0]] });
+  ok(X.fleetCanDock(lark) === '', 'with an airlock, a friend in the same system can dock');
+  ok(/allow/.test(X.fleetCanDock(Object.assign({}, lark, { info: Object.assign({}, lark.info, { dock: { can: true, allow: false } }) }))), 'unless they’ve closed docking');
+  ok(/system/.test(X.fleetCanDock(Object.assign({}, lark, { info: Object.assign({}, lark.info, { loc: { s: 'landfall', to: 'sys2' } }) }))), 'not while they’re travelling');
+  X.fleetDock({ fid: 'shipLARK', ship: 'The Lark', rooms: lark.info.dock.rooms });
+  const sh = X.dockShared(); ok(X.S.fh.dock && sh.includes('theater') && !sh.includes('quarters') && X.dockMood() > 0, 'docked: our crew use their rooms we don’t have (' + sh.join(',') + ')');
+  const p = X.working().find(q => !q.isCaptain); ok(X.fleetShoreLeave([p.id]) === '' && p.state === 'leave' && p.leaveShip === 'Lark', 'shore leave aboard their ship');
+  X.advance(X.DAY * 3); ok(p.state === 'active' && !p.leaveShip && (p.moodlets || []).some(m => /Lark/.test(m.label || m.text || m.id || '')), 'back from leave, happier');
+  const far = X.S.map.systems.find(q => !q.br && q.id !== X.S.map.here && X.canTravel(q.id) === '');
+  if (far) { X.travel(far.id); ok(!X.S.fh.dock && X.dockMood() === 0, 'setting off undocks us'); }
+  ok(X.fleetDockInfo().can === true && Array.isArray(X.fleetDockInfo().rooms), 'we tell the fleet whether we can dock');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

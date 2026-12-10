@@ -16,6 +16,15 @@
 
 
 
+## v0.70.0 — docking (Dec 10, 2026)
+- **Dock:** two fleet ships in the same system, each with a docking bay or an EVA airlock, can lock together (Comms → 🔗 Dock). Works even if the friend is offline, unless they've unticked "Let fleet ships dock with us, even while I'm away". Their game notices on their next check-in.
+- **Outside:** the exterior view shows their real ship alongside ours, joined by a flexible tube (airlocks) or a rigid collar (both docking bays).
+- **Shared rooms:** our crew use their leisure and comfort rooms we don't have (gym, theater, lounge, chapel and so on): morale +2 for new faces, +2 per shared room, up to +8, while docked.
+- **Shore leave aboard:** up to 8 crew cross for 2 days and come back with a morale boost and a story.
+- **🚶 Go aboard:** opens their ship at their docking room, walking.
+- Either ship setting off undocks us; Undock any time.
+- Comms now refreshes after every check-in, so new buttons (like Dock) appear without leaving the tab.
+
 ## v0.69.0 — shared events, replays and distress calls (Dec 10, 2026)
 - **One roller per system:** when fleet ships share a system (online in the last 3 minutes), the one that's been there longest rolls that system's events and everyone there gets the same flare, raid or shower. Each ship still takes the hit its own way (its shields, its picks). Three ships never means three times the events. If the roller leaves or goes quiet, the next-longest takes over at the next check-in. Alone, you roll your own, anywhere.
 - Comms says who's calling the events when you're sharing a system.

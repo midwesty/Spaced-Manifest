@@ -549,7 +549,7 @@ function viewExterior(m, rail, st) {
     if (UI.hull && UI.hull.lost) { UI.hull.dispose(); UI.hull = null; }
     if (!UI.hull) UI.hull = V3D.hullView(host, SIM, { onTap: hullTap }); else UI.hull.attach(host);
     if (!UI.hull) return;
-    host.insertBefore(UI.hull.canvas, host.firstChild); UI.hull.update(S, D, xGhost());
+    host.insertBefore(UI.hull.canvas, host.firstChild); UI.hull.update(S, D, xGhost()); dockGuest();
     $('#rotL').onclick = () => UI.hull.turn(-1); $('#rotR').onclick = () => UI.hull.turn(1);
     $('#zin').onclick = () => UI.hull.zoom(0.8); $('#zout').onclick = () => UI.hull.zoom(1.25); $('#dhome').onclick = () => UI.hull.home();
   }
@@ -2518,7 +2518,7 @@ async function fleetSync() {
   const hereNow = S.map.trip ? null : S.map.here; if (F.hereId !== hereNow) { F.hereId = hereNow; F.hereSince = Date.now(); }
   const info = SIM.fleetInfo(); if (info.loc) info.loc.since = hereNow ? F.hereSince : null;
   const eo = SIM.fleetEvOut(); if (eo && !(F.evOut || []).some(x => x.uid === eo.uid)) F.evOut = (F.evOut || []).concat([Object.assign(eo, { rt: Date.now() })]).slice(-5);
-  info.ev = F.evOut || []; info.hz = SIM.fleetHzLog();
+  info.ev = F.evOut || []; info.hz = SIM.fleetHzLog(); info.dock = SIM.fleetDockInfo();
   const body = { act: 'sync', ship: shipCard(), info, posts: posts.concat(auto).slice(0, 10), since: F.cursor, galeSince: F.galeAt, watch: Object.keys(F.out) };
   if (galeNew) body.gale = JSON.stringify(Object.assign({}, galeNew, { ship: S.shipName }));
   let snapK = null; try { snapK = SIM.snapKey(); if (snapK !== F.snapKey || Date.now() - (FST.snapAt || 0) > 300000) { const sn = JSON.stringify(SIM.shipSnapshot()); if (sn.length <= 135000) body.snap = sn; } } catch (e) { console.warn('ship plans:', e); }
@@ -2532,7 +2532,7 @@ async function fleetSync() {
     F.hubV = r.v || 1; F.shipsAt = r.ships || F.shipsAt || {}; if (body.snap) { F.snapKey = snapK; FST.snapAt = Date.now(); }
     F.outbox.splice(0, posts.length); if (hz.length) F.hazSent = hz[hz.length - 1].uid; if (galeNew) F.galeSent = galeNew.issue;
     F.members = Array.isArray(r.members) ? r.members.map(m => Object.assign(m, { ship: SIM.bareShip(m.ship) })) : F.members;
-    const portals = SIM.fleetApply(); fleetRoller(F); if (portals) { toast('🌀 A portal opened in orbit of ' + D.cluster.home.name + '. Star map → pick a friend’s galaxy.', 7000); announce('A portal opened to a friend’s galaxy.'); }
+    const portals = SIM.fleetApply(); fleetRoller(F); fleetDockCheck(F); if (portals) { toast('🌀 A portal opened in orbit of ' + D.cluster.home.name + '. Star map → pick a friend’s galaxy.', 7000); announce('A portal opened to a friend’s galaxy.'); }
     const add = (r.feed || []).filter(x => x && x.n > F.cursor); F.feed = F.feed.concat(add).slice(-(D.fleet.feedKeep || 150)); F.cursor = Math.max(F.cursor, r.cursor || 0);
     for (const g of r.gales || []) { try { const x = JSON.parse(g.paper); if (x && typeof x === 'object') F.gales[g.id] = Object.assign(x, { at: g.at }); } catch (e) {} F.galeAt = Math.max(F.galeAt, g.at || 0); }
     const had = new Set(F.inbox.map(x => x.id));
@@ -2544,6 +2544,36 @@ async function fleetSync() {
     fleetRefresh(fresh.length || portals ? 'mail' : add.length || Object.keys(r.watch || {}).some(k => r.watch[k] !== 'sent') || (r.gales || []).length);
   } catch (e) { FST.err = e.message || String(e); FST.fails++; fleetRefresh(false); }
   finally { FST.busy = false; FST.last = Date.now(); const base = (S.fh && S.fh.poll) || D.fleet.poll.default; FST.next = Date.now() + Math.min(D.fleet.poll.maxBackoff, base * Math.pow(2, Math.min(FST.fails, 4))) * 1000; if (FST.again && !FST.fails) FST.next = 0; }
+}
+function fleetDockCheck(F) {   // v0.70: stay docked while we're both still here; notice when a friend docks with us
+  const d = F.dock, mem = id => (F.members || []).find(x => x.id === id), here = L => L && L.s && !L.to && SIM.lidOf(String(L.s)) === S.map.here;
+  if (d) { const m = mem(d.fid); if (!m || m.status !== 'active' || S.map.trip || S.map.here !== d.sys || !here((m.info || {}).loc)) { SIM.fleetDock(null); toast('Undocked from the ' + d.ship + '.'); if (UI.hull && UI.hull.setGuest) UI.hull.setGuest(null); UI.dockG = null; }
+    else SIM.fleetDock({ fid: m.id, ship: m.ship, rooms: ((m.info || {}).dock || {}).rooms || [] }); return; }
+  const m = (F.members || []).find(x => x.id !== F.id && x.status === 'active' && ((x.info || {}).dock || {}).with === F.id);
+  if (m && F.allowDock !== false && SIM.fleetCanDock(m) === '') { SIM.fleetDock({ fid: m.id, ship: m.ship, rooms: m.info.dock.rooms || [] }); toast('🔗 The ' + SIM.bareShip(m.ship) + ' docked with us.', 6000); announce('The ' + SIM.bareShip(m.ship) + ' docked with us.'); }
+}
+async function dockGuest() {   // the docked friend's real ship alongside ours in the exterior view
+  const d = S.fh && S.fh.dock, h = UI.hull; if (!h || !h.setGuest) return;
+  if (!d) { if (UI.dockG) { UI.dockG = null; h.setGuest(null); } return; }
+  if (UI.dockG && UI.dockG.fid === d.fid && UI.dockG.hull === h) return;
+  UI.dockG = { fid: d.fid, hull: h };
+  try { const r = await FLEET.call(fleetCfg(), { act: 'ship', ship: shipCard(), id: d.fid }); if (!r.ok) throw new Error(r.error); const X = await FLEET.sandbox(); X.setData(D); X.load(JSON.parse(r.snap));
+    if (UI.hull !== h || !S.fh.dock) return; h.setGuest(X.S, D, S, { collar: S.rooms.some(q => q.type === 'docking_bay') && X.S.rooms.some(q => q.type === 'docking_bay') }); }
+  catch (e) { console.warn('docked ship view:', e); }
+}
+async function goAboard(fid) {
+  await openShipVisit(fid); const v = UI.visit; if (!v || v.fid !== fid) return;
+  const rm = v.X.S.rooms.find(r => r.type === 'docking_bay') || v.X.S.rooms.find(r => r.type === 'eva_airlock'); v.view = 'deck'; v.deck = rm ? (rm.deck || 0) : 0; v.fp = true; renderVisit();
+  announce('You crossed the airlock onto the ' + v.name + '. Use the buttons to step and turn.');
+}
+function openFleetLeave() {
+  const d = S.fh.dock, K = D.fleet.dock, crew = SIM.working().filter(p => !p.isCaptain && p.state === 'active');
+  openSheet(`<h2>Shore leave aboard the ${esc(d.ship)}</h2><p>Up to ${K.leaveMax} crew cross the airlock for ${K.leaveDays} days: a change of scene, other people, rooms we don't have. They come back happier.</p>
+    <ul class="plain">${crew.map(p => `<li><label class="row" style="gap:8px;min-height:40px"><input type="checkbox" data-sl="${esc(p.id)}" style="width:22px;height:22px"> ${esc(SIM.fullName(p))} <span class="muted" style="font-size:.85rem">· morale ${Math.round(p.morale)}%</span></label></li>`).join('') || '<li class="muted">Nobody is free.</li>'}</ul>
+    <p id="slmsg" role="status" class="muted"></p><div class="row"><button class="btn primary" id="slgo">Send them</button><button class="btn" id="slno">Cancel</button></div>`, sh => {
+    sh.querySelector('#slno').onclick = () => closeSheet();
+    sh.querySelector('#slgo').onclick = () => { const ids = [...sh.querySelectorAll('[data-sl]:checked')].map(x => x.dataset.sl), e = SIM.fleetShoreLeave(ids); if (e) { sh.querySelector('#slmsg').textContent = e; AUDIO.play('error'); return; } AUDIO.play('confirm'); closeSheet(); renderAll(); };
+  });
 }
 function fleetRoller(F) {   // v0.69: one ship per system rolls the events; the one that's been there longest
   const here = F.hereId; F.roller = null; if (!here) { SIM.fleetEvFollow(null); return; }
@@ -2573,7 +2603,8 @@ function fleetWatch() { if (fleetLive() && !FST.busy && Date.now() >= FST.next &
 function fleetStatusText() { return FST.busy ? 'Checking in…' : FST.err ? 'Can’t reach the hub: ' + FST.err + ' Trying again soon.' : FST.ok ? 'Last check ' + agoText(FST.ok) + '.' : 'Not checked yet.'; }
 function fleetRefresh(changed) {
   const st = $('#flstat'); if (st) st.textContent = fleetStatusText();
-  if (!changed || UI.sheet) return;
+  const onComms = UI.tab === 'missions' && UI.spaceSeg === 'comms';
+  if ((!changed && !onComms) || UI.sheet) return;
   const a = document.activeElement, typing = a && $('#main') && $('#main').contains(a) && (a.tagName === 'SELECT' || (/INPUT|TEXTAREA/.test(a.tagName) && a.value));
   if (typing) return;
   const keep = a && a.id && $('#main') && $('#main').contains(a) ? '#' + a.id : null;
@@ -2633,7 +2664,7 @@ function viewComms(m) {
   const ships = otherShips(), outs = Object.entries(F.out), feed = F.feed.slice().reverse().slice(0, 60), poll = F.poll || G.poll.default;
   const online = s => Date.now() - (s.seen || 0) < (poll * 2 + 30) * 1000;
   const shipRow = s => { const i = s.info || {}; return `<li style="display:block;padding:6px 0;border-bottom:1px solid #ffffff14"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><span><strong>⛵ The ${esc(s.ship)}</strong> <span class="${online(s) ? 'ok' : 'muted'}" style="font-size:.82rem">${online(s) ? '● online now' : '○ last seen ' + agoText(s.seen)}</span><br><span class="muted" style="font-size:.85rem">${esc(s.captain || '')}${i.day ? ' · Day ' + esc(i.day) : ''}${i.awake != null ? ' · ' + esc(i.awake) + ' awake, ' + esc(i.asleep) + ' asleep' : ''}${i.here ? ' · ' + esc(i.here) : ''}${i.morale != null ? ' · morale ' + esc(i.morale) + '%' : ''}${i.colonies ? ' · ' + esc(i.colonies) + ' colon' + (i.colonies > 1 ? 'ies' : 'y') : ''}</span>${i.headline ? `<br><span style="font-size:.85rem">📰 “${esc(i.headline)}”</span>` : ''}</span>
-     <span class="row" style="gap:4px"><button class="btn small" data-flsend="${esc(s.id)}">🎁 Send…</button>${F.gales[s.id] ? `<button class="btn small" data-flgale="${esc(s.id)}">📰 Their Gale</button>` : ''}${(F.shipsAt || {})[s.id] ? `<button class="btn small" data-flvisit="${esc(s.id)}">👁 View their ship</button>` : ''}</span></div>${(F.shipsAt || {})[s.id] ? '' : `<p class="muted" style="font-size:.8rem;margin:2px 0 0">Their ship plans arrive the next time they open the game.</p>`}</li>`; };
+     <span class="row" style="gap:4px"><button class="btn small" data-flsend="${esc(s.id)}">🎁 Send…</button>${F.gales[s.id] ? `<button class="btn small" data-flgale="${esc(s.id)}">📰 Their Gale</button>` : ''}${(F.shipsAt || {})[s.id] ? `<button class="btn small" data-flvisit="${esc(s.id)}">👁 View their ship</button>` : ''}${!F.dock && SIM.fleetCanDock(s) === '' ? `<button class="btn small primary" data-fldock="${esc(s.id)}">🔗 Dock</button>` : ''}${F.dock && F.dock.fid === s.id ? '<span class="ok" style="font-size:.85rem">🔗 docked</span>' : ''}</span></div>${(F.shipsAt || {})[s.id] ? '' : `<p class="muted" style="font-size:.8rem;margin:2px 0 0">Their ship plans arrive the next time they open the game.</p>`}</li>`; };
   const mailRow = x => { const bad = SIM.fleetCheckIn(x), txt = SIM.fleetMailText(x); return `<li style="display:block;padding:6px 0"><span>${x.kind === 'crew' ? '🧑‍🚀 <strong>' + esc(txt) + '</strong> want' + (/ and /.test(txt) ? '' : 's') + ' to come aboard from the ' + esc(x.fromName) : '🎁 A gift from the ' + esc(x.fromName) + ': <strong>' + esc(txt) + '</strong>'}</span>${bad ? `<br><span class="bad" style="font-size:.85rem">▲ ${esc(bad)}</span>` : ''}
      <div class="row" style="gap:4px;margin-top:4px">${x.kind === 'crew' && !bad ? `<button class="btn small" data-flview="${esc(x.id)}">Their files</button>` : ''}<button class="btn small primary" data-flok="${esc(x.id)}"${bad ? ' aria-disabled="true"' : ''}>${x.kind === 'crew' ? 'Welcome aboard' : 'Accept'}</button><button class="btn small" data-flno="${esc(x.id)}">Decline</button></div></li>`; };
   m.innerHTML = `<h2 class="sr-only">Comms</h2>
@@ -2641,9 +2672,12 @@ function viewComms(m) {
    ${SIM.fleetOn() ? '' : `<section class="card" style="border-color:#e0a03a"><p style="margin:0 0 6px">The Fleet Hub is switched off, so the game isn’t checking in.</p><button class="btn small" id="flon">Switch it back on</button></section>`}
    <section class="card"><h3 id="flhead" tabindex="-1" style="margin:0 0 4px">📡 Fleet Hub</h3><p style="margin:0;font-size:.9rem">Linked · ${ships.length + 1} ship${ships.length ? 's' : ''} in the fleet</p><p id="flstat" class="muted" style="margin:2px 0 6px;font-size:.85rem">${esc(fleetStatusText())}</p>
     <div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn small" id="flnow">↻ Check now</button><label class="row" style="gap:6px;font-size:.85rem">Check every <select id="flpoll">${G.poll.choices.map(v => `<option value="${v}"${poll === v ? ' selected' : ''}>${v < 60 ? v + ' seconds' : v / 60 + ' minute' + (v > 60 ? 's' : '')}</option>`).join('')}</select></label><button class="btn small danger" id="flleave">Leave the fleet</button></div>${F.roller ? `<p class="muted" style="margin:6px 0 0;font-size:.85rem">📡 Other ships are in this system with us. ${F.roller === F.id ? 'We’ve been here longest, so our sensors call the events for everyone here.' : 'The ' + esc(shipName(F.roller)) + ' has been here longest, so its sensors call the events for all of us.'}</p>` : ''}${S.hazard || ((S.hazLog || []).slice(-1)[0] || { t: -1e9 }).t > S.t - 1440 ? `<button class="btn small" id="fldistress" style="margin-top:6px">🆘 Call the fleet for help</button>` : ''}</section>
+   ${F.dock ? `<section class="card" style="border-color:#7fd3ff"><h3 style="margin:0 0 4px">🔗 Docked with the ${esc(F.dock.ship)}</h3><p style="margin:0 0 6px;font-size:.9rem">${SIM.dockShared().length ? 'Our crew can use their ' + esc(SIM.dockShared().map(t => (D.room[t] || { label: t }).label.toLowerCase()).join(', ')) + '.' : 'They have no rooms we don’t, but new faces lift spirits.'} Morale +${SIM.dockMood()} while we’re docked. We undock when either ship leaves.</p>
+     <div class="row" style="flex-wrap:wrap;gap:6px">${(F.shipsAt || {})[F.dock.fid] ? `<button class="btn small" id="flaboard">🚶 Go aboard</button>` : ''}<button class="btn small" id="flsl">🏖 Shore leave aboard</button><button class="btn small" id="flundock">Undock</button></div></section>` : ''}
    ${F.inbox.length ? `<section class="card" style="border-color:#e0a03a"><h3 style="margin:0 0 4px">Deliveries (${F.inbox.length})</h3><ul class="plain">${F.inbox.map(mailRow).join('')}</ul></section>` : ''}
    <section class="card"><h3 style="margin:0 0 4px">Ships</h3>${ships.length ? `<ul class="plain">${ships.map(shipRow).join('')}</ul>` : '<p class="muted" style="margin:0">No other ships yet. Send your friends the hub link and password.</p>'}
-    <p class="muted" style="font-size:.82rem;margin:6px 0 0">To send crew, open their file and choose 🚀 Transfer to another ship. Their family and pet go with them.</p></section>
+    <p class="muted" style="font-size:.82rem;margin:6px 0 0">To send crew, open their file and choose 🚀 Transfer to another ship. Their family and pet go with them. To dock, both ships need a docking bay or an EVA airlock and must be in the same system.</p>
+    <label class="row" style="min-height:40px;font-size:.88rem"><input type="checkbox" id="flallow"${F.allowDock !== false ? ' checked' : ''} style="width:22px;height:22px"> Let fleet ships dock with us, even while I’m away</label></section>
    ${outs.length ? `<section class="card"><h3 style="margin:0 0 4px">On the way</h3><ul class="plain">${outs.map(([mid, o]) => `<li><span>${o.kind === 'crew' ? '🧑‍🚀 ' : '🎁 '}${esc(o.label)} → the ${esc(o.toName)} <span class="muted" style="font-size:.82rem">· waiting for them to accept</span></span><button class="btn small" data-flback="${esc(mid)}">Call back</button></li>`).join('')}</ul></section>` : ''}
    <section class="card"><h3 style="margin:0 0 4px">Fleet chatter</h3>
     <div class="row" style="gap:6px;flex-wrap:nowrap"><label class="sr-only" for="flmsgin">Message the fleet</label><input id="flmsgin" maxlength="${G.messageMax}" placeholder="Message the fleet…" style="flex:1;min-width:0" value="${esc(UI.flDraft || '')}"><button class="btn small" id="flpost">Send</button></div>
@@ -2653,6 +2687,12 @@ function viewComms(m) {
   const fon = $('#flon'); if (fon) fon.onclick = () => { S.cfg.switches.fleet = true; FST.next = 0; renderMain(); };
   const dz = $('#fldistress'); if (dz) dz.onclick = () => { const h = S.hazard || (S.hazLog || []).slice(-1)[0], K = h && SIM.evKind(h.kind); const need = ['food', 'water', 'medicine', 'parts', 'fuel'].filter(k => (S.res[k] || 0) < 60).map(k => SIM.resLabel(k).toLowerCase());
     F.outbox.push({ kind: 'distress', text: '🆘 The ' + SIM.bareShip(S.shipName) + ' calls for help' + (K ? ': ' + K.label.toLowerCase() : '') + (need.length ? '. Running low on ' + need.join(', ') + '.' : '.') }); FST.next = 0; fleetSync(); AUDIO.play('confirm'); toast('Distress call sent to the fleet.'); renderMain(); };
+  m.querySelectorAll('[data-fldock]').forEach(b => b.onclick = () => { const mm = (F.members || []).find(x => x.id === b.dataset.fldock), why = SIM.fleetCanDock(mm); if (why) return toast(why);
+    SIM.fleetDock({ fid: mm.id, ship: mm.ship, rooms: ((mm.info || {}).dock || {}).rooms || [] }); FST.next = 0; fleetSync(); AUDIO.play('confirm'); renderAll(); focusSel('#flhead'); });
+  const fa = $('#flallow'); if (fa) fa.onchange = e => { F.allowDock = e.target.checked; FST.next = 0; toast(e.target.checked ? 'Fleet ships can dock with us.' : 'Docking is closed for now.'); };
+  const ab = $('#flaboard'); if (ab) ab.onclick = () => goAboard(F.dock.fid);
+  const sl = $('#flsl'); if (sl) sl.onclick = () => openFleetLeave();
+  const ud = $('#flundock'); if (ud) ud.onclick = () => { SIM.fleetDock(null); if (UI.hull && UI.hull.setGuest) UI.hull.setGuest(null); UI.dockG = null; FST.next = 0; fleetSync(); renderAll(); };
   m.querySelectorAll('[data-flreplay]').forEach(b => b.onclick = () => { const [fid, uid] = b.dataset.flreplay.split('|'); fleetReplay(fid, uid); });
   $('#flnow').onclick = () => { FST.next = 0; fleetSync(); const st = $('#flstat'); if (st) st.textContent = 'Checking in…'; };
   $('#flpoll').onchange = e => { F.poll = +e.target.value; FST.next = Date.now() + F.poll * 1000; toast('Checking in every ' + e.target.selectedOptions[0].textContent + '.'); };
