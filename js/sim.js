@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.76.0';
+const VERSION = '0.77.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -4177,7 +4177,7 @@ function fleetCanDock(m) {   // m: a fleet member, as the hub reported them
 function fleetDock(x) {   // x: { fid, ship, rooms } or null to undock
   const F = fleetState(), was = F.dock;
   if (!x) { if (was) { F.dock = null; log('Undocked from the ' + was.ship + '.', 'info'); } return ''; }
-  if (was && was.fid === x.fid) { was.rooms = (x.rooms || []).slice(0, 60); return ''; }
+  if (was && was.fid === x.fid) { was.rooms = (x.rooms || []).slice(0, 60); if (!S.map.trip) was.sys = S.map.here; return ''; }
   F.dock = { fid: String(x.fid), ship: bareShip(x.ship), sys: S.map.here, since: S.t, station: !!x.station, rooms: (x.rooms || []).filter(t => typeof t === 'string').slice(0, 60) };
   log('🔗 Docked with the ' + F.dock.ship + '. ' + (dockShared().length ? 'Our crew can use their ' + dockShared().map(t => (D.room[t] || { label: t }).label.toLowerCase()).join(', ') + '.' : 'They have nothing we don’t, but new faces are always welcome.'), 'good');
   return '';
@@ -4277,7 +4277,7 @@ function bankWithdraw(key, who, g) { if (!S.station) return 'Not a station.'; co
 function scheduleDrop(colId, g, days, from) { const c = (S.colonies || []).find(x => x.id === colId); if (!c) return 'No such colony.'; if (g.kind !== 'res') return 'Only supplies can go to a colony.'; S.drops = S.drops || []; S.drops.push({ col: colId, g, at: S.t + Math.max(0.2, days) * DAY, from: String(from || 'a station').slice(0, 40) }); log('📦 ' + giftText(g) + ' is on its way to ' + c.name + ' from ' + from + ': about ' + Math.max(1, Math.round(days)) + ' days.', 'info'); return ''; }
 function dropsDay() { if (!S.drops || !S.drops.length) return; const keep = []; for (const d of S.drops) { if (S.t < d.at) { keep.push(d); continue; } const c = (S.colonies || []).find(x => x.id === d.col); if (c) { c.res[d.g.res] = (c.res[d.g.res] || 0) + d.g.n; log('📦 ' + c.name + ' received ' + giftText(d.g) + ' from ' + d.from + '.', 'good'); } } S.drops = keep; }
 /* v0.75: where a station is, in the id every game shares (or '' while it's moving) */
-function stationSysGid() { if (!S.station || S.map.trip) return ''; const id = S.map.here, q = sysOf(id); return !q || q.br || id === D.cluster.home.id || !S.station.code ? id : S.station.code + '_' + id; }
+function stationSysGid() { if (!S.station) return ''; const g = id => { const q = sysOf(id); return !q || q.br || id === D.cluster.home.id || !S.station.code ? id : S.station.code + '_' + id; }; return S.map.trip ? '>' + g(S.map.trip.to) : g(S.map.here); }   // '>' + where it's headed, while it moves
 /* v0.75: the trading hall — offers anyone in the fleet can take. The seller's goods wait in the hall; the buyer's payment goes to the seller's bank account here. */
 function hallList() { return (S.hall || []).slice(); }
 function hallPost(key, who, give, want) { if (!S.station) return 'Not a station.'; const why = giftShape(give) || giftShape(want); if (why) return why; S.hall = S.hall || []; if (S.hall.length >= ((STN() || {}).hallMax || 40)) return 'The hall is full.';

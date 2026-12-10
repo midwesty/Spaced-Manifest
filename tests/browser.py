@@ -764,6 +764,19 @@ def steps(pg, name):
         pg.locator('[data-stcouncil]').first.click(); pg.wait_for_selector('#cgo', timeout=10000)
         if 'Haven Prime' not in pg.inner_text('.sheet'): errors.append(f'{name}: the proposal is not on the council')
         pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_23_council.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+    # v0.77: the station sets off; we ride along, then part ways
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
+    if pg.locator('[data-stdock]').count():
+        pg.locator('[data-stdock]').first.click(); pg.wait_for_timeout(1500)
+    pg.locator('[data-sthelm]').first.click(); pg.wait_for_selector('#helmbar', timeout=15000); pg.wait_for_timeout(500)
+    dest = pg.evaluate("(SIM.S.map.systems.find(q => !q.br && q.id !== SIM.S.map.here && SIM.canTravel(q.id) === '') || {}).id")
+    if dest:
+        pg.evaluate(f"SIM.travel('{dest}')"); pg.click('#helmback'); pg.wait_for_timeout(1500)
+        for _ in range(2): pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(200); pg.click('#flnow'); pg.wait_for_timeout(2500)
+        if pg.evaluate(f"!(SIM.S.map.trip && SIM.S.map.trip.to === '{dest}')"): errors.append(f'{name}: we did not ride along with the moving station')
+        if 'on the move to' not in pg.inner_text('#main'): errors.append(f'{name}: the station is not shown on the move')
+        pg.screenshot(path=f'{SHOTS}/{name}_24_ride_along.png', full_page=True)
+    else: errors.append(f'{name}: no destination for the station')
 
 
 def deck(p, name, vp, mobile):

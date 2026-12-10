@@ -1925,7 +1925,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const far = X.S.map.systems.find(q => !q.br && q.id !== X.S.map.here && X.canTravel(q.id) === ''), Hfar = H.tripFor(far.id), Xfar = X.tripFor(far.id);
   ok(Xfar.days > Hfar.days * 3, 'a station travels much more slowly than a ship (' + Hfar.days + ' vs ' + Xfar.days + ' days)');
   ok(X.stationSysGid() === (X.S.map.here === 'landfall' ? 'landfall' : 'babc123_' + X.S.map.here), 'it tells the fleet where it is');
-  X.travel(far.id); ok(X.stationSysGid() === '', 'and that it’s on the move');
+  X.travel(far.id); ok(X.stationSysGid() === '>' + (far.id === 'landfall' ? 'landfall' : 'babc123_' + far.id), 'and where it’s headed while it moves');
 }
 // ---- 76. v0.76: the captains' council at a station ----
 {

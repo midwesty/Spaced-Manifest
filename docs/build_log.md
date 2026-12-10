@@ -16,6 +16,13 @@
 
 
 
+## v0.77.0 — come and go while a station moves (Dec 10, 2026)
+- A moving station now tells the fleet where it's headed ("on the move to X") instead of vanishing from the map.
+- Ships docked when a station sets off ride along to the same place and stay docked; undocking mid-trip carries on with the same trip.
+- A moving station can be docked with ("Dock and ride along"): your course is set to meet it.
+- 🧭 Fly to the station on Comms sets course to the station (or to where it's going). Travel time is counted from where it is when you set off.
+- Tests: sim travel check updated; browser test rides along with a moving station.
+
 ## v0.76.0 — the captains' council (Dec 10, 2026)
 - **🏛 Council** at every station (Comms → stations). Any fleet captain proposes and votes from anywhere. A vote runs a day of real time; most votes cast wins; a tie fails.
 - **What you vote on:** the same laws your ship's council uses (taxes, wages, births and the rest, for the station's residents); the docking fee (credits, paid once per docking) and the trading hall cut (% of each sale, to the station's stores), both starting at zero; renaming the station; taking away or giving back a captain's helm rights (the game enforces this one).
