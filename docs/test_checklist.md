@@ -387,3 +387,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] (v0.79.1) After a friend's game checks in on today's version: systems they've visited show named on your star map, marked "charted by the (their ship)", in any galaxy.
 - [ ] Star map → Fleet colonies lists every friend's colony; Show jumps the map to it (switching galaxy if needed). Systems with their colonies count as charted.
 - [ ] Comms: when you can't dock with a fleet ship, it says why (not in this system, travelling, no docking bay or EVA airlock, docking not allowed).
+- [ ] (v0.80) At a station's helm: Crew → Assign / details on the Station Master opens (Mas Largo is repaired on load).
+- [ ] New stations start with a cryo bay and a med bay.
+- [ ] Star map: a friend's galaxy stays open even if they go offline or leave (it then says "signal lost"); you can still fly there, settle, use stations.
+- [ ] Manifest → 🚀 Send sleepers…: pick up to 20 sleepers (families go too), send to a friend's ship or a station. They arrive still asleep in the other game's manifest, ready to wake.
+- [ ] Pick a colony as the destination: it opens a supply run with that many sleepers.
+- [ ] A sleeper's own file has a Transfer button too. Anyone awake in the shipment drops the limit to 8.
+- [ ] A station without a cryo bay or med bay warns that sleepers stay frozen there until it has them.

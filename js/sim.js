@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.79.1';
+const VERSION = '0.80.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -296,7 +296,7 @@ function createCaptain(o) {
   const p = {
     id: 'CAPT', pod: 'A-0-00', name: { first: o.first || 'Unnamed', last: o.last || '' }, gender: o.gender || 'woman', attraction: o.attraction || 'both',
     ageAtSleep: o.age || 35, origin: o.origin || 'Unknown (records damaged)', earthProfession: bg.label, dept: D.skill[Object.keys(bg.skills)[0]].dept,
-    stats: o.stats, skills: Object.assign({ leadership: 1 }, bg.skills), traits: o.traits || {}, interests: [], goal: 'explorer',
+    stats: o.stats || Object.fromEntries(D.stats.map(st => [st.id, 3])), skills: Object.assign({ leadership: 1 }, bg.skills), traits: o.traits || {}, interests: [], goal: 'explorer',
     podCondition: 100, fileIntegrity: 100, revivalDays: 0, exposure: { hollow: { head: 8, torso: 8, arms: 8, legs: 8, internal: 8 } },
     family: [], secret: '', aiPriority: 100, background: bg.id,
     state: 'active', reviveLeft: 0, duty: 'command_watch', trainSkill: null, health: 85, morale: 70, xp: {}, isCaptain: true, look: o.look || randomLook(), line: 1,
@@ -1057,7 +1057,7 @@ function routesDay() {
 function canTravel(id) {
   if (S.map.trip || S.map.hop) return 'The ship is already under way.';
   if (id === S.map.here) return 'You are here.';
-  { const to = sysOf(id); if (to && to.br && !fleetBranchOpen(to.br)) return 'The portal to that galaxy is closed: their ship isn’t in our fleet now.'; }
+  // v0.80: a galaxy we've been linked to stays open for good, whether its ark is online, offline or gone from the fleet
   const t = tripFor(id); if (!t) return 'Unknown destination.';
   if (S.missions.some(m => !m.done)) return 'A team is still out. The ship will not leave without them.';
   if (S.fleet.some(c => c.status === 'away')) return 'A craft is still out.';
@@ -3923,15 +3923,28 @@ function groupText(grp) { const lead = grp[0]; return fullName(lead) + (grp.leng
 function fleetCanTransfer(pid, to) {
   if (!fleetOn()) return 'The fleet is switched off (Menu → Settings).';
   const F = fleetState(); if (!F.joined) return 'Join a fleet first, in Space → Comms.';
-  const p = P(pid); if (!p || p.state !== 'active') return 'Only crew who are aboard and on their feet can transfer.';
+  const p = P(pid); if (!p || !['active', 'asleep'].includes(p.state) || p.fleet) return 'Only crew who are aboard, awake or in a pod, can transfer.';   // v0.80: sleepers travel pod and all
   if (p.isCaptain) return 'The captain stays with the ship.';
   if (inBrig(p)) return 'Not while they’re in the brig.';
-  if (fleetGroup(pid).length > FL().crewMax) return 'That’s more than ' + FL().crewMax + ' people at once.';
+  if (fleetGroup(pid).length > sendMax([pid])) return 'That’s more than ' + sendMax([pid]) + ' people at once.';
   if (to !== undefined && !fleetMember(to)) return 'Pick a ship in the fleet.';
   if (to === undefined && !(F.members || []).some(m => m.status === 'active' && m.id !== F.id)) return 'No other ships in the fleet yet.';
   return '';
 }
+function sendMax(pids) { const all = [...new Set(pids.flatMap(id => fleetGroup(id).map(q => q.id)))].map(P); return all.length && all.every(q => q.state === 'asleep') ? (FL().sleepMax || 20) : FL().crewMax; }
+function fleetCanSend(pids) {   // v0.80: several people (and their families) in one shipment
+  pids = [...new Set((pids || []).filter(Boolean))]; if (!pids.length) return 'Pick someone to send.';
+  for (const id of pids) { const p = P(id); const w = !p ? 'Unknown person.' : !['active', 'asleep'].includes(p.state) || p.fleet ? fullName(p) + ' can’t travel right now.' : p.isCaptain ? 'The captain stays with the ship.' : inBrig(p) ? fullName(p) + ' is in the brig.' : ''; if (w) return w; }
+  const n = new Set(pids.flatMap(id => fleetGroup(id).map(q => q.id))).size, mx = sendMax(pids);
+  return n > mx ? 'That’s ' + n + ' people with their families; at most ' + mx + ' at once' + (mx > FL().crewMax ? ' (sleepers only)' : ' when anyone awake goes') + '.' : '';
+}
+function sendAwake(ids) { return ids.map(P).filter(q => q && q.state !== 'asleep').length; }
 function fleetPackCrew(pid) {
+  const many = Array.isArray(pid) ? [...new Set(pid)] : [pid];
+  if (many.length > 1) { const ids = [...new Set(many.flatMap(id => fleetGroup(id).map(q => q.id)))], grp = ids.map(P).filter(Boolean), sl = grp.filter(q => q.state === 'asleep').length;
+    const people = grp.map(q => { const o = JSON.parse(JSON.stringify(q)); for (const k of FLEET_LOCAL) delete o[k]; o.isCaptain = false; o.wasState = q.state; return o; });
+    return { ids, label: grp.length + ' people' + (sl ? ' (' + (sl === grp.length ? 'all' : sl) + ' in their pods)' : ''), payload: { v: 1, ver: VERSION, ship: S.shipName, t: S.t, lead: many[0], people } }; }
+  pid = many[0];
   const grp = fleetGroup(pid);
   const people = grp.map(q => { const o = JSON.parse(JSON.stringify(q)); for (const k of FLEET_LOCAL) delete o[k]; o.isCaptain = false; o.wasState = q.state; return o; });
   return { ids: grp.map(q => q.id), label: groupText(grp), payload: { v: 1, ver: VERSION, ship: S.shipName, t: S.t, lead: pid, people } };
@@ -3974,7 +3987,7 @@ function fleetHold(mid, kind, data, to) {
     log('⚖ Offered the ' + bareShip(m.ship) + ' ' + giftText(data.give) + ' for ' + giftText(data.want) + '.', 'info'); return '';
   }
   if (kind === 'crew') {
-    const why = fleetCanTransfer(data.lead, to); if (why) return why;
+    const why = fleetCanTransfer(data.lead, to); if (why) return why; if (data.ids.length > sendMax(data.ids)) return 'That’s more than ' + sendMax(data.ids) + ' people at once.';
     const prev = {};
     for (const id of data.ids) { const p = P(id); if (!p) continue; prev[id] = { state: p.state, duty: p.duty || null };
       p.state = 'departed'; p.duty = null; p.fleet = { status: 'transit', to: bareShip(m.ship), mid }; if (S.heir === id) S.heir = null; if (S.acting === id) S.acting = null; }
@@ -4014,7 +4027,7 @@ function fleetCheckIn(mail) {
   const pl = fleetParse(mail); if (!pl) return 'The package is damaged.';
   if (mail.kind === 'gift') return giftShape(pl.gift);
   if (mail.kind !== 'crew') return 'Unknown delivery.';
-  const L = pl.people; if (!Array.isArray(L) || !L.length || L.length > FL().crewMax) return 'The crew list is damaged.';
+  const L = pl.people; if (!Array.isArray(L) || !L.length || L.length > Math.max(FL().crewMax, FL().sleepMax || 20)) return 'The crew list is damaged.';
   const ids = new Set();
   for (const o of L) {
     if (!o || typeof o !== 'object' || typeof o.id !== 'string' || ids.has(o.id)) return 'A crew record is damaged.'; ids.add(o.id);
@@ -4157,7 +4170,7 @@ function fleetBranchPeoples(code, seed) {   // the peoples of a friend's galaxy,
 }
 function fleetBranches() {   // the galaxies on our map: ours, then each friend's
   const out = [{ code: '', name: 'Our galaxy', open: true }], seen = new Set();
-  for (const q of S.map.systems) if (q.br && !seen.has(q.br)) { seen.add(q.br); out.push({ code: q.br, name: q.brName || 'A friend', open: fleetBranchOpen(q.br) }); }
+  for (const q of S.map.systems) if (q.br && !seen.has(q.br)) { seen.add(q.br); out.push({ code: q.br, name: q.brName || 'A friend', open: true, live: fleetBranchOpen(q.br) }); }
   return out;
 }
 function chartedBy(id) { const F = S.fh; if (!F || !F.seen || !F.seen[id] || S.map.visited.includes(id)) return ''; return typeof F.seen[id] === 'string' ? F.seen[id] : 'a fleet ship'; }
@@ -4270,7 +4283,7 @@ function makeStation(o) {
   S.station = { id: String(o.id), name: String(o.name || 'Station').slice(0, 40), founder: String(o.founder || '').slice(0, 60), made: Date.now(), hist: [], by: String(o.founder || ''), code: o.code || null };
   S.shipName = S.station.name;
   // nobody aboard yet but the station master (a steward the station's systems answer to)
-  const cap = S.people[S.captain]; S.people = {}; S.order = []; if (cap) { cap.name = { first: 'Station', last: 'Master' }; S.people[cap.id] = cap; S.order = [cap.id]; }
+  const cap = S.people[S.captain]; S.people = {}; S.order = []; if (cap) { cap.name = { first: 'Station', last: 'Master' }; cap.stats = cap.stats || {}; for (const st of D.stats) if (cap.stats[st.id] == null) cap.stats[st.id] = 3; S.people[cap.id] = cap; S.order = [cap.id]; }
   S.act = Math.max(S.act || 1, ...Object.values(D.room).map(r => r.unlockAct || 1));   // a station can build anything the fleet knows
   S.heir = null; S.missions = []; S.colonies = []; S.vault = {}; S.herds = []; S.fauna = {}; S.genes = {};
   // the round shell: an open hub, a sealed outer ring to open as you grow
@@ -4315,7 +4328,7 @@ function stationDonate(g, who) {   // supplies given to the station land in its 
 }
 function fleetHoldStation(mid, data, st) {   // crew leaving to live aboard a station
   const F = fleetState(); if (F.out[mid]) return 'Already sent.'; const lp = P(data.lead);
-  if (!lp || lp.state !== 'active') return 'Only crew who are aboard and on their feet can move.'; if (lp.isCaptain) return 'The captain stays with the ship.'; if (inBrig(lp)) return 'Not while they’re in the brig.'; if (data.ids.length > FL().crewMax) return 'That’s more than ' + FL().crewMax + ' people at once.';
+  if (!lp || !['active', 'asleep'].includes(lp.state)) return 'Only crew who are aboard, awake or in a pod, can move.'; if (lp.isCaptain) return 'The captain stays with the ship.'; if (inBrig(lp)) return 'Not while they’re in the brig.'; if (data.ids.length > sendMax(data.ids)) return 'That’s more than ' + sendMax(data.ids) + ' people at once.';
   const prev = {}; for (const id of data.ids) { const p = P(id); if (!p) continue; prev[id] = { state: p.state, duty: p.duty || null }; p.state = 'departed'; p.duty = null; p.fleet = { status: 'transit', to: bareShip(st.name), mid }; if (S.heir === id) S.heir = null; }
   F.out[mid] = { kind: 'crew', to: st.id, toName: bareShip(st.name), at: S.t, ids: data.ids.slice(), prev, label: data.label };
   log(data.label + ' set off to live aboard ' + st.name + '.', 'info'); return '';
@@ -4386,6 +4399,7 @@ function load(json) {
   S = typeof json === 'string' ? JSON.parse(json) : json;
   S.genes = S.genes || {}; if (D.life && D.life.dna && D.life.dna.auto && !S.dnaV) for (const id of S.order || []) { const q = S.people[id]; if (q && !S.genes['person:' + id]) S.genes['person:' + id] = Object.assign(geneRec(q), { auto: true, at: q.diedAt || S.t || 0 }); }   // v0.53: everyone on file
   if (!S.dnaV) S.dnaV = 1;
+  for (const id of S.order || []) { const q = S.people[id]; if (q && (!q.stats || typeof q.stats !== 'object')) { q.stats = {}; for (const st of D.stats) q.stats[st.id] = 3; } }   // v0.80: station captains were made without stats
   if (S.papers && !S.pressDone) { S.pressDone = 1; for (const pp of S.papers) pressNote(pp); }
   for (const r of S.rooms || []) { if (!r.built && !Number.isFinite(r.progress)) r.progress = r.cells.length * 3; if (r.up && !Number.isFinite(r.upProg)) r.upProg = 0; }   // v0.35.1: repair rooms stuck at NaN by the old admin button
   if (D.st) for (const id in S.people || {}) { const p = S.people[id]; if (p.duty && D.st.aliases[p.duty]) p.duty = D.st.aliases[p.duty]; if (p.prevDuty && D.st.aliases[p.prevDuty]) p.prevDuty = D.st.aliases[p.prevDuty]; }   // v0.29 folded duties
@@ -4451,7 +4465,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, jobsOf, jobAllowLeft, jobText, jobPost, jobCancel, jobsInfo, jobTakeIn, jobDoneIn, jobCanHandIn, jobHandOut, jobTakenMark, jobNote, putGift, chartedBy, fleetOn, fleetState, fleetGroup, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, shipSnapshot, snapKey, fleetEvFollow, fleetEventIn, fleetEvOut, fleetHzLog, fleetDockInfo, fleetCanDock, fleetDock, dockShared, dockMood, fleetShoreLeave, canDockHere, fleetTradeCheck, fleetTradePaid, giftStore, makeStation, stationNote, stationDonate, stationInfo, stationTake, stationGiveBack, fleetHoldStation, bankOf, bankDeposit, bankWithdraw, scheduleDrop, sysOf, stationSysGid, hallList, hallPost, hallBuy, hallCancel, stc, stcText, stcPropose, stcVote, stcTally, stcCount, stcCarry, stcBanned, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, jobsOf, jobAllowLeft, jobText, jobPost, jobCancel, jobsInfo, jobTakeIn, jobDoneIn, jobCanHandIn, jobHandOut, jobTakenMark, jobNote, putGift, chartedBy, fleetOn, fleetState, fleetGroup, fleetCanSend, sendMax, sendAwake, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, shipSnapshot, snapKey, fleetEvFollow, fleetEventIn, fleetEvOut, fleetHzLog, fleetDockInfo, fleetCanDock, fleetDock, dockShared, dockMood, fleetShoreLeave, canDockHere, fleetTradeCheck, fleetTradePaid, giftStore, makeStation, stationNote, stationDonate, stationInfo, stationTake, stationGiveBack, fleetHoldStation, bankOf, bankDeposit, bankWithdraw, scheduleDrop, sysOf, stationSysGid, hallList, hallPost, hallBuy, hallCancel, stc, stcText, stcPropose, stcVote, stcTally, stcCount, stcCarry, stcBanned, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

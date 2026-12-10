@@ -204,5 +204,6 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - Moving stations (decided Dec 10, 2026): ships can dock, undock and fly to a station while it moves; docked ships ride along and stay docked; flight time is counted to where the station is (or is headed) when you set off; no extra hub data, the station's system column carries ">destination".
 - Guests (decided Dec 10, 2026): while docked, up to 3 crew from each side stroll the other's social rooms, look only, chosen daily; no captains or children.
 - Fleet jobs board (decided Dec 10, 2026): deliver / chart / settle jobs; rewards from the poster's stores (escrow) or a weekly 1,000-supply fleet allowance; the poster's game verifies and pays; first captain to ask takes a job. Rescue and scan jobs later.
+- Fleet reach (decided Dec 10, 2026): once linked, a friend's galaxy is ours to travel, settle and build in for good, online or not; anything that changes their save waits for their next check-in. Sleepers and crew can be sent anywhere (ships, stations, colonies), sleepers in their pods.
 - Time away: new games default to Paused; a game saved while paused never catches up.
 

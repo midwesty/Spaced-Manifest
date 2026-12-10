@@ -16,6 +16,12 @@
 
 
 
+## v0.80.0 — station captain fix, galaxies open for good, sending sleepers (Dec 10, 2026)
+- Fix: station captains were made without stats, so their panel crashed. New captains always get stats; saves missing them are repaired on load.
+- A galaxy you've been linked to stays open for good. If its ark leaves the fleet it's marked "signal lost" but stays fully reachable.
+- Sleepers can be transferred, pod and all. Manifest → 🚀 Send sleepers… sends several people in one shipment: up to 20 if all asleep, 8 if anyone's awake; families go together. Destinations: friends' ships, stations, or our colonies (via a supply run).
+- New stations come with a cryo bay and med bay so sleepers can be woken there.
+
 ## v0.79.1 — shared charts and dock reasons (Dec 10, 2026)
 - Friends' charts already showed on our map; now they say who charted them ("charted by the …"), and systems holding a friend's colony count as charted too.
 - Star map: a readable Fleet colonies list with Show (jumps to the right galaxy).

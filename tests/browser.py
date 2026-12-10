@@ -743,6 +743,9 @@ def steps(pg, name):
         pg.locator('[data-stbank]').first.click(); pg.wait_for_selector('#bkin'); pg.select_option('#bkw', 'metals'); pg.fill('#bkn', '100'); pg.click('#bkin'); pg.wait_for_timeout(1200)
         if pg.evaluate('SIM.S.res.metals') > met - 100: errors.append(f'{name}: the deposit did not leave our stores')
         pg.locator('[data-sthelm]').first.click(); pg.wait_for_selector('#helmbar', timeout=15000); pg.wait_for_timeout(600)
+        pg.click('[data-tab="crew"]'); pg.wait_for_timeout(400); pg.locator('[data-person]').first.click(); pg.wait_for_timeout(500)
+        if pg.locator('.sheet').count() < 1: errors.append(f'{name}: the station captain’s panel did not open')
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         if pg.evaluate("Object.values(SIM.S.bank || {}).some(a => a.metals >= 100)") is not True: errors.append(f'{name}: the bank deposit is not in the station')
         if pg.evaluate("(UI_DEBUG.STA && (window.SIM.S.station ? 1 : 0))") and pg.evaluate("1"):
             pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
@@ -814,6 +817,17 @@ def steps(pg, name):
         if pg.evaluate(f"(SIM.jobsOf().find(j => j.id === '{jid}') || {{}}).status") != 'taken': errors.append(f'{name}: the Lark could not take our job')
         pg.evaluate(f"_lark({{ act: 'done', id: '{jid}' }}, {{ kind: 'res', res: 'metals', n: 40 }})"); pg.click('#flnow'); pg.wait_for_timeout(2500)
         if pg.evaluate(f"SIM.jobsOf().some(j => j.id === '{jid}')") or pg.evaluate('SIM.S.res.metals') != m0 + 40: errors.append(f'{name}: handing in our job did not finish it')
+    # v0.80: send two sleepers to the Lark in one shipment
+    pg.click('[data-tab="manifest"]'); pg.wait_for_timeout(300)
+    if pg.locator('#sendmany').count() < 1: errors.append(f'{name}: no Send sleepers button')
+    else:
+        pg.click('#sendmany'); pg.wait_for_selector('#smto')
+        pg.evaluate("document.getElementById('smto').value = 'mockLark01'; document.getElementById('smto').dispatchEvent(new Event('change'))"); pg.wait_for_timeout(300)
+        for k in range(2): pg.locator('[data-smp]').nth(k).check(); pg.wait_for_timeout(250)
+        pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_26_send_sleepers.png')
+        n0 = pg.evaluate("Object.values(SIM.S.people).filter(p => p.state === 'departed').length")
+        pg.click('#smgo'); pg.wait_for_timeout(1500)
+        if pg.evaluate("Object.values(SIM.S.people).filter(p => p.state === 'departed').length") < n0 + 2: errors.append(f'{name}: the sleepers did not set off')
 
 
 def deck(p, name, vp, mobile):

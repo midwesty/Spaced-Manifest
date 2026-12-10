@@ -1051,7 +1051,7 @@ function viewManifest(m) {
   if (f === 'failing') base = base.filter(p => p.podCondition < 50);
   base.sort((a, b) => (S.suggestion && b.id === S.suggestion.id) - (S.suggestion && a.id === S.suggestion.id) || a.podCondition - b.podCondition);
   m.innerHTML = `<h2>Manifest <span class="muted" style="font-size:.9rem">${SIM.sleepers().length} asleep</span></h2>
-   <div class="row" role="group" aria-label="Filter"><button class="btn small" data-f="all" aria-pressed="${f === 'all'}">All</button><button class="btn small" data-f="failing" aria-pressed="${f === 'failing'}">Failing pods</button></div>
+   <div class="row" role="group" aria-label="Filter">${(fleetLive() || stationList().length || (S.colonies || []).length) && window.SIM === HOME ? '<button class="btn small" id="sendmany">🚀 Send sleepers…</button>' : ''}<button class="btn small" data-f="all" aria-pressed="${f === 'all'}">All</button><button class="btn small" data-f="failing" aria-pressed="${f === 'failing'}">Failing pods</button></div>
    <p class="muted" style="font-size:.85rem">Waking costs 3 food and ${SIM.hasRoom('medbay') ? 2 : 3} medicine${SIM.hasRoom('medbay') ? '' : ' (2 with a med bay, and revival is gentler)'}. Corrupted fields recover as CAM's trust grows.</p>
    ${finderHTML('manifest', [['', "CAM's pick, then failing pods"], ['name', 'Name'], ['age', 'Age'], ['skill', 'Best skill'], ['pod', 'Worst pod first'], ['fav', 'Favorites first']])}
    <p class="muted" style="font-size:.8rem;margin:2px 0">Search and filters only see what the files show. Corrupted fields can't be searched until CAM's trust grows.</p><div id="plist"></div>`;
@@ -1068,6 +1068,7 @@ function viewManifest(m) {
   host.querySelectorAll('[data-wake]').forEach(b => b.onclick = () => act(SIM.wake(b.dataset.wake)));
   host.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person)); wireFavs(host, () => draw()); };
   m.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { UI.mfilter = b.dataset.f; renderMain(); });
+  const smb = m.querySelector('#sendmany'); if (smb) smb.onclick = () => openSendMany();
   wireFinder(m, 'manifest', draw); draw();
 }
 /* ---------- Space: the star map and missions ---------- */
@@ -1536,14 +1537,14 @@ function viewMap(m) {
   const mineHere = id => marks.filter(k => k.sys === id);
   const lv = SIM.chartLevel(sel), st = D.cluster.starTypes.find(t => t.id === sel.star), trip = SIM.tripFor(sel.id), why = SIM.canTravel(sel.id);
   m.innerHTML = `${tr ? `<section class="card"><h3 style="margin:0 0 4px">Under way to ${esc(SIM_sys(tr.to).name)}</h3>${bar((S.t - tr.start) / (tr.end - tr.start) * 100, 'Crossing')}<p class="muted" style="margin:4px 0 0;font-size:.88rem">${tr.ly} light-years. Arrives in about ${Math.max(0, Math.ceil((tr.end - S.t) / 60))} game hours. Missions wait until the ship arrives.</p></section>` : ''}
-   ${branches.length > 1 ? `<div class="pal" role="group" aria-label="Which galaxy" style="margin:0 0 6px">${branches.map(b => `<button aria-pressed="${BR === b.code}" data-mapbr="${esc(b.code)}">${b.code ? '🌀 The ' + esc(b.name) + '’s galaxy' + (b.open ? '' : ' (signal lost)') : '🏠 Our galaxy'}</button>`).join('')}</div>` : ''}
+   ${branches.length > 1 ? `<div class="pal" role="group" aria-label="Which galaxy" style="margin:0 0 6px">${branches.map(b => `<button aria-pressed="${BR === b.code}" data-mapbr="${esc(b.code)}">${b.code ? '🌀 The ' + esc(b.name) + '’s galaxy' + (b.live === false ? ' (signal lost)' : '') : '🏠 Our galaxy'}</button>`).join('')}</div>` : ''}
    ${use3dMap ? `<div class="row" role="group" aria-label="Map view" style="margin:0 0 6px">${[['cluster', '✦ Cluster'], ['system', '☀ System'], ['follow', '🛰 Follow the Gale']].map(([k, l]) => `<button class="btn small" data-mapmode="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
    <div id="sysview" class="deckwrap" style="touch-action:none"><div class="float-ctl" role="group" aria-label="Map camera"><button id="svin" aria-label="Zoom in">＋</button><button id="svout" aria-label="Zoom out">－</button><button id="svhome" aria-label="Recenter">◎</button></div></div>
    <p class="muted" style="font-size:.8rem;margin:4px 0 8px">${mode === 'cluster' ? (tr ? 'Under way to ' + esc(SIM_sys(tr.to).name) + '.' : 'Tap a star to see it below. The dashed ring is your sensor range.') : M.hop ? 'Under way to ' + esc(SIM.planetById(M.hop.to).name) + '.' : M.at ? 'In orbit of ' + esc(SIM.planetById(M.at).name) + '. Tap a world.' : ''} Drag to turn, two fingers to slide around (right-drag on a computer), pinch or scroll to zoom, ◎ to recenter. Everything here is also in the lists below.</p>` : svg}
    <p class="legend"${use3dMap ? ' hidden' : ''}>Tap a star, or pick one from the list. Shapes show the kind of star: ● red dwarf, ★ yellow, ◆ white, ✷ blue giant, ●● binary, ○ dead star. The dashed circle is your sensor range (better sensors see farther).</p>
    <section class="card" id="syspanel"><h3 style="margin:0 0 4px">${lv ? esc(sel.name) : 'Uncharted system'}${sel.id === M.here && !tr ? ' <span class="muted" style="font-weight:400">· you are here</span>' : ''}</h3>
     <p style="margin:0 0 6px;font-size:.9rem">${lv ? esc(st.label) + '. ' + esc(st.about) : 'Too far for your sensors. Get closer, or improve sensors (hull dishes, comms rooms).'}${sel.br ? ' <span class="muted">In the ' + esc(sel.brName || 'friend') + '’s galaxy' + '.</span>' : ''}${SIM.chartedBy && SIM.chartedBy(sel.id) ? ' <span class="muted">Charted by the ' + esc(SIM.chartedBy(sel.id)) + '.</span>' : ''}</p>
-    ${sel.id === D.cluster.home.id && branches.length > 1 ? `<div class="card" style="border-color:#b58cff;padding:8px;margin:0 0 8px"><strong>🌀 The portal</strong><p style="margin:2px 0 6px;font-size:.88rem">Every ark began here. The portal in orbit links to each ship in our fleet: crossing takes about ${Math.round((D.fleet.portal || { hours: 4 }).hours)} hours, then you fly their galaxy like ours. Jump-capable craft can run supplies through it too.</p><div class="row" style="flex-wrap:wrap;gap:4px">${branches.filter(b => b.code).map(b => `<button class="btn small" data-mapbr="${esc(b.code)}"${b.open ? '' : ' aria-disabled="true"'}>See the ${esc(b.name)}’s galaxy${b.open ? '' : ' (closed)'}</button>`).join('')}</div></div>` : ''}
+    ${sel.id === D.cluster.home.id && branches.length > 1 ? `<div class="card" style="border-color:#b58cff;padding:8px;margin:0 0 8px"><strong>🌀 The portal</strong><p style="margin:2px 0 6px;font-size:.88rem">Every ark began here. The portal in orbit links to each ship in our fleet: crossing takes about ${Math.round((D.fleet.portal || { hours: 4 }).hours)} hours, then you fly their galaxy like ours. Jump-capable craft can run supplies through it too. A galaxy stays open for good once we’ve been linked, even if its ark goes offline or leaves.</p><div class="row" style="flex-wrap:wrap;gap:4px">${branches.filter(b => b.code).map(b => `<button class="btn small" data-mapbr="${esc(b.code)}">See the ${esc(b.name)}’s galaxy${b.live === false ? ' (signal lost)' : ''}</button>`).join('')}</div></div>` : ''}
     ${mineHere(sel.id).length ? `<ul class="plain" style="margin:0 0 6px;font-size:.88rem">${mineHere(sel.id).map(k => `<li><span>${k.kind === 'ship' ? '⛵ The ' + esc(k.ship) + (k.to ? ' · leaving for ' + esc((SIM_sys(k.to) || {}).name || 'elsewhere') : ' · here') + ' <span class="muted">· as of ' + esc(agoText(k.seen || 0)) + '</span>' + ((S.fh.shipsAt || {})[k.fid] ? ` <button class="btn small" data-flvisit="${esc(k.fid)}">👁 View ship</button>` : '') : '🏘 ' + esc(k.name) + ' · the ' + esc(k.ship) + '’s colony' + (k.planet ? ' on ' + esc((SIM.planetById(k.planet) || {}).name || '') : '') + ' · ' + k.pop + ' people'}</span></li>`).join('')}</ul>` : ''}
     ${sel.id !== M.here ? `<p style="margin:0 0 6px;font-size:.9rem">${trip.ly} light-years away · about ${trip.days} days · ${trip.fuel} fuel (you have ${Math.floor(S.res.fuel)})</p><div class="row">${UI.settings.teleport ? '<button class="btn" id="tport">⚡ Teleport here</button>' : ''}<button class="btn primary" id="setcourse"${why ? ' aria-disabled="true"' : ''}>Set course</button> <span class="muted" style="font-size:.85rem">${esc(why)}</span></div>` : ''}
     
@@ -2287,7 +2288,7 @@ function openPerson(id) {
     <label class="field"><span>Or pick from the list</span><select id="pduty"><option value="">No duty (rest)</option>${Object.entries(groups).map(([dep, ds]) => `<optgroup label="${esc(D.departments.find(d => d.id === dep).label)}">${ds.map(d => `<option value="${d.id}"${p.duty === d.id ? ' selected' : ''}>${esc(d.label)}${d.id !== 'train' && SIM.isOffRole(p, d.id) ? ' (untrained)' : ''} — ${SIM.effSkill(p, d.skill).toFixed(1)}</option>`).join('')}</optgroup>`).join('')}</select></label>${p.duty ? (() => { const E = (D.stations && D.stations.effects) || {}, d = D.duties.find(x => x.id === p.duty), sid = D.stations && SIM.stationOfDuty(p.duty), st = sid && D.stations.stations[sid]; const txt = (E[p.duty] && E[p.duty].about) || (st && st.crew === p.duty ? 'Does the ' + D.room[sid].label.toLowerCase() + '’s everyday work: ' + d.output + '.' : d && d.output); return txt ? `<p class="muted" style="font-size:.85rem;margin:4px 0">ⓘ ${esc(txt)}</p>` : ''; })() : ''}
     <label class="field" id="ptrainwrap"${p.duty === 'train' ? '' : ' hidden'}><span>Skill to train</span><select id="ptrain">${D.skills.map(s => `<option value="${s.id}"${p.trainSkill === s.id ? ' selected' : ''}>${esc(s.label)} (now ${p.skills[s.id] || 0})</option>`).join('')}</select></label>
     <p class="muted" style="font-size:.82rem">The number is how well they'd do it. Untrained people still help, learn as they go, and slowly lose morale if they're stuck outside their calling.</p>
-    <div class="row">${!p.isCaptain ? `<button class="btn" id="pheir"${S.heir === p.id ? ' disabled' : ''}>${S.heir === p.id ? 'Named heir' : 'Name as heir'}</button>` : ''}${p.state === 'active' && !p.isCaptain && (fleetLive() || stationList().length) && !atHelm() ? `<button class="btn" id="pfleet">🚀 Transfer to another ship or station…</button>` : ''}${p.state === 'active' && !p.isCaptain ? `<button class="btn" id="pfreeze"${SIM.canFreeze(p.id) ? ' aria-disabled="true"' : ''}>Back to cryo (${esc(costText(D.peoples.crew.freeze.cost))})</button>` : ''}</div>` : ''}
+    <div class="row">${!p.isCaptain ? `<button class="btn" id="pheir"${S.heir === p.id ? ' disabled' : ''}>${S.heir === p.id ? 'Named heir' : 'Name as heir'}</button>` : ''}${['active', 'asleep'].includes(p.state) && !p.fleet && !p.isCaptain && (fleetLive() || stationList().length) && !atHelm() ? `<button class="btn" id="pfleet">🚀 Transfer to another ship or station…</button>` : ''}${p.state === 'active' && !p.isCaptain ? `<button class="btn" id="pfreeze"${SIM.canFreeze(p.id) ? ' aria-disabled="true"' : ''}>Back to cryo (${esc(costText(D.peoples.crew.freeze.cost))})</button>` : ''}</div>` : ''}
    ${asleep ? `<div class="row" style="margin-top:10px"><button class="btn primary" id="pwake"${SIM.canWake(p.id) ? ' aria-disabled="true"' : ''}>Wake ${esc(p.name.first)}</button><span class="muted">${esc(SIM.canWake(p.id))}</span></div>` : ''}`,
    sh => {
      const bk = sh.querySelector('#pbank'); if (bk) bk.onclick = () => { const e = SIM.bankDNA(p.id); if (e) return toast(e); toast('DNA banked.'); openPerson(id); };
@@ -2658,11 +2659,11 @@ async function fleetSendGift(to, gift) {
   catch (e) { HOME.fleetResolve(mid, 'failed'); return 'Not sent: ' + (e.message || e); }
   return '';
 }
-async function fleetSendCrew(pid, to) {
-  const why0 = HOME.fleetCanTransfer(pid, to); if (why0) return why0;
-  const pk = HOME.fleetPackCrew(pid), payload = JSON.stringify(pk.payload);
-  if (payload.length > 44000) return 'Their records are too big to send in one go. Try someone with less family.';
-  const mid = newMid(), why = HOME.fleetHold(mid, 'crew', { lead: pid, ids: pk.ids, label: pk.label }, to); if (why) return why;
+async function fleetSendCrew(pid, to) {   // v0.80: pid may be a list (several people in one shipment)
+  const pids = [].concat(pid), why0 = HOME.fleetCanTransfer(pids[0], to) || HOME.fleetCanSend(pids); if (why0) return why0;
+  const pk = HOME.fleetPackCrew(pids.length > 1 ? pids : pids[0]), payload = JSON.stringify(pk.payload);
+  if (payload.length > 44000) return 'Their records are too big to send in one go. Send fewer people at a time.';
+  const mid = newMid(), why = HOME.fleetHold(mid, 'crew', { lead: pids[0], ids: pk.ids, label: pk.label }, to); if (why) return why;
   try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to, kind: 'crew', mid, payload, note: pk.label }); if (!r.ok) throw new Error(r.error); }
   catch (e) { HOME.fleetResolve(mid, 'failed'); return 'Not sent: ' + (e.message || e); }
   return '';
@@ -2787,8 +2788,9 @@ function openTradeSheet(to, pre) {
   openSheet(`<h2>Trade with the ${esc(shipName(to))}</h2><div id="tbody">${body()}</div>`, wire);
 }
 async function fleetSendCrewStation(pid, st) {   // v0.73: move crew (and their family) to live aboard a station
-  const pk = HOME.fleetPackCrew(pid), payload = JSON.stringify(pk.payload); if (payload.length > 44000) return 'Their records are too big to send in one go.';
-  const mid = newMid(), why = HOME.fleetHoldStation(mid, { lead: pid, ids: pk.ids, label: pk.label }, st); if (why) return why;
+  const pids = [].concat(pid), w0 = HOME.fleetCanSend(pids); if (w0) return w0;
+  const pk = HOME.fleetPackCrew(pids.length > 1 ? pids : pids[0]), payload = JSON.stringify(pk.payload); if (payload.length > 44000) return 'Their records are too big to send in one go. Send fewer people at a time.';
+  const mid = newMid(), why = HOME.fleetHoldStation(mid, { lead: pids[0], ids: pk.ids, label: pk.label }, st); if (why) return why;
   const E = (atHelm() && STA.id === st.id) ? STA.X : STA.keep[st.id] && STA.keep[st.id].X;
   if (E || st.local) { if (!E) { HOME.fleetResolve(mid, 'failed'); return 'Take the station’s helm once first.'; } const e = E.fleetAccept({ kind: 'crew', payload }, HOME.S.shipName); if (e) { HOME.fleetResolve(mid, 'failed'); return e; } E.stationNote('welcomed new residents from the ' + HOME.bareShip(HOME.S.shipName), 'the station'); HOME.fleetResolve(mid, 'claimed'); return ''; }
   try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to: st.id, kind: 'crew', mid, note: pk.label, payload }); if (!r.ok) throw new Error(r.error); }
@@ -2929,10 +2931,37 @@ function openGiftSheet(to) {
   };
   openSheet(`<h2>Send to the ${esc(shipName(to))}</h2><div id="gbody">${body()}</div>`, wire);
 }
+/* v0.80: send several people (sleepers, or crew) in one shipment, to a friend's ship, a station or one of our colonies */
+function openSendMany(pre) {
+  const H = HOME, U = UI.sendM = UI.sendM || { sel: [], q: '' }; if (pre) U.sel = pre;
+  const ships = fleetLive() ? otherShips() : [], sts = stationList(), cols = (H.S.colonies || []).filter(c => !c.indep);
+  const pool = H.sleepers().filter(p => !p.fleet).concat(H.working().filter(p => !p.isCaptain && !p.fleet)).filter((p, i, a) => a.indexOf(p) === i);
+  const q = U.q.toLowerCase(), shown = pool.filter(p => !q || H.fullName(p).toLowerCase().includes(q) || String(p.earthProfession || '').toLowerCase().includes(q)).slice(0, 80);
+  const why = U.sel.length ? H.fleetCanSend(U.sel) : '', n = U.sel.length ? new Set(U.sel.flatMap(id => H.fleetGroup(id).map(x => x.id))).size : 0;
+  const dest = U.dest || (ships[0] ? ships[0].id : sts[0] ? sts[0].id : cols[0] ? 'col:' + cols[0].id : '');
+  const stD = sts.find(x => x.id === dest), E = stD ? engineFor(stD.id) : null, lacks = E ? ['cryo_bay', 'medbay'].filter(t => !E.S.rooms.some(r => r.type === t && r.built)).map(t => (D.room[t] || { label: t }).label.toLowerCase()) : [];
+  openSheet(`<h2>🚀 Send sleepers and crew</h2><p style="font-size:.88rem;margin:0 0 6px">Sleepers travel in their pods, with nothing to feed on the way, and are woken at the other end. Families go together. Up to ${H.S.fh ? (D.fleet.sleepMax || 20) : 20} people if everyone’s asleep, ${D.fleet.crewMax} if anyone’s awake.</p>
+    <label class="field"><span>To</span><select id="smto">${ships.map(x => `<option value="${esc(x.id)}"${dest === x.id ? ' selected' : ''}>The ${esc(x.ship)}</option>`).join('')}${sts.map(x => `<option value="${esc(x.id)}"${dest === x.id ? ' selected' : ''}>🛰 ${esc(x.name)}</option>`).join('')}${cols.map(c => `<option value="col:${esc(c.id)}"${dest === 'col:' + c.id ? ' selected' : ''}>🏕 Our colony ${esc(c.name)}</option>`).join('')}</select></label>
+    ${dest.startsWith('col:') ? `<p style="font-size:.9rem">Our colonies take sleepers by supply run: a jump-capable craft carries them and they’re woken on the ground.</p><button class="btn primary" id="smrun">Plan a supply run with ${n || 'some'} sleeper${n === 1 ? '' : 's'}</button>`
+      : `${lacks.length ? `<p class="bad" style="font-size:.88rem">${esc(stD.name)} has no ${lacks.join(' or ')} yet: sleepers stay safely frozen there until it does.</p>` : ''}
+    <label class="field"><span>Find</span><input id="smq" type="search" value="${esc(U.q)}" placeholder="Name or job"></label>
+    <p class="muted" style="font-size:.85rem;margin:2px 0" aria-live="polite">${U.sel.length} picked${n > U.sel.length ? ' (' + n + ' with family)' : ''}${why ? ' · ' + esc(why) : ''}</p>
+    <ul class="plain" id="smlist" style="max-height:40vh;overflow:auto">${shown.map(p => `<li><label style="display:flex;gap:8px;align-items:center;width:100%"><input type="checkbox" data-smp="${esc(p.id)}"${U.sel.includes(p.id) ? ' checked' : ''}><span>${esc(nameFor(p))} <span class="muted" style="font-size:.85rem">· ${p.state === 'asleep' ? '❄ in a pod' : 'awake'}${vis(p) >= 40 && p.earthProfession ? ' · ' + esc(p.earthProfession) : ''}</span></span></label></li>`).join('') || '<li class="muted">Nobody matches.</li>'}</ul>
+    <p id="smmsg" role="status" class="muted"></p><div class="row"><button class="btn primary" id="smgo"${!U.sel.length || why ? ' aria-disabled="true"' : ''}>🚀 Send ${n || ''}</button><button class="btn" id="smx">Close</button></div>`}`, sh => {
+    sh.querySelector('#smto').onchange = e => { U.dest = e.target.value; openSendMany(); };
+    const run = sh.querySelector('#smrun'); if (run) run.onclick = () => { const c = U.dest ? U.dest.slice(4) : cols[0] && cols[0].id; closeSheet(); openRunSheet({ colony: c, sleepers: n || 0 }); };
+    const x = sh.querySelector('#smx'); if (x) x.onclick = () => closeSheet();
+    const qi = sh.querySelector('#smq'); if (qi) qi.onchange = () => { U.q = qi.value; openSendMany(); focusSel('#smq'); };
+    sh.querySelectorAll('[data-smp]').forEach(c => c.onchange = () => { const id = c.dataset.smp; U.sel = c.checked ? U.sel.concat(id) : U.sel.filter(y => y !== id); openSendMany(); focusSel(`[data-smp="${id}"]`); });
+    const go = sh.querySelector('#smgo'); if (go) go.onclick = async () => { if (!U.sel.length || why) return toast(why || 'Pick someone first.'); go.disabled = true; const msg = sh.querySelector('#smmsg'); msg.textContent = 'Sending…';
+      const st = sts.find(y => y.id === dest), e = st ? await fleetSendCrewStation(U.sel, st) : await fleetSendCrew(U.sel, dest);
+      if (e) { msg.textContent = e; go.disabled = false; AUDIO.play('error'); return; } AUDIO.play('confirm'); const k = n; U.sel = []; closeSheet(); toast(k + ' on their way.'); renderAll(); };
+  });
+}
 function openTransfer(pid) {
   const p = HOME.S.people[pid], why0 = HOME.fleetCanTransfer(pid), why = stationList().length && /Join a fleet|No other ships|switched off/.test(why0) ? '' : why0; if (why) return toast(why);
   const grp = HOME.fleetGroup(pid), ships = fleetLive() ? otherShips() : [];
-  openSheet(`<h2>Transfer ${esc(HOME.fullName(p))}</h2><p>They’ll leave the ${esc(HOME.bareShip(HOME.S.shipName))} to live aboard another ark. ${grp.length > 1 ? 'Their family goes with them:' : 'They go alone (no family aboard).'}</p>
+  openSheet(`<h2>Transfer ${esc(HOME.fullName(p))}</h2><p>They’ll leave the ${esc(HOME.bareShip(HOME.S.shipName))} to live aboard another ark${p.state === 'asleep' ? ', still asleep in their pod (no food needed on the way); they’re woken there' : ''}. ${grp.length > 1 ? 'Their family goes with them:' : 'They go alone (no family aboard).'}</p>
     <ul class="plain">${grp.map(q => `<li><span>${esc(HOME.fullName(q))} <span class="muted" style="font-size:.85rem">· ${esc(stateText(q))}${q.pet ? ' · with ' + esc(q.pet.name) : ''}</span></span></li>`).join('')}</ul>
     <label class="field"><span>To</span><select id="trto">${ships.map(s => `<option value="${esc(s.id)}">The ${esc(s.ship)}${s.captain ? ' (' + esc(s.captain) + ')' : ''}</option>`).join('')}${stationList().map(x => `<option value="${esc(x.id)}">🛰 Live aboard ${esc(x.name)}</option>`).join('')}</select></label>
     <p class="muted" style="font-size:.88rem">Once the other ship welcomes them, they’re gone from this game for good (their DNA stays in our vault). Until then you can call them back from Space → Comms.</p>

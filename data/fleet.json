@@ -123,7 +123,9 @@
       "air_scrubber",
       "water_reclaimer",
       "quarters",
-      "galley"
+      "galley",
+      "cryo_bay",
+      "medbay"
     ],
     "helmMinutes": 10,
     "keeperMinutes": 3,
@@ -174,5 +176,6 @@
       }
     },
     "note": "Rewards are held back from the poster's stores when posted (escrow), or paid from the fleet allowance: up to 'allowance' supplies a week per captain, made fresh, never from stores."
-  }
+  },
+  "sleepMax": 20
 }

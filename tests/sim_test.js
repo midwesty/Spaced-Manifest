@@ -1766,7 +1766,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   A.advance(A.DAY * 3); ok(Object.values(A.S.res).every(v => isFinite(v)), 'life goes on in a friend’s galaxy');
   const fp = A.fingerprint(), C = freshSim(); C.setData(Object.assign(data(), { fleet: load('fleet.json') })); C.load(JSON.parse(A.serialize())); ok(C.fingerprint() === fp && C.S.map.systems.length === A.S.map.systems.length, 'saves keep the other galaxies');
   A.S.fh.members = A.S.fh.members.filter(m => m.id !== 'shipBBBB'); const back = A.S.map.systems.find(s => s.br === code && s.lid === 'sys2');
-  ok(/closed/.test(A.canTravel(back.id)) && A.canTravel(mine.id) !== 'Unknown destination.', 'their portal closes when they leave; home stays reachable');
+  ok(!/closed/.test(A.canTravel(back.id)) && A.canTravel(mine.id) !== 'Unknown destination.' && A.fleetBranches().some(b => b.live === false), 'v0.80: their galaxy stays open after they leave (signal lost), home stays reachable');
 }
 // ---- 68. v0.68: ship plans for friends to view: a look-only copy that loads into a separate engine ----
 {
@@ -1976,6 +1976,23 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(X.chartLevel(a) === 2 && X.chartedBy(a.id) === 'Street Walker Gale', 'a friend’s charted system shows who charted it');
   ok(X.chartLevel(b) === 2 && X.chartedBy(b.id) === 'Street Walker Gale', 'a system with a friend’s colony counts as charted');
   X.S.map.visited.push(a.id); ok(X.chartedBy(a.id) === '', 'once we visit, it’s our own chart');
+}
+// ---- 79. v0.80: station captains have stats; sleepers travel; shipments of several people ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const X = freshSim(); X.setData(FD()); X.newGame(1501); X.createCaptain({ first: 'Station', last: 'Master' }); X.makeStation({ id: 'stSTAT01', name: 'Mas', founder: 'A' });
+  const c = X.S.people[X.S.captain]; ok(c.stats && X.D ? true : c.stats && Object.keys(c.stats).length >= 6, 'a station captain has stats');
+  ok(['cryo_bay', 'medbay'].every(t => X.S.rooms.some(r => r.type === t)), 'new stations come with a cryo bay and med bay');
+  const broken = JSON.parse(X.serialize()); delete broken.people[broken.captain].stats; X.load(broken); ok(Object.keys(X.S.people[X.S.captain].stats).length >= 6, 'old stations get their captain’s stats repaired on load');
+  const A = freshSim(); A.setData(FD()); A.newGame(1502); A.createCaptain({ first: 'A', last: 'B' }); A.S.cfg.switches.fleet = true;
+  Object.assign(A.fleetState(), { id: 'shipAAAA', joined: true, members: [{ id: 'shipBBBB', ship: 'Lark', status: 'active' }] });
+  const sl = A.sleepers().filter(p => A.fleetGroup(p.id).length === 1 && A.fleetGroup(p.id)[0].state === 'asleep');
+  ok(A.fleetCanTransfer(sl[0].id, 'shipBBBB') === '', 'a sleeper can be transferred');
+  ok(A.fleetCanSend(sl.slice(0, 21).map(p => p.id)) !== '' && A.fleetCanSend(sl.slice(0, 15).map(p => p.id)) === '', 'up to 20 sleepers in one shipment');
+  const pk = A.fleetPackCrew(sl.slice(0, 15).map(p => p.id)); ok(JSON.stringify(pk.payload).length < 44000, 'fifteen sleepers fit in one delivery (' + JSON.stringify(pk.payload).length + ' chars)');
+  ok(A.fleetHold('m1', 'crew', { lead: sl[0].id, ids: pk.ids, label: pk.label }, 'shipBBBB') === '' && pk.ids.every(id => A.S.people[id].state === 'departed'), 'they leave in transit');
+  const B = freshSim(); B.setData(FD()); B.newGame(1503); B.createCaptain({ first: 'C', last: 'D' }); const before = B.sleepers().length;
+  ok(B.fleetAccept({ kind: 'crew', payload: JSON.stringify(pk.payload) }, 'Lark') === '' && B.sleepers().length === before + 15, 'they arrive still asleep, ready to wake');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
