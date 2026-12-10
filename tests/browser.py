@@ -709,6 +709,24 @@ def steps(pg, name):
             if pg.evaluate("UI_DEBUG.visit && UI_DEBUG.visit.X.S.rooms.some(r => r.type === 'lounge' && r.variant === 'large')") is not True: errors.append(f'{name}: the large lounge did not save with the station')
             pg.screenshot(path=f'{SHOTS}/{name}_19c_station_view.png'); pg.click('#vclose'); pg.wait_for_timeout(200)
         else: errors.append(f'{name}: the station is not listed in Comms')
+    # v0.73: dock at the station, go aboard, move someone to live there
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(200); pg.click('#flnow'); pg.wait_for_timeout(2500)
+    if pg.locator('[data-stdock]').count() < 1: errors.append(f'{name}: no Dock button for the station here')
+    else:
+        pg.locator('[data-stdock]').first.click(); pg.wait_for_timeout(1500)
+        if not pg.evaluate('!!(SIM.S.fh.dock && SIM.S.fh.dock.station)'): errors.append(f'{name}: docking at the station failed')
+        if 'Docked with' not in pg.inner_text('#main') and 'docked' not in pg.inner_text('#main'): errors.append(f'{name}: no docked card for the station')
+        pid = pg.evaluate("(SIM.working().find(p => !p.isCaptain && p.state === 'active') || {}).id")
+        if pid and pg.evaluate("Object.keys(UI_DEBUG.STA.keep).length") > 0:
+            pg.evaluate(f"UI_DEBUG.openPerson('{pid}')"); pg.wait_for_selector('#pfleet'); pg.click('#pfleet'); pg.wait_for_selector('#trto')
+            st = pg.evaluate("[...document.querySelectorAll('#trto option')].map(o => o.value).find(v => v.startsWith('st'))")
+            if not st: errors.append(f'{name}: the station is not offered as a home')
+            else:
+                pg.select_option('#trto', st); pg.click('#trgo'); pg.wait_for_timeout(1200)
+                if pg.evaluate(f"SIM.S.people['{pid}'].state") != 'departed': errors.append(f'{name}: they did not move to the station')
+                if not pg.evaluate(f"Object.values(UI_DEBUG.STA.keep).some(k => k.X.S.order.length > 1)"): errors.append(f'{name}: the station did not take them in')
+        else: errors.append(f'{name}: the station is not being kept in the background')
+        pg.screenshot(path=f'{SHOTS}/{name}_20_station_life.png', full_page=True); no_overflow(pg, name, 'station life')
 
 
 def deck(p, name, vp, mobile):

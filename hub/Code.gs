@@ -134,9 +134,9 @@ function sync(b, ship, me) {
 
 function send(b, me) {
   var st = stRow(String(b.to || ''));
-  if (st) { if (b.kind !== 'gift' || typeof b.payload !== 'string' || b.payload.length > LIMIT.payload || !okId(b.mid)) return { ok: false, error: 'Bad donation.' };
+  if (st) { if ((b.kind !== 'gift' && b.kind !== 'crew') || typeof b.payload !== 'string' || b.payload.length > LIMIT.payload || !okId(b.mid)) return { ok: false, error: 'Bad donation.' };
     if (rows('Mail').some(function (x) { return x.id === b.mid; })) return { ok: true, dup: true };
-    add('Mail', [b.mid, Date.now(), me.shipId, me.ship, st.id, 'gift', b.payload, 'sent', Date.now()]); post(me.shipId, me.ship, 'mail', me.ship + ' donated to ' + st.name + (b.note ? ': ' + txt(b.note, 120) : '.')); return { ok: true }; }
+    add('Mail', [b.mid, Date.now(), me.shipId, me.ship, st.id, b.kind, b.payload, 'sent', Date.now()]); post(me.shipId, me.ship, 'mail', me.ship + (b.kind === 'crew' ? ' sent crew to live aboard ' : ' donated to ') + st.name + (b.note ? ': ' + txt(b.note, 120) : '.')); return { ok: true }; }
   var to = findMember(String(b.to || ''));
   if (!to || to.status !== 'active') return { ok: false, error: 'That ship is not in the fleet.' };
   if (to.shipId === me.shipId) return { ok: false, error: 'You can’t send to yourself.' };

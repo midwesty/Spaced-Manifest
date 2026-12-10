@@ -1875,5 +1875,24 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(c(B, { act: 'claim', mid: 'mDon0001', accept: true }).ok, 'and the keeper takes them in');
   ok(c(A, { act: 'sthelm', id: 'stTEST01', take: true }).ok && c(A, { act: 'stget', id: 'stTEST01' }).helm === 'shipAAAA', 'the helm can be taken while it’s only being kept');
 }
+// ---- 73. v0.73: life aboard a station: docking there speeds repairs and lifts morale; crew can move aboard ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const H = freshSim(); H.setData(FD()); H.newGame(901); H.createCaptain({ name: { first: 'L', last: 'A' } });
+  for (let i = 0; i < 4; i++) { const s = H.S.suggestion; if (s) H.wake(s.id); H.S.res.air = 9999; H.advance(H.DAY * 3); }
+  const X = freshSim(); X.setData(FD()); X.newGame(902); X.createCaptain({ first: 'Station', last: 'Master' }); X.makeStation({ id: 'stLIFE01', name: 'Haven', founder: 'L', map: H.S.map, sys: H.S.map.here, peoples: H.S.peoples });
+  H.S.cfg.switches.fleet = true; H.fleetState();
+  const wear = () => { for (const r of H.S.rooms) if (r.built) r.cond = 40; };
+  wear(); H.advance(H.DAY * 2); const plain = H.S.rooms.filter(r => r.built).reduce((a, r) => a + r.cond, 0);
+  H.fleetDock({ fid: 'stLIFE01', ship: 'Haven', rooms: [...new Set(X.S.rooms.map(r => r.type))].concat(['theater']), station: true });
+  ok(H.S.fh.dock.station && H.dockMood() > 2, 'docked at a station: morale from its rooms, plus the station itself');
+  wear(); H.advance(H.DAY * 2); const docked = H.S.rooms.filter(r => r.built).reduce((a, r) => a + r.cond, 0);
+  ok(docked > plain, 'repairs run faster while docked at a station (' + Math.round(plain) + ' → ' + Math.round(docked) + ')');
+  const p = H.working().find(q => !q.isCaptain), pk = H.fleetPackCrew(p.id);
+  ok(H.fleetHoldStation('ms1', { lead: p.id, ids: pk.ids, label: pk.label }, { id: 'stLIFE01', name: 'Haven' }) === '' && p.state === 'departed', 'crew can set off to live aboard');
+  const n0 = X.S.order.length; ok(X.fleetAccept({ kind: 'crew', payload: JSON.stringify(pk.payload) }, 'The Gale') === '' && X.S.order.length === n0 + pk.ids.length, 'the station takes them in');
+  H.fleetResolve('ms1', 'claimed'); ok(/Haven/.test(p.cause), 'they live there now');
+  X.advance(X.DAY * 3); ok(X.S.order.map(id => X.S.people[id]).every(q => q.health > 0), 'residents live on aboard the station');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

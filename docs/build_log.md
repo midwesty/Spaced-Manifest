@@ -16,6 +16,14 @@
 
 
 
+## v0.73.0 — space stations, part 2: life aboard (Dec 10, 2026)
+- **Dock at a station:** any number of fleet ships at once, when the station is in your system (Comms → stations → 🔗 Dock). No airlock needed on your side: the station's docking arms reach you. Undocks when you leave.
+- **Faster repairs:** while docked at a station, your ship's repairs run about three times faster plus a steady boost from the station's crews.
+- **Shared rooms and morale:** your crew use the station's rooms you don't have, plus +2 just for being at a station; shore leave aboard the station works like shore leave aboard a friend.
+- **🚶 Go aboard** opens the station at an airlock, walking.
+- **Move crew to live aboard:** a person's file → 🚀 Transfer… now lists stations ("Live aboard …"). Their family and pet go too; whoever holds or keeps the station takes them in (solo stations take them in at once). Works without a fleet for your own stations.
+- Still to come: guests visibly walking each other's decks.
+
 ## v0.72.0 — space stations, part 1 (Dec 10, 2026)
 - **No time while away, by default:** new games default to "Paused" for "While you're away" (Menu → Settings), and a game saved while paused never catches up, whatever the setting.
 - **Rounded and large rooms:** every room gets a Rounded shape (one curved side; turn it to face the hull), and on stations Large and Large rounded (about 1.5–2× the floor). Made from each room's standard shape by one rule; bigger shapes do more and draw more power. Large shapes are station-only.

@@ -2284,7 +2284,7 @@ function openPerson(id) {
     <label class="field"><span>Or pick from the list</span><select id="pduty"><option value="">No duty (rest)</option>${Object.entries(groups).map(([dep, ds]) => `<optgroup label="${esc(D.departments.find(d => d.id === dep).label)}">${ds.map(d => `<option value="${d.id}"${p.duty === d.id ? ' selected' : ''}>${esc(d.label)}${d.id !== 'train' && SIM.isOffRole(p, d.id) ? ' (untrained)' : ''} — ${SIM.effSkill(p, d.skill).toFixed(1)}</option>`).join('')}</optgroup>`).join('')}</select></label>${p.duty ? (() => { const E = (D.stations && D.stations.effects) || {}, d = D.duties.find(x => x.id === p.duty), sid = D.stations && SIM.stationOfDuty(p.duty), st = sid && D.stations.stations[sid]; const txt = (E[p.duty] && E[p.duty].about) || (st && st.crew === p.duty ? 'Does the ' + D.room[sid].label.toLowerCase() + '’s everyday work: ' + d.output + '.' : d && d.output); return txt ? `<p class="muted" style="font-size:.85rem;margin:4px 0">ⓘ ${esc(txt)}</p>` : ''; })() : ''}
     <label class="field" id="ptrainwrap"${p.duty === 'train' ? '' : ' hidden'}><span>Skill to train</span><select id="ptrain">${D.skills.map(s => `<option value="${s.id}"${p.trainSkill === s.id ? ' selected' : ''}>${esc(s.label)} (now ${p.skills[s.id] || 0})</option>`).join('')}</select></label>
     <p class="muted" style="font-size:.82rem">The number is how well they'd do it. Untrained people still help, learn as they go, and slowly lose morale if they're stuck outside their calling.</p>
-    <div class="row">${!p.isCaptain ? `<button class="btn" id="pheir"${S.heir === p.id ? ' disabled' : ''}>${S.heir === p.id ? 'Named heir' : 'Name as heir'}</button>` : ''}${p.state === 'active' && !p.isCaptain && fleetLive() && !atHelm() ? `<button class="btn" id="pfleet">🚀 Transfer to another ship…</button>` : ''}${p.state === 'active' && !p.isCaptain ? `<button class="btn" id="pfreeze"${SIM.canFreeze(p.id) ? ' aria-disabled="true"' : ''}>Back to cryo (${esc(costText(D.peoples.crew.freeze.cost))})</button>` : ''}</div>` : ''}
+    <div class="row">${!p.isCaptain ? `<button class="btn" id="pheir"${S.heir === p.id ? ' disabled' : ''}>${S.heir === p.id ? 'Named heir' : 'Name as heir'}</button>` : ''}${p.state === 'active' && !p.isCaptain && (fleetLive() || stationList().length) && !atHelm() ? `<button class="btn" id="pfleet">🚀 Transfer to another ship or station…</button>` : ''}${p.state === 'active' && !p.isCaptain ? `<button class="btn" id="pfreeze"${SIM.canFreeze(p.id) ? ' aria-disabled="true"' : ''}>Back to cryo (${esc(costText(D.peoples.crew.freeze.cost))})</button>` : ''}</div>` : ''}
    ${asleep ? `<div class="row" style="margin-top:10px"><button class="btn primary" id="pwake"${SIM.canWake(p.id) ? ' aria-disabled="true"' : ''}>Wake ${esc(p.name.first)}</button><span class="muted">${esc(SIM.canWake(p.id))}</span></div>` : ''}`,
    sh => {
      const bk = sh.querySelector('#pbank'); if (bk) bk.onclick = () => { const e = SIM.bankDNA(p.id); if (e) return toast(e); toast('DNA banked.'); openPerson(id); };
@@ -2549,6 +2549,7 @@ async function fleetSync() {
   finally { FST.busy = false; FST.last = Date.now(); const base = (HOME.S.fh && HOME.S.fh.poll) || D.fleet.poll.default; FST.next = Date.now() + Math.min(D.fleet.poll.maxBackoff, base * Math.pow(2, Math.min(FST.fails, 4))) * 1000; if (FST.again && !FST.fails) FST.next = 0; }
 }
 function fleetDockCheck(F) {   // v0.70: stay docked while we're both still here; notice when a friend docks with us
+  if (F.dock && F.dock.station) { const st = stationList().find(x => x.id === F.dock.fid); if (!st || HOME.S.map.trip || st.sys !== HOME.S.map.here) { HOME.fleetDock(null); toast('Undocked from ' + F.dock.ship + '.'); } return; }
   const d = F.dock, mem = id => (F.members || []).find(x => x.id === id), here = L => L && L.s && !L.to && HOME.lidOf(String(L.s)) === HOME.S.map.here;
   if (d) { const m = mem(d.fid); if (!m || m.status !== 'active' || HOME.S.map.trip || HOME.S.map.here !== d.sys || !here((m.info || {}).loc)) { HOME.fleetDock(null); toast('Undocked from the ' + d.ship + '.'); if (UI.hull && UI.hull.setGuest) UI.hull.setGuest(null); UI.dockG = null; }
     else HOME.fleetDock({ fid: m.id, ship: m.ship, rooms: ((m.info || {}).dock || {}).rooms || [] }); return; }
@@ -2566,6 +2567,7 @@ async function dockGuest() {   // the docked friend's real ship alongside ours i
   catch (e) { console.warn('docked ship view:', e); }
 }
 async function goAboard(fid) {
+  const stn = stationList().find(x => x.id === fid); if (stn) { await openStationVisit(stn); const v = UI.visit; if (!v) return; const rm = v.X.S.rooms.find(r => r.type === 'eva_airlock'); v.view = 'deck'; v.deck = rm ? (rm.deck || 0) : 0; v.fp = true; renderVisit(); return; }
   await openShipVisit(fid); const v = UI.visit; if (!v || v.fid !== fid) return;
   const rm = v.X.S.rooms.find(r => r.type === 'docking_bay') || v.X.S.rooms.find(r => r.type === 'eva_airlock'); v.view = 'deck'; v.deck = rm ? (rm.deck || 0) : 0; v.fp = true; renderVisit();
   announce('You crossed the airlock onto the ' + v.name + '. Use the buttons to step and turn.');
@@ -2689,6 +2691,15 @@ function openTradeSheet(to, pre) {
       AUDIO.play('confirm'); closeSheet(); toast('Trade offered to the ' + shipName(to) + (route ? ', and it repeats.' : '.')); renderAll(); };
   };
   openSheet(`<h2>Trade with the ${esc(shipName(to))}</h2><div id="tbody">${body()}</div>`, wire);
+}
+async function fleetSendCrewStation(pid, st) {   // v0.73: move crew (and their family) to live aboard a station
+  const pk = HOME.fleetPackCrew(pid), payload = JSON.stringify(pk.payload); if (payload.length > 44000) return 'Their records are too big to send in one go.';
+  const mid = newMid(), why = HOME.fleetHoldStation(mid, { lead: pid, ids: pk.ids, label: pk.label }, st); if (why) return why;
+  const E = (atHelm() && STA.id === st.id) ? STA.X : STA.keep[st.id] && STA.keep[st.id].X;
+  if (E || st.local) { if (!E) { HOME.fleetResolve(mid, 'failed'); return 'Take the station’s helm once first.'; } const e = E.fleetAccept({ kind: 'crew', payload }, HOME.S.shipName); if (e) { HOME.fleetResolve(mid, 'failed'); return e; } E.stationNote('welcomed new residents from the ' + HOME.bareShip(HOME.S.shipName), 'the station'); HOME.fleetResolve(mid, 'claimed'); return ''; }
+  try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to: st.id, kind: 'crew', mid, note: pk.label, payload }); if (!r.ok) throw new Error(r.error); }
+  catch (e) { HOME.fleetResolve(mid, 'failed'); return 'Not sent: ' + (e.message || e); }
+  return '';
 }
 async function fleetClaim(id, accept) {
   const mail = HOME.S.fh.inbox.find(x => x.id === id); if (!mail) return 'Already handled.';
@@ -2823,17 +2834,17 @@ function openGiftSheet(to) {
   openSheet(`<h2>Send to the ${esc(shipName(to))}</h2><div id="gbody">${body()}</div>`, wire);
 }
 function openTransfer(pid) {
-  const p = HOME.S.people[pid], why = HOME.fleetCanTransfer(pid); if (why) return toast(why);
-  const grp = HOME.fleetGroup(pid), ships = otherShips();
+  const p = HOME.S.people[pid], why0 = HOME.fleetCanTransfer(pid), why = stationList().length && /Join a fleet|No other ships|switched off/.test(why0) ? '' : why0; if (why) return toast(why);
+  const grp = HOME.fleetGroup(pid), ships = fleetLive() ? otherShips() : [];
   openSheet(`<h2>Transfer ${esc(HOME.fullName(p))}</h2><p>They’ll leave the ${esc(HOME.bareShip(HOME.S.shipName))} to live aboard another ark. ${grp.length > 1 ? 'Their family goes with them:' : 'They go alone (no family aboard).'}</p>
     <ul class="plain">${grp.map(q => `<li><span>${esc(HOME.fullName(q))} <span class="muted" style="font-size:.85rem">· ${esc(stateText(q))}${q.pet ? ' · with ' + esc(q.pet.name) : ''}</span></span></li>`).join('')}</ul>
-    <label class="field"><span>To</span><select id="trto">${ships.map(s => `<option value="${esc(s.id)}">The ${esc(s.ship)}${s.captain ? ' (' + esc(s.captain) + ')' : ''}</option>`).join('')}</select></label>
+    <label class="field"><span>To</span><select id="trto">${ships.map(s => `<option value="${esc(s.id)}">The ${esc(s.ship)}${s.captain ? ' (' + esc(s.captain) + ')' : ''}</option>`).join('')}${stationList().map(x => `<option value="${esc(x.id)}">🛰 Live aboard ${esc(x.name)}</option>`).join('')}</select></label>
     <p class="muted" style="font-size:.88rem">Once the other ship welcomes them, they’re gone from this game for good (their DNA stays in our vault). Until then you can call them back from Space → Comms.</p>
     <p id="trmsg" role="status" class="muted" style="font-size:.88rem"></p>
     <div class="row"><button class="btn primary" id="trgo">🚀 Send them</button><button class="btn" id="trno">Keep them here</button></div>`, sh => {
     sh.querySelector('#trno').onclick = () => closeSheet();
     sh.querySelector('#trgo').onclick = async () => { const b = sh.querySelector('#trgo'), msg = sh.querySelector('#trmsg'); b.disabled = true; msg.textContent = 'Sending…';
-      const e = await fleetSendCrew(pid, sh.querySelector('#trto').value); if (e) { msg.textContent = e; b.disabled = false; AUDIO.play('error'); return; }
+      const dest = sh.querySelector('#trto').value, stn = stationList().find(x => x.id === dest); const e = stn ? await fleetSendCrewStation(pid, stn) : await fleetSendCrew(pid, dest); if (e) { msg.textContent = e; b.disabled = false; AUDIO.play('error'); return; }
       AUDIO.play('confirm'); closeSheet(); toast(grp.length > 1 ? 'They’re on their way.' : HOME.fullName(p) + ' is on the way.'); renderAll(); };
   });
 }
@@ -2903,6 +2914,7 @@ function renderVisit() {
 }
 /* ---------- space stations (v0.72): found one, take the helm (the whole interface swaps to it), keep it running ---------- */
 const STA = { X: null, id: null, mode: null, savedAt: 0, keep: {} };   // keep: id → { X, local, savedAt } stations running in the background
+UI.STA = STA;
 const STN = () => (D.fleet && D.fleet.station) || null;
 const atHelm = () => STA.mode === 'helm' && window.SIM !== HOME;
 function stationList() {
@@ -2985,7 +2997,7 @@ async function stationKeepers(F) {   // after a check-in: keep a fleet station n
         const X = await newEngine(); X.load(JSON.parse(r.data)); catchUpStation(X, r.at); STA.keep[x.id] = { X, local: false, savedAt: Date.now() }; } catch (e) { console.warn('keep station:', e); } }
     else if (mine && !mine.local && x.keeper === me) { try { await FLEET.call(fleetCfg(), { act: 'stkeep', ship: shipCard(), id: x.id }); } catch (e) {} } }
   for (const m of F.stMailIn || []) { const E = (atHelm() && STA.id === m.to) ? STA.X : STA.keep[m.to] && STA.keep[m.to].X; if (!E) continue;
-    try { const r = await FLEET.call(fleetCfg(), { act: 'claim', ship: shipCard(), mid: m.id, accept: true }); if (r.ok) { const pl = JSON.parse(r.payload || m.payload); E.stationDonate(pl.gift, 'the ' + HOME.bareShip(m.fromName)); } } catch (e) {} }
+    try { const r = await FLEET.call(fleetCfg(), { act: 'claim', ship: shipCard(), mid: m.id, accept: true }); if (r.ok) { const mm = Object.assign({}, m, { payload: r.payload || m.payload }); if (m.kind === 'crew') { E.fleetAccept(mm, m.fromName); E.stationNote('welcomed new residents from the ' + HOME.bareShip(m.fromName), 'the station'); } else { const pl = JSON.parse(mm.payload); E.stationDonate(pl.gift, 'the ' + HOME.bareShip(m.fromName)); } } } catch (e) {} }
   F.stMailIn = [];
 }
 async function donateToStation(st, g) {
@@ -3006,7 +3018,7 @@ function stationsCard() {
   const where = id => { const q = (H.map.systems || []).find(s => s.id === id); return q ? q.name + (q.br ? ' (the ' + (q.brName || 'friend') + '’s galaxy)' : '') : 'somewhere far away'; };
   return `<section class="card" style="border-color:#c98a2e"><h3 style="margin:0 0 4px">🛰 Space stations</h3>
     ${L.length ? `<ul class="plain">${L.map(x => `<li style="display:block;padding:6px 0;border-bottom:1px solid #ffffff14"><strong>${esc(x.name)}</strong> <span class="muted" style="font-size:.85rem">· at ${esc(where(x.sys))}${x.local ? ' · ours alone' : ''} · ${x.helm ? (x.helm === (H.fh && H.fh.id) || x.helm === 'me' ? 'you have the helm' : 'the ' + esc(shipName(x.helm)) + ' has the helm') : x.keeper ? 'running' : 'waiting for someone to come aboard'}</span>
-      <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${atHelm() && STA.id === x.id ? `<button class="btn small primary" data-stleave>⬅ Back to my ship</button>` : `<button class="btn small primary" data-sthelm="${esc(x.id)}"${x.helm && x.helm !== (H.fh && H.fh.id) && x.helm !== 'me' ? ' aria-disabled="true"' : ''}>🛰 Take the helm</button>`}<button class="btn small" data-stview="${esc(x.id)}">👁 View</button><button class="btn small" data-stgive="${esc(x.id)}">🎁 Donate…</button></div></li>`).join('')}</ul>` : '<p class="muted" style="margin:0 0 6px">No stations yet.</p>'}
+      <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${atHelm() && STA.id === x.id ? `<button class="btn small primary" data-stleave>⬅ Back to my ship</button>` : `<button class="btn small primary" data-sthelm="${esc(x.id)}"${x.helm && x.helm !== (H.fh && H.fh.id) && x.helm !== 'me' ? ' aria-disabled="true"' : ''}>🛰 Take the helm</button>`}<button class="btn small" data-stview="${esc(x.id)}">👁 View</button><button class="btn small" data-stgive="${esc(x.id)}">🎁 Donate…</button>${!atHelm() && here && x.sys === here && !(H.fh && H.fh.dock) ? `<button class="btn small primary" data-stdock="${esc(x.id)}">🔗 Dock</button>` : ''}${H.fh && H.fh.dock && H.fh.dock.fid === x.id ? '<span class="ok" style="font-size:.85rem">🔗 docked</span>' : ''}</div></li>`).join('')}</ul>` : '<p class="muted" style="margin:0 0 6px">No stations yet.</p>'}
     ${atHelm() ? '' : `<details style="margin-top:6px"><summary>Found a station here${here ? ' at ' + esc(where(here)) : ''}</summary>
       <p style="font-size:.88rem">A round station, ${K.decks.length} decks, ${K.size} squares across, with ${K.ports} docking ports. It costs ${esc(Object.entries(K.cost).map(([a, b]) => b + ' ' + a).join(' and '))} from our stores, and opens with ${Object.values(K.package)[0]} of each basic supply in its own stores. ${fleetLive() ? 'The whole fleet can use it.' : 'It’s yours alone (join a fleet to share stations).'}</p>
       <label class="field"><span>Station name</span><input id="stname" maxlength="40" autocomplete="off" value="${esc(UI.stName || '')}"></label>
@@ -3018,6 +3030,9 @@ function wireStations(m) {
     const e = await foundStation(m.querySelector('#stname').value, false); if (e) { const mm = $('#stmsg'); if (mm) mm.textContent = e; fb.disabled = false; AUDIO.play('error'); } else UI.stName = ''; };
   m.querySelectorAll('[data-sthelm]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return toast('Someone else has the helm right now.'); takeHelm(b.dataset.sthelm); });
   m.querySelectorAll('[data-stleave]').forEach(b => b.onclick = () => leaveHelm());
+  m.querySelectorAll('[data-stdock]').forEach(b => b.onclick = async () => { const st = stationList().find(x => x.id === b.dataset.stdock); if (!st) return; b.disabled = true;
+    let rooms = []; try { const E = STA.keep[st.id] && STA.keep[st.id].X; rooms = E ? [...new Set(E.S.rooms.map(r => r.type))] : [...new Set(JSON.parse(await stationData(st)).rooms.map(r => r.type))]; } catch (e) {}
+    HOME.fleetState(); HOME.fleetDock({ fid: st.id, ship: st.name, rooms, station: true }); AUDIO.play('confirm'); toast('🔗 Docked at ' + st.name + '. Repairs run much faster here.'); renderAll(); });
   m.querySelectorAll('[data-stview]').forEach(b => b.onclick = () => { const st = stationList().find(x => x.id === b.dataset.stview); if (st) openStationVisit(st); });
   m.querySelectorAll('[data-stgive]').forEach(b => b.onclick = () => { const st = stationList().find(x => x.id === b.dataset.stgive); if (!st) return;
     openSheet(`<h2>Donate to ${esc(st.name)}</h2><label class="field"><span>Supply</span><select id="dgw">${D.fleet.gifts.res.map(r => `<option value="${r}">${esc(HOME.resLabel(r))} (we have ${Math.floor(HOME.S.res[r] || 0)})</option>`).join('')}</select></label><label class="field"><span>How many</span><input id="dgn" type="number" min="1" step="1" value="100"></label><p id="dgm" role="status" class="muted"></p><div class="row"><button class="btn primary" id="dgo">Donate</button><button class="btn" id="dgx">Cancel</button></div>`, sh => {

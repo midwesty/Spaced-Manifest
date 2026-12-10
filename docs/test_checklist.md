@@ -362,4 +362,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Comms → Found a station here: the interface swaps to the station (helm bar at the top); round decks; exterior ring spins.
 - [ ] Build at the station, ⬅ Back to my ship: your ship is as you left it (and kept running); 👁 View shows the station with your build.
 - [ ] Two players: one at the helm, the other sees "has the helm"; after handing back, the other can take it. Donations arrive in the station's stores.
+- [ ] (v0.73) At a station's system: 🔗 Dock; the docked card shows its rooms and morale; repairs run faster; 🚶 Go aboard walks the station.
+- [ ] Transfer someone "Live aboard" a station: they leave your ship; take the station's helm and they're on its crew list.
 

@@ -130,6 +130,12 @@
     "saveEveryMinutes": 3,
     "catchUpCapDays": 30,
     "maxSaveChars": 360000,
-    "history": 200
+    "history": 200,
+    "dockRepair": {
+      "_about": "v0.73: any ship docked at a station repairs much faster",
+      "mul": 3,
+      "flat": 12
+    },
+    "dockMood": 2
   }
 }
