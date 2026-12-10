@@ -86,7 +86,7 @@ async function mockFriend(S0, D0) {
     posts: [{ kind: 'news', text: 'Greetings from the Lark. Our hydroponics finally work.' }],
     gale: JSON.stringify({ issue: 40, day: 39, awake: 18, morale: 64, food: 210, headline: 'Lark crew finish their first greenhouse', sections: [{ title: 'Ship news', items: [{ kind: 'good', text: 'The greenhouse is producing.' }, { kind: 'info', text: 'Two sleepers woke this week.' }] }], editorial: 'A good week. Keep the lights on, Lark.' }) }, base));
   try {   // the Lark's ship plans, built in a sandbox engine of its own
-    const X = await sandbox(); X.setData(D0); X.newGame(424242); X.createCaptain({ name: { first: 'Ines', last: 'Ruiz' } }); X.renameShip('The Wandering Lark');
+    const X = await sandbox(); X.setData(D0); X.newGame(424242); X.createCaptain({ first: 'Ines', last: 'Ruiz', stats: { might: 3, agility: 3, wit: 4, grit: 3, tech: 3, presence: 4 } }); X.renameShip('The Wandering Lark');
     for (let i = 0; i < 5; i++) { const s = X.S.suggestion; if (s) X.wake(s.id); X.S.res.air = 9999; X.advance(X.DAY / 2); }
     h(Object.assign({ act: 'sync', snap: JSON.stringify(X.shipSnapshot()) }, base));
   } catch (e) { console.warn('pretend ship plans:', e); }

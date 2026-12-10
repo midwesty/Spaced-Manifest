@@ -2513,9 +2513,13 @@ async function fleetSync() {
   if (!fleetLive()) return; if (FST.busy) { FST.again = true; return; } FST.busy = true; FST.again = false;
   const F = S.fh, ps = S.papers || [], last = ps[ps.length - 1], posts = F.outbox.slice(0, 6);
   const hz = (S.hazLog || []).filter(h => h.uid > F.hazSent).slice(-3);
-  const auto = hz.map(h => { const K = SIM.evKind(h.kind) || { icon: '', label: h.kind }; return { kind: 'event', text: (K.icon ? K.icon + ' ' : '') + K.label + ((h.lines || [])[0] ? ': ' + h.lines[0] : '') }; });
+  const auto = hz.map(h => { const K = SIM.evKind(h.kind) || { icon: '', label: h.kind }; return { kind: 'event:' + h.uid, text: (K.icon ? K.icon + ' ' : '') + K.label + ((h.lines || [])[0] ? ': ' + h.lines[0] : '') }; });
   const galeNew = last && last.issue !== F.galeSent ? last : null;
-  const body = { act: 'sync', ship: shipCard(), info: SIM.fleetInfo(), posts: posts.concat(auto).slice(0, 10), since: F.cursor, galeSince: F.galeAt, watch: Object.keys(F.out) };
+  const hereNow = S.map.trip ? null : S.map.here; if (F.hereId !== hereNow) { F.hereId = hereNow; F.hereSince = Date.now(); }
+  const info = SIM.fleetInfo(); if (info.loc) info.loc.since = hereNow ? F.hereSince : null;
+  const eo = SIM.fleetEvOut(); if (eo && !(F.evOut || []).some(x => x.uid === eo.uid)) F.evOut = (F.evOut || []).concat([Object.assign(eo, { rt: Date.now() })]).slice(-5);
+  info.ev = F.evOut || []; info.hz = SIM.fleetHzLog();
+  const body = { act: 'sync', ship: shipCard(), info, posts: posts.concat(auto).slice(0, 10), since: F.cursor, galeSince: F.galeAt, watch: Object.keys(F.out) };
   if (galeNew) body.gale = JSON.stringify(Object.assign({}, galeNew, { ship: S.shipName }));
   let snapK = null; try { snapK = SIM.snapKey(); if (snapK !== F.snapKey || Date.now() - (FST.snapAt || 0) > 300000) { const sn = JSON.stringify(SIM.shipSnapshot()); if (sn.length <= 135000) body.snap = sn; } } catch (e) { console.warn('ship plans:', e); }
   try {
@@ -2528,7 +2532,7 @@ async function fleetSync() {
     F.hubV = r.v || 1; F.shipsAt = r.ships || F.shipsAt || {}; if (body.snap) { F.snapKey = snapK; FST.snapAt = Date.now(); }
     F.outbox.splice(0, posts.length); if (hz.length) F.hazSent = hz[hz.length - 1].uid; if (galeNew) F.galeSent = galeNew.issue;
     F.members = Array.isArray(r.members) ? r.members.map(m => Object.assign(m, { ship: SIM.bareShip(m.ship) })) : F.members;
-    const portals = SIM.fleetApply(); if (portals) { toast('🌀 A portal opened in orbit of ' + D.cluster.home.name + '. Star map → pick a friend’s galaxy.', 7000); announce('A portal opened to a friend’s galaxy.'); }
+    const portals = SIM.fleetApply(); fleetRoller(F); if (portals) { toast('🌀 A portal opened in orbit of ' + D.cluster.home.name + '. Star map → pick a friend’s galaxy.', 7000); announce('A portal opened to a friend’s galaxy.'); }
     const add = (r.feed || []).filter(x => x && x.n > F.cursor); F.feed = F.feed.concat(add).slice(-(D.fleet.feedKeep || 150)); F.cursor = Math.max(F.cursor, r.cursor || 0);
     for (const g of r.gales || []) { try { const x = JSON.parse(g.paper); if (x && typeof x === 'object') F.gales[g.id] = Object.assign(x, { at: g.at }); } catch (e) {} F.galeAt = Math.max(F.galeAt, g.at || 0); }
     const had = new Set(F.inbox.map(x => x.id));
@@ -2540,6 +2544,30 @@ async function fleetSync() {
     fleetRefresh(fresh.length || portals ? 'mail' : add.length || Object.keys(r.watch || {}).some(k => r.watch[k] !== 'sent') || (r.gales || []).length);
   } catch (e) { FST.err = e.message || String(e); FST.fails++; fleetRefresh(false); }
   finally { FST.busy = false; FST.last = Date.now(); const base = (S.fh && S.fh.poll) || D.fleet.poll.default; FST.next = Date.now() + Math.min(D.fleet.poll.maxBackoff, base * Math.pow(2, Math.min(FST.fails, 4))) * 1000; if (FST.again && !FST.fails) FST.next = 0; }
+}
+function fleetRoller(F) {   // v0.69: one ship per system rolls the events; the one that's been there longest
+  const here = F.hereId; F.roller = null; if (!here) { SIM.fleetEvFollow(null); return; }
+  const now = Date.now(), cand = [{ id: F.id, since: F.hereSince || now }];
+  for (const m of F.members || []) { if (m.id === F.id || m.status !== 'active' || now - (m.seen || 0) > 180000) continue; const L = (m.info || {}).loc;
+    if (!L || L.to || !L.since || SIM.lidOf(String(L.s)) !== here) continue; cand.push({ id: m.id, since: +L.since, m }); }
+  cand.sort((a, b) => a.since - b.since || (a.id < b.id ? -1 : 1)); const top = cand[0];
+  if (top.id === F.id) { SIM.fleetEvFollow(null); if (cand.length > 1) F.roller = F.id; return; }
+  SIM.fleetEvFollow({ fid: top.id, sys: here }); F.roller = top.id;
+  for (const e of (top.m.info.ev || [])) {
+    if (!e || SIM.lidOf(String(e.sys)) !== here || !(e.rt > now - 600000) || e.rt < (F.hereSince || 0) - 60000) continue;
+    if (SIM.fleetEventIn(Object.assign({ from: top.id }, e), top.m.ship)) { toast('📡 Incoming, shared with the ' + SIM.bareShip(top.m.ship) + ': we’re in the same system.', 6000); AUDIO.play('klaxon'); }
+  }
+}
+async function fleetReplay(fid, uid) {
+  const m = (S.fh.members || []).find(x => x.id === fid), e = m && ((m.info || {}).hz || []).find(x => String(x.uid) === String(uid)); if (!e) return toast('That replay isn’t available any more.');
+  await openShipVisit(fid); const v = UI.visit; if (!v || v.fid !== fid) return;
+  const K = SIM.evKind(e.kind) || { label: e.kind, icon: '' }, calmNow = UI.settings.calm || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const host = $('#visit'), cap = document.createElement('div'); cap.id = 'vcap'; cap.className = 'card'; cap.setAttribute('role', 'status'); cap.setAttribute('aria-live', 'polite'); cap.style.margin = '8px 0';
+  cap.innerHTML = `<strong>▶ Replay: ${esc((K.icon ? K.icon + ' ' : '') + K.label)}</strong><ul class="plain" id="vcapl" style="margin:4px 0 0"></ul>`;
+  const anchor = host.querySelector('#vhost'); anchor.parentNode.insertBefore(cap, anchor.nextSibling);
+  if (!calmNow && UI.vhull && UI.vhull.playEvent) { try { UI.vhull.playEvent(Object.assign({ kind: e.kind }, e.fx || {})); } catch (err) { console.warn('replay:', err); } }
+  AUDIO.play(['meteor_shower', 'raiders', 'attack_witnessed', 'solar_flare', 'ion_cloud'].includes(e.kind) ? 'klaxon' : 'confirm');
+  const ul = cap.querySelector('#vcapl'); (e.lines || []).forEach((t, i) => setTimeout(() => { if (ul.isConnected) { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } }, calmNow ? 0 : 900 + i * 1400));
 }
 function fleetWatch() { if (fleetLive() && !FST.busy && Date.now() >= FST.next && !document.hidden) fleetSync(); else if (fleetLive()) { const st = $('#flstat'); if (st) st.textContent = fleetStatusText(); } }
 function fleetStatusText() { return FST.busy ? 'Checking in…' : FST.err ? 'Can’t reach the hub: ' + FST.err + ' Trying again soon.' : FST.ok ? 'Last check ' + agoText(FST.ok) + '.' : 'Not checked yet.'; }
@@ -2612,7 +2640,7 @@ function viewComms(m) {
    ${(F.hubV || 3) < 3 ? `<section class="card" style="border-color:#e0a03a"><p style="margin:0">▲ The fleet’s hub script is an older version, so the newest fleet features (friends’ galaxies, colonies, ship viewing) can’t all come through. The host should paste the new Code.gs into Apps Script, then Deploy → Manage deployments → Edit → New version.</p></section>` : ''}
    ${SIM.fleetOn() ? '' : `<section class="card" style="border-color:#e0a03a"><p style="margin:0 0 6px">The Fleet Hub is switched off, so the game isn’t checking in.</p><button class="btn small" id="flon">Switch it back on</button></section>`}
    <section class="card"><h3 id="flhead" tabindex="-1" style="margin:0 0 4px">📡 Fleet Hub</h3><p style="margin:0;font-size:.9rem">Linked · ${ships.length + 1} ship${ships.length ? 's' : ''} in the fleet</p><p id="flstat" class="muted" style="margin:2px 0 6px;font-size:.85rem">${esc(fleetStatusText())}</p>
-    <div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn small" id="flnow">↻ Check now</button><label class="row" style="gap:6px;font-size:.85rem">Check every <select id="flpoll">${G.poll.choices.map(v => `<option value="${v}"${poll === v ? ' selected' : ''}>${v < 60 ? v + ' seconds' : v / 60 + ' minute' + (v > 60 ? 's' : '')}</option>`).join('')}</select></label><button class="btn small danger" id="flleave">Leave the fleet</button></div></section>
+    <div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn small" id="flnow">↻ Check now</button><label class="row" style="gap:6px;font-size:.85rem">Check every <select id="flpoll">${G.poll.choices.map(v => `<option value="${v}"${poll === v ? ' selected' : ''}>${v < 60 ? v + ' seconds' : v / 60 + ' minute' + (v > 60 ? 's' : '')}</option>`).join('')}</select></label><button class="btn small danger" id="flleave">Leave the fleet</button></div>${F.roller ? `<p class="muted" style="margin:6px 0 0;font-size:.85rem">📡 Other ships are in this system with us. ${F.roller === F.id ? 'We’ve been here longest, so our sensors call the events for everyone here.' : 'The ' + esc(shipName(F.roller)) + ' has been here longest, so its sensors call the events for all of us.'}</p>` : ''}${S.hazard || ((S.hazLog || []).slice(-1)[0] || { t: -1e9 }).t > S.t - 1440 ? `<button class="btn small" id="fldistress" style="margin-top:6px">🆘 Call the fleet for help</button>` : ''}</section>
    ${F.inbox.length ? `<section class="card" style="border-color:#e0a03a"><h3 style="margin:0 0 4px">Deliveries (${F.inbox.length})</h3><ul class="plain">${F.inbox.map(mailRow).join('')}</ul></section>` : ''}
    <section class="card"><h3 style="margin:0 0 4px">Ships</h3>${ships.length ? `<ul class="plain">${ships.map(shipRow).join('')}</ul>` : '<p class="muted" style="margin:0">No other ships yet. Send your friends the hub link and password.</p>'}
     <p class="muted" style="font-size:.82rem;margin:6px 0 0">To send crew, open their file and choose 🚀 Transfer to another ship. Their family and pet go with them.</p></section>
@@ -2620,8 +2648,12 @@ function viewComms(m) {
    <section class="card"><h3 style="margin:0 0 4px">Fleet chatter</h3>
     <div class="row" style="gap:6px;flex-wrap:nowrap"><label class="sr-only" for="flmsgin">Message the fleet</label><input id="flmsgin" maxlength="${G.messageMax}" placeholder="Message the fleet…" style="flex:1;min-width:0" value="${esc(UI.flDraft || '')}"><button class="btn small" id="flpost">Send</button></div>
     ${F.outbox.length ? `<p class="muted" style="font-size:.82rem;margin:4px 0 0">${F.outbox.length} message${F.outbox.length > 1 ? 's' : ''} waiting for the next check-in.</p>` : ''}
-    ${feed.length ? `<ul class="log" style="margin-top:6px">${feed.map(f => `<li class="${f.kind === 'event' ? 'alert' : f.kind === 'mail' ? 'good' : 'info'}"><span class="muted" style="font-size:.8rem">${esc(agoText(f.at))} · ${esc(f.fromName)}</span><br>${esc(f.text)}</li>`).join('')}</ul>` : '<p class="muted" style="margin:6px 0 0">Quiet so far.</p>'}</section>`;
+    ${feed.length ? `<ul class="log" style="margin-top:6px">${feed.map(f => { const ev = /^event/.test(f.kind || ''), uid = ev ? String(f.kind).split(':')[1] : null, mem = (F.members || []).find(x => x.id === f.from && x.id !== F.id), canReplay = uid && mem && ((mem.info || {}).hz || []).some(x => String(x.uid) === uid) && (F.shipsAt || {})[mem.id];
+      return `<li class="${ev || f.kind === 'distress' ? 'alert' : f.kind === 'mail' ? 'good' : 'info'}"><span class="muted" style="font-size:.8rem">${esc(agoText(f.at))} · ${esc(f.fromName)}</span><br>${esc(f.text)}${canReplay ? ` <button class="btn small" data-flreplay="${esc(f.from)}|${esc(uid)}">▶ Replay</button>` : ''}${f.kind === 'distress' && mem ? ` <button class="btn small primary" data-flsend="${esc(f.from)}">🎁 Send help</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="muted" style="margin:6px 0 0">Quiet so far.</p>'}</section>`;
   const fon = $('#flon'); if (fon) fon.onclick = () => { S.cfg.switches.fleet = true; FST.next = 0; renderMain(); };
+  const dz = $('#fldistress'); if (dz) dz.onclick = () => { const h = S.hazard || (S.hazLog || []).slice(-1)[0], K = h && SIM.evKind(h.kind); const need = ['food', 'water', 'medicine', 'parts', 'fuel'].filter(k => (S.res[k] || 0) < 60).map(k => SIM.resLabel(k).toLowerCase());
+    F.outbox.push({ kind: 'distress', text: '🆘 The ' + SIM.bareShip(S.shipName) + ' calls for help' + (K ? ': ' + K.label.toLowerCase() : '') + (need.length ? '. Running low on ' + need.join(', ') + '.' : '.') }); FST.next = 0; fleetSync(); AUDIO.play('confirm'); toast('Distress call sent to the fleet.'); renderMain(); };
+  m.querySelectorAll('[data-flreplay]').forEach(b => b.onclick = () => { const [fid, uid] = b.dataset.flreplay.split('|'); fleetReplay(fid, uid); });
   $('#flnow').onclick = () => { FST.next = 0; fleetSync(); const st = $('#flstat'); if (st) st.textContent = 'Checking in…'; };
   $('#flpoll').onchange = e => { F.poll = +e.target.value; FST.next = Date.now() + F.poll * 1000; toast('Checking in every ' + e.target.selectedOptions[0].textContent + '.'); };
   $('#flleave').onclick = () => openSheet(`<h2>Leave the fleet?</h2><p>The other ships fade from your screens. Anything still on the way comes back to you. Crew and gifts you already accepted stay yours.</p><p class="muted" style="font-size:.88rem">You can join this fleet or another one later.</p><div class="row"><button class="btn danger" id="flbye">Leave the fleet</button><button class="btn" id="flstay">Stay</button></div>`, sh => {

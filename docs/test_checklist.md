@@ -347,4 +347,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] (v0.68) Comms → 👁 View their ship opens the friend's real ship: exterior, decks, crew list; 🚶 walk works; Back to my ship returns you with nothing changed.
 - [ ] Fly to the system a friend is in: their ship orbits with them in the system view.
 - [ ] A friend who hasn't opened v0.68 yet shows "Their ship plans arrive the next time they open the game".
+- [ ] (v0.69) Two players parked in the same system: only one gets random events, and the other gets the same ones a moment later; Comms names who calls the events.
+- [ ] ▶ Replay on a friend's event in chatter plays it on their ship.
+- [ ] 🆘 Call the fleet for help shows in their chatter with 🎁 Send help.
 

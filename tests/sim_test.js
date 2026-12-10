@@ -1784,5 +1784,20 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const fp = X.fingerprint(), V = freshSim(); V.setData(Object.assign(data(), { fleet: load('fleet.json') })); V.load(JSON.parse(sn));
   ok(V.S.rooms.length === X.S.rooms.length && V.S.decks.length === X.S.decks.length && V.working().length === X.working().length && X.fingerprint() === fp, 'the plans load into a separate engine without touching ours');
 }
+// ---- 69. v0.69: shared events: one ship in a system rolls, everyone there gets the same event ----
+{
+  const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(501); X.createCaptain({ name: { first: 'E', last: 'V' } });
+  X.S.cfg.switches.fleet = true; Object.assign(X.fleetState(), { id: 'shipXXXX', joined: true }); X.S.flags.firstMeteor = true; X.S.flags.firstRaid = true; X.S.hazNext = 0;
+  X.fleetEvFollow({ fid: 'shipYYYY', sys: X.S.map.here });
+  let own = 0; for (let d = 0; d < 40; d++) { X.advance(X.DAY); if (X.S.hazard) { own++; X.S.hazard = null; } }
+  ok(own === 0, 'while another ship rolls our system, we don’t roll our own');
+  ok(X.fleetEventIn({ from: 'shipYYYY', uid: 7, kind: 'solar_flare', lead: 3 }, 'The Lark') && X.S.hazard && X.S.hazard.kind === 'solar_flare' && X.S.hazard.fleet === 'Lark', 'their flare reaches us too');
+  ok(!X.fleetEventIn({ from: 'shipYYYY', uid: 7, kind: 'solar_flare', lead: 3 }, 'Lark') && X.fleetEvOut() === null, 'only once, and we never pass on an event we were given');
+  X.advance(X.DAY); ok(!X.S.hazard && X.S.hazLog.some(e => e.kind === 'solar_flare'), 'it plays out in our game');
+  ok(!X.fleetEventIn({ from: 'shipYYYY', uid: 8, kind: 'ion_cloud', lead: 3 }, 'Lark'), 'trip-only events aren’t shared to a ship in orbit');
+  X.fleetEvFollow(null); let mine = 0; for (let d = 0; d < 60 && !mine; d++) { X.advance(X.DAY); if (X.S.hazard) mine++; }
+  ok(mine > 0 && X.fleetEvOut() && X.fleetEvOut().kind === X.S.hazard.kind, 'alone again, we roll our own and offer it to the fleet');
+  ok(X.fleetHzLog().length > 0 && X.fleetHzLog().every(e => e.uid != null && Array.isArray(e.lines)), 'recent events are kept short for replays');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

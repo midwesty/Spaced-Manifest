@@ -16,6 +16,12 @@
 
 
 
+## v0.69.0 — shared events, replays and distress calls (Dec 10, 2026)
+- **One roller per system:** when fleet ships share a system (online in the last 3 minutes), the one that's been there longest rolls that system's events and everyone there gets the same flare, raid or shower. Each ship still takes the hit its own way (its shields, its picks). Three ships never means three times the events. If the roller leaves or goes quiet, the next-longest takes over at the next check-in. Alone, you roll your own, anywhere.
+- Comms says who's calling the events when you're sharing a system.
+- **Replays:** a friend's event in Fleet chatter has ▶ Replay: it opens their ship and plays the event on its hull with the lines as captions (no animation with reduced motion).
+- **Distress calls:** 🆘 Call the fleet for help (during or just after an event) posts what hit you and what you're low on; friends get 🎁 Send help on it.
+
 ## v0.68.0 — see each other's ships (Dec 10, 2026)
 - **Ships in space:** friends' ships orbit the planet they're at (or the star) in the system view, with their name, as of their last check-in.
 - **View their ship, look only:** Space → Comms (or the ship's line in a system) → 👁 View their ship. Their real build: exterior, every deck, their crew up and about, and 🚶 walk around (step, turn, tap the floor). It loads into a separate, frozen copy of the engine, so nothing changes in either game. Works from anywhere, even when they're offline.

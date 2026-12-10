@@ -621,6 +621,24 @@ def steps(pg, name):
     pg.evaluate(f"SIM.teleport('{code}_sys3')"); pg.click('[data-msub="map"]'); pg.wait_for_timeout(300)
     if pg.locator('[data-mapmode="system"]').count(): pg.click('[data-mapmode="system"]'); pg.wait_for_timeout(1200)
     pg.screenshot(path=f'{SHOTS}/{name}_15c_system_friend.png'); pg.evaluate("SIM.teleport('landfall')")
+    # v0.69: the Lark parks at Landfall with us and its sensors see a flare; and a replay of its last event
+    pg.evaluate("""() => { const h = FLEET._mock.hub, F = { id: 'mockLark01', name: 'Wandering Lark', captain: 'Captain Ines Ruiz' }, now = Date.now();
+      SIM.S.hazard = null; SIM.S.cfg.switches.events = true;
+      h({ pass: 'test', ship: F, act: 'sync', info: { day: 41, awake: 18, asleep: 260, morale: 64, seed: 424242, loc: { s: 'landfall', p: null, to: null, k: 0, since: now - 9e6 },
+        ev: [{ uid: 9001, kind: 'solar_flare', sys: 'landfall', lead: 3, rt: now }], hz: [{ uid: 55, kind: 'meteor_shower', fx: null, lines: ['Rocks rattle off the Lark.', 'Two rooms dented, nobody hurt.'] }] },
+        posts: [{ kind: 'event:55', text: '☄️ Meteor shower: rocks rattle off the Lark.' }] }); }""")
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(200); pg.click('#flnow'); pg.wait_for_timeout(1500)
+    if pg.evaluate('SIM.S.hazard && SIM.S.hazard.fleet') != 'Wandering Lark': errors.append(f'{name}: the Lark’s flare was not shared with us: ' + str(pg.evaluate('SIM.S.hazard && SIM.S.hazard.kind')))
+    if 'longest' not in pg.inner_text('#main'): errors.append(f'{name}: Comms does not say who calls the events here')
+    if pg.locator('#fldistress').count():
+        pg.click('#fldistress'); pg.wait_for_timeout(1200)
+        if 'calls for help' not in pg.inner_text('#main'): errors.append(f'{name}: the distress call did not post')
+    if pg.locator('[data-flreplay]').count():
+        pg.locator('[data-flreplay]').first.click(); pg.wait_for_selector('#vcap', timeout=15000); pg.wait_for_timeout(3500)
+        if 'Two rooms dented' not in pg.inner_text('#vcap'): errors.append(f'{name}: the replay lines did not show')
+        pg.screenshot(path=f'{SHOTS}/{name}_16_replay.png'); pg.click('#vclose'); pg.wait_for_timeout(200)
+    else: errors.append(f'{name}: no Replay button on the Lark’s event')
+    pg.evaluate('SIM.S.hazard = null')
 
 
 def deck(p, name, vp, mobile):
