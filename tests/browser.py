@@ -724,6 +724,16 @@ def steps(pg, name):
         pg.locator('[data-stdock]').first.click(); pg.wait_for_timeout(1500)
         if not pg.evaluate('!!(SIM.S.fh.dock && SIM.S.fh.dock.station)'): errors.append(f'{name}: docking at the station failed')
         if 'Docked with' not in pg.inner_text('#main') and 'docked' not in pg.inner_text('#main'): errors.append(f'{name}: no docked card for the station')
+        # v0.83: the station on the map, and outside our ship
+        pg.click('[data-msub="map"]'); pg.wait_for_timeout(1500)
+        if pg.locator('#flstations [data-stopen]').count() < 1: errors.append(f'{name}: no Fleet stations list on the map')
+        else:
+            pg.screenshot(path=f'{SHOTS}/{name}_27_station_map.png'); pg.locator('#flstations [data-stopen]').first.click(); pg.wait_for_timeout(400)
+            if pg.locator('.sheet [data-stview]').count() < 1: errors.append(f'{name}: tapping a station on the map did not open its panel')
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+        pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
+        if pg.locator('[data-ext]').count(): pg.locator('[data-ext]').first.click(); pg.wait_for_timeout(3000); pg.screenshot(path=f'{SHOTS}/{name}_27b_docked_station_ext.png')
+        pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
         pid = pg.evaluate("(SIM.working().find(p => !p.isCaptain && p.state === 'active') || {}).id")
         if pid and pg.evaluate("Object.keys(UI_DEBUG.STA.keep).length") > 0:
             pg.evaluate(f"UI_DEBUG.openPerson('{pid}')"); pg.wait_for_selector('#pfleet'); pg.click('#pfleet'); pg.wait_for_selector('#trto')
@@ -743,6 +753,11 @@ def steps(pg, name):
         pg.locator('[data-stbank]').first.click(); pg.wait_for_selector('#bkin'); pg.select_option('#bkw', 'metals'); pg.fill('#bkn', '100'); pg.click('#bkin'); pg.wait_for_timeout(1200)
         if pg.evaluate('SIM.S.res.metals') > met - 100: errors.append(f'{name}: the deposit did not leave our stores')
         pg.locator('[data-sthelm]').first.click(); pg.wait_for_selector('#helmbar', timeout=15000); pg.wait_for_timeout(600)
+        pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
+        if pg.locator('[data-ext]').count():
+            pg.locator('[data-ext]').first.click(); pg.wait_for_timeout(3500)
+            if pg.locator('#dockedhere').count() < 1: errors.append(f'{name}: no Docked here list at the station helm')
+            pg.screenshot(path=f'{SHOTS}/{name}_27c_station_helm_ext.png')
         pg.click('[data-tab="crew"]'); pg.wait_for_timeout(400); pg.locator('[data-person]').first.click(); pg.wait_for_timeout(500)
         if pg.locator('.sheet').count() < 1: errors.append(f'{name}: the station captain’s panel did not open')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)

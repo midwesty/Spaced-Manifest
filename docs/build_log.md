@@ -16,6 +16,12 @@
 
 
 
+## v0.83.0 — stations on the map and outside (Dec 10, 2026)
+- System view: fleet stations circle the sun on their own ring (between planets, picked from the station's id), drawn as a small station model with a label; tap for the station's own panel.
+- Star map: station markers (hollow while moving, at the destination), a Fleet stations list (Show / Open), and stations listed in the system panel.
+- Exterior view while docked at a station: the station as it's really built, from its saved game, beside our ship.
+- At a station's helm, the exterior view shows docked ships at the ring (one per port, up to six) from each ship's shared copy (our own ship live), refreshed after each check-in; tap one to walk aboard; "Docked here" list for screen readers.
+
 ## v0.82.2 — rescue lost station transfers (Dec 10, 2026)
 - Comms checks each station's save for anyone we marked as transferred there; if they aren't in it, a red box lists them with Bring them back aboard (sleepers back to their pods, awake people on their feet). Our ship always kept their full records.
 - Transfers now remember the state each person left in and the station id.

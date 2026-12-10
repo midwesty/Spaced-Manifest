@@ -409,3 +409,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] If a station ever can't save, a warning stays on screen (helm bar and the Space stations card) instead of a quick toast, and nobody is taken in until it can save.
 - [ ] (v0.82.2) Space → Comms → Space stations: a red box lists anyone marked "Transferred" to a station who isn't in its save (your 10 and the clone). Bring them back aboard: sleepers return to their pods, the clone is back on their feet.
 - [ ] Then send them again; they should arrive and stay.
+- [ ] (v0.83) Space → Star map → System: a fleet station in this system circles the sun on its own dashed amber ring, with its name. Tap it: its panel opens (Take the helm, View, Dock, Fly here).
+- [ ] Star map: an amber diamond marks systems with a station (hollow and "arriving" if it's on the move there). The Fleet stations list has Show and Open. The system panel lists stations orbiting there.
+- [ ] Docked at a station: Ship → Exterior shows the real station beside your ship, joined by a tube.
+- [ ] At a station's helm: Ship → Exterior shows every docked ship (up to six) at the station's ring, as they're really built, and a "Docked here" list. Tap a docked ship to walk aboard it. Ships appear and leave as they dock and undock (after a check-in).

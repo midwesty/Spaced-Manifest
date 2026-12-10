@@ -347,7 +347,7 @@ function hullView(container, SIM, opts) {
   const scene = new T.Scene(); scene.background = new T.Color(0x0b1120); lights(scene); scene.add(stars(1200, 700));
   const cam = new T.PerspectiveCamera(40, 1.6, 0.1, 2000); scene.add(cam);
   const FXL = root.FX ? root.FX.layer(scene, { scale: 1 }) : null, BG = new T.Color(0x0b1120);   // v0.51: events play around the ship
-  let guest = null, link = null, ship = null, key = '', engines = [], blinkers = [], anims = [], hullMesh = null, ghostObj = null, levels = {}, PD = null, yaw = 0.7, pitch = 0.45, dist = 1, base = 40, drag = null, touched = 0, alive = true, raf = 0, lastW = 0;
+  let guest = null, link = null, guests = [], ship = null, key = '', engines = [], blinkers = [], anims = [], hullMesh = null, ghostObj = null, levels = {}, PD = null, yaw = 0.7, pitch = 0.45, dist = 1, base = 40, drag = null, touched = 0, alive = true, raf = 0, lastW = 0;
   const C = 1, DH = 1.4, SIDES = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
   function build(S, D) {
     PD = D;
@@ -588,6 +588,21 @@ function hullView(container, SIM, opts) {
         scene.add(link); base = Math.max(base, (b2.max.z - b2.min.z + b1.max.z - b1.min.z + gap) * 1.1);
       } catch (e) { console.warn('docked ship:', e); guest = null; }
     },
+    setGuests(list, D, MS) {   // v0.83: ships docked around a station, one per port, as they're really built
+      for (const g of guests) { scene.remove(g); g.traverse(q => { if (q.geometry) q.geometry.dispose(); }); } guests = [];
+      if (!list || !list.length) { key = ''; build(MS, D); return; }
+      try { key = ''; build(MS, D); const b1 = new T.Box3().setFromObject(ship), c = b1.getCenter(new T.Vector3()), R = Math.min(b1.max.x - b1.min.x, b1.max.z - b1.min.z) / 2 * 0.92;   // the ring, not the solar wings
+        list.slice(0, 6).forEach((o, i) => { const own = ship; ship = null; key = ''; build(o.S, D); const g = ship; ship = own; const a = ((o.port != null ? o.port : i) % 6) * Math.PI / 3;
+          g.rotation.y = -a + Math.PI / 2; g.updateMatrixWorld(true); const b2 = new T.Box3().setFromObject(g), half = ((b2.max.x - b2.min.x) * Math.abs(Math.cos(a)) + (b2.max.z - b2.min.z) * Math.abs(Math.sin(a))) / 2, gap = 1.6;   // its depth facing the station
+          const at = new T.Vector3(c.x + Math.cos(a) * (R + gap + half), c.y, c.z + Math.sin(a) * (R + gap + half)); g.position.add(at.sub(b2.getCenter(new T.Vector3()))); g.userData.guestId = o.id;
+          const tg = new T.Group(), tube = new T.Mesh(new T.CylinderGeometry(0.32, 0.32, gap + 0.6, 12), new T.MeshToonMaterial({ color: 0xd8c9a8 })); tube.rotation.z = Math.PI / 2; tube.position.set(R + gap / 2, 0, 0); tg.add(tube);
+          tg.position.copy(c); tg.rotation.y = -a; scene.add(tg); guests.push(tg);
+          scene.add(g); guests.push(g); });
+        key = 'guests'; base = Math.max(base, R * 2.6);
+      } catch (e) { console.warn('docked ships:', e); }
+    },
+    guestAt(cx, cy) { if (!guests.length) return null; const b = cv.getBoundingClientRect(), v = new T.Vector2((cx - b.left) / b.width * 2 - 1, -((cy - b.top) / b.height) * 2 + 1), rc = new T.Raycaster(); rc.setFromCamera(v, cam);
+      const h = rc.intersectObjects(guests, true); if (!h.length) return null; let o = h[0].object; while (o && !o.userData.guestId) o = o.parent; return o ? o.userData.guestId : null; },
     playEvent(spec) { if (FXL) FXL.play(spec); }, get fxBusy() { return !!(FXL && FXL.busy); },
     get lost() { return cv.dataset.lost === '1'; }, get camera() { return { yaw, pitch, dist, panX, panY }; }, turn(dir) { yaw += dir * 0.5; touched = performance.now(); }, zoom(f) { dist = Math.max(0.4, Math.min(2.2, dist * f)); }, home() { yaw = 0.7; pitch = 0.45; dist = 1; panX = 0; panY = 0; },
     dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); try { r.forceContextLoss(); } catch (_) {} cv.remove(); }
@@ -729,7 +744,7 @@ function systemView(container, SIM, opts) {
   function build(S, D) {
     buildCluster(S, D);
     sys = S.map.systems.find(x => x.id === S.map.here); const k = sys ? sys.id + sys.planets.map(p => p.scan).join('') : ''; if (k === key) return; key = k;
-    for (const o of [...scene.children]) if (o.userData.sys) scene.remove(o); worlds = {};
+    for (const o of [...scene.children]) if (o.userData.sys) scene.remove(o); worlds = {}; for (const id in sstations) { scene.remove(sstations[id]); scene.remove(sorbits[id]); delete sstations[id]; delete sorbits[id]; }
     if (!sys) return; const st = D.cluster.starTypes.find(t => t.id === sys.star), sc = new T.Color(st ? st.hex : '#ffd27a');
     star = add(scene, new T.SphereGeometry(3.2, 24, 16), glow(sc), [0, 0, 0], null, 0); star.userData.sys = true;
     const halo = add(scene, new T.SphereGeometry(4.4, 24, 16), new T.MeshBasicMaterial({ color: sc, transparent: true, opacity: 0.18 }), [0, 0, 0], null, 0); halo.userData.sys = true;
@@ -747,7 +762,7 @@ function systemView(container, SIM, opts) {
   }
   const ptrs = new Map(); let pinch = null, tapAt = null;
   const ray = new T.Raycaster(), v2 = new T.Vector2();
-  function pick(e) { const b = cv.getBoundingClientRect(); v2.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(v2, cam); if (mode() === 'cluster') { const hits = ray.intersectObjects(Object.values(clStars), false); if (hits.length && opts.onTapSys) opts.onTapSys(hits[0].object.userData.sys); return; } const hits = ray.intersectObjects(Object.values(worlds), false); if (hits.length && opts.onTap) opts.onTap(hits[0].object.userData.pid); }
+  function pick(e) { const b = cv.getBoundingClientRect(); v2.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(v2, cam); if (mode() === 'cluster') { const hits = ray.intersectObjects(Object.values(clStars), false); if (hits.length && opts.onTapSys) opts.onTapSys(hits[0].object.userData.sys); return; } const sh = ray.intersectObjects(Object.values(sstations).filter(o => o.visible), true); if (sh.length && opts.onTapStation) { let o = sh[0].object; while (o && !o.userData.stid) o = o.parent; if (o) return opts.onTapStation(o.userData.stid); } const hits = ray.intersectObjects(Object.values(worlds), false); if (hits.length && opts.onTap) opts.onTap(hits[0].object.userData.pid); }
   const pan = new T.Vector3();   // two fingers (or right-drag / shift-drag) slide the view around
   const panBy = (dx, dy) => { const k = dist / 260, s = Math.sin(yaw), c = Math.cos(yaw); pan.x -= (dx * c - dy * s) * k * (mode() === 'cluster' ? 2.6 : 1); pan.z -= (-dx * s - dy * c) * k * (mode() === 'cluster' ? 2.6 : 1); };
   cv.addEventListener('contextmenu', e => e.preventDefault());
@@ -765,6 +780,26 @@ function systemView(container, SIM, opts) {
     if (![dist, yaw, pitch, pan.x, pan.y, pan.z, focus.x, focus.y, focus.z].every(Number.isFinite)) { pan.set(0, 0, 0); focus.set(0, 0, 0); dist = 60; yaw = 0.6; pitch = 0.75; }
     try { frame1(); } catch (e) { if (!broke) { broke = e; console.error('star map:', e); if (opts.onBroke) opts.onBroke(e); } }
   }
+  const sstations = {}, sorbits = {};   // v0.83: fleet stations circle the sun on their own ring
+  function stationMini() { const g = new T.Group(), hull = toon(0xb9bcb4), trim = toon(0xc98a2e);
+    const rg = add(g, new T.TorusGeometry(1.7, 0.28, 8, 28), hull, [0, 0, 0], [Math.PI / 2, 0, 0], 1.06); rg.userData.spin = true;
+    add(g, new T.SphereGeometry(0.6, 14, 10), trim, [0, 0, 0], null, 1.08);
+    [0, 1, 2, 3].forEach(k => add(rg, new T.CylinderGeometry(0.07, 0.07, 1.7, 5), hull, [Math.cos(k * Math.PI / 2) * 0.85, Math.sin(k * Math.PI / 2) * 0.85, 0], [0, 0, k * Math.PI / 2 + Math.PI / 2], 0));
+    [-1, 1].forEach(sd => add(g, box(1.6, 0.05, 0.7), toon(0x2f4f8a), [sd * 3.0, 0, 0], null, 1.1));
+    add(g, new T.CylinderGeometry(0.08, 0.08, 4.4, 5), hull, [0, 0, 0], [0, 0, Math.PI / 2], 0);
+    g.scale.setScalar(0.9); return g; }
+  function stationsHere(t) {
+    const list = (opts.stations ? opts.stations() : []).filter(x => sys && x.sys === sys.id), seen = {}, n = sys ? sys.planets.length : 0;
+    list.forEach((x, i) => { seen[x.id] = true; let o = sstations[x.id];
+      let h = 7; for (const c of String(x.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+      const slot = n ? h % n : 0, R = n ? (slot < n - 1 ? (orbitR(slot) + orbitR(slot + 1)) / 2 : orbitR(n - 1) + 4) : 12;
+      if (!o) { o = stationMini(); o.userData.stid = x.id; const lb = labelPlane('🛰 ' + x.name, 8, 2); lb.position.set(0, 3.4, 0); o.add(lb); o.userData.lb = lb; scene.add(o); sstations[x.id] = o;
+        const pts = []; for (let a = 0; a <= 72; a++) pts.push(new T.Vector3(Math.cos(a / 72 * 6.283) * R, 0, Math.sin(a / 72 * 6.283) * R));
+        const ln = new T.LineLoop(new T.BufferGeometry().setFromPoints(pts), new T.LineDashedMaterial({ color: 0xc98a2e, dashSize: 1.2, gapSize: 1 })); ln.computeLineDistances(); scene.add(ln); sorbits[x.id] = ln; }
+      const a = (h % 628) / 100 + (calm() ? 0 : t * 0.012); o.position.set(Math.cos(a) * R, 0.4, Math.sin(a) * R); o.visible = true; sorbits[x.id].visible = true; o.userData.lb.lookAt(cam.position);
+      if (!calm()) o.children.forEach(c => { if (c.userData.spin) c.rotation.z += 0.004; }); });
+    for (const id in sstations) if (!seen[id]) { sstations[id].visible = false; sorbits[id].visible = false; }
+  }
   const fships = {};   // v0.68: ships of the fleet in this system, as of their last check-in
   function friendShips(t, mine) {
     const list = (opts.friends ? opts.friends() : []).filter(k => sys && k.sys === sys.id), seen = {};
@@ -779,7 +814,7 @@ function systemView(container, SIM, opts) {
   }
   function frame1() {
     const [w, h] = size(); if (w !== lastW) { lastW = w; cam.aspect = w / h; cam.updateProjectionMatrix(); }
-    if (mode() === 'cluster' || !sys) for (const id in fships) fships[id].visible = false;
+    if (mode() === 'cluster' || !sys) { for (const id in fships) fships[id].visible = false; for (const id in sstations) { sstations[id].visible = false; sorbits[id].visible = false; } }
     const S = opts.state(), t = (performance.now() - t0) / 1000; if (!S.map) { r.render(scene, cam); return; }
     const md = mode(), inCl = md === 'cluster'; clGroup.visible = inCl; for (const o of scene.children) if (o.userData.sys) o.visible = !inCl; if (ship) ship.visible = !inCl && !!sys;
     if (inCl) { const M = S.map, at = clGroup.userData.at, hs = M.systems.find(x => x.id === M.here), sel = M.systems.find(x => x.id === (opts.selected ? opts.selected() : M.here)) || hs;
@@ -798,7 +833,7 @@ function systemView(container, SIM, opts) {
     else if (at) { const a = calm() ? 0.8 : t * 0.6; sp = at.position.clone().add(new T.Vector3(Math.cos(a) * (at.userData.rad + 1.6), 0.6, Math.sin(a) * (at.userData.rad + 1.6))); ship.rotation.set(0, -a, 0); }
     else sp = new T.Vector3(orbitR(sys.planets.length) + 4, 0, 0);
     ship.position.copy(sp); ship.userData.eng.scale.setScalar(calm() ? 1 : 0.85 + 0.3 * Math.sin(t * 9));
-    friendShips(t, sp);
+    friendShips(t, sp); stationsHere(t);
     if (at && !M.hop) { ring.visible = true; ring.position.set(at.position.x, -at.userData.rad - 0.4, at.position.z); ring.scale.setScalar(at.userData.rad + 0.8); } else ring.visible = false;
     const fol = md === 'follow', goal = fol && (at || M.hop) ? ship.position.clone().add(pan) : pan.clone(); focus.lerp(goal, calm() ? 1 : fol ? 0.06 : 0.2);
     const R = fol ? Math.min(dist, 30) : dist;
