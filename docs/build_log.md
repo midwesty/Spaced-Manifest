@@ -16,6 +16,12 @@
 
 
 
+## v0.78.0 — guests walk each other's decks (Dec 10, 2026)
+- While docked, up to 3 of the other ship's (or station's) crew stroll your social rooms (galley, mess, commons, lounge, rec deck, docking bay; corridors if none), and up to 3 of yours stroll theirs when you go aboard.
+- Look only: nothing about them changes either game. Chosen fresh each game day; no captains or children.
+- Tapping a guest names them and their ship. Readable lists: "Visiting your ship" on the Comms docked card, "Your crew visiting" in the visit view.
+- Tests: browser checks both lists and the walkers on the deck.
+
 ## v0.77.0 — come and go while a station moves (Dec 10, 2026)
 - A moving station now tells the fleet where it's headed ("on the move to X") instead of vanishing from the map.
 - Ships docked when a station sets off ride along to the same place and stay docked; undocking mid-trip carries on with the same trip.

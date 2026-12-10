@@ -376,3 +376,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] A station that's moving shows "🔗 Dock and ride along": docking sets your course to its destination.
 - [ ] 🧭 Fly to the station from Comms: sets your course to where it is (or to where it's headed, if moving).
 - [ ] Undock mid-trip: your ship keeps flying to the same place on its own.
+- [ ] (v0.78) Dock with a friend: Comms lists who's "Visiting your ship"; on your deck, up to 3 of their crew stroll the galley, mess, commons or lounge. Tap one: it says who they are and which ship.
+- [ ] 🚶 Go aboard their ship: "Your crew visiting" lists up to 3 of yours, and they're walking its common rooms.
+- [ ] Same at a station. Visitors change each day; undocking sends them home.

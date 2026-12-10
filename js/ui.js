@@ -512,7 +512,8 @@ function viewShip(m) {
   if (use3d) {
     const host = $('#deckhost');
     if (UI.deck && UI.deck.lost) { UI.deck.dispose(); UI.deck = null; }
-    if (!UI.deck) UI.deck = DECKVIEW.create(host, { paused: () => UI.paused, overlay: () => B().overlay, onTap: deckTap, isPainting: () => B().mode === 'corridor', onPaint: (x, y) => { if (!UI.painting) { UI.painting = true; SIM.snapshot(B().erase ? 'erase corridor' : 'lay corridor'); } SIM.setCorridor(x, y, !B().erase, B().deck); UI.deck.update(S, D, SIM, null, B().deck); }, onPaintEnd: () => { UI.painting = false; renderAll(true); refreshPanel(); }, follow: () => UI.follow, onFollowDeck: d => { B().deck = d; renderMain(); }, onPerson: id => openPerson(id) });
+    if (window.SIM === HOME && HOME.S.fh && HOME.S.fh.dock) loadGuestSrc();
+    if (!UI.deck) UI.deck = DECKVIEW.create(host, { paused: () => UI.paused, overlay: () => B().overlay, onTap: deckTap, isPainting: () => B().mode === 'corridor', onPaint: (x, y) => { if (!UI.painting) { UI.painting = true; SIM.snapshot(B().erase ? 'erase corridor' : 'lay corridor'); } SIM.setCorridor(x, y, !B().erase, B().deck); UI.deck.update(S, D, SIM, null, B().deck); }, onPaintEnd: () => { UI.painting = false; renderAll(true); refreshPanel(); }, follow: () => UI.follow, onFollowDeck: d => { B().deck = d; renderMain(); }, onPerson: id => { if (!guestTap(id)) openPerson(id); }, guests: () => homeGuests() });
     else UI.deck.attach(host);
     host.insertBefore(UI.deck.canvas, host.firstChild);
     UI.deck.update(S, D, SIM, g && { cells: g.cells, bad: !!g.why }, b.deck);
@@ -2559,6 +2560,34 @@ function fleetDockCheck(F) {   // v0.70: stay docked while we're both still here
   const m = (F.members || []).find(x => x.id !== F.id && x.status === 'active' && ((x.info || {}).dock || {}).with === F.id);
   if (m && F.allowDock !== false && HOME.fleetCanDock(m) === '') { HOME.fleetDock({ fid: m.id, ship: m.ship, rooms: m.info.dock.rooms || [] }); toast('🔗 The ' + HOME.bareShip(m.ship) + ' docked with us.', 6000); announce('The ' + HOME.bareShip(m.ship) + ' docked with us.'); }
 }
+/* v0.78: guests. While docked, a few of the other ship's crew stroll our social rooms, and a few of ours stroll theirs.
+   Look only: nothing about them changes either game. Chosen fresh each day. */
+function pickGuests(X, ship, day) {
+  if (!X || !X.S) return [];
+  const up = X.working().concat(X.awake()).filter((p, i, a) => a.indexOf(p) === i && !p.isCaptain && (!X.ageOf || X.ageOf(p) >= 16));
+  const h = t => { let x = 7; for (const c of String(t)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; };
+  return up.sort((a, b) => h(a.id + day) - h(b.id + day)).slice(0, 3).map(p => ({ id: p.id, name: X.fullName(p), ship, look: X.outfitOf ? X.outfitOf(p).look : p.look }));
+}
+async function loadGuestSrc() {
+  const d = HOME.S.fh && HOME.S.fh.dock; if (!d) { UI.gsrc = null; return; }
+  if (UI.gsrc && (UI.gsrc.fid === d.fid || UI.gsrc.busy === d.fid)) return;
+  UI.gsrc = { busy: d.fid };
+  try { let X;
+    if (d.station) { const k = STA.keep[d.fid]; if (k && k.X) X = k.X; else { const st = stationList().find(x => x.id === d.fid); if (!st) throw new Error('station not listed'); X = await newEngine(); X.load(JSON.parse(await stationData(st))); } }
+    else { const r = await FLEET.call(fleetCfg(), { act: 'ship', ship: shipCard(), id: d.fid }); if (!r.ok) throw new Error(r.error); X = await FLEET.sandbox(); X.setData(D); X.load(JSON.parse(r.snap)); }
+    if (!HOME.S.fh.dock || HOME.S.fh.dock.fid !== d.fid) return;
+    UI.gsrc = { fid: d.fid, X, ship: d.ship }; if (UI.deck && window.SIM === HOME) renderMain();
+  } catch (e) { console.warn('guests:', e); UI.gsrc = { fid: d.fid, X: null, ship: d.ship }; }
+}
+function homeGuests() {   // their crew on our decks
+  const d = window.SIM === HOME && HOME.S.fh && HOME.S.fh.dock; if (!d || !UI.gsrc || UI.gsrc.fid !== d.fid || !UI.gsrc.X) return [];
+  return pickGuests(UI.gsrc.X, d.ship, Math.floor(HOME.S.t || 0));
+}
+function visitGuests() {   // our crew on the ship we're docked with
+  const v = UI.visit, d = HOME.S.fh && HOME.S.fh.dock; if (!v || !d || v.fid !== d.fid) return [];
+  return pickGuests(HOME, HOME.bareShip ? HOME.bareShip(HOME.S.shipName) : HOME.S.shipName, Math.floor(HOME.S.t || 0));
+}
+function guestTap(pid) { const L = (homeGuests().concat(visitGuests())); const g = L.find(x => 'g:' + x.id === pid); if (g) { toast(g.name + ', visiting from the ' + g.ship + '.'); announce(g.name + ', visiting from the ' + g.ship + '.'); return true; } return false; }
 async function dockGuest() {   // the docked friend's real ship alongside ours in the exterior view
   if (window.SIM !== HOME) return;
   const d = HOME.S.fh && HOME.S.fh.dock, h = UI.hull; if (!h || !h.setGuest) return;
@@ -2757,7 +2786,7 @@ function viewComms(m) {
    <section class="card"><h3 id="flhead" tabindex="-1" style="margin:0 0 4px">📡 Fleet Hub</h3><p style="margin:0;font-size:.9rem">Linked · ${ships.length + 1} ship${ships.length ? 's' : ''} in the fleet</p><p id="flstat" class="muted" style="margin:2px 0 6px;font-size:.85rem">${esc(fleetStatusText())}</p>
     <div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn small" id="flnow">↻ Check now</button><label class="row" style="gap:6px;font-size:.85rem">Check every <select id="flpoll">${G.poll.choices.map(v => `<option value="${v}"${poll === v ? ' selected' : ''}>${v < 60 ? v + ' seconds' : v / 60 + ' minute' + (v > 60 ? 's' : '')}</option>`).join('')}</select></label><button class="btn small danger" id="flleave">Leave the fleet</button></div>${F.roller ? `<p class="muted" style="margin:6px 0 0;font-size:.85rem">📡 Other ships are in this system with us. ${F.roller === F.id ? 'We’ve been here longest, so our sensors call the events for everyone here.' : 'The ' + esc(shipName(F.roller)) + ' has been here longest, so its sensors call the events for all of us.'}</p>` : ''}${HOME.S.hazard || ((HOME.S.hazLog || []).slice(-1)[0] || { t: -1e9 }).t > HOME.S.t - 1440 ? `<button class="btn small" id="fldistress" style="margin-top:6px">🆘 Call the fleet for help</button>` : ''}</section>
    ${F.dock ? `<section class="card" style="border-color:#7fd3ff"><h3 style="margin:0 0 4px">🔗 Docked with the ${esc(F.dock.ship)}</h3><p style="margin:0 0 6px;font-size:.9rem">${HOME.dockShared().length ? 'Our crew can use their ' + esc(HOME.dockShared().map(t => (D.room[t] || { label: t }).label.toLowerCase()).join(', ')) + '.' : 'They have no rooms we don’t, but new faces lift spirits.'} Morale +${HOME.dockMood()} while we’re docked. We undock when either ship leaves.</p>
-     <div class="row" style="flex-wrap:wrap;gap:6px">${(F.shipsAt || {})[F.dock.fid] ? `<button class="btn small" id="flaboard">🚶 Go aboard</button>` : ''}<button class="btn small" id="flsl">🏖 Shore leave aboard</button><button class="btn small" id="flundock">Undock</button></div></section>` : ''}
+     <div class="row" style="flex-wrap:wrap;gap:6px">${(F.shipsAt || {})[F.dock.fid] ? `<button class="btn small" id="flaboard">🚶 Go aboard</button>` : ''}<button class="btn small" id="flsl">🏖 Shore leave aboard</button><button class="btn small" id="flundock">Undock</button></div>${homeGuests().length ? `<p style="margin:6px 0 0;font-size:.88rem" id="flguests">Visiting your ship: ${homeGuests().map(g => esc(g.name)).join(', ')} <span class="muted">(strolling the common rooms)</span></p>` : ''}</section>` : ''}
    ${F.inbox.length ? `<section class="card" style="border-color:#e0a03a"><h3 style="margin:0 0 4px">Deliveries (${F.inbox.length})</h3><ul class="plain">${F.inbox.map(mailRow).join('')}</ul></section>` : ''}
    <section class="card"><h3 style="margin:0 0 4px">Ships</h3>${ships.length ? `<ul class="plain">${ships.map(shipRow).join('')}</ul>` : '<p class="muted" style="margin:0">No other ships yet. Send your friends the hub link and password.</p>'}
     <p class="muted" style="font-size:.82rem;margin:6px 0 0">To send crew, open their file and choose 🚀 Transfer to another ship. Their family and pet go with them. To dock, both ships need a docking bay or an EVA airlock and must be in the same system.</p>
@@ -2779,7 +2808,8 @@ function viewComms(m) {
   const fa = $('#flallow'); if (fa) fa.onchange = e => { F.allowDock = e.target.checked; FST.next = 0; toast(e.target.checked ? 'Fleet ships can dock with us.' : 'Docking is closed for now.'); };
   const ab = $('#flaboard'); if (ab) ab.onclick = () => goAboard(F.dock.fid);
   const sl = $('#flsl'); if (sl) sl.onclick = () => openFleetLeave();
-  const ud = $('#flundock'); if (ud) ud.onclick = () => { HOME.fleetDock(null); if (UI.hull && UI.hull.setGuest) UI.hull.setGuest(null); UI.dockG = null; FST.next = 0; fleetSync(); renderAll(); };
+  if (HOME.S.fh && HOME.S.fh.dock) loadGuestSrc();
+  const ud = $('#flundock'); if (ud) ud.onclick = () => { UI.gsrc = null; HOME.fleetDock(null); if (UI.hull && UI.hull.setGuest) UI.hull.setGuest(null); UI.dockG = null; FST.next = 0; fleetSync(); renderAll(); };
   m.querySelectorAll('[data-fltrade]').forEach(b => b.onclick = () => openTradeSheet(b.dataset.fltrade));
   m.querySelectorAll('[data-fltake]').forEach(b => b.onclick = () => busy(b, () => { const al = m.querySelector(`[data-flalways="${b.dataset.fltake}"]`); return fleetTakeTrade(b.dataset.fltake, al && al.checked); }));
   m.querySelectorAll('[data-flcounter]').forEach(b => b.onclick = () => { const x = F.inbox.find(y => y.id === b.dataset.flcounter), pl = x && HOME.fleetParse(x); if (!pl) return; const g = Object.assign({}, pl.gift); delete g.src; openTradeSheet(x.from, { give: Object.assign({}, pl.trade.want), want: g }); });
@@ -2900,11 +2930,12 @@ function renderVisit() {
     <h3 style="margin:12px 0 4px">${v.view === 'deck' ? 'Rooms on ' + esc(deckN(v.deck)) : 'Aboard'}</h3>
     ${v.view === 'deck' ? `<ul class="plain">${rooms.map(r => `<li><span>${esc((D.room[r.type] || { label: r.type }).label)}${r.by ? ' <span class="muted" style="font-size:.82rem">· built by ' + esc(r.by) + '</span>' : ''}</span></li>`).join('') || '<li class="muted">Nothing built here yet.</li>'}</ul>`
       : `<p style="margin:0;font-size:.9rem">${XS.decks.length} deck${XS.decks.length > 1 ? 's' : ''} · ${XS.rooms.length} rooms · ${crew.length} crew up and about.</p>`}
+    ${visitGuests().length ? `<h3 style="margin:12px 0 4px">Your crew visiting</h3><ul class="plain" id="vguests">${visitGuests().map(g => `<li><span>${esc(g.name)} <span class="muted" style="font-size:.85rem">· strolling the common rooms</span></span></li>`).join('')}</ul>` : ''}
     <h3 style="margin:12px 0 4px">Their crew up and about</h3><ul class="plain">${crew.map(p => `<li><span>${esc(v.X.fullName(p))}${p.isCaptain ? ' <span class="muted">· captain</span>' : ''} <span class="muted" style="font-size:.85rem">· ${esc(where(p) || 'aboard')}</span></span></li>`).join('') || '<li class="muted">Everyone is asleep.</li>'}</ul>`;
   const host = $('#vhost');
   if (V3D.ok && !UI.settings.flat) {
     if (v.view === 'ext') { UI.vhull = V3D.hullView(host, v.X, { onTap: () => {} }); if (UI.vhull) { host.insertBefore(UI.vhull.canvas, host.firstChild); UI.vhull.update(XS, D, null); } }
-    else { UI.vdeck = DECKVIEW.create(host, { paused: () => false, overlay: () => null, onTap: () => {}, isPainting: () => false, onPaint: () => {}, onPerson: pid => { const p = XS.people[pid]; if (p) toast(v.X.fullName(p) + ' of the ' + v.name + '.'); } });
+    else { UI.vdeck = DECKVIEW.create(host, { paused: () => false, overlay: () => null, onTap: () => {}, isPainting: () => false, onPaint: () => {}, onPerson: pid => { if (guestTap(pid)) return; const p = XS.people[pid]; if (p) toast(v.X.fullName(p) + ' of the ' + v.name + '.'); }, guests: () => visitGuests() });
       if (UI.vdeck) { UI.vdeck.attach(host); host.insertBefore(UI.vdeck.canvas, host.firstChild); UI.vdeck.update(XS, D, v.X, null, v.deck); if (v.fp) UI.vdeck.fpEnter('visit'); } }
   }
   const cam = () => UI.vhull || UI.vdeck;
@@ -3026,7 +3057,7 @@ async function donateToStation(st, g) {
 }
 async function openStationVisit(st) {
   let X; try { const data = await stationData(st); X = await newEngine(); X.load(JSON.parse(data)); } catch (e) { return toast('Can’t open it: ' + (e.message || e)); }
-  closeVisit(true); UI.visit = { fid: null, X, name: X.S.station.name, view: 'ext', deck: 0, at: Date.now(), fp: false }; renderVisit(); announce('Viewing ' + X.S.station.name + '. Look only.');
+  closeVisit(true); UI.visit = { fid: st.id, station: true, X, name: X.S.station.name, view: 'ext', deck: 0, at: Date.now(), fp: false }; renderVisit(); announce('Viewing ' + X.S.station.name + '. Look only.');
 }
 function stationsCard() {
   if (!STN()) return ''; const L = stationList(), H = HOME.S, here = H.map && !H.map.trip ? H.map.here : null, K = STN();

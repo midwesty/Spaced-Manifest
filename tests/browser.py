@@ -651,9 +651,17 @@ def steps(pg, name):
         pg.screenshot(path=f'{SHOTS}/{name}_17_docked.png', full_page=True); no_overflow(pg, name, 'docked')
         pg.click('#flsl'); pg.wait_for_selector('[data-sl]'); pg.locator('[data-sl]').first.check(); pg.click('#slgo'); pg.wait_for_timeout(300)
         if pg.evaluate("SIM.working().concat(Object.values(SIM.S.people)).filter(p => p.leaveShip).length") < 1: errors.append(f'{name}: shore leave aboard did not start')
+        # v0.78: guests stroll each other's decks
+        pg.wait_for_timeout(2500); pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(400)
+        if pg.locator('#flguests').count() < 1: errors.append(f'{name}: no visitors listed while docked')
+        pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300); pg.locator('[data-dk="0"]').first.click(); pg.wait_for_timeout(1500)
+        if pg.evaluate("!!(UI_DEBUG.deck && UI_DEBUG.deck.guestList)") and pg.evaluate("UI_DEBUG.deck.guestList().length") < 1: errors.append(f'{name}: no guests walking our deck')
+        pg.screenshot(path=f'{SHOTS}/{name}_17a_guests.png')
+        pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
         if pg.locator('#flaboard').count():
             pg.click('#flaboard'); pg.wait_for_selector('#visit', timeout=15000); pg.wait_for_timeout(800)
             if pg.locator('[data-vf="fw"]').count() < 1: errors.append(f'{name}: going aboard did not start walking')
+            if pg.locator('#vguests').count() < 1: errors.append(f'{name}: our visiting crew not listed aboard their ship')
             pg.click('#vclose'); pg.wait_for_timeout(200)
         pg.click('[data-tab="ship"]'); pg.wait_for_timeout(200)
         if pg.locator('[data-ext]').count(): pg.locator('[data-ext]').first.click(); pg.wait_for_timeout(2500); pg.screenshot(path=f'{SHOTS}/{name}_17b_docked_ext.png')
