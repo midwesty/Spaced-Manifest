@@ -744,6 +744,17 @@ def steps(pg, name):
             pg.screenshot(path=f'{SHOTS}/{name}_21_station_helm_comms.png', full_page=True)
         pg.click('#helmback'); pg.wait_for_timeout(1500)
         if pg.locator('#helmbar').count(): errors.append(f'{name}: still at the helm')
+    # v0.75: the trading hall
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
+    if pg.locator('[data-sthall]').count() < 1: errors.append(f'{name}: no Trading hall button')
+    else:
+        pg.evaluate("SIM.S.res.metals = Math.max(SIM.S.res.metals, 500)"); met = pg.evaluate('SIM.S.res.metals')
+        pg.locator('[data-sthall]').first.click(); pg.wait_for_selector('#hpost', timeout=10000); pg.fill('#hgn', '30'); pg.click('#hpost'); pg.wait_for_timeout(1200)
+        if pg.evaluate('SIM.S.res.metals') != met - 30: errors.append(f'{name}: posting an offer did not hold our metals')
+        for _ in range(3): pg.click('#flnow'); pg.wait_for_timeout(2500)   # whoever keeps the station takes in the offer
+        pg.locator('[data-sthall]').first.click(); pg.wait_for_selector('#hpost', timeout=10000)
+        if pg.locator('[data-hx]').count() < 1: errors.append(f'{name}: our offer is not in the hall')
+        pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_22_hall.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
 
 
 def deck(p, name, vp, mobile):

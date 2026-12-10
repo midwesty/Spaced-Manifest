@@ -366,4 +366,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Transfer someone "Live aboard" a station: they leave your ship; take the station's helm and they're on its crew list.
 - [ ] (v0.74) 🏦 Bank: deposit leaves your stores; take the helm and the station shows your account; withdraw brings it back.
 - [ ] At a station's helm: 📦 Supply my colonies; the colony receives it after the stated days.
+- [ ] (v0.75) ⚖ Trading hall: post an offer; a friend buys it; your bank account at the station shows their payment.
+- [ ] View a station: rooms show "built by".
+- [ ] At a station's helm, set course: the trip is much longer; docked ships undock; Comms shows it "on the move".
 

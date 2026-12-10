@@ -136,6 +136,8 @@
       "mul": 3,
       "flat": 12
     },
-    "dockMood": 2
+    "dockMood": 2,
+    "travelMul": 5,
+    "hallMax": 40
   }
 }

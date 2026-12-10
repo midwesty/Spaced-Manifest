@@ -210,7 +210,7 @@ function stPut(b, me) {
   if (!stHeldBy(x.id, me.shipId)) return { ok: false, error: 'You don’t have the helm (or keep) of that station any more.', code: 'lost' };
   if (typeof b.data !== 'string' || b.data.length > LIMIT.stMax) return { ok: false, error: 'The station is too big to store.' };
   var helmNow = stLive(x.helm, x.helmAt, LIMIT.helmMs) && x.helm === me.shipId;
-  stWrite({ id: x.id, name: txt(b.name, 40) || x.name, sys: x.sys, founder: x.founder }, x._r, b.data, helmNow ? { helm: b.release ? '' : me.shipId, helmAt: b.release ? 0 : Date.now(), keeper: x.keeper, keeperAt: x.keeperAt } : { helm: '', helmAt: 0, keeper: me.shipId, keeperAt: Date.now() });
+  stWrite({ id: x.id, name: txt(b.name, 40) || x.name, sys: typeof b.sys === 'string' ? txt(b.sys, 80) : x.sys, founder: x.founder }, x._r, b.data, helmNow ? { helm: b.release ? '' : me.shipId, helmAt: b.release ? 0 : Date.now(), keeper: x.keeper, keeperAt: x.keeperAt } : { helm: '', helmAt: 0, keeper: me.shipId, keeperAt: Date.now() });
   return { ok: true };
 }
 

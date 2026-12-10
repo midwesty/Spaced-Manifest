@@ -16,6 +16,15 @@
 
 
 
+## v0.75.0 — space stations, part 4: trading hall, plaques, the stations' Gale, slow travel (Dec 10, 2026)
+- **⚖ Trading hall** at every station: post an offer (your goods wait in the hall); anyone in the fleet can buy it, and their payment lands in your bank account at that station. Take an offer down and the goods go to your account. Works by mail through whoever runs the station when you don't.
+- **Plaques:** every room built at a station remembers who built it (shown when viewing the station).
+- **The stations' Daily Gale:** stations print their own paper; it shows in Log → Daily Gale → Fleet for stations your game is running.
+- **Stations move, slowly:** at the helm, set course like a ship; trips take five times as long. While it's moving it shows as "on the move", and docked ships undock when it leaves.
+- Stations already get their own events (raids included) and can build gun pods.
+- Held for scoping: the station council.
+- Hub script v4 updated: a station's position is saved with it (paste this latest copy).
+
 ## v0.74.0 — space stations, part 3: the bank and supplying colonies (Dec 10, 2026)
 - **🏦 Bank:** every captain has a safe-deposit account at each station, kept apart from the station's stores (raids hit the stores, not the vault). Deposit and withdraw from Comms → stations. If another ship is running the station, deposits and withdrawals go by mail and are handled as it checks in; withdrawals arrive back by themselves.
 - **📦 Supply my colonies:** at a station's helm, send supplies from the station's stores to any of your colonies by fast courier (about a day per 10 light-years), wherever your ship is.

@@ -1909,5 +1909,23 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(H.scheduleDrop(c.id, { kind: 'res', res: 'food', n: 50 }, 2, 'Vault Haven') === '', 'supplies set off for a colony');
   H.advance(H.DAY); ok((c.res.food || 0) < f0 + 50, 'not there yet'); H.advance(H.DAY * 2); ok((c.res.food || 0) >= f0 + 50 - 40, 'and then they arrive (' + Math.round(c.res.food) + ')');
 }
+// ---- 75. v0.75: trading hall, plaques, slow-moving stations ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const H = freshSim(); H.setData(FD()); H.newGame(1101); H.createCaptain({ name: { first: 'T', last: 'H' } });
+  const X = freshSim(); X.setData(FD()); X.newGame(1102); X.createCaptain({ first: 'Station', last: 'Master' }); X.makeStation({ id: 'stHALL01', name: 'Bazaar', founder: 'T', map: H.S.map, sys: H.S.map.here, peoples: H.S.peoples, code: 'babc123' });
+  const id = X.hallPost('shipAAAA', 'the Gale', { kind: 'res', res: 'metals', n: 50 }, { kind: 'res', res: 'food', n: 20 });
+  ok(/^h\d+$/.test(id) && X.hallList().length === 1, 'an offer goes up in the hall');
+  ok(X.hallBuy(id, 'shipAAAA', 'the Gale').error, 'you can’t buy your own offer');
+  const r = X.hallBuy(id, 'shipBBBB', 'the Lark'); ok(r.give && r.give.n === 50 && X.bankOf('shipAAAA').food === 20 && !X.hallList().length, 'a buyer takes it; the payment lands in the seller’s bank account');
+  const id2 = X.hallPost('shipAAAA', 'the Gale', { kind: 'res', res: 'parts', n: 5 }, { kind: 'res', res: 'water', n: 5 });
+  ok(X.hallCancel(id2, 'shipBBBB') !== '' && X.hallCancel(id2, 'shipAAAA') === '' && X.bankOf('shipAAAA').parts === 5, 'only the seller can take an offer down, and the goods go to their account');
+  X.S.station.by = 'Captain T'; const spot = (() => { for (let y = 0; y < 33; y++) for (let x = 0; x < 33; x++) if (X.canBuild('lounge', x, y, { deck: 0 }) === '') return [x, y]; return null; })();
+  X.build('lounge', spot[0], spot[1], { deck: 0 }); ok(X.S.rooms[X.S.rooms.length - 1].by === 'Captain T', 'rooms carry the name of who built them');
+  const far = X.S.map.systems.find(q => !q.br && q.id !== X.S.map.here && X.canTravel(q.id) === ''), Hfar = H.tripFor(far.id), Xfar = X.tripFor(far.id);
+  ok(Xfar.days > Hfar.days * 3, 'a station travels much more slowly than a ship (' + Hfar.days + ' vs ' + Xfar.days + ' days)');
+  ok(X.stationSysGid() === (X.S.map.here === 'landfall' ? 'landfall' : 'babc123_' + X.S.map.here), 'it tells the fleet where it is');
+  X.travel(far.id); ok(X.stationSysGid() === '', 'and that it’s on the move');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
