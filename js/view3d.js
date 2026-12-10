@@ -436,6 +436,18 @@ function hullView(container, SIM, opts) {
     }
     const cx = ((minX + maxX + 1) / 2) * C, cz = ((minY + maxY + 1) / 2) * C, cy = ((minL + maxL + 1) / 2) * DH;
     ship.position.set(-cx, -cy, -cz); scene.add(ship);
+    if (S.station) {   // v0.72: a station gets its spinning habitat ring, spokes, solar wings and a slow-travel engine cluster
+      const R = Math.max(maxX - minX + 1, maxY - minY + 1) * C / 2, top = (maxL + 1) * DH, bot = minL * DH, g = new T.Group(), spin = new T.Group(); g.position.set(cx, cy, cz); ship.add(g); g.add(spin);
+      const ring = new T.Mesh(new T.TorusGeometry(R + 5, 1.1, 12, 64), toon(0xc98a2e)); ring.rotation.x = Math.PI / 2; spin.add(ring);
+      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, sp = new T.Mesh(new T.BoxGeometry(5.4, 0.35, 0.35), toon(0x9aa3ad)); sp.position.set(Math.cos(a) * (R + 2.4), 0, Math.sin(a) * (R + 2.4)); sp.rotation.y = -a; spin.add(sp);
+        const lt = new T.Mesh(new T.SphereGeometry(0.22, 6, 5), glow(k % 2 ? 0x5ad17a : 0xf0b44c)); lt.position.set(Math.cos(a) * (R + 5), 1.2, Math.sin(a) * (R + 5)); spin.add(lt); }
+      for (const sgn of [1, -1]) { const mast = new T.Mesh(new T.CylinderGeometry(0.25, 0.25, 4, 8), toon(0x8a93a0)); mast.position.set(0, sgn > 0 ? top - cy + 2 : bot - cy - 2, 0); g.add(mast);
+        for (const side of [1, -1]) { const w = new T.Mesh(new T.BoxGeometry(R * 1.1, 0.12, 3), toon(0x1e3a5f)); w.position.set(side * (R * 0.55 + 0.6), sgn > 0 ? top - cy + 3.6 : bot - cy - 3.6, 0); g.add(w); } }
+      for (let k = 0; k < 3; k++) { const e = new T.Mesh(new T.CylinderGeometry(0.7, 1, 1.6, 12), toon(0x3a3f46)); e.position.set((k - 1) * 2.2, bot - cy - 6.2, 0); g.add(e);
+        const eg = new T.Mesh(new T.CircleGeometry(0.6, 12), glow(0xffb06a)); eg.rotation.x = Math.PI / 2; eg.position.set((k - 1) * 2.2, bot - cy - 7.05, 0); g.add(eg); engines.push(eg); }
+      anims.push({ kind: 'spin', obj: spin });
+    }
+    if (S.station) base = Math.max(base, (Math.max(maxX - minX + 1, maxY - minY + 1) * C / 2 + 7) * 2.4);
     if (FXL) FXL.setShip({ center: new T.Vector3(0, 0, 0), size: new T.Vector3((maxX - minX + 1) * C, (maxL - minL + 1) * DH, (maxY - minY + 1) * C), point: h => new T.Vector3((h.cell[0] + 0.5) * C - cx, (h.level || 0) * DH + DH * 0.55 - cy, (h.cell[1] + 0.5) * C - cz) });
     // running lights on the outer corners of each deck
     S.decks.forEach((dk, d) => { const L = dk.level || 0;
@@ -545,6 +557,7 @@ function hullView(container, SIM, opts) {
         a.l.position.x = -0.21 - open * 0.3; a.r.position.x = 0.21 + open * 0.3;
         if (a.shuttle) { const f = cyc > 0.06 && cyc < 0.44 ? (cyc - 0.06) / 0.38 : -1; a.shuttle.visible = f >= 0; if (f >= 0) { const k = Math.sin(f * Math.PI); a.shuttle.position.set(0, 0.2 + k * 7, k * 3); a.shuttle.rotation.x = -Math.PI / 2 * (f < 0.5 ? 1 : -1); } } }
       else if (a.kind === 'dock') { const cyc = still ? 0.5 : ((t + a.phase) % 26) / 26; a.shuttle.visible = cyc > 0.2; const k = cyc < 0.45 ? 1 - (cyc - 0.2) / 0.25 : cyc < 0.8 ? 0 : (cyc - 0.8) / 0.2; a.shuttle.position.set(0, 0.45 + Math.max(0, k) * 6, 0); a.shuttle.rotation.x = -Math.PI / 2; }
+      else if (a.kind === 'spin') { if (!still) a.obj.rotation.y = t * 0.12; }
       else if (a.kind === 'bob') { a.obj.position.y = a.base + (still ? 0 : Math.sin(t * 0.8 + a.phase) * 0.06); }
       else if (a.kind === 'sweep') { a.head.rotation.y = still ? 0 : Math.sin(t * 0.4 + a.phase) * 1.2; }
       else if (a.kind === 'drone') { if (still) { a.dr.position.set(-0.3 + a.i * 0.3, 0.3, 0); } else { const w = t * 0.5 + a.phase; a.dr.position.set(Math.cos(w) * (2 + a.i), 1.2 + Math.sin(w * 1.7) * 0.6, Math.sin(w) * (2 + a.i)); a.dr.rotation.y = w; } }

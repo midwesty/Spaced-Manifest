@@ -87,5 +87,49 @@
     "leaveMood": 10,
     "leaveMoodDays": 5,
     "leaveMax": 8
+  },
+  "station": {
+    "_about": "v0.72: fleet space stations. Founded anywhere; the shell below; the package goes into the station's own stores.",
+    "cost": {
+      "metals": 500,
+      "parts": 200
+    },
+    "package": {
+      "food": 2000,
+      "water": 2000,
+      "fuel": 2000,
+      "metals": 2000,
+      "parts": 2000,
+      "medicine": 2000,
+      "ice": 2000,
+      "silicates": 2000,
+      "organics": 2000,
+      "chemicals": 2000
+    },
+    "size": 33,
+    "openRadius": 9.5,
+    "hullRadius": 15.2,
+    "decks": [
+      "Hub deck",
+      "Lower ring",
+      "Upper ring"
+    ],
+    "ports": 6,
+    "portRadius": 8,
+    "template": [
+      "lift",
+      "bridge",
+      "reactor",
+      "air_scrubber",
+      "water_reclaimer",
+      "quarters",
+      "galley"
+    ],
+    "helmMinutes": 10,
+    "keeperMinutes": 3,
+    "saveEveryMinutes": 3,
+    "catchUpCapDays": 30,
+    "maxSaveChars": 360000,
+    "history": 200
   }
 }

@@ -1,4 +1,4 @@
-/* SPACED: Manifest — Fleet Hub, version 3 (Google Apps Script)
+/* SPACED: Manifest — Fleet Hub, version 4 (Google Apps Script)
 
    What this is: a tiny "mailroom" for a group of friends. Each game checks in every half
    minute or so, posts its news, and picks up gifts and crew sent to it. Nothing here can
@@ -20,15 +20,16 @@
      - Remove a player: in the Members tab, type removed in their status cell.
      - Everything else (Mail, Feed, Gale) is the game's own record; it trims itself. */
 
-var HUB_V = 3;   // 2 (v0.67): room for each ship's galaxy, position and colonies; 3 (v0.68): ship plans for viewing
+var HUB_V = 4;   // 4 (v0.72): space stations   // 2 (v0.67): room for each ship's galaxy, position and colonies; 3 (v0.68): ship plans for viewing
 var TABS = {
   Members: ['shipId', 'ship', 'captain', 'joined', 'seen', 'status', 'info'],
   Mail: ['id', 'at', 'from', 'fromName', 'to', 'kind', 'payload', 'status', 'updated'],
   Feed: ['n', 'at', 'from', 'fromName', 'kind', 'text'],
   Gale: ['shipId', 'at', 'paper'],
-  Ships: ['shipId', 'at', 'parts', 's1', 's2', 's3']
+  Ships: ['shipId', 'at', 'parts', 's1', 's2', 's3'],
+  Stations: ['id', 'name', 'sys', 'founder', 'helm', 'helmAt', 'keeper', 'keeperAt', 'at', 'parts', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']
 };
-var LIMIT = { snapCell: 45000, snap: 135000, name: 60, text: 300, info: 16000, paper: 20000, payload: 45000, posts: 10, feedKeep: 600, feedTrim: 200, feedSend: 100 };
+var LIMIT = { stCell: 45000, stMax: 360000, helmMs: 600000, keepMs: 180000, snapCell: 45000, snap: 135000, name: 60, text: 300, info: 16000, paper: 20000, payload: 45000, posts: 10, feedKeep: 600, feedTrim: 200, feedSend: 100 };
 
 function setup() {
   var ss = SpreadsheetApp.getActive();
@@ -73,6 +74,11 @@ function handle(b) {
     if (b.act === 'recall') return recall(b, me);
     if (b.act === 'leave') return leave(me);
     if (b.act === 'ship') return shipPlans(b);
+    if (b.act === 'stfound') return stFound(b, me);
+    if (b.act === 'stget') return stGet(b);
+    if (b.act === 'sthelm') return stHelm(b, me);
+    if (b.act === 'stkeep') return stKeep(b, me);
+    if (b.act === 'stput') return stPut(b, me);
     return { ok: false, error: 'Unknown request.' };
   } finally { lock.releaseLock(); }
 }
@@ -120,11 +126,17 @@ function sync(b, ship, me) {
     gales: rows('Gale').filter(function (x) { return Number(x.at) > galeSince && x.shipId !== me.shipId; }).map(function (x) { return { id: x.shipId, at: Number(x.at), paper: x.paper }; }),
     inbox: mail.filter(function (x) { return x.to === me.shipId && x.status === 'sent'; }).map(function (x) { return { id: x.id, at: Number(x.at), from: x.from, fromName: x.fromName, kind: x.kind, payload: x.payload }; }),
     watch: watch,
+    stations: stList(),
+    stMail: stMailFor(me),
     ships: rows('Ships').reduce(function (o, x) { if (x.shipId !== me.shipId) o[x.shipId] = Number(x.at); return o; }, {})
   };
 }
 
 function send(b, me) {
+  var st = stRow(String(b.to || ''));
+  if (st) { if (b.kind !== 'gift' || typeof b.payload !== 'string' || b.payload.length > LIMIT.payload || !okId(b.mid)) return { ok: false, error: 'Bad donation.' };
+    if (rows('Mail').some(function (x) { return x.id === b.mid; })) return { ok: true, dup: true };
+    add('Mail', [b.mid, Date.now(), me.shipId, me.ship, st.id, 'gift', b.payload, 'sent', Date.now()]); post(me.shipId, me.ship, 'mail', me.ship + ' donated to ' + st.name + (b.note ? ': ' + txt(b.note, 120) : '.')); return { ok: true }; }
   var to = findMember(String(b.to || ''));
   if (!to || to.status !== 'active') return { ok: false, error: 'That ship is not in the fleet.' };
   if (to.shipId === me.shipId) return { ok: false, error: 'You can’t send to yourself.' };
@@ -140,7 +152,7 @@ function send(b, me) {
 
 function claim(b, me) {
   var m = rows('Mail').filter(function (x) { return x.id === String(b.mid); })[0];
-  if (!m || m.to !== me.shipId) return { ok: false, error: 'That delivery isn’t here.' };
+  if (!m || (m.to !== me.shipId && !stHeldBy(m.to, me.shipId))) return { ok: false, error: 'That delivery isn’t here.' };
   if (m.status !== 'sent') return { ok: false, error: 'That delivery was already ' + m.status + '.', code: 'gone' };
   var accept = !!b.accept, now = Date.now(), payload = m.payload;
   put('Mail', m._r, [m.id, m.at, m.from, m.fromName, m.to, m.kind, '', accept ? 'claimed' : 'declined', now]);
@@ -152,6 +164,54 @@ function shipPlans(b) {
   var x = rows('Ships').filter(function (r) { return r.shipId === String(b.id || ''); })[0];
   if (!x) return { ok: false, error: 'Their ship plans haven’t come through yet. They arrive the next time that player opens the game.' };
   return { ok: true, at: Number(x.at), snap: String(x.s1 || '') + String(x.s2 || '') + String(x.s3 || '') };
+}
+
+/* ---------- space stations: one copy each, here. One captain at the helm at a time; when nobody is,
+   one online game keeps it running (the keeper). Both are leases that run out if that game goes quiet. ---------- */
+function stRow(id) { return rows('Stations').filter(function (x) { return x.id === id; })[0] || null; }
+function stLive(who, at, ms) { return who && Date.now() - Number(at || 0) < ms; }
+function stHeldBy(id, ship) { var x = stRow(id); return !!x && ((stLive(x.helm, x.helmAt, LIMIT.helmMs) && x.helm === ship) || (!stLive(x.helm, x.helmAt, LIMIT.helmMs) && stLive(x.keeper, x.keeperAt, LIMIT.keepMs) && x.keeper === ship)); }
+function stList() { return rows('Stations').map(function (x) { return { id: x.id, name: x.name, sys: x.sys, founder: x.founder, at: Number(x.at),
+  helm: stLive(x.helm, x.helmAt, LIMIT.helmMs) ? x.helm : '', keeper: stLive(x.keeper, x.keeperAt, LIMIT.keepMs) ? x.keeper : '' }; }); }
+function stMailFor(me) { return rows('Mail').filter(function (m) { return m.status === 'sent' && /^st/.test(m.to) && stHeldBy(m.to, me.shipId); }).map(function (m) { return { id: m.id, at: Number(m.at), to: m.to, from: m.from, fromName: m.fromName, kind: m.kind, payload: m.payload }; }); }
+function stWrite(x, r, data, extra) {
+  var c = []; for (var i = 0; i < 8; i++) c.push(data.slice(i * LIMIT.stCell, (i + 1) * LIMIT.stCell));
+  var v = [x.id, x.name, x.sys, x.founder, extra.helm, extra.helmAt, extra.keeper, extra.keeperAt, Date.now(), c.filter(function (q) { return q; }).length].concat(c);
+  if (r) put('Stations', r, v); else add('Stations', v);
+}
+function stData(x) { var s = ''; for (var i = 1; i <= 8; i++) s += String(x['c' + i] || ''); return s; }
+function stFound(b, me) {
+  if (!okId(b.id) || !/^st/.test(b.id) || stRow(b.id)) return { ok: false, error: 'Bad station id.' };
+  if (typeof b.data !== 'string' || b.data.length > LIMIT.stMax) return { ok: false, error: 'The station is too big to store.' };
+  var now = Date.now(); stWrite({ id: b.id, name: txt(b.name, 40), sys: txt(b.sys, 80), founder: me.ship }, null, b.data, { helm: me.shipId, helmAt: now, keeper: '', keeperAt: 0 });
+  post(me.shipId, me.ship, 'station', me.ship + ' founded the space station ' + txt(b.name, 40) + '.');
+  return { ok: true, now: now };
+}
+function stGet(b) { var x = stRow(String(b.id || '')); if (!x) return { ok: false, error: 'No such station.' }; return { ok: true, at: Number(x.at), data: stData(x), helm: stLive(x.helm, x.helmAt, LIMIT.helmMs) ? x.helm : '' }; }
+function stHelm(b, me) {
+  var x = stRow(String(b.id || '')); if (!x) return { ok: false, error: 'No such station.' };
+  var held = stLive(x.helm, x.helmAt, LIMIT.helmMs) && x.helm !== me.shipId;
+  if (b.take) { if (held) { var who = findMember(x.helm); return { ok: false, error: 'The ' + (who ? who.ship : 'another ship') + ' has the helm right now.', code: 'held' }; }
+    put('Stations', x._r, [x.id, x.name, x.sys, x.founder, me.shipId, Date.now(), x.keeper, x.keeperAt, x.at, x.parts, x.c1, x.c2, x.c3, x.c4, x.c5, x.c6, x.c7, x.c8]);
+    return { ok: true, data: stData(x), at: Number(x.at) }; }
+  if (x.helm === me.shipId) put('Stations', x._r, [x.id, x.name, x.sys, x.founder, '', 0, x.keeper, x.keeperAt, x.at, x.parts, x.c1, x.c2, x.c3, x.c4, x.c5, x.c6, x.c7, x.c8]);
+  return { ok: true };
+}
+function stKeep(b, me) {   // keep a station running in the background when nobody has the helm
+  var x = stRow(String(b.id || '')); if (!x) return { ok: false, error: 'No such station.' };
+  if (stLive(x.helm, x.helmAt, LIMIT.helmMs)) return { ok: false, error: 'Someone has the helm.', code: 'helm' };
+  if (stLive(x.keeper, x.keeperAt, LIMIT.keepMs) && x.keeper !== me.shipId) return { ok: false, error: 'Another game is keeping it.', code: 'kept' };
+  var fresh = x.keeper !== me.shipId || !stLive(x.keeper, x.keeperAt, LIMIT.keepMs);
+  put('Stations', x._r, [x.id, x.name, x.sys, x.founder, '', 0, me.shipId, Date.now(), x.at, x.parts, x.c1, x.c2, x.c3, x.c4, x.c5, x.c6, x.c7, x.c8]);
+  return { ok: true, fresh: fresh, at: Number(x.at), data: fresh || b.want ? stData(x) : '' };
+}
+function stPut(b, me) {
+  var x = stRow(String(b.id || '')); if (!x) return { ok: false, error: 'No such station.' };
+  if (!stHeldBy(x.id, me.shipId)) return { ok: false, error: 'You don’t have the helm (or keep) of that station any more.', code: 'lost' };
+  if (typeof b.data !== 'string' || b.data.length > LIMIT.stMax) return { ok: false, error: 'The station is too big to store.' };
+  var helmNow = stLive(x.helm, x.helmAt, LIMIT.helmMs) && x.helm === me.shipId;
+  stWrite({ id: x.id, name: txt(b.name, 40) || x.name, sys: x.sys, founder: x.founder }, x._r, b.data, helmNow ? { helm: b.release ? '' : me.shipId, helmAt: b.release ? 0 : Date.now(), keeper: x.keeper, keeperAt: x.keeperAt } : { helm: '', helmAt: 0, keeper: me.shipId, keeperAt: Date.now() });
+  return { ok: true };
 }
 
 function recall(b, me) {

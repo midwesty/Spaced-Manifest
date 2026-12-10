@@ -357,4 +357,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] (v0.71) ⚖ Trade… with a friend: our side leaves the stores; when they accept, their side arrives on its own; if they decline, ours comes home.
 - [ ] Offer supplies from a colony: payment lands at that colony.
 - [ ] A repeating route: offers go out on schedule; ticking Always accept settles later ones automatically.
+- [ ] (v0.72) New game: Settings → While you're away shows Paused. Close while paused, reopen later: no days passed.
+- [ ] Ship build menu offers Rounded shapes; Large shapes only appear at a station's helm.
+- [ ] Comms → Found a station here: the interface swaps to the station (helm bar at the top); round decks; exterior ring spins.
+- [ ] Build at the station, ⬅ Back to my ship: your ship is as you left it (and kept running); 👁 View shows the station with your build.
+- [ ] Two players: one at the helm, the other sees "has the helm"; after handing back, the other can take it. Donations arrive in the station's stores.
 

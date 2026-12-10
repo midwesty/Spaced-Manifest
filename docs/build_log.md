@@ -16,6 +16,17 @@
 
 
 
+## v0.72.0 — space stations, part 1 (Dec 10, 2026)
+- **No time while away, by default:** new games default to "Paused" for "While you're away" (Menu → Settings), and a game saved while paused never catches up, whatever the setting.
+- **Rounded and large rooms:** every room gets a Rounded shape (one curved side; turn it to face the hull), and on stations Large and Large rounded (about 1.5–2× the floor). Made from each room's standard shape by one rule; bigger shapes do more and draw more power. Large shapes are station-only.
+- **Found a station:** Space → Comms → Found a station here. Costs 500 metals and 200 parts; opens with 2,000 of each basic supply in its own stores. Round, 33-square grid with a 31-across hull, 3 decks (the hub deck's centre open, the rest sealed to open as you grow), six docking arms with EVA airlocks, a lift core and the basics, all connected. Several stations allowed. In a fleet it lives in the Sheet; solo it lives in your save.
+- **Take the helm:** the whole interface swaps to the station — Ship, Crew, Space, everything — while your own ship keeps running alongside. "⬅ Back to my ship" in the helm bar (with the build history). One captain at a time (a 10-minute lease that renews while you play).
+- **The keeper:** when nobody has the helm, one online fleet game keeps the station running in the background at a steady 1× and saves it every few minutes; if nobody's online it pauses and catches up (up to 30 days) when someone returns. Solo stations run whenever your game does.
+- **Donate** supplies to any station from Comms; they land in its stores (via whoever holds or keeps it).
+- **Outside:** a station gets a slowly spinning habitat ring with spokes and lights, solar wings top and bottom, and an engine cluster (no spin with reduced motion).
+- **👁 View** any station, look-only, like a friend's ship.
+- Hub script version 4 (stations). The fleet code always reads your own ship, even at a station's helm.
+
 ## v0.71.0 — trades and trade routes (Dec 10, 2026)
 - **⚖ Trade…** on any fleet ship: offer supplies, credits or embryos for supplies, credits or embryos. What we give is held (leaves our stores) until they answer; turned down or called back, it comes home.
 - **From a colony:** supplies can be offered from one of our colonies' stores, and the other side's payment lands at that colony.

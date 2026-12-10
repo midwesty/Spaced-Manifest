@@ -682,6 +682,33 @@ def steps(pg, name):
         wat = pg.evaluate('SIM.S.res.water'); pg.click('#flnow'); pg.wait_for_timeout(2500)
         if pg.evaluate('SIM.S.res.water') < wat + 7: errors.append(f'{name}: the repeating route was not accepted by itself')
     pg.screenshot(path=f'{SHOTS}/{name}_18b_trades.png', full_page=True); no_overflow(pg, name, 'trades')
+    # v0.72: found a station, take the helm (the interface swaps), build, go back, view it
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
+    pg.evaluate("SIM.S.res.metals = Math.max(SIM.S.res.metals, 2000); SIM.S.res.parts = Math.max(SIM.S.res.parts, 1000); SIM.S.map.trip = null")
+    pg.click('[data-msub="map"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
+    pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
+    if pg.locator('#stfound').count() < 1: errors.append(f'{name}: no Found a station control')
+    else:
+        home_name = pg.evaluate('SIM.S.shipName'); home_rooms = pg.evaluate('SIM.S.rooms.length')
+        pg.fill('#stname', 'Fleet Haven'); pg.click('#stfound')
+        try: pg.wait_for_selector('#helmbar', timeout=20000)
+        except Exception: errors.append(f'{name}: no helm bar after founding: ' + (pg.inner_text('#stmsg') if pg.locator('#stmsg').count() else '?') + ' / ' + (pg.inner_text('.toast') if pg.locator('.toast').count() else '')); raise
+        pg.wait_for_timeout(800)
+        if pg.evaluate('SIM.S.shipName') != 'Fleet Haven' or not pg.evaluate('!!SIM.S.station'): errors.append(f'{name}: the interface did not swap to the station')
+        pg.screenshot(path=f'{SHOTS}/{name}_19_station_deck.png')
+        if pg.locator('[data-ext]').count(): pg.locator('[data-ext]').first.click(); pg.wait_for_timeout(2000); pg.screenshot(path=f'{SHOTS}/{name}_19b_station_ext.png')
+        ok_build = pg.evaluate("""() => { for (let y = 0; y < 33; y++) for (let x = 0; x < 33; x++) if (SIM.canBuild('lounge', x, y, { deck: 0, variant: 'large' }) === '') return SIM.build('lounge', x, y, { deck: 0, variant: 'large' }) === ''; return false; }""")
+        if not ok_build: errors.append(f'{name}: could not build a large lounge on the station')
+        pg.wait_for_timeout(500); pg.click('#helmback'); pg.wait_for_timeout(1500)
+        if pg.evaluate('SIM.S.shipName') != home_name or pg.evaluate('SIM.S.rooms.length') != home_rooms: errors.append(f'{name}: back on our ship, something changed')
+        if pg.locator('#helmbar').count(): errors.append(f'{name}: the helm bar stayed after going back')
+        pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
+        if pg.locator('[data-stview]').count():
+            pg.locator('[data-stview]').first.click(); pg.wait_for_selector('#visit', timeout=15000); pg.wait_for_timeout(1500)
+            if 'Fleet Haven' not in pg.inner_text('#visit'): errors.append(f'{name}: viewing the station failed')
+            if pg.evaluate("UI_DEBUG.visit && UI_DEBUG.visit.X.S.rooms.some(r => r.type === 'lounge' && r.variant === 'large')") is not True: errors.append(f'{name}: the large lounge did not save with the station')
+            pg.screenshot(path=f'{SHOTS}/{name}_19c_station_view.png'); pg.click('#vclose'); pg.wait_for_timeout(200)
+        else: errors.append(f'{name}: the station is not listed in Comms')
 
 
 def deck(p, name, vp, mobile):

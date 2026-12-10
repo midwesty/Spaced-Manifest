@@ -80,6 +80,8 @@ SIM.createCaptain({ first: 'Away', background: 'medic', stats: { might: 2, agili
 for (const p of SIM.sleepers().slice(0, 4)) SIM.wake(p.id);
 SIM.S.res.food = 0; const awakeBefore = SIM.awake().length;
 SIM.S.cfg.switches.podDecay = false;
+ok(SIM.S.cfg.offlineMode === 'paused' && SIM.catchUp(12 * 3600000) === null, 'new games default to no time passing while away');
+SIM.S.cfg.offlineMode = 'steward'; SIM.S.leftPaused = true; ok(SIM.catchUp(12 * 3600000) === null, 'a game left paused stays paused'); SIM.S.leftPaused = false;
 SIM.catchUp(12 * 3600000);
 ok(SIM.awake().length === awakeBefore, 'nobody dies of hunger while away (steward mode)');
 sane(SIM.S);
@@ -1840,6 +1842,38 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const offer = { kind: 'gift', payload: JSON.stringify({ gift: { kind: 'res', res: 'water', n: 10 }, trade: { want: { kind: 'res', res: 'medicine', n: 4999 } } }) };
   ok(/need/.test(X.fleetTradeCheck(offer)), 'we can see when we can’t afford an offer');
   ok(X.fleetTradeCheck({ kind: 'gift', payload: JSON.stringify({ gift: { kind: 'res', res: 'water', n: 10 }, trade: { want: { kind: 'res', res: 'metals', n: 5 } } }) }) === '', 'and when we can');
+}
+// ---- 72. v0.72: space stations: the round shell, its stores, build history, station-only large rooms, and the hub's helm/keeper ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const H = freshSim(); H.setData(FD()); H.newGame(801); H.createCaptain({ name: { first: 'J', last: 'G' } });
+  ok(H.canBuild('quarters', 10, 10, { variant: 'large', deck: 0 }) === 'Large rooms are for space stations.', 'large rooms are station-only (' + H.canBuild('quarters', 10, 10, { variant: 'large', deck: 0 }) + ')');
+  const X = freshSim(); X.setData(FD()); X.newGame(802); X.createCaptain({ first: 'Station', last: 'Master' });
+  ok(X.makeStation({ id: 'stTEST01', name: 'Fleet Haven', founder: 'Captain J', map: H.S.map, sys: H.S.map.here, peoples: H.S.peoples }) === '', 'a station is made');
+  const K = load('fleet.json').station;
+  ok(X.S.decks.length === K.decks.length && X.S.decks.every(d => d.w === K.size && d.h === K.size), 'round decks, ' + K.size + ' across');
+  ok(X.S.rooms.filter(r => r.type === 'eva_airlock').length === K.ports && X.S.rooms.every(r => X.isLinked(r)), 'six docking ports, every room connected');
+  ok(X.S.res.metals === K.package.metals && X.S.map.here === H.S.map.here && X.S.order.length === 1, 'opens with the package, where the founder is, with only the station master aboard');
+  ok(X.canBuild('gym', 0, 0, { variant: 'large' }) !== 'Large rooms are for space stations.', 'stations can build large rooms');
+  const spot = (() => { for (let y = 0; y < 33; y++) for (let x = 0; x < 33; x++) if (X.canBuild('lounge', x, y, { deck: 0, variant: 'large' }) === '') return [x, y]; return null; })();
+  ok(spot && X.build('lounge', spot[0], spot[1], { deck: 0, variant: 'large' }) === '' && /lounge/.test(X.S.station.hist[0].what), 'a large lounge goes up, and the history says so');
+  ok(X.stationDonate({ kind: 'res', res: 'food', n: 100 }, 'the Lark') === '' && X.S.res.food === K.package.food + 100, 'donations land in the station’s stores');
+  X.advance(X.DAY * 5); ok(X.S.people[X.S.captain] && X.S.people[X.S.captain].health > 0, 'the station runs on its own');
+  const V = freshSim(); V.setData(FD()); V.load(JSON.parse(X.serialize())); ok(V.S.station && V.S.station.name === 'Fleet Haven' && V.S.rooms.length === X.S.rooms.length, 'a station saves and loads like any ship');
+  // the hub: found, helm, keeper, donations
+  const FLEETC = require('../js/fleet.js'), hub = FLEETC.hubFromSource(fs.readFileSync(path.join(ROOT, 'hub', 'Code.gs'), 'utf8'), 'pw');
+  const A = { id: 'shipAAAA', name: 'Gale' }, B = { id: 'shipBBBB', name: 'Lark' }, c = (ship, o) => hub(Object.assign({ pass: 'pw', ship }, o));
+  c(A, { act: 'join' }); c(B, { act: 'join' });
+  const big = X.serialize();
+  ok(c(A, { act: 'stfound', id: 'stTEST01', name: 'Fleet Haven', sys: 'landfall', data: big }).ok, 'the hub stores a station');
+  ok(c(B, { act: 'sync' }).stations[0].helm === 'shipAAAA', 'the founder has the helm');
+  ok(c(B, { act: 'sthelm', id: 'stTEST01', take: true }).code === 'held' && c(B, { act: 'stkeep', id: 'stTEST01' }).code === 'helm', 'nobody else can take or keep it meanwhile');
+  ok(c(A, { act: 'stput', id: 'stTEST01', data: big, release: true }).ok && c(B, { act: 'sync' }).stations[0].helm === '', 'handing back the helm saves it');
+  const kp = c(B, { act: 'stkeep', id: 'stTEST01', want: true }); ok(kp.ok && kp.data === big, 'someone online keeps it running');
+  ok(c(A, { act: 'stkeep', id: 'stTEST01' }).code === 'kept', 'one keeper at a time');
+  ok(c(A, { act: 'send', to: 'stTEST01', kind: 'gift', mid: 'mDon0001', payload: JSON.stringify({ gift: { kind: 'res', res: 'food', n: 5 } }) }).ok && c(B, { act: 'sync' }).stMail.length === 1, 'donations go to whoever is keeping it');
+  ok(c(B, { act: 'claim', mid: 'mDon0001', accept: true }).ok, 'and the keeper takes them in');
+  ok(c(A, { act: 'sthelm', id: 'stTEST01', take: true }).ok && c(A, { act: 'stget', id: 'stTEST01' }).helm === 'shipAAAA', 'the helm can be taken while it’s only being kept');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
