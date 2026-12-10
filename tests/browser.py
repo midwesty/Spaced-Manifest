@@ -790,6 +790,7 @@ def steps(pg, name):
     pg.evaluate("""() => { const h = FLEET._mock.hub, F = { id: 'mockLark01', name: 'Wandering Lark', captain: 'Captain Ines Ruiz' }; window._lark = (job, gift) => h({ pass: 'test', ship: F, act: 'send', to: SIM.S.fh.id, kind: 'gift', mid: 'jm' + Math.random().toString(36).slice(2, 10), payload: JSON.stringify({ v: 1, ship: 'Wandering Lark', gift: gift || null, job }) });
       h({ pass: 'test', ship: F, act: 'sync', info: { day: 42, awake: 18, asleep: 260, morale: 64, seed: 424242, loc: { s: 'landfall', p: null, to: null, k: 0, since: Date.now() - 9e6 }, jobs: [{ id: 'jL1', kind: 'deliver', res: 'water', n: 10, pay: { kind: 'res', res: 'parts', n: 5 }, by: 'escrow', status: 'open', posted: 42 }] } }); SIM.S.res.water = Math.max(SIM.S.res.water, 500); }""")
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(200); pg.click('#flnow'); pg.wait_for_timeout(1500)
+    if pg.locator('[data-fldockwhy]').count() < 1: errors.append(f'{name}: no reason shown for not docking')
     pg.click('#jobopen'); pg.wait_for_selector('#jobtheirs')
     if 'Deliver 10' not in pg.inner_text('#jobtheirs'): errors.append(f'{name}: the Lark’s job is not on the board')
     pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_25_jobs.png')

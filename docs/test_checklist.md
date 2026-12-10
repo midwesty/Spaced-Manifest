@@ -384,3 +384,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] They hand it in (deliveries leave their stores); after your game checks in you get the goods, they get the reward, and the job leaves the board.
 - [ ] Cancel a job: an escrow reward comes back to your stores; an allowance reward goes back to the allowance.
 - [ ] A job someone else already took can't be taken; a job can't be paid twice.
+- [ ] (v0.79.1) After a friend's game checks in on today's version: systems they've visited show named on your star map, marked "charted by the (their ship)", in any galaxy.
+- [ ] Star map → Fleet colonies lists every friend's colony; Show jumps the map to it (switching galaxy if needed). Systems with their colonies count as charted.
+- [ ] Comms: when you can't dock with a fleet ship, it says why (not in this system, travelling, no docking bay or EVA airlock, docking not allowed).

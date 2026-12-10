@@ -1967,5 +1967,15 @@ SIM.advance(1440 * 2); sane(SIM.S);
   B.S.map.visited.push(ch.sys); ok(B.jobCanHandIn(ch) === '', 'after a visit it can be handed in');
   const parts = A.S.res.parts; ok(A.jobCancel(ch.id) === '' && A.S.res.parts === parts && A.jobAllowLeft() === left, 'cancelling an allowance job gives the allowance back');
 }
+// ---- 78. v0.79.1: friends' charts say who charted them; their colony systems count as charted ----
+{
+  const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(1401); X.createCaptain({ first: 'C', last: 'D' }); X.S.cfg.switches.fleet = true;
+  const a = X.S.map.systems.find(q => !q.br && q.id !== X.S.map.here), b = X.S.map.systems.find(q => !q.br && q.id !== X.S.map.here && q.id !== a.id);
+  Object.assign(X.fleetState(), { id: 'shipMEME', joined: true, members: [{ id: 'shipFRND', ship: 'The Street Walker Gale', status: 'active', info: { vis: [a.id], cols: [{ n: 'Hope', s: b.id, p: b.planets[0] && b.planets[0].id, pop: 12 }] } }] });
+  X.fleetApply();
+  ok(X.chartLevel(a) === 2 && X.chartedBy(a.id) === 'Street Walker Gale', 'a friend’s charted system shows who charted it');
+  ok(X.chartLevel(b) === 2 && X.chartedBy(b.id) === 'Street Walker Gale', 'a system with a friend’s colony counts as charted');
+  X.S.map.visited.push(a.id); ok(X.chartedBy(a.id) === '', 'once we visit, it’s our own chart');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

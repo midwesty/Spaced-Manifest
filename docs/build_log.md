@@ -16,6 +16,11 @@
 
 
 
+## v0.79.1 — shared charts and dock reasons (Dec 10, 2026)
+- Friends' charts already showed on our map; now they say who charted them ("charted by the …"), and systems holding a friend's colony count as charted too.
+- Star map: a readable Fleet colonies list with Show (jumps to the right galaxy).
+- Comms: a fleet ship you can't dock with says why, instead of hiding the button. A full docking bay doesn't block docking.
+
 ## v0.79.0 — the fleet jobs board (Dec 10, 2026)
 - Space → Comms → 📋 Fleet jobs board. Jobs: deliver supplies to my ship, chart a system (visit it), settle a colony there. Up to 8 posted at once.
 - Rewards: held back from the poster's stores (returned if cancelled), or the weekly fleet allowance (1,000 supplies a week per captain, made fresh).
