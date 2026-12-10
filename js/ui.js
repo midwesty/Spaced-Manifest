@@ -2473,6 +2473,7 @@ function openVault(keepFocus) {
 /* ---------- the fleet (v0.66): Space → Comms, friends' Daily Gales, gifts and crew transfers through a shared hub ---------- */
 const FLON = () => !!(D.fleet && D.fleet.on);
 const fleetLive = () => FLON() && S && SIM.fleetOn() && S.fh && S.fh.joined;
+function fleetNameIdea() { const cap = S.captain && S.people[S.captain]; return /virgin/i.test(S.shipName) && cap ? S.shipName.replace(/virgin/i, cap.name.first) : S.shipName; }   // 'The Virgin Gale' → 'The Jerk Gale'
 const FST = { busy: false, last: 0, next: 0, fails: 0, err: '', ok: 0 };
 function newShipId() { const a = new Uint8Array(9); try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); } return 'sh' + Array.from(a, b => (b % 36).toString(36)).join(''); }
 const newMid = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -2481,12 +2482,15 @@ function shipCard() { const cap = S.captain && S.people[S.captain]; return { id:
 const agoText = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 60 ? s + 's ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago'; };
 const otherShips = () => (S.fh.members || []).filter(m => m.status === 'active' && m.id !== S.fh.id);
 const shipName = id => { const m = (S.fh.members || []).find(x => x.id === id); return m ? SIM.bareShip(m.ship) : 'other ship'; };
-async function fleetJoin(url, pass) {
+async function fleetJoin(url, pass, name) {
   const F = SIM.fleetState(); if (!F.id) F.id = newShipId();
   const cfg = { url: String(url || '').trim(), pass: String(pass || '') };
   if (!cfg.url) throw new Error('Paste the hub link first.');
-  const r = await FLEET.call(cfg, { act: 'join', ship: shipCard() });
+  const card = Object.assign(shipCard(), name ? { name } : {});
+  const r = await FLEET.call(cfg, { act: 'join', ship: card });
   if (!r.ok) throw new Error(r.error || 'The hub said no.');
+  if (name && name !== S.shipName) SIM.renameShip(name);
+  UI.flMsg = ''; UI.flUrl = UI.flPass = UI.flName = null;
   Object.assign(F, { url: cfg.url, pass: cfg.pass, joined: true, members: (r.members || []).map(m => Object.assign(m, { ship: SIM.bareShip(m.ship) })), cursor: 0, galeAt: 0, galeSent: -1, feed: [], gales: {}, inbox: [] });
   const hz = S.hazLog || []; F.hazSent = hz.length ? hz[hz.length - 1].uid : -1;
   S.cfg.switches.fleet = true; FST.fails = 0; FST.err = ''; FST.next = 0;
@@ -2569,12 +2573,15 @@ function viewComms(m) {
     m.innerHTML = `<h2 class="sr-only">Comms</h2><section class="card"><h3 style="margin-top:0">📡 Fleet Hub</h3>
       <p style="font-size:.92rem">Link the ${esc(SIM.bareShip(S.shipName))} with friends’ ships. Each ark stays its own nation in its own game, but you see each other’s news and Daily Gale, and can send gifts and crew. Up to ${G.cap} ships per fleet.</p>
       <p class="muted" style="font-size:.85rem">Your fleet’s host makes a Google Sheet hub and gives everyone the link and password. Nothing arrives in your save until you accept it.</p>
-      <label class="field"><span>Your ship’s name in the fleet (every ark starts as the Virgin Gale, so make it yours)</span><input id="flname" maxlength="40" autocomplete="off" value="${esc(S.shipName)}"></label>
-      <label class="field"><span>Hub link (ends in /exec)</span><input id="flurl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(F.url || '')}"></label>
-      <label class="field"><span>Fleet password</span><input id="flpass" type="password" autocomplete="off" value="${esc(F.pass || '')}"></label>
-      <div class="row"><button class="btn primary" id="fljoin">Join the fleet</button></div><p id="flmsg" role="status" class="muted" style="font-size:.88rem;margin:6px 0 0"></p></section>
-      <section class="card"><details><summary>Try it alone first</summary><p style="font-size:.88rem">Uses a pretend hub inside the game, with one pretend ship that sends a gift and two crew. Nothing leaves your device, but anything you accept really joins this save.</p><button class="btn" id="flmock">Try with a pretend fleet</button></details></section>`;
-    const go = async (url, pass, mock) => { const msg = $('#flmsg'); const nm = $('#flname').value.trim(); if (nm && nm !== S.shipName) { const e = SIM.renameShip(nm); if (e) { msg.textContent = e; return; } } msg.textContent = 'Linking…'; try { await fleetJoin(url, pass); if (mock) { const e = await FLEET.mockFriend(S, D); if (e) throw new Error(e); FST.next = 0; await fleetSync(); } AUDIO.play('confirm'); renderMain(); focusSel('#flhead'); } catch (e) { msg.textContent = e.message || String(e); AUDIO.play('error'); } };
+      <label class="field"><span>Your ship’s name in the fleet (every ark starts as the Virgin Gale, so yours takes your captain’s name; change it if you like)</span><input id="flname" maxlength="40" autocomplete="off" value="${esc(UI.flName != null ? UI.flName : fleetNameIdea())}"></label>
+      <label class="field"><span>Hub link (ends in /exec)</span><input id="flurl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(UI.flUrl != null ? UI.flUrl : F.url || '')}"></label>
+      <label class="field"><span>Fleet password</span><input id="flpass" type="password" autocomplete="off" value="${esc(UI.flPass != null ? UI.flPass : F.pass || '')}"></label>
+      <div class="row"><button class="btn primary" id="fljoin">Join the fleet</button></div><p id="flmsg" role="status" class="muted" style="font-size:.88rem;margin:6px 0 0">${esc(UI.flMsg || '')}</p></section>
+      <section class="card"><details id="fltry"${UI.flTry ? ' open' : ''}><summary>Try it alone first</summary><p style="font-size:.88rem">Uses a pretend hub inside the game, with one pretend ship that sends a gift and two crew. Nothing leaves your device, but anything you accept really joins this save.</p><button class="btn" id="flmock">Try with a pretend fleet</button></details></section>`;
+    const say = t => { UI.flMsg = t; const e = $('#flmsg'); if (e) e.textContent = t; };
+    const go = async (url, pass, mock) => { const nm = $('#flname').value.trim().slice(0, 40); say('Linking…'); try { if (!nm) throw new Error('Give your ship a name.'); await fleetJoin(url, pass, nm); if (mock) { const e = await FLEET.mockFriend(S, D); if (e) throw new Error(e); FST.next = 0; await fleetSync(); } AUDIO.play('confirm'); renderMain(); focusSel('#flhead'); } catch (e) { say(e.message || String(e)); AUDIO.play('error'); } };
+    $('#fltry').ontoggle = e => { UI.flTry = e.target.open; };
+    $('#flname').oninput = e => { UI.flName = e.target.value; }; $('#flurl').oninput = e => { UI.flUrl = e.target.value; }; $('#flpass').oninput = e => { UI.flPass = e.target.value; };
     $('#fljoin').onclick = () => go($('#flurl').value, $('#flpass').value);
     $('#flmock').onclick = () => go('mock:', 'test', true);
     return;
@@ -2684,7 +2691,7 @@ function tick() {
   }
   const d = Math.floor(S.t / SIM.DAY);
   updateTop(); followText(); hazardWatch(); paperWatch(); eventWatch(); fpWatch(); chalWatch(); fleetWatch();
-  if (S.log.length !== UI.lastLogLen) { UI.lastLogLen = S.log.length; renderCam(); if (!UI.sheet && (UI.tab === 'log' || UI.tab === 'missions')) renderMain(); }
+  if (S.log.length !== UI.lastLogLen) { UI.lastLogLen = S.log.length; renderCam(); const ae = document.activeElement, typing = ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName) && $('#main') && $('#main').contains(ae); if (!UI.sheet && !typing && (UI.tab === 'log' || UI.tab === 'missions')) renderMain(); }
   if (d !== UI.lastDay) { UI.lastDay = d; if (!UI.sheet && UI.tab !== 'menu' && !(document.activeElement && /SELECT|INPUT/.test(document.activeElement.tagName))) renderMain(); save(); }
 }
 boot();
