@@ -306,6 +306,16 @@ for k in evj['kinds']:
         for o in st['options']:
             for r in list(o.get('cost', {})) + list(o.get('loot', {})):
                 if res_ids and r not in res_ids: err.append(f"events: {k['id']}.{st['id']}.{o['id']} unknown resource {r}")
+# crew names (v0.81)
+nmj = J('names.json')
+for k, c in nmj['cultures'].items():
+    for g in ('man', 'woman', 'last'):
+        if len(c.get(g, [])) < 20: err.append(f'names: {k} needs at least 20 {g} names')
+        if len(set(c.get(g, []))) != len(c.get(g, [])): err.append(f'names: {k} lists a {g} name twice')
+for o, k in nmj['origins'].items():
+    if k not in nmj['cultures']: err.append(f'names: origin {o} points at unknown culture {k}')
+for p in J('manifest_v01.json')['sleepers']:
+    if p['origin'].startswith('Earth') and p['origin'] not in nmj['origins']: err.append(f"names: Earth origin {p['origin']} has no culture")
 # the fleet hub (v0.66)
 flj = J('fleet.json'); rids = {x['id'] for x in J('resources.json')}
 for r in flj['gifts']['res']:

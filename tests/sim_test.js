@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
@@ -1993,6 +1993,39 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(A.fleetHold('m1', 'crew', { lead: sl[0].id, ids: pk.ids, label: pk.label }, 'shipBBBB') === '' && pk.ids.every(id => A.S.people[id].state === 'departed'), 'they leave in transit');
   const B = freshSim(); B.setData(FD()); B.newGame(1503); B.createCaptain({ first: 'C', last: 'D' }); const before = B.sleepers().length;
   ok(B.fleetAccept({ kind: 'crew', payload: JSON.stringify(pk.payload) }, 'Lark') === '' && B.sleepers().length === before + 15, 'they arrive still asleep, ready to wake');
+}
+// ---- 80. v0.81: every ark rolls its own crew; the one-time name swap ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') }), man = load('manifest_v01.json').sleepers, M = {}; for (const p of man) M[p.id] = p;
+  const mk = seed => { const X = freshSim(); X.setData(FD()); X.newGame(seed); X.createCaptain({ first: 'A', last: 'B' }); return X; };
+  const A = mk(1601), A2 = mk(1601), B = mk(1602), nm = X => man.map(p => X.S.people[p.id].name.first + ' ' + X.S.people[p.id].name.last);
+  const a = nm(A), b = nm(B), same = a.filter((x, i) => x === b[i]).length;
+  ok(JSON.stringify(a) === JSON.stringify(nm(A2)), 'same seed, same crew');
+  ok(same < 6, 'two arks share almost no names (' + same + ' of 300)');
+  ok(man.every(p => { const q = A.S.people[p.id]; const t = o => Object.values(o).reduce((x, y) => x + y, 0); return t(q.stats) === t(p.stats) && q.earthProfession === p.earthProfession && q.dept === p.dept; }), 'jobs stay; stats are reshuffled with the same total');
+  ok(man.some(p => JSON.stringify(A.S.people[p.id].stats) !== JSON.stringify(p.stats)), 'and some stats really do move');
+  const fam = man.filter(p => (p.family || []).some(f => M[f.id] && M[f.id].name.last === p.name.last));
+  ok(fam.length > 10 && fam.every(p => p.family.filter(f => M[f.id] && M[f.id].name.last === p.name.last).every(f => A.S.people[f.id].name.last === A.S.people[p.id].name.last)), 'families who shared a surname still do');
+  // an old save: sleepers keep the template names until loaded once; anyone woken keeps theirs
+  const O = mk(1603), old = JSON.parse(O.serialize()); delete old.crewRolled; for (const p of man) old.people[p.id].name = Object.assign({}, p.name);
+  old.people.S001.state = 'active'; old.people.S001.wokeAt = 5;
+  const L = freshSim(); L.setData(FD()); L.load(old);
+  ok(L.S.people.S001.name.first === M.S001.name.first && man.filter(p => p.id !== 'S001' && L.S.people[p.id].name.first + L.S.people[p.id].name.last !== p.name.first + p.name.last).length > 250, 'loading an old save rolls the never-woken sleepers, and keeps anyone known');
+  ok(L.S.crewRolled && (L.load(JSON.parse(L.serialize())), L.S.people.S002.name.first === L.S.people.S002.name.first), 'only once');
+  // the swap: both arks have Joe Schmoe awake; exactly one side swaps, decided the same way in both games
+  const P = mk(1604), Q = mk(1605); P.S.cfg.switches.fleet = Q.S.cfg.switches.fleet = true;
+  for (const [X, id] of [[P, 'S010'], [Q, 'S020']]) { const pp = X.S.people[id]; pp.state = 'active'; pp.wokeAt = 1; pp.name = { first: 'Joe', last: 'Schmoe' }; }
+  Object.assign(P.fleetState(), { id: 'shipPPPP', joined: true }); Object.assign(Q.fleetState(), { id: 'shipQQQQ', joined: true });
+  P.S.fh.members = [{ id: 'shipQQQQ', ship: 'Q', status: 'active', info: { nm: Q.knownNames() } }]; Q.S.fh.members = [{ id: 'shipPPPP', ship: 'P', status: 'active', info: { nm: P.knownNames() } }];
+  P.fleetApply(); Q.fleetApply();
+  const pj = P.S.people.S010.name, qj = Q.S.people.S020.name, sw = [pj, qj].filter(n => n.first === 'Schmoe' && n.last === 'Joe').length;
+  ok(sw === 1, 'one Joe Schmoe becomes Schmoe Joe, the other stays (' + JSON.stringify([pj, qj]) + ')');
+  ok([P.S.people.S010, Q.S.people.S020].some(p => (p.plog || []).some(e => /was Joe Schmoe/.test(e.text))), 'the file notes the old name');
+  P.fleetApply(); ok(JSON.stringify(P.S.people.S010.name) === JSON.stringify(pj), 'it only happens once');
+  // a twin on our own ship: the one who arrived from another ark swaps
+  const T = mk(1606); T.S.cfg.switches.fleet = true; Object.assign(T.fleetState(), { id: 'shipTTTT', joined: true, members: [] });
+  const t1 = T.S.people.S030, t2 = T.S.people.S031; for (const q of [t1, t2]) { q.state = 'active'; q.wokeAt = 1; q.name = { first: 'Ann', last: 'Lee' }; } t2.fleetFrom = 'Lark';
+  T.fleetApply(); ok(t1.name.first === 'Ann' && t2.name.first === 'Lee', 'a twin who arrived from another ark is the one renamed');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

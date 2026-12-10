@@ -394,3 +394,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Pick a colony as the destination: it opens a supply run with that many sleepers.
 - [ ] A sleeper's own file has a Transfer button too. Anyone awake in the shipment drops the limit to 8.
 - [ ] A station without a cryo bay or med bay warns that sleepers stay frozen there until it has them.
+- [ ] (v0.81) Start a new game twice with different seeds: the Manifest names (and some stats) differ; jobs and departments stay the same.
+- [ ] Load your existing save: the log says CAM re-checked the cryo records. Sleepers who were never woken have new names; everyone you've woken, and anyone who came from a friend, keeps theirs. Families still share a surname.
+- [ ] After both you and your partner load this version and check in: anyone awake on both ships with the same name gets first and last swapped on one side only (e.g. Joe Schmoe → Schmoe Joe). Their file notes the old name. It happens once.
+- [ ] A twin a friend sent you (same name as someone already aboard) is the one who gets swapped.
+- [ ] Alien crew recruits draw from bigger name pools (about 25 first names and 13 surnames per people).

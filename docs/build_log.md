@@ -16,6 +16,14 @@
 
 
 
+## v0.81.0 — every ark rolls its own crew; one-time name swap (Dec 10, 2026)
+- data/names.json: 17 Earth cultures (about 1,000 first names, about 680 surnames), matched to each sleeper's origin; off-world origins mix cultures.
+- New games roll the 300 sleepers from the seed: names, a small age shift (not for parents and children), stats reshuffled with each person's total kept, skills nudged with the main specialty kept. Jobs, departments and the overall mix stay. Families who shared a surname still do. Same seed, same crew.
+- Existing saves: on first load, sleepers who were never woken are rolled once; the woken, arrivals from friends and the captain keep everything.
+- One-time name swap for arks linked before this: each check-in shares the names of known crew; a person with the same name on both ships gets first and last swapped on one side, by a coin flip both games compute the same way. Twins on our own ship: the arrival swaps. Noted in their file. ROADMAP: remove nameSwapOnce once testers are past it.
+- Alien peoples' crew name pools grown to about 25 first names and 13 surnames each.
+- Fix: captains created without chosen stats now get default stats.
+
 ## v0.80.0 — station captain fix, galaxies open for good, sending sleepers (Dec 10, 2026)
 - Fix: station captains were made without stats, so their panel crashed. New captains always get stats; saves missing them are repaired on load.
 - A galaxy you've been linked to stays open for good. If its ark leaves the fleet it's marked "signal lost" but stays fully reachable.
