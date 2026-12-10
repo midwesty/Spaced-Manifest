@@ -73,7 +73,10 @@ async function mockFriend(S0, D0) {
   const h = await mockHub(), F = { id: 'mockLark01', name: 'Wandering Lark', captain: 'Captain Ines Ruiz' };
   const base = { pass: 'test', ship: F };
   let r = h(Object.assign({ act: 'join' }, base)); if (!r.ok) return r.error;
-  h(Object.assign({ act: 'sync', info: { day: 40, awake: 18, asleep: 260, morale: 64, here: 'Kesh', colonies: 1, headline: 'Lark crew finish their first greenhouse', ver: 'test' },
+  const code = root.SIM && root.SIM.brCode ? root.SIM.brCode(F.id) : 'bx', home = D0.cluster.home.id;
+  h(Object.assign({ act: 'sync', info: { day: 40, awake: 18, asleep: 260, morale: 64, here: 'Kesh', colonies: 2, headline: 'Lark crew finish their first greenhouse', ver: 'test',
+    seed: 424242, loc: { s: code + '_sys3', to: null, k: 0 }, vis: [code + '_sys1', code + '_sys2', code + '_sys3'],
+    cols: [{ n: 'Lark Landing', s: home, p: home + '_2', pop: 9 }, { n: 'Greenhope', s: code + '_sys3', p: code + '_sys3_0', pop: 6 }] },
     posts: [{ kind: 'news', text: 'Greetings from the Lark. Our hydroponics finally work.' }],
     gale: JSON.stringify({ issue: 40, day: 39, awake: 18, morale: 64, food: 210, headline: 'Lark crew finish their first greenhouse', sections: [{ title: 'Ship news', items: [{ kind: 'good', text: 'The greenhouse is producing.' }, { kind: 'info', text: 'Two sleepers woke this week.' }] }], editorial: 'A good week. Keep the lights on, Lark.' }) }, base));
   const me = S0.fh && S0.fh.id;

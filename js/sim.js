@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.66.1';
+const VERSION = '0.67.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -872,8 +872,9 @@ function upgradeRoom(uid) {
   log('Upgrade work started on the ' + D.room[r.type].label + ' (to ' + D.up.tiers[r.up - 1].label + '). It keeps working meanwhile.', 'info'); return '';
 }
 /* ---------- the star map: the first cluster, generated from the seed ---------- */
-function genCluster() {
-  const C = D.cluster; let st = (S.seed ^ 0x9e3779b9) >>> 0;
+function genCluster() { return genClusterFor(S.seed); }
+function genClusterFor(seed) {   // v0.67: a friend's galaxy is built from their number the same way
+  const C = D.cluster; let st = (seed ^ 0x9e3779b9) >>> 0;
   const r = () => { st = (st + 0x6D2B79F5) | 0; let t = Math.imul(st ^ st >>> 15, 1 | st); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const pick = (w) => { const tot = Object.values(w).reduce((a, b) => a + b, 0); let x = r() * tot; for (const k in w) { x -= w[k]; if (x <= 0) return k; } return Object.keys(w)[0]; };
   const used = new Set([C.home.name]);
@@ -897,17 +898,22 @@ function genCluster() {
 }
 const sysOf = id => S.map.systems.find(q => q.id === id);
 const here = () => sysOf(S.map.here);
-const lyBetween = (a, b) => Math.round(Math.hypot(a.x - b.x, a.y - b.y) * 10) / 10;
+const brOf = s => !s ? '' : s.id === D.cluster.home.id ? '*' : (s.br || '');   // '*' the shared home system, '' our galaxy, else a friend's
+const sameBr = (a, b) => { const x = brOf(a), y = brOf(b); return x === '*' || y === '*' || x === y; };
+const viaPortal = (a, b) => { const x = brOf(a), y = brOf(b); return !!(a && b) && x !== y && ((x && x !== '*') || (y && y !== '*')); };
+const portalDays = () => (D.fl && D.fl.portal ? D.fl.portal.hours / 24 : 0.2);
+const lyBetween = (a, b) => { if (sameBr(a, b)) return Math.round(Math.hypot(a.x - b.x, a.y - b.y) * 10) / 10; const h = D.cluster.home.at; return Math.round((Math.hypot(a.x - h[0], a.y - h[1]) + Math.hypot(h[0] - b.x, h[1] - b.y)) * 10) / 10; };
 function sensorRange() { return D.cluster.travel.sensorRange + shipStats().val.sensors * D.cluster.travel.sensorPerPoint; }
 function chartLevel(sys) {   // 0 uncharted, 1 star seen by sensors, 2 visited
   if (S.map.visited.includes(sys.id)) return 2;
+  if (S.fh && S.fh.seen && S.fh.seen[sys.id]) return 2;   // charted by a ship in our fleet
   const h = here(); return h && lyBetween(h, sys) <= sensorRange() ? 1 : 0;
 }
 function tripFor(id) {
   const to = sysOf(id), from = here(); if (!to || !from) return null;
   const T = D.cluster.travel, st = shipStats().val, ly = lyBetween(from, to);
   const tc = STX() ? effAmt('helm_watch', 'travelTime') : 0, fc = STX() ? effAmt('plot_course', 'travelFuel') : 0;
-  return { ly, days: Math.round(ly * T.daysPerLY * T.speedRef / Math.max(1, st.speed) * (1 - tc) * 10) / 10, fuel: Math.ceil(st.fuel * ly / T.fuelLY * (1 - fc)) };
+  return { ly, portal: viaPortal(from, to), days: Math.round((ly * T.daysPerLY * T.speedRef / Math.max(1, st.speed) * (1 - tc) + (viaPortal(from, to) ? portalDays() : 0)) * 10) / 10, fuel: Math.ceil(st.fuel * ly / T.fuelLY * (1 - fc)) };
 }
 /* ---------- supply runs and routes (v0.57): jump-capable freighters and gunships carry cargo, crew and frozen sleepers
    to your colonies in other systems, bring surplus home, and meet the Gale wherever it is ---------- */
@@ -917,7 +923,7 @@ function galeSys() { return S.map.trip ? S.map.trip.to : S.map.here; }
 function colPop(col) { return S.order.filter(id => { const p = P(id); return p && p.colony === col.id && p.state === 'colony'; }).length; }
 function runLeg(c, fromSys, toSys) {
   const a = sysOf(fromSys), b = sysOf(toSys); if (!a || !b) return null; const J = JR(), st = craftStats(c), T = D.cluster.travel, ly = lyBetween(a, b);
-  return { ly, days: Math.max(J.minDays, Math.round(ly * T.daysPerLY * T.speedRef / Math.max(1, st.speed) * J.daysMul * 10) / 10), fuel: Math.ceil(ly * st.mass * J.fuelPerLYMass * (1 - st.economy / 100)) };
+  return { ly, portal: viaPortal(a, b), days: Math.max(J.minDays, Math.round((ly * T.daysPerLY * T.speedRef / Math.max(1, st.speed) * J.daysMul + (viaPortal(a, b) ? portalDays() : 0)) * 10) / 10), fuel: Math.ceil(ly * st.mass * J.fuelPerLYMass * (1 - st.economy / 100)) };
 }
 function runPlan(o) {   // o: { craft, colony, crew:[], people:[], cargo:{res:n}, sleepers:n, back:'surplus'|'none' }
   const c = S.fleet.find(q => q.id === o.craft), col = colonyById(o.colony); if (!c || !col) return null;
@@ -1032,6 +1038,7 @@ function routesDay() {
 function canTravel(id) {
   if (S.map.trip || S.map.hop) return 'The ship is already under way.';
   if (id === S.map.here) return 'You are here.';
+  { const to = sysOf(id); if (to && to.br && !fleetBranchOpen(to.br)) return 'The portal to that galaxy is closed: their ship isn’t in our fleet now.'; }
   const t = tripFor(id); if (!t) return 'Unknown destination.';
   if (S.missions.some(m => !m.done)) return 'A team is still out. The ship will not leave without them.';
   if (S.fleet.some(c => c.status === 'away')) return 'A craft is still out.';
@@ -1081,7 +1088,7 @@ function planetById(id) { for (const sy of S.map.systems) { const p = sy.planets
 function faunaOf(pl) {
   if (!D.fauna) return [];
   if (S.fauna[pl.id]) return S.fauna[pl.id];
-  let h = (S.seed ^ 0x51ed27) >>> 0; for (const ch of pl.id) h = Math.imul(h ^ ch.charCodeAt(0), 2654435761) >>> 0;
+  let h = ((pl.seed != null ? pl.seed : S.seed) ^ 0x51ed27) >>> 0; for (const ch of (pl.lid || pl.id)) h = Math.imul(h ^ ch.charCodeAt(0), 2654435761) >>> 0;
   let st = h; const r = () => { st = (st + 0x6D2B79F5) | 0; let t = Math.imul(st ^ st >>> 15, 1 | st); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const ri2 = (a, b) => a + Math.floor(r() * (b - a + 1)), pick = a => a[Math.floor(r() * a.length)];
   const fams = D.fauna.families.filter(f => f.biomes.includes(pl.biome)), rng = D.fauna.perWorld[pl.biome] || [1, 3];
@@ -3316,9 +3323,9 @@ const COL = () => (D.col && S.cfg.switches.colonies !== false ? D.col : null);
 function sitesOf(pl) {
   const C = D.col; if (!C || !pl || pl.scan < 2 || C.rules.noColony.includes(pl.biome)) return [];
   const X = C.sites, out = [];
-  for (let i = 0; i < 3; i++) { const h = k => (hstr(pl.id + ':' + i + ':' + k) % 1000) / 1000;
+  const pk = pl.lid || pl.id; for (let i = 0; i < 3; i++) { const h = k => (hstr(pk + ':' + i + ':' + k) % 1000) / 1000;
     const fert = Math.round((X.fertility[pl.biome] || 0.5) * (0.6 + h('f') * 0.8) * 100) / 100, water = Math.round((X.water[pl.biome] || 0.5) * (0.6 + h('w') * 0.8) * 100) / 100, ore = Math.round((0.5 + h('o')) * 100) / 100, shelter = Math.round(h('s') * 50) / 100;
-    out.push({ id: pl.id + ':s' + i, name: X.names[hstr(pl.id + i) % X.names.length], fertility: fert, water, ore, shelter, taken: (S.colonies || []).some(c => c.site === pl.id + ':s' + i) }); }
+    out.push({ id: pl.id + ':s' + i, name: X.names[hstr(pk + i) % X.names.length], fertility: fert, water, ore, shelter, taken: (S.colonies || []).some(c => c.site === pl.id + ':s' + i) }); }
   return out;
 }
 const colonyById = id => (S.colonies || []).find(c => c.id === id);
@@ -4027,7 +4034,51 @@ function fleetInfo() {
   const h = here(), w = working(), trip = S.map.trip;
   const ps = S.papers || [], last = ps[ps.length - 1];
   return { day: Math.floor(S.t / DAY) + 1, awake: awake().length, asleep: sleepers().length, morale: w.length ? Math.round(w.reduce((a, p) => a + p.morale, 0) / w.length) : 0,
-    here: trip ? 'travelling to ' + (sysOf(trip.to) || { name: '?' }).name : (h ? h.name : '?'), colonies: (S.colonies || []).length, headline: last ? String(last.headline).slice(0, 160) : '', ver: VERSION };
+    here: trip ? 'travelling to ' + (sysOf(trip.to) || { name: '?' }).name : (h ? h.name : '?'), colonies: (S.colonies || []).length, headline: last ? String(last.headline).slice(0, 160) : '', ver: VERSION,
+    seed: S.seed, loc: { s: gidOf(trip ? trip.from : S.map.here), to: trip ? gidOf(trip.to) : null, k: trip ? Math.round(Math.min(1, (S.t - trip.start) / Math.max(1, trip.end - trip.start)) * 100) / 100 : 0 },
+    vis: S.map.visited.filter(id => { const q = sysOf(id); return q && !q.br && id !== D.cluster.home.id; }).slice(0, 120).map(gidOf),
+    cols: (S.colonies || []).slice(0, 30).map(c => ({ n: c.name, s: gidOf(c.sys), p: gidOf(c.planet), pop: colPop(c) })) };
+}
+/* ---------- the shared universe (v0.67): the home system is everyone's crossroads; a portal in its orbit leads
+   to each linked friend's galaxy, rebuilt here from their galaxy number. Ids that leave this game get our branch code. ---------- */
+const brCode = id => 'b' + hstr(String(id)).toString(36).slice(0, 6);
+const myCode = () => (S.fh && S.fh.id ? brCode(S.fh.id) : null);
+function gidOf(id) {   // our id → the id every game in the fleet uses
+  const c = myCode(); if (!id || !c) return id;
+  const sy = sysOf(id) || S.map.systems.find(q => q.planets.some(p => p.id === id));
+  return !sy || sy.br || sy.id === D.cluster.home.id ? id : c + '_' + id;
+}
+function lidOf(g) { const c = myCode(); return c && typeof g === 'string' && g.indexOf(c + '_') === 0 ? g.slice(c.length + 1) : g; }
+function fleetBranchOpen(code) { return !!(S.fh && (S.fh.members || []).some(m => m.status === 'active' && brCode(m.id) === code && m.id !== S.fh.id)); }
+function fleetBranch(fid, seed, name) {   // add a friend's galaxy to our map (once), named for their ship
+  const code = brCode(fid), have = S.map.systems.filter(q => q.br === code);
+  if (have.length) { for (const q of have) q.brName = name; return false; }
+  seed = Number(seed) >>> 0; const g = genClusterFor(seed), home = D.cluster.home.id;
+  for (const sy of g.systems) { if (sy.id === home) continue;
+    S.map.systems.push(Object.assign(sy, { id: code + '_' + sy.id, lid: sy.id, br: code, brName: name, known: 0, planets: sy.planets.map(p => Object.assign(p, { id: code + '_' + p.id, lid: p.id, seed })) })); }
+  return true;
+}
+function fleetBranches() {   // the galaxies on our map: ours, then each friend's
+  const out = [{ code: '', name: 'Our galaxy', open: true }], seen = new Set();
+  for (const q of S.map.systems) if (q.br && !seen.has(q.br)) { seen.add(q.br); out.push({ code: q.br, name: q.brName || 'A friend', open: fleetBranchOpen(q.br) }); }
+  return out;
+}
+function inBranch(sys, code) { const b = brOf(sys); return b === '*' || b === (code || ''); }
+/* after each check-in: add new friends' galaxies, and learn what they've charted */
+function fleetApply() {
+  const F = fleetState(), seen = {}; let added = 0;
+  for (const m of F.members || []) { if (m.id === F.id || m.status !== 'active' || !m.info) continue; const i = m.info;
+    if (i.seed != null && isFinite(Number(i.seed)) && fleetBranch(m.id, i.seed, m.ship)) { added++; log('A portal opened in orbit of ' + D.cluster.home.name + ': it leads to the ' + bareShip(m.ship) + '’s galaxy.', 'good'); }
+    for (const g of Array.isArray(i.vis) ? i.vis.slice(0, 200) : []) { const id = lidOf(String(g)); if (sysOf(id)) seen[id] = true; } }
+  F.seen = seen; return added;
+}
+/* friends' ships and colonies, placed on our map */
+function fleetMarks() {
+  const F = S.fh, out = []; if (!F || !F.joined) return out;
+  for (const m of F.members || []) { if (m.id === F.id || m.status !== 'active' || !m.info) continue; const i = m.info, ship = bareShip(m.ship);
+    if (i.loc && i.loc.s) { const at = lidOf(String(i.loc.s)), to = i.loc.to ? lidOf(String(i.loc.to)) : null; if (sysOf(at)) out.push({ kind: 'ship', fid: m.id, ship, sys: at, to: to && sysOf(to) ? to : null, k: Number(i.loc.k) || 0, seen: m.seen }); }
+    for (const c of Array.isArray(i.cols) ? i.cols.slice(0, 40) : []) { const sy = lidOf(String(c.s || '')), pl = lidOf(String(c.p || '')); if (sysOf(sy)) out.push({ kind: 'colony', fid: m.id, ship, sys: sy, planet: planetById(pl) ? pl : null, name: String(c.n || 'a colony').slice(0, 40), pop: Number(c.pop) || 0 }); } }
+  return out;
 }
 function fleetLeave() {
   const F = fleetState(); for (const mid of Object.keys(F.out)) fleetResolve(mid, 'returned');
@@ -4104,7 +4155,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, fleetOn, fleetState, fleetGroup, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, fleetOn, fleetState, fleetGroup, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

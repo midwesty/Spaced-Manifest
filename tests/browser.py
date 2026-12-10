@@ -590,6 +590,19 @@ def steps(pg, name):
     pg.locator('[data-flgale]').first.click(); pg.wait_for_selector('#paperhead')
     if 'greenhouse' not in pg.inner_text('#main'): errors.append(f'{name}: the friend’s Gale did not show')
     pg.screenshot(path=f'{SHOTS}/{name}_13c_fleetgale.png', full_page=True); no_overflow(pg, name, 'fleet gale')
+    # v0.67: the portal and the friend's galaxy on the star map
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_timeout(300)
+    if pg.locator('[data-mapbr]').count() < 2: errors.append(f'{name}: no galaxy picker on the star map')
+    else:
+        code = pg.evaluate("SIM.brCode('mockLark01')")
+        pg.locator(f'[data-mapbr="{code}"]').first.click(); pg.wait_for_timeout(400)
+        if 'portal' not in pg.inner_text('#main'): errors.append(f'{name}: the portal is not described at home')
+        pg.click(f'[data-sysl="{code}_sys3"]'); pg.wait_for_timeout(300)
+        t = pg.inner_text('#syspanel')
+        if 'Greenhope' not in t or 'Wandering Lark' not in t: errors.append(f'{name}: the friend’s ship and colony are not shown: ' + t[:200])
+        if 'portal' not in t.lower() and 'days' not in t: errors.append(f'{name}: no trip shown into the friend’s galaxy')
+        pg.screenshot(path=f'{SHOTS}/{name}_14_friendgalaxy.png', full_page=True); no_overflow(pg, name, 'friend galaxy')
+        pg.locator('[data-mapbr=""]').first.click(); pg.wait_for_timeout(200)
 
 
 def deck(p, name, vp, mobile):

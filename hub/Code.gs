@@ -1,4 +1,4 @@
-/* SPACED: Manifest — Fleet Hub, version 1 (Google Apps Script)
+/* SPACED: Manifest — Fleet Hub, version 2 (Google Apps Script)
 
    What this is: a tiny "mailroom" for a group of friends. Each game checks in every half
    minute or so, posts its news, and picks up gifts and crew sent to it. Nothing here can
@@ -20,14 +20,14 @@
      - Remove a player: in the Members tab, type removed in their status cell.
      - Everything else (Mail, Feed, Gale) is the game's own record; it trims itself. */
 
-var HUB_V = 1;
+var HUB_V = 2;   // 2 (v0.67): room for each ship's galaxy, position and colonies
 var TABS = {
   Members: ['shipId', 'ship', 'captain', 'joined', 'seen', 'status', 'info'],
   Mail: ['id', 'at', 'from', 'fromName', 'to', 'kind', 'payload', 'status', 'updated'],
   Feed: ['n', 'at', 'from', 'fromName', 'kind', 'text'],
   Gale: ['shipId', 'at', 'paper']
 };
-var LIMIT = { name: 60, text: 300, info: 4000, paper: 20000, payload: 45000, posts: 10, feedKeep: 600, feedTrim: 200, feedSend: 100 };
+var LIMIT = { name: 60, text: 300, info: 16000, paper: 20000, payload: 45000, posts: 10, feedKeep: 600, feedTrim: 200, feedSend: 100 };
 
 function setup() {
   var ss = SpreadsheetApp.getActive();
@@ -108,7 +108,7 @@ function sync(b, ship, me) {
     watch[want[w]] = m ? m.status : 'missing';
   }
   return {
-    ok: true, now: now, cursor: cursor, members: members(),
+    ok: true, v: HUB_V, now: now, cursor: cursor, members: members(),
     feed: feed.map(function (f) { return { n: Number(f.n), at: Number(f.at), from: f.from, fromName: f.fromName, kind: f.kind, text: f.text }; }),
     gales: rows('Gale').filter(function (x) { return Number(x.at) > galeSince && x.shipId !== me.shipId; }).map(function (x) { return { id: x.shipId, at: Number(x.at), paper: x.paper }; }),
     inbox: mail.filter(function (x) { return x.to === me.shipId && x.status === 'sent'; }).map(function (x) { return { id: x.id, at: Number(x.at), from: x.from, fromName: x.fromName, kind: x.kind, payload: x.payload }; }),

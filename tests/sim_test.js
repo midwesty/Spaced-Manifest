@@ -1727,5 +1727,35 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const fp = SB.fingerprint(), SC = freshSim(); SC.setData(Object.assign(data(), { fleet: load('fleet.json') })); SC.load(JSON.parse(SB.serialize())); ok(SC.fingerprint() === fp, 'the save keeps them');
   ok(SB.fleetAccept({ kind: 'gift', payload: '{"gift":{"kind":"embryos","sp":"goat","n":3}}' }, 'Gale') === '' && SB.S.vault.goat >= 3, 'embryos arrive in the seed vault');
 }
+// ---- 67. v0.67: the shared universe: the home system is shared, a portal leads to each friend's galaxy ----
+{
+  const mk = (seed, id) => { const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(seed); X.createCaptain({ name: { first: 'T', last: 'C' } }); X.S.cfg.switches.fleet = true; Object.assign(X.fleetState(), { id, joined: true }); return X; };
+  const A = mk(301, 'shipAAAA'), B = mk(302, 'shipBBBB');
+  ok(JSON.stringify(A.genClusterFor(A.S.seed).systems.map(s => s.name)) === JSON.stringify(A.S.map.systems.map(s => s.name)), 'a galaxy rebuilds the same from its number');
+  const n0 = A.S.map.systems.length;
+  A.S.fh.members = [{ id: 'shipAAAA', ship: 'Jerk Gale', status: 'active', info: A.fleetInfo() }, { id: 'shipBBBB', ship: 'Lark', status: 'active', info: B.fleetInfo() }];
+  ok(A.fleetApply() === 1 && A.S.map.systems.length === n0 + B.S.map.systems.length - 1, 'the friend’s galaxy joins our map, minus the shared home');
+  ok(A.fleetApply() === 0, 'only once');
+  const code = A.brCode('shipBBBB'), fs1 = A.S.map.systems.find(s => s.br === code && s.lid === 'sys1'), bs1 = B.S.map.systems.find(s => s.id === 'sys1');
+  ok(fs1 && fs1.name === bs1.name && fs1.planets.length === bs1.planets.length, 'their systems match what they see');
+  if (fs1.planets[0] && bs1.planets[0]) { fs1.planets[0].scan = 2; bs1.planets[0].scan = 2; ok(JSON.stringify(A.faunaOf(fs1.planets[0]).map(f => f.name)) === JSON.stringify(B.faunaOf(bs1.planets[0]).map(f => f.name)), 'their planets grow the same creatures in both games'); }
+  const mine = A.S.map.systems.find(s => !s.br && s.id !== 'landfall'), home = A.S.map.systems.find(s => s.id === 'landfall');
+  ok(A.lyBetween(mine, fs1) > A.lyBetween(home, fs1) && A.viaPortal(home, fs1) && !A.viaPortal(home, mine), 'other galaxies are reached through home and the portal');
+  const t = A.tripFor(fs1.id); ok(t && t.portal && t.days > 0, 'a trip into their galaxy goes through the portal');
+  ok(A.canTravel(fs1.id) === '' || !/portal/.test(A.canTravel(fs1.id)), 'the portal is open while they’re in the fleet');
+  // fly there, found a colony, and the friend sees it in their own galaxy
+  ok(A.teleport(fs1.id) === '' && A.S.map.here === fs1.id, 'the Gale can be in their galaxy');
+  A.adminColony(); const col = A.S.colonies[A.S.colonies.length - 1];
+  ok(col && col.sys === fs1.id, 'a colony in their galaxy');
+  const info = A.fleetInfo(); ok(info.cols.some(c => c.s === code + '_sys1') && info.loc.s === code + '_sys1', 'we tell the fleet where we are and where we built');
+  B.S.fh.members = [{ id: 'shipBBBB', ship: 'Lark', status: 'active', info: B.fleetInfo() }, { id: 'shipAAAA', ship: 'Jerk Gale', status: 'active', info }];
+  B.fleetApply(); const mk2 = B.fleetMarks();
+  ok(mk2.some(k => k.kind === 'colony' && k.sys === 'sys1') && mk2.some(k => k.kind === 'ship' && k.sys === 'sys1'), 'the friend sees our ship and colony in their own galaxy (' + JSON.stringify(mk2.map(k => [k.kind, k.sys])) + ')');
+  ok(B.S.map.systems.some(s => s.br === B.brCode('shipAAAA')), 'and our galaxy on their map');
+  A.advance(A.DAY * 3); ok(Object.values(A.S.res).every(v => isFinite(v)), 'life goes on in a friend’s galaxy');
+  const fp = A.fingerprint(), C = freshSim(); C.setData(Object.assign(data(), { fleet: load('fleet.json') })); C.load(JSON.parse(A.serialize())); ok(C.fingerprint() === fp && C.S.map.systems.length === A.S.map.systems.length, 'saves keep the other galaxies');
+  A.S.fh.members = A.S.fh.members.filter(m => m.id !== 'shipBBBB'); const back = A.S.map.systems.find(s => s.br === code && s.lid === 'sys2');
+  ok(/closed/.test(A.canTravel(back.id)) && A.canTravel(mine.id) !== 'Unknown destination.', 'their portal closes when they leave; home stays reachable');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

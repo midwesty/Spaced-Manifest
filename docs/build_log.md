@@ -16,6 +16,15 @@
 
 
 
+## v0.67.0 — the shared universe and the portal (Dec 9, 2026)
+- **Shared home system:** Landfall is everyone's crossroads. Friends' colonies there show on our map, and ours on theirs.
+- **The portal:** once linked, a portal in orbit of Landfall leads to each friend's galaxy, rebuilt in our game from their galaxy number (same stars, worlds and creatures they see). Star map → pick a galaxy. Crossing adds about 4 hours to a trip; then their galaxy flies like ours. Distances between galaxies run through Landfall.
+- **Building there saves:** the Gale can fly into a friend's galaxy, scan, and found colonies; they stay ours, in our save, and show up in the friend's game. Supply runs by jump-capable craft go through the portal too.
+- **Seeing each other:** friends' ships (as of their last check-in) and colonies are marked on the map and listed in each system. Systems a friend has visited count as charted for everyone.
+- If a friend leaves, the portal to their galaxy closes; anything of ours already there stays ours and home stays reachable.
+- Ids that cross between games carry a short branch code per ship, so a colony in one galaxy can never be mixed up with a system in another.
+- Hub script version 2 (more room per ship). The game warns if the hub is still version 1.
+
 ## v0.66.0 — Fleet Hub, phase 1 (Dec 9, 2026)
 - **Fleet Hub:** friends link their games through a Google Sheet the host owns (hub/Code.gs, an Apps Script web app). No server of ours. Off by default (Menu → Settings, or joining turns it on).
 - **Space → Comms:** join with the hub link and password (and name your ship), see every ship's day, crew, location, morale and headline, online or last seen, fleet chatter with your own messages, deliveries to accept or decline, and anything you sent that's still on the way (call it back).

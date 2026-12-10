@@ -340,4 +340,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Real hub: both players join with the link and password; each sees the other within a minute; chatter goes both ways.
 - [ ] Real transfer between two phones: the sender sees "on the way", the receiver welcomes them, the sender's log says they live there now.
 - [ ] Switch the Fleet Hub off in Settings: the game stops checking in, Comms says so.
+- [ ] (v0.67) After linking, Star map shows a galaxy picker; Landfall's panel describes the portal.
+- [ ] Pretend fleet: in the Wandering Lark's galaxy, Pellar (or the system they're in) shows their ship and their colony Greenhope; Landfall shows Lark Landing.
+- [ ] Set course into a friend's galaxy: the trip mentions the portal; arrive, scan, found a colony; your friend sees it on their map.
+- [ ] Send a supply run from a colony in a friend's galaxy back home.
 

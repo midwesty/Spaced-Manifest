@@ -1,18 +1,44 @@
 {
-  "_about": "Fleet Hub (v0.66): play alongside friends through a shared Google Sheet hub. Phase 1: comms, friends' Daily Gales, gifts, crew transfers.",
+  "_about": "Fleet Hub: play alongside friends through a shared Google Sheet hub. v0.66 comms, Gales, gifts, crew; v0.67 the portal and shared universe.",
   "on": true,
   "cap": 6,
-  "poll": { "default": 30, "choices": [15, 30, 60, 120], "maxBackoff": 300 },
+  "poll": {
+    "default": 30,
+    "choices": [
+      15,
+      30,
+      60,
+      120
+    ],
+    "maxBackoff": 300
+  },
   "crewMax": 8,
   "messageMax": 280,
   "feedKeep": 150,
   "gifts": {
-    "res": ["food", "water", "fuel", "metals", "parts", "medicine", "ice", "silicates", "organics", "chemicals", "crystals", "exotics"],
+    "res": [
+      "food",
+      "water",
+      "fuel",
+      "metals",
+      "parts",
+      "medicine",
+      "ice",
+      "silicates",
+      "organics",
+      "chemicals",
+      "crystals",
+      "exotics"
+    ],
     "maxRes": 5000,
     "maxCredits": 100000,
     "maxEmbryos": 50
   },
-  "arrival": { "moodlet": "A new ship, a new life", "mood": 6, "days": 5 },
+  "arrival": {
+    "moodlet": "A new ship, a new life",
+    "mood": 6,
+    "days": 5
+  },
   "lines": {
     "crewOut": "{who} set off for the {ship}. Until they're welcomed aboard, you can call them back from Space → Comms.",
     "crewGone": "The {ship} welcomed {who} aboard. They live there now. Their DNA stays in our vault.",
@@ -23,5 +49,9 @@
     "giftBack": "Our gift of {what} came back: {why}.",
     "giftIn": "A gift from the {ship}: {what}.",
     "cam": "CAM: New faces from another ark. Their records are in my files now. I would like to hear how things are done over there."
+  },
+  "portal": {
+    "hours": 4,
+    "about": "The portal in orbit of the home system: crossing into a friend’s galaxy (or back) adds this many hours to any trip."
   }
 }
