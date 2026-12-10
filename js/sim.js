@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.82.0';
+const VERSION = '0.82.1';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -1576,7 +1576,7 @@ function decideLife(p) {
     if (A.chore) s += (tr(p, 'drive') - 50) / 8;
     if (A.tw) for (const k in A.tw) s += (tr(p, k) - 50) * A.tw[k];
     if (A.with === 'friend') { const fr = Object.keys(p.rel || {}).map(P).filter(q => q && q.state === 'active' && p.rel[q.id].a > 25); if (!fr.length) continue; s += 8; why.push('misses a friend'); }
-    if (A.with === 'partner') { s += 22 + tr(p, 'romance') / 6; why.push('wants time with ' + P(p.partner).name.first); }
+    if (A.with === 'partner') { s += 22 + tr(p, 'romance') / 6; why.push('wants time with ' + (P(p.partner) ? P(p.partner).name.first : 'their partner')); }
     if (A.with === 'party') { const fr = Object.values(p.rel || {}).filter(r => r.a > 25).length; if (fr < 3) continue; s += fr * 2 - 6; why.push('feels like celebrating'); }
     if (A.with === 'sleeper') { s += 6; why.push('misses family in cryo'); }
     s -= (p.recent || []).filter(x => x === A.id).length * L.repeatPenalty;
@@ -4082,6 +4082,7 @@ function fleetAccept(mail, fromName) {
     o.name = { first: String(o.name.first).slice(0, 30), last: String(o.name.last).slice(0, 30) };
     o.family = (Array.isArray(o.family) ? o.family : []).filter(f => f && map[f.id]).map(f => ({ id: map[f.id], rel: String(f.rel || 'family').slice(0, 20) }));
     for (const k of ['parents', 'children']) if (o[k] != null) o[k] = (Array.isArray(o[k]) ? o[k] : []).filter(x => map[x]).map(x => map[x]);
+    for (const k of ['partner', 'homeWith']) if (o[k] != null) { if (map[o[k]]) o[k] = map[o[k]]; else delete o[k]; }   // v0.82.1: a partner left behind isn't someone aboard here
     const rel = {}; for (const k in obj(o.rel)) if (map[k]) rel[map[k]] = o.rel[k]; o.rel = rel;
     const st = obj(o.stats); o.stats = {}; for (const s of D.stats) o.stats[s.id] = num(st[s.id], 1, 10, 2);
     const sk = obj(o.skills); o.skills = {}; for (const k in sk) if (D.skill[k]) o.skills[k] = num(sk[k], 0, 5, 0);
@@ -4473,7 +4474,9 @@ function load(json) {
   if (S.papers && !S.pressDone) { S.pressDone = 1; for (const pp of S.papers) pressNote(pp); }
   for (const r of S.rooms || []) { if (!r.built && !Number.isFinite(r.progress)) r.progress = r.cells.length * 3; if (r.up && !Number.isFinite(r.upProg)) r.upProg = 0; }   // v0.35.1: repair rooms stuck at NaN by the old admin button
   if (D.st) for (const id in S.people || {}) { const p = S.people[id]; if (p.duty && D.st.aliases[p.duty]) p.duty = D.st.aliases[p.duty]; if (p.prevDuty && D.st.aliases[p.prevDuty]) p.prevDuty = D.st.aliases[p.prevDuty]; }   // v0.29 folded duties
-  { let added = 0; for (const m of D.manifest.sleepers) if (S.people && !S.people[m.id]) { S.people[m.id] = Object.assign(JSON.parse(JSON.stringify(m)), { state: 'asleep', reviveLeft: 0, duty: null, trainSkill: null, health: 100, morale: 60, xp: {}, isCaptain: false, look: randomLook() }); S.order.push(m.id); added++; }
+  for (const id in S.people || {}) { const q = S.people[id]; if (q && q.fleetFrom && q.partner) { const o = S.people[q.partner]; if (!o || o.partner !== q.id) delete q.partner; } if (q && q.fleetFrom && q.homeWith && !S.people[q.homeWith]) delete q.homeWith; }   // v0.82.1: arrivals' partner links pointed at someone back home
+  if (S.station) { let n = 0; for (const id of Object.keys(S.people || {})) if (/^S\d+$/.test(id) && S.people[id].state === 'asleep') { delete S.people[id]; if (S.genes) delete S.genes['person:' + id]; n++; } if (n) { S.order = S.order.filter(id => S.people[id]); if (S.suggestion && !S.people[S.suggestion.id]) S.suggestion = null; } }   // v0.82.1: stations had picked up copies of the 300 template sleepers
+  { let added = 0; if (!S.station && !S.snapOf) for (const m of D.manifest.sleepers) if (S.people && !S.people[m.id]) { S.people[m.id] = Object.assign(JSON.parse(JSON.stringify(m)), { state: 'asleep', reviveLeft: 0, duty: null, trainSkill: null, health: 100, morale: 60, xp: {}, isCaptain: false, look: randomLook() }); S.order.push(m.id); added++; }
     if (added) (S.log = S.log || []).unshift({ t: S.t || 0, text: 'CAM: I finished restoring the cargo manifest. ' + added + ' more sleepers are listed in the cryo banks.', kind: 'cam' }); }   // v0.45: new sleepers merge into old saves
   if (S.battery == null) { S.battery = 0; S.batteryCap = 0; }   // saves from v0.1
   if (!S.decks) migrateToDecks();                                // saves from v0.1-v0.3

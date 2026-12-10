@@ -2041,5 +2041,23 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const Y = freshSim(); Y.setData(data()); Y.load(old); ok(Object.values(Y.S.people).every(p => p.look.build && p.look.eyes), 'older saves get the new parts filled in once');
   const Y2 = freshSim(); Y2.setData(data()); Y2.load(JSON.parse(JSON.stringify(old))); ok(JSON.stringify(Y2.S.people.S001.look) === JSON.stringify(Y.S.people.S001.look), 'and filled in the same way every time');
 }
+// ---- 82. v0.82.1: stations never pick up the 300 template sleepers ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const X = freshSim(); X.setData(FD()); X.newGame(1801); X.createCaptain({ first: 'Station', last: 'Master' }); X.makeStation({ id: 'stGHOS01', name: 'Mas', founder: 'A' });
+  X.load(JSON.parse(X.serialize())); X.load(JSON.parse(X.serialize()));
+  ok(Object.keys(X.S.people).length === 1 && X.serialize().length < 60000, 'reloading a station adds nobody (' + Object.keys(X.S.people).length + ' people, ' + X.serialize().length + ' chars)');
+  const A = freshSim(); A.setData(FD()); A.newGame(1802); A.createCaptain({ first: 'A', last: 'B' });
+  const sl = A.sleepers().filter(p => A.fleetGroup(p.id).length === 1).slice(0, 10), pk = A.fleetPackCrew(sl.map(p => p.id));
+  X.fleetAccept({ kind: 'crew', payload: JSON.stringify(pk.payload) }, 'Gale');
+  const bad = JSON.parse(X.serialize()); for (const m of load('manifest_v01.json').sleepers) { bad.people[m.id] = Object.assign({}, m, { state: 'asleep' }); bad.order.push(m.id); }
+  X.load(bad); ok(Object.keys(X.S.people).length === 11 && Object.keys(X.S.people).every(id => id === X.S.captain || /^f/.test(id)), 'a station that already has the ghosts loses them and keeps its real arrivals');
+  const pa = A.sleepers().find(p => A.fleetGroup(p.id).length === 1 && !sl.includes(p)), pb = A.sleepers().find(p => p !== pa && !sl.includes(p) && A.fleetGroup(p.id).length === 1);
+  for (const q of [pa, pb]) { q.state = 'active'; q.wokeAt = 1; } pa.partner = pb.id; pb.partner = pa.id;
+  X.fleetAccept({ kind: 'crew', payload: JSON.stringify(A.fleetPackCrew(pa.id).payload) }, 'Gale'); const arr = X.S.people[X.S.order[X.S.order.length - 1]];
+  ok(!arr.partner, 'someone whose partner stayed home arrives without a dangling partner link');
+  let thrown = null; try { X.advance(X.DAY * 2); } catch (e) { thrown = e; } ok(!thrown, 'and the station runs fine with them aboard' + (thrown ? ': ' + thrown.message : ''));
+  const snap = A.shipSnapshot(), V = freshSim(); V.setData(FD()); V.load(JSON.parse(JSON.stringify(snap))); ok(Object.keys(V.S.people).length === Object.keys(snap.people).length, 'a friend’s ship copy isn’t padded with sleepers either');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

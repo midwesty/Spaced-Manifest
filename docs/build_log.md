@@ -16,6 +16,14 @@
 
 
 
+## v0.82.1 — station ghost sleepers fix (Dec 10, 2026)
+- Bug: an old-save repair step re-added the 300 template sleepers to any save missing them, including stations (and friends' ship copies) every time they loaded. Stations grew past the save limit, so they couldn't save and the helm couldn't be handed back.
+- Fix: the repair skips stations and ship copies; stations drop any template sleepers on load (real arrivals have their own ids and stay).
+- Station deliveries: crew are only taken in if the station can still save afterwards, and it saves right away. Otherwise they wait in the fleet Sheet. A station too big to store is kept in memory, not dropped.
+- Save problems show as a lasting warning on the helm bar and the Space stations card.
+- Also fixed: crew who arrive (at a ship or station) kept a partner link pointing at someone back home; at a station that crashed daily life and stopped it running. Links are remapped on arrival and dangling ones cleared on load.
+- Mat's Mas Largo was rescued live with a console one-liner (300 removed); his 10 sleepers and the captain's clone were still safe in the Sheet.
+
 ## v0.82.0 — more looks (Dec 10, 2026)
 - New look parts: build (slim, medium, broad, heavy-set), height (0.92 to 1.08), eye colour (7), facial hair (stubble, mustache, beard, goatee; men only, about half), one accessory (glasses, round glasses, earring, scarf, headband).
 - More options: 14 hairstyles (8 new), 13 hair colours (dyed colours are rarer), 10 skin tones, 10 suit colours.

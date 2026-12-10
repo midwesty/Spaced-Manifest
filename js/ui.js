@@ -3092,8 +3092,8 @@ function catchUpStation(X, since) {   // time the station spent unattended (nobo
 async function storeStation(id, X, release) {   // save the station back where it lives
   const data = X.serialize(), H = HOME.S;
   if (H.localSt && H.localSt[id]) { H.localSt[id].data = data; H.localSt[id].name = X.S.station.name; H.localSt[id].at = Date.now(); H.localSt[id].sys = X.S.map.trip ? '>' + X.S.map.trip.to : X.S.map.here; return ''; }
-  if (data.length > STN().maxSaveChars) return 'The station has grown too big to store. (We’ll need to make room.)';
-  try { const r = await FLEET.call(fleetCfg(), { act: 'stput', ship: shipCard(), id, data, name: X.S.station.name, sys: X.stationSysGid(), release: !!release }); if (r.ok) { const L = (HOME.S.fh || {}).stations || []; const row = L.find(q => q.id === id); if (row) row.sys = X.stationSysGid(); } return r.ok ? '' : r.error; } catch (e) { return e.message || String(e); }
+  if (data.length > STN().maxSaveChars) { STA.err = X.S.station.name + ' has grown too big to store (' + Math.round(data.length / 1000) + 'k of ' + Math.round(STN().maxSaveChars / 1000) + 'k). Keep this game open and tell Claude.'; return 'The station has grown too big to store.'; }
+  try { const r = await FLEET.call(fleetCfg(), { act: 'stput', ship: shipCard(), id, data, name: X.S.station.name, sys: X.stationSysGid(), release: !!release }); if (r.ok) { STA.err = ''; const L = (HOME.S.fh || {}).stations || []; const row = L.find(q => q.id === id); if (row) row.sys = X.stationSysGid(); } return r.ok ? '' : r.error; } catch (e) { return e.message || String(e); }
 }
 async function foundStation(name, solo) {
   const K = STN(), H = HOME.S; name = String(name || '').trim().slice(0, 40); if (!name) return 'Give the station a name.';
@@ -3143,8 +3143,8 @@ function swapTo(E) {   // the whole interface now reads and runs this engine
 }
 function stationTick(gameMin) {   // stations we keep run at a steady 1× in the background
   for (const id in STA.keep) { const k = STA.keep[id]; try { k.X.advance(gameMin); } catch (e) { console.warn('station', id, e); delete STA.keep[id]; continue; }
-    if (Date.now() - (k.savedAt || 0) > (STN().saveEveryMinutes || 3) * 60000) { k.savedAt = Date.now(); storeStation(id, k.X, false).then(er => { if (er && !k.local) { delete STA.keep[id]; } }); } }
-  if (atHelm() && Date.now() - STA.savedAt > (STN().saveEveryMinutes || 3) * 60000) { STA.savedAt = Date.now(); storeStation(STA.id, STA.X, false).then(er => { if (er) toast('The station couldn’t save: ' + er, 6000); }); }
+    if (Date.now() - (k.savedAt || 0) > (STN().saveEveryMinutes || 3) * 60000) { k.savedAt = Date.now(); storeStation(id, k.X, false).then(er => { if (er && !k.local && !/too big/.test(er)) { delete STA.keep[id]; } }); } }   // a station too big to store stays in memory (and the warning stays up) rather than being dropped
+  if (atHelm() && Date.now() - STA.savedAt > (STN().saveEveryMinutes || 3) * 60000) { STA.savedAt = Date.now(); storeStation(STA.id, STA.X, false).then(er => { if (er) toast('The station couldn’t save: ' + er, 6000); else STA.err = ''; }); }
 }
 async function stationKeepers(F) {   // after a check-in: keep a fleet station nobody's at the helm of, and take its donations
   const me = F.id, list = F.stations || [];
@@ -3155,7 +3155,8 @@ async function stationKeepers(F) {   // after a check-in: keep a fleet station n
         const X = await newEngine(); X.load(JSON.parse(r.data)); catchUpStation(X, r.at); STA.keep[x.id] = { X, local: false, savedAt: Date.now() }; } catch (e) { console.warn('keep station:', e); } }
     else if (mine && !mine.local && x.keeper === me) { try { await FLEET.call(fleetCfg(), { act: 'stkeep', ship: shipCard(), id: x.id }); } catch (e) {} } }
   for (const m of F.stMailIn || []) { const E = (atHelm() && STA.id === m.to) ? STA.X : STA.keep[m.to] && STA.keep[m.to].X; if (!E) continue;
-    try { const r = await FLEET.call(fleetCfg(), { act: 'claim', ship: shipCard(), mid: m.id, accept: true }); if (r.ok) { const mm = Object.assign({}, m, { payload: r.payload || m.payload }); if (m.kind === 'crew') { E.fleetAccept(mm, m.fromName); E.stationNote('welcomed new residents from the ' + HOME.bareShip(m.fromName), 'the station'); }
+    if (m.kind === 'crew' && E.serialize().length + String(m.payload || '').length + 2000 > STN().maxSaveChars) { STA.err = 'Not enough room to store new residents at ' + E.S.station.name + ' yet: they wait safely in the fleet Sheet.'; continue; }   // v0.82.1: never take people in that we can't save
+    try { const r = await FLEET.call(fleetCfg(), { act: 'claim', ship: shipCard(), mid: m.id, accept: true }); if (r.ok) { const mm = Object.assign({}, m, { payload: r.payload || m.payload }); if (m.kind === 'crew') { E.fleetAccept(mm, m.fromName); E.stationNote('welcomed new residents from the ' + HOME.bareShip(m.fromName), 'the station'); const sv = await storeStation(m.to, E, false); if (sv) STA.err = 'New residents arrived at ' + E.S.station.name + ' but it couldn’t save: ' + sv + ' Keep this game open.'; else { const k = STA.keep[m.to]; if (k) k.savedAt = Date.now(); } }
       else { const pl = JSON.parse(mm.payload);
         if (pl.stc) { const o = pl.stc; if (o.op === 'propose') E.stcPropose(o.kind, o.data, String(pl.key), pl.who, Date.now()); else if (o.op === 'vote') E.stcVote(String(o.id), String(pl.key), o.choice, Date.now()); }
         else if (pl.hallPost) { const id = E.hallPost(String(pl.key), pl.who, pl.hallPost.give, pl.hallPost.want); if (!/^h\d+$/.test(id)) E.bankDeposit(String(pl.key), pl.who, pl.hallPost.give); }
@@ -3180,9 +3181,9 @@ async function openStationVisit(st) {
   closeVisit(true); UI.visit = { fid: st.id, station: true, X, name: X.S.station.name, view: 'ext', deck: 0, at: Date.now(), fp: false }; renderVisit(); announce('Viewing ' + X.S.station.name + '. Look only.');
 }
 function stationsCard() {
-  if (!STN()) return ''; const L = stationList(), H = HOME.S, here = H.map && !H.map.trip ? H.map.here : null, K = STN();
+  if (!STN()) return ''; const warn = STA.err ? `<p class="bad" role="alert" style="font-size:.9rem;margin:0 0 6px">⚠ ${esc(STA.err)}</p>` : ''; const L = stationList(), H = HOME.S, here = H.map && !H.map.trip ? H.map.here : null, K = STN();
   const where = id => { if (id === '') return 'on the move'; const q = (H.map.systems || []).find(s => s.id === id); return q ? q.name + (q.br ? ' (the ' + (q.brName || 'friend') + '’s galaxy)' : '') : 'somewhere far away'; };
-  return `<section class="card" style="border-color:#c98a2e"><h3 style="margin:0 0 4px">🛰 Space stations</h3>
+  return `<section class="card" style="border-color:#c98a2e"><h3 style="margin:0 0 4px">🛰 Space stations</h3>${warn}
     ${L.length ? `<ul class="plain">${L.map(x => `<li style="display:block;padding:6px 0;border-bottom:1px solid #ffffff14"><strong>${esc(x.name)}</strong> <span class="muted" style="font-size:.85rem">· ${x.moving ? 'on the move to ' + esc(where(x.dest)) : 'at ' + esc(where(x.sys))}${x.local ? ' · ours alone' : ''} · ${atHelm() && STA.id === x.id ? 'you have the helm' : x.helm ? (x.helm === (H.fh && H.fh.id) || x.helm === 'me' ? 'you have the helm' : 'the ' + esc(shipName(x.helm)) + ' has the helm') : x.keeper ? 'running' : 'waiting for someone to come aboard'}</span>
       <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${atHelm() && STA.id === x.id ? `<button class="btn small primary" data-stleave>⬅ Back to my ship</button>` : `<button class="btn small primary" data-sthelm="${esc(x.id)}"${x.helm && x.helm !== (H.fh && H.fh.id) && x.helm !== 'me' ? ' aria-disabled="true"' : ''}>🛰 Take the helm</button>`}<button class="btn small" data-stview="${esc(x.id)}">👁 View</button><button class="btn small" data-stgive="${esc(x.id)}">🎁 Donate…</button><button class="btn small" data-stbank="${esc(x.id)}">🏦 Bank</button><button class="btn small" data-sthall="${esc(x.id)}">⚖ Trading hall</button><button class="btn small" data-stcouncil="${esc(x.id)}">🏛 Council</button>${atHelm() && STA.id === x.id ? `<button class="btn small" data-stdrop="${esc(x.id)}">📦 Supply my colonies</button>` : ''}${!atHelm() && !(H.fh && H.fh.dock) && ((here && x.sys === here) || x.moving) ? `<button class="btn small primary" data-stdock="${esc(x.id)}">🔗 Dock${x.moving ? ' and ride along' : ''}</button>` : ''}${!atHelm() && !(H.fh && H.fh.dock && H.fh.dock.fid === x.id) && (x.moving ? !(H.map.trip && H.map.trip.to === x.dest) : x.sys !== here) && (x.moving ? x.dest : x.sys) ? `<button class="btn small" data-stfly="${esc(x.id)}">🧭 Fly to the station</button>` : ''}${H.fh && H.fh.dock && H.fh.dock.fid === x.id ? '<span class="ok" style="font-size:.85rem">🔗 docked</span>' : ''}</div></li>`).join('')}</ul>` : '<p class="muted" style="margin:0 0 6px">No stations yet.</p>'}
     ${atHelm() ? '' : `<details style="margin-top:6px"><summary>Found a station here${here ? ' at ' + esc(where(here)) : ''}</summary>
@@ -3313,7 +3314,7 @@ function openDrop(st) {   // from the station's stores to one of our colonies
 function helmBar() {
   let el = $('#helmbar'); if (!atHelm()) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'helmbar'; el.className = 'helmbar'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Station helm'); const top = $('#top'); if (top) top.insertAdjacentElement('afterend', el); else return; }
-  const t = '🛰 At the helm of ' + STA.X.S.station.name + ' · your ship keeps running';
+  const t = '🛰 At the helm of ' + STA.X.S.station.name + ' · your ship keeps running' + (STA.err ? ' · ⚠ ' + STA.err : '');
   if (el.dataset.t !== t) { el.dataset.t = t; el.innerHTML = `<span>${esc(t)}</span> <button class="btn small" id="helmback">⬅ Back to my ship</button> <details style="display:inline-block"><summary class="muted" style="font-size:.85rem">History</summary><ul class="plain" style="font-size:.85rem;max-height:30vh;overflow:auto">${(STA.X.S.station.hist || []).slice(0, 40).map(h => `<li>${esc(h.who)} ${esc(h.what)}</li>`).join('')}</ul></details>`; el.querySelector('#helmback').onclick = () => leaveHelm(); }
 }
 function tick() {
