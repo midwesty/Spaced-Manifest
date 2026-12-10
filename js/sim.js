@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.81.0';
+const VERSION = '0.82.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -54,16 +54,36 @@ function newGame(seed) {
   relink(); powerStep(true);
   for (const p of D.manifest.sleepers) {
     S.people[p.id] = Object.assign(JSON.parse(JSON.stringify(p)), {
-      state: 'asleep', reviveLeft: 0, duty: null, trainSkill: null, health: 100, morale: 60, xp: {}, isCaptain: false, look: randomLook(),
+      state: 'asleep', reviveLeft: 0, duty: null, trainSkill: null, health: 100, morale: 60, xp: {}, isCaptain: false, look: randomLook(p.gender),
     });
     S.order.push(p.id);
   }
-  rollCrew(D.manifest.sleepers.map(p => p.id)); S.crewRolled = 1;   // v0.81: every ark's crew is its own
+  rollCrew(D.manifest.sleepers.map(p => p.id)); S.crewRolled = 1;
+  for (const id of S.order) { const q = S.people[id]; q.look = lookFill(q.look || {}, id, q.gender); } S.lookV = 1;   // v0.81: every ark's crew is its own
   return S;
 }
-function randomLook() {
+function randomLook(gender) {
   const L = D.story.looks, pk = a => a[Math.floor(rand() * a.length)];
-  return { skin: pk(L.skin), hair: pk(L.hair), hairStyle: pk(L.hairStyle), suit: pk(L.suit) };
+  const lk = lookFill({ skin: pk(L.skin), hair: pk(L.hair), hairStyle: pk(L.hairStyle), suit: pk(L.suit) }, 'n' + (S.lookN = (S.lookN || 0) + 1), gender);
+  if ((L.dyed || []).includes(lk.hair)) { const r = seedRng(S.seed + ':dye:' + S.lookN); if (r() < 0.7) { const nat = L.hair.filter(c => !L.dyed.includes(c)); lk.hair = nat[Math.floor(r() * nat.length)]; } }   // dyed hair is the exception
+  return lk;
+}
+/* v0.82: build, height, eyes, facial hair and an accessory. Drawn from their own seeded stream so the game's dice don't move;
+   people from before get theirs filled in once, to suit them. */
+function lookFill(look, key, gender) {
+  const L = D.story.looks; if (!look || !L.build) return look; const r = seedRng((S ? S.seed : 0) + ':look:' + key), pk = a => a[Math.floor(r() * a.length)];
+  if (!look.build) look.build = pk(L.build);
+  if (!look.height) look.height = Math.round((0.92 + r() * 0.16) * 100) / 100;
+  if (!look.eyes) look.eyes = pk(L.eyes);
+  if (!look.face) look.face = gender === 'man' && r() < 0.55 ? pk(L.face.filter(f => f !== 'none')) : 'none';
+  if (!look.acc) look.acc = pk(L.acc);
+  return look;
+}
+function lookText(look) {   // the same look in plain words, for screen readers and files
+  const L = D.story.looks, B = L.labels || {}; if (!look) return ''; const lb = (k, v) => (B[k] && B[k][v]) || '';
+  const h = look.height || 1, tall = h >= 1.05 ? 'tall' : h <= 0.95 ? 'short' : '';
+  const bits = [[tall, lb('build', look.build)].filter(Boolean).join(', ') + ' build', (lb('hair', look.hair) + ' hair, ' + lb('hairStyle', look.hairStyle)).trim(), lb('eyes', look.eyes) ? lb('eyes', look.eyes) + ' eyes' : '', lb('face', look.face), lb('acc', look.acc)].filter(x => x && x !== ' build');
+  return bits.join(' · ');
 }
 /* ---------- the deck grid ---------- */
 function startDeck() {
@@ -301,7 +321,7 @@ function createCaptain(o) {
     stats: o.stats || Object.fromEntries(D.stats.map(st => [st.id, 3])), skills: Object.assign({ leadership: 1 }, bg.skills), traits: o.traits || {}, interests: [], goal: 'explorer',
     podCondition: 100, fileIntegrity: 100, revivalDays: 0, exposure: { hollow: { head: 8, torso: 8, arms: 8, legs: 8, internal: 8 } },
     family: [], secret: '', aiPriority: 100, background: bg.id,
-    state: 'active', reviveLeft: 0, duty: 'command_watch', trainSkill: null, health: 85, morale: 70, xp: {}, isCaptain: true, look: o.look || randomLook(), line: 1,
+    state: 'active', reviveLeft: 0, duty: 'command_watch', trainSkill: null, health: 85, morale: 70, xp: {}, isCaptain: true, look: lookFill(Object.assign({}, o.look || randomLook(o.gender)), 'CAPT', o.gender || 'woman'), line: 1,
   };
   S.people.CAPT = p; S.order.unshift('CAPT'); S.captain = 'CAPT'; S.stats.woke++;
   computeSuggestion();
@@ -4148,10 +4168,12 @@ function rollCrew(ids) {
     for (const f of p.family || []) { const q = S.people[f.id]; if (q && q.name && p.name && q.name.last === p.name.last) { grp[f.id] = grp[f.id] || f.id; grp[find(f.id)] = find(id); } } }
   const lastOf = {};
   for (const id of set) { const p = S.people[id], r = seedRng(S.seed + ':crew:' + id); old[id] = { first: p.name.first, last: p.name.last };
-    const C = N.cultures[cultureOf(p.origin, r)], firsts = p.gender === 'woman' ? C.woman : p.gender === 'man' ? C.man : C.man.concat(C.woman);
-    const g = find(id); if (!(g in lastOf)) { const known = Object.keys(grp).map(k => S.people[k]).find(q => q && find(q.id) === g && !set.has(q.id)); lastOf[g] = known ? known.name.last : pk(r, C.last); }
-    let first = pk(r, firsts); if (first === lastOf[g]) first = pk(r, firsts);
-    p.name = { first, last: lastOf[g] };
+    const ck = cultureOf(p.origin, r), C = N.cultures[ck], patr = !!C.patronymic && N.origins[p.origin] === ck, firsts = p.gender === 'woman' ? C.woman : p.gender === 'man' ? C.man : C.man.concat(C.woman);
+    const lasts = patr && p.gender === 'woman' && C.lastWoman ? C.lastWoman : C.last, g = find(id);
+    if (!(g in lastOf)) { const known = Object.keys(grp).map(k => S.people[k]).find(q => q && find(q.id) === g && !set.has(q.id)); lastOf[g] = known ? known.name.last : pk(r, lasts); }
+    const last = patr ? pk(seedRng(S.seed + ':ln:' + id), lasts) : lastOf[g];   // Icelandic surnames follow the parent's first name, so families don't share one
+    let first = pk(r, firsts); if (first === last) first = pk(r, firsts);
+    p.name = { first, last };
     if (!(p.family || []).some(f => /parent|child|son|daughter|mother|father/.test(f.rel || ''))) p.ageAtSleep = Math.max(18, Math.min(75, (p.ageAtSleep || 30) + Math.round((r() - 0.5) * 8)));
     const st = p.stats || {}, ks = Object.keys(st); for (let k = 1 + Math.floor(r() * 3); k > 0 && ks.length > 1; k--) { const a = pk(r, ks), b = pk(r, ks); if (a !== b && st[a] > 1 && st[b] < 6) { st[a]--; st[b]++; } }
     const sk = p.skills || {}, main = Object.keys(sk).sort((a, b) => sk[b] - sk[a])[0];
@@ -4445,6 +4467,7 @@ function load(json) {
   S = typeof json === 'string' ? JSON.parse(json) : json;
   S.genes = S.genes || {}; if (D.life && D.life.dna && D.life.dna.auto && !S.dnaV) for (const id of S.order || []) { const q = S.people[id]; if (q && !S.genes['person:' + id]) S.genes['person:' + id] = Object.assign(geneRec(q), { auto: true, at: q.diedAt || S.t || 0 }); }   // v0.53: everyone on file
   if (!S.dnaV) S.dnaV = 1;
+  if (!S.lookV && S.people && D.story && D.story.looks && D.story.looks.build) { S.lookV = 1; for (const id in S.people) { const q = S.people[id]; if (q && q.look) lookFill(q.look, id, q.gender); } }
   if (!S.crewRolled && S.people && D.crewNames) { S.crewRolled = 1; const n = rollCrew(Object.keys(S.people)); if (n && S.log) log('📇 CAM re-checked the cryo records: ' + n + ' sleepers who were never woken have their own names and files now.', 'info'); }
   for (const id of S.order || []) { const q = S.people[id]; if (q && (!q.stats || typeof q.stats !== 'object')) { q.stats = {}; for (const st of D.stats) q.stats[st.id] = 3; } }   // v0.80: station captains were made without stats
   if (S.papers && !S.pressDone) { S.pressDone = 1; for (const pp of S.papers) pressNote(pp); }
@@ -4512,7 +4535,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, jobsOf, jobAllowLeft, jobText, jobPost, jobCancel, jobsInfo, jobTakeIn, jobDoneIn, jobCanHandIn, jobHandOut, jobTakenMark, jobNote, putGift, chartedBy, rollCrew, nameSwapOnce, knownNames, rollable, fleetOn, fleetState, fleetGroup, fleetCanSend, sendMax, sendAwake, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, shipSnapshot, snapKey, fleetEvFollow, fleetEventIn, fleetEvOut, fleetHzLog, fleetDockInfo, fleetCanDock, fleetDock, dockShared, dockMood, fleetShoreLeave, canDockHere, fleetTradeCheck, fleetTradePaid, giftStore, makeStation, stationNote, stationDonate, stationInfo, stationTake, stationGiveBack, fleetHoldStation, bankOf, bankDeposit, bankWithdraw, scheduleDrop, sysOf, stationSysGid, hallList, hallPost, hallBuy, hallCancel, stc, stcText, stcPropose, stcVote, stcTally, stcCount, stcCarry, stcBanned, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, jobsOf, jobAllowLeft, jobText, jobPost, jobCancel, jobsInfo, jobTakeIn, jobDoneIn, jobCanHandIn, jobHandOut, jobTakenMark, jobNote, putGift, chartedBy, rollCrew, lookFill, lookText, nameSwapOnce, knownNames, rollable, fleetOn, fleetState, fleetGroup, fleetCanSend, sendMax, sendAwake, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, shipSnapshot, snapKey, fleetEvFollow, fleetEventIn, fleetEvOut, fleetHzLog, fleetDockInfo, fleetCanDock, fleetDock, dockShared, dockMood, fleetShoreLeave, canDockHere, fleetTradeCheck, fleetTradePaid, giftStore, makeStation, stationNote, stationDonate, stationInfo, stationTake, stationGiveBack, fleetHoldStation, bankOf, bankDeposit, bankWithdraw, scheduleDrop, sysOf, stationSysGid, hallList, hallPost, hallBuy, hallCancel, stc, stcText, stcPropose, stcVote, stcTally, stcCount, stcCarry, stcBanned, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

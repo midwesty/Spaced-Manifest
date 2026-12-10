@@ -611,7 +611,8 @@ function person(look, muts, ML) {
   if (L && L.t >= 3 && L.legs === 'veins') [-0.09, 0.09].forEach(x => add(g, new T.CylinderGeometry(0.075, 0.065, 0.3, 6, 1, true), new T.MeshBasicMaterial({ color: hx(L.glow), wireframe: true }), [x, 0.18, 0], null, 0));
   if (L && L.t >= 3 && L.legs === 'webbing') add(g, box(0.3, 0.2, 0.02), toon(hx(L.color)), [0, 0.2, -0.06], null, 0);
   // torso
-  const tm = add(g, new T.CylinderGeometry(0.2, 0.23, 0.5, 10), toon(col(Tq, look.suit)), [0, 0.6 + lift, 0], null, 1.08);
+  const bw = { slim: 0.85, broad: 1.15, heavy: 1.27 }[look.build] || 1;   // v0.82: build
+  const tm = add(g, new T.CylinderGeometry(0.2, 0.23, 0.5, 10), toon(col(Tq, look.suit)), [0, 0.6 + lift, 0], null, 1.08); tm.scale.set(bw, 1, look.build === 'heavy' ? 1.2 : bw > 1 ? 1.05 : bw);
   if (Tq && Tq.t === 1) add(g, new T.SphereGeometry(0.08, 6, 5), toon(hx(Tq.color)), [0.08, 0.62 + lift, 0.17], null, 0);
   if (Tq && Tq.t >= 3) { const sh = Tq.torso;
     if (sh === 'shell') { const m = add(g, new T.SphereGeometry(0.26, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), toon(hx(Tq.color)), [0, 0.66 + lift, -0.08], [-0.4, 0, 0], 1.06); m.scale.set(1, 1.1, 0.8); }
@@ -623,8 +624,8 @@ function person(look, muts, ML) {
   // arms
   [-1, 1].forEach(sd => {
     if (A && A.t >= 3 && A.arms === 'tentacles') { for (let i = 0; i < 4; i++) add(g, new T.SphereGeometry(0.06 - i * 0.008, 6, 5), toon(hx(A.color)), [sd * (0.27 + i * 0.03), 0.75 - i * 0.12 + lift, 0.03 * i], null, 1.1); return; }
-    add(g, new T.CylinderGeometry(0.05, 0.05, 0.42, 6), toon(col(A, look.suit)), [sd * 0.27, 0.6 + lift, 0], [0, 0, sd * 0.12], 1.1);
-    add(g, new T.SphereGeometry(0.055, 6, 5), toon(A && A.t >= 1 ? hx(A.color) : hx(look.skin || '#c98d63')), [sd * 0.3, 0.37 + lift, 0], null, 0);
+    add(g, new T.CylinderGeometry(0.05, 0.05, 0.42, 6), toon(col(A, look.suit)), [sd * (0.27 + (bw - 1) * 0.2), 0.6 + lift, 0], [0, 0, sd * 0.12], 1.1);
+    add(g, new T.SphereGeometry(0.055, 6, 5), toon(A && A.t >= 1 ? hx(A.color) : hx(look.skin || '#c98d63')), [sd * (0.3 + (bw - 1) * 0.2), 0.37 + lift, 0], null, 0);
     if (A && A.t >= 3) { const sh = A.arms;
       if (sh === 'claws') add(g, new T.ConeGeometry(0.04, 0.16, 5), toon(hx(A.glow)), [sd * 0.31, 0.27 + lift, 0.03], [Math.PI, 0, 0], 0);
       if (sh === 'blades') add(g, box(0.02, 0.35, 0.08), toon(hx(A.glow)), [sd * 0.34, 0.5 + lift, 0], [0, 0, sd * 0.3], 0);
@@ -635,7 +636,22 @@ function person(look, muts, ML) {
   // head
   const hd = add(g, new T.SphereGeometry(0.19, 12, 10), toon(H && H.t >= 2 ? hx(H.color) : hx(look.skin || '#c98d63')), [0, 1.03 + lift, 0], null, 1.08);
   if (H && H.t >= 3 && H.head === 'elongate') hd.scale.set(0.9, 1.4, 0.9);
-  add(g, new T.SphereGeometry(0.195, 12, 6, 0, 6.283, 0, 1.4), toon(hx(look.hair || '#1c1a17')), [0, 1.06 + lift, 0], null, 0);
+  { const hm = toon(hx(look.hair || '#1c1a17')), hy = 1.06 + lift, st = look.hairStyle;   // v0.82: hairstyles, facial hair, accessories
+    if (st === 'afro') add(g, new T.SphereGeometry(0.27, 12, 9), hm, [0, hy + 0.04, -0.03], null, 0);
+    else if (st !== 'bald') add(g, new T.SphereGeometry(0.195, 12, 6, 0, 6.283, 0, st === 'buzz' ? 1.2 : 1.4), hm, [0, hy, 0], null, 0);
+    if (st === 'long' || st === 'locs' || st === 'braids') add(g, new T.CylinderGeometry(0.17, 0.15, 0.34, 10, 1, true, Math.PI * 0.6, Math.PI * 0.8), hm, [0, hy - 0.2, -0.02], null, 0);
+    if (st === 'bun') add(g, new T.SphereGeometry(0.08, 8, 6), hm, [0, hy + 0.16, -0.1], null, 0);
+    if (st === 'ponytail') add(g, new T.ConeGeometry(0.06, 0.3, 6), hm, [0, hy - 0.08, -0.22], [0.35, 0, Math.PI], 0);
+    if (st === 'mohawk' || st === 'crest') add(g, box(0.05, 0.12, 0.3), hm, [0, hy + 0.17, -0.02], null, 0);
+    if (st === 'curly') [-0.12, 0, 0.12].forEach(x => add(g, new T.SphereGeometry(0.07, 7, 5), hm, [x, hy + 0.13, 0.02], null, 0));
+    const fy = 1.03 + lift;
+    if (look.face === 'beard') { const b = add(g, new T.SphereGeometry(0.16, 10, 7, 0, 6.283, Math.PI * 0.5, Math.PI * 0.4), hm, [0, fy - 0.02, 0.05], null, 0); b.scale.set(1, 1.1, 1); }
+    if (look.face === 'goatee') add(g, new T.SphereGeometry(0.05, 6, 5), hm, [0, fy - 0.15, 0.13], null, 0);
+    if (look.face === 'mustache') add(g, box(0.1, 0.025, 0.03), hm, [0, fy - 0.06, 0.18], null, 0);
+    if (look.acc === 'glasses' || look.acc === 'round_glasses') add(g, box(0.26, 0.05, 0.02), toon(0x16181b), [0, fy + 0.02, 0.185], null, 0);
+    if (look.acc === 'headband') add(g, new T.TorusGeometry(0.19, 0.022, 5, 18), toon(0xc9534a), [0, fy + 0.09, 0], [Math.PI / 2, 0, 0], 0);
+    if (look.acc === 'scarf') add(g, new T.TorusGeometry(0.13, 0.045, 6, 16), toon(0xc9534a), [0, 0.87 + lift, 0], [Math.PI / 2, 0, 0], 0);
+    if (look.acc === 'earring') [-1, 1].forEach(sd => add(g, new T.SphereGeometry(0.02, 5, 4), toon(0xf0c040), [sd * 0.19, fy - 0.04, 0], null, 0)); }
   if (H) [-0.07, 0.07].forEach(x => add(g, new T.SphereGeometry(0.03, 5, 4), glow(hx(H.glow)), [x, 1.05 + lift, 0.17], null, 0));
   if (H && H.t >= 3) { const sh = H.head, y = 1.2 + lift, hc = toon(hx(H.color));
     if (sh === 'crest') add(g, new T.ConeGeometry(0.06, 0.25, 4), hc, [0, y + 0.08, 0], null, 1.1);
@@ -646,6 +662,7 @@ function person(look, muts, ML) {
     if (sh === 'antennae') [-1, 1].forEach(sd => { add(g, new T.CylinderGeometry(0.01, 0.01, 0.25, 4), hc, [sd * 0.08, y + 0.05, 0], [0, 0, -sd * 0.3], 0); add(g, new T.SphereGeometry(0.03, 5, 4), glow(hx(H.glow)), [sd * 0.12, y + 0.17, 0], null, 0); });
     if (sh === 'facets') add(g, new T.OctahedronGeometry(0.1), toon(hx(H.glow)), [0, y + 0.02, 0], null, 1.1);
     if (sh === 'tendrils') [-0.08, 0.08].forEach(x => add(g, new T.CylinderGeometry(0.015, 0.008, 0.22, 4), hc, [x, 0.86 + lift, 0.12], null, 0)); }
+  if (look.height && look.height !== 1) g.scale.multiplyScalar(Math.max(0.88, Math.min(1.12, look.height)));
   return g;
 }
 

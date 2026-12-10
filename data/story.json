@@ -171,7 +171,11 @@
    "#c98d63",
    "#a56a43",
    "#7c4a2d",
-   "#4f2f1d"
+   "#4f2f1d",
+   "#fbe3d0",
+   "#d9a07a",
+   "#8e5a3a",
+   "#392216"
   ],
   "hair": [
    "#1c1a17",
@@ -180,7 +184,13 @@
    "#c9a46a",
    "#d9d2c4",
    "#b5562b",
-   "#4fc2b2"
+   "#4fc2b2",
+   "#7a2e1a",
+   "#efe6c8",
+   "#8f8f8f",
+   "#d97ab0",
+   "#4a6fd9",
+   "#8a5ad9"
   ],
   "hairStyle": [
    "buzz",
@@ -188,7 +198,15 @@
    "long",
    "bun",
    "crest",
-   "bald"
+   "bald",
+   "curly",
+   "braids",
+   "ponytail",
+   "mohawk",
+   "afro",
+   "undercut",
+   "locs",
+   "pixie"
   ],
   "suit": [
    "#6e7a6a",
@@ -196,7 +214,114 @@
    "#3d4a52",
    "#8a8f86",
    "#c98a2e",
-   "#5b4a6e"
+   "#5b4a6e",
+   "#2f6e5a",
+   "#7a2f3a",
+   "#d9d2c4",
+   "#2a3346"
+  ],
+  "eyes": [
+   "#3b2a1a",
+   "#5b3a1f",
+   "#2f6e8a",
+   "#4a7a3a",
+   "#7a7a7a",
+   "#9a6a2a",
+   "#1d1a18"
+  ],
+  "build": [
+   "slim",
+   "average",
+   "average",
+   "broad",
+   "heavy"
+  ],
+  "face": [
+   "none",
+   "stubble",
+   "mustache",
+   "beard",
+   "goatee"
+  ],
+  "acc": [
+   "none",
+   "none",
+   "none",
+   "glasses",
+   "round_glasses",
+   "earring",
+   "scarf",
+   "headband"
+  ],
+  "_about": "v0.82: build and height (height is rolled 0.92 to 1.08), eye colour, facial hair (face; mostly men), and one accessory (acc). Labels live in labels.",
+  "labels": {
+   "hairStyle": {
+    "buzz": "buzzed",
+    "short": "short",
+    "long": "long",
+    "bun": "in a bun",
+    "crest": "crested",
+    "bald": "shaved",
+    "curly": "curly",
+    "braids": "braided",
+    "ponytail": "in a ponytail",
+    "mohawk": "mohawk",
+    "afro": "afro",
+    "undercut": "undercut",
+    "locs": "locs",
+    "pixie": "pixie-cut"
+   },
+   "build": {
+    "slim": "slim",
+    "average": "medium",
+    "broad": "broad-shouldered",
+    "heavy": "heavy-set"
+   },
+   "face": {
+    "none": "",
+    "stubble": "stubble",
+    "mustache": "a mustache",
+    "beard": "a beard",
+    "goatee": "a goatee"
+   },
+   "acc": {
+    "none": "",
+    "glasses": "glasses",
+    "round_glasses": "round glasses",
+    "earring": "an earring",
+    "scarf": "a scarf",
+    "headband": "a headband"
+   },
+   "eyes": {
+    "#3b2a1a": "dark brown",
+    "#5b3a1f": "brown",
+    "#2f6e8a": "blue",
+    "#4a7a3a": "green",
+    "#7a7a7a": "grey",
+    "#9a6a2a": "hazel",
+    "#1d1a18": "black"
+   },
+   "hair": {
+    "#1c1a17": "black",
+    "#4a3020": "dark brown",
+    "#8a5a2b": "brown",
+    "#c9a46a": "blond",
+    "#d9d2c4": "white",
+    "#b5562b": "red",
+    "#4fc2b2": "teal",
+    "#7a2e1a": "auburn",
+    "#efe6c8": "platinum",
+    "#8f8f8f": "grey",
+    "#d97ab0": "pink",
+    "#4a6fd9": "blue",
+    "#8a5ad9": "violet"
+   }
+  },
+  "dyed": [
+   "#4fc2b2",
+   "#d97ab0",
+   "#4a6fd9",
+   "#8a5ad9"
   ]
  }
 }

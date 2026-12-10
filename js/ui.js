@@ -7,7 +7,7 @@ const app = $('#app'), live = $('#live');
 const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', crewNames: 'names.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', economy: 'economy.json', challenges: 'challenges.json', fleet: 'fleet.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true, eventSlow: true }, toastT: 0, lastLogLen: 0 };
-window.UI_DEBUG = UI; UI.openVault = openVault; UI.openPerson = openPerson;
+window.UI_DEBUG = UI; UI.openVault = openVault; UI.portrait = (...a) => portrait(...a); UI.openPerson = openPerson;
 try { UI.statusOpen = localStorage.getItem('manifest.statusOpen') !== '0'; } catch (_) {}
 document.addEventListener('toggle', e => { if (e.target && e.target.id === 'statusbox') { UI.statusOpen = e.target.open; try { localStorage.setItem('manifest.statusOpen', e.target.open ? '1' : '0'); } catch (_) {} } }, true);   // read-only peek for the test harness
 let D, S, HOME = null;   // HOME: our own ship's engine; SIM can be a station's while we hold its helm (v0.72)
@@ -107,27 +107,48 @@ function bodySVG(p, size) {
   o += `<rect x="27" y="21" width="6" height="6" fill="${skin}" stroke="#06070a"/>`;
   if (H.top && mz.head.head === 'elongate') o += `<ellipse cx="30" cy="8" rx="8" ry="9" fill="${esc(mz.head.color)}" stroke="#06070a"/>`;
   o += `<circle cx="30" cy="15" r="9" fill="${H.skin ? esc(H.skin) : skin}" stroke="#06070a"/><path d="M21 13 Q30 3 39 13 Q35 9 30 9 Q25 9 21 13Z" fill="${esc(look.hair || '#1c1a17')}"/>`;
-  o += `<circle cx="27" cy="16" r="1.3" fill="${H.eyes}"/><circle cx="33" cy="16" r="1.3" fill="${H.eyes}"/>`;
+  const fh = { beard: `<path d="M21 15 Q22 25 30 25 Q38 25 39 15 Q36 21 30 20 Q24 21 21 15Z" fill="${esc(look.hair || '#1c1a17')}"/>`, goatee: `<path d="M28 20 Q30 25 32 20Z" fill="${esc(look.hair || '#1c1a17')}"/>`, mustache: `<path d="M27 19 Q30 17.5 33 19Z" fill="${esc(look.hair || '#1c1a17')}"/>` }[look.face]; if (fh) o += fh;   // v0.82
+  o += `<circle cx="27" cy="16" r="1.3" fill="${Object.keys(mz).length ? H.eyes : esc(look.eyes || H.eyes)}"/><circle cx="33" cy="16" r="1.3" fill="${Object.keys(mz).length ? H.eyes : esc(look.eyes || H.eyes)}"/>`;
+  if (look.acc === 'glasses' || look.acc === 'round_glasses') o += `<g fill="none" stroke="#06070a" stroke-width=".8"><circle cx="27" cy="16" r="2.4"/><circle cx="33" cy="16" r="2.4"/><path d="M29.4 16 H30.6"/></g>`;
   if (H.top && mz.head.head !== 'elongate') o += `<g transform="translate(14 0) scale(0.5)">${H.top}</g>`;
   return o + '</svg>';
 }
 function portrait(look, size, dead, mz) {
-  look = look || {}; const s = size || 64;
+  look = look || {}; const s = size || 64, hc = esc(look.hair || '#1c1a17');
+  const capS = '<path d="M16 30 Q14 10 32 9 Q50 10 48 30 Q44 18 32 18 Q20 18 16 30Z"/>';
+  const back = { long: '<path d="M14 50 Q10 10 32 9 Q54 10 50 50 L46 50 Q46 22 32 18 Q18 22 18 50Z"/>', afro: '<circle cx="32" cy="23" r="20"/>', locs: '<path d="M13 54 Q9 10 32 8 Q55 10 51 54 L46 54 L45 30 L19 30 L18 54Z"/>',
+    ponytail: '<path d="M45 18 Q58 24 53 46 Q49 38 46 28Z"/>' }[look.hairStyle] || '';
   const hair = {
-    buzz: '<path d="M18 26 Q32 10 46 26 L46 22 Q32 6 18 22Z"/>',
-    short: '<path d="M16 30 Q14 10 32 9 Q50 10 48 30 Q44 18 32 18 Q20 18 16 30Z"/>',
-    long: '<path d="M14 50 Q10 10 32 9 Q54 10 50 50 L46 50 Q46 22 32 18 Q18 22 18 50Z"/>',
+    buzz: '<path d="M18 26 Q32 10 46 26 L46 22 Q32 6 18 22Z"/>', short: capS,
+    long: '<path d="M16 30 Q14 10 32 9 Q50 10 48 30 Q44 18 32 18 Q20 18 16 30Z"/>',
     bun: '<circle cx="32" cy="8" r="7"/><path d="M17 28 Q16 11 32 11 Q48 11 47 28 Q42 18 32 18 Q22 18 17 28Z"/>',
     crest: '<path d="M27 4 L37 4 L36 24 L28 24Z"/>', bald: '',
+    curly: '<circle cx="18" cy="23" r="5"/><circle cx="22" cy="15" r="5.5"/><circle cx="31" cy="11" r="6"/><circle cx="41" cy="14" r="5.5"/><circle cx="46" cy="22" r="5"/>',
+    braids: capS + '<rect x="13" y="26" width="5" height="26" rx="2.5"/><rect x="46" y="26" width="5" height="26" rx="2.5"/>',
+    ponytail: capS, mohawk: '<path d="M28 3 L36 3 L36 23 L28 23Z"/>',
+    afro: '<path d="M17 26 Q17 14 32 13 Q47 14 47 26 Q42 19 32 19 Q22 19 17 26Z"/>',
+    undercut: '<path d="M17 24 Q18 9 34 9 Q50 10 47 21 Q40 14 30 16 Q22 18 17 24Z"/>',
+    locs: capS + '<path d="M19 30 L18 52 M24 30 L23 50 M40 30 L41 50 M45 30 L46 52" stroke="' + hc + '" stroke-width="3" fill="none"/>',
+    pixie: '<path d="M16 28 Q15 10 32 9 Q49 10 48 26 Q42 16 30 21 Q22 21 16 28Z"/>',
   }[look.hairStyle] || '';
+  const sh = { slim: 'M12 64 Q14 48 32 46 Q50 48 52 64Z', broad: 'M3 64 Q5 45 32 43 Q59 45 61 64Z', heavy: 'M1 64 Q1 41 32 41 Q63 41 63 64Z' }[look.build] || 'M8 64 Q10 46 32 44 Q54 46 56 64Z';
+  const face = { stubble: `<path d="M20 34 Q32 47 44 34" stroke="${hc}" stroke-width="3.5" opacity=".35" fill="none"/>`, mustache: `<path d="M26.5 34.6 Q32 32 37.5 34.6 Q32 36 26.5 34.6Z" fill="${hc}"/>`,
+    beard: `<path d="M18 30 Q19 47 32 47 Q45 47 46 30 Q44 40 37 38.5 Q32 40.5 27 38.5 Q20 40 18 30Z" fill="${hc}" stroke="#06070a" stroke-width="1"/>`, goatee: `<path d="M28 38.5 Q32 46 36 38.5 Q32 40.5 28 38.5Z" fill="${hc}"/>` }[look.face] || '';
+  const eye = mz ? headFx(mz).eyes : null, ec = esc(look.eyes || '#3b2a1a');
+  const eyes = eye ? `<circle cx="26.5" cy="28" r="1.8" fill="${eye}"/><circle cx="37.5" cy="28" r="1.8" fill="${eye}"/>` : `<circle cx="26.5" cy="28" r="2" fill="${ec}"/><circle cx="37.5" cy="28" r="2" fill="${ec}"/><circle cx="26.5" cy="28" r=".85" fill="#06070a"/><circle cx="37.5" cy="28" r=".85" fill="#06070a"/>`;
+  const acc = { glasses: '<g fill="none" stroke="#06070a" stroke-width="1.3"><rect x="22" y="25" width="9" height="6" rx="1.5"/><rect x="33" y="25" width="9" height="6" rx="1.5"/><path d="M31 27.5 H33"/></g>',
+    round_glasses: '<g fill="none" stroke="#06070a" stroke-width="1.3"><circle cx="26.5" cy="28" r="4"/><circle cx="37.5" cy="28" r="4"/><path d="M30.5 28 H33.5"/></g>',
+    earring: '<circle cx="18.4" cy="33.5" r="1.4" fill="#f0c040" stroke="#06070a" stroke-width=".6"/>',
+    headband: '<path d="M18 20 Q32 12 46 20 L46.5 23.5 Q32 15.5 17.5 23.5Z" fill="#c9534a" stroke="#06070a" stroke-width="1"/>' }[look.acc] || '';
+  const scarf = look.acc === 'scarf' ? '<path d="M21 42 Q32 49 43 42 L45 48 Q32 55 19 48Z" fill="#c9534a" stroke="#06070a" stroke-width="1.5"/>' : '';
   return `<svg class="portrait" viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true">
 <rect width="64" height="64" fill="#0b1120"/>
-<path d="M8 64 Q10 46 32 44 Q54 46 56 64Z" fill="${esc(look.suit || '#6e7a6a')}" stroke="#06070a" stroke-width="2"/>
-<rect x="27" y="36" width="10" height="10" fill="${esc(look.skin || '#c98d63')}" stroke="#06070a" stroke-width="2"/>
+${back ? `<g fill="${hc}" stroke="#06070a" stroke-width="1.5">${back}</g>` : ''}<path d="${sh}" fill="${esc(look.suit || '#6e7a6a')}" stroke="#06070a" stroke-width="2"/>
+<rect x="27" y="36" width="10" height="10" fill="${esc(look.skin || '#c98d63')}" stroke="#06070a" stroke-width="2"/>${scarf}
 ${(mz && mz.head && mz.head.tier >= 3 && mz.head.head === 'elongate') ? `<ellipse cx="32" cy="16" rx="12" ry="14" fill="${esc(mz.head.color)}" stroke="#06070a" stroke-width="2"/>` : ''}<ellipse cx="32" cy="27" rx="14" ry="16" fill="${esc((mz && headFx(mz).skin) || look.skin || '#c98d63')}" stroke="#06070a" stroke-width="2"/>
-<g fill="${esc(look.hair || '#1c1a17')}" stroke="#06070a" stroke-width="1.5">${hair}</g>
-<circle cx="26.5" cy="28" r="1.8" fill="${mz ? headFx(mz).eyes : '#06070a'}"/><circle cx="37.5" cy="28" r="1.8" fill="${mz ? headFx(mz).eyes : '#06070a'}"/>${mz && headFx(mz).top && mz.head.head !== 'elongate' ? headFx(mz).top : ''}
-<path d="M27 36 Q32 38 37 36" stroke="#06070a" stroke-width="1.6" fill="none"/>
+${face}<g fill="${hc}" stroke="#06070a" stroke-width="1.5">${hair}</g>
+${eyes}${mz && headFx(mz).top && mz.head.head !== 'elongate' ? headFx(mz).top : ''}
+<path d="M27 36 Q32 38 37 36" stroke="#06070a" stroke-width="1.6" fill="none"/>${acc}
 ${dead ? '<path d="M6 6 L58 58" stroke="#ff6b4a" stroke-width="3"/>' : ''}</svg>`;
 }
 const ICON = {
@@ -227,12 +248,13 @@ function creator() {
   const L = D.story.looks, pick = a => a[Math.floor(Math.random() * a.length)];
   const c = { first: '', last: '', gender: 'woman', attraction: 'both', age: 35, background: 'officer',
     stats: { might: 2, agility: 2, wit: 2, grit: 2, tech: 2, presence: 2 },
-    look: { skin: pick(L.skin), hair: pick(L.hair), hairStyle: pick(L.hairStyle), suit: pick(L.suit) } };
+    look: { skin: pick(L.skin), hair: pick(L.hair), hairStyle: pick(L.hairStyle), suit: pick(L.suit), build: 'average', height: 1, eyes: pick(L.eyes || ['#3b2a1a']), face: 'none', acc: 'none' } };
   const POINTS = 6, spent = () => STATS6.reduce((a, k) => a + c.stats[k], 0) - 12;
-  const randLooks = () => { c.look = { skin: pick(L.skin), hair: pick(L.hair), hairStyle: pick(L.hairStyle), suit: pick(L.suit) }; };
+  const randLooks = () => { c.look = { skin: pick(L.skin), hair: pick(L.hair), hairStyle: pick(L.hairStyle), suit: pick(L.suit), build: pick(L.build || ['average']), height: pick([0.94, 1, 1.06]), eyes: pick(L.eyes || ['#3b2a1a']), face: c.gender === 'man' && Math.random() < 0.5 ? pick((L.face || ['none']).filter(f => f !== 'none')) : 'none', acc: pick(L.acc || ['none']) }; };
+  const LB = L.labels || {}, lab = (k, v) => (LB[k] && LB[k][v]) || v;
   const randStats = () => { for (const k of STATS6) c.stats[k] = 2; for (let n = 0; n < POINTS; n++) { const k = pick(STATS6.filter(s => c.stats[s] < 6)); c.stats[k]++; } };
   const sw = (key, list) => `<div class="swatches" role="radiogroup" aria-label="${key}">${list.map((col, i) =>
-    `<button type="button" class="swatch" role="radio" aria-checked="${c.look[key] === col}" aria-label="${key} option ${i + 1}" data-k="${key}" data-v="${col}" style="background:${col}"></button>`).join('')}</div>`;
+    `<button type="button" class="swatch" role="radio" aria-checked="${c.look[key] === col}" aria-label="${key} ${esc(((L.labels || {})[key] || {})[col] || 'option ' + (i + 1))}" data-k="${key}" data-v="${col}" style="background:${col}"></button>`).join('')}</div>`;
   const draw = () => {
     const left = POINTS - spent();
     app.innerHTML = `<div class="creator"><h1>Captain's record</h1><p class="muted">CAM recovered fragments. Fill in the rest. You can change your mind until you confirm.</p>
@@ -247,7 +269,12 @@ function creator() {
       <label class="field" style="flex:1"><span>Age</span><input type="number" id="cage" min="21" max="70" value="${c.age}"></label></div></section>
      <section class="card"><h2>Appearance</h2><button class="btn small" id="rlooks">Randomize looks</button>
       <h3 style="margin-top:10px">Skin</h3>${sw('skin', L.skin)}<h3 style="margin-top:10px">Hair color</h3>${sw('hair', L.hair)}
-      <label class="field"><span>Hair style</span><select id="chs">${L.hairStyle.map(h => `<option${c.look.hairStyle === h ? ' selected' : ''}>${h}</option>`).join('')}</select></label>
+      <label class="field"><span>Hair style</span><select id="chs">${L.hairStyle.map(h => `<option value="${h}"${c.look.hairStyle === h ? ' selected' : ''}>${esc(lab('hairStyle', h))}</option>`).join('')}</select></label>
+      ${L.eyes ? `<h3>Eye color</h3>${sw('eyes', L.eyes)}
+      <div class="row" style="flex-wrap:wrap"><label class="field" style="flex:1"><span>Build</span><select id="cbuild">${['slim', 'average', 'broad', 'heavy'].map(b => `<option value="${b}"${c.look.build === b ? ' selected' : ''}>${esc(lab('build', b))}</option>`).join('')}</select></label>
+      <label class="field" style="flex:1"><span>Height</span><select id="cheight">${[[0.94, 'Shorter'], [1, 'Average'], [1.06, 'Taller']].map(([h, t]) => `<option value="${h}"${Math.abs((c.look.height || 1) - h) < 0.03 ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div>
+      <div class="row" style="flex-wrap:wrap"><label class="field" style="flex:1"><span>Facial hair</span><select id="cface">${L.face.map(f => `<option value="${f}"${c.look.face === f ? ' selected' : ''}>${esc(lab('face', f) || 'None')}</option>`).join('')}</select></label>
+      <label class="field" style="flex:1"><span>Accessory</span><select id="cacc">${[...new Set(L.acc)].map(f => `<option value="${f}"${c.look.acc === f ? ' selected' : ''}>${esc(lab('acc', f) || 'None')}</option>`).join('')}</select></label></div>` : ''}
       <h3>Suit color</h3>${sw('suit', L.suit)}</section>
      <section class="card"><h2>Background</h2><div class="bgcards" role="radiogroup" aria-label="Background">${D.story.backgrounds.map(b =>
        `<button type="button" class="bgcard" role="radio" aria-checked="${c.background === b.id}" data-bg="${b.id}"><strong>${esc(b.label)}</strong><br><span class="muted" style="font-size:.85rem">${esc(b.about)}</span></button>`).join('')}</div></section>
@@ -258,7 +285,7 @@ function creator() {
         <button class="btn small" data-inc="${k}" aria-label="Raise ${st.label}"${c.stats[k] >= 6 || left <= 0 ? ' disabled' : ''}>+</button></div>`; }).join('')}</section>
      <div class="row" style="margin:12px 0 40px"><button class="btn primary" id="cdone">Confirm and take command</button><span id="cerr" class="warn" role="alert"></span></div>
     </div></div></div>`;
-    const keep = () => { c.first = $('#cfirst').value.trim(); c.last = $('#clast').value.trim(); c.gender = $('#cgender').value; c.attraction = $('#cattr').value; c.age = Math.max(21, Math.min(70, +$('#cage').value || 35)); c.look.hairStyle = $('#chs').value; };
+    const keep = () => { c.first = $('#cfirst').value.trim(); c.last = $('#clast').value.trim(); c.gender = $('#cgender').value; c.attraction = $('#cattr').value; c.age = Math.max(21, Math.min(70, +$('#cage').value || 35)); c.look.hairStyle = $('#chs').value; if ($('#cbuild')) { c.look.build = $('#cbuild').value; c.look.height = +$('#cheight').value; c.look.face = $('#cface').value; c.look.acc = $('#cacc').value; } };
     app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { keep(); c.look[b.dataset.k] = b.dataset.v; draw(); focusSel(`[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`); });
     app.querySelectorAll('[data-bg]').forEach(b => b.onclick = () => { keep(); c.background = b.dataset.bg; draw(); focusSel(`[data-bg="${b.dataset.bg}"]`); });
     app.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => { keep(); const k = b.dataset.inc; if (c.stats[k] < 6 && spent() < POINTS) c.stats[k]++; draw(); focusSel(`[data-inc="${k}"]`); });
@@ -266,6 +293,7 @@ function creator() {
     $('#rlooks').onclick = () => { keep(); randLooks(); draw(); focusSel('#rlooks'); };
     $('#rstats').onclick = () => { keep(); randStats(); draw(); focusSel('#rstats'); };
     $('#chs').onchange = () => { keep(); draw(); focusSel('#chs'); };
+    for (const k of ['#cbuild', '#cheight', '#cface', '#cacc']) { const el = $(k); if (el) el.onchange = () => { keep(); draw(); focusSel(k); }; }
     ['#cfirst', '#clast'].forEach(s => $(s).oninput = () => { keep(); });
     $('#cdone').onclick = () => {
       keep();
@@ -2256,7 +2284,8 @@ function openPerson(id) {
   openSheet(`<div class="person">${v >= 40 ? (SIM.isAlien(p) && !SIM.humanBody(p) ? pic(p, 110) : SIM.mutations(p).length ? bodySVG(p, 170) : portrait(p.look, 64, p.state === 'dead')) : ''}<div><h2 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h2>
     <div class="muted">${stateText(p)} · pod ${esc(p.pod)}</div></div></div>
    <div class="kv" style="margin-top:10px">
-    <span>Profession</span><span>${v >= 40 ? esc(p.earthProfession) : CORRUPT}</span>${['active', 'reviving'].includes(p.state) && SIM.outfitOf ? `
+    <span>Profession</span><span>${v >= 40 ? esc(p.earthProfession) : CORRUPT}</span>${p.look && SIM.lookText && SIM.lookText(p.look) && !(SIM.isAlien(p) && !SIM.humanBody(p)) ? `
+    <span>Looks</span><span>${esc(SIM.lookText(p.look))}</span>` : ''}${['active', 'reviving'].includes(p.state) && SIM.outfitOf ? `
     <span>Wearing</span><span>${esc(SIM.outfitOf(p).label.replace(/^./, c => c.toUpperCase()))}</span>` : ''}${SIM.habitOf && SIM.habitOf(p) ? `
     <span>Habit</span><span>${esc(SIM.habitOf(p).label.replace(/^./, c => c.toUpperCase()))}</span>` : ''}${D.economy && D.economy.on && p.cr != null && p.state !== 'asleep' ? `
     <span>Credits</span><span>${SIM.credFmt(p.cr)}${p.cr < 0 ? ' <span class="bad">(in debt)</span>' : ''}${SIM.wageOf(p) ? ' · earns ' + SIM.credFmt(SIM.wageOf(p)) + '/day' : ''} · <span class="muted">${esc(SIM.moneyHabit(p))}</span></span>${(() => { const b = SIM.bizOf(p.id); return b ? `

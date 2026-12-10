@@ -399,3 +399,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] After both you and your partner load this version and check in: anyone awake on both ships with the same name gets first and last swapped on one side only (e.g. Joe Schmoe → Schmoe Joe). Their file notes the old name. It happens once.
 - [ ] A twin a friend sent you (same name as someone already aboard) is the one who gets swapped.
 - [ ] Alien crew recruits draw from bigger name pools (about 25 first names and 13 surnames per people).
+- [ ] (v0.82) Portraits: crew show different shoulders (slim to heavy-set), 14 hairstyles (curly, braids, ponytail, mohawk, afro, undercut, locs, pixie are new), eye colours, facial hair on some men, and an accessory on some (glasses, round glasses, earring, scarf, headband).
+- [ ] On deck and in first person: builds, heights, hairstyles, beards, glasses, scarves and headbands show on the 3D crew.
+- [ ] Each person's file has a Looks line in words (e.g. "tall, broad-shouldered build · auburn hair, braided · green eyes · a beard · glasses").
+- [ ] Captain creator: eye colour, build, height, facial hair and accessory controls; Randomize looks sets them all. Colour swatches read their colour names to a screen reader.
+- [ ] Your existing crew keep their skin, hair and suit; the new parts are filled in once on load.

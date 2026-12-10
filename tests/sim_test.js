@@ -2004,8 +2004,9 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(same < 6, 'two arks share almost no names (' + same + ' of 300)');
   ok(man.every(p => { const q = A.S.people[p.id]; const t = o => Object.values(o).reduce((x, y) => x + y, 0); return t(q.stats) === t(p.stats) && q.earthProfession === p.earthProfession && q.dept === p.dept; }), 'jobs stay; stats are reshuffled with the same total');
   ok(man.some(p => JSON.stringify(A.S.people[p.id].stats) !== JSON.stringify(p.stats)), 'and some stats really do move');
-  const fam = man.filter(p => (p.family || []).some(f => M[f.id] && M[f.id].name.last === p.name.last));
-  ok(fam.length > 10 && fam.every(p => p.family.filter(f => M[f.id] && M[f.id].name.last === p.name.last).every(f => A.S.people[f.id].name.last === A.S.people[p.id].name.last)), 'families who shared a surname still do');
+  const NJ = load('names.json'), patr = p => { const c = NJ.origins[p.origin]; return c && NJ.cultures[c].patronymic; };
+  const fam = man.filter(p => !patr(p) && (p.family || []).some(f => M[f.id] && !patr(M[f.id]) && M[f.id].name.last === p.name.last));
+  ok(fam.length > 10 && fam.every(p => p.family.filter(f => M[f.id] && !patr(M[f.id]) && M[f.id].name.last === p.name.last).every(f => A.S.people[f.id].name.last === A.S.people[p.id].name.last)), 'families who shared a surname still do');
   // an old save: sleepers keep the template names until loaded once; anyone woken keeps theirs
   const O = mk(1603), old = JSON.parse(O.serialize()); delete old.crewRolled; for (const p of man) old.people[p.id].name = Object.assign({}, p.name);
   old.people.S001.state = 'active'; old.people.S001.wokeAt = 5;
@@ -2026,6 +2027,19 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const T = mk(1606); T.S.cfg.switches.fleet = true; Object.assign(T.fleetState(), { id: 'shipTTTT', joined: true, members: [] });
   const t1 = T.S.people.S030, t2 = T.S.people.S031; for (const q of [t1, t2]) { q.state = 'active'; q.wokeAt = 1; q.name = { first: 'Ann', last: 'Lee' }; } t2.fleetFrom = 'Lark';
   T.fleetApply(); ok(t1.name.first === 'Ann' && t2.name.first === 'Lee', 'a twin who arrived from another ark is the one renamed');
+}
+// ---- 81. v0.82: more looks ----
+{
+  const X = freshSim(); X.setData(data()); X.newGame(1701); X.createCaptain({ first: 'A', last: 'B', gender: 'woman' });
+  const L = Object.values(X.S.people), lk = L.map(p => p.look);
+  ok(lk.every(l => l.build && l.eyes && l.face && l.acc && l.height >= 0.92 && l.height <= 1.08), 'everyone has a build, height, eyes, facial hair setting and accessory');
+  ok(L.filter(p => p.gender === 'woman').every(p => p.look.face === 'none') && L.filter(p => p.gender === 'man').some(p => p.look.face !== 'none'), 'facial hair only on men, and on some of them');
+  ok(new Set(lk.map(l => [l.skin, l.hair, l.hairStyle, l.build, l.eyes, l.face, l.acc].join())).size > 290, 'almost nobody looks the same');
+  ok(lk.filter(l => ['#4fc2b2', '#d97ab0', '#4a6fd9', '#8a5ad9'].includes(l.hair)).length < 60, 'dyed hair is the exception');
+  ok(X.lookText(lk[0]).length > 10, 'every look can be read out in words: ' + X.lookText(lk[0]));
+  const old = JSON.parse(X.serialize()); delete old.lookV; for (const id in old.people) { const l = old.people[id].look; delete l.build; delete l.eyes; delete l.face; delete l.acc; delete l.height; }
+  const Y = freshSim(); Y.setData(data()); Y.load(old); ok(Object.values(Y.S.people).every(p => p.look.build && p.look.eyes), 'older saves get the new parts filled in once');
+  const Y2 = freshSim(); Y2.setData(data()); Y2.load(JSON.parse(JSON.stringify(old))); ok(JSON.stringify(Y2.S.people.S001.look) === JSON.stringify(Y.S.people.S001.look), 'and filled in the same way every time');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

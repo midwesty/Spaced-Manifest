@@ -16,6 +16,14 @@
 
 
 
+## v0.82.0 — more looks (Dec 10, 2026)
+- New look parts: build (slim, medium, broad, heavy-set), height (0.92 to 1.08), eye colour (7), facial hair (stubble, mustache, beard, goatee; men only, about half), one accessory (glasses, round glasses, earring, scarf, headband).
+- More options: 14 hairstyles (8 new), 13 hair colours (dyed colours are rarer), 10 skin tones, 10 suit colours.
+- Drawn in portraits, the full-body figure, and the 3D crew (deck and first person). New parts come from their own seeded stream, so the game's dice are untouched; older saves get them filled in once on load, the same way each time.
+- Accessibility: each file has a Looks line in words; creator swatches have colour names.
+- Icelandic-born crew get proper -son / -dóttir surnames (not shared within a family); off-world crew who draw Icelandic names share a family surname as usual.
+- Creature variety stays on the roadmap.
+
 ## v0.81.0 — every ark rolls its own crew; one-time name swap (Dec 10, 2026)
 - data/names.json: 17 Earth cultures (about 1,000 first names, about 680 surnames), matched to each sleeper's origin; off-world origins mix cultures.
 - New games roll the 300 sleepers from the seed: names, a small age shift (not for parents and children), stats reshuffled with each person's total kept, skills nudged with the main specialty kept. Jobs, departments and the overall mix stay. Families who shared a surname still do. Same seed, same crew.
