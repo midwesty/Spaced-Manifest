@@ -331,3 +331,13 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] An alien crew member's panel lists what they're best at; their duty tiles show higher fit for those jobs.
 - [ ] Cindrak and Lumari on the same shift: some arguments; move one to another shift.
 - [ ] Send someone home as envoy; trade with their people from another system.
+
+## Fleet Hub (v0.66)
+- [ ] Space → Comms → Try it alone first: the Wandering Lark appears with a gift and two crew. Read their files, welcome them, accept the food.
+- [ ] Send a gift to the Lark, then Call back: it returns to the stores.
+- [ ] Open someone with family → 🚀 Transfer: the whole family is listed; send, then call them back from Comms.
+- [ ] Log → Daily Gale → Fleet shows the Lark's paper.
+- [ ] Real hub: both players join with the link and password; each sees the other within a minute; chatter goes both ways.
+- [ ] Real transfer between two phones: the sender sees "on the way", the receiver welcomes them, the sender's log says they live there now.
+- [ ] Switch the Fleet Hub off in Settings: the game stops checking in, Comms says so.
+

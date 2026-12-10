@@ -1,0 +1,95 @@
+/* SPACED: Manifest — Fleet Hub client (v0.66).
+   Talks to a friend group's Google Apps Script hub (hub/Code.gs). This file only moves
+   messages; every change to a save goes through SIM.fleet* functions, which check first.
+   "mock:" as the hub link runs the real hub script in memory, for tests and solo trying. */
+(function (root) {
+'use strict';
+
+/* ---------- an in-memory stand-in for Google Sheets, so the real hub script runs anywhere ---------- */
+function makeShim(password) {
+  const sheets = {}, order = [];
+  const mkSheet = name => {
+    const data = [];
+    const sh = {
+      getName: () => name,
+      getLastRow: () => data.length,
+      appendRow: vals => { data.push(vals.map(store)); },
+      setFrozenRows: () => {},
+      deleteRows: (start, n) => { data.splice(start - 1, n); },
+      getDataRange: () => ({ getValues: () => data.map(r => r.slice()) }),
+      getRange: (r, c, nr, nc) => ({ setValues: vv => { for (let i = 0; i < nr; i++) { while (data.length < r + i) data.push([]); for (let j = 0; j < nc; j++) data[r - 1 + i][c - 1 + j] = store(vv[i][j]); } } })
+    };
+    return sh;
+  };
+  const store = v => typeof v === 'string' && v[0] === "'" ? v.slice(1) : v;   // Sheets hides the leading apostrophe
+  const ss = {
+    getSheetByName: n => sheets[n] || null,
+    insertSheet: n => { sheets[n] = mkSheet(n); order.push(n); return sheets[n]; },
+    getSheets: () => order.map(n => sheets[n]),
+    deleteSheet: sh => { const n = sh.getName(); delete sheets[n]; order.splice(order.indexOf(n), 1); }
+  };
+  ss.insertSheet('Sheet1');
+  const props = { FLEET_PASSWORD: password };
+  return {
+    SpreadsheetApp: { getActive: () => ss },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] == null ? null : String(props[k]) }) },
+    LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
+    ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => ({ setMimeType() { return this; }, getContent: () => s }) },
+    _props: props, _ss: ss
+  };
+}
+/* build a hub function from the Code.gs text; returns body → reply object */
+function hubFromSource(src, password) {
+  const shim = makeShim(password);
+  const make = new Function('SpreadsheetApp', 'PropertiesService', 'LockService', 'ContentService', src + '\nreturn { doPost: doPost, setup: setup };');
+  const hub = make(shim.SpreadsheetApp, shim.PropertiesService, shim.LockService, shim.ContentService);
+  hub.setup();
+  const call = body => JSON.parse(hub.doPost({ postData: { contents: JSON.stringify(body) } }).getContent());
+  call.shim = shim;
+  return call;
+}
+
+/* ---------- talking to a hub ---------- */
+const MOCK = { hub: null, loading: null };
+async function mockHub() {
+  if (MOCK.hub) return MOCK.hub;
+  if (!MOCK.loading) MOCK.loading = fetch('hub/Code.gs', { cache: 'no-store' }).then(r => r.text()).then(src => { MOCK.hub = hubFromSource(src, 'test'); return MOCK.hub; });
+  return MOCK.loading;
+}
+async function call(cfg, body) {
+  const b = Object.assign({ pass: cfg.pass }, body);
+  if (cfg.url === 'mock:') { const h = await mockHub(); await new Promise(r => setTimeout(r, 60)); return h(JSON.parse(JSON.stringify(b))); }
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(cfg.url || '')) throw new Error('That doesn’t look like a hub link. It should start with https://script.google.com/ and end with /exec.');
+  let r;
+  try { r = await fetch(cfg.url, { method: 'POST', body: JSON.stringify(b), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow' }); }
+  catch (e) { throw new Error('Can’t reach the hub. Check your connection, and that the script is deployed with access for Anyone.'); }
+  const t = await r.text(); let j;
+  try { j = JSON.parse(t); } catch (e) { throw new Error(r.ok ? 'The hub sent back a web page instead of data. Check the link ends in /exec and access is set to Anyone.' : 'The hub answered with error ' + r.status + '.'); }
+  return j;
+}
+
+/* a pretend friend for the mock hub, so one player can try everything alone */
+async function mockFriend(S0, D0) {
+  const h = await mockHub(), F = { id: 'mockLark01', name: 'Wandering Lark', captain: 'Captain Ines Ruiz' };
+  const base = { pass: 'test', ship: F };
+  let r = h(Object.assign({ act: 'join' }, base)); if (!r.ok) return r.error;
+  h(Object.assign({ act: 'sync', info: { day: 40, awake: 18, asleep: 260, morale: 64, here: 'Kesh', colonies: 1, headline: 'Lark crew finish their first greenhouse', ver: 'test' },
+    posts: [{ kind: 'news', text: 'Greetings from the Lark. Our hydroponics finally work.' }],
+    gale: JSON.stringify({ issue: 40, day: 39, awake: 18, morale: 64, food: 210, headline: 'Lark crew finish their first greenhouse', sections: [{ title: 'Ship news', items: [{ kind: 'good', text: 'The greenhouse is producing.' }, { kind: 'info', text: 'Two sleepers woke this week.' }] }], editorial: 'A good week. Keep the lights on, Lark.' }) }, base));
+  const me = S0.fh && S0.fh.id;
+  if (!me) return 'Join first.';
+  const t = Date.now().toString(36);
+  h(Object.assign({ act: 'send', to: me, kind: 'gift', mid: 'mockG' + t, payload: JSON.stringify({ v: 1, gift: { kind: 'res', res: 'food', n: 25 } }) }, base));
+  const tmpl = (D0.manifest.sleepers || [])[7];
+  if (tmpl) {
+    const pa = JSON.parse(JSON.stringify(tmpl)), kid = JSON.parse(JSON.stringify(tmpl));
+    Object.assign(pa, { id: 'L1', name: { first: 'Odette', last: 'Varga' }, state: 'active', ageY: 36, ageAtSleep: 36, family: [{ id: 'L2', rel: 'child' }], children: ['L2'], cr: 140 });
+    Object.assign(kid, { id: 'L2', name: { first: 'Pim', last: 'Varga' }, state: 'active', ageY: 9, ageAtSleep: 9, family: [{ id: 'L1', rel: 'parent' }], parents: ['L1'], earthProfession: 'None (born aboard)', cr: 0, skills: {} });
+    h(Object.assign({ act: 'send', to: me, kind: 'crew', mid: 'mockC' + t, payload: JSON.stringify({ v: 1, ship: F.name, t: 40 * 1440, day: 40, lead: 'L1', people: [pa, kid] }) }, base));
+  }
+  return '';
+}
+
+root.FLEET = { call, hubFromSource, makeShim, mockHub, mockFriend, _mock: MOCK };
+if (typeof module !== 'undefined') module.exports = root.FLEET;
+})(typeof window !== 'undefined' ? window : globalThis);

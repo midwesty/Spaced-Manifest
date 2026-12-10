@@ -1,0 +1,183 @@
+/* SPACED: Manifest — Fleet Hub, version 1 (Google Apps Script)
+
+   What this is: a tiny "mailroom" for a group of friends. Each game checks in every half
+   minute or so, posts its news, and picks up gifts and crew sent to it. Nothing here can
+   change anyone's save: every game checks what it reads and asks its player first.
+
+   Setup (once):
+     1. Make a blank Google Sheet. Do NOT share the Sheet itself with anyone.
+     2. Extensions → Apps Script. Delete what's there, paste this whole file, save.
+     3. Project Settings (gear) → Script Properties → add FLEET_PASSWORD = your password.
+        Optional: FLEET_CAP = the most ships allowed (default 6).
+     4. Pick "setup" in the function list at the top and press Run. Approve the permissions
+        (Advanced → Go to project, because the script is yours). The tabs appear in the Sheet.
+     5. Deploy → New deployment → type Web app. Execute as: Me. Who has access: Anyone.
+        Copy the link ending in /exec. Players paste it and the password into Space → Comms.
+   Updating later: paste the new file, then Deploy → Manage deployments → Edit (pencil) →
+   Version: New version → Deploy. The link stays the same.
+
+   Host tools, right in the Sheet:
+     - Remove a player: in the Members tab, type removed in their status cell.
+     - Everything else (Mail, Feed, Gale) is the game's own record; it trims itself. */
+
+var HUB_V = 1;
+var TABS = {
+  Members: ['shipId', 'ship', 'captain', 'joined', 'seen', 'status', 'info'],
+  Mail: ['id', 'at', 'from', 'fromName', 'to', 'kind', 'payload', 'status', 'updated'],
+  Feed: ['n', 'at', 'from', 'fromName', 'kind', 'text'],
+  Gale: ['shipId', 'at', 'paper']
+};
+var LIMIT = { name: 60, text: 300, info: 4000, paper: 20000, payload: 45000, posts: 10, feedKeep: 600, feedTrim: 200, feedSend: 100 };
+
+function setup() {
+  var ss = SpreadsheetApp.getActive();
+  for (var name in TABS) {
+    var sh = ss.getSheetByName(name) || ss.insertSheet(name);
+    if (sh.getLastRow() === 0) { sh.appendRow(TABS[name]); sh.setFrozenRows(1); }
+  }
+  var blank = ss.getSheetByName('Sheet1');
+  if (blank && blank.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(blank);
+  return 'The fleet hub is ready.';
+}
+
+function doGet() { return reply({ ok: true, hub: 'SPACED: Manifest fleet hub', v: HUB_V }); }
+
+function doPost(e) {
+  var out;
+  try { out = handle(JSON.parse((e && e.postData && e.postData.contents) || '{}')); }
+  catch (err) { out = { ok: false, error: String((err && err.message) || err) }; }
+  return reply(out);
+}
+
+function reply(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+/* ---------- the requests a game can make ---------- */
+function handle(b) {
+  var props = PropertiesService.getScriptProperties(), pass = props.getProperty('FLEET_PASSWORD') || '';
+  if (!pass) return { ok: false, error: 'The hub has no FLEET_PASSWORD yet. Add it in Project Settings → Script Properties.' };
+  if (String(b.pass || '') !== pass) return { ok: false, error: 'Wrong fleet password.', code: 'pass' };
+  var ship = b.ship || {};
+  if (!okId(ship.id)) return { ok: false, error: 'This game has no ship id.' };
+  var cap = Math.max(2, Math.min(20, parseInt(props.getProperty('FLEET_CAP'), 10) || 6));
+  if (!SpreadsheetApp.getActive().getSheetByName('Members')) setup();
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var me = findMember(ship.id);
+    if (me && me.status === 'removed') return { ok: false, error: 'The host removed this ship from the fleet.', code: 'removed' };
+    if (b.act === 'join') return join(ship, me, cap);
+    if (!me || me.status !== 'active') return { ok: false, error: 'Not in this fleet yet. Join first.', code: 'member' };
+    if (b.act === 'sync') return sync(b, ship, me);
+    if (b.act === 'send') return send(b, me);
+    if (b.act === 'claim') return claim(b, me);
+    if (b.act === 'recall') return recall(b, me);
+    if (b.act === 'leave') return leave(me);
+    return { ok: false, error: 'Unknown request.' };
+  } finally { lock.releaseLock(); }
+}
+
+function join(ship, me, cap) {
+  var now = Date.now();
+  if (!me || me.status !== 'active') {
+    var n = rows('Members').filter(function (m) { return m.status === 'active'; }).length;
+    if (n >= cap) return { ok: false, error: 'The fleet is full (' + cap + ' ships).', code: 'full' };
+  }
+  var vals = [ship.id, txt(ship.name, LIMIT.name), txt(ship.captain, LIMIT.name), me ? me.joined : now, now, 'active', me ? me.info : '{}'];
+  if (me) put('Members', me._r, vals); else add('Members', vals);
+  if (!me || me.status !== 'active') post(ship.id, vals[1], 'join', vals[1] + ' joined the fleet.');
+  return { ok: true, v: HUB_V, cap: cap, now: now, members: members() };
+}
+
+function sync(b, ship, me) {
+  var now = Date.now(), info = typeof b.info === 'object' && b.info ? JSON.stringify(b.info) : '{}';
+  if (info.length > LIMIT.info) info = '{}';
+  put('Members', me._r, [me.shipId, txt(ship.name, LIMIT.name) || me.ship, txt(ship.captain, LIMIT.name) || me.captain, me.joined, now, 'active', info]);
+  var posts = Array.isArray(b.posts) ? b.posts.slice(0, LIMIT.posts) : [];
+  for (var i = 0; i < posts.length; i++) { var p = posts[i] || {}; if (p.text) post(me.shipId, txt(ship.name, LIMIT.name) || me.ship, txt(p.kind, 20) || 'news', txt(p.text, LIMIT.text)); }
+  if (typeof b.gale === 'string' && b.gale.length < LIMIT.paper) {
+    var g = rows('Gale').filter(function (x) { return x.shipId === me.shipId; })[0], gv = [me.shipId, now, b.gale];
+    if (g) put('Gale', g._r, gv); else add('Gale', gv);
+  }
+  trimFeed();
+  var since = Number(b.since) || 0, galeSince = Number(b.galeSince) || 0;
+  var feed = rows('Feed').filter(function (f) { return Number(f.n) > since; });
+  var cursor = feed.length ? Number(feed[feed.length - 1].n) : since;
+  if (feed.length > LIMIT.feedSend) feed = feed.slice(feed.length - LIMIT.feedSend);
+  var mail = rows('Mail'), watch = {}, want = Array.isArray(b.watch) ? b.watch : [];
+  for (var w = 0; w < want.length; w++) {
+    var m = mail.filter(function (x) { return x.id === String(want[w]) && x.from === me.shipId; })[0];
+    watch[want[w]] = m ? m.status : 'missing';
+  }
+  return {
+    ok: true, now: now, cursor: cursor, members: members(),
+    feed: feed.map(function (f) { return { n: Number(f.n), at: Number(f.at), from: f.from, fromName: f.fromName, kind: f.kind, text: f.text }; }),
+    gales: rows('Gale').filter(function (x) { return Number(x.at) > galeSince && x.shipId !== me.shipId; }).map(function (x) { return { id: x.shipId, at: Number(x.at), paper: x.paper }; }),
+    inbox: mail.filter(function (x) { return x.to === me.shipId && x.status === 'sent'; }).map(function (x) { return { id: x.id, at: Number(x.at), from: x.from, fromName: x.fromName, kind: x.kind, payload: x.payload }; }),
+    watch: watch
+  };
+}
+
+function send(b, me) {
+  var to = findMember(String(b.to || ''));
+  if (!to || to.status !== 'active') return { ok: false, error: 'That ship is not in the fleet.' };
+  if (to.shipId === me.shipId) return { ok: false, error: 'You can’t send to yourself.' };
+  if (!okId(b.mid)) return { ok: false, error: 'Bad mail id.' };
+  if (b.kind !== 'gift' && b.kind !== 'crew') return { ok: false, error: 'Unknown kind of mail.' };
+  if (typeof b.payload !== 'string' || b.payload.length > LIMIT.payload) return { ok: false, error: 'That package is too big to send.' };
+  if (rows('Mail').some(function (x) { return x.id === b.mid; })) return { ok: true, dup: true };
+  var now = Date.now();
+  add('Mail', [b.mid, now, me.shipId, me.ship, to.shipId, b.kind, b.payload, 'sent', now]);
+  post(me.shipId, me.ship, 'mail', me.ship + ' sent ' + (b.kind === 'crew' ? 'crew' : 'a gift') + ' to ' + to.ship + (b.note ? ': ' + txt(b.note, 120) : '.'));
+  return { ok: true, now: now };
+}
+
+function claim(b, me) {
+  var m = rows('Mail').filter(function (x) { return x.id === String(b.mid); })[0];
+  if (!m || m.to !== me.shipId) return { ok: false, error: 'That delivery isn’t here.' };
+  if (m.status !== 'sent') return { ok: false, error: 'That delivery was already ' + m.status + '.', code: 'gone' };
+  var accept = !!b.accept, now = Date.now(), payload = m.payload;
+  put('Mail', m._r, [m.id, m.at, m.from, m.fromName, m.to, m.kind, '', accept ? 'claimed' : 'declined', now]);
+  post(me.shipId, me.ship, 'mail', me.ship + (accept ? ' welcomed ' : ' turned down ') + (m.kind === 'crew' ? 'crew' : 'a gift') + ' from ' + m.fromName + '.');
+  return { ok: true, accept: accept, payload: accept ? payload : '' };
+}
+
+function recall(b, me) {
+  var m = rows('Mail').filter(function (x) { return x.id === String(b.mid); })[0];
+  if (!m || m.from !== me.shipId) return { ok: false, error: 'No such delivery.' };
+  if (m.status !== 'sent') return { ok: false, error: 'Too late: it was already ' + m.status + '.', code: m.status };
+  put('Mail', m._r, [m.id, m.at, m.from, m.fromName, m.to, m.kind, '', 'recalled', Date.now()]);
+  return { ok: true };
+}
+
+function leave(me) {
+  var now = Date.now(), mail = rows('Mail');
+  put('Members', me._r, [me.shipId, me.ship, me.captain, me.joined, now, 'left', me.info]);
+  for (var i = 0; i < mail.length; i++) { var m = mail[i];   // anything still in the post goes back to whoever sent it
+    if (m.status === 'sent' && (m.to === me.shipId || m.from === me.shipId)) put('Mail', m._r, [m.id, m.at, m.from, m.fromName, m.to, m.kind, '', 'returned', now]); }
+  post(me.shipId, me.ship, 'leave', me.ship + ' left the fleet. Signal lost.');
+  return { ok: true };
+}
+
+/* ---------- sheet helpers ---------- */
+function sheet(name) { var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(name); if (!sh) { setup(); sh = ss.getSheetByName(name); } return sh; }
+function rows(name) {
+  var v = sheet(name).getDataRange().getValues(), h = TABS[name], out = [];
+  for (var r = 1; r < v.length; r++) { var o = { _r: r + 1 }; for (var c = 0; c < h.length; c++) o[h[c]] = v[r][c] === '' || v[r][c] == null ? '' : (typeof v[r][c] === 'number' ? v[r][c] : String(v[r][c])); if (o[h[0]] !== '') out.push(o); }
+  return out;
+}
+function put(name, r, vals) { sheet(name).getRange(r, 1, 1, vals.length).setValues([vals.map(safe)]); }
+function add(name, vals) { sheet(name).appendRow(vals.map(safe)); }
+function safe(v) { return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v; }   // text can never become a formula
+function txt(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); }
+function okId(v) { return typeof v === 'string' && /^[A-Za-z0-9_-]{4,64}$/.test(v); }
+function findMember(id) { return rows('Members').filter(function (m) { return m.shipId === id; })[0] || null; }
+function members() {
+  return rows('Members').filter(function (m) { return m.status !== 'removed'; }).map(function (m) {
+    var info = {}; try { info = JSON.parse(m.info || '{}'); } catch (e) {}
+    return { id: m.shipId, ship: m.ship, captain: m.captain, joined: Number(m.joined), seen: Number(m.seen), status: m.status, info: info };
+  });
+}
+function post(from, fromName, kind, text) {
+  var f = rows('Feed'), n = f.length ? Number(f[f.length - 1].n) + 1 : 1;
+  add('Feed', [n, Date.now(), from, fromName, kind, text]);
+}
+function trimFeed() { var sh = sheet('Feed'); if (sh.getLastRow() > LIMIT.feedKeep) sh.deleteRows(2, LIMIT.feedTrim); }

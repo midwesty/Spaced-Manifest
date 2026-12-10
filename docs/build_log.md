@@ -16,6 +16,16 @@
 
 
 
+## v0.66.0 — Fleet Hub, phase 1 (Dec 9, 2026)
+- **Fleet Hub:** friends link their games through a Google Sheet the host owns (hub/Code.gs, an Apps Script web app). No server of ours. Off by default (Menu → Settings, or joining turns it on).
+- **Space → Comms:** join with the hub link and password (and name your ship), see every ship's day, crew, location, morale and headline, online or last seen, fleet chatter with your own messages, deliveries to accept or decline, and anything you sent that's still on the way (call it back).
+- **Gifts:** supplies, credits (1:1 for now) and seed-vault embryos. They leave the stores when sent and come home if declined, called back, or the other ship leaves.
+- **Crew transfers:** from a person's file. Family (partners, children, parents, listed family) who are aboard go too, with their pet and savings. In transit they're off the ship; once the other ship welcomes them they're gone for good, and their DNA stays in our vault. Arrivals get new ids, family links rebuilt, ages and pet ages carried over; no free bunk → they wait in cryo.
+- **Daily Gale → Fleet:** read friends' latest papers.
+- **Safety:** nothing changes a save until the player taps Accept; every package is checked first; the hub can only be claimed once per delivery (a lock); text can't become a Sheet formula; the host removes a player by typing removed in the Members sheet.
+- **Pretend fleet:** "Try it alone first" runs the real hub script in memory with a pretend ship (the Wandering Lark) that sends a gift and two crew. The tests use the same thing.
+- Not yet: DNA gifts (they need friends' galaxies, phase 2), exchange rates, gates, shared colonies.
+
 ## v0.65.0 — food types (Dec 9, 2026)
 - **The pantry:** food is still one number in the stores, but the game now tracks what kind it is.
   - 🥬 Vegetables and 🌾 grains come from hydroponics.

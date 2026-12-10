@@ -193,3 +193,10 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - Cryo vault (built v0.60): one room for all 300 sleepers at the back of the lower deck; old saves migrate; new games get a lift and corridor. Cloning stays as is. A second vault and pod limits can be scoped later.
 - Challenges (Dec 9): daily (3, reroll, a day's grace at half rewards), weekly (4), 4-week season track, achievements (retroactive for testers), tap to claim plus Claim all, supply drops. Rewards to be tunable in the builder.
 
+## Fleet Hub multiplayer (decided Dec 9, 2026)
+- Every ark is its own nation in its own game: own credits, laws, colonies, treaties. Linked through a Google Sheet + Apps Script hub the host owns. Groups of up to 6 (FLEET_CAP), one group per save at a time; leaving fades friends out ("signal lost") and returns anything still in the post.
+- Lore: all arks arrived in the same starting system, then branched out; that's why the rest of each map differs.
+- Phase 1 (v0.66): Comms tab, friends' Daily Gales, gifts, crew transfers (family, pets, belongings go too; gone for good once claimed; DNA kept; call back any time until claimed).
+- Phase 2: each friend's galaxy becomes a new galaxy reached through their ark's warp gate (built from their galaxy number plus their changes from the Sheet); the shared home system shows everyone's colonies; several colonies can share a planet and scanning shows friends' marks; trade with friends' colonies via market boards; each ark's own currency with exchange rates; DNA gifts. Version check on gates. Colonies in a friend's galaxy declare independence if you leave.
+- Phase 3: holographic echoes and near-live presence, fleet challenges, treaty charter. Phase 4: opt-in PVP raids (group setting plus each player's own switch). Real competitive play would need our own server.
+

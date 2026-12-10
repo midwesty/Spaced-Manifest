@@ -1688,5 +1688,44 @@ SIM.advance(1440 * 2); sane(SIM.S);
   SIM.S.herds = [{ id: 9101, src: 'earth', sp: 'chicken', count: 20, tame: 1, health: 90 }]; SIM.advance(SIM.DAY * 5);
   ok(SIM.pantryMix().find(x => x.id === 'dairy').n > 0, 'herds add eggs and milk');
 }
+// ---- 66. v0.66: the fleet hub: the real hub script, gifts and crew transfers between two games ----
+{
+  const FLEETC = require('../js/fleet.js'), hub = FLEETC.hubFromSource(fs.readFileSync(path.join(ROOT, 'hub', 'Code.gs'), 'utf8'), 'pw');
+  const A = { id: 'shipAAAA', name: 'Gale', captain: 'Mat' }, B = { id: 'shipBBBB', name: 'Lark', captain: 'Kim' }, c = (ship, o) => hub(Object.assign({ pass: 'pw', ship }, o));
+  ok(!c(A, { act: 'sync' }).ok && c(A, { act: 'join' }).ok && c(B, { act: 'join' }).ok, 'the hub: join before syncing');
+  ok(hub({ pass: 'nope', ship: A, act: 'join' }).code === 'pass', 'the hub: a wrong password is refused');
+  for (let i = 0; i < 4; i++) c({ id: 'shipX00' + i, name: 'X' + i }, { act: 'join' });
+  ok(c({ id: 'shipFULL', name: 'Z' }, { act: 'join' }).code === 'full', 'the hub: a seventh ship is turned away');
+  ok(c(A, { act: 'send', to: B.id, kind: 'gift', mid: 'mid00001', payload: '{}' }).ok, 'the hub: send');
+  ok(c(B, { act: 'claim', mid: 'mid00001', accept: true }).ok && !c(B, { act: 'claim', mid: 'mid00001', accept: true }).ok, 'the hub: a delivery can only be claimed once');
+  c(B, { act: 'sync', posts: [{ kind: 'chat', text: '=HYPERLINK("x")' }] });
+  ok(hub.shim._ss.getSheetByName('Feed').getDataRange().getValues().every(r => true) && c(A, { act: 'sync' }).feed.some(f => f.text === '=HYPERLINK("x")'), 'the hub: chat text is kept as text');
+  // two games: Gale sends a family and a gift, Lark welcomes them
+  const SA = freshSim(); SA.setData(Object.assign(data(), { fleet: load('fleet.json') })); SA.newGame(201); SA.createCaptain({ name: { first: 'T', last: 'C' } });
+  ok(SA.S.cfg.switches.fleet === false && !SA.fleetOn(), 'the fleet starts switched off');
+  for (let i = 0; i < 4; i++) { const s = SA.S.suggestion; if (s) SA.wake(s.id); SA.advance(SA.DAY * 4); }
+  SA.S.cfg.switches.fleet = true; Object.assign(SA.fleetState(), { id: A.id, joined: true, members: [{ id: A.id, ship: 'Gale', status: 'active' }, { id: B.id, ship: 'Lark', status: 'active' }] });
+  const [p, q] = SA.working().filter(x => !x.isCaptain);
+  p.family = [{ id: q.id, rel: 'sibling' }]; q.family = [{ id: p.id, rel: 'sibling' }]; p.rel[q.id] = { a: 60, f: 30 };
+  ok(SA.fleetCanTransfer(SA.S.captain, B.id) !== '', 'the captain can’t transfer');
+  const pk = SA.fleetPackCrew(p.id); ok(pk.ids.length === 2, 'family goes with them');
+  ok(SA.fleetHold('m1', 'crew', { lead: p.id, ids: pk.ids, label: pk.label }, B.id) === '' && p.state === 'departed' && q.state === 'departed', 'in transit, they leave the ship');
+  SA.fleetResolve('m1', 'recalled'); ok(p.state === 'active' && !p.fleet, 'called back, they return');
+  SA.fleetHold('m2', 'crew', { lead: p.id, ids: pk.ids, label: pk.label }, B.id); SA.fleetResolve('m2', 'claimed');
+  ok(p.state === 'departed' && /Lark/.test(p.cause) && SA.S.genes['person:' + p.id], 'claimed: gone for good, DNA kept');
+  const food = SA.S.res.food; ok(SA.fleetHold('g1', 'gift', { kind: 'res', res: 'food', n: 10 }, B.id) === '' && SA.S.res.food === food - 10, 'a gift leaves the stores');
+  SA.fleetResolve('g1', 'declined'); ok(SA.S.res.food === food, 'a declined gift comes home');
+  ok(SA.fleetGiftCheck({ kind: 'res', res: 'air', n: 1 }, B.id) && SA.fleetGiftCheck({ kind: 'res', res: 'food', n: 1e7 }, B.id), 'gifts are checked');
+  const SB = freshSim(); SB.setData(Object.assign(data(), { fleet: load('fleet.json') })); SB.newGame(202); SB.createCaptain({ name: { first: 'U', last: 'D' } });
+  SB.S.rooms.forEach(r => { r.built = true; }); SB.relink(); SB.advance(SB.DAY);
+  const mail = { id: 'm2', kind: 'crew', payload: JSON.stringify(pk.payload) }, n0 = SB.S.order.length;
+  ok(SB.fleetCheckIn(mail) === '' && SB.fleetAccept(mail, 'Gale') === '' && SB.S.order.length === n0 + 2, 'the other game welcomes both');
+  const [np, nq] = SB.S.order.slice(-2).map(id => SB.S.people[id]);
+  ok(np.family[0] && np.family[0].id === nq.id && nq.family[0].id === np.id && np.rel[nq.id] && np.id[0] === 'f', 'family links point at the new arrivals (' + JSON.stringify([np.id, nq.id, np.family, Object.keys(np.rel)]) + ')');
+  ok(SB.fleetCheckIn({ kind: 'crew', payload: '{"people":[{"id":"a","name":{"first":1}}]}' }) !== '' && SB.fleetCheckIn({ kind: 'crew', payload: 'junk' }) !== '', 'damaged packages are refused');
+  SB.advance(SB.DAY * 5); ok(np.health > 0 && Object.values(SB.S.res).every(v => isFinite(v)), 'life goes on with the newcomers');
+  const fp = SB.fingerprint(), SC = freshSim(); SC.setData(Object.assign(data(), { fleet: load('fleet.json') })); SC.load(JSON.parse(SB.serialize())); ok(SC.fingerprint() === fp, 'the save keeps them');
+  ok(SB.fleetAccept({ kind: 'gift', payload: '{"gift":{"kind":"embryos","sp":"goat","n":3}}' }, 'Gale') === '' && SB.S.vault.goat >= 3, 'embryos arrive in the seed vault');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

@@ -306,6 +306,15 @@ for k in evj['kinds']:
         for o in st['options']:
             for r in list(o.get('cost', {})) + list(o.get('loot', {})):
                 if res_ids and r not in res_ids: err.append(f"events: {k['id']}.{st['id']}.{o['id']} unknown resource {r}")
+# the fleet hub (v0.66)
+flj = J('fleet.json'); rids = {x['id'] for x in J('resources.json')}
+for r in flj['gifts']['res']:
+    if r not in rids: err.append(f'fleet: gift resource {r} unknown')
+    if r in ('air', 'power', 'credits', 'research'): err.append(f'fleet: {r} should not be sendable as a supply')
+if flj['poll']['default'] not in flj['poll']['choices']: err.append('fleet: poll default must be one of the choices')
+if not (2 <= flj['cap'] <= 20): err.append('fleet: cap must be 2 to 20')
+for k in ('crewOut', 'crewGone', 'crewBack', 'crewIn', 'giftOut', 'giftTaken', 'giftBack', 'giftIn', 'cam'):
+    if k not in flj['lines']: err.append(f'fleet: line {k} missing')
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)
