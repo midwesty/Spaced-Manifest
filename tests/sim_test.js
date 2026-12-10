@@ -1945,5 +1945,27 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const v3 = X.stcPropose('law', { law: 'births', opt: 'paused' }, 'shipAAAA', 'the Gale', t0); ok(/^v/.test(v3) && X.stcCarry(v3, 'A') === '' && X.S.council.laws.births === 'paused', 'station laws use the ship council’s laws');
   const v4 = X.stcPropose('helm', { key: 'shipBBBB', name: 'the Lark', allow: false }, 'shipAAAA', 'the Gale', t0); X.stcCarry(v4, 'A'); ok(X.stcBanned('shipBBBB') && !X.stcBanned('shipAAAA'), 'helm rights can be taken away');
 }
+// ---- 77. v0.79: the fleet jobs board ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const mk = (seed, id, nm) => { const X = freshSim(); X.setData(FD()); X.newGame(seed); X.createCaptain({ first: nm, last: 'C' }); X.S.cfg.switches.fleet = true; Object.assign(X.fleetState(), { id, joined: true }); return X; };
+  const A = mk(1301, 'shipAAAA', 'Poster'), B = mk(1302, 'shipBBBB', 'Taker');
+  const food = A.S.res.food;
+  ok(A.jobPost({ kind: 'deliver', res: 'metals', n: 100, payRes: 'food', payN: 50, by: 'escrow' }) === '' && A.S.res.food === food - 50, 'posting a job holds the reward back from stores');
+  const left = A.jobAllowLeft(); ok(A.jobPost({ kind: 'deliver', res: 'water', n: 10, payRes: 'parts', payN: left + 1, by: 'allowance' }) !== '', 'the weekly allowance has a limit');
+  const far = A.S.map.systems.find(q => !q.br && q.id !== A.S.map.here && q.planets.length);
+  ok(A.jobPost({ kind: 'chart', sys: far.id, payRes: 'parts', payN: 20, by: 'allowance' }) === '' && A.jobAllowLeft() === left - 20, 'an allowance job is paid from the allowance, not stores');
+  const info = A.fleetInfo().jobs; ok(info.length === 2 && info.every(j => j.status === 'open'), 'open jobs go out with each check-in');
+  const del = info.find(j => j.kind === 'deliver');
+  ok(A.jobTakeIn(del.id, 'shipBBBB', 'the Lark') === '' && A.jobTakeIn(del.id, 'shipCCCC', 'the Wren') !== '', 'first to ask takes it');
+  B.S.res.metals = 30; ok(B.jobCanHandIn(del) !== '', 'can’t hand in without the goods'); B.S.res.metals = 500;
+  const out = B.jobHandOut(del); ok(!out.why && B.S.res.metals === 400 && out.goods.n === 100, 'handing in takes the goods from the taker');
+  const metals = A.S.res.metals, r = A.jobDoneIn(del.id, 'shipBBBB', 'the Lark', out.goods);
+  ok(r.ok && r.pay.n === 50 && A.S.res.metals === metals + 100 && !A.jobsOf().some(j => j.id === del.id), 'the poster gets the goods and pays the reward');
+  ok(A.jobDoneIn(del.id, 'shipBBBB', 'the Lark', out.goods).why, 'a job can’t be paid twice');
+  const ch = A.fleetInfo().jobs[0]; ok(B.jobCanHandIn(ch) !== '', 'charting needs a visit first');
+  B.S.map.visited.push(ch.sys); ok(B.jobCanHandIn(ch) === '', 'after a visit it can be handed in');
+  const parts = A.S.res.parts; ok(A.jobCancel(ch.id) === '' && A.S.res.parts === parts && A.jobAllowLeft() === left, 'cancelling an allowance job gives the allowance back');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

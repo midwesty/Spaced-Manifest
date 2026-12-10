@@ -785,6 +785,34 @@ def steps(pg, name):
         if 'on the move to' not in pg.inner_text('#main'): errors.append(f'{name}: the station is not shown on the move')
         pg.screenshot(path=f'{SHOTS}/{name}_24_ride_along.png', full_page=True)
     else: errors.append(f'{name}: no destination for the station')
+    # v0.79: the fleet jobs board, both ways, with the pretend Lark
+    if pg.evaluate('!!document.getElementById("helmback")'): pg.click('#helmback'); pg.wait_for_timeout(1000)
+    pg.evaluate("""() => { const h = FLEET._mock.hub, F = { id: 'mockLark01', name: 'Wandering Lark', captain: 'Captain Ines Ruiz' }; window._lark = (job, gift) => h({ pass: 'test', ship: F, act: 'send', to: SIM.S.fh.id, kind: 'gift', mid: 'jm' + Math.random().toString(36).slice(2, 10), payload: JSON.stringify({ v: 1, ship: 'Wandering Lark', gift: gift || null, job }) });
+      h({ pass: 'test', ship: F, act: 'sync', info: { day: 42, awake: 18, asleep: 260, morale: 64, seed: 424242, loc: { s: 'landfall', p: null, to: null, k: 0, since: Date.now() - 9e6 }, jobs: [{ id: 'jL1', kind: 'deliver', res: 'water', n: 10, pay: { kind: 'res', res: 'parts', n: 5 }, by: 'escrow', status: 'open', posted: 42 }] } }); SIM.S.res.water = Math.max(SIM.S.res.water, 500); }""")
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(200); pg.click('#flnow'); pg.wait_for_timeout(1500)
+    pg.click('#jobopen'); pg.wait_for_selector('#jobtheirs')
+    if 'Deliver 10' not in pg.inner_text('#jobtheirs'): errors.append(f'{name}: the Lark’s job is not on the board')
+    pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_25_jobs.png')
+    if pg.locator('[data-jtake]').count() < 1: errors.append(f'{name}: no Take button')
+    else:
+        pg.locator('[data-jtake]').first.click(); pg.wait_for_timeout(800)
+        pg.evaluate("_lark({ act: 'taken', id: 'jL1' })"); pg.keyboard.press('Escape'); pg.wait_for_timeout(200); pg.click('#flnow'); pg.wait_for_timeout(2500)
+        if pg.evaluate("(SIM.S.fh.taken || {})['mockLark01:jL1']") != 'yours': errors.append(f'{name}: taking the job was not confirmed')
+        w0 = pg.evaluate('SIM.S.res.water'); pg.click('#jobopen'); pg.wait_for_selector('[data-jdone]'); pg.locator('[data-jdone]').first.click(); pg.wait_for_timeout(800)
+        if pg.evaluate('SIM.S.res.water') != w0 - 10: errors.append(f'{name}: handing in did not send the water')
+        p0 = pg.evaluate('SIM.S.res.parts'); pg.evaluate("_lark({ act: 'paid', id: 'jL1', text: 'deliver' }, { kind: 'res', res: 'parts', n: 5 })"); pg.keyboard.press('Escape'); pg.wait_for_timeout(200); pg.click('#flnow'); pg.wait_for_timeout(2500)
+        if pg.evaluate('SIM.S.res.parts') != p0 + 5: errors.append(f'{name}: the job reward did not arrive')
+    # post one of ours; the Lark takes it and hands it in
+    pg.click('#jobopen'); pg.wait_for_selector('#jpost'); pg.evaluate("document.querySelector('#jobmine').closest('.sheet').querySelector('details').open = true")
+    pg.select_option('#jkind', 'deliver'); pg.select_option('#jres', 'metals'); pg.fill('#jn', '40'); pg.select_option('#jpr', 'food'); pg.fill('#jpn', '30'); pg.click('#jpost'); pg.wait_for_timeout(800)
+    jid = pg.evaluate("(SIM.jobsOf()[0] || {}).id")
+    if not jid: errors.append(f'{name}: posting a job failed')
+    else:
+        pg.keyboard.press('Escape'); m0 = pg.evaluate('SIM.S.res.metals')
+        pg.evaluate(f"_lark({{ act: 'take', id: '{jid}' }})"); pg.click('#flnow'); pg.wait_for_timeout(2500)
+        if pg.evaluate(f"(SIM.jobsOf().find(j => j.id === '{jid}') || {{}}).status") != 'taken': errors.append(f'{name}: the Lark could not take our job')
+        pg.evaluate(f"_lark({{ act: 'done', id: '{jid}' }}, {{ kind: 'res', res: 'metals', n: 40 }})"); pg.click('#flnow'); pg.wait_for_timeout(2500)
+        if pg.evaluate(f"SIM.jobsOf().some(j => j.id === '{jid}')") or pg.evaluate('SIM.S.res.metals') != m0 + 40: errors.append(f'{name}: handing in our job did not finish it')
 
 
 def deck(p, name, vp, mobile):

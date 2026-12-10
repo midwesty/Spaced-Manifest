@@ -2540,10 +2540,11 @@ async function fleetSync() {
     for (const g of r.gales || []) { try { const x = JSON.parse(g.paper); if (x && typeof x === 'object') F.gales[g.id] = Object.assign(x, { at: g.at }); } catch (e) {} F.galeAt = Math.max(F.galeAt, g.at || 0); }
     const had = new Set(F.inbox.map(x => x.id));
     F.inbox = (r.inbox || []).filter(x => x && typeof x.id === 'string').map(x => ({ id: x.id, at: x.at, from: x.from, fromName: HOME.bareShip(x.fromName || 'other ship'), kind: x.kind, payload: x.payload }));
+    UI.jobMail = F.inbox.filter(x => { const pl = HOME.fleetParse(x); return pl && pl.job; }); F.inbox = F.inbox.filter(x => !UI.jobMail.includes(x));   // v0.79: job messages are handled, not shown
     const fresh = F.inbox.filter(x => !had.has(x.id));
     for (const mid in r.watch || {}) HOME.fleetResolve(mid, r.watch[mid]);
     FST.ok = Date.now(); FST.err = ''; FST.fails = 0;
-    fleetAuto().catch(e => console.warn('fleet auto:', e)); stationKeepers(F).catch(e => console.warn('stations:', e));
+    fleetJobsMail().catch(e => console.warn('jobs:', e)); fleetAuto().catch(e => console.warn('fleet auto:', e)); stationKeepers(F).catch(e => console.warn('stations:', e));
     if (fresh.length) { const t = fresh.length === 1 ? (fresh[0].kind === 'crew' ? 'Crew from the ' + fresh[0].fromName + ' want to come aboard.' : 'A gift arrived from the ' + fresh[0].fromName + '.') : fresh.length + ' deliveries arrived from the fleet.'; toast('📡 ' + t + ' Space → Comms.', 6000); announce(t); AUDIO.play('confirm'); }
     fleetRefresh(fresh.length || portals ? 'mail' : add.length || Object.keys(r.watch || {}).some(k => r.watch[k] !== 'sent') || (r.gales || []).length);
   } catch (e) { FST.err = e.message || String(e); FST.fails++; fleetRefresh(false); }
@@ -2687,6 +2688,63 @@ async function fleetPayQueue() {   // our side of trades we took; retried each c
     catch (e) { HOME.fleetResolve(mid, 'failed'); left.push(u); } }
   F.unpaid = left;
 }
+/* ---------- v0.79: the fleet jobs board ---------- */
+async function jobSend(to, job, gift, note) { const mid = newMid(); const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to, kind: 'gift', mid, note: '📋 ' + note, payload: JSON.stringify({ v: 1, ship: HOME.S.shipName, gift: gift || null, job }) }); if (!r.ok) throw new Error(r.error); }
+async function fleetJobsMail() {
+  const L = (UI.jobMail || []).slice(); UI.jobMail = []; let did = 0;
+  for (const x of L) { const pl = HOME.fleetParse(x), J = pl.job || {}, id = String(J.id || '');
+    let r; try { r = await FLEET.call(fleetCfg(), { act: 'claim', ship: shipCard(), mid: x.id, accept: true }); } catch (e) { continue; } if (!r || !r.ok) continue; did++;
+    const g = pl.gift && HOME.giftShape(pl.gift) === '' ? pl.gift : null;
+    try {
+      if (J.act === 'take') { const why = HOME.jobTakeIn(id, x.from, x.fromName); await jobSend(x.from, { act: why ? 'refused' : 'taken', id, why }, null, why ? 'job turned down' : 'job taken'); }
+      else if (J.act === 'done') { const o = HOME.jobDoneIn(id, x.from, x.fromName, g);
+        if (o.ok) { await jobSend(x.from, { act: 'paid', id, text: o.text }, o.pay, 'job paid'); toast('📋 The ' + x.fromName + ' finished a job: ' + o.text + '.', 6000); }
+        else await jobSend(x.from, { act: 'refused', id, why: o.why }, g, 'job turned down'); }
+      else { const F = HOME.S.fh;
+        if (g) HOME.fleetAccept({ kind: 'gift', payload: JSON.stringify({ v: 1, gift: g }) }, x.fromName);
+        if (J.act === 'taken') { HOME.jobTakenMark(x.from, id, 'yours'); toast('📋 The ' + x.fromName + ' says the job is yours.', 5000); }
+        else if (J.act === 'refused') { HOME.jobTakenMark(x.from, id, null); HOME.jobNote('📋 The ' + x.fromName + ' turned the job down: ' + String(J.why || '').slice(0, 120) + (g ? ' What we delivered came back.' : ''), 'warn'); toast('📋 Job turned down by the ' + x.fromName + '.', 5000); }
+        else if (J.act === 'paid') { HOME.jobTakenMark(x.from, id, null); F.jobsDone = (F.jobsDone || 0) + 1; toast('📋 Paid by the ' + x.fromName + (g ? ': ' + HOME.giftText(g) : '') + '.', 6000); AUDIO.play('confirm'); } }
+    } catch (e) { console.warn('job reply:', e); } }
+  if (did) fleetRefresh('mail');
+}
+function jobsCard() {
+  const F = HOME.S.fh, mine = HOME.jobsOf().filter(j => j.status === 'open' || j.status === 'taken').length;
+  const theirs = (F.members || []).filter(m => m.status === 'active' && m.id !== F.id).reduce((a, m) => a + (((m.info || {}).jobs) || []).length, 0);
+  return `<section class="card" id="jobscard"><h3 style="margin:0 0 4px">📋 Fleet jobs board</h3><p style="margin:0 0 6px;font-size:.88rem">${theirs} job${theirs === 1 ? '' : 's'} from other captains · ${mine} of yours posted${F.jobsDone ? ' · ' + F.jobsDone + ' done for others' : ''}.</p><button class="btn small" id="jobopen">Open the board</button></section>`;
+}
+function openJobs(msg) {
+  const F = HOME.S.fh, H = HOME, G = D.fleet.gifts, JK = D.fleet.jobs;
+  const others = (F.members || []).filter(m => m.status === 'active' && m.id !== F.id).flatMap(m => (((m.info || {}).jobs) || []).filter(j => j && j.id && JK.kinds[j.kind]).map(j => ({ m, j })));
+  const sysOpts = (H.S.map.systems || []).filter(q => q.id !== D.cluster.home.id && (H.S.map.visited.includes(q.id) || q.br || (q.known))).slice(0, 200);
+  const row = ({ m, j }) => { const st = (F.taken || {})[m.id + ':' + j.id], me = j.taker === F.id, why = H.jobCanHandIn(j);
+    const state = j.status === 'taken' ? (me ? 'yours' : 'taken by the ' + esc(j.takerName || 'another ship')) : st === 'asked' ? 'asked; waiting for their game' : 'open';
+    return `<li style="display:block"><div><strong>${esc(H.jobText(Object.assign({}, j, { ship: m.ship })))}</strong></div><div class="muted" style="font-size:.85rem">posted by the ${esc(m.ship)} · reward ${esc(H.giftText(j.pay))}${j.by === 'allowance' ? ' (fleet allowance)' : ''} · ${state}${st === 'handed' ? ' · handed in; waiting for their game' : ''}</div>
+      <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${j.status === 'open' && !st ? `<button class="btn small" data-jtake="${esc(m.id)}|${esc(j.id)}">Take it</button>` : ''}${(j.status === 'open' || me) && st !== 'handed' ? `<button class="btn small primary" data-jdone="${esc(m.id)}|${esc(j.id)}"${why ? ' aria-disabled="true"' : ''}>Hand it in</button>` : ''}</div>${why && st !== 'handed' ? `<div class="muted" style="font-size:.82rem">To hand in: ${esc(why)}</div>` : ''}</li>`; };
+  const mine = H.jobsOf().filter(j => j.status === 'open' || j.status === 'taken');
+  openSheet(`<h2>📋 Fleet jobs board</h2><p style="font-size:.88rem;margin:0 0 6px">Post jobs for other captains, or do theirs for a reward. Their game checks the work and pays when it next checks in.</p>${msg ? `<p role="status" style="font-size:.9rem">${esc(msg)}</p>` : ''}
+    <h3 style="margin:8px 0 4px">From other captains</h3><ul class="plain" id="jobtheirs">${others.map(row).join('') || '<li class="muted">No jobs posted yet.</li>'}</ul>
+    <h3 style="margin:10px 0 4px">Yours on the board</h3><ul class="plain" id="jobmine">${mine.map(j => `<li><span>${esc(H.jobText(j))} <span class="muted" style="font-size:.85rem">· reward ${esc(H.giftText(j.pay))} · ${j.status === 'taken' ? 'taken by the ' + esc(j.takerName) : 'open'}</span></span><button class="btn small" data-jcancel="${esc(j.id)}">Cancel</button></li>`).join('') || '<li class="muted">None.</li>'}</ul>
+    <details${mine.length ? '' : ' open'}><summary>Post a job</summary>
+      <label class="field"><span>Job</span><select id="jkind">${Object.entries(JK.kinds).map(([k, v]) => `<option value="${k}">${v.icon} ${esc(v.label)}</option>`).join('')}</select></label>
+      <div id="jdel"><label class="field"><span>Supply wanted</span><select id="jres">${G.res.map(r => `<option value="${r}">${esc(H.resLabel(r))}</option>`).join('')}</select></label><label class="field"><span>How many</span><input id="jn" type="number" min="1" step="1" value="200"></label></div>
+      <div id="jsysw" hidden><label class="field"><span>Where</span><select id="jsys">${sysOpts.map(q => `<option value="${esc(q.id)}">${esc(q.name)}${q.br ? ' (the ' + esc(q.brName || 'friend') + '’s galaxy)' : ''}</option>`).join('')}</select></label></div>
+      <label class="field"><span>Reward</span><select id="jpr">${G.res.map(r => `<option value="${r}">${esc(H.resLabel(r))} (we have ${Math.floor(H.S.res[r] || 0)})</option>`).join('')}</select></label>
+      <label class="field"><span>How many</span><input id="jpn" type="number" min="1" step="1" value="100"></label>
+      <label class="field"><span>Paid from</span><select id="jby"><option value="escrow">Our stores (held back now, returned if cancelled)</option><option value="allowance">Fleet allowance (${H.jobAllowLeft()} left this week)</option></select></label>
+      <p id="jmsg" role="status" class="muted"></p><button class="btn primary" id="jpost">Post it</button></details>`, sh => {
+    const kind = sh.querySelector('#jkind'), sync = () => { const k = kind.value; sh.querySelector('#jdel').hidden = k !== 'deliver'; sh.querySelector('#jsysw').hidden = k === 'deliver'; }; kind.onchange = sync; sync();
+    sh.querySelector('#jpost').onclick = () => { const e = H.jobPost({ kind: kind.value, res: sh.querySelector('#jres').value, n: sh.querySelector('#jn').value, sys: sh.querySelector('#jsys').value, payRes: sh.querySelector('#jpr').value, payN: sh.querySelector('#jpn').value, by: sh.querySelector('#jby').value });
+      if (e) { AUDIO.play('error'); sh.querySelector('#jmsg').textContent = e; return; } AUDIO.play('confirm'); FST.next = 0; fleetSync(); openJobs('Posted. It shows on the board at your next check-in.'); };
+    sh.querySelectorAll('[data-jcancel]').forEach(b => b.onclick = () => { const e = H.jobCancel(b.dataset.jcancel); AUDIO.play(e ? 'error' : 'click'); openJobs(e || 'Taken off the board.'); });
+    const find = v => { const [mid, jid] = v.split('|'); return others.find(o => o.m.id === mid && o.j.id === jid); };
+    sh.querySelectorAll('[data-jtake]').forEach(b => b.onclick = async () => { const o = find(b.dataset.jtake); if (!o) return; b.disabled = true;
+      try { await jobSend(o.m.id, { act: 'take', id: o.j.id }, null, 'taking a job'); H.jobTakenMark(o.m.id, o.j.id, 'asked'); AUDIO.play('confirm'); openJobs('Asked the ' + o.m.ship + '. Their game confirms when it checks in.'); } catch (e) { AUDIO.play('error'); openJobs('Not sent: ' + (e.message || e)); } });
+    sh.querySelectorAll('[data-jdone]').forEach(b => b.onclick = async () => { const o = find(b.dataset.jdone); if (!o) return; const out = H.jobHandOut(o.j); if (out.why) { AUDIO.play('error'); return openJobs(out.why); } b.disabled = true;
+      try { await jobSend(o.m.id, { act: 'done', id: o.j.id }, out.goods, 'handing in a job'); H.jobTakenMark(o.m.id, o.j.id, 'handed'); AUDIO.play('confirm'); openJobs('Handed in. The ' + o.m.ship + ' pays when their game checks in.'); renderAll(); }
+      catch (e) { if (out.goods) H.putGift(out.goods); AUDIO.play('error'); openJobs('Not sent: ' + (e.message || e)); } });
+  });
+}
 async function fleetAuto() {   // payments for our trades, and offers from routes we said to always accept
   const F = HOME.S.fh; let did = 0;
   for (const x of F.inbox.slice()) { const pl = HOME.fleetParse(x); if (!pl || x.kind !== 'gift') continue;
@@ -2803,6 +2861,7 @@ function viewComms(m) {
   const dz = $('#fldistress'); if (dz) dz.onclick = () => { const h = HOME.S.hazard || (HOME.S.hazLog || []).slice(-1)[0], K = h && HOME.evKind(h.kind); const need = ['food', 'water', 'medicine', 'parts', 'fuel'].filter(k => (HOME.S.res[k] || 0) < 60).map(k => HOME.resLabel(k).toLowerCase());
     F.outbox.push({ kind: 'distress', text: '🆘 The ' + HOME.bareShip(HOME.S.shipName) + ' calls for help' + (K ? ': ' + K.label.toLowerCase() : '') + (need.length ? '. Running low on ' + need.join(', ') + '.' : '.') }); FST.next = 0; fleetSync(); AUDIO.play('confirm'); toast('Distress call sent to the fleet.'); renderMain(); };
   m.insertAdjacentHTML('beforeend', stationsCard()); wireStations(m);
+  m.insertAdjacentHTML('beforeend', jobsCard()); const jo = $('#jobopen'); if (jo) jo.onclick = () => openJobs();
   m.querySelectorAll('[data-fldock]').forEach(b => b.onclick = () => { const mm = (F.members || []).find(x => x.id === b.dataset.fldock), why = HOME.fleetCanDock(mm); if (why) return toast(why);
     HOME.fleetDock({ fid: mm.id, ship: mm.ship, rooms: ((mm.info || {}).dock || {}).rooms || [] }); FST.next = 0; fleetSync(); AUDIO.play('confirm'); renderAll(); focusSel('#flhead'); });
   const fa = $('#flallow'); if (fa) fa.onchange = e => { F.allowDock = e.target.checked; FST.next = 0; toast(e.target.checked ? 'Fleet ships can dock with us.' : 'Docking is closed for now.'); };

@@ -379,3 +379,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] (v0.78) Dock with a friend: Comms lists who's "Visiting your ship"; on your deck, up to 3 of their crew stroll the galley, mess, commons or lounge. Tap one: it says who they are and which ship.
 - [ ] 🚶 Go aboard their ship: "Your crew visiting" lists up to 3 of yours, and they're walking its common rooms.
 - [ ] Same at a station. Visitors change each day; undocking sends them home.
+- [ ] (v0.79) 📋 Fleet jobs board (Space → Comms → Open the board): post a job (deliver supplies, chart a system, or settle a colony there) with a reward from your stores or from the weekly fleet allowance.
+- [ ] Your friend sees it under "From other captains", taps Take it, and after your game checks in it says "yours" on theirs.
+- [ ] They hand it in (deliveries leave their stores); after your game checks in you get the goods, they get the reward, and the job leaves the board.
+- [ ] Cancel a job: an escrow reward comes back to your stores; an allowance reward goes back to the allowance.
+- [ ] A job someone else already took can't be taken; a job can't be paid twice.

@@ -16,6 +16,13 @@
 
 
 
+## v0.79.0 — the fleet jobs board (Dec 10, 2026)
+- Space → Comms → 📋 Fleet jobs board. Jobs: deliver supplies to my ship, chart a system (visit it), settle a colony there. Up to 8 posted at once.
+- Rewards: held back from the poster's stores (returned if cancelled), or the weekly fleet allowance (1,000 supplies a week per captain, made fresh).
+- Jobs travel in each ship's check-in; taking and handing in go by fleet mail. The poster's game checks the work and pays; the taker's game accepts the reward by itself. Job messages are handled quietly, not shown as deliveries.
+- No hub change.
+- Tests: sim section 77; browser test takes, hands in and gets paid for a Lark job, and has the Lark take and finish one of ours.
+
 ## v0.78.0 — guests walk each other's decks (Dec 10, 2026)
 - While docked, up to 3 of the other ship's (or station's) crew stroll your social rooms (galley, mess, commons, lounge, rec deck, docking bay; corridors if none), and up to 3 of yours stroll theirs when you go aboard.
 - Look only: nothing about them changes either game. Chosen fresh each game day; no captains or children.

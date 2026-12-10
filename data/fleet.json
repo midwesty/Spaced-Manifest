@@ -154,5 +154,25 @@
         }
       }
     }
+  },
+  "jobs": {
+    "max": 8,
+    "allowance": 1000,
+    "maxDeliver": 2000,
+    "kinds": {
+      "deliver": {
+        "label": "Deliver supplies",
+        "icon": "📦"
+      },
+      "chart": {
+        "label": "Chart a system",
+        "icon": "🔭"
+      },
+      "settle": {
+        "label": "Settle a colony",
+        "icon": "🏕"
+      }
+    },
+    "note": "Rewards are held back from the poster's stores when posted (escrow), or paid from the fleet allowance: up to 'allowance' supplies a week per captain, made fresh, never from stores."
   }
 }
