@@ -817,6 +817,14 @@ def steps(pg, name):
         if pg.evaluate(f"(SIM.jobsOf().find(j => j.id === '{jid}') || {{}}).status") != 'taken': errors.append(f'{name}: the Lark could not take our job')
         pg.evaluate(f"_lark({{ act: 'done', id: '{jid}' }}, {{ kind: 'res', res: 'metals', n: 40 }})"); pg.click('#flnow'); pg.wait_for_timeout(2500)
         if pg.evaluate(f"SIM.jobsOf().some(j => j.id === '{jid}')") or pg.evaluate('SIM.S.res.metals') != m0 + 40: errors.append(f'{name}: handing in our job did not finish it')
+    # v0.82.2: a transfer the station lost shows up and can be brought back
+    lost = pg.evaluate("""(() => { const st = (SIM.S.fh.stations || [])[0]; const p = SIM.sleepers()[5]; if (!st || !p) return null; p.state = 'departed'; p.fleet = { status: 'gone', to: st.name, was: 'asleep' }; return p.id; })()""")
+    if lost:
+        pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(4000); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(600)
+        if pg.locator('#stlostback').count() < 1: errors.append(f'{name}: a lost transfer is not shown')
+        else:
+            pg.click('#stlostback'); pg.wait_for_timeout(400)
+            if pg.evaluate(f"SIM.S.people['{lost}'].state") != 'asleep': errors.append(f'{name}: bringing them back did not work')
     # v0.80: send two sleepers to the Lark in one shipment
     pg.click('[data-tab="manifest"]'); pg.wait_for_timeout(300)
     if pg.locator('#sendmany').count() < 1: errors.append(f'{name}: no Send sleepers button')

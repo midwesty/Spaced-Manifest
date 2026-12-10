@@ -16,6 +16,10 @@
 
 
 
+## v0.82.2 — rescue lost station transfers (Dec 10, 2026)
+- Comms checks each station's save for anyone we marked as transferred there; if they aren't in it, a red box lists them with Bring them back aboard (sleepers back to their pods, awake people on their feet). Our ship always kept their full records.
+- Transfers now remember the state each person left in and the station id.
+
 ## v0.82.1 — station ghost sleepers fix (Dec 10, 2026)
 - Bug: an old-save repair step re-added the 300 template sleepers to any save missing them, including stations (and friends' ship copies) every time they loaded. Stations grew past the save limit, so they couldn't save and the helm couldn't be handed back.
 - Fix: the repair skips stations and ship copies; stations drop any template sleepers on load (real arrivals have their own ids and stay).

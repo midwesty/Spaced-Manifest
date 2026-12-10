@@ -407,3 +407,5 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] (v0.82.1) Load a station (take its helm): its Manifest has only the people sent there, never 300 sleepers. Mas Largo's ghost sleepers are cleared on load.
 - [ ] Send sleepers or crew to a station: they arrive within a check-in or two and the station saves right away.
 - [ ] If a station ever can't save, a warning stays on screen (helm bar and the Space stations card) instead of a quick toast, and nobody is taken in until it can save.
+- [ ] (v0.82.2) Space → Comms → Space stations: a red box lists anyone marked "Transferred" to a station who isn't in its save (your 10 and the clone). Bring them back aboard: sleepers return to their pods, the clone is back on their feet.
+- [ ] Then send them again; they should arrive and stay.

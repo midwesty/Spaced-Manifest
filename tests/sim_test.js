@@ -2059,5 +2059,19 @@ SIM.advance(1440 * 2); sane(SIM.S);
   let thrown = null; try { X.advance(X.DAY * 2); } catch (e) { thrown = e; } ok(!thrown, 'and the station runs fine with them aboard' + (thrown ? ': ' + thrown.message : ''));
   const snap = A.shipSnapshot(), V = freshSim(); V.setData(FD()); V.load(JSON.parse(JSON.stringify(snap))); ok(Object.keys(V.S.people).length === Object.keys(snap.people).length, 'a friend’s ship copy isn’t padded with sleepers either');
 }
+// ---- 83. v0.82.2: transfers a station lost come back aboard ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const A = freshSim(); A.setData(FD()); A.newGame(1901); A.createCaptain({ first: 'A', last: 'B' }); A.S.cfg.switches.fleet = true; Object.assign(A.fleetState(), { id: 'shipAAAA', joined: true });
+  const sl = A.sleepers().filter(p => A.fleetGroup(p.id).length === 1).slice(0, 3), aw = A.sleepers().find(p => A.fleetGroup(p.id).length === 1 && !sl.includes(p)); aw.state = 'active'; aw.wokeAt = 1;
+  const ids = sl.map(p => p.id).concat(aw.id), pk = A.fleetPackCrew(ids), st = { id: 'stLOST01', name: 'Mas Largo' };
+  ok(A.fleetHoldStation('m9', { lead: ids[0], ids: pk.ids, label: pk.label }, st) === '', 'sent to the station'); A.fleetResolve('m9', 'claimed');
+  ok(ids.every(id => A.S.people[id].fleet.status === 'gone'), 'the station accepted them');
+  const X = freshSim(); X.setData(FD()); X.newGame(1902); X.createCaptain({ first: 'S', last: 'M' }); X.makeStation({ id: 'stLOST01', name: 'Mas Largo', founder: 'A' });
+  ok(A.lostTo('Mas Largo', X.S.people).length === 4, 'but its save doesn’t have them: all four are found missing');
+  X.fleetAccept({ kind: 'crew', payload: JSON.stringify(A.fleetPackCrew(sl[0].id).payload) }, A.S.shipName);
+  ok(A.lostTo('Mas Largo', X.S.people).length === 3, 'someone who did arrive isn’t counted');
+  ok(A.bringBack(A.lostTo('Mas Largo', X.S.people).map(p => p.id)) === 3 && sl.slice(1).every(p => p.state === 'asleep') && aw.state === 'active', 'bring them back: sleepers to their pods, the awake one on their feet');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
