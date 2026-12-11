@@ -470,4 +470,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Make the window narrower (or use the phone): side columns go away, the catalog slides up as a sheet, the floating tools still work.
 - [ ] Untick the switch: everything is back to the classic layout.
 - [ ] Partner test: dock both ships at a station, and in a raid on the station the result says the docked ships joined the fight.
+- [ ] (v0.95, new layout on, big monitor) Ship: rooms list has pictures; break or cut off a room and it jumps to the top with a red edge and ▲.
+- [ ] Space: sections on the left; Star map shows the system details on the right; Operations shows "Our craft" and supply runs on the right; cards fold and stay folded.
+- [ ] Colonies → open one: Freight and Market and taxes are on the right.
+- [ ] Crew → People: filters on the left; Assign / details opens on the right; ✕ closes it.
+- [ ] Manifest: filters on the left; File opens on the right.
+- [ ] Log: Captain's Log in the middle, crew stories left, the Daily Gale right; the tab row still opens each one full width.
 

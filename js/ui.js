@@ -396,7 +396,10 @@ function renderMain() {
   const m = $('#main'); if (!m) return;
   if (S.over) { m.innerHTML = `<div class="over"><h1>The Virgin Gale drifts on, silent.</h1><p class="muted">No one is left awake or asleep.</p><button class="btn primary" id="again">Start over</button></div>`; $('#again').onclick = newGameConfirm; return; }
   applyWide(); setSides('', '');
+  if (UI.sheet && UI.sheet.side && (UI.sheet.tab !== UI.tab || !isWide())) { const el = UI.sheet.el; UI.sheet = null; if (el) el.remove(); }
   ({ ship: viewShip, manifest: viewManifest, missions: viewSpace, crew: viewCrewTab, log: viewLog, menu: viewMenu })[UI.tab](m);
+  wideAfter(m);
+  if (UI.sheet && UI.sheet.side && UI.sheet.el) { const wr = $('#wr'); if (wr) { wr.innerHTML = ''; wr.appendChild(UI.sheet.el); } }
 }
 /* ---------- Ship tab: the deck as a city builder ---------- */
 const COLS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', cellName = (x, y) => (x < 26 ? COLS[x] : 'A' + COLS[x - 26]) + (y + 1);
@@ -606,6 +609,10 @@ document.addEventListener('keydown', e => {   // v0.94: building shortcuts, only
   if (k === 'Enter' && !(tag === 'BUTTON' || tag === 'A')) { const x = $('#fplace'); if (x) { e.preventDefault(); x.click(); } return; }
   const dir = { ArrowLeft: '-1,0', ArrowRight: '1,0', ArrowUp: '0,-1', ArrowDown: '0,1' }[k]; if (dir && !(tag === 'BUTTON' && t.closest && t.closest('[role="radiogroup"]'))) { const x = app.querySelector(`[data-fn="${dir}"]`); if (x) { e.preventDefault(); x.click(); } }
 });
+function roomsSorted(deck) {   // v0.94.1: with the new layout, rooms with a problem come first, then ones being built
+  const rs = S.rooms.filter(r => (r.deck || 0) === deck); if (!newLayout()) return rs;
+  const rank = r => r.built && (!SIM.isLinked(r) || r.sealedIn || r.cond < 30) ? 0 : !r.built ? 1 : 2; return rs.slice().sort((a, c) => rank(a) - rank(c));
+}
 function viewShip(m) {
   const b = B(), use3d = DECKVIEW.ok && !UI.settings.flat, g = ghostInfo(), ms = SIM.mass();
   const modes = [['look', 'Look'], ['build', 'Build'], ['corridor', 'Corridor'], ['window', 'Windows'], ['hull', 'Hull'], ['repair', 'Repair']];
@@ -627,10 +634,10 @@ function viewShip(m) {
    <div class="pal ovbar" role="radiogroup" aria-label="Overlay"><span class="muted" style="font-size:.85rem;align-self:center">Overlay:</span>${[{ id: '', label: 'None' }, ...D.upgrades.overlays].map(o => `<button role="radio" aria-checked="${(b.overlay || '') === o.id}" aria-pressed="${(b.overlay || '') === o.id}" data-ov="${o.id}">${esc(o.label)}</button>`).join('')}</div>
    ${b.overlay ? `<p class="muted" style="font-size:.85rem;margin:2px 0 6px">${esc(D.upgrades.overlays.find(o => o.id === b.overlay).about)} Each room's label and the list below spell out its value.</p>` : ''}`;
   const undoH = `   <div class="row" style="justify-content:flex-end;margin:-2px 0 6px"><button class="btn small" id="bundo"${SIM.undoCount() ? '' : ' aria-disabled="true"'}>↶ Undo${SIM.undoCount() ? ' (' + SIM.undoCount() + ')' : ''}</button></div>`, panelH = W && UI.catOpen && b.mode === 'build' ? `<section class="card">${catalogHTML()}</section><section class="card" id="bpanel" hidden>${buildPanelNew(g)}</section>` : `<section class="card" id="bpanel">${newLayout() && b.mode === 'build' ? buildPanelNew(g) : buildPanel(g)}</section>`;
-  const queueH = `   ${(() => { const q = SIM.buildQueue(); if (!q.length) return ''; return `<details class="card" id="bqueue"${UI.qOpen === false ? '' : ' open'}><summary><strong>Build queue</strong> <span class="muted" style="font-size:.85rem">${q.length} job${q.length > 1 ? 's' : ''} · builders work top to bottom</span></summary><ol class="bq">${q.map((r, i) => `<li><span>${i === 0 ? '<strong>▶ Now:</strong> ' : ''}${esc(D.room[r.type].label)}${r.built ? ' → ' + esc(D.upgrades.tiers[r.up - 1].label) : ''} <span class="muted">${esc(deckName(r.deck || 0))} · ${r.built ? Math.round((r.upProg || 0) / SIM.upgradeNeed(r) * 100) : Math.round(r.progress / SIM.buildNeed(r) * 100)}%</span></span><label class="field fsel"><span class="sr-only">Priority for ${esc(D.room[r.type].label)}</span><select data-prio="${r.uid}">${['high', 'normal', 'low'].map(p => `<option value="${p}"${(r.prio || 'normal') === p ? ' selected' : ''}>${p === 'high' ? '▲ High' : p === 'low' ? '▼ Low' : '● Normal'}</option>`).join('')}</select></label></li>`).join('')}</ol></details>`; })()}`, roomsH = `   <h3 style="margin-top:14px">Rooms on ${esc(deckName(b.deck))}</h3><div class="list-rooms">${S.rooms.filter(r => (r.deck || 0) === b.deck).map(r => { const def = D.room[r.type], linked = SIM.isLinked(r);
+  const queueH = `   ${(() => { const q = SIM.buildQueue(); if (!q.length) return ''; return `<details class="card" id="bqueue"${UI.qOpen === false ? '' : ' open'}><summary><strong>Build queue</strong> <span class="muted" style="font-size:.85rem">${q.length} job${q.length > 1 ? 's' : ''} · builders work top to bottom</span></summary><ol class="bq">${q.map((r, i) => `<li><span>${i === 0 ? '<strong>▶ Now:</strong> ' : ''}${esc(D.room[r.type].label)}${r.built ? ' → ' + esc(D.upgrades.tiers[r.up - 1].label) : ''} <span class="muted">${esc(deckName(r.deck || 0))} · ${r.built ? Math.round((r.upProg || 0) / SIM.upgradeNeed(r) * 100) : Math.round(r.progress / SIM.buildNeed(r) * 100)}%</span></span><label class="field fsel"><span class="sr-only">Priority for ${esc(D.room[r.type].label)}</span><select data-prio="${r.uid}">${['high', 'normal', 'low'].map(p => `<option value="${p}"${(r.prio || 'normal') === p ? ' selected' : ''}>${p === 'high' ? '▲ High' : p === 'low' ? '▼ Low' : '● Normal'}</option>`).join('')}</select></label></li>`).join('')}</ol></details>`; })()}`, roomsH = `   <h3 style="margin-top:14px">Rooms on ${esc(deckName(b.deck))}</h3><div class="list-rooms">${roomsSorted(b.deck).map(r => { const def = D.room[r.type], linked = SIM.isLinked(r), bad = r.built && (!linked || r.sealedIn || r.cond < 30);
      const ovi = b.overlay && r.built ? DECKVIEW.overlayInfo(b.overlay, r, S, D, SIM) : null;
-     return `<button data-room="${r.uid}"><strong>${esc(def.label)}</strong>${(r.mk || 1) > 1 ? ' <span class="muted">' + D.upgrades.tiers[r.mk - 1].label + '</span>' : ''} <span class="muted">${cellName(r.x, r.y)} · ${r.cells.length} cells</span>${ovi ? '<br><span style="font-size:.85rem"><span class="swatch" aria-hidden="true" style="background:#' + ovi.col.toString(16).padStart(6, '0') + '"></span>' + esc(D.upgrades.overlays.find(o => o.id === b.overlay).label) + ': ' + esc(ovi.text) + '</span>' : ''}<br>
-     <span class="${!r.built ? 'warn' : !linked || r.sealedIn || r.cond < 30 ? 'bad' : 'muted'}" style="font-size:.85rem">${!r.built ? 'Under construction ' + Math.round(r.progress / (r.cells.length * 3) * 100) + '%' : !linked ? 'No access' : r.sealedIn ? 'Sealed in (no outside wall)' : r.cond < 30 ? 'Broken' : 'Condition ' + Math.round(r.cond) + '% · ' + esc(viaText(r))}</span></button>`; }).join('')}</div>`;
+     return `<button data-room="${r.uid}"${newLayout() ? ` class="rpic${bad ? ' rbad' : !r.built ? ' rbuild' : ''}"` : ''}>${newLayout() ? roomPic(r.type) : ''}<span class="rtxt"><strong>${bad && newLayout() ? '▲ ' : ''}${esc(def.label)}</strong>${(r.mk || 1) > 1 ? ' <span class="muted">' + D.upgrades.tiers[r.mk - 1].label + '</span>' : ''} <span class="muted">${cellName(r.x, r.y)} · ${r.cells.length} cells</span>${ovi ? '<br><span style="font-size:.85rem"><span class="swatch" aria-hidden="true" style="background:#' + ovi.col.toString(16).padStart(6, '0') + '"></span>' + esc(D.upgrades.overlays.find(o => o.id === b.overlay).label) + ': ' + esc(ovi.text) + '</span>' : ''}<br>
+     <span class="${!r.built ? 'warn' : !linked || r.sealedIn || r.cond < 30 ? 'bad' : 'muted'}" style="font-size:.85rem">${!r.built ? 'Under construction ' + Math.round(r.progress / (r.cells.length * 3) * 100) + '%' : !linked ? 'No access' : r.sealedIn ? 'Sealed in (no outside wall)' : r.cond < 30 ? 'Broken' : 'Condition ' + Math.round(r.cond) + '% · ' + esc(viaText(r))}</span>${newLayout() ? '</span>' : ''}</button>`; }).join('')}</div>`;
   if (W) { m.innerHTML = `<h2 class="sr-only">Ship</h2>${rail}${shipTop}`; setSides(`<h3 class="wtitle">BUILD QUEUE AND ROOMS</h3>${queueH}${roomsH}`, `${statusPanel()}${undoH}${panelH}`); }
   else m.innerHTML = `<h2 class="sr-only">Ship</h2>${statusPanel()}${rail}${shipTop}${undoH}${panelH}${queueH}${roomsH}`;
   { const dh = $('#deckhost'), fh = floatHTML(); if (dh && fh) dh.insertAdjacentHTML('beforeend', fh); }
@@ -1264,12 +1271,44 @@ function viewSpace(m) {
   const seg = UI.spaceSeg || 'map';
   if (seg === 'missions') for (const z of SIM.prizesHere()) z.seen = true;   // you've seen the prize: it stops nagging, but stays until it drifts off
   const att = spaceAttention(), segHas = k => att.some(a => a.seg === k);
-  m.innerHTML = `<div class="pal" role="tablist" aria-label="Space" style="margin-bottom:8px">${[['map', 'Star map'], ['missions', 'Missions'], ['codex', 'Codex'], ['peoples', 'Peoples'], ['colonies', 'Colonies' + ((S.colonies || []).length && !segHas('colonies') ? ' (' + S.colonies.length + ')' : '')], ...(FLON() ? [['comms', 'Comms' + (S.fh && S.fh.inbox && S.fh.inbox.length && !segHas('comms') ? ' (' + S.fh.inbox.length + ')' : '')]] : [])].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-msub="${k}">${l}${segHas(k) ? ' <span class="badge" aria-label="needs you">!</span>' : ''}</button>`).join('')}</div>
+  const segs = [['map', 'Star map'], ['missions', 'Missions'], ['codex', 'Codex'], ['peoples', 'Peoples'], ['colonies', 'Colonies' + ((S.colonies || []).length && !segHas('colonies') ? ' (' + S.colonies.length + ')' : '')], ...(FLON() ? [['comms', 'Comms' + (S.fh && S.fh.inbox && S.fh.inbox.length && !segHas('comms') ? ' (' + S.fh.inbox.length + ')' : '')]] : [])], attH = `   ${att.length ? `<section class="card" style="border-color:#e0a03a;padding:8px;margin-bottom:8px"><h3 style="margin:0 0 4px;font-size:1rem">Needs you (${att.length})</h3><ul class="plain">${att.map((a, i) => `<li><span>${a.text}</span><button class="btn small" data-attn="${i}">Go</button></li>`).join('')}</ul></section>` : ''}`;
+  if (isWide()) {   // v0.94.1: the Space sections as a list on the left, grouped like the mockup
+    const sub = { map: 'systems, travel, relays', missions: 'missions, requests, trails', colonies: 'colonies, freight, markets', peoples: 'peoples we know', codex: 'species and discoveries', comms: 'fleet, mail, stations' };
+    const grp = { map: 'Star map', missions: 'Operations', colonies: 'Settlements', peoples: 'Contacts', codex: 'Contacts', comms: 'Comms' }; let last = '';
+    const ORD = ['map', 'missions', 'colonies', 'peoples', 'codex', 'comms']; setSides(`<nav aria-label="Space" class="snav">${segs.slice().sort((a, c) => ORD.indexOf(a[0]) - ORD.indexOf(c[0])).map(([k, l]) => { const g = grp[k], head = g !== last && (g === 'Contacts') ? `<h3 class="wtitle" style="margin:10px 0 4px">CONTACTS</h3>` : ''; last = g; return head + `<button class="snavb" data-msub="${k}" aria-current="${seg === k ? 'page' : 'false'}"><span><strong>${k === 'missions' ? 'Operations' : k === 'colonies' ? 'Settlements' : l.replace(/ \(\d+\)$/, '')}</strong><span class="muted" style="display:block;font-size:.8rem;font-weight:400">${sub[k] || ''}</span></span>${segHas(k) ? '<span class="badge" aria-label="needs you">!</span>' : (l.match(/\((\d+)\)$/) ? '<span class="badge">' + l.match(/\((\d+)\)$/)[1] + '</span>' : '')}</button>`; }).join('')}</nav>${attH}`, '');
+    m.innerHTML = '<div id="spacebody"></div>';
+  } else m.innerHTML = `<div class="pal" role="tablist" aria-label="Space" style="margin-bottom:8px">${segs.map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-msub="${k}">${l}${segHas(k) ? ' <span class="badge" aria-label="needs you">!</span>' : ''}</button>`).join('')}</div>
    ${att.length ? `<section class="card" style="border-color:#e0a03a;padding:8px;margin-bottom:8px"><h3 style="margin:0 0 4px;font-size:1rem">Needs you (${att.length})</h3><ul class="plain">${att.map((a, i) => `<li><span>${a.text}</span><button class="btn small" data-attn="${i}">Go</button></li>`).join('')}</ul></section>` : ''}<div id="spacebody"></div>`;
-  m.querySelectorAll('[data-attn]').forEach(b => b.onclick = () => { const a = att[+b.dataset.attn]; UI.spaceSeg = a.seg; if (a.colony) UI.colony = a.colony; AUDIO.play('click'); renderMain(); focusSel(`[data-msub="${a.seg}"]`); });
-  m.querySelectorAll('[data-msub]').forEach(b => b.onclick = () => { UI.spaceSeg = b.dataset.msub; AUDIO.play('click'); renderMain(); focusSel(`[data-msub="${UI.spaceSeg}"]`); });
+  app.querySelectorAll('[data-attn]').forEach(b => b.onclick = () => { const a = att[+b.dataset.attn]; UI.spaceSeg = a.seg; if (a.colony) UI.colony = a.colony; AUDIO.play('click'); renderMain(); focusSel(`[data-msub="${a.seg}"]`); });
+  app.querySelectorAll('[data-msub]').forEach(b => b.onclick = () => { UI.spaceSeg = b.dataset.msub; AUDIO.play('click'); renderMain(); focusSel(`[data-msub="${UI.spaceSeg}"]`); });
   const body = $('#spacebody');
   if (seg === 'missions') viewMissions(body); else if (seg === 'codex') viewCodex(body); else if (seg === 'peoples') viewPeoples(body); else if (seg === 'colonies') viewColonies(body); else if (seg === 'comms' && FLON()) viewComms(body); else viewMap(body);
+  spaceSides(seg, body);
+}
+function wideAfter(m) {   // v0.94.1: move filters, stories and the paper into the side columns on wide screens
+  if (!isWide()) return; const L = $('#wl'), R = $('#wr'); if (!L || !R) return;
+  const moveTo = (col, sel, root) => { const el = (root || m).querySelector(sel); if (el) col.appendChild(el); return el; };
+  if (UI.tab === 'crew' && (UI.crewSeg || 'people') === 'people') { L.insertAdjacentHTML('beforeend', '<h3 class="wtitle">FIND PEOPLE</h3>'); moveTo(L, '.qstrip'); moveTo(L, '.finder'); const lg = moveTo(L, 'details.legend'); if (lg && UI.legOpen) lg.open = true; if (lg) lg.ontoggle = () => { UI.legOpen = lg.open; }; }
+  if (UI.tab === 'manifest') { L.insertAdjacentHTML('beforeend', '<h3 class="wtitle">FIND SLEEPERS</h3>'); moveTo(L, '[role="group"][aria-label="Filter"]'); m.querySelectorAll(':scope > p.muted').forEach(p => L.appendChild(p)); moveTo(L, '.finder'); }
+  if (UI.tab === 'log' && (UI.logSeg || 'log') === 'log') {
+    const fmt = t => 'Day ' + (Math.floor(t / SIM.DAY) + 1) + ' ' + String(Math.floor(t % SIM.DAY / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'), st = (S.stories || []).slice().reverse().slice(0, 60);
+    const nl = (text, ids) => { let h = esc(text); for (const id of ids || []) { const q = S.people[id]; if (q) h = h.split(esc(nameFor(q))).join(`<button class="linkish" data-person="${id}">${esc(nameFor(q))}</button>`); } return h; };
+    L.innerHTML = `<h3 class="wtitle">CREW STORIES</h3>${st.length ? `<ul class="log">${st.map(e => `<li class="${e.kind === 'tension' ? 'bad' : 'good'}"><span class="muted" style="font-size:.8rem">${fmt(e.t)}</span> <span aria-hidden="true">${e.kind === 'tension' ? '⚡' : '♥'}</span><br>${nl(e.text, e.ids)}</li>`).join('')}</ul>` : '<p class="muted">Nothing yet. Stories start once a few people share rooms.</p>'}`;
+    R.innerHTML = `<h3 class="wtitle">THE DAILY GALE</h3><div class="wpaper">${paperHTML()}</div>`;
+    for (const c of [L, R]) c.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
+    R.querySelectorAll('[data-issue]').forEach(b => b.onclick = () => { UI.paperIssue = +b.dataset.issue; renderMain(); });
+  }
+}
+function spaceSides(seg, body) {   // v0.94.1: wide screens put details and our craft in the right column
+  if (!newLayout()) return;
+  if (seg === 'missions') collapsify(body, 'mis');
+  if (!isWide()) return; const R = $('#wr'); if (!R) return; const move = sel => { const el = body.querySelector(sel); if (el) R.appendChild(el); };
+  if (seg === 'map') move('#syspanel');
+  else if (seg === 'missions') { R.insertAdjacentHTML('beforeend', craftCardHTML() + runsHTML()); wireRuns(R); R.querySelectorAll('[data-crgo]').forEach(b => b.onclick = () => { UI.tab = 'ship'; B().view = 'fleet'; renderGame(); }); }
+  else if (seg === 'colonies') { move('#colfreight'); move('#colbiz'); }
+}
+function craftCardHTML() {
+  const fl = S.fleet || []; return `<details class="card" open><summary><strong>Our craft (${fl.length})</strong></summary>${fl.length ? `<ul class="plain" style="margin-top:6px">${fl.map(c => `<li style="display:block;margin:4px 0"><strong>${esc(c.name)}</strong> <span class="muted" style="font-size:.85rem">${esc((D.craft.classes.find(q => q.id === c.cls) || { label: '' }).label)}</span><br><span style="font-size:.85rem" class="${SIM.craftOut(c) ? 'warn' : 'ok'}">${SIM.craftOut(c) ? '◆ ' : '● '}${esc(craftStatus(c))}</span></li>`).join('')}</ul>` : '<p class="muted" style="margin:4px 0">No craft yet.</p>'}<button class="btn small" data-crgo>Shipyard and fleet…</button></details>`;
 }
 const STARSHAPE = {
   circle: (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`,
@@ -2198,6 +2237,17 @@ function newGameConfirm() {
 
 /* ---------- sheets (room, build, person) ---------- */
 function openSheet(html, wire) {
+  const side = UI.sideWant && isWide() && (UI.tab === 'crew' || UI.tab === 'manifest'); UI.sideWant = false;
+  if (side) {   // v0.94.1: on wide screens a person's file and the duty picker open in the right column, not over the page
+    const pf = document.activeElement; closeSheet(true); const wr = $('#wr'); if (!wr) return;
+    const back = document.createElement('div'); back.id = 'sheetback'; back.className = 'sideback';
+    back.innerHTML = `<div class="sheet sidesheet" role="region" aria-labelledby="sheettitle"><button class="btn small close" id="sheetclose" aria-label="Close">✕</button><div id="sheetbody">${html}</div></div>`;
+    wr.innerHTML = ''; wr.appendChild(back); UI.sheet = { prevFocus: pf, side: true, tab: UI.tab, el: back };
+    const h = back.querySelector('h2'); if (h) h.id = 'sheettitle';
+    back.querySelector('#sheetclose').onclick = () => closeSheet();
+    back.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+    if (wire) wire(back); (back.querySelector('#sheetbody button, #sheetbody select') || back.querySelector('#sheetclose')).focus(); return;
+  }
   closeSheet(true);
   UI.sheet = { prevFocus: document.activeElement };
   const back = document.createElement('div'); back.className = 'sheet-back'; back.id = 'sheetback';
@@ -2235,6 +2285,7 @@ function dutyFit(p, d) { return dutyFit0(p, d) * SIM.bestAt(p, d.id); }
 function dutyFit0(p, d) { if (!d.skill) return 2; const room = D.stations && SIM.stationOfDuty(d.id), stn = room && D.stations.stations[room], own = SIM.effSkill(p, d.skill); return stn && stn.crew === d.id ? Math.max(own, ...stn.skills.map(k => SIM.effSkill(p, k))) : own; }   // station crew use the best of the station's skills
 function dutyWorkers(id) { return SIM.working().filter(q => q.duty === id); }
 function openDutyPicker(pid, dept) {
+  UI.sideWant = true;
   const p = S.people[pid]; if (!p) return; UI.dp = UI.dp || { sort: 'fit', q: '' }; const st = UI.dp; if (dept !== undefined) st.dept = dept;
   const avail = new Set(SIM.dutyOptions().map(d => d.id)), q = st.q.trim().toLowerCase();
   let list = D.duties.filter(d => !(D.stations && D.stations.aliases[d.id]) && (!st.dept || d.dept === st.dept) && (!q || (d.label + ' ' + (D.skills.find(k => k.id === d.skill) || {}).label + ' ' + D.departments.find(x => x.id === d.dept).label).toLowerCase().includes(q)));
@@ -2571,7 +2622,7 @@ function pressHTML(p) {
   return `<details style="margin-top:8px"><summary>📰 In ${esc(D.paper.name)} (${pr.length})</summary><ul class="plain">${pr.map(x => `<li style="display:block;font-size:.88rem"><button class="linkish" data-pissue="${x.issue}">Day ${x.day}, issue ${x.issue}${x.front ? ' · front page' : ''}</button><br>${linkNames(esc(x.text))}</li>`).join('')}</ul></details>`;
 }
 function openPerson(id) {
-  const p = S.people[id]; if (!p) return;
+  const p = S.people[id]; if (!p) return; UI.sideWant = true;
   const v = vis(p), asleep = p.state === 'asleep';
   const skills = Object.entries(p.skills).filter(([, l]) => l > 0);
   const zones = Object.entries((p.exposure && p.exposure.hollow) || {});
@@ -3710,7 +3761,7 @@ function helmBar() {
 }
 function tick() {
   if (!S || !S.captain || !$('#top')) return;
-  const sheetPause = UI.sheet && UI.settings.pauseMenus;
+  const sheetPause = UI.sheet && !UI.sheet.side && UI.settings.pauseMenus;
   if (!UI.paused && !sheetPause && !S.over) {
     const perReal = SIM.DAY / (PACE() * 60);   // game min per real second
     SIM.advance(Math.round(perReal * 0.25 * UI.speed));

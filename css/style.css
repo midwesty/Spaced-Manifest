@@ -315,3 +315,17 @@ body.wide .wcol .list-rooms { grid-template-columns: 1fr; }
 body.wide .wcol .card { margin-bottom: 8px; }
 @media (hover: none) { .kbhint { display: none; } }
 .sheet #catx { display: none; }
+.list-rooms button.rpic { display: flex; gap: 10px; align-items: center; }
+.list-rooms button.rpic img, .list-rooms button.rpic .foot { width: 44px; height: 44px; flex: none; border-radius: 6px; background: #0b1120; }
+.list-rooms button.rpic .rtxt { min-width: 0; }
+.list-rooms button.rbad { border-color: var(--red); box-shadow: inset 4px 0 0 var(--red); }
+.list-rooms button.rbuild { border-color: var(--amber-d); }
+body.wide .wcol .bq li { flex-wrap: wrap; }
+body.wide .wcol .bq li .fsel { width: 100%; margin: 2px 0 0; }
+.snav { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.snavb { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; min-height: 52px; padding: 6px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); width: 100%; }
+.snavb[aria-current="page"] { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
+.sideback .sidesheet { position: relative; max-width: none; max-height: none; border-radius: 12px; width: 100%; }
+body.wide .wcol .finder { flex-direction: column; align-items: stretch; }
+body.wide .wcol .wpaper { font-size: .92rem; }
+body.wide .wcol .finder > .field, body.wide .wcol .finder > label { flex: none !important; width: 100%; }

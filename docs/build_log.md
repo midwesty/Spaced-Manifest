@@ -16,6 +16,14 @@
 
 
 
+## v0.95.0 — new layout, stages 2–4 (Dec 11, 2026)
+- Ship (new layout): every room in the rooms list shows its picture; rooms with a problem (no access, sealed in, broken) come first, marked ▲ with a red edge; rooms being built come next. The build queue's priority menus fit the side column.
+- Space (wide screens): the sections are a list on the left (Star map, Operations, Settlements, then Contacts: Peoples and Codex, then Comms) with "Needs you" under it. Star map: the selected system's details sit in the right column. Operations: our craft (with what each is doing) and supply runs on the right; with the new layout every Operations card folds and remembers.
+- Settlements: an open colony's Freight and Market cards move to the right column.
+- Crew → People (wide): quick filters, search, sort, filters and "What the outlines mean" on the left; Assign / details opens in the right column instead of over the page (and doesn't pause the game).
+- Manifest (wide): filters and notes on the left; a sleeper's file opens on the right.
+- Log (wide): the Captain's Log stays in the centre; crew stories on the left; the latest Daily Gale on the right. The tab row stays, so any of them can still be opened full width (and phones work as before).
+
 ## v0.94.0 — new layout, stage 1: Ship page and build menu (Dec 11, 2026)
 - New switch: Menu → Settings → "New layout (beta)". Off by default; classic layout is unchanged.
 - Wide screens (about 1,750 pixels or more): the centre column keeps its width; equal side columns appear on the left and right. On the Ship page the build queue and the rooms list are on the left; ship status, Undo and the build panel are on the right. Narrower windows and phones keep everything in the centre.
