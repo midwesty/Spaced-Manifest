@@ -672,10 +672,11 @@ def steps(pg, name):
         pg.locator('#visit [data-vdk="0"]').first.click(); pg.wait_for_timeout(700); pg.click('#vwalk2'); pg.wait_for_timeout(400)
         pg.click('[data-vf="fw"]'); pg.click('[data-vf="tl"]'); pg.wait_for_timeout(600)
         pg.screenshot(path=f'{SHOTS}/{name}_15b_visit_walk.png'); no_overflow(pg, name, 'visit')
-        food = pg.evaluate('SIM.S.res.food')
+        pg.evaluate('UI_DEBUG.paused = true'); food = pg.evaluate('SIM.S.res.food')
         pg.click('#vclose'); pg.wait_for_timeout(300)
         if pg.locator('#visit').count(): errors.append(f'{name}: the visit did not close')
         if pg.evaluate('SIM.S.res.food') != food: errors.append(f'{name}: visiting changed our game')
+        pg.evaluate('UI_DEBUG.paused = false')
     code = pg.evaluate("SIM.brCode('mockLark01')")
     pg.evaluate(f"SIM.teleport('{code}_sys3')"); pg.click('[data-msub="map"]'); pg.wait_for_timeout(300)
     if pg.locator('[data-mapmode="system"]').count(): pg.click('[data-mapmode="system"]'); pg.wait_for_timeout(1200)
@@ -951,6 +952,55 @@ def steps(pg, name):
     if not pg.evaluate("!!(SIM.S.hazard && SIM.S.hazard.kind === 'raiders')"): errors.append(f'{name}: admin could not trigger raiders')
 
 
+def wide(p, name, vp):   # v0.94: the new layout on a wide screen, then narrower
+    ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+    b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
+    pg = b.new_context(viewport=vp).new_page()
+    pg.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
+    pg.on('console', lambda m: m.type == 'error' and errors.append(f'{name} console: {m.text}'))
+    try:
+        pg.goto(URL); pg.wait_for_selector('#dnext'); pg.click('#dskip') if pg.locator('#dskip').count() else None
+        for _ in range(8):
+            if pg.locator('#cfirst').count(): break
+            if pg.locator('#dskip').count(): pg.click('#dskip')
+            elif pg.locator('#dnext').count(): pg.click('#dnext')
+            pg.wait_for_timeout(400)
+        pg.wait_for_selector('#cfirst'); pg.fill('#cfirst', 'Wide'); pg.fill('#clast', 'Screen'); pg.click('[data-bg="engineer"]')
+        pg.click('#cdone'); pg.wait_for_selector('#dnext'); pg.click('#dskip'); pg.wait_for_selector('#top'); pg.wait_for_timeout(400)
+        pg.click('[data-tab="menu"]'); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
+        pg.locator('#swide').scroll_into_view_if_needed(); pg.click('#swide'); pg.click('[data-tab="ship"]'); pg.wait_for_timeout(500)
+        if not pg.evaluate("document.body.classList.contains('wide')"): errors.append(f'{name}: the wide layout did not turn on')
+        if pg.locator('#wl [data-room]').count() < 1: errors.append(f'{name}: rooms list not in the left column')
+        if 'Ship status' not in pg.inner_text('#wr'): errors.append(f'{name}: ship status not in the right column')
+        pg.click('[data-bm="build"]'); pg.wait_for_timeout(300)
+        if pg.locator('#wr #bpanel #bcat').count() < 1 or pg.locator('.bfloat #fplace').count() < 1: errors.append(f'{name}: new build panel or floating tools missing')
+        pg.click('#bcat'); pg.wait_for_timeout(300)
+        if pg.locator('#wr #catalog').count() < 1: errors.append(f'{name}: catalog did not open in the right column')
+        pg.fill('#catq', 'hydro'); pg.wait_for_timeout(200)
+        if pg.locator('#catlist [data-cpick="hydroponics"]').count() < 1: errors.append(f'{name}: catalog search failed')
+        if pg.evaluate('V3D.ok') and pg.locator('#catlist img').count() < 1: errors.append(f'{name}: no room pictures in the catalog')
+        pg.click('#catlist [data-cfav="hydroponics"]'); pg.wait_for_timeout(150)
+        if 'hydroponics' not in pg.evaluate("UI_DEBUG.settings.favRooms || []"): errors.append(f'{name}: favourite did not save')
+        pg.screenshot(path=f'{SHOTS}/{name}_catalog.png')
+        pg.click('#catlist [data-cpick="hydroponics"]'); pg.wait_for_timeout(300)
+        if pg.locator('#catalog').count() or pg.evaluate("UI_DEBUG.build.type") != 'hydroponics': errors.append(f'{name}: picking a room did not close the catalog and select it')
+        pg.evaluate("(() => { const b = UI_DEBUG.build, d = SIM.S.decks[b.deck]; for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (!SIM.canBuild('hydroponics', x, y, { variant: b.variant, rot: b.rot, deck: b.deck })) { b.gx = x; b.gy = y; return; } })()")
+        pg.click('[data-fn="1,0"]'); pg.click('[data-fn="-1,0"]'); n0 = pg.evaluate("SIM.S.rooms.length"); pg.evaluate("document.activeElement.blur()"); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
+        if pg.evaluate("SIM.S.rooms.length") != n0 + 1: errors.append(f'{name}: Enter did not build')
+        if 'hydroponics' != (pg.evaluate("(UI_DEBUG.settings.recentRooms || [])[0]") or ''): errors.append(f'{name}: recent rooms not remembered')
+        pg.keyboard.press('b'); pg.wait_for_timeout(200)
+        if pg.locator('#catalog').count() < 1: errors.append(f'{name}: B did not open the catalog')
+        pg.screenshot(path=f'{SHOTS}/{name}_ship.png')
+        pg.set_viewport_size({'width': 1280, 'height': 860}); pg.wait_for_timeout(500)
+        if pg.evaluate("document.body.classList.contains('wide')"): errors.append(f'{name}: still wide after narrowing the window')
+        pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
+        if pg.locator('#main #bpanel').count() < 1: errors.append(f'{name}: build panel not back in the centre column when narrow')
+        pg.click('#bcat'); pg.wait_for_timeout(300)
+        if pg.locator('.sheet #catalog').count() < 1: errors.append(f'{name}: narrow screens should open the catalog as a sheet')
+    except Exception as e:
+        pg.screenshot(path=f'{SHOTS}/{name}_FAILED.png'); errors.append(f"{name}: step failed: {type(e).__name__} {str(e)[:300]}")
+    b.close()
+
 def deck(p, name, vp, mobile):
     ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
     b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
@@ -992,6 +1042,7 @@ with sync_playwright() as p:
     deck(p, 'desktop', {'width': 1280, 'height': 860}, False)
     play(p, 'phone', {'width': 390, 'height': 844}, True)
     play(p, 'desktop', {'width': 1280, 'height': 860}, False)
+    wide(p, 'wide', {'width': 1920, 'height': 1080})
 srv.shutdown()
 for e in errors: print('ERROR', e)
 print('BROWSER OK' if not errors else f'{len(errors)} browser errors'); sys.exit(1 if errors else 0)

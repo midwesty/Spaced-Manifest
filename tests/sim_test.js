@@ -2296,5 +2296,13 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const ms = SIM.S.missions[SIM.S.missions.length - 1]; for (let i = 0; i < 40 && !ms.done; i++) { SIM.advance(SIM.DAY / 4); for (const x of SIM.S.missions) if (x.waiting && SIM.decideMission) SIM.decideMission(x.id, 0); }
   ok(ms.done && Cc.status === 'docked', 'it comes home and the escort docks again (' + ms.result + ': ' + (ms.got || []).join(', ') + ')');
 }
+// ---- 94. v0.94: ships docked at a station help defend it ----
+{
+  const SIM = freshSim(); SIM.setData(Object.assign(data(), { fleet: load('fleet.json') })); SIM.newGame(7); SIM.createCaptain({ name: { first: 'S', last: 'T' } });
+  SIM.S.station = { name: 'Test Hub', hist: [] };
+  ok(SIM.groupDefense().bonus === 0, 'a station with nobody docked gets no help');
+  SIM.S.allyGuns = [{ name: 'Lark', guns: 20 }, { name: 'Gale', guns: 10 }];
+  const gd = SIM.groupDefense(); ok(gd.bonus === 15 && gd.who.length === 2 && /Lark/.test(gd.who[0]), 'docked ships lend half their guns to the station (+' + gd.bonus + ')');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

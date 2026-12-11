@@ -463,4 +463,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Partner test: one of you gets a raider trail; after a check-in, the other sees "(the X's trail)" under Track the raiders.
 - [ ] Partner test: both docked at the same station, trigger Raiders in Admin and fight: the result says which ships and the station joined the fight.
 - [ ] Star map: while a craft is flying (supply run, freight, basing), a cyan arrow moves along its route and "Our craft in flight" is listed under the map.
+- [ ] (v0.94) Menu → Settings → tick "New layout (beta)". On your big monitor the Ship page gets side columns: rooms and the build queue on the left, ship status and the build panel on the right; the deck view stays the same size.
+- [ ] Build → "Change room (B)": the catalog opens in the right column. Search "hydro", try the categories, star a favourite. Each card has a picture of the room.
+- [ ] Pick a room: the catalog closes. Click the map to move the ghost; use the floating arrows, Rotate and Build here. Nothing builds until Build here (or Enter).
+- [ ] Keys: B opens the list, 1–5 pick a recent room, R rotates, arrows nudge, Enter builds, Esc cancels.
+- [ ] Make the window narrower (or use the phone): side columns go away, the catalog slides up as a sheet, the floating tools still work.
+- [ ] Untick the switch: everything is back to the classic layout.
+- [ ] Partner test: dock both ships at a station, and in a raid on the station the result says the docked ships joined the fight.
 

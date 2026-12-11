@@ -511,5 +511,28 @@ function create(container, opts) {
     dispose() { alive = false; cancelAnimationFrame(raf); root.removeEventListener('keydown', kd); root.removeEventListener('keyup', ku); R.dispose(); try { R.forceContextLoss(); } catch (_) {} wrap.remove(); },
   };
 }
-root.DECKVIEW = { ok, create, overlayInfo };
+/* v0.94: room pictures for the build catalog, drawn with the same models as the deck (so a visual pass updates them too) */
+const THUMBS = {}; let TR = null;
+function thumb(D, type, px) {
+  if (!ok) return null; px = px || 96; const key = type + ':' + px; if (THUMBS[key]) return THUMBS[key];
+  const def = D.room[type], mod = D.ship.modules[type]; if (!def || !mod) return null;
+  try {
+    if (!TR) { TR = { R: new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true }), scene: new T.Scene(), cam: new T.PerspectiveCamera(30, 1, 0.5, 500) }; TR.R.setPixelRatio(1); TR.R.setClearColor(0x000000, 0);
+      const sun = new T.DirectionalLight(0xffe2b8, 1.2); sun.position.set(-20, 40, 18); TR.scene.add(sun); TR.scene.add(new T.AmbientLight(0x56648a, 0.75)); }
+    TR.R.setSize(px, px, false);
+    const v = mod.variants[0], cells = []; (v.mask || ['#']).forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') cells.push([x, y]); }));
+    const w = Math.max(...cells.map(c => c[0])) + 1, h = Math.max(...cells.map(c => c[1])) + 1, wx = x => (x + 0.5 - w / 2) * CELL, wz = y => (y + 0.5 - h / 2) * CELL;
+    const g = new T.Group(), col = DEPT[def.dept] || 0x777777;
+    if (v.round) { const n = Math.sqrt(cells.length); add(g, new T.CylinderGeometry(n * CELL / 2 - 0.1, n * CELL / 2 - 0.1, 0.3, 32), toon(col), 0, 0.05, 0, 1.03); }
+    else { g.add(tiles(cells, 0.3, toon(col), 0.05, wx, wz));
+      for (const [x, y] of cells) for (const [a, b, ex, ez, sw, sd] of [[1, 0, .5, 0, .12, 1], [-1, 0, -.5, 0, .12, 1], [0, 1, 0, .5, 1, .12], [0, -1, 0, -.5, 1, .12]])
+        if (!cells.some(c => c[0] === x + a && c[1] === y + b)) { const wm = add(g, BOX, toon(mix(col, 0xffffff, 0.25)), wx(x) + ex * CELL * 0.96, 0.45, wz(y) + ez * CELL * 0.96); wm.scale.set(sw * CELL, 0.9, sd * CELL); } }
+    props(g, type, cells, col, wx, wz); TR.scene.add(g);
+    const span = Math.max(w, h) * CELL, d = span * 1.55 + 3; TR.cam.position.set(d * 0.55, d * 0.8, d * 0.75); TR.cam.lookAt(0, 0.5, 0); TR.cam.aspect = 1; TR.cam.updateProjectionMatrix();
+    TR.R.render(TR.scene, TR.cam); const url = TR.R.domElement.toDataURL('image/png'); TR.scene.remove(g);
+    g.traverse(o => { if (o.geometry && o.geometry !== BOX) o.geometry.dispose(); });
+    return (THUMBS[key] = url);
+  } catch (e) { return null; }
+}
+root.DECKVIEW = { ok, create, overlayInfo, thumb };
 })(window);

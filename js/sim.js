@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.93.0';
+const VERSION = '0.94.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -4552,7 +4552,9 @@ function inBranch(sys, code) { const b = brOf(sys); return b === '*' || b === (c
 /* v0.93: raider trails are shared with the whole fleet; anyone can follow one up (and keeps what they recover) */
 function myGuns() { const v = shipStats().val; return Math.round((v.defense || 0) + (v.armor || 0) * 0.5); }
 function groupDefense() {   // v0.93: friends docked with us, and the station's guns, help fight raiders off
-  const F = S.fh, G = FR() && FR().group; if (!F || !F.joined || !F.dock || !G || S.map.trip) return { bonus: 0, who: [] }; const at = F.dock.fid, who = []; let b = 0;
+  const F = S.fh, G = FR() && FR().group;
+  if (S.station && G && Array.isArray(S.allyGuns)) { const who = [], b = S.allyGuns.slice(0, G.maxAllies).reduce((a, x) => { who.push('the ' + String(x.name || 'a ship').slice(0, 40)); return a + Math.max(0, +x.guns || 0) * G.shipShare; }, 0); return { bonus: Math.min(G.cap, Math.round(b)), who }; }   // v0.94: ships docked at a station help defend it
+  if (!F || !F.joined || !F.dock || !G || S.map.trip) return { bonus: 0, who: [] }; const at = F.dock.fid, who = []; let b = 0;
   for (const m of F.members || []) { if (m.id === F.id || m.status !== 'active' || !m.info) continue; const d = m.info.dock || {};
     if ((d.with === at || m.id === at || d.with === F.id) && who.length < G.maxAllies) { b += (+m.info.guns || 0) * G.shipShare; who.push('the ' + bareShip(m.ship)); } }
   if (F.dock.station) { let sg = (F.myStGuns || {})[at] || 0; for (const m of F.members || []) if (m.info && m.info.stGuns && +m.info.stGuns[at] > sg) sg = +m.info.stGuns[at]; if (sg) { b += sg * G.stationShare; who.push('the ' + F.dock.ship + '’s guns'); } }

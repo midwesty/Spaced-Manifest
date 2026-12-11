@@ -16,6 +16,16 @@
 
 
 
+## v0.94.0 — new layout, stage 1: Ship page and build menu (Dec 11, 2026)
+- New switch: Menu → Settings → "New layout (beta)". Off by default; classic layout is unchanged.
+- Wide screens (about 1,750 pixels or more): the centre column keeps its width; equal side columns appear on the left and right. On the Ship page the build queue and the rooms list are on the left; ship status, Undo and the build panel are on the right. Narrower windows and phones keep everything in the centre.
+- New build menu (with the switch on, any screen): "Change room (B)" opens a catalog: search, categories (Life support, Food, Crew & living, Medical, Science, Industry, Flight & defense, Command, Utility), ★ favourites, the last five rooms you picked, and each room's size, power and cost. Locked rooms say which act unlocks them. On wide screens it opens in the right column (the map stays usable); otherwise it slides up as a sheet.
+- Room pictures: each catalog card shows the room drawn with the same 3D models as the deck (so the coming visual pass updates them automatically). With 3D off, it shows the room's footprint shape.
+- Build panel: the picked room's picture, cost against what you have, a power warning, Shape and Finish, the room's details, and a folded "Precise placement" (column and row).
+- Placement tools float on the map: nudge arrows, Room…, Rotate, Cancel, Build here, and whether the spot fits. Clicking the map moves the ghost; nothing builds until Build here.
+- Desktop keys (new layout, Ship page): B room list, R rotate, arrow keys nudge, Enter build, Esc cancel, 1–5 pick a recent room from the list.
+- Stations: ships docked at a station now help defend it in a raid (half their guns), as the station helps them.
+
 ## v0.93.0 — escorts, shared trails, group defense (Dec 11, 2026)
 - Trades and gifts to a friend's colony now fly for real: a craft based at our colony carries them, with travel time and the raider risk line. When it lands, it goes into the fleet post for their captain to accept. If they decline, it comes back to our colony.
 - Escorts on missions: any mission that flies a craft can take extra craft as escorts (Missions → plan → Craft → Escorts). They add to the odds (up to +20%), help fight off raiders on the way home, and burn half the mission's fuel each. They must leave together with the craft they guard.

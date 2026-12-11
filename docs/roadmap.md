@@ -1,15 +1,20 @@
 # SPACED: Manifest — roadmap
 
 Mat's checklist of what's next. Built work is logged in `build_log.md`; testing steps are in `test_checklist.md`; decisions are in `design.md`.
-Updated: Dec 11, 2026 (after v0.93).
+Updated: Dec 11, 2026 (after v0.94).
 
 ## Ready to build (scoped or greenlit)
 
 ### Up next
+- [ ] New layout, stage 2: Space page (side list: Star map, Operations, Settlements, Contacts, Comms; system details and our craft on the right; every card folds and remembers).
+- [ ] New layout, stage 3: Crew (filters and outline left, assignment/details right) and Manifest (filters left, a person's file right).
+- [ ] New layout, stage 4: Log (Captain's Log centre, crew stories and the Daily Gale in the side columns; the tab row stays for phones and full width).
+- [ ] After the new layout settles: tutorials and tooltips.
 - [ ] Businesses part 2 (if wanted): colonists opening shops on their own; managers for company businesses; captain spending ideas tied to the captain's wallet.
 - [ ] Remote station orders, part 2: more quick orders from Comms (start the station's own supply runs, wake the next sleeper, assign jobs) as Mat finds he wants them. Part 1 is built (v0.85).
 
 ### Done recently
+- [x] v0.94: New layout (beta, Menu → Settings switch), stage 1: on wide screens the Ship page uses side columns (build queue and rooms left; ship status and the build panel right) with the centre column unchanged; new build menu everywhere: room catalog with search, categories, recent, favourites and pictures of each room from the real 3D models; placement tools floating on the map; keyboard shortcuts on desktop. Ships docked at a station help defend it.
 - [x] v0.93: trades and gifts to friends' colonies fly for real (travel time, raider risk); escort craft on any craft mission, plus "Escort a convoy" jobs from traders and stations; raider trails shared with the whole fleet; group defense from friends docked with us and the station's guns; our craft in flight shown on the star map.
 - [x] v0.92: businesses — the ship or the captain can back a crew member's business for a share (default 30%; they say if it's fair, grudging, or a no); ship-owned company businesses; the captain's own business; colony markets with a colony treasury, a business tax and weekly share to the Gale that we set until independence; stations get a council Business tax fee.
 - [x] v0.91.1: freight part 2 — send a gift or offer a trade from our colony to a fleet friend's colony; their captain accepting is the permission; a trade is paid from their colony's stores into ours.
@@ -57,7 +62,6 @@ Updated: Dec 11, 2026 (after v0.93).
 - [ ] Council vote on moving a station.
 
 ### Waiting on a scoping chat
-- [ ] UI overhaul (build menu and a few other places) — do BEFORE tutorials and tooltips. Not brainstormed yet.
 - [ ] Space events, tiers 2 and 3: events that start chains (lead → decode → expedition) and longer regional story arcs (raider clans with bases, the Poignance mystery, peoples' politics).
 - [ ] More mission types: escort, envoy, megafauna capture, lost-ship recovery; missions from more rooms (observation, xeno lab, med bay).
 - [ ] Retaliation part 2: attacks on fleet mates leave trails too (shared through check-ins / jobs board).
