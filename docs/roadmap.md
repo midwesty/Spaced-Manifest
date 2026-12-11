@@ -6,6 +6,8 @@ Updated: Dec 10, 2026 (after v0.85).
 ## Ready to build (scoped or greenlit)
 
 ### Up next
+- [ ] Bug: cloning someone from another people (e.g. a Cindrak) comes out human; the DNA record didn't keep their people. Fix, and repair clones already made.
+- [ ] Cloning lab panel: tap the lab to see progress and queue clones there; let a queue wait for a free tank.
 - [ ] Small: tapping a brig lists its prisoners (with the same options as Crew → Authority → Prisoners).
 - [ ] Small: gunner pod and brig panels say how many are really covered ("1 of 2 pods manned"), since duties are shared across all rooms of a type.
 - [ ] Small: the "asked to join the crew" message should say where to go (Crew → Authority → Prisoners).
@@ -48,6 +50,13 @@ Updated: Dec 10, 2026 (after v0.85).
 - [ ] Council vote on moving a station.
 
 ### Waiting on a scoping chat
+- [ ] UI overhaul (build menu and a few other places) — do BEFORE tutorials and tooltips. Not brainstormed yet.
+- [ ] Space events, tier 1: many more ambient happenings (strange signals, asteroids, comets, debris, rogue planets, creatures, ghost transmissions...), each with an animation and choices; event tables by region; fewer repeats (solar flares too common).
+- [ ] Space events, tiers 2 and 3: events that start chains (lead → decode → expedition) and longer regional story arcs (raider clans with bases, the Poignance mystery, peoples' politics).
+- [ ] New mission types (see Dec 10 brainstorm in chat): anomaly study, signal triangulation, ruin excavation, nebula harvest, escort, bounty hunt, envoy, relay building, raider base assault and more.
+- [ ] Retaliation: after a colony raid or an attack on a fleet mate, track the raiders down (recover goods and captives, or walk into an ambush).
+- [ ] Crew mood from news: celebrations or grief after missions, milestones and Gale headlines.
+- [ ] Relay network: build relays in systems for faster travel between relays and stations, shared with the fleet.
 - [ ] Colony freight: colonies shipping their surplus to us (colony-owned craft, or a depot at the nearest station).
 - [ ] Deep-space missions: mission types that only appear further from Landfall.
 - [ ] Captain's spending, banishment and excommunication.
