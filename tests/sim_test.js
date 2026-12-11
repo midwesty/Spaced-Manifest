@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
@@ -2102,6 +2102,33 @@ SIM.advance(1440 * 2); sane(SIM.S);
   SIM.advance(SIM.DAY * 40); const c = Object.values(SIM.S.people).find(q => q.clone && q.cloneOf === p.id);
   ok(c && c.species === 'cindrak', 'the clone is Cindrak too');
   const old = JSON.parse(SIM.serialize()); delete old.people[c.id].species; SIM.load(old); ok(SIM.S.people[c.id].species === 'cindrak', 'clones that came out human are repaired on load');
+}
+// ---- 87. v0.88: new space events, regions, repeats, crew mood from news ----
+{
+  const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(2301); X.createCaptain({ first: 'A', last: 'B' }); X.S.cfg.switches.events = true;
+  X.adminFinishAll(); for (const p of X.sleepers().slice(0, 6)) { p.state = 'active'; p.wokeAt = 1; }
+  const EV = load('events.json'), fresh = EV.kinds.filter(k => k.anim); ok(fresh.length >= 12, fresh.length + ' new kinds of happening');
+  let bad = [];
+  for (const K of fresh) for (const o of K.steps[0].options) { X.S.hazard = null; const h = X.spawnHazard(K.id, 0.05); if (!h) { bad.push(K.id + ' would not start'); continue; } h.picks = { [K.steps[0].id]: o.id };
+    try { X.advance(30); } catch (e) { bad.push(K.id + '/' + o.id + ': ' + e.message); } if (X.S.hazard && X.S.hazard.uid === h.uid) bad.push(K.id + '/' + o.id + ' never resolved'); }
+  ok(!bad.length, 'every new event resolves with every choice' + (bad.length ? ': ' + bad.slice(0, 4).join('; ') : ''));
+  ok(X.S.hazLog.some(e => e.fx && e.fx.anim), 'they carry an animation style for the 3D views');
+  ok(['home', 'near', 'deep'].includes(X.evRegion()), 'we know which region we’re in (' + X.evRegion() + ')');
+  X.S.evLast = { solar_flare: Math.floor(X.S.t / X.DAY) }; let flares = 0; for (let i = 0; i < 60; i++) { const K = X.pickKindForTest ? X.pickKindForTest() : null; if (K && K.id === 'solar_flare') flares++; } ok(flares === 0, 'a flare that just happened won’t come straight back');
+  const p = X.working().find(q => !q.isCaptain), m0 = p.morale; X.newsMood('missionGreat', [p.id]);
+  ok((p.moodlets || []).some(m => m.v > 0 && /haul/.test(m.text)) && X.S.party && X.S.party.until > X.S.t, 'a great mission cheers the team, and the ship throws a party');
+}
+// ---- 88. v0.89: relays ----
+{
+  const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(2401); X.createCaptain({ first: 'A', last: 'B' });
+  Object.assign(X.S.res, { metals: 2000, parts: 2000, silicates: 500 }); X.S.cfg.switches.fleet = true;
+  const far = X.S.map.systems.filter(q => !q.br && q.id !== X.S.map.here).sort((a, b) => X.tripFor(b.id).days - X.tripFor(a.id).days)[0], slow = X.tripFor(far.id);
+  ok(X.canBuildRelay() === '' && X.buildRelay() === '' && !X.relayPoints()[X.S.map.here], 'start building a relay here');
+  X.advance(X.DAY * 4); ok(X.relayPoints()[X.S.map.here] === 'us', 'it comes online after a few days');
+  ok(!X.relayHop(X.sysOf(X.S.map.here), far), 'one relay alone doesn’t speed anything up');
+  Object.assign(X.fleetState(), { id: 'shipRLY1', joined: true, members: [{ id: 'shipRLY2', ship: 'Lark', status: 'active', info: { relays: [far.id] } }] });
+  const fast = X.tripFor(far.id); ok(fast.relay && fast.days < 0.5 && slow.days > fast.days * 10, 'with a friend’s relay at the other end, the trip takes hours (' + slow.days + ' days → ' + Math.round(fast.days * 24) + ' hours)');
+  ok(X.fleetInfo().relays.length === 1, 'our relay goes out to the fleet with each check-in');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

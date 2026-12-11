@@ -726,6 +726,12 @@ def steps(pg, name):
         if 'Docked with' not in pg.inner_text('#main') and 'docked' not in pg.inner_text('#main'): errors.append(f'{name}: no docked card for the station')
         # v0.83: the station on the map, and outside our ship
         pg.click('[data-msub="map"]'); pg.wait_for_timeout(1500)
+        pg.evaluate("Object.assign(SIM.S.res, { silicates: 500, metals: Math.max(SIM.S.res.metals, 800), parts: Math.max(SIM.S.res.parts, 400) }); UI_DEBUG.sysSel = SIM.S.map.here; UI_DEBUG.mapBr = null"); pg.click('[data-msub="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_timeout(800)
+        if pg.locator('#buildrelay').count() < 1:
+            if 'Relay point' not in pg.inner_text('#syspanel'): errors.append(f'{name}: the station here is not shown as a relay point: ' + pg.inner_text('#syspanel')[:200])
+        else:
+            pg.click('#buildrelay'); pg.wait_for_selector('#rlgo'); pg.click('#rlgo'); pg.wait_for_timeout(300)
+            if pg.evaluate("(SIM.S.relays || []).length") != 1: errors.append(f'{name}: building a relay did not start')
         if pg.locator('#flstations [data-stopen]').count() < 1: errors.append(f'{name}: no Fleet stations list on the map')
         else:
             pg.screenshot(path=f'{SHOTS}/{name}_27_station_map.png'); pg.locator('#flstations [data-stopen]').first.click(); pg.wait_for_timeout(400)
@@ -865,6 +871,13 @@ def steps(pg, name):
         n0 = pg.evaluate("Object.values(SIM.S.people).filter(p => p.state === 'departed').length")
         pg.click('#smgo'); pg.wait_for_timeout(1500)
         if pg.evaluate("Object.values(SIM.S.people).filter(p => p.state === 'departed').length") < n0 + 2: errors.append(f'{name}: the sleepers did not set off')
+    # v0.88: a new kind of happening plays out
+    pg.click('[data-tab="menu"]'); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
+    pg.select_option('#adev', 'creature_swarm'); pg.click('#adevgo'); pg.wait_for_timeout(300)
+    pg.evaluate("SIM.advance(40)"); pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
+    if pg.locator('[data-ext]').count(): pg.locator('[data-ext]').first.click()
+    pg.wait_for_timeout(5000); pg.screenshot(path=f'{SHOTS}/{name}_28_creatures.png')
+    if pg.evaluate("((SIM.S.hazLog || []).slice(-1)[0] || {}).kind") != 'creature_swarm': errors.append(f'{name}: the creature swarm did not play out')
     # v0.86: admin can trigger any event, and leave a prize to board
     for ev in ['prize', 'raiders']:
         pg.click('[data-tab="menu"]'); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")

@@ -177,5 +177,17 @@
     },
     "note": "Rewards are held back from the poster's stores when posted (escrow), or paid from the fleet allowance: up to 'allowance' supplies a week per captain, made fresh, never from stores."
   },
-  "sleepMax": 20
+  "sleepMax": 20,
+  "relay": {
+    "_about": "v0.89: relays. Build one in a system; travel between any two relay points (relays or stations) takes hours, not weeks. Shared with the fleet through each ship's check-in.",
+    "cost": {
+      "metals": 300,
+      "parts": 150,
+      "silicates": 50
+    },
+    "buildDays": 3,
+    "hopHours": 6,
+    "fuelMul": 0.25,
+    "maxPerShip": 12
+  }
 }

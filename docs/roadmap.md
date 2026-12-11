@@ -9,6 +9,8 @@ Updated: Dec 10, 2026 (after v0.85).
 - [ ] Remote station orders, part 2: more quick orders from Comms (start the station's own supply runs, wake the next sleeper, assign jobs) as Mat finds he wants them. Part 1 is built (v0.85).
 
 ### Done recently
+- [x] v0.89: relays (hours-long hops between relay points and stations, shared with the fleet).
+- [x] v0.88: 14 new space happenings with animations, region tables and fewer repeats; crew mood from news with parties. (Mat to rewrite placeholder event text.)
 - [x] v0.87: alien clones keep their people; cloning lab panel and queue; brig prisoner list; honest gunner pod and brig counts; prisoner message hint.
 - [x] v0.86: admin Finish construction really finishes everything; admin can trigger any event, a prize ship to board, or a colony raid.
 - [x] v0.85: station status line and remote Supply my colonies from Comms; "Take the helm (from anywhere)".
@@ -47,12 +49,9 @@ Updated: Dec 10, 2026 (after v0.85).
 
 ### Waiting on a scoping chat
 - [ ] UI overhaul (build menu and a few other places) — do BEFORE tutorials and tooltips. Not brainstormed yet.
-- [ ] Space events, tier 1: many more ambient happenings (strange signals, asteroids, comets, debris, rogue planets, creatures, ghost transmissions...), each with an animation and choices; event tables by region; fewer repeats (solar flares too common).
 - [ ] Space events, tiers 2 and 3: events that start chains (lead → decode → expedition) and longer regional story arcs (raider clans with bases, the Poignance mystery, peoples' politics).
 - [ ] New mission types (see Dec 10 brainstorm in chat): anomaly study, signal triangulation, ruin excavation, nebula harvest, escort, bounty hunt, envoy, relay building, raider base assault and more.
 - [ ] Retaliation: after a colony raid or an attack on a fleet mate, track the raiders down (recover goods and captives, or walk into an ambush).
-- [ ] Crew mood from news: celebrations or grief after missions, milestones and Gale headlines.
-- [ ] Relay network: build relays in systems for faster travel between relays and stations, shared with the fleet.
 - [ ] Colony freight: colonies shipping their surplus to us (colony-owned craft, or a depot at the nearest station).
 - [ ] Deep-space missions: mission types that only appear further from Landfall.
 - [ ] Captain's spending, banishment and excommunication.
@@ -61,6 +60,7 @@ Updated: Dec 10, 2026 (after v0.85).
 - [ ] Crossbreeding rules revisit (finer animal groups) after breeding is tested.
 
 ### Waiting on Mat's writing
+- [ ] Rewrite the v0.88 event text (data/events.json, marked _placeholder) in your own voice.
 - [ ] The First Ark Poignance: backstory and dialog.
 - [ ] Names for the native peoples (placeholders now).
 - [ ] Each people's one sentence on "how they see us".

@@ -1,0 +1,123 @@
+{
+ "_about": "v0.88: how the crew take the news. team = the people who went, ship = everyone awake. [mood, days]. party = a celebration in the common rooms for a day.",
+ "news": {
+  "missionGreat": {
+   "team": [
+    8,
+    3
+   ],
+   "ship": [
+    3,
+    2
+   ],
+   "text": "A great haul came home",
+   "party": true
+  },
+  "missionSuccess": {
+   "team": [
+    5,
+    2
+   ],
+   "ship": [
+    1,
+    1
+   ],
+   "text": "The mission went well"
+  },
+  "missionPartial": {
+   "team": [
+    1,
+    1
+   ],
+   "text": "A mixed result"
+  },
+  "missionFailure": {
+   "team": [
+    -4,
+    2
+   ],
+   "ship": [
+    -1,
+    1
+   ],
+   "text": "The mission came back empty"
+  },
+  "missionDisaster": {
+   "team": [
+    -8,
+    4
+   ],
+   "ship": [
+    -4,
+    3
+   ],
+   "text": "The mission went badly wrong"
+  },
+  "eventGood": {
+   "ship": [
+    1,
+    1
+   ],
+   "text": "We came through it fine"
+  },
+  "eventBad": {
+   "ship": [
+    -2,
+    2
+   ],
+   "text": "A rough day out there"
+  },
+  "firstColony": {
+   "ship": [
+    6,
+    4
+   ],
+   "text": "Our first colony",
+   "party": true
+  },
+  "newColony": {
+   "ship": [
+    3,
+    2
+   ],
+   "text": "A new colony"
+  },
+  "firstContact": {
+   "ship": [
+    5,
+    3
+   ],
+   "text": "We met another people",
+   "party": true
+  },
+  "stationFounded": {
+   "ship": [
+    5,
+    3
+   ],
+   "text": "A new space station",
+   "party": true
+  },
+  "dayHundred": {
+   "ship": [
+    4,
+    2
+   ],
+   "text": "Another hundred days out here",
+   "party": true
+  }
+ },
+ "party": {
+  "days": 1,
+  "rooms": [
+   "commons",
+   "lounge",
+   "mess_hall",
+   "rec_deck",
+   "galley"
+  ],
+  "label": "Celebrating",
+  "emo": "🎉",
+  "chance": 0.45
+ }
+}

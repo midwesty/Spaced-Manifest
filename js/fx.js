@@ -64,7 +64,7 @@ function layer(scene, opts) {
   function play(spec) {
     const dir = spec.dirVec || FACE[spec.face] || FACE.e, hits = spec.hits || [], sh = spec.shieldCut || 0;
     if (spec.inside) {   // the deck view: the hull takes it, the rooms shake, the lights go red
-      alertFor(spec.kind === 'derelict' || spec.kind === 'distress_call' ? 0 : 11);
+      alertFor(spec.kind === 'derelict' || spec.kind === 'distress_call' || spec.anim ? 0 : 11);
       const up = V(0, 1, 0), mine = hits.filter(h => spec.onDeck(h)), zs = (spec.zaps || []).filter(z => spec.onDeck(z)), t0 = spec.kind === 'meteor_shower' ? 1.5 : spec.kind === 'raiders' || spec.kind === 'attack_witnessed' ? 4.5 : 3;
       hits.forEach((h, i) => at(t0 + i * 0.8, () => { shake = Math.max(shake, h.dmg > 18 ? 0.5 : 0.3); if (!spec.onDeck(h)) return; const p = hitPoint(h); impact(p, up, h.dmg > 18); if (h.breach) vent(p, up, 5); }));
       zs.forEach((z, i) => at(t0 + 0.5 + i * 0.7, () => { const p = hitPoint(z); sparks(p, up, 24, 0x9fe6ff); flash(p, 1.2, 0x9fe6ff, 0.3); smoke(p, up, 3, true); }));
@@ -104,6 +104,27 @@ function layer(scene, opts) {
       const beacon = new T.Sprite(ADD(0xff3a2a)); beacon.scale.setScalar(1.2 * k); beacon.position.y = 1.4 * k; hulk.add(beacon); hulk.position.copy(ship.center.clone().add(dir.clone().multiplyScalar(18 * k)).add(V(0, 2 * k, 6 * k))); grp.add(hulk); let t = 0;
       add({ obj: hulk, step(dt) { t += dt; hulk.rotation.y += dt * 0.15; hulk.rotation.x += dt * 0.05; beacon.material.opacity = (Math.floor(t * 2) % 2) ? 1 : 0.1; if (Math.random() < 0.05) smoke(hulk.position.clone(), V(0, 1, 0), 1, true); return t < 14; } });
       if (spec.trap) at(7, () => play({ kind: 'raiders', face: spec.face, hits: [], won: true, shields: spec.shields, shieldCut: spec.shieldCut }));
+    } else if (spec.anim) {   // v0.88: shared styles for the many smaller happenings (data/events.json "anim")
+      const col = parseInt(String(spec.tint || '#9fe6ff').slice(1), 16), c0 = ship.center.clone(), side = V(-dir.z, 0, dir.x);
+      if (spec.anim === 'pulse') { const src = c0.clone().add(dir.clone().multiplyScalar(30 * k)).add(V(0, 6 * k, 0)); const core = sprite(ADD(col), src, 2 * k); let t = 0;
+        add({ obj: core, step(dt) { t += dt; core.material.opacity = 0.6 + 0.4 * Math.sin(t * 6); return t < 10; } });
+        for (let i = 0; i < 6; i++) at(i * 1.4, () => { const rg = new T.Mesh(new T.RingGeometry(0.9, 1, 40), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.7, side: T.DoubleSide, depthWrite: false })); rg.position.copy(src); rg.lookAt(c0); grp.add(rg); let u = 0;
+          add({ obj: rg, step(dt) { u += dt; const s = 1 + u * 12 * k; rg.scale.setScalar(s); rg.material.opacity = Math.max(0, 0.7 - u / 3); return u < 3; } }); });
+      } else if (spec.anim === 'swarm') { const n = 40, rocks = []; for (let i = 0; i < n; i++) { const m = new T.Mesh(new T.DodecahedronGeometry(rnd(0.15, 0.6) * k), new T.MeshLambertMaterial({ color: col })); m.position.copy(c0.clone().add(side.clone().multiplyScalar(rnd(-40, -25) * k)).add(V(rnd(-12, 12), rnd(-6, 8), rnd(-12, 12)).multiplyScalar(k))); m.userData.v = rnd(5, 9) * k; m.userData.r = V(rnd(-2, 2), rnd(-2, 2), rnd(-2, 2)); grp.add(m); rocks.push(m); }
+        let t = 0; add({ step(dt) { t += dt; for (const m of rocks) { m.position.addScaledVector(side, dt * m.userData.v); m.rotation.x += dt * m.userData.r.x; m.rotation.y += dt * m.userData.r.y; } if (t >= 12) { for (const m of rocks) { grp.remove(m); m.geometry.dispose(); } return false; } return true; } });
+      } else if (spec.anim === 'comet') { const a = c0.clone().add(side.clone().multiplyScalar(-70 * k)).add(V(0, 18 * k, -20 * k)), b = c0.clone().add(side.clone().multiplyScalar(70 * k)).add(V(0, 8 * k, -10 * k)), head = sprite(ADD(0xffffff), a, 3 * k); let t = 0;
+        add({ obj: head, step(dt) { t += dt; const f = Math.min(1, t / 10); head.position.lerpVectors(a, b, f); if (Math.random() < 0.9) { const tl = sprite(ADD(col), head.position.clone(), rnd(1.2, 2.4) * k); let u = 0; add({ obj: tl, step(d2) { u += d2; tl.material.opacity = Math.max(0, 0.6 - u / 2.5); tl.position.y += d2 * 0.3 * k; return u < 2.5; } }); } return f < 1; } });
+      } else if (spec.anim === 'glow') { const blobs = []; for (let i = 0; i < 14; i++) blobs.push(sprite(ADD(col), c0.clone().add(V(rnd(-40, 40), rnd(-10, 20), rnd(-40, 40)).multiplyScalar(k)), rnd(14, 30) * k)); let t = 0;
+        add({ step(dt) { t += dt; const f = Math.sin(Math.min(1, t / 12) * Math.PI); for (const b of blobs) { b.material.opacity = 0.16 * f; b.position.addScaledVector(dir, dt * k); } tint = { color: col, a: 0.25 * f }; if (t >= 12) { tint = null; for (const b of blobs) grp.remove(b); return false; } return true; } });
+      } else if (spec.anim === 'object') { const g = new T.Group(), big = /rogue/.test(spec.kind); const body = new T.Mesh(big ? new T.SphereGeometry(9 * k, 24, 16) : new T.BoxGeometry(1.2 * k, 0.8 * k, 1.6 * k), new T.MeshLambertMaterial({ color: col })); g.add(body);
+        const light = new T.Sprite(ADD(big ? 0x4fc2b2 : col)); light.scale.setScalar((big ? 6 : 1.4) * k); light.position.y = (big ? 9 : 1) * k; g.add(light);
+        const a = c0.clone().add(side.clone().multiplyScalar(-(big ? 90 : 30) * k)).add(dir.clone().multiplyScalar((big ? 45 : 14) * k)), b = a.clone().add(side.clone().multiplyScalar((big ? 180 : 60) * k)); g.position.copy(a); grp.add(g); let t = 0;
+        add({ obj: g, step(dt) { t += dt; g.position.lerpVectors(a, b, Math.min(1, t / 14)); g.rotation.y += dt * 0.3; light.material.opacity = (Math.floor(t * 2) % 2) ? 1 : 0.2; return t < 14; } });
+      } else if (spec.anim === 'creature') { const pod = []; for (let i = 0; i < 5; i++) { const g = new T.Group(), m = new T.MeshLambertMaterial({ color: col }); for (let j = 0; j < 4; j++) { const seg = new T.Mesh(new T.SphereGeometry((1.6 - j * 0.3) * k, 12, 8), m); seg.position.x = -j * 1.8 * k; g.add(seg); }
+          const fin = new T.Sprite(ADD(0xbff7ff)); fin.scale.setScalar(2 * k); g.add(fin); g.position.copy(c0.clone().add(side.clone().multiplyScalar(-55 * k)).add(V(rnd(-10, 10), rnd(4, 14), rnd(-14, 14)).multiplyScalar(k))); g.lookAt(g.position.clone().add(side)); g.rotateY(-Math.PI / 2); g.userData.ph = i; grp.add(g); pod.push(g); }
+        let t = 0; add({ step(dt) { t += dt; for (const g of pod) { g.position.addScaledVector(side, dt * 7 * k); g.position.y += Math.sin(t * 1.5 + g.userData.ph) * dt * 1.2 * k; g.children.forEach((c, j) => { if (c.isMesh) c.position.y = Math.sin(t * 3 - j * 0.8) * 0.4 * k; }); } if (t >= 15) { for (const g of pod) grp.remove(g); return false; } return true; } });
+      }
+      if (spec.hits && spec.hits.length) spec.hits.forEach((h, i) => at(5 + i * 0.6, () => { const p = hitPoint(h); flash(p, 1.4, 0xffc070, 0.35); sparks(p, V(0, 1, 0), 18); }));
     }
   }
   let alertT = 0, alertLeft = 0; function alertFor(sec) { alertLeft = Math.max(alertLeft, sec); }

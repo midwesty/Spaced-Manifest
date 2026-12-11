@@ -433,3 +433,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tap a brig: guards covering every brig, cells in use, and its prisoners (Welcome aboard for willing ones).
 - [ ] Tap a gunner pod: "N of M pods manned" (one gunner mans one pod).
 - [ ] The "asked to join the crew" message says where to go.
+- [ ] (v0.88) New happenings turn up (or trigger them in Admin): strange signal, ghost transmission, sounds in the hull, asteroid swarm, comet, debris field, rogue planet, creatures in the void, lost probe, gravity wave, nebula drift, pulsar sweep, ancient beacon, floating cache. Each has its own animation in the 3D views, sounds and captions, and choices on the bridge.
+- [ ] Some choices are a gamble (decode a signal, trace it, open a cache, catch a creature): they can win research, supplies, a lead, or a ship to board, or go wrong (an injury, a few hits, or raiders who heard it too).
+- [ ] Deep space (40+ light-years from Landfall) gets stranger events than home; a flare won't come straight back (about a week's gap), and nothing repeats within ~4 days.
+- [ ] Crew mood from news: a great mission cheers the team (and the ship a little); failures and disasters weigh on them; first colony, first contact, a new station and every hundredth day lift everyone. Big good news means a party: off-shift crew gather in the commons, lounge or mess in the evening (🎉). Switch: Admin → System on: newsMood.
+- [ ] (v0.89) Space → Star map → System: "📡 Build a relay here" (300 metals, 150 parts, 50 silicates; 3 days). Stations already count as relay points.
+- [ ] With relay points at both ends (yours, a friend's, or a station), the trip line says "relay hop: about 6 hours", for a quarter of the fuel. Supply runs between relay points are just as quick.
+- [ ] Relays show as small cyan zig-zags on the star map; the system panel says whose relay it is. Friends' relays work for you after their next check-in.

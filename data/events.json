@@ -39,7 +39,9 @@
     "raiderPerDay": 0.05,
     "historyKeep": 30,
     "armorLocal": 2.5,
-    "repairFocus": 0.5
+    "repairFocus": 0.5,
+    "repeatGapDays": 4,
+    "nearLy": 40
   },
   "faces": [
     {
@@ -193,7 +195,8 @@
         }
       ],
       "good": "The flare has passed.",
-      "after": "The flare has passed."
+      "after": "The flare has passed.",
+      "cooldownDays": 8
     },
     {
       "id": "ion_cloud",
@@ -482,6 +485,808 @@
       ],
       "good": "The attack is over.",
       "after": "The attack is over."
+    },
+    {
+      "id": "strange_signal",
+      "label": "Strange signal",
+      "icon": "📡",
+      "shape": "◎",
+      "where": "any",
+      "weight": 2,
+      "anim": "pulse",
+      "tint": "#7fd3ff",
+      "warn": "A strange signal is repeating on the comms band.",
+      "base": {},
+      "steps": [
+        {
+          "id": "listen",
+          "label": "The signal",
+          "default": "decode",
+          "options": [
+            {
+              "id": "decode",
+              "label": "Decode it",
+              "note": "Research and maybe a lead. It could be a lure.",
+              "chance": 0.7,
+              "research": [
+                10,
+                25
+              ],
+              "lead": true,
+              "say": "The comms team pulled a pattern out of the noise.",
+              "fail": {
+                "text": "It was a lure. Someone was waiting for whoever answered.",
+                "spawn": "raiders"
+              }
+            },
+            {
+              "id": "trace",
+              "label": "Trace it to the source",
+              "note": "Might lead to a wreck worth boarding.",
+              "chance": 0.55,
+              "prize": 0.6,
+              "loot": {
+                "parts": [
+                  5,
+                  15
+                ]
+              },
+              "fail": {
+                "text": "The trail went cold in the static.",
+                "bad": false
+              }
+            },
+            {
+              "id": "ignore",
+              "label": "Log it and move on",
+              "note": "Nothing gained, nothing risked."
+            }
+          ]
+        }
+      ],
+      "good": "We worked out the signal.",
+      "after": "We left the signal alone.",
+      "_placeholder": "v0.88 placeholder text: Mat may rewrite.",
+      "regions": {
+        "home": 0.5,
+        "near": 1,
+        "deep": 1.5
+      }
+    },
+    {
+      "id": "ghost_transmission",
+      "label": "Ghost transmission",
+      "icon": "📻",
+      "shape": "◌",
+      "where": "any",
+      "weight": 2,
+      "anim": "pulse",
+      "tint": "#b58cff",
+      "warn": "An old transmission is looping: an ark's call sign, centuries out of date.",
+      "base": {},
+      "steps": [
+        {
+          "id": "hear",
+          "label": "The transmission",
+          "default": "record",
+          "options": [
+            {
+              "id": "record",
+              "label": "Record and study it",
+              "note": "Research. The crew may find it unsettling.",
+              "research": [
+                8,
+                18
+              ],
+              "mood": -1
+            },
+            {
+              "id": "reply",
+              "label": "Answer it",
+              "note": "Maybe something answers back.",
+              "chance": 0.5,
+              "lead": true,
+              "say": "Something answered, with coordinates.",
+              "fail": {
+                "text": "Nothing answered. The silence afterwards got to people.",
+                "mood": -2,
+                "moodText": "An answer that never came"
+              }
+            },
+            {
+              "id": "cut",
+              "label": "Switch it off",
+              "note": "Quiet again."
+            }
+          ]
+        }
+      ],
+      "good": "The transmission is on file.",
+      "after": "The transmission is off.",
+      "_placeholder": "v0.88 placeholder text: Mat may rewrite.",
+      "regions": {
+        "home": 0.6,
+        "near": 1,
+        "deep": 1.3
+      }
+    },
+    {
+      "id": "hull_sounds",
+      "label": "Sounds in the hull",
+      "icon": "🔊",
+      "shape": "▤",
+      "where": "any",
+      "weight": 1,
+      "anim": "pulse",
+      "tint": "#d9a85a",
+      "warn": "Crew report knocking inside the hull plating. Rhythmic. Getting closer.",
+      "base": {},
+      "steps": [
+        {
+          "id": "sound",
+          "label": "The knocking",
+          "default": "inspect",
+          "options": [
+            {
+              "id": "inspect",
+              "label": "Send someone to look",
+              "note": "Probably nothing. Probably.",
+              "chance": 0.7,
+              "loot": {
+                "organics": [
+                  3,
+                  10
+                ]
+              },
+              "say": "A small creature had nested in a cable run. It's in the pens now.",
+              "fail": {
+                "text": "Something bit back.",
+                "risk": 0.6
+              }
+            },
+            {
+              "id": "seal",
+              "label": "Seal the section",
+              "note": "Costs parts; ends the noise.",
+              "cost": {
+                "parts": 5
+              }
+            },
+            {
+              "id": "ignore",
+              "label": "Ignore it",
+              "note": "Nobody sleeps well.",
+              "mood": -2
+            }
+          ]
+        }
+      ],
+      "good": "The knocking stopped.",
+      "after": "The knocking stopped. Nobody knows why.",
+      "_placeholder": "v0.88 placeholder text: Mat may rewrite."
+    },
+    {
+      "id": "asteroid_swarm",
+      "label": "Asteroid swarm",
+      "icon": "☄",
+      "shape": "▲",
+      "where": "any",
+      "weight": 2,
+      "anim": "swarm",
+      "tint": "#9a8f80",
+      "warn": "A swarm of asteroids is crossing our path.",
+      "base": {},
+      "steps": [
+        {
+          "id": "rocks",
+          "label": "The swarm",
+          "default": "mine",
+          "options": [
+            {
+              "id": "mine",
+              "label": "Mine the passing rocks",
+              "note": "Metals. A rock could clip the team.",
+              "loot": {
+                "metals": [
+                  25,
+                  70
+                ],
+                "silicates": [
+                  5,
+                  20
+                ]
+              },
+              "risk": 0.2
+            },
+            {
+              "id": "steer",
+              "label": "Steer clear",
+              "note": "Safe; slower if we're travelling.",
+              "delayHours": 4
+            },
+            {
+              "id": "wait",
+              "label": "Hold still and let it pass",
+              "note": "Nothing gained."
+            }
+          ]
+        },
+        {
+          "id": "lead",
+          "label": "Who goes?",
+          "default": "crew",
+          "away": true,
+          "options": [
+            {
+              "id": "crew",
+              "label": "A small team",
+              "note": "The captain stays aboard."
+            },
+            {
+              "id": "captain",
+              "label": "The captain leads it",
+              "note": "Better odds and more found. The captain could get hurt.",
+              "captain": true,
+              "lootMul": 1.3
+            }
+          ]
+        }
+      ],
+      "good": "The swarm has passed.",
+      "after": "The swarm has passed.",
+      "_placeholder": "v0.88 placeholder text: Mat may rewrite.",
+      "regions": {
+        "home": 0.8,
+        "near": 1.2,
+        "deep": 1
+      }
+    },
+    {
+      "id": "comet_pass",
+      "label": "Comet",
+      "icon": "✶",
+      "shape": "✦",
+      "where": "any",
+      "weight": 1.5,
+      "anim": "comet",
+      "tint": "#d8f0ff",
+      "warn": "A comet is passing close, trailing ice.",
+      "base": {},
+      "steps": [
+        {
+          "id": "comet",
+          "label": "The comet",
+          "default": "harvest",
+          "options": [
+            {
+              "id": "harvest",
+              "label": "Harvest its ice",
+              "note": "Water ice. Tricky flying.",
+              "chance": 0.8,
+              "loot": {
+                "ice": [
+                  30,
+                  80
+                ]
+              },
+              "fail": {
+                "text": "We misjudged the tail and took a few knocks.",
+                "hits": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "id": "watch",
+              "label": "Let everyone watch it go by",
+              "note": "A good night aboard.",
+              "mood": 3
+            }
+          ]
+        }
+      ],
+      "good": "The comet is behind us.",
+      "after": "The comet is behind us.",
+      "_placeholder": "v0.88 placeholder text: Mat may rewrite."
+    },
+    {
+      "id": "debris_field",
+      "label": "Debris field",
+      "icon": "⛬",
+      "shape": "▦",
+      "where": "any",
+      "weight": 2,
+      "anim": "swarm",
+      "tint": "#b5562b",
+      "warn": "We're drifting into a field of wreckage. Something fought here.",
+      "base": {},
+      "steps": [
+        {
+          "id": "debris",
+          "label": "The debris",
+          "default": "salvage",
+          "options": [
+            {
+              "id": "salvage",
+              "label": "Salvage what we can",
+              "note": "Parts and metals; sharp edges.",
+              "loot": {
+                "parts": [
+                  8,
+                  25
+                ],
+                "metals": [
+                  10,
+                  30
+                ]
+              },
+              "risk": 0.25,
+              "prize": 0.15
+            },
+            {
+              "id": "search",
+              "label": "Search for survivors",
+              "note": "There may be someone left.",
+              "chance": 0.35,
+              "rescue": [
+                1,
+                2
+              ],
+              "fail": {
+                "text": "Nobody left.",
+                "bad": false,
+                "mood": -1,
+                "moodText": "Searched a graveyard"
+              }
+            },
+            {
+              "id": "avoid",
+              "label": "Pick our way out",
+              "note": "Nothing gained."
+            }
+          ]
+        },
+        {
+          "id": "lead",
+          "label": "Who goes?",
+          "default": "crew",
+          "away": true,
+          "options": [
+            {
+              "id": "crew",
+              "label": "A small team",
+              "note": "The captain stays aboard."
+            },
+            {
+              "id": "captain",
+              "label": "The captain leads it",
+              "note": "Better odds and more found. The captain could get hurt.",
+              "captain": true,
+              "lootMul": 1.3
+            }
+          ]
+        }
+      ],
+      "good": "We're clear of the debris.",
+      "after": "We're clear of the debris.",
+      "_placeholder": "v0.88 placeholder text: Mat may rewrite.",
+      "regions": {
+        "home": 0.6,
+        "near": 1,
+        "deep": 1.2
+      }
+    },
+    {
+      "id": "rogue_planet",
+      "label": "Rogue planet",
+      "icon": "●",
+      "shape": "⬤",
+      "where": "any",
+      "weight": 1,
+      "anim": "object",
+      "tint": "#3a4a63",
+      "warn": "A dark, starless planet is drifting past within scanner range.",
+      "base": {},
+      "steps": [
+        {
+          "id": "rogue",
+          "label": "The rogue world",
+          "default": "survey",
+          "options": [
+            {
+              "id": "survey",
+              "label": "Survey it as it passes",
+              "note": "Research and maybe a lead.",
+              "chance": 0.8,
+              "research": [
+                20,
+                40
+              ],
+              "lead": true
+            },
+            {
+              "id": "ignore",
+              "label": "Let it go",
+              "note": "It'll be gone in a day."
+            }
+          ]
+        }
+      ],
+      "good": "The rogue world is behind us.",
+      "after": "The rogue world is behind us.",
+      "_placeholder": "v0.88 placeholder text: Mat may rewrite.",
+      "regions": {
+        "home": 0.2,
+        "near": 0.8,
+        "deep": 2
+      }
+    },
+    {
+      "id": "creature_swarm",
+      "label": "Creatures in the void",
+      "icon": "🐋",
+      "shape": "◆",
+      "where": "any",
+      "weight": 1.2,
+      "anim": "creature",
+      "tint": "#4fc2b2",
+      "warn": "Something alive is gliding past the hull. Lots of somethings.",
+      "base": {},
+      "steps": [
+        {
+          "id": "swarm",
+          "label": "The creatures",
+          "default": "observe",
+          "options": [
+            {
+              "id": "observe",
+              "label": "Watch and record",
+              "note": "Research; the crew love it.",
+              "research": [
+                10,
+                20
+              ],
+              "mood": 2
+            },
+            {
+              "id": "capture",
+              "label": "Try to catch one",
+              "note": "Specimens if it works. They might not like it.",
+              "chance": 0.4,
+              "loot": {
+                "specimens": [
+                  1,
+                  3
+                ]
+              },
+              "fail": {
+                "text": "The swarm turned on the hull before moving off.",
+                "hits": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "id": "move",
+              "label": "Move away quietly",
+              "note": "Nothing gained."
+            }
+          ]
+        }
+      ],
+      "good": "The creatures moved on.",
+      "after": "The creatures moved on.",
+      "_placeholder": "v0.88 placeholder text: Mat may rewrite.",
+      "regions": {
+        "home": 0.3,
+        "near": 1,
+        "deep": 1.6
+      }
+    },
+    {
+      "id": "lost_probe",
+      "label": "Lost probe",
+      "icon": "🛰",
+      "shape": "◇",
+      "where": "any",
+      "weight": 1.5,
+      "anim": "object",
+      "tint": "#f0a63a",
+      "warn": "A lost probe is tumbling nearby, still blinking.",
+      "base": {},
+      "steps": [
+        {
+          "id": "probe",
+          "label": "The probe",
+          "default": "recover",
+          "options": [
+            {
+              "id": "recover",
+              "label": "Bring it aboard",
+              "note": "Parts and its data.",
+              "loot": {
+                "parts": [
+                  5,
+                  15
+                ]
+              },
+              "research": [
+                5,
+                15
+              ]
+            },
+            {
+              "id": "logs",
+              "label": "Just read its logs",
+              "note": "Maybe a lead.",
+              "lead": true
+            },
+            {
+              "id": "leave",
+              "label": "Leave it",
+              "note": "Nothing gained."
+            }
+          ]
+        }
+      ],
+      "good": "We dealt with the probe.",
+      "after": "We left the probe tumbling.",
+      "_placeholder": "v0.88 placeholder text: Mat may rewrite."
+    },
+    {
+      "id": "gravity_wave",
+      "label": "Gravity wave",
+      "icon": "〰",
+      "shape": "≈",
+      "where": "any",
+      "weight": 1,
+      "anim": "glow",
+      "tint": "#4a6fd9",
+      "warn": "A gravity wave is rolling through. Everything aboard feels a little wrong.",
+      "base": {},
+      "steps": [
+        {
+          "id": "wave",
+          "label": "The wave",
+          "default": "ride",
+          "options": [
+            {
+              "id": "ride",
+              "label": "Ride it",
+              "note": "If we're travelling, it could carry us faster. Rough on the crew.",
+              "delayHours": -8,
+              "mood": -1
+            },
+            {
+              "id": "brace",
+              "label": "Brace and wait",
+              "note": "Safe."
+            }
+          ]
+        }
+      ],
+      "good": "The wave has passed.",
+      "after": "The wave has passed.",
+      "_placeholder": "v0.88 placeholder text: Mat may rewrite.",
+      "regions": {
+        "home": 0.5,
+        "near": 1,
+        "deep": 1.3
+      }
+    },
+    {
+      "id": "nebula_drift",
+      "label": "Nebula drift",
+      "icon": "☁",
+      "shape": "◐",
+      "where": "any",
+      "weight": 1.2,
+      "anim": "glow",
+      "tint": "#d97ab0",
+      "warn": "We're drifting through the edge of a glowing nebula.",
+      "base": {},
+      "steps": [
+        {
+          "id": "neb",
+          "label": "The nebula",
+          "default": "harvest",
+          "options": [
+            {
+              "id": "harvest",
+              "label": "Skim its gases",
+              "note": "Fuel. Static can fry a circuit.",
+              "chance": 0.75,
+              "loot": {
+                "fuel": [
+                  10,
+                  30
+                ],
+                "chemicals": [
+                  5,
+                  15
+                ]
+              },
+              "fail": {
+                "text": "Static arced through a room.",
+                "bad": true
+              }
+            },
+            {
+              "id": "view",
+              "label": "Open the shutters and look",
+              "note": "Everyone remembers this one.",
+              "mood": 3
+            }
+          ]
+        }
+      ],
+      "good": "We're out of the nebula.",
+      "after": "We're out of the nebula.",
+      "_placeholder": "v0.88 placeholder text: Mat may rewrite.",
+      "regions": {
+        "home": 0.3,
+        "near": 1,
+        "deep": 1.4
+      }
+    },
+    {
+      "id": "pulsar_sweep",
+      "label": "Pulsar sweep",
+      "icon": "✺",
+      "shape": "✳",
+      "where": "any",
+      "weight": 0.8,
+      "anim": "pulse",
+      "tint": "#ffe8b0",
+      "warn": "A pulsar's beam is sweeping across our position.",
+      "base": {},
+      "steps": [
+        {
+          "id": "beam",
+          "label": "The beam",
+          "default": "study",
+          "options": [
+            {
+              "id": "study",
+              "label": "Study it from cover",
+              "note": "Research. A risky reading.",
+              "chance": 0.7,
+              "research": [
+                15,
+                30
+              ],
+              "fail": {
+                "text": "The beam caught the sensor team.",
+                "risk": 0.5
+              }
+            },
+            {
+              "id": "shelter",
+              "label": "Everyone into the inner rooms",
+              "note": "Safe; a slow day."
+            }
+          ]
+        }
+      ],
+      "good": "The beam has moved on.",
+      "after": "The beam has moved on.",
+      "_placeholder": "v0.88 placeholder text: Mat may rewrite.",
+      "regions": {
+        "home": 0.2,
+        "near": 0.8,
+        "deep": 1.5
+      }
+    },
+    {
+      "id": "ancient_beacon",
+      "label": "Ancient beacon",
+      "icon": "⌖",
+      "shape": "⊕",
+      "where": "any",
+      "weight": 0.8,
+      "anim": "object",
+      "tint": "#5ad17a",
+      "warn": "An ancient beacon is pulsing here. Nobody living built it.",
+      "base": {},
+      "steps": [
+        {
+          "id": "beacon",
+          "label": "The beacon",
+          "default": "decode",
+          "options": [
+            {
+              "id": "decode",
+              "label": "Decode it",
+              "note": "Big research and a lead. Others may be listening.",
+              "chance": 0.5,
+              "research": [
+                30,
+                50
+              ],
+              "lead": true,
+              "fail": {
+                "text": "Someone else was listening.",
+                "spawn": "raiders"
+              }
+            },
+            {
+              "id": "silence",
+              "label": "Shut it down",
+              "note": "The crew sleep easier.",
+              "mood": 1
+            },
+            {
+              "id": "leave",
+              "label": "Leave it pulsing",
+              "note": "Nothing gained."
+            }
+          ]
+        }
+      ],
+      "good": "We dealt with the beacon.",
+      "after": "We left the beacon.",
+      "_placeholder": "v0.88 placeholder text: Mat may rewrite.",
+      "regions": {
+        "home": 0.1,
+        "near": 0.6,
+        "deep": 2
+      },
+      "cooldownDays": 20
+    },
+    {
+      "id": "supply_cache",
+      "label": "Floating cache",
+      "icon": "📦",
+      "shape": "▣",
+      "where": "any",
+      "weight": 1.5,
+      "anim": "object",
+      "tint": "#c8a46a",
+      "warn": "A sealed cargo pod is drifting here. No owner on the tag.",
+      "base": {},
+      "steps": [
+        {
+          "id": "cache",
+          "label": "The cache",
+          "default": "open",
+          "options": [
+            {
+              "id": "open",
+              "label": "Haul it in and open it",
+              "note": "Supplies, probably. Possibly a trap.",
+              "chance": 0.75,
+              "loot": {
+                "food": [
+                  20,
+                  60
+                ],
+                "medicine": [
+                  5,
+                  15
+                ],
+                "parts": [
+                  3,
+                  10
+                ]
+              },
+              "fail": {
+                "text": "It was booby-trapped.",
+                "risk": 0.6
+              }
+            },
+            {
+              "id": "leave",
+              "label": "Leave it",
+              "note": "Someone might come back for it."
+            }
+          ]
+        }
+      ],
+      "good": "We dealt with the cache.",
+      "after": "We left the cache.",
+      "_placeholder": "v0.88 placeholder text: Mat may rewrite."
     }
   ],
   "combat": {

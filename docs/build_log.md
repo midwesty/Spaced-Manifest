@@ -16,6 +16,18 @@
 
 
 
+## v0.89.0 — relays (Dec 10, 2026)
+- Build a relay in the system you're in (data/fleet.json relay: cost, 3 days). Relay points are our relays, friends' relays (shared in each check-in as info.relays), and stations.
+- Trips and supply-run legs between two relay points take hopHours (6) plus any portal crossing, for a quarter of the fuel. No hub change.
+- Star map marks relays; the system panel shows the relay point and a Build button with reasons when you can't.
+
+## v0.88.0 — more space happenings, crew mood from news (Dec 10, 2026)
+- 14 new event kinds in data/events.json (placeholder text for Mat to rewrite), each with an "anim" style drawn by fx.js: pulse (signals, sounds, pulsars), swarm (asteroids, debris), comet, glow (gravity wave, nebula), object (probe, rogue planet, beacon, cache), creature. Sounds and captions follow.
+- New option keys: chance + fail (text, mood, risk, hits, spawn), research, lead (a lead on a planet here), prize (a ship to board), say, spawn. Negative delayHours shortens a trip.
+- Event tables by region (home / near / deep, by distance from Landfall) and repeat gaps (rules.repeatGapDays 4; flares 8; beacons 20).
+- data/morale.json: news moods for missions (team and ship), events, first colony, new colonies, first contact, station founded, every 100th day; big news throws an evening party in the common rooms. Switch newsMood.
+- Fix: loading a save no longer recomputes the power reading (it could differ at a shift change, changing the save's fingerprint).
+
 ## v0.87.0 — cloning fixes, brig and pod panels (Dec 10, 2026)
 - Bug: DNA records didn't keep a person's people, so clones of aliens came out human. Records keep species; clones take it from the original; old clones and records repaired on load.
 - Cloning lab panel shows each tank's progress and opens the vault; extra clones queue (up to 3) and start when a tank frees.
