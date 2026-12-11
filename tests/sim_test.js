@@ -2222,5 +2222,38 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(/would need/.test(B.fleetTradeCheck(tr)), 'a trade for their colony is paid from that colony, so it must have enough');
   tr.payload = tr.payload.replace('"n":900', '"n":100'); delete tr._p; ok(B.fleetTradeCheck(tr) === '', 'with enough, they can accept');
 }
+// ---- 92. v0.92: business deals (backing, company, captain), colony businesses and taxes ----
+{
+  const SIM = freshSim(); SIM.newGame(105); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  Object.assign(SIM.S.res, { food: 3000, water: 3000, organics: 500, parts: 500, metals: 500 });
+  const ids = SIM.sleepers().slice(0, 12).map(p => p.id); for (const id of ids) { const p = SIM.S.people[id]; p.state = 'active'; p.reviveLeft = 0; p.ageAtSleep = 30; SIM.lifeInit(p); }
+  SIM.advance(SIM.DAY); SIM.S.econ.treasury = 5000;
+  const rooms = SIM.S.rooms.filter(r => r.built && SIM.bizSlots(r) > 0), room = rooms.find(r => SIM.bizKind('snacks').rooms.includes(r.type));
+  const a = SIM.S.people[ids[1]]; a.cr = 0;
+  ok(/need/.test(SIM.canDealBiz(a.id, 'snacks', room.uid, { by: 'self' })), 'with no savings they can’t start on their own');
+  const fair = SIM.bizFair(a.id, 0.3), greedy = SIM.bizFair(a.id, 0.9);
+  ok(greedy.verdict === 'no' && /turn it down/.test(greedy.text), 'a greedy share is turned down (' + greedy.text + ')');
+  ok(SIM.bizFair(a.id, fair.fair + 0.1).verdict === 'grudging', 'a bit over fair is taken, grudgingly');
+  const t0 = SIM.S.econ.treasury;
+  ok(SIM.dealBiz(a.id, 'snacks', room.uid, { by: 'ship', share: 0.3 }) === '', 'the ship backs their snack stall for 30%');
+  const b = SIM.S.econ.biz[SIM.S.econ.biz.length - 1]; ok(b.backer === 'ship' && b.share === 0.3 && SIM.S.econ.treasury < t0, 'the treasury paid the start-up');
+  b.cash = 1000; const tA = SIM.S.econ.treasury; SIM.advance(SIM.DAY);
+  ok(b.paidBack > 0, 'when the owner takes a draw, the ship gets its share (' + b.paidBack + ')');
+  const cap = SIM.S.people.CAPT; cap.cr = 2000; const c2 = SIM.S.people[ids[2]]; c2.cr = 0; const r2 = rooms.find(r => SIM.bizKind('bar').rooms.includes(r.type) && SIM.bizSlots(r) > SIM.openBizIn(r).length);
+  ok(SIM.dealBiz(c2.id, 'bar', r2.uid, { by: 'captain', share: 0.25 }) === '' && cap.cr < 2000, 'the captain backs a bar from their own wallet');
+  const r3 = rooms.find(r => SIM.bizSlots(r) > SIM.openBizIn(r).length && SIM.bizKind('games').rooms.includes(r.type));
+  if (r3) ok(SIM.dealBiz('ship', 'games', r3.uid) === '' && SIM.S.econ.biz.some(z => z.company && z.open), 'the ship opens a business of its own');
+  // colonies
+  ok(SIM.adminColony() === '', 'a colony'); const col = SIM.S.colonies[0], cp = SIM.colonistsOf(col)[0];
+  ok(/market/.test(SIM.canColBiz(col.id, cp.id, 'snacks', { by: 'ship', share: 0.3 })), 'colony businesses need a market');
+  col.buildings.push({ id: 'b998', type: 'market', x: 2, y: 2, built: true, progress: 999 });
+  ok(SIM.openColBiz(col.id, cp.id, 'snacks', { by: 'ship', share: 0.3 }) === '' && col.biz.length === 1, 'the ship backs a colonist’s stall at the market');
+  ok(SIM.setColonyTax(col.id, 0.2, 0.5) === '' && SIM.colTax(col) === 0.2 && SIM.colRemit(col) === 0.5, 'we set the colony’s business tax and how much comes back to us');
+  const g0 = SIM.S.econ.treasury; for (let i = 0; i < 8; i++) SIM.advance(SIM.DAY);
+  ok(col.treasury >= 0 && col.biz[0].life > 0 && (col.remitted || 0) > 0 && SIM.S.econ.treasury > g0 - 500, 'sales are taxed into the colony treasury and a share comes to the Gale (' + col.biz[0].life + ' sales, ' + (col.remitted || 0) + ' sent)');
+  // stations: the council sets the business tax
+  const fl = load('fleet.json'); ok(fl.station.council.fees.biz && fl.station.council.fees.biz.max === 40, 'stations have a business tax fee the council can vote on');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

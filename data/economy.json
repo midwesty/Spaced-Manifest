@@ -299,6 +299,32 @@
       "nationalize": "The ship took over {biz}. {name} is not happy about it.",
       "hire": "{biz} took on {name} to help after shifts.",
       "inflation": "Prices are up across the ship: the treasury has been printing credits to make payroll."
+    },
+    "backing": {
+      "_about": "v0.92: the ship or the captain can pay a crew member's start-up for a share of what they take home. A fair share depends on how much they need the money and how ambitious they are; push it too far and they're unhappy, or say no.",
+      "defaultShare": 0.3,
+      "fairBase": 0.3,
+      "poorBonus": 0.1,
+      "poorUnder": 100,
+      "ambitionCut": 0.15,
+      "refuseOver": 0.2,
+      "unfairMood": -6,
+      "unfairDays": 20,
+      "happyMood": 5
+    },
+    "colony": {
+      "_about": "v0.92: colony businesses. Colonists spend on them; sales are taxed into the colony's treasury at a rate we set (until independence); each week a share of the treasury comes back to the Gale.",
+      "needs": "market",
+      "spendPerHead": 1.2,
+      "startCost": 80,
+      "taxDefault": 0.1,
+      "taxMax": 0.4,
+      "remitDefault": 0.25,
+      "remitMax": 0.8,
+      "taxLoyalty": 0.15,
+      "remitLoyalty": 0.05,
+      "maxPerColony": 8,
+      "supplyFood": 0.2
     }
   },
   "crime": {

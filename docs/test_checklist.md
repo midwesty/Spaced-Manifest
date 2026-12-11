@@ -452,4 +452,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] When raiders hit a flight (or board the Gale), a "Track the raiders" trail appears in that system.
 - [ ] Settings: untick "Raiders can attack our flights" and the risk line says raids are switched off.
 - [ ] (v0.91.1, needs your partner) Colony → 📦 Freight → "⚖ Trade with a friend's colony…": her colonies are listed (after her next check-in). Send a gift: it lands in her colony, not her ship. Offer a trade: when she accepts, her colony pays and the goods land in your colony. If she declines, yours come back.
+- [ ] (v0.92) Crew → Economy → "Start or back a business": choose someone, "Who pays" = The ship's treasury, set Our share. Try 90%: it says they'd turn it down. Try 20–30%: fair. A bit over fair: they take it but get an unhappy mood.
+- [ ] A backed business shows "backed by the ship for 30%" and how much has come back so far.
+- [ ] "Who runs it" = The ship: a company business; its takings go to the treasury. "You, the captain": your own business, paid from your wallet.
+- [ ] Colony with a market → 🏪 Market and taxes: set the business tax and weekly share; open a business there; after a week the colony treasury and "Sent to the Gale" go up.
+- [ ] At a station's helm: Council → propose a fee → Business tax. The Economy screen there shows the station's rate.
 

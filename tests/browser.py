@@ -416,6 +416,18 @@ def steps(pg, name):
     # v0.56: credits
     pg.click('[data-tab="crew"]'); pg.click('[data-csub="economy"]'); pg.wait_for_selector('#ecouncil')
     pg.locator('#main').screenshot(path=f'{SHOTS}/{name}_10_credits.png')
+    # v0.92: back a crew member's business for a share; a greedy share is refused
+    pg.evaluate("SIM.S.econ.treasury = 5000; document.querySelectorAll('#main details').forEach(d => d.open = true)")
+    if pg.locator('#bzby').count() < 1: errors.append(f'{name}: the business form has no "who pays" choice')
+    else:
+        pg.select_option('#bzby', 'ship'); pg.wait_for_timeout(200); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
+        if pg.locator('#bzshare').count() < 1: errors.append(f'{name}: backing by the ship shows no share')
+        else:
+            pg.fill('#bzshare', '90'); pg.locator('#bzshare').dispatch_event('change'); pg.wait_for_timeout(200); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
+            if pg.locator('[data-bzfair="no"]').count() < 1: errors.append(f'{name}: a 90% share is not shown as refused')
+            pg.fill('#bzshare', '20'); pg.locator('#bzshare').dispatch_event('change'); pg.wait_for_timeout(200); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
+            n0 = pg.evaluate("SIM.S.econ.biz.length"); pg.locator('#main').screenshot(path=f'{SHOTS}/{name}_10b_backbiz.png'); pg.click('#bzgo'); pg.wait_for_timeout(200)
+            if pg.evaluate("SIM.S.econ.biz.length") != n0 + 1 or not pg.evaluate("SIM.S.econ.biz[SIM.S.econ.biz.length - 1].backer === 'ship'"): errors.append(f'{name}: backing a business did not work: ' + pg.inner_text('#main')[-300:])
     # v0.63: captain's orders on a file
     pg.evaluate("UI_DEBUG.ordOpen = true"); pid = pg.evaluate("SIM.working().find(p => !p.isCaptain && p.state === 'active').id")
     pg.evaluate(f"UI_DEBUG.openPerson && UI_DEBUG.openPerson('{pid}')")
@@ -584,6 +596,17 @@ def steps(pg, name):
         pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_11c_coltrade.png'); no_overflow(pg, name, 'colony trade')
         pg.click('#ctx'); pg.wait_for_timeout(100)
     pg.evaluate("SIM.S.fh = JSON.parse(UI_DEBUG.fhKeep); if (!SIM.S.fh) delete SIM.S.fh")
+    # v0.92: the colony market and taxes
+    pg.evaluate("(() => { const c = SIM.S.colonies[0]; c.buildings.push({ id: 'b9997', type: 'market', x: 3, y: 3, built: true, progress: 999 }); SIM.S.econ = SIM.S.econ || {}; })()")
+    pg.click('[data-msub="colonies"]'); pg.wait_for_timeout(300)
+    if pg.locator('#colbiz').count() < 1: errors.append(f'{name}: the colony has no market card')
+    elif pg.locator('#cbtax').count():
+        pg.fill('#cbtax', '15'); pg.click('#cbset'); pg.wait_for_timeout(200)
+        if abs(pg.evaluate("SIM.colTax(SIM.S.colonies[0])") - 0.15) > 0.001: errors.append(f'{name}: setting the colony tax did not stick')
+        pg.evaluate("document.querySelectorAll('#colbiz details').forEach(d => d.open = true)")
+        if pg.locator('#colbiz #bzgo').count():
+            pg.locator('#colbiz').screenshot(path=f'{SHOTS}/{name}_11d_colbiz.png'); pg.click('#colbiz #bzgo'); pg.wait_for_timeout(200)
+            if not pg.evaluate("(SIM.S.colonies[0].biz || []).length"): errors.append(f'{name}: opening a colony business failed: ' + pg.inner_text('#colbiz')[-200:])
     pg.evaluate("UI_DEBUG.colony = null")
     # v0.66: the fleet hub, with the pretend fleet (the real hub script running in memory)
     pg.keyboard.press('Escape'); pg.wait_for_timeout(100)

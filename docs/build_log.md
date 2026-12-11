@@ -16,6 +16,14 @@
 
 
 
+## v0.92.0 — business deals and colony markets (Dec 11, 2026)
+- Crew → Economy → "Start or back a business": pick who runs it (a crew member, you the captain, or the ship itself), the kind and the room, and who pays the start-up: their own savings, the ship's treasury, or your own wallet.
+- Backing: when the ship or the captain pays, we take a share (default 30%, adjustable) of everything the owner takes home from it. The form says how they feel: ● fair, ◆ they'll take it but resent it (an unhappy mood for a few weeks), or ▲ they turn it down. What's fair to them depends on how much they need the money and how ambitious they are.
+- Company businesses: the ship can open one outright from the treasury; its takings (after tax) go straight to the treasury.
+- The captain's own business: run it yourself, paid from your own wallet; the profits go to your wallet.
+- Colony markets (Colony → 🏪 Market and taxes, needs a market building): colonists can open businesses (paid by themselves, the ship or you, with the same share deals), or the Gale can run one. Colonists spend there every day; a business tax goes into the colony's treasury; each week a share of that treasury comes to the Gale. We set both until the colony is independent; going above 10% tax or a 25% share slowly costs loyalty.
+- Stations: a new council fee, "Business tax", sets the tax on the station's own businesses (default 10%).
+
 ## v0.91.1 — freight to friends' colonies (Dec 11, 2026)
 - Colony → 📦 Freight → "⚖ Trade with a friend's colony…": pick one of a fleet friend's colonies (they're shared in each check-in), what our colony sends, and either nothing (a gift) or what we want back (a trade).
 - Their captain sees it in their fleet mail. Accepting is their permission: our goods land in their colony, and for a trade their colony pays from its own stores straight into ours. If they turn it down, it comes back to our colony.

@@ -1,16 +1,17 @@
 # SPACED: Manifest — roadmap
 
 Mat's checklist of what's next. Built work is logged in `build_log.md`; testing steps are in `test_checklist.md`; decisions are in `design.md`.
-Updated: Dec 11, 2026 (after v0.91.1).
+Updated: Dec 11, 2026 (after v0.92).
 
 ## Ready to build (scoped or greenlit)
 
 ### Up next
-- [ ] Businesses: back a crew member's business (default 30% share, adjustable; an unfair deal upsets them or they turn it down); company businesses (ship treasury) and the captain's own (captain's wallet); businesses at stations (council business tax) and colonies (colony treasury and tax rate, set by us until independence).
+- [ ] Businesses part 2 (if wanted): colonists opening shops on their own; managers for company businesses; captain spending ideas tied to the captain's wallet.
 - [ ] Threat part 2: escorts on missions and meet-ups between two of our craft; raids on fleet friends' and NPC flights that leave trails too.
 - [ ] Remote station orders, part 2: more quick orders from Comms (start the station's own supply runs, wake the next sleeper, assign jobs) as Mat finds he wants them. Part 1 is built (v0.85).
 
 ### Done recently
+- [x] v0.92: businesses — the ship or the captain can back a crew member's business for a share (default 30%; they say if it's fair, grudging, or a no); ship-owned company businesses; the captain's own business; colony markets with a colony treasury, a business tax and weekly share to the Gale that we set until independence; stations get a council Business tax fee.
 - [x] v0.91.1: freight part 2 — send a gift or offer a trade from our colony to a fleet friend's colony; their captain accepting is the permission; a trade is paid from their colony's stores into ours.
 - [x] v0.91: freight part 1 — base a jump craft at a colony; colony spaceports build their own haulers; freight from a colony to the Gale, another colony, a station's stores or our bank there (now or on a schedule, keeping a month's supply); collect runs; raider risk shown on every flight (cargo value, distance, guns, escorts); escorts on supply runs; every attack on our flights or ship leaves a trail; settings switch.
 - [x] v0.90: six new mission types; requests from the comms team and lab; raider trails after colony raids, leading to raider bases.

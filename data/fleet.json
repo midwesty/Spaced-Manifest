@@ -153,9 +153,14 @@
         "hall": {
           "label": "Trading hall cut (% of each sale, to the station's stores)",
           "max": 25
+        },
+        "biz": {
+          "label": "Business tax (% of each sale at the station's businesses, to its treasury)",
+          "max": 40
         }
       }
-    }
+    },
+    "bizTaxDefault": 10
   },
   "jobs": {
     "max": 8,

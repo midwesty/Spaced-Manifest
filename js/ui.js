@@ -618,6 +618,28 @@ function wireRuns(m) {
   const nr = m.querySelector('#newrun'); if (nr) nr.onclick = () => { if (nr.getAttribute('aria-disabled')) return toast(SIM.canRun({})); openRunSheet({}); };
   m.querySelectorAll('[data-rtdrop]').forEach(b => b.onclick = () => { SIM.dropRoute(b.dataset.rtdrop); toast('Route stopped. A run already under way will finish.'); renderMain(); });
 }
+/* v0.92: deals. Who runs it, who pays the start-up, and the backer's share (with how the owner feels about it) */
+function bizDealFields(z, people, extra) {
+  const cap = S.captain && S.people[S.captain], self = z.who !== 'ship' && z.by === 'self', capOwn = cap && z.who === cap.id, f = !self && z.who !== 'ship' && !capOwn ? SIM.bizFair(z.who, z.share / 100) : null;
+  return `<div class="row" style="flex-wrap:wrap;gap:6px"><label class="field fsel"><span>Who runs it</span><select id="bzwho"><option value="ship"${z.who === 'ship' ? ' selected' : ''}>The ship (a company business)</option>${cap && extra.captain ? `<option value="${cap.id}"${z.who === cap.id ? ' selected' : ''}>You, the captain (${CR(SIM.wallet(cap))})</option>` : ''}${people.map(p => `<option value="${p.id}"${z.who === p.id ? ' selected' : ''}>${esc(nameFor(p))} (${CR(SIM.wallet(p))})</option>`).join('')}</select></label>
+     <label class="field fsel"><span>Kind</span><select id="bzkind">${extra.kinds.map(k => `<option value="${k.id}"${z.kind === k.id ? ' selected' : ''}>${esc(k.label)}</option>`).join('')}</select></label>${extra.where || ''}</div>
+    ${z.who === 'ship' ? `<p class="muted" style="font-size:.85rem;margin:4px 0">The treasury pays ${CR(extra.cost)} to start; everything it makes (after tax) goes to the treasury.</p>` : `<div class="row" style="flex-wrap:wrap;gap:6px"><label class="field fsel"><span>Who pays the ${CR(extra.cost)} start-up</span><select id="bzby">${capOwn ? '' : `<option value="self"${z.by === 'self' ? ' selected' : ''}>Their own savings</option><option value="ship"${z.by === 'ship' ? ' selected' : ''}>The ship’s treasury (for a share)</option>`}<option value="captain"${z.by === 'captain' || capOwn ? ' selected' : ''}>${capOwn ? 'Your own wallet' : 'Your own wallet (for a share)'}</option></select></label>
+      ${f ? `<label class="field" style="width:110px"><span>Our share %</span><input id="bzshare" type="number" min="0" max="95" step="5" value="${z.share}" inputmode="numeric"></label>` : ''}</div>
+      ${f ? `<p style="font-size:.88rem;margin:4px 0" class="${f.verdict === 'glad' ? 'ok' : f.verdict === 'grudging' ? 'warn' : 'bad'}" data-bzfair="${f.verdict}">${f.verdict === 'glad' ? '● ' : f.verdict === 'grudging' ? '◆ ' : '▲ '}${esc(f.text)}</p>` : ''}`}`;
+}
+function bizDealHTML(kinds, rooms, adults, price) {
+  const z = UI.bz = Object.assign({ who: adults[0] ? adults[0].id : 'ship', kind: kinds[0].id, room: rooms[0] ? rooms[0].uid : '', by: 'self', share: Math.round(D.economy.business.backing.defaultShare * 100) }, UI.bz || {});
+  if (z.room && !rooms.some(r => r.uid === +z.room)) z.room = rooms[0] ? rooms[0].uid : '';
+  const why = SIM.canDealBiz(z.who, z.kind, +z.room, { by: z.by, share: z.share / 100 });
+  return bizDealFields(z, adults, { captain: true, kinds, cost: Math.round(D.economy.business.startCost * price), where: `<label class="field fsel"><span>Where</span><select id="bzroom">${rooms.map(r => `<option value="${r.uid}"${+z.room === r.uid ? ' selected' : ''}>${esc(D.room[r.type].label)} (${SIM.bizSlots(r) - SIM.openBizIn(r).length} free)</option>`).join('')}</select></label>` })
+    + `${why ? `<p class="warn" style="font-size:.86rem;margin:4px 0" role="alert">${esc(why)}</p>` : ''}<button class="btn small primary" id="bzgo"${why ? ' aria-disabled="true"' : ''}>Open it</button>`;
+}
+function wireBizDeal(m, check, go, z0) {
+  const z = z0 || UI.bz; if (!z) return; const re = sel => { renderMain(); if (sel) focusSel(sel); };
+  const on = (id, f) => { const el = m.querySelector(id); if (el) el.onchange = e => { f(e.target.value); re(id); }; };
+  on('#bzwho', v => { z.who = v; if (S.captain && v === S.captain) z.by = 'captain'; else if (z.by === 'captain' && v !== S.captain) z.by = 'self'; }); on('#bzkind', v => { z.kind = v; }); on('#bzroom', v => { z.room = v; }); on('#bzby', v => { z.by = v; }); on('#bzshare', v => { z.share = Math.max(0, Math.min(95, Math.round(+v || 0))); });
+  const b = m.querySelector('#bzgo'); if (b) b.onclick = () => { const w = check(); if (w) return toast(w); const e = go(); if (e) return toast(e); AUDIO.play('confirm'); if (z0) z0.done = true; else UI.bz = null; renderMain(); };
+}
 function threatLine(t) {   // v0.91: how tempting a flight looks to raiders; shape + word + colour
   const sh = t.level === 'High' ? '▲' : t.level === 'Medium' ? '◆' : t.level === 'None' ? '○' : '●', cls = t.level === 'High' ? 'warn' : t.level === 'Medium' ? '' : 'muted';
   return `<p style="font-size:.88rem;margin:4px 0" class="${cls}" data-threat="${esc(t.level)}"><strong>${sh} Raider risk: ${esc(t.level)}</strong>${t.chance ? ' (about ' + Math.round(t.chance * 100) + '% a trip)' : ''}. ${esc((t.why || []).join(', '))}.</p>`;
@@ -888,21 +910,17 @@ function viewEconomy(m) {
      <span>In crew pockets</span><span>${CR(R.inCirc)}${R.debtors ? ` · <span class="warn">${R.debtors} in debt (${CR(R.debt)})</span>` : ''}</span>
      <span>Prices</span><span><strong class="${R.price > 1.15 ? 'bad' : R.price > 1.02 ? 'warn' : 'ok'}">×${R.price.toFixed(2)}</strong> ${pArrow} ${spark(H.map(h => h.price), 90, 24, 'Price level over the last ' + H.length + ' days')}</span>
      <span>Yesterday</span><span>paid ${CR(R.paid)} in wages · took in ${CR(R.taxed)} tax${H.length && H[H.length - 1].printed ? ` · <span class="warn">printed ${CR(H[H.length - 1].printed)}</span>` : ''}</span>
-     <span>Wages</span><span>${esc(law('wages'))}</span><span>Business tax</span><span>${esc(law('tax'))}</span></div>
+     <span>Wages</span><span>${esc(law('wages'))}</span><span>Business tax</span><span>${S.station ? Math.round(SIM.taxRate() * 100) + '% (set by the station council’s Business tax fee)' : esc(law('tax'))}</span></div>
     <p class="muted" style="font-size:.85rem;margin:6px 0 0">Everyone on their feet is paid each day. When the treasury runs dry the ship prints credits to make payroll, and prices climb. The Council sets the Wages and Business tax laws.</p>
     <button class="btn small" id="ecouncil">Wages and tax in the Council…</button></section>
    ${exchangeHTML()}
    ${spendHTML()}
    <section class="card"><h3 style="margin:0 0 4px">Crew businesses (${open.length})</h3>
-    ${open.length ? `<ul class="plain">${open.map(b => { const k = SIM.bizKind(b.kind), r = S.rooms.find(q => q.uid === b.room); return `<li style="display:block;margin:6px 0"><strong>${esc(b.name)}</strong> <span class="muted" style="font-size:.85rem">${esc(k.label)} · ${r ? esc(D.room[r.type].label) : '?'} · ${b.ship ? 'run by the ship' : 'owner ' + pname(b.owner)}</span><br>
-      <span style="font-size:.88rem">${b.today} customer${b.today === 1 ? '' : 's'} yesterday · cash ${CR(b.cash)} · ${b.life} sales in ${b.days} days${b.fail ? ` · <span class="bad">losing money (${b.fail} day${b.fail > 1 ? 's' : ''})</span>` : ''}${b.helpers.length ? ' · helpers: ' + b.helpers.map(pname).join(', ') : ''}</span> ${spark(b.hist || [], 70, 20, b.name + ' takings per day')}
+    ${open.length ? `<ul class="plain">${open.map(b => { const k = SIM.bizKind(b.kind), r = S.rooms.find(q => q.uid === b.room); return `<li style="display:block;margin:6px 0"><strong>${esc(b.name)}</strong> <span class="muted" style="font-size:.85rem">${esc(k.label)} · ${r ? esc(D.room[r.type].label) : '?'} · ${b.company ? 'the ship’s own' : b.ship ? 'run by the ship' : 'owner ' + pname(b.owner)}</span><br>
+      <span style="font-size:.88rem">${b.today} customer${b.today === 1 ? '' : 's'} yesterday · cash ${CR(b.cash)} · ${b.life} sales in ${b.days} days${b.fail ? ` · <span class="bad">losing money (${b.fail} day${b.fail > 1 ? 's' : ''})</span>` : ''}${b.helpers.length ? ' · helpers: ' + b.helpers.map(pname).join(', ') : ''}${b.backer ? ' · backed by ' + (b.backer === 'ship' ? 'the ship' : 'you') + ' for ' + Math.round(b.share * 100) + '%' + (b.paidBack ? ' (' + CR(b.paidBack) + ' back so far)' : '') : ''}</span> ${spark(b.hist || [], 70, 20, b.name + ' takings per day')}
       <span class="row" style="gap:4px;margin-top:2px">${b.ship ? '' : `<button class="btn small" data-btake="${b.id}">Take it over for the ship</button>`}<button class="btn small danger" data-bshut="${b.id}">Close it</button></span></li>`; }).join('')}</ul>` : '<p class="muted" style="margin:0">None yet. Ambitious crew with savings open them in rooms like the commons, swap meet, galley, quartermaster or their own quarters.</p>'}
     ${closed.length ? `<details><summary>Closed (${R.biz.filter(b => !b.open).length})</summary><ul class="plain">${closed.map(b => `<li><span>${esc(b.name)} <span class="muted">· ${b.days} days, ${b.life} sales</span></span></li>`).join('')}</ul></details>` : ''}
-    <details><summary>Back someone’s business</summary><p class="muted" style="font-size:.85rem">They pay ${CR(E.business.startCost * R.price)} from their own savings to start.</p>
-     <div class="row" style="flex-wrap:wrap;gap:6px"><label class="field fsel"><span>Who</span><select id="bzwho">${adults.map(p => `<option value="${p.id}">${esc(nameFor(p))} (${CR(SIM.wallet(p))})</option>`).join('')}</select></label>
-      <label class="field fsel"><span>Kind</span><select id="bzkind">${kinds.map(k => `<option value="${k.id}">${esc(k.label)}</option>`).join('')}</select></label>
-      <label class="field fsel"><span>Where</span><select id="bzroom">${rooms.map(r => `<option value="${r.uid}">${esc(D.room[r.type].label)} (${SIM.bizSlots(r) - SIM.openBizIn(r).length} free)</option>`).join('')}</select></label>
-      <button class="btn small primary" id="bzgo">Open it</button></div></details></section>
+    <details${UI.bz ? ' open' : ''}><summary>Start or back a business</summary>${bizDealHTML(kinds, rooms, adults, R.price)}</details></section>
    <section class="card"><h3 style="margin:0 0 4px">Who has what</h3><div class="row" style="align-items:flex-start;gap:16px;flex-wrap:wrap">
     <div><strong style="font-size:.88rem">Most saved</strong><ol style="margin:4px 0;padding-left:20px;font-size:.88rem">${R.richest.map(id => `<li>${pname(id)} ${CR(S.people[id].cr)}</li>`).join('')}</ol></div>
     <div><strong style="font-size:.88rem">Least</strong><ol style="margin:4px 0;padding-left:20px;font-size:.88rem">${R.poorest.map(id => `<li>${pname(id)} <span class="${S.people[id].cr < 0 ? 'bad' : ''}">${CR(S.people[id].cr)}</span></li>`).join('')}</ol></div></div></section>`;
@@ -911,7 +929,7 @@ function viewEconomy(m) {
   m.querySelector('#ecouncil').onclick = () => { UI.crewSeg = 'council'; renderMain(); focusSel('[data-csub="council"]'); };
   m.querySelectorAll('[data-btake]').forEach(b => b.onclick = () => { const e = SIM.closeBiz(+b.dataset.btake, 'nationalize'); if (e) return toast(e); AUDIO.play('click'); renderMain(); });
   m.querySelectorAll('[data-bshut]').forEach(b => b.onclick = () => { const e = SIM.closeBiz(+b.dataset.bshut, 'order'); if (e) return toast(e); AUDIO.play('click'); renderMain(); });
-  const go = m.querySelector('#bzgo'); if (go) go.onclick = () => { const w = m.querySelector('#bzwho'), k = m.querySelector('#bzkind'), r = m.querySelector('#bzroom'); if (!w.value || !r || !r.value) return toast('Pick someone and a room.'); const e = SIM.openBiz(w.value, k.value, +r.value); if (e) return toast(e); AUDIO.play('confirm'); renderMain(); };
+  wireBizDeal(m, () => { const z = UI.bz; return SIM.canDealBiz(z.who, z.kind, +z.room, { by: z.by, share: z.share / 100 }); }, () => { const z = UI.bz; return SIM.dealBiz(z.who, z.kind, +z.room, { by: z.by, share: z.share / 100 }); });
 }
 function viewCrewTab(m) {
   const seg = UI.crewSeg || 'people';
@@ -1567,6 +1585,27 @@ function openFreightSheet(colId, craftId) {
   };
   draw();
 }
+/* v0.92: the colony market: colonists' businesses, the colony treasury, and the tax and share we set */
+function colBizHTML(c) {
+  const B = D.economy && D.economy.business && D.economy.business.colony; if (!B || !S.econ) return '';
+  const mk = c.buildings.some(b => b.built && b.type === B.needs), open = (c.biz || []).filter(b => b.open), R = SIM.econReport();
+  const adults = SIM.colonistsOf(c).filter(p => p.state === 'colony' && SIM.ageOf(p) >= 18 && !open.some(b => b.owner === p.id));
+  const z = UI.cbz && UI.cbz.col === c.id && !UI.cbz.done ? UI.cbz : (UI.cbz = { col: c.id, who: adults[0] ? adults[0].id : 'ship', kind: D.economy.business.kinds[0].id, by: 'ship', share: Math.round(D.economy.business.backing.defaultShare * 100) });
+  const why = mk ? SIM.canColBiz(c.id, z.who, z.kind, { by: z.by, share: z.share / 100 }) : '';
+  return `<section class="card" id="colbiz"><h3 style="margin:0 0 4px">🏪 Market and taxes</h3>
+    <div class="kv"><span>Colony treasury</span><span><strong>${CR(c.treasury || 0)}</strong>${c.taxed ? ' · ' + CR(c.taxed) + ' tax yesterday' : ''}</span><span>Sent to the Gale</span><span>${CR(c.remitted || 0)} so far</span></div>
+    ${c.indep ? '<p class="muted" style="font-size:.86rem;margin:4px 0">Independent: they set their own taxes now. Shares in businesses we backed still come to us.</p>' : `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:flex-end;margin-top:4px"><label class="field" style="width:120px"><span>Business tax %</span><input id="cbtax" type="number" min="0" max="${Math.round(B.taxMax * 100)}" step="1" value="${Math.round(SIM.colTax(c) * 100)}" inputmode="numeric"></label><label class="field" style="width:150px"><span>Weekly share to the Gale %</span><input id="cbremit" type="number" min="0" max="${Math.round(B.remitMax * 100)}" step="5" value="${Math.round(SIM.colRemit(c) * 100)}" inputmode="numeric"></label><button class="btn small" id="cbset">Set</button></div>
+     <p class="muted" style="font-size:.82rem;margin:2px 0">Above ${Math.round(B.taxDefault * 100)}% tax or a ${Math.round(B.remitDefault * 100)}% share, colonists slowly grow less loyal.</p>`}
+    ${open.length ? `<ul class="plain">${open.map(b => { const k = SIM.bizKind(b.kind), p = S.people[b.owner]; return `<li style="display:block;margin:4px 0"><strong>${esc(b.name)}</strong> <span class="muted" style="font-size:.85rem">${esc(k.label)} · ${b.company ? 'the Gale’s own' : 'run by ' + esc(p ? nameFor(p) : '?')}${b.backer ? ' · backed by ' + (b.backer === 'ship' ? 'the ship' : 'you') + ' for ' + Math.round(b.share * 100) + '%' : ''} · ${CR(b.today || 0)} yesterday</span> <button class="btn small danger" data-cbshut="${esc(b.id)}">Close</button></li>`; }).join('')}</ul>` : ''}
+    ${mk ? `<details${UI.cbz && UI.cbz.col === c.id && UI.cbz.touched ? ' open' : ''}><summary>Start or back a business here</summary>${bizDealFields(z, adults, { captain: false, kinds: D.economy.business.kinds, cost: Math.round(B.startCost * R.price) })}${why ? `<p class="warn" style="font-size:.86rem;margin:4px 0" role="alert">${esc(why)}</p>` : ''}<button class="btn small primary" id="bzgo"${why ? ' aria-disabled="true"' : ''}>Open it</button></details>` : `<p class="muted" style="font-size:.86rem;margin:4px 0">Build a market and colonists can open businesses here.</p>`}
+  </section>`;
+}
+function wireColBiz(m, c) {
+  const st = m.querySelector('#cbset'); if (st) st.onclick = () => { const e = SIM.setColonyTax(c.id, (+m.querySelector('#cbtax').value || 0) / 100, (+m.querySelector('#cbremit').value || 0) / 100); if (e) return toast(e); AUDIO.play('confirm'); toast('Colony taxes set.'); renderMain(); };
+  m.querySelectorAll('[data-cbshut]').forEach(b => b.onclick = () => { const e = SIM.closeColBiz(c.id, b.dataset.cbshut); if (e) return toast(e); renderMain(); });
+  const z = UI.cbz; if (!z || z.col !== c.id) return; m.querySelectorAll('#colbiz select, #colbiz input').forEach(el => el.addEventListener('change', () => { z.touched = true; }));
+  wireBizDeal(m, () => SIM.canColBiz(c.id, z.who, z.kind, { by: z.by, share: z.share / 100 }), () => SIM.openColBiz(c.id, z.who, z.kind, { by: z.by, share: z.share / 100 }), z);
+}
 function viewColony(m, c) {
   const pl = SIM.planetById(c.planet), st = SIM.colonyStats(c), ps = SIM.colonistsOf(c), here = SIM.colonyHere(c), net = SIM.colonyNet(c), slots = SIM.colonySlots(c), mode = CB().mode;
   const B = D.colonies.buildings.filter(b => !b.founding);
@@ -1583,6 +1622,7 @@ function viewColony(m, c) {
     ${ps.map(p => `<div class="row" style="gap:6px;align-items:center;margin:3px 0;flex-wrap:wrap"><button class="linkish" data-person="${p.id}" style="flex:1;min-width:140px;text-align:left">${esc(nameFor(p))}</button><span class="muted" style="font-size:.82rem">${p.state === 'colony_reviving' ? 'waking up' : (p.groggyUntil > S.t ? 'groggy from cryo · ' : '') + 'health ' + Math.round(p.health) + ' · morale ' + Math.round(p.morale)}</span>${p.state === 'colony' ? `<select data-cjob="${p.id}" aria-label="Job for ${esc(nameFor(p))}">${D.colonies.jobs.map(j => `<option value="${j.id}"${p.cjob === j.id ? ' selected' : ''}>${j.icon} ${esc(j.label)}</option>`).join('')}</select>${here ? `<button class="btn small" data-cup="${p.id}">Up to the Gale</button>` : ''}` : ''}</div>`).join('')}</section>
    ${colAnimalsHTML(c, here)}
    ${colFreightHTML(c)}
+   ${colBizHTML(c)}
    ${here ? `<section class="card"><h3 style="margin:0 0 4px">The Gale is overhead</h3><div class="row" style="gap:6px;flex-wrap:wrap"><select id="ctk">${CRES.map(k => `<option value="${k}">${k}</option>`).join('')}</select><input type="number" id="ctn" min="1" value="20" style="width:80px" aria-label="Amount"><button class="btn small" id="cdown">Send down</button><button class="btn small" id="cup">Bring up</button></div>
      ${SIM.working().filter(p => !p.isCaptain).length ? `<div class="row" style="gap:6px;margin-top:6px"><select id="cmv">${SIM.working().filter(p => !p.isCaptain).map(p => `<option value="${p.id}">${esc(nameFor(p))}</option>`).join('')}</select><button class="btn small" id="cmvgo">Send down to live here</button></div>` : ''}</section>` : '<p class="muted" style="font-size:.85rem">When the Gale is in this system you can send supplies and people down, or bring them up.</p>'}
    <section class="card"><h3 style="margin:0 0 4px">Colony log</h3><ul class="plain" style="font-size:.88rem">${c.log.slice(-12).reverse().map(l => `<li style="display:block"><span class="muted">Day ${Math.floor(l.t / SIM.DAY) + 1}</span> ${linkNames(esc(l.text))}</li>`).join('')}</ul></section>`;
@@ -1592,6 +1632,7 @@ function viewColony(m, c) {
   wireColony3(m, c, re);
   wireColAnimals(m, c);
   wireColFreight(m, c);
+  wireColBiz(m, c);
   wireColonyBuilder(m, c);
   $('#colback').onclick = () => { UI.colony = null; re(); };
   m.querySelectorAll('[data-cjob]').forEach(sl => sl.onchange = () => { SIM.setColonyJob(sl.dataset.cjob, sl.value); toast('Job set.'); });

@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.91.1';
+const VERSION = '0.92.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -1953,7 +1953,7 @@ function wallet(p) { if (p.cr == null) { const E = D.eco; p.cr = E ? E.start.wal
 function moneySense(p) { return Math.round((100 - tr(p, 'impulse')) * 0.6 + (100 - tr(p, 'vice')) * 0.25 + tr(p, 'drive') * 0.15); }
 function moneyHabit(p) { const m = moneySense(p); return m > 70 ? 'Careful with credits' : m > 55 ? 'Sensible with credits' : m > 40 ? 'Spends a bit freely' : m > 28 ? 'Lives day to day' : 'Credits burn a hole in their pocket'; }
 function wagePolicy() { const f = councilFx().find(x => x.wagePolicy); return f ? f.wagePolicy : 'equal'; }
-function taxRate() { const f = councilFx().find(x => x.taxRate != null); return f ? f.taxRate : 0.1; }
+function taxRate() { if (S.station && STN()) { const v = stc().fees.biz; return (v != null ? v : (STN().bizTaxDefault != null ? STN().bizTaxDefault : 10)) / 100; } const f = councilFx().find(x => x.taxRate != null); return f ? f.taxRate : 0.1; }
 function isHead(p) { return !!(p.lead || councilSeatOf(p.id) || p.isCaptain || (S.council && Object.values(S.council.seats || {}).includes(p.id))); }
 function wageOf(p) {
   const E = ECO(); if (!E || !['active'].includes(p.state) || inBrig(p) || (FM() && ageOf(p) < 16)) return 0; const W = E.wages, pol = wagePolicy();
@@ -1977,6 +1977,41 @@ function canOpenBiz(pid, kindId, roomUid) {
   const cost = Math.round(E.business.startCost * econ().price); if (wallet(p) < cost) return 'They need ' + credFmt(cost) + ' to start (they have ' + credFmt(wallet(p)) + ').';
   return '';
 }
+/* v0.92: deals. Who pays the start-up: the owner ('self'), the ship's treasury ('ship') or the captain's own wallet ('captain').
+   A backer takes a share of what the owner draws. Company businesses (pid 'ship') belong to the ship outright. */
+const BK = () => ECO() && ECO().business.backing;
+function bizFair(pid, share) {   // how a crew member takes an offer: 'glad', 'grudging' or 'no'
+  const B = BK(), p = P(pid); if (!B || !p) return { fair: 0.3, verdict: 'glad', text: '' }; share = Math.max(0, Math.min(0.95, +share || 0));
+  const fair = Math.round((B.fairBase + (wallet(p) < B.poorUnder * econ().price ? B.poorBonus : 0) - (tr(p, 'ambition') - 50) / 50 * B.ambitionCut) * 100) / 100;
+  const verdict = share <= fair ? 'glad' : share <= fair + B.refuseOver ? 'grudging' : 'no';
+  return { fair, verdict, text: verdict === 'glad' ? fullName(p) + ' thinks that’s fair.' : verdict === 'grudging' ? fullName(p) + ' would take it, but resent it (fair to them is about ' + Math.round(fair * 100) + '%).' : fullName(p) + ' would turn it down (fair to them is about ' + Math.round(fair * 100) + '%).' };
+}
+function dealPayer(by) { if (by === 'ship') return { have: econ().treasury, label: 'the treasury', pay: n => { econ().treasury -= n; } }; if (by === 'captain') { const c = S.captain && P(S.captain); return c ? { have: wallet(c), label: 'your own wallet', pay: n => { c.cr -= n; } } : null; } return null; }
+function canDealBiz(pid, kindId, roomUid, deal) {
+  const E = ECO(); if (!E) return 'The economy is switched off.'; deal = deal || {}; const cost = Math.round(E.business.startCost * econ().price);
+  if (pid === 'ship') { const k = bizKind(kindId), r = S.rooms.find(q => q.uid === roomUid); if (!k) return 'Pick a kind of business.'; if (!r || !r.built) return 'Pick a room.'; if (!k.rooms.includes(r.type)) return k.label + ' can’t go in a ' + D.room[r.type].label.toLowerCase() + '.'; if (openBizIn(r).length >= bizSlots(r)) return 'No free stall space in that room.'; if (econ().treasury < cost) return 'The treasury needs ' + credFmt(cost) + '.'; return ''; }
+  if (!deal.by || deal.by === 'self') return canOpenBiz(pid, kindId, roomUid);
+  const py = dealPayer(deal.by); if (!py) return 'Nobody to pay for it.'; if (py.have < cost) return 'It costs ' + credFmt(cost) + ' to start; ' + py.label + ' has ' + credFmt(py.have) + '.';
+  const p = P(pid); if (p && p.isCaptain && deal.by === 'captain') { const w0 = p.cr; p.cr = Math.max(p.cr, cost); const w = canOpenBiz(pid, kindId, roomUid); p.cr = w0; return w; }
+  const w0 = p ? p.cr : 0; if (p) p.cr = Math.max(p.cr || 0, cost); const why = canOpenBiz(pid, kindId, roomUid); if (p) p.cr = w0; if (why) return why;
+  if (bizFair(pid, deal.share).verdict === 'no') return bizFair(pid, deal.share).text; return '';
+}
+function dealBiz(pid, kindId, roomUid, deal) {
+  const why = canDealBiz(pid, kindId, roomUid, deal); if (why) return why; deal = deal || {}; const E = ECO(), G = econ(), k = bizKind(kindId), r = S.rooms.find(q => q.uid === roomUid), cost = Math.round(E.business.startCost * G.price);
+  if (pid === 'ship') { G.treasury -= cost; const nm = k.names[hstr('ship' + k.id + G.nextBiz) % k.names.length].replace('{last}', bareShip(S.shipName)).replace('{first}', bareShip(S.shipName));
+    G.biz.push({ id: G.nextBiz++, kind: k.id, name: nm, owner: 'ship', ship: true, company: true, room: r.uid, cash: 0, open: true, since: Math.floor(S.t / DAY), luck: 0.85 + rand() * 0.3, fail: 0, today: 0, life: 0, lifeRev: 0, helpers: [], best: 0, days: 0 });
+    log('The ship opened ' + nm + ' in the ' + D.room[r.type].label.toLowerCase() + '. Its takings go to the treasury.', 'good'); return ''; }
+  if (!deal.by || deal.by === 'self') return openBiz(pid, kindId, roomUid);
+  const p = P(pid), py = dealPayer(deal.by), share = p.isCaptain && deal.by === 'captain' ? 0 : Math.max(0, Math.min(0.95, +deal.share || 0)), fair = bizFair(pid, share);
+  py.pay(cost); p.cr = wallet(p) + cost; const e = openBiz(pid, kindId, roomUid); if (e) { p.cr -= cost; py.pay(-cost); return e; }
+  const b = G.biz[G.biz.length - 1]; if (share > 0) { b.backer = deal.by; b.share = share; }
+  if (share > 0) { const B = BK(); if (fair.verdict === 'grudging') moodlet(p, 'An unfair business deal', B.unfairMood, B.unfairDays); else moodlet(p, 'Backed by ' + (deal.by === 'ship' ? 'the ship' : 'the captain'), B.happyMood, 5);
+    log((deal.by === 'ship' ? 'The ship' : 'The captain') + ' backed ' + b.name + ' for ' + Math.round(share * 100) + '% of what ' + fullName(p) + ' takes home.' + (fair.verdict === 'grudging' ? ' ' + p.name.first + ' isn’t happy about the terms.' : ''), fair.verdict === 'grudging' ? 'alert' : 'info'); }
+  return '';
+}
+function backerCut(b, d) {   // a backer's share of an owner's draw
+  if (!b.backer || !b.share || d <= 0) return d; const cut = Math.round(d * b.share); if (b.backer === 'ship') econ().treasury += cut; else if (b.backer === 'captain') { const c = S.captain && P(S.captain); if (c) c.cr = wallet(c) + cut; } b.paidBack = (b.paidBack || 0) + cut; return d - cut;
+}
 function openBiz(pid, kindId, roomUid, quiet) {
   const why = canOpenBiz(pid, kindId, roomUid); if (why) return why; const E = ECO(), G = econ(), p = P(pid), k = bizKind(kindId), r = S.rooms.find(q => q.uid === roomUid);
   const cost = Math.round(E.business.startCost * G.price); p.cr -= cost;
@@ -1987,7 +2022,7 @@ function openBiz(pid, kindId, roomUid, quiet) {
 function closeBiz(id, how) {
   const E = ECO(), G = econ(), b = G.biz.find(x => x.id === id); if (!b || !b.open) return 'Not open.'; const p = P(b.owner), L = E.business.lines;
   if (how === 'nationalize') { b.owner = 'ship'; b.ship = true; if (p) { moodlet(p, 'The ship took my business', -12, 10); plog(p, 'Lost ' + b.name + ' to the ship.'); } S.trust = clamp(S.trust - 1, 0, 100); log(L.nationalize.replace('{biz}', b.name).replace('{name}', p ? fullName(p) : 'The owner'), 'alert'); return ''; }
-  b.open = false; b.closed = Math.floor(S.t / DAY); if (p && b.cash > 0) p.cr += b.cash; b.cash = 0;
+  b.open = false; b.closed = Math.floor(S.t / DAY); if (p && b.cash > 0) p.cr += backerCut(b, b.cash); b.cash = 0;
   if (how === 'order') { if (p) moodlet(p, 'The captain closed my business', -8, 7); log(L.shut.replace('{biz}', b.name), 'alert'); }
   else { if (p) { moodlet(p, 'My business failed', -10, 7); plog(p, b.name + ' closed.'); } log(L.close.replace('{biz}', b.name).replace('{name}', p ? fullName(p) : 'The owner').replace('{days}', b.days), 'bad'); }
   return '';
@@ -2009,7 +2044,7 @@ function econDay() {
       if (room < floor) continue;
       const shops = open.filter(b => bizKind(b.kind).cat === C.id);   // no crew business for it? the ship's stores sell it, and the credits go back to the treasury
       p.cr -= price;
-      if (shops.length) { const w = shops.map(b => (0.5 + bizSkill(P(b.owner) || p, bizKind(b.kind)) / 100) * b.luck * (p.rel && p.rel[b.owner] && p.rel[b.owner].a > 20 ? 1.4 : 1)); let u = rand() * w.reduce((a, x) => a + x, 0), pick = shops[0]; for (let j = 0; j < shops.length; j++) { u -= w[j]; if (u <= 0) { pick = shops[j]; break; } }
+      if (shops.length) { const w = shops.map(b => (0.5 + bizSkill(P(b.mgr) || P(b.owner) || p, bizKind(b.kind)) / 100) * b.luck * (p.rel && p.rel[b.owner] && p.rel[b.owner].a > 20 ? 1.4 : 1)); let u = rand() * w.reduce((a, x) => a + x, 0), pick = shops[0]; for (let j = 0; j < shops.length; j++) { u -= w[j]; if (u <= 0) { pick = shops[j]; break; } }
         pick.today++; pick.rev += price; const tx = Math.round(price * taxRate()); pick.cash += price - tx; G.treasury += tx; taxed += tx; const k = bizKind(pick.kind); supply(k, 1); pick.cash -= k.supplyCost; G.treasury += k.supplyCost; }
       else if (C.gift) { const fr = Object.entries(p.rel || {}).filter(([id, r]) => P(id) && P(id).state === 'active' && r.a > 30).sort((a, b) => b[1].a - a[1].a)[0]; if (!fr) { p.cr += price; continue; } const q = P(fr[0]); G.treasury += price; relOf(q, p).a = Math.min(100, relOf(q, p).a + 3); relOf(p, q).a = Math.min(100, relOf(p, q).a + 1); moodlet(q, 'Got a gift from ' + p.name.first, 3, 2, p.id); }
       else G.treasury += price;
@@ -2024,7 +2059,7 @@ function econDay() {
     b.helpers = b.helpers.filter(id => P(id) && P(id).state === 'active'); for (const id of b.helpers) { b.cash -= B.helperWage; P(id).cr = wallet(P(id)) + B.helperWage; }
     if (b.ship) { if (b.cash > 0) { G.treasury += b.cash; b.cash = 0; } continue; }
     if (!own || own.state === 'dead' || own.state === 'departed') { closeBiz(b.id, 'fail'); continue; }
-    if (b.cash > B.drawAbove) { const d = Math.round((b.cash - B.drawAbove) * B.drawShare); b.cash -= d; own.cr = wallet(own) + d; }
+    if (b.cash > B.drawAbove) { const d = Math.round((b.cash - B.drawAbove) * B.drawShare); b.cash -= d; own.cr = wallet(own) + backerCut(b, d); }
     b.fail = b.cash < 0 ? b.fail + 1 : 0; if (b.fail >= B.failDays) { closeBiz(b.id, 'fail'); continue; }
     if (b.today >= B.helperAt && b.helpers.length < 2) { const h = aw.filter(q => q.id !== b.owner && wallet(q) < 60 && !G.biz.some(z => z.open && z.helpers.includes(q.id)) && !(FM() && ageOf(q) < 16)).sort((x, y) => wallet(x) - wallet(y))[0];
       if (h) { b.helpers.push(h.id); log(B.lines.hire.replace('{biz}', b.name).replace('{name}', fullName(h)), 'info'); } }
@@ -3764,7 +3799,7 @@ function colonyPart3(c, st) {
     else if (key in K.seats && pop < X.seat.at - 3) { delete K.seats[key]; clog(c, 'We lost our council seat: too few of us now.'); } }
   colonyRaidDay(c, st, day);
   colonyIndepDay(c, day);
-  colonyMoneyDay(c, st, day, pop);
+  colonyMoneyDay(c, st, day, pop); colBizDay(c, day, pop);
 }
 function colonyRaidDay(c, st, day) {
   const R = C3().raids, L = R.lines; if (day - c.founded < R.startAfter) return;
@@ -3858,6 +3893,45 @@ function retake(cid, crew) {
   for (const id of crew) if (rand() < 0.35) P(id).health = Math.max(5, P(id).health - ri(15, 45));
   if (rand() < odds) { delete c.indep; c.loyalty = 10; c.lowDays = 0; c.mode = 'build'; treat(c, 'retaken'); log(L.retaken.replace('{col}', c.name), 'alert'); clog(c, 'The Gale took us back by force.'); return ''; }
   log(L.retakeFail.replace('{col}', c.name), 'bad'); if (c.indep) c.indep.regard = clamp(c.indep.regard - 20, 0, 100); return 'failed';
+}
+/* v0.92: colony businesses. Colonists run shops in a colony with a market; sales are taxed into the colony's treasury at a rate
+   we set until independence; each week a share of that treasury comes back to the Gale. Backed shops pay their backer a share. */
+const CBZ = () => ECO() && ECO().business.colony;
+function colTax(c) { const B = CBZ(); return c.tax != null ? c.tax : B ? B.taxDefault : 0.1; }
+function colRemit(c) { const B = CBZ(); return c.indep ? 0 : c.remit != null ? c.remit : B ? B.remitDefault : 0.25; }
+function setColonyTax(colId, tax, remit) { const c = colonyById(colId), B = CBZ(); if (!c || !B) return 'No colony.'; if (c.indep) return c.name + ' is independent: it sets its own taxes now.';
+  if (tax != null) c.tax = Math.max(0, Math.min(B.taxMax, Math.round(+tax * 100) / 100)); if (remit != null) c.remit = Math.max(0, Math.min(B.remitMax, Math.round(+remit * 100) / 100));
+  clog(c, 'Business tax set to ' + Math.round(colTax(c) * 100) + '%; ' + Math.round(colRemit(c) * 100) + '% of the colony treasury goes to the Gale each week.'); return ''; }
+function canColBiz(colId, pid, kindId, deal) {
+  const B = CBZ(), E = ECO(), c = colonyById(colId), k = bizKind(kindId); deal = deal || {}; if (!B || !E) return 'The economy is switched off.'; if (!c) return 'No colony.';
+  if (!c.buildings.some(b => b.built && b.type === B.needs)) return c.name + ' needs a market first.'; if (!k) return 'Pick a kind of business.';
+  c.biz = c.biz || []; if (c.biz.filter(b => b.open).length >= B.maxPerColony) return 'The market is full (' + B.maxPerColony + ' businesses).';
+  const cost = Math.round(B.startCost * econ().price);
+  if (pid === 'ship') { if (c.indep) return c.name + ' is independent.'; return econ().treasury < cost ? 'The treasury needs ' + credFmt(cost) + '.' : ''; }
+  const p = P(pid); if (!p || p.colony !== c.id || p.state !== 'colony') return 'Pick someone who lives there.'; if (FM() && ageOf(p) < 18) return 'Only adults run businesses.';
+  if (c.biz.some(b => b.open && b.owner === pid)) return 'They already run a business.';
+  if (!deal.by || deal.by === 'self') return wallet(p) < cost ? 'They need ' + credFmt(cost) + ' to start (they have ' + credFmt(wallet(p)) + ').' : '';
+  const py = dealPayer(deal.by); if (!py) return 'Nobody to pay for it.'; if (py.have < cost) return 'It costs ' + credFmt(cost) + '; ' + py.label + ' has ' + credFmt(py.have) + '.';
+  const f = bizFair(pid, deal.share); return f.verdict === 'no' ? f.text : '';
+}
+function openColBiz(colId, pid, kindId, deal) {
+  const why = canColBiz(colId, pid, kindId, deal); if (why) return why; deal = deal || {}; const B = CBZ(), c = colonyById(colId), k = bizKind(kindId), cost = Math.round(B.startCost * econ().price);
+  c.bizN = (c.bizN || 0) + 1; const b = { id: c.id + 'b' + c.bizN, kind: k.id, owner: pid, open: true, since: Math.floor(S.t / DAY), luck: 0.85 + rand() * 0.3, today: 0, life: 0, days: 0, hist: [] };
+  if (pid === 'ship') { econ().treasury -= cost; b.company = true; b.name = k.names[hstr(c.id + k.id) % k.names.length].replace('{last}', c.name.split(' ')[0]).replace('{first}', c.name.split(' ')[0]); }
+  else { const p = P(pid); b.name = bizName(k, p); if (!deal.by || deal.by === 'self') p.cr -= cost; else { dealPayer(deal.by).pay(cost); const share = Math.max(0, Math.min(0.95, +deal.share || 0)); if (share > 0) { b.backer = deal.by; b.share = share; const f = bizFair(pid, share), K = BK(); if (f.verdict === 'grudging') moodlet(p, 'An unfair business deal', K.unfairMood, K.unfairDays); else moodlet(p, 'Backed by ' + (deal.by === 'ship' ? 'the ship' : 'the captain'), K.happyMood, 5); } } moodlet(p, 'Opened a business', 8, 3); }
+  c.biz.push(b); clog(c, b.name + ' opened at the market' + (b.company ? ', run for the Gale.' : '.')); log(b.name + ' opened at ' + c.name + '’s market.', 'good'); return '';
+}
+function closeColBiz(colId, bizId) { const c = colonyById(colId), b = c && (c.biz || []).find(x => x.id === bizId && x.open); if (!b) return 'Not open.'; b.open = false; b.closed = Math.floor(S.t / DAY); const p = P(b.owner); if (p) moodlet(p, 'My business was shut', -8, 7); clog(c, b.name + ' closed.'); return ''; }
+function colBizDay(c, day, pop) {
+  const B = CBZ(); if (!B || !(c.biz || []).length) return; const G = econ(), open = c.biz.filter(b => b.open); c.treasury = c.treasury || 0; let taxed = 0;
+  for (const b of open) { const k = bizKind(b.kind), p = P(b.owner); if (!b.company && (!p || p.state !== 'colony' || p.colony !== c.id)) { b.open = false; b.closed = day; clog(c, b.name + ' closed: its owner has gone.'); continue; }
+    const same = open.filter(x => bizKind(x.kind).cat === k.cat).length, rev = Math.round(pop * B.spendPerHead * G.price * (0.5 + (p ? bizSkill(p, k) : 40) / 100) * b.luck / same * (0.8 + rand() * 0.4));
+    const food = Math.min(c.res.food || 0, rev * B.supplyFood * ((k.supplies || {}).food ? 1 : 0)); c.res.food = (c.res.food || 0) - food;
+    const tax = Math.round(rev * colTax(c)), net = rev - tax; c.treasury += tax; taxed += tax; b.today = rev; b.life += rev; b.days++; b.hist = (b.hist || []).concat([rev]).slice(-30);
+    if (b.company) G.treasury += net; else { p.cr = wallet(p) + backerCut(b, net); } }
+  c.taxed = taxed; if (c.indep) return;
+  const L = (colTax(c) - B.taxDefault) * B.taxLoyalty + (colRemit(c) - B.remitDefault) * B.remitLoyalty; if (L > 0) c.loyalty = clamp(c.loyalty - L, 0, 100);
+  if (day % 7 === 0 && c.treasury > 0) { const n = Math.floor(c.treasury * colRemit(c)); if (n > 0) { c.treasury -= n; G.treasury += n; c.remitted = (c.remitted || 0) + n; clog(c, credFmt(n) + ' from the colony treasury went to the Gale.'); } }
 }
 /* colony money: settled colonies with a market start minting their own; until then Gale credits and barter */
 function colonyMoneyDay(c, st, day, pop) {
@@ -4641,7 +4715,7 @@ function hallBuy(id, key, who) { const L = S.hall || [], i = L.findIndex(x => x.
 function hallCancel(id, key) { const L = S.hall || [], i = L.findIndex(x => x.id === id && x.key === String(key)); if (i < 0) return 'Not your offer.'; const o = L.splice(i, 1)[0]; bankDeposit(o.key, o.who, o.give); return ''; }
 /* v0.76: the captains' council. Any fleet captain proposes and votes (from anywhere); a vote runs a day of real time;
    most votes cast wins, a tie fails. Advisory: whoever holds the helm carries a passed vote out, or acts without one. */
-function stc() { S.stc = S.stc || { props: [], fees: { dock: 0, hall: 0 }, banned: [] }; S.stc.fees = S.stc.fees || { dock: 0, hall: 0 }; S.stc.banned = S.stc.banned || []; return S.stc; }
+function stc() { S.stc = S.stc || { props: [], fees: { dock: 0, hall: 0, biz: (STN() && STN().bizTaxDefault != null ? STN().bizTaxDefault : 10) }, banned: [] }; S.stc.fees = S.stc.fees || { dock: 0, hall: 0 }; S.stc.banned = S.stc.banned || []; return S.stc; }
 function stcText(p) { const d = p.data || {};
   if (p.kind === 'law') { const L = lawDef(d.law), o = L && lawOpt(d.law, d.opt); return L && o ? L.label + ': ' + o.label.toLowerCase() : 'a law'; }
   if (p.kind === 'fee') { const F = (STN() || {}).council || { fees: {} }, f = F.fees[d.fee] || { label: d.fee }; return f.label + ' → ' + d.value; }
@@ -4761,7 +4835,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, jobsOf, jobAllowLeft, jobText, jobPost, jobCancel, jobsInfo, jobTakeIn, jobDoneIn, jobCanHandIn, jobHandOut, jobTakenMark, jobNote, putGift, colonyForMail, friendColonies, flightAttackForTest: o => flightAttack(o), craftOut, craftWhere, threatInfo, lureOf, colSpare, colKeep, basedAt, canBaseCraft, baseCraft, recallCraft, canColonyCraft, colonyCraft, freightPlan, canFreight, sendFreight, addFreightRoute, dropFreightRoute, destName, attackTrail, addContract, raidTrail, relayPoints, relayHop, canBuildRelay, buildRelay, newsMood, evRegion, pickKindForTest: () => pickKind(), gunneryInfo: () => gunnery(), adminFinishAll, adminEvent, chartedBy, lostTo, bringBack, rollCrew, lookFill, lookText, nameSwapOnce, knownNames, rollable, fleetOn, fleetState, fleetGroup, fleetCanSend, sendMax, sendAwake, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, shipSnapshot, snapKey, fleetEvFollow, fleetEventIn, fleetEvOut, fleetHzLog, fleetDockInfo, fleetCanDock, fleetDock, dockShared, dockMood, fleetShoreLeave, canDockHere, fleetTradeCheck, fleetTradePaid, giftStore, makeStation, stationNote, stationDonate, stationInfo, stationTake, stationGiveBack, fleetHoldStation, bankOf, bankDeposit, bankWithdraw, scheduleDrop, sysOf, stationSysGid, hallList, hallPost, hallBuy, hallCancel, stc, stcText, stcPropose, stcVote, stcTally, stcCount, stcCarry, stcBanned, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, jobsOf, jobAllowLeft, jobText, jobPost, jobCancel, jobsInfo, jobTakeIn, jobDoneIn, jobCanHandIn, jobHandOut, jobTakenMark, jobNote, putGift, taxRate, colTax, colRemit, setColonyTax, canColBiz, openColBiz, closeColBiz, bizFair, canDealBiz, dealBiz, colonyForMail, friendColonies, flightAttackForTest: o => flightAttack(o), craftOut, craftWhere, threatInfo, lureOf, colSpare, colKeep, basedAt, canBaseCraft, baseCraft, recallCraft, canColonyCraft, colonyCraft, freightPlan, canFreight, sendFreight, addFreightRoute, dropFreightRoute, destName, attackTrail, addContract, raidTrail, relayPoints, relayHop, canBuildRelay, buildRelay, newsMood, evRegion, pickKindForTest: () => pickKind(), gunneryInfo: () => gunnery(), adminFinishAll, adminEvent, chartedBy, lostTo, bringBack, rollCrew, lookFill, lookText, nameSwapOnce, knownNames, rollable, fleetOn, fleetState, fleetGroup, fleetCanSend, sendMax, sendAwake, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, shipSnapshot, snapKey, fleetEvFollow, fleetEventIn, fleetEvOut, fleetHzLog, fleetDockInfo, fleetCanDock, fleetDock, dockShared, dockMood, fleetShoreLeave, canDockHere, fleetTradeCheck, fleetTradePaid, giftStore, makeStation, stationNote, stationDonate, stationInfo, stationTake, stationGiveBack, fleetHoldStation, bankOf, bankDeposit, bankWithdraw, scheduleDrop, sysOf, stationSysGid, hallList, hallPost, hallBuy, hallCancel, stc, stcText, stcPropose, stcVote, stcTally, stcCount, stcCarry, stcBanned, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,
