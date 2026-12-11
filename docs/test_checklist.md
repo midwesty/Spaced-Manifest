@@ -481,4 +481,14 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] The ? at the top opens CAM's Handbook. Search "water": rooms, resources and missions show, with ● seen / ○ not found yet. Show me takes you there.
 - [ ] Ship status: a red line opens to "How to fix it" with the rooms, how they're staffed, and advice.
 - [ ] Start a new game: CAM's walkthrough appears and ticks off as you go. Settings can turn tips and the walkthrough off, show all tips again, or restart the walkthrough.
+- [ ] (v0.97) Dock with a friend or keep a station: between 08:00 and 22:00 their people walk our decks. Tap one: their card says where they're from and who they've met. A person's file shows "Friends on other ships" after visitors leave.
+- [ ] Settings: Visitors aboard at once (try 5 and 80); Intermingling off sends everyone home.
+- [ ] Anything that says "You need a ___" has a 🛠 Build ___ now button: it opens build mode with that room picked.
+- [ ] Crew → Economy → Tenants and charters: open the contract board. Offers show a company sign (shape in two colours), stars, who they are, their style, what they bring and the trouble. Ones you can't take yet say why, with a Build button.
+- [ ] Build a Leased storefront and sign a shop (try Partner): next day it pays, its staff walk around, and the shop shows on the deck in its colours with a glyph sign.
+- [ ] Build a Visitor terminal on an outside wall: public visitors arrive (not between worlds), landing fees come in. Sign a shuttle line: its ship comes and goes in company colours.
+- [ ] Build Contractor quarters and sign a team: the mission planner has a Hired team choice with the odds it adds. A team with its own ship needs a free hangar or docking bay berth.
+- [ ] Found a colony and sign a mining company: royalties go into the colony's stores; the deposit runs down.
+- [ ] At a station you run, signing a lease goes to a council vote.
+- [ ] Settings: Tenants and charters off sends tenants, teams and visitors home.
 

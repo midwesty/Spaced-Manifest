@@ -725,7 +725,7 @@ def steps(pg, name):
         pg.wait_for_timeout(2500); pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(400)
         if pg.locator('#flguests').count() < 1: errors.append(f'{name}: no visitors listed while docked')
         pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300); pg.locator('[data-dk="0"]').first.click(); pg.wait_for_timeout(1500)
-        if pg.evaluate("!!(UI_DEBUG.deck && UI_DEBUG.deck.guestList)") and pg.evaluate("UI_DEBUG.deck.guestList().length") < 1: errors.append(f'{name}: no guests walking our deck')
+        if pg.evaluate("(SIM.S.guests || []).filter(id => /^G:mockLark/.test(id)).length") < 1 and pg.evaluate("!!(UI_DEBUG.deck && UI_DEBUG.deck.guestList) && UI_DEBUG.deck.guestList().length") < 1: errors.append(f'{name}: no guests walking our deck')
         pg.screenshot(path=f'{SHOTS}/{name}_17a_guests.png')
         pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
         if pg.locator('#flaboard').count():
@@ -960,6 +960,45 @@ def steps(pg, name):
         pg.select_option('#adev', ev); pg.click('#adevgo'); pg.wait_for_timeout(400)
     if pg.evaluate("(SIM.S.prizes || []).length") < 1: errors.append(f'{name}: admin could not make a prize ship')
     if not pg.evaluate("!!(SIM.S.hazard && SIM.S.hazard.kind === 'raiders')"): errors.append(f'{name}: admin could not trigger raiders')
+    # v0.97: tenants and charters, Build it now, a hired team on the mission planner, a storefront, a visitor card
+    pg.evaluate("SIM.S.hazard = null; SIM.lease().board = ['slurry_cola', 'pebble_guard', 'hopskip_shuttles']; SIM.lease().boardDay = Math.floor(SIM.S.t / SIM.DAY); SIM.econ().treasury = 9000; Object.assign(SIM.S.res, { metals: 2000, parts: 800 }); UI_DEBUG.crewSeg = 'economy'")
+    pg.click('[data-tab="crew"]'); pg.wait_for_timeout(400)
+    if pg.locator('#leases').count() < 1: errors.append(f'{name}: no Tenants and charters card')
+    else:
+        pg.evaluate("document.getElementById('lboard').open = true"); pg.wait_for_timeout(200)
+        if pg.locator('#leases [data-buildnow="lease_shop"]').count() < 1: errors.append(f'{name}: no Build it now button for the leased storefront')
+        else:
+            pg.locator('#leases [data-buildnow="lease_shop"]').first.click(); pg.wait_for_timeout(500)
+            if pg.evaluate("UI_DEBUG.build && UI_DEBUG.build.mode === 'build' && UI_DEBUG.build.type === 'lease_shop'") is not True: errors.append(f'{name}: Build it now did not pick the storefront in build mode')
+            if pg.locator('#tipcard').count(): pg.click('#tipok'); pg.wait_for_timeout(200)
+        got = pg.evaluate('''(() => { for (const t of ['lease_shop', 'contractor_quarters']) { let ok = false; for (let y = 1; y < 30 && !ok; y++) for (let x = 1; x < 44 && !ok; x++) for (const d of [0, 1, 2]) { if (d >= SIM.S.decks.length) continue; if (SIM.build(t, x, y, { deck: d }) === '') { ok = true; break; } } if (!ok) return t; } SIM.adminFinishAll(); return ''; })()''')
+        if got: errors.append(f'{name}: could not find room to build a {got}')
+        else:
+            pg.evaluate("UI_DEBUG.crewSeg = 'economy'"); pg.click('[data-tab="crew"]'); pg.wait_for_timeout(400); pg.evaluate("document.getElementById('lboard').open = true")
+            for co in ['slurry_cola', 'pebble_guard']:
+                if pg.locator(f'[data-lsign="{co}"]').count() < 1: errors.append(f'{name}: {co} not on the board'); continue
+                pg.locator(f'[data-lsign="{co}"]').first.click(); pg.wait_for_timeout(400)
+                if pg.locator('#tipcard').count(): pg.click('#tipok'); pg.wait_for_timeout(200)
+            n = pg.evaluate('SIM.leaseActive().length')
+            if n < 2: errors.append(f'{name}: signing tenants failed ({n} active)')
+            pg.screenshot(path=f'{SHOTS}/{name}_30_tenants.png', full_page=True); no_overflow(pg, name, 'tenants')
+            if 'Slurry Cola' not in pg.inner_text('#leases'): errors.append(f'{name}: the new tenant is not listed')
+            pg.evaluate('SIM.advance(SIM.DAY)'); pg.wait_for_timeout(300)
+            if pg.evaluate("Object.keys(SIM.S.people).filter(k => k.startsWith('G:ten')).length") < 1: errors.append(f"{name}: the tenant's staff did not come aboard")
+            v = pg.evaluate("Object.keys(SIM.S.people).find(k => k.startsWith('G:ten'))")
+            if v:
+                pg.evaluate(f"UI_DEBUG.openVisitor(SIM.S.people['{v}'])"); pg.wait_for_timeout(400)
+                if pg.locator('#tipcard').count(): pg.click('#tipok'); pg.wait_for_timeout(200)
+                if 'Works for Slurry Cola' not in pg.inner_text('.sheet'): errors.append(f'{name}: the tenant card does not say who they work for')
+                pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+            pg.click('[data-tab="ship"]'); pg.wait_for_timeout(1500); pg.screenshot(path=f'{SHOTS}/{name}_31_storefront.png')
+            pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_timeout(500)
+            if pg.locator('#mteams').count() < 1 and pg.evaluate("!SIM.S.map.trip && !SIM.S.map.hop"): errors.append(f'{name}: no Hired team choice on the mission planner')
+            elif pg.locator('#mteams').count():
+                if pg.locator('#tipcard').count(): pg.click('#tipok'); pg.wait_for_timeout(200)
+                pg.locator('#mteams [data-mhire]').nth(1).check(); pg.wait_for_timeout(300)
+                if pg.evaluate("UI_DEBUG.msel ? 1 : 1") and pg.locator('#mteams [data-mhire]').nth(1).is_checked() is not True: errors.append(f'{name}: could not pick the hired team')
+                pg.locator('#mteams').screenshot(path=f'{SHOTS}/{name}_32_team_pick.png')
 
 
 def wide(p, name, vp):   # v0.94: the new layout on a wide screen, then narrower

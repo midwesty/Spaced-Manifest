@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.96.0';
+const VERSION = '0.97.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -21,7 +21,7 @@ const r1 = v => Math.round(v * 10) / 10;
 
 function setData(d) {
   D = d;
-  D.crewNames = d.crewNames || null; D.frt = d.freight || null; D.morale = d.morale || null;
+  D.crewNames = d.crewNames || null; D.frt = d.freight || null; D.lse = d.leases || null; D.morale = d.morale || null;
   D.mods = d.ship.modules; moreShapes(D.mods); D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.st = d.stations || null; D.feed = d.missionFeed || null; D.ev = d.events || null; D.cn = d.council || null; D.eco = d.economy || null; D.chal = d.challenges || null; D.fl = d.fleet || null; D.paper = d.paper || null; D.col = d.colonies || null; if (D.col) { D.cbld = idx(D.col.buildings); D.cjob = idx(D.col.jobs); D.ctplt = idx(D.col.templates); } if (D.st) { D.st._of = {}; for (const r in D.st.stations) for (const k of [D.st.stations[r].crew].concat(D.st.stations[r].specialists)) D.st._of[k] = r; } D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
   D.through = {};
   for (const t in d.hullParts.throughHull) { if (t[0] === '_') continue; const th = d.hullParts.throughHull[t]; D.through[t] = th; D.part[th.id] = { id: th.id, label: th.label, shape: th.shape, faces: [], cost: {}, mass: 0, drag: 1, power: 0, stats: {}, note: 'Part of the ' + D.room[t].label + '. It moves with the room.', through: t }; }
@@ -45,7 +45,7 @@ function newGame(seed) {
     power: { gen: 0, use: 0, short: false }, battery: 0, batteryCap: 0,
     trust: D.config.aiTrust.start, rooms: [], uid: 1, people: {}, order: [], captain: null, heir: null, acting: null,
     missions: [], log: [], stats: { woke: 0, deaths: 0, missions: 0, built: 0 }, over: false,
-    flags: {}, tips: { seen: {}, on: true, walk: { on: true, step: 0, offered: true } }, cfg: { offlineMode: 'paused', switches: { flightRaids: true, newsMood: true, podDecay: true, breakdowns: true, needs: true, heat: true, life: true, volunteer: true, crime: true, events: true, council: true, colonies: true, economy: true, challenges: true, fleet: false, sandbox: false } },
+    flags: {}, tips: { seen: {}, on: true, walk: { on: true, step: 0, offered: true } }, cfg: { offlineMode: 'paused', switches: { leases: true, intermingle: true, flightRaids: true, newsMood: true, podDecay: true, breakdowns: true, needs: true, heat: true, life: true, volunteer: true, crime: true, events: true, council: true, colonies: true, economy: true, challenges: true, fleet: false, sandbox: false } },
     suggestion: null, lastReal: 0,
   };
   S.decks = [startDeck(), ...D.ship.start.extraDecks.map(extraDeck)]; setLevels(); S.shafts = []; S.windows = []; S.stowed = { window: 0, parts: {} }; S.parts = []; S.paint = Object.assign({}, D.hp.paint.default); S.shipName = D.names.start; S.fleet = []; S.map = genCluster(); S.fauna = {}; S.studyFocus = null; S.peoples = genPeoples(); S.encounter = null; S.trophies = []; S.genes = {}; S.cloneJobs = []; S.herds = []; S.vault = Object.fromEntries(D.hb.earth.map(e => [e.id, e.vault])); UNDO.length = 0;
@@ -819,7 +819,7 @@ const craftNeed = c => c.cells.filter(Boolean).length * D.craft.rules.buildPerCe
 function berths() {
   return S.rooms.filter(r => D.craft.berths[r.type] && r.built && !r.sealedIn).map(r => {
     const cap = Math.max(1, Math.round(D.craft.berths[r.type] * (r.type === 'hangar' ? r.size : 1)));
-    return { room: r, cap, used: S.fleet.filter(c => c.berth === r.uid).reduce((a, c) => a + D.ccls[c.cls].size, 0) };
+    return { room: r, cap, used: S.fleet.filter(c => c.berth === r.uid).reduce((a, c) => a + D.ccls[c.cls].size, 0) + leaseBerthUse(r.uid) };
   });
 }
 function freeBerth(size, skip) { const b = berths().find(b => b.cap - b.used + (skip && skip.berth === b.room.uid ? D.ccls[skip.cls].size : 0) >= size); return b ? b.room : null; }
@@ -1496,7 +1496,7 @@ function startClone(key) {
   return '';
 }
 function cloneDay() {
-  { const tanks = okRooms('cloning_lab').length; let grow = (S.cloneJobs || []).filter(j => !j.queued).length; for (const j of S.cloneJobs || []) if (j.queued && grow < tanks) { j.queued = false; j.start = S.t; j.done = S.t + (j.len || 10 * DAY); grow++; log('The cloning lab started growing ' + j.label + ' from the queue.', 'info'); } }
+  { const tanks = okRooms('cloning_lab').length; let grow = (S.cloneJobs || []).filter(j => !j.queued).length; for (const j of S.cloneJobs || []) if (j.queued && grow < tanks) { j.queued = false; j.start = S.t; j.done = S.t + Math.round((j.len || 10 * DAY) * (LSE() ? 1 - Math.min(0.5, leasePerk('clone')) : 1)); grow++; log('The cloning lab started growing ' + j.label + ' from the queue.', 'info'); } }
   for (const j of (S.cloneJobs || []).slice()) {
     if (j.queued || S.t < j.done) continue;
     const [kind, id] = [j.key.slice(0, j.key.indexOf(':')), j.key.slice(j.key.indexOf(':') + 1)];
@@ -1770,7 +1770,7 @@ function interact(a, b, room) {
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 function lifeStep(dt) {
   if (!LIFEON() || S.offlineRun) return;   // catch-up skips the hour-by-hour detail (too slow over many days); life resumes on return
-  OKC = new Map(); const L = D.life, ppl = S.order.map(P).filter(p => p && (p.state === 'active' || p.state === 'reviving')), occ = new Map();
+  OKC = new Map(); const L = D.life, ppl = S.order.map(P).filter(p => p && (p.state === 'active' || p.state === 'reviving' || (p.state === 'colony' && p.visitDay === Math.floor(S.t / DAY) && visitHours()))).concat(guestsHere().map(P).filter(Boolean)), occ = new Map();
   for (const p of ppl) {
     lifeInit(p); const sleeping = p.act && (p.act.id === 'sleep' || p.act.id === 'reviving');
     for (const n of L.needs) { let dec = n.perHour; if (sleeping) dec = n.id === 'energy' ? 0 : dec * 0.35; if (n.id === 'social') dec *= 0.5 + tr(p, 'social') / 100; p.needs[n.id] -= dec * dt / 60; }
@@ -1827,6 +1827,11 @@ function partnerOf(p) { return p.partner ? P(p.partner) : null; }
 function couple(a, b, st) { a.partner = b.id; b.partner = a.id; a.pstat = b.pstat = st; a.since = b.since = yearNow(); const r1 = relOf(a, b), r2 = relOf(b, a); r1.st = r2.st = st === 'married' ? 'spouse' : 'dating'; }
 function romanceCheck(a, b, r, r2) {
   const F = FM().flirt; if (!canRomance(a, b) || a.partner === b.id) return;
+  if (a.guest || b.guest) {   // v0.97: a romance across ships becomes a long-distance one (and maybe a transfer request)
+    if ((r.r || 0) > F.datingAt[0] && (r2.r || 0) > F.datingAt[1] && r.a > F.datingAt[2] && r2.a > 5) { const me = a.guest ? b : a, them = a.guest ? a : b; if (me.guest || (me.farLove && me.farLove.id === them.id) || me.partner) return;
+      me.farLove = { id: them.id, name: fullName(them), ship: them.guest.ship, since: S.t }; moodlet(me, 'Falling for ' + them.name.first, 15, 3, them.id); plog(me, 'Fell for ' + fullName(them) + ', visiting from the ' + them.guest.ship + '.');
+      story(fullName(me) + ' and ' + fullName(them) + ', visiting from the ' + them.guest.ship + ', are seeing each other.', [me.id, them.id], 'warm'); }
+    return; }
   if (a.partner) { const pt = partnerOf(a); if (pt && pt.act && b.act && pt.act.room === a.act.room && tr(pt, 'impulse') > 55) { relOf(pt, a).a -= 8; relOf(pt, b).a -= 10; moodlet(pt, 'Jealous of ' + b.name.first, -10, 1, b.id); plog(pt, 'Watched ' + a.name.first + ' flirt with ' + fullName(b) + '.'); } }
   if ((r.r || 0) > F.datingAt[0] && (r2.r || 0) > F.datingAt[1] && r.a > F.datingAt[2] && r2.a > 5) {
     if (!a.partner && !b.partner) { couple(a, b, 'dating'); moodlet(a, 'Started seeing ' + b.name.first, 15, 2, b.id); moodlet(b, 'Started seeing ' + a.name.first, 15, 2, a.id); const t = fullName(a) + ' and ' + fullName(b) + ' are seeing each other. The whole deck knows.'; story(t, [a.id, b.id], 'warm'); log(t, 'life'); }
@@ -1892,7 +1897,7 @@ function familyDay() {
       const PR = F.pregnancy, mom = sexOf(p) === 'f' ? p : sexOf(q) === 'f' ? q : null, dad = mom === p ? q : p;
       if (mom && sexOf(dad) === 'm' && !mom.pregUntil && ageOf(mom) >= PR.ages[0] && ageOf(mom) < PR.ages[1] && humanBody(mom) && humanBody(dad)) {
         const kids = (mom.children || []).filter(c => P(c) && P(c).state !== 'dead').length, want = Math.round(((mom.kidsWanted ?? (2 + hstr(mom.id) % 3)) + (dad.kidsWanted ?? (2 + hstr(dad.id) % 3))) / 2);
-        const fert = (PR.fert.find(([lim]) => ageOf(mom) < lim) || [0, 0])[1], pr = (kids < want ? PR.wantChance : PR.doneChance) * fert * (mom.pstat === 'married' ? 1 : PR.datingMul);
+        const fert = (PR.fert.find(([lim]) => ageOf(mom) < lim) || [0, 0])[1], pr = (kids < want ? PR.wantChance : PR.doneChance) * fert * (mom.pstat === 'married' ? 1 : PR.datingMul) * (LSE() && !mom.guest ? 1 + leasePerk('preg') : 1);
         if (rand() < pr) { mom.pregUntil = yearNow() + PR.years; mom.pregBy = dad.id; moodlet(mom, 'Expecting', 15, 3); moodlet(dad, 'Expecting', 12, 3); plog(mom, 'Found out she is pregnant.'); plog(dad, 'Found out they are expecting.'); story(fullName(mom) + ' and ' + fullName(dad) + ' are expecting.', [mom.id, dad.id], 'warm'); }
       } else if (!mom || sexOf(dad) !== 'm') {
         const E = F.embryo; if (p.pstat === 'married' && okR(E.needs).length && (p.children || []).length < 2 && rand() < E.chancePerDay) makeChild(p, q, 'embryo');
@@ -2611,6 +2616,7 @@ function missionOdds(type, team, prep) {
   if (cr && md.craft) { const cs = craftStats(cr), R = D.craft.rules; odds += Math.min(R.oddsCap, cs.armor * R.armorOdds + cs.defense * R.defenseOdds) + Math.min(5, cs.sensors * 0.3) - (cr.cond < 60 ? 5 : 0); }
   if (cr && md.craft && prep.escorts && prep.escorts.length) { const R = D.craft.rules, C = CT() || {}; let b = 0; for (const id of prep.escorts) { const e = S.fleet.find(q => q.id === id); if (e) { const es = craftStats(e); b += (es.armor * R.armorOdds + es.defense * R.defenseOdds) * (C.escortOdds || 0.5); } } odds += Math.min(C.escortOddsCap || 20, Math.round(b)); }
   if (md.starBonus && S.map) odds += md.starBonus[here().star] || 0;
+  if (prep && prep.hire != null && LSE()) odds += teamOdds(prep.hire, type);
   const RO = RL() ? roleOdds(type, team, prep) : null; if (RO) odds += RO.odds;
   const ro = rolesOf(prep), spec = RO ? ((ro.pilot && ro.pilot !== 'cam' && roleEff('pilot', ro.pilot) >= 3) || members.some(p => (p.skills.navigation || 0) >= 3)) : members.some(p => (p.skills.piloting || 0) >= 3 || (p.skills.navigation || 0) >= 3);
   if (!RO && spec) odds += 5;
@@ -2632,6 +2638,7 @@ function canLaunch(type, team, prep) {
   if (md.target !== 'system' && prep && prep.target && targetBusy(prep.target) && !md.repeat) return 'A team is already out on that.';
   if (md.target !== 'system' && !(prep && tg.some(t => t.id === prep.target))) return md.target === 'lead' ? 'Pick a lead.' : md.target === 'species' ? 'Pick a species.' : md.target === 'people' ? 'Pick who to meet.' : 'Pick a world.';
   if (md.contact) { const ap = D.pp.contact.approaches[(prep && prep.approach) || 'careful']; if (!ap) return 'Pick an approach.'; if (ap.cost) { const w = afford(ap.cost); if (w) return 'Gifts: ' + w.toLowerCase(); } }
+  if (prep && prep.hire != null) { if (!LSE()) return 'Hired teams are switched off in Settings.'; const w = teamReady(prep.hire, missionOdds(type, team, prep).odds); if (w) return w; }
   if (md.capture && holdFree() < 1) return 'No room to hold live specimens. Build a xenobiology lab (each holds ' + D.fauna.study.holdPerLab + ').';
   if (!team.length) return 'Pick a team.';
   if (RL() && md.craft) { const pi = rolesOf(prep).pilot; if (!pi) return 'Pick a pilot (anyone on the team, or let CAM fly remotely).'; if (pi !== 'cam' && !team.includes(pi)) return 'The pilot has to be on the team.'; }
@@ -2693,6 +2700,7 @@ function launch(type, team, prep) {
   const m = { uid: S.uid++, roll: rand() * 100, feed: [], fi: 0, type, team: team.slice(), prep, odds: o.odds, exposure: mx, start: S.t, end: S.t + Math.round(days * DAY), done: false, yieldMul: 1, leadBonus: 0, sys: S.map ? S.map.here : null };
   if (md.decision && rand() < md.decision) { const ev = D.mrules.decisions[Math.floor(rand() * D.mrules.decisions.length)]; m.event = ev.id; m.decideAt = S.t + Math.round((m.end - S.t) * 0.5); }
   const cr = md.craft && S.fleet.find(c => c.id === prep.craft); if (cr) { cr.status = 'away'; m.craft = cr.id; m.escorts = []; for (const id of prep.escorts || []) { const e = S.fleet.find(q => q.id === id); if (e) { e.status = 'escort'; m.escorts.push(id); S.res.fuel = Math.max(0, S.res.fuel - Math.ceil(missionFuel(type, prep) / 2)); } } }
+  if (prep.hire != null && LSE()) { const l = leaseById(prep.hire), c = l && leaseCo(l.co); if (l) { econ().treasury -= leaseTerms(l.co, l.deal).job; l.away = m.uid; m.hire = l.id; setGuests([], 'tm' + l.id); log(c.name + ' went with them.', 'info'); } }
   S.missions.push(m);
   if (team.includes(S.captain)) {
     S.acting = pickActing();
@@ -2861,6 +2869,7 @@ function resolveMission(m) {
   }
   contractReward(m, result, got);
   { const c = m.craft && S.fleet.find(q => q.id === m.craft); if (c && FR() && raidsOn() && !disaster) { const r0 = flightAttack({ craft: c, escorts: (m.escorts || []).map(id => S.fleet.find(q => q.id === id)).filter(Boolean), hold: m.haul || {}, people: m.team.length, crew: m.team, from: m.sys, at: m.sys, noLoss: true, quiet: true }); if (r0) got.push(r0 === 'drove' ? 'raiders tried for us on the way home and were driven off' : 'raiders hit us on the way home'); } }
+  if (m.hire != null && D.lse) teamJobDone(m, result, disaster);
   { const c = m.craft && S.fleet.find(q => q.id === m.craft); if (c) c.status = 'docked'; for (const id of m.escorts || []) { const e = S.fleet.find(q => q.id === id); if (e && e.status === 'escort') e.status = 'docked'; } }
   m.done = true; m.result = disaster ? 'disaster' : result; m.got = got.slice();
   if (m.feed) { const words = D.feed ? D.feed.debrief : {}; m.debrief = { result: m.result, text: (words[m.result] || '') + note, got: got.slice(), team: m.team.map(id => ({ id, name: P(id) ? fullName(P(id)) : '?', state: P(id) ? P(id).state : 'dead', health: P(id) ? Math.round(P(id).health) : 0 })), exposure: m.exposure ? Object.assign({}, m.exposure) : null, odds: m.odds, days: Math.round((S.t - m.start) / DAY * 10) / 10 };
@@ -3036,6 +3045,7 @@ function flows() {
   { const pp = partPower(); add('power', 'Solar wings', pp.make); add('power', 'Hull parts (shields, sensors, turrets)', -pp.use); }
   if (reactors && fueled) add('fuel', 'Reactor burn', -reactors * 0.6 * (1 - (STX() ? effAmt('refuel_reactor', 'fuelSave') : (out('refuel_reactor') > 0 ? 0.33 : 0))));
   const hydro = okCount('hydroponics');
+  if (hydro && LSE() && leasePerk('crops')) add('food', 'Tenant fertilizer', hydro * 1.5 * pf * leasePerk('crops'));
   if (hydro) { add('food', 'Hydroponics' + (hydro > 1 ? ' ×' + hydro : '') + ' (automatic)', hydro * 1.5 * pf); add('food', 'Crop crew', out('tend_crops') * 1.3 * pf); if (STX() && sp('crossbreed_crops') > 0) add('food', 'Botanist (better strains)', (hydro * 1.5 + out('tend_crops') * 1.3) * effAmt('crossbreed_crops', 'foodMul') * pf); }
   const aqua = okCount('aquaculture');
   if (aqua) { add('food', 'Aquaculture' + (aqua > 1 ? ' ×' + aqua : '') + ' (automatic)', aqua * 1 * pf); add('food', 'Fish tank crew', out('fish_tanks') * 0.8 * pf); }
@@ -3063,7 +3073,7 @@ function flows() {
 }
 function day() {
   { const dn = Math.floor(S.t / DAY); if (dn > 0 && dn % 100 === 0 && S.lastHundred !== dn) { S.lastHundred = dn; newsMood('dayHundred'); } }
-  SSC = null; printPaper(); relaysDay(); contractsDay(); colonyCraftDay(); freightDay(); dnaDay(); mishapDay(); planDay(); econDay(); runsDay(); captiveDay(); ordersDay(); hiresDay(); dropsDay(); if (STX() && sp('gym_staff') > 0) { const hh = effAmt('gym_staff', 'healthAll') * 4; for (const p of working()) if (p.health < 100) p.health = Math.min(100, p.health + hh); }
+  SSC = null; printPaper(); relaysDay(); contractsDay(); colonyCraftDay(); freightDay(); minglingDay(); colonyVisitors(Math.min(20, S.visitCap != null ? S.visitCap : 8)); leaseDay(); dnaDay(); mishapDay(); planDay(); econDay(); runsDay(); captiveDay(); ordersDay(); hiresDay(); dropsDay(); if (STX() && sp('gym_staff') > 0) { const hh = effAmt('gym_staff', 'healthAll') * 4; for (const p of working()) if (p.health < 100) p.health = Math.min(100, p.health + hh); }
   const sw = S.cfg.switches, aw = awake(), work = working(), n = aw.length;
   const offline = !!S.offlineRun;
   const out = id => shiftOutput(id);
@@ -4512,7 +4522,7 @@ function fleetInfo() {
     here: trip ? 'travelling to ' + (sysOf(trip.to) || { name: '?' }).name : (h ? h.name : '?'), colonies: (S.colonies || []).length, headline: last ? String(last.headline).slice(0, 160) : '', ver: VERSION,
     seed: S.seed, loc: { p: !trip && S.map.at ? gidOf(S.map.at) : null, s: gidOf(trip ? trip.from : S.map.here), to: trip ? gidOf(trip.to) : null, k: trip ? Math.round(Math.min(1, (S.t - trip.start) / Math.max(1, trip.end - trip.start)) * 100) / 100 : 0 },
     vis: S.map.visited.filter(id => { const q = sysOf(id); return q && !q.br && id !== D.cluster.home.id; }).slice(0, 120).map(gidOf),
-    cols: (S.colonies || []).slice(0, 30).map(c => ({ n: c.name, s: gidOf(c.sys), p: gidOf(c.planet), pop: colPop(c) })), jobs: jobsInfo(), nm: knownNames(), relays: (S.relays || []).filter(r => r.done).map(r => gidOf(r.sys)), stGuns: (S.fh && S.fh.myStGuns) || undefined, trails: (S.contracts || []).filter(c => c.type === 'track_raiders' && !c.from && S.t < c.until).slice(0, 10).map(c => ({ id: c.id, s: gidOf(c.sys), l: String(c.label).slice(0, 80), d: Math.round((c.until - S.t) / DAY * 10) / 10 })), guns: myGuns() };
+    cols: (S.colonies || []).slice(0, 30).map(c => ({ n: c.name, s: gidOf(c.sys), p: gidOf(c.planet), pop: colPop(c) })), jobs: jobsInfo(), nm: knownNames(), relays: (S.relays || []).filter(r => r.done).map(r => gidOf(r.sys)), met: metInfo(), stGuns: (S.fh && S.fh.myStGuns) || undefined, trails: (S.contracts || []).filter(c => c.type === 'track_raiders' && !c.from && S.t < c.until).slice(0, 10).map(c => ({ id: c.id, s: gidOf(c.sys), l: String(c.label).slice(0, 80), d: Math.round((c.until - S.t) / DAY * 10) / 10 })), guns: myGuns() };
 }
 /* ---------- the shared universe (v0.67): the home system is everyone's crossroads; a portal in its orbit leads
    to each linked friend's galaxy, rebuilt here from their galaxy number. Ids that leave this game get our branch code. ---------- */
@@ -4568,6 +4578,204 @@ function sharedTrails() {
       if (c) log('🎯 The ' + bareShip(m.ship) + ' shared a raider trail at ' + sysOf(sid).name + '. Anyone in the fleet can go after them: Space → Missions → Track the raiders.', 'alert'); } }
   const ks = Object.keys(S.trailSeen); if (ks.length > 200) for (const k of ks.slice(0, ks.length - 200)) delete S.trailSeen[k];
 }
+/* ---------- v0.97: intermingling. People from a docked ship, the station we're docked at, or a nearby colony come aboard as
+   real visitors: they use our rooms, eat with us, make friends, argue and fall in love, under the same rules as the crew. ---------- */
+function visitHours() { const h = hourNow(); return h >= 8 && h < 22; }
+function guestsHere() { return S.map && S.map.trip ? [] : (S.guests || []).filter(id => S.people[id]) .filter(() => visitHours()); }
+function mingleOn() { return !(S.cfg && S.cfg.switches && S.cfg.switches.intermingle === false); }
+function setGuests(list, from) {   // list: snapshot people from another ship or station. Replaces that source's guests.
+  if (!mingleOn()) list = []; S.guests = S.guests || []; const key = id => 'G:' + from + ':' + id, want = new Set((list || []).map(g => key(g.id)));
+  for (const gid of S.guests.slice()) { const g = S.people[gid]; if (!g || (g.guest.from === from && !want.has(gid))) guestLeaves(gid); }
+  for (const g0 of list || []) { const gid = key(g0.id); if (S.people[gid]) { S.people[gid].guest.seen = S.t; continue; }
+    const g = { id: gid, name: Object.assign({}, g0.name), species: g0.species, look: g0.look, gender: g0.gender, ageY: g0.ageY != null ? g0.ageY : g0.ageAtSleep || 30, ageAtSleep: g0.ageAtSleep, bday: g0.bday,
+      traits: Object.assign({}, g0.traits || {}), skills: Object.assign({}, g0.skills || {}), stats: Object.assign({}, g0.stats || {}), exposure: g0.exposure, health: 100, morale: g0.morale || 60, state: 'active', shift: 'day', duty: null,
+      needs: Object.assign({}, g0.needs || {}), guest: { ship: String(g0.ship || 'another ship').slice(0, 40), from, home: g0.id, at: S.t, seen: S.t }, rel: {} };
+    S.people[gid] = g; S.guests.push(gid); lifeInit(g);
+    for (const id of S.order) { const p = P(id); const c = p && p.contacts && p.contacts[gid]; if (c) { p.rel = p.rel || {}; p.rel[gid] = { a: c.a, f: c.f, r: c.r || 0 }; } }   // old friends pick up where they left off
+  }
+}
+function guestLeaves(gid) {
+  const g = S.people[gid]; S.guests = (S.guests || []).filter(x => x !== gid); if (!g) return;
+  for (const id of S.order) { const p = P(id); if (!p || !p.rel || !p.rel[gid]) continue; const r = p.rel[gid];
+    if (r.f >= 2 || Math.abs(r.a) >= 3 || r.r) { p.contacts = p.contacts || {}; p.contacts[gid] = { n: fullName(g), s: g.guest.ship, a: Math.round(r.a), f: Math.round(r.f), r: Math.round(r.r || 0), t: S.t }; trimContacts(p); }
+    delete p.rel[gid]; }
+  delete S.people[gid];
+}
+function trimContacts(p) { const k = Object.keys(p.contacts || {}); if (k.length <= 40) return; k.sort((x, y) => (p.contacts[y].f + Math.abs(p.contacts[y].a)) - (p.contacts[x].f + Math.abs(p.contacts[x].a))); for (const x of k.slice(40)) delete p.contacts[x]; }
+function colonyVisitors(cap) {   // colonists of the world we're orbiting come up for the day
+  const day = Math.floor(S.t / DAY); if (!mingleOn() || !S.map || S.map.trip || S.map.hop) return 0; const col = (S.colonies || []).find(c => c.planet === S.map.at && !c.indep); if (!col) return 0;
+  const cs = colonistsOf(col).filter(p => p.state === 'colony' && ageOf(p) >= 14).sort((a, b) => hstr(a.id + day) - hstr(b.id + day)).slice(0, Math.max(0, cap || 8));
+  for (const p of colonistsOf(col)) if (p.visitDay && p.visitDay !== day) { p.visitDay = null; p.act = null; }
+  for (const p of cs) { p.visitDay = day; lifeInit(p); } return cs.length;
+}
+function visitorsOnBoard() { const day = Math.floor(S.t / DAY); if (!visitHours()) return []; return guestsHere().concat(S.order.filter(id => { const p = P(id); return p && p.state === 'colony' && p.visitDay === day; })); }
+function clearGuests(keepFrom) { for (const gid of (S.guests || []).slice()) { const g = S.people[gid]; if (!g) { guestLeaves(gid); continue; } if (/^(pub|ten|tm)/.test(g.guest.from)) continue; if (g.guest.from !== keepFrom) guestLeaves(gid); } }   // ships' visitors only: tenants, teams and the public stay
+function minglingDay() {   // guests eat with us; friendships made today stick
+  const n = (S.guests || []).length; if (n && S.res.food != null) S.res.food = Math.max(0, S.res.food - n * 0.4);
+  for (const gid of (S.guests || []).slice()) { const g = S.people[gid]; if (g && S.t - (g.guest.seen || 0) > 2 * DAY) guestLeaves(gid); }   // nobody refreshed them: they've gone home
+}
+/* ---------- v0.97 tenants and charters: other peoples' companies lease space (shops in leased storefronts, shuttle lines at a
+   visitor terminal, hired teams in contractor quarters, mining claims at colonies). Board refreshes weekly; better companies sign
+   as standing grows. Deals: landlord (rent), partner (less rent, a share, and a say that halves their risks), charter (teams work for you). */
+const LSE = () => (D.lse && S.cfg.switches.leases !== false ? D.lse : null);
+function lease() { if (!S.lease) S.lease = { standing: 10, board: [], boardDay: -99, list: [], nextId: 1 }; return S.lease; }
+function leaseCo(id) { return D.lse ? D.lse.companies.find(c => c.id === id) || null : null; }
+function leaseActive() { return S.lease ? S.lease.list.filter(l => !l.ended) : []; }
+function leaseById(id) { return S.lease ? S.lease.list.find(l => l.id === id) || null : null; }
+function leaseRisk(l, k) { const c = leaseCo(l.co); return c && c.risk && c.risk[k] ? c.risk[k] * (l.deal === 'partner' ? 0.5 : 1) : 0; }
+function leasePerk(k) { let v = 0; for (const l of leaseActive()) { const c = leaseCo(l.co); if (c && c.perks && c.perks[k] && l.away == null) v += c.perks[k]; } return v; }
+function leaseTierCap() { const L = LSE(); if (!L) return 0; let t = 1; L.rules.tierAt.forEach((a, i) => { if (lease().standing >= a) t = i + 1; }); return t; }
+function leaseBerthUse(uid) { let n = 0; for (const l of leaseActive()) if (l.ship && l.ship.berth === uid) n += (D.ccls[l.ship.cls] || { size: 1 }).size; return n; }
+function leaseBoard(force) {   // weekly: a mix of kinds, weighted toward peoples who live nearby
+  const L = LSE(); if (!L) return []; const Q = lease(), day = Math.floor(S.t / DAY); if (!force && day - Q.boardDay < L.rules.refreshDays) return Q.board;
+  Q.boardDay = day; const rand = seedRng(S.seed + ':board:' + day), taken = new Set(leaseActive().map(l => l.co)), sys = S.map && S.map.systems && S.map.systems.find(x => x.id === S.map.here);
+  const pool = D.lse.companies.filter(c => !taken.has(c.id)).map(c => { let w = 1; for (const pid of c.people) { const st = S.peoples && S.peoples[pid]; if (st && sys && typeof nearBase === 'function' && nearBase(st, sys)) w += 2; } return [c, w * (c.tier <= leaseTierCap() ? 1 : 0.5)]; });
+  const out = [], kinds = Object.keys(L.kinds);
+  for (const k of kinds) { const ks = pool.filter(([c]) => c.kind === k && !out.includes(c.id)); if (!ks.length) continue; let t = rand() * ks.reduce((a, x) => a + x[1], 0); for (const [c, w] of ks) if ((t -= w) <= 0) { out.push(c.id); break; } }
+  while (out.length < L.rules.boardSize) { const ks = pool.filter(([c]) => !out.includes(c.id)); if (!ks.length) break; let t = rand() * ks.reduce((a, x) => a + x[1], 0), got = null; for (const [c, w] of ks) if ((t -= w) <= 0) { got = c; break; } out.push((got || ks[ks.length - 1][0]).id); }
+  Q.board = out; return out;
+}
+function leaseDeals(coId) { const c = leaseCo(coId); return !c ? [] : c.kind === 'team' ? ['charter'] : ['landlord', 'partner']; }
+function leaseTerms(coId, deal) {
+  const L = LSE(), c = leaseCo(coId); if (!L || !c) return null; const T = L.tierCost[c.tier], d = L.deals[deal] || L.deals.landlord, pr = econ().price || 1;
+  if (c.kind === 'team') return { fee: Math.round(T.fee * pr), retainer: Math.round(T.retainer * pr), job: Math.round(T.job * pr) };
+  return { fee: Math.round(T.fee * 0.5 * pr), rent: Math.round(T.rent * d.rent * pr), share: d.share };
+}
+function leaseSpots(coId) {   // where this company could go: free rooms of the kind it needs, or colonies without a claim
+  const L = LSE(), c = leaseCo(coId); if (!L || !c) return []; const used = new Set(leaseActive().map(l => l.room || l.col));
+  if (c.kind === 'claim') return (S.colonies || []).filter(col => !col.indep && !used.has(col.id)).map(col => ({ id: col.id, label: col.name }));
+  const need = L.kinds[c.kind].needs; return S.rooms.filter(r => r.type === need && r.built && !r.sealedIn && !used.has(r.uid)).map((r, i) => ({ id: r.uid, label: D.room[need].label + ' ' + (i + 1) }));
+}
+function canLease(coId, deal, spot) {
+  const L = LSE(), c = leaseCo(coId); if (!L) return 'Tenants and charters are switched off in Settings.'; if (!c) return 'Unknown company.';
+  if (!leaseBoard().includes(coId)) return 'That offer is no longer on the board.'; const Q = lease();
+  if ((Q.no || {})[coId] > Math.floor(S.t / DAY)) return 'The council turned this one down. Try again next week.';
+  if (c.tier > leaseTierCap()) return c.name + ' only signs with ships of more standing (' + L.rules.tierAt[c.tier - 1] + ' needed, you have ' + Math.floor(Q.standing) + ').';
+  if (!leaseDeals(coId).includes(deal)) return 'Pick a deal.';
+  const spots = leaseSpots(coId);
+  if (!spots.length) return c.kind === 'claim' ? 'You need a colony without a claim on it.' : 'You need a free ' + D.room[L.kinds[c.kind].needs].label + '.';
+  if (spot != null && !spots.some(x => x.id === spot)) return 'Pick where they go.';
+  const t = leaseTerms(coId, deal);
+  if (c.kind === 'team') { if (econ().treasury < t.fee) return 'The signing fee is ' + t.fee + ' and the treasury has ' + Math.floor(econ().treasury) + '.';
+    if (c.craft && !freeBerth((D.ccls[c.craft] || { size: 1 }).size)) return 'They bring their own ' + c.craft + ': you need a free berth in a ' + D.room.hangar.label + ' or ' + D.room.docking_bay.label + '.'; }
+  return '';
+}
+function leaseFolk(pids, n, tag) { const out = []; for (let k = 0; k < n; k++) { const pid = pids[k % pids.length]; if (!D.ppl[pid]) continue; const v = makeVolunteer(pid); v.id = tag + k; out.push(v); } return out; }
+function signLease(coId, deal, spot) {
+  const why = canLease(coId, deal, spot); if (why) return why; const L = LSE(), c = leaseCo(coId), Q = lease(), t = leaseTerms(coId, deal), day = Math.floor(S.t / DAY), G = econ();
+  if (S.station && CO()) {   // a station's council votes on who moves in
+    const K = council(), yes = clamp(0.65 + c.rep * 0.15 - (K.grievance || 0) / 150, 0.1, 0.95), r = rand(), n = 7, ay = Math.round(n * (r < yes ? Math.max(yes, 0.57) : Math.min(yes, 0.43)));
+    if (r >= yes) { Q.no = Q.no || {}; Q.no[coId] = day + 7; log('The council voted down the ' + c.name + ' lease, ' + ay + ' to ' + (n - ay) + '.', 'bad'); return 'The council voted it down, ' + ay + ' to ' + (n - ay) + '.'; }
+    log('The council approved the ' + c.name + ' lease, ' + ay + ' to ' + (n - ay) + '.', 'good'); }
+  const sp = spot != null ? spot : leaseSpots(coId)[0].id, l = { id: Q.nextId++, co: c.id, kind: c.kind, deal, since: day, owed: 0, loyal: 60, xp: 0, lvl: 1, jobs: 0, away: null, taken: 0 };
+  if (c.kind === 'claim') { l.col = sp; l.left = 100; } else l.room = sp;
+  if (c.kind === 'team') { G.treasury -= t.fee; l.members = leaseFolk(c.people, c.size, 'L' + l.id + 'm'); if (c.craft) { const b = freeBerth((D.ccls[c.craft] || { size: 1 }).size); l.ship = { cls: c.craft, berth: b.uid, colors: c.colors }; } }
+  else { G.treasury += t.fee; l.staff = c.kind === 'claim' ? [] : leaseFolk(c.people, c.tier, 'L' + l.id + 's'); if (c.kind === 'shuttle') l.ship = { cls: 'shuttle', at: sp, colors: c.colors }; }
+  Q.list.push(l); Q.board = Q.board.filter(x => x !== coId); Q.standing = Math.min(100, Q.standing + 2);
+  const where = c.kind === 'claim' ? 'a claim at ' + ((colonyById(sp) || {}).name || 'the colony') : 'the ' + D.room[L.kinds[c.kind].needs].label.toLowerCase();
+  log(c.name + ' signed on (' + L.deals[deal].label.toLowerCase() + ') and moved into ' + where + '.', 'good');
+  story(c.name + ' moved into ' + where + '. ' + c.blurb, [], 'ship'); leaseGuests(); return '';
+}
+function endLease(id, why) {
+  const l = leaseById(id); if (!l || l.ended) return 'Not active.'; if (l.away != null) return 'They are out on a job.'; const c = leaseCo(l.co), Q = lease(), day = Math.floor(S.t / DAY);
+  l.ended = day; l.endWhy = why || 'ended'; if (!why && day - l.since < (D.lse.rules.cancelDays || 14)) Q.standing = Math.max(0, Q.standing - 5);
+  setGuests([], 'ten' + l.id); setGuests([], 'tm' + l.id);
+  if (!why) log('You ended the lease with ' + (c ? c.name : 'a company') + '.', 'info'); return '';
+}
+function leaseTraffic() {   // public visitors a day through the terminal
+  const L = LSE(); if (!L) return 0; const n = S.rooms.filter(r => r.type === 'visitor_terminal' && r.built && !r.sealedIn).length; if (!n) return 0;
+  if (S.map && (S.map.trip || S.map.hop)) return 0;   // nobody can reach us between worlds
+  const kinds = new Set(leaseActive().filter(l => l.kind === 'concession').map(l => (leaseCo(l.co) || {}).biz));
+  return Math.round(L.rules.terminalTraffic * n + leasePerk('traffic') + kinds.size * L.rules.uniqueBonus);
+}
+function leaseGuests() {   // tenants' staff, hired teams and the public, as real people walking our decks
+  const L = LSE();
+  for (const l of S.lease ? S.lease.list : []) { const on = L && !l.ended; setGuests(on && l.staff ? l.staff.map(g => Object.assign({ ship: (leaseCo(l.co) || {}).name }, g)) : [], 'ten' + l.id); setGuests(on && l.members && l.away == null ? l.members.map(g => Object.assign({ ship: (leaseCo(l.co) || {}).name }, g)) : [], 'tm' + l.id); }
+  const tr = L ? leaseTraffic() : 0, day = Math.floor(S.t / DAY), cap = Math.min(tr, S.visitCap != null ? S.visitCap : 8), pids = Object.keys(D.ppl || {}).filter(id => D.ppl[id].crew && D.ppl[id].family !== 'human' || id === 'poignant');
+  const pub = []; if (cap > 0 && pids.length) for (let k = 0; k < cap; k++) { const v = makeVolunteer(pids[hstr(day + ':' + k) % pids.length]); v.id = 'd' + day + 'v' + k; v.ship = 'the visitor terminal'; pub.push(v); }
+  setGuests(pub, 'pub');
+}
+function leaseDay() {
+  const L = LSE(); if (!L) { if (S.lease) leaseGuests(); return; }
+  const Q = lease(), day = Math.floor(S.t / DAY), G = econ(), pr = G.price || 1, R = L.rules, act = leaseActive(); leaseBoard();
+  Q.standing = Math.min(100, Q.standing + R.standingPerDay + 0.1 * act.filter(l => l.owed === 0).length);
+  const tr = leaseTraffic(), awake = S.order.filter(id => P(id) && P(id).state === 'active').length; let inc = 0;
+  if (tr) { inc += Math.round(tr * R.visitorFee * pr); }
+  const shops = act.filter(l => l.kind === 'concession'), takeEach = shops.length ? (awake * R.crewSpend + tr * R.spendPerVisitor) * (1 + leasePerk('spend')) / shops.length : 0;
+  for (const l of act) { const c = leaseCo(l.co); if (!c) continue; const t = leaseTerms(l.co, l.deal);
+    if (l.kind === 'concession') { const take = takeEach * (0.7 + 0.15 * c.tier) * pr; l.today = Math.round(t.rent + take * t.share); inc += l.today; }
+    else if (l.kind === 'shuttle') { const fares = (c.perks.traffic || 0) * R.visitorFee * 2 * pr * (tr ? 1 : 0); l.today = Math.round(t.rent + fares * t.share); inc += l.today; }
+    else if (l.kind === 'claim') { const col = colonyById(l.col); if (!col || col.indep) { endLease(l.id, 'lost'); log(c.name + ' gave up its claim: the colony is gone.', 'info'); continue; }
+      let roy = Math.max(1, Math.round((c.rate || 5) * (l.left / 100))); const res = c.perks.royalty, k = col.res && col.res[res] != null ? res : 'metals';
+      if (rand() < leaseRisk(l, 'problems')) { roy = 0; const what = rand() < 0.5 ? 'a cave-in' : 'a strike'; col.loyalty = clamp(col.loyalty - 2, 0, 100); story(c.name + ' had ' + what + ' at ' + col.name + '. No royalties today.', [], 'colony'); }
+      col.res = col.res || {}; col.res[k] = (col.res[k] || 0) + roy; l.taken += roy; l.today = Math.round(t.rent);
+      if (leaseRisk(l, 'loyalty')) col.loyalty = clamp(col.loyalty + leaseRisk(l, 'loyalty'), 0, 100);
+      l.left = Math.max(0, l.left - (c.deplete || 1)); inc += l.today;
+      if (l.left <= 0) { endLease(l.id, 'tapped'); log(c.name + ' tapped out its claim at ' + col.name + ' and moved on.', 'info'); continue; } }
+    else if (l.kind === 'team') { if (l.away != null && !(S.missions || []).some(m => m.uid === l.away && !m.done)) l.away = null; if ((day - l.since) % 7 === 6) { if (G.treasury >= t.retainer) { G.treasury -= t.retainer; l.owed = 0; l.loyal = Math.min(100, l.loyal + 2); } else { l.owed++; l.loyal -= R.retainerLate; log(c.name + ' were not paid their retainer.', 'bad'); } }
+      if (l.loyal <= 0) { endLease(l.id, 'quit'); log(c.name + ' quit: unpaid and unhappy.', 'bad'); story(c.name + ' packed up and left' + (l.ship ? ' in their ' + l.ship.cls : '') + '.', [], 'ship'); continue; } }
+    for (const k of ['envy', 'escape', 'smell', 'theft', 'defect', 'brawl', 'bad_batch', 'incident', 'smuggle']) if (leaseRisk(l, k) && rand() < leaseRisk(l, k)) leaseTrouble(l, c, k);
+  }
+  G.treasury += inc; Q.lastIncome = inc;
+  // perks
+  const ppl = S.order.map(P).filter(p => p && p.state === 'active'), mood = Math.min(6, leasePerk('mood') + leasePerk('pets') + leasePerk('learn') * 5);
+  if (mood) for (const p of ppl) moodlet(p, 'Shops and services aboard', Math.round(mood), 2);
+  if (leasePerk('heal')) for (const p of ppl) if (p.health < 100) p.health = Math.min(100, p.health + leasePerk('heal') * 10);
+  if (leasePerk('food') && S.res.food != null) S.res.food += Math.round(ppl.length * leasePerk('food') * 10) / 10;
+  if (leasePerk('pawn')) G.treasury += Math.round(15 * leasePerk('pawn') * pr);
+  if (leasePerk('repair')) for (const c of S.fleet || []) if (c.cond < 100) c.cond = Math.min(100, c.cond + leasePerk('repair') * 10);
+  if (tr && rand() < Math.max(0, R.incidentBase + tr * R.securityPerTraffic / 100 - S.order.filter(id => P(id) && P(id).duty && /secur|guard|patrol/.test(P(id).duty)).length * 0.02)) {
+    const k = rand(); if (k < 0.4) { const n = Math.round(40 * pr); G.treasury -= n; story('A visitor walked off with ' + n + ' credits from the terminal.', [], 'crime'); }
+    else if (k < 0.8) { const p = ppl[Math.floor(rand() * ppl.length)]; if (p) { p.health = Math.max(20, p.health - 8); story(fullName(p) + ' got into a scuffle with a visitor at the terminal.', [p.id], 'crime'); } }
+    else story('Someone sprayed glyphs all over the visitor terminal. Security is looking into it.', [], 'crime'); }
+  if (S.station && CO()) { const K = council(); for (const l of act) { const c = leaseCo(l.co); if (c) K.grievance = Math.max(0, (K.grievance || 0) + (c.rep < 0 ? 0.2 : c.rep > 0 ? -0.05 : 0)); } }
+  leaseGuests();
+}
+function leaseTrouble(l, c, k) {
+  const ppl = S.order.map(P).filter(p => p && p.state === 'active'), one = () => ppl[Math.floor(rand() * ppl.length)], G = econ();
+  if (k === 'envy') { for (let i = 0; i < 3; i++) { const p = one(); if (p) moodlet(p, "Can't afford " + c.name, -2, 3); } }
+  else if (k === 'escape') { for (const p of ppl) moodlet(p, 'Something got loose from ' + c.name, -2, 1); story('Something escaped from ' + c.name + '. It was caught in a vent two decks down. Probably.', [], 'ship'); }
+  else if (k === 'smell') { for (const p of ppl) moodlet(p, 'The smell from ' + c.name, -1, 1); }
+  else if (k === 'theft') { const n = Math.round(25 * (G.price || 1)); G.treasury -= n; story('Something went missing near ' + c.name + '. ' + n + ' credits, to be exact.', [], 'crime'); }
+  else if (k === 'defect') { const p = one(); if (p) { p.health = Math.max(30, p.health - 6); story(fullName(p) + ' had a bad reaction to a part from ' + c.name + '.', [p.id], 'life'); } }
+  else if (k === 'brawl' || k === 'bad_batch') { const p = one(); if (p) { p.health = Math.max(30, p.health - 8); story(fullName(p) + (k === 'brawl' ? ' got hurt in a brawl at ' : ' got sick from something at ') + c.name + '.', [p.id], 'life'); } }
+  else if (k === 'incident') story(c.name + ' had a rough landing at the terminal. Nobody hurt; lots of shouting.', [], 'ship');
+  else if (k === 'smuggle') { const n = Math.round(80 * (G.price || 1)); G.treasury -= n; story('Inspectors came asking about ' + c.name + '\'s cargo. The fine was ' + n + ' credits.', [], 'crime'); }
+}
+function hireTeams() { return leaseActive().filter(l => l.kind === 'team'); }
+const TEAMSTAT = { security: 'combat', marksmanship: 'combat', piloting: 'piloting', navigation: 'piloting', astrogation: 'piloting', eva: 'discipline', survival: 'tactics', medicine: 'medical', xenobiology: 'medical', animal_care: 'medical', comms: 'stealth', diplomacy: 'discipline', logistics: 'tactics', repair: 'discipline', mining: 'discipline', geology: 'stealth', research: 'stealth' };
+function teamOdds(lid, type) {
+  const l = leaseById(lid), c = l && leaseCo(l.co), def = D.mission[type]; if (!l || !c || !def) return 0; const R = D.lse.rules;
+  const sk = (def.skills || []).map(s => c.stats[TEAMSTAT[s] || 'tactics'] || 0), avg = sk.length ? sk.reduce((a, b) => a + b, 0) / sk.length : c.stats.tactics;
+  return Math.round(Math.min(R.teamOddsCap, avg * R.teamOdds * (1 + 0.1 * (l.lvl - 1)) * (l.members && c.size ? Math.max(0.4, l.members.length / c.size) : 1)));
+}
+function teamReady(lid, odds) {
+  const l = leaseById(lid), c = l && leaseCo(l.co); if (!l || l.ended || !c) return 'That team is not with you.'; if (l.away != null) return c.name + ' are already out on a job.';
+  if (!l.members || !l.members.length) return c.name + ' have nobody left fit to go.';
+  if (l.owed) return c.name + ' won\'t work until they\'re paid what they\'re owed.';
+  const t = leaseTerms(l.co, l.deal); if (econ().treasury < t.job) return 'Their fee for a job is ' + t.job + ' and the treasury has ' + Math.floor(econ().treasury) + '.';
+  if (odds != null && odds < 35 && l.loyal < 75) return c.name + ' turned it down: odds of ' + odds + '% are too poor for them.';
+  return '';
+}
+function teamJobDone(m, result, disaster) {
+  const l = m.hire != null && leaseById(m.hire); if (!l) return; const c = leaseCo(l.co), R = D.lse.rules; l.away = null; l.jobs++;
+  if (result !== 'failure') { l.xp += R.xpPerJob + (result === 'great' ? 1 : 0); l.loyal = Math.min(100, l.loyal + 3); if (leaseRisk(l, 'brutal') && rand() < leaseRisk(l, 'brutal')) { rep().kind -= 1; story(c.name + ' were brutal on the job. Word gets around.', [], 'ship'); } }
+  else { l.loyal -= 4; if (l.members.length && rand() < (disaster ? 0.6 : 0.3)) { const i = Math.floor(rand() * l.members.length), g = l.members[i];
+    if (disaster) { l.members.splice(i, 1); l.loyal -= 10; story(g.name.first + ' ' + g.name.last + ' of ' + c.name + ' died on the job.', [], 'death'); } else story(g.name.first + ' ' + g.name.last + ' of ' + c.name + ' came back hurt.', [], 'life'); } }
+  l.lvl = Math.min(R.maxLevel, 1 + Math.floor(l.xp / R.levelEvery)); if (l.loyal <= 0) { endLease(l.id, 'quit'); log(c.name + ' quit after a bad job.', 'bad'); }
+}
+function metInfo() {   // shared with the fleet so friendships exist on both sides
+  const out = []; for (const id of S.order) { const p = P(id); if (!p || !p.contacts) continue;
+    for (const gid in p.contacts) { const c = p.contacts[gid], m = /^G:([^:]+):(.+)$/.exec(gid); if (!m || /^(st|pub|ten|tm)/.test(m[1])) continue; out.push({ p: p.id, pn: fullName(p), s: m[1], g: m[2], a: c.a, f: c.f, r: c.r || 0 }); } }
+  return out.sort((x, y) => (y.f + Math.abs(y.a)) - (x.f + Math.abs(x.a))).slice(0, 60);
+}
+function sharedMet() {
+  const F = fleetState(); if (!F || !F.joined) return;
+  for (const m of F.members || []) { if (m.id === F.id || !m.info || !Array.isArray(m.info.met)) continue;
+    for (const e of m.info.met.slice(0, 60)) { if (e.s !== F.id) continue; const p = P(e.g); if (!p || p.state === 'dead') continue; const gid = 'G:' + m.id + ':' + e.p;
+      p.contacts = p.contacts || {}; const c = p.contacts[gid] || (p.contacts[gid] = { n: String(e.pn || '?').slice(0, 60), s: bareShip(m.ship), a: 0, f: 0, r: 0, t: S.t });
+      c.a = Math.max(c.a, Math.round((+e.a || 0) * 0.9)); c.f = Math.max(c.f, Math.round(+e.f || 0)); c.r = Math.max(c.r || 0, Math.round((+e.r || 0) * 0.8)); trimContacts(p); } }
+}
 function fleetApply() {
   const F = fleetState(), seen = {}; let added = 0;
   for (const m of F.members || []) { if (m.id === F.id || m.status !== 'active' || !m.info) continue; const i = m.info;
@@ -4576,7 +4784,7 @@ function fleetApply() {
     const who = bareShip(m.ship);   // v0.79.1: remember who charted it; systems with their colonies count as charted
     for (const g of Array.isArray(i.vis) ? i.vis.slice(0, 200) : []) { const id = lidOf(String(g)); if (sysOf(id) && !seen[id]) seen[id] = who; }
     for (const c of Array.isArray(i.cols) ? i.cols.slice(0, 40) : []) { const id = lidOf(String(c.s || '')); if (sysOf(id) && !seen[id]) seen[id] = who; } }
-  F.seen = seen; nameSwapOnce(); sharedTrails(); return added;
+  F.seen = seen; nameSwapOnce(); sharedTrails(); sharedMet(); return added;
 }
 /* friends' ships and colonies, placed on our map */
 function fleetMarks() {
@@ -4805,6 +5013,8 @@ function load(json) {
   if (!S.dnaV) S.dnaV = 1;
   if (S.cfg && S.cfg.switches && S.cfg.switches.newsMood === undefined && D.morale) S.cfg.switches.newsMood = true;
   if (S.cfg && S.cfg.switches && S.cfg.switches.flightRaids === undefined) S.cfg.switches.flightRaids = true;
+  if (S.cfg && S.cfg.switches && S.cfg.switches.intermingle === undefined) S.cfg.switches.intermingle = true;
+  if (S.cfg && S.cfg.switches && S.cfg.switches.leases === undefined) S.cfg.switches.leases = true;
   if (!S.tips) S.tips = { seen: {}, on: true, walk: { on: false, step: 0, offered: false } };   // v0.96: older saves are offered tips and the walkthrough once
   for (const id in S.people || {}) { const q = S.people[id], o = q && q.clone && q.cloneOf && S.people[q.cloneOf]; if (o && o.species && !q.species) q.species = o.species; }   // v0.87: clones that came out human
   for (const k in S.genes || {}) { const g = S.genes[k]; if (g && g.kind === 'person' && g.base && !g.base.species && S.people && S.people[g.pid] && S.people[g.pid].species) g.base.species = S.people[g.pid].species; }
@@ -4878,7 +5088,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, jobsOf, jobAllowLeft, jobText, jobPost, jobCancel, jobsInfo, jobTakeIn, jobDoneIn, jobCanHandIn, jobHandOut, jobTakenMark, jobNote, putGift, flightsOnMap, myGuns, groupDefense, sharedTrails, taxRate, colTax, colRemit, setColonyTax, canColBiz, openColBiz, closeColBiz, bizFair, canDealBiz, dealBiz, colonyForMail, friendColonies, flightAttackForTest: o => flightAttack(o), craftOut, craftWhere, threatInfo, lureOf, colSpare, colKeep, basedAt, canBaseCraft, baseCraft, recallCraft, canColonyCraft, colonyCraft, freightPlan, canFreight, sendFreight, addFreightRoute, dropFreightRoute, destName, attackTrail, addContract, raidTrail, relayPoints, relayHop, canBuildRelay, buildRelay, newsMood, evRegion, pickKindForTest: () => pickKind(), gunneryInfo: () => gunnery(), adminFinishAll, adminEvent, chartedBy, lostTo, bringBack, rollCrew, lookFill, lookText, nameSwapOnce, knownNames, rollable, fleetOn, fleetState, fleetGroup, fleetCanSend, sendMax, sendAwake, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, shipSnapshot, snapKey, fleetEvFollow, fleetEventIn, fleetEvOut, fleetHzLog, fleetDockInfo, fleetCanDock, fleetDock, dockShared, dockMood, fleetShoreLeave, canDockHere, fleetTradeCheck, fleetTradePaid, giftStore, makeStation, stationNote, stationDonate, stationInfo, stationTake, stationGiveBack, fleetHoldStation, bankOf, bankDeposit, bankWithdraw, scheduleDrop, sysOf, stationSysGid, hallList, hallPost, hallBuy, hallCancel, stc, stcText, stcPropose, stcVote, stcTally, stcCount, stcCarry, stcBanned, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, jobsOf, jobAllowLeft, jobText, jobPost, jobCancel, jobsInfo, jobTakeIn, jobDoneIn, jobCanHandIn, jobHandOut, jobTakenMark, jobNote, putGift, lease, leaseCo, leaseActive, leaseById, leaseBoard, leaseDeals, leaseTerms, leaseSpots, canLease, signLease, endLease, leaseTraffic, leaseTierCap, leasePerk, hireTeams, teamOdds, teamReady, visitorsOnBoard, clearGuests, setGuests, guestsHere, guestLeaves, colonyVisitors, metInfo, sharedMet, flightsOnMap, myGuns, groupDefense, sharedTrails, taxRate, colTax, colRemit, setColonyTax, canColBiz, openColBiz, closeColBiz, bizFair, canDealBiz, dealBiz, colonyForMail, friendColonies, flightAttackForTest: o => flightAttack(o), craftOut, craftWhere, threatInfo, lureOf, colSpare, colKeep, basedAt, canBaseCraft, baseCraft, recallCraft, canColonyCraft, colonyCraft, freightPlan, canFreight, sendFreight, addFreightRoute, dropFreightRoute, destName, attackTrail, addContract, raidTrail, relayPoints, relayHop, canBuildRelay, buildRelay, newsMood, evRegion, pickKindForTest: () => pickKind(), gunneryInfo: () => gunnery(), adminFinishAll, adminEvent, chartedBy, lostTo, bringBack, rollCrew, lookFill, lookText, nameSwapOnce, knownNames, rollable, fleetOn, fleetState, fleetGroup, fleetCanSend, sendMax, sendAwake, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, shipSnapshot, snapKey, fleetEvFollow, fleetEventIn, fleetEvOut, fleetHzLog, fleetDockInfo, fleetCanDock, fleetDock, dockShared, dockMood, fleetShoreLeave, canDockHere, fleetTradeCheck, fleetTradePaid, giftStore, makeStation, stationNote, stationDonate, stationInfo, stationTake, stationGiveBack, fleetHoldStation, bankOf, bankDeposit, bankWithdraw, scheduleDrop, sysOf, stationSysGid, hallList, hallPost, hallBuy, hallCancel, stc, stcText, stcPropose, stcVote, stcTally, stcCount, stcCarry, stcBanned, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

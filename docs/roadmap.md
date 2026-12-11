@@ -1,11 +1,13 @@
 # SPACED: Manifest — roadmap
 
 Mat's checklist of what's next. Built work is logged in `build_log.md`; testing steps are in `test_checklist.md`; decisions are in `design.md`.
-Updated: Dec 11, 2026 (after v0.96).
+Updated: Dec 11, 2026 (after v0.97).
 
 ## Ready to build (scoped or greenlit)
 
 ### Up next
+- [ ] Mat to rewrite company names, blurbs and perks (data/leases.json; Mat's 11 are marked _by Mat, the rest are placeholders; keep the ids) and tune rents, fees and odds after playing.
+- [ ] Tenants part 2: renegotiate or swap a team's deal; teams escorting supply runs and freight; partner veto as a real choice when trouble starts; company ships flying to and from nearby colonies and stations on the map.
 - [ ] New layout: make it the default once tested. Idea for later: move the Look/Build mode buttons and Overlay onto the map (not needed now).
 - [ ] Mat to rewrite tip, walkthrough and Handbook text (all placeholder in data/tips.json; keep the ids).
 - [ ] Later: highlight the button a tip is about; more walkthrough chapters (colonies, missions, fleet) as players reach them.
@@ -13,6 +15,7 @@ Updated: Dec 11, 2026 (after v0.96).
 - [ ] Remote station orders, part 2: more quick orders from Comms (start the station's own supply runs, wake the next sleeper, assign jobs) as Mat finds he wants them. Part 1 is built (v0.85).
 
 ### Done recently
+- [x] v0.97: visitors from docked ships, stations and our colonies come aboard as real people (friends, rivals, romance, shared through check-ins, transfer for a cross-ship couple); Build it now buttons; tenants and charters (contract board, 35 alien and Poignance companies, Landlord/Partner/Charter deals, Visitor terminal with public visitors, shuttle lines, storefronts in company colours and styles, company ships); hired teams on missions (Contractor quarters); mining claims at colonies; station councils vote on leases.
 - [x] v0.96: tips the first time you open every tab, sub-tab, mode and panel, and the first time you pick each room (they pause the game; saved per save; on/off and reset in Settings); CAM's Handbook (Log → Handbook, and the ? at the top) with every tip, room, duty, resource and mission, found or not, searchable and filterable, with Show me; fix-it help on falling Ship status lines; CAM's walkthrough for new games (offered once to older saves). Validator now requires a tip for every tip the game shows.
 - [x] v0.95: New layout stages 2–4: Space (sections listed on the left, system details and our craft on the right, Operations cards fold and remember), Crew (filters and outline left, Assign/details opens on the right), Manifest (filters left, files open on the right), Log (Captain's Log centre, crew stories left, the Daily Gale right). Rooms list shows room pictures, with problem rooms first in red.
 - [x] v0.94: New layout (beta, Menu → Settings switch), stage 1: on wide screens the Ship page uses side columns (build queue and rooms left; ship status and the build panel right) with the centre column unchanged; new build menu everywhere: room catalog with search, categories, recent, favourites and pictures of each room from the real 3D models; placement tools floating on the map; keyboard shortcuts on desktop. Ships docked at a station help defend it.
@@ -35,6 +38,7 @@ Updated: Dec 11, 2026 (after v0.96).
 - [ ] Trade runs to native peoples.
 
 ### Ship life
+- [ ] Intermingling part 2: visitors at events across ships (weddings, parties, funerals), hosting a party at a station, station bars on a schedule, families and children spanning two ships, culture rubbing off between ships, incidents between ships' crews, tenant families, crews from NPC ships once NPC traffic flies.
 - [ ] First person part 2: doors and frames, furniture and consoles, using/repairing/checking stations, talking to people in place, colony first person, animals at eye level, better ride-along when someone lies down.
 - [ ] Accident pack: varied ship and colony accidents, mostly injuries, cooldowns, skill and condition driven; switched OFF by default.
 - [ ] Food types split: meat, eggs/dairy, vegetables, grains, fish, alien.
@@ -52,6 +56,7 @@ Updated: Dec 11, 2026 (after v0.96).
 - [ ] Remove the one-time name swap (`nameSwapOnce`) once Mat and his partner are past it.
 
 ## Needs scoping
+- [ ] Sickness system (scope carefully first: how illness spreads, visitors and tenants as carriers, med bay, quarantine, switch).
 - [ ] Other characters flying for real: native traders, station traffic and other ships on real routes, which can be raided (rescue / investigate chances) and seen on the map. Pairs with the next item.
 - [ ] Discoverable alien villages, outposts and trading posts to find while exploring (where traders fly between).
 - [ ] Meet-ups mid-flight: send an escort to join a flight at a chosen system, or hand off cargo or people between our craft on the way (after real trajectories). For now an escort leaves together with the craft it guards.

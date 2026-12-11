@@ -883,5 +883,59 @@
     "notes": "Grows animals and people from the gene vault. Animals take days, people take weeks. A clone has the body, never the memories.",
     "about": "Grows animals (days) and people (weeks) from the gene vault. Clones have the body, never the memories.",
     "staffTip": "A cloning technician makes clones grow faster."
+  },
+  {
+    "id": "visitor_terminal",
+    "label": "Visitor terminal",
+    "dept": "flight",
+    "w": 2,
+    "h": 2,
+    "power": -2,
+    "staff": 1,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 60,
+      "parts": 20
+    },
+    "notes": "A public landing area through the hull for open traffic, separate from your hangars and docking bays. Needs an outside wall.",
+    "about": "Lets the public come aboard: visitors spend at your tenants' shops and pay landing fees. Shuttle lines lease berths here. Needs an outside wall.",
+    "staffTip": "Dock crew keep traffic moving; security on duty keeps trouble down.",
+    "_v": "v0.97"
+  },
+  {
+    "id": "lease_shop",
+    "label": "Leased storefront",
+    "dept": "logistics",
+    "w": 2,
+    "h": 2,
+    "power": -1,
+    "staff": 0,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 30,
+      "parts": 5
+    },
+    "notes": "An empty shop space for a tenant company to move into.",
+    "about": "Space a tenant company rents for a shop: they pay rent, bring their own staff and storefront, and serve your crew and visitors.",
+    "staffTip": "Tenants staff it themselves.",
+    "_v": "v0.97"
+  },
+  {
+    "id": "contractor_quarters",
+    "label": "Contractor quarters",
+    "dept": "security",
+    "w": 2,
+    "h": 2,
+    "power": -1,
+    "staff": 0,
+    "unlockAct": 1,
+    "cost": {
+      "metals": 40,
+      "parts": 10
+    },
+    "notes": "Bunks and lockers for a hired team.",
+    "about": "Houses one hired team (mercenaries, tactical specialists, scouts). Teams that bring their own craft also need a free berth.",
+    "staffTip": "The team lives here; it needs no crew.",
+    "_v": "v0.97"
   }
 ]

@@ -212,3 +212,13 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - New layout (decided Dec 11, 2026; stage 1 built v0.94): behind a settings switch (classic stays available). The centre column keeps today's width on every page; two equal, narrower side columns use the empty space on wide screens (from about 1,750 px); on smaller screens side content stays in the centre or opens as a sheet or drawer. Lists and queues on the left, details and tools on the right. Build menu: catalog (search, categories, recent, favourites, room pictures from the real 3D models), placement tools on the map, clicking the map only moves the ghost. Stages: Ship/build → Space → Crew and Manifest → Log (Captain's Log centre, crew stories and the Daily Gale at the sides, tab row kept). Layout only: no art changes.
 - Tips and tutorial (decided Dec 11, 2026; built v0.96): first-time tips for every tab, sub-tab, mode, panel and room; they pause the game; remembered per save; on/off and reset in Settings. CAM's Handbook holds every tip and entry whether found or not (marked), searchable and filterable, opened from Log or the ? button. Failing status lines explain how to fix them. CAM's walkthrough is on by default for new games and offered once to existing saves. Every new feature must ship with its tip (validator-enforced).
 
+## Visitors, tenants and charters (decided Dec 11, 2026)
+- Visitors are real people in our sim while aboard (from docked ships, stations, colonies we orbit, the public terminal, tenants' staff, hired teams). They don't join the crew count; they eat our food. No hard cap: a setting (default 40 desktop / 15 phone, max 80).
+- Friendships and romances with visitors are remembered and shared through the fleet check-in. A cross-ship romance can lead to a transfer.
+- Third-party companies are alien peoples or Poignance descendants, never plain humans. Staff use those peoples' names.
+- Deal levels: Landlord (rent), Partner (less rent, a share, a say), Charter (teams work for us). Tiers ★–★★★ unlock with standing.
+- Storefront signs are abstract glyphs with no text; every style is also said in words.
+- Teams can refuse hopeless jobs and quit if unpaid or mistreated (Mat accepted). Tenants use our resources.
+- Station leases go to the station council's vote; tenants affect the council's mood.
+- Switches: Intermingling, Tenants and charters.
+

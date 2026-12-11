@@ -27,6 +27,35 @@ function tiles(cells, h, m, y, wx, wz, scale) {
   cells.forEach(([x, z], i) => { d.position.set(wx(x), y, wz(z)); d.scale.set(CELL * (scale || 0.98), h, CELL * (scale || 0.98)); d.updateMatrix(); im.setMatrixAt(i, d.matrix); });
   im.instanceMatrix.needsUpdate = true; return im;
 }
+/* v0.97: a tenant's storefront. The company's two colours, a style (neon, corporate, industrial, ramshackle, exotic), props for
+   what it sells, and a sign of abstract glyphs (no words). The Handbook and the tenant list say the style in words. */
+function storefront(g, r, wx, wz, SIM) {
+  const l = SIM.leaseActive().find(q => q.room === r.uid), c = l && SIM.leaseCo(l.co); if (!c || !r.cells.length) return;
+  const c0 = new T.Color(c.colors[0]).getHex(), c1 = new T.Color(c.colors[1]).getHex(), cells = r.cells, h = hstrDV(c.id);
+  const cx = cells.reduce((a, q) => a + wx(q[0]), 0) / cells.length, cz = cells.reduce((a, q) => a + wz(q[1]), 0) / cells.length, minz = Math.min(...cells.map(q => wz(q[1]))) - CELL / 2 + 0.3;
+  const front = c.style === 'neon' ? glow(c0) : toon(c0), body = toon(c1);
+  add(g, new T.BoxGeometry(Math.min(3.2, cells.length * 1.2), 1.2, 0.15), body, cx, 1.7, minz, 1.04);   // sign board
+  for (let i = 0; i < 4; i++) { const k = (h >> (i * 3)) & 7, x = cx - 1.05 + i * 0.7;   // glyphs: shapes, never letters
+    const geo = k % 4 === 0 ? new T.CircleGeometry(0.2, 12) : k % 4 === 1 ? new T.CircleGeometry(0.22, 3) : k % 4 === 2 ? new T.PlaneGeometry(0.34, 0.34) : new T.RingGeometry(0.1, 0.22, 10);
+    const m = new T.Mesh(geo, glow(c0)); m.position.set(x, 1.7 + ((k & 4) ? 0.15 : -0.1), minz + 0.09); m.rotation.z = (k & 1) ? 0.4 : 0; g.add(m); }
+  if (c.style === 'neon') { add(g, new T.BoxGeometry(Math.min(3.3, cells.length * 1.2 + 0.1), 0.05, 0.05), glow(c0), cx, 2.33, minz); add(g, new T.BoxGeometry(Math.min(3.3, cells.length * 1.2 + 0.1), 0.05, 0.05), glow(c0), cx, 1.07, minz); }
+  else if (c.style === 'corporate') add(g, new T.BoxGeometry(Math.min(3.4, cells.length * 1.25), 0.1, 0.4), toon(0xeeeeee), cx, 2.35, minz);
+  else if (c.style === 'industrial') for (const s of [-1, 1]) add(g, new T.BoxGeometry(0.12, 2.3, 0.12), toon(0x5a5a5a), cx + s * Math.min(1.6, cells.length * 0.6), 1.15, minz, 1.04);
+  else if (c.style === 'ramshackle') { const b = add(g, new T.BoxGeometry(1.6, 0.12, 0.08), toon(0x7a5a3a), cx - .3, 2.35, minz); b.rotation.z = 0.12; }
+  else if (c.style === 'exotic') for (const s of [-1, 1]) add(g, new T.SphereGeometry(0.28, 10, 8), front, cx + s * Math.min(1.5, cells.length * 0.55), 2.3, minz);
+  add(g, new T.BoxGeometry(Math.min(2.8, cells.length * 1.0), 0.8, 0.5), front, cx, 0.5, minz + 0.6, 1.04);   // counter
+  const each = f => cells.forEach(([x, y], i) => f(wx(x), wz(y), i)), b = c.biz;
+  each((x, z, i) => { if (i === 0) return; const y0 = 0.2;
+    if (b === 'bar' || b === 'diner' || b === 'spa') { add(g, new T.CylinderGeometry(0.35, 0.35, 0.5, 10), body, x, y0 + .25, z, 1.05); add(g, new T.CylinderGeometry(0.12, 0.12, 0.45, 8), toon(c0), x + .5, y0 + .22, z); }
+    else if (b === 'retail' || b === 'pawn') { for (const s of [-0.3, 0.3]) add(g, new T.BoxGeometry(1.2, 0.12, 0.35), body, x, y0 + 0.4 + (s + .3) * 1.2, z + .2, 1.05); add(g, new T.BoxGeometry(0.2, 0.2, 0.2), glow(c0), x, y0 + .6, z + .2); }
+    else if (b === 'clinic' || b === 'clone_parts') { add(g, new T.BoxGeometry(1.1, 0.35, 0.55), toon(0xd9d2c4), x, y0 + .2, z); add(g, new T.CylinderGeometry(0.25, 0.25, 1.0, 10), glow(c0), x + .5, y0 + .5, z - .3); }
+    else if (b === 'vending' || b === 'arcade') { add(g, new T.BoxGeometry(0.6, 1.4, 0.5), body, x, y0 + .7, z, 1.05); add(g, new T.BoxGeometry(0.45, 0.5, 0.02), glow(c0), x, y0 + 1.0, z + .26); }
+    else if (b === 'creatures') { add(g, new T.BoxGeometry(0.9, 0.7, 0.9), new T.MeshBasicMaterial({ color: c0, wireframe: true }), x, y0 + .35, z); add(g, new T.SphereGeometry(0.18, 8, 6), toon(0x7be36a), x, y0 + .2, z); }
+    else if (b === 'fertilizer') for (let k = 0; k < 3; k++) add(g, new T.SphereGeometry(0.28, 8, 6), toon(0x8a6a3a), x - .3 + k * .3, y0 + .2 + (k === 1 ? .3 : 0), z, 1.05);
+    else if (b === 'school') add(g, new T.BoxGeometry(0.8, 0.5, 0.5), body, x, y0 + .25, z, 1.05);
+    else add(g, new T.BoxGeometry(1.0, 0.6, 0.5), body, x, y0 + .3, z, 1.05); });
+}
+function hstrDV(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function props(g, type, cells, col, wx, wz) {
   const cx = cells.reduce((a, c) => a + wx(c[0]), 0) / cells.length, cz = cells.reduce((a, c) => a + wz(c[1]), 0) / cells.length;
   const each = f => cells.forEach(([x, y], i) => f(wx(x), wz(y), i));
@@ -36,6 +65,9 @@ function props(g, type, cells, col, wx, wz) {
     case 'hydroponics': case 'aquaculture': each((x, z) => { for (let r = -1; r <= 1; r++) add(g, new T.BoxGeometry(1.6, 0.35, 0.3), toon(type === 'aquaculture' ? 0x3a8aa8 : 0x6fb04a), x, 0.35, z + r * 0.55); }); break;
     case 'quarters': each((x, z, i) => { add(g, new T.BoxGeometry(1.5, 1.0 + (i % 2) * 0.4, 1.5), toon(col), x, 0.65, z, 1.04); add(g, new T.BoxGeometry(1.52, 0.12, 1.52), glow(0xf0a63a), x, 0.85, z); }); break;
     case 'lounge': case 'mess_hall': case 'commons': each((x, z) => { add(g, new T.CylinderGeometry(0.4, 0.4, 0.5, 10), toon(0x3a2a20), x, 0.4, z, 1.06); add(g, new T.SphereGeometry(0.12, 8, 6), glow(0xff8a3a), x, 0.8, z); }); break;
+    case 'lease_shop': each((x, z, i) => { if (i === 0) add(g, new T.BoxGeometry(1.6, 0.9, 0.5), dark, x, 0.5, z - .5, 1.04); }); break;
+    case 'visitor_terminal': each((x, z, i) => { add(g, new T.BoxGeometry(1.4, 0.06, 1.4), toon(0x3e4a52), x, 0.24, z); add(g, new T.BoxGeometry(0.3, 0.06, 1.2), glow(i % 2 ? 0xf0a63a : 0x4fc2b2), x + .55, 0.28, z); if (i === 0) { add(g, new T.BoxGeometry(1.2, 0.8, 0.4), metal, x, 0.6, z - .5, 1.04); add(g, new T.BoxGeometry(0.9, 0.3, 0.05), glow(0x9fe6ff), x, 1.15, z - .3); } }); break;
+    case 'contractor_quarters': each((x, z, i) => { add(g, new T.BoxGeometry(1.4, 0.9, 0.6), toon(0x4a4f3a), x, 0.55, z - .35, 1.04); add(g, new T.BoxGeometry(0.5, 1.4, 0.4), metal, x + .45, 0.8, z + .4, 1.04); add(g, new T.BoxGeometry(0.08, 0.08, 0.3), glow(0xff6b4a), x + .45, 1.3, z + .62); }); break;
     case 'galley': each((x, z) => { add(g, new T.BoxGeometry(1.5, 0.6, 0.6), metal, x, 0.4, z, 1.04); add(g, new T.BoxGeometry(0.4, 0.05, 0.3), glow(0xff8a3a), x, 0.72, z); }); break;
     case 'medbay': each((x, z) => { add(g, new T.BoxGeometry(1.2, 0.35, 0.6), toon(0xd9d2c4), x, 0.35, z); add(g, new T.BoxGeometry(0.25, 0.25, 0.05), glow(0xff6b4a), x, 0.9, z - .6); }); break;
     case 'cryo_bay': each((x, z) => { add(g, new T.CylinderGeometry(0.35, 0.35, 1.5, 10), toon(0x1d3a3a), x - .4, 0.8, z, 1.05); add(g, new T.CylinderGeometry(0.35, 0.35, 1.5, 10), toon(0x1d3a3a), x + .4, 0.8, z, 1.05); add(g, new T.BoxGeometry(1.4, 0.06, 0.2), glow(0x4fc2b2), x, 1.6, z); }); break;
@@ -149,7 +181,7 @@ function create(container, opts) {
         for (const [x, y] of r.cells) for (const [a, b, ex, ez, sw, sd] of [[1, 0, .5, 0, .12, 1], [-1, 0, -.5, 0, .12, 1], [0, 1, 0, .5, 1, .12], [0, -1, 0, -.5, 1, .12]])
           if (!r.cells.some(c => c[0] === x + a && c[1] === y + b) && !DOORS.has((y * W + x) + '>' + ((y + b) * W + x + a))) { const wm2 = add(g, BOX, toon(mix(col, 0xffffff, 0.25)), wx(x) + ex * CELL * 0.96, 0.45, wz(y) + ez * CELL * 0.96); wm2.scale.set(sw * CELL, 0.5, sd * CELL); wm2.userData.wall = 1; }
       }
-      props(g, r.type, r.cells, col, wx, wz);
+      props(g, r.type, r.cells, col, wx, wz); if (SIM.leaseActive) storefront(g, r, wx, wz, SIM);
       const ci = SIM.connInfo(r.uid);
       if (ci && ci.door) { const [x, y, a, b] = ci.door; add(g, BOX, glow(0xf0a63a), wx(x) + a * CELL * 0.48, 0.55, wz(y) + b * CELL * 0.48).scale.set(a ? 0.12 : CELL * 0.45, 0.7, b ? 0.12 : CELL * 0.45); }
       const broken = r.cond < 30;
@@ -184,8 +216,9 @@ function create(container, opts) {
     }
     crit = critters;
     const life = SIM.LIFEON && SIM.LIFEON();
-    for (const id of S.order) {
-      const p = S.people[id]; if (!['active', 'reviving'].includes(p.state)) continue; if (HIDE.has(id)) continue;   // v0.84: away visiting a docked ship
+    const VIS = new Set(SIM.visitorsOnBoard ? SIM.visitorsOnBoard() : []);   // v0.97: real visitors walk the decks too
+    for (const id of S.order.concat([...VIS].filter(x => !S.order.includes(x)))) {
+      const p = S.people[id]; if (!p || (!['active', 'reviving'].includes(p.state) && !VIS.has(id))) continue; if (HIDE.has(id)) continue;   // v0.84: away visiting a docked ship
       const du = p.duty && D.duty[p.duty];
       let room = life && p.act && p.act.room != null ? S.rooms.find(r => r.uid === p.act.room) : p.state === 'reviving' ? cryo : du && du.room !== 'anywhere' ? S.rooms.find(r => r.type === du.room && r.built) : home;
       if (!room) room = home; if (!room) continue;
@@ -488,7 +521,7 @@ function create(container, opts) {
     attach(el) { el.appendChild(wrap); size(); },
     update(state, data, sim, g, di) {
       S = state; D = data; SIM = sim; DI = Math.min(di || 0, S.decks.length - 1);
-      const OVk = opts.overlay && opts.overlay(), s = JSON.stringify([DI, OVk, (S.herds || []).map(h => h.sp + h.count).join(''), S.rooms.map(r => (r.decor || []).length).join(''), S.fauna ? S.rooms.filter(r => r.type === 'xeno_lab').map(r => JSON.stringify(r.held || {})).join('') : 0, OVk ? S.rooms.filter(r => (r.deck || 0) === DI).map(r => (overlayInfo(OVk, r, S, D, SIM) || {}).text).join('|') : '', S.rooms.map(r => (r.mk || 1) + (r.up ? 'u' : '')).join(''), (S.parts || []).filter(p => p.room).map(p => p.id + p.face + p.x + ',' + p.y).join(''), S.rooms.map(r => r.sealedIn ? 1 : 0).join(''), S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || '') + SIM.mutations(S.people[id]).map(x => x.zone + x.m.type + x.m.tier).join('')), ((opts.guests && opts.guests()) || []).map(g => g.id).join(','), ((opts.hide && opts.hide()) || []).join(','), ((opts.docked && opts.docked()) || []).map(d => d.id + ':' + (d.S ? 1 : 0)).join(',')]);
+      const OVk = opts.overlay && opts.overlay(), s = JSON.stringify([DI, OVk, (S.herds || []).map(h => h.sp + h.count).join(''), S.rooms.map(r => (r.decor || []).length).join(''), SIM.leaseActive ? SIM.leaseActive().map(l => l.id + ':' + (l.room || '')).join(',') : '', S.fauna ? S.rooms.filter(r => r.type === 'xeno_lab').map(r => JSON.stringify(r.held || {})).join('') : 0, OVk ? S.rooms.filter(r => (r.deck || 0) === DI).map(r => (overlayInfo(OVk, r, S, D, SIM) || {}).text).join('|') : '', S.rooms.map(r => (r.mk || 1) + (r.up ? 'u' : '')).join(''), (S.parts || []).filter(p => p.room).map(p => p.id + p.face + p.x + ',' + p.y).join(''), S.rooms.map(r => r.sealedIn ? 1 : 0).join(''), S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || '') + SIM.mutations(S.people[id]).map(x => x.zone + x.m.type + x.m.tier).join('')), ((opts.guests && opts.guests()) || []).map(g => g.id).join(','), (SIM.visitorsOnBoard ? SIM.visitorsOnBoard() : []).join(','), ((opts.hide && opts.hide()) || []).join(','), ((opts.docked && opts.docked()) || []).map(d => d.id + ':' + (d.S ? 1 : 0)).join(',')]);
       if (s !== sig) { sig = s; rebuild(); }
       drawGhost(g); size();
     },

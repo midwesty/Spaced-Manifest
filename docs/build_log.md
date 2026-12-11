@@ -1,5 +1,21 @@
 # Build log
 
+## v0.97.0 — visitors for real, Build it now, tenants and charters, hired teams, mining claims (Dec 11, 2026)
+- Visitors (switch: Intermingling): people from docked ships, stations we keep or command, and colonists of the world we orbit come aboard 08:00–22:00 as real people. They use our rooms, eat our food, make friends and enemies, and can fall in love with our crew. A visitor's card says where they're from and who they've met. Friendships are remembered after they leave ("Friends on other ships" in a person's file) and shared through the fleet check-in, so the other ship's game knows them too. A cross-ship romance offers a Transfer. Settings: Visitors aboard at once (default 40 on desktop, 15 on phones, up to 80).
+- Build it now: any "you need a ___" message about a missing room has a 🛠 Build ___ now button that opens build mode with that room picked.
+- Three new rooms: Visitor terminal (a public landing through the hull), Leased storefront, Contractor quarters.
+- Tenants and charters (Crew → Economy; switch in Settings): a contract board refreshes weekly with about six offers, weighted toward peoples who live nearby. 35 companies (Mat's 11 plus 24 placeholders), all alien peoples or Poignance descendants, ★ to ★★★. Better companies sign as your standing grows (standing rises each day, faster with tenants in good standing; ending a lease early costs some).
+  - Deals: Landlord (fixed rent), Partner (less rent, a share of takings, and a say that halves the trouble they cause), Charter (teams work for you).
+  - Shops move into a Leased storefront and bring perks and trouble (Blarp and Rashburn's: morale and spending, envy; Slurry Cola; Tentacle and Claw: more and safer births; Totally Legal Exotic Creatures: pets, escapes; All Dung!: crops, smell; Insane Sammy's: junk to credits; Discount Body Parts: faster cloning, faulty parts; and more).
+  - The Visitor terminal brings public visitors (real people walking our decks) who pay landing fees and shop with our tenants; more kinds of shop draw more traffic; more traffic brings more security trouble. Nobody comes while we're between worlds.
+  - Shuttle lines lease the terminal: more traffic, rent plus a share of fares. Their ships come and go in company colours on a timetable (still images with reduced motion).
+  - Storefronts: each shop has its company's two colours, a style (neon, corporate, industrial, ramshackle, exotic) said in words for screen readers, props for what it sells, and a sign of abstract glyphs (no words).
+  - Tenant staff live aboard as real people (they eat).
+- Hired teams (needs Contractor quarters; teams with their own ship also need a free hangar or docking bay berth, and park it there in their colours): stats for Combat, Tactics, Piloting, Stealth, Medical, Discipline; size, gear, specialties. Pick one on the mission planner: they add to the odds for that mission's skills. Signing fee, weekly retainer, a fee per job. They level up with jobs, can be hurt or killed, lose loyalty when unpaid or after bad jobs and quit at zero, and turn down jobs with odds under 35% unless very loyal. Let God Sort can be brutal (hurts our name); Run Gunners bring inspections and fines.
+- Mining claims: a mining company (Mo Metal Mo Problems and others) takes a claim at one of our colonies, pays rent and royalties into the colony's stores, runs the deposit down until it's tapped out, and brings cave-ins and strikes and loyalty dips.
+- Stations: when we run a station, its council votes on each lease (approval depends on the company's reputation and the council's mood); shady tenants make the council grumble each day, good ones calm it.
+- Tests: sim sections 96 (visitors) and 97 (tenants, teams, claims, switch, saves); browser checks for the tenants card, Build it now, signing, tenant staff and their card, the storefront, and the team picker.
+
 
 
 

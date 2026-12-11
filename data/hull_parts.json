@@ -422,6 +422,20 @@
         "w",
         "e"
       ]
+    },
+    "visitor_terminal": {
+      "id": "th_terminal",
+      "label": "Public landing",
+      "shape": "dock_collar",
+      "faces": [
+        "n",
+        "s",
+        "e",
+        "w",
+        "bottom",
+        "top"
+      ],
+      "launches": true
     }
   },
   "gunnery": {

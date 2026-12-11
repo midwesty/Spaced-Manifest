@@ -1,0 +1,1039 @@
+{
+ "_about": "v0.97 Tenants and charters. Third-party companies (alien peoples and descendants of the Poignance) lease space: shops in leased storefronts, shuttle lines at a Visitor terminal, teams in Contractor quarters, and mining claims at colonies. Names marked _by Mat are his; the rest are placeholders to rewrite or add to (keep ids).",
+ "rules": {
+  "boardSize": 6,
+  "refreshDays": 7,
+  "standingPerDay": 0.15,
+  "tierAt": [
+   0,
+   20,
+   50
+  ],
+  "terminalTraffic": 6,
+  "uniqueBonus": 1.5,
+  "visitorFee": 3,
+  "spendPerVisitor": 4,
+  "crewSpend": 0.6,
+  "securityPerTraffic": 0.08,
+  "incidentBase": 0.03,
+  "cancelDays": 14,
+  "teamOdds": 0.22,
+  "teamOddsCap": 30,
+  "teamEscort": 0.5,
+  "retainerLate": 8,
+  "xpPerJob": 1,
+  "levelEvery": 3,
+  "maxLevel": 5
+ },
+ "kinds": {
+  "concession": {
+   "label": "Shop",
+   "needs": "lease_shop",
+   "icon": "🏪"
+  },
+  "shuttle": {
+   "label": "Shuttle line",
+   "needs": "visitor_terminal",
+   "icon": "🚌"
+  },
+  "team": {
+   "label": "Team",
+   "needs": "contractor_quarters",
+   "icon": "🛡"
+  },
+  "claim": {
+   "label": "Mining claim",
+   "needs": "colony",
+   "icon": "⛏"
+  }
+ },
+ "deals": {
+  "landlord": {
+   "label": "Landlord",
+   "about": "Fixed rent. No say in what they do.",
+   "rent": 1.0,
+   "share": 0
+  },
+  "partner": {
+   "label": "Partner",
+   "about": "Less rent, a share of their takings, and a say: you veto their riskiest moves, so trouble from them is halved.",
+   "rent": 0.6,
+   "share": 0.2
+  },
+  "charter": {
+   "label": "Charter",
+   "about": "They work for you: send them on missions, escorts and runs. You pay a retainer and a fee per job.",
+   "rent": 0,
+   "share": 0
+  }
+ },
+ "tierCost": {
+  "1": {
+   "fee": 200,
+   "rent": 25,
+   "retainer": 120,
+   "job": 60
+  },
+  "2": {
+   "fee": 600,
+   "rent": 60,
+   "retainer": 300,
+   "job": 140
+  },
+  "3": {
+   "fee": 1500,
+   "rent": 130,
+   "retainer": 700,
+   "job": 300
+  }
+ },
+ "styles": {
+  "neon": "neon storefront",
+  "corporate": "clean corporate front",
+  "industrial": "industrial front",
+  "ramshackle": "ramshackle stall",
+  "exotic": "exotic grown front"
+ },
+ "companies": [
+  {
+   "id": "blarp_rashburn",
+   "name": "Blarp and Rashburn's",
+   "kind": "concession",
+   "biz": "retail",
+   "tier": 3,
+   "people": [
+    "lumari",
+    "thallin"
+   ],
+   "style": "corporate",
+   "colors": [
+    "#e8d27a",
+    "#2b2440"
+   ],
+   "blurb": "High-end retail from the Blarpo district.",
+   "perks": {
+    "mood": 2,
+    "spend": 0.25
+   },
+   "risk": {
+    "envy": 0.1
+   },
+   "rep": 1,
+   "_by": "Mat"
+  },
+  {
+   "id": "slurry_cola",
+   "name": "Slurry Cola",
+   "kind": "concession",
+   "biz": "vending",
+   "tier": 1,
+   "people": [
+    "poignant",
+    "cindrak"
+   ],
+   "style": "neon",
+   "colors": [
+    "#ff4fa3",
+    "#4fe0ff"
+   ],
+   "blurb": "The galaxy's only cola made completely of clones.",
+   "perks": {
+    "mood": 1
+   },
+   "risk": {},
+   "rep": 0,
+   "_by": "Mat"
+  },
+  {
+   "id": "tentacle_claw",
+   "name": "Tentacle and Claw Birth Clinic",
+   "kind": "concession",
+   "biz": "clinic",
+   "tier": 2,
+   "people": [
+    "thallin"
+   ],
+   "style": "corporate",
+   "colors": [
+    "#9fe0c8",
+    "#ffffff"
+   ],
+   "blurb": "Births, safely, for every body plan.",
+   "perks": {
+    "preg": 0.3,
+    "birthSafe": 0.5
+   },
+   "risk": {},
+   "rep": 1,
+   "_by": "Mat"
+  },
+  {
+   "id": "legal_exotics",
+   "name": "Totally Legal Exotic Creatures",
+   "kind": "concession",
+   "biz": "creatures",
+   "tier": 2,
+   "people": [
+    "cindrak",
+    "poignant"
+   ],
+   "style": "exotic",
+   "colors": [
+    "#7be36a",
+    "#3a1f4f"
+   ],
+   "blurb": "Totally legal. Don't ask.",
+   "perks": {
+    "mood": 1,
+    "pets": 1
+   },
+   "risk": {
+    "escape": 0.02
+   },
+   "rep": -1,
+   "_by": "Mat"
+  },
+  {
+   "id": "all_dung",
+   "name": "All Dung!",
+   "kind": "concession",
+   "biz": "fertilizer",
+   "tier": 1,
+   "people": [
+    "thallin",
+    "cindrak"
+   ],
+   "style": "industrial",
+   "colors": [
+    "#8a6a3a",
+    "#d9c47a"
+   ],
+   "blurb": "The dung dung best fertilizer.",
+   "perks": {
+    "crops": 0.15
+   },
+   "risk": {
+    "smell": 0.05
+   },
+   "rep": 0,
+   "_by": "Mat"
+  },
+  {
+   "id": "insane_sammys",
+   "name": "Insane Sammy's Pawn Shop",
+   "kind": "concession",
+   "biz": "pawn",
+   "tier": 1,
+   "people": [
+    "poignant"
+   ],
+   "style": "ramshackle",
+   "colors": [
+    "#ffcf3a",
+    "#c43a3a"
+   ],
+   "blurb": "You probably didn't want that anymore anyway.",
+   "perks": {
+    "pawn": 1
+   },
+   "risk": {
+    "theft": 0.03
+   },
+   "rep": -1,
+   "_by": "Mat"
+  },
+  {
+   "id": "discount_parts",
+   "name": "Discount Body Parts",
+   "kind": "concession",
+   "biz": "clone_parts",
+   "tier": 2,
+   "people": [
+    "poignant",
+    "lumari"
+   ],
+   "style": "neon",
+   "colors": [
+    "#c4f04a",
+    "#202020"
+   ],
+   "blurb": "All your clones need.",
+   "perks": {
+    "clone": 0.3
+   },
+   "risk": {
+    "defect": 0.05
+   },
+   "rep": -1,
+   "_by": "Mat"
+  },
+  {
+   "id": "glowmoss_teahouse",
+   "name": "Glowmoss Teahouse",
+   "kind": "concession",
+   "biz": "bar",
+   "tier": 1,
+   "people": [
+    "thallin"
+   ],
+   "style": "exotic",
+   "colors": [
+    "#5fd6a8",
+    "#123a2e"
+   ],
+   "blurb": "Spore tea and quiet corners.",
+   "perks": {
+    "mood": 1
+   },
+   "risk": {},
+   "rep": 1,
+   "_placeholder": true
+  },
+  {
+   "id": "cinder_grill",
+   "name": "Cinder Grill",
+   "kind": "concession",
+   "biz": "diner",
+   "tier": 1,
+   "people": [
+    "cindrak"
+   ],
+   "style": "industrial",
+   "colors": [
+    "#ff7a3a",
+    "#2a1a14"
+   ],
+   "blurb": "Food cooked on actual lava rock.",
+   "perks": {
+    "mood": 1,
+    "food": 0.05
+   },
+   "risk": {},
+   "rep": 0,
+   "_placeholder": true
+  },
+  {
+   "id": "hollow_lounge",
+   "name": "The Hollow Lounge",
+   "kind": "concession",
+   "biz": "bar",
+   "tier": 2,
+   "people": [
+    "poignant"
+   ],
+   "style": "neon",
+   "colors": [
+    "#a35cff",
+    "#18e0d0"
+   ],
+   "blurb": "Drinks for people who used to be people.",
+   "perks": {
+    "mood": 2
+   },
+   "risk": {
+    "brawl": 0.03
+   },
+   "rep": 0,
+   "_placeholder": true
+  },
+  {
+   "id": "lumen_academy",
+   "name": "Lumen Academy",
+   "kind": "concession",
+   "biz": "school",
+   "tier": 2,
+   "people": [
+    "lumari"
+   ],
+   "style": "corporate",
+   "colors": [
+    "#ffe9a8",
+    "#3a4a8a"
+   ],
+   "blurb": "Lessons in light and logic for young crew.",
+   "perks": {
+    "learn": 0.2
+   },
+   "risk": {},
+   "rep": 1,
+   "_placeholder": true
+  },
+  {
+   "id": "shellback_repairs",
+   "name": "Shellback Repairs",
+   "kind": "concession",
+   "biz": "repairs",
+   "tier": 1,
+   "people": [
+    "cindrak"
+   ],
+   "style": "industrial",
+   "colors": [
+    "#c88a3a",
+    "#4a4a4a"
+   ],
+   "blurb": "We fix it, or we eat it.",
+   "perks": {
+    "repair": 0.2
+   },
+   "risk": {},
+   "rep": 0,
+   "_placeholder": true
+  },
+  {
+   "id": "reefglass_gallery",
+   "name": "Reefglass Gallery",
+   "kind": "concession",
+   "biz": "retail",
+   "tier": 2,
+   "people": [
+    "lumari"
+   ],
+   "style": "exotic",
+   "colors": [
+    "#7ad0ff",
+    "#ffffff"
+   ],
+   "blurb": "Art grown from living glass.",
+   "perks": {
+    "mood": 2
+   },
+   "risk": {},
+   "rep": 1,
+   "_placeholder": true
+  },
+  {
+   "id": "crawlspace_arcade",
+   "name": "Crawlspace Arcade",
+   "kind": "concession",
+   "biz": "arcade",
+   "tier": 1,
+   "people": [
+    "poignant",
+    "cindrak"
+   ],
+   "style": "neon",
+   "colors": [
+    "#3aff8a",
+    "#ff3ab0"
+   ],
+   "blurb": "Games older than your ark.",
+   "perks": {
+    "mood": 1,
+    "spend": 0.1
+   },
+   "risk": {},
+   "rep": 0,
+   "_placeholder": true
+  },
+  {
+   "id": "mycel_apothecary",
+   "name": "Mycel Apothecary",
+   "kind": "concession",
+   "biz": "clinic",
+   "tier": 1,
+   "people": [
+    "thallin"
+   ],
+   "style": "ramshackle",
+   "colors": [
+    "#b0d06a",
+    "#4a3a2a"
+   ],
+   "blurb": "Remedies from the root network.",
+   "perks": {
+    "heal": 0.15
+   },
+   "risk": {
+    "bad_batch": 0.02
+   },
+   "rep": 0,
+   "_placeholder": true
+  },
+  {
+   "id": "void_noodle",
+   "name": "Void Noodle",
+   "kind": "concession",
+   "biz": "diner",
+   "tier": 2,
+   "people": [
+    "poignant"
+   ],
+   "style": "neon",
+   "colors": [
+    "#ffd23a",
+    "#ff3a3a"
+   ],
+   "blurb": "Noodles from the edge of nothing.",
+   "perks": {
+    "mood": 1,
+    "food": 0.05
+   },
+   "risk": {},
+   "rep": 0,
+   "_placeholder": true
+  },
+  {
+   "id": "ember_bathhouse",
+   "name": "Ember Bathhouse",
+   "kind": "concession",
+   "biz": "spa",
+   "tier": 3,
+   "people": [
+    "cindrak"
+   ],
+   "style": "exotic",
+   "colors": [
+    "#ff9a5a",
+    "#3a1a10"
+   ],
+   "blurb": "Hot stones, hotter gossip.",
+   "perks": {
+    "mood": 3
+   },
+   "risk": {},
+   "rep": 1,
+   "_placeholder": true
+  },
+  {
+   "id": "tidal_tailors",
+   "name": "Tidal Tailors",
+   "kind": "concession",
+   "biz": "retail",
+   "tier": 1,
+   "people": [
+    "lumari",
+    "thallin"
+   ],
+   "style": "corporate",
+   "colors": [
+    "#6ad0e0",
+    "#20303a"
+   ],
+   "blurb": "Clothes for every number of limbs.",
+   "perks": {
+    "mood": 1
+   },
+   "risk": {},
+   "rep": 0,
+   "_placeholder": true
+  },
+  {
+   "id": "scrapheart_market",
+   "name": "Scrapheart Market",
+   "kind": "concession",
+   "biz": "pawn",
+   "tier": 2,
+   "people": [
+    "poignant",
+    "cindrak"
+   ],
+   "style": "ramshackle",
+   "colors": [
+    "#d0a04a",
+    "#303030"
+   ],
+   "blurb": "One crew's junk, another crew's jump drive.",
+   "perks": {
+    "pawn": 1
+   },
+   "risk": {
+    "theft": 0.02
+   },
+   "rep": 0,
+   "_placeholder": true
+  },
+  {
+   "id": "hopskip_shuttles",
+   "name": "Hop-Skip Shuttles",
+   "kind": "shuttle",
+   "biz": "shuttle",
+   "tier": 1,
+   "people": [
+    "poignant",
+    "cindrak"
+   ],
+   "style": "ramshackle",
+   "colors": [
+    "#e0e0e0",
+    "#e04a3a"
+   ],
+   "blurb": "Gets there. Mostly.",
+   "perks": {
+    "traffic": 6
+   },
+   "risk": {
+    "incident": 0.02
+   },
+   "rep": 0,
+   "_placeholder": true
+  },
+  {
+   "id": "lumen_lines",
+   "name": "Lumen Lines",
+   "kind": "shuttle",
+   "biz": "shuttle",
+   "tier": 2,
+   "people": [
+    "lumari"
+   ],
+   "style": "corporate",
+   "colors": [
+    "#ffffff",
+    "#3a6aff"
+   ],
+   "blurb": "Clean, quiet, on time.",
+   "perks": {
+    "traffic": 12
+   },
+   "risk": {},
+   "rep": 1,
+   "_placeholder": true
+  },
+  {
+   "id": "spore_express",
+   "name": "Spore Express",
+   "kind": "shuttle",
+   "biz": "shuttle",
+   "tier": 2,
+   "people": [
+    "thallin"
+   ],
+   "style": "exotic",
+   "colors": [
+    "#9ae07a",
+    "#2a4a2a"
+   ],
+   "blurb": "Slow, cheap and very friendly.",
+   "perks": {
+    "traffic": 10
+   },
+   "risk": {},
+   "rep": 1,
+   "_placeholder": true
+  },
+  {
+   "id": "ashwing_transit",
+   "name": "Ashwing Transit",
+   "kind": "shuttle",
+   "biz": "shuttle",
+   "tier": 3,
+   "people": [
+    "cindrak",
+    "lumari"
+   ],
+   "style": "corporate",
+   "colors": [
+    "#ff8a3a",
+    "#ffffff"
+   ],
+   "blurb": "The galaxy's biggest public fleet.",
+   "perks": {
+    "traffic": 20
+   },
+   "risk": {},
+   "rep": 1,
+   "_placeholder": true
+  },
+  {
+   "id": "let_god_sort",
+   "name": "Let God Sort",
+   "kind": "team",
+   "biz": "team",
+   "tier": 3,
+   "people": [
+    "poignant",
+    "cindrak"
+   ],
+   "style": "industrial",
+   "colors": [
+    "#c43a3a",
+    "#202020"
+   ],
+   "blurb": "Mercenaries for hire.",
+   "perks": {},
+   "risk": {
+    "brutal": 0.15
+   },
+   "rep": -1,
+   "_by": "Mat",
+   "stats": {
+    "combat": 85,
+    "tactics": 60,
+    "piloting": 55,
+    "stealth": 30,
+    "medical": 35,
+    "discipline": 40
+   },
+   "size": 6,
+   "gear": 3,
+   "spec": [
+    "raids",
+    "boarding",
+    "escort"
+   ],
+   "craft": "gunship"
+  },
+  {
+   "id": "run_gunners",
+   "name": "Run Gunners",
+   "kind": "team",
+   "biz": "team",
+   "tier": 2,
+   "people": [
+    "poignant"
+   ],
+   "style": "neon",
+   "colors": [
+    "#ffcf3a",
+    "#3a3a3a"
+   ],
+   "blurb": "We won't ask.",
+   "perks": {},
+   "risk": {
+    "smuggle": 0.05
+   },
+   "rep": -1,
+   "_by": "Mat",
+   "stats": {
+    "combat": 60,
+    "tactics": 45,
+    "piloting": 75,
+    "stealth": 70,
+    "medical": 20,
+    "discipline": 30
+   },
+   "size": 4,
+   "gear": 2,
+   "spec": [
+    "escort",
+    "smuggling",
+    "stealth"
+   ],
+   "craft": "freighter"
+  },
+  {
+   "id": "suppression_bros",
+   "name": "Suppression Bros",
+   "kind": "team",
+   "biz": "team",
+   "tier": 2,
+   "people": [
+    "cindrak"
+   ],
+   "style": "corporate",
+   "colors": [
+    "#4a6aff",
+    "#ffffff"
+   ],
+   "blurb": "Tactical mission specialists.",
+   "perks": {},
+   "risk": {},
+   "rep": 1,
+   "_by": "Mat",
+   "stats": {
+    "combat": 70,
+    "tactics": 80,
+    "piloting": 40,
+    "stealth": 45,
+    "medical": 50,
+    "discipline": 75
+   },
+   "size": 5,
+   "gear": 2,
+   "spec": [
+    "rescue",
+    "raids",
+    "security"
+   ],
+   "craft": null
+  },
+  {
+   "id": "pebble_guard",
+   "name": "Pebble Guard",
+   "kind": "team",
+   "biz": "team",
+   "tier": 1,
+   "people": [
+    "thallin"
+   ],
+   "style": "ramshackle",
+   "colors": [
+    "#9a9a7a",
+    "#3a3a2a"
+   ],
+   "blurb": "Cheap, slow, surprisingly sturdy.",
+   "perks": {},
+   "risk": {},
+   "rep": 1,
+   "_placeholder": true,
+   "stats": {
+    "combat": 35,
+    "tactics": 30,
+    "piloting": 25,
+    "stealth": 20,
+    "medical": 40,
+    "discipline": 60
+   },
+   "size": 3,
+   "gear": 1,
+   "spec": [
+    "security",
+    "escort"
+   ],
+   "craft": null
+  },
+  {
+   "id": "glint_scouts",
+   "name": "Glint Scouts",
+   "kind": "team",
+   "biz": "team",
+   "tier": 1,
+   "people": [
+    "lumari"
+   ],
+   "style": "exotic",
+   "colors": [
+    "#7ad0ff",
+    "#202a3a"
+   ],
+   "blurb": "Eyes everywhere, hands nowhere near a fight.",
+   "perks": {},
+   "risk": {},
+   "rep": 1,
+   "_placeholder": true,
+   "stats": {
+    "combat": 25,
+    "tactics": 45,
+    "piloting": 60,
+    "stealth": 70,
+    "medical": 25,
+    "discipline": 55
+   },
+   "size": 3,
+   "gear": 1,
+   "spec": [
+    "scouting",
+    "stealth"
+   ],
+   "craft": "shuttle"
+  },
+  {
+   "id": "ashfall_company",
+   "name": "Ashfall Company",
+   "kind": "team",
+   "biz": "team",
+   "tier": 2,
+   "people": [
+    "cindrak"
+   ],
+   "style": "industrial",
+   "colors": [
+    "#ff6a2a",
+    "#2a2a2a"
+   ],
+   "blurb": "Former raiders, now invoiced by the hour.",
+   "perks": {},
+   "risk": {},
+   "rep": 0,
+   "_placeholder": true,
+   "stats": {
+    "combat": 72,
+    "tactics": 55,
+    "piloting": 50,
+    "stealth": 35,
+    "medical": 30,
+    "discipline": 45
+   },
+   "size": 5,
+   "gear": 2,
+   "spec": [
+    "raids",
+    "escort"
+   ],
+   "craft": "gunship"
+  },
+  {
+   "id": "quiet_root",
+   "name": "Quiet Root",
+   "kind": "team",
+   "biz": "team",
+   "tier": 3,
+   "people": [
+    "thallin",
+    "lumari"
+   ],
+   "style": "exotic",
+   "colors": [
+    "#6ae0a0",
+    "#0a1a14"
+   ],
+   "blurb": "You will not see them. That is the point.",
+   "perks": {},
+   "risk": {},
+   "rep": 1,
+   "_placeholder": true,
+   "stats": {
+    "combat": 65,
+    "tactics": 85,
+    "piloting": 70,
+    "stealth": 90,
+    "medical": 60,
+    "discipline": 85
+   },
+   "size": 4,
+   "gear": 3,
+   "spec": [
+    "stealth",
+    "rescue",
+    "scouting"
+   ],
+   "craft": "shuttle"
+  },
+  {
+   "id": "rust_saints",
+   "name": "Rust Saints",
+   "kind": "team",
+   "biz": "team",
+   "tier": 1,
+   "people": [
+    "poignant"
+   ],
+   "style": "ramshackle",
+   "colors": [
+    "#b06a3a",
+    "#e0c08a"
+   ],
+   "blurb": "Will fight for food. Mostly fight.",
+   "perks": {},
+   "risk": {
+    "brutal": 0.1
+   },
+   "rep": -1,
+   "_placeholder": true,
+   "stats": {
+    "combat": 50,
+    "tactics": 25,
+    "piloting": 35,
+    "stealth": 25,
+    "medical": 15,
+    "discipline": 25
+   },
+   "size": 4,
+   "gear": 1,
+   "spec": [
+    "raids"
+   ],
+   "craft": null
+  },
+  {
+   "id": "mmmp",
+   "name": "Mo Metal Mo Problems (M.M.M.P.)",
+   "kind": "claim",
+   "biz": "mining",
+   "tier": 2,
+   "people": [
+    "cindrak",
+    "poignant"
+   ],
+   "style": "industrial",
+   "colors": [
+    "#d0a03a",
+    "#3a2a1a"
+   ],
+   "blurb": "A mining company.",
+   "perks": {
+    "royalty": "metals"
+   },
+   "risk": {
+    "problems": 0.04,
+    "loyalty": -0.05
+   },
+   "rep": 0,
+   "_by": "Mat",
+   "rate": 12,
+   "deplete": 1.5
+  },
+  {
+   "id": "deepcore_lumen",
+   "name": "Deepcore Lumen",
+   "kind": "claim",
+   "biz": "mining",
+   "tier": 3,
+   "people": [
+    "lumari"
+   ],
+   "style": "corporate",
+   "colors": [
+    "#ffe9a8",
+    "#20304a"
+   ],
+   "blurb": "Careful, quiet, very profitable crystal mining.",
+   "perks": {
+    "royalty": "crystals"
+   },
+   "risk": {
+    "loyalty": -0.02
+   },
+   "rep": 1,
+   "_placeholder": true,
+   "rate": 4,
+   "deplete": 1.0
+  },
+  {
+   "id": "gravel_and_sons",
+   "name": "Gravel & Sons",
+   "kind": "claim",
+   "biz": "mining",
+   "tier": 1,
+   "people": [
+    "thallin"
+   ],
+   "style": "ramshackle",
+   "colors": [
+    "#9a8a6a",
+    "#3a3a2a"
+   ],
+   "blurb": "A family dig. Several generations of family.",
+   "perks": {
+    "royalty": "silicates"
+   },
+   "risk": {
+    "problems": 0.02
+   },
+   "rep": 1,
+   "_placeholder": true,
+   "rate": 10,
+   "deplete": 1.2
+  },
+  {
+   "id": "slagwerks",
+   "name": "Slagwerks",
+   "kind": "claim",
+   "biz": "mining",
+   "tier": 2,
+   "people": [
+    "poignant",
+    "cindrak"
+   ],
+   "style": "industrial",
+   "colors": [
+    "#7a7a7a",
+    "#ff5a2a"
+   ],
+   "blurb": "Strip it, ship it, forget it.",
+   "perks": {
+    "royalty": "metals"
+   },
+   "risk": {
+    "problems": 0.06,
+    "loyalty": -0.08,
+    "exposure": 0.03
+   },
+   "rep": -1,
+   "_placeholder": true,
+   "rate": 18,
+   "deplete": 2.5
+  }
+ ]
+}

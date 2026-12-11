@@ -1302,6 +1302,76 @@
           ]
         }
       ]
+    },
+    "visitor_terminal": {
+      "base": 4,
+      "walkthrough": false,
+      "variants": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "mask": [
+            "##",
+            "##"
+          ]
+        },
+        {
+          "id": "long",
+          "label": "Long",
+          "mask": [
+            "####"
+          ]
+        }
+      ]
+    },
+    "lease_shop": {
+      "base": 3,
+      "walkthrough": true,
+      "variants": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "mask": [
+            "##",
+            "##"
+          ]
+        },
+        {
+          "id": "kiosk",
+          "label": "Kiosk",
+          "mask": [
+            "##"
+          ]
+        },
+        {
+          "id": "long",
+          "label": "Long",
+          "mask": [
+            "###"
+          ]
+        }
+      ]
+    },
+    "contractor_quarters": {
+      "base": 3,
+      "walkthrough": false,
+      "variants": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "mask": [
+            "##",
+            "##"
+          ]
+        },
+        {
+          "id": "long",
+          "label": "Long",
+          "mask": [
+            "###"
+          ]
+        }
+      ]
     }
   },
   "hullPieces": [

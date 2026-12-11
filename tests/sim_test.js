@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
@@ -2312,6 +2312,76 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(X.S.tips.seen['tab:ship'] === 1, 'seen tips are saved with the game');
   const old = JSON.parse(sv); delete old.tips; const Y = freshSim(); Y.load(old);
   ok(Y.S.tips && !Y.S.tips.walk.offered && !Y.S.tips.walk.on, 'an older save is offered tips and the walkthrough once');
+}
+// ---- 96. v0.97: visitors from other ships mingle for real; friendships travel home and are shared ----
+{
+  const A = freshSim(); A.newGame(41); A.createCaptain({ name: { first: 'A', last: 'Cap' } });
+  A.S.rooms.forEach(r => { r.built = true; }); A.relink(); Object.assign(A.S.res, { food: 3000, water: 3000 });
+  const ids = A.sleepers().slice(0, 8).map(p => p.id); for (const id of ids) { const p = A.S.people[id]; p.state = 'active'; p.reviveLeft = 0; p.ageAtSleep = 30; A.lifeInit(p); }
+  const B = freshSim(); B.newGame(42); B.createCaptain({ name: { first: 'B', last: 'Cap' } });
+  const bid = B.sleepers().slice(0, 6).map(p => p.id); for (const id of bid) { const p = B.S.people[id]; p.state = 'active'; p.ageAtSleep = 30; }
+  const vis = bid.map(id => { const p = B.S.people[id]; return { id: p.id, name: p.name, species: p.species, look: p.look, gender: p.gender, ageAtSleep: 30, traits: p.traits, skills: p.skills, ship: 'Lark' }; });
+  const aw0 = A.awake().length;
+  A.setGuests(vis, 'shipB'); ok(A.S.guests.length === 6 && A.awake().length === aw0, 'six visitors come aboard without joining the crew count');
+  while (Math.floor(A.S.t % A.DAY / 60) < 9) A.advance(30);
+  ok(A.guestsHere().length === 6 && A.visitorsOnBoard().length >= 6, 'they are aboard during the day');
+  for (let i = 0; i < 48 * 5; i++) { A.advance(30); if (ids.some(id => Object.keys(A.S.people[id].rel || {}).some(k => k.startsWith('G:')))) break; }
+  const g0 = A.S.guests[0], gp = A.S.people[g0]; ok(gp && gp.act && gp.act.room != null, 'visitors go about our rooms like anyone (' + (gp && gp.act && gp.act.label) + ')');
+  const met = ids.some(id => Object.keys(A.S.people[id].rel || {}).some(k => k.startsWith('G:'))); ok(met, 'the crew meets the visitors');
+  ok(A.S.res.food < 3000, 'visitors eat with us');
+  A.setGuests([], 'shipB'); ok(!A.S.guests.length && !Object.keys(A.S.people).some(k => k.startsWith('G:')), 'when they leave they are gone from the ship');
+  const withC = ids.map(id => A.S.people[id]).filter(p => p.contacts && Object.keys(p.contacts).length); ok(withC.length > 0, 'friendships made with them are remembered (' + withC.length + ' crew)');
+  const mi = A.metInfo(); ok(mi.length > 0 && mi[0].s === 'shipB', 'friendships go out with our check-in');
+  // the other side learns them
+  B.S.cfg.switches.fleet = true; Object.assign(B.fleetState(), { joined: true, id: 'shipB', members: [{ id: 'shipA', ship: 'The A Gale', status: 'active', info: { met: mi } }] });
+  B.fleetApply(); const bp = B.S.people[mi[0].g]; ok(bp && bp.contacts && bp.contacts['G:shipA:' + mi[0].p], 'the visitor remembers our crew in their own game');
+  // they come back: old friends pick up where they left off
+  A.setGuests(vis, 'shipB'); const back = withC[0], gk = Object.keys(back.contacts)[0]; ok(back.rel[gk] && back.rel[gk].f === back.contacts[gk].f, 'old friends pick up where they left off');
+  A.S.cfg.switches.intermingle = false; A.setGuests(vis, 'shipB'); ok(!A.S.guests.length, 'the intermingling switch turns visitors off');
+  // colonists come up for the day
+  A.S.cfg.switches.intermingle = true; ok(A.adminColony() === '', 'a colony'); const col = A.S.colonies[0]; A.S.map.at = col.planet; A.S.map.trip = null;
+  const n = A.colonyVisitors(5); while (Math.floor(A.S.t % A.DAY / 60) < 10 || Math.floor(A.S.t % A.DAY / 60) > 20) A.advance(30);
+  ok(n > 0, 'colonists come up for the day when we orbit their world (' + n + ')');
+}
+// ---- 97. v0.97: tenants and charters — shops, a visitor terminal, shuttle lines, hired teams, mining claims ----
+{
+  const A = freshSim(); A.newGame(51); A.createCaptain({ name: { first: 'L', last: 'Cap' } });
+  A.S.rooms.forEach(r => { r.built = true; }); A.relink(); Object.assign(A.S.res, { food: 5000, water: 5000 });
+  const ids = A.sleepers().slice(0, 8).map(p => p.id); for (const id of ids) { const p = A.S.people[id]; p.state = 'active'; p.reviveLeft = 0; p.ageAtSleep = 30; A.lifeInit(p); }
+  const L = A.lease(); A.leaseBoard(true); ok(L.board.length >= 4, 'the contract board fills (' + L.board.length + ' offers)');
+  const kinds = new Set(L.board.map(id => A.leaseCo(id).kind)); ok(kinds.size >= 3, 'the board offers several kinds of deal (' + [...kinds].join(', ') + ')');
+  L.board = ['slurry_cola', 'hopskip_shuttles', 'pebble_guard', 'gravel_and_sons', 'blarp_rashburn', 'let_god_sort'];
+  ok(/Leased storefront/.test(A.canLease('slurry_cola', 'landlord')), 'a shop needs a Leased storefront: ' + A.canLease('slurry_cola', 'landlord'));
+  ok(/standing/.test(A.canLease('blarp_rashburn', 'landlord')), 'top companies want more standing first');
+  const add = (type) => { const r = Object.assign(JSON.parse(JSON.stringify(A.S.rooms.find(q => q.type !== 'bridge'))), { uid: A.S.uid++, type, built: true }); A.S.rooms.push(r); return r; };
+  const shop = add('lease_shop'), term = add('visitor_terminal'), qtr = add('contractor_quarters');
+  const t0 = A.econ().treasury; ok(A.signLease('slurry_cola', 'partner') === '', 'Slurry Cola signs as a partner');
+  ok(A.econ().treasury > t0, 'they pay a signing fee'); ok(A.leaseActive()[0].room === shop.uid, 'into the storefront');
+  ok(A.signLease('hopskip_shuttles', 'landlord') === '', 'a shuttle line leases the terminal');
+  ok(A.leaseTraffic() > 0, 'the terminal brings public traffic (' + A.leaseTraffic() + ' a day)');
+  const g1 = A.econ().treasury; A.S.map.trip = null; A.S.map.hop = null; A.advance(A.DAY);
+  ok(A.econ().treasury > g1 - 1 && A.lease().lastIncome > 0, 'rent, fees and a share come in (' + A.lease().lastIncome + ' today)');
+  ok(Object.keys(A.S.people).some(k => k.startsWith('G:pub:')), 'public visitors walk our decks');
+  ok(Object.keys(A.S.people).some(k => k.startsWith('G:ten')), "the tenants' staff are aboard");
+  ok(A.S.people[ids[0]].moodlets.some(m => /Shops/.test(m.text)), 'shops lift morale');
+  // a hired team
+  A.econ().treasury = 5000; ok(A.signLease('pebble_guard', 'charter') === '', 'a cheap team signs on in the contractor quarters');
+  const tm = A.hireTeams()[0]; ok(tm && tm.members.length === 3, 'the team is three real people');
+  ok(A.teamOdds(tm.id, 'scout_party') > 0, 'they add to mission odds (+' + A.teamOdds(tm.id, 'scout_party') + '%)');
+  tm.owed = 1; ok(/paid/.test(A.teamReady(tm.id, 80)), 'an unpaid team will not work'); tm.owed = 0;
+  tm.loyal = 50; ok(/turned it down/.test(A.teamReady(tm.id, 20)), 'a team refuses hopeless jobs');
+  ok(/berth/.test(A.canLease('let_god_sort', 'charter')) || /standing/.test(A.canLease('let_god_sort', 'charter')), 'teams with ships need standing and a berth');
+  // a mining claim
+  ok(A.adminColony() === '', 'a colony'); const col = A.S.colonies[0];
+  ok(A.signLease('gravel_and_sons', 'landlord') === '' && A.leaseActive().some(l => l.col === col.id), 'a mining company takes a claim at the colony');
+  const m0 = (col.res.silicates != null ? col.res.silicates : col.res.metals) || 0; A.advance(A.DAY * 2);
+  const m1 = (col.res.silicates != null ? col.res.silicates : col.res.metals) || 0; const cl = A.leaseActive().find(l => l.col === col.id);
+  ok(cl.taken > 0 && cl.left < 100, 'royalties flow and the deposit runs down (' + cl.taken + ' taken, ' + cl.left + '% left)');
+  // ending and the switch
+  ok(A.endLease(A.leaseActive()[0].id) === '', 'a lease can be ended'); const st = A.lease().standing;
+  ok(!Object.keys(A.S.people).some(k => /^G:ten1:/.test(k)), "the old tenant's staff leave");
+  const sv = A.serialize(); const B = freshSim(); B.load(JSON.parse(sv)); ok(B.leaseActive().length === A.leaseActive().length, 'leases are saved with the game');
+  A.S.cfg.switches.leases = false; A.advance(A.DAY); ok(!Object.keys(A.S.people).some(k => /^G:(pub|ten|tm)/.test(k)), 'the switch sends every tenant and visitor home');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

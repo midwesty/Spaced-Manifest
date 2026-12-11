@@ -5,6 +5,14 @@
 'use strict';
 const T = root.THREE;
 const ok = (() => { try { const c = document.createElement('canvas'); return !!(T && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } })();
+function leaseShips(S) {   // v0.97: which company ships are parked right now. Shuttles keep a timetable: in for two hours, out for one, 08:00–22:00.
+  if (!S.lease || !S.cfg || !S.cfg.switches || S.cfg.switches.leases === false) return [];
+  const hr = Math.floor((S.t % 1440) / 60), out = [];
+  for (const l of S.lease.list) { if (l.ended || !l.ship || l.away != null) continue;
+    if (l.ship.at != null) { if (hr < 8 || hr >= 22 || (hr + l.id) % 3 === 2) continue; out.push({ id: 'L' + l.id, cls: l.ship.cls, at: l.ship.at, colors: l.ship.colors, arrive: true }); }
+    else if (l.ship.berth != null) out.push({ id: 'L' + l.id, cls: l.ship.cls, at: l.ship.berth, colors: l.ship.colors }); }
+  return out;
+}
 const calm = () => document.body.classList.contains('calm') || (root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 /* ---------- shared look ---------- */
@@ -434,6 +442,21 @@ function hullView(container, SIM, opts) {
       g3.traverse(o => { o.userData.craftId = c.id; });
       ship.add(g3); anims.push({ kind: 'bob', obj: g3, base: g3.position.y, phase: c.id });
     }
+    // v0.97: company ships in their own colours: hired teams' craft in a berth, shuttle lines at the visitor terminal (they come and go)
+    for (const ls of leaseShips(S)) {
+      const bp = (S.parts || []).find(p => p.room === ls.at); if (!bp) continue;
+      const k = perBerth[ls.at] = (perBerth[ls.at] || 0) + 1, cl = D.craft.classes.find(q => q.id === ls.cls) || D.craft.classes[0], n = new T.Vector3(...NRM[bp.face]);
+      const g3 = new T.Group(), L = cl.w * 0.45, Wd = cl.h * 0.32, c0 = new T.Color(ls.colors[0]), c1 = new T.Color(ls.colors[1]);
+      add(g3, box(L, 0.32, Wd), toon(c1.getHex()), [0, 0, 0], null, 1.06);
+      add(g3, box(L * 0.9, 0.06, Wd + 0.02), toon(c0.getHex()), [0, 0.12, 0], null, 0);
+      add(g3, box(L * 0.3, 0.2, 0.02), toon(c0.getHex()), [0, 0, Wd / 2 + 0.01], null, 0);
+      const ck = new T.Mesh(box(0.12, 0.14, Wd * 0.6), glow(0x9fe6ff)); ck.position.set(L / 2 + 0.02, 0.05, 0); g3.add(ck);
+      const eg = new T.Mesh(new T.CircleGeometry(0.1, 10), glow(0xffb06a)); eg.position.set(-L / 2 - 0.01, 0, 0); eg.rotation.y = -Math.PI / 2; g3.add(eg); engines.push(eg);
+      const to = anchor(S, bp.deck, bp.x, bp.y, bp.face).add(n.clone().multiplyScalar(0.9 + k * 0.9)); if (bp.face === 'top' || bp.face === 'bottom') to.x += (k - 1) * 0.4;
+      g3.position.copy(to); ship.add(g3);
+      if (ls.arrive && !calm()) anims.push({ kind: 'arrive', obj: g3, from: to.clone().add(n.clone().multiplyScalar(8)), to: to.clone(), t0: performance.now() / 1000 });
+      else anims.push({ kind: 'bob', obj: g3, base: g3.position.y, phase: k * 3 });
+    }
     const cx = ((minX + maxX + 1) / 2) * C, cz = ((minY + maxY + 1) / 2) * C, cy = ((minL + maxL + 1) / 2) * DH;
     ship.position.set(-cx, -cy, -cz); scene.add(ship);
     if (S.station) {   // v0.72: a station gets its spinning habitat ring, spokes, solar wings and a slow-travel engine cluster
@@ -558,6 +581,7 @@ function hullView(container, SIM, opts) {
         if (a.shuttle) { const f = cyc > 0.06 && cyc < 0.44 ? (cyc - 0.06) / 0.38 : -1; a.shuttle.visible = f >= 0; if (f >= 0) { const k = Math.sin(f * Math.PI); a.shuttle.position.set(0, 0.2 + k * 7, k * 3); a.shuttle.rotation.x = -Math.PI / 2 * (f < 0.5 ? 1 : -1); } } }
       else if (a.kind === 'dock') { const cyc = still ? 0.5 : ((t + a.phase) % 26) / 26; a.shuttle.visible = cyc > 0.2; const k = cyc < 0.45 ? 1 - (cyc - 0.2) / 0.25 : cyc < 0.8 ? 0 : (cyc - 0.8) / 0.2; a.shuttle.position.set(0, 0.45 + Math.max(0, k) * 6, 0); a.shuttle.rotation.x = -Math.PI / 2; }
       else if (a.kind === 'spin') { if (!still) a.obj.rotation.y = t * 0.12; }
+      else if (a.kind === 'arrive') { const k = still ? 1 : Math.min(1, (t - a.t0) / 3); a.obj.position.lerpVectors(a.from, a.to, 1 - Math.pow(1 - k, 3)); if (k >= 1) { a.kind = 'bob'; a.base = a.to.y; a.phase = 0; } }
       else if (a.kind === 'bob') { a.obj.position.y = a.base + (still ? 0 : Math.sin(t * 0.8 + a.phase) * 0.06); }
       else if (a.kind === 'sweep') { a.head.rotation.y = still ? 0 : Math.sin(t * 0.4 + a.phase) * 1.2; }
       else if (a.kind === 'drone') { if (still) { a.dr.position.set(-0.3 + a.i * 0.3, 0.3, 0); } else { const w = t * 0.5 + a.phase; a.dr.position.set(Math.cos(w) * (2 + a.i), 1.2 + Math.sin(w * 1.7) * 0.6, Math.sin(w) * (2 + a.i)); a.dr.rotation.y = w; } }
@@ -571,7 +595,7 @@ function hullView(container, SIM, opts) {
   return {
     canvas: cv,
     attach(host) { host.insertBefore(cv, host.firstChild); },
-    update(S, D, ghost) { const k = JSON.stringify([S.decks.map(d => [d.level, d.hull.join('')]), (S.windows || []).map(w => [w.x, w.y, w.side, w.deck]), (S.parts || []).map(p => [p.id, p.part, p.deck, p.x, p.y, p.face]), S.paint, S.shipName, (S.fleet || []).map(c => [c.id, c.built, c.status, c.berth])]); if (k !== key) { key = k; build(S, D); } setGhost(S, ghost); },
+    update(S, D, ghost) { const k = JSON.stringify([S.decks.map(d => [d.level, d.hull.join('')]), (S.windows || []).map(w => [w.x, w.y, w.side, w.deck]), (S.parts || []).map(p => [p.id, p.part, p.deck, p.x, p.y, p.face]), S.paint, S.shipName, (S.fleet || []).map(c => [c.id, c.built, c.status, c.berth]), leaseShips(S).map(l => [l.id, l.at])]); if (k !== key) { key = k; build(S, D); } setGhost(S, ghost); },
     setGuest(GS, D, MS, o) {   // v0.70: a docked friend's ship alongside ours, joined by a tube (airlocks) or a collar (docking bays)
       if (guest) { scene.remove(guest); guest.traverse(q => { if (q.geometry) q.geometry.dispose(); }); guest = null; }
       if (link) { scene.remove(link); link.traverse(q => { if (q.geometry) q.geometry.dispose(); }); link = null; }

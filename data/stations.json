@@ -414,6 +414,14 @@
         "counsel"
       ],
       "specialists": []
+    },
+    "visitor_terminal": {
+      "crew": "dock_crew",
+      "skills": [
+        "logistics",
+        "security"
+      ],
+      "specialists": []
     }
   },
   "staffed": {
