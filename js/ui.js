@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', crewNames: 'names.json', morale: 'morale.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', economy: 'economy.json', challenges: 'challenges.json', fleet: 'fleet.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', crewNames: 'names.json', morale: 'morale.json', freight: 'freight.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', economy: 'economy.json', challenges: 'challenges.json', fleet: 'fleet.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true, eventSlow: true }, toastT: 0, lastLogLen: 0 };
 window.UI_DEBUG = UI; UI.openVault = openVault; UI.portrait = (...a) => portrait(...a); UI.openPerson = openPerson;
@@ -592,6 +592,8 @@ const CSTAT = [['seats', 'seats'], ['cargo', 'cargo'], ['speed', 'speed'], ['arm
 function craftLine(cs) { return CSTAT.filter(([k]) => cs[k]).map(([k, l]) => cs[k] + ' ' + l).join(' · '); }
 function costText(c) { return Object.entries(c).filter(([, v]) => v).map(([k, v]) => v + ' ' + k).join(', ') || 'free'; }
 function craftStatus(c) {
+  if (!c.built && c.base) return 'Being built at ' + (((S.colonies || []).find(q => q.id === c.base) || {}).name || 'a colony') + '’s spaceport: ' + Math.round((c.cprog || 0) * 100) + '%';
+  if (['based', 'returning', 'freight', 'escort'].includes(c.status)) { const w = SIM.craftWhere(c); return w[0].toUpperCase() + w.slice(1); }
   if (!c.built) return 'Being built: ' + Math.min(99, Math.round(c.progress / SIM.craftNeed(c) * 100)) + '%';
   if (c.status === 'away') return 'Away on a mission';
   if (c.status === 'run') return 'On a supply run';
@@ -607,6 +609,7 @@ function runsHTML() {
   return `<section class="card"><h3 style="margin:0 0 4px">🚀 Supply runs</h3>
     <p class="muted" style="font-size:.85rem;margin:0 0 6px">A freighter or gunship with a jump drive can fly to your colonies in other systems on its own, faster than the Gale, and meets the Gale wherever it is when it comes back.</p>
     ${runs.length ? `<ul class="plain">${runs.map(r => `<li style="display:block"><strong>${esc(cname(r.craft))}</strong> ${r.leg === 'out' ? `→ ${esc(col(r.colony))}, arrives day ${Math.floor(r.arrive / SIM.DAY) + 1}` : `← heading back${Object.keys(r.got).length ? ' with ' + esc(Object.entries(r.got).map(([k, n]) => n + ' ' + k).join(', ')) : ''}, due day ${Math.floor(r.ret / SIM.DAY) + 1}`}${r.route ? ' <span class="muted">(route)</span>' : ''}<br><span class="muted" style="font-size:.85rem">${r.leg === 'out' ? 'Carrying ' + esc(SIM.runWhat(r)) : 'Delivered ' + esc(r.delivered || 'its load')} · crew ${r.crew.map(id => `<button class="linkish plink" data-pid="${id}">${esc(nameFor(S.people[id]))}</button>`).join(', ')}</span></li>`).join('')}</ul>` : ''}
+    ${(S.freight || []).length ? `<h4 style="margin:8px 0 2px">📦 Colony freight under way</h4><ul class="plain">${S.freight.map(f => `<li style="display:block"><strong>${esc(cname(f.craft))}</strong> ${f.leg === 'out' ? esc(col(f.from)) + ' → ' + esc(SIM.destName(f.to)) + ', arrives day ' + (Math.floor(f.arrive / SIM.DAY) + 1) : '← back to ' + esc(col(f.from))}</li>`).join('')}</ul>` : ''}
     ${routes.length ? `<h4 style="margin:8px 0 2px">Standing routes</h4><ul class="plain">${routes.map(rt => `<li style="display:block"><strong>${esc(cname(rt.craft))}</strong> → ${esc(col(rt.colony))} every ${rt.every} days <span class="muted" style="font-size:.85rem">· next day ${Math.max(day, rt.next) + 1} · ${rt.runs} run${rt.runs === 1 ? '' : 's'}</span><br><span class="muted" style="font-size:.85rem">Takes ${Object.entries(rt.cargo).filter(([, n]) => n > 0).map(([k, n]) => n + ' ' + k).join(', ') || 'nothing'}${rt.sleepers ? ', ' + rt.sleepers + ' sleepers' : ''}; ${rt.back === 'surplus' ? 'brings back surplus' : 'comes back empty'}</span>${rt.why ? `<br><span class="warn" style="font-size:.85rem">Held up: ${esc(rt.why)}</span>` : ''} <button class="btn small" data-rtdrop="${rt.id}">Stop this route</button></li>`).join('')}</ul>` : ''}
     <button class="btn small primary" id="newrun"${jc.length ? '' : ' aria-disabled="true"'}>＋ New supply run${jc.length ? '' : ' (needs a jump drive)'}</button>
     ${jc.length ? '' : '<p class="muted" style="font-size:.85rem;margin:4px 0 0">Build a Long-range hauler in the shipyard, or refit a freighter or gunship with a Jump drive.</p>'}</section>`;
@@ -615,15 +618,20 @@ function wireRuns(m) {
   const nr = m.querySelector('#newrun'); if (nr) nr.onclick = () => { if (nr.getAttribute('aria-disabled')) return toast(SIM.canRun({})); openRunSheet({}); };
   m.querySelectorAll('[data-rtdrop]').forEach(b => b.onclick = () => { SIM.dropRoute(b.dataset.rtdrop); toast('Route stopped. A run already under way will finish.'); renderMain(); });
 }
+function threatLine(t) {   // v0.91: how tempting a flight looks to raiders; shape + word + colour
+  const sh = t.level === 'High' ? '▲' : t.level === 'Medium' ? '◆' : t.level === 'None' ? '○' : '●', cls = t.level === 'High' ? 'warn' : t.level === 'Medium' ? '' : 'muted';
+  return `<p style="font-size:.88rem;margin:4px 0" class="${cls}" data-threat="${esc(t.level)}"><strong>${sh} Raider risk: ${esc(t.level)}</strong>${t.chance ? ' (about ' + Math.round(t.chance * 100) + '% a trip)' : ''}. ${esc((t.why || []).join(', '))}.</p>`;
+}
 function openRunSheet(pre) {
-  const jc = SIM.jumpCraft().filter(c => c.status !== 'away' && c.status !== 'run'), cols = (S.colonies || []).filter(c => c.sys !== S.map.here || S.map.trip);
+  const jc = SIM.jumpCraft().filter(c => !SIM.craftOut(c)), cols = (S.colonies || []).filter(c => c.sys !== S.map.here || S.map.trip);
   if (!jc.length) return toast(SIM.jumpCraft().length ? 'Every jump-capable craft is out.' : SIM.canRun({}));
   if (!cols.length) return toast('No colonies in other systems yet.');
-  const R = UI.run = Object.assign({ craft: jc[0].id, colony: cols[0].id, crew: SIM.runCrew(1), people: [], cargo: {}, sleepers: 0, back: 'surplus', every: 0 }, UI.run && UI.run.keep ? UI.run : {}, pre, { keep: false });
+  const R = UI.run = Object.assign({ craft: jc[0].id, colony: cols[0].id, crew: SIM.runCrew(1), people: [], cargo: {}, sleepers: 0, back: 'surplus', every: 0, escorts: [], pick: {} }, UI.run && UI.run.keep ? UI.run : {}, pre, { keep: false });
   if (!jc.some(c => c.id === R.craft)) R.craft = jc[0].id; if (!cols.some(c => c.id === R.colony)) R.colony = cols[0].id;
   const aw = SIM.working().filter(p => p.state === 'active' && !p.isCaptain), pil = aw.slice().sort((a, b) => SIM.effSkill(b, 'piloting') - SIM.effSkill(a, 'piloting'));
   const draw = (focus) => {
     const pl = SIM.runPlan(R), why = SIM.canRun(R), co = (S.colonies || []).find(c => c.id === R.colony), req = co && co.request, late = req && pl && pl.arriveDay > req.until;
+    const escList = jc.filter(c => c.id !== R.craft); R.escorts = R.escorts.filter(id => escList.some(c => c.id === id));
     openSheet(`<h2>Supply run</h2>
       <div class="row" style="flex-wrap:wrap;gap:6px"><label class="field fsel"><span>Craft</span><select id="rcraft">${jc.map(c => `<option value="${c.id}"${c.id === R.craft ? ' selected' : ''}>${esc(c.name)} (${esc(D.craft.classes.find(q => q.id === c.cls).label)})</option>`).join('')}</select></label>
        <label class="field fsel"><span>To</span><select id="rcol">${cols.map(c => `<option value="${c.id}"${c.id === R.colony ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
@@ -633,7 +641,10 @@ function openRunSheet(pre) {
        <label class="field" style="width:120px"><span>Frozen sleepers <span class="muted">(${D.craft.rules.jump.podCargo} cargo each)</span></span><input type="number" min="0" max="20" id="rsleep" value="${R.sleepers}" inputmode="numeric"></label></div></fieldset>
       ${(S.herds || []).some(h => h.count > 0) ? `<details${Object.values(R.animals || {}).some(n => n > 0) ? ' open' : ''}><summary>Animals (${D.colonies.part3.animals.cargoPerSize} cargo per size)</summary><div class="row" style="flex-wrap:wrap;gap:6px">${S.herds.filter(h => h.count > 0).map(h => `<label class="field" style="width:130px"><span>${esc(SIM.herdDef(h).label)} <span class="muted">(${h.count})</span></span><input type="number" min="0" max="${h.count}" data-ran="${h.id}" value="${(R.animals || {})[h.id] || 0}" inputmode="numeric"></label>`).join('')}</div></details>` : ''}
       <details${R.people.length ? ' open' : ''}><summary>Awake crew to move there (${R.people.length})</summary><ul class="plain">${aw.filter(p => !R.crew.includes(p.id)).map(p => `<li><label class="row" style="gap:6px"><input type="checkbox" data-rpp="${p.id}"${R.people.includes(p.id) ? ' checked' : ''} style="width:20px;height:20px"> ${esc(nameFor(p))} <span class="muted" style="font-size:.82rem">${esc(stateText(p))}</span></label></li>`).join('')}</ul></details>
-      <label class="field fsel"><span>Coming back</span><select id="rback"><option value="surplus"${R.back === 'surplus' ? ' selected' : ''}>Bring back the colony’s surplus</option><option value="none"${R.back === 'none' ? ' selected' : ''}>Come back empty</option></select></label>
+      <label class="field fsel"><span>Coming back</span><select id="rback"><option value="surplus"${R.back === 'surplus' ? ' selected' : ''}>Bring back the colony’s surplus</option><option value="pick"${R.back === 'pick' ? ' selected' : ''}>Collect what I pick</option><option value="none"${R.back === 'none' ? ' selected' : ''}>Come back empty</option></select></label>
+      ${R.back === 'pick' && co ? `<fieldset style="border:0;padding:0;margin:6px 0"><legend><strong>Collect from ${esc(co.name)}</strong> <span class="muted" style="font-size:.82rem">(it keeps a month’s supply)</span></legend><div class="row" style="flex-wrap:wrap;gap:6px">${RUNRES.map(k => `<label class="field" style="width:96px"><span>${esc(k)} <span class="muted">(${SIM.colSpare(co, k)} spare)</span></span><input type="number" min="0" step="10" data-rpk="${k}" value="${R.pick[k] || 0}" inputmode="numeric"></label>`).join('')}</div></fieldset>` : ''}
+      ${escList.length ? `<details${R.escorts.length ? ' open' : ''}><summary>Escorts (${R.escorts.length})</summary><p class="muted" style="font-size:.85rem;margin:4px 0">Armed craft flying alongside make raiders think twice. They burn their own fuel.</p><ul class="plain">${escList.map(c => { const st = SIM.craftStats(c); return `<li><label class="row" style="gap:6px"><input type="checkbox" data-resc="${c.id}"${R.escorts.includes(c.id) ? ' checked' : ''} style="width:20px;height:20px"> ${esc(c.name)} <span class="muted" style="font-size:.82rem">guns ${st.defense}, armour ${st.armor}</span></label></li>`; }).join('')}</ul></details>` : ''}
+      ${pl && pl.threat ? threatLine(pl.threat) : ''}
       <label class="row" style="min-height:40px;gap:6px"><input type="checkbox" id="rrep"${R.every ? ' checked' : ''} style="width:22px;height:22px"> Repeat as a standing route every <input type="number" id="revery" min="5" max="120" value="${R.every || 20}" style="width:70px" inputmode="numeric"> days</label>
       ${why ? `<p class="warn" role="alert" style="font-size:.9rem">${esc(why)}</p>` : ''}
       <div class="row"><button class="btn primary" id="rgo"${why ? ' aria-disabled="true"' : ''}>🚀 Launch</button></div>`, sh => {
@@ -645,12 +656,14 @@ function openRunSheet(pre) {
       sh.querySelectorAll('[data-ran]').forEach(i => i.onchange = () => { R.animals = R.animals || {}; R.animals[i.dataset.ran] = Math.max(0, Math.floor(+i.value || 0)); re(`[data-ran="${i.dataset.ran}"]`); });
       sh.querySelector('#rsleep').onchange = e => { R.sleepers = Math.max(0, Math.floor(+e.target.value || 0)); re('#rsleep'); };
       sh.querySelectorAll('[data-rpp]').forEach(i => i.onchange = () => { const id = i.dataset.rpp; R.people = i.checked ? R.people.concat([id]) : R.people.filter(x => x !== id); re(`[data-rpp="${id}"]`); });
-      sh.querySelector('#rback').onchange = e => { R.back = e.target.value; };
+      sh.querySelector('#rback').onchange = e => { R.back = e.target.value; re('#rback'); };
+      sh.querySelectorAll('[data-rpk]').forEach(i => i.onchange = () => { R.pick[i.dataset.rpk] = Math.max(0, Math.floor(+i.value || 0)); re(`[data-rpk="${i.dataset.rpk}"]`); });
+      sh.querySelectorAll('[data-resc]').forEach(i => i.onchange = () => { const id = +i.dataset.resc || i.dataset.resc; R.escorts = i.checked ? R.escorts.concat([id]) : R.escorts.filter(x => x !== id); re(`[data-resc="${i.dataset.resc}"]`); });
       sh.querySelector('#rrep').onchange = e => { R.every = e.target.checked ? (+sh.querySelector('#revery').value || 20) : 0; };
       sh.querySelector('#revery').onchange = e => { if (R.every) R.every = +e.target.value || 20; };
       sh.querySelector('#rgo').onclick = () => {
         const w = SIM.canRun(R); if (w) return toast(w);
-        if (R.every) { const e = SIM.addRoute({ craft: R.craft, colony: R.colony, every: R.every, cargo: R.cargo, sleepers: R.sleepers, back: R.back }); if (e) return toast(e); }
+        if (R.every) { const e = SIM.addRoute({ craft: R.craft, colony: R.colony, every: R.every, cargo: R.cargo, sleepers: R.sleepers, back: R.back, pick: R.pick }); if (e) return toast(e); }
         const e = SIM.launchRun(R, R.every ? (S.routes[S.routes.length - 1] || {}).id : null); if (e) return toast(e);
         if (R.every) { const rt = S.routes[S.routes.length - 1]; rt.next = Math.floor(S.t / SIM.DAY) + rt.every; rt.runs = 1; }
         UI.run = null; AUDIO.play('confirm'); closeSheet(); renderAll(); announce('The craft has jumped.');
@@ -696,7 +709,7 @@ function refitPanel(c) {
   for (let y = 0; y < cl.h; y++) { grid += '<div role="row" class="cgrid-row">'; for (let x = 0; x < cl.w; x++) { const i = y * cl.w + x, m = c.cells[i], lab = m ? D.craft.modules.find(q => q.id === m).label : 'Empty';
     grid += `<button role="gridcell" class="ccell${m ? ' on' : ''}" data-rc="${i}" aria-label="Row ${y + 1}, ${x === 0 ? 'stern' : x === cl.w - 1 ? 'nose' : 'column ' + (x + 1)}: ${esc(lab)}. Put ${esc(cur.label)} here.">${esc(lab)}</button>`; } grid += '</div>'; }
   return `<section class="card" id="refit"><h3 style="margin:0 0 4px" tabindex="-1">Refit the ${esc(c.name)}</h3>
-    ${c.status === 'away' ? '<p class="warn">It is away. Refit when it comes home.</p>' : ''}
+    ${SIM.craftOut(c) ? '<p class="warn">It is ' + esc(SIM.craftWhere(c)) + '. Refit when it comes home.</p>' : ''}
     <div class="row"><label class="field" style="flex:1"><span>Name</span><input id="crname" maxlength="40" value="${esc(c.name)}"></label><button class="btn small" id="crn">Rename</button></div>
     <h4 style="margin:8px 0 4px">Module</h4><div class="pal" role="radiogroup" aria-label="Module">${mods.map(q => `<button role="radio" aria-checked="${q.id === md}" aria-pressed="${q.id === md}" data-rm="${q.id}"><strong>${esc(q.label)}</strong><br><span class="muted" style="font-size:.78rem">${store[q.id] ? '<span class="ok">' + store[q.id] + ' in store (free)</span>' : esc(costText(q.cost))}</span></button>`).join('')}</div>
     <p style="font-size:.88rem;margin:6px 0">${esc(cur.note)}</p>
@@ -1450,7 +1463,7 @@ function collapsify(root, page) {
   secs.forEach((sec, i) => {
     if (i === 0) return; const h = sec.querySelector(':scope > h3'); if (!h) return;
     const key = page + ':' + h.textContent.trim().replace(/[^A-Za-z ]/g, '').split(' ').slice(0, 2).join(' ').toLowerCase();
-    const d = document.createElement('details'); d.className = sec.className + ' fold'; if (sec.getAttribute('style')) d.setAttribute('style', sec.getAttribute('style')); d.open = UI.fold[key] !== false;
+    const d = document.createElement('details'); d.className = sec.className + ' fold'; if (sec.getAttribute('style')) d.setAttribute('style', sec.getAttribute('style')); if (sec.id) d.id = sec.id; d.open = UI.fold[key] !== false;
     const sum = document.createElement('summary'); sum.appendChild(h); d.appendChild(sum); while (sec.firstChild) d.appendChild(sec.firstChild);
     d.addEventListener('toggle', () => { UI.fold[key] = d.open; }); sec.replaceWith(d);
   });
@@ -1469,6 +1482,63 @@ function wireColAnimals(m, c) {
   const g = m.querySelector('#hdgo'); if (g) g.onclick = () => { const e = SIM.herdDown(+m.querySelector('#hdown').value, c.id, +m.querySelector('#hdn').value); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); };
   m.querySelectorAll('[data-hup]').forEach(b => b.onclick = () => { const e = SIM.herdUp(c.id, +b.dataset.hup, 1); if (e) return toast(e); AUDIO.play('click'); renderAll(); });
 }
+/* v0.91: colony freight. Craft based at a colony (sent there, or built in its spaceport) carry its goods anywhere we say. */
+function colFreightHTML(c) {
+  if (!D.freight || c.indep) return '';
+  const F = D.freight, day = Math.floor(S.t / SIM.DAY), mine = S.fleet.filter(q => q.base === c.id), port = c.buildings.some(b => b.built && b.type === F.colonyCraft.building);
+  const aboard = SIM.jumpCraft().filter(q => !SIM.craftOut(q)), sch = (S.froutes || []).filter(r => r.from === c.id), why = port ? SIM.canColonyCraft(c.id) : '';
+  const st = q => !q.built ? 'being built in the spaceport (' + Math.round((q.cprog || 0) * 100) + '%)' : q.status === 'based' ? (S.t < (q.baseAt || 0) ? 'on its way here, arrives day ' + (Math.floor(q.baseAt / SIM.DAY) + 1) : 'ready') : SIM.craftWhere(q);
+  return `<section class="card" id="colfreight"><h3 style="margin:0 0 4px">📦 Freight</h3>
+    <p class="muted" style="font-size:.85rem;margin:0 0 6px">Craft based here carry the colony’s goods to the Gale, our other colonies, or a station. The colony always keeps a month’s food and water back.</p>
+    ${mine.length ? `<ul class="plain">${mine.map(q => `<li style="display:block;margin:3px 0"><strong>${esc(q.name)}</strong> <span class="muted" style="font-size:.85rem">${esc(st(q))}</span>
+      ${q.built && q.status === 'based' && S.t >= (q.baseAt || 0) ? `<div class="row" style="gap:6px;margin-top:3px"><button class="btn small primary" data-cfsend="${q.id}">Send freight…</button><button class="btn small" data-cfhome="${q.id}">Call home</button></div>` : ''}</li>`).join('')}</ul>` : '<p class="muted" style="font-size:.88rem;margin:2px 0">No craft based here yet.</p>'}
+    ${sch.length ? `<h4 style="margin:8px 0 2px">Schedules</h4><ul class="plain">${sch.map(r => `<li style="display:block">${esc((S.fleet.find(q => q.id === r.craft) || {}).name || 'a craft')} → ${esc(SIM.destName(r.to))}: spare ${esc(Object.keys(r.cargo).join(', '))} every ${r.every} days <span class="muted" style="font-size:.85rem">· next day ${Math.max(day, r.next) + 1}${r.why ? ' · held: ' + esc(r.why) : ''}</span> <button class="btn small" data-cfstop="${r.id}">Stop</button></li>`).join('')}</ul>` : ''}
+    ${aboard.length ? `<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><label class="field fsel"><span>Base a craft here</span><select id="cfcraft">${aboard.map(q => `<option value="${q.id}">${esc(q.name)}</option>`).join('')}</select></label><button class="btn small" id="cfbase">Send it to be based here</button></div>` : ''}
+    ${port ? `<div class="row" style="gap:6px;margin-top:6px"><button class="btn small" id="cfbuild"${why ? ' aria-disabled="true"' : ''}>⛭ Build a long-range hauler here</button></div>${why ? `<p class="muted" style="font-size:.85rem;margin:2px 0">${esc(why)}</p>` : ''}` : `<p class="muted" style="font-size:.85rem;margin:6px 0 0">Build a spaceport here (needs the landing hub) and the colony can build haulers of its own.</p>`}
+  </section>`;
+}
+function wireColFreight(m, c) {
+  m.querySelectorAll('[data-cfsend]').forEach(b => b.onclick = () => openFreightSheet(c.id, +b.dataset.cfsend || b.dataset.cfsend));
+  m.querySelectorAll('[data-cfhome]').forEach(b => b.onclick = () => { const e = SIM.recallCraft(+b.dataset.cfhome || b.dataset.cfhome); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
+  m.querySelectorAll('[data-cfstop]').forEach(b => b.onclick = () => { SIM.dropFreightRoute(b.dataset.cfstop); toast('Schedule stopped. A flight already under way will finish.'); renderAll(); });
+  const bs = m.querySelector('#cfbase'); if (bs) bs.onclick = () => { const id = +m.querySelector('#cfcraft').value || m.querySelector('#cfcraft').value, e = SIM.baseCraft(id, c.id); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); };
+  const bd = m.querySelector('#cfbuild'); if (bd) bd.onclick = () => { const e = SIM.colonyCraft(c.id); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); };
+}
+function freightDests(fromId) {
+  const out = [{ v: 'gale', to: { kind: 'gale' }, label: 'The ' + SIM.bareShip(S.shipName) }];
+  for (const q of S.colonies || []) if (q.id !== fromId) out.push({ v: 'col:' + q.id, to: { kind: 'colony', id: q.id }, label: q.name + ' (our colony)' });
+  for (const st of stationList()) if (st.sys) { out.push({ v: 'st:' + st.id, to: { kind: 'station', id: st.id }, label: st.name + ' (station stores)' }); out.push({ v: 'bk:' + st.id, to: { kind: 'station', id: st.id, bank: true }, label: st.name + ' (our bank there)' }); }
+  return out;
+}
+function openFreightSheet(colId, craftId) {
+  const c = (S.colonies || []).find(q => q.id === colId); if (!c) return; const dests = freightDests(colId);
+  const R = UI.frt = Object.assign({ from: colId, craft: craftId, dest: 'gale', cargo: {}, every: 0 }, UI.frt && UI.frt.keep && UI.frt.from === colId ? UI.frt : {}, { keep: false, craft: craftId });
+  const draw = focus => {
+    const d = dests.find(x => x.v === R.dest) || dests[0], o = { from: colId, craft: R.craft, to: d.to, cargo: R.cargo }, pl = SIM.freightPlan(o), why = SIM.canFreight(o);
+    openSheet(`<h2>📦 Freight from ${esc(c.name)}</h2>
+      <label class="field fsel"><span>To</span><select id="frdest">${dests.map(x => `<option value="${esc(x.v)}"${x.v === R.dest ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>
+      ${pl ? `<p style="font-size:.9rem;margin:6px 0" role="status">${pl.out.ly} light-years${pl.out.relay ? ' (relay hop)' : ''}: there in <strong>${pl.out.days} days</strong>, back in about ${pl.back.days} more. Fuel ${pl.fuel} (the colony’s first, then ours). Cargo ${pl.load} of ${pl.cap}.</p>${threatLine(pl.threat)}` : ''}
+      <fieldset style="border:0;padding:0;margin:6px 0"><legend><strong>Send</strong> <span class="muted" style="font-size:.82rem">(spare after a month’s supply)</span></legend><div class="row" style="flex-wrap:wrap;gap:6px">${RUNRES.map(k => `<label class="field" style="width:96px"><span>${esc(k)} <span class="muted">(${SIM.colSpare(c, k)})</span></span><input type="number" min="0" step="10" data-fq="${k}" value="${R.cargo[k] || 0}" inputmode="numeric"></label>`).join('')}</div></fieldset>
+      <label class="row" style="min-height:40px;gap:6px"><input type="checkbox" id="frrep"${R.every ? ' checked' : ''} style="width:22px;height:22px"> Repeat every <input type="number" id="frevery" min="3" max="120" value="${R.every || 15}" style="width:70px" inputmode="numeric"> days (sends whatever is spare, up to these amounts)</label>
+      ${why ? `<p class="warn" role="alert" style="font-size:.9rem">${esc(why)}</p>` : ''}
+      <div class="row"><button class="btn primary" id="frgo"${why ? ' aria-disabled="true"' : ''}>📦 Send</button><button class="btn" id="frx">Close</button></div>`, sh => {
+      const re = sel => { if (!sh.isConnected || R.busy) return; R.busy = true; R.keep = true; try { draw(sel); } finally { R.busy = false; } };
+      sh.querySelector('#frdest').onchange = e => { R.dest = e.target.value; re('#frdest'); };
+      sh.querySelectorAll('[data-fq]').forEach(i => i.onchange = () => { R.cargo[i.dataset.fq] = Math.max(0, Math.floor(+i.value || 0)); re(`[data-fq="${i.dataset.fq}"]`); });
+      sh.querySelector('#frrep').onchange = e => { R.every = e.target.checked ? (+sh.querySelector('#frevery').value || 15) : 0; };
+      sh.querySelector('#frevery').onchange = e => { if (R.every) R.every = +e.target.value || 15; };
+      sh.querySelector('#frx').onclick = () => { UI.frt = null; closeSheet(); };
+      sh.querySelector('#frgo').onclick = () => {
+        const w = SIM.canFreight(o); if (w) return toast(w);
+        const e = SIM.sendFreight(o); if (e) return toast(e);
+        if (R.every) { const e2 = SIM.addFreightRoute({ from: colId, craft: R.craft, to: d.to, every: R.every, cargo: R.cargo }); if (e2) toast(e2); else { const rt = S.froutes[S.froutes.length - 1]; rt.next = Math.floor(S.t / SIM.DAY) + rt.every; rt.runs = 1; } }
+        UI.frt = null; AUDIO.play('confirm'); closeSheet(); renderAll(); announce('The freight is on its way.');
+      };
+    });
+    if (focus) { const el = document.querySelector('.sheet ' + focus); if (el) el.focus(); }
+  };
+  draw();
+}
 function viewColony(m, c) {
   const pl = SIM.planetById(c.planet), st = SIM.colonyStats(c), ps = SIM.colonistsOf(c), here = SIM.colonyHere(c), net = SIM.colonyNet(c), slots = SIM.colonySlots(c), mode = CB().mode;
   const B = D.colonies.buildings.filter(b => !b.founding);
@@ -1484,6 +1554,7 @@ function viewColony(m, c) {
    <section class="card"><h3 style="margin:0 0 4px">People</h3><p class="muted" style="font-size:.82rem;margin:0 0 6px">Jobs fill themselves as buildings finish; pick one by hand and it stays put. Places: ${Object.entries(slots).map(([j, n]) => n + ' ' + D.colonies.jobs.find(x => x.id === j).label.toLowerCase()).join(', ') || 'none yet'}; builders are always welcome.</p>
     ${ps.map(p => `<div class="row" style="gap:6px;align-items:center;margin:3px 0;flex-wrap:wrap"><button class="linkish" data-person="${p.id}" style="flex:1;min-width:140px;text-align:left">${esc(nameFor(p))}</button><span class="muted" style="font-size:.82rem">${p.state === 'colony_reviving' ? 'waking up' : (p.groggyUntil > S.t ? 'groggy from cryo · ' : '') + 'health ' + Math.round(p.health) + ' · morale ' + Math.round(p.morale)}</span>${p.state === 'colony' ? `<select data-cjob="${p.id}" aria-label="Job for ${esc(nameFor(p))}">${D.colonies.jobs.map(j => `<option value="${j.id}"${p.cjob === j.id ? ' selected' : ''}>${j.icon} ${esc(j.label)}</option>`).join('')}</select>${here ? `<button class="btn small" data-cup="${p.id}">Up to the Gale</button>` : ''}` : ''}</div>`).join('')}</section>
    ${colAnimalsHTML(c, here)}
+   ${colFreightHTML(c)}
    ${here ? `<section class="card"><h3 style="margin:0 0 4px">The Gale is overhead</h3><div class="row" style="gap:6px;flex-wrap:wrap"><select id="ctk">${CRES.map(k => `<option value="${k}">${k}</option>`).join('')}</select><input type="number" id="ctn" min="1" value="20" style="width:80px" aria-label="Amount"><button class="btn small" id="cdown">Send down</button><button class="btn small" id="cup">Bring up</button></div>
      ${SIM.working().filter(p => !p.isCaptain).length ? `<div class="row" style="gap:6px;margin-top:6px"><select id="cmv">${SIM.working().filter(p => !p.isCaptain).map(p => `<option value="${p.id}">${esc(nameFor(p))}</option>`).join('')}</select><button class="btn small" id="cmvgo">Send down to live here</button></div>` : ''}</section>` : '<p class="muted" style="font-size:.85rem">When the Gale is in this system you can send supplies and people down, or bring them up.</p>'}
    <section class="card"><h3 style="margin:0 0 4px">Colony log</h3><ul class="plain" style="font-size:.88rem">${c.log.slice(-12).reverse().map(l => `<li style="display:block"><span class="muted">Day ${Math.floor(l.t / SIM.DAY) + 1}</span> ${linkNames(esc(l.text))}</li>`).join('')}</ul></section>`;
@@ -1492,6 +1563,7 @@ function viewColony(m, c) {
   wireGov(m, c, re);
   wireColony3(m, c, re);
   wireColAnimals(m, c);
+  wireColFreight(m, c);
   wireColonyBuilder(m, c);
   $('#colback').onclick = () => { UI.colony = null; re(); };
   m.querySelectorAll('[data-cjob]').forEach(sl => sl.onchange = () => { SIM.setColonyJob(sl.dataset.cjob, sl.value); toast('Job set.'); });
@@ -1876,6 +1948,7 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="spaper"${st.paperPop ? ' checked' : ''} style="width:22px;height:22px"> Open The Daily Gale each morning</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sevs"${st.eventSlow !== false ? ' checked' : ''} style="width:22px;height:22px"> Slow to 1× while an event plays out</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spw"${st.pauseWarn !== false ? ' checked' : ''} style="width:22px;height:22px"> Pause when sensors warn of a hazard</label>
+   ${D.freight ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sraids"${S.cfg.switches.flightRaids !== false ? ' checked' : ''} style="width:22px;height:22px"> Raiders can attack our flights (supply runs, freight, escorts)</label>` : ''}
    ${FLON() ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sfleet"${S.cfg.switches.fleet ? ' checked' : ''} style="width:22px;height:22px"> Fleet Hub: link with friends’ ships (set up in Space → Comms)</label>` : ''}
    <label class="row" style="min-height:40px"><input type="checkbox" id="spm"${st.pauseMenus ? ' checked' : ''} style="width:22px;height:22px"> Pause while a panel is open</label>
    <label class="field"><span>Music volume</span><input type="range" id="svm" min="0" max="1" step="0.05" value="${AUDIO.settings().music}"></label>
@@ -1911,6 +1984,7 @@ function viewMenu(m) {
   $('#svs').onchange = () => AUDIO.play('confirm');
   $('#smute').onchange = e => { AUDIO.setMuted(e.target.checked); keepAudio(); };
   m.querySelectorAll('[data-sw]').forEach(c => c.onchange = () => { S.cfg.switches[c.dataset.sw] = c.checked; });
+  const sra = $('#sraids'); if (sra) sra.onchange = e => { S.cfg.switches.flightRaids = e.target.checked; toast(e.target.checked ? 'Raiders can attack our flights again.' : 'Our flights are safe from raiders.'); };
   { const tp = m.querySelector('#sport'); if (tp) tp.onchange = () => { UI.settings.teleport = tp.checked; applySettings(); toast(tp.checked ? 'Teleport is on: pick any star on the map.' : 'Teleport is off.'); }; }
   m.querySelectorAll('[data-ad]').forEach(b => b.onclick = () => {
     const a = b.dataset.ad;
@@ -2613,7 +2687,7 @@ async function fleetSync() {
     const fresh = F.inbox.filter(x => !had.has(x.id));
     for (const mid in r.watch || {}) HOME.fleetResolve(mid, r.watch[mid]);
     FST.ok = Date.now(); FST.err = ''; FST.fails = 0;
-    fleetJobsMail().catch(e => console.warn('jobs:', e)); fleetAuto().catch(e => console.warn('fleet auto:', e)); stationKeepers(F).catch(e => console.warn('stations:', e)); helmGuests().catch(e => console.warn('docked ships:', e));
+    fleetJobsMail().catch(e => console.warn('jobs:', e)); fleetAuto().catch(e => console.warn('fleet auto:', e)); stationKeepers(F).catch(e => console.warn('stations:', e)); stationDrops().catch(e => console.warn('freight drops:', e)); helmGuests().catch(e => console.warn('docked ships:', e));
     if (fresh.length) { const t = fresh.length === 1 ? (fresh[0].kind === 'crew' ? 'Crew from the ' + fresh[0].fromName + ' want to come aboard.' : 'A gift arrived from the ' + fresh[0].fromName + '.') : fresh.length + ' deliveries arrived from the fleet.'; toast('📡 ' + t + ' Space → Comms.', 6000); announce(t); AUDIO.play('confirm'); }
     fleetRefresh(fresh.length || portals ? 'mail' : add.length || Object.keys(r.watch || {}).some(k => r.watch[k] !== 'sent') || (r.gales || []).length);
   } catch (e) { FST.err = e.message || String(e); FST.fails++; fleetRefresh(false); }
@@ -3219,6 +3293,17 @@ function stationTick(gameMin) {   // stations we keep run at a steady 1× in the
   for (const id in STA.keep) { const k = STA.keep[id]; try { k.X.advance(gameMin); } catch (e) { console.warn('station', id, e); delete STA.keep[id]; continue; }
     if (Date.now() - (k.savedAt || 0) > (STN().saveEveryMinutes || 3) * 60000) { k.savedAt = Date.now(); storeStation(id, k.X, false).then(er => { if (er && !k.local && !/too big/.test(er)) { delete STA.keep[id]; } }); } }   // a station too big to store stays in memory (and the warning stays up) rather than being dropped
   if (atHelm() && Date.now() - STA.savedAt > (STN().saveEveryMinutes || 3) * 60000) { STA.savedAt = Date.now(); storeStation(STA.id, STA.X, false).then(er => { if (er) toast('The station couldn’t save: ' + er, 6000); else STA.err = ''; }); }
+}
+/* v0.91: colony freight that reached a station: into its stores, or our bank account there */
+async function stationDrops() {
+  const H = HOME.S; if (!(H.stationDrops || []).length || UI.dropBusy) return; UI.dropBusy = true;
+  try { for (const d of H.stationDrops.slice()) { const st = stationList().find(x => x.id === d.station); if (!st) continue; const who = 'the ' + HOME.bareShip(H.shipName), gifts = Object.entries(d.cargo).filter(([, n]) => n > 0).map(([res, n]) => ({ kind: 'res', res, n: Math.floor(n) }));
+      const put = X => { for (const g of gifts) { if (d.bank) X.bankDeposit(bankKeyMe(), who, g); else X.stationDonate(g, who + ' (freight from ' + d.from + ')'); } return ''; };
+      let e = ''; const E0 = engineFor(st.id);
+      if (E0 || st.local) e = await withStation(st, put);
+      else { for (const g of gifts) { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to: st.id, kind: 'gift', mid: newMid(), note: d.bank ? 'freight for our bank' : 'freight from ' + d.from, payload: JSON.stringify(d.bank ? { v: 1, gift: g, bank: bankKeyMe(), who } : { v: 1, gift: g }) }); if (!r.ok) { e = r.error || 'not sent'; break; } d.cargo[g.res] = 0; } }
+      if (!e) H.stationDrops.splice(H.stationDrops.indexOf(d), 1); } }
+  finally { UI.dropBusy = false; }
 }
 async function stationKeepers(F) {   // after a check-in: keep a fleet station nobody's at the helm of, and take its donations
   const me = F.id, list = F.stations || [];

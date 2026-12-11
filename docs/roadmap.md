@@ -1,14 +1,18 @@
 # SPACED: Manifest — roadmap
 
 Mat's checklist of what's next. Built work is logged in `build_log.md`; testing steps are in `test_checklist.md`; decisions are in `design.md`.
-Updated: Dec 10, 2026 (after v0.85).
+Updated: Dec 11, 2026 (after v0.91).
 
 ## Ready to build (scoped or greenlit)
 
 ### Up next
+- [ ] Freight part 2: trade freight with fleet friends' colonies (an offer they accept counts as permission; goods held in escrow like the trading hall).
+- [ ] Businesses: back a crew member's business (default 30% share, adjustable; an unfair deal upsets them or they turn it down); company businesses (ship treasury) and the captain's own (captain's wallet); businesses at stations (council business tax) and colonies (colony treasury and tax rate, set by us until independence).
+- [ ] Threat part 2: escorts on missions and meet-ups between two of our craft; raids on fleet friends' and NPC flights that leave trails too.
 - [ ] Remote station orders, part 2: more quick orders from Comms (start the station's own supply runs, wake the next sleeper, assign jobs) as Mat finds he wants them. Part 1 is built (v0.85).
 
 ### Done recently
+- [x] v0.91: freight part 1 — base a jump craft at a colony; colony spaceports build their own haulers; freight from a colony to the Gale, another colony, a station's stores or our bank there (now or on a schedule, keeping a month's supply); collect runs; raider risk shown on every flight (cargo value, distance, guns, escorts); escorts on supply runs; every attack on our flights or ship leaves a trail; settings switch.
 - [x] v0.90: six new mission types; requests from the comms team and lab; raider trails after colony raids, leading to raider bases.
 - [x] v0.89: relays (hours-long hops between relay points and stations, shared with the fleet).
 - [x] v0.88: 14 new space happenings with animations, region tables and fewer repeats; crew mood from news with parties. (Mat to rewrite placeholder event text.)
@@ -21,8 +25,7 @@ Updated: Dec 10, 2026 (after v0.85).
 ### Fleet
 - [ ] Jobs board: rescue and scan jobs.
 - [ ] Each ark's own currency, with exchange rates between arks, colonies and peoples.
-- [ ] Trade runs to native peoples; colony spaceports.
-- [ ] Colonies sending supplies to us (see "Needs scoping": colony freight).
+- [ ] Trade runs to native peoples.
 
 ### Ship life
 - [ ] First person part 2: doors and frames, furniture and consoles, using/repairing/checking stations, talking to people in place, colony first person, animals at eye level, better ride-along when someone lies down.
@@ -53,7 +56,6 @@ Updated: Dec 10, 2026 (after v0.85).
 - [ ] Space events, tiers 2 and 3: events that start chains (lead → decode → expedition) and longer regional story arcs (raider clans with bases, the Poignance mystery, peoples' politics).
 - [ ] More mission types: escort, envoy, megafauna capture, lost-ship recovery; missions from more rooms (observation, xeno lab, med bay).
 - [ ] Retaliation part 2: attacks on fleet mates leave trails too (shared through check-ins / jobs board).
-- [ ] Colony freight: colonies shipping their surplus to us (colony-owned craft, or a depot at the nearest station).
 - [ ] Deep-space missions: mission types that only appear further from Landfall.
 - [ ] Captain's spending, banishment and excommunication.
 - [ ] Tutorials and tooltips.

@@ -16,6 +16,17 @@
 
 
 
+## v0.91.0 — freight and raider risk (Dec 11, 2026)
+- Base a craft at a colony: any of our craft with a jump drive can be sent to live at a colony (Colony → 📦 Freight → Send it to be based here). It flies there first, then waits ready. "Call home" brings it back aboard.
+- Colony spaceport (new colony building, 120 metals, 40 parts; needs the landing hub): the colony builds long-range haulers from its own stores (about two weeks, faster with makers). They're based there when done.
+- Freight: from the colony screen, send goods to the Gale, another of our colonies, a station's stores, or our own bank account at a station. Send now, or repeat every N days (it sends whatever is spare, up to the amounts set). Colonies always keep a month's food and water. The colony pays the fuel first, then the Gale. Freight that reaches the Gale while we're travelling meets us when we arrive. Station deliveries go through after our next fleet check-in.
+- Collect runs: a supply run can now "Collect what I pick" from the colony instead of bringing back the whole surplus.
+- Raider risk: every supply run and freight flight shows a risk line (● Low, ◆ Medium, ▲ High, with the rough % a trip and why). Risk rises with what's aboard (cargo value, people, sleepers) and distance from Landfall (deep space is worst), and falls with the craft's guns and armour, any escorts, and relay hops.
+- Escorts: armed jump craft can fly alongside a supply run. When raiders attack, the fight weighs guns and armour of everyone flying against the raiders' strength (bigger loads draw bigger raiders). A win can leave a raider ship to board; a fast craft may outrun them, dumping a little cargo; a loss means goods taken, crew hurt, and sometimes the craft lost.
+- Trails: any raider attack on our flights, or raiders boarding the Gale, leaves a trail in that system (Space → Missions → Track the raiders), like colony raids already did.
+- Settings → "Raiders can attack our flights" (on by default).
+- Fixes: folded cards now keep their id (screens can jump to them).
+
 ## v0.90.0 — new missions and contracts (Dec 10, 2026)
 - Six data-only mission types (missions.json + mission_rules.json, placeholder text): anomaly_study, signal_triangulation, seed_probe, nebula_harvest (system); deep_core_drill, ruin_dig (planet).
 - Contracts (target "contract", S.contracts, rules in mission_rules.json contracts): comms_trace (staffed comms), lab_request (staffed lab), track_raiders (after a colony is looted; recovers goods, prisoners, may reveal a base), raider_base (loot, a prize ship, prisoners, crew morale). Missions screen lists them; Admin can post them.

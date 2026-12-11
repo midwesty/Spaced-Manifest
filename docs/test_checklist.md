@@ -443,3 +443,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] (v0.90) Six new mission types under Space → Missions: Study an anomaly, Triangulate a signal, Launch a probe, Nebula harvest (system missions), Deep-core drilling and Excavate ruins (on scanned worlds).
 - [ ] Requests and trails card at the top of Missions: requests from your comms team (Trace a signal: research, a lead, sometimes a ship to board) and your lab (Fetch for the lab: big research, the science crew cheer). They come while those rooms are staffed and last about 8 days in one system. Admin can post one.
 - [ ] Raiders who loot a colony leave a trail (10 days, in the colony's system): Track the raiders gets most of the goods back, maybe prisoners, and 4 times in 10 leads to a raider base (Assault a raider base: loot, a ship to board, prisoners, and the whole crew cheers). Failure is an ambush.
+- [ ] (v0.91) Space → Colonies → a colony in another system → 📦 Freight: pick a jump craft and "Send it to be based here". It shows "on its way here" until it arrives, then "ready".
+- [ ] Send freight…: pick where it goes (the Gale, another colony, a station's stores, our bank at a station), set amounts (the numbers in brackets are what's spare after a month's supply), check the raider risk line, Send. Try "Repeat every 15 days" too, and Stop it from the Schedules list.
+- [ ] Freight to a station: it lands in the station's stores (or your bank account there) after your next check-in.
+- [ ] Build a Spaceport at a colony, then "⛭ Build a long-range hauler here": it's built from the colony's own metals and parts and is based there when done. It shows in Fleet as "being built at …".
+- [ ] Supply run: "Coming back → Collect what I pick" lets you choose what to fetch. Tick an armed craft under Escorts and watch the raider risk drop.
+- [ ] A big load deep out shows ▲ High; an empty hop near home shows ● Low.
+- [ ] When raiders hit a flight (or board the Gale), a "Track the raiders" trail appears in that system.
+- [ ] Settings: untick "Raiders can attack our flights" and the risk line says raids are switched off.

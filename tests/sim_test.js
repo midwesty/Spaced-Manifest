@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
@@ -1548,7 +1548,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.S.people[ids[0]].state === 'mission' && SIM.sleepers().length === asleep0 - 2, 'crew fly it and two sleepers ride in cryo');
   ok(SIM.canTravel(home) !== 'A craft is still out.', 'the Gale is free to travel while a run is out');
   for (let i = 0; i < 60 && (SIM.S.runs || []).length; i++) SIM.advance(SIM.DAY);
-  ok((col.res.food || 0) >= f0 + 50 || SIM.S.log.some(l => /Raiders hit/.test(l.text)), 'the colony received the food');
+  ok((col.res.food || 0) >= f0 + 50 || SIM.S.log.some(l => /Raiders/.test(l.text)), 'the colony received the food');
   ok(SIM.S.people[ids[1]].state === 'colony' && SIM.S.people[ids[1]].colony === col.id, 'the colonist moved to the colony');
   ok(!(SIM.S.runs || []).length && (SIM.S.people[ids[0]].state === 'active' || SIM.S.people[ids[0]].state === 'dead'), 'the craft came home and the pilot is back on duty');
   // a standing route
@@ -2149,6 +2149,64 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const rs = SIM.S.res.research, m2 = run('lab_request', SIM.missionTargets('lab_request')[0].id); ok(typeof m2 === 'object' && SIM.S.res.research > rs, 'fetching them pays research');
   ok(SIM.addContract({ type: 'raider_base', sys: SIM.S.map.here, label: 'A test base', until: SIM.S.t + 5 * SIM.DAY }) && SIM.missionTargets('raider_base').length === 1, 'a raider base can be found');
   const m3 = run('raider_base', SIM.missionTargets('raider_base')[0].id); ok(typeof m3 === 'object' && SIM.prizesHere().length >= 1, 'assaulting it leaves a ship to board (' + (m3.got || []).join(', ') + ')');
+}
+// ---- 90. v0.91: freight, colony spaceports, collect runs, threat and escorts ----
+{
+  const SIM = freshSim(); SIM.newGame(106); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  Object.assign(SIM.S.res, { food: 3000, water: 3000, metals: 2000, parts: 1000, organics: 500, fuel: 900, medicine: 100 });
+  ok(SIM.adminColony() === '', 'a test colony');
+  const col = SIM.S.colonies[0], home = SIM.S.map.here; Object.assign(col.res, { food: 9000, water: 9000, metals: 4000, parts: 1500, fuel: 300 });
+  const hx = SIM.S.map.systems.find(q => q.id === home), other = SIM.S.map.systems.filter(q => q.id !== home && !q.br).sort((a, b) => Math.hypot(a.x - hx.x, a.y - hx.y) - Math.hypot(b.x - hx.x, b.y - hx.y))[0];
+  const mk = (id, tpl, cls) => ({ id, name: 'Craft ' + id, cls: cls || 'freighter', tpl, cells: SIM.D.ctpl[tpl].cells.slice(), cond: 100, built: true, progress: 0, berth: null, status: 'docked' });
+  const A = mk(901, 'longhauler'), B = mk(902, 'longhauler'), G = mk(903, 'escort', SIM.D.ctpl.escort.class || 'gunship'); SIM.S.fleet.push(A, B, G); G.cells.push('jump');   // a refitted gunship that can jump
+  // threat: a fat cargo deep out is riskier than an empty hop, and guns or escorts bring it down
+  const thin = SIM.threatInfo({ craft: A, hold: {}, from: home, at: other.id }), fat = SIM.threatInfo({ craft: A, hold: { metals: 800, parts: 300 }, from: home, at: other.id });
+  ok(fat.chance > thin.chance * 2 && fat.level !== 'Low', 'a loaded freighter tempts raiders far more than an empty one (' + thin.chance + ' vs ' + fat.chance + ', ' + fat.level + ')');
+  const esc = SIM.threatInfo({ craft: A, escorts: [G], hold: { metals: 800, parts: 300 }, from: home, at: other.id });
+  ok(esc.chance < fat.chance && esc.why.some(w => /escort/.test(w)), 'an escort makes it safer (' + esc.chance + ')');
+  SIM.S.cfg.switches.flightRaids = false; ok(SIM.threatInfo({ craft: A, hold: { metals: 800 }, from: home, at: other.id }).chance === 0, 'the settings switch turns flight raids off'); SIM.S.cfg.switches.flightRaids = true;
+  // basing a craft at a colony
+  SIM.S.map.here = other.id;
+  ok(SIM.baseCraft(A.id, col.id) === '' && A.status === 'based' && SIM.craftOut(A), 'a jump freighter is sent to be based at the colony');
+  ok(SIM.canBaseCraft(A.id, col.id) !== '', 'it can’t be based twice');
+  ok(SIM.canFreight({ from: col.id, craft: A.id, to: { kind: 'gale' }, cargo: { metals: 10 } }) !== '', 'it can’t fly freight before it arrives');
+  for (let i = 0; i < 30 && SIM.basedAt(col.id).length === 0; i++) SIM.advance(SIM.DAY);
+  ok(SIM.basedAt(col.id).length === 1, 'it arrives and is ready');
+  // freight to the ship, keeping a month's supply
+  ok(SIM.colSpare(col, 'food') < col.res.food && SIM.colKeep(col, 'food') > 0, 'the colony keeps a month’s food back (' + Math.round(SIM.colKeep(col, 'food')) + ')');
+  SIM.S.cfg.switches.flightRaids = false;
+  const m0 = SIM.S.res.metals, pl = SIM.freightPlan({ from: col.id, craft: A.id, to: { kind: 'gale' }, cargo: { metals: 150 } });
+  ok(pl && pl.out.days > 0 && pl.threat, 'freight has a travel time and a risk (' + pl.out.days + ' days, ' + pl.threat.level + ')');
+  ok(SIM.sendFreight({ from: col.id, craft: A.id, to: { kind: 'gale' }, cargo: { metals: 150 } }) === '' && A.status === 'freight', 'the colony sends metals to the ship');
+  for (let i = 0; i < 40 && SIM.S.res.metals < m0 + 150; i++) SIM.advance(SIM.DAY);
+  ok(SIM.S.res.metals >= m0 + 150, 'the metals arrive aboard');
+  for (let i = 0; i < 40 && A.status !== 'based'; i++) SIM.advance(SIM.DAY);
+  ok(A.status === 'based', 'and the freighter flies back to its colony');
+  // a standing schedule
+  ok(SIM.addFreightRoute({ from: col.id, craft: A.id, to: { kind: 'gale' }, every: 10, cargo: { metals: 50 } }) === '' && SIM.S.froutes.length === 1, 'a freight schedule is set');
+  for (let i = 0; i < 30; i++) SIM.advance(SIM.DAY);
+  ok(SIM.S.froutes[0].runs >= 1, 'it flies on its own (' + SIM.S.froutes[0].runs + ')');
+  ok(SIM.dropFreightRoute(SIM.S.froutes[0].id) === '', 'and can be stopped');
+  // a collect run: pick what to fetch
+  const ids = SIM.sleepers().slice(0, 2).map(p => p.id); for (const id of ids) { const p = SIM.S.people[id]; p.state = 'active'; p.reviveLeft = 0; p.health = 100; p.ageAtSleep = 30; }
+  const p0 = SIM.S.res.parts, run = { craft: B.id, colony: col.id, crew: [ids[0]], people: [], cargo: {}, back: 'pick', pick: { parts: 120 }, escorts: [G.id] };
+  ok(SIM.launchRun(run) === '' && G.status === 'escort', 'a collect run leaves with an escort');
+  for (let i = 0; i < 60 && (SIM.S.runs || []).length; i++) SIM.advance(SIM.DAY);
+  ok(SIM.S.res.parts >= p0 + 120 && G.status === 'docked', 'it brings back what we asked for, and the escort comes home');
+  // the colony spaceport builds its own craft
+  ok(SIM.canColonyCraft(col.id) !== '', 'no spaceport, no colony-built craft');
+  col.buildings.push({ id: 'b' + 999, type: 'spaceport', x: 1, y: 1, built: true, progress: 999 });
+  ok(SIM.colonyCraft(col.id) === '', 'with a spaceport the colony starts a hauler of its own');
+  const nc = SIM.S.fleet[SIM.S.fleet.length - 1]; ok(!nc.built && nc.base === col.id, 'it’s built at the colony, not in our hangar');
+  for (let i = 0; i < 30 && !nc.built; i++) SIM.advance(SIM.DAY);
+  ok(nc.built && nc.status === 'based', 'it finishes and is based there');
+  ok(SIM.recallCraft(nc.id) === '', 'a based craft can be called home');
+  for (let i = 0; i < 30 && nc.status !== 'docked'; i++) SIM.advance(SIM.DAY);
+  ok(nc.status === 'docked' && !nc.base, 'it comes aboard');
+  // attacks leave trails
+  SIM.S.cfg.switches.flightRaids = true; let hit = 0; for (let i = 0; i < 400 && !hit; i++) { const r = SIM.flightAttackForTest({ craft: B, hold: { metals: 900, parts: 400 }, from: home, at: other.id, crew: [] }); if (r) hit = r; }
+  ok(hit && (SIM.S.contracts || []).some(c => c.type === 'track_raiders' && c.sys === other.id), 'an attack on a flight leaves a trail to follow (' + hit + ')');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

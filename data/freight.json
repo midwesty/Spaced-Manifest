@@ -1,0 +1,73 @@
+{
+ "_about": "v0.91: freight and threat. How tempting a flight is to raiders (cargo value), how well it can defend itself (its own guns and armour plus escorts), and colony freight (craft based at colonies, colony-built craft).",
+ "threat": {
+  "base": 0.03,
+  "lureScale": 250,
+  "lureMax": 3,
+  "region": {
+   "home": 0.5,
+   "near": 1,
+   "deep": 1.6
+  },
+  "relayMul": 0.3,
+  "hostileMul": 2,
+  "protectK": 8,
+  "raiderStr": [
+   6,
+   0.04
+  ],
+  "escapeSpeed": 12,
+  "escapeOdds": 0.5,
+  "lossShare": [
+   0.2,
+   0.5
+  ],
+  "hurt": [
+   10,
+   30
+  ],
+  "lostCraft": 0.1,
+  "prizeOnWin": 0.25,
+  "levels": [
+   [
+    0.05,
+    "Low"
+   ],
+   [
+    0.12,
+    "Medium"
+   ],
+   [
+    1,
+    "High"
+   ]
+  ]
+ },
+ "value": {
+  "food": 1,
+  "water": 0.5,
+  "metals": 1.2,
+  "silicates": 1,
+  "organics": 1,
+  "parts": 2.5,
+  "fuel": 2,
+  "medicine": 3,
+  "chemicals": 2,
+  "crystals": 6,
+  "exotics": 10,
+  "ice": 0.5,
+  "specimens": 4,
+  "research": 0
+ },
+ "people": {
+  "crew": 4,
+  "pod": 3
+ },
+ "keepDays": 30,
+ "colonyCraft": {
+  "template": "longhauler",
+  "days": 14,
+  "makerSpeed": 0.08,
+  "building": "spaceport"
+ }
+}

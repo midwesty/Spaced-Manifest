@@ -353,6 +353,24 @@
         "rancher": 2
       },
       "about": "Pens, barns and pasture for herds. Ranchers feed, breed and tame them, and catch local animals."
+    },
+    {
+      "id": "spaceport",
+      "label": "Spaceport",
+      "icon": "⛭",
+      "w": 3,
+      "h": 3,
+      "color": "#5a6e8a",
+      "cost": {
+        "metals": 120,
+        "parts": 40
+      },
+      "jobs": {
+        "maker": 2
+      },
+      "power": -3,
+      "about": "Builds jump-capable haulers for the colony and services craft based here. Needs the landing hub.",
+      "_v": "v0.91"
     }
   ],
   "templates": [
