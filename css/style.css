@@ -337,3 +337,5 @@ body.wide .wcol .finder > .field, body.wide .wcol .finder > label { flex: none !
 .hbentry img, .hbentry .foot { width: 52px; height: 52px; border-radius: 8px; flex: none; background: #0b1120; }
 .walkcard { border-color: var(--teal); }
 .walkcard summary { cursor: pointer; }
+/* v0.97 company signs: a shape in two company colours, never text */
+.lglyph { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; border: 2px solid; font-size: 14px; line-height: 1; vertical-align: -6px; }
