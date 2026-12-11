@@ -8,3 +8,4 @@
 - Accessibility is a standing requirement: everything in 3D also available as readable lists, shape plus color on icons, captions, reduced motion, no reflex timing.
 - Engineering rules from Humanaquarium: admin sheets, save export/import, a test harness and a validator from day one; IndexedDB saves; deterministic simulation (same seed, same ship); new systems get an on/off switch.
 - Design decisions live in `docs/design.md`; update it when a decision changes.
+- `docs/roadmap.md` is Mat's checklist of what's next; update it whenever something is built, scoped or added.
