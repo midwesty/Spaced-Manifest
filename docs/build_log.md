@@ -16,6 +16,11 @@
 
 
 
+## v0.91.1 — freight to friends' colonies (Dec 11, 2026)
+- Colony → 📦 Freight → "⚖ Trade with a friend's colony…": pick one of a fleet friend's colonies (they're shared in each check-in), what our colony sends, and either nothing (a gift) or what we want back (a trade).
+- Their captain sees it in their fleet mail. Accepting is their permission: our goods land in their colony, and for a trade their colony pays from its own stores straight into ours. If they turn it down, it comes back to our colony.
+- Goods travel through the fleet post (held safely until they accept), not as a flight, so there's no raider risk on these yet.
+
 ## v0.91.0 — freight and raider risk (Dec 11, 2026)
 - Base a craft at a colony: any of our craft with a jump drive can be sent to live at a colony (Colony → 📦 Freight → Send it to be based here). It flies there first, then waits ready. "Call home" brings it back aboard.
 - Colony spaceport (new colony building, 120 metals, 40 parts; needs the landing hub): the colony builds long-range haulers from its own stores (about two weeks, faster with makers). They're based there when done.

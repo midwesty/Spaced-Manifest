@@ -451,3 +451,5 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] A big load deep out shows ▲ High; an empty hop near home shows ● Low.
 - [ ] When raiders hit a flight (or board the Gale), a "Track the raiders" trail appears in that system.
 - [ ] Settings: untick "Raiders can attack our flights" and the risk line says raids are switched off.
+- [ ] (v0.91.1, needs your partner) Colony → 📦 Freight → "⚖ Trade with a friend's colony…": her colonies are listed (after her next check-in). Send a gift: it lands in her colony, not her ship. Offer a trade: when she accepts, her colony pays and the goods land in your colony. If she declines, yours come back.
+

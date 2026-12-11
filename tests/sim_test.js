@@ -2208,5 +2208,19 @@ SIM.advance(1440 * 2); sane(SIM.S);
   SIM.S.cfg.switches.flightRaids = true; let hit = 0; for (let i = 0; i < 400 && !hit; i++) { const r = SIM.flightAttackForTest({ craft: B, hold: { metals: 900, parts: 400 }, from: home, at: other.id, crew: [] }); if (r) hit = r; }
   ok(hit && (SIM.S.contracts || []).some(c => c.type === 'track_raiders' && c.sys === other.id), 'an attack on a flight leaves a trail to follow (' + hit + ')');
 }
+// ---- 91. v0.91.1: freight to a friend's colony (gift or trade, addressed by their check-in) ----
+{
+  const B = freshSim(); B.setData(Object.assign(data(), { fleet: load('fleet.json') })); B.newGame(77); B.createCaptain({ name: { first: 'F', last: 'R' } });
+  B.S.rooms.forEach(r => { r.built = true; }); B.relink(); Object.assign(B.S.res, { food: 3000, water: 3000, metals: 2000, parts: 1000, fuel: 600 });
+  ok(B.adminColony() === '', 'the friend has a colony');
+  const bc = B.S.colonies[0], card = B.fleetInfo().cols[0]; bc.res.metals = 500;
+  ok(card && card.p && card.n === bc.name, 'their colony goes out with their check-in (' + (card && card.n) + ')');
+  const f0 = bc.res.food || 0, s0 = B.S.res.food;
+  const mail = { id: 'm1', kind: 'gift', from: 'shipA', fromName: 'Lark', payload: JSON.stringify({ v: 1, ship: 'Lark', gift: { kind: 'res', res: 'food', n: 80, src: 'col99' }, col: { n: card.n, p: card.p } }) };
+  ok(B.fleetAccept(mail, 'Lark') === '' && bc.res.food === f0 + 80 && B.S.res.food === s0, 'freight addressed to their colony lands in the colony, not their ship');
+  const tr = { id: 'm2', kind: 'gift', from: 'shipA', fromName: 'Lark', payload: JSON.stringify({ v: 1, ship: 'Lark', gift: { kind: 'res', res: 'food', n: 50 }, trade: { want: { kind: 'res', res: 'metals', n: 900 } }, col: { n: card.n, p: card.p } }) };
+  ok(/would need/.test(B.fleetTradeCheck(tr)), 'a trade for their colony is paid from that colony, so it must have enough');
+  tr.payload = tr.payload.replace('"n":900', '"n":100'); delete tr._p; ok(B.fleetTradeCheck(tr) === '', 'with enough, they can accept');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

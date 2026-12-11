@@ -1494,6 +1494,7 @@ function colFreightHTML(c) {
       ${q.built && q.status === 'based' && S.t >= (q.baseAt || 0) ? `<div class="row" style="gap:6px;margin-top:3px"><button class="btn small primary" data-cfsend="${q.id}">Send freight…</button><button class="btn small" data-cfhome="${q.id}">Call home</button></div>` : ''}</li>`).join('')}</ul>` : '<p class="muted" style="font-size:.88rem;margin:2px 0">No craft based here yet.</p>'}
     ${sch.length ? `<h4 style="margin:8px 0 2px">Schedules</h4><ul class="plain">${sch.map(r => `<li style="display:block">${esc((S.fleet.find(q => q.id === r.craft) || {}).name || 'a craft')} → ${esc(SIM.destName(r.to))}: spare ${esc(Object.keys(r.cargo).join(', '))} every ${r.every} days <span class="muted" style="font-size:.85rem">· next day ${Math.max(day, r.next) + 1}${r.why ? ' · held: ' + esc(r.why) : ''}</span> <button class="btn small" data-cfstop="${r.id}">Stop</button></li>`).join('')}</ul>` : ''}
     ${aboard.length ? `<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><label class="field fsel"><span>Base a craft here</span><select id="cfcraft">${aboard.map(q => `<option value="${q.id}">${esc(q.name)}</option>`).join('')}</select></label><button class="btn small" id="cfbase">Send it to be based here</button></div>` : ''}
+    ${SIM.friendColonies().length ? `<div class="row" style="gap:6px;margin-top:6px"><button class="btn small" id="cftrade">⚖ Trade with a friend’s colony…</button></div>` : ''}
     ${port ? `<div class="row" style="gap:6px;margin-top:6px"><button class="btn small" id="cfbuild"${why ? ' aria-disabled="true"' : ''}>⛭ Build a long-range hauler here</button></div>${why ? `<p class="muted" style="font-size:.85rem;margin:2px 0">${esc(why)}</p>` : ''}` : `<p class="muted" style="font-size:.85rem;margin:6px 0 0">Build a spaceport here (needs the landing hub) and the colony can build haulers of its own.</p>`}
   </section>`;
 }
@@ -1502,6 +1503,7 @@ function wireColFreight(m, c) {
   m.querySelectorAll('[data-cfhome]').forEach(b => b.onclick = () => { const e = SIM.recallCraft(+b.dataset.cfhome || b.dataset.cfhome); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
   m.querySelectorAll('[data-cfstop]').forEach(b => b.onclick = () => { SIM.dropFreightRoute(b.dataset.cfstop); toast('Schedule stopped. A flight already under way will finish.'); renderAll(); });
   const bs = m.querySelector('#cfbase'); if (bs) bs.onclick = () => { const id = +m.querySelector('#cfcraft').value || m.querySelector('#cfcraft').value, e = SIM.baseCraft(id, c.id); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); };
+  const tr = m.querySelector('#cftrade'); if (tr) tr.onclick = () => openColTradeSheet(c.id);
   const bd = m.querySelector('#cfbuild'); if (bd) bd.onclick = () => { const e = SIM.colonyCraft(c.id); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); };
 }
 function freightDests(fromId) {
@@ -1509,6 +1511,32 @@ function freightDests(fromId) {
   for (const q of S.colonies || []) if (q.id !== fromId) out.push({ v: 'col:' + q.id, to: { kind: 'colony', id: q.id }, label: q.name + ' (our colony)' });
   for (const st of stationList()) if (st.sys) { out.push({ v: 'st:' + st.id, to: { kind: 'station', id: st.id }, label: st.name + ' (station stores)' }); out.push({ v: 'bk:' + st.id, to: { kind: 'station', id: st.id, bank: true }, label: st.name + ' (our bank there)' }); }
   return out;
+}
+function openColTradeSheet(colId) {   // v0.91.1: freight to a friend's colony, as a gift or a trade they accept
+  const c = (S.colonies || []).find(q => q.id === colId), fc = SIM.friendColonies(); if (!c || !fc.length) return;
+  const T = UI.ctr = Object.assign({ dest: 0, give: 'food', gn: 100, want: '', wn: 0 }, UI.ctr && UI.ctr.from === colId ? UI.ctr : {}, { from: colId });
+  const draw = () => {
+    const d = fc[T.dest] || fc[0], give = { kind: 'res', res: T.give, n: Math.floor(T.gn), src: c.id }, want = T.want && T.wn > 0 ? { kind: 'res', res: T.want, n: Math.floor(T.wn) } : null, why = HOME.fleetGiftCheck(give, d.to);
+    openSheet(`<h2>⚖ ${esc(c.name)} → a friend’s colony</h2>
+      <p class="muted" style="font-size:.86rem;margin:0 0 6px">Their captain has to accept it, which is their say-so. A trade waits in the fleet post until they do; if they turn it down it comes back.</p>
+      <label class="field fsel"><span>To</span><select id="ctdest">${fc.map((x, i) => `<option value="${i}"${i === T.dest ? ' selected' : ''}>${esc(x.n)} (the ${esc(x.ship)}’s colony, ${x.pop || 0} people)</option>`).join('')}</select></label>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><label class="field fsel"><span>We send</span><select id="ctgive">${RUNRES.map(k => `<option value="${k}"${k === T.give ? ' selected' : ''}>${esc(k)} (${SIM.colSpare(c, k)} spare)</option>`).join('')}</select></label><label class="field" style="width:100px"><span>How many</span><input id="ctgn" type="number" min="1" step="10" value="${T.gn}" inputmode="numeric"></label></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><label class="field fsel"><span>In return</span><select id="ctwant"><option value=""${!T.want ? ' selected' : ''}>Nothing: a gift</option>${RUNRES.map(k => `<option value="${k}"${k === T.want ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select></label>${T.want ? `<label class="field" style="width:100px"><span>How many</span><input id="ctwn" type="number" min="1" step="10" value="${T.wn || 100}" inputmode="numeric"></label>` : ''}</div>
+      ${why ? `<p class="warn" role="alert" style="font-size:.9rem">${esc(why)}</p>` : ''}<p id="ctmsg" role="status" class="muted"></p>
+      <div class="row"><button class="btn primary" id="ctgo"${why ? ' aria-disabled="true"' : ''}>${want ? '⚖ Offer the trade' : '📦 Send the gift'}</button><button class="btn" id="ctx">Close</button></div>`, sh => {
+      const re = () => { if (sh.isConnected) draw(); };
+      sh.querySelector('#ctdest').onchange = e => { T.dest = +e.target.value; re(); };
+      sh.querySelector('#ctgive').onchange = e => { T.give = e.target.value; re(); };
+      sh.querySelector('#ctgn').onchange = e => { T.gn = Math.max(1, Math.floor(+e.target.value || 1)); re(); };
+      sh.querySelector('#ctwant').onchange = e => { T.want = e.target.value; if (T.want && !T.wn) T.wn = 100; re(); };
+      const wn = sh.querySelector('#ctwn'); if (wn) wn.onchange = e => { T.wn = Math.max(1, Math.floor(+e.target.value || 1)); re(); };
+      sh.querySelector('#ctx').onclick = () => closeSheet();
+      sh.querySelector('#ctgo').onclick = async () => { const w = HOME.fleetGiftCheck(give, d.to); if (w) return toast(w); const msg = sh.querySelector('#ctmsg'); msg.textContent = 'Sending…';
+        const col = { n: d.n, p: d.p }, e = want ? await fleetSendTrade(d.to, give, want, null, col) : await fleetSendGift(d.to, give, col);
+        if (e) { msg.textContent = e; AUDIO.play('error'); return; } UI.ctr = null; AUDIO.play('confirm'); closeSheet(); toast(want ? 'Trade offered to ' + d.n + '.' : 'Sent to ' + d.n + '.'); renderAll(); };
+    });
+  };
+  draw();
 }
 function openFreightSheet(colId, craftId) {
   const c = (S.colonies || []).find(q => q.id === colId); if (!c) return; const dests = freightDests(colId);
@@ -2830,9 +2858,9 @@ function fleetRefresh(changed) {
   if ((UI.tab === 'missions' && UI.spaceSeg === 'comms') || (UI.tab === 'log' && UI.logSeg === 'paper' && UI.galeFleet)) { renderMain(); if (keep && $(keep)) $(keep).focus(); }
   else if (UI.tab === 'missions' && changed === 'mail') renderMain();
 }
-async function fleetSendGift(to, gift) {
+async function fleetSendGift(to, gift, col) {
   const mid = newMid(), why = HOME.fleetHold(mid, 'gift', gift, to); if (why) return why;
-  try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to, kind: 'gift', mid, payload: JSON.stringify({ v: 1, ship: HOME.S.shipName, gift }) }); if (!r.ok) throw new Error(r.error); }
+  try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to, kind: 'gift', mid, note: col ? '📦 freight for ' + col.n : undefined, payload: JSON.stringify(Object.assign({ v: 1, ship: HOME.S.shipName, gift }, col ? { col } : {})) }); if (!r.ok) throw new Error(r.error); }
   catch (e) { HOME.fleetResolve(mid, 'failed'); return 'Not sent: ' + (e.message || e); }
   return '';
 }
@@ -2846,9 +2874,9 @@ async function fleetSendCrew(pid, to) {   // v0.80: pid may be a list (several p
   return '';
 }
 /* v0.71: trades */
-async function fleetSendTrade(to, give, want, route) {
+async function fleetSendTrade(to, give, want, route, col) {
   const mid = newMid(), why = HOME.fleetHold(mid, 'trade', { give, want, route: route || null }, to); if (why) return why;
-  try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to, kind: 'gift', mid, note: '⚖ trade offer, ' + HOME.giftText(give) + ' for ' + HOME.giftText(want), payload: JSON.stringify({ v: 1, ship: HOME.S.shipName, gift: give, trade: { want, route: route || null } }) }); if (!r.ok) throw new Error(r.error); }
+  try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to, kind: 'gift', mid, note: '⚖ trade offer, ' + HOME.giftText(give) + ' for ' + HOME.giftText(want), payload: JSON.stringify(Object.assign({ v: 1, ship: HOME.S.shipName, gift: give, trade: { want, route: route || null } }, col ? { col } : {})) }); if (!r.ok) throw new Error(r.error); }
   catch (e) { HOME.fleetResolve(mid, 'failed'); return 'Not sent: ' + (e.message || e); }
   return '';
 }
@@ -2859,12 +2887,12 @@ async function fleetTakeTrade(id, always) {
   HOME.S.fh.inbox = HOME.S.fh.inbox.filter(x => x.id !== id); if (!r.ok) return r.error;
   const e = HOME.fleetAccept(Object.assign({}, mail, { payload: r.payload || mail.payload }), mail.fromName); if (e) return e;
   if (always && pl.trade.route) { HOME.S.fh.autoRoute = HOME.S.fh.autoRoute || {}; HOME.S.fh.autoRoute[pl.trade.route] = true; }
-  HOME.S.fh.unpaid = (HOME.S.fh.unpaid || []).concat([{ to: mail.from, toName: mail.fromName, want: pl.trade.want, pay: id }]); await fleetPayQueue(); return '';
+  const tc = pl.col ? HOME.colonyForMail(pl.col) : null; HOME.S.fh.unpaid = (HOME.S.fh.unpaid || []).concat([{ to: mail.from, toName: mail.fromName, want: Object.assign({}, pl.trade.want, tc ? { src: tc.id } : {}), pay: id }]); await fleetPayQueue(); return '';
 }
 async function fleetPayQueue() {   // our side of trades we took; retried each check-in until it goes through
   const F = HOME.S.fh, left = [];
   for (const u of F.unpaid || []) { const mid = newMid(), why = HOME.fleetHold(mid, 'gift', u.want, u.to); if (why) { left.push(u); continue; }
-    try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to: u.to, kind: 'gift', mid, note: '⚖ trade payment', payload: JSON.stringify({ v: 1, ship: HOME.S.shipName, gift: u.want, pay: u.pay }) }); if (!r.ok) throw new Error(r.error); }
+    try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to: u.to, kind: 'gift', mid, note: '⚖ trade payment', payload: JSON.stringify({ v: 1, ship: HOME.S.shipName, gift: Object.assign({}, u.want, { src: undefined }), pay: u.pay }) }); if (!r.ok) throw new Error(r.error); }
     catch (e) { HOME.fleetResolve(mid, 'failed'); left.push(u); } }
   F.unpaid = left;
 }
