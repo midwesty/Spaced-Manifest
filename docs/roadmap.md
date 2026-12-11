@@ -6,6 +6,7 @@ Updated: Dec 10, 2026 (after v0.85).
 ## Ready to build (scoped or greenlit)
 
 ### Up next
+- [ ] Small: the "asked to join the crew" message should say where to go (Crew → Authority → Prisoners).
 - [ ] Remote station orders, part 2: more quick orders from Comms (start the station's own supply runs, wake the next sleeper, assign jobs) as Mat finds he wants them. Part 1 is built (v0.85).
 
 ### Done recently
