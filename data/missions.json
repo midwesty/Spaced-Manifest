@@ -273,5 +273,186 @@
       "cargo",
       "a ship"
     ]
+  },
+  {
+    "id": "anomaly_study",
+    "label": "Study an anomaly",
+    "about": "Park beside something strange and take readings until it gives something up.",
+    "dept": "science",
+    "skills": [
+      "research",
+      "piloting"
+    ],
+    "minTeam": 1,
+    "maxTeam": 3,
+    "risk": "medium",
+    "rewards": [
+      "research",
+      "leads"
+    ],
+    "_placeholder": "v0.90 placeholder text: Mat may rewrite."
+  },
+  {
+    "id": "signal_triangulation",
+    "label": "Triangulate a signal",
+    "about": "Three short hops with a dish to pin down where a signal starts.",
+    "dept": "science",
+    "skills": [
+      "comms",
+      "navigation"
+    ],
+    "minTeam": 1,
+    "maxTeam": 2,
+    "risk": "low",
+    "rewards": [
+      "research",
+      "leads"
+    ],
+    "_placeholder": "v0.90 placeholder text: Mat may rewrite."
+  },
+  {
+    "id": "deep_core_drill",
+    "label": "Deep-core drilling",
+    "about": "Drill far below the crust for a big haul of metal. The ground doesn't always hold.",
+    "dept": "engineering",
+    "skills": [
+      "mining",
+      "geology"
+    ],
+    "minTeam": 2,
+    "maxTeam": 4,
+    "risk": "high",
+    "rewards": [
+      "metals",
+      "silicates"
+    ],
+    "_placeholder": "v0.90 placeholder text: Mat may rewrite."
+  },
+  {
+    "id": "ruin_dig",
+    "label": "Excavate ruins",
+    "about": "Dig into old structures for crystals, relics and their story.",
+    "dept": "science",
+    "skills": [
+      "geology",
+      "research"
+    ],
+    "minTeam": 2,
+    "maxTeam": 4,
+    "risk": "medium",
+    "rewards": [
+      "crystals",
+      "exotics",
+      "leads"
+    ],
+    "_placeholder": "v0.90 placeholder text: Mat may rewrite."
+  },
+  {
+    "id": "nebula_harvest",
+    "label": "Nebula harvest",
+    "about": "Skim the thin gas between the planets for fuel and chemicals. Sensors hate it.",
+    "dept": "flight",
+    "skills": [
+      "piloting",
+      "chemistry"
+    ],
+    "minTeam": 1,
+    "maxTeam": 3,
+    "risk": "medium",
+    "rewards": [
+      "fuel",
+      "chemicals"
+    ],
+    "_placeholder": "v0.90 placeholder text: Mat may rewrite."
+  },
+  {
+    "id": "seed_probe",
+    "label": "Launch a probe",
+    "about": "Fire a probe into the dark and see what it finds.",
+    "dept": "science",
+    "skills": [
+      "electrical",
+      "research"
+    ],
+    "minTeam": 1,
+    "maxTeam": 1,
+    "risk": "low",
+    "rewards": [
+      "research",
+      "leads"
+    ],
+    "_placeholder": "v0.90 placeholder text: Mat may rewrite."
+  },
+  {
+    "id": "track_raiders",
+    "label": "Track the raiders",
+    "about": "Follow the raiders who hit a colony, and get back what they took. They may be waiting.",
+    "dept": "security",
+    "skills": [
+      "security",
+      "navigation"
+    ],
+    "minTeam": 2,
+    "maxTeam": 5,
+    "risk": "high",
+    "rewards": [
+      "stolen goods",
+      "prisoners"
+    ],
+    "_placeholder": "v0.90 placeholder text: Mat may rewrite."
+  },
+  {
+    "id": "raider_base",
+    "label": "Assault a raider base",
+    "about": "Hit the raiders where they live. Big rewards, big danger.",
+    "dept": "security",
+    "skills": [
+      "security",
+      "marksmanship"
+    ],
+    "minTeam": 3,
+    "maxTeam": 6,
+    "risk": "high",
+    "rewards": [
+      "loot",
+      "a ship",
+      "prisoners"
+    ],
+    "_placeholder": "v0.90 placeholder text: Mat may rewrite."
+  },
+  {
+    "id": "lab_request",
+    "label": "Fetch for the lab",
+    "about": "The research team needs something from a nearby world for their work.",
+    "dept": "science",
+    "skills": [
+      "research",
+      "survival"
+    ],
+    "minTeam": 1,
+    "maxTeam": 3,
+    "risk": "medium",
+    "rewards": [
+      "research"
+    ],
+    "_placeholder": "v0.90 placeholder text: Mat may rewrite."
+  },
+  {
+    "id": "comms_trace",
+    "label": "Trace a signal",
+    "about": "The comms team picked something up. Go and see what's sending it.",
+    "dept": "science",
+    "skills": [
+      "comms",
+      "piloting"
+    ],
+    "minTeam": 1,
+    "maxTeam": 3,
+    "risk": "medium",
+    "rewards": [
+      "research",
+      "maybe a ship"
+    ],
+    "_placeholder": "v0.90 placeholder text: Mat may rewrite."
   }
 ]

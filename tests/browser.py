@@ -871,6 +871,12 @@ def steps(pg, name):
         n0 = pg.evaluate("Object.values(SIM.S.people).filter(p => p.state === 'departed').length")
         pg.click('#smgo'); pg.wait_for_timeout(1500)
         if pg.evaluate("Object.values(SIM.S.people).filter(p => p.state === 'departed').length") < n0 + 2: errors.append(f'{name}: the sleepers did not set off')
+    # v0.90: a request from the comms team shows on the Missions screen
+    pg.click('[data-tab="menu"]'); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
+    pg.select_option('#adev', 'comms_request'); pg.click('#adevgo'); pg.wait_for_timeout(300)
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_timeout(500)
+    if pg.locator('#contracts').count() < 1 and pg.evaluate("!SIM.S.map.trip"): errors.append(f'{name}: no Requests and trails card')
+    elif pg.locator('#contracts [data-ctgo]').count(): pg.locator('#contracts [data-ctgo]').first.click(); pg.wait_for_timeout(300); pg.screenshot(path=f'{SHOTS}/{name}_29_contract.png', full_page=True)
     # v0.88: a new kind of happening plays out
     pg.click('[data-tab="menu"]'); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
     pg.select_option('#adev', 'creature_swarm'); pg.click('#adevgo'); pg.wait_for_timeout(300)

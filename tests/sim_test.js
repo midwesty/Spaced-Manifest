@@ -2130,5 +2130,25 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const fast = X.tripFor(far.id); ok(fast.relay && fast.days < 0.5 && slow.days > fast.days * 10, 'with a friend’s relay at the other end, the trip takes hours (' + slow.days + ' days → ' + Math.round(fast.days * 24) + ' hours)');
   ok(X.fleetInfo().relays.length === 1, 'our relay goes out to the fleet with each check-in');
 }
+// ---- 89. v0.90: new missions and contracts (requests, raid trails, raider bases) ----
+{
+  const SIM = freshSim(); SIM.setData(Object.assign(data(), { fleet: load('fleet.json') })); SIM.newGame(41);
+  SIM.createCaptain({ first: 'Yard', last: 'Test', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } });
+  Object.assign(SIM.S.res, { metals: 5000, parts: 1500, fuel: 500 }); SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  for (const [x, y] of [[22, 8], [22, 9]]) SIM.setCorridor(x, y, true, 0);
+  const dk = SIM.S.decks[0], W = dk.w; let ny = 99; for (let y = 0; y < dk.h; y++) if (dk.hull[y * W + 22]) { ny = y; break; }
+  SIM.placeThrough('docking_bay', 0, 22, ny, 'n'); SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); SIM.buildCraft('courier'); SIM.adminFinishAll();
+  const c = SIM.S.fleet[0]; SIM.S.order.filter(id => SIM.S.people[id].state === 'asleep').slice(0, 6).forEach(id => { SIM.S.people[id].state = 'active'; SIM.S.people[id].wokeAt = 1; });
+  const crew = SIM.working().filter(p => !p.isCaptain).slice(0, 3).map(p => p.id);
+  const run = (type, target) => { const mx = load('missions.json').find(x => x.id === type).maxTeam, e = SIM.launch(type, crew.slice(0, mx), { roles: { pilot: 'cam' }, craft: c.id, target }); if (e) return e; const m = SIM.S.missions[SIM.S.missions.length - 1]; m.roll = 1;
+    for (let i = 0; i < 60 && !m.done; i++) { SIM.advance(SIM.DAY / 4); for (const x of SIM.S.missions) if (x.waiting && SIM.decideMission) SIM.decideMission(x.id, 0); } return m.done ? m : 'never finished'; };
+  for (const t of ['anomaly_study', 'signal_triangulation', 'nebula_harvest', 'seed_probe']) { const m = run(t); ok(typeof m === 'object' && /great|success/.test(m.result), t + ' runs and pays off (' + (typeof m === 'object' ? m.result + ': ' + m.got.join(', ') : m) + ')'); }
+  ok(SIM.adminEvent('raider_trail') === '' && SIM.missionTargets('track_raiders').length === 1, 'a raider trail shows up as a mission target');
+  const r0 = SIM.S.res.food, m1 = run('track_raiders', SIM.missionTargets('track_raiders')[0].id); ok(typeof m1 === 'object' && SIM.S.res.food > r0 && /recovered/.test(m1.got.join(' ')), 'tracking the raiders gets goods back (' + (m1.got || []).join(', ') + ')');
+  ok(SIM.adminEvent('lab_request') === '' && SIM.missionTargets('lab_request').length === 1, 'the lab asks for samples');
+  const rs = SIM.S.res.research, m2 = run('lab_request', SIM.missionTargets('lab_request')[0].id); ok(typeof m2 === 'object' && SIM.S.res.research > rs, 'fetching them pays research');
+  ok(SIM.addContract({ type: 'raider_base', sys: SIM.S.map.here, label: 'A test base', until: SIM.S.t + 5 * SIM.DAY }) && SIM.missionTargets('raider_base').length === 1, 'a raider base can be found');
+  const m3 = run('raider_base', SIM.missionTargets('raider_base')[0].id); ok(typeof m3 === 'object' && SIM.prizesHere().length >= 1, 'assaulting it leaves a ship to board (' + (m3.got || []).join(', ') + ')');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

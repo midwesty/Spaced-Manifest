@@ -538,5 +538,186 @@
     "exposure": "none",
     "repeat": false,
     "needs": "eva_airlock"
+  },
+  "anomaly_study": {
+    "craft": true,
+    "target": "system",
+    "base": 45,
+    "days": 2,
+    "fuel": 4,
+    "research": [
+      20,
+      40
+    ],
+    "leadChance": 0.3,
+    "exposure": "medium",
+    "decision": 0.3,
+    "repeat": true
+  },
+  "signal_triangulation": {
+    "craft": true,
+    "target": "system",
+    "base": 55,
+    "days": 2,
+    "fuel": 6,
+    "research": [
+      15,
+      30
+    ],
+    "leadChance": 0.5,
+    "exposure": "low",
+    "repeat": true
+  },
+  "deep_core_drill": {
+    "craft": true,
+    "target": "planet",
+    "scanMin": 2,
+    "notBiomes": [
+      "gas_giant"
+    ],
+    "base": 45,
+    "days": 3,
+    "fuel": 5,
+    "yield": {
+      "metals": [
+        40,
+        90
+      ],
+      "silicates": [
+        10,
+        30
+      ]
+    },
+    "exposure": "high",
+    "cargo": true
+  },
+  "ruin_dig": {
+    "craft": true,
+    "target": "planet",
+    "scanMin": 2,
+    "notBiomes": [
+      "gas_giant",
+      "ocean"
+    ],
+    "base": 45,
+    "days": 3,
+    "fuel": 4,
+    "yield": {
+      "crystals": [
+        3,
+        8
+      ],
+      "exotics": [
+        1,
+        3
+      ]
+    },
+    "research": [
+      10,
+      25
+    ],
+    "leadChance": 0.25,
+    "exposure": "medium"
+  },
+  "nebula_harvest": {
+    "craft": true,
+    "target": "system",
+    "base": 55,
+    "days": 1.5,
+    "fuel": 3,
+    "yield": {
+      "fuel": [
+        15,
+        35
+      ],
+      "chemicals": [
+        10,
+        25
+      ]
+    },
+    "exposure": "medium",
+    "repeat": true,
+    "cargo": true
+  },
+  "seed_probe": {
+    "craft": true,
+    "target": "system",
+    "base": 80,
+    "days": 0.5,
+    "fuel": 2,
+    "research": [
+      5,
+      15
+    ],
+    "leadChance": 0.35,
+    "exposure": "low",
+    "repeat": true
+  },
+  "track_raiders": {
+    "craft": true,
+    "target": "contract",
+    "base": 45,
+    "days": 2,
+    "fuel": 5,
+    "exposure": "medium"
+  },
+  "raider_base": {
+    "craft": true,
+    "target": "contract",
+    "base": 35,
+    "days": 3,
+    "fuel": 8,
+    "yield": {
+      "metals": [
+        30,
+        80
+      ],
+      "parts": [
+        15,
+        40
+      ],
+      "fuel": [
+        10,
+        30
+      ]
+    },
+    "exposure": "medium",
+    "cargo": true
+  },
+  "lab_request": {
+    "craft": true,
+    "target": "contract",
+    "base": 60,
+    "days": 1.5,
+    "fuel": 3,
+    "exposure": "medium"
+  },
+  "comms_trace": {
+    "craft": true,
+    "target": "contract",
+    "base": 55,
+    "days": 1.5,
+    "fuel": 4,
+    "research": [
+      10,
+      25
+    ],
+    "exposure": "low"
+  },
+  "contracts": {
+    "_about": "v0.90: missions that come to you. Daily odds while the room is staffed; days to act; raid trails.",
+    "days": 8,
+    "commsDaily": 0.06,
+    "commsPrize": 0.35,
+    "labDaily": 0.05,
+    "labResearch": [
+      30,
+      60
+    ],
+    "trailDays": 10,
+    "recover": 0.7,
+    "capturePrisoners": 0.5,
+    "baseChance": 0.4,
+    "baseDays": 12
   }
 }

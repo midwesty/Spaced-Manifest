@@ -16,6 +16,11 @@
 
 
 
+## v0.90.0 — new missions and contracts (Dec 10, 2026)
+- Six data-only mission types (missions.json + mission_rules.json, placeholder text): anomaly_study, signal_triangulation, seed_probe, nebula_harvest (system); deep_core_drill, ruin_dig (planet).
+- Contracts (target "contract", S.contracts, rules in mission_rules.json contracts): comms_trace (staffed comms), lab_request (staffed lab), track_raiders (after a colony is looted; recovers goods, prisoners, may reveal a base), raider_base (loot, a prize ship, prisoners, crew morale). Missions screen lists them; Admin can post them.
+- Fleet-mate attacks feeding trails, and envoy / escort / megafauna missions, are still to come.
+
 ## v0.89.0 — relays (Dec 10, 2026)
 - Build a relay in the system you're in (data/fleet.json relay: cost, 3 days). Relay points are our relays, friends' relays (shared in each check-in as info.relays), and stations.
 - Trips and supply-run legs between two relay points take hopHours (6) plus any portal crossing, for a quarter of the fuel. No hub change.
