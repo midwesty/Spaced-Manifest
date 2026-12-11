@@ -457,4 +457,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] "Who runs it" = The ship: a company business; its takings go to the treasury. "You, the captain": your own business, paid from your wallet.
 - [ ] Colony with a market → 🏪 Market and taxes: set the business tax and weekly share; open a business there; after a week the colony treasury and "Sent to the Gale" go up.
 - [ ] At a station's helm: Council → propose a fee → Business tax. The Economy screen there shows the station's rate.
+- [ ] (v0.93) Colony → Freight → "Trade with a friend's colony": now needs a craft based at the colony. It shows the travel time and raider risk, flies there, and your partner gets it when it lands.
+- [ ] Plan a mission that uses a craft: under Craft, open "Escorts" and tick another ready craft. The odds go up; the escort shows "escorting a run" in Fleet and docks again when the team is back.
+- [ ] Admin → Trigger an event → "A convoy that needs an escort", then Missions → Requests → Escort a convoy. Success pays credits and supplies.
+- [ ] Partner test: one of you gets a raider trail; after a check-in, the other sees "(the X's trail)" under Track the raiders.
+- [ ] Partner test: both docked at the same station, trigger Raiders in Admin and fight: the result says which ships and the station joined the fight.
+- [ ] Star map: while a craft is flying (supply run, freight, basing), a cyan arrow moves along its route and "Our craft in flight" is listed under the map.
 

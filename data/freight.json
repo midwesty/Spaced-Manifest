@@ -69,5 +69,12 @@
   "days": 14,
   "makerSpeed": 0.08,
   "building": "spaceport"
+ },
+ "group": {
+  "_about": "v0.93: when raiders attack, friendly ships docked with us (at the same station, or to each other) and the station's own guns lend part of their strength.",
+  "shipShare": 0.5,
+  "stationShare": 0.6,
+  "maxAllies": 5,
+  "cap": 80
  }
 }

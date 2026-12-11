@@ -454,5 +454,24 @@
       "maybe a ship"
     ],
     "_placeholder": "v0.90 placeholder text: Mat may rewrite."
+  },
+  {
+    "id": "escort_convoy",
+    "label": "Escort a convoy",
+    "about": "Fly guard for a trader or freighter on a dangerous stretch. Guns, armour and extra escort craft make all the difference.",
+    "dept": "security",
+    "skills": [
+      "security",
+      "piloting"
+    ],
+    "minTeam": 1,
+    "maxTeam": 4,
+    "risk": "medium",
+    "rewards": [
+      "credits",
+      "supplies",
+      "goodwill"
+    ],
+    "_placeholder": "v0.93 placeholder text: Mat may rewrite."
   }
 ]

@@ -1,16 +1,16 @@
 # SPACED: Manifest — roadmap
 
 Mat's checklist of what's next. Built work is logged in `build_log.md`; testing steps are in `test_checklist.md`; decisions are in `design.md`.
-Updated: Dec 11, 2026 (after v0.92).
+Updated: Dec 11, 2026 (after v0.93).
 
 ## Ready to build (scoped or greenlit)
 
 ### Up next
 - [ ] Businesses part 2 (if wanted): colonists opening shops on their own; managers for company businesses; captain spending ideas tied to the captain's wallet.
-- [ ] Threat part 2: escorts on missions and meet-ups between two of our craft; raids on fleet friends' and NPC flights that leave trails too.
 - [ ] Remote station orders, part 2: more quick orders from Comms (start the station's own supply runs, wake the next sleeper, assign jobs) as Mat finds he wants them. Part 1 is built (v0.85).
 
 ### Done recently
+- [x] v0.93: trades and gifts to friends' colonies fly for real (travel time, raider risk); escort craft on any craft mission, plus "Escort a convoy" jobs from traders and stations; raider trails shared with the whole fleet; group defense from friends docked with us and the station's guns; our craft in flight shown on the star map.
 - [x] v0.92: businesses — the ship or the captain can back a crew member's business for a share (default 30%; they say if it's fair, grudging, or a no); ship-owned company businesses; the captain's own business; colony markets with a colony treasury, a business tax and weekly share to the Gale that we set until independence; stations get a council Business tax fee.
 - [x] v0.91.1: freight part 2 — send a gift or offer a trade from our colony to a fleet friend's colony; their captain accepting is the permission; a trade is paid from their colony's stores into ours.
 - [x] v0.91: freight part 1 — base a jump craft at a colony; colony spaceports build their own haulers; freight from a colony to the Gale, another colony, a station's stores or our bank there (now or on a schedule, keeping a month's supply); collect runs; raider risk shown on every flight (cargo value, distance, guns, escorts); escorts on supply runs; every attack on our flights or ship leaves a trail; settings switch.
@@ -46,6 +46,10 @@ Updated: Dec 11, 2026 (after v0.92).
 - [ ] Remove the one-time name swap (`nameSwapOnce`) once Mat and his partner are past it.
 
 ## Needs scoping
+- [ ] Other characters flying for real: native traders, station traffic and other ships on real routes, which can be raided (rescue / investigate chances) and seen on the map. Pairs with the next item.
+- [ ] Discoverable alien villages, outposts and trading posts to find while exploring (where traders fly between).
+- [ ] Meet-ups mid-flight: send an escort to join a flight at a chosen system, or hand off cargo or people between our craft on the way (after real trajectories). For now an escort leaves together with the craft it guards.
+- [ ] Group defense part 2: helpers take a share of the damage, or a shared turn-based fight (with the turn-based combat idea); ships in orbit (not docked) helping.
 
 ### Parked until Mat says
 - [ ] Joint turn-based fleet operations and battles.

@@ -2255,5 +2255,46 @@ SIM.advance(1440 * 2); sane(SIM.S);
   // stations: the council sets the business tax
   const fl = load('fleet.json'); ok(fl.station.council.fees.biz && fl.station.council.fees.biz.max === 40, 'stations have a business tax fee the council can vote on');
 }
+// ---- 93. v0.93: friend freight flies, mission escorts, convoy jobs, shared trails, group defense, flights on the map ----
+{
+  const SIM = freshSim(); SIM.setData(Object.assign(data(), { fleet: load('fleet.json') })); SIM.newGame(106); SIM.createCaptain({ name: { first: 'T', last: 'C' } });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  Object.assign(SIM.S.res, { food: 3000, water: 3000, metals: 2000, parts: 1000, organics: 500, fuel: 900, medicine: 100 });
+  ok(SIM.adminColony() === '', 'a colony'); const col = SIM.S.colonies[0], home = SIM.S.map.here; Object.assign(col.res, { food: 9000, water: 9000, metals: 4000, parts: 1500, fuel: 300 });
+  const hx = SIM.S.map.systems.find(q => q.id === home), other = SIM.S.map.systems.filter(q => q.id !== home && !q.br).sort((a, b) => Math.hypot(a.x - hx.x, a.y - hx.y) - Math.hypot(b.x - hx.x, b.y - hx.y))[0];
+  const mk = (id, tpl, cls) => ({ id, name: 'Craft ' + id, cls: cls || 'freighter', tpl, cells: SIM.D.ctpl[tpl].cells.slice(), cond: 100, built: true, progress: 0, berth: null, status: 'docked' });
+  const A = mk(911, 'longhauler'); SIM.S.fleet.push(A); SIM.S.map.here = other.id; SIM.S.cfg.switches.flightRaids = false;
+  ok(SIM.baseCraft(A.id, col.id) === '' && SIM.flightsOnMap().length === 1, 'a craft on its way shows on the map (' + JSON.stringify(SIM.flightsOnMap()[0] || {}).slice(0, 80) + ')');
+  for (let i = 0; i < 30 && SIM.basedAt(col.id).length === 0; i++) SIM.advance(SIM.DAY);
+  // a friend's colony, known from their check-in
+  SIM.S.cfg.switches.fleet = true; Object.assign(SIM.fleetState(), { joined: true, id: 'shipMe', members: [{ id: 'shipF', ship: 'Lark', status: 'active', info: { cols: [{ n: 'Far Meadow', p: 'g_p', s: SIM.gidOf(other.id), pop: 9 }], guns: 20, dock: { with: 'stX' }, trails: [{ id: 'ct1', s: SIM.gidOf(other.id), l: 'The raiders who hit Far Meadow', d: 6 }] } }] });
+  const fc = SIM.friendColonies(); ok(fc.length === 1 && fc[0].n === 'Far Meadow', 'friends’ colonies are listed from their check-in');
+  const o = { from: col.id, craft: A.id, to: { kind: 'friend', to: 'shipF', ship: 'Lark', col: { n: 'Far Meadow', p: 'g_p', s: fc[0].s }, want: { kind: 'res', res: 'metals', n: 50 } }, cargo: { food: 100 } };
+  const pl = SIM.freightPlan(o); ok(pl && pl.out.days > 0 && pl.threat, 'a trade to a friend’s colony is a real flight (' + (pl && pl.out.days) + ' days)');
+  const f0 = col.res.food; ok(SIM.sendFreight(o) === '' && col.res.food === f0 - 100, 'the goods leave on the craft');
+  for (let i = 0; i < 40 && !(SIM.S.friendDrops || []).length; i++) SIM.advance(SIM.DAY);
+  ok((SIM.S.friendDrops || []).length === 1 && SIM.S.friendDrops[0].want.res === 'metals' && SIM.S.friendDrops[0].give.src === col.id, 'on arrival it goes into the fleet post as a trade from our colony');
+  { const f1 = col.res.food, hr = SIM.fleetHold('mtest', 'trade', { give: SIM.S.friendDrops[0].give, want: SIM.S.friendDrops[0].want, prepaid: true }, 'shipF'); ok(hr === '' && col.res.food === f1, 'posting it doesn’t take the goods twice'); }
+  // shared trails
+  SIM.fleetApply(); ok((SIM.S.contracts || []).some(c => c.type === 'track_raiders' && c.from === 'shipF' && c.sys === other.id), 'a friend’s raider trail shows up for us');
+  ok(!SIM.fleetInfo().trails.some(t => /Lark/.test(t.l)), 'and we don’t pass their trail back as our own');
+  // group defense at a station
+  SIM.fleetState().dock = { fid: 'stX', ship: 'Hub', station: true, sys: other.id }; SIM.fleetState().myStGuns = { stX: 30 };
+  const gd = SIM.groupDefense(); ok(gd.bonus === 28 && gd.who.length === 2, 'docked friends and the station’s guns help defend (+' + gd.bonus + ': ' + gd.who.join(', ') + ')');
+  SIM.fleetState().dock = null; ok(SIM.groupDefense().bonus === 0, 'not docked, no help');
+  // mission escorts and convoy jobs
+  SIM.S.res.fuel = 900; const B = mk(912, 'escort', 'gunship'), Cc = mk(913, 'escort', 'gunship'); SIM.S.fleet.push(B, Cc);
+  const dk = SIM.S.decks[0]; for (const [x, y] of [[22, 8], [22, 9]]) SIM.setCorridor(x, y, true, 0); let ny = 99; for (let y = 0; y < dk.h; y++) if (dk.hull[y * dk.w + 22]) { ny = y; break; }
+  SIM.placeThrough('docking_bay', 0, 22, ny, 'n'); SIM.adminFinishAll(); SIM.relink(); SIM.relink(); ok(!SIM.craftReady(B) && !SIM.craftReady(Cc), 'both gunships have berths (' + SIM.craftReady(B) + SIM.craftReady(Cc) + ')');
+  ok(SIM.adminEvent('convoy_request') === '' && SIM.missionTargets('escort_convoy').length === 1, 'a convoy asks for an escort');
+  const crew = SIM.working().filter(p => !p.isCaptain).slice(0, 2).map(p => p.id); if (crew.length < 2) SIM.S.order.filter(id => SIM.S.people[id].state === 'asleep').slice(0, 3).forEach(id => { SIM.S.people[id].state = 'active'; SIM.S.people[id].wokeAt = 1; });
+  const team = SIM.working().filter(p => !p.isCaptain).slice(0, 1).map(p => p.id), tg = SIM.missionTargets('escort_convoy')[0].id;
+  const o1 = SIM.missionOdds('escort_convoy', team, { craft: B.id, target: tg }).odds, o2 = SIM.missionOdds('escort_convoy', team, { craft: B.id, target: tg, escorts: [Cc.id] }).odds;
+  ok(o2 > o1, 'an escort craft raises the odds (' + o1 + '% → ' + o2 + '%)');
+  const tr0 = SIM.S.econ ? SIM.S.econ.treasury : 0, e = SIM.launch('escort_convoy', team, { roles: { pilot: 'cam' }, craft: B.id, target: tg, escorts: [Cc.id] });
+  ok(e === '' && Cc.status === 'escort', 'the mission flies with its escort (' + e + ')');
+  const ms = SIM.S.missions[SIM.S.missions.length - 1]; for (let i = 0; i < 40 && !ms.done; i++) { SIM.advance(SIM.DAY / 4); for (const x of SIM.S.missions) if (x.waiting && SIM.decideMission) SIM.decideMission(x.id, 0); }
+  ok(ms.done && Cc.status === 'docked', 'it comes home and the escort docks again (' + ms.result + ': ' + (ms.got || []).join(', ') + ')');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

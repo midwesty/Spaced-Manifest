@@ -1530,28 +1530,33 @@ function freightDests(fromId) {
   for (const st of stationList()) if (st.sys) { out.push({ v: 'st:' + st.id, to: { kind: 'station', id: st.id }, label: st.name + ' (station stores)' }); out.push({ v: 'bk:' + st.id, to: { kind: 'station', id: st.id, bank: true }, label: st.name + ' (our bank there)' }); }
   return out;
 }
-function openColTradeSheet(colId) {   // v0.91.1: freight to a friend's colony, as a gift or a trade they accept
+function openColTradeSheet(colId) {   // v0.91.1 / v0.93: freight to a friend's colony flies there for real, then their captain accepts it
   const c = (S.colonies || []).find(q => q.id === colId), fc = SIM.friendColonies(); if (!c || !fc.length) return;
-  const T = UI.ctr = Object.assign({ dest: 0, give: 'food', gn: 100, want: '', wn: 0 }, UI.ctr && UI.ctr.from === colId ? UI.ctr : {}, { from: colId });
+  const craft = SIM.basedAt(colId).filter(q => q.status === 'based');
+  const T = UI.ctr = Object.assign({ dest: 0, give: 'food', gn: 100, want: '', wn: 0, craft: craft[0] ? craft[0].id : null }, UI.ctr && UI.ctr.from === colId ? UI.ctr : {}, { from: colId });
+  if (!craft.some(q => q.id === T.craft)) T.craft = craft[0] ? craft[0].id : null;
   const draw = () => {
-    const d = fc[T.dest] || fc[0], give = { kind: 'res', res: T.give, n: Math.floor(T.gn), src: c.id }, want = T.want && T.wn > 0 ? { kind: 'res', res: T.want, n: Math.floor(T.wn) } : null, why = HOME.fleetGiftCheck(give, d.to);
+    const d = fc[T.dest] || fc[0], want = T.want && T.wn > 0 ? { kind: 'res', res: T.want, n: Math.floor(T.wn) } : null;
+    const o = { from: colId, craft: T.craft, to: { kind: 'friend', to: d.to, ship: d.ship, col: { n: d.n, p: d.p, s: d.s }, want }, cargo: { [T.give]: Math.floor(T.gn) } };
+    const pl = T.craft ? SIM.freightPlan(o) : null, why = !craft.length ? 'A craft based at ' + c.name + ' carries it: send one to be based here first.' : !pl ? 'That colony is somewhere we can’t fly to yet.' : SIM.canFreight(o);
     openSheet(`<h2>⚖ ${esc(c.name)} → a friend’s colony</h2>
-      <p class="muted" style="font-size:.86rem;margin:0 0 6px">Their captain has to accept it, which is their say-so. A trade waits in the fleet post until they do; if they turn it down it comes back.</p>
+      <p class="muted" style="font-size:.86rem;margin:0 0 6px">A craft based here flies it over. When it lands, their captain gets it in the fleet post; accepting is their say-so. If they turn it down, it comes back.</p>
       <label class="field fsel"><span>To</span><select id="ctdest">${fc.map((x, i) => `<option value="${i}"${i === T.dest ? ' selected' : ''}>${esc(x.n)} (the ${esc(x.ship)}’s colony, ${x.pop || 0} people)</option>`).join('')}</select></label>
+      ${craft.length ? `<label class="field fsel"><span>Craft</span><select id="ctcraft">${craft.map(q => `<option value="${q.id}"${q.id === T.craft ? ' selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label>` : ''}
       <div class="row" style="gap:6px;flex-wrap:wrap"><label class="field fsel"><span>We send</span><select id="ctgive">${RUNRES.map(k => `<option value="${k}"${k === T.give ? ' selected' : ''}>${esc(k)} (${SIM.colSpare(c, k)} spare)</option>`).join('')}</select></label><label class="field" style="width:100px"><span>How many</span><input id="ctgn" type="number" min="1" step="10" value="${T.gn}" inputmode="numeric"></label></div>
       <div class="row" style="gap:6px;flex-wrap:wrap"><label class="field fsel"><span>In return</span><select id="ctwant"><option value=""${!T.want ? ' selected' : ''}>Nothing: a gift</option>${RUNRES.map(k => `<option value="${k}"${k === T.want ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select></label>${T.want ? `<label class="field" style="width:100px"><span>How many</span><input id="ctwn" type="number" min="1" step="10" value="${T.wn || 100}" inputmode="numeric"></label>` : ''}</div>
+      ${pl ? `<p style="font-size:.9rem;margin:6px 0" role="status">${pl.out.ly} light-years${pl.out.relay ? ' (relay hop)' : ''}: there in <strong>${pl.out.days} days</strong>. Fuel ${pl.fuel}.</p>${threatLine(pl.threat)}` : ''}
       ${why ? `<p class="warn" role="alert" style="font-size:.9rem">${esc(why)}</p>` : ''}<p id="ctmsg" role="status" class="muted"></p>
-      <div class="row"><button class="btn primary" id="ctgo"${why ? ' aria-disabled="true"' : ''}>${want ? '⚖ Offer the trade' : '📦 Send the gift'}</button><button class="btn" id="ctx">Close</button></div>`, sh => {
+      <div class="row"><button class="btn primary" id="ctgo"${why ? ' aria-disabled="true"' : ''}>${want ? '⚖ Fly the trade over' : '📦 Fly the gift over'}</button><button class="btn" id="ctx">Close</button></div>`, sh => {
       const re = () => { if (sh.isConnected) draw(); };
       sh.querySelector('#ctdest').onchange = e => { T.dest = +e.target.value; re(); };
+      const cc = sh.querySelector('#ctcraft'); if (cc) cc.onchange = e => { T.craft = +e.target.value || e.target.value; re(); };
       sh.querySelector('#ctgive').onchange = e => { T.give = e.target.value; re(); };
       sh.querySelector('#ctgn').onchange = e => { T.gn = Math.max(1, Math.floor(+e.target.value || 1)); re(); };
       sh.querySelector('#ctwant').onchange = e => { T.want = e.target.value; if (T.want && !T.wn) T.wn = 100; re(); };
       const wn = sh.querySelector('#ctwn'); if (wn) wn.onchange = e => { T.wn = Math.max(1, Math.floor(+e.target.value || 1)); re(); };
       sh.querySelector('#ctx').onclick = () => closeSheet();
-      sh.querySelector('#ctgo').onclick = async () => { const w = HOME.fleetGiftCheck(give, d.to); if (w) return toast(w); const msg = sh.querySelector('#ctmsg'); msg.textContent = 'Sending…';
-        const col = { n: d.n, p: d.p }, e = want ? await fleetSendTrade(d.to, give, want, null, col) : await fleetSendGift(d.to, give, col);
-        if (e) { msg.textContent = e; AUDIO.play('error'); return; } UI.ctr = null; AUDIO.play('confirm'); closeSheet(); toast(want ? 'Trade offered to ' + d.n + '.' : 'Sent to ' + d.n + '.'); renderAll(); };
+      sh.querySelector('#ctgo').onclick = () => { if (why) return toast(why); const e = SIM.sendFreight(o); if (e) return toast(e); UI.ctr = null; AUDIO.play('confirm'); closeSheet(); toast('On its way to ' + d.n + '.'); renderAll(); };
     });
   };
   draw();
@@ -1710,6 +1715,8 @@ function viewMap(m) {
   for (const k of marks) { const sy = SIM_sys(k.sys); if (!sy || !showSys(sy)) continue;
     if (k.kind === 'ship') { let x = sy.x, y = sy.y; const to = k.to && SIM_sys(k.to); if (to && showSys(to)) { x = sy.x + (to.x - sy.x) * k.k; y = sy.y + (to.y - sy.y) * k.k; } svg += `<g aria-hidden="true"><polygon points="${x},${y - 2.4} ${x + 1.4},${y - 0.4} ${x - 1.4},${y - 0.4}" fill="#7fd3ff" stroke="#0b1120" stroke-width="0.2"/><text x="${x}" y="${y - 2.9}" text-anchor="middle" font-size="1.8" fill="#7fd3ff">${esc(k.ship)}</text></g>`; }
     else svg += `<rect aria-hidden="true" x="${sy.x - 2.6}" y="${sy.y + 1.2}" width="1.3" height="1.3" fill="#7fd3ff"/>`; }
+  if (SIM.flightsOnMap) for (const f of SIM.flightsOnMap()) { const a = SIM_sys(f.a), b = SIM_sys(f.b); if (!a || !b || !showSys(a) || !showSys(b)) continue; const x = a.x + (b.x - a.x) * f.k, y = a.y + (b.y - a.y) * f.k;   // v0.93: our craft in flight
+    svg += `<g aria-hidden="true" data-flight="1"><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#7fd3ff" stroke-width="0.2" stroke-dasharray="0.5 0.7" opacity=".7"/><path d="M${x} ${y - 1} l0.9 1.6 l-1.8 0Z" fill="#7fd3ff" stroke="#0e1a1e" stroke-width="0.15"/></g>`; }
   { const RP = SIM.relayPoints ? SIM.relayPoints() : {}; for (const id in RP) { const sy = SIM_sys(id); if (!sy || !showSys(sy)) continue; svg += `<g aria-hidden="true"><path d="M${sy.x - 3.4} ${sy.y - 1.2} l0.8 -1.2 l0.8 1.2 l0.8 -1.2" fill="none" stroke="#9fe6ff" stroke-width="0.35"/></g>`; } }
   const stns = STN() && window.SIM === HOME ? stationList().filter(x => x.sys || x.dest) : [];   // v0.83: stations on the star map
   for (const x of stns) { const sy = SIM_sys(x.moving ? x.dest : x.sys); if (!sy || !showSys(sy)) continue;
@@ -1722,6 +1729,7 @@ function viewMap(m) {
    ${use3dMap ? `<div class="row" role="group" aria-label="Map view" style="margin:0 0 6px">${[['cluster', '✦ Cluster'], ['system', '☀ System'], ['follow', '🛰 Follow the Gale']].map(([k, l]) => `<button class="btn small" data-mapmode="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
    <div id="sysview" class="deckwrap" style="touch-action:none"><div class="float-ctl" role="group" aria-label="Map camera"><button id="svin" aria-label="Zoom in">＋</button><button id="svout" aria-label="Zoom out">－</button><button id="svhome" aria-label="Recenter">◎</button></div></div>
    <p class="muted" style="font-size:.8rem;margin:4px 0 8px">${mode === 'cluster' ? (tr ? 'Under way to ' + esc(SIM_sys(tr.to).name) + '.' : 'Tap a star to see it below. The dashed ring is your sensor range.') : M.hop ? 'Under way to ' + esc(SIM.planetById(M.hop.to).name) + '.' : M.at ? 'In orbit of ' + esc(SIM.planetById(M.at).name) + '. Tap a world.' : ''} Drag to turn, two fingers to slide around (right-drag on a computer), pinch or scroll to zoom, ◎ to recenter. Everything here is also in the lists below.</p>` : svg}
+   ${(() => { const fl = SIM.flightsOnMap ? SIM.flightsOnMap() : []; return fl.length ? `<p style="font-size:.85rem;margin:0 0 8px" id="mapflights"><strong>▲ Our craft in flight:</strong> ${fl.map(f => esc(f.name) + ' (' + esc(f.what) + ', ' + esc(SIM_sys(f.a).name) + ' → ' + esc(SIM_sys(f.b).name) + ', ' + Math.round(f.k * 100) + '%)').join('; ')}</p>` : ''; })()}
    <p class="legend"${use3dMap ? ' hidden' : ''}>Tap a star, or pick one from the list. Shapes show the kind of star: ● red dwarf, ★ yellow, ◆ white, ✷ blue giant, ●● binary, ○ dead star. The dashed circle is your sensor range (better sensors see farther).</p>
    <section class="card" id="syspanel"><h3 style="margin:0 0 4px">${lv ? esc(sel.name) : 'Uncharted system'}${sel.id === M.here && !tr ? ' <span class="muted" style="font-weight:400">· you are here</span>' : ''}</h3>
     <p style="margin:0 0 6px;font-size:.9rem">${lv ? esc(st.label) + '. ' + esc(st.about) : 'Too far for your sensors. Get closer, or improve sensors (hull dishes, comms rooms).'}${sel.br ? ' <span class="muted">In the ' + esc(sel.brName || 'friend') + '’s galaxy' + '.</span>' : ''}${SIM.chartedBy && SIM.chartedBy(sel.id) ? ' <span class="muted">Charted by the ' + esc(SIM.chartedBy(sel.id)) + '.</span>' : ''}</p>
@@ -1808,7 +1816,8 @@ function viewMissions(m) {
   sel.roles = sel.roles || {}; for (const k of ['pilot', 'lead', 'spec']) if (sel.roles[k] && sel.roles[k] !== 'cam' && !sel.team.includes(sel.roles[k])) delete sel.roles[k];
   if (needCraft && sel.team.length && !sel.roles.pilot) { const best = sel.team.filter(id => id !== sel.roles.lead && id !== sel.roles.spec).map(id => [id, SIM.roleEff('pilot', id)]).sort((a, b) => b[1] - a[1])[0]; sel.roles.pilot = best && best[1] >= SIM.roleEff('pilot', 'cam') ? best[0] : 'cam'; }
   if (!needCraft) delete sel.roles.pilot;
-  const prep = { approach: sel.approach || 'careful', supplies: sel.supplies, suits: !!sel.suits, craft: needCraft ? sel.craft : null, target: needTarget ? sel.target : null, roles: Object.assign({}, sel.roles) };
+  sel.escorts = (sel.escorts || []).filter(id => needCraft && id !== sel.craft && ready.some(c => c.id === id));
+  const prep = { approach: sel.approach || 'careful', supplies: sel.supplies, suits: !!sel.suits, craft: needCraft ? sel.craft : null, target: needTarget ? sel.target : null, roles: Object.assign({}, sel.roles), escorts: sel.escorts.slice() };
   const o = SIM.missionOdds(sel.type, sel.team, prep);
   const why = SIM.canLaunch(sel.type, sel.team, prep);
   const active = S.missions.filter(x => !x.done), recent = S.missions.filter(x => x.done).slice(-5).reverse();
@@ -1829,7 +1838,8 @@ function viewMissions(m) {
       ${spc ? `<label class="field"><span>${esc(spc.label)} <span class="muted" style="font-size:.8rem">(${esc(spc.about)})</span></span><select data-role="spec">${opt(spc.id, sel.roles.spec, false, 'None')}</select></label>` : ''}</fieldset>`; })() : ''}
     ${S.map.trip ? '' : `<fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>${tkind === 'lead' ? 'Lead' : tkind === 'system' ? 'Where' : tkind === 'species' ? 'Species' : tkind === 'people' ? 'Who' : 'World'}</strong> <span class="muted" style="font-size:.85rem">(in ${esc(SIM_sys(S.map.here).name)})</span></legend>${tkind === 'system' ? `<p style="margin:0">${esc(SIM_sys(S.map.here).name)} and the space around it.</p>` : targets.length ? targets.map(t => { const pl = SIM.planetById(t.id), sp = !pl && SIM.speciesById(t.id); return `<label class="row" style="min-height:40px"><input type="radio" name="mtarget" data-mtg="${t.id}"${sel.target === t.id ? ' checked' : ''} style="width:22px;height:22px"> ${sp ? creatureSVG(sp, 48) : ''} ${esc(t.label)} <span class="muted" style="font-size:.85rem">${pl ? esc(planetLine(pl)) : sp ? esc(D.fauna.sizeWords[sp.size] + ', ' + (sp.known >= 2 ? D.fauna.temperWords[sp.temper] : 'temper unknown')) : ''}</span></label>`; }).join('') : `<p class="muted">${esc(noTargetWhy(sel.type))}</p>`}</fieldset>`}
     ${needCraft ? `<fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>Craft</strong></legend>${S.fleet.length ? S.fleet.map(c => { const w = SIM.craftReady(c), cs = SIM.craftStats(c); return `<label class="row" style="min-height:40px"><input type="radio" name="mcraft" data-mc="${c.id}"${sel.craft === c.id ? ' checked' : ''}${w ? ' disabled' : ''} style="width:22px;height:22px"> ${esc(c.name)} <span class="muted" style="font-size:.85rem">${w ? esc(w) : esc(craftLine(cs))}</span></label>`; }).join('') : '<p class="muted">No craft yet. Build one in Ship → Fleet.</p>'}
-     ${sel.craft ? `<p class="muted" style="font-size:.85rem;margin:2px 0">With this craft: about ${SIM.missionDays(sel.type, prep)} days, ${SIM.missionFuel(sel.type, prep)} fuel. More cargo brings more back; armor and guns help everyone come home.</p>` : ''}</fieldset>` : ''}
+     ${sel.craft ? `<p class="muted" style="font-size:.85rem;margin:2px 0">With this craft: about ${SIM.missionDays(sel.type, prep)} days, ${SIM.missionFuel(sel.type, prep)} fuel. More cargo brings more back; armor and guns help everyone come home.</p>` : ''}
+     ${sel.craft && ready.filter(c => c.id !== sel.craft).length ? `<details${(sel.escorts || []).length ? ' open' : ''}><summary>Escorts (${(sel.escorts || []).length})</summary><p class="muted" style="font-size:.85rem;margin:4px 0">Extra craft fly alongside to guard the team. They raise the odds a little, scare off raiders on the way home, and burn half the mission’s fuel each.</p>${ready.filter(c => c.id !== sel.craft).map(c => { const cs = SIM.craftStats(c); return `<label class="row" style="min-height:40px;gap:6px"><input type="checkbox" data-mesc="${c.id}"${(sel.escorts || []).includes(c.id) ? ' checked' : ''} style="width:22px;height:22px"> ${esc(c.name)} <span class="muted" style="font-size:.82rem">guns ${cs.defense}, armour ${cs.armor}</span></label>`; }).join('')}</details>` : ''}</fieldset>` : ''}
     ${SIM.MISSION_DEFS[sel.type].contact ? `<fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>Approach</strong></legend>${Object.entries(D.peoples.contact.approaches).map(([k, a]) => `<label class="row" style="min-height:40px"><input type="radio" name="mapp" data-mapp="${k}"${(sel.approach || 'careful') === k ? ' checked' : ''} style="width:22px;height:22px"> ${esc(a.label)}${a.cost ? ' <span class="muted" style="font-size:.85rem">(' + esc(costText(a.cost)) + ')</span>' : ''}</label>`).join('')}<p class="muted" style="font-size:.85rem;margin:2px 0">How it goes depends on who they are. Proud peoples respect strength; patient and secretive ones don't.</p></fieldset>` : ''}
     ${(() => { const mx = SIM.missionExposure(sel.type, prep); return mx ? `<p class="warn" style="font-size:.9rem;margin:8px 0 2px">▲ ${esc(D.exposures.types.find(t => t.id === mx.type).name)} exposure: about ${mx.per} points to every body zone of each person on the team${prep.suits ? ' (with suits)' : ''}. Changes start at 25.</p><label class="row" style="min-height:40px"><input type="checkbox" id="msuits"${sel.suits ? ' checked' : ''} style="width:22px;height:22px"> Sealed suits (cut exposure by ${Math.round(D.exposureRules.suits.cut * 100)}%; ${D.exposureRules.suits.partsPerPerson} parts each)</label>` : ''; })()}
     <label class="row" style="min-height:40px"><input type="checkbox" id="msup"${sel.supplies ? ' checked' : ''} style="width:22px;height:22px"> Pack extra supplies (+odds; 4 food, 4 parts)</label>
@@ -1857,7 +1867,8 @@ function viewMissions(m) {
   m.querySelectorAll('[data-mc]').forEach(r => r.onchange = () => { sel.craft = +r.dataset.mc; renderMain(); focusSel(`[data-mc="${sel.craft}"]`); });
   const su = $('#msuits'); if (su) su.onchange = e => { sel.suits = e.target.checked; renderMain(); focusSel('#msuits'); };
   $('#msup').onchange = e => { sel.supplies = e.target.checked; renderMain(); focusSel('#msup'); };
-  $('#mgo').onclick = () => { const r = SIM.launch(sel.type, sel.team, prep); if (!r) { sel.team = []; AUDIO.play('mission_launch'); } act(r); };
+  m.querySelectorAll('[data-mesc]').forEach(b => b.onchange = () => { const id = +b.dataset.mesc || b.dataset.mesc; sel.escorts = b.checked ? (sel.escorts || []).concat([id]) : (sel.escorts || []).filter(x => x !== id); renderMain(); focusSel(`[data-mesc="${b.dataset.mesc}"]`); });
+  $('#mgo').onclick = () => { const r = SIM.launch(sel.type, sel.team, prep); if (!r) { sel.team = []; sel.escorts = []; AUDIO.play('mission_launch'); } act(r); };
   const pz = SIM.prizesHere(); if (pz.length) { m.insertAdjacentHTML('afterbegin', prizesHTML(pz)); wirePrizes(m, sel); }
   { const cts = (S.contracts || []).filter(c => S.t < c.until); if (cts.length) { const nm = t => (D.missions.find(x => x.id === t) || { label: t }).label;   // v0.90: missions that came to us
     m.insertAdjacentHTML('afterbegin', `<section class="card" style="border-color:#c98a2e" id="contracts"><h3 style="margin:0 0 4px">📋 Requests and trails</h3><ul class="plain">${cts.map(c => { const sy = SIM_sys(c.sys), here = c.sys === S.map.here && !S.map.trip;
@@ -2026,7 +2037,7 @@ function viewMenu(m) {
    <label class="field"><span>While you're away</span><select id="soff">${D.config.offline.modes.map(x => `<option value="${x.id}"${S.cfg.offlineMode === x.id ? ' selected' : ''}>${x.id[0].toUpperCase() + x.id.slice(1)} — ${esc(x.note)}</option>`).join('')}</select></label></section>
   <section class="card"><details><summary>Admin tools (testing)</summary>
    <div class="row" style="margin-top:8px"><button class="btn small" data-ad="res">+50 of everything</button><button class="btn small" data-ad="trust">Trust +20</button><button class="btn small" data-ad="day">Skip 1 day</button><button class="btn small" data-ad="colony">Found a test colony here</button><label class="row" style="min-height:40px;gap:6px"><input type="checkbox" id="sport"${UI.settings.teleport ? ' checked' : ''} style="width:22px;height:22px"> ⚡ Teleport on the star map (testing only)</label><button class="btn small" data-ad="week">Skip 7 days</button><button class="btn small" data-ad="wake">Wake CAM's pick instantly</button><button class="btn small" data-ad="build">Finish construction</button><button class="btn small" data-ad="heal">Heal everyone</button></div>
-   <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap;align-items:flex-end"><label class="field" style="margin:0"><span>Trigger an event now</span><select id="adev">${(D.events && D.events.kinds || []).map(k => `<option value="${esc(k.id)}">${esc((k.icon || '') + ' ' + k.label)}</option>`).join('')}<option value="prize">🏴 A beaten raider to board (prize)</option><option value="colony_raid">🏕 A raid on one of our colonies</option><option value="comms_request">📡 A signal for the comms team to trace</option><option value="lab_request">🔬 A sample request from the lab</option><option value="raider_trail">🎯 A raider trail to follow</option></select></label><button class="btn small" id="adevgo">Trigger</button></div>
+   <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap;align-items:flex-end"><label class="field" style="margin:0"><span>Trigger an event now</span><select id="adev">${(D.events && D.events.kinds || []).map(k => `<option value="${esc(k.id)}">${esc((k.icon || '') + ' ' + k.label)}</option>`).join('')}<option value="prize">🏴 A beaten raider to board (prize)</option><option value="colony_raid">🏕 A raid on one of our colonies</option><option value="comms_request">📡 A signal for the comms team to trace</option><option value="lab_request">🔬 A sample request from the lab</option><option value="raider_trail">🎯 A raider trail to follow</option><option value="convoy_request">🛡 A convoy that needs an escort</option></select></label><button class="btn small" id="adevgo">Trigger</button></div>
    ${Object.keys(S.cfg.switches).map(k => `<label class="row" style="min-height:36px"><input type="checkbox" data-sw="${k}"${S.cfg.switches[k] ? ' checked' : ''}> System on: ${k}</label>`).join('')}
    <p class="muted" style="font-size:.8rem">Version ${SIM.VERSION} · seed ${S.seed} · fingerprint ${SIM.fingerprint()}</p></details></section>`;
   $('#msave').onclick = async () => { await save(); toast('Saved.'); };
@@ -2731,6 +2742,7 @@ async function fleetSync() {
   const auto = hz.map(h => { const K = HOME.evKind(h.kind) || { icon: '', label: h.kind }; return { kind: 'event:' + h.uid, text: (K.icon ? K.icon + ' ' : '') + K.label + ((h.lines || [])[0] ? ': ' + h.lines[0] : '') }; });
   const galeNew = last && last.issue !== F.galeSent ? last : null;
   const hereNow = HOME.S.map.trip ? null : HOME.S.map.here; if (F.hereId !== hereNow) { F.hereId = hereNow; F.hereSince = Date.now(); }
+  { const g = {}; try { for (const id in STA.keep || {}) { const X = STA.keep[id].X; if (X && X.myGuns) g[id] = X.myGuns(); } if (atHelm() && STA.X && STA.X.myGuns) g[STA.id] = STA.X.myGuns(); } catch (e) {} F.myStGuns = Object.keys(g).length ? g : undefined; }   // v0.93: the stations we run lend their guns
   const info = HOME.fleetInfo(); if (info.loc) info.loc.since = hereNow ? F.hereSince : null;
   const eo = HOME.fleetEvOut(); if (eo && !(F.evOut || []).some(x => x.uid === eo.uid)) F.evOut = (F.evOut || []).concat([Object.assign(eo, { rt: Date.now() })]).slice(-5);
   info.ev = F.evOut || []; info.hz = HOME.fleetHzLog(); info.dock = HOME.fleetDockInfo();
@@ -2756,7 +2768,7 @@ async function fleetSync() {
     const fresh = F.inbox.filter(x => !had.has(x.id));
     for (const mid in r.watch || {}) HOME.fleetResolve(mid, r.watch[mid]);
     FST.ok = Date.now(); FST.err = ''; FST.fails = 0;
-    fleetJobsMail().catch(e => console.warn('jobs:', e)); fleetAuto().catch(e => console.warn('fleet auto:', e)); stationKeepers(F).catch(e => console.warn('stations:', e)); stationDrops().catch(e => console.warn('freight drops:', e)); helmGuests().catch(e => console.warn('docked ships:', e));
+    fleetJobsMail().catch(e => console.warn('jobs:', e)); fleetAuto().catch(e => console.warn('fleet auto:', e)); stationKeepers(F).catch(e => console.warn('stations:', e)); stationDrops().catch(e => console.warn('freight drops:', e)); friendDrops().catch(e => console.warn('friend drops:', e)); helmGuests().catch(e => console.warn('docked ships:', e));
     if (fresh.length) { const t = fresh.length === 1 ? (fresh[0].kind === 'crew' ? 'Crew from the ' + fresh[0].fromName + ' want to come aboard.' : 'A gift arrived from the ' + fresh[0].fromName + '.') : fresh.length + ' deliveries arrived from the fleet.'; toast('📡 ' + t + ' Space → Comms.', 6000); announce(t); AUDIO.play('confirm'); }
     fleetRefresh(fresh.length || portals ? 'mail' : add.length || Object.keys(r.watch || {}).some(k => r.watch[k] !== 'sent') || (r.gales || []).length);
   } catch (e) { FST.err = e.message || String(e); FST.fails++; fleetRefresh(false); }
@@ -2899,8 +2911,8 @@ function fleetRefresh(changed) {
   if ((UI.tab === 'missions' && UI.spaceSeg === 'comms') || (UI.tab === 'log' && UI.logSeg === 'paper' && UI.galeFleet)) { renderMain(); if (keep && $(keep)) $(keep).focus(); }
   else if (UI.tab === 'missions' && changed === 'mail') renderMain();
 }
-async function fleetSendGift(to, gift, col) {
-  const mid = newMid(), why = HOME.fleetHold(mid, 'gift', gift, to); if (why) return why;
+async function fleetSendGift(to, gift, col, prepaid) {
+  const mid = newMid(), why = HOME.fleetHold(mid, 'gift', prepaid ? Object.assign({}, gift, { prepaid: true }) : gift, to); if (why) return why;
   try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to, kind: 'gift', mid, note: col ? '📦 freight for ' + col.n : undefined, payload: JSON.stringify(Object.assign({ v: 1, ship: HOME.S.shipName, gift }, col ? { col } : {})) }); if (!r.ok) throw new Error(r.error); }
   catch (e) { HOME.fleetResolve(mid, 'failed'); return 'Not sent: ' + (e.message || e); }
   return '';
@@ -2915,8 +2927,8 @@ async function fleetSendCrew(pid, to) {   // v0.80: pid may be a list (several p
   return '';
 }
 /* v0.71: trades */
-async function fleetSendTrade(to, give, want, route, col) {
-  const mid = newMid(), why = HOME.fleetHold(mid, 'trade', { give, want, route: route || null }, to); if (why) return why;
+async function fleetSendTrade(to, give, want, route, col, prepaid) {
+  const mid = newMid(), why = HOME.fleetHold(mid, 'trade', { give, want, route: route || null, prepaid: !!prepaid }, to); if (why) return why;
   try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to, kind: 'gift', mid, note: '⚖ trade offer, ' + HOME.giftText(give) + ' for ' + HOME.giftText(want), payload: JSON.stringify(Object.assign({ v: 1, ship: HOME.S.shipName, gift: give, trade: { want, route: route || null } }, col ? { col } : {})) }); if (!r.ok) throw new Error(r.error); }
   catch (e) { HOME.fleetResolve(mid, 'failed'); return 'Not sent: ' + (e.message || e); }
   return '';
@@ -3364,6 +3376,12 @@ function stationTick(gameMin) {   // stations we keep run at a steady 1× in the
   if (atHelm() && Date.now() - STA.savedAt > (STN().saveEveryMinutes || 3) * 60000) { STA.savedAt = Date.now(); storeStation(STA.id, STA.X, false).then(er => { if (er) toast('The station couldn’t save: ' + er, 6000); else STA.err = ''; }); }
 }
 /* v0.91: colony freight that reached a station: into its stores, or our bank account there */
+async function friendDrops() {   // v0.93: freight that flew to a friend's colony goes into the fleet post on arrival
+  const H = HOME.S; if (!(H.friendDrops || []).length || UI.fdBusy) return; UI.fdBusy = true;
+  try { for (const d of H.friendDrops.slice()) { const e = d.want ? await fleetSendTrade(d.to, d.give, d.want, null, d.col, true) : await fleetSendGift(d.to, d.give, d.col, true);
+      if (!e || /Pick a ship/.test(e)) { H.friendDrops.splice(H.friendDrops.indexOf(d), 1); if (e) { HOME.putGift(d.give); HOME.S.log.push({ t: H.t, text: 'The ' + d.craft + '’s cargo came back to ' + d.from + ': that ship has left the fleet.', type: 'bad' }); } } } }
+  finally { UI.fdBusy = false; }
+}
 async function stationDrops() {
   const H = HOME.S; if (!(H.stationDrops || []).length || UI.dropBusy) return; UI.dropBusy = true;
   try { for (const d of H.stationDrops.slice()) { const st = stationList().find(x => x.id === d.station); if (!st) continue; const who = 'the ' + HOME.bareShip(H.shipName), gifts = Object.entries(d.cargo).filter(([, n]) => n > 0).map(([res, n]) => ({ kind: 'res', res, n: Math.floor(n) }));

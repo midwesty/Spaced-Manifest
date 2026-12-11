@@ -718,6 +718,35 @@
     "recover": 0.7,
     "capturePrisoners": 0.5,
     "baseChance": 0.4,
-    "baseDays": 12
+    "baseDays": 12,
+    "convoyDaily": 0.08,
+    "convoyCredits": [
+      150,
+      400
+    ],
+    "convoyGoods": {
+      "food": [
+        20,
+        60
+      ],
+      "parts": [
+        10,
+        30
+      ],
+      "medicine": [
+        3,
+        10
+      ]
+    },
+    "escortOdds": 0.5,
+    "escortOddsCap": 20
+  },
+  "escort_convoy": {
+    "craft": true,
+    "target": "contract",
+    "base": 45,
+    "days": 3,
+    "fuel": 8,
+    "exposure": "low"
   }
 }

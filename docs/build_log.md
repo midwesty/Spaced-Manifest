@@ -16,6 +16,15 @@
 
 
 
+## v0.93.0 — escorts, shared trails, group defense (Dec 11, 2026)
+- Trades and gifts to a friend's colony now fly for real: a craft based at our colony carries them, with travel time and the raider risk line. When it lands, it goes into the fleet post for their captain to accept. If they decline, it comes back to our colony.
+- Escorts on missions: any mission that flies a craft can take extra craft as escorts (Missions → plan → Craft → Escorts). They add to the odds (up to +20%), help fight off raiders on the way home, and burn half the mission's fuel each. They must leave together with the craft they guard.
+- Missions that fly a craft can now be jumped by raiders on the way home (low risk for crew-only flights). No craft is ever lost this way: at worst it's damaged and the crew hurt, and it leaves a trail.
+- New job: Escort a convoy. Traders we can talk to, or a station we're docked at, sometimes ask for an escort (about 8 days to answer). Pays credits, supplies and goodwill with that people. If it fails, raiders took the convoy and leave a trail. Admin can trigger one.
+- Shared trails: raider trails go out with each check-in; every fleet mate gets them (Space → Missions → Track the raiders) and keeps what they recover.
+- Group defense: when raiders attack the ship while it's docked, friends docked at the same station (or to us) add half their guns, and the station adds 60% of its guns (cap +80). The event text names who helped.
+- Star map: our craft in flight are drawn as small cyan arrows on their route, and listed under the map.
+
 ## v0.92.0 — business deals and colony markets (Dec 11, 2026)
 - Crew → Economy → "Start or back a business": pick who runs it (a crew member, you the captain, or the ship itself), the kind and the room, and who pays the start-up: their own savings, the ship's treasury, or your own wallet.
 - Backing: when the ship or the captain pays, we take a share (default 30%, adjustable) of everything the owner takes home from it. The form says how they feel: ● fair, ◆ they'll take it but resent it (an unhappy mood for a few weeks), or ▲ they turn it down. What's fair to them depends on how much they need the money and how ambitious they are.
