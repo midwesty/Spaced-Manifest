@@ -476,4 +476,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Crew → People: filters on the left; Assign / details opens on the right; ✕ closes it.
 - [ ] Manifest: filters on the left; File opens on the right.
 - [ ] Log: Captain's Log in the middle, crew stories left, the Daily Gale right; the tab row still opens each one full width.
+- [ ] (v0.96) Your existing save shows "New: tips, CAM's Handbook and a walkthrough" at the top. Pick one.
+- [ ] Tips: open each tab and sub-tab the first time: a tip card appears and the game pauses; "Got it" moves on. Pick a room in the build menu you haven't picked before: its tip shows.
+- [ ] The ? at the top opens CAM's Handbook. Search "water": rooms, resources and missions show, with ● seen / ○ not found yet. Show me takes you there.
+- [ ] Ship status: a red line opens to "How to fix it" with the rooms, how they're staffed, and advice.
+- [ ] Start a new game: CAM's walkthrough appears and ticks off as you go. Settings can turn tips and the walkthrough off, show all tips again, or restart the walkthrough.
 

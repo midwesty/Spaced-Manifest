@@ -2304,5 +2304,14 @@ SIM.advance(1440 * 2); sane(SIM.S);
   SIM.S.allyGuns = [{ name: 'Lark', guns: 20 }, { name: 'Gale', guns: 10 }];
   const gd = SIM.groupDefense(); ok(gd.bonus === 15 && gd.who.length === 2 && /Lark/.test(gd.who[0]), 'docked ships lend half their guns to the station (+' + gd.bonus + ')');
 }
+// ---- 95. v0.96: tips and the walkthrough live in the save ----
+{
+  const SIM = freshSim(); SIM.newGame(3); SIM.createCaptain({ name: { first: 'T', last: 'P' } });
+  ok(SIM.S.tips && SIM.S.tips.on && SIM.S.tips.walk.on && SIM.S.tips.walk.offered, 'a new game starts with tips and the walkthrough on');
+  SIM.S.tips.seen['tab:ship'] = 1; const sv = SIM.serialize(); const X = freshSim(); X.load(JSON.parse(sv));
+  ok(X.S.tips.seen['tab:ship'] === 1, 'seen tips are saved with the game');
+  const old = JSON.parse(sv); delete old.tips; const Y = freshSim(); Y.load(old);
+  ok(Y.S.tips && !Y.S.tips.walk.offered && !Y.S.tips.walk.on, 'an older save is offered tips and the walkthrough once');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', crewNames: 'names.json', morale: 'morale.json', freight: 'freight.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', economy: 'economy.json', challenges: 'challenges.json', fleet: 'fleet.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', crewNames: 'names.json', morale: 'morale.json', freight: 'freight.json', tips: 'tips.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', economy: 'economy.json', challenges: 'challenges.json', fleet: 'fleet.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true, eventSlow: true }, toastT: 0, lastLogLen: 0 };
 window.UI_DEBUG = UI; UI.openVault = openVault; UI.portrait = (...a) => portrait(...a); UI.openPerson = openPerson;
@@ -352,8 +352,9 @@ function captText() { const c = S.captain && S.people[S.captain]; return '· Cap
 function renderTop() {
   const top = $('#top'); if (!top) return;
   top.innerHTML = `<div class="line1"><div><span class="clock" id="clk">${clockText()}</span> <span class="muted" style="font-size:.85rem" id="capt">${esc(captText())}</span></div>
-    <div class="speeds" role="group" aria-label="Game speed">${[0, 1, 2, 4, 8].map(v => `<button data-speed="${v}" aria-pressed="${v === 0 ? UI.paused : !UI.paused && UI.speed === v}" aria-label="${v === 0 ? 'Pause' : 'Speed ' + v + 'x'}">${v === 0 ? '❚❚' : v + '×'}</button>`).join('')}</div></div>
+    <div class="speeds" role="group" aria-label="Game speed">${D.tips ? '<button id="hbbtn" aria-label="Open CAM’s Handbook" title="CAM’s Handbook">?</button>' : ''}${[0, 1, 2, 4, 8].map(v => `<button data-speed="${v}" aria-pressed="${v === 0 ? UI.paused : !UI.paused && UI.speed === v}" aria-label="${v === 0 ? 'Pause' : 'Speed ' + v + 'x'}">${v === 0 ? '❚❚' : v + '×'}</button>`).join('')}</div></div>
     <div class="resbar" id="resbar" role="list" aria-label="Ship resources">${resChips()}</div>`;
+  { const hb = top.querySelector('#hbbtn'); if (hb) hb.onclick = () => openHandbook(''); }
   top.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => {
     const v = +b.dataset.speed; if (v === 0) UI.paused = !UI.paused; else { UI.speed = v; UI.paused = false; }
     top.querySelectorAll('[data-speed]').forEach(x => { const xv = +x.dataset.speed; x.setAttribute('aria-pressed', String(xv === 0 ? UI.paused : !UI.paused && UI.speed === xv)); });
@@ -398,7 +399,7 @@ function renderMain() {
   applyWide(); setSides('', '');
   if (UI.sheet && UI.sheet.side && (UI.sheet.tab !== UI.tab || !isWide())) { const el = UI.sheet.el; UI.sheet = null; if (el) el.remove(); }
   ({ ship: viewShip, manifest: viewManifest, missions: viewSpace, crew: viewCrewTab, log: viewLog, menu: viewMenu })[UI.tab](m);
-  wideAfter(m);
+  wideAfter(m); tipsAfterRender(m);
   if (UI.sheet && UI.sheet.side && UI.sheet.el) { const wr = $('#wr'); if (wr) { wr.innerHTML = ''; wr.appendChild(UI.sheet.el); } }
 }
 /* ---------- Ship tab: the deck as a city builder ---------- */
@@ -541,7 +542,7 @@ function pickRoom(id) {
   const def = D.room[id]; if (!def) return; if (def.unlockAct > S.act) return toast(def.label + ' unlocks in Act ' + def.unlockAct + '.');
   const b = B(); b.copyPlan = null; b.mode = 'build'; b.type = id; b.variant = D.ship.modules[id].variants[0].id; b.rot = 0;
   UI.settings.recentRooms = [id].concat((UI.settings.recentRooms || []).filter(x => x !== id)).slice(0, 5); applySettings();
-  UI.catOpen = false; if (UI.sheet) closeSheet(); AUDIO.play('click'); renderMain(); announce(def.label + ' picked. Click the map to place it.'); focusSel('#fplace') || focusSel('#bplace');
+  UI.catOpen = false; if (UI.sheet) closeSheet(); AUDIO.play('click'); renderMain(); announce(def.label + ' picked. Click the map to place it.'); tipRoom(id); focusSel('#fplace') || focusSel('#bplace');
 }
 function wireCatalog(root) {
   if (!root) return;
@@ -556,6 +557,7 @@ function wireCatList(root) {
   root.querySelectorAll('#catlist [data-cfav]').forEach(x => x.onclick = () => { const id = x.dataset.cfav, f = UI.settings.favRooms || []; UI.settings.favRooms = f.includes(id) ? f.filter(y => y !== id) : f.concat([id]); applySettings(); const l = root.querySelector('#catlist'); l.innerHTML = catalogList(); wireCatList(root); focusSel(`[data-cfav="${id}"]`); });
 }
 function openCatalog() {
+  setTimeout(() => tip('ship:catalog'), 0);
   const b = B(); if (b.mode !== 'build') { b.mode = 'build'; b.copyPlan = null; }
   if (isWide()) { UI.catOpen = true; renderMain(); focusSel('#catq'); return; }
   openSheet(catalogHTML(), sh => wireCatalog(sh)); setTimeout(() => focusSel('#catq'), 30);
@@ -755,11 +757,130 @@ function wireBizDeal(m, check, go, z0) {
   on('#bzwho', v => { z.who = v; if (S.captain && v === S.captain) z.by = 'captain'; else if (z.by === 'captain' && v !== S.captain) z.by = 'self'; }); on('#bzkind', v => { z.kind = v; }); on('#bzroom', v => { z.room = v; }); on('#bzby', v => { z.by = v; }); on('#bzshare', v => { z.share = Math.max(0, Math.min(95, Math.round(+v || 0))); });
   const b = m.querySelector('#bzgo'); if (b) b.onclick = () => { const w = check(); if (w) return toast(w); const e = go(); if (e) return toast(e); AUDIO.play('confirm'); if (z0) z0.done = true; else UI.bz = null; renderMain(); };
 }
+/* ---------- v0.96: first-time tips, CAM's Handbook, fix-it help, CAM's walkthrough ---------- */
+const TIPKEYS = { ship: 'tab:ship', status: 'ship:status', build: 'ship:mode:build', corridor: 'ship:mode:corridor', window: 'ship:mode:window', hull: 'ship:mode:hull', repair: 'ship:mode:repair', ext: 'ship:ext', fleet: 'ship:fleet',
+  crew: 'tab:crew', people: 'crew:people', staffing: 'crew:staffing', authority: 'crew:authority', council: 'crew:council', economy: 'crew:economy', animals: 'crew:animals', manifest: 'tab:manifest',
+  missions: 'tab:missions', map: 'space:map', ops: 'space:missions', codex: 'space:codex', peoples: 'space:peoples', colonies: 'space:colonies', colony: 'space:colony', comms: 'space:comms',
+  log: 'tab:log', prod: 'log:prod', chal: 'log:chal', stories: 'log:stories', paper: 'log:paper', handbook: 'log:handbook', menu: 'tab:menu' };
+const TIPQ = [];
+function tipsLive() { return !!(D.tips && S && S.tips && S.tips.on && !S.station && window.SIM === HOME && !S.over); }
+function tipById(k) { return D.tips && D.tips.tips.find(t => t.id === k); }
+function tip(k) { if (!tipsLive() || S.tips.seen[k] || TIPQ.some(x => x.id === k)) return; const t = tipById(k); if (!t) return; TIPQ.push(t); tipShow(); }
+function roomEntry(id) { const r = D.room[id]; if (!r) return null; const mod = D.ship.modules[id], v = mod && mod.variants[0], cost = Object.entries(r.cost || {}).map(([k, n]) => n + ' ' + k).join(', ') || 'free';
+  return { id: 'room:' + id, cat: 'rooms', title: r.label, text: [r.about, r.notes, r.staffTip, 'Size ' + (v ? Math.max(...v.mask.map(x => x.length)) + '×' + v.mask.length : r.w + '×' + r.h) + ' · power ' + (r.power > 0 ? '+' : '') + (r.power || 0) + ' · staff ' + (r.staff || 0) + ' · costs ' + cost + (r.unlockAct > 1 ? ' · unlocks in Act ' + r.unlockAct : '') + '.'].filter(Boolean).join(' '), go: { tab: 'ship', mode: 'build', room: id }, pic: id }; }
+function tipRoom(id) { if (!tipsLive() || S.tips.seen['room:' + id]) return; const e = roomEntry(id); if (e && !TIPQ.some(x => x.id === e.id)) { TIPQ.push(e); tipShow(); } }
+function tipsClear() { TIPQ.length = 0; const c = $('#tipcard'); if (c) c.remove(); if (UI.tipPause != null) { setPaused(UI.tipPause); UI.tipPause = null; } }
+function tipShow() {
+  if ($('#tipcard') || !TIPQ.length) return; const t = TIPQ[0];
+  if (UI.tipPause == null) { UI.tipPause = !!UI.paused; setPaused(true); }
+  const c = document.createElement('div'); c.id = 'tipcard'; c.className = 'tipcard'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-labelledby', 'tiptitle');
+  c.innerHTML = `<div class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap">${t.pic ? roomPic(t.pic) : '<span class="tipicon" aria-hidden="true">CAM</span>'}<div style="min-width:0"><h3 id="tiptitle" style="margin:0 0 4px">${esc(t.title)}</h3><p style="margin:0;font-size:.92rem">${esc(t.text)}</p></div></div>
+    <div class="row" style="gap:6px;margin-top:10px;justify-content:flex-end"><button class="btn small" id="tipoff">Turn tips off</button><button class="btn small" id="tipbook">Handbook</button><button class="btn small primary" id="tipok">Got it${TIPQ.length > 1 ? ' (' + (TIPQ.length - 1) + ' more)' : ''}</button></div>
+    <p class="muted" style="font-size:.75rem;margin:6px 0 0">The game is paused while this is open.</p>`;
+  document.body.appendChild(c); announce('Tip: ' + t.title + '. ' + t.text);
+  const done = () => { S.tips.seen[t.id] = 1; TIPQ.shift(); c.remove(); if (TIPQ.length) tipShow(); else { if (UI.tipPause != null) setPaused(UI.tipPause); UI.tipPause = null; } };
+  c.querySelector('#tipok').onclick = done; c.querySelector('#tipbook').onclick = () => { done(); tipsClear(); openHandbook(t.title); };
+  c.querySelector('#tipoff').onclick = () => { S.tips.on = false; tipsClear(); toast('Tips off. Turn them back on in Menu → Settings; everything is in the Handbook (the ? at the top).'); };
+  c.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); done(); } });
+  c.querySelector('#tipok').focus();
+}
+function tipsAfterRender(m) {
+  if (!D.tips || !S || !S.tips || S.station || window.SIM !== HOME) return;
+  if (!S.tips.walk.offered) offerHTML(m); else walkRender(m);
+  if (!tipsLive()) return; const K = TIPKEYS, b = UI.build || {};
+  tip(K[UI.tab] || 'tab:' + UI.tab);
+  if (UI.tab === 'ship') { if (b.view === 'ext') tip(K.ext); else if (b.view === 'fleet') tip(K.fleet); else { tip(K.status); if (b.mode && K[b.mode]) tip(K[b.mode]); } }
+  if (UI.tab === 'crew') tip(K[UI.crewSeg || 'people']);
+  if (UI.tab === 'missions') { const sg = UI.spaceSeg || 'map'; tip(K[sg === 'missions' ? 'ops' : sg]); if (sg === 'colonies' && UI.colony) tip(K.colony); }
+  if (UI.tab === 'log' && UI.logSeg && UI.logSeg !== 'log') tip(K[UI.logSeg]);
+}
+/* the Handbook: every tip (seen or not), every room, duty, resource and mission */
+function hbEntries() {
+  const out = [], seen = (S.tips && S.tips.seen) || {};
+  for (const t of D.tips.tips) out.push(Object.assign({}, t, { seen: !!seen[t.id], mark: true }));
+  for (const r of D.rooms) { const e = roomEntry(r.id); if (e) out.push(Object.assign(e, { seen: !!seen[e.id] || S.rooms.some(x => x.type === r.id), mark: true })); }   // a room already aboard counts as found
+  for (const x of D.resources) out.push({ id: 'res:' + x.id, cat: 'resources', title: x.label, text: [x.sources ? 'Comes from: ' + x.sources + '.' : '', x.uses ? 'Used for: ' + x.uses + '.' : '', x.perPersonPerDay ? 'Each awake person uses ' + x.perPersonPerDay + ' a day.' : '', ((D.tips.fixes[x.id] || {}).tips || []).join(' ')].filter(Boolean).join(' ') });
+  for (const d of D.duties) { const rm = d.room && D.room[d.room], sk = D.skills.find(z => z.id === d.skill); out.push({ id: 'duty:' + d.id, cat: 'duties', title: d.label, text: [rm ? 'Works in the ' + rm.label.toLowerCase() + '.' : 'Works anywhere it’s needed.', sk ? 'Skill: ' + sk.label + '.' : '', d.output ? 'Makes: ' + (typeof d.output === 'string' ? d.output : Object.keys(d.output).join(', ')) + '.' : '', d.risk ? 'Risk: ' + d.risk + '.' : ''].filter(Boolean).join(' '), go: { tab: 'crew', sub: 'staffing' } }); }
+  for (const x of D.missions) out.push({ id: 'mission:' + x.id, cat: 'missions', title: x.label, text: [x.about, 'Team ' + x.minTeam + '–' + x.maxTeam + (x.risk ? ', ' + x.risk + ' risk' : '') + '.', x.rewards ? 'Rewards: ' + x.rewards.join(', ') + '.' : ''].filter(Boolean).join(' '), go: { tab: 'missions', sub: 'missions' } });
+  return out;
+}
+function hbList() {
+  const q = (UI.hbQ || '').trim().toLowerCase(), cat = UI.hbCat || '', all = hbEntries();
+  const list = all.filter(e => (!cat || e.cat === cat) && (!UI.hbNew || (e.mark && !e.seen)) && (!q || (e.title + ' ' + e.text).toLowerCase().includes(q)));
+  if (q) { const sc = e => { const t = e.title.toLowerCase(); return t === q ? 0 : t.startsWith(q) ? 1 : t.includes(q) ? 2 : 3; }; list.sort((a, b) => sc(a) - sc(b)); }
+  UI.hbView = list;
+  return `<p class="muted" style="font-size:.85rem;margin:4px 0" aria-live="polite">${list.length} of ${all.length} entries</p>${list.slice(0, 150).map((e, i) => `<details class="card hbentry"><summary><strong>${esc(e.title)}</strong> <span class="muted" style="font-size:.8rem">· ${esc((D.tips.cats.find(c => c[0] === e.cat) || ['', e.cat])[1])}</span>${e.mark ? (e.seen ? ' <span class="ok" style="font-size:.8rem">● seen</span>' : ' <span class="warn" style="font-size:.8rem">○ not found yet</span>') : ''}</summary>
+    <div class="row" style="gap:10px;align-items:flex-start;flex-wrap:nowrap;margin-top:6px">${e.pic ? roomPic(e.pic) : ''}<p style="margin:0;font-size:.92rem;flex:1">${esc(e.text)}</p></div>${e.go ? `<button class="btn small" data-hbgo="${i}" style="margin-top:6px">Show me</button>` : ''}</details>`).join('')}${list.length > 150 ? '<p class="muted">Search or pick a category to see the rest.</p>' : ''}`;
+}
+function handbookHTML() {
+  return `<h2 style="margin:0 0 6px">CAM’s Handbook</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Everything in one place, found or not. Search for what you’re stuck on: “water”, “air”, “corridor”, “colony”…</p>
+   <div id="handbook"><div class="finder"><label class="field" style="flex:1 1 200px"><span class="sr-only">Search the Handbook</span><input type="search" id="hbq" value="${esc(UI.hbQ || '')}" placeholder="Search the Handbook" autocomplete="off"></label>
+   <label class="field fsel"><span>Category</span><select id="hbcat"><option value="">Everything</option>${D.tips.cats.map(([k, l]) => `<option value="${k}"${UI.hbCat === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+   <label class="row" style="min-height:40px;gap:6px"><input type="checkbox" id="hbnew"${UI.hbNew ? ' checked' : ''} style="width:22px;height:22px"> Only ones I haven’t found</label></div>
+   <div id="hblist">${hbList()}</div></div>`;
+}
+function wireHandbook(m) {
+  if (S.tips && !S.tips.seen['log:handbook']) { S.tips.seen['log:handbook'] = 1; }
+  const L = () => { const l = m.querySelector('#hblist'); l.innerHTML = hbList(); wireHbList(m); };
+  const q = m.querySelector('#hbq'); if (q) q.oninput = () => { UI.hbQ = q.value; L(); };
+  m.querySelector('#hbcat').onchange = e => { UI.hbCat = e.target.value; L(); };
+  m.querySelector('#hbnew').onchange = e => { UI.hbNew = e.target.checked; L(); };
+  wireHbList(m);
+}
+function wireHbList(m) { m.querySelectorAll('[data-hbgo]').forEach(b => b.onclick = () => { const e = (UI.hbView || [])[+b.dataset.hbgo]; if (e && e.go) goTo(e.go); }); }
+function openHandbook(q) { if (UI.sheet) closeSheet(true); UI.hbQ = q || ''; UI.tab = 'log'; UI.logSeg = 'handbook'; renderGame(); focusSel('#hbq'); }
+function goTo(go) {   // "Show me": take the player to the screen a tip or entry is about
+  if (UI.sheet) closeSheet(true); UI.tab = go.tab;
+  if (go.tab === 'crew' && go.sub) UI.crewSeg = go.sub; if (go.tab === 'missions' && go.sub) UI.spaceSeg = go.sub; if (go.tab === 'log') UI.logSeg = go.sub || 'log';
+  if (go.tab === 'ship') { const b = B(); b.view = go.view || 'deck'; if (go.mode) { b.mode = go.mode; b.copyPlan = null; } if (go.room && D.room[go.room] && D.room[go.room].unlockAct <= S.act) { b.type = go.room; b.variant = D.ship.modules[go.room].variants[0].id; } }
+  renderGame();
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-hbopen]'); if (t) { e.preventDefault(); openHandbook(t.dataset.hbopen); } });
+/* fix-it help on a falling status line */
+function fixHTML(k) {
+  const F = D.tips && D.tips.fixes[k]; if (!F) return '';
+  const rooms = S.rooms.filter(r => F.rooms.includes(r.type) && r.built), info = r => { try { return DECKVIEW.overlayInfo('staffing', r, S, D, SIM).text; } catch (e) { return ''; } };
+  const missing = F.rooms.filter(t => D.room[t] && !S.rooms.some(r => r.type === t && r.built) && D.room[t].unlockAct <= S.act).slice(0, 2);
+  return `<li class="fixit" style="list-style:none;margin:6px 0 0 -22px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)"><strong>How to fix it</strong>
+    ${rooms.length ? `<ul style="margin:4px 0;padding-left:18px">${rooms.map(r => `<li>${esc(D.room[r.type].label)}${(r.mk || 1) > 1 ? ' ' + esc(D.upgrades.tiers[r.mk - 1].label) : ''}: ${esc(info(r) || 'working')}${!SIM.isLinked(r) ? ' · <span class="bad">▲ no access</span>' : r.cond < 30 ? ' · <span class="bad">▲ broken</span>' : ''}</li>`).join('')}</ul>` : ''}
+    ${missing.length ? `<p style="margin:4px 0">Not built yet: ${missing.map(t => esc(D.room[t].label)).join(', ')}.</p>` : ''}
+    <ul style="margin:4px 0;padding-left:18px">${F.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <button class="btn small" data-hbopen="${esc(FLOWLABEL[k] || k)}">More in the Handbook</button></li>`;
+}
+/* CAM's walkthrough */
+function walkDone(st) { const w = S.tips.walk;
+  if (st.id === 'wake') return SIM.awake().length >= 2;
+  if (st.id === 'duty') return SIM.working().some(p => !p.isCaptain && p.duty);
+  if (st.id === 'build') { if (w.r0 == null) w.r0 = S.rooms.length; return S.rooms.length > w.r0; }
+  if (st.id === 'status') return !!w.statusSeen;
+  if (st.id === 'scan') return S.missions.some(x => x.type === 'orbital_scan') || S.map.systems.some(sy => sy.planets && sy.planets.some(p => p.scan >= 1));
+  if (st.id === 'handbook') return UI.tab === 'log' && UI.logSeg === 'handbook';
+  return false; }
+function walkRender(m) {
+  const w = S.tips.walk; if (!w.on || w.done) return; const steps = D.tips.walk;
+  while (w.step < steps.length && walkDone(steps[w.step])) { w.step++; w.r0 = null; }
+  if (w.step >= steps.length) { w.done = true; w.on = false; toast('CAM: That’s the basics, Captain. Everything else is in the Handbook.'); return; }
+  const st = steps[w.step], html = `<details class="card walkcard" id="walkcard"${UI.walkMin ? '' : ' open'}><summary><strong>CAM’s walkthrough</strong> <span class="muted" style="font-size:.85rem">· step ${w.step + 1} of ${steps.length}: ${esc(st.title)}</span></summary>
+    <p style="margin:6px 0;font-size:.92rem">${esc(st.text)}</p><div class="row" style="gap:6px"><button class="btn small primary" id="walkgo">Show me</button><button class="btn small" id="walkskip">Skip this step</button><button class="btn small" id="walkoff">End walkthrough</button></div></details>`;
+  const host = isWide() ? $('#wl') : m; if (!host) return; host.insertAdjacentHTML('afterbegin', html);
+  const c = $('#walkcard'); c.ontoggle = () => { UI.walkMin = !c.open; };
+  $('#walkgo').onclick = () => goTo(st.go); $('#walkskip').onclick = () => { w.step++; w.r0 = null; renderMain(); };
+  $('#walkoff').onclick = () => { w.on = false; toast('Walkthrough ended. Restart it any time in Menu → Settings.'); renderMain(); };
+}
+function offerHTML(m) {
+  m.insertAdjacentHTML('afterbegin', `<section class="card" id="tipoffer" style="border-color:var(--teal)"><h3 style="margin:0 0 4px">New: tips, CAM’s Handbook and a walkthrough</h3><p style="margin:0 0 8px;font-size:.92rem">Tips explain each screen the first time you open it, and CAM can walk you through the basics. Everything is also in the Handbook (the ? at the top).</p>
+    <div class="row" style="gap:6px"><button class="btn small primary" id="offboth">Tips and walkthrough</button><button class="btn small" id="offtips">Tips only</button><button class="btn small" id="offno">No thanks</button></div></section>`);
+  const set = (t, w) => { S.tips.on = t; S.tips.walk.on = w; S.tips.walk.offered = true; renderMain(); };
+  $('#offboth').onclick = () => set(true, true); $('#offtips').onclick = () => set(true, false); $('#offno').onclick = () => set(false, false);
+}
+document.addEventListener('toggle', e => { if (S && S.tips && e.target && e.target.closest && e.target.closest('#statusbox') && e.target.id !== 'statusbox' && e.target.open) { S.tips.walk.statusSeen = true; } }, true);
+UI.tipsOff = () => { if (S && S.tips) { S.tips.on = false; S.tips.walk.on = false; S.tips.walk.offered = true; } tipsClear(); const o = $('#tipoffer'), w = $('#walkcard'); if (o) o.remove(); if (w) w.remove(); };
 function threatLine(t) {   // v0.91: how tempting a flight looks to raiders; shape + word + colour
   const sh = t.level === 'High' ? '▲' : t.level === 'Medium' ? '◆' : t.level === 'None' ? '○' : '●', cls = t.level === 'High' ? 'warn' : t.level === 'Medium' ? '' : 'muted';
   return `<p style="font-size:.88rem;margin:4px 0" class="${cls}" data-threat="${esc(t.level)}"><strong>${sh} Raider risk: ${esc(t.level)}</strong>${t.chance ? ' (about ' + Math.round(t.chance * 100) + '% a trip)' : ''}. ${esc((t.why || []).join(', '))}.</p>`;
 }
 function openRunSheet(pre) {
+  setTimeout(() => tip('panel:supplyrun'), 0);
   const jc = SIM.jumpCraft().filter(c => !SIM.craftOut(c)), cols = (S.colonies || []).filter(c => c.sys !== S.map.here || S.map.trip);
   if (!jc.length) return toast(SIM.jumpCraft().length ? 'Every jump-capable craft is out.' : SIM.canRun({}));
   if (!cols.length) return toast('No colonies in other systems yet.');
@@ -982,7 +1103,7 @@ function statusPanel() {
     const unit = k === 'power' ? ' now' : k === 'air' ? ' %/day' : '/day';
     return `<details><summary><span class="flowicon">${icon(k)}</span> ${FLOWLABEL[k]}: <strong class="${cls}" style="white-space:nowrap">${f(net)}${unit}</strong>${k === 'power' ? ' <span class="muted" style="font-size:.85rem">(' + Math.round(S.power.gen) + ' made, ' + Math.round(S.power.use) + ' used)</span>' : ''}</summary>
       <ul style="margin:4px 0 8px;padding-left:22px;font-size:.88rem">${fl.F[k].map(x => `<li>${esc(x.src)}: <span class="${x.v < 0 ? 'bad' : 'ok'}">${f(x.v)}</span></li>`).join('')}
-      ${k === 'power' && S.batteryCap ? `<li>Batteries: ${Math.round(S.battery)}/${S.batteryCap} stored</li>` : ''}${k === 'air' ? airGuide(fl) : ''}</ul></details>`;
+      ${k === 'power' && S.batteryCap ? `<li>Batteries: ${Math.round(S.battery)}/${S.batteryCap} stored</li>` : ''}${k === 'air' ? airGuide(fl) : ''}${net < -0.05 ? fixHTML(k) : ''}</ul></details>`;
   }).join('');
   const cut = S.rooms.filter(r => r.built && !SIM.isLinked(r)).length;
   const short = Object.keys(fl.F).filter(k => k !== 'power' && fl.F[k].reduce((t, x) => t + x.v, 0) < 0 && S.res[k] !== undefined && S.res[k] < 30).map(k => FLOWLABEL[k]);
@@ -1709,6 +1830,7 @@ function openColTradeSheet(colId) {   // v0.91.1 / v0.93: freight to a friend's 
   draw();
 }
 function openFreightSheet(colId, craftId) {
+  setTimeout(() => tip('panel:freight'), 0);
   const c = (S.colonies || []).find(q => q.id === colId); if (!c) return; const dests = freightDests(colId);
   const R = UI.frt = Object.assign({ from: colId, craft: craftId, dest: 'gale', cargo: {}, every: 0 }, UI.frt && UI.frt.keep && UI.frt.from === colId ? UI.frt : {}, { keep: false, craft: craftId });
   const draw = focus => {
@@ -2127,8 +2249,8 @@ function viewLog(m) {
   const fmt = t => 'Day ' + (Math.floor(t / SIM.DAY) + 1) + ' ' + String(Math.floor(t % SIM.DAY / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
   const seg = UI.logSeg || 'log', st = (S.stories || []).slice().reverse();
   const nameLinks = (text, ids) => { let h = esc(text); for (const id of ids || []) { const q = S.people[id]; if (q) h = h.split(esc(nameFor(q))).join(`<button class="linkish" data-person="${id}">${esc(nameFor(q))}</button>`); } return h; };
-  m.innerHTML = `<div class="pal" role="tablist" aria-label="Log" style="margin-bottom:8px"><button role="tab" aria-selected="${seg === 'log'}" aria-pressed="${seg === 'log'}" data-lseg="log">Captain's log</button><button role="tab" aria-selected="${seg === 'prod'}" aria-pressed="${seg === 'prod'}" data-lseg="prod">Production</button><button role="tab" aria-selected="${seg === 'chal'}" aria-pressed="${seg === 'chal'}" data-lseg="chal">Challenges${SIM.chalReady && SIM.chalReady() ? ' <span class="badge" aria-label="rewards ready">!</span>' : ''}</button><button role="tab" aria-selected="${seg === 'stories'}" aria-pressed="${seg === 'stories'}" data-lseg="stories">Crew stories${st.length ? ' (' + st.length + ')' : ''}</button>${D.paper ? `<button role="tab" aria-selected="${seg === 'paper'}" aria-pressed="${seg === 'paper'}" data-lseg="paper">📰 ${esc(D.paper.name)}${paperUnread() ? ' <span class="badge">new</span>' : ''}</button>` : ''}</div>
-   ${seg === 'chal' ? chalHTML() : seg === 'prod' ? prodHTML() : seg === 'paper' ? (FLON() ? `<div class="pal" role="group" aria-label="Which paper" style="margin-bottom:6px"><button aria-pressed="${!UI.galeFleet}" data-galef="0">Our Gale</button><button aria-pressed="${!!UI.galeFleet}" data-galef="1">Fleet${S.fh && Object.keys(S.fh.gales || {}).length ? ' (' + Object.keys(S.fh.gales).length + ')' : ''}</button></div>` : '') + (FLON() && UI.galeFleet ? galeFleetHTML() : paperHTML()) : seg === 'stories' ? `<h2 class="sr-only">Crew stories</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Small moments from crew life: friendships, quarrels, kindnesses. Tap a name to open their file.</p>${st.length ? `<ul class="log">${st.slice(0, 150).map(e => `<li class="${e.kind === 'tension' ? 'bad' : 'good'}"><span class="muted" style="font-size:.8rem">${fmt(e.t)}</span> <span aria-hidden="true">${e.kind === 'tension' ? '⚡' : '♥'}</span><br>${nameLinks(e.text, e.ids)}</li>`).join('')}</ul>` : '<p class="muted">Nothing yet. Stories start once a few people share rooms.</p>'}`
+  m.innerHTML = `<div class="pal" role="tablist" aria-label="Log" style="margin-bottom:8px"><button role="tab" aria-selected="${seg === 'log'}" aria-pressed="${seg === 'log'}" data-lseg="log">Captain's log</button><button role="tab" aria-selected="${seg === 'prod'}" aria-pressed="${seg === 'prod'}" data-lseg="prod">Production</button><button role="tab" aria-selected="${seg === 'chal'}" aria-pressed="${seg === 'chal'}" data-lseg="chal">Challenges${SIM.chalReady && SIM.chalReady() ? ' <span class="badge" aria-label="rewards ready">!</span>' : ''}</button><button role="tab" aria-selected="${seg === 'stories'}" aria-pressed="${seg === 'stories'}" data-lseg="stories">Crew stories${st.length ? ' (' + st.length + ')' : ''}</button>${D.paper ? `<button role="tab" aria-selected="${seg === 'paper'}" aria-pressed="${seg === 'paper'}" data-lseg="paper">📰 ${esc(D.paper.name)}${paperUnread() ? ' <span class="badge">new</span>' : ''}</button>` : ''}${D.tips ? `<button role="tab" aria-selected="${seg === 'handbook'}" aria-pressed="${seg === 'handbook'}" data-lseg="handbook">📘 Handbook</button>` : ''}</div>
+   ${seg === 'handbook' ? handbookHTML() : seg === 'chal' ? chalHTML() : seg === 'prod' ? prodHTML() : seg === 'paper' ? (FLON() ? `<div class="pal" role="group" aria-label="Which paper" style="margin-bottom:6px"><button aria-pressed="${!UI.galeFleet}" data-galef="0">Our Gale</button><button aria-pressed="${!!UI.galeFleet}" data-galef="1">Fleet${S.fh && Object.keys(S.fh.gales || {}).length ? ' (' + Object.keys(S.fh.gales).length + ')' : ''}</button></div>` : '') + (FLON() && UI.galeFleet ? galeFleetHTML() : paperHTML()) : seg === 'stories' ? `<h2 class="sr-only">Crew stories</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Small moments from crew life: friendships, quarrels, kindnesses. Tap a name to open their file.</p>${st.length ? `<ul class="log">${st.slice(0, 150).map(e => `<li class="${e.kind === 'tension' ? 'bad' : 'good'}"><span class="muted" style="font-size:.8rem">${fmt(e.t)}</span> <span aria-hidden="true">${e.kind === 'tension' ? '⚡' : '♥'}</span><br>${nameLinks(e.text, e.ids)}</li>`).join('')}</ul>` : '<p class="muted">Nothing yet. Stories start once a few people share rooms.</p>'}`
    : `<h2>Captain's log</h2><ul class="log">${[...S.log].reverse().slice(0, 150).map(l => `<li class="${l.kind}"><span class="muted" style="font-size:.8rem">${fmt(l.t)}</span><br>${l.kind === 'cam' ? '<strong>CAM:</strong> ' : ''}${linkNames(esc(l.text.replace(/^CAM: /, '')))}</li>`).join('')}</ul>`}`;
   m.querySelectorAll('[data-lseg]').forEach(b => b.onclick = () => { UI.logSeg = b.dataset.lseg; renderMain(); focusSel(`[data-lseg="${UI.logSeg}"]`); });
   if (seg === 'paper') { const ps = S.papers || []; if (ps.length) UI.paperSeen = ps[ps.length - 1].issue; document.querySelectorAll('[data-tab="log"] .badge').forEach(b => b.remove()); m.querySelectorAll('[data-issue]').forEach(b => b.onclick = () => { UI.paperIssue = +b.dataset.issue; renderMain(); focusSel('#paperhead'); }); }
@@ -2137,6 +2259,7 @@ function viewLog(m) {
   m.querySelectorAll('[data-galeship]').forEach(b => b.onclick = () => { UI.galeShip = b.dataset.galeship; renderMain(); focusSel('#paperhead'); });
   if (seg === 'prod') wireProd(m);
   if (seg === 'chal') wireChal(m);
+  if (seg === 'handbook') wireHandbook(m);
 }
 /* ---------- install to the home screen (v0.53) ---------- */
 let INSTALL = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (UI.tab === 'menu') renderMain(); });
@@ -2177,6 +2300,9 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="spw"${st.pauseWarn !== false ? ' checked' : ''} style="width:22px;height:22px"> Pause when sensors warn of a hazard</label>
    ${D.freight ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sraids"${S.cfg.switches.flightRaids !== false ? ' checked' : ''} style="width:22px;height:22px"> Raiders can attack our flights (supply runs, freight, escorts)</label>` : ''}
    ${FLON() ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sfleet"${S.cfg.switches.fleet ? ' checked' : ''} style="width:22px;height:22px"> Fleet Hub: link with friends’ ships (set up in Space → Comms)</label>` : ''}
+   ${D.tips && S.tips ? `<label class="row" style="min-height:40px"><input type="checkbox" id="stips"${S.tips.on ? ' checked' : ''} style="width:22px;height:22px"> Tips the first time you open each screen (this save)</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="swalk"${S.tips.walk.on ? ' checked' : ''} style="width:22px;height:22px"> CAM’s walkthrough for getting started (this save)</label>
+   <div class="row" style="gap:6px;margin:2px 0 8px"><button class="btn small" id="stipreset">Show all tips again</button><button class="btn small" id="swalkreset">Restart the walkthrough</button></div>` : ''}
    <label class="row" style="min-height:40px"><input type="checkbox" id="swide"${st.wide ? ' checked' : ''} style="width:22px;height:22px"> New layout (beta): side columns on wide screens and the new build menu</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spm"${st.pauseMenus ? ' checked' : ''} style="width:22px;height:22px"> Pause while a panel is open</label>
    <label class="field"><span>Music volume</span><input type="range" id="svm" min="0" max="1" step="0.05" value="${AUDIO.settings().music}"></label>
@@ -2204,6 +2330,10 @@ function viewMenu(m) {
   $('#spw').onchange = e => { st.pauseWarn = e.target.checked; applySettings(); };
   const sfl = $('#sfleet'); if (sfl) sfl.onchange = e => { S.cfg.switches.fleet = e.target.checked; FST.next = 0; toast(e.target.checked ? 'Fleet Hub on. Set it up in Space → Comms.' : 'Fleet Hub off. Your fleet membership is kept; the game just stops checking in.'); };
   $('#spm').onchange = e => { st.pauseMenus = e.target.checked; applySettings(); };
+  { const t = $('#stips'); if (t) { t.onchange = e => { S.tips.on = e.target.checked; if (!S.tips.on) tipsClear(); toast(S.tips.on ? 'Tips on.' : 'Tips off.'); };
+      $('#swalk').onchange = e => { S.tips.walk.on = e.target.checked; S.tips.walk.offered = true; renderMain(); };
+      $('#stipreset').onclick = () => { S.tips.seen = {}; S.tips.on = true; toast('Every tip will show again, the first time you open each screen.'); renderMain(); };
+      $('#swalkreset').onclick = () => { Object.assign(S.tips.walk, { on: true, step: 0, offered: true, done: false }); toast('CAM’s walkthrough starts again.'); renderMain(); }; } }
   $('#swide').onchange = e => { st.wide = e.target.checked; applySettings(); toast(e.target.checked ? (isWide() ? 'New layout on. The Ship page uses the side columns.' : 'New layout on. Side columns need a wider window; the new build menu works everywhere.') : 'Classic layout.'); };
   $('#sflat').onchange = e => { st.flat = e.target.checked; applySettings(); if (st.flat && UI.deck) { UI.deck.dispose(); UI.deck = null; } };
   $('#soff').onchange = e => { S.cfg.offlineMode = e.target.value; };
@@ -2398,6 +2528,7 @@ function roomExtra(r) {   // v0.87: honest coverage for shared duties, the brig'
   return '';
 }
 function openRoom(uid) {
+  setTimeout(() => tip('panel:room'), 0);
   const r = S.rooms.find(x => x.uid === uid); if (!r) return;
   const def = D.room[r.type];
   const duties = D.duties.filter(d => d.room === r.type);
@@ -2622,7 +2753,7 @@ function pressHTML(p) {
   return `<details style="margin-top:8px"><summary>📰 In ${esc(D.paper.name)} (${pr.length})</summary><ul class="plain">${pr.map(x => `<li style="display:block;font-size:.88rem"><button class="linkish" data-pissue="${x.issue}">Day ${x.day}, issue ${x.issue}${x.front ? ' · front page' : ''}</button><br>${linkNames(esc(x.text))}</li>`).join('')}</ul></details>`;
 }
 function openPerson(id) {
-  const p = S.people[id]; if (!p) return; UI.sideWant = true;
+  const p = S.people[id]; if (!p) return; UI.sideWant = true; setTimeout(() => tip('panel:person'), 0);
   const v = vis(p), asleep = p.state === 'asleep';
   const skills = Object.entries(p.skills).filter(([, l]) => l > 0);
   const zones = Object.entries((p.exposure && p.exposure.hollow) || {});

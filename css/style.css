@@ -329,3 +329,11 @@ body.wide .wcol .bq li .fsel { width: 100%; margin: 2px 0 0; }
 body.wide .wcol .finder { flex-direction: column; align-items: stretch; }
 body.wide .wcol .wpaper { font-size: .92rem; }
 body.wide .wcol .finder > .field, body.wide .wcol .finder > label { flex: none !important; width: 100%; }
+.tipcard { position: fixed; z-index: 60; left: 50%; top: calc(var(--toph, 90px) + 12px); transform: translateX(-50%); width: min(440px, calc(100vw - 20px)); background: var(--panel); border: 2px solid var(--teal); border-radius: 12px; padding: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+.tipcard img, .tipcard .foot { width: 52px; height: 52px; border-radius: 8px; flex: none; background: #0b1120; }
+.tipicon { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--teal); color: var(--teal); font-weight: 700; font-size: .7rem; display: flex; align-items: center; justify-content: center; letter-spacing: .05em; }
+#hbbtn { font-weight: 700; }
+.hbentry summary { cursor: pointer; }
+.hbentry img, .hbentry .foot { width: 52px; height: 52px; border-radius: 8px; flex: none; background: #0b1120; }
+.walkcard { border-color: var(--teal); }
+.walkcard summary { cursor: pointer; }

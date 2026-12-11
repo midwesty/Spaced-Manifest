@@ -325,6 +325,25 @@ if flj['poll']['default'] not in flj['poll']['choices']: err.append('fleet: poll
 if not (2 <= flj['cap'] <= 20): err.append('fleet: cap must be 2 to 20')
 for k in ('crewOut', 'crewGone', 'crewBack', 'crewIn', 'giftOut', 'giftTaken', 'giftBack', 'giftIn', 'cam'):
     if k not in flj['lines']: err.append(f'fleet: line {k} missing')
+# v0.96: tips and CAM's Handbook. Every tip the game asks for (tip('...') in js/) must exist here, so each new feature brings its tip.
+tj = J('tips.json'); tids = [t['id'] for t in tj['tips']]; cats = {c[0] for c in tj['cats']}
+for t in tj['tips']:
+    for k in ('id', 'cat', 'title', 'text'):
+        if not t.get(k): err.append(f"tips: {t.get('id', '?')} missing {k}")
+    if t.get('cat') not in cats: err.append(f"tips: {t['id']} has unknown category {t.get('cat')}")
+if len(set(tids)) != len(tids): err.append('tips: duplicate ids')
+import re as _re
+_js = ''.join(open(os.path.join(os.path.dirname(D.rstrip('/')) or '.', 'js', f), encoding='utf-8').read() for f in ('ui.js',) if os.path.exists(os.path.join(os.path.dirname(D.rstrip('/')) or '.', 'js', f)))
+_tk = _js[_js.find('const TIPKEYS = {'):]; _tk = _tk[:_tk.find('};')] if 'const TIPKEYS' in _js else ''
+for k in sorted(set(_re.findall(r"\btip\('([a-z:_]+)'", _js)) | set(_re.findall(r"'([a-z_]+:[a-z_:]+)'", _tk))):
+    if k not in tids: err.append(f"tips: the game shows tip '{k}' but tips.json has no entry for it")
+for k in [x for x in tj['fixes'] if not x.startswith('_')]:
+    for r in tj['fixes'][k]['rooms']:
+        if r not in {x['id'] for x in rooms}: err.append(f'tips: fix for {k} names unknown room {r}')
+for r in rooms:
+    if not r.get('about'): err.append(f"rooms: {r['id']} needs an 'about' line for the Handbook")
+for m in J('missions.json'):
+    if not m.get('about'): err.append(f"missions: {m['id']} needs an 'about' line for the Handbook")
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)

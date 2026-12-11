@@ -9,3 +9,4 @@
 - Engineering rules from Humanaquarium: admin sheets, save export/import, a test harness and a validator from day one; IndexedDB saves; deterministic simulation (same seed, same ship); new systems get an on/off switch.
 - Design decisions live in `docs/design.md`; update it when a decision changes.
 - `docs/roadmap.md` is Mat's checklist of what's next; update it whenever something is built, scoped or added.
+- Tips: every new tab, sub-tab, mode, panel or feature gets a tip in `data/tips.json` (and a `tip('id')` call or a `TIPKEYS` entry where it first appears), plus Handbook coverage: new rooms need an `about`, new missions an `about`, new falling resources a `fixes` entry. The validator fails on any tip the game asks for that tips.json lacks.

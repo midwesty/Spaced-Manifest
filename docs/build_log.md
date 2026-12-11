@@ -16,6 +16,14 @@
 
 
 
+## v0.96.0 — tips, CAM's Handbook, fix-it help and CAM's walkthrough (Dec 11, 2026)
+- Tips: the first time you open each tab, sub-tab, build mode or panel (a person's file, a room, the room list, supply runs, colony freight), a tip card explains it. One at a time; the game pauses while it's open; "Got it", "Handbook" or "Turn tips off". The first time you pick each room in the build menu, its tip shows what it does, staffing, size, power and cost. Tips are remembered per save.
+- CAM's Handbook: Log → 📘 Handbook, or the ? at the top from anywhere. Every tip (found or not, marked ● seen or ○ not found yet), every room (with its picture), duty, resource and mission. Search, filter by category, "only ones I haven't found", and Show me to jump to the right screen. Rooms already aboard count as found.
+- Fix-it help: any Ship status line that's falling opens to "How to fix it": the rooms that make it and how they're staffed (▲ for no access or broken), what isn't built yet, advice, and a link to the Handbook.
+- CAM's walkthrough: new games start a short guided start (wake someone, give them a job, build quarters, check ship status, scan a world, open the Handbook). It sits at the top of the page (left column on wide screens), folds away, and each step has Show me, Skip and End. Older saves are offered tips and the walkthrough once.
+- Settings: tips on/off, walkthrough on/off, "Show all tips again", "Restart the walkthrough" (all per save).
+- For every future feature: tips live in data/tips.json, and the validator now fails if the game asks for a tip that isn't there (also every room and mission needs an 'about' for the Handbook). All tip text is placeholder for Mat to rewrite.
+
 ## v0.95.0 — new layout, stages 2–4 (Dec 11, 2026)
 - Ship (new layout): every room in the rooms list shows its picture; rooms with a problem (no access, sealed in, broken) come first, marked ▲ with a red edge; rooms being built come next. The build queue's priority menus fit the side column.
 - Space (wide screens): the sections are a list on the left (Star map, Operations, Settlements, then Contacts: Peoples and Codex, then Comms) with "Needs you" under it. Star map: the selected system's details sit in the right column. Operations: our craft (with what each is doing) and supply runs on the right; with the new layout every Operations card folds and remembers.
