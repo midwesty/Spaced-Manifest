@@ -843,6 +843,17 @@ def steps(pg, name):
         else:
             pg.click('#stlostback'); pg.wait_for_timeout(400)
             if pg.evaluate(f"SIM.S.people['{lost}'].state") != 'asleep': errors.append(f'{name}: bringing them back did not work')
+    # v0.85: station status and a supply drop from Comms, without taking the helm
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(2500); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(500)
+    stt = pg.locator('[data-ststat]').first.inner_text() if pg.locator('[data-ststat]').count() else ''
+    if 'awake' not in stt: errors.append(f'{name}: no station status line ({stt})')
+    if pg.locator('[data-stdrop]').count():
+        d0 = pg.evaluate('(SIM.S.drops || []).length'); pg.locator('[data-stdrop]').first.click(); pg.wait_for_selector('#drgo'); pg.select_option('#drw', 'water'); pg.fill('#drn', '50'); pg.click('#drgo'); pg.wait_for_timeout(3000)
+        if pg.evaluate('(SIM.S.drops || []).length') != d0 + 1: errors.append(f'{name}: a remote supply drop did not go out (' + pg.inner_text('#drm') if pg.locator('#drm').count() else '' + ')')
+        if pg.locator('.sheet').count(): pg.keyboard.press('Escape')
+    else: errors.append(f'{name}: no Supply my colonies order on the station card')
+    pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
+    if 'breathes 2 a day' not in pg.evaluate("(document.getElementById('statusbox') || {}).textContent || ''"): errors.append(f'{name}: no air guide in Ship status')
     # v0.80: send two sleepers to the Lark in one shipment
     pg.click('[data-tab="manifest"]'); pg.wait_for_timeout(300)
     if pg.locator('#sendmany').count() < 1: errors.append(f'{name}: no Send sleepers button')

@@ -1,13 +1,17 @@
 # SPACED: Manifest — roadmap
 
 Mat's checklist of what's next. Built work is logged in `build_log.md`; testing steps are in `test_checklist.md`; decisions are in `design.md`.
-Updated: Dec 10, 2026 (after v0.84).
+Updated: Dec 10, 2026 (after v0.85).
 
 ## Ready to build (scoped or greenlit)
 
-### Quick fixes
-- [ ] Fleet tab: craft out on a supply run should say "On a supply run" (it says "Docked" today, though missions already can't use it).
-- [ ] Life-support forecast: "air runs out in N days" and a needs-per-person guide on the Ship status panel.
+### Up next
+- [ ] Remote station orders, part 2: more quick orders from Comms (start the station's own supply runs, wake the next sleeper, assign jobs) as Mat finds he wants them. Part 1 is built (v0.85).
+
+### Done recently
+- [x] v0.85: station status line and remote Supply my colonies from Comms; "Take the helm (from anywhere)".
+- [x] v0.85: Fleet tab says "On a supply run"; air forecast and needs-per-person guide; CAM warns before waking someone air or food can't support.
+- [x] v0.85: docked ships on the station's hub deck shown full size as their real hull.
 
 ### Fleet
 - [ ] Jobs board: rescue and scan jobs.
@@ -41,7 +45,6 @@ Updated: Dec 10, 2026 (after v0.84).
 
 ### Waiting on a scoping chat
 - [ ] Colony freight: colonies shipping their surplus to us (colony-owned craft, or a depot at the nearest station).
-- [ ] Remote station orders: launch a station's supply runs and drops without taking its helm.
 - [ ] Deep-space missions: mission types that only appear further from Landfall.
 - [ ] Captain's spending, banishment and excommunication.
 - [ ] Tutorials and tooltips.

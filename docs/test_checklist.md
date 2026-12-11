@@ -417,3 +417,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] The station's decks also show docked ships' visitors (3 a day each) and anyone on shore leave there; tapping one says "visiting from" or "on shore leave from".
 - [ ] Nobody in two places: your 3 daily visitors aren't on your own deck while they're over there, and the other ship's visitors aren't on theirs while they're on yours.
 - [ ] Send crew on shore leave aboard a friend's ship or station: after a check-in, they appear walking its decks.
+- [ ] (v0.85) At a station's helm, Hub deck: docked ships sit full size outside the airlocks as their real hull (paint colours, every deck stacked), with a name label and a tube. Tap one to walk aboard.
+- [ ] Comms → Space stations: each station shows a status line (awake, asleep, air, food, water, warnings) without taking its helm.
+- [ ] 📦 Supply my colonies works from your own ship: it borrows the helm for a moment, takes the goods from the station's stores, and hands the helm back. If another captain has the helm, it says so.
+- [ ] Take the helm says "(from anywhere)".
+- [ ] Ship → Fleet: a craft on a supply run says "On a supply run".
+- [ ] Ship status → Air: shows "air runs low in about N days" when it's falling, plus what each person needs and what scrubbers and hydroponics make.
+- [ ] Wake someone when air is falling and under 60%: CAM warns first (the wake still happens).

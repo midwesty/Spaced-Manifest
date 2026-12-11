@@ -594,6 +594,7 @@ function costText(c) { return Object.entries(c).filter(([, v]) => v).map(([k, v]
 function craftStatus(c) {
   if (!c.built) return 'Being built: ' + Math.min(99, Math.round(c.progress / SIM.craftNeed(c) * 100)) + '%';
   if (c.status === 'away') return 'Away on a mission';
+  if (c.status === 'run') return 'On a supply run';
   if (!c.berth) return '▲ No berth: tethered outside';
   const r = S.rooms.find(q => q.uid === c.berth); return 'Docked in the ' + (r ? D.room[r.type].label.toLowerCase() + ' (' + deckName(r.deck || 0) + ', ' + cellName(r.x, r.y) + ')' : 'bay') + (c.cond < 30 ? ' · ▲ too damaged to fly' : '');
 }
@@ -831,12 +832,17 @@ function statusPanel() {
     const unit = k === 'power' ? ' now' : k === 'air' ? ' %/day' : '/day';
     return `<details><summary><span class="flowicon">${icon(k)}</span> ${FLOWLABEL[k]}: <strong class="${cls}" style="white-space:nowrap">${f(net)}${unit}</strong>${k === 'power' ? ' <span class="muted" style="font-size:.85rem">(' + Math.round(S.power.gen) + ' made, ' + Math.round(S.power.use) + ' used)</span>' : ''}</summary>
       <ul style="margin:4px 0 8px;padding-left:22px;font-size:.88rem">${fl.F[k].map(x => `<li>${esc(x.src)}: <span class="${x.v < 0 ? 'bad' : 'ok'}">${f(x.v)}</span></li>`).join('')}
-      ${k === 'power' && S.batteryCap ? `<li>Batteries: ${Math.round(S.battery)}/${S.batteryCap} stored</li>` : ''}</ul></details>`;
+      ${k === 'power' && S.batteryCap ? `<li>Batteries: ${Math.round(S.battery)}/${S.batteryCap} stored</li>` : ''}${k === 'air' ? airGuide(fl) : ''}</ul></details>`;
   }).join('');
   const cut = S.rooms.filter(r => r.built && !SIM.isLinked(r)).length;
   const short = Object.keys(fl.F).filter(k => k !== 'power' && fl.F[k].reduce((t, x) => t + x.v, 0) < 0 && S.res[k] !== undefined && S.res[k] < 30).map(k => FLOWLABEL[k]);
   const warn = (S.power.short ? 1 : 0) + (cut ? 1 : 0) + short.length;
   return `<details class="card statusbox" id="statusbox"${UI.statusOpen === false ? '' : ' open'}><summary><h3 id="stt" style="margin:0 0 4px;display:inline">Ship status</h3> <span class="muted" style="font-size:.8rem;font-weight:400">${UI.statusOpen === false ? (warn ? '<span class="bad">⚠ ' + warn + ' warning' + (warn > 1 ? 's' : '') + (short.length ? ': ' + esc(short.join(', ')) + ' running low' : '') + '</span> · tap to open' : 'all steady · tap to open') : 'per game day · tap a line to see where it comes from · tap the title to fold'}</span></summary>${S.power.short ? '<p class="bad" style="margin:4px 0">Power short: everything runs at 60%.</p>' : ''}${cut ? `<p class="bad" style="margin:4px 0">${cut} room${cut > 1 ? 's have' : ' has'} no access and do${cut > 1 ? '' : 'es'} nothing until connected.</p>` : ''}${rows}</details>`;
+}
+function airGuide(fl) {   // v0.85: when air runs out, and what it takes per person
+  const net = fl.sum.air, n = SIM.awake().length, low = Math.max(0, (S.res.air || 0) - 25);
+  const when = net < -0.05 ? `<li class="bad"><strong>At this rate air runs low in about ${Math.max(0, Math.floor(low / -net))} day${Math.floor(low / -net) === 1 ? '' : 's'}</strong> (below 25%).</li>` : '';
+  return when + `<li class="muted">Each awake person breathes 2 a day (${n} awake: ${n * 2}). A scrubber makes 8, plus 3 for each crew on it; hydroponics makes 4.${fl.pf < 1 ? ' <span class="bad">Everything is running at ' + Math.round(fl.pf * 100) + '% (power or heat): fix that first.</span>' : ''} Rooms without corridor access make nothing.</li>`;
 }
 function bar(v, label) { const c = v < 30 ? ' low' : v < 60 ? ' mid' : ''; return `<div class="bar${c}" role="img" aria-label="${label} ${Math.round(v)} percent"><i style="width:${Math.max(0, Math.min(100, v))}%"></i></div>`; }
 function roleBadges(p) {
@@ -1095,7 +1101,7 @@ function viewManifest(m) {
        <div style="font-size:.85rem">${v >= 60 ? Object.entries(p.skills).filter(([, l]) => l > 0).map(([k, l]) => esc(D.skills.find(s => s.id === k).label) + ' ' + l).join(' · ') : 'Skills: ' + CORRUPT}</div>
        <div class="row" style="margin-top:6px"><button class="btn small primary" data-wake="${p.id}"${why ? ' aria-disabled="true" title="' + esc(why) + '"' : ''}>Wake</button><button class="btn small" data-person="${p.id}">File</button>${favBtn(p)}</div>
        ${why ? `<div class="muted" style="font-size:.8rem">${esc(why)}</div>` : ''}</div></article>`; }).join('') || '<p class="muted">No pods match.</p>'}</div>`;
-  host.querySelectorAll('[data-wake]').forEach(b => b.onclick = () => act(SIM.wake(b.dataset.wake)));
+  host.querySelectorAll('[data-wake]').forEach(b => b.onclick = () => { const fl = SIM.flows(); if (fl.sum.air - 2 < 0 && (S.res.air || 0) < 60) toast('CAM: Waking another person tips our air further: we’d be at ' + (fl.sum.air - 2).toFixed(1) + '% a day. Ship status shows what helps.', 7000); else if (fl.sum.food - 1 < 0 && (S.res.food || 0) < 30 * Math.max(1, SIM.awake().length)) toast('CAM: Our food stores won’t last long with another mouth to feed.', 6000); act(SIM.wake(b.dataset.wake)); });
   host.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person)); wireFavs(host, () => draw()); };
   m.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { UI.mfilter = b.dataset.f; renderMain(); });
   const smb = m.querySelector('#sendmany'); if (smb) smb.onclick = () => openSendMany();
@@ -3241,7 +3247,8 @@ function stationsCard(only) {
   const where = id => { if (id === '') return 'on the move'; const q = (H.map.systems || []).find(s => s.id === id); return q ? q.name + (q.br ? ' (the ' + (q.brName || 'friend') + '’s galaxy)' : '') : 'somewhere far away'; };
   return `<section class="card" style="border-color:#c98a2e"><${only ? 'h2' : 'h3'} style="margin:0 0 4px">🛰 ${only && L[0] ? esc(L[0].name) : 'Space stations'}</${only ? 'h2' : 'h3'}>${warn}${lostH}
     ${L.length ? `<ul class="plain">${L.map(x => `<li style="display:block;padding:6px 0;border-bottom:1px solid #ffffff14"><strong>${esc(x.name)}</strong> <span class="muted" style="font-size:.85rem">· ${x.moving ? 'on the move to ' + esc(where(x.dest)) : 'at ' + esc(where(x.sys))}${x.local ? ' · ours alone' : ''} · ${atHelm() && STA.id === x.id ? 'you have the helm' : x.helm ? (x.helm === (H.fh && H.fh.id) || x.helm === 'me' ? 'you have the helm' : 'the ' + esc(shipName(x.helm)) + ' has the helm') : x.keeper ? 'running' : 'waiting for someone to come aboard'}</span>
-      <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${atHelm() && STA.id === x.id ? `<button class="btn small primary" data-stleave>⬅ Back to my ship</button>` : `<button class="btn small primary" data-sthelm="${esc(x.id)}"${x.helm && x.helm !== (H.fh && H.fh.id) && x.helm !== 'me' ? ' aria-disabled="true"' : ''}>🛰 Take the helm</button>`}<button class="btn small" data-stview="${esc(x.id)}">👁 View</button><button class="btn small" data-stgive="${esc(x.id)}">🎁 Donate…</button><button class="btn small" data-stbank="${esc(x.id)}">🏦 Bank</button><button class="btn small" data-sthall="${esc(x.id)}">⚖ Trading hall</button><button class="btn small" data-stcouncil="${esc(x.id)}">🏛 Council</button>${atHelm() && STA.id === x.id ? `<button class="btn small" data-stdrop="${esc(x.id)}">📦 Supply my colonies</button>` : ''}${!atHelm() && !(H.fh && H.fh.dock) && ((here && x.sys === here) || x.moving) ? `<button class="btn small primary" data-stdock="${esc(x.id)}">🔗 Dock${x.moving ? ' and ride along' : ''}</button>` : ''}${!atHelm() && !(H.fh && H.fh.dock && H.fh.dock.fid === x.id) && (x.moving ? !(H.map.trip && H.map.trip.to === x.dest) : x.sys !== here) && (x.moving ? x.dest : x.sys) ? `<button class="btn small" data-stfly="${esc(x.id)}">🧭 Fly to the station</button>` : ''}${H.fh && H.fh.dock && H.fh.dock.fid === x.id ? '<span class="ok" style="font-size:.85rem">🔗 docked</span>' : ''}</div></li>`).join('')}</ul>` : '<p class="muted" style="margin:0 0 6px">No stations yet.</p>'}
+      <div class="muted" style="font-size:.85rem;margin-top:2px" data-ststat="${esc(x.id)}" aria-live="polite">${esc(statText((UI.stStat || {})[x.id]))}</div>${stationStatus(x) && ''}
+      <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${atHelm() && STA.id === x.id ? `<button class="btn small primary" data-stleave>⬅ Back to my ship</button>` : `<button class="btn small primary" data-sthelm="${esc(x.id)}"${x.helm && x.helm !== (H.fh && H.fh.id) && x.helm !== 'me' ? ' aria-disabled="true"' : ''}>🛰 Take the helm <span style="font-weight:400;font-size:.8rem">(from anywhere)</span></button>`}<button class="btn small" data-stview="${esc(x.id)}">👁 View</button><button class="btn small" data-stgive="${esc(x.id)}">🎁 Donate…</button><button class="btn small" data-stbank="${esc(x.id)}">🏦 Bank</button><button class="btn small" data-sthall="${esc(x.id)}">⚖ Trading hall</button><button class="btn small" data-stcouncil="${esc(x.id)}">🏛 Council</button>${(HOME.S.colonies || []).some(c => !c.indep) && (!atHelm() || STA.id === x.id) ? `<button class="btn small" data-stdrop="${esc(x.id)}">📦 Supply my colonies</button>` : ''}${!atHelm() && !(H.fh && H.fh.dock) && ((here && x.sys === here) || x.moving) ? `<button class="btn small primary" data-stdock="${esc(x.id)}">🔗 Dock${x.moving ? ' and ride along' : ''}</button>` : ''}${!atHelm() && !(H.fh && H.fh.dock && H.fh.dock.fid === x.id) && (x.moving ? !(H.map.trip && H.map.trip.to === x.dest) : x.sys !== here) && (x.moving ? x.dest : x.sys) ? `<button class="btn small" data-stfly="${esc(x.id)}">🧭 Fly to the station</button>` : ''}${H.fh && H.fh.dock && H.fh.dock.fid === x.id ? '<span class="ok" style="font-size:.85rem">🔗 docked</span>' : ''}</div></li>`).join('')}</ul>` : '<p class="muted" style="margin:0 0 6px">No stations yet.</p>'}
     ${atHelm() || only ? '' : `<details style="margin-top:6px"><summary>Found a station here${here ? ' at ' + esc(where(here)) : ''}</summary>
       <p style="font-size:.88rem">A round station, ${K.decks.length} decks, ${K.size} squares across, with ${K.ports} docking ports. It costs ${esc(Object.entries(K.cost).map(([a, b]) => b + ' ' + a).join(' and '))} from our stores, and opens with ${Object.values(K.package)[0]} of each basic supply in its own stores. ${fleetLive() ? 'The whole fleet can use it.' : 'It’s yours alone (join a fleet to share stations).'}</p>
       <label class="field"><span>Station name</span><input id="stname" maxlength="40" autocomplete="off" value="${esc(UI.stName || '')}"></label>
@@ -3353,18 +3360,38 @@ async function openCouncil(st) {   // v0.76: the captains' council of a station
     sh.querySelectorAll('[data-cc]').forEach(b => b.onclick = () => { const e = STA.X.stcCarry(b.dataset.cc, STA.X.S.station.by); if (e) return toast(e); AUDIO.play('confirm'); closeSheet(); toast('Done.'); renderAll(); });
   });
 }
+/* v0.85: give a station an order from anywhere, without taking over the screen. Uses the running copy if we have one;
+   otherwise borrows the helm for a moment (load, act, save, hand back). Refused if another captain holds the helm. */
+async function withStation(st, fn) {
+  const E0 = engineFor(st.id); if (E0) { const r = fn(E0); return r || ''; }
+  let X; try {
+    if (st.local) { X = await newEngine(); X.load(JSON.parse(HOME.S.localSt[st.id].data)); catchUpStation(X, HOME.S.localSt[st.id].at); }
+    else { const r = await FLEET.call(fleetCfg(), { act: 'sthelm', ship: shipCard(), id: st.id, take: true }); if (!r.ok) return r.error || 'Someone else has the helm right now.'; X = await newEngine(); X.load(JSON.parse(r.data)); catchUpStation(X, r.at); }
+  } catch (e) { return e.message || String(e); }
+  const why = fn(X); const sv = await storeStation(st.id, X, true); return why || sv || '';
+}
+async function stationStatus(st) {   // a quick look, from the copy we're running or the saved one
+  const c = UI.stStat = UI.stStat || {}; if (c[st.id] && Date.now() - c[st.id].at < 120000) return c[st.id];
+  try { const E = engineFor(st.id), S0 = E ? E.S : JSON.parse(await stationData(st)), ppl = Object.values(S0.people || {});
+    c[st.id] = { at: Date.now(), awake: ppl.filter(p => ['active', 'reviving'].includes(p.state)).length, asleep: ppl.filter(p => p.state === 'asleep').length, air: Math.round((S0.res || {}).air || 0), food: Math.floor((S0.res || {}).food || 0), water: Math.floor((S0.res || {}).water || 0), short: !!(S0.power && S0.power.short) };
+  } catch (e) { c[st.id] = { at: Date.now(), err: true }; }
+  if (UI.tab === 'missions') { const el = document.querySelector(`[data-ststat="${st.id}"]`); if (el) el.textContent = statText(c[st.id]); }
+  return c[st.id];
+}
+function statText(x) { if (!x) return 'Checking on it…'; if (x.err) return 'No word from it right now.'; return x.awake + ' awake, ' + x.asleep + ' asleep · air ' + x.air + '% · food ' + x.food + ' · water ' + x.water + (x.short ? ' · ⚠ power short' : '') + (x.air < 25 ? ' · ⚠ air low' : ''); }
 function openDrop(st) {   // from the station's stores to one of our colonies
-  const E = engineFor(st.id), cols = (HOME.S.colonies || []).filter(c => !c.indep); if (!E) return toast('Take the station’s helm first.'); if (!cols.length) return toast('We have no colonies to supply yet.');
+  const E = engineFor(st.id), cols = (HOME.S.colonies || []).filter(c => !c.indep); if (!E && atHelm()) return toast('Go back to your own ship first.'); if (!cols.length) return toast('We have no colonies to supply yet.');
   openSheet(`<h2>📦 Supplies from ${esc(st.name)}</h2><p style="font-size:.9rem">A fast courier from the station’s stores to one of our colonies.</p>
     <label class="field"><span>To</span><select id="drc">${cols.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
-    <label class="field"><span>Supply</span><select id="drw">${D.fleet.gifts.res.map(r => `<option value="${r}">${esc(HOME.resLabel(r))} (station has ${Math.floor(E.S.res[r] || 0)})</option>`).join('')}</select></label>
+    <label class="field"><span>Supply</span><select id="drw">${D.fleet.gifts.res.map(r => `<option value="${r}">${esc(HOME.resLabel(r))}${E ? ' (station has ' + Math.floor(E.S.res[r] || 0) + ')' : ''}</option>`).join('')}</select></label>
     <label class="field"><span>How many</span><input id="drn" type="number" min="1" step="1" value="100"></label><p id="drm" role="status" class="muted"></p>
     <div class="row"><button class="btn primary" id="drgo">Send</button><button class="btn" id="drx">Cancel</button></div>`, sh => {
     sh.querySelector('#drx').onclick = () => closeSheet();
-    sh.querySelector('#drgo').onclick = () => { const g = { kind: 'res', res: sh.querySelector('#drw').value, n: Math.floor(+sh.querySelector('#drn').value) }, c = cols.find(x => x.id === sh.querySelector('#drc').value), msg = sh.querySelector('#drm');
-      const why = HOME.giftShape(g) || ((E.S.res[g.res] || 0) < g.n ? 'The station only has ' + Math.floor(E.S.res[g.res] || 0) + '.' : ''); if (why) { msg.textContent = why; return; }
+    sh.querySelector('#drgo').onclick = async () => { const g = { kind: 'res', res: sh.querySelector('#drw').value, n: Math.floor(+sh.querySelector('#drn').value) }, c = cols.find(x => x.id === sh.querySelector('#drc').value), msg = sh.querySelector('#drm');
+      const w0 = HOME.giftShape(g); if (w0) { msg.textContent = w0; return; } msg.textContent = 'Sending the order…';
       const a = HOME.sysOf(st.sys), b = HOME.sysOf(c.sys), days = a && b ? Math.max(0.5, Math.round(HOME.lyBetween(a, b) / 10 * 10) / 10) : 3;
-      E.stationTake(g); E.stationNote('sent ' + HOME.giftText(g) + ' to the colony ' + c.name, 'Captain of the ' + HOME.bareShip(HOME.S.shipName)); const e = HOME.scheduleDrop(c.id, g, days, st.name); if (e) { E.stationGiveBack(g); msg.textContent = e; return; }
+      const e = await withStation(st, X => { if ((X.S.res[g.res] || 0) < g.n) return 'The station only has ' + Math.floor(X.S.res[g.res] || 0) + '.'; X.stationTake(g); X.stationNote('sent ' + HOME.giftText(g) + ' to the colony ' + c.name, 'Captain of the ' + HOME.bareShip(HOME.S.shipName)); const e2 = HOME.scheduleDrop(c.id, g, days, st.name); if (e2) { X.stationGiveBack(g); return e2; } return ''; });
+      if (e) { msg.textContent = e; AUDIO.play('error'); return; } if (UI.stStat) delete UI.stStat[st.id];
       AUDIO.play('confirm'); closeSheet(); toast('📦 On its way to ' + c.name + ': about ' + Math.max(1, Math.round(days)) + ' days.'); renderAll(); };
   });
 }

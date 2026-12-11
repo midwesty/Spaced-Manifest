@@ -223,22 +223,23 @@ function create(container, opts) {
     const locks = S.rooms.filter(r => r.type === 'eva_airlock' && (r.deck || 0) === DI); if (!locks.length) return;
     const cx0 = (W - 1) / 2, cy0 = (H - 1) / 2, mid = r => [r.cells.reduce((a, c) => a + c[0], 0) / r.cells.length, r.cells.reduce((a, c) => a + c[1], 0) / r.cells.length];
     locks.sort((a, b) => Math.atan2(mid(a)[1] - cy0, mid(a)[0] - cx0) - Math.atan2(mid(b)[1] - cy0, mid(b)[0] - cx0));
-    const K = 0.6;   // miniature scale
-    L.forEach((d, i) => { const GS = d.S, dk = GS && GS.decks && GS.decks[0]; if (!dk) return; const lk = locks[(d.port != null ? d.port : i) % locks.length], [mx, my] = mid(lk);
+    const DH = 2.4;   // one deck's height, outside
+    L.forEach((d, i) => { const GS = d.S; if (!GS || !GS.decks || !GS.decks[0]) return; const lk = locks[(d.port != null ? d.port : i) % locks.length], [mx, my] = mid(lk);
       let ux = mx - cx0, uy = my - cy0; const len = Math.hypot(ux, uy) || 1; ux /= len; uy /= len;
       const g = new T.Group(); g.userData.dockedId = d.id; g.userData.name = d.name;
-      const ox = wx(mx) + ux * CELL * 2.2, oz = wz(my) + uy * CELL * 2.2, ang = Math.atan2(uy, ux);
-      const tube = add(g, new T.CylinderGeometry(0.35, 0.35, CELL * 2.2, 10), toon(0xd8c9a8), [0, 0.6, 0]); tube.rotation.z = Math.PI / 2; tube.position.set(-CELL * 1.1, 0.6, 0);
-      const cells = []; for (let y = 0; y < dk.h; y++) for (let x = 0; x < dk.w; x++) if (dk.hull[y * dk.w + x]) cells.push([x, y]);
-      let minx = 1e9, miny = 1e9, maxy = -1e9; for (const [x, y] of cells) { minx = Math.min(minx, x); miny = Math.min(miny, y); maxy = Math.max(maxy, y); }
-      const lx = x => (x - minx + 0.5) * CELL * K, lz = y => (y - (miny + maxy) / 2) * CELL * K;
-      const flr = new T.InstancedMesh(new T.BoxGeometry(CELL * K * 0.98, 0.2, CELL * K * 0.98), toon(0x3a3632), cells.length); const m4 = new T.Matrix4();
-      cells.forEach(([x, y], k) => { m4.makeTranslation(lx(x), -0.1, lz(y)); flr.setMatrixAt(k, m4); }); g.add(flr);
-      for (const r of (GS.rooms || []).filter(q => (q.deck || 0) === 0 && q.built !== false)) { const def = (D.ship && D.ship.modules[r.type]) || {}, col = DEPT[def.dept] || 0x777777;
-        const rx = r.cells.reduce((a, c) => a + lx(c[0]), 0) / r.cells.length, rz = r.cells.reduce((a, c) => a + lz(c[1]), 0) / r.cells.length;
-        const b = add(g, new T.BoxGeometry(CELL * K * 0.9, 0.5, CELL * K * 0.9), toon(col), [rx, 0.25, rz]); b.scale.set(Math.max(1, Math.round(Math.sqrt(r.cells.length))), 1, Math.max(1, Math.round(Math.sqrt(r.cells.length)))); }
-      const crew = (d.crew || []).slice(0, 4); crew.forEach((c, k) => { const room = (GS.rooms || []).filter(q => (q.deck || 0) === 0)[k * 3 % Math.max(1, (GS.rooms || []).length)] || null; const cc = room ? room.cells[0] : cells[k % cells.length];
-        const f = root.V3D.person(c.look, {}, D.mutationLooks); f.scale.multiplyScalar(0.8); f.position.set(lx(cc[0]), 0, lz(cc[1])); f.userData.crewName = c.name; f.userData.bob = k; g.add(f); });
+      const pal = (D.hullParts && D.hullParts.paint) || { main: [], trim: [] }, hex = (list, id, dflt) => parseInt(((list.find(x => x.id === id) || {}).hex || dflt).slice(1), 16);
+      const mainC = hex(pal.main || [], (GS.paint || {}).main, '#8e938a'), trimC = hex(pal.trim || [], (GS.paint || {}).trim, '#f0a63a');
+      const d0 = GS.decks[0]; let minx = 1e9, miny = 1e9, maxy = -1e9;
+      for (let y = 0; y < d0.h; y++) for (let x = 0; x < d0.w; x++) if (d0.hull[y * d0.w + x]) { minx = Math.min(minx, x); miny = Math.min(miny, y); maxy = Math.max(maxy, y); }
+      const lx = x => (x - minx + 0.5) * CELL, lz = y => (y - (miny + maxy) / 2) * CELL;   // full size: one of their squares is one of ours
+      const m4 = new T.Matrix4(), body = toon(mainC), roof = toon(trimC);
+      GS.decks.forEach((dk, di) => { const cells = []; for (let y = 0; y < dk.h; y++) for (let x = 0; x < dk.w; x++) if (dk.hull[y * dk.w + x]) cells.push([x, y]); if (!cells.length) return;
+        const lv = dk.level != null ? dk.level : di === 0 ? 0 : di, top = !GS.decks.some(o => (o.level != null ? o.level : 0) === lv + 1);
+        const im = new T.InstancedMesh(new T.BoxGeometry(CELL, DH, CELL), body, cells.length); cells.forEach(([x, y], k) => { m4.makeTranslation(lx(x), lv * DH + DH / 2 - 0.15, lz(y)); im.setMatrixAt(k, m4); }); g.add(im);
+        if (top) { const rf = new T.InstancedMesh(new T.BoxGeometry(CELL * 0.8, 0.12, CELL * 0.8), roof, cells.length); cells.forEach(([x, y], k) => { m4.makeTranslation(lx(x), lv * DH + DH - 0.09, lz(y)); rf.setMatrixAt(k, m4); }); g.add(rf); } });
+      const tube = add(g, new T.CylinderGeometry(0.45, 0.45, CELL * 2.4, 10), toon(0xd8c9a8), [0, 1, 0]); tube.rotation.z = Math.PI / 2; tube.position.set(-CELL * 1.2, 1, 0);
+      const lb = sprite('🔗 The ' + d.name); lb.position.set(lx(minx) + CELL * 4, (Math.max(...GS.decks.map(o => o.level || 0)) + 1) * DH + 2.5, 0); g.add(lb);
+      const ox = wx(mx) + ux * CELL * 2.4, oz = wz(my) + uy * CELL * 2.4, ang = Math.atan2(uy, ux);
       g.rotation.y = -ang; g.position.set(ox, 0, oz); scene.add(g); dockedObjs.push(g); });
   }
   function dockedAt(cxp, cyp) { if (!dockedObjs.length) return null; const r = cv.getBoundingClientRect(); v2.set((cxp - r.left) / r.width * 2 - 1, -((cyp - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam);

@@ -16,6 +16,11 @@
 
 
 
+## v0.85.0 — remote station orders, full-size docked ships, quick fixes (Dec 10, 2026)
+- Hub deck at a station's helm: docked ships drawn full size as their real hull (every deck at its level, paint colours, roof trim), not a miniature floor plan; tap to walk aboard.
+- Comms: station status line (from the running copy or its saved game); Supply my colonies works remotely via withStation (borrow the helm, act, save, hand back; refused if another captain holds it). Take the helm notes it works from anywhere.
+- Quick fixes: "On a supply run" craft status; air forecast and per-person guide in Ship status; CAM warns before a wake that air or food can't support.
+
 ## v0.84.0 — crew back and forth, docked ships on the station deck (Dec 10, 2026)
 - Station hub deck (at its helm): docked ships drawn outside the airlocks as miniatures of their real main deck (rooms in department colours), joined by a tube, with up to 4 of the crew who stayed aboard; tap a ship to walk aboard, tap crew for their name.
 - Visitors: shore-leave crew now show on their hosts' decks (ship copies include people on leave and where they are), as well as the 3 daily visitors. Visitors are hidden from their own ship's deck while away, both ways.
