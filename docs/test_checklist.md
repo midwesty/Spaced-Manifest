@@ -424,3 +424,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Ship → Fleet: a craft on a supply run says "On a supply run".
 - [ ] Ship status → Air: shows "air runs low in about N days" when it's falling, plus what each person needs and what scrubbers and hydroponics make.
 - [ ] Wake someone when air is falling and under 60%: CAM warns first (the wake still happens).
+- [ ] (v0.86) Menu → Admin → Finish construction: every room, upgrade, craft and colony building is done and working at once (no "100% but not built").
+- [ ] Admin → Trigger an event now: pick any event (meteors, flare, ion cloud, distress call, derelict, raiders, attack witnessed) and it arrives in about 15 game minutes.
+- [ ] Admin → "A beaten raider to board": a disabled raider appears in Space → Missions → Prizes; board it to test boarding, stripping and keeping it.
+- [ ] Admin → "A raid on one of our colonies": raiders hit a colony now; check its log.

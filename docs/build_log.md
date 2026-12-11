@@ -16,6 +16,10 @@
 
 
 
+## v0.86.0 — admin tools for testing (Dec 10, 2026)
+- Fix: Finish construction only filled progress bars; the build step finishes one site a day, so rooms sat at 100% unbuilt. adminFinishAll now completes every room, upgrade, craft and colony building directly, relinks and refreshes power.
+- Admin: Trigger an event now (any event kind, about 15 game minutes out), a beaten raider prize to board, and a raid on a colony.
+
 ## v0.85.0 — remote station orders, full-size docked ships, quick fixes (Dec 10, 2026)
 - Hub deck at a station's helm: docked ships drawn full size as their real hull (every deck at its level, paint colours, roof trim), not a miniature floor plan; tap to walk aboard.
 - Comms: station status line (from the running copy or its saved game); Supply my colonies works remotely via withStation (borrow the helm, act, save, hand back; refused if another captain holds it). Take the helm notes it works from anywhere.

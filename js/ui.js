@@ -1876,9 +1876,11 @@ function viewMenu(m) {
    <label class="field"><span>While you're away</span><select id="soff">${D.config.offline.modes.map(x => `<option value="${x.id}"${S.cfg.offlineMode === x.id ? ' selected' : ''}>${x.id[0].toUpperCase() + x.id.slice(1)} — ${esc(x.note)}</option>`).join('')}</select></label></section>
   <section class="card"><details><summary>Admin tools (testing)</summary>
    <div class="row" style="margin-top:8px"><button class="btn small" data-ad="res">+50 of everything</button><button class="btn small" data-ad="trust">Trust +20</button><button class="btn small" data-ad="day">Skip 1 day</button><button class="btn small" data-ad="colony">Found a test colony here</button><label class="row" style="min-height:40px;gap:6px"><input type="checkbox" id="sport"${UI.settings.teleport ? ' checked' : ''} style="width:22px;height:22px"> ⚡ Teleport on the star map (testing only)</label><button class="btn small" data-ad="week">Skip 7 days</button><button class="btn small" data-ad="wake">Wake CAM's pick instantly</button><button class="btn small" data-ad="build">Finish construction</button><button class="btn small" data-ad="heal">Heal everyone</button></div>
+   <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap;align-items:flex-end"><label class="field" style="margin:0"><span>Trigger an event now</span><select id="adev">${(D.events && D.events.kinds || []).map(k => `<option value="${esc(k.id)}">${esc((k.icon || '') + ' ' + k.label)}</option>`).join('')}<option value="prize">🏴 A beaten raider to board (prize)</option><option value="colony_raid">🏕 A raid on one of our colonies</option></select></label><button class="btn small" id="adevgo">Trigger</button></div>
    ${Object.keys(S.cfg.switches).map(k => `<label class="row" style="min-height:36px"><input type="checkbox" data-sw="${k}"${S.cfg.switches[k] ? ' checked' : ''}> System on: ${k}</label>`).join('')}
    <p class="muted" style="font-size:.8rem">Version ${SIM.VERSION} · seed ${S.seed} · fingerprint ${SIM.fingerprint()}</p></details></section>`;
   $('#msave').onclick = async () => { await save(); toast('Saved.'); };
+  { const eb = $('#adevgo'); if (eb) eb.onclick = () => { const k = $('#adev').value, e = SIM.adminEvent(k); if (e) { AUDIO.play('error'); return toast(e); } AUDIO.play('confirm'); toast(k === 'prize' ? 'A disabled raider is waiting: Space → Missions → Prizes.' : k === 'colony_raid' ? 'Raiders hit a colony: see its log.' : 'Triggered: it arrives in about 15 minutes of game time. Decide on the bridge.'); renderAll(); }; }
   $('#mexp').onclick = () => { if (atHelm()) return toast('Go back to your own ship first (the station saves itself).'); S.lastReal = Date.now(); STORE.exportFile(SIM.serialize(), 'spaced-manifest-day' + (Math.floor(S.t / SIM.DAY) + 1) + '.json'); };
   wireInstall(m);
   $('#mimp').onclick = async () => { if (atHelm()) return toast('Go back to your own ship first.'); try { const j = await STORE.importFile(); const o = JSON.parse(j); if (!o.people || !o.rooms) throw new Error('Not a SPACED: Manifest save'); SIM.load(o); S = SIM.S; await save(); renderGame(); toast('Save imported.'); } catch (e) { toast('Import failed: ' + e.message); } };
@@ -1910,7 +1912,7 @@ function viewMenu(m) {
     if (a === 'day') SIM.advance(SIM.DAY);
     if (a === 'week') SIM.advance(SIM.DAY * 7);
     if (a === 'wake' && S.suggestion) { const id = S.suggestion.id; S.res.food += 3; S.res.medicine += 3; SIM.wake(id); S.people[id].reviveLeft = 0; SIM.advance(SIM.DAY); }
-    if (a === 'build') { S.rooms.forEach(r => { if (!r.built) r.progress = SIM.buildNeed(r); if (r.up) r.upProg = SIM.upgradeNeed(r); }); S.fleet.forEach(c => { if (!c.built) c.progress = SIM.craftNeed(c); }); SIM.advance(SIM.DAY); }
+    if (a === 'build') { const n = SIM.adminFinishAll(); toast(n ? 'Finished ' + n + ' construction job' + (n === 1 ? '' : 's') + ': ready to use.' : 'Nothing under construction.'); }
     if (a === 'heal') SIM.awake().forEach(p => { p.health = 100; p.morale = 80; });
     renderTop(); renderCam(); toast('Done.');
   });

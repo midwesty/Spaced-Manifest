@@ -865,6 +865,12 @@ def steps(pg, name):
         n0 = pg.evaluate("Object.values(SIM.S.people).filter(p => p.state === 'departed').length")
         pg.click('#smgo'); pg.wait_for_timeout(1500)
         if pg.evaluate("Object.values(SIM.S.people).filter(p => p.state === 'departed').length") < n0 + 2: errors.append(f'{name}: the sleepers did not set off')
+    # v0.86: admin can trigger any event, and leave a prize to board
+    for ev in ['prize', 'raiders']:
+        pg.click('[data-tab="menu"]'); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
+        pg.select_option('#adev', ev); pg.click('#adevgo'); pg.wait_for_timeout(400)
+    if pg.evaluate("(SIM.S.prizes || []).length") < 1: errors.append(f'{name}: admin could not make a prize ship')
+    if not pg.evaluate("!!(SIM.S.hazard && SIM.S.hazard.kind === 'raiders')"): errors.append(f'{name}: admin could not trigger raiders')
 
 
 def deck(p, name, vp, mobile):

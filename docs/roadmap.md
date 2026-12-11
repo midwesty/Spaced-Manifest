@@ -9,6 +9,7 @@ Updated: Dec 10, 2026 (after v0.85).
 - [ ] Remote station orders, part 2: more quick orders from Comms (start the station's own supply runs, wake the next sleeper, assign jobs) as Mat finds he wants them. Part 1 is built (v0.85).
 
 ### Done recently
+- [x] v0.86: admin Finish construction really finishes everything; admin can trigger any event, a prize ship to board, or a colony raid.
 - [x] v0.85: station status line and remote Supply my colonies from Comms; "Take the helm (from anywhere)".
 - [x] v0.85: Fleet tab says "On a supply run"; air forecast and needs-per-person guide; CAM warns before waking someone air or food can't support.
 - [x] v0.85: docked ships on the station's hub deck shown full size as their real hull.

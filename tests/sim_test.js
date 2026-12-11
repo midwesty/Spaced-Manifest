@@ -2079,5 +2079,16 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const p = X.sleepers()[0]; p.state = 'leave'; p.leaveShip = 'Mas Largo'; p.wokeAt = 1;
   const sn = X.shipSnapshot(); ok(sn.people[p.id] && sn.people[p.id].state === 'leave' && sn.people[p.id].leaveShip === 'Mas Largo', 'someone on shore leave is in the copy friends see, marked where they are');
 }
+// ---- 85. v0.86: admin finish-all and event triggers ----
+{
+  const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(2101); X.createCaptain({ first: 'A', last: 'B' }); X.S.cfg.switches.events = true;
+  const spot = (() => { for (let y = 0; y < 30; y++) for (let x = 0; x < 50; x++) if (X.canBuild('air_scrubber', x, y, { deck: 0 }) === '') return [x, y]; return null; })();
+  if (spot) X.build('air_scrubber', spot[0], spot[1], { deck: 0 }); const r = X.S.rooms[X.S.rooms.length - 1];
+  ok(spot && !r.built, 'a room is under construction');
+  ok(X.adminFinishAll() >= 1 && r.built && X.S.rooms.every(q => q.built), 'Finish construction completes everything at once');
+  ok(X.adminEvent('raiders') === '' && X.S.hazard && X.S.hazard.kind === 'raiders', 'admin can bring raiders now');
+  ok(X.adminEvent('meteor_shower') !== '', 'one event at a time');
+  ok(X.adminEvent('prize') === '' && X.prizesHere().length === 1, 'admin can leave a beaten raider to board');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
