@@ -6,14 +6,10 @@ Updated: Dec 10, 2026 (after v0.85).
 ## Ready to build (scoped or greenlit)
 
 ### Up next
-- [ ] Bug: cloning someone from another people (e.g. a Cindrak) comes out human; the DNA record didn't keep their people. Fix, and repair clones already made.
-- [ ] Cloning lab panel: tap the lab to see progress and queue clones there; let a queue wait for a free tank.
-- [ ] Small: tapping a brig lists its prisoners (with the same options as Crew → Authority → Prisoners).
-- [ ] Small: gunner pod and brig panels say how many are really covered ("1 of 2 pods manned"), since duties are shared across all rooms of a type.
-- [ ] Small: the "asked to join the crew" message should say where to go (Crew → Authority → Prisoners).
 - [ ] Remote station orders, part 2: more quick orders from Comms (start the station's own supply runs, wake the next sleeper, assign jobs) as Mat finds he wants them. Part 1 is built (v0.85).
 
 ### Done recently
+- [x] v0.87: alien clones keep their people; cloning lab panel and queue; brig prisoner list; honest gunner pod and brig counts; prisoner message hint.
 - [x] v0.86: admin Finish construction really finishes everything; admin can trigger any event, a prize ship to board, or a colony raid.
 - [x] v0.85: station status line and remote Supply my colonies from Comms; "Take the helm (from anywhere)".
 - [x] v0.85: Fleet tab says "On a supply run"; air forecast and needs-per-person guide; CAM warns before waking someone air or food can't support.

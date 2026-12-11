@@ -428,3 +428,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Admin → Trigger an event now: pick any event (meteors, flare, ion cloud, distress call, derelict, raiders, attack witnessed) and it arrives in about 15 game minutes.
 - [ ] Admin → "A beaten raider to board": a disabled raider appears in Space → Missions → Prizes; board it to test boarding, stripping and keeping it.
 - [ ] Admin → "A raid on one of our colonies": raiders hit a colony now; check its log.
+- [ ] (v0.87) Clone a crew member from another people (e.g. Cindrak): the clone is the same people. A clone that came out human before is fixed on load.
+- [ ] Tap the cloning lab: its tanks show progress (days left and %), and a button opens the gene vault. Start more clones than you have labs: the extras wait in a queue (up to 3) and start when a tank frees up.
+- [ ] Tap a brig: guards covering every brig, cells in use, and its prisoners (Welcome aboard for willing ones).
+- [ ] Tap a gunner pod: "N of M pods manned" (one gunner mans one pod).
+- [ ] The "asked to join the crew" message says where to go.

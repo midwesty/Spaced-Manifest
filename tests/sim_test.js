@@ -762,7 +762,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
   ok(SIM.geneList().some(g => g.key === 'earth:chicken'), 'Earth DNA is in the vault from the start');
   SIM.S.vault.chicken = 0;
-  ok(SIM.startClone('earth:chicken') === '' && SIM.canClone('earth:dog').length > 0, 'clone chickens back (one job at a time)');
+  ok(SIM.startClone('earth:chicken') === '' && SIM.canClone('earth:dog') === '' && SIM.startClone('earth:dog') === '' && SIM.S.cloneJobs[1].queued, 'clone chickens back; a second job waits in the queue (v0.87)');
   SIM.advance(SIM.DAY * 5);
   ok(SIM.S.herds.some(h => h.sp === 'chicken' && h.count >= 2), 'chickens again, even with the vault empty');
   const cap = SIM.S.people[SIM.S.captain]; SIM.dose(cap, 'volcanic', 'arms', 70);
@@ -2089,6 +2089,19 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(X.adminEvent('raiders') === '' && X.S.hazard && X.S.hazard.kind === 'raiders', 'admin can bring raiders now');
   ok(X.adminEvent('meteor_shower') !== '', 'one event at a time');
   ok(X.adminEvent('prize') === '' && X.prizesHere().length === 1, 'admin can leave a beaten raider to board');
+}
+// ---- 86. v0.87: clones keep their people; the queue moves on ----
+{
+  const SIM = freshSim(); SIM.newGame(2201); SIM.createCaptain({ first: 'V', last: 'T' });
+  Object.assign(SIM.S.res, { metals: 9000, parts: 3000, medicine: 300, food: 5000, crystals: 100, exotics: 100 });
+  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  const free = t => { for (let y = 11; y <= 13; y++) for (let x = 6; x <= 25; x++) if (!SIM.canBuild(t, x, y, {})) return [x, y]; return null; };
+  const sp = free('cloning_lab'); SIM.build('cloning_lab', sp[0], sp[1], {}); SIM.adminFinishAll();
+  const p = SIM.sleepers()[0]; p.state = 'active'; p.wokeAt = 1; p.species = 'cindrak'; SIM.captureDNA(p);
+  ok(SIM.startClone('person:' + p.id) === '', 'start a clone of a Cindrak crew member');
+  SIM.advance(SIM.DAY * 40); const c = Object.values(SIM.S.people).find(q => q.clone && q.cloneOf === p.id);
+  ok(c && c.species === 'cindrak', 'the clone is Cindrak too');
+  const old = JSON.parse(SIM.serialize()); delete old.people[c.id].species; SIM.load(old); ok(SIM.S.people[c.id].species === 'cindrak', 'clones that came out human are repaired on load');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

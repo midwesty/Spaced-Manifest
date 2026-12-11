@@ -16,6 +16,11 @@
 
 
 
+## v0.87.0 — cloning fixes, brig and pod panels (Dec 10, 2026)
+- Bug: DNA records didn't keep a person's people, so clones of aliens came out human. Records keep species; clones take it from the original; old clones and records repaired on load.
+- Cloning lab panel shows each tank's progress and opens the vault; extra clones queue (up to 3) and start when a tank frees.
+- Brig panel lists its prisoners (Welcome aboard for willing ones) with guard and cell counts; gunner pod panel says how many pods are really manned. Prisoner join message says where to go.
+
 ## v0.86.0 — admin tools for testing (Dec 10, 2026)
 - Fix: Finish construction only filled progress bars; the build step finishes one site a day, so rooms sat at 100% unbuilt. adminFinishAll now completes every room, upgrade, craft and colony building directly, relinks and refreshes power.
 - Admin: Trigger an event now (any event kind, about 15 game minutes out), a beaten raider prize to board, and a raid on a colony.
