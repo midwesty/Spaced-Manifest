@@ -413,3 +413,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Star map: an amber diamond marks systems with a station (hollow and "arriving" if it's on the move there). The Fleet stations list has Show and Open. The system panel lists stations orbiting there.
 - [ ] Docked at a station: Ship → Exterior shows the real station beside your ship, joined by a tube.
 - [ ] At a station's helm: Ship → Exterior shows every docked ship (up to six) at the station's ring, as they're really built, and a "Docked here" list. Tap a docked ship to walk aboard it. Ships appear and leave as they dock and undock (after a check-in).
+- [ ] (v0.84) At a station's helm, Hub deck: each docked ship sits outside an airlock with a tube, as a miniature of its real main deck with a few of its crew. Tap the ship to walk aboard; tap a crew member to hear their name and ship. A Docked here list sits under the deck.
+- [ ] The station's decks also show docked ships' visitors (3 a day each) and anyone on shore leave there; tapping one says "visiting from" or "on shore leave from".
+- [ ] Nobody in two places: your 3 daily visitors aren't on your own deck while they're over there, and the other ship's visitors aren't on theirs while they're on yours.
+- [ ] Send crew on shore leave aboard a friend's ship or station: after a check-in, they appear walking its decks.

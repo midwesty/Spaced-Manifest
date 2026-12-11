@@ -156,11 +156,12 @@ function create(container, opts) {
       if (!linked || broken || r.sealedIn) { const w = add(g, new T.SphereGeometry(0.3, 10, 8), glow(0xff3b2a), cx, 2.4, cz); w.userData.blink = true; }
       const lab = sprite(def.label + (ov ? ' · ' + ov.text : (r.mk || 1) > 1 ? ' ' + D.upgrades.tiers[r.mk - 1].label : '') + (!ov && !linked ? ' · no access' : !ov && r.sealedIn ? ' · sealed in' : !ov && broken ? ' · broken' : ''), !linked || broken || r.sealedIn); lab.position.set(cx, 3.2, cz); g.add(lab);
     }
-    buildWalkers();
+    buildWalkers(); drawDocked();
     if (FP.on) { fpDress(true); if (fc) fpPlace(fc[0], fc[1]); }
   }
   /* crew: each active person walks to their duty room; idle people go to quarters; reviving people lie in the cryo bay */
   function buildWalkers() {
+    HIDE = new Set((opts.hide && opts.hide()) || []);
     walkers.forEach(w => scene.remove(w.f)); walkers = []; crit.forEach(c => scene.remove(c.m)); crit = [];
     const dk = S.decks[DI], owner = new Map();
     for (const r of S.rooms) if ((r.deck || 0) === DI) for (const [x, y] of r.cells) owner.set(y * W + x, r);
@@ -184,7 +185,7 @@ function create(container, opts) {
     crit = critters;
     const life = SIM.LIFEON && SIM.LIFEON();
     for (const id of S.order) {
-      const p = S.people[id]; if (!['active', 'reviving'].includes(p.state)) continue;
+      const p = S.people[id]; if (!['active', 'reviving'].includes(p.state)) continue; if (HIDE.has(id)) continue;   // v0.84: away visiting a docked ship
       const du = p.duty && D.duty[p.duty];
       let room = life && p.act && p.act.room != null ? S.rooms.find(r => r.uid === p.act.room) : p.state === 'reviving' ? cryo : du && du.room !== 'anywhere' ? S.rooms.find(r => r.type === du.room && r.built) : home;
       if (!room) room = home; if (!room) continue;
@@ -214,6 +215,34 @@ function create(container, opts) {
         walkers.push({ f, pid: 'g:' + g.id, guest: g, cells: cells.map(([x, y]) => y * W + x), at: at[1] * W + at[0], path: [], t: 0, wait: 1 + n * 1.5, passable, owner, life: false, off: [(k % 2 ? 1 : -1) * 0.78, ((k >> 1) % 2 ? 1 : -1) * 0.78] }); });
     }
   }
+  let HIDE = new Set(), dockedObjs = [];
+  /* v0.84: ships docked at a station sit outside its airlocks on the hub deck: their real main deck, in miniature, with some of their crew */
+  function drawDocked() {
+    for (const o of dockedObjs) scene.remove(o); dockedObjs = [];
+    const L = (opts.docked && opts.docked()) || []; if (!L.length || !S.station) return;
+    const locks = S.rooms.filter(r => r.type === 'eva_airlock' && (r.deck || 0) === DI); if (!locks.length) return;
+    const cx0 = (W - 1) / 2, cy0 = (H - 1) / 2, mid = r => [r.cells.reduce((a, c) => a + c[0], 0) / r.cells.length, r.cells.reduce((a, c) => a + c[1], 0) / r.cells.length];
+    locks.sort((a, b) => Math.atan2(mid(a)[1] - cy0, mid(a)[0] - cx0) - Math.atan2(mid(b)[1] - cy0, mid(b)[0] - cx0));
+    const K = 0.6;   // miniature scale
+    L.forEach((d, i) => { const GS = d.S, dk = GS && GS.decks && GS.decks[0]; if (!dk) return; const lk = locks[(d.port != null ? d.port : i) % locks.length], [mx, my] = mid(lk);
+      let ux = mx - cx0, uy = my - cy0; const len = Math.hypot(ux, uy) || 1; ux /= len; uy /= len;
+      const g = new T.Group(); g.userData.dockedId = d.id; g.userData.name = d.name;
+      const ox = wx(mx) + ux * CELL * 2.2, oz = wz(my) + uy * CELL * 2.2, ang = Math.atan2(uy, ux);
+      const tube = add(g, new T.CylinderGeometry(0.35, 0.35, CELL * 2.2, 10), toon(0xd8c9a8), [0, 0.6, 0]); tube.rotation.z = Math.PI / 2; tube.position.set(-CELL * 1.1, 0.6, 0);
+      const cells = []; for (let y = 0; y < dk.h; y++) for (let x = 0; x < dk.w; x++) if (dk.hull[y * dk.w + x]) cells.push([x, y]);
+      let minx = 1e9, miny = 1e9, maxy = -1e9; for (const [x, y] of cells) { minx = Math.min(minx, x); miny = Math.min(miny, y); maxy = Math.max(maxy, y); }
+      const lx = x => (x - minx + 0.5) * CELL * K, lz = y => (y - (miny + maxy) / 2) * CELL * K;
+      const flr = new T.InstancedMesh(new T.BoxGeometry(CELL * K * 0.98, 0.2, CELL * K * 0.98), toon(0x3a3632), cells.length); const m4 = new T.Matrix4();
+      cells.forEach(([x, y], k) => { m4.makeTranslation(lx(x), -0.1, lz(y)); flr.setMatrixAt(k, m4); }); g.add(flr);
+      for (const r of (GS.rooms || []).filter(q => (q.deck || 0) === 0 && q.built !== false)) { const def = (D.ship && D.ship.modules[r.type]) || {}, col = DEPT[def.dept] || 0x777777;
+        const rx = r.cells.reduce((a, c) => a + lx(c[0]), 0) / r.cells.length, rz = r.cells.reduce((a, c) => a + lz(c[1]), 0) / r.cells.length;
+        const b = add(g, new T.BoxGeometry(CELL * K * 0.9, 0.5, CELL * K * 0.9), toon(col), [rx, 0.25, rz]); b.scale.set(Math.max(1, Math.round(Math.sqrt(r.cells.length))), 1, Math.max(1, Math.round(Math.sqrt(r.cells.length)))); }
+      const crew = (d.crew || []).slice(0, 4); crew.forEach((c, k) => { const room = (GS.rooms || []).filter(q => (q.deck || 0) === 0)[k * 3 % Math.max(1, (GS.rooms || []).length)] || null; const cc = room ? room.cells[0] : cells[k % cells.length];
+        const f = root.V3D.person(c.look, {}, D.mutationLooks); f.scale.multiplyScalar(0.8); f.position.set(lx(cc[0]), 0, lz(cc[1])); f.userData.crewName = c.name; f.userData.bob = k; g.add(f); });
+      g.rotation.y = -ang; g.position.set(ox, 0, oz); scene.add(g); dockedObjs.push(g); });
+  }
+  function dockedAt(cxp, cyp) { if (!dockedObjs.length) return null; const r = cv.getBoundingClientRect(); v2.set((cxp - r.left) / r.width * 2 - 1, -((cyp - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam);
+    const h = ray.intersectObjects(dockedObjs, true); if (!h.length) return null; let o = h[0].object, crew = null; while (o && !o.userData.dockedId) { if (o.userData.crewName) crew = o.userData.crewName; o = o.parent; } return o ? { id: o.userData.dockedId, name: o.userData.name, crew } : null; }
   const EMO = new Map();
   function bubble(emo) {   // a small activity icon floating over someone's head
     let tex = EMO.get(emo);
@@ -286,6 +315,7 @@ function create(container, opts) {
   }
   function step(dt) {
     ctime += dt;
+    for (const g of dockedObjs) for (const f of g.children) if (f.userData.crewName) { f.rotation.y = Math.sin(ctime * 0.4 + f.userData.bob) * 1.2; f.position.y = Math.abs(Math.sin(ctime * 2 + f.userData.bob)) * 0.04; }
     for (const c of crit) { if (c.swim) { c.m.position.x = c.x0 + Math.sin(ctime * 0.8 + c.ph) * 0.25; c.m.rotation.y = Math.cos(ctime * 0.8 + c.ph) > 0 ? 0 : Math.PI; } else { c.m.rotation.y += Math.sin(ctime * 0.3 + c.ph) * dt * 0.6; c.m.position.y = 0.02 + Math.abs(Math.sin(ctime * 2 + c.ph)) * 0.02; } }
     for (const w of walkers) {
       if (w.still) continue;
@@ -428,7 +458,7 @@ function create(container, opts) {
   });
   cv.addEventListener('pointerup', e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null;
     if (drag && drag.moved < 8 && FP.on) { const pid = pickPerson(e.clientX, e.clientY); if (pid && opts.onPerson) opts.onPerson(pid); else if (FP.mode !== 'ride') { const c = cellAt(e.clientX, e.clientY); if (c) { const pth = FP.mode === 'free' ? [c[1] * W + c[0]] : fpRoute(c[1] * W + c[0]); if (pth) FP.path = pth; } } drag = null; return; }
-    if (drag && drag.moved < 8 && !drag.paint) { const c = cellAt(e.clientX, e.clientY); if (c && opts.onTap) opts.onTap(c[0], c[1]); }
+    if (drag && drag.moved < 8 && !drag.paint) { const dd = dockedAt(e.clientX, e.clientY); if (dd && opts.onDocked) { opts.onDocked(dd); drag = null; return; } const c = cellAt(e.clientX, e.clientY); if (c && opts.onTap) opts.onTap(c[0], c[1]); }
     if (drag && drag.paint && opts.onPaintEnd) opts.onPaintEnd(); drag = null; });
   cv.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); drag = null; pinch = null; });
   cv.addEventListener('wheel', e => { e.preventDefault(); if (FP.on) { FP.pitch = Math.max(-1.2, Math.min(1.1, FP.pitch - e.deltaY * 0.001)); return; } C.dist = Math.max(16, Math.min(110, C.dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
@@ -457,7 +487,7 @@ function create(container, opts) {
     attach(el) { el.appendChild(wrap); size(); },
     update(state, data, sim, g, di) {
       S = state; D = data; SIM = sim; DI = Math.min(di || 0, S.decks.length - 1);
-      const OVk = opts.overlay && opts.overlay(), s = JSON.stringify([DI, OVk, (S.herds || []).map(h => h.sp + h.count).join(''), S.rooms.map(r => (r.decor || []).length).join(''), S.fauna ? S.rooms.filter(r => r.type === 'xeno_lab').map(r => JSON.stringify(r.held || {})).join('') : 0, OVk ? S.rooms.filter(r => (r.deck || 0) === DI).map(r => (overlayInfo(OVk, r, S, D, SIM) || {}).text).join('|') : '', S.rooms.map(r => (r.mk || 1) + (r.up ? 'u' : '')).join(''), (S.parts || []).filter(p => p.room).map(p => p.id + p.face + p.x + ',' + p.y).join(''), S.rooms.map(r => r.sealedIn ? 1 : 0).join(''), S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || '') + SIM.mutations(S.people[id]).map(x => x.zone + x.m.type + x.m.tier).join('')), ((opts.guests && opts.guests()) || []).map(g => g.id).join(',')]);
+      const OVk = opts.overlay && opts.overlay(), s = JSON.stringify([DI, OVk, (S.herds || []).map(h => h.sp + h.count).join(''), S.rooms.map(r => (r.decor || []).length).join(''), S.fauna ? S.rooms.filter(r => r.type === 'xeno_lab').map(r => JSON.stringify(r.held || {})).join('') : 0, OVk ? S.rooms.filter(r => (r.deck || 0) === DI).map(r => (overlayInfo(OVk, r, S, D, SIM) || {}).text).join('|') : '', S.rooms.map(r => (r.mk || 1) + (r.up ? 'u' : '')).join(''), (S.parts || []).filter(p => p.room).map(p => p.id + p.face + p.x + ',' + p.y).join(''), S.rooms.map(r => r.sealedIn ? 1 : 0).join(''), S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || '') + SIM.mutations(S.people[id]).map(x => x.zone + x.m.type + x.m.tier).join('')), ((opts.guests && opts.guests()) || []).map(g => g.id).join(','), ((opts.hide && opts.hide()) || []).join(','), ((opts.docked && opts.docked()) || []).map(d => d.id + ':' + (d.S ? 1 : 0)).join(',')]);
       if (s !== sig) { sig = s; rebuild(); }
       drawGhost(g); size();
     },
@@ -474,6 +504,7 @@ function create(container, opts) {
     fpInfo() { if (!FP.on || !S) return null; const c = fpCell(), i = c[1] * W + c[0], r = OWN.get(i), near = walkers.filter(w => w.pid && w.f.visible && w.pid !== FP.pid && !(FP.mode === 'captain' && w.pid === S.captain)).map(w => [w.pid, Math.hypot(w.f.position.x - FP.x, w.f.position.z - FP.z)]).filter(a => a[1] < 5).sort((a, b) => a[1] - b[1]).map(a => a[0]);
       return { mode: FP.mode, pid: FP.pid, cell: c, room: r ? r.uid : null, corridor: !!S.decks[DI].corr[i], near, lift: !!(r && r.type === 'lift'), moving: !!FP.path.length, x: FP.x, z: FP.z, yaw: FP.yaw }; },
     playEvent(spec) { if (!FXL || !S) return; FXL.setShip({ center: new T.Vector3(0, 0, 0), size: new T.Vector3(W * CELL, 3, H * CELL), point: h => new T.Vector3(wx(h.cell[0]), 1.0, wz(h.cell[1])) }); FXL.play(Object.assign({}, spec, { inside: true, onDeck: h => (h.deck || 0) === DI })); },
+    dockedList() { return dockedObjs.map(g => ({ id: g.userData.dockedId, crew: g.children.filter(c => c.userData.crewName).length })); },
     guestList() { return walkers.filter(w => w.guest && w.f.visible).map(w => ({ id: w.guest.id, name: w.guest.name, ship: w.guest.ship })); },
     debugWalkers() { return walkers.filter(w => !w.still).map(w => ({ x: w.f.position.x, z: w.f.position.z, ok: [w.at, ...w.path].every((c, i, a) => !i || canStep(a[i - 1], c)) })); },
     dispose() { alive = false; cancelAnimationFrame(raf); root.removeEventListener('keydown', kd); root.removeEventListener('keyup', ku); R.dispose(); try { R.forceContextLoss(); } catch (_) {} wrap.remove(); },

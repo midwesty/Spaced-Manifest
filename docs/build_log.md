@@ -16,6 +16,11 @@
 
 
 
+## v0.84.0 — crew back and forth, docked ships on the station deck (Dec 10, 2026)
+- Station hub deck (at its helm): docked ships drawn outside the airlocks as miniatures of their real main deck (rooms in department colours), joined by a tube, with up to 4 of the crew who stayed aboard; tap a ship to walk aboard, tap crew for their name.
+- Visitors: shore-leave crew now show on their hosts' decks (ship copies include people on leave and where they are), as well as the 3 daily visitors. Visitors are hidden from their own ship's deck while away, both ways.
+- Readable: Docked here list under the hub deck; visitor taps say visiting or on shore leave.
+
 ## v0.83.0 — stations on the map and outside (Dec 10, 2026)
 - System view: fleet stations circle the sun on their own ring (between planets, picked from the station's id), drawn as a small station model with a label; tap for the station's own panel.
 - Star map: station markers (hollow while moving, at the destination), a Fleet stations list (Show / Open), and stations listed in the system panel.

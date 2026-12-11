@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.83.0';
+const VERSION = '0.84.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -4265,9 +4265,9 @@ function fleetMarks() {
 }
 /* v0.68: a look-only copy of our ship for friends to view and walk: decks, rooms, hull and the crew who are up.
    Never includes the hub link or password. Loaded into a separate, frozen copy of the engine on their side. */
-const SNAP_KEEP = ['id', 'name', 'state', 'duty', 'act', 'at', 'species', 'look', 'gender', 'ageY', 'ageAtSleep', 'bday', 'exposure', 'isCaptain', 'pet', 'dept', 'earthProfession', 'shift', 'health', 'morale', 'stats', 'skills', 'traits', 'needs'];
+const SNAP_KEEP = ['leaveShip', 'id', 'name', 'state', 'duty', 'act', 'at', 'species', 'look', 'gender', 'ageY', 'ageAtSleep', 'bday', 'exposure', 'isCaptain', 'pet', 'dept', 'earthProfession', 'shift', 'health', 'morale', 'stats', 'skills', 'traits', 'needs'];
 function shipSnapshot() {
-  const o = JSON.parse(JSON.stringify(S)), up = working().concat(awake()).filter((p, i, a) => a.indexOf(p) === i).slice(0, 40);
+  const o = JSON.parse(JSON.stringify(S)), up = working().concat(awake()).concat(S.order.map(P).filter(p => p && p.state === 'leave' && p.leaveShip)).filter((p, i, a) => a.indexOf(p) === i).slice(0, 48);   // v0.84: people on shore leave go too, so their hosts can show them
   o.people = {}; for (const p of up) { const q = {}; for (const k of SNAP_KEEP) if (p[k] !== undefined) q[k] = JSON.parse(JSON.stringify(p[k])); q.rel = {}; q.family = []; q.xp = {}; q.skills = q.skills || {}; q.stats = q.stats || {}; q.traits = q.traits || {}; o.people[p.id] = q; }
   o.order = up.map(p => p.id); o.genes = {}; o.prod = {}; o.papers = []; o.log = []; o.hazLog = []; o.stories = []; o.press = undefined;
   delete o.fh; delete o.undo; delete o.snaps;

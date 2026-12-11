@@ -2073,5 +2073,11 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(A.lostTo('Mas Largo', X.S.people).length === 3, 'someone who did arrive isn’t counted');
   ok(A.bringBack(A.lostTo('Mas Largo', X.S.people).map(p => p.id)) === 3 && sl.slice(1).every(p => p.state === 'asleep') && aw.state === 'active', 'bring them back: sleepers to their pods, the awake one on their feet');
 }
+// ---- 84. v0.84: shore leave travels with the ship copy ----
+{
+  const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(2001); X.createCaptain({ first: 'A', last: 'B' });
+  const p = X.sleepers()[0]; p.state = 'leave'; p.leaveShip = 'Mas Largo'; p.wokeAt = 1;
+  const sn = X.shipSnapshot(); ok(sn.people[p.id] && sn.people[p.id].state === 'leave' && sn.people[p.id].leaveShip === 'Mas Largo', 'someone on shore leave is in the copy friends see, marked where they are');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
