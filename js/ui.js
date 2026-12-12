@@ -1709,7 +1709,7 @@ function viewPeoples(m) {
    <section class="card"><h3 style="margin:0 0 4px">Peoples</h3><p class="muted" style="margin:0;font-size:.88rem">Others live in this cluster. Surveys turn up signs of them; a first contact mission meets them; study lets us really talk. Most can't leave their worlds. Names are placeholders until Mat chooses them.</p></section>
    ${known.length ? known.map(p => { const st = S.peoples[p.id], here = SIM.peopleHere(p.id), L = D.peoples.languages[p.language];
      const worlds = st.worlds.map(w => SIM.planetById(w)).filter(Boolean).map(w => w.name + ' (' + SIM_sys(S.map.systems.find(x => x.planets.some(q => q.id === w.id)).id).name + ')');
-     return `<article class="card" style="display:flex;gap:10px;align-items:flex-start">${creatureSVG({ look: p.look, hues: p.hues, size: 3, known: 3, desc: p.name }, 84)}<div style="flex:1"><strong>${esc(p.name)}</strong>${p.placeholder ? ' <span class="muted" style="font-size:.8rem">(placeholder name; or ' + esc(p.alt) + ')</span>' : ''}
+     return `<article class="card" style="display:flex;gap:10px;align-items:flex-start">${creatureSVG({ look: p.look, hues: p.hues, size: 3, known: 3, desc: p.name }, 84)}<div style="flex:1"><strong>${esc(p.name)}</strong>
        <p style="margin:3px 0;font-size:.88rem">${esc(p.about)}</p>
        <p class="muted" style="margin:3px 0;font-size:.85rem">${st.contact >= 2 ? D.peoples.techWords[st.tech] + ' · they speak in ' + esc(L.label) + ' · ' : ''}${p.fleet ? 'ships based near ' + esc(SIM_sys(st.base).name) : 'worlds: ' + esc(worlds.join(', '))}</p>
        ${st.contact === 1 ? '<p style="font-size:.88rem;margin:3px 0">Only signs so far. Send a <strong>First contact</strong> mission from Missions when you are in their system.</p>' : ''}
