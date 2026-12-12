@@ -1,5 +1,8 @@
 # Build log
 
+## v0.98.3 — see everyone docked at the same station (Dec 11, 2026)
+- Bug: docked at a station, our ship's exterior view showed only our ship and the station; other fleet ships docked there only showed from the station's helm. Now every ship docked at that station shows at its other ports in our exterior view too (as they're really built), with their docking tubes.
+
 ## v0.98.2 — stations wait when nobody's at the helm; station rescue tools (Dec 11, 2026)
 - Bug: a station kept running in the background at full speed while the game that kept it was open but paused, with no away-time safety, so its crew died of shortages and its rooms broke down (Mat's station reached day 500+).
 - Fix: a station now waits exactly where it was left whenever nobody is at its helm, and picks up from there for the next captain. No background running and no catch-up by default. At the helm it runs on that captain's game at their speed and pauses with them.

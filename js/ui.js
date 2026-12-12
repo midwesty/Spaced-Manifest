@@ -3393,10 +3393,12 @@ async function dockGuest() {   // the docked friend's real ship alongside ours i
   if (window.SIM !== HOME) return;
   const d = HOME.S.fh && HOME.S.fh.dock, h = UI.hull; if (!h || !h.setGuest) return;
   if (!d) { if (UI.dockG) { UI.dockG = null; h.setGuest(null); } return; }
-  if (UI.dockG && UI.dockG.fid === d.fid && UI.dockG.hull === h) return;
-  UI.dockG = { fid: d.fid, hull: h };
+  const others = d.station ? dockedHere(d.fid).filter(x => !x.own) : [], okey = others.map(x => x.id).join();
+  if (UI.dockG && UI.dockG.fid === d.fid && UI.dockG.hull === h && UI.dockG.okey === okey) return;
+  UI.dockG = { fid: d.fid, hull: h, okey };
   if (d.station) { try { const st = stationList().find(x => x.id === d.fid); if (!st) return; const E = engineFor(d.fid), GS = E ? E.S : JSON.parse(await stationData(st));   // v0.83: the station, as it's really built
-      if (UI.hull !== h || !HOME.S.fh.dock) return; h.setGuest(GS, D, HOME.S, { collar: false }); } catch (e) { console.warn('docked station view:', e); } return; }
+      const list = []; for (const x of others) { try { const c = DOCKSNAP[x.id]; let XS; if (c && Date.now() - c.at < 180000) XS = c.S; else { const r = await FLEET.call(fleetCfg(), { act: 'ship', ship: shipCard(), id: x.id }); if (!r.ok) throw new Error(r.error); XS = JSON.parse(r.snap); DOCKSNAP[x.id] = { S: XS, at: Date.now() }; } list.push({ id: x.id, S: XS }); } catch (e) { console.warn('ship docked beside us:', e); } }   // v0.98.3: everyone else docked there too
+      if (UI.hull !== h || !HOME.S.fh.dock) return; h.setGuest(GS, D, HOME.S, { collar: false, others: list }); } catch (e) { console.warn('docked station view:', e); } return; }
   try { const r = await FLEET.call(fleetCfg(), { act: 'ship', ship: shipCard(), id: d.fid }); if (!r.ok) throw new Error(r.error); const X = await FLEET.sandbox(); X.setData(D); X.load(JSON.parse(r.snap));
     if (UI.hull !== h || !HOME.S.fh.dock) return; h.setGuest(X.S, D, HOME.S, { collar: HOME.S.rooms.some(q => q.type === 'docking_bay') && X.S.rooms.some(q => q.type === 'docking_bay') }); }
   catch (e) { console.warn('docked ship view:', e); }

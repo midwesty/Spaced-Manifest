@@ -502,4 +502,5 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] (v0.98.2) Take the helm of your station → Menu → admin: Restore the station (tap twice) brings everyone back and repairs everything; Restore starting supplies (tap twice) tops up the stores. Earlier copies… lists this device's copies.
 - [ ] Leave the helm and wait a while (or pause your game): the station's day doesn't move. Take the helm again: it's exactly where you left it.
 - [ ] Menu → Settings at the helm: "Keep … running when nobody is at the helm" is off. Turn it on, leave, keep your game running: it moves on, and nobody dies of shortages while unattended.
+- [ ] (v0.98.3) Both dock at the same station, then Ship → Outside on each game: you see the station, your ship, and the other ship at another port.
 

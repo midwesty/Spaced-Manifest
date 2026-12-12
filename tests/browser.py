@@ -809,6 +809,15 @@ def steps(pg, name):
             pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
         if pg.locator('[data-ext]').count(): pg.locator('[data-ext]').first.click(); pg.wait_for_timeout(3000); pg.screenshot(path=f'{SHOTS}/{name}_27b_docked_station_ext.png')
+        # v0.98.3: another fleet ship docked at the same station shows outside our ship too
+        if pg.locator('[data-ext]').count():
+            pg.evaluate('''(() => { const F = SIM.S.fh, m = (F.members || []).find(x => x.id !== F.id); if (!m) return; m.info = m.info || {}; m.info.dock = { with: F.dock.fid }; UI_DEBUG.T.fst().next = Date.now() + 1e9; UI_DEBUG.dockG = null; })()''')
+            pg.click('[data-tab="crew"]'); pg.wait_for_timeout(300); pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
+            if pg.locator('[data-ext]').count(): pg.locator('[data-ext]').first.click()
+            pg.wait_for_timeout(5000)
+            if pg.evaluate("!!(UI_DEBUG.hull && UI_DEBUG.dockG && UI_DEBUG.dockG.okey)") is not True: errors.append(f'{name}: the other docked ship was not picked up for our exterior view')
+            pg.screenshot(path=f'{SHOTS}/{name}_27c_docked_station_others.png')
+            pg.evaluate("(() => { const F = SIM.S.fh, m = (F.members || []).find(x => x.id !== F.id); if (m && m.info) delete m.info.dock; UI_DEBUG.T.fst().next = 0; })()")
         pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
         pid = pg.evaluate("(SIM.working().find(p => !p.isCaptain && p.state === 'active') || {}).id")
         if pid and pg.evaluate("Object.keys(UI_DEBUG.STA.keep).length") > 0:

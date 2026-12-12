@@ -599,6 +599,7 @@ function hullView(container, SIM, opts) {
     setGuest(GS, D, MS, o) {   // v0.70: a docked friend's ship alongside ours, joined by a tube (airlocks) or a collar (docking bays)
       if (guest) { scene.remove(guest); guest.traverse(q => { if (q.geometry) q.geometry.dispose(); }); guest = null; }
       if (link) { scene.remove(link); link.traverse(q => { if (q.geometry) q.geometry.dispose(); }); link = null; }
+      for (const g of guests) { scene.remove(g); g.traverse(q => { if (q.geometry) q.geometry.dispose(); }); } guests = [];
       if (!GS) { key = ''; return; }
       try {
         const own = ship; ship = null; build(GS, D); guest = ship; ship = own; key = ''; build(MS, D); key = 'guest';
@@ -610,6 +611,15 @@ function hullView(container, SIM, opts) {
         if (!(o && o.collar)) tube.rotation.x = Math.PI / 2; tube.position.set(x, y, (z0 + z1) / 2); link.add(tube);
         for (const z of [z0, z1]) { const ring = new T.Mesh(new T.TorusGeometry(o && o.collar ? 0.8 : 0.42, 0.08, 6, 18), new T.MeshBasicMaterial({ color: 0xf0b44c })); ring.position.set(x, y, z); link.add(ring); }
         scene.add(link); base = Math.max(base, (b2.max.z - b2.min.z + b1.max.z - b1.min.z + gap) * 1.1);
+        if (o && o.others && o.others.length) {   // v0.98.3: other ships docked at the same station, at its other ports (ours faces the station from one side)
+          guest.updateMatrixWorld(true); const bs = new T.Box3().setFromObject(guest), c = bs.getCenter(new T.Vector3()), R = Math.min(bs.max.x - bs.min.x, bs.max.z - bs.min.z) / 2 * 0.92, a0 = -Math.PI / 2;
+          o.others.slice(0, 5).forEach((x, i) => { const own = ship; ship = null; key = ''; build(x.S, D); const g = ship; ship = own; const a = a0 + (i + 1) * Math.PI / 3;
+            g.rotation.y = -a + Math.PI / 2; g.updateMatrixWorld(true); const b3 = new T.Box3().setFromObject(g), half = ((b3.max.x - b3.min.x) * Math.abs(Math.cos(a)) + (b3.max.z - b3.min.z) * Math.abs(Math.sin(a))) / 2, gp = 1.6;
+            const at = new T.Vector3(c.x + Math.cos(a) * (R + gp + half), c.y, c.z + Math.sin(a) * (R + gp + half)); g.position.add(at.sub(b3.getCenter(new T.Vector3()))); g.userData.guestId = x.id;
+            const tg = new T.Group(), tube = new T.Mesh(new T.CylinderGeometry(0.32, 0.32, gp + 0.6, 12), new T.MeshToonMaterial({ color: 0xd8c9a8 })); tube.rotation.z = Math.PI / 2; tube.position.set(R + gp / 2, 0, 0); tg.add(tube);
+            tg.position.copy(c); tg.rotation.y = -a; scene.add(tg); guests.push(tg); scene.add(g); guests.push(g); });
+          key = ''; build(MS, D); key = 'guest'; base = Math.max(base, R * 3.2);
+        }
       } catch (e) { console.warn('docked ship:', e); guest = null; }
     },
     setGuests(list, D, MS) {   // v0.83: ships docked around a station, one per port, as they're really built
