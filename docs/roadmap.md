@@ -54,6 +54,7 @@ Updated: Dec 11, 2026 (after v0.98).
 - [ ] Creature variety: more body plans, better species names.
 
 ### Before release
+- [ ] Builder: list everything marked _placeholder (names, blurbs, tips, events) for Mat to rewrite. The game itself never shows the word.
 - [ ] Remove the admin teleport on the star map.
 - [ ] Remove the one-time name swap (`nameSwapOnce`) once Mat and his partner are past it.
 
