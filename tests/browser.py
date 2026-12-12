@@ -1091,7 +1091,7 @@ def steps(pg, name):
                     if pg.locator('.sheet #hnews').count(): pg.click('.sheet #hnews'); pg.wait_for_timeout(200)
                     pg.click('.sheet #hx'); pg.wait_for_timeout(200)
             # v0.105: villages — found places show in the system panel, on the map, and open a card you can trade from
-            pg.evaluate("SIM.villagesIn(SIM.S.map.here).forEach(v => SIM.discoverVillage(v, 'scan', true)); UI_DEBUG.sysSel = SIM.S.map.here")
+            pg.evaluate("(() => { const h = SIM.D.cluster.home.id; SIM.villagesIn(h).forEach(v => SIM.discoverVillage(v, 'scan', true)); UI_DEBUG.sysSel = h; UI_DEBUG.mapBr = ''; })()")
             pg.click('[data-msub="map"]'); pg.wait_for_timeout(300)
             if pg.locator('#syspanel [data-village]').count() < 1: errors.append(f'{name}: found villages are not listed in the system panel')
             else:
@@ -1104,6 +1104,21 @@ def steps(pg, name):
                         b.first.click(); pg.wait_for_timeout(300)
                         if 'Done.' not in pg.inner_text('.sheet'): errors.append(f'{name}: trading at a village failed')
                     pg.click('.sheet #vx'); pg.wait_for_timeout(200)
+            # v0.106: raids — a distress call shows in Comms and the inbox; answering settles it; a wreck can be rescued
+            pg.evaluate("(() => { const R = SIM.D.trf.npc.raids, c = R.chancePerSystemDay, e = R.escapeAlone; R.chancePerSystemDay = 1; SIM.advance(SIM.DAY); R.chancePerSystemDay = c; })()")
+            pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
+            if pg.locator('#distress').count() < 1: errors.append(f'{name}: no Calls for help card after a raid')
+            else:
+                pg.locator('#distress').screenshot(path=f'{SHOTS}/{name}_41_distress.png')
+                n0 = pg.evaluate('(SIM.S.distress || []).length')
+                b = pg.locator('#distress [data-dsans], #distress [data-dsgo]').first
+                if b.count(): b.click(); pg.wait_for_timeout(300)
+                if pg.evaluate('(SIM.S.distress || []).length') >= n0 and n0: errors.append(f'{name}: answering or letting a call go did nothing')
+                pg.evaluate("(() => { const w = (SIM.S.wrecks || [])[0]; if (w) w.sys = SIM.S.map.here; })()"); pg.click('[data-msub="map"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
+                if pg.locator('#distress [data-wrres]').count():
+                    pg.locator('#distress [data-wrres]').first.click(); pg.wait_for_timeout(300)
+                    if pg.locator('#distress [data-rsc]').count() < 1: errors.append(f'{name}: rescued people have no choice to make')
+                    else: pg.locator('#distress [data-rsc$="|home"]').first.click(); pg.wait_for_timeout(300)
             # v0.99: resource sliders in Settings, marked in Ship status; Back to defaults
             pg.click('[data-tab="menu"]'); pg.wait_for_timeout(400)
             if pg.locator('#balance').count() < 1: errors.append(f'{name}: no Resources (testing) section in Menu')

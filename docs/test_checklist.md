@@ -538,3 +538,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Found a colony on a world with a village: the colony card shows its neighbours, getting friendlier over time.
 - [ ] With a friend: places one ship finds turn up for the other after check-in.
 - [ ] Admin switches: villages off: no ⌂, no villages, no villagers. On again: what you found is still there.
+
+## v0.106 crews, raids and rescues
+- [ ] Hail a trader of a people you've met: the crew's names are listed; Invite them aboard: they show up among visitors by day, and leave when their ship does.
+- [ ] Wait for a distress call (inbox 🆘, about one a week nearby): Comms shows the odds and what counts. Answer: win (credits, thanks) or lose (wreck).
+- [ ] Let a call go: sometimes they get away; otherwise there's a wreck with survivors and a 5-day clock.
+- [ ] Fly to the wreck and Rescue: each survivor offers Join the crew / Take them home.
+- [ ] Leave a wreck for 5 days: the survivors are gone (log).
+- [ ] With a friend nearby: you both get the same call; when one answers, the other's call clears after check-in.
+- [ ] Admin switches: npcCrews off: no raids, no crew visits.

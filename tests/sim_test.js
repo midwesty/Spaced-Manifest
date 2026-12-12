@@ -2663,5 +2663,36 @@ SIM.advance(1440 * 2); sane(SIM.S);
   A.S.cfg.switches.villages = true; ok(A.knownVillages().length >= 2, 'switched back on: what we found is still known');
   const J = A.saveJSON ? A.saveJSON() : JSON.stringify(A.S); ok(J.length > 0, 'saves');
 }
+// ---- 107. v0.106: NPC crews, invitations, raids, distress calls, wrecks and rescues ----
+{
+  const A = freshSim(); A.newGame(1701); A.createCaptain({ name: { first: 'N', last: 'Pc' } }); const B = freshSim(); B.newGame(1701);
+  for (const pid in A.S.peoples) { A.S.peoples[pid].contact = 2; A.S.peoples[pid].attitude = 30; }
+  let f = null; for (let d = 0; d < 40 && !f; d++) { A.S.t = d * A.DAY + 12 * 60; f = A.trafficHere().find(x => x.kind !== 'raider' && x.kind !== 'tenant' && A.D.ppl[x.pid]); }
+  ok(f, 'a ship to meet'); const nA = A.crewNames(f), nB = B.crewNames(f); ok(nA.length >= 1 && JSON.stringify(nA) === JSON.stringify(nB), 'every captain sees the same crew names: ' + nA.map(n => n.first + ' ' + n.last).join(', '));
+  const r0 = JSON.stringify(A.S.rng || null); A.crewNames(f); ok(JSON.stringify(A.S.rng || null) === r0, 'just looking at a crew changes nothing');
+  ok(A.inviteAboard(f.id) === '', 'invite a crew aboard'); const g = (A.S.guests || []).filter(id => /^G:npc:/.test(id)); ok(g.length === nA.length && g.every(id => A.S.people[id].name.first === nA[+id.split(':c')[1]].first), 'they come aboard as real people with their names');
+  ok(/already/.test(A.canInvite(f.id)), 'one invitation at a time');
+  A.S.t += 4 * A.DAY; A.advance(A.DAY); ok(!(A.S.guests || []).some(id => id.startsWith('G:npc:' + f.id)), 'they leave with their ship');
+  // raids
+  const C = freshSim(); C.newGame(1702); C.createCaptain({ name: { first: 'R', last: 'Aid' } }); C.D.trf.npc.raids.chancePerSystemDay = 1;
+  C.advance(C.DAY); ok((C.S.distress || []).length >= 1, 'raiders attack ships nearby and we hear the distress call');
+  const D2 = freshSim(); D2.newGame(1702); D2.createCaptain({ name: { first: 'S', last: 'Ame' } }); D2.D.trf.npc.raids.chancePerSystemDay = 1; D2.advance(D2.DAY);
+  ok(JSON.stringify(C.S.distress.map(d => d.id + d.name)) === JSON.stringify(D2.S.distress.map(d => d.id + d.name)), 'every captain nearby hears the same calls');
+  const here = C.S.distress.find(d => d.sys === C.S.map.here) || C.S.distress[0]; const o = C.distressOdds(here.id);
+  ok(o.parts.length >= 1 && o.odds > 0 && o.odds < 1, 'the odds count what we can bring (' + o.parts.map(x => x.join(' ')).join(', ') + ' → ' + Math.round(o.odds * 100) + '%)');
+  for (const p of C.awake()) p.health = 100; const res = C.answerDistress(here.id); ok(!res.error && /raiders/.test(res.text), 'answering the call: ' + res.text);
+  ok(!(C.S.distress || []).some(d => d.id === here.id), 'the call is settled');
+  // unanswered calls become wrecks (or they get away); wrecks last 5 days
+  C.D.trf.npc.raids.escapeAlone = 0; C.D.trf.npc.raids.chancePerSystemDay = 0; for (const d of (C.S.distress || []).slice()) C.letDistressGo(d.id);
+  ok(C.S.wrecks.length >= 1 && C.S.wrecks.every(w => w.until - w.at === 5 * C.DAY), 'a lost ship leaves a wreck with survivors for 5 days');
+  const w = C.S.wrecks.find(x => x.sys !== C.S.map.here); if (w) ok(/need to be in/.test(C.rescueWreck(w.id).error), 'you have to be there to rescue them');
+  const wh = C.S.wrecks.find(x => x.sys === C.S.map.here) || (C.S.wrecks[0].sys = C.S.map.here, C.S.wrecks[0]); const nW = wh.n, crew0 = C.S.order.length;
+  const rr = C.rescueWreck(wh.id); ok(rr.names && rr.names.length === nW && C.S.rescued.length === nW, 'rescued ' + nW + ': ' + (rr.names || []).join(', '));
+  const att0 = (C.S.peoples[wh.pid] || {}).attitude || 0; C.S.rooms.filter(r => r.type === 'quarters').forEach(r => { r.built = true; });
+  const e1 = C.decideRescued(C.S.rescued[0].id, 'join'); ok(e1 === '' ? C.S.order.length === crew0 + 1 : /bunk/.test(e1), 'a rescued person can join the crew (' + (e1 || 'joined') + ')');
+  if (C.S.rescued.length) { ok(C.decideRescued(C.S.rescued[0].id, 'home') === '' && ((C.S.peoples[wh.pid] || {}).attitude || 0) >= att0, 'or go home grateful'); }
+  if (C.S.wrecks.length) { const w2 = C.S.wrecks[0], until = w2.until; C.S.t = until - 60; C.advance(C.DAY); ok(!C.S.wrecks.some(x => x.id === w2.id), 'after 5 days nobody is left in the wreck'); }
+  C.S.cfg.switches.npcCrews = false; C.D.trf.npc.raids.chancePerSystemDay = 1; C.advance(C.DAY * 3); ok(!(C.S.distress || []).length, 'switched off: no raids');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

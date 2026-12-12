@@ -1635,6 +1635,9 @@ function spaceAttention() {
   const out = [];
   for (const x of S.missions) if (x.waiting) out.push({ seg: 'missions', text: '📻 The ' + esc((D.missions.find(d => d.id === x.type) || {}).label || 'away') + ' team needs a decision' });
   if (S.encounter) out.push({ seg: 'peoples', text: '👽 An encounter is waiting for your answer' });
+  for (const d of (S.distress || []).filter(d => S.t < d.until)) out.push({ seg: 'comms', focus: '#distress', text: '🆘 Raiders are attacking the ' + esc(d.name.replace(/^the /, '')) });
+  for (const w of (S.wrecks || []).filter(w => S.t < w.until)) out.push({ seg: 'comms', focus: '#distress', text: '✖ Survivors in the wreck of the ' + esc(w.name.replace(/^the /, '')) });
+  if ((S.rescued || []).length) out.push({ seg: 'comms', focus: '#distress', text: '🛟 ' + S.rescued.length + ' rescued ' + (S.rescued.length > 1 ? 'people wait' : 'person waits') + ' for your decision' });
   for (const z of SIM.prizesHere()) if (!z.seen) out.push({ seg: 'missions', text: '✖ A disabled ship, the ' + esc(z.name) + ', is drifting nearby' });
   for (const c of S.colonies || []) { if (c.indep) continue;
     if (c.request && !c.request.coming) out.push({ seg: 'colonies', colony: c.id, text: '🏘 ' + esc(c.name) + ' asks for ' + c.request.n + ' ' + esc(c.request.res) });
@@ -3777,13 +3780,34 @@ function openVillage(vid) {
   draw();
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-village]'); if (!b) return; e.preventDefault(); openVillage(b.dataset.village); });
+/* v0.106: distress calls, wrecks with survivors, and the people we rescued */
+function distressHTML() {
+  const Ds = (S.distress || []).filter(d => S.t < d.until), Ws = (S.wrecks || []).filter(w => S.t < w.until), Rs = S.rescued || []; if (!Ds.length && !Ws.length && !Rs.length) return '';
+  const sysN = id => esc((SIM_sys(id) || {}).name || 'a nearby system'), left = t => { const h = Math.max(1, Math.ceil((t - S.t) / 60)); return h >= 36 ? Math.ceil(h / 24) + ' days' : h === 1 ? 'an hour' : h + ' hours'; };
+  return `<section class="card" id="distress" style="border-color:#ff6a5a"><h3 style="margin:0 0 4px">🆘 Calls for help</h3>
+    ${Ds.map(d => { const o = SIM.distressOdds(d.id) || { odds: 0, parts: [] }; return `<div style="margin:6px 0;padding:6px 0;border-top:1px solid #333"><p style="margin:0 0 4px"><strong>Raiders are attacking the ${esc(d.name.replace(/^the /, ''))}</strong> <span class="muted">· ${esc(SIM.peopleName(d.pid))} · ${d.sys === S.map.here ? 'right here' : 'in ' + sysN(d.sys)} · about ${left(d.until)} to answer</span></p>
+      <p style="margin:0 0 4px;font-size:.88rem">${o.parts.length ? 'We can bring: ' + o.parts.map(x => esc(x[0]) + ' (' + x[1] + ')').join(', ') + '. Chance to stop them: <strong>' + Math.round(o.odds * 100) + '%</strong>.' : '<span class="muted">Nothing we have can reach them' + (d.sys === S.map.here ? '' : ': it needs a ready craft that can jump, a guard team, or a fleet ship there') + '.</span>'}</p>
+      <div class="row" style="gap:6px;flex-wrap:wrap">${o.parts.length ? `<button class="btn small primary" data-dsans="${esc(d.id)}">🛡 Answer the call</button>` : ''}<button class="btn small" data-dsgo="${esc(d.id)}">Let it go</button></div></div>`; }).join('')}
+    ${Ws.map(w => `<div style="margin:6px 0;padding:6px 0;border-top:1px solid #333"><p style="margin:0 0 4px"><strong>✖ The wreck of the ${esc(w.name.replace(/^the /, ''))}</strong> <span class="muted">· ${w.n} survivor${w.n > 1 ? 's' : ''} · ${w.sys === S.map.here ? 'here' : 'in ' + sysN(w.sys)} · they can hold out about ${left(w.until)}</span></p>
+      ${w.sys === S.map.here && !S.map.trip ? `<button class="btn small primary" data-wrres="${esc(w.id)}">🛟 Rescue them</button>` : `<p class="muted" style="margin:0;font-size:.86rem">Fly to ${sysN(w.sys)} to reach them (Star map).</p>`}</div>`).join('')}
+    ${Rs.map(x => `<div style="margin:6px 0;padding:6px 0;border-top:1px solid #333"><p style="margin:0 0 4px"><strong>${esc(x.person.name.first + ' ' + x.person.name.last)}</strong> <span class="muted">· ${esc(SIM.peopleName(x.pid))}, rescued from the ${esc(x.ship.replace(/^the /, ''))}</span>${x.wants ? ' · <span class="ok">would like to stay with us</span>' : ' · <span class="muted">would rather go home</span>'}</p>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" data-rsc="${esc(x.id)}|join">Join the crew</button><button class="btn small" data-rsc="${esc(x.id)}|home">Take them home</button></div></div>`).join('')}</section>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-dsans],[data-dsgo],[data-wrres],[data-rsc]'); if (!b) return; e.preventDefault();
+  if (b.dataset.dsans) { const r = SIM.answerDistress(b.dataset.dsans); if (r.error) return toast(r.error); AUDIO.play(r.win ? 'confirm' : 'error'); toast(r.text); }
+  else if (b.dataset.dsgo) { const e2 = SIM.letDistressGo(b.dataset.dsgo); if (e2) return toast(e2); }
+  else if (b.dataset.wrres) { const r = SIM.rescueWreck(b.dataset.wrres); if (r.error) return toast(r.error); AUDIO.play('confirm'); toast('Rescued: ' + r.names.join(', ') + '.'); }
+  else { const [id, act] = b.dataset.rsc.split('|'); const e2 = SIM.decideRescued(id, act); if (e2) return toast(e2); AUDIO.play('click'); }
+  renderAll(); focusSel('#distress'); });
 function openHail(fid) {
   const h = SIM.hailShip(fid); if (h.error) { toast(h.error); renderMain(); return; } tip('panel:hail'); const f = h.f;
   const draw = (msg) => { const h2 = SIM.hailShip(fid); if (h2.error) { closeSheet(); toast(h2.error); return; } const o = h2.can.includes('trade') ? SIM.tradeOffer(fid) : null;
     openSheet(`<h2>${trafficIcon(f)} ${esc(f.name)}</h2><p class="${h2.tone}" style="font-size:.95rem">${esc(h2.text)}</p>${msg ? `<p class="ok" role="status">${esc(msg)}</p>` : ''}
       ${o ? `<h4 style="margin:8px 0 4px">Trade <span class="muted" style="font-size:.82rem">(one deal per ship)</span></h4><ul class="plain">${o.buy.map(b => `<li style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin:3px 0"><span>Buy ${b.n} ${esc(b.res)} for ${CR(b.cost)}</span> <button class="btn small" data-tbuy="${esc(b.res)}">Buy</button></li>`).join('')}${o.sell.map(b => `<li style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin:3px 0"><span>Sell ${b.n} ${esc(b.res)} for ${CR(b.pay)} <span class="muted">(you have ${Math.floor(S.res[b.res] || 0)})</span></span> <button class="btn small" data-tsell="${esc(b.res)}">Sell</button></li>`).join('')}</ul>` : ''}
-      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${h2.can.includes('news') ? '<button class="btn" id="hnews">📰 Swap news</button>' : ''}<button class="btn primary" id="hx">Close</button></div>`, sh => {
+      ${f.kind !== 'raider' && SIM.crewNames && h2.can.length ? `<p class="muted" style="font-size:.86rem;margin:6px 0">Crew: ${SIM.crewNames(f).map(n => esc(n.first + ' ' + n.last)).join(', ')}${f.crew > 6 ? ' and others' : ''}.</p>` : ''}
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${h2.can.includes('news') ? '<button class="btn" id="hnews">📰 Swap news</button>' : ''}${SIM.canInvite && SIM.canInvite(fid) === '' ? '<button class="btn" id="hinvite">🤝 Invite them aboard</button>' : ''}<button class="btn primary" id="hx">Close</button></div>`, sh => {
       sh.querySelector('#hx').onclick = () => { closeSheet(); renderMain(); };
+      const iv = sh.querySelector('#hinvite'); if (iv) iv.onclick = () => { const e = SIM.inviteAboard(fid); if (e) return toast(e); AUDIO.play('confirm'); tip('panel:invite'); draw('They’re coming aboard for a visit.'); };
       const nw = sh.querySelector('#hnews'); if (nw) nw.onclick = () => { const r = SIM.swapNews(fid); if (r.error) return toast(r.error); AUDIO.play('click'); draw(r.text); };
       sh.querySelectorAll('[data-tbuy],[data-tsell]').forEach(b => b.onclick = () => { const e = SIM.tradeWith(fid, b.dataset.tbuy ? 'buy' : 'sell', b.dataset.tbuy || b.dataset.tsell); if (e) return toast(e); AUDIO.play('confirm'); draw('Done. Pleasure doing business.'); });
     }); };
@@ -3792,8 +3816,8 @@ function openHail(fid) {
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hail]'); if (!b) return; e.preventDefault(); openHail(b.dataset.hail); });
 document.addEventListener('keydown', e => { if (UI.sheet || UI.tab !== 'missions' || UI.spaceSeg !== 'comms' || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '') || e.ctrlKey || e.metaKey || e.altKey) return; const n = +e.key; if (n >= 1 && n <= 9) { const b = document.querySelectorAll('#nearby [data-hail]')[n - 1]; if (b) { e.preventDefault(); openHail(b.dataset.hail); } } });
 function viewComms(m) {
-  if (!FLON()) { m.innerHTML = '<h2 class="sr-only">Comms</h2>' + nearbyHTML(); if (m.querySelector('#nearby')) tip('panel:nearby'); return; }
-  viewFleetComms(m); m.insertAdjacentHTML('afterbegin', nearbyHTML()); if (m.querySelector('#nearby [data-hail]')) tip('panel:nearby');
+  if (!FLON()) { m.innerHTML = '<h2 class="sr-only">Comms</h2>' + distressHTML() + nearbyHTML(); if (m.querySelector('#nearby')) tip('panel:nearby'); if (m.querySelector('#distress')) tip('panel:distress'); return; }
+  viewFleetComms(m); m.insertAdjacentHTML('afterbegin', distressHTML() + nearbyHTML()); if (m.querySelector('#nearby [data-hail]')) tip('panel:nearby'); if (m.querySelector('#distress')) tip('panel:distress');
 }
 function viewFleetComms(m) {
   const F = HOME.fleetState(), G = D.fleet;

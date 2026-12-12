@@ -123,5 +123,39 @@
    "Scald",
    "Ruin"
   ]
+ },
+ "npc": {
+  "_about": "v0.106 (G3): NPC crews and raids on traffic. First guesses for Mat to tune.",
+  "maxShown": 6,
+  "inviteMinAttitude": 0,
+  "dockedVisit": true,
+  "raids": {
+   "chancePerSystemDay": 0.07,
+   "jumpLy": 30,
+   "answerHours": 12,
+   "strength": [
+    8,
+    26
+   ],
+   "minOdds": 0.1,
+   "maxOdds": 0.92,
+   "craftShare": 1,
+   "fleetShare": 0.6,
+   "escapeAlone": 0.3,
+   "reward": [
+    80,
+    240
+   ],
+   "gratitude": 5,
+   "hurtChance": 0.35,
+   "hurt": 25,
+   "survivorDays": 5,
+   "survivors": [
+    1,
+    5
+   ],
+   "perSurvivor": 2,
+   "joinRoll": 0.5
+  }
  }
 }

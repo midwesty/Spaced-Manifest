@@ -1,5 +1,14 @@
 # Build log
 
+## v0.106.0 — the galaxy coming alive, part 3: crews, raids and rescues (Dec 12, 2026)
+- Every passing ship's crew are real named people, the same names for every captain. A hail lists them.
+- Invite a crew aboard from a hail (peoples we've met who don't dislike us), or dock at a station where their ship is docked: they visit by day like any visitor and leave with their ship.
+- Raids: raiders hit traders, Poignance ships and shuttles in our system or a jump away. A distress call goes to the inbox and Space → Comms → Calls for help, with the odds of stopping it: our guns and docked friends (here), ready craft (jump-capable ones for other systems), free guard teams, and fleet ships there all count.
+- Answer and win: the ship is saved, its people are grateful and its captain pays. Lose or let it go: some ships get away; the rest leave a wreck whose survivors hold out about 5 days. Fly there and rescue them; each can join the crew (if there's a bunk) or go home grateful.
+- Fleet ships near the same raid hear the same call; whoever deals with it first tells the others at check-in.
+- Fixed before release: on day 0 the same crew could be invited twice and the same raid could repeat.
+- Switch: npcCrews (admin switches).
+
 ## v0.105.0 — the galaxy coming alive, part 2: villages, outposts and trading posts (Dec 12, 2026)
 - The peoples live out there now: most systems have a village, an outpost or a trading post (the starting system always has one). Every captain in the fleet finds the same places.
 - Finding them: stay in a system for a few days (better sensors find them faster), run any scan on their world (found at once), or let your craft pass through. Fleet ships share what they find at check-in.
