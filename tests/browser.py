@@ -1105,7 +1105,7 @@ def steps(pg, name):
                         if 'Done.' not in pg.inner_text('.sheet'): errors.append(f'{name}: trading at a village failed')
                     pg.click('.sheet #vx'); pg.wait_for_timeout(200)
             # v0.106: raids — a distress call shows in Comms and the inbox; answering settles it; a wreck can be rescued
-            pg.evaluate("(() => { const R = SIM.D.trf.npc.raids, c = R.chancePerSystemDay, e = R.escapeAlone; R.chancePerSystemDay = 1; SIM.advance(SIM.DAY); R.chancePerSystemDay = c; })()")
+            pg.evaluate("(() => { const R = SIM.D.trf.npc.raids, c = R.chancePerSystemDay, e = R.escapeAlone; R.chancePerSystemDay = 1; SIM.advance(SIM.DAY); R.chancePerSystemDay = c; (SIM.S.distress || []).forEach(d => d.until = SIM.S.t + 600); })()")
             pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
             if pg.locator('#distress').count() < 1: errors.append(f'{name}: no Calls for help card after a raid')
             else:
