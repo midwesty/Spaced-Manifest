@@ -323,7 +323,7 @@ function renderGame() {
   const tabs = [['ship', 'Ship'], ['crew', 'Crew'], ['manifest', 'Manifest'], ['missions', 'Space'], ['log', 'Log'], ['menu', 'Menu']];
   app.innerHTML = `<div class="shell"><header class="top" id="top"></header><div class="cambar" id="cambar"></div><div id="hazbar"></div><div id="fxcap" class="fxcap" role="status" aria-live="polite" hidden></div>
    <div class="mainrow"><aside id="wl" class="wcol" aria-label="Side panel"></aside><main id="main" tabindex="-1"></main><aside id="wr" class="wcol" aria-label="Details panel"></aside></div>
-   <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}${k === 'missions' && spaceAttention().length ? ' <span class="badge" aria-label="decision waiting">!</span>' : ''}${k === 'log' && paperUnread() ? ' <span class="badge" aria-label="new paper">📰</span>' : ''}${k === 'log' && SIM.chalReady && UI.chalN ? ' <span class="badge chalb" aria-label="rewards ready">🏅</span>' : ''}${k === 'crew' && ((S.cases || []).length || (S.council && (S.council.proposal || S.council.ultimatum))) ? ' <span class="badge" aria-label="cases waiting">!</span>' : ''}</button>`).join('')}</nav></div>`;
+   <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}${k === 'missions' && spaceAttention().length ? ' <span class="badge act" aria-label="decision waiting">!</span>' : ''}${k === 'log' && paperUnread() ? ' <span class="badge" aria-label="new paper">📰</span>' : ''}${k === 'log' && SIM.chalReady && UI.chalN ? ' <span class="badge chalb" aria-label="rewards ready">🏅</span>' : ''}${k === 'crew' && crewAttention().length ? ' <span class="badge act" aria-label="something waiting">!</span>' : ''}</button>`).join('')}</nav></div>`;
   app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { AUDIO.play('click'); const cs = S.cases || [], nc = cs.map(c => c.id).join(','); if (b.dataset.tab === 'crew') { if (UI.tab !== 'crew' && cs.length && cs.some(c => !(UI.casesSeen || '').split(',').includes(c.id))) UI.crewSeg = 'authority'; UI.casesSeen = nc; } UI.tab = b.dataset.tab; app.querySelectorAll('[data-tab]').forEach(x => { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); renderMain(); $('#main').focus(); });
   renderTop(); renderCam(); renderMain();
   AUDIO.music('ship');
@@ -352,9 +352,10 @@ function captText() { const c = S.captain && S.people[S.captain]; return '· Cap
 function renderTop() {
   const top = $('#top'); if (!top) return;
   top.innerHTML = `<div class="line1"><div><span class="clock" id="clk">${clockText()}</span> <span class="muted" style="font-size:.85rem" id="capt">${esc(captText())}</span></div>
-    <div class="speeds" role="group" aria-label="Game speed">${D.tips ? '<button id="hbbtn" aria-label="Open CAM’s Handbook" title="CAM’s Handbook">?</button>' : ''}${[0, 1, 2, 4, 8].map(v => `<button data-speed="${v}" aria-pressed="${v === 0 ? UI.paused : !UI.paused && UI.speed === v}" aria-label="${v === 0 ? 'Pause' : 'Speed ' + v + 'x'}">${v === 0 ? '❚❚' : v + '×'}</button>`).join('')}</div></div>
+    <div class="speeds" role="group" aria-label="Game speed">${(() => { const n = needsYou().length; return `<button id="ibbtn" aria-label="Inbox${n ? ', ' + n + ' waiting on you' : ''}" title="Inbox">✉${n ? '<span class="ibn">' + n + '</span>' : ''}</button>`; })()}${D.tips ? '<button id="hbbtn" aria-label="Open CAM’s Handbook" title="CAM’s Handbook">?</button>' : ''}${[0, 1, 2, 4, 8].map(v => `<button data-speed="${v}" aria-pressed="${v === 0 ? UI.paused : !UI.paused && UI.speed === v}" aria-label="${v === 0 ? 'Pause' : 'Speed ' + v + 'x'}">${v === 0 ? '❚❚' : v + '×'}</button>`).join('')}</div></div>
     <div class="resbar" id="resbar" role="list" aria-label="Ship resources">${resChips()}</div>`;
   { const hb = top.querySelector('#hbbtn'); if (hb) hb.onclick = () => openHandbook(''); }
+  { const ib = top.querySelector('#ibbtn'); if (ib) ib.onclick = () => openInbox(); }
   top.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => {
     const v = +b.dataset.speed; if (v === 0) UI.paused = !UI.paused; else { UI.speed = v; UI.paused = false; }
     top.querySelectorAll('[data-speed]').forEach(x => { const xv = +x.dataset.speed; x.setAttribute('aria-pressed', String(xv === 0 ? UI.paused : !UI.paused && UI.speed === xv)); });
@@ -362,6 +363,7 @@ function renderTop() {
 }
 function updateTop() {
   const c = $('#clk'); if (!c) return renderTop();
+  if (S && Math.floor(S.t / 60) !== UI.badgeHr) { UI.badgeHr = Math.floor(S.t / 60); tabBadges(); }   // hourly is plenty
   c.textContent = clockText(); $('#capt').textContent = captText(); $('#resbar').innerHTML = resChips();
 }
 const PACE = () => (S && S.cfg && S.cfg.pace) || D.config.time.realMinutesPerGameDayAt1x;
@@ -399,7 +401,7 @@ function renderMain() {
   applyWide(); setSides('', '');
   if (UI.sheet && UI.sheet.side && (UI.sheet.tab !== UI.tab || !isWide())) { const el = UI.sheet.el; UI.sheet = null; if (el) el.remove(); }
   ({ ship: viewShip, manifest: viewManifest, missions: viewSpace, crew: viewCrewTab, log: viewLog, menu: viewMenu })[UI.tab](m);
-  wideAfter(m); tipsAfterRender(m); try { syncGuests(); } catch (e) { console.warn('visitors:', e); }
+  wideAfter(m); tipsAfterRender(m); try { syncGuests(); } catch (e) { console.warn('visitors:', e); } tabBadges();
   if (UI.sheet && UI.sheet.side && UI.sheet.el) { const wr = $('#wr'); if (wr) { wr.innerHTML = ''; wr.appendChild(UI.sheet.el); } }
 }
 /* ---------- Ship tab: the deck as a city builder ---------- */
@@ -719,6 +721,18 @@ function craftStatus(c) {
 }
 /* ---------- supply runs and routes (v0.57) ---------- */
 const RUNRES = ['food', 'water', 'metals', 'parts', 'organics', 'medicine'];
+/* v0.98: a scheduled flight waiting on its craft, escorts or team. It asks once its window has passed; it never gives up on its own. */
+function holdHTML(rt) {
+  const day = Math.floor(S.t / SIM.DAY), due = rt.due != null ? rt.due : rt.next, team = rt.hire != null && SIM.leaseById ? SIM.leaseById(rt.hire) : null, tc = team && SIM.leaseCo(team.co);
+  const parts = [(rt.escorts || []).length ? (rt.escorts.length + ' escort' + (rt.escorts.length > 1 ? 's' : '')) : '', tc ? tc.name + ' guarding' : ''].filter(Boolean);
+  let h = parts.length ? `<br><span class="muted" style="font-size:.85rem">With ${esc(parts.join(' and '))}</span>` : '';
+  if (rt.hold) tip('panel:routehold');
+  if (rt.hold) h += `<div class="warn" style="font-size:.86rem;margin-top:3px" data-rthold="${esc(rt.id)}" role="status">▲ Waiting since day ${due + 1}: ${esc(rt.hold.what.join('; '))}.</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:3px">${rt.hold.craftOk ? `<button class="btn small" data-rtsend="${esc(rt.id)}">Send without it</button>` : ''}<button class="btn small" data-rtwait="${esc(rt.id)}">Keep waiting</button></div>`;
+  else if (rt.wait && day >= due) h += `<div class="muted" style="font-size:.85rem;margin-top:3px">◆ Waiting for everyone to be back, then it leaves.</div>`;
+  else if (day >= due && day < due + 2) h += `<div class="muted" style="font-size:.85rem;margin-top:3px">◆ Due: waiting for everyone to be free (up to 2 days, then it asks you).</div>`;
+  return h;
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-rtsend],[data-rtwait]'); if (!t) return; e.preventDefault(); const id = t.dataset.rtsend || t.dataset.rtwait, r = SIM.answerRoute(id, t.dataset.rtsend ? 'send' : 'wait'); if (r) return toast(r); toast(t.dataset.rtsend ? 'It’s on its way without them.' : 'It will leave as soon as everyone is back.'); AUDIO.play('click'); renderAll(); });
 function runsHTML() {
   const runs = S.runs || [], routes = S.routes || [], jc = SIM.jumpCraft(), day = Math.floor(S.t / SIM.DAY);
   if (!jc.length && !runs.length && !(S.colonies || []).length) return '';
@@ -727,7 +741,7 @@ function runsHTML() {
     <p class="muted" style="font-size:.85rem;margin:0 0 6px">A freighter or gunship with a jump drive can fly to your colonies in other systems on its own, faster than the Gale, and meets the Gale wherever it is when it comes back.</p>
     ${runs.length ? `<ul class="plain">${runs.map(r => `<li style="display:block"><strong>${esc(cname(r.craft))}</strong> ${r.leg === 'out' ? `→ ${esc(col(r.colony))}, arrives day ${Math.floor(r.arrive / SIM.DAY) + 1}` : `← heading back${Object.keys(r.got).length ? ' with ' + esc(Object.entries(r.got).map(([k, n]) => n + ' ' + k).join(', ')) : ''}, due day ${Math.floor(r.ret / SIM.DAY) + 1}`}${r.route ? ' <span class="muted">(route)</span>' : ''}<br><span class="muted" style="font-size:.85rem">${r.leg === 'out' ? 'Carrying ' + esc(SIM.runWhat(r)) : 'Delivered ' + esc(r.delivered || 'its load')} · crew ${r.crew.map(id => `<button class="linkish plink" data-pid="${id}">${esc(nameFor(S.people[id]))}</button>`).join(', ')}</span></li>`).join('')}</ul>` : ''}
     ${(S.freight || []).length ? `<h4 style="margin:8px 0 2px">📦 Colony freight under way</h4><ul class="plain">${S.freight.map(f => `<li style="display:block"><strong>${esc(cname(f.craft))}</strong> ${f.leg === 'out' ? esc(col(f.from)) + ' → ' + esc(SIM.destName(f.to)) + ', arrives day ' + (Math.floor(f.arrive / SIM.DAY) + 1) : '← back to ' + esc(col(f.from))}</li>`).join('')}</ul>` : ''}
-    ${routes.length ? `<h4 style="margin:8px 0 2px">Standing routes</h4><ul class="plain">${routes.map(rt => `<li style="display:block"><strong>${esc(cname(rt.craft))}</strong> → ${esc(col(rt.colony))} every ${rt.every} days <span class="muted" style="font-size:.85rem">· next day ${Math.max(day, rt.next) + 1} · ${rt.runs} run${rt.runs === 1 ? '' : 's'}</span><br><span class="muted" style="font-size:.85rem">Takes ${Object.entries(rt.cargo).filter(([, n]) => n > 0).map(([k, n]) => n + ' ' + k).join(', ') || 'nothing'}${rt.sleepers ? ', ' + rt.sleepers + ' sleepers' : ''}; ${rt.back === 'surplus' ? 'brings back surplus' : 'comes back empty'}</span>${rt.why ? `<br><span class="warn" style="font-size:.85rem">Held up: ${esc(rt.why)}</span>` : ''} <button class="btn small" data-rtdrop="${rt.id}">Stop this route</button></li>`).join('')}</ul>` : ''}
+    ${routes.length ? `<h4 style="margin:8px 0 2px">Standing routes</h4><ul class="plain">${routes.map(rt => `<li style="display:block"><strong>${esc(cname(rt.craft))}</strong> → ${esc(col(rt.colony))} every ${rt.every} days <span class="muted" style="font-size:.85rem">· next day ${Math.max(day, rt.next) + 1} · ${rt.runs} run${rt.runs === 1 ? '' : 's'}</span><br><span class="muted" style="font-size:.85rem">Takes ${Object.entries(rt.cargo).filter(([, n]) => n > 0).map(([k, n]) => n + ' ' + k).join(', ') || 'nothing'}${rt.sleepers ? ', ' + rt.sleepers + ' sleepers' : ''}; ${rt.back === 'surplus' ? 'brings back surplus' : 'comes back empty'}</span>${rt.why ? `<br><span class="warn" style="font-size:.85rem">Held up: ${esc(rt.why)}</span>` : ''}${holdHTML(rt)} <button class="btn small" data-rtdrop="${rt.id}">Stop this route</button></li>`).join('')}</ul>` : ''}
     <button class="btn small primary" id="newrun"${jc.length ? '' : ' aria-disabled="true"'}>＋ New supply run${jc.length ? '' : ' (needs a jump drive)'}</button>
     ${jc.length ? '' : '<p class="muted" style="font-size:.85rem;margin:4px 0 0">Build a Long-range hauler in the shipyard, or refit a freighter or gunship with a Jump drive.</p>'}</section>`;
 }
@@ -831,9 +845,10 @@ function wireHbList(m) { m.querySelectorAll('[data-hbgo]').forEach(b => b.onclic
 function openHandbook(q) { if (UI.sheet) closeSheet(true); UI.hbQ = q || ''; UI.tab = 'log'; UI.logSeg = 'handbook'; renderGame(); focusSel('#hbq'); }
 function goTo(go) {   // "Show me": take the player to the screen a tip or entry is about
   if (UI.sheet) closeSheet(true); UI.tab = go.tab;
-  if (go.tab === 'crew' && go.sub) UI.crewSeg = go.sub; if (go.tab === 'missions' && go.sub) UI.spaceSeg = go.sub; if (go.tab === 'log') UI.logSeg = go.sub || 'log';
+  if (go.tab === 'crew' && go.sub) UI.crewSeg = go.sub; if (go.tab === 'missions' && go.sub) UI.spaceSeg = go.sub; if (go.colony) UI.colony = go.colony; if (go.tab === 'log') UI.logSeg = go.sub || 'log';
   if (go.tab === 'ship') { const b = B(); b.view = go.view || 'deck'; if (go.mode) { b.mode = go.mode; b.copyPlan = null; } if (go.room && D.room[go.room] && D.room[go.room].unlockAct <= S.act) { b.type = go.room; b.variant = D.ship.modules[go.room].variants[0].id; } }
   renderGame();
+  if (go.focus) setTimeout(() => { const el = document.querySelector(go.focus); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); setTimeout(() => el.classList.remove('flash'), 2400); } }, 60);
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-hbopen]'); if (t) { e.preventDefault(); openHandbook(t.dataset.hbopen); } });
 /* fix-it help on a falling status line */
@@ -947,6 +962,7 @@ function openRunSheet(pre) {
       <label class="field fsel"><span>Coming back</span><select id="rback"><option value="surplus"${R.back === 'surplus' ? ' selected' : ''}>Bring back the colony’s surplus</option><option value="pick"${R.back === 'pick' ? ' selected' : ''}>Collect what I pick</option><option value="none"${R.back === 'none' ? ' selected' : ''}>Come back empty</option></select></label>
       ${R.back === 'pick' && co ? `<fieldset style="border:0;padding:0;margin:6px 0"><legend><strong>Collect from ${esc(co.name)}</strong> <span class="muted" style="font-size:.82rem">(it keeps a month’s supply)</span></legend><div class="row" style="flex-wrap:wrap;gap:6px">${RUNRES.map(k => `<label class="field" style="width:96px"><span>${esc(k)} <span class="muted">(${SIM.colSpare(co, k)} spare)</span></span><input type="number" min="0" step="10" data-rpk="${k}" value="${R.pick[k] || 0}" inputmode="numeric"></label>`).join('')}</div></fieldset>` : ''}
       ${escList.length ? `<details${R.escorts.length ? ' open' : ''}><summary>Escorts (${R.escorts.length})</summary><p class="muted" style="font-size:.85rem;margin:4px 0">Armed craft flying alongside make raiders think twice. They burn their own fuel.</p><ul class="plain">${escList.map(c => { const st = SIM.craftStats(c); return `<li><label class="row" style="gap:6px"><input type="checkbox" data-resc="${c.id}"${R.escorts.includes(c.id) ? ' checked' : ''} style="width:20px;height:20px"> ${esc(c.name)} <span class="muted" style="font-size:.82rem">guns ${st.defense}, armour ${st.armor}</span></label></li>`; }).join('')}</ul></details>` : ''}
+      ${guardPick(R, null)}
       ${pl && pl.threat ? threatLine(pl.threat) : ''}
       <label class="row" style="min-height:40px;gap:6px"><input type="checkbox" id="rrep"${R.every ? ' checked' : ''} style="width:22px;height:22px"> Repeat as a standing route every <input type="number" id="revery" min="5" max="120" value="${R.every || 20}" style="width:70px" inputmode="numeric"> days</label>
       ${why ? `<p class="warn" role="alert" style="font-size:.9rem">${whyH(why)}</p>` : ''}
@@ -962,11 +978,12 @@ function openRunSheet(pre) {
       sh.querySelector('#rback').onchange = e => { R.back = e.target.value; re('#rback'); };
       sh.querySelectorAll('[data-rpk]').forEach(i => i.onchange = () => { R.pick[i.dataset.rpk] = Math.max(0, Math.floor(+i.value || 0)); re(`[data-rpk="${i.dataset.rpk}"]`); });
       sh.querySelectorAll('[data-resc]').forEach(i => i.onchange = () => { const id = +i.dataset.resc || i.dataset.resc; R.escorts = i.checked ? R.escorts.concat([id]) : R.escorts.filter(x => x !== id); re(`[data-resc="${i.dataset.resc}"]`); });
+      wireGuardPick(sh, R, re);
       sh.querySelector('#rrep').onchange = e => { R.every = e.target.checked ? (+sh.querySelector('#revery').value || 20) : 0; };
       sh.querySelector('#revery').onchange = e => { if (R.every) R.every = +e.target.value || 20; };
       sh.querySelector('#rgo').onclick = () => {
         const w = SIM.canRun(R); if (w) return toast(w);
-        if (R.every) { const e = SIM.addRoute({ craft: R.craft, colony: R.colony, every: R.every, cargo: R.cargo, sleepers: R.sleepers, back: R.back, pick: R.pick }); if (e) return toast(e); }
+        if (R.every) { const e = SIM.addRoute({ craft: R.craft, colony: R.colony, every: R.every, cargo: R.cargo, sleepers: R.sleepers, back: R.back, pick: R.pick, escorts: R.escorts, hire: R.hire }); if (e) return toast(e); }
         const e = SIM.launchRun(R, R.every ? (S.routes[S.routes.length - 1] || {}).id : null); if (e) return toast(e);
         if (R.every) { const rt = S.routes[S.routes.length - 1]; rt.next = Math.floor(S.t / SIM.DAY) + rt.every; rt.runs = 1; }
         UI.run = null; AUDIO.play('confirm'); closeSheet(); renderAll(); announce('The craft has jumped.');
@@ -1191,6 +1208,43 @@ function leaseFacts(c) {
   const st = c.stats ? `<div style="font-size:.84rem">${Object.entries(c.stats).map(([k, v]) => `${k[0].toUpperCase() + k.slice(1)} <strong>${v}</strong>`).join(' · ')} · ${c.size} people · gear ${'★'.repeat(c.gear)}${c.craft ? ' · own ' + esc(c.craft) : ''} · good at ${esc(c.spec.join(', '))}</div>` : '';
   return `${st}${perks.length ? `<div style="font-size:.84rem"><span class="ok">● Brings:</span> ${esc(perks.join(', '))}</div>` : ''}${risks.length ? `<div style="font-size:.84rem"><span class="warn">▲ Trouble:</span> ${esc(risks.join(', '))}</div>` : ''}`;
 }
+const RELSHAPE = { loyal: '★', friendly: '●', neutral: '○', wary: '▲', hostile: '✖' };
+function relHTML(co) { const v = SIM.coRel(co), w = SIM.coRelWord(v); return `<span class="${v >= 60 ? 'ok' : v >= 40 ? '' : v >= 20 ? 'warn' : 'bad'}" title="Relationship ${Math.round(v)} of 100" data-rel="${w}">${RELSHAPE[w]} ${w[0].toUpperCase() + w.slice(1)}</span>`; }
+function guardPick(R, colId) {   // v0.98: a hired team rides along on a supply run or freight flight
+  if (!D.leases || S.cfg.switches.leases === false || !SIM.hireTeams) return ''; const teams = SIM.hireTeams().filter(l => (l.base || null) === (colId || null)); if (!teams.length) return '';
+  if (R.hire != null && !teams.some(l => l.id === R.hire)) R.hire = null;
+  return `<fieldset style="border:0;padding:0;margin:6px 0" id="guardpick"><legend><strong>Hired team</strong> <span class="muted" style="font-size:.82rem">(guards the flight; busy until it’s back)</span></legend><label class="row" style="min-height:40px;gap:6px"><input type="radio" name="ghire" data-ghire="" ${R.hire == null ? 'checked' : ''} style="width:22px;height:22px"> None</label>${teams.map(l => { const c = SIM.leaseCo(l.co), w = SIM.teamReady(l.id, null, 'guard', colId), t = SIM.leaseTerms(l.co, l.deal, l); return `<label class="row" style="min-height:40px;gap:6px"><input type="radio" name="ghire" data-ghire="${l.id}"${R.hire === l.id ? ' checked' : ''}${w && R.hire !== l.id ? ' disabled' : ''} style="width:22px;height:22px"> ${leaseGlyph(c)} ${esc(c.name)} <span class="muted" style="font-size:.82rem">guard strength ${SIM.teamGuardPower(l.id)} · ${CR(t.guard)} a trip${w ? ' · ' + esc(w) : ''}</span></label>`; }).join('')}</fieldset>`;
+}
+function wireGuardPick(sh, R, re) { sh.querySelectorAll('[data-ghire]').forEach(i => i.onchange = () => { R.hire = i.dataset.ghire ? +i.dataset.ghire : null; tip('panel:guard'); re(`[data-ghire="${i.dataset.ghire}"]`); }); }
+function reqItemHTML(r, X) {   // a tenant request with its answers; X: the engine it belongs to (ship or a station)
+  const yes = r.kind === 'veto' ? 'Allow' : 'Accept', no = r.kind === 'veto' ? 'Veto' : 'Decline', c = X.leaseCo(r.co);
+  return `<li style="display:block;margin:6px 0" data-req="${r.id}">${c ? leaseGlyph(c) : ''} ${esc(r.text)} <span class="muted" style="font-size:.82rem">· day ${r.made + 1}${c ? ' · ' : ''}</span>${c ? relHTML(r.co) : ''}<div class="row" style="gap:6px;margin-top:3px"><button class="btn small primary" data-reqyes="${r.id}">${yes}</button><button class="btn small" data-reqno="${r.id}">${no}</button></div></li>`;
+}
+function wireReqs(m, X, after) { m.querySelectorAll('[data-reqyes],[data-reqno]').forEach(b => b.onclick = () => { const id = +(b.dataset.reqyes || b.dataset.reqno), e = X.answerReq(id, !!b.dataset.reqyes); if (e) return toast(e); AUDIO.play('click'); if (after) after(); else renderAll(); }); }
+function openReneg(id) {
+  const l = SIM.leaseById(id), c = l && SIM.leaseCo(l.co); if (!c) return; const team = l.kind === 'team', cur = team ? (l.pay || 1) : (l.rentMul || 1); let v = Math.round(cur * 100);
+  tip('panel:reneg');
+  const draw = () => { const mul = v / 100, odds = SIM.renegOdds(id, mul), t = SIM.leaseTerms(l.co, l.deal, Object.assign({}, l, team ? { pay: mul } : { rentMul: mul }));
+    openSheet(`<h2>${team ? 'Pay for' : 'Rent for'} ${esc(c.name)}</h2><p>${leaseGlyph(c)} Relationship: ${relHTML(l.co)}</p>
+      <label class="field" style="max-width:260px"><span>${team ? 'Their pay' : 'Their rent'}, as % of the usual</span><input type="number" id="rnv" min="50" max="200" step="5" value="${v}" inputmode="numeric"></label>
+      <p style="font-size:.9rem" role="status">${team ? `Retainer ${CR(t.retainer)} a week · ${CR(t.job)} a mission · ${CR(t.guard)} a guard trip` : `Rent ${CR(t.rent)} a day`}<br><strong>${odds >= 100 ? '● They’ll accept.' : odds >= 60 ? '● Likely: ' + odds + '%' : odds >= 30 ? '◆ Maybe: ' + odds + '%' : '▲ Unlikely: ' + odds + '%'}</strong>${odds < 100 ? ' <span class="muted">A no costs a little relationship.</span>' : ''}</p>
+      <div class="row"><button class="btn primary" id="rngo">Offer it</button><button class="btn" id="rnx">Close</button></div>`, sh => {
+      sh.querySelector('#rnv').onchange = e => { v = Math.max(50, Math.min(200, Math.round(+e.target.value || 100))); draw(); const el = document.querySelector('.sheet #rnv'); if (el) el.focus(); };
+      sh.querySelector('#rnx').onclick = () => closeSheet();
+      sh.querySelector('#rngo').onclick = () => { const e = SIM.renegotiate(id, v / 100); closeSheet(); renderAll(); toast(e || c.name + ' agreed.'); };
+    }); };
+  draw();
+}
+function openSwap(id) {
+  const l = SIM.leaseById(id), c = l && SIM.leaseCo(l.co); if (!c) return; const opts = SIM.leaseBoard().map(SIM.leaseCo).filter(x => x && x.kind === c.kind);
+  tip('panel:swap');
+  openSheet(`<h2>Swap ${esc(c.name)}</h2><p class="muted">Let them go and sign someone from the board into the same place, in one step. ${SIM.coRel(l.co) >= 60 ? 'They’re on good terms with you, so they’ll go quietly.' : 'They won’t be pleased.'}</p>
+    ${opts.length ? `<ul class="plain">${opts.map(o => { const d = SIM.leaseDeals(o.id)[0]; return `<li style="display:block;margin:6px 0">${leaseGlyph(o)} <strong>${esc(o.name)}</strong> <span class="muted" style="font-size:.84rem">${'★'.repeat(o.tier)}</span> ${relHTML(o.id)}<div class="row" style="gap:6px;margin-top:3px">${SIM.leaseDeals(o.id).map(dd => `<button class="btn small" data-swto="${o.id}" data-swdeal="${dd}">Swap in as ${esc(D.leases.deals[dd].label)}</button>`).join('')}</div></li>`; }).join('')}</ul>` : '<p>No one of that kind on the board this week.</p>'}
+    <button class="btn" id="swx">Close</button>`, sh => {
+    sh.querySelector('#swx').onclick = () => closeSheet();
+    sh.querySelectorAll('[data-swto]').forEach(b => b.onclick = () => { const e = SIM.swapLease(id, b.dataset.swto, b.dataset.swdeal); if (e) return toast(e); closeSheet(); renderAll(); toast('Swapped.'); });
+  });
+}
 function leasesHTML() {
   if (!D.leases) return ''; if (S.cfg.switches.leases === false) return `<section class="card" id="leases"><h3 style="margin:0 0 4px">Tenants and charters</h3><p class="muted">Switched off in Settings.</p></section>`;
   const Q = SIM.lease(), board = SIM.leaseBoard(), act = SIM.leaseActive(), L = D.leases, day = Math.floor(S.t / SIM.DAY), next = Math.max(1, L.rules.refreshDays - (day - Q.boardDay)), stars = t => `<span aria-label="tier ${t} of 3">${'★'.repeat(t)}${'☆'.repeat(3 - t)}</span>`;
@@ -1198,10 +1252,12 @@ function leasesHTML() {
   const row = l => { const c = SIM.leaseCo(l.co); if (!c) return ''; const K = L.kinds[c.kind], col = l.col && (S.colonies || []).find(x => x.id === l.col);
     const more = c.kind === 'team' ? `level ${l.lvl} · ${l.members.length} of ${c.size} fit · loyalty <span class="${l.loyal < 30 ? 'bad' : l.loyal < 55 ? 'warn' : 'ok'}">${Math.round(l.loyal)}</span> · ${l.jobs} job${l.jobs === 1 ? '' : 's'}${l.owed ? ' · <span class="bad">owed pay</span>' : ''}${l.away != null ? ' · <strong>out on a job</strong>' : ''}`
       : c.kind === 'claim' ? `at ${esc(col ? col.name : 'a colony')} · deposit ${Math.round(l.left)}% left · ${l.taken} ${esc(c.perks.royalty)} so far · ${CR(l.today || 0)} rent yesterday` : `${CR(l.today || 0)} yesterday${l.deal === 'partner' ? ' (rent and your share)' : ' (rent)'}`;
-    return `<li style="display:block;margin:6px 0">${leaseGlyph(c)} <strong>${esc(c.name)}</strong> <span class="muted" style="font-size:.84rem">${K.icon} ${esc(K.label)} · ${esc(L.deals[l.deal].label)} · ${stars(c.tier)}</span><br><span style="font-size:.86rem">${more}</span> <button class="btn small danger" data-lend="${l.id}"${l.away != null ? ' disabled' : ''}>End lease</button></li>`; };
+    const cols = (S.colonies || []).filter(x => !x.indep && x.buildings.some(b => b.built && b.type === 'contractor_post'));
+    return `<li style="display:block;margin:6px 0">${leaseGlyph(c)} <strong>${esc(c.name)}</strong> <span class="muted" style="font-size:.84rem">${K.icon} ${esc(K.label)} · ${esc(L.deals[l.deal].label)} · ${stars(c.tier)}</span> ${relHTML(l.co)}<br><span style="font-size:.86rem">${more}${c.kind === 'team' && l.base ? ' · based at ' + esc(((S.colonies || []).find(x => x.id === l.base) || {}).name || 'a colony') : ''}${(l.pay || 1) !== 1 || (l.rentMul || 1) !== 1 ? ' · ' + Math.round((c.kind === 'team' ? l.pay : l.rentMul) * 100) + '% of usual ' + (c.kind === 'team' ? 'pay' : 'rent') : ''}</span>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:3px"><button class="btn small" data-lreneg="${l.id}">${c.kind === 'team' ? 'Change pay…' : 'Change rent…'}</button>${c.kind !== 'claim' ? `<button class="btn small" data-lswap="${l.id}"${l.away != null ? ' disabled' : ''}>Swap…</button>` : ''}${c.kind === 'team' && (cols.length || l.base) ? `<label class="field fsel" style="margin:0"><span class="sr-only">Where ${esc(c.name)} are based</span><select data-lbase="${l.id}"${l.away != null ? ' disabled' : ''}><option value="">Based aboard the Gale</option>${cols.map(x => `<option value="${esc(x.id)}"${l.base === x.id ? ' selected' : ''}>Based at ${esc(x.name)}</option>`).join('')}</select></label>` : ''}<button class="btn small danger" data-lend="${l.id}"${l.away != null ? ' disabled' : ''}>End lease</button></div></li>`; };
   const offer = id => { const c = SIM.leaseCo(id); if (!c) return ''; const K = L.kinds[c.kind], deals = SIM.leaseDeals(id), dl = deals.includes(UI.ldeal[id]) ? UI.ldeal[id] : deals[0], t = SIM.leaseTerms(id, dl), spots = SIM.leaseSpots(id), sp = spots.some(x => x.id === UI.lspot[id]) ? UI.lspot[id] : spots[0] && spots[0].id, why = SIM.canLease(id, dl, sp);
     const terms = c.kind === 'team' ? `You pay ${CR(t.fee)} to sign, ${CR(t.retainer)} a week, and ${CR(t.job)} a job.` : `They pay ${CR(t.fee)} to sign and ${CR(t.rent)} a day${t.share ? ' plus ' + Math.round(t.share * 100) + '% of their takings' : ''}.`;
-    return `<li style="display:block;margin:8px 0;padding-top:6px;border-top:1px solid rgba(241,230,208,.08)">${leaseGlyph(c)} <strong>${esc(c.name)}</strong> <span class="muted" style="font-size:.84rem">${K.icon} ${esc(K.label)} · ${stars(c.tier)} · ${esc(leaseWho(c))} · ${esc(L.styles[c.style])}</span>
+    return `<li style="display:block;margin:8px 0;padding-top:6px;border-top:1px solid rgba(241,230,208,.08)">${leaseGlyph(c)} <strong>${esc(c.name)}</strong> <span class="muted" style="font-size:.84rem">${K.icon} ${esc(K.label)} · ${stars(c.tier)} · ${esc(leaseWho(c))} · ${esc(L.styles[c.style])}</span> ${relHTML(id)}
       <div style="font-size:.86rem;font-style:italic">“${esc(c.blurb)}”</div>${leaseFacts(c)}
       ${deals.length > 1 ? `<fieldset style="border:0;padding:0;margin:4px 0"><legend class="sr-only">Deal for ${esc(c.name)}</legend>${deals.map(d => `<label class="row" style="min-height:36px;gap:6px"><input type="radio" name="ld_${id}" data-ldeal="${id}" value="${d}"${d === dl ? ' checked' : ''} style="width:20px;height:20px"> <strong>${esc(L.deals[d].label)}</strong> <span class="muted" style="font-size:.82rem">${esc(L.deals[d].about)}</span></label>`).join('')}</fieldset>` : `<div class="muted" style="font-size:.82rem">${esc(L.deals[dl].label)}: ${esc(L.deals[dl].about)}</div>`}
       ${spots.length > 1 ? `<label style="font-size:.86rem">Where: <select data-lspot="${id}">${spots.map(x => `<option value="${esc(x.id)}"${x.id === sp ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>` : ''}
@@ -1209,6 +1265,7 @@ function leasesHTML() {
       <button class="btn small${why ? '' : ' primary'}" data-lsign="${id}"${why ? ' aria-disabled="true"' : ''}>Sign</button>${why ? ` <span class="muted" style="font-size:.84rem">${whyH(why)}</span>` : ''}</li>`; };
   return `<section class="card" id="leases"><h3 style="margin:0 0 4px">Tenants and charters</h3>
     <div class="kv"><span>Standing</span><span><strong>${Math.floor(Q.standing)}</strong> · ${stars(SIM.leaseTierCap())} companies will sign</span><span>Public visitors</span><span>${SIM.leaseTraffic()} a day${S.rooms.some(r => r.type === 'visitor_terminal' && r.built) ? '' : ' <span class="muted">(needs a Visitor terminal)</span>'}</span>${Q.lastIncome != null ? `<span>Yesterday</span><span>${CR(Q.lastIncome)} from tenants and landing fees</span>` : ''}</div>
+    ${(() => { const rq = SIM.leaseReqs().filter(r => r.place === 'ship'); return rq.length ? `<div id="lreqs" style="border:1px solid #e0a03a;border-radius:8px;padding:6px 8px;margin:6px 0"><strong>Requests (${rq.length})</strong> <span class="muted" style="font-size:.82rem">They wait until you answer.</span><ul class="plain">${rq.map(r => reqItemHTML(r, SIM)).join('')}</ul></div>` : ''; })()}
     ${act.length ? `<ul class="plain">${act.map(row).join('')}</ul>` : '<p class="muted" style="margin:4px 0">No tenants yet.</p>'}
     <details${UI.lopen ? ' open' : ''} id="lboard"><summary>Contract board (${board.length}) · new offers in ${next} day${next === 1 ? '' : 's'}</summary><ul class="plain">${board.map(offer).join('')}</ul></details></section>`;
 }
@@ -1217,6 +1274,11 @@ function wireLeases(m) {
   m.querySelectorAll('[data-ldeal]').forEach(i => i.onchange = () => { UI.ldeal[i.dataset.ldeal] = i.value; renderMain(); focusSel(`[data-ldeal="${i.dataset.ldeal}"][value="${i.value}"]`); });
   m.querySelectorAll('[data-lspot]').forEach(i => i.onchange = () => { UI.lspot[i.dataset.lspot] = +i.value || i.value; renderMain(); });
   m.querySelectorAll('[data-lsign]').forEach(x => x.onclick = () => { const id = x.dataset.lsign, deals = SIM.leaseDeals(id), dl = deals.includes(UI.ldeal[id]) ? UI.ldeal[id] : deals[0], sp = SIM.leaseSpots(id).some(s => s.id === UI.lspot[id]) ? UI.lspot[id] : undefined; const e = SIM.signLease(id, dl, sp); if (e) return toast(e); AUDIO.play('click'); toast((SIM.leaseCo(id) || {}).name + ' signed on.'); renderMain(); });
+  wireReqs(m, SIM); if (m.querySelector('#lreqs')) tip('panel:requests');
+  m.querySelectorAll('[data-lreneg]').forEach(x => x.onclick = () => openReneg(+x.dataset.lreneg));
+  m.querySelectorAll('[data-lswap]').forEach(x => x.onclick = () => openSwap(+x.dataset.lswap));
+  m.querySelectorAll('[data-lbase]').forEach(x => x.onchange = () => { const e = SIM.setTeamBase(+x.dataset.lbase, x.value || null); if (e) toast(e); renderMain(); });
+  if (m.querySelector('[data-rel]')) tip('panel:relationship');
   m.querySelectorAll('[data-lend]').forEach(x => x.onclick = () => { if (x.dataset.sure !== '1') { x.dataset.sure = '1'; x.textContent = 'Tap again to end it (early ends cost standing)'; return; } const e = SIM.endLease(+x.dataset.lend); if (e) return toast(e); renderMain(); });
 }
 function viewEconomy(m) {
@@ -1461,6 +1523,46 @@ function viewManifest(m) {
   wireFinder(m, 'manifest', draw); draw();
 }
 /* ---------- Space: the star map and missions ---------- */
+/* v0.98: stations we keep or command: their tenant requests show on the station's card in Comms and in the inbox */
+function stationEngine(id) { if (atHelm() && STA.id === id && STA.X) return STA.X; const k = STA.keep && STA.keep[id]; return k && k.X ? k.X : null; }
+function saveKept(id) { try { const k = STA.keep && STA.keep[id]; if (k && k.X) storeStation(id, k.X, false); } catch (e) {} }
+function stationReqsHTML(id) { const X = stationEngine(id); if (!X || !X.leaseReqs) return ''; const rq = X.leaseReqs(); if (!rq.length) return '';
+  return `<div data-streqs="${esc(id)}" style="border:1px solid #e0a03a;border-radius:8px;padding:6px 8px;margin-top:6px"><strong>Requests (${rq.length})</strong><ul class="plain">${rq.map(r => reqItemHTML(r, X)).join('')}</ul></div>`; }
+function keptStations() { if (window.SIM !== HOME) return []; return stationList().map(x => ({ x, X: stationEngine(x.id) })).filter(o => o.X); }
+function crewAttention() {
+  const out = [];
+  if ((S.cases || []).length) out.push({ text: '⚖ ' + S.cases.length + ' case' + (S.cases.length > 1 ? 's' : '') + ' waiting for a ruling', go: { tab: 'crew', sub: 'authority' } });
+  if (S.council && S.council.proposal) out.push({ text: '🏛 The council has a proposal for you', go: { tab: 'crew', sub: 'council' } });
+  if (S.council && S.council.ultimatum) out.push({ text: '🏛 The council has an ultimatum', go: { tab: 'crew', sub: 'council' } });
+  if (SIM.leaseReqs) for (const r of SIM.leaseReqs().filter(r => r.place === 'ship')) out.push({ text: (r.kind === 'join' ? '🧑‍🚀 ' : r.kind === 'raise' ? '💰 ' : '🏪 ') + esc(r.text), go: { tab: 'crew', sub: 'economy', focus: '#lreqs' } });
+  return out;
+}
+function needsYou() {   // the master list: every action item in the game, each linking to where it's handled
+  const out = spaceAttention().map(a => ({ text: a.text, go: Object.assign({ tab: 'missions', sub: a.seg, colony: a.colony }, a.focus ? { focus: a.focus } : {}) }));
+  return out.concat(crewAttention());
+}
+function updatesAll() {   // non-action happenings, ours and our stations'
+  const out = (S.news || []).map(n => Object.assign({ src: S.station ? (S.station.name || 'Station') : 'Ship', X: SIM }, n));
+  for (const { x, X } of keptStations()) for (const n of X.S.news || []) out.push(Object.assign({ src: x.name, X, st: x.id }, n));
+  return out.filter(n => !n.gone).sort((a, b) => b.t - a.t).slice(0, 80);
+}
+function updatesUnread() { return updatesAll().filter(n => !n.read).length; }
+function openInbox(tab) {
+  UI.inboxTab = tab || UI.inboxTab || 'needs'; tip('panel:inbox');
+  const draw = () => { const N = needsYou(), U = updatesAll(), seg = UI.inboxTab, unread = updatesUnread(), day = t => 'Day ' + (Math.floor(t / SIM.DAY) + 1);
+    openSheet(`<h2>Inbox</h2><div class="pal" role="tablist" aria-label="Inbox" style="margin-bottom:8px"><button role="tab" aria-selected="${seg === 'needs'}" aria-pressed="${seg === 'needs'}" data-ibseg="needs">Needs you${N.length ? ' <span class="badge">' + N.length + '</span>' : ''}</button><button role="tab" aria-selected="${seg === 'updates'}" aria-pressed="${seg === 'updates'}" data-ibseg="updates">Updates${unread ? ' <span class="badge" aria-label="' + unread + ' new">' + unread + '</span>' : ''}</button></div>
+      ${seg === 'needs' ? (N.length ? `<ul class="plain" id="ibneeds">${N.map((a, i) => `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0"><span>${a.text}</span><button class="btn small" data-ibgo="${i}">Go</button></li>`).join('')}</ul>` : '<p class="muted">Nothing needs you right now.</p>')
+        : (U.length ? `<ul class="plain" id="ibupdates">${U.map((n, i) => `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0"><span>${!n.read ? '<span aria-label="new">● </span>' : ''}${esc(n.text)} <span class="muted" style="font-size:.82rem">· ${esc(n.src)} · ${day(n.t)}</span></span><span class="row" style="gap:4px">${n.go && !n.st ? `<button class="btn small" data-ibugo="${i}">Go</button>` : ''}<button class="btn small" data-ibx="${i}" aria-label="Dismiss">✕</button></span></li>`).join('')}</ul>` : '<p class="muted">No updates yet.</p>')}
+      <p class="muted" style="font-size:.82rem;margin-top:8px">Needs you lists everything waiting on you anywhere: handle it here or where it lives, and it clears from both. Updates are things worth knowing that don’t need an answer.</p>`, sh => {
+      sh.querySelectorAll('[data-ibseg]').forEach(b => b.onclick = () => { UI.inboxTab = b.dataset.ibseg; if (UI.inboxTab === 'updates') tip('panel:updates'); draw(); });
+      sh.querySelectorAll('[data-ibgo]').forEach(b => b.onclick = () => { const a = N[+b.dataset.ibgo]; closeSheet(true); goTo(a.go); });
+      sh.querySelectorAll('[data-ibugo]').forEach(b => b.onclick = () => { const n = U[+b.dataset.ibugo]; closeSheet(true); goTo(n.go); });
+      sh.querySelectorAll('[data-ibx]').forEach(b => b.onclick = () => { const n = U[+b.dataset.ibx]; const src = (n.X.S.news || []).find(q => q.id === n.id); if (src) src.gone = 1; if (n.st) saveKept(n.st); draw(); });
+    });
+    if (seg === 'updates') for (const n of U) { const src = (n.X.S.news || []).find(q => q.id === n.id); if (src && !src.read) { src.read = 1; if (n.st) saveKept(n.st); } }
+    renderTop(); };
+  draw();
+}
 /* everything under Space that is waiting on the captain (v0.58.1): the tab badge shows while any is left, and clears when they're handled */
 function spaceAttention() {
   const out = [];
@@ -1472,6 +1574,11 @@ function spaceAttention() {
     if (c.proposal) out.push({ seg: 'colonies', colony: c.id, text: '🏘 ' + esc(c.name) + '’s governor proposes a ' + esc((D.colonies.buildings.find(b => b.id === c.proposal.type) || {}).label || 'building').toLowerCase() }); }
   if (FLON() && S.fh && S.fh.joined) for (const x of S.fh.inbox || []) out.push({ seg: 'comms', text: (x.kind === 'crew' ? '🧑‍🚀 Crew from the ' : '🎁 A gift from the ') + esc(x.fromName) + (x.kind === 'crew' ? ' want to come aboard' : '') });
   for (const g of S.captives || []) { const c = (S.colonies || []).find(q => q.id === g.colony); out.push({ seg: 'colonies', colony: g.colony, text: '⛓ ' + g.people.length + ' from ' + esc(c ? c.name : 'a colony') + ' held by raiders' }); }
+  if (SIM.leaseReqs) for (const r of SIM.leaseReqs().filter(r => /^col:/.test(r.place))) out.push({ seg: 'colonies', colony: r.place.slice(4), focus: '#colreqs', text: '⛏ ' + esc(r.text) });
+  const cn = id => ((S.fleet || []).find(q => q.id === id) || {}).name || 'a craft';
+  for (const rt of S.routes || []) if (rt.hold) out.push({ seg: 'missions', focus: `[data-rthold="${rt.id}"]`, text: '🚀 The ' + esc(cn(rt.craft)) + '’s supply route is waiting: ' + esc(rt.hold.what.join('; ')) });
+  for (const rt of S.froutes || []) if (rt.hold) out.push({ seg: 'colonies', colony: rt.from, focus: `[data-rthold="${rt.id}"]`, text: '📦 The ' + esc(cn(rt.craft)) + '’s freight schedule is waiting: ' + esc(rt.hold.what.join('; ')) });
+  if (window.SIM === HOME) for (const { x, X } of keptStations()) for (const r of X.leaseReqs ? X.leaseReqs() : []) out.push({ seg: 'comms', focus: `[data-streqs="${x.id}"]`, text: '🛰 ' + esc(x.name) + ': ' + esc(r.text) });
   return out;
 }
 function viewSpace(m) {
@@ -1486,7 +1593,7 @@ function viewSpace(m) {
     m.innerHTML = '<div id="spacebody"></div>';
   } else m.innerHTML = `<div class="pal" role="tablist" aria-label="Space" style="margin-bottom:8px">${segs.map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-msub="${k}">${l}${segHas(k) ? ' <span class="badge" aria-label="needs you">!</span>' : ''}</button>`).join('')}</div>
    ${att.length ? `<section class="card" style="border-color:#e0a03a;padding:8px;margin-bottom:8px"><h3 style="margin:0 0 4px;font-size:1rem">Needs you (${att.length})</h3><ul class="plain">${att.map((a, i) => `<li><span>${a.text}</span><button class="btn small" data-attn="${i}">Go</button></li>`).join('')}</ul></section>` : ''}<div id="spacebody"></div>`;
-  app.querySelectorAll('[data-attn]').forEach(b => b.onclick = () => { const a = att[+b.dataset.attn]; UI.spaceSeg = a.seg; if (a.colony) UI.colony = a.colony; AUDIO.play('click'); renderMain(); focusSel(`[data-msub="${a.seg}"]`); });
+  app.querySelectorAll('[data-attn]').forEach(b => b.onclick = () => { const a = att[+b.dataset.attn]; AUDIO.play('click'); goTo({ tab: 'missions', sub: a.seg, colony: a.colony, focus: a.focus || `[data-msub="${a.seg}"]` }); });
   app.querySelectorAll('[data-msub]').forEach(b => b.onclick = () => { UI.spaceSeg = b.dataset.msub; AUDIO.play('click'); renderMain(); focusSel(`[data-msub="${UI.spaceSeg}"]`); });
   const body = $('#spacebody');
   if (seg === 'missions') viewMissions(body); else if (seg === 'codex') viewCodex(body); else if (seg === 'peoples') viewPeoples(body); else if (seg === 'colonies') viewColonies(body); else if (seg === 'comms' && FLON()) viewComms(body); else viewMap(body);
@@ -1855,6 +1962,10 @@ function wireColAnimals(m, c) {
   m.querySelectorAll('[data-hup]').forEach(b => b.onclick = () => { const e = SIM.herdUp(c.id, +b.dataset.hup, 1); if (e) return toast(e); AUDIO.play('click'); renderAll(); });
 }
 /* v0.91: colony freight. Craft based at a colony (sent there, or built in its spaceport) carry its goods anywhere we say. */
+function colLeaseHTML(c) {   // v0.98: requests from the mining company with a claim here
+  if (!D.leases || !SIM.leaseReqs) return ''; const rq = SIM.leaseReqs().filter(r => r.place === 'col:' + c.id); if (!rq.length) return '';
+  return `<section class="card" id="colreqs" style="border-color:#e0a03a"><h3 style="margin:0 0 4px">Requests (${rq.length})</h3><ul class="plain">${rq.map(r => reqItemHTML(r, SIM)).join('')}</ul></section>`;
+}
 function colFreightHTML(c) {
   if (!D.freight || c.indep) return '';
   const F = D.freight, day = Math.floor(S.t / SIM.DAY), mine = S.fleet.filter(q => q.base === c.id), port = c.buildings.some(b => b.built && b.type === F.colonyCraft.building);
@@ -1864,7 +1975,7 @@ function colFreightHTML(c) {
     <p class="muted" style="font-size:.85rem;margin:0 0 6px">Craft based here carry the colony’s goods to the Gale, our other colonies, or a station. The colony always keeps a month’s food and water back.</p>
     ${mine.length ? `<ul class="plain">${mine.map(q => `<li style="display:block;margin:3px 0"><strong>${esc(q.name)}</strong> <span class="muted" style="font-size:.85rem">${esc(st(q))}</span>
       ${q.built && q.status === 'based' && S.t >= (q.baseAt || 0) ? `<div class="row" style="gap:6px;margin-top:3px"><button class="btn small primary" data-cfsend="${q.id}">Send freight…</button><button class="btn small" data-cfhome="${q.id}">Call home</button></div>` : ''}</li>`).join('')}</ul>` : '<p class="muted" style="font-size:.88rem;margin:2px 0">No craft based here yet.</p>'}
-    ${sch.length ? `<h4 style="margin:8px 0 2px">Schedules</h4><ul class="plain">${sch.map(r => `<li style="display:block">${esc((S.fleet.find(q => q.id === r.craft) || {}).name || 'a craft')} → ${esc(SIM.destName(r.to))}: spare ${esc(Object.keys(r.cargo).join(', '))} every ${r.every} days <span class="muted" style="font-size:.85rem">· next day ${Math.max(day, r.next) + 1}${r.why ? ' · held: ' + esc(r.why) : ''}</span> <button class="btn small" data-cfstop="${r.id}">Stop</button></li>`).join('')}</ul>` : ''}
+    ${sch.length ? `<h4 style="margin:8px 0 2px">Schedules</h4><ul class="plain">${sch.map(r => `<li style="display:block">${esc((S.fleet.find(q => q.id === r.craft) || {}).name || 'a craft')} → ${esc(SIM.destName(r.to))}: spare ${esc(Object.keys(r.cargo).join(', '))} every ${r.every} days <span class="muted" style="font-size:.85rem">· next day ${Math.max(day, r.next) + 1}${r.why ? ' · held: ' + esc(r.why) : ''}</span>${holdHTML(r)} <button class="btn small" data-cfstop="${r.id}">Stop</button></li>`).join('')}</ul>` : ''}
     ${aboard.length ? `<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><label class="field fsel"><span>Base a craft here</span><select id="cfcraft">${aboard.map(q => `<option value="${q.id}">${esc(q.name)}</option>`).join('')}</select></label><button class="btn small" id="cfbase">Send it to be based here</button></div>` : ''}
     ${SIM.friendColonies().length ? `<div class="row" style="gap:6px;margin-top:6px"><button class="btn small" id="cftrade">⚖ Trade with a friend’s colony…</button></div>` : ''}
     ${port ? `<div class="row" style="gap:6px;margin-top:6px"><button class="btn small" id="cfbuild"${why ? ' aria-disabled="true"' : ''}>⛭ Build a long-range hauler here</button></div>${why ? `<p class="muted" style="font-size:.85rem;margin:2px 0">${esc(why)}</p>` : ''}` : `<p class="muted" style="font-size:.85rem;margin:6px 0 0">Build a spaceport here (needs the landing hub) and the colony can build haulers of its own.</p>`}
@@ -1920,24 +2031,26 @@ function openFreightSheet(colId, craftId) {
   const c = (S.colonies || []).find(q => q.id === colId); if (!c) return; const dests = freightDests(colId);
   const R = UI.frt = Object.assign({ from: colId, craft: craftId, dest: 'gale', cargo: {}, every: 0 }, UI.frt && UI.frt.keep && UI.frt.from === colId ? UI.frt : {}, { keep: false, craft: craftId });
   const draw = focus => {
-    const d = dests.find(x => x.v === R.dest) || dests[0], o = { from: colId, craft: R.craft, to: d.to, cargo: R.cargo }, pl = SIM.freightPlan(o), why = SIM.canFreight(o);
+    const d = dests.find(x => x.v === R.dest) || dests[0], o = { from: colId, craft: R.craft, to: d.to, cargo: R.cargo, hire: R.hire != null ? R.hire : undefined }, pl = SIM.freightPlan(o), why = SIM.canFreight(o);
     openSheet(`<h2>📦 Freight from ${esc(c.name)}</h2>
       <label class="field fsel"><span>To</span><select id="frdest">${dests.map(x => `<option value="${esc(x.v)}"${x.v === R.dest ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>
       ${pl ? `<p style="font-size:.9rem;margin:6px 0" role="status">${pl.out.ly} light-years${pl.out.relay ? ' (relay hop)' : ''}: there in <strong>${pl.out.days} days</strong>, back in about ${pl.back.days} more. Fuel ${pl.fuel} (the colony’s first, then ours). Cargo ${pl.load} of ${pl.cap}.</p>${threatLine(pl.threat)}` : ''}
       <fieldset style="border:0;padding:0;margin:6px 0"><legend><strong>Send</strong> <span class="muted" style="font-size:.82rem">(spare after a month’s supply)</span></legend><div class="row" style="flex-wrap:wrap;gap:6px">${RUNRES.map(k => `<label class="field" style="width:96px"><span>${esc(k)} <span class="muted">(${SIM.colSpare(c, k)})</span></span><input type="number" min="0" step="10" data-fq="${k}" value="${R.cargo[k] || 0}" inputmode="numeric"></label>`).join('')}</div></fieldset>
+      ${guardPick(R, colId)}
       <label class="row" style="min-height:40px;gap:6px"><input type="checkbox" id="frrep"${R.every ? ' checked' : ''} style="width:22px;height:22px"> Repeat every <input type="number" id="frevery" min="3" max="120" value="${R.every || 15}" style="width:70px" inputmode="numeric"> days (sends whatever is spare, up to these amounts)</label>
       ${why ? `<p class="warn" role="alert" style="font-size:.9rem">${whyH(why)}</p>` : ''}
       <div class="row"><button class="btn primary" id="frgo"${why ? ' aria-disabled="true"' : ''}>📦 Send</button><button class="btn" id="frx">Close</button></div>`, sh => {
       const re = sel => { if (!sh.isConnected || R.busy) return; R.busy = true; R.keep = true; try { draw(sel); } finally { R.busy = false; } };
       sh.querySelector('#frdest').onchange = e => { R.dest = e.target.value; re('#frdest'); };
       sh.querySelectorAll('[data-fq]').forEach(i => i.onchange = () => { R.cargo[i.dataset.fq] = Math.max(0, Math.floor(+i.value || 0)); re(`[data-fq="${i.dataset.fq}"]`); });
+      wireGuardPick(sh, R, re);
       sh.querySelector('#frrep').onchange = e => { R.every = e.target.checked ? (+sh.querySelector('#frevery').value || 15) : 0; };
       sh.querySelector('#frevery').onchange = e => { if (R.every) R.every = +e.target.value || 15; };
       sh.querySelector('#frx').onclick = () => { UI.frt = null; closeSheet(); };
       sh.querySelector('#frgo').onclick = () => {
         const w = SIM.canFreight(o); if (w) return toast(w);
         const e = SIM.sendFreight(o); if (e) return toast(e);
-        if (R.every) { const e2 = SIM.addFreightRoute({ from: colId, craft: R.craft, to: d.to, every: R.every, cargo: R.cargo }); if (e2) toast(e2); else { const rt = S.froutes[S.froutes.length - 1]; rt.next = Math.floor(S.t / SIM.DAY) + rt.every; rt.runs = 1; } }
+        if (R.every) { const e2 = SIM.addFreightRoute({ from: colId, craft: R.craft, to: d.to, every: R.every, cargo: R.cargo, hire: R.hire }); if (e2) toast(e2); else { const rt = S.froutes[S.froutes.length - 1]; rt.next = Math.floor(S.t / SIM.DAY) + rt.every; rt.runs = 1; } }
         UI.frt = null; AUDIO.play('confirm'); closeSheet(); renderAll(); announce('The freight is on its way.');
       };
     });
@@ -1981,7 +2094,7 @@ function viewColony(m, c) {
    <section class="card"><h3 style="margin:0 0 4px">People</h3><p class="muted" style="font-size:.82rem;margin:0 0 6px">Jobs fill themselves as buildings finish; pick one by hand and it stays put. Places: ${Object.entries(slots).map(([j, n]) => n + ' ' + D.colonies.jobs.find(x => x.id === j).label.toLowerCase()).join(', ') || 'none yet'}; builders are always welcome.</p>
     ${ps.map(p => `<div class="row" style="gap:6px;align-items:center;margin:3px 0;flex-wrap:wrap"><button class="linkish" data-person="${p.id}" style="flex:1;min-width:140px;text-align:left">${esc(nameFor(p))}</button><span class="muted" style="font-size:.82rem">${p.state === 'colony_reviving' ? 'waking up' : (p.groggyUntil > S.t ? 'groggy from cryo · ' : '') + 'health ' + Math.round(p.health) + ' · morale ' + Math.round(p.morale)}</span>${p.state === 'colony' ? `<select data-cjob="${p.id}" aria-label="Job for ${esc(nameFor(p))}">${D.colonies.jobs.map(j => `<option value="${j.id}"${p.cjob === j.id ? ' selected' : ''}>${j.icon} ${esc(j.label)}</option>`).join('')}</select>${here ? `<button class="btn small" data-cup="${p.id}">Up to the Gale</button>` : ''}` : ''}</div>`).join('')}</section>
    ${colAnimalsHTML(c, here)}
-   ${colFreightHTML(c)}
+   ${colLeaseHTML(c)}${colFreightHTML(c)}
    ${colBizHTML(c)}
    ${here ? `<section class="card"><h3 style="margin:0 0 4px">The Gale is overhead</h3><div class="row" style="gap:6px;flex-wrap:wrap"><select id="ctk">${CRES.map(k => `<option value="${k}">${k}</option>`).join('')}</select><input type="number" id="ctn" min="1" value="20" style="width:80px" aria-label="Amount"><button class="btn small" id="cdown">Send down</button><button class="btn small" id="cup">Bring up</button></div>
      ${SIM.working().filter(p => !p.isCaptain).length ? `<div class="row" style="gap:6px;margin-top:6px"><select id="cmv">${SIM.working().filter(p => !p.isCaptain).map(p => `<option value="${p.id}">${esc(nameFor(p))}</option>`).join('')}</select><button class="btn small" id="cmvgo">Send down to live here</button></div>` : ''}</section>` : '<p class="muted" style="font-size:.85rem">When the Gale is in this system you can send supplies and people down, or bring them up.</p>'}
@@ -1991,7 +2104,7 @@ function viewColony(m, c) {
   wireGov(m, c, re);
   wireColony3(m, c, re);
   wireColAnimals(m, c);
-  wireColFreight(m, c);
+  wireColFreight(m, c); wireReqs(m, SIM);
   wireColBiz(m, c);
   wireColonyBuilder(m, c);
   $('#colback').onclick = () => { UI.colony = null; re(); };
@@ -2923,7 +3036,11 @@ function openPerson(id) {
 
 /* ---------- loop ---------- */
 function act(err) { if (err) toast(err); renderAll(); }
-function renderAll(keepMain) { if (!$('#top')) return; updateTop(); renderCam(); if (!keepMain) renderMain(); }
+function tabBadges() {   // v0.98: the "!" on Space and Crew follow the action items live (not only when the tab bar is redrawn)
+  const set = (k, on, label) => { const b = document.querySelector(`nav.tabs [data-tab="${k}"]`); if (!b) return; let x = b.querySelector('.badge.act'); if (on && !x) { b.insertAdjacentHTML('beforeend', ` <span class="badge act" aria-label="${label}">!</span>`); } else if (!on && x) x.remove(); };
+  try { set('missions', spaceAttention().length > 0, 'decision waiting'); set('crew', crewAttention().length > 0, 'something waiting'); const N = needsYou(); if (UI.needsN != null && N.length > UI.needsN && window.SIM === HOME) toast('✉ New in your inbox: ' + N[N.length - 1].text.replace(/<[^>]+>/g, '')); UI.needsN = N.length; const ib = document.getElementById('ibbtn'); if (ib) { const n = N.length; let c = ib.querySelector('.ibn'); if (n && !c) { ib.insertAdjacentHTML('beforeend', '<span class="ibn"></span>'); c = ib.querySelector('.ibn'); } if (c) { if (n) c.textContent = n; else c.remove(); } ib.setAttribute('aria-label', 'Inbox' + (n ? ', ' + n + ' waiting on you' : '')); } } catch (e) {}
+}
+function renderAll(keepMain) { if (!$('#top')) return; updateTop(); renderCam(); if (!keepMain) renderMain(); tabBadges(); }
 /* ---------- hazards (v0.36): a warning bar on every screen, the bridge decision, standing orders ---------- */
 function hazLeft(h) { const m = Math.max(0, h.at - S.t); return m >= 60 ? 'about ' + Math.round(m / 60) + ' h' : Math.max(1, Math.round(m)) + ' min'; }
 function setPaused(v) { UI.paused = v; document.querySelectorAll('[data-speed]').forEach(x => { const xv = +x.dataset.speed; x.setAttribute('aria-pressed', String(xv === 0 ? UI.paused : !UI.paused && UI.speed === xv)); }); }
@@ -3836,7 +3953,7 @@ function stationsCard(only) {
   const where = id => { if (id === '') return 'on the move'; const q = (H.map.systems || []).find(s => s.id === id); return q ? q.name + (q.br ? ' (the ' + (q.brName || 'friend') + '’s galaxy)' : '') : 'somewhere far away'; };
   return `<section class="card" style="border-color:#c98a2e"><${only ? 'h2' : 'h3'} style="margin:0 0 4px">🛰 ${only && L[0] ? esc(L[0].name) : 'Space stations'}</${only ? 'h2' : 'h3'}>${warn}${lostH}
     ${L.length ? `<ul class="plain">${L.map(x => `<li style="display:block;padding:6px 0;border-bottom:1px solid #ffffff14"><strong>${esc(x.name)}</strong> <span class="muted" style="font-size:.85rem">· ${x.moving ? 'on the move to ' + esc(where(x.dest)) : 'at ' + esc(where(x.sys))}${x.local ? ' · ours alone' : ''} · ${atHelm() && STA.id === x.id ? 'you have the helm' : x.helm ? (x.helm === (H.fh && H.fh.id) || x.helm === 'me' ? 'you have the helm' : 'the ' + esc(shipName(x.helm)) + ' has the helm') : x.keeper ? 'running' : 'waiting for someone to come aboard'}</span>
-      <div class="muted" style="font-size:.85rem;margin-top:2px" data-ststat="${esc(x.id)}" aria-live="polite">${esc(statText((UI.stStat || {})[x.id]))}</div>${stationStatus(x) && ''}
+      <div class="muted" style="font-size:.85rem;margin-top:2px" data-ststat="${esc(x.id)}" aria-live="polite">${esc(statText((UI.stStat || {})[x.id]))}</div>${stationStatus(x) && ''}${stationReqsHTML(x.id)}
       <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${atHelm() && STA.id === x.id ? `<button class="btn small primary" data-stleave>⬅ Back to my ship</button>` : `<button class="btn small primary" data-sthelm="${esc(x.id)}"${x.helm && x.helm !== (H.fh && H.fh.id) && x.helm !== 'me' ? ' aria-disabled="true"' : ''}>🛰 Take the helm <span style="font-weight:400;font-size:.8rem">(from anywhere)</span></button>`}<button class="btn small" data-stview="${esc(x.id)}">👁 View</button><button class="btn small" data-stgive="${esc(x.id)}">🎁 Donate…</button><button class="btn small" data-stbank="${esc(x.id)}">🏦 Bank</button><button class="btn small" data-sthall="${esc(x.id)}">⚖ Trading hall</button><button class="btn small" data-stcouncil="${esc(x.id)}">🏛 Council</button>${(HOME.S.colonies || []).some(c => !c.indep) && (!atHelm() || STA.id === x.id) ? `<button class="btn small" data-stdrop="${esc(x.id)}">📦 Supply my colonies</button>` : ''}${!atHelm() && !(H.fh && H.fh.dock) && ((here && x.sys === here) || x.moving) ? `<button class="btn small primary" data-stdock="${esc(x.id)}">🔗 Dock${x.moving ? ' and ride along' : ''}</button>` : ''}${!atHelm() && !(H.fh && H.fh.dock && H.fh.dock.fid === x.id) && (x.moving ? !(H.map.trip && H.map.trip.to === x.dest) : x.sys !== here) && (x.moving ? x.dest : x.sys) ? `<button class="btn small" data-stfly="${esc(x.id)}">🧭 Fly to the station</button>` : ''}${H.fh && H.fh.dock && H.fh.dock.fid === x.id ? '<span class="ok" style="font-size:.85rem">🔗 docked</span>' : ''}</div></li>`).join('')}</ul>` : '<p class="muted" style="margin:0 0 6px">No stations yet.</p>'}
     ${atHelm() || only ? '' : `<details style="margin-top:6px"><summary>Found a station here${here ? ' at ' + esc(where(here)) : ''}</summary>
       <p style="font-size:.88rem">A round station, ${K.decks.length} decks, ${K.size} squares across, with ${K.ports} docking ports. It costs ${esc(Object.entries(K.cost).map(([a, b]) => b + ' ' + a).join(' and '))} from our stores, and opens with ${Object.values(K.package)[0]} of each basic supply in its own stores. ${fleetLive() ? 'The whole fleet can use it.' : 'It’s yours alone (join a fleet to share stations).'}</p>
@@ -3853,6 +3970,7 @@ function wireStations(m) {
   m.querySelectorAll('[data-stcouncil]').forEach(b => b.onclick = () => { const st = stationList().find(x => x.id === b.dataset.stcouncil); if (st) openCouncil(st); });
   m.querySelectorAll('[data-sthall]').forEach(b => b.onclick = () => { const st = stationList().find(x => x.id === b.dataset.sthall); if (st) openHall(st); });
   m.querySelectorAll('[data-stbank]').forEach(b => b.onclick = () => { const st = stationList().find(x => x.id === b.dataset.stbank); if (st) openBank(st); });
+  m.querySelectorAll('[data-streqs]').forEach(box => { const X = stationEngine(box.dataset.streqs); if (X) wireReqs(box, X, () => { saveKept(box.dataset.streqs); renderAll(); }); });
   m.querySelectorAll('[data-stdrop]').forEach(b => b.onclick = () => { const st = stationList().find(x => x.id === b.dataset.stdrop); if (st) openDrop(st); });
   m.querySelectorAll('[data-stfly]').forEach(b => b.onclick = () => { const st = stationList().find(x => x.id === b.dataset.stfly); if (!st) return; const to = st.moving ? st.dest : st.sys; if (atHelm()) return toast('Go back to your own ship first.');
     const e = HOME.travel(to); if (e) { AUDIO.play('error'); return toast(e); } AUDIO.play('mission_launch'); toast('🧭 Course set for ' + st.name + (st.moving ? ': meeting it where it’s headed.' : '.')); renderAll(); });

@@ -371,6 +371,22 @@
       "power": -3,
       "about": "Builds jump-capable haulers for the colony and services craft based here. Needs the landing hub.",
       "_v": "v0.91"
+    },
+    {
+      "id": "contractor_post",
+      "label": "Contractor post",
+      "icon": "⛨",
+      "w": 2,
+      "h": 2,
+      "color": "#6a6a4a",
+      "cost": {
+        "metals": 50,
+        "parts": 15
+      },
+      "jobs": {},
+      "power": -1,
+      "about": "Bunks and lockers where a hired team can be based to guard freight flights that leave this colony.",
+      "_v": "v0.98"
     }
   ],
   "templates": [

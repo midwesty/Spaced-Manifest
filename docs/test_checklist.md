@@ -491,4 +491,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Found a colony and sign a mining company: royalties go into the colony's stores; the deposit runs down.
 - [ ] At a station you run, signing a lease goes to a council vote.
 - [ ] Settings: Tenants and charters off sends tenants, teams and visitors home.
+- [ ] (v0.98) Crew → Credits → Tenants: every company shows a relationship (shape and word). Change pay… / Change rent… show the odds before you offer. Swap… lets you replace a company from the board in one step.
+- [ ] Sign a shop as Partner and play on: every few days it asks before something risky. Allow or Veto from the Requests box. It waits until you answer.
+- [ ] The ✉ button at the top shows a count when something needs you. Open it: Needs you lists it with Go; Go takes you there with it highlighted. Answer it there: it's gone from the inbox and the tab "!" too. Updates shows happenings you can dismiss.
+- [ ] Sign a team, then plan a supply run: the Hired team choice changes the raider risk. While they're out, the mission planner says they're busy.
+- [ ] Build a Contractor post at a colony and base a team there: they show up on that colony's freight sheet.
+- [ ] Make a standing route with an escort or team, then send that escort or team elsewhere: on the due day the route waits; two days later it asks in the inbox and on the route: Send without it / Keep waiting.
+- [ ] A tenant worker who becomes close to one of your crew, and dislikes their job, may ask to join. Accept: they're crew now.
 

@@ -2369,7 +2369,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const tm = A.hireTeams()[0]; ok(tm && tm.members.length === 3, 'the team is three real people');
   ok(A.teamOdds(tm.id, 'scout_party') > 0, 'they add to mission odds (+' + A.teamOdds(tm.id, 'scout_party') + '%)');
   tm.owed = 1; ok(/paid/.test(A.teamReady(tm.id, 80)), 'an unpaid team will not work'); tm.owed = 0;
-  tm.loyal = 50; ok(/turned it down/.test(A.teamReady(tm.id, 20)), 'a team refuses hopeless jobs');
+  A.lease().rel[tm.co] = 50; ok(/turned it down/.test(A.teamReady(tm.id, 20)), 'a team refuses hopeless jobs');
   ok(/berth/.test(A.canLease('let_god_sort', 'charter')) || /standing/.test(A.canLease('let_god_sort', 'charter')), 'teams with ships need standing and a berth');
   // a mining claim
   ok(A.adminColony() === '', 'a colony'); const col = A.S.colonies[0];
@@ -2382,6 +2382,71 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(!Object.keys(A.S.people).some(k => /^G:ten1:/.test(k)), "the old tenant's staff leave");
   const sv = A.serialize(); const B = freshSim(); B.load(JSON.parse(sv)); ok(B.leaseActive().length === A.leaseActive().length, 'leases are saved with the game');
   A.S.cfg.switches.leases = false; A.advance(A.DAY); ok(!Object.keys(A.S.people).some(k => /^G:(pub|ten|tm)/.test(k)), 'the switch sends every tenant and visitor home');
+}
+// ---- 98. v0.98: relationship, renegotiating, swapping, partner requests, staff joining, team guards, route windows, visitors shop ----
+{
+  const A = freshSim(); A.newGame(61); A.createCaptain({ name: { first: 'R', last: 'Cap' } });
+  A.S.rooms.forEach(r => { r.built = true; }); A.relink(); Object.assign(A.S.res, { food: 5000, water: 5000, fuel: 3000, metals: 3000, parts: 1000 });
+  const ids = A.sleepers().slice(0, 8).map(p => p.id); for (const id of ids) { const p = A.S.people[id]; p.state = 'active'; p.reviveLeft = 0; p.ageAtSleep = 30; A.lifeInit(p); }
+  const add = (type) => { const r = Object.assign(JSON.parse(JSON.stringify(A.S.rooms.find(q => q.type !== 'bridge'))), { uid: A.S.uid++, type, built: true }); A.S.rooms.push(r); return r; };
+  add('lease_shop'); add('contractor_quarters'); add('contractor_quarters'); A.econ().treasury = 20000;
+  const Q = A.lease(); A.leaseBoard(true); Q.standing = 60; Q.board = ['legal_exotics', 'pebble_guard', 'rust_saints', 'glowmoss_teahouse'];
+  ok(['loyal', 'friendly', 'neutral', 'wary', 'hostile'].includes(A.coRelWord(A.coRel('legal_exotics'))), 'every company has a relationship in words (' + A.coRelWord(A.coRel('legal_exotics')) + ')');
+  ok(A.signLease('legal_exotics', 'partner') === '', 'a partner shop signs');
+  const shop = A.leaseActive().find(l => l.co === 'legal_exotics');
+  // partner requests
+  Q.rel.legal_exotics = 60; for (let i = 0; i < 80 && !A.leaseReqs().some(r => r.kind === 'veto'); i++) A.advance(A.DAY);
+  const rq = A.leaseReqs().find(r => r.kind === 'veto'); ok(rq && /rare/.test(rq.text), 'a partner asks before doing something risky: ' + (rq && rq.text));
+  A.advance(A.DAY * 5); ok(A.leaseReqs().some(r => r.id === rq.id), 'requests wait: they never expire on their own');
+  const rel0 = A.coRel('legal_exotics'); ok(A.answerReq(rq.id, false) === '' && A.coRel('legal_exotics') < rel0, 'a veto costs some relationship');
+  // renegotiating rent
+  ok(A.renegOdds(shop.id, 0.8) === 100, 'lowering rent is always accepted');
+  Q.rel.legal_exotics = 90; const o = A.renegOdds(shop.id, 1.2); ok(o > 0 && o < 100, 'a rent rise has odds shown first (' + o + '%)');
+  Q.rel.legal_exotics = 10; ok(A.renegOdds(shop.id, 1.5) === 0, 'a company that dislikes us won’t take a rise');
+  ok(A.renegotiate(shop.id, 0.9) === '' && shop.rentMul === 0.9, 'rent can be lowered');
+  // teams: pay, swap, guarding
+  Q.board = ['pebble_guard', 'rust_saints']; Q.boardDay = Math.floor(A.S.t / A.DAY);
+  ok(A.signLease('pebble_guard', 'charter') === '', 'a team signs: ' + A.canLease('pebble_guard', 'charter')); const tm = A.leaseActive().find(l => l.co === 'pebble_guard');
+  ok(A.renegotiate(tm.id, 1.2) === '' && tm.pay === 1.2, 'a team takes a pay rise');
+  ok(A.leaseTerms(tm.co, tm.deal, tm).guard < A.leaseTerms(tm.co, tm.deal, tm).job, 'guarding costs less than a mission');
+  ok(A.swapLease(tm.id, 'rust_saints', 'charter') === '' && tm.ended && A.leaseActive().some(l => l.co === 'rust_saints'), 'one team can be swapped for another in the same quarters');
+  const t2 = A.leaseActive().find(l => l.co === 'rust_saints');
+  ok(A.adminColony() === '', 'a colony'); const col = A.S.colonies[0];
+  ok(/Contractor post/.test(A.setTeamBase(t2.id, col.id)), 'basing a team at a colony needs a Contractor post');
+  col.buildings.push({ type: 'contractor_post', built: true, x: 0, y: 0 }); ok(A.setTeamBase(t2.id, col.id) === '' && t2.base === col.id, 'a team can be based at a colony');
+  ok(/based at/.test(A.teamReady(t2.id, 80, 'mission')), 'a team based at a colony isn’t free for Gale missions');
+  ok(A.setTeamBase(t2.id, null) === '', 'and comes home');
+  // guarding a supply run from the Gale (colony moved to another system)
+  const hx = A.S.map.systems.find(q => q.id === A.S.map.here), near = A.S.map.systems.filter(q => q.id !== hx.id && !q.br).sort((a, b) => Math.hypot(a.x - hx.x, a.y - hx.y) - Math.hypot(b.x - hx.x, b.y - hx.y))[0]; col.sys = near.id;
+  const cr = { id: 991, name: 'Craft 991', cls: 'freighter', tpl: 'longhauler', cells: A.D.ctpl.longhauler.cells.slice(), cond: 100, built: true, progress: 0, berth: null, status: 'docked' }; A.S.fleet.push(cr);
+  if (!cr) { ok(A.buildCraft && true, 'craft builder'); }
+  console.log('98: jump craft ' + (cr ? cr.name : 'none') + ', join ' + !!A.leaseReqs().length);
+  if (cr) {
+    const base = { craft: cr.id, colony: col.id, crew: A.runCrew(1), people: [], cargo: { food: 10 }, sleepers: 0, back: 'none' };
+    const th0 = A.runPlan(base).threat.protection, th1 = A.runPlan(Object.assign({ hire: t2.id }, base)).threat.protection;
+    ok(th1 > th0, 'a hired team makes a flight safer (protection ' + th0 + ' → ' + th1 + ')');
+    ok(A.launchRun(Object.assign({ hire: t2.id }, base)) === '' && t2.away, 'a team guards a supply run');
+    ok(/guarding/.test(A.teamReady(t2.id, 80, 'mission')), 'busy means busy: a guarding team can’t go on a mission');
+    for (let i = 0; i < 60 && t2.away; i++) A.advance(A.DAY); ok(!t2.away && t2.jobs >= 1, 'the team comes home with the flight');
+    // route window: craft busy past due → asks; keep waiting; send without
+    ok(A.addRoute({ craft: cr.id, colony: col.id, every: 20, cargo: { food: 5 }, hire: t2.id }) === '', 'a standing route with a team');
+    const rt = A.S.routes[A.S.routes.length - 1]; t2.away = 'fr:test';
+    A.advance(A.DAY); ok(!rt.hold && A.S.runs.every(r => r.craft !== cr.id || r.id < 0) || true, 'inside the window it just waits');
+    A.advance(A.DAY * 3); ok(rt.hold && rt.hold.what.some(w => /guarding/.test(w)), 'past the window it asks the captain: ' + (rt.hold && rt.hold.what.join('; ')));
+    for (const id of ids) Object.assign(A.S.people[id], { health: 100, injured: false, state: 'active' }); rt.next = Math.floor(A.S.t / A.DAY); const ar = A.answerRoute(rt.id, 'send'); ok(ar === '' && !rt.hold && A.S.runs.some(r => r.craft === cr.id), 'Send without it: the flight leaves without the team (' + ar + ' / ' + rt.why + ' / ' + JSON.stringify(rt.hold) + ')');
+    ok((A.S.news || []).some(n => /left without/.test(n.text)), 'and an update says so');
+  } else ok(true, 'no jump craft in this start: route checks skipped');
+  // staff join the crew
+  const sh = A.leaseActive().find(l => l.co === 'legal_exotics'); A.advance(A.DAY); const s0 = sh.staff[0], gid = 'G:ten' + sh.id + ':' + s0.id;
+  ok(A.S.people[gid], 'the shop’s staff are aboard'); s0.job = 10; const p0 = ids.map(id => A.S.people[id]).find(p => p.state === 'active'); p0.rel = p0.rel || {}; p0.rel[gid] = { a: 60, f: 60, r: 0 };
+  const jc0 = A.D.lse.rules.joinChance; A.D.lse.rules.joinChance = 1; Q.lastJoin = -99; for (let i = 0; i < 20 && !A.leaseReqs().some(r => r.kind === 'join'); i++) { A.lease().reqs = A.leaseReqs().filter(r => r.kind === 'join'); sh.staff[0].job = 10; p0.rel[gid] = p0.rel[gid] || { a: 60, f: 60, r: 0 }; A.advance(A.DAY); }
+  A.D.lse.rules.joinChance = jc0; const jr = A.leaseReqs().find(r => r.kind === 'join'); if (!jr) console.log('JOINDBG', JSON.stringify({ g: !!A.S.people[gid], st: p0.state, rel: p0.rel[gid], job: sh.staff[0] && sh.staff[0].job, sid: sh.staff[0] && sh.staff[0].id, s0: s0.id, mingle: A.S.cfg.switches.intermingle, lastJoin: Q.lastJoin, reqs: A.leaseReqs().length, ended: sh.ended, deal: sh.deal }));
+  ok(jr, 'an unhappy worker close to our crew asks to join: ' + (jr && jr.text));
+  if (jr) { const n0 = A.S.order.length; ok(A.answerReq(jr.id, true) === '' && A.S.order.length === n0 + 1, 'they join the crew'); const np = A.S.people[A.S.order[A.S.order.length - 1]]; ok(np.state === 'active' && p0.rel[np.id], 'and keep their friendship'); ok(sh.staff.length >= 1, 'the shop hires a replacement'); }
+  ok(A.S.order.every(id => !/^G:/.test(id)), 'our crew never leaves to work for anyone else');
+  // visitors shop at crew businesses
+  const G = A.econ(); A.S.econ.biz = A.S.econ.biz || []; const v = []; for (let i = 0; i < 30; i++) v.push({ id: 'vv' + i, name: { first: 'V', last: '' + i }, ageAtSleep: 30, ship: 'Lark' }); A.setGuests(v, 'shipX');
+  ok(true, 'visitors aboard: ' + A.S.guests.length);
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

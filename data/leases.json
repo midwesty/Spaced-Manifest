@@ -18,6 +18,11 @@
   "incidentBase": 0.03,
   "cancelDays": 14,
   "teamOdds": 0.22,
+  "askGapDays": 3,
+  "askChance": 0.12,
+  "joinChance": 0.03,
+  "joinGapDays": 10,
+  "guardShare": 0.5,
   "teamOddsCap": 30,
   "teamEscort": 0.5,
   "retainerLate": 8,
@@ -85,6 +90,91 @@
    "rent": 130,
    "retainer": 700,
    "job": 300
+  }
+ },
+ "asks": {
+  "escape": {
+   "text": "{co} got hold of something rare and wants to show it off to visitors.",
+   "allow": {
+    "mood": 3,
+    "traffic": 4
+   },
+   "risk": 0.35,
+   "_placeholder": true
+  },
+  "smuggle": {
+   "text": "{co} has odd cargo coming through. They offer you a big cut.",
+   "allow": {
+    "credits": 250
+   },
+   "risk": 0.3,
+   "_placeholder": true
+  },
+  "theft": {
+   "text": "{co} is buying ship parts, no questions asked, and offers you first pick.",
+   "allow": {
+    "parts": 15
+   },
+   "risk": 0.35,
+   "_placeholder": true
+  },
+  "defect": {
+   "text": "{co} offers a bulk batch of parts at a steep discount.",
+   "allow": {
+    "credits": 120
+   },
+   "risk": 0.3,
+   "_placeholder": true
+  },
+  "envy": {
+   "text": "{co} wants to hold a members-only sale for the well-off.",
+   "allow": {
+    "credits": 150
+   },
+   "risk": 0.5,
+   "_placeholder": true
+  },
+  "smell": {
+   "text": "{co} wants to triple this week's batch.",
+   "allow": {
+    "food": 25
+   },
+   "risk": 0.6,
+   "_placeholder": true
+  },
+  "brawl": {
+   "text": "{co} wants to run a late-night fight night.",
+   "allow": {
+    "mood": 2,
+    "credits": 100
+   },
+   "risk": 0.35,
+   "_placeholder": true
+  },
+  "bad_batch": {
+   "text": "{co} wants to try a new recipe on the crew.",
+   "allow": {
+    "mood": 2
+   },
+   "risk": 0.35,
+   "_placeholder": true
+  },
+  "incident": {
+   "text": "{co} wants to add an extra rush-hour flight.",
+   "allow": {
+    "traffic": 6,
+    "credits": 60
+   },
+   "risk": 0.3,
+   "_placeholder": true
+  },
+  "problems": {
+   "text": "{co} wants to dig faster at {where} this week.",
+   "allow": {
+    "rush": 7
+   },
+   "risk": 0,
+   "_placeholder": true
   }
  },
  "styles": {

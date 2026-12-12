@@ -339,3 +339,8 @@ body.wide .wcol .finder > .field, body.wide .wcol .finder > label { flex: none !
 .walkcard summary { cursor: pointer; }
 /* v0.97 company signs: a shape in two company colours, never text */
 .lglyph { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; border: 2px solid; font-size: 14px; line-height: 1; vertical-align: -6px; }
+/* v0.98 inbox button and "take me there" highlight */
+#ibbtn { position: relative; font-weight: 700; }
+#ibbtn .ibn { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--red, #d9472b); color: #fff; font-size: 11px; line-height: 18px; text-align: center; border: 2px solid var(--bg, #15120f); }
+.flash { outline: 3px solid #e0a03a; outline-offset: 3px; border-radius: 6px; transition: outline-color .4s; }
+body.calm .flash { transition: none; }

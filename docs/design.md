@@ -222,3 +222,12 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - Station leases go to the station council's vote; tenants affect the council's mood.
 - Switches: Intermingling, Tenants and charters.
 
+## Relationship, requests, team guards, route windows, inbox (decided Dec 11, 2026)
+- One relationship meter per company drives renegotiation, raises, refusals and whether they'll deal with us; it's shown with odds before any offer so nothing feels random.
+- Partner deals: trouble only comes through requests the captain allows; landlords' tenants act on their own.
+- Requests and waiting flights never expire (an optional expiry is on the roadmap).
+- Busy means busy everywhere: a team on a mission or guarding a flight is unavailable, as are craft and crew.
+- Scheduled flights keep their own settings verbatim; on the due day they go if everything is free, wait if not, and ask after 2 days.
+- Tenant workers may join our crew when the story earns it; our crew never leaves to work elsewhere (a "relieve from duty" option is on the roadmap).
+- The inbox is a list of links: it stores nothing of its own, so handling anything where it lives clears it. Only action items make badges; Updates never do. The Log's own badges stay as they are.
+

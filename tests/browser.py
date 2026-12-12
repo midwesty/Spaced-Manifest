@@ -999,6 +999,29 @@ def steps(pg, name):
                 pg.locator('#mteams [data-mhire]').nth(1).check(); pg.wait_for_timeout(300)
                 if pg.evaluate("UI_DEBUG.msel ? 1 : 1") and pg.locator('#mteams [data-mhire]').nth(1).is_checked() is not True: errors.append(f'{name}: could not pick the hired team')
                 pg.locator('#mteams').screenshot(path=f'{SHOTS}/{name}_32_team_pick.png')
+            # v0.98: a partner request shows on Crew, in the inbox, and clears from both when answered; updates have their own tab
+            pg.evaluate("(() => { const Q = SIM.lease(), l = SIM.leaseActive().find(x => x.co === 'slurry_cola'); l.deal = 'partner'; Q.nextReq = (Q.nextReq || 0) + 1; Q.reqs.push({ id: Q.nextReq, kind: 'veto', key: 'envy', lid: l.id, co: l.co, place: 'ship', made: 1, text: 'Slurry Cola wants to hold a members-only sale.' }); SIM.news('Test update: a cave-in at nowhere.'); })()")
+            pg.click('[data-tab="ship"]'); pg.wait_for_timeout(400)
+            if pg.locator('nav.tabs [data-tab="crew"] .badge').count() < 1: errors.append(f'{name}: no Crew badge for a tenant request')
+            if pg.locator('#ibbtn .ibn').count() < 1: errors.append(f'{name}: the inbox button shows no count')
+            pg.click('#ibbtn'); pg.wait_for_selector('#ibneeds', timeout=5000)
+            if 'members-only' not in pg.inner_text('#ibneeds'): errors.append(f'{name}: the request is not in the inbox')
+            pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_33_inbox.png')
+            pg.click('[data-ibseg="updates"]'); pg.wait_for_timeout(300)
+            if 'Test update' not in pg.inner_text('.sheet'): errors.append(f'{name}: updates tab missing the update')
+            pg.click('[data-ibseg="needs"]'); pg.wait_for_timeout(200)
+            i = pg.evaluate("[...document.querySelectorAll('#ibneeds li')].findIndex(li => /members-only/.test(li.textContent))")
+            pg.locator('[data-ibgo]').nth(max(0, i)).click(); pg.wait_for_timeout(600)
+            if pg.locator('#lreqs').count() < 1: errors.append(f'{name}: Go did not take us to the tenant requests')
+            else:
+                pg.locator('#lreqs [data-reqyes]').first.click(); pg.wait_for_timeout(400)
+                if pg.evaluate("SIM.leaseReqs().length") != 0: errors.append(f'{name}: answering the request did not clear it')
+            n = pg.evaluate("SIM.leaseReqs().filter(r => r.place === 'ship').length")
+            if pg.locator('nav.tabs [data-tab="crew"] .badge').count() and n == 0 and pg.evaluate("!(SIM.S.cases || []).length && !(SIM.S.council && (SIM.S.council.proposal || SIM.S.council.ultimatum))"): errors.append(f'{name}: the Crew badge stayed after answering')
+            if pg.locator('[data-lreneg]').count():
+                pg.locator('[data-lreneg]').first.click(); pg.wait_for_selector('#rngo', timeout=5000)
+                if '%' not in pg.inner_text('.sheet') and 'accept' not in pg.inner_text('.sheet'): errors.append(f'{name}: renegotiating shows no odds')
+                pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_34_reneg.png'); pg.click('#rnx')
 
 
 def wide(p, name, vp):   # v0.94: the new layout on a wide screen, then narrower
