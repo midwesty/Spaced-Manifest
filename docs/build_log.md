@@ -1,5 +1,11 @@
 # Build log
 
+## v0.103.0 — What's new, bug reports, and the switch storm (Dec 12, 2026)
+- Menu → What's new: every version of the game, newest first, each with its date and a plain list of what changed (built from this build log by tools/changes.py; the validator checks it's up to date). Search it. After each update it opens once by itself, showing what changed since you last played (Menu → "Show what's new after each update" turns that off).
+- Menu → Copy details for a bug report: copies the version, device and screen, day and seed, which switches are off, the resource sliders, fleet status and the last 15 log lines, ready to paste.
+- Save backups now say which version made them (Menu → Restore an older autosave).
+- Tests: the switch storm. A busy ship (tenants, a team, a shuttle line, a colony, visitors) runs 300 days while every switch flips at random and the resource sliders move; it must not crash, nobody may be both crew and a guest, nothing may go negative or stay stuck, and the save must load and run afterwards. Adds about 25 seconds to each push.
+
 ## v0.102.0 — intermingling part 2b: lives that cross ships (Dec 12, 2026)
 - Families across ships: a couple on two ships who are deeply in love get engaged while together, and marry the next time they're together on the wedding day (shared with the fleet as a wedding). They stay on their own ships unless a captain approves a transfer. When together, a married couple can have a child, born on the mother's ship; the child knows their parent on the other ship, and the father's ship hears about the birth. Engagements and marriages are shared through the check-in so both ships agree.
 - Interests rub off: close friends on different ships slowly pick up each other's interests (with a story).

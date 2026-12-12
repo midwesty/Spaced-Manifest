@@ -1,0 +1,1529 @@
+{
+ "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
+ "versions": [
+  {
+   "v": "v0.103.0",
+   "date": "Dec 12, 2026",
+   "title": "What's new, bug reports, and the switch storm",
+   "items": [
+    "Menu → What's new: every version of the game, newest first, each with its date and a plain list of what changed (built from this build log by tools/changes.py; the validator checks it's up to date). Search it. After each update it opens once by itself, showing what changed since you last played (Menu → \"Show what's new after each update\" turns that off).",
+    "Menu → Copy details for a bug report: copies the version, device and screen, day and seed, which switches are off, the resource sliders, fleet status and the last 15 log lines, ready to paste.",
+    "Save backups now say which version made them (Menu → Restore an older autosave).",
+    "Tests: the switch storm. A busy ship (tenants, a team, a shuttle line, a colony, visitors) runs 300 days while every switch flips at random and the resource sliders move; it must not crash, nobody may be both crew and a guest, nothing may go negative or stay stuck, and the save must load and run afterwards. Adds about 25 seconds to each push."
+   ]
+  },
+  {
+   "v": "v0.102.0",
+   "date": "Dec 12, 2026",
+   "title": "intermingling part 2b: lives that cross ships",
+   "items": [
+    "Families across ships: a couple on two ships who are deeply in love get engaged while together, and marry the next time they're together on the wedding day (shared with the fleet as a wedding). They stay on their own ships unless a captain approves a transfer. When together, a married couple can have a child, born on the mother's ship; the child knows their parent on the other ship, and the father's ship hears about the birth. Engagements and marriages are shared through the check-in so both ships agree.",
+    "Interests rub off: close friends on different ships slowly pick up each other's interests (with a story).",
+    "Trouble with visitors (switch: incidents): a bitter quarrel between our crew and a visitor can boil over: mostly shoving and bruises, sometimes a real injury, theft or damage. It goes to Crew → Authority and the inbox: ban the visitor, ask their captain to deal with them (it reaches their inbox as trouble to handle), discipline your own, or let it go. Bad blood with a ship means fewer of its people visit. Settings lists bans, with Lift the ban.",
+    "Tenant families: some shop staff bring a partner and children, who live aboard (use our supplies, kids go to school) and leave when the lease ends.",
+    "Visitors now bring their interests with them."
+   ]
+  },
+  {
+   "v": "v0.101.0",
+   "date": "Dec 12, 2026",
+   "title": "intermingling part 2a: getting together",
+   "items": [
+    "Station bar nights: every station holds a weekly bar night (default a station-picked day, 19:00–01:00; set the day and hours at its helm, in Settings). Residents and visitors head for the lounge, tenant bars and the rec deck; twice as many crew come over from docked ships. Next morning there's a story and an update about who came. Each station card in Comms shows when the next bar night is.",
+    "Parties at a station: any captain at the helm or docked there can throw one from the station's card in Comms (150 credits from the ship's treasury; the station supplies the food). Every docked crew is invited (twice as many visitors), and the party shows in everyone's Updates. A captain who isn't running the station sends it as station mail; it starts when the station's game picks it up.",
+    "Life events shared across ships: weddings, funerals and big parties go out in the check-in. Friends on other ships who are docked together (or at the same station) go in person; others send wishes or grieve from afar (moods, friendships, stories). On a wedding or funeral day, visitors who know the people involved come over first.",
+    "Switch: mingle2 (admin switches)."
+   ]
+  },
+  {
+   "v": "v0.100.0",
+   "date": "Dec 12, 2026",
+   "title": "opening hours",
+   "items": [
+    "Venues keep hours (data/hours.json, first guesses for Mat to tune): lounge 16:00–02:00, theater 18:00–24:00, mess hall at mealtimes, galley 06–22, gym 05–23, shops 09–20, and so on. Crew businesses and tenant shops keep hours by what they sell (bar evenings, diner 07–22, clinic 08–18, arcade noon–midnight); a few are open all hours (Insane Sammy's, the Hollow Lounge, Slurry Cola, Mycel Apothecary, vending). Places not listed are always open.",
+    "People only go to places that are open: nobody starts a drink at the lounge in the morning. Tenant storefronts are now real places to go (\"At Slurry Cola\").",
+    "Owners run their own business in their free time (up to 5 hours a day) and their helpers cover more; a business with nobody at the counter sells half as much (the rest is bought from the ship's stores). Owners who can't cover the hours hire a helper (crew without a ship duty first) and pay temp help when it's very thin. Business rows show the hours, how many open hours had someone at the counter today, and the helpers.",
+    "Days off: everyone gets one day off a week, staggered so every job stays covered. For now this only changes where people spend the day; the ship's production is unchanged.",
+    "Moods: a very long working day (12+ hours of shift and business) costs mood (\"Working all hours\"); an owner whose business keeps losing money feels it (\"Their business is struggling\").",
+    "The rooms list shows \"● Open until 02:00\" / \"○ Closed, opens 16:00\"; tenant signs on the deck go dark when the shop is closed.",
+    "Switch: hours (admin switches). Off means everything is always open, as before."
+   ]
+  },
+  {
+   "v": "v0.99.0",
+   "date": "Dec 12, 2026",
+   "title": "resource sliders, visitors use the host's supplies, Ship status hints",
+   "items": [
+    "Settings → Resources (testing): a slider for each resource the ship makes (food, water, air, power, fuel, metals, parts, research, organics) and one for how much everyone eats, drinks and breathes; 25–300%, all starting at 100% (the game's normal numbers). Saved with each game; a station's are set by whoever has the helm. Ship status marks every line a slider changes. Back to defaults resets them all. To be removed once the game is balanced.",
+    "Bug: visitors' food was taken quietly once a day and never shown. Now visitors use food, water and air from wherever they're staying: ships' and the public's visitors for the hours they're aboard (about 60% of a day), tenants' staff and hired teams fully (they live there). Their water is reclaimed like the crew's. Ship status shows a \"Visitors (N aboard)\" line under food, water and air.",
+    "Ship status hints: under each resource, what's holding it back when it can be pinpointed (rooms not connected, worn below 30%, sealed off; power short; too hot or cold; no reclaimer; nobody on duty; reactor without fuel; visitors aboard; a slider changed)."
+   ]
+  },
+  {
+   "v": "v0.98.4",
+   "date": "Dec 11, 2026",
+   "title": "a restored station keeps time again",
+   "items": [
+    "Bug: after a station lost everyone (Station Master included), succession found no captain, and time only runs with a captain, so the station sat frozen at the helm (\"no captain\" by the clock), even after Restore the station.",
+    "Fix: Restore the station puts the Station Master back as captain; any station loaded without a living captain gets its Station Master back automatically; and a station keeps time even if it somehow has no captain."
+   ]
+  },
+  {
+   "v": "v0.98.3",
+   "date": "Dec 11, 2026",
+   "title": "see everyone docked at the same station",
+   "items": [
+    "Bug: docked at a station, our ship's exterior view showed only our ship and the station; other fleet ships docked there only showed from the station's helm. Now every ship docked at that station shows at its other ports in our exterior view too (as they're really built), with their docking tubes."
+   ]
+  },
+  {
+   "v": "v0.98.2",
+   "date": "Dec 11, 2026",
+   "title": "stations wait when nobody's at the helm; station rescue tools",
+   "items": [
+    "Bug: a station kept running in the background at full speed while the game that kept it was open but paused, with no away-time safety, so its crew died of shortages and its rooms broke down (Mat's station reached day 500+).",
+    "Fix: a station now waits exactly where it was left whenever nobody is at its helm, and picks up from there for the next captain. No background running and no catch-up by default. At the helm it runs on that captain's game at their speed and pauses with them.",
+    "New station setting (Menu → Settings, at the helm): \"Keep [station] running when nobody is at the helm\" (off by default). When on, it runs in the background only while the keeping game is running (not paused), with away-time safety (shortages hurt but never kill), and catches up time it missed (capped).",
+    "The helm save quietly takes the helm back if a sleeping tab let it lapse and nobody else took it; it saves when the tab is hidden and again on return.",
+    "Admin (at a station's helm): Restore the station (everyone who died comes back at full health; every room and part repaired; supplies untouched). Restore starting supplies (tops the stores up to the founding package; never removes anything). Earlier copies on this device… (the last 3 daily copies of each station this device ran; restore one)."
+   ]
+  },
+  {
+   "v": "v0.98.1",
+   "date": "Dec 11, 2026",
+   "title": "every captain hears from every fleet station",
+   "items": [
+    "Requests and updates from a shared fleet station now reach every captain in the fleet, whoever built it and whoever's game is running it. The game running the station (at the helm, or keeping it in the background) puts its open requests and latest updates in its check-in note; everyone reads the newest copy.",
+    "Anyone can answer from their inbox or the station's card in Comms. The answer goes to the station as mail in the fleet Sheet and waits there until whichever game runs the station next picks it up; the first answer wins. Your inbox shows \"Answered, on its way\" so nobody answers twice.",
+    "A game can now keep up to 3 fleet stations running in the background (was 1), so stations keep going while anyone in the fleet is online.",
+    "Settings: \"Show requests and updates from fleet stations in my inbox\" (on by default). Station cards always list them.",
+    "No changes to the fleet hub (Google Script)."
+   ]
+  },
+  {
+   "v": "v0.98.0",
+   "date": "Dec 11, 2026",
+   "title": "relationship, renegotiating, partner requests, staff joining, teams guarding flights, route windows, the inbox",
+   "items": [
+    "Relationship with every company (★ Loyal, ● Friendly, ○ Neutral, ▲ Wary, ✖ Hostile): up with on-time pay, good jobs, fair rent, allowing requests and long leases; down with late pay, vetoes, rent rises, failed or brutal jobs, poaching their people and broken leases. It decides renegotiations, raises, risky jobs and whether a company will deal with you at all. Replaces the team loyalty number.",
+    "Change pay or rent: offer a team more or less pay (retainer, mission fee and guard fee) or a tenant more or less rent; the odds they'll agree show first. Swap: let one company go and sign another from the board into the same place in one step.",
+    "Partner requests (vetoes): partner tenants ask before doing something risky (show a rare creature, move odd cargo, buy suspect parts, members-only sale, dig faster…). Allow for the reward, and the trouble may follow; veto and they like you a little less. Partners no longer cause trouble on their own. At most one new request every 3 days per place. Requests never expire.",
+    "Teams ask for raises after great jobs or levelling up. Unhappy tenant workers and team members who are close to (or in love with) our crew can ask to join us; accepting makes them crew, keeps their friendships, and the company hires a replacement. Our crew never leaves to work elsewhere.",
+    "Teams guard flights: pick a hired team on a supply run or freight flight; they add to its protection (shown in the raider risk), fight if raiders come, can be hurt, gain experience, and are busy until it's back. Guard fee is half a mission fee. Teams can be based at a colony with the new Contractor post building to guard that colony's freight (and aren't available for Gale missions while there).",
+    "Scheduled flights (supply routes and freight schedules) keep their own escorts and team. On the due day they leave if everything is free; if not they wait, and two days past due they ask: Send without it, or Keep waiting. They never give up. The next trip counts from the due day. A route whose craft is lost ends with an update.",
+    "Inbox (✉ next to ?): Needs you lists every action item in the game (Space and Crew items, tenant requests, colony claim requests, waiting flights, requests at stations we keep or command), each with Go to where it's handled; handling it anywhere clears it from both. Updates lists notable happenings with no answer needed (read, dismiss, Go). Only action items make the ✉ count and the tab \"!\" badges. A toast says when something new needs you. Station requests can be answered from the station's card in Comms without taking the helm.",
+    "Visitors, tenants' staff and hired teams now shop at crew, captain and ship businesses too: more takings and more tax.",
+    "Tips and Handbook for the inbox, updates, relationship, requests, changing pay or rent, swapping, team guards, and waiting flights."
+   ]
+  },
+  {
+   "v": "v0.97.0",
+   "date": "Dec 11, 2026",
+   "title": "visitors for real, Build it now, tenants and charters, hired teams, mining claims",
+   "items": [
+    "Visitors (switch: Intermingling): people from docked ships, stations we keep or command, and colonists of the world we orbit come aboard 08:00–22:00 as real people. They use our rooms, eat our food, make friends and enemies, and can fall in love with our crew. A visitor's card says where they're from and who they've met. Friendships are remembered after they leave (\"Friends on other ships\" in a person's file) and shared through the fleet check-in, so the other ship's game knows them too. A cross-ship romance offers a Transfer. Settings: Visitors aboard at once (default 40 on desktop, 15 on phones, up to 80).",
+    "Build it now: any \"you need a ___\" message about a missing room has a 🛠 Build ___ now button that opens build mode with that room picked.",
+    "Three new rooms: Visitor terminal (a public landing through the hull), Leased storefront, Contractor quarters.",
+    "Tenants and charters (Crew → Economy; switch in Settings): a contract board refreshes weekly with about six offers, weighted toward peoples who live nearby. 35 companies (Mat's 11 plus 24 placeholders), all alien peoples or Poignance descendants, ★ to ★★★. Better companies sign as your standing grows (standing rises each day, faster with tenants in good standing; ending a lease early costs some). Deals: Landlord (fixed rent), Partner (less rent, a share of takings, and a say that halves the trouble they cause), Charter (teams work for you). Shops move into a Leased storefront and bring perks and trouble (Blarp and Rashburn's: morale and spending, envy; Slurry Cola; Tentacle and Claw: more and safer births; Totally Legal Exotic Creatures: pets, escapes; All Dung!: crops, smell; Insane Sammy's: junk to credits; Discount Body Parts: faster cloning, faulty parts; and more). The Visitor terminal brings public visitors (real people walking our decks) who pay landing fees and shop with our tenants; more kinds of shop draw more traffic; more traffic brings more security trouble. Nobody comes while we're between worlds. Shuttle lines lease the terminal: more traffic, rent plus a share of fares. Their ships come and go in company colours on a timetable (still images with reduced motion). Storefronts: each shop has its company's two colours, a style (neon, corporate, industrial, ramshackle, exotic) said in words for screen readers, props for what it sells, and a sign of abstract glyphs (no words). Tenant staff live aboard as real people (they eat).",
+    "Hired teams (needs Contractor quarters; teams with their own ship also need a free hangar or docking bay berth, and park it there in their colours): stats for Combat, Tactics, Piloting, Stealth, Medical, Discipline; size, gear, specialties. Pick one on the mission planner: they add to the odds for that mission's skills. Signing fee, weekly retainer, a fee per job. They level up with jobs, can be hurt or killed, lose loyalty when unpaid or after bad jobs and quit at zero, and turn down jobs with odds under 35% unless very loyal. Let God Sort can be brutal (hurts our name); Run Gunners bring inspections and fines.",
+    "Mining claims: a mining company (Mo Metal Mo Problems and others) takes a claim at one of our colonies, pays rent and royalties into the colony's stores, runs the deposit down until it's tapped out, and brings cave-ins and strikes and loyalty dips.",
+    "Stations: when we run a station, its council votes on each lease (approval depends on the company's reputation and the council's mood); shady tenants make the council grumble each day, good ones calm it.",
+    "Tests: sim sections 96 (visitors) and 97 (tenants, teams, claims, switch, saves); browser checks for the tenants card, Build it now, signing, tenant staff and their card, the storefront, and the team picker."
+   ]
+  },
+  {
+   "v": "v0.96.0",
+   "date": "Dec 11, 2026",
+   "title": "tips, CAM's Handbook, fix-it help and CAM's walkthrough",
+   "items": [
+    "Tips: the first time you open each tab, sub-tab, build mode or panel (a person's file, a room, the room list, supply runs, colony freight), a tip card explains it. One at a time; the game pauses while it's open; \"Got it\", \"Handbook\" or \"Turn tips off\". The first time you pick each room in the build menu, its tip shows what it does, staffing, size, power and cost. Tips are remembered per save.",
+    "CAM's Handbook: Log → 📘 Handbook, or the ? at the top from anywhere. Every tip (found or not, marked ● seen or ○ not found yet), every room (with its picture), duty, resource and mission. Search, filter by category, \"only ones I haven't found\", and Show me to jump to the right screen. Rooms already aboard count as found.",
+    "Fix-it help: any Ship status line that's falling opens to \"How to fix it\": the rooms that make it and how they're staffed (▲ for no access or broken), what isn't built yet, advice, and a link to the Handbook.",
+    "CAM's walkthrough: new games start a short guided start (wake someone, give them a job, build quarters, check ship status, scan a world, open the Handbook). It sits at the top of the page (left column on wide screens), folds away, and each step has Show me, Skip and End. Older saves are offered tips and the walkthrough once.",
+    "Settings: tips on/off, walkthrough on/off, \"Show all tips again\", \"Restart the walkthrough\" (all per save).",
+    "For every future feature: tips live in data/tips.json, and the validator now fails if the game asks for a tip that isn't there (also every room and mission needs an 'about' for the Handbook). All tip text is placeholder for Mat to rewrite."
+   ]
+  },
+  {
+   "v": "v0.95.0",
+   "date": "Dec 11, 2026",
+   "title": "new layout, stages 2–4",
+   "items": [
+    "Ship (new layout): every room in the rooms list shows its picture; rooms with a problem (no access, sealed in, broken) come first, marked ▲ with a red edge; rooms being built come next. The build queue's priority menus fit the side column.",
+    "Space (wide screens): the sections are a list on the left (Star map, Operations, Settlements, then Contacts: Peoples and Codex, then Comms) with \"Needs you\" under it. Star map: the selected system's details sit in the right column. Operations: our craft (with what each is doing) and supply runs on the right; with the new layout every Operations card folds and remembers.",
+    "Settlements: an open colony's Freight and Market cards move to the right column.",
+    "Crew → People (wide): quick filters, search, sort, filters and \"What the outlines mean\" on the left; Assign / details opens in the right column instead of over the page (and doesn't pause the game).",
+    "Manifest (wide): filters and notes on the left; a sleeper's file opens on the right.",
+    "Log (wide): the Captain's Log stays in the centre; crew stories on the left; the latest Daily Gale on the right. The tab row stays, so any of them can still be opened full width (and phones work as before)."
+   ]
+  },
+  {
+   "v": "v0.94.0",
+   "date": "Dec 11, 2026",
+   "title": "new layout, stage 1: Ship page and build menu",
+   "items": [
+    "New switch: Menu → Settings → \"New layout (beta)\". Off by default; classic layout is unchanged.",
+    "Wide screens (about 1,750 pixels or more): the centre column keeps its width; equal side columns appear on the left and right. On the Ship page the build queue and the rooms list are on the left; ship status, Undo and the build panel are on the right. Narrower windows and phones keep everything in the centre.",
+    "New build menu (with the switch on, any screen): \"Change room (B)\" opens a catalog: search, categories (Life support, Food, Crew & living, Medical, Science, Industry, Flight & defense, Command, Utility), ★ favourites, the last five rooms you picked, and each room's size, power and cost. Locked rooms say which act unlocks them. On wide screens it opens in the right column (the map stays usable); otherwise it slides up as a sheet.",
+    "Room pictures: each catalog card shows the room drawn with the same 3D models as the deck (so the coming visual pass updates them automatically). With 3D off, it shows the room's footprint shape.",
+    "Build panel: the picked room's picture, cost against what you have, a power warning, Shape and Finish, the room's details, and a folded \"Precise placement\" (column and row).",
+    "Placement tools float on the map: nudge arrows, Room…, Rotate, Cancel, Build here, and whether the spot fits. Clicking the map moves the ghost; nothing builds until Build here.",
+    "Desktop keys (new layout, Ship page): B room list, R rotate, arrow keys nudge, Enter build, Esc cancel, 1–5 pick a recent room from the list.",
+    "Stations: ships docked at a station now help defend it in a raid (half their guns), as the station helps them."
+   ]
+  },
+  {
+   "v": "v0.93.0",
+   "date": "Dec 11, 2026",
+   "title": "escorts, shared trails, group defense",
+   "items": [
+    "Trades and gifts to a friend's colony now fly for real: a craft based at our colony carries them, with travel time and the raider risk line. When it lands, it goes into the fleet post for their captain to accept. If they decline, it comes back to our colony.",
+    "Escorts on missions: any mission that flies a craft can take extra craft as escorts (Missions → plan → Craft → Escorts). They add to the odds (up to +20%), help fight off raiders on the way home, and burn half the mission's fuel each. They must leave together with the craft they guard.",
+    "Missions that fly a craft can now be jumped by raiders on the way home (low risk for crew-only flights). No craft is ever lost this way: at worst it's damaged and the crew hurt, and it leaves a trail.",
+    "New job: Escort a convoy. Traders we can talk to, or a station we're docked at, sometimes ask for an escort (about 8 days to answer). Pays credits, supplies and goodwill with that people. If it fails, raiders took the convoy and leave a trail. Admin can trigger one.",
+    "Shared trails: raider trails go out with each check-in; every fleet mate gets them (Space → Missions → Track the raiders) and keeps what they recover.",
+    "Group defense: when raiders attack the ship while it's docked, friends docked at the same station (or to us) add half their guns, and the station adds 60% of its guns (cap +80). The event text names who helped.",
+    "Star map: our craft in flight are drawn as small cyan arrows on their route, and listed under the map."
+   ]
+  },
+  {
+   "v": "v0.92.0",
+   "date": "Dec 11, 2026",
+   "title": "business deals and colony markets",
+   "items": [
+    "Crew → Economy → \"Start or back a business\": pick who runs it (a crew member, you the captain, or the ship itself), the kind and the room, and who pays the start-up: their own savings, the ship's treasury, or your own wallet.",
+    "Backing: when the ship or the captain pays, we take a share (default 30%, adjustable) of everything the owner takes home from it. The form says how they feel: ● fair, ◆ they'll take it but resent it (an unhappy mood for a few weeks), or ▲ they turn it down. What's fair to them depends on how much they need the money and how ambitious they are.",
+    "Company businesses: the ship can open one outright from the treasury; its takings (after tax) go straight to the treasury.",
+    "The captain's own business: run it yourself, paid from your own wallet; the profits go to your wallet.",
+    "Colony markets (Colony → 🏪 Market and taxes, needs a market building): colonists can open businesses (paid by themselves, the ship or you, with the same share deals), or the Gale can run one. Colonists spend there every day; a business tax goes into the colony's treasury; each week a share of that treasury comes to the Gale. We set both until the colony is independent; going above 10% tax or a 25% share slowly costs loyalty.",
+    "Stations: a new council fee, \"Business tax\", sets the tax on the station's own businesses (default 10%)."
+   ]
+  },
+  {
+   "v": "v0.91.1",
+   "date": "Dec 11, 2026",
+   "title": "freight to friends' colonies",
+   "items": [
+    "Colony → 📦 Freight → \"⚖ Trade with a friend's colony…\": pick one of a fleet friend's colonies (they're shared in each check-in), what our colony sends, and either nothing (a gift) or what we want back (a trade).",
+    "Their captain sees it in their fleet mail. Accepting is their permission: our goods land in their colony, and for a trade their colony pays from its own stores straight into ours. If they turn it down, it comes back to our colony.",
+    "Goods travel through the fleet post (held safely until they accept), not as a flight, so there's no raider risk on these yet."
+   ]
+  },
+  {
+   "v": "v0.91.0",
+   "date": "Dec 11, 2026",
+   "title": "freight and raider risk",
+   "items": [
+    "Base a craft at a colony: any of our craft with a jump drive can be sent to live at a colony (Colony → 📦 Freight → Send it to be based here). It flies there first, then waits ready. \"Call home\" brings it back aboard.",
+    "Colony spaceport (new colony building, 120 metals, 40 parts; needs the landing hub): the colony builds long-range haulers from its own stores (about two weeks, faster with makers). They're based there when done.",
+    "Freight: from the colony screen, send goods to the Gale, another of our colonies, a station's stores, or our own bank account at a station. Send now, or repeat every N days (it sends whatever is spare, up to the amounts set). Colonies always keep a month's food and water. The colony pays the fuel first, then the Gale. Freight that reaches the Gale while we're travelling meets us when we arrive. Station deliveries go through after our next fleet check-in.",
+    "Collect runs: a supply run can now \"Collect what I pick\" from the colony instead of bringing back the whole surplus.",
+    "Raider risk: every supply run and freight flight shows a risk line (● Low, ◆ Medium, ▲ High, with the rough % a trip and why). Risk rises with what's aboard (cargo value, people, sleepers) and distance from Landfall (deep space is worst), and falls with the craft's guns and armour, any escorts, and relay hops.",
+    "Escorts: armed jump craft can fly alongside a supply run. When raiders attack, the fight weighs guns and armour of everyone flying against the raiders' strength (bigger loads draw bigger raiders). A win can leave a raider ship to board; a fast craft may outrun them, dumping a little cargo; a loss means goods taken, crew hurt, and sometimes the craft lost.",
+    "Trails: any raider attack on our flights, or raiders boarding the Gale, leaves a trail in that system (Space → Missions → Track the raiders), like colony raids already did.",
+    "Settings → \"Raiders can attack our flights\" (on by default).",
+    "Fixes: folded cards now keep their id (screens can jump to them)."
+   ]
+  },
+  {
+   "v": "v0.90.0",
+   "date": "Dec 10, 2026",
+   "title": "new missions and contracts",
+   "items": [
+    "Six data-only mission types (missions.json + mission_rules.json, placeholder text): anomaly_study, signal_triangulation, seed_probe, nebula_harvest (system); deep_core_drill, ruin_dig (planet).",
+    "Contracts (target \"contract\", S.contracts, rules in mission_rules.json contracts): comms_trace (staffed comms), lab_request (staffed lab), track_raiders (after a colony is looted; recovers goods, prisoners, may reveal a base), raider_base (loot, a prize ship, prisoners, crew morale). Missions screen lists them; Admin can post them.",
+    "Fleet-mate attacks feeding trails, and envoy / escort / megafauna missions, are still to come."
+   ]
+  },
+  {
+   "v": "v0.89.0",
+   "date": "Dec 10, 2026",
+   "title": "relays",
+   "items": [
+    "Build a relay in the system you're in (data/fleet.json relay: cost, 3 days). Relay points are our relays, friends' relays (shared in each check-in as info.relays), and stations.",
+    "Trips and supply-run legs between two relay points take hopHours (6) plus any portal crossing, for a quarter of the fuel. No hub change.",
+    "Star map marks relays; the system panel shows the relay point and a Build button with reasons when you can't."
+   ]
+  },
+  {
+   "v": "v0.88.0",
+   "date": "Dec 10, 2026",
+   "title": "more space happenings, crew mood from news",
+   "items": [
+    "14 new event kinds in data/events.json (placeholder text for Mat to rewrite), each with an \"anim\" style drawn by fx.js: pulse (signals, sounds, pulsars), swarm (asteroids, debris), comet, glow (gravity wave, nebula), object (probe, rogue planet, beacon, cache), creature. Sounds and captions follow.",
+    "New option keys: chance + fail (text, mood, risk, hits, spawn), research, lead (a lead on a planet here), prize (a ship to board), say, spawn. Negative delayHours shortens a trip.",
+    "Event tables by region (home / near / deep, by distance from Landfall) and repeat gaps (rules.repeatGapDays 4; flares 8; beacons 20).",
+    "data/morale.json: news moods for missions (team and ship), events, first colony, new colonies, first contact, station founded, every 100th day; big news throws an evening party in the common rooms. Switch newsMood.",
+    "Fix: loading a save no longer recomputes the power reading (it could differ at a shift change, changing the save's fingerprint)."
+   ]
+  },
+  {
+   "v": "v0.87.0",
+   "date": "Dec 10, 2026",
+   "title": "cloning fixes, brig and pod panels",
+   "items": [
+    "Bug: DNA records didn't keep a person's people, so clones of aliens came out human. Records keep species; clones take it from the original; old clones and records repaired on load.",
+    "Cloning lab panel shows each tank's progress and opens the vault; extra clones queue (up to 3) and start when a tank frees.",
+    "Brig panel lists its prisoners (Welcome aboard for willing ones) with guard and cell counts; gunner pod panel says how many pods are really manned. Prisoner join message says where to go."
+   ]
+  },
+  {
+   "v": "v0.86.0",
+   "date": "Dec 10, 2026",
+   "title": "admin tools for testing",
+   "items": [
+    "Fix: Finish construction only filled progress bars; the build step finishes one site a day, so rooms sat at 100% unbuilt. adminFinishAll now completes every room, upgrade, craft and colony building directly, relinks and refreshes power.",
+    "Admin: Trigger an event now (any event kind, about 15 game minutes out), a beaten raider prize to board, and a raid on a colony."
+   ]
+  },
+  {
+   "v": "v0.85.0",
+   "date": "Dec 10, 2026",
+   "title": "remote station orders, full-size docked ships, quick fixes",
+   "items": [
+    "Hub deck at a station's helm: docked ships drawn full size as their real hull (every deck at its level, paint colours, roof trim), not a miniature floor plan; tap to walk aboard.",
+    "Comms: station status line (from the running copy or its saved game); Supply my colonies works remotely via withStation (borrow the helm, act, save, hand back; refused if another captain holds it). Take the helm notes it works from anywhere.",
+    "Quick fixes: \"On a supply run\" craft status; air forecast and per-person guide in Ship status; CAM warns before a wake that air or food can't support."
+   ]
+  },
+  {
+   "v": "v0.84.0",
+   "date": "Dec 10, 2026",
+   "title": "crew back and forth, docked ships on the station deck",
+   "items": [
+    "Station hub deck (at its helm): docked ships drawn outside the airlocks as miniatures of their real main deck (rooms in department colours), joined by a tube, with up to 4 of the crew who stayed aboard; tap a ship to walk aboard, tap crew for their name.",
+    "Visitors: shore-leave crew now show on their hosts' decks (ship copies include people on leave and where they are), as well as the 3 daily visitors. Visitors are hidden from their own ship's deck while away, both ways.",
+    "Readable: Docked here list under the hub deck; visitor taps say visiting or on shore leave."
+   ]
+  },
+  {
+   "v": "v0.83.0",
+   "date": "Dec 10, 2026",
+   "title": "stations on the map and outside",
+   "items": [
+    "System view: fleet stations circle the sun on their own ring (between planets, picked from the station's id), drawn as a small station model with a label; tap for the station's own panel.",
+    "Star map: station markers (hollow while moving, at the destination), a Fleet stations list (Show / Open), and stations listed in the system panel.",
+    "Exterior view while docked at a station: the station as it's really built, from its saved game, beside our ship.",
+    "At a station's helm, the exterior view shows docked ships at the ring (one per port, up to six) from each ship's shared copy (our own ship live), refreshed after each check-in; tap one to walk aboard; \"Docked here\" list for screen readers."
+   ]
+  },
+  {
+   "v": "v0.82.2",
+   "date": "Dec 10, 2026",
+   "title": "rescue lost station transfers",
+   "items": [
+    "Comms checks each station's save for anyone we marked as transferred there; if they aren't in it, a red box lists them with Bring them back aboard (sleepers back to their pods, awake people on their feet). Our ship always kept their full records.",
+    "Transfers now remember the state each person left in and the station id."
+   ]
+  },
+  {
+   "v": "v0.82.1",
+   "date": "Dec 10, 2026",
+   "title": "station ghost sleepers fix",
+   "items": [
+    "Bug: an old-save repair step re-added the 300 template sleepers to any save missing them, including stations (and friends' ship copies) every time they loaded. Stations grew past the save limit, so they couldn't save and the helm couldn't be handed back.",
+    "Fix: the repair skips stations and ship copies; stations drop any template sleepers on load (real arrivals have their own ids and stay).",
+    "Station deliveries: crew are only taken in if the station can still save afterwards, and it saves right away. Otherwise they wait in the fleet Sheet. A station too big to store is kept in memory, not dropped.",
+    "Save problems show as a lasting warning on the helm bar and the Space stations card.",
+    "Also fixed: crew who arrive (at a ship or station) kept a partner link pointing at someone back home; at a station that crashed daily life and stopped it running. Links are remapped on arrival and dangling ones cleared on load.",
+    "Mat's Mas Largo was rescued live with a console one-liner (300 removed); his 10 sleepers and the captain's clone were still safe in the Sheet."
+   ]
+  },
+  {
+   "v": "v0.82.0",
+   "date": "Dec 10, 2026",
+   "title": "more looks",
+   "items": [
+    "New look parts: build (slim, medium, broad, heavy-set), height (0.92 to 1.08), eye colour (7), facial hair (stubble, mustache, beard, goatee; men only, about half), one accessory (glasses, round glasses, earring, scarf, headband).",
+    "More options: 14 hairstyles (8 new), 13 hair colours (dyed colours are rarer), 10 skin tones, 10 suit colours.",
+    "Drawn in portraits, the full-body figure, and the 3D crew (deck and first person). New parts come from their own seeded stream, so the game's dice are untouched; older saves get them filled in once on load, the same way each time.",
+    "Accessibility: each file has a Looks line in words; creator swatches have colour names.",
+    "Icelandic-born crew get proper -son / -dóttir surnames (not shared within a family); off-world crew who draw Icelandic names share a family surname as usual.",
+    "Creature variety stays on the roadmap."
+   ]
+  },
+  {
+   "v": "v0.81.0",
+   "date": "Dec 10, 2026",
+   "title": "every ark rolls its own crew; one-time name swap",
+   "items": [
+    "data/names.json: 17 Earth cultures (about 1,000 first names, about 680 surnames), matched to each sleeper's origin; off-world origins mix cultures.",
+    "New games roll the 300 sleepers from the seed: names, a small age shift (not for parents and children), stats reshuffled with each person's total kept, skills nudged with the main specialty kept. Jobs, departments and the overall mix stay. Families who shared a surname still do. Same seed, same crew.",
+    "Existing saves: on first load, sleepers who were never woken are rolled once; the woken, arrivals from friends and the captain keep everything.",
+    "One-time name swap for arks linked before this: each check-in shares the names of known crew; a person with the same name on both ships gets first and last swapped on one side, by a coin flip both games compute the same way. Twins on our own ship: the arrival swaps. Noted in their file. ROADMAP: remove nameSwapOnce once testers are past it.",
+    "Alien peoples' crew name pools grown to about 25 first names and 13 surnames each.",
+    "Fix: captains created without chosen stats now get default stats."
+   ]
+  },
+  {
+   "v": "v0.80.0",
+   "date": "Dec 10, 2026",
+   "title": "station captain fix, galaxies open for good, sending sleepers",
+   "items": [
+    "Fix: station captains were made without stats, so their panel crashed. New captains always get stats; saves missing them are repaired on load.",
+    "A galaxy you've been linked to stays open for good. If its ark leaves the fleet it's marked \"signal lost\" but stays fully reachable.",
+    "Sleepers can be transferred, pod and all. Manifest → 🚀 Send sleepers… sends several people in one shipment: up to 20 if all asleep, 8 if anyone's awake; families go together. Destinations: friends' ships, stations, or our colonies (via a supply run).",
+    "New stations come with a cryo bay and med bay so sleepers can be woken there."
+   ]
+  },
+  {
+   "v": "v0.79.1",
+   "date": "Dec 10, 2026",
+   "title": "shared charts and dock reasons",
+   "items": [
+    "Friends' charts already showed on our map; now they say who charted them (\"charted by the …\"), and systems holding a friend's colony count as charted too.",
+    "Star map: a readable Fleet colonies list with Show (jumps to the right galaxy).",
+    "Comms: a fleet ship you can't dock with says why, instead of hiding the button. A full docking bay doesn't block docking."
+   ]
+  },
+  {
+   "v": "v0.79.0",
+   "date": "Dec 10, 2026",
+   "title": "the fleet jobs board",
+   "items": [
+    "Space → Comms → 📋 Fleet jobs board. Jobs: deliver supplies to my ship, chart a system (visit it), settle a colony there. Up to 8 posted at once.",
+    "Rewards: held back from the poster's stores (returned if cancelled), or the weekly fleet allowance (1,000 supplies a week per captain, made fresh).",
+    "Jobs travel in each ship's check-in; taking and handing in go by fleet mail. The poster's game checks the work and pays; the taker's game accepts the reward by itself. Job messages are handled quietly, not shown as deliveries.",
+    "No hub change.",
+    "Tests: sim section 77; browser test takes, hands in and gets paid for a Lark job, and has the Lark take and finish one of ours."
+   ]
+  },
+  {
+   "v": "v0.78.0",
+   "date": "Dec 10, 2026",
+   "title": "guests walk each other's decks",
+   "items": [
+    "While docked, up to 3 of the other ship's (or station's) crew stroll your social rooms (galley, mess, commons, lounge, rec deck, docking bay; corridors if none), and up to 3 of yours stroll theirs when you go aboard.",
+    "Look only: nothing about them changes either game. Chosen fresh each game day; no captains or children.",
+    "Tapping a guest names them and their ship. Readable lists: \"Visiting your ship\" on the Comms docked card, \"Your crew visiting\" in the visit view.",
+    "Tests: browser checks both lists and the walkers on the deck."
+   ]
+  },
+  {
+   "v": "v0.77.0",
+   "date": "Dec 10, 2026",
+   "title": "come and go while a station moves",
+   "items": [
+    "A moving station now tells the fleet where it's headed (\"on the move to X\") instead of vanishing from the map.",
+    "Ships docked when a station sets off ride along to the same place and stay docked; undocking mid-trip carries on with the same trip.",
+    "A moving station can be docked with (\"Dock and ride along\"): your course is set to meet it.",
+    "🧭 Fly to the station on Comms sets course to the station (or to where it's going). Travel time is counted from where it is when you set off.",
+    "Tests: sim travel check updated; browser test rides along with a moving station."
+   ]
+  },
+  {
+   "v": "v0.76.0",
+   "date": "Dec 10, 2026",
+   "title": "the captains' council",
+   "items": [
+    "🏛 Council at every station (Comms → stations). Any fleet captain proposes and votes from anywhere. A vote runs a day of real time; most votes cast wins; a tie fails.",
+    "What you vote on: the same laws your ship's council uses (taxes, wages, births and the rest, for the station's residents); the docking fee (credits, paid once per docking) and the trading hall cut (% of each sale, to the station's stores), both starting at zero; renaming the station; taking away or giving back a captain's helm rights (the game enforces this one).",
+    "Advisory: whoever holds the helm carries out a passed vote with one tap — or does it anyway without one. No in-game penalty: the real captains sort out their feelings.",
+    "Moving the station stays free for anyone at the helm for now."
+   ]
+  },
+  {
+   "v": "v0.75.0",
+   "date": "Dec 10, 2026",
+   "title": "space stations, part 4: trading hall, plaques, the stations' Gale, slow travel",
+   "items": [
+    "⚖ Trading hall at every station: post an offer (your goods wait in the hall); anyone in the fleet can buy it, and their payment lands in your bank account at that station. Take an offer down and the goods go to your account. Works by mail through whoever runs the station when you don't.",
+    "Plaques: every room built at a station remembers who built it (shown when viewing the station).",
+    "The stations' Daily Gale: stations print their own paper; it shows in Log → Daily Gale → Fleet for stations your game is running.",
+    "Stations move, slowly: at the helm, set course like a ship; trips take five times as long. While it's moving it shows as \"on the move\", and docked ships undock when it leaves.",
+    "Stations already get their own events (raids included) and can build gun pods.",
+    "Held for scoping: the station council.",
+    "Hub script v4 updated: a station's position is saved with it (paste this latest copy)."
+   ]
+  },
+  {
+   "v": "v0.74.0",
+   "date": "Dec 10, 2026",
+   "title": "space stations, part 3: the bank and supplying colonies",
+   "items": [
+    "🏦 Bank: every captain has a safe-deposit account at each station, kept apart from the station's stores (raids hit the stores, not the vault). Deposit and withdraw from Comms → stations. If another ship is running the station, deposits and withdrawals go by mail and are handled as it checks in; withdrawals arrive back by themselves.",
+    "📦 Supply my colonies: at a station's helm, send supplies from the station's stores to any of your colonies by fast courier (about a day per 10 light-years), wherever your ship is.",
+    "Remote helm: taking a station's helm already works from anywhere, so you can run it (missions with its residents, building, staffing) while your ship is galaxies away."
+   ]
+  },
+  {
+   "v": "v0.73.0",
+   "date": "Dec 10, 2026",
+   "title": "space stations, part 2: life aboard",
+   "items": [
+    "Dock at a station: any number of fleet ships at once, when the station is in your system (Comms → stations → 🔗 Dock). No airlock needed on your side: the station's docking arms reach you. Undocks when you leave.",
+    "Faster repairs: while docked at a station, your ship's repairs run about three times faster plus a steady boost from the station's crews.",
+    "Shared rooms and morale: your crew use the station's rooms you don't have, plus +2 just for being at a station; shore leave aboard the station works like shore leave aboard a friend.",
+    "🚶 Go aboard opens the station at an airlock, walking.",
+    "Move crew to live aboard: a person's file → 🚀 Transfer… now lists stations (\"Live aboard …\"). Their family and pet go too; whoever holds or keeps the station takes them in (solo stations take them in at once). Works without a fleet for your own stations.",
+    "Still to come: guests visibly walking each other's decks."
+   ]
+  },
+  {
+   "v": "v0.72.0",
+   "date": "Dec 10, 2026",
+   "title": "space stations, part 1",
+   "items": [
+    "No time while away, by default: new games default to \"Paused\" for \"While you're away\" (Menu → Settings), and a game saved while paused never catches up, whatever the setting.",
+    "Rounded and large rooms: every room gets a Rounded shape (one curved side; turn it to face the hull), and on stations Large and Large rounded (about 1.5–2× the floor). Made from each room's standard shape by one rule; bigger shapes do more and draw more power. Large shapes are station-only.",
+    "Found a station: Space → Comms → Found a station here. Costs 500 metals and 200 parts; opens with 2,000 of each basic supply in its own stores. Round, 33-square grid with a 31-across hull, 3 decks (the hub deck's centre open, the rest sealed to open as you grow), six docking arms with EVA airlocks, a lift core and the basics, all connected. Several stations allowed. In a fleet it lives in the Sheet; solo it lives in your save.",
+    "Take the helm: the whole interface swaps to the station — Ship, Crew, Space, everything — while your own ship keeps running alongside. \"⬅ Back to my ship\" in the helm bar (with the build history). One captain at a time (a 10-minute lease that renews while you play).",
+    "The keeper: when nobody has the helm, one online fleet game keeps the station running in the background at a steady 1× and saves it every few minutes; if nobody's online it pauses and catches up (up to 30 days) when someone returns. Solo stations run whenever your game does.",
+    "Donate supplies to any station from Comms; they land in its stores (via whoever holds or keeps it).",
+    "Outside: a station gets a slowly spinning habitat ring with spokes and lights, solar wings top and bottom, and an engine cluster (no spin with reduced motion).",
+    "👁 View any station, look-only, like a friend's ship.",
+    "Hub script version 4 (stations). The fleet code always reads your own ship, even at a station's helm."
+   ]
+  },
+  {
+   "v": "v0.71.0",
+   "date": "Dec 10, 2026",
+   "title": "trades and trade routes",
+   "items": [
+    "⚖ Trade… on any fleet ship: offer supplies, credits or embryos for supplies, credits or embryos. What we give is held (leaves our stores) until they answer; turned down or called back, it comes home.",
+    "From a colony: supplies can be offered from one of our colonies' stores, and the other side's payment lands at that colony.",
+    "Taking an offer: Accept trade (if we can pay), Decline, or Counter… (opens a trade with the sides swapped). Our side is sent automatically and retried until it goes through.",
+    "Settling: when they take our offer, their side arrives as a payment our game accepts by itself.",
+    "Routes: a trade can repeat every hour (for testing), day, 3 days or week, on real time. Pause or remove routes in Comms. The other player can tick \"Always accept this route\" so later offers settle on their own when they can pay.",
+    "No hub update needed (trades travel as gifts with terms attached)."
+   ]
+  },
+  {
+   "v": "v0.70.0",
+   "date": "Dec 10, 2026",
+   "title": "docking",
+   "items": [
+    "Dock: two fleet ships in the same system, each with a docking bay or an EVA airlock, can lock together (Comms → 🔗 Dock). Works even if the friend is offline, unless they've unticked \"Let fleet ships dock with us, even while I'm away\". Their game notices on their next check-in.",
+    "Outside: the exterior view shows their real ship alongside ours, joined by a flexible tube (airlocks) or a rigid collar (both docking bays).",
+    "Shared rooms: our crew use their leisure and comfort rooms we don't have (gym, theater, lounge, chapel and so on): morale +2 for new faces, +2 per shared room, up to +8, while docked.",
+    "Shore leave aboard: up to 8 crew cross for 2 days and come back with a morale boost and a story.",
+    "🚶 Go aboard: opens their ship at their docking room, walking.",
+    "Either ship setting off undocks us; Undock any time.",
+    "Comms now refreshes after every check-in, so new buttons (like Dock) appear without leaving the tab."
+   ]
+  },
+  {
+   "v": "v0.69.0",
+   "date": "Dec 10, 2026",
+   "title": "shared events, replays and distress calls",
+   "items": [
+    "One roller per system: when fleet ships share a system (online in the last 3 minutes), the one that's been there longest rolls that system's events and everyone there gets the same flare, raid or shower. Each ship still takes the hit its own way (its shields, its picks). Three ships never means three times the events. If the roller leaves or goes quiet, the next-longest takes over at the next check-in. Alone, you roll your own, anywhere.",
+    "Comms says who's calling the events when you're sharing a system.",
+    "Replays: a friend's event in Fleet chatter has ▶ Replay: it opens their ship and plays the event on its hull with the lines as captions (no animation with reduced motion).",
+    "Distress calls: 🆘 Call the fleet for help (during or just after an event) posts what hit you and what you're low on; friends get 🎁 Send help on it."
+   ]
+  },
+  {
+   "v": "v0.68.0",
+   "date": "Dec 10, 2026",
+   "title": "see each other's ships",
+   "items": [
+    "Ships in space: friends' ships orbit the planet they're at (or the star) in the system view, with their name, as of their last check-in.",
+    "View their ship, look only: Space → Comms (or the ship's line in a system) → 👁 View their ship. Their real build: exterior, every deck, their crew up and about, and 🚶 walk around (step, turn, tap the floor). It loads into a separate, frozen copy of the engine, so nothing changes in either game. Works from anywhere, even when they're offline.",
+    "Ship plans: each game posts a look-only copy of its ship to the hub when the ship changes (and every 5 minutes so the crew move). No hub link or password, ever. Hub script version 3 stores them split across cells.",
+    "A check-in without news now keeps a ship's last news at the hub (a fix found while testing)."
+   ]
+  },
+  {
+   "v": "v0.67.1",
+   "date": "Dec 9, 2026",
+   "title": "peoples in friends' galaxies",
+   "items": [
+    "A friend's galaxy now has its alien peoples exactly where the friend's game put them (placed from their galaxy number, the same way). Same peoples as at home, spread across both galaxies; your relationship with each people stays your own.",
+    "Roaming peoples (like the Poignance fleet) get a base in each galaxy.",
+    "Galaxies linked under v0.67 fill in their peoples on the next check-in.",
+    "Placing peoples was split into its own step; every existing galaxy places them exactly as before (checked on six seeds)."
+   ]
+  },
+  {
+   "v": "v0.67.0",
+   "date": "Dec 9, 2026",
+   "title": "the shared universe and the portal",
+   "items": [
+    "Shared home system: Landfall is everyone's crossroads. Friends' colonies there show on our map, and ours on theirs.",
+    "The portal: once linked, a portal in orbit of Landfall leads to each friend's galaxy, rebuilt in our game from their galaxy number (same stars, worlds and creatures they see). Star map → pick a galaxy. Crossing adds about 4 hours to a trip; then their galaxy flies like ours. Distances between galaxies run through Landfall.",
+    "Building there saves: the Gale can fly into a friend's galaxy, scan, and found colonies; they stay ours, in our save, and show up in the friend's game. Supply runs by jump-capable craft go through the portal too.",
+    "Seeing each other: friends' ships (as of their last check-in) and colonies are marked on the map and listed in each system. Systems a friend has visited count as charted for everyone.",
+    "If a friend leaves, the portal to their galaxy closes; anything of ours already there stays ours and home stays reachable.",
+    "Ids that cross between games carry a short branch code per ship, so a colony in one galaxy can never be mixed up with a system in another.",
+    "Hub script version 2 (more room per ship). The game warns if the hub is still version 1."
+   ]
+  },
+  {
+   "v": "v0.66.0",
+   "date": "Dec 9, 2026",
+   "title": "Fleet Hub, phase 1",
+   "items": [
+    "Fleet Hub: friends link their games through a Google Sheet the host owns (hub/Code.gs, an Apps Script web app). No server of ours. Off by default (Menu → Settings, or joining turns it on).",
+    "Space → Comms: join with the hub link and password (and name your ship), see every ship's day, crew, location, morale and headline, online or last seen, fleet chatter with your own messages, deliveries to accept or decline, and anything you sent that's still on the way (call it back).",
+    "Gifts: supplies, credits (1:1 for now) and seed-vault embryos. They leave the stores when sent and come home if declined, called back, or the other ship leaves.",
+    "Crew transfers: from a person's file. Family (partners, children, parents, listed family) who are aboard go too, with their pet and savings. In transit they're off the ship; once the other ship welcomes them they're gone for good, and their DNA stays in our vault. Arrivals get new ids, family links rebuilt, ages and pet ages carried over; no free bunk → they wait in cryo.",
+    "Daily Gale → Fleet: read friends' latest papers.",
+    "Safety: nothing changes a save until the player taps Accept; every package is checked first; the hub can only be claimed once per delivery (a lock); text can't become a Sheet formula; the host removes a player by typing removed in the Members sheet.",
+    "Pretend fleet: \"Try it alone first\" runs the real hub script in memory with a pretend ship (the Wandering Lark) that sends a gift and two crew. The tests use the same thing.",
+    "Not yet: DNA gifts (they need friends' galaxies, phase 2), exchange rates, gates, shared colonies."
+   ]
+  },
+  {
+   "v": "v0.65.0",
+   "date": "Dec 9, 2026",
+   "title": "food types",
+   "items": [
+    "The pantry: food is still one number in the stores, but the game now tracks what kind it is. 🥬 Vegetables and 🌾 grains come from hydroponics. 🐟 Fish and algae come from aquaculture. 🥚 Eggs, milk and honey come from Earth herds. 🍖 Meat comes from butchering and culls. ✦ Alien foods come from alien herds. Missions and trades mostly bring back grain.",
+    "A varied diet lifts morale: 1 kind −3, 2 kinds 0, 3 kinds +2, up to +5 for all six.",
+    "Where to see it: Log → Production → Food shows the pantry mix and its morale effect.",
+    "Rules live in life.json → pantry. Recipes and colony pantries can come later."
+   ]
+  },
+  {
+   "v": "v0.64.0",
+   "date": "Dec 9, 2026",
+   "title": "crew status at a glance",
+   "items": [
+    "Status badges: each crew card gets an outline and a badge that combines a shape, a color and a word: ⧗ Waking (with days left) ✚ Hurt or unwell ➜ Away (mission, supply run, shore leave, colony, captive) ▥ In the brig or confined ◌ No job (dashed) ☁ Low morale ◡ Expecting",
+    "Summary strip: counts at the top of People (\"✓ 12 available · ⧗ 3 waking (next in 2d) · ✚ 1 hurt…\"). Tap one to filter to those people; tap again to clear.",
+    "New sorts: \"Ready soonest\" and \"By department\".",
+    "Legend: a \"What the outlines mean\" key."
+   ]
+  },
+  {
+   "v": "v0.63.0",
+   "date": "Dec 9, 2026",
+   "title": "the captain's orders and spending",
+   "items": [
+    "Captain's orders (on each person's file, under Hand of the Captain). No case and no record; each runs for the days you pick. The available orders: Work: double shifts (twice the work, tiring after 2 days; the driven mind less), light duty (half the work, faster healing). Rations: extra rations or short rations (saves food, hurts mood). In front of the crew: praise them (they and the crew's opinion of them rise), berate them (stings; driven people take it as a challenge, others resent it). Rank: promote to department lead (better pay under \"pay by rank\", replaces the old lead), demote. Your aide: your meetings take half the time. Help: a mentor (an expert teaches their best skill; the two grow closer), a private talk. Money: a gift from your own credits, a bonus from the treasury. Rest: a day off. Restrictions: confine to quarters (no work, a cooling-off order), curfew (less trouble). Pardon: ends brig time, latrine duty, confinement, curfew, short rations or double shifts.",
+    "Leaning on people: if you lean on the same person too often (double shifts, short rations, berating, confinement), it builds a grudge.",
+    "Crew → Credits → Spend the treasury: Buy from traders: possible when a people you've met is in their own system, or a colony with a market is here. Prices follow the ship's price level. Hire specialists: on contract from peoples you're on speaking terms with. They're skilled, need a bunk, and go home when the contract ends.",
+    "Crew → Authority: \"₲ Make it go away\" pays witnesses to drop a case, with about a 30% chance it gets out.",
+    "All numbers live in life.json → orders."
+   ]
+  },
+  {
+   "v": "v0.62.0",
+   "date": "Dec 9, 2026",
+   "title": "room descriptions and real staff effects",
+   "items": [
+    "ⓘ About this room on every room's sheet and in the build panel when you pick a room type. It covers: what the room does by itself what staff add, listing each crew and specialist job with its effect power and staff slots, and whether it needs an outside wall",
+    "Duty effects: each person's duty picker shows what their current duty does.",
+    "Jobs that did nothing now matter: Morale lifts: lounge staff, stage crew, studio artist, rec deck staff, observation guide, laundry crew, barber, swap meet runner. Gym staff: everyone heals a little faster. Groundskeeper: more air from the arboretum, plus morale. Faster cloning: cloning technician (up to 40%) and seed vault keeper (up to 25%), stacking to 50%.",
+    "The descriptions live in rooms.json (about, staffTip) and stations.json, ready for the builder and tutorials."
+   ]
+  },
+  {
+   "v": "v0.61.0",
+   "date": "Dec 9, 2026",
+   "title": "challenges and achievements",
+   "items": [
+    "Log → Challenges (🏅 on the Log tab when something is ready). Each reward is tap to claim, or use Claim all.",
+    "Daily: 3 a day, resetting at your local midnight, with one swap a day. If you miss them, finish yesterday's set today for half the reward.",
+    "Weekly: 4 a week, starting Mondays.",
+    "Same for everyone: the daily and weekly sets come from the date, and the game skips goals your ship can't do yet (for example research goals with no lab).",
+    "Season: 4 weeks long with 12 tiers. Stars come from dailies (1), weeklies (3) and achievements (2). Tiers 4, 8 and 12 give special rewards: rare embryos for the seed vault, a lead to explore in your current system, and a new recruit (a castaway, or a sleeper who wakes early).",
+    "Achievements: 25 milestones, from the first sleeper woken to a year out, with rewards. Anything you've already done counts as soon as you load.",
+    "Rewards: supply drops sized to how many people are awake. They can be metals, parts, food, water, fuel, medicine, research, exotics, credits, CAM trust or a festival day.",
+    "Editing: all of it lives in data/challenges.json, ready for the builder. There's an admin switch: challenges.",
+    "Fixed: a mission waiting for orders without a known event no longer breaks the missions list."
+   ]
+  },
+  {
+   "v": "v0.60.0",
+   "date": "Dec 9, 2026",
+   "title": "the cryo vault",
+   "items": [
+    "One cryo vault: all 300 sleepers rest in a single vault (10×6, pods stacked two high) at the back of the lower deck. It counts as one room: one crew, one set of repairs, the same upgrades as before. It isn't offered in the build list.",
+    "New games: start with the vault downstairs, a corridor beside it, and a lift from the main corridor down to it. The back two-thirds of the lower deck starts open. Lifts no longer use power.",
+    "Existing saves: on load, your main-deck cryo bay moves into the vault (keeping its Mk level and decor), and its old spot becomes free floor. CAM tells you to build a lift down and a corridor to the vault.",
+    "Before the lift connects: the sleepers stay safe and waking still works (CAM's pod conveyors bring them up). But cryo crew can't work there, and repair crews can't reach it."
+   ]
+  },
+  {
+   "v": "v0.59.0",
+   "date": "Dec 9, 2026",
+   "title": "animals at colonies",
+   "items": [
+    "Ranch: a new colony building with 12 pen spaces and 2 rancher jobs.",
+    "Rancher: a new colony job that uses the animal care skill. Ranchers are filled automatically like other jobs.",
+    "Sending animals: In person: when the Gale is overhead, send any herd down from the colony's new Animals card, or bring animals back up. By supply run: a new Animals section on the supply-run sheet (5 cargo per size). The colony needs pen space waiting. A hostile colony's turned-away run brings them home.",
+    "At the colony: herds work like the Gale's pens. They eat the colony's food, and domesticated herds produce food and fiber (fiber becomes organics). They breed while there's pen space (faster with skilled breeders), stay healthy with enough ranchers, and sicken and die without care or food. Overcrowded pens get thinned for meat.",
+    "Local animals: ranchers catch local animals on the colony's own planet, tame them over time and mark them known in the Codex.",
+    "Pets: colonists' pets now eat the colony's food instead of the Gale's."
+   ]
+  },
+  {
+   "v": "v0.58.1",
+   "date": "Dec 9, 2026",
+   "title": "fixes from Mat's testing",
+   "items": [
+    "Council page blank on older saves: the Wages and Business tax laws (added in v0.56) were missing from saves made before them, and the page crashed drawing them. Missing laws now start at their default.",
+    "Councillors keep their seats on missions, supply runs, shore leave and envoy duty. They can't vote while away, and the seat shows \"(away)\". They give it up only if they die, leave the ship, go into cryo, or move to a colony.",
+    "Supply-run crews now go back to their old jobs when they return, as mission and shore-leave crews already did.",
+    "The Space \"!\" badge now lists exactly what's waiting under a new \"Needs you\" card at the top of Space, each with a Go button: a team needing a decision, an encounter, a disabled ship nearby, a colony request or proposal, or captives. It clears when each is handled. A disabled ship stops nagging once you've looked at it, and each sub-tab shows its own \"!\".",
+    "Colony page: the map now sits right under the colony's summary. Every card below it (Running, Growth and standing, Buildings, People, The Gale is overhead, Colony log) folds open and closed, and remembers how you left it."
+   ]
+  },
+  {
+   "v": "v0.58.0",
+   "date": "Dec 9, 2026",
+   "title": "colonies part 3, admin teleport",
+   "items": [
+    "Admin teleport (testing only; take it out later): Menu → admin → \"⚡ Teleport on the star map\", then pick any star and tap ⚡ Teleport here.",
+    "Growth: Colonists fall in love, pair up, marry and have children, the same way people do aboard. Babies are born into the colony, colonists age, and children don't work until 14. A colony law can pause births. The player can set it, or a governor does it when there's no room and nothing to build with, and lifts it again when there's room. Self-run governors already grow the claim and build as needed.",
+    "Council seat: at 20 people a colony gets a seat on the Gale's council. It picks its own councillor (the governor, or its most respected person) and gives the seat up if it shrinks below 17.",
+    "Raids: Raiders hit colonies from about 3 weeks after founding. Richer colonies are hit more often, and raiders get stronger over time. Defense comes from buildings plus guards: watchtower 3, and the new Palisade wall 3 and Defense turret 8. If raiders break through, they loot and hurt people, and may carry off 1–3 colonists to a camp in a nearby system. You can pay the ransom from the treasury, or storm the camp when the Gale is in that system (pick a team; security skill matters). Captives not freed within 30 days are sold off.",
+    "Independence: Every colony keeps a record of how it's been treated: requests granted, ignored or turned down, supply runs, raids, rescues, ransoms. If loyalty stays under 20 for 30 days, it declares independence: as friends if treated fairly, as an enemy if not. Friendly: they run themselves, take supply runs as gifts, and sell you their surplus for credits. Hostile: they give up their council seat, turn supply runs away, raise raid risk on runs there, and unhappy crew may desert to them while the Gale is in their system. Your options are send envoys with gifts (raises regard; a hostile colony with enough regard turns friendly), ask them to rejoin, retake by force (deaths likely, trust aboard −15), or grant independence yourself (they stay friends).",
+    "Colony money: colonies use Gale credits and barter at first. Once a colony has about 15 people, is 60 days old and has a new Market square, it mints its own money, named after the colony (for example \"Lantern marks\"). Its rate drifts with the colony's food, size and loyalty.",
+    "Exchange board (Crew → Credits): every currency and its rate trend; buy or sell 100 at a time with the treasury."
+   ]
+  },
+  {
+   "v": "v0.57.0",
+   "date": "Dec 9, 2026",
+   "title": "supply runs and routes to far colonies",
+   "items": [
+    "Lift accidents switched off (Mat's call): deaths stay as Humanaquarium has them. The code stays, switched off in life.json → mishaps.",
+    "Jump drive: a new craft module (60 metals, 40 parts) that fits only freighters and gunships. There's also a new shipyard design, the Long-range hauler: a freighter with a jump drive, two cabins and lots of cargo space.",
+    "Supply runs (Fleet → 🚀 Supply runs, or a colony's \"Send a supply run…\"): Load: pick a jump-capable craft, a colony in another system and a pilot. Load cargo (food, water, metals, parts, organics, medicine), awake crew to move there, and frozen sleepers (10 cargo each; they're woken at the colony, groggy). Coming back: with the colony's surplus or empty. Speed: about three times as fast as the Gale. Fuel depends on distance and the craft's weight. The Gale stays free: it can travel while a run is out. The craft meets it wherever it is, and waits for it to finish a crossing. Risk: raiders can hit a run each way and steal part of the cargo or hurt the crew. Guns and armor cut the odds. Rarely, a craft is lost with everyone aboard.",
+    "Standing routes: \"Repeat every N days\" turns a run into a route. It picks its own pilot (never anyone marked Keep aboard), never takes food or water the ship needs, and tells you why when it's held up. You can stop it any time.",
+    "Colony requests from afar: \"Send it by supply run…\" fills in what they asked for and shows whether it arrives before the deadline. While help is on the way, the deadline doesn't count against you. Late help earns half the goodwill."
+   ]
+  },
+  {
+   "v": "v0.56.0",
+   "date": "Dec 9, 2026",
+   "title": "Gale credits and crew businesses",
+   "items": [
+    "Gale credits (₲) are the ship's money, ported from Humanaquarium's money, jobs and businesses and made ship-shaped.",
+    "Wages: everyone on their feet is paid daily from the ship's treasury. Trainees get less, and anyone without a duty gets a small stipend.",
+    "Two new council laws: Wages: equal pay, pay by skill, or pay by rank (department heads and councillors earn more). Business tax: none, 10% or 25%.",
+    "Spending: each day people may buy a treat, a drink, a new look, hobby supplies, a game night or lessons (which give skill practice), or a gift for someone they like (which helps the friendship). What they buy depends on their personality and how much they have, and the better-off spend more. Purchases lift their mood. With no crew business selling something, the ship's stores sell it and the credits go back to the treasury.",
+    "Habits and debt: each file shows the person's money habit, from \"Careful with credits\" to \"Credits burn a hole in their pocket\". Impulsive people can go into debt down to −₲60. Debt hurts their mood, is repaid from wages, and pushes them toward crime.",
+    "Prices: if the treasury runs dry, the ship prints credits to make payroll and prices rise. You get a ship-wide \"Prices are up\" alert and a mood hit. Prices settle back slowly.",
+    "Crew businesses: ambitious crew with savings open them in public rooms: snack stall, bar, tailor, barber and stylist, crafts and art supplies, game room, or tutoring. Where: the commons, swap meet, lounge, galley, quartermaster, workshop, their own quarters and more. Each room has a set number of stalls. How they run: they compete for customers (friends of the owner shop there more), pay tax, and use a little of the ship's stores. They hire helpers when busy, and the owner takes the profit. Failing: three days in the red and they close.",
+    "Crew → Credits: shows the treasury, money in crew pockets, debt, prices with trends, yesterday's payroll, tax and printing, and the two laws. It also lists every business with its customers, cash, sales, helpers and trend. You can take a business over for the ship (the owner is unhappy and trust drops) or close it. Back someone's business: they pay from their own savings. A who-has-the-most and the-least list rounds it off.",
+    "Rooms: room sheets list their businesses and free stalls.",
+    "The paper gets a \"Business and credits\" section.",
+    "Switch: economy (Menu → admin switches).",
+    "Later: colony currencies and exchange rates, and money from peoples."
+   ]
+  },
+  {
+   "v": "v0.55.0",
+   "date": "Dec 9, 2026",
+   "title": "production page",
+   "items": [
+    "Log → Production: every resource (food, water, air, power, fuel, research, parts, metals, organics), showing today's made, used and net, the 7-day average with a trend arrow, a 14-day sparkline, and a status mark (✓ fine, ▼ shrinking with days left, ! trouble).",
+    "Tap a resource for every source that makes or uses it, with today, the week, and a \"stopped\" flag when a source has gone quiet. Missions, trades, building and events show as their own \"Other\" line.",
+    "Tap a source for its record: lifetime made and used, days running, average, best day, times it stopped, and a 30-day chart, with a button to the room.",
+    "Food is one resource for now; meat, vegetables and so on would be a split worth scoping."
+   ]
+  },
+  {
+   "v": "v0.54.0",
+   "date": "Dec 9, 2026",
+   "title": "copy a room, auto-staff missions",
+   "items": [
+    "⧉ Copy on any room (except lifts): the build ghost appears in the nearest free spot with the same type, layout, rotation and finish. Build as many copies as you like. Each copy, once built, catches up to the original's Mk level and decor by itself as resources allow.",
+    "✨ Fill the team on the mission planner, picking for Best results, Training (one expert plus the people who need the practice) or Safest (healthiest, most experienced). It also sets pilot, lead and specialist. You can still swap anyone.",
+    "Auto-fill leaves home: the captain, anyone marked Keep aboard (new checkbox on each file), the hurt or unwell, parents of babies, under-18s, councillors while a vote or ultimatum is open, and anyone whose job would fall below your personnel minimums. It tells you who stayed home and why.",
+    "↺ Last team reuses the team you last sent on that kind of mission (minus anyone who can't go now)."
+   ]
+  },
+  {
+   "v": "v0.53.0",
+   "date": "Dec 9, 2026",
+   "title": "everyone's DNA on file, memorials, the paper on files, install button",
+   "items": [
+    "DNA on file: the ship samples everyone who lives aboard or stays a day: crew, all sleepers, prisoners, survivors, colonists. The living are re-sampled daily, so body changes carry into a clone. Old saves fill everyone in when they load. \"Bank DNA\" became \"🧬 DNA on file\".",
+    "Gene vault is now its own screen: Everyone / Living aboard / Frozen / Dead / Away / Colonists / Prisoners / Animals, plus search, the crew filters and sorting. Anyone can be cloned in a cloning lab, dead or alive (same body, no memories).",
+    "Lift shaft falls: a rare accident, likelier on a run-down lift or a shaft with an unfinished stop. Can injure or kill. (life.json → mishaps, with an on/off switch.)",
+    "The dead keep their full file, plus an \"In memory\" card: when and how they died, their age, the farewell, who they left behind, the people in their life, and their story.",
+    "📰 In the Daily Gale: each file lists every issue that mentioned that person (front page marked); tap one to read that issue while it's still in the archive. Old saves pick up mentions from the issues they have.",
+    "Install on home screen: Menu → 📲 Install. Its own icon, full screen, works offline after the first load. iPhone shows the Share → Add to Home Screen steps and how to carry your save over (the iPhone app keeps a separate save, so export then import)."
+   ]
+  },
+  {
+   "v": "v0.52.0",
+   "date": "Dec 8, 2026",
+   "title": "first person",
+   "items": [
+    "New 👁 button on the deck view (and 🎥 Ride along on anyone's file). Three ways in: Walk as the captain: eye level, real walls and a ceiling, you can only pass through doors. The captain's own figure steps aside while you're them. Ride along: a camera just behind someone's shoulder as they live their day; it follows them between decks. Drag to look around. Free camera: fly anywhere, through walls, rise and lower.",
+    "Controls: a thumbstick (bottom left) plus drag-to-look on phones; W A S D / arrows / Q E (turn) / R F (up, down) on desktop.",
+    "Accessible way (no thumbstick, no timing): tap the floor to walk there; or use the buttons under the view: turn, step forward or back, \"Walk to…\" any room on the deck, open the room you're in, talk to whoever is nearest, take the lift to another deck, leave first person. A line under the view always says where you are and who's nearby, and screen readers hear each new room.",
+    "Tap a person in first person to open their file.",
+    "Fixed: the first-ever event in a new game didn't play (the watcher treated it as already seen); event captions could vanish if the screen redrew mid-event; a loaded save no longer replays its last event."
+   ]
+  },
+  {
+   "v": "v0.51.0",
+   "date": "Dec 8, 2026",
+   "title": "events play out live",
+   "items": [
+    "No cutaways: when an event resolves, it plays out around the ship in whatever 3D view is open — the exterior hull view, the deck you're on, and the bridge port view.",
+    "Meteor showers: glowing rocks with trails stream in from the side they came from; shields flash as a hex ripple when they hold, and rocks that get through hit the exact rooms that took damage — flash, sparks, smoke, flying debris, and a white vent of air on a breach.",
+    "Raiders / attacks you witness: red ships close in, trade laser fire with yours, hits land on the damaged rooms; if you win and fired, their ship blows apart.",
+    "Solar flares wash the ship in orange light with arcs over the rooms that got zapped; ion clouds crackle blue lightning; derelicts and distress calls show a drifting wreck (and the ambush ship if it was a trap).",
+    "Inside a deck: red-alert lighting, the camera shakes on hits, impacts and smoke appear in the rooms that were hit on that deck.",
+    "Sound: new synth sounds — red-alert klaxon, hull impact, shield hit, laser fire, explosion, flare roar, ion crackle, venting air, engine rumble — timed to the pictures. Each has a slot in data/audio.json so real recordings can replace them later.",
+    "Captions: a bar at the top tells what's happening, line by line, and is read out by screen readers.",
+    "Speed: the game drops to 1× while an event plays and goes back to your speed after (Menu → setting \"Slow to 1× while an event plays out\"). The decision pause at the warning is unchanged.",
+    "Reduced motion / calm mode: no effects or shake; you still get sound and captions.",
+    "Not yet: effects in the star-system view, and colony raids."
+   ]
+  },
+  {
+   "v": "v0.50.0",
+   "date": "Dec 8, 2026",
+   "title": "outfits",
+   "items": [
+    "From Humanaquarium's outfits, made ship-shaped: on shift, people wear their department's uniform (command red, engineering gold, medical white, science blue, security black...); asleep, sleepwear; on the day of a wedding, their best; otherwise their own clothes. The 3D figures change clothes in place as the day goes on, and the person's file says what they're wearing.",
+    "Data: life.json → outfits (colors per department).",
+    "Tests: section 53."
+   ]
+  },
+  {
+   "v": "v0.49.0",
+   "date": "Dec 8, 2026",
+   "title": "investigations, hearings, habits, shore leave, childcare",
+   "items": [
+    "Investigations: crimes nobody saw go on file. Security on patrol (and the brig guard) work them over the following days; the better their security skill, the sooner. A solved case lands in Crew → Authority marked \"Solved by … after an investigation\". After 10 days a case goes cold.",
+    "Hearings: any case can go to \"⚖ Hold a hearing\" instead of the captain's ruling. The council hears it if at least three are seated; otherwise three crew. Kind jurors and the accused's friends lean toward mercy; evidence from an investigation is weaker than being caught in the act. Not guilty closes the case; guilty, and the jurors pick the sentence. Either way the captain looks fairer, and nobody blames the captain for it.",
+    "Habits: people with a strong vice pick one up: synth-smokes, a drink after shift, or card games for rations. A small daily lift; smokes and drink wear on health; drink costs a little food (and is better with a still running somewhere); card players win and lose friendships. Shown on the person's file.",
+    "Shore leave: in orbit of a world with air you can breathe (scanned), or one with your colony, \"Shore leave…\" sends up to 8 crew down for 2 days in a ready craft. They come back happier, a little changed by the world, occasionally with a sprain. At a colony they make friends there and loyalty rises.",
+    "Childcare: with small children aboard and nobody on childcare duty, their parents are stretched thin.",
+    "Households were already in: partners share quarters, children live with a parent.",
+    "Tests: section 52 (an investigation, a hearing, a habit, shore leave there and back)."
+   ]
+  },
+  {
+   "v": "v0.48.0",
+   "date": "Dec 8, 2026",
+   "title": "the people close to you, weddings, birthdays, holidays",
+   "items": [
+    "Loved ones feel it. When someone goes to the brig, gets latrine duty, loses their post, goes back into cryo, gets hurt, or leaves for a colony, their partner, family and close friends get a mood about it and a line in their story.",
+    "Blame: when it's the captain's sentence (not the steward's), those close to the person think less of the captain; partners and family say so.",
+    "The captain's own partner: sentencing them hurts the captain, strains the relationship, and can end it.",
+    "The brig has visitors: partners most often, then family, then friends. Inmates sharing the brig can get into fights (both hurt, a day longer) or become friends.",
+    "Grudges: a victim's close ones turn against the attacker; payback is noticed and logged; kind people sometimes decide to let it go.",
+    "Weddings are events. Couples get engaged, set a day, and marry in the best room aboard (arboretum, observation lounge, chapel, commons...). Close friends and family come and the galley feeds them; the captain officiates if awake. A wedding is put off if one of them is in the brig. Files show \"Engaged to … · wedding on day N\".",
+    "Birthdays once a ship year (friends make a fuss; the big ones are noted).",
+    "Ship holidays: Launch Day, the Long Night, Green Day (if there's hydroponics), Remembrance. A small morale lift and a little extra food.",
+    "The Daily Gale picks all of these up.",
+    "Data: life.json → close, family.wedding, calendar.",
+    "Tests: section 31 (engagement, then the wedding), section 51 (close ones, blame, visits, the captain's partner, birthdays, holidays)."
+   ]
+  },
+  {
+   "v": "v0.47.0",
+   "date": "Dec 8, 2026",
+   "title": "the colony builder works like the ship's",
+   "items": [
+    "Same way of building as the decks. Modes: Look, Build, Path, Move, with Undo. Build: pick from the same kind of tile palette, tap the map to drop a green or red outline, nudge with the arrows or pick a column and row, Rotate, then Build here. The status line says why a spot won't work. \"Or let the builders pick a spot\" is still there.",
+    "Paths are painted by dragging, like corridors, with an Erase toggle. Growing the claim lives in Path.",
+    "Move a building (a quarter of its metals) and take it down (half the metals back; cancelling an unbuilt one refunds it all). Tap a building in Look for its panel. The landing hub stays put.",
+    "Undo covers building, paths, moving, taking down and growing the claim, for the current day, like the ship.",
+    "The 3D town is the building view now (the flat map is only for flat mode), with the decks' camera: drag to slide, ⟲ ⟳ to turn, pinch or ＋/－ to zoom, ◎ to recenter.",
+    "Buildings can rotate (their footprint turns), on the map, in 3D and in the rules.",
+    "Tests: section 50 (rotation, undo, moving, taking down, the hub stays). The browser test builds through the outline and Build here."
+   ]
+  },
+  {
+   "v": "v0.46.0",
+   "date": "Dec 8, 2026",
+   "title": "colony founding fixes: wake on the way down, pressure tents",
+   "items": [
+    "Sleepers revive on the way down. Founders taken from cryo arrive awake and get to work at once, groggy at half speed for 3 days (shown on the colony page). No more ten people lying in pods while nothing gets built.",
+    "Pressure tents come with every starter kit: a sealed bunk for each founder, so there's no air or bed warning on day one. People in tents are a little less happy. When everyone has a real bed (sealed ones where the air is bad), the tents fold away and the colony log says so. Tents show around the hub in the 3D town.",
+    "Bad air no longer blocks founding; instead the warnings say how many sealed beds the plan has, and that a bunkhouse or dome is needed soon.",
+    "Tests: section 46 checks founders arrive groggy and awake, and that the tents cover everyone."
+   ]
+  },
+  {
+   "v": "v0.45.0",
+   "date": "Dec 8, 2026",
+   "title": "the full manifest: 300 sleepers",
+   "items": [
+    "300 sleepers instead of 30. The original 30 are unchanged; 270 more come from tools/make_manifest.py (same seed, same manifest). The mix: 27 military, security and adventurers (marines, scouts, expedition guides, search-and-rescue, drone operators, gunnery, a militia sergeant...); 40 science and medicine; 54 engineers and techs; 40 farming, food and life support; 109 ordinary city jobs from Humanaquarium's list of 500 real roles (read-only copy).",
+    "Every job has a ship version shown on the person's file as \"Aboard\": a bartender runs a lounge counter, a teacher teaches with holo-lessons, an IT worker tends the shipnet. Jobs map to departments and skills as before, which drive duties, managers and colony jobs.",
+    "Adults only (19 to 64). Names from around the world. About 12% carry a secret.",
+    "Families among the sleepers: 14 couples, 8 pairs of siblings and 5 parents with grown children (plus the original three links), sharing last names where it fits.",
+    "Pods run in banks A to J. About 8% of the new pods are already weak.",
+    "Performance checked: the Manifest page renders 300 in about 56 ms; a game day takes about 7 ms.",
+    "Mat will hand-write some sleepers later; they'll replace generated ones by id.",
+    "Existing saves gain the 270 new sleepers on load (asleep, in their pods), with a note from CAM in the log.",
+    "Tests: two older tests depended on exact random draws (chicken breeding luck, a hit on the top of the ship); both now test the rule instead of the draw."
+   ]
+  },
+  {
+   "v": "v0.44.1",
+   "date": "Dec 8, 2026",
+   "title": "fix: people on the decks",
+   "items": [
+    "People and animals no longer move while the game is paused (the deck animation ran on the real clock).",
+    "People only cross between a room and what's outside it at a door. Each room has one door onto a corridor or a walk-through room (walk-through rooms open on every side), and the wall has a gap there. They used to cut straight through walls.",
+    "People stand beside the furniture instead of in it: each person keeps a spot toward a corner of the cell, and centers only to lie down.",
+    "Browser test: positions don't change while paused, and every route crosses walls only at doors."
+   ]
+  },
+  {
+   "v": "v0.44.0",
+   "date": "Dec 8, 2026",
+   "title": "manager orders, a test colony, firing first to save people",
+   "items": [
+    "Personnel officer → Minimums (Crew → Staffing → Managers): \"always keep at least N on this job\". The officer fills these first and never empties another minimum to do it. People you assigned by hand (🔒) stay put; the 🔒 button on anyone's file is the \"leave them alone\" list.",
+    "Cryo officer → waking orders: wake people trained for any job below its minimum first (on by default), and don't wake anyone if food is under a set number of days.",
+    "Admin → \"Found a test colony here\": skips the checks and founds a colony on the first solid world in this system with ten sleepers, so colonies can be tested without playing up to one.",
+    "New encounter: raiders attacking someone else. Sensors spot raiders attacking another people's ship (or settlers). Choices: *fire first* to stop them (win: their people are grateful, the crew is proud, the raiders' ship becomes a prize, survivors may join; lose: the raiders turn on us), *hail them to back off* (works if our guns look serious), or *stay out of it* (it costs trust and the crew's peace of mind). This is our rule: we fire first only to stop a crime or save people.",
+    "Tests: section 30 (minimums, the food-days limit), section 40 (the new encounter), section 48 (test colony)."
+   ]
+  },
+  {
+   "v": "v0.43.0",
+   "date": "Dec 8, 2026",
+   "title": "colonies, part 2: governors, control, the 3D town",
+   "items": [
+    "Governor: appoint any colonist on the colony page. Better leadership means they think things over more often.",
+    "How much you run it: *You build* (you decide everything; the governor fills jobs), *Advise* (the governor proposes the next building with a reason, and you approve or say not now), *Self-run* (the governor builds what's needed, growing the claim when it runs out of room). Appointing a governor moves a colony to Advise unless you've chosen otherwise.",
+    "Directives (up to two): grow, food, mining, defense, comfort. The governor sees to urgent needs first (water, food, power, beds, a clinic when people are sick), then the directives, and finishes what's started before planning more.",
+    "Requests: when the colony can't afford what it needs, it asks the Gale for supplies (with the reason and a deadline). Send it while overhead, turn it down, or let it lapse. Loyalty rises when you help and falls when you don't; a resentful colony is unhappy.",
+    "Loyalty shows in words and shape (★ devoted or loyal, ● uneasy, ▲ resentful).",
+    "The 3D town: on the colony page, Look shows the town in 3D: the world's ground and sky color, the claim, paths, buildings with roofs (fields with rows, a glass dome, tilted solar panels, a watchtower, a mine head, the hub's beacon), planned buildings as wireframes, and colonists walking the paths. Build and Path switch to the flat map for placing things. Reduced motion stops the walking.",
+    "The Space tab and the Colonies tab show \"!\" when a governor proposes or a colony asks for something.",
+    "Tests: sim section 47 (governor, modes, directives, proposals, self-run building, requests, loyalty). The browser test sets a governor, a mode and a directive, and draws the 3D town."
+   ]
+  },
+  {
+   "v": "v0.42.0",
+   "date": "Dec 8, 2026",
+   "title": "colonies, part 1: founding",
+   "items": [
+    "Space → Colonies → Found a colony. Each surveyed world (not gas giants) has three sites with soil, water, ore and natural shelter. Pick a site and a template: outpost, farm, mining camp or dome. Then pick founders: crew who go down (they leave their posts) and any number of sleepers woken straight from cryo on the ground (CAM picks the best-suited, in sound pods). At least 8 founders.",
+    "Check what we need lists everything blocking the landing: founders, a ready craft, the starter kit (food and water scale with the number of founders), air (worlds you can't breathe on need sealed beds for everyone), fields on the wrong air. Warnings flag what will hurt later: too little water, poor soil, no farms, little natural shelter from the world's exposure.",
+    "A town, not a ship: separate buildings on the planet's ground, joined by paths, inside a claim that can grow. A top-down map shows the ground in the world's colors, roofed buildings, fields, a dome and paths. Thirteen kinds of building: landing hub, bunkhouse, dome, farm field, greenhouse, well, condenser, solar array, mine, workshop, clinic, watchtower and storehouse. Buildings must touch a path. Place one by tapping the map, or let the builders pick a spot. Paths can be laid or lifted.",
+    "It runs every day, wherever the Gale is: founders build the plan from the kit, jobs fill themselves (builder, farmer, miner, maker, medic, guard; you can set them by hand), farms follow the soil, mines follow the world's resources and the site's ore, water and power matter, sealed beds matter where the air is bad, the world's exposure slowly changes people (natural shelter and beds reduce it), and hunger, thirst or bad air hurt and can kill. The colony keeps its own log; weekly colony news goes in the ship's log and the paper.",
+    "When the Gale is overhead: send supplies down or bring them up, send crew down to live there, or bring colonists back aboard.",
+    "Switch: Menu → admin → switches → colonies. Data: colonies.json.",
+    "Next (part 2): governor, the three management levels, directives, reports and requests, loyalty, and a 3D view of the town.",
+    "Tests: sim section 46 (sites, the needs check, founding with crew and sleepers, the town building itself, farming, adding buildings, transfers, running while the Gale is away). The browser test founds a colony through the screens and places a building."
+   ]
+  },
+  {
+   "v": "v0.41.0",
+   "date": "Dec 8, 2026",
+   "title": "The Daily Gale",
+   "items": [
+    "A morning paper. Every game morning a new issue is written from yesterday. It has a headline (the biggest story, picked in this order: births and deaths, hazards, the council, away teams, law and order, the rest), sections for each of those, one item of gossip from the crew's stories, crew numbers, morale and food, and an editorial from CAM that reads the mood and its trust in you.",
+    "Once you write the \"how they see us\" sentences for the peoples (peoples.json → seesUs), the paper sometimes quotes them.",
+    "Log → 📰 The Daily Gale, with back issues (the last 30 days). The Log tab shows 📰 when a new issue is unread. Menu → Settings → \"Open The Daily Gale each morning\" pops it open (off by default: at 8× an issue comes every 15 seconds).",
+    "Data: paper.json (sections, keywords, quiet-day lines, CAM's editorials).",
+    "Tests: sim section 45; the browser test opens the paper."
+   ]
+  },
+  {
+   "v": "v0.40.0",
+   "date": "Dec 8, 2026",
+   "title": "our own breeds, herd rules",
+   "items": [
+    "Codex → Our breeds: every hybrid we've made is listed as a breed that exists nowhere else. Each shows its generation, parents and whether it's fertile. You can name it and clone it (cloning adds to the same herd now instead of starting a new one).",
+    "Sterile breeds can turn fertile: an 8% chance per cloning batch, or 15% per mutation-lab exposure. Once fertile, the breed grows on its own.",
+    "Cross again: hybrids can be crossed with any animal of the same body class, including other hybrids. Each cross is a new generation (gen 3, 4…).",
+    "Animals → each herd → Herd size, slaughter, gifts: set a size limit, and pick what happens when it's reached: stop breeding, or slaughter the extras for food. \"Slaughter one\" works on any herd, sterile breeds included. You can give a pair (or one, if sterile) to a people we know. Our own breeds are a fine gift: a big attitude boost, plus supplies the first time each people gets that breed.",
+    "Pride: each breed aboard adds a little morale (up to +3) and research.",
+    "Data: husbandry.json → breeds.",
+    "Tests: section 23 extended (naming, size limit, slaughter, turning fertile, gifting, a third-generation cross, research). The browser test covers the herd rule, slaughter and naming in the Codex. Also fixed a test that assumed only one Poignant aboard; a rescue can bring another."
+   ]
+  },
+  {
+   "v": "v0.39.0",
+   "date": "Dec 8, 2026",
+   "title": "the council",
+   "items": [
+    "Crew → Council. Five appointed seats: Command, Engineering, Life support, Medical and Science. Councillors keep their regular jobs and get a small morale lift for the honor. Replacing one costs influence, and the person removed resents it.",
+    "Influence is the currency: it grows daily with CAM's trust, plus a little for successful missions and hazards handled well. You spend it to propose laws, force them through, replace councillors and keep edicts running. If it runs out, the costliest edict lapses.",
+    "Laws (voted on): rationing, work hours, births (moved here from Settings), the steward's sentence (moved here too), salvage share and prisoner treatment. Each councillor votes from their personality, their department and how they feel about you, and you see every vote with its reason. If a law fails, you can force it through at a cost in influence and trust, and the council remembers.",
+    "Edicts (your switches, no vote): double shifts, curfew, festival days, martial law, open door, the captain eats last, and CAM watching the corridors. Each has an upside, a downside and a daily influence cost.",
+    "The council pushes back: councillors bring their own proposals (accept or veto). Overrides, vetoes and ignored proposals build grievance. Push too far and they give an ultimatum: change a law within 5 days, or work slows, trust drops and they sulk.",
+    "Councillors show a \"Council\" badge on their file. Switch: Menu → admin → switches → council.",
+    "Fix: the Crew \"!\" now opens Authority for any new case (it counted cases before, so a new one could be missed).",
+    "Tests: sim section 44 (seats, jobs kept, votes with reasons, forcing, edicts, reappointment, ultimatum and slowdown, the council's own proposals, edicts lapsing, the switch). The browser test covers appointing, putting a law to a vote and switching an edict."
+   ]
+  },
+  {
+   "v": "v0.38.0",
+   "date": "Dec 8, 2026",
+   "title": "ship combat: prizes, boarding, prisoners",
+   "items": [
+    "Win a fight and the raider is disabled. It shows up as a prize at the top of Space → Missions, and the Space tab gets a \"!\". You can let them go (their people like that), take their cargo, or board it. Its people come to tow it away in about 2 days, and it's left behind if we fly off.",
+    "Boarding is a mission (\"Board a disabled ship\"): team of 2–6, security and marksmanship skills, launched from an EVA airlock. It works mid-trip too. Odds drop if they outnumber the team. Win, and their crew go to the brig (4 places per brig), and any captives they held are freed and can join us. The boarded ship can be stripped for metals and parts, or kept as a gunship if there's a free berth.",
+    "Prisoners (Crew → Authority → Prisoners): each is bitter ▲, wary ● or wants to join ★. Options: welcome aboard (only if they ask), parole (they work aboard under watch for 30 days; bitter ones may run), ransom (their people pay supplies and resent it), send home free (they like that), hand over for a bounty to another people we know, or release. Prisoners eat. They soften over time. An unguarded or over-full brig lets them escape.",
+    "How we treat raiders and prisoners changes the Poignant's attitude toward us. No slavery: nobody is sold or forced to work.",
+    "Data: events.json → combat; new mission \"board\" (missions.json, mission_rules.json).",
+    "Tests: sim section 43 (disabled ship, cargo, boarding, the brig filling, stripping, release, parole, joining, prisoners eating). The browser test covers the prize card and the prisoner list."
+   ]
+  },
+  {
+   "v": "v0.37.1",
+   "date": "Dec 8, 2026",
+   "title": "fix: lifts to the upper deck",
+   "items": [
+    "Lifts connected decks by their order in the list instead of by height. The upper deck is listed after the lower one, so a lift from the main deck never reached it: the stop said \"no access\" and corridors laid from it stayed red (cut off). Lifts now connect to the decks directly above and below.",
+    "Test: a lift stop on the upper deck is reachable. Browser test updated for the Crew \"!\" jumping to Authority."
+   ]
+  },
+  {
+   "v": "v0.37.0",
+   "date": "Dec 8, 2026",
+   "title": "damage model: armor by side, exposure, repair crews",
+   "items": [
+    "Armor by side: the hull's general armor covers every side, and armor plates count 2.5× on the side they're mounted on. Ship → Exterior lists armor for each side, and the hazard panel shows armor on the side about to be hit (when sensors can tell).",
+    "Exposure overlay (Ship → Overlay → Exposure): each room shows which outer sides it sits on. Green rooms are inside and sheltered. Hits land on the rooms nearest the side that's hit; decks above and below shelter the rooms under them, so a hit on the top of the ship may strike only empty hull.",
+    "Repair crews put half their effort into the worst-damaged room and spread the rest. A breached room logs when it's back in service. If nobody is on repair duty when damage lands, the report says so.",
+    "Turning events off drops anything pending.",
+    "Tests: sim section 41 (armor on one side, exposure, repair crews sealing a breach). The browser test checks the exposure overlay."
+   ]
+  },
+  {
+   "v": "v0.36.0",
+   "date": "Dec 8, 2026",
+   "title": "events and hazards",
+   "items": [
+    "Sensors warn of hazards ahead with a red bar on every screen showing what's coming and how long until it arrives. The game pauses so you can decide (Menu → Settings to turn that off). Nothing is timed.",
+    "Six kinds (data/events.json): meteor showers, solar flares, ion clouds, distress calls, derelicts and raiders. Where you are matters: flares only in orbit (worse at hot or unstable stars), ion clouds only in transit, and raiders are likelier near Poignant space.",
+    "The bridge decision: one to three choices per hazard. Brace, hold or evade. Angle shields to one side. Shelter or keep working. Go around or straight through. Answer or ignore. Strip a wreck or leave it. Pay, run or fight. Distress calls and wrecks let the captain lead the team (better odds; the captain can get hurt).",
+    "Standing orders (Menu → Standing orders) answer whenever you don't, including while you're away. The hazard panel can save your choices as standing orders. The same card lists recent hazards.",
+    "Damage: hits land on the rooms nearest the side that's hit. Armor and shields cut the damage. People in a hit room can be hurt (bracing mostly prevents it). A room knocked to 0 vents and seals itself off; very rarely someone inside is lost to space. Flares give magnetic exposure; flares and ion clouds can burn out systems.",
+    "Guaranteed early meteor shower around day 4 (nothing random comes before it). First raid around day 24: Poignant raiders.",
+    "Rescued survivors join the crew if there are bunks.",
+    "Switch: Menu → admin → switches → events.",
+    "Tests: sim section 40 (warning, choices, standing orders, salvage, raiders, breaches, 90 days with everything on, the switch). The browser test covers the bar, pause, decision, standing orders and the menu."
+   ]
+  },
+  {
+   "v": "v0.35.2",
+   "date": "Dec 8, 2026",
+   "title": "fix: blank star map on iPhone",
+   "items": [
+    "iPhone Safari only allows a few 3D views at once and quietly takes the graphics away from older ones. Closed 3D views (the helm viewport, the opening scene) weren't handing theirs back, so after a while the star map was left with none and drew nothing.",
+    "Every 3D view now returns its graphics when closed. Any view that loses them (star map, hull, decks) rebuilds itself on the next screen update, and straight away if it's on screen.",
+    "The star map also resets its camera if it ever gets an impossible position, and one bad frame can't stop it for good.",
+    "Tapping Crew while a case is waiting opens Authority directly.",
+    "Browser test: forces the map to lose its graphics and checks it comes back; checks the Crew \"!\" opens the case."
+   ]
+  },
+  {
+   "v": "v0.35.1",
+   "date": "Dec 8, 2026",
+   "title": "fix: admin \"finish construction\"",
+   "items": [
+    "The admin button set unfinished rooms to an impossible progress number (shown as NaN%), and they stopped building. It now finishes rooms, upgrades and craft properly.",
+    "Saves with stuck rooms are repaired on load: those rooms finish, since that's what the button meant to do.",
+    "The browser test now presses the button and checks every room really finished."
+   ]
+  },
+  {
+   "v": "v0.35.0",
+   "date": "Dec 8, 2026",
+   "title": "living together",
+   "items": [
+    "Each people has jobs it does best (data: peoples.json → crew.bestAt): their output counts extra (×1.2 to ×1.6), shown on their panel and in their duty fits. Thallin: crops, the arboretum, the scrubbers (\"plants answer to them\") Cindrak: ore refining, the reactor, gunner pods, fabrication Lumari: comms watch, helm watch, fish tanks, signal decoding Poignant: hull walks, craft maintenance, flight drills",
+    "Frictions, rare and fixable (Mat's guardrail): only between peoples that rub each other the wrong way (Cindrak–Thallin, Cindrak–Lumari). Arguments between them are more likely. Sharing a shift costs a little morale. Different shifts, a counselor or a commons host fixes it. Everyone else mixes freely. The Peoples page names each people's friction.",
+    "One crew: the first friendship across two peoples is announced, and while any such friendship exists, everyone gets a small morale lift.",
+    "Envoys: send an alien crew member home as our envoy (their panel, in their system). Their people warm to us (+15). Dealings (gifts, trade, sharing tech) work from anywhere, and trade terms are 25% better. Bring them home from the Peoples page when you're back in their system."
+   ]
+  },
+  {
+   "v": "v0.34.1",
+   "date": "Dec 8, 2026",
+   "title": "map panning, names everywhere, injuries",
+   "items": [
+    "Moving the map: System and Cluster views can now be moved, not just turned and zoomed. Two fingers slide the view (right-drag or shift-drag on a computer). New on-screen ＋ / － / ◎ recenter buttons.",
+    "Every name is a link: names in the Captain's log, CAM's bar, mission reports, debriefs, the operations board, managers' changes and a person's story all open that person's file.",
+    "Injuries: when someone's health falls below 35 they are injured. They go off duty, rest in the med bay (or their bunk), and can't go on missions. They heal 3 a day in a med bay, 1 a day without, plus the usual healing. They're back on their old duty at 60. CAM logs both changes. Their card shows 🩹 Injured, off duty."
+   ]
+  },
+  {
+   "v": "v0.34.0",
+   "date": "Dec 8, 2026",
+   "title": "one star map, three views",
+   "items": [
+    "Space → Star map is now one 3D view with three buttons, replacing the stacked maps (Mat's idea): ✦ Cluster: every system as a glowing star in its color (gray if uncharted), names on charted ones, your sensor range as a teal ring, an amber ring where you are, a white ring on the one you've picked, and the dashed course line with the Gale crossing it during a jump. A faint spiral galaxy sits far below, showing the cluster's place. Tap a star to see it in the panel below. ☀ System: the system you're in, as in v0.33. 🛰 Follow the Gale: follows the ship, a bit farther back than before.",
+    "The ship is slimmer: a long hull with a nose cone, swept fins and an engine glow.",
+    "The flat-graphics setting keeps the old 2D chart. The system list and world list below still say everything in words."
+   ]
+  },
+  {
+   "v": "v0.33.0",
+   "date": "Dec 8, 2026",
+   "title": "moving around a system",
+   "items": [
+    "The Gale orbits one world at a time. A new game starts in orbit of Landfall I. Arriving in a new system puts you at its outermost world.",
+    "Fly here: hops between worlds take game hours, longer for worlds farther apart and slower for a heavier ship. Neighbors are about an hour and a half; across the home system, about six. Short hops burn a little fuel.",
+    "The bridge only scans the world you're orbiting (Mat's rule). Craft missions can still reach any world in the system. No missions launch while the ship is between worlds.",
+    "3D system view (Space → Star map, for the system you're in): the star in its color, worlds on their orbits, colored by type once scanned (gray until then), gas giants with rings the Gale circling its world with an amber ring underneath, and arcing across while under way drag to turn, pinch or scroll to zoom tap a world for its details and Fly here / Scan \"Follow the Gale\" zooms in to the ship Reduced motion holds everything still. The world list below says the same things in words."
+   ]
+  },
+  {
+   "v": "v0.32.0",
+   "date": "Dec 8, 2026",
+   "title": "mission reports",
+   "items": [
+    "Teams report in about seven times per mission: departure, transit, arrival, the work, an event, more work, heading home. Each report is tinted by tone (green going well, amber rough, blue something seen).",
+    "The story matches the outcome: the result is rolled at launch (decisions can still change the odds), and reports lean the way it will end. A few bumps still turn up on runs that go fine.",
+    "Real details: the pilot (or CAM flying remotely), the lead and the specialist by name, the planet and its world type, creatures actually known there, ore on mining runs. Orbital scans have their own lines. Decisions show as \"Holding for orders\".",
+    "Operations board: each running mission shows its latest line and a 📻 Reports button, with a \"new\" badge.",
+    "Recent missions have a Debrief button: the result, what came back, each person (fine, hurt or didn't come back), exposure taken, odds at launch and days out, plus the full report log.",
+    "Data: data/mission_feed.json (lines per phase, good and rough, plus events by world type)."
+   ]
+  },
+  {
+   "v": "v0.31.0",
+   "date": "Dec 8, 2026",
+   "title": "crime, the brig and authority: the Humanaquarium port, part 3",
+   "items": [
+    "Crime (switch: crime), the Humanaquarium idea scaled to a ship: pressure (low morale, grudges, impulse, vice, unkindness) against restraint (security on patrol, a harsh captain's reputation, a recent punishment). Crimes: stealing from the stores (small, and never from a nearly empty store), running an illegal still, smashing up a room, attacking or harassing someone they hold a grudge against. Security on duty (patrol and brig guard) catches more. Uncaught crimes are logged as \"nobody saw who\".",
+    "Cases (Crew → Authority, with a ! on the Crew tab): sentence each caught crime. Options: a warning, latrine duty, take their post, the brig (8 days; needs a brig), or back into cryo. Every sentence goes on their record. While you're away the steward gives latrine duty.",
+    "The brig: prisoners sit in the brig and don't work. Without a guard on duty they may slip out, and with no working brig they walk out.",
+    "The captain's hand (a person's panel): commend, extra rations, shore leave, a party, reprimand, latrine duty, the brig, pair them with someone, keep them apart. Visible to all. Each act takes about 1.5 hours of the captain's time, one at a time. Every crew member reacts by personality. Kind crew prefer mercy; hard-nosed crew respect punishment if it was deserved. Reputation tracks kind ↔ harsh and fair ↔ arbitrary.",
+    "CAM's hidden hand: spoil their rations, start a rumor, nudge two people together, let a specimen loose in their quarters, expose their secret. Each costs CAM's trust, and CAM refuses when trust is too low. Sometimes the crew finds out: reputation and trust fall.",
+    "Sandbox switch (off by default): lightning strike, fountain of youth, sudden talent, make them fall for someone, start a feud, fire in their quarters, bad hair day.",
+    "Daily life: prisoners spend the day in the brig, latrine duty happens in the evenings, shore leave means no shift that day, and the captain's meetings show on the deck."
+   ]
+  },
+  {
+   "v": "v0.30.1",
+   "date": "Dec 8, 2026",
+   "title": "mission fixes from Mat's testing",
+   "items": [
+    "No duplicate missions: a lead, species or people with a team already out on it isn't offered again, and launching twice on one target is refused. The Leads list says \"A team is out on it\".",
+    "The team list shows every role each person could take on this mission, before you pick anyone: pilot (craft missions), lead, and the mission's specialist, each with ▲ ● ▼ and a number."
+   ]
+  },
+  {
+   "v": "v0.30.0",
+   "date": "Dec 8, 2026",
+   "title": "the lab rework",
+   "items": [
+    "Each xenobiology lab runs its own study, picked on the Lab board (Crew → Animals → Labs) or from the Codex. Two labs can study two species at once, or both work on one.",
+    "Animals are held per lab. A capture fills the labs with the most room first. Each lab shows its own count and capacity.",
+    "Crew matter: the people on the lab's crew (or its chemist) do the study and care for the animals. Each person works in a set lab, the same one they walk to on the deck. With no carers, or no food, the animals' condition falls; at worst one dies, and CAM warns before that.",
+    "Freezing: held animals can be frozen in the cryo bay (6 places per bay; they don't eat) and thawed back into a lab.",
+    "DNA on file automatically: any species a lab has held, captured or frozen is in the gene vault for cloning, marked \"catalogued, not yet studied\" until the study is done.",
+    "3D: held animals stand in the lab they're actually in.",
+    "Old saves: held animals are spread into the labs, and the old single study becomes the first lab's study."
+   ]
+  },
+  {
+   "v": "v0.29.0",
+   "date": "Dec 8, 2026",
+   "title": "stations: crew plus specialists, and every duty does something",
+   "items": [
+    "New data, data/stations.json: each working room has one station crew duty for the everyday work, plus specialist posts (most rooms 0–1, a few 2–3). The crew uses the best of the station's two related skills. Specialists count as crew too, as Mat asked: one botanist alone keeps hydroponics running and adds their specialty. A staffed room wears half as fast.",
+    "Folded duties: planting and harvesting fold into hydroponics crew; mucking the pens into feeding the herd. Saves move people over automatically. The old IDs stay in the data as aliases.",
+    "Every duty now does something. 29 duties had no effect; each now has one: helm officer: shorter jumps; navigator: less jump fuel fuel handler: reactor burns less botanist: more food surgeon: badly hurt heal fast; counselor: lifts low morale; exposure tech: unsettled exposure fades sample analyst: research; chemist: medicine from organics; gear maker: suits cost half baker, ration desk and services: morale stores crew: less waste teacher: children learn in class; crèche: parents worry less comms watch: language study creeps forward; signal analyst: new leads hull walks: repairs; ore refining: silicates into metals; ice processing: ice into water and fuel mission planner: better odds; flight instructor: pilots stay sharp; mentor: faster training security patrol and brig guard: fewer arguments and fights leak checks: air and water; rewiring: power",
+    "16 new crew duties for social and service rooms: lounge staff, gym trainer, stage crew, studio artist, rec deck staff, groundskeeper, commons host, laundry, barber, swap meet runner, archivist, memorial keeper, habitat keeper, seed vault keeper, cloning tech, sim instructor, observation guide. People work the bars now.",
+    "The validator refuses any duty that isn't part of a station or that does nothing.",
+    "Duty tiles and room staff panels label each job (Station crew / Specialist: Botanist / Anywhere / Manager post) and say what it does. Room panels say whether the room is staffed.",
+    "This station model will carry over to colony buildings."
+   ]
+  },
+  {
+   "v": "v0.28.0",
+   "date": "Dec 8, 2026",
+   "title": "craft parts store",
+   "items": [
+    "Taking a module out of a craft (refit to Empty, or swapping) puts it in the parts store instead of refunding half.",
+    "The refit panel shows \"N in store (free)\" on each module: fitting a stored module costs nothing, so parts move between craft.",
+    "The parts store list can scrap a module for 75% of its materials.",
+    "Breaking up a craft sends all its modules to the store and returns 75% of the hull.",
+    "Undo includes the store. The selected mission type is also highlighted with a ✓ (v0.27.1)."
+   ]
+  },
+  {
+   "v": "v0.27.0",
+   "date": "Dec 8, 2026",
+   "title": "families: the Humanaquarium port, part 2",
+   "items": [
+    "Ported from Humanaquarium (read only): its romance check, couple rules, pregnancy, birth, death rates and funerals, with the same numbers where they fit. Settings live in data/life.json → family.",
+    "Romance: a new \"flirt\" interaction between compatible adults. It follows attraction, a sensible age gap and no relatives; other body plans aren't included yet. Romance builds until two people start seeing each other. Jealousy if a partner is in the room. Rare secret affairs, which can be found out.",
+    "Couples: dating couples move into the same quarters after a while and marry (with the captain officiating if on their feet). They break up or divorce if affection sours.",
+    "Children: pregnancy (about 9 game weeks), with the number of children each parent wants same-sex married couples can have a child from the embryo bank (needs the seed vault) births can be paused in Menu → Settings until the council exists babies sleep and play; children 6–17 go to class in the schoolroom work at 14 (Training only), any duty at 18 children eat half rations and are drawn smaller on the deck",
+    "Inheritance: traits and stats are a blend of the parents. Parents' permanent body changes (tier 2+) give the child a tolerance. Poignant + human children are born void-tolerant (Mat's idea).",
+    "Aging: a game year is 120 days. People age only while awake, so cryo pauses it. Humanaquarium's mortality curve applies to the awake; birthdays at 14 and 18 are noted.",
+    "Deaths: a service is held the next afternoon in the chapel, memorial, observation lounge or commons (or \"committed to the stars\" if none exists). Family and friends attend and grieve; partners are widowed.",
+    "Panels: age now (with age at sleep), partner (💍 married, ♥ seeing), expecting 🍼, children and parents as links, inborn tolerances. Crew cards show the same badges.",
+    "Crew stories gain weddings, breakups, discovered affairs, births and services.",
+    "Next in the port: crime, the brig and sentencing; the captain's hand, CAM's hidden hand and the sandbox switch."
+   ]
+  },
+  {
+   "v": "v0.26.0",
+   "date": "Dec 8, 2026",
+   "title": "managers",
+   "items": [
+    "Two new duties: personnel officer (bridge, leadership) and cryo officer (cryo bay, cryo tech). Crew → Staffing → Managers appoints them, sets policies and shows their recent changes.",
+    "Personnel officer: fills and rebalances stations every day. Policies: best fit, fill empty places, keep people where they are, happiness first (only trained jobs). The department priority list is reorderable. Better leadership means more changes a day.",
+    "Cryo officer: wakes sleepers every day. Policies: CAM's picks, failing pods first, fill skill gaps, one department. Limits: bunks to keep free, and stop below a set food or medicine level.",
+    "Locks: anyone the captain assigns by hand is 🔒 locked, and managers never move them. Lock or unlock anyone from their panel.",
+    "Managers are people: their moves go in the log, they gain experience, and CAM speaks up if the personnel post empties.",
+    "Volunteering (switch: volunteer): with no personnel officer, people without a job sometimes take one they're trained for, the way Humanaquarium people find work.",
+    "Data: data/managers.json."
+   ]
+  },
+  {
+   "v": "v0.25.0",
+   "date": "Dec 8, 2026",
+   "title": "crew management",
+   "items": [
+    "Duty picker grid: \"Choose a duty…\" on a person's panel opens tiles grouped by department. Each tile shows fit as a color (red to amber to green) plus a symbol and number (▲ good, ● okay, ▼ poor). Each tile also shows how many are working there and whether the room exists. Search, sort (best fit, department, fewest working) and a department filter. The old list is still there.",
+    "Staffing board (Crew → Staffing): people down the side, departments across the top. Each square is that person's best fit in the department; their current department is outlined. Tap a square to pick a duty there.",
+    "Room staff: a built room's panel lists its jobs and who is in them. \"+ Add someone\" lists the crew by fit; ✕ takes someone off.",
+    "Mission roles (data: mission_rules.json → roles): Pilot is required for craft missions. Anyone can fly, or CAM flies remotely at a penalty, which beats a pilot with no training. Mission lead is optional. No lead on a team of 3 or more costs a little. One specialist per mission type: medic on landings and hunts saves lives; engineer on mining and salvage raises yield; navigator on gas skims saves fuel; scientist on samples; security on leads; comms specialist on first contact. The odds line shows what each role adds. The best pilot is picked by default.",
+    "CAM folds to one line (▴/▾), remembered on this device.",
+    "Life speed (Menu → Settings): 2, 4, 8 or 16 real minutes per game day at 1×. It slows everything together and is saved with the game."
+   ]
+  },
+  {
+   "v": "v0.24.0",
+   "date": "Dec 8, 2026",
+   "title": "daily life: the Humanaquarium port, part 1",
+   "items": [
+    "Ported, not rewritten: Humanaquarium's activity table was dumped read-only (tools/source/ha_acts_full.json) and converted by tools/make_life.py into data/life.json: town places mapped to ship rooms (bar → lounge, park → arboretum, diner → mess hall, church → chapel) car, money, weather and election activities dropped labels given ship tech: holo-vids, tablets, the shipnet, vaping the 24 ship-only activities from phase 0 added: keeping vigil by a pod, watching the stars, ring-ball 191 activities in all",
+    "The engine follows Humanaquarium's: six needs fall by the hour each person scores what's open to them (need deficits, interests, personality, repetition, time of day) and picks among the best activities fill needs while they last",
+    "Shifts: day, swing or night, set on the person panel. Work comes first during a shift, and people get dragged out of bed for it. Night workers live the same day shifted.",
+    "People talk: crew sharing a room, mostly in social rooms like the mess hall, lounge and commons, chat, joke, have heart-to-hearts, argue, help, teach and gossip. Friendships and rivalries build from it, with moods (\"Good moment with Ana\") and small stories.",
+    "Morale: needs and moods now feed into it (small effect).",
+    "Person panel, \"Right now\": what they're doing, where and why their shift needs bars today so far the people in their life moods their story",
+    "Crew cards show what each person is doing at a glance.",
+    "Follow on the deck: the deck camera trails the person, with an amber ring under them and a bar saying what they're doing. It switches decks when they take the lift.",
+    "On the deck: crew walk to the room of whatever they're doing, with an activity icon over their heads, and lie down to sleep.",
+    "Log → Crew stories: friendships, quarrels and kindnesses, with tappable names.",
+    "System switch: life (Menu → admin). Catch-up after time away skips the hour-by-hour detail for speed.",
+    "Next in the port: relationships and families (romance, partners, children, aging, deaths and funerals), then crime, the brig and the captain's authority."
+   ]
+  },
+  {
+   "v": "v0.23.0",
+   "date": "Dec 8, 2026",
+   "title": "finding people, build priority, a better start",
+   "items": [
+    "Search, filters, sorting and favorites on Crew and Manifest: type to search by name, job, skill, origin or duty filter by department, skill, sex, age, state and people sort by name, age, best skill, worst pod, morale or health ★ favorites, with a favorites-only button On the manifest, search only sees what the files show; corrupted fields stay hidden until CAM's trust grows.",
+    "Build priority: a Build queue card on the Ship tab lists every job in order, each with ▲ High / ● Normal / ▼ Low. Builders work the top job; new rooms come before upgrades at the same priority. An unfinished room's panel has the same buttons.",
+    "A better start: 220 metal and 60 parts (was 120/40). CAM's drones recycle 1 metal of scrap a day.",
+    "Strip for scrap: the Repair list can strip a sealed dead section instead of repairing it (3 metal per cell, about 70 on the main deck). That part of the hull is gone; it can be rebuilt later at full price."
+   ]
+  },
+  {
+   "v": "v0.22.2",
+   "date": "Dec 8, 2026",
+   "title": "small fixes from Mat's play notes",
+   "items": [
+    "Ship status on the Ship tab folds up (tap its title). Folded, it still shows warnings, such as resources running low. Remembered between visits.",
+    "Moving a room says plainly that it costs a quarter of the build cost and how much you have."
+   ]
+  },
+  {
+   "v": "v0.22.1",
+   "date": "Dec 8, 2026",
+   "title": "exterior touch fix",
+   "items": [
+    "Mat couldn't pinch, zoom or drag the exterior view on his phone. The page was grabbing vertical drags as scrolling, and there was no pinch at all. Now: one finger turns and tilts the ship, two fingers pinch to zoom and drag to pan, a tap still picks a spot, and the page stays put while you touch the ship. The Home button resets the view. The browser test now does a real touch drag and pinch on the phone size."
+   ]
+  },
+  {
+   "v": "v0.22.0",
+   "date": "Dec 8, 2026",
+   "title": "alien crew",
+   "items": [
+    "Volunteers: once a people is warm toward us (attitude 15+) and we can really talk, one of them asks to join about once a month (Space → Peoples). The offer waits 10 days. Bring them aboard in their system: a ready craft carries them up (the Poignant come by ship), and they need a bunk. Up to 4 per people.",
+    "Their own bodies and needs (data/peoples.json → crew): the Thallin drink water instead of eating and breathe out air; the Cindrak grind metal into their food; the Lumari need water and organics; the Poignant eat like us. Each people's skills and stats lean their own way.",
+    "A home aboard: new room, the alien habitat (tuned to one people, holds 4). Plant people also live in hydroponics or an arboretum, the Lumari in aquaculture tanks, the Cindrak near the reactor. Without a home they lose morale and slowly get sick; CAM warns once.",
+    "Exposure: their home world's exposure barely touches them (30%). Poignant volunteers arrive already changed by centuries in the void. Body changes tint how other peoples are drawn.",
+    "The crew adjusts: the first of a people aboard makes the human crew uneasy (small morale dip) that turns into pride over about two months. Having them aboard keeps their people warm toward us; if one dies with us, their people hear about it.",
+    "Missions: someone from a world's own biome on the team improves the odds there.",
+    "Back to cryo: anyone awake except the captain can be frozen again (cryo bay, 1 medicine) and woken later like any sleeper. Useful for long trips and for crew we can't feed.",
+    "How other peoples look: crew from non-human peoples appear with their own body in lists, panels and walking the decks in 3D.",
+    "Each people now has a \"How they see us\" sentence for Mat to write; once written, CAM quotes it at first contact and the Peoples page shows it."
+   ]
+  },
+  {
+   "v": "v0.21.0",
+   "date": "Dec 7, 2026",
+   "title": "the peoples",
+   "items": [
+    "Four peoples (data/peoples.json; names are placeholders for Mat to choose): the Thallin (rooted fungal network, settled, chemical language), the Cindrak (shelled, honor-bound, volcanic, industrial, spoken language), the Lumari (deep-ocean tentacled, settled, speak in light), and the Poignant (descendants of the Poignance, the ark that left Earth centuries before us; interstellar scavengers who speak an old form of our language). The Glassreef Builders are gone; only their relics remain. Each people descends from one of the animal families, so its body follows that family's plan. They are placed on suitable worlds from the game's seed; nobody lives at Landfall.",
+    "Finding them: survey landings on their worlds show signs of a people (industrial peoples show lights even from an orbital scan). The world list and the Peoples page then show them.",
+    "First contact (new mission): pick an approach (slow and careful, gifts, or in strength). How it goes depends on their temperament and tech: warm, wary, cold or hostile, and rarely, with a tribal people, worship. It sets their starting attitude and leaves a trophy.",
+    "Language: real talk needs study (research). Spoken languages come quickly, light takes longer, chemical signals longest; the Poignant are understood almost at once.",
+    "Dealings (in their system, with a ready craft): gifts, trade (each people wants certain goods and offers others, better terms when they like us), and sharing technology. Sharing is an intervention: a consequences card first shows what changes, the risks and CAM's view. After a season their tech rises a level; rival peoples resent it. Releasing animals on a world where a people lives shows the same kind of card.",
+    "Poignant ships may hail the Gale on arrival near their base. A decision with no timer: give supplies, talk, or refuse. Refusing without guns or drones means they board and take it anyway, damaging a room. The steward gives supplies while you're away if we can spare them. Their dialog is TODO for Mat.",
+    "Space → Peoples lists everyone known, with pictures, attitude in words and numbers, language progress and dealings."
+   ]
+  },
+  {
+   "v": "v0.20.0",
+   "date": "Dec 7, 2026",
+   "title": "the gene vault and cloning",
+   "items": [
+    "Gene vault (Crew → Animals): the ship's DNA library. Every Earth animal is in it from the start; every fully studied species and every hybrid is banked automatically; people are banked from their panel with a working med bay (1 medicine). Banked people keep their permanent (tier 2+) body changes in the sample.",
+    "Cloning lab (new room; needs crystals and exotics): grows 2 animals of any banked kind in 4 days (so a vault that ran out of chickens isn't the end), or a person in 20 days. One job per lab.",
+    "Cloned people arrive as adults (18) with the same body, stats, temperament and permanent changes, a name with \"II\", no skills and no memories. Their panel says who they were grown from. CAM has thoughts."
+   ]
+  },
+  {
+   "v": "v0.19.0",
+   "date": "Dec 7, 2026",
+   "title": "breeding, the mutation lab, crossbreeding, release",
+   "items": [
+    "Breed for a trait (bigger, breeds faster, hardier, calmer, produces more). Every birth nudges the herd that way, faster with people on \"Breeding animals\". Shown on the card as \"Bred for: produces more +0.4\".",
+    "Mutation lab (now available from the start; costs crystals and exotics): expose a herd to any exposure except Hollow (1 exotic each time). Tiers come at the same points as people (25/60/100): the herd gets hardier and more productive and takes on that exposure's colors and, at tier 3, a glow.",
+    "Crossbreed two domesticated herds, following the agreed rules: same family already breed together; same body class can cross with a chance (better with breeders), producing a hardy hybrid that is usually sterile (like a mule) but sometimes fertile (a new breed); different body classes can't (a gene lab later). Example: dog × goat (both furred) can work; dog × chicken can't.",
+    "Release animals onto a surveyed world in the current system. Fit comes from how well the body class suits that biome, hardiness, and whether the herd carries that world's exposure. Under 20% they die off, a middle fit settles in, a high fit can turn invasive and crowd out native species. Released animals become an introduced species on that world (in the Codex), ready for native peoples to tame later."
+   ]
+  },
+  {
+   "v": "v0.18.0",
+   "date": "Dec 7, 2026",
+   "title": "decor, the captain's quarters, aquariums, trophies, 3D animals",
+   "items": [
+    "Decor (data/decor.json): every room has decor slots (1 by default, more in social rooms and bigger rooms). Items: plants, rug, bookshelf, wall art, warm lamp, window seat (needs a window to space), pet bed, aquarium, the captain's desk and a star chart. Decor lifts the morale of whoever works in that room. Add and remove from the room panel; undo works.",
+    "Captain's quarters (new room, one per ship): 6 decor slots, its own morale for the captain, and it passes down the captain line.",
+    "Aquariums take two tame fish from the pens (thawed goldfish or tilapia, or a tamed alien swimmer); taking the tank down returns them. The fish swim in a tank on the deck.",
+    "Trophies come from your story: stone from a world's first landing, finds from investigated leads, the first collar of a captured species, a skull from a great hunt, a preserved specimen after a study. Put them on display in any decor slot.",
+    "3D animals built from the same body plans as the Codex pictures: herds wander their husbandry pens, held specimens sit in the xeno lab, fish swim in aquariums. Still with reduced motion.",
+    "docs/test_checklist.md: everything to test since v0.5, kept current."
+   ]
+  },
+  {
+   "v": "v0.17.0",
+   "date": "Dec 7, 2026",
+   "title": "the seed vault, herds and pets",
+   "items": [
+    "Seed vault (new room, part of the starting ship beside the galley; older saves get one too): frozen embryos of 19 Earth animals (data/husbandry.json): chickens, ducks, goats, sheep, pigs, cattle, horses, donkeys, rabbits, dogs, cats, ferrets, canaries, tortoises, tilapia, goldfish, honeybees, lab mice and fruit flies. Finite and precious: when a kind runs out, it's gone (until cloning).",
+    "Husbandry bay is now available from the start (cost changed to metals and parts so you can build it). Each holds 12 space; animals take space by size.",
+    "Thaw 2 animals at a time (2 medicine); Earth animals arrive tame. Live specimens from the xeno lab can move into the pens.",
+    "Herds eat food daily, stay healthy with people on \"Feeding the herds\" and \"Mucking out pens\", breed when healthy and there's room, and produce once domesticated: eggs/milk/honey (food), fiber and wool (organics), lab animals (research). \"Butchering\" turns surplus food animals into food. Starved or neglected animals sicken and die.",
+    "Taming: wild species start at 0. People on \"Taming a specimen\" raise it (faster for naturally tame, gentle species). At 80% the herd is domesticated.",
+    "Pets: domesticated companion or fun animals can be adopted, one per person, named, with a personality (cuddly, energetic, escape artist, food thief, loud, biter, lazy) and little log stories. Owners get a morale boost; pets eat a little; they grow old and die, and their people grieve for a few days.",
+    "Crew → Animals: pens, holding, pets and the seed vault in one place. The person panel shows their pet."
+   ]
+  },
+  {
+   "v": "v0.16.0",
+   "date": "Dec 7, 2026",
+   "title": "planet life and the Codex",
+   "items": [
+    "30 hand-made animal families (data/fauna.json) across the 12 kinds of world: ash grazers, cinder stalkers, frost lopers, sky whales, glass crabs, reef mantles, meadow hoppers and more. Each family has a body class (avian, aquatic, furred, reptilian, shelled, tentacled, plant-like, insect-like, two-legged, gas-floater) for the agreed breeding rules, plus how it moves, what it eats, size and temper ranges, how tamable it is, what it's good for, and its look.",
+    "Every world rolls its own species from the families that live in its biome (barren moons few, temperate worlds many), each with its own name (\"Striped frost loper\", \"Greater dusk tide grazer\"), size, temper, hardiness, breeding rate, smarts, tamability, colors and body. Generated from the game's seed per world, so the same seed always gives the same animals and nothing else in the game changes.",
+    "Finding them: survey landings reveal about half a world's species, scouting parties the rest. Worlds show \"life: N species, M seen\" once surveyed.",
+    "Codex (Space → Codex): every species you've seen, grouped by world, with a picture drawn from its body plan, a full description in words, and what you know: ◔ seen, ◑ sampled (diet, temper, hardiness), ● studied (uses, tamability, breeding rate, smarts, breeding class).",
+    "New missions: Specimen capture brings live animals home (needs room to hold them), Hunting brings food, organics and hide (hide becomes parts) and thins the wild population. Overhunt and the species is gone from that world, and CAM warns you before it gets there. Sample collecting now samples a seen species. Temper and size make captures and hunts riskier.",
+    "The xenobiology lab is now available from the start. Each one holds 4 live specimens (they eat a little food) and studies one species at a time with people on \"Studying a specimen\"; live specimens study faster. A finished study gives +20 research.",
+    "Release held specimens back to their world when you're in that system."
+   ]
+  },
+  {
+   "v": "v0.15.0",
+   "date": "Dec 7, 2026",
+   "title": "you can see the changes",
+   "items": [
+    "Body changes show on people everywhere: the 3D crew walking the decks, the small portraits in lists, and a new full-body picture in the person panel (shown once someone has a change).",
+    "data/mutation_looks.json gives each exposure type a color, a glow and four signature shapes. Tier 1 is an accent (glowing eyes, a patch, colored hands or feet). Tier 2 recolors and plates the zone. Tier 3 changes its shape, matched to the change's name: Basalt crest, Furnace core, Magma veins, Tentacle arms and legs, Lantern eyes (glowing antennae), Living geode shell, Mycelial roots, and so on.",
+    "A shared shape library (crest, caps, spikes, frills, horns, antennae, elongated head, facets, tendrils; shell, core, growths, fins, frost; tentacles, claws, blades, sparks, vines, veins; tail, roots, stilts, webbing, tentacle legs) that both the 2D and 3D renderers draw. New shapes can be added and reused by animals later.",
+    "The words stay alongside: every picture has the same changes listed in text."
+   ]
+  },
+  {
+   "v": "v0.14.0",
+   "date": "Dec 7, 2026",
+   "title": "exposure in play",
+   "items": [
+    "The exposure design from Phase 0 now runs (data/exposures.json rules, doses in data/exposure_rules.json). Everyone tracks exposure points per type per body zone.",
+    "Sources: landing missions dose the whole team with that world's exposure (scaled by mission length and type; orbital scans dose no one); some duties dose a zone (reactor shifts: volcanic, internal; rewiring: bioelectric, arms; hull walks: hollow, everywhere...); crossings between stars build Hollow on everyone aboard.",
+    "Changes: at 25 points a zone shows the strongest type's tier 1 change, permanent at 60 (tier 2), complete at 100 (tier 3). Each tier adds to the zone's stat (head: wit, torso and internal: grit, arms: might, legs: agility), which feeds skills. Every change is logged with what it looks like. 10+ points of a type gives tolerance: better odds on worlds of that type.",
+    "Sealed suits (2 parts per person) cut a mission's exposure by 60%. The mission screen warns how much each person will take.",
+    "Fading and reversal: tier 1 fades without fresh exposure; tiers 2 and 3 never do. A working med bay can reverse a tier 1 change for 10 medicine.",
+    "The person panel shows body changes in words (what it looks like, the stat bonus, the type's drawback) and, with a med bay, a full exposure scan."
+   ]
+  },
+  {
+   "v": "v0.13.0",
+   "date": "Dec 7, 2026",
+   "title": "missions as a system: rules, operations, decisions, leads",
+   "items": [
+    "Mission rules (data/mission_rules.json) drive nine mission types: orbital scan, survey landing, scouting party, mining run, ice harvest, gas skimming, salvage, sample collecting and investigating a lead. Each says what it needs (a room or a ready craft), what it aims at (a world, the system, or a lead), which worlds qualify (scan level, biome), what it yields (fixed ranges or the world's own resources), whether a craft's hold multiplies the haul, and its chance of a mid-mission decision and of turning up a lead.",
+    "Worlds open up in layers: an orbital scan reveals the biome; a survey landing maps resources and hazards; a scouting party readies it for samples and settlement. Each layer unlocks more mission types there. Gas giants can be skimmed for fuel but never landed on. The first real goal at Landfall: build a docking bay and a shuttle, scan Amber, skim fuel, then cross to the next star.",
+    "Operations board (Space → Missions): every mission out, with its phase (▶ outbound, ■ on site, ◀ returning, ▲ waiting for you), team, craft, progress and time left in game hours and real minutes at the current speed.",
+    "Decisions: some missions stop partway with a choice (unstable ground, a storm, a side reading, a rich seam, someone hurt). No timer: the team holds until you answer. While you're away, the steward takes the safer option and says so. The Space tab shows \"!\" when a decision is waiting.",
+    "Leads: surveys, scouting and salvage can turn up leads (an energy reading, a broken hull, a repeating signal, crystal structures, a cave system). Each becomes an \"Investigating a lead\" mission. Signals and crystal ruins are seeds for first contact and the Glassreef story.",
+    "New stores: ice, silicates, organics, chemicals, crystals and exotics now exist, so rooms that cost crystals or exotics can finally be paid for. Specimens are studied for research until husbandry arrives.",
+    "Each mission type explains why it isn't available here (\"needs a scanned gas giant here\", \"needs a ready craft\"...). Recent missions list what they brought back."
+   ]
+  },
+  {
+   "v": "v0.12.0",
+   "date": "Dec 7, 2026",
+   "title": "the star map and travel",
+   "items": [
+    "The first cluster (data/cluster.json): about 11 systems generated from the game's seed around the hand-made home system, Landfall (a yellow star with four worlds, including Amber, the ringed gas giant from the opening). Six kinds of star, each with its own shape and color on the map. Planets roll biome, size, gravity and air from the existing planet data. The map uses its own random stream, so it never changes the rest of the game's dice.",
+    "Space tab (was Missions): Star map and Missions. The map shows your sensor range (better sensors see farther; stars beyond it are \"uncharted\"), your position, the selected course, and the ship moving along it. Every system is also in a list, nearest first.",
+    "Travel: pick a system and Set course. Days come from distance and the ship's cruise speed; fuel from the ship's fuel per jump and distance. The Gale won't leave with a team or craft still out, and missions wait while it's between stars. Arriving charts the system and lists its worlds.",
+    "Orbital scans now target a world in the current system and reveal its biome, gravity, air and exposure. Scan buttons sit right on the world list."
+   ]
+  },
+  {
+   "v": "v0.11.0",
+   "date": "Dec 7, 2026",
+   "title": "room upgrades and overlays",
+   "items": [
+    "Upgrades Mk I → II → III (data/upgrades.json): open a room → Upgrades. Mk II makes ×1.3 with one more staff place; Mk III ×1.6 with two. Power use and heat rise a little (×1.15, ×1.3). Costs the room's price (Mk II) or double (Mk III), takes build-days like construction (people on Construction speed it up), one upgrade at a time, and the room keeps working meanwhile. Upgrades also boost what a room adds to ship stats. Lifts, memorials and airlocks have none.",
+    "Overlays on every deck: Access, Condition, Staffing, Power, Heat, Upgrades. Rooms are tinted and their labels spell out the value; the rooms list shows it too with a color chip, so color is never the only signal. Works in the flat plan as well.",
+    "Fix: the power lines in the status panel now count room size (they did already in the real power math)."
+   ]
+  },
+  {
+   "v": "v0.10.0",
+   "date": "Dec 7, 2026",
+   "title": "the shipyard and small craft",
+   "items": [
+    "Fleet (Ship → Fleet): berths, the shipyard and your craft in one place.",
+    "Berths: hangars hold 2 craft spaces (more if bigger), docking bays 2. Shuttles and gunships take 1, freighters 2. Lose a berth and the craft is tethered outside until there's room; it moves back in by itself.",
+    "Shipyard: three designs (data/craft.json): Courier shuttle, Escort gunship, Bulk hauler. One build at a time. CAM's drones build a little each day; people on \"Shuttle maintenance\" and \"Working the docking bay\" build faster. New craft take a default name from the ship's list.",
+    "Refit: each craft is a small grid (stern on the left, nose on the right). Modules: cockpit (nose only, needed to fly), crew cabin, cargo hold, engine (stern only), fuel tank, armor, gun mount, sensor pod, med bed. Tap a cell to put the chosen module there; swapping one out gives half its materials back. Rename any craft. Scrap for half back. The grid is a screen-reader grid with every cell named.",
+    "Missions: salvage now flies a craft you pick (instead of needing a hangar). Craft change the run: speed sets trip length, mass and fuel tanks set fuel, cargo multiplies the haul (half to triple), armor, guns and sensors add odds, a med bed makes deaths less likely. Disasters damage the craft; it mends while docked (faster with shuttle maintenance). Seats limit team size.",
+    "Exterior: docked craft hold station off their bay, painted in the ship's colors, gently bobbing; craft under construction show as an amber frame. The fake demo shuttles are gone.",
+    "Older saves with a hangar find a working Courier shuttle in it.",
+    "Fix: plain text fields (names) now use the dark field style."
+   ]
+  },
+  {
+   "v": "v0.9.0",
+   "date": "Dec 7, 2026",
+   "title": "through the hull: bays, pods, drones",
+   "items": [
+    "Through-hull rooms: hangar, docking bay (new), EVA airlock, mining bay, gunner pod (new), drone bay (new). Each is a room inside with an outside piece on the hull: bay doors, docking collar, airlock hatch, gun turret or drone launch rack. Build one from a deck (it must touch an outside wall, or open space above the top deck / below the bottom deck) or from Exterior → Parts → \"Through the hull\" (pick the spot on the hull; the room takes the floor behind it).",
+    "One object, two views: tapping the outside piece opens the same room panel as tapping the room. The room panel shows where its outside piece is. On the deck, the outside wall shows hazard stripes (or a ring for a top/bottom hatch).",
+    "If the hull grows over a room's outside piece, it moves to another open face of the room. If none is left the room is \"sealed in\" and does nothing until moved (red marker and a log message).",
+    "Gunner pods: assign people to \"Manning a gunner pod\" for full defense (10 each). With no one assigned, drones run a pod at half strength (5): each drone bay covers 2 pods, plus 1 per person on \"Running the drones\". Empty pods with no drones do nothing. Drone bays also patrol: each mends the worst-off room a little every day.",
+    "Docking bay: +2 docking, +40 cargo; people on \"Working the docking bay\" add cargo.",
+    "Animation: bay doors open on a cycle and a shuttle flies out and back; shuttles come and go at docking collars; turrets sweep; drones circle the ship. All of it holds still with reduced motion."
+   ]
+  },
+  {
+   "v": "v0.8.0",
+   "date": "Dec 7, 2026",
+   "title": "the exterior builder",
+   "items": [
+    "Hull parts (data/hull_parts.json), mounted on any outer face of the hull: main engine (stern only), fin, nose fairing, armor plate, shield emitter, radiator, sensor dish, point-defense turret, solar wing, cargo pod, floodlight, name plate. Each shows what it adds before you place it. Parts feed the stat block (thrust, armor, shields, sensors, defense, cargo, cooling), add mass, change streamlining (fins and fairings help, bulky parts hurt) and some use or make power.",
+    "Exterior tools: Look / Parts / Paint, plus Undo. Pick a part, then tap the hull, choose deck, face, column and row, or press \"Find a spot\". A green or red marker shows the spot. Tap a mounted part to see it or take it off.",
+    "Flex rule: growing the hull over a part slides it outward to the new edge (or up to the new top). If it can't fit, it's stowed and mounting it again is free. The Hull tool warns before you confirm. Nothing is destroyed.",
+    "Paint: 8 hull colors and 6 trim colors (stripes, fins, name). The ship's name is painted on the side until you mount Name plates.",
+    "Ship names: The Virgin Gale keeps its name (renamable in Paint). data/ship_names.json holds default names for shuttles, freighters, warships and salvaged ships, for craft to come."
+   ]
+  },
+  {
+   "v": "v0.7.0",
+   "date": "Dec 7, 2026",
+   "title": "the ship from outside: stats, heat, windows",
+   "items": [
+    "Exterior view: new \"Exterior\" button beside the decks. The hull is generated from your decks (grow a deck, the outside grows), with patched plating, sealed sections in dark unfinished plate, running lights, antennae, the main drive and the ship's name on the side. Drag to turn, ＋/－ to zoom; it turns slowly on its own unless reduced motion is on.",
+    "Ship stat block (data/ship_stats.json): cruise speed, thrust, mass, fuel per jump, streamlining, shields, armor, defense, sensors, cargo, docking, views. Rooms feed it now (comms → sensors, quartermaster → cargo, hangar → docking...). Hull parts will feed it next. All listed in words under the picture.",
+    "Heat (switchable, Menu → switches): reactors, workshops, fabricators and people make heat; every hull cell sheds a little; a water reservoir sinks 6, aquaculture 2. Over 100% the ship runs hot: rooms slow (down to 60%) and morale dips. Never kills anyone. The starting ship sits around 70%; a second reactor pushes it hot unless you add coolers or hull.",
+    "Windows: new Windows tool on every deck. A window sits in one wall of a room: facing space it shows on the exterior too; facing a room or corridor it's an inside window. Views lift morale (capped). 8 metals each. Rooms list their windows and have an \"Add a window\" button. Windows move with their room; if a room is taken apart or moved so the wall is gone, the window goes to stowed parts and placing it again is free. Undo covers windows.",
+    "Decks now have heights (main 0, lower below, upper above, new decks further down). The faint layer under a deck is now the deck truly below it.",
+    "Observation rooms now count as views instead of a flat morale bonus."
+   ]
+  },
+  {
+   "v": "v0.6.0",
+   "date": "Dec 7, 2026",
+   "title": "lifts that place themselves, move, repaint, undo",
+   "items": [
+    "Lift shafts: place a lift once. A free stop appears at the same spot on every deck as soon as that spot is open (repaired, or a new deck added). The spot is reserved on decks that are still sealed, shown as an orange ring marked \"Lift stop waiting\". The lift's panel lists each deck's stop: open, waits for repair, no hull here, or blocked. Taking a lift apart removes the whole shaft.",
+    "Move a room: room panel → Move. Its crew and condition come along. Costs a quarter of the build price. Lifts stay put.",
+    "Repaint: room panel → Finish. Free.",
+    "Undo: the button above the build panel undoes ship edits (build, take apart, move, repaint, corridor, hull, repair, new deck) made on the same game day, up to 15 steps.",
+    "Older saves: existing lifts become shafts automatically."
+   ]
+  },
+  {
+   "v": "v0.5.0",
+   "date": "Dec 7, 2026",
+   "title": "decks and lift shafts",
+   "items": [
+    "The Virgin Gale has three decks: the main deck plus a lower and an upper deck, each starting as three sealed sections you repair one at a time.",
+    "Lifts at the same spot on neighboring decks form a shaft. Access flows from the main deck's bridge, cryo bay and AI core through corridors, walk-through rooms and lift shafts. Rooms on other decks work once a shaft reaches them.",
+    "Deck switcher above the view (with room and sealed counts), \"+ Add a deck\" (200 metals, 40 parts, up to 6 decks) for an open deck frame below the others.",
+    "The deck below shows as a faint layer under the one you're viewing. Rooms list, room panel and all tools work per deck. Crew appear on the deck where they work.",
+    "Mass and fuel per jump count every deck.",
+    "v0.4 saves gain the two new decks automatically; older saves convert as before."
+   ]
+  },
+  {
+   "v": "v0.4.0",
+   "date": "Dec 7, 2026",
+   "title": "the ship as a city, in the game",
+   "items": [
+    "The Ship tab is now the deck builder from the prototype, wired to the real simulation. The old row-of-rooms cutaway is retired.",
+    "All 45 room types plus a new Lift are modules with shape variants (105 total) and 4 finishes. Bigger shapes count for more: output, staff slots and power use scale with size (a 4-cell bunk block = 2 base quarters = 8 bunks).",
+    "Rooms only work when they have access: a corridor that leads back to the bridge, cryo bay or AI core, directly or through walk-through rooms (park, bar, galley, mess hall, commons, observation, rec deck, commissary, swap meet, memorial, lift). Corridor stubs that lead nowhere don't count and show dark red.",
+    "Tools: Look, Build (room, shape, finish, position, rotate), Corridor (lay/erase, remove dead ends), Hull (5 pieces), Repair (sealed sections). Take rooms apart from their panel for half the materials back. Rooms can be built over corridor.",
+    "Your crew stand and wander in their duty rooms; reviving sleepers lie in the cryo bay; idle crew go to quarters.",
+    "Ship status warns about rooms with no access. Mass and fuel per jump shown (used when travel arrives).",
+    "Old saves convert automatically: starting rooms go to their new spots, other rooms are placed beside corridors, construction progress and condition carry over; anything that can't fit is refunded.",
+    "Flat 2D setting shows a top-down plan with the same tools. Corridor rule fix found by the tests: a room built over the main corridor no longer cuts the ship in half when it's walk-through.",
+    "Prototype page (proto/deck.html) left as it was."
+   ]
+  },
+  {
+   "v": "v0.3.0",
+   "date": "Dec 6, 2026",
+   "title": "art proof: the 3D ship",
+   "items": [
+    "Ship tab is now a cel-shaded 3D dollhouse cutaway: three decks open at the front, rooms in department colors with props (grow beds, reactor core, cryo pods, bunks, tanks, crates, beds, shuttle), crew figures standing at their duty stations, reviving sleepers lying in the cryo bay, construction scaffolding with a progress bar, blinking red alarm on broken rooms, glowing engines.",
+    "Drag sideways to move along the ship, scroll/buttons to zoom, tap rooms or empty space. Buttons for panning and zooming so nobody needs to drag.",
+    "\"Look out the viewport\": the helm view (bridge frame, consoles, your captain at the helm) out to the ringed gas giant and the star cluster. Drag to look around. A text description is included.",
+    "Opening cutscene: the first two scenes (ship drifting past the gas giant, turning toward the cluster) are now real 3D. The cryo bay, pod and CAM scenes stay 2D placeholders for now.",
+    "New \"Empty space\" list with Build here buttons, so building works by keyboard and screen reader (the 3D view alone made that impossible).",
+    "\"Flat 2D graphics\" setting; phones without 3D support fall back to 2D automatically.",
+    "three.js 0.149 is included in js/vendor (MIT license), so nothing loads from outside sites."
+   ]
+  },
+  {
+   "v": "v0.2.0",
+   "date": "Dec 6, 2026",
+   "title": "how the ship works",
+   "items": [
+    "Rooms stack: a second hydroponics bay, scrubber, reclaimer, reactor or aquaculture adds its automatic output.",
+    "Staff slots per room (from rooms.json). Extra people beyond the slots help at 25%.",
+    "Power storage works: banks up to 30 spare power per room and spends it during shortfalls.",
+    "Balance fix: the starting ship drew 28 power from a 20-power reactor, so it ran at 60% from day one. The reactor now makes 30 on its own.",
+    "Ship status panel (Ship tab): net food, water, air, power, fuel, research and parts per day, each itemized by source.",
+    "Room panels show automatic output, crew slots filled, what crew add, and what another room would give.",
+    "You can give a reviving sleeper a duty; it starts when they're on their feet.",
+    "Opening cutscene: 6 animated placeholder scenes (space, approach, cryo bay, pod, pod opening, CAM's lens) tied to the story lines, with captions and Skip.",
+    "Sound: 11 effects and 2 music tracks, each with a file slot in data/audio.json and a built-in placeholder. Volume sliders and mute in Settings.",
+    "Portrait-first layout tuned; slim bars in landscape; desktop tab bar no longer covers content; power shows correctly from the first minute.",
+    "Old v0.1 saves load and keep running."
+   ]
+  },
+  {
+   "v": "v0.1.0",
+   "date": "Dec 6, 2026",
+   "title": "the waking loop",
+   "items": [
+    "Opening: the pod unseals, CAM explains, then the captain creator and CAM's briefing.",
+    "Ship: side cutaway of 3 decks (tap rooms, tap dashed space to build), plus a readable list of every room. Construction with CAM's drones as a small base rate. Extend the hull 4 sections at a time.",
+    "Manifest: 30 sleepers. Pods slowly fail. Waking costs food and medicine (less with a med bay). Revival takes days. Files are corrupted until CAM's trust is high enough. CAM suggests who to wake and why; following its advice raises trust.",
+    "Crew: duties from the data (56), off-role penalty and learning by doing, morale, health, a Training duty, naming an heir.",
+    "Resources per person per day: food, water (recycled), air (scrubbers and plants), power (reactor and fuel), plus metals, parts, medicine, research. Breakdowns and repairs.",
+    "Missions: Orbital scan (needs the bridge) and Salvage run (needs a hangar). Team pick, extra supplies, odds (exact with a pilot or navigator, or with enough trust), captain can lead, injuries and deaths.",
+    "Succession: heir, or CAM's pick if none. Game over only when nobody is left.",
+    "Time: 2 real minutes per game day at 1×; pause, 1×, 2×, 4×, 8×. Pauses while a panel is open (setting).",
+    "Saves: IndexedDB autosave every game day and when you leave, 3 rolling backups, export/import files. Catch-up while you were away (capped at 12 hours, safe mode by default).",
+    "Accessibility: everything in the cutaway is also in lists; keyboard access to rooms; focus kept inside panels; screen reader announcements for CAM; shape plus color on resource icons; larger text and reduced motion settings; no reflex timing.",
+    "Admin tools in Menu: resources, trust, skip time, instant wake, finish construction, heal, system switches, fingerprint.",
+    "Placeholder art: flat portraits and a flat 2D cutaway. The cel-shaded 3D look comes in the art proof.",
+    "Bugs found by the harness and fixed: starting food far too tight; construction too slow for one builder; a hidden screen-reader label stretched the page sideways on phones; toasts covered buttons; buttons could scroll under the tab bar."
+   ]
+  }
+ ]
+}

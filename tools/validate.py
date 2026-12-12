@@ -344,6 +344,13 @@ for r in rooms:
     if not r.get('about'): err.append(f"rooms: {r['id']} needs an 'about' line for the Handbook")
 for m in J('missions.json'):
     if not m.get('about'): err.append(f"missions: {m['id']} needs an 'about' line for the Handbook")
+# v0.103: What's new must match the build log (run tools/changes.py)
+try:
+    import importlib.util as _iu
+    _sp = _iu.spec_from_file_location('changes', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'changes.py')); _ch = _iu.module_from_spec(_sp); _sp.loader.exec_module(_ch)
+    _want = json.dumps(_ch.build(), indent=1, ensure_ascii=False) + '\n'; _cp = os.path.join(D, 'changes.json')
+    if not os.path.exists(_cp) or open(_cp, encoding='utf-8').read() != _want: err.append("changes.json is out of date with docs/build_log.md: run python3 tools/changes.py")
+except Exception as _e: warn.append('could not check changes.json: ' + str(_e))
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)

@@ -2577,5 +2577,38 @@ SIM.advance(1440 * 2); sane(SIM.S);
   A.advance(A.DAY); ok(Object.keys(A.S.people).some(k => /^G:ten\d+f:/.test(k)), 'tenant families live aboard');
   ok(A.endLease(l.id) === '' && !Object.keys(A.S.people).some(k => /^G:ten\d+f:/.test(k)), 'and leave with them');
 }
+// ---- 104. v0.103: the switch storm. A busy ship runs for 300 days while every switch flips at random; nothing may crash, get stuck, double up or go negative ----
+{
+  const A = freshSim(); A.newGame(1401); A.createCaptain({ name: { first: 'S', last: 'Torm' } }); A.S.rooms.forEach(r => { r.built = true; }); A.relink();
+  Object.assign(A.S.res, { food: 4000, water: 4000, fuel: 2000, metals: 3000, parts: 1000, air: 100 }); A.econ().treasury = 30000;
+  const ids = A.sleepers().slice(0, 14).map(p => p.id); for (const id of ids) { const p = A.S.people[id]; p.state = 'active'; p.reviveLeft = 0; p.ageAtSleep = 30; p.ageY = 30; A.lifeInit(p); }
+  const add = type => { const r = Object.assign(JSON.parse(JSON.stringify(A.S.rooms.find(q => q.type !== 'bridge'))), { uid: A.S.uid++, type, built: true, cond: 100 }); A.S.rooms.push(r); return r; };
+  ['lease_shop', 'visitor_terminal', 'contractor_quarters', 'lounge'].forEach(add);
+  const Q = A.lease(); A.leaseBoard(true); Q.standing = 60; Q.board = ['glowmoss_teahouse', 'pebble_guard', 'hopskip_shuttles']; A.signLease('glowmoss_teahouse', 'partner'); A.signLease('pebble_guard', 'charter'); A.signLease('hopskip_shuttles', 'landlord');
+  A.adminColony();
+  const vis = n => { const v = []; for (let i = 0; i < n; i++) v.push({ id: 'sv' + i, name: { first: 'V', last: '' + i }, ageAtSleep: 30, ship: 'Lark', interests: ['nightlife'] }); return v; };
+  const keys = Object.keys(A.S.cfg.switches).filter(k => !['fleet', 'sandbox'].includes(k)); let seed = 1401, crashes = [], bad = [];
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const check = d => {
+    const S = A.S, inOrder = new Set(S.order);
+    for (const id of S.order) if (!S.people[id]) bad.push('day ' + d + ': crew id ' + id + ' has no person');
+    for (const g of S.guests || []) { if (inOrder.has(g)) bad.push('day ' + d + ': ' + g + ' is both crew and a guest'); if (!S.people[g] || !S.people[g].guest) bad.push('day ' + d + ': guest ' + g + ' missing'); }
+    for (const k in S.res) { const v = S.res[k]; if (typeof v === 'number' && (isNaN(v) || v < -0.5)) bad.push('day ' + d + ': ' + k + ' = ' + v); }
+    if (isNaN(A.econ().treasury)) bad.push('day ' + d + ': treasury is NaN');
+    for (const l of A.leaseActive()) if (l.away != null && typeof l.away === 'number' && !(S.missions || []).some(m => m.uid === l.away && !m.done) && d % 7 === 6) bad.push('day ' + d + ': team stuck away on a finished mission');
+  };
+  for (let d = 0; d < 300; d++) {
+    if (d % 4 === 0) for (const k of keys) if (rnd() < 0.25) A.S.cfg.switches[k] = !A.S.cfg.switches[k];
+    if (d % 10 === 5) for (const k of keys) A.S.cfg.switches[k] = true;   // and everything back on now and then
+    if (rnd() < 0.5) try { A.setGuests(vis(Math.floor(rnd() * 12)), 'shipL'); } catch (e) { crashes.push('setGuests day ' + d + ': ' + e.message); }
+    if (rnd() < 0.05) try { A.setBalance(['food', 'air', 'water', 'power'][Math.floor(rnd() * 4)], 0.25 + rnd() * 2.75); } catch (e) { crashes.push('slider: ' + e.message); }
+    try { A.advance(A.DAY); } catch (e) { crashes.push('day ' + d + ': ' + (e.stack || e.message).split('\n').slice(0, 3).join(' | ')); break; }
+    check(d);
+  }
+  ok(!crashes.length, 'the switch storm ran 300 days without a crash' + (crashes.length ? ': ' + crashes[0] : ''));
+  ok(!bad.length, 'and nothing got stuck, doubled up or went negative' + (bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''));
+  for (const k of keys) A.S.cfg.switches[k] = true; A.resetBalance(); { let e = ''; try { A.advance(A.DAY * 3); } catch (x) { e = x.message; } ok(!e, 'everything switched back on carries on' + (e ? ': ' + e : '')); }
+  { const sv = A.serialize(); let e = ''; try { const B = freshSim(); B.load(JSON.parse(sv)); B.advance(A.DAY); } catch (x) { e = x.message; } ok(!e, 'and the stormy save loads and runs' + (e ? ': ' + e : '')); }
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

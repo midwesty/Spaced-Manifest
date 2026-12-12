@@ -4,10 +4,10 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', crewNames: 'names.json', morale: 'morale.json', freight: 'freight.json', leases: 'leases.json', hours: 'hours.json', tips: 'tips.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', economy: 'economy.json', challenges: 'challenges.json', fleet: 'fleet.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', crewNames: 'names.json', morale: 'morale.json', freight: 'freight.json', changes: 'changes.json', leases: 'leases.json', hours: 'hours.json', tips: 'tips.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', economy: 'economy.json', challenges: 'challenges.json', fleet: 'fleet.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true, eventSlow: true }, toastT: 0, lastLogLen: 0 };
-window.UI_DEBUG = UI; UI.T = { fleetLive: () => fleetLive(), stationList: () => stationList(), stationEngine: id => stationEngine(id), needsYou: () => needsYou(), sta: () => STA, fst: () => FST }; UI.openVault = openVault; UI.openVisitor = p => openVisitor(p); UI.portrait = (...a) => portrait(...a); UI.openPerson = openPerson;
+window.UI_DEBUG = UI; UI.bugReportText = () => bugReportText(); UI.openWhatsNew = s => openWhatsNew(s); UI.T = { fleetLive: () => fleetLive(), stationList: () => stationList(), stationEngine: id => stationEngine(id), needsYou: () => needsYou(), sta: () => STA, fst: () => FST }; UI.openVault = openVault; UI.openVisitor = p => openVisitor(p); UI.portrait = (...a) => portrait(...a); UI.openPerson = openPerson;
 try { UI.statusOpen = localStorage.getItem('manifest.statusOpen') !== '0'; } catch (_) {}
 document.addEventListener('toggle', e => { if (e.target && e.target.id === 'statusbox') { UI.statusOpen = e.target.open; try { localStorage.setItem('manifest.statusOpen', e.target.open ? '1' : '0'); } catch (_) {} } }, true);   // read-only peek for the test harness
 let D, S, HOME = null;   // HOME: our own ship's engine; SIM can be a station's while we hold its helm (v0.72)
@@ -67,7 +67,7 @@ async function save() {
   H.lastReal = Date.now(); H.leftPaused = !!UI.paused;
   for (const id in STA.keep) if (STA.keep[id].local) { try { await storeStation(id, STA.keep[id].X, false); } catch (e) {} }
   if (atHelm() && HOME.S.localSt && HOME.S.localSt[STA.id]) await storeStation(STA.id, STA.X, false);
-  await STORE.autosave(HOME.serialize(), Math.floor(H.t / HOME.DAY));
+  await STORE.autosave(HOME.serialize(), Math.floor(H.t / HOME.DAY), HOME.VERSION);
 }
 
 /* ---------- art: portraits and icons ---------- */
@@ -2554,6 +2554,8 @@ function viewMenu(m) {
   ${installCard()}
   <section class="card"><h3>Save</h3><div class="row"><button class="btn" id="msave">Save now</button><button class="btn" id="mexp">Export save file</button><button class="btn" id="mimp">Import save file</button></div>
    <p class="muted" style="font-size:.85rem">The game saves itself every game day and when you leave. Export a file to move between phone and computer.</p>
+   <div class="row" style="flex-wrap:wrap"><button class="btn" id="mwhatsnew">📰 What’s new</button><button class="btn" id="mbugcopy">📋 Copy details for a bug report</button></div>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="swnpop"${UI.settings.whatsNewPopup !== false ? ' checked' : ''} style="width:22px;height:22px"> Show what’s new after each update</label>
    <div class="row"><button class="btn" id="mbak">Restore an older autosave</button><button class="btn danger" id="mnew">New game</button></div></section>
   <section class="card"><h3>Prototypes</h3><p class="muted" style="font-size:.85rem;margin:0 0 6px">Early tests of where the game is heading. They don't touch your save.</p><a class="btn" href="proto/deck.html">Try the ship-city deck builder</a></section>
   ${standingHTML()}
@@ -2596,7 +2598,8 @@ function viewMenu(m) {
   $('#mexp').onclick = () => { if (atHelm()) return toast('Go back to your own ship first (the station saves itself).'); S.lastReal = Date.now(); STORE.exportFile(SIM.serialize(), 'spaced-manifest-day' + (Math.floor(S.t / SIM.DAY) + 1) + '.json'); };
   wireInstall(m);
   $('#mimp').onclick = async () => { if (atHelm()) return toast('Go back to your own ship first.'); try { const j = await STORE.importFile(); const o = JSON.parse(j); if (!o.people || !o.rooms) throw new Error('Not a SPACED: Manifest save'); SIM.load(o); S = SIM.S; await save(); renderGame(); toast('Save imported.'); } catch (e) { toast('Import failed: ' + e.message); } };
-  $('#mbak').onclick = async () => { const list = await STORE.backups(); openSheet(`<h2>Older autosaves</h2><div class="optlist">${list.map((b, i) => `<button data-bk="${i}">Day ${b.day + 1} <span class="muted">· saved ${new Date(b.at).toLocaleString()}</span></button>`).join('') || '<p class="muted">None yet.</p>'}</div>`, sh => sh.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => { SIM.load(list[+b.dataset.bk].json); S = SIM.S; closeSheet(); renderGame(); toast('Restored.'); })); };
+  $('#mwhatsnew').onclick = () => openWhatsNew(); $('#mbugcopy').onclick = () => copyBugReport(); $('#swnpop').onchange = e => { UI.settings.whatsNewPopup = e.target.checked; applySettings(); };
+  $('#mbak').onclick = async () => { const list = await STORE.backups(); openSheet(`<h2>Older autosaves</h2><div class="optlist">${list.map((b, i) => `<button data-bk="${i}">Day ${b.day + 1} <span class="muted">· saved ${new Date(b.at).toLocaleString()}${b.v ? ' · version ' + esc(b.v) : ''}</span></button>`).join('') || '<p class="muted">None yet.</p>'}</div>`, sh => sh.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => { SIM.load(list[+b.dataset.bk].json); S = SIM.S; closeSheet(); renderGame(); toast('Restored.'); })); };
   $('#mnew').onclick = newGameConfirm;
   $('#space').onchange = e => { S.cfg.pace = +e.target.value; toast('A game day now takes ' + S.cfg.pace + ' real minutes at 1×.'); };
   $('#sbig').onchange = e => { st.big = e.target.checked; applySettings(); };
@@ -2653,6 +2656,40 @@ async function openStationBackups() {
     sh.querySelector('#sbkx').onclick = () => closeSheet();
     sh.querySelectorAll('[data-sbk]').forEach(b => b.onclick = async () => { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to restore'; return; } const c = list[+b.dataset.sbk]; try { STA.X.load(JSON.parse(c.data)); window.SIM = STA.X; S = STA.X.S; } catch (e) { return toast('That copy wouldn’t load: ' + (e.message || e)); } closeSheet(); await saveHelm(); renderGame(); toast('Restored the copy from day ' + (c.day + 1) + '.'); });
   });
+}
+/* v0.103: What's new (newest first, with dates and search), once after each update, and details to paste into a bug report */
+function openWhatsNew(since) {
+  const all = (D.changes && D.changes.versions) || []; if (!all.length) return toast('No update notes in this build.'); tip('panel:whatsnew');
+  const idx = since ? all.findIndex(v => v.v.replace(/^v/, '') === String(since).replace(/^v/, '')) : -1, list0 = since && idx > 0 ? all.slice(0, idx) : all;
+  let q = '';
+  const draw = () => { const L = q ? list0.filter(v => (v.v + ' ' + v.title + ' ' + v.items.join(' ')).toLowerCase().includes(q.toLowerCase())) : list0;
+    openSheet(`<h2>${since && idx > 0 ? 'What’s new since you last played' : 'What’s new'}</h2>
+      <label class="field"><span>Search the updates</span><input id="wnq" type="search" value="${esc(q)}" placeholder="e.g. tenants, bar night, hours"></label>
+      <p class="muted" style="font-size:.85rem">This game is version ${esc(SIM.VERSION)}. Newest first.${since && idx > 0 ? ` <button class="btn small" id="wnall">Show every update</button>` : ''}</p>
+      <div id="wnlist">${L.map((v, i) => `<details${i < 2 || q ? ' open' : ''} style="margin:6px 0"><summary><strong>${esc(v.v)}</strong> ${esc(v.title)} <span class="muted" style="font-size:.85rem">· ${esc(v.date)}</span></summary><ul style="margin:4px 0 0;padding-left:18px;font-size:.9rem">${v.items.map(x => `<li style="margin:3px 0">${esc(x)}</li>`).join('')}</ul></details>`).join('') || '<p class="muted">No update mentions that.</p>'}</div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="wnbug">📋 Copy details for a bug report</button><button class="btn primary" id="wnx">Close</button></div>`, sh => {
+      const qi = sh.querySelector('#wnq'); qi.oninput = () => { q = qi.value; const pos = qi.selectionStart; draw(); const n = document.querySelector('.sheet #wnq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } };
+      sh.querySelector('#wnx').onclick = () => closeSheet(); sh.querySelector('#wnbug').onclick = () => copyBugReport();
+      const a = sh.querySelector('#wnall'); if (a) a.onclick = () => { since = null; openWhatsNew(); };
+    }); };
+  draw();
+}
+function whatsNewOnce() {   // once per update: the first time a newer version opens
+  if (UI.wnChecked) return; UI.wnChecked = true; const seen = UI.settings.seenVersion, now = SIM.VERSION;
+  if (seen !== now) { UI.settings.seenVersion = now; applySettings(); if (seen && UI.settings.whatsNewPopup !== false && D.changes) setTimeout(() => { if (!UI.sheet) openWhatsNew(seen); }, 1500); }
+}
+function bugReportText() {
+  const H = HOME.S, sw = H.cfg && H.cfg.switches || {}, off = Object.keys(sw).filter(k => sw[k] === false), bal = H.cfg && H.cfg.bal, F = H.fh || {};
+  const lines = ['SPACED: Manifest bug report', 'Version: ' + HOME.VERSION, 'When: ' + new Date().toString(), 'Device: ' + navigator.userAgent, 'Screen: ' + innerWidth + '×' + innerHeight + (UI.settings.wide ? ' (wide layout on)' : ''),
+    'Ship: ' + (H.shipName || '') + ' · day ' + (Math.floor(H.t / HOME.DAY) + 1) + ' · seed ' + (H.seed != null ? H.seed : '?') + (S.station ? ' · at the helm of ' + S.station.name : ''),
+    'Switches off: ' + (off.join(', ') || 'none'), 'Resource sliders: ' + (bal && (Object.keys(bal.prod || {}).some(k => bal.prod[k] !== 1) || (bal.use || 1) !== 1) ? JSON.stringify(bal) : 'all 100%'),
+    'Fleet: ' + (F.joined ? 'joined (' + (F.members || []).length + ' ships' + (F.dock ? ', docked with ' + (F.dock.station ? 'a station' : 'a ship') : '') + ')' : 'not joined'),
+    'Last log lines:'].concat((S.log || []).slice(-15).map(l => '  · ' + String(l.text || l.t || l.msg || JSON.stringify(l)).slice(0, 200)));
+  return lines.join('\n');
+}
+async function copyBugReport() {
+  const txt = bugReportText(); try { await navigator.clipboard.writeText(txt); toast('Copied. Paste it into your message about the bug.'); return; } catch (e) {}
+  openSheet(`<h2>Details for a bug report</h2><p class="muted">Select all of this and copy it.</p><textarea id="bugtxt" rows="14" style="width:100%;font-size:.8rem" readonly>${esc(txt)}</textarea><button class="btn" id="bugx">Close</button>`, sh => { const ta = sh.querySelector('#bugtxt'); ta.focus(); ta.select(); sh.querySelector('#bugx').onclick = () => closeSheet(); });
 }
 function newGameConfirm() {
   openSheet(`<h2>Start a new game?</h2><p>This ship and crew will be gone. Export a save first if you want to keep it.</p><div class="row"><button class="btn danger" id="yes">Start over</button><button class="btn" id="no">Cancel</button></div>`, sh => {
@@ -3140,7 +3177,7 @@ function tabBadges() {   // v0.98: the "!" on Space and Crew follow the action i
   const set = (k, on, label) => { const b = document.querySelector(`nav.tabs [data-tab="${k}"]`); if (!b) return; let x = b.querySelector('.badge.act'); if (on && !x) { b.insertAdjacentHTML('beforeend', ` <span class="badge act" aria-label="${label}">!</span>`); } else if (!on && x) x.remove(); };
   try { set('missions', spaceAttention().length > 0, 'decision waiting'); set('crew', crewAttention().length > 0, 'something waiting'); const N = needsYou(); if (UI.needsN != null && N.length > UI.needsN && window.SIM === HOME) toast('✉ New in your inbox: ' + N[N.length - 1].text.replace(/<[^>]+>/g, '')); UI.needsN = N.length; const ib = document.getElementById('ibbtn'); if (ib) { const n = N.length; let c = ib.querySelector('.ibn'); if (n && !c) { ib.insertAdjacentHTML('beforeend', '<span class="ibn"></span>'); c = ib.querySelector('.ibn'); } if (c) { if (n) c.textContent = n; else c.remove(); } ib.setAttribute('aria-label', 'Inbox' + (n ? ', ' + n + ' waiting on you' : '')); } } catch (e) {}
 }
-function renderAll(keepMain) { if (!$('#top')) return; updateTop(); renderCam(); if (!keepMain) renderMain(); tabBadges(); }
+function renderAll(keepMain) { if (!$('#top')) return; updateTop(); renderCam(); if (!keepMain) renderMain(); tabBadges(); if (!UI.wnChecked && S && S.captain) whatsNewOnce(); }
 /* ---------- hazards (v0.36): a warning bar on every screen, the bridge decision, standing orders ---------- */
 function hazLeft(h) { const m = Math.max(0, h.at - S.t); return m >= 60 ? 'about ' + Math.round(m / 60) + ' h' : Math.max(1, Math.round(m)) + ' min'; }
 function setPaused(v) { UI.paused = v; document.querySelectorAll('[data-speed]').forEach(x => { const xv = +x.dataset.speed; x.setAttribute('aria-pressed', String(xv === 0 ? UI.paused : !UI.paused && UI.speed === xv)); }); }

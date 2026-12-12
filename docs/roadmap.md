@@ -1,7 +1,7 @@
 # SPACED: Manifest — roadmap
 
 Mat's checklist of what's next. Built work is logged in `build_log.md`; testing steps are in `test_checklist.md`; decisions are in `design.md`.
-Updated: Dec 12, 2026 (after v0.102.0).
+Updated: Dec 12, 2026 (after v0.103.0).
 
 ## Ready to build (scoped or greenlit)
 
@@ -18,6 +18,7 @@ Updated: Dec 12, 2026 (after v0.102.0).
 - [ ] Remote station orders, part 2: more quick orders from Comms (start the station's own supply runs, wake the next sleeper, assign jobs) as Mat finds he wants them. Part 1 is built (v0.85).
 
 ### Done recently
+- [x] v0.103: What's new (newest first, dates, search, once after each update), Copy details for a bug report, versions on save backups, the switch storm test.
 - [x] v0.101–v0.102: intermingling part 2 — station bar nights, parties at stations, shared weddings/funerals/parties, families across ships (marriage, children, transfers by approval), interests rubbing off, trouble with visitors (ban / ask their captain / discipline / let go), tenant families.
 - [x] v0.100: opening hours for venues, crew businesses and tenant shops; owners work their business off-shift and hire help; staggered days off; long days and struggling businesses affect mood.
 - [x] v0.99: resource sliders for testing; visitors use the host's supplies (shown in Ship status); Ship status hints.
@@ -67,6 +68,8 @@ Updated: Dec 12, 2026 (after v0.102.0).
 - [ ] Remove the one-time name swap (`nameSwapOnce`) once Mat and his partner are past it.
 
 ## Needs scoping
+- [ ] Choose your path: play as a pirate or criminal if you want — attack, board and capture NPC ships, piracy and smuggling, bounties on you, a reputation that opens some doors and closes others (builds on prize ships, capture missions and Run Gunners).
+- [ ] Walkable villages (reuse the colony map) once villages exist.
 - [ ] Company ships flying routes for real (shuttle lines to nearby colonies and stations, on the map, raidable), together with NPC traffic below.
 - [ ] Crew can ask to be relieved of duty, or be released, to join another ship, a colony or a job elsewhere, once the universe has more places to go.
 - [ ] Sickness system (scope carefully first: how illness spreads, visitors and tenants as carriers, med bay, quarantine, switch).

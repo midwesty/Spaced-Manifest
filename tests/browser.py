@@ -1060,6 +1060,18 @@ def steps(pg, name):
             pg.wait_for_timeout(400); txt = pg.inner_text('body')
             if want and 'Open until' not in txt and 'Closed, opens' not in txt and 'Open all hours' not in txt: errors.append(f'{name}: the rooms list shows no opening hours')
             if pg.evaluate("SIM.S.cfg.switches.hours") is not True: errors.append(f'{name}: opening hours should be on by default')
+            # v0.103: What's new, newest first, searchable; bug report details
+            pg.click('[data-tab="menu"]'); pg.wait_for_timeout(300)
+            if pg.locator('#mwhatsnew').count() < 1: errors.append(f'{name}: no What’s new button')
+            else:
+                pg.click('#mwhatsnew'); pg.wait_for_selector('#wnlist', timeout=5000)
+                first = pg.locator('#wnlist summary strong').first.inner_text()
+                if first != 'v' + pg.evaluate('SIM.VERSION'): errors.append(f'{name}: What’s new does not start with this version ({first})')
+                pg.fill('#wnq', 'bar night'); pg.wait_for_timeout(300)
+                if 'v0.101.0' not in pg.inner_text('#wnlist') or 'v0.1.0' in pg.inner_text('#wnlist'): errors.append(f'{name}: What’s new search does not filter')
+                pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_38_whatsnew.png'); pg.click('#wnx'); pg.wait_for_timeout(200)
+            rep = pg.evaluate('UI_DEBUG.bugReportText()')
+            if 'Version: ' not in rep or 'Switches off' not in rep: errors.append(f'{name}: the bug report details are incomplete')
             # v0.99: resource sliders in Settings, marked in Ship status; Back to defaults
             pg.click('[data-tab="menu"]'); pg.wait_for_timeout(400)
             if pg.locator('#balance').count() < 1: errors.append(f'{name}: no Resources (testing) section in Menu')

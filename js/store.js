@@ -23,12 +23,12 @@ async function del(key) {
   return new Promise((res, rej) => { const t = db.transaction(STORE, 'readwrite'); t.objectStore(STORE).delete(key); t.oncomplete = () => res(); t.onerror = () => rej(t.error); });
 }
 /* rolling autosaves: slot "auto" plus the last 3 days kept as backups */
-async function autosave(json, day) {
+async function autosave(json, day, v) {   // v (v0.103): the game version that made this save, shown in the backups list
   try {
-    await put('auto', { json, at: Date.now(), day });
+    await put('auto', { json, at: Date.now(), day, v });
     const list = (await get('backups')) || [];
     if (!list.length || list[list.length - 1].day !== day) {
-      list.push({ json, at: Date.now(), day }); while (list.length > 3) list.shift();
+      list.push({ json, at: Date.now(), day, v }); while (list.length > 3) list.shift();
       await put('backups', list);
     }
     return true;

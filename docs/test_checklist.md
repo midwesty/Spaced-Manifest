@@ -516,4 +516,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] (v0.102) A crew member in love with someone from your partner's ship: when they're together they may get engaged, then marry next time they're together (Crew → their file → Friends and family on other ships says Engaged/Married). A child may follow, born on the mother's ship.
 - [ ] Crew → Authority: "Trouble with visitors" appears when a quarrel boils over; try Ban, then Settings → Lift the ban.
 - [ ] A tenant shop: some staff bring families who walk around (and leave when the lease ends).
+- [ ] (v0.103) Menu → What's new: newest version first, with dates; search for "bar night". After the next update it opens once by itself.
+- [ ] Menu → Copy details for a bug report, then paste somewhere: version, day, switches and recent log lines are there.
+- [ ] Menu → Restore an older autosave: each backup says which version made it (new saves only).
 
