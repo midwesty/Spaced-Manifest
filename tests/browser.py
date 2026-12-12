@@ -1040,6 +1040,20 @@ def steps(pg, name):
                 pg.locator('#mteams [data-mhire]').nth(1).check(); pg.wait_for_timeout(300)
                 if pg.evaluate("UI_DEBUG.msel ? 1 : 1") and pg.locator('#mteams [data-mhire]').nth(1).is_checked() is not True: errors.append(f'{name}: could not pick the hired team')
                 pg.locator('#mteams').screenshot(path=f'{SHOTS}/{name}_32_team_pick.png')
+            # v0.102: trouble with a visitor reaches Crew → Authority and the inbox; a ban shows in Settings and can be lifted
+            pg.evaluate("(() => { const c = SIM.S.order.find(id => SIM.S.people[id].state === 'active' && !SIM.S.people[id].isCaptain) || SIM.S.order[0]; SIM.S.incN = (SIM.S.incN || 0) + 1; SIM.S.incidents = (SIM.S.incidents || []).concat([{ id: SIM.S.incN, t: SIM.S.t, day: 3, kind: 'scuffle', text: 'Tor Grim and someone came to blows. Bruises, nothing worse.', guestStarted: true, gid: 'G:shipX:t1', gname: 'Tor Grim', from: 'shipX', ship: 'Lark', crew: c, done: false }]); })()")
+            pg.click('[data-tab="crew"]'); pg.wait_for_timeout(300); pg.click('[data-csub="authority"]'); pg.wait_for_timeout(400)
+            if pg.locator('#incidents [data-inc]').count() < 3: errors.append(f'{name}: no trouble-with-visitors card with choices')
+            else:
+                pg.locator('#incidents').screenshot(path=f'{SHOTS}/{name}_37_incident.png')
+                pg.locator('#incidents [data-inc$="|ban"]').first.click(); pg.wait_for_timeout(300)
+                if pg.evaluate("SIM.incidentsOpen().length") != 0: errors.append(f'{name}: answering the incident did not clear it')
+                if not pg.evaluate("SIM.banned('shipX', 't1')"): errors.append(f'{name}: the ban did not stick')
+                pg.click('[data-tab="menu"]'); pg.wait_for_timeout(400)
+                if pg.locator('[data-unban]').count() < 1: errors.append(f'{name}: the ban is not listed in Settings')
+                else:
+                    pg.locator('[data-unban]').first.click(); pg.wait_for_timeout(300)
+                    if pg.evaluate("SIM.banned('shipX', 't1')"): errors.append(f'{name}: Lift the ban did not work')
             # v0.100: opening hours show in the rooms list (Open until… / Closed, opens…)
             want = pg.evaluate("SIM.S.rooms.some(r => r.built && SIM.roomHours(r) !== 'always')")
             pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)

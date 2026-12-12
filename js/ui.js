@@ -902,7 +902,7 @@ function pickVisitors(X, cap, hostName, label, prio) {
   const all = (S0.order || []).map(id => S0.people[id]).filter(p => p && (p.state === 'active' || (p.state === 'leave' && p.leaveShip === hostName)) && (p.ageY == null || p.ageY >= 14));
   const pk = (prio || []), knows = p => pk.length && p.contacts && pk.some(k => p.contacts[k] && (p.contacts[k].f >= 25 || p.contacts[k].a >= 20 || p.contacts[k].r));   // v0.101: friends of someone marrying or being mourned here come first
   const lv = all.filter(p => p.state === 'leave'), rest = all.filter(p => p.state !== 'leave').sort((a, b) => (knows(b) ? 1 : 0) - (knows(a) ? 1 : 0) || h(a.id + day) - h(b.id + day));
-  return lv.concat(rest).slice(0, cap).map(p => ({ id: p.id, name: p.name, species: p.species, look: p.look, gender: p.gender, ageY: p.ageY, ageAtSleep: p.ageAtSleep, bday: p.bday, traits: p.traits, skills: p.skills, stats: p.stats, exposure: p.exposure, morale: p.morale, needs: p.needs, ship: label }));
+  return lv.concat(rest).slice(0, cap).map(p => ({ id: p.id, name: p.name, species: p.species, look: p.look, gender: p.gender, ageY: p.ageY, ageAtSleep: p.ageAtSleep, bday: p.bday, traits: p.traits, interests: p.interests, skills: p.skills, stats: p.stats, exposure: p.exposure, morale: p.morale, needs: p.needs, ship: label }));
 }
 function syncGuests(force) {
   if (window.SIM !== HOME || !HOME.setGuests) return; const day = Math.floor((HOME.S.t || 0) / SIM.DAY); if (!force && UI.guestDay === day) return; UI.guestDay = day;
@@ -927,11 +927,13 @@ function openVisitor(p) {
 const ofSrc = (gid, s) => /^G:(pub|ten|tm)/.test(gid || '') ? 'from ' + s : 'of the ' + s;
 function contactsHTML(p) {
   const c = Object.entries(p.contacts || {}).sort((a, b) => (b[1].f + Math.abs(b[1].a)) - (a[1].f + Math.abs(a[1].a))).slice(0, 12), fl = p.farLove;
-  if (!c.length && !fl) return '';
+  if (!c.length && !fl && !p.farParent && !(p.farKids || []).length) return '';
   const word = r => r.a >= 45 && r.f >= 40 ? 'close friend' : r.a >= 20 && r.f >= 20 ? 'friend' : r.a <= -45 ? 'enemy' : r.a <= -20 ? 'rival' : 'knows';
   const canGo = fl && window.SIM === HOME && HOME.fleetCanTransfer && !HOME.fleetCanTransfer(p.id);
-  return `<details${fl ? ' open' : ''}><summary>Friends on other ships (${c.length})</summary>
-    ${fl ? `<p style="margin:6px 0">♥ Seeing <strong>${esc(fl.name)}</strong> ${esc(ofSrc(fl.id, fl.ship))}.${canGo && !/^G:(pub|ten|tm)/.test(fl.id || '') ? ` They’d move ships to be together. <button class="btn small" data-pxfer="${p.id}">🚀 Transfer…</button>` : ''}</p>` : ''}
+  if (fl && fl.married) tip('panel:farfamily');
+  return `<details${fl || p.farParent ? ' open' : ''}><summary>Friends and family on other ships (${c.length})</summary>
+    ${p.farParent ? `<p style="margin:6px 0">👪 Parent on another ship: <strong>${esc(p.farParent.name)}</strong> of the ${esc(p.farParent.ship)}.</p>` : ''}${(p.farKids || []).length ? `<p style="margin:6px 0">👶 ${p.farKids.map(k => esc(k.text) + ' (the ' + esc(k.ship) + ')').join('; ')}</p>` : ''}
+    ${fl ? `<p style="margin:6px 0">♥ ${fl.married ? 'Married to' : fl.engaged != null ? 'Engaged to' : 'Seeing'} <strong>${esc(fl.name)}</strong> ${esc(ofSrc(fl.id, fl.ship))}${fl.engaged != null && !fl.married ? ' (the wedding happens next time they’re together)' : ''}.${canGo && !/^G:(pub|ten|tm)/.test(fl.id || '') ? ` They’d move ships to be together. <button class="btn small" data-pxfer="${p.id}">🚀 Transfer…</button>` : ''}</p>` : ''}
     <ul class="plain">${c.map(([k, r]) => `<li>${esc(r.n)} <span class="muted">${esc(ofSrc(k, r.s))} · ${word(r)}</span></li>`).join('')}</ul></details>`;
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pxfer]'); if (t) { e.preventDefault(); closeSheet(true); openTransfer(t.dataset.pxfer); } });
@@ -1596,6 +1598,7 @@ function crewAttention() {
   if ((S.cases || []).length) out.push({ text: '⚖ ' + S.cases.length + ' case' + (S.cases.length > 1 ? 's' : '') + ' waiting for a ruling', go: { tab: 'crew', sub: 'authority' } });
   if (S.council && S.council.proposal) out.push({ text: '🏛 The council has a proposal for you', go: { tab: 'crew', sub: 'council' } });
   if (S.council && S.council.ultimatum) out.push({ text: '🏛 The council has an ultimatum', go: { tab: 'crew', sub: 'council' } });
+  if (SIM.incidentsOpen) for (const i of SIM.incidentsOpen()) out.push({ text: '⚠ ' + esc(i.text), go: { tab: 'crew', sub: 'authority', focus: '#incidents' } });
   if (SIM.leaseReqs) for (const r of SIM.leaseReqs().filter(r => r.place === 'ship')) out.push({ text: (r.kind === 'join' ? '🧑‍🚀 ' : r.kind === 'raise' ? '💰 ' : '🏪 ') + esc(r.text), go: { tab: 'crew', sub: 'economy', focus: '#lreqs' } });
   return out;
 }
@@ -2574,6 +2577,7 @@ function viewMenu(m) {
    <label class="field" style="max-width:320px"><span>Visitors aboard at once (ships, stations, colonies; 0 = none)</span><input type="number" id="svisit" min="0" max="80" step="5" value="${visitCap()}" inputmode="numeric"></label>
    ${S.station && SIM.barNightCfg && S.cfg.switches.mingle2 !== false ? (() => { const B = SIM.barNightCfg(), f = h => String(h % 24).padStart(2, '0') + ':00'; return `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="field fsel"><span>🍻 Bar night: day of the week</span><select id="sbnd">${[0, 1, 2, 3, 4, 5, 6].map(d => `<option value="${d}"${B.dow === d ? ' selected' : ''}>Day ${d + 1} of 7</option>`).join('')}</select></label><label class="field fsel"><span>From</span><select id="sbns">${[16, 17, 18, 19, 20, 21, 22].map(h => `<option value="${h}"${B.start === h ? ' selected' : ''}>${f(h)}</option>`).join('')}</select></label><label class="field fsel"><span>Until</span><select id="sbne">${[22, 23, 24, 25, 26, 27, 28].map(h => `<option value="${h}"${B.end === h ? ' selected' : ''}>${f(h)}</option>`).join('')}</select></label></div>`; })() : ''}
    ${S.station ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sstbg"${S.cfg.bgRun ? ' checked' : ''} style="width:22px;height:22px"> Keep ${esc(S.station.name)} running when nobody is at the helm <span class="muted" style="font-size:.82rem">(off: it waits exactly where it was left)</span></label>` : ''}
+   ${Object.keys(S.bans || {}).length ? `<div style="margin:6px 0"><strong>Banned from coming aboard</strong><ul class="plain">${Object.entries(S.bans).map(([k, b]) => `<li><span>${esc(b.name)} <span class="muted">(the ${esc(b.ship)}, since day ${b.day + 1})</span></span> <button class="btn small" data-unban="${esc(k)}">Lift the ban</button></li>`).join('')}</ul></div>` : ''}
    ${D.leases ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sfleetreq"${UI.settings.fleetReqs !== false ? ' checked' : ''} style="width:22px;height:22px"> Show requests and updates from fleet stations in my inbox</label>` : ''}
    <label class="row" style="min-height:40px"><input type="checkbox" id="swide"${st.wide ? ' checked' : ''} style="width:22px;height:22px"> New layout (beta): side columns on wide screens and the new build menu</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spm"${st.pauseMenus ? ' checked' : ''} style="width:22px;height:22px"> Pause while a panel is open</label>
@@ -2608,6 +2612,7 @@ function viewMenu(m) {
       $('#stipreset').onclick = () => { S.tips.seen = {}; S.tips.on = true; toast('Every tip will show again, the first time you open each screen.'); renderMain(); };
       $('#swalkreset').onclick = () => { Object.assign(S.tips.walk, { on: true, step: 0, offered: true, done: false }); toast('CAM’s walkthrough starts again.'); renderMain(); }; } }
   wireBalance(document.getElementById('main') || document);
+  document.querySelectorAll('[data-unban]').forEach(b => b.onclick = () => { SIM.unban(b.dataset.unban); toast('Ban lifted.'); renderMain(); });
   { const bn = () => { const e = SIM.setBarNight($('#sbnd').value, $('#sbns').value, $('#sbne').value); if (e) return toast(e); tip('panel:barnight'); toast('Bar night set.'); STA.savedAt = 0; }; ['#sbnd', '#sbns', '#sbne'].forEach(q => { const el = $(q); if (el) el.onchange = bn; }); }
   { const sb = $('#sstbg'); if (sb) sb.onchange = e => { S.cfg.bgRun = e.target.checked; STA.savedAt = 0; tip('panel:stationrun'); toast(e.target.checked ? S.station.name + ' will keep running in the background, with away-time safety (no one dies of shortages).' : S.station.name + ' will wait exactly where it was left when nobody is at the helm.', 6000); }; }
   { const fr = $('#sfleetreq'); if (fr) fr.onchange = e => { st.fleetReqs = e.target.checked; applySettings(); toast(e.target.checked ? 'Requests from fleet stations will show in your inbox.' : 'Requests from fleet stations are hidden. Their station cards in Comms still list them.'); renderAll(); }; }
@@ -2923,6 +2928,12 @@ function familyRows(p) {
   return h;
 }
 /* ---------- authority (v0.31): cases, the brig, the captain's reputation ---------- */
+/* v0.102: trouble between our crew and visitors, waiting on the captain */
+function incidentsHTML() {
+  if (!SIM.incidentsOpen) return ''; const L = SIM.incidentsOpen(); if (!L.length) return '';
+  return `<section class="card" id="incidents" style="border-color:#e0a03a"><h3 style="margin:0 0 4px">Trouble with visitors <span class="badge">${L.length}</span></h3><ul class="plain">${L.map(i => `<li style="display:block;margin:6px 0">⚠ ${esc(i.text)} <span class="muted" style="font-size:.82rem">· day ${i.day + 1}${i.ship ? ' · the ' + esc(i.ship) : ''}</span>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:3px">${i.kind === 'asked' || !i.guestStarted ? `<button class="btn small" data-inc="${i.id}|discipline">Discipline ${esc((S.people[i.crew] || { name: { first: 'them' } }).name.first)}</button>` : ''}${i.gid && i.kind !== 'asked' ? `<button class="btn small" data-inc="${i.id}|ban">Ban ${esc(i.gname.split(' ')[0])}</button><button class="btn small" data-inc="${i.id}|ask">Ask their captain</button>` : ''}<button class="btn small" data-inc="${i.id}|let">Let it go</button></div></li>`).join('')}</ul></section>`;
+}
 function viewAuthority(m) {
   const C = D.life.crime, cases = S.cases || [], R = SIM.rep(), brig = S.order.map(id => S.people[id]).filter(p => SIM.inBrig(p)), recs = S.order.map(id => S.people[id]).filter(p => (p.record || []).length);
   const meter = (v, lo, hi) => `<span class="meter"><span class="muted">${lo}</span>${bar((v + 100) / 2, lo + ' to ' + hi)}<span class="muted">${hi}</span></span>`;
@@ -2930,6 +2941,7 @@ function viewAuthority(m) {
    <section class="card"><h3 style="margin:0 0 4px">The captain's reputation</h3><p style="margin:0 0 4px">The crew think the captain is <strong>${esc(SIM.repWord())}</strong>.</p>
     <div>${meter(-R.kind, 'kind', 'harsh')}${meter(-R.fair, 'fair', 'arbitrary')}</div>
     <p class="muted" style="font-size:.82rem;margin:4px 0 0">Each act is weighed by each person: kind crew prefer mercy; hard-nosed crew respect punishment, if it was deserved. Open anyone's file for the captain's hand.</p></section>
+   ${incidentsHTML()}
    <section class="card"><h3 style="margin:0 0 4px">Cases ${cases.length ? '<span class="badge">' + cases.length + '</span>' : ''}</h3>
     ${cases.length ? cases.map(c => { const p = S.people[c.pid]; return p ? `<div class="card" style="padding:8px;margin:6px 0"><strong><button class="linkish" data-person="${p.id}">${esc(nameFor(p))}</button></strong> ${esc(c.text.replace(nameFor(p) + ' ', ''))} <span class="muted" style="font-size:.8rem">· day ${Math.floor(c.t / SIM.DAY) + 1}${(p.record || []).length ? ' · ' + p.record.length + ' earlier' : ' · first offense'}</span>
       <div class="row" style="flex-wrap:wrap;gap:4px;margin-top:4px">${C.sentences.map(x => { const no = x.needs && !SIM.hasRoom(x.needs); return `<button class="btn small${x.harsh >= 2 ? ' danger' : ''}" data-sent="${c.id}|${x.id}"${no ? ' aria-disabled="true"' : ''} title="${esc(x.about)}">${esc(x.label)}</button>`; }).join('')}<button class="btn small" data-hearing="${c.id}" title="Let a hearing decide: the council if it's seated, otherwise three crew.">⚖ Hold a hearing</button>${D.economy && D.economy.on ? `<button class="btn small" data-bribe="${c.id}" title="Pay witnesses to drop it. People may find out.">₲ Make it go away (${SIM.credFmt(D.life.orders.bribe.case * (S.econ ? S.econ.price : 1))})</button>` : ''}</div>${c.found && S.people[c.found] ? `<p class="muted" style="font-size:.82rem;margin:4px 0 0">Solved by ${esc(nameFor(S.people[c.found]))} after an investigation.</p>` : ''}</div>` : ''; }).join('') : '<p class="muted" style="margin:0">No cases. Security on patrol catches more of what goes on.</p>'}
@@ -2937,6 +2949,7 @@ function viewAuthority(m) {
    <section class="card"><h3 style="margin:0 0 4px">The brig</h3>${SIM.hasRoom('brig') ? (brig.length ? `<ul class="plain">${brig.map(p => `<li><span><button class="linkish" data-person="${p.id}">${esc(nameFor(p))}</button></span><span class="muted">${Math.ceil((p.brigUntil - S.t) / SIM.DAY)} days left</span></li>`).join('')}</ul>` : '<p class="muted" style="margin:0">Empty.</p>') + (SIM.out0 && SIM.out0('guard_brig') ? '' : '<p class="warn" style="font-size:.85rem;margin:4px 0 0">No guard on duty: prisoners may slip out.</p>') : '<p class="muted" style="margin:0">No brig built. Build one to lock people up.</p>'}</section>
    ${prisonersHTML()}
    ${recs.length ? `<section class="card"><h3 style="margin:0 0 4px">Records</h3><ul class="plain">${recs.map(p => `<li style="display:block"><button class="linkish" data-person="${p.id}">${esc(nameFor(p))}</button> <span class="muted" style="font-size:.82rem">${p.record.map(r => esc(r.text.replace(nameFor(p) + ' ', '')) + ' → ' + esc(r.sentence.toLowerCase())).join('; ')}</span></li>`).join('')}</ul></section>` : ''}`;
+  m.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => { const [id, how] = b.dataset.inc.split('|'); const e = SIM.answerIncident(+id, how); if (e) return toast(e); AUDIO.play('click'); renderAll(); }); if (m.querySelector('#incidents')) tip('panel:incidents');
   m.querySelectorAll('[data-bribe]').forEach(b => b.onclick = () => { const e = SIM.bribeCase(b.dataset.bribe); if (e) return toast(e); AUDIO.play('click'); renderAll(); });
   m.querySelectorAll('[data-hearing]').forEach(b => b.onclick = () => { const r = SIM.hearing(b.dataset.hearing); if (r.error) return toast(r.error); AUDIO.play('confirm'); renderAll(); toast(r.guilty ? 'Guilty: ' + r.who + ' chose the sentence.' : 'Not guilty. The case is closed.'); });
   m.querySelectorAll('[data-pris]').forEach(b => b.onclick = () => { const [id, a] = b.dataset.pris.split('|'); const e = SIM.prisonerAct(id, a); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });

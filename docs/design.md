@@ -234,4 +234,5 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - Stations wait exactly where they were left when nobody is at the helm (decided Dec 11, 2026). A per-station setting can keep one running in the background instead, with away-time safety. At the helm a station runs at the handler's speed and pauses with them.
 - Visitors draw food, water and air from wherever they're staying (decided Dec 12, 2026); shown in Ship status. Resource sliders exist only for testing and balancing.
 - Opening hours (decided Dec 12, 2026): venues, crew businesses and tenant shops keep hours; some places are open all hours. A business with nobody at the counter sells half as much; owners work it off-shift and hire help or temp help. One staggered day off a week, which for now doesn't change production (to revisit after balancing). Switch: hours.
+- Intermingling part 2 (decided Dec 12, 2026): cross-ship married couples live apart until a captain approves a transfer; each station picks its own bar night; only interests rub off between ships (for now); incidents are mostly arguments and bruises, rarely injuries, theft or damage, with a switch.
 

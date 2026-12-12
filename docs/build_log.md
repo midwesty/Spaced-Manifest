@@ -1,5 +1,12 @@
 # Build log
 
+## v0.102.0 — intermingling part 2b: lives that cross ships (Dec 12, 2026)
+- Families across ships: a couple on two ships who are deeply in love get engaged while together, and marry the next time they're together on the wedding day (shared with the fleet as a wedding). They stay on their own ships unless a captain approves a transfer. When together, a married couple can have a child, born on the mother's ship; the child knows their parent on the other ship, and the father's ship hears about the birth. Engagements and marriages are shared through the check-in so both ships agree.
+- Interests rub off: close friends on different ships slowly pick up each other's interests (with a story).
+- Trouble with visitors (switch: incidents): a bitter quarrel between our crew and a visitor can boil over: mostly shoving and bruises, sometimes a real injury, theft or damage. It goes to Crew → Authority and the inbox: ban the visitor, ask their captain to deal with them (it reaches their inbox as trouble to handle), discipline your own, or let it go. Bad blood with a ship means fewer of its people visit. Settings lists bans, with Lift the ban.
+- Tenant families: some shop staff bring a partner and children, who live aboard (use our supplies, kids go to school) and leave when the lease ends.
+- Visitors now bring their interests with them.
+
 ## v0.101.0 — intermingling part 2a: getting together (Dec 12, 2026)
 - Station bar nights: every station holds a weekly bar night (default a station-picked day, 19:00–01:00; set the day and hours at its helm, in Settings). Residents and visitors head for the lounge, tenant bars and the rec deck; twice as many crew come over from docked ships. Next morning there's a story and an update about who came. Each station card in Comms shows when the next bar night is.
 - Parties at a station: any captain at the helm or docked there can throw one from the station's card in Comms (150 credits from the ship's treasury; the station supplies the food). Every docked crew is invited (twice as many visitors), and the party shows in everyone's Updates. A captain who isn't running the station sends it as station mail; it starts when the station's game picks it up.

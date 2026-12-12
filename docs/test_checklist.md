@@ -513,4 +513,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] (v0.101) Space → Comms: each station card says when its next bar night is. At a station's helm, Settings lets you set its bar night's day and hours.
 - [ ] Docked at a station: "🎉 Throw a party" (tap twice). Everyone docked there sees it in Updates; more crew come over that night.
 - [ ] A wedding or funeral on your partner's ship: your crew who know them get a mood and a story (in person if you're docked together or at the same station).
+- [ ] (v0.102) A crew member in love with someone from your partner's ship: when they're together they may get engaged, then marry next time they're together (Crew → their file → Friends and family on other ships says Engaged/Married). A child may follow, born on the mother's ship.
+- [ ] Crew → Authority: "Trouble with visitors" appears when a quarrel boils over; try Ban, then Settings → Lift the ban.
+- [ ] A tenant shop: some staff bring families who walk around (and leave when the lease ends).
 

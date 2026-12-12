@@ -1,7 +1,7 @@
 # SPACED: Manifest — roadmap
 
 Mat's checklist of what's next. Built work is logged in `build_log.md`; testing steps are in `test_checklist.md`; decisions are in `design.md`.
-Updated: Dec 12, 2026 (after v0.100.0).
+Updated: Dec 12, 2026 (after v0.102.0).
 
 ## Ready to build (scoped or greenlit)
 
@@ -18,6 +18,7 @@ Updated: Dec 12, 2026 (after v0.100.0).
 - [ ] Remote station orders, part 2: more quick orders from Comms (start the station's own supply runs, wake the next sleeper, assign jobs) as Mat finds he wants them. Part 1 is built (v0.85).
 
 ### Done recently
+- [x] v0.101–v0.102: intermingling part 2 — station bar nights, parties at stations, shared weddings/funerals/parties, families across ships (marriage, children, transfers by approval), interests rubbing off, trouble with visitors (ban / ask their captain / discipline / let go), tenant families.
 - [x] v0.100: opening hours for venues, crew businesses and tenant shops; owners work their business off-shift and hire help; staggered days off; long days and struggling businesses affect mood.
 - [x] v0.99: resource sliders for testing; visitors use the host's supplies (shown in Ship status); Ship status hints.
 - [x] v0.98.2: stations wait when nobody's at the helm (optional Keep running, with safety); station rescue tools (Restore the station, Restore starting supplies, earlier copies on this device).
@@ -46,7 +47,7 @@ Updated: Dec 12, 2026 (after v0.100.0).
 - [ ] Trade runs to native peoples.
 
 ### Ship life
-- [ ] Intermingling part 2: visitors at events across ships (weddings, parties, funerals), hosting a party at a station, station bars on a schedule, families and children spanning two ships, culture rubbing off between ships, incidents between ships' crews, tenant families, crews from NPC ships once NPC traffic flies.
+- [ ] Intermingling: crews from NPC ships once NPC traffic flies (with the galaxy coming alive). Later: personality drift between ships (today only interests rub off); weddings held at a station.
 - [ ] First person part 2: doors and frames, furniture and consoles, using/repairing/checking stations, talking to people in place, colony first person, animals at eye level, better ride-along when someone lies down.
 - [ ] Accident pack: varied ship and colony accidents, mostly injuries, cooldowns, skill and condition driven; switched OFF by default.
 - [ ] Food types split: meat, eggs/dairy, vegetables, grains, fish, alien.

@@ -2544,5 +2544,38 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(H.eventIdsToday().includes(q1.id) && H.eventIdsToday().includes(q2.id), 'a couple marrying today is known, so their friends visit first');
   H.S.cfg.switches.mingle2 = false; ok(!X.barNightNow(2 * D0 + 21 * 60) || X.S.cfg.switches.mingle2 !== false, 'the switch is per game'); X.S.cfg.switches.mingle2 = false; ok(!X.barNightNow(2 * D0 + 21 * 60), 'switched off: no bar nights');
 }
+// ---- 103. v0.102: families across ships, interests rubbing off, trouble with visitors, tenant families ----
+{
+  const A = freshSim(); A.newGame(1301); A.createCaptain({ name: { first: 'F', last: 'Am' } }); A.S.rooms.forEach(r => { r.built = true; }); A.relink(); A.S.res.food = 9000; A.S.res.water = 9000;
+  const ids = A.sleepers().slice(0, 8).map(p => p.id); for (const id of ids) { const p = A.S.people[id]; p.state = 'active'; p.reviveLeft = 0; p.ageAtSleep = 28; p.ageY = 28; A.lifeInit(p); }
+  const mom = ids.map(id => A.S.people[id]).find(p => p.gender === 'woman') || A.S.people[ids[0]]; mom.gender = 'woman';
+  A.setGuests([{ id: 'd1', name: { first: 'Dev', last: 'Lark' }, gender: 'man', ageAtSleep: 30, ship: 'Lark', interests: ['stargazing', 'nightlife'] }], 'shipL'); const gid = 'G:shipL:d1';
+  mom.rel = mom.rel || {}; mom.rel[gid] = { a: 70, f: 70, r: 80 }; mom.farLove = { id: gid, name: 'Dev Lark', ship: 'Lark', since: 0 };
+  for (let d = 0; d < 80 && mom.farLove.engaged == null && !mom.farLove.married; d++) { A.setGuests([{ id: 'd1', name: { first: 'Dev', last: 'Lark' }, gender: 'man', ageAtSleep: 30, ship: 'Lark' }], 'shipL'); mom.rel[gid] = { a: 70, f: 70, r: 80 }; A.farFamilyDay(); }
+  ok(mom.farLove.engaged != null || mom.farLove.married, 'a couple on two ships gets engaged while together');
+  mom.farLove.engaged = 0 + Math.floor(A.S.t / A.DAY); A.farFamilyDay(); ok(mom.farLove.married, 'and marry when the day comes and they’re together');
+  ok(A.S.lifeEv.some(e => e.k === 'wedding'), 'the wedding is shared with the fleet');
+  ok(A.S.order.every(id => !/^G:/.test(id)) && !A.S.order.includes(gid), 'nobody moves ships without a captain approving a transfer');
+  A.S.cfg.births = 'allowed'; for (let d = 0; d < 400 && !mom.pregUntil; d++) A.farFamilyDay(); ok(mom.pregUntil && mom.pregFar && mom.pregFar.name === 'Dev Lark', 'a child is on the way, on the mother’s ship');
+  // interests rub off
+  const fr = A.S.people[ids[1]]; fr.interests = ['reading']; fr.contacts = { 'G:shipL:z9': { n: 'Zed Lark', s: 'Lark', a: 60, f: 60, r: 0, t: 0, i: ['nightlife', 'fitness'] } };
+  for (let d = 0; d < 1500 && fr.interests.length === 1; d++) A.cultureDay(); ok(fr.interests.length > 1, 'interests rub off between close friends on different ships (' + fr.interests.join(', ') + ')');
+  // incidents
+  const cr = A.S.people[ids[2]]; A.setGuests([{ id: 't1', name: { first: 'Tor', last: 'Grim' }, ageAtSleep: 30, ship: 'Lark' }], 'shipL'); const tg = A.S.people['G:shipL:t1'];
+  ok(tg, 'a visitor aboard'); let n0 = (A.S.incidents || []).length;
+  for (let i = 0; i < 400 && (A.S.incidents || []).length === n0; i++) { cr.rel = cr.rel || {}; cr.rel[tg.id] = { a: -80, f: 20, r: 0 }; tg.rel[cr.id] = { a: -80, f: 20, r: 0 }; A.incidentMaybe(tg, cr, A.S.rooms[0]); }
+  const inc = A.incidentsOpen()[0]; ok(inc && /blows|credits|broke|fight/.test(inc.text), 'a quarrel can boil over: ' + (inc && inc.text));
+  ok(A.crewRel('shipL') < 0, 'and leaves bad blood with that ship');
+  ok(A.answerIncident(inc.id, 'ban') === '' && A.banned('shipL', 't1') && !A.S.people['G:shipL:t1'], 'the captain bans the visitor');
+  A.setGuests([{ id: 't1', name: { first: 'Tor', last: 'Grim' }, ageAtSleep: 30, ship: 'Lark' }], 'shipL'); ok(!A.S.people['G:shipL:t1'], 'banned visitors stay away');
+  A.unban('shipL:t1'); ok(!A.banned('shipL', 't1'), 'a ban can be lifted');
+  A.S.cfg.switches.incidents = false; const n1 = (A.S.incidents || []).length; for (let i = 0; i < 200; i++) A.incidentMaybe(tg || cr, cr, null); ok((A.S.incidents || []).length === n1, 'switched off: no incidents');
+  // tenant families
+  const L = A.lease(); A.leaseBoard(true); L.board = ['glowmoss_teahouse']; L.standing = 50; const shop = Object.assign(JSON.parse(JSON.stringify(A.S.rooms.find(q => q.type !== 'bridge'))), { uid: A.S.uid++, type: 'lease_shop', built: true }); A.S.rooms.push(shop);
+  ok(A.signLease('glowmoss_teahouse', 'landlord') === '', 'a tenant signs'); const l = A.leaseActive()[0]; l.fam = null; l.staff = l.staff.concat(l.staff.map((x, k) => Object.assign({}, x, { id: x.id + 'b' + k })));
+  let fam = []; for (let k = 0; k < 30 && !fam.length; k++) { l.fam = null; fam = A.tenantFamilies(l, A.leaseCo(l.co)); } ok(fam.length > 0, 'some tenant staff bring families (' + fam.length + ')');
+  A.advance(A.DAY); ok(Object.keys(A.S.people).some(k => /^G:ten\d+f:/.test(k)), 'tenant families live aboard');
+  ok(A.endLease(l.id) === '' && !Object.keys(A.S.people).some(k => /^G:ten\d+f:/.test(k)), 'and leave with them');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
