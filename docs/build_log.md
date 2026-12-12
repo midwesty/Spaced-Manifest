@@ -1,5 +1,10 @@
 # Build log
 
+## v0.99.0 — resource sliders, visitors use the host's supplies, Ship status hints (Dec 12, 2026)
+- Settings → Resources (testing): a slider for each resource the ship makes (food, water, air, power, fuel, metals, parts, research, organics) and one for how much everyone eats, drinks and breathes; 25–300%, all starting at 100% (the game's normal numbers). Saved with each game; a station's are set by whoever has the helm. Ship status marks every line a slider changes. Back to defaults resets them all. To be removed once the game is balanced.
+- Bug: visitors' food was taken quietly once a day and never shown. Now visitors use food, water and air from wherever they're staying: ships' and the public's visitors for the hours they're aboard (about 60% of a day), tenants' staff and hired teams fully (they live there). Their water is reclaimed like the crew's. Ship status shows a "Visitors (N aboard)" line under food, water and air.
+- Ship status hints: under each resource, what's holding it back when it can be pinpointed (rooms not connected, worn below 30%, sealed off; power short; too hot or cold; no reclaimer; nobody on duty; reactor without fuel; visitors aboard; a slider changed).
+
 ## v0.98.4 — a restored station keeps time again (Dec 11, 2026)
 - Bug: after a station lost everyone (Station Master included), succession found no captain, and time only runs with a captain, so the station sat frozen at the helm ("no captain" by the clock), even after Restore the station.
 - Fix: Restore the station puts the Station Master back as captain; any station loaded without a living captain gets its Station Master back automatically; and a station keeps time even if it somehow has no captain.

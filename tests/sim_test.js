@@ -2422,10 +2422,11 @@ SIM.advance(1440 * 2); sane(SIM.S);
   if (!cr) { ok(A.buildCraft && true, 'craft builder'); }
   console.log('98: jump craft ' + (cr ? cr.name : 'none') + ', join ' + !!A.leaseReqs().length);
   if (cr) {
+    A.S.res.air = 100; for (const id of ids) Object.assign(A.S.people[id], { health: 100, injured: false });
     const base = { craft: cr.id, colony: col.id, crew: A.runCrew(1), people: [], cargo: { food: 10 }, sleepers: 0, back: 'none' };
     const th0 = A.runPlan(base).threat.protection, th1 = A.runPlan(Object.assign({ hire: t2.id }, base)).threat.protection;
     ok(th1 > th0, 'a hired team makes a flight safer (protection ' + th0 + ' → ' + th1 + ')');
-    ok(A.launchRun(Object.assign({ hire: t2.id }, base)) === '' && t2.away, 'a team guards a supply run');
+    { const lr = A.launchRun(Object.assign({ hire: t2.id }, base)); ok(lr === '' && t2.away, 'a team guards a supply run (' + lr + ')'); }
     ok(/guarding/.test(A.teamReady(t2.id, 80, 'mission')), 'busy means busy: a guarding team can’t go on a mission');
     for (let i = 0; i < 60 && t2.away; i++) A.advance(A.DAY); ok(!t2.away && t2.jobs >= 1, 'the team comes home with the flight');
     // route window: craft busy past due → asks; keep waiting; send without
@@ -2466,6 +2467,28 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const r2 = X.adminStationSupplies(); ok(X.S.res.food > 0 && X.S.res.air >= 100, 'Restore starting supplies tops up what was low (' + r2.got.join(', ') + ')');
   ok(X.S.res.metals === metals0, 'and never takes anything away');
   X.advance(X.DAY); ok(Object.values(X.S.people).some(p => p.state === 'active'), 'the station carries on');
+}
+// ---- 100. v0.99: balance sliders (default = no change), visitors use the host's supplies, status hints ----
+{
+  const A = freshSim(); A.newGame(1001); A.createCaptain({ name: { first: 'B', last: 'Al' } }); A.S.rooms.forEach(r => { r.built = true; }); A.relink();
+  const ids = A.sleepers().slice(0, 6).map(p => p.id); for (const id of ids) { const p = A.S.people[id]; p.state = 'active'; p.reviveLeft = 0; p.ageAtSleep = 30; A.lifeInit(p); }
+  const f0 = A.flows(); ok(A.balProd('air') === 1 && A.balUse() === 1, 'sliders start at 100%');
+  A.setBalance('air', 1.5); const f1 = A.flows(), made = f => f.F.air.filter(x => x.v > 0).reduce((a, x) => a + x.v, 0);
+  ok(Math.abs(made(f1) - made(f0) * 1.5) < 0.2 && f1.F.air.some(x => /150% in Settings/.test(x.src)), 'the air slider makes 150% (' + made(f0).toFixed(1) + ' → ' + made(f1).toFixed(1) + ')');
+  ok(f1.H.air.some(h => /150%/.test(h)), 'and Ship status says so');
+  A.setBalance('air', 9); ok(A.balProd('air') === 3, 'sliders stop at 300%'); A.setBalance('air', 0.01); ok(A.balProd('air') === 0.25, 'and 25%');
+  A.setBalance('use', 0.5); const f2 = A.flows(), br = f => f.F.air.find(x => /^Breathing/.test(x.src)).v; ok(Math.abs(br(f2) - br(f0) * 0.5) < 0.05, 'the usage slider halves breathing');
+  A.resetBalance(); const f3 = A.flows(); ok(JSON.stringify(f3.sum) === JSON.stringify(f0.sum), 'Back to defaults gives exactly today’s numbers');
+  { const p0 = A.S.power.gen; A.setBalance('power', 2); A.powerStep(true); ok(A.S.power.gen > p0 * 1.9, 'the power slider changes what the reactor makes'); A.resetBalance(); A.powerStep(true); }
+  // visitors
+  const v = []; for (let i = 0; i < 10; i++) v.push({ id: 'vb' + i, name: { first: 'V', last: '' + i }, ageAtSleep: 30, ship: 'Lark' }); A.setGuests(v, 'shipB');
+  const fv = A.flows(), line = (k, re) => fv.F[k].find(x => re.test(x.src));
+  ok(line('food', /^Visitors \(10/) && Math.abs(line('food', /^Visitors/).v + 6) < 0.01, 'visitors’ meals show in Ship status (10 for ~60% of the day: ' + (line('food', /^Visitors/) || {}).v + ')');
+  ok(line('water', /^Visitors/) && line('air', /^Visitors breathing/), 'and their water and air');
+  const f00 = A.flows(); const fd0 = A.S.res.food; A.advance(A.DAY); ok(A.S.res.food < fd0, 'the host’s food pays for them');
+  // hints
+  const sc = A.S.rooms.find(r => r.type === 'air_scrubber'); if (sc) { const c0 = sc.cond; sc.cond = 10; ok(A.flows().H.air.some(h => /worn below 30%/.test(h)), 'a worn scrubber gets a hint: ' + A.flows().H.air.find(h => /worn/.test(h))); sc.cond = c0; }
+  A.S.power.short = true; ok((A.flows().H.food || []).some(h => /power is short/.test(h)) || !A.flows().F.food.some(x => x.v > 0), 'power short gets a hint');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

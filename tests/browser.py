@@ -1024,6 +1024,18 @@ def steps(pg, name):
                 pg.locator('#mteams [data-mhire]').nth(1).check(); pg.wait_for_timeout(300)
                 if pg.evaluate("UI_DEBUG.msel ? 1 : 1") and pg.locator('#mteams [data-mhire]').nth(1).is_checked() is not True: errors.append(f'{name}: could not pick the hired team')
                 pg.locator('#mteams').screenshot(path=f'{SHOTS}/{name}_32_team_pick.png')
+            # v0.99: resource sliders in Settings, marked in Ship status; Back to defaults
+            pg.click('[data-tab="menu"]'); pg.wait_for_timeout(400)
+            if pg.locator('#balance').count() < 1: errors.append(f'{name}: no Resources (testing) section in Menu')
+            else:
+                pg.evaluate("document.getElementById('balance').open = true"); pg.wait_for_timeout(200)
+                pg.evaluate("(() => { const i = document.querySelector('[data-bal=\"air\"]'); i.value = 150; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); })()"); pg.wait_for_timeout(400)
+                if pg.evaluate("SIM.balProd('air')") != 1.5: errors.append(f'{name}: the air slider did not change production')
+                pg.locator('#balance').screenshot(path=f'{SHOTS}/{name}_36_sliders.png')
+                pg.click('[data-tab="ship"]'); pg.wait_for_timeout(500); pg.evaluate("document.querySelectorAll('#statusbox details').forEach(d => d.open = true)")
+                if '150% in Settings' not in pg.inner_text('#statusbox'): errors.append(f'{name}: Ship status does not mark the slider')
+                pg.click('[data-tab="menu"]'); pg.wait_for_timeout(300); pg.evaluate("document.getElementById('balance').open = true"); pg.click('#balreset'); pg.wait_for_timeout(300)
+                if pg.evaluate("SIM.balProd('air')") != 1: errors.append(f'{name}: Back to defaults did not reset the sliders')
             # v0.98: a partner request shows on Crew, in the inbox, and clears from both when answered; updates have their own tab
             pg.evaluate("(() => { const Q = SIM.lease(), l = SIM.leaseActive().find(x => x.co === 'slurry_cola'); l.deal = 'partner'; Q.nextReq = (Q.nextReq || 0) + 1; Q.reqs.push({ id: Q.nextReq, kind: 'veto', key: 'envy', lid: l.id, co: l.co, place: 'ship', made: 1, text: 'Slurry Cola wants to hold a members-only sale.' }); SIM.news('Test update: a cave-in at nowhere.'); })()")
             pg.click('[data-tab="ship"]'); pg.wait_for_timeout(400)

@@ -503,4 +503,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Leave the helm and wait a while (or pause your game): the station's day doesn't move. Take the helm again: it's exactly where you left it.
 - [ ] Menu → Settings at the helm: "Keep … running when nobody is at the helm" is off. Turn it on, leave, keep your game running: it moves on, and nobody dies of shortages while unattended.
 - [ ] (v0.98.3) Both dock at the same station, then Ship → Outside on each game: you see the station, your ship, and the other ship at another port.
+- [ ] (v0.99) Menu → Resources (testing): move the Air slider to 150%. Ship → Ship status → Air: lines say "(150% in Settings)" and a hint says so. Back to defaults puts all at 100%.
+- [ ] With visitors aboard, Ship status shows "Visitors (N aboard)" under food, water and air.
+- [ ] Ship status: open a resource that's falling. If something specific is holding it back (a room not connected, worn, power short, nobody on duty), a ▲ hint says what.
 

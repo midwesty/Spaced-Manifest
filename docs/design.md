@@ -232,4 +232,5 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - The inbox is a list of links: it stores nothing of its own, so handling anything where it lives clears it. Only action items make badges; Updates never do. The Log's own badges stay as they are.
 - Fleet stations: requests and updates are shared with every captain (newest check-in note wins); answers travel as station mail through the Sheet and wait there until the station runs; first answer wins. A setting can hide them from the inbox (on by default).
 - Stations wait exactly where they were left when nobody is at the helm (decided Dec 11, 2026). A per-station setting can keep one running in the background instead, with away-time safety. At the helm a station runs at the handler's speed and pauses with them.
+- Visitors draw food, water and air from wherever they're staying (decided Dec 12, 2026); shown in Ship status. Resource sliders exist only for testing and balancing.
 

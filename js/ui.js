@@ -1157,6 +1157,21 @@ function openViewport() {
     sh => { UI.vp = V3D.exterior(sh.querySelector('#vp'), 'helm', { figure: capt && capt.look }); });
 }
 const FLOWLABEL = { food: 'Food', water: 'Water', air: 'Air', power: 'Power', fuel: 'Fuel', research: 'Research', parts: 'Parts', metals: 'Metals' };
+/* v0.99: Settings → Resources: sliders for testing and balancing (to be removed once balanced). Saved with this game (a station: by whoever has the helm). */
+const BALK = ['food', 'water', 'air', 'power', 'fuel', 'metals', 'parts', 'research', 'organics'];
+function balanceHTML() {
+  const row = (k, label, v) => `<label class="field" style="margin:6px 0"><span>${label}: <strong data-balv="${k}">${Math.round(v * 100)}%</strong>${Math.round(v * 100) !== 100 ? ' <span class="warn">(changed)</span>' : ''}</span><input type="range" min="25" max="300" step="5" value="${Math.round(v * 100)}" data-bal="${k}" aria-label="${label}, percent of normal" style="width:100%"></label>`;
+  return `<details class="card" id="balance"><summary><h3 style="display:inline">Resources (testing)</h3> <span class="muted" style="font-size:.82rem">${BALK.some(k => SIM.balProd(k) !== 1) || SIM.balUse() !== 1 ? '<span class="warn">some sliders changed</span>' : 'all at the game’s normal 100%'}</span></summary>
+    <p class="muted" style="font-size:.85rem;margin:4px 0">For finding the balance while we test${S.station ? ' (for this station)' : ''}. 100% is the game’s normal amount. Production sliders change how much every source makes; the last slider changes how much everyone eats, drinks and breathes. Ship status marks anything a slider changes.</p>
+    ${BALK.map(k => row(k, (FLOWLABEL[k] || k) + ' made', SIM.balProd(k))).join('')}
+    ${row('use', 'Food, water and air everyone uses', SIM.balUse())}
+    <button class="btn small" id="balreset">Back to defaults (all 100%)</button></details>`;
+}
+function wireBalance(m) {
+  const box = m.querySelector('#balance'); if (!box) return; box.ontoggle = () => { UI.balOpen = box.open; if (box.open) tip('panel:balance'); }; if (UI.balOpen) box.open = true;
+  box.querySelectorAll('[data-bal]').forEach(i => { i.oninput = () => { const o = box.querySelector(`[data-balv="${i.dataset.bal}"]`); if (o) o.textContent = i.value + '%'; }; i.onchange = () => { SIM.setBalance(i.dataset.bal, +i.value / 100); renderMain(); focusSel(`[data-bal="${i.dataset.bal}"]`); }; });
+  const r = box.querySelector('#balreset'); if (r) r.onclick = () => { SIM.resetBalance(); toast('All resource sliders are back to 100%.'); renderMain(); };
+}
 function statusPanel() {
   const fl = SIM.flows(), f = n => (n > 0 ? '+' : '') + (Math.abs(n) >= 10 ? Math.round(n) : n.toFixed(1));
   const rows = Object.keys(FLOWLABEL).filter(k => fl.F[k].length).map(k => {
@@ -1165,7 +1180,7 @@ function statusPanel() {
     const unit = k === 'power' ? ' now' : k === 'air' ? ' %/day' : '/day';
     return `<details><summary><span class="flowicon">${icon(k)}</span> ${FLOWLABEL[k]}: <strong class="${cls}" style="white-space:nowrap">${f(net)}${unit}</strong>${k === 'power' ? ' <span class="muted" style="font-size:.85rem">(' + Math.round(S.power.gen) + ' made, ' + Math.round(S.power.use) + ' used)</span>' : ''}</summary>
       <ul style="margin:4px 0 8px;padding-left:22px;font-size:.88rem">${fl.F[k].map(x => `<li>${esc(x.src)}: <span class="${x.v < 0 ? 'bad' : 'ok'}">${f(x.v)}</span></li>`).join('')}
-      ${k === 'power' && S.batteryCap ? `<li>Batteries: ${Math.round(S.battery)}/${S.batteryCap} stored</li>` : ''}${k === 'air' ? airGuide(fl) : ''}${net < -0.05 ? fixHTML(k) : ''}</ul></details>`;
+      ${k === 'power' && S.batteryCap ? `<li>Batteries: ${Math.round(S.battery)}/${S.batteryCap} stored</li>` : ''}${(fl.H && fl.H[k] || []).map(h => `<li class="warn" data-hint="${k}" style="list-style:none;margin-left:-16px">▲ ${esc(h)}</li>`).join('')}${k === 'air' ? airGuide(fl) : ''}${net < -0.05 ? fixHTML(k) : ''}</ul></details>`;
   }).join('');
   const cut = S.rooms.filter(r => r.built && !SIM.isLinked(r)).length;
   const short = Object.keys(fl.F).filter(k => k !== 'power' && fl.F[k].reduce((t, x) => t + x.v, 0) < 0 && S.res[k] !== undefined && S.res[k] < 30).map(k => FLOWLABEL[k]);
@@ -2521,6 +2536,7 @@ function viewMenu(m) {
    <div class="row"><button class="btn" id="mbak">Restore an older autosave</button><button class="btn danger" id="mnew">New game</button></div></section>
   <section class="card"><h3>Prototypes</h3><p class="muted" style="font-size:.85rem;margin:0 0 6px">Early tests of where the game is heading. They don't touch your save.</p><a class="btn" href="proto/deck.html">Try the ship-city deck builder</a></section>
   ${standingHTML()}
+  ${balanceHTML()}
   <section class="card"><h3>Settings</h3>
    <p style="font-size:.9rem;margin:0 0 6px">Births aboard: <strong>${S.cfg.births === 'paused' ? 'paused' : 'allowed'}</strong>, set by law (Crew → Council).</p>
    <label class="field"><span>Life speed: real minutes per game day at 1×</span><select id="space">${[[2, '2 minutes (standard)'], [4, '4 minutes (relaxed)'], [8, '8 minutes (slow life, easy to follow people)'], [16, '16 minutes (very slow)']].map(([v, l]) => `<option value="${v}"${PACE() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
@@ -2572,6 +2588,7 @@ function viewMenu(m) {
       $('#swalk').onchange = e => { S.tips.walk.on = e.target.checked; S.tips.walk.offered = true; renderMain(); };
       $('#stipreset').onclick = () => { S.tips.seen = {}; S.tips.on = true; toast('Every tip will show again, the first time you open each screen.'); renderMain(); };
       $('#swalkreset').onclick = () => { Object.assign(S.tips.walk, { on: true, step: 0, offered: true, done: false }); toast('CAM’s walkthrough starts again.'); renderMain(); }; } }
+  wireBalance(document.getElementById('main') || document);
   { const sb = $('#sstbg'); if (sb) sb.onchange = e => { S.cfg.bgRun = e.target.checked; STA.savedAt = 0; tip('panel:stationrun'); toast(e.target.checked ? S.station.name + ' will keep running in the background, with away-time safety (no one dies of shortages).' : S.station.name + ' will wait exactly where it was left when nobody is at the helm.', 6000); }; }
   { const fr = $('#sfleetreq'); if (fr) fr.onchange = e => { st.fleetReqs = e.target.checked; applySettings(); toast(e.target.checked ? 'Requests from fleet stations will show in your inbox.' : 'Requests from fleet stations are hidden. Their station cards in Comms still list them.'); renderAll(); }; }
   $('#svisit').onchange = e => { st.visitCap = Math.max(0, Math.min(80, Math.round(+e.target.value || 0))); applySettings(); UI.guestDay = null; syncGuests(true); toast('Up to ' + st.visitCap + ' visitors at once.'); };
