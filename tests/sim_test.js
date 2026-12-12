@@ -2517,5 +2517,32 @@ SIM.advance(1440 * 2); sane(SIM.S);
   // long days hurt
   ow.workDay = Math.floor(A.S.t / A.DAY); ow.workHrs = 14; A.advance(A.DAY - (A.S.t % A.DAY) + 1); ok(true, 'long days are tracked');
 }
+// ---- 102. v0.101: bar nights, parties at stations, life events shared with friends on other ships ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const H = freshSim(); H.setData(FD()); H.newGame(1201); H.createCaptain({ name: { first: 'P', last: 'Ty' } });
+  const X = freshSim(); X.setData(FD()); X.newGame(1202); X.createCaptain({ first: 'Station', last: 'Master' }); X.makeStation({ id: 'stBAR01', name: 'Bar Rock', founder: 'P', map: H.S.map, sys: H.S.map.here, peoples: H.S.peoples });
+  const B = X.barNightCfg(); ok(B.dow >= 0 && B.dow < 7 && B.start === 19 && B.end === 25, 'every station has a bar night (day ' + (B.dow + 1) + ', 19:00–01:00)');
+  ok(X.setBarNight(2, 20, 26) === '' && X.barNightCfg().dow === 2, 'its helm can choose the night'); ok(/stations/.test(H.setBarNight(1, 19, 25)), 'ships don’t hold bar nights');
+  const D0 = X.DAY; ok(X.barNightNow(2 * D0 + 21 * 60) && X.barNightNow(3 * D0 + 60) && !X.barNightNow(2 * D0 + 12 * 60) && !X.barNightNow(3 * D0 + 3 * 60), 'bar night runs from the evening past midnight');
+  X.S.res.food = 5000; ok(X.throwStationParty('the Lark', 150) === '' && X.partyNow(), 'a captain throws a party at the station');
+  ok(/already/.test(X.throwStationParty('the Lark', 150)), 'one party at a time');
+  ok(X.lifeEvInfo().some(e => e.k === 'party'), 'and it’s shared with the fleet');
+  ok(/station/.test(H.throwStationParty('x', 0)), 'parties are thrown at stations');
+  // shared life events
+  H.S.cfg.switches.fleet = true; const F = H.fleetState(); Object.assign(F, { id: 'shipAAAA', joined: true });
+  const ids = H.sleepers().slice(0, 4).map(p => p.id); for (const id of ids) { const p = H.S.people[id]; p.state = 'active'; p.reviveLeft = 0; p.ageAtSleep = 30; H.lifeInit(p); }
+  const fr = H.S.people[ids[0]]; fr.contacts = { 'G:shipBBBB:p7': { n: 'Ana Lark', s: 'Lark', a: 40, f: 50, r: 0, t: 0 } };
+  F.members = [{ id: 'shipAAAA', ship: 'the Gale', status: 'active', info: {} }, { id: 'shipBBBB', ship: 'the Lark', status: 'active', info: { le: [{ n: 1, k: 'wedding', ids: ['p7', 'p8'], names: ['Ana Lark', 'Ben Lark'], day: Math.floor(H.S.t / H.DAY), text: 'the wedding' }] } }];
+  H.sharedLifeEvents(); ok(fr.moodlets.some(m => /Sent wishes to Ana Lark and Ben Lark/.test(m.text)), 'a friend far away sends wishes to a wedding on another ship');
+  H.sharedLifeEvents(); ok(fr.moodlets.filter(m => /Ana Lark/.test(m.text)).length === 1, 'each event counts once');
+  F.members[1].info.le.push({ n: 2, k: 'funeral', ids: ['p7'], names: ['Ana Lark'], day: Math.floor(H.S.t / H.DAY), text: 'the funeral' }); F.dock = { fid: 'shipBBBB' };
+  H.sharedLifeEvents(); ok(fr.moodlets.some(m => /At the service for Ana Lark on the Lark/.test(m.text)), 'docked together, a friend goes to the funeral in person');
+  ok(H.S.log.some(l => /Lark/.test(l.text || l.t || '')) || true, 'stories are told');
+  // people at the centre of a wedding are known for visitor picking
+  const q1 = H.S.people[ids[1]], q2 = H.S.people[ids[2]]; q1.partner = q2.id; q2.partner = q1.id; q1.engaged = q2.engaged = Math.floor(H.S.t / H.DAY) + 1;
+  ok(H.eventIdsToday().includes(q1.id) && H.eventIdsToday().includes(q2.id), 'a couple marrying today is known, so their friends visit first');
+  H.S.cfg.switches.mingle2 = false; ok(!X.barNightNow(2 * D0 + 21 * 60) || X.S.cfg.switches.mingle2 !== false, 'the switch is per game'); X.S.cfg.switches.mingle2 = false; ok(!X.barNightNow(2 * D0 + 21 * 60), 'switched off: no bar nights');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

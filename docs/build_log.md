@@ -1,5 +1,11 @@
 # Build log
 
+## v0.101.0 — intermingling part 2a: getting together (Dec 12, 2026)
+- Station bar nights: every station holds a weekly bar night (default a station-picked day, 19:00–01:00; set the day and hours at its helm, in Settings). Residents and visitors head for the lounge, tenant bars and the rec deck; twice as many crew come over from docked ships. Next morning there's a story and an update about who came. Each station card in Comms shows when the next bar night is.
+- Parties at a station: any captain at the helm or docked there can throw one from the station's card in Comms (150 credits from the ship's treasury; the station supplies the food). Every docked crew is invited (twice as many visitors), and the party shows in everyone's Updates. A captain who isn't running the station sends it as station mail; it starts when the station's game picks it up.
+- Life events shared across ships: weddings, funerals and big parties go out in the check-in. Friends on other ships who are docked together (or at the same station) go in person; others send wishes or grieve from afar (moods, friendships, stories). On a wedding or funeral day, visitors who know the people involved come over first.
+- Switch: mingle2 (admin switches).
+
 ## v0.100.0 — opening hours (Dec 12, 2026)
 - Venues keep hours (data/hours.json, first guesses for Mat to tune): lounge 16:00–02:00, theater 18:00–24:00, mess hall at mealtimes, galley 06–22, gym 05–23, shops 09–20, and so on. Crew businesses and tenant shops keep hours by what they sell (bar evenings, diner 07–22, clinic 08–18, arcade noon–midnight); a few are open all hours (Insane Sammy's, the Hollow Lounge, Slurry Cola, Mycel Apothecary, vending). Places not listed are always open.
 - People only go to places that are open: nobody starts a drink at the lounge in the morning. Tenant storefronts are now real places to go ("At Slurry Cola").

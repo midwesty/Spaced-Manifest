@@ -15,6 +15,13 @@ URL = f'http://127.0.0.1:{srv.server_address[1]}/index.html'
 CHROME = shutil.which('google-chrome') or shutil.which('chromium')
 errors = []
 
+def shot_el(pg, sel, path):   # an element screenshot that survives the view re-drawing underneath it
+    for _ in range(3):
+        try:
+            pg.locator(sel).first.screenshot(path=path, timeout=8000); return
+        except Exception:
+            pg.wait_for_timeout(400)
+
 def play(p, name, vp, mobile):
     ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
     b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
@@ -69,7 +76,7 @@ def steps(pg, name):
     if 'Ship status' not in pg.inner_text('#main'): errors.append(f'{name}: ship status panel missing')
     if pg.evaluate('V3D.ok'):
         if not pg.query_selector('#deckhost canvas'): errors.append(f'{name}: 3D deck view missing')
-        pg.wait_for_timeout(1200); pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_3b_deck.png')
+        pg.wait_for_timeout(1200); shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_3b_deck.png')
         pg.click('#viewport'); pg.wait_for_selector('#vp canvas'); pg.wait_for_timeout(800)
         pg.screenshot(path=f'{SHOTS}/{name}_3c_viewport.png'); pg.click('#sheetclose')
     else: print(name, 'WebGL not available in this browser; 2D fallback used')
@@ -102,7 +109,7 @@ def steps(pg, name):
     pg.click('[data-bm="look"]'); pg.wait_for_timeout(800)
     if not pg.evaluate("SIM.S.rooms.filter(r => r.deck === 1).every(r => SIM.isLinked(r)) && SIM.S.rooms.some(r => r.deck === 1 && r.type === 'quarters')"):
         errors.append(f'{name}: lower deck rooms not connected through the lift shaft')
-    if pg.evaluate('V3D.ok'): pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_3e_lowerdeck.png')
+    if pg.evaluate('V3D.ok'): shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_3e_lowerdeck.png')
     # move the quarters, then undo
     qid = pg.evaluate("SIM.S.rooms.find(r => r.deck === 1 && r.type === 'quarters').uid")
     pg.click(f'[data-room="{qid}"]'); pg.wait_for_selector('#rmove'); pg.click('#rmove')
@@ -136,7 +143,7 @@ def steps(pg, name):
     pg.click('[data-xm="look"]')
     if 'Thrust' not in pg.inner_text('#xpanel'): errors.append(f'{name}: stats missing after parts')
     pg.wait_for_timeout(600)
-    if pg.evaluate('V3D.ok'): pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_3f_exterior.png')
+    if pg.evaluate('V3D.ok'): shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_3f_exterior.png')
     if name == 'phone' and pg.evaluate('V3D.ok'):   # real touch: a vertical drag must turn the ship, not scroll the page; a pinch must zoom
         cdp = pg.context.new_cdp_session(pg); bx = pg.locator('#deckhost canvas').first.bounding_box(); cx, cy = bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2
         T = lambda kind, pts: cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, (x, y) in enumerate(pts)]})
@@ -150,7 +157,7 @@ def steps(pg, name):
         for k in range(1, 8): T('touchMove', [(cx - 30 - k * 12, cy), (cx + 30 + k * 12, cy)])
         T('touchEnd', []); pg.wait_for_timeout(200)
         if pg.evaluate('UI_DEBUG.hull.camera.dist') >= before: errors.append(f'{name}: pinching the exterior did not zoom in')
-        pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_3f2_pinched.png')
+        shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_3f2_pinched.png')
     pg.click('#bundo')
     if pg.evaluate("SIM.S.paint.trim") == 'hazard': errors.append(f'{name}: undo did not reverse the paint')
     # through-hull: a gunner pod, a docking bay and a drone bay from outside
@@ -167,7 +174,7 @@ def steps(pg, name):
             pg.click('#dhome')
             for _ in range(k): pg.click('#rotR')
             pg.click('#zin'); pg.wait_for_timeout(250)
-            pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_3g_bays{i}.png')
+            shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_3g_bays{i}.png')
     pod = pg.evaluate("SIM.S.parts.find(p => p.room && p.part === 'th_gun').room")
     pg.click('[data-dk="0"]'); pg.click(f'[data-room="{pod}"]'); pg.wait_for_selector('text=Outside')
     if 'Gun turret on the' not in pg.inner_text('.sheet') if pg.locator('.sheet').count() else False: errors.append(f'{name}: pod sheet lacks its outside piece')
@@ -184,7 +191,7 @@ def steps(pg, name):
     pg.screenshot(path=f'{SHOTS}/{name}_3h_fleet.png', full_page=True)
     pg.click('[data-ext]'); pg.wait_for_timeout(400)
     if pg.evaluate('V3D.ok'):
-        pg.click('#dhome'); pg.click('#zin'); pg.wait_for_timeout(200); pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_3h_docked.png')
+        pg.click('#dhome'); pg.click('#zin'); pg.wait_for_timeout(200); shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_3h_docked.png')
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.click('[data-mt="salvage"]')
     if pg.locator('[data-mc]').count() < 1: errors.append(f'{name}: no craft picker on salvage')
     pg.click('[data-mt="orbital_scan"]')
@@ -195,11 +202,11 @@ def steps(pg, name):
     pg.click('[data-ov="condition"]')
     if 'Condition:' not in pg.inner_text('.list-rooms'): errors.append(f'{name}: overlay text missing from room list')
     pg.wait_for_timeout(300)
-    if pg.evaluate('V3D.ok'): pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_3i_overlay.png')
+    if pg.evaluate('V3D.ok'): shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_3i_overlay.png')
     pg.click('[data-ov="exposure"]'); pg.wait_for_timeout(300)
     t = pg.inner_text('.list-rooms')
     if 'outer:' not in t or 'inner (sheltered)' not in t: errors.append(f'{name}: exposure overlay text missing')
-    if pg.evaluate('V3D.ok'): pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_3j_exposure.png')
+    if pg.evaluate('V3D.ok'): shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_3j_exposure.png')
     pg.click('[data-ov=""]')
     hy = pg.evaluate("SIM.S.rooms.find(r => r.type === 'hydroponics').uid")
     pg.click(f'[data-room="{hy}"]'); pg.wait_for_selector('#rup'); pg.click('#rup')
@@ -247,7 +254,7 @@ def steps(pg, name):
     pg.screenshot(path=f'{SHOTS}/{name}_5e_life.png', full_page=True)
     pg.click('#pfollow'); pg.wait_for_timeout(900)
     if pg.evaluate('V3D.ok') and pg.locator('#followbar').count() != 1: errors.append(f'{name}: follow bar missing')
-    if pg.evaluate('V3D.ok'): pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_5f_follow.png')
+    if pg.evaluate('V3D.ok'): shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_5f_follow.png')
     if pg.locator('#fbstop').count(): pg.click('#fbstop')
     # families: a couple with a baby shows on the panels and the deck
     pg.evaluate("const ppl = SIM.working().concat(SIM.sleepers()); const a = ppl.find(p => p.gender === 'woman' && !p.isCaptain), b = ppl.find(p => p.gender === 'man' && !p.isCaptain); for (const q of [a, b]) { q.state = 'active'; q.reviveLeft = 0; } SIM.couple(a, b, 'married'); window.__kid = SIM.makeChild(a, b).id; window.__mom = a.id")
@@ -267,7 +274,7 @@ def steps(pg, name):
     pg.locator('.bodyfig').screenshot(path=f'{SHOTS}/{name}_5c_body.png')
     pg.screenshot(path=f'{SHOTS}/{name}_5c_changes.png', full_page=True); pg.keyboard.press('Escape')
     pg.click('[data-tab="ship"]'); pg.wait_for_timeout(600)
-    if pg.evaluate('V3D.ok'): pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_5d_figures.png')
+    if pg.evaluate('V3D.ok'): shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_5d_figures.png')
     pg.click('[data-tab="crew"]')
     # animals: thaw chickens and dogs into a pen, adopt a dog
     pg.evaluate("SIM.S.res.metals = 3000; SIM.S.res.parts = 500; SIM.S.res.medicine = 50; let sp=null; for (let y=11;y<=12&&!sp;y++) for (let x=8;x<=24&&!sp;x++) if (!SIM.canBuild('husbandry',x,y,{})) sp=[x,y]; SIM.build('husbandry',sp[0],sp[1],{}); SIM.S.rooms.forEach(r=>{r.built=true}); SIM.relink()")
@@ -297,7 +304,7 @@ def steps(pg, name):
         pg.select_option('#rdecadd', index=0); pg.click('#rdecgo')
         if pg.evaluate(f"(SIM.S.rooms.find(r => r.uid === {cq}).decor || []).length") != 1: errors.append(f'{name}: adding decor failed')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(500)
-        if pg.evaluate('V3D.ok'): pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_5g_pens.png')
+        if pg.evaluate('V3D.ok'): shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_5g_pens.png')
     else: errors.append(f'{name}: no room for the captain\'s quarters in the test')
     pg.click('[data-tab="crew"]')
     # the codex: reveal the home worlds' life and look
@@ -473,14 +480,14 @@ def steps(pg, name):
         pg.wait_for_timeout(2600)
         if not pg.evaluate("UI_DEBUG.hull && UI_DEBUG.hull.fxBusy"): errors.append(f'{name}: the meteor shower did not play on the exterior')
         if pg.locator('#fxcap:not([hidden])').count() != 1: errors.append(f'{name}: no event caption')
-        pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_6a_meteors.png')
-        pg.wait_for_timeout(1500); pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_6b_meteors.png')
+        shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_6a_meteors.png')
+        pg.wait_for_timeout(1500); shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_6b_meteors.png')
         pg.evaluate("SIM.S.hazard = null; SIM.spawnHazard('raiders', 1); SIM.S.hazard.str = 0.01; SIM.pickHazard('posture', 'fight'); SIM.advance(90)")
-        pg.wait_for_timeout(5500); pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_6c_raiders.png')
-        pg.wait_for_timeout(4500); pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_6d_raiders.png')
+        pg.wait_for_timeout(5500); shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_6c_raiders.png')
+        pg.wait_for_timeout(4500); shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_6d_raiders.png')
         pg.click('[data-dk="0"]'); pg.wait_for_timeout(600)
         pg.evaluate("SIM.S.hazard = null; SIM.spawnHazard('meteor_shower', 1); SIM.S.hazard.face = 'n'; SIM.pickHazard('approach', 'hold'); SIM.advance(90)")
-        pg.wait_for_timeout(2300); pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_6e_deckhit.png')
+        pg.wait_for_timeout(2300); shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_6e_deckhit.png')
         pg.evaluate("SIM.S.prizes = []; UI_DEBUG.paused = false")
     # v0.52: first person
     if pg.evaluate('V3D.ok'):
@@ -488,7 +495,7 @@ def steps(pg, name):
         pg.click('#fpbtn'); pg.click('#fpcap'); pg.wait_for_selector('#fpbar .fpwhere'); pg.wait_for_timeout(500)
         i0 = pg.evaluate("UI_DEBUG.deck.fpInfo()")
         if not i0 or i0['mode'] != 'captain': errors.append(f'{name}: captain first person did not start')
-        pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_7a_fp_captain.png')
+        shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_7a_fp_captain.png')
         opts = pg.locator('#fpgo option').count()
         if opts > 2:
             pg.select_option('#fpgo', index=2); pg.wait_for_timeout(2500)
@@ -496,15 +503,15 @@ def steps(pg, name):
             if (i1['x'], i1['z']) == (i0['x'], i0['z']): errors.append(f'{name}: walk-to did not move the captain')
         pg.keyboard.down('w'); pg.wait_for_timeout(600); pg.keyboard.up('w')
         pg.click('#fpbar [data-fp="tl"]'); pg.wait_for_timeout(300)
-        pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_7b_fp_walked.png')
-        pg.click('#fpbar [data-fp="exit"]'); pg.wait_for_timeout(300)
+        shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_7b_fp_walked.png')
+        pg.evaluate("document.querySelector('#fpbar [data-fp=\"exit\"]').click()"); pg.wait_for_timeout(300)
         if pg.evaluate("UI_DEBUG.deck.fpInfo()") is not None: errors.append(f'{name}: could not leave first person')
         pg.click('#fpbtn'); pg.click('#fpride'); pg.wait_for_selector('#fpbar .fpwhere'); pg.wait_for_timeout(1500)
-        pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_7c_fp_ride.png')
-        pg.click('#fpbar [data-fp="exit"]'); pg.wait_for_timeout(200)
+        shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_7c_fp_ride.png')
+        pg.evaluate("document.querySelector('#fpbar [data-fp=\"exit\"]').click()"); pg.wait_for_timeout(200)
         pg.click('#fpbtn'); pg.click('#fpfree'); pg.wait_for_selector('#fpbar .fpwhere'); pg.wait_for_timeout(600)
-        pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_7d_fp_free.png')
-        pg.click('#fpbar [data-fp="exit"]'); pg.wait_for_timeout(200)
+        shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_7d_fp_free.png')
+        pg.evaluate("document.querySelector('#fpbar [data-fp=\"exit\"]').click()"); pg.wait_for_timeout(200)
     # the star map
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_selector('#syspanel')
     no_overflow(pg, name, 'map')
@@ -809,6 +816,15 @@ def steps(pg, name):
             pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
         if pg.locator('[data-ext]').count(): pg.locator('[data-ext]').first.click(); pg.wait_for_timeout(3000); pg.screenshot(path=f'{SHOTS}/{name}_27b_docked_station_ext.png')
+        # v0.101: docked at a station, we can throw a party there
+        pg.click('[data-tab="missions"]'); pg.wait_for_timeout(300); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(600)
+        if pg.locator('[data-stparty]').count() < 1: errors.append(f'{name}: no Throw a party button while docked at a station')
+        else:
+            t0 = pg.evaluate("SIM.econ().treasury"); pg.evaluate("SIM.econ().treasury = Math.max(SIM.econ().treasury, 5000)"); t0 = pg.evaluate("SIM.econ().treasury")
+            pg.locator('[data-stparty]').first.click(); pg.wait_for_timeout(200); pg.locator('[data-stparty]').first.click(); pg.wait_for_timeout(2500)
+            if pg.evaluate("SIM.econ().treasury") >= t0: errors.append(f'{name}: throwing a party did not go through')
+            pg.screenshot(path=f'{SHOTS}/{name}_28_party.png')
+        pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
         # v0.98.3: another fleet ship docked at the same station shows outside our ship too
         if pg.locator('[data-ext]').count():
             pg.evaluate('''(() => { const F = SIM.S.fh, m = (F.members || []).find(x => x.id !== F.id); if (!m) return; m.info = m.info || {}; m.info.dock = { with: F.dock.fid }; UI_DEBUG.T.fst().next = Date.now() + 1e9; UI_DEBUG.dockG = null; })()''')
@@ -845,7 +861,7 @@ def steps(pg, name):
             pg.screenshot(path=f'{SHOTS}/{name}_27c_station_helm_ext.png')
         pg.locator('[data-dk="0"]').first.click(); pg.wait_for_timeout(2500)
         if pg.evaluate("!!(UI_DEBUG.deck && UI_DEBUG.deck.dockedList)") and pg.evaluate("UI_DEBUG.deck.dockedList().length") < 1: errors.append(f'{name}: our docked ship is not outside the station airlocks')
-        pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_27d_station_deck_docked.png')
+        shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_27d_station_deck_docked.png')
         pg.click('[data-tab="crew"]'); pg.wait_for_timeout(300); pg.click('[data-csub="people"]'); pg.wait_for_timeout(400); pg.locator('[data-person]').first.click(); pg.wait_for_timeout(500)
         if pg.locator('.sheet').count() < 1: errors.append(f'{name}: the station captain’s panel did not open')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)

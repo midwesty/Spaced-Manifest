@@ -510,4 +510,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Crew → Credits → businesses: each shows its hours, how many open hours had someone at the counter today, and any helpers. An owner who can't cover their hours hires help after a couple of days.
 - [ ] Tap a crew member during their free time: if they own a business they may be "Running …" it; on their day off they're not at work.
 - [ ] Tenant shops: crew and visitors go "At Slurry Cola" etc.; the sign on the deck goes dark when the shop is closed.
+- [ ] (v0.101) Space → Comms: each station card says when its next bar night is. At a station's helm, Settings lets you set its bar night's day and hours.
+- [ ] Docked at a station: "🎉 Throw a party" (tap twice). Everyone docked there sees it in Updates; more crew come over that night.
+- [ ] A wedding or funeral on your partner's ship: your crew who know them get a mood and a story (in person if you're docked together or at the same station).
 
