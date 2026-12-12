@@ -2457,7 +2457,10 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const ppl = Object.values(X.S.people).filter(p => p && !p.guest); ok(ppl.length >= 1, 'the station has people (' + ppl.length + ')');
   for (const p of ppl) { p.state = 'dead'; p.cause = 'died of food and air shortage'; p.health = 0; } X.S.over = true; for (const r of X.S.rooms) r.cond = 5;
   const metals0 = X.S.res.metals = 99999; X.S.res.food = 0; X.S.res.air = 3;
-  const r1 = X.adminRestoreStation(); ok(r1.back === ppl.length && ppl.every(p => p.state === 'active' && p.health === 100), 'Restore brings everyone back at full health (' + r1.back + ')');
+  X.S.captain = null; for (const p of ppl) p.isCaptain = false;   // the Station Master died too: succession found nobody
+  const r1 = X.adminRestoreStation(); ok(X.S.captain && X.S.people[X.S.captain].isCaptain && X.S.people[X.S.captain].state === 'active', 'the Station Master is back at the helm role');
+  { const t0 = X.S.t; X.advance(60); ok(X.S.t > t0, 'time runs at the restored station'); }
+  { const sv = JSON.parse(X.serialize()); sv.captain = null; const Y = freshSim(); Y.setData(FD()); Y.load(sv); ok(Y.S.captain && Y.S.people[Y.S.captain].isCaptain, 'a station saved without a captain gets its Station Master back on load'); } ok(r1.back === ppl.length && ppl.every(p => p.state === 'active' && p.health === 100), 'Restore brings everyone back at full health (' + r1.back + ')');
   ok(X.S.rooms.filter(r => r.built).every(r => r.cond === 100) && !X.S.over, 'and repairs every room');
   ok(X.S.res.food === 0, 'Restore leaves supplies alone');
   const r2 = X.adminStationSupplies(); ok(X.S.res.food > 0 && X.S.res.air >= 100, 'Restore starting supplies tops up what was low (' + r2.got.join(', ') + ')');

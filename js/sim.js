@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.98.3';
+const VERSION = '0.98.4';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -3424,13 +3424,18 @@ function prizeById(id) { return (S.prizes || []).find(z => z.id === id); }
 /* v0.86: admin helpers for testing */
 /* v0.98.2: rescue tools for a station (admin, at its helm). Restore: everyone who died comes back at full health, every room and part
    repaired. Supplies: tops the stores back up to the founding package; never takes anything away. */
+function stationMasterBack() {   // v0.98.3: a station always has its Station Master at the helm role (time only runs with a captain)
+  if (!S.station) return; const cur = S.captain && S.people[S.captain]; if (cur && cur.state !== 'dead' && cur.isCaptain) return;
+  const ms = Object.values(S.people).filter(p => p && !p.guest && p.state !== 'dead'), m = ms.find(p => p.name && p.name.first === 'Station' && p.name.last === 'Master') || ms[0]; if (!m) return;
+  for (const p of Object.values(S.people)) if (p && p !== m) p.isCaptain = false; m.isCaptain = true; S.captain = m.id; S.over = false;
+}
 function adminRestoreStation() {
   if (!S.station) return { error: 'Take the helm of a station first.' }; let back = 0, fixed = 0;
   for (const id in S.people) { const p = S.people[id]; if (!p || p.state !== 'dead' || p.guest) continue;
     p.state = 'active'; p.health = 100; p.morale = 70; delete p.diedAt; delete p.cause; p.injured = false; p.duty = p.duty || null; if (p.needs) for (const k in p.needs) p.needs[k] = 100; if (!S.order.includes(id)) S.order.push(id); back++; S.stats.deaths = Math.max(0, (S.stats.deaths || 0) - 1); }
   if (back) { S.funerals = (S.funerals || []).filter(f => !(S.people[f.pid] && S.people[f.pid].state === 'active')); for (const q of Object.values(S.people)) if (q && q.moodlets) q.moodlets = q.moodlets.filter(m => !(m.who && S.people[m.who] && S.people[m.who].state === 'active' && /die|death|grie|loss|funeral|mourn/i.test(m.text))); }
   for (const r of S.rooms) if (r.built && r.cond < 100) { r.cond = 100; fixed++; } for (const pt of S.parts || []) if (pt.cond != null && pt.cond < 100) { pt.cond = 100; fixed++; }
-  S.over = false; SSC = null; relink(); powerStep(true); computeSuggestion();
+  S.over = false; stationMasterBack(); SSC = null; relink(); powerStep(true); computeSuggestion();
   log('🛠 CAM pulled everyone through: ' + back + ' brought back, ' + fixed + ' room' + (fixed === 1 ? '' : 's') + ' and parts repaired.', 'good'); return { back, fixed };
 }
 function adminStationSupplies() {
@@ -5189,6 +5194,7 @@ function load(json) {
   if (S.cfg && S.cfg.switches && S.cfg.switches.newsMood === undefined && D.morale) S.cfg.switches.newsMood = true;
   if (S.cfg && S.cfg.switches && S.cfg.switches.flightRaids === undefined) S.cfg.switches.flightRaids = true;
   if (S.cfg && S.cfg.switches && S.cfg.switches.intermingle === undefined) S.cfg.switches.intermingle = true;
+  try { stationMasterBack(); } catch (e) {}   // v0.98.3: a station restored without its captain gets its Station Master back
   if (S.cfg && S.cfg.switches && S.cfg.switches.leases === undefined) S.cfg.switches.leases = true;
   if (!S.tips) S.tips = { seen: {}, on: true, walk: { on: false, step: 0, offered: false } };   // v0.96: older saves are offered tips and the walkthrough once
   for (const id in S.people || {}) { const q = S.people[id], o = q && q.clone && q.cloneOf && S.people[q.cloneOf]; if (o && o.species && !q.species) q.species = o.species; }   // v0.87: clones that came out human

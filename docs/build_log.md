@@ -1,5 +1,9 @@
 # Build log
 
+## v0.98.4 — a restored station keeps time again (Dec 11, 2026)
+- Bug: after a station lost everyone (Station Master included), succession found no captain, and time only runs with a captain, so the station sat frozen at the helm ("no captain" by the clock), even after Restore the station.
+- Fix: Restore the station puts the Station Master back as captain; any station loaded without a living captain gets its Station Master back automatically; and a station keeps time even if it somehow has no captain.
+
 ## v0.98.3 — see everyone docked at the same station (Dec 11, 2026)
 - Bug: docked at a station, our ship's exterior view showed only our ship and the station; other fleet ships docked there only showed from the station's helm. Now every ship docked at that station shows at its other ports in our exterior view too (as they're really built), with their docking tubes.
 

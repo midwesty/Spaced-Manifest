@@ -4175,7 +4175,7 @@ function helmBar() {
   if (el.dataset.t !== t) { el.dataset.t = t; el.innerHTML = `<span>${esc(t)}</span> <button class="btn small" id="helmback">⬅ Back to my ship</button> <details style="display:inline-block"><summary class="muted" style="font-size:.85rem">History</summary><ul class="plain" style="font-size:.85rem;max-height:30vh;overflow:auto">${(STA.X.S.station.hist || []).slice(0, 40).map(h => `<li>${esc(h.who)} ${esc(h.what)}</li>`).join('')}</ul></details>`; el.querySelector('#helmback').onclick = () => leaveHelm(); }
 }
 function tick() {
-  if (!S || !S.captain || !$('#top')) return;
+  if (!S || !(S.captain || S.station) || !$('#top')) return;   // v0.98.3: a station keeps time even without a captain
   const sheetPause = UI.sheet && !UI.sheet.side && UI.settings.pauseMenus;
   if (!UI.paused && !sheetPause && !S.over) {
     const perReal = SIM.DAY / (PACE() * 60);   // game min per real second

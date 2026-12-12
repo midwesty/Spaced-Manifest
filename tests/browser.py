@@ -846,7 +846,7 @@ def steps(pg, name):
         pg.locator('[data-dk="0"]').first.click(); pg.wait_for_timeout(2500)
         if pg.evaluate("!!(UI_DEBUG.deck && UI_DEBUG.deck.dockedList)") and pg.evaluate("UI_DEBUG.deck.dockedList().length") < 1: errors.append(f'{name}: our docked ship is not outside the station airlocks')
         pg.locator('#deckhost').screenshot(path=f'{SHOTS}/{name}_27d_station_deck_docked.png')
-        pg.click('[data-tab="crew"]'); pg.wait_for_timeout(400); pg.locator('[data-person]').first.click(); pg.wait_for_timeout(500)
+        pg.click('[data-tab="crew"]'); pg.wait_for_timeout(300); pg.click('[data-csub="people"]'); pg.wait_for_timeout(400); pg.locator('[data-person]').first.click(); pg.wait_for_timeout(500)
         if pg.locator('.sheet').count() < 1: errors.append(f'{name}: the station captain’s panel did not open')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         if pg.evaluate("Object.values(SIM.S.bank || {}).some(a => a.metals >= 100)") is not True: errors.append(f'{name}: the bank deposit is not in the station')
