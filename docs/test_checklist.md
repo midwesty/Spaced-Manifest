@@ -529,3 +529,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Press 1 on Comms: hails the first ship.
 - [ ] With a friend: on the same day you both see the same ships in the home system.
 - [ ] Admin switches: traffic off: no ships on the map or in Comms.
+
+## v0.105 villages
+- [ ] New game: after 3–4 days in the starting system a village is found (log message, ⌂ on the star map, listed in the system panel and Comms).
+- [ ] Open its card: trade a few lots; stock runs out ("sold out for now") and comes back after a few days.
+- [ ] Fly to another system and run a scan on a world: any village there is found at once.
+- [ ] Orbit a village's world: villagers appear among the visitors by day; leave orbit and they go home.
+- [ ] Found a colony on a world with a village: the colony card shows its neighbours, getting friendlier over time.
+- [ ] With a friend: places one ship finds turn up for the other after check-in.
+- [ ] Admin switches: villages off: no ⌂, no villages, no villagers. On again: what you found is still there.

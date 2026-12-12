@@ -1,5 +1,14 @@
 # Build log
 
+## v0.105.0 — the galaxy coming alive, part 2: villages, outposts and trading posts (Dec 12, 2026)
+- The peoples live out there now: most systems have a village, an outpost or a trading post (the starting system always has one). Every captain in the fleet finds the same places.
+- Finding them: stay in a system for a few days (better sensors find them faster), run any scan on their world (found at once), or let your craft pass through. Fleet ships share what they find at check-in.
+- Places you've found show with a ⌂ on the star map, in the system's panel, and in Comms → Nearby ships. Each has a card: what kind of place it is, who lives there, and trade.
+- Trade while you're in their system: they sell what their people make cheaply and pay well for what they need. Stock runs out and comes back every few days; trading posts carry more and restock faster. Trading warms their people to you.
+- Orbit their world and a few villagers come up to visit the ship (real people who use our rooms and make friends). They go home when you leave orbit.
+- Colonies on the same world as a village get neighbours: they visit and trade on their own (the colony picks up some of what the village makes) and grow closer over time. Shown on the colony's card.
+- Admin tools: Reveal villages here. Switch: villages (admin switches).
+
 ## v0.104.0 — the galaxy coming alive, part 1: traffic and hailing (Dec 12, 2026)
 - Other ships fly real routes between systems: traders, Poignance descendants, station shuttles, your tenants' shuttles, and raiders. Every captain in the fleet sees the same ships on the same game day, even in each other's galaxies. Busier near people worlds, stations and colonies.
 - Star map: ships in flight show in their own shape and colour, with a Traffic list (where each is going, how far along) and a filter to show one kind or none.

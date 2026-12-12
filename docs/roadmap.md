@@ -69,7 +69,8 @@ Updated: Dec 12, 2026 (after v0.103.0).
 
 ## Building now: the galaxy coming alive
 - [x] G1 traffic and hailing (v0.104): traders, Poignance ships, station and tenant shuttles, raiders on real routes; same for everyone in the fleet; map list with filter; Nearby ships in Comms; hail, trade, swap news. Switch: traffic.
-- [ ] G2 villages, outposts and trading posts per people (discover by being nearby, scanning, missions; shared at check-in), trade runs, colonies as neighbours.
+- [x] G2 villages, outposts and trading posts (v0.105): same places for everyone; found by staying in a system, scanning a world, or craft passing through; shared at check-in; trade (each people values goods differently, stock refills); villagers visit a ship in orbit; colonies on the same world become neighbours. Switch: villages.
+- [ ] Later for villages: walk around them (see Needs scoping); traders flying between villages; village life events and growth.
 - [ ] G3 NPC crews as real named people who mingle when docked or invited aboard; raids, distress calls and 5-day rescues. Switch: npc crews.
 
 ## Needs scoping

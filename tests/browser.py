@@ -1090,6 +1090,20 @@ def steps(pg, name):
                     pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_39_hail.png')
                     if pg.locator('.sheet #hnews').count(): pg.click('.sheet #hnews'); pg.wait_for_timeout(200)
                     pg.click('.sheet #hx'); pg.wait_for_timeout(200)
+            # v0.105: villages — found places show in the system panel, on the map, and open a card you can trade from
+            pg.evaluate("SIM.villagesIn(SIM.S.map.here).forEach(v => SIM.discoverVillage(v, 'scan', true)); UI_DEBUG.sysSel = SIM.S.map.here")
+            pg.click('[data-msub="map"]'); pg.wait_for_timeout(300)
+            if pg.locator('#syspanel [data-village]').count() < 1: errors.append(f'{name}: found villages are not listed in the system panel')
+            else:
+                pg.locator('#syspanel [data-village]').first.click(); pg.wait_for_timeout(300)
+                if pg.locator('.sheet #vx').count() < 1 or 'Trade' not in pg.inner_text('.sheet'): errors.append(f'{name}: the village card did not open')
+                else:
+                    pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_40_village.png')
+                    b = pg.locator('.sheet [data-vbuy]:not([disabled]), .sheet [data-vsell]:not([disabled])')
+                    if b.count():
+                        b.first.click(); pg.wait_for_timeout(300)
+                        if 'Done.' not in pg.inner_text('.sheet'): errors.append(f'{name}: trading at a village failed')
+                    pg.click('.sheet #vx'); pg.wait_for_timeout(200)
             # v0.99: resource sliders in Settings, marked in Ship status; Back to defaults
             pg.click('[data-tab="menu"]'); pg.wait_for_timeout(400)
             if pg.locator('#balance').count() < 1: errors.append(f'{name}: no Resources (testing) section in Menu')

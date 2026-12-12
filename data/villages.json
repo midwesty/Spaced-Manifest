@@ -1,0 +1,35 @@
+{
+  "_about": "v0.105: villages, outposts and trading posts of the peoples (G2). Worked out from each galaxy's seed, so every captain in the fleet finds the same places. Names and numbers are first guesses for Mat to tune in the Builder.",
+  "_placeholder": "names, sizes and prices are first guesses",
+  "rules": {
+    "chance": 0.85,
+    "extra": 0.35,
+    "max": 3,
+    "peopleWorldExtra": 1,
+    "proximityDays": 3,
+    "sensorPerPoint": 0.12,
+    "craftCounts": 0.5,
+    "stock": 40,
+    "restockDays": 5,
+    "lot": 20,
+    "cheap": 0.7,
+    "dear": 1.5,
+    "standingPerTrade": 1,
+    "visitors": 4,
+    "visitorsMinAttitude": 0,
+    "neighbourVisitChance": 0.25,
+    "neighbourRelPerVisit": 2,
+    "neighbourTradeChance": 0.15,
+    "neighbourTradeAmount": 12
+  },
+  "kinds": {
+    "village": { "label": "Village", "icon": "⌂", "color": "#9fd36a", "w": 50, "size": [40, 400], "trade": true, "visits": true, "about": "Families who've lived on this world for generations. They trade what they grow and make, and some come up to visit a ship in orbit." },
+    "outpost": { "label": "Outpost", "icon": "△", "color": "#7fb8ff", "w": 30, "size": [6, 40], "trade": true, "visits": true, "about": "A small working camp: miners, scouts or keepers of a signal beacon. Short on comforts, glad of company." },
+    "trading_post": { "label": "Trading post", "icon": "◇", "color": "#f0c35a", "w": 20, "size": [15, 80], "trade": true, "visits": true, "post": true, "about": "A market where traders from every people stop. It buys and sells more than a village, and its stock refills faster." }
+  },
+  "post": { "stockMul": 2, "restockMul": 0.5, "extraGoods": 2 },
+  "names": {
+    "start": ["Hollow", "Ember", "Still", "Low", "Far", "Drift", "Moss", "Salt", "Grey", "Lantern", "Reed", "Glass", "Copper", "Thorn", "Mist", "Ash"],
+    "end": ["reach", "fold", "well", "rest", "landing", "ring", "hold", "market", "steps", "light", "mere", "camp", "gate", "row", "watch", "haven"]
+  }
+}

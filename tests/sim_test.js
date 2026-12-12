@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), villages: load('villages.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
@@ -2629,6 +2629,39 @@ SIM.advance(1440 * 2); sane(SIM.S);
     for (const sy of A.S.map.systems) if (sy.id !== A.S.map.here) sy.known = 0; const nw = A.swapNews(f.id); ok(!nw.error, 'swapping news works: ' + (nw.text || nw.error));
   }
   A.S.cfg.switches.traffic = false; ok(A.trafficNow().length === 0 && A.trafficHere().length === 0, 'switched off: no traffic');
+}
+// ---- 106. v0.105: villages, outposts and trading posts ----
+{
+  const A = freshSim(); A.newGame(1601); A.createCaptain({ name: { first: 'V', last: 'Ill' } }); const B = freshSim(); B.newGame(1601);
+  const sys = A.S.map.systems, withV = sys.filter(sy => A.villagesIn(sy.id).length).length;
+  ok(A.villagesIn(A.S.map.here).length >= 1, 'the starting system has at least one village');
+  ok(withV >= sys.length * 0.6, 'most systems have a village, outpost or trading post (' + withV + ' of ' + sys.length + ')');
+  ok(sys.every((sy, i) => JSON.stringify(A.villagesIn(sy.id)) === JSON.stringify(B.villagesIn(B.S.map.systems[i].id))), 'every captain in the same galaxy finds the same places');
+  ok(sys.every(sy => A.villagesIn(sy.id).every(v => A.D.ppl[v.pid])), 'every place belongs to one of the peoples');
+  ok(A.knownVillages().length === 0, 'nothing is known at the start');
+  A.advance(A.DAY * 4); ok(A.knownVillages(A.S.map.here).length >= 1, 'staying in a system finds its places (' + A.knownVillages().map(v => v.name).join(', ') + ')');
+  const other = sys.find(sy => sy.id !== A.S.map.here && A.villagesIn(sy.id).length), ov = A.villagesIn(other.id)[0];
+  ok(A.revealOnPlanet(ov.planet).length >= 1 && A.knownVillages(other.id).some(v => v.id === ov.id), 'scanning a world finds its places at once');
+  const v = A.knownVillages(A.S.map.here)[0]; A.S.peoples[v.pid] && (A.S.peoples[v.pid].contact = 2, A.S.peoples[v.pid].attitude = 20);
+  const o = A.villageOffer(v.id); ok(o.here && (o.buy.length + o.sell.length) > 0, 'a village has goods to trade');
+  A.econ().treasury = 999999; for (const k of ['food', 'water', 'organics', 'medicine', 'metals', 'parts', 'research', 'fuel']) A.S.res[k] = Math.max(A.S.res[k] || 0, 2000);
+  const side = o.buy.length ? 'buy' : 'sell', res = (o.buy[0] || o.sell[0]).res; let n = 0, err = ''; while (n < 20 && !(err = A.villageTrade(v.id, side, res))) n++;
+  ok(n >= 1 && n < 20 && /out of that/.test(err), 'trading works until their stock runs out (' + n + ' lots, then: ' + err + ')');
+  A.advance(A.DAY * 6); ok(A.villageTrade(v.id, side, res) === '', 'stock comes back after a few days');
+  ok(A.villageOffer(ov.id).here === false && /system/.test(A.villageTrade(ov.id, 'buy', 'food')), 'you have to be in their system to trade');
+  if (v.pid !== 'poignant' && A.S.peoples[v.pid]) { A.S.peoples[v.pid].contact = 0; ok(/contact/.test(A.villageTrade(v.id, side, res)), 'peoples you haven’t met can’t trade yet'); A.S.peoples[v.pid].contact = 2; }
+  // villagers visit a ship in orbit of their world
+  A.S.map.at = v.planet; A.S.t = Math.ceil(A.S.t / A.DAY) * A.DAY + 10 * 60; A.advance(A.DAY); const vg = (A.S.guests || []).filter(id => /^G:vil:/.test(id));
+  ok(vg.length >= 1 && vg.every(id => A.S.people[id].species === v.pid), 'villagers come up to visit a ship in orbit (' + vg.map(id => A.S.people[id].name.first).join(', ') + ')');
+  A.S.map.at = null; A.advance(A.DAY); ok(!(A.S.guests || []).some(id => /^G:vil:/.test(id)), 'they go home when we leave orbit');
+  // neighbours
+  { let N = null, cv = null; for (let sd = 1700; sd < 1710 && !cv; sd++) { N = freshSim(); N.newGame(sd); N.createCaptain({ name: { first: 'N', last: 'B' } }); for (const sy of N.S.map.systems) { const pl = sy.planets.find(p => !N.D.col.rules.noColony.includes(p.biome)); cv = pl && N.villagesIn(sy.id).find(x => x.planet === pl.id); if (cv) { N.S.map.here = sy.id; sy.known = 2; N.S.map.visited.push(sy.id); break; } } }
+    ok(cv, 'found a test galaxy with a village on a colony world'); if (cv) { N.S.map.at = cv.planet; ok(N.adminColony() === '' || (N.S.colonies || []).length, 'test colony founded'); N.discoverVillage(cv, 'scan', true); const col = N.S.colonies[0];
+      N.advance(N.DAY * 30); const nb = N.neighboursOf(col.id); ok(nb.length === 1 && nb[0].rel > 0, 'a colony on the same world becomes neighbours and they get closer (' + (nb[0] || {}).word + ')'); } }
+  // switch off
+  A.S.cfg.switches.villages = false; A.S.map.at = v.planet; A.advance(A.DAY); ok(A.knownVillages().length === 0 && !(A.S.guests || []).some(id => /^G:vil:/.test(id)), 'switched off: no villages and no villagers');
+  A.S.cfg.switches.villages = true; ok(A.knownVillages().length >= 2, 'switched back on: what we found is still known');
+  const J = A.saveJSON ? A.saveJSON() : JSON.stringify(A.S); ok(J.length > 0, 'saves');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
