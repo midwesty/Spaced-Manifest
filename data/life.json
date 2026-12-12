@@ -4682,6 +4682,50 @@
       "minAge": 6,
       "social": 1,
       "bias": -25
+    },
+    {
+      "id": "run_business",
+      "label": "Running their business",
+      "rooms": [
+        "quarters"
+      ],
+      "here": true,
+      "fx": {
+        "fun": -2,
+        "energy": -2,
+        "social": 2
+      },
+      "dur": [
+        60,
+        60
+      ],
+      "special": true,
+      "cat": "work",
+      "pose": "stand",
+      "emo": "🧾",
+      "_v": "v0.100"
+    },
+    {
+      "id": "tenant_shop",
+      "label": "At a shop aboard",
+      "rooms": [
+        "lease_shop"
+      ],
+      "here": false,
+      "fx": {
+        "fun": 10,
+        "social": 6,
+        "comfort": 3
+      },
+      "dur": [
+        30,
+        90
+      ],
+      "social": 1,
+      "cat": "social",
+      "pose": "stand",
+      "emo": "🛍️",
+      "_v": "v0.100"
     }
   ],
   "crime": {

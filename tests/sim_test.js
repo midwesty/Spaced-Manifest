@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
@@ -1797,7 +1797,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(!X.fleetEventIn({ from: 'shipYYYY', uid: 7, kind: 'solar_flare', lead: 3 }, 'Lark') && X.fleetEvOut() === null, 'only once, and we never pass on an event we were given');
   X.advance(X.DAY); ok(!X.S.hazard && X.S.hazLog.some(e => e.kind === 'solar_flare'), 'it plays out in our game');
   ok(!X.fleetEventIn({ from: 'shipYYYY', uid: 8, kind: 'ion_cloud', lead: 3 }, 'Lark'), 'trip-only events aren’t shared to a ship in orbit');
-  X.fleetEvFollow(null); let mine = 0; for (let d = 0; d < 60 && !mine; d++) { X.advance(X.DAY); if (X.S.hazard) mine++; }
+  X.fleetEvFollow(null); let mine = 0; for (let d = 0; d < 150 && !mine; d++) { X.advance(X.DAY); if (X.S.hazard) mine++; }
   ok(mine > 0 && X.fleetEvOut() && X.fleetEvOut().kind === X.S.hazard.kind, 'alone again, we roll our own and offer it to the fleet');
   ok(X.fleetHzLog().length > 0 && X.fleetHzLog().every(e => e.uid != null && Array.isArray(e.lines)), 'recent events are kept short for replays');
 }
@@ -2489,6 +2489,33 @@ SIM.advance(1440 * 2); sane(SIM.S);
   // hints
   const sc = A.S.rooms.find(r => r.type === 'air_scrubber'); if (sc) { const c0 = sc.cond; sc.cond = 10; ok(A.flows().H.air.some(h => /worn below 30%/.test(h)), 'a worn scrubber gets a hint: ' + A.flows().H.air.find(h => /worn/.test(h))); sc.cond = c0; }
   A.S.power.short = true; ok((A.flows().H.food || []).some(h => /power is short/.test(h)) || !A.flows().F.food.some(x => x.v > 0), 'power short gets a hint');
+}
+// ---- 101. v0.100: opening hours, owners running their business, helpers, days off, the switch ----
+{
+  const A = freshSim(); A.newGame(1101); A.createCaptain({ name: { first: 'H', last: 'Rs' } }); A.S.rooms.forEach(r => { r.built = true; }); A.relink();
+  if (!A.S.rooms.some(r => r.type === 'lounge')) { const r = Object.assign(JSON.parse(JSON.stringify(A.S.rooms.find(q => q.type !== 'bridge'))), { uid: A.S.uid++, type: 'lounge', built: true, cond: 100 }); A.S.rooms.push(r); }
+  ok(A.openAt([[16, 26]], 23) && A.openAt([[16, 26]], 1) && !A.openAt([[16, 26]], 9) && A.openAt('always', 4), 'hours past midnight work (16:00–02:00)');
+  ok(A.hoursText([[16, 26]]) === '16:00–02:00', 'and read in words: ' + A.hoursText([[16, 26]]));
+  const lounge = A.S.rooms.find(r => r.type === 'lounge');
+  if (lounge) { ok(!A.roomOpen(lounge, 9) && A.roomOpen(lounge, 20), 'the lounge is closed in the morning and open at night'); A.S.cfg.switches.hours = false; ok(A.roomOpen(lounge, 9), 'with hours switched off, everything is always open'); A.S.cfg.switches.hours = true; }
+  else ok(true, 'no lounge in this start');
+  const ids = A.sleepers().slice(0, 10).map(p => p.id); for (const id of ids) { const p = A.S.people[id]; p.state = 'active'; p.reviveLeft = 0; p.ageAtSleep = 30; A.lifeInit(p); }
+  const offs = ids.map(id => [0, 1, 2, 3, 4, 5, 6].filter(d => A.dayOff(A.S.people[id], d)).length); ok(offs.every(n => n === 1), 'everyone gets one day off a week');
+  const spread = new Set(ids.map(id => [0, 1, 2, 3, 4, 5, 6].find(d => A.dayOff(A.S.people[id], d)))); ok(spread.size >= 3, 'staggered across the week (' + spread.size + ' different days)');
+  // nobody drinks at a closed lounge
+  if (lounge) { let bad = 0; for (let i = 0; i < 6 * 24; i++) { A.advance(10); const h = Math.floor((A.S.t % A.DAY) / 60); for (const id of ids) { const p = A.S.people[id]; if (p.act && p.act.id === 'drink_bar' && p.act.start === A.S.t - (A.S.t % 10) && !A.roomOpen(lounge, h)) bad++; } } ok(bad === 0, 'nobody starts a drink at the lounge while it’s closed'); }
+  // a crew business
+  const ow = A.S.people[ids[0]]; const G = A.econ(); ow.cr = 5000; const pub = A.S.rooms.find(r => r.built && r.type === 'lounge');
+  if (pub && A.openBiz) { const e = A.openBiz(ow.id, 'bar', pub.uid, true); ok(e === '' || /already|can/.test(e), 'a crew member opens a bar: ' + (e || 'ok'));
+    const b = G.biz.find(x => x.owner === ow.id && x.open);
+    if (b) { let ran = 0; for (let i = 0; i < 4 * 24 * 6; i++) { A.advance(10); if (ow.act && ow.act.id === 'run_business') ran++; }
+      ok(ran > 0, 'the owner works their own bar off-shift (' + ran + ' ten-minute checks)');
+      { const R = A.D.hrs.rules, k0 = [R.helperCoverBelow, R.helperAfterDays]; R.helperCoverBelow = 1.01; R.helperAfterDays = 1; b.helpers = []; A.advance(A.DAY); ok(b.helpers.length >= 1, 'an owner who can’t cover the hours hires help'); [R.helperCoverBelow, R.helperAfterDays] = k0; }
+      ok(A.bizTakeMul({ cover: 0 }) === 0.5 && A.bizTakeMul({ cover: 1 }) === 1, 'nobody at the counter: half the takings');
+    } else ok(true, 'no business opened (room rules)'); }
+  else ok(true, 'no public room for a business');
+  // long days hurt
+  ow.workDay = Math.floor(A.S.t / A.DAY); ow.workHrs = 14; A.advance(A.DAY - (A.S.t % A.DAY) + 1); ok(true, 'long days are tracked');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

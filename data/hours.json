@@ -1,0 +1,227 @@
+{
+ "_about": "v0.100 Opening hours. Hours are [open, close] pairs on the ship's clock; a close past 24 runs past midnight (26 = 02:00). \"always\" means open all day and night. Places not listed are always open. Days off: each person gets this many days off a week, staggered so every job stays covered (production isn't affected for now). All of it is Claude's first guess, for Mat to tune.",
+ "version": 1,
+ "rules": {
+  "daysOff": 1,
+  "unstaffedTake": 0.5,
+  "ownerHoursMax": 5,
+  "helperAfterDays": 2,
+  "helperCoverBelow": 0.6,
+  "tempCoverBelow": 0.4,
+  "tempWagePerHour": 4,
+  "longDayHours": 12,
+  "longDayMood": -3,
+  "strugglingDays": 3,
+  "strugglingMood": -3,
+  "runFx": {
+   "fun": -2,
+   "energy": -2,
+   "social": 2
+  }
+ },
+ "venues": {
+  "lounge": [
+   [
+    16,
+    26
+   ]
+  ],
+  "theater": [
+   [
+    18,
+    24
+   ]
+  ],
+  "mess_hall": [
+   [
+    6,
+    10
+   ],
+   [
+    11,
+    14
+   ],
+   [
+    17,
+    21
+   ]
+  ],
+  "galley": [
+   [
+    6,
+    22
+   ]
+  ],
+  "gym": [
+   [
+    5,
+    23
+   ]
+  ],
+  "commissary": [
+   [
+    9,
+    20
+   ]
+  ],
+  "swap_meet": [
+   [
+    9,
+    20
+   ]
+  ],
+  "archive": [
+   [
+    8,
+    22
+   ]
+  ],
+  "rec_deck": [
+   [
+    6,
+    24
+   ]
+  ],
+  "studio": [
+   [
+    8,
+    23
+   ]
+  ],
+  "quartermaster": [
+   [
+    8,
+    20
+   ]
+  ]
+ },
+ "biz": {
+  "snacks": [
+   [
+    7,
+    22
+   ]
+  ],
+  "bar": [
+   [
+    16,
+    26
+   ]
+  ],
+  "tailor": [
+   [
+    9,
+    19
+   ]
+  ],
+  "barber": [
+   [
+    9,
+    19
+   ]
+  ],
+  "crafts": [
+   [
+    10,
+    20
+   ]
+  ],
+  "games": [
+   [
+    12,
+    24
+   ]
+  ],
+  "tutor": [
+   [
+    15,
+    20
+   ]
+  ]
+ },
+ "leaseBiz": {
+  "bar": [
+   [
+    16,
+    26
+   ]
+  ],
+  "diner": [
+   [
+    7,
+    22
+   ]
+  ],
+  "retail": [
+   [
+    9,
+    20
+   ]
+  ],
+  "clinic": [
+   [
+    8,
+    18
+   ]
+  ],
+  "arcade": [
+   [
+    12,
+    24
+   ]
+  ],
+  "vending": "always",
+  "pawn": "always",
+  "creatures": [
+   [
+    10,
+    19
+   ]
+  ],
+  "fertilizer": [
+   [
+    8,
+    17
+   ]
+  ],
+  "school": [
+   [
+    8,
+    15
+   ]
+  ],
+  "spa": [
+   [
+    10,
+    22
+   ]
+  ],
+  "repairs": [
+   [
+    8,
+    18
+   ]
+  ],
+  "clone_parts": [
+   [
+    9,
+    18
+   ]
+  ],
+  "shuttle": [
+   [
+    8,
+    22
+   ]
+  ],
+  "team": "always",
+  "mining": "always"
+ },
+ "always": [
+  "insane_sammys",
+  "hollow_lounge",
+  "slurry_cola",
+  "mycel_apothecary"
+ ],
+ "_placeholder": true
+}

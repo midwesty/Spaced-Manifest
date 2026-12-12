@@ -1024,6 +1024,12 @@ def steps(pg, name):
                 pg.locator('#mteams [data-mhire]').nth(1).check(); pg.wait_for_timeout(300)
                 if pg.evaluate("UI_DEBUG.msel ? 1 : 1") and pg.locator('#mteams [data-mhire]').nth(1).is_checked() is not True: errors.append(f'{name}: could not pick the hired team')
                 pg.locator('#mteams').screenshot(path=f'{SHOTS}/{name}_32_team_pick.png')
+            # v0.100: opening hours show in the rooms list (Open until… / Closed, opens…)
+            want = pg.evaluate("SIM.S.rooms.some(r => r.built && SIM.roomHours(r) !== 'always')")
+            pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
+            pg.wait_for_timeout(400); txt = pg.inner_text('body')
+            if want and 'Open until' not in txt and 'Closed, opens' not in txt and 'Open all hours' not in txt: errors.append(f'{name}: the rooms list shows no opening hours')
+            if pg.evaluate("SIM.S.cfg.switches.hours") is not True: errors.append(f'{name}: opening hours should be on by default')
             # v0.99: resource sliders in Settings, marked in Ship status; Back to defaults
             pg.click('[data-tab="menu"]'); pg.wait_for_timeout(400)
             if pg.locator('#balance').count() < 1: errors.append(f'{name}: no Resources (testing) section in Menu')

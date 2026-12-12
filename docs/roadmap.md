@@ -1,11 +1,14 @@
 # SPACED: Manifest — roadmap
 
 Mat's checklist of what's next. Built work is logged in `build_log.md`; testing steps are in `test_checklist.md`; decisions are in `design.md`.
-Updated: Dec 12, 2026 (after v0.99.0).
+Updated: Dec 12, 2026 (after v0.100.0).
 
 ## Ready to build (scoped or greenlit)
 
 ### Up next
+- [ ] Mat to tune opening hours and which places are open all hours (data/hours.json).
+- [ ] Later: days off that really reduce the ship's output (with cover planning), once the resource balance is settled.
+- [ ] Ship facilities lights dim when closed on the deck view (today only tenant signs go dark).
 - [ ] Mat to rewrite company names, blurbs and perks (data/leases.json; Mat's 11 are marked _by Mat, the rest are placeholders; keep the ids) and tune rents, fees and odds after playing.
 - [ ] Later: an optional expiry time for inbox requests and waiting flights (for now nothing expires).
 - [ ] New layout: make it the default once tested. Idea for later: move the Look/Build mode buttons and Overlay onto the map (not needed now).
@@ -15,6 +18,7 @@ Updated: Dec 12, 2026 (after v0.99.0).
 - [ ] Remote station orders, part 2: more quick orders from Comms (start the station's own supply runs, wake the next sleeper, assign jobs) as Mat finds he wants them. Part 1 is built (v0.85).
 
 ### Done recently
+- [x] v0.100: opening hours for venues, crew businesses and tenant shops; owners work their business off-shift and hire help; staggered days off; long days and struggling businesses affect mood.
 - [x] v0.99: resource sliders for testing; visitors use the host's supplies (shown in Ship status); Ship status hints.
 - [x] v0.98.2: stations wait when nobody's at the helm (optional Keep running, with safety); station rescue tools (Restore the station, Restore starting supplies, earlier copies on this device).
 - [x] v0.98.1: fleet stations' requests and updates reach every captain; anyone can answer; answers wait in the Sheet until the station runs; games keep up to 3 fleet stations going in the background.

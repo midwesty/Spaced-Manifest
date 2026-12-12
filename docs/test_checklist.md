@@ -506,4 +506,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] (v0.99) Menu → Resources (testing): move the Air slider to 150%. Ship → Ship status → Air: lines say "(150% in Settings)" and a hint says so. Back to defaults puts all at 100%.
 - [ ] With visitors aboard, Ship status shows "Visitors (N aboard)" under food, water and air.
 - [ ] Ship status: open a resource that's falling. If something specific is holding it back (a room not connected, worn, power short, nobody on duty), a ▲ hint says what.
+- [ ] (v0.100) Ship → rooms list: the lounge, theater, mess hall and shops say "● Open until …" or "○ Closed, opens …". In the morning nobody is drinking at the lounge; in the evening it fills up.
+- [ ] Crew → Credits → businesses: each shows its hours, how many open hours had someone at the counter today, and any helpers. An owner who can't cover their hours hires help after a couple of days.
+- [ ] Tap a crew member during their free time: if they own a business they may be "Running …" it; on their day off they're not at work.
+- [ ] Tenant shops: crew and visitors go "At Slurry Cola" etc.; the sign on the deck goes dark when the shop is closed.
 

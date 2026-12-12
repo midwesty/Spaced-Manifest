@@ -1,5 +1,14 @@
 # Build log
 
+## v0.100.0 — opening hours (Dec 12, 2026)
+- Venues keep hours (data/hours.json, first guesses for Mat to tune): lounge 16:00–02:00, theater 18:00–24:00, mess hall at mealtimes, galley 06–22, gym 05–23, shops 09–20, and so on. Crew businesses and tenant shops keep hours by what they sell (bar evenings, diner 07–22, clinic 08–18, arcade noon–midnight); a few are open all hours (Insane Sammy's, the Hollow Lounge, Slurry Cola, Mycel Apothecary, vending). Places not listed are always open.
+- People only go to places that are open: nobody starts a drink at the lounge in the morning. Tenant storefronts are now real places to go ("At Slurry Cola").
+- Owners run their own business in their free time (up to 5 hours a day) and their helpers cover more; a business with nobody at the counter sells half as much (the rest is bought from the ship's stores). Owners who can't cover the hours hire a helper (crew without a ship duty first) and pay temp help when it's very thin. Business rows show the hours, how many open hours had someone at the counter today, and the helpers.
+- Days off: everyone gets one day off a week, staggered so every job stays covered. For now this only changes where people spend the day; the ship's production is unchanged.
+- Moods: a very long working day (12+ hours of shift and business) costs mood ("Working all hours"); an owner whose business keeps losing money feels it ("Their business is struggling").
+- The rooms list shows "● Open until 02:00" / "○ Closed, opens 16:00"; tenant signs on the deck go dark when the shop is closed.
+- Switch: hours (admin switches). Off means everything is always open, as before.
+
 ## v0.99.0 — resource sliders, visitors use the host's supplies, Ship status hints (Dec 12, 2026)
 - Settings → Resources (testing): a slider for each resource the ship makes (food, water, air, power, fuel, metals, parts, research, organics) and one for how much everyone eats, drinks and breathes; 25–300%, all starting at 100% (the game's normal numbers). Saved with each game; a station's are set by whoever has the helm. Ship status marks every line a slider changes. Back to defaults resets them all. To be removed once the game is balanced.
 - Bug: visitors' food was taken quietly once a day and never shown. Now visitors use food, water and air from wherever they're staying: ships' and the public's visitors for the hours they're aboard (about 60% of a day), tenants' staff and hired teams fully (they live there). Their water is reclaimed like the crew's. Ship status shows a "Visitors (N aboard)" line under food, water and air.
