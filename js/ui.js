@@ -2538,6 +2538,7 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="swalk"${S.tips.walk.on ? ' checked' : ''} style="width:22px;height:22px"> CAM’s walkthrough for getting started (this save)</label>
    <div class="row" style="gap:6px;margin:2px 0 8px"><button class="btn small" id="stipreset">Show all tips again</button><button class="btn small" id="swalkreset">Restart the walkthrough</button></div>` : ''}
    <label class="field" style="max-width:320px"><span>Visitors aboard at once (ships, stations, colonies; 0 = none)</span><input type="number" id="svisit" min="0" max="80" step="5" value="${visitCap()}" inputmode="numeric"></label>
+   ${S.station ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sstbg"${S.cfg.bgRun ? ' checked' : ''} style="width:22px;height:22px"> Keep ${esc(S.station.name)} running when nobody is at the helm <span class="muted" style="font-size:.82rem">(off: it waits exactly where it was left)</span></label>` : ''}
    ${D.leases ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sfleetreq"${UI.settings.fleetReqs !== false ? ' checked' : ''} style="width:22px;height:22px"> Show requests and updates from fleet stations in my inbox</label>` : ''}
    <label class="row" style="min-height:40px"><input type="checkbox" id="swide"${st.wide ? ' checked' : ''} style="width:22px;height:22px"> New layout (beta): side columns on wide screens and the new build menu</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spm"${st.pauseMenus ? ' checked' : ''} style="width:22px;height:22px"> Pause while a panel is open</label>
@@ -2547,6 +2548,7 @@ function viewMenu(m) {
    <label class="field"><span>While you're away</span><select id="soff">${D.config.offline.modes.map(x => `<option value="${x.id}"${S.cfg.offlineMode === x.id ? ' selected' : ''}>${x.id[0].toUpperCase() + x.id.slice(1)} — ${esc(x.note)}</option>`).join('')}</select></label></section>
   <section class="card"><details><summary>Admin tools (testing)</summary>
    <div class="row" style="margin-top:8px"><button class="btn small" data-ad="res">+50 of everything</button><button class="btn small" data-ad="trust">Trust +20</button><button class="btn small" data-ad="day">Skip 1 day</button><button class="btn small" data-ad="colony">Found a test colony here</button><label class="row" style="min-height:40px;gap:6px"><input type="checkbox" id="sport"${UI.settings.teleport ? ' checked' : ''} style="width:22px;height:22px"> ⚡ Teleport on the star map (testing only)</label><button class="btn small" data-ad="week">Skip 7 days</button><button class="btn small" data-ad="wake">Wake CAM's pick instantly</button><button class="btn small" data-ad="build">Finish construction</button><button class="btn small" data-ad="heal">Heal everyone</button></div>
+   ${S.station ? `<div class="card" style="margin-top:8px;padding:8px" id="strescue"><strong>🛰 ${esc(S.station.name)}</strong><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px"><button class="btn small" data-ad="strestore">Restore the station (bring everyone back, repair everything)</button><button class="btn small" data-ad="stsupply">Restore starting supplies (top up only)</button><button class="btn small" data-ad="stbackups">Earlier copies on this device…</button></div></div>` : ''}
    <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap;align-items:flex-end"><label class="field" style="margin:0"><span>Trigger an event now</span><select id="adev">${(D.events && D.events.kinds || []).map(k => `<option value="${esc(k.id)}">${esc((k.icon || '') + ' ' + k.label)}</option>`).join('')}<option value="prize">🏴 A beaten raider to board (prize)</option><option value="colony_raid">🏕 A raid on one of our colonies</option><option value="comms_request">📡 A signal for the comms team to trace</option><option value="lab_request">🔬 A sample request from the lab</option><option value="raider_trail">🎯 A raider trail to follow</option><option value="convoy_request">🛡 A convoy that needs an escort</option></select></label><button class="btn small" id="adevgo">Trigger</button></div>
    ${Object.keys(S.cfg.switches).map(k => `<label class="row" style="min-height:36px"><input type="checkbox" data-sw="${k}"${S.cfg.switches[k] ? ' checked' : ''}> System on: ${k}</label>`).join('')}
    <p class="muted" style="font-size:.8rem">Version ${SIM.VERSION} · seed ${S.seed} · fingerprint ${SIM.fingerprint()}</p></details></section>`;
@@ -2570,6 +2572,7 @@ function viewMenu(m) {
       $('#swalk').onchange = e => { S.tips.walk.on = e.target.checked; S.tips.walk.offered = true; renderMain(); };
       $('#stipreset').onclick = () => { S.tips.seen = {}; S.tips.on = true; toast('Every tip will show again, the first time you open each screen.'); renderMain(); };
       $('#swalkreset').onclick = () => { Object.assign(S.tips.walk, { on: true, step: 0, offered: true, done: false }); toast('CAM’s walkthrough starts again.'); renderMain(); }; } }
+  { const sb = $('#sstbg'); if (sb) sb.onchange = e => { S.cfg.bgRun = e.target.checked; STA.savedAt = 0; tip('panel:stationrun'); toast(e.target.checked ? S.station.name + ' will keep running in the background, with away-time safety (no one dies of shortages).' : S.station.name + ' will wait exactly where it was left when nobody is at the helm.', 6000); }; }
   { const fr = $('#sfleetreq'); if (fr) fr.onchange = e => { st.fleetReqs = e.target.checked; applySettings(); toast(e.target.checked ? 'Requests from fleet stations will show in your inbox.' : 'Requests from fleet stations are hidden. Their station cards in Comms still list them.'); renderAll(); }; }
   $('#svisit').onchange = e => { st.visitCap = Math.max(0, Math.min(80, Math.round(+e.target.value || 0))); applySettings(); UI.guestDay = null; syncGuests(true); toast('Up to ' + st.visitCap + ' visitors at once.'); };
   $('#swide').onchange = e => { st.wide = e.target.checked; applySettings(); toast(e.target.checked ? (isWide() ? 'New layout on. The Ship page uses the side columns.' : 'New layout on. Side columns need a wider window; the new build menu works everywhere.') : 'Classic layout.'); };
@@ -2594,7 +2597,19 @@ function viewMenu(m) {
     if (a === 'wake' && S.suggestion) { const id = S.suggestion.id; S.res.food += 3; S.res.medicine += 3; SIM.wake(id); S.people[id].reviveLeft = 0; SIM.advance(SIM.DAY); }
     if (a === 'build') { const n = SIM.adminFinishAll(); toast(n ? 'Finished ' + n + ' construction job' + (n === 1 ? '' : 's') + ': ready to use.' : 'Nothing under construction.'); }
     if (a === 'heal') SIM.awake().forEach(p => { p.health = 100; p.morale = 80; });
+    if (a === 'strestore' || a === 'stsupply') { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to confirm'; return; } const r = a === 'strestore' ? SIM.adminRestoreStation() : SIM.adminStationSupplies(); if (r.error) return toast(r.error);
+      STA.savedAt = 0; renderAll(); return toast(a === 'strestore' ? 'Restored: ' + r.back + ' brought back, ' + r.fixed + ' repairs.' : (r.got.length ? 'Topped up: ' + r.got.join(', ') + '.' : 'Nothing was below the founding package.')); }
+    if (a === 'stbackups') return openStationBackups();
     renderTop(); renderCam(); toast('Done.');
+  });
+}
+async function openStationBackups() {
+  if (!atHelm() || !window.STORE || !STORE.get) return toast('Take the helm of a station first.'); const id = STA.id, list = ((await STORE.get('stbak:' + id)) || []).slice().reverse();
+  openSheet(`<h2>Earlier copies of ${esc(STA.X.S.station.name)}</h2><p class="muted" style="font-size:.88rem">This device keeps its last 3 daily copies of each station it runs. Restoring replaces the station as it is now.</p>
+    ${list.length ? `<ul class="plain">${list.map((c, i) => `<li style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin:6px 0"><span>Day ${c.day + 1} <span class="muted" style="font-size:.82rem">· saved ${esc(new Date(c.at).toLocaleString())}</span></span><button class="btn small" data-sbk="${i}">Restore this copy</button></li>`).join('')}</ul>` : '<p>No copies on this device yet.</p>'}
+    <button class="btn" id="sbkx">Close</button>`, sh => {
+    sh.querySelector('#sbkx').onclick = () => closeSheet();
+    sh.querySelectorAll('[data-sbk]').forEach(b => b.onclick = async () => { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to restore'; return; } const c = list[+b.dataset.sbk]; try { STA.X.load(JSON.parse(c.data)); window.SIM = STA.X; S = STA.X.S; } catch (e) { return toast('That copy wouldn’t load: ' + (e.message || e)); } closeSheet(); await saveHelm(); renderGame(); toast('Restored the copy from day ' + (c.day + 1) + '.'); });
   });
 }
 function newGameConfirm() {
@@ -3860,12 +3875,24 @@ async function stationData(st) {   // the station's saved game, from our save or
   if (st.local) return HOME.S.localSt[st.id].data;
   const r = await FLEET.call(fleetCfg(), { act: 'stget', ship: shipCard(), id: st.id }); if (!r.ok) throw new Error(r.error); return r.data;
 }
-function catchUpStation(X, since) {   // time the station spent unattended (nobody playing), at a steady 1×, capped
+function catchUpStation(X, since) {   // time the station spent unattended, only if it's set to keep running (v0.98.2: by default it simply waits)
+  if (!(X.S.cfg && X.S.cfg.bgRun)) return 0;
   const K = STN(), ms = Math.max(0, Date.now() - (since || Date.now())), perDay = ((D.config.time.realMinutesPerGameDayAt1x) || 2) * 60000;
   const min = Math.min(Math.floor(ms / perDay * X.DAY), (K.catchUpCapDays || 30) * X.DAY); if (min > 60) { X.S.offlineRun = true; X.advance(min); X.S.offlineRun = false; } return Math.floor(min / X.DAY);
 }
+async function saveHelm() {   // v0.98.2: if our hold on the helm lapsed (a sleeping tab), quietly take it back when nobody else has it
+  if (!atHelm()) return; const id = STA.id, X = STA.X; let er = await storeStation(id, X, false);
+  if (er && /helm|keep/i.test(er) && !(HOME.S.localSt || {})[id]) { try { const r = await FLEET.call(fleetCfg(), { act: 'sthelm', ship: shipCard(), id, take: true }); if (r.ok) er = await storeStation(id, X, false); } catch (e) {} }
+  if (er) { if (/helm|keep/i.test(er)) { toast('Another captain took the helm of ' + X.S.station.name + ' while this game was asleep. Back aboard your ship.', 7000); Object.assign(STA, { X: null, id: null, mode: null }); swapTo(HOME); } else toast('The station couldn’t save: ' + er, 6000); } else STA.err = '';
+}
+document.addEventListener('visibilitychange', () => { try { if (document.hidden) { if (atHelm()) { STA.savedAt = Date.now(); saveHelm(); } } else if (atHelm()) { STA.savedAt = Date.now(); saveHelm(); } } catch (e) {} });   // save on leaving; refresh the helm on return
+async function backupStation(id, X) {   // v0.98.2: each device keeps its last 3 daily copies of every station it runs
+  try { if (!window.STORE || !STORE.put) return; const day = Math.floor(X.S.t / X.DAY), key = 'stbak:' + id, list = (await STORE.get(key)) || [];
+    if (list.length && list[list.length - 1].day === day) list[list.length - 1] = { day, at: Date.now(), data: X.serialize() }; else list.push({ day, at: Date.now(), data: X.serialize() });
+    await STORE.put(key, list.slice(-3)); } catch (e) { console.warn('station backup:', e); }
+}
 async function storeStation(id, X, release) {   // save the station back where it lives
-  const data = X.serialize(), H = HOME.S;
+  const data = X.serialize(), H = HOME.S; backupStation(id, X);
   if (H.localSt && H.localSt[id]) { H.localSt[id].data = data; H.localSt[id].name = X.S.station.name; H.localSt[id].at = Date.now(); H.localSt[id].sys = X.S.map.trip ? '>' + X.S.map.trip.to : X.S.map.here; return ''; }
   if (data.length > STN().maxSaveChars) { STA.err = X.S.station.name + ' has grown too big to store (' + Math.round(data.length / 1000) + 'k of ' + Math.round(STN().maxSaveChars / 1000) + 'k). Keep this game open and tell Claude.'; return 'The station has grown too big to store.'; }
   try { const r = await FLEET.call(fleetCfg(), { act: 'stput', ship: shipCard(), id, data, name: X.S.station.name, sys: X.stationSysGid(), release: !!release }); if (r.ok) { STA.err = ''; const L = (HOME.S.fh || {}).stations || []; const row = L.find(q => q.id === id); if (row) row.sys = X.stationSysGid(); } return r.ok ? '' : r.error; } catch (e) { return e.message || String(e); }
@@ -3916,10 +3943,11 @@ function swapTo(E) {   // the whole interface now reads and runs this engine
   UI.fp = null; UI.follow = null; UI.dockG = null; window.SIM = E; S = E.S; UI.lastLogLen = 0; UI.lastDay = -1; UI.tab = 'ship';
   renderGame(); AUDIO.play('confirm');
 }
-function stationTick(gameMin) {   // stations we keep run at a steady 1× in the background
-  for (const id in STA.keep) { const k = STA.keep[id]; try { k.X.advance(gameMin); } catch (e) { console.warn('station', id, e); delete STA.keep[id]; continue; }
+function stationTick(gameMin) {   // stations we keep: only those set to keep running, only while our own game is running, with away-time safety
+  const running = !UI.paused && !(UI.sheet && !UI.sheet.side && UI.settings.pauseMenus);
+  for (const id in STA.keep) { const k = STA.keep[id]; try { if (running && k.X.S.cfg && k.X.S.cfg.bgRun) { k.X.S.offlineRun = true; try { k.X.advance(gameMin); } finally { k.X.S.offlineRun = false; } } } catch (e) { console.warn('station', id, e); delete STA.keep[id]; continue; }
     if (Date.now() - (k.savedAt || 0) > (STN().saveEveryMinutes || 3) * 60000) { k.savedAt = Date.now(); storeStation(id, k.X, false).then(er => { if (er && !k.local && !/too big/.test(er)) { delete STA.keep[id]; } }); } }   // a station too big to store stays in memory (and the warning stays up) rather than being dropped
-  if (atHelm() && Date.now() - STA.savedAt > (STN().saveEveryMinutes || 3) * 60000) { STA.savedAt = Date.now(); storeStation(STA.id, STA.X, false).then(er => { if (er) toast('The station couldn’t save: ' + er, 6000); else STA.err = ''; }); }
+  if (atHelm() && Date.now() - STA.savedAt > (STN().saveEveryMinutes || 3) * 60000) { STA.savedAt = Date.now(); saveHelm(); }
 }
 /* v0.91: colony freight that reached a station: into its stores, or our bank account there */
 async function friendDrops() {   // v0.93: freight that flew to a friend's colony goes into the fleet post on arrival

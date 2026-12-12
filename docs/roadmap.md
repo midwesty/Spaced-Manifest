@@ -1,7 +1,7 @@
 # SPACED: Manifest — roadmap
 
 Mat's checklist of what's next. Built work is logged in `build_log.md`; testing steps are in `test_checklist.md`; decisions are in `design.md`.
-Updated: Dec 11, 2026 (after v0.98.1).
+Updated: Dec 11, 2026 (after v0.98.2).
 
 ## Ready to build (scoped or greenlit)
 
@@ -15,6 +15,7 @@ Updated: Dec 11, 2026 (after v0.98.1).
 - [ ] Remote station orders, part 2: more quick orders from Comms (start the station's own supply runs, wake the next sleeper, assign jobs) as Mat finds he wants them. Part 1 is built (v0.85).
 
 ### Done recently
+- [x] v0.98.2: stations wait when nobody's at the helm (optional Keep running, with safety); station rescue tools (Restore the station, Restore starting supplies, earlier copies on this device).
 - [x] v0.98.1: fleet stations' requests and updates reach every captain; anyone can answer; answers wait in the Sheet until the station runs; games keep up to 3 fleet stations going in the background.
 - [x] v0.98: relationship with every company; change pay or rent and swap tenants; partner requests (allow or veto); teams ask for raises; tenant workers can ask to join the crew; hired teams guard supply runs and freight (and can be based at a colony's Contractor post); scheduled flights wait for their escorts and team and ask after 2 days; the inbox (Needs you / Updates) linking to where everything is handled; visitors shop at crew businesses.
 - [x] v0.97: visitors from docked ships, stations and our colonies come aboard as real people (friends, rivals, romance, shared through check-ins, transfer for a cross-ship couple); Build it now buttons; tenants and charters (contract board, 35 alien and Poignance companies, Landlord/Partner/Charter deals, Visitor terminal with public visitors, shuttle lines, storefronts in company colours and styles, company ships); hired teams on missions (Contractor quarters); mining claims at colonies; station councils vote on leases.

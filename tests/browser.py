@@ -847,7 +847,23 @@ def steps(pg, name):
                 pg.locator('[data-stdrop]').first.click(); pg.wait_for_timeout(400)
                 if pg.locator('#drgo').count(): pg.fill('#drn', '40'); pg.click('#drgo'); pg.wait_for_timeout(500)
             pg.screenshot(path=f'{SHOTS}/{name}_21_station_helm_comms.png', full_page=True)
+        # v0.98.2: the station setting and the two rescue buttons, at the helm
+        pg.click('[data-tab="menu"]'); pg.wait_for_timeout(300); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
+        if pg.locator('#sstbg').count() < 1: errors.append(f'{name}: no Keep running setting at the station helm')
+        elif pg.locator('#sstbg').is_checked(): errors.append(f'{name}: a station should wait by default (Keep running off)')
+        if pg.locator('[data-ad="strestore"]').count() < 1 or pg.locator('[data-ad="stsupply"]').count() < 1: errors.append(f'{name}: no station rescue buttons in admin')
+        else:
+            pg.evaluate("(() => { const p = Object.values(SIM.S.people).find(q => q && !q.guest); if (p) { p.state = 'dead'; p.cause = 'test'; } SIM.S.res.food = 0; })()")
+            pg.locator('[data-ad="strestore"]').click(); pg.locator('[data-ad="strestore"]').click(); pg.wait_for_timeout(300)
+            if pg.evaluate("Object.values(SIM.S.people).some(q => q && !q.guest && q.state === 'dead')"): errors.append(f'{name}: Restore the station did not bring everyone back')
+            pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)"); pg.wait_for_timeout(150)
+            pg.locator('[data-ad="stsupply"]').click(); pg.locator('[data-ad="stsupply"]').click(); pg.wait_for_timeout(300)
+            if pg.evaluate("SIM.S.res.food") <= 0: errors.append(f'{name}: Restore starting supplies did not top up food')
         pg.click('#helmback'); pg.wait_for_timeout(1500)
+        t0 = pg.evaluate("(() => { const k = Object.values(UI_DEBUG.T.sta().keep || {})[0]; return k ? k.X.S.t : null; })()")
+        if t0 is not None:
+            pg.wait_for_timeout(2500)
+            if pg.evaluate("(() => { const k = Object.values(UI_DEBUG.T.sta().keep || {})[0]; return k ? k.X.S.t : null; })()") != t0: errors.append(f'{name}: a station nobody is at the helm of kept running')
         if pg.locator('#helmbar').count(): errors.append(f'{name}: still at the helm')
     # v0.75: the trading hall
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)

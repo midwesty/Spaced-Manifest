@@ -1,5 +1,12 @@
 # Build log
 
+## v0.98.2 — stations wait when nobody's at the helm; station rescue tools (Dec 11, 2026)
+- Bug: a station kept running in the background at full speed while the game that kept it was open but paused, with no away-time safety, so its crew died of shortages and its rooms broke down (Mat's station reached day 500+).
+- Fix: a station now waits exactly where it was left whenever nobody is at its helm, and picks up from there for the next captain. No background running and no catch-up by default. At the helm it runs on that captain's game at their speed and pauses with them.
+- New station setting (Menu → Settings, at the helm): "Keep [station] running when nobody is at the helm" (off by default). When on, it runs in the background only while the keeping game is running (not paused), with away-time safety (shortages hurt but never kill), and catches up time it missed (capped).
+- The helm save quietly takes the helm back if a sleeping tab let it lapse and nobody else took it; it saves when the tab is hidden and again on return.
+- Admin (at a station's helm): Restore the station (everyone who died comes back at full health; every room and part repaired; supplies untouched). Restore starting supplies (tops the stores up to the founding package; never removes anything). Earlier copies on this device… (the last 3 daily copies of each station this device ran; restore one).
+
 ## v0.98.1 — every captain hears from every fleet station (Dec 11, 2026)
 - Requests and updates from a shared fleet station now reach every captain in the fleet, whoever built it and whoever's game is running it. The game running the station (at the helm, or keeping it in the background) puts its open requests and latest updates in its check-in note; everyone reads the newest copy.
 - Anyone can answer from their inbox or the station's card in Comms. The answer goes to the station as mail in the fleet Sheet and waits there until whichever game runs the station next picks it up; the first answer wins. Your inbox shows "Answered, on its way" so nobody answers twice.

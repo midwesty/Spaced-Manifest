@@ -2448,5 +2448,21 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const G = A.econ(); A.S.econ.biz = A.S.econ.biz || []; const v = []; for (let i = 0; i < 30; i++) v.push({ id: 'vv' + i, name: { first: 'V', last: '' + i }, ageAtSleep: 30, ship: 'Lark' }); A.setGuests(v, 'shipX');
   ok(true, 'visitors aboard: ' + A.S.guests.length);
 }
+// ---- 99. v0.98.2: rescuing a station: bring everyone back and repair; top up supplies (never remove) ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const H = freshSim(); H.setData(FD()); H.newGame(951); H.createCaptain({ name: { first: 'L', last: 'A' } });
+  const X = freshSim(); X.setData(FD()); X.newGame(952); X.createCaptain({ first: 'Station', last: 'Master' }); X.makeStation({ id: 'stRES01', name: 'Rescue Haven', founder: 'L', map: H.S.map, sys: H.S.map.here, peoples: H.S.peoples });
+  ok(X.adminRestoreStation && H.adminRestoreStation().error, 'the rescue tools only work at a station');
+  const ppl = Object.values(X.S.people).filter(p => p && !p.guest); ok(ppl.length >= 1, 'the station has people (' + ppl.length + ')');
+  for (const p of ppl) { p.state = 'dead'; p.cause = 'died of food and air shortage'; p.health = 0; } X.S.over = true; for (const r of X.S.rooms) r.cond = 5;
+  const metals0 = X.S.res.metals = 99999; X.S.res.food = 0; X.S.res.air = 3;
+  const r1 = X.adminRestoreStation(); ok(r1.back === ppl.length && ppl.every(p => p.state === 'active' && p.health === 100), 'Restore brings everyone back at full health (' + r1.back + ')');
+  ok(X.S.rooms.filter(r => r.built).every(r => r.cond === 100) && !X.S.over, 'and repairs every room');
+  ok(X.S.res.food === 0, 'Restore leaves supplies alone');
+  const r2 = X.adminStationSupplies(); ok(X.S.res.food > 0 && X.S.res.air >= 100, 'Restore starting supplies tops up what was low (' + r2.got.join(', ') + ')');
+  ok(X.S.res.metals === metals0, 'and never takes anything away');
+  X.advance(X.DAY); ok(Object.values(X.S.people).some(p => p.state === 'active'), 'the station carries on');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
