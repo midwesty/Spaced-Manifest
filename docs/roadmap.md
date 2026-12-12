@@ -1,14 +1,13 @@
 # SPACED: Manifest — roadmap
 
 Mat's checklist of what's next. Built work is logged in `build_log.md`; testing steps are in `test_checklist.md`; decisions are in `design.md`.
-Updated: Dec 11, 2026 (after v0.98).
+Updated: Dec 11, 2026 (after v0.98.1).
 
 ## Ready to build (scoped or greenlit)
 
 ### Up next
 - [ ] Mat to rewrite company names, blurbs and perks (data/leases.json; Mat's 11 are marked _by Mat, the rest are placeholders; keep the ids) and tune rents, fees and odds after playing.
 - [ ] Later: an optional expiry time for inbox requests and waiting flights (for now nothing expires).
-- [ ] Shared stations we don't keep locally: their requests in our inbox once the fleet check-in carries them (today: stations we keep or command).
 - [ ] New layout: make it the default once tested. Idea for later: move the Look/Build mode buttons and Overlay onto the map (not needed now).
 - [ ] Mat to rewrite tip, walkthrough and Handbook text (all placeholder in data/tips.json; keep the ids).
 - [ ] Later: highlight the button a tip is about; more walkthrough chapters (colonies, missions, fleet) as players reach them.
@@ -16,6 +15,7 @@ Updated: Dec 11, 2026 (after v0.98).
 - [ ] Remote station orders, part 2: more quick orders from Comms (start the station's own supply runs, wake the next sleeper, assign jobs) as Mat finds he wants them. Part 1 is built (v0.85).
 
 ### Done recently
+- [x] v0.98.1: fleet stations' requests and updates reach every captain; anyone can answer; answers wait in the Sheet until the station runs; games keep up to 3 fleet stations going in the background.
 - [x] v0.98: relationship with every company; change pay or rent and swap tenants; partner requests (allow or veto); teams ask for raises; tenant workers can ask to join the crew; hired teams guard supply runs and freight (and can be based at a colony's Contractor post); scheduled flights wait for their escorts and team and ask after 2 days; the inbox (Needs you / Updates) linking to where everything is handled; visitors shop at crew businesses.
 - [x] v0.97: visitors from docked ships, stations and our colonies come aboard as real people (friends, rivals, romance, shared through check-ins, transfer for a cross-ship couple); Build it now buttons; tenants and charters (contract board, 35 alien and Poignance companies, Landlord/Partner/Charter deals, Visitor terminal with public visitors, shuttle lines, storefronts in company colours and styles, company ships); hired teams on missions (Contractor quarters); mining claims at colonies; station councils vote on leases.
 - [x] v0.96: tips the first time you open every tab, sub-tab, mode and panel, and the first time you pick each room (they pause the game; saved per save; on/off and reset in Settings); CAM's Handbook (Log → Handbook, and the ? at the top) with every tip, room, duty, resource and mission, found or not, searchable and filterable, with Show me; fix-it help on falling Ship status lines; CAM's walkthrough for new games (offered once to older saves). Validator now requires a tip for every tip the game shows.

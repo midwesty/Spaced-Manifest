@@ -230,4 +230,5 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - Scheduled flights keep their own settings verbatim; on the due day they go if everything is free, wait if not, and ask after 2 days.
 - Tenant workers may join our crew when the story earns it; our crew never leaves to work elsewhere (a "relieve from duty" option is on the roadmap).
 - The inbox is a list of links: it stores nothing of its own, so handling anything where it lives clears it. Only action items make badges; Updates never do. The Log's own badges stay as they are.
+- Fleet stations: requests and updates are shared with every captain (newest check-in note wins); answers travel as station mail through the Sheet and wait there until the station runs; first answer wins. A setting can hide them from the inbox (on by default).
 

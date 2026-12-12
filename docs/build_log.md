@@ -1,5 +1,12 @@
 # Build log
 
+## v0.98.1 — every captain hears from every fleet station (Dec 11, 2026)
+- Requests and updates from a shared fleet station now reach every captain in the fleet, whoever built it and whoever's game is running it. The game running the station (at the helm, or keeping it in the background) puts its open requests and latest updates in its check-in note; everyone reads the newest copy.
+- Anyone can answer from their inbox or the station's card in Comms. The answer goes to the station as mail in the fleet Sheet and waits there until whichever game runs the station next picks it up; the first answer wins. Your inbox shows "Answered, on its way" so nobody answers twice.
+- A game can now keep up to 3 fleet stations running in the background (was 1), so stations keep going while anyone in the fleet is online.
+- Settings: "Show requests and updates from fleet stations in my inbox" (on by default). Station cards always list them.
+- No changes to the fleet hub (Google Script).
+
 ## v0.98.0 — relationship, renegotiating, partner requests, staff joining, teams guarding flights, route windows, the inbox (Dec 11, 2026)
 - Relationship with every company (★ Loyal, ● Friendly, ○ Neutral, ▲ Wary, ✖ Hostile): up with on-time pay, good jobs, fair rent, allowing requests and long leases; down with late pay, vetoes, rent rises, failed or brutal jobs, poaching their people and broken leases. It decides renegotiations, raises, risky jobs and whether a company will deal with you at all. Replaces the team loyalty number.
 - Change pay or rent: offer a team more or less pay (retainer, mission fee and guard fee) or a tenant more or less rent; the odds they'll agree show first. Swap: let one company go and sign another from the board into the same place in one step.

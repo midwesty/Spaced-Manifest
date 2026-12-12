@@ -498,4 +498,5 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Build a Contractor post at a colony and base a team there: they show up on that colony's freight sheet.
 - [ ] Make a standing route with an escort or team, then send that escort or team elsewhere: on the due day the route waits; two days later it asks in the inbox and on the route: Send without it / Keep waiting.
 - [ ] A tenant worker who becomes close to one of your crew, and dislikes their job, may ask to join. Accept: they're crew now.
+- [ ] (v0.98.1) With your partner at the helm of a fleet station (or keeping it), a tenant request there shows in your inbox too. Answer it: it says "Answered, on its way", and a few minutes later it's handled at the station for both of you.
 

@@ -7,7 +7,7 @@ const app = $('#app'), live = $('#live');
 const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', crewNames: 'names.json', morale: 'morale.json', freight: 'freight.json', leases: 'leases.json', tips: 'tips.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', economy: 'economy.json', challenges: 'challenges.json', fleet: 'fleet.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true, eventSlow: true }, toastT: 0, lastLogLen: 0 };
-window.UI_DEBUG = UI; UI.openVault = openVault; UI.openVisitor = p => openVisitor(p); UI.portrait = (...a) => portrait(...a); UI.openPerson = openPerson;
+window.UI_DEBUG = UI; UI.T = { fleetLive: () => fleetLive(), stationList: () => stationList(), stationEngine: id => stationEngine(id), needsYou: () => needsYou(), sta: () => STA, fst: () => FST }; UI.openVault = openVault; UI.openVisitor = p => openVisitor(p); UI.portrait = (...a) => portrait(...a); UI.openPerson = openPerson;
 try { UI.statusOpen = localStorage.getItem('manifest.statusOpen') !== '0'; } catch (_) {}
 document.addEventListener('toggle', e => { if (e.target && e.target.id === 'statusbox') { UI.statusOpen = e.target.open; try { localStorage.setItem('manifest.statusOpen', e.target.open ? '1' : '0'); } catch (_) {} } }, true);   // read-only peek for the test harness
 let D, S, HOME = null;   // HOME: our own ship's engine; SIM can be a station's while we hold its helm (v0.72)
@@ -1525,8 +1525,37 @@ function viewManifest(m) {
 /* ---------- Space: the star map and missions ---------- */
 /* v0.98: stations we keep or command: their tenant requests show on the station's card in Comms and in the inbox */
 function stationEngine(id) { if (atHelm() && STA.id === id && STA.X) return STA.X; const k = STA.keep && STA.keep[id]; return k && k.X ? k.X : null; }
+/* v0.98.1: fleet stations' requests and updates reach every captain. Whoever's game runs a station puts its open requests and latest
+   updates in its check-in note; everyone reads the newest copy. Answers go to the station as mail in the fleet Sheet, where they wait
+   until whichever game runs the station next picks them up (first answer wins). */
+function myStationNotes() {
+  const out = {}, add = (id, X) => { if (!X || !X.S || !X.leaseReqs) return; out[id] = { at: X.S.t, reqs: X.leaseReqs().slice(0, 8).map(r => ({ id: r.id, kind: r.kind, text: String(r.text).slice(0, 180), made: r.made })), news: (X.S.news || []).slice(-4).map(n => ({ id: n.id, t: n.t, text: String(n.text).slice(0, 160) })) }; };
+  for (const id in STA.keep || {}) if (!STA.keep[id].local) add(id, STA.keep[id].X);
+  if (atHelm() && STA.X && !(HOME.S.localSt || {})[STA.id]) add(STA.id, STA.X);
+  return out;
+}
+function fleetStNotes() {   // newest note per station from the other captains
+  const F = HOME.S.fh, out = {}; if (!F || !F.joined) return out;
+  for (const m of F.members || []) { if (m.id === F.id) continue; const st = (m.info || {}).st || {}; for (const id in st) { const n = st[id]; if (!n || typeof n !== 'object') continue; if (!out[id] || (+n.at || 0) > out[id].at) out[id] = { at: +n.at || 0, reqs: Array.isArray(n.reqs) ? n.reqs : [], news: Array.isArray(n.news) ? n.news : [] }; } }
+  return out;
+}
+function fleetStReqs(force) {   // requests at fleet stations my game isn't running: [{ st, name, r, sent }]
+  if (window.SIM !== HOME || (!force && UI.settings.fleetReqs === false)) return []; const F = HOME.S.fh, N = fleetStNotes(), out = []; F.sentReq = F.sentReq || {};
+  for (const x of stationList()) { if (x.local || stationEngine(x.id)) continue; const n = N[x.id]; if (!n) continue; for (const r of n.reqs) out.push({ st: x.id, name: x.name, r, sent: F.sentReq[x.id + ':' + r.id] }); }
+  for (const k in F.sentReq) if (Date.now() - F.sentReq[k] > 7 * 864e5) delete F.sentReq[k];
+  return out;
+}
+async function answerFleetReq(stId, reqId, yes) {
+  const F = HOME.S.fh; try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to: stId, kind: 'gift', mid: newMid(), note: 'an answer to a tenant request', payload: JSON.stringify({ v: 1, sreq: { id: +reqId, yes: !!yes }, key: bankKeyMe(), who: 'the ' + HOME.bareShip(HOME.S.shipName) }) });
+    if (!r.ok) return r.error || 'The hub said no.'; F.sentReq = F.sentReq || {}; F.sentReq[stId + ':' + reqId] = Date.now(); FST.next = 0; return ''; } catch (e) { return e.message || String(e); }
+}
+document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-fsr]'); if (!b) return; e.preventDefault(); if (b.getAttribute('aria-disabled')) return; b.setAttribute('aria-disabled', 'true');
+  const [st, id, yes] = b.dataset.fsr.split('|'), err = await answerFleetReq(st, id, yes === '1'); if (err) { b.removeAttribute('aria-disabled'); return toast(err); } AUDIO.play('click'); toast('Answer sent. It reaches the station at the next check-in of whoever runs it.'); renderAll(); });
 function saveKept(id) { try { const k = STA.keep && STA.keep[id]; if (k && k.X) storeStation(id, k.X, false); } catch (e) {} }
-function stationReqsHTML(id) { const X = stationEngine(id); if (!X || !X.leaseReqs) return ''; const rq = X.leaseReqs(); if (!rq.length) return '';
+function stationReqsHTML(id) { const X = stationEngine(id);
+  if (!X) { const rq = fleetStReqs(true).filter(q => q.st === id); if (!rq.length) return '';
+    return `<div data-fstreqs="${esc(id)}" style="border:1px solid #e0a03a;border-radius:8px;padding:6px 8px;margin-top:6px"><strong>Requests (${rq.length})</strong> <span class="muted" style="font-size:.82rem">Answers reach the station at the next check-in of whoever runs it.</span><ul class="plain">${rq.map(q => `<li style="display:block;margin:6px 0">${esc(q.r.text)} <span class="muted" style="font-size:.82rem">· day ${(q.r.made || 0) + 1}</span><div class="row" style="gap:6px;margin-top:3px">${q.sent ? '<span class="ok">✓ Answered, on its way to the station</span>' : `<button class="btn small primary" data-fsr="${esc(id)}|${q.r.id}|1">${q.r.kind === 'veto' ? 'Allow' : 'Accept'}</button><button class="btn small" data-fsr="${esc(id)}|${q.r.id}|0">${q.r.kind === 'veto' ? 'Veto' : 'Decline'}</button>`}</div></li>`).join('')}</ul></div>`; }
+  if (!X.leaseReqs) return ''; const rq = X.leaseReqs(); if (!rq.length) return '';
   return `<div data-streqs="${esc(id)}" style="border:1px solid #e0a03a;border-radius:8px;padding:6px 8px;margin-top:6px"><strong>Requests (${rq.length})</strong><ul class="plain">${rq.map(r => reqItemHTML(r, X)).join('')}</ul></div>`; }
 function keptStations() { if (window.SIM !== HOME) return []; return stationList().map(x => ({ x, X: stationEngine(x.id) })).filter(o => o.X); }
 function crewAttention() {
@@ -1544,6 +1573,8 @@ function needsYou() {   // the master list: every action item in the game, each 
 function updatesAll() {   // non-action happenings, ours and our stations'
   const out = (S.news || []).map(n => Object.assign({ src: S.station ? (S.station.name || 'Station') : 'Ship', X: SIM }, n));
   for (const { x, X } of keptStations()) for (const n of X.S.news || []) out.push(Object.assign({ src: x.name, X, st: x.id }, n));
+  if (window.SIM === HOME && UI.settings.fleetReqs !== false) { const F = HOME.S.fh || {}, N = fleetStNotes(); F.newsSt = F.newsSt || {};
+    for (const x of stationList()) { if (x.local || stationEngine(x.id) || !N[x.id]) continue; for (const n of N[x.id].news) { const k = x.id + ':' + n.id, s = F.newsSt[k] || 0; out.push({ src: x.name, fleet: k, id: n.id, t: n.t, text: n.text, read: s >= 1, gone: s >= 2 }); } } }
   return out.filter(n => !n.gone).sort((a, b) => b.t - a.t).slice(0, 80);
 }
 function updatesUnread() { return updatesAll().filter(n => !n.read).length; }
@@ -1552,14 +1583,14 @@ function openInbox(tab) {
   const draw = () => { const N = needsYou(), U = updatesAll(), seg = UI.inboxTab, unread = updatesUnread(), day = t => 'Day ' + (Math.floor(t / SIM.DAY) + 1);
     openSheet(`<h2>Inbox</h2><div class="pal" role="tablist" aria-label="Inbox" style="margin-bottom:8px"><button role="tab" aria-selected="${seg === 'needs'}" aria-pressed="${seg === 'needs'}" data-ibseg="needs">Needs you${N.length ? ' <span class="badge">' + N.length + '</span>' : ''}</button><button role="tab" aria-selected="${seg === 'updates'}" aria-pressed="${seg === 'updates'}" data-ibseg="updates">Updates${unread ? ' <span class="badge" aria-label="' + unread + ' new">' + unread + '</span>' : ''}</button></div>
       ${seg === 'needs' ? (N.length ? `<ul class="plain" id="ibneeds">${N.map((a, i) => `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0"><span>${a.text}</span><button class="btn small" data-ibgo="${i}">Go</button></li>`).join('')}</ul>` : '<p class="muted">Nothing needs you right now.</p>')
-        : (U.length ? `<ul class="plain" id="ibupdates">${U.map((n, i) => `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0"><span>${!n.read ? '<span aria-label="new">● </span>' : ''}${esc(n.text)} <span class="muted" style="font-size:.82rem">· ${esc(n.src)} · ${day(n.t)}</span></span><span class="row" style="gap:4px">${n.go && !n.st ? `<button class="btn small" data-ibugo="${i}">Go</button>` : ''}<button class="btn small" data-ibx="${i}" aria-label="Dismiss">✕</button></span></li>`).join('')}</ul>` : '<p class="muted">No updates yet.</p>')}
+        : (U.length ? `<ul class="plain" id="ibupdates">${U.map((n, i) => `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0"><span>${!n.read ? '<span aria-label="new">● </span>' : ''}${esc(n.text)} <span class="muted" style="font-size:.82rem">· ${esc(n.src)} · ${day(n.t)}</span></span><span class="row" style="gap:4px">${n.go && !n.st && !n.fleet ? `<button class="btn small" data-ibugo="${i}">Go</button>` : ''}<button class="btn small" data-ibx="${i}" aria-label="Dismiss">✕</button></span></li>`).join('')}</ul>` : '<p class="muted">No updates yet.</p>')}
       <p class="muted" style="font-size:.82rem;margin-top:8px">Needs you lists everything waiting on you anywhere: handle it here or where it lives, and it clears from both. Updates are things worth knowing that don’t need an answer.</p>`, sh => {
       sh.querySelectorAll('[data-ibseg]').forEach(b => b.onclick = () => { UI.inboxTab = b.dataset.ibseg; if (UI.inboxTab === 'updates') tip('panel:updates'); draw(); });
       sh.querySelectorAll('[data-ibgo]').forEach(b => b.onclick = () => { const a = N[+b.dataset.ibgo]; closeSheet(true); goTo(a.go); });
       sh.querySelectorAll('[data-ibugo]').forEach(b => b.onclick = () => { const n = U[+b.dataset.ibugo]; closeSheet(true); goTo(n.go); });
-      sh.querySelectorAll('[data-ibx]').forEach(b => b.onclick = () => { const n = U[+b.dataset.ibx]; const src = (n.X.S.news || []).find(q => q.id === n.id); if (src) src.gone = 1; if (n.st) saveKept(n.st); draw(); });
+      sh.querySelectorAll('[data-ibx]').forEach(b => b.onclick = () => { const n = U[+b.dataset.ibx]; if (n.fleet) { HOME.S.fh.newsSt[n.fleet] = 2; draw(); return; } const src = (n.X.S.news || []).find(q => q.id === n.id); if (src) src.gone = 1; if (n.st) saveKept(n.st); draw(); });
     });
-    if (seg === 'updates') for (const n of U) { const src = (n.X.S.news || []).find(q => q.id === n.id); if (src && !src.read) { src.read = 1; if (n.st) saveKept(n.st); } }
+    if (seg === 'updates') for (const n of U) { if (n.fleet) { HOME.S.fh.newsSt[n.fleet] = Math.max(1, HOME.S.fh.newsSt[n.fleet] || 0); continue; } const src = (n.X.S.news || []).find(q => q.id === n.id); if (src && !src.read) { src.read = 1; if (n.st) saveKept(n.st); } }
     renderTop(); };
   draw();
 }
@@ -1579,6 +1610,7 @@ function spaceAttention() {
   for (const rt of S.routes || []) if (rt.hold) out.push({ seg: 'missions', focus: `[data-rthold="${rt.id}"]`, text: '🚀 The ' + esc(cn(rt.craft)) + '’s supply route is waiting: ' + esc(rt.hold.what.join('; ')) });
   for (const rt of S.froutes || []) if (rt.hold) out.push({ seg: 'colonies', colony: rt.from, focus: `[data-rthold="${rt.id}"]`, text: '📦 The ' + esc(cn(rt.craft)) + '’s freight schedule is waiting: ' + esc(rt.hold.what.join('; ')) });
   if (window.SIM === HOME) for (const { x, X } of keptStations()) for (const r of X.leaseReqs ? X.leaseReqs() : []) out.push({ seg: 'comms', focus: `[data-streqs="${x.id}"]`, text: '🛰 ' + esc(x.name) + ': ' + esc(r.text) });
+  try { for (const q of fleetStReqs()) if (!q.sent) out.push({ seg: 'comms', focus: `[data-fstreqs="${q.st}"]`, text: '🛰 ' + esc(q.name) + ': ' + esc(q.r.text) }); } catch (e) {}
   return out;
 }
 function viewSpace(m) {
@@ -2506,6 +2538,7 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="swalk"${S.tips.walk.on ? ' checked' : ''} style="width:22px;height:22px"> CAM’s walkthrough for getting started (this save)</label>
    <div class="row" style="gap:6px;margin:2px 0 8px"><button class="btn small" id="stipreset">Show all tips again</button><button class="btn small" id="swalkreset">Restart the walkthrough</button></div>` : ''}
    <label class="field" style="max-width:320px"><span>Visitors aboard at once (ships, stations, colonies; 0 = none)</span><input type="number" id="svisit" min="0" max="80" step="5" value="${visitCap()}" inputmode="numeric"></label>
+   ${D.leases ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sfleetreq"${UI.settings.fleetReqs !== false ? ' checked' : ''} style="width:22px;height:22px"> Show requests and updates from fleet stations in my inbox</label>` : ''}
    <label class="row" style="min-height:40px"><input type="checkbox" id="swide"${st.wide ? ' checked' : ''} style="width:22px;height:22px"> New layout (beta): side columns on wide screens and the new build menu</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spm"${st.pauseMenus ? ' checked' : ''} style="width:22px;height:22px"> Pause while a panel is open</label>
    <label class="field"><span>Music volume</span><input type="range" id="svm" min="0" max="1" step="0.05" value="${AUDIO.settings().music}"></label>
@@ -2537,6 +2570,7 @@ function viewMenu(m) {
       $('#swalk').onchange = e => { S.tips.walk.on = e.target.checked; S.tips.walk.offered = true; renderMain(); };
       $('#stipreset').onclick = () => { S.tips.seen = {}; S.tips.on = true; toast('Every tip will show again, the first time you open each screen.'); renderMain(); };
       $('#swalkreset').onclick = () => { Object.assign(S.tips.walk, { on: true, step: 0, offered: true, done: false }); toast('CAM’s walkthrough starts again.'); renderMain(); }; } }
+  { const fr = $('#sfleetreq'); if (fr) fr.onchange = e => { st.fleetReqs = e.target.checked; applySettings(); toast(e.target.checked ? 'Requests from fleet stations will show in your inbox.' : 'Requests from fleet stations are hidden. Their station cards in Comms still list them.'); renderAll(); }; }
   $('#svisit').onchange = e => { st.visitCap = Math.max(0, Math.min(80, Math.round(+e.target.value || 0))); applySettings(); UI.guestDay = null; syncGuests(true); toast('Up to ' + st.visitCap + ' visitors at once.'); };
   $('#swide').onchange = e => { st.wide = e.target.checked; applySettings(); toast(e.target.checked ? (isWide() ? 'New layout on. The Ship page uses the side columns.' : 'New layout on. Side columns need a wider window; the new build menu works everywhere.') : 'Classic layout.'); };
   $('#sflat').onchange = e => { st.flat = e.target.checked; applySettings(); if (st.flat && UI.deck) { UI.deck.dispose(); UI.deck = null; } };
@@ -3249,6 +3283,7 @@ async function fleetSync() {
     for (const id in STA.keep || {}) tell(id, STA.keep[id].X); if (atHelm() && STA.X) tell(STA.id, STA.X); } catch (e) {}
   try { for (const id in STA.keep || {}) stationGuests(id, STA.keep[id].X); if (atHelm() && STA.X) stationGuests(STA.id, STA.X); } catch (e) { console.warn('station visitors:', e); }   // v0.93: the stations we run lend their guns
   const info = HOME.fleetInfo(); if (info.loc) info.loc.since = hereNow ? F.hereSince : null;
+  try { const st = myStationNotes(); if (Object.keys(st).length) { info.st = st; while (JSON.stringify(info).length > 15000 && Object.values(st).some(n => n.news.length || n.reqs.length > 3)) for (const n of Object.values(st)) { if (n.news.length) n.news.pop(); else if (n.reqs.length > 3) n.reqs.pop(); } if (JSON.stringify(info).length > 15000) delete info.st; } } catch (e) { console.warn('station notes:', e); }
   const eo = HOME.fleetEvOut(); if (eo && !(F.evOut || []).some(x => x.uid === eo.uid)) F.evOut = (F.evOut || []).concat([Object.assign(eo, { rt: Date.now() })]).slice(-5);
   info.ev = F.evOut || []; info.hz = HOME.fleetHzLog(); info.dock = HOME.fleetDockInfo();
   const body = { act: 'sync', ship: shipCard(), info, posts: posts.concat(auto).slice(0, 10), since: F.cursor, galeSince: F.galeAt, watch: Object.keys(F.out) };
@@ -3907,7 +3942,7 @@ async function stationKeepers(F) {   // after a check-in: keep a fleet station n
   const me = F.id, list = F.stations || [];
   for (const x of list) { const mine = STA.keep[x.id];
     if (x.helm && x.helm !== me && mine) { delete STA.keep[x.id]; continue; }   // someone took the helm: let go
-    if (!x.helm && (!x.keeper || x.keeper === me) && !mine && !(atHelm() && STA.id === x.id) && !Object.keys(STA.keep).some(k => !STA.keep[k].local)) {
+    if (!x.helm && (!x.keeper || x.keeper === me) && !mine && !(atHelm() && STA.id === x.id) && Object.keys(STA.keep).filter(k => !STA.keep[k].local).length < 3) {
       try { const r = await FLEET.call(fleetCfg(), { act: 'stkeep', ship: shipCard(), id: x.id, want: true }); if (!r.ok || !r.data) continue;
         const X = await newEngine(); X.load(JSON.parse(r.data)); catchUpStation(X, r.at); STA.keep[x.id] = { X, local: false, savedAt: Date.now() }; } catch (e) { console.warn('keep station:', e); } }
     else if (mine && !mine.local && x.keeper === me) { try { await FLEET.call(fleetCfg(), { act: 'stkeep', ship: shipCard(), id: x.id }); } catch (e) {} } }
@@ -3916,6 +3951,7 @@ async function stationKeepers(F) {   // after a check-in: keep a fleet station n
     try { const r = await FLEET.call(fleetCfg(), { act: 'claim', ship: shipCard(), mid: m.id, accept: true }); if (r.ok) { const mm = Object.assign({}, m, { payload: r.payload || m.payload }); if (m.kind === 'crew') { E.fleetAccept(mm, m.fromName); E.stationNote('welcomed new residents from the ' + HOME.bareShip(m.fromName), 'the station'); const sv = await storeStation(m.to, E, false); if (sv) STA.err = 'New residents arrived at ' + E.S.station.name + ' but it couldn’t save: ' + sv + ' Keep this game open.'; else { const k = STA.keep[m.to]; if (k) k.savedAt = Date.now(); } }
       else { const pl = JSON.parse(mm.payload);
         if (pl.stc) { const o = pl.stc; if (o.op === 'propose') E.stcPropose(o.kind, o.data, String(pl.key), pl.who, Date.now()); else if (o.op === 'vote') E.stcVote(String(o.id), String(pl.key), o.choice, Date.now()); }
+        else if (pl.sreq && E.answerReq) { const had = E.leaseReqs().some(q => q.id === +pl.sreq.id); E.answerReq(+pl.sreq.id, !!pl.sreq.yes); if (had) E.news(HOME.bareShip(m.fromName) + '’s captain answered a tenant request (' + (pl.sreq.yes ? 'yes' : 'no') + ').'); }
         else if (pl.hallPost) { const id = E.hallPost(String(pl.key), pl.who, pl.hallPost.give, pl.hallPost.want); if (!/^h\d+$/.test(id)) E.bankDeposit(String(pl.key), pl.who, pl.hallPost.give); }
         else if (pl.hallBuy) { const rr = E.hallBuy(String(pl.hallBuy), String(pl.key), pl.who), back = rr.error ? pl.gift : rr.give; try { await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to: String(pl.to || m.from), kind: 'gift', mid: newMid(), note: 'from the ' + E.S.station.name + ' trading hall', payload: JSON.stringify({ v: 1, ship: E.S.station.name, gift: back, fromBank: E.S.station.name }) }); } catch (e) {} }
         else if (pl.hallCancel) E.hallCancel(String(pl.hallCancel), String(pl.key));

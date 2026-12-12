@@ -962,7 +962,7 @@ def steps(pg, name):
     if not pg.evaluate("!!(SIM.S.hazard && SIM.S.hazard.kind === 'raiders')"): errors.append(f'{name}: admin could not trigger raiders')
     # v0.97: tenants and charters, Build it now, a hired team on the mission planner, a storefront, a visitor card
     pg.evaluate("SIM.S.hazard = null; SIM.lease().board = ['slurry_cola', 'pebble_guard', 'hopskip_shuttles']; SIM.lease().boardDay = Math.floor(SIM.S.t / SIM.DAY); SIM.econ().treasury = 9000; Object.assign(SIM.S.res, { metals: 2000, parts: 800 }); UI_DEBUG.crewSeg = 'economy'")
-    pg.click('[data-tab="crew"]'); pg.wait_for_timeout(400)
+    pg.click('[data-tab="crew"]'); pg.wait_for_timeout(300); pg.click('[data-csub="economy"]'); pg.wait_for_timeout(400)
     if pg.locator('#leases').count() < 1: errors.append(f'{name}: no Tenants and charters card')
     else:
         pg.evaluate("document.getElementById('lboard').open = true"); pg.wait_for_timeout(200)
@@ -974,7 +974,7 @@ def steps(pg, name):
         got = pg.evaluate('''(() => { for (const t of ['lease_shop', 'contractor_quarters']) { let ok = false; for (let y = 1; y < 30 && !ok; y++) for (let x = 1; x < 44 && !ok; x++) for (const d of [0, 1, 2]) { if (d >= SIM.S.decks.length) continue; if (SIM.build(t, x, y, { deck: d }) === '') { ok = true; break; } } if (!ok) return t; } SIM.adminFinishAll(); return ''; })()''')
         if got: errors.append(f'{name}: could not find room to build a {got}')
         else:
-            pg.evaluate("UI_DEBUG.crewSeg = 'economy'"); pg.click('[data-tab="crew"]'); pg.wait_for_timeout(400); pg.evaluate("document.getElementById('lboard').open = true")
+            pg.click('[data-tab="crew"]'); pg.wait_for_timeout(300); pg.click('[data-csub="economy"]'); pg.wait_for_timeout(400); pg.evaluate("document.getElementById('lboard').open = true")
             for co in ['slurry_cola', 'pebble_guard']:
                 if pg.locator(f'[data-lsign="{co}"]').count() < 1: errors.append(f'{name}: {co} not on the board'); continue
                 pg.locator(f'[data-lsign="{co}"]').first.click(); pg.wait_for_timeout(400)
@@ -1018,6 +1018,27 @@ def steps(pg, name):
                 if pg.evaluate("SIM.leaseReqs().length") != 0: errors.append(f'{name}: answering the request did not clear it')
             n = pg.evaluate("SIM.leaseReqs().filter(r => r.place === 'ship').length")
             if pg.locator('nav.tabs [data-tab="crew"] .badge').count() and n == 0 and pg.evaluate("!(SIM.S.cases || []).length && !(SIM.S.council && (SIM.S.council.proposal || SIM.S.council.ultimatum))"): errors.append(f'{name}: the Crew badge stayed after answering')
+            # v0.98.1: a fleet station someone else runs: its requests reach us through their check-in note, and we can answer
+            ok_fleet = pg.evaluate('''(() => { const F = SIM.S.fh; const T = UI_DEBUG.T; if (!F || !F.joined || !T.fleetLive()) return 'nofleet'; const m = (F.members || []).find(x => x.id !== F.id); if (!m) return 'nomember';
+              const STA = T.sta(); let x = T.stationList().find(q => !q.local && !T.stationEngine(q.id)); if (!x) { for (const k in STA.keep) if (!STA.keep[k].local) delete STA.keep[k]; x = T.stationList().find(q => !q.local && !T.stationEngine(q.id)); } if (!x) return 'nostation';
+              m.info = m.info || {}; m.info.st = {}; m.info.st[x.id] = { at: 9e9, reqs: [{ id: 7, kind: 'veto', text: 'Test Co wants to dig faster at the rock.', made: 3 }], news: [{ id: 1, t: 5, text: 'Test Rock council approved a lease.' }] }; window.__tst = x.id; T.fst().next = Date.now() + 1e9; return 'ok'; })()''')
+            if ok_fleet == 'ok':
+                pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300); pg.click('#ibbtn'); pg.wait_for_selector('#ibneeds', timeout=5000)
+                if 'Test Co wants' not in pg.inner_text('#ibneeds'): errors.append(f"{name}: a fleet station's request did not reach our inbox")
+                pg.click('[data-ibseg="updates"]'); pg.wait_for_timeout(200)
+                if 'Test Rock council' not in pg.inner_text('.sheet'): errors.append(f"{name}: a fleet station's update did not reach our Updates")
+                pg.click('[data-ibseg="needs"]'); pg.wait_for_timeout(200)
+                i = pg.evaluate("[...document.querySelectorAll('#ibneeds li')].findIndex(li => /Test Co/.test(li.textContent))")
+                pg.locator('[data-ibgo]').nth(max(0, i)).click(); pg.wait_for_timeout(800)
+                tst = pg.evaluate('window.__tst')
+                if pg.locator(f'[data-fstreqs="{tst}"] [data-fsr]').count() < 1: errors.append(f'{name}: no answer buttons on the fleet station card')
+                else:
+                    pg.screenshot(path=f'{SHOTS}/{name}_35_fleet_station_req.png')
+                    pg.locator(f'[data-fstreqs="{tst}"] [data-fsr]').first.click(); pg.wait_for_timeout(1200)
+                    if not pg.evaluate("!!(SIM.S.fh.sentReq && SIM.S.fh.sentReq[window.__tst + ':7'])"): errors.append(f'{name}: answering a fleet station request did not send')
+                    elif 'Test Co' in pg.evaluate("UI_DEBUG.T.needsYou().map(a => a.text).join(' ')"): errors.append(f'{name}: an answered fleet request still counts as waiting')
+                pg.evaluate("(() => { const m = (SIM.S.fh.members || []).find(x => x.id !== SIM.S.fh.id); if (m && m.info) delete m.info.st; UI_DEBUG.T.fst().next = 0; })()")
+            else: print(f'{name}: fleet station check skipped ({ok_fleet})', flush=True)
             if pg.locator('[data-lreneg]').count():
                 pg.locator('[data-lreneg]').first.click(); pg.wait_for_selector('#rngo', timeout=5000)
                 if '%' not in pg.inner_text('.sheet') and 'accept' not in pg.inner_text('.sheet'): errors.append(f'{name}: renegotiating shows no odds')
