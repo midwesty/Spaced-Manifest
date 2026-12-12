@@ -1072,6 +1072,24 @@ def steps(pg, name):
                 pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_38_whatsnew.png'); pg.click('#wnx'); pg.wait_for_timeout(200)
             rep = pg.evaluate('UI_DEBUG.bugReportText()')
             if 'Version: ' not in rep or 'Switches off' not in rep: errors.append(f'{name}: the bug report details are incomplete')
+            # v0.104: traffic on the star map (list + filter) and Nearby ships in Comms with hailing
+            pg.evaluate("(() => { if (SIM.S.map.trip) { SIM.S.map.here = SIM.S.map.trip.to; SIM.S.map.trip = null; } for (let d = 0; d < 40; d++) { if (SIM.trafficHere().some(f => f.kind !== 'raider')) break; SIM.S.t += SIM.DAY; } })()")
+            pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_timeout(300)
+            if pg.locator('#maptraffic').count() < 1: errors.append(f'{name}: no traffic list on the star map')
+            else:
+                pg.evaluate("document.getElementById('maptraffic').open = true"); pg.select_option('#mtsel', 'trader'); pg.wait_for_timeout(300)
+                if pg.evaluate("[...document.querySelectorAll('#maptraffic li')].some(li => /Raider/.test(li.textContent))"): errors.append(f'{name}: the traffic filter did not filter')
+                pg.select_option('#mtsel', 'all'); pg.wait_for_timeout(200)
+            pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
+            if pg.locator('#nearby').count() < 1: errors.append(f'{name}: no Nearby ships in Comms')
+            elif pg.locator('#nearby [data-hail]').count() < 1: errors.append(f'{name}: no ship to hail: ' + pg.inner_text('#nearby')[:200])
+            else:
+                pg.keyboard.press('1'); pg.wait_for_timeout(300)
+                if pg.locator('.sheet #hx').count() < 1: errors.append(f'{name}: number key did not hail')
+                else:
+                    pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_39_hail.png')
+                    if pg.locator('.sheet #hnews').count(): pg.click('.sheet #hnews'); pg.wait_for_timeout(200)
+                    pg.click('.sheet #hx'); pg.wait_for_timeout(200)
             # v0.99: resource sliders in Settings, marked in Ship status; Back to defaults
             pg.click('[data-tab="menu"]'); pg.wait_for_timeout(400)
             if pg.locator('#balance').count() < 1: errors.append(f'{name}: no Resources (testing) section in Menu')

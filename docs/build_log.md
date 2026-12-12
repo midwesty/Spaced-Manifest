@@ -1,5 +1,12 @@
 # Build log
 
+## v0.104.0 — the galaxy coming alive, part 1: traffic and hailing (Dec 12, 2026)
+- Other ships fly real routes between systems: traders, Poignance descendants, station shuttles, your tenants' shuttles, and raiders. Every captain in the fleet sees the same ships on the same game day, even in each other's galaxies. Busier near people worlds, stations and colonies.
+- Star map: ships in flight show in their own shape and colour, with a Traffic list (where each is going, how far along) and a filter to show one kind or none.
+- Space → Comms → Nearby ships: your craft, fleet ships, stations, civilians and traders, and raiders in this system. Hail any of them (number keys 1–9 work). Peoples you've met will trade (one deal per ship) and swap news, which charts the places they've been. Peoples you haven't met can't be understood yet; raiders don't answer. Comms now shows even without the Fleet Hub.
+- Fixed before release: on day 0 a ship you'd already traded with could be traded with again.
+- Switch: traffic (admin switches).
+
 ## v0.103.0 — What's new, bug reports, and the switch storm (Dec 12, 2026)
 - Menu → What's new: every version of the game, newest first, each with its date and a plain list of what changed (built from this build log by tools/changes.py; the validator checks it's up to date). Search it. After each update it opens once by itself, showing what changed since you last played (Menu → "Show what's new after each update" turns that off).
 - Menu → Copy details for a bug report: copies the version, device and screen, day and seed, which switches are off, the resource sliders, fleet status and the last 15 log lines, ready to paste.

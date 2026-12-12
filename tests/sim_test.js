@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
@@ -2609,6 +2609,26 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(!bad.length, 'and nothing got stuck, doubled up or went negative' + (bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''));
   for (const k of keys) A.S.cfg.switches[k] = true; A.resetBalance(); { let e = ''; try { A.advance(A.DAY * 3); } catch (x) { e = x.message; } ok(!e, 'everything switched back on carries on' + (e ? ': ' + e : '')); }
   { const sv = A.serialize(); let e = ''; try { const B = freshSim(); B.load(JSON.parse(sv)); B.advance(A.DAY); } catch (x) { e = x.message; } ok(!e, 'and the stormy save loads and runs' + (e ? ': ' + e : '')); }
+}
+// ---- 105. v0.104: galaxy traffic — the same for everyone, hailing, trading, swapping news ----
+{
+  const A = freshSim(); A.newGame(1501); A.createCaptain({ name: { first: 'T', last: 'Raf' } }); const B = freshSim(); B.newGame(1501); B.createCaptain({ name: { first: 'Q', last: 'Raf' } });
+  B.advance(A.DAY * 2);   // a different save, played differently
+  const same = [0.5, 3.2, 9.7].every(d => { const t = Math.round(d * A.DAY), a = A.trafficNow(t).map(f => f.id + f.from + f.to).join(), b = B.trafficNow(t).map(f => f.id + f.from + f.to).join(); return a === b && a.length > 0; });
+  ok(same, 'two captains in the same galaxy see exactly the same traffic on the same day');
+  const kinds = new Set(); for (let d = 0; d < 30; d++) for (const f of A.trafficNow(d * A.DAY + 600)) kinds.add(f.kind); ok(['trader', 'raider'].every(k => kinds.has(k)), 'traders, raiders and more fly (' + [...kinds].join(', ') + ')');
+  const pids = new Set(); for (let d = 0; d < 30; d++) for (const f of A.trafficNow(d * A.DAY + 600)) pids.add(f.pid); ok([...pids].every(p => A.D.ppl[p] || p === 'poignant'), 'every ship belongs to an alien people or the Poignance descendants (' + [...pids].join(', ') + ')');
+  let here = []; for (let d = 0; d < 40 && !here.some(f => f.kind !== 'raider'); d++) { A.S.t = d * A.DAY + 12 * 60; here = A.trafficHere(); }
+  const f = here.find(x => x.kind !== 'raider' && x.kind !== 'tenant' && x.pid !== 'poignant') || here.find(x => x.kind !== 'raider'); ok(f, 'ships come through our system to hail');
+  if (f) {
+    const h0 = A.hailShip(f.id); ok(h0.text && h0.text.length > 10, 'a hail says who they are: ' + h0.text.slice(0, 90));
+    if (f.pid !== 'poignant') { A.S.peoples[f.pid].contact = 0; ok(/language/.test(A.hailShip(f.id).text) && /contact/.test(A.tradeWith(f.id, 'buy', 'food')), 'peoples we haven’t met can’t be understood or traded with'); A.S.peoples[f.pid].contact = 2; }
+    const o = A.tradeOffer(f.id); if (o && (o.buy.length || o.sell.length)) { A.econ().treasury = 99999; for (const k of ['food', 'water', 'organics', 'medicine', 'metals', 'parts', 'research', 'fuel']) A.S.res[k] = Math.max(A.S.res[k] || 0, 500);
+      const side = o.buy.length ? 'buy' : 'sell', res = (o.buy[0] || o.sell[0]).res, r0 = A.S.res[res]; ok(A.tradeWith(f.id, side, res) === '' && A.S.res[res] !== r0, 'trading with a passing ship works (' + side + ' ' + res + ')'); ok(A.tradeWith(f.id, side, res) !== '', 'one deal per ship'); }
+    else ok(true, 'this ship had nothing to trade');
+    for (const sy of A.S.map.systems) if (sy.id !== A.S.map.here) sy.known = 0; const nw = A.swapNews(f.id); ok(!nw.error, 'swapping news works: ' + (nw.text || nw.error));
+  }
+  A.S.cfg.switches.traffic = false; ok(A.trafficNow().length === 0 && A.trafficHere().length === 0, 'switched off: no traffic');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

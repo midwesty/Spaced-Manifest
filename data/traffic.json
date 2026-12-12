@@ -1,0 +1,127 @@
+{
+ "_about": "v0.104 Galaxy traffic. Every flight is worked out from the galaxy and the game day, so every captain in the fleet sees the same ships on the same day. Ships belong to the alien peoples in peoples.json (any people added later gets ships automatically) or to the descendants of the Poignance. Names and numbers are Claude's first guesses for Mat to tune.",
+ "_placeholder": true,
+ "rules": {
+  "periodDays": 3,
+  "baseShips": 3,
+  "perStation": 2,
+  "perPeopleWorld": 2,
+  "perColony": 1,
+  "maxPerSystem": 8,
+  "speed": 14,
+  "reach": 45,
+  "inSystem": 0.25,
+  "tradeAmount": 20,
+  "attitudeTrade": 1,
+  "newsAttitude": 1,
+  "dwellDays": 0.6
+ },
+ "kinds": {
+  "trader": {
+   "label": "Trader",
+   "icon": "◆",
+   "color": "#e0b04a",
+   "w": 50,
+   "hail": true,
+   "trade": true,
+   "news": true
+  },
+  "poignant": {
+   "label": "Poignance descendants",
+   "icon": "●",
+   "color": "#c9a2ff",
+   "w": 15,
+   "people": "poignant",
+   "hail": true,
+   "trade": true,
+   "news": true
+  },
+  "shuttle": {
+   "label": "Station shuttle",
+   "icon": "■",
+   "color": "#7fe0c4",
+   "w": 20,
+   "needsPort": true,
+   "hail": true,
+   "trade": false,
+   "news": true
+  },
+  "raider": {
+   "label": "Raider",
+   "icon": "✖",
+   "color": "#ff6a5a",
+   "w": 15,
+   "hail": true,
+   "trade": false,
+   "news": false
+  },
+  "tenant": {
+   "label": "Tenant shuttle",
+   "icon": "▲",
+   "color": "#ffd23a",
+   "w": 0,
+   "hail": true,
+   "trade": false,
+   "news": true
+  }
+ },
+ "values": {
+  "food": 2,
+  "water": 1,
+  "organics": 3,
+  "medicine": 8,
+  "metals": 2,
+  "parts": 5,
+  "research": 6,
+  "fuel": 3,
+  "air": 1
+ },
+ "names": {
+  "first": [
+   "Patient",
+   "Quiet",
+   "Ninth",
+   "Long",
+   "Bright",
+   "Salt",
+   "Low",
+   "Wandering",
+   "Second",
+   "Amber",
+   "Hollow",
+   "Distant",
+   "Slow",
+   "Glass",
+   "Cold",
+   "Willing"
+  ],
+  "second": [
+   "Root",
+   "Tide",
+   "Ledger",
+   "Ember",
+   "Answer",
+   "Lantern",
+   "Harvest",
+   "Promise",
+   "Spindle",
+   "Current",
+   "Season",
+   "Bargain",
+   "Veil",
+   "Anvil",
+   "Chorus",
+   "Errand"
+  ],
+  "raider": [
+   "Knife",
+   "Grudge",
+   "Wake",
+   "Teeth",
+   "Debt",
+   "Hook",
+   "Scald",
+   "Ruin"
+  ]
+ }
+}

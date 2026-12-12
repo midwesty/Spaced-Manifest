@@ -236,3 +236,10 @@ Admin sheets, save export/import, a test harness and a validator from day one. S
 - Opening hours (decided Dec 12, 2026): venues, crew businesses and tenant shops keep hours; some places are open all hours. A business with nobody at the counter sells half as much; owners work it off-shift and hire help or temp help. One staggered day off a week, which for now doesn't change production (to revisit after balancing). Switch: hours.
 - Intermingling part 2 (decided Dec 12, 2026): cross-ship married couples live apart until a captain approves a transfer; each station picks its own bar night; only interests rub off between ships (for now); incidents are mostly arguments and bruises, rarely injuries, theft or damage, with a switch.
 
+
+## The galaxy coming alive (decided Dec 12, 2026)
+- Traffic is worked out from the galaxy's seed and the game day, so every captain sees the same ships on the same day, including in friends' galaxies. A few ships per system, more near people worlds, stations and colonies.
+- Everyone who isn't from a player's ship is an alien people or a Poignance descendant, taken from peoples.json, so new peoples fly automatically.
+- Kinds: trader, Poignance ship, station shuttle, tenant shuttle, raider; each has its own shape and colour (data/traffic.json).
+- Comms → Nearby ships lists your craft, fleet ships, stations, civilians and traders, raiders. Hail any; peoples you've met trade (one deal per ship) and swap news (charts where they've been). Raiders don't answer.
+- Next: villages (G2), then NPC crews, raids and rescues with survivors lasting 5 days (G3). Pirate play is a later "choose your path".

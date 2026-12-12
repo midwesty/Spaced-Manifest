@@ -520,3 +520,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Menu → Copy details for a bug report, then paste somewhere: version, day, switches and recent log lines are there.
 - [ ] Menu → Restore an older autosave: each backup says which version made it (new saves only).
 
+
+## v0.104 traffic and hailing
+- [ ] Star map: coloured shapes move between systems; open Traffic, pick "Trader": only traders listed and drawn; pick None: none.
+- [ ] Space → Comms (with or without the Fleet Hub): Nearby ships lists ships in this system, grouped. If none, wait a few hours.
+- [ ] Hail a trader of a people you've met: trade once (second try says already traded), swap news (a system gets charted).
+- [ ] Hail a ship of a people you haven't met: they can't be understood. Raiders don't answer.
+- [ ] Press 1 on Comms: hails the first ship.
+- [ ] With a friend: on the same day you both see the same ships in the home system.
+- [ ] Admin switches: traffic off: no ships on the map or in Comms.

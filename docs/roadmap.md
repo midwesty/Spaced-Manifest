@@ -67,14 +67,18 @@ Updated: Dec 12, 2026 (after v0.103.0).
 - [ ] Remove the admin teleport on the star map.
 - [ ] Remove the one-time name swap (`nameSwapOnce`) once Mat and his partner are past it.
 
+## Building now: the galaxy coming alive
+- [x] G1 traffic and hailing (v0.104): traders, Poignance ships, station and tenant shuttles, raiders on real routes; same for everyone in the fleet; map list with filter; Nearby ships in Comms; hail, trade, swap news. Switch: traffic.
+- [ ] G2 villages, outposts and trading posts per people (discover by being nearby, scanning, missions; shared at check-in), trade runs, colonies as neighbours.
+- [ ] G3 NPC crews as real named people who mingle when docked or invited aboard; raids, distress calls and 5-day rescues. Switch: npc crews.
+
 ## Needs scoping
 - [ ] Choose your path: play as a pirate or criminal if you want — attack, board and capture NPC ships, piracy and smuggling, bounties on you, a reputation that opens some doors and closes others (builds on prize ships, capture missions and Run Gunners).
 - [ ] Walkable villages (reuse the colony map) once villages exist.
 - [ ] Company ships flying routes for real (shuttle lines to nearby colonies and stations, on the map, raidable), together with NPC traffic below.
 - [ ] Crew can ask to be relieved of duty, or be released, to join another ship, a colony or a job elsewhere, once the universe has more places to go.
 - [ ] Sickness system (scope carefully first: how illness spreads, visitors and tenants as carriers, med bay, quarantine, switch).
-- [ ] Other characters flying for real: native traders, station traffic and other ships on real routes, which can be raided (rescue / investigate chances) and seen on the map. Pairs with the next item.
-- [ ] Discoverable alien villages, outposts and trading posts to find while exploring (where traders fly between).
+- [ ] Raids on traffic: distress calls (in the system or 1 jump away) you can answer with odds; wrecks become rescue jobs, survivors last 5 days (G3, next after villages).
 - [ ] Meet-ups mid-flight: send an escort to join a flight at a chosen system, or hand off cargo or people between our craft on the way (after real trajectories). For now an escort leaves together with the craft it guards.
 - [ ] Group defense part 2: helpers take a share of the damage, or a shared turn-based fight (with the turn-based combat idea); ships in orbit (not docked) helping.
 
