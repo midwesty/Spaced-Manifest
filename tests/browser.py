@@ -94,10 +94,26 @@ def steps(pg, name):
     pg.click('[data-tab="manifest"]'); pg.click('.card.pick [data-wake]'); pg.wait_for_timeout(200)
     pg.screenshot(path=f'{SHOTS}/{name}_4_manifest.png')
     # build a med bay in the first free space
-    pg.click('[data-tab="ship"]'); pg.click('[data-bm="build"]'); pg.click('[data-bt="medbay"]'); pg.click('[data-bv="ward"]')
+    pg.click('[data-tab="ship"]'); pg.click('[data-bm="build"]'); pg.click('[data-bt="medbay"]'); pg.click('#bvpb'); pg.wait_for_timeout(150)
+    if pg.locator('#bvpl [data-shp]').count() < 2: errors.append(f'{name}: the room shape picker shows no shapes')
+    pg.click('#bvpl [data-shp="ward"]'); pg.wait_for_timeout(150)
     pg.select_option('#bpx', index=18); pg.select_option('#bpy', index=11); pg.click('#bplace'); pg.wait_for_timeout(200)
     if not pg.evaluate("SIM.S.rooms.some(r => r.type === 'medbay')"): errors.append(f'{name}: building the med bay failed: ' + pg.inner_text('#bpanel')[-120:])
-    pg.click('[data-bm="corridor"]'); pg.click('[data-bm="hull"]'); pg.click('[data-bm="repair"]'); pg.click('[data-rep]'); pg.click('[data-bm="look"]')
+    pg.click('[data-bm="corridor"]'); pg.click('[data-bm="hull"]'); pg.wait_for_timeout(150)
+    # v0.113: hull pieces in a picker with pictures; add and remove hull block by block
+    if pg.locator('#bppb').count() < 1: errors.append(f'{name}: no hull piece picker')
+    else:
+        pg.click('#bppb'); pg.wait_for_timeout(150)
+        if pg.locator('#bppl [data-shp]').count() < 14: errors.append(f'{name}: the hull piece list is short: ' + str(pg.locator('#bppl [data-shp]').count()))
+        pg.locator('#bpanel').screenshot(path=f'{SHOTS}/{name}_3c_hullpicker.png'); pg.click('#bppl [data-shp="round"]'); pg.wait_for_timeout(150)
+    pg.click('[data-htool="add"]'); pg.wait_for_timeout(150)
+    cell = pg.evaluate("(() => { const dk = SIM.S.decks[0], W = dk.w; for (let y = 1; y < dk.h - 1; y++) for (let x = 1; x < W - 1; x++) if (!dk.hull[y * W + x] && [[1,0],[-1,0],[0,1],[0,-1]].some(([a,b]) => dk.hull[(y+b)*W+x+a] === 1)) return [x, y]; return null; })()")
+    if cell:
+        m0 = pg.evaluate('SIM.S.res.metals'); pg.select_option('#hcx', index=cell[0]); pg.select_option('#hcy', index=cell[1]); pg.click('#hcgo'); pg.wait_for_timeout(200)
+        if pg.evaluate(f"SIM.S.decks[0].hull[{cell[1]} * SIM.S.decks[0].w + {cell[0]}]") != 1: errors.append(f'{name}: adding a hull block did not work')
+        pg.click('[data-htool="remove"]'); pg.wait_for_timeout(150); pg.select_option('#hcx', index=cell[0]); pg.select_option('#hcy', index=cell[1]); pg.click('#hcgo'); pg.wait_for_timeout(200)
+        if pg.evaluate(f"SIM.S.decks[0].hull[{cell[1]} * SIM.S.decks[0].w + {cell[0]}]") or abs(pg.evaluate('SIM.S.res.metals') - m0) > 0.01: errors.append(f'{name}: removing the block did not give the metal back')
+    pg.click('[data-htool="piece"]'); pg.click('[data-bm="repair"]'); pg.click('[data-rep]'); pg.click('[data-bm="look"]')
     pg.wait_for_timeout(600); pg.screenshot(path=f'{SHOTS}/{name}_3d_built.png', full_page=True)
     # a lift shaft down to the lower deck
     pg.evaluate("SIM.S.res.metals += 500")
@@ -894,8 +910,8 @@ def steps(pg, name):
         else: errors.append(f'{name}: no Comms at the station helm')
         pg.click('[data-tab="ship"]'); pg.wait_for_timeout(400)
         # v0.111: our own ship's needs show at the station helm; something urgent pauses the game with a way back
-        pg.evaluate("(() => { const H = UI_DEBUG.T.home(); H.S.distress = (H.S.distress || []).concat([{ id: 'rdHELM', sys: H.S.map.here, fid: 'x', ship: 'x', name: 'the Helm Test', pid: 'poignant', crew: 3, str: 5, at: H.S.t, until: H.S.t + 600 }]); })()")
-        pg.click('[data-speed="1"]') if pg.locator('[data-speed="1"]').count() else None; pg.wait_for_timeout(2600)
+        pg.evaluate('(() => { UI_DEBUG.paused = false; })()'); pg.wait_for_timeout(400)
+        pg.evaluate("(() => { const H = UI_DEBUG.T.home(); H.S.distress = (H.S.distress || []).concat([{ id: 'rdHELM', sys: H.S.map.here, fid: 'x', ship: 'x', name: 'the Helm Test', pid: 'poignant', crew: 3, str: 5, at: H.S.t, until: H.S.t + 600 }]); })()"); pg.wait_for_timeout(2600)
         if pg.locator('#helmgo').count() < 1: errors.append(f'{name}: an urgent call to our own ship did not reach the station helm')
         else:
             if not pg.evaluate('UI_DEBUG.paused'): errors.append(f'{name}: an urgent call to our own ship did not pause the game at the helm')

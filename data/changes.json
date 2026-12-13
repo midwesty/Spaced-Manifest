@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.113.0",
+   "date": "Dec 13, 2026",
+   "title": "hull building",
+   "items": [
+    "Nine new hull pieces: single block, small square, long spine, small L, T section, cross, step, rounded end, and a big round section.",
+    "Add or remove hull block by block: Hull → Add block by block / Remove block by block, then tap or drag along the hull (or pick a column and row and press the button). A block costs 2.5 metals and gives all of it back when you remove it. Only bare blocks come off (no room, corridor, window or hull part on them), and a deck can't be split in two.",
+    "Picking shapes: hull pieces and room shapes now use the same dropdown, which shows the shape of every option, with a bigger preview of the one you've picked. No more scrolling sideways.",
+    "All of it works on stations too."
+   ]
+  },
+  {
    "v": "v0.112.0",
    "date": "Dec 13, 2026",
    "title": "traffic at stations, two fixes",

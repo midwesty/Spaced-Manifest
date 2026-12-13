@@ -414,6 +414,7 @@ function ghostInfo() {
   if (b.mode === 'move') { const r = S.rooms.find(q => q.uid === b.moveUid); if (!r) { b.mode = 'look'; return null; }
     return { cells: SIM.cellsOf(r.type, r.variant, b.rot).map(([x, y]) => [b.gx + x, b.gy + y]), why: SIM.canMove(r.uid, b.gx, b.gy, b.rot) }; }
   if (b.mode === 'window') return { cells: [[b.gx, b.gy]], why: SIM.canWindow(b.gx, b.gy, b.side || 'n', b.deck) };
+  if (b.mode === 'hull' && ['add', 'remove'].includes(b.hullTool)) return null;   // v0.113: painting blocks, no outline
   if (b.mode === 'hull') { const p = D.ship.hullPieces.find(h => h.id === b.piece); return { cells: SIM.maskCells(p.mask, b.rot).map(([x, y]) => [b.gx + x, b.gy + y]), why: SIM.canAddHull(b.piece, b.gx, b.gy, b.rot, b.deck) }; }
   return null;
 }
@@ -502,6 +503,21 @@ function viaText(r) {
   const o = S.rooms.find(x => x.uid === c.via); return 'door through the ' + (o ? D.room[o.type].label.toLowerCase() : 'next room');
 }
 function maskHTML(mask, round) { const w = Math.max(...mask.map(r => r.length)); return `<span class="mask${round ? ' round' : ''}" aria-hidden="true" style="grid-template-columns:repeat(${w},8px)">${mask.map(r => [...r.padEnd(w, '.')].map(ch => `<i class="${ch === '#' ? 'on' : ''}"></i>`).join('')).join('')}</span>`; }
+/* v0.113: a shape picker: a dropdown whose button and every option show the shape, with a larger preview under it (hull pieces, room shapes) */
+function bigMask(mask, round) { const w = Math.max(...mask.map(r => r.length)), c = Math.max(8, Math.min(18, Math.floor(150 / Math.max(w, mask.length)))); return `<span class="mask${round ? ' round' : ''}" aria-hidden="true" style="grid-template-columns:repeat(${w},${c}px);grid-auto-rows:${c}px">${mask.map(r => [...r.padEnd(w, '.')].map(ch => `<i class="${ch === '#' ? 'on' : ''}" style="width:${c}px;height:${c}px"></i>`).join('')).join('')}</span>`; }
+function shapePicker(id, label, opts, val) { const cur = opts.find(o => o.id === val) || opts[0];
+  return `<div class="field" id="${id}" style="position:relative;margin:4px 0"><span>${esc(label)}</span><button type="button" class="btn" id="${id}b" aria-haspopup="listbox" aria-expanded="false" style="display:flex;gap:8px;align-items:center;width:100%;justify-content:space-between"><span style="display:flex;gap:8px;align-items:center">${maskHTML(cur.mask, cur.round)} <span>${esc(cur.label)}${cur.sub ? ' <span class="muted" style="font-size:.8rem">· ' + esc(cur.sub) + '</span>' : ''}</span></span><span aria-hidden="true">▾</span></button>
+    <ul class="plain" role="listbox" id="${id}l" aria-label="${esc(label)}" hidden style="position:absolute;z-index:30;left:0;right:0;max-height:45vh;overflow:auto;background:#14181c;border:1px solid #3a4a63;border-radius:10px;margin:2px 0;padding:4px">${opts.map(o => `<li role="option" tabindex="-1" id="${id}o_${esc(o.id)}" aria-selected="${o.id === cur.id}" data-shp="${esc(o.id)}" style="display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;cursor:pointer${o.id === cur.id ? ';background:#22303a' : ''}">${maskHTML(o.mask, o.round)} <span>${esc(o.label)}${o.sub ? '<br><span class="muted" style="font-size:.8rem">' + esc(o.sub) + '</span>' : ''}</span></li>`).join('')}</ul>
+    <div style="margin:6px 0 2px" aria-hidden="true">${bigMask(cur.mask, cur.round)}</div></div>`; }
+function wireShapePicker(root, id, onPick) {
+  const btn = root.querySelector('#' + id + 'b'), list = root.querySelector('#' + id + 'l'); if (!btn || !list) return; const opts = [...list.querySelectorAll('[data-shp]')];
+  const close = () => { list.hidden = true; btn.setAttribute('aria-expanded', 'false'); }, open = () => { list.hidden = false; btn.setAttribute('aria-expanded', 'true'); const sel = opts.find(o => o.getAttribute('aria-selected') === 'true') || opts[0]; if (sel) { sel.focus(); sel.scrollIntoView({ block: 'nearest' }); } };
+  btn.onclick = () => (list.hidden ? open() : close());
+  btn.onkeydown = e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); } };
+  opts.forEach((o, i) => { o.onclick = () => { close(); onPick(o.dataset.shp); }; o.onkeydown = e => { if (e.key === 'ArrowDown') { e.preventDefault(); (opts[i + 1] || o).focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); (opts[i - 1] || o).focus(); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); close(); onPick(o.dataset.shp); } else if (e.key === 'Escape') { e.preventDefault(); close(); btn.focus(); } }; });
+}
+const roomShapes = mod => mod.variants.filter(v => !v.hidden && (!v.stationOnly || S.station)).map(v => ({ id: v.id, label: v.label, mask: v.mask, round: v.round, sub: (v.mask.join('').split('#').length - 1) + ' squares' }));
+const hullShapes = () => D.ship.hullPieces.map(p => ({ id: p.id, label: p.label, mask: p.mask, sub: p.cost.metals + ' metals' }));
 function flatDeck() {
   const d = B().deck, dk = S.decks[d], c = 18, g = ghostInfo();
   const DC = { command: '#c98a2e', helm: '#d9a85a', flight: '#b5562b', engineering: '#8a7550', life_support: '#4f8a84', agriculture: '#6e8a4a', husbandry: '#8a6e4a', medical: '#a8504a', science: '#6a5a8a', fabrication: '#7a7a6a', logistics: '#5a6a7a', galley: '#a8783a', security: '#5a4a4a', education: '#4a6a8a', comms: '#3a7a8a', eva: '#6a6a6a', culture: '#8a5a7a' };
@@ -572,7 +588,8 @@ function buildPanelNew(g) {
    <p style="font-size:.9rem;margin:8px 0 4px">${cost} · ${pw > 0 ? '+' : pw < 0 ? '−' : ''}${Math.abs(pw)} power</p>
    ${pw < 0 && spare + pw < 0 ? `<p class="warn" style="font-size:.85rem;margin:0 0 4px">◆ Power will run short by ${Math.round(-(spare + pw))}. Rooms work at 60% until there's more.</p>` : ''}
    ${roomAboutHTML(b.type, false)}
-   <div class="row" style="gap:6px"><label class="field fsel" style="flex:1;min-width:140px"><span>Shape</span><select id="bvsel">${mod.variants.filter(v => !v.hidden && (!v.stationOnly || S.station)).map(v => `<option value="${v.id}"${v.id === b.variant ? ' selected' : ''}>${esc(v.label)}</option>`).join('')}</select></label>
+   ${shapePicker('bvp', 'Shape', roomShapes(mod), b.variant)}
+   <div class="row" style="gap:6px">
     <label class="field fsel" style="flex:1;min-width:140px"><span>Finish</span><select id="bfsel">${D.ship.finishes.map(f => `<option value="${f.id}"${f.id === b.finish ? ' selected' : ''}>${esc(f.label)}</option>`).join('')}</select></label></div>
    <details id="bprec"${UI.precOpen ? ' open' : ''}><summary style="cursor:pointer">Precise placement (column and row)</summary>${posControls(g)}</details>
    <p class="${g && g.why ? 'warn' : 'ok'}" style="font-size:.88rem;margin:4px 0 0" aria-live="polite">${cellName(b.gx, b.gy)}: ${esc(g && g.why ? g.why : 'fits here')}</p>`;
@@ -580,12 +597,12 @@ function buildPanelNew(g) {
 function wireBuildNew() {
   const P = $('#bpanel'); if (!P) return; const b = B();
   const c = P.querySelector('#bcat'); if (c) c.onclick = openCatalog;
-  const v = P.querySelector('#bvsel'); if (v) v.onchange = () => { b.variant = v.value; refreshPanel(); focusSel('#bvsel'); };
+  wireShapePicker(P, 'bvp', id => { b.variant = id; refreshPanel(); focusSel('#bvpb'); });
   const f = P.querySelector('#bfsel'); if (f) f.onchange = () => { b.finish = f.value; refreshPanel(); focusSel('#bfsel'); };
   const d = P.querySelector('#bprec'); if (d) d.ontoggle = () => { UI.precOpen = d.open; };
 }
 function floatHTML() {
-  const b = B(); if (!newLayout() || UI.fp || !['build', 'hull', 'move', 'window'].includes(b.mode)) return '';
+  const b = B(); if (!newLayout() || UI.fp || !['build', 'hull', 'move', 'window'].includes(b.mode) || (b.mode === 'hull' && ['add', 'remove'].includes(b.hullTool))) return '';
   return `<div class="bfloat" role="group" aria-label="Placement tools"><button data-fn="-1,0" aria-label="Move left">◀</button><button data-fn="0,-1" aria-label="Move up">▲</button><button data-fn="0,1" aria-label="Move down">▼</button><button data-fn="1,0" aria-label="Move right">▶</button><span class="sep"></span>
     ${b.mode === 'build' ? '<button id="fcat">Room… (B)</button>' : ''}${b.mode === 'window' ? '' : '<button id="frot">⟲ Rotate</button>'}<button id="fcancel">Cancel</button><button class="go" id="fplace">${b.mode === 'hull' ? 'Add hull' : b.mode === 'move' ? 'Move here' : b.mode === 'window' ? 'Add window' : 'Build here'}</button><span id="fstat" class="muted" style="font-size:.8rem;padding:0 4px" aria-live="polite"></span></div>`;
 }
@@ -603,7 +620,7 @@ document.addEventListener('keydown', e => {   // v0.94: building shortcuts, only
   if (!newLayout() || UI.tab !== 'ship' || UI.fp || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target, tag = t && t.tagName;
   if (UI.sheet && e.key !== 'Escape') { if (!(document.querySelector('.sheet #catalog') && /^[1-5]$/.test(e.key) && tag !== 'INPUT')) return; }
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') { if (e.key === 'Escape' && t.id === 'catq') { UI.catOpen = false; if (UI.sheet) closeSheet(); else renderMain(); } return; }
-  const b = B(), placing = ['build', 'hull', 'move', 'window'].includes(b.mode), k = e.key;
+  const b = B(), placing = ['build', 'hull', 'move', 'window'].includes(b.mode) && !(b.mode === 'hull' && ['add', 'remove'].includes(b.hullTool)), k = e.key;
   if (k === 'b' || k === 'B') { e.preventDefault(); openCatalog(); return; }
   if (/^[1-5]$/.test(k) && (UI.catOpen || document.querySelector('.sheet #catalog'))) { const id = (UI.settings.recentRooms || [])[+k - 1]; if (id) { e.preventDefault(); pickRoom(id); } return; }
   if (!placing) return;
@@ -666,7 +683,7 @@ function viewShip(m) {
     if (UI.deck && UI.deck.lost) { UI.deck.dispose(); UI.deck = null; }
     if (window.SIM === HOME && HOME.S.fh && HOME.S.fh.dock) loadGuestSrc();
     if (atHelm()) loadDockSnaps();
-    if (!UI.deck) UI.deck = DECKVIEW.create(host, { paused: () => UI.paused, overlay: () => B().overlay, onTap: deckTap, isPainting: () => B().mode === 'corridor', onPaint: (x, y) => { if (!UI.painting) { UI.painting = true; SIM.snapshot(B().erase ? 'erase corridor' : 'lay corridor'); } SIM.setCorridor(x, y, !B().erase, B().deck); UI.deck.update(S, D, SIM, null, B().deck); }, onPaintEnd: () => { UI.painting = false; renderAll(true); refreshPanel(); }, follow: () => UI.follow, onFollowDeck: d => { B().deck = d; renderMain(); }, onPerson: id => { if (!guestTap(id)) openPerson(id); }, guests: () => atHelm() ? helmGuestsOnDeck() : homeGuests(), hide: () => homeHide(), docked: () => (atHelm() ? helmDocked() : []).concat(npcDockedList()), onDocked: dd => { if (dd.id === 'home') toast('That’s your own ship, docked here.'); else openShipCard(dd.id); } });
+    if (!UI.deck) UI.deck = DECKVIEW.create(host, { paused: () => UI.paused, overlay: () => B().overlay, onTap: deckTap, isPainting: () => B().mode === 'corridor' || (B().mode === 'hull' && ['add', 'remove'].includes(B().hullTool)), onPaint: (x, y) => { const hb = B().mode === 'hull'; if (!UI.painting) { UI.painting = true; SIM.snapshot(hb ? (B().hullTool === 'add' ? 'add hull blocks' : 'remove hull blocks') : B().erase ? 'erase corridor' : 'lay corridor'); } if (hb) { const e = SIM.setHullCell(x, y, B().deck, B().hullTool === 'add'); if (e && e !== 'Already hull.' && e !== 'Not hull.' && UI.hullMsg !== e) { UI.hullMsg = e; toast(e); } } else SIM.setCorridor(x, y, !B().erase, B().deck); UI.deck.update(S, D, SIM, null, B().deck); }, onPaintEnd: () => { UI.painting = false; UI.hullMsg = null; renderAll(true); refreshPanel(); }, follow: () => UI.follow, onFollowDeck: d => { B().deck = d; renderMain(); }, onPerson: id => { if (!guestTap(id)) openPerson(id); }, guests: () => atHelm() ? helmGuestsOnDeck() : homeGuests(), hide: () => homeHide(), docked: () => (atHelm() ? helmDocked() : []).concat(npcDockedList()), onDocked: dd => { if (dd.id === 'home') toast('That’s your own ship, docked here.'); else openShipCard(dd.id); } });
     else UI.deck.attach(host);
     host.insertBefore(UI.deck.canvas, host.firstChild);
     UI.deck.update(S, D, SIM, g && { cells: g.cells, bad: !!g.why }, b.deck);
@@ -1078,6 +1095,7 @@ function deckTap(x, y) {
   const b = B();
   if (b.mode === 'look') { const r = SIM.roomAt(x, y, b.deck); if (r) return openRoom(r.uid); if (S.decks[b.deck].corr[y * S.decks[b.deck].w + x]) toast('Corridor. To remove it, use Corridor → Erase, or build a room over it.'); return; }
   if (b.mode === 'window') { b.gx = x; b.gy = y; const sd = pickSide(x, y, b.deck); if (sd) b.side = sd; refreshPanel(); return; }
+  if (b.mode === 'hull' && ['add', 'remove'].includes(b.hullTool)) { SIM.snapshot(b.hullTool === 'add' ? 'add a hull block' : 'remove a hull block'); const e = SIM.setHullCell(x, y, b.deck, b.hullTool === 'add'); if (e) toast(e); else AUDIO.play('build'); renderAll(true); refreshPanel(); return; }
   if (b.mode === 'build' || b.mode === 'hull') {
     const g = ghostInfo(), w = Math.max(...g.cells.map(c => c[0] - b.gx)) + 1, h = Math.max(...g.cells.map(c => c[1] - b.gy)) + 1;
     b.gx = Math.max(0, x - Math.floor(w / 2)); b.gy = Math.max(0, y - Math.floor(h / 2)); refreshPanel(); return;
@@ -1111,7 +1129,7 @@ function buildPanel(g) {
     return `<h3 style="margin:0 0 6px">Build a room</h3><div class="pal" role="radiogroup" aria-label="Room">${list.map(r => { const locked = r.unlockAct > S.act; return `<button role="radio" aria-checked="${r.id === b.type}" aria-pressed="${r.id === b.type}" data-bt="${r.id}"${locked ? ' aria-disabled="true"' : ''}><strong>${esc(r.label)}</strong><br><span class="muted" style="font-size:.78rem">${locked ? 'Later (act ' + r.unlockAct + ')' : Object.entries(r.cost).filter(([, v]) => v).map(([k, v]) => v + ' ' + k).join(', ') || 'free'}${D.ship.modules[r.id].walkthrough ? ' · walk-through' : ''}</span></button>`; }).join('')}</div>
      <p class="muted" style="font-size:.85rem;margin:6px 0">Building on ${esc(deckName(b.deck))}. ${b.type === 'lift' ? 'Place a lift shaft once: a free stop appears at the same spot on every deck as soon as that spot is open (repaired, or a new deck added).' : esc(def.notes)}</p>
      ${roomAboutHTML(b.type, false)}
-     <h4 style="margin:6px 0 4px">Shape <span class="muted" style="font-weight:400;font-size:.8rem">(bigger shapes make more and use more power)</span></h4><div class="pal" role="radiogroup" aria-label="Shape">${mod.variants.filter(v => !v.hidden && (!v.stationOnly || S.station)).map(v => { const n = v.mask.join('').split('#').length - 1; return `<button role="radio" aria-checked="${v.id === b.variant}" aria-pressed="${v.id === b.variant}" data-bv="${v.id}">${maskHTML(v.mask, v.round)}${esc(v.label)} <span class="muted" style="font-size:.78rem">×${Math.round(n / mod.base * 100) / 100}</span></button>`; }).join('')}</div>
+     <p class="muted" style="font-weight:400;font-size:.8rem;margin:6px 0 0">Bigger shapes make more and use more power.</p>${shapePicker('bvp', 'Shape', roomShapes(mod), b.variant)}
      <h4 style="margin:6px 0 4px">Finish</h4><div class="pal" role="radiogroup" aria-label="Finish">${D.ship.finishes.map(f => `<button role="radio" aria-checked="${f.id === b.finish}" aria-pressed="${f.id === b.finish}" data-bf="${f.id}">${esc(f.label)}</button>`).join('')}</div>
      ${posControls(g)}`;
   }
@@ -1120,7 +1138,9 @@ function buildPanel(g) {
      <div class="row" style="margin-top:8px"><button class="btn small" id="cdead">Remove corridor that leads nowhere</button></div>`;
   if (b.mode === 'hull') {
     return `<h3 style="margin:0 0 6px">Grow the hull</h3><p class="muted" style="margin:0 0 6px;font-size:.88rem">Pieces must attach to the hull. More hull means more room, more mass, and more fuel every jump.</p>
-     <div class="pal" role="radiogroup" aria-label="Hull piece">${D.ship.hullPieces.map(p => `<button role="radio" aria-checked="${p.id === b.piece}" aria-pressed="${p.id === b.piece}" data-bp="${p.id}">${maskHTML(p.mask)}${esc(p.label)}<br><span class="muted" style="font-size:.78rem">${p.cost.metals} metals</span></button>`).join('')}</div>${posControls(g)}`;
+     <div class="row" role="radiogroup" aria-label="Hull tool" style="gap:6px;flex-wrap:wrap;margin:0 0 6px">${[['piece', 'Add a piece'], ['add', 'Add block by block'], ['remove', 'Remove block by block']].map(([k, l]) => `<button class="btn small" role="radio" data-htool="${k}" aria-checked="${(b.hullTool || 'piece') === k}" aria-pressed="${(b.hullTool || 'piece') === k}">${l}</button>`).join('')}</div>
+     ${(b.hullTool || 'piece') === 'piece' ? shapePicker('bpp', 'Hull piece', hullShapes(), b.piece) : `<p style="font-size:.9rem;margin:4px 0">${b.hullTool === 'add' ? 'Tap or drag along the edge of the hull to add blocks (' + (D.ship.hullCellCost || 2.5) + ' metals each).' : 'Tap or drag over bare edge blocks to take them off (' + (D.ship.hullCellCost || 2.5) + ' metals back each). Rooms, corridor, windows and hull parts have to go first, and a deck can’t be split in two.'}</p>`}
+     ${(b.hullTool || 'piece') === 'piece' ? posControls(g) : `<div class="row" style="flex-wrap:wrap;gap:6px;align-items:flex-end"><label class="field" style="min-width:90px"><span>Column</span><select id="hcx">${Array.from({ length: S.decks[b.deck].w }, (_, i) => `<option value="${i}"${i === b.gx ? ' selected' : ''}>${cellName(i, 0).replace(/\d+$/, '')}</option>`).join('')}</select></label><label class="field" style="min-width:70px"><span>Row</span><select id="hcy">${Array.from({ length: S.decks[b.deck].h }, (_, i) => `<option value="${i}"${i === b.gy ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></label><button class="btn small primary" id="hcgo">${b.hullTool === 'add' ? 'Add a block here' : 'Remove the block here'}</button></div>`}`;
   }
   const secs = SIM.sealedSections(b.deck);
   return `<h3 style="margin:0 0 6px">Repair sealed sections</h3><p class="muted" style="margin:0 0 6px;font-size:.88rem">Dark, striped areas were sealed during the voyage. Repairing one opens it for building (${D.ship.repairCost.metals} metals). Tap one on the deck, or pick it here.</p>
@@ -1131,11 +1151,11 @@ function wireBuildPanel() {
   const P = $('#bpanel'); if (!P) return; const b = B();
   const keep = (sel) => { refreshPanel(); focusSel(sel); };
   P.querySelectorAll('[data-bt]').forEach(x => x.onclick = () => { b.copyPlan = null; b.type = x.dataset.bt; b.variant = D.ship.modules[b.type].variants[0].id; keep(`[data-bt="${b.type}"]`); });
-  P.querySelectorAll('[data-bv]').forEach(x => x.onclick = () => { b.variant = x.dataset.bv; keep(`[data-bv="${b.variant}"]`); });
+  wireShapePicker(P, 'bvp', id => { b.variant = id; keep('#bvpb'); });
   P.querySelectorAll('[data-bf]').forEach(x => x.onclick = () => { b.finish = x.dataset.bf; keep(`[data-bf="${b.finish}"]`); });
   P.querySelectorAll('[data-ws]').forEach(x => x.onclick = () => { b.side = x.dataset.ws; keep(`[data-ws="${b.side}"]`); });
   P.querySelectorAll('[data-wrm]').forEach(x => x.onclick = () => { SIM.snapshot('take down a window'); SIM.removeWindow(+x.dataset.wrm); AUDIO.play('click'); toast('Window taken down and stowed. Placing it again is free.'); renderAll(); focusSel('[data-ws="' + b.side + '"]'); });
-  P.querySelectorAll('[data-bp]').forEach(x => x.onclick = () => { b.piece = x.dataset.bp; keep(`[data-bp="${b.piece}"]`); });
+  wireShapePicker(P, 'bpp', id => { b.piece = id; keep('#bppb'); }); { const cx = P.querySelector('#hcx'), cy = P.querySelector('#hcy'), go = P.querySelector('#hcgo'); if (cx) cx.onchange = () => { b.gx = +cx.value; }; if (cy) cy.onchange = () => { b.gy = +cy.value; }; if (go) go.onclick = () => { SIM.snapshot(b.hullTool === 'add' ? 'add a hull block' : 'remove a hull block'); const e = SIM.setHullCell(b.gx, b.gy, b.deck, b.hullTool === 'add'); if (e) return toast(e); AUDIO.play('build'); renderAll(true); keep('#hcgo'); }; } P.querySelectorAll('[data-htool]').forEach(x => x.onclick = () => { b.hullTool = x.dataset.htool; tip('panel:hullblocks'); keep(`[data-htool="${b.hullTool}"]`); });
   P.querySelectorAll('[data-ce]').forEach(x => x.onclick = () => { b.erase = x.dataset.ce === '1'; keep(`[data-ce="${x.dataset.ce}"]`); });
   P.querySelectorAll('[data-nudge]').forEach(x => x.onclick = () => { const [dx, dy] = x.dataset.nudge.split(',').map(Number); const dk = S.decks[0]; b.gx = Math.max(0, Math.min(dk.w - 1, b.gx + dx)); b.gy = Math.max(0, Math.min(dk.h - 1, b.gy + dy)); keep(`[data-nudge="${x.dataset.nudge}"]`); });
   P.querySelectorAll('[data-strip]').forEach(x => x.onclick = () => { const [rx, ry] = x.dataset.strip.split(',').map(Number); SIM.snapshot('strip a section'); const r = SIM.stripSection(rx, ry, b.deck); if (r) toast(r); else { AUDIO.play('build'); renderAll(); toast('Stripped for scrap.'); } });

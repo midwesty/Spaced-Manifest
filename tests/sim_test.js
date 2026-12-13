@@ -2831,5 +2831,27 @@ SIM.advance(1440 * 2); sane(SIM.S);
   H.S.fh.members = [{ id: 'shipFOUND1', ship: 'Founder', status: 'active', info: { st: { stTRAF01: { at: 1, pl: 9 } } } }]; H.S.fh.stations = [{ id: 'stTRAF01', name: 'Crossroads', sys: H.gidOf(H.S.map.here) }];
   ok(H.pullMap()[H.S.map.here] >= 9, 'the fleet uses the pull the station last shared (' + H.pullMap()[H.S.map.here] + ')');
 }
+// ---- 113. v0.113: hull block by block, new hull pieces ----
+{
+  const A = freshSim(); A.newGame(2301); A.createCaptain({ name: { first: 'H', last: 'Ull' } }); A.S.res.metals = 5000; const dk = A.S.decks[0], W = dk.w;
+  let edge = null; for (let y = 1; y < dk.h - 1 && !edge; y++) for (let x = 1; x < W - 1 && !edge; x++) if (!dk.hull[y * W + x] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => dk.hull[(y + b) * W + x + a] === 1)) edge = [x, y];
+  ok(edge, 'an empty spot beside the hull'); const m0 = A.S.res.metals;
+  ok(A.setHullCell(edge[0], edge[1], 0, true) === '' && dk.hull[edge[1] * W + edge[0]] === 1 && A.S.res.metals === m0 - 2.5, 'add one block (2.5 metals)');
+  ok(A.setHullCell(edge[0], edge[1], 0, false) === '' && !dk.hull[edge[1] * W + edge[0]] && A.S.res.metals === m0, 'take it off again: full metal back');
+  let far = null; for (let y = 0; y < dk.h && !far; y++) for (let x = 0; x < W && !far; x++) if (!dk.hull[y * W + x] && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => dk.hull[(y + b) * W + x + a])) far = [x, y];
+  if (far) ok(/touch/.test(A.canHullCell(far[0], far[1], 0, true)), 'new blocks must touch the hull');
+  const r = A.S.rooms.find(q => q.built && (q.deck || 0) === 0), rc = r && A.cellsOf ? null : null; const busy = (() => { for (let y = 0; y < dk.h; y++) for (let x = 0; x < W; x++) if (dk.hull[y * W + x] === 1 && A.roomAt(x, y, 0)) return [x, y]; })();
+  if (busy) ok(/room/i.test(A.canHullCell(busy[0], busy[1], 0, false)), 'a block with a room on it can’t come off');
+  const cor = (() => { for (let i = 0; i < dk.corr.length; i++) if (dk.corr[i] && dk.hull[i] === 1) return [i % W, (i / W) | 0]; })(); if (cor) ok(/[Cc]orridor/.test(A.canHullCell(cor[0], cor[1], 0, false)), 'nor one with corridor');
+  // a one-block-wide neck: taking it off would split the deck
+  const B2 = freshSim(); B2.newGame(2302); B2.createCaptain({ name: { first: 'S', last: 'Plit' } }); B2.S.res.metals = 5000; const d2 = B2.S.decks[0], W2 = d2.w;
+  let line = null; for (let y = 1; y < d2.h - 1 && !line; y++) { const x = (() => { for (let x = W2 - 1; x >= 0; x--) if (d2.hull[y * W2 + x] === 1) return x; })(); if (x != null && x < W2 - 4 && !d2.hull[y * W2 + x + 1] && !d2.hull[(y - 1) * W2 + x + 1] && !d2.hull[(y + 1) * W2 + x + 1]) line = [x + 1, y]; }
+  if (line) { B2.setHullCell(line[0], line[1], 0, true); B2.setHullCell(line[0] + 1, line[1], 0, true); B2.setHullCell(line[0] + 1, line[1] - 1, 0, true);
+    ok(/split/.test(B2.canHullCell(line[0], line[1], 0, false)), 'taking off the block that holds a section on would split the deck');
+    ok(B2.canHullCell(line[0] + 1, line[1] - 1, 0, false) === '', 'a block on the end can come off'); }
+  const hp = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'ship_modules.json'))).hullPieces;
+  ok(hp.length >= 14 && ['block', 'square', 'spine', 'small_l', 'tee', 'cross', 'step', 'round_end', 'round'].every(id => hp.some(p => p.id === id)), 'nine new hull pieces (' + hp.length + ' in all)');
+  const blk = hp.find(p => p.id === 'block'); ok(blk && A.canAddHull('block', edge[0], edge[1], 0, 0) === '', 'the single block piece fits where a block would');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

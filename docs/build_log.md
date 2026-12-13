@@ -1,5 +1,11 @@
 # Build log
 
+## v0.113.0 — hull building (Dec 13, 2026)
+- Nine new hull pieces: single block, small square, long spine, small L, T section, cross, step, rounded end, and a big round section.
+- Add or remove hull block by block: Hull → Add block by block / Remove block by block, then tap or drag along the hull (or pick a column and row and press the button). A block costs 2.5 metals and gives all of it back when you remove it. Only bare blocks come off (no room, corridor, window or hull part on them), and a deck can't be split in two.
+- Picking shapes: hull pieces and room shapes now use the same dropdown, which shows the shape of every option, with a bigger preview of the one you've picked. No more scrolling sideways.
+- All of it works on stations too.
+
 ## v0.112.0 — traffic at stations, two fixes (Dec 13, 2026)
 - At a station's helm you now see traffic on the star map (flat and 3D) and Comms → Nearby ships: hail, trade (from the station's stores) and invite crews to the station.
 - Stations now use the fleet's galaxy ids, so the ships, villages and raids a station sees are the same ones everyone else sees. (Anything already docked or found at a station may reshuffle once.)

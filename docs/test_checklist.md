@@ -586,3 +586,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] You and your partner, same game day: the station and your ship see the same ships in that system.
 - [ ] A colony request while you're away from it: Turn it down works.
 - [ ] Study a language: a message says how much it went up.
+
+## v0.113 hull building
+- [ ] Ship → Hull: the piece dropdown shows each shape; pick Round section; place it.
+- [ ] Add block by block: drag along the hull edge; metal goes down 2.5 a block. Remove block by block: drag them off; metal comes back.
+- [ ] Try to remove a block under a room, corridor or window: a message says why. Try to cut a section off: "would split the deck".
+- [ ] Build → a room: the Shape dropdown shows each shape with a bigger preview.
+- [ ] The same at a station's helm.
