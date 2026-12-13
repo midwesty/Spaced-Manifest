@@ -7,14 +7,22 @@
   "perStation": 2,
   "perPeopleWorld": 2,
   "perColony": 1,
-  "maxPerSystem": 8,
+  "maxPerSystem": 6,
   "speed": 14,
   "reach": 45,
   "inSystem": 0.25,
   "tradeAmount": 20,
   "attitudeTrade": 1,
   "newsAttitude": 1,
-  "dwellDays": 0.6
+  "dwellDays": 0.6,
+  "perPost": 2,
+  "bigVillage": 150,
+  "homeDwell": 2,
+  "stopDwell": 1,
+  "farLy": 60,
+  "raiderSlots": 1,
+  "raiderChance": 0.4,
+  "hubWeight": 8
  },
  "kinds": {
   "trader": {
@@ -157,5 +165,20 @@
    "perSurvivor": 2,
    "joinRoll": 0.5
   }
+ },
+ "pull": {
+  "_about": "v0.107: what draws extra ship visits to a system. Points add up; each point is worth perPoint visits a day, up to max. Shared with the fleet at check-in.",
+  "dock": 3,
+  "terminal": 3,
+  "biz": 1,
+  "bizMax": 6,
+  "tenant": 1,
+  "barNight": 2,
+  "station": 3,
+  "colony": 2,
+  "bigColony": 50,
+  "perPoint": 0.25,
+  "max": 6,
+  "dwell": 0.6
  }
 }

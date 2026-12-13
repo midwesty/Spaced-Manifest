@@ -1,5 +1,14 @@
 # Build log
 
+## v0.107.0 — regulars and old friends (Dec 13, 2026)
+- Ships now have routines: each has a home port (a village, trading post or people world) and a set run of stops nearby, flown at its own speed with a stay at each. The same ships come back as often as their run brings them. Every captain in the fleet sees the same ships in the same places. Raiders still roam.
+- More places mean more ships. Ours draw extra visits too: a docking bay, a visitor terminal, open businesses, tenants, a station's bar nights, and our colonies. We share that at check-in, so a fleet friend in the same system sees the same visitors.
+- Every NPC — ship crews and villagers — is now the same person in every game in the fleet: looks, personality, skills. A ship has the same crew every visit.
+- Old friends: when a ship carrying someone your crew knows comes into the system, the log says who (★ in Nearby ships, and the hail lists them). Close friends and sweethearts reach the inbox. Invite them aboard and friendships, rivalries and romances pick up where they left off.
+- Admin switches: every switch now shows for every save, however old, with a readable name. Older saves get any switch they never had, set to its default. (Nothing played differently before: missing switches already counted as on, sandbox as off.)
+- Note: villagers you'd already met in v0.105–0.106 may have changed name once, so they match every other game.
+- Switch: pull (extra ships drawn by docks, businesses and colonies).
+
 ## v0.106.0 — the galaxy coming alive, part 3: crews, raids and rescues (Dec 12, 2026)
 - Every passing ship's crew are real named people, the same names for every captain. A hail lists them.
 - Invite a crew aboard from a hail (peoples we've met who don't dislike us), or dock at a station where their ship is docked: they visit by day like any visitor and leave with their ship.

@@ -547,3 +547,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Leave a wreck for 5 days: the survivors are gone (log).
 - [ ] With a friend nearby: you both get the same call; when one answers, the other's call clears after check-in.
 - [ ] Admin switches: npcCrews off: no raids, no crew visits.
+
+## v0.107 regulars and old friends
+- [ ] Menu → admin → switches: every switch listed with a readable name, on both your games (same list).
+- [ ] Comms → Nearby ships over a few weeks: some ship names keep coming back; hail one twice: the same crew.
+- [ ] With your partner in the same system: the same ships, same crew names and the same people (looks) when invited.
+- [ ] Invite a crew aboard, let someone make a friend, wait for the ship to come back: a log note (★ in Nearby; inbox for close friends) and they carry on as friends.
+- [ ] Build a docking bay / visitor terminal / open businesses: more ships call where you're parked; your partner sees them too after a check-in.
+- [ ] Admin switch pull off: no extra visits.

@@ -2694,5 +2694,41 @@ SIM.advance(1440 * 2); sane(SIM.S);
   if (C.S.wrecks.length) { const w2 = C.S.wrecks[0], until = w2.until; C.S.t = until - 60; C.advance(C.DAY); ok(!C.S.wrecks.some(x => x.id === w2.id), 'after 5 days nobody is left in the wreck'); }
   C.S.cfg.switches.npcCrews = false; C.D.trf.npc.raids.chancePerSystemDay = 1; C.advance(C.DAY * 3); ok(!(C.S.distress || []).length, 'switched off: no raids');
 }
+// ---- 108. v0.107: regular ships, pull, the same NPCs in every game, old friends, every switch for every save ----
+{
+  const A = freshSim(); A.newGame(1801); A.createCaptain({ name: { first: 'R', last: 'Eg' } }); const B = freshSim(); B.newGame(1801); B.createCaptain({ name: { first: 'Q', last: 'Eg' } });
+  // switches: an old save missing some switches gets them all back
+  { const o = JSON.parse(A.serialize()); delete o.cfg.switches.volunteer; delete o.cfg.switches.crime; delete o.cfg.switches.sandbox; const X = freshSim(); X.setData(data()); X.load(o);
+    ok(Object.keys(X.SWITCH_DEFAULTS).every(k => X.S.cfg.switches[k] !== undefined) && X.S.cfg.switches.volunteer === true && X.S.cfg.switches.sandbox === false, 'old saves get every switch, at its default'); }
+  // regulars come back, and they're the same ships for everyone
+  const seen = {}; let back = 0; for (let d = 0; d < 60; d++) for (let h = 0; h < 24; h += 4) { A.S.t = d * A.DAY + h * 60; for (const f of A.trafficHere()) if (f.regular) { if (seen[f.ship] != null && d - seen[f.ship] > 2) back++; seen[f.ship] = d; } }
+  ok(back > 0, 'the same ships come back on their runs (' + Object.keys(seen).length + ' regulars seen, ' + back + ' returns)');
+  ok([0.3, 7.1, 22.6].every(d => JSON.stringify(A.trafficNow(Math.round(d * A.DAY)).map(f => f.id + f.to)) === JSON.stringify(B.trafficNow(Math.round(d * B.DAY)).map(f => f.id + f.to))), 'every captain sees the same ships in the same places');
+  const f = A.trafficNow(5000).find(x => x.regular); ok(JSON.stringify(A.crewOf(f)) === JSON.stringify(B.crewOf(f)), 'their crews are the very same people in every game (looks, personality, skills): ' + A.crewNames(f).map(n => n.first).join(', '));
+  const f2 = Object.assign({}, f, { id: f.id + 'later' }); ok(JSON.stringify(A.crewOf(f2)) === JSON.stringify(A.crewOf(f)), 'and the same crew on every visit');
+  const v = A.villagesIn(A.S.map.here)[0]; if (v) ok(JSON.stringify(A.villageFolk ? A.villageFolk(v) : 1) === JSON.stringify(B.villageFolk ? B.villageFolk(v) : 1), 'villagers are the same people in every game too');
+  // old friends pick up where they left off
+  for (const pid in A.S.peoples) { A.S.peoples[pid].contact = 2; A.S.peoples[pid].attitude = 30; } let g = null;
+  for (let d = 60; d < 120 && !g; d++) { A.S.t = d * A.DAY + 12 * 60; g = A.trafficHere().find(x => x.regular && A.D.ppl[x.pid]); }
+  ok(g && A.inviteAboard(g.id) === '', 'invite a regular crew aboard'); const gid = (A.S.guests || []).find(id => id.startsWith('G:npc:' + g.ship + ':')), friend = A.awake()[0];
+  friend.rel = friend.rel || {}; friend.rel[gid] = { a: 8, f: 6, r: 0 };
+  A.S.t += 6 * A.DAY; A.advance(A.DAY); ok(friend.contacts && friend.contacts[gid] && friend.contacts[gid].a >= 8, 'when they leave, the friendship is remembered');
+  let met = 0; A.S.npcSeen = {}; A.S.friendsHere = []; for (let d = 0; d < 80 && !met; d++) { A.advance(A.DAY / 2); if ((A.S.friendsHere || []).some(x => x.ship === g.ship)) met = 1; }
+  ok(met, 'when their ship comes back, the inbox says an old friend is aboard: ' + ((A.S.friendsHere || [])[0] || {}).text);
+  const h = A.trafficHere().find(x => x.ship === g.ship); if (h) { A.S.invited = {}; A.inviteAboard(h.id); ok(friend.rel[gid] && friend.rel[gid].a >= 8, 'and invited back, they carry on as friends'); }
+  // pull: a docking bay, businesses and colonies draw more ships; friends' games see them too after check-in
+  const C = freshSim(); C.newGame(1802); C.createCaptain({ name: { first: 'P', last: 'Ull' } }); const base = C.trafficNow(3000).filter(x => x.pulled).length;
+  C.S.rooms.push({ uid: 'dbx', type: 'docking_bay', built: true, deck: 1 }); C.S.rooms.push({ uid: 'vtx', type: 'visitor_terminal', built: true, deck: 1 }); C.S.colonies = C.S.colonies || []; for (let i = 0; i < 4; i++) C.S.colonies.push({ id: 'cp' + i, name: 'P' + i, sys: C.S.map.here, planet: null, res: {}, pop: 60 });
+  let pulled = 0; for (let d = 0; d < 20; d++) pulled += new Set(C.trafficNow(d * C.DAY + 15 * 60).filter(x => x.pulled && x.to === C.S.map.here).map(x => x.ship)).size;
+  ok(base === 0 && pulled > 10, 'docks and colonies draw extra ships (' + pulled + ' visits over 20 days)');
+  const Dd = freshSim(); Dd.newGame(1802); Dd.createCaptain({ name: { first: 'F', last: 'Ren' } }); ok(!Dd.trafficNow(3000).some(x => x.pulled), 'a friend’s game doesn’t know yet');
+  { const mk2 = (seed, id) => { const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(seed); X.createCaptain({ name: { first: 'T', last: 'C' } }); X.S.cfg.switches.fleet = true; Object.assign(X.fleetState(), { id, joined: true }); return X; };
+    const E1 = mk2(1803, 'shipE1'), E2 = mk2(1804, 'shipE2'); const mem = () => [{ id: 'shipE1', ship: 'One', status: 'active', info: E1.fleetInfo() }, { id: 'shipE2', ship: 'Two', status: 'active', info: E2.fleetInfo() }];
+    E1.S.fh.members = mem(); E2.S.fh.members = mem(); E1.fleetApply(); E2.fleetApply(); E1.S.colonies = E1.S.colonies || []; for (let i = 0; i < 4; i++) E1.S.colonies.push({ id: 'ce' + i, name: 'E' + i, sys: E1.S.map.here, planet: null, res: {}, pop: 60, buildings: [], people: [] });
+    const tt = 4 * E1.DAY + 15 * 60, pe = X => X.trafficNow(tt).filter(x => x.pulled && x.to === X.S.map.here).map(x => x.id).sort().join();
+    ok(pe(E1) && !pe(E2), 'our colonies draw ships; a friend’s game doesn’t know until check-in'); E2.S.fh.members = mem();
+    ok(pe(E1) === pe(E2), 'after check-in, a friend in the same system sees the same ships we drew (' + pe(E1) + ')'); }
+  C.S.cfg.switches.pull = false; ok(!C.trafficNow(15 * 60 + C.DAY).some(x => x.pulled), 'switched off: no extra ships'); C.S.cfg.switches.pull = true;
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

@@ -72,7 +72,9 @@ Updated: Dec 12, 2026 (after v0.103.0).
 - [x] G2 villages, outposts and trading posts (v0.105): same places for everyone; found by staying in a system, scanning a world, or craft passing through; shared at check-in; trade (each people values goods differently, stock refills); villagers visit a ship in orbit; colonies on the same world become neighbours. Switch: villages.
 - [ ] Later for villages: walk around them (see Needs scoping); traders flying between villages; village life events and growth.
 - [x] G3 NPC crews, raids and rescues (v0.106): every ship's crew are named people (same names for everyone), visiting when invited or docked at the same station; raids nearby send distress calls with odds; wrecks hold survivors for 5 days; rescued people join or go home grateful; fleet ships tell each other who answered. Switch: npcCrews.
-- [ ] Later: answering a call from a jump away flies the Gale there for real; raider bases to track down; NPC crews' friendships carried on when they come back by.
+- [x] Regular ships and old friends (v0.107): every ship has a home port and a set run, so the same ships and crews come back; NPCs are the same people in every fleet game; friendships pick up where they left off, with notes when friends arrive; docks, businesses, tenants, bar nights, colonies and stations draw extra ships (shared at check-in). Every admin switch shows for every save, with readable names.
+- [ ] Next (v0.108): crews change over time (most stay 2–10 years, a few 15–20; retire, settle, move ships, pass away); raids you don't stop get outcomes (others help, commandeered, wrecked, lost) the same for everyone; big NPC life events (marriage, joining a crew, death, settling) shared across the fleet, earliest wins.
+- [ ] Later: answering a call from a jump away flies the Gale there for real; raider bases to track down.
 
 ## Needs scoping
 - [ ] Choose your path: play as a pirate or criminal if you want — attack, board and capture NPC ships, piracy and smuggling, bounties on you, a reputation that opens some doors and closes others (builds on prize ships, capture missions and Run Gunners).

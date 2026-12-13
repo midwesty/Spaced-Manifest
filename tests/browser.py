@@ -1104,6 +1104,13 @@ def steps(pg, name):
                         b.first.click(); pg.wait_for_timeout(300)
                         if 'Done.' not in pg.inner_text('.sheet'): errors.append(f'{name}: trading at a village failed')
                     pg.click('.sheet #vx'); pg.wait_for_timeout(200)
+            # v0.107: every switch shows with a readable name, even when the save never had it
+            pg.evaluate("delete SIM.S.cfg.switches.crime; delete SIM.S.cfg.switches.sandbox")
+            pg.click('[data-tab="menu"]'); pg.wait_for_timeout(300); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
+            if pg.locator('[data-sw="crime"]').count() < 1 or pg.locator('[data-sw="sandbox"]').count() < 1: errors.append(f'{name}: a switch the save lacks is missing from the list')
+            elif not pg.locator('[data-sw="crime"]').is_checked() or pg.locator('[data-sw="sandbox"]').is_checked(): errors.append(f'{name}: missing switches should show their defaults')
+            elif 'Crime, cases and the brig' not in pg.inner_text('#main'): errors.append(f'{name}: switches have no readable names')
+            pg.evaluate("SIM.S.cfg.switches.crime = true; SIM.S.cfg.switches.sandbox = false"); pg.click('[data-tab="missions"]'); pg.wait_for_timeout(300)
             # v0.106: raids — a distress call shows in Comms and the inbox; answering settles it; a wreck can be rescued
             pg.evaluate("(() => { const R = SIM.D.trf.npc.raids, c = R.chancePerSystemDay, e = R.escapeAlone; R.chancePerSystemDay = 1; SIM.advance(SIM.DAY); R.chancePerSystemDay = c; (SIM.S.distress || []).forEach(d => d.until = SIM.S.t + 600); })()")
             pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
