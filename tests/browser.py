@@ -1104,6 +1104,23 @@ def steps(pg, name):
                         b.first.click(); pg.wait_for_timeout(300)
                         if 'Done.' not in pg.inner_text('.sheet'): errors.append(f'{name}: trading at a village failed')
                     pg.click('.sheet #vx'); pg.wait_for_timeout(200)
+            # v0.109: tap a ship → a card first; stop anywhere while under way
+            pg.evaluate("(() => { const f = SIM.trafficNow().find(x => x.regular); if (f) SIM.S.npcDock = [{ id: f.id, ship: f.ship, name: f.name.replace(/^the /, ''), pid: f.pid, kind: f.kind, cls: 'freighter', colors: ['#4a3a32', '#d9762a'], at: null }]; if (f) UI_DEBUG.openShipCard('N:' + f.id); })()")
+            pg.wait_for_timeout(300)
+            if pg.locator('.sheet #scX').count() < 1 or 'Crew:' not in pg.inner_text('.sheet'): errors.append(f'{name}: tapping an NPC ship did not bring up its card')
+            else: pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_42_shipcard.png'); pg.click('.sheet #scX'); pg.wait_for_timeout(200)
+            pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
+            if pg.locator('[data-dk="x"], [data-ext]').count(): pg.locator('[data-dk="x"], [data-ext]').first.click(); pg.wait_for_timeout(2500); shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_43_npc_docked_ext.png'); pg.locator('[data-dk="0"]').first.click(); pg.wait_for_timeout(1500)
+            pg.evaluate("SIM.S.npcDock = []")
+            pg.evaluate("(() => { SIM.S.res.fuel = Math.max(SIM.S.res.fuel, 2000); SIM.S.missions.forEach(m => m.done = true); const d = SIM.S.map.systems.find(s => s.id !== SIM.S.map.here && !s.br && SIM.canTravel(s.id) === ''); if (d) SIM.travel(d.id); SIM.advance(120); })()")
+            pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_timeout(400)
+            if pg.locator('#tstop').count() < 1: errors.append(f'{name}: no Stop here button while under way')
+            else:
+                pg.click('#tstop'); pg.wait_for_timeout(300)
+                if pg.locator('#tresume').count() < 1 or 'deep space' not in pg.inner_text('#underway'): errors.append(f'{name}: stopping did not hold the ship in deep space')
+                else: shot_el(pg, '#underway', path=f'{SHOTS}/{name}_44_stopped.png'); pg.click('#tresume'); pg.wait_for_timeout(300)
+                if pg.evaluate("!!(SIM.S.map.trip && SIM.S.map.trip.stopped)"): errors.append(f'{name}: resume did not get the ship moving')
+            pg.evaluate("(() => { if (SIM.S.map.trip) SIM.advance(SIM.S.map.trip.end - SIM.S.t + 30); })()"); pg.click('[data-tab="missions"]'); pg.wait_for_timeout(200)
             # v0.107: every switch shows with a readable name, even when the save never had it
             pg.evaluate("delete SIM.S.cfg.switches.crime; delete SIM.S.cfg.switches.sandbox")
             pg.click('[data-tab="menu"]'); pg.wait_for_timeout(300); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")

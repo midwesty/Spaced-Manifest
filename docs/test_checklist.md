@@ -561,3 +561,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Let a distress call go a few times: you'll see "another ship answered", "flies under raider colours" (look for that name among raiders), wrecks, and rarely a loss.
 - [ ] Rescue survivors and have one join: your partner's game shows a new face in that crew place after check-in.
 - [ ] If one of your crew marries a ship's NPC, your partner's hail card shows them married to your crew member.
+
+## v0.109 ships that look like ships, ship cards, stop anywhere
+- [ ] At a station's hub deck with a ship docked: it looks like its exterior, not stacked floors; tap it: a card (captain, crew, where) with View their ship.
+- [ ] Exterior view with a docking bay or visitor terminal and some pull: NPC ships parked at the berths in their colours; tap one: its card, Hail / Invite.
+- [ ] Set a course, then ⏸ Stop here on the star map: fuel goes up by the unflown part; the card says deep space; Resume, or tap another star and Set course from there.
+- [ ] Fly between worlds and stop: head for a different world.

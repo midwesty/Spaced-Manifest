@@ -252,14 +252,21 @@ function create(container, opts) {
   /* v0.84: ships docked at a station sit outside its airlocks on the hub deck: their real main deck, in miniature, with some of their crew */
   function drawDocked() {
     for (const o of dockedObjs) scene.remove(o); dockedObjs = [];
-    const L = (opts.docked && opts.docked()) || []; if (!L.length || !S.station) return;
-    const locks = S.rooms.filter(r => r.type === 'eva_airlock' && (r.deck || 0) === DI); if (!locks.length) return;
+    const L = (opts.docked && opts.docked()) || []; if (!L.length) return;
+    const locks = S.rooms.filter(r => r.built !== false && (S.station ? r.type === 'eva_airlock' : ['visitor_terminal', 'docking_bay'].includes(r.type)) && (r.deck || 0) === DI); if (!locks.length) return;   // v0.109: our own ship docks NPC ships at its terminal and bays
     const cx0 = (W - 1) / 2, cy0 = (H - 1) / 2, mid = r => [r.cells.reduce((a, c) => a + c[0], 0) / r.cells.length, r.cells.reduce((a, c) => a + c[1], 0) / r.cells.length];
     locks.sort((a, b) => Math.atan2(mid(a)[1] - cy0, mid(a)[0] - cx0) - Math.atan2(mid(b)[1] - cy0, mid(b)[0] - cx0));
     const DH = 2.4;   // one deck's height, outside
-    L.forEach((d, i) => { const GS = d.S; if (!GS || !GS.decks || !GS.decks[0]) return; const lk = locks[(d.port != null ? d.port : i) % locks.length], [mx, my] = mid(lk);
+    L.forEach((d, i) => { const GS = d.S; if (!d.npc && (!GS || !GS.decks || !GS.decks[0])) return; const lk = locks[(d.port != null ? d.port : i) % locks.length], [mx, my] = mid(lk);
       let ux = mx - cx0, uy = my - cy0; const len = Math.hypot(ux, uy) || 1; ux /= len; uy /= len;
       const g = new T.Group(); g.userData.dockedId = d.id; g.userData.name = d.name;
+      // v0.109: the ship as it really looks from outside (the exterior view's own model), full size: one of their squares is one of ours
+      const mdl = d.npc ? (root.V3D.npcShipModel ? root.V3D.npcShipModel(d.npc, D) : null) : (root.V3D.hullModel ? root.V3D.hullModel(GS, D) : null);
+      if (mdl) { mdl.scale.set(d.npc ? CELL * 2.2 : CELL, d.npc ? CELL * 2.2 : DH / 1.4, d.npc ? CELL * 2.2 : CELL); mdl.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(mdl), ctr = bb.getCenter(new T.Vector3());
+        mdl.position.set(-bb.min.x + 0.6, -bb.min.y - 0.15, -ctr.z); g.add(mdl);
+        const tube = add(g, new T.CylinderGeometry(0.45, 0.45, CELL * 1.2, 10), toon(0xd8c9a8), [0, 1, 0]); tube.rotation.z = Math.PI / 2; tube.position.set(-CELL * 0.3, 1, 0);
+        const lb = sprite((d.npc ? '' : '🔗 ') + 'The ' + d.name); lb.position.set((bb.max.x - bb.min.x) / 2, bb.max.y - bb.min.y + 2.2, 0); g.add(lb); }
+      else if (GS && GS.decks) {   // fallback: their decks in their paint
       const pal = (D.hullParts && D.hullParts.paint) || { main: [], trim: [] }, hex = (list, id, dflt) => parseInt(((list.find(x => x.id === id) || {}).hex || dflt).slice(1), 16);
       const mainC = hex(pal.main || [], (GS.paint || {}).main, '#8e938a'), trimC = hex(pal.trim || [], (GS.paint || {}).trim, '#f0a63a');
       const d0 = GS.decks[0]; let minx = 1e9, miny = 1e9, maxy = -1e9;
@@ -272,6 +279,7 @@ function create(container, opts) {
         if (top) { const rf = new T.InstancedMesh(new T.BoxGeometry(CELL * 0.8, 0.12, CELL * 0.8), roof, cells.length); cells.forEach(([x, y], k) => { m4.makeTranslation(lx(x), lv * DH + DH - 0.09, lz(y)); rf.setMatrixAt(k, m4); }); g.add(rf); } });
       const tube = add(g, new T.CylinderGeometry(0.45, 0.45, CELL * 2.4, 10), toon(0xd8c9a8), [0, 1, 0]); tube.rotation.z = Math.PI / 2; tube.position.set(-CELL * 1.2, 1, 0);
       const lb = sprite('🔗 The ' + d.name); lb.position.set(lx(minx) + CELL * 4, (Math.max(...GS.decks.map(o => o.level || 0)) + 1) * DH + 2.5, 0); g.add(lb);
+      }
       const ox = wx(mx) + ux * CELL * 2.4, oz = wz(my) + uy * CELL * 2.4, ang = Math.atan2(uy, ux);
       g.rotation.y = -ang; g.position.set(ox, 0, oz); scene.add(g); dockedObjs.push(g); });
   }
@@ -529,6 +537,7 @@ function create(container, opts) {
     zoom(f) { C.dist = Math.max(16, Math.min(110, C.dist * f)); },
     home() { C.tx = 4; C.tz = 0; C.dist = 46; },
     get lost() { return cv.dataset.lost === '1'; },
+    redock() { try { drawDocked(); } catch (e) {} },
     fpEnter(mode, pid) { if (S) fpEnter(mode, pid); },
     fpExit() { fpExit(); },
     fpWalkTo(x, y) { if (!FP.on || FP.mode === 'ride') return false; const p = FP.mode === 'free' ? [y * W + x] : fpRoute(y * W + x); if (p) FP.path = p; return !!p; },

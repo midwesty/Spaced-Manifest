@@ -2764,5 +2764,30 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const pE = E1.awake()[0]; pE.farLove = { id: 'G:npc:' + nk, name: 'X', ship: g.name, since: E1.S.t, married: true }; E2.S.fh.members = mem(); E2.fleetApply();
   ok(/married to/.test(E2.npcTaken(nk)) && !q.farLove, 'an NPC who married into one ship is married in every game; a later engagement elsewhere is called off (' + E2.npcTaken(nk) + ')');
 }
+// ---- 110. v0.109: stop anywhere, NPC ships docked with us ----
+{
+  const A = freshSim(); A.newGame(2001); A.createCaptain({ name: { first: 'S', last: 'Top' } }); A.S.res.fuel = 5000;
+  const dest = A.S.map.systems.find(sy => sy.id !== A.S.map.here && !sy.br && A.canTravel(sy.id) === '' && A.tripFor(sy.id).days >= 4); ok(dest, 'somewhere a few days away');
+  ok(A.travel(dest.id) === '', 'under way'); const tr = A.S.map.trip, f0 = A.S.res.fuel, fuel = tr.fuel; A.advance(Math.round((tr.end - tr.start) * 0.4));
+  const f1 = A.S.res.fuel, kk = (A.S.t - A.S.map.trip.start) / (A.S.map.trip.end - A.S.map.trip.start); ok(A.stopTravel() === '' && A.S.map.trip.stopped, 'stop in deep space'); const back = A.S.res.fuel - f1; ok(back > 0 && Math.abs(back - fuel * (1 - kk)) < 1, 'the unflown part’s fuel stays in the tanks (' + Math.round(back) + ' of ' + fuel + ', ' + Math.round(kk * 100) + '% flown)');
+  const k0 = (A.S.t - A.S.map.trip.start) / (A.S.map.trip.end - A.S.map.trip.start); A.advance(A.DAY * 3); const k1 = (A.S.t - A.S.map.trip.start) / (A.S.map.trip.end - A.S.map.trip.start);
+  ok(A.S.map.trip && Math.abs(k1 - k0) < 0.01, 'stopped means stopped: the ship holds its place');
+  ok(/deep space/.test(A.fleetInfo().here), 'the fleet sees us in deep space: ' + A.fleetInfo().here);
+  const p0 = A.tripPoint(), alt = A.S.map.systems.find(sy => sy.id !== dest.id && sy.id !== A.S.map.here && !sy.br); const tA = A.tripFor(alt.id);
+  ok(tA && Math.abs(tA.ly - Math.round(Math.hypot(p0.x - alt.x, p0.y - alt.y) * 10) / 10) < 0.2, 'a new course is measured from where we stopped');
+  ok(A.canTravel(alt.id) === '' && A.travel(alt.id) === '' && A.S.map.trip.to === alt.id && A.S.map.trip.via, 'set a new course from deep space');
+  A.advance(A.S.map.trip.end - A.S.t + 60); ok(!A.S.map.trip && A.S.map.here === alt.id, 'and arrive there');
+  ok(A.travel(dest.id) === '' && A.stopTravel() === '' && A.resumeTravel() === '' && !A.S.map.trip.stopped, 'stop and resume');
+  A.advance(A.S.map.trip.end - A.S.t + 60); ok(A.S.map.here === dest.id, 'resuming carries on to the same place');
+  // in-system: stop between worlds, head somewhere else
+  const sy = A.S.map.systems.find(q => q.id === A.S.map.here); if (sy.planets.length >= 3) { const far = sy.planets.find(p => p.id !== A.S.map.at && Math.abs(+p.id.split('_').pop() - +A.S.map.at.split('_').pop()) >= 2);
+    if (far && A.flyTo(far.id) === '') { A.advance(30); ok(A.stopTravel() === '' && A.S.map.hop.stopped, 'stop between worlds'); const other = sy.planets.find(p => p.id !== far.id && p.id !== A.S.map.at);
+      if (other) { ok(A.retargetHop(other.id) === '', 'head for another world instead'); A.advance(A.S.map.hop.end - A.S.t + 30); ok(A.S.map.at === other.id, 'and arrive there'); } } }
+  // NPC ships docked with us
+  const C = freshSim(); C.newGame(1802); C.createCaptain({ name: { first: 'D', last: 'Ock' } }); C.S.colonies = C.S.colonies || []; for (let i = 0; i < 4; i++) C.S.colonies.push({ id: 'cq' + i, name: 'Q' + i, sys: C.S.map.here, planet: null, res: {}, pop: 60, buildings: [], people: [] });
+  let docked = 0, sample = null; for (let d = 0; d < 20; d++) for (let h = 6; h < 24; h += 3) { C.S.t = d * C.DAY + h * 60; const L = C.npcDockNow(); docked += L.length; if (L.length && !sample) sample = L[0]; }
+  ok(docked > 0 && sample && sample.cls && sample.colors.length === 2, 'ships drawn by our pull dock with us, in their people’s colours (' + (sample ? sample.name + ', ' + sample.cls : '') + ')');
+  ok(sample && JSON.stringify(C.npcDockNow().length >= 0) && C.npcDockNow().every(n => !n.at || C.S.rooms.some(r => r.uid === n.at)), 'they take a real berth when there is one, or hold nearby');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

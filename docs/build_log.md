@@ -1,5 +1,11 @@
 # Build log
 
+## v0.109.0 — ships that look like ships, ship cards, stop anywhere (Dec 13, 2026)
+- On a station's hub deck, docked ships now look like themselves: their real exterior (hull, parts, paint), full size, joined by a tube at the airlock, the same model as the exterior view. (The old stand-in showed their deck floors.)
+- Tap any ship that isn't ours, docked or in the exterior view, and a card comes up first: for a fleet ship its captain, crew, where it is and when it last checked in, with View their ship and Comms; for an NPC ship its people, home port, crew (★ anyone your crew knows), with Hail and Invite aboard. No more being carried off to their ship by a tap.
+- NPC ships dock with us: ships our docks, businesses and colonies drew in, ships whose crew we invited, and at a station every ship calling in. They take our visitor terminal and docking bay berths (stations: airlocks too) in the exterior and deck views, in their people's colours; when every berth is taken they hold off our side.
+- Stop anywhere: while under way between stars or between worlds, ⏸ Stop here. The fuel for the part you didn't fly stays in the tanks. Resume, or pick any star and set a new course from right where you are; between worlds, head for any world in the system. The fleet sees you "in deep space between X and Y".
+
 ## v0.108.0 — crews over time, raid outcomes, shared NPC lives (Dec 13, 2026)
 - Crews change over the years: most people stay on a ship 2–10 years, a few 15–20, never forever. Then they retire, settle at a village on their ship's run, sign on elsewhere, start a new life, or (if old) pass away. Everyone else's game sees the same changes.
 - Your crew hear when someone they know moves on. Losing a friend hurts. Someone who settled at a village can still be met there: they come up with the villagers, and the friendship carries on.
