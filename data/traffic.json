@@ -163,7 +163,36 @@
     5
    ],
    "perSurvivor": 2,
-   "joinRoll": 0.5
+   "joinRoll": 0.5,
+   "outcomes": {
+    "_about": "v0.108: raids nobody stops (others helped / commandeered / wrecked / lost); the same in every game",
+    "helped": 0.55,
+    "taken": 0.2,
+    "wrecked": 0.2,
+    "lost": 0.05,
+    "repairDays": [
+     14,
+     28
+    ],
+    "takenDays": [
+     21,
+     42
+    ],
+    "lostDays": 30,
+    "pickedUp": 0.7
+   }
+  },
+  "terms": {
+   "_about": "v0.108: how long people stay on a ship, in years",
+   "normal": [
+    2,
+    10
+   ],
+   "long": [
+    15,
+    20
+   ],
+   "longChance": 0.08
   }
  },
  "pull": {

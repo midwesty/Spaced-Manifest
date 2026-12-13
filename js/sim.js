@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.107.0';
+const VERSION = '0.108.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -3200,7 +3200,7 @@ function flows() {
 }
 function day() {
   { const dn = Math.floor(S.t / DAY); if (dn > 0 && dn % 100 === 0 && S.lastHundred !== dn) { S.lastHundred = dn; newsMood('dayHundred'); } }
-  SSC = null; printPaper(); relaysDay(); contractsDay(); colonyCraftDay(); freightDay(); minglingDay(); barNightDay(); trafficDay(); villagesDay(); npcVisitsDay(); raidsDay(); farFamilyDay(); cultureDay(); colonyVisitors(Math.min(20, S.visitCap != null ? S.visitCap : 8)); leaseDay(); dnaDay(); mishapDay(); planDay(); econDay(); runsDay(); captiveDay(); ordersDay(); hiresDay(); dropsDay(); if (STX() && sp('gym_staff') > 0) { const hh = effAmt('gym_staff', 'healthAll') * 4; for (const p of working()) if (p.health < 100) p.health = Math.min(100, p.health + hh); }
+  SSC = null; printPaper(); relaysDay(); contractsDay(); colonyCraftDay(); freightDay(); minglingDay(); barNightDay(); trafficDay(); villagesDay(); npcVisitsDay(); raidsDay(); try { crewChangesDay(); } catch (e) {} farFamilyDay(); cultureDay(); colonyVisitors(Math.min(20, S.visitCap != null ? S.visitCap : 8)); leaseDay(); dnaDay(); mishapDay(); planDay(); econDay(); runsDay(); captiveDay(); ordersDay(); hiresDay(); dropsDay(); if (STX() && sp('gym_staff') > 0) { const hh = effAmt('gym_staff', 'healthAll') * 4; for (const p of working()) if (p.health < 100) p.health = Math.min(100, p.health + hh); }
   const sw = S.cfg.switches, aw = awake(), work = working(), n = aw.length;
   const offline = !!S.offlineRun;
   const out = id => shiftOutput(id);
@@ -4671,7 +4671,7 @@ function fleetInfo() {
     here: trip ? 'travelling to ' + (sysOf(trip.to) || { name: '?' }).name : (h ? h.name : '?'), colonies: (S.colonies || []).length, headline: last ? String(last.headline).slice(0, 160) : '', ver: VERSION,
     seed: S.seed, loc: { p: !trip && S.map.at ? gidOf(S.map.at) : null, s: gidOf(trip ? trip.from : S.map.here), to: trip ? gidOf(trip.to) : null, k: trip ? Math.round(Math.min(1, (S.t - trip.start) / Math.max(1, trip.end - trip.start)) * 100) / 100 : 0 },
     vis: S.map.visited.filter(id => { const q = sysOf(id); return q && !q.br && id !== D.cluster.home.id; }).slice(0, 120).map(gidOf),
-    cols: (S.colonies || []).slice(0, 30).map(c => ({ n: c.name, s: gidOf(c.sys), p: gidOf(c.planet), pop: colPop(c) })), jobs: jobsInfo(), nm: knownNames(), relays: (S.relays || []).filter(r => r.done).map(r => gidOf(r.sys)), met: metInfo(), vk: villInfo(), rd: raidInfo(), pull: pullInfo(), le: lifeEvInfo(), inc: incInfo(), stGuns: (S.fh && S.fh.myStGuns) || undefined, trails: (S.contracts || []).filter(c => c.type === 'track_raiders' && !c.from && S.t < c.until).slice(0, 10).map(c => ({ id: c.id, s: gidOf(c.sys), l: String(c.label).slice(0, 80), d: Math.round((c.until - S.t) / DAY * 10) / 10 })), guns: myGuns() };
+    cols: (S.colonies || []).slice(0, 30).map(c => ({ n: c.name, s: gidOf(c.sys), p: gidOf(c.planet), pop: colPop(c) })), jobs: jobsInfo(), nm: knownNames(), relays: (S.relays || []).filter(r => r.done).map(r => gidOf(r.sys)), met: metInfo(), vk: villInfo(), rd: raidInfo(), pull: pullInfo(), nl: NPC() ? npcLifeInfo() : null, le: lifeEvInfo(), inc: incInfo(), stGuns: (S.fh && S.fh.myStGuns) || undefined, trails: (S.contracts || []).filter(c => c.type === 'track_raiders' && !c.from && S.t < c.until).slice(0, 10).map(c => ({ id: c.id, s: gidOf(c.sys), l: String(c.label).slice(0, 80), d: Math.round((c.until - S.t) / DAY * 10) / 10 })), guns: myGuns() };
 }
 /* ---------- the shared universe (v0.67): the home system is everyone's crossroads; a portal in its orbit leads
    to each linked friend's galaxy, rebuilt here from their galaxy number. Ids that leave this game get our branch code. ---------- */
@@ -5185,10 +5185,12 @@ function rosterOf(sy) {
 }
 function goodsOf(pid) { const P0 = D.ppl[pid] || {}, goods = Object.keys(P0.trades || {}); return { goods, wants: (P0.wants || []).filter(w => !goods.includes(w)) }; }   // nobody buys what they're selling
 function shipAt(s, t) {   // where a regular ship is at time t: staying at a stop, or between two
-  const L = s.stops.length, run = t + s.phase, n = Math.floor(run / s.cycle); let x = run - n * s.cycle; const base = Object.assign({ ship: s.id, kind: s.kind, pid: s.pid, name: s.name, crew: s.crew, home: s.home, regular: true }, goodsOf(s.pid));
+  const fa = S.shipFate ? fateOf(s.id, t) : { era: 0, now: null }; if (fa.now && fa.now.k !== 'taken') return null;   // v0.108: in for repairs, wrecked, or lost and not yet replaced
+  const sid = fa.era ? s.id + 'e' + fa.era : s.id, nm = eraName(s, fa.era), taken = fa.now && fa.now.k === 'taken';
+  const L = s.stops.length, run = t + s.phase, n = Math.floor(run / s.cycle); let x = run - n * s.cycle; const base = Object.assign({ ship: sid, kind: taken ? 'raider' : s.kind, pid: s.pid, name: taken ? nm + ' (under raider colours)' : nm, crew: s.crew, home: s.home, regular: !taken, taken }, taken ? { goods: [], wants: [] } : goodsOf(s.pid));
   for (let j = 0; j < L; j++) { const dw = s.dwell[j] * DAY, pj = (j - 1 + L) % L;
-    if (x < dw) return Object.assign(base, { id: s.id + '_' + n + '_' + j, from: s.stops[pj], to: s.stops[j], dep: t - x - s.durs[pj], arr: t - x, until: t - x + dw, k: 1, docked: true });
-    x -= dw; const du = s.durs[j]; if (x < du) return Object.assign(base, { id: s.id + '_' + n + '_' + j + 'f', from: s.stops[j], to: s.stops[(j + 1) % L], dep: t - x, arr: t - x + du, k: x / du, docked: false }); x -= du; }
+    if (x < dw) return Object.assign(base, { id: sid + '_' + n + '_' + j, from: s.stops[pj], to: s.stops[j], dep: t - x - s.durs[pj], arr: t - x, until: t - x + dw, k: 1, docked: true });
+    x -= dw; const du = s.durs[j]; if (x < du) return Object.assign(base, { id: sid + '_' + n + '_' + j + 'f', from: s.stops[j], to: s.stops[(j + 1) % L], dep: t - x, arr: t - x + du, k: x / du, docked: false }); x -= du; }
   return null;
 }
 function shipById(id) { for (const sy of S.map.systems) { const s = rosterOf(sy).find(x => x.id === id); if (s) return s; } return null; }
@@ -5334,7 +5336,8 @@ function villageTrade(vid, side, res) {
   log((side === 'buy' ? 'Bought ' + x.n + ' ' + res + ' from ' : 'Sold ' + x.n + ' ' + res + ' to ') + v.name + ' for ' + (side === 'buy' ? x.cost : x.pay) + ' credits.', 'info'); return '';
 }
 function villageFolk(v) {   // the same few villagers come up each time, the same people in every game (v0.107)
-  const n = Math.max(1, Math.min(D.vlg.rules.visitors, Math.ceil(v.size / 8))), out = []; for (let i = 0; i < n; i++) { const p = seededPerson(v.pid, v.id + ':f' + i); if (p) out.push({ id: 'f' + i, name: p.name, species: p.species, look: p.look, gender: p.gender, ageAtSleep: p.ageAtSleep, traits: p.traits, skills: p.skills, stats: p.stats, interests: p.interests || [], ship: v.name }); }
+  const n = Math.max(1, Math.min(D.vlg.rules.visitors, Math.ceil(v.size / 8))), out = []; try { for (const x of settlersOf(v)) out.push({ id: x.id, name: x.person.name, species: x.person.species, look: x.person.look, gender: x.person.gender, ageAtSleep: x.person.ageAtSleep, traits: x.person.traits, skills: x.person.skills, stats: x.person.stats, interests: [], ship: v.name }); } catch (e) {}
+  for (let i = 0; i < n; i++) { const p = seededPerson(v.pid, v.id + ':f' + i); if (p) out.push({ id: 'f' + i, name: p.name, species: p.species, look: p.look, gender: p.gender, ageAtSleep: p.ageAtSleep, traits: p.traits, skills: p.skills, stats: p.stats, interests: p.interests || [], ship: v.name }); }
   return out;
 }
 function villagesDay() {
@@ -5374,8 +5377,10 @@ function seededPerson(pid, key) {   // v0.107: a whole person rolled from their 
   const keep = [S.rng, S.lookN, S.seed]; S.rng = hstr('npc:' + key) | 0; S.lookN = 0; S.seed = 'npc:' + key; let p; try { p = makeVolunteer(pid); } finally { [S.rng, S.lookN, S.seed] = keep; }
   if (NPCP.size > 3000) NPCP.clear(); NPCP.set(k, p); return p;
 }
-function crewOf(f) {   // the people aboard a ship: [{ cid, person }]
-  const sid = f.ship || f.id, out = []; for (let i = 0; i < Math.min((D.trf.npc || { maxShown: 6 }).maxShown, f.crew || 3); i++) { const cid = 'c' + i, p = seededPerson(f.pid, sid + ':' + cid); if (p) out.push({ cid, person: p }); } return out;
+function crewOf(f, t) {   // the people aboard a ship now: [{ cid, key, person }] (v0.108: people come and go over the years)
+  const sid = f.ship || f.id, out = [], turn = D.trf.npc && D.trf.npc.terms && f.regular !== false && /^rs/.test(sid);
+  for (let i = 0; i < Math.min((D.trf.npc || { maxShown: 6 }).maxShown, f.crew || 3); i++) { const h = turn ? slotAt(sid, i, t == null ? S.t : t) : { cid: 'c' + i, key: sid + ':c' + i }, p = seededPerson(f.pid, sid + ':' + h.cid); if (p) out.push({ cid: h.cid, key: h.key, person: p }); }
+  return out;
 }
 function npcName(pid, key) { const C = (D.ppl[pid] || {}).crew; if (!C) return null; const r = trfRand(key); return { first: C.first[Math.floor(r() * C.first.length)], last: C.last[Math.floor(r() * C.last.length)] }; }
 function crewNames(f) { return crewOf(f).map(x => x.person.name); }
@@ -5412,7 +5417,8 @@ function raidsInRange() { const h = here(); if (!h || S.map.trip) return []; con
 function raidsDay() {
   const N = NPC(); S.distress = S.distress || []; S.wrecks = S.wrecks || []; S.rescued = S.rescued || []; S.raidDone = S.raidDone || {};
   for (const d of S.distress.slice()) if (S.t >= d.until) settleDistress(d, null);
-  for (const w of S.wrecks.slice()) if (S.t >= w.until) { S.wrecks.splice(S.wrecks.indexOf(w), 1); log('✖ Nobody reached the wreck of the ' + w.name.replace(/^the /, '') + ' in time. Its survivors are gone.', 'bad'); }
+  for (const w of S.wrecks.slice()) if (S.t >= w.until) { S.wrecks.splice(S.wrecks.indexOf(w), 1); const lost = D.trf.npc.raids.outcomes ? wreckExpires(w) : w.n;
+    log(lost ? '✖ Nobody from the fleet reached the wreck of the ' + w.name.replace(/^the /, '') + ' in time. Others picked up some of the survivors; ' + lost + ' didn’t make it.' : 'Another ship reached the wreck of the ' + w.name.replace(/^the /, '') + ' and picked up the survivors.', lost ? 'bad' : 'info'); }
   const day = Math.floor(S.t / DAY); for (const k in S.raidDone) if (day - S.raidDone[k] > 20) delete S.raidDone[k];
   if (!N) return; const R = N.raids;
   for (const sy of raidsInRange()) { const g = gidOf(sy.id), r = trfRand(g + ':raid:' + day); if (r() >= R.chancePerSystemDay) continue;
@@ -5435,16 +5441,19 @@ function distressOdds(id) { const d = (S.distress || []).find(x => x.id === id);
 function answerDistress(id) {
   const o = distressOdds(id); if (!o) return { error: 'That call has ended.' }; if (S.t >= o.d.until) { settleDistress(o.d, null); return { error: 'Too late: the call has ended.' }; } if (!o.power) return { error: 'Nothing we have can reach them: no guns here, and no ready craft that can jump.' };
   const R = D.trf.npc.raids, d = o.d, win = rand() < o.odds; S.distress.splice(S.distress.indexOf(d), 1); S.raidDone[d.id] = Math.floor(S.t / DAY); const out = { win, odds: o.odds, text: '' };
-  if (win) { const pay = Math.round((R.reward[0] + rand() * (R.reward[1] - R.reward[0])) * (econ().price || 1)); econ().treasury += pay; if (S.peoples[d.pid]) S.peoples[d.pid].attitude = Math.min(100, (S.peoples[d.pid].attitude || 0) + R.gratitude);
+  if (win) { shipFates()[d.id] = { s: (d.ship || '').replace(/e\d+$/, ''), k: 'ok', from: S.t, until: S.t }; const pay = Math.round((R.reward[0] + rand() * (R.reward[1] - R.reward[0])) * (econ().price || 1)); econ().treasury += pay; if (S.peoples[d.pid]) S.peoples[d.pid].attitude = Math.min(100, (S.peoples[d.pid].attitude || 0) + R.gratitude);
     out.text = 'We drove the raiders off. The ' + d.name.replace(/^the /, '') + ' is safe; the ' + peopleName(d.pid) + ' are grateful, and their captain sent ' + pay + ' credits.'; log('🛡 ' + out.text, 'good'); }
   else { if (o.near && rand() < R.hurtChance) { const ps = awake().filter(p => !p.isCaptain); const p = ps[Math.floor(rand() * ps.length)]; if (p) { p.health = Math.max(5, p.health - R.hurt); out.hurt = fullName(p); } }
+    if (d.ship) setFate(d.id, d.ship.replace(/e\d+$/, ''), 'wreck', D.trf.npc.raids.survivorDays + 20);
     out.text = 'We couldn’t stop them. The raiders took what they wanted; the ' + d.name.replace(/^the /, '') + ' is a wreck.' + (out.hurt ? ' ' + out.hurt + ' was hurt in the fighting.' : ''); log('✖ ' + out.text, 'bad'); toWreck(d); }
   return out;
 }
-function settleDistress(d, how) {   // nobody answered (or they got away)
-  S.distress.splice(S.distress.indexOf(d), 1); S.raidDone[d.id] = Math.floor(S.t / DAY);
-  if (rand() < D.trf.npc.raids.escapeAlone) { log('The ' + d.name.replace(/^the /, '') + ' got away from the raiders on its own.', 'info'); return; }
-  log('✖ The raiders finished with the ' + d.name.replace(/^the /, '') + '. There are survivors in the wreck, for a few days.', 'bad'); toWreck(d);
+function settleDistress(d, how) {   // nobody stopped it: v0.108 outcomes, the same in every game
+  S.distress.splice(S.distress.indexOf(d), 1); S.raidDone[d.id] = Math.floor(S.t / DAY); const nm = d.name.replace(/^the /, ''), o = D.trf.npc.raids.outcomes ? raidOutcome(d) : (rand() < D.trf.npc.raids.escapeAlone ? 'helped' : 'wreck');
+  if (o === 'helped') log('Another ship answered the ' + nm + '’s call. The crew are safe; the ship is in for repairs.', 'info');
+  else if (o === 'taken') log('✖ Raiders took the ' + nm + '. They let the crew go; the ship flies under raider colours now.', 'bad');
+  else if (o === 'lost') log('✖ The ' + nm + ' was lost with all hands.', 'bad');
+  else { log('✖ The raiders finished with the ' + nm + '. There are survivors in the wreck, for a few days.', 'bad'); toWreck(d); }
 }
 function letDistressGo(id) { const d = (S.distress || []).find(x => x.id === id); if (!d) return 'That call has ended.'; settleDistress(d, 'ignored'); return ''; }
 function toWreck(d) { const R = D.trf.npc.raids, n = Math.max(1, Math.min(d.crew, R.survivors[0] + Math.floor(trfRand(d.id + ':s')() * (R.survivors[1] - R.survivors[0] + 1))));
@@ -5452,7 +5461,8 @@ function toWreck(d) { const R = D.trf.npc.raids, n = Math.max(1, Math.min(d.crew
 function rescueWreck(id) {
   const w = (S.wrecks || []).find(x => x.id === id && S.t < x.until); if (!w) return { error: 'Nothing left to rescue.' }; if (S.map.trip || S.map.here !== w.sys) return { error: 'We need to be in ' + ((sysOf(w.sys) || {}).name || 'that system') + ' to reach the wreck.' };
   S.wrecks.splice(S.wrecks.indexOf(w), 1); S.raidDone[w.id] = Math.floor(S.t / DAY); const R = D.trf.npc.raids, aboard = crewOf({ ship: w.ship || w.id, pid: w.pid, crew: w.crew || w.n }), out = [];   // v0.107: the survivors are the ship's own crew
-  for (let i = 0; i < w.n; i++) { const p = aboard[i] ? JSON.parse(JSON.stringify(aboard[i].person)) : makeVolunteer(w.pid); if (aboard[i]) p.npcKey = (w.ship || w.id) + ':' + aboard[i].cid; const wants = rand() < R.joinRoll; S.rescued.push({ id: w.id + ':' + i, person: p, pid: w.pid, ship: w.name, wants, at: S.t }); out.push(fullName(p)); }
+  if (w.ship) { const F0 = shipFates()[w.id]; if (F0) F0.k = 'repair'; }
+  for (let i = 0; i < w.n; i++) { const p = aboard[i] ? JSON.parse(JSON.stringify(aboard[i].person)) : makeVolunteer(w.pid); if (aboard[i]) p.npcKey = aboard[i].key; const wants = rand() < R.joinRoll; S.rescued.push({ id: w.id + ':' + i, person: p, pid: w.pid, ship: w.name, wants, at: S.t }); out.push(fullName(p)); }
   if (S.peoples[w.pid]) S.peoples[w.pid].attitude = Math.min(100, (S.peoples[w.pid].attitude || 0) + R.gratitude);
   log('🛟 We pulled ' + w.n + ' survivor' + (w.n > 1 ? 's' : '') + ' out of the wreck of the ' + w.name.replace(/^the /, '') + ': ' + out.join(', ') + '. Comms: each can join us or go home.', 'good'); return { names: out };
 }
@@ -5461,7 +5471,7 @@ function decideRescued(id, act) {   // act: 'join' | 'home'
   if (act === 'join') { if (awake().length >= beds()) return 'No free bunks. Build more quarters, or take them home.';
     const pid = 'x' + S.uid++, p = S.people[pid] = Object.assign(x.person, { id: pid, pod: 'none', state: 'active', reviveLeft: 0, duty: null, trainSkill: null, health: 80, morale: x.wants ? 65 : 45, xp: {}, isCaptain: false, exposure: {}, joined: Math.floor(S.t / DAY), rescued: x.ship });
     const C0 = P0.crew; if (C0 && C0.start) { p._dosing = true; for (const z of D.exp.zones) dose(p, C0.start.type, z.id, C0.start.ep); delete p._dosing; }
-    S.order.push(pid); if (LIFEON()) lifeInit(p); log(fullName(p) + ', rescued from the ' + x.ship.replace(/^the /, '') + ', joined the crew.', 'good'); }
+    S.order.push(pid); if (LIFEON()) lifeInit(p); if (p.npcKey) endPlace(p.npcKey, S.t, 'joined', bareShip(S.shipName)); log(fullName(p) + ', rescued from the ' + x.ship.replace(/^the /, '') + ', joined the crew.', 'good'); }
   else { if (S.peoples[x.pid]) S.peoples[x.pid].attitude = Math.min(100, (S.peoples[x.pid].attitude || 0) + R.perSurvivor); log(fullName(x.person) + ' went home to the ' + peopleName(x.pid) + ', grateful.', 'info'); }
   S.rescued.splice(i, 1); return '';
 }
@@ -5472,6 +5482,83 @@ function sharedRaids() {   // a fleet ship already dealt with it
     if (d) { S.distress.splice(S.distress.indexOf(d), 1); S.raidDone[id] = Math.floor(S.t / DAY); log('The ' + bareShip(m.ship) + ' answered the call from the ' + d.name.replace(/^the /, '') + '.', 'info'); }
     if (w) { S.wrecks.splice(S.wrecks.indexOf(w), 1); S.raidDone[id] = Math.floor(S.t / DAY); log('The ' + bareShip(m.ship) + ' reached the wreck of the ' + w.name.replace(/^the /, '') + ' first.', 'info'); } }
 }
+/* ---------- v0.108: crews change over time (most stay 2–10 years, a few 15–20), raids we don't stop have outcomes, and the big
+   things that happen to an NPC (joining a crew, marrying, dying in a raid) are shared with the fleet at check-in: earliest wins. ---------- */
+const YR = 365 * DAY;
+function forcedEnds() { return S.npcEnds || (S.npcEnds = {}); }   // crew place key → { t, why, who }
+function termLen(key) { const T = D.trf.npc.terms, r = trfRand(key + ':len'); const y = r() < T.longChance ? T.long[0] + r() * (T.long[1] - T.long[0]) : T.normal[0] + r() * (T.normal[1] - T.normal[0]); return Math.round(y * YR); }
+function slotAt(sid, i, t) {   // who holds crew place i on ship sid at time t: { g, key, cid, start, end }
+  const base = sid + ':c' + i, FE = forcedEnds(); let g = 0, start = -Math.floor(trfRand(base + ':ph')() * termLen(base));   // the first crews are part-way through their time
+  for (let n = 0; n < 400; n++) { const key = g ? base + 'g' + g : base, nat = start + termLen(key), fe = FE[key], end = fe && fe.t < nat ? Math.max(start + 1, fe.t) : nat;
+    if (t < end) return { g, key, cid: g ? 'c' + i + 'g' + g : 'c' + i, start, end }; start = end; g++; }
+  return { g, key: base + 'g' + g, cid: 'c' + i + 'g' + g, start, end: Infinity };
+}
+function slotHist(sid, i, g) {   // the stint of generation g in place i
+  const base = sid + ':c' + i, FE = forcedEnds(); let start = -Math.floor(trfRand(base + ':ph')() * termLen(base));
+  for (let k = 0; k <= g; k++) { const key = k ? base + 'g' + k : base, nat = start + termLen(key), fe = FE[key], end = fe && fe.t < nat ? Math.max(start + 1, fe.t) : nat; if (k === g) return { key, cid: k ? 'c' + i + 'g' + k : 'c' + i, start, end, forced: fe && fe.t < nat ? fe : null }; start = end; }
+}
+function whyLeft(f, h, person) {   // the story of how someone left their ship (the same in every game unless something forced it)
+  if (h.forced) return { k: h.forced.why, who: h.forced.who };
+  const r = trfRand(h.key + ':why'), age = (person.ageAtSleep || 30) + Math.max(0, (h.end - Math.max(h.start, 0))) / YR + Math.max(0, -h.start) / YR, x = r();
+  if (age >= 68 && x < 0.5) return { k: 'died' }; if (age >= 58) return { k: 'retired' };
+  const s = f.ship && shipById(f.ship.replace(/e\d+$/, '')), vs = s ? s.stops.filter(Boolean).flatMap(id => D.vlg ? villagesIn(id) : []).filter(v => v.pid === f.pid || v.kind === 'trading_post') : [];
+  if (vs.length && x < 0.45) return { k: 'settled', v: vs[Math.floor(r() * vs.length)].id }; if (x < 0.75) return { k: 'shipped' }; return { k: 'moved' };
+}
+function shipFates() { return S.shipFate || (S.shipFate = {}); }   // raid id → { s, k: 'ok'|'repair'|'taken'|'wreck'|'lost', from, until }
+function fateOf(sid, t) { let era = 0, now = null; for (const id in shipFates()) { const x = S.shipFate[id]; if (x.s !== sid || x.k === 'ok') continue; if (x.k === 'lost' && t >= x.until) era++; else if (t >= x.from && t < x.until) now = x; } return { era, now }; }
+function eraName(s, era) { if (!era) return s.name; const T = D.trf, r = trfRand(s.id + ':e' + era); return 'the ' + T.names.first[Math.floor(r() * T.names.first.length)] + ' ' + T.names.second[Math.floor(r() * T.names.second.length)]; }
+function setFate(raid, sid, k, days) { const F = shipFates(), was = F[raid]; if (was && (was.k === 'ok' || was.from <= S.t && was.k !== 'wreck')) return; F[raid] = { s: sid, k, from: S.t, until: S.t + Math.round(days * DAY) }; }
+function raidOutcome(d) {   // nobody stopped it: what happened, the same in every game
+  const R = D.trf.npc.raids.outcomes, r = trfRand(d.id + ':out'), x = r(), sid = d.ship && d.ship.replace(/e\d+$/, '');
+  if (x < R.helped) { if (sid) setFate(d.id, sid, 'repair', R.repairDays[0] + r() * (R.repairDays[1] - R.repairDays[0])); return 'helped'; }
+  if (x < R.helped + R.taken) { if (sid) setFate(d.id, sid, 'taken', R.takenDays[0] + r() * (R.takenDays[1] - R.takenDays[0])); return 'taken'; }
+  if (x < R.helped + R.taken + R.wrecked) { if (sid) setFate(d.id, sid, 'wreck', D.trf.npc.raids.survivorDays + R.repairDays[1]); return 'wreck'; }
+  if (sid) { setFate(d.id, sid, 'lost', R.lostDays); for (let i = 0; i < (d.crew || 3); i++) { const h = slotAt(d.ship, i, S.t); endPlace(h.key, S.t, 'lost'); } } return 'lost';
+}
+function endPlace(key, t, why, who) { const FE = forcedEnds(), was = FE[key]; if (was && was.t <= t) return false; FE[key] = { t, why, who: who || null }; return true; }
+function wreckExpires(w) {   // nobody from the fleet came: others picked some up
+  const R = D.trf.npc.raids.outcomes, r = trfRand(w.id + ':after'); let lost = 0; for (let i = 0; i < (w.crew || w.n); i++) if (r() >= R.pickedUp) { const h = slotAt(w.ship || w.id, i, w.at); if (endPlace(h.key, w.until, 'raid')) lost++; }
+  return lost;
+}
+const WHY = { died: 'passed away', retired: 'retired', settled: 'settled at ', shipped: 'signed on with another ship', moved: 'moved on to a new life', lost: 'was lost with the ship', raid: 'didn’t survive the raid', joined: 'joined the crew of the ' };
+function crewChangesDay() {   // our crew hear when someone they know left their ship
+  if (!NPC()) return; S.npcGone = S.npcGone || {}; const seen = new Set();
+  for (const id of S.order) { const p = P(id); if (!p || p.state !== 'active' || !p.contacts) continue;
+    for (const gid of Object.keys(p.contacts)) { const m = /^G:npc:([^:]+):c(\d+)(?:g(\d+))?$/.exec(gid); if (!m || S.npcGone[gid]) continue; const sid = m[1], i = +m[2], g = +(m[3] || 0), s = shipById(sid.replace(/e\d+$/, '')); if (!s) continue;
+      const h = slotHist(sid, i, g); if (!h || h.end > S.t) continue; const c = p.contacts[gid], f = { ship: sid, pid: s.pid }, person = seededPerson(s.pid, sid + ':' + h.cid) || { name: { first: '?', last: '' } }, w = whyLeft(f, h, person);
+      if (!seen.has(gid)) { seen.add(gid); const v = w.k === 'settled' && villageById(w.v), txt = c.n + ' ' + (WHY[w.k] || 'moved on') + (w.k === 'settled' ? (v ? v.name : 'a village') : w.k === 'joined' ? String(w.who || 'another ship') : '') + ' (' + eraName(s, 0).replace(/^the /, 'the ') + ').';
+        story(txt.charAt(0).toUpperCase() + txt.slice(1), [p.id], /died|lost|raid/.test(w.k) ? 'sad' : 'info'); log('📻 ' + txt, /died|lost|raid/.test(w.k) ? 'bad' : 'info'); }
+      if (/died|lost|raid/.test(w.k) && (c.a >= 2 || c.r)) moodlet(p, 'Lost ' + c.n.split(' ')[0], c.r || c.a >= 6 ? -14 : -6, c.r ? 10 : 4);
+      if (w.k === 'settled') { const v = villageById(w.v); if (v) { const ng = 'G:vil:' + v.id + ':s' + hstr(gid).toString(36); p.contacts[ng] = Object.assign({}, c, { s: v.name }); } }   // they can still be met, at the village
+      if (p.farLove && p.farLove.id === gid) { if (/died|lost|raid/.test(w.k)) { story(fullName(p) + ' lost ' + c.n + '.', [p.id], 'sad'); delete p.farLove; } else if (w.k === 'settled') p.farLove.id = 'G:vil:' + w.v + ':s' + hstr(gid).toString(36); }
+      S.npcGone[gid] = Math.floor(S.t / DAY); } }
+  for (const k in S.npcGone) if (Math.floor(S.t / DAY) - S.npcGone[k] > 400) delete S.npcGone[k];
+}
+function settlersOf(v) {   // people who left a ship to settle at this village, and live there now
+  if (!NPC() || !D.trf.npc.terms) return []; const out = [], sy = sysOf(v.sys); if (!sy) return out;
+  for (const o of S.map.systems) { if (!sameGal(o, sy) || Math.hypot(o.x - sy.x, o.y - sy.y) > D.trf.rules.reach) continue;
+    for (const s of rosterOf(o)) { if (!s.stops.includes(v.sys)) continue; for (let i = 0; i < Math.min(D.trf.npc.maxShown, s.crew); i++) { const cur = slotAt(s.id, i, S.t);
+      for (let g = Math.max(0, cur.g - 3); g < cur.g; g++) { const h = slotHist(s.id, i, g), person = seededPerson(s.pid, s.id + ':' + h.cid); if (!person) continue; const w = whyLeft({ ship: s.id, pid: s.pid }, h, person);
+        if (w.k === 'settled' && w.v === v.id && S.t - h.end < 15 * YR) out.push({ id: 's' + hstr('G:npc:' + s.id + ':' + h.cid).toString(36), person, from: s.name }); } } } }
+  return out.slice(-3);
+}
+function npcLifeInfo() {   // what we share: crew places that ended in our game (joined us, lost in raids we saw) and NPCs our crew married or got engaged to
+  const e = Object.entries(forcedEnds()).slice(-40).map(([k, x]) => [k, x.t, x.why, x.who || '']);
+  const m = []; for (const id of S.order) { const p = P(id); const fl = p && p.state === 'active' && p.farLove; if (fl && /^G:npc:/.test(fl.id) && (fl.married || fl.engaged != null)) m.push([fl.id.slice(6), fl.married ? 'm' : 'e', fullName(p), bareShip(S.shipName), fl.since || 0]); }
+  const fx = Object.entries(shipFates()).slice(-30).map(([r, x]) => [r, x.s, x.k, x.from, x.until]);
+  return { e, m: m.slice(0, 20), fx };
+}
+function sharedNpcLife() {
+  const F = S.fh; if (!F || !F.joined || !NPC()) return; S.npcLife = S.npcLife || {};
+  for (const mb of F.members || []) { if (mb.id === F.id || mb.status !== 'active' || !mb.info || !mb.info.nl) continue; const L = mb.info.nl, who = bareShip(mb.ship);
+    for (const x of (Array.isArray(L.fx) ? L.fx : []).slice(0, 30)) { const [r, s, k, from, until] = x; const was = shipFates()[r]; if (!was || k === 'ok' || (was.k !== 'ok' && +from < was.from)) S.shipFate[r] = { s: String(s), k: String(k), from: +from, until: +until }; }
+    for (const x of (Array.isArray(L.e) ? L.e : []).slice(0, 40)) { const [k, t, why, wh] = x, mine = forcedEnds()[k];
+      if (mine && mine.t <= +t) continue; forcedEnds()[k] = { t: +t, why: String(why), who: String(wh || who) };
+      if (mine && mine.why === 'joined') { const p = S.order.map(P).find(q => q && q.npcKey === k && q.state === 'active'); if (p) { p.state = 'departed'; p.duty = null; p.cause = 'had already joined the ' + (wh || who); log(fullName(p) + ' had already joined the ' + (wh || who) + ' before coming to us. They’ve gone to them.', 'info'); } } }
+    for (const x of (Array.isArray(L.m) ? L.m : []).slice(0, 20)) { const [key, kind, name, ship, since] = x, cur = S.npcLife[key]; if (cur && cur.since <= +since) continue; S.npcLife[key] = { kind, name: String(name).slice(0, 60), ship: String(ship).slice(0, 40), since: +since };
+      for (const p of S.order.map(P)) if (p && p.farLove && p.farLove.id === 'G:npc:' + key && !p.farLove.married && (p.farLove.since || 0) > +since) { log(p.farLove.name + ' was already promised to ' + name + ' of the ' + ship + '. ' + fullName(p) + ' is heartbroken.', 'bad'); moodlet(p, 'Heartbroken', -12, 5); delete p.farLove; } } }
+}
+function npcTaken(key) { const x = (S.npcLife || {})[key]; return x ? (x.kind === 'm' ? 'married to ' : 'engaged to ') + x.name + ' of the ' + x.ship : ''; }
 function metInfo() {   // shared with the fleet so friendships exist on both sides
   const out = []; for (const id of S.order) { const p = P(id); if (!p || !p.contacts) continue;
     for (const gid in p.contacts) { const c = p.contacts[gid], m = /^G:([^:]+):(.+)$/.exec(gid); if (!m || /^(st|pub|ten|tm)/.test(m[1])) continue; out.push({ p: p.id, pn: fullName(p), s: m[1], g: m[2], a: c.a, f: c.f, r: c.r || 0, lv: p.farLove && p.farLove.id === gid ? (p.farLove.married ? 'm' : p.farLove.engaged != null ? 'e' : 'l') : undefined }); } }
@@ -5493,7 +5580,7 @@ function fleetApply() {
     const who = bareShip(m.ship);   // v0.79.1: remember who charted it; systems with their colonies count as charted
     for (const g of Array.isArray(i.vis) ? i.vis.slice(0, 200) : []) { const id = lidOf(String(g)); if (sysOf(id) && !seen[id]) seen[id] = who; }
     for (const c of Array.isArray(i.cols) ? i.cols.slice(0, 40) : []) { const id = lidOf(String(c.s || '')); if (sysOf(id) && !seen[id]) seen[id] = who; } }
-  F.seen = seen; nameSwapOnce(); sharedTrails(); sharedMet(); try { sharedVillages(); sharedRaids(); } catch (e) {} try { sharedLifeEvents(); sharedIncidents(); } catch (e) {} return added;
+  F.seen = seen; nameSwapOnce(); sharedTrails(); sharedMet(); try { sharedVillages(); sharedRaids(); sharedNpcLife(); } catch (e) {} try { sharedLifeEvents(); sharedIncidents(); } catch (e) {} return added;
 }
 /* friends' ships and colonies, placed on our map */
 function fleetMarks() {
@@ -5805,7 +5892,7 @@ function fingerprint() {
 }
 
 const api = {
-  VERSION, DAY, DECKS, setData, jobsOf, jobAllowLeft, jobText, jobPost, jobCancel, jobsInfo, jobTakeIn, jobDoneIn, jobCanHandIn, jobHandOut, jobTakenMark, jobNote, putGift, crewNames, crewOf, knownAboard, dismissFriends, shipById, pullMap, myPull, SWITCH_DEFAULTS, canInvite, inviteAboard, distressOdds, answerDistress, letDistressGo, rescueWreck, decideRescued, villagesIn, knownVillages, villageCount, villageById, discoverVillage, revealOnPlanet, villageOffer, villageTrade, villageFolk, neighboursOf, vstate, trafficNow, trafficHere, trafficMet, peopleName, hailShip, tradeOffer, tradeWith, swapNews, farFamilyDay, cultureDay, incidentMaybe, incidentsOpen, answerIncident, banned, unban, crewRel, tenantFamilies, barNightCfg, setBarNight, barNightNow, nextBarNight, partyNow, throwStationParty, lifeEvent, lifeEvInfo, eventIdsToday, sharedLifeEvents, openAt, hoursText, roomHours, roomOpen, bizHours, bizOpenNow, dayOff, leaseAtRoom, bizTakeMul, balProd, balUse, setBalance, resetBalance, visitorLoad, adminRestoreStation, adminStationSupplies, coRel, coRelAdd, coRelWord, renegOdds, renegotiate, swapLease, leaseReqs, answerReq, setTeamBase, teamGuardPower, teamBusy, answerRoute, routeMissing, news, lease, leaseCo, leaseActive, leaseById, leaseBoard, leaseDeals, leaseTerms, leaseSpots, canLease, signLease, endLease, leaseTraffic, leaseTierCap, leasePerk, hireTeams, teamOdds, teamReady, visitorsOnBoard, clearGuests, setGuests, guestsHere, guestLeaves, colonyVisitors, metInfo, sharedMet, flightsOnMap, myGuns, groupDefense, sharedTrails, taxRate, colTax, colRemit, setColonyTax, canColBiz, openColBiz, closeColBiz, bizFair, canDealBiz, dealBiz, colonyForMail, friendColonies, flightAttackForTest: o => flightAttack(o), craftOut, craftWhere, threatInfo, lureOf, colSpare, colKeep, basedAt, canBaseCraft, baseCraft, recallCraft, canColonyCraft, colonyCraft, freightPlan, canFreight, sendFreight, addFreightRoute, dropFreightRoute, destName, attackTrail, addContract, raidTrail, relayPoints, relayHop, canBuildRelay, buildRelay, newsMood, evRegion, pickKindForTest: () => pickKind(), gunneryInfo: () => gunnery(), adminFinishAll, adminEvent, chartedBy, lostTo, bringBack, rollCrew, lookFill, lookText, nameSwapOnce, knownNames, rollable, fleetOn, fleetState, fleetGroup, fleetCanSend, sendMax, sendAwake, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, shipSnapshot, snapKey, fleetEvFollow, fleetEventIn, fleetEvOut, fleetHzLog, fleetDockInfo, fleetCanDock, fleetDock, dockShared, dockMood, fleetShoreLeave, canDockHere, fleetTradeCheck, fleetTradePaid, giftStore, makeStation, stationNote, stationDonate, stationInfo, stationTake, stationGiveBack, fleetHoldStation, bankOf, bankDeposit, bankWithdraw, scheduleDrop, sysOf, stationSysGid, hallList, hallPost, hallBuy, hallCancel, stc, stcText, stcPropose, stcVote, stcTally, stcCount, stcCarry, stcBanned, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
+  VERSION, DAY, DECKS, setData, jobsOf, jobAllowLeft, jobText, jobPost, jobCancel, jobsInfo, jobTakeIn, jobDoneIn, jobCanHandIn, jobHandOut, jobTakenMark, jobNote, putGift, crewNames, crewOf, rosterOf, slotAt, slotHist, whyLeft, settlersOf, npcTaken, raidOutcome, shipFates, fateOf, forcedEnds, npcLifeInfo, knownAboard, dismissFriends, shipById, pullMap, myPull, SWITCH_DEFAULTS, canInvite, inviteAboard, distressOdds, answerDistress, letDistressGo, rescueWreck, decideRescued, villagesIn, knownVillages, villageCount, villageById, discoverVillage, revealOnPlanet, villageOffer, villageTrade, villageFolk, neighboursOf, vstate, trafficNow, trafficHere, trafficMet, peopleName, hailShip, tradeOffer, tradeWith, swapNews, farFamilyDay, cultureDay, incidentMaybe, incidentsOpen, answerIncident, banned, unban, crewRel, tenantFamilies, barNightCfg, setBarNight, barNightNow, nextBarNight, partyNow, throwStationParty, lifeEvent, lifeEvInfo, eventIdsToday, sharedLifeEvents, openAt, hoursText, roomHours, roomOpen, bizHours, bizOpenNow, dayOff, leaseAtRoom, bizTakeMul, balProd, balUse, setBalance, resetBalance, visitorLoad, adminRestoreStation, adminStationSupplies, coRel, coRelAdd, coRelWord, renegOdds, renegotiate, swapLease, leaseReqs, answerReq, setTeamBase, teamGuardPower, teamBusy, answerRoute, routeMissing, news, lease, leaseCo, leaseActive, leaseById, leaseBoard, leaseDeals, leaseTerms, leaseSpots, canLease, signLease, endLease, leaseTraffic, leaseTierCap, leasePerk, hireTeams, teamOdds, teamReady, visitorsOnBoard, clearGuests, setGuests, guestsHere, guestLeaves, colonyVisitors, metInfo, sharedMet, flightsOnMap, myGuns, groupDefense, sharedTrails, taxRate, colTax, colRemit, setColonyTax, canColBiz, openColBiz, closeColBiz, bizFair, canDealBiz, dealBiz, colonyForMail, friendColonies, flightAttackForTest: o => flightAttack(o), craftOut, craftWhere, threatInfo, lureOf, colSpare, colKeep, basedAt, canBaseCraft, baseCraft, recallCraft, canColonyCraft, colonyCraft, freightPlan, canFreight, sendFreight, addFreightRoute, dropFreightRoute, destName, attackTrail, addContract, raidTrail, relayPoints, relayHop, canBuildRelay, buildRelay, newsMood, evRegion, pickKindForTest: () => pickKind(), gunneryInfo: () => gunnery(), adminFinishAll, adminEvent, chartedBy, lostTo, bringBack, rollCrew, lookFill, lookText, nameSwapOnce, knownNames, rollable, fleetOn, fleetState, fleetGroup, fleetCanSend, sendMax, sendAwake, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, shipSnapshot, snapKey, fleetEvFollow, fleetEventIn, fleetEvOut, fleetHzLog, fleetDockInfo, fleetCanDock, fleetDock, dockShared, dockMood, fleetShoreLeave, canDockHere, fleetTradeCheck, fleetTradePaid, giftStore, makeStation, stationNote, stationDonate, stationInfo, stationTake, stationGiveBack, fleetHoldStation, bankOf, bankDeposit, bankWithdraw, scheduleDrop, sysOf, stationSysGid, hallList, hallPost, hallBuy, hallCancel, stc, stcText, stcPropose, stcVote, stcTally, stcCount, stcCarry, stcBanned, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,
   bestAt, feud, oneCrew, canAmbassador, sendAmbassador, recallAmbassador, orbitHere, hopFor, canFly, flyTo, orbitIx, feedStep, rep, repWord, sentence, captainHand, camHand, sandbox, capBusy, inBrig, grudgeOf, targetBusy, geneList, putInLabs, labCap, labHeld, labStaff, clearStudy, freezeSpecimen, thawSpecimen, frozenCap, frozenTotal, out0, stationOfDuty, stationDuties, staffed, suitCost, scrapModule, kill, ageOf, stageOf, partnerOf, canRomance, makeChild, yearNow, couple, breakup, setLock, setManager, mgrState, officer, openPlaces, roleEff, specFor, roleOdds, lifeOf, setShift, relWord, LIFEON, buildQueue, setPriority, stripSection, buildNeed, isAlien, humanBody, homeType, homeBiome, aliensOf, canRecruit, recruit, declineOffer, homeCap, hasHome, tuneHabitat, unease, canFreeze, freeze,

@@ -1,5 +1,11 @@
 # Build log
 
+## v0.108.0 — crews over time, raid outcomes, shared NPC lives (Dec 13, 2026)
+- Crews change over the years: most people stay on a ship 2–10 years, a few 15–20, never forever. Then they retire, settle at a village on their ship's run, sign on elsewhere, start a new life, or (if old) pass away. Everyone else's game sees the same changes.
+- Your crew hear when someone they know moves on. Losing a friend hurts. Someone who settled at a village can still be met there: they come up with the villagers, and the friendship carries on.
+- Raids nobody stops now end in different ways, the same in every game: usually another ship helps and it's off its run a few weeks for repairs; sometimes raiders take the ship and fly it under their colours (old name and all); sometimes it's wrecked (survivors for 5 days; if the fleet doesn't come, others pick most of them up); rarely it's lost with all hands, and a new ship and crew take over its run.
+- Big NPC life events are shared with the fleet at check-in: someone joining a crew leaves their ship in every game; an NPC married or engaged to one ship's crew is taken in every game (shown on the hail card). If two games clash, the earliest wins and the other gets a note.
+
 ## v0.107.0 — regulars and old friends (Dec 13, 2026)
 - Ships now have routines: each has a home port (a village, trading post or people world) and a set run of stops nearby, flown at its own speed with a stay at each. The same ships come back as often as their run brings them. Every captain in the fleet sees the same ships in the same places. Raiders still roam.
 - More places mean more ships. Ours draw extra visits too: a docking bay, a visitor terminal, open businesses, tenants, a station's bar nights, and our colonies. We share that at check-in, so a fleet friend in the same system sees the same visitors.

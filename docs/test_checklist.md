@@ -555,3 +555,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Invite a crew aboard, let someone make a friend, wait for the ship to come back: a log note (★ in Nearby; inbox for close friends) and they carry on as friends.
 - [ ] Build a docking bay / visitor terminal / open businesses: more ships call where you're parked; your partner sees them too after a check-in.
 - [ ] Admin switch pull off: no extra visits.
+
+## v0.108 crews over time, raid outcomes, shared NPC lives
+- [ ] Hail a regular now and again much later (Settings → speed): some crew names change; crew who knew a leaver get a log/story line.
+- [ ] Let a distress call go a few times: you'll see "another ship answered", "flies under raider colours" (look for that name among raiders), wrecks, and rarely a loss.
+- [ ] Rescue survivors and have one join: your partner's game shows a new face in that crew place after check-in.
+- [ ] If one of your crew marries a ship's NPC, your partner's hail card shows them married to your crew member.

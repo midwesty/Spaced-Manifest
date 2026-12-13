@@ -2730,5 +2730,39 @@ SIM.advance(1440 * 2); sane(SIM.S);
     ok(pe(E1) === pe(E2), 'after check-in, a friend in the same system sees the same ships we drew (' + pe(E1) + ')'); }
   C.S.cfg.switches.pull = false; ok(!C.trafficNow(15 * 60 + C.DAY).some(x => x.pulled), 'switched off: no extra ships'); C.S.cfg.switches.pull = true;
 }
+// ---- 109. v0.108: crews change over time, raid outcomes, NPC life events shared across the fleet ----
+{
+  const A = freshSim(); A.newGame(1901); A.createCaptain({ name: { first: 'T', last: 'Urn' } }); const B = freshSim(); B.newGame(1901); B.createCaptain({ name: { first: 'U', last: 'Rn' } });
+  const YR = 365 * A.DAY, f = A.trafficNow(3000).find(x => x.regular && x.crew >= 4);
+  const names = t => A.crewOf(f, t).map(x => x.person.name.first + ' ' + x.person.name.last);
+  const n0 = names(0), n15 = names(15 * YR), same = n0.filter((n, i) => n === n15[i]).length; ok(same <= 1, 'after 15 years the crew has mostly changed (' + n0.join(', ') + ' → ' + n15.join(', ') + ')');
+  const lens = []; for (const sy of A.S.map.systems) for (const sh of A.rosterOf ? A.rosterOf(sy) : []) for (let i = 0; i < 3; i++) { const h = A.slotHist(sh.id, i, 2); if (h) lens.push((h.end - h.start) / YR); }
+  if (lens.length) { const longs = lens.filter(y => y > 12).length, mid = lens.filter(y => y >= 2 && y <= 10).length; ok(mid / lens.length > 0.8 && longs > 0 && lens.every(y => y < 21), 'most stay 2–10 years, a few 15–20, none forever (' + lens.length + ' stints, ' + longs + ' long)'); }
+  ok(JSON.stringify(A.crewOf(f, 9 * YR)) === JSON.stringify(B.crewOf(f, 9 * YR)), 'the same people come and go in every game');
+  // someone our crew knows moves on: they hear about it
+  const p = A.awake()[0], h0 = A.slotAt(f.ship, 0, A.S.t), gid = 'G:npc:' + f.ship + ':' + h0.cid; p.contacts = p.contacts || {}; p.contacts[gid] = { n: 'Old Friend', s: f.name, a: 8, f: 5, r: 0, t: A.S.t };
+  A.S.t = h0.end + 60; A.advance(A.DAY); const st = (A.S.stories || []).slice(-5).map(x => x.text).join(' | '); ok(/Old Friend/.test(st), 'when an old friend leaves their ship, the crew hear why: ' + st.slice(-140));
+  const w = A.whyLeft({ ship: f.ship, pid: f.pid }, A.slotHist(f.ship, 0, h0.g), A.crewOf(f, h0.start + 1)[0].person); if (w.k === 'settled') ok(Object.keys(p.contacts).some(k => k.startsWith('G:vil:' + w.v + ':s')), 'they settled at a village, where they can still be met');
+  // raid outcomes: the same in every game, spread as agreed
+  const cnt = { helped: 0, taken: 0, wreck: 0, lost: 0 }; for (let i = 0; i < 400; i++) { const o = A.raidOutcome({ id: 'tst' + i, crew: 3 }); cnt[o]++; }
+  ok(cnt.helped > 170 && cnt.helped < 270 && cnt.taken > 50 && cnt.wreck > 50 && cnt.lost > 5 && cnt.lost < 40, 'outcomes when nobody stops a raid: ' + JSON.stringify(cnt));
+  ok([0, 1, 2, 3, 4].every(i => A.raidOutcome({ id: 'same' + i, crew: 3 }) === B.raidOutcome({ id: 'same' + i, crew: 3 })), 'and every game reaches the same outcome');
+  // a commandeered ship flies under raider colours; a lost ship is replaced by a new one
+  const sid = f.ship, t1 = A.S.t; A.shipFates()['rx1'] = { s: sid, k: 'taken', from: t1, until: t1 + 30 * A.DAY };
+  const tk = A.trafficNow(t1 + A.DAY).find(x => x.ship === sid); ok(tk && tk.kind === 'raider' && /raider colours/.test(tk.name), 'a commandeered ship flies under raider colours: ' + (tk || {}).name);
+  A.shipFates()['rx1'] = { s: sid, k: 'repair', from: t1, until: t1 + 20 * A.DAY }; ok(!A.trafficNow(t1 + A.DAY).some(x => x.ship === sid) && A.trafficNow(t1 + 21 * A.DAY).some(x => x.ship === sid), 'a ship in for repairs is off its run, then back');
+  A.shipFates()['rx1'] = { s: sid, k: 'lost', from: t1, until: t1 + 30 * A.DAY }; const nw = A.trafficNow(t1 + 31 * A.DAY).find(x => x.ship === sid + 'e1'); ok(nw && nw.name !== f.name && A.crewNames(nw).map(n => n.first + n.last).join() !== A.crewNames(f).map(n => n.first + n.last).join(), 'a lost ship is replaced by a new ship and crew: ' + (nw || {}).name + ' was ' + f.name + ' / ' + (nw ? A.crewNames(nw).map(n => n.first).join() : '') + ' vs ' + A.crewNames(f).map(n => n.first).join());
+  delete A.shipFates()['rx1'];
+  // shared: someone joined our crew → they've left their ship in every game; earliest wins
+  const mk = (seed, id) => { const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(seed); X.createCaptain({ name: { first: 'T', last: 'C' } }); X.S.cfg.switches.fleet = true; Object.assign(X.fleetState(), { id, joined: true }); return X; };
+  const E1 = mk(1903, 'shipF1'), E2 = mk(1904, 'shipF2'), mem = () => [{ id: 'shipF1', ship: 'One', status: 'active', info: E1.fleetInfo() }, { id: 'shipF2', ship: 'Two', status: 'active', info: E2.fleetInfo() }];
+  E1.S.fh.members = mem(); E2.S.fh.members = mem(); E1.fleetApply(); E2.fleetApply(); const g = E1.trafficNow(E1.S.t).find(x => x.regular && x.from === E1.D.cluster.home.id) || E1.trafficNow(E1.S.t).find(x => x.regular);
+  const key = E1.crewOf(g)[0].key, who0 = E1.crewNames(g)[0]; E1.forcedEnds()[key] = { t: E1.S.t, why: 'joined', who: 'One' };
+  E2.S.fh.members = mem(); E2.fleetApply(); ok(E2.forcedEnds()[key] && JSON.stringify(E2.crewNames(g)[0]) !== JSON.stringify(who0) && JSON.stringify(E1.crewNames(g)[0]) !== JSON.stringify(who0), 'when someone joins a crew, they leave their ship in every fleet game (' + who0.first + ' → ' + E2.crewNames(g)[0].first + ')');
+  // NPC marriages are shared; a later engagement elsewhere is undone
+  const nk = g.ship + ':' + E2.crewOf(g)[1].cid, q = E2.awake()[0]; q.farLove = { id: 'G:npc:' + nk, name: E2.crewNames(g)[1].first, ship: g.name, since: E2.S.t + 500, engaged: 9 };
+  const pE = E1.awake()[0]; pE.farLove = { id: 'G:npc:' + nk, name: 'X', ship: g.name, since: E1.S.t, married: true }; E2.S.fh.members = mem(); E2.fleetApply();
+  ok(/married to/.test(E2.npcTaken(nk)) && !q.farLove, 'an NPC who married into one ship is married in every game; a later engagement elsewhere is called off (' + E2.npcTaken(nk) + ')');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
