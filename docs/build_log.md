@@ -1,5 +1,12 @@
 # Build log
 
+## v0.110.0 — the galaxy in 3D (Dec 13, 2026)
+- The 3D star map now shows what the flat map always did. Cluster view: ships on their routes as small shapes in their kind's colour (trader, Poignance, shuttle, raider, tenant), ships in port waiting beside their star, your craft in flight (blue), the villages, outposts and trading posts you've found beside their stars, and relays (violet rings).
+- System view: ships at a village's world circle that world; ships docked with us circle the Gale; arriving and departing ships come in from and head out to the edge of the system.
+- Tap a ship on either view for its card (hail, trade, invite from there). The Traffic filter on the star map applies to the 3D map too.
+- Ships holding off our side (every berth taken) are now easier to see in the exterior view.
+- Tests now check the 3D map itself, not only the lists.
+
 ## v0.109.0 — ships that look like ships, ship cards, stop anywhere (Dec 13, 2026)
 - On a station's hub deck, docked ships now look like themselves: their real exterior (hull, parts, paint), full size, joined by a tube at the airlock, the same model as the exterior view. (The old stand-in showed their deck floors.)
 - Tap any ship that isn't ours, docked or in the exterior view, and a card comes up first: for a fleet ship its captain, crew, where it is and when it last checked in, with View their ship and Comms; for an NPC ship its people, home port, crew (★ anyone your crew knows), with Hail and Invite aboard. No more being carried off to their ship by a tap.

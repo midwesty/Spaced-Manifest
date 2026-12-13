@@ -77,7 +77,7 @@ Updated: Dec 12, 2026 (after v0.103.0).
 - [ ] Later for NPC crews: people who sign on with another ship turn up on it; NPC couples and families among the crews; NPCs ageing visibly.
 - [ ] Later: answering a call from a jump away flies the Gale there for real; raider bases to track down.
 - [x] v0.109: docked ships on a station's hub deck drawn as their real exteriors; tap any other ship for a card first (fleet: captain, crew, where, View their ship; NPC: people, home port, crew, friends aboard, Hail / Invite); NPC ships dock with us (pull, invited crews, stations) at our terminal and bays in the exterior and deck views, in their people's colours; stop anywhere while under way (fuel for the unflown part stays in the tanks), resume or set a new course from deep space.
-- [ ] Next (v0.110): the galaxy in 3D: ship icons on routes, ⌂ villages, relays and our craft on the 3D cluster map; ships at villages and stations in the 3D system view; tap a ship for its card; 3D checks in the tests.
+- [x] v0.110: the galaxy in 3D: ship icons on routes, ⌂ villages, relays and our craft on the 3D cluster map; ships at villages and stations in the 3D system view; tap a ship for its card; 3D checks in the tests.
 
 ## Needs scoping
 - [ ] Choose your path: play as a pirate or criminal if you want — attack, board and capture NPC ships, piracy and smuggling, bounties on you, a reputation that opens some doors and closes others (builds on prize ships, capture missions and Run Gunners).

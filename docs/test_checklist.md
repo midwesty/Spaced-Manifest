@@ -567,3 +567,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Exterior view with a docking bay or visitor terminal and some pull: NPC ships parked at the berths in their colours; tap one: its card, Hail / Invite.
 - [ ] Set a course, then ⏸ Stop here on the star map: fuel goes up by the unflown part; the card says deep space; Resume, or tap another star and Set course from there.
 - [ ] Fly between worlds and stop: head for a different world.
+
+## v0.110 the galaxy in 3D
+- [ ] Star map → ✦ Cluster: little shapes moving between stars in their colours; ⌂-style markers beside stars where you've found places; violet rings at relays.
+- [ ] ☀ System: ships around a village's world, others coming in from the edge or heading out.
+- [ ] Tap a ship on either view: its card.
+- [ ] Traffic filter set to Traders: only traders on the 3D map too.
