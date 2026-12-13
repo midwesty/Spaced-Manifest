@@ -2818,5 +2818,18 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const human = A.S.order.map(id => A.S.people[id]).find(p => p && p.state === 'asleep' && !p.species); if (human) ok(/bunk/i.test(A.canWake(human.id)), 'but a human still needs quarters');
   ok(A.bedsAll() > A.beds() - 1, 'the Awake count includes habitat places');
 }
+// ---- 112. v0.112: a station sees the same traffic as the fleet; its pull is shared ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const H = freshSim(); H.setData(FD()); H.newGame(2201); H.createCaptain({ name: { first: 'F', last: 'Ounder' } }); H.S.cfg.switches.fleet = true; Object.assign(H.fleetState(), { id: 'shipFOUND1', joined: true });
+  const X = freshSim(); X.setData(FD()); X.newGame(2202); X.createCaptain({ first: 'Station', last: 'Master' });
+  ok(X.makeStation({ id: 'stTRAF01', name: 'Crossroads', founder: 'F', map: JSON.parse(JSON.stringify(H.S.map)), sys: H.S.map.here, peoples: H.S.peoples, code: H.brCode('shipFOUND1') }) === '', 'a fleet station is made');
+  const tt = 5 * X.DAY + 600; X.S.t = tt; H.S.t = tt; const reg = E => E.trafficNow(tt).filter(f => f.regular && !f.pulled).map(f => f.id + '>' + E.gidOf(f.to)).sort().join();
+  ok(reg(X).length > 0 && reg(X) === reg(H), 'the station sees exactly the ships the fleet sees');
+  ok(JSON.stringify(X.villagesIn(X.S.map.here).map(v => v.id)) === JSON.stringify(H.villagesIn(H.S.map.here).map(v => v.id)), 'and the same villages');
+  ok(X.stationPullNow() >= X.D.trf.pull.station, 'a station knows its own pull (' + X.stationPullNow() + ')');
+  H.S.fh.members = [{ id: 'shipFOUND1', ship: 'Founder', status: 'active', info: { st: { stTRAF01: { at: 1, pl: 9 } } } }]; H.S.fh.stations = [{ id: 'stTRAF01', name: 'Crossroads', sys: H.gidOf(H.S.map.here) }];
+  ok(H.pullMap()[H.S.map.here] >= 9, 'the fleet uses the pull the station last shared (' + H.pullMap()[H.S.map.here] + ')');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

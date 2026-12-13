@@ -1,5 +1,13 @@
 # Build log
 
+## v0.112.0 — traffic at stations, two fixes (Dec 13, 2026)
+- At a station's helm you now see traffic on the star map (flat and 3D) and Comms → Nearby ships: hail, trade (from the station's stores) and invite crews to the station.
+- Stations now use the fleet's galaxy ids, so the ships, villages and raids a station sees are the same ones everyone else sees. (Anything already docked or found at a station may reshuffle once.)
+- A station's pull (docks, terminal, businesses, tenants, bar nights) is shared at check-in, so a busy station draws more ships for the whole fleet, not a flat amount.
+- Calls for help near a station can be answered from its helm with its own craft, or "Use the station".
+- Fixed: a colony's request couldn't be turned down unless the Gale was in its system. Turn it down now works from anywhere.
+- Studying a language now says how far it got ("Language +8%, now 46%"). Some languages are slow: Thallin take about 13 studies, Lumari 10, Cindrak 5.
+
 ## v0.111.0 — rescues as real missions, your ship from the helm, habitat bunks (Dec 13, 2026)
 - Answering a call for help is a real mission now. Plan a response: pick craft, who goes (gunnery and flying count), a guard team, or take the Gale when the fight is in our own system. The plan shows how long it takes, whether you'll be in time, and the odds. Or ⚡ Send what's ready, which picks for you.
 - Raiders take 6–12 hours to finish a ship. Your help flies there in game time and the fight is settled when it arrives, from what actually went. Win: the ship is saved, its captain pays, its people are grateful. Lose: craft come back damaged, crew may be hurt, and the ship is wrecked.

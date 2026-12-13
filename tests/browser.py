@@ -884,6 +884,15 @@ def steps(pg, name):
             pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)"); pg.wait_for_timeout(150)
             pg.locator('[data-ad="stsupply"]').click(); pg.locator('[data-ad="stsupply"]').click(); pg.wait_for_timeout(300)
             if pg.evaluate("SIM.S.res.food") <= 0: errors.append(f'{name}: Restore starting supplies did not top up food')
+        # v0.112: traffic and Nearby ships at a station's helm too
+        pg.click('[data-tab="missions"]'); pg.wait_for_timeout(300)
+        if pg.locator('[data-msub="comms"]').count():
+            pg.click('[data-msub="comms"]'); pg.wait_for_timeout(400)
+            if pg.locator('#nearby').count() < 1: errors.append(f'{name}: no Nearby ships at the station helm')
+            pg.click('[data-msub="map"]'); pg.wait_for_timeout(400)
+            if pg.locator('#maptraffic').count() < 1: errors.append(f'{name}: no traffic on the star map at the station helm')
+        else: errors.append(f'{name}: no Comms at the station helm')
+        pg.click('[data-tab="ship"]'); pg.wait_for_timeout(400)
         # v0.111: our own ship's needs show at the station helm; something urgent pauses the game with a way back
         pg.evaluate("(() => { const H = UI_DEBUG.T.home(); H.S.distress = (H.S.distress || []).concat([{ id: 'rdHELM', sys: H.S.map.here, fid: 'x', ship: 'x', name: 'the Helm Test', pid: 'poignant', crew: 3, str: 5, at: H.S.t, until: H.S.t + 600 }]); })()")
         pg.click('[data-speed="1"]') if pg.locator('[data-speed="1"]').count() else None; pg.wait_for_timeout(2600)

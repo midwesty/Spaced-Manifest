@@ -580,3 +580,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Let a call go until it's a wreck: its card says how many days they can hold out (5–30); plan a rescue; survivors arrive with the craft and ask to join or go home.
 - [ ] At a station's helm: the bar shows "Your ship: N need you" with Go buttons; when something urgent happens to your ship the game pauses with Go to my ship.
 - [ ] With quarters full and a habitat tuned to their people: wake an alien sleeper — it works.
+
+## v0.112 traffic at stations, two fixes
+- [ ] At a station's helm: Space → Comms → Nearby ships, and traffic on the star map (both views). Hail a ship and trade.
+- [ ] You and your partner, same game day: the station and your ship see the same ships in that system.
+- [ ] A colony request while you're away from it: Turn it down works.
+- [ ] Study a language: a message says how much it went up.
