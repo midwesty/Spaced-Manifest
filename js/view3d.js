@@ -872,7 +872,7 @@ function systemView(container, SIM, opts) {
       seen.add(f.id); let o = tObjs.get(f.id); if (!o) { o = tMarker(f.craft ? 'craft' : f.kind, f.craft ? '#7fd3ff' : (KC[f.kind] || {}).color); o.userData.cl = true; o.traverse(q => { q.userData.ship = f.id; }); clGroup.add(o); tObjs.set(f.id, o); }
       const k = f.docked ? 1 : Math.max(0, Math.min(1, f.k)), p = at(a.x, a.y).lerp(at(b.x, b.y), k); let h = 0; for (const c of String(f.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
       if (f.docked) { const ang = (h % 628) / 100; p.add(new T.Vector3(Math.cos(ang) * 4.6, 0.6, Math.sin(ang) * 4.6)); } else p.y = 1.5;
-      o.position.copy(p); o.visible = true; if (!calm()) o.rotation.y = t * 0.8 + i; o.scale.setScalar(f.docked ? 0.8 : 1.1); });
+      o.position.copy(p); o.visible = true; if (!calm()) o.rotation.y = t * 0.8 + i; o.scale.setScalar(f.docked ? 1.3 : 2.0); });
     for (const [id, o] of tObjs) if (!seen.has(id)) { clGroup.remove(o); tObjs.delete(id); }
   }
   function systemTraffic(S, t, mine) {   // ships in this system: at a village's world, arriving from the edge, leaving for it
