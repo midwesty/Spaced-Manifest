@@ -157,7 +157,10 @@
    "gratitude": 5,
    "hurtChance": 0.35,
    "hurt": 25,
-   "survivorDays": 5,
+   "survivorDays": [
+    5,
+    30
+   ],
    "survivors": [
     1,
     5
@@ -180,6 +183,23 @@
     ],
     "lostDays": 30,
     "pickedUp": 0.7
+   },
+   "sortie": {
+    "_about": "v0.111: rescue missions. Raiders take finishHours to finish a ship; in-system flights take inSystemHours; the Gale engages in galeHours. Crew add (marksmanship + piloting) x skillPower. Losing damages craft and can hurt crew.",
+    "finishHours": [
+     6,
+     12
+    ],
+    "inSystemHours": 2,
+    "galeHours": 3,
+    "skillPower": 1.5,
+    "damage": [
+     15,
+     40
+    ],
+    "hurtChance": 0.35,
+    "hurt": 25,
+    "autoCraft": 2
    }
   },
   "terms": {

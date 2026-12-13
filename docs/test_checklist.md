@@ -573,3 +573,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] ☀ System: ships around a village's world, others coming in from the edge or heading out.
 - [ ] Tap a ship on either view: its card.
 - [ ] Traffic filter set to Traders: only traders on the 3D map too.
+
+## v0.111 rescues, your ship from the helm, habitat bunks
+- [ ] A call for help: 🛡 Plan a response: tick craft and crew (or the Gale if it's here); the plan shows time, in time or not, and odds; send them. Nothing settles until they arrive; then a win or a loss in the log; craft and crew come home.
+- [ ] ⚡ Send what's ready works the same, picking for you.
+- [ ] Let a call go until it's a wreck: its card says how many days they can hold out (5–30); plan a rescue; survivors arrive with the craft and ask to join or go home.
+- [ ] At a station's helm: the bar shows "Your ship: N need you" with Go buttons; when something urgent happens to your ship the game pauses with Go to my ship.
+- [ ] With quarters full and a habitat tuned to their people: wake an alien sleeper — it works.

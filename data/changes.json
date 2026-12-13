@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.111.0",
+   "date": "Dec 13, 2026",
+   "title": "rescues as real missions, your ship from the helm, habitat bunks",
+   "items": [
+    "Answering a call for help is a real mission now. Plan a response: pick craft, who goes (gunnery and flying count), a guard team, or take the Gale when the fight is in our own system. The plan shows how long it takes, whether you'll be in time, and the odds. Or ⚡ Send what's ready, which picks for you.",
+    "Raiders take 6–12 hours to finish a ship. Your help flies there in game time and the fight is settled when it arrives, from what actually went. Win: the ship is saved, its captain pays, its people are grateful. Lose: craft come back damaged, crew may be hurt, and the ship is wrecked.",
+    "Arrive too late and you find a wreck: if there's room aboard, your team brings survivors out. Wrecks now hold out 5–30 days (the same for everyone), not a flat 5. Rescues fly there and back; survivors choose join or go home when they arrive.",
+    "Missions under way show in Calls for help; your craft show on the star map while they fly.",
+    "At a station's helm, the helm bar shows what your own ship needs (with Go links), and anything urgent for your ship (a hazard, an encounter, a call for help) pauses the game and offers Go to my ship.",
+    "Alien habitats now count as bunks for the people they're tuned to (4 a room), for waking sleepers, new arrivals, hiring and volunteers. The Awake count includes them."
+   ]
+  },
+  {
    "v": "v0.110.1",
    "date": "Dec 13, 2026",
    "title": "station saves fixed",

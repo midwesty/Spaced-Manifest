@@ -884,6 +884,14 @@ def steps(pg, name):
             pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)"); pg.wait_for_timeout(150)
             pg.locator('[data-ad="stsupply"]').click(); pg.locator('[data-ad="stsupply"]').click(); pg.wait_for_timeout(300)
             if pg.evaluate("SIM.S.res.food") <= 0: errors.append(f'{name}: Restore starting supplies did not top up food')
+        # v0.111: our own ship's needs show at the station helm; something urgent pauses the game with a way back
+        pg.evaluate("(() => { const H = UI_DEBUG.T.home(); H.S.distress = (H.S.distress || []).concat([{ id: 'rdHELM', sys: H.S.map.here, fid: 'x', ship: 'x', name: 'the Helm Test', pid: 'poignant', crew: 3, str: 5, at: H.S.t, until: H.S.t + 600 }]); })()")
+        pg.click('[data-speed="1"]') if pg.locator('[data-speed="1"]').count() else None; pg.wait_for_timeout(2600)
+        if pg.locator('#helmgo').count() < 1: errors.append(f'{name}: an urgent call to our own ship did not reach the station helm')
+        else:
+            if not pg.evaluate('UI_DEBUG.paused'): errors.append(f'{name}: an urgent call to our own ship did not pause the game at the helm')
+            shot_el(pg, '#helmbar', path=f'{SHOTS}/{name}_48_helm_ship_alert.png'); pg.click('#helmok'); pg.wait_for_timeout(300)
+        pg.evaluate("(() => { const H = UI_DEBUG.T.home(); H.S.distress = (H.S.distress || []).filter(d => d.id !== 'rdHELM'); })()")
         # v0.110.1: station saves are packed small; a station too big to share never traps you at the helm
         pg.evaluate("UI_DEBUG.T.saveHelm()"); pg.wait_for_timeout(1500)
         sz = pg.evaluate("(() => { const s = UI_DEBUG.T.sta(); return s.size && s.size[s.id]; })()")
@@ -1154,13 +1162,26 @@ def steps(pg, name):
             if pg.locator('#distress').count() < 1: errors.append(f'{name}: no Calls for help card after a raid')
             else:
                 pg.locator('#distress').screenshot(path=f'{SHOTS}/{name}_41_distress.png')
-                n0 = pg.evaluate('(SIM.S.distress || []).length')
-                b = pg.locator('#distress [data-dsans], #distress [data-dsgo]').first
-                if b.count(): b.click(); pg.wait_for_timeout(300)
-                if pg.evaluate('(SIM.S.distress || []).length') >= n0 and n0: errors.append(f'{name}: answering or letting a call go did nothing')
+                # v0.111: plan a response: the planner opens, and sending them starts a mission (nothing settles instantly)
+                if pg.locator('#distress [data-sortie^="fight|"]').count():
+                    pg.locator('#distress [data-sortie^="fight|"]').first.click(); pg.wait_for_timeout(400)
+                    if pg.locator('.sheet #soGo').count() < 1: errors.append(f'{name}: the response planner did not open')
+                    else:
+                        pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_47_planner.png')
+                        if pg.locator('.sheet #soGo').is_enabled():
+                            pg.click('.sheet #soGo'); pg.wait_for_timeout(400)
+                            if pg.evaluate('(SIM.S.sorties || []).length') < 1: errors.append(f'{name}: sending help did not start a mission')
+                        else: pg.click('.sheet #soX'); pg.wait_for_timeout(200)
+                n0 = pg.evaluate('(SIM.S.distress || []).filter(d => !(SIM.S.sorties || []).some(s => s.target === d.id)).length')
+                pg.evaluate("(() => { const O = SIM.D.trf.npc.raids.outcomes; UI_DEBUG._o = Object.assign({}, O); Object.assign(O, { helped: 0, taken: 0, lost: 0, wrecked: 1 }); })()")
+                bb = pg.locator('#distress [data-dsgo]').first
+                if bb.count(): bb.click(); pg.wait_for_timeout(300)
+                pg.evaluate("Object.assign(SIM.D.trf.npc.raids.outcomes, UI_DEBUG._o)")
+                if n0 and pg.evaluate('(SIM.S.distress || []).filter(d => !(SIM.S.sorties || []).some(s => s.target === d.id)).length') >= n0: errors.append(f'{name}: letting a call go did nothing')
                 pg.evaluate("(() => { const w = (SIM.S.wrecks || [])[0]; if (w) w.sys = SIM.S.map.here; })()"); pg.click('[data-msub="map"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
                 if pg.locator('#distress [data-wrres]').count():
                     pg.locator('#distress [data-wrres]').first.click(); pg.wait_for_timeout(300)
+                    pg.evaluate("SIM.advance(5 * 60)"); pg.click('[data-msub="map"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
                     if pg.locator('#distress [data-rsc]').count() < 1: errors.append(f'{name}: rescued people have no choice to make')
                     else: pg.locator('#distress [data-rsc$="|home"]').first.click(); pg.wait_for_timeout(300)
             # v0.99: resource sliders in Settings, marked in Ship status; Back to defaults

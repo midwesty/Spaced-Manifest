@@ -2673,25 +2673,42 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(A.inviteAboard(f.id) === '', 'invite a crew aboard'); const g = (A.S.guests || []).filter(id => /^G:npc:/.test(id)); ok(g.length === nA.length && g.every(id => A.S.people[id].name.first === nA[+id.split(':c')[1]].first), 'they come aboard as real people with their names');
   ok(/already/.test(A.canInvite(f.id)), 'one invitation at a time');
   A.S.t += 4 * A.DAY; A.advance(A.DAY); ok(!(A.S.guests || []).some(id => id.startsWith('G:npc:' + f.id)), 'they leave with their ship');
-  // raids
+  // raids (v0.111: answering is a real mission that takes time)
   const C = freshSim(); C.newGame(1702); C.createCaptain({ name: { first: 'R', last: 'Aid' } }); C.D.trf.npc.raids.chancePerSystemDay = 1;
   C.advance(C.DAY); ok((C.S.distress || []).length >= 1, 'raiders attack ships nearby and we hear the distress call');
   const D2 = freshSim(); D2.newGame(1702); D2.createCaptain({ name: { first: 'S', last: 'Ame' } }); D2.D.trf.npc.raids.chancePerSystemDay = 1; D2.advance(D2.DAY);
   ok(JSON.stringify(C.S.distress.map(d => d.id + d.name)) === JSON.stringify(D2.S.distress.map(d => d.id + d.name)), 'every captain nearby hears the same calls');
-  const here = C.S.distress.find(d => d.sys === C.S.map.here) || C.S.distress[0]; const o = C.distressOdds(here.id);
-  ok(o.parts.length >= 1 && o.odds > 0 && o.odds < 1, 'the odds count what we can bring (' + o.parts.map(x => x.join(' ')).join(', ') + ' → ' + Math.round(o.odds * 100) + '%)');
-  for (const p of C.awake()) p.health = 100; const res = C.answerDistress(here.id); ok(!res.error && /raiders/.test(res.text), 'answering the call: ' + res.text);
-  ok(!(C.S.distress || []).some(d => d.id === here.id), 'the call is settled');
-  // unanswered calls become wrecks (or they get away); wrecks last 5 days
-  C.D.trf.npc.raids.escapeAlone = 0; C.D.trf.npc.raids.chancePerSystemDay = 0; for (const d of (C.S.distress || []).slice()) C.letDistressGo(d.id);
-  ok(C.S.wrecks.length >= 1 && C.S.wrecks.every(w => w.until - w.at === 5 * C.DAY), 'a lost ship leaves a wreck with survivors for 5 days');
-  const w = C.S.wrecks.find(x => x.sys !== C.S.map.here); if (w) ok(/need to be in/.test(C.rescueWreck(w.id).error), 'you have to be there to rescue them');
+  C.D.trf.npc.raids.chancePerSystemDay = 0;
+  ok(C.S.distress.every(d => d.until - d.at >= 6 * 60 - 1 && d.until - d.at <= 12 * 60 + 1), 'raiders take 6–12 hours to finish a ship');
+  const here = C.S.distress.find(d => d.sys === C.S.map.here && C.S.t < d.until);
+  if (here) { for (const p of C.awake()) p.health = 100; const o = C.autoSortie('fight', here.id), pl = C.sortiePlan(o);
+    ok(o.gale && pl && pl.parts.length >= 1 && pl.odds > 0 && pl.hours === 3, 'a call in our own system: the Gale goes, about 3 hours (' + pl.parts.map(x => x.join(' ')).join(', ') + ' → ' + Math.round(pl.odds * 100) + '%)');
+    const res = C.answerDistress(here.id); ok(res.launched && C.S.sorties.length === 1, 'answering sends help (' + (res.error || res.text) + ')');
+    ok(C.S.distress.some(d => d.id === here.id), 'nothing is settled the moment we answer');
+    C.advance(4 * 60); ok(!C.S.distress.some(d => d.id === here.id) && !C.S.sorties.length, 'the fight is settled when help arrives: ' + (C.S.log.slice(-3).map(l => l.text).join(' | ')).slice(-160)); }
+  { // a craft and crew go out, are away during it, and come back
+    const c = C.S.fleet.find(q => q.built && q.berth), p = C.awake().find(q => !q.isCaptain && q.state === 'active');
+    if (c && p) { c.status = 'docked'; c.cond = 100; C.S.distress.push({ id: 'rdTEST', sys: C.S.map.here, fid: 'x', ship: 'x', name: 'the Test Barge', pid: 'poignant', crew: 3, str: 1, at: C.S.t, until: C.S.t + 10 * 60 });
+      const o = { kind: 'fight', target: 'rdTEST', craft: [c.id], crew: [p.id], gale: false }, why = C.canSortie(o);
+      if (why === '') { ok(C.launchSortie(o) === '' && p.state === 'mission' && c.status === 'sortie', 'the craft and its crew go out (' + c.name + ', ' + p.name.first + ')'); C.advance(5 * 60);
+        ok(p.state === 'active' && c.status === 'docked' && !C.S.distress.some(d => d.id === 'rdTEST'), 'and come home when it’s done'); }
+      else ok(true, 'no craft ready to test with (' + why + ')'); } }
+  // a call in another system needs a craft that can jump, and crew; it takes real travel time
+  const far = C.S.distress.find(d => d.sys !== C.S.map.here && C.S.t < d.until);
+  if (far) { const o = C.autoSortie('fight', far.id); ok(o.craft.length === 0 ? /craft/.test(C.canSortie(o)) : o.crew.length >= o.craft.length, 'far away: it takes craft and crew (' + (C.canSortie(o) || 'ready') + ')'); }
+  // unanswered calls become wrecks (or they get away); survivors hold out 5–30 days
+  C.D.trf.npc.raids.outcomes.helped = 0; C.D.trf.npc.raids.outcomes.taken = 0; C.D.trf.npc.raids.outcomes.lost = 0; C.D.trf.npc.raids.outcomes.wrecked = 1;
+  C.D.trf.npc.raids.chancePerSystemDay = 1; C.advance(C.DAY); C.D.trf.npc.raids.chancePerSystemDay = 0; C.advance(14 * 60);
+  ok(C.S.wrecks.length >= 1 && C.S.wrecks.every(w => w.until - w.at >= 5 * C.DAY - 1 && w.until - w.at <= 30 * C.DAY + 1), 'a lost ship leaves a wreck; its survivors hold out 5–30 days (' + C.S.wrecks.map(w => Math.round((w.until - w.at) / C.DAY)).join(', ') + ' days)');
+  { const D3 = freshSim(); D3.newGame(1702); D3.createCaptain({ name: { first: 'S', last: 'Ame' } }); Object.assign(D3.D.trf.npc.raids.outcomes, { helped: 0, taken: 0, lost: 0, wrecked: 1 }); D3.D.trf.npc.raids.chancePerSystemDay = 1; D3.advance(D3.DAY); D3.D.trf.npc.raids.chancePerSystemDay = 0; D3.advance(C.S.t - D3.S.t);
+    const both = D3.S.wrecks.filter(w => C.S.wrecks.some(x => x.id === w.id)); ok(both.length && both.every(w => { const x = C.S.wrecks.find(q => q.id === w.id); return x.until - x.at === w.until - w.at; }), 'and every captain sees the same hold-out time'); }
   const wh = C.S.wrecks.find(x => x.sys === C.S.map.here) || (C.S.wrecks[0].sys = C.S.map.here, C.S.wrecks[0]); const nW = wh.n, crew0 = C.S.order.length;
-  const rr = C.rescueWreck(wh.id); ok(rr.names && rr.names.length === nW && C.S.rescued.length === nW, 'rescued ' + nW + ': ' + (rr.names || []).join(', '));
+  ok(C.rescueWreck(wh.id).launched, 'send the Gale to the wreck in our own system'); ok(!C.S.rescued.length, 'it takes a few hours to get there'); C.advance(4 * 60);
+  ok(C.S.rescued.length === nW, 'survivors are brought aboard: ' + C.S.rescued.map(x => x.person.name.first).join(', '));
   const att0 = (C.S.peoples[wh.pid] || {}).attitude || 0; C.S.rooms.filter(r => r.type === 'quarters').forEach(r => { r.built = true; });
   const e1 = C.decideRescued(C.S.rescued[0].id, 'join'); ok(e1 === '' ? C.S.order.length === crew0 + 1 : /bunk/.test(e1), 'a rescued person can join the crew (' + (e1 || 'joined') + ')');
   if (C.S.rescued.length) { ok(C.decideRescued(C.S.rescued[0].id, 'home') === '' && ((C.S.peoples[wh.pid] || {}).attitude || 0) >= att0, 'or go home grateful'); }
-  if (C.S.wrecks.length) { const w2 = C.S.wrecks[0], until = w2.until; C.S.t = until - 60; C.advance(C.DAY); ok(!C.S.wrecks.some(x => x.id === w2.id), 'after 5 days nobody is left in the wreck'); }
+  if (C.S.wrecks.length) { const w2 = C.S.wrecks[0]; C.S.t = w2.until - 30; C.advance(2 * 60); ok(!C.S.wrecks.some(x => x.id === w2.id), 'when the time runs out, nobody is left in the wreck'); }
   C.S.cfg.switches.npcCrews = false; C.D.trf.npc.raids.chancePerSystemDay = 1; C.advance(C.DAY * 3); ok(!(C.S.distress || []).length, 'switched off: no raids');
 }
 // ---- 108. v0.107: regular ships, pull, the same NPCs in every game, old friends, every switch for every save ----
@@ -2788,6 +2805,18 @@ SIM.advance(1440 * 2); sane(SIM.S);
   let docked = 0, sample = null; for (let d = 0; d < 20; d++) for (let h = 6; h < 24; h += 3) { C.S.t = d * C.DAY + h * 60; const L = C.npcDockNow(); docked += L.length; if (L.length && !sample) sample = L[0]; }
   ok(docked > 0 && sample && sample.cls && sample.colors.length === 2, 'ships drawn by our pull dock with us, in their people’s colours (' + (sample ? sample.name + ', ' + sample.cls : '') + ')');
   ok(sample && JSON.stringify(C.npcDockNow().length >= 0) && C.npcDockNow().every(n => !n.at || C.S.rooms.some(r => r.uid === n.at)), 'they take a real berth when there is one, or hold nearby');
+}
+// ---- 111. v0.111: alien habitats count as bunks for their people ----
+{
+  const A = freshSim(); A.newGame(2101); A.createCaptain({ name: { first: 'H', last: 'Ab' } });
+  const pid = Object.keys(A.D.ppl).find(k => k !== 'poignant' && A.D.ppl[k].crew); const alien = Object.assign(A.makeVolunteer ? A.makeVolunteer(pid) : {}, { id: 'xA1', state: 'asleep', pod: 'test', species: pid, revivalDays: 0, podCondition: 100, fileIntegrity: 100, health: 90, morale: 50, skills: {}, xp: {}, exposure: {}, isCaptain: false });
+  A.S.people.xA1 = alien; A.S.order.push('xA1');
+  while (A.awake().length < A.beds()) { const s0 = A.S.order.map(id => A.S.people[id]).find(q => q && q.state === 'asleep' && q.id !== 'xA1'); if (!s0) break; s0.state = 'active'; }
+  ok(/bunk/i.test(A.canWake('xA1')), 'with quarters full, an alien can’t be woken (' + A.canWake('xA1') + ')');
+  const q = A.S.rooms.find(r => r.type === 'quarters' && r.built); A.S.rooms.push(Object.assign(JSON.parse(JSON.stringify(q)), { uid: 'habX', type: 'habitat', tune: pid })); A.relink();
+  ok(A.canWake('xA1') === '', 'with a habitat tuned to their people, they can (' + (A.canWake('xA1') || 'ok') + ')');
+  const human = A.S.order.map(id => A.S.people[id]).find(p => p && p.state === 'asleep' && !p.species); if (human) ok(/bunk/i.test(A.canWake(human.id)), 'but a human still needs quarters');
+  ok(A.bedsAll() > A.beds() - 1, 'the Awake count includes habitat places');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

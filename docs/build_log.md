@@ -1,5 +1,13 @@
 # Build log
 
+## v0.111.0 — rescues as real missions, your ship from the helm, habitat bunks (Dec 13, 2026)
+- Answering a call for help is a real mission now. Plan a response: pick craft, who goes (gunnery and flying count), a guard team, or take the Gale when the fight is in our own system. The plan shows how long it takes, whether you'll be in time, and the odds. Or ⚡ Send what's ready, which picks for you.
+- Raiders take 6–12 hours to finish a ship. Your help flies there in game time and the fight is settled when it arrives, from what actually went. Win: the ship is saved, its captain pays, its people are grateful. Lose: craft come back damaged, crew may be hurt, and the ship is wrecked.
+- Arrive too late and you find a wreck: if there's room aboard, your team brings survivors out. Wrecks now hold out 5–30 days (the same for everyone), not a flat 5. Rescues fly there and back; survivors choose join or go home when they arrive.
+- Missions under way show in Calls for help; your craft show on the star map while they fly.
+- At a station's helm, the helm bar shows what your own ship needs (with Go links), and anything urgent for your ship (a hazard, an encounter, a call for help) pauses the game and offers Go to my ship.
+- Alien habitats now count as bunks for the people they're tuned to (4 a room), for waking sleepers, new arrivals, hiring and volunteers. The Awake count includes them.
+
 ## v0.110.1 — station saves fixed (Dec 13, 2026)
 - A busy station could outgrow the fleet's shared storage (360k) and trap its captain at the helm. Station saves are now packed about 5× smaller before they're shared, so a station can grow to several times today's biggest. Nothing is thrown away; old saves still load. Everyone in the fleet needs this version to open a station saved by it.
 - Never trapped again: if a station ever is too big to share, you can still go back to your ship. It's kept on this device (and in its copies) and keeps trying to save; others who open it meanwhile get the last copy that fit.
