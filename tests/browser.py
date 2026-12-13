@@ -120,7 +120,7 @@ def steps(pg, name):
     pg.click('[data-bm="build"]'); pg.click('[data-bt="lift"]'); pg.select_option('#bpx', index=22); pg.select_option('#bpy', index=9); pg.click('#bplace')
     pg.click('[data-dk="1"]'); pg.click('[data-bm="repair"]'); pg.click('.optlist > div:last-child [data-rep]')
     if not pg.evaluate("SIM.S.rooms.some(r => r.type === 'lift' && r.deck === 1)"): errors.append(f'{name}: lift stop did not appear on the lower deck')
-    pg.click('[data-bm="build"]'); pg.click('[data-bt="quarters"]'); pg.click('[data-bv="block"]'); pg.select_option('#bpx', index=23); pg.select_option('#bpy', index=8); pg.click('#bplace')
+    pg.click('[data-bm="build"]'); pg.click('[data-bt="quarters"]'); pg.click('#bvpb'); pg.click('#bvpl [data-shp="block"]'); pg.select_option('#bpx', index=23); pg.select_option('#bpy', index=8); pg.click('#bplace')
     pg.evaluate("SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink()")
     pg.click('[data-bm="look"]'); pg.wait_for_timeout(800)
     if not pg.evaluate("SIM.S.rooms.filter(r => r.deck === 1).every(r => SIM.isLinked(r)) && SIM.S.rooms.some(r => r.deck === 1 && r.type === 'quarters')"):
