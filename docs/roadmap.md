@@ -77,6 +77,8 @@ Updated: Dec 12, 2026 (after v0.103.0).
 - [ ] Later for NPC crews: people who sign on with another ship turn up on it; NPC couples and families among the crews; NPCs ageing visibly.
 - [ ] Later: answering a call from a jump away flies the Gale there for real; raider bases to track down.
 - [x] v0.109: docked ships on a station's hub deck drawn as their real exteriors; tap any other ship for a card first (fleet: captain, crew, where, View their ship; NPC: people, home port, crew, friends aboard, Hail / Invite); NPC ships dock with us (pull, invited crews, stations) at our terminal and bays in the exterior and deck views, in their people's colours; stop anywhere while under way (fuel for the unflown part stays in the tanks), resume or set a new course from deep space.
+- [x] v0.110.1: station saves packed about 5× smaller; never trapped at a station's helm (a station too big to share is kept on this device); save size in Admin with a warning at 80%; device copies never replaced by older ones.
+- [ ] Traffic, the 3D map's ships and Comms → Nearby ships at a station's helm too (Mat asked, Dec 13).
 - [x] v0.110: the galaxy in 3D: ship icons on routes, ⌂ villages, relays and our craft on the 3D cluster map; ships at villages and stations in the 3D system view; tap a ship for its card; 3D checks in the tests.
 
 ## Needs scoping

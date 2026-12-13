@@ -7,7 +7,7 @@ const app = $('#app'), live = $('#live');
 const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', crewNames: 'names.json', morale: 'morale.json', freight: 'freight.json', changes: 'changes.json', leases: 'leases.json', hours: 'hours.json', traffic: 'traffic.json', villages: 'villages.json', tips: 'tips.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', economy: 'economy.json', challenges: 'challenges.json', fleet: 'fleet.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true, eventSlow: true }, toastT: 0, lastLogLen: 0 };
-window.UI_DEBUG = UI; UI.openShipCard = id => openShipCard(id); UI.bugReportText = () => bugReportText(); UI.openWhatsNew = s => openWhatsNew(s); UI.T = { fleetLive: () => fleetLive(), stationList: () => stationList(), stationEngine: id => stationEngine(id), needsYou: () => needsYou(), sta: () => STA, fst: () => FST }; UI.openVault = openVault; UI.openVisitor = p => openVisitor(p); UI.portrait = (...a) => portrait(...a); UI.openPerson = openPerson;
+window.UI_DEBUG = UI; UI.openShipCard = id => openShipCard(id); UI.bugReportText = () => bugReportText(); UI.openWhatsNew = s => openWhatsNew(s); UI.T = { fleetLive: () => fleetLive(), stationList: () => stationList(), stationEngine: id => stationEngine(id), needsYou: () => needsYou(), sta: () => STA, fst: () => FST, stn: () => STN(), saveHelm: () => saveHelm() }; UI.openVault = openVault; UI.openVisitor = p => openVisitor(p); UI.portrait = (...a) => portrait(...a); UI.openPerson = openPerson;
 try { UI.statusOpen = localStorage.getItem('manifest.statusOpen') !== '0'; } catch (_) {}
 document.addEventListener('toggle', e => { if (e.target && e.target.id === 'statusbox') { UI.statusOpen = e.target.open; try { localStorage.setItem('manifest.statusOpen', e.target.open ? '1' : '0'); } catch (_) {} } }, true);   // read-only peek for the test harness
 let D, S, HOME = null;   // HOME: our own ship's engine; SIM can be a station's while we hold its helm (v0.72)
@@ -2607,7 +2607,7 @@ function viewMenu(m) {
    <label class="field"><span>While you're away</span><select id="soff">${D.config.offline.modes.map(x => `<option value="${x.id}"${S.cfg.offlineMode === x.id ? ' selected' : ''}>${x.id[0].toUpperCase() + x.id.slice(1)} — ${esc(x.note)}</option>`).join('')}</select></label></section>
   <section class="card"><details><summary>Admin tools (testing)</summary>
    <div class="row" style="margin-top:8px"><button class="btn small" data-ad="res">+50 of everything</button><button class="btn small" data-ad="trust">Trust +20</button><button class="btn small" data-ad="villages">Reveal villages here</button><button class="btn small" data-ad="day">Skip 1 day</button><button class="btn small" data-ad="colony">Found a test colony here</button><label class="row" style="min-height:40px;gap:6px"><input type="checkbox" id="sport"${UI.settings.teleport ? ' checked' : ''} style="width:22px;height:22px"> ⚡ Teleport on the star map (testing only)</label><button class="btn small" data-ad="week">Skip 7 days</button><button class="btn small" data-ad="wake">Wake CAM's pick instantly</button><button class="btn small" data-ad="build">Finish construction</button><button class="btn small" data-ad="heal">Heal everyone</button></div>
-   ${S.station ? `<div class="card" style="margin-top:8px;padding:8px" id="strescue"><strong>🛰 ${esc(S.station.name)}</strong><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px"><button class="btn small" data-ad="strestore">Restore the station (bring everyone back, repair everything)</button><button class="btn small" data-ad="stsupply">Restore starting supplies (top up only)</button><button class="btn small" data-ad="stbackups">Earlier copies on this device…</button></div></div>` : ''}
+   ${S.station ? `<div class="card" style="margin-top:8px;padding:8px" id="strescue"><strong>🛰 ${esc(S.station.name)}</strong>${atHelm() && STA.size && STA.size[STA.id] ? `<p class="muted" style="font-size:.84rem;margin:2px 0" id="stsize">Save size: ${Math.round(STA.size[STA.id].packed / 1000)}k of ${Math.round(STA.size[STA.id].max / 1000)}k shared space (${Math.round(STA.size[STA.id].raw / 1000)}k before packing).</p>` : ''}<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px"><button class="btn small" data-ad="strestore">Restore the station (bring everyone back, repair everything)</button><button class="btn small" data-ad="stsupply">Restore starting supplies (top up only)</button><button class="btn small" data-ad="stbackups">Earlier copies on this device…</button></div></div>` : ''}
    <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap;align-items:flex-end"><label class="field" style="margin:0"><span>Trigger an event now</span><select id="adev">${(D.events && D.events.kinds || []).map(k => `<option value="${esc(k.id)}">${esc((k.icon || '') + ' ' + k.label)}</option>`).join('')}<option value="prize">🏴 A beaten raider to board (prize)</option><option value="colony_raid">🏕 A raid on one of our colonies</option><option value="comms_request">📡 A signal for the comms team to trace</option><option value="lab_request">🔬 A sample request from the lab</option><option value="raider_trail">🎯 A raider trail to follow</option><option value="convoy_request">🛡 A convoy that needs an escort</option></select></label><button class="btn small" id="adevgo">Trigger</button></div>
    ${[...new Set(Object.keys(SIM.SWITCH_DEFAULTS || {}).concat(Object.keys(S.cfg.switches)))].map(k => { const on = S.cfg.switches[k] != null ? !!S.cfg.switches[k] : !!(SIM.SWITCH_DEFAULTS || {})[k]; return `<label class="row" style="min-height:36px"><input type="checkbox" data-sw="${k}"${on ? ' checked' : ''}> ${esc(SWITCH_LABELS[k] || k)} <span class="muted" style="font-size:.8rem">(${esc(k)})</span></label>`; }).join('')}
    <p class="muted" style="font-size:.8rem">Version ${SIM.VERSION} · seed ${S.seed} · fingerprint ${SIM.fingerprint()}</p></details></section>`;
@@ -4089,9 +4089,24 @@ function stationList() {
   return out;
 }
 async function newEngine() { const X = await FLEET.sandbox(); X.setData(D); return X; }
+/* v0.110.1: station saves are compressed (deflate, then URL-safe base64, 'Z1:' in front and '~' at the end so no Sheet cell can turn into a number or date).
+   About 4–5 times smaller. Old uncompressed saves still load. */
+async function stPack(json) {
+  if (typeof CompressionStream === 'undefined') return json;
+  const s = new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw')), u = new Uint8Array(await new Response(s).arrayBuffer()); let bin = '';
+  for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return 'Z1:' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + '~';
+}
+async function stUnpack(data) {
+  if (typeof data !== 'string' || !data.startsWith('Z1:')) return data;
+  if (typeof DecompressionStream === 'undefined') throw new Error('This browser can’t open compressed station saves. Update it, then try again.');
+  let b = data.slice(3).replace(/~$/, '').replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; const bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+}
+window.STPACK = { pack: stPack, unpack: stUnpack };
 async function stationData(st) {   // the station's saved game, from our save or the fleet's Sheet
   if (st.local) return HOME.S.localSt[st.id].data;
-  const r = await FLEET.call(fleetCfg(), { act: 'stget', ship: shipCard(), id: st.id }); if (!r.ok) throw new Error(r.error); return r.data;
+  const r = await FLEET.call(fleetCfg(), { act: 'stget', ship: shipCard(), id: st.id }); if (!r.ok) throw new Error(r.error); return await stUnpack(r.data);
 }
 function catchUpStation(X, since) {   // time the station spent unattended, only if it's set to keep running (v0.98.2: by default it simply waits)
   if (!(X.S.cfg && X.S.cfg.bgRun)) return 0;
@@ -4106,14 +4121,17 @@ async function saveHelm() {   // v0.98.2: if our hold on the helm lapsed (a slee
 document.addEventListener('visibilitychange', () => { try { if (document.hidden) { if (atHelm()) { STA.savedAt = Date.now(); saveHelm(); } } else if (atHelm()) { STA.savedAt = Date.now(); saveHelm(); } } catch (e) {} });   // save on leaving; refresh the helm on return
 async function backupStation(id, X) {   // v0.98.2: each device keeps its last 3 daily copies of every station it runs
   try { if (!window.STORE || !STORE.put) return; const day = Math.floor(X.S.t / X.DAY), key = 'stbak:' + id, list = (await STORE.get(key)) || [];
-    if (list.length && list[list.length - 1].day === day) list[list.length - 1] = { day, at: Date.now(), data: X.serialize() }; else list.push({ day, at: Date.now(), data: X.serialize() });
+    const t = X.S.t || 0, same = list.findIndex(c => c.day === day); if (list.some(c => (c.t || 0) > t && c.day >= day)) return;   // v0.110.1: never replace a newer copy with an older one
+    if (same >= 0) list[same] = { day, t, at: Date.now(), data: X.serialize() }; else list.push({ day, t, at: Date.now(), data: X.serialize() }); list.sort((a, b) => (a.t || a.day * 1440) - (b.t || b.day * 1440));
     await STORE.put(key, list.slice(-3)); } catch (e) { console.warn('station backup:', e); }
 }
 async function storeStation(id, X, release) {   // save the station back where it lives
   const data = X.serialize(), H = HOME.S; backupStation(id, X);
   if (H.localSt && H.localSt[id]) { H.localSt[id].data = data; H.localSt[id].name = X.S.station.name; H.localSt[id].at = Date.now(); H.localSt[id].sys = X.S.map.trip ? '>' + X.S.map.trip.to : X.S.map.here; return ''; }
-  if (data.length > STN().maxSaveChars) { STA.err = X.S.station.name + ' has grown too big to store (' + Math.round(data.length / 1000) + 'k of ' + Math.round(STN().maxSaveChars / 1000) + 'k). Keep this game open and tell Claude.'; return 'The station has grown too big to store.'; }
-  try { const r = await FLEET.call(fleetCfg(), { act: 'stput', ship: shipCard(), id, data, name: X.S.station.name, sys: X.stationSysGid(), release: !!release }); if (r.ok) { STA.err = ''; const L = (HOME.S.fh || {}).stations || []; const row = L.find(q => q.id === id); if (row) row.sys = X.stationSysGid(); } return r.ok ? '' : r.error; } catch (e) { return e.message || String(e); }
+  let packed; try { packed = await stPack(data); } catch (e) { packed = data; } const max = STN().maxSaveChars; STA.size = STA.size || {}; STA.size[id] = { raw: data.length, packed: packed.length, max };
+  if (packed.length > max) { STA.err = X.S.station.name + ' has grown too big to store (' + Math.round(packed.length / 1000) + 'k of ' + Math.round(max / 1000) + 'k, packed). It’s kept on this device; tell Claude.'; return 'The station has grown too big to store.'; }
+  if (packed.length > max * 0.8) STA.warn = X.S.station.name + '’s save is ' + Math.round(packed.length / max * 100) + '% full (' + Math.round(packed.length / 1000) + 'k of ' + Math.round(max / 1000) + 'k). Tell Claude before it fills.'; else STA.warn = '';
+  try { const r = await FLEET.call(fleetCfg(), { act: 'stput', ship: shipCard(), id, data: packed, name: X.S.station.name, sys: X.stationSysGid(), release: !!release }); if (r.ok) { STA.err = ''; const L = (HOME.S.fh || {}).stations || []; const row = L.find(q => q.id === id); if (row) row.sys = X.stationSysGid(); } return r.ok ? '' : r.error; } catch (e) { return e.message || String(e); }
 }
 async function foundStation(name, solo) {
   const K = STN(), H = HOME.S; name = String(name || '').trim().slice(0, 40); if (!name) return 'Give the station a name.';
@@ -4138,7 +4156,7 @@ async function takeHelm(id, ready) {
   let X = ready || (STA.keep[id] && STA.keep[id].X) || null, days = 0;
   try {
     if (!st.local) { const r = await FLEET.call(fleetCfg(), { act: 'sthelm', ship: shipCard(), id, take: true }); if (!r.ok) throw new Error(r.error);
-      if (!X) { X = await newEngine(); X.load(JSON.parse(r.data)); days = catchUpStation(X, r.at); } }
+      if (!X) { X = await newEngine(); X.load(JSON.parse(await stUnpack(r.data))); days = catchUpStation(X, r.at); } }
     else if (!X) { X = await newEngine(); X.load(JSON.parse(HOME.S.localSt[id].data)); days = catchUpStation(X, HOME.S.localSt[id].at); }
   } catch (e) { AUDIO.play('error'); return toast(e.message || String(e), 7000); }
   if (X.stcBanned && X.stcBanned(bankKeyMe())) { if (!st.local) { try { await FLEET.call(fleetCfg(), { act: 'sthelm', ship: shipCard(), id, take: false }); } catch (e) {} } AUDIO.play('error'); return toast('The station’s council took away your helm rights. Ask them to vote them back.', 7000); }
@@ -4150,8 +4168,9 @@ async function takeHelm(id, ready) {
 }
 async function leaveHelm(quiet) {
   if (!atHelm()) return; const id = STA.id, X = STA.X;
-  const e = await storeStation(id, X, true); if (e) toast('Couldn’t save the station: ' + e + ' It stays at your helm; try again.', 7000);
-  if (e) return;
+  const e = await storeStation(id, X, true);
+  if (e && /too big/.test(e)) { STA.keep[id] = { X, local: false, savedAt: Date.now(), stuck: true }; toast('The station is too big to share, so it’s kept on this device (and in its backups) while you go back to your ship. Others who open it now get the last copy that fit. Tell Claude.', 9000); }   // v0.110.1: never trapped at the helm
+  else if (e) { toast('Couldn’t save the station: ' + e + ' It stays at your helm; try again.', 7000); return; }
   const local = !!(HOME.S.localSt && HOME.S.localSt[id]); if (local) STA.keep[id] = { X, local: true, savedAt: Date.now() };
   Object.assign(STA, { X: null, id: null, mode: null }); swapTo(HOME);
   if (!quiet) { toast('Back aboard the ' + HOME.bareShip(HOME.S.shipName) + '.'); announce('Back aboard your own ship.'); }
@@ -4164,7 +4183,7 @@ function swapTo(E) {   // the whole interface now reads and runs this engine
 function stationTick(gameMin) {   // stations we keep: only those set to keep running, only while our own game is running, with away-time safety
   const running = !UI.paused && !(UI.sheet && !UI.sheet.side && UI.settings.pauseMenus);
   for (const id in STA.keep) { const k = STA.keep[id]; try { if (running && k.X.S.cfg && k.X.S.cfg.bgRun) { k.X.S.offlineRun = true; try { k.X.advance(gameMin); } finally { k.X.S.offlineRun = false; } } } catch (e) { console.warn('station', id, e); delete STA.keep[id]; continue; }
-    if (Date.now() - (k.savedAt || 0) > (STN().saveEveryMinutes || 3) * 60000) { k.savedAt = Date.now(); storeStation(id, k.X, false).then(er => { if (er && !k.local && !/too big/.test(er)) { delete STA.keep[id]; } }); } }   // a station too big to store stays in memory (and the warning stays up) rather than being dropped
+    if (Date.now() - (k.savedAt || 0) > (STN().saveEveryMinutes || 3) * 60000) { k.savedAt = Date.now(); storeStation(id, k.X, false).then(er => { if (er && !k.local && !/too big/.test(er)) { delete STA.keep[id]; } else if (!er && k.stuck) { delete STA.keep[id]; STA.err = ''; } }); } }   // a station too big to store stays in memory (and the warning stays up) rather than being dropped
   if (atHelm() && Date.now() - STA.savedAt > (STN().saveEveryMinutes || 3) * 60000) { STA.savedAt = Date.now(); saveHelm(); }
 }
 /* v0.91: colony freight that reached a station: into its stores, or our bank account there */
@@ -4190,7 +4209,7 @@ async function stationKeepers(F) {   // after a check-in: keep a fleet station n
     if (x.helm && x.helm !== me && mine) { delete STA.keep[x.id]; continue; }   // someone took the helm: let go
     if (!x.helm && (!x.keeper || x.keeper === me) && !mine && !(atHelm() && STA.id === x.id) && Object.keys(STA.keep).filter(k => !STA.keep[k].local).length < 3) {
       try { const r = await FLEET.call(fleetCfg(), { act: 'stkeep', ship: shipCard(), id: x.id, want: true }); if (!r.ok || !r.data) continue;
-        const X = await newEngine(); X.load(JSON.parse(r.data)); catchUpStation(X, r.at); STA.keep[x.id] = { X, local: false, savedAt: Date.now() }; } catch (e) { console.warn('keep station:', e); } }
+        const X = await newEngine(); X.load(JSON.parse(await stUnpack(r.data))); catchUpStation(X, r.at); STA.keep[x.id] = { X, local: false, savedAt: Date.now() }; } catch (e) { console.warn('keep station:', e); } }
     else if (mine && !mine.local && x.keeper === me) { try { await FLEET.call(fleetCfg(), { act: 'stkeep', ship: shipCard(), id: x.id }); } catch (e) {} } }
   for (const m of F.stMailIn || []) { const E = (atHelm() && STA.id === m.to) ? STA.X : STA.keep[m.to] && STA.keep[m.to].X; if (!E) continue;
     if (m.kind === 'crew' && E.serialize().length + String(m.payload || '').length + 2000 > STN().maxSaveChars) { STA.err = 'Not enough room to store new residents at ' + E.S.station.name + ' yet: they wait safely in the fleet Sheet.'; continue; }   // v0.82.1: never take people in that we can't save
@@ -4232,7 +4251,7 @@ function openStationSheet(id) { const st = stationList().find(x => x.id === id);
 function stationsCard(only) {
   if (!STN()) return ''; if (!only) checkLost(); const lost = (UI.lost || []).filter(x => HOME.S.people[x.id] && HOME.S.people[x.id].state === 'departed');
   const lostH = !only && lost.length ? `<div class="card" role="alert" style="border-color:#d9472b;padding:8px;margin:0 0 8px"><strong>${lost.length} transfer${lost.length === 1 ? '' : 's'} never arrived</strong><p style="margin:2px 0 6px;font-size:.88rem">${lost.map(x => esc(HOME.fullName(HOME.S.people[x.id])) + ' (to ' + esc(x.st) + ')').join(', ')}. The station took them in but couldn’t save before it closed. Their records are safe here.</p><button class="btn small primary" id="stlostback">Bring them back aboard</button></div>` : '';
-  const warn = STA.err ? `<p class="bad" role="alert" style="font-size:.9rem;margin:0 0 6px">⚠ ${esc(STA.err)}</p>` : ''; const L = stationList().filter(x => !only || x.id === only), H = HOME.S, here = H.map && !H.map.trip ? H.map.here : null, K = STN();
+  const warn = STA.err ? `<p class="bad" role="alert" style="font-size:.9rem;margin:0 0 6px">⚠ ${esc(STA.err)}</p>` : STA.warn ? `<p class="warn" role="status" style="font-size:.9rem;margin:0 0 6px">⚠ ${esc(STA.warn)}</p>` : ''; const L = stationList().filter(x => !only || x.id === only), H = HOME.S, here = H.map && !H.map.trip ? H.map.here : null, K = STN();
   const where = id => { if (id === '') return 'on the move'; const q = (H.map.systems || []).find(s => s.id === id); return q ? q.name + (q.br ? ' (the ' + (q.brName || 'friend') + '’s galaxy)' : '') : 'somewhere far away'; };
   return `<section class="card" style="border-color:#c98a2e"><${only ? 'h2' : 'h3'} style="margin:0 0 4px">🛰 ${only && L[0] ? esc(L[0].name) : 'Space stations'}</${only ? 'h2' : 'h3'}>${warn}${lostH}
     ${L.length ? `<ul class="plain">${L.map(x => `<li style="display:block;padding:6px 0;border-bottom:1px solid #ffffff14"><strong>${esc(x.name)}</strong> <span class="muted" style="font-size:.85rem">· ${x.moving ? 'on the move to ' + esc(where(x.dest)) : 'at ' + esc(where(x.sys))}${x.local ? ' · ours alone' : ''} · ${atHelm() && STA.id === x.id ? 'you have the helm' : x.helm ? (x.helm === (H.fh && H.fh.id) || x.helm === 'me' ? 'you have the helm' : 'the ' + esc(shipName(x.helm)) + ' has the helm') : x.keeper ? 'running' : 'waiting for someone to come aboard'}</span>
@@ -4356,7 +4375,7 @@ async function withStation(st, fn) {
   const E0 = engineFor(st.id); if (E0) { const r = fn(E0); return r || ''; }
   let X; try {
     if (st.local) { X = await newEngine(); X.load(JSON.parse(HOME.S.localSt[st.id].data)); catchUpStation(X, HOME.S.localSt[st.id].at); }
-    else { const r = await FLEET.call(fleetCfg(), { act: 'sthelm', ship: shipCard(), id: st.id, take: true }); if (!r.ok) return r.error || 'Someone else has the helm right now.'; X = await newEngine(); X.load(JSON.parse(r.data)); catchUpStation(X, r.at); }
+    else { const r = await FLEET.call(fleetCfg(), { act: 'sthelm', ship: shipCard(), id: st.id, take: true }); if (!r.ok) return r.error || 'Someone else has the helm right now.'; X = await newEngine(); X.load(JSON.parse(await stUnpack(r.data))); catchUpStation(X, r.at); }
   } catch (e) { return e.message || String(e); }
   const why = fn(X); const sv = await storeStation(st.id, X, true); return why || sv || '';
 }
@@ -4388,7 +4407,7 @@ function openDrop(st) {   // from the station's stores to one of our colonies
 function helmBar() {
   let el = $('#helmbar'); if (!atHelm()) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'helmbar'; el.className = 'helmbar'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Station helm'); const top = $('#top'); if (top) top.insertAdjacentElement('afterend', el); else return; }
-  const t = '🛰 At the helm of ' + STA.X.S.station.name + ' · your ship keeps running' + (STA.err ? ' · ⚠ ' + STA.err : '');
+  const t = '🛰 At the helm of ' + STA.X.S.station.name + ' · your ship keeps running' + (STA.err ? ' · ⚠ ' + STA.err : STA.warn ? ' · ⚠ ' + STA.warn : '');
   if (el.dataset.t !== t) { el.dataset.t = t; el.innerHTML = `<span>${esc(t)}</span> <button class="btn small" id="helmback">⬅ Back to my ship</button> <details style="display:inline-block"><summary class="muted" style="font-size:.85rem">History</summary><ul class="plain" style="font-size:.85rem;max-height:30vh;overflow:auto">${(STA.X.S.station.hist || []).slice(0, 40).map(h => `<li>${esc(h.who)} ${esc(h.what)}</li>`).join('')}</ul></details>`; el.querySelector('#helmback').onclick = () => leaveHelm(); }
 }
 function tick() {

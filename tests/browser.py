@@ -884,7 +884,15 @@ def steps(pg, name):
             pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)"); pg.wait_for_timeout(150)
             pg.locator('[data-ad="stsupply"]').click(); pg.locator('[data-ad="stsupply"]').click(); pg.wait_for_timeout(300)
             if pg.evaluate("SIM.S.res.food") <= 0: errors.append(f'{name}: Restore starting supplies did not top up food')
-        pg.click('#helmback'); pg.wait_for_timeout(1500)
+        # v0.110.1: station saves are packed small; a station too big to share never traps you at the helm
+        pg.evaluate("UI_DEBUG.T.saveHelm()"); pg.wait_for_timeout(1500)
+        sz = pg.evaluate("(() => { const s = UI_DEBUG.T.sta(); return s.size && s.size[s.id]; })()")
+        if not sz or sz['packed'] * 3 > sz['raw']: errors.append(f'{name}: the station save is not being packed small: {sz}')
+        mx = pg.evaluate("UI_DEBUG.T.stn().maxSaveChars"); pg.evaluate("UI_DEBUG.T.stn().maxSaveChars = 500")
+        pg.click('#helmback'); pg.wait_for_timeout(1800)
+        if pg.locator('#helmbar').count(): errors.append(f'{name}: a station too big to store still traps you at the helm')
+        elif not pg.evaluate("Object.values(UI_DEBUG.T.sta().keep || {}).some(k => k.stuck)"): errors.append(f'{name}: the too-big station was not kept on this device')
+        pg.evaluate(f"UI_DEBUG.T.stn().maxSaveChars = {mx}")
         t0 = pg.evaluate("(() => { const k = Object.values(UI_DEBUG.T.sta().keep || {})[0]; return k ? k.X.S.t : null; })()")
         if t0 is not None:
             pg.wait_for_timeout(2500)

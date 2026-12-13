@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.110.1",
+   "date": "Dec 13, 2026",
+   "title": "station saves fixed",
+   "items": [
+    "A busy station could outgrow the fleet's shared storage (360k) and trap its captain at the helm. Station saves are now packed about 5× smaller before they're shared, so a station can grow to several times today's biggest. Nothing is thrown away; old saves still load. Everyone in the fleet needs this version to open a station saved by it.",
+    "Never trapped again: if a station ever is too big to share, you can still go back to your ship. It's kept on this device (and in its copies) and keeps trying to save; others who open it meanwhile get the last copy that fit.",
+    "Admin at a station's helm shows its save size; a warning appears at 80% full.",
+    "The station copies this device keeps can no longer be replaced by an older copy (opening an old shared copy can't wipe out your newest one).",
+    "To recover a station that hit the limit: take its helm, then Admin → Earlier copies → restore today's copy."
+   ]
+  },
+  {
    "v": "v0.110.0",
    "date": "Dec 13, 2026",
    "title": "the galaxy in 3D",

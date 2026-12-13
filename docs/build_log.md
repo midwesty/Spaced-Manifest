@@ -1,5 +1,12 @@
 # Build log
 
+## v0.110.1 — station saves fixed (Dec 13, 2026)
+- A busy station could outgrow the fleet's shared storage (360k) and trap its captain at the helm. Station saves are now packed about 5× smaller before they're shared, so a station can grow to several times today's biggest. Nothing is thrown away; old saves still load. Everyone in the fleet needs this version to open a station saved by it.
+- Never trapped again: if a station ever is too big to share, you can still go back to your ship. It's kept on this device (and in its copies) and keeps trying to save; others who open it meanwhile get the last copy that fit.
+- Admin at a station's helm shows its save size; a warning appears at 80% full.
+- The station copies this device keeps can no longer be replaced by an older copy (opening an old shared copy can't wipe out your newest one).
+- To recover a station that hit the limit: take its helm, then Admin → Earlier copies → restore today's copy.
+
 ## v0.110.0 — the galaxy in 3D (Dec 13, 2026)
 - The 3D star map now shows what the flat map always did. Cluster view: ships on their routes as small shapes in their kind's colour (trader, Poignance, shuttle, raider, tenant), ships in port waiting beside their star, your craft in flight (blue), the villages, outposts and trading posts you've found beside their stars, and relays (violet rings).
 - System view: ships at a village's world circle that world; ships docked with us circle the Gale; arriving and departing ships come in from and head out to the edge of the system.
