@@ -1141,7 +1141,7 @@ def steps(pg, name):
             elif 'Crime, cases and the brig' not in pg.inner_text('#main'): errors.append(f'{name}: switches have no readable names')
             pg.evaluate("SIM.S.cfg.switches.crime = true; SIM.S.cfg.switches.sandbox = false"); pg.click('[data-tab="missions"]'); pg.wait_for_timeout(300)
             # v0.106: raids — a distress call shows in Comms and the inbox; answering settles it; a wreck can be rescued
-            pg.evaluate("(() => { if (SIM.S.map.here !== SIM.D.cluster.home.id && !SIM.S.map.trip) SIM.teleport(SIM.D.cluster.home.id); const R = SIM.D.trf.npc.raids, c = R.chancePerSystemDay, e = R.escapeAlone; R.chancePerSystemDay = 1; SIM.advance(SIM.DAY); R.chancePerSystemDay = c; (SIM.S.distress || []).forEach(d => d.until = SIM.S.t + 600); })()")
+            pg.evaluate("(() => { if (SIM.S.map.here !== SIM.D.cluster.home.id && !SIM.S.map.trip) SIM.teleport(SIM.D.cluster.home.id); const R = SIM.D.trf.npc.raids, c = R.chancePerSystemDay, e = R.escapeAlone; R.chancePerSystemDay = 1; for (let i = 0; i < 5 && !(SIM.S.distress || []).length; i++) SIM.advance(SIM.DAY); R.chancePerSystemDay = c; (SIM.S.distress || []).forEach(d => d.until = SIM.S.t + 600); })()")
             pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
             if pg.locator('#distress').count() < 1: errors.append(f'{name}: no Calls for help card after a raid')
             else:
