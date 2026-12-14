@@ -2602,10 +2602,36 @@ function battleCardHTML() {
     <p class="muted" style="font-size:.82rem;margin:0 0 6px">${b.n ? b.n + ' battle' + (b.n > 1 ? 's' : '') + ' fought, ' + b.won + ' won. ' : ''}The ship's other clocks wait while you fight; an hour passes aboard.</p>
     <div class="row"><button class="btn primary" id="btgo"${why ? ' aria-disabled="true"' : ''}>⚔ Seek a fight</button></div>${why ? '<p class="muted" style="font-size:.85rem">' + esc(why) + '</p>' : ''}</section>`;
 }
-function wireBattleCard(m) { const b = m.querySelector('#btgo'); if (b) b.onclick = () => startBattle(); if (m.querySelector('#battlecard')) tip('panel:battles'); }
-function startBattle(o, saved) {
+function wireBattleCard(m) { const b = m.querySelector('#btgo'); if (b) b.onclick = () => openBattlePrep(); if (m.querySelector('#battlecard')) tip('panel:battles'); }
+/* v0.126: the prep screen before every battle (single player now; multiplayer will use the same one, with people joining) */
+function openBattlePrep(o0) {
+  if (window.SIM !== HOME) return toast('Battles launch from your own ship’s helm.'); const why = SIM.battleWhy(); if (why) { AUDIO.play('alert'); return toast(why); }
+  const P = UI.bprep = UI.bprep && UI.bprep.o === o0 ? UI.bprep : { o: o0 || {}, loadout: null, wing: null, preset: 'balanced', setup: SIM.battleSetup(o0 || {}) };
+  const BD = D.battle, cap = BD.rules.loadoutCap; tip('panel:battleprep');
+  const draw = () => { const mag = SIM.mag(), mc = SIM.magCap(), crew = SIM.battleCrew(), su = P.setup, pre = BATTLE.start(su, D), en = pre.ships.filter(s => s.side === 'them'), g = pre.ships[0], tier = BATTLE.tierFor(pre, g, en[0] || g), craft = su.gale.craft;
+    if (!P.loadout) { P.loadout = {}; for (const k in mag) P.loadout[k] = Math.min(mag[k], cap); }
+    const fac = (BD.factions.find(f => f.id === pre.faction) || {}).label || 'Unknown', cls = {}; for (const s of en) cls[s.cls] = (cls[s.cls] || 0) + 1;
+    openSheet(`<h2>⚔ Battle stations</h2>
+      <section class="card"><h3 style="margin:0 0 4px">Intel</h3><p style="margin:0;font-size:.9rem">${tier >= 2 ? esc(fac) + ': ' : 'Contacts: '}${en.length} ship${en.length > 1 ? 's' : ''}${tier >= 2 ? ' (' + Object.entries(cls).map(([k, n]) => n + ' ' + ((BD.classes.find(c => c.id === k) || {}).label || k).toLowerCase() + (n > 1 ? 's' : '')).join(', ') + ')' : ''}. ${tier >= 3 ? 'They fight ' + esc(((BD.personalities[en[0].personality] || {}).label || '').toLowerCase()) + '.' : ''}</p><p class="muted" style="margin:2px 0 0;font-size:.82rem">${tier < 3 ? 'Better sensors would tell us more.' : 'Our sensors read them well.'} Expect a ${['', 'gentle', 'hard', 'tough'][su.tier]} fight.</p></section>
+      <section class="card"><h3 style="margin:0 0 4px">Crew check</h3>${crew.length ? crew.map(c => `<div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap;margin:3px 0"><span>${c.short ? '▲' : '✔'} ${esc(D.room[c.room] ? D.room[c.room].label : c.room)}${c.room === 'gun_pod' ? 's and missile racks' : ''}: ${c.crew} of ${c.rooms} manned</span>${c.short && c.idle.length ? `<label class="field fsel" style="min-width:180px"><span class="sr-only">Man it now</span><select data-bpman="${c.duty}"><option value="">Man it now…</option>${c.idle.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>` : c.short ? '<span class="muted" style="font-size:.82rem">nobody free</span>' : ''}</div>`).join('') : '<p class="muted" style="margin:0;font-size:.88rem">No battle stations built yet: your ship fights with its own guns. Gun pods, missile racks, a drone bay and a hangar each add moves.</p>'}</section>
+      <section class="card"><h3 style="margin:0 0 4px">Fabricate</h3><p class="muted" style="margin:0 0 4px;font-size:.82rem">Stock lives in the magazine (holds ${mc} of each). A fight takes up to ${cap} of each.</p>
+        ${Object.keys(mag).map(k => { const I = BD.items[k], w1 = SIM.fabricateWhy(k, 1), w5 = SIM.fabricateWhy(k, 5); return `<div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap;margin:3px 0"><span>${esc(I.icon)} ${esc(I.label)}: <strong>${mag[k]}</strong> <span class="muted" style="font-size:.8rem">· ${esc(Object.entries(I.cost).map(([a, b]) => b + ' ' + a).join(', '))} each${(k === 'seekers' || k === 'hammers') && !SIM.okRooms('missile_rack').length ? ' · needs a missile rack to fire' : ''}</span></span><span class="row" style="gap:4px"><button class="btn small" data-bpfab="${k}|1"${w1 ? ' aria-disabled="true" title="' + esc(w1) + '"' : ''}>+1</button><button class="btn small" data-bpfab="${k}|5"${w5 ? ' aria-disabled="true" title="' + esc(w5) + '"' : ''}>+5</button></span></div>`; }).join('')}</section>
+      <section class="card"><h3 style="margin:0 0 4px">Loadout</h3>${Object.keys(mag).map(k => `<label class="field" style="display:inline-block;width:128px;margin:2px 4px 2px 0"><span>${esc(BD.items[k].label)} (max ${Math.min(mag[k], cap)})</span><input type="number" min="0" max="${Math.min(mag[k], cap)}" data-bplo="${k}" value="${Math.min(P.loadout[k] || 0, mag[k], cap)}" inputmode="numeric"></label>`).join('')}
+        <label class="field fsel"><span>Power to start with</span><select id="bppre">${BD.rules.pipPresets.map(p => `<option value="${p.id}"${P.preset === p.id ? ' selected' : ''}>${esc(p.label)} (W${p.w} S${p.s} E${p.e} N${p.n})</option>`).join('')}</select></label>
+        ${SIM.okRooms && SIM.okRooms('hangar').length ? `<label class="field fsel"><span>Wingmate</span><select id="bpwing"><option value="">None</option>${craft.map(c => `<option value="${c.id}"${String(P.wing) === String(c.id) ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>` : ''}</section>
+      <div class="row"><button class="btn primary" id="bpgo">⚔ Into battle</button><button class="btn" id="bpx">Not now</button></div>`, sh => {
+      sh.querySelector('#bpx').onclick = () => { UI.bprep = null; closeSheet(); };
+      sh.querySelectorAll('[data-bpman]').forEach(x => x.onchange = () => { if (!x.value) return; const e = SIM.assign(x.value, x.dataset.bpman); if (e) return toast(e); AUDIO.play('click'); P.setup = SIM.battleSetup(P.o); setTimeout(draw, 0); });
+      sh.querySelectorAll('[data-bpfab]').forEach(b => b.onclick = () => { const [k, n] = b.dataset.bpfab.split('|'), e = SIM.fabricate(k, +n); if (e) { AUDIO.play('error'); return toast(e); } AUDIO.play('build'); P.loadout[k] = Math.min(SIM.mag()[k], cap); setTimeout(draw, 0); });
+      sh.querySelectorAll('[data-bplo]').forEach(i => i.onchange = () => { P.loadout[i.dataset.bplo] = Math.max(0, Math.min(+i.value || 0, +i.max)); });
+      const pr = sh.querySelector('#bppre'); if (pr) pr.onchange = () => { P.preset = pr.value; }; const wg = sh.querySelector('#bpwing'); if (wg) wg.onchange = () => { P.wing = wg.value || null; };
+      sh.querySelector('#bpgo').onclick = () => { const o = Object.assign({}, P.o, { loadout: P.loadout, wing: P.wing, preset: P.preset }); UI.bprep = null; startBattle(o, null, P.setup.seed); };
+    }); };
+  draw();
+}
+function startBattle(o, saved, seed) {
   if (window.SIM !== HOME) return toast('Battles launch from your own ship’s helm.'); const why = saved ? '' : SIM.battleWhy(); if (why) { AUDIO.play('alert'); return toast(why); }
-  let B; try { B = saved ? BATTLE.revive(saved, D) : BATTLE.start(SIM.battleSetup(o || {}), D); } catch (e) { console.warn(e); return toast('The battle couldn’t start: ' + (e.message || e)); }
+  let B; try { const su = saved ? null : SIM.battleSetup(o || {}); if (su && seed != null) su.seed = seed; B = saved ? BATTLE.revive(saved, D) : BATTLE.start(su, D); } catch (e) { console.warn(e); return toast('The battle couldn’t start: ' + (e.message || e)); }
   UI.inBattle = true; closeSheet(true); AUDIO.play('klaxon');
   BVIEW.open({ B, D, S: HOME.S, settings: UI.settings, sound: id => AUDIO.play(id), music: id => AUDIO.music(id), announce, toast,
     save: x => { try { HOME.S.battleNow = JSON.stringify(x); } catch (e) {} },
@@ -2836,7 +2862,7 @@ function viewMenu(m) {
     if (a === 'res') for (const k in S.res) S.res[k] = k === 'air' ? 100 : S.res[k] + 50;
     if (a === 'trust') S.trust = Math.min(100, S.trust + 20);
     if (a === 'villages') { if (!SIM.villagesIn) return; const n = SIM.villagesIn(S.map.here).filter(v => SIM.discoverVillage(v, 'scan')).length; renderAll(); return toast(n ? 'Found ' + n + ' place' + (n > 1 ? 's' : '') + ' in this system.' : 'Nothing new to find here.'); }
-    if (a === 'battle' || a === 'battle3') { closeSheet(true); return startBattle(a === 'battle3' ? { tier: 3 } : {}); }
+    if (a === 'battle' || a === 'battle3') { closeSheet(true); return openBattlePrep(a === 'battle3' ? { tier: 3 } : {}); }
     if (a === 'colony') { const e = SIM.adminColony(); if (e) return toast(e); renderTop(); renderCam(); return toast('Test colony founded: Space → Colonies.'); }
     if (a === 'day') SIM.advance(SIM.DAY);
     if (a === 'week') SIM.advance(SIM.DAY * 7);

@@ -1,5 +1,16 @@
 # Build log
 
+## v0.126.0 — battles, Stage 2a: getting ready, missiles and flak (Dec 14, 2026)
+- Seek a fight now opens a prep screen first (the same one multiplayer will use):
+  - Intel: what's coming (better sensors tell more).
+  - Crew check: which battle stations are manned, with Man it now to put a free crew member on one.
+  - Fabricate: build battle stock from your stores: Swarm Seekers, Twin Hammers, Chaff Bloom, revive drones. It's kept in the magazine.
+  - Loadout: how much to take (up to 12 of each), your starting power, and which craft goes as wingmate.
+- New rooms: Missile rack (outside wall, crewed by gun crew) for Swarm Seekers (a salvo at every enemy) and Twin Hammers (two heavy missiles at one target); Magazine (holds 24 more of each item).
+- Missiles curve around ships in the way, but flak catches them. Chaff Bloom is a Helm move: a flak cloud hangs in your berth and pops missiles aimed at you or your neighbours. Enemy frigates and carriers fire missiles too.
+- Revive drones: if the ship is crippled, it's patched back into the fight at 50% hull, then 35, 20, 5.
+- Carriers (Cindrak) launch fighters. Raiders now field frigates.
+- The summary shows the stock you used and what's left in the magazine.
 ## v0.125.0 — battles, Stage 1: First contact (Dec 14, 2026)
 - Space → Missions → ⚔ Battle stations → Seek a fight. (Admin: Start a battle now, or a deep-space battle.)
 - The Sphere: a 3D battle space of 36 berths in three shells, with the stars around you. Drag to look around, pinch or scroll to zoom, or use the Overview / My ship / Target cameras.

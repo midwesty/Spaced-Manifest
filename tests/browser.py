@@ -1365,7 +1365,12 @@ def steps(pg, name):
     pg.keyboard.press('Escape'); pg.wait_for_timeout(200); pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_timeout(400)
     if pg.locator('#btgo').count() < 1: errors.append(f'{name}: no Battle stations card in Missions')
     else:
-        t0 = pg.evaluate('SIM.S.t'); pg.click('#btgo'); pg.wait_for_selector('#battle', timeout=8000); pg.wait_for_timeout(2500)
+        t0 = pg.evaluate('SIM.S.t'); pg.evaluate("Object.assign(SIM.S.res, { metals: Math.max(SIM.S.res.metals, 400), parts: Math.max(SIM.S.res.parts, 300), chemicals: Math.max(SIM.S.res.chemicals || 0, 60), medicine: Math.max(SIM.S.res.medicine, 20) })")
+        pg.click('#btgo'); pg.wait_for_selector('#bpgo', timeout=8000)   # v0.126: the prep screen first
+        if 'Intel' not in pg.inner_text('.sheet') or 'Fabricate' not in pg.inner_text('.sheet'): errors.append(f'{name}: the battle prep screen is missing Intel or Fabricate')
+        pg.locator('[data-bpfab="chaff|1"]').click(); pg.wait_for_timeout(300)
+        if pg.evaluate('SIM.mag().chaff') < 1: errors.append(f'{name}: fabricating chaff did not stock the magazine')
+        pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_59_battle_prep.png'); pg.click('#bpgo'); pg.wait_for_selector('#battle', timeout=8000); pg.wait_for_timeout(2500)
         pg.screenshot(path=f'{SHOTS}/{name}_60_battle.png')
         if pg.locator('#battle [data-bo="point_guns"]').count() < 1: errors.append(f'{name}: the battle shows no orders')
         if pg.locator('#battle .blab').count() < 2: errors.append(f'{name}: no ship labels over the 3D battle')

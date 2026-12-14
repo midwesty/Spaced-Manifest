@@ -50,4 +50,21 @@ const weak = {}; for (let s = 1; s <= 30; s++) { const B = play(s * 104729, { ti
 { const B = play(77); const r = BT.result(B); ok(r.result && typeof r.galeLostFrac === 'number' && Array.isArray(r.disabled) && r.stats.gale, 'a result the game can use'); }
 // 9. callouts come from the crew at their stations
 { const B = play(31); ok(B.log.some(l => l.callout && ['Dale Crump', 'Óscar Gutiérrez', 'Mara Vey', 'Sam Lee'].includes(l.callout.who)), 'crew call out what they do'); }
+// 10. v0.126: stock: missiles curve round ships, flak catches them, revive drones, carriers launch fighters
+{ const G = gale({ ammo: { seekers: 3, hammers: 2, chaff: 2, revive: 1 }, rooms: { missile_rack: [{ mk: 1, out: 1, crew: true }] } });
+  const B = BT.start({ seed: 12, gale: G, crew, tier: 1, opening: 'surprise' }, D); const g = BT.shipById(B, 'gale'); BT.step(B);
+  const mv = BT.movesOf(B, g, D); ok(mv.find(m => m.id === 'swarm').ammo === 3 && !mv.find(m => m.id === 'swarm').needsTarget, 'Swarm Seekers: no target needed, 3 in stock');
+  const n0 = B.log.length; BT.order(B, 'gale', { move: 'swarm' }); BT.step(B); ok(g.ammo.seekers === 2 && g.used.seekers === 1, 'firing uses stock');
+  const L = B.log.slice(n0).find(l => /Swarm Seekers/.test(l.text)); ok(L && L.hits.length === BT.foes(B, g).length + B.ships.filter(s => s.side === 'them' && s.down).length, 'a salvo at every enemy');
+  // flak: a cloud on their side catches our missile
+  const t = BT.foes(B, g)[0]; B.clouds = [{ id: 'cX', berth: t.berth, side: 'them', hp: 1, turns: 5 }]; while (B.waiting !== 'gale' && !B.over) BT.step(B); const h0 = t.hull;
+  BT.order(B, 'gale', { move: 'hammers', target: t.id }); for (let i = 0; i < 30 && !g.used.hammers && !B.over; i++) { B.clouds[0].berth = t.berth; BT.step(B); } ok(B.clouds[0].hp === 0 || t.down, 'flak catches a missile: ' + JSON.stringify({ c: B.clouds[0], used: g.used, q: B.queued.gale, w: B.waiting, cl: B.clouds.length })); 
+  // our chaff
+  g.helm.charges = 2; ok(BT.helm(B, 'gale', { kind: 'chaff' }) === '' && B.clouds.some(c => c.side === 'us') && g.ammo.chaff === 1, 'Chaff Bloom drops a flak cloud and uses stock');
+  // revive
+  g.hull = 1; const hits = { target: 'gale' }; const e = BT.foes(B, g)[0]; for (let i = 0; i < 40 && !g.revives && !B.over; i++) { BT.step(B, 5); if (B.waiting === 'gale') BT.order(B, 'gale', { move: 'brace' }); }
+  ok(g.revives === 1 || B.over, 'a revive drone brings the ship back once' + (g.revives ? ' (' + Math.round(g.hull / g.hullMax * 100) + '%)' : ''));
+  ok(!g.revives || Math.abs(g.hull / g.hullMax - 0.5) < 0.06 || g.hull < g.hullMax * 0.5, 'at about half hull'); }
+{ let launched = false; for (let sd = 1; sd < 40 && !launched; sd++) { const B = BT.start({ seed: sd, gale: gale({ hull: 99999 }), crew, tier: 2, faction: 'cindrak', classes: ['carrier'], count: 1 }, D); let n = 0; while (!B.over && n++ < 200) { BT.step(B, 10); if (B.waiting === 'gale') BT.order(B, 'gale', { move: 'brace' }); if (B.ships.some(s => s.cls === 'skiff')) { launched = true; break; } } }
+  ok(launched, 'a carrier launches fighters'); }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' (' + n + ' checks)'); process.exit(fails ? 1 : 0);

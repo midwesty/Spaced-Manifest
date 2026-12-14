@@ -46,7 +46,10 @@
     {
      "id": "compact",
      "label": "Compact cryo bay (16 pods)",
-     "mask": ["###", "###"],
+     "mask": [
+      "###",
+      "###"
+     ],
      "hidden": true,
      "note": "v0.119: the seed ship's small cryo bay."
     },
@@ -1376,6 +1379,32 @@
      "label": "Long",
      "mask": [
       "###"
+     ]
+    }
+   ]
+  },
+  "missile_rack": {
+   "base": 1,
+   "walkthrough": false,
+   "variants": [
+    {
+     "id": "standard",
+     "label": "Standard",
+     "mask": [
+      "#"
+     ]
+    }
+   ]
+  },
+  "magazine": {
+   "base": 2,
+   "walkthrough": false,
+   "variants": [
+    {
+     "id": "standard",
+     "label": "Standard",
+     "mask": [
+      "##"
      ]
     }
    ]

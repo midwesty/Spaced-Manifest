@@ -3116,5 +3116,15 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(A.S.battles.n === 1 && A.S.battles.won === 1, 'battles are counted');
   A.S.cfg.switches.battles = false; ok(/switched off/.test(A.battleWhy()), 'switch off: no battles');
 }
+// ---- 126. v0.126: battle stock: fabricate into the magazine, take a loadout, use it ----
+{
+  const A = freshSim(); A.newGame(3601); A.createCaptain({ name: { first: 'M', last: 'Ag' } }); Object.assign(A.S.res, { metals: 2000, parts: 2000, chemicals: 500, medicine: 100 });
+  ok(A.magCap() === A.D.battle.rules.magazineBase, 'without a magazine room, it holds ' + A.magCap() + ' of each');
+  const m0 = A.S.res.metals; ok(A.fabricate('seekers', 5) === '' && A.mag().seekers === 5 && A.S.res.metals === m0 - 5 * A.D.battle.items.seekers.cost.metals, 'fabricate 5 Swarm Seekers from our stores');
+  ok(/holds/.test(A.fabricateWhy('seekers', 20)), 'the magazine has a limit');
+  A.fabricate('chaff', 3); const su = A.battleSetup({ loadout: { seekers: 2, chaff: 9 } }); ok(su.gale.ammo.seekers === 2 && su.gale.ammo.chaff === 3, 'the loadout takes what you pick, up to what you have');
+  const out = A.battleFinish({ result: 'won', disabled: [], used: { seekers: 2, chaff: 1 }, galeLostFrac: 0, tier: 1 }); ok(A.mag().seekers === 3 && A.mag().chaff === 2 && out.used.seekers === 2, 'what was used leaves the magazine; the rest stays');
+  ok(Array.isArray(A.battleCrew()), 'the crew check lists battle stations');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

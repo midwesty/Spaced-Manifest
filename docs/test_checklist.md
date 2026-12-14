@@ -668,3 +668,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Try 2× and Skip. Try Reduce motion (Settings).
 - [ ] Win or lose: the summary shows salvage, damage and crew experience. Back to the ship: an hour has passed, rooms may need repair.
 - [ ] Close the tab mid-battle and reopen: you're back in the fight.
+
+## v0.126 — battle prep, missiles and flak
+- [ ] Seek a fight: the prep screen shows Intel, Crew check, Fabricate and Loadout. Man an empty station from there.
+- [ ] Fabricate some chaff and a revive drone; take them into the fight.
+- [ ] Build a missile rack (and gun crew): Swarm Seekers and Twin Hammers appear in Orders, with how many are left.
+- [ ] Drop Chaff Bloom: a flak cloud hangs by your ship; enemy missiles burst on it.
+- [ ] Let the ship get crippled with a revive drone aboard: it comes back at half hull.
+- [ ] After: the summary shows stock used and left; the magazine keeps the rest.

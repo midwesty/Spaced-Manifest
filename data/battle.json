@@ -1,106 +1,788 @@
 {
-  "_about": "v0.125: turn-based battles (Stage 1, single player). Every number here is tunable. Move and enemy names are Mat's to rewrite (flagged _placeholder). IDs never change; labels can.",
-  "_placeholder": true,
-  "rules": {
-    "shells": [{ "id": "inner", "label": "Inner", "n": 8, "r": 9, "range": 1.15, "acc": 1.0 }, { "id": "middle", "label": "Middle", "n": 12, "r": 15, "range": 1.0, "acc": 0.92 }, { "id": "outer", "label": "Outer", "n": 16, "r": 21, "range": 0.85, "acc": 0.8 }],
-    "neighbours": 5,
-    "turnCap": 30,
-    "orderAhead": 8,
-    "baseCT": 100,
-    "pips": 6,
-    "pipPresets": [
-      { "id": "balanced", "label": "Balanced", "w": 2, "s": 2, "e": 1, "n": 1 },
-      { "id": "guns", "label": "Guns hot", "w": 3, "s": 1, "e": 1, "n": 1 },
-      { "id": "shields", "label": "Shields up", "w": 1, "s": 3, "e": 1, "n": 1 },
-      { "id": "engines", "label": "All ahead", "w": 1, "s": 1, "e": 3, "n": 1 },
-      { "id": "sensors", "label": "Eyes open", "w": 1, "s": 1, "e": 1, "n": 3 }
+ "_about": "v0.125: turn-based battles (Stage 1, single player). Every number here is tunable. Move and enemy names are Mat's to rewrite (flagged _placeholder). IDs never change; labels can.",
+ "_placeholder": true,
+ "rules": {
+  "shells": [
+   {
+    "id": "inner",
+    "label": "Inner",
+    "n": 8,
+    "r": 9,
+    "range": 1.15,
+    "acc": 1.0
+   },
+   {
+    "id": "middle",
+    "label": "Middle",
+    "n": 12,
+    "r": 15,
+    "range": 1.0,
+    "acc": 0.92
+   },
+   {
+    "id": "outer",
+    "label": "Outer",
+    "n": 16,
+    "r": 21,
+    "range": 0.85,
+    "acc": 0.8
+   }
+  ],
+  "neighbours": 5,
+  "turnCap": 30,
+  "orderAhead": 8,
+  "baseCT": 100,
+  "pips": 6,
+  "pipPresets": [
+   {
+    "id": "balanced",
+    "label": "Balanced",
+    "w": 2,
+    "s": 2,
+    "e": 1,
+    "n": 1
+   },
+   {
+    "id": "guns",
+    "label": "Guns hot",
+    "w": 3,
+    "s": 1,
+    "e": 1,
+    "n": 1
+   },
+   {
+    "id": "shields",
+    "label": "Shields up",
+    "w": 1,
+    "s": 3,
+    "e": 1,
+    "n": 1
+   },
+   {
+    "id": "engines",
+    "label": "All ahead",
+    "w": 1,
+    "s": 1,
+    "e": 3,
+    "n": 1
+   },
+   {
+    "id": "sensors",
+    "label": "Eyes open",
+    "w": 1,
+    "s": 1,
+    "e": 1,
+    "n": 3
+   }
+  ],
+  "pip": {
+   "dmgBase": 0.7,
+   "dmgPer": 0.15,
+   "regenPer": 0.04,
+   "speedPer": 0.08,
+   "dodgePer": 0.03,
+   "accPer": 0.04,
+   "critPer": 0.02
+  },
+  "baseAcc": 0.86,
+  "baseCrit": 0.08,
+  "critMul": 1.75,
+  "dodgeCap": 0.35,
+  "facing": {
+   "bow": 0.8,
+   "stern": 1.25,
+   "broadside": 1.0,
+   "cosBow": 0.5,
+   "cosStern": -0.5
+  },
+  "shieldOff": 0.5,
+  "heat": {
+   "max": 100,
+   "overPenalty": 0.08,
+   "ventTo": 50,
+   "vent": 45,
+   "coolPerTurn": 8
+  },
+  "helm": {
+   "fillSeconds": 30,
+   "perTurn": 0.12,
+   "charges": 2
+  },
+  "brace": 0.5,
+  "burnHops": 2,
+  "burnHeavyMass": 2500,
+  "withdrawTurns": 2,
+  "healDecay": 0.25,
+  "blockRadius": 2.2,
+  "marked": 1.2,
+  "immunity": 2,
+  "gale": {
+   "hullBase": 220,
+   "hullPerArmor": 6,
+   "shieldBase": 40,
+   "shieldPer": 8,
+   "gunsBase": 19,
+   "gunsPerDefense": 1.0
+  },
+  "wear": {
+   "perPctHull": 0.6,
+   "rooms": 6
+  },
+  "rewards": {
+   "perTier": {
+    "metals": [
+     20,
+     40
     ],
-    "pip": { "dmgBase": 0.7, "dmgPer": 0.15, "regenPer": 0.04, "speedPer": 0.08, "dodgePer": 0.03, "accPer": 0.04, "critPer": 0.02 },
-    "baseAcc": 0.86, "baseCrit": 0.08, "critMul": 1.75, "dodgeCap": 0.35,
-    "facing": { "bow": 0.8, "stern": 1.25, "broadside": 1.0, "cosBow": 0.5, "cosStern": -0.5 },
-    "shieldOff": 0.5,
-    "heat": { "max": 100, "overPenalty": 0.08, "ventTo": 50, "vent": 45, "coolPerTurn": 8 },
-    "helm": { "fillSeconds": 30, "perTurn": 0.12, "charges": 2 },
-    "brace": 0.5,
-    "burnHops": 2, "burnHeavyMass": 2500,
-    "withdrawTurns": 2,
-    "healDecay": 0.25,
-    "blockRadius": 2.2,
-    "marked": 1.2,
-    "immunity": 2,
-    "gale": { "hullBase": 220, "hullPerArmor": 6, "shieldBase": 40, "shieldPer": 8, "gunsBase": 19, "gunsPerDefense": 1.0 },
-    "wear": { "perPctHull": 0.6, "rooms": 6 },
-    "rewards": { "perTier": { "metals": [20, 40], "parts": [8, 18] }, "partialOnRetreat": 0.25, "xp": 6 },
-    "hourOnReturn": 60,
-    "enemyHelmPerTurn": 0.34
+    "parts": [
+     8,
+     18
+    ]
+   },
+   "partialOnRetreat": 0.25,
+   "xp": 6
   },
-  "effects": {
-    "stalled": { "label": "Stalled", "icon": "⏸", "about": "Skips its next turn." },
-    "jammed": { "label": "Jammed", "icon": "≋", "about": "Worse aim; can't pick out systems." },
-    "slowed": { "label": "Slowed", "icon": "⏬", "about": "Pushed back in the turn order." },
-    "exposed": { "label": "Exposed", "icon": "◌", "about": "Shields down on one side." },
-    "marked": { "label": "Marked", "icon": "◎", "about": "Everyone hits it harder." },
-    "breach": { "label": "Hull Breach", "icon": "✸", "about": "Loses hull every turn." }
+  "hourOnReturn": 60,
+  "enemyHelmPerTurn": 0.34,
+  "loadoutCap": 12,
+  "magazineBase": 12,
+  "magazinePer": 24,
+  "revives": [
+   0.5,
+   0.35,
+   0.2,
+   0.05
+  ],
+  "chaff": {
+   "hp": 3,
+   "turns": 6
+  }
+ },
+ "effects": {
+  "stalled": {
+   "label": "Stalled",
+   "icon": "⏸",
+   "about": "Skips its next turn."
   },
-  "orders": [
-    { "id": "point_guns", "label": "Point Guns", "kind": "attack", "shape": "single", "power": 1.0, "heat": 14, "ct": 100, "fx": "laser", "about": "The ship's own guns at one target." },
-    { "id": "brace", "label": "Brace", "kind": "brace", "ct": 70, "fx": "shield", "about": "Halve the damage you take until your next turn." },
-    { "id": "burn", "label": "Burn", "kind": "move", "ct": 60, "ctPerHop": 25, "fx": "burn", "about": "Move along neighbouring berths (2 hops; 3 with Engines at 3 pips or more)." },
-    { "id": "scan", "label": "Scan", "kind": "scan", "ct": 80, "effect": "marked", "turns": 2, "fx": "scan", "about": "Read a ship's systems and Mark it: everyone hits it harder for 2 turns." },
-    { "id": "withdraw", "label": "Withdraw", "kind": "withdraw", "ct": 100, "fx": "burn", "about": "From the outer shell: leave the fight after 2 of your turns. You give up the rewards." },
-    { "id": "pod_volley", "label": "Pod Volley", "kind": "attack", "shape": "single", "power": 0.55, "perRoom": "gun_pod", "heat": 18, "ct": 110, "needs": "gun_pod", "fx": "volley", "about": "Every manned gun pod fires at one target. More pods, more shots; Mk II and III hit harder." },
-    { "id": "suppress", "label": "Suppressing Fire", "kind": "attack", "shape": "spread", "power": 0.35, "perRoom": "gun_pod", "heat": 16, "ct": 100, "needs": "gun_pod", "mk": 2, "effect": "slowed", "turns": 1, "fx": "volley", "about": "Gun pods rake a target and the berths beside it. Slows them. Needs a Mk II gun pod." },
-    { "id": "patch", "label": "Patch Drones", "kind": "heal", "power": 0.14, "ct": 100, "needs": "drone_bay", "fx": "drones", "about": "Drones mend hull on you or an ally. Each repair on the same ship mends 25% less." },
-    { "id": "gnats", "label": "Gnat Swarm", "kind": "debuff", "ct": 90, "needs": "drone_bay", "effect": "jammed", "turns": 2, "fx": "drones", "about": "A drone cloud spoils their aim: Jammed for 2 turns." },
-    { "id": "wingmate", "label": "Wingmate", "kind": "launch", "ct": 90, "needs": "hangar", "fx": "launch", "about": "Launch one of your ready craft. It holds its own berth and fires whenever you attack." }
-  ],
-  "helm": [
-    { "id": "vent", "label": "Vent", "fx": "vent", "about": "Dump heat in a cloud of steam." },
-    { "id": "come_about", "label": "Come About", "fx": "turn", "about": "Turn your bow (toughest) toward a ship. The stern (engines) is weakest." },
-    { "id": "angle", "label": "Angle Shields", "fx": "shield", "about": "Full shields toward one ship, half toward the rest." },
-    { "id": "reroute", "label": "Reroute", "fx": "power", "about": "Move power between Weapons, Shields, Engines and Sensors." },
-    { "id": "picket", "label": "Picket Drone", "needs": "drone_bay", "fx": "drones", "about": "Park a drone in the way: it takes the next hit." }
-  ],
-  "classes": [
-    { "id": "skiff", "label": "Skiff", "icon": "▸", "hull": 45, "shield": 10, "guns": 7, "speed": 1.35, "acc": 0.9, "size": 0.7, "pack": [2, 3], "ai": "flank", "craft": "courier", "_placeholder": true },
-    { "id": "gunship", "label": "Gunship", "icon": "◆", "hull": 95, "shield": 30, "guns": 13, "speed": 1.0, "acc": 0.92, "size": 1.0, "pack": [1, 1], "ai": "shoot", "craft": "gunship", "_placeholder": true },
-    { "id": "frigate", "label": "Frigate", "icon": "■", "hull": 150, "shield": 45, "guns": 11, "speed": 0.85, "acc": 0.9, "size": 1.4, "pack": [1, 1], "ai": "shoot", "craft": "freighter", "_placeholder": true },
-    { "id": "brute", "label": "Brute", "icon": "⬢", "hull": 130, "shield": 15, "guns": 9, "speed": 0.9, "acc": 0.85, "size": 1.3, "pack": [1, 1], "ai": "close", "ram": 22, "craft": "freighter", "_placeholder": true },
-    { "id": "mender", "label": "Mender", "icon": "✚", "hull": 80, "shield": 25, "guns": 6, "speed": 1.0, "acc": 0.88, "size": 1.0, "pack": [1, 1], "ai": "heal", "heal": 0.12, "craft": "shuttle", "_placeholder": true },
-    { "id": "jammer", "label": "Jammer", "icon": "≋", "hull": 70, "shield": 20, "guns": 6, "speed": 1.1, "acc": 0.9, "size": 0.9, "pack": [1, 1], "ai": "jam", "craft": "courier", "_placeholder": true }
-  ],
-  "factions": [
-    { "id": "raiders", "label": "Raiders", "colors": ["#4a3a36", "#ff6a5a"], "personality": "reckless", "classes": ["skiff", "gunship", "brute", "jammer"], "names": ["Gutter Wasp", "Red Tithe", "Snagtooth", "Last Laugh", "Burnt Offering", "Sorry Not Sorry", "Grudge", "Pit Hound"], "_placeholder": true },
-    { "id": "cindrak", "label": "Cindrak raiders", "people": "cindrak", "colors": ["#5a4a2a", "#e0a03a"], "personality": "cautious", "classes": ["gunship", "frigate", "mender", "brute"], "names": ["Ember Shell", "Proud Ash", "Kiln Warden", "Slag Crown", "Carapace"], "_placeholder": true },
-    { "id": "poignant", "label": "Desperate Poignance", "people": "poignant", "colors": ["#3a3050", "#c9a2ff"], "personality": "cunning", "classes": ["skiff", "jammer", "frigate", "mender"], "names": ["Hollow Promise", "Still Hungry", "Second Mercy", "Lantern", "Long Wait"], "_placeholder": true }
-  ],
-  "personalities": {
-    "reckless": { "label": "Reckless", "brace": 0.05, "focusWeak": 0.2, "close": 0.6 },
-    "cautious": { "label": "Cautious", "brace": 0.25, "focusWeak": 0.5, "close": 0.2 },
-    "cunning": { "label": "Cunning", "brace": 0.12, "focusWeak": 0.8, "close": 0.35 }
+  "jammed": {
+   "label": "Jammed",
+   "icon": "≋",
+   "about": "Worse aim; can't pick out systems."
   },
-  "tiers": [{ "mul": 1.0, "count": [2, 3] }, { "mul": 1.22, "count": [3, 4] }, { "mul": 1.5, "count": [3, 5] }],
-  "openings": [
-    { "id": "normal", "label": "Head to head", "w": 60, "about": "Both sides close in from opposite sides of the sphere." },
-    { "id": "surprise", "label": "We got the jump on them", "w": 15, "about": "We act first." },
-    { "id": "ambushed", "label": "Ambushed", "w": 15, "about": "They came in behind us and act first." },
-    { "id": "surrounded", "label": "Surrounded", "w": 10, "about": "They hold berths on both sides of us." }
-  ],
-  "callouts": {
-    "point_guns": ["Guns on target.", "Firing!", "Main guns, now!"],
-    "pod_volley": ["Pods are hot!", "All pods, fire!", "Volley out!"],
-    "suppress": ["Keep their heads down!", "Raking fire!"],
-    "patch": ["Drones out, patching the hull.", "Sealing her up."],
-    "gnats": ["Gnats away. Let's see them aim now.", "Swarm's on them."],
-    "burn": ["Burning to the new berth.", "Engines up, moving."],
-    "brace": ["Brace, brace, brace!", "Everyone hold on."],
-    "scan": ["Scanning. I've got their weak spots.", "Reading them now."],
-    "crit": ["Direct hit!", "Right in the reactor!", "That one hurt them!"],
-    "hit": ["We're hit!", "Hull damage!", "That shook us."],
-    "vent": ["Venting heat!", "Dumping the coolant."],
-    "wingmate": ["Launching. Good hunting.", "Craft away!"],
-    "win": ["That's the last of them.", "Field's clear."],
-    "_placeholder": true
+  "slowed": {
+   "label": "Slowed",
+   "icon": "⏬",
+   "about": "Pushed back in the turn order."
   },
-  "roles": { "point_guns": "gun_crew", "pod_volley": "gun_crew", "suppress": "gun_crew", "patch": "drone_ops", "gnats": "drone_ops", "burn": "bridge", "brace": "bridge", "scan": "bridge", "vent": "bridge", "wingmate": "dock_crew", "crit": "gun_crew", "hit": "bridge", "win": "bridge" }
+  "exposed": {
+   "label": "Exposed",
+   "icon": "◌",
+   "about": "Shields down on one side."
+  },
+  "marked": {
+   "label": "Marked",
+   "icon": "◎",
+   "about": "Everyone hits it harder."
+  },
+  "breach": {
+   "label": "Hull Breach",
+   "icon": "✸",
+   "about": "Loses hull every turn."
+  }
+ },
+ "orders": [
+  {
+   "id": "point_guns",
+   "label": "Point Guns",
+   "kind": "attack",
+   "shape": "single",
+   "power": 1.0,
+   "heat": 14,
+   "ct": 100,
+   "fx": "laser",
+   "about": "The ship's own guns at one target."
+  },
+  {
+   "id": "brace",
+   "label": "Brace",
+   "kind": "brace",
+   "ct": 70,
+   "fx": "shield",
+   "about": "Halve the damage you take until your next turn."
+  },
+  {
+   "id": "burn",
+   "label": "Burn",
+   "kind": "move",
+   "ct": 60,
+   "ctPerHop": 25,
+   "fx": "burn",
+   "about": "Move along neighbouring berths (2 hops; 3 with Engines at 3 pips or more)."
+  },
+  {
+   "id": "scan",
+   "label": "Scan",
+   "kind": "scan",
+   "ct": 80,
+   "effect": "marked",
+   "turns": 2,
+   "fx": "scan",
+   "about": "Read a ship's systems and Mark it: everyone hits it harder for 2 turns."
+  },
+  {
+   "id": "withdraw",
+   "label": "Withdraw",
+   "kind": "withdraw",
+   "ct": 100,
+   "fx": "burn",
+   "about": "From the outer shell: leave the fight after 2 of your turns. You give up the rewards."
+  },
+  {
+   "id": "swarm",
+   "label": "Swarm Seekers",
+   "kind": "attack",
+   "shape": "all",
+   "power": 0.4,
+   "missile": true,
+   "ammo": "seekers",
+   "heat": 10,
+   "ct": 105,
+   "needs": "missile_rack",
+   "fx": "missiles",
+   "about": "A salvo of small missiles at every enemy. Missiles curve around ships in the way, but flak catches them. Uses 1 Swarm Seekers.",
+   "_placeholder": true
+  },
+  {
+   "id": "hammers",
+   "label": "Twin Hammers",
+   "kind": "attack",
+   "shape": "single",
+   "power": 1.15,
+   "shots": 2,
+   "missile": true,
+   "ammo": "hammers",
+   "heat": 10,
+   "ct": 110,
+   "needs": "missile_rack",
+   "fx": "missiles",
+   "about": "Two heavy missiles at one target. Uses 1 Twin Hammers.",
+   "_placeholder": true
+  },
+  {
+   "id": "pod_volley",
+   "label": "Pod Volley",
+   "kind": "attack",
+   "shape": "single",
+   "power": 0.55,
+   "perRoom": "gun_pod",
+   "heat": 18,
+   "ct": 110,
+   "needs": "gun_pod",
+   "fx": "volley",
+   "about": "Every manned gun pod fires at one target. More pods, more shots; Mk II and III hit harder."
+  },
+  {
+   "id": "suppress",
+   "label": "Suppressing Fire",
+   "kind": "attack",
+   "shape": "spread",
+   "power": 0.35,
+   "perRoom": "gun_pod",
+   "heat": 16,
+   "ct": 100,
+   "needs": "gun_pod",
+   "mk": 2,
+   "effect": "slowed",
+   "turns": 1,
+   "fx": "volley",
+   "about": "Gun pods rake a target and the berths beside it. Slows them. Needs a Mk II gun pod."
+  },
+  {
+   "id": "patch",
+   "label": "Patch Drones",
+   "kind": "heal",
+   "power": 0.14,
+   "ct": 100,
+   "needs": "drone_bay",
+   "fx": "drones",
+   "about": "Drones mend hull on you or an ally. Each repair on the same ship mends 25% less."
+  },
+  {
+   "id": "gnats",
+   "label": "Gnat Swarm",
+   "kind": "debuff",
+   "ct": 90,
+   "needs": "drone_bay",
+   "effect": "jammed",
+   "turns": 2,
+   "fx": "drones",
+   "about": "A drone cloud spoils their aim: Jammed for 2 turns."
+  },
+  {
+   "id": "wingmate",
+   "label": "Wingmate",
+   "kind": "launch",
+   "ct": 90,
+   "needs": "hangar",
+   "fx": "launch",
+   "about": "Launch one of your ready craft. It holds its own berth and fires whenever you attack."
+  }
+ ],
+ "helm": [
+  {
+   "id": "vent",
+   "label": "Vent",
+   "fx": "vent",
+   "about": "Dump heat in a cloud of steam."
+  },
+  {
+   "id": "come_about",
+   "label": "Come About",
+   "fx": "turn",
+   "about": "Turn your bow (toughest) toward a ship. The stern (engines) is weakest."
+  },
+  {
+   "id": "angle",
+   "label": "Angle Shields",
+   "fx": "shield",
+   "about": "Full shields toward one ship, half toward the rest."
+  },
+  {
+   "id": "reroute",
+   "label": "Reroute",
+   "fx": "power",
+   "about": "Move power between Weapons, Shields, Engines and Sensors."
+  },
+  {
+   "id": "picket",
+   "label": "Picket Drone",
+   "needs": "drone_bay",
+   "fx": "drones",
+   "about": "Park a drone in the way: it takes the next hit."
+  },
+  {
+   "id": "chaff",
+   "label": "Chaff Bloom",
+   "ammo": "chaff",
+   "fx": "chaff",
+   "about": "Drop a flak cloud in your berth: missiles aimed at you or your neighbours burst on it. Uses 1 Chaff Bloom."
+  }
+ ],
+ "classes": [
+  {
+   "id": "skiff",
+   "label": "Skiff",
+   "icon": "▸",
+   "hull": 45,
+   "shield": 10,
+   "guns": 7,
+   "speed": 1.35,
+   "acc": 0.9,
+   "size": 0.7,
+   "pack": [
+    2,
+    3
+   ],
+   "ai": "flank",
+   "craft": "courier",
+   "_placeholder": true
+  },
+  {
+   "id": "gunship",
+   "label": "Gunship",
+   "icon": "◆",
+   "hull": 95,
+   "shield": 30,
+   "guns": 13,
+   "speed": 1.0,
+   "acc": 0.92,
+   "size": 1.0,
+   "pack": [
+    1,
+    1
+   ],
+   "ai": "shoot",
+   "craft": "gunship",
+   "_placeholder": true
+  },
+  {
+   "id": "frigate",
+   "label": "Frigate",
+   "icon": "■",
+   "hull": 150,
+   "shield": 45,
+   "guns": 11,
+   "speed": 0.85,
+   "acc": 0.9,
+   "size": 1.4,
+   "pack": [
+    1,
+    1
+   ],
+   "ai": "shoot",
+   "craft": "freighter",
+   "_placeholder": true,
+   "missiles": 2
+  },
+  {
+   "id": "brute",
+   "label": "Brute",
+   "icon": "⬢",
+   "hull": 130,
+   "shield": 15,
+   "guns": 9,
+   "speed": 0.9,
+   "acc": 0.85,
+   "size": 1.3,
+   "pack": [
+    1,
+    1
+   ],
+   "ai": "close",
+   "ram": 22,
+   "craft": "freighter",
+   "_placeholder": true
+  },
+  {
+   "id": "mender",
+   "label": "Mender",
+   "icon": "✚",
+   "hull": 80,
+   "shield": 25,
+   "guns": 6,
+   "speed": 1.0,
+   "acc": 0.88,
+   "size": 1.0,
+   "pack": [
+    1,
+    1
+   ],
+   "ai": "heal",
+   "heal": 0.12,
+   "craft": "shuttle",
+   "_placeholder": true
+  },
+  {
+   "id": "jammer",
+   "label": "Jammer",
+   "icon": "≋",
+   "hull": 70,
+   "shield": 20,
+   "guns": 6,
+   "speed": 1.1,
+   "acc": 0.9,
+   "size": 0.9,
+   "pack": [
+    1,
+    1
+   ],
+   "ai": "jam",
+   "craft": "courier",
+   "_placeholder": true
+  },
+  {
+   "id": "carrier",
+   "label": "Carrier",
+   "icon": "▣",
+   "hull": 170,
+   "shield": 40,
+   "guns": 8,
+   "speed": 0.8,
+   "acc": 0.88,
+   "size": 1.6,
+   "pack": [
+    1,
+    1
+   ],
+   "ai": "carrier",
+   "missiles": 3,
+   "launches": 2,
+   "craft": "freighter",
+   "_placeholder": true
+  }
+ ],
+ "factions": [
+  {
+   "id": "raiders",
+   "label": "Raiders",
+   "colors": [
+    "#4a3a36",
+    "#ff6a5a"
+   ],
+   "personality": "reckless",
+   "classes": [
+    "skiff",
+    "gunship",
+    "brute",
+    "jammer",
+    "frigate"
+   ],
+   "names": [
+    "Gutter Wasp",
+    "Red Tithe",
+    "Snagtooth",
+    "Last Laugh",
+    "Burnt Offering",
+    "Sorry Not Sorry",
+    "Grudge",
+    "Pit Hound"
+   ],
+   "_placeholder": true
+  },
+  {
+   "id": "cindrak",
+   "label": "Cindrak raiders",
+   "people": "cindrak",
+   "colors": [
+    "#5a4a2a",
+    "#e0a03a"
+   ],
+   "personality": "cautious",
+   "classes": [
+    "gunship",
+    "frigate",
+    "mender",
+    "brute",
+    "carrier"
+   ],
+   "names": [
+    "Ember Shell",
+    "Proud Ash",
+    "Kiln Warden",
+    "Slag Crown",
+    "Carapace"
+   ],
+   "_placeholder": true
+  },
+  {
+   "id": "poignant",
+   "label": "Desperate Poignance",
+   "people": "poignant",
+   "colors": [
+    "#3a3050",
+    "#c9a2ff"
+   ],
+   "personality": "cunning",
+   "classes": [
+    "skiff",
+    "jammer",
+    "frigate",
+    "mender"
+   ],
+   "names": [
+    "Hollow Promise",
+    "Still Hungry",
+    "Second Mercy",
+    "Lantern",
+    "Long Wait"
+   ],
+   "_placeholder": true
+  }
+ ],
+ "personalities": {
+  "reckless": {
+   "label": "Reckless",
+   "brace": 0.05,
+   "focusWeak": 0.2,
+   "close": 0.6
+  },
+  "cautious": {
+   "label": "Cautious",
+   "brace": 0.25,
+   "focusWeak": 0.5,
+   "close": 0.2
+  },
+  "cunning": {
+   "label": "Cunning",
+   "brace": 0.12,
+   "focusWeak": 0.8,
+   "close": 0.35
+  }
+ },
+ "tiers": [
+  {
+   "mul": 1.0,
+   "count": [
+    2,
+    3
+   ]
+  },
+  {
+   "mul": 1.22,
+   "count": [
+    3,
+    4
+   ]
+  },
+  {
+   "mul": 1.5,
+   "count": [
+    3,
+    5
+   ]
+  }
+ ],
+ "openings": [
+  {
+   "id": "normal",
+   "label": "Head to head",
+   "w": 60,
+   "about": "Both sides close in from opposite sides of the sphere."
+  },
+  {
+   "id": "surprise",
+   "label": "We got the jump on them",
+   "w": 15,
+   "about": "We act first."
+  },
+  {
+   "id": "ambushed",
+   "label": "Ambushed",
+   "w": 15,
+   "about": "They came in behind us and act first."
+  },
+  {
+   "id": "surrounded",
+   "label": "Surrounded",
+   "w": 10,
+   "about": "They hold berths on both sides of us."
+  }
+ ],
+ "callouts": {
+  "point_guns": [
+   "Guns on target.",
+   "Firing!",
+   "Main guns, now!"
+  ],
+  "pod_volley": [
+   "Pods are hot!",
+   "All pods, fire!",
+   "Volley out!"
+  ],
+  "suppress": [
+   "Keep their heads down!",
+   "Raking fire!"
+  ],
+  "patch": [
+   "Drones out, patching the hull.",
+   "Sealing her up."
+  ],
+  "gnats": [
+   "Gnats away. Let's see them aim now.",
+   "Swarm's on them."
+  ],
+  "burn": [
+   "Burning to the new berth.",
+   "Engines up, moving."
+  ],
+  "brace": [
+   "Brace, brace, brace!",
+   "Everyone hold on."
+  ],
+  "scan": [
+   "Scanning. I've got their weak spots.",
+   "Reading them now."
+  ],
+  "crit": [
+   "Direct hit!",
+   "Right in the reactor!",
+   "That one hurt them!"
+  ],
+  "hit": [
+   "We're hit!",
+   "Hull damage!",
+   "That shook us."
+  ],
+  "vent": [
+   "Venting heat!",
+   "Dumping the coolant."
+  ],
+  "wingmate": [
+   "Launching. Good hunting.",
+   "Craft away!"
+  ],
+  "win": [
+   "That's the last of them.",
+   "Field's clear."
+  ],
+  "_placeholder": true,
+  "swarm": [
+   "Seekers away!",
+   "Missiles in the air!"
+  ],
+  "hammers": [
+   "Hammers away!",
+   "Two big ones, coming up."
+  ],
+  "chaff": [
+   "Chaff out!",
+   "Blooming flak."
+  ],
+  "revive": [
+   "Revive drones! Get her moving!",
+   "We're not done yet!"
+  ]
+ },
+ "roles": {
+  "point_guns": "gun_crew",
+  "pod_volley": "gun_crew",
+  "suppress": "gun_crew",
+  "patch": "drone_ops",
+  "gnats": "drone_ops",
+  "burn": "bridge",
+  "brace": "bridge",
+  "scan": "bridge",
+  "vent": "bridge",
+  "wingmate": "dock_crew",
+  "crit": "gun_crew",
+  "hit": "bridge",
+  "win": "bridge",
+  "swarm": "gun_crew",
+  "hammers": "gun_crew"
+ },
+ "items": {
+  "_about": "v0.126: battle stock, fabricated before a fight and kept aboard in the magazine. Each fight takes at most loadoutCap of each.",
+  "seekers": {
+   "label": "Swarm Seekers",
+   "icon": "✦",
+   "cost": {
+    "metals": 6,
+    "parts": 3,
+    "chemicals": 2
+   },
+   "about": "Small missiles: one salvo hits every enemy ship.",
+   "_placeholder": true
+  },
+  "hammers": {
+   "label": "Twin Hammers",
+   "icon": "⬆",
+   "cost": {
+    "metals": 10,
+    "parts": 5,
+    "chemicals": 3
+   },
+   "about": "Two heavy missiles at one target.",
+   "_placeholder": true
+  },
+  "chaff": {
+   "label": "Chaff Bloom",
+   "icon": "❋",
+   "cost": {
+    "metals": 4,
+    "parts": 2
+   },
+   "about": "A flak cloud dropped in your berth: incoming missiles burst on it.",
+   "_placeholder": true
+  },
+  "revive": {
+   "label": "Revive drone",
+   "icon": "✚",
+   "cost": {
+    "parts": 14,
+    "medicine": 2
+   },
+   "about": "If the ship is crippled, it patches her back into the fight: 50% hull the first time, then 35, 20, 5.",
+   "_placeholder": true
+  }
+ }
 }
