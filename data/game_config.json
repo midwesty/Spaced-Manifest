@@ -211,5 +211,12 @@
       "label": "Landers (placeholder)",
       "stance": "Get off the ship and settle down."
     }
-  ]
+  ],
+  "leaveRequests": {
+    "_about": "v0.121: crew asking to leave. Rare: at most one open request per ship, and at least minGapDays between them. Refusing dips that person's mood and they won't ask again for askAgainDays. Seed-ship voyagers never ask during the voyage.",
+    "minGapDays": 90, "dailyChance": 0.012, "retireAge": 68, "unhappyMorale": 30, "refuseMood": [-8, 20], "askAgainDays": 365,
+    "weights": { "retire": 3, "family": 4, "unhappy": 2, "homesick": 2 },
+    "text": { "retire": "wants to retire", "family": "wants to be with family at {to}", "unhappy": "has been unhappy for a long time and wants to leave", "homesick": "is homesick and wants to move on" },
+    "_placeholder": true
+  }
 }

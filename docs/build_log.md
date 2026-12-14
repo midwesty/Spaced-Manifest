@@ -1,5 +1,23 @@
 # Build log
 
+## v0.123.0 — mid-flight meet-ups (Dec 14, 2026)
+- Star map → 🚀 Our flights out: our supply runs and seed ships under way, each with what you can do.
+- 🛡 Send an escort: an armed craft catches the run up and flies alongside for the rest of it (it only counts once it has joined). If it can't catch it on the way, it meets it at its stop and flies home with it. Also in the supply-run planner's Escorts, as "catch up with a flight already out".
+- 🤝 Meet this flight: a craft flies out, meets the flight, swaps the cargo and people you pick, and comes home; the flight carries on. Works with seed ships too, to top them up or bring someone home. If the seed ship isn't where it was meant to be, the craft comes home with everything.
+- Answering a distress call: a supply run on its way out can turn aside, fight, and then carry on, arriving later.
+- Not yet: freight flights and craft being based (only supply runs and seed ships for now).
+## v0.122.0 — company routes for real (Dec 14, 2026)
+- Shuttle lines now fly real runs: one a day from wherever we are to one of our colonies or fleet stations in this galaxy, in turn. No runs while we travel. Their route shows on the tenant's card.
+- Book on the line (🚌 on the tenant's card): seats for awake crew, out to a colony or back to the ship, and up to 60 units of freight. Seats 12 credits, freight 3 per 10 units. It all rides the next run that actually flies there. Sleepers never travel with contractors.
+- Fares only come in for runs actually flown. The colony gets a share of what you pay.
+- Raiders can hit the shuttle on its run (its own dice, so the fleet's shared raids stay the same for everyone): answer its distress call like any other. A line raided 3 times in 60 days pulls out.
+- Not yet: fleet mates booking seats on our lines, and passengers to fleet stations (on the roadmap).
+## v0.121.0 — crew asking to leave (Dec 14, 2026)
+- Now and then, rarely, someone asks to leave: to retire (68 and up), to be with family at one of our colonies, after being unhappy a long time, or homesick (people who joined from elsewhere more than the Gale's own).
+- One request at a time, at least 90 days apart. It waits in the inbox: Let them go, or Ask them to stay.
+- Let them go: they move to the colony (or leave at our next stop). Ask them to stay: their mood dips for a while, and they won't ask again for about a year.
+- Nobody asks during a seed ship's voyage. Once a colony is founded, they're ordinary colonists.
+- Switches: Crew asking to leave (on), and a standing order to let retirees go without asking (off).
 ## v0.120.0 — deep-space finds (Dec 14, 2026)
 - Stop between stars and there's about a 30% chance the sensors pick up something nearby. While stopped (or while a station or seed ship crosses deep space), something may drift past on any day.
 - Finds: debris fields (metals, parts), rogue comets (water, ice, silicates), derelict ships (salvage, a log, sometimes people in cryo, now and then rigged), escape pods (a survivor or a few people), odd signals (research and a bit of lore).

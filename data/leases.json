@@ -1,6 +1,7 @@
 {
  "_about": "v0.97 Tenants and charters. Third-party companies (alien peoples and descendants of the Poignance) lease space: shops in leased storefronts, shuttle lines at a Visitor terminal, teams in Contractor quarters, and mining claims at colonies. Names marked _by Mat are his; the rest are placeholders to rewrite or add to (keep ids).",
- "rules": {
+ "routes": { "_about": "v0.122: shuttle lines fly real routes: a daily run from where we are to one of our colonies or fleet stations, in turn. Book seats and small freight on them; fares only for runs actually flown; raiders can hit them; a line raided too often pulls out.", "seatFee": 12, "freightPer10": 3, "maxFreight": 60, "raidRisk": 0.04, "pullOutRaids": 3, "pullOutDays": 60, "colonyShare": 0.2 },
+  "rules": {
   "boardSize": 6,
   "refreshDays": 7,
   "standingPerDay": 0.15,

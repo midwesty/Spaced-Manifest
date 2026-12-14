@@ -2,6 +2,42 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.123.0",
+   "date": "Dec 14, 2026",
+   "title": "mid-flight meet-ups",
+   "items": [
+    "Star map → 🚀 Our flights out: our supply runs and seed ships under way, each with what you can do.",
+    "🛡 Send an escort: an armed craft catches the run up and flies alongside for the rest of it (it only counts once it has joined). If it can't catch it on the way, it meets it at its stop and flies home with it. Also in the supply-run planner's Escorts, as \"catch up with a flight already out\".",
+    "🤝 Meet this flight: a craft flies out, meets the flight, swaps the cargo and people you pick, and comes home; the flight carries on. Works with seed ships too, to top them up or bring someone home. If the seed ship isn't where it was meant to be, the craft comes home with everything.",
+    "Answering a distress call: a supply run on its way out can turn aside, fight, and then carry on, arriving later.",
+    "Not yet: freight flights and craft being based (only supply runs and seed ships for now)."
+   ]
+  },
+  {
+   "v": "v0.122.0",
+   "date": "Dec 14, 2026",
+   "title": "company routes for real",
+   "items": [
+    "Shuttle lines now fly real runs: one a day from wherever we are to one of our colonies or fleet stations in this galaxy, in turn. No runs while we travel. Their route shows on the tenant's card.",
+    "Book on the line (🚌 on the tenant's card): seats for awake crew, out to a colony or back to the ship, and up to 60 units of freight. Seats 12 credits, freight 3 per 10 units. It all rides the next run that actually flies there. Sleepers never travel with contractors.",
+    "Fares only come in for runs actually flown. The colony gets a share of what you pay.",
+    "Raiders can hit the shuttle on its run (its own dice, so the fleet's shared raids stay the same for everyone): answer its distress call like any other. A line raided 3 times in 60 days pulls out.",
+    "Not yet: fleet mates booking seats on our lines, and passengers to fleet stations (on the roadmap)."
+   ]
+  },
+  {
+   "v": "v0.121.0",
+   "date": "Dec 14, 2026",
+   "title": "crew asking to leave",
+   "items": [
+    "Now and then, rarely, someone asks to leave: to retire (68 and up), to be with family at one of our colonies, after being unhappy a long time, or homesick (people who joined from elsewhere more than the Gale's own).",
+    "One request at a time, at least 90 days apart. It waits in the inbox: Let them go, or Ask them to stay.",
+    "Let them go: they move to the colony (or leave at our next stop). Ask them to stay: their mood dips for a while, and they won't ask again for about a year.",
+    "Nobody asks during a seed ship's voyage. Once a colony is founded, they're ordinary colonists.",
+    "Switches: Crew asking to leave (on), and a standing order to let retirees go without asking (off)."
+   ]
+  },
+  {
    "v": "v0.120.0",
    "date": "Dec 14, 2026",
    "title": "deep-space finds",

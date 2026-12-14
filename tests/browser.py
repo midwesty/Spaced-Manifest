@@ -598,6 +598,15 @@ def steps(pg, name):
         pg.click('#rgo'); pg.wait_for_timeout(200)
         if not pg.evaluate("(SIM.S.runs || []).length"): errors.append(f'{name}: the supply run did not launch: ' + pg.inner_text('.sheet')[-200:] if pg.locator('.sheet').count() else f'{name}: no run')
     else: errors.append(f'{name}: no supply-run button on the fleet page')
+    # v0.123: the run shows under Our flights out on the map, and can be met
+    if pg.evaluate("(SIM.S.runs || []).length"):
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(100); pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_timeout(500)
+        if pg.locator('#ourflights [data-fmeet]').count() < 1: errors.append(f'{name}: the supply run is not listed under Our flights out')
+        else:
+            pg.locator('#ourflights [data-fmeet]').first.click(); pg.wait_for_timeout(400)
+            if 'Meet the' not in pg.inner_text('.sheet'): errors.append(f'{name}: the meet planner did not open')
+            else: pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_11b_meet.png')
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     # v0.91: colony freight: base a craft at the colony, then send freight from the colony screen
     pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
     pg.evaluate("(() => { const c = SIM.S.colonies[0]; Object.assign(c.res, { metals: 3000, food: 5000, water: 5000, fuel: 200 }); SIM.S.fleet.push({ id: 9998, name: 'Test Freighter', cls: 'freighter', tpl: 'longhauler', cells: SIM.D.ctpl.longhauler.cells.slice(), cond: 100, built: true, progress: 0, berth: null, status: 'docked' }); UI_DEBUG.colony = c.id; })()")
@@ -653,6 +662,8 @@ def steps(pg, name):
     capf = pg.evaluate('SIM.S.people[SIM.S.captain].name.first')
     if capf + ' Gale' not in pg.input_value('#flname'): errors.append(f'{name}: the ship name was not offered as the captain’s Gale: ' + pg.input_value('#flname'))
     pg.click('#flmock'); pg.wait_for_selector('#flhead', timeout=8000); pg.wait_for_timeout(300)
+    try: pg.wait_for_function("document.getElementById('main').innerText.includes('Wandering Lark') && document.querySelectorAll('[data-flok]').length >= 2", timeout=8000)   # a busy machine can take a moment for the first check-in
+    except Exception: pass
     if pg.evaluate('SIM.S.shipName') != 'The ' + capf + ' Gale': errors.append(f'{name}: the ship was not renamed on joining')
     t = pg.inner_text('#main')
     if 'Wandering Lark' not in t: errors.append(f'{name}: the pretend ship is not listed')
@@ -986,6 +997,15 @@ def steps(pg, name):
                     pg.click('#helmback'); pg.wait_for_timeout(1800)
                     if pg.locator('#helmbar').count(): errors.append(f'{name}: could not leave the seed ship helm')
         pg.evaluate('UI_DEBUG.paused = false')
+    # v0.121: someone asks to leave; the inbox has their request with the answers
+    if pg.locator('#helmbar').count(): pg.click('#helmback'); pg.wait_for_timeout(1500)
+    pg.evaluate("(() => { const S = SIM.S, p = S.order.map(id => S.people[id]).find(x => x.state === 'active' && !x.isCaptain); if (p) S.leaveReq = { pid: p.id, why: 'homesick', to: null, at: S.t }; })()")
+    pg.click('#ibbtn'); pg.wait_for_selector('#ibneeds', timeout=5000)
+    if pg.locator('[data-ibsa$="|no"]').count() < 1: errors.append(f'{name}: a leave request does not show in the inbox')
+    else:
+        pg.locator('[data-ibsa$="|no"]').first.click(); pg.wait_for_timeout(400)
+        if pg.evaluate('!!SIM.S.leaveReq'): errors.append(f'{name}: answering a leave request did nothing')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
     # v0.75: the trading hall
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
     if pg.locator('[data-sthall]').count() < 1: errors.append(f'{name}: no Trading hall button')
@@ -1120,6 +1140,16 @@ def steps(pg, name):
             if n < 2: errors.append(f'{name}: signing tenants failed ({n} active)')
             pg.screenshot(path=f'{SHOTS}/{name}_30_tenants.png', full_page=True); no_overflow(pg, name, 'tenants')
             if 'Slurry Cola' not in pg.inner_text('#leases'): errors.append(f'{name}: the new tenant is not listed')
+            # v0.122: a shuttle line shows its route and takes bookings
+            pg.evaluate("(() => { const co = SIM.D.lse.companies.find(c => c.kind === 'shuttle'); SIM.S.lease.list.push({ id: 9901, kind: 'shuttle', co: co.id, since: Math.floor(SIM.S.t / SIM.DAY), deal: 'standard', owed: 0 }); })()")
+            pg.click('[data-tab="ship"]'); pg.click('[data-tab="crew"]'); pg.wait_for_timeout(300); pg.click('[data-csub="economy"]'); pg.wait_for_timeout(400)
+            if pg.locator('[data-lbook="9901"]').count() < 1: errors.append(f'{name}: no booking button on a shuttle line')
+            else:
+                pg.locator('[data-lbook="9901"]').first.click(); pg.wait_for_timeout(400)
+                if 'Book on the line' not in pg.inner_text('.sheet'): errors.append(f'{name}: the booking sheet did not open')
+                else: pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_30b_booking.png')
+                pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+            pg.evaluate("(() => { const l = SIM.S.lease.list.find(x => x.id === 9901); if (l) l.ended = Math.floor(SIM.S.t / SIM.DAY); })()")
             pg.evaluate('SIM.advance(SIM.DAY)'); pg.wait_for_timeout(300)
             if pg.evaluate("Object.keys(SIM.S.people).filter(k => k.startsWith('G:ten')).length") < 1: errors.append(f"{name}: the tenant's staff did not come aboard")
             v = pg.evaluate("Object.keys(SIM.S.people).find(k => k.startsWith('G:ten'))")

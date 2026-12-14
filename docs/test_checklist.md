@@ -635,3 +635,22 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Send a craft to one, bring the ship alongside another, ignore a third. The worked ones pay out in hours; people found show in Comms to join or go home.
 - [ ] Leave one: it drifts out of range after a few days.
 - [ ] Settings → Switches → Deep-space finds off: nothing turns up.
+
+## v0.121 — crew asking to leave
+- [ ] Over a long play, someone now and then asks to leave (rarely). The inbox shows why, with Let them go / Ask them to stay.
+- [ ] Ask them to stay: they're unhappy for a while and don't ask again soon.
+- [ ] Let them go: they move to the colony they named, or leave at the next stop.
+- [ ] Settings → Switches: turn on the standing order for retirees; turn off Crew asking to leave.
+
+## v0.122 — company routes
+- [ ] Sign a shuttle line with a colony of ours in this galaxy. Its card shows the route and today's run.
+- [ ] Book two crew and some freight out to the colony: they arrive with the next run. Book one back.
+- [ ] While the Gale travels, no runs (bookings wait).
+- [ ] Now and then raiders hit the shuttle: a distress call you can answer. Three raids in 60 days and the line pulls out.
+
+## v0.123 — mid-flight meet-ups
+- [ ] Launch a supply run. Star map → Our flights out lists it with 🛡 Send an escort and 🤝 Meet this flight.
+- [ ] Send an escort: it says when it catches up (or that it meets it at the stop).
+- [ ] Meet the run: send some parts, bring a passenger back. They meet, swap, and the craft comes home.
+- [ ] Meet a seed ship under way: send food; it shows up aboard the seed ship.
+- [ ] With a distress call up and a run on its way out: the call's planner offers Turn aside.

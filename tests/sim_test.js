@@ -3003,5 +3003,78 @@ SIM.advance(1440 * 2); sane(SIM.S);
   A.resumeTravel(); A.advance(A.DAY * 60); const n0 = A.S.finds.length; A.D.trf.finds.dailyChance = 1; A.advance(A.DAY * 3); ok(A.S.map.trip || A.S.finds.length === n0, 'no finds in a star system');
   A.S.cfg.switches.deepFinds = false; ok(A.findRoll(1) === null, 'switch off: no finds');
 }
+// ---- 121. v0.121: crew asking to leave ----
+{
+  const A = freshSim(); A.newGame(3101); A.createCaptain({ name: { first: 'L', last: 'Eave' } });
+  A.S.order.filter(id => A.S.people[id].state === 'asleep').slice(0, 6).forEach(id => { A.S.people[id].state = 'active'; A.S.people[id].pod = 'none'; });
+  const L = A.D.config.leaveRequests, old = A.S.order.map(id => A.S.people[id]).find(p => p.state === 'active' && !p.isCaptain); old.ageY = 75;
+  let n = 0; for (let d = 0; d < 400; d++) { A.S.leaveReq = null; A.S.lastLeave = null; A.S.t += A.DAY; A.leaveDay(); if (A.S.leaveReq) n++; } ok(n > 0 && n < 30, 'requests are rare (' + n + ' in 400 tries at no cooldown)');
+  L.dailyChance = 1; A.S.leaveReq = null; A.S.lastLeave = null; A.leaveDay(); const q = A.S.leaveReq; ok(q && A.S.people[q.pid], 'someone asks');
+  A.leaveDay(); ok(A.S.leaveReq === q, 'one request at a time');
+  const p = A.S.people[q.pid]; ok(A.answerLeave(false) === '' && !A.S.leaveReq && (p.moodlets || []).some(m => /told no/.test(m.text)) && p.askAgain > Math.floor(A.S.t / A.DAY) + 300, 'refusing: a mood dip, and no asking again for about a year');
+  A.S.lastLeave = Math.floor(A.S.t / A.DAY); A.leaveDay(); ok(!A.S.leaveReq, 'and at least 90 days between requests');
+  A.S.lastLeave = null; old.askAgain = null; for (const id of A.S.order) { const x = A.S.people[id]; if (x !== old && !x.isCaptain) x.askAgain = 1e9; }
+  A.leaveDay(); ok(A.S.leaveReq && A.S.leaveReq.pid === old.id && A.S.leaveReq.why === 'retire', 'the old hand wants to retire');
+  ok(A.answerLeave(true) === '' && old.state === 'departed', 'letting them go: they leave here');
+  // standing order for retirees
+  const r2 = A.S.order.map(id => A.S.people[id]).find(x => x.state === 'active' && !x.isCaptain); r2.ageY = 80; r2.askAgain = null; A.S.lastLeave = null; A.S.cfg.switches.retireesGo = true; A.leaveDay();
+  ok(r2.state === 'departed' && !A.S.leaveReq, 'standing order: retirees go without asking');
+  // a seed ship's voyagers never ask
+  A.S.seedShip = { voyage: true }; A.S.lastLeave = null; A.leaveDay(); ok(!A.S.leaveReq, 'nobody asks during a seed ship’s voyage'); delete A.S.seedShip;
+  A.S.cfg.switches.crewLeave = false; A.S.lastLeave = null; A.leaveDay(); ok(!A.S.leaveReq, 'switch off: nobody asks');
+  L.dailyChance = 0.012;
+}
+// ---- 122. v0.122: company routes for real ----
+{
+  const A = freshSim(); A.newGame(3201); A.createCaptain({ name: { first: 'R', last: 'Oute' } });
+  A.S.order.filter(id => A.S.people[id].state === 'asleep').slice(0, 4).forEach(id => { A.S.people[id].state = 'active'; A.S.people[id].pod = 'none'; });
+  const co = A.D.lse.companies.find(c => c.kind === 'shuttle'); ok(co, 'a shuttle company exists');
+  A.S.lease = A.S.lease || { list: [], reqs: [], standing: 50 }; A.S.lease.list = A.S.lease.list || []; A.S.lease.reqs = A.S.lease.reqs || []; A.S.lease.list.push({ id: 77, kind: 'shuttle', co: co.id, since: 0, deal: 'standard', owed: 0 });
+  const l = A.S.lease.list.find(x => x.id === 77), sy = A.S.map.systems.find(q => q.id !== A.S.map.here && !q.br);
+  ok(A.lineStops(l).length === 0 && !A.lineRun(l, 1), 'no stops: no runs');
+  const c = { id: 'colR1', name: 'Routeholm', sys: sy.id, founded: 0, res: { food: 50 }, buildings: [], log: [], treasury: 0 }; A.S.colonies = [c];
+  const day = Math.floor(A.S.t / A.DAY) + 1, run = A.lineRun(l, day); ok(run && run.to === sy.id && run.arr > run.dep, 'the line runs to our colony');
+  ok(A.trafficNow(run.dep + 30).some(f => f.id === run.id && f.kind === 'tenant'), 'and shows in traffic on the same run');
+  const crew = A.S.order.filter(id => A.S.people[id].state === 'active' && !A.S.people[id].isCaptain).slice(0, 2), sleeper = A.S.order.find(id => A.S.people[id].state === 'asleep');
+  ok(/never travel|awake/.test(A.bookLine(77, { col: c.id, out: true, people: [sleeper] })), 'sleepers can’t ride');
+  A.S.res.metals = 500; ok(A.bookLine(77, { col: c.id, out: true, people: crew, res: { metals: 40 } }) === '' && A.S.bookings.length === 1, 'book two seats and freight');
+  ok(/at most 60/.test(A.bookLine(77, { col: c.id, out: true, res: { metals: 61 } })), 'freight has a limit');
+  A.S.t = run.arr + 10; A.bookingsStep(); ok(crew.every(id => A.S.people[id].state === 'colony' && A.S.people[id].colony === c.id) && c.res.metals === 40, 'they land at the colony on the run');
+  ok(A.bookLine(77, { col: c.id, out: false, people: [crew[0]] }) === '', 'book one back');
+  const d2 = Math.floor(A.S.t / A.DAY) + 1, r2 = A.lineRun(l, d2); A.S.t = r2.arr + 10; A.bookingsStep(); ok(A.S.people[crew[0]].state === 'active', 'and they come back aboard on the next run');
+  // while we travel: no runs
+  A.S.map.trip = { from: A.S.map.here, to: sy.id, start: A.S.t, end: A.S.t + 5 * A.DAY }; ok(!A.lineRun(l, d2 + 1), 'no runs while we travel'); A.S.map.trip = null;
+  // raided too often: pulls out
+  A.D.lse.routes.raidRisk = 1; for (let k = 0; k < 3; k++) { A.S.t = (d2 + 1 + k) * A.DAY + 60; A.tenantRaidsDay(); }
+  ok(l.ended && A.S.distress.some(d => d.tenant === 77), 'raiders hit the line; three raids and it pulls out');
+}
+// ---- 123. v0.123: mid-flight meet-ups ----
+{
+  const A = freshSim(); A.newGame(3301); A.createCaptain({ name: { first: 'M', last: 'Eet' } });
+  Object.assign(A.S.res, { food: 3000, water: 3000, metals: 2000, parts: 1000, organics: 500, fuel: 2000, medicine: 100 });
+  ok(A.adminColony() === '', 'a colony to send runs to'); const col = A.S.colonies[0], home = A.S.map.here, hs = A.sysOf(home);
+  const far = A.S.map.systems.filter(q => q.id !== home && !q.br).sort((a, b) => Math.hypot(b.x - hs.x, b.y - hs.y) - Math.hypot(a.x - hs.x, a.y - hs.y))[0]; A.S.map.here = far.id;
+  const mk = (id, tpl) => ({ id, name: 'Craft ' + id, cls: 'freighter', tpl, cells: A.D.ctpl[tpl].cells.slice(), cond: 100, built: true, progress: 0, berth: 'b' + id, status: 'docked' });
+  A.S.fleet.push(mk(901, 'longhauler'), mk(902, 'longhauler'), mk(903, 'longhauler'));
+  const ids = A.sleepers().slice(0, 4).map(p => p.id); for (const id of ids) { const p = A.S.people[id]; p.state = 'active'; p.reviveLeft = 0; p.health = 100; }
+  ok(A.launchRun({ craft: 901, colony: col.id, crew: [ids[0]], people: [ids[1]], cargo: { food: 100, metals: 50 }, back: 'none' }) === '', 'a supply run leaves');
+  A.advance(60 * 6); A.S.runs[0].arrive = A.S.t + 30 * A.DAY; if (A.S.runs[0].back) A.S.runs[0].back = A.S.runs[0].arrive + 10 * A.DAY;   // a slow run, so a craft leaving now can catch it
+  const f = A.flightsOut()[0]; ok(f && f.kind === 'run' && f.path, 'it shows as a flight out, with a path');
+  const c2 = A.S.fleet.find(c => c.id === 902), pl = A.interceptPlan(c2, f.path); ok(pl && pl.at > A.S.t, 'a craft leaving now can meet it (' + (pl.atDest ? 'at its stop' : 'on the way') + ')');
+  const r = A.S.runs[0]; const se = A.sendEscort(r.id, 902); ok(se === '' && r.escorts.includes(902) && r.escJoin[902] === pl.at && c2.status === 'escort', 'send an escort to catch up: ' + se);
+  // meet to swap: send parts across, bring the passenger back
+  const m0 = A.S.res.parts, o = { target: { kind: 'run', id: r.id }, craft: 903, give: { res: { parts: 20 }, people: [] }, take: { res: { food: 30 }, people: [ids[1]] } };
+  const mw = A.meetWhy(o); ok(mw === '' && A.planMeet(o) === '' && A.S.res.parts === m0 - 20, 'plan a meeting: parts go out with the craft: ' + mw);
+  const mt = A.S.meets[0]; A.advance(mt.at - A.S.t + 70); ok(mt.state === 'back' && (r.cargo.parts || 0) === 20 && !r.people.includes(ids[1]), 'they meet: parts aboard the run, the passenger moves across: ' + JSON.stringify({ st: mt.state, dest: mt.atDest, leg: r.leg, parts: r.cargo, ppl: r.people, at: mt.at, arr: r.arrive, now: A.S.t }));
+  A.advance(mt.back - A.S.t + 70); ok(A.S.people[ids[1]].state === 'active' && !A.S.meets.length && A.S.fleet.find(c => c.id === 903).status === 'docked', 'the craft comes home with the passenger');
+  // a seed ship meeting: the seed ship's game takes things aboard; missed meetings come home with everything
+  const sp = { a: home, b: far.id, t0: A.S.t, t1: A.S.t + 20 * A.DAY }, o2 = { target: { kind: 'seed', id: 'sdX', path: sp }, craft: 903, give: { res: { food: 40 }, people: [] }, take: { res: {}, people: [] } };
+  ok(A.planMeet(o2) === '', 'plan a meeting with a seed ship'); const m2 = A.S.meets[0]; A.advance(m2.at - A.S.t + 70); ok(m2.state === 'due', 'when the craft gets there, the seed ship’s game is asked');
+  A.meetDone(m2.id, false); ok(m2.got.res.food === 40 && m2.state === 'back', 'a missed meeting: everything heads home'); A.advance(m2.back - A.S.t + 70); ok(!A.S.meets.some(x => x.id === m2.id), 'and arrives');
+  // turn aside for a distress call
+  const r2 = A.S.runs.find(x => x.leg === 'out'); if (r2) { A.S.distress = A.S.distress || []; const ds = A.S.map.systems.find(q => q.id !== home && q.id !== far.id && !q.br); A.S.distress.push({ id: 'dTest', sys: ds.id, fid: 'x', ship: 'x', name: 'the Test', pid: Object.keys(A.D.ppl)[0], crew: 3, str: 5, at: A.S.t, until: A.S.t + 300 * A.DAY });
+    const a0 = r2.arrive; ok(A.divertWhy(r2.id, 'dTest') === '' && A.divertRun(r2.id, 'dTest') === '' && r2.arrive >= a0 && A.S.sorties.some(x => x.diverted === r2.id), 'a run can turn aside for a call, arriving later');
+    const so = A.S.sorties.find(x => x.diverted === r2.id); A.advance(so.arr - A.S.t + 70); ok(!A.S.sorties.some(x => x.diverted === r2.id) && A.S.fleet.find(c => c.id === r2.craft).status === 'run', 'then it carries on with its run'); }
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
