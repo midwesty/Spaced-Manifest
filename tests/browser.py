@@ -900,6 +900,9 @@ def steps(pg, name):
             pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)"); pg.wait_for_timeout(150)
             pg.locator('[data-ad="stsupply"]').click(); pg.locator('[data-ad="stsupply"]').click(); pg.wait_for_timeout(300)
             if pg.evaluate("SIM.S.res.food") <= 0: errors.append(f'{name}: Restore starting supplies did not top up food')
+        # v0.114: a station's place for traffic: parked, its own system; moving, the system it's passing (or none in deep space)
+        lc = pg.evaluate("(() => { const X = window.SIM; if (!X.locSys) return 'missing'; if (X.locSys() !== X.S.map.here || X.stationMove() !== null) return 'parked wrong'; const keep = X.S.map.trip; const to = X.S.map.systems.find(sy => sy.id !== X.S.map.here && !sy.br); X.S.map.trip = { from: X.S.map.here, to: to.id, start: X.S.t, end: X.S.t + 30 * X.DAY, ly: 40, fuel: 0, id: X.S.t }; const a = X.locSys(), m = X.stationMove(); X.S.map.trip = keep; return a === X.S.map.here && m && m.left > 0 ? 'ok' : 'moving wrong ' + a; })()")
+        if lc != 'ok': errors.append(f'{name}: a moving station does not place its traffic right: {lc}')
         # v0.112: traffic and Nearby ships at a station's helm too
         pg.click('[data-tab="missions"]'); pg.wait_for_timeout(300)
         if pg.locator('[data-msub="comms"]').count():

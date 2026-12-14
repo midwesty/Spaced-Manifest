@@ -593,3 +593,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Try to remove a block under a room, corridor or window: a message says why. Try to cut a section off: "would split the deck".
 - [ ] Build → a room: the Shape dropdown shows each shape with a bigger preview.
 - [ ] The same at a station's helm.
+
+## v0.114 — stations alive while moving
+- [ ] Send a station somewhere far. At its helm, Comms → Nearby ships shows ships while it passes near a system, and nothing in deep space.
+- [ ] Visitors and docked NPC ships still come while it's near a system; trade and bar nights carry on.
+- [ ] From your ship at a relay point: Stations → 📡 Hop there and ride along. The ship docks with the station and rides along.
+- [ ] While riding, pick a relay point on the map: it's a hop of hours. Pick somewhere else: it says to Stop here first.
+- [ ] Your partner sees more ships around the system the station is passing.

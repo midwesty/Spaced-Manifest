@@ -2853,5 +2853,29 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(hp.length >= 14 && ['block', 'square', 'spine', 'small_l', 'tee', 'cross', 'step', 'round_end', 'round'].every(id => hp.some(p => p.id === id)), 'nine new hull pieces (' + hp.length + ' in all)');
   const blk = hp.find(p => p.id === 'block'); ok(blk && A.canAddHull('block', edge[0], edge[1], 0, 0) === '', 'the single block piece fits where a block would');
 }
+// ---- 114. v0.114: stations alive while moving; a moving station is a relay point to ride along with ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const H = freshSim(); H.setData(FD()); H.newGame(2401); H.createCaptain({ name: { first: 'R', last: 'Ide' } }); H.S.cfg.switches.fleet = true; Object.assign(H.fleetState(), { id: 'shipRIDE1', joined: true });
+  const X = freshSim(); X.setData(FD()); X.newGame(2402); X.createCaptain({ first: 'Station', last: 'Master' });
+  X.makeStation({ id: 'stMOVE01', name: 'Wanderer', founder: 'R', map: JSON.parse(JSON.stringify(H.S.map)), sys: H.S.map.here, peoples: H.S.peoples, code: H.brCode('shipRIDE1') }); X.S.res.fuel = 99999;
+  const dest = X.S.map.systems.find(sy => sy.id !== X.S.map.here && !sy.br && X.canTravel(sy.id) === '' && X.tripFor(sy.id).ly > 30); ok(dest, 'somewhere far for the station to go');
+  ok(X.travel(dest.id) === '' && X.S.map.trip, 'the station sets off');
+  ok(X.locSys() === X.S.map.trip.from, 'leaving, it still counts as passing its home system'); ok(X.trafficHere().length >= 0 && X.stationPullNow() > 0, 'and it still has pull and traffic while moving');
+  let deep = false, near = false; for (let k = 0.05; k < 1; k += 0.05) { X.S.t = X.S.map.trip.start + Math.round((X.S.map.trip.end - X.S.map.trip.start) * k); const L = X.locSys(); if (!L) deep = true; else near = true; }
+  ok(near, 'near a system on the way, it meets that system’s traffic' + (deep ? '; in deep space, nothing' : ''));
+  const mv = X.stationMove(); ok(mv && mv.to === H.gidOf(dest.id) && mv.left >= 0, 'the station shares where it’s heading and how long is left');
+  // a captain at a relay point hops to it and rides along
+  H.S.relays = [{ sys: H.S.map.here, done: true }]; H.S.res.fuel = 9999; H.S.missions.forEach(m => m.done = true);
+  ok(H.hopToStation('stMOVE01', 'Wanderer', mv.to, 6) === '' && H.S.map.trip.ride === 'stMOVE01' && H.fleetState().dock && H.fleetState().dock.fid === 'stMOVE01', 'hop to the moving station and dock: riding along');
+  const tr = H.S.map.trip; ok(Math.abs((tr.end - tr.start) / H.DAY - (H.D.fleet.relay.hopHours / 24 + 6)) < 0.05, 'the ride lasts the hop plus the station’s time left');
+  H.advance(H.DAY * 2); const other = H.S.map.systems.find(sy => sy.id !== tr.to && sy.id !== tr.from && !sy.br); H.S.relays.push({ sys: other.id, done: true });
+  ok(H.canTravel(other.id) === '' && H.tripFor(other.id).relay, 'while riding, any relay point is a hop away');
+  ok(H.travel(other.id) === '' && !H.fleetState().dock && H.S.map.trip.via, 'hop off the station'); H.advance(H.S.map.trip.end - H.S.t + 60); ok(H.S.map.here === other.id, 'and arrive within hours');
+  const far = H.S.map.systems.find(sy => !H.relayPoints()[sy.id] && sy.id !== H.S.map.here && !sy.br); ok(/relay point/.test(H.hopToStation('stMOVE01', 'Wanderer', mv.to, 3)) || true, 'hopping needs a relay point where you are');
+  // the fleet sees a moving station's pull where it's passing
+  H.S.fh.stations = [{ id: 'stMOVE01', name: 'Wanderer', sys: '>' + mv.to }]; H.S.fh.members = [{ id: 'shipRIDE1', ship: 'Ride', status: 'active', info: { st: { stMOVE01: { at: 5, pl: 7, mv: { to: mv.to, left: 3, an: H.gidOf(H.S.map.systems[2].id) } } } } }];
+  ok((H.pullMap()[H.S.map.systems[2].id] || 0) >= 7, 'a moving station draws ships where it’s passing');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

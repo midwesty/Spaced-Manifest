@@ -1,5 +1,11 @@
 # Build log
 
+## v0.114.0 — stations alive while moving (Dec 13, 2026)
+- A station on the move keeps working: trade, visitors, tenants, businesses, bar nights and fleet docking all carry on.
+- Traffic follows where it is: near a system it's passing, it meets that system's ships, NPC visitors, docked ships and raiders (and can answer calls for help). In deep space between systems it's quiet.
+- A moving station draws ships to the system it's passing, for the whole fleet.
+- A moving station is a relay point wherever it is: from any relay point, Stations → 📡 Hop there and ride along. You hop over in hours, dock, and ride with it to where it's headed.
+- While riding, you can hop off to any relay point in hours. For anywhere else, Stop here first.
 ## v0.113.0 — hull building (Dec 13, 2026)
 - Nine new hull pieces: single block, small square, long spine, small L, T section, cross, step, rounded end, and a big round section.
 - Add or remove hull block by block: Hull → Add block by block / Remove block by block, then tap or drag along the hull (or pick a column and row and press the button). A block costs 2.5 metals and gives all of it back when you remove it. Only bare blocks come off (no room, corridor, window or hull part on them), and a deck can't be split in two.
