@@ -350,6 +350,11 @@ try:
     _sp = _iu.spec_from_file_location('changes', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'changes.py')); _ch = _iu.module_from_spec(_sp); _sp.loader.exec_module(_ch)
     _want = json.dumps(_ch.build(), indent=1, ensure_ascii=False) + '\n'; _cp = os.path.join(D, 'changes.json')
     if not os.path.exists(_cp) or open(_cp, encoding='utf-8').read() != _want: err.append("changes.json is out of date with docs/build_log.md: run python3 tools/changes.py")
+    # v0.132: the game's VERSION must match the newest build log entry
+    import re as _re
+    _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); _sv = _re.search(r"^const VERSION = '([^']+)'", open(os.path.join(_root, 'js', 'sim.js'), encoding='utf-8').read(), _re.M)
+    _bl = _re.search(r"^## v([0-9.]+)", open(os.path.join(_root, 'docs', 'build_log.md'), encoding='utf-8').read(), _re.M)
+    if _sv and _bl and _sv.group(1) != _bl.group(1): err.append(f"js/sim.js VERSION is {_sv.group(1)} but the build log's newest entry is v{_bl.group(1)}: bump VERSION")
 except Exception as _e: warn.append('could not check changes.json: ' + str(_e))
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
