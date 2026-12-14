@@ -44,6 +44,13 @@
      ]
     },
     {
+     "id": "compact",
+     "label": "Compact cryo bay (16 pods)",
+     "mask": ["###", "###"],
+     "hidden": true,
+     "note": "v0.119: the seed ship's small cryo bay."
+    },
+    {
      "id": "vault",
      "label": "Cryo vault (300 pods)",
      "mask": [

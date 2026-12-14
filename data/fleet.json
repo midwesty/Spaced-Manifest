@@ -197,5 +197,13 @@
     "maxPerShip": 12,
     "settlement": { "_about": "v0.118: any of our settlements can build a relay once it has enough people and has stood long enough. Paid from the settlement's own stores; counts toward maxPerShip.", "minPeople": 10, "settledDays": 20, "buildDays": 10 },
     "pod": { "_about": "v0.116: relay pods. A one-time craft that flies to a system at about station speed, then becomes a relay there. Counts toward maxPerShip.", "hull": { "metals": 150, "parts": 80 }, "fuelMul": 0.3, "speedMul": 2, "troublePerDay": 0.012, "lostShare": 0.15, "delayDays": [1, 4] }
+  },
+  "seed": {
+    "_about": "v0.119: seed ships. A small fixed two-deck ship built at our docking bay, sent with a skeleton crew and sleepers to found a colony. It can't grow: build inside the space it has.",
+    "buildDays": 10, "cost": { "metals": 900, "parts": 400, "silicates": 200 }, "max": 2, "minColonists": 12, "cryoCap": 16, "refundShare": 0.4,
+    "grid": [14, 8], "open": [1, 1, 12, 6], "decks": ["Main deck", "Lower deck"],
+    "template": [["bridge", 0, 1.5, 1.5], ["ai_core", 0, 5, 1.5], ["reactor", 0, 10, 4.5], ["cryo_bay", 0, 2, 5, "compact"], ["air_scrubber", 0, 6.5, 5.5], ["hydroponics", 1, 2, 1.5], ["quarters", 1, 2, 5], ["quarters", 1, 5, 5], ["quartermaster", 1, 10, 1.5], ["water_reclaimer", 1, 10, 5]],
+    "lift": [7, 3], "captain": { "first": "Acting", "last": "Captain" },
+    "failMood": [-12, 20], "failText": "We lost the colony we seeded"
   }
 }

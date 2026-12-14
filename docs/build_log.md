@@ -1,5 +1,14 @@
 # Build log
 
+## v0.119.0 — seed ships (Dec 14, 2026)
+- Colonies → 🌱 Seed ships: build one in the docking bay (900 metals, 400 parts, 200 silicates, about 10 days).
+- Load and launch: pick where it's going, the awake crew to fly it, up to 16 sleepers (best skills first) and supplies from the Gale's stores. It needs at least 12 people aboard, and everyone signed up for a one-way trip.
+- A seed ship is its own little ship with its own game: two fixed decks with the basics (bridge, AI core, reactor, compact cryo bay, air and water, food garden, quarters, a small hold) and room for a few more rooms. It can't grow.
+- It keeps the Gale's pace, runs in the background (alerts through station watch), and can pick up people on the way. Take its helm from 🚢 Vessels.
+- It lands its own people: no craft needed to found a colony, but at least 12 founders. The new colony becomes the Gale's, with its people.
+- If a seeded colony dies, or the voyage is lost, morale drops back home and those close to them grieve.
+- At one of our colonies, Break it up here: everyone joins the colony with the ship's stores and about 40% of its cost.
+- At most 2 seed ships at a time.
 ## v0.118.0 — vessels, faster pods, relays at settlements (Dec 14, 2026)
 - New 🚢 Vessels button at the top (when there's more than one vessel): your ship and every fleet station you can command. Take one's helm in a tap, or go back to your ship. Seed ships will join the list.
 - Relay pods now fly at half the Gale's speed (they were at station pace).

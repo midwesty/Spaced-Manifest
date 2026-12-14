@@ -2945,5 +2945,46 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(/already/.test(A.colonyRelayWhy('colT1')), 'one relay per system');
   A.S.colonies = []; A.advance(A.DAY * 11); ok(A.relayPoints()[c.sys] === 'us', 'about 10 days later it’s a relay point');
 }
+// ---- 119. v0.119: seed ships ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const H = freshSim(); H.setData(FD()); H.newGame(2901); H.createCaptain({ name: { first: 'S', last: 'Eed' } });
+  Object.assign(H.S.res, { metals: 99999, parts: 99999, silicates: 99999, fuel: 9999, food: 9999, water: 9999 });
+  if (!H.S.rooms.some(r => r.type === 'docking_bay')) { const r = H.S.rooms.find(q => q.type === 'workshop') || H.S.rooms[0]; H.S.rooms.push(Object.assign(JSON.parse(JSON.stringify(r)), { uid: 99001, type: 'docking_bay', built: true, cond: 100 })); }
+  ok(H.seedBuildWhy() === '' && H.startSeedBuild('Acorn') === '' && H.S.seedYard, 'start building a seed ship in the docking bay: ' + H.seedBuildWhy());
+  ok(/already/.test(H.seedBuildWhy()), 'one in the bay at a time'); H.advance(H.DAY * 11); ok(H.S.seedYard.ready, 'ten days later it’s ready');
+  H.S.order.filter(id => H.S.people[id].state === 'asleep').slice(0, 3).forEach(id => { H.S.people[id].state = 'active'; H.S.people[id].pod = 'none'; });
+  const crew = H.S.order.filter(id => H.S.people[id].state === 'active' && !H.S.people[id].isCaptain).slice(0, 3), sl = H.S.order.filter(id => H.S.people[id].state === 'asleep').slice(0, 9);
+  const dest = H.S.map.systems.find(sy => sy.id !== H.S.map.here && !sy.br && H.tripFor(sy.id) && sy.planets && sy.planets.length);
+  ok(/at least 12/.test(H.seedLaunchWhy({ crew, sleepers: sl.slice(0, 2), dest: dest.id, res: { fuel: 50 } })), 'too few people: it won’t launch');
+  ok(/holds 16/.test(H.seedLaunchWhy({ crew, sleepers: H.S.order.filter(id => H.S.people[id].state === 'asleep').slice(0, 17), dest: dest.id, res: { fuel: 50 } })), 'the compact cryo bay holds 16');
+  const L = H.launchSeed({ crew, sleepers: sl, dest: dest.id, res: { fuel: 200, food: 300, water: 300, metals: 100, parts: 50 } }); ok(!L.error && L.pack && L.pack.people.length === 12, 'launch with 3 crew and 9 sleepers' + (L.error || ''));
+  ok(crew.every(id => H.S.people[id].state === 'departed'), 'they leave the Gale');
+  // its own game
+  const X = freshSim(); X.setData(FD()); X.newGame(2902); X.createCaptain({ first: 'Acting', last: 'Captain' }); ok(X.makeSeedShip(L.pack) === '', 'the seed ship’s own game');
+  const types = X.S.rooms.map(r => r.type); ok(H.D.fleet.seed.template.every(t => types.includes(t[0])), 'it has the basics: ' + H.D.fleet.seed.template.map(t => t[0]).filter(t => !types.includes(t)).join(', '));
+  ok(X.S.rooms.some(r => r.type === 'cryo_bay' && r.variant === 'compact') && X.S.decks.length === 2, 'two decks, a compact cryo bay');
+  ok(X.S.order.filter(id => X.S.people[id].state === 'asleep').length === 9 && X.S.order.filter(id => X.S.people[id].state === 'active').length === 4, 'sleepers asleep, crew awake (plus the acting captain)');
+  ok(/can’t grow/.test(X.canAddDeck()) && /can’t grow/.test(X.canHullCell(0, 0, 0, true)), 'it can’t grow');
+  const free = X.S.decks.reduce((a, dk, d) => a + dk.hull.filter((v, i) => v === 1 && !X.S.rooms.some(r => (r.deck || 0) === d && r.cells.some(c => c[1] * dk.w + c[0] === i)) && !dk.corr[i]).length, 0); ok(free >= 20, 'room to build a few more rooms: ' + free + ' free cells');
+  const gd = H.tripFor(dest.id).days, sd = X.tripFor(dest.id).days; ok(X.canTravel(dest.id) === '' && X.travel(dest.id) === '', 'it flies'); const tt = X.S.map.trip; ok(sd <= gd * 1.25 && sd >= gd * 0.6, 'at about the Gale’s speed: ' + sd + ' vs ' + gd + ' days');
+  X.S.offlineRun = true; X.advance(tt.end - X.S.t + 60); for (let g = 0; g < 30 && X.S.map.trip; g++) X.advance(X.DAY); X.S.offlineRun = false; ok(X.S.map.here === dest.id, 'arrives: ' + JSON.stringify(X.S.map.trip || {}).slice(0, 200) + ' t=' + X.S.t + ' fuel=' + X.S.res.fuel + ' ' + X.S.log.slice(-3).map(l => l.text).join(' | ').slice(0, 300));
+  // founding needs no craft, and at least 12
+  const pl = X.sysOf(dest.id).planets[0]; const need = X.foundingCheck ? X.foundingCheck({ planet: pl.id, template: Object.keys(X.D.ctplt)[0], crew: X.S.order.filter(id => X.S.people[id].state === 'active' && !X.S.people[id].isCaptain), wake: 2 }) : [];
+  ok(!need.some(n => /craft/.test(n)) && need.some(n => /at least 12/.test(n)), 'a seed ship lands its own people, and needs 12 founders');
+  // handover: pretend it founded a colony
+  const cid = 'colSEED'; X.S.colonies = [{ id: cid, name: 'Acornhold', sys: dest.id, planet: pl.id, founded: Math.floor(X.S.t / X.DAY), res: { food: 10 }, buildings: [], log: [] }];
+  const founders = X.S.order.filter(id => !X.S.people[id].isCaptain).slice(0, 12); founders.forEach(id => { X.S.people[id].state = 'colony'; X.S.people[id].colony = cid; });
+  const pk = X.seedHandover(); ok(pk && pk.people.length === 12 && !X.S.colonies.length, 'the colony hands over');
+  ok(H.adoptSeedColony(pk) === '' && H.S.colonies.some(c => c.id === cid && c.seedFrom === 'Acorn') && founders.every(id => H.S.people[id].state === 'colony'), 'and becomes the Gale’s, with its people');
+  ok(H.S.seedShips[0].colony === cid, 'the Gale knows which seed founded it');
+  // failure: everyone there gone → morale hit at home
+  founders.forEach(id => { H.S.people[id].state = 'dead'; }); H.S.t = X.S.t + H.DAY * 3; H.seedColoniesDay();
+  const c = H.S.colonies.find(x => x.id === cid); ok(c.failed && H.S.order.map(id => H.S.people[id]).some(p => (p.moodlets || []).some(m => /lost the colony/.test(m.text))), 'a seeded colony that dies hurts morale at home: failed=' + c.failed + ' pop=' + H.S.order.filter(id => H.S.people[id].colony === cid && H.S.people[id].state === 'colony').length + ' day=' + Math.floor(H.S.t / H.DAY) + ' founded=' + c.founded);
+  // breaking up: 40% back, people join a colony in that system
+  const bu = X.seedBreakUp(); ok(!bu.error && bu.res.metals >= Math.floor(H.D.fleet.seed.cost.metals * 0.4), 'breaking it up returns about 40%');
+  c.failed = false; ok(H.adoptSeedBreakUp(bu) === '' && H.S.seedShips[0].gone === 'broken up', 'its people and stores join our colony there');
+  ok(/At most|afford|Needs|Not enough/.test(H.seedBuildWhy()) || H.seedBuildWhy() === '', 'the yard is free again');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

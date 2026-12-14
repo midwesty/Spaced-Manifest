@@ -963,6 +963,29 @@ def steps(pg, name):
             if pg.locator('[data-vsgo]').count() < 1: errors.append(f'{name}: the Vessels list has nothing to switch to')
             else: pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_49b_vessels.png')
             pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+        # v0.119: build-ready seed ship: load it, launch it, take its helm, come back
+        pg.evaluate("(() => { UI_DEBUG.paused = true; const S = SIM.S; S.seedYard = { name: 'Acorn', start: 0, until: 0, ready: true }; S.order.filter(id => S.people[id].state === 'asleep').slice(0, 3).forEach(id => { S.people[id].state = 'active'; S.people[id].pod = 'none'; }); Object.assign(S.res, { fuel: Math.max(S.res.fuel, 500), food: Math.max(S.res.food, 800), water: Math.max(S.res.water, 800), metals: Math.max(S.res.metals, 500), parts: Math.max(S.res.parts, 300), medicine: Math.max(S.res.medicine, 50) }); })()")
+        pg.click('[data-tab="missions"]'); pg.click('[data-msub="colonies"]'); pg.wait_for_timeout(500)
+        if pg.locator('#seedload').count() < 1: errors.append(f'{name}: no Load and launch for a ready seed ship')
+        else:
+            pg.click('#seedload'); pg.wait_for_selector('#sdto'); pg.select_option('#sdto', index=1); pg.wait_for_timeout(200)
+            for i in range(3): pg.locator('[data-sdp]').nth(i).check(); pg.wait_for_timeout(150)
+            pg.fill('#sdn', '9'); pg.locator('#sdn').dispatch_event('change'); pg.wait_for_timeout(200)
+            pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_49c_seed_launch.png')
+            if pg.locator('#sdgo[aria-disabled]').count(): errors.append(f'{name}: the seed ship would not launch: ' + pg.inner_text('.sheet')[-200:])
+            else:
+                pg.click('#sdgo'); pg.wait_for_timeout(2500)
+                sid = pg.evaluate("Object.keys(SIM.S.localSt || {}).find(k => SIM.S.localSt[k].kind === 'seed') || ''")
+                if not sid: errors.append(f'{name}: launching made no seed ship')
+                else:
+                    pg.click('#vsbtn'); pg.wait_for_timeout(400); pg.locator('[data-vsgo]').last.click(); pg.wait_for_selector('#helmbar', timeout=15000); pg.wait_for_timeout(800)
+                    if not pg.evaluate("!!(SIM.S.seedShip && SIM.S.rooms.some(r => r.type === 'cryo_bay' && r.variant === 'compact'))"): errors.append(f'{name}: the seed ship helm is not the seed ship')
+                    for tb in ['ship', 'crew', 'missions']:
+                        if pg.locator(f'[data-tab="{tb}"]').count(): pg.click(f'[data-tab="{tb}"]'); pg.wait_for_timeout(500)
+                    pg.screenshot(path=f'{SHOTS}/{name}_49d_seed_helm.png')
+                    pg.click('#helmback'); pg.wait_for_timeout(1800)
+                    if pg.locator('#helmbar').count(): errors.append(f'{name}: could not leave the seed ship helm')
+        pg.evaluate('UI_DEBUG.paused = false')
     # v0.75: the trading hall
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
     if pg.locator('[data-sthall]').count() < 1: errors.append(f'{name}: no Trading hall button')

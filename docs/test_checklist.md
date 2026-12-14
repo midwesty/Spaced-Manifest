@@ -621,3 +621,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] With a station around, the 🚢 button appears at the top. It lists your ship and the stations; Take the helm and Back to my ship work from there.
 - [ ] Send a relay pod: its trip is about twice the Gale's time to the same place.
 - [ ] A settlement with 10+ people that's 20+ days old, with the relay cost in its stores: Colonies → it → 📡 Build a relay here. About 10 days later it's a relay point your partner can hop to.
+
+## v0.119 — seed ships
+- [ ] Colonies → Seed ships: build one (needs a docking bay). About 10 days later, Load and launch.
+- [ ] Pick a system, 3+ crew and sleepers to reach 12, some supplies. Launch: it shows under Seed ships and in 🚢 Vessels.
+- [ ] Take its helm: two small decks, compact cryo bay. Try to add hull or a deck: it says it can't grow. Build a room in the free space.
+- [ ] Go back to your ship: the seed ship keeps flying. Its alerts show in your inbox.
+- [ ] When it arrives, found a colony from its helm (no craft needed, 12 founders). The colony appears in your own ship's Colonies.
+- [ ] At a system with one of your colonies: Break it up here.

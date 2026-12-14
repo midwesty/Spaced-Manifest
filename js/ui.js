@@ -1631,7 +1631,7 @@ function needsYou() {   // the master list: every action item in the game, each 
    answer here and it reaches the station directly, or at the next check-in of whoever runs it. First answer wins. */
 function stationAlertItems() {
   if (window.SIM !== HOME) return []; const out = [], F = HOME.S.fh || {}; F.sentAlert = F.sentAlert || {};
-  for (const x of stationList()) { const X = stationEngine(x.id); let L = null, here = false;
+  for (const x of stationList(true)) { const X = stationEngine(x.id); let L = null, here = false;
     if (X && X.watchAlerts) { L = X.watchAlerts(); here = true; } else if (!x.local && UI.settings.fleetReqs !== false) { const n = fleetStNotes()[x.id]; L = n ? n.ny : null; }
     for (const a of L || []) { if (!a || !a.k || !Array.isArray(a.opts)) continue; const sent = F.sentAlert[x.id + ':' + a.k];
       out.push({ text: '🛰 <strong>' + esc(x.name) + '</strong>: ' + esc(a.text) + (sent ? ' <span class="muted" style="font-size:.82rem">(answer sent: ' + esc(sent.label || '') + ')</span>' : ''), st: x.id, k: a.k, opts: a.opts, pick: a.pick, here, urgent: !!a.urgent, go: { helm: x.id } }); } }
@@ -1639,14 +1639,14 @@ function stationAlertItems() {
   return out;
 }
 async function answerStationAlert(stId, k, opt, label) {
-  const st = stationList().find(x => x.id === stId); if (!st) return 'That station isn’t on our charts.'; const X = stationEngine(stId), who = 'the ' + HOME.bareShip(HOME.S.shipName);
+  const st = stationList(true).find(x => x.id === stId); if (!st) return 'That station isn’t on our charts.'; const X = stationEngine(stId), who = 'the ' + HOME.bareShip(HOME.S.shipName);
   if (X && X.answerAlert) { const e = X.answerAlert(k, opt); if (e) return e; if (X.news) X.news('Captain of ' + who + ' answered: ' + label + '.'); saveKept(stId); return ''; }
   try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to: stId, kind: 'gift', mid: newMid(), note: 'an answer for the station', payload: JSON.stringify({ v: 1, salert: { k: String(k), opt: String(opt), label: String(label).slice(0, 80) }, key: bankKeyMe(), who }) });
     if (!r.ok) return r.error || 'The hub said no.'; const F = HOME.S.fh; F.sentAlert = F.sentAlert || {}; F.sentAlert[stId + ':' + k] = { at: Date.now(), label: String(label).slice(0, 60) }; FST.next = 0; return ''; } catch (e) { return e.message || String(e); }
 }
 function watchAlertCheck() {   // the game running a station: something urgent there pauses this game (only this one) so someone can answer in time
   UI.stSeen = UI.stSeen || {}; const N = fleetStNotes(); let fresh = null;
-  for (const x of stationList()) { const X = stationEngine(x.id), mine = !!(X && STA.keep[x.id]); const L = mine && X.watchAlerts ? X.watchAlerts() : (!X && !x.local && N[x.id] ? N[x.id].ny : []);
+  for (const x of stationList(true)) { const X = stationEngine(x.id), mine = !!(X && STA.keep[x.id]); const L = mine && X.watchAlerts ? X.watchAlerts() : (!X && !x.local && N[x.id] ? N[x.id].ny : []);
     for (const a of L || []) { const key = x.id + ':' + a.k; if (UI.stSeen[key]) continue; UI.stSeen[key] = 1; if (a.urgent && !fresh) fresh = { x, a, mine }; } }
   if (!fresh) return; AUDIO.play('alert'); const msg = '🛰 ' + fresh.x.name + ' needs an answer: ' + fresh.a.text;
   if (fresh.mine && UI.settings.pauseWarn !== false && !UI.paused) setPaused(true);
@@ -1860,8 +1860,10 @@ function viewColonies(m) {
      ${SIM.neighboursOf ? SIM.neighboursOf(c.id).map(n => `<p style="margin:2px 0;font-size:.88rem">${villageIcon(n.v)} Neighbours: <button class="btn small" data-village="${esc(n.v.id)}">${esc(n.v.name)}</button> <span class="muted">· ${esc(n.word)}</span></p>`).join('') : ''}
      ${c.proposal ? '<p class="warn" style="margin:2px 0">● The governor has a proposal for you.</p>' : ''}${c.request ? '<p class="warn" style="margin:2px 0">● They ask for ' + c.request.n + ' ' + esc(c.request.res) + '.</p>' : ''}
      <button class="btn small primary" data-colopen="${c.id}">Open ${esc(c.name)}</button></section>`; }).join('')}
-   ${foundHTML()}`;
+   ${foundHTML()}
+   ${seedHTML()}`;
   if (m.querySelector('[data-village]')) tip('panel:neighbours');
+  wireSeeds(m);
   m.querySelectorAll('[data-colopen]').forEach(b => b.onclick = () => { UI.colony = b.dataset.colopen; renderMain(); focusSel('#colhead'); });
   wireFound(m);
 }
@@ -4169,9 +4171,10 @@ const STA = { X: null, id: null, mode: null, savedAt: 0, keep: {} };   // keep: 
 UI.STA = STA;
 const STN = () => (D.fleet && D.fleet.station) || null;
 const atHelm = () => STA.mode === 'helm' && window.SIM !== HOME;
-function stationList() {
+function vName(X) { return X && X.S ? (X.S.station ? X.S.station.name : X.S.shipName) : ''; }
+function stationList(all) {   // v0.119: seed ships live alongside local stations; only listed when asked (all)
   const H = HOME.S, out = [];
-  for (const id in (H.localSt || {})) { const x = H.localSt[id]; out.push({ id, name: x.name, sys: String(x.sys || '').startsWith('>') ? '' : x.sys, founder: x.founder, local: true, moving: String(x.sys || '').startsWith('>'), dest: String(x.sys || '').startsWith('>') ? String(x.sys).slice(1) : null, helm: STA.id === id && STA.mode === 'helm' ? H.fh && H.fh.id || 'me' : '' }); }
+  for (const id in (H.localSt || {})) { const x = H.localSt[id]; if (x.kind === 'seed' && !all) continue; out.push({ id, kind: x.kind || 'station', name: x.name, sys: String(x.sys || '').startsWith('>') ? '' : x.sys, founder: x.founder, local: true, moving: String(x.sys || '').startsWith('>'), dest: String(x.sys || '').startsWith('>') ? String(x.sys).slice(1) : null, helm: STA.id === id && STA.mode === 'helm' ? H.fh && H.fh.id || 'me' : '' }); }
   if (fleetLive()) for (const x of (H.fh.stations || [])) { const mv = String(x.sys || '').startsWith('>'); out.push(Object.assign({}, x, { sys: mv ? '' : HOME.lidOf(String(x.sys)), moving: mv, dest: mv ? HOME.lidOf(String(x.sys).slice(1)) : null, local: false })); }
   return out;
 }
@@ -4179,15 +4182,74 @@ function stationList() {
 function vesselList() {
   if (!HOME || !HOME.S || !D || !STN()) return []; const H = HOME.S, out = [{ kind: 'ship', id: '', name: 'The ' + HOME.bareShip(H.shipName), here: !atHelm(), where: H.map.trip ? 'under way to ' + ((HOME.sysOf(H.map.trip.to) || {}).name || 'elsewhere') : 'at ' + ((HOME.sysOf(H.map.here) || {}).name || 'a star') }];
   for (const x of stationList()) { const E = STA.keep[x.id]; out.push({ kind: 'station', id: x.id, name: x.name, here: atHelm() && STA.id === x.id, where: x.moving ? 'moving to ' + ((HOME.sysOf(x.dest) || {}).name || 'elsewhere') : 'at ' + ((HOME.sysOf(x.sys) || {}).name || 'a star'), runs: !!(E && E.X && E.X.S.cfg && E.X.S.cfg.bgRun) || (atHelm() && STA.id === x.id && SIM.S.cfg && SIM.S.cfg.bgRun) }); }
-  for (const v of (H.seedShips || [])) out.push({ kind: 'seed', id: v.id, name: v.name, here: false, where: v.where || '' });
+  for (const id in (H.localSt || {})) { const x = H.localSt[id]; if (x.kind !== 'seed') continue; const mv = String(x.sys || '').startsWith('>'); out.push({ kind: 'seed', id, name: x.name, here: atHelm() && STA.id === id, where: mv ? 'under way to ' + ((HOME.sysOf(String(x.sys).slice(1)) || {}).name || 'elsewhere') : 'at ' + ((HOME.sysOf(x.sys) || {}).name || 'a star') }); }
   return out;
 }
 function openVessels() {
   tip('panel:vessels'); const L = vesselList();
   openSheet(`<h2>🚢 Vessels</h2><p class="muted" style="font-size:.88rem;margin:0 0 8px">Every lived-in vessel you can command. Take one’s helm and the others carry on: your own ship keeps running, and a station set to Keep running runs too, sending alerts to your inbox.</p>
     <ul class="plain">${L.map((v, i) => `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ffffff14"><span>${v.kind === 'ship' ? '⛵' : v.kind === 'seed' ? '🌱' : '🛰'} <strong>${esc(v.name)}</strong> <span class="muted" style="font-size:.85rem">· ${esc(v.where)}${v.kind === 'station' ? (v.runs ? ' · keeps running' : '') : ''}</span></span>${v.here ? '<span style="font-size:.85rem;color:#7fd3ff">● You’re here</span>' : `<button class="btn small" data-vsgo="${i}">${v.kind === 'ship' ? 'Back to my ship' : 'Take the helm'}</button>`}</li>`).join('')}</ul>`, sh => {
-    sh.querySelectorAll('[data-vsgo]').forEach(b => b.onclick = async () => { const v = L[+b.dataset.vsgo]; closeSheet(true); AUDIO.play('click'); if (v.kind === 'ship') await leaveHelm(); else if (v.kind === 'station') await takeHelm(v.id); else if (v.kind === 'seed' && typeof takeSeedHelm === 'function') await takeSeedHelm(v.id); renderAll(); });
+    sh.querySelectorAll('[data-vsgo]').forEach(b => b.onclick = async () => { const v = L[+b.dataset.vsgo]; closeSheet(true); AUDIO.play('click'); if (v.kind === 'ship') await leaveHelm(); else if (v.kind === 'station') await takeHelm(v.id); else if (v.kind === 'seed') await takeHelm(v.id); renderAll(); });
   });
+}
+/* ---------- v0.119: seed ships (the game side). Each one is its own game kept on this device, always running in the background. ---------- */
+function seedHTML() {
+  const K = D.fleet && D.fleet.seed; if (!K || window.SIM !== HOME || S.station || S.seedShip) return ''; const Y = S.seedYard, why = SIM.seedBuildWhy(), mine = Object.entries(HOME.S.localSt || {}).filter(([, x]) => x.kind === 'seed'), past = (S.seedShips || []).filter(x => x.gone || x.colony);
+  return `<section class="card" id="seedcard"><h3 style="margin:0 0 4px">🌱 Seed ships</h3><p class="muted" style="font-size:.85rem;margin:0 0 6px">A small two-deck ship with a skeleton crew and up to ${K.cryoCap} sleepers, sent to found a colony of ours somewhere else. It can’t grow, so choose what you build aboard with care. At most ${K.max} at a time.</p>
+    ${Y ? (Y.ready ? `<p style="margin:0 0 6px">The <strong>${esc(Y.name)}</strong> is ready in the docking bay.</p><div class="row"><button class="btn primary" id="seedload">🌱 Load and launch</button></div>` : `<p style="margin:0">Building the <strong>${esc(Y.name)}</strong>: about ${Math.max(1, Math.ceil((Y.until - S.t) / SIM.DAY))} days left.</p>`)
+      : `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:flex-end"><label class="field" style="flex:1;min-width:160px"><span>Name</span><input id="seedname" maxlength="40" value="${esc(UI.seedName || '')}" placeholder="Seedling"></label><button class="btn" id="seedbuild"${why ? ' aria-disabled="true"' : ''}>Build one (${esc(Object.entries(K.cost).map(([a, b]) => b + ' ' + a).join(', '))}, ${K.buildDays} days)</button></div>${why ? '<p class="muted" style="font-size:.85rem;margin:4px 0 0">' + esc(why) + '</p>' : ''}`}
+    ${mine.length ? `<ul class="plain" style="margin-top:8px">${mine.map(([id, x]) => { const mv = String(x.sys || '').startsWith('>'); return `<li style="display:flex;gap:8px;justify-content:space-between;align-items:center;padding:4px 0"><span>🌱 <strong>${esc(x.name)}</strong> <span class="muted" style="font-size:.85rem">· ${mv ? 'under way to ' + esc((SIM.sysOf(String(x.sys).slice(1)) || {}).name || 'elsewhere') : 'at ' + esc((SIM.sysOf(x.sys) || {}).name || 'a star')}</span></span><button class="btn small" data-seedhelm="${esc(id)}">Take the helm</button></li>`; }).join('')}</ul>` : ''}
+    ${past.length ? `<ul class="plain muted" style="font-size:.85rem;margin-top:6px">${past.map(x => `<li>🌱 ${esc(x.name)}: ${x.gone ? esc(x.gone) : 'founded ' + esc((SIM.colonyById(x.colony) || {}).name || 'a colony')}</li>`).join('')}</ul>` : ''}</section>`;
+}
+function wireSeeds(m) {
+  if (m.querySelector('#seedcard')) tip('panel:seedships');
+  const nm = m.querySelector('#seedname'); if (nm) nm.oninput = () => { UI.seedName = nm.value; };
+  const b = m.querySelector('#seedbuild'); if (b) b.onclick = () => { const e = SIM.startSeedBuild(UI.seedName || ''); if (e) { AUDIO.play('error'); return toast(e); } AUDIO.play('build'); renderMain(); };
+  const l = m.querySelector('#seedload'); if (l) l.onclick = () => openSeedLaunch();
+  m.querySelectorAll('[data-seedhelm]').forEach(x => x.onclick = () => takeHelm(x.dataset.seedhelm));
+}
+function openSeedLaunch() {
+  const K = D.fleet.seed, R = UI.seedPlan = UI.seedPlan || { crew: [], n: Math.min(K.cryoCap, K.minColonists), dest: '', res: { fuel: 120, food: 300, water: 300, metals: 150, parts: 60, medicine: 20 } };
+  const aw = S.order.map(id => S.people[id]).filter(p => p && p.state === 'active' && !p.isCaptain), here = S.map.here;
+  const sys = S.map.systems.filter(sy => sy.id !== here && SIM.tripFor(sy.id)).map(sy => [sy, SIM.tripFor(sy.id)]).sort((a, b) => a[1].days - b[1].days).slice(0, 60);
+  const draw = () => { const sl = SIM.pickSleepers(R.n || 0), o = { crew: R.crew, sleepers: sl, dest: R.dest, res: R.res }, why = SIM.seedLaunchWhy(o);
+    openSheet(`<h2>🌱 Load and launch the ${esc(S.seedYard.name)}</h2>
+      <label class="field fsel"><span>Where it’s going</span><select id="sdto"><option value="">— pick a system —</option>${sys.map(([sy, tr]) => `<option value="${esc(sy.id)}"${R.dest === sy.id ? ' selected' : ''}>${esc(sy.name)} · about ${Math.max(1, Math.round(tr.days))} days${(sy.planets || []).length ? ' · ' + sy.planets.length + ' world' + (sy.planets.length > 1 ? 's' : '') : ''}</option>`).join('')}</select></label>
+      <details open><summary>Awake crew to fly it (${R.crew.length})</summary><ul class="plain">${aw.map(p => `<li><label class="row" style="gap:6px;min-height:36px"><input type="checkbox" data-sdp="${p.id}"${R.crew.includes(p.id) ? ' checked' : ''} style="width:22px;height:22px"> ${esc(nameFor(p))} <span class="muted" style="font-size:.82rem">· ${esc(Object.entries(p.skills || {}).filter(([, v]) => v >= 2).map(([k]) => k).slice(0, 3).join(', '))}</span></label></li>`).join('')}</ul></details>
+      <label class="field" style="width:220px"><span>Sleepers (best skills picked, up to ${K.cryoCap})</span><input type="number" id="sdn" min="0" max="${K.cryoCap}" value="${R.n}" inputmode="numeric"></label>
+      <fieldset style="border:0;padding:0;margin:6px 0"><legend><strong>Supplies</strong> <span class="muted" style="font-size:.82rem">(from the Gale’s stores)</span></legend><div class="row" style="flex-wrap:wrap;gap:6px">${Object.keys(R.res).map(k => `<label class="field" style="width:110px"><span>${esc(k)} <span class="muted">(${Math.floor(S.res[k] || 0)})</span></span><input type="number" min="0" data-sdr="${esc(k)}" value="${R.res[k]}" inputmode="numeric"></label>`).join('')}</div></fieldset>
+      <p class="muted" style="font-size:.85rem">${R.crew.length + sl.length} people aboard; a colony needs ${K.minColonists}. Everyone aboard signed up for a one-way trip.</p>
+      ${why ? `<p class="warn" role="alert" style="font-size:.9rem">${esc(why)}</p>` : ''}
+      <div class="row"><button class="btn primary" id="sdgo"${why ? ' aria-disabled="true"' : ''}>🚀 Launch</button><button class="btn" id="sdx">Not now</button></div>`, sh => {
+      sh.querySelector('#sdx').onclick = () => closeSheet(); sh.querySelector('#sdto').onchange = e => { R.dest = e.target.value; draw(); };
+      sh.querySelectorAll('[data-sdp]').forEach(c => c.onchange = () => { const id = c.dataset.sdp; R.crew = c.checked ? R.crew.concat([id]) : R.crew.filter(x => x !== id); draw(); });
+      sh.querySelector('#sdn').onchange = e => { R.n = Math.max(0, Math.min(K.cryoCap, +e.target.value || 0)); draw(); };
+      sh.querySelectorAll('[data-sdr]').forEach(i => i.onchange = () => { R.res[i.dataset.sdr] = Math.max(0, +i.value || 0); draw(); });
+      sh.querySelector('#sdgo').onclick = async () => { if (SIM.seedLaunchWhy(o)) return; const e = await launchSeedShip(o); if (e) { AUDIO.play('error'); return toast(e, 7000); } UI.seedPlan = null; closeSheet(); renderAll(); };
+    }); };
+  draw();
+}
+async function launchSeedShip(o) {
+  const r = HOME.launchSeed(o); if (r.error) return r.error; const X = await newEngine(); X.newGame(((HOME.S.seed ^ [...r.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7)) >>> 0) || 7); const K = D.fleet.seed; X.createCaptain(Object.assign({}, K.captain));
+  const e = X.makeSeedShip(r.pack); if (e) return e; X.S.cfg.bgRun = true; X.S.cfg.offlineMode = 'steward'; const te = X.travel(o.dest); if (te) X.log('🌱 Couldn’t set off yet: ' + te, 'bad');
+  const H = HOME.S; H.localSt = H.localSt || {}; H.localSt[r.id] = { kind: 'seed', name: r.pack.name, sys: X.S.map.trip ? '>' + X.S.map.trip.to : X.S.map.here, founder: HOME.bareShip(H.shipName), data: X.serialize(), at: Date.now() };
+  STA.keep[r.id] = { X, local: true, savedAt: Date.now() }; AUDIO.play('mission_launch'); toast('🌱 The ' + r.pack.name + ' is on its way. Take its helm from 🚢 Vessels or Colonies → Seed ships.', 7000); return '';
+}
+function openSeedBreak() {
+  const X = STA.X; if (!X || !X.S.seedShip) return; const K = D.fleet.seed;
+  openSheet(`<h2>🌱 Break up the ${esc(vName(X))}?</h2><p>Everyone aboard joins our colony in this system, with the ship’s stores and about ${Math.round(K.refundShare * 100)}% of what it cost. The ship is gone for good.</p><div class="row"><button class="btn primary" id="sbgo">Break it up</button><button class="btn" id="sbx">Not now</button></div>`, sh => {
+    sh.querySelector('#sbx').onclick = () => closeSheet(); sh.querySelector('#sbgo').onclick = async () => { const pk = X.seedBreakUp(); if (pk.error) return toast(pk.error); const e = HOME.adoptSeedBreakUp(pk); if (e) { AUDIO.play('error'); return toast(e, 7000); }
+      const id = STA.id; Object.assign(STA, { X: null, id: null, mode: null }); delete STA.keep[id]; delete HOME.S.localSt[id]; swapTo(HOME); closeSheet(); AUDIO.play('confirm'); toast('🌱 The seed ship is broken up; its people joined the colony.'); renderAll(); }; });
+}
+let SEEDLOAD = false;
+async function seedsTick() {   // load seed ships after a reload, hand colonies over, and notice a voyage nobody survived
+  const H = HOME.S; if (!H || !H.localSt) return;
+  for (const id in H.localSt) { const x = H.localSt[id]; if (x.kind !== 'seed') continue; const X = stationEngine(id);
+    if (!X) { if (SEEDLOAD) continue; SEEDLOAD = true; try { const E = await newEngine(); E.load(JSON.parse(x.data)); catchUpStation(E, x.at); STA.keep[id] = { X: E, local: true, savedAt: Date.now() }; } catch (e) { console.warn('seed load', e); } SEEDLOAD = false; continue; }
+    const pk = X.seedHandover(); if (pk) { const e = HOME.adoptSeedColony(pk); if (!e) { AUDIO.play('confirm'); toast('🌱 ' + pk.colony.name + ' is founded. The colony is ours: manage it from your ship’s Colonies.', 8000); announce(pk.colony.name + ' is founded.'); } }
+    if (!X.S.order.some(pid => { const p = X.S.people[pid]; return p && !p.isCaptain && !['dead', 'departed'].includes(p.state); }) && !X.S.colonies.length) { HOME.seedLost(id, 'nobody is left aboard'); if (atHelm() && STA.id === id) { Object.assign(STA, { X: null, id: null, mode: null }); swapTo(HOME); } delete STA.keep[id]; delete H.localSt[id]; toast('🌱 We lost the seed ship ' + x.name + ': nobody is left aboard.', 8000); renderAll(); continue; }
+    if (STA.keep[id] && Date.now() - (STA.keep[id].savedAt || 0) > 180000) { STA.keep[id].savedAt = Date.now(); storeStation(id, X, false).catch(() => {}); }
+  }
 }
 async function newEngine() { const X = await FLEET.sandbox(); X.setData(D); return X; }
 /* v0.110.1: station saves are compressed (deflate, then URL-safe base64, 'Z1:' in front and '~' at the end so no Sheet cell can turn into a number or date).
@@ -4228,7 +4290,7 @@ async function backupStation(id, X) {   // v0.98.2: each device keeps its last 3
 }
 async function storeStation(id, X, release) {   // save the station back where it lives
   const data = X.serialize(), H = HOME.S; backupStation(id, X);
-  if (H.localSt && H.localSt[id]) { H.localSt[id].data = data; H.localSt[id].name = X.S.station.name; H.localSt[id].at = Date.now(); H.localSt[id].sys = X.S.map.trip ? '>' + X.S.map.trip.to : X.S.map.here; return ''; }
+  if (H.localSt && H.localSt[id]) { H.localSt[id].data = data; H.localSt[id].name = vName(X); H.localSt[id].at = Date.now(); H.localSt[id].sys = X.S.map.trip ? '>' + X.S.map.trip.to : X.S.map.here; return ''; }
   let packed; try { packed = await stPack(data); } catch (e) { packed = data; } const max = STN().maxSaveChars; STA.size = STA.size || {}; STA.size[id] = { raw: data.length, packed: packed.length, max };
   if (packed.length > max) { STA.err = X.S.station.name + ' has grown too big to store (' + Math.round(packed.length / 1000) + 'k of ' + Math.round(max / 1000) + 'k, packed). It’s kept on this device; tell Claude.'; return 'The station has grown too big to store.'; }
   if (packed.length > max * 0.8) STA.warn = X.S.station.name + '’s save is ' + Math.round(packed.length / max * 100) + '% full (' + Math.round(packed.length / 1000) + 'k of ' + Math.round(max / 1000) + 'k). Tell Claude before it fills.'; else STA.warn = '';
@@ -4252,7 +4314,7 @@ async function foundStation(name, solo) {
   await takeHelm(id, X); return '';
 }
 async function takeHelm(id, ready) {
-  const st = stationList().find(x => x.id === id); if (!st) return toast('That station isn’t on our charts.');
+  const st = stationList(true).find(x => x.id === id); if (!st) return toast('That station isn’t on our charts.');
   if (atHelm()) await leaveHelm(true);
   let X = ready || (STA.keep[id] && STA.keep[id].X) || null, days = 0;
   try {
@@ -4262,10 +4324,10 @@ async function takeHelm(id, ready) {
   } catch (e) { AUDIO.play('error'); return toast(e.message || String(e), 7000); }
   if (X.stcBanned && X.stcBanned(bankKeyMe())) { if (!st.local) { try { await FLEET.call(fleetCfg(), { act: 'sthelm', ship: shipCard(), id, take: false }); } catch (e) {} } AUDIO.play('error'); return toast('The station’s council took away your helm rights. Ask them to vote them back.', 7000); }
   delete STA.keep[id];
-  const cap = HOME.S.people[HOME.S.captain]; X.S.station.by = cap ? 'Captain ' + HOME.fullName(cap) : 'a captain';
+  const cap = HOME.S.people[HOME.S.captain]; if (X.S.station) X.S.station.by = cap ? 'Captain ' + HOME.fullName(cap) : 'a captain';
   Object.assign(STA, { X, id, mode: 'helm', savedAt: Date.now() });
-  swapTo(X); toast('🛰 You have the helm of ' + X.S.station.name + (days ? '. ' + days + ' days passed there while nobody was aboard.' : '.') + ' Everything you do now happens on the station.', 7000);
-  announce('You have the helm of ' + X.S.station.name + '. Back to my ship is at the top.');
+  swapTo(X); toast((X.S.seedShip ? '🌱' : '🛰') + ' You have the helm of ' + vName(X) + (days ? '. ' + days + ' days passed there while nobody was aboard.' : '.') + ' Everything you do now happens ' + (X.S.seedShip ? 'aboard the seed ship.' : 'on the station.'), 7000);
+  announce('You have the helm of ' + vName(X) + '. Back to my ship is at the top.');
 }
 async function leaveHelm(quiet) {
   if (!atHelm()) return; const id = STA.id, X = STA.X;
@@ -4288,6 +4350,7 @@ function stationTick(gameMin) {   // stations we keep: only those set to keep ru
   for (const id in STA.keep) { const k = STA.keep[id]; try { if (running && k.X.S.cfg && k.X.S.cfg.bgRun) { k.X.S.offlineRun = true; k.X.S.watch = HOME.S.cfg.switches.stationWatch !== false; try { k.X.advance(gameMin); } finally { k.X.S.offlineRun = false; delete k.X.S.watch; } } } catch (e) { console.warn('station', id, e); delete STA.keep[id]; continue; }
     if (Date.now() - (k.savedAt || 0) > (STN().saveEveryMinutes || 3) * 60000) { k.savedAt = Date.now(); storeStation(id, k.X, false).then(er => { if (er && !k.local && !/too big/.test(er)) { delete STA.keep[id]; } else if (!er && k.stuck) { delete STA.keep[id]; STA.err = ''; } }); } }   // a station too big to store stays in memory (and the warning stays up) rather than being dropped
   if (atHelm() && Date.now() - STA.savedAt > (STN().saveEveryMinutes || 3) * 60000) { STA.savedAt = Date.now(); saveHelm(); }
+  if (HOME && HOME.S && HOME.S.localSt && (!UI.seedAt || Date.now() - UI.seedAt > 2000)) { UI.seedAt = Date.now(); seedsTick().catch(e => console.warn('seeds', e)); }
   if (window.SIM === HOME && HOME.S.cfg.switches.stationWatch !== false && (!UI.watchAt || Date.now() - UI.watchAt > 1500)) { UI.watchAt = Date.now(); try { watchAlertCheck(); } catch (e) { console.warn('station watch', e); } }
 }
 /* v0.91: colony freight that reached a station: into its stores, or our bank account there */
@@ -4526,13 +4589,14 @@ function helmBar() {
   let el = $('#helmbar'); if (!atHelm()) { if (el) el.remove(); return; }
   homeUrgent(); const hn = homeNeeds(), ha = UI.homeAlert && (UI.homeUrgent || []).some(x => x[0] === UI.homeAlert[0]) ? UI.homeAlert : null;
   if (!el) { el = document.createElement('div'); el.id = 'helmbar'; el.className = 'helmbar'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Station helm'); const top = $('#top'); if (top) top.insertAdjacentElement('afterend', el); else return; }
-  const t = '🛰 At the helm of ' + STA.X.S.station.name + ' · your ship keeps running' + (STA.err ? ' · ⚠ ' + STA.err : STA.warn ? ' · ⚠ ' + STA.warn : '');
+  const t = (STA.X.S.seedShip ? '🌱' : '🛰') + ' At the helm of ' + vName(STA.X) + ' · your ship keeps running' + (STA.err ? ' · ⚠ ' + STA.err : STA.warn ? ' · ⚠ ' + STA.warn : '');
   const tk = t + '|' + hn.map(x => x.text).join('/') + '|' + (ha ? ha[0] : '');
   if (el.dataset.t !== tk) { el.dataset.t = tk; el.innerHTML = `<span>${esc(t)}</span> <button class="btn small" id="helmback">⬅ Back to my ship</button>
+    ${STA.X.S.seedShip && !STA.X.S.map.trip ? '<button class="btn small" id="seedbreak">🌱 Break it up here</button>' : ''}
     ${ha ? `<div class="warn" role="alert" style="margin:4px 0;font-size:.9rem">⚠ ${esc(ha[1])}. <button class="btn small primary" id="helmgo">Go to my ship</button> <button class="btn small" id="helmok">Later</button></div>` : ''}
     ${hn.length ? `<details id="homeneeds" style="display:inline-block"><summary style="font-size:.85rem">🚀 Your ship: ${hn.length} need${hn.length === 1 ? 's' : ''} you</summary><ul class="plain" style="font-size:.85rem;max-height:30vh;overflow:auto">${hn.map((x, i) => `<li style="margin:3px 0">${x.text} <button class="btn small" data-hgo="${i}">Go</button></li>`).join('')}</ul></details>` : '<span class="muted" style="font-size:.85rem">🚀 Your ship: all quiet</span>'} <details style="display:inline-block"><summary class="muted" style="font-size:.85rem">History</summary><ul class="plain" style="font-size:.85rem;max-height:30vh;overflow:auto">${(STA.X.S.station.hist || []).slice(0, 40).map(h => `<li>${esc(h.who)} ${esc(h.what)}</li>`).join('')}</ul></details>`; el.querySelector('#helmback').onclick = () => leaveHelm();
     const hg = el.querySelector('#helmgo'); if (hg) hg.onclick = () => { const a = UI.homeAlert; UI.homeAlert = null; goHomeTo(a && a[2]); }; const hk = el.querySelector('#helmok'); if (hk) hk.onclick = () => { UI.homeAlert = null; el.dataset.t = ''; helmBar(); };
-    el.querySelectorAll('[data-hgo]').forEach(b => b.onclick = () => { const x = hn[+b.dataset.hgo]; goHomeTo(x && x.go); }); if (!UI.hnTip) { UI.hnTip = 1; tip('panel:homeathelm'); } }
+    el.querySelectorAll('[data-hgo]').forEach(b => b.onclick = () => { const x = hn[+b.dataset.hgo]; goHomeTo(x && x.go); }); { const sb = el.querySelector('#seedbreak'); if (sb) sb.onclick = () => openSeedBreak(); } if (!UI.hnTip) { UI.hnTip = 1; tip('panel:homeathelm'); } }
 }
 function tick() {
   if (!S || !(S.captain || S.station) || !$('#top')) return;   // v0.98.3: a station keeps time even without a captain
