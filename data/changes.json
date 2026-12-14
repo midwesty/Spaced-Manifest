@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.129.0",
+   "date": "Dec 14, 2026",
+   "title": "battles: medals, Battle Rank and a daily limit",
+   "items": [
+    "Battle Rank: every fight earns points (more for wins, harder fights and medals). Ranks run from Untested to Star of the Gale. Shown on the Battle stations card and in the summary, with a promotion note.",
+    "Eight medals for how you fought: Not a Scratch, Clean Sweep, Shepherd, Giant Killer, Iron Wall, Breakout, Second Wind, Deep Waters. The card lists them all, with the ones you've earned ticked.",
+    "A few fights a day (3) before the crew need a rest; the card shows how many are left. Settings → switch \"Battle limits\" lifts it, and admin battles always skip it."
+   ]
+  },
+  {
    "v": "v0.128.0",
    "date": "Dec 14, 2026",
    "title": "battles, Stage 2c: missions, Interpose and Bulwark",

@@ -156,6 +156,15 @@
   "chaff": {
    "hp": 3,
    "turns": 6
+  },
+  "perDay": 3,
+  "rankPoints": {
+   "won": 10,
+   "held": 4,
+   "withdrew": 1,
+   "lost": 2,
+   "perTier": 1.0,
+   "perMedal": 5
   }
  },
  "effects": {
@@ -1147,5 +1156,88 @@
    "about": "They hold the way out. Beat them, or reach the outer shell and Withdraw to break through (that counts as a win)."
   }
  ],
- "_about_missions": "v0.128: mission types. Pick one on the prep screen (Any = a weighted roll). Each has its own win rule; extra salvage is a share on top of the usual."
+ "_about_missions": "v0.128: mission types. Pick one on the prep screen (Any = a weighted roll). Each has its own win rule; extra salvage is a share on top of the usual.",
+ "ranks": [
+  {
+   "id": "r0",
+   "label": "Untested",
+   "at": 0
+  },
+  {
+   "id": "r1",
+   "label": "Blooded",
+   "at": 20
+  },
+  {
+   "id": "r2",
+   "label": "Steady Hand",
+   "at": 60
+  },
+  {
+   "id": "r3",
+   "label": "Line Captain",
+   "at": 140
+  },
+  {
+   "id": "r4",
+   "label": "Sphere Veteran",
+   "at": 280
+  },
+  {
+   "id": "r5",
+   "label": "Star of the Gale",
+   "at": 500
+  }
+ ],
+ "medals": [
+  {
+   "id": "flawless",
+   "label": "Not a Scratch",
+   "icon": "✦",
+   "about": "Win having lost under 5% hull."
+  },
+  {
+   "id": "sweep",
+   "label": "Clean Sweep",
+   "icon": "✸",
+   "about": "Win with 5 or more ships disabled."
+  },
+  {
+   "id": "shepherd",
+   "label": "Shepherd",
+   "icon": "📦",
+   "about": "Escort: every freighter makes it."
+  },
+  {
+   "id": "giantkiller",
+   "label": "Giant Killer",
+   "icon": "♛",
+   "about": "Flagship hunt: bring the flagship down."
+  },
+  {
+   "id": "ironwall",
+   "label": "Iron Wall",
+   "icon": "⏳",
+   "about": "Hold out to the end."
+  },
+  {
+   "id": "breakout",
+   "label": "Breakout",
+   "icon": "⛓",
+   "about": "Break through a blockade."
+  },
+  {
+   "id": "comeback",
+   "label": "Second Wind",
+   "icon": "✚",
+   "about": "Win after a revive drone brought you back."
+  },
+  {
+   "id": "deep",
+   "label": "Deep Waters",
+   "icon": "✧",
+   "about": "Win a tier 3 fight."
+  }
+ ],
+ "_about_ranks": "v0.129: Battle Rank points per fight (rules.rankPoints) plus 5 per medal; ranks are thresholds. Medals are checked from the result after each fight. rules.perDay limits fights per game day; the Battle limits switch turns that off for testing."
 }

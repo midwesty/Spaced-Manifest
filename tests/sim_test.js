@@ -3149,5 +3149,17 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(esc.mission && esc.mission.saved === 2, 'the summary knows how many made it');
   ok(esc.prize && (A2.S.prizes || []).some(z => z.fromBattle), 'a won fight leaves a disabled ship as a prize to board, scrap or free');
 }
+// ---- 129. v0.129: a few fights a day (a switch lifts it), medals and Battle Rank ----
+{
+  const A = freshSim(); A.newGame(3604); A.createCaptain({ name: { first: 'M', last: 'Rk' } }); const per = A.D.battle.rules.perDay;
+  ok(A.battlesLeft() === per && A.battleWhy() === '', per + ' fights a day to start');
+  for (let i = 0; i < per; i++) A.battleFinish({ result: 'held', disabled: [], used: {}, galeLostFrac: 0.2, tier: 1 });
+  ok(A.battlesLeft() === 0 && /rest/.test(A.battleWhy()), 'after ' + per + ', no more today'); ok(A.battleWhy({ admin: true }) === '', 'admin can still start one');
+  A.S.cfg.switches.battleLimits = false; ok(A.battlesLeft() === null && A.battleWhy() === '', 'the Battle limits switch lifts the cap'); A.S.cfg.switches.battleLimits = true;
+  A.S.t += A.DAY; ok(A.battlesLeft() === per, 'a new day, fresh fights');
+  const r0 = A.battleRank(); const out = A.battleFinish({ result: 'won', disabled: [1, 2, 3, 4, 5].map(i => ({ id: 'e' + i, name: 'the X' + i })), used: {}, galeLostFrac: 0.01, tier: 3, revives: 1 });
+  ok(['flawless', 'sweep', 'comeback', 'deep'].every(id => out.medals.some(m => m.id === id)), 'medals for a flawless, sweeping, deep comeback win: ' + out.medals.map(m => m.id).join(', '));
+  ok(A.battleRank().pts > r0.pts && out.rankPts >= 20, 'Battle Rank points go up (' + out.rankPts + ')'); ok(A.battleRank().medals.flawless === 1, 'medals are kept');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

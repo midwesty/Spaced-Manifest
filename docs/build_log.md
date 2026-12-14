@@ -1,5 +1,9 @@
 # Build log
 
+## v0.129.0 — battles: medals, Battle Rank and a daily limit (Dec 14, 2026)
+- Battle Rank: every fight earns points (more for wins, harder fights and medals). Ranks run from Untested to Star of the Gale. Shown on the Battle stations card and in the summary, with a promotion note.
+- Eight medals for how you fought: Not a Scratch, Clean Sweep, Shepherd, Giant Killer, Iron Wall, Breakout, Second Wind, Deep Waters. The card lists them all, with the ones you've earned ticked.
+- A few fights a day (3) before the crew need a rest; the card shows how many are left. Settings → switch "Battle limits" lifts it, and admin battles always skip it.
 ## v0.128.0 — battles, Stage 2c: missions, Interpose and Bulwark (Dec 14, 2026)
 - The prep screen has a Mission picker:
   - Skirmish: as before.

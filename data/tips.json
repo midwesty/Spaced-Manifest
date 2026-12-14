@@ -973,6 +973,17 @@
     "sub": "missions"
    },
    "_placeholder": true
+  },
+  {
+   "id": "panel:battlerank",
+   "cat": "space",
+   "title": "Battle Rank and medals",
+   "text": "Every fight earns Battle Rank points: more for a win, more for harder fights, and more for each medal. Medals come from how you fought: winning without a scratch, sweeping 5 or more ships, saving every freighter, downing a flagship, holding out, breaking a blockade, coming back with a revive drone, or winning deep out. The crew get a few fights a day before they need a rest (Settings has a switch to lift that for testing).",
+   "go": {
+    "tab": "missions",
+    "sub": "missions"
+   },
+   "_placeholder": true
   }
  ],
  "fixes": {

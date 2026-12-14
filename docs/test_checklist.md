@@ -694,3 +694,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Wreck field: wrecks (◆) block shots; you can't target them.
 - [ ] Blockade: get to the outer shell and Withdraw: it counts as a win.
 - [ ] With a wingmate, Interpose to cover it; with a shield projector, Bulwark.
+
+## v0.129 — medals, Battle Rank, daily limit
+- [ ] The Battle stations card shows fights left today, your Battle Rank and points, and an All medals list.
+- [ ] Win a fight: the summary shows medals earned and rank points (and "promoted!" when you go up).
+- [ ] Fight 3 times in a day: Seek a fight says the crew need a rest. Admin battles still work. Settings → Battle limits off: no limit.
