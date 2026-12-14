@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.118.0",
+   "date": "Dec 14, 2026",
+   "title": "vessels, faster pods, relays at settlements",
+   "items": [
+    "New 🚢 Vessels button at the top (when there's more than one vessel): your ship and every fleet station you can command. Take one's helm in a tap, or go back to your ship. Seed ships will join the list.",
+    "Relay pods now fly at half the Gale's speed (they were at station pace).",
+    "Any of our settlements can build a relay: at least 10 people living there, standing 20 days, paid from its own stores, about 10 days to build. It counts toward our 12 relays and the whole fleet can hop to it. Colonies → a settlement → 📡."
+   ]
+  },
+  {
    "v": "v0.117.0",
    "date": "Dec 14, 2026",
    "title": "Comms order and polish",

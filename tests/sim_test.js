@@ -2904,7 +2904,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const A = freshSim(); A.setData(FD()); A.newGame(2601); A.createCaptain({ name: { first: 'P', last: 'Od' } });
   Object.assign(A.S.res, { metals: 99999, parts: 99999, silicates: 99999, fuel: 99999 });
   const to = A.S.map.systems.find(sy => sy.id !== A.S.map.here && !sy.br && A.canLaunchPod(sy.id) === ''); ok(to, 'a system we can send a pod to');
-  const f = A.podFor(to.id), t0 = A.tripFor(to.id); ok(f.days >= t0.days * 4 && f.fuel < t0.fuel, 'a pod is slow (about station pace) and light on fuel');
+  const f = A.podFor(to.id), t0 = A.tripFor(to.id); ok(f.days >= t0.days * 1.9 && f.fuel < t0.fuel, 'a pod is slower than the Gale and light on fuel');
   const m0 = A.S.res.metals; ok(A.launchPod(to.id) === '' && A.S.pods.length === 1 && A.S.res.metals < m0, 'send a relay pod: it costs a relay plus its hull');
   ok(/already/.test(A.canLaunchPod(to.id)), 'one pod per system');
   A.S.relays = Array.from({ length: A.D.fleet.relay.maxPerShip - 1 }, (_, i) => ({ sys: 'zz' + i, done: true })); ok(/At most/.test(A.canBuildRelay()), 'pods on the way count toward the relay limit'); A.S.relays = [];
@@ -2924,6 +2924,26 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const M = freshSim(); M.setData(FD()); M.newGame(2601); M.createCaptain({ name: { first: 'M', last: 'Ate' } }); M.S.cfg.switches.fleet = true;
   Object.assign(M.fleetState(), { id: 'shipMATE1', joined: true, members: [{ id: 'shipPOD01', ship: 'Pod Ship', status: 'active', info: { relays: [M.gidOf(to.id)] } }] });
   ok(M.relayPoints()[to.id] === 'Pod Ship', 'anyone in the fleet can use a relay a pod made');
+}
+// ---- 118. v0.118: pods at half the Gale's speed; relays at settlements ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const A = freshSim(); A.setData(FD()); A.newGame(2801); A.createCaptain({ name: { first: 'S', last: 'Ettle' } });
+  Object.assign(A.S.res, { metals: 99999, parts: 99999, silicates: 99999, fuel: 99999 });
+  const to = A.S.map.systems.find(sy => sy.id !== A.S.map.here && !sy.br && A.canLaunchPod(sy.id) === ''); const f = A.podFor(to.id), t0 = A.tripFor(to.id);
+  ok(Math.abs(f.days - t0.days * 2) < 0.2, 'a relay pod takes twice the Gale’s time (' + f.days + ' vs ' + t0.days + ')');
+  // a settlement: needs people, time and its own stores
+  const c = { id: 'colT1', name: 'Testhold', sys: A.S.map.here, founded: Math.floor(A.S.t / A.DAY), res: {} }; A.S.colonies = [c];
+  const ppl = A.S.order.filter(id => !A.S.people[id].isCaptain).slice(0, 10);
+  ok(/at least 10/.test(A.colonyRelayWhy('colT1')), 'too few people: no relay');
+  ppl.forEach(id => { A.S.people[id].state = 'colony'; A.S.people[id].colony = 'colT1'; });
+  ok(ppl.length === 10 && /stand 20 days/.test(A.colonyRelayWhy('colT1')), 'a brand-new settlement has to stand 20 days first: ' + A.colonyRelayWhy('colT1'));
+  c.founded -= 20; ok(/stores need/.test(A.colonyRelayWhy('colT1')), 'and it pays from its own stores');
+  for (const k in A.D.fleet.relay.cost) c.res[k] = A.D.fleet.relay.cost[k] + 5;
+  ok(A.colonyRelayWhy('colT1') === '' && A.buildColonyRelay('colT1') === '' && A.S.relays.some(r => r.col === 'colT1'), 'then it builds a relay');
+  ok(Object.keys(A.D.fleet.relay.cost).every(k => c.res[k] === 5), 'paid from the settlement’s stores');
+  ok(/already/.test(A.colonyRelayWhy('colT1')), 'one relay per system');
+  A.S.colonies = []; A.advance(A.DAY * 11); ok(A.relayPoints()[c.sys] === 'us', 'about 10 days later it’s a relay point');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

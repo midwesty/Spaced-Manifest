@@ -1,5 +1,9 @@
 # Build log
 
+## v0.118.0 — vessels, faster pods, relays at settlements (Dec 14, 2026)
+- New 🚢 Vessels button at the top (when there's more than one vessel): your ship and every fleet station you can command. Take one's helm in a tap, or go back to your ship. Seed ships will join the list.
+- Relay pods now fly at half the Gale's speed (they were at station pace).
+- Any of our settlements can build a relay: at least 10 people living there, standing 20 days, paid from its own stores, about 10 days to build. It counts toward our 12 relays and the whole fleet can hop to it. Colonies → a settlement → 📡.
 ## v0.117.0 — Comms order and polish (Dec 14, 2026)
 - Space → Comms: Fleet stations now sit right under the Fleet Hub, above Ships.
 - Shape pickers: names sit right beside their pictures.

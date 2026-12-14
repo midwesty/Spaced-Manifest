@@ -612,3 +612,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] The system shows "Our relay pod is on the way"; where you are lists the pods out.
 - [ ] Speed time up: the pod arrives (or a log line says it was delayed or lost), then sets up as a relay in 3 days.
 - [ ] Your partner can hop to the new relay.
+
+## v0.117 — Comms order and polish
+- [ ] Space → Comms: Fleet stations sit right under the Fleet Hub, above Ships.
+- [ ] Shape pickers: names sit beside their pictures. Hull tools: the one in use is highlighted.
+
+## v0.118 — vessels, pods, settlement relays
+- [ ] With a station around, the 🚢 button appears at the top. It lists your ship and the stations; Take the helm and Back to my ship work from there.
+- [ ] Send a relay pod: its trip is about twice the Gale's time to the same place.
+- [ ] A settlement with 10+ people that's 20+ days old, with the relay cost in its stores: Colonies → it → 📡 Build a relay here. About 10 days later it's a relay point your partner can hop to.

@@ -352,10 +352,11 @@ function captText() { const c = S.captain && S.people[S.captain]; return '· Cap
 function renderTop() {
   const top = $('#top'); if (!top) return;
   top.innerHTML = `<div class="line1"><div><span class="clock" id="clk">${clockText()}</span> <span class="muted" style="font-size:.85rem" id="capt">${esc(captText())}</span></div>
-    <div class="speeds" role="group" aria-label="Game speed">${(() => { const n = needsYou().length; return `<button id="ibbtn" aria-label="Inbox${n ? ', ' + n + ' waiting on you' : ''}" title="Inbox">✉${n ? '<span class="ibn">' + n + '</span>' : ''}</button>`; })()}${D.tips ? '<button id="hbbtn" aria-label="Open CAM’s Handbook" title="CAM’s Handbook">?</button>' : ''}${[0, 1, 2, 4, 8].map(v => `<button data-speed="${v}" aria-pressed="${v === 0 ? UI.paused : !UI.paused && UI.speed === v}" aria-label="${v === 0 ? 'Pause' : 'Speed ' + v + 'x'}">${v === 0 ? '❚❚' : v + '×'}</button>`).join('')}</div></div>
+    <div class="speeds" role="group" aria-label="Game speed">${(() => { const n = needsYou().length; return `<button id="ibbtn" aria-label="Inbox${n ? ', ' + n + ' waiting on you' : ''}" title="Inbox">✉${n ? '<span class="ibn">' + n + '</span>' : ''}</button>`; })()}${vesselList().length > 1 ? '<button id="vsbtn" aria-label="Vessels: switch which one you command" title="Vessels">🚢</button>' : ''}${D.tips ? '<button id="hbbtn" aria-label="Open CAM’s Handbook" title="CAM’s Handbook">?</button>' : ''}${[0, 1, 2, 4, 8].map(v => `<button data-speed="${v}" aria-pressed="${v === 0 ? UI.paused : !UI.paused && UI.speed === v}" aria-label="${v === 0 ? 'Pause' : 'Speed ' + v + 'x'}">${v === 0 ? '❚❚' : v + '×'}</button>`).join('')}</div></div>
     <div class="resbar" id="resbar" role="list" aria-label="Ship resources">${resChips()}</div>`;
   { const hb = top.querySelector('#hbbtn'); if (hb) hb.onclick = () => openHandbook(''); }
   { const ib = top.querySelector('#ibbtn'); if (ib) ib.onclick = () => openInbox(); }
+  { const vb = top.querySelector('#vsbtn'); if (vb) vb.onclick = () => openVessels(); }
   top.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => {
     const v = +b.dataset.speed; if (v === 0) UI.paused = !UI.paused; else { UI.speed = v; UI.paused = false; }
     top.querySelectorAll('[data-speed]').forEach(x => { const xv = +x.dataset.speed; x.setAttribute('aria-pressed', String(xv === 0 ? UI.paused : !UI.paused && UI.speed === xv)); });
@@ -2209,6 +2210,8 @@ function viewColony(m, c) {
     <p style="margin:2px 0;font-size:.9rem">${ps.length} people · beds ${st.beds}${st.breathe ? '' : ' (' + st.sealedBeds + ' sealed)'}${st.tents ? ' · ' + st.tents + ' in pressure tents until homes are built' : ''} · power ${st.power >= 0 ? '+' : ''}${st.power} · water +${Math.round(st.water * 10) / 10}/day · defense ${st.defense} · loyalty ${Math.round(c.loyalty)}</p>
     <p style="margin:2px 0;font-size:.9rem">${Object.entries(c.res).filter(([, v]) => v >= 1).map(([k, v]) => k + ' ' + Math.floor(v)).join(' · ')}</p>
     ${st.power < 0 ? '<p class="bad" style="margin:2px 0">▲ Not enough power: everything works at 60%. Build a solar array.</p>' : ''}${!st.breathe && st.sealedBeds < ps.length ? '<p class="bad" style="margin:2px 0">▲ Not enough sealed beds for the air here: people are getting sick.</p>' : ''}</section>
+   ${(() => { if (!SIM.colonyRelayWhy || !D.fleet || !D.fleet.relay) return ''; const RP = SIM.relayPoints(), mine = (S.relays || []).find(r => r.sys === c.sys), why = SIM.colonyRelayWhy(c.id);   // v0.118: settlement relays
+     return `<section class="card" id="colrelay"><p style="margin:0">📡 ${mine && !mine.done ? 'Relay under construction: ' + Math.max(1, Math.ceil((mine.until - S.t) / SIM.DAY)) + ' days left' : RP[c.sys] ? '<strong>Relay point</strong> <span class="muted" style="font-size:.85rem">· hops to any other relay point take hours</span>' : why ? '<span class="muted" style="font-size:.88rem">Relay: ' + esc(why) + '</span>' : 'This settlement can build a relay from its own stores: ' + esc(Object.entries(D.fleet.relay.cost).map(([a, b]) => b + ' ' + a).join(', ')) + ', about ' + D.fleet.relay.settlement.buildDays + ' days.'}</p>${why === '' ? '<div class="row" style="margin-top:6px"><button class="btn small" id="colrelaygo">📡 Build a relay here</button></div>' : ''}</section>`; })()}
    ${colonyBuilderHTML(c)}
    ${govHTML(c, ps, here)}
    ${colony3HTML(c, here)}
@@ -2224,6 +2227,7 @@ function viewColony(m, c) {
   collapsify(m, 'col');
   const re = sel => { renderMain(); if (sel) focusSel(sel); };
   wireGov(m, c, re);
+  { const rb = $('#colrelaygo'); if (rb) rb.onclick = () => { const e = SIM.buildColonyRelay(c.id); if (e) { AUDIO.play('error'); return toast(e); } AUDIO.play('build'); tip('panel:colonyrelay'); toast('📡 ' + c.name + ' is building a relay.'); re('#colrelay'); }; }
   wireColony3(m, c, re);
   wireColAnimals(m, c);
   wireColFreight(m, c); wireReqs(m, SIM);
@@ -4170,6 +4174,20 @@ function stationList() {
   for (const id in (H.localSt || {})) { const x = H.localSt[id]; out.push({ id, name: x.name, sys: String(x.sys || '').startsWith('>') ? '' : x.sys, founder: x.founder, local: true, moving: String(x.sys || '').startsWith('>'), dest: String(x.sys || '').startsWith('>') ? String(x.sys).slice(1) : null, helm: STA.id === id && STA.mode === 'helm' ? H.fh && H.fh.id || 'me' : '' }); }
   if (fleetLive()) for (const x of (H.fh.stations || [])) { const mv = String(x.sys || '').startsWith('>'); out.push(Object.assign({}, x, { sys: mv ? '' : HOME.lidOf(String(x.sys)), moving: mv, dest: mv ? HOME.lidOf(String(x.sys).slice(1)) : null, local: false })); }
   return out;
+}
+/* v0.118: every lived-in vessel we can command, in one list: our ship, fleet stations, and (later) our seed ships. Crewless craft never appear. */
+function vesselList() {
+  if (!HOME || !HOME.S || !D || !STN()) return []; const H = HOME.S, out = [{ kind: 'ship', id: '', name: 'The ' + HOME.bareShip(H.shipName), here: !atHelm(), where: H.map.trip ? 'under way to ' + ((HOME.sysOf(H.map.trip.to) || {}).name || 'elsewhere') : 'at ' + ((HOME.sysOf(H.map.here) || {}).name || 'a star') }];
+  for (const x of stationList()) { const E = STA.keep[x.id]; out.push({ kind: 'station', id: x.id, name: x.name, here: atHelm() && STA.id === x.id, where: x.moving ? 'moving to ' + ((HOME.sysOf(x.dest) || {}).name || 'elsewhere') : 'at ' + ((HOME.sysOf(x.sys) || {}).name || 'a star'), runs: !!(E && E.X && E.X.S.cfg && E.X.S.cfg.bgRun) || (atHelm() && STA.id === x.id && SIM.S.cfg && SIM.S.cfg.bgRun) }); }
+  for (const v of (H.seedShips || [])) out.push({ kind: 'seed', id: v.id, name: v.name, here: false, where: v.where || '' });
+  return out;
+}
+function openVessels() {
+  tip('panel:vessels'); const L = vesselList();
+  openSheet(`<h2>🚢 Vessels</h2><p class="muted" style="font-size:.88rem;margin:0 0 8px">Every lived-in vessel you can command. Take one’s helm and the others carry on: your own ship keeps running, and a station set to Keep running runs too, sending alerts to your inbox.</p>
+    <ul class="plain">${L.map((v, i) => `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ffffff14"><span>${v.kind === 'ship' ? '⛵' : v.kind === 'seed' ? '🌱' : '🛰'} <strong>${esc(v.name)}</strong> <span class="muted" style="font-size:.85rem">· ${esc(v.where)}${v.kind === 'station' ? (v.runs ? ' · keeps running' : '') : ''}</span></span>${v.here ? '<span style="font-size:.85rem;color:#7fd3ff">● You’re here</span>' : `<button class="btn small" data-vsgo="${i}">${v.kind === 'ship' ? 'Back to my ship' : 'Take the helm'}</button>`}</li>`).join('')}</ul>`, sh => {
+    sh.querySelectorAll('[data-vsgo]').forEach(b => b.onclick = async () => { const v = L[+b.dataset.vsgo]; closeSheet(true); AUDIO.play('click'); if (v.kind === 'ship') await leaveHelm(); else if (v.kind === 'station') await takeHelm(v.id); else if (v.kind === 'seed' && typeof takeSeedHelm === 'function') await takeSeedHelm(v.id); renderAll(); });
+  });
 }
 async function newEngine() { const X = await FLEET.sandbox(); X.setData(D); return X; }
 /* v0.110.1: station saves are compressed (deflate, then URL-safe base64, 'Z1:' in front and '~' at the end so no Sheet cell can turn into a number or date).

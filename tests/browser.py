@@ -956,6 +956,13 @@ def steps(pg, name):
                 pg.locator('#ibneeds').screenshot(path=f'{SHOTS}/{name}_49_station_watch.png'); pg.locator('[data-ibsa$="|talk"]').first.click(); pg.wait_for_timeout(500)
                 if pg.evaluate("Object.values(UI_DEBUG.T.sta().keep)[0].X.S.encounter"): errors.append(f'{name}: answering a station alert from the inbox did nothing')
             pg.keyboard.press('Escape'); pg.wait_for_timeout(300); pg.evaluate('UI_DEBUG.paused = false')
+        # v0.118: the Vessels switcher lists our ship and the stations
+        if pg.locator('#vsbtn').count() < 1: errors.append(f'{name}: no Vessels button with a station around')
+        else:
+            pg.click('#vsbtn'); pg.wait_for_timeout(400)
+            if pg.locator('[data-vsgo]').count() < 1: errors.append(f'{name}: the Vessels list has nothing to switch to')
+            else: pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_49b_vessels.png')
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
     # v0.75: the trading hall
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
     if pg.locator('[data-sthall]').count() < 1: errors.append(f'{name}: no Trading hall button')
