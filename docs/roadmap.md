@@ -111,6 +111,7 @@ A new mission type alongside the automated combat. Built in three playable stage
 - [x] Bosses: Resolve, phases, bonus Helm moves, calling for help (built v0.130).
 - [x] Battle replays: the last 5 fights, watch again (built v0.131).
 - [x] CAM's first-battle walkthrough and a Battles Handbook category (built v0.132).
+- [ ] Keel Lance and prow fittings as hull pieces instead of rooms (Mat, Dec 14): the Lance runs along the keel and the prow fittings sit on the bow. The deck build limits may need extending to make room. Fold into the next battle build.
 - [ ] Stage 2, Full arsenal (the rest): rescuing allies' and neutrals' crews after a fight (with the multiplayer stage); sharing battle replays with the fleet (with the multiplayer stage).
 - [ ] Stage 3, Together: multiplayer using the same prep lobby with people joining; the keeper as referee; queued moves; referee hand-off, Hold, version check; rewards split into each player's station bank; the keeper assigns captured ships. Try the existing check-ins and mail first; tell Mat before any hub script change.
 - [ ] Battles, version two: section damage (beyond bow/stern), Hull Breach and Disabled lasting after battle with specific repairs, targetable boss sections, munitions as a full resource, Battle Rank effects outside battle, boarding fights, damage types, multi-ship fleets in multiplayer.
