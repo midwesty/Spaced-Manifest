@@ -51,7 +51,7 @@ function create(setup, D) {
   // v0.128: the mission
   const MS = BD.missions || []; let mi = MS.find(m => m.id === setup.mission); if (setup.mission === 'any' && MS.length) { const tw = MS.reduce((a, m) => a + m.w, 0); let rr = rng(B) * tw; for (const m of MS) if ((rr -= m.w) < 0) { mi = m; break; } }
   B.mission = mi ? mi.id : 'skirmish'; const MI = mi || {};
-  if (B.mission === 'flagship') { const fl = B.ships.filter(s => s.side === 'them').sort((a, c) => c.hullMax - a.hullMax)[0]; if (fl) { fl.flag = true; fl.hullMax = fl.hull = Math.round(fl.hullMax * MI.bossMul); fl.shMax = fl.sh = Math.round(fl.shMax * MI.bossMul); fl.name = fl.name.replace(/^the /, 'the flagship '); fl.size *= 1.25; } }
+  if (B.mission === 'flagship') { const fl = B.ships.filter(s => s.side === 'them').sort((a, c) => c.hullMax - a.hullMax)[0]; if (fl) { fl.flag = true; fl.hullMax = fl.hull = Math.round(fl.hullMax * MI.bossMul); fl.shMax = fl.sh = Math.round(fl.shMax * MI.bossMul); fl.name = fl.name.replace(/^the /, 'the flagship '); fl.size *= 1.25; const BO = BD.bosses; if (BO && (setup.tier || 1) >= BO.fromTier) { fl.boss = true; fl.resolve = fl.resolveMax = (BO.resolve || {})[String(setup.tier || 1)] || 1; fl.phase = 0; fl.gunsBase = fl.guns; } } }
   if (B.mission === 'escort') { const nm = MI.names.slice(); for (let i = 0; i < MI.convoy; i++) B.ships.push({ id: 'n' + i, side: 'us', convoy: true, name: 'the freighter ' + (nm.length ? nm.splice(Math.floor(rng(B) * nm.length), 1)[0] : 'Freighter ' + (i + 1)), cls: 'freighter', icon: '📦', size: 1.6, hullMax: Math.round(MI.convoyHull * tier.mul), hull: Math.round(MI.convoyHull * tier.mul), shMax: MI.convoyShield, sh: MI.convoyShield, guns: 0, acc: 1, speed: 0.8, heat: 0, pips: Object.assign({}, R.pipPresets[0]), effects: {}, immune: {}, helm: { bar: 0, charges: 0 }, colors: ['#8a8f86', '#d9b44a'], craftCls: 'freighter' }); }
   if (B.mission === 'holdout') B.hold = { rounds: MI.rounds, every: MI.every, next: MI.every };
   place(B);
@@ -145,6 +145,11 @@ function hitOne(B, a, t, base, o) {   // one shot: aim, shields, facing, brace; 
   return rec;
 }
 function down(B, t, by) {
+  if (t.boss && (t.resolve || 0) > 0) { const BO = B.D.battle.bosses, ph = BO.phases[Math.min(t.phase, BO.phases.length - 1)]; t.resolve--; t.phase++; t.hull = t.hullMax; t.sh = t.shMax; t.guns = t.gunsBase * (ph.guns || 1); t.helmEvery = ph.helmEvery || 0; t.bossTurns = 0; for (const k in t.effects) t.effects[k] = 0;
+    log(B, t, '♛ ' + ph.say.replace('{name}', cap(t.name)) + ' ' + ph.label + '.', 'bad', { fx: 'heal', target: t.id, crit: true });
+    if (ph.call) for (let i = 0; i < ph.call; i++) { const src = B.ships.find(x => x.side === 'them' && !x.boss); const free = B.berths.filter(b => !alive(B).some(x => x.berth === b.i)); if (!src || !free.length) break;
+      const n = Object.assign(JSON.parse(JSON.stringify(src)), { id: 'e' + B.ships.length, name: src.name.replace(/^the /, 'the escort '), down: false, gone: false, hull: src.hullMax, sh: src.shMax, effects: {}, immune: {}, heat: 0, berth: free[Math.floor(rng(B) * free.length)].i, next: t.next + 10 }); B.ships.push(n); B.stats[n.id] = { dealt: 0, taken: 0, healed: 0, effects: 0, covered: 0, systems: [], streak: 0, best: 0 }; planIntent(B, n); log(B, n, '⚠ ' + cap(n.name) + ' answers the call.', 'bad', { fx: 'burn', target: n.id }); }
+    return; }
   if (t.you && (t.ammo || {}).revive > 0) { const seq = B.R.revives || [0.5, 0.35, 0.2, 0.05], k = Math.min(t.revives || 0, seq.length - 1); t.hull = Math.round(t.hullMax * seq[k]); t.revives = (t.revives || 0) + 1; t.ammo.revive--; t.used.revive = (t.used.revive || 0) + 1;
     log(B, t, '✚ Revive drones swarm the ' + t.name.replace(/^the /, '') + ': back in the fight at ' + Math.round(seq[k] * 100) + '% hull.', 'good', { fx: 'heal', target: t.id, crit: true, callout: callout(B, 'drone_ops', 'revive', B.D) }); return; }
   t.down = true; t.hull = 0; t.next = Infinity; for (const o of B.ships) if (o.wingOf === t.id && !o.down) { o.down = true; o.next = Infinity; }
@@ -250,7 +255,12 @@ function planIntent(B, s) {
   if (s.hull < s.hullMax * 0.35 && rng(B) < (P.brace || 0.1)) it = { move: 'brace', target: null };
   B.intent[s.id] = it;
 }
-function enemyAct(B, s) {
+function bossHelm(B, s) {   // a boss's bonus Helm move every few turns
+  if (!s.boss || !s.helmEvery) return; s.bossTurns = (s.bossTurns || 0) + 1; if (s.bossTurns % s.helmEvery) return;
+  if (s.heat > B.R.heat.max * 0.6) { s.heat = B.R.heat.ventTo; log(B, s, '♛ ' + cap(s.name) + ' vents its heat (a bonus Helm move).', 'info', { fx: 'vent', target: s.id }); }
+  else if (s.hull < s.hullMax * 0.6) { const h = Math.round(s.hullMax * 0.08); s.hull = Math.min(s.hullMax, s.hull + h); log(B, s, '♛ ' + cap(s.name) + ' patches itself: +' + h + ' hull (a bonus Helm move).', 'bad', { fx: 'heal', target: s.id }); }
+  else { B.clouds = B.clouds || []; B.clouds.push({ id: 'c' + B.ev, berth: s.berth, side: s.side, hp: 1, turns: 4 }); log(B, s, '♛ ' + cap(s.name) + ' blooms chaff (a bonus Helm move).', 'info', { fx: 'chaff', who: s.id, target: s.id }); } }
+function enemyAct(B, s) { bossHelm(B, s);
   const D = B.D; let it = B.intent[s.id]; const t = it && it.target && shipById(B, it.target); if (!it || (it.target && (!t || t.down || t.gone))) { planIntent(B, s); it = B.intent[s.id]; }
   if (!it) { endTurn(B, s, { ct: B.R.baseCT }); return null; } const T = it.target && shipById(B, it.target); let out = null;
   if ((it.move === 'attack' || it.move === 'ram' || it.move === 'missile') && (s.effects.ghosted || 0) > 0) { out = log(B, s, '👻 ' + cap(s.name) + ' fires at a ghost signal. Nothing there.', 'good', { fx: 'enemyfire', target: s.id, hits: [{ target: s.id, miss: true }] }); }
@@ -335,7 +345,7 @@ function check(B) { if (B.over) return; const g = shipById(B, 'gale');
 }
 function finish(B) { if (!B.over) B.over = { result: 'held' }; }
 function result(B) {   // what the game needs afterwards
-  const g = shipById(B, 'gale'), cv = B.ships.filter(s => s.convoy); return { broke: !!(B.over && B.over.broke), mission: B.mission || 'skirmish', convoy: cv.length, saved: cv.filter(s => !s.down).length, flagDown: B.ships.some(s => s.flag && s.down), injured: B.injured || 0, used: Object.assign({}, g.used || {}), revives: g.revives || 0, result: (B.over || {}).result || null, rounds: B.round, galeHull: Math.max(0, Math.round(g.hull)), galeHullMax: g.hullMax, galeLostFrac: Math.max(0, (g.hullStart - g.hull) / g.hullMax),
+  const g = shipById(B, 'gale'), cv = B.ships.filter(s => s.convoy), bs = B.ships.find(s => s.boss); return { boss: bs ? { name: bs.name, down: !!bs.down, phases: bs.phase || 0 } : null, broke: !!(B.over && B.over.broke), mission: B.mission || 'skirmish', convoy: cv.length, saved: cv.filter(s => !s.down).length, flagDown: B.ships.some(s => s.flag && s.down), injured: B.injured || 0, used: Object.assign({}, g.used || {}), revives: g.revives || 0, result: (B.over || {}).result || null, rounds: B.round, galeHull: Math.max(0, Math.round(g.hull)), galeHullMax: g.hullMax, galeLostFrac: Math.max(0, (g.hullStart - g.hull) / g.hullMax),
     disabled: B.ships.filter(s => s.side === 'them' && s.down).map(s => ({ id: s.id, name: s.name, cls: s.cls, faction: s.faction })), wings: B.ships.filter(s => s.wingOf).map(s => ({ craftId: s.craftId, down: !!s.down, hullFrac: s.hull / s.hullMax })), stats: B.stats, tier: B.tier, faction: B.faction }; }
 function start(setup, D) { const B = create(setup, D); B.ships.forEach(s => { s.hullStart = s.hull; }); return B; }
 function revive(B, D) { Object.defineProperty(B, 'D', { value: D, enumerable: false, writable: true }); return B; }   // after loading a saved battle

@@ -699,3 +699,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] The Battle stations card shows fights left today, your Battle Rank and points, and an All medals list.
 - [ ] Win a fight: the summary shows medals earned and rank points (and "promoted!" when you go up).
 - [ ] Fight 3 times in a day: Seek a fight says the crew need a rest. Admin battles still work. Settings → Battle limits off: no limit.
+
+## v0.130 — bosses
+- [ ] Admin → ♛ A boss battle (or a Flagship hunt out past Landfall). The flagship's label shows ♛ and its Resolve.
+- [ ] Beat it: it rallies to full hull with a message, its guns hit harder, and it takes bonus Helm moves.
+- [ ] Deep out, the last phase calls an escort in. With no Resolve left, it goes down and the rest run.

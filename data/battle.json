@@ -1136,7 +1136,7 @@
    "w": 10,
    "bossMul": 1.6,
    "bonus": 0.6,
-   "about": "Disable their flagship and the rest flee. A bigger prize."
+   "about": "Disable their flagship and the rest flee. A bigger prize. Out past Landfall the flagship is a boss: it rallies when beaten."
   },
   {
    "id": "wreck",
@@ -1239,5 +1239,33 @@
    "about": "Win a tier 3 fight."
   }
  ],
- "_about_ranks": "v0.129: Battle Rank points per fight (rules.rankPoints) plus 5 per medal; ranks are thresholds. Medals are checked from the result after each fight. rules.perDay limits fights per game day; the Battle limits switch turns that off for testing."
+ "_about_ranks": "v0.129: Battle Rank points per fight (rules.rankPoints) plus 5 per medal; ranks are thresholds. Medals are checked from the result after each fight. rules.perDay limits fights per game day; the Battle limits switch turns that off for testing.",
+ "bosses": {
+  "_about": "v0.130: a boss is a flagship with Resolve: when its hull runs out it rallies (full hull, a new phase) until Resolve is gone. Each phase can add guns, a bonus Helm move every few turns, or call help.",
+  "fromTier": 2,
+  "resolve": {
+   "2": 1,
+   "3": 2
+  },
+  "phases": [
+   {
+    "label": "Phase 2: Fury",
+    "guns": 1.25,
+    "helmEvery": 3,
+    "say": "{name} rallies! Its guns run hot."
+   },
+   {
+    "label": "Phase 3: Last Stand",
+    "guns": 1.4,
+    "helmEvery": 2,
+    "call": 1,
+    "say": "{name} won't go down: it calls for help!"
+   }
+  ],
+  "helmMoves": [
+   "vent",
+   "chaff",
+   "repair"
+  ]
+ }
 }

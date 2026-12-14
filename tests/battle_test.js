@@ -124,4 +124,14 @@ const weak = {}; for (let s = 1; s <= 30; s++) { const B = play(s * 104729, { ti
   const K = BT.start({ seed: 7, gale: gale({ hull: 99999 }), crew, tier: 1, mission: 'blockade' }, D), kg = BT.shipById(K, 'gale'); kg.berth = K.berths.find(b => b.shell === 'outer' && !BT.alive(K).some(x => x.berth === b.i)).i; while (K.waiting !== 'gale') BT.step(K);
   ok(BT.order(K, 'gale', { move: 'withdraw' }) === '', 'Blockade: withdraw from the outer shell'); for (let i = 0; i < 400 && !K.over; i++) { BT.step(K); if (K.waiting === 'gale') BT.order(K, 'gale', { move: 'brace' }); } ok(K.over && K.over.result === 'won' && K.over.broke, 'breaking through counts as a win');
   const A1 = BT.start({ seed: 9, gale: gale(), crew, tier: 1, mission: 'any' }, D), A2 = BT.start({ seed: 9, gale: gale(), crew, tier: 1, mission: 'any' }, D); ok(A1.mission === A2.mission && D.battle.missions.some(m => m.id === A1.mission), 'Any: a roll, the same for the same seed'); }
+// 14. v0.130: bosses rally on Resolve, take bonus Helm moves, and call for help
+{ const B = BT.start({ seed: 11, gale: gale({ hull: 99999 }), crew, tier: 3, mission: 'flagship', count: 2 }, D), b = B.ships.find(s => s.boss);
+  ok(b && b.resolve === 2, 'out deep, the flagship is a boss with 2 Resolve'); ok(!BT.start({ seed: 11, gale: gale(), crew, tier: 1, mission: 'flagship', count: 2 }, D).ships.some(s => s.boss), 'near Landfall it is just a flagship');
+  const n0 = B.ships.length, g0 = b.guns; b.hull = 1; BT._hitOne(B, BT.shipById(B, 'gale'), b, 999, { sure: true });
+  ok(!b.down && b.hull === b.hullMax && b.resolve === 1 && b.phase === 1 && b.guns > g0, 'beaten once, it rallies: full hull, phase 2, hotter guns');
+  b.hull = 1; BT._hitOne(B, BT.shipById(B, 'gale'), b, 999, { sure: true }); ok(!b.down && b.phase === 2 && B.ships.length > n0, 'phase 3 calls for help');
+  b.hull = 1; BT._hitOne(B, BT.shipById(B, 'gale'), b, 999, { sure: true }); ok(b.down, 'with no Resolve left, it goes down');
+  const C = BT.start({ seed: 12, gale: gale({ hull: 99999 }), crew, tier: 3, mission: 'flagship', count: 2 }, D), c = C.ships.find(s => s.boss); c.hull = 1; BT._hitOne(C, BT.shipById(C, 'gale'), c, 999, { sure: true });
+  let bonus = false; for (let i = 0; i < 400 && !bonus && !C.over; i++) { BT.step(C); if (C.waiting === 'gale') BT.order(C, 'gale', { move: 'brace' }); bonus = C.log.some(l => /bonus Helm move/.test(l.text)); } ok(bonus, 'a rallied boss takes bonus Helm moves');
+  ok(BT.result(B).boss && BT.result(B).boss.down, 'the result knows about the boss'); }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' (' + n + ' checks)'); process.exit(fails ? 1 : 0);

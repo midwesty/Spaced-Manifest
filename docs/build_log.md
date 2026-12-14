@@ -1,5 +1,10 @@
 # Build log
 
+## v0.130.0 — battles: bosses (Dec 14, 2026)
+- Flagship hunts out past Landfall now face a boss: a flagship with Resolve (♛◆◆ on its label). Beat it and it rallies: full hull, a new phase.
+  - Phase 2, Fury: hotter guns and a bonus Helm move every 3 turns (vent, patch itself or bloom chaff).
+  - Phase 3, Last Stand (deep space only): hotter still, a bonus Helm move every 2 turns, and it calls an escort.
+- Admin: ♛ A boss battle.
 ## v0.129.0 — battles: medals, Battle Rank and a daily limit (Dec 14, 2026)
 - Battle Rank: every fight earns points (more for wins, harder fights and medals). Ranks run from Untested to Star of the Gale. Shown on the Battle stations card and in the summary, with a promotion note.
 - Eight medals for how you fought: Not a Scratch, Clean Sweep, Shepherd, Giant Killer, Iron Wall, Breakout, Second Wind, Deep Waters. The card lists them all, with the ones you've earned ticked.
