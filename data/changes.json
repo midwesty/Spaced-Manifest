@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.134.0",
+   "date": "Dec 14, 2026",
+   "title": "the Keel Lance and prow fittings are hull parts",
+   "items": [
+    "Build → Hull parts has three new nose pieces: the Keel Lance (a long glowing barrel; needs 4 hull squares in a row on that deck, the muzzle square and the 3 behind it), the Prow spike and the Hammerhead prow. They show on your ship and in battle.",
+    "They no longer take room on your decks. If you'd built any as rooms, they were taken down and are waiting in stowed parts, free to mount again.",
+    "Battle moves are the same as before: Keel Lance (charge, then a shot through the line), Prow Spike and Hammerhead at close range."
+   ]
+  },
+  {
    "v": "v0.133.0",
    "date": "Dec 14, 2026",
    "title": "battle fixes from Mat's first test",

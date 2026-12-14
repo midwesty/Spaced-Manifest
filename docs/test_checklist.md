@@ -719,3 +719,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Burn: tap a glowing berth in 3D: it turns gold with a dotted line and the list button is selected. Confirm (or tap again) moves you; Cancel backs out. Picking from the list does the same.
 - [ ] Point Guns: tap a ship (or its button), then Confirm or tap again.
 - [ ] Lay a field the same way. Ships never sit on top of each other.
+
+## v0.134 — Keel Lance and prows as hull parts
+- [ ] Build → Hull parts: mount a Keel Lance on the nose (it needs 4 hull squares in a row), a Prow spike or a Hammerhead. They show on the ship in 3D and in battle.
+- [ ] In battle they give Keel Lance, Prow Spike and Hammerhead as before.
+- [ ] If you'd built any as rooms: they're gone from your decks and waiting in stowed parts (free to mount). They're no longer in the room catalogue.

@@ -3168,5 +3168,18 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(A.S.battleReplays.length === 5 && A.S.battleReplays[0].rounds === 6, 'the last 5 fights are kept, newest first');
   ok(A.battleFinish({ result: 'held', disabled: [], used: {}, galeLostFrac: 0, tier: 1 }) && A.S.battleReplays.length === 5, 'a fight with no replay (a replay itself) adds nothing');
 }
+// ---- 134. v0.134: the Keel Lance and prow fittings are hull parts ----
+{
+  const A = freshSim(); A.newGame(3606); A.createCaptain({ name: { first: 'M', last: 'Kl' } }); Object.assign(A.S.res, { metals: 2000, parts: 2000, crystals: 50 });
+  const H = A.S.decks[0].hull, W = A.S.decks[0].w; let nx = -1, ny = 9; for (let x = W - 1; x >= 0; x--) if (H[ny * W + x]) { nx = x; break; }
+  ok(nx > 0 && A.mount('keel_lance', 0, nx, ny, 'e') === '', 'a Keel Lance mounts on the nose');
+  { const y2 = ny + 2, keep = H[y2 * W + nx - 2]; H[y2 * W + nx - 2] = 0; ok(/runs back through/.test(A.canMount('keel_lance', 0, nx, y2, 'e')), 'it needs 4 hull squares in a row behind the muzzle'); H[y2 * W + nx - 2] = keep; }
+  ok(A.mount('prow_spike', 0, nx, ny + 1, 'e') === '', 'a prow spike mounts on the nose');
+  const su = A.battleSetup({}); ok(su.gale.rooms.keel_lance.length === 1 && su.gale.rooms.prow_spike.length === 1, 'battle moves come from the hull parts');
+  // an old save with them built as rooms gets them back as stowed parts
+  const r0 = A.S.rooms.find(q => q.type !== 'bridge'), old = Object.assign(JSON.parse(JSON.stringify(r0)), { uid: A.S.uid++, type: 'prow_hammer', built: true }); A.S.rooms.push(old);
+  const B2 = freshSim(); B2.load(JSON.parse(JSON.stringify(A.S))); ok(!B2.S.rooms.some(q => q.type === 'prow_hammer') && B2.S.stowed.parts.prow_hammer === 1, 'an old Hammerhead room comes back as a stowed hull part, free to mount');
+  ok(A.D.room.keel_lance.retired, 'the old rooms are out of the build catalogue');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

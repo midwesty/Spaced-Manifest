@@ -259,6 +259,65 @@
    "power": 0,
    "stats": {},
    "note": "The ship's name, painted on. Free."
+  },
+  {
+   "id": "keel_lance",
+   "label": "Keel Lance",
+   "shape": "lance",
+   "faces": [
+    "e"
+   ],
+   "spine": 4,
+   "cost": {
+    "metals": 120,
+    "parts": 70,
+    "crystals": 6
+   },
+   "mass": 10,
+   "drag": 3,
+   "power": -6,
+   "stats": {},
+   "battle": true,
+   "note": "v0.134: a spinal gun. The muzzle sits on the nose and the gun runs back through 4 hull squares in a row on that deck. In battle: charge for a turn, then one huge shot through every enemy in line (gun crew fire it).",
+   "_placeholder": true
+  },
+  {
+   "id": "prow_spike",
+   "label": "Prow spike",
+   "shape": "spike",
+   "faces": [
+    "e"
+   ],
+   "cost": {
+    "metals": 40,
+    "parts": 10
+   },
+   "mass": 4,
+   "drag": 2,
+   "power": 0,
+   "stats": {},
+   "battle": true,
+   "note": "v0.134: a ramming spike on the nose. In battle: Prow Spike at close range, leaving a hull breach.",
+   "_placeholder": true
+  },
+  {
+   "id": "prow_hammer",
+   "label": "Hammerhead prow",
+   "shape": "hammer",
+   "faces": [
+    "e"
+   ],
+   "cost": {
+    "metals": 45,
+    "parts": 10
+   },
+   "mass": 5,
+   "drag": 3,
+   "power": 0,
+   "stats": {},
+   "battle": true,
+   "note": "v0.134: a blunt ram on the nose. In battle: Hammerhead at close range, stalling them.",
+   "_placeholder": true
   }
  ],
  "paint": {
@@ -474,39 +533,6 @@
     "w",
     "top",
     "bottom"
-   ]
-  },
-  "keel_lance": {
-   "id": "th_lance",
-   "label": "Lance muzzle",
-   "shape": "gun_turret",
-   "faces": [
-    "e",
-    "w",
-    "n",
-    "s"
-   ]
-  },
-  "prow_spike": {
-   "id": "th_spike",
-   "label": "Ram spike",
-   "shape": "gun_turret",
-   "faces": [
-    "e",
-    "w",
-    "n",
-    "s"
-   ]
-  },
-  "prow_hammer": {
-   "id": "th_hammer",
-   "label": "Ram prow",
-   "shape": "hatch",
-   "faces": [
-    "e",
-    "w",
-    "n",
-    "s"
    ]
   }
  },

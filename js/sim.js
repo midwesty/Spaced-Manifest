@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.133.0';
+const VERSION = '0.134.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -747,6 +747,7 @@ function canMount(id, d, x, y, face) {
   if (!faceOpen(d, x, y, face)) return 'That face is inside the ship, not on the outside.';
   if (partAt(d, x, y, face)) return 'Another part is mounted there.';
   if (windowOn(d, x, y, face)) return 'There is a window there.';
+  if (c.spine) for (let k = 1; k < c.spine; k++) if (!inB(x - k, y) || !DK(d).hull[gi(x - k, y)]) return c.label + ' runs back through ' + c.spine + ' hull squares in a row: this one and the ' + (c.spine - 1) + ' behind it (toward the stern).';   // v0.134
   return (S.stowed.parts[id] || 0) > 0 ? '' : afford(c.cost);
 }
 function mount(id, d, x, y, face) {
@@ -6230,7 +6231,8 @@ function battleSetup(o) {
   const hull = Math.round(R.hullBase + (v.armor || 0) * R.hullPerArmor), on = duty => working().filter(p => p.duty === duty && !p.isCaptain);
   const gunners = on('gun_crew').length, drones = on('drone_ops').length;
   const rooms = { gun_pod: okRooms('gun_pod').map((r, i) => ({ mk: r.mk || 1, out: TIER(r).out, crew: i < gunners })), missile_rack: okRooms('missile_rack').map((r, i) => ({ mk: r.mk || 1, out: TIER(r).out, crew: gunners > okRooms('gun_pod').length + i || gunners > 0 })), drone_bay: okRooms('drone_bay').map(r => ({ mk: r.mk || 1, out: TIER(r).out, crew: drones > 0 })), hangar: okRooms('hangar').map(r => ({ mk: r.mk || 1, out: TIER(r).out, crew: true })) };
-  for (const k of ['tractor_beam', 'shield_projector', 'ecm_suite', 'harpoon_bay', 'keel_lance', 'prow_spike', 'prow_hammer']) rooms[k] = okRooms(k).map(r => ({ mk: r.mk || 1, out: TIER(r).out, crew: k === 'keel_lance' ? gunners > 0 : true }));   // v0.127
+  for (const k of ['tractor_beam', 'shield_projector', 'ecm_suite', 'harpoon_bay']) rooms[k] = okRooms(k).map(r => ({ mk: r.mk || 1, out: TIER(r).out, crew: true }));   // v0.127
+  for (const k of ['keel_lance', 'prow_spike', 'prow_hammer']) rooms[k] = (S.parts || []).filter(p => p.part === k).map(() => ({ mk: 1, out: 1, crew: k === 'keel_lance' ? gunners > 0 : true }));   // v0.134: hull parts now
   const craft = (S.fleet || []).filter(c => craftReady(c) === '').map(c => { const cs = craftStats(c); return { id: c.id, name: c.name, cls: c.cls, hull: Math.round(40 + (cs.armor || 0) * 5), guns: Math.round(4 + (cs.defense || 0) * 0.6) }; });
   const nm = ids => ids.map(p => fullName(p)).slice(0, 4), cap = S.people[S.captain];
   const crew = { gun_crew: nm(on('gun_crew')), drone_ops: nm(on('drone_ops')), dock_crew: nm(on('dock_crew')), bridge: nm(working().filter(p => ['command_watch', 'helm_watch', 'plot_course'].includes(p.duty))).concat(cap ? [fullName(cap)] : []).slice(0, 4) };
@@ -6360,6 +6362,8 @@ function load(json) {
   S = typeof json === 'string' ? JSON.parse(json) : json;
   S.genes = S.genes || {}; if (D.life && D.life.dna && D.life.dna.auto && !S.dnaV) for (const id of S.order || []) { const q = S.people[id]; if (q && !S.genes['person:' + id]) S.genes['person:' + id] = Object.assign(geneRec(q), { auto: true, at: q.diedAt || S.t || 0 }); }   // v0.53: everyone on file
   if (!S.dnaV) S.dnaV = 1;
+  { const gone = (S.rooms || []).filter(r => ['keel_lance', 'prow_spike', 'prow_hammer'].includes(r.type)); if (gone.length) { S.stowed = S.stowed || { window: 0, parts: {} }; S.stowed.parts = S.stowed.parts || {};   // v0.134: the Keel Lance and prow fittings are hull parts now
+    for (const r of gone) { S.stowed.parts[r.type] = (S.stowed.parts[r.type] || 0) + 1; S.parts = (S.parts || []).filter(q => q.room !== r.uid); } S.rooms = S.rooms.filter(r => !gone.includes(r)); try { S.log = S.log || []; log('The Keel Lance and prow fittings are hull parts now: yours are waiting in stowed parts, free to mount (Build → Hull parts).'); } catch (e) {} } }
   if (S.cfg && S.cfg.switches && S.cfg.switches.newsMood === undefined && D.morale) S.cfg.switches.newsMood = true;
   if (S.cfg && S.cfg.switches && S.cfg.switches.flightRaids === undefined) S.cfg.switches.flightRaids = true;
   if (S.cfg && S.cfg.switches && S.cfg.switches.intermingle === undefined) S.cfg.switches.intermingle = true;

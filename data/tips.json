@@ -960,7 +960,7 @@
    "id": "panel:battlerooms",
    "cat": "battle",
    "title": "Battle rooms and fields",
-   "text": "Some rooms give you new battle moves. A tractor beam grabs ships (Grapple pulls, Shove pushes, Anchor holds). A shield projector throws shields onto you or an ally (Aegis). An ECM suite fools enemies (Ghost Signal) and lays Static Fog. A harpoon pod bay sends a crewed pod to sabotage a ship. A Keel Lance charges for a turn, then one shot goes through every enemy in line. Prow fittings ram at close range. Fields (Scorch, Drag, Static Fog) sit in one berth for 3 turns and hit anyone there, your ships too; berths with a field show a warning before you burn into them. Upgrading a room to Mk II or Mk III unlocks more moves.",
+   "text": "Some rooms give you new battle moves. A tractor beam grabs ships (Grapple pulls, Shove pushes, Anchor holds). A shield projector throws shields onto you or an ally (Aegis). An ECM suite fools enemies (Ghost Signal) and lays Static Fog. A harpoon pod bay sends a crewed pod to sabotage a ship. The Keel Lance and the prow fittings (spike or Hammerhead) are hull parts on the nose (Build → Hull parts): the Lance charges for a turn, then one shot goes through every enemy in line; the prows ram at close range. Fields (Scorch, Drag, Static Fog) sit in one berth for 3 turns and hit anyone there, your ships too; berths with a field show a warning before you burn into them. Upgrading a room to Mk II or Mk III unlocks more moves.",
    "go": {
     "tab": "missions",
     "sub": "missions"

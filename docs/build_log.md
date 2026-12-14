@@ -1,5 +1,9 @@
 # Build log
 
+## v0.134.0 — the Keel Lance and prow fittings are hull parts (Dec 14, 2026)
+- Build → Hull parts has three new nose pieces: the Keel Lance (a long glowing barrel; needs 4 hull squares in a row on that deck, the muzzle square and the 3 behind it), the Prow spike and the Hammerhead prow. They show on your ship and in battle.
+- They no longer take room on your decks. If you'd built any as rooms, they were taken down and are waiting in stowed parts, free to mount again.
+- Battle moves are the same as before: Keel Lance (charge, then a shot through the line), Prow Spike and Hammerhead at close range.
 ## v0.133.0 — battle fixes from Mat's first test (Dec 14, 2026)
 - Your ship shows as itself in battle again, not a cone. Ships with windows looking out into space broke the battle's ship model.
 - Burn: tap a glowing berth on the 3D view, or pick it from the list. It lights up gold with a dotted line from your ship and its button shows as selected. Then Confirm (or tap it again). Cancel backs out.

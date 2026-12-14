@@ -1061,10 +1061,11 @@
    "parts": 70,
    "crystals": 6
   },
-  "notes": "v0.127: A spinal gun running the length of four cells. Charges for a turn, then one huge piercing shot in battle. Needs an outside wall at one end.",
-  "about": "A huge spinal gun for battle.",
+  "notes": "v0.134: retired as a room; it is a hull part now. Any built ones were taken down and handed back as hull parts. v0.127: A spinal gun running the length of four cells. Charges for a turn, then one huge piercing shot in battle. Needs an outside wall at one end.",
+  "about": "A huge spinal gun for battle. (Now a hull part: Build → Hull parts.)",
   "staffTip": "Crew on the bridge or at the guns run it in battle.",
-  "_placeholder": true
+  "_placeholder": true,
+  "retired": true
  },
  {
   "id": "prow_spike",
@@ -1079,10 +1080,11 @@
    "metals": 40,
    "parts": 10
   },
-  "notes": "v0.127: A ramming spike through the hull (battle: Prow Spike, close range, leaves a breach). Needs an outside wall.",
-  "about": "A ramming spike. Needs an outside wall.",
+  "notes": "v0.134: retired as a room; it is a hull part now. Any built ones were taken down and handed back as hull parts. v0.127: A ramming spike through the hull (battle: Prow Spike, close range, leaves a breach). Needs an outside wall.",
+  "about": "A ramming spike. Needs an outside wall. (Now a hull part: Build → Hull parts.)",
   "staffTip": "Nobody needs to work here.",
-  "_placeholder": true
+  "_placeholder": true,
+  "retired": true
  },
  {
   "id": "prow_hammer",
@@ -1097,9 +1099,10 @@
    "metals": 45,
    "parts": 10
   },
-  "notes": "v0.127: A blunt ramming prow (battle: Hammerhead, close range, stalls them). Needs an outside wall.",
-  "about": "A blunt ramming prow. Needs an outside wall.",
+  "notes": "v0.134: retired as a room; it is a hull part now. Any built ones were taken down and handed back as hull parts. v0.127: A blunt ramming prow (battle: Hammerhead, close range, stalls them). Needs an outside wall.",
+  "about": "A blunt ramming prow. Needs an outside wall. (Now a hull part: Build → Hull parts.)",
   "staffTip": "Nobody needs to work here.",
-  "_placeholder": true
+  "_placeholder": true,
+  "retired": true
  }
 ]

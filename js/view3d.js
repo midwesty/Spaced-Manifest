@@ -497,6 +497,11 @@ function hullView(container, SIM, opts) {
       case 'bell': add(g, new T.CylinderGeometry(0.42, 0.24, 0.8, 14, 1, true), dark, [0, 0.4, 0], null, 1.06); { const f = new T.Mesh(new T.CircleGeometry(0.4, 14), glow(0xffb06a)); f.position.y = 0.78; f.rotation.x = -Math.PI / 2; g.add(f); engines.push(f);
         const h = new T.Mesh(new T.ConeGeometry(0.4, 1.8, 14, 1, true), new T.MeshBasicMaterial({ color: 0xff8a3a, transparent: true, opacity: 0.45, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending })); h.position.y = 1.7; h.rotation.x = Math.PI; g.add(h); engines.push(h); } break;
       case 'fin': add(g, box(0.08, 0.9, 0.85), trim, [0, 0.45, 0], null, 1.08); break;
+      case 'lance': { add(g, box(0.7, 0.4, 0.7), dark, [0, 0.2, 0], null, 1.06); add(g, new T.CylinderGeometry(0.2, 0.26, 3.0, 12), main, [0, 1.9, 0], null, 1.06);   // v0.134: Keel Lance muzzle and barrel
+        for (const y of [0.9, 1.6, 2.3]) { const ring = new T.Mesh(new T.TorusGeometry(0.3, 0.06, 6, 16), trim); ring.position.y = y; ring.rotation.x = Math.PI / 2; g.add(ring); }
+        const tip = new T.Mesh(new T.CircleGeometry(0.18, 12), glow(0x9fe6ff)); tip.position.y = 3.41; tip.rotation.x = -Math.PI / 2; g.add(tip); break; }
+      case 'spike': add(g, new T.CylinderGeometry(0.45, 0.5, 0.3, 10), dark, [0, 0.15, 0], null, 1.06); add(g, new T.ConeGeometry(0.42, 1.9, 10), main, [0, 1.25, 0], null, 1.06); add(g, new T.ConeGeometry(0.12, 0.4, 8), trim, [0, 2.3, 0], null, 1.06); break;
+      case 'hammer': add(g, box(0.4, 0.5, 0.4), dark, [0, 0.25, 0], null, 1.06); add(g, box(1.5, 0.5, 1.1), main, [0, 0.75, 0], null, 1.06); add(g, box(1.55, 0.08, 1.15), trim, [0, 1.02, 0], null, 1.06); break;
       case 'cone': add(g, new T.ConeGeometry(0.55, 1, 14), main, [0, 0.5, 0], null, 1.05); break;
       case 'plate': add(g, box(0.95, 0.14, 0.95), dark, [0, 0.07, 0], null, 1.04); add(g, box(0.6, 0.02, 0.1), trim, [0, 0.15, 0], null, 0); break;
       case 'emitter': add(g, new T.CylinderGeometry(0.12, 0.16, 0.45, 8), dark, [0, 0.22, 0], null, 1.08); add(g, new T.SphereGeometry(0.18, 10, 8), glow(0x4fc2b2), [0, 0.5, 0], null, 0); break;
