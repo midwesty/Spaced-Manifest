@@ -122,6 +122,7 @@ A new mission type alongside the automated combat. Built in three playable stage
 - [x] E2. Mid-flight meet-ups (built v0.123 for supply runs and seed ships; freight flights later): 🛡 Send an escort on any flight out (flight card, map list, and under Escorts as "catch up with a flight already out"); the planner shows where and when it catches up, or offers to meet at the destination. 🤝 Meet this flight: a ready craft or another flight meets it to swap cargo, people and sleepers, then each carries on (uses: resupply a seed ship, split a delivery, swap people, help a damaged craft, forgotten cargo). Distress planner lists flights already out to turn aside. Meetings show on the map and in lists.
 
 ## Needs scoping
+- [ ] Later: the Game Room: one buildable room (ship, station or colony) holding a package of Mat's games (cards, pool, slots, jukebox, chess, checkers, Pitch, arcade cabinets), single player against crew and multiplayer from the station through the battle lobby, betting your own credits. Mat to pick the games (and send Game Pad if wanted). Scoped Dec 14.
 - [ ] Choose your path: factions, influence and the shady side (scoped Dec 14; full design in docs/design.md, "Factions, influence and choosing your path"). Folds in: each ark's own currency, trade runs to native peoples, jobs board rescue and scan jobs, raider bases to track down, food types split, retaliation part 2.
   - [ ] A: Powers and local factions, influence tiers (planet → system → galaxy), allies and rivals, renown, a standings screen; the galaxy updating on the real calendar.
   - [ ] B: commodities (about 35–45, their own cargo hold), economy types, markets with supply and demand, faction states.
@@ -129,7 +130,7 @@ A new mission type alongside the automated combat. Built in three playable stage
   - [ ] D: the shady side: ransom, handing captives over, marooning; protection, bribes, smuggling, fences; village tribute, raids and occupation; shady laws; bounties on you and hunters; crew reacting.
   - [ ] E: settlement charters (colony, outpost, raider haven, fortress), capturing outposts, factions expanding.
   - [ ] F: a shadow group, then your own faction on the map, then politics.
-  - [ ] Open: how often the galaxy updates (Mat leaning more often than 6 hours).
+  - Decided: two speeds on the real calendar: markets and prices every hour, faction influence and states every few hours.
 - [ ] Walkable villages (reuse the colony map) once villages exist.
 - [ ] Company ships flying routes for real (shuttle lines to nearby colonies and stations, on the map, raidable), together with NPC traffic below.
 - [ ] Crew can ask to be relieved of duty, or be released, to join another ship, a colony or a job elsewhere, once the universe has more places to go.
