@@ -3076,5 +3076,32 @@ SIM.advance(1440 * 2); sane(SIM.S);
     const a0 = r2.arrive; ok(A.divertWhy(r2.id, 'dTest') === '' && A.divertRun(r2.id, 'dTest') === '' && r2.arrive >= a0 && A.S.sorties.some(x => x.diverted === r2.id), 'a run can turn aside for a call, arriving later');
     const so = A.S.sorties.find(x => x.diverted === r2.id); A.advance(so.arr - A.S.t + 70); ok(!A.S.sorties.some(x => x.diverted === r2.id) && A.S.fleet.find(c => c.id === r2.craft).status === 'run', 'then it carries on with its run'); }
 }
+// ---- 124. v0.124: freight flights can be escorted, met and turned aside; shuttle seats to fleet stations ----
+{
+  const A = freshSim(); A.setData(Object.assign(data(), { fleet: load('fleet.json') })); A.newGame(3401); A.createCaptain({ name: { first: 'F', last: 'Reight' } });
+  Object.assign(A.S.res, { food: 3000, water: 3000, metals: 2000, parts: 1000, fuel: 3000, medicine: 100 });
+  ok(A.adminColony() === '', 'a colony'); const col = A.S.colonies[0], home = A.S.map.here, hs = A.sysOf(home);
+  const far = A.S.map.systems.filter(q => q.id !== home && !q.br).sort((a, b) => Math.hypot(b.x - hs.x, b.y - hs.y) - Math.hypot(a.x - hs.x, a.y - hs.y))[0]; A.S.map.here = far.id;
+  const mk = (id, tpl, st) => ({ id, name: 'Craft ' + id, cls: 'freighter', tpl, cells: A.D.ctpl[tpl].cells.slice(), cond: 100, built: true, progress: 0, berth: 'b' + id, status: st || 'docked' });
+  A.S.fleet.push(mk(904, 'longhauler', 'freight'), mk(905, 'longhauler'), mk(906, 'longhauler'));
+  A.S.freight = [{ id: 'fr500', craft: 904, from: col.id, to: { kind: 'gale' }, cargo: { metals: 100 }, leg: 'out', arrive: A.S.t + 30 * A.DAY, legAt: A.S.t, a: col.sys, b: far.id }];
+  const fo = A.flightsOut().find(f => f.id === 'fr500'); ok(fo && fo.kind === 'freight', 'a freight flight shows as a flight out');
+  ok(A.catchUpWhy('fr500', 905) === '' && A.sendEscort('fr500', 905) === '' && A.S.freight[0].escorts.includes(905), 'an escort can catch up with it');
+  const o = { target: { kind: 'freight', id: 'fr500' }, craft: 906, give: { res: { parts: 10 }, people: [] }, take: { res: { metals: 30 }, people: [] } };
+  ok(/cargo only/.test(A.meetWhy(Object.assign({}, o, { give: { res: {}, people: [A.S.order.find(id => A.S.people[id].state === 'active' && !A.S.people[id].isCaptain) || 'x'] } }))), 'freight meets carry cargo only');
+  ok(A.planMeet(o) === '', 'meet the freighter'); const m = A.S.meets[0]; A.advance(m.at - A.S.t + 70); ok(A.S.freight[0].cargo.metals === 70 && A.S.freight[0].cargo.parts === 10, 'they swap cargo mid-flight');
+  A.S.distress = [{ id: 'dF', sys: A.S.map.systems.find(q => !q.br && q.id !== far.id).id, fid: 'x', ship: 'x', name: 'the Test', pid: Object.keys(A.D.ppl)[0], crew: 3, str: 5, at: A.S.t, until: A.S.t + 300 * A.DAY }];
+  const a0 = A.S.freight[0].arrive; ok(A.divertWhy('fr500', 'dF') === '' && A.divertRun('fr500', 'dF') === '' && A.S.freight[0].arrive >= a0, 'a freight flight can turn aside for a call');
+  const so = A.S.sorties.find(x => x.diverted === 'fr500'); A.advance(so.arr - A.S.t + 70); ok(A.S.fleet.find(c => c.id === 904).status === 'freight', 'then carries on');
+  // shuttle seats to a fleet station
+  A.S.map.here = home; A.S.cfg.switches.fleet = true; const F = A.fleetState(); Object.assign(F, { id: 'shipFRT', joined: true }); const sy = A.S.map.systems.find(q => q.id !== home && !q.br && q.id !== col.sys);
+  F.stations = [{ id: 'stBEE', name: 'Bee', sys: A.gidOf(sy.id) }];
+  const co = A.D.lse.companies.find(c => c.kind === 'shuttle'); A.S.lease = A.S.lease || { list: [], reqs: [], standing: 50 }; A.S.lease.list = A.S.lease.list || []; A.S.lease.list.push({ id: 88, kind: 'shuttle', co: co.id, since: 0, deal: 'x', owed: 0 });
+  const l = A.S.lease.list.find(x => x.id === 88); ok(A.lineStops(l).includes(sy.id), 'the line stops at the fleet station');
+  const crew = A.S.order.filter(id => A.S.people[id].state === 'active' && !A.S.people[id].isCaptain).slice(0, 1);
+  if (crew.length) { ok(A.bookLine(88, { st: 'stBEE', people: crew }) === '' && A.S.people[crew[0]].booked === 88, 'book a seat to the station');
+    let due = false; for (let d = 0; d < 12 && !due; d++) { A.advance(A.DAY); due = A.S.bookings.some(b => b.st === 'stBEE' && b.due); } ok(due, 'when the run gets there, the passenger is handed across');
+    const b = A.S.bookings.find(x => x.st === 'stBEE'); A.bookingDone(b.id, false, 'test'); ok(!A.S.people[crew[0]].booked && !A.S.bookings.length, 'a failed hand-across leaves them aboard'); }
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

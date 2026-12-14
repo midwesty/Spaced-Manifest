@@ -654,3 +654,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Meet the run: send some parts, bring a passenger back. They meet, swap, and the craft comes home.
 - [ ] Meet a seed ship under way: send food; it shows up aboard the seed ship.
 - [ ] With a distress call up and a run on its way out: the call's planner offers Turn aside.
+
+## v0.124 — freight meet-ups and station passengers
+- [ ] With a freight flight out: Our flights out lists it. Send an escort, meet it to swap cargo, and with a distress call up, turn it aside.
+- [ ] A shuttle line with a fleet station on its route: book a seat to the station. When the run arrives, the person moves in there.

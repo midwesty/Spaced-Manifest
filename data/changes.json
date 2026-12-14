@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.124.0",
+   "date": "Dec 14, 2026",
+   "title": "freight meet-ups and station passengers",
+   "items": [
+    "Freight flights now show under Our flights out: send an escort to catch up, meet them to swap cargo (cargo only), or turn one aside to answer a distress call.",
+    "Shuttle lines take seats to fleet stations on their route: the passengers move in to live there when the run arrives (the usual crew transfer). Seats out only.",
+    "Fixed: turning a supply run aside for a distress call (new in v0.123) stopped the game's flights from updating. It works now."
+   ]
+  },
+  {
    "v": "v0.123.0",
    "date": "Dec 14, 2026",
    "title": "mid-flight meet-ups",

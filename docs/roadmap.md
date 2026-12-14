@@ -98,7 +98,7 @@ Updated: Dec 12, 2026 (after v0.103.0).
 - [x] Crew asking to leave (built v0.121): rare (at most one request per ship about every 90 days). Reasons: retirement age, family elsewhere, long unhappiness, homesickness (people picked up on the way more than originals). Refusing: a small mood dip, no asking again for about a year. Yes: they leave on the next flight or stop. Standing order: let retirees go without asking. Seed-ship crew, sleepers and recruits (told it's one-way) never ask during the voyage; after founding they are ordinary colonists. Switch on.
 - [x] E1. Company routes for real (built v0.122; still to come: fleet mates booking seats, passengers to fleet stations): shuttle and freight lines get routes from their home port to nearby colonies, fleet stations and villages; carry visitors and our booked colonists; small freight for a fee; fleet mates can book seats at stops; raidable through the existing distress calls; fares only for flown trips; a line raided too often may pull out. Bookings only (no ordering them around), one galaxy, never sleepers.
 - [ ] Later: company routes through the portal (with portal refining).
-- [ ] E1/E2 leftovers, part 1 (next, a quick build): passengers to fleet stations on our shuttle lines; freight flights get catch-up escorts, meet-ups and turning aside.
+- [x] E1/E2 leftovers, part 1 (built v0.124): passengers to fleet stations on our shuttle lines; freight flights get catch-up escorts, meet-ups and turning aside.
 - [ ] E1 leftovers, part 2 (with battle Stage 3): fleet mates booking seats on our shuttle lines.
 
 ## Next: turn-based battles (agreed Dec 14; full design in docs/design.md)

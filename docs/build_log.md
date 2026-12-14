@@ -1,5 +1,9 @@
 # Build log
 
+## v0.124.0 — freight meet-ups and station passengers (Dec 14, 2026)
+- Freight flights now show under Our flights out: send an escort to catch up, meet them to swap cargo (cargo only), or turn one aside to answer a distress call.
+- Shuttle lines take seats to fleet stations on their route: the passengers move in to live there when the run arrives (the usual crew transfer). Seats out only.
+- Fixed: turning a supply run aside for a distress call (new in v0.123) stopped the game's flights from updating. It works now.
 ## v0.123.0 — mid-flight meet-ups (Dec 14, 2026)
 - Star map → 🚀 Our flights out: our supply runs and seed ships under way, each with what you can do.
 - 🛡 Send an escort: an armed craft catches the run up and flies alongside for the rest of it (it only counts once it has joined). If it can't catch it on the way, it meets it at its stop and flies home with it. Also in the supply-run planner's Escorts, as "catch up with a flight already out".
