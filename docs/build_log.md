@@ -1,5 +1,11 @@
 # Build log
 
+## v0.133.0 — battle fixes from Mat's first test (Dec 14, 2026)
+- Your ship shows as itself in battle again, not a cone. Ships with windows looking out into space broke the battle's ship model.
+- Burn: tap a glowing berth on the 3D view, or pick it from the list. It lights up gold with a dotted line from your ship and its button shows as selected. Then Confirm (or tap it again). Cancel backs out.
+- The berth list now says which enemy is nearest each spot (close, mid range or far), as well as hops and any ⚠ field.
+- The same pick-then-confirm works for laying fields and for choosing a target (tap the ship or its button, then Confirm or tap again).
+- Ships are sized so neighbours never overlap in the Sphere.
 ## v0.132.0 — battles: CAM's walkthrough and the Handbook (Dec 14, 2026)
 - Your first battle, CAM walks you through it in a box at the top of the panel: the Sphere and turn order, giving an Order, the Helm bar, watching hull and heat. Next, or Skip the walkthrough. The Battle stations card can turn it back on.
 - The Handbook has a new Battles category: every Order, Helm move, effect, field, mission, medal and piece of battle stock, with what it needs. The battle tips moved there too.

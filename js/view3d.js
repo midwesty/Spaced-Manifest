@@ -402,7 +402,7 @@ function hullView(container, SIM, opts) {
     // windows facing space: lit panes on the hull
     const wm = glow(0x9fe6ff);
     for (const w of (S.windows || [])) {
-      if (SIM.windowFacing(w.x, w.y, w.side, w.deck) !== 'outside') continue;
+      if (winFacing(S, w) !== 'outside') continue;   // v0.133: works without a game link (battle and fleet ship models)
       const [a, b] = SIDES[w.side], L = S.decks[w.deck].level || 0, p = new T.Mesh(new T.PlaneGeometry(0.62, 0.5), wm);
       p.position.set((w.x + 0.5 + a * 0.52) * C, L * DH + DH * 0.55, (w.y + 0.5 + b * 0.52) * C);
       p.rotation.y = a ? (a > 0 ? Math.PI / 2 : -Math.PI / 2) : (b > 0 ? 0 : Math.PI); ship.add(p);
@@ -1008,6 +1008,9 @@ function npcShipModel(n, D) {   // v0.109: an NPC ship, built from the small-cra
   return g;
 }
 let MB = null;
+function winFacing(S, w) {   // v0.133: which way a window looks, from the ship's own decks (same rule as the game's windowFacing)
+  const dk = S.decks && S.decks[w.deck || 0]; if (!dk) return 'outside'; const d = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }[w.side] || [0, 0], nx = w.x + d[0], ny = w.y + d[1], W0 = S.decks[0].w, H0 = S.decks[0].h;
+  if (nx < 0 || ny < 0 || nx >= W0 || ny >= H0 || !dk.hull[ny * W0 + nx]) return 'outside'; return 'inside'; }
 function hullModel(S, D) { if (!ok) return null; try { MB = MB || hullView(null, null, { modelOnly: true }); return MB.model(S, D); } catch (e) { console.warn('hull model:', e); return null; } }   // v0.109: any ship's real exterior, centred, 1 unit a square
 root.V3D = { ok, shipView, exterior, hullView, person, creature, systemView, townView, hullModel, npcShipModel };
 })(window);

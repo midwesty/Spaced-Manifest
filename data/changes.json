@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.133.0",
+   "date": "Dec 14, 2026",
+   "title": "battle fixes from Mat's first test",
+   "items": [
+    "Your ship shows as itself in battle again, not a cone. Ships with windows looking out into space broke the battle's ship model.",
+    "Burn: tap a glowing berth on the 3D view, or pick it from the list. It lights up gold with a dotted line from your ship and its button shows as selected. Then Confirm (or tap it again). Cancel backs out.",
+    "The berth list now says which enemy is nearest each spot (close, mid range or far), as well as hops and any ⚠ field.",
+    "The same pick-then-confirm works for laying fields and for choosing a target (tap the ship or its button, then Confirm or tap again).",
+    "Ships are sized so neighbours never overlap in the Sphere."
+   ]
+  },
+  {
    "v": "v0.132.0",
    "date": "Dec 14, 2026",
    "title": "battles: CAM's walkthrough and the Handbook",

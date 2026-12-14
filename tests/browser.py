@@ -28,7 +28,7 @@ def play(p, name, vp, mobile):
     ctx = b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile)
     pg = ctx.new_page()
     pg.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
-    pg.on('console', lambda m: m.type == 'error' and errors.append(f'{name} console: {m.text}'))
+    pg.on('console', lambda m: (m.type == 'error' or 'hull model' in m.text) and errors.append(f'{name} console: {m.text}'))   # v0.133: a failed ship model is an error too
     try:
         steps(pg, name)
     except Exception as e:
@@ -1377,6 +1377,16 @@ def steps(pg, name):
         if pg.locator('#battle [data-bo="point_guns"]').count() < 1: errors.append(f'{name}: the battle shows no orders')
         if pg.locator('#battle .blab').count() < 2: errors.append(f'{name}: no ship labels over the 3D battle')
         if pg.locator('#battle .btut').count() < 1: errors.append(f'{name}: CAM did not walk us through the first battle')
+        # v0.133: Burn: pick a berth (list or tap), it's highlighted, then Confirm
+        if pg.locator('#battle .bnow').count() and pg.locator('[data-bo="burn"]').count():
+            pg.locator('[data-bo="burn"]').click(); pg.wait_for_timeout(300)
+            if pg.locator('[data-bb]').count() < 1: errors.append(f'{name}: Burn shows no berths to pick')
+            else:
+                pg.locator('[data-bb]').first.click(); pg.wait_for_timeout(300)
+                if pg.locator('#bconfirm').count() < 1 or pg.locator('[data-bb][aria-pressed="true"]').count() != 1: errors.append(f'{name}: picking a berth did not highlight it and ask to confirm')
+                else:
+                    pg.locator('#battle .bpanel').screenshot(path=f'{SHOTS}/{name}_60b_burn_confirm.png'); pg.click('#bconfirm'); pg.wait_for_timeout(400)
+                    if pg.locator('[data-bb]').count(): errors.append(f'{name}: Confirm did not give the Burn order')
         pg.locator('[data-bspd="0"]').click(); pg.wait_for_timeout(200)
         for k in range(120):
             if pg.locator('#battle .bsum').count(): break
@@ -1384,7 +1394,7 @@ def steps(pg, name):
                 if pg.locator('[data-bh="vent"]').count(): pg.locator('[data-bh="vent"]').click(); pg.wait_for_timeout(150)
             if pg.locator('#battle .bnow').count():
                 pg.locator('[data-bo="point_guns"]').click(); pg.wait_for_timeout(100)
-                if pg.locator('[data-bt]').count(): pg.locator('[data-bt]').first.click()
+                if pg.locator('[data-bt]').count(): pg.locator('[data-bt]').first.click(); pg.wait_for_timeout(100); pg.locator('#bconfirm').count() and pg.click('#bconfirm')
             pg.wait_for_timeout(250)
         if pg.locator('#battle .bsum').count() < 1: errors.append(f'{name}: the battle never reached its summary')
         else:
@@ -1415,7 +1425,7 @@ def wide(p, name, vp):   # v0.94: the new layout on a wide screen, then narrower
     b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
     pg = b.new_context(viewport=vp).new_page()
     pg.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
-    pg.on('console', lambda m: m.type == 'error' and errors.append(f'{name} console: {m.text}'))
+    pg.on('console', lambda m: (m.type == 'error' or 'hull model' in m.text) and errors.append(f'{name} console: {m.text}'))   # v0.133: a failed ship model is an error too
     try:
         pg.goto(URL); pg.wait_for_selector('#dnext'); pg.click('#dskip') if pg.locator('#dskip').count() else None
         for _ in range(8):

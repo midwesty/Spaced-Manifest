@@ -713,3 +713,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] First battle: CAM's walkthrough box shows at the top of the panel, moves on when you give an order and use the Helm, and can be skipped.
 - [ ] Battle stations → Show CAM's battle walkthrough again: the next fight shows it again.
 - [ ] Handbook (?) → category Battles: every order, helm move, effect, field, mission, medal and stock item is there.
+
+## v0.133 — battle fixes
+- [ ] On a ship with windows facing space, start a battle: your ship shows as itself, not a cone.
+- [ ] Burn: tap a glowing berth in 3D: it turns gold with a dotted line and the list button is selected. Confirm (or tap again) moves you; Cancel backs out. Picking from the list does the same.
+- [ ] Point Guns: tap a ship (or its button), then Confirm or tap again.
+- [ ] Lay a field the same way. Ships never sit on top of each other.

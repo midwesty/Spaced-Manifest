@@ -388,3 +388,4 @@ body.inbattle { overflow: hidden; }
 body.calm #battle .bcap, body.calm #battle .bbar.helm i { transition: none; }
 #battle .breplay { display: flex; gap: 8px; align-items: center; padding: 4px 8px; margin-bottom: 6px; border: 1px solid #e0b04a; border-radius: 8px; background: rgba(224,176,74,.12); }   /* v0.131: replay banner */
 #battle .btut { padding: 6px 8px; margin-bottom: 6px; border: 1px solid #7fd3ff; border-radius: 8px; background: rgba(127,211,255,.12); font-size: .9rem; }   /* v0.132: CAM's first-battle walkthrough */
+#battle .bconfirm { gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; padding: 6px 8px; border: 1px solid #ffd23a; border-radius: 8px; background: rgba(255,210,58,.12); }   /* v0.133: choose, then confirm */

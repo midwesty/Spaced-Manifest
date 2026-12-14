@@ -111,7 +111,8 @@ A new mission type alongside the automated combat. Built in three playable stage
 - [x] Bosses: Resolve, phases, bonus Helm moves, calling for help (built v0.130).
 - [x] Battle replays: the last 5 fights, watch again (built v0.131).
 - [x] CAM's first-battle walkthrough and a Battles Handbook category (built v0.132).
-- [ ] Fix (Mat's phone test, Dec 14): the Gale shows as a plain cone in battle instead of its real model. Cause found: the battle's ship-model builder crashes on any ship with windows looking out into space (it has no link to the game to check which way a window faces), so it falls back to a cone. Phones and desktop alike; fresh ships without windows look fine. Small fix; fold into the next battle build, plus a test with windows.
+- [x] Fixed (v0.133): the Gale showed as a cone in battle (windows broke the battle ship model). Also: tap a berth to Burn, pick then Confirm for berths, fields and targets; ships sized so they never overlap.
+- [ ] Later (Mat, Dec 14): a bigger build area per deck (about 44 × 28, room added on all sides, saves moved over). Held off: risky, not needed for hull pieces.
 - [ ] Later (Mat, Dec 14): offer the turn-based battle elsewhere, e.g. "Take command" when the Gale is in an automated fight (raids and events), keeping the automated version too. Scope first.
 - [ ] Keel Lance and prow fittings as hull pieces instead of rooms (Mat, Dec 14): the Lance runs along the keel and the prow fittings sit on the bow. The deck build limits may need extending to make room. Fold into the next battle build.
 - [ ] Stage 2, Full arsenal (the rest): rescuing allies' and neutrals' crews after a fight (with the multiplayer stage); sharing battle replays with the fleet (with the multiplayer stage).
