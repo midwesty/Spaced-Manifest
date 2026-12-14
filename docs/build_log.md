@@ -1,5 +1,17 @@
 # Build log
 
+## v0.116.0 — relay pods (Dec 13, 2026)
+- Star map → pick a system with no relay point → 📡 Send a relay pod here. A pod is a one-time craft with no crew.
+- It flies there at about a station's pace, then takes 3 days to set itself up as a relay.
+- On the way it can be delayed by raiders or debris, or (rarely) lost to raiders.
+- It costs a relay plus its hull (150 metals, 80 parts) and a little fuel, and counts toward the 12-relay limit while it flies.
+- The pod is yours; once it's a relay, every captain in the fleet can hop to it.
+## v0.115.0 — station watch (Dec 13, 2026)
+- A station set to Keep running now holds its decisions open for about 8 hours of its time instead of letting the steward pick at once: hazards (each step), Poignant ships, raids nearby and mission choices.
+- They show in every captain's inbox under Needs you, with the answers as buttons. Answer from wherever you are; the first answer wins. "Take the helm" is there too.
+- Something urgent pauses only the game that's running the station, so everyone has time to answer. Other captains get a heads-up.
+- Nobody answers in time? Standing orders and the steward decide, as before.
+- A new switch, Station watch (on), in Settings → Switches.
 ## v0.114.0 — stations alive while moving (Dec 13, 2026)
 - A station on the move keeps working: trade, visitors, tenants, businesses, bar nights and fleet docking all carry on.
 - Traffic follows where it is: near a system it's passing, it meets that system's ships, NPC visitors, docked ships and raiders (and can answer calls for help). In deep space between systems it's quiet.

@@ -825,6 +825,16 @@ def steps(pg, name):
         else:
             pg.click('#buildrelay'); pg.wait_for_selector('#rlgo'); pg.click('#rlgo'); pg.wait_for_timeout(300)
             if pg.evaluate("(SIM.S.relays || []).length") != 1: errors.append(f'{name}: building a relay did not start')
+        # v0.116: send a relay pod to another system
+        tgt = pg.evaluate("(() => { Object.assign(SIM.S.res, { metals: 5000, parts: 5000, silicates: 5000, fuel: Math.max(SIM.S.res.fuel, 5000) }); const sy = SIM.S.map.systems.find(q => q.id !== SIM.S.map.here && SIM.canLaunchPod(q.id) === ''); if (!sy) return null; UI_DEBUG.sysSel = sy.id; return sy.id; })()")
+        if tgt:
+            pg.click('[data-msub="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_timeout(800)
+            if pg.locator('#sendpod').count() < 1: errors.append(f'{name}: no Send a relay pod button for a system without a relay')
+            else:
+                pg.click('#sendpod'); pg.wait_for_selector('#podgo'); pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_27b_relaypod.png'); pg.click('#podgo'); pg.wait_for_timeout(400)
+                if pg.evaluate(f"!(SIM.S.pods || []).some(q => q.to === '{tgt}')"): errors.append(f'{name}: sending a relay pod did not work')
+                elif 'relay pod is on the way' not in pg.inner_text('#syspanel'): errors.append(f'{name}: the map does not show the pod on its way')
+            pg.evaluate("UI_DEBUG.sysSel = SIM.S.map.here"); pg.click('[data-msub="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_timeout(500)
         if pg.locator('#flstations [data-stopen]').count() < 1: errors.append(f'{name}: no Fleet stations list on the map')
         else:
             pg.screenshot(path=f'{SHOTS}/{name}_27_station_map.png'); pg.locator('#flstations [data-stopen]').first.click(); pg.wait_for_timeout(400)
@@ -934,6 +944,16 @@ def steps(pg, name):
             pg.wait_for_timeout(2500)
             if pg.evaluate("(() => { const k = Object.values(UI_DEBUG.T.sta().keep || {})[0]; return k ? k.X.S.t : null; })()") != t0: errors.append(f'{name}: a station nobody is at the helm of kept running')
         if pg.locator('#helmbar').count(): errors.append(f'{name}: still at the helm')
+        # v0.115: station watch: a station this game runs asks for an answer; it pauses this game and shows in the inbox with the answers
+        if pg.evaluate("Object.keys(UI_DEBUG.T.sta().keep || {}).length"):
+            pg.evaluate("(() => { UI_DEBUG.paused = false; const k = Object.values(UI_DEBUG.T.sta().keep)[0]; const X = k.X; X.S.peoples.poignant = X.S.peoples.poignant || { contact: 0, attitude: 0, lang: 0 }; X.S.encounter = { kind: 'poignant', sys: X.S.map.here, day: 0, at: X.S.t }; })()"); pg.wait_for_timeout(2500)
+            if not pg.evaluate('UI_DEBUG.paused'): errors.append(f'{name}: an urgent station alert did not pause the game running it')
+            pg.click('#ibbtn'); pg.wait_for_selector('#ibneeds', timeout=5000)
+            if pg.locator('[data-ibsa$="|talk"]').count() < 1: errors.append(f'{name}: the station alert has no answers in the inbox')
+            else:
+                pg.locator('#ibneeds').screenshot(path=f'{SHOTS}/{name}_49_station_watch.png'); pg.locator('[data-ibsa$="|talk"]').first.click(); pg.wait_for_timeout(500)
+                if pg.evaluate("Object.values(UI_DEBUG.T.sta().keep)[0].X.S.encounter"): errors.append(f'{name}: answering a station alert from the inbox did nothing')
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(300); pg.evaluate('UI_DEBUG.paused = false')
     # v0.75: the trading hall
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
     if pg.locator('[data-sthall]').count() < 1: errors.append(f'{name}: no Trading hall button')

@@ -2877,5 +2877,53 @@ SIM.advance(1440 * 2); sane(SIM.S);
   H.S.fh.stations = [{ id: 'stMOVE01', name: 'Wanderer', sys: '>' + mv.to }]; H.S.fh.members = [{ id: 'shipRIDE1', ship: 'Ride', status: 'active', info: { st: { stMOVE01: { at: 5, pl: 7, mv: { to: mv.to, left: 3, an: H.gidOf(H.S.map.systems[2].id) } } } } }];
   ok((H.pullMap()[H.S.map.systems[2].id] || 0) >= 7, 'a moving station draws ships where it’s passing');
 }
+// ---- 115. v0.115: station watch: decisions wait for anyone's answer, then standing orders ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const X = freshSim(); X.setData(FD()); X.newGame(2501); X.createCaptain({ first: 'Station', last: 'Master' });
+  X.makeStation({ id: 'stWATCH1', name: 'Lookout', founder: 'W', map: X.S.map, sys: X.S.map.here, peoples: X.S.peoples, code: null });
+  ok(Array.isArray(X.watchAlerts()) && X.watchAlerts().length === 0, 'a quiet station has nothing waiting');
+  // a Poignant ship: with watch on, the steward waits; without it, the steward answers at once
+  X.S.peoples.poignant = X.S.peoples.poignant || { contact: 0, attitude: 0, lang: 0 }; X.S.encounter = { kind: 'poignant', sys: X.S.map.here, day: 0, at: X.S.t };
+  X.S.offlineRun = true; X.S.watch = true; X.advance(60 * 2); ok(X.S.encounter, 'with station watch, a Poignant ship waits for an answer');
+  const al = X.watchAlerts().find(a => a.k[0] === 'e'); ok(al && al.urgent && al.opts.length === 3, 'it shows as an urgent alert with the bridge’s three answers');
+  X.advance(60 * 7); ok(!X.S.encounter, 'unanswered after the grace window: the steward answers'); X.S.offlineRun = false; delete X.S.watch;
+  // answering from anywhere
+  X.S.encounter = { kind: 'poignant', sys: X.S.map.here, day: 0, at: X.S.t }; X.S.res.food = 9999; X.S.res.water = 9999; X.S.res.metals = 9999;
+  const k = X.watchAlerts().find(a => a.k[0] === 'e').k; ok(X.answerAlert(k, 'talk') === '' && !X.S.encounter, 'an answer from any captain settles it');
+  ok(/already been settled/.test(X.answerAlert(k, 'refuse')), 'a second answer is too late: first answer wins');
+  // hazards: picks per step, from the alert
+  const hz = X.spawnHazard ? X.spawnHazard('meteor_shower', 6) : null;
+  if (hz) { const ha = X.watchAlerts().filter(a => a.k[0] === 'h'); ok(ha.length >= 1 && ha[0].pick, 'a hazard shows each step with its current pick');
+    const o = ha[0].opts.find(q => q.id !== ha[0].pick) || ha[0].opts[0]; ok(X.answerAlert(ha[0].k, o.id) === '' && X.watchAlerts().find(a => a.k === ha[0].k).pick === o.id, 'answering a hazard step sets the pick'); X.S.hazard = null; }
+  ok(X.SWITCH_DEFAULTS ? X.SWITCH_DEFAULTS.stationWatch === true : true, 'station watch is on by default');
+}
+// ---- 116. v0.116: relay pods: fly out, maybe meet trouble, become a relay ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const A = freshSim(); A.setData(FD()); A.newGame(2601); A.createCaptain({ name: { first: 'P', last: 'Od' } });
+  Object.assign(A.S.res, { metals: 99999, parts: 99999, silicates: 99999, fuel: 99999 });
+  const to = A.S.map.systems.find(sy => sy.id !== A.S.map.here && !sy.br && A.canLaunchPod(sy.id) === ''); ok(to, 'a system we can send a pod to');
+  const f = A.podFor(to.id), t0 = A.tripFor(to.id); ok(f.days >= t0.days * 4 && f.fuel < t0.fuel, 'a pod is slow (about station pace) and light on fuel');
+  const m0 = A.S.res.metals; ok(A.launchPod(to.id) === '' && A.S.pods.length === 1 && A.S.res.metals < m0, 'send a relay pod: it costs a relay plus its hull');
+  ok(/already/.test(A.canLaunchPod(to.id)), 'one pod per system');
+  A.S.relays = Array.from({ length: A.D.fleet.relay.maxPerShip - 1 }, (_, i) => ({ sys: 'zz' + i, done: true })); ok(/At most/.test(A.canBuildRelay()), 'pods on the way count toward the relay limit'); A.S.relays = [];
+  // run it out: it arrives (maybe late) or is lost, deterministically
+  let guard = 0; while (A.S.pods.length && guard++ < 2000) A.advance(A.DAY);
+  const r = (A.S.relays || []).find(q => q.sys === to.id); ok(r || A.S.log.some(l => /lost contact/.test(l.text)), 'the pod arrives and sets up, or is lost to raiders');
+  if (r) { A.advance(A.DAY * (A.D.fleet.relay.buildDays + 1)); ok(A.relayPoints()[to.id] === 'us', 'a few days later it is a relay point'); }
+  // the same seed sends the same pod the same way
+  const B = freshSim(); B.setData(FD()); B.newGame(2601); B.createCaptain({ name: { first: 'P', last: 'Od' } }); Object.assign(B.S.res, { metals: 99999, parts: 99999, silicates: 99999, fuel: 99999 });
+  const eB = B.launchPod(to.id); ok(eB === '', 'the same pod in a copy of the game: ' + eB); guard = 0; while ((B.S.pods || []).length && guard++ < 2000) B.advance(B.DAY); ok(!!(B.S.relays || []).find(q => q.sys === to.id) === !!r, 'same seed, same pod story');
+  // trouble happens sometimes: force it
+  const C = freshSim(); C.setData(FD()); C.newGame(2602); C.createCaptain({ name: { first: 'P', last: 'Od' } }); Object.assign(C.S.res, { metals: 99999, parts: 99999, silicates: 99999, fuel: 99999 });
+  C.D.fleet.relay.pod.troublePerDay = 1; C.D.fleet.relay.pod.lostShare = 0; const to2 = C.S.map.systems.find(sy => sy.id !== C.S.map.here && !sy.br && C.canLaunchPod(sy.id) === ''); C.launchPod(to2.id); const e0 = C.S.pods[0].end; C.advance(C.DAY * 2);
+  ok(C.S.pods[0] && C.S.pods[0].end > e0 && C.S.log.some(l => /late/.test(l.text)), 'raiders or debris can delay a pod');
+  C.D.fleet.relay.pod.lostShare = 1; C.advance(C.DAY * 2); ok(!C.S.pods.length && C.S.log.some(l => /lost contact/.test(l.text)), 'or lose it');
+  // a member's relay from a pod is shared like any relay
+  const M = freshSim(); M.setData(FD()); M.newGame(2601); M.createCaptain({ name: { first: 'M', last: 'Ate' } }); M.S.cfg.switches.fleet = true;
+  Object.assign(M.fleetState(), { id: 'shipMATE1', joined: true, members: [{ id: 'shipPOD01', ship: 'Pod Ship', status: 'active', info: { relays: [M.gidOf(to.id)] } }] });
+  ok(M.relayPoints()[to.id] === 'Pod Ship', 'anyone in the fleet can use a relay a pod made');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

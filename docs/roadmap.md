@@ -88,8 +88,8 @@ Updated: Dec 12, 2026 (after v0.103.0).
 
 ## Next: branching out (agreed Dec 13)
 - [x] A. Stations alive while moving (v0.114): a moving station works exactly as when parked: always a relay point (hop to it wherever it is), traffic and NPC visits by its position on the map, fleet docking, visitors, trade, tenants, businesses, bar nights, and raids/calls for help. No villages or missions in deep space. Needs a "deep-space spot" that moves with the station.
-- [ ] B. Station watch: a checkbox lets a station run in the background in whichever fleet game is online (Keep running); its alerts go to every fleet member's inbox; answer from wherever you are (the game borrows the helm to apply it); urgent events pause only the host's game; standing orders handle what nobody answers in time.
-- [ ] C. Relay pod: a one-time deployment craft. Flies out at about station speed, can meet raiders and events on the way, and on arrival takes a few days to become a relay, then it is the relay (it doesn't come back).
+- [x] B. Station watch (v0.115): a checkbox lets a station run in the background in whichever fleet game is online (Keep running); its alerts go to every fleet member's inbox; answer from wherever you are (the game borrows the helm to apply it); urgent events pause only the host's game; standing orders handle what nobody answers in time.
+- [x] C. Relay pod (v0.116): a one-time deployment craft. Flies out at about station speed, can meet raiders and events on the way, and on arrival takes a few days to become a relay, then it is the relay (it doesn't come back).
 - [ ] D. Seed ship and a helm for every lived-in vessel: a small ship with a skeleton crew and/or sleepers that wake on arrival to found a colony. Any vessel people live on (the Gale, stations, seed ships) can be taken at the helm and switched between, unlike crewless craft. Lets a player branch out in several directions at once.
 - [ ] Polish: in the shape picker, names sit on the far right of each option; the selected hull tool isn't highlighted.
 - [ ] Later: deep-space finds when stopping between stars or while a station crosses (wrecks, drifting pods, salvage, rogue comets).

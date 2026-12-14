@@ -600,3 +600,15 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] From your ship at a relay point: Stations → 📡 Hop there and ride along. The ship docks with the station and rides along.
 - [ ] While riding, pick a relay point on the map: it's a hop of hours. Pick somewhere else: it says to Stop here first.
 - [ ] Your partner sees more ships around the system the station is passing.
+
+## v0.115 — station watch
+- [ ] Set a station to Keep running and leave the helm. When a hazard, Poignant ship or raid comes up there, the game running it pauses and the inbox shows it with answer buttons.
+- [ ] Your partner sees the same alert in their inbox and can answer it; the answer lands at the next check-in, and the station's Updates say who answered.
+- [ ] Leave one unanswered: after about 8 station hours, the steward or standing orders decide.
+- [ ] Settings → Switches → Station watch off: the steward decides at once, as before.
+
+## v0.116 — relay pods
+- [ ] Star map → a system with no relay point: 📡 Send a relay pod here shows the cost, fuel and days. Send it.
+- [ ] The system shows "Our relay pod is on the way"; where you are lists the pods out.
+- [ ] Speed time up: the pod arrives (or a log line says it was delayed or lost), then sets up as a relay in 3 days.
+- [ ] Your partner can hop to the new relay.
