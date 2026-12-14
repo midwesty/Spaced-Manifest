@@ -1,5 +1,16 @@
 # Build log
 
+## v0.127.0 — battles, Stage 2b: battle rooms, fields and the Keel Lance (Dec 14, 2026)
+- New rooms, each adding battle moves:
+  - Tractor beam (outside wall): Grapple pulls a ship one berth toward you, Shove pushes it away (if a ship is in the way, both take damage), Anchor holds it in place for 3 turns. Mk II adds Drag Field.
+  - Shield projector: Aegis restores shields on you or an ally, and they recharge twice as fast for 2 turns.
+  - ECM suite: Ghost Signal (their next attacks fire at false contacts) and Static Fog.
+  - Harpoon pod bay (outside wall): a crewed pod sabotages a ship (stalled, shields down on one side) and comes back. Someone may come home hurt, never killed.
+  - Keel Lance (a 1×4 spinal gun, outside wall): charge it, and on your next turn one huge shot goes through every enemy in line.
+  - Prow spike and Hammerhead prow (outside wall): rams at close range. The spike leaves a breach; the hammer stalls them.
+- Fields sit in one berth for 3 turns and hit anyone there, your own ships too. Each looks like what it does: Scorch burns, Drag ripples, Static Fog crackles. Berths with a field are marked ⚠ before you burn into them.
+- Mk unlocks: a Mk II missile rack adds Scorch Field; Mk III gun pods add Rapid Fire.
+- Built as rooms for now. The Keel Lance and prow fittings could become hull pieces later.
 ## v0.126.0 — battles, Stage 2a: getting ready, missiles and flak (Dec 14, 2026)
 - Seek a fight now opens a prep screen first (the same one multiplayer will use):
   - Intel: what's coming (better sensors tell more).

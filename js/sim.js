@@ -6226,6 +6226,7 @@ function battleSetup(o) {
   const hull = Math.round(R.hullBase + (v.armor || 0) * R.hullPerArmor), on = duty => working().filter(p => p.duty === duty && !p.isCaptain);
   const gunners = on('gun_crew').length, drones = on('drone_ops').length;
   const rooms = { gun_pod: okRooms('gun_pod').map((r, i) => ({ mk: r.mk || 1, out: TIER(r).out, crew: i < gunners })), missile_rack: okRooms('missile_rack').map((r, i) => ({ mk: r.mk || 1, out: TIER(r).out, crew: gunners > okRooms('gun_pod').length + i || gunners > 0 })), drone_bay: okRooms('drone_bay').map(r => ({ mk: r.mk || 1, out: TIER(r).out, crew: drones > 0 })), hangar: okRooms('hangar').map(r => ({ mk: r.mk || 1, out: TIER(r).out, crew: true })) };
+  for (const k of ['tractor_beam', 'shield_projector', 'ecm_suite', 'harpoon_bay', 'keel_lance', 'prow_spike', 'prow_hammer']) rooms[k] = okRooms(k).map(r => ({ mk: r.mk || 1, out: TIER(r).out, crew: k === 'keel_lance' ? gunners > 0 : true }));   // v0.127
   const craft = (S.fleet || []).filter(c => craftReady(c) === '').map(c => { const cs = craftStats(c); return { id: c.id, name: c.name, cls: c.cls, hull: Math.round(40 + (cs.armor || 0) * 5), guns: Math.round(4 + (cs.defense || 0) * 0.6) }; });
   const nm = ids => ids.map(p => fullName(p)).slice(0, 4), cap = S.people[S.captain];
   const crew = { gun_crew: nm(on('gun_crew')), drone_ops: nm(on('drone_ops')), dock_crew: nm(on('dock_crew')), bridge: nm(working().filter(p => ['command_watch', 'helm_watch', 'plot_course'].includes(p.duty))).concat(cap ? [fullName(cap)] : []).slice(0, 4) };
@@ -6246,6 +6247,7 @@ function battleFinish(res) {   // the fight is over: what we got, what it cost
   // crew experience: whoever was at the stations that did the work
   const xp = BR.rewards.xp * (won ? 1 : 0.5), give = (duty, sk) => { for (const p of working().filter(q => q.duty === duty)) { gainXp(p, sk, xp); out.xp.push(fullName(p) + ' (' + D.skill[sk].label + ')'); } };
   give('gun_crew', 'marksmanship'); give('drone_ops', 'electrical'); give('helm_watch', 'piloting');
+  for (let i = 0; i < (res.injured || 0); i++) { const ppl = working().filter(p => !p.isCaptain); if (!ppl.length) break; const p = ppl[Math.floor(rand() * ppl.length)]; p.health = Math.max(20, p.health - 15); plog(p, 'Hurt on a harpoon pod raid during a battle.'); out.hurt = (out.hurt || []).concat([fullName(p)]); }
   log((won ? '⚔ Victory: ' : res.result === 'lost' ? '⚔ We were beaten and pulled out: ' : res.result === 'withdrew' ? '⚔ We withdrew from the fight: ' : '⚔ They pulled back: ') + (Object.keys(out.got).length ? 'salvage ' + Object.entries(out.got).map(([k, v]) => v + ' ' + k).join(', ') : 'no salvage') + (pts ? '; the hull took a beating (rooms need repair)' : '') + '.', won ? 'good' : res.result === 'lost' ? 'bad' : 'info');
   return out;
 }

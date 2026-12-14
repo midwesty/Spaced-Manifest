@@ -2607,7 +2607,7 @@ function wireBattleCard(m) { const b = m.querySelector('#btgo'); if (b) b.onclic
 function openBattlePrep(o0) {
   if (window.SIM !== HOME) return toast('Battles launch from your own ship’s helm.'); const why = SIM.battleWhy(); if (why) { AUDIO.play('alert'); return toast(why); }
   const P = UI.bprep = UI.bprep && UI.bprep.o === o0 ? UI.bprep : { o: o0 || {}, loadout: null, wing: null, preset: 'balanced', setup: SIM.battleSetup(o0 || {}) };
-  const BD = D.battle, cap = BD.rules.loadoutCap; tip('panel:battleprep');
+  const BD = D.battle, cap = BD.rules.loadoutCap; tip('panel:battleprep'); if (['tractor_beam', 'shield_projector', 'ecm_suite', 'harpoon_bay', 'keel_lance', 'prow_spike', 'prow_hammer'].some(k => SIM.okRooms(k).length)) tip('panel:battlerooms');
   const draw = () => { const mag = SIM.mag(), mc = SIM.magCap(), crew = SIM.battleCrew(), su = P.setup, pre = BATTLE.start(su, D), en = pre.ships.filter(s => s.side === 'them'), g = pre.ships[0], tier = BATTLE.tierFor(pre, g, en[0] || g), craft = su.gale.craft;
     if (!P.loadout) { P.loadout = {}; for (const k in mag) P.loadout[k] = Math.min(mag[k], cap); }
     const fac = (BD.factions.find(f => f.id === pre.faction) || {}).label || 'Unknown', cls = {}; for (const s of en) cls[s.cls] = (cls[s.cls] || 0) + 1;

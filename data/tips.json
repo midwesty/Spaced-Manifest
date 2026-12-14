@@ -1,108 +1,1112 @@
 {
-  "_about": "v0.96: first-time tips and CAM's Handbook. Every tab, sub-tab, mode and panel has a tip here; the validator fails if a tip the game asks for is missing, so new features must add theirs. Rooms, duties, resources and missions get Handbook entries generated from their own data. All text is placeholder: Mat may rewrite (keep the ids).",
-  "cats": [["start", "Getting started"], ["ship", "Ship and building"], ["crew", "Crew"], ["manifest", "Manifest"], ["space", "Space"], ["colonies", "Colonies"], ["fleet", "Fleet and craft"], ["economy", "Economy"], ["leases", "Tenants and charters"], ["log", "Log"], ["rooms", "Rooms"], ["duties", "Duties"], ["resources", "Resources"], ["missions", "Missions"], ["settings", "Settings"]],
-  "tips": [
-    {"id": "tab:ship", "cat": "ship", "title": "Welcome to your ship", "text": "This is the Virgin Gale, deck by deck. Tap a room to see what it does and who works there. The tool buttons under the map switch between looking, building, laying corridor, windows, hull and repairs. Ship status (top) shows what you make and use each day.", "go": {"tab": "ship"}, "_placeholder": true},
-    {"id": "ship:status", "cat": "ship", "title": "Ship status", "text": "Each line is a resource per game day. Tap a line to see where it comes from and where it goes. A red line is falling: open it for what's wrong and how to fix it.", "go": {"tab": "ship"}, "_placeholder": true},
-    {"id": "ship:mode:build", "cat": "ship", "title": "Building rooms", "text": "Pick a room with Change room (or press B), then click the map to drop its ghost. Nudge, rotate and change its shape, then press Build here. Builders work through the build queue top to bottom; crew on Construction duty build faster.", "go": {"tab": "ship", "mode": "build"}, "_placeholder": true},
-    {"id": "ship:catalog", "cat": "ship", "title": "The room list", "text": "Search by name or purpose, filter by category, and star your favourites. Your last five rooms sit at the top. Locked rooms say which act unlocks them.", "go": {"tab": "ship", "mode": "build"}, "_placeholder": true},
-    {"id": "ship:mode:corridor", "cat": "ship", "title": "Corridors", "text": "Drag across the deck to lay corridor (1 metal a cell). Rooms need a corridor, or a walk-through room beside them, that leads back to the bridge. Red markers mean a room can't be reached.", "go": {"tab": "ship", "mode": "corridor"}, "_placeholder": true},
-    {"id": "ship:mode:window", "cat": "ship", "title": "Windows", "text": "A window goes in one wall of a room. Facing space it lifts morale and shows on the outside of the ship.", "go": {"tab": "ship", "mode": "window"}, "_placeholder": true},
-    {"id": "ship:mode:hull", "cat": "ship", "title": "Growing the hull", "text": "Hull pieces attach to the existing hull and give you more room to build. More hull means more mass, so every jump burns more fuel.", "go": {"tab": "ship", "mode": "hull"}, "_placeholder": true},
-    {"id": "ship:mode:repair", "cat": "ship", "title": "Sealed sections", "text": "Dark, striped areas were sealed during the voyage. Repair one to build there, or strip it for metal now (that hull is gone until you add new hull).", "go": {"tab": "ship", "mode": "repair"}, "_placeholder": true},
-    {"id": "ship:ext", "cat": "ship", "title": "The exterior", "text": "Mount engines, guns, armour and other parts on the outside of the hull. Parts feed the ship's stats: speed, defense, heat and more.", "go": {"tab": "ship", "view": "ext"}, "_placeholder": true},
-    {"id": "ship:fleet", "cat": "fleet", "title": "Fleet and shipyard", "text": "Build small craft from templates or design your own: shuttles for missions, freighters and gunships for supply runs. Craft need a hangar or docking bay to live in.", "go": {"tab": "ship", "view": "fleet"}, "_placeholder": true},
-    {"id": "panel:room", "cat": "ship", "title": "A room's panel", "text": "See what the room makes, who works there and how well, its condition and upgrades. Assign crew from here, move the room, or take it down.", "go": {"tab": "ship"}, "_placeholder": true},
-    {"id": "tab:crew", "cat": "crew", "title": "Your crew", "text": "Everyone who's awake. Each person has a duty, a shift, needs and moods. Use the quick filters and search to find who you need.", "go": {"tab": "crew"}, "_placeholder": true},
-    {"id": "crew:people", "cat": "crew", "title": "People", "text": "Assign / details opens someone's file: their duty, shift, skills, family and what they're doing right now. Coloured outlines flag people who need attention; 'What the outlines mean' explains them.", "go": {"tab": "crew", "sub": "people"}, "_placeholder": true},
-    {"id": "crew:staffing", "cat": "crew", "title": "Staffing", "text": "Every room's jobs at a glance. Fill empty posts, and put people in jobs that match their skills: working outside your specialty is slower.", "go": {"tab": "crew", "sub": "staffing"}, "_placeholder": true},
-    {"id": "crew:authority", "cat": "crew", "title": "Authority", "text": "Your reputation as captain, cases to judge, the brig and prisoners, and the records of everyone who's passed.", "go": {"tab": "crew", "sub": "authority"}, "_placeholder": true},
-    {"id": "crew:council", "cat": "crew", "title": "The council", "text": "Councillors vote on laws like wages and business tax. You can issue edicts with influence. Ignore the council too long and it may give you an ultimatum.", "go": {"tab": "crew", "sub": "council"}, "_placeholder": true},
-    {"id": "crew:economy", "cat": "economy", "title": "Credits and businesses", "text": "Everyone is paid each day. Crew spend at businesses; you can back someone's business for a share, open one for the ship, or run your own. If the treasury runs dry, printing credits pushes prices up.", "go": {"tab": "crew", "sub": "economy"}, "_placeholder": true},
-    {"id": "crew:animals", "cat": "crew", "title": "Animals", "text": "Your herds, pets and the embryo bank. Animals need room, food and keepers; some give food or work, some lift morale.", "go": {"tab": "crew", "sub": "animals"}, "_placeholder": true},
-    {"id": "panel:person", "cat": "crew", "title": "A person's file", "text": "Set their duty and shift, see their skills, needs, family and history. Follow them on the deck or ride along in first person.", "go": {"tab": "crew"}, "_placeholder": true},
-    {"id": "tab:manifest", "cat": "manifest", "title": "The manifest", "text": "Everyone still asleep in cryo. Waking someone costs food and medicine and takes days. Pods slowly fail, so check the failing ones. CAM suggests who to wake next; files clear up as CAM trusts you more.", "go": {"tab": "manifest"}, "_placeholder": true},
-    {"id": "tab:missions", "cat": "space", "title": "Space", "text": "The star map, missions, peoples you've met, colonies and the fleet comms. 'Needs you' lists anything waiting for a decision.", "go": {"tab": "missions"}, "_placeholder": true},
-    {"id": "space:map", "cat": "space", "title": "The star map", "text": "Tap a system to see its worlds. Fly between worlds in a system in hours, or cross to another system in days (relays make it hours). The dashed ring is your sensor range.", "go": {"tab": "missions", "sub": "map"}, "_placeholder": true},
-    {"id": "space:missions", "cat": "missions", "title": "Operations", "text": "Plan missions: pick a type, a team, roles, a craft (and escorts), then launch. Odds depend on skills, gear and the craft. Requests and raider trails show up here too.", "go": {"tab": "missions", "sub": "missions"}, "_placeholder": true},
-    {"id": "space:codex", "cat": "space", "title": "The codex", "text": "Every species you've found, what you know about them, and what your labs have learned.", "go": {"tab": "missions", "sub": "codex"}, "_placeholder": true},
-    {"id": "space:peoples", "cat": "space", "title": "Peoples", "text": "Native peoples you've met. Contact takes care; trade, recruit and deal with them once you can talk.", "go": {"tab": "missions", "sub": "peoples"}, "_placeholder": true},
-    {"id": "space:colonies", "cat": "colonies", "title": "Colonies", "text": "Found colonies on surveyed worlds with crew or woken sleepers. They need beds, food, water and power, and run every day wherever the ship is.", "go": {"tab": "missions", "sub": "colonies"}, "_placeholder": true},
-    {"id": "space:colony", "cat": "colonies", "title": "A colony", "text": "Place buildings, set jobs and laws, base craft for freight, and run its market and taxes. Keep loyalty up or it may go its own way.", "go": {"tab": "missions", "sub": "colonies"}, "_placeholder": true},
-    {"id": "space:comms", "cat": "space", "title": "Comms and the fleet", "text": "Link up with friends' ships: send gifts, crew and trades, visit each other, share stations and relays.", "go": {"tab": "missions", "sub": "comms"}, "_placeholder": true},
-    {"id": "panel:supplyrun", "cat": "fleet", "title": "Supply runs", "text": "A craft with a jump drive flies cargo, crew and sleepers to a colony in another system, and brings back the surplus (or what you pick). Check the raider risk and add escorts for valuable loads.", "go": {"tab": "ship", "view": "fleet"}, "_placeholder": true},
-    {"id": "panel:freight", "cat": "colonies", "title": "Colony freight", "text": "A craft based at the colony carries its goods to the ship, another colony or a station, now or on a schedule. The colony keeps a month's supply back.", "go": {"tab": "missions", "sub": "colonies"}, "_placeholder": true},
-    {"id": "tab:log", "cat": "log", "title": "The log", "text": "The Captain's Log records everything that happens. Production shows what each room makes, Crew stories the small moments of ship life, and the Daily Gale is the ship's newspaper.", "go": {"tab": "log"}, "_placeholder": true},
-    {"id": "log:prod", "cat": "log", "title": "Production", "text": "What each kind of work makes and uses. Tap a row to see the rooms and people behind it.", "go": {"tab": "log", "sub": "prod"}, "_placeholder": true},
-    {"id": "log:chal", "cat": "log", "title": "Challenges", "text": "Daily, weekly and season goals with small rewards, plus achievements.", "go": {"tab": "log", "sub": "chal"}, "_placeholder": true},
-    {"id": "log:stories", "cat": "log", "title": "Crew stories", "text": "Friendships, quarrels and kindnesses between crew. Tap a name to open their file.", "go": {"tab": "log", "sub": "stories"}, "_placeholder": true},
-    {"id": "log:paper", "cat": "log", "title": "The Daily Gale", "text": "A new issue every morning: what happened aboard, written by the crew.", "go": {"tab": "log", "sub": "paper"}, "_placeholder": true},
-    {"id": "log:handbook", "cat": "start", "title": "CAM's Handbook", "text": "Every tip, room, duty, resource and mission in one place, whether you've found it yet or not. Search it whenever you're stuck. The ? button at the top opens it from anywhere.", "go": {"tab": "log", "sub": "handbook"}, "_placeholder": true},
-    {"id": "tab:menu", "cat": "settings", "title": "Menu", "text": "Save, export and import, settings (tips, CAM's walkthrough, the new layout, accessibility) and install the game like an app.", "go": {"tab": "menu"}, "_placeholder": true},
-    {"id": "crew:leases", "cat": "leases", "title": "Tenants and charters", "text": "Rent space to other companies. Shops move into a Leased storefront, shuttle lines need a Visitor terminal, hired teams need Contractor quarters, and mining companies take claims at colonies. Better companies sign with you as your standing grows. Pick a deal: Landlord (rent), Partner (less rent, a share and a say) or, for teams, Charter (they work for you).", "go": {"tab": "crew", "sub": "economy"}, "_placeholder": true},
-    {"id": "panel:team", "cat": "leases", "title": "Hired teams on missions", "text": "A team you've chartered can join a mission: it adds its skills to the odds and helps against raiders. Teams improve with every job, can be hurt, and may quit if unpaid or refuse jobs that look hopeless.", "go": {"tab": "missions"}, "_placeholder": true},
-    {"id": "panel:visitor", "cat": "crew", "title": "Visitors", "text": "People from docked ships, stations and colonies you orbit come aboard between 08:00 and 22:00. They eat, chat, make friends and even fall in love with your crew. Friendships carry on through fleet check-ins. Set how many can visit at once in Settings.", "go": {"tab": "crew"}, "_placeholder": true},
-    {"id": "panel:buildnow", "cat": "ship", "title": "Build it now", "text": "When something needs a room you don't have, the Build button takes you straight to build mode with that room picked.", "go": {"tab": "ship", "mode": "build"}, "_placeholder": true},
-    {"id": "panel:inbox", "cat": "start", "title": "Your inbox", "text": "Everything that's waiting on you, from the ship, your colonies and the stations you run, in one list. Go takes you to where it's handled; handle it there or anywhere and it clears from both. The number on the ✉ button counts only things waiting on you.", "go": {"tab": "ship"}, "_placeholder": true},
-    {"id": "panel:updates", "cat": "start", "title": "Updates", "text": "Things worth knowing that don't need an answer: someone quit, a cave-in, a council vote, a flight that left without its escort. Dismiss them when you've read them.", "go": {"tab": "ship"}, "_placeholder": true},
-    {"id": "panel:relationship", "cat": "leases", "title": "Relationship", "text": "How much a company likes you: ★ Loyal, ● Friendly, ○ Neutral, ▲ Wary, ✖ Hostile. Paying on time, good jobs, fair rent, allowing requests and long leases raise it. Late pay, vetoes, rent rises, bad jobs, poaching their people and breaking leases lower it. It decides whether they accept new terms, take risky jobs, or deal with you at all.", "go": {"tab": "crew", "sub": "economy"}, "_placeholder": true},
-    {"id": "panel:requests", "cat": "leases", "title": "Requests", "text": "Partners ask before doing something risky: Allow it for the reward (the trouble might follow), or Veto it (they like you a little less). Teams ask for raises as they improve, and unhappy workers close to your crew may ask to join you. Requests wait until you answer.", "go": {"tab": "crew", "sub": "economy"}, "_placeholder": true},
-    {"id": "panel:reneg", "cat": "leases", "title": "Changing pay or rent", "text": "Offer a team more or less pay, or a tenant more or less rent. The odds they'll agree show before you offer; they depend on your relationship. A no costs a little goodwill.", "go": {"tab": "crew", "sub": "economy"}, "_placeholder": true},
-    {"id": "panel:swap", "cat": "leases", "title": "Swapping", "text": "Let one company go and sign another from the board into the same place in one step. Companies on good terms go quietly.", "go": {"tab": "crew", "sub": "economy"}, "_placeholder": true},
-    {"id": "panel:guard", "cat": "leases", "title": "Teams guarding flights", "text": "A hired team rides along on a supply run or freight flight and makes raiders think twice. They're busy until it's back, and cost a guard fee each trip (half a mission's). Base a team at a colony with a Contractor post to guard that colony's freight.", "go": {"tab": "missions", "sub": "missions"}, "_placeholder": true},
-    {"id": "panel:routehold", "cat": "fleet", "title": "A scheduled flight is waiting", "text": "Scheduled flights leave on their due day when the craft, escorts and team are all free. If something's missing they wait, and after two days they ask you: send it without, or keep waiting. They never give up on their own.", "go": {"tab": "missions", "sub": "missions"}, "_placeholder": true},
-    {"id": "panel:stationrun", "cat": "fleet", "title": "When nobody is at the helm", "text": "A station waits exactly where it was left whenever nobody is at its helm, and picks up from there for the next captain. Tick Keep it running to let it carry on in the background instead, with away-time safety: shortages hurt but never kill.", "go": {"tab": "menu"}, "_placeholder": true},
-    {"id": "panel:balance", "cat": "start", "title": "Resource sliders (testing)", "text": "While we balance the game, these sliders change how much of each resource the ship makes, and how much everyone eats, drinks and breathes. 100% is normal. Ship status marks anything a slider changes, and Back to defaults puts everything back.", "go": {"tab": "menu"}, "_placeholder": true},
-    {"id": "panel:hours", "cat": "ship", "title": "Opening hours", "text": "Bars, the theater, shops, the mess hall and tenants' storefronts keep hours: nobody drinks at the lounge at nine in the morning. Owners run their business in their free time and hire help when they can't cover it; with nobody at the counter it sells less. Everyone gets a day off a week, staggered so every job stays covered.", "go": {"tab": "ship", "mode": "rooms"}, "_placeholder": true},
-    {"id": "panel:barnight", "cat": "fleet", "title": "Bar nights and parties", "text": "Every station holds a weekly bar night (set the day and hours at its helm, in Settings). Crews docked there come over in numbers, the bar fills up, and friendships and romances move faster. Any captain at the helm or docked there can throw a party: the station supplies the food, the host pays the credits, and every docked crew is invited.", "go": {"tab": "missions", "sub": "comms"}, "_placeholder": true},
-    {"id": "panel:incidents", "cat": "crew", "title": "Trouble with visitors", "text": "Now and then a quarrel between your crew and a visitor boils over: mostly shoving and bruises, sometimes theft or damage. You decide: ban the visitor, ask their captain to deal with them, discipline your own, or let it go. Bad blood means fewer visitors from that ship.", "go": {"tab": "crew", "sub": "authority"}, "_placeholder": true},
-    {"id": "panel:farfamily", "cat": "crew", "title": "Families across ships", "text": "Couples on two ships can marry (the wedding happens the next time they're together) and have children, born on the mother's ship. They live apart unless a captain approves a transfer. Friends on other ships also rub off on each other: people pick up each other's interests.", "go": {"tab": "crew"}, "_placeholder": true},
-    {"id": "panel:whatsnew", "cat": "start", "title": "What's new", "text": "Every update to the game, newest first, with its date and a plain list of what changed. Search it for anything you're curious about. After each update it opens once by itself (you can turn that off in Menu). Copy details for a bug report puts everything needed to track down a problem on your clipboard.", "go": {"tab": "menu"}, "_placeholder": true},
-    {"id": "panel:nearby", "cat": "fleet", "title": "Nearby ships", "text": "Everyone in your system: your own craft, fleet ships, stations, and the traffic coming and going: traders, Poignance descendants, station shuttles, your tenants' shuttles and the odd raider. Hail any of them from the list (number keys 1–9 work too).", "go": {"tab": "missions", "sub": "comms"}, "_placeholder": true},
-    {"id": "panel:hail", "cat": "fleet", "title": "Hailing", "text": "A hail tells you who a ship is, where it's going and what it carries. Peoples you've made contact with will trade (one deal per ship) and swap news, which puts the places they've been on your star map. Raiders don't answer.", "go": {"tab": "missions", "sub": "comms"}, "_placeholder": true},
-    {"id": "panel:traffic", "cat": "fleet", "title": "Traffic on the map", "text": "Other ships fly real routes between the systems, on both the flat and the 3D map. Every captain in the fleet sees the same ships on the same game day. Each kind has its own shape and colour, and the list says where each is headed; pick what to show. Tap a ship for its card.", "go": {"tab": "missions", "sub": "map"}, "_placeholder": true},
-    {"id": "panel:villages", "cat": "fleet", "title": "Villages, outposts and trading posts", "text": "The peoples live all over the galaxy. Stay in a system for a few days (better sensors find them faster), scan its worlds, or let your craft pass through, and their villages, outposts and trading posts appear on the map with a ⌂. Fleet ships share what they find at check-in.", "go": {"tab": "missions", "sub": "map"}, "_placeholder": true},
-    {"id": "panel:village", "cat": "fleet", "title": "Visiting a village", "text": "While you're in their system you can trade with any place you've found: they sell what they make cheaply and pay well for what they need, and their stock refills every few days. Orbit their world and some of the villagers come up to visit the ship.", "go": {"tab": "missions", "sub": "map"}, "_placeholder": true},
-    {"id": "panel:neighbours", "cat": "colonies", "title": "Neighbours", "text": "A colony on the same world as a village gets neighbours. They visit and trade with each other on their own (the colony picks up some of what the village makes), and get closer over time.", "go": {"tab": "missions", "sub": "colonies"}, "_placeholder": true},
-    {"id": "panel:distress", "cat": "fleet", "title": "Calls for help", "text": "Raiders hit ships in your system or a jump away, and take some hours to finish a ship. Plan a response (craft, who flies and fights, a guard team, or the Gale when it's here) or Send what's ready: they fly there in game time, and the fight is settled when they arrive, from what actually went. Too late, and you'll find a wreck: survivors hold out 5–30 days, and a rescue brings them home to choose: join us or go home.", "go": {"tab": "missions", "sub": "comms"}, "_placeholder": true},
-    {"id": "panel:invite", "cat": "fleet", "title": "Guests from other ships", "text": "Every ship's crew are real people. Invite a crew aboard from a hail, or dock at a station where their ship is docked, and they visit by day: they use our rooms, make friends and fall out like anyone else. They leave with their ship.", "go": {"tab": "missions", "sub": "comms"}, "_placeholder": true},
-    {"id": "panel:regulars", "cat": "fleet", "title": "Regulars and old friends", "text": "Ships fly set runs between villages, trading posts and people worlds, so the same ships and the same crews come back. When one carries someone your crew knows, you'll see a ★ and a note (close friends and sweethearts reach the inbox). Friendships, rivalries and romances pick up where they left off. Docks, businesses, tenants, bar nights, colonies and stations draw extra ships.", "go": {"tab": "missions", "sub": "comms"}, "_placeholder": true},
-    {"id": "panel:crewchange", "cat": "fleet", "title": "Crews change over the years", "text": "People don't fly the same ship forever. Most stay 2–10 years, a few 15–20; then they retire, settle at a village on their run (where you can still meet them), sign on elsewhere, or pass away. Your crew hear when someone they know moves on. Raids nobody stops end differently: usually another ship helps, sometimes raiders take the ship and fly it under their colours, sometimes it's wrecked or lost. Marriages and people joining a crew are shared across the fleet.", "go": {"tab": "missions", "sub": "comms"}, "_placeholder": true},
-    {"id": "panel:shipcard", "cat": "fleet", "title": "Ship cards", "text": "Tap any ship that isn't ours (docked at a station, at our berths, or in the exterior view) to see who they are first: their people, home port, crew and anyone your crew knows aboard. From the card you can hail, trade or invite them, or, for a fleet ship, choose to view their ship.", "go": {"tab": "ship"}, "_placeholder": true},
-    {"id": "panel:stoptravel", "cat": "space", "title": "Stopping in deep space", "text": "You can stop any time you're under way, between stars or between worlds. The fuel for the part you didn't fly stays in the tanks. Resume when you're ready, or pick any star on the map and set a new course from right where you are (relays only work from a relay point).", "go": {"tab": "missions", "sub": "map"}, "_placeholder": true},
-    {"id": "panel:sortie", "cat": "fleet", "title": "Planning a rescue", "text": "Pick the craft (they need a jump drive for another system), who goes (gunnery and flying skills count), and a guard team if you have one; in our own system you can take the Gale. The plan shows how long it takes, whether you'll be in time, and your chance to stop the raiders. Lose, and craft come back damaged and crew may be hurt.", "go": {"tab": "missions", "sub": "comms"}, "_placeholder": true},
-    {"id": "panel:homeathelm", "cat": "fleet", "title": "Your ship, from the station helm", "text": "While you hold a station's helm, your own ship keeps running. The helm bar shows what it needs from you; anything urgent (a hazard, an encounter, a call for help) pauses the game and offers Go to my ship.", "go": {"tab": "ship"}, "_placeholder": true},
-    {"id": "panel:battleprep", "cat": "space", "title": "Battle stations: getting ready", "text": "Before every fight: Intel shows what’s coming (better sensors show more). Crew check shows which battle stations are manned, with Man it now to put a free crew member on one. Fabricate builds battle stock (Swarm Seekers, Twin Hammers, Chaff Bloom, revive drones) from your stores into the magazine; build a magazine room to hold more. Loadout picks how much to take (up to 12 of each), your starting power, and a wingmate if you have a hangar. Whatever you don’t use stays in the magazine.", "go": {"tab": "missions", "sub": "missions"}, "_placeholder": true},
-    {"id": "panel:battles", "cat": "space", "title": "Battle stations", "text": "Space → Missions → Seek a fight. You command the ship turn by turn inside a 3D sphere of berths. Orders (attacks, repairs, moving, scans) wait for your place in the turn list at the top; pick one ahead and it runs when your turn comes. Helm moves (vent heat, turn your bow, angle shields, reroute power, a picket drone) use the Helm bar and work any time you have a charge. The bow is your toughest side, the stern the weakest; shields are full toward one ship and half elsewhere. What you’ve built decides your moves: gun pods, a drone bay, a hangar for a wingmate. Tap any ship for its card; better sensors show more, including what an enemy means to do next. Your ship is never destroyed: beaten, CAM pulls you out. The rest of the ship waits while you fight, and an hour passes aboard.", "go": {"tab": "missions", "sub": "missions"}, "_placeholder": true},
-    {"id": "panel:meetups", "cat": "space", "title": "Meeting flights on the way", "text": "Our supply runs, freight flights and seed ships show on the star map under Our flights out. 🛡 Send an escort: an armed craft catches the flight up and flies alongside for the rest of the run, or meets it at its stop if it can’t catch it. 🤝 Meet this flight: a craft flies out, swaps the cargo and people you pick, and comes home while the flight carries on. Seed ships can be met too, to top them up or bring someone home. A supply run or freight flight on its way out can also turn aside to answer a distress call, arriving later.", "go": {"tab": "missions", "sub": "map"}, "_placeholder": true},
-    {"id": "panel:routes", "cat": "economy", "title": "Shuttle routes", "text": "A shuttle line runs one trip a day from wherever we are to one of our colonies or fleet stations in this galaxy, in turn (none while we travel). Book seats for awake crew, out to a colony or back to the ship, or out to a fleet station to live there, and up to 60 units of freight to colonies; it all rides the next run that actually flies there. Fares only come in for runs flown. Raiders can hit the shuttle: answer its distress call like any other. A line raided three times in 60 days pulls out.", "go": {"tab": "crew"}, "_placeholder": true},
-    {"id": "panel:leaving", "cat": "crew", "title": "Crew asking to leave", "text": "Now and then (rarely) someone asks to leave: to retire, to be with family at one of our colonies, because they’ve been unhappy a long time, or because they’re homesick. Let them go and they leave at the next flight or stop. Ask them to stay and they’re unhappy for a while, but won’t ask again for about a year. People on a seed ship’s voyage never ask. Standing order in Settings → Switches: let retirees go without asking.", "go": {"tab": "crew"}, "_placeholder": true},
-    {"id": "panel:finds", "cat": "space", "title": "Deep-space finds", "text": "Stop between stars, or cross deep space in a station or seed ship, and the sensors sometimes pick up something drifting: debris and comets to salvage, derelict ships, escape pods with people aboard, odd signals. Send a ready craft, bring the ship alongside while stopped, or ignore it. Finds drift out of range after a few days. Derelicts are now and then rigged. Switch: Deep-space finds.", "go": {"tab": "missions", "sub": "map"}, "_placeholder": true},
-    {"id": "panel:seedships", "cat": "colonies", "title": "Seed ships", "text": "Build a seed ship in the docking bay, then load it: a few awake crew to fly it, up to 16 sleepers, and supplies from your stores. It needs at least 12 people aboard. It flies at about the Gale’s pace as its own little ship: take its helm from 🚢 Vessels. It can’t grow, so build carefully inside the space it has. It can pick up people on the way. When it founds a colony, the colony is yours. If the colony dies, everyone back home feels it. Break it up at one of your colonies to get its people, stores and part of its cost back.", "go": {"tab": "missions", "sub": "colonies"}, "_placeholder": true},
-    {"id": "panel:vessels", "cat": "fleet", "title": "Vessels", "text": "The 🚢 button at the top lists every lived-in vessel you can command: your own ship, fleet stations and your seed ships. Take one’s helm and the others carry on: your ship keeps running, and a station set to Keep running runs too, sending its alerts to your inbox. Crewless craft never appear here.", "go": {"tab": "missions", "sub": "comms"}, "_placeholder": true},
-    {"id": "panel:colonyrelay", "cat": "fleet", "title": "Relays at settlements", "text": "Any of our settlements can build a relay once at least 10 people live there and it has stood 20 days. It pays from its own stores and takes about 10 days. It counts toward our 12 relays, and every captain in the fleet can hop to it.", "go": {"tab": "missions", "sub": "colonies"}, "_placeholder": true},
-    {"id": "panel:relaypod", "cat": "fleet", "title": "Relay pods", "text": "Pick a system on the star map with no relay point and press Send a relay pod here. The pod is a one-time craft with no crew: it flies there at about a station’s pace, then takes a few days to set itself up as a relay. On the way it can be delayed, or lost to raiders. It’s yours while it flies; once it’s a relay, every captain in the fleet can hop to it. Pods on the way count toward the 12-relay limit.", "go": {"tab": "missions", "sub": "map"}, "_placeholder": true},
-    {"id": "panel:stationwatch", "cat": "fleet", "title": "Station watch", "text": "When a station is set to Keep running, whichever fleet game runs it holds its decisions open for about 8 hours of its time: hazards, Poignant ships, raids nearby, mission choices. They show in every captain’s inbox under Needs you, with the answers right there; the first answer wins. Something urgent pauses only the game running the station, to give everyone time. Nobody answers in time? Standing orders and the steward decide, as before. Turn it off in Settings → Switches (Station watch).", "go": {"tab": "menu"}, "_placeholder": true},
-    {"id": "panel:movingrelay", "cat": "fleet", "title": "Riding with a moving station", "text": "A station on the move is a relay point wherever it is. From any relay point you can hop to it in hours, dock, and ride along to where it’s headed. While riding, you can hop off to any relay point; for anywhere else, Stop here first. A moving station still trades, hosts visitors and meets traffic and raiders near the systems it passes; in deep space between them it’s quiet.", "go": {"tab": "map"}, "_placeholder": true},
-    {"id": "panel:hullblocks", "cat": "ship", "title": "Shaping the hull", "text": "Add whole pieces (pick one from the list; each shows its shape), or switch to Add block by block or Remove block by block and tap or drag along the hull. Blocks cost 2.5 metals each and give it all back when removed. Only bare blocks come off: no room, corridor, window or hull part on them, and a deck can't be split in two. Works on stations too.", "go": {"tab": "ship"}, "_placeholder": true}
+ "_about": "v0.96: first-time tips and CAM's Handbook. Every tab, sub-tab, mode and panel has a tip here; the validator fails if a tip the game asks for is missing, so new features must add theirs. Rooms, duties, resources and missions get Handbook entries generated from their own data. All text is placeholder: Mat may rewrite (keep the ids).",
+ "cats": [
+  [
+   "start",
+   "Getting started"
   ],
-  "fixes": {
-    "_about": "Fix-it help for falling resources: which rooms make it, and general advice. Shown when a ship status line is red.",
-    "food": {"rooms": ["hydroponics", "aquaculture", "arboretum", "husbandry", "galley"], "tips": ["Staff your hydroponics and aquaculture: crop crew grow much more than an empty room.", "Build another hydroponics bay (20 metals, 10 parts).", "Food missions (sample collection, hunting) and traders can top you up.", "Fewer people awake means less food eaten: don't wake more than you can feed."]},
-    "water": {"rooms": ["water_reclaimer", "water_reservoir"], "tips": ["Staff the water reclaimer: each crew on it recycles more.", "Build a second reclaimer, or a reservoir to store more.", "Ice harvesting missions bring back ice that becomes water."]},
-    "air": {"rooms": ["air_scrubber", "hydroponics", "arboretum"], "tips": ["Staff the air scrubber: each crew on it adds air.", "Build another scrubber, or hydroponics (plants make air too).", "Fix power first if everything is running slow."]},
-    "power": {"rooms": ["reactor", "power_storage"], "tips": ["Upgrade or staff the reactor.", "Power storage evens out shortfalls.", "Turn down what you don't need: every room uses power, and short power makes everything run at 60%."]},
-    "fuel": {"rooms": ["mining_bay"], "tips": ["Gas skimming and mining missions bring fuel back.", "Relays cut fuel for trips between relay points to a quarter.", "A heavier ship burns more fuel per jump: big hulls cost fuel."]},
-    "research": {"rooms": ["lab", "xeno_lab"], "tips": ["Staff the research lab and xenobiology lab.", "Anomaly studies, signals and lab requests pay research."]},
-    "parts": {"rooms": ["workshop", "fabricator"], "tips": ["Staff the workshop or fabricator: they turn metals into parts.", "Salvage missions bring parts back."]},
-    "metals": {"rooms": ["mining_bay"], "tips": ["Mining runs and salvage bring metals.", "Stripping a sealed section gives metal now."]}
-  },
-  "walk": [
-    {"id": "wake", "title": "Wake someone", "text": "You can't run a ship alone. Open the Manifest and wake the person CAM suggests.", "go": {"tab": "manifest"}},
-    {"id": "duty", "title": "Give them a job", "text": "Open Crew → People, tap Assign / details on your new crew member, and give them a duty.", "go": {"tab": "crew", "sub": "people"}},
-    {"id": "build", "title": "Build quarters", "text": "On the Ship tab, choose Build, pick Quarters from the room list, click the map to place it, and press Build here.", "go": {"tab": "ship", "mode": "build"}},
-    {"id": "status", "title": "Check ship status", "text": "Open a line in Ship status to see where your food, water and air come from. Red lines open to show how to fix them.", "go": {"tab": "ship"}},
-    {"id": "scan", "title": "Scan a world", "text": "Space → Operations: plan an Orbital scan of a world in this system and launch it.", "go": {"tab": "missions", "sub": "missions"}},
-    {"id": "handbook", "title": "Open the Handbook", "text": "Tap the ? at the top. Everything is in CAM's Handbook, searchable, whenever you're stuck.", "go": {"tab": "log", "sub": "handbook"}}
+  [
+   "ship",
+   "Ship and building"
+  ],
+  [
+   "crew",
+   "Crew"
+  ],
+  [
+   "manifest",
+   "Manifest"
+  ],
+  [
+   "space",
+   "Space"
+  ],
+  [
+   "colonies",
+   "Colonies"
+  ],
+  [
+   "fleet",
+   "Fleet and craft"
+  ],
+  [
+   "economy",
+   "Economy"
+  ],
+  [
+   "leases",
+   "Tenants and charters"
+  ],
+  [
+   "log",
+   "Log"
+  ],
+  [
+   "rooms",
+   "Rooms"
+  ],
+  [
+   "duties",
+   "Duties"
+  ],
+  [
+   "resources",
+   "Resources"
+  ],
+  [
+   "missions",
+   "Missions"
+  ],
+  [
+   "settings",
+   "Settings"
   ]
+ ],
+ "tips": [
+  {
+   "id": "tab:ship",
+   "cat": "ship",
+   "title": "Welcome to your ship",
+   "text": "This is the Virgin Gale, deck by deck. Tap a room to see what it does and who works there. The tool buttons under the map switch between looking, building, laying corridor, windows, hull and repairs. Ship status (top) shows what you make and use each day.",
+   "go": {
+    "tab": "ship"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "ship:status",
+   "cat": "ship",
+   "title": "Ship status",
+   "text": "Each line is a resource per game day. Tap a line to see where it comes from and where it goes. A red line is falling: open it for what's wrong and how to fix it.",
+   "go": {
+    "tab": "ship"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "ship:mode:build",
+   "cat": "ship",
+   "title": "Building rooms",
+   "text": "Pick a room with Change room (or press B), then click the map to drop its ghost. Nudge, rotate and change its shape, then press Build here. Builders work through the build queue top to bottom; crew on Construction duty build faster.",
+   "go": {
+    "tab": "ship",
+    "mode": "build"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "ship:catalog",
+   "cat": "ship",
+   "title": "The room list",
+   "text": "Search by name or purpose, filter by category, and star your favourites. Your last five rooms sit at the top. Locked rooms say which act unlocks them.",
+   "go": {
+    "tab": "ship",
+    "mode": "build"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "ship:mode:corridor",
+   "cat": "ship",
+   "title": "Corridors",
+   "text": "Drag across the deck to lay corridor (1 metal a cell). Rooms need a corridor, or a walk-through room beside them, that leads back to the bridge. Red markers mean a room can't be reached.",
+   "go": {
+    "tab": "ship",
+    "mode": "corridor"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "ship:mode:window",
+   "cat": "ship",
+   "title": "Windows",
+   "text": "A window goes in one wall of a room. Facing space it lifts morale and shows on the outside of the ship.",
+   "go": {
+    "tab": "ship",
+    "mode": "window"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "ship:mode:hull",
+   "cat": "ship",
+   "title": "Growing the hull",
+   "text": "Hull pieces attach to the existing hull and give you more room to build. More hull means more mass, so every jump burns more fuel.",
+   "go": {
+    "tab": "ship",
+    "mode": "hull"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "ship:mode:repair",
+   "cat": "ship",
+   "title": "Sealed sections",
+   "text": "Dark, striped areas were sealed during the voyage. Repair one to build there, or strip it for metal now (that hull is gone until you add new hull).",
+   "go": {
+    "tab": "ship",
+    "mode": "repair"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "ship:ext",
+   "cat": "ship",
+   "title": "The exterior",
+   "text": "Mount engines, guns, armour and other parts on the outside of the hull. Parts feed the ship's stats: speed, defense, heat and more.",
+   "go": {
+    "tab": "ship",
+    "view": "ext"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "ship:fleet",
+   "cat": "fleet",
+   "title": "Fleet and shipyard",
+   "text": "Build small craft from templates or design your own: shuttles for missions, freighters and gunships for supply runs. Craft need a hangar or docking bay to live in.",
+   "go": {
+    "tab": "ship",
+    "view": "fleet"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:room",
+   "cat": "ship",
+   "title": "A room's panel",
+   "text": "See what the room makes, who works there and how well, its condition and upgrades. Assign crew from here, move the room, or take it down.",
+   "go": {
+    "tab": "ship"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "tab:crew",
+   "cat": "crew",
+   "title": "Your crew",
+   "text": "Everyone who's awake. Each person has a duty, a shift, needs and moods. Use the quick filters and search to find who you need.",
+   "go": {
+    "tab": "crew"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "crew:people",
+   "cat": "crew",
+   "title": "People",
+   "text": "Assign / details opens someone's file: their duty, shift, skills, family and what they're doing right now. Coloured outlines flag people who need attention; 'What the outlines mean' explains them.",
+   "go": {
+    "tab": "crew",
+    "sub": "people"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "crew:staffing",
+   "cat": "crew",
+   "title": "Staffing",
+   "text": "Every room's jobs at a glance. Fill empty posts, and put people in jobs that match their skills: working outside your specialty is slower.",
+   "go": {
+    "tab": "crew",
+    "sub": "staffing"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "crew:authority",
+   "cat": "crew",
+   "title": "Authority",
+   "text": "Your reputation as captain, cases to judge, the brig and prisoners, and the records of everyone who's passed.",
+   "go": {
+    "tab": "crew",
+    "sub": "authority"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "crew:council",
+   "cat": "crew",
+   "title": "The council",
+   "text": "Councillors vote on laws like wages and business tax. You can issue edicts with influence. Ignore the council too long and it may give you an ultimatum.",
+   "go": {
+    "tab": "crew",
+    "sub": "council"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "crew:economy",
+   "cat": "economy",
+   "title": "Credits and businesses",
+   "text": "Everyone is paid each day. Crew spend at businesses; you can back someone's business for a share, open one for the ship, or run your own. If the treasury runs dry, printing credits pushes prices up.",
+   "go": {
+    "tab": "crew",
+    "sub": "economy"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "crew:animals",
+   "cat": "crew",
+   "title": "Animals",
+   "text": "Your herds, pets and the embryo bank. Animals need room, food and keepers; some give food or work, some lift morale.",
+   "go": {
+    "tab": "crew",
+    "sub": "animals"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:person",
+   "cat": "crew",
+   "title": "A person's file",
+   "text": "Set their duty and shift, see their skills, needs, family and history. Follow them on the deck or ride along in first person.",
+   "go": {
+    "tab": "crew"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "tab:manifest",
+   "cat": "manifest",
+   "title": "The manifest",
+   "text": "Everyone still asleep in cryo. Waking someone costs food and medicine and takes days. Pods slowly fail, so check the failing ones. CAM suggests who to wake next; files clear up as CAM trusts you more.",
+   "go": {
+    "tab": "manifest"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "tab:missions",
+   "cat": "space",
+   "title": "Space",
+   "text": "The star map, missions, peoples you've met, colonies and the fleet comms. 'Needs you' lists anything waiting for a decision.",
+   "go": {
+    "tab": "missions"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "space:map",
+   "cat": "space",
+   "title": "The star map",
+   "text": "Tap a system to see its worlds. Fly between worlds in a system in hours, or cross to another system in days (relays make it hours). The dashed ring is your sensor range.",
+   "go": {
+    "tab": "missions",
+    "sub": "map"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "space:missions",
+   "cat": "missions",
+   "title": "Operations",
+   "text": "Plan missions: pick a type, a team, roles, a craft (and escorts), then launch. Odds depend on skills, gear and the craft. Requests and raider trails show up here too.",
+   "go": {
+    "tab": "missions",
+    "sub": "missions"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "space:codex",
+   "cat": "space",
+   "title": "The codex",
+   "text": "Every species you've found, what you know about them, and what your labs have learned.",
+   "go": {
+    "tab": "missions",
+    "sub": "codex"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "space:peoples",
+   "cat": "space",
+   "title": "Peoples",
+   "text": "Native peoples you've met. Contact takes care; trade, recruit and deal with them once you can talk.",
+   "go": {
+    "tab": "missions",
+    "sub": "peoples"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "space:colonies",
+   "cat": "colonies",
+   "title": "Colonies",
+   "text": "Found colonies on surveyed worlds with crew or woken sleepers. They need beds, food, water and power, and run every day wherever the ship is.",
+   "go": {
+    "tab": "missions",
+    "sub": "colonies"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "space:colony",
+   "cat": "colonies",
+   "title": "A colony",
+   "text": "Place buildings, set jobs and laws, base craft for freight, and run its market and taxes. Keep loyalty up or it may go its own way.",
+   "go": {
+    "tab": "missions",
+    "sub": "colonies"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "space:comms",
+   "cat": "space",
+   "title": "Comms and the fleet",
+   "text": "Link up with friends' ships: send gifts, crew and trades, visit each other, share stations and relays.",
+   "go": {
+    "tab": "missions",
+    "sub": "comms"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:supplyrun",
+   "cat": "fleet",
+   "title": "Supply runs",
+   "text": "A craft with a jump drive flies cargo, crew and sleepers to a colony in another system, and brings back the surplus (or what you pick). Check the raider risk and add escorts for valuable loads.",
+   "go": {
+    "tab": "ship",
+    "view": "fleet"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:freight",
+   "cat": "colonies",
+   "title": "Colony freight",
+   "text": "A craft based at the colony carries its goods to the ship, another colony or a station, now or on a schedule. The colony keeps a month's supply back.",
+   "go": {
+    "tab": "missions",
+    "sub": "colonies"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "tab:log",
+   "cat": "log",
+   "title": "The log",
+   "text": "The Captain's Log records everything that happens. Production shows what each room makes, Crew stories the small moments of ship life, and the Daily Gale is the ship's newspaper.",
+   "go": {
+    "tab": "log"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "log:prod",
+   "cat": "log",
+   "title": "Production",
+   "text": "What each kind of work makes and uses. Tap a row to see the rooms and people behind it.",
+   "go": {
+    "tab": "log",
+    "sub": "prod"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "log:chal",
+   "cat": "log",
+   "title": "Challenges",
+   "text": "Daily, weekly and season goals with small rewards, plus achievements.",
+   "go": {
+    "tab": "log",
+    "sub": "chal"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "log:stories",
+   "cat": "log",
+   "title": "Crew stories",
+   "text": "Friendships, quarrels and kindnesses between crew. Tap a name to open their file.",
+   "go": {
+    "tab": "log",
+    "sub": "stories"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "log:paper",
+   "cat": "log",
+   "title": "The Daily Gale",
+   "text": "A new issue every morning: what happened aboard, written by the crew.",
+   "go": {
+    "tab": "log",
+    "sub": "paper"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "log:handbook",
+   "cat": "start",
+   "title": "CAM's Handbook",
+   "text": "Every tip, room, duty, resource and mission in one place, whether you've found it yet or not. Search it whenever you're stuck. The ? button at the top opens it from anywhere.",
+   "go": {
+    "tab": "log",
+    "sub": "handbook"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "tab:menu",
+   "cat": "settings",
+   "title": "Menu",
+   "text": "Save, export and import, settings (tips, CAM's walkthrough, the new layout, accessibility) and install the game like an app.",
+   "go": {
+    "tab": "menu"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "crew:leases",
+   "cat": "leases",
+   "title": "Tenants and charters",
+   "text": "Rent space to other companies. Shops move into a Leased storefront, shuttle lines need a Visitor terminal, hired teams need Contractor quarters, and mining companies take claims at colonies. Better companies sign with you as your standing grows. Pick a deal: Landlord (rent), Partner (less rent, a share and a say) or, for teams, Charter (they work for you).",
+   "go": {
+    "tab": "crew",
+    "sub": "economy"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:team",
+   "cat": "leases",
+   "title": "Hired teams on missions",
+   "text": "A team you've chartered can join a mission: it adds its skills to the odds and helps against raiders. Teams improve with every job, can be hurt, and may quit if unpaid or refuse jobs that look hopeless.",
+   "go": {
+    "tab": "missions"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:visitor",
+   "cat": "crew",
+   "title": "Visitors",
+   "text": "People from docked ships, stations and colonies you orbit come aboard between 08:00 and 22:00. They eat, chat, make friends and even fall in love with your crew. Friendships carry on through fleet check-ins. Set how many can visit at once in Settings.",
+   "go": {
+    "tab": "crew"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:buildnow",
+   "cat": "ship",
+   "title": "Build it now",
+   "text": "When something needs a room you don't have, the Build button takes you straight to build mode with that room picked.",
+   "go": {
+    "tab": "ship",
+    "mode": "build"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:inbox",
+   "cat": "start",
+   "title": "Your inbox",
+   "text": "Everything that's waiting on you, from the ship, your colonies and the stations you run, in one list. Go takes you to where it's handled; handle it there or anywhere and it clears from both. The number on the ✉ button counts only things waiting on you.",
+   "go": {
+    "tab": "ship"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:updates",
+   "cat": "start",
+   "title": "Updates",
+   "text": "Things worth knowing that don't need an answer: someone quit, a cave-in, a council vote, a flight that left without its escort. Dismiss them when you've read them.",
+   "go": {
+    "tab": "ship"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:relationship",
+   "cat": "leases",
+   "title": "Relationship",
+   "text": "How much a company likes you: ★ Loyal, ● Friendly, ○ Neutral, ▲ Wary, ✖ Hostile. Paying on time, good jobs, fair rent, allowing requests and long leases raise it. Late pay, vetoes, rent rises, bad jobs, poaching their people and breaking leases lower it. It decides whether they accept new terms, take risky jobs, or deal with you at all.",
+   "go": {
+    "tab": "crew",
+    "sub": "economy"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:requests",
+   "cat": "leases",
+   "title": "Requests",
+   "text": "Partners ask before doing something risky: Allow it for the reward (the trouble might follow), or Veto it (they like you a little less). Teams ask for raises as they improve, and unhappy workers close to your crew may ask to join you. Requests wait until you answer.",
+   "go": {
+    "tab": "crew",
+    "sub": "economy"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:reneg",
+   "cat": "leases",
+   "title": "Changing pay or rent",
+   "text": "Offer a team more or less pay, or a tenant more or less rent. The odds they'll agree show before you offer; they depend on your relationship. A no costs a little goodwill.",
+   "go": {
+    "tab": "crew",
+    "sub": "economy"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:swap",
+   "cat": "leases",
+   "title": "Swapping",
+   "text": "Let one company go and sign another from the board into the same place in one step. Companies on good terms go quietly.",
+   "go": {
+    "tab": "crew",
+    "sub": "economy"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:guard",
+   "cat": "leases",
+   "title": "Teams guarding flights",
+   "text": "A hired team rides along on a supply run or freight flight and makes raiders think twice. They're busy until it's back, and cost a guard fee each trip (half a mission's). Base a team at a colony with a Contractor post to guard that colony's freight.",
+   "go": {
+    "tab": "missions",
+    "sub": "missions"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:routehold",
+   "cat": "fleet",
+   "title": "A scheduled flight is waiting",
+   "text": "Scheduled flights leave on their due day when the craft, escorts and team are all free. If something's missing they wait, and after two days they ask you: send it without, or keep waiting. They never give up on their own.",
+   "go": {
+    "tab": "missions",
+    "sub": "missions"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:stationrun",
+   "cat": "fleet",
+   "title": "When nobody is at the helm",
+   "text": "A station waits exactly where it was left whenever nobody is at its helm, and picks up from there for the next captain. Tick Keep it running to let it carry on in the background instead, with away-time safety: shortages hurt but never kill.",
+   "go": {
+    "tab": "menu"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:balance",
+   "cat": "start",
+   "title": "Resource sliders (testing)",
+   "text": "While we balance the game, these sliders change how much of each resource the ship makes, and how much everyone eats, drinks and breathes. 100% is normal. Ship status marks anything a slider changes, and Back to defaults puts everything back.",
+   "go": {
+    "tab": "menu"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:hours",
+   "cat": "ship",
+   "title": "Opening hours",
+   "text": "Bars, the theater, shops, the mess hall and tenants' storefronts keep hours: nobody drinks at the lounge at nine in the morning. Owners run their business in their free time and hire help when they can't cover it; with nobody at the counter it sells less. Everyone gets a day off a week, staggered so every job stays covered.",
+   "go": {
+    "tab": "ship",
+    "mode": "rooms"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:barnight",
+   "cat": "fleet",
+   "title": "Bar nights and parties",
+   "text": "Every station holds a weekly bar night (set the day and hours at its helm, in Settings). Crews docked there come over in numbers, the bar fills up, and friendships and romances move faster. Any captain at the helm or docked there can throw a party: the station supplies the food, the host pays the credits, and every docked crew is invited.",
+   "go": {
+    "tab": "missions",
+    "sub": "comms"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:incidents",
+   "cat": "crew",
+   "title": "Trouble with visitors",
+   "text": "Now and then a quarrel between your crew and a visitor boils over: mostly shoving and bruises, sometimes theft or damage. You decide: ban the visitor, ask their captain to deal with them, discipline your own, or let it go. Bad blood means fewer visitors from that ship.",
+   "go": {
+    "tab": "crew",
+    "sub": "authority"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:farfamily",
+   "cat": "crew",
+   "title": "Families across ships",
+   "text": "Couples on two ships can marry (the wedding happens the next time they're together) and have children, born on the mother's ship. They live apart unless a captain approves a transfer. Friends on other ships also rub off on each other: people pick up each other's interests.",
+   "go": {
+    "tab": "crew"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:whatsnew",
+   "cat": "start",
+   "title": "What's new",
+   "text": "Every update to the game, newest first, with its date and a plain list of what changed. Search it for anything you're curious about. After each update it opens once by itself (you can turn that off in Menu). Copy details for a bug report puts everything needed to track down a problem on your clipboard.",
+   "go": {
+    "tab": "menu"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:nearby",
+   "cat": "fleet",
+   "title": "Nearby ships",
+   "text": "Everyone in your system: your own craft, fleet ships, stations, and the traffic coming and going: traders, Poignance descendants, station shuttles, your tenants' shuttles and the odd raider. Hail any of them from the list (number keys 1–9 work too).",
+   "go": {
+    "tab": "missions",
+    "sub": "comms"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:hail",
+   "cat": "fleet",
+   "title": "Hailing",
+   "text": "A hail tells you who a ship is, where it's going and what it carries. Peoples you've made contact with will trade (one deal per ship) and swap news, which puts the places they've been on your star map. Raiders don't answer.",
+   "go": {
+    "tab": "missions",
+    "sub": "comms"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:traffic",
+   "cat": "fleet",
+   "title": "Traffic on the map",
+   "text": "Other ships fly real routes between the systems, on both the flat and the 3D map. Every captain in the fleet sees the same ships on the same game day. Each kind has its own shape and colour, and the list says where each is headed; pick what to show. Tap a ship for its card.",
+   "go": {
+    "tab": "missions",
+    "sub": "map"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:villages",
+   "cat": "fleet",
+   "title": "Villages, outposts and trading posts",
+   "text": "The peoples live all over the galaxy. Stay in a system for a few days (better sensors find them faster), scan its worlds, or let your craft pass through, and their villages, outposts and trading posts appear on the map with a ⌂. Fleet ships share what they find at check-in.",
+   "go": {
+    "tab": "missions",
+    "sub": "map"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:village",
+   "cat": "fleet",
+   "title": "Visiting a village",
+   "text": "While you're in their system you can trade with any place you've found: they sell what they make cheaply and pay well for what they need, and their stock refills every few days. Orbit their world and some of the villagers come up to visit the ship.",
+   "go": {
+    "tab": "missions",
+    "sub": "map"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:neighbours",
+   "cat": "colonies",
+   "title": "Neighbours",
+   "text": "A colony on the same world as a village gets neighbours. They visit and trade with each other on their own (the colony picks up some of what the village makes), and get closer over time.",
+   "go": {
+    "tab": "missions",
+    "sub": "colonies"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:distress",
+   "cat": "fleet",
+   "title": "Calls for help",
+   "text": "Raiders hit ships in your system or a jump away, and take some hours to finish a ship. Plan a response (craft, who flies and fights, a guard team, or the Gale when it's here) or Send what's ready: they fly there in game time, and the fight is settled when they arrive, from what actually went. Too late, and you'll find a wreck: survivors hold out 5–30 days, and a rescue brings them home to choose: join us or go home.",
+   "go": {
+    "tab": "missions",
+    "sub": "comms"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:invite",
+   "cat": "fleet",
+   "title": "Guests from other ships",
+   "text": "Every ship's crew are real people. Invite a crew aboard from a hail, or dock at a station where their ship is docked, and they visit by day: they use our rooms, make friends and fall out like anyone else. They leave with their ship.",
+   "go": {
+    "tab": "missions",
+    "sub": "comms"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:regulars",
+   "cat": "fleet",
+   "title": "Regulars and old friends",
+   "text": "Ships fly set runs between villages, trading posts and people worlds, so the same ships and the same crews come back. When one carries someone your crew knows, you'll see a ★ and a note (close friends and sweethearts reach the inbox). Friendships, rivalries and romances pick up where they left off. Docks, businesses, tenants, bar nights, colonies and stations draw extra ships.",
+   "go": {
+    "tab": "missions",
+    "sub": "comms"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:crewchange",
+   "cat": "fleet",
+   "title": "Crews change over the years",
+   "text": "People don't fly the same ship forever. Most stay 2–10 years, a few 15–20; then they retire, settle at a village on their run (where you can still meet them), sign on elsewhere, or pass away. Your crew hear when someone they know moves on. Raids nobody stops end differently: usually another ship helps, sometimes raiders take the ship and fly it under their colours, sometimes it's wrecked or lost. Marriages and people joining a crew are shared across the fleet.",
+   "go": {
+    "tab": "missions",
+    "sub": "comms"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:shipcard",
+   "cat": "fleet",
+   "title": "Ship cards",
+   "text": "Tap any ship that isn't ours (docked at a station, at our berths, or in the exterior view) to see who they are first: their people, home port, crew and anyone your crew knows aboard. From the card you can hail, trade or invite them, or, for a fleet ship, choose to view their ship.",
+   "go": {
+    "tab": "ship"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:stoptravel",
+   "cat": "space",
+   "title": "Stopping in deep space",
+   "text": "You can stop any time you're under way, between stars or between worlds. The fuel for the part you didn't fly stays in the tanks. Resume when you're ready, or pick any star on the map and set a new course from right where you are (relays only work from a relay point).",
+   "go": {
+    "tab": "missions",
+    "sub": "map"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:sortie",
+   "cat": "fleet",
+   "title": "Planning a rescue",
+   "text": "Pick the craft (they need a jump drive for another system), who goes (gunnery and flying skills count), and a guard team if you have one; in our own system you can take the Gale. The plan shows how long it takes, whether you'll be in time, and your chance to stop the raiders. Lose, and craft come back damaged and crew may be hurt.",
+   "go": {
+    "tab": "missions",
+    "sub": "comms"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:homeathelm",
+   "cat": "fleet",
+   "title": "Your ship, from the station helm",
+   "text": "While you hold a station's helm, your own ship keeps running. The helm bar shows what it needs from you; anything urgent (a hazard, an encounter, a call for help) pauses the game and offers Go to my ship.",
+   "go": {
+    "tab": "ship"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:battleprep",
+   "cat": "space",
+   "title": "Battle stations: getting ready",
+   "text": "Before every fight: Intel shows what’s coming (better sensors show more). Crew check shows which battle stations are manned, with Man it now to put a free crew member on one. Fabricate builds battle stock (Swarm Seekers, Twin Hammers, Chaff Bloom, revive drones) from your stores into the magazine; build a magazine room to hold more. Loadout picks how much to take (up to 12 of each), your starting power, and a wingmate if you have a hangar. Whatever you don’t use stays in the magazine.",
+   "go": {
+    "tab": "missions",
+    "sub": "missions"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:battles",
+   "cat": "space",
+   "title": "Battle stations",
+   "text": "Space → Missions → Seek a fight. You command the ship turn by turn inside a 3D sphere of berths. Orders (attacks, repairs, moving, scans) wait for your place in the turn list at the top; pick one ahead and it runs when your turn comes. Helm moves (vent heat, turn your bow, angle shields, reroute power, a picket drone) use the Helm bar and work any time you have a charge. The bow is your toughest side, the stern the weakest; shields are full toward one ship and half elsewhere. What you’ve built decides your moves: gun pods, a drone bay, a hangar for a wingmate. Tap any ship for its card; better sensors show more, including what an enemy means to do next. Your ship is never destroyed: beaten, CAM pulls you out. The rest of the ship waits while you fight, and an hour passes aboard.",
+   "go": {
+    "tab": "missions",
+    "sub": "missions"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:meetups",
+   "cat": "space",
+   "title": "Meeting flights on the way",
+   "text": "Our supply runs, freight flights and seed ships show on the star map under Our flights out. 🛡 Send an escort: an armed craft catches the flight up and flies alongside for the rest of the run, or meets it at its stop if it can’t catch it. 🤝 Meet this flight: a craft flies out, swaps the cargo and people you pick, and comes home while the flight carries on. Seed ships can be met too, to top them up or bring someone home. A supply run or freight flight on its way out can also turn aside to answer a distress call, arriving later.",
+   "go": {
+    "tab": "missions",
+    "sub": "map"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:routes",
+   "cat": "economy",
+   "title": "Shuttle routes",
+   "text": "A shuttle line runs one trip a day from wherever we are to one of our colonies or fleet stations in this galaxy, in turn (none while we travel). Book seats for awake crew, out to a colony or back to the ship, or out to a fleet station to live there, and up to 60 units of freight to colonies; it all rides the next run that actually flies there. Fares only come in for runs flown. Raiders can hit the shuttle: answer its distress call like any other. A line raided three times in 60 days pulls out.",
+   "go": {
+    "tab": "crew"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:leaving",
+   "cat": "crew",
+   "title": "Crew asking to leave",
+   "text": "Now and then (rarely) someone asks to leave: to retire, to be with family at one of our colonies, because they’ve been unhappy a long time, or because they’re homesick. Let them go and they leave at the next flight or stop. Ask them to stay and they’re unhappy for a while, but won’t ask again for about a year. People on a seed ship’s voyage never ask. Standing order in Settings → Switches: let retirees go without asking.",
+   "go": {
+    "tab": "crew"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:finds",
+   "cat": "space",
+   "title": "Deep-space finds",
+   "text": "Stop between stars, or cross deep space in a station or seed ship, and the sensors sometimes pick up something drifting: debris and comets to salvage, derelict ships, escape pods with people aboard, odd signals. Send a ready craft, bring the ship alongside while stopped, or ignore it. Finds drift out of range after a few days. Derelicts are now and then rigged. Switch: Deep-space finds.",
+   "go": {
+    "tab": "missions",
+    "sub": "map"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:seedships",
+   "cat": "colonies",
+   "title": "Seed ships",
+   "text": "Build a seed ship in the docking bay, then load it: a few awake crew to fly it, up to 16 sleepers, and supplies from your stores. It needs at least 12 people aboard. It flies at about the Gale’s pace as its own little ship: take its helm from 🚢 Vessels. It can’t grow, so build carefully inside the space it has. It can pick up people on the way. When it founds a colony, the colony is yours. If the colony dies, everyone back home feels it. Break it up at one of your colonies to get its people, stores and part of its cost back.",
+   "go": {
+    "tab": "missions",
+    "sub": "colonies"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:vessels",
+   "cat": "fleet",
+   "title": "Vessels",
+   "text": "The 🚢 button at the top lists every lived-in vessel you can command: your own ship, fleet stations and your seed ships. Take one’s helm and the others carry on: your ship keeps running, and a station set to Keep running runs too, sending its alerts to your inbox. Crewless craft never appear here.",
+   "go": {
+    "tab": "missions",
+    "sub": "comms"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:colonyrelay",
+   "cat": "fleet",
+   "title": "Relays at settlements",
+   "text": "Any of our settlements can build a relay once at least 10 people live there and it has stood 20 days. It pays from its own stores and takes about 10 days. It counts toward our 12 relays, and every captain in the fleet can hop to it.",
+   "go": {
+    "tab": "missions",
+    "sub": "colonies"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:relaypod",
+   "cat": "fleet",
+   "title": "Relay pods",
+   "text": "Pick a system on the star map with no relay point and press Send a relay pod here. The pod is a one-time craft with no crew: it flies there at about a station’s pace, then takes a few days to set itself up as a relay. On the way it can be delayed, or lost to raiders. It’s yours while it flies; once it’s a relay, every captain in the fleet can hop to it. Pods on the way count toward the 12-relay limit.",
+   "go": {
+    "tab": "missions",
+    "sub": "map"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:stationwatch",
+   "cat": "fleet",
+   "title": "Station watch",
+   "text": "When a station is set to Keep running, whichever fleet game runs it holds its decisions open for about 8 hours of its time: hazards, Poignant ships, raids nearby, mission choices. They show in every captain’s inbox under Needs you, with the answers right there; the first answer wins. Something urgent pauses only the game running the station, to give everyone time. Nobody answers in time? Standing orders and the steward decide, as before. Turn it off in Settings → Switches (Station watch).",
+   "go": {
+    "tab": "menu"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:movingrelay",
+   "cat": "fleet",
+   "title": "Riding with a moving station",
+   "text": "A station on the move is a relay point wherever it is. From any relay point you can hop to it in hours, dock, and ride along to where it’s headed. While riding, you can hop off to any relay point; for anywhere else, Stop here first. A moving station still trades, hosts visitors and meets traffic and raiders near the systems it passes; in deep space between them it’s quiet.",
+   "go": {
+    "tab": "map"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:hullblocks",
+   "cat": "ship",
+   "title": "Shaping the hull",
+   "text": "Add whole pieces (pick one from the list; each shows its shape), or switch to Add block by block or Remove block by block and tap or drag along the hull. Blocks cost 2.5 metals each and give it all back when removed. Only bare blocks come off: no room, corridor, window or hull part on them, and a deck can't be split in two. Works on stations too.",
+   "go": {
+    "tab": "ship"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:battlerooms",
+   "cat": "space",
+   "title": "Battle rooms and fields",
+   "text": "Some rooms give you new battle moves. A tractor beam grabs ships (Grapple pulls, Shove pushes, Anchor holds). A shield projector throws shields onto you or an ally (Aegis). An ECM suite fools enemies (Ghost Signal) and lays Static Fog. A harpoon pod bay sends a crewed pod to sabotage a ship. A Keel Lance charges for a turn, then one shot goes through every enemy in line. Prow fittings ram at close range. Fields (Scorch, Drag, Static Fog) sit in one berth for 3 turns and hit anyone there, your ships too; berths with a field show a warning before you burn into them. Upgrading a room to Mk II or Mk III unlocks more moves.",
+   "go": {
+    "tab": "missions",
+    "sub": "missions"
+   },
+   "_placeholder": true
+  }
+ ],
+ "fixes": {
+  "_about": "Fix-it help for falling resources: which rooms make it, and general advice. Shown when a ship status line is red.",
+  "food": {
+   "rooms": [
+    "hydroponics",
+    "aquaculture",
+    "arboretum",
+    "husbandry",
+    "galley"
+   ],
+   "tips": [
+    "Staff your hydroponics and aquaculture: crop crew grow much more than an empty room.",
+    "Build another hydroponics bay (20 metals, 10 parts).",
+    "Food missions (sample collection, hunting) and traders can top you up.",
+    "Fewer people awake means less food eaten: don't wake more than you can feed."
+   ]
+  },
+  "water": {
+   "rooms": [
+    "water_reclaimer",
+    "water_reservoir"
+   ],
+   "tips": [
+    "Staff the water reclaimer: each crew on it recycles more.",
+    "Build a second reclaimer, or a reservoir to store more.",
+    "Ice harvesting missions bring back ice that becomes water."
+   ]
+  },
+  "air": {
+   "rooms": [
+    "air_scrubber",
+    "hydroponics",
+    "arboretum"
+   ],
+   "tips": [
+    "Staff the air scrubber: each crew on it adds air.",
+    "Build another scrubber, or hydroponics (plants make air too).",
+    "Fix power first if everything is running slow."
+   ]
+  },
+  "power": {
+   "rooms": [
+    "reactor",
+    "power_storage"
+   ],
+   "tips": [
+    "Upgrade or staff the reactor.",
+    "Power storage evens out shortfalls.",
+    "Turn down what you don't need: every room uses power, and short power makes everything run at 60%."
+   ]
+  },
+  "fuel": {
+   "rooms": [
+    "mining_bay"
+   ],
+   "tips": [
+    "Gas skimming and mining missions bring fuel back.",
+    "Relays cut fuel for trips between relay points to a quarter.",
+    "A heavier ship burns more fuel per jump: big hulls cost fuel."
+   ]
+  },
+  "research": {
+   "rooms": [
+    "lab",
+    "xeno_lab"
+   ],
+   "tips": [
+    "Staff the research lab and xenobiology lab.",
+    "Anomaly studies, signals and lab requests pay research."
+   ]
+  },
+  "parts": {
+   "rooms": [
+    "workshop",
+    "fabricator"
+   ],
+   "tips": [
+    "Staff the workshop or fabricator: they turn metals into parts.",
+    "Salvage missions bring parts back."
+   ]
+  },
+  "metals": {
+   "rooms": [
+    "mining_bay"
+   ],
+   "tips": [
+    "Mining runs and salvage bring metals.",
+    "Stripping a sealed section gives metal now."
+   ]
+  }
+ },
+ "walk": [
+  {
+   "id": "wake",
+   "title": "Wake someone",
+   "text": "You can't run a ship alone. Open the Manifest and wake the person CAM suggests.",
+   "go": {
+    "tab": "manifest"
+   }
+  },
+  {
+   "id": "duty",
+   "title": "Give them a job",
+   "text": "Open Crew → People, tap Assign / details on your new crew member, and give them a duty.",
+   "go": {
+    "tab": "crew",
+    "sub": "people"
+   }
+  },
+  {
+   "id": "build",
+   "title": "Build quarters",
+   "text": "On the Ship tab, choose Build, pick Quarters from the room list, click the map to place it, and press Build here.",
+   "go": {
+    "tab": "ship",
+    "mode": "build"
+   }
+  },
+  {
+   "id": "status",
+   "title": "Check ship status",
+   "text": "Open a line in Ship status to see where your food, water and air come from. Red lines open to show how to fix them.",
+   "go": {
+    "tab": "ship"
+   }
+  },
+  {
+   "id": "scan",
+   "title": "Scan a world",
+   "text": "Space → Operations: plan an Orbital scan of a world in this system and launch it.",
+   "go": {
+    "tab": "missions",
+    "sub": "missions"
+   }
+  },
+  {
+   "id": "handbook",
+   "title": "Open the Handbook",
+   "text": "Tap the ? at the top. Everything is in CAM's Handbook, searchable, whenever you're stuck.",
+   "go": {
+    "tab": "log",
+    "sub": "handbook"
+   }
+  }
+ ]
 }

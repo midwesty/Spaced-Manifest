@@ -676,3 +676,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Drop Chaff Bloom: a flak cloud hangs by your ship; enemy missiles burst on it.
 - [ ] Let the ship get crippled with a revive drone aboard: it comes back at half hull.
 - [ ] After: the summary shows stock used and left; the magazine keeps the rest.
+
+## v0.127 — battle rooms and fields
+- [ ] Build a tractor beam, shield projector, ECM suite, harpoon pod bay, Keel Lance and a prow fitting. Each adds its moves in battle Orders.
+- [ ] Grapple a ship toward you and Shove one into another; Anchor one and watch it fail to move.
+- [ ] Aegis on yourself or a wingmate; Ghost Signal on an enemy and watch it miss.
+- [ ] Charge the Keel Lance: it fires by itself on your next turn, through everything in line.
+- [ ] Lay Static Fog (and, with Mk II rooms, Scorch or Drag): each looks different. Burn toward a fielded berth: it's marked ⚠. Your own ship takes the hit if it sits in one.
+- [ ] Ram with the prow fitting once you're close (it's greyed out from far away).
+- [ ] Harpoon Pod: the pod flies over and back; sometimes a crew member comes home hurt (check the summary and their log).

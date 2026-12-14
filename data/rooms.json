@@ -973,5 +973,133 @@
   "about": "Stores battle stock: missiles, chaff and revive drones.",
   "staffTip": "Nobody needs to work here.",
   "_placeholder": true
+ },
+ {
+  "id": "tractor_beam",
+  "label": "Tractor beam",
+  "dept": "security",
+  "w": 2,
+  "h": 2,
+  "power": -4,
+  "staff": 1,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 60,
+   "parts": 40
+  },
+  "notes": "v0.127: An emitter through the hull that grabs ships in battle: Grapple, Shove, Anchor (and at Mk II, Drag Field). Needs an outside wall.",
+  "about": "Grabs ships in battle: pull, push, hold. Needs an outside wall.",
+  "staffTip": "Crew on the bridge or at the guns run it in battle.",
+  "_placeholder": true
+ },
+ {
+  "id": "shield_projector",
+  "label": "Shield projector",
+  "dept": "security",
+  "w": 2,
+  "h": 2,
+  "power": -4,
+  "staff": 1,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 50,
+   "parts": 45,
+   "crystals": 4
+  },
+  "notes": "v0.127: Throws shields onto you or an ally in battle (Aegis).",
+  "about": "Projects shields in battle.",
+  "staffTip": "Crew on the bridge or at the guns run it in battle.",
+  "_placeholder": true
+ },
+ {
+  "id": "ecm_suite",
+  "label": "ECM suite",
+  "dept": "security",
+  "w": 2,
+  "h": 1,
+  "power": -2,
+  "staff": 1,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 30,
+   "parts": 40
+  },
+  "notes": "v0.127: Electronic warfare for battle: Ghost Signal (enemies fire at false contacts) and Static Fog.",
+  "about": "Electronic warfare: false contacts and static.",
+  "staffTip": "Crew on the bridge or at the guns run it in battle.",
+  "_placeholder": true
+ },
+ {
+  "id": "harpoon_bay",
+  "label": "Harpoon pod bay",
+  "dept": "security",
+  "w": 2,
+  "h": 2,
+  "power": -2,
+  "staff": 1,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 55,
+   "parts": 30
+  },
+  "notes": "v0.127: Fires a crewed boarding pod into an enemy ship in battle to sabotage it, then brings the team back. Needs an outside wall.",
+  "about": "Fires a crewed pod into enemy ships in battle. Needs an outside wall.",
+  "staffTip": "Crew on the bridge or at the guns run it in battle.",
+  "_placeholder": true
+ },
+ {
+  "id": "keel_lance",
+  "label": "Keel Lance",
+  "dept": "security",
+  "w": 1,
+  "h": 4,
+  "power": -6,
+  "staff": 1,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 120,
+   "parts": 70,
+   "crystals": 6
+  },
+  "notes": "v0.127: A spinal gun running the length of four cells. Charges for a turn, then one huge piercing shot in battle. Needs an outside wall at one end.",
+  "about": "A huge spinal gun for battle.",
+  "staffTip": "Crew on the bridge or at the guns run it in battle.",
+  "_placeholder": true
+ },
+ {
+  "id": "prow_spike",
+  "label": "Prow spike",
+  "dept": "security",
+  "w": 1,
+  "h": 1,
+  "power": 0,
+  "staff": 0,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 40,
+   "parts": 10
+  },
+  "notes": "v0.127: A ramming spike through the hull (battle: Prow Spike, close range, leaves a breach). Needs an outside wall.",
+  "about": "A ramming spike. Needs an outside wall.",
+  "staffTip": "Nobody needs to work here.",
+  "_placeholder": true
+ },
+ {
+  "id": "prow_hammer",
+  "label": "Hammerhead prow",
+  "dept": "security",
+  "w": 1,
+  "h": 1,
+  "power": 0,
+  "staff": 0,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 45,
+   "parts": 10
+  },
+  "notes": "v0.127: A blunt ramming prow (battle: Hammerhead, close range, stalls them). Needs an outside wall.",
+  "about": "A blunt ramming prow. Needs an outside wall.",
+  "staffTip": "Nobody needs to work here.",
+  "_placeholder": true
  }
 ]

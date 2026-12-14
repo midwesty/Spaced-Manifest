@@ -1108,6 +1108,7 @@ def steps(pg, name):
     elif pg.locator('#contracts [data-ctgo]').count(): pg.locator('#contracts [data-ctgo]').first.click(); pg.wait_for_timeout(300); pg.screenshot(path=f'{SHOTS}/{name}_29_contract.png', full_page=True)
     # v0.88: a new kind of happening plays out
     pg.click('[data-tab="menu"]'); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
+    pg.evaluate("SIM.S.hazard = null")   # a random event already on its way would block the admin trigger
     pg.select_option('#adev', 'creature_swarm'); pg.click('#adevgo'); pg.wait_for_timeout(300)
     pg.evaluate("SIM.advance(40)"); pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
     if pg.locator('[data-ext]').count(): pg.locator('[data-ext]').first.click()
@@ -1116,6 +1117,7 @@ def steps(pg, name):
     # v0.86: admin can trigger any event, and leave a prize to board
     for ev in ['prize', 'raiders']:
         pg.click('[data-tab="menu"]'); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
+        if ev == 'raiders': pg.evaluate("SIM.S.hazard = null")
         pg.select_option('#adev', ev); pg.click('#adevgo'); pg.wait_for_timeout(400)
     if pg.evaluate("(SIM.S.prizes || []).length") < 1: errors.append(f'{name}: admin could not make a prize ship')
     if not pg.evaluate("!!(SIM.S.hazard && SIM.S.hazard.kind === 'raiders')"): errors.append(f'{name}: admin could not trigger raiders')

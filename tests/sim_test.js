@@ -3126,5 +3126,18 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const out = A.battleFinish({ result: 'won', disabled: [], used: { seekers: 2, chaff: 1 }, galeLostFrac: 0, tier: 1 }); ok(A.mag().seekers === 3 && A.mag().chaff === 2 && out.used.seekers === 2, 'what was used leaves the magazine; the rest stays');
   ok(Array.isArray(A.battleCrew()), 'the crew check lists battle stations');
 }
+// ---- 127. v0.127: battle rooms bring their moves into the fight ----
+{
+  const A = freshSim(); A.newGame(3602); A.createCaptain({ name: { first: 'M', last: 'Tb' } });
+  const add = (type, mk) => { const r = Object.assign(JSON.parse(JSON.stringify(A.S.rooms.find(q => q.type !== 'bridge'))), { uid: A.S.uid++, type, built: true, cond: 100, mk: mk || 1 }); A.S.rooms.push(r); return r; };
+  add('tractor_beam', 2); add('keel_lance'); add('ecm_suite');
+  A.relink();
+  const su = A.battleSetup({}); ok(su.gale.rooms.tractor_beam.length === 1 && su.gale.rooms.tractor_beam[0].mk === 2 && su.gale.rooms.ecm_suite.length === 1, 'built battle rooms go into the fight with their Mk');
+  for (const k of ['tractor_beam', 'shield_projector', 'ecm_suite', 'harpoon_bay', 'keel_lance', 'prow_spike', 'prow_hammer']) ok(A.D.room[k] && A.D.room[k].about, k + ' is a room with a Handbook line');
+  const pw = A.S.order.map(id => A.S.people[id]).find(p => p && !p.isCaptain); pw.state = 'active'; const h0 = pw.health;
+  const out = A.battleFinish({ result: 'won', disabled: [], used: {}, galeLostFrac: 0, tier: 1, injured: 1 });
+  ok(pw.health === Math.max(20, h0 - 15) && pw.state === 'active', 'they are hurt, not killed');
+  ok((out.hurt || []).length === 1, 'a harpoon pod raid can hurt a crew member (never kill)');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

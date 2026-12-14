@@ -1408,6 +1408,103 @@
      ]
     }
    ]
+  },
+  "tractor_beam": {
+   "base": 4,
+   "walkthrough": false,
+   "variants": [
+    {
+     "id": "standard",
+     "label": "Standard",
+     "mask": [
+      "##",
+      "##"
+     ]
+    }
+   ]
+  },
+  "shield_projector": {
+   "base": 4,
+   "walkthrough": false,
+   "variants": [
+    {
+     "id": "standard",
+     "label": "Standard",
+     "mask": [
+      "##",
+      "##"
+     ]
+    }
+   ]
+  },
+  "ecm_suite": {
+   "base": 2,
+   "walkthrough": false,
+   "variants": [
+    {
+     "id": "standard",
+     "label": "Standard",
+     "mask": [
+      "##"
+     ]
+    }
+   ]
+  },
+  "harpoon_bay": {
+   "base": 4,
+   "walkthrough": false,
+   "variants": [
+    {
+     "id": "standard",
+     "label": "Standard",
+     "mask": [
+      "##",
+      "##"
+     ]
+    }
+   ]
+  },
+  "keel_lance": {
+   "base": 4,
+   "walkthrough": false,
+   "variants": [
+    {
+     "id": "standard",
+     "label": "Standard",
+     "mask": [
+      "#",
+      "#",
+      "#",
+      "#"
+     ]
+    }
+   ]
+  },
+  "prow_spike": {
+   "base": 1,
+   "walkthrough": false,
+   "variants": [
+    {
+     "id": "standard",
+     "label": "Standard",
+     "mask": [
+      "#"
+     ]
+    }
+   ]
+  },
+  "prow_hammer": {
+   "base": 1,
+   "walkthrough": false,
+   "variants": [
+    {
+     "id": "standard",
+     "label": "Standard",
+     "mask": [
+      "#"
+     ]
+    }
+   ]
   }
  },
  "hullPieces": [

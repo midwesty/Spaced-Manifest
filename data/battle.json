@@ -188,6 +188,21 @@
    "label": "Hull Breach",
    "icon": "✸",
    "about": "Loses hull every turn."
+  },
+  "anchored": {
+   "label": "Anchored",
+   "icon": "⚓",
+   "about": "Held in place: can't move or flee."
+  },
+  "ghosted": {
+   "label": "Ghosted",
+   "icon": "👻",
+   "about": "Fooled by false contacts: its attacks hit nothing."
+  },
+  "aegis": {
+   "label": "Aegis",
+   "icon": "⛨",
+   "about": "Shields recharge twice as fast."
   }
  },
  "orders": [
@@ -228,6 +243,168 @@
    "turns": 2,
    "fx": "scan",
    "about": "Read a ship's systems and Mark it: everyone hits it harder for 2 turns."
+  },
+  {
+   "id": "lance",
+   "label": "Keel Lance",
+   "kind": "lance",
+   "ct": 90,
+   "needs": "keel_lance",
+   "power": 2.4,
+   "heat": 30,
+   "fx": "lance",
+   "about": "Charge the spinal gun (this turn), then it fires on your next turn: one huge shot that pierces every enemy along the line.",
+   "_placeholder": true
+  },
+  {
+   "id": "spike",
+   "label": "Prow Spike",
+   "kind": "attack",
+   "shape": "single",
+   "power": 1.3,
+   "close": true,
+   "heat": 6,
+   "ct": 110,
+   "needs": "prow_spike",
+   "effect": "breach",
+   "turns": 3,
+   "fx": "ram",
+   "about": "Ram with the spike: close range only. Leaves a Hull Breach.",
+   "_placeholder": true
+  },
+  {
+   "id": "hammerhead",
+   "label": "Hammerhead",
+   "kind": "attack",
+   "shape": "single",
+   "power": 1.0,
+   "close": true,
+   "heat": 6,
+   "ct": 110,
+   "needs": "prow_hammer",
+   "effect": "stalled",
+   "turns": 1,
+   "fx": "ram",
+   "about": "Ram with the hammer: close range only. Stalls them.",
+   "_placeholder": true
+  },
+  {
+   "id": "grapple",
+   "label": "Grapple",
+   "kind": "tractor",
+   "pull": true,
+   "ct": 90,
+   "needs": "tractor_beam",
+   "fx": "tractor",
+   "about": "Pull a ship one berth toward you.",
+   "_placeholder": true
+  },
+  {
+   "id": "shove",
+   "label": "Shove",
+   "kind": "tractor",
+   "pull": false,
+   "ct": 90,
+   "needs": "tractor_beam",
+   "power": 0.6,
+   "fx": "tractor",
+   "about": "Push a ship away. If a ship is in the way, they collide: damage to both.",
+   "_placeholder": true
+  },
+  {
+   "id": "anchor",
+   "label": "Anchor",
+   "kind": "debuff",
+   "ct": 80,
+   "needs": "tractor_beam",
+   "effect": "anchored",
+   "turns": 3,
+   "fx": "tractor",
+   "about": "Lock a ship in place for 3 turns: it can't move or flee.",
+   "_placeholder": true
+  },
+  {
+   "id": "aegis",
+   "label": "Aegis",
+   "kind": "aegis",
+   "power": 0.45,
+   "ct": 90,
+   "needs": "shield_projector",
+   "fx": "shield",
+   "about": "Project shields: restore shields on you or an ally, and they recharge twice as fast for 2 turns.",
+   "_placeholder": true
+  },
+  {
+   "id": "ghost",
+   "label": "Ghost Signal",
+   "kind": "debuff",
+   "ct": 85,
+   "needs": "ecm_suite",
+   "effect": "ghosted",
+   "turns": 2,
+   "fx": "jam",
+   "about": "Feed a ship false contacts: its next attacks fire at a ghost.",
+   "_placeholder": true
+  },
+  {
+   "id": "harpoon",
+   "label": "Harpoon Pod",
+   "kind": "harpoon",
+   "ct": 110,
+   "needs": "harpoon_bay",
+   "fx": "harpoon",
+   "about": "Fire a crewed pod into an enemy: they sabotage it (stalled, and shields down on one side) and come back. Crew can be hurt, never killed.",
+   "_placeholder": true
+  },
+  {
+   "id": "scorch",
+   "label": "Scorch Field",
+   "kind": "field",
+   "field": "scorch",
+   "ct": 95,
+   "needs": "missile_rack",
+   "mk": 2,
+   "fx": "field",
+   "about": "Seed a berth with burning gas for 3 turns: anyone who enters or ends a turn there takes damage. Allies too. Needs a Mk II missile rack.",
+   "_placeholder": true
+  },
+  {
+   "id": "drag",
+   "label": "Drag Field",
+   "kind": "field",
+   "field": "drag",
+   "ct": 95,
+   "needs": "tractor_beam",
+   "mk": 2,
+   "fx": "field",
+   "about": "A gravity eddy in a berth for 3 turns: anyone in it is Slowed. Allies too. Needs a Mk II tractor beam.",
+   "_placeholder": true
+  },
+  {
+   "id": "fog",
+   "label": "Static Fog",
+   "kind": "field",
+   "field": "fog",
+   "ct": 95,
+   "needs": "ecm_suite",
+   "fx": "field",
+   "about": "A cloud of static in a berth for 3 turns: anyone in it is Jammed, and scans can't see through it.",
+   "_placeholder": true
+  },
+  {
+   "id": "rapid",
+   "label": "Rapid Fire",
+   "kind": "attack",
+   "shape": "single",
+   "power": 0.42,
+   "shots": 3,
+   "heat": 24,
+   "ct": 100,
+   "needs": "gun_pod",
+   "mk": 3,
+   "fx": "volley",
+   "about": "Mk III gun pods: three quick volleys at one target. Runs hot.",
+   "_placeholder": true
   },
   {
    "id": "withdraw",
@@ -721,6 +898,49 @@
   "revive": [
    "Revive drones! Get her moving!",
    "We're not done yet!"
+  ],
+  "lance": [
+   "Lance charging... Fire!",
+   "Keel Lance, full power!"
+  ],
+  "spike": [
+   "Brace for impact! Spike's in!",
+   "Ramming speed!"
+  ],
+  "hammerhead": [
+   "Hammer them!",
+   "Ramming!"
+  ],
+  "grapple": [
+   "Got them! Reeling in."
+  ],
+  "shove": [
+   "Shoving them clear!"
+  ],
+  "anchor": [
+   "They're not going anywhere."
+  ],
+  "aegis": [
+   "Shields projected!"
+  ],
+  "ghost": [
+   "Feeding them ghosts."
+  ],
+  "harpoon": [
+   "Harpoon away! Good luck in there.",
+   "Pod's in. Make it count."
+  ],
+  "scorch": [
+   "Lighting it up!"
+  ],
+  "drag": [
+   "Field's down."
+  ],
+  "fog": [
+   "Fogging that berth."
+  ],
+  "rapid": [
+   "Rapid fire!"
   ]
  },
  "roles": {
@@ -738,7 +958,20 @@
   "hit": "bridge",
   "win": "bridge",
   "swarm": "gun_crew",
-  "hammers": "gun_crew"
+  "hammers": "gun_crew",
+  "lance": "gun_crew",
+  "spike": "bridge",
+  "hammerhead": "bridge",
+  "grapple": "bridge",
+  "shove": "bridge",
+  "anchor": "bridge",
+  "aegis": "bridge",
+  "ghost": "bridge",
+  "harpoon": "bridge",
+  "scorch": "gun_crew",
+  "drag": "bridge",
+  "fog": "bridge",
+  "rapid": "gun_crew"
  },
  "items": {
   "_about": "v0.126: battle stock, fabricated before a fight and kept aboard in the magazine. Each fight takes at most loadoutCap of each.",
@@ -784,5 +1017,34 @@
    "about": "If the ship is crippled, it patches her back into the fight: 50% hull the first time, then 35, 20, 5.",
    "_placeholder": true
   }
+ },
+ "fields": {
+  "_about": "v0.127: fields sit in one berth for a few turns. Everyone who enters or ends a turn there is affected, allies included.",
+  "scorch": {
+   "label": "Scorch Field",
+   "icon": "🔥",
+   "dmg": 0.06,
+   "look": "fire",
+   "color": "#ff7a2a",
+   "about": "Burning gas: damage on entering and each turn inside."
+  },
+  "drag": {
+   "label": "Drag Field",
+   "icon": "🌀",
+   "effect": "slowed",
+   "look": "ripple",
+   "color": "#7fb0ff",
+   "about": "A gravity eddy: Slowed."
+  },
+  "fog": {
+   "label": "Static Fog",
+   "icon": "≋",
+   "effect": "jammed",
+   "look": "static",
+   "color": "#c9a2ff",
+   "about": "Static: Jammed, and hides ships from scans."
+  },
+  "turns": 3,
+  "perShip": 1
  }
 }

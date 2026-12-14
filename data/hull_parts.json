@@ -449,6 +449,65 @@
     "e",
     "w"
    ]
+  },
+  "tractor_beam": {
+   "id": "th_tractor",
+   "label": "Tractor emitter",
+   "shape": "dock_collar",
+   "faces": [
+    "n",
+    "s",
+    "top",
+    "bottom",
+    "e",
+    "w"
+   ]
+  },
+  "harpoon_bay": {
+   "id": "th_harpoon",
+   "label": "Harpoon tube",
+   "shape": "hatch",
+   "faces": [
+    "n",
+    "s",
+    "e",
+    "w",
+    "top",
+    "bottom"
+   ]
+  },
+  "keel_lance": {
+   "id": "th_lance",
+   "label": "Lance muzzle",
+   "shape": "gun_turret",
+   "faces": [
+    "e",
+    "w",
+    "n",
+    "s"
+   ]
+  },
+  "prow_spike": {
+   "id": "th_spike",
+   "label": "Ram spike",
+   "shape": "gun_turret",
+   "faces": [
+    "e",
+    "w",
+    "n",
+    "s"
+   ]
+  },
+  "prow_hammer": {
+   "id": "th_hammer",
+   "label": "Ram prow",
+   "shape": "hatch",
+   "faces": [
+    "e",
+    "w",
+    "n",
+    "s"
+   ]
   }
  },
  "gunnery": {

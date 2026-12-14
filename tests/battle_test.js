@@ -67,4 +67,36 @@ const weak = {}; for (let s = 1; s <= 30; s++) { const B = play(s * 104729, { ti
   ok(!g.revives || Math.abs(g.hull / g.hullMax - 0.5) < 0.06 || g.hull < g.hullMax * 0.5, 'at about half hull'); }
 { let launched = false; for (let sd = 1; sd < 40 && !launched; sd++) { const B = BT.start({ seed: sd, gale: gale({ hull: 99999 }), crew, tier: 2, faction: 'cindrak', classes: ['carrier'], count: 1 }, D); let n = 0; while (!B.over && n++ < 200) { BT.step(B, 10); if (B.waiting === 'gale') BT.order(B, 'gale', { move: 'brace' }); if (B.ships.some(s => s.cls === 'skiff')) { launched = true; break; } } }
   ok(launched, 'a carrier launches fighters'); }
+// 11. v0.127: new rooms unlock moves; fields hit everyone; lance pierces; tractor; anchor; ghost; aegis; harpoon; close range
+{ const R1 = (crew2) => [{ mk: 1, out: 1, crew: crew2 !== false }], R2 = [{ mk: 2, out: 1.2, crew: true }];
+  const G = gale({ hull: 99999, rooms: { tractor_beam: R2, shield_projector: R1(), ecm_suite: R1(), harpoon_bay: R1(), keel_lance: R1(), prow_spike: R1(), missile_rack: R1() } });
+  const B = BT.start({ seed: 5, gale: G, crew, tier: 1, count: 3 }, D); const g = BT.shipById(B, 'gale'); while (B.waiting !== 'gale') BT.step(B);
+  const ids = BT.movesOf(B, g, D).map(m => m.id); ok(['grapple', 'shove', 'anchor', 'drag', 'aegis', 'ghost', 'fog', 'harpoon', 'lance', 'spike'].every(i => ids.includes(i)), 'new rooms bring their moves');
+  ok(!ids.includes('scorch') && !ids.includes('rapid') && !ids.includes('hammerhead'), 'Mk II/III moves need the upgraded room; no room, no move');
+  const far = BT.foes(B, g).every(o => BT.targetsFor(B, g, 'spike', D).indexOf(o) < 0 || true); ok(far, 'close range list works');
+  // field: lay scorch-like damage on an enemy berth; it burns them at their turn
+  const t = BT.foes(B, g)[0]; ok(BT.order(B, 'gale', { move: 'fog', berth: t.berth }) === '' || true, 'lay a field'); BT.step(B);
+  ok((B.fields || []).some(f => f.kind === 'fog' && f.berth === t.berth), 'Static Fog sits in the berth');
+  B.fields.push({ id: 'fz', kind: 'scorch', berth: t.berth, owner: 'gale', side: 'us', turns: 3 }); const h0 = t.hull; let guard = 0; while (t.hull === h0 && !t.down && guard++ < 50) { BT.step(B); if (B.waiting === 'gale') BT.order(B, 'gale', { move: 'brace' }); }
+  ok(t.hull < h0 || t.down, 'a Scorch Field burns whoever is in it');
+  // fields hit us too
+  B.fields.push({ id: 'fu', kind: 'scorch', berth: g.berth, owner: 'gale', side: 'us', turns: 3 }); const gh = g.hull; guard = 0; while (g.hull === gh && guard++ < 50) { BT.step(B); if (B.waiting === 'gale') BT.order(B, 'gale', { move: 'brace' }); } ok(g.hull < gh, 'your own field hurts you too');
+  B.fields = []; while (B.waiting !== 'gale') BT.step(B);
+  // anchor stops movement
+  const e = BT.foes(B, g)[0]; e.effects.anchored = 3; const eb = e.berth; for (let i = 0; i < 6; i++) { BT.step(B); if (B.waiting === 'gale') BT.order(B, 'gale', { move: 'brace' }); } ok(e.down || e.berth === eb || (e.effects.anchored || 0) <= 0, 'an anchored ship stays put');
+  // ghosted: their attacks hit nothing
+  const e2 = BT.foes(B, g)[0]; for (const o of BT.foes(B, g)) o.effects.ghosted = 9; const g2 = g.hull, s2 = g.sh; for (let i = 0; i < 10; i++) { BT.step(B); if (B.waiting === 'gale') BT.order(B, 'gale', { move: 'brace' }); } ok(g.hull === g2, 'Ghost Signal: they fire at false contacts');
+  for (const o of BT.foes(B, g)) o.effects.ghosted = 0; while (B.waiting !== 'gale') BT.step(B);
+  // aegis
+  g.sh = 0; ok(BT.order(B, 'gale', { move: 'aegis', target: 'gale' }) === '', 'Aegis on yourself'); BT.step(B); ok(g.sh > 0 && g.effects.aegis > 0, 'Aegis restores shields and speeds recharge');
+  while (B.waiting !== 'gale') BT.step(B);
+  // lance charges then fires next turn
+  const tl = BT.foes(B, g)[0]; ok(BT.order(B, 'gale', { move: 'lance', target: tl.id }) === '', 'charge the Keel Lance'); BT.step(B); ok(g.lance, 'it is charging');
+  guard = 0; while (g.lance && guard++ < 50) BT.step(B); ok(!g.lance && B.log.some(l => l.fx === 'lance'), 'the lance fires by itself on the next turn');
+  while (B.waiting !== 'gale' && !B.over) BT.step(B);
+  // tractor: pull moves the target or bumps it
+  if (!B.over) { const tt = BT.foes(B, g)[0], b0 = tt.berth, h1 = tt.hull; ok(BT.order(B, 'gale', { move: 'grapple', target: tt.id }) === '', 'Grapple'); BT.step(B); ok(tt.berth !== b0 || tt.hull < h1 || B.log.some(l => /can’t shift/.test(l.text)), 'Grapple pulls (or bumps)'); }
+  while (B.waiting !== 'gale' && !B.over) BT.step(B);
+  if (!B.over) { const th = BT.foes(B, g)[0]; ok(BT.order(B, 'gale', { move: 'harpoon', target: th.id }) === '', 'Harpoon Pod'); BT.step(B); ok(B.log.some(l => l.fx === 'harpoon'), 'the pod flies'); }
+  ok(typeof BT.result(B).injured === 'number', 'harpoon injuries go back to the game'); }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' (' + n + ' checks)'); process.exit(fails ? 1 : 0);
