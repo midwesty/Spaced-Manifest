@@ -115,6 +115,7 @@ A new mission type alongside the automated combat. Built in three playable stage
 - [ ] Later (Mat, Dec 14): a bigger build area per deck (about 44 × 28, room added on all sides, saves moved over). Held off: risky, not needed for hull pieces.
 - [ ] Later (Mat, Dec 14): offer the turn-based battle elsewhere, e.g. "Take command" when the Gale is in an automated fight (raids and events), keeping the automated version too. Scope first.
 - [x] Keel Lance and prow fittings as hull parts on the nose (built v0.134); old rooms handed back as stowed parts.
+- [ ] Small: with no gun crew, the greyed Keel Lance says "Nobody is assigned to the keel lance"; it should say it needs gun crew (it's a hull part now). Next battle build.
 - [ ] Stage 2, Full arsenal (the rest): rescuing allies' and neutrals' crews after a fight (with the multiplayer stage); sharing battle replays with the fleet (with the multiplayer stage).
 - [ ] Stage 3, Together: multiplayer using the same prep lobby with people joining; the keeper as referee; queued moves; referee hand-off, Hold, version check; rewards split into each player's station bank; the keeper assigns captured ships. Try the existing check-ins and mail first; tell Mat before any hub script change.
 - [ ] Battles, version two: section damage (beyond bow/stern), Hull Breach and Disabled lasting after battle with specific repairs, targetable boss sections, munitions as a full resource, Battle Rank effects outside battle, boarding fights, damage types, multi-ship fleets in multiplayer.
