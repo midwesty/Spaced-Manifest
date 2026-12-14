@@ -2,6 +2,15 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.132.0",
+   "date": "Dec 14, 2026",
+   "title": "battles: CAM's walkthrough and the Handbook",
+   "items": [
+    "Your first battle, CAM walks you through it in a box at the top of the panel: the Sphere and turn order, giving an Order, the Helm bar, watching hull and heat. Next, or Skip the walkthrough. The Battle stations card can turn it back on.",
+    "The Handbook has a new Battles category: every Order, Helm move, effect, field, mission, medal and piece of battle stock, with what it needs. The battle tips moved there too."
+   ]
+  },
+  {
    "v": "v0.131.0",
    "date": "Dec 14, 2026",
    "title": "battles: watch again",

@@ -159,7 +159,9 @@ function open(o) {   // o: { B, D, S (our ship, for its model), settings, done(r
       <div class="bcams" role="group" aria-label="Camera">${[['overview', '🌐 Overview'], ['mine', '⛵ My ship'], ['target', '⌖ Target']].map(([k, l]) => `<button class="btn small" data-bcam="${k}">${l}</button>`).join('')}</div></div>
     <div class="bpanel" id="bpanel"></div></div>`;
   document.body.appendChild(el); document.body.classList.add('inbattle');
-  const st = { sel: null, mode: null, move: null, speed: (o.settings && o.settings.battleSpeed) || 1, filter: 'all', busy: false, seen: B.log.length, logOpen: true, closing: false, replay: !!o.replay };
+  const st = { sel: null, mode: null, move: null, speed: (o.settings && o.settings.battleSpeed) || 1, filter: 'all', busy: false, seen: B.log.length, logOpen: true, closing: false, replay: !!o.replay, tut: o.tutorial && !o.replay && D.battle.tutorial ? 0 : -1 };
+  const TUT = (D.battle.tutorial || {}).steps || [];
+  function tutNext(why) { if (st.tut < 0) return; const s0 = TUT[st.tut]; if (!s0 || (why !== 'next' && s0.until !== why)) return; st.tut++; if (st.tut >= TUT.length) { st.tut = -1; if (o.tutorialDone) o.tutorialDone(); } else o.announce('CAM: ' + TUT[st.tut].text); draw(); }
   const $ = s => el.querySelector(s), g = () => BT.shipById(B, 'gale');
   const V = scene3d($('#bstage'), B, D, o.S, { pick: id => onPick(id), sel: () => st.sel, tick: dt => { if (!B.over && !st.paused) BT.helmTick(B, dt * (o.settings && o.settings.helmSpeed ? o.settings.helmSpeed : 1)); }, labels: placeLabels, sound: o.sound, flash: e => flash(e) });
   if (!V) { $('#bstage').insertAdjacentHTML('afterbegin', '<p class="muted" style="padding:12px">3D isn’t available on this device, so the battle runs from the lists alone.</p>'); }
@@ -179,15 +181,15 @@ function open(o) {   // o: { B, D, S (our ship, for its model), settings, done(r
   function flash(e) { const b = $('#bbanner'); b.textContent = e.crit ? 'CRITICAL HIT' : 'Heavy hit'; b.hidden = false; b.className = 'bbanner on' + (e.side === 'them' ? ' them' : ''); setTimeout(() => { b.hidden = true; b.className = 'bbanner'; }, calm() ? 1200 : 900); }
   function onPick(id) { const s = BT.shipById(B, id); if (!s) return; if (st.mode === 'target' && st.move) { const m = D.battle.orders.find(x => x.id === st.move), ok = BT.targetsFor(B, g(), st.move, D).includes(s); if (ok) { give({ move: st.move, target: id }); return; } }
     if (st.mode === 'helmTarget' && s.side === 'them') { doHelm({ kind: st.helmKind, target: id }); return; } st.sel = id; draw(); }
-  function give(order) { if (st.replay) return; const e = BT.order(B, 'gale', order); if (e) { o.sound('alert'); o.toast(e); return; } o.sound('click'); st.mode = null; st.move = null; if (V) V.highlight(null); draw(); run(); }
-  function doHelm(h) { if (st.replay) return; const e = BT.helm(B, 'gale', h); if (e) { o.sound('alert'); o.toast(e); return; } st.mode = null; st.helmKind = null; draw(); animateNew(); }
+  function give(order) { if (st.replay) return; const e = BT.order(B, 'gale', order); if (e) { o.sound('alert'); o.toast(e); return; } tutNext('ordered'); o.sound('click'); st.mode = null; st.move = null; if (V) V.highlight(null); draw(); run(); }
+  function doHelm(h) { if (st.replay) return; const e = BT.helm(B, 'gale', h); if (e) { o.sound('alert'); o.toast(e); return; } tutNext('helm'); st.mode = null; st.helmKind = null; draw(); animateNew(); }
   // the panel
   function draw() {
     const s = g(), P = $('#bpanel'), mv = BT.movesOf(B, s, D), waiting = B.waiting === 'gale', q = B.queued.gale, ord = BT.turnOrder(B, B.R.orderAhead), R = B.R;
     const who = id => { const x = BT.shipById(B, id); return x ? `<span class="bchip" style="--sc:${SIDE[x.side].col}" title="${esc(cap(x.name))}"><span class="bshape">${SIDE[x.side].shape}</span>${esc(x.icon || '')} ${esc(x.name.replace(/^the /, '').split(' ')[0])}</span>` : ''; };
     const pct = (a, b) => Math.max(0, Math.min(100, a / Math.max(1, b) * 100));
     const foes = BT.foes(B, s), sel = st.sel && BT.shipById(B, st.sel), card = sel ? BT.card(B, 'gale', sel.id) : null;
-    const html = `${st.replay ? `<div class="breplay" role="status"><strong>▶ Replay</strong> <span class="muted">${esc(o.replayLabel || '')}</span> <button class="btn small" id="bstop">■ Stop</button></div>` : ''}<div class="bhead"><strong>${esc(B.opening.label)}</strong> · round ${B.round + 1} of ${R.turnCap} <span class="muted">· ${esc((D.battle.factions.find(f => f.id === B.faction) || {}).label || '')}${B.sys ? ' · ' + esc(B.sys.name) : ''}</span>
+    const html = `${st.tut >= 0 && TUT[st.tut] ? `<div class="btut" role="status"><strong>CAM:</strong> ${esc(TUT[st.tut].text)} <span class="row" style="gap:4px;margin-top:4px">${TUT[st.tut].until === 'next' ? `<button class="btn small primary" id="btutnext">${st.tut === TUT.length - 1 ? 'Got it' : 'Next'}</button>` : ''}<button class="btn small" id="btutskip">Skip the walkthrough</button></span></div>` : ''}${st.replay ? `<div class="breplay" role="status"><strong>▶ Replay</strong> <span class="muted">${esc(o.replayLabel || '')}</span> <button class="btn small" id="bstop">■ Stop</button></div>` : ''}<div class="bhead"><strong>${esc(B.opening.label)}</strong> · round ${B.round + 1} of ${R.turnCap} <span class="muted">· ${esc((D.battle.factions.find(f => f.id === B.faction) || {}).label || '')}${B.sys ? ' · ' + esc(B.sys.name) : ''}</span>
         <span class="bspeed" role="group" aria-label="Animation speed">${[[1, '1×'], [2, '2×'], [0, 'Skip']].map(([v, l]) => `<button class="btn small${st.speed === v ? ' primary' : ''}" data-bspd="${v}" aria-pressed="${st.speed === v}">${l}</button>`).join('')}</span></div>
       <div class="border" aria-label="Turn order"><span class="muted" style="font-size:.8rem">Next:</span> ${ord.map(who).join('<span aria-hidden="true">›</span>')}</div>
       <section class="bme"><div class="row" style="justify-content:space-between"><strong>⛵ ${esc(cap(s.name))}</strong><span class="muted" style="font-size:.82rem">${esc(B.berths[s.berth].name)}</span></div>
@@ -222,6 +224,7 @@ function open(o) {   // o: { B, D, S (our ship, for its model), settings, done(r
     now.forEach((n, i) => { const old = P.children[i]; if (old.__h !== n.__h) { P.replaceChild(n, old); wire(n); } });
   }
   function wire(P) {
+    { const tn = P.querySelector('#btutnext'); if (tn) tn.onclick = () => tutNext('next'); const tk = P.querySelector('#btutskip'); if (tk) tk.onclick = () => { st.tut = -1; if (o.tutorialDone) o.tutorialDone(); draw(); }; }
     { const sb = P.querySelector('#bstop'); if (sb) sb.onclick = () => { st.closing = true; close(); }; }
     P.querySelectorAll('[data-bspd]').forEach(b => b.onclick = () => { st.speed = +b.dataset.bspd; if (o.settings) o.settings.battleSpeed = st.speed; draw(); });
     P.querySelectorAll('[data-bh]').forEach(b => b.onclick = () => { const k = b.dataset.bh; if (g().helm.charges < 1) { o.toast('The helm bar isn’t ready yet.'); return; } if (k === 'come_about' || k === 'angle') { st.mode = 'helmTarget'; st.helmKind = k; draw(); return; } if (k === 'reroute') { st.mode = 'reroute'; draw(); return; } doHelm({ kind: k }); });

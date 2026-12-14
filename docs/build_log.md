@@ -1,5 +1,8 @@
 # Build log
 
+## v0.132.0 — battles: CAM's walkthrough and the Handbook (Dec 14, 2026)
+- Your first battle, CAM walks you through it in a box at the top of the panel: the Sphere and turn order, giving an Order, the Helm bar, watching hull and heat. Next, or Skip the walkthrough. The Battle stations card can turn it back on.
+- The Handbook has a new Battles category: every Order, Helm move, effect, field, mission, medal and piece of battle stock, with what it needs. The battle tips moved there too.
 ## v0.131.0 — battles: watch again (Dec 14, 2026)
 - Battle stations keeps your last 5 fights under ▶ Watch again. A replay plays the fight exactly as it went: same moves, hits, camera cuts and callouts. Change the speed, move the camera, or Stop. You can't give orders, and nothing in it touches your ship.
 - Replays are kept with your save. Sharing them with your fleet comes with the multiplayer stage.

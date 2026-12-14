@@ -22,6 +22,10 @@
    "Space"
   ],
   [
+   "battle",
+   "Battles"
+  ],
+  [
    "colonies",
    "Colonies"
   ],
@@ -816,7 +820,7 @@
   },
   {
    "id": "panel:battleprep",
-   "cat": "space",
+   "cat": "battle",
    "title": "Battle stations: getting ready",
    "text": "Before every fight: Intel shows what’s coming (better sensors show more). Crew check shows which battle stations are manned, with Man it now to put a free crew member on one. Fabricate builds battle stock (Swarm Seekers, Twin Hammers, Chaff Bloom, revive drones) from your stores into the magazine; build a magazine room to hold more. Loadout picks how much to take (up to 12 of each), your starting power, and a wingmate if you have a hangar. Whatever you don’t use stays in the magazine.",
    "go": {
@@ -827,7 +831,7 @@
   },
   {
    "id": "panel:battles",
-   "cat": "space",
+   "cat": "battle",
    "title": "Battle stations",
    "text": "Space → Missions → Seek a fight. You command the ship turn by turn inside a 3D sphere of berths. Orders (attacks, repairs, moving, scans) wait for your place in the turn list at the top; pick one ahead and it runs when your turn comes. Helm moves (vent heat, turn your bow, angle shields, reroute power, a picket drone) use the Helm bar and work any time you have a charge. The bow is your toughest side, the stern the weakest; shields are full toward one ship and half elsewhere. What you’ve built decides your moves: gun pods, a drone bay, a hangar for a wingmate. Tap any ship for its card; better sensors show more, including what an enemy means to do next. Your ship is never destroyed: beaten, CAM pulls you out. The rest of the ship waits while you fight, and an hour passes aboard.",
    "go": {
@@ -954,7 +958,7 @@
   },
   {
    "id": "panel:battlerooms",
-   "cat": "space",
+   "cat": "battle",
    "title": "Battle rooms and fields",
    "text": "Some rooms give you new battle moves. A tractor beam grabs ships (Grapple pulls, Shove pushes, Anchor holds). A shield projector throws shields onto you or an ally (Aegis). An ECM suite fools enemies (Ghost Signal) and lays Static Fog. A harpoon pod bay sends a crewed pod to sabotage a ship. A Keel Lance charges for a turn, then one shot goes through every enemy in line. Prow fittings ram at close range. Fields (Scorch, Drag, Static Fog) sit in one berth for 3 turns and hit anyone there, your ships too; berths with a field show a warning before you burn into them. Upgrading a room to Mk II or Mk III unlocks more moves.",
    "go": {
@@ -965,7 +969,7 @@
   },
   {
    "id": "panel:battlemissions",
-   "cat": "space",
+   "cat": "battle",
    "title": "Kinds of fight",
    "text": "Pick a mission on the prep screen. Skirmish: beat them or hold until they leave. Escort: keep the freighters alive (more salvage for each one saved). Hold out: survive 10 turns while more arrive. Flagship hunt: disable the flagship and the rest run. Wreck field: wrecks soak up shots, and salvage is richer. Blockade: beat them, or reach the outer shell and Withdraw to break through. Any: take what comes. Interpose lets you cover an ally, and Bulwark (with a shield projector) spreads your brace to ships close by.",
    "go": {
@@ -976,7 +980,7 @@
   },
   {
    "id": "panel:battlerank",
-   "cat": "space",
+   "cat": "battle",
    "title": "Battle Rank and medals",
    "text": "Every fight earns Battle Rank points: more for a win, more for harder fights, and more for each medal. Medals come from how you fought: winning without a scratch, sweeping 5 or more ships, saving every freighter, downing a flagship, holding out, breaking a blockade, coming back with a revive drone, or winning deep out. The crew get a few fights a day before they need a rest (Settings has a switch to lift that for testing).",
    "go": {
@@ -987,9 +991,20 @@
   },
   {
    "id": "panel:battlereplay",
-   "cat": "space",
+   "cat": "battle",
    "title": "Watching a fight again",
    "text": "Battle stations keeps your last 5 fights under Watch again. A replay plays the fight out exactly as it went, with the same moves, hits and camera cuts. You can change the speed, move the camera or stop it, but you can't give orders. Nothing in it changes your ship.",
+   "go": {
+    "tab": "missions",
+    "sub": "missions"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:battlehandbook",
+   "cat": "battle",
+   "title": "Battles in the Handbook",
+   "text": "Every battle Order, Helm move, effect, field, mission, medal and piece of battle stock has its own Handbook entry (the ? at the top, category Battles). CAM walks you through your first fight; the Battle stations card can turn that walkthrough back on.",
    "go": {
     "tab": "missions",
     "sub": "missions"

@@ -1376,6 +1376,7 @@ def steps(pg, name):
         pg.screenshot(path=f'{SHOTS}/{name}_60_battle.png')
         if pg.locator('#battle [data-bo="point_guns"]').count() < 1: errors.append(f'{name}: the battle shows no orders')
         if pg.locator('#battle .blab').count() < 2: errors.append(f'{name}: no ship labels over the 3D battle')
+        if pg.locator('#battle .btut').count() < 1: errors.append(f'{name}: CAM did not walk us through the first battle')
         pg.locator('[data-bspd="0"]').click(); pg.wait_for_timeout(200)
         for k in range(120):
             if pg.locator('#battle .bsum').count(): break
@@ -1406,6 +1407,8 @@ def steps(pg, name):
             if pg.locator('#bpmis').count() < 1: errors.append(f'{name}: no mission picker on the prep screen')
             else: pg.select_option('#bpmis', 'escort'); pg.wait_for_timeout(400); pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_63_mission.png')
             pg.click('#bpx'); pg.wait_for_timeout(300)
+            pg.evaluate("UI_DEBUG.openHandbook('Keel Lance')"); pg.wait_for_timeout(500)
+            if 'Order: Keel Lance' not in pg.inner_text('#main'): errors.append(f'{name}: battle moves are missing from the Handbook')
 
 def wide(p, name, vp):   # v0.94: the new layout on a wide screen, then narrower
     ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']

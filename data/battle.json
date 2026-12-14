@@ -1268,5 +1268,36 @@
    "chaff",
    "repair"
   ]
+ },
+ "tutorial": {
+  "_about": "v0.132: CAM's first-battle walkthrough. Each step shows until its 'until' happens or you tap Next. Placeholder wording.",
+  "_placeholder": true,
+  "steps": [
+   {
+    "id": "sphere",
+    "text": "This is the Sphere. Ships sit in berths across three shells. The row at the top is the turn order: who acts next.",
+    "until": "next"
+   },
+   {
+    "id": "order",
+    "text": "Your turn. Pick an Order, like Point Guns, then tap a target. You can queue your next order while the others act.",
+    "until": "ordered"
+   },
+   {
+    "id": "helm",
+    "text": "The Helm bar fills over time. Spend a charge whenever you like, even on their turn: Vent heat, Come About, Angle Shields.",
+    "until": "helm"
+   },
+   {
+    "id": "watch",
+    "text": "Keep an eye on hull, shields and heat. Brace takes the edge off a big hit; Vent clears heat before it hurts.",
+    "until": "next"
+   },
+   {
+    "id": "done",
+    "text": "That's the basics. Every move is in the Handbook (the ? at the top), under Battles. Good hunting, Captain.",
+    "until": "next"
+   }
+  ]
  }
 }

@@ -708,3 +708,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.131 — watch again
 - [ ] After a fight, Battle stations shows ▶ Watch again. Watch one: it plays out the same as you remember (same result and rounds).
 - [ ] During a replay, order buttons do nothing; Stop closes it. Your ship is untouched afterwards.
+
+## v0.132 — walkthrough and Handbook
+- [ ] First battle: CAM's walkthrough box shows at the top of the panel, moves on when you give an order and use the Helm, and can be skipped.
+- [ ] Battle stations → Show CAM's battle walkthrough again: the next fight shows it again.
+- [ ] Handbook (?) → category Battles: every order, helm move, effect, field, mission, medal and stock item is there.
