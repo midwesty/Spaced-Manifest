@@ -111,6 +111,8 @@ A new mission type alongside the automated combat. Built in three playable stage
 - [x] Bosses: Resolve, phases, bonus Helm moves, calling for help (built v0.130).
 - [x] Battle replays: the last 5 fights, watch again (built v0.131).
 - [x] CAM's first-battle walkthrough and a Battles Handbook category (built v0.132).
+- [ ] Fix (Mat's phone test, Dec 14): the Gale shows as a plain cone in battle instead of its real model. Cause found: the battle's ship-model builder crashes on any ship with windows looking out into space (it has no link to the game to check which way a window faces), so it falls back to a cone. Phones and desktop alike; fresh ships without windows look fine. Small fix; fold into the next battle build, plus a test with windows.
+- [ ] Later (Mat, Dec 14): offer the turn-based battle elsewhere, e.g. "Take command" when the Gale is in an automated fight (raids and events), keeping the automated version too. Scope first.
 - [ ] Keel Lance and prow fittings as hull pieces instead of rooms (Mat, Dec 14): the Lance runs along the keel and the prow fittings sit on the bow. The deck build limits may need extending to make room. Fold into the next battle build.
 - [ ] Stage 2, Full arsenal (the rest): rescuing allies' and neutrals' crews after a fight (with the multiplayer stage); sharing battle replays with the fleet (with the multiplayer stage).
 - [ ] Stage 3, Together: multiplayer using the same prep lobby with people joining; the keeper as referee; queued moves; referee hand-off, Hold, version check; rewards split into each player's station bank; the keeper assigns captured ships. Try the existing check-ins and mail first; tell Mat before any hub script change.
@@ -118,7 +120,14 @@ A new mission type alongside the automated combat. Built in three playable stage
 - [x] E2. Mid-flight meet-ups (built v0.123 for supply runs and seed ships; freight flights later): 🛡 Send an escort on any flight out (flight card, map list, and under Escorts as "catch up with a flight already out"); the planner shows where and when it catches up, or offers to meet at the destination. 🤝 Meet this flight: a ready craft or another flight meets it to swap cargo, people and sleepers, then each carries on (uses: resupply a seed ship, split a delivery, swap people, help a damaged craft, forgotten cargo). Distress planner lists flights already out to turn aside. Meetings show on the map and in lists.
 
 ## Needs scoping
-- [ ] Choose your path: play as a pirate or criminal if you want — attack, board and capture NPC ships, piracy and smuggling, bounties on you, a reputation that opens some doors and closes others (builds on prize ships, capture missions and Run Gunners).
+- [ ] Choose your path: factions, influence and the shady side (scoped Dec 14; full design in docs/design.md, "Factions, influence and choosing your path"). Folds in: each ark's own currency, trade runs to native peoples, jobs board rescue and scan jobs, raider bases to track down, food types split, retaliation part 2.
+  - [ ] A: Powers and local factions, influence tiers (planet → system → galaxy), allies and rivals, renown, a standings screen; the galaxy updating on the real calendar.
+  - [ ] B: commodities (about 35–45, their own cargo hold), economy types, markets with supply and demand, faction states.
+  - [ ] C: faction job boards, bounty hunting with the battle system, rare goods, selling scan data, engineers.
+  - [ ] D: the shady side: ransom, handing captives over, marooning; protection, bribes, smuggling, fences; village tribute, raids and occupation; shady laws; bounties on you and hunters; crew reacting.
+  - [ ] E: settlement charters (colony, outpost, raider haven, fortress), capturing outposts, factions expanding.
+  - [ ] F: a shadow group, then your own faction on the map, then politics.
+  - [ ] Open: how often the galaxy updates (Mat leaning more often than 6 hours).
 - [ ] Walkable villages (reuse the colony map) once villages exist.
 - [ ] Company ships flying routes for real (shuttle lines to nearby colonies and stations, on the map, raidable), together with NPC traffic below.
 - [ ] Crew can ask to be relieved of duty, or be released, to join another ship, a colony or a job elsewhere, once the universe has more places to go.
