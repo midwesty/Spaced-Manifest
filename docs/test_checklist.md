@@ -658,3 +658,13 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.124 — freight meet-ups and station passengers
 - [ ] With a freight flight out: Our flights out lists it. Send an escort, meet it to swap cargo, and with a distress call up, turn it aside.
 - [ ] A shuttle line with a fleet station on its route: book a seat to the station. When the run arrives, the person moves in there.
+
+## v0.125 — battles, Stage 1
+- [ ] Space → Missions → Seek a fight. The battle opens in 3D with your ship and the enemies labelled.
+- [ ] On your turn, pick Point Guns and a target (tap a ship or the list). Queue an order while enemies act.
+- [ ] Use the Helm: Vent when hot, Come About, Angle Shields, Reroute. The bar refills; it holds 2.
+- [ ] With gun pods, a drone bay or a hangar built and crewed: Pod Volley, Patch Drones, Gnat Swarm, Wingmate.
+- [ ] Watch for camera cuts on critical hits, crew callouts, and enemy intent markers (better sensors show more).
+- [ ] Try 2× and Skip. Try Reduce motion (Settings).
+- [ ] Win or lose: the summary shows salvage, damage and crew experience. Back to the ship: an hour has passed, rooms may need repair.
+- [ ] Close the tab mid-battle and reopen: you're back in the fight.

@@ -5,9 +5,9 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
 const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', crewNames: 'names.json', morale: 'morale.json', freight: 'freight.json', changes: 'changes.json', leases: 'leases.json', hours: 'hours.json', traffic: 'traffic.json', villages: 'villages.json', tips: 'tips.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', economy: 'economy.json', challenges: 'challenges.json', fleet: 'fleet.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
-  config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json' };
+  config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json', battle: 'battle.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true, eventSlow: true }, toastT: 0, lastLogLen: 0 };
-window.UI_DEBUG = UI; UI.openShipCard = id => openShipCard(id); UI.bugReportText = () => bugReportText(); UI.openWhatsNew = s => openWhatsNew(s); UI.T = { fleetLive: () => fleetLive(), stationList: () => stationList(), stationEngine: id => stationEngine(id), needsYou: () => needsYou(), sta: () => STA, fst: () => FST, stn: () => STN(), saveHelm: () => saveHelm(), home: () => HOME }; UI.openVault = openVault; UI.openVisitor = p => openVisitor(p); UI.portrait = (...a) => portrait(...a); UI.openPerson = openPerson;
+window.UI_DEBUG = UI; UI.openShipCard = id => openShipCard(id); UI.startBattle = (o, sv) => startBattle(o, sv); UI.bugReportText = () => bugReportText(); UI.openWhatsNew = s => openWhatsNew(s); UI.T = { fleetLive: () => fleetLive(), stationList: () => stationList(), stationEngine: id => stationEngine(id), needsYou: () => needsYou(), sta: () => STA, fst: () => FST, stn: () => STN(), saveHelm: () => saveHelm(), home: () => HOME }; UI.openVault = openVault; UI.openVisitor = p => openVisitor(p); UI.portrait = (...a) => portrait(...a); UI.openPerson = openPerson;
 try { UI.statusOpen = localStorage.getItem('manifest.statusOpen') !== '0'; } catch (_) {}
 document.addEventListener('toggle', e => { if (e.target && e.target.id === 'statusbox') { UI.statusOpen = e.target.open; try { localStorage.setItem('manifest.statusOpen', e.target.open ? '1' : '0'); } catch (_) {} } }, true);   // read-only peek for the test harness
 let D, S, HOME = null;   // HOME: our own ship's engine; SIM can be a station's while we hold its helm (v0.72)
@@ -327,6 +327,7 @@ function renderGame() {
   app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { AUDIO.play('click'); const cs = S.cases || [], nc = cs.map(c => c.id).join(','); if (b.dataset.tab === 'crew') { if (UI.tab !== 'crew' && cs.length && cs.some(c => !(UI.casesSeen || '').split(',').includes(c.id))) UI.crewSeg = 'authority'; UI.casesSeen = nc; } UI.tab = b.dataset.tab; app.querySelectorAll('[data-tab]').forEach(x => { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); renderMain(); $('#main').focus(); });
   renderTop(); renderCam(); renderMain();
   AUDIO.music('ship');
+  if (HOME && HOME.S && HOME.S.battleNow && window.BATTLE) { try { const sv = JSON.parse(HOME.S.battleNow); setTimeout(() => startBattle(null, sv), 600); } catch (e) { delete HOME.S.battleNow; } }   // v0.125: back into the fight you left
 }
 function clockText() {
   const d = Math.floor(S.t / SIM.DAY) + 1, m = S.t % SIM.DAY;
@@ -2591,6 +2592,25 @@ function viewMissions(m) {
     m.insertAdjacentHTML('afterbegin', `<section class="card" style="border-color:#c98a2e" id="contracts"><h3 style="margin:0 0 4px">📋 Requests and trails</h3><ul class="plain">${cts.map(c => { const sy = SIM_sys(c.sys), here = c.sys === S.map.here && !S.map.trip;
       return `<li><span><strong>${esc(c.label)}</strong> <span class="muted" style="font-size:.85rem">· ${esc(nm(c.type))} · at ${esc(sy ? sy.name : '?')} · ${Math.max(1, Math.ceil((c.until - S.t) / SIM.DAY))} days left${here ? '' : ' · fly there first'}</span></span>${here ? `<button class="btn small" data-ctgo="${esc(c.type)}">Plan it</button>` : ''}</li>`; }).join('')}</ul></section>`);
     m.querySelectorAll('[data-ctgo]').forEach(b => b.onclick = () => { sel.type = b.dataset.ctgo; sel.target = null; renderMain(); }); } }
+  m.insertAdjacentHTML('afterbegin', battleCardHTML()); wireBattleCard(m);
+}
+/* ---------- v0.125: turn-based battles (the fight runs in js/battle.js, the screen in js/battleview.js) ---------- */
+function battleCardHTML() {
+  if (!D.battle || !window.BATTLE || !window.BVIEW || window.SIM !== HOME) return ''; const why = SIM.battleWhy(); if (/switched off/.test(why)) return '';
+  const region = SIM.battleSetup ? (['home', 'near', 'deep'][(SIM.battleSetup().tier || 1) - 1]) : 'home', tier = region === 'deep' ? 3 : region === 'near' ? 2 : 1, b = S.battles || { n: 0, won: 0 };
+  return `<section class="card" id="battlecard"><h3 style="margin:0 0 4px">⚔ Battle stations</h3><p style="margin:0 0 6px;font-size:.9rem">Go looking for a fight: raiders and worse, out here. You command the ${esc(SIM.bareShip(S.shipName))} turn by turn in a 3D battle sphere; what you've built decides your moves. ${tier === 1 ? 'Near Landfall the fights are gentler.' : tier === 2 ? 'Out here, fights are harder.' : 'This deep, expect tough fights.'}</p>
+    <p class="muted" style="font-size:.82rem;margin:0 0 6px">${b.n ? b.n + ' battle' + (b.n > 1 ? 's' : '') + ' fought, ' + b.won + ' won. ' : ''}The ship's other clocks wait while you fight; an hour passes aboard.</p>
+    <div class="row"><button class="btn primary" id="btgo"${why ? ' aria-disabled="true"' : ''}>⚔ Seek a fight</button></div>${why ? '<p class="muted" style="font-size:.85rem">' + esc(why) + '</p>' : ''}</section>`;
+}
+function wireBattleCard(m) { const b = m.querySelector('#btgo'); if (b) b.onclick = () => startBattle(); if (m.querySelector('#battlecard')) tip('panel:battles'); }
+function startBattle(o, saved) {
+  if (window.SIM !== HOME) return toast('Battles launch from your own ship’s helm.'); const why = saved ? '' : SIM.battleWhy(); if (why) { AUDIO.play('alert'); return toast(why); }
+  let B; try { B = saved ? BATTLE.revive(saved, D) : BATTLE.start(SIM.battleSetup(o || {}), D); } catch (e) { console.warn(e); return toast('The battle couldn’t start: ' + (e.message || e)); }
+  UI.inBattle = true; closeSheet(true); AUDIO.play('klaxon');
+  BVIEW.open({ B, D, S: HOME.S, settings: UI.settings, sound: id => AUDIO.play(id), music: id => AUDIO.music(id), announce, toast,
+    save: x => { try { HOME.S.battleNow = JSON.stringify(x); } catch (e) {} },
+    done: R => { delete HOME.S.battleNow; const res = HOME.battleFinish(R); save().catch(() => {}); return res; },
+    closed: () => { UI.inBattle = false; delete HOME.S.battleNow; try { HOME.advance((D.battle.rules.hourOnReturn) || 60); } catch (e) { console.warn(e); } AUDIO.music('ship'); renderAll(); } });
 }
 function prizesHTML(pz) {
   const air = SIM.hasRoom('eva_airlock');
@@ -2767,7 +2787,7 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="smute"${AUDIO.settings().muted ? ' checked' : ''} style="width:22px;height:22px"> Mute all sound</label>
    <label class="field"><span>While you're away</span><select id="soff">${D.config.offline.modes.map(x => `<option value="${x.id}"${S.cfg.offlineMode === x.id ? ' selected' : ''}>${x.id[0].toUpperCase() + x.id.slice(1)} — ${esc(x.note)}</option>`).join('')}</select></label></section>
   <section class="card"><details><summary>Admin tools (testing)</summary>
-   <div class="row" style="margin-top:8px"><button class="btn small" data-ad="res">+50 of everything</button><button class="btn small" data-ad="trust">Trust +20</button><button class="btn small" data-ad="villages">Reveal villages here</button><button class="btn small" data-ad="day">Skip 1 day</button><button class="btn small" data-ad="colony">Found a test colony here</button><label class="row" style="min-height:40px;gap:6px"><input type="checkbox" id="sport"${UI.settings.teleport ? ' checked' : ''} style="width:22px;height:22px"> ⚡ Teleport on the star map (testing only)</label><button class="btn small" data-ad="week">Skip 7 days</button><button class="btn small" data-ad="wake">Wake CAM's pick instantly</button><button class="btn small" data-ad="build">Finish construction</button><button class="btn small" data-ad="heal">Heal everyone</button></div>
+   <div class="row" style="margin-top:8px"><button class="btn small" data-ad="battle">⚔ Start a battle now</button><button class="btn small" data-ad="battle3">⚔ A deep-space battle</button><button class="btn small" data-ad="res">+50 of everything</button><button class="btn small" data-ad="trust">Trust +20</button><button class="btn small" data-ad="villages">Reveal villages here</button><button class="btn small" data-ad="day">Skip 1 day</button><button class="btn small" data-ad="colony">Found a test colony here</button><label class="row" style="min-height:40px;gap:6px"><input type="checkbox" id="sport"${UI.settings.teleport ? ' checked' : ''} style="width:22px;height:22px"> ⚡ Teleport on the star map (testing only)</label><button class="btn small" data-ad="week">Skip 7 days</button><button class="btn small" data-ad="wake">Wake CAM's pick instantly</button><button class="btn small" data-ad="build">Finish construction</button><button class="btn small" data-ad="heal">Heal everyone</button></div>
    ${S.station ? `<div class="card" style="margin-top:8px;padding:8px" id="strescue"><strong>🛰 ${esc(S.station.name)}</strong>${atHelm() && STA.size && STA.size[STA.id] ? `<p class="muted" style="font-size:.84rem;margin:2px 0" id="stsize">Save size: ${Math.round(STA.size[STA.id].packed / 1000)}k of ${Math.round(STA.size[STA.id].max / 1000)}k shared space (${Math.round(STA.size[STA.id].raw / 1000)}k before packing).</p>` : ''}<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px"><button class="btn small" data-ad="strestore">Restore the station (bring everyone back, repair everything)</button><button class="btn small" data-ad="stsupply">Restore starting supplies (top up only)</button><button class="btn small" data-ad="stbackups">Earlier copies on this device…</button></div></div>` : ''}
    <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap;align-items:flex-end"><label class="field" style="margin:0"><span>Trigger an event now</span><select id="adev">${(D.events && D.events.kinds || []).map(k => `<option value="${esc(k.id)}">${esc((k.icon || '') + ' ' + k.label)}</option>`).join('')}<option value="prize">🏴 A beaten raider to board (prize)</option><option value="colony_raid">🏕 A raid on one of our colonies</option><option value="comms_request">📡 A signal for the comms team to trace</option><option value="lab_request">🔬 A sample request from the lab</option><option value="raider_trail">🎯 A raider trail to follow</option><option value="convoy_request">🛡 A convoy that needs an escort</option></select></label><button class="btn small" id="adevgo">Trigger</button></div>
    ${[...new Set(Object.keys(SIM.SWITCH_DEFAULTS || {}).concat(Object.keys(S.cfg.switches)))].map(k => { const on = S.cfg.switches[k] != null ? !!S.cfg.switches[k] : !!(SIM.SWITCH_DEFAULTS || {})[k]; return `<label class="row" style="min-height:36px"><input type="checkbox" data-sw="${k}"${on ? ' checked' : ''}> ${esc(SWITCH_LABELS[k] || k)} <span class="muted" style="font-size:.8rem">(${esc(k)})</span></label>`; }).join('')}
@@ -2816,6 +2836,7 @@ function viewMenu(m) {
     if (a === 'res') for (const k in S.res) S.res[k] = k === 'air' ? 100 : S.res[k] + 50;
     if (a === 'trust') S.trust = Math.min(100, S.trust + 20);
     if (a === 'villages') { if (!SIM.villagesIn) return; const n = SIM.villagesIn(S.map.here).filter(v => SIM.discoverVillage(v, 'scan')).length; renderAll(); return toast(n ? 'Found ' + n + ' place' + (n > 1 ? 's' : '') + ' in this system.' : 'Nothing new to find here.'); }
+    if (a === 'battle' || a === 'battle3') { closeSheet(true); return startBattle(a === 'battle3' ? { tier: 3 } : {}); }
     if (a === 'colony') { const e = SIM.adminColony(); if (e) return toast(e); renderTop(); renderCam(); return toast('Test colony founded: Space → Colonies.'); }
     if (a === 'day') SIM.advance(SIM.DAY);
     if (a === 'week') SIM.advance(SIM.DAY * 7);
@@ -4704,6 +4725,7 @@ function helmBar() {
 function tick() {
   if (!S || !(S.captain || S.station) || !$('#top')) return;   // v0.98.3: a station keeps time even without a captain
   const sheetPause = UI.sheet && !UI.sheet.side && UI.settings.pauseMenus;
+  if (UI.inBattle) return;   // v0.125: the ship's clocks wait while you fight
   if (!UI.paused && !sheetPause && !S.over) {
     const perReal = SIM.DAY / (PACE() * 60);   // game min per real second
     SIM.advance(Math.round(perReal * 0.25 * UI.speed));

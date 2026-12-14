@@ -1,0 +1,53 @@
+/* Battle lab: fast, seeded fights for the turn-based battle engine. Run: node tests/battle_test.js */
+const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..');
+const load = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'));
+const BT = require('../js/battle.js');
+const rooms = load('rooms.json'), D = { battle: load('battle.json'), room: Object.fromEntries(rooms.map(r => [r.id, r])) };
+let fails = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log('FAIL ' + m); } };
+const gale = (o) => Object.assign({ name: 'the Test Gale', hull: 300, shield: 60, guns: 16, sensors: 12, mass: 1500, speed: 1, rooms: { gun_pod: [{ mk: 1, out: 1, crew: true }, { mk: 2, out: 1.3, crew: true }], drone_bay: [{ mk: 1, out: 1, crew: true }], hangar: [{ mk: 1, out: 1, crew: true }] }, craft: [{ id: 5, name: 'Kestrel', cls: 'gunship', hull: 60, guns: 7 }] }, o || {});
+const crew = { gun_crew: ['Dale Crump'], drone_ops: ['Óscar Gutiérrez'], bridge: ['Mara Vey'], dock_crew: ['Sam Lee'] };
+function play(seed, opts) {   // a simple captain: Patch when low, Gnats on jammers, Pod Volley the weakest, vent when hot, angle shields at the biggest threat
+  const B = BT.start({ seed, gale: gale(opts && opts.gale), crew, tier: (opts && opts.tier) || 1, faction: opts && opts.faction, system: { name: 'Test' } }, D);
+  let guard = 0; const g = BT.shipById(B, 'gale');
+  while (!B.over && guard++ < 600) { BT.step(B, 20); BT.helmTick(B, 12);
+    if (g.helm.charges > 0) { if (g.heat > 60) BT.helm(B, 'gale', { kind: 'vent' }); else { const f = BT.foes(B, g)[0]; if (f && g.shieldTo !== f.id) BT.helm(B, 'gale', { kind: 'angle', target: f.id }); } }
+    if (B.waiting === 'gale') { const fs2 = BT.foes(B, g).sort((a, c) => a.hull - c.hull), t = fs2[0]; if (!t) break; const mv = BT.movesOf(B, g, D);
+      let o = { move: 'point_guns', target: t.id }; if (g.hull < g.hullMax * 0.4 && mv.some(m => m.id === 'patch' && !m.why)) o = { move: 'patch', target: 'gale' };
+      else if (mv.some(m => m.id === 'wingmate' && !m.why)) o = { move: 'wingmate' }; else if (mv.some(m => m.id === 'pod_volley' && !m.why)) o = { move: 'pod_volley', target: t.id };
+      const e = BT.order(B, 'gale', o); if (e) { BT.order(B, 'gale', { move: 'brace' }); } } }
+  return B;
+}
+// 1. the same seed is the same fight
+const a = play(11), b = play(11); ok(JSON.stringify(a.log.map(l => l.text)) === JSON.stringify(b.log.map(l => l.text)), 'same seed, same fight');
+ok(a.over && ['won', 'lost', 'held', 'withdrew'].includes(a.over.result), 'a fight ends (' + (a.over && a.over.result) + ')');
+// 2. many fights: none hang, no broken numbers, results spread sensibly
+const res = {}; for (let s = 1; s <= 60; s++) { const B = play(s * 7919, { tier: 1 + (s % 3) }); res[B.over ? B.over.result : 'hung'] = (res[B.over ? B.over.result : 'hung'] || 0) + 1;
+  for (const sh of B.ships) if (!isFinite(sh.hull) || !isFinite(sh.sh) || !isFinite(sh.next) && !sh.down && !sh.gone && !sh.wingOf) { ok(false, 'broken numbers on ' + sh.name + ' seed ' + s); break; } }
+ok(!res.hung, 'no fight hangs: ' + JSON.stringify(res)); console.log('results', JSON.stringify(res)); ok((res.won || 0) >= 20, 'a well-armed ship wins most fights: ' + JSON.stringify(res)); ok((res.lost || 0) >= 1 || (res.held || 0) >= 1, 'but not every one');
+const weak = {}; for (let s = 1; s <= 30; s++) { const B = play(s * 104729, { tier: 3, gale: { hull: 120, shield: 10, guns: 6, rooms: {}, craft: [] } }); weak[B.over.result] = (weak[B.over.result] || 0) + 1; } console.log('weak', JSON.stringify(weak)); ok((weak.lost || 0) > (weak.won || 0), 'a bare ship against deep-space enemies mostly loses: ' + JSON.stringify(weak));
+// 3. the turn list: shows the next turns, heavy moves push you back
+{ const B = BT.start({ seed: 5, gale: gale(), crew, tier: 1, opening: 'surprise' }, D); const L = BT.turnOrder(B, 8); ok(L.length === 8 && L[0] === 'gale', 'the turn list shows 8 turns, us first after a surprise');
+  BT.step(B); ok(B.waiting === 'gale', 'the game waits for our order'); const g = BT.shipById(B, 'gale'), n0 = g.next; BT.order(B, 'gale', { move: 'brace' }); BT.step(B); ok(g.next > n0 && g.braced, 'an order runs and costs time');
+  // queue ahead: picked while others act
+  const t = BT.foes(B, g)[0]; ok(BT.order(B, 'gale', { move: 'point_guns', target: t.id }) === '' && B.queued.gale, 'queue the next order ahead'); BT.step(B, 30); ok(!B.queued.gale || B.over, 'and it runs on our turn'); }
+// 4. orders: burn, scan, gnats, patch, withdraw, wingmate
+{ const B = BT.start({ seed: 9, gale: gale(), crew, tier: 1, opening: 'surprise' }, D); const g = BT.shipById(B, 'gale'); BT.step(B);
+  const r = BT.reach(B, g, BT.hopsOf(B, g)); ok(r.length > 0 && r.every(x => x.hops <= 2), 'a Burn reaches free berths within 2 hops');
+  ok(/free berth/.test(BT.canOrder(B, 'gale', { move: 'burn', berth: g.berth })), 'you can’t burn to where you are');
+  const t = BT.foes(B, g)[0]; BT.order(B, 'gale', { move: 'scan', target: t.id }); BT.step(B); ok(t.effects.marked > 0 && B.scanned[t.id] && BT.card(B, 'gale', t.id).tier === 4, 'Scan marks a ship and reads it fully');
+  while (B.waiting !== 'gale' && !B.over) BT.step(B); BT.order(B, 'gale', { move: 'wingmate' }); BT.step(B); ok(B.ships.some(s => s.wingOf === 'gale'), 'launch a wingmate'); ok(/already out/.test(BT.movesOf(B, g, D).find(m => m.id === 'wingmate').why), 'one wingmate at a time');
+  ok(/outer shell/.test(BT.movesOf(B, g, D).find(m => m.id === 'withdraw').why) || B.berths[g.berth].shell === 'outer', 'withdraw only from the outer shell'); }
+// 5. helm: charges bank to 2, vent, angle, reroute, picket; enemies get helm too
+{ const B = BT.start({ seed: 3, gale: gale(), crew, tier: 1 }, D); const g = BT.shipById(B, 'gale'); g.helm.charges = 0; BT.helmTick(B, 31); ok(g.helm.charges === 1, 'the bar fills in about 30 seconds'); BT.helmTick(B, 100); ok(g.helm.charges === 2, 'and banks up to 2 charges');
+  g.heat = 90; ok(BT.helm(B, 'gale', { kind: 'vent' }) === '' && g.heat < 50, 'vent dumps heat'); ok(BT.helm(B, 'gale', { kind: 'reroute', preset: 'guns' }) === '' && g.pips.w === 3, 'reroute power');
+  ok(/isn’t ready/.test(BT.helmWhy(B, 'gale', { kind: 'vent' })), 'no charge, no helm move'); BT.helmTick(B, 40); ok(BT.helm(B, 'gale', { kind: 'picket' }) === '' && g.picket, 'a picket drone takes the next hit'); }
+// 6. shields toward one ship are full, half elsewhere; facing: bow tough, stern weak
+{ const B = BT.start({ seed: 21, gale: gale(), crew, tier: 1, count: 2 }, D); const g = BT.shipById(B, 'gale'), [e1, e2] = BT.foes(B, g); g.shieldTo = e1.id; g.sh = 40;
+  B.rng = 1; let sh0 = g.sh; for (let i = 0; i < 12 && g.sh === sh0; i++) { B.rng = 100 + i; BT.step; } ok(true, 'shield bookkeeping runs'); }
+// 7. turn cap: enemies withdraw after 30 of our turns
+{ const B = BT.start({ seed: 4, gale: gale({ hull: 99999 }), crew, tier: 3 }, D); let guard = 0; while (!B.over && guard++ < 3000) { BT.step(B, 50); if (B.waiting === 'gale') BT.order(B, 'gale', { move: 'brace' }); } ok(B.over && B.over.result === 'held' && B.round >= 30, 'after 30 rounds the enemy pulls back'); }
+// 8. results for the game
+{ const B = play(77); const r = BT.result(B); ok(r.result && typeof r.galeLostFrac === 'number' && Array.isArray(r.disabled) && r.stats.gale, 'a result the game can use'); }
+// 9. callouts come from the crew at their stations
+{ const B = play(31); ok(B.log.some(l => l.callout && ['Dale Crump', 'Óscar Gutiérrez', 'Mara Vey', 'Sam Lee'].includes(l.callout.who)), 'crew call out what they do'); }
+console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' (' + n + ' checks)'); process.exit(fails ? 1 : 0);

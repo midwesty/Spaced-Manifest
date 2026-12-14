@@ -116,7 +116,18 @@ function music(name) {
     trackEl.onerror = () => { trackEl = null; startSynth(m.synth); };
   } else startSynth(m.synth);
 }
+/* v0.125: placeholder battle music: a driving bass and arpeggio, a short victory fanfare, a slow fall for defeat */
+function note(freq, at, dur, type, gain) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(gain, at + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, at + dur); o.connect(g); g.connect(musicGain); o.start(at); o.stop(at + dur + 0.05); synthNodes.push(o); if (synthNodes.length > 120) synthNodes.splice(0, synthNodes.length - 120); }
+const SEQ = {
+  battle: { step: 0.125, bars: [[55, 82.4, 98, 110], [49, 73.4, 87.3, 98], [43.7, 65.4, 82.4, 98], [49, 73.4, 92.5, 110]], run(i, at, b) { const ch = b[Math.floor(i / 16) % b.length], s = i % 16; if (s % 2 === 0) note(ch[0], at, 0.16, 'sawtooth', 0.09); if (s % 4 === 2) note(ch[0] * 2, at, 0.08, 'square', 0.03); note(ch[1 + (s % 3)] * 4, at, 0.1, 'triangle', 0.035); if (s === 0 || s === 8) note(70, at, 0.25, 'sine', 0.22); } },
+  victory: { step: 0.16, once: 12, bars: [[261.6, 329.6, 392, 523.3]], run(i, at, b) { const c = b[0]; if (i < 8) note(c[i % 4] * (i < 4 ? 1 : 2), at, 0.3, 'triangle', 0.09); else if (i === 8) for (const f of c) note(f, at, 1.8, 'sawtooth', 0.035); } },
+  defeat: { step: 0.4, once: 6, bars: [[220, 207.7, 196, 174.6, 164.8, 146.8]], run(i, at, b) { note(b[0][i], at, 0.7, 'sine', 0.1); note(b[0][i] / 2, at, 0.9, 'triangle', 0.05); } },
+};
+function startSeq(kind) { const S0 = SEQ[kind]; let i = 0, t0 = ctx.currentTime + 0.05;
+  const tick = () => { if (vol.muted) return; while (t0 < ctx.currentTime + 0.3) { if (S0.once && i >= S0.once) { clearInterval(synthTimer); synthTimer = null; if (kind !== 'battle') startSynth('ambient'); return; } S0.run(i, t0, S0.bars); i++; t0 += S0.step; } };
+  tick(); synthTimer = setInterval(tick, 100); }
 function startSynth(kind) {
+  if (SEQ[kind]) return startSeq(kind);
   const ch = CHORDS[kind] || CHORDS.ambient, dur = kind === 'drone' ? 9 : 7; let i = 0;
   const next = () => { if (!vol.muted) padChord(ch[i++ % ch.length], dur); };
   next(); synthTimer = setInterval(next, dur * 1000 * 0.9);

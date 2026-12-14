@@ -1360,6 +1360,32 @@ def steps(pg, name):
                 pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_34_reneg.png'); pg.click('#rnx')
 
 
+    # v0.125: a battle, start to finish: the Battle stations card, orders, a helm move, the summary, back to the ship
+    if pg.locator('#helmbar').count(): pg.click('#helmback'); pg.wait_for_timeout(1500)
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(200); pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_timeout(400)
+    if pg.locator('#btgo').count() < 1: errors.append(f'{name}: no Battle stations card in Missions')
+    else:
+        t0 = pg.evaluate('SIM.S.t'); pg.click('#btgo'); pg.wait_for_selector('#battle', timeout=8000); pg.wait_for_timeout(2500)
+        pg.screenshot(path=f'{SHOTS}/{name}_60_battle.png')
+        if pg.locator('#battle [data-bo="point_guns"]').count() < 1: errors.append(f'{name}: the battle shows no orders')
+        if pg.locator('#battle .blab').count() < 2: errors.append(f'{name}: no ship labels over the 3D battle')
+        pg.locator('[data-bspd="0"]').click(); pg.wait_for_timeout(200)
+        for k in range(120):
+            if pg.locator('#battle .bsum').count(): break
+            if k == 3:
+                if pg.locator('[data-bh="vent"]').count(): pg.locator('[data-bh="vent"]').click(); pg.wait_for_timeout(150)
+            if pg.locator('#battle .bnow').count():
+                pg.locator('[data-bo="point_guns"]').click(); pg.wait_for_timeout(100)
+                if pg.locator('[data-bt]').count(): pg.locator('[data-bt]').first.click()
+            pg.wait_for_timeout(250)
+        if pg.locator('#battle .bsum').count() < 1: errors.append(f'{name}: the battle never reached its summary')
+        else:
+            pg.locator('#battle .bpanel').screenshot(path=f'{SHOTS}/{name}_61_battle_summary.png'); pg.click('#bback'); pg.wait_for_timeout(800)
+            if pg.locator('#battle').count(): errors.append(f'{name}: Back to the ship did not close the battle')
+            if pg.evaluate('SIM.S.t') < t0 + 59: errors.append(f'{name}: no hour passed aboard after the battle')
+            if pg.evaluate('(SIM.S.battles || {}).n || 0') < 1: errors.append(f'{name}: the battle was not counted')
+            if pg.evaluate('!!SIM.S.battleNow'): errors.append(f'{name}: a finished battle was left saved')
+
 def wide(p, name, vp):   # v0.94: the new layout on a wide screen, then narrower
     ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
     b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)

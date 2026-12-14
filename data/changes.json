@@ -2,6 +2,25 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.125.0",
+   "date": "Dec 14, 2026",
+   "title": "battles, Stage 1: First contact",
+   "items": [
+    "Space → Missions → ⚔ Battle stations → Seek a fight. (Admin: Start a battle now, or a deep-space battle.)",
+    "The Sphere: a 3D battle space of 36 berths in three shells, with the stars around you. Drag to look around, pinch or scroll to zoom, or use the Overview / My ship / Target cameras.",
+    "Orders on a turn list you can see ahead (top of the panel). Pick an order on your turn, or queue the next one while others act. Point Guns, Brace, Burn (move up to 2 berths; 3 with Engines up), Scan (marks a ship and reads it fully), Withdraw (from the outer shell).",
+    "What you've built adds orders: gun pods give Pod Volley (every manned pod fires; Mk II and III hit harder) and, with a Mk II pod, Suppressing Fire; a drone bay gives Patch Drones and Gnat Swarm; a hangar launches a Wingmate that fires whenever you do.",
+    "Helm moves on your own bar (fills in about 30 seconds, plus a little each turn; holds 2 charges): Vent, Come About (bow toward a ship: the bow is toughest, the stern weakest), Angle Shields (full toward one ship, half elsewhere), Reroute power (Weapons, Shields, Engines, Sensors), Picket Drone.",
+    "Heat from firing (overheating costs hull), shields that recharge, effects (Stalled, Jammed, Slowed, Marked, Hull Breach), and ships in the line of fire block shots.",
+    "Enemies from the Raiders, Cindrak and Poignance, in six hull classes with their own habits. Labels over each ship show hull, shields, effects and, with good enough sensors, what it means to do next. Tap any ship for its card.",
+    "Every move is animated; critical and heavy hits cut to a close shot with a banner (with Reduce motion: still frames and captions). Your crew at each station call out what they're doing.",
+    "Battle music, victory and defeat (placeholders made in code; drop your own files into data/audio.json).",
+    "The rest of the ship waits while you fight; an hour passes aboard after. Your ship is never destroyed: beaten, CAM pulls you out. Hull lost in battle wears down rooms, which the crew repair the usual way. Salvage when you win; crew at the guns, drones and helm gain experience.",
+    "Close the game mid-battle and it picks up where you left off.",
+    "Switch: Battles (on)."
+   ]
+  },
+  {
    "v": "v0.124.0",
    "date": "Dec 14, 2026",
    "title": "freight meet-ups and station passengers",

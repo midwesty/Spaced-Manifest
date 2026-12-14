@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), villages: load('villages.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
@@ -3102,6 +3102,19 @@ SIM.advance(1440 * 2); sane(SIM.S);
   if (crew.length) { ok(A.bookLine(88, { st: 'stBEE', people: crew }) === '' && A.S.people[crew[0]].booked === 88, 'book a seat to the station');
     let due = false; for (let d = 0; d < 12 && !due; d++) { A.advance(A.DAY); due = A.S.bookings.some(b => b.st === 'stBEE' && b.due); } ok(due, 'when the run gets there, the passenger is handed across');
     const b = A.S.bookings.find(x => x.st === 'stBEE'); A.bookingDone(b.id, false, 'test'); ok(!A.S.people[crew[0]].booked && !A.S.bookings.length, 'a failed hand-across leaves them aboard'); }
+}
+// ---- 125. v0.125: turn-based battles: the ship's setup, and the result coming home ----
+{
+  const BT = require('../js/battle.js'), A = freshSim(); A.newGame(3501); A.createCaptain({ name: { first: 'B', last: 'Attle' } });
+  ok(A.battleWhy() === '', 'battles can start from the ship');
+  const su = A.battleSetup(); ok(su.gale.hull > 0 && su.gale.shield > 0 && su.gale.guns > 0 && su.tier === 1 && su.system, 'the ship’s battle stats come from its build: ' + JSON.stringify({ h: su.gale.hull, s: su.gale.shield, g: su.gale.guns }));
+  ok(su.crew.bridge.length >= 1, 'the bridge crew call out');
+  const D2 = { battle: A.D.battle, room: A.D.room }, B = BT.start(su, D2); let g = 0; while (!B.over && g++ < 400) { BT.step(B, 30); if (B.waiting === 'gale') { const t = BT.foes(B, BT.shipById(B, 'gale'))[0]; BT.order(B, 'gale', { move: 'point_guns', target: t.id }); } }
+  ok(B.over, 'a battle from the real ship plays to the end (' + (B.over && B.over.result) + ')');
+  const r = BT.result(B), m0 = A.S.res.metals, c0 = A.S.rooms.filter(x => x.built).reduce((a, x) => a + (x.cond == null ? 100 : x.cond), 0); r.result = 'won'; r.disabled = r.disabled.length ? r.disabled : [{ id: 'x', cls: 'skiff' }]; r.galeLostFrac = 0.3;
+  const out = A.battleFinish(r); ok(A.S.res.metals > m0 && out.got.metals > 0, 'victory brings salvage'); ok(A.S.rooms.filter(x => x.built).reduce((a, x) => a + (x.cond == null ? 100 : x.cond), 0) < c0, 'hull lost in battle wears the rooms (repaired the usual way)');
+  ok(A.S.battles.n === 1 && A.S.battles.won === 1, 'battles are counted');
+  A.S.cfg.switches.battles = false; ok(/switched off/.test(A.battleWhy()), 'switch off: no battles');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
