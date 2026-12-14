@@ -2602,9 +2602,10 @@ function battleCardHTML() {
     <p class="muted" style="font-size:.82rem;margin:0 0 6px">${b.n ? b.n + ' battle' + (b.n > 1 ? 's' : '') + ' fought, ' + b.won + ' won. ' : ''}The ship's other clocks wait while you fight; an hour passes aboard.${SIM.battlesLeft && SIM.battlesLeft() != null ? ' Fights left today: ' + SIM.battlesLeft() + '.' : ''}</p>
     ${(() => { const R = SIM.battleRank ? SIM.battleRank() : null, M = D.battle.medals || []; if (!R || !R.rank) return ''; const got = M.filter(m => R.medals[m.id]);
       return `<p style="margin:0 0 6px;font-size:.88rem">Battle Rank: <strong>${esc(R.rank.label)}</strong> (${R.pts} points${R.next ? ', ' + (R.next.at - R.pts) + ' to ' + esc(R.next.label) : ''}).${got.length ? ' Medals: ' + got.map(m => `<span title="${esc(m.about)}">${esc(m.icon + ' ' + m.label)}${R.medals[m.id] > 1 ? ' ×' + R.medals[m.id] : ''}</span>`).join(', ') + '.' : ''}</p>${M.length ? `<details><summary style="font-size:.85rem">All medals</summary><ul class="plain" style="font-size:.85rem">${M.map(m => `<li>${R.medals[m.id] ? '✔' : '○'} ${esc(m.icon + ' ' + m.label)}: ${esc(m.about)}</li>`).join('')}</ul></details>` : ''}`; })()}
-    <div class="row"><button class="btn primary" id="btgo"${why ? ' aria-disabled="true"' : ''}>⚔ Seek a fight</button></div>${why ? '<p class="muted" style="font-size:.85rem">' + esc(why) + '</p>' : ''}</section>`;
+    <div class="row"><button class="btn primary" id="btgo"${why ? ' aria-disabled="true"' : ''}>⚔ Seek a fight</button></div>${why ? '<p class="muted" style="font-size:.85rem">' + esc(why) + '</p>' : ''}
+    ${(S.battleReplays || []).length ? `<details><summary style="font-size:.85rem">▶ Watch again (${S.battleReplays.length})</summary><ul class="plain" style="font-size:.85rem">${S.battleReplays.map(r => { const mi = (D.battle.missions || []).find(m => m.id === r.mission) || {}; return `<li class="row" style="justify-content:space-between;gap:6px;margin:3px 0"><span>${esc(SIM.fmtTime ? SIM.fmtTime(r.t) : 'Day ' + Math.floor(r.t / SIM.DAY))} · ${esc((mi.icon || '') + ' ' + (mi.label || 'Skirmish'))}${r.vs ? ' vs ' + esc(r.vs) : ''} · ${esc(r.result === 'won' ? 'won' : r.result === 'lost' ? 'beaten back' : r.result === 'withdrew' ? 'withdrew' : 'they pulled back')} in ${r.rounds} rounds</span><button class="btn small" data-btrp="${esc(r.id)}">▶ Watch</button></li>`; }).join('')}</ul></details>` : ''}</section>`;
 }
-function wireBattleCard(m) { const b = m.querySelector('#btgo'); if (b) b.onclick = () => openBattlePrep(); if (m.querySelector('#battlecard')) { tip('panel:battles'); if ((S.battles || {}).n) tip('panel:battlerank'); } }
+function wireBattleCard(m) { const b = m.querySelector('#btgo'); if (b) b.onclick = () => openBattlePrep(); m.querySelectorAll('[data-btrp]').forEach(x => x.onclick = () => watchBattle(x.dataset.btrp)); if (m.querySelector('#battlecard')) { tip('panel:battles'); if ((S.battles || {}).n) tip('panel:battlerank'); } }
 /* v0.126: the prep screen before every battle (single player now; multiplayer will use the same one, with people joining) */
 function openBattlePrep(o0) {
   if (window.SIM !== HOME) return toast('Battles launch from your own ship’s helm.'); const why = SIM.battleWhy(o0); if (why) { AUDIO.play('alert'); return toast(why); }
@@ -2642,6 +2643,13 @@ function startBattle(o, saved, seed) {
     save: x => { try { HOME.S.battleNow = JSON.stringify(x); } catch (e) {} },
     done: R => { delete HOME.S.battleNow; const res = HOME.battleFinish(R); save().catch(() => {}); return res; },
     closed: () => { UI.inBattle = false; delete HOME.S.battleNow; try { HOME.advance((D.battle.rules.hourOnReturn) || 60); } catch (e) { console.warn(e); } AUDIO.music('ship'); renderAll(); } });
+}
+function watchBattle(id) {   // v0.131: replay a past fight from its recorded inputs
+  const rp = (HOME.S.battleReplays || []).find(r => r.id === id); if (!rp) return toast('That replay is gone.'); if (UI.inBattle) return;
+  let B; try { B = BATTLE.replay(JSON.parse(JSON.stringify(rp)), D); } catch (e) { console.warn(e); return toast('That replay can’t play: ' + (e.message || e)); }
+  UI.inBattle = true; tip('panel:battlereplay'); const mi = (D.battle.missions || []).find(m => m.id === rp.mission) || {};
+  BVIEW.open({ B, D, S: HOME.S, settings: UI.settings, sound: x => AUDIO.play(x), music: x => AUDIO.music(x), announce, toast, replay: true, replayLabel: (mi.label || 'Skirmish') + (rp.vs ? ' vs ' + rp.vs : ''),
+    closed: () => { UI.inBattle = false; AUDIO.music('ship'); renderAll(); } });
 }
 function prizesHTML(pz) {
   const air = SIM.hasRoom('eva_airlock');

@@ -165,7 +165,8 @@
    "lost": 2,
    "perTier": 1.0,
    "perMedal": 5
-  }
+  },
+  "replaysKept": 5
  },
  "effects": {
   "stalled": {

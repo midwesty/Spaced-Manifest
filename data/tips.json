@@ -984,6 +984,17 @@
     "sub": "missions"
    },
    "_placeholder": true
+  },
+  {
+   "id": "panel:battlereplay",
+   "cat": "space",
+   "title": "Watching a fight again",
+   "text": "Battle stations keeps your last 5 fights under Watch again. A replay plays the fight out exactly as it went, with the same moves, hits and camera cuts. You can change the speed, move the camera or stop it, but you can't give orders. Nothing in it changes your ship.",
+   "go": {
+    "tab": "missions",
+    "sub": "missions"
+   },
+   "_placeholder": true
   }
  ],
  "fixes": {

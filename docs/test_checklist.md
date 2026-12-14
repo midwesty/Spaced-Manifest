@@ -704,3 +704,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Admin → ♛ A boss battle (or a Flagship hunt out past Landfall). The flagship's label shows ♛ and its Resolve.
 - [ ] Beat it: it rallies to full hull with a message, its guns hit harder, and it takes bonus Helm moves.
 - [ ] Deep out, the last phase calls an escort in. With no Resolve left, it goes down and the rest run.
+
+## v0.131 — watch again
+- [ ] After a fight, Battle stations shows ▶ Watch again. Watch one: it plays out the same as you remember (same result and rounds).
+- [ ] During a replay, order buttons do nothing; Stop closes it. Your ship is untouched afterwards.

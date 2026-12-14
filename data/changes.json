@@ -2,6 +2,15 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.131.0",
+   "date": "Dec 14, 2026",
+   "title": "battles: watch again",
+   "items": [
+    "Battle stations keeps your last 5 fights under ▶ Watch again. A replay plays the fight exactly as it went: same moves, hits, camera cuts and callouts. Change the speed, move the camera, or Stop. You can't give orders, and nothing in it touches your ship.",
+    "Replays are kept with your save. Sharing them with your fleet comes with the multiplayer stage."
+   ]
+  },
+  {
    "v": "v0.130.0",
    "date": "Dec 14, 2026",
    "title": "battles: bosses",

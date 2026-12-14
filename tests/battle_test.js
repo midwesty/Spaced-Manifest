@@ -134,4 +134,8 @@ const weak = {}; for (let s = 1; s <= 30; s++) { const B = play(s * 104729, { ti
   const C = BT.start({ seed: 12, gale: gale({ hull: 99999 }), crew, tier: 3, mission: 'flagship', count: 2 }, D), c = C.ships.find(s => s.boss); c.hull = 1; BT._hitOne(C, BT.shipById(C, 'gale'), c, 999, { sure: true });
   let bonus = false; for (let i = 0; i < 400 && !bonus && !C.over; i++) { BT.step(C); if (C.waiting === 'gale') BT.order(C, 'gale', { move: 'brace' }); bonus = C.log.some(l => /bonus Helm move/.test(l.text)); } ok(bonus, 'a rallied boss takes bonus Helm moves');
   ok(BT.result(B).boss && BT.result(B).boss.down, 'the result knows about the boss'); }
+// 15. v0.131: a replay plays out exactly the same
+{ for (const sd of [41, 42, 43]) { const B = play(sd); const R = BT.result(B); ok(R.replay && R.replay.rec.length > 0, 'the result carries a replay (' + R.replay.rec.length + ' inputs)');
+    const P = BT.replay(JSON.parse(JSON.stringify(R.replay)), D); let guard = 0; while (!P.over && guard++ < 5000) { if (!BT.feed(P)) break; BT.step(P, 1); }
+    const a = BT.result(P); ok(a.result === R.result && a.rounds === R.rounds && a.galeHull === R.galeHull && a.disabled.length === R.disabled.length, 'replay ' + sd + ' ends the same: ' + R.result + ' in ' + R.rounds + ' rounds'); ok(a.replay === null, 'a replay doesn\'t record itself'); } }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' (' + n + ' checks)'); process.exit(fails ? 1 : 0);

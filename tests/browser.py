@@ -1392,6 +1392,20 @@ def steps(pg, name):
             if pg.evaluate('SIM.S.t') < t0 + 59: errors.append(f'{name}: no hour passed aboard after the battle')
             if pg.evaluate('(SIM.S.battles || {}).n || 0') < 1: errors.append(f'{name}: the battle was not counted')
             if pg.evaluate('!!SIM.S.battleNow'): errors.append(f'{name}: a finished battle was left saved')
+            # v0.131: watch it again; v0.128/0.129: the mission picker and Battle Rank on the card
+            pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_timeout(400); pg.evaluate("document.querySelectorAll('#battlecard details').forEach(d => d.open = true)")
+            if 'Battle Rank' not in pg.inner_text('#battlecard'): errors.append(f'{name}: no Battle Rank on the card')
+            if pg.locator('[data-btrp]').count() < 1: errors.append(f'{name}: no Watch again after a fight')
+            else:
+                r0 = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.battles])"); pg.locator('[data-btrp]').first.click(); pg.wait_for_selector('#battle .breplay', timeout=8000); pg.locator('[data-bspd="0"]').click()
+                pg.wait_for_selector('#battle .bsum', timeout=60000); pg.screenshot(path=f'{SHOTS}/{name}_62_replay.png')
+                if 'Replay over' not in pg.inner_text('#battle .bsum'): errors.append(f'{name}: the replay did not finish')
+                pg.click('#bback'); pg.wait_for_timeout(500)
+                if pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.battles])") != r0: errors.append(f'{name}: watching a replay changed the game')
+            pg.click('#btgo'); pg.wait_for_timeout(600)
+            if pg.locator('#bpmis').count() < 1: errors.append(f'{name}: no mission picker on the prep screen')
+            else: pg.select_option('#bpmis', 'escort'); pg.wait_for_timeout(400); pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_63_mission.png')
+            pg.click('#bpx'); pg.wait_for_timeout(300)
 
 def wide(p, name, vp):   # v0.94: the new layout on a wide screen, then narrower
     ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']

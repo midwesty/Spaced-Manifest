@@ -386,3 +386,4 @@ body.inbattle { overflow: hidden; }
 #battle .bcams { position: absolute; left: 8px; top: 8px; display: flex; gap: 4px; z-index: 3; flex-wrap: wrap; }
 #battle .bsum h4 { margin: 10px 0 2px; }
 body.calm #battle .bcap, body.calm #battle .bbar.helm i { transition: none; }
+#battle .breplay { display: flex; gap: 8px; align-items: center; padding: 4px 8px; margin-bottom: 6px; border: 1px solid #e0b04a; border-radius: 8px; background: rgba(224,176,74,.12); }   /* v0.131: replay banner */

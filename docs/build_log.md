@@ -1,5 +1,8 @@
 # Build log
 
+## v0.131.0 — battles: watch again (Dec 14, 2026)
+- Battle stations keeps your last 5 fights under ▶ Watch again. A replay plays the fight exactly as it went: same moves, hits, camera cuts and callouts. Change the speed, move the camera, or Stop. You can't give orders, and nothing in it touches your ship.
+- Replays are kept with your save. Sharing them with your fleet comes with the multiplayer stage.
 ## v0.130.0 — battles: bosses (Dec 14, 2026)
 - Flagship hunts out past Landfall now face a boss: a flagship with Resolve (♛◆◆ on its label). Beat it and it rallies: full hull, a new phase.
   - Phase 2, Fury: hotter guns and a bonus Helm move every 3 turns (vent, patch itself or bloom chaff).

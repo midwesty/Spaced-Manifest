@@ -6253,6 +6253,8 @@ function battleFinish(res) {   // the fight is over: what we got, what it cost
     const r0 = battleRank().rank, pts = Math.round((RP[res.result] || 0) * (1 + (RP.perTier || 0) * ((res.tier || 1) - 1)) + got.length * (RP.perMedal || 0)); S.battles.pts = (S.battles.pts || 0) + pts; const r1 = battleRank().rank;
     out.medals = got.map(id => ({ id, label: md(id).label, icon: md(id).icon, about: md(id).about })); out.rankPts = pts; out.rank = r1 ? r1.label : null; out.rankUp = !!(r0 && r1 && r1.id !== r0.id);
     if (out.rankUp) log('⚔ Battle Rank: the crew now call you ' + r1.label + '.', 'good'); }
+  if (res.replay && res.replay.setup) { S.battleReplays = S.battleReplays || []; const fac = (D.battle.factions || []).find(f => f.id === res.faction);   // v0.131: keep the last few fights to watch again
+    S.battleReplays.unshift({ id: 'br' + S.uid++, t: S.t, result: res.result, mission: res.mission || 'skirmish', rounds: res.rounds || 0, vs: fac ? fac.label : '', setup: res.replay.setup, rec: res.replay.rec }); S.battleReplays.length = Math.min(S.battleReplays.length, D.battle.rules.replaysKept || 5); }
   out.mission = MI.id ? { label: MI.label, icon: MI.icon, saved: res.saved || 0, convoy: res.convoy || 0 } : null;
   if (won) S.battles.won++; if (res.result === 'lost') S.battles.lost++;
   { const day = Math.floor(S.t / DAY); if (S.battles.day !== day) { S.battles.day = day; S.battles.today = 0; } S.battles.today++; }   // v0.129: the daily count

@@ -3161,5 +3161,12 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(['flawless', 'sweep', 'comeback', 'deep'].every(id => out.medals.some(m => m.id === id)), 'medals for a flawless, sweeping, deep comeback win: ' + out.medals.map(m => m.id).join(', '));
   ok(A.battleRank().pts > r0.pts && out.rankPts >= 20, 'Battle Rank points go up (' + out.rankPts + ')'); ok(A.battleRank().medals.flawless === 1, 'medals are kept');
 }
+// ---- 131. v0.131: the last few fights are kept to watch again ----
+{
+  const A = freshSim(); A.newGame(3605); A.createCaptain({ name: { first: 'M', last: 'Rp' } }); A.S.cfg.switches.battleLimits = false;
+  for (let i = 0; i < 7; i++) A.battleFinish({ result: 'held', disabled: [], used: {}, galeLostFrac: 0, tier: 1, rounds: i, replay: { setup: { seed: i }, rec: [] } });
+  ok(A.S.battleReplays.length === 5 && A.S.battleReplays[0].rounds === 6, 'the last 5 fights are kept, newest first');
+  ok(A.battleFinish({ result: 'held', disabled: [], used: {}, galeLostFrac: 0, tier: 1 }) && A.S.battleReplays.length === 5, 'a fight with no replay (a replay itself) adds nothing');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
