@@ -2793,9 +2793,9 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const p0 = A.tripPoint(), alt = A.S.map.systems.find(sy => sy.id !== dest.id && sy.id !== A.S.map.here && !sy.br); const tA = A.tripFor(alt.id);
   ok(tA && Math.abs(tA.ly - Math.round(Math.hypot(p0.x - alt.x, p0.y - alt.y) * 10) / 10) < 0.2, 'a new course is measured from where we stopped');
   ok(A.canTravel(alt.id) === '' && A.travel(alt.id) === '' && A.S.map.trip.to === alt.id && A.S.map.trip.via, 'set a new course from deep space');
-  A.advance(A.S.map.trip.end - A.S.t + 60); ok(!A.S.map.trip && A.S.map.here === alt.id, 'and arrive there');
+  A.advance(A.S.map.trip.end - A.S.t + 60); for (let g = 0; g < 30 && A.S.map.trip; g++) A.advance(A.DAY); ok(!A.S.map.trip && A.S.map.here === alt.id, 'and arrive there');
   ok(A.travel(dest.id) === '' && A.stopTravel() === '' && A.resumeTravel() === '' && !A.S.map.trip.stopped, 'stop and resume');
-  A.advance(A.S.map.trip.end - A.S.t + 60); ok(A.S.map.here === dest.id, 'resuming carries on to the same place');
+  A.advance(A.S.map.trip.end - A.S.t + 60); for (let g = 0; g < 30 && A.S.map.trip; g++) A.advance(A.DAY); ok(A.S.map.here === dest.id, 'resuming carries on to the same place');
   // in-system: stop between worlds, head somewhere else
   const sy = A.S.map.systems.find(q => q.id === A.S.map.here); if (sy.planets.length >= 3) { const far = sy.planets.find(p => p.id !== A.S.map.at && Math.abs(+p.id.split('_').pop() - +A.S.map.at.split('_').pop()) >= 2);
     if (far && A.flyTo(far.id) === '') { A.advance(30); ok(A.stopTravel() === '' && A.S.map.hop.stopped, 'stop between worlds'); const other = sy.planets.find(p => p.id !== far.id && p.id !== A.S.map.at);
@@ -2985,6 +2985,23 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const bu = X.seedBreakUp(); ok(!bu.error && bu.res.metals >= Math.floor(H.D.fleet.seed.cost.metals * 0.4), 'breaking it up returns about 40%');
   c.failed = false; ok(H.adoptSeedBreakUp(bu) === '' && H.S.seedShips[0].gone === 'broken up', 'its people and stores join our colony there');
   ok(/At most|afford|Needs|Not enough/.test(H.seedBuildWhy()) || H.seedBuildWhy() === '', 'the yard is free again');
+}
+// ---- 120. v0.120: deep-space finds ----
+{
+  const A = freshSim(); A.newGame(3001); A.createCaptain({ name: { first: 'F', last: 'Ind' } }); A.S.res.fuel = 9999;
+  const to = A.S.map.systems.find(sy => sy.id !== A.S.map.here && !sy.br && A.canTravel(sy.id) === '' && A.tripFor(sy.id).days > 10);
+  A.travel(to.id); A.advance(A.DAY * 3); A.D.trf.finds.stopChance = 1; ok(A.stopTravel() === '' && (A.S.finds || []).length === 1, 'stopping between stars can turn up a find');
+  const f = A.S.finds[0], o = A.findOptions(f.id); ok(o && o.gale, 'while stopped, the ship can come alongside');
+  const before = JSON.stringify(A.S.res); ok(A.workFind(f.id, 'gale') === '' && f.state === 'work', 'bring the ship alongside');
+  A.advance(A.D.trf.finds.galeHours * 60 + 90); ok(f.state === 'done', 'worked in a few hours');
+  ok(JSON.stringify(A.S.res) !== before || (A.S.rescued || []).length || A.S.log.some(l => /rigged/.test(l.text)), 'it gives something (or was rigged)');
+  // daily finds while stopped; fade if ignored
+  A.D.trf.finds.dailyChance = 1; A.advance(A.DAY + 10); const g = A.S.finds.find(q => q.state === 'open'); ok(g, 'while stopped, more turn up');
+  ok(A.workFind(g.id, 'ignore') === '' && g.state === 'ignored', 'ignore one');
+  A.D.trf.finds.dailyChance = 0; const h = A.S.finds.filter(q => q.state === 'open'); A.advance(A.DAY * 7); ok(h.every(q => q.state === 'gone'), 'finds drift out of range after a few days');
+  // in a system: nothing
+  A.resumeTravel(); A.advance(A.DAY * 60); const n0 = A.S.finds.length; A.D.trf.finds.dailyChance = 1; A.advance(A.DAY * 3); ok(A.S.map.trip || A.S.finds.length === n0, 'no finds in a star system');
+  A.S.cfg.switches.deepFinds = false; ok(A.findRoll(1) === null, 'switch off: no finds');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

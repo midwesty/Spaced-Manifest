@@ -629,3 +629,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Go back to your ship: the seed ship keeps flying. Its alerts show in your inbox.
 - [ ] When it arrives, found a colony from its helm (no craft needed, 12 founders). The colony appears in your own ship's Colonies.
 - [ ] At a system with one of your colonies: Break it up here.
+
+## v0.120 — deep-space finds
+- [ ] Stop between stars a few times: sometimes the log says the sensors found something, and the map shows it under the ship's position.
+- [ ] Send a craft to one, bring the ship alongside another, ignore a third. The worked ones pay out in hours; people found show in Comms to join or go home.
+- [ ] Leave one: it drifts out of range after a few days.
+- [ ] Settings → Switches → Deep-space finds off: nothing turns up.

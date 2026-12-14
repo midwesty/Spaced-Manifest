@@ -1,5 +1,10 @@
 # Build log
 
+## v0.120.0 — deep-space finds (Dec 14, 2026)
+- Stop between stars and there's about a 30% chance the sensors pick up something nearby. While stopped (or while a station or seed ship crosses deep space), something may drift past on any day.
+- Finds: debris fields (metals, parts), rogue comets (water, ice, silicates), derelict ships (salvage, a log, sometimes people in cryo, now and then rigged), escape pods (a survivor or a few people), odd signals (research and a bit of lore).
+- Each shows on the map under the ship's position: send a ready craft (6–14 hours), bring the ship alongside while stopped (6 hours), or ignore it. Finds drift out of range after 3–6 days. People found choose to join us or go home, like rescued crews.
+- New switch: Deep-space finds (on).
 ## v0.119.0 — seed ships (Dec 14, 2026)
 - Colonies → 🌱 Seed ships: build one in the docking bay (900 metals, 400 parts, 200 silicates, about 10 days).
 - Load and launch: pick where it's going, the awake crew to fly it, up to 16 sleepers (best skills first) and supplies from the Gale's stores. It needs at least 12 people aboard, and everyone signed up for a one-way trip.

@@ -1226,7 +1226,13 @@ def steps(pg, name):
             else:
                 pg.click('#tstop'); pg.wait_for_timeout(300)
                 if pg.locator('#tresume').count() < 1 or 'deep space' not in pg.inner_text('#underway'): errors.append(f'{name}: stopping did not hold the ship in deep space')
-                else: shot_el(pg, '#underway', path=f'{SHOTS}/{name}_44_stopped.png'); pg.click('#tresume'); pg.wait_for_timeout(300)
+                else:
+                    shot_el(pg, '#underway', path=f'{SHOTS}/{name}_44_stopped.png')
+                    # v0.120: a deep-space find shows under the ship's position, with what we can do about it
+                    pg.evaluate("SIM.findRoll(1)"); pg.click('[data-msub="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_timeout(500)
+                    if pg.locator('#finds [data-fdgo$="|ignore"]').count() < 1: errors.append(f'{name}: a deep-space find does not show on the map')
+                    else: shot_el(pg, '#underway', path=f'{SHOTS}/{name}_44b_find.png'); pg.locator('#finds [data-fdgo$="|ignore"]').first.click(); pg.wait_for_timeout(300)
+                    pg.click('#tresume'); pg.wait_for_timeout(300)
                 if pg.evaluate("!!(SIM.S.map.trip && SIM.S.map.trip.stopped)"): errors.append(f'{name}: resume did not get the ship moving')
             pg.evaluate("(() => { if (SIM.S.map.trip) SIM.advance(SIM.S.map.trip.end - SIM.S.t + 30); })()"); pg.click('[data-tab="missions"]'); pg.wait_for_timeout(200)
             # v0.107: every switch shows with a readable name, even when the save never had it

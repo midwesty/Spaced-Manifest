@@ -229,5 +229,16 @@
   "perPoint": 0.25,
   "max": 6,
   "dwell": 0.6
- }
+ },
+  "finds": {
+    "_about": "v0.120: deep-space finds. One roll when we stop between stars, a small daily roll while stopped or while a station or seed ship crosses deep space. Each find fades after fadeDays.",
+    "stopChance": 0.3, "dailyChance": 0.04, "fadeDays": [3, 6], "craftHours": [6, 14], "galeHours": 6,
+    "kinds": [
+      { "id": "debris", "w": 30, "label": "a debris field", "res": { "metals": [30, 80], "parts": [10, 30] }, "_placeholder": true },
+      { "id": "comet", "w": 22, "label": "a rogue comet", "res": { "water": [40, 120], "ice": [20, 60], "silicates": [10, 40] }, "_placeholder": true },
+      { "id": "derelict", "w": 22, "label": "a derelict ship", "res": { "metals": [40, 100], "parts": [20, 50], "research": [5, 15] }, "sleepers": 0.3, "trap": 0.08, "logs": ["Its last log entry is a list of names and a date nobody aboard recognises.", "The log ends mid-sentence, in the middle of a course correction.", "Its crew left in an orderly way, long ago. The galley is spotless."], "_placeholder": true },
+      { "id": "pod", "w": 14, "label": "a drifting escape pod", "survivor": 0.5, "_placeholder": true },
+      { "id": "signal", "w": 12, "label": "an odd signal", "res": { "research": [15, 40] }, "lore": ["The signal repeats a counting sequence in a base nobody uses.", "It's a beacon, still calling for a ship that never came.", "Static, then a voice humming. Then static."], "_placeholder": true }
+    ]
+  }
 }
