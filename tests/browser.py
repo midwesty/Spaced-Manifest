@@ -1010,9 +1010,10 @@ def steps(pg, name):
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
     if pg.locator('[data-sthall]').count() < 1: errors.append(f'{name}: no Trading hall button')
     else:
-        pg.evaluate("SIM.S.res.metals = Math.max(SIM.S.res.metals, 500)"); met = pg.evaluate('SIM.S.res.metals')
+        pg.evaluate("UI_DEBUG.paused = true; SIM.S.res.metals = Math.max(SIM.S.res.metals, 500)"); met = pg.evaluate('SIM.S.res.metals')   # paused, so nothing else moves the metals
         pg.locator('[data-sthall]').first.click(); pg.wait_for_selector('#hpost', timeout=10000); pg.fill('#hgn', '30'); pg.click('#hpost'); pg.wait_for_timeout(1200)
         if pg.evaluate('SIM.S.res.metals') != met - 30: errors.append(f'{name}: posting an offer did not hold our metals')
+        pg.evaluate('UI_DEBUG.paused = false')
         for _ in range(3): pg.click('#flnow'); pg.wait_for_timeout(2500)   # whoever keeps the station takes in the offer
         pg.locator('[data-sthall]').first.click(); pg.wait_for_selector('#hpost', timeout=10000)
         if pg.locator('[data-hx]').count() < 1: errors.append(f'{name}: our offer is not in the hall')
@@ -1141,7 +1142,7 @@ def steps(pg, name):
             pg.screenshot(path=f'{SHOTS}/{name}_30_tenants.png', full_page=True); no_overflow(pg, name, 'tenants')
             if 'Slurry Cola' not in pg.inner_text('#leases'): errors.append(f'{name}: the new tenant is not listed')
             # v0.122: a shuttle line shows its route and takes bookings
-            pg.evaluate("(() => { const co = SIM.D.lse.companies.find(c => c.kind === 'shuttle'); SIM.S.lease.list.push({ id: 9901, kind: 'shuttle', co: co.id, since: Math.floor(SIM.S.t / SIM.DAY), deal: 'standard', owed: 0 }); })()")
+            pg.evaluate("(() => { const co = SIM.D.lse.companies.find(c => c.kind === 'shuttle'); const rm = SIM.S.rooms.find(r => r.type === 'visitor_terminal') || SIM.S.rooms[0]; SIM.S.lease.list.push({ id: 9901, kind: 'shuttle', co: co.id, since: Math.floor(SIM.S.t / SIM.DAY), deal: SIM.leaseDeals(co.id)[0], owed: 0, xp: 0, lvl: 1, jobs: 0, away: null, taken: 0, pay: 1, rentMul: 1, nf: 0, staff: [], room: rm.uid, ship: { cls: 'shuttle', at: rm.uid, colors: co.colors } }); })()")
             pg.click('[data-tab="ship"]'); pg.click('[data-tab="crew"]'); pg.wait_for_timeout(300); pg.click('[data-csub="economy"]'); pg.wait_for_timeout(400)
             if pg.locator('[data-lbook="9901"]').count() < 1: errors.append(f'{name}: no booking button on a shuttle line')
             else:
