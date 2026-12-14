@@ -1064,11 +1064,12 @@ def steps(pg, name):
     jid = pg.evaluate("(SIM.jobsOf()[0] || {}).id")
     if not jid: errors.append(f'{name}: posting a job failed')
     else:
-        pg.keyboard.press('Escape'); m0 = pg.evaluate('SIM.S.res.metals')
+        pg.keyboard.press('Escape'); pg.evaluate('UI_DEBUG.paused = true'); m0 = pg.evaluate('SIM.S.res.metals')   # paused, so only the job moves the metals
         pg.evaluate(f"_lark({{ act: 'take', id: '{jid}' }})"); pg.click('#flnow'); pg.wait_for_timeout(2500)
         if pg.evaluate(f"(SIM.jobsOf().find(j => j.id === '{jid}') || {{}}).status") != 'taken': errors.append(f'{name}: the Lark could not take our job')
         pg.evaluate(f"_lark({{ act: 'done', id: '{jid}' }}, {{ kind: 'res', res: 'metals', n: 40 }})"); pg.click('#flnow'); pg.wait_for_timeout(2500)
         if pg.evaluate(f"SIM.jobsOf().some(j => j.id === '{jid}')") or pg.evaluate('SIM.S.res.metals') != m0 + 40: errors.append(f'{name}: handing in our job did not finish it')
+        pg.evaluate('UI_DEBUG.paused = false')
     # v0.82.2: a transfer the station lost shows up and can be brought back
     lost = pg.evaluate("""(() => { const st = (SIM.S.fh.stations || [])[0]; const p = SIM.sleepers()[5]; if (!st || !p) return null; p.state = 'departed'; p.fleet = { status: 'gone', to: st.name, was: 'asleep' }; return p.id; })()""")
     if lost:
