@@ -962,6 +962,17 @@
     "sub": "missions"
    },
    "_placeholder": true
+  },
+  {
+   "id": "panel:battlemissions",
+   "cat": "space",
+   "title": "Kinds of fight",
+   "text": "Pick a mission on the prep screen. Skirmish: beat them or hold until they leave. Escort: keep the freighters alive (more salvage for each one saved). Hold out: survive 10 turns while more arrive. Flagship hunt: disable the flagship and the rest run. Wreck field: wrecks soak up shots, and salvage is richer. Blockade: beat them, or reach the outer shell and Withdraw to break through. Any: take what comes. Interpose lets you cover an ally, and Bulwark (with a shield projector) spreads your brace to ships close by.",
+   "go": {
+    "tab": "missions",
+    "sub": "missions"
+   },
+   "_placeholder": true
   }
  ],
  "fixes": {

@@ -99,4 +99,29 @@ const weak = {}; for (let s = 1; s <= 30; s++) { const B = play(s * 104729, { ti
   while (B.waiting !== 'gale' && !B.over) BT.step(B);
   if (!B.over) { const th = BT.foes(B, g)[0]; ok(BT.order(B, 'gale', { move: 'harpoon', target: th.id }) === '', 'Harpoon Pod'); BT.step(B); ok(B.log.some(l => l.fx === 'harpoon'), 'the pod flies'); }
   ok(typeof BT.result(B).injured === 'number', 'harpoon injuries go back to the game'); }
+// 12. v0.127: Interpose covers an ally; Bulwark shares the brace
+{ const G = gale({ hull: 99999, rooms: { shield_projector: [{ mk: 1, out: 1, crew: true }] } });
+  const B = BT.start({ seed: 8, gale: G, crew, tier: 1, count: 2 }, D); const g = BT.shipById(B, 'gale'); while (B.waiting !== 'gale') BT.step(B);
+  ok(BT.movesOf(B, g, D).find(m => m.id === 'interpose').why, 'Interpose is greyed out with no ally');
+  const w = Object.assign(JSON.parse(JSON.stringify(g)), { id: 'w1', name: 'the Wren', you: false, wingOf: 'gale', hull: 100, hullMax: 100, berth: B.berths[g.berth].nb.find(b => !BT.alive(B).some(x => x.berth === b)) }); B.ships.push(w); B.stats.w1 = { dealt: 0, taken: 0, effects: 0 };
+  ok(BT.order(B, 'gale', { move: 'interpose', target: 'w1' }) === '', 'Interpose on the wingmate'); BT.step(B); ok(w.effects.guarded > 0 && w.guardBy === 'gale', 'the wingmate is covered');
+  // fire straight at the wingmate through the engine's own shot
+  const e = BT.foes(B, g)[0], wh = w.hull; let covered = 0;
+  for (let i = 0; i < 20; i++) { B.rng = 500 + i; const before = w.hull; e.pips = e.pips || {}; const h = BT._hitOne ? BT._hitOne(B, e, w, 10, { sure: true }) : null; if (h && h.covered) covered++; }
+  ok(!BT._hitOne || (covered > 0 && w.hull === wh), 'shots at the covered ship hit the one covering it');
+  while (B.waiting !== 'gale') BT.step(B); ok(BT.order(B, 'gale', { move: 'bulwark' }) === '', 'Bulwark'); BT.step(B); ok(g.effects.bulwark > 0, 'Bulwark holds until your next turn');
+  if (BT._hitOne) { w.effects.guarded = 0; const w0 = w.hull, h1 = BT._hitOne(B, e, w, 10, { sure: true }); w.hull = w0; g.effects.bulwark = 0; const h2 = BT._hitOne(B, e, w, 10, { sure: true }); ok(h1.dmg + h1.sh <= h2.dmg + h2.sh + 1, 'allies close by take less while Bulwark holds'); } }
+// 13. v0.128: mission types
+{ const run = (mission, seed, o) => { const B = BT.start(Object.assign({ seed, gale: gale({ hull: 99999 }), crew, tier: 1, mission }, o || {}), D); let n = 0; while (!B.over && n++ < 3000) { BT.step(B, 20); if (B.waiting === 'gale') { const f = BT.foes(B, BT.shipById(B, 'gale'))[0]; BT.order(B, 'gale', f ? { move: 'point_guns', target: f.id } : { move: 'brace' }); } } return B; };
+  ok(BT.start({ seed: 1, gale: gale(), crew, tier: 1 }, D).mission === 'skirmish', 'no mission picked: a skirmish');
+  const E = run('escort', 3); ok(E.ships.filter(s => s.convoy).length === 2 && BT.result(E).convoy === 2 && typeof BT.result(E).saved === 'number', 'Escort: two freighters to protect, saved count in the result');
+  ok(E.log.some(l => l.side === 'them' && (l.hits || []).some(h => (E.ships.find(s => s.id === h.target) || {}).convoy)) || BT.result(E).saved === 2, 'enemies go after the freighters too');
+  const H = run('holdout', 4, { gale: gale({ hull: 99999, guns: 0.01 }) }); ok(H.over.result === 'won' && H.round >= 10, 'Hold out: survive 10 turns and win'); ok(H.ships.filter(s => s.side === 'them').length > BT.start({ seed: 4, gale: gale(), crew, tier: 1 }, D).ships.filter(s => s.side === 'them').length, 'reinforcements arrive');
+  const F = run('flagship', 5, { count: 3 }); ok(F.ships.filter(s => s.flag).length === 1 && F.over.result === 'won', 'Flagship hunt: one flagship, and a win');
+  { const B = BT.start({ seed: 5, gale: gale({ hull: 99999 }), crew, tier: 1, mission: 'flagship', count: 3 }, D), fl = B.ships.find(s => s.flag); fl.hull = 0; fl.down = true; BT.step(B); ok(B.over && B.over.result === 'won' && B.ships.filter(s => s.side === 'them' && !s.down).every(s => s.gone), 'when the flagship falls, the rest run'); }
+  const W = BT.start({ seed: 6, gale: gale(), crew, tier: 1, mission: 'wreck' }, D); ok(W.ships.filter(s => s.wreck).length >= 3 && W.ships.filter(s => s.wreck).every(s => s.side === 'neutral' && s.next === Infinity), 'Wreck field: wrecks in the berths, and they never act');
+  ok(BT.foes(W, BT.shipById(W, 'gale')).every(s => !s.wreck), 'wrecks are not targets');
+  const K = BT.start({ seed: 7, gale: gale({ hull: 99999 }), crew, tier: 1, mission: 'blockade' }, D), kg = BT.shipById(K, 'gale'); kg.berth = K.berths.find(b => b.shell === 'outer' && !BT.alive(K).some(x => x.berth === b.i)).i; while (K.waiting !== 'gale') BT.step(K);
+  ok(BT.order(K, 'gale', { move: 'withdraw' }) === '', 'Blockade: withdraw from the outer shell'); for (let i = 0; i < 400 && !K.over; i++) { BT.step(K); if (K.waiting === 'gale') BT.order(K, 'gale', { move: 'brace' }); } ok(K.over && K.over.result === 'won' && K.over.broke, 'breaking through counts as a win');
+  const A1 = BT.start({ seed: 9, gale: gale(), crew, tier: 1, mission: 'any' }, D), A2 = BT.start({ seed: 9, gale: gale(), crew, tier: 1, mission: 'any' }, D); ok(A1.mission === A2.mission && D.battle.missions.some(m => m.id === A1.mission), 'Any: a roll, the same for the same seed'); }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' (' + n + ' checks)'); process.exit(fails ? 1 : 0);

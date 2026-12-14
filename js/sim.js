@@ -6231,12 +6231,16 @@ function battleSetup(o) {
   const nm = ids => ids.map(p => fullName(p)).slice(0, 4), cap = S.people[S.captain];
   const crew = { gun_crew: nm(on('gun_crew')), drone_ops: nm(on('drone_ops')), dock_crew: nm(on('dock_crew')), bridge: nm(working().filter(p => ['command_watch', 'helm_watch', 'plot_course'].includes(p.duty))).concat(cap ? [fullName(cap)] : []).slice(0, 4) };
   const sy = sysOf(galeSys());
-  return { seed: (S.seed ^ hstr('battle:' + S.t + ':' + (S.battles ? S.battles.n : 0))) >>> 0, tier, faction: o.faction || null, opening: o.opening || null, crew, system: sy ? { id: sy.id, name: sy.name, star: sy.star || null } : null,
+  return { seed: (S.seed ^ hstr('battle:' + S.t + ':' + (S.battles ? S.battles.n : 0))) >>> 0, tier, faction: o.faction || null, opening: o.opening || null, mission: o.mission || 'skirmish', crew, system: sy ? { id: sy.id, name: sy.name, star: sy.star || null } : null,
     gale: { ammo: (() => { const a = {}, L = o.loadout || {}, cap = D.battle.rules.loadoutCap; for (const k in mag()) a[k] = Math.max(0, Math.min(mag()[k], cap, L[k] != null ? L[k] : cap)); return a; })(), wing: o.wing != null ? o.wing : null, preset: o.preset || 'balanced', name: 'the ' + bareShip(S.shipName), hull, hullNow: Math.round(hull * cond / 100), shield: Math.round(R.shieldBase + (v.shields || 0) * R.shieldPer), guns: Math.round(R.gunsBase + (v.defense || 0) * R.gunsPerDefense), sensors: v.sensors || 0, mass: v.mass || 0, speed: 1, rooms, craft, colors: [S.paint && S.paint.hull || '#6a6e6a', S.paint && S.paint.trim || '#c8402a'] } };
 }
 function battleFinish(res) {   // the fight is over: what we got, what it cost
   const BR = D.battle.rules, out = { got: {}, xp: [], wear: 0, craft: [] }; if (!res) return out; S.battles = S.battles || { n: 0, won: 0, lost: 0 }; S.battles.n++;
-  const won = res.result === 'won', share = won ? 1 : res.result === 'held' ? BR.rewards.partialOnRetreat : 0, n = (res.disabled || []).length;
+  const won = res.result === 'won', n = (res.disabled || []).length, MI = (D.battle.missions || []).find(m => m.id === res.mission) || {};
+  let share = won ? 1 : res.result === 'held' ? BR.rewards.partialOnRetreat : 0;   // v0.128: mission bonuses on top
+  if (share && MI.salvageMul) share *= MI.salvageMul; if (MI.bonusPerSaved && res.saved) share += MI.bonusPerSaved * res.saved; if (MI.bonus && res.flagDown) share += MI.bonus;
+  if (won && n && D.battle.rules.prizeOnWin !== false) { const f = (D.battle.factions || []).find(x => x.id === res.faction), z = makePrize((f && f.people) || 'poignant'); if (z) { z.name = String(res.disabled[0].name || z.name).replace(/^the /i, ''); z.fromBattle = true; out.prize = z.name; } }   // v0.128: one disabled ship stays behind to board, scrap or free (the usual prize choices)
+  out.mission = MI.id ? { label: MI.label, icon: MI.icon, saved: res.saved || 0, convoy: res.convoy || 0 } : null;
   if (won) S.battles.won++; if (res.result === 'lost') S.battles.lost++;
   for (const k in BR.rewards.perTier) { const [a, b] = BR.rewards.perTier[k]; let got = 0; for (let i = 0; i < n; i++) got += Math.round((a + rand() * (b - a)) * (res.tier || 1)); got = Math.round(got * share); if (got > 0) { S.res[k] = (S.res[k] || 0) + got; out.got[k] = got; } }
   // wear: hull lost in battle becomes wear on the outer rooms, repaired the usual way

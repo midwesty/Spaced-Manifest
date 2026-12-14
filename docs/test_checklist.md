@@ -685,3 +685,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Lay Static Fog (and, with Mk II rooms, Scorch or Drag): each looks different. Burn toward a fielded berth: it's marked ⚠. Your own ship takes the hit if it sits in one.
 - [ ] Ram with the prow fitting once you're close (it's greyed out from far away).
 - [ ] Harpoon Pod: the pod flies over and back; sometimes a crew member comes home hurt (check the summary and their log).
+
+## v0.128 — battle missions
+- [ ] On the prep screen, pick each Mission and check Intel and the description change.
+- [ ] Escort: keep both freighters alive; the summary says how many made it.
+- [ ] Hold out: more ships arrive every few turns; after 10 of your turns you win.
+- [ ] Flagship hunt: disable the flagship and watch the rest run.
+- [ ] Wreck field: wrecks (◆) block shots; you can't target them.
+- [ ] Blockade: get to the outer shell and Withdraw: it counts as a win.
+- [ ] With a wingmate, Interpose to cover it; with a shield projector, Bulwark.

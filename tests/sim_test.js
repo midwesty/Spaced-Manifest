@@ -3139,5 +3139,15 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(pw.health === Math.max(20, h0 - 15) && pw.state === 'active', 'they are hurt, not killed');
   ok((out.hurt || []).length === 1, 'a harpoon pod raid can hurt a crew member (never kill)');
 }
+// ---- 128. v0.128: mission types pay their bonuses ----
+{
+  const A = freshSim(); A.newGame(3603); A.createCaptain({ name: { first: 'M', last: 'Ms' } });
+  ok(A.battleSetup({ mission: 'escort' }).mission === 'escort' && A.battleSetup({}).mission === 'skirmish', 'the prep screen\'s mission goes into the fight');
+  const dis = [{ id: 'e1' }, { id: 'e2' }], base = A.battleFinish({ result: 'won', disabled: dis, used: {}, galeLostFrac: 0, tier: 1, mission: 'skirmish' });
+  const A2 = freshSim(); A2.newGame(3603); A2.createCaptain({ name: { first: 'M', last: 'Ms' } }); const esc = A2.battleFinish({ result: 'won', disabled: dis, used: {}, galeLostFrac: 0, tier: 1, mission: 'escort', saved: 2, convoy: 2 });
+  const sum = o => Object.values(o.got).reduce((a, b) => a + b, 0); ok(sum(esc) > sum(base), 'saving the freighters brings more salvage (' + sum(base) + ' → ' + sum(esc) + ')');
+  ok(esc.mission && esc.mission.saved === 2, 'the summary knows how many made it');
+  ok(esc.prize && (A2.S.prizes || []).some(z => z.fromBattle), 'a won fight leaves a disabled ship as a prize to board, scrap or free');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

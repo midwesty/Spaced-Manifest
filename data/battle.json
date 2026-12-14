@@ -203,6 +203,16 @@
    "label": "Aegis",
    "icon": "⛨",
    "about": "Shields recharge twice as fast."
+  },
+  "guarded": {
+   "label": "Covered",
+   "icon": "🛡",
+   "about": "Another ship is taking the shots meant for this one."
+  },
+  "bulwark": {
+   "label": "Bulwark",
+   "icon": "▣",
+   "about": "Braced, with shields spread over allies close by."
   }
  },
  "orders": [
@@ -404,6 +414,25 @@
    "mk": 3,
    "fx": "volley",
    "about": "Mk III gun pods: three quick volleys at one target. Runs hot.",
+   "_placeholder": true
+  },
+  {
+   "id": "interpose",
+   "label": "Interpose",
+   "kind": "interpose",
+   "ct": 90,
+   "fx": "burn",
+   "about": "Move beside an ally and cover them for 2 turns: shots at them hit you instead.",
+   "_placeholder": true
+  },
+  {
+   "id": "bulwark",
+   "label": "Bulwark",
+   "kind": "bulwark",
+   "ct": 100,
+   "needs": "shield_projector",
+   "fx": "shield",
+   "about": "Brace, and spread your shields over every ally close by: they take less damage too until your next turn.",
    "_placeholder": true
   },
   {
@@ -941,6 +970,13 @@
   ],
   "rapid": [
    "Rapid fire!"
+  ],
+  "interpose": [
+   "Moving to cover them!",
+   "Get behind us!"
+  ],
+  "bulwark": [
+   "Shields wide! Everyone close in!"
   ]
  },
  "roles": {
@@ -971,7 +1007,9 @@
   "scorch": "gun_crew",
   "drag": "bridge",
   "fog": "bridge",
-  "rapid": "gun_crew"
+  "rapid": "gun_crew",
+  "interpose": "bridge",
+  "bulwark": "bridge"
  },
  "items": {
   "_about": "v0.126: battle stock, fabricated before a fight and kept aboard in the magazine. Each fight takes at most loadoutCap of each.",
@@ -1046,5 +1084,68 @@
   },
   "turns": 3,
   "perShip": 1
- }
+ },
+ "missions": [
+  {
+   "id": "skirmish",
+   "label": "Skirmish",
+   "icon": "⚔",
+   "w": 50,
+   "about": "Beat them, or hold until they pull back."
+  },
+  {
+   "id": "escort",
+   "label": "Escort",
+   "icon": "📦",
+   "w": 12,
+   "convoy": 2,
+   "convoyHull": 90,
+   "convoyShield": 20,
+   "bonusPerSaved": 0.4,
+   "names": [
+    "Calla",
+    "Long Haul",
+    "Patience",
+    "Old Brindle",
+    "Marrow"
+   ],
+   "about": "Freighters are under attack. Keep them alive: they can't fight back. More salvage for each one you save."
+  },
+  {
+   "id": "holdout",
+   "label": "Hold out",
+   "icon": "⏳",
+   "w": 12,
+   "rounds": 10,
+   "every": 3,
+   "about": "Survive 10 of your turns. More of them arrive every 3."
+  },
+  {
+   "id": "flagship",
+   "label": "Flagship hunt",
+   "icon": "♛",
+   "w": 10,
+   "bossMul": 1.6,
+   "bonus": 0.6,
+   "about": "Disable their flagship and the rest flee. A bigger prize."
+  },
+  {
+   "id": "wreck",
+   "label": "Wreck field",
+   "icon": "⛬",
+   "w": 10,
+   "wrecks": 5,
+   "wreckHull": 400,
+   "salvageMul": 1.5,
+   "about": "Old wrecks drift between the berths and soak up shots. Richer salvage."
+  },
+  {
+   "id": "blockade",
+   "label": "Blockade",
+   "icon": "⛓",
+   "w": 6,
+   "about": "They hold the way out. Beat them, or reach the outer shell and Withdraw to break through (that counts as a win)."
+  }
+ ],
+ "_about_missions": "v0.128: mission types. Pick one on the prep screen (Any = a weighted roll). Each has its own win rule; extra salvage is a share on top of the usual."
 }

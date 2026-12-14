@@ -1,5 +1,18 @@
 # Build log
 
+## v0.128.0 — battles, Stage 2c: missions, Interpose and Bulwark (Dec 14, 2026)
+- The prep screen has a Mission picker:
+  - Skirmish: as before.
+  - Escort: two freighters to keep alive. They can't fight back, and enemies go after them. More salvage for each one saved.
+  - Hold out: survive 10 of your turns; more of them arrive every 3.
+  - Flagship hunt: one big flagship; disable it and the rest run. A bigger prize.
+  - Wreck field: old wrecks sit in the berths and soak up shots. Richer salvage.
+  - Blockade: beat them, or reach the outer shell and Withdraw to break through (counts as a win).
+  - Any: a roll.
+- Interpose (everyone): move beside an ally and take the shots meant for them for 2 turns.
+- Bulwark (needs a shield projector): brace, and ships close by take less damage until your next turn too.
+- The summary says how the mission went (freighters saved, flagship down, broke through).
+- After a win, one disabled ship stays behind as a prize: board it, scrap it or let it go (Space → Missions → Prizes), the same as raider prizes.
 ## v0.127.0 — battles, Stage 2b: battle rooms, fields and the Keel Lance (Dec 14, 2026)
 - New rooms, each adding battle moves:
   - Tractor beam (outside wall): Grapple pulls a ship one berth toward you, Shove pushes it away (if a ship is in the way, both take damage), Anchor holds it in place for 3 turns. Mk II adds Drag Field.
