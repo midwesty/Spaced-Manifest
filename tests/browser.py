@@ -1368,6 +1368,9 @@ def steps(pg, name):
     if pg.locator('#btgo').count() < 1: errors.append(f'{name}: no Battle stations card in Missions')
     else:
         t0 = pg.evaluate('SIM.S.t'); pg.evaluate("Object.assign(SIM.S.res, { metals: Math.max(SIM.S.res.metals, 400), parts: Math.max(SIM.S.res.parts, 300), chemicals: Math.max(SIM.S.res.chemicals || 0, 60), medicine: Math.max(SIM.S.res.medicine, 20) })")
+        # v0.134: a Keel Lance on the nose (a hull part now); the battle offers it and the ship model still builds
+        lance = pg.evaluate("(() => { Object.assign(SIM.S.res, { metals: SIM.S.res.metals + 200, parts: SIM.S.res.parts + 100, crystals: (SIM.S.res.crystals || 0) + 10 }); const W = SIM.S.decks[0].w, H = SIM.S.decks[0].hull; for (let y = 0; y < SIM.S.decks[0].h; y++) for (let x = W - 1; x >= 3; x--) if (H[y * W + x]) { if (SIM.canMount('keel_lance', 0, x, y, 'e') === '') return SIM.mount('keel_lance', 0, x, y, 'e') || 'ok'; break; } return 'no spot'; })()")
+        if lance != 'ok': errors.append(f'{name}: could not mount a Keel Lance on the nose ({lance})')
         pg.click('#btgo'); pg.wait_for_selector('#bpgo', timeout=8000)   # v0.126: the prep screen first
         if 'Intel' not in pg.inner_text('.sheet') or 'Fabricate' not in pg.inner_text('.sheet'): errors.append(f'{name}: the battle prep screen is missing Intel or Fabricate')
         pg.locator('[data-bpfab="chaff|1"]').click(); pg.wait_for_timeout(300)
@@ -1377,6 +1380,7 @@ def steps(pg, name):
         if pg.locator('#battle [data-bo="point_guns"]').count() < 1: errors.append(f'{name}: the battle shows no orders')
         if pg.locator('#battle .blab').count() < 2: errors.append(f'{name}: no ship labels over the 3D battle')
         if pg.locator('#battle .btut').count() < 1: errors.append(f'{name}: CAM did not walk us through the first battle')
+        if pg.locator('[data-bo="lance"]').count() < 1: errors.append(f'{name}: the Keel Lance hull part gave no battle move')
         # v0.133: Burn: pick a berth (list or tap), it's highlighted, then Confirm
         if pg.locator('#battle .bnow').count() and pg.locator('[data-bo="burn"]').count():
             pg.locator('[data-bo="burn"]').click(); pg.wait_for_timeout(300)
