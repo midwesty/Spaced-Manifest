@@ -1,5 +1,9 @@
 # Build log
 
+## v0.117.0 — Comms order and polish (Dec 14, 2026)
+- Space → Comms: Fleet stations now sit right under the Fleet Hub, above Ships.
+- Shape pickers: names sit right beside their pictures.
+- Hull tools: the one you're using is highlighted.
 ## v0.116.0 — relay pods (Dec 13, 2026)
 - Star map → pick a system with no relay point → 📡 Send a relay pod here. A pod is a one-time craft with no crew.
 - It flies there at about a station's pace, then takes 3 days to set itself up as a relay.

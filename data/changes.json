@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.117.0",
+   "date": "Dec 14, 2026",
+   "title": "Comms order and polish",
+   "items": [
+    "Space → Comms: Fleet stations now sit right under the Fleet Hub, above Ships.",
+    "Shape pickers: names sit right beside their pictures.",
+    "Hull tools: the one you're using is highlighted."
+   ]
+  },
+  {
    "v": "v0.116.0",
    "date": "Dec 13, 2026",
    "title": "relay pods",

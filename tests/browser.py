@@ -874,6 +874,8 @@ def steps(pg, name):
         pg.screenshot(path=f'{SHOTS}/{name}_20_station_life.png', full_page=True); no_overflow(pg, name, 'station life')
     # v0.74: the station bank, and supplies from the station to a colony of ours
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
+    order = pg.evaluate("(() => { const hs = [...document.querySelectorAll('#app h3')].map(h => h.textContent.trim()); const hub = hs.findIndex(t => /Fleet Hub/.test(t)), st = hs.findIndex(t => /station/i.test(t)), sh = hs.indexOf('Ships'); return hub >= 0 && st > hub && sh > st ? 'ok' : hs.join(' | ').slice(0, 300); })()")   # v0.117
+    if order != 'ok': errors.append(f'{name}: Comms order is not Fleet Hub, stations, Ships: {order}')
     if pg.locator('[data-stbank]').count() < 1: errors.append(f'{name}: no Bank button')
     else:
         met = pg.evaluate('SIM.S.res.metals')
