@@ -181,6 +181,19 @@
   ],
   "templates": [
     {
+      "id": "cargo_shuttle",
+      "label": "Cargo shuttle",
+      "class": "shuttle",
+      "cells": [
+        "engine",
+        "cargo",
+        "cockpit",
+        "engine",
+        "cargo",
+        "cargo"
+      ]
+    },
+    {
       "id": "courier",
       "label": "Courier shuttle",
       "class": "shuttle",

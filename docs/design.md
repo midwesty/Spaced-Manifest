@@ -305,7 +305,7 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 - Data: data/commodities.json (rules, groups with shapes, economies, states, the 45 goods). The brief's list; a few "makes" were added so every economy makes at least two goods (military: plating, fuel cells, sensors; colony: eggs, grains, vegetables; tourism: textiles).
 - Markets are worked out per place: economy from place kind + world biome; bans from its governments and militias; state from its leading faction; price drift per real hour. Only your own buying and selling is stored (S.mk), and it fades over game days.
 - Cargo: S.cargo, capacity 20 + 10 per cargo-hold cell × the room's Mk output.
-- Still to build (B part 2): passing traders' markets, cargo shuttles, gathering rooms, fleet trades of goods.
+- B part 2 (v0.140): a trader's market is its home port's economy at a 10% markup with no banned goods; docked craft add cargo/3 to the hold; gathering rates live in commodities.json "gather" (per staffed room per day × Mk output; fabricator costs metals); goods are a gift kind (maxGoods in fleet.json) and so work in trades and repeating trade routes.
 
 ### Factions: decisions after the content brief (Dec 14, 2026)
 - **Every galaxy has its own organisations.** The eight Powers are archetypes (the four peoples plus a traders' guild, a pirate brotherhood, a corporate bloc and a militia league). Each galaxy generates its own branch names from name pieces, seeded by the galaxy, so the same kind of group exists everywhere but never the same organisation. When a galaxy is first built, its Power and faction names are checked against the names fleet mates' galaxies already use; any match is re-rolled.

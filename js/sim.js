@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.139.0';
+const VERSION = '0.140.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -3319,7 +3319,7 @@ function flows() {
 }
 function day() {
   { const dn = Math.floor(S.t / DAY); if (dn > 0 && dn % 100 === 0 && S.lastHundred !== dn) { S.lastHundred = dn; newsMood('dayHundred'); } }
-  SSC = null; printPaper(); relaysDay(); contractsDay(); colonyCraftDay(); freightDay(); minglingDay(); barNightDay(); trafficDay(); villagesDay(); factionsDay(); npcVisitsDay(); raidsDay(); try { crewChangesDay(); } catch (e) {} farFamilyDay(); cultureDay(); colonyVisitors(Math.min(20, S.visitCap != null ? S.visitCap : 8)); leaseDay(); dnaDay(); mishapDay(); planDay(); econDay(); runsDay(); captiveDay(); ordersDay(); hiresDay(); dropsDay(); if (STX() && sp('gym_staff') > 0) { const hh = effAmt('gym_staff', 'healthAll') * 4; for (const p of working()) if (p.health < 100) p.health = Math.min(100, p.health + hh); }
+  SSC = null; printPaper(); relaysDay(); contractsDay(); colonyCraftDay(); freightDay(); minglingDay(); barNightDay(); trafficDay(); villagesDay(); factionsDay(); try { gatherDay(); } catch (e) {} npcVisitsDay(); raidsDay(); try { crewChangesDay(); } catch (e) {} farFamilyDay(); cultureDay(); colonyVisitors(Math.min(20, S.visitCap != null ? S.visitCap : 8)); leaseDay(); dnaDay(); mishapDay(); planDay(); econDay(); runsDay(); captiveDay(); ordersDay(); hiresDay(); dropsDay(); if (STX() && sp('gym_staff') > 0) { const hh = effAmt('gym_staff', 'healthAll') * 4; for (const p of working()) if (p.health < 100) p.health = Math.min(100, p.health + hh); }
   const sw = S.cfg.switches, aw = awake(), work = working(), n = aw.length;
   const offline = !!S.offlineRun;
   const out = id => shiftOutput(id);
@@ -4557,13 +4557,14 @@ function fleetPackCrew(pid) {
 function giftStore(g) { if (!g || !g.src) return null; const c = (S.colonies || []).find(x => x.id === g.src); return c || false; }
 const earthHerd = sp => (S.herds || []).find(h => h.src === 'earth' && h.sp === sp);   // v0.137: live animals travel between ships and stations
 function animalRoom(sp, n) { const e = D.earth && D.earth[sp]; if (!e) return 'Unknown animal.'; const sz = (herdDef({ src: 'earth', sp }) || {}).size || 1; return penSpace() - penUsed() >= sz * n ? '' : 'No pen room for ' + n + ' ' + e.label.toLowerCase() + ': build or upgrade a husbandry bay.'; }
-function takeGift(g) { const c = giftStore(g); if (c) { c.res[g.res] -= g.n; return; } if (g.kind === 'animals') { const h = earthHerd(g.sp); if (h) h.count = Math.max(0, h.count - g.n); return; } if (g.kind === 'res') S.res[g.res] -= g.n; else if (g.kind === 'credits') econ().treasury -= g.n; else if (g.kind === 'embryos') S.vault[g.sp] -= g.n; }
-function putGift(g) { const c = giftStore(g); if (c) { c.res[g.res] = (c.res[g.res] || 0) + g.n; return; } if (g.kind === 'animals') { herdFor('earth', g.sp).count += g.n; return; } if (g.kind === 'res') S.res[g.res] = (S.res[g.res] || 0) + g.n; else if (g.kind === 'credits') econ().treasury += g.n; else if (g.kind === 'embryos') { S.vault = S.vault || {}; S.vault[g.sp] = (S.vault[g.sp] || 0) + g.n; } }
+function takeGift(g) { const c = giftStore(g); if (c) { c.res[g.res] -= g.n; return; } if (g.kind === 'goods') { cargo()[g.good] = Math.max(0, (cargo()[g.good] || 0) - g.n); if (!cargo()[g.good]) delete cargo()[g.good]; return; } if (g.kind === 'animals') { const h = earthHerd(g.sp); if (h) h.count = Math.max(0, h.count - g.n); return; } if (g.kind === 'res') S.res[g.res] -= g.n; else if (g.kind === 'credits') econ().treasury -= g.n; else if (g.kind === 'embryos') S.vault[g.sp] -= g.n; }
+function putGift(g) { const c = giftStore(g); if (c) { c.res[g.res] = (c.res[g.res] || 0) + g.n; return; } if (g.kind === 'goods') { cargo()[g.good] = (cargo()[g.good] || 0) + g.n; return; } if (g.kind === 'animals') { herdFor('earth', g.sp).count += g.n; return; } if (g.kind === 'res') S.res[g.res] = (S.res[g.res] || 0) + g.n; else if (g.kind === 'credits') econ().treasury += g.n; else if (g.kind === 'embryos') { S.vault = S.vault || {}; S.vault[g.sp] = (S.vault[g.sp] || 0) + g.n; } }
 function giftText(g) {
   if (!g) return 'nothing';
   if (g.kind === 'res') return Math.floor(g.n) + ' ' + resLabel(g.res).toLowerCase();
   if (g.kind === 'credits') return credFmt(g.n) + ' (their treasury)';
   if (g.kind === 'embryos') return Math.floor(g.n) + ' ' + ((D.earth && D.earth[g.sp]) ? D.earth[g.sp].label.toLowerCase() : g.sp) + ' embryo' + (g.n > 1 ? 's' : '');
+  if (g.kind === 'goods') return Math.floor(g.n) + ' ' + ((D.cmd && D.cmd.goods[g.good]) ? D.cmd.goods[g.good].label.toLowerCase() : g.good);
   if (g.kind === 'animals') return Math.floor(g.n) + ' live ' + ((D.earth && D.earth[g.sp]) ? D.earth[g.sp].label.toLowerCase() : g.sp);
   return 'a gift';
 }
@@ -4573,6 +4574,7 @@ function giftShape(g) {   // the same check for what we send and what arrives
   if (g.kind === 'res') { if (!G.res.includes(g.res)) return 'That can’t be sent.'; if (n > G.maxRes) return 'At most ' + G.maxRes + ' at once.'; return ''; }
   if (g.kind === 'credits') { if (n > G.maxCredits) return 'At most ' + credFmt(G.maxCredits) + ' at once.'; return ''; }
   if (g.kind === 'embryos') { if (!(D.earth && D.earth[g.sp])) return 'Unknown embryos.'; if (n > G.maxEmbryos) return 'At most ' + G.maxEmbryos + ' at once.'; return ''; }
+  if (g.kind === 'goods') { if (!(D.cmd && D.cmd.goods[g.good])) return 'Unknown goods.'; if (n > (G.maxGoods || 100)) return 'At most ' + (G.maxGoods || 100) + ' at once.'; return ''; }
   if (g.kind === 'animals') { if (!(D.earth && D.earth[g.sp])) return 'Unknown animal.'; if (n > (G.maxAnimals || 10)) return 'At most ' + (G.maxAnimals || 10) + ' at once.'; return ''; }
   return 'Unknown gift.';
 }
@@ -4585,6 +4587,7 @@ function fleetGiftCheck(g, to) {
   if (g.kind === 'credits') { if (!ECO()) return 'The economy is switched off.'; if (econ().treasury < g.n) return 'The treasury holds ' + credFmt(econ().treasury) + '.'; }
   if (g.kind === 'embryos' && ((S.vault || {})[g.sp] || 0) < g.n) return 'The seed vault has ' + ((S.vault || {})[g.sp] || 0) + '.';
   if (g.kind === 'animals') { const h = earthHerd(g.sp); if (!h || h.count < g.n) return 'We have ' + (h ? h.count : 0) + '.'; }
+  if (g.kind === 'goods' && (cargo()[g.good] || 0) < g.n) return 'The hold has ' + (cargo()[g.good] || 0) + '.';
   return '';
 }
 /* put something "in the post": crew leave the ship for now, gifts leave the stores. Undone if it comes back. */
@@ -4641,7 +4644,7 @@ function friendColonies() { const F = S.fh; if (!F || !F.joined) return []; cons
 function fleetParse(mail) { if (!mail) return null; if (mail._p) return mail._p; try { const o = typeof mail.payload === 'string' ? JSON.parse(mail.payload) : mail.payload; return o && typeof o === 'object' ? o : null; } catch (e) { return null; } }
 function fleetCheckIn(mail) {
   const pl = fleetParse(mail); if (!pl) return 'The package is damaged.';
-  if (mail.kind === 'gift') return giftShape(pl.gift) || (pl.gift && pl.gift.kind === 'animals' && !pl.gift.src ? animalRoom(pl.gift.sp, pl.gift.n) : '');
+  if (mail.kind === 'gift') return giftShape(pl.gift) || (pl.gift && pl.gift.kind === 'animals' && !pl.gift.src ? animalRoom(pl.gift.sp, pl.gift.n) : '') || (pl.gift && pl.gift.kind === 'goods' ? goodsRoom(pl.gift.n) : '');
   if (mail.kind !== 'crew') return 'Unknown delivery.';
   const L = pl.people; if (!Array.isArray(L) || !L.length || L.length > Math.max(FL().crewMax, FL().sleepMax || 20)) return 'The crew list is damaged.';
   const ids = new Set();
@@ -5541,7 +5544,7 @@ function factionsOnBattle(res) {   // a fight we won in a system: raiders beaten
 const CMD = () => (D.cmd && S.cfg.switches.trade !== false ? D.cmd : null);
 function cargo() { if (!S.cargo) S.cargo = {}; return S.cargo; }
 function cargoUsed() { let n = 0; const C = cargo(); for (const k in C) n += C[k]; return n; }
-function cargoCap() { const R = D.cmd.rules; let n = R.cargoBase; for (const r of okRooms('cargo_hold')) n += r.cells.length * R.holdPerCell * TIER(r).out; return Math.floor(n); }
+function cargoCap() { const R = D.cmd.rules; let n = R.cargoBase + craftHold(); for (const r of okRooms('cargo_hold')) n += r.cells.length * R.holdPerCell * TIER(r).out; return Math.floor(n); }
 function marketTick() { return Math.floor(facNow() / ((D.fac ? D.fac.rules.marketHours : 1) * 3600e3)); }
 function placeEconomy(v) {   // one or two economies, from the kind of place and its world
   const R = D.cmd.rules, pl = planetById(v.planet) || {}, w = Object.assign({}, R.economyByKind[v.kind] || {}), b = R.economyByBiome[pl.biome] || {};
@@ -5568,7 +5571,7 @@ function goodMade(v, g, eco, cartel) {   // does this place make the good?
 }
 function rareOrigins(g) { const G = D.cmd.goods[g], out = []; for (const sy of S.map.systems) for (const v of villagesIn(sy.id)) { const pl = planetById(v.planet) || {}; if ((G.rare.biomes || []).includes(pl.biome) || (G.rare.people && G.rare.people === v.pid)) out.push(sy); } return out; }
 function marketOf(vid) {
-  if (!CMD()) return null; const v = villageById(vid); if (!v) return null; const C = D.cmd, R = C.rules, eco = placeEconomy(v), st = placeState(v), S0 = st ? C.states[st] : null, bans = placeBans(v), cartel = hasCartel(v), tick = marketTick(), day = Math.floor(S.t / DAY);
+  if (!CMD()) return null; const v = mkPlace(vid); if (!v) return null; const C = D.cmd, R = C.rules, home = v.ship && v.homeId ? villageById(v.homeId) : null, eco = v.ship ? (home ? placeEconomy(home) : ['tourism', 'industrial']) : placeEconomy(v), st = v.ship ? null : placeState(v), S0 = st ? C.states[st] : null, bans = v.ship ? new Set(Object.keys(C.goods).filter(g => C.goods[g].banned && C.goods[g].banned !== 'few')) : placeBans(v), cartel = v.ship ? false : hasCartel(v), tick = marketTick(), day = Math.floor(S.t / DAY);
   const M = (S.mk = S.mk || {}), mine = M[vid] = M[vid] || {}, sy = sysOf(v.sys), rows = [];
   for (const g in C.goods) {
     const G = C.goods[g], made = goodMade(v, g, eco, cartel), wanted = !made && (G.rare ? true : G.wants.some(e => eco.includes(e)) || (G.cartelWants && cartel)), banned = bans.has(g), under = banned && cartel;
@@ -5576,7 +5579,7 @@ function marketOf(vid) {
     if (G.rare && !made) { const os = rareOrigins(g); if (os.length && sy) { const d = Math.min(...os.map(o => Math.hypot(o.x - sy.x, o.y - sy.y))); p = R.tiers[G.tier] * Math.min(R.rareMax, 1 + R.rareDistance * d / 10); } }
     const r = trfRand(vid + ':' + g + ':h' + tick); p *= 1 + R.hourDrift * (r() * 2 - 1);
     if (S0) { p *= (S0.groups || {})[G.group] || 1; p *= (S0.goods || {})[g] || 1; p *= S0.all || 1; if (made && S0.own) p *= S0.own; }
-    if (under) p *= R.under;
+    if (under) p *= R.under; if (v.ship) p *= R.shipMarkup || 1;
     const im = mine[g] || { n: 0, d: day }, left = im.n * Math.max(0, 1 - R.recoverPerDay * (day - im.d)), sold = Math.max(0, left), bought = Math.max(0, -left);
     const buy = Math.max(1, Math.round(p * (1 + R.spread) * (1 + R.impact * bought))), sell = Math.max(1, Math.round(p * (1 - R.spread) * Math.max(R.impactMin, 1 - R.impact * sold) * (S0 && S0.buy ? S0.buy : 1)));
     const stockFull = G.rare ? R.rareStock : R.stock, rs = M['_s' + vid] = M['_s' + vid] || {}, stk = rs[g] && day - rs[g].d < 5 ? rs[g].n : 0;
@@ -5585,7 +5588,8 @@ function marketOf(vid) {
   return { v, eco, state: st, S0, bans, cartel, rows, here: !S.map.trip && S.map.here === v.sys };
 }
 function tradeWhy(vid) {
-  const v = villageById(vid); if (!v) return 'Not available.'; if (!CMD()) return 'Trade is switched off.'; const Q = vstate();
+  const v = mkPlace(vid); if (!v) return vid && vid.indexOf('ship:') === 0 ? 'They’ve moved on.' : 'Not available.'; if (!CMD()) return 'Trade is switched off.'; const Q = vstate();
+  if (v.ship) return v.pid && v.pid !== 'poignant' && !trafficMet(v.pid) ? 'You haven’t made contact with the ' + peopleName(v.pid) + ' yet.' : '';
   if (!Q.known[vid]) return 'You haven’t found them yet.'; if (S.map.trip || S.map.here !== v.sys) return 'You need to be in their system to trade.'; if (!trafficMet(v.pid)) return 'You haven’t made contact with the ' + peopleName(v.pid) + ' yet.';
   const top = FAC() ? factionsAt(vid)[0] : null; if (top && facStanding(top.f.id) <= -60) return top.f.name + ' won’t trade with us.';
   return '';
@@ -5610,7 +5614,7 @@ function sellGood(vid, g, n) {
   cargo()[g] -= n; if (!cargo()[g]) delete cargo()[g]; econ().treasury += got;
   tradeTouch(vid); log('Sold ' + n + ' ' + row.G.label.toLowerCase() + ' at ' + m.v.name + ' for ' + got + ' credits' + (row.under ? ' (under the counter)' : '') + '.', 'info'); return '';
 }
-function tradeTouch(vid) { const Q = vstate(), day = Math.floor(S.t / DAY), v = villageById(vid); if (Q.tday[vid] !== day) { if (v && S.peoples[v.pid]) S.peoples[v.pid].attitude = Math.min(100, (S.peoples[v.pid].attitude || 0) + D.vlg.rules.standingPerTrade); factionsOnTrade(vid); Q.tday[vid] = day; } }
+function tradeTouch(vid) { if (String(vid).indexOf('ship:') === 0) return; const Q = vstate(), day = Math.floor(S.t / DAY), v = villageById(vid); if (Q.tday[vid] !== day) { if (v && S.peoples[v.pid]) S.peoples[v.pid].attitude = Math.min(100, (S.peoples[v.pid].attitude || 0) + D.vlg.rules.standingPerTrade); factionsOnTrade(vid); Q.tday[vid] = day; } }
 function toStores(g, n) {   // goods named like ship supplies can go to stores; food also gives the galley a lift
   const G = D.cmd.goods[g]; n = Math.max(1, Math.floor(n || 1)); if (!G || !G.stores) return 'That can’t go to stores.'; if ((cargo()[g] || 0) < n) return 'We only have ' + (cargo()[g] || 0) + '.';
   cargo()[g] -= n; if (!cargo()[g]) delete cargo()[g]; S.res[G.stores] = (S.res[G.stores] || 0) + n;
@@ -5622,6 +5626,26 @@ function toStores(g, n) {   // goods named like ship supplies can go to stores; 
   return '';
 }
 function adminCargo() { const ks = Object.keys(D.cmd.goods), C = cargo(); for (const g of ['grains', 'iron', 'medkits', ks[Math.floor(rand() * ks.length)]]) C[g] = (C[g] || 0) + 5; return cargoUsed(); }
+/* v0.140: passing traders carry a market of their own (what their home port makes); craft with cargo modules add to the hold while docked;
+   crewed rooms gather a little; goods travel between fleet mates as gifts and trades. */
+function craftHold() { const R = D.cmd.rules; let n = 0; for (const c of S.fleet || []) if (c.built && !craftOut(c)) n += Math.floor((craftStats(c).cargo || 0) / (R.craftCargoDiv || 3)); return n; }
+function shipPlace(id) {   // a trader in our system, as a market: it sells what its home port makes, at a small markup, and deals in no contraband
+  const fid = id.slice(5), f = trafficHere().find(x => x.id === fid && (x.kind === 'trader' || x.kind === 'poignant')); if (!f) return null;
+  const home = villagesIn(f.home || '')[0] || null;
+  return { id, ship: true, f, sys: locSys(), kind: 'trading_post', name: f.name, pid: f.pid || (home && home.pid) || 'poignant', planet: home ? home.planet : null, size: 1, homeId: home ? home.id : null };
+}
+function mkPlace(id) { return typeof id === 'string' && id.indexOf('ship:') === 0 ? shipPlace(id) : villageById(id); }
+function gatherDay() {   // crewed rooms put a little into the hold
+  const GA = CMD() && D.cmd.gather; if (!GA || (S.cfg.gather === false)) return; const R = D.cmd.rules, acc = (S.gath = S.gath || {});
+  for (const type in GA) { if (type[0] === '_') continue; const G0 = GA[type], rooms = okRooms(type); if (!rooms.length) continue; if (G0.needsHerds && !(S.herds || []).some(h => h.count > 0)) continue;
+    const duties = stationDuties(type), crew = working().filter(p => duties.includes(p.duty)).length, staffed = Math.min(rooms.length, crew); if (!staffed) continue;
+    const out = rooms.slice(0, staffed).reduce((a, r) => a + TIER(r).out, 0); acc[type] = (acc[type] || 0) + G0.perDay * out;
+    const ks = Object.keys(G0.goods), wt = ks.reduce((a, k) => a + G0.goods[k], 0), rr = trfRand(S.seed + ':gath:' + type + ':' + Math.floor(S.t / DAY));
+    while (acc[type] >= 1) { if (cargoUsed() >= cargoCap()) { acc[type] = Math.min(acc[type], 1); break; }
+      if (G0.costs && Object.keys(G0.costs).some(k => (S.res[k] || 0) < G0.costs[k])) break; for (const k in G0.costs || {}) S.res[k] -= G0.costs[k];
+      let x = rr() * wt, g = ks[0]; for (const k of ks) { x -= G0.goods[k]; if (x <= 0) { g = k; break; } } cargo()[g] = (cargo()[g] || 0) + 1; acc[type] -= 1; } }
+}
+function goodsRoom(n) { return !D.cmd ? 'Trade is switched off.' : cargoUsed() + n <= cargoCap() ? '' : 'No room in the hold for ' + n + ' more (' + cargoUsed() + ' of ' + cargoCap() + ').'; }
 function dumpGood(g, n) { n = Math.max(1, Math.floor(n || 1)); if ((cargo()[g] || 0) < n) return 'We only have ' + (cargo()[g] || 0) + '.'; cargo()[g] -= n; if (!cargo()[g]) delete cargo()[g]; log('Jettisoned ' + n + ' ' + D.cmd.goods[g].label.toLowerCase() + '.', 'info'); return ''; }
 /* ---------- v0.105 (G2): villages, outposts and trading posts. Worked out from the galaxy's id for each system, so every captain finds
    the same places. You find them by being in the system for a few days (sensors help), by scanning a planet, or when our craft pass
@@ -6518,7 +6542,7 @@ function battleFinish(res) {   // the fight is over: what we got, what it cost
 }
 function stationNote(what, who) { if (!S.station) return; const K = STN(); S.station.hist.unshift({ t: S.t, at: Date.now(), who: String(who || S.station.by || 'someone').slice(0, 60), what: String(what).slice(0, 120) }); S.station.hist.length = Math.min(S.station.hist.length, (K && K.history) || 200); }
 function stationDonate(g, who) {   // supplies given to the station land in its stores
-  if (!S.station) return 'Not a station.'; const why = giftShape(g) || (g.kind === 'animals' ? animalRoom(g.sp, g.n) : ''); if (why) return why;
+  if (!S.station) return 'Not a station.'; const why = giftShape(g) || (g.kind === 'animals' ? animalRoom(g.sp, g.n) : '') || (g.kind === 'goods' ? goodsRoom(g.n) : ''); if (why) return why;
   putGift(Object.assign({}, g, { src: null })); stationNote('donated ' + giftText(g), who); log('Donation from ' + (who || 'the fleet') + ': ' + giftText(g) + '.', 'good'); return '';
 }
 /* v0.82.2: rescue. People marked as transferred to a station who never made it into the station's save come back aboard. */
@@ -6699,7 +6723,7 @@ function fingerprint() {
 }
 
 const api = {
-  cargo, cargoUsed, cargoCap, adminCargo, placeEconomy, factionState, placeState, placeBans, marketOf, tradeWhy, buyGood, sellGood, toStores, dumpGood, marketTick,
+  cargo, cargoUsed, cargoCap, adminCargo, goodsRoom, craftHold, gatherDay, mkPlace, placeEconomy, factionState, placeState, placeBans, marketOf, tradeWhy, buyGood, sellGood, toStores, dumpGood, marketTick,
   setClock, facWorld, galaxyOf, factionById, powerOf, factionsIn, factionsAt, factionRank, powersIn, factionKnown, facStanding, standingWord, powerStanding, renownOf, renownWord, addRenown, addStanding, factionsDay, galaxySeedOf, politicsTick,
   VERSION, DAY, DECKS, setData, jobsOf, jobAllowLeft, jobText, jobPost, jobCancel, jobsInfo, jobTakeIn, jobDoneIn, jobCanHandIn, jobHandOut, jobTakenMark, jobNote, putGift, peopleSystems, animalRoom, shipCondition, careInfo, addStationPrize, addRescued, battleStations, battleOn, battlesLeft, battleRank, okRooms, magCap, mag, fabricateWhy, fabricate, battleCrew, battleWhy, battleSetup, battleFinish, bookingDone, flightObj, flightPath, interceptPlan, flightsOut, meetCraft, catchUpWhy, sendEscort, meetWhy, planMeet, meetsStep, meetPack, meetDone, seedTakeAboard, seedHandBack, divertWhy, divertRun, runPath, pathAt, lineStops, lineRun, bookLine, bookingsStep, tenantRaidsDay, leaveDay, leaveText, answerLeave, findRoll, findOptions, workFind, findKind, findsDay, seedColoniesDay, seedBuildWhy, startSeedBuild, seedLaunchWhy, launchSeed, makeSeedShip, seedHandover, seedBreakUp, adoptSeedColony, adoptSeedBreakUp, seedLost, seedGrowWhy, colonyRelayWhy, buildColonyRelay, podFor, canLaunchPod, launchPod, podPoint, podCost, watchAlerts, answerAlert, watchWaits, locSys, hopToStation, stationMove, anchorSys, canHullCell, setHullCell, stationPullNote, pullShare, stationPullNow, sortiePlan, canSortie, launchSortie, autoSortie, sortieOut, bedsAll, bunkFor, npcDockNow, refreshDock, tripPoint, canStop, stopTravel, resumeTravel, retargetHop, crewNames, crewOf, rosterOf, slotAt, slotHist, whyLeft, settlersOf, npcTaken, raidOutcome, shipFates, fateOf, forcedEnds, npcLifeInfo, knownAboard, dismissFriends, shipById, pullMap, myPull, SWITCH_DEFAULTS, canInvite, inviteAboard, distressOdds, answerDistress, letDistressGo, rescueWreck, decideRescued, villagesIn, knownVillages, villageCount, villageById, discoverVillage, revealOnPlanet, villageOffer, villageTrade, villageFolk, neighboursOf, vstate, trafficNow, trafficHere, trafficMet, peopleName, hailShip, tradeOffer, tradeWith, swapNews, farFamilyDay, cultureDay, incidentMaybe, incidentsOpen, answerIncident, banned, unban, crewRel, tenantFamilies, barNightCfg, setBarNight, barNightNow, nextBarNight, partyNow, throwStationParty, lifeEvent, lifeEvInfo, eventIdsToday, sharedLifeEvents, openAt, hoursText, roomHours, roomOpen, bizHours, bizOpenNow, dayOff, leaseAtRoom, bizTakeMul, balProd, balUse, setBalance, resetBalance, visitorLoad, adminRestoreStation, adminStationSupplies, coRel, coRelAdd, coRelWord, renegOdds, renegotiate, swapLease, leaseReqs, answerReq, setTeamBase, teamGuardPower, teamBusy, answerRoute, routeMissing, news, lease, leaseCo, leaseActive, leaseById, leaseBoard, leaseDeals, leaseTerms, leaseSpots, canLease, signLease, endLease, leaseTraffic, leaseTierCap, leasePerk, hireTeams, teamOdds, teamReady, visitorsOnBoard, clearGuests, setGuests, guestsHere, guestLeaves, colonyVisitors, metInfo, sharedMet, flightsOnMap, myGuns, groupDefense, sharedTrails, taxRate, colTax, colRemit, setColonyTax, canColBiz, openColBiz, closeColBiz, bizFair, canDealBiz, dealBiz, colonyForMail, friendColonies, flightAttackForTest: o => flightAttack(o), craftOut, craftWhere, threatInfo, lureOf, colSpare, colKeep, basedAt, canBaseCraft, baseCraft, recallCraft, canColonyCraft, colonyCraft, freightPlan, canFreight, sendFreight, addFreightRoute, dropFreightRoute, destName, attackTrail, addContract, raidTrail, relayPoints, relayHop, canBuildRelay, buildRelay, newsMood, evRegion, pickKindForTest: () => pickKind(), gunneryInfo: () => gunnery(), adminFinishAll, adminEvent, chartedBy, lostTo, bringBack, rollCrew, lookFill, lookText, nameSwapOnce, knownNames, rollable, fleetOn, fleetState, fleetGroup, fleetCanSend, sendMax, sendAwake, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, shipSnapshot, snapKey, fleetEvFollow, fleetEventIn, fleetEvOut, fleetHzLog, fleetDockInfo, fleetCanDock, fleetDock, dockShared, dockMood, fleetShoreLeave, canDockHere, fleetTradeCheck, fleetTradePaid, giftStore, makeStation, stationNote, stationDonate, stationInfo, stationTake, stationGiveBack, fleetHoldStation, bankOf, bankDeposit, bankWithdraw, scheduleDrop, sysOf, stationSysGid, hallList, hallPost, hallBuy, hallCancel, stc, stcText, stcPropose, stcVote, stcTally, stcCount, stcCarry, stcBanned, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,

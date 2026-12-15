@@ -97,7 +97,9 @@
    "gas_giant": {
     "refinery": 2
    }
-  }
+  },
+  "craftCargoDiv": 3,
+  "shipMarkup": 1.1
  },
  "groups": {
   "food": {
@@ -898,6 +900,66 @@
     "tourism",
     "hightech"
    ]
+  }
+ },
+ "gather": {
+  "_about": "v0.140: rooms that gather trade goods while crewed, a little each day, into the hold while it has room. perDay is per staffed room (times its Mk output); goods are picked by weight. costs is taken from ship stores per unit.",
+  "mining_bay": {
+   "perDay": 2,
+   "goods": {
+    "silicate_ore": 5,
+    "carbon": 3,
+    "water_ice": 2
+   }
+  },
+  "hydroponics": {
+   "perDay": 1,
+   "goods": {
+    "vegetables": 7,
+    "spices": 3
+   }
+  },
+  "aquaculture": {
+   "perDay": 1,
+   "goods": {
+    "fish": 1
+   }
+  },
+  "arboretum": {
+   "perDay": 1,
+   "goods": {
+    "fruit": 1
+   }
+  },
+  "husbandry": {
+   "perDay": 1,
+   "needsHerds": true,
+   "goods": {
+    "meat": 4,
+    "eggs": 3,
+    "dairy": 3
+   }
+  },
+  "fabricator": {
+   "perDay": 0.5,
+   "goods": {
+    "machine_parts": 1
+   },
+   "costs": {
+    "metals": 1
+   }
+  },
+  "lab": {
+   "perDay": 0.2,
+   "goods": {
+    "data_cores": 1
+   }
+  },
+  "xeno_lab": {
+   "perDay": 0.2,
+   "goods": {
+    "spore_cultures": 1
+   }
   }
  }
 }

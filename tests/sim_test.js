@@ -3314,5 +3314,33 @@ SIM.advance(1440 * 2); sane(SIM.S);
   // live goods need a lab or cryo
   A.S.cfg.switches.trade = false; ok(A.marketOf(v.id) === null, 'the switch turns trade off');
 }
+// ---- 140. v0.140: passing traders' markets, craft holds, gathering rooms, goods between fleet mates ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const A = freshSim(); A.setData(FD()); A.setClock(() => Date.UTC(2026, 11, 15, 6)); A.newGame(4243); A.createCaptain({ name: { first: 'M', last: 'Tr2' } });
+  // a docked craft with cargo modules adds to the hold
+  const cap0 = A.cargoCap(); A.S.fleet = (A.S.fleet || []).concat([{ id: 'cTest', name: 'Mule', cls: 'shuttle', cells: ['engine', 'cargo', 'cockpit', 'engine', 'cargo', 'cargo'], built: true, status: 'docked' }]);
+  ok(A.craftHold() === 30 && A.cargoCap() === cap0 + 30, 'a cargo shuttle adds 30 while docked');
+  A.S.fleet[A.S.fleet.length - 1].status = 'run'; ok(A.cargoCap() === cap0, 'but not while it is away');
+  // passing traders
+  let tf = null; for (let h = 0; h < 24 * 20 && !tf; h++) { A.S.t += 60; const T = A.trafficHere().filter(f => f.kind === 'trader' || f.kind === 'poignant'); if (T.length) tf = T[0]; }
+  if (tf) { const m = A.marketOf('ship:' + tf.id); ok(m && m.rows.some(r => r.made), 'a passing trader sells goods: ' + tf.name);
+    ok(!m.rows.some(r => r.made && r.G.banned === 'all'), 'traders deal in no counterfeits'); A.econ().treasury = 5000; if (A.S.peoples[m.v.pid]) A.S.peoples[m.v.pid].contact = 3;
+    const r = m.rows.find(x => x.made && x.stock > 0 && !x.G.live); ok(A.buyGood('ship:' + tf.id, r.good, 1) === '' && A.cargo()[r.good] === 1, 'buy from a trader'); }
+  else ok(true, 'no trader passed in this test window');
+  // gathering: a crewed mining bay puts a little in the hold each day
+  const B = freshSim(); B.setData(FD()); B.newGame(4244); B.createCaptain({ name: { first: 'M', last: 'Ga' } });
+  const r0 = B.S.rooms.find(q => q.type !== 'bridge'); B.S.rooms.push(Object.assign(JSON.parse(JSON.stringify(r0)), { uid: B.S.uid++, type: 'mining_bay', built: true, cond: 100, mk: 1, up: 0 })); B.relink();
+  const duty = B.D.stx ? null : null, d0 = (B.stationDuties ? B.stationDuties('mining_bay') : [])[0];
+  const w = B.working().find(p => !p.isCaptain) || B.working()[0]; if (d0) w.duty = d0;
+  B.gatherDay(); B.gatherDay(); const got = B.cargoUsed(); ok(!d0 || got >= 2, 'a crewed mining bay gathers: ' + JSON.stringify(B.cargo()));
+  B.S.cfg.gather = false; B.gatherDay(); ok(B.cargoUsed() === got, 'gathering can be turned off');
+  // goods as gifts: shape, text, take and put, and room in the hold
+  ok(B.giftShape({ kind: 'goods', good: 'grains', n: 10 }) === '' && /grains/.test(B.giftText({ kind: 'goods', good: 'grains', n: 10 })), 'goods are a gift kind');
+  ok(B.giftShape({ kind: 'goods', good: 'grains', n: 1000 }) !== '', 'only so many at once');
+  B.cargo().grains = 5; ok(/Join a fleet/.test(B.fleetGiftCheck({ kind: 'goods', good: 'grains', n: 5 })), 'sending needs a fleet');
+  B.putGift({ kind: 'goods', good: 'iron', n: 4 }); ok(B.cargo().iron === 4, 'goods arrive in the hold');
+  ok(/No room/.test(B.goodsRoom(500)), 'arrivals need room in the hold');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

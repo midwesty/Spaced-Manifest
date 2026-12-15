@@ -764,3 +764,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Send a food good to the galley: food goes up and the crew get "Good eating". Iron goes to metals, medkits to medicine.
 - [ ] A place with a cartel offers banned goods "under the counter".
 - [ ] Admin → "Trade: test goods in the hold".
+
+## v0.140 — trade goods, part 2
+- [ ] Comms → Nearby ships: hail a trader → 🏪 Trade goods. Buy something.
+- [ ] Build a craft from the Cargo shuttle design: the Cargo hold panel says docked craft add 30. Send it on a run: the room goes away until it's back.
+- [ ] Crew a mining bay for a day or two: silicates, carbon or ice turn up in the hold. Untick "Crewed rooms gather goods": it stops.
+- [ ] With a fleet mate: Send → Trade goods; and a Trade offering goods for credits.

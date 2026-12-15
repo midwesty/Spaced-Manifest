@@ -1,5 +1,10 @@
 # Build log
 
+## v0.140.0 — trade goods, part 2: traders, cargo shuttles, gathering, fleet trades (Dec 15, 2026)
+- Passing traders: hail a trader (Comms → Nearby ships) → 🏪 Trade goods. They sell what their home port makes, a little dearer than the port, buy the rest, and touch nothing banned.
+- Craft with cargo modules add room to the hold while docked (every 3 of a craft's cargo counts as 1 unit of trade goods; a cargo module adds 10). New craft design: Cargo shuttle (three cargo modules = 30). Goods over the limit while a craft is away stay aboard, but you can't buy more until there's room.
+- Rooms gather goods while crewed, into the hold while it has room: mining bay (silicates, carbon, water ice, 2 a day), hydroponics (vegetables, spices), aquaculture (fish), arboretum (fruit), husbandry with animals (meat, eggs, dairy), fabricator (machine parts, 1 metals each), lab (now and then a data core), xeno lab (now and then spore cultures). Mk II and III gather more. A tick box on the Cargo hold panel turns it off.
+- Fleet mates: Send → Trade goods (up to 100 at once), and the Trade sheet can give or ask for goods. They wait in the post until the other ship (or station) has room in its hold.
 ## v0.139.0 — trade goods: markets, the cargo hold, faction states (Dec 15, 2026)
 - 45 trade goods (40 plus 5 rare) in 10 groups, each with its own shape: food, minerals, metals, industrial, medical, tech, luxuries, alien goods, contraband, rare goods. They're a layer of their own, apart from the ship's supplies.
 - Every village, outpost and trading post has a market (its card → 🏪 Market). Each place has one or two economies (farming, mining, refinery, industrial, high-tech, colony, military, tourism) from its kind and its world. It sells what it makes cheaply and pays well for what it needs, and buys other goods for less.

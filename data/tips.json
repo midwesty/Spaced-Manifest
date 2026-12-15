@@ -1072,14 +1072,14 @@
    "id": "panel:market",
    "cat": "space",
    "title": "Markets",
-   "text": "Every village, outpost and trading post trades goods. It sells what its economy makes cheaply and pays well for what it needs. Prices drift every hour and with the place's mood (Boom, War, Famine…). Selling a lot in one place lowers its price for a few days, so carry goods between places that make them and places that want them.",
+   "text": "Every village, outpost and trading post trades goods. It sells what its economy makes cheaply and pays well for what it needs. Prices drift every hour and with the place's mood (Boom, War, Famine…). Selling a lot in one place lowers its price for a few days, so carry goods between places that make them and places that want them. Passing traders sell goods too: hail one in Comms → Nearby ships.",
    "_placeholder": true
   },
   {
    "id": "panel:cargo",
    "cat": "ship",
    "title": "Cargo hold",
-   "text": "Trade goods ride in the hold, apart from the ship's supplies. The corridors hold a little; build cargo holds for more. Food goods can go to the galley (good eating lifts everyone's mood, more with variety); goods named like supplies (ice, iron, fuel cells, medkits, machine parts, silicates) can go to stores.",
+   "text": "Trade goods ride in the hold, apart from the ship's supplies. The corridors hold a little; build cargo holds for more, and docked craft with cargo modules (try the Cargo shuttle design) add room. Crewed mining bays, gardens, husbandry, fabricators and labs gather a few goods a day (you can turn that off here). Send goods to fleet mates from Send or Trade. Food goods can go to the galley (good eating lifts everyone's mood, more with variety); goods named like supplies (ice, iron, fuel cells, medkits, machine parts, silicates) can go to stores.",
    "_placeholder": true
   }
  ],

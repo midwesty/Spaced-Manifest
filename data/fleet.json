@@ -33,7 +33,7 @@
     ],
     "maxRes": 5000,
     "maxCredits": 100000,
-    "maxEmbryos": 50, "maxAnimals": 10
+    "maxEmbryos": 50, "maxAnimals": 10, "maxGoods": 100
   },
   "arrival": {
     "moodlet": "A new ship, a new life",
