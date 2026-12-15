@@ -370,7 +370,7 @@ def steps(pg, name):
     pg.click('[data-tab="ship"]'); pg.wait_for_timeout(400); pg.evaluate("document.querySelectorAll('#statusbox details').forEach(d => d.open = true)")
     if not pg.locator('#cargobox [data-cgo="stores:grains"]').count(): errors.append(f'{name}: the cargo hold has no galley button')
     else:
-        pg.locator('#cargobox [data-cgo="stores:grains"]').click(); pg.wait_for_timeout(250)
+        pg.evaluate("document.querySelector('#cargobox [data-cgo=\"stores:grains\"]').click()"); pg.wait_for_timeout(250)   # the side column can be covered on wide screens
         if pg.evaluate("SIM.cargo().grains || 0"): errors.append(f'{name}: sending grains to the galley did nothing')
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="peoples"]'); pg.wait_for_selector('[data-enc]')
     pg.click('[data-share="thallin"]')
