@@ -1124,7 +1124,7 @@ def steps(pg, name):
     if 'Ship condition' not in pg.evaluate("(document.getElementById('statusbox') || {}).textContent || ''"): errors.append(f'{name}: no Ship condition in Ship status')   # v0.137
     nm = pg.evaluate("(SIM.S.map.systems.find(s => /^[A-Z]/.test(s.name) && s.name.length > 3) || {}).name || ''")
     if nm:
-        pg.evaluate("n => SIM.S.log.push({ t: SIM.S.t, text: 'Charted notes mention ' + n + '.', kind: 'info' })", nm); pg.click('[data-tab="log"]'); pg.wait_for_timeout(500)
+        pg.evaluate("n => SIM.S.log.push({ t: SIM.S.t, text: 'Charted notes mention ' + n + '.', kind: 'info' })", nm); pg.click('[data-tab="log"]'); pg.wait_for_timeout(300); pg.click('[data-lseg="log"]'); pg.wait_for_timeout(400)
         if pg.locator('.log .slink').count() < 1: errors.append(f'{name}: a system name in the log is not a link')
         pg.click('[data-tab="ship"]'); pg.wait_for_timeout(400)
     # v0.80: send two sleepers to the Lark in one shipment
