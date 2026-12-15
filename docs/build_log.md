@@ -1,5 +1,9 @@
 # Build log
 
+## v0.150.0 — our Gales on the star maps as themselves (Dec 15, 2026)
+- The star map (system, follow and cluster views) draws our ship as its real hull, the same model the battle shows, instead of the slim marker. It still orbits, flies its dashed route and glows at the engine; it changes when we rebuild the ship.
+- Fleet mates' ships in the system show as their own Gales once we've seen their ship (a visit, a battle together, or the map asking the hub for it now and then). Until then they keep the slim marker. Their name labels stay.
+- Stations at the helm keep their own look.
 ## v0.149.0 — station supplies for our own ship, any herd can travel, two test tools (Dec 15, 2026)
 - 📦 Supply my ships: each station's card (Comms → Stations) has it beside Supply my colonies. Send supplies or live animals from the station's stores to our own ship: docked at that station, they come aboard at once; anywhere else a courier flies them out (longer the farther we are; a courier with animals waits alongside until there's pen room). Or send to a fleet mate as a gift they accept whenever they like (never expires; several stack). If they decline, it comes to our ship.
 - At a station's helm, Comms → Ships lists our own ship under the fleet, with 📦 Send supplies….

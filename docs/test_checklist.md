@@ -832,3 +832,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Take the station's helm: Comms → Ships shows your own ship with 📦 Send supplies….
 - [ ] Send an alien herd (or a crossbreed) to a fleet mate or donate it to a station: it arrives named and drawn properly.
 - [ ] Settings → Admin: +10,000 credits; 🗳 An election here now, then open that place and back a candidate.
+
+## v0.150 — Gales on the star maps
+- [ ] Space → Map → 🛰 Follow the Gale: our ship is drawn as its real hull, orbiting as before. Add a room and look again: the model changes.
+- [ ] A fleet mate in the same system: after visiting their ship (or a while later), they show as their own Gale with their name.

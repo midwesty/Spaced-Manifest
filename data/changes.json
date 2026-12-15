@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.150.0",
+   "date": "Dec 15, 2026",
+   "title": "our Gales on the star maps as themselves",
+   "items": [
+    "The star map (system, follow and cluster views) draws our ship as its real hull, the same model the battle shows, instead of the slim marker. It still orbits, flies its dashed route and glows at the engine; it changes when we rebuild the ship.",
+    "Fleet mates' ships in the system show as their own Gales once we've seen their ship (a visit, a battle together, or the map asking the hub for it now and then). Until then they keep the slim marker. Their name labels stay.",
+    "Stations at the helm keep their own look."
+   ]
+  },
+  {
    "v": "v0.149.0",
    "date": "Dec 15, 2026",
    "title": "station supplies for our own ship, any herd can travel, two test tools",

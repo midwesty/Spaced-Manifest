@@ -771,7 +771,14 @@ function systemView(container, SIM, opts) {
     add(g, new T.CylinderGeometry(0.16, 0.24, 2.2, 10), hull, [0, 0, 0], [0, 0, Math.PI / 2], 1.08);
     add(g, new T.ConeGeometry(0.16, 0.6, 10), hull, [1.4, 0, 0], [0, 0, -Math.PI / 2], 1.08);
     add(g, box(0.7, 0.05, 0.9), toon(0xd9a85a), [-0.6, 0, 0], [0, 0.35, 0], 1.1); add(g, box(0.5, 0.4, 0.05), toon(0xd9a85a), [-0.75, 0.2, 0]);
-    const e = add(g, new T.SphereGeometry(0.2, 10, 8), glow(0x7fd8ff), [-1.2, 0, 0], null, 0); g.userData.eng = e; g.scale.setScalar(1.3); return g; }
+    g.children.forEach(c => { c.userData.gen = true; }); const e = add(g, new T.SphereGeometry(0.2, 10, 8), glow(0x7fd8ff), [-1.2, 0, 0], null, 0); g.userData.eng = e; g.scale.setScalar(1.3); return g; }
+  /* v0.150: a Gale on the map as itself: its real hull (the same model the battle shows), nose along +x, the engine glow kept; the slim marker stays if there's no model */
+  const hullSig = X => X ? [X.shipName, (X.decks || []).length, (X.rooms || []).length, (X.parts || []).length, (X.windows || []).length, JSON.stringify(X.paint || {})].join('|') : '';
+  function dressShip(o, X, D) { if (!o) return; const sig = X && !X.station ? hullSig(X) : ''; if (o.userData.sig === sig) return; o.userData.sig = sig;
+    if (o.userData.gale) { o.remove(o.userData.gale); o.userData.gale = null; } let m = null; if (sig) { try { m = hullModel(X, D); } catch (e) { m = null; } }
+    o.children.forEach(c => { if (c.userData.gen) c.visible = !m; }); if (!m) return;
+    const hold = new T.Group(); m.rotation.y = -Math.PI / 2; hold.add(m); const bx = new T.Box3().setFromObject(hold), sz = bx.getSize(new T.Vector3()), ctr = bx.getCenter(new T.Vector3()); m.position.sub(ctr);
+    hold.scale.setScalar(2.6 / Math.max(0.5, sz.x, sz.z)); o.add(hold); o.userData.gale = hold; if (o.userData.eng) o.userData.eng.position.set(-1.45, 0, 0); }
   /* v0.110: the galaxy alive in 3D: ships on their routes (shape and colour by kind), places we've found, relays, our craft in flight */
   const KSHAPE = { trader: () => new T.OctahedronGeometry(0.9), poignant: () => new T.SphereGeometry(0.75, 10, 8), shuttle: () => new T.BoxGeometry(1.2, 1.2, 1.2), raider: () => new T.TetrahedronGeometry(1.0), tenant: () => new T.ConeGeometry(0.8, 1.4, 4), craft: () => new T.ConeGeometry(0.6, 1.6, 6) };
   function tMarker(kind, color) { const g = new T.Group(), m = new T.Mesh((KSHAPE[kind] || KSHAPE.trader)(), toon(new T.Color(color || '#e0b04a').getHex())); g.add(m); const o = new T.Mesh(m.geometry, new T.MeshBasicMaterial({ color: 0x0e1a1e, side: T.BackSide })); o.scale.setScalar(1.18); g.add(o); return g; }
@@ -793,7 +800,7 @@ function systemView(container, SIM, opts) {
     const hs = M.systems.find(x => x.id === M.here); rangeRing = mk(SIM.sensorRange() * 1.6 - 0.25, SIM.sensorRange() * 1.6, 0x4fc2b2, 0.6); rangeRing.position.copy(at(hs.x, hs.y));
     hereRing = mk(3.8, 4.4, 0xf0a63a, 1); hereRing.position.copy(at(hs.x, hs.y)); selRing = mk(4.8, 5.2, 0xf1e6d0, 0.8);
     if (M.trip) { const a = M.trip.via || M.systems.find(x => x.id === M.trip.from), b = M.systems.find(x => x.id === M.trip.to); tripLine = new T.Line(new T.BufferGeometry().setFromPoints([at(a.x, a.y), at(b.x, b.y)]), new T.LineDashedMaterial({ color: 0xf0a63a, dashSize: 1.5, gapSize: 1 })); tripLine.computeLineDistances(); tripLine.userData.cl = true; clGroup.add(tripLine); }
-    if (!shipC) { shipC = makeShip(); shipC.scale.setScalar(2.2); } shipC.userData.cl = true; clGroup.add(shipC); clGroup.userData.at = at;
+    if (!shipC) { shipC = makeShip(); shipC.scale.setScalar(2.2); } dressShip(shipC, S, D); shipC.userData.cl = true; clGroup.add(shipC); clGroup.userData.at = at;
     const VK = D.villages && D.villages.kinds, RP = SIM.relayPoints ? SIM.relayPoints() : {};
     for (const sy of M.systems) { if (!SHOW(sy) || !SIM.chartLevel(sy)) continue; const c = at(sy.x, sy.y);
       if (VK && SIM.knownVillages) SIM.knownVillages(sy.id).slice(0, 4).forEach((vv, i) => { const mk2 = vMarker(vv.kind, (VK[vv.kind] || {}).color); mk2.position.copy(c).add(new T.Vector3(3.4 + i * 1.6, 0, -2.4)); mk2.userData.cl = true; clGroup.add(mk2); });
@@ -815,7 +822,7 @@ function systemView(container, SIM, opts) {
       const lb = labelPlane(p.name, 7, 1.75); lb.position.set(0, rad + 1.5, 0); m.add(lb); m.userData.lb = lb;
       worlds[p.id] = m;
     });
-    if (!ship) ship = makeShip(); ship.userData.sys = true; scene.add(ship);
+    if (!ship) ship = makeShip(); dressShip(ship, opts.state ? opts.state() : null, D); ship.userData.sys = true; scene.add(ship);
     if (!ring) { ring = new T.Mesh(new T.RingGeometry(1, 1.15, 32), new T.MeshBasicMaterial({ color: 0xf0b44c, side: T.DoubleSide })); ring.rotation.x = -Math.PI / 2; } ring.userData.sys = true; scene.add(ring);
   }
   const ptrs = new Map(); let pinch = null, tapAt = null;
@@ -863,6 +870,7 @@ function systemView(container, SIM, opts) {
     const list = (opts.friends ? opts.friends() : []).filter(k => sys && k.sys === sys.id), seen = {};
     list.forEach((k, i) => { seen[k.fid] = true; let o = fships[k.fid];
       if (!o) { o = makeShip(); o.userData.fr = true; const lb = labelPlane('The ' + k.ship, 7.5, 1.9); lb.position.set(0, 3.8, 0); o.add(lb); o.userData.lb = lb; scene.add(o); fships[k.fid] = o; }
+      if (opts.shipOf && (!o.userData.asked || t - o.userData.asked > 5)) { o.userData.asked = t || 0.001; try { dressShip(o, opts.shipOf(k.fid), opts.data ? opts.data() : null); } catch (e) {} }
       const w = k.planet && worlds[k.planet], a = (calm() ? 0.8 : t * 0.6) + 2.2 + i * 1.3;
       if (w) o.position.copy(w.position).add(new T.Vector3(Math.cos(a) * (w.userData.rad + 2.6), 1.0, Math.sin(a) * (w.userData.rad + 2.6)));
       else o.position.set(Math.cos(a) * (orbitR(sys.planets.length) + 6), 1.2, Math.sin(a) * (orbitR(sys.planets.length) + 6));
@@ -924,7 +932,7 @@ function systemView(container, SIM, opts) {
   }
   frame();
   let lastMode = null;
-  return { shipsShown() { return { cluster: [...tObjs.values()].filter(o => o.visible).length, system: [...sObjs.values()].filter(o => o.visible).length, places: clGroup.children.filter(o => o.userData.cl && o.type === 'Group' && o !== shipC).length }; }, home() { pan.set(0, 0, 0); dist = 60; yaw = 0.6; pitch = 0.75; }, zoom(f) { dist = Math.max(10, Math.min(140, dist * f)); }, update(S, D) { build(S, D); size(); if (mode() !== lastMode) { lastMode = mode(); pan.set(0, 0, 0); } }, attach(el) { el.appendChild(cv); size(); }, get lost() { return cv.dataset.lost === '1' || !!broke; }, dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); try { r.forceContextLoss(); } catch (_) {} cv.remove(); }, get canvas() { return cv; } };
+  return { shipsShown() { return { cluster: [...tObjs.values()].filter(o => o.visible).length, system: [...sObjs.values()].filter(o => o.visible).length, places: clGroup.children.filter(o => o.userData.cl && o.type === 'Group' && o !== shipC).length, gale: !!((ship && ship.userData.gale) || (shipC && shipC.userData.gale)) }; }, home() { pan.set(0, 0, 0); dist = 60; yaw = 0.6; pitch = 0.75; }, zoom(f) { dist = Math.max(10, Math.min(140, dist * f)); }, update(S, D) { build(S, D); try { dressShip(ship, S, D); dressShip(shipC, S, D); } catch (e) {} size(); if (mode() !== lastMode) { lastMode = mode(); pan.set(0, 0, 0); } }, attach(el) { el.appendChild(cv); size(); }, get lost() { return cv.dataset.lost === '1' || !!broke; }, dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); try { r.forceContextLoss(); } catch (_) {} cv.remove(); }, get canvas() { return cv; } };
 }
 /* ---------- a colony town (v0.43): ground, buildings, paths, people walking. Reads the state; the map and lists below hold everything ---------- */
 function townView(container, SIM, opts) {

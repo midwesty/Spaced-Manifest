@@ -1309,6 +1309,7 @@ def steps(pg, name):
                 pg.click('[data-mapmode="system"]'); pg.wait_for_timeout(2500)
                 st = pg.evaluate('UI_DEBUG.sysv.shipsShown()')
                 if st['system'] < 1: errors.append(f'{name}: no ships in the 3D system view though some are here: {st}')
+                if not st.get('gale'): errors.append(f'{name}: the map does not draw our Gale as its own model: {st}')   # v0.150
                 shot_el(pg, '#sysview', path=f'{SHOTS}/{name}_46_3d_system_traffic.png')
             pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
             if pg.locator('#nearby').count() < 1: errors.append(f'{name}: no Nearby ships in Comms')
