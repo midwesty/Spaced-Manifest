@@ -783,3 +783,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Space → Factions → Engineers: how many the galaxy has; find one at an outpost or trading post. Get Cordial with whoever runs it.
 - [ ] Open the engineer (place card 🔧): buy Mk IV plans for a Mk III room of their type (needs their material in the hold), then upgrade the room from its card to Mk IV.
 - [ ] Fit a signature mod; bring them a favour; another mod opens.
+
+## v0.143 — phase D1
+- [ ] Carry goods a place bans (buy them under the counter at a cartel) and stay a few days in a system with a militia: they may find them. Try pay, dump, and fight.
+- [ ] With a bounty on us (resist a search), hunters may come: Space → Factions → Trouble. Fight one, pay one, try running.
+- [ ] Space → Factions → Wanted: settle a bounty where the faction is, or through a cartel.
+- [ ] Get a faction to Hostile (Admin: no shortcut yet; resisting a few times works): their patrols come.
+- [ ] A fleet mate's ship card shows when they're wanted.

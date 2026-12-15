@@ -1805,6 +1805,7 @@ function spaceAttention() {
   if ((S.finds || []).some(f => f.state === 'open')) out.push({ seg: 'map', text: '📡 Sensors found something drifting nearby', focus: '#finds' });
   for (const x of S.missions) if (x.waiting) out.push({ seg: 'missions', text: '📻 The ' + esc((D.missions.find(d => d.id === x.type) || {}).label || 'away') + ' team needs a decision' });
   if (S.encounter) out.push({ seg: 'peoples', text: '👽 An encounter is waiting for your answer' });
+  for (const t of (S.threats || [])) out.push({ seg: 'factions', focus: '#threats', text: esc(t.text.replace(/: Space → Factions\.?$/, '')) });   // v0.143
   for (const x of S.friendsHere || []) out.push({ seg: 'comms', focus: '#nearby', text: '📻 ' + esc(x.text) });
   for (const d of (S.distress || []).filter(d => S.t < d.until)) out.push({ seg: 'comms', focus: '#distress', text: '🆘 Raiders are attacking the ' + esc(d.name.replace(/^the /, '')) });
   for (const w of (S.wrecks || []).filter(w => S.t < w.until)) out.push({ seg: 'comms', focus: '#distress', text: '✖ Survivors in the wreck of the ' + esc(w.name.replace(/^the /, '')) });
@@ -4142,7 +4143,7 @@ function viewFactions(m) {
   const rows = sys.map(sy => ({ sy, fs: SIM.factionsIn(sy.id).filter(x => SIM.factionKnown(x.f)) })).filter(r => r.fs.length);
   m.innerHTML = `<section class="card"><h3 style="margin:0 0 4px">Factions</h3><p class="muted" style="margin:0 0 6px;font-size:.88rem">Who runs the places we've found, and what they think of us. Trading, gifts and driving off raiders change your standing; allies of a faction in the same system hear about it too, and their rivals take it the other way. Standing stays in its own galaxy.</p>
     ${branches.length > 1 ? `<div class="pal" role="group" aria-label="Galaxy" style="margin:0 0 6px">${branches.map(b => `<button data-facbr="${esc(b.code)}" aria-pressed="${b.code === br}">${esc(b.name)}</button>`).join('')}</div>` : ''}</section>
-   ${myJobsHTML()}
+   ${threatsHTML()}${wantedHTML()}${myJobsHTML()}
    <section class="card" id="facland"><h3 style="margin:0 0 4px">Landfall</h3><ul class="plain">${SIM.factionsIn(D.cluster.home.id).map(x => factionRow(x)).join('')}</ul></section>
    <section class="card" id="facpowers"><h3 style="margin:0 0 4px">Powers in this galaxy</h3>${knownPw.length ? `<ul class="plain">${knownPw.map(p => `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:5px 0"><span style="display:flex;gap:6px;align-items:center">${powerBadge(p.id, p.name)} <span><strong>${esc(p.name)}</strong><br><span class="muted" style="font-size:.82rem">${esc(p.P.label)} · ${esc(p.rank)} · ${p.share}% of the galaxy · ${p.systems} system${p.systems === 1 ? '' : 's'}</span></span></span><span style="font-size:.84rem">${facStandingHTML(SIM.powerStanding(br, p.id))}</span></li>`).join('')}</ul>` : '<p class="muted" style="margin:0">None found yet. Find villages, outposts and trading posts to learn who they answer to.</p>'}</section>
    ${engineersHTML(br)}
@@ -4257,6 +4258,27 @@ function engineersHTML(br) {
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-eng]'); if (b && S && SIM.engineerById) { e.preventDefault(); if (UI.sheet) closeSheet(true); openEngineer(b.dataset.eng); return; }
   const g = e.target.closest && e.target.closest('[data-jgo]'); if (g && S && SIM.engageBounty) { e.preventDefault(); const er = SIM.engageBounty(g.dataset.jgo); if (er) return toast(er); const a = SIM.fjobs().active.find(x => x.id === g.dataset.jgo); openBattlePrep({ mission: 'flagship', tier: Math.min(3, (a.tier || 0) + 1), faction: 'raiders' }); } });
+/* ---------- v0.143: threats, bounties on us, Heat ---------- */
+function threatsHTML() {
+  if (!FACON() || !SIM.threats) return ''; const T = SIM.threats(); if (!T.length) return ''; tip('panel:threats');
+  return `<section class="card" id="threats" style="border-color:#e0a03a"><h3 style="margin:0 0 4px">⚠ Trouble</h3>${T.map(t => { const hrs = Math.max(0, Math.round((t.until - S.t) / (SIM.DAY / 24)));
+    const btn = (a, l, extra) => `<button class="btn small" data-thr="${t.id}:${a}"${extra || ''}>${l}</button>`;
+    const acts = t.kind === 'hunter' ? [btn('fight', '⚔ Fight'), btn('pay', '💰 Pay them off'), btn('run', '🏃 Run', t.cornered ? ' disabled' : '')]
+      : t.kind === 'search' ? [btn('pay', '💰 Pay ' + t.fine + ' and hand over'), btn('dump', '🗑 Dump the goods'), btn('fight', '⚔ Run or fight')]
+      : [btn('pay', '💰 Pay the toll'), btn('fight', '⚔ Fight')];
+    return `<div style="margin:6px 0"><p style="margin:0 0 4px">${esc(t.text.replace(/: Space → Factions\.?$/, '.'))}</p>${t.kind === 'search' ? `<p class="muted" style="margin:0 0 4px;font-size:.86rem">Goods: ${Object.keys(t.goods).map(g => t.goods[g] + ' ' + esc(D.commodities.goods[g].label.toLowerCase())).join(', ')}.</p>` : ''}<div class="row" style="gap:6px;flex-wrap:wrap">${acts.join('')}</div><p class="muted" style="margin:4px 0 0;font-size:.82rem">Answer within about ${hrs} hours, or they decide for us.</p></div>`; }).join('')}</section>`;
+}
+function wantedHTML() {
+  if (!FACON() || !SIM.liveBounties) return ''; const L = SIM.liveBounties(); if (!L.length) return ''; tip('panel:wanted');
+  const here = S.map.trip ? [] : SIM.factionsIn(S.map.here).map(x => x.f), cartel = here.some(f => f.type === 'cartel');
+  return `<section class="card" id="wanted"><h3 style="margin:0 0 4px">🎯 Wanted (Heat ${SIM.heat()})</h3><p class="muted" style="margin:0 0 4px;font-size:.86rem">Bounties on our heads. Hunters come where the poster or its friends are; the more Heat, the more often. A bounty ends when its hunters give up, when enough time passes without trouble, or when we pay.</p><ul class="plain" style="font-size:.88rem">${L.map(b => `<li style="margin:5px 0"><strong>${b.amount} credits</strong> from <button class="linkish" data-faction="${esc(b.f)}">${esc(b.fname)}</button> (${esc(b.why.replace(/_/g, ' '))}) · ${b.tries} hunter${b.tries === 1 ? '' : 's'} willing<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:3px">${here.some(f => f.id === b.f) ? `<button class="btn small" data-bpay="${b.id}:full">⚖ Settle with them (${b.amount})</button>` : ''}${cartel ? `<button class="btn small" data-bpay="${b.id}:cartel">🃏 Through the cartel (${Math.round(b.amount * D.factions.heat.bounty.cartelMul)})</button>` : ''}</div></li>`).join('')}</ul></section>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-thr]'); if (b && S && SIM.threatAnswer) { e.preventDefault(); const [id, a] = b.dataset.thr.split(':');
+    if (a === 'fight') { const o = SIM.threatBattle(id); SIM.threatAnswer(id, 'fight'); if (o) openBattlePrep(o); return; }
+    const er = SIM.threatAnswer(id, a); if (er) return toast(er); AUDIO.play('confirm'); renderAll(); return; }
+  const p = e.target.closest && e.target.closest('[data-bpay]'); if (p && S && SIM.payBounty) { e.preventDefault(); const [id, how] = p.dataset.bpay.split(':'); const er = SIM.payBounty(id, how === 'cartel' ? 'cartel' : 'full'); if (er) return toast(er); AUDIO.play('confirm'); renderAll(); }
+});
 /* v0.105: villages, outposts and trading posts */
 function villageIcon(v) { const K = D.villages.kinds[v.kind] || {}; return `<span class="lglyph" role="img" aria-label="${esc(K.label || v.kind)}" style="background:#14181c;color:${esc(K.color || '#ccc')};border-color:${esc(K.color || '#ccc')}">${K.icon || '⌂'}</span>`; }
 function villageRows(sel) {
@@ -4299,7 +4321,7 @@ function openShipCard(id) {
   }
   const F = HOME.S.fh || {}, m = (F.members || []).find(x => x.id === id), name = m ? HOME.bareShip(m.ship) : 'that ship', i = (m && m.info) || {};
   openSheet(`<h2>🚀 The ${esc(name)}</h2><p class="muted" style="margin:0 0 6px">A fleet ship${m && m.captain ? ' · ' + esc(m.captain) : ''}</p>
-    ${m ? `<ul class="plain" style="font-size:.92rem"><li>Crew awake: ${+i.awake || 0}${i.asleep ? ', ' + i.asleep + ' asleep' : ''}${i.morale != null ? ' · morale ' + i.morale : ''}</li><li>${esc(i.here ? 'Now ' + i.here : '')}</li>${i.colonies ? '<li>Colonies: ' + i.colonies + '</li>' : ''}${i.headline ? '<li class="muted">“' + esc(i.headline) + '”</li>' : ''}<li class="muted">Last checked in ${m.seen ? agoText(m.seen) : 'a while ago'}.</li></ul>` : '<p class="muted">No word from them yet.</p>'}
+    ${m ? `<ul class="plain" style="font-size:.92rem"><li>Crew awake: ${+i.awake || 0}${i.asleep ? ', ' + i.asleep + ' asleep' : ''}${i.morale != null ? ' · morale ' + i.morale : ''}</li><li>${esc(i.here ? 'Now ' + i.here : '')}</li>${i.colonies ? '<li>Colonies: ' + i.colonies + '</li>' : ''}${i.headline ? '<li class="muted">“' + esc(i.headline) + '”</li>' : ''}${Array.isArray(i.wd) && i.wd.length ? '<li>🎯 Wanted: ' + i.wd.map(w => (+w.n || 0) + ' credits by ' + esc(String(w.by || ''))).join(', ') + ' <span class="muted">(fleet mates can’t claim it)</span></li>' : ''}<li class="muted">Last checked in ${m.seen ? agoText(m.seen) : 'a while ago'}.</li></ul>` : '<p class="muted">No word from them yet.</p>'}
     <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" id="scView">👀 View their ship</button><button class="btn" id="scComms">📻 Comms</button><button class="btn" id="scX">Close</button></div>`, sh => {
     tip('panel:shipcard'); sh.querySelector('#scX').onclick = () => closeSheet(); sh.querySelector('#scView').onclick = () => { closeSheet(); openShipVisit(id); };
     sh.querySelector('#scComms').onclick = () => { closeSheet(); goTo({ tab: 'missions', sub: 'comms' }); }; });

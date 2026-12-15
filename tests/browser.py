@@ -382,6 +382,15 @@ def steps(pg, name):
             pg.screenshot(path=f'{SHOTS}/{name}_5h6_engineer.png', full_page=True)
         pg.screenshot(path=f'{SHOTS}/{name}_5h4_market.png', full_page=True)
         pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(150)   # v0.143: trouble and wanted
+    pg.evaluate("(() => { const f = SIM.factionsIn(SIM.S.map.here).map(x => x.f).find(x => !x.fixed); if (!f) return; SIM.crime('raid', f.id, { seen: true }); SIM.addThreat({ kind: 'patrol', f: f.id, fname: f.name, tier: 1, text: 'A test patrol: Space → Factions.' }); SIM.econ().treasury += 500; })()")
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="factions"]'); pg.wait_for_timeout(400)
+    if pg.locator('#threats [data-thr]').count():
+        if not pg.locator('#wanted').count(): errors.append(f'{name}: no Wanted card with a bounty on us')
+        pg.screenshot(path=f'{SHOTS}/{name}_5h7_trouble.png', full_page=True)
+        pg.locator('#threats [data-thr$=":pay"]').first.click(); pg.wait_for_timeout(300)
+        if pg.evaluate("SIM.threats().length"): errors.append(f'{name}: paying the patrol did not end the threat')
+    pg.evaluate("SIM.S.bounties = []; SIM.S.threats = []")
     pg.evaluate("h => { SIM.S.map.here = h; SIM.cargo().grains = 6; }", here0)
     pg.click('[data-tab="ship"]'); pg.wait_for_timeout(400); pg.evaluate("document.querySelectorAll('#statusbox details').forEach(d => d.open = true)")
     if not pg.locator('#cargobox [data-cgo="stores:grains"]').count(): errors.append(f'{name}: the cargo hold has no galley button')

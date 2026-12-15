@@ -2,6 +2,22 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.143.0",
+   "date": "Dec 15, 2026",
+   "title": "phase D1: Heat, bounties on us, hunters, smuggling, patrols",
+   "items": [
+    "Crimes count only when someone sees them. Each kind of deed has its own chance of being seen, raised by passing traffic and by the militias and governments in the system. (The deeds themselves arrive with D2 and D3; smuggling and resisting already count.)",
+    "A seen crime costs standing with the faction you wronged, and they post a bounty on us. It's honoured wherever that faction, its Power or the Power's allies are. Landfall is a safe harbour.",
+    "Heat is all our live bounties added up. While we're in a system where a bounty is honoured, a hunter may come each day: more often and stronger with bigger bounties. Fight (a battle against bounty hunters), pay them off, or run (it may fail; then it's fight or pay). Win and that bounty has one fewer hunter willing; lose and they take credits.",
+    "Bounties run on the ship's clock, so walking away doesn't clear them. One ends when no hunters are left willing, after enough quiet time (longer for bigger bounties), or when we pay: in full where the faction is, or for less through a cartel (word may get back).",
+    "Smuggling: governments and militias watch for the goods they ban (militias hardest). Each day in their system, and when we sell there, they may find ours: pay the fine and hand the goods over, dump them, or run or fight (a battle and a bounty). Ignore them and it counts as resisting. A new engineer mod for cargo holds, Hidden racks, makes finding them much less likely.",
+    "Factions that hate us (Hostile) send patrols: pay their toll or fight.",
+    "Trouble waits about a day for an answer (Space → Factions → Trouble; it shows on the Space tab too). Leave it and they decide for us.",
+    "Space → Factions → Wanted lists bounties on us, with settle and cartel buttons where they work. Fleet mates see that we're wanted on our ship card; they can't claim it.",
+    "New battle opponents: bounty hunters and militia patrols (only when they come for us)."
+   ]
+  },
+  {
    "v": "v0.142.0",
    "date": "Dec 15, 2026",
    "title": "phase C2: bounty hunting and engineers",

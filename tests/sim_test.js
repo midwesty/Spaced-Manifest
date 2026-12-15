@@ -3421,5 +3421,38 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const st0 = A.engState(e.id).rapport, fav = A.favourFor(e); A.cargo()[fav.good] = 10; ok(A.doFavour(e.id) === '' && A.engState(e.id).rapport === st0 + 1, 'a favour builds rapport');
   ok(A.modsOpen(e).length >= Math.min(e.mods.length, 2), 'and opens more mods');
 }
+// ---- 143. v0.143: phase D1: Heat, bounties on us, hunters, smuggling, patrols ----
+{
+  const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 15, 7)); A.newGame(4242); A.createCaptain({ name: { first: 'M', last: 'D1' } });
+  const sy = A.S.map.systems.find(q => q.id !== A.D.cluster.home.id && A.factionsIn(q.id).some(x => ['militia', 'government'].includes(x.f.type)) && A.factionsIn(q.id).length >= 2);
+  A.S.map.here = sy.id; A.S.map.trip = null; const fs = A.factionsIn(sy.id).map(x => x.f), f = fs.find(x => ['militia', 'government'].includes(x.type));
+  ok(A.witnessChance('raid', sy.id) > A.witnessChance('sabotage', sy.id), 'some crimes are easier to see');
+  const r0 = A.crime('raid', f.id, { seen: false }); ok(!r0.seen && !A.liveBounties().length, 'an unseen crime leaves no bounty');
+  const st0 = A.facStanding(f.id), r1 = A.crime('raid', f.id, { seen: true }); ok(r1.seen && A.liveBounties().length === 1 && A.facStanding(f.id) < st0, 'a seen crime: standing falls and a bounty goes up');
+  ok(A.heat(sy.id) === r1.bounty.amount, 'Heat here: ' + A.heat(sy.id));
+  ok(A.heat(A.D.cluster.home.id) === 0, 'Landfall is a safe harbour');
+  const amt1 = r1.bounty.amount; A.crime('raid', f.id, { seen: true }); ok(A.liveBounties().length === 1 && A.liveBounties()[0].amount > amt1, 'more crimes, a bigger bounty');
+  // hunters come
+  let hunted = false; for (let d = 0; d < 60 && !hunted; d++) { A.S.t += A.DAY; A.heatDay(); if (A.threats().some(t => t.kind === 'hunter')) hunted = true; }
+  ok(hunted, 'a hunter finds us');
+  const t = A.threats().find(x => x.kind === 'hunter'), b = A.liveBounties()[0], tries0 = b.tries;
+  ok(A.threatAnswer(t.id, 'fight') === '' && A.threatBattle(t.id).faction === 'hunters', 'fight the hunter: a battle');
+  A.battleFinish({ result: 'won', mission: 'skirmish', faction: 'hunters', disabled: [], noPrize: true, tier: 1 }); ok(!A.threats().length && b.tries === tries0 - 1, 'beat them: one fewer hunter willing'); if (!A.liveBounties().length) { b.tries = 2; A.S.bounties = [b]; }
+  // bounties run on the ship's clock and end after quiet time
+  const B0 = A.liveBounties()[0]; A.S.t += 500 * A.DAY; ok(!A.liveBounties().length, 'a long quiet spell and the bounty dies');
+  A.S.t -= 500 * A.DAY; A.S.bounties = [B0];
+  // paying off
+  A.econ().treasury = 99999; ok(A.payBounty(B0.id, 'full') === '' && !A.liveBounties().length, 'settle in full where they are');
+  // smuggling: carry something banned here
+  const v = A.villageById(f.place), bans = A.placeBans(v), g = [...bans][0];
+  if (g) { A.cargo()[g] = 10; let found = false; for (let d = 0; d < 200 && !found; d++) { A.S.t += A.DAY; A.heatDay(); if (A.threats().some(x => x.kind === 'search')) found = true; else A.S.threats = A.threats().filter(x => x.kind === 'search'); }
+    ok(found, 'watchers find banned goods (' + g + ')');
+    const ts = A.threats().find(x => x.kind === 'search'); if (ts) { const t0 = A.econ().treasury; ok(A.threatAnswer(ts.id, 'pay') === '' && !A.cargo()[g] && A.econ().treasury === t0 - ts.fine, 'pay the fine and hand them over'); }
+    A.cargo()[g] = 5; A.addThreat({ kind: 'search', f: f.id, fname: f.name, goods: { [g]: 5 }, fine: 10, text: 'test' }); const ts2 = A.threats().find(x => x.kind === 'search'); A.S.t = ts2.until + 1; A.heatDay(); ok(A.liveBounties().some(x => x.why === 'resisting'), 'ignore them and we resist: a bounty'); }
+  // hostile patrols
+  A.S.threats = []; A.addStanding(f.id, -200); let pat = false; for (let d = 0; d < 200 && !pat; d++) { A.S.t += A.DAY; A.heatDay(); if (A.threats().some(x => x.kind === 'patrol')) pat = true; A.S.threats = A.threats().filter(x => x.kind === 'patrol'); }
+  ok(pat, 'a hostile militia or government sends a patrol');
+  ok(Array.isArray(A.fleetInfo().wd), 'fleet mates see we are wanted');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

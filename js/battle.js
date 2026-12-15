@@ -45,7 +45,7 @@ function create(setup, D) {
   (setup.allies || []).forEach((a, k) => B.ships.push(mkGale(a, 'p' + (k + 1))));   // v0.135: fleet mates' Gales in a multiplayer battle
   B.np = 1 + (setup.allies || []).length;
   // enemies
-  const fac = BD.factions.find(f => f.id === setup.faction) || pick(B, BD.factions); B.faction = fac.id; const tier = BD.tiers[clamp((setup.tier || 1) - 1, 0, BD.tiers.length - 1)];
+  const fac = BD.factions.find(f => f.id === setup.faction) || pick(B, BD.factions.filter(f => !f.special));   /* hunters and patrols only come when called */ B.faction = fac.id; const tier = BD.tiers[clamp((setup.tier || 1) - 1, 0, BD.tiers.length - 1)];
   const want = setup.count || (tier.count[0] + Math.floor(rng(B) * (tier.count[1] - tier.count[0] + 1)) + (setup.allies || []).length * (BD.rules.perAlly || 2));
   const names = fac.names.slice(); let k = 0;
   while (B.ships.filter(s => s.side === 'them').length < want) { const C = BD.classes.find(c => c.id === (setup.classes ? setup.classes[k % setup.classes.length] : pick(B, fac.classes))) || BD.classes[0]; k++;

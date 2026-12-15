@@ -1102,6 +1102,20 @@
    "title": "Engineers",
    "text": "Engineers are made fresh for every galaxy. Each draws Mk IV plans for a room type or two (the room must be Mk III; your crew then do the upgrade) and fits signature mods, one per room. They want credits and a material from your hold. Every job and favour builds rapport and opens another mod. A friend's galaxy may have the engineer you need.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:threats",
+   "cat": "space",
+   "title": "Trouble",
+   "text": "Bounty hunters, watchers who found banned goods, and patrols from factions that hate us. Each waits about a day for an answer: fight (a battle), pay, run, hand over or dump the goods. Leave it and they decide for us.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:wanted",
+   "cat": "space",
+   "title": "Wanted",
+   "text": "Crimes only count when someone sees them: busy systems with militias and governments have more eyes. A seen crime gets a bounty from the faction you wronged, honoured wherever it or its friends are. Heat is all your bounties added up: more Heat, more hunters. Bounties run on the ship's clock: walking away doesn't clear them. They end when the hunters give up, after enough quiet time, or when you pay (in full where the faction is, or less through a cartel, which might get out).",
+   "_placeholder": true
   }
  ],
  "fixes": {

@@ -795,6 +795,55 @@
     "Long Wait"
    ],
    "_placeholder": true
+  },
+  {
+   "id": "hunters",
+   "special": true,
+   "label": "Bounty hunters",
+   "colors": [
+    "#2e3a3e",
+    "#e0c060"
+   ],
+   "personality": "cunning",
+   "classes": [
+    "gunship",
+    "frigate",
+    "jammer",
+    "skiff"
+   ],
+   "names": [
+    "Fair Price",
+    "Due Notice",
+    "Collector",
+    "Long Arm",
+    "Writ",
+    "Small Print"
+   ],
+   "_placeholder": true
+  },
+  {
+   "id": "patrol",
+   "special": true,
+   "label": "Militia patrol",
+   "colors": [
+    "#3a4a2e",
+    "#a0d070"
+   ],
+   "personality": "cautious",
+   "classes": [
+    "gunship",
+    "mender",
+    "frigate",
+    "brute"
+   ],
+   "names": [
+    "Home Watch",
+    "Steady",
+    "Gatekeeper",
+    "Lamp",
+    "Picket Nine"
+   ],
+   "_placeholder": true
   }
  ],
  "personalities": {

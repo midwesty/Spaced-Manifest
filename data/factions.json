@@ -1228,7 +1228,128 @@
         "rooms": "*",
         "power": 0.6,
         "about": "Same work on less power (any room in their specialty)."
+      },
+      "hidden_racks": {
+        "label": "Hidden racks",
+        "spec": "haul",
+        "rooms": [
+          "cargo_hold"
+        ],
+        "out": 1,
+        "smuggle": 0.4,
+        "about": "A false floor: watchers are much less likely to find banned goods."
       }
+    }
+  },
+  "heat": {
+    "_about": "v0.143 (phase D1): crimes, witnesses, bounties on you, hunters, smuggling and patrols. Bounties run on the ship's clock. Placeholders for the Builder.",
+    "witness": {
+      "base": {
+        "smuggling": 0.35,
+        "resisting": 1,
+        "attack_trader": 0.4,
+        "raid": 0.6,
+        "racket": 0.5,
+        "blockade": 0.9,
+        "occupy": 1,
+        "commandeer": 1,
+        "raze": 0.8,
+        "kidnap": 0.5,
+        "sabotage": 0.3,
+        "hand_over": 0.7
+      },
+      "perTraffic": 0.08,
+      "perWatcher": 0.12,
+      "max": 0.95
+    },
+    "crimes": {
+      "smuggling": {
+        "bounty": 50,
+        "standing": -4
+      },
+      "resisting": {
+        "bounty": 120,
+        "standing": -8
+      },
+      "attack_trader": {
+        "bounty": 150,
+        "standing": -12
+      },
+      "raid": {
+        "bounty": 250,
+        "standing": -20
+      },
+      "racket": {
+        "bounty": 120,
+        "standing": -10
+      },
+      "blockade": {
+        "bounty": 200,
+        "standing": -15
+      },
+      "occupy": {
+        "bounty": 400,
+        "standing": -30
+      },
+      "commandeer": {
+        "bounty": 600,
+        "standing": -45
+      },
+      "raze": {
+        "bounty": 800,
+        "standing": -60
+      },
+      "kidnap": {
+        "bounty": 300,
+        "standing": -25
+      },
+      "sabotage": {
+        "bounty": 180,
+        "standing": -15
+      },
+      "hand_over": {
+        "bounty": 250,
+        "standing": -25
+      }
+    },
+    "bounty": {
+      "triesMin": 1,
+      "triesPer": 200,
+      "triesMax": 5,
+      "timerDays": 20,
+      "timerPerCredit": 0.04,
+      "payMul": 1,
+      "cartelMul": 0.6,
+      "cartelLeak": 0.25,
+      "hunterPay": 1.2
+    },
+    "hunters": {
+      "base": 0.04,
+      "perCredit": 0.0002,
+      "max": 0.35,
+      "tierAt": [
+        0,
+        300,
+        700
+      ],
+      "runOdds": 0.5,
+      "ignoreDays": 1,
+      "boardLoss": 0.4
+    },
+    "smuggling": {
+      "base": 0.03,
+      "onTrade": 0.08,
+      "perUnit": 0.04,
+      "vigilance": {
+        "militia": 1,
+        "government": 0.6
+      },
+      "fineMul": 0.6,
+      "hiddenMul": 0.4
+    },
+    "patrol": {
+      "chance": 0.06,
+      "toll": 60
     }
   }
 }
