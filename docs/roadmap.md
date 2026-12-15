@@ -121,6 +121,7 @@ A new mission type alongside the automated combat. Built in three playable stage
 - [ ] Next battle build (after Mat's fleet test; agreed Dec 14): fleet battle rewards to a home station picked in the lobby (default: where the host is docked; no station = straight to ships as now). Salvage into each player's own bank account there (the existing "freight for our bank" path, queued and retried in each player's save). The prize ship goes to the station as a prize that waits (no flying off); keep it with a docking bay, or it queues until one is built. Rescued crew arrive as station residents (check moving them aboard a ship later). New mail type: a prize ship for the station. Later option: the host hands out rewards on the summary screen.
   - Fleet test results (Mat, Dec 15): the first fleet battle worked and was fun. Fixes for this build:
     - "Man it now" only offered children (who can't work). It lists only people with no job; it should list every adult with their current job, best fits first, and move them. The hangar always showed 0 manned: it counts a "dock crew" job that doesn't exist (the hangar's jobs are shuttle maintenance, mission prep and flight drills). Gun pods showing 0 of 3 is likely the personnel officer moving gunners to other jobs: check, and suggest a minimum on gun crew.
+    - Battle postings (Mat, Dec 15): picking someone in the prep screen's crew check posts them to that station for this fight only. Their job doesn't change, and everyone goes back to normal afterwards. People permanently on gun crew, drone ops or hangar jobs are the defaults. Applies to single player and fleet battles.
     - Every Gale shows as its real model on everyone's screen (fetch each fleet mate's ship snapshot from the hub at the start, the way visiting a friend's ship does), not the default model.
 - [ ] Fleet battles, later: hand the referee role to another player if the host leaves; resume a fleet battle after a reload; joining only from the same system, if wanted. (Mat is fine with the host staying online for now.)
 - [ ] Battles, version two: section damage (beyond bow/stern), Hull Breach and Disabled lasting after battle with specific repairs, targetable boss sections, munitions as a full resource, Battle Rank effects outside battle, boarding fights, damage types, multi-ship fleets in multiplayer.
@@ -132,14 +133,14 @@ A new mission type alongside the automated combat. Built in three playable stage
   - Send animals (herd animals and pets) to fleet stations and fleet mates by fleet mail, like crew; the receiver needs pen space (or a pet home).
   - Links everywhere: any person, ship, planet, system, station or colony named in the game is tappable and takes you to its card or its place on the map. First: crew join requests say which system the person is in, with a link to fly there.
   - Send sleepers: show each sleeper's full manifest card (skills, traits, health) when picking who to send.
-- [ ] Clearer needs readouts and a balance pass (Mat, Dec 14, from his day-301 ship):
+- [ ] Clearer needs readouts (Mat, Dec 14, from his day-301 ship); the balance pass itself is put off (Mat, Dec 15: the Settings sliders do for now):
   - Husbandry bay and xeno lab screens show care plainly, e.g. "Care: 16 of 30 animals covered: add a bay or a carer" (1 care covers 8 herd animals; 2 working spots per bay; xeno lab carers cover about 3 each). Death and hunger messages say what's short and by how much.
   - Air shows the gap in plain numbers, e.g. "Breathing 190, making 75: about 12 more scrubbers" (2 per person, scrubber 8 at full power, crew about 3, hydroponics 4, visitors breathe too).
   - Power: say plainly when the battery is empty and everything runs at 60%, and what's using the most.
   - Balance pass on life support for big crews (air per person vs scrubber output; extra crew beyond working spots counting a quarter); talk it through with Mat first.
-- [ ] Later: the Game Room: one buildable room (ship, station or colony) holding a package of Mat's games (cards, pool, slots, jukebox, chess, checkers, Pitch, arcade cabinets), single player against crew and multiplayer from the station through the battle lobby, betting your own credits. Mat to pick the games (and send Game Pad if wanted). Scoped Dec 14.
+- [ ] Later (Mat, Dec 15: after factions): the Game Room: one buildable room (ship, station or colony) holding a package of Mat's games (cards, pool, slots, jukebox, chess, checkers, Pitch, arcade cabinets), single player against crew and multiplayer from the station through the battle lobby, betting your own credits. Mat to pick the games (and send Game Pad if wanted). Scoped Dec 14.
 - [ ] Choose your path: factions, influence and the shady side (scoped Dec 14; full design in docs/design.md, "Factions, influence and choosing your path"). Folds in: each ark's own currency, trade runs to native peoples, jobs board rescue and scan jobs, raider bases to track down, food types split, retaliation part 2.
-  - [ ] Before starting A: ask Mat what to do about Landfall (starter factions, the same in every game, as a safe harbour; or no factions). He asked to be reminded.
+  - [x] Landfall decided (Mat, Dec 15): scripted starter factions, the same in every game (see design.md). Can be tweaked later.
   - [ ] A: Powers and local factions, influence tiers (planet → system → galaxy), allies and rivals, renown, a standings screen; the galaxy updating on the real calendar.
   - [ ] B: commodities (about 35–45, their own cargo hold), economy types, markets with supply and demand, faction states.
   - [ ] C: faction job boards, bounty hunting with the battle system, rare goods, selling scan data, engineers.
@@ -155,14 +156,14 @@ A new mission type alongside the automated combat. Built in three playable stage
 - [ ] Group defense part 2: helpers take a share of the damage, or a shared turn-based fight (with the turn-based combat idea); ships in orbit (not docked) helping.
 
 ### Parked until Mat says
-- [ ] Joint turn-based fleet operations and battles.
+- [x] Joint turn-based fleet battles: done as fleet battles (v0.135). Joint fleet operations beyond battles: later.
 - [ ] Google Drive save backups.
 - [ ] Council vote on moving a station.
 
 ### Waiting on a scoping chat
 - [ ] Space events, tiers 2 and 3: events that start chains (lead → decode → expedition) and longer regional story arcs (raider clans with bases, the Poignance mystery, peoples' politics).
 - [ ] More mission types: escort, envoy, megafauna capture, lost-ship recovery; missions from more rooms (observation, xeno lab, med bay).
-- [ ] Retaliation part 2: attacks on fleet mates leave trails too (shared through check-ins / jobs board).
+- [ ] Retaliation part 2: attacks on fleet mates leave trails too. Folded into Choose your path phase C (fleet-mate bounties).
 - [ ] Deep-space missions: mission types that only appear further from Landfall.
 - [ ] Captain's spending, banishment and excommunication.
 - [ ] A second cryo vault and pod limits.
