@@ -391,6 +391,12 @@ def steps(pg, name):
         pg.locator('#threats [data-thr$=":pay"]').first.click(); pg.wait_for_timeout(300)
         if pg.evaluate("SIM.threats().length"): errors.append(f'{name}: paying the patrol did not end the threat')
     pg.evaluate("SIM.S.bounties = []; SIM.S.threats = []")
+    if vid:   # v0.145: the shady side of a place
+        pg.evaluate("id => UI_DEBUG.openShady(id)", vid); pg.wait_for_timeout(300)
+        if pg.locator('.sheet [data-shady]').count() < 6: errors.append(f'{name}: the shady sheet is missing options')
+        no_overflow(pg, name, 'shady')
+        pg.screenshot(path=f'{SHOTS}/{name}_5h8_shady.png', full_page=True)
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
     pg.evaluate("h => { SIM.S.map.here = h; SIM.cargo().grains = 6; }", here0)
     pg.click('[data-tab="ship"]'); pg.wait_for_timeout(400); pg.evaluate("document.querySelectorAll('#statusbox details').forEach(d => d.open = true)")
     if not pg.locator('#cargobox [data-cgo="stores:grains"]').count(): errors.append(f'{name}: the cargo hold has no galley button')
