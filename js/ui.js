@@ -3727,7 +3727,9 @@ async function fleetSync() {
   try { const st = myStationNotes(); if (Object.keys(st).length) { info.st = st; while (JSON.stringify(info).length > 15000 && Object.values(st).some(n => n.news.length || n.reqs.length > 3)) for (const n of Object.values(st)) { if (n.news.length) n.news.pop(); else if (n.reqs.length > 3) n.reqs.pop(); } if (JSON.stringify(info).length > 15000) delete info.st; } } catch (e) { console.warn('station notes:', e); }
   const eo = HOME.fleetEvOut(); if (eo && !(F.evOut || []).some(x => x.uid === eo.uid)) F.evOut = (F.evOut || []).concat([Object.assign(eo, { rt: Date.now() })]).slice(-5);
   info.ev = F.evOut || []; info.hz = HOME.fleetHzLog(); info.dock = HOME.fleetDockInfo();
-  try { const bt = mpInfo(); if (bt) info.bt = bt; } catch (e) { console.warn('fleet battle info:', e); }   // v0.135: the fleet battle rides in the check-in
+  try { const bt = mpInfo(); if (bt) { info.bt = bt;   // v0.135: the fleet battle rides in the check-in. The hub ignores check-ins over its size limit, so make room: the battle comes first
+      const big = () => JSON.stringify(info).length > 15000; if (big()) { delete info.hz; info.ev = []; } if (big() && info.st) delete info.st;
+      while (big() && bt.lg && bt.lg.length > 8) { const cut = Math.ceil(bt.lg.length / 4); bt.lg = bt.lg.slice(cut); bt.s0 += cut; } } } catch (e) { console.warn('fleet battle info:', e); }
   const body = { act: 'sync', ship: shipCard(), info, posts: posts.concat(auto).slice(0, 10), since: F.cursor, galeSince: F.galeAt, watch: Object.keys(F.out) };
   if (galeNew) body.gale = JSON.stringify(Object.assign({}, galeNew, { ship: HOME.S.shipName }));
   let snapK = null; try { snapK = HOME.snapKey(); if (snapK !== F.snapKey || Date.now() - (FST.snapAt || 0) > 300000) { const sn = JSON.stringify(HOME.shipSnapshot()); if (sn.length <= 135000) body.snap = sn; } } catch (e) { console.warn('ship plans:', e); }
