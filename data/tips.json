@@ -1164,6 +1164,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:shipdrop",
+   "cat": "space",
+   "title": "Supplies from a station",
+   "text": "Send supplies or live animals from a station's stores to our own ship or a fleet mate. Docked at that station, they come aboard at once; anywhere else a courier flies them out, taking longer the farther we are. Fleet mates get them as a gift they accept when they like: gifts never expire, and several stack up.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:company",
    "cat": "space",
    "title": "Our company",

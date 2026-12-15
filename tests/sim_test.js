@@ -3594,5 +3594,28 @@ SIM.advance(1440 * 2); sane(SIM.S);
     const until = A.S.campaigns[ev.id].until; A.setClock(() => until + 1000); A.electionsDay(); ok(!A.S.campaigns[ev.id], 'the vote happens when the election ends'); }
   else ok(true, 'no election came up in this window');
 }
+// ---- 149. v0.149: station supplies for our own ship, any herd can travel, admin credits and elections ----
+{
+  const A = freshSim(); A.setData(Object.assign(data(), { fleet: load('fleet.json') })); A.setClock(() => Date.UTC(2026, 11, 15, 7)); A.newGame(4949); A.createCaptain({ name: { first: 'M', last: 'Drop' } });
+  const f0 = A.S.res.food; ok(A.shipDropNow({ kind: 'res', res: 'food', n: 50 }, 'Test Station') === '' && A.S.res.food === f0 + 50, 'docked: supplies come aboard at once');
+  ok(A.shipDrop({ kind: 'res', res: 'water', n: 40 }, 2, 'Test Station') === '' && A.S.drops.some(d => d.ship), 'away: a courier is on its way');
+  const w0 = A.S.res.water; A.advance(A.DAY * 3); ok(A.S.res.water >= w0 + 40 - 30 && !A.S.drops.some(d => d.ship), 'the courier arrived');
+  // earth and alien herds as gifts
+  A.S.herds.push({ id: 90001, src: 'earth', sp: A.D.husbandry.earth[0].id, count: 6, tame: 1, health: 80 });
+  const g1 = A.herdGift(90001, 2); ok(g1 && !g1.hsrc && A.giftShape(g1) === '', 'an Earth herd gift');
+  const pl = A.S.map.systems.flatMap(q => q.planets).find(x => A.faunaOf(x).length), sp = A.faunaOf(pl)[0];
+  A.S.herds.push({ id: 90002, src: 'wild', sp: sp.id, count: 5, tame: 0, health: 80 });
+  ok(A.giftableHerds().some(h => h.id === 90002), 'alien herds can be sent');
+  const g2 = A.herdGift(90002, 3); ok(g2 && g2.hsrc === 'wild' && g2.spec && A.giftShape(g2) === '', 'an alien herd gift carries its description');
+  ok(new RegExp(sp.name.toLowerCase()).test(A.giftText(g2)), 'named by species: ' + A.giftText(g2));
+  const fake = Object.assign({}, g2, { sp: 'elsewhere_p9_s1' }); A.putGift(fake); const fh = A.S.herds.find(h => h.sp === 'elsewhere_p9_s1');
+  ok(fh && fh.count === 3 && A.herdDef(fh).label === g2.spec.name, 'a species from another galaxy arrives and is understood');
+  ok(/Unknown/.test(A.giftShape(Object.assign({}, g2, { spec: { name: 'x', family: 'nope' } }))), 'nonsense animals are refused');
+  // admin
+  const t1 = A.econ().treasury; ok(A.adminCredits(10000) === '' && A.econ().treasury === t1 + 10000, 'admin credits');
+  const sy = A.S.map.systems.find(q => q.id !== A.D.cluster.home.id && A.villagesIn(q.id).some(v => A.factionsAt(v.id).length)); A.S.map.here = sy.id; A.S.map.trip = null;
+  for (const x of A.villagesIn(sy.id)) A.discoverVillage(x, 'scan', true);
+  const nm = A.adminElection(), ev = A.villagesIn(sy.id).find(x => x.name === nm); ok(ev && A.placeState(ev) === 'election', 'admin election: ' + nm);
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

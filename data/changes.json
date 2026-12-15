@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.149.0",
+   "date": "Dec 15, 2026",
+   "title": "station supplies for our own ship, any herd can travel, two test tools",
+   "items": [
+    "📦 Supply my ships: each station's card (Comms → Stations) has it beside Supply my colonies. Send supplies or live animals from the station's stores to our own ship: docked at that station, they come aboard at once; anywhere else a courier flies them out (longer the farther we are; a courier with animals waits alongside until there's pen room). Or send to a fleet mate as a gift they accept whenever they like (never expires; several stack). If they decline, it comes to our ship.",
+    "At a station's helm, Comms → Ships lists our own ship under the fleet, with 📦 Send supplies….",
+    "Any herd can be sent or donated now, not just Earth animals: alien species carry their description with them (a friend in another galaxy can keep them too), and crossbreeds carry their make-up.",
+    "Settings → Admin: +10,000 credits, and 🗳 An election here now (the first known place here with a ruler goes into Election for a day of faction time; use Factions: skip 12 hours to reach the vote)."
+   ]
+  },
+  {
    "v": "v0.148.0",
    "date": "Dec 15, 2026",
    "title": "phase E2: the exchange, colony markets, our company, charters, elections",

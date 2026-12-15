@@ -1164,6 +1164,11 @@ def steps(pg, name):
         if pg.evaluate('(SIM.S.drops || []).length') != d0 + 1: errors.append(f'{name}: a remote supply drop did not go out (' + pg.inner_text('#drm') if pg.locator('#drm').count() else '' + ')')
         if pg.locator('.sheet').count(): pg.keyboard.press('Escape')
     else: errors.append(f'{name}: no Supply my colonies order on the station card')
+    if pg.locator('[data-stships]').count():   # v0.149: supplies from the station to our own ship
+        d0 = pg.evaluate('(SIM.S.drops || []).filter(d => d.ship).length'); f0 = pg.evaluate('SIM.S.res.water'); pg.locator('[data-stships]').first.click(); pg.wait_for_selector('#sdgo'); pg.select_option('#sdw', 'water'); pg.fill('#sdn', '30'); pg.click('#sdgo'); pg.wait_for_timeout(3000)
+        if pg.evaluate('(SIM.S.drops || []).filter(d => d.ship).length') != d0 + 1 and pg.evaluate('SIM.S.res.water') < f0 + 30: errors.append(f'{name}: supplies to our ship did not go out (' + (pg.inner_text('#sdm') if pg.locator('#sdm').count() else '') + ')')
+        if pg.locator('.sheet').count(): pg.keyboard.press('Escape')
+    else: errors.append(f'{name}: no Supply my ships order on the station card')
     pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
     if 'breathes 2 a day' not in pg.evaluate("(document.getElementById('statusbox') || {}).textContent || ''"): errors.append(f'{name}: no air guide in Ship status')
     if 'Ship condition' not in pg.evaluate("(document.getElementById('statusbox') || {}).textContent || ''"): errors.append(f'{name}: no Ship condition in Ship status')   # v0.137

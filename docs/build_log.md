@@ -1,5 +1,10 @@
 # Build log
 
+## v0.149.0 — station supplies for our own ship, any herd can travel, two test tools (Dec 15, 2026)
+- 📦 Supply my ships: each station's card (Comms → Stations) has it beside Supply my colonies. Send supplies or live animals from the station's stores to our own ship: docked at that station, they come aboard at once; anywhere else a courier flies them out (longer the farther we are; a courier with animals waits alongside until there's pen room). Or send to a fleet mate as a gift they accept whenever they like (never expires; several stack). If they decline, it comes to our ship.
+- At a station's helm, Comms → Ships lists our own ship under the fleet, with 📦 Send supplies….
+- Any herd can be sent or donated now, not just Earth animals: alien species carry their description with them (a friend in another galaxy can keep them too), and crossbreeds carry their make-up.
+- Settings → Admin: +10,000 credits, and 🗳 An election here now (the first known place here with a ruler goes into Election for a day of faction time; use Factions: skip 12 hours to reach the vote).
 ## v0.148.0 — phase E2: the exchange, colony markets, our company, charters, elections (Dec 15, 2026)
 - 📈 Exchange (Space → Market): shares in the companies and co-ops we've found, priced from how they're doing, with today's ▲/▼ and our holding. Buy 1% or 5%, sell 1%, at any trading post or at Landfall, up to 20% (more is dealt for in person with Buy in…). Shares pay the weekly dividend like any stake, so hurting a rival lifts ours.
 - Our colonies have a 🏪 Market (colony economy) and count in the galaxy market.

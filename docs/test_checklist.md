@@ -825,3 +825,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Control a business (Buy in…), then Space → Factions → found a company. Next week: a report and a decision.
 - [ ] Resettle land you own (or claim ruins), then charter a fortress or an outpost.
 - [ ] When a place is in Election, back yourself and campaign; come back when it ends.
+
+## v0.149 — station supplies for our ship, herds travel, test tools
+- [ ] Comms → Stations → 📦 Supply my ships while docked at that station: food arrives at once.
+- [ ] Undock, fly away, send again: a courier is on its way (Log), and arrives after the days it said.
+- [ ] Take the station's helm: Comms → Ships shows your own ship with 📦 Send supplies….
+- [ ] Send an alien herd (or a crossbreed) to a fleet mate or donate it to a station: it arrives named and drawn properly.
+- [ ] Settings → Admin: +10,000 credits; 🗳 An election here now, then open that place and back a candidate.
