@@ -344,6 +344,16 @@ for r in rooms:
     if not r.get('about'): err.append(f"rooms: {r['id']} needs an 'about' line for the Handbook")
 for m in J('missions.json'):
     if not m.get('about'): err.append(f"missions: {m['id']} needs an 'about' line for the Handbook")
+# v0.141: no two top-level functions or consts with the same name in one script (a later one silently replaces the first)
+for _js in ('sim.js', 'ui.js'):
+    _p = os.path.join(os.path.dirname(os.path.abspath(D)), 'js', _js)
+    if os.path.exists(_p):
+        _seen = {}
+        for _ln, _line in enumerate(open(_p, encoding='utf-8'), 1):
+            _m = _re.match(r'^(?:function|const|let) ([A-Za-z_$][\w$]*)', _line)
+            if _m:
+                if _m.group(1) in _seen: err.append(f'js/{_js}: {_m.group(1)} is defined twice (lines {_seen[_m.group(1)]} and {_ln})')
+                else: _seen[_m.group(1)] = _ln
 # v0.138-0.139: factions and commodities
 if os.path.exists(os.path.join(D, 'factions.json')):
     fj = J('factions.json'); _pw = set(fj['powers'])

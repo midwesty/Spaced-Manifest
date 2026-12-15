@@ -770,3 +770,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Build a craft from the Cargo shuttle design: the Cargo hold panel says docked craft add 30. Send it on a run: the room goes away until it's back.
 - [ ] Crew a mining bay for a day or two: silicates, carbon or ice turn up in the hold. Untick "Crewed rooms gather goods": it stops.
 - [ ] With a fleet mate: Send → Trade goods; and a Trade offering goods for credits.
+
+## v0.141 — phase C1
+- [ ] Open a found village's card → 📋 Job board. Take a courier job: the destination appears on the map. Fly there: the job finishes, pays, and your standing with the poster goes up.
+- [ ] A cargo run loads goods into the hold; deliver them. A supply request: buy the goods somewhere, come back, Hand over.
+- [ ] Tier ★ jobs say they need Cordial or Friendly standing.
+- [ ] Space → Factions → Our jobs: drop one (it asks first; standing drops).
+- [ ] At a friendly place, the market says you pay less. Sell charts on the job board after visiting a few systems.

@@ -364,6 +364,14 @@ def steps(pg, name):
             b1.click(); pg.wait_for_timeout(250)
             if pg.evaluate("SIM.cargoUsed()") < 1: errors.append(f'{name}: buying in the market did nothing')
         no_overflow(pg, name, 'market')
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+        pg.evaluate("id => UI_DEBUG.openBoard(id)", vid); pg.wait_for_timeout(300)   # v0.141: the job board
+        tk = pg.locator('.sheet [data-jtake]:not([disabled])').first
+        if tk.count():
+            tk.click(); pg.wait_for_timeout(250)
+            if pg.evaluate("SIM.fjobs().active.length") < 1: errors.append(f'{name}: taking a job did nothing')
+        no_overflow(pg, name, 'job board')
+        pg.screenshot(path=f'{SHOTS}/{name}_5h5_board.png', full_page=True)
         pg.screenshot(path=f'{SHOTS}/{name}_5h4_market.png', full_page=True)
         pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
     pg.evaluate("h => { SIM.S.map.here = h; SIM.cargo().grains = 6; }", here0)

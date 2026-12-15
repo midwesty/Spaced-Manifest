@@ -1081,6 +1081,20 @@
    "title": "Cargo hold",
    "text": "Trade goods ride in the hold, apart from the ship's supplies. The corridors hold a little; build cargo holds for more, and docked craft with cargo modules (try the Cargo shuttle design) add room. Crewed mining bays, gardens, husbandry, fabricators and labs gather a few goods a day (you can turn that off here). Send goods to fleet mates from Send or Trade. Food goods can go to the galley (good eating lifts everyone's mood, more with variety); goods named like supplies (ice, iron, fuel cells, medkits, machine parts, silicates) can go to stores.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:board",
+   "cat": "space",
+   "title": "Job boards",
+   "text": "Every village, outpost and trading post posts work: couriers, cargo runs, supply and relief requests, escorts and surveys. Done jobs pay, raise your standing and renown, and give that faction a little more pull here. Better jobs open as they come to like you. You can also sell them charts of systems you've visited.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:fjobs",
+   "cat": "space",
+   "title": "Our jobs",
+   "text": "Jobs we've taken. Deliveries finish when we reach the place; surveys when the planet's scan reaches level 2; supplies are handed over on the board that asked. Late or dropped jobs cost standing.",
+   "_placeholder": true
   }
  ],
  "fixes": {

@@ -1,5 +1,12 @@
 # Build log
 
+## v0.141.0 — phase C1: job boards, what standing does, selling charts, the galaxy record (Dec 15, 2026)
+- Every village, outpost and trading post has a 📋 Job board (on its card). Jobs: courier (just get there), cargo run (they load goods into our hold for another place), supply request (bring goods they need), relief run (during Famine or Outbreak, paying well), escort (flown as Space → Missions → Escort a convoy) and survey (scan a planet to level 2). The board is the same for anyone at the same time and changes every few real hours.
+- Each job has a tier. Tier 2 jobs need Cordial standing with the faction posting them, tier 3 need Friendly; they pay more and raise standing more. Done jobs pay credits, standing and renown, and give the faction a little more pull in its system. Late or dropped jobs cost standing. Up to 5 jobs at once; they're listed in Space → Factions → Our jobs.
+- What standing does: markets give friends a discount (Cordial 3%, Friendly 6%, Allied 10%) and charge Unfriendly captains more. Hostile places won't trade or give work. (Being attacked by them comes with Heat, in D1.)
+- Charts: a place's leading faction buys charts of systems we've visited that it doesn't have, once each.
+- Groundwork for the economy: a galaxy record of lasting changes players cause, shared through check-ins, with effects fading on the real calendar (ruins won't). What each place makes now depends on what's happened to it, and a good made less across the galaxy gets dearer everywhere. Places, passing ships and raiders know which faction they belong to. An (empty for now) list of holdings.
+- The validator now catches two functions with the same name in one script (the cause of the v0.138 fix).
 ## v0.140.0 — trade goods, part 2: traders, cargo shuttles, gathering, fleet trades (Dec 15, 2026)
 - Passing traders: hail a trader (Comms → Nearby ships) → 🏪 Trade goods. They sell what their home port makes, a little dearer than the port, buy the rest, and touch nothing banned.
 - Craft with cargo modules add room to the hold while docked (every 3 of a craft's cargo counts as 1 unit of trade goods; a cargo module adds 10). New craft design: Cargo shuttle (three cargo modules = 30). Goods over the limit while a craft is away stay aboard, but you can't buy more until there's room.

@@ -3349,5 +3349,44 @@ SIM.advance(1440 * 2); sane(SIM.S);
   B.putGift({ kind: 'goods', good: 'iron', n: 4 }); ok(B.cargo().iron === 4, 'goods arrive in the hold');
   ok(/No room/.test(B.goodsRoom(500)), 'arrivals need room in the hold');
 }
+// ---- 141. v0.141: phase C1: job boards, standing effects, charts, the galaxy record, production and scarcity ----
+{
+  const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 15, 7)); A.newGame(4242); A.createCaptain({ name: { first: 'M', last: 'C1' } });
+  const sy = A.S.map.systems.find(q => q.id !== A.D.cluster.home.id && A.villagesIn(q.id).length >= 2 && A.boardOf(A.villagesIn(q.id)[0].id).some(j => j.type === 'courier' && j.tier === 0)), v = A.villagesIn(sy.id)[0];
+  const B = freshSim(); B.setClock(() => Date.UTC(2026, 11, 15, 7)); B.newGame(4242); B.createCaptain({ name: { first: 'M', last: 'C1b' } });
+  ok(JSON.stringify(A.boardOf(v.id).map(j => j.label)) === JSON.stringify(B.boardOf(v.id).map(j => j.label)), 'the same board for anyone at the same time');
+  A.setClock(() => Date.UTC(2026, 11, 15, 19)); ok(JSON.stringify(A.boardOf(v.id).map(j => j.id)) !== JSON.stringify(B.boardOf(v.id).map(j => j.id)), 'and it changes every few hours'); A.setClock(() => Date.UTC(2026, 11, 15, 7));
+  const j = A.boardOf(v.id).find(x => x.type === 'courier' && x.tier === 0);
+  ok(/in their system/.test(A.jobWhy(j)), 'you take a job where it is posted');
+  A.discoverVillage(v, 'scan', true); A.S.map.here = sy.id; A.S.map.trip = null; A.S.peoples[v.pid] = Object.assign(A.S.peoples[v.pid] || {}, { contact: 3 });
+  const t0 = A.econ().treasury, st0 = A.facStanding(j.poster); ok(A.takeJob(v.id, j.id) === '' && A.fjobs().active.length === 1, 'take a courier job: ' + j.label);
+  ok(A.villageById(j.dest) && A.vstate().known[j.dest], 'the destination goes on our map');
+  A.jobsDay(); ok(A.fjobs().active.length === 1, 'not done until we get there');
+  A.S.map.here = j.destSys; A.jobsDay(); ok(!A.fjobs().active.length && A.econ().treasury === t0 + j.pay, 'delivered: paid ' + j.pay);
+  ok(A.facStanding(j.poster) > st0, 'and they like us more');
+  ok(A.influenceBoost(j.poster) > 0 && A.ledgerAll().some(e => e.k === 'inf' && e.f === j.poster), 'their pull grows a little, in the galaxy record');
+  A.setClock(() => Date.UTC(2026, 11, 25, 7)); ok(A.influenceBoost(j.poster) < A.D.fac.jobs.influence / 4, 'and it fades on the real calendar'); A.setClock(() => Date.UTC(2026, 11, 15, 7));
+  // a late job fails
+  A.S.map.here = sy.id; const j2 = A.boardOf(v.id).find(x => x.tier === 0 && x.type !== 'cargo' && x.type !== 'escort' && x.id !== j.id && A.jobWhy(x) === '');
+  if (j2) { A.takeJob(v.id, j2.id); const s2 = A.facStanding(j2.poster); A.S.t += (j2.days + 1) * A.DAY; A.jobsDay(); ok(!A.fjobs().active.some(a => a.id === j2.id) && A.facStanding(j2.poster) < s2, 'a late job fails and costs standing'); }
+  // tiers need standing
+  const hi = A.boardOf(v.id).find(x => x.tier === 2); if (hi && A.facStanding(hi.poster) < 50) ok(/Friendly/.test(A.jobWhy(hi)), 'better jobs need better standing');
+  // standing effects in the market
+  const top = A.factionsAt(v.id)[0].f, p0 = A.marketOf(v.id).rows.find(r => r.made && !r.banned); A.addStanding(top.id, 90 - A.facStanding(top.id));
+  ok(A.marketOf(v.id).rows.find(r => r.good === p0.good).buy < p0.buy, 'friends pay less');
+  A.addStanding(top.id, -170); ok(/won’t trade/.test(A.tradeWhy(v.id)), 'hostile places won’t trade');
+  // charts
+  A.addStanding(top.id, 100); A.S.map.visited = A.S.map.systems.filter(q => !q.br).map(q => q.id); const ch = A.chartsFor(v.id);
+  if (ch.list.length) { const t1 = A.econ().treasury; ok(A.sellCharts(v.id) === '' && A.econ().treasury === t1 + ch.total, 'sell charts of ' + ch.list.length + ' visited systems'); ok(!A.chartsFor(v.id).list.length, 'they only buy each chart once'); }
+  // production and scarcity
+  const g = p0.good, br = ''; ok(A.scarcity(br, g) === 1, 'untouched, a good isn’t scarce');
+  for (const q of A.S.map.systems) for (const x of A.villagesIn(q.id)) if (A.marketOf(x.id).rows.find(r => r.good === g).made) A.ledgerAdd({ k: 'out', p: x.id, g, m: 0.2 });
+  ok(A.scarcity(br, g) > 1.5, 'wreck its makers and it gets scarce: x' + A.scarcity(br, g).toFixed(2));
+  A.addStanding(top.id, -A.facStanding(top.id)); ok(A.marketOf(v.id).rows.find(r => r.good === g).buy > p0.buy, 'and dearer in the market');
+  // who things belong to
+  ok(A.placeOwner(v.id) === A.factionsAt(v.id)[0].f.id, 'a place belongs to its leading faction'); A.ledgerAdd({ k: 'own', p: v.id, by: 'us' }); ok(A.placeOwner(v.id) === 'us', 'until someone takes it');
+  ok(Array.isArray(A.holdings()), 'a holdings list exists');
+  ok(Array.isArray(A.fleetInfo().gl) && A.fleetInfo().gl.length > 0, 'the galaxy record travels in check-ins');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
