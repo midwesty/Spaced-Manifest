@@ -399,6 +399,7 @@ def steps(pg, name):
         pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
         pg.click('[data-tab="missions"]'); pg.click('[data-msub="market"]'); pg.wait_for_selector('#mktable')
         if pg.locator('#mktable li').count() < 40: errors.append(f'{name}: the galaxy market lists too few goods')
+        if not pg.locator('#exch').count(): errors.append(f'{name}: no Exchange on the market screen')   # v0.148
         no_overflow(pg, name, 'galaxy market')
         pg.screenshot(path=f'{SHOTS}/{name}_5h10_gmarket.png', full_page=True)
     if vid:   # v0.145: the shady side of a place

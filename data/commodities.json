@@ -1079,5 +1079,191 @@
    "trendHours": 6,
    "trendPct": 5
   }
+ },
+ "exchange": {
+  "_about": "v0.148 (E2): shares are small stakes in companies, bought at any Exchange (a trading post in the system, or the Landfall Exchange), up to a cap; more than that is dealt for in person (Buy in…).",
+  "types": [
+   "company",
+   "cooperative"
+  ],
+  "max": 20,
+  "buyMul": 1.03,
+  "sellMul": 0.97,
+  "minStanding": -19,
+  "trendHours": 24
+ },
+ "company": {
+  "_about": "v0.148 (E2): our own company. It runs our controlled holdings, sells their goods, grows within a budget, and brings decisions each week. Placeholders for the Builder.",
+  "found": {
+   "credits": 2000,
+   "holdings": 1
+  },
+  "shapes": [
+   "circle",
+   "square",
+   "hexagon",
+   "diamond",
+   "star",
+   "octagon",
+   "triangle"
+  ],
+  "glyphs": [
+   "◆",
+   "✦",
+   "⚙",
+   "☀",
+   "⚓",
+   "♜",
+   "✪",
+   "❖"
+  ],
+  "honesty": {
+   "honest": {
+    "profit": 1,
+    "scandal": 0
+   },
+   "corners": {
+    "profit": 1.15,
+    "scandal": 0.08
+   }
+  },
+  "managerSkill": 0.004,
+  "growthMinStanding": 20,
+  "growthStep": 10,
+  "events": [
+   {
+    "id": "strike",
+    "w": 3,
+    "text": "Workers at {place} want better pay.",
+    "choices": [
+     {
+      "id": "pay",
+      "label": "Pay them ({cost})",
+      "cost": 0.1,
+      "content": 10
+     },
+     {
+      "id": "refuse",
+      "label": "Refuse",
+      "out": 0.85,
+      "days": 7,
+      "content": -10
+     }
+    ]
+   },
+   {
+    "id": "offer",
+    "w": 2,
+    "text": "A rival offers to buy our holding at {place} for {cost}.",
+    "choices": [
+     {
+      "id": "sell",
+      "label": "Sell",
+      "sell": 1.2
+     },
+     {
+      "id": "keep",
+      "label": "Keep it"
+     }
+    ]
+   },
+   {
+    "id": "accident",
+    "w": 2,
+    "text": "An accident at {place}: repairs cost {cost}.",
+    "choices": [
+     {
+      "id": "repair",
+      "label": "Repair it",
+      "cost": 0.08
+     },
+     {
+      "id": "skimp",
+      "label": "Patch it cheaply",
+      "out": 0.8,
+      "days": 14,
+      "content": -5
+     }
+    ]
+   },
+   {
+    "id": "trick",
+    "w": 1,
+    "text": "A rival has been undercutting us around {place}.",
+    "choices": [
+     {
+      "id": "match",
+      "label": "Match their prices ({cost})",
+      "cost": 0.05
+     },
+     {
+      "id": "ignore",
+      "label": "Ride it out",
+      "out": 0.85,
+      "days": 10
+     }
+    ]
+   },
+   {
+    "id": "lobby",
+    "w": 1,
+    "text": "A councillor at {place} would welcome a donation ({cost}).",
+    "choices": [
+     {
+      "id": "donate",
+      "label": "Donate",
+      "cost": 0.06,
+      "influence": 0.1,
+      "standing": 4
+     },
+     {
+      "id": "decline",
+      "label": "Decline"
+     }
+    ]
+   }
+  ]
+ },
+ "charters": {
+  "_about": "v0.148 (E2): what we make of empty land we own (resettled, evicted, or ruins we claimed). Raider havens come with fronts (F2).",
+  "types": {
+   "outpost": {
+    "label": "Outpost",
+    "icon": "⛏",
+    "about": "A working outpost: our people mine and make what the world offers.",
+    "cost": {
+     "credits": 800,
+     "metals": 60,
+     "parts": 20
+    },
+    "workers": 3,
+    "economy": "from the world"
+   },
+   "fortress": {
+    "label": "Fortress",
+    "icon": "🏰",
+    "about": "Walls and guns: hunters and patrols think twice in this system, militias respect us, and our holdings here resist less.",
+    "cost": {
+     "credits": 1500,
+     "metals": 120,
+     "parts": 40
+    },
+    "workers": 2
+   }
+  },
+  "claimRuins": {
+   "credits": 200
+  }
+ },
+ "elections": {
+  "_about": "v0.148 (E2): when a place's leading faction goes into Election we can back a candidate: ourselves or a friendly faction there. Support grows with how unhappy people are with the old rulers, our standing and renown, help we've given, and what we spend campaigning. Winning hands over the land peacefully.",
+  "spendPer": 40,
+  "spendMax": 30,
+  "renownMul": 0.25,
+  "helpMul": 4,
+  "standingMul": 0.15,
+  "needed": 50,
+  "luck": 10,
+  "friendInfluence": 0.3
  }
 }

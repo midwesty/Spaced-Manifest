@@ -1162,6 +1162,20 @@
    "title": "Running a holding",
    "text": "Invest to make it produce more (credits and goods from the hold), focus it on one good, choose how you treat the people (generous keeps them content; harsh makes more and stirs unrest), let a local manager sell the goods each week, and change the garrison. Legitimacy is how you got it: bought or elected places resist far less than ones taken by force.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:company",
+   "cat": "space",
+   "title": "Our company",
+   "text": "It runs the businesses and land we control: each week it sells what they made (the money comes to the treasury), reports, and may bring a decision (a strike, an offer, an accident, a rival's trick, a chance to lobby). Give it a manager from the crew (they're away doing it; their skills help), choose how honest it is, and set a growth budget it may spend buying more stakes. Empty land we own can be chartered as an outpost or a fortress.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:election",
+   "cat": "space",
+   "title": "Elections",
+   "text": "When a place goes into Election, back a candidate: ourselves, or a faction there we like. Support grows the unhappier people are with their rulers, with our standing and renown there, with help we've given, and with what we spend campaigning. The vote comes when the election ends (a few real hours). If we win, the land is ours, peacefully and with the most legitimacy.",
+   "_placeholder": true
   }
  ],
  "fixes": {

@@ -818,3 +818,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] A place card shows how happy its people are. 💼 Buy in…: buy 10% of a business (needs Friendly). Wait a week: a dividend.
 - [ ] Get Allied and buy the rest: it's a holding. Buy the land: choose stay, resettle or evict.
 - [ ] Holdings → Manage: invest, focus, treatment, autosell, garrison.
+
+## v0.148 — phase E2
+- [ ] At Landfall or a trading post: Space → Market → Exchange: buy 1% of a company, watch it rise or fall, sell.
+- [ ] A colony's card has 🏪 Market.
+- [ ] Control a business (Buy in…), then Space → Factions → found a company. Next week: a report and a decision.
+- [ ] Resettle land you own (or claim ruins), then charter a fortress or an outpost.
+- [ ] When a place is in Election, back yourself and campaign; come back when it ends.

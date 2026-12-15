@@ -3562,5 +3562,37 @@ SIM.advance(1440 * 2); sane(SIM.S);
   A.setHolding(h.vid, 'autosell', true); A.S.t = Math.ceil(A.S.t / A.DAY / 7) * 7 * A.DAY; const t2 = A.econ().treasury; A.holdingsDay(); ok(A.econ().treasury >= t2, 'a local manager sells the goods');
   ok(A.sellStake(biz.id, 10) === '' && A.stakes()[biz.id] === 90, 'sell part back');
 }
+// ---- 148. v0.148: phase E2: the exchange, colony markets, our company, charters, elections ----
+{
+  const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 15, 7)); A.newGame(4242); A.createCaptain({ name: { first: 'M', last: 'E2' } });
+  for (const q of A.S.map.systems) for (const x of A.villagesIn(q.id)) A.discoverVillage(x, 'scan', true); A.econ().treasury = 500000;
+  const L = A.listedCompanies(''); ok(L.length > 0, 'companies listed on the exchange: ' + L.length);
+  A.S.map.here = A.D.cluster.home.id; A.S.map.trip = null; ok(A.exchangeHere(), 'Landfall has an exchange');
+  const f = L[0], p1 = A.sharePrice(f.id); ok(A.buyShares(f.id, 5) === '' && A.stakes()[f.id] === 5, 'buy 5% for about ' + p1 * 5);
+  ok(/up to/.test(A.shareWhy(f.id, 20)), 'only so much on the exchange');
+  ok(A.sellShares(f.id, 1) === '' && A.stakes()[f.id] === 4, 'sell 1%');
+  ok(A.sharePrice(f.id, 24) > 0, 'yesterday’s price for the trend');
+  // a colony market
+  A.S.colonies = [{ id: 'colT', name: 'Testhold', planet: A.S.map.systems.find(q => q.planets.length).planets[0].id, sys: A.S.map.systems.find(q => q.planets.length).id }];
+  const cm = A.marketOf('col:colT'); ok(cm && cm.eco[0] === 'colony' && cm.rows.some(r => r.made), 'our colony has a market');
+  // company
+  ok(/Control/.test(A.foundCompanyWhy()), 'a company needs something to run');
+  const sy = A.S.map.systems.find(q => q.id !== A.D.cluster.home.id && A.villagesIn(q.id).length >= 2), v = A.villagesIn(sy.id)[0]; A.S.map.here = sy.id;
+  const biz = A.factionsAt(v.id).map(x => x.f).find(x => x.id !== A.landHolder(v.id).id) || A.landHolder(v.id); A.addStanding(biz.id, 100); A.buyStake(biz.id, 100); if (A.S.landPending) A.residentsChoose('stay');
+  ok(A.foundCompany('Test Holdings', 'hexagon', '✦') === '' && A.company().name === 'Test Holdings', 'found a company');
+  for (let d = 0; d < 7; d++) { A.S.t += A.DAY; A.holdingsDay(); } A.S.t = Math.ceil(A.S.t / A.DAY / 7) * 7 * A.DAY; const t0 = A.econ().treasury; A.companyWeek(); ok(A.econ().treasury >= t0 && A.company().log.length === 1, 'a weekly report');
+  ok(A.company().pending && A.company().pending.text, 'a decision: ' + (A.company().pending || {}).text);
+  ok(A.companyDecide(A.company().pending.choices[A.company().pending.choices.length - 1].id) === '' && !A.company().pending, 'decide it');
+  ok(A.setCompany('honesty', 'corners') === '' && A.company().honesty === 'corners', 'cut corners');
+  // charters on empty land
+  const land = A.landHolder(v.id); if (land && land.id !== biz.id) { A.addStanding(land.id, 100); A.buyStake(land.id, 60); if (A.S.landPending) { A.econ().treasury += 99999; A.residentsChoose('resettle'); } }
+  const h = A.holdings().find(x => x.empty); if (h) { for (const k in A.S.res) A.S.res[k] = 9999; let woke = 0; for (const p of Object.values(A.S.people)) if (woke < 4 && p.state === 'asleep') { p.state = 'active'; woke++; }
+    ok(A.charter(h.id, 'fortress') === '' && A.fortressIn(sy.id), 'charter a fortress on empty land'); }
+  // elections
+  let ev = null; for (let k = 0; k < 120 && !ev; k++) { A.setClock(() => Date.UTC(2026, 11, 16) + k * 4 * 3600e3); for (const x of A.villagesIn(sy.id)) if (A.placeState(x) === 'election' && !A.holdings().some(hh => hh.vid === x.id)) { ev = x; break; } }
+  if (ev) { ok(A.backCandidate(ev.id, 'us', 30) === '' && A.electionSupport(ev.id) > 0, 'back ourselves: ' + A.electionSupport(ev.id) + '% support');
+    const until = A.S.campaigns[ev.id].until; A.setClock(() => until + 1000); A.electionsDay(); ok(!A.S.campaigns[ev.id], 'the vote happens when the election ends'); }
+  else ok(true, 'no election came up in this window');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

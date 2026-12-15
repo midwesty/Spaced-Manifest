@@ -1,5 +1,12 @@
 # Build log
 
+## v0.148.0 — phase E2: the exchange, colony markets, our company, charters, elections (Dec 15, 2026)
+- 📈 Exchange (Space → Market): shares in the companies and co-ops we've found, priced from how they're doing, with today's ▲/▼ and our holding. Buy 1% or 5%, sell 1%, at any trading post or at Landfall, up to 20% (more is dealt for in person with Buy in…). Shares pay the weekly dividend like any stake, so hurting a rival lifts ours.
+- Our colonies have a 🏪 Market (colony economy) and count in the galaxy market.
+- 🏢 A company of our own (Space → Factions), once we control a business or land: name it, pick its symbol and mark. Each week it sells what our controlled holdings made, reports, can grow (a budget it may spend buying more stakes where we're liked), and brings a decision: a strike, an offer for a holding, an accident, a rival undercutting us, or a councillor's hand out. Give it a manager from the crew (away doing it; skills help). Honest, or cutting corners (more profit, risk of scandal).
+- Charters on empty land we own (resettled, evicted, or 🏞 claimed ruins): an outpost (our people work it) or a fortress (hunters and patrols come half as often in that system). Each needs crew to run it.
+- 🗳 Elections: when a place goes into Election, its card offers to back a candidate (ourselves or a faction there) and campaign. Support comes from how unhappy they are with their rulers, our standing and renown, help we've given, and campaign spending. When the election ends, they vote: if we win, the land is ours with the highest legitimacy.
+- Each holding now has its own id, so a place where we hold both a business and the land shows and runs them separately.
 ## v0.147.0 — phase E1: the galaxy market, buying in, running holdings (Dec 15, 2026)
 - Space → Market: every good across the markets we've found in this galaxy, by group: the cheapest place to buy and the best place to sell (with links to the map), how many places make it, and whether it's scarce. News lists places making less or in ruins. Our hold is there too.
 - Each market's sheet now shows, for every good, how it compares to the galaxy average and whether it's ▲ rising, ▼ falling or ▶ steady over the last 6 hours. For our own cargo: what we paid, the profit or loss if we sell here, and the best price we know elsewhere. "They pay well for" says by how much.
