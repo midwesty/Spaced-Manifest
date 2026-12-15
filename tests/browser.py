@@ -392,7 +392,8 @@ def steps(pg, name):
         if pg.evaluate("SIM.threats().length"): errors.append(f'{name}: paying the patrol did not end the threat')
     pg.evaluate("SIM.S.bounties = []; SIM.S.threats = []")
     if vid:   # v0.147: buying in, and the galaxy market
-        pg.evaluate("id => UI_DEBUG.openStakes(id)", vid); pg.wait_for_timeout(300)
+        svid = pg.evaluate("(() => { for (const sy of SIM.S.map.systems) { if (sy.id === SIM.D.cluster.home.id) continue; for (const v of SIM.villagesIn(sy.id)) if (SIM.factionsAt(v.id).length && !SIM.isRuined(v.id)) return v.id; } return ''; })()")
+        pg.evaluate("id => UI_DEBUG.openStakes(id)", svid); pg.wait_for_timeout(300)
         if pg.locator('.sheet [data-stk]').count() < 2: errors.append(f'{name}: the buy-in sheet has no stakes')
         no_overflow(pg, name, 'stakes')
         pg.screenshot(path=f'{SHOTS}/{name}_5h9_stakes.png', full_page=True)
