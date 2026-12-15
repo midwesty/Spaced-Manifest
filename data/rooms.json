@@ -9,9 +9,10 @@
   "staff": 2,
   "unlockAct": 1,
   "cost": {
-   "metals": 0
+   "metals": 80,
+   "parts": 30
   },
-  "notes": "Holds the sleepers. Already built; upgrades add batch waking.",
+  "notes": "Holds the sleepers. The Gale's own sleepers live in its cryo vault; v0.146: cryo bays can be built (standard, or a compact one like the seed ship's), for stations, seed ships and spare capacity.",
   "about": "Keeps the sleepers frozen and wakes them. CAM keeps the pods alive even in a blackout.",
   "staffTip": "Without a cryo crew, waking is slower and pods wear faster."
  },

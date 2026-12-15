@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.146.0",
+   "date": "Dec 15, 2026",
+   "title": "quick fixes from Mat's Dec 15 test",
+   "items": [
+    "Factions: each row now reads \"holds 45%\" (that faction's share of the place) and \"our standing: Neutral (0)\" (what they think of us), so the two numbers aren't confused. Powers say \"our standing\" too.",
+    "Engineers: the directory says what stands between you and each one (Cordial with whom, how much of their material to bring, which system to go to) or that you're ready. The clumsy sentence is fixed, and it says where to deal with them (their place's card, or tap their name).",
+    "Cryo bays can be built (Medical), standard or compact like the seed ship's, so stations and seed ships can have one. The Gale's big cryo vault stays its own.",
+    "Missions: in a system with only gas giants, a note explains there's no ground for landings or scouting, and that Gas skimming works once a gas giant is scanned."
+   ]
+  },
+  {
    "v": "v0.145.0",
    "date": "Dec 15, 2026",
    "title": "phase D3: raids, rackets, blockades, holdings, raze, quiet jobs, crew reactions",

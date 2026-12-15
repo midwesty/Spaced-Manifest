@@ -805,3 +805,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Hail a trader: shake them down; plunder one.
 - [ ] Take a ⚠ quiet job from a job board and do it; take another and tip off the target.
 - [ ] After dirty work, kind crew have "Troubled by what we did".
+
+## v0.146 — quick fixes
+- [ ] Space → Factions: rows read "holds N%" and "our standing".
+- [ ] Engineers list says what you need for each one.
+- [ ] Build menu → Medical: Cryo bay (standard and compact) can be placed, on the Gale and on a station.
+- [ ] In a gas-giant-only system, Missions explains there's no ground.

@@ -1,5 +1,10 @@
 # Build log
 
+## v0.146.0 — quick fixes from Mat's Dec 15 test (Dec 15, 2026)
+- Factions: each row now reads "holds 45%" (that faction's share of the place) and "our standing: Neutral (0)" (what they think of us), so the two numbers aren't confused. Powers say "our standing" too.
+- Engineers: the directory says what stands between you and each one (Cordial with whom, how much of their material to bring, which system to go to) or that you're ready. The clumsy sentence is fixed, and it says where to deal with them (their place's card, or tap their name).
+- Cryo bays can be built (Medical), standard or compact like the seed ship's, so stations and seed ships can have one. The Gale's big cryo vault stays its own.
+- Missions: in a system with only gas giants, a note explains there's no ground for landings or scouting, and that Gas skimming works once a gas giant is scanned.
 ## v0.145.0 — phase D3: raids, rackets, blockades, holdings, raze, quiet jobs, crew reactions (Dec 15, 2026)
 - A place's card has ⚠ Shady… (never at Landfall). Each option asks first and says what it costs:
   - Protection racket: they pay now and every week, collected in person (Space → Factions → Paying us). They may refuse and fight.
