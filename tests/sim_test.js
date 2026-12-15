@@ -3277,6 +3277,13 @@ SIM.advance(1440 * 2); sane(SIM.S);
   // save round trip
   A.S.cfg.switches.factions = true; const js = JSON.parse(JSON.stringify(A.S)); ok(js.fac && js.fac.st[f.f.id] === 10 || js.fac.st[f.f.id] > 0, 'standing is saved');
 }
+// ---- 138b. friends' galaxies: every faction there finds its Power (systems with no planets don't split a galaxy in two) ----
+{
+  for (let k = 0; k < 6; k++) { const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 15, 7) + k * 3600e3 * 3.3); A.newGame(1000 + k * 7919); A.createCaptain({ name: { first: 'M', last: 'Fz' } });
+    A.S.fh = A.S.fh || { id: 'meX' + k, members: [], joined: true }; A.fleetBranch('mockLark01', 424242, 'Wandering Lark'); A.fleetBranch('mockOther' + k, 5000 + k, 'Other');
+    const bad = Object.values(A.facWorld().all).filter(f => f.power && !A.powerOf(f)); ok(!bad.length, 'friend galaxy ' + k + ': every faction finds its Power' + (bad.length ? ' (' + bad[0].name + ')' : ''));
+    ok(A.fleetBranches().length === 3 && A.fleetBranches().every(b => A.powersIn(b.code).length >= 5), 'each galaxy has its Powers'); }
+}
 // ---- 139. v0.139: commodities, markets and the cargo hold ----
 {
   const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 15, 6)); A.newGame(4242); A.createCaptain({ name: { first: 'M', last: 'Tr' } });

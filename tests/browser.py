@@ -27,7 +27,7 @@ def play(p, name, vp, mobile):
     b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
     ctx = b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile)
     pg = ctx.new_page()
-    pg.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
+    pg.on('pageerror', lambda e: errors.append(f'{name}: {e} | ' + str(getattr(e, 'stack', '') or '')[:600].replace(chr(10), ' ')))
     pg.on('console', lambda m: (m.type == 'error' or 'hull model' in m.text) and errors.append(f'{name} console: {m.text}'))   # v0.133: a failed ship model is an error too
     try:
         steps(pg, name)
