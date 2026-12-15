@@ -30,7 +30,8 @@ function scene3d(host, B, D, SIMS, hooks) { const ME = hooks.me || 'gale';
   // ships
   const ships = new Map(), fx = [];
   function shipModel(s) {
-    const outer = new T.Group(), inner = (s.id === ME && SIMS && root.V3D.hullModel) ? root.V3D.hullModel(SIMS, D) : root.V3D.npcShipModel({ cls: s.craftCls || (s.cls === 'gale' ? 'freighter' : 'gunship'), colors: s.colors }, D);
+    let ally = null; if (s.id !== ME && s.cls === 'gale' && s.owner && hooks.shipOf && root.V3D.hullModel) { try { const XS = hooks.shipOf(s.owner); if (XS) ally = root.V3D.hullModel(XS, D); } catch (e) { console.warn('fleet mate ship model:', e); } }   // v0.136: fleet mates' Gales as themselves
+    const outer = new T.Group(), inner = ally || ((s.id === ME && SIMS && root.V3D.hullModel) ? root.V3D.hullModel(SIMS, D) : root.V3D.npcShipModel({ cls: s.craftCls || (s.cls === 'gale' ? 'freighter' : 'gunship'), colors: s.colors }, D));
     const m = inner || new T.Mesh(new T.ConeGeometry(0.6, 1.6, 6), new T.MeshLambertMaterial({ color: SIDE[s.side].col })); m.rotation.y = -Math.PI / 2;
     const len = s.cls === 'gale' ? 5 : s.wingOf ? 1.6 : 2.2 * (s.size || 1),   /* v0.133: sized so neighbours (5.8 apart at the closest) never overlap */ hold = new T.Group(); hold.add(m); const box = new T.Box3().setFromObject(hold), sz = box.getSize(new T.Vector3()), ctr = box.getCenter(new T.Vector3()), k = len / Math.max(sz.x, sz.y, sz.z, 0.01);
     m.position.sub(ctr); hold.scale.setScalar(k); outer.add(hold);
@@ -167,7 +168,7 @@ function open(o) {   // o: { B, D, S (our ship, for its model), settings, done(r
   const TUT = (D.battle.tutorial || {}).steps || [];
   function tutNext(why) { if (st.tut < 0) return; const s0 = TUT[st.tut]; if (!s0 || (why !== 'next' && s0.until !== why)) return; st.tut++; if (st.tut >= TUT.length) { st.tut = -1; if (o.tutorialDone) o.tutorialDone(); } else o.announce('CAM: ' + TUT[st.tut].text); draw(); }
   const ME = o.me || 'gale', MP = o.mp || null, $ = s => el.querySelector(s), g = () => BT.shipById(B, ME);
-  const V = scene3d($('#bstage'), B, D, o.S, { me: ME, pick: id => onPick(id), sel: () => st.sel, tick: dt => { if (!B.over && !st.paused) BT.helmTick(B, dt * (o.settings && o.settings.helmSpeed ? o.settings.helmSpeed : 1)); }, labels: placeLabels, sound: o.sound, flash: e => flash(e), pickBerth: i => onPickBerth(i) });
+  const V = scene3d($('#bstage'), B, D, o.S, { me: ME, shipOf: o.shipOf || null, pick: id => onPick(id), sel: () => st.sel, tick: dt => { if (!B.over && !st.paused) BT.helmTick(B, dt * (o.settings && o.settings.helmSpeed ? o.settings.helmSpeed : 1)); }, labels: placeLabels, sound: o.sound, flash: e => flash(e), pickBerth: i => onPickBerth(i) });
   if (!V) { $('#bstage').insertAdjacentHTML('afterbegin', '<p class="muted" style="padding:12px">3D isn’t available on this device, so the battle runs from the lists alone.</p>'); }
   el.querySelectorAll('[data-bcam]').forEach(b => b.onclick = () => { if (V) V.preset(b.dataset.bcam); });
   // labels over the ships: shape and colour by side, hull and shield bars, effects, and what enemies mean to do
@@ -284,7 +285,7 @@ function open(o) {   // o: { B, D, S (our ship, for its model), settings, done(r
       ${res && res.medals && res.medals.length ? `<h4>Medals</h4><p>${res.medals.map(m => esc(m.icon + ' ' + m.label) + ' <span class="muted">(' + esc(m.about) + ')</span>').join('<br>')}</p>` : ''}
       ${res && res.rankPts != null ? `<p>Battle Rank: +${res.rankPts} points${res.rank ? ' · ' + esc(res.rank) : ''}${res.rankUp ? ' <strong>(promoted!)</strong>' : ''}</p>` : ''}
       ${res && res.rescued ? `<h4>Rescue</h4><p>We pulled the crews off ${res.rescued.freighters} crippled freighter${res.rescued.freighters > 1 ? 's' : ''}: ${res.rescued.credits} credits in thanks.</p>` : ''}${res && res.towed ? `<h4>Fleet mates</h4><p>We helped get ${esc(res.towed.join(' and '))} clear of the fight.</p>` : ''}
-      ${res && res.prize ? `<h4>Prize</h4><p>${esc(res.prize)} is dead in space. Board it, scrap it or let it go: Space → Missions → Prizes.</p>` : ''}
+      ${res && res.prize ? (res.prizeAt ? `<h4>Prize</h4><p>${esc(res.prize)} is being taken to the ${esc(res.prizeAt)} station. It waits there for whoever has the helm: board it, strip it, keep it (needs a free berth) or let it go.</p>` : `<h4>Prize</h4><p>${esc(res.prize)} is dead in space. Board it, scrap it or let it go: Space → Missions → Prizes.</p>`) : ''}${res && res.banked ? `<h4>Salvage</h4><p>Your share is on its way to your account at the ${esc(res.banked)} station.</p>` : ''}${res && res.rescued && res.rescued.toStation ? `<p>Some of the rescued crew are settling at the ${esc(res.rescued.toStation)} station.</p>` : ''}
       ${res && res.hurt && res.hurt.length ? `<h4>Hurt</h4><p>${res.hurt.map(esc).join(', ')} came back from the harpoon pod hurt. They'll mend the usual way.</p>` : ''}
       ${res && res.used && Object.keys(res.used).length ? `<h4>Stock used</h4><p>${Object.entries(res.used).map(([k, n]) => n + ' ' + esc((D.battle.items[k] || {}).label || k)).join(', ')}; the magazine still holds ${Object.entries(res.left || {}).map(([k, n]) => n + ' ' + esc((D.battle.items[k] || {}).label || k)).join(', ')}.</p>` : ''}
       ${res && res.xp && res.xp.length ? `<h4>Crew experience</h4><p>${esc(res.xp.join(', '))}</p>` : ''}

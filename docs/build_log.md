@@ -1,5 +1,10 @@
 # Build log
 
+## v0.136.0 — fleet battles finished: home station rewards, battle postings, real ships (Dec 15, 2026)
+- Battle postings: in the prep screen's crew check, "Post someone for this fight" lists every adult aboard (with their job), best fit first. They man that station for this fight only; their job doesn't change. Tap ✕ to take them off. Children are never offered.
+- Fixed: the hangar always showed 0 manned (it counted a job that doesn't exist). It now counts shuttle maintenance, mission prep and flight drills.
+- Fleet battles: every Gale shows as its real ship on everyone's screen (each game fetches the others' ships at the start, as when visiting).
+- Fleet battles: the host picks where rewards go in the lobby (default: a fleet station in this system). Each player's share of the salvage goes into their own account at that station; the prize ship is taken there and waits for whoever has the helm (board it, strip it, keep it with a free berth, or let it go: it never flies off); rescued freighter crews settle there as residents. "Straight to each ship" works as before.
 ## v0.135.0 — fleet battles (battles Stage 3) (Dec 14, 2026)
 - Fight together: Missions → Battle stations → ⚔ Fleet battle → Host a fleet battle. Your prep screen becomes the lobby: pick the mission, get ready, and watch fleet mates join.
 - Fleet mates see the open lobby on their own Battle stations card (and a message pops up). Join opens their prep screen (their own stock, power and wingmate; the host's mission), then "Ready: join the fight".

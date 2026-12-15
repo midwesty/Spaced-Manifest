@@ -1372,6 +1372,13 @@ def steps(pg, name):
         lance = pg.evaluate("(() => { Object.assign(SIM.S.res, { metals: SIM.S.res.metals + 200, parts: SIM.S.res.parts + 100, crystals: (SIM.S.res.crystals || 0) + 10 }); const W = SIM.S.decks[0].w, H = SIM.S.decks[0].hull; for (let y = 0; y < SIM.S.decks[0].h; y++) for (let x = W - 1; x >= 3; x--) if (H[y * W + x]) { if (SIM.canMount('keel_lance', 0, x, y, 'e') === '') return SIM.mount('keel_lance', 0, x, y, 'e') || 'ok'; break; } return 'no spot'; })()")
         if lance != 'ok': errors.append(f'{name}: could not mount a Keel Lance on the nose ({lance})')
         pg.click('#btgo'); pg.wait_for_selector('#bpgo', timeout=8000)   # v0.126: the prep screen first
+        if pg.locator('select[data-bpman]').count():   # v0.136: post someone for this fight only
+            sel = pg.locator('select[data-bpman]').first; opts = sel.locator('option').count()
+            if opts > 1:
+                job0 = pg.evaluate("JSON.stringify(SIM.S.order.map(id => SIM.S.people[id] && SIM.S.people[id].duty))")
+                sel.select_option(index=1); pg.wait_for_timeout(400)
+                if pg.locator('[data-bpunpost]').count() < 1: errors.append(f'{name}: posting someone for the fight did not show them')
+                if pg.evaluate("JSON.stringify(SIM.S.order.map(id => SIM.S.people[id] && SIM.S.people[id].duty))") != job0: errors.append(f'{name}: posting someone for the fight changed their job')
         if 'Intel' not in pg.inner_text('.sheet') or 'Fabricate' not in pg.inner_text('.sheet'): errors.append(f'{name}: the battle prep screen is missing Intel or Fabricate')
         pg.locator('[data-bpfab="chaff|1"]').click(); pg.wait_for_timeout(300)
         if pg.evaluate('SIM.mag().chaff') < 1: errors.append(f'{name}: fabricating chaff did not stock the magazine')

@@ -41,6 +41,7 @@ function hostStart(H, setup) {   // setup: our battleSetup(); the joiners' Gales
   setup.allies = ids.map(f => Object.assign({}, H.seats[f].gale, { owner: f, ownerName: H.seats[f].name }));
   setup.gale = Object.assign({}, setup.gale, { owner: H.me.id, ownerName: H.me.name });
   H.pid = {}; ids.forEach((f, k) => { H.pid[f] = 'p' + (k + 1); });
+  setup.home = H.cfg.home || null;   // v0.136: the home station for rewards travels with the start
   H.B = BT().start(setup, H.hooks.D); H.phase = 'live'; H.setup = setup;
   return ids.map(f => ({ to: f, bt: { t: 'start', id: H.id, setup, me: H.pid[f], hn: H.me.name } }));
 }

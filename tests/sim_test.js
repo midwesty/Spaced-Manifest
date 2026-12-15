@@ -3194,5 +3194,27 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const r = A.battleFinish({ result: 'won', disabled: [], used: {}, galeLostFrac: 0, tier: 1, mission: 'escort', convoy: 2, saved: 1, alliesDown: ['the Lark'] });
   ok(r.rescued && r.rescued.freighters === 1 && A.S.res.credits >= r.rescued.credits, 'we rescue the crew of a crippled freighter, for thanks'); ok(r.towed && r.towed[0] === 'the Lark', 'and help a crippled fleet mate clear');
 }
+// ---- 136. v0.136: battle postings for one fight; fleet battle rewards to a home station ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const A = freshSim(); A.setData(FD()); A.newGame(3608); A.createCaptain({ name: { first: 'M', last: 'Hs' } });
+  const r0 = A.S.rooms.find(q => q.type !== 'bridge'); A.S.rooms.push(Object.assign(JSON.parse(JSON.stringify(r0)), { uid: A.S.uid++, type: 'gun_pod', built: true, cond: 100 })); A.relink();
+  const adult = A.S.order.map(id => A.S.people[id]).find(p => p && !p.isCaptain); adult.state = 'active'; const job0 = adult.duty;
+  const crew0 = A.battleCrew({}); const gp = crew0.find(c => c.duty === 'gun_crew');
+  ok(gp && gp.idle.some(c => c.id === adult.id), 'any working adult can be posted, whatever their job');
+  const su = A.battleSetup({ posts: { gun_crew: [adult.id] } }); ok(su.gale.rooms.gun_pod[0].crew && su.crew.gun_crew.length === 1, 'a posting mans the station for the fight');
+  ok(adult.duty === job0, 'and their job doesn\'t change');
+  ok(A.battleCrew({}).every(c => c.duty !== 'hangar') || A.battleStations().find(x => x.key === 'hangar').duties.includes('shuttle_maint'), 'the hangar counts its real jobs');
+  // rewards to a home station
+  const before = A.S.res.metals; const out = A.battleFinish({ result: 'won', disabled: [{ id: 'e1', name: 'the Slag Crown' }, { id: 'e2' }], used: {}, galeLostFrac: 0, tier: 1, mp: true, share: 0.5, home: 'stHOME', homeName: 'Haven', mission: 'escort', convoy: 2, saved: 1 });
+  ok(out.banked === 'Haven' && A.S.res.metals === before && A.S.stationDrops.some(d => d.station === 'stHOME' && d.bank && d.cargo.metals > 0), 'salvage goes to our account at the home station, not our stores');
+  ok(out.prizeAt === 'Haven' && !(A.S.prizes || []).length && A.S.stationMailQ.some(q => q.payload.prize), 'the prize ship is sent to the station');
+  ok(out.rescued && out.rescued.toStation === 'Haven' && A.S.stationMailQ.some(q => q.payload.rescued), 'rescued crew are sent to settle there');
+  const X = freshSim(); X.setData(FD()); X.newGame(3609); X.createCaptain({ first: 'Station', last: 'Master' }); X.makeStation({ id: 'stHOME', name: 'Haven', founder: 'M', map: A.S.map, sys: A.S.map.here, peoples: A.S.peoples });
+  const pz = A.S.stationMailQ.find(q => q.payload.prize).payload.prize, n0 = X.S.order.length;
+  ok(X.addStationPrize(pz) === '' && X.prizesHere().length === 1 && X.prizesHere()[0].waits, 'the station takes the prize; it waits there');
+  X.advance(24 * 30); ok(X.prizesHere().length === 1, 'and it doesn\'t fly off');
+  const rq = A.S.stationMailQ.find(q => q.payload.rescued).payload.rescued; ok(X.addRescued(rq.n, rq.pid, 'a fleet battle') === '' && X.S.order.length === n0 + rq.n, 'rescued crew settle at the station');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

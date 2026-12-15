@@ -735,3 +735,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] At the end: everyone sees the same result; salvage is split; only the host gets a prize ship.
 - [ ] Withdraw: from the outer shell, pick it once: it greys out and counts down; your ship drifts toward the edge and leaves.
 - [ ] Watch again → Send: a fleet mate gets the fight in their list.
+
+## v0.136 — fleet battles finished
+- [ ] Prep screen crew check: "Post someone for this fight" lists adults with their jobs (no children). Post someone: they show with "this fight"; their job in Crew is unchanged. ✕ takes them off.
+- [ ] The hangar line counts shuttle maintenance, mission prep and flight drills crew.
+- [ ] Fleet battle: each friend's Gale looks like their real ship.
+- [ ] Host: the lobby's "Rewards go to" picks a fleet station (or straight to each ship). After a win, the summary says your salvage is going to your account there; the prize ship appears at that station (take the helm → Missions → Prizes) and doesn't fly off; with lost freighters in Escort, rescued crew settle there.
