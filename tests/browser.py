@@ -516,7 +516,7 @@ def steps(pg, name):
     pg.evaluate("SIM.S.econ.treasury = 5000; document.querySelectorAll('#main details').forEach(d => d.open = true)")
     if pg.locator('#bzby').count() < 1: errors.append(f'{name}: the business form has no "who pays" choice')
     else:
-        free = pg.evaluate("(() => { const sel = document.querySelector('#bzwho'); if (!sel) return ''; const busy = new Set((SIM.S.econ.biz || []).map(b => String(b.owner))); const o = [...sel.options].find(x => x.value && !busy.has(String(x.value))); return o ? o.value : ''; })()")   # someone who doesn't already run a business
+        free = pg.evaluate("(() => { const sel = document.querySelector('#bzwho'); if (!sel) return ''; const busy = new Set((SIM.S.econ.biz || []).filter(b => b.open !== false).map(b => String(b.owner))); if (!busy.has(String(sel.value))) return ''; const o = [...sel.options].find(x => x.value && x.value !== 'ship' && SIM.S.people[x.value] && !busy.has(String(x.value))); return o ? o.value : ''; })()")   # someone who doesn't already run a business
         if free: pg.select_option('#bzwho', free); pg.wait_for_timeout(200); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
         pg.select_option('#bzby', 'ship'); pg.wait_for_timeout(200); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
         if pg.locator('#bzshare').count() < 1: errors.append(f'{name}: backing by the ship shows no share')
