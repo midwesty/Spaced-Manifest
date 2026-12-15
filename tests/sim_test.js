@@ -3258,9 +3258,9 @@ SIM.advance(1440 * 2); sane(SIM.S);
   A.setClock(() => Date.UTC(2026, 11, 15, 6));
   // standing and ripples
   const f = fs.find(x => x.f.power) || fs[0], P = f.f.power && A.D.fac.powers[f.f.power];
-  A.addStanding(f.f.id, 10, 'test'); ok(A.standingOf(f.f.id) === 10 && A.standingWord(10).label === 'Neutral' && A.standingWord(55).label === 'Friendly', 'standing and its words');
+  A.addStanding(f.f.id, 10, 'test'); ok(A.facStanding(f.f.id) === 10 && A.standingWord(10).label === 'Neutral' && A.standingWord(55).label === 'Friendly', 'standing and its words');
   if (P) ok(A.powerStanding('', f.f.power) > 0, 'its Power hears about it');
-  const rival = fs.find(x => x.f.power && P && (P.rivals || []).includes(x.f.power)); if (rival) ok(A.standingOf(rival.f.id) < 0, 'rivals in the same system cool');
+  const rival = fs.find(x => x.f.power && P && (P.rivals || []).includes(x.f.power)); if (rival) ok(A.facStanding(rival.f.id) < 0, 'rivals in the same system cool');
   ok(A.S.fac.log.length === 1, 'the change is logged');
   // renown
   A.S.map.here = sy.id; A.factionsDay(); A.factionsDay(); ok(A.renownOf(sy.id) === 1, 'renown grows once a day while we stay');
@@ -3268,9 +3268,9 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const v = A.villagesIn(sy.id)[0]; A.discoverVillage(v, 'scan', true); ok(A.renownOf(sy.id) >= 3, 'finding a place adds renown');
   ok(A.factionKnown(A.factionsAt(v.id)[0].f), 'a found place\'s factions are known');
   // battle win against raiders
-  const before = fs.filter(x => x.f.type === 'militia' || x.f.type === 'government').map(x => A.standingOf(x.f.id));
+  const before = fs.filter(x => x.f.type === 'militia' || x.f.type === 'government').map(x => A.facStanding(x.f.id));
   A.battleFinish({ result: 'won', faction: 'raiders', disabled: [], noPrize: true, tier: 1 });
-  const after = fs.filter(x => x.f.type === 'militia' || x.f.type === 'government').map(x => A.standingOf(x.f.id));
+  const after = fs.filter(x => x.f.type === 'militia' || x.f.type === 'government').map(x => A.facStanding(x.f.id));
   ok(!before.length || after.some((x, i) => x > before[i]), 'driving off raiders pleases the militias and governments');
   // switch off
   A.S.cfg.switches.factions = false; ok(A.factionsIn(sy.id).length === 0, 'the switch turns factions off');
