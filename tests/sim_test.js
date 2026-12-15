@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
@@ -3237,6 +3237,45 @@ SIM.advance(1440 * 2); sane(SIM.S);
   B2.putGift(g); ok((B2.S.herds || []).some(h => h.sp === sp && h.count === 4), 'they arrive in the pens');
   // where a people lives
   const pid = Object.keys(A.S.peoples)[0]; ok(Array.isArray(A.peopleSystems(pid)), 'we can say where a people lives');
+}
+// ---- 138. v0.138: factions, phase A ----
+{
+  const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 15, 6)); A.newGame(4242); A.createCaptain({ name: { first: 'M', last: 'Fa' } });
+  const W = A.facWorld(), g = W.gal[''], pw = Object.keys(g.powers);
+  ok(pw.length >= 5 && pw.length <= 7 && pw.includes('poignant'), 'a galaxy rolls 5-7 Powers, always the Poignant: ' + pw.join(', '));
+  ok(Object.keys(g.facs).length >= 10, 'local factions for every place: ' + Object.keys(g.facs).length);
+  const names = Object.values(g.facs).map(f => f.name).concat(Object.values(g.powers).map(p => p.name)); ok(new Set(names).size === names.length, 'no two groups share a name');
+  const B = freshSim(); B.setClock(() => Date.UTC(2026, 11, 15, 6)); B.newGame(4242); B.createCaptain({ name: { first: 'M', last: 'Fb' } });
+  ok(JSON.stringify(Object.values(B.facWorld().gal[''].facs).map(f => f.name)) === JSON.stringify(Object.values(g.facs).map(f => f.name)), 'same galaxy, same factions for anyone');
+  const C = freshSim(); C.setClock(() => Date.UTC(2026, 11, 15, 6)); C.newGame(777); C.createCaptain({ name: { first: 'M', last: 'Fc' } });
+  ok(Object.values(C.facWorld().gal[''].powers).map(p => p.name).join() !== Object.values(g.powers).map(p => p.name).join(), 'another galaxy names its own Powers');
+  const sy = A.S.map.systems.find(q => A.factionsIn(q.id).length > 1 && q.id !== A.D.cluster.home.id), fs = A.factionsIn(sy.id), tot = fs.reduce((a, x) => a + x.share, 0);
+  ok(tot >= 97 && tot <= 103, 'a system\'s factions split it: ' + tot + '%');
+  const lf = A.factionsIn(A.D.cluster.home.id); ok(lf.length === 3 && lf[0].f.id === 'lf_council' && lf[0].share === 45, 'Landfall keeps its three fixed factions');
+  A.setClock(() => Date.UTC(2026, 11, 22, 6)); const later = A.factionsIn(sy.id);
+  ok(later.some((x, i) => x.share !== (fs.find(y => y.f.id === x.f.id) || {}).share), 'influence drifts with the real calendar');
+  ok(A.factionsIn(A.D.cluster.home.id)[0].share === 45, 'Landfall never changes hands');
+  A.setClock(() => Date.UTC(2026, 11, 15, 6));
+  // standing and ripples
+  const f = fs.find(x => x.f.power) || fs[0], P = f.f.power && A.D.fac.powers[f.f.power];
+  A.addStanding(f.f.id, 10, 'test'); ok(A.standingOf(f.f.id) === 10 && A.standingWord(10).label === 'Neutral' && A.standingWord(55).label === 'Friendly', 'standing and its words');
+  if (P) ok(A.powerStanding('', f.f.power) > 0, 'its Power hears about it');
+  const rival = fs.find(x => x.f.power && P && (P.rivals || []).includes(x.f.power)); if (rival) ok(A.standingOf(rival.f.id) < 0, 'rivals in the same system cool');
+  ok(A.S.fac.log.length === 1, 'the change is logged');
+  // renown
+  A.S.map.here = sy.id; A.factionsDay(); A.factionsDay(); ok(A.renownOf(sy.id) === 1, 'renown grows once a day while we stay');
+  // trading at a place raises its faction
+  const v = A.villagesIn(sy.id)[0]; A.discoverVillage(v, 'scan', true); ok(A.renownOf(sy.id) >= 3, 'finding a place adds renown');
+  ok(A.factionKnown(A.factionsAt(v.id)[0].f), 'a found place\'s factions are known');
+  // battle win against raiders
+  const before = fs.filter(x => x.f.type === 'militia' || x.f.type === 'government').map(x => A.standingOf(x.f.id));
+  A.battleFinish({ result: 'won', faction: 'raiders', disabled: [], noPrize: true, tier: 1 });
+  const after = fs.filter(x => x.f.type === 'militia' || x.f.type === 'government').map(x => A.standingOf(x.f.id));
+  ok(!before.length || after.some((x, i) => x > before[i]), 'driving off raiders pleases the militias and governments');
+  // switch off
+  A.S.cfg.switches.factions = false; ok(A.factionsIn(sy.id).length === 0, 'the switch turns factions off');
+  // save round trip
+  A.S.cfg.switches.factions = true; const js = JSON.parse(JSON.stringify(A.S)); ok(js.fac && js.fac.st[f.f.id] === 10 || js.fac.st[f.f.id] > 0, 'standing is saved');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

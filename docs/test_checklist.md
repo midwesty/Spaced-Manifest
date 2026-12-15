@@ -748,3 +748,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Send a fleet mate live animals (Send → Live animals); donate animals to a station. With no pen room at the other end, they wait.
 - [ ] Send sleepers: each person shows skills, age, health and a Card button.
 - [ ] In the Captain's log, tap a system, colony, station or fleet ship name. A volunteer's card says where they wait.
+
+## v0.138 — factions, phase A
+- [ ] Space → Factions: Landfall shows three factions. Find a village (stay a few days or scan): its factions appear by system, with Power badges (shape + symbol) and your standing.
+- [ ] Tap a faction: its card shows type, what it tends to do, its Power, that Power's friends and rivals, and your standing.
+- [ ] Star map → a system with found places: "Who runs it" with shares and your renown there.
+- [ ] Trade at a village: standing with its main faction goes up (see "Recent standing changes"). Win a raider fight: militias and governments there like you more.
+- [ ] Admin → "Factions: skip 12 hours": shares in a system shift a little; Landfall's never do.
+- [ ] With a fleet mate's galaxy on the map: its Powers have different names from yours.

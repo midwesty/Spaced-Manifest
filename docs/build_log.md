@@ -1,5 +1,15 @@
 # Build log
 
+## v0.138.0 — factions, phase A: who runs what, your standing, renown (Dec 15, 2026)
+- New Space → Factions view. It lists Landfall's three factions, the Powers in this galaxy (a shape-and-symbol badge, their name here, share of the galaxy, systems), and every faction of the places you've found, system by system, with your standing in words and numbers. A short log shows recent standing changes. With fleet mates' galaxies on the map, buttons switch between galaxies.
+- Powers are the eight archetypes from the brief: the four peoples, a traders' guild, a pirate brotherhood, a corporate bloc and a militia league. Each galaxy rolls 5–7 of them (the Poignant always) and names its own branch from name pieces, so a friend's galaxy has the same kinds of group but different organisations. A name another galaxy on your map already uses is re-rolled (the galaxy with the higher number re-rolls, so everyone agrees).
+- Local factions: every village, outpost and trading post has 1–3 (government, cooperative, cartel, cult, company, militia), named from the brief's templates. Each answers to a Power or is independent. They split their place between them; a system's share weighs places by how many people live there. Shares drift every 4 hours on the real calendar, the same for anyone who looks, owner online or not.
+- Landfall: the Landfall Arrivals Council (45%), the Landfall Exchange (35%) and the First Landing Camp (20%). Fixed, never change hands, the same in every game.
+- Standing (Hostile, Unfriendly, Neutral, Cordial, Friendly, Allied, each with its own shape): trading at a place (+1 a day with its main faction), gifts to a people (+2 with their Power), driving off raiders (+3 with militias and governments in the system, −3 with cartels and pirate allies), fighting a people's ships (−3). Allies in the same system hear about it and warm a little; rivals cool. Standing stays in its galaxy.
+- Renown per system: a day there +1, finding a place +2, a trade +1, a won fight +2. Shown on the map and in Factions.
+- Star map: the selected system shows "Who runs it" with shares and your renown there. A village's card says who runs it. Faction names are tappable everywhere.
+- Admin: +20 standing with everyone here; skip faction politics 12 hours. Settings → Admin switch "Factions" turns it all off.
+- Names are placeholders flagged in data/factions.json for the Builder; Thallin, Cindrak and Lumari are flagged as names Mat may change.
 ## v0.137.0 — quality of life: plain numbers, ship condition, live animals, links (Dec 15, 2026)
 - Animals: a Care card on the animals screen says how many are looked after ("16 of 30 animals cared for by 2 carers"), how many each carer covers, the working spots, what they eat, and what to do when it's short. Each xeno lab shows its own care line. Death and hunger messages now say what was short.
 - Ship status: when you breathe more than you make, the Air line says how much and roughly how many more scrubbers would cover it. When the battery runs dry, the Power line says so, that everything runs at 60%, and what uses the most.

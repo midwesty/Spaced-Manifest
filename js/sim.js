@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.137.0';
+const VERSION = '0.138.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -14,7 +14,7 @@ const listeners = [];
 /* ---------- helpers ---------- */
 const idx = a => { const o = {}; for (const x of a) o[x.id] = x; return o; };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const SWITCH_DEFAULTS = { battles: true, battleLimits: true, crewLeave: true, retireesGo: false, deepFinds: true, stationWatch: true, traffic: true, villages: true, npcCrews: true, pull: true, incidents: true, mingle2: true, hours: true, leases: true, intermingle: true, flightRaids: true, newsMood: true, podDecay: true, breakdowns: true, needs: true, heat: true, life: true, volunteer: true, crime: true, events: true, council: true, colonies: true, economy: true, challenges: true, fleet: false, sandbox: false };   // v0.107: every switch and its default; older saves get any they're missing
+const SWITCH_DEFAULTS = { battles: true, battleLimits: true, crewLeave: true, retireesGo: false, deepFinds: true, stationWatch: true, traffic: true, villages: true, factions: true, npcCrews: true, pull: true, incidents: true, mingle2: true, hours: true, leases: true, intermingle: true, flightRaids: true, newsMood: true, podDecay: true, breakdowns: true, needs: true, heat: true, life: true, volunteer: true, crime: true, events: true, council: true, colonies: true, economy: true, challenges: true, fleet: false, sandbox: false };   // v0.107: every switch and its default; older saves get any they're missing
 function rand() { let a = S.rng = (S.rng + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
 const ri = (a, b) => a + Math.floor(rand() * (b - a + 1));
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] != null ? o[k] : '');
@@ -22,7 +22,7 @@ const r1 = v => Math.round(v * 10) / 10;
 
 function setData(d) {
   D = d;
-  D.crewNames = d.crewNames || null; D.frt = d.freight || null; D.lse = d.leases || null; D.hrs = d.hours || null; D.trf = d.traffic || null; D.vlg = d.villages || null; D.morale = d.morale || null;
+  D.crewNames = d.crewNames || null; D.frt = d.freight || null; D.lse = d.leases || null; D.hrs = d.hours || null; D.trf = d.traffic || null; D.vlg = d.villages || null; D.fac = d.factions || null; FCACHE = {}; D.morale = d.morale || null;
   D.mods = d.ship.modules; moreShapes(D.mods); D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.st = d.stations || null; D.feed = d.missionFeed || null; D.ev = d.events || null; D.cn = d.council || null; D.eco = d.economy || null; D.chal = d.challenges || null; D.fl = d.fleet || null; D.paper = d.paper || null; D.col = d.colonies || null; if (D.col) { D.cbld = idx(D.col.buildings); D.cjob = idx(D.col.jobs); D.ctplt = idx(D.col.templates); } if (D.st) { D.st._of = {}; for (const r in D.st.stations) for (const k of [D.st.stations[r].crew].concat(D.st.stations[r].specialists)) D.st._of[k] = r; } D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
   D.through = {};
   for (const t in d.hullParts.throughHull) { if (t[0] === '_') continue; const th = d.hullParts.throughHull[t]; D.through[t] = th; D.part[th.id] = { id: th.id, label: th.label, shape: th.shape, faces: [], cost: {}, mass: 0, drag: 1, power: 0, stats: {}, note: 'Part of the ' + D.room[t].label + '. It moves with the room.', through: t }; }
@@ -1723,7 +1723,7 @@ function canDeal(pid, act) {
   if (act === 'gift') return afford(D.pp.actions.gift.cost);
   return '';
 }
-function gift(pid) { const why = canDeal(pid, 'gift'); if (why) return why; pay(D.pp.actions.gift.cost); const st = S.peoples[pid]; st.attitude = clamp(st.attitude + D.pp.actions.gift.att, -100, 100); log('Gifts carried to ' + D.ppl[pid].name + '. They are ' + attWord(st.attitude) + ' toward us.', 'info'); return ''; }
+function gift(pid) { const why = canDeal(pid, 'gift'); if (why) return why; pay(D.pp.actions.gift.cost); factionsOnGift(pid); const st = S.peoples[pid]; st.attitude = clamp(st.attitude + D.pp.actions.gift.att, -100, 100); log('Gifts carried to ' + D.ppl[pid].name + '. They are ' + attWord(st.attitude) + ' toward us.', 'info'); return ''; }
 function trade(pid, giveKey) {
   const why = canDeal(pid, 'trade'); if (why) return why;
   const P0 = D.ppl[pid], st = S.peoples[pid], A = D.pp.actions.trade; if (!P0.wants.includes(giveKey)) return 'They do not want that.';
@@ -3319,7 +3319,7 @@ function flows() {
 }
 function day() {
   { const dn = Math.floor(S.t / DAY); if (dn > 0 && dn % 100 === 0 && S.lastHundred !== dn) { S.lastHundred = dn; newsMood('dayHundred'); } }
-  SSC = null; printPaper(); relaysDay(); contractsDay(); colonyCraftDay(); freightDay(); minglingDay(); barNightDay(); trafficDay(); villagesDay(); npcVisitsDay(); raidsDay(); try { crewChangesDay(); } catch (e) {} farFamilyDay(); cultureDay(); colonyVisitors(Math.min(20, S.visitCap != null ? S.visitCap : 8)); leaseDay(); dnaDay(); mishapDay(); planDay(); econDay(); runsDay(); captiveDay(); ordersDay(); hiresDay(); dropsDay(); if (STX() && sp('gym_staff') > 0) { const hh = effAmt('gym_staff', 'healthAll') * 4; for (const p of working()) if (p.health < 100) p.health = Math.min(100, p.health + hh); }
+  SSC = null; printPaper(); relaysDay(); contractsDay(); colonyCraftDay(); freightDay(); minglingDay(); barNightDay(); trafficDay(); villagesDay(); factionsDay(); npcVisitsDay(); raidsDay(); try { crewChangesDay(); } catch (e) {} farFamilyDay(); cultureDay(); colonyVisitors(Math.min(20, S.visitCap != null ? S.visitCap : 8)); leaseDay(); dnaDay(); mishapDay(); planDay(); econDay(); runsDay(); captiveDay(); ordersDay(); hiresDay(); dropsDay(); if (STX() && sp('gym_staff') > 0) { const hh = effAmt('gym_staff', 'healthAll') * 4; for (const p of working()) if (p.health < 100) p.health = Math.min(100, p.health + hh); }
   const sw = S.cfg.switches, aw = awake(), work = working(), n = aw.length;
   const offline = !!S.offlineRun;
   const out = id => shiftOutput(id);
@@ -5421,6 +5421,120 @@ function swapNews(fid) {   // they tell you about where they've been: those syst
 function trafficDay() {   // trim the "already did that" lists
   const day = Math.floor(S.t / DAY); for (const k of ['hailed', 'traded', 'newsd']) if (S[k]) for (const id in S[k]) if (day - S[k][id] > 12) delete S[k][id];
 }
+/* ---------- v0.138: factions, phase A. Powers are fixed archetypes; every galaxy names its own branch from name pieces, seeded by that
+   galaxy, and rolls 5-7 of the 8 (the Poignant always). Local factions are made for each village, outpost and trading post from the galaxy's
+   own numbers, so everyone who looks at a galaxy sees the same groups. Influence drifts with the real calendar (every few hours), never with
+   anyone's game clock. Your standing is personal and stays in its galaxy; renown is per system. Landfall keeps three fixed factions. ---------- */
+const FAC = () => (D.fac && S.cfg.switches.factions !== false ? D.fac : null);
+let CLOCK = () => Date.now(); function setClock(fn) { CLOCK = typeof fn === 'function' ? fn : () => Date.now(); FCACHE = {}; }
+let FCACHE = {};
+function facNow() { return CLOCK() + ((S.fac && S.fac.clockOff) || 0) * 3600e3; }
+function politicsTick() { return Math.floor(facNow() / (D.fac.rules.politicsHours * 3600e3)); }
+function fstate() { if (!S.fac) S.fac = { st: {}, rn: {}, rnDay: {}, log: [] }; return S.fac; }
+function galaxySeedOf(sy) { if (!sy) return S.seed >>> 0; if (!sy.br) return S.seed >>> 0; const p = (sy.planets || [])[0]; return p && p.seed != null ? (Number(p.seed) >>> 0) : (hstr(sy.br) >>> 0); }
+function galaxySeeds() { const out = new Map([[S.seed >>> 0, '']]); for (const sy of S.map.systems) if (sy.br && sy.id !== D.cluster.home.id) { const s = galaxySeedOf(sy); if (!out.has(s)) out.set(s, sy.br); } return [...out.entries()].sort((a, b) => a[0] - b[0]); }
+function galaxySystems(br) { return S.map.systems.filter(sy => sy.id !== D.cluster.home.id && (sy.br || '') === (br || '')); }
+function fillName(tpl, r, place) { const F = D.fac.fill; return tpl.replace(/\{(\w+)\}/g, (m, k) => k === 'Place' ? place : (F[k] ? F[k][Math.floor(r() * F[k].length)] : m)); }
+function rollPowers(seed, avoid) {   // which Powers this galaxy has, and their names here
+  const F = D.fac, R = F.rules, r = trfRand('powers:' + seed), ids = Object.keys(F.powers), always = R.alwaysPowers || [];
+  const n = Math.min(ids.length, R.powersMin + Math.floor(r() * (R.powersMax - R.powersMin + 1))), pool = ids.filter(i => !always.includes(i)), got = always.slice();
+  while (got.length < n && pool.length) got.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
+  const out = {};
+  for (const id of ids) { if (!got.includes(id)) continue; const P = F.powers[id]; let nm = '';
+    for (let t = 0; t < 30 && (!nm || avoid.has(nm)); t++) {
+      if (P.name) nm = P.name.map(part => part[Math.floor(r() * part.length)]).join(' ');
+      else { const sys = r(), reg = D.cluster.names ? D.cluster.names.start[Math.floor(sys * D.cluster.names.start.length)] + D.cluster.names.end[Math.floor(r() * D.cluster.names.end.length)] : 'the Reach'; nm = 'The ' + P.label + ' ' + P.body[Math.floor(r() * P.body.length)] + ' of ' + reg; }
+    }
+    avoid.add(nm); out[id] = { id, name: nm, P };
+  }
+  return out;
+}
+function placesOf(br) { const out = []; for (const sy of galaxySystems(br)) for (const v of villagesIn(sy.id)) out.push(v); return out; }
+function buildGalaxy(seed, br, avoid) {   // every faction in one galaxy, made the same way for anyone who looks
+  const F = D.fac, R = F.rules, powers = rollPowers(seed, avoid), facs = {}, bySys = {}, byPlace = {}, types = Object.keys(F.types);
+  for (const v of placesOf(br)) {
+    const r = trfRand('fac:' + seed + ':' + v.id), sy = sysOf(v.sys); let n = R.perPlace[0]; while (n < R.perPlace[1] && r() < (v.kind === 'trading_post' ? 0.6 : 0.4)) n++;
+    const here = [];
+    for (let i = 0; i < n; i++) {
+      let type = 'government';
+      if (!(i === 0 && v.kind === 'village')) { const w = types.map(t => (F.types[t].w[v.kind] || 0.5) * (here.some(h => h.type === t) ? 0.2 : 1)); let x = r() * w.reduce((a, b) => a + b, 0); type = types[types.length - 1]; for (let k = 0; k < types.length; k++) { x -= w[k]; if (x <= 0) { type = types[k]; break; } } }
+      const T = F.types[type], pw = T.power || {}, opts = [], spc = Object.keys(powers).find(p => powers[p].P.people === v.pid);
+      for (const k in pw) { if (k === 'none') opts.push([null, pw[k]]); else if (k === 'species') { if (spc) opts.push([spc, pw[k]]); } else if (powers[k]) opts.push([k, pw[k]]); }
+      if (spc) for (const a of F.powers[spc].allies || []) if (powers[a] && !opts.some(o => o[0] === a)) opts.push([a, 0.5]);
+      let x = r() * opts.reduce((a, o) => a + o[1], 0), power = null; for (const o of opts) { x -= o[1]; if (x <= 0) { power = o[0]; break; } }
+      let nm = ''; for (let t = 0; t < 30 && (!nm || avoid.has(nm)); t++) nm = fillName(T.templates[Math.floor(r() * T.templates.length)], r, v.name); avoid.add(nm);
+      const id = 'f' + hstr(seed + ':' + v.id + ':' + i).toString(36);
+      const f = { id, name: nm, type, power, place: v.id, placeName: v.name, sys: v.sys, planet: v.planet, size: v.size, base: (i === 0 ? 2 : 1) * (0.5 + r()), br: br || '' };
+      facs[id] = f; here.push(f);
+    }
+    byPlace[v.id] = here.map(f => f.id); (bySys[v.sys] = bySys[v.sys] || []).push(...here.map(f => f.id));
+  }
+  return { seed, br: br || '', powers, facs, bySys, byPlace };
+}
+function facWorld() {   // all galaxies on our map, oldest seed first; a later galaxy re-rolls any name an earlier one already uses
+  if (!FAC()) return null; const key = S.seed + '|' + (myCode() || '') + '|' + S.map.systems.length;
+  if (FCACHE.key === key && FCACHE.w) return FCACHE.w;
+  const avoid = new Set((D.fac.landfall || []).map(f => f.name)), gal = {}, all = {};
+  for (const [seed, br] of galaxySeeds()) { const g = buildGalaxy(seed, br, avoid); gal[br] = g; Object.assign(all, g.facs); }
+  for (const L of D.fac.landfall || []) all[L.id] = { id: L.id, name: L.name, type: L.type, power: null, place: null, sys: D.cluster.home.id, fixed: L.share, about: L.about, br: '*' };
+  FCACHE = { key, w: { gal, all } }; return FCACHE.w;
+}
+function galaxyOf(sysId) { const W = facWorld(); if (!W) return null; const sy = sysOf(sysId); if (!sy || sy.id === D.cluster.home.id) return null; return W.gal[sy.br || ''] || null; }
+function factionById(fid) { const W = facWorld(); return W ? W.all[fid] || null : null; }
+function powerOf(f) { if (!f || !f.power) return null; const g = galaxyOf(f.sys); return g && g.powers[f.power] || null; }
+function facWeight(f) {   // a faction's pull right now: its base, drifting slowly with the real calendar
+  const R = D.fac.rules, k = politicsTick(); let s = 0; for (let i = 0; i < R.driftTicks; i++) { const r = trfRand(f.id + ':drift:' + (k - i)); s += r() * 2 - 1; }
+  return Math.max(0.05, f.base * (1 + R.drift * s / R.driftTicks));
+}
+function factionsIn(sysId) {   // who runs this system: each faction's share of the system (places weighted by people)
+  if (!FAC()) return []; const W = facWorld();
+  if (sysId === D.cluster.home.id) return (D.fac.landfall || []).map(L => ({ f: W.all[L.id], share: L.share, places: [] }));
+  const g = galaxyOf(sysId); if (!g || !g.bySys[sysId]) return [];
+  const tot = {}, sizeSum = {}; let all = 0;
+  for (const pid in g.byPlace) { const ids = g.byPlace[pid]; if (!ids.length || g.facs[ids[0]].sys !== sysId) continue; const sz = g.facs[ids[0]].size || 1; all += sz;
+    const w = ids.map(id => facWeight(g.facs[id])), ws = w.reduce((a, b) => a + b, 0); ids.forEach((id, i) => { tot[id] = (tot[id] || 0) + sz * w[i] / ws; (sizeSum[id] = sizeSum[id] || []).push({ place: pid, share: Math.round(100 * w[i] / ws) }); }); }
+  return Object.keys(tot).map(id => ({ f: g.facs[id], share: Math.round(100 * tot[id] / all), places: sizeSum[id] })).sort((a, b) => b.share - a.share);
+}
+function factionsAt(placeId) { const v = villageById(placeId); if (!v) return []; const row = factionsIn(v.sys).filter(x => x.places.some(p => p.place === placeId)); return row.map(x => ({ f: x.f, share: x.places.find(p => p.place === placeId).share })).sort((a, b) => b.share - a.share); }
+function factionRank(f) { if (!f) return ''; if (f.fixed) return 'Landfall (fixed)'; const top = factionsIn(f.sys)[0]; return top && top.f.id === f.id ? 'System power' : 'Local'; }
+function powersIn(br) {   // each Power in a galaxy: its name here, its share of the galaxy, how many systems it's in
+  const g = (facWorld() || { gal: {} }).gal[br || '']; if (!g) return []; const out = {}; let all = 0;
+  for (const sy of galaxySystems(br)) { const fs = factionsIn(sy.id), pop = villagesIn(sy.id).reduce((a, v) => a + v.size, 0); all += pop; for (const x of fs) { const k = x.f.power || ''; if (!k) continue; const o = out[k] = out[k] || { sys: new Set(), w: 0 }; o.w += pop * x.share / 100; o.sys.add(sy.id); } }
+  return Object.keys(g.powers).map(id => ({ id, name: g.powers[id].name, P: g.powers[id].P, share: all ? Math.round(100 * ((out[id] || {}).w || 0) / all) : 0, systems: out[id] ? out[id].sys.size : 0, rank: out[id] && out[id].sys.size >= Math.max(2, Math.ceil(galaxySystems(br).filter(s => villagesIn(s.id).length).length / 2)) ? 'Galactic' : out[id] ? 'Regional' : 'Scattered' })).sort((a, b) => b.share - a.share);
+}
+function factionKnown(f) { if (!f) return false; if (f.fixed) return true; const Q = vstate(); return !!Q.known[f.place] || (fstate().st[f.id] != null); }
+function standingOf(fid) { return Math.round(fstate().st[fid] || 0); }
+function standingWord(n) { const RK = D.fac.rules.standingRanks; let o = RK[0]; for (const k of RK) if (n >= k.min) o = k; return o; }
+function powerKey(br, pid) { return 'p:' + (br || '') + ':' + pid; }
+function powerStanding(br, pid) { return Math.round(fstate().st[powerKey(br, pid)] || 0); }
+function renownKey(sysId) { return gidOf(sysId); }
+function renownOf(sysId) { return Math.round(fstate().rn[renownKey(sysId)] || 0); }
+function renownWord(n) { const RK = D.fac.rules.renownRanks; let o = RK[0]; for (const k of RK) if (n >= k.min) o = k; return o.label; }
+function addRenown(sysId, n) { if (!FAC() || !sysId) return; const Q = fstate(), k = renownKey(sysId); Q.rn[k] = clamp((Q.rn[k] || 0) + n, 0, D.fac.rules.renownMax); }
+function standingLog(text) { const Q = fstate(); Q.log.unshift({ t: S.t, text }); Q.log.length = Math.min(Q.log.length, 40); }
+function addStanding(fid, n, why) {   // news travels: allies of their Power in the same system warm or cool with them, rivals the other way
+  if (!FAC() || !n) return; const f = factionById(fid); if (!f) return; const R = D.fac.rules, Q = fstate(), lim = v => clamp(v, R.standingMin, R.standingMax);
+  Q.st[fid] = lim((Q.st[fid] || 0) + n);
+  if (f.fixed) { if (why) standingLog(f.name + ': ' + (n > 0 ? '+' : '') + n + ' (' + why + ')'); return; }
+  const g = galaxyOf(f.sys), P = f.power && D.fac.powers[f.power];
+  if (P) { const pk = powerKey(f.br, f.power); Q.st[pk] = lim((Q.st[pk] || 0) + n * R.powerShare); }
+  for (const x of factionsIn(f.sys)) { const o = x.f; if (o.id === fid || !o.power || !f.power) continue;
+    const m = o.power === f.power ? R.rippleAlly : (P.allies || []).includes(o.power) ? R.rippleAlly : (P.rivals || []).includes(o.power) ? R.rippleRival : 0; if (m) Q.st[o.id] = lim((Q.st[o.id] || 0) + n * m); }
+  if (P && g) for (const a of P.allies || []) if (g.powers[a]) { const pk = powerKey(f.br, a); Q.st[pk] = lim((Q.st[pk] || 0) + n * R.powerShare * R.rippleAlly); }
+  if (P && g) for (const a of P.rivals || []) if (g.powers[a]) { const pk = powerKey(f.br, a); Q.st[pk] = lim((Q.st[pk] || 0) + n * R.powerShare * R.rippleRival); }
+  if (why) standingLog(f.name + ': ' + (n > 0 ? '+' : '') + n + ' (' + why + ')');
+}
+function factionsDay() {   // renown grows while we're in a system
+  if (!FAC() || S.map.trip) return; const Q = fstate(), day = Math.floor(S.t / DAY), k = renownKey(S.map.here); if (Q.rnDay[k] === day) return; Q.rnDay[k] = day; addRenown(S.map.here, D.fac.rules.renownPerDay);
+}
+function factionsOnTrade(vid) { if (!FAC()) return; const fs = factionsAt(vid); const f = (fs.find(x => ['cooperative', 'company', 'government'].includes(x.f.type)) || fs[0] || {}).f; if (f) addStanding(f.id, D.fac.rules.trade, 'traded at ' + f.placeName); const v = villageById(vid); if (v) addRenown(v.sys, D.fac.rules.renownPerTrade); }
+function factionsOnGift(pid) { if (!FAC()) return; const g = galaxyOf(S.map.here); if (!g || !g.powers[pid]) return; const Q = fstate(), pk = powerKey(g.br, pid); Q.st[pk] = clamp((Q.st[pk] || 0) + D.fac.rules.gift, -100, 100); standingLog(g.powers[pid].name + ': +' + D.fac.rules.gift + ' (a gift to their people)'); }
+function factionsOnBattle(res) {   // a fight we won in a system: raiders beaten pleases the militias and governments there; the pirates' friends don't like it
+  if (!FAC() || !res || res.result !== 'won') return; const sid = S.map.here; if (!sid) return; const R = D.fac.rules, fs = factionsIn(sid).map(x => x.f).filter(f => !f.fixed);
+  if (res.faction === 'raiders' || !res.faction) { for (const f of fs) { if (f.type === 'militia' || f.type === 'government') addStanding(f.id, R.raiderWin, 'drove off raiders'); else if (f.power === 'pirates' || f.type === 'cartel') addStanding(f.id, -R.raiderWin, 'drove off raiders'); } }
+  else { for (const f of fs) if (f.power === res.faction) addStanding(f.id, -R.battleWin, 'fought their ships'); }
+  addRenown(sid, 2);
+}
 /* ---------- v0.105 (G2): villages, outposts and trading posts. Worked out from the galaxy's id for each system, so every captain finds
    the same places. You find them by being in the system for a few days (sensors help), by scanning a planet, or when our craft pass
    through; finds are shared with the fleet at check-in. Villagers come up to visit a ship in orbit, and colonies on the same world
@@ -5446,7 +5560,7 @@ function villageById(vid) { for (const sy of S.map.systems) { if (!sy.planets ||
 function knownVillages(sysId) { if (!VLG()) return []; const Q = vstate(); if (sysId) return villagesIn(sysId).filter(v => Q.known[v.id]); const out = []; for (const sy of S.map.systems) if (Object.keys(Q.known).length) for (const v of villagesIn(sy.id)) if (Q.known[v.id]) out.push(v); return out; }
 function villageCount(sysId) { return VLG() ? villagesIn(sysId).length : 0; }
 function discoverVillage(v, how, quiet) {
-  const Q = vstate(); if (Q.known[v.id]) return false; Q.known[v.id] = { d: Math.floor(S.t / DAY), by: how }; const K = D.vlg.kinds[v.kind], pl = planetById(v.planet);
+  const Q = vstate(); if (Q.known[v.id]) return false; Q.known[v.id] = { d: Math.floor(S.t / DAY), by: how }; if (FAC()) addRenown(v.sys, D.fac.rules.renownPerFind); const K = D.vlg.kinds[v.kind], pl = planetById(v.planet);
   if (!quiet) log(K.icon + ' Found ' + K.label.toLowerCase() + ' ' + v.name + ' (' + peopleName(v.pid) + ') on ' + (pl ? pl.name : 'a world') + ({ near: ': the sensors picked it out.', scan: ': the scan turned it up.', craft: ': our craft spotted it passing through.', fleet: ': charted by a fleet ship.' }[how] || '.'), 'good');
   return true;
 }
@@ -5475,7 +5589,7 @@ function villageTrade(vid, side, res) {
   if (side === 'buy') { if (G.treasury < x.cost) return 'That costs ' + x.cost + ' credits; the treasury has ' + Math.floor(G.treasury) + '.'; G.treasury -= x.cost; S.res[res] = (S.res[res] || 0) + x.n; }
   else { if ((S.res[res] || 0) < x.n) return 'You need ' + x.n + ' ' + res + ' to sell.'; S.res[res] -= x.n; G.treasury += x.pay; }
   Q.stock[vid].n[res] = (Q.stock[vid].n[res] || 0) + x.n; const day = Math.floor(S.t / DAY);
-  if (Q.tday[vid] !== day && S.peoples[v.pid]) { Q.tday[vid] = day; S.peoples[v.pid].attitude = Math.min(100, (S.peoples[v.pid].attitude || 0) + R.standingPerTrade); }
+  if (Q.tday[vid] !== day) { if (S.peoples[v.pid]) S.peoples[v.pid].attitude = Math.min(100, (S.peoples[v.pid].attitude || 0) + R.standingPerTrade); factionsOnTrade(vid); Q.tday[vid] = day; }
   log((side === 'buy' ? 'Bought ' + x.n + ' ' + res + ' from ' : 'Sold ' + x.n + ' ' + res + ' to ') + v.name + ' for ' + (side === 'buy' ? x.cost : x.pay) + ' credits.', 'info'); return '';
 }
 function villageFolk(v) {   // the same few villagers come up each time, the same people in every game (v0.107)
@@ -6274,6 +6388,7 @@ function battleSetup(o) {
 function battleFinish(res) {   // the fight is over: what we got, what it cost
   const BR = D.battle.rules, out = { got: {}, xp: [], wear: 0, craft: [] }; if (!res) return out; S.battles = S.battles || { n: 0, won: 0, lost: 0 }; S.battles.n++;
   const won = res.result === 'won', n = (res.disabled || []).length, MI = (D.battle.missions || []).find(m => m.id === res.mission) || {};
+  try { factionsOnBattle(res); } catch (e) {}
   let share = won ? 1 : res.result === 'held' ? BR.rewards.partialOnRetreat : 0;   // v0.128: mission bonuses on top
   if (share && MI.salvageMul) share *= MI.salvageMul; if (MI.bonusPerSaved && res.saved) share += MI.bonusPerSaved * res.saved; if (MI.bonus && res.flagDown) share += MI.bonus;
   if (won && n && !res.noPrize && res.home && D.battle.rules.prizeOnWin !== false) { const f = (D.battle.factions || []).find(x => x.id === res.faction), z = makePrize((f && f.people) || 'poignant', true); if (z) { z.name = String(res.disabled[0].name || z.name).replace(/^the /i, ''); z.fromBattle = true; S.stationMailQ = (S.stationMailQ || []).concat({ station: res.home, note: 'a prize ship from a fleet battle', payload: { v: 1, prize: z } }); out.prize = z.name; out.prizeAt = res.homeName || 'the station'; } }   // v0.136: a fleet battle's prize waits at the home station
@@ -6496,6 +6611,7 @@ function fingerprint() {
 }
 
 const api = {
+  setClock, facWorld, galaxyOf, factionById, powerOf, factionsIn, factionsAt, factionRank, powersIn, factionKnown, standingOf, standingWord, powerStanding, renownOf, renownWord, addRenown, addStanding, factionsDay, galaxySeedOf, politicsTick,
   VERSION, DAY, DECKS, setData, jobsOf, jobAllowLeft, jobText, jobPost, jobCancel, jobsInfo, jobTakeIn, jobDoneIn, jobCanHandIn, jobHandOut, jobTakenMark, jobNote, putGift, peopleSystems, animalRoom, shipCondition, careInfo, addStationPrize, addRescued, battleStations, battleOn, battlesLeft, battleRank, okRooms, magCap, mag, fabricateWhy, fabricate, battleCrew, battleWhy, battleSetup, battleFinish, bookingDone, flightObj, flightPath, interceptPlan, flightsOut, meetCraft, catchUpWhy, sendEscort, meetWhy, planMeet, meetsStep, meetPack, meetDone, seedTakeAboard, seedHandBack, divertWhy, divertRun, runPath, pathAt, lineStops, lineRun, bookLine, bookingsStep, tenantRaidsDay, leaveDay, leaveText, answerLeave, findRoll, findOptions, workFind, findKind, findsDay, seedColoniesDay, seedBuildWhy, startSeedBuild, seedLaunchWhy, launchSeed, makeSeedShip, seedHandover, seedBreakUp, adoptSeedColony, adoptSeedBreakUp, seedLost, seedGrowWhy, colonyRelayWhy, buildColonyRelay, podFor, canLaunchPod, launchPod, podPoint, podCost, watchAlerts, answerAlert, watchWaits, locSys, hopToStation, stationMove, anchorSys, canHullCell, setHullCell, stationPullNote, pullShare, stationPullNow, sortiePlan, canSortie, launchSortie, autoSortie, sortieOut, bedsAll, bunkFor, npcDockNow, refreshDock, tripPoint, canStop, stopTravel, resumeTravel, retargetHop, crewNames, crewOf, rosterOf, slotAt, slotHist, whyLeft, settlersOf, npcTaken, raidOutcome, shipFates, fateOf, forcedEnds, npcLifeInfo, knownAboard, dismissFriends, shipById, pullMap, myPull, SWITCH_DEFAULTS, canInvite, inviteAboard, distressOdds, answerDistress, letDistressGo, rescueWreck, decideRescued, villagesIn, knownVillages, villageCount, villageById, discoverVillage, revealOnPlanet, villageOffer, villageTrade, villageFolk, neighboursOf, vstate, trafficNow, trafficHere, trafficMet, peopleName, hailShip, tradeOffer, tradeWith, swapNews, farFamilyDay, cultureDay, incidentMaybe, incidentsOpen, answerIncident, banned, unban, crewRel, tenantFamilies, barNightCfg, setBarNight, barNightNow, nextBarNight, partyNow, throwStationParty, lifeEvent, lifeEvInfo, eventIdsToday, sharedLifeEvents, openAt, hoursText, roomHours, roomOpen, bizHours, bizOpenNow, dayOff, leaseAtRoom, bizTakeMul, balProd, balUse, setBalance, resetBalance, visitorLoad, adminRestoreStation, adminStationSupplies, coRel, coRelAdd, coRelWord, renegOdds, renegotiate, swapLease, leaseReqs, answerReq, setTeamBase, teamGuardPower, teamBusy, answerRoute, routeMissing, news, lease, leaseCo, leaseActive, leaseById, leaseBoard, leaseDeals, leaseTerms, leaseSpots, canLease, signLease, endLease, leaseTraffic, leaseTierCap, leasePerk, hireTeams, teamOdds, teamReady, visitorsOnBoard, clearGuests, setGuests, guestsHere, guestLeaves, colonyVisitors, metInfo, sharedMet, flightsOnMap, myGuns, groupDefense, sharedTrails, taxRate, colTax, colRemit, setColonyTax, canColBiz, openColBiz, closeColBiz, bizFair, canDealBiz, dealBiz, colonyForMail, friendColonies, flightAttackForTest: o => flightAttack(o), craftOut, craftWhere, threatInfo, lureOf, colSpare, colKeep, basedAt, canBaseCraft, baseCraft, recallCraft, canColonyCraft, colonyCraft, freightPlan, canFreight, sendFreight, addFreightRoute, dropFreightRoute, destName, attackTrail, addContract, raidTrail, relayPoints, relayHop, canBuildRelay, buildRelay, newsMood, evRegion, pickKindForTest: () => pickKind(), gunneryInfo: () => gunnery(), adminFinishAll, adminEvent, chartedBy, lostTo, bringBack, rollCrew, lookFill, lookText, nameSwapOnce, knownNames, rollable, fleetOn, fleetState, fleetGroup, fleetCanSend, sendMax, sendAwake, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, shipSnapshot, snapKey, fleetEvFollow, fleetEventIn, fleetEvOut, fleetHzLog, fleetDockInfo, fleetCanDock, fleetDock, dockShared, dockMood, fleetShoreLeave, canDockHere, fleetTradeCheck, fleetTradePaid, giftStore, makeStation, stationNote, stationDonate, stationInfo, stationTake, stationGiveBack, fleetHoldStation, bankOf, bankDeposit, bankWithdraw, scheduleDrop, sysOf, stationSysGid, hallList, hallPost, hallBuy, hallCancel, stc, stcText, stcPropose, stcVote, stcTally, stcCount, stcCarry, stcBanned, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
   effSkill, isOffRole, dutyOptions, flows, slots, okCount, shiftOutput, powerStep, awake, working, sleepers, fullName, beds, hasRoom, roomOk, computeSuggestion,

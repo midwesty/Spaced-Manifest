@@ -1042,6 +1042,31 @@
    "title": "Tap a name",
    "text": "Names of people, star systems, colonies, stations and fleet ships in the log and elsewhere are links: tap one to open their card or see where it is on the map.",
    "_placeholder": true
+  },
+  {
+   "id": "space:factions",
+   "cat": "space",
+   "title": "Factions",
+   "text": "Who runs the places you've found, and what they think of you. Each galaxy has its own Powers and local groups. Trade, gifts and driving off raiders raise your standing; their friends in the same system warm to you too, and their rivals cool.",
+   "go": {
+    "tab": "missions",
+    "sub": "factions"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:faction",
+   "cat": "space",
+   "title": "A faction",
+   "text": "What kind of group this is, what it tends to do, which Power it answers to (if any), and that Power's friends and rivals. Your standing is personal and stays in this galaxy.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:sysfactions",
+   "cat": "space",
+   "title": "Who runs a system",
+   "text": "Each place's factions split it between them; a system's share weighs places by how many people live there. Shares drift every few hours on the real calendar, the same for everyone who looks. Renown grows the more you visit, trade and fight here.",
+   "_placeholder": true
   }
  ],
  "fixes": {

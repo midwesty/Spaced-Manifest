@@ -1,0 +1,82 @@
+{
+  "_about": "Factions (phase A, v0.138). Powers are fixed archetypes; each galaxy names its own branch from the name pieces, so the same kind of group exists everywhere but never the same organisation. Local factions are made from the galaxy for every village, outpost and trading post. Landfall's three factions are hand-written and the same in every game. All names are placeholders for the Builder. IDs never change.",
+  "_placeholder": true,
+  "rules": {
+    "politicsHours": 4,
+    "marketHours": 1,
+    "powersMin": 5,
+    "powersMax": 7,
+    "alwaysPowers": ["poignant"],
+    "perPlace": [1, 3],
+    "drift": 0.3,
+    "driftTicks": 6,
+    "standingMin": -100,
+    "standingMax": 100,
+    "powerShare": 0.25,
+    "rippleAlly": 0.4,
+    "rippleRival": -0.3,
+    "trade": 1,
+    "gift": 2,
+    "raiderWin": 3,
+    "battleWin": 3,
+    "renownPerDay": 1,
+    "renownPerFind": 2,
+    "renownPerTrade": 1,
+    "renownMax": 100,
+    "standingRanks": [
+      { "min": -100, "label": "Hostile", "shape": "✖" },
+      { "min": -59, "label": "Unfriendly", "shape": "▼" },
+      { "min": -19, "label": "Neutral", "shape": "●" },
+      { "min": 20, "label": "Cordial", "shape": "▲" },
+      { "min": 50, "label": "Friendly", "shape": "★" },
+      { "min": 80, "label": "Allied", "shape": "✪" }
+    ],
+    "renownRanks": [
+      { "min": 0, "label": "Unknown here" },
+      { "min": 5, "label": "Heard of" },
+      { "min": 20, "label": "Known" },
+      { "min": 50, "label": "Well known" },
+      { "min": 85, "label": "Famous" }
+    ]
+  },
+  "powers": {
+    "thallin": { "label": "Thallin", "kind": "species", "people": "thallin", "shape": "diamond", "glyph": "❦", "symbol": "a leaf in a diamond", "color": "#7fbf6a", "identity": "The Thallin people's government in this galaxy.", "values": "roots, patience, the long view", "hates": "the Cindrak", "allies": ["militia", "traders"], "rivals": ["cindrak"], "body": ["Root-Synod", "Throne", "Veil", "Remnant", "Concord", "Hearth"], "_mayRename": true },
+    "cindrak": { "label": "Cindrak", "kind": "species", "people": "cindrak", "shape": "triangle-down", "glyph": "♨", "symbol": "a flame in a down triangle", "color": "#e0703a", "identity": "The Cindrak people's government in this galaxy.", "values": "strength, forges, hard bargains", "hates": "the Thallin, militias, the Poignant", "allies": ["corporate"], "rivals": ["thallin", "militia", "poignant"], "body": ["Synod", "Throne", "Veil", "Remnant", "Concord", "Hearth"], "_mayRename": true },
+    "lumari": { "label": "Lumari", "kind": "species", "people": "lumari", "shape": "star", "glyph": "✧", "symbol": "a spark in a star", "color": "#b58cff", "identity": "The Lumari people's government in this galaxy.", "values": "light, secrets, old songs", "hates": "corporate ownership", "allies": ["pirates"], "secretAllies": ["pirates"], "rivals": ["corporate"], "body": ["Synod", "Throne", "Veil", "Remnant", "Concord", "Hearth"], "_mayRename": true },
+    "poignant": { "label": "Poignant", "kind": "species", "people": "poignant", "shape": "octagon", "glyph": "⚓", "symbol": "an anchor in an octagon", "color": "#6ab0e0", "identity": "Descendants of the First Ark. Every galaxy has them; where they live and who they side with differs.", "values": "kinship, memory, the Ark", "hates": "the Cindrak", "allies": ["pirates"], "rivals": ["cindrak"], "body": ["Remnant", "Concord", "Hearth", "Kin", "Synod", "Ark-Council"] },
+    "traders": { "label": "Traders' Guild", "kind": "guild", "shape": "circle", "glyph": "⚖", "symbol": "scales in a circle", "color": "#e0b040", "identity": "Keeps the lanes open and the ledgers honest.", "values": "contracts, open routes, stable prices", "hates": "blockades, piracy, people who skip on debts", "allies": ["thallin", "corporate"], "uneasy": ["corporate"], "rivals": ["pirates"], "name": [["Brass", "Open", "Silver", "Long", "Fair"], ["Ledger", "Lanes", "Tally", "Exchange", "Scale"], ["Compact", "Guild", "Concord", "House"]] },
+    "pirates": { "label": "Pirate Brotherhood", "kind": "brotherhood", "shape": "triangle", "glyph": "⛓", "symbol": "a broken chain in a triangle", "color": "#e05050", "identity": "Free crews answering to no flag.", "values": "freedom, plunder, loyalty to your crew", "hates": "tribute-takers, corporate ownership, militias", "allies": ["poignant", "lumari"], "secretAllies": ["lumari"], "rivals": ["militia", "traders"], "name": [["Unchained", "Red", "Black", "Free", "Drift"], ["Wake", "Banner", "Tide", "Knot", "Jaw"], ["Brotherhood", "Crews", "Fleet", "Company"]] },
+    "corporate": { "label": "Corporate Bloc", "kind": "bloc", "shape": "hexagon", "glyph": "⬢", "symbol": "a hexagon", "color": "#40c0b0", "identity": "Everything has a price and a shareholder.", "values": "profit, expansion, exclusive contracts", "hates": "cooperatives, unpredictability, pirates", "allies": ["cindrak", "traders"], "rivals": ["militia", "lumari"], "name": [["Meridian", "Apex", "Union", "Prime", "Vantage"], ["Holdings", "Consolidated", "Interstellar", "Group"], ["Consortium", "Bloc", "Combine", "Trust"]] },
+    "militia": { "label": "Militia League", "kind": "league", "shape": "square", "glyph": "⛨", "symbol": "a shield in a square", "color": "#8fae5a", "identity": "Locals defending their own.", "values": "self-rule, safe villages, mutual defence", "hates": "raiders, corporate land grabs, occupiers", "allies": ["thallin"], "rivals": ["cindrak", "pirates", "corporate"], "name": [["Free", "Home", "Iron", "Hill", "Lantern"], ["Wardens", "Watch", "Pickets", "Shields"], ["League", "Pact", "Brotherhood", "Covenant"]] }
+  },
+  "types": {
+    "government": { "label": "Government", "icon": "🏛", "tends": "taxes, laws, contraband bans, elections, posting bounties, asking for protection", "w": { "village": 3, "outpost": 0.5, "trading_post": 1 }, "power": { "species": 6, "militia": 1, "traders": 0.5, "none": 1.5 },
+      "templates": ["{Place} Assembly", "Council of {Place}", "{Place} Free Republic", "The {Adj} Moot", "{Place} Directorate", "Synod of {Place}", "{Place} Commonwealth", "The {Number} Seats", "{Place} Regency", "{Place} Accord"] },
+    "cooperative": { "label": "Cooperative", "icon": "🌾", "tends": "food and raw goods at fair prices, escort requests, resisting buyouts", "w": { "village": 3, "outpost": 1, "trading_post": 2 }, "power": { "species": 2, "traders": 3, "militia": 1, "none": 3 },
+      "templates": ["{Place} Growers' Co-op", "{Crop} Collective", "Mutual of {Place}", "{Place} Hands", "Common Store of {Place}", "{Adj} Harvest Union", "The Shared Yield", "{Place} Miners' Mutual", "Well-and-Furrow", "{Place} Commons"] },
+    "cartel": { "label": "Cartel", "icon": "🃏", "tends": "smuggling, rackets, fences, bribes, raider havens", "w": { "village": 1, "outpost": 1.5, "trading_post": 2 }, "power": { "pirates": 4, "species": 0.5, "none": 3 },
+      "templates": ["{Surname} Family", "The {Colour} Hand", "{Place} Syndicate", "The Quiet {Noun}", "{Number} Knives", "Velvet {Noun}", "The {Animal} Ring", "{Surname} & Sons", "The Undercount", "Night Market of {Place}"] },
+    "cult": { "label": "Cult", "icon": "🕯", "tends": "pilgrims, strange requests, relics and rare goods, recruiting crew, sparking unrest", "w": { "village": 1, "outpost": 0.5, "trading_post": 0.3 }, "power": { "species": 1, "none": 6 },
+      "templates": ["Children of {Concept}", "The {Adj} Vigil", "Choir of {Star}", "Order of the {Noun}", "Keepers of {Concept}", "The Unwaking", "Church of the Long Drift", "The {Number}th Orbit", "Seekers of {Place}", "The Hollow Lamp"] },
+    "company": { "label": "Company", "icon": "🏭", "tends": "contracts, cargo runs, leasing space", "w": { "village": 0.5, "outpost": 3, "trading_post": 2 }, "power": { "corporate": 5, "traders": 2, "none": 2 },
+      "templates": ["{Surname} Extraction", "{Place} Freight & Haulage", "{Noun}works", "{Adj} Dynamics", "{Surname}-{Surname} Holdings", "{Place} Biolabs", "Deepline {Noun}", "{Noun} Logistics", "{Adj} Star Mining", "{Place} Shipyards"] },
+    "militia": { "label": "Militia", "icon": "🛡", "tends": "patrols, raider bounties, escort jobs, lockdowns", "w": { "village": 1, "outpost": 2, "trading_post": 0.5 }, "power": { "militia": 5, "species": 2, "none": 2 },
+      "templates": ["{Place} Watch", "{Place} Rangers", "The {Adj} Guard", "Wardens of {Place}", "{Place} Defence Volunteers", "{Number}th Picket", "The {Animal} Company", "Home Guard of {Place}", "{Place} Pike", "Shield of {Place}"] }
+  },
+  "fill": {
+    "Adj": ["Quiet", "Amber", "Lantern", "Iron", "Long", "Silent", "Bright", "Deep", "Hollow", "Patient", "Open", "Steady"],
+    "Noun": ["Lamp", "Anvil", "Ledger", "Hook", "Gate", "Thread", "Ember", "Compass", "Bell", "Lattice", "Spindle", "Keel"],
+    "Colour": ["Red", "Grey", "Green", "Black", "White", "Copper", "Blue", "Violet"],
+    "Animal": ["Heron", "Jackal", "Moth", "Otter", "Crow", "Viper", "Hound", "Gull"],
+    "Concept": ["the Drift", "the Long Night", "First Light", "the Quiet", "the Return", "the Seed", "the Tide", "the Last Star"],
+    "Star": ["the Pale Star", "the Twin Suns", "the Red Eye", "the Far Lamp", "the Low Sun"],
+    "Number": ["Seven", "Nine", "Twelve", "Three", "Forty", "Five"],
+    "Crop": ["Barley", "Millet", "Kelp", "Root", "Bean", "Mushroom", "Reed"],
+    "Surname": ["Okafor", "Varga", "Lind", "Moreau", "Castillo", "Haddad", "Ivers", "Tanaka", "Mbeki", "Rourke", "Solberg", "Petrakis"]
+  },
+  "landfall": [
+    { "id": "lf_council", "name": "Landfall Arrivals Council", "type": "government", "share": 45, "about": "The arks' joint council. It keeps Landfall a safe harbour for every ship that comes through." },
+    { "id": "lf_exchange", "name": "Landfall Exchange", "type": "cooperative", "share": 35, "about": "A traders' cooperative that runs the docks and the market." },
+    { "id": "lf_camp", "name": "First Landing Camp", "type": "cooperative", "share": 20, "about": "Descendants of the Poignance who settled where the First Ark first came down." }
+  ]
+}
