@@ -581,7 +581,7 @@ def steps(pg, name):
         pg.evaluate("(() => { const cv = document.querySelector('#sysview canvas'); const gl = cv.getContext('webgl2') || cv.getContext('webgl'); gl.getExtension('WEBGL_lose_context').loseContext(); })()")
         pg.wait_for_timeout(1200)
         if pg.evaluate("!!UI_DEBUG.sysv && !UI_DEBUG.sysv.lost && document.querySelectorAll('#sysview canvas').length === 1") is not True: errors.append(f'{name}: star map did not recover after losing its graphics')
-        pg.locator('#sysview').screenshot(path=f'{SHOTS}/{name}_5p_recovered.png')
+        shot_el(pg, '#sysview', f'{SHOTS}/{name}_5p_recovered.png')
     if pg.locator('[data-fly]').count() < 1: errors.append(f'{name}: no Fly here buttons')
     else:
         pg.locator('[data-fly]').first.click(); pg.wait_for_timeout(100)
