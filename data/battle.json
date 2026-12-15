@@ -844,6 +844,29 @@
     "Picket Nine"
    ],
    "_placeholder": true
+  },
+  {
+   "id": "merchants",
+   "special": true,
+   "label": "Merchant convoy",
+   "colors": [
+    "#3a3a46",
+    "#9ab0e0"
+   ],
+   "personality": "cautious",
+   "classes": [
+    "skiff",
+    "mender",
+    "gunship"
+   ],
+   "names": [
+    "Fair Wind",
+    "Ledger Lass",
+    "Steady Margin",
+    "Good Faith",
+    "Tally Ho"
+   ],
+   "_placeholder": true
   }
  ],
  "personalities": {

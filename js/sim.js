@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.144.0';
+const VERSION = '0.145.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -3320,7 +3320,7 @@ function flows() {
 }
 function day() {
   { const dn = Math.floor(S.t / DAY); if (dn > 0 && dn % 100 === 0 && S.lastHundred !== dn) { S.lastHundred = dn; newsMood('dayHundred'); } }
-  SSC = null; printPaper(); relaysDay(); contractsDay(); colonyCraftDay(); freightDay(); minglingDay(); barNightDay(); trafficDay(); villagesDay(); factionsDay(); try { gatherDay(); } catch (e) {} try { jobsDay(); } catch (e) {} try { heatDay(); } catch (e) {} try { ransomDay(); } catch (e) {} npcVisitsDay(); raidsDay(); try { crewChangesDay(); } catch (e) {} farFamilyDay(); cultureDay(); colonyVisitors(Math.min(20, S.visitCap != null ? S.visitCap : 8)); leaseDay(); dnaDay(); mishapDay(); planDay(); econDay(); runsDay(); captiveDay(); ordersDay(); hiresDay(); dropsDay(); if (STX() && sp('gym_staff') > 0) { const hh = effAmt('gym_staff', 'healthAll') * 4; for (const p of working()) if (p.health < 100) p.health = Math.min(100, p.health + hh); }
+  SSC = null; printPaper(); relaysDay(); contractsDay(); colonyCraftDay(); freightDay(); minglingDay(); barNightDay(); trafficDay(); villagesDay(); factionsDay(); try { gatherDay(); } catch (e) {} try { jobsDay(); } catch (e) {} try { heatDay(); } catch (e) {} try { ransomDay(); } catch (e) {} try { shadyDay(); } catch (e) {} npcVisitsDay(); raidsDay(); try { crewChangesDay(); } catch (e) {} farFamilyDay(); cultureDay(); colonyVisitors(Math.min(20, S.visitCap != null ? S.visitCap : 8)); leaseDay(); dnaDay(); mishapDay(); planDay(); econDay(); runsDay(); captiveDay(); ordersDay(); hiresDay(); dropsDay(); if (STX() && sp('gym_staff') > 0) { const hh = effAmt('gym_staff', 'healthAll') * 4; for (const p of working()) if (p.health < 100) p.health = Math.min(100, p.health + hh); }
   const sw = S.cfg.switches, aw = awake(), work = working(), n = aw.length;
   const offline = !!S.offlineRun;
   const out = id => shiftOutput(id);
@@ -3772,7 +3772,7 @@ function workMul() { const C = CO(); return C ? cMul('workMul') * (council().slo
 function stewardSentence(dflt) { const f = councilFx().find(x => x.steward); return f ? f.steward : dflt; }
 function gainInfluence(v) { const C = CO(); if (!C || !v) return; const K = council(); K.influence = clamp(K.influence + v, -50, C.influence.max); }
 function councilSeatOf(pid) { if (!S.council) return null; for (const k in S.council.seats) if (S.council.seats[k] === pid) return k; return null; }
-const SEAT_KEEP = ['active', 'reviving', 'mission', 'leave', 'ambassador'];   // away on a mission, shore leave or as an envoy: they keep their seat (but can't vote while away)
+const SEAT_KEEP = ['active', 'reviving', 'mission', 'leave', 'ambassador', 'garrison'];   // away on a mission, shore leave or as an envoy: they keep their seat (but can't vote while away)
 function councillors() { const K = council(); return Object.entries(K.seats).filter(([seat, pid]) => pid && P(pid) && (P(pid).state === 'active' || (seat.startsWith('col:') && P(pid).state === 'colony'))).map(([seat, pid]) => ({ seat, p: P(pid) })); }
 function leanScore(p, lean, seat, depts) { let s = 0; for (const t in (lean || {})) s += lean[t] * ((p.traits[t] == null ? 50 : p.traits[t]) - 50) / 10; if (depts && depts[seat]) s += depts[seat] * 3; return s; }
 function optScore(p, seat, lawId, optId) { const o = lawOpt(lawId, optId); return leanScore(p, o.lean, seat, o.depts); }
@@ -5393,7 +5393,7 @@ function trafficNow(t) {   // flights in the air (or just leaving / arriving) ri
 }
 function trafficHere() {   // ships we can hail: leaving or arriving in our system right now
   const h = locSys(); if (!TRF() || !S.map || !h) return []; const R = D.trf.rules;
-  return trafficNow().filter(f => (f.from === h && f.k < R.inSystem) || (f.to === h && f.k > 1 - R.inSystem)).map(f => Object.assign(f, { arriving: f.to === h && !f.docked }));
+  return trafficNow().filter(f => !(S.gone && S.gone[f.id]) && ((f.from === h && f.k < R.inSystem) || (f.to === h && f.k > 1 - R.inSystem))).map(f => Object.assign(f, { arriving: f.to === h && !f.docked }));
 }
 function trafficMet(pid) { if (pid === 'poignant') return true; const st = S.peoples && S.peoples[pid]; return !!(st && st.contact >= 1); }
 function peopleName(pid) { if (pid === 'poignant') return 'Poignance descendants'; const P0 = D.ppl[pid]; return P0 ? P0.name.replace(/^the /, '') : pid; }
@@ -5496,7 +5496,7 @@ function factionsIn(sysId) {   // who runs this system: each faction's share of 
   if (sysId === D.cluster.home.id) return (D.fac.landfall || []).map(L => ({ f: W.all[L.id], share: L.share, places: [] }));
   const g = galaxyOf(sysId); if (!g || !g.bySys[sysId]) return [];
   const tot = {}, sizeSum = {}; let all = 0;
-  for (const pid in g.byPlace) { const ids = g.byPlace[pid]; if (!ids.length || g.facs[ids[0]].sys !== sysId) continue; const sz = g.facs[ids[0]].size || 1; all += sz;
+  for (const pid in g.byPlace) { const ids = g.byPlace[pid]; if (!ids.length || g.facs[ids[0]].sys !== sysId || (D.fac.shady && isRuined(pid))) continue; const sz = g.facs[ids[0]].size || 1; all += sz;
     const w = ids.map(id => facWeight(g.facs[id])), ws = w.reduce((a, b) => a + b, 0); ids.forEach((id, i) => { tot[id] = (tot[id] || 0) + sz * w[i] / ws; (sizeSum[id] = sizeSum[id] || []).push({ place: pid, share: Math.round(100 * w[i] / ws) }); }); }
   return Object.keys(tot).map(id => ({ f: g.facs[id], share: Math.round(100 * tot[id] / all), places: sizeSum[id] })).sort((a, b) => b.share - a.share);
 }
@@ -5557,7 +5557,7 @@ function factionState(f) {   // a faction's mood this stretch of the calendar: w
   if (!f || f.fixed || !D.cmd) return null; const SR = D.cmd.stateRules, k = politicsTick(), off = hstr(f.id + ':off') % 7, L = SR.minTicks + (hstr(f.id + ':len') % (SR.maxTicks - SR.minTicks + 1)), e = Math.floor((k + off) / L), r = trfRand(f.id + ':state:' + e);
   if (r() >= SR.chance) return null; const ks = Object.keys(SR.weights); let x = r() * ks.reduce((a, s) => a + SR.weights[s], 0); for (const s of ks) { x -= SR.weights[s]; if (x <= 0) return s; } return ks[0];
 }
-function placeState(v) { if (!FAC()) return null; const top = factionsAt(v.id)[0]; return top ? factionState(top.f) : null; }
+function placeState(v) { if (!FAC()) return null; if (S.blockade && S.blockade.vid === v.id && D.cmd && D.cmd.states.blockaded) return 'blockaded'; const top = factionsAt(v.id)[0]; return top ? factionState(top.f) : null; }
 function placeBans(v) {   // governments and militias ban some goods; cartels ban nothing
   const out = new Set(); if (!FAC()) { for (const g in D.cmd.goods) if (D.cmd.goods[g].banned === 'all' || D.cmd.goods[g].banned === 'most') out.add(g); return out; }
   const BC = D.cmd.rules.banChance;
@@ -5592,7 +5592,7 @@ function marketOf(vid) {
 function tradeWhy(vid) {
   const v = mkPlace(vid); if (!v) return vid && vid.indexOf('ship:') === 0 ? 'They’ve moved on.' : 'Not available.'; if (!CMD()) return 'Trade is switched off.'; const Q = vstate();
   if (v.ship) return v.pid && v.pid !== 'poignant' && !trafficMet(v.pid) ? 'You haven’t made contact with the ' + peopleName(v.pid) + ' yet.' : '';
-  if (!Q.known[vid]) return 'You haven’t found them yet.'; if (S.map.trip || S.map.here !== v.sys) return 'You need to be in their system to trade.'; if (!trafficMet(v.pid)) return 'You haven’t made contact with the ' + peopleName(v.pid) + ' yet.';
+  if (!Q.known[vid]) return 'You haven’t found them yet.'; if (SHD() && isRuined(vid)) return 'Only ruins are left.'; if (S.map.trip || S.map.here !== v.sys) return 'You need to be in their system to trade.'; if (!trafficMet(v.pid)) return 'You haven’t made contact with the ' + peopleName(v.pid) + ' yet.';
   const top = FAC() ? factionsAt(vid)[0] : null; if (top && facStanding(top.f.id) <= -60) return top.f.name + ' won’t trade with us.';
   return '';
 }
@@ -5654,11 +5654,12 @@ function dumpGood(g, n) { n = Math.max(1, Math.floor(n || 1)); if ((cargo()[g] |
    who things belong to, job boards, standing effects and selling charts. ---------- */
 function ledgerOwn() { if (!S.gl) S.gl = []; return S.gl; }
 function ledgerAll() {   // ours plus every fleet mate's, newest first; entries older than keepDays drop off (ruins never do)
-  const L = D.fac.ledger, now = facNow(), out = [];
+  const L = D.fac.ledger, now = facNow(), F0 = S.fh, key = (FCACHE.lv || 0) + '|' + ledgerOwn().length + '|' + Math.floor(now / 3600e3) + '|' + (F0 && F0.members ? F0.members.map(m => m.id + ':' + (m.info && m.info.gl ? m.info.gl.length + ':' + (m.info.gl[0] || {}).t : 0)).join(',') : '');
+  if (FCACHE.la && FCACHE.la.key === key) return FCACHE.la.out; const out = [];
   const ok = e => e && (e.k === 'ruin' || e.k === 'own' || now - e.t < L.keepDays * 86400e3);
   for (const e of ledgerOwn()) if (ok(e)) out.push(e);
   const F = S.fh; if (F && F.joined) for (const m of F.members || []) if (m.id !== F.id && m.status === 'active' && m.info && Array.isArray(m.info.gl)) for (const e of m.info.gl.slice(0, 80)) if (ok(e)) out.push(e);
-  return out;
+  FCACHE.la = { key, out }; return out;
 }
 function ledgerAdd(e) { if (!FAC()) return; const L = ledgerOwn(); L.unshift(Object.assign({ t: facNow() }, e)); const keep = D.fac.ledger.keepDays * 86400e3, now = facNow(); S.gl = L.filter((x, i) => i < 200 && (x.k === 'ruin' || x.k === 'own' || now - x.t < keep)); FCACHE.lv = (FCACHE.lv || 0) + 1; }
 function ledgerInfo() { if (!FAC()) return undefined; const n = D.fac.ledger.share; return ledgerOwn().slice(0, n).map(e => Object.assign({}, e, { t: Math.round(e.t) })); }
@@ -5689,7 +5690,7 @@ function landfallPlace(v) { return v && v.sys === D.cluster.home.id; }
 function posterOf(v, r) { if (landfallPlace(v)) { const L = D.fac.landfall; return factionById(L[Math.floor(r() * L.length)].id); } const fs = factionsAt(v.id); if (!fs.length) return null; let x = r() * fs.reduce((a, q) => a + q.share, 0); for (const q of fs) { x -= q.share; if (x <= 0) return q.f; } return fs[0].f; }
 function standingTier(n) { const T = D.fac.jobs.tierAt; return n >= T[2] ? 2 : n >= T[1] ? 1 : n >= T[0] ? 0 : -1; }
 function boardOf(vid) {   // what's on offer here this stretch of the calendar
-  if (!FAC() || !D.fac.jobs) return []; const v = villageById(vid); if (!v) return []; const J = D.fac.jobs, tick = politicsTick(), r = trfRand('board:' + vid + ':' + tick), out = [];
+  if (!FAC() || !D.fac.jobs) return []; const v = villageById(vid); if (!v || (SHD() && isRuined(vid))) return []; const J = D.fac.jobs, tick = politicsTick(), r = trfRand('board:' + vid + ':' + tick), out = [];
   const n = J.perBoard[0] + Math.floor(r() * (J.perBoard[1] - J.perBoard[0] + 1)), places = galaxyPlaces(sysOf(v.sys) && sysOf(v.sys).br || '').filter(p => p.sys !== v.sys), sy = sysOf(v.sys), st = placeState(v), m = marketOf(vid);
   for (let i = 0; i < n; i++) {
     const f = posterOf(v, r); if (!f) break; const by = J.byType[f.type] || { courier: 1 }; let ks = Object.keys(by), type;
@@ -5697,7 +5698,10 @@ function boardOf(vid) {   // what's on offer here this stretch of the calendar
     if (!type) { let x = r() * ks.reduce((a, k) => a + by[k], 0); type = ks[0]; for (const k of ks) { x -= by[k]; if (x <= 0) { type = k; break; } } }
     const T = J.types[type], tier = Math.min(2, Math.floor(r() * r() * 3)), id = 'j' + hstr(vid + ':' + tick + ':' + i).toString(36), j = { id, type, tier, poster: f.id, posterName: f.name, at: vid, atName: v.name, sys: v.sys };
     if (['courier', 'cargo', 'escort'].includes(type)) { if (!places.length) continue; const ds = places.map(p => [p, lyBetween(sysOf(p.sys), sy)]).sort((a, b) => a[1] - b[1]).slice(0, 8), d = ds[Math.floor(r() * ds.length)]; j.dest = d[0].id; j.destName = d[0].name; j.destSys = d[0].sys; j.ly = d[1]; }
-    if (type === 'bounty' && landfallPlace(v)) continue;
+    if ((type === 'bounty' || type === 'hit') && landfallPlace(v)) continue;
+    if (type === 'hit') { const allP = galaxyPlaces(sy.br || ''), tp = hitTarget(f, allP, r); if (!tp) continue; const HK = J.hitKinds, ks2 = Object.keys(HK).filter(k => !HK[k].tier || tier >= HK[k].tier); let x2 = r() * ks2.reduce((a, k) => a + HK[k].w, 0), sk = ks2[0]; for (const k of ks2) { x2 -= HK[k].w; if (x2 <= 0) { sk = k; break; } }
+      j.dest = tp.id; j.destName = tp.name; j.destSys = tp.sys; j.ly = lyBetween(sysOf(tp.sys), sy); j.shady = sk; j.targetFac = topOf(tp.id).id; j.targetFacName = topOf(tp.id).name; j.cover = r() < J.coverChance; if (sk === 'blockade') j.bdays = HK.blockade.days[0] + Math.floor(r() * (HK.blockade.days[1] - HK.blockade.days[0] + 1)); }
+    if (type === 'defend') { const ds = [v].concat(places).filter(p => !isRuined(p.id) && !landfallPlace(p)).slice(0, 6), d = ds[Math.floor(r() * ds.length)]; if (!d) continue; j.dest = d.id; j.destName = d.name; j.destSys = d.sys; j.ly = lyBetween(sysOf(d.sys), sy); }
     if (type === 'bounty') { const ds = [sy].concat(places.map(p => sysOf(p.sys))).filter(Boolean).filter((q, k, arr) => arr.indexOf(q) === k).map(q => [q, lyBetween(q, sy)]).sort((a, b) => a[1] - b[1]).slice(0, 5), d = ds[Math.floor(r() * ds.length)]; j.destSys = d[0].id; j.ly = d[1]; j.target = bountyTarget(id); }
     if (type === 'cargo') { const made = m ? m.rows.filter(x => x.made && !x.banned && !x.G.live && !x.G.rare) : []; if (!made.length) continue; const g = made[Math.floor(r() * made.length)]; j.good = g.good; j.n = T.n[0] + Math.floor(r() * (T.n[1] - T.n[0] + 1)); }
     if (type === 'supply' || type === 'relief') { const grp = type === 'relief' ? (st === 'famine' ? 'food' : 'medical') : null, want = m ? m.rows.filter(x => !x.G.rare && !x.G.live && x.canSell && (grp ? x.G.group === grp : x.wanted)) : []; if (!want.length) continue; const g = want[Math.floor(r() * want.length)]; j.good = g.good; j.n = T.n[0] + Math.floor(r() * (T.n[1] - T.n[0] + 1)); j.pay = Math.round(g.sell * j.n * T.mul * J.tierPay[tier]); j.state = st; }
@@ -5708,7 +5712,8 @@ function boardOf(vid) {   // what's on offer here this stretch of the calendar
   return out;
 }
 function fjobText(j) { const T = D.fac.jobs.types[j.type], G = j.good && D.cmd ? D.cmd.goods[j.good] : null, dsy = sysOf(j.destSys);
-  return T.about.replace('{target}', j.target || '').replace('{dest}', (j.destName || '') + (dsy ? ' in ' + dsy.name : '')).replace('{n}', j.n || '').replace('{good}', G ? G.label.toLowerCase() : '').replace('{planet}', j.planetName || '').replace('{sys}', dsy ? dsy.name : '').replace('{state}', j.state && D.cmd.states[j.state] ? D.cmd.states[j.state].label : ''); }
+  const HKt = j.shady && D.fac.jobs.hitKinds[j.shady] ? D.fac.jobs.hitKinds[j.shady].text.replace('{days}', j.bdays || '').replace('{faction}', j.targetFacName || '') : '';
+  return T.about.replace('{poster}', j.posterName || '').replace('{deed}', HKt + (j.cover ? '. They’ll cover for us' : '')).replace('{target}', j.target || '').replace('{dest}', (j.destName || '') + (dsy ? ' in ' + dsy.name : '')).replace('{n}', j.n || '').replace('{good}', G ? G.label.toLowerCase() : '').replace('{planet}', j.planetName || '').replace('{sys}', dsy ? dsy.name : '').replace('{state}', j.state && D.cmd.states[j.state] ? D.cmd.states[j.state].label : ''); }
 function jobWhy(j) {
   if (!j) return 'That job is gone.'; const Q = fjobs(), J = D.fac.jobs; if (Q.done[j.id] || Q.active.some(x => x.id === j.id)) return 'Already taken.';
   if (Q.active.length >= J.maxActive) return 'We already have ' + J.maxActive + ' jobs on. Finish or drop one first.';
@@ -5764,10 +5769,10 @@ function sellCharts(vid) {
    each with Mk IV plans for a room type or two and a few signature mods. ---------- */
 function bountyTarget(id) { const T = D.fac.jobs.targets, r = trfRand('target:' + id), pk = a => a[Math.floor(r() * a.length)]; return pk(T.first) + ' ' + pk(T.epithet) + ' of the ' + pk(T.ship); }
 function engageBounty(id) {   // called when we go after a bounty: the next Flagship hunt counts for it
-  const a = fjobs().active.find(x => x.id === id); if (!a || a.type !== 'bounty') return 'No such bounty.'; if (S.map.trip || S.map.here !== a.destSys) return 'They were last seen in ' + (sysOf(a.destSys) || {}).name + '.';
+  const a = fjobs().active.find(x => x.id === id); if (!a || (a.type !== 'bounty' && a.type !== 'defend')) return 'No such job.'; if (S.map.trip || S.map.here !== a.destSys) return 'They were last seen in ' + (sysOf(a.destSys) || {}).name + '.';
   fjobs().engaged = id; return '';
 }
-function bountyOnBattle(res) { const Q = S.fj; if (!Q || !Q.engaged) return; const a = Q.active.find(x => x.id === Q.engaged); Q.engaged = null; if (!a || res.mission !== 'flagship') return; if (res.result === 'won') { jobDone(a); addRenown(a.destSys, 3); } else log('🎯 ' + a.target + ' got away this time. The bounty stands until it runs out.', 'warn'); }
+function bountyOnBattle(res) { const Q = S.fj; if (!Q || !Q.engaged) return; const a = Q.active.find(x => x.id === Q.engaged); Q.engaged = null; if (!a || res.mission !== (a.type === 'defend' ? 'skirmish' : 'flagship')) return; if (res.result === 'won') { jobDone(a); addRenown(a.destSys, 3); } else log(a.type === 'defend' ? '🛡 The raiders held at ' + a.destName + '. We can try again before time runs out.' : '🎯 ' + a.target + ' got away this time. The bounty stands until it runs out.', 'warn'); }
 /* engineers */
 function engineersIn(br) {   // the same engineers for anyone who looks at this galaxy
   const W = facWorld(); if (!W || !D.fac.engineers) return []; const g = W.gal[br || '']; if (!g) return []; if (g.eng) return g.eng;
@@ -5869,10 +5874,12 @@ function threatIgnored(t) {
   if (t.kind === 'hunter') { const b = bounties().find(x => x.id === t.bounty), take = Math.min(Math.floor(econ().treasury), Math.round((b ? b.amount : 100) * H.hunters.boardLoss)); econ().treasury -= take; if (b) b.last = S.t; log('🎯 We didn’t answer the hunter. They caught us anyway and took ' + take + ' credits.', 'bad'); }
   else if (t.kind === 'search') { crime('resisting', t.f, { seen: true }); log('🔍 We ignored ' + t.fname + '. Now they call us smugglers who resist.', 'bad'); }
   else if (t.kind === 'rescue') rescueThreatEnd(t, false, false);
+  else if (t.kind === 'uprising') giveUpHolding(t.vid, true);
   else if (t.kind === 'patrol') { const take = Math.min(Math.floor(econ().treasury), H.patrol.toll * 2); econ().treasury -= take; addStanding(t.f, -3, 'ignored their patrol'); log('🚨 The patrol fired on us and fined us ' + take + ' credits.', 'bad'); }
 }
 function threatAnswer(id, act) {   // what the captain does: fight (a battle), pay, run, hand over, dump
   const H = HT(), t = threats().find(x => x.id === id); if (!t) return 'That’s over.'; const drop = () => { S.threats = threats().filter(x => x !== t); };
+  if (act === 'fight' && t.kind === 'uprising') { const v = villageById(t.vid); if (S.map.trip || !v || S.map.here !== v.sys) return 'Get to ' + (v ? v.name : 'them') + ' first.'; }
   if (act === 'fight') { S.threatFight = t.id; return ''; }
   if (t.kind === 'hunter') { const b = bounties().find(x => x.id === t.bounty);
     if (act === 'pay') { const cost = Math.round((b ? b.amount : 100) * H.bounty.hunterPay); if (econ().treasury < cost) return 'They want ' + cost + ' credits.'; econ().treasury -= cost; drop(); if (b) S.bounties = bounties().filter(x => x !== b); log('🎯 We paid the hunter ' + cost + ' credits; the bounty’s settled.', 'info'); return ''; }
@@ -5881,6 +5888,7 @@ function threatAnswer(id, act) {   // what the captain does: fight (a battle), p
     if (act === 'pay') { if (econ().treasury < t.fine) return 'The fine is ' + t.fine + ' credits.'; econ().treasury -= t.fine; for (const g in t.goods) delete cargo()[g]; addStanding(t.f, -3, 'caught smuggling'); drop(); log('🔍 We paid ' + t.fine + ' credits and handed over the goods.', 'info'); return ''; }
     if (act === 'dump') { for (const g in t.goods) delete cargo()[g]; addStanding(t.f, -1, 'dumped banned goods'); drop(); log('🔍 We dumped the goods before they reached us.', 'info'); return ''; } }
   if (t.kind === 'rescue' && act === 'hand') { drop(); rescueThreatEnd(t, false, true); return ''; }
+  if (t.kind === 'uprising' && act === 'leave') { drop(); giveUpHolding(t.vid, false); return ''; }
   if (t.kind === 'patrol' && act === 'pay') { const toll = H.patrol.toll; if (econ().treasury < toll) return 'They want ' + toll + ' credits.'; econ().treasury -= toll; addStanding(t.f, 2, 'paid their patrol'); drop(); log('🚨 We paid the patrol ' + toll + ' credits to leave us be.', 'info'); return ''; }
   return 'Not an option.';
 }
@@ -5891,6 +5899,7 @@ function threatOnBattle(res) {
   if (t.kind === 'hunter') { const b = bounties().find(x => x.id === t.bounty); if (won) { if (b) { b.tries--; if (b.tries <= 0) log('🎯 ' + b.fname + ' has run out of hunters willing to try. The bounty’s dead.', 'good'); } addRenown(t.sys, 2); }
     else { const take = Math.min(Math.floor(econ().treasury), Math.round((b ? b.amount : 100) * HT().hunters.boardLoss)); econ().treasury -= take; if (b) b.last = S.t; log('🎯 The hunter won and took ' + take + ' credits. The bounty stands.', 'bad'); } }
   else if (t.kind === 'rescue') rescueThreatEnd(t, won, false);
+  else if (t.kind === 'uprising') { const h = holdings().find(x => x.vid === t.vid); if (won) { if (h) h.resist = SHD().hold.afterWin; log('🔥 We put down the rising at ' + t.fname + '.', 'warn'); crewReact('occupy'); } else giveUpHolding(t.vid, true); }
   else { crime('resisting', t.f, { seen: true }); if (!won) { const take = Math.min(Math.floor(econ().treasury), (t.fine || HT().patrol.toll) * 2); econ().treasury -= take; if (t.goods) for (const g in t.goods) delete cargo()[g]; log('⚔ They beat us: ' + take + ' credits and the goods gone.', 'bad'); } }
 }
 function wantedInfo() { if (!HT()) return undefined; const L = liveBounties(); return L.length ? L.slice(0, 6).map(b => ({ by: b.fname, n: b.amount })) : undefined; }
@@ -5935,6 +5944,129 @@ function keepSurvivor(id) {   // hold a rescued survivor instead of setting them
   const pr = { id: 'pr' + S.uid++, name: x.person.name, pid: x.pid, mood: 'bitter', taken: Math.floor(S.t / DAY), from: x.ship, fac: x.fac || null, rank: 'crew' }; S.prisoners = (S.prisoners || []).concat([pr]); S.rescued.splice(i, 1);
   if (pr.fac) crime('kidnap', pr.fac); log('⛓ We put ' + fullName(x.person) + ', pulled from the ' + x.ship.replace(/^the /, '') + ', in the brig.', 'warn'); return '';
 }
+/* ---------- v0.145: phase D3. What we can do to traders and places: shake down, plunder or destroy traders; protection rackets,
+   raids, blockades, sabotage and razing places. Fights use the battle system. Each deed is a crime against the faction it hurts,
+   moves the economy through the galaxy record, and the crew react by personality. ---------- */
+const SHD = () => (FAC() && D.fac.shady ? D.fac.shady : null);
+function isRuined(vid) { return ledgerAll().some(e => e.k === 'ruin' && e.p === vid); }
+function crewReact(kind) {   // kind people are troubled; hard or greedy ones like it; everyone remembers
+  const X = SHD(); if (!X) return; const sev = X.severity[kind] || 1, R = X.reactions; let ash = 0, pr = 0;
+  for (const p of working()) { const T = p.traits || {}; p.conscience = (p.conscience || 0) + sev * ((T.kindness || 50) - 50) / 50;
+    if ((T.kindness || 0) >= R.kindHigh) { moodlet(p, 'Troubled by what we did', R.ashamed * Math.min(3, sev), R.days + sev); ash++; }
+    else if ((T.vice || 0) >= R.viceHigh || ((T.ambition || 0) >= 70 && (T.kindness || 50) < 35)) { moodlet(p, 'Liked the haul', R.proud, R.days); pr++; } }
+  if (ash || pr) log('👥 The crew noticed' + (ash ? ': ' + ash + ' troubled' : '') + (pr ? (ash ? ', ' : ': ') + pr + ' pleased' : '') + '.', 'info');
+}
+function deedWhy(vid) {
+  if (!SHD()) return 'Not available.'; const v = villageById(vid); if (!v) return 'No such place.'; if (!vstate().known[vid]) return 'We haven’t found them.'; if (landfallPlace(v)) return 'Landfall is a safe harbour. Not here.';
+  if (isRuined(vid)) return 'Only ruins are left.'; if (S.map.trip || S.map.here !== v.sys) return 'We need to be in their system.'; return '';
+}
+function topOf(vid) { const t = factionsAt(vid)[0]; return t ? t.f : null; }
+function coverFor(kind, vid) { const a = fjobs().active.find(x => x.shady === kind && x.dest === vid); return a && a.cover; }
+function deedCrime(kind, vid, extra) { const f = topOf(vid); if (!f) return { seen: false }; const cov = coverFor(kind.replace(/^raze_.*/, 'raze'), vid); const o = Object.assign({ mul: cov ? 0.5 : 1 }, extra || {}); if (cov && o.seen == null) o.seen = rand() < witnessChance(kind, f.sys) * 0.5; return crime(kind, f.id, o); }
+function deedBattle(kind, vid) {   // the place's defenders come out: militias, or a cartel's guns
+  const v = villageById(vid), f = topOf(vid), X = SHD(); return { mission: kind === 'raze' ? 'holdout' : 'skirmish', tier: Math.min(3, (X.defenders[v.kind] || 1) + (v.size > 200 ? 1 : 0)), faction: f && (f.type === 'cartel' || f.power === 'pirates') ? 'raiders' : 'patrol', deed: kind, place: vid };
+}
+function startDeed(kind, vid) { const why = deedWhy(vid); if (why) return why; if ((kind === 'occupy' || kind === 'commandeer')) { if (holdings().some(h => h.vid === vid)) return 'We already hold it.'; const g = garrisonWhy(kind); if (g) return g; } S.deedFight = { kind, vid }; return ''; }
+function deedOnBattle(res) {
+  const d = S.deedFight; if (!d) return; S.deedFight = null; if (d.kind === 'plunder' || d.kind === 'destroy') { const won = res.result === 'won'; if (res.faction && res.faction !== 'merchants') return; return traderDeedDone(d, won); }
+  const o = deedBattle(d.kind, d.vid); if (res.faction && res.faction !== o.faction) return; const v = villageById(d.vid);
+  if (res.result !== 'won') { deedCrime(d.kind === 'raze' ? 'raid' : d.kind, d.vid, { seen: true }); log('⚔ ' + (v ? v.name : 'They') + ' held. They know who we are now.', 'bad'); return; }
+  if (d.kind === 'raid') doRaid(d.vid); else if (d.kind === 'racket') racketAgreed(d.vid, true); else if (d.kind === 'raze') { S.razePending = d.vid; log('🔥 ' + v.name + '’s defenders are beaten. What happens to the people? (Space → Factions)', 'alert'); } else if (d.kind === 'occupy' || d.kind === 'commandeer') takePlace(d.kind, d.vid);
+}
+function lootGoods(v, units) { const m = marketOf(v.id), made = m ? m.rows.filter(r => r.made && !r.G.live) : [], got = {}; let n = units; while (n > 0 && made.length && cargoUsed() < cargoCap()) { const r = made[Math.floor(rand() * made.length)]; cargo()[r.good] = (cargo()[r.good] || 0) + 1; got[r.good] = (got[r.good] || 0) + 1; n--; } return got; }
+function goodsText(got) { const ks = Object.keys(got); return ks.length ? ks.map(k => got[k] + ' ' + D.cmd.goods[k].label.toLowerCase()).join(', ') : 'nothing (the hold is full)'; }
+function takeCaptives(n, pid, fac, from) { const k = Math.min(n, Math.max(0, brigCap() - brigUsed())); S.prisoners = S.prisoners || []; for (let i = 0; i < k; i++) S.prisoners.push(makePrisoner(pid, from, fac)); return k; }
+function doRaid(vid) {
+  const X = SHD().raid, v = villageById(vid), f = topOf(vid), got = lootGoods(v, ri(X.units[0], X.units[1])), cr = ri(X.credits[0], X.credits[1]); econ().treasury += cr;
+  const cap = takeCaptives(ri(X.captives[0], X.captives[1]), v.pid, f ? f.id : null, v.name); ledgerAdd({ k: 'out', p: vid, m: X.out }); if (f) ledgerAdd({ k: 'inf', f: f.id, d: X.influence });
+  deedCrime('raid', vid); crewReact('raid'); shadyJobCheck('raid', vid);
+  log('⚔ We raided ' + v.name + ': ' + goodsText(got) + ', ' + cr + ' credits' + (cap ? ', and ' + cap + ' captive' + (cap > 1 ? 's' : '') : '') + '.', 'warn');
+}
+function racketAmount(v) { const X = SHD().racket; return Math.round(X.base + X.perSize * (v.size || 50)); }
+function startRacket(vid) {   // demand tribute: they may pay, or their defenders come out
+  const why = deedWhy(vid); if (why) return why; S.rackets = S.rackets || {}; if (S.rackets[vid]) return 'They already pay us.'; const v = villageById(vid), X = SHD().racket;
+  const militia = factionsAt(vid).some(x => x.f.type === 'militia'), c = X.comply * (militia ? X.militiaMul : 1) + 0.002 * renownOf(v.sys);
+  if (rand() < c) { racketAgreed(vid, false); return ''; } S.deedFight = { kind: 'racket', vid }; return 'fight';
+}
+function racketAgreed(vid, fought) { const v = villageById(vid), X = SHD().racket, amt = racketAmount(v); S.rackets = S.rackets || {}; S.rackets[vid] = { amount: amt, next: S.t + X.every * DAY, f: (topOf(vid) || {}).id || null, since: S.t };
+  econ().treasury += amt; deedCrime('racket', vid); crewReact('racket'); shadyJobCheck('racket', vid);
+  log('💰 ' + v.name + ' ' + (fought ? 'gave in after the fight' : 'agreed to pay') + ': ' + amt + ' credits now and every ' + X.every + ' days, collected in person.', 'warn'); }
+function collectRacket(vid) { const r = (S.rackets || {})[vid]; if (!r) return 'They don’t pay us.'; const v = villageById(vid); if (S.map.trip || S.map.here !== v.sys) return 'Collect it in person.'; if (S.t < r.next) return 'Not due for ' + Math.ceil((r.next - S.t) / DAY) + ' days.';
+  econ().treasury += r.amount; r.next = S.t + SHD().racket.every * DAY; if (r.f) addStanding(r.f, -2, 'paying us tribute'); log('💰 Collected ' + r.amount + ' credits from ' + v.name + '.', 'info'); return ''; }
+function dropRacket(vid) { if (!S.rackets || !S.rackets[vid]) return 'They don’t pay us.'; delete S.rackets[vid]; log('We stopped collecting from ' + (villageById(vid) || {}).name + '.', 'info'); return ''; }
+function startBlockade(vid) { const why = deedWhy(vid); if (why) return why; if (S.blockade) return 'We’re already blockading ' + (villageById(S.blockade.vid) || {}).name + '.'; const v = villageById(vid), X = SHD().blockade;
+  S.blockade = { vid, since: S.t, f: (topOf(vid) || {}).id || null }; ledgerAdd({ k: 'out', p: vid, m: X.out, blk: true }); deedCrime('blockade', vid); crewReact('blockade');
+  log('⛔ We’re blockading ' + v.name + '. Nothing gets in while we stay in ' + (sysOf(v.sys) || {}).name + '.', 'warn'); return ''; }
+function liftBlockade(why) { const b = S.blockade; if (!b) return 'No blockade.'; S.blockade = null; log('⛔ The blockade of ' + (villageById(b.vid) || {}).name + ' is over' + (why ? ': ' + why : '') + '.', 'info'); return ''; }
+function blockadeDay() { const b = S.blockade; if (!b) return; const v = villageById(b.vid); if (!v || S.map.trip || S.map.here !== v.sys) return liftBlockade('we left');
+  const e = ledgerOwn().find(x => x.blk && x.p === b.vid); if (e) { e.t = facNow(); FCACHE.lv = (FCACHE.lv || 0) + 1; } else ledgerAdd({ k: 'out', p: b.vid, m: SHD().blockade.out, blk: true }); if (b.f) ledgerAdd({ k: 'inf', f: b.f, d: SHD().blockade.influence });
+  const days = Math.floor((S.t - b.since) / DAY); shadyJobCheck('blockade', b.vid, days); if (days && days % 7 === 0) deedCrime('blockade', b.vid); }
+function sabotage(vid) { const why = deedWhy(vid); if (why) return why; const v = villageById(vid), m = marketOf(vid), made = m.rows.filter(r => r.made); if (!made.length) return 'They make nothing worth breaking.';
+  const g = made[Math.floor(rand() * made.length)].good; ledgerAdd({ k: 'out', p: vid, g, m: SHD().sabotage.out }); deedCrime('sabotage', vid); crewReact('sabotage'); shadyJobCheck('sabotage', vid);
+  log('🔧 Our people slipped into ' + v.name + ' and wrecked their ' + D.cmd.goods[g].label.toLowerCase() + ' works. Output will be down for days.', 'warn'); return ''; }
+function razeChoose(choice) {   // what happens to the people: let them flee, take prisoners, or no quarter
+  const vid = S.razePending; if (!vid) return 'Nothing to decide.'; const X = SHD().raze, v = villageById(vid), f = topOf(vid); S.razePending = null; const pop = v.size || 50, kind = 'raze_' + (choice === 'prisoners' ? 'prisoners' : choice === 'none' ? 'none' : 'flee');
+  let dead = 0, cap = 0; if (choice === 'none') { const esc = X.none.escape[0] + rand() * (X.none.escape[1] - X.none.escape[0]); dead = Math.round(pop * (1 - esc)); }
+  else { dead = Math.round(pop * (X.flee.die[0] + rand() * (X.flee.die[1] - X.flee.die[0]))); if (choice === 'prisoners') cap = takeCaptives(brigCap(), v.pid, f ? f.id : null, v.name); }
+  ledgerAdd({ k: 'ruin', p: vid }); if (f) ledgerAdd({ k: 'inf', f: f.id, d: -0.4 }); deedCrime(kind, vid, { mul: choice === 'none' ? 1.5 : 1 }); if (S.peoples[v.pid]) S.peoples[v.pid].attitude = Math.max(-100, (S.peoples[v.pid].attitude || 0) + (X.attitude[kind] || -20));
+  crewReact(kind); shadyJobCheck('raze', vid);
+  log('🔥 ' + v.name + ' is ruins. ' + (choice === 'none' ? 'Hardly anyone got out; about ' + dead + ' died.' : 'Most of its people fled' + (dead ? '; about ' + dead + ' died in the fighting' : '') + (cap ? '; we took ' + cap + ' prisoner' + (cap > 1 ? 's' : '') : '') + '.'), 'bad'); return '';
+}
+/* traders */
+function traderOf(fid) { return trafficHere().find(x => x.id === fid && (x.kind === 'trader' || x.kind === 'poignant')) || null; }
+function shakeDown(fid) {
+  if (!SHD()) return 'Not available.'; const f = traderOf(fid); if (!f) return 'They’ve gone.'; const X = SHD().shakedown, fac = shipFaction(f);
+  if (rand() < X.comply + X.perRenown * renownOf(locSys())) { const home = villagesIn(f.home || '')[0], got = home ? lootGoods(home, ri(X.units[0], X.units[1])) : {}; S.gone = S.gone || {}; S.gone[fid] = S.t;
+    if (fac) crime('attack_trader', fac, {}); crewReact('attack_trader'); log('💰 The ' + f.name + ' handed over ' + goodsText(got) + ' rather than fight.', 'warn'); return ''; }
+  return 'They refuse. Plunder them (a fight) or let them go.';
+}
+function startTraderDeed(kind, fid) { if (!SHD()) return 'Not available.'; const f = traderOf(fid); if (!f) return 'They’ve gone.'; S.deedFight = { kind, fid, name: f.name, home: f.home, fac: shipFaction(f) }; return ''; }
+function traderDeedDone(d, won) {
+  const X = SHD().plunder; if (!won) { if (d.fac) crime('attack_trader', d.fac, { seen: true }); log('⚔ The ' + d.name + ' got away, and they’ll tell everyone.', 'bad'); return; }
+  S.gone = S.gone || {}; S.gone[d.fid] = S.t; const home = villagesIn(d.home || '')[0];
+  if (home) ledgerAdd({ k: 'out', p: home.id, m: d.kind === 'destroy' ? X.destroyOut : X.homeOut }); if (d.fac) ledgerAdd({ k: 'inf', f: d.fac, d: X.influence });
+  if (d.kind === 'destroy') { if (d.fac) crime('attack_trader', d.fac, { mul: 1.5, seen: rand() < 0.5 * witnessChance('attack_trader', locSys()) }); crewReact('raid'); log('💥 We destroyed the ' + d.name + '. Nothing left to tell the tale, we hope.', 'bad'); return; }
+  const got = home ? lootGoods(home, ri(X.units[0], X.units[1])) : {}, cap = takeCaptives(ri(X.captives[0], X.captives[1]), (home && home.pid) || 'poignant', d.fac, d.name);
+  if (d.fac) crime('attack_trader', d.fac, {}); crewReact('attack_trader'); log('⚔ We took the ' + d.name + ': ' + goodsText(got) + (cap ? ' and ' + cap + ' captive' + (cap > 1 ? 's' : '') : '') + '.', 'warn');
+}
+/* v0.145: holdings (occupy for a share, commandeer for all of it), hired shady jobs, defending places, double-crosses */
+function garrisonWhy(kind) { const H = SHD().hold[kind], free = working().filter(p => !p.isCaptain && !p.garrison); return free.length < H.garrison + 1 ? 'We need ' + H.garrison + ' crew to spare for a garrison (and someone left to fly the ship).' : ''; }
+function takePlace(kind, vid) {
+  const X = SHD().hold, H = X[kind], v = villageById(vid), f = topOf(vid), pick = working().filter(p => !p.isCaptain && !p.garrison).sort((a, b) => ((b.skills || {}).security || 0) - ((a.skills || {}).security || 0)).slice(0, H.garrison);
+  for (const p of pick) { p.garrison = vid; p.state = 'garrison'; p.prevDuty = p.duty; p.duty = null; moodlet(p, 'On garrison duty', -3, 30); }
+  const stayed = kind === 'commandeer' ? Math.round((v.size || 50) * (H.stay[0] + rand() * (H.stay[1] - H.stay[0]))) : 0;
+  holdings().push({ vid, kind, share: H.share, since: S.t, garrison: pick.map(p => p.id), store: {}, acc: {}, resist: 0, stayed, f: f ? f.id : null });
+  ledgerAdd({ k: kind === 'commandeer' ? 'own' : 'occ', p: vid, by: 'us', share: H.share }); if (f) ledgerAdd({ k: 'inf', f: f.id, d: X.influence });
+  deedCrime(kind, vid, { seen: true }); crewReact(kind); shadyJobCheck(kind, vid);
+  log(kind === 'commandeer' ? '🏴 We took over ' + v.name + '. About ' + stayed + ' of its people chose to stay and work for us; the rest left. ' + pick.length + ' crew hold it.' : '🏴 We occupied ' + v.name + ': a share of what it makes is ours. ' + pick.length + ' crew hold it.', 'warn');
+}
+function holdingWhy(vid) { const h = holdings().find(x => x.vid === vid); return h ? '' : 'We don’t hold it.'; }
+function holdingsDay() {
+  const X = SHD() && SHD().hold; if (!X) return;
+  for (const h of holdings().slice()) { const v = villageById(h.vid); if (!v) continue; const m = marketOf(h.vid), H = X[h.kind], k = h.kind === 'commandeer' ? (h.stayed / Math.max(1, v.size || 1)) : h.share;
+    if (m) for (const r of m.rows) if (r.made && !r.G.live) { h.acc[r.good] = (h.acc[r.good] || 0) + Math.sqrt(Math.max(1, v.size || 1)) * X.rate * k; const n = Math.floor(h.acc[r.good]); if (n > 0) { h.acc[r.good] -= n; const tot = Object.values(h.store).reduce((a, b) => a + b, 0); if (tot < X.storeMax) h.store[r.good] = (h.store[r.good] || 0) + Math.min(n, X.storeMax - tot); } }
+    h.resist = Math.max(0, h.resist + H.resist - X.perGuard * h.garrison.length);
+    if (h.resist >= X.uprising && !threats().some(t => t.kind === 'uprising' && t.vid === h.vid)) addThreat({ kind: 'uprising', vid: h.vid, f: h.f, fname: v.name, tier: h.kind === 'commandeer' ? 2 : 1, until: S.t + 2 * DAY, text: '🔥 ' + v.name + ' has risen against our garrison. Get there and fight, or give it up: Space → Factions.' }); }
+}
+function collectHolding(vid) { const h = holdings().find(x => x.vid === vid); if (!h) return 'We don’t hold it.'; const v = villageById(vid); if (S.map.trip || S.map.here !== v.sys) return 'Collect it in person.';
+  let n = 0; for (const g of Object.keys(h.store)) { while (h.store[g] > 0 && cargoUsed() < cargoCap()) { h.store[g]--; cargo()[g] = (cargo()[g] || 0) + 1; n++; } if (!h.store[g]) delete h.store[g]; }
+  log('🏴 Collected ' + n + ' units of goods from ' + v.name + '.', 'info'); return n ? '' : (Object.keys(h.store).length ? 'The hold is full.' : 'Nothing waiting yet.'); }
+function giveUpHolding(vid, lost) { const h = holdings().find(x => x.vid === vid); if (!h) return 'We don’t hold it.'; S.holdings = holdings().filter(x => x !== h);
+  for (const id of h.garrison) { const p = S.people[id]; if (p && p.state === 'garrison') { p.garrison = null; p.state = 'active'; p.duty = p.prevDuty || null; if (lost) p.health = Math.max(20, (p.health || 80) - 30); } }
+  S.gl = ledgerOwn().filter(e => !((e.k === 'own' || e.k === 'occ') && e.p === vid)); FCACHE.lv = (FCACHE.lv || 0) + 1; log('🏴 ' + (lost ? 'We lost ' : 'We gave up ') + (villageById(vid) || {}).name + '. The garrison is back aboard' + (lost ? ', hurt' : '') + '.', lost ? 'bad' : 'info'); return ''; }
+/* hired shady jobs and defending places */
+function hitTarget(f, places, r) {   // a place whose leading faction the poster wants hurt: Power rivals, or a cartel against the law, a company against a co-op
+  const rv = (f.power && D.fac.powers[f.power] && D.fac.powers[f.power].rivals) || [], anti = { cartel: ['militia', 'government'], company: ['cooperative'], government: ['cartel'], militia: ['cartel'], cooperative: ['company'] }[f.type] || [];
+  const ok = places.filter(p => { if (isRuined(p.id) || landfallPlace(p)) return false; const t = topOf(p.id); return t && t.id !== f.id && ((t.power && rv.includes(t.power)) || anti.includes(t.type)); });
+  return ok.length ? ok[Math.floor(r() * ok.length)] : null;
+}
+function shadyJobCheck(kind, vid, days) { if (!S.fj) return; for (const a of fjobs().active.slice()) { if (a.type !== 'hit' || a.shady !== kind || a.dest !== vid) continue; if (kind === 'blockade' && (days || 0) < a.bdays) continue; jobDone(a); } }
+function handCaptiveJob(id) { const a = fjobs().active.find(x => x.id === id); if (!a || a.shady !== 'kidnap') return 'No such job.'; if (S.map.trip || S.map.here !== a.sys) return 'Bring them to ' + a.atName + '.';
+  const x = (S.prisoners || []).find(q => q.fac === a.targetFac); if (!x) return 'We have nobody of theirs in the brig.'; S.prisoners = S.prisoners.filter(q => q !== x); crime('kidnap', a.targetFac, {}); crewReact('kidnap'); jobDone(a); return ''; }
+function doubleCross(id) { const a = fjobs().active.find(x => x.id === id), J = D.fac.jobs; if (!a || a.type !== 'hit') return 'No such job.'; const t = topOf(a.dest); fjobs().active = fjobs().active.filter(x => x !== a); fjobs().done[a.id] = 'crossed';
+  if (t) { addStanding(t.id, J.crossStanding, 'we warned them'); econ().treasury += Math.round(a.pay * J.crossPay); } crime('double_cross', a.poster, { seen: true }); crewReact('double_cross');
+  log('🤫 We warned ' + (t ? t.name : 'them') + ' about ' + a.posterName + '’s plans. They paid ' + Math.round(a.pay * J.crossPay) + ' credits; ' + a.posterName + ' wants our heads.', 'warn'); return ''; }
+function shadyDay() { try { blockadeDay(); } catch (e) {} try { holdingsDay(); } catch (e) {} }
 /* ---------- v0.105 (G2): villages, outposts and trading posts. Worked out from the galaxy's id for each system, so every captain finds
    the same places. You find them by being in the system for a few days (sensors help), by scanning a planet, or when our craft pass
    through; finds are shared with the fleet at check-in. Villagers come up to visit a ship in orbit, and colonies on the same world
@@ -6748,7 +6880,7 @@ function leaveNow(p) { const to = p.leaving && p.leaving.to ? colonyById(p.leavi
    and take the result back (rewards, crew experience, wear on the hull, craft damage). ---------- */
 const BTL = () => (D.battle && S.cfg.switches.battles !== false ? D.battle : null);
 function battleWhy(o) { if (!BTL()) return 'Battles are switched off.'; if (S.station) return 'Battles launch from a ship’s helm.'; if (S.over) return 'Not now.'; if (!S.captain) return 'No captain.';
-  const left = o && (o.admin || o.mp || o.threat) ? null : battlesLeft(); /* fleet battles don't count against the daily limit */ if (left === 0) return 'The crew need a rest: no more fights today (' + D.battle.rules.perDay + ' a day).'; return ''; }
+  const left = o && (o.admin || o.mp || o.threat || o.deed) ? null : battlesLeft(); /* fleet battles don't count against the daily limit */ if (left === 0) return 'The crew need a rest: no more fights today (' + D.battle.rules.perDay + ' a day).'; return ''; }
 function battlesLeft() {   // v0.129: fights left today (null = no limit)
   if (S.cfg && S.cfg.switches && S.cfg.switches.battleLimits === false) return null; const per = D.battle && D.battle.rules.perDay; if (!per) return null; const b = S.battles || {}, day = Math.floor(S.t / DAY); return Math.max(0, per - (b.day === day ? b.today || 0 : 0)); }
 function battleRank() { const b = S.battles || {}, pts = b.pts || 0, R = (D.battle.ranks || []).slice().sort((a, c) => a.at - c.at); let cur = R[0] || null, next = null; for (const r of R) { if (pts >= r.at) cur = r; else { next = r; break; } } return { pts, rank: cur, next, medals: Object.assign({}, b.medals || {}) }; }
@@ -6788,7 +6920,7 @@ function battleSetup(o) {
 function battleFinish(res) {   // the fight is over: what we got, what it cost
   const BR = D.battle.rules, out = { got: {}, xp: [], wear: 0, craft: [] }; if (!res) return out; S.battles = S.battles || { n: 0, won: 0, lost: 0 }; S.battles.n++;
   const won = res.result === 'won', n = (res.disabled || []).length, MI = (D.battle.missions || []).find(m => m.id === res.mission) || {};
-  try { factionsOnBattle(res); } catch (e) {} try { bountyOnBattle(res); } catch (e) {} try { threatOnBattle(res); } catch (e) {}
+  try { factionsOnBattle(res); } catch (e) {} try { bountyOnBattle(res); } catch (e) {} try { threatOnBattle(res); } catch (e) {} try { deedOnBattle(res); } catch (e) {}
   let share = won ? 1 : res.result === 'held' ? BR.rewards.partialOnRetreat : 0;   // v0.128: mission bonuses on top
   if (share && MI.salvageMul) share *= MI.salvageMul; if (MI.bonusPerSaved && res.saved) share += MI.bonusPerSaved * res.saved; if (MI.bonus && res.flagDown) share += MI.bonus;
   if (won && n && !res.noPrize && res.home && D.battle.rules.prizeOnWin !== false) { const f = (D.battle.factions || []).find(x => x.id === res.faction), z = makePrize((f && f.people) || 'poignant', true); if (z) { z.name = String(res.disabled[0].name || z.name).replace(/^the /i, ''); z.fromBattle = true; S.stationMailQ = (S.stationMailQ || []).concat({ station: res.home, note: 'a prize ship from a fleet battle', payload: { v: 1, prize: z } }); out.prize = z.name; out.prizeAt = res.homeName || 'the station'; } }   // v0.136: a fleet battle's prize waits at the home station
@@ -7011,7 +7143,7 @@ function fingerprint() {
 }
 
 const api = {
-  cargo, cargoUsed, cargoCap, adminCargo, goodsRoom, fleetBranch, TIER, captiveValue, demandRansom, ransomDay, handOverCaptive, rivalsOf, maroon, keepSurvivor, makePrisoner, bounties, liveBounties, bountiesHere, heat, witnessChance, crime, payBounty, threats, addThreat, carriedBans, watchCheck, heatDay, threatAnswer, threatBattle, threatOnBattle, engageBounty, engineersIn, engineerById, engineersAt, engState, engineerWhy, modsOpen, modFits, buyMk4, fitMod, favourFor, doFavour, ledgerAdd, ledgerAll, influenceBoost, outputMul, scarcity, placeOwner, shipFaction, raiderFactionIn, holdings, standingMul, fjobs, boardOf, jobWhy, takeJob, dropJob, handOver, jobsDay, chartsFor, sellCharts, standingTier, craftHold, gatherDay, mkPlace, placeEconomy, factionState, placeState, placeBans, marketOf, tradeWhy, buyGood, sellGood, toStores, dumpGood, marketTick,
+  cargo, cargoUsed, cargoCap, adminCargo, goodsRoom, fleetBranch, TIER, garrisonWhy, takePlace, holdingsDay, collectHolding, giveUpHolding, handCaptiveJob, doubleCross, shadyJobCheck, isRuined, crewReact, deedWhy, deedBattle, startDeed, deedOnBattle, doRaid, startRacket, collectRacket, dropRacket, racketAmount, startBlockade, liftBlockade, blockadeDay, sabotage, razeChoose, shakeDown, startTraderDeed, traderOf, captiveValue, demandRansom, ransomDay, handOverCaptive, rivalsOf, maroon, keepSurvivor, makePrisoner, bounties, liveBounties, bountiesHere, heat, witnessChance, crime, payBounty, threats, addThreat, carriedBans, watchCheck, heatDay, threatAnswer, threatBattle, threatOnBattle, engageBounty, engineersIn, engineerById, engineersAt, engState, engineerWhy, modsOpen, modFits, buyMk4, fitMod, favourFor, doFavour, ledgerAdd, ledgerAll, influenceBoost, outputMul, scarcity, placeOwner, shipFaction, raiderFactionIn, holdings, standingMul, fjobs, boardOf, jobWhy, takeJob, dropJob, handOver, jobsDay, chartsFor, sellCharts, standingTier, craftHold, gatherDay, mkPlace, placeEconomy, factionState, placeState, placeBans, marketOf, tradeWhy, buyGood, sellGood, toStores, dumpGood, marketTick,
   setClock, facWorld, galaxyOf, factionById, powerOf, factionsIn, factionsAt, factionRank, powersIn, factionKnown, facStanding, standingWord, powerStanding, renownOf, renownWord, addRenown, addStanding, factionsDay, galaxySeedOf, politicsTick,
   VERSION, DAY, DECKS, setData, jobsOf, jobAllowLeft, jobText, jobPost, jobCancel, jobsInfo, jobTakeIn, jobDoneIn, jobCanHandIn, jobHandOut, jobTakenMark, jobNote, putGift, peopleSystems, animalRoom, shipCondition, careInfo, addStationPrize, addRescued, battleStations, battleOn, battlesLeft, battleRank, okRooms, magCap, mag, fabricateWhy, fabricate, battleCrew, battleWhy, battleSetup, battleFinish, bookingDone, flightObj, flightPath, interceptPlan, flightsOut, meetCraft, catchUpWhy, sendEscort, meetWhy, planMeet, meetsStep, meetPack, meetDone, seedTakeAboard, seedHandBack, divertWhy, divertRun, runPath, pathAt, lineStops, lineRun, bookLine, bookingsStep, tenantRaidsDay, leaveDay, leaveText, answerLeave, findRoll, findOptions, workFind, findKind, findsDay, seedColoniesDay, seedBuildWhy, startSeedBuild, seedLaunchWhy, launchSeed, makeSeedShip, seedHandover, seedBreakUp, adoptSeedColony, adoptSeedBreakUp, seedLost, seedGrowWhy, colonyRelayWhy, buildColonyRelay, podFor, canLaunchPod, launchPod, podPoint, podCost, watchAlerts, answerAlert, watchWaits, locSys, hopToStation, stationMove, anchorSys, canHullCell, setHullCell, stationPullNote, pullShare, stationPullNow, sortiePlan, canSortie, launchSortie, autoSortie, sortieOut, bedsAll, bunkFor, npcDockNow, refreshDock, tripPoint, canStop, stopTravel, resumeTravel, retargetHop, crewNames, crewOf, rosterOf, slotAt, slotHist, whyLeft, settlersOf, npcTaken, raidOutcome, shipFates, fateOf, forcedEnds, npcLifeInfo, knownAboard, dismissFriends, shipById, pullMap, myPull, SWITCH_DEFAULTS, canInvite, inviteAboard, distressOdds, answerDistress, letDistressGo, rescueWreck, decideRescued, villagesIn, knownVillages, villageCount, villageById, discoverVillage, revealOnPlanet, villageOffer, villageTrade, villageFolk, neighboursOf, vstate, trafficNow, trafficHere, trafficMet, peopleName, hailShip, tradeOffer, tradeWith, swapNews, farFamilyDay, cultureDay, incidentMaybe, incidentsOpen, answerIncident, banned, unban, crewRel, tenantFamilies, barNightCfg, setBarNight, barNightNow, nextBarNight, partyNow, throwStationParty, lifeEvent, lifeEvInfo, eventIdsToday, sharedLifeEvents, openAt, hoursText, roomHours, roomOpen, bizHours, bizOpenNow, dayOff, leaseAtRoom, bizTakeMul, balProd, balUse, setBalance, resetBalance, visitorLoad, adminRestoreStation, adminStationSupplies, coRel, coRelAdd, coRelWord, renegOdds, renegotiate, swapLease, leaseReqs, answerReq, setTeamBase, teamGuardPower, teamBusy, answerRoute, routeMissing, news, lease, leaseCo, leaseActive, leaseById, leaseBoard, leaseDeals, leaseTerms, leaseSpots, canLease, signLease, endLease, leaseTraffic, leaseTierCap, leasePerk, hireTeams, teamOdds, teamReady, visitorsOnBoard, clearGuests, setGuests, guestsHere, guestLeaves, colonyVisitors, metInfo, sharedMet, flightsOnMap, myGuns, groupDefense, sharedTrails, taxRate, colTax, colRemit, setColonyTax, canColBiz, openColBiz, closeColBiz, bizFair, canDealBiz, dealBiz, colonyForMail, friendColonies, flightAttackForTest: o => flightAttack(o), craftOut, craftWhere, threatInfo, lureOf, colSpare, colKeep, basedAt, canBaseCraft, baseCraft, recallCraft, canColonyCraft, colonyCraft, freightPlan, canFreight, sendFreight, addFreightRoute, dropFreightRoute, destName, attackTrail, addContract, raidTrail, relayPoints, relayHop, canBuildRelay, buildRelay, newsMood, evRegion, pickKindForTest: () => pickKind(), gunneryInfo: () => gunnery(), adminFinishAll, adminEvent, chartedBy, lostTo, bringBack, rollCrew, lookFill, lookText, nameSwapOnce, knownNames, rollable, fleetOn, fleetState, fleetGroup, fleetCanSend, sendMax, sendAwake, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, shipSnapshot, snapKey, fleetEvFollow, fleetEventIn, fleetEvOut, fleetHzLog, fleetDockInfo, fleetCanDock, fleetDock, dockShared, dockMood, fleetShoreLeave, canDockHere, fleetTradeCheck, fleetTradePaid, giftStore, makeStation, stationNote, stationDonate, stationInfo, stationTake, stationGiveBack, fleetHoldStation, bankOf, bankDeposit, bankWithdraw, scheduleDrop, sysOf, stationSysGid, hallList, hallPost, hallBuy, hallCancel, stc, stcText, stcPropose, stcVote, stcTally, stcCount, stcCarry, stcBanned, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,

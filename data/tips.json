@@ -1086,7 +1086,7 @@
    "id": "panel:board",
    "cat": "space",
    "title": "Job boards",
-   "text": "Every village, outpost and trading post posts work: couriers, cargo runs, supply and relief requests, escorts, surveys and bounties (go to where the target was seen, then 🎯 Go after them in Our jobs: a Flagship hunt). Done jobs pay, raise your standing and renown, and give that faction a little more pull here. Better jobs open as they come to like you. You can also sell them charts of systems you've visited.",
+   "text": "Every village, outpost and trading post posts work: couriers, cargo runs, supply and relief requests, escorts, surveys, bounties (go to where the target was seen, then 🎯 Go after them in Our jobs: a Flagship hunt), defending places from raiders, and ⚠ quiet jobs: someone wants a rival hurt (raided, blockaded, sabotaged, squeezed, burned, or one of their people brought in). Quiet jobs pay well, and some come with cover (less chance of being seen). You can always tip off the target instead. Done jobs pay, raise your standing and renown, and give that faction a little more pull here. Better jobs open as they come to like you. You can also sell them charts of systems you've visited.",
    "_placeholder": true
   },
   {
@@ -1122,6 +1122,20 @@
    "cat": "ship",
    "title": "Captives",
    "text": "Prisoners taken from raiders and other ships belong to a faction. Send that faction a ransom demand: a few days later they pay, send ships to take their people back, or ignore us (ask again later). Officers and people who matter fetch more. You can hand a captive to their rivals for credits (their own faction will put a bounty on us), or maroon them on a planet. Rescued survivors can be held in the brig instead of freed: that's kidnapping, if anyone sees.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:shady",
+   "cat": "space",
+   "title": "The shady side",
+   "text": "Protection rackets, raids, blockades, sabotage and razing. Fights use the battle system. Each is a crime against whoever runs the place if it's seen: standing falls and bounties go up. Raids and blockades cut what a place makes, and a good made less gets dearer across the galaxy. The crew react by personality: kind people are troubled; hard ones like the haul. Landfall is off limits.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:holdings",
+   "cat": "space",
+   "title": "Holdings",
+   "text": "Places we've occupied (a share of what they make) or taken over (all of it, worked by the people who chose to stay). Collect the goods in person. Garrison crew are away from the ship while they hold it. Resistance grows every day, slower with a bigger garrison; when it peaks they rise: be there to fight, or lose the place and get the garrison back hurt.",
    "_placeholder": true
   }
  ],

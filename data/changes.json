@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.145.0",
+   "date": "Dec 15, 2026",
+   "title": "phase D3: raids, rackets, blockades, holdings, raze, quiet jobs, crew reactions",
+   "items": [
+    "A place's card has ⚠ Shady… (never at Landfall). Each option asks first and says what it costs: Protection racket: they pay now and every week, collected in person (Space → Factions → Paying us). They may refuse and fight. Raid: fight their defenders (a militia patrol, or a cartel's guns), then take goods, credits and maybe captives. Their output drops for days. Blockade: nothing gets in while we stay in the system. The place goes into Blockaded (food and medicine dear, everything dearer) and makes much less. Sabotage: wreck one of their works. Quiet and hard to see. Occupy: fight, then leave 2 crew as a garrison; 35% of what they make collects for us. Commandeer: fight, leave 4 crew; all of it is ours, worked by the people who chose to stay. Space → Factions → Holdings: collect, give it up. Resistance grows daily (a bigger garrison slows it); at the top they rise (be there to fight, or lose it and the garrison comes home hurt). Garrison crew show as \"Holding … for us\". Raze: fight, then choose what happens to the people: let them flee (some may still die), take prisoners (as many as the brig holds), or no quarter. The place becomes ruins for everyone: no market, no jobs, no factions. Its people never forget.",
+    "Passing traders: 💰 Shake them down (they may hand over cargo, or refuse), ⚔ Plunder (a fight against a merchant convoy: their cargo and maybe captives), 💥 Destroy (no loot; fewer witnesses). Their home port makes less for a while.",
+    "Every deed is a crime against whoever it hurts, if seen (Heat and bounties from D1), and it moves the economy through the galaxy record: what a place makes falls, so prices rise across the galaxy.",
+    "Quiet jobs on job boards: a faction wants a rival hurt (raid, blockade for some days, sabotage, protection, a captive brought in, or razing at the top tier). They pay well; some come with cover (half the chance of being seen, half the bounty). 🤫 Tip off the target instead: they pay something and like us; the one who hired us posts a bounty.",
+    "Lawful work: Defend jobs (fight off raiders threatening a place).",
+    "The crew react by personality: kind people are troubled (more for worse deeds), hard or greedy ones like the haul. Each person quietly keeps a conscience record for later (leaving and mutiny are on the roadmap)."
+   ]
+  },
+  {
    "v": "v0.144.0",
    "date": "Dec 15, 2026",
    "title": "phase D2: captives",

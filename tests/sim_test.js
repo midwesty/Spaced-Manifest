@@ -3476,5 +3476,61 @@ SIM.advance(1440 * 2); sane(SIM.S);
   else ok(true, 'no rivals here to hand them to');
   A.S.map.here = A.S.map.systems.find(q => q.planets.some(p => p.biome !== 'gas_giant')).id; const w = A.makePrisoner('poignant', 'Grudge'); A.S.prisoners = [w]; ok(A.maroon(w.id) === '' && !A.S.prisoners.length, 'maroon them');
 }
+// ---- 145. v0.145: phase D3: traders and places ----
+{
+  const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 15, 7)); A.newGame(4242); A.createCaptain({ name: { first: 'M', last: 'D3' } });
+  const sy = A.S.map.systems.find(q => q.id !== A.D.cluster.home.id && A.villagesIn(q.id).length >= 2), vs = A.villagesIn(sy.id), v = vs[0], v2 = vs[1];
+  ok(/found/.test(A.deedWhy(v.id)), 'find a place first'); for (const x of vs) A.discoverVillage(x, 'scan', true); A.S.map.here = sy.id; A.S.map.trip = null; A.econ().treasury = 1000;
+  { const lv = A.villagesIn(A.D.cluster.home.id)[0]; if (lv) { A.discoverVillage(lv, 'scan', true); ok(/safe harbour/.test(A.deedWhy(lv.id)), 'Landfall is off limits'); } }
+  const kind = A.working().find(p => (p.traits || {}).kindness >= 65); if (kind) kind.moodlets = [];
+  // raid: a fight, then loot
+  const top = A.factionsAt(v.id)[0].f, t0 = A.econ().treasury; ok(A.startDeed('raid', v.id) === '' && A.deedBattle('raid', v.id).faction, 'a raid starts a fight with their defenders');
+  A.battleFinish({ result: 'won', mission: 'skirmish', faction: A.deedBattle('raid', v.id).faction, disabled: [], noPrize: true, tier: 1 });
+  ok(A.econ().treasury > t0 && A.cargoUsed() > 0, 'a won raid: credits and goods'); ok(A.outputMul(v.id, Object.keys(A.cargo())[0]) < 1, 'their output drops');
+  if (kind) ok((kind.moodlets || []).some(m => /Troubled/.test(m.text)), 'kind crew are troubled');
+  ok(!A.working().length || A.working().some(p => p.conscience !== undefined), 'the crew remember (' + A.working().length + ' working)');
+  // a lost raid
+  A.startDeed('raid', v2.id); const b0 = A.liveBounties().length; A.battleFinish({ result: 'lost', mission: 'skirmish', faction: A.deedBattle('raid', v2.id).faction, disabled: [], noPrize: true, tier: 1 }); ok(A.liveBounties().length >= 1, 'a failed raid is seen');
+  // racket
+  A.S.rackets = {}; let r = ''; for (let k = 0; k < 20 && !(A.S.rackets || {})[v2.id]; k++) { r = A.startRacket(v2.id); if (r === 'fight') { A.battleFinish({ result: 'won', mission: 'skirmish', faction: A.deedBattle('racket', v2.id).faction, disabled: [], noPrize: true, tier: 1 }); } }
+  ok(A.S.rackets[v2.id], 'a protection racket'); ok(/Not due/.test(A.collectRacket(v2.id)), 'collected weekly'); A.S.t += 8 * A.DAY; const t1 = A.econ().treasury; ok(A.collectRacket(v2.id) === '' && A.econ().treasury > t1, 'collect in person');
+  // blockade
+  ok(A.startBlockade(v2.id) === '' && A.placeState(v2) === 'blockaded', 'blockade: the place goes into Blockaded');
+  A.blockadeDay(); ok(A.outputMul(v2.id, 'grains') < 0.5, 'nothing gets in or out'); A.S.map.here = A.D.cluster.home.id; A.blockadeDay(); ok(!A.S.blockade, 'leave and it ends'); A.S.map.here = sy.id;
+  // sabotage
+  ok(A.sabotage(v2.id) === '' || /nothing/.test(A.sabotage(v2.id)), 'sabotage');
+  // raze with prisoners
+  A.S.prisoners = []; ok(A.startDeed('raze', v.id) === '', 'raze: a fight first'); A.battleFinish({ result: 'won', mission: 'holdout', faction: A.deedBattle('raze', v.id).faction, disabled: [], noPrize: true, tier: 1 });
+  ok(A.S.razePending === v.id, 'then we decide about the people'); ok(A.razeChoose('flee') === '' && A.isRuined(v.id), 'ruins');
+  ok(/ruins/.test(A.tradeWhy(v.id)) && !A.boardOf(v.id).length && !A.factionsIn(sy.id).some(x => x.places.some(p => p.place === v.id)), 'no market, no jobs, no factions in ruins');
+  ok(A.fleetInfo().gl.some(e => e.k === 'ruin' && e.p === v.id), 'friends will see the ruins');
+  // traders
+  let tf = null; for (let h = 0; h < 24 * 30 && !tf; h++) { A.S.t += 60; tf = A.trafficHere().find(f => f.kind === 'trader'); }
+  if (tf) { ok(A.startTraderDeed('plunder', tf.id) === '', 'plunder a trader: a fight'); A.battleFinish({ result: 'won', mission: 'skirmish', faction: 'merchants', disabled: [], noPrize: true, tier: 1 }); ok(!A.trafficHere().some(f => f.id === tf.id), 'they’re gone'); }
+}
+// ---- 146. v0.146: phase D3b: holdings, hired shady jobs, defending places, double-crosses ----
+{
+  const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 15, 7)); A.newGame(4242); A.createCaptain({ name: { first: 'M', last: 'D3b' } });
+  A.adminWakeAll ? A.adminWakeAll() : null; for (const p of Object.values(A.S.people)) if (p.state === 'asleep') { p.state = 'active'; }
+  const sy = A.S.map.systems.find(q => q.id !== A.D.cluster.home.id && A.villagesIn(q.id).length >= 2), vs = A.villagesIn(sy.id), v = vs[0];
+  for (const x of vs) A.discoverVillage(x, 'scan', true); A.S.map.here = sy.id; A.S.map.trip = null;
+  const n0 = A.working().length; ok(A.startDeed('occupy', v.id) === '', 'occupy: a fight first (' + n0 + ' working)');
+  A.battleFinish({ result: 'won', mission: 'skirmish', faction: A.deedBattle('occupy', v.id).faction, disabled: [], noPrize: true, tier: 1 });
+  const h = A.holdings()[0]; ok(h && h.kind === 'occupy' && h.garrison.length === 2 && A.working().length === n0 - 2, 'a garrison stays behind');
+  ok(A.placeOwner(v.id) === 'us' || A.ledgerAll().some(e => e.k === 'occ' && e.p === v.id), 'the galaxy record shows it');
+  for (let d = 0; d < 10; d++) A.holdingsDay(); ok(Object.keys(h.store).length > 0, 'it makes goods for us: ' + JSON.stringify(h.store));
+  ok(A.collectHolding(v.id) === '' && A.cargoUsed() > 0, 'collect them in person');
+  h.resist = 100; A.holdingsDay(); ok(A.threats().some(t => t.kind === 'uprising'), 'resistance peaks: they rise');
+  const tu = A.threats().find(t => t.kind === 'uprising'); A.threatAnswer(tu.id, 'fight'); A.battleFinish({ result: 'won', mission: 'skirmish', faction: 'patrol', disabled: [], noPrize: true, tier: 1 }); ok(h.resist < 99 && A.holdings().length === 1, 'put it down');
+  ok(A.giveUpHolding(v.id) === '' && !A.holdings().length && A.working().length === n0, 'give it up: the garrison comes home');
+  // hired shady jobs
+  let hj = null, hv = null; for (let k = 0; k < 40 && !hj; k++) { A.setClock(() => Date.UTC(2026, 11, 15, 7) + k * 4 * 3600e3); for (const q of A.S.map.systems) for (const x of A.villagesIn(q.id)) { const j = A.boardOf(x.id).find(y => y.type === 'hit' && y.shady === 'sabotage' && y.tier === 0); if (j && !hj) { hj = j; hv = x; } } }
+  ok(!!hj, 'someone wants a rival hurt' + (hj ? ': ' + hj.label : ''));
+  if (hj) { A.discoverVillage(hv, 'scan', true); A.S.map.here = hv.sys; for (const f of A.factionsAt(hv.id)) A.addStanding(f.f.id, 30); ok(A.takeJob(hv.id, hj.id) === '', 'take the quiet job');
+    A.S.map.here = hj.destSys; const t0 = A.econ().treasury; ok(A.sabotage(hj.dest) === '', 'do the deed'); ok(!A.fjobs().active.some(a => a.id === hj.id) && A.econ().treasury > t0, 'the job pays');
+    // a double-cross
+    let h2 = null; for (let k = 0; k < 40 && !h2; k++) { A.setClock(() => Date.UTC(2026, 11, 20, 7) + k * 4 * 3600e3); h2 = A.boardOf(hv.id).find(y => y.type === 'hit' && y.tier === 0 && A.jobWhy(y) === ''); }
+    if (h2) { A.S.map.here = hv.sys; A.takeJob(hv.id, h2.id); ok(A.doubleCross(h2.id) === '' && A.liveBounties().some(b => b.f === h2.poster), 'tip off the target: the one who hired us wants our heads'); } }
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

@@ -796,3 +796,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Send a ransom demand; wait a few days: they pay, send a rescue (Space → Factions → Trouble), or ignore us.
 - [ ] Hand a captive to their rivals in a system where a rival is (a bounty appears in Wanted). Maroon one.
 - [ ] After a rescue, hold a survivor in the brig.
+
+## v0.145 — phase D3
+- [ ] A village card → ⚠ Shady…: try a protection racket, a raid (a fight), sabotage and a blockade (watch its market prices while you stay).
+- [ ] Occupy a place: 2 crew stay behind (crew list says where). Collect goods from Space → Factions → Holdings after a few days. Wait for an uprising; fight it there or give it up.
+- [ ] Commandeer one (needs 4 spare crew).
+- [ ] Raze a place and pick what happens to the people. It shows as ruins; its market and job board are gone. A fleet mate sees the ruins too.
+- [ ] Hail a trader: shake them down; plunder one.
+- [ ] Take a ⚠ quiet job from a job board and do it; take another and tip off the target.
+- [ ] After dirty work, kind crew have "Troubled by what we did".
