@@ -193,7 +193,7 @@ function open(o) {   // o: { B, D, S (our ship, for its model), settings, done(r
   function doHelm(h) { if (st.replay) return; if (MP && MP.role === 'client') { const w = BT.helmWhy(B, ME, h); if (w) { o.sound('alert'); o.toast(w); return; } MP.send({ k: 'h', o: h }); tutNext('helm'); st.mode = null; st.helmKind = null; o.sound('click'); o.toast('Helm move sent.'); draw(); return; }
     const e = BT.helm(B, ME, h); if (e) { o.sound('alert'); o.toast(e); return; } if (MP && MP.role === 'host') MP.publish(); tutNext('helm'); st.mode = null; st.helmKind = null; draw(); animateNew(); }
   // the panel
-  function draw() {
+  function draw() { if (st.ended) return;   // the summary stays put (fleet check-ins ask for redraws)
     if (B.waiting !== st.waitFor) { st.waitFor = B.waiting; st.waitSince = Date.now(); }
     const s = g(), P = $('#bpanel'), mv = BT.movesOf(B, s, D), waiting = B.waiting === ME, q = B.queued[ME], ord = BT.turnOrder(B, B.R.orderAhead), R = B.R;
     const who = id => { const x = BT.shipById(B, id); return x ? `<span class="bchip" style="--sc:${SIDE[x.side].col}" title="${esc(cap(x.name))}"><span class="bshape">${SIDE[x.side].shape}</span>${esc(x.icon || '')} ${esc(x.name.replace(/^the /, '').split(' ')[0])}</span>` : ''; };
@@ -270,11 +270,11 @@ function open(o) {   // o: { B, D, S (our ship, for its model), settings, done(r
         if (!st.replay && B.waiting && !B.queued[B.waiting]) break; if (st.closing) return; }
       if (MP && MP.role === 'host') MP.publish(); } while (st.again && !B.over && !st.closing);
       if (st.replay) { await replayEnd(); return; } if (o.save && !MP) o.save(B); if (B.over) await end(); else { draw(); if (B.waiting === ME) o.sound('cam'); } } finally { st.busy = false; } }
-  async function replayEnd() { const R = BT.result(B), title = R.result === 'won' ? 'Victory' : R.result === 'lost' ? 'Beaten back' : R.result === 'withdrew' ? 'Withdrawn' : 'They pulled back'; if (V) V.preset('overview');
+  async function replayEnd() { st.ended = true; const R = BT.result(B), title = R.result === 'won' ? 'Victory' : R.result === 'lost' ? 'Beaten back' : R.result === 'withdrew' ? 'Withdrawn' : 'They pulled back'; if (V) V.preset('overview');
     $('#bpanel').innerHTML = `<section class="bsum" role="region" aria-label="Replay over"><h2>▶ Replay over: ${title}</h2><p>${R.rounds} rounds · ${R.disabled.length} enemy ship${R.disabled.length === 1 ? '' : 's'} disabled.</p><div class="row"><button class="btn primary" id="bback">Close</button></div></section>`;
     o.announce('Replay over. ' + title + '.'); $('#bback').onclick = () => close(); $('#bback').focus(); }
   async function end() {
-    const R = BT.result(B, ME), won = R.result === 'won', res = o.done ? o.done(R) : {}; o.music(won ? 'victory' : R.result === 'lost' ? 'defeat' : 'battle'); if (V) V.preset('overview');
+    st.ended = true; const R = BT.result(B, ME), won = R.result === 'won', res = o.done ? o.done(R) : {}; o.music(won ? 'victory' : R.result === 'lost' ? 'defeat' : 'battle'); if (V) V.preset('overview');
     const stats = B.stats.gale, title = won ? 'Victory' : R.result === 'lost' ? 'Beaten back' : R.result === 'withdrew' ? 'Withdrawn' : 'They pulled back';
     $('#bpanel').innerHTML = `<section class="bsum" role="region" aria-label="Battle summary"><h2>${won ? '🏆' : R.result === 'lost' ? '✖' : '⚑'} ${title}</h2><p>${R.rounds} rounds · ${R.disabled.length} enemy ship${R.disabled.length === 1 ? '' : 's'} disabled.</p>
       <h4>Salvage</h4><p>${res && res.got && Object.keys(res.got).length ? Object.entries(res.got).map(([k, v]) => v + ' ' + k).join(', ') : 'None.'}</p>
