@@ -126,6 +126,7 @@ A new mission type alongside the automated combat. Built in three playable stage
 ## Needs scoping
 - [ ] Later: the Game Room: one buildable room (ship, station or colony) holding a package of Mat's games (cards, pool, slots, jukebox, chess, checkers, Pitch, arcade cabinets), single player against crew and multiplayer from the station through the battle lobby, betting your own credits. Mat to pick the games (and send Game Pad if wanted). Scoped Dec 14.
 - [ ] Choose your path: factions, influence and the shady side (scoped Dec 14; full design in docs/design.md, "Factions, influence and choosing your path"). Folds in: each ark's own currency, trade runs to native peoples, jobs board rescue and scan jobs, raider bases to track down, food types split, retaliation part 2.
+  - [ ] Before starting A: ask Mat what to do about Landfall (starter factions, the same in every game, as a safe harbour; or no factions). He asked to be reminded.
   - [ ] A: Powers and local factions, influence tiers (planet → system → galaxy), allies and rivals, renown, a standings screen; the galaxy updating on the real calendar.
   - [ ] B: commodities (about 35–45, their own cargo hold), economy types, markets with supply and demand, faction states.
   - [ ] C: faction job boards, bounty hunting with the battle system, rare goods, selling scan data, engineers.
