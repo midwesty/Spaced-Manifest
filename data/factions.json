@@ -760,6 +760,19 @@
           25,
           1.0
         ]
+      },
+      "bounty": {
+        "label": "Bounty",
+        "icon": "🎯",
+        "about": "A wanted raider, {target}, was last seen in {sys}. Go there and take them down (a Flagship hunt).",
+        "pay": [
+          90,
+          3
+        ],
+        "days": [
+          20,
+          1.0
+        ]
       }
     },
     "byType": {
@@ -767,7 +780,8 @@
         "courier": 2,
         "survey": 2,
         "supply": 1,
-        "escort": 1
+        "escort": 1,
+        "bounty": 1
       },
       "cooperative": {
         "supply": 3,
@@ -782,7 +796,8 @@
       "militia": {
         "escort": 3,
         "courier": 1,
-        "supply": 1
+        "supply": 1,
+        "bounty": 3
       },
       "cartel": {
         "cargo": 2,
@@ -793,6 +808,44 @@
         "supply": 1,
         "survey": 1
       }
+    },
+    "targets": {
+      "first": [
+        "Vex",
+        "Marrow",
+        "Kesh",
+        "Dolan",
+        "Ysolde",
+        "Brann",
+        "Quill",
+        "Tamsin",
+        "Orrin",
+        "Sable",
+        "Jory",
+        "Nadia"
+      ],
+      "epithet": [
+        "the Red",
+        "Two-Knives",
+        "the Gull",
+        "Grinner",
+        "the Quiet",
+        "Half-Moon",
+        "the Butcher",
+        "Sixpence",
+        "Lantern-Eye",
+        "the Late"
+      ],
+      "ship": [
+        "Black Tally",
+        "Mercy Not",
+        "Grey Widow",
+        "Last Coin",
+        "Hungry Wake",
+        "Rusted Saint",
+        "Cold Errand",
+        "Brass Jaw"
+      ]
     }
   },
   "standingEffects": {
@@ -834,5 +887,348 @@
     "halfLifeDays": 3,
     "keepDays": 12,
     "share": 40
+  },
+  "engineers": {
+    "_about": "v0.142 (phase C2): engineers, made fresh for every galaxy (3-5). Each does Mk IV plans for 1-2 room types from their specialty and fits 2-3 signature mods (one mod per room). They work for you once you're Cordial with whoever runs their home. Rapport grows with every job and favour; a mod opens at each rapport step. Names and numbers are placeholders for the Builder.",
+    "perGalaxy": [
+      3,
+      5
+    ],
+    "unlockStanding": 20,
+    "mk4": {
+      "credits": 200,
+      "material": 6
+    },
+    "mod": {
+      "credits": 150,
+      "material": 4
+    },
+    "favour": {
+      "n": 5,
+      "rapport": 1
+    },
+    "first": [
+      "Ada",
+      "Bram",
+      "Celise",
+      "Dov",
+      "Esme",
+      "Fenn",
+      "Galen",
+      "Hollis",
+      "Inez",
+      "Juno",
+      "Kit",
+      "Lorne",
+      "Mags",
+      "Nils",
+      "Odile",
+      "Pell"
+    ],
+    "titles": [
+      "the Tinker",
+      "of the Long Bench",
+      "Rivet",
+      "the Patient",
+      "Old",
+      "the Quick",
+      "Sparks",
+      "the Careful"
+    ],
+    "specialties": {
+      "guns": {
+        "label": "Weapons",
+        "icon": "🔫",
+        "rooms": [
+          "gun_pod",
+          "missile_rack",
+          "drone_bay",
+          "shield_projector",
+          "ecm_suite",
+          "tractor_beam",
+          "harpoon_bay"
+        ],
+        "material": [
+          "titanium",
+          "sensors",
+          "unlicensed_arms"
+        ]
+      },
+      "power": {
+        "label": "Power and workshops",
+        "icon": "⚡",
+        "rooms": [
+          "reactor",
+          "power_storage",
+          "workshop",
+          "fabricator"
+        ],
+        "material": [
+          "copper",
+          "radioactives",
+          "rare_earths"
+        ]
+      },
+      "life": {
+        "label": "Life support and care",
+        "icon": "🫁",
+        "rooms": [
+          "air_scrubber",
+          "water_reclaimer",
+          "water_reservoir",
+          "medbay",
+          "cryo_bay"
+        ],
+        "material": [
+          "polymers",
+          "vaccines",
+          "electronics"
+        ]
+      },
+      "farms": {
+        "label": "Farms and kitchens",
+        "icon": "🌱",
+        "rooms": [
+          "hydroponics",
+          "aquaculture",
+          "arboretum",
+          "husbandry",
+          "galley"
+        ],
+        "material": [
+          "fertiliser",
+          "spices",
+          "spore_cultures"
+        ]
+      },
+      "science": {
+        "label": "Science",
+        "icon": "🔬",
+        "rooms": [
+          "lab",
+          "xeno_lab",
+          "observation",
+          "comms"
+        ],
+        "material": [
+          "data_cores",
+          "sensors",
+          "lumen_resin"
+        ]
+      },
+      "haul": {
+        "label": "Hauling and mining",
+        "icon": "⛏",
+        "rooms": [
+          "cargo_hold",
+          "mining_bay",
+          "hangar",
+          "docking_bay",
+          "quartermaster"
+        ],
+        "material": [
+          "machine_parts",
+          "hull_plating",
+          "titanium"
+        ]
+      }
+    },
+    "mods": {
+      "twin_feed": {
+        "label": "Twin-feed",
+        "spec": "guns",
+        "rooms": [
+          "gun_pod"
+        ],
+        "out": 1.3,
+        "about": "A second feed: the guns fire faster."
+      },
+      "hot_rails": {
+        "label": "Hot rails",
+        "spec": "guns",
+        "rooms": [
+          "missile_rack"
+        ],
+        "out": 1.25,
+        "about": "Missiles leave faster and hit harder."
+      },
+      "swarm_logic": {
+        "label": "Swarm logic",
+        "spec": "guns",
+        "rooms": [
+          "drone_bay"
+        ],
+        "out": 1.25,
+        "about": "Drones that work as a pack."
+      },
+      "layered_field": {
+        "label": "Layered field",
+        "spec": "guns",
+        "rooms": [
+          "shield_projector",
+          "ecm_suite"
+        ],
+        "out": 1.3,
+        "about": "Two thin fields instead of one thick one."
+      },
+      "overdrive": {
+        "label": "Overdrive",
+        "spec": "power",
+        "rooms": [
+          "reactor"
+        ],
+        "out": 1.2,
+        "about": "Runs hotter, makes more."
+      },
+      "deep_cells": {
+        "label": "Deep cells",
+        "spec": "power",
+        "rooms": [
+          "power_storage"
+        ],
+        "out": 1.4,
+        "about": "Holds more charge."
+      },
+      "fine_tolerances": {
+        "label": "Fine tolerances",
+        "spec": "power",
+        "rooms": [
+          "fabricator",
+          "workshop"
+        ],
+        "out": 1.25,
+        "about": "Less waste, faster work."
+      },
+      "lung_lattice": {
+        "label": "Lung lattice",
+        "spec": "life",
+        "rooms": [
+          "air_scrubber"
+        ],
+        "out": 1.3,
+        "about": "A finer filter: more air from the same room."
+      },
+      "triple_loop": {
+        "label": "Triple loop",
+        "spec": "life",
+        "rooms": [
+          "water_reclaimer",
+          "water_reservoir"
+        ],
+        "out": 1.3,
+        "about": "Every drop goes round three times."
+      },
+      "clean_room": {
+        "label": "Clean room",
+        "spec": "life",
+        "rooms": [
+          "medbay",
+          "cryo_bay"
+        ],
+        "out": 1.25,
+        "about": "Fewer infections, faster recovery."
+      },
+      "deep_root": {
+        "label": "Deep root",
+        "spec": "farms",
+        "rooms": [
+          "hydroponics",
+          "arboretum"
+        ],
+        "out": 1.3,
+        "about": "Longer roots, bigger yields."
+      },
+      "shoal_pens": {
+        "label": "Shoal pens",
+        "spec": "farms",
+        "rooms": [
+          "aquaculture"
+        ],
+        "out": 1.3,
+        "about": "Fish school; fish grow."
+      },
+      "happy_herd": {
+        "label": "Happy herd",
+        "spec": "farms",
+        "rooms": [
+          "husbandry"
+        ],
+        "out": 1.25,
+        "about": "Calmer animals, more from each."
+      },
+      "slow_simmer": {
+        "label": "Slow simmer",
+        "spec": "farms",
+        "rooms": [
+          "galley"
+        ],
+        "out": 1.25,
+        "about": "Better meals from the same stores."
+      },
+      "long_ear": {
+        "label": "Long ear",
+        "spec": "science",
+        "rooms": [
+          "comms"
+        ],
+        "out": 1.3,
+        "about": "Hears further and clearer."
+      },
+      "clean_bench": {
+        "label": "Clean bench",
+        "spec": "science",
+        "rooms": [
+          "lab",
+          "xeno_lab"
+        ],
+        "out": 1.3,
+        "about": "Tidy science is faster science."
+      },
+      "far_glass": {
+        "label": "Far glass",
+        "spec": "science",
+        "rooms": [
+          "observation"
+        ],
+        "out": 1.3,
+        "about": "A bigger mirror."
+      },
+      "packed_racks": {
+        "label": "Packed racks",
+        "spec": "haul",
+        "rooms": [
+          "cargo_hold"
+        ],
+        "out": 1.35,
+        "about": "Racks that fold into each other."
+      },
+      "deep_bore": {
+        "label": "Deep bore",
+        "spec": "haul",
+        "rooms": [
+          "mining_bay"
+        ],
+        "out": 1.3,
+        "about": "A longer drill, a richer seam."
+      },
+      "quick_cradle": {
+        "label": "Quick cradle",
+        "spec": "haul",
+        "rooms": [
+          "hangar",
+          "docking_bay",
+          "quartermaster"
+        ],
+        "out": 1.2,
+        "about": "Faster turnarounds."
+      },
+      "lean_draw": {
+        "label": "Lean draw",
+        "spec": "*",
+        "rooms": "*",
+        "power": 0.6,
+        "about": "Same work on less power (any room in their specialty)."
+      }
+    }
   }
 }

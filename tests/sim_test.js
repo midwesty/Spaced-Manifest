@@ -3388,5 +3388,38 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(Array.isArray(A.holdings()), 'a holdings list exists');
   ok(Array.isArray(A.fleetInfo().gl) && A.fleetInfo().gl.length > 0, 'the galaxy record travels in check-ins');
 }
+// ---- 142. v0.142: phase C2: bounty hunting and engineers ----
+{
+  const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 15, 7)); A.newGame(4242); A.createCaptain({ name: { first: 'M', last: 'C2' } });
+  // a bounty on a board somewhere (search a few calendar stretches)
+  let bj = null, bv = null; for (let h = 0; h < 30 && !bj; h++) { A.setClock(() => Date.UTC(2026, 11, 15, 7) + h * 4 * 3600e3); for (const q of A.S.map.systems) for (const v of A.villagesIn(q.id)) { const j = A.boardOf(v.id).find(x => x.type === 'bounty' && x.tier === 0); if (j && !bj) { bj = j; bv = v; } } }
+  ok(!!bj, 'boards post bounties' + (bj ? ': ' + bj.label : ''));
+  if (bj) { A.discoverVillage(bv, 'scan', true); A.S.map.here = bv.sys; A.S.map.trip = null; ok(A.takeJob(bv.id, bj.id) === '', 'take the bounty');
+    A.S.map.here = bj.destSys === bv.sys ? A.S.map.systems.find(q => q.id !== bv.sys).id : bv.sys; ok(/last seen/.test(A.engageBounty(bj.id)), 'you have to go where they were seen');
+    A.S.map.here = bj.destSys; ok(A.engageBounty(bj.id) === '', 'go after them');
+    const t0 = A.econ().treasury; A.battleFinish({ result: 'won', mission: 'flagship', faction: 'raiders', disabled: [], noPrize: true, tier: 1 });
+    ok(!A.fjobs().active.some(x => x.id === bj.id) && A.econ().treasury >= t0 + bj.pay, 'a won Flagship hunt pays the bounty'); }
+  // engineers
+  const E = A.engineersIn(''); ok(E.length >= 3 && E.length <= 5, 'the galaxy has ' + E.length + ' engineers');
+  const B = freshSim(); B.setClock(() => Date.UTC(2026, 11, 15, 7)); B.newGame(4242); B.createCaptain({ name: { first: 'M', last: 'C2b' } });
+  ok(JSON.stringify(B.engineersIn('').map(e => e.name + e.place)) === JSON.stringify(E.map(e => e.name + e.place)), 'the same engineers for anyone');
+  const C = freshSim(); C.setClock(() => Date.UTC(2026, 11, 15, 7)); C.newGame(9999); C.createCaptain({ name: { first: 'M', last: 'C2c' } });
+  ok(JSON.stringify(C.engineersIn('').map(e => e.name)) !== JSON.stringify(E.map(e => e.name)), 'and fresh in another galaxy');
+  ok(E.every(e => e.mk4.length >= 1 && e.mk4.length <= 2 && e.mods.length >= 2), 'each does Mk IV for 1-2 rooms and knows 2-3 mods');
+  const e = E[0], v = A.villageById(e.place); ok(/found/.test(A.engineerWhy(e)), 'find their place first');
+  A.discoverVillage(v, 'scan', true); const top = A.factionsAt(e.place)[0]; if (top) { A.addStanding(top.f.id, -100); ok(/Cordial/.test(A.engineerWhy(e)), 'they need you to be Cordial with whoever runs their home'); A.addStanding(top.f.id, 130); }
+  A.S.map.here = e.sys; A.S.map.trip = null; ok(A.engineerWhy(e) === '', 'then they work for you');
+  // Mk IV: a room of their type at Mk III
+  const r0 = A.S.rooms.find(q => q.type !== 'bridge'); const r = Object.assign(JSON.parse(JSON.stringify(r0)), { uid: A.S.uid++, type: e.mk4[0], built: true, cond: 100, mk: 3 }); delete r.up; delete r.mod; delete r.mk4ok; A.S.rooms.push(r); A.relink();
+  ok(/engineer/.test(A.canUpgrade(r.uid)), 'Mk IV needs an engineer');
+  A.econ().treasury = 5000; ok(/want/.test(A.buyMk4(e.id, r.uid)), 'they want their material');
+  A.cargo()[e.material] = 30; ok(A.buyMk4(e.id, r.uid) === '' && r.mk4ok, 'Mk IV plans');
+  A.S.res.parts = 9999; A.S.res.metals = 9999; for (const k in A.S.res) A.S.res[k] = 9999; ok(A.canUpgrade(r.uid) === '', 'then the crew can upgrade it');
+  const out3 = A.TIER(r).out; r.mk = 4; ok(A.TIER(r).out > out3, 'Mk IV makes more');
+  // a mod
+  const m = A.modsOpen(e).find(x => A.modFits(x, r, e)); if (m) { const o0 = A.TIER(r).out, pw0 = A.TIER(r).power; ok(A.fitMod(e.id, r.uid, m) === '' && r.mod === m, 'fit ' + m); ok(A.TIER(r).out > o0 || A.TIER(r).power < pw0, 'the mod changes the room'); }
+  const st0 = A.engState(e.id).rapport, fav = A.favourFor(e); A.cargo()[fav.good] = 10; ok(A.doFavour(e.id) === '' && A.engState(e.id).rapport === st0 + 1, 'a favour builds rapport');
+  ok(A.modsOpen(e).length >= Math.min(e.mods.length, 2), 'and opens more mods');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

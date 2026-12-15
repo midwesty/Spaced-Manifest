@@ -1086,7 +1086,7 @@
    "id": "panel:board",
    "cat": "space",
    "title": "Job boards",
-   "text": "Every village, outpost and trading post posts work: couriers, cargo runs, supply and relief requests, escorts and surveys. Done jobs pay, raise your standing and renown, and give that faction a little more pull here. Better jobs open as they come to like you. You can also sell them charts of systems you've visited.",
+   "text": "Every village, outpost and trading post posts work: couriers, cargo runs, supply and relief requests, escorts, surveys and bounties (go to where the target was seen, then 🎯 Go after them in Our jobs: a Flagship hunt). Done jobs pay, raise your standing and renown, and give that faction a little more pull here. Better jobs open as they come to like you. You can also sell them charts of systems you've visited.",
    "_placeholder": true
   },
   {
@@ -1094,6 +1094,13 @@
    "cat": "space",
    "title": "Our jobs",
    "text": "Jobs we've taken. Deliveries finish when we reach the place; surveys when the planet's scan reaches level 2; supplies are handed over on the board that asked. Late or dropped jobs cost standing.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:engineer",
+   "cat": "space",
+   "title": "Engineers",
+   "text": "Engineers are made fresh for every galaxy. Each draws Mk IV plans for a room type or two (the room must be Mk III; your crew then do the upgrade) and fits signature mods, one per room. They want credits and a material from your hold. Every job and favour builds rapport and opens another mod. A friend's galaxy may have the engineer you need.",
    "_placeholder": true
   }
  ],

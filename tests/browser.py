@@ -372,6 +372,14 @@ def steps(pg, name):
             if pg.evaluate("SIM.fjobs().active.length") < 1: errors.append(f'{name}: taking a job did nothing')
         no_overflow(pg, name, 'job board')
         pg.screenshot(path=f'{SHOTS}/{name}_5h5_board.png', full_page=True)
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+        eid = pg.evaluate("(SIM.engineersIn('')[0] || {}).id || ''")   # v0.142: an engineer's workshop
+        if not eid: errors.append(f'{name}: the galaxy has no engineers')
+        else:
+            pg.evaluate("id => UI_DEBUG.openEngineer(id)", eid); pg.wait_for_timeout(300)
+            if 'Mk IV plans for' not in pg.evaluate("(document.querySelector('.sheet') || document.body).textContent"): errors.append(f'{name}: the engineer sheet did not open')
+            no_overflow(pg, name, 'engineer')
+            pg.screenshot(path=f'{SHOTS}/{name}_5h6_engineer.png', full_page=True)
         pg.screenshot(path=f'{SHOTS}/{name}_5h4_market.png', full_page=True)
         pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
     pg.evaluate("h => { SIM.S.map.here = h; SIM.cargo().grains = 6; }", here0)

@@ -777,3 +777,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Tier ★ jobs say they need Cordial or Friendly standing.
 - [ ] Space → Factions → Our jobs: drop one (it asks first; standing drops).
 - [ ] At a friendly place, the market says you pay less. Sell charts on the job board after visiting a few systems.
+
+## v0.142 — phase C2
+- [ ] Find a 🎯 Bounty on a militia's job board. Take it, fly to where the target was seen, Space → Factions → Our jobs → Go after them. Win the Flagship hunt: it pays.
+- [ ] Space → Factions → Engineers: how many the galaxy has; find one at an outpost or trading post. Get Cordial with whoever runs it.
+- [ ] Open the engineer (place card 🔧): buy Mk IV plans for a Mk III room of their type (needs their material in the hold), then upgrade the room from its card to Mk IV.
+- [ ] Fit a signature mod; bring them a favour; another mod opens.

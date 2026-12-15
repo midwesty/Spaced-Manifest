@@ -1,5 +1,12 @@
 # Build log
 
+## v0.142.0 — phase C2: bounty hunting and engineers (Dec 15, 2026)
+- Bounties on job boards (mostly from militias and governments; never at Landfall): a wanted raider with a name and a ship, last seen in a nearby system. Take the job, go there, then Space → Factions → Our jobs → 🎯 Go after them: a Flagship hunt (harder for better-paid tiers). Win and the bounty pays, with standing and renown. Lose or pull back and it stands until it runs out.
+- Engineers: 3 to 5 in every galaxy, made fresh from the galaxy, at outposts and trading posts. Each has a specialty (weapons, power and workshops, life support and care, farms and kitchens, science, hauling and mining).
+  - Mk IV: a new top mark, 2× output. Each engineer draws Mk IV plans for 1-2 room types (the room must be Mk III; the crew then do the upgrade as usual). No galaxy has them all: a friend's galaxy may have the one you need.
+  - Signature mods: 2-3 per engineer, one per room (for example Twin-feed for gun pods, Lung lattice for air scrubbers, Lean draw: less power for any room in their line).
+  - They work for you once whoever runs their home rates you Cordial, and you need to be in their system. They want credits and their material (a trade good) from the hold. Each plan, mod or favour (bringing goods they need) builds rapport and opens another mod.
+- Find them: the place card shows its engineer; Space → Factions → Engineers lists the ones you've found and how many more the galaxy has.
 ## v0.141.0 — phase C1: job boards, what standing does, selling charts, the galaxy record (Dec 15, 2026)
 - Every village, outpost and trading post has a 📋 Job board (on its card). Jobs: courier (just get there), cargo run (they load goods into our hold for another place), supply request (bring goods they need), relief run (during Famine or Outbreak, paying well), escort (flown as Space → Missions → Escort a convoy) and survey (scan a planet to level 2). The board is the same for anyone at the same time and changes every few real hours.
 - Each job has a tier. Tier 2 jobs need Cordial standing with the faction posting them, tier 3 need Friendly; they pay more and raise standing more. Done jobs pay credits, standing and renown, and give the faction a little more pull in its system. Late or dropped jobs cost standing. Up to 5 jobs at once; they're listed in Space → Factions → Our jobs.

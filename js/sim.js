@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.141.0';
+const VERSION = '0.142.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -269,7 +269,7 @@ function addRoom(type, cells, built, variant, rot, finish, deck) {
   S.rooms.push(r); return r;
 }
 const buildNeed = r => r.cells.length * 3;
-const TIER = r => D.up.tiers[(r.mk || 1) - 1] || D.up.tiers[0];
+const TIER = r => { const t = D.up.tiers[(r.mk || 1) - 1] || D.up.tiers[0]; return r.mod && D.fac ? modTier(t, r.mod) : t; };   // v0.142: an engineer's mod changes a room's output or power
 /* Access: corridors and built walk-through rooms form a network flooding out from the main deck's core rooms
    (bridge, cryo bay, AI core). Lifts at the same spot on neighboring decks form a shaft that carries the network
    up and down. A room works when it touches that network. */
@@ -932,6 +932,7 @@ function canUpgrade(uid) {
   if (!r.built) return 'Finish building it first.';
   if (r.up) return 'Already being upgraded.';
   if (!D.up.tiers[(r.mk || 1)]) return 'Already at the top mark.';
+  if (D.up.tiers[(r.mk || 1)].engineer && !r.mk4ok) return 'Mk IV needs an engineer’s plans. Engineers work at outposts and trading posts (Space → Factions → Engineers).';
   if (S.rooms.some(q => q.up)) return 'One upgrade at a time: the crew is busy on another.';
   return afford(upgradeCost(r));
 }
@@ -5695,6 +5696,8 @@ function boardOf(vid) {   // what's on offer here this stretch of the calendar
     if (!type) { let x = r() * ks.reduce((a, k) => a + by[k], 0); type = ks[0]; for (const k of ks) { x -= by[k]; if (x <= 0) { type = k; break; } } }
     const T = J.types[type], tier = Math.min(2, Math.floor(r() * r() * 3)), id = 'j' + hstr(vid + ':' + tick + ':' + i).toString(36), j = { id, type, tier, poster: f.id, posterName: f.name, at: vid, atName: v.name, sys: v.sys };
     if (['courier', 'cargo', 'escort'].includes(type)) { if (!places.length) continue; const ds = places.map(p => [p, lyBetween(sysOf(p.sys), sy)]).sort((a, b) => a[1] - b[1]).slice(0, 8), d = ds[Math.floor(r() * ds.length)]; j.dest = d[0].id; j.destName = d[0].name; j.destSys = d[0].sys; j.ly = d[1]; }
+    if (type === 'bounty' && landfallPlace(v)) continue;
+    if (type === 'bounty') { const ds = [sy].concat(places.map(p => sysOf(p.sys))).filter(Boolean).filter((q, k, arr) => arr.indexOf(q) === k).map(q => [q, lyBetween(q, sy)]).sort((a, b) => a[1] - b[1]).slice(0, 5), d = ds[Math.floor(r() * ds.length)]; j.destSys = d[0].id; j.ly = d[1]; j.target = bountyTarget(id); }
     if (type === 'cargo') { const made = m ? m.rows.filter(x => x.made && !x.banned && !x.G.live && !x.G.rare) : []; if (!made.length) continue; const g = made[Math.floor(r() * made.length)]; j.good = g.good; j.n = T.n[0] + Math.floor(r() * (T.n[1] - T.n[0] + 1)); }
     if (type === 'supply' || type === 'relief') { const grp = type === 'relief' ? (st === 'famine' ? 'food' : 'medical') : null, want = m ? m.rows.filter(x => !x.G.rare && !x.G.live && x.canSell && (grp ? x.G.group === grp : x.wanted)) : []; if (!want.length) continue; const g = want[Math.floor(r() * want.length)]; j.good = g.good; j.n = T.n[0] + Math.floor(r() * (T.n[1] - T.n[0] + 1)); j.pay = Math.round(g.sell * j.n * T.mul * J.tierPay[tier]); j.state = st; }
     if (type === 'survey') { const pls = []; for (const q of [sy].concat(places.map(p => sysOf(p.sys))).filter(Boolean)) for (const pl of q.planets || []) if ((pl.scan || 0) < 2 && pl.biome !== 'gas_giant') pls.push([pl, q]); if (!pls.length) continue; const [pl, q] = pls[Math.floor(r() * Math.min(pls.length, 6))]; j.planet = pl.id; j.planetName = pl.name; j.destSys = q.id; j.ly = lyBetween(q, sy); }
@@ -5704,7 +5707,7 @@ function boardOf(vid) {   // what's on offer here this stretch of the calendar
   return out;
 }
 function fjobText(j) { const T = D.fac.jobs.types[j.type], G = j.good && D.cmd ? D.cmd.goods[j.good] : null, dsy = sysOf(j.destSys);
-  return T.about.replace('{dest}', (j.destName || '') + (dsy ? ' in ' + dsy.name : '')).replace('{n}', j.n || '').replace('{good}', G ? G.label.toLowerCase() : '').replace('{planet}', j.planetName || '').replace('{sys}', dsy ? dsy.name : '').replace('{state}', j.state && D.cmd.states[j.state] ? D.cmd.states[j.state].label : ''); }
+  return T.about.replace('{target}', j.target || '').replace('{dest}', (j.destName || '') + (dsy ? ' in ' + dsy.name : '')).replace('{n}', j.n || '').replace('{good}', G ? G.label.toLowerCase() : '').replace('{planet}', j.planetName || '').replace('{sys}', dsy ? dsy.name : '').replace('{state}', j.state && D.cmd.states[j.state] ? D.cmd.states[j.state].label : ''); }
 function jobWhy(j) {
   if (!j) return 'That job is gone.'; const Q = fjobs(), J = D.fac.jobs; if (Q.done[j.id] || Q.active.some(x => x.id === j.id)) return 'Already taken.';
   if (Q.active.length >= J.maxActive) return 'We already have ' + J.maxActive + ' jobs on. Finish or drop one first.';
@@ -5756,6 +5759,56 @@ function sellCharts(vid) {
   econ().treasury += c.total; const st = Math.min(C.standingMax, Math.max(1, Math.round(c.list.length / C.standingPer))); addStanding(c.buyer.f.id, st, 'bought our charts');
   log('🗺 Sold charts of ' + c.list.length + ' system' + (c.list.length > 1 ? 's' : '') + ' to ' + c.buyer.f.name + ' for ' + c.total + ' credits.', 'good'); return '';
 }
+/* ---------- v0.142: phase C2. Bounty hunting on job boards (fought as a Flagship hunt) and engineers: made fresh for every galaxy,
+   each with Mk IV plans for a room type or two and a few signature mods. ---------- */
+function bountyTarget(id) { const T = D.fac.jobs.targets, r = trfRand('target:' + id), pk = a => a[Math.floor(r() * a.length)]; return pk(T.first) + ' ' + pk(T.epithet) + ' of the ' + pk(T.ship); }
+function engageBounty(id) {   // called when we go after a bounty: the next Flagship hunt counts for it
+  const a = fjobs().active.find(x => x.id === id); if (!a || a.type !== 'bounty') return 'No such bounty.'; if (S.map.trip || S.map.here !== a.destSys) return 'They were last seen in ' + (sysOf(a.destSys) || {}).name + '.';
+  fjobs().engaged = id; return '';
+}
+function bountyOnBattle(res) { const Q = S.fj; if (!Q || !Q.engaged) return; const a = Q.active.find(x => x.id === Q.engaged); Q.engaged = null; if (!a || res.mission !== 'flagship') return; if (res.result === 'won') { jobDone(a); addRenown(a.destSys, 3); } else log('🎯 ' + a.target + ' got away this time. The bounty stands until it runs out.', 'warn'); }
+/* engineers */
+function engineersIn(br) {   // the same engineers for anyone who looks at this galaxy
+  const W = facWorld(); if (!W || !D.fac.engineers) return []; const g = W.gal[br || '']; if (!g) return []; if (g.eng) return g.eng;
+  const E = D.fac.engineers, r = trfRand('eng:' + g.seed), places = galaxyPlaces(br).filter(v => v.kind !== 'village'), pool = places.length >= 3 ? places : galaxyPlaces(br), specs = Object.keys(E.specialties), out = [], usedP = new Set();
+  const n = Math.min(pool.length, E.perGalaxy[0] + Math.floor(r() * (E.perGalaxy[1] - E.perGalaxy[0] + 1)));
+  for (let i = 0; i < n; i++) {
+    let v = null; for (let t = 0; t < 20 && (!v || usedP.has(v.id)); t++) v = pool[Math.floor(r() * pool.length)]; if (!v || usedP.has(v.id)) break; usedP.add(v.id);
+    const spec = specs[(Math.floor(r() * specs.length) + i) % specs.length], SP = E.specialties[spec], rooms = SP.rooms.slice(), mk4 = [];
+    const k = 1 + (r() < 0.5 ? 1 : 0); for (let q = 0; q < k && rooms.length; q++) mk4.push(rooms.splice(Math.floor(r() * rooms.length), 1)[0]);
+    const mods = Object.keys(E.mods).filter(m => E.mods[m].spec === spec || E.mods[m].spec === '*'), mine = []; const m = 2 + (r() < 0.5 ? 1 : 0); for (let q = 0; q < m && mods.length; q++) mine.push(mods.splice(Math.floor(r() * mods.length), 1)[0]);
+    const name = E.first[Math.floor(r() * E.first.length)] + ' ' + (r() < 0.5 ? E.titles[Math.floor(r() * E.titles.length)] : D.fac.fill.Surname[Math.floor(r() * D.fac.fill.Surname.length)]);
+    out.push({ id: 'e' + hstr(g.seed + ':' + v.id).toString(36), name, spec, place: v.id, placeName: v.name, sys: v.sys, mk4, mods: mine, material: SP.material[Math.floor(r() * SP.material.length)] });
+  }
+  g.eng = out; return out;
+}
+function engineerById(id) { for (const b of [''].concat(galaxySeeds().map(x => x[1]))) { const e = engineersIn(b).find(x => x.id === id); if (e) return e; } return null; }
+function engineersAt(vid) { const v = villageById(vid); if (!v) return []; const sy = sysOf(v.sys); return engineersIn(sy ? sy.br || '' : '').filter(e => e.place === vid); }
+function engState(id) { S.eng = S.eng || {}; return S.eng[id] = S.eng[id] || { rapport: 0 }; }
+function engineerWhy(e) {
+  if (!e) return 'No such engineer.'; if (!vstate().known[e.place]) return 'We haven’t found where they work.'; const top = factionsAt(e.place)[0];
+  if (top && facStanding(top.f.id) < D.fac.engineers.unlockStanding) return 'They only work for captains ' + top.f.name + ' rates Cordial or better.';
+  if (S.map.trip || S.map.here !== e.sys) return 'We need to be in ' + ((sysOf(e.sys) || {}).name || 'their system') + ' to deal with them.'; return '';
+}
+function modsOpen(e) { const st = engState(e.id); return e.mods.slice(0, 1 + (st.rapport || 0)); }
+function modFits(mod, r, e) { const M = D.fac.engineers.mods[mod]; if (!M) return false; if (M.rooms === '*') return D.fac.engineers.specialties[e.spec].rooms.includes(r.type); return M.rooms.includes(r.type); }
+function payEng(credits, good, n) { if (econ().treasury < credits) return 'That costs ' + credits + ' credits.'; if ((cargo()[good] || 0) < n) return 'They want ' + n + ' ' + D.cmd.goods[good].label.toLowerCase() + ' for the work (we have ' + (cargo()[good] || 0) + ').'; econ().treasury -= credits; cargo()[good] -= n; if (!cargo()[good]) delete cargo()[good]; return ''; }
+function buyMk4(eid, uid) {
+  const e = engineerById(eid), why = engineerWhy(e); if (why) return why; const r = S.rooms.find(q => q.uid === uid); if (!r || !r.built) return 'No such room.'; if (!e.mk4.includes(r.type)) return e.name + ' doesn’t do Mk IV for that room.';
+  if ((r.mk || 1) < 3) return 'Get it to Mk III first.'; if (r.mk4ok) return 'We already have the plans for it.'; const C = D.fac.engineers.mk4, p = payEng(C.credits, e.material, C.material); if (p) return p;
+  r.mk4ok = e.id; engState(e.id).rapport++; log('🔧 ' + e.name + ' drew up Mk IV plans for the ' + D.room[r.type].label + '. The crew can start the upgrade.', 'good'); return '';
+}
+function fitMod(eid, uid, mod) {
+  const e = engineerById(eid), why = engineerWhy(e); if (why) return why; const r = S.rooms.find(q => q.uid === uid); if (!r || !r.built) return 'No such room.'; if (!modsOpen(e).includes(mod)) return 'They won’t share that one with us yet.'; if (!modFits(mod, r, e)) return 'That mod doesn’t fit this room.';
+  const C = D.fac.engineers.mod, p = payEng(C.credits, e.material, C.material); if (p) return p; const old = r.mod; r.mod = mod; MODC = {}; engState(e.id).rapport++; SSC = null;
+  log('🔧 ' + e.name + ' fitted ' + D.fac.engineers.mods[mod].label + ' to the ' + D.room[r.type].label + (old ? ' (replacing ' + D.fac.engineers.mods[old].label + ')' : '') + '.', 'good'); return '';
+}
+function favourFor(e) { const r = trfRand(e.id + ':fav:' + politicsTick()), goods = Object.keys(D.cmd.goods).filter(g => ['dear', 'normal'].includes(D.cmd.goods[g].tier) && D.cmd.goods[g].group !== 'contraband'); return { good: goods[Math.floor(r() * goods.length)], n: D.fac.engineers.favour.n }; }
+function doFavour(eid) { const e = engineerById(eid), why = engineerWhy(e); if (why) return why; const f = favourFor(e), st = engState(e.id); if (st.favTick === politicsTick()) return 'They don’t need anything else right now.';
+  if ((cargo()[f.good] || 0) < f.n) return 'They’d like ' + f.n + ' ' + D.cmd.goods[f.good].label.toLowerCase() + '.'; cargo()[f.good] -= f.n; if (!cargo()[f.good]) delete cargo()[f.good]; st.rapport += D.fac.engineers.favour.rapport; st.favTick = politicsTick();
+  log('🔧 We brought ' + e.name + ' what they needed. They’ll show us more.', 'good'); return ''; }
+let MODC = {};
+function modTier(t, mod) { const k = t.mk + ':' + mod; if (MODC[k]) return MODC[k]; const M = (D.fac && D.fac.engineers && D.fac.engineers.mods[mod]) || {}; return MODC[k] = Object.assign({}, t, { out: t.out * (M.out || 1), power: t.power * (M.power || 1) }); }
 /* ---------- v0.105 (G2): villages, outposts and trading posts. Worked out from the galaxy's id for each system, so every captain finds
    the same places. You find them by being in the system for a few days (sensors help), by scanning a planet, or when our craft pass
    through; finds are shared with the fleet at check-in. Villagers come up to visit a ship in orbit, and colonies on the same world
@@ -6609,7 +6662,7 @@ function battleSetup(o) {
 function battleFinish(res) {   // the fight is over: what we got, what it cost
   const BR = D.battle.rules, out = { got: {}, xp: [], wear: 0, craft: [] }; if (!res) return out; S.battles = S.battles || { n: 0, won: 0, lost: 0 }; S.battles.n++;
   const won = res.result === 'won', n = (res.disabled || []).length, MI = (D.battle.missions || []).find(m => m.id === res.mission) || {};
-  try { factionsOnBattle(res); } catch (e) {}
+  try { factionsOnBattle(res); } catch (e) {} try { bountyOnBattle(res); } catch (e) {}
   let share = won ? 1 : res.result === 'held' ? BR.rewards.partialOnRetreat : 0;   // v0.128: mission bonuses on top
   if (share && MI.salvageMul) share *= MI.salvageMul; if (MI.bonusPerSaved && res.saved) share += MI.bonusPerSaved * res.saved; if (MI.bonus && res.flagDown) share += MI.bonus;
   if (won && n && !res.noPrize && res.home && D.battle.rules.prizeOnWin !== false) { const f = (D.battle.factions || []).find(x => x.id === res.faction), z = makePrize((f && f.people) || 'poignant', true); if (z) { z.name = String(res.disabled[0].name || z.name).replace(/^the /i, ''); z.fromBattle = true; S.stationMailQ = (S.stationMailQ || []).concat({ station: res.home, note: 'a prize ship from a fleet battle', payload: { v: 1, prize: z } }); out.prize = z.name; out.prizeAt = res.homeName || 'the station'; } }   // v0.136: a fleet battle's prize waits at the home station
@@ -6832,7 +6885,7 @@ function fingerprint() {
 }
 
 const api = {
-  cargo, cargoUsed, cargoCap, adminCargo, goodsRoom, fleetBranch, ledgerAdd, ledgerAll, influenceBoost, outputMul, scarcity, placeOwner, shipFaction, raiderFactionIn, holdings, standingMul, fjobs, boardOf, jobWhy, takeJob, dropJob, handOver, jobsDay, chartsFor, sellCharts, standingTier, craftHold, gatherDay, mkPlace, placeEconomy, factionState, placeState, placeBans, marketOf, tradeWhy, buyGood, sellGood, toStores, dumpGood, marketTick,
+  cargo, cargoUsed, cargoCap, adminCargo, goodsRoom, fleetBranch, TIER, engageBounty, engineersIn, engineerById, engineersAt, engState, engineerWhy, modsOpen, modFits, buyMk4, fitMod, favourFor, doFavour, ledgerAdd, ledgerAll, influenceBoost, outputMul, scarcity, placeOwner, shipFaction, raiderFactionIn, holdings, standingMul, fjobs, boardOf, jobWhy, takeJob, dropJob, handOver, jobsDay, chartsFor, sellCharts, standingTier, craftHold, gatherDay, mkPlace, placeEconomy, factionState, placeState, placeBans, marketOf, tradeWhy, buyGood, sellGood, toStores, dumpGood, marketTick,
   setClock, facWorld, galaxyOf, factionById, powerOf, factionsIn, factionsAt, factionRank, powersIn, factionKnown, facStanding, standingWord, powerStanding, renownOf, renownWord, addRenown, addStanding, factionsDay, galaxySeedOf, politicsTick,
   VERSION, DAY, DECKS, setData, jobsOf, jobAllowLeft, jobText, jobPost, jobCancel, jobsInfo, jobTakeIn, jobDoneIn, jobCanHandIn, jobHandOut, jobTakenMark, jobNote, putGift, peopleSystems, animalRoom, shipCondition, careInfo, addStationPrize, addRescued, battleStations, battleOn, battlesLeft, battleRank, okRooms, magCap, mag, fabricateWhy, fabricate, battleCrew, battleWhy, battleSetup, battleFinish, bookingDone, flightObj, flightPath, interceptPlan, flightsOut, meetCraft, catchUpWhy, sendEscort, meetWhy, planMeet, meetsStep, meetPack, meetDone, seedTakeAboard, seedHandBack, divertWhy, divertRun, runPath, pathAt, lineStops, lineRun, bookLine, bookingsStep, tenantRaidsDay, leaveDay, leaveText, answerLeave, findRoll, findOptions, workFind, findKind, findsDay, seedColoniesDay, seedBuildWhy, startSeedBuild, seedLaunchWhy, launchSeed, makeSeedShip, seedHandover, seedBreakUp, adoptSeedColony, adoptSeedBreakUp, seedLost, seedGrowWhy, colonyRelayWhy, buildColonyRelay, podFor, canLaunchPod, launchPod, podPoint, podCost, watchAlerts, answerAlert, watchWaits, locSys, hopToStation, stationMove, anchorSys, canHullCell, setHullCell, stationPullNote, pullShare, stationPullNow, sortiePlan, canSortie, launchSortie, autoSortie, sortieOut, bedsAll, bunkFor, npcDockNow, refreshDock, tripPoint, canStop, stopTravel, resumeTravel, retargetHop, crewNames, crewOf, rosterOf, slotAt, slotHist, whyLeft, settlersOf, npcTaken, raidOutcome, shipFates, fateOf, forcedEnds, npcLifeInfo, knownAboard, dismissFriends, shipById, pullMap, myPull, SWITCH_DEFAULTS, canInvite, inviteAboard, distressOdds, answerDistress, letDistressGo, rescueWreck, decideRescued, villagesIn, knownVillages, villageCount, villageById, discoverVillage, revealOnPlanet, villageOffer, villageTrade, villageFolk, neighboursOf, vstate, trafficNow, trafficHere, trafficMet, peopleName, hailShip, tradeOffer, tradeWith, swapNews, farFamilyDay, cultureDay, incidentMaybe, incidentsOpen, answerIncident, banned, unban, crewRel, tenantFamilies, barNightCfg, setBarNight, barNightNow, nextBarNight, partyNow, throwStationParty, lifeEvent, lifeEvInfo, eventIdsToday, sharedLifeEvents, openAt, hoursText, roomHours, roomOpen, bizHours, bizOpenNow, dayOff, leaseAtRoom, bizTakeMul, balProd, balUse, setBalance, resetBalance, visitorLoad, adminRestoreStation, adminStationSupplies, coRel, coRelAdd, coRelWord, renegOdds, renegotiate, swapLease, leaseReqs, answerReq, setTeamBase, teamGuardPower, teamBusy, answerRoute, routeMissing, news, lease, leaseCo, leaseActive, leaseById, leaseBoard, leaseDeals, leaseTerms, leaseSpots, canLease, signLease, endLease, leaseTraffic, leaseTierCap, leasePerk, hireTeams, teamOdds, teamReady, visitorsOnBoard, clearGuests, setGuests, guestsHere, guestLeaves, colonyVisitors, metInfo, sharedMet, flightsOnMap, myGuns, groupDefense, sharedTrails, taxRate, colTax, colRemit, setColonyTax, canColBiz, openColBiz, closeColBiz, bizFair, canDealBiz, dealBiz, colonyForMail, friendColonies, flightAttackForTest: o => flightAttack(o), craftOut, craftWhere, threatInfo, lureOf, colSpare, colKeep, basedAt, canBaseCraft, baseCraft, recallCraft, canColonyCraft, colonyCraft, freightPlan, canFreight, sendFreight, addFreightRoute, dropFreightRoute, destName, attackTrail, addContract, raidTrail, relayPoints, relayHop, canBuildRelay, buildRelay, newsMood, evRegion, pickKindForTest: () => pickKind(), gunneryInfo: () => gunnery(), adminFinishAll, adminEvent, chartedBy, lostTo, bringBack, rollCrew, lookFill, lookText, nameSwapOnce, knownNames, rollable, fleetOn, fleetState, fleetGroup, fleetCanSend, sendMax, sendAwake, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, shipSnapshot, snapKey, fleetEvFollow, fleetEventIn, fleetEvOut, fleetHzLog, fleetDockInfo, fleetCanDock, fleetDock, dockShared, dockMood, fleetShoreLeave, canDockHere, fleetTradeCheck, fleetTradePaid, giftStore, makeStation, stationNote, stationDonate, stationInfo, stationTake, stationGiveBack, fleetHoldStation, bankOf, bankDeposit, bankWithdraw, scheduleDrop, sysOf, stationSysGid, hallList, hallPost, hallBuy, hallCancel, stc, stcText, stcPropose, stcVote, stcTally, stcCount, stcCarry, stcBanned, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,
