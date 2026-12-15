@@ -4616,7 +4616,7 @@ function openTransfer(pid) {
 }
 function galeFleetHTML() {
   const F0 = HOME.S.fh || {}, gales = Object.assign({}, F0.gales || {});
-  for (const sid of Object.keys(STA.keep).concat(atHelm() ? [STA.id] : [])) { const E = engineFor(sid), ps = E && E.S.papers, x = ps && ps[ps.length - 1]; if (x) gales['st:' + sid] = Object.assign({}, x, { ship: E.S.station.name, at: Date.now() }); }
+  for (const sid of Object.keys(STA.keep).concat(atHelm() ? [STA.id] : [])) { const E = engineFor(sid), ps = E && E.S.papers, x = ps && ps[ps.length - 1]; if (x) gales['st:' + sid] = Object.assign({}, x, { ship: (E.S.station && E.S.station.name) || E.S.shipName || 'a station', at: Date.now() }); }   /* v0.145: a seed ship kept here has no station name */
   const F = Object.assign({}, F0, { gales }), ids = Object.keys(gales).filter(id => gales[id] && (id.startsWith('st:') || (F.members || []).some(m => m.id === id && m.status !== 'removed')));
   if (!ids.length) return `<section class="card"><p class="muted" style="margin:0">${fleetLive() ? 'No friend’s paper has come through yet. Each ship sends its Gale when a new issue prints.' : 'Join a fleet in Space → Comms to read your friends’ Daily Gales here.'}</p></section>`;
   const id = ids.includes(UI.galeShip) ? UI.galeShip : ids[0], x = F.gales[id], ship = HOME.bareShip(x.ship || shipName(id));

@@ -12,6 +12,7 @@
     "Quiet jobs on job boards: a faction wants a rival hurt (raid, blockade for some days, sabotage, protection, a captive brought in, or razing at the top tier). They pay well; some come with cover (half the chance of being seen, half the bounty). 🤫 Tip off the target instead: they pay something and like us; the one who hired us posts a bounty.",
     "Lawful work: Defend jobs (fight off raiders threatening a place).",
     "The crew react by personality: kind people are troubled (more for worse deeds), hard or greedy ones like the haul. Each person quietly keeps a conscience record for later (leaving and mutiny are on the roadmap).",
+    "Fix: the Captain's log could fail to open when a seed ship (rather than a station) was being kept nearby: its Gale had no station name. This was the rare \"reading 'name'\" error seen in testing last night.",
     "Fix: a pop-up whose first button was greyed out didn't take keyboard focus, so Escape couldn't close it. Pop-ups now focus their first usable control. Tidier engineer lists."
    ]
   },
