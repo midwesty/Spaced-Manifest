@@ -1,5 +1,12 @@
 # Build log
 
+## v0.144.0 — phase D2: captives (Dec 15, 2026)
+- Prisoners taken from raiders and boarded ships now belong to a faction (the pirate crew or cartel of the system), and each is crew, an officer or someone who matters to them. The prisoner card says who.
+- 📨 Ransom demand (instead of the old fixed ransom, for prisoners with a faction): the faction answers in 2 to 4 days. They pay (more for officers and people who matter, less when they're in Bust, more likely when we're well known there), send ships to take them back (militias and cartels most likely), or ignore us (ask again in a few days). A demand costs a little standing.
+- A rescue force shows up as Trouble: fight them off (the captive stays) or hand the captive over (a little standing back). Ignore it and they take them.
+- Hand over to their rivals: pick a rival faction present in the system. They pay, they like us more, and the captive's faction posts a bounty on us.
+- 🏝 Maroon: put them down on a planet in the system. Their faction may hear of it.
+- Rescued survivors can be held in the brig instead of freed ("⛓ Hold them in the brig"). The old choices (parole, join, send home free, release, hand over to a people) are still there.
 ## v0.143.0 — phase D1: Heat, bounties on us, hunters, smuggling, patrols (Dec 15, 2026)
 - Crimes count only when someone sees them. Each kind of deed has its own chance of being seen, raised by passing traffic and by the militias and governments in the system. (The deeds themselves arrive with D2 and D3; smuggling and resisting already count.)
 - A seen crime costs standing with the faction you wronged, and they post a bounty on us. It's honoured wherever that faction, its Power or the Power's allies are. Landfall is a safe harbour.

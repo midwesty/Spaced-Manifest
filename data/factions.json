@@ -1351,5 +1351,58 @@
       "chance": 0.06,
       "toll": 60
     }
+  },
+  "captives": {
+    "_about": "v0.144 (phase D2): outside prisoners carry the faction they were taken from. A ransom is a demand the faction answers after a few days: it pays, sends a rescue force, or ignores us (ask again later). Handing a captive to their rivals pays and pleases the rivals; their own faction posts a bounty. Marooning leaves them on a planet. Placeholders for the Builder.",
+    "rank": {
+      "crew": {
+        "label": "crew",
+        "w": 70,
+        "value": 1
+      },
+      "officer": {
+        "label": "an officer",
+        "w": 25,
+        "value": 2.5
+      },
+      "notable": {
+        "label": "someone who matters to them",
+        "w": 5,
+        "value": 6
+      }
+    },
+    "ransom": {
+      "base": 80,
+      "answerDays": [
+        2,
+        4
+      ],
+      "pay": 0.4,
+      "rescue": 0.25,
+      "payPerValue": 0.08,
+      "fearPerRenown": 0.002,
+      "bustMul": 0.5,
+      "rescueTypes": {
+        "militia": 1.6,
+        "cartel": 1.4,
+        "government": 1.0,
+        "company": 0.6,
+        "cooperative": 0.5,
+        "cult": 0.8
+      },
+      "againDays": 5,
+      "standing": -3
+    },
+    "handOver": {
+      "payMul": 1.2,
+      "rivalStanding": 6
+    },
+    "maroon": {
+      "seen": 0.3,
+      "standing": -4
+    },
+    "keepSurvivors": {
+      "crime": "kidnap"
+    }
   }
 }

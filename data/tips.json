@@ -1116,6 +1116,13 @@
    "title": "Wanted",
    "text": "Crimes only count when someone sees them: busy systems with militias and governments have more eyes. A seen crime gets a bounty from the faction you wronged, honoured wherever it or its friends are. Heat is all your bounties added up: more Heat, more hunters. Bounties run on the ship's clock: walking away doesn't clear them. They end when the hunters give up, after enough quiet time, or when you pay (in full where the faction is, or less through a cartel, which might get out).",
    "_placeholder": true
+  },
+  {
+   "id": "panel:captives",
+   "cat": "ship",
+   "title": "Captives",
+   "text": "Prisoners taken from raiders and other ships belong to a faction. Send that faction a ransom demand: a few days later they pay, send ships to take their people back, or ignore us (ask again later). Officers and people who matter fetch more. You can hand a captive to their rivals for credits (their own faction will put a bounty on us), or maroon them on a planet. Rescued survivors can be held in the brig instead of freed: that's kidnapping, if anyone sees.",
+   "_placeholder": true
   }
  ],
  "fixes": {

@@ -3454,5 +3454,27 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(pat, 'a hostile militia or government sends a patrol');
   ok(Array.isArray(A.fleetInfo().wd), 'fleet mates see we are wanted');
 }
+// ---- 144. v0.144: phase D2: captives ----
+{
+  const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 15, 7)); A.newGame(4242); A.createCaptain({ name: { first: 'M', last: 'D2' } });
+  const sy = A.S.map.systems.find(q => q.id !== A.D.cluster.home.id && A.factionsIn(q.id).some(x => x.f.power === 'pirates' || x.f.type === 'cartel') && A.factionsIn(q.id).length >= 3);
+  A.S.map.here = sy.id; A.S.map.trip = null; const x = A.makePrisoner('poignant', 'Grudge'); A.S.prisoners = [x];
+  ok(x.fac && A.factionById(x.fac) && ['crew', 'officer', 'notable'].includes(x.rank), 'a raider prisoner belongs to ' + (A.factionById(x.fac) || {}).name + ' (' + x.rank + ')');
+  ok(A.demandRansom(x.id) === '' && x.demand, 'send a ransom demand'); ok(/waiting/.test(A.demandRansom(x.id)), 'one demand at a time');
+  // answers over many tries: pay, rescue or ignore
+  const seen = { pay: 0, rescue: 0, ignore: 0 }; for (let k = 0; k < 60; k++) { const y = A.makePrisoner('poignant', 'Grudge'); y.demand = { at: A.S.t, answer: A.S.t - 1, amount: 100 }; A.S.prisoners = [y]; A.S.threats = []; const t0 = A.econ().treasury; A.ransomDay();
+    if (!A.S.prisoners.length) seen.pay++; else if (A.threats().some(t => t.kind === 'rescue')) seen.rescue++; else seen.ignore++; }
+  ok(seen.pay && seen.rescue && seen.ignore, 'they pay, come for them, or ignore us: ' + JSON.stringify(seen));
+  // a rescue force: hand over, or fight
+  const y = A.makePrisoner('poignant', 'Grudge'); A.S.prisoners = [y]; A.S.threats = []; const t = A.addThreat({ kind: 'rescue', f: y.fac, fname: 'them', prisoner: y.id, tier: 1, text: 'x' });
+  A.threatAnswer(t.id, 'fight'); A.battleFinish({ result: 'won', mission: 'skirmish', faction: A.threatBattle ? (A.factionById(y.fac).type === 'cartel' || A.factionById(y.fac).power === 'pirates' ? 'raiders' : 'patrol') : 'patrol', disabled: [], noPrize: true, tier: 1 });
+  ok(A.S.prisoners.length === 1 && !A.threats().length, 'beat the rescue and they stay');
+  const t2 = A.addThreat({ kind: 'rescue', f: y.fac, fname: 'them', prisoner: y.id, tier: 1, text: 'x' }); ok(A.threatAnswer(t2.id, 'hand') === '' && !A.S.prisoners.length, 'or hand them over');
+  // hand over to rivals
+  const z = A.makePrisoner('poignant', 'Grudge'); A.S.prisoners = [z]; const rv = A.rivalsOf(A.factionById(z.fac));
+  if (rv.length) { const t0 = A.econ().treasury; ok(A.handOverCaptive(z.id, rv[0].id) === '' && A.econ().treasury > t0 && A.liveBounties().some(b => b.f === z.fac), 'hand a captive to their rivals: paid, and their faction wants us'); }
+  else ok(true, 'no rivals here to hand them to');
+  A.S.map.here = A.S.map.systems.find(q => q.planets.some(p => p.biome !== 'gas_giant')).id; const w = A.makePrisoner('poignant', 'Grudge'); A.S.prisoners = [w]; ok(A.maroon(w.id) === '' && !A.S.prisoners.length, 'maroon them');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

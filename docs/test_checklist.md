@@ -790,3 +790,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Space → Factions → Wanted: settle a bounty where the faction is, or through a cartel.
 - [ ] Get a faction to Hostile (Admin: no shortcut yet; resisting a few times works): their patrols come.
 - [ ] A fleet mate's ship card shows when they're wanted.
+
+## v0.144 — phase D2
+- [ ] Board a disabled raider and take prisoners: each card says which faction they belong to and whether they're crew or an officer.
+- [ ] Send a ransom demand; wait a few days: they pay, send a rescue (Space → Factions → Trouble), or ignore us.
+- [ ] Hand a captive to their rivals in a system where a rival is (a bounty appears in Wanted). Maroon one.
+- [ ] After a rescue, hold a survivor in the brig.
