@@ -391,6 +391,16 @@ def steps(pg, name):
         pg.locator('#threats [data-thr$=":pay"]').first.click(); pg.wait_for_timeout(300)
         if pg.evaluate("SIM.threats().length"): errors.append(f'{name}: paying the patrol did not end the threat')
     pg.evaluate("SIM.S.bounties = []; SIM.S.threats = []")
+    if vid:   # v0.147: buying in, and the galaxy market
+        pg.evaluate("id => UI_DEBUG.openStakes(id)", vid); pg.wait_for_timeout(300)
+        if pg.locator('.sheet [data-stk]').count() < 2: errors.append(f'{name}: the buy-in sheet has no stakes')
+        no_overflow(pg, name, 'stakes')
+        pg.screenshot(path=f'{SHOTS}/{name}_5h9_stakes.png', full_page=True)
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+        pg.click('[data-tab="missions"]'); pg.click('[data-msub="market"]'); pg.wait_for_selector('#mktable')
+        if pg.locator('#mktable li').count() < 40: errors.append(f'{name}: the galaxy market lists too few goods')
+        no_overflow(pg, name, 'galaxy market')
+        pg.screenshot(path=f'{SHOTS}/{name}_5h10_gmarket.png', full_page=True)
     if vid:   # v0.145: the shady side of a place
         pg.evaluate("id => UI_DEBUG.openShady(id)", vid); pg.wait_for_timeout(300)
         if pg.locator('.sheet [data-shady]').count() < 6: errors.append(f'{name}: the shady sheet is missing options')

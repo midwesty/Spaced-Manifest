@@ -1137,6 +1137,31 @@
    "title": "Holdings",
    "text": "Places we've occupied (a share of what they make) or taken over (all of it, worked by the people who chose to stay). Collect the goods in person. Garrison crew are away from the ship while they hold it. Resistance grows every day, slower with a bigger garrison; when it peaks they rise: be there to fight, or lose the place and get the garrison back hurt.",
    "_placeholder": true
+  },
+  {
+   "id": "space:market",
+   "cat": "space",
+   "title": "Galaxy market",
+   "text": "Prices at every market you've found in this galaxy, good by good: the cheapest place to buy, the best place to sell, how many places make it, and whether it's scarce. News shows places making less (raided, blockaded, sabotaged) or in ruins: their goods get dearer everywhere. Your hold is here too.",
+   "go": {
+    "tab": "missions",
+    "sub": "market"
+   },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:stakes",
+   "cat": "space",
+   "title": "Buying in",
+   "text": "Each place has a land holder (who rules it) and businesses (who work there). Buy a stake in any of them, in steps, and buy the rest later. Stakes pay a weekly dividend. At 50% it's ours to run (Space → Factions → Holdings). Owning the land means deciding about the people who live there. Factions sell to captains they rate Friendly; control needs Allied, unless they're desperate (Bust, Famine, a blockade, or a very unhappy place).",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:holding",
+   "cat": "space",
+   "title": "Running a holding",
+   "text": "Invest to make it produce more (credits and goods from the hold), focus it on one good, choose how you treat the people (generous keeps them content; harsh makes more and stirs unrest), let a local manager sell the goods each week, and change the garrison. Legitimacy is how you got it: bought or elected places resist far less than ones taken by force.",
+   "_placeholder": true
   }
  ],
  "fixes": {

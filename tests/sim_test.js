@@ -3532,5 +3532,35 @@ SIM.advance(1440 * 2); sane(SIM.S);
     let h2 = null; for (let k = 0; k < 40 && !h2; k++) { A.setClock(() => Date.UTC(2026, 11, 20, 7) + k * 4 * 3600e3); h2 = A.boardOf(hv.id).find(y => y.type === 'hit' && y.tier === 0 && A.jobWhy(y) === ''); }
     if (h2) { A.S.map.here = hv.sys; A.takeJob(hv.id, h2.id); ok(A.doubleCross(h2.id) === '' && A.liveBounties().some(b => b.f === h2.poster), 'tip off the target: the one who hired us wants our heads'); } }
 }
+// ---- 147. v0.147: phase E1: market context, stakes, satisfaction, legitimacy, residents, running holdings ----
+{
+  const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 15, 7)); A.newGame(4242); A.createCaptain({ name: { first: 'M', last: 'E1' } });
+  const sy = A.S.map.systems.find(q => q.id !== A.D.cluster.home.id && A.villagesIn(q.id).length >= 2), vs = A.villagesIn(sy.id), v = vs[0];
+  for (const q of A.S.map.systems) for (const x of A.villagesIn(q.id)) A.discoverVillage(x, 'scan', true); A.S.map.here = sy.id; A.S.map.trip = null; A.S.peoples[v.pid] = Object.assign(A.S.peoples[v.pid] || {}, { contact: 3 }); A.econ().treasury = 200000;
+  const mi = A.marketInfo(v.id), r = mi.rows.find(x => x.made && !x.banned);
+  ok(typeof r.vsAvg === 'number' && ['up', 'down', 'flat'].includes(r.dir), 'each good shows its place against the average (' + r.vsAvg + '%) and a trend (' + r.dir + ')');
+  ok(mi.rows.some(x => x.best), 'and the best price we know elsewhere');
+  A.buyGood(v.id, r.good, 3); ok(A.marketInfo(v.id).rows.find(x => x.good === r.good).paid === r.buy, 'we remember what we paid');
+  // satisfaction
+  const s0 = A.satisfaction(v.id); ok(s0 >= 0 && s0 <= 100, 'satisfaction ' + s0 + ' (' + A.satisfactionWord(s0) + ')');
+  A.ledgerAdd({ k: 'out', p: v.id, m: 0.2 }); ok(A.satisfaction(v.id) < s0, 'a place hurt is a place unhappy');
+  A.ledgerAdd({ k: 'help', p: v.id }); A.ledgerAdd({ k: 'help', p: v.id }); ok(A.satisfaction(v.id) > s0 - 40, 'help lifts it');
+  // stakes
+  const land = A.landHolder(v.id), biz = A.factionsAt(v.id).map(x => x.f).find(f => f.id !== land.id) || land;
+  A.addStanding(biz.id, 40 - A.facStanding(biz.id)); ok(/Friendly/.test(A.stakeWhy(biz.id, 10)), 'they sell to Friendly captains');
+  A.addStanding(biz.id, 60 - A.facStanding(biz.id)); const t0 = A.econ().treasury; ok(A.buyStake(biz.id, 25) === '' && A.stakes()[biz.id] === 25 && A.econ().treasury < t0, 'buy 25%');
+  ok(/Allied/.test(A.stakeWhy(biz.id, 50)), 'control needs Allied');
+  A.S.t = Math.ceil(A.S.t / A.DAY / 7) * 7 * A.DAY; const t1 = A.econ().treasury; A.stakesDay(); ok(A.econ().treasury > t1, 'stakes pay a weekly dividend');
+  A.addStanding(biz.id, 90 - A.facStanding(biz.id)); ok(A.buyStake(biz.id, 75) === '' && A.stakes()[biz.id] === 100, 'buy the rest later');
+  ok(A.holdings().some(h => h.fid === biz.id), 'controlled: it’s a holding');
+  // the land
+  A.addStanding(land.id, 95 - A.facStanding(land.id)); if (land.id !== biz.id) { ok(A.buyStake(land.id, 60) === '' && A.S.landPending, 'control the land: decide about the people'); ok(A.residentsChoose('stay') === '' && A.holdings().find(h => h.fid === land.id).stayed > 0, 'let them stay: ' + A.holdings().find(h => h.fid === land.id).stayed); }
+  // run it
+  const h = A.holdings().find(x => x.fid === biz.id); const out0 = A.holdingOut(h); A.cargo().machine_parts = 20; ok(A.investHolding(h.vid) === '' && A.holdingOut(h) > out0, 'invest');
+  ok(A.setHolding(h.vid, 'treat', 'harsh') === '' && A.holdingOut(h) > out0 * 1.2, 'harsh makes more');
+  for (let d = 0; d < 14; d++) { A.S.t += A.DAY; A.holdingsDay(); } ok(Object.keys(h.store).length > 0 || h.autosell, 'it produces for us');
+  A.setHolding(h.vid, 'autosell', true); A.S.t = Math.ceil(A.S.t / A.DAY / 7) * 7 * A.DAY; const t2 = A.econ().treasury; A.holdingsDay(); ok(A.econ().treasury >= t2, 'a local manager sells the goods');
+  ok(A.sellStake(biz.id, 10) === '' && A.stakes()[biz.id] === 90, 'sell part back');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

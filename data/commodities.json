@@ -972,5 +972,112 @@
     "spore_cultures": 1
    }
   }
+ },
+ "own": {
+  "_about": "v0.147 (phase E1): owning things. Stakes in a place's factions (its land holder and its businesses), from 1% to 100%, bought in steps. Prices follow what the stake earns. Weekly dividends on any stake; 50% or more is control. Satisfaction (how a place feels about whoever rules it) and legitimacy (how we got it) decide who stays and how hard they resist. Placeholders for the Builder.",
+  "valueWeeks": 12,
+  "weekGoods": 7,
+  "needStanding": 50,
+  "controlStanding": 80,
+  "steps": [
+   10,
+   25
+  ],
+  "sellBack": 0.8,
+  "dividend": 0.02,
+  "rivalStanding": -3,
+  "moodMul": {
+   "boom": 1.3,
+   "bust": 0.7,
+   "famine": 0.8,
+   "unrest": 0.8,
+   "war": 0.85,
+   "blockaded": 0.6,
+   "outbreak": 0.85,
+   "lockdown": 0.9
+  },
+  "satisfaction": {
+   "base": 60,
+   "states": {
+    "famine": -30,
+    "unrest": -25,
+    "outbreak": -20,
+    "bust": -15,
+    "war": -15,
+    "blockaded": -35,
+    "lockdown": -10,
+    "boom": 10,
+    "election": 0,
+    "expansion": 5
+   },
+   "damage": 40,
+   "help": 6,
+   "helpDays": 10
+  },
+  "legitimacy": {
+   "elected": 90,
+   "bought": 70,
+   "coup": 45,
+   "occupy": 25,
+   "commandeer": 15,
+   "hated": 0.4
+  },
+  "residents": {
+   "stay": {
+    "bought": 0.85,
+    "elected": 0.95,
+    "coup": 0.7,
+    "commandeer": 0.5,
+    "occupy": 0.6
+   },
+   "resettlePer": 2,
+   "tax": 0.4,
+   "taxMul": {
+    "generous": 0.5,
+    "fair": 1,
+    "harsh": 1.6
+   }
+  },
+  "manage": {
+   "levels": 3,
+   "perLevel": 0.25,
+   "levelCost": [
+    {
+     "credits": 300,
+     "machine_parts": 5
+    },
+    {
+     "credits": 700,
+     "machine_parts": 10,
+     "hull_plating": 5
+    },
+    {
+     "credits": 1500,
+     "machine_parts": 15,
+     "electronics": 10
+    }
+   ],
+   "focusMul": 1.5,
+   "otherMul": 0.7,
+   "treat": {
+    "generous": {
+     "out": 0.9,
+     "content": 1.5,
+     "resist": -1
+    },
+    "fair": {
+     "out": 1,
+     "content": 0,
+     "resist": 0
+    },
+    "harsh": {
+     "out": 1.25,
+     "content": -2,
+     "resist": 1.5
+    }
+   },
+   "trendHours": 6,
+   "trendPct": 5
+  }
  }
 }

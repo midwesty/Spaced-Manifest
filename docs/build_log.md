@@ -1,5 +1,13 @@
 # Build log
 
+## v0.147.0 — phase E1: the galaxy market, buying in, running holdings (Dec 15, 2026)
+- Space → Market: every good across the markets we've found in this galaxy, by group: the cheapest place to buy and the best place to sell (with links to the map), how many places make it, and whether it's scarce. News lists places making less or in ruins. Our hold is there too.
+- Each market's sheet now shows, for every good, how it compares to the galaxy average and whether it's ▲ rising, ▼ falling or ▶ steady over the last 6 hours. For our own cargo: what we paid, the profit or loss if we sell here, and the best price we know elsewhere. "They pay well for" says by how much.
+- 💼 Buy in… on a place's card: each faction there is either the land holder (who rules it) or a business. Buy a stake in steps (+10%, +25%, or the rest) and come back for more. Stakes pay a weekly dividend. Factions sell to Friendly captains; control (50%+) needs Allied, unless they're desperate (Bust, Famine, a blockade, or a very unhappy place). Sell part back for 80% of its worth.
+- Control a business and it's a holding. Control the land and we decide about the people: let them stay (they pay taxes and work), resettle them fairly (we pay), or evict them (a crime if seen).
+- Satisfaction: each place's card says how its people feel about whoever runs them (content, getting by, unhappy, angry, desperate). Bad moods, damage and blockades lower it; relief and defence jobs raise it.
+- Legitimacy: each holding remembers how we got it (bought 70, occupied 25, commandeered 15; buying from a hated government counts for more). It slows resistance. Commandeering now also asks about the people.
+- Manage a holding: invest (3 levels, credits plus goods from the hold), focus on one good, treat them generously (content, a little less made), fairly or harshly (more made, more unrest), let a local manager sell the goods each week, and add or recall garrison crew. Bought and controlled places have contentment and unrest instead of resistance.
 ## v0.146.0 — quick fixes from Mat's Dec 15 test (Dec 15, 2026)
 - Factions: each row now reads "holds 45%" (that faction's share of the place) and "our standing: Neutral (0)" (what they think of us), so the two numbers aren't confused. Powers say "our standing" too.
 - Engineers: the directory says what stands between you and each one (Cordial with whom, how much of their material to bring, which system to go to) or that you're ready. The clumsy sentence is fixed, and it says where to deal with them (their place's card, or tap their name).

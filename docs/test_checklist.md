@@ -811,3 +811,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Engineers list says what you need for each one.
 - [ ] Build menu → Medical: Cryo bay (standard and compact) can be placed, on the Gale and on a station.
 - [ ] In a gas-giant-only system, Missions explains there's no ground.
+
+## v0.147 — phase E1
+- [ ] Space → Market: pick a group; find the cheapest place to buy and the best to sell; tap a system link.
+- [ ] A market sheet: each good shows vs average and a trend; your cargo shows what you paid and profit here.
+- [ ] A place card shows how happy its people are. 💼 Buy in…: buy 10% of a business (needs Friendly). Wait a week: a dividend.
+- [ ] Get Allied and buy the rest: it's a holding. Buy the land: choose stay, resettle or evict.
+- [ ] Holdings → Manage: invest, focus, treatment, autosell, garrison.
