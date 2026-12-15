@@ -128,12 +128,12 @@ A new mission type alongside the automated combat. Built in three playable stage
 - [x] E2. Mid-flight meet-ups (built v0.123 for supply runs and seed ships; freight flights later): 🛡 Send an escort on any flight out (flight card, map list, and under Escorts as "catch up with a flight already out"); the planner shows where and when it catches up, or offers to meet at the destination. 🤝 Meet this flight: a ready craft or another flight meets it to swap cargo, people and sleepers, then each carries on (uses: resupply a seed ship, split a delivery, swap people, help a damaged craft, forgotten cargo). Distress planner lists flights already out to turn aside. Meetings show on the map and in lists.
 
 ## Needs scoping
-- [ ] Quality of life from Mat's Dec 15 test:
+- [x] Quality of life from Mat's Dec 15 test (built v0.137):
   - Ship health outside battle: a Ship condition summary (hull and average room condition, what's worn) somewhere always visible, matching the battle's hull bar.
   - Send animals (herd animals and pets) to fleet stations and fleet mates by fleet mail, like crew; the receiver needs pen space (or a pet home).
   - Links everywhere: any person, ship, planet, system, station or colony named in the game is tappable and takes you to its card or its place on the map. First: crew join requests say which system the person is in, with a link to fly there.
   - Send sleepers: show each sleeper's full manifest card (skills, traits, health) when picking who to send.
-- [ ] Clearer needs readouts (Mat, Dec 14, from his day-301 ship); the balance pass itself is put off (Mat, Dec 15: the Settings sliders do for now):
+- [x] Clearer needs readouts (built v0.137); [ ] the balance pass itself is put off (Mat, Dec 15: the Settings sliders do for now):
   - Husbandry bay and xeno lab screens show care plainly, e.g. "Care: 16 of 30 animals covered: add a bay or a carer" (1 care covers 8 herd animals; 2 working spots per bay; xeno lab carers cover about 3 each). Death and hunger messages say what's short and by how much.
   - Air shows the gap in plain numbers, e.g. "Breathing 190, making 75: about 12 more scrubbers" (2 per person, scrubber 8 at full power, crew about 3, hydroponics 4, visitors breathe too).
   - Power: say plainly when the battery is empty and everything runs at 60%, and what's using the most.

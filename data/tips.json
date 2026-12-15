@@ -1021,6 +1021,27 @@
     "sub": "missions"
    },
    "_placeholder": true
+  },
+  {
+   "id": "panel:care",
+   "cat": "ship",
+   "title": "Animal care",
+   "text": "The Care card shows how many of your animals are looked after. Each carer on Feeding the herds (or Mucking out pens) covers about 8 animals, more with animal care skill. Each husbandry bay has working spots; extra carers beyond them count for a quarter. Animals eat from the ship's food. Short on care or food, they lose health, and weak animals can die.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:shipcond",
+   "cat": "ship",
+   "title": "Ship condition",
+   "text": "Ship status → Ship condition is your ship's health outside battle: the average condition of every room, and what's worn. Battles and hazards wear rooms down; repairs bring them back. In a battle, your hull starts at this share of its full strength.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:links",
+   "cat": "ship",
+   "title": "Tap a name",
+   "text": "Names of people, star systems, colonies, stations and fleet ships in the log and elsewhere are links: tap one to open their card or see where it is on the map.",
+   "_placeholder": true
   }
  ],
  "fixes": {

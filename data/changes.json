@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.137.0",
+   "date": "Dec 15, 2026",
+   "title": "quality of life: plain numbers, ship condition, live animals, links",
+   "items": [
+    "Animals: a Care card on the animals screen says how many are looked after (\"16 of 30 animals cared for by 2 carers\"), how many each carer covers, the working spots, what they eat, and what to do when it's short. Each xeno lab shows its own care line. Death and hunger messages now say what was short.",
+    "Ship status: when you breathe more than you make, the Air line says how much and roughly how many more scrubbers would cover it. When the battery runs dry, the Power line says so, that everything runs at 60%, and what uses the most.",
+    "Ship status → 🛠 Ship condition: your ship's health outside battle (average room condition, hull, and the worn rooms).",
+    "Live animals: send Earth animals (up to 10 at once) to a fleet mate (Send → Live animals) or donate them to a station. They wait in the post until there's pen room at the other end.",
+    "Send sleepers and crew: each person shows their best skills, age and health, with a Card button for the full manifest card.",
+    "Links: names of people, star systems, colonies, stations and fleet ships in the log and other texts are tappable (card or map). A volunteer asking to join says where they're waiting, with a map link; \"they're not in this system\" now says where they are."
+   ]
+  },
+  {
    "v": "v0.136.0",
    "date": "Dec 15, 2026",
    "title": "fleet battles finished: home station rewards, battle postings, real ships",

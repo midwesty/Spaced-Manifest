@@ -741,3 +741,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] The hangar line counts shuttle maintenance, mission prep and flight drills crew.
 - [ ] Fleet battle: each friend's Gale looks like their real ship.
 - [ ] Host: the lobby's "Rewards go to" picks a fleet station (or straight to each ship). After a win, the summary says your salvage is going to your account there; the prize ship appears at that station (take the helm → Missions → Prizes) and doesn't fly off; with lost freighters in Escort, rescued crew settle there.
+
+## v0.137 — quality of life
+- [ ] Animals screen: the Care card shows how many animals are covered and what to add. A xeno lab with animals shows its own care line.
+- [ ] Ship → Ship status: with too little air, the Air line says how much and how many scrubbers; with the battery empty, Power says why everything is at 60% and what uses most. 🛠 Ship condition lists worn rooms.
+- [ ] Send a fleet mate live animals (Send → Live animals); donate animals to a station. With no pen room at the other end, they wait.
+- [ ] Send sleepers: each person shows skills, age, health and a Card button.
+- [ ] In the Captain's log, tap a system, colony, station or fleet ship name. A volunteer's card says where they wait.

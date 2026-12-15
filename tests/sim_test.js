@@ -3216,5 +3216,27 @@ SIM.advance(1440 * 2); sane(SIM.S);
   X.advance(24 * 30); ok(X.prizesHere().length === 1, 'and it doesn\'t fly off');
   const rq = A.S.stationMailQ.find(q => q.payload.rescued).payload.rescued; ok(X.addRescued(rq.n, rq.pid, 'a fleet battle') === '' && X.S.order.length === n0 + rq.n, 'rescued crew settle at the station');
 }
+// ---- 137. v0.137: care, air and power in plain numbers; ship condition; live animals as gifts ----
+{
+  const FD = () => Object.assign(data(), { fleet: load('fleet.json') });
+  const A = freshSim(); A.setData(FD()); A.newGame(3610); A.createCaptain({ name: { first: 'M', last: 'Cr' } });
+  const r0 = A.S.rooms.find(q => q.type !== 'bridge'); A.S.rooms.push(Object.assign(JSON.parse(JSON.stringify(r0)), { uid: A.S.uid++, type: 'husbandry', built: true, cond: 100 })); A.relink();
+  A.S.herds = [{ id: A.S.uid++, src: 'earth', sp: Object.keys(A.D.earth)[0], count: 20, tame: 1, health: 80 }];
+  const ci = A.careInfo(); ok(ci.animals === 20 && ci.per === A.D.hb.herds.careNeedPer && ci.covered < 20 && ci.eat > 0, 'care: ' + ci.covered + ' of ' + ci.animals + ' covered, eating ' + ci.eat + ' a day');
+  const sc = A.shipCondition(); ok(sc.cond >= 0 && sc.cond <= 100 && Array.isArray(sc.worn) && sc.hull > 0, 'ship condition ' + sc.cond + '%, hull ' + sc.hullNow + ' of ' + sc.hull);
+  A.S.rooms[1].cond = 40; ok(A.shipCondition().worn.some(w => w.cond === 40), 'worn rooms are listed');
+  const fl = A.flows(); ok((fl.H.air || []).length === 0 || (fl.H.air || []).some(h => /Breathing|scrubber|air/i.test(h)), 'air hints read in numbers');
+  // live animals as gifts
+  const sp = A.S.herds[0].sp, g = { kind: 'animals', sp, n: 4 };
+  ok(A.giftShape(g) === '' && /live/.test(A.giftText(g)), 'live animals are a gift: ' + A.giftText(g));
+  ok(A.giftShape({ kind: 'animals', sp, n: 99 }) !== '', 'only a few at once');
+  const B2 = freshSim(); B2.setData(FD()); B2.newGame(3611); B2.createCaptain({ name: { first: 'M', last: 'Rx' } });
+  ok(/pen room/.test(B2.animalRoom(sp, 4)), 'no pens, no animals');
+  const rb = B2.S.rooms.find(q => q.type !== 'bridge'); B2.S.rooms.push(Object.assign(JSON.parse(JSON.stringify(rb)), { uid: B2.S.uid++, type: 'husbandry', built: true, cond: 100 })); B2.relink();
+  ok(B2.animalRoom(sp, 4) === '', 'with a husbandry bay there is room');
+  B2.putGift(g); ok((B2.S.herds || []).some(h => h.sp === sp && h.count === 4), 'they arrive in the pens');
+  // where a people lives
+  const pid = Object.keys(A.S.peoples)[0]; ok(Array.isArray(A.peopleSystems(pid)), 'we can say where a people lives');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

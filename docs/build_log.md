@@ -1,5 +1,12 @@
 # Build log
 
+## v0.137.0 — quality of life: plain numbers, ship condition, live animals, links (Dec 15, 2026)
+- Animals: a Care card on the animals screen says how many are looked after ("16 of 30 animals cared for by 2 carers"), how many each carer covers, the working spots, what they eat, and what to do when it's short. Each xeno lab shows its own care line. Death and hunger messages now say what was short.
+- Ship status: when you breathe more than you make, the Air line says how much and roughly how many more scrubbers would cover it. When the battery runs dry, the Power line says so, that everything runs at 60%, and what uses the most.
+- Ship status → 🛠 Ship condition: your ship's health outside battle (average room condition, hull, and the worn rooms).
+- Live animals: send Earth animals (up to 10 at once) to a fleet mate (Send → Live animals) or donate them to a station. They wait in the post until there's pen room at the other end.
+- Send sleepers and crew: each person shows their best skills, age and health, with a Card button for the full manifest card.
+- Links: names of people, star systems, colonies, stations and fleet ships in the log and other texts are tappable (card or map). A volunteer asking to join says where they're waiting, with a map link; "they're not in this system" now says where they are.
 ## v0.136.0 — fleet battles finished: home station rewards, battle postings, real ships (Dec 15, 2026)
 - Battle postings: in the prep screen's crew check, "Post someone for this fight" lists every adult aboard (with their job), best fit first. They man that station for this fight only; their job doesn't change. Tap ✕ to take them off. Children are never offered.
 - Fixed: the hangar always showed 0 manned (it counted a job that doesn't exist). It now counts shuttle maintenance, mission prep and flight drills.
