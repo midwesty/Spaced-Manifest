@@ -353,7 +353,26 @@ def steps(pg, name):
     if 'Your standing' not in pg.evaluate("(document.querySelector('.sheet') || document.body).textContent"): errors.append(f'{name}: the faction card did not open')
     pg.screenshot(path=f'{SHOTS}/{name}_5h3_faction.png', full_page=True)
     pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
-    pg.click('[data-msub="peoples"]'); pg.wait_for_selector('[data-enc]')
+    # v0.139: a market: go where a place makes something, buy, check the hold, send food to the galley
+    here0 = pg.evaluate("SIM.S.map.here")
+    vid = pg.evaluate("(() => { for (const sy of SIM.S.map.systems) for (const v of SIM.villagesIn(sy.id)) { const m = SIM.marketOf(v.id); if (m && m.rows.some(r => r.made && !r.banned && r.G.group !== 'contraband')) { SIM.S.map.here = sy.id; SIM.S.map.trip = null; SIM.S.peoples[v.pid] = Object.assign(SIM.S.peoples[v.pid] || {}, { contact: 3 }); SIM.econ().treasury += 2000; return v.id; } } return ''; })()")
+    if vid:
+        pg.evaluate("id => UI_DEBUG.openMarket(id)", vid); pg.wait_for_timeout(300)
+        b1 = pg.locator('.sheet [data-mbuy]:not([disabled])').first
+        if not b1.count(): errors.append(f'{name}: the market has nothing to buy')
+        else:
+            b1.click(); pg.wait_for_timeout(250)
+            if pg.evaluate("SIM.cargoUsed()") < 1: errors.append(f'{name}: buying in the market did nothing')
+        no_overflow(pg, name, 'market')
+        pg.screenshot(path=f'{SHOTS}/{name}_5h4_market.png', full_page=True)
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+    pg.evaluate("h => { SIM.S.map.here = h; SIM.cargo().grains = 6; }", here0)
+    pg.click('[data-tab="ship"]'); pg.wait_for_timeout(400); pg.evaluate("document.querySelectorAll('#statusbox details').forEach(d => d.open = true)")
+    if not pg.locator('#cargobox [data-cgo="stores:grains"]').count(): errors.append(f'{name}: the cargo hold has no galley button')
+    else:
+        pg.locator('#cargobox [data-cgo="stores:grains"]').click(); pg.wait_for_timeout(250)
+        if pg.evaluate("SIM.cargo().grains || 0"): errors.append(f'{name}: sending grains to the galley did nothing')
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="peoples"]'); pg.wait_for_selector('[data-enc]')
     pg.click('[data-share="thallin"]')
     pg.wait_for_timeout(200)
     pg.click('[data-enc="talk"]')

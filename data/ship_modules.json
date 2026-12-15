@@ -1505,6 +1505,35 @@
      ]
     }
    ]
+  },
+  "cargo_hold": {
+   "base": 6,
+   "walkthrough": false,
+   "variants": [
+    {
+     "id": "standard",
+     "label": "Standard",
+     "mask": [
+      "###",
+      "###"
+     ]
+    },
+    {
+     "id": "long",
+     "label": "Long",
+     "mask": [
+      "######"
+     ]
+    },
+    {
+     "id": "small",
+     "label": "Small",
+     "mask": [
+      "##",
+      "##"
+     ]
+    }
+   ]
   }
  },
  "hullPieces": [

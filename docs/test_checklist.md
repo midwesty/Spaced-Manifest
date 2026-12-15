@@ -756,3 +756,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Trade at a village: standing with its main faction goes up (see "Recent standing changes"). Win a raider fight: militias and governments there like you more.
 - [ ] Admin → "Factions: skip 12 hours": shares in a system shift a little; Landfall's never do.
 - [ ] With a fleet mate's galaxy on the map: its Powers have different names from yours.
+
+## v0.139 — trade goods
+- [ ] Find a village or outpost, make contact, open its card → 🏪 Market. It shows its economy (and its state if it has one), what it sells, your cargo and what it pays well for.
+- [ ] Buy a few goods; the hold fills (Ship status → 📦 Cargo hold). The corridors hold 20. Build a Cargo hold: the number goes up.
+- [ ] Sell the same goods somewhere that wants them: more credits. Selling a lot in one place pays less each time.
+- [ ] Send a food good to the galley: food goes up and the crew get "Good eating". Iron goes to metals, medkits to medicine.
+- [ ] A place with a cartel offers banned goods "under the counter".
+- [ ] Admin → "Trade: test goods in the hold".

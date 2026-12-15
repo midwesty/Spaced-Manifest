@@ -301,6 +301,12 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 - Standing per faction and per Power (Powers hear a quarter of each change). Ripples reach factions present in the same system only.
 - Rank: a faction is "System power" when it holds the biggest share of its system, else "Local". A Power is "Galactic" when present in at least half of the inhabited systems (min 2), else "Regional".
 
+### Commodities as built (v0.139)
+- Data: data/commodities.json (rules, groups with shapes, economies, states, the 45 goods). The brief's list; a few "makes" were added so every economy makes at least two goods (military: plating, fuel cells, sensors; colony: eggs, grains, vegetables; tourism: textiles).
+- Markets are worked out per place: economy from place kind + world biome; bans from its governments and militias; state from its leading faction; price drift per real hour. Only your own buying and selling is stored (S.mk), and it fades over game days.
+- Cargo: S.cargo, capacity 20 + 10 per cargo-hold cell × the room's Mk output.
+- Still to build (B part 2): passing traders' markets, cargo shuttles, gathering rooms, fleet trades of goods.
+
 ### Factions: decisions after the content brief (Dec 14, 2026)
 - **Every galaxy has its own organisations.** The eight Powers are archetypes (the four peoples plus a traders' guild, a pirate brotherhood, a corporate bloc and a militia league). Each galaxy generates its own branch names from name pieces, seeded by the galaxy, so the same kind of group exists everywhere but never the same organisation. When a galaxy is first built, its Power and faction names are checked against the names fleet mates' galaxies already use; any match is re-rolled.
 - **Each galaxy rolls 5–7 of the 8 Powers**; the Poignant are always present (the one First Ark exists in every world; its descendants are placed differently per seed). Species are the same everywhere; their governments get generated names.

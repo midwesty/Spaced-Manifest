@@ -344,6 +344,30 @@ for r in rooms:
     if not r.get('about'): err.append(f"rooms: {r['id']} needs an 'about' line for the Handbook")
 for m in J('missions.json'):
     if not m.get('about'): err.append(f"missions: {m['id']} needs an 'about' line for the Handbook")
+# v0.138-0.139: factions and commodities
+if os.path.exists(os.path.join(D, 'factions.json')):
+    fj = J('factions.json'); _pw = set(fj['powers'])
+    for k, P in fj['powers'].items():
+        for a in P.get('allies', []) + P.get('rivals', []):
+            if a not in _pw: err.append(f'factions: power {k} names unknown power {a}')
+        if not P.get('name') and not P.get('body'): err.append(f'factions: power {k} needs name pieces')
+        if not P.get('symbol') or not P.get('shape'): err.append(f'factions: power {k} needs a shape and a symbol (never colour alone)')
+    for k, T in fj['types'].items():
+        if len(T.get('templates', [])) < 3: err.append(f'factions: type {k} needs name templates')
+        for t in T['templates']:
+            for w in _re.findall(r'\{(\w+)\}', t):
+                if w != 'Place' and w not in fj['fill']: err.append(f'factions: template "{t}" uses {{{w}}}, which has no fill words')
+if os.path.exists(os.path.join(D, 'commodities.json')):
+    cj = J('commodities.json'); _eco = set(cj['economies']); _res = {x['id'] for x in J('resources.json')}
+    for g, G in cj['goods'].items():
+        if G['tier'] not in cj['rules']['tiers']: err.append(f'commodities: {g} has unknown tier {G["tier"]}')
+        if G['group'] not in cj['groups']: err.append(f'commodities: {g} has unknown group {G["group"]}')
+        for e in G.get('makes', []) + G.get('wants', []):
+            if e not in _eco: err.append(f'commodities: {g} names unknown economy {e}')
+        if G.get('stores') and G['stores'] not in _res: err.append(f'commodities: {g} goes to unknown store {G["stores"]}')
+        if not G.get('makes') and not G.get('rare'): err.append(f'commodities: nobody makes {g}')
+    for e in _eco:
+        if sum(1 for G in cj['goods'].values() if e in G.get('makes', [])) < 2: err.append(f'commodities: economy {e} makes fewer than 2 goods')
 # v0.103: What's new must match the build log (run tools/changes.py)
 try:
     import importlib.util as _iu

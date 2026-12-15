@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.138.0';
+const VERSION = '0.139.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -14,7 +14,7 @@ const listeners = [];
 /* ---------- helpers ---------- */
 const idx = a => { const o = {}; for (const x of a) o[x.id] = x; return o; };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const SWITCH_DEFAULTS = { battles: true, battleLimits: true, crewLeave: true, retireesGo: false, deepFinds: true, stationWatch: true, traffic: true, villages: true, factions: true, npcCrews: true, pull: true, incidents: true, mingle2: true, hours: true, leases: true, intermingle: true, flightRaids: true, newsMood: true, podDecay: true, breakdowns: true, needs: true, heat: true, life: true, volunteer: true, crime: true, events: true, council: true, colonies: true, economy: true, challenges: true, fleet: false, sandbox: false };   // v0.107: every switch and its default; older saves get any they're missing
+const SWITCH_DEFAULTS = { battles: true, battleLimits: true, crewLeave: true, retireesGo: false, deepFinds: true, stationWatch: true, traffic: true, villages: true, factions: true, trade: true, npcCrews: true, pull: true, incidents: true, mingle2: true, hours: true, leases: true, intermingle: true, flightRaids: true, newsMood: true, podDecay: true, breakdowns: true, needs: true, heat: true, life: true, volunteer: true, crime: true, events: true, council: true, colonies: true, economy: true, challenges: true, fleet: false, sandbox: false };   // v0.107: every switch and its default; older saves get any they're missing
 function rand() { let a = S.rng = (S.rng + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
 const ri = (a, b) => a + Math.floor(rand() * (b - a + 1));
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] != null ? o[k] : '');
@@ -22,7 +22,7 @@ const r1 = v => Math.round(v * 10) / 10;
 
 function setData(d) {
   D = d;
-  D.crewNames = d.crewNames || null; D.frt = d.freight || null; D.lse = d.leases || null; D.hrs = d.hours || null; D.trf = d.traffic || null; D.vlg = d.villages || null; D.fac = d.factions || null; FCACHE = {}; D.morale = d.morale || null;
+  D.crewNames = d.crewNames || null; D.frt = d.freight || null; D.lse = d.leases || null; D.hrs = d.hours || null; D.trf = d.traffic || null; D.vlg = d.villages || null; D.fac = d.factions || null; D.cmd = d.commodities || null; FCACHE = {}; D.morale = d.morale || null;
   D.mods = d.ship.modules; moreShapes(D.mods); D.hs = d.shipStats; D.hp = d.hullParts; D.part = idx(d.hullParts.parts); D.names = d.shipNames; D.room = idx(d.rooms); D.skill = idx(d.skills); D.stats = d.stats || []; D.life = d.life || null; D.mgr = d.managers || null; D.st = d.stations || null; D.feed = d.missionFeed || null; D.ev = d.events || null; D.cn = d.council || null; D.eco = d.economy || null; D.chal = d.challenges || null; D.fl = d.fleet || null; D.paper = d.paper || null; D.col = d.colonies || null; if (D.col) { D.cbld = idx(D.col.buildings); D.cjob = idx(D.col.jobs); D.ctplt = idx(D.col.templates); } if (D.st) { D.st._of = {}; for (const r in D.st.stations) for (const k of [D.st.stations[r].crew].concat(D.st.stations[r].specialists)) D.st._of[k] = r; } D.duty = idx(d.duties); D.mission = idx(d.missions); D.dept = idx(d.departments);
   D.through = {};
   for (const t in d.hullParts.throughHull) { if (t[0] === '_') continue; const th = d.hullParts.throughHull[t]; D.through[t] = th; D.part[th.id] = { id: th.id, label: th.label, shape: th.shape, faces: [], cost: {}, mass: 0, drag: 1, power: 0, stats: {}, note: 'Part of the ' + D.room[t].label + '. It moves with the room.', through: t }; }
@@ -5535,6 +5535,94 @@ function factionsOnBattle(res) {   // a fight we won in a system: raiders beaten
   else { for (const f of fs) if (f.power === res.faction) addStanding(f.id, -R.battleWin, 'fought their ships'); }
   addRenown(sid, 2);
 }
+/* ---------- v0.139: commodities, phase B. Trade goods are their own layer, kept in the cargo hold. Every village, outpost and trading
+   post has a market: its economy makes some goods (sold cheap) and wants others (bought dear). Prices drift every real hour and with the
+   place's faction state, the same for anyone; what you sell or buy there moves the price, and that recovers over game days. ---------- */
+const CMD = () => (D.cmd && S.cfg.switches.trade !== false ? D.cmd : null);
+function cargo() { if (!S.cargo) S.cargo = {}; return S.cargo; }
+function cargoUsed() { let n = 0; const C = cargo(); for (const k in C) n += C[k]; return n; }
+function cargoCap() { const R = D.cmd.rules; let n = R.cargoBase; for (const r of okRooms('cargo_hold')) n += r.cells.length * R.holdPerCell * TIER(r).out; return Math.floor(n); }
+function marketTick() { return Math.floor(facNow() / ((D.fac ? D.fac.rules.marketHours : 1) * 3600e3)); }
+function placeEconomy(v) {   // one or two economies, from the kind of place and its world
+  const R = D.cmd.rules, pl = planetById(v.planet) || {}, w = Object.assign({}, R.economyByKind[v.kind] || {}), b = R.economyByBiome[pl.biome] || {};
+  for (const k in b) w[k] = (w[k] || 0) + b[k]; const keys = Object.keys(w), r = trfRand('eco:' + v.id), pick = () => { let x = r() * keys.reduce((a, k) => a + w[k], 0); for (const k of keys) { x -= w[k]; if (x <= 0) return k; } return keys[0]; };
+  const a = pick(); let c = r() < (v.kind === 'trading_post' ? 0.7 : 0.35) ? pick() : null; if (c === a) c = null; return c ? [a, c] : [a];
+}
+function factionState(f) {   // a faction's mood this stretch of the calendar: worked out, not stored
+  if (!f || f.fixed || !D.cmd) return null; const SR = D.cmd.stateRules, k = politicsTick(), off = hstr(f.id + ':off') % 7, L = SR.minTicks + (hstr(f.id + ':len') % (SR.maxTicks - SR.minTicks + 1)), e = Math.floor((k + off) / L), r = trfRand(f.id + ':state:' + e);
+  if (r() >= SR.chance) return null; const ks = Object.keys(SR.weights); let x = r() * ks.reduce((a, s) => a + SR.weights[s], 0); for (const s of ks) { x -= SR.weights[s]; if (x <= 0) return s; } return ks[0];
+}
+function placeState(v) { if (!FAC()) return null; const top = factionsAt(v.id)[0]; return top ? factionState(top.f) : null; }
+function placeBans(v) {   // governments and militias ban some goods; cartels ban nothing
+  const out = new Set(); if (!FAC()) { for (const g in D.cmd.goods) if (D.cmd.goods[g].banned === 'all' || D.cmd.goods[g].banned === 'most') out.add(g); return out; }
+  const BC = D.cmd.rules.banChance;
+  for (const x of factionsAt(v.id)) { if (!['government', 'militia'].includes(x.f.type)) continue; for (const g in D.cmd.goods) { const lv = D.cmd.goods[g].banned; if (lv && trfRand(x.f.id + ':ban:' + g)() < (BC[lv] || 0)) out.add(g); } }
+  return out;
+}
+function hasCartel(v) { return FAC() ? factionsAt(v.id).some(x => x.f.type === 'cartel') : false; }
+function goodMade(v, g, eco, cartel) {   // does this place make the good?
+  const G = D.cmd.goods[g], pl = planetById(v.planet) || {};
+  if (G.rare) return (G.rare.biomes || []).includes(pl.biome) || (G.rare.people && G.rare.people === v.pid);
+  if (G.alien && v.pid === 'poignant') return false; if (G.cartelMakes && !cartel) return false;
+  return G.makes.some(e => eco.includes(e));
+}
+function rareOrigins(g) { const G = D.cmd.goods[g], out = []; for (const sy of S.map.systems) for (const v of villagesIn(sy.id)) { const pl = planetById(v.planet) || {}; if ((G.rare.biomes || []).includes(pl.biome) || (G.rare.people && G.rare.people === v.pid)) out.push(sy); } return out; }
+function marketOf(vid) {
+  if (!CMD()) return null; const v = villageById(vid); if (!v) return null; const C = D.cmd, R = C.rules, eco = placeEconomy(v), st = placeState(v), S0 = st ? C.states[st] : null, bans = placeBans(v), cartel = hasCartel(v), tick = marketTick(), day = Math.floor(S.t / DAY);
+  const M = (S.mk = S.mk || {}), mine = M[vid] = M[vid] || {}, sy = sysOf(v.sys), rows = [];
+  for (const g in C.goods) {
+    const G = C.goods[g], made = goodMade(v, g, eco, cartel), wanted = !made && (G.rare ? true : G.wants.some(e => eco.includes(e)) || (G.cartelWants && cartel)), banned = bans.has(g), under = banned && cartel;
+    let p = R.tiers[G.tier] * (made ? R.makerMul : wanted ? R.wantMul : R.otherMul);
+    if (G.rare && !made) { const os = rareOrigins(g); if (os.length && sy) { const d = Math.min(...os.map(o => Math.hypot(o.x - sy.x, o.y - sy.y))); p = R.tiers[G.tier] * Math.min(R.rareMax, 1 + R.rareDistance * d / 10); } }
+    const r = trfRand(vid + ':' + g + ':h' + tick); p *= 1 + R.hourDrift * (r() * 2 - 1);
+    if (S0) { p *= (S0.groups || {})[G.group] || 1; p *= (S0.goods || {})[g] || 1; p *= S0.all || 1; if (made && S0.own) p *= S0.own; }
+    if (under) p *= R.under;
+    const im = mine[g] || { n: 0, d: day }, left = im.n * Math.max(0, 1 - R.recoverPerDay * (day - im.d)), sold = Math.max(0, left), bought = Math.max(0, -left);
+    const buy = Math.max(1, Math.round(p * (1 + R.spread) * (1 + R.impact * bought))), sell = Math.max(1, Math.round(p * (1 - R.spread) * Math.max(R.impactMin, 1 - R.impact * sold) * (S0 && S0.buy ? S0.buy : 1)));
+    const stockFull = G.rare ? R.rareStock : R.stock, rs = M['_s' + vid] = M['_s' + vid] || {}, stk = rs[g] && day - rs[g].d < 5 ? rs[g].n : 0;
+    rows.push({ good: g, G, made, wanted, banned, under, buy, sell, stock: made && (!banned || under) ? Math.max(0, stockFull - stk) : 0, canSell: !banned || under });
+  }
+  return { v, eco, state: st, S0, bans, cartel, rows, here: !S.map.trip && S.map.here === v.sys };
+}
+function tradeWhy(vid) {
+  const v = villageById(vid); if (!v) return 'Not available.'; if (!CMD()) return 'Trade is switched off.'; const Q = vstate();
+  if (!Q.known[vid]) return 'You haven’t found them yet.'; if (S.map.trip || S.map.here !== v.sys) return 'You need to be in their system to trade.'; if (!trafficMet(v.pid)) return 'You haven’t made contact with the ' + peopleName(v.pid) + ' yet.';
+  const top = FAC() ? factionsAt(vid)[0] : null; if (top && standingOf(top.f.id) <= -60) return top.f.name + ' won’t trade with us.';
+  return '';
+}
+function liveRoom() { return okRooms('xeno_lab').length + okRooms('cryo_bay').length > 0; }
+function buyGood(vid, g, n) {
+  const why = tradeWhy(vid); if (why) return why; const m = marketOf(vid), row = m.rows.find(x => x.good === g); n = Math.max(1, Math.floor(n || 1));
+  if (!row || !row.made || (row.banned && !row.under)) return 'They don’t sell that here.'; if (row.stock < n) return row.stock ? 'They only have ' + row.stock + ' left.' : 'Sold out for now. Stock comes back in a few days.';
+  if (cargoUsed() + n > cargoCap()) return 'The hold is full: ' + cargoUsed() + ' of ' + cargoCap() + '. Build a cargo hold, or sell or move something.';
+  if (row.G.live && !liveRoom()) return 'Live cargo needs a xeno lab or a cryo bay to keep it in.';
+  const cost = row.buy * n, G = econ(); if (G.treasury < cost) return 'That costs ' + cost + ' credits; the treasury has ' + Math.floor(G.treasury) + '.';
+  G.treasury -= cost; cargo()[g] = (cargo()[g] || 0) + n; const day = Math.floor(S.t / DAY), M = S.mk[vid], im = M[g] || { n: 0, d: day }, R = D.cmd.rules;
+  M[g] = { n: im.n * Math.max(0, 1 - R.recoverPerDay * (day - im.d)) - n, d: day }; const rs = S.mk['_s' + vid]; rs[g] = rs[g] && day - rs[g].d < 5 ? { n: rs[g].n + n, d: rs[g].d } : { n, d: day };
+  tradeTouch(vid); log('Bought ' + n + ' ' + row.G.label.toLowerCase() + ' at ' + m.v.name + ' for ' + cost + ' credits' + (row.under ? ' (under the counter)' : '') + '.', 'info'); return '';
+}
+function sellGood(vid, g, n) {
+  const why = tradeWhy(vid); if (why) return why; const m = marketOf(vid), row = m.rows.find(x => x.good === g); n = Math.max(1, Math.floor(n || 1));
+  if ((cargo()[g] || 0) < n) return 'We only have ' + (cargo()[g] || 0) + '.'; if (!row || !row.canSell) return 'That’s banned here, and nobody will touch it.';
+  // sell one unit at a time: the price slides as we sell
+  const day = Math.floor(S.t / DAY), M = S.mk[vid], R = D.cmd.rules, im = M[g] || { n: 0, d: day }, left = im.n * Math.max(0, 1 - R.recoverPerDay * (day - im.d)), sold0 = Math.max(0, left), f = s0 => Math.max(R.impactMin, 1 - R.impact * s0), base = row.sell / f(sold0);
+  let got = 0; for (let i = 0; i < n; i++) got += Math.max(1, Math.round(base * f(sold0 + i))); M[g] = { n: left + n, d: day };
+  cargo()[g] -= n; if (!cargo()[g]) delete cargo()[g]; econ().treasury += got;
+  tradeTouch(vid); log('Sold ' + n + ' ' + row.G.label.toLowerCase() + ' at ' + m.v.name + ' for ' + got + ' credits' + (row.under ? ' (under the counter)' : '') + '.', 'info'); return '';
+}
+function tradeTouch(vid) { const Q = vstate(), day = Math.floor(S.t / DAY), v = villageById(vid); if (Q.tday[vid] !== day) { if (v && S.peoples[v.pid]) S.peoples[v.pid].attitude = Math.min(100, (S.peoples[v.pid].attitude || 0) + D.vlg.rules.standingPerTrade); factionsOnTrade(vid); Q.tday[vid] = day; } }
+function toStores(g, n) {   // goods named like ship supplies can go to stores; food also gives the galley a lift
+  const G = D.cmd.goods[g]; n = Math.max(1, Math.floor(n || 1)); if (!G || !G.stores) return 'That can’t go to stores.'; if ((cargo()[g] || 0) < n) return 'We only have ' + (cargo()[g] || 0) + '.';
+  cargo()[g] -= n; if (!cargo()[g]) delete cargo()[g]; S.res[G.stores] = (S.res[G.stores] || 0) + n;
+  if (G.group === 'food') { const R = D.cmd.rules, day = Math.floor(S.t / DAY), E = (S.eat = S.eat || {}); E[g] = day; for (const k in E) if (day - E[k] > 7) delete E[k];
+    const variety = Object.keys(E).length, mood = Math.min(R.galleyMaxMood, R.galleyMood + R.galleyVariety * (variety - 1)), days = Math.min(R.galleyMaxDays, 1 + Math.floor(n / R.galleyBoostPer));
+    for (const p of working()) { const old = (p.moodlets || []).find(m => m.text === 'Good eating'); if (!old || old.until < S.t + days * DAY || old.v < mood) moodlet(p, 'Good eating', Math.max(mood, old ? old.v : 0), Math.max(days, old ? Math.ceil((old.until - S.t) / DAY) : 0)); }
+    log('Sent ' + n + ' ' + G.label.toLowerCase() + ' to the galley: good eating for ' + days + ' day' + (days > 1 ? 's' : '') + (variety > 1 ? ', and the variety helps' : '') + '.', 'good'); }
+  else log('Moved ' + n + ' ' + G.label.toLowerCase() + ' into the ship’s ' + G.stores + '.', 'info');
+  return '';
+}
+function adminCargo() { const ks = Object.keys(D.cmd.goods), C = cargo(); for (const g of ['grains', 'iron', 'medkits', ks[Math.floor(rand() * ks.length)]]) C[g] = (C[g] || 0) + 5; return cargoUsed(); }
+function dumpGood(g, n) { n = Math.max(1, Math.floor(n || 1)); if ((cargo()[g] || 0) < n) return 'We only have ' + (cargo()[g] || 0) + '.'; cargo()[g] -= n; if (!cargo()[g]) delete cargo()[g]; log('Jettisoned ' + n + ' ' + D.cmd.goods[g].label.toLowerCase() + '.', 'info'); return ''; }
 /* ---------- v0.105 (G2): villages, outposts and trading posts. Worked out from the galaxy's id for each system, so every captain finds
    the same places. You find them by being in the system for a few days (sensors help), by scanning a planet, or when our craft pass
    through; finds are shared with the fleet at check-in. Villagers come up to visit a ship in orbit, and colonies on the same world
@@ -6611,6 +6699,7 @@ function fingerprint() {
 }
 
 const api = {
+  cargo, cargoUsed, cargoCap, adminCargo, placeEconomy, factionState, placeState, placeBans, marketOf, tradeWhy, buyGood, sellGood, toStores, dumpGood, marketTick,
   setClock, facWorld, galaxyOf, factionById, powerOf, factionsIn, factionsAt, factionRank, powersIn, factionKnown, standingOf, standingWord, powerStanding, renownOf, renownWord, addRenown, addStanding, factionsDay, galaxySeedOf, politicsTick,
   VERSION, DAY, DECKS, setData, jobsOf, jobAllowLeft, jobText, jobPost, jobCancel, jobsInfo, jobTakeIn, jobDoneIn, jobCanHandIn, jobHandOut, jobTakenMark, jobNote, putGift, peopleSystems, animalRoom, shipCondition, careInfo, addStationPrize, addRescued, battleStations, battleOn, battlesLeft, battleRank, okRooms, magCap, mag, fabricateWhy, fabricate, battleCrew, battleWhy, battleSetup, battleFinish, bookingDone, flightObj, flightPath, interceptPlan, flightsOut, meetCraft, catchUpWhy, sendEscort, meetWhy, planMeet, meetsStep, meetPack, meetDone, seedTakeAboard, seedHandBack, divertWhy, divertRun, runPath, pathAt, lineStops, lineRun, bookLine, bookingsStep, tenantRaidsDay, leaveDay, leaveText, answerLeave, findRoll, findOptions, workFind, findKind, findsDay, seedColoniesDay, seedBuildWhy, startSeedBuild, seedLaunchWhy, launchSeed, makeSeedShip, seedHandover, seedBreakUp, adoptSeedColony, adoptSeedBreakUp, seedLost, seedGrowWhy, colonyRelayWhy, buildColonyRelay, podFor, canLaunchPod, launchPod, podPoint, podCost, watchAlerts, answerAlert, watchWaits, locSys, hopToStation, stationMove, anchorSys, canHullCell, setHullCell, stationPullNote, pullShare, stationPullNow, sortiePlan, canSortie, launchSortie, autoSortie, sortieOut, bedsAll, bunkFor, npcDockNow, refreshDock, tripPoint, canStop, stopTravel, resumeTravel, retargetHop, crewNames, crewOf, rosterOf, slotAt, slotHist, whyLeft, settlersOf, npcTaken, raidOutcome, shipFates, fateOf, forcedEnds, npcLifeInfo, knownAboard, dismissFriends, shipById, pullMap, myPull, SWITCH_DEFAULTS, canInvite, inviteAboard, distressOdds, answerDistress, letDistressGo, rescueWreck, decideRescued, villagesIn, knownVillages, villageCount, villageById, discoverVillage, revealOnPlanet, villageOffer, villageTrade, villageFolk, neighboursOf, vstate, trafficNow, trafficHere, trafficMet, peopleName, hailShip, tradeOffer, tradeWith, swapNews, farFamilyDay, cultureDay, incidentMaybe, incidentsOpen, answerIncident, banned, unban, crewRel, tenantFamilies, barNightCfg, setBarNight, barNightNow, nextBarNight, partyNow, throwStationParty, lifeEvent, lifeEvInfo, eventIdsToday, sharedLifeEvents, openAt, hoursText, roomHours, roomOpen, bizHours, bizOpenNow, dayOff, leaseAtRoom, bizTakeMul, balProd, balUse, setBalance, resetBalance, visitorLoad, adminRestoreStation, adminStationSupplies, coRel, coRelAdd, coRelWord, renegOdds, renegotiate, swapLease, leaseReqs, answerReq, setTeamBase, teamGuardPower, teamBusy, answerRoute, routeMissing, news, lease, leaseCo, leaseActive, leaseById, leaseBoard, leaseDeals, leaseTerms, leaseSpots, canLease, signLease, endLease, leaseTraffic, leaseTierCap, leasePerk, hireTeams, teamOdds, teamReady, visitorsOnBoard, clearGuests, setGuests, guestsHere, guestLeaves, colonyVisitors, metInfo, sharedMet, flightsOnMap, myGuns, groupDefense, sharedTrails, taxRate, colTax, colRemit, setColonyTax, canColBiz, openColBiz, closeColBiz, bizFair, canDealBiz, dealBiz, colonyForMail, friendColonies, flightAttackForTest: o => flightAttack(o), craftOut, craftWhere, threatInfo, lureOf, colSpare, colKeep, basedAt, canBaseCraft, baseCraft, recallCraft, canColonyCraft, colonyCraft, freightPlan, canFreight, sendFreight, addFreightRoute, dropFreightRoute, destName, attackTrail, addContract, raidTrail, relayPoints, relayHop, canBuildRelay, buildRelay, newsMood, evRegion, pickKindForTest: () => pickKind(), gunneryInfo: () => gunnery(), adminFinishAll, adminEvent, chartedBy, lostTo, bringBack, rollCrew, lookFill, lookText, nameSwapOnce, knownNames, rollable, fleetOn, fleetState, fleetGroup, fleetCanSend, sendMax, sendAwake, fleetCanTransfer, fleetPackCrew, giftText, giftShape, fleetGiftCheck, fleetHold, fleetResolve, fleetParse, fleetCheckIn, fleetMailText, fleetAccept, fleetInfo, fleetLeave, resLabel, bareShip, fleetApply, fleetMarks, fleetBranches, brCode, faunaOf, shipSnapshot, snapKey, fleetEvFollow, fleetEventIn, fleetEvOut, fleetHzLog, fleetDockInfo, fleetCanDock, fleetDock, dockShared, dockMood, fleetShoreLeave, canDockHere, fleetTradeCheck, fleetTradePaid, giftStore, makeStation, stationNote, stationDonate, stationInfo, stationTake, stationGiveBack, fleetHoldStation, bankOf, bankDeposit, bankWithdraw, scheduleDrop, sysOf, stationSysGid, hallList, hallPost, hallBuy, hallCancel, stc, stcText, stcPropose, stcVote, stcTally, stcCount, stcCarry, stcBanned, inBranch, brOf, viaPortal, gidOf, lidOf, genClusterFor, pantryMix, dietVariety, dietMood, giveOrder, ordersOf, traderHere, tradePrice, buyFromTraders, hireable, hireSpecialist, bribeCase, chalTick, chalView, claimChal, claimAllChal, rerollChal, chalReady, metric, placeCryoVault, vaultReach, colPens, colPenUsed, canHerdDown, herdDown, herdUp, setColonyLaw, payRansom, rescueOdds, canRescue, rescue, grantIndependence, negotiate, rejoin, canRetake, retake, currencies, exchange, colPop, teleport, runCrew, jumpCraft, runLeg, runPlan, canRun, launchRun, runWhat, addRoute, dropRoute, galeSys, econ, wallet, wageOf, moneyHabit, credFmt, bizKind, bizSlots, openBizIn, canOpenBiz, openBiz, closeBiz, econReport, bizOf, prodReport, autoTeam, setNoAway, copyPlan, setPlan, captureDNA, mishapDay, pressNote, spawnHazard, outfitOf, hearing, habitOf, canShoreLeave, shoreLeave, investigateDay, relOf, lifeInit, closeOnes, hardship, closeDay, weddingsDay, calendarDay, adminColony, bdims, canMoveBld, moveBld, demolishBld, colonySnapshot, colonyUndoCount, colonyUndo, setMinimum, setGovernor, setColonyMode, setDirectives, answerColonyProposal, answerColonyRequest, loyaltyWord, colonyNeed, sitesOf, foundingWarnings, colonyById, colonistsOf, canPlace, placeColony, setColonyPath, growClaim, bldNeed, bldLinked, colonyNet, autoSpot, pickSleepers, foundingCheck, foundColony, autoJobs, setColonyJob, colonySlots, colonyStats, colonyHere, shipToColony, colonyToShip, moveToColony, moveToShip, renameColony, inClaim, bldAt, printPaper, ourBreeds, breedsAboard, makeFertile, renameBreed, setHerdRule, cullHerd, canGiftAnimal, giftAnimal, council, meetUltimatum, proposeLaw, forceLaw, canPropose, appoint, setEdict, answerProposal, councilSeatOf, councillors, cMul, workMul, tally, lawDef, makePrize, prizesHere, prizeById, prizeAct, prisonerAct, brigCap, brigUsed, faceArmor, exposureOf, pickHazard, setStanding, standingOf, stepOptions, hazardPick, evKind, warnHours, evadeOdds, exposedRooms, resolveHazard, newGame, createCaptain, wake, canWake, assign, setHeir, build, canBuild, demolish, setCorridor, addHull, canAddHull, repairSection, sealedSections, mass, connInfo, corridorLive, isLinked, addDeck, canAddDeck, shaftStatus, shipStats, gunnery, genPeoples, attWord, studyLanguage, peopleHere, canDeal, gift, trade, shareTech, encounterOptions, answerEncounter, geneList, bankDNA, canClone, startClone, setFavor, canMutate, mutateHerd, relation, canCross, crossOdds, crossbreed, releaseFit, canRelease, releaseHerd, herdMut, decorSlots, canDecor, addDecor, removeDecor, decorValue, decorMorale, herdDef, penSpace, penUsed, canThaw, thaw, toPens, canAdopt, adopt, faunaOf, speciesById, allKnownSpecies, holdCap, heldTotal, holdFree, setStudy, releaseSpecimens, genCluster, tripFor, canTravel, travel, chartLevel, sensorRange, planetById, lyBetween, upgradeCost, canUpgrade, upgradeRoom, upgradeNeed, craftStats, craftCost, craftNeed, berths, canBuildCraft, buildCraft, craftReady, canRefit, refit, renameCraft, scrapCraft, missionFuel, missionDays, placeThrough, canMount, mount, unmount, previewHull, faceOpen, partPower, setPaint, renameShip, nameFor, canWindow, addWindow, removeWindow, windowFacing, windowsOf, deckOrder, deckBelow, moveRoom, canMove, moveCost, repaint, snapshot, undo, undoCount, relink, roomAt, cellsOf, maskCells, placeCells, variantOf, fits,
   launch, canLaunch, zoneMutation, mutations, statOf, tolerances, dose, canReverse, reverseMutation, missionExposure, tierOf, missionTargets, missionPhase, decide, missionOdds, missionAvailable, MISSION_DEFS, advance, catchUp, serialize, load, fingerprint,

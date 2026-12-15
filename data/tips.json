@@ -1067,6 +1067,20 @@
    "title": "Who runs a system",
    "text": "Each place's factions split it between them; a system's share weighs places by how many people live there. Shares drift every few hours on the real calendar, the same for everyone who looks. Renown grows the more you visit, trade and fight here.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:market",
+   "cat": "space",
+   "title": "Markets",
+   "text": "Every village, outpost and trading post trades goods. It sells what its economy makes cheaply and pays well for what it needs. Prices drift every hour and with the place's mood (Boom, War, Famine…). Selling a lot in one place lowers its price for a few days, so carry goods between places that make them and places that want them.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:cargo",
+   "cat": "ship",
+   "title": "Cargo hold",
+   "text": "Trade goods ride in the hold, apart from the ship's supplies. The corridors hold a little; build cargo holds for more. Food goods can go to the galley (good eating lifts everyone's mood, more with variety); goods named like supplies (ice, iron, fuel cells, medkits, machine parts, silicates) can go to stores.",
+   "_placeholder": true
   }
  ],
  "fixes": {

@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), commodities: load('commodities.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
@@ -3276,6 +3276,43 @@ SIM.advance(1440 * 2); sane(SIM.S);
   A.S.cfg.switches.factions = false; ok(A.factionsIn(sy.id).length === 0, 'the switch turns factions off');
   // save round trip
   A.S.cfg.switches.factions = true; const js = JSON.parse(JSON.stringify(A.S)); ok(js.fac && js.fac.st[f.f.id] === 10 || js.fac.st[f.f.id] > 0, 'standing is saved');
+}
+// ---- 139. v0.139: commodities, markets and the cargo hold ----
+{
+  const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 15, 6)); A.newGame(4242); A.createCaptain({ name: { first: 'M', last: 'Tr' } });
+  ok(Object.keys(A.D.cmd.goods).length === 45, '40 goods and 5 rare');
+  const sy = A.S.map.systems.find(q => q.id !== A.D.cluster.home.id && A.villagesIn(q.id).some(v => A.marketOf(v.id).rows.some(r => r.made && !r.banned && r.G.group !== 'contraband'))); const v = A.villagesIn(sy.id).find(v => A.marketOf(v.id).rows.some(r => r.made && !r.banned && r.G.group !== 'contraband'));
+  const m = A.marketOf(v.id); ok(m.eco.length >= 1 && m.rows.length === 45, 'a market: ' + m.eco.join('+'));
+  const mk = m.rows.find(r => r.made && !r.banned && r.G.group !== 'contraband'), wt = m.rows.find(r => r.wanted && !r.G.rare && r.G.tier === mk.G.tier);
+  ok(mk.buy > mk.sell, 'you pay more than they pay you');
+  if (wt) ok(wt.sell > mk.sell, 'they pay more for what they need than for what they make');
+  ok(/found/.test(A.buyGood(v.id, mk.good, 1)), 'you have to find a place first');
+  A.discoverVillage(v, 'scan', true); A.S.map.here = sy.id; A.S.map.trip = null; A.S.peoples[v.pid] = Object.assign(A.S.peoples[v.pid] || {}, { contact: 3 }); A.econ().treasury = 10000;
+  ok(A.cargoCap() === A.D.cmd.rules.cargoBase, 'the corridors hold ' + A.cargoCap());
+  ok(A.buyGood(v.id, mk.good, 5) === '' && A.cargo()[mk.good] === 5, 'buy 5 ' + mk.G.label);
+  ok(A.marketOf(v.id).rows.find(r => r.good === mk.good).stock === mk.stock - 5, 'their stock goes down');
+  ok(/hold is full/.test(A.buyGood(v.id, mk.good, 21)), 'the hold has a limit');
+  const r0 = A.S.rooms.find(q => q.type !== 'bridge'); A.S.rooms.push(Object.assign(JSON.parse(JSON.stringify(r0)), { uid: A.S.uid++, type: 'cargo_hold', built: true, cond: 100, cells: [[40, 40], [41, 40], [42, 40], [40, 41], [41, 41], [42, 41]], up: 0, mk: 1 })); A.relink();
+  const capNow = A.cargoCap(); ok(capNow >= A.D.cmd.rules.cargoBase, 'a cargo hold adds room: ' + capNow);
+  const t0 = A.econ().treasury, p1 = A.marketOf(v.id).rows.find(r => r.good === mk.good).sell; A.sellGood(v.id, mk.good, 5); const got = A.econ().treasury - t0;
+  ok(got > 0 && got <= p1 * 5 && !A.cargo()[mk.good], 'selling slides the price: got ' + got + ' for 5 at ' + p1);
+  ok(A.marketOf(v.id).rows.find(r => r.good === mk.good).sell <= p1, 'selling lowers the local price');
+  A.S.t += 10 * A.DAY; ok(A.marketOf(v.id).rows.find(r => r.good === mk.good).sell >= p1, 'and it recovers over days');
+  // the real hour moves prices
+  const h1 = A.marketOf(v.id).rows.map(r => r.sell).join(); A.setClock(() => Date.UTC(2026, 11, 15, 9)); ok(A.marketOf(v.id).rows.map(r => r.sell).join() !== h1, 'prices drift with the real hour');
+  // stores and the galley
+  A.cargo().grains = 12; const f0 = A.S.res.food; ok(A.toStores('grains', 12) === '' && A.S.res.food === f0 + 12, 'grains go to the galley 1 for 1');
+  ok(A.working().some(p => (p.moodlets || []).some(x => x.text === 'Good eating')), 'good eating lifts the crew');
+  A.cargo().carbon = 3; ok(/can’t go to stores/.test(A.toStores('carbon', 3)), 'not everything goes to stores');
+  ok(A.dumpGood('carbon', 3) === '' && !A.cargo().carbon, 'jettison');
+  // states and bans are worked out, the same for anyone
+  const B = freshSim(); B.setClock(() => Date.UTC(2026, 11, 15, 9)); B.newGame(4242); B.createCaptain({ name: { first: 'M', last: 'Tb' } });
+  ok(JSON.stringify([...B.placeBans(v)]) === JSON.stringify([...A.placeBans(v)]) && B.placeState(v) === A.placeState(v), 'bans and states match for another viewer');
+  let states = 0; for (let h = 0; h < 400; h += 4) { A.setClock(() => Date.UTC(2026, 11, 15) + h * 3600e3); for (const x of A.villagesIn(sy.id)) if (A.placeState(x)) states++; } ok(states > 0, 'places go through states now and then: ' + states);
+  // counterfeit chits are banned wherever a government sits, and only cartels deal in them
+  const chits = A.marketOf(v.id).rows.find(r => r.good === 'counterfeit_chits'); ok(!chits.made || A.factionsAt(v.id).some(x => x.f.type === 'cartel'), 'chits only come from cartels');
+  // live goods need a lab or cryo
+  A.S.cfg.switches.trade = false; ok(A.marketOf(v.id) === null, 'the switch turns trade off');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

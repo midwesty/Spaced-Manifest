@@ -1,5 +1,15 @@
 # Build log
 
+## v0.139.0 — trade goods: markets, the cargo hold, faction states (Dec 15, 2026)
+- 45 trade goods (40 plus 5 rare) in 10 groups, each with its own shape: food, minerals, metals, industrial, medical, tech, luxuries, alien goods, contraband, rare goods. They're a layer of their own, apart from the ship's supplies.
+- Every village, outpost and trading post has a market (its card → 🏪 Market). Each place has one or two economies (farming, mining, refinery, industrial, high-tech, colony, military, tourism) from its kind and its world. It sells what it makes cheaply and pays well for what it needs, and buys other goods for less.
+- Prices: tier base (cheap 3, normal 7, dear 16, luxury 36) × maker or wanter × the place's state × a drift every real hour × what you've sold or bought there lately (recovers over a few game days). Selling a pile in one place slides the price as you go. Rare goods only come from their worlds (ocean, crystal, lava, spore jungle, Poignant places) and are worth more the farther you carry them.
+- Faction states: now and then a place's leading faction goes through Boom, Bust, War, Civil Unrest, Famine, Outbreak, Election, Expansion or Lockdown for a stretch of real hours. Each changes prices (War: arms, fuel cells, medkits and plating up; Famine: food up; and so on). Worked out from the calendar, the same for everyone; Outbreak doesn't make anyone sick.
+- Contraband: governments and militias each ban some goods (counterfeit chits everywhere, arms and Hush in most places). Banned goods aren't sold openly; a cartel in the place deals in them under the counter, at a premium. Live exotic creatures need a xeno lab or cryo bay.
+- New room: Cargo hold (Logistics; 3×2, long 6×1 or small 2×2). The corridors hold 20 units; each hold cell holds 10 more, and Mk II and III hold more.
+- Ship status → 📦 Cargo hold: what's aboard. Food goods go to the galley 1 unit = 1 food, plus "Good eating" for everyone (a few days, more with variety, capped). Ice, silicates, iron, fuel cells, medkits and machine parts can go to stores. Jettison anything.
+- Trading raises your standing with the place's main faction and your renown there, once a day.
+- Admin: test goods in the hold. Switch: "Trade goods".
 ## v0.138.0 — factions, phase A: who runs what, your standing, renown (Dec 15, 2026)
 - New Space → Factions view. It lists Landfall's three factions, the Powers in this galaxy (a shape-and-symbol badge, their name here, share of the galaxy, systems), and every faction of the places you've found, system by system, with your standing in words and numbers. A short log shows recent standing changes. With fleet mates' galaxies on the map, buttons switch between galaxies.
 - Powers are the eight archetypes from the brief: the four peoples, a traders' guild, a pirate brotherhood, a corporate bloc and a militia league. Each galaxy rolls 5–7 of them (the Poignant always) and names its own branch from name pieces, so a friend's galaxy has the same kinds of group but different organisations. A name another galaxy on your map already uses is re-rolled (the galaxy with the higher number re-rolls, so everyone agrees).

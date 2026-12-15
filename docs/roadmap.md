@@ -142,7 +142,8 @@ A new mission type alongside the automated combat. Built in three playable stage
 - [ ] Choose your path: factions, influence and the shady side (scoped Dec 14; full design in docs/design.md, "Factions, influence and choosing your path"). Folds in: each ark's own currency, trade runs to native peoples, jobs board rescue and scan jobs, raider bases to track down, food types split, retaliation part 2.
   - [x] Landfall decided (Mat, Dec 15): scripted starter factions, the same in every game (see design.md). Can be tweaked later.
   - [x] A: Powers and local factions, influence tiers (planet → system → galaxy), allies and rivals, renown, a standings screen; the galaxy updating on the real calendar (built v0.138). Still to come with C/D: what standing unlocks or blocks (jobs, prices, docking), player notes through check-ins changing influence.
-  - [ ] B: commodities (about 35–45, their own cargo hold), economy types, markets with supply and demand, faction states.
+  - [x] B: commodities (about 35–45, their own cargo hold), economy types, markets with supply and demand, faction states (built v0.139).
+  - [ ] B, part 2 (Mat's five points, Dec 15): passing traders with markets, cargo shuttles, rooms that gather goods (mining bay → minerals and metals, and so on), trading goods with fleet mates through the trade/escrow.
   - [ ] C: faction job boards, bounty hunting with the battle system, rare goods, selling scan data, engineers.
   - [ ] D: the shady side: ransom, handing captives over, marooning; protection, bribes, smuggling, fences; village tribute, raids and occupation; shady laws; bounties on you and hunters; crew reacting.
   - [ ] E: settlement charters (colony, outpost, raider haven, fortress), capturing outposts, factions expanding.

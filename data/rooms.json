@@ -1104,5 +1104,23 @@
   "staffTip": "Nobody needs to work here.",
   "_placeholder": true,
   "retired": true
+ },
+ {
+  "id": "cargo_hold",
+  "label": "Cargo hold",
+  "dept": "logistics",
+  "w": 3,
+  "h": 2,
+  "power": 0,
+  "staff": 0,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 30,
+   "parts": 10
+  },
+  "notes": "v0.139: Racks and tie-downs for trade goods. Each cell holds 10 units of cargo (Mk II and III hold more). The ship always has room for 20 in its corridors.",
+  "about": "Holds trade goods: 10 units a cell, more at Mk II and III.",
+  "staffTip": "Nobody needs to work here.",
+  "_placeholder": true
  }
 ]
