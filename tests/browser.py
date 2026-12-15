@@ -1421,6 +1421,22 @@ def steps(pg, name):
             if pg.locator('#bpmis').count() < 1: errors.append(f'{name}: no mission picker on the prep screen')
             else: pg.select_option('#bpmis', 'escort'); pg.wait_for_timeout(400); pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_63_mission.png')
             pg.click('#bpx'); pg.wait_for_timeout(300)
+            # v0.135: host a fleet battle (alone is fine): the lobby, then the fight with the fleet bar, then back
+            pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_timeout(400)
+            if pg.evaluate("!!(SIM.S.fh && SIM.S.fh.joined)"):
+                if pg.locator('#mphost').count() < 1: errors.append(f'{name}: no Host a fleet battle button')
+                else:
+                    pg.click('#mphost'); pg.wait_for_selector('#bplobby', timeout=8000); pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_64_lobby.png')
+                    pg.wait_for_timeout(4500)
+                    pg.click('#bpgo'); pg.wait_for_selector('#battle .bmp', timeout=8000); pg.screenshot(path=f'{SHOTS}/{name}_65_fleetbattle.png')
+                    if pg.locator('#bmphold').count() < 1: errors.append(f'{name}: the host has no Hold button')
+                    pg.locator('[data-bspd="0"]').click()
+                    for k in range(160):
+                        if pg.locator('#battle .bsum').count(): break
+                        if pg.locator('#battle .bnow').count() and pg.locator('[data-bo="brace"]').count(): pg.locator('[data-bo="brace"]').click()
+                        pg.wait_for_timeout(250)
+                    if pg.locator('#battle .bsum').count() < 1: errors.append(f'{name}: the fleet battle never finished')
+                    else: pg.click('#bback'); pg.wait_for_timeout(600)
             pg.evaluate("UI_DEBUG.openHandbook('Keel Lance')"); pg.wait_for_timeout(500)
             if 'Order: Keel Lance' not in pg.inner_text('#main'): errors.append(f'{name}: battle moves are missing from the Handbook')
 

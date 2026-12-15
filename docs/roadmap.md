@@ -99,7 +99,7 @@ Updated: Dec 12, 2026 (after v0.103.0).
 - [x] E1. Company routes for real (built v0.122; still to come: fleet mates booking seats, passengers to fleet stations): shuttle and freight lines get routes from their home port to nearby colonies, fleet stations and villages; carry visitors and our booked colonists; small freight for a fee; fleet mates can book seats at stops; raidable through the existing distress calls; fares only for flown trips; a line raided too often may pull out. Bookings only (no ordering them around), one galaxy, never sleepers.
 - [ ] Later: company routes through the portal (with portal refining).
 - [x] E1/E2 leftovers, part 1 (built v0.124): passengers to fleet stations on our shuttle lines; freight flights get catch-up escorts, meet-ups and turning aside.
-- [ ] E1 leftovers, part 2 (with battle Stage 3): fleet mates booking seats on our shuttle lines.
+- [ ] E1 leftovers, part 2: fleet mates booking seats on our shuttle lines. Held back from v0.135: each save runs its own game clock, so our run times don't line up with a friend's game. Do it with the shared fleet clock.
 
 ## Next: turn-based battles (agreed Dec 14; full design in docs/design.md)
 A new mission type alongside the automated combat. Built in three playable stages; each push has its own fast battle-lab tests.
@@ -115,9 +115,10 @@ A new mission type alongside the automated combat. Built in three playable stage
 - [ ] Later (Mat, Dec 14): a bigger build area per deck (about 44 × 28, room added on all sides, saves moved over). Held off: risky, not needed for hull pieces.
 - [ ] Later (Mat, Dec 14): offer the turn-based battle elsewhere, e.g. "Take command" when the Gale is in an automated fight (raids and events), keeping the automated version too. Scope first.
 - [x] Keel Lance and prow fittings as hull parts on the nose (built v0.134); old rooms handed back as stowed parts.
-- [ ] Small (decided Dec 14, option 1): the Keel Lance is a gun and keeps needing gun crew; the prows need nobody. Fix the greyed-out wording to "Needs gun crew assigned to fire" (it says "Nobody is assigned to the keel lance" now that it's a hull part). Next build.
-- [ ] Stage 2, Full arsenal (the rest): rescuing allies' and neutrals' crews after a fight (with the multiplayer stage); sharing battle replays with the fleet (with the multiplayer stage).
-- [ ] Stage 3, Together: multiplayer using the same prep lobby with people joining; the keeper as referee; queued moves; referee hand-off, Hold, version check; rewards split into each player's station bank; the keeper assigns captured ships. Try the existing check-ins and mail first; tell Mat before any hub script change.
+- [x] Keel Lance greyed-out wording: "Needs gun crew assigned to fire" (v0.135). Also fixed: Withdraw could be chosen again and restart its countdown.
+- [x] Rescuing crews after a fight (crippled freighters, fleet mates) and sending battle replays to fleet mates (built v0.135).
+- [x] Stage 3, Together (built v0.135): fleet battles from Battle stations; the host's prep screen is the lobby; the host referees (moves travel in check-ins, the start and joins by mail; no hub change); version check, Hold, take a turn / autopilot for someone away, salvage split, host gets the prize. Waiting on Mat's test with friends.
+- [ ] Fleet battles, later: hand the referee role to another player if the host leaves; resume a fleet battle after a reload; rewards into each player's station bank when hosted from a station (v1 pays each ship directly); joining only from the same system, if wanted.
 - [ ] Battles, version two: section damage (beyond bow/stern), Hull Breach and Disabled lasting after battle with specific repairs, targetable boss sections, munitions as a full resource, Battle Rank effects outside battle, boarding fights, damage types, multi-ship fleets in multiplayer.
 - [x] E2. Mid-flight meet-ups (built v0.123 for supply runs and seed ships; freight flights later): 🛡 Send an escort on any flight out (flight card, map list, and under Escorts as "catch up with a flight already out"); the planner shows where and when it catches up, or offers to meet at the destination. 🤝 Meet this flight: a ready craft or another flight meets it to swap cargo, people and sleepers, then each carries on (uses: resupply a seed ship, split a delivery, swap people, help a damaged craft, forgotten cargo). Distress planner lists flights already out to turn aside. Meetings show on the map and in lists.
 

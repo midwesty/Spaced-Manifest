@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.134.0';
+const VERSION = '0.135.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -6210,7 +6210,7 @@ function leaveNow(p) { const to = p.leaving && p.leaving.to ? colonyById(p.leavi
    and take the result back (rewards, crew experience, wear on the hull, craft damage). ---------- */
 const BTL = () => (D.battle && S.cfg.switches.battles !== false ? D.battle : null);
 function battleWhy(o) { if (!BTL()) return 'Battles are switched off.'; if (S.station) return 'Battles launch from a ship’s helm.'; if (S.over) return 'Not now.'; if (!S.captain) return 'No captain.';
-  const left = o && o.admin ? null : battlesLeft(); if (left === 0) return 'The crew need a rest: no more fights today (' + D.battle.rules.perDay + ' a day).'; return ''; }
+  const left = o && (o.admin || o.mp) ? null : battlesLeft(); /* fleet battles don't count against the daily limit */ if (left === 0) return 'The crew need a rest: no more fights today (' + D.battle.rules.perDay + ' a day).'; return ''; }
 function battlesLeft() {   // v0.129: fights left today (null = no limit)
   if (S.cfg && S.cfg.switches && S.cfg.switches.battleLimits === false) return null; const per = D.battle && D.battle.rules.perDay; if (!per) return null; const b = S.battles || {}, day = Math.floor(S.t / DAY); return Math.max(0, per - (b.day === day ? b.today || 0 : 0)); }
 function battleRank() { const b = S.battles || {}, pts = b.pts || 0, R = (D.battle.ranks || []).slice().sort((a, c) => a.at - c.at); let cur = R[0] || null, next = null; for (const r of R) { if (pts >= r.at) cur = r; else { next = r; break; } } return { pts, rank: cur, next, medals: Object.assign({}, b.medals || {}) }; }
@@ -6245,7 +6245,7 @@ function battleFinish(res) {   // the fight is over: what we got, what it cost
   const won = res.result === 'won', n = (res.disabled || []).length, MI = (D.battle.missions || []).find(m => m.id === res.mission) || {};
   let share = won ? 1 : res.result === 'held' ? BR.rewards.partialOnRetreat : 0;   // v0.128: mission bonuses on top
   if (share && MI.salvageMul) share *= MI.salvageMul; if (MI.bonusPerSaved && res.saved) share += MI.bonusPerSaved * res.saved; if (MI.bonus && res.flagDown) share += MI.bonus;
-  if (won && n && D.battle.rules.prizeOnWin !== false) { const f = (D.battle.factions || []).find(x => x.id === res.faction), z = makePrize((f && f.people) || 'poignant'); if (z) { z.name = String(res.disabled[0].name || z.name).replace(/^the /i, ''); z.fromBattle = true; out.prize = z.name; } }   // v0.128: one disabled ship stays behind to board, scrap or free (the usual prize choices)
+  if (won && n && !res.noPrize && D.battle.rules.prizeOnWin !== false) { const f = (D.battle.factions || []).find(x => x.id === res.faction), z = makePrize((f && f.people) || 'poignant'); if (z) { z.name = String(res.disabled[0].name || z.name).replace(/^the /i, ''); z.fromBattle = true; out.prize = z.name; } }   // v0.128: one disabled ship stays behind to board, scrap or free (the usual prize choices)
   { // v0.129: medals and Battle Rank
     const RP = D.battle.rules.rankPoints || {}, got = [], md = id => (D.battle.medals || []).find(m => m.id === id), give = id => { if (md(id)) got.push(id); };
     if (won && (res.galeLostFrac || 0) < 0.05) give('flawless'); if (won && n >= 5) give('sweep'); if (res.mission === 'escort' && won && res.convoy && res.saved === res.convoy) give('shepherd');
@@ -6256,10 +6256,14 @@ function battleFinish(res) {   // the fight is over: what we got, what it cost
     out.medals = got.map(id => ({ id, label: md(id).label, icon: md(id).icon, about: md(id).about })); out.rankPts = pts; out.rank = r1 ? r1.label : null; out.rankUp = !!(r0 && r1 && r1.id !== r0.id);
     if (out.rankUp) log('⚔ Battle Rank: the crew now call you ' + r1.label + '.', 'good'); }
   if (res.replay && res.replay.setup) { S.battleReplays = S.battleReplays || []; const fac = (D.battle.factions || []).find(f => f.id === res.faction);   // v0.131: keep the last few fights to watch again
-    S.battleReplays.unshift({ id: 'br' + S.uid++, t: S.t, result: res.result, mission: res.mission || 'skirmish', rounds: res.rounds || 0, vs: fac ? fac.label : '', setup: res.replay.setup, rec: res.replay.rec }); S.battleReplays.length = Math.min(S.battleReplays.length, D.battle.rules.replaysKept || 5); }
+    S.battleReplays.unshift({ id: 'br' + S.uid++, t: S.t, result: res.result, mission: res.mission || 'skirmish', rounds: res.rounds || 0, vs: fac ? fac.label : '', setup: res.replay.setup, rec: res.replay.rec, me: res.replay.me || 'gale', fleet: !!res.mp, from: res.replay.from || null }); S.battleReplays.length = Math.min(S.battleReplays.length, D.battle.rules.replaysKept || 5); }
+  { const lost = Math.max(0, (res.convoy || 0) - (res.saved || 0)), R2 = D.battle.rules;   // v0.135: rescuing crews after the fight
+    if (lost && res.result !== 'lost') { const c = lost * (R2.rescueCredits || 30); S.res.credits = (S.res.credits || 0) + c; out.rescued = { freighters: lost, credits: c }; log('⚔ We pulled the crews off ' + lost + ' crippled freighter' + (lost > 1 ? 's' : '') + '. Their owners paid ' + c + ' credits in thanks.', 'good'); }
+    if ((res.alliesDown || []).length && res.result !== 'lost') { out.towed = res.alliesDown.slice(); log('⚔ We helped get ' + res.alliesDown.join(' and ') + ' clear of the fight.', 'info'); } }
   out.mission = MI.id ? { label: MI.label, icon: MI.icon, saved: res.saved || 0, convoy: res.convoy || 0 } : null;
   if (won) S.battles.won++; if (res.result === 'lost') S.battles.lost++;
   { const day = Math.floor(S.t / DAY); if (S.battles.day !== day) { S.battles.day = day; S.battles.today = 0; } S.battles.today++; }   // v0.129: the daily count
+  if (res.share && res.share < 1) share *= res.share;   // v0.135: a fleet battle's salvage is split between the ships
   for (const k in BR.rewards.perTier) { const [a, b] = BR.rewards.perTier[k]; let got = 0; for (let i = 0; i < n; i++) got += Math.round((a + rand() * (b - a)) * (res.tier || 1)); got = Math.round(got * share); if (got > 0) { S.res[k] = (S.res[k] || 0) + got; out.got[k] = got; } }
   // wear: hull lost in battle becomes wear on the outer rooms, repaired the usual way
   const pts = Math.round((res.galeLostFrac || 0) * 100 * BR.wear.perPctHull); if (pts > 0) { const outer = S.rooms.filter(r => r.built && r.type !== 'lift').sort((a, c) => (hstr(a.uid + ':' + S.t) % 997) - (hstr(c.uid + ':' + S.t) % 997)).slice(0, BR.wear.rooms);

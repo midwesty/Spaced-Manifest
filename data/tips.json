@@ -1010,6 +1010,17 @@
     "sub": "missions"
    },
    "_placeholder": true
+  },
+  {
+   "id": "panel:fleetbattle",
+   "cat": "battle",
+   "title": "Fleet battles",
+   "text": "Fight together with your fleet. One captain hosts from Battle stations; fleet mates see the lobby on their own Battle stations card and join with their own Gale, stock and power. Everyone's game runs the same fight; moves travel through the fleet hub, so allow a few seconds between turns. The host can Hold the fight, take a turn for someone who stepped away, or put them on autopilot. Salvage is split between the ships. Fleet battles don't count against the daily limit. Keep the page open while you fight.",
+   "go": {
+    "tab": "missions",
+    "sub": "missions"
+   },
+   "_placeholder": true
   }
  ],
  "fixes": {

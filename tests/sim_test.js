@@ -3181,5 +3181,18 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const B2 = freshSim(); B2.load(JSON.parse(JSON.stringify(A.S))); ok(!B2.S.rooms.some(q => q.type === 'prow_hammer') && B2.S.stowed.parts.prow_hammer === 1, 'an old Hammerhead room comes back as a stowed hull part, free to mount');
   ok(A.D.room.keel_lance.retired, 'the old rooms are out of the build catalogue');
 }
+// ---- 135. v0.135: fleet battles: split salvage, no prize for joiners, rescues, no daily limit ----
+{
+  const A = freshSim(); A.newGame(3607); A.createCaptain({ name: { first: 'M', last: 'Fb' } }); A.S.res.credits = 0;
+  const per = A.D.battle.rules.perDay; for (let i = 0; i < per; i++) A.battleFinish({ result: 'held', disabled: [], used: {}, galeLostFrac: 0, tier: 1 });
+  ok(/rest/.test(A.battleWhy()) && A.battleWhy({ mp: true }) === '', 'fleet battles don\'t count against the daily limit');
+  const dis = [1, 2, 3].map(i => ({ id: 'e' + i, name: 'the X' + i })), B2 = freshSim(); B2.newGame(3607); B2.createCaptain({ name: { first: 'M', last: 'Fb' } });
+  const full = B2.battleFinish({ result: 'won', disabled: dis, used: {}, galeLostFrac: 0, tier: 1 }), C2 = freshSim(); C2.newGame(3607); C2.createCaptain({ name: { first: 'M', last: 'Fb' } });
+  const third = C2.battleFinish({ result: 'won', disabled: dis, used: {}, galeLostFrac: 0, tier: 1, share: 1 / 3, noPrize: true, mp: true });
+  const sum = o => Object.values(o.got).reduce((a, b) => a + b, 0); ok(sum(third) < sum(full) * 0.5 && sum(third) > 0, 'a fleet battle splits the salvage (' + sum(full) + ' alone, ' + sum(third) + ' as one of three)');
+  ok(full.prize && !third.prize, 'only the host gets the prize ship');
+  const r = A.battleFinish({ result: 'won', disabled: [], used: {}, galeLostFrac: 0, tier: 1, mission: 'escort', convoy: 2, saved: 1, alliesDown: ['the Lark'] });
+  ok(r.rescued && r.rescued.freighters === 1 && A.S.res.credits >= r.rescued.credits, 'we rescue the crew of a crippled freighter, for thanks'); ok(r.towed && r.towed[0] === 'the Lark', 'and help a crippled fleet mate clear');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

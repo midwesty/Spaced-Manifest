@@ -2611,10 +2611,17 @@ function battleCardHTML() {
     ${(() => { const R = SIM.battleRank ? SIM.battleRank() : null, M = D.battle.medals || []; if (!R || !R.rank) return ''; const got = M.filter(m => R.medals[m.id]);
       return `<p style="margin:0 0 6px;font-size:.88rem">Battle Rank: <strong>${esc(R.rank.label)}</strong> (${R.pts} points${R.next ? ', ' + (R.next.at - R.pts) + ' to ' + esc(R.next.label) : ''}).${got.length ? ' Medals: ' + got.map(m => `<span title="${esc(m.about)}">${esc(m.icon + ' ' + m.label)}${R.medals[m.id] > 1 ? ' ×' + R.medals[m.id] : ''}</span>`).join(', ') + '.' : ''}</p>${M.length ? `<details><summary style="font-size:.85rem">All medals</summary><ul class="plain" style="font-size:.85rem">${M.map(m => `<li>${R.medals[m.id] ? '✔' : '○'} ${esc(m.icon + ' ' + m.label)}: ${esc(m.about)}</li>`).join('')}</ul></details>` : ''}`; })()}
     <div class="row"><button class="btn primary" id="btgo"${why ? ' aria-disabled="true"' : ''}>⚔ Seek a fight</button></div>${why ? '<p class="muted" style="font-size:.85rem">' + esc(why) + '</p>' : ''}
+    ${fleetLive() && window.MPB ? (() => { const F = HOME.S.fh, ls = MPB.lobbies(F.members, F.id), M = UI.mp, mn = id => ((D.battle.missions || []).find(m => m.id === id) || { label: 'Skirmish', icon: '⚔' });
+      return `<div class="card" style="padding:8px;margin:6px 0" id="fleetbattle"><strong>⚔ Fleet battle</strong> <span class="muted" style="font-size:.82rem">· fight together with your fleet</span>
+        ${M ? `<p style="margin:4px 0;font-size:.9rem">${M.role === 'host' ? 'Your lobby is open' + (Object.keys(M.seats).length ? ': ' + Object.keys(M.seats).length + ' ready.' : '.') : 'You’re in the ' + esc(M.host.name) + '’s lobby.'}</p><div class="row"><button class="btn small primary" id="mpopen">Open the lobby</button><button class="btn small" id="mpquit">Leave</button></div>`
+          : `${ls.length ? ls.map((l, i) => `<div class="row" style="justify-content:space-between;gap:6px;margin:4px 0"><span>The ${esc(l.host.name)} is gathering: ${esc(mn(l.cfg.mission).icon + ' ' + mn(l.cfg.mission).label)} · ${Object.keys(l.seats).length + 1} aboard${l.v !== SIM.VERSION ? ' · <span class="warn">different version</span>' : ''}</span><button class="btn small primary" data-mpjoin="${i}">Join</button></div>`).join('') : '<p class="muted" style="margin:4px 0;font-size:.85rem">No fleet battles open right now.</p>'}<div class="row"><button class="btn small" id="mphost">Host a fleet battle</button></div>`}</div>`; })() : ''}
     ${UI.settings.battleTutDone ? '<p style="margin:4px 0"><button class="btn small" id="bttut">Show CAM’s battle walkthrough again</button></p>' : ''}
-    ${(S.battleReplays || []).length ? `<details><summary style="font-size:.85rem">▶ Watch again (${S.battleReplays.length})</summary><ul class="plain" style="font-size:.85rem">${S.battleReplays.map(r => { const mi = (D.battle.missions || []).find(m => m.id === r.mission) || {}; return `<li class="row" style="justify-content:space-between;gap:6px;margin:3px 0"><span>${esc(SIM.fmtTime ? SIM.fmtTime(r.t) : 'Day ' + Math.floor(r.t / SIM.DAY))} · ${esc((mi.icon || '') + ' ' + (mi.label || 'Skirmish'))}${r.vs ? ' vs ' + esc(r.vs) : ''} · ${esc(r.result === 'won' ? 'won' : r.result === 'lost' ? 'beaten back' : r.result === 'withdrew' ? 'withdrew' : 'they pulled back')} in ${r.rounds} rounds</span><button class="btn small" data-btrp="${esc(r.id)}">▶ Watch</button></li>`; }).join('')}</ul></details>` : ''}</section>`;
+    ${(S.battleReplays || []).length ? `<details><summary style="font-size:.85rem">▶ Watch again (${S.battleReplays.length})</summary><ul class="plain" style="font-size:.85rem">${S.battleReplays.map(r => { const mi = (D.battle.missions || []).find(m => m.id === r.mission) || {}; return `<li class="row" style="justify-content:space-between;gap:6px;margin:3px 0"><span>${esc(SIM.fmtTime ? SIM.fmtTime(r.t) : 'Day ' + Math.floor(r.t / SIM.DAY))} · ${esc((mi.icon || '') + ' ' + (mi.label || 'Skirmish'))}${r.vs ? ' vs ' + esc(r.vs) : ''}${r.fleet ? ' · fleet battle' : ''}${r.from ? ' · from the ' + esc(r.from) : ''} · ${esc(r.result === 'won' ? 'won' : r.result === 'lost' ? 'beaten back' : r.result === 'withdrew' ? 'withdrew' : 'they pulled back')} in ${r.rounds} rounds</span><span class="row" style="gap:4px"><button class="btn small" data-btrp="${esc(r.id)}">▶ Watch</button>${fleetLive() ? `<button class="btn small" data-btshare="${esc(r.id)}">Send</button>` : ''}</span></li>`; }).join('')}</ul></details>` : ''}</section>`;
 }
-function wireBattleCard(m) { const b = m.querySelector('#btgo'); if (b) b.onclick = () => openBattlePrep(); m.querySelectorAll('[data-btrp]').forEach(x => x.onclick = () => watchBattle(x.dataset.btrp)); { const tb = m.querySelector('#bttut'); if (tb) tb.onclick = () => { UI.settings.battleTutDone = false; applySettings(); toast('CAM will walk you through your next fight.'); renderAll(); }; } if (m.querySelector('#battlecard')) { tip('panel:battles'); if ((S.battles || {}).n) { tip('panel:battlerank'); tip('panel:battlehandbook'); } } }
+function wireBattleCard(m) { const b = m.querySelector('#btgo'); if (b) b.onclick = () => openBattlePrep(); m.querySelectorAll('[data-btrp]').forEach(x => x.onclick = () => watchBattle(x.dataset.btrp));
+  { const h = m.querySelector('#mphost'); if (h) h.onclick = () => mpHost(); const op = m.querySelector('#mpopen'); if (op) op.onclick = () => { if (UI.mp && UI.mp.role === 'client') mpWaitSheet(); else openBattlePrep({ mp: 'host' }); }; const q = m.querySelector('#mpquit'); if (q) q.onclick = () => { mpLeave(); renderAll(); };
+    m.querySelectorAll('[data-mpjoin]').forEach(b => b.onclick = () => { const F = HOME.S.fh, l = MPB.lobbies(F.members, F.id)[+b.dataset.mpjoin]; if (l) mpJoin(l); });
+    m.querySelectorAll('[data-btshare]').forEach(b => b.onclick = () => openShareReplay(b.dataset.btshare)); } { const tb = m.querySelector('#bttut'); if (tb) tb.onclick = () => { UI.settings.battleTutDone = false; applySettings(); toast('CAM will walk you through your next fight.'); renderAll(); }; } if (m.querySelector('#battlecard')) { tip('panel:battles'); if ((S.battles || {}).n) { tip('panel:battlerank'); tip('panel:battlehandbook'); } } }
 /* v0.126: the prep screen before every battle (single player now; multiplayer will use the same one, with people joining) */
 function openBattlePrep(o0) {
   if (window.SIM !== HOME) return toast('Battles launch from your own ship’s helm.'); const why = SIM.battleWhy(o0); if (why) { AUDIO.play('alert'); return toast(why); }
@@ -2625,7 +2632,9 @@ function openBattlePrep(o0) {
     const fac = (BD.factions.find(f => f.id === pre.faction) || {}).label || 'Unknown', cls = {}; for (const s of en) cls[s.cls] = (cls[s.cls] || 0) + 1;
     const MS = BD.missions || [], mi = MS.find(m => m.id === pre.mission) || {};
     openSheet(`<h2>⚔ Battle stations</h2>
-      ${MS.length ? `<section class="card"><h3 style="margin:0 0 4px">Mission</h3><label class="field fsel"><span>What kind of fight</span><select id="bpmis"><option value="any"${P.o.mission === 'any' ? ' selected' : ''}>🎲 Any (take what comes)</option>${MS.map(m => `<option value="${m.id}"${(P.o.mission || 'skirmish') === m.id ? ' selected' : ''}>${esc(m.icon + ' ' + m.label)}</option>`).join('')}</select></label><p style="margin:4px 0 0;font-size:.88rem">${esc((mi.icon || '') + ' ' + (mi.label || ''))}: ${esc(mi.about || '')}</p></section>` : ''}
+      ${MS.length ? `<section class="card"><h3 style="margin:0 0 4px">Mission</h3><label class="field fsel"><span>What kind of fight</span><select id="bpmis"${P.o.mp === 'join' ? ' disabled' : ''}><option value="any"${P.o.mission === 'any' ? ' selected' : ''}>🎲 Any (take what comes)</option>${MS.map(m => `<option value="${m.id}"${(P.o.mission || 'skirmish') === m.id ? ' selected' : ''}>${esc(m.icon + ' ' + m.label)}</option>`).join('')}</select></label><p style="margin:4px 0 0;font-size:.88rem">${esc((mi.icon || '') + ' ' + (mi.label || ''))}: ${esc(mi.about || '')}</p></section>` : ''}
+      ${P.o.mp ? (() => { const M = UI.mp; if (!M) return ''; if (P.o.mp === 'join') return `<section class="card"><h3 style="margin:0 0 4px">⚔ Fleet battle</h3><p style="margin:0;font-size:.9rem">Hosted by the ${esc(M.host.name)}. They picked the mission and they'll scout the enemy. Get your stock and power ready, then say you're ready.</p></section>`;
+        const seats = Object.keys(M.seats); return `<section class="card" id="bplobby"><h3 style="margin:0 0 4px">⚔ Fleet battle lobby</h3><p style="margin:0 0 4px;font-size:.88rem">Fleet mates see this on their Battle stations card and can join until you start. More ships means more enemies; salvage is split between everyone.</p><p style="margin:0;font-size:.9rem">${seats.length ? 'Ready: ' + seats.map(f => '✔ ' + esc(M.seats[f].name)).join(', ') : 'Nobody has joined yet.'}</p></section>`; })() : ''}
       <section class="card"><h3 style="margin:0 0 4px">Intel</h3><p style="margin:0;font-size:.9rem">${tier >= 2 ? esc(fac) + ': ' : 'Contacts: '}${en.length} ship${en.length > 1 ? 's' : ''}${tier >= 2 ? ' (' + Object.entries(cls).map(([k, n]) => n + ' ' + ((BD.classes.find(c => c.id === k) || {}).label || k).toLowerCase() + (n > 1 ? 's' : '')).join(', ') + ')' : ''}. ${tier >= 3 ? 'They fight ' + esc(((BD.personalities[en[0].personality] || {}).label || '').toLowerCase()) + '.' : ''}</p><p class="muted" style="margin:2px 0 0;font-size:.82rem">${tier < 3 ? 'Better sensors would tell us more.' : 'Our sensors read them well.'} Expect a ${['', 'gentle', 'hard', 'tough'][su.tier]} fight.</p></section>
       <section class="card"><h3 style="margin:0 0 4px">Crew check</h3>${crew.length ? crew.map(c => `<div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap;margin:3px 0"><span>${c.short ? '▲' : '✔'} ${esc(D.room[c.room] ? D.room[c.room].label : c.room)}${c.room === 'gun_pod' ? 's and missile racks' : ''}: ${c.crew} of ${c.rooms} manned</span>${c.short && c.idle.length ? `<label class="field fsel" style="min-width:180px"><span class="sr-only">Man it now</span><select data-bpman="${c.duty}"><option value="">Man it now…</option>${c.idle.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>` : c.short ? '<span class="muted" style="font-size:.82rem">nobody free</span>' : ''}</div>`).join('') : '<p class="muted" style="margin:0;font-size:.88rem">No battle stations built yet: your ship fights with its own guns. Gun pods, missile racks, a drone bay and a hangar each add moves.</p>'}</section>
       <section class="card"><h3 style="margin:0 0 4px">Fabricate</h3><p class="muted" style="margin:0 0 4px;font-size:.82rem">Stock lives in the magazine (holds ${mc} of each). A fight takes up to ${cap} of each.</p>
@@ -2633,15 +2642,19 @@ function openBattlePrep(o0) {
       <section class="card"><h3 style="margin:0 0 4px">Loadout</h3>${Object.keys(mag).map(k => `<label class="field" style="display:inline-block;width:128px;margin:2px 4px 2px 0"><span>${esc(BD.items[k].label)} (max ${Math.min(mag[k], cap)})</span><input type="number" min="0" max="${Math.min(mag[k], cap)}" data-bplo="${k}" value="${Math.min(P.loadout[k] || 0, mag[k], cap)}" inputmode="numeric"></label>`).join('')}
         <label class="field fsel"><span>Power to start with</span><select id="bppre">${BD.rules.pipPresets.map(p => `<option value="${p.id}"${P.preset === p.id ? ' selected' : ''}>${esc(p.label)} (W${p.w} S${p.s} E${p.e} N${p.n})</option>`).join('')}</select></label>
         ${SIM.okRooms && SIM.okRooms('hangar').length ? `<label class="field fsel"><span>Wingmate</span><select id="bpwing"><option value="">None</option>${craft.map(c => `<option value="${c.id}"${String(P.wing) === String(c.id) ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>` : ''}</section>
-      <div class="row"><button class="btn primary" id="bpgo">⚔ Into battle</button><button class="btn" id="bpx">Not now</button></div>`, sh => {
-      sh.querySelector('#bpx').onclick = () => { UI.bprep = null; closeSheet(); };
+      <div class="row"><button class="btn primary" id="bpgo">${P.o.mp === 'host' ? '⚔ Start the fleet battle' : P.o.mp === 'join' ? '✔ Ready: join the fight' : '⚔ Into battle'}</button><button class="btn" id="bpx">${P.o.mp ? 'Leave the lobby' : 'Not now'}</button></div>`, sh => {
+      sh.querySelector('#bpx').onclick = () => { if (P.o.mp) mpLeave(); UI.bprep = null; closeSheet(); };
       sh.querySelectorAll('[data-bpman]').forEach(x => x.onchange = () => { if (!x.value) return; const e = SIM.assign(x.value, x.dataset.bpman); if (e) return toast(e); AUDIO.play('click'); P.setup = SIM.battleSetup(P.o); setTimeout(draw, 0); });
       sh.querySelectorAll('[data-bpfab]').forEach(b => b.onclick = () => { const [k, n] = b.dataset.bpfab.split('|'), e = SIM.fabricate(k, +n); if (e) { AUDIO.play('error'); return toast(e); } AUDIO.play('build'); P.loadout[k] = Math.min(SIM.mag()[k], cap); setTimeout(draw, 0); });
       sh.querySelectorAll('[data-bplo]').forEach(i => i.onchange = () => { P.loadout[i.dataset.bplo] = Math.max(0, Math.min(+i.value || 0, +i.max)); });
-      const ms = sh.querySelector('#bpmis'); if (ms) ms.onchange = () => { P.o = Object.assign({}, P.o, { mission: ms.value }); P.setup = SIM.battleSetup(P.o); setTimeout(draw, 0); };
+      const ms = sh.querySelector('#bpmis'); if (ms) ms.onchange = () => { P.o = Object.assign({}, P.o, { mission: ms.value }); if (UI.mp && UI.mp.role === 'host') { UI.mp.cfg.mission = ms.value; mpPoke(); } P.setup = SIM.battleSetup(P.o); setTimeout(draw, 0); };
       const pr = sh.querySelector('#bppre'); if (pr) pr.onchange = () => { P.preset = pr.value; }; const wg = sh.querySelector('#bpwing'); if (wg) wg.onchange = () => { P.wing = wg.value || null; };
-      sh.querySelector('#bpgo').onclick = () => { const o = Object.assign({}, P.o, { loadout: P.loadout, wing: P.wing, preset: P.preset }); UI.bprep = null; startBattle(o, null, P.setup.seed); };
+      sh.querySelector('#bpgo').onclick = async () => { const o = Object.assign({}, P.o, { loadout: P.loadout, wing: P.wing, preset: P.preset });
+        if (P.o.mp === 'host') return mpStartHost(P);
+        if (P.o.mp === 'join') { const M = UI.mp; if (!M) return; const g0 = SIM.battleSetup(Object.assign({}, o, { mp: true })).gale; const e = await mpMail(M.host.id, { t: 'join', id: M.id, v: SIM.VERSION, name: mpMe().name, gale: g0 }); if (e) { AUDIO.play('error'); return toast('Couldn’t reach the host: ' + e); } UI.bprep = null; AUDIO.play('confirm'); mpPoke(); return mpWaitSheet(); }
+        UI.bprep = null; startBattle(o, null, P.setup.seed); };
     }); };
+  UI.lobbyRedraw = P.o.mp === 'host' ? () => { if (UI.bprep === P && UI.sheet) draw(); } : null;
   draw();
 }
 function startBattle(o, saved, seed) {
@@ -2653,11 +2666,87 @@ function startBattle(o, saved, seed) {
     done: R => { delete HOME.S.battleNow; const res = HOME.battleFinish(R); save().catch(() => {}); return res; },
     closed: () => { UI.inBattle = false; delete HOME.S.battleNow; try { HOME.advance((D.battle.rules.hourOnReturn) || 60); } catch (e) { console.warn(e); } AUDIO.music('ship'); renderAll(); } });
 }
+/* ---------- v0.135: fleet battles. The station keeper's idea of a referee, done with check-ins and a little mail (js/mpbattle.js) ---------- */
+function mpMe() { const F = HOME.S.fh; return { id: F.id, name: HOME.bareShip(HOME.S.shipName) }; }
+function mpInfo() { const M = UI.mp; if (!M || !window.MPB) return null; return M.role === 'host' ? MPB.hostInfo(M) : MPB.clientInfo(M); }
+function mpPoke() { if (!fleetLive()) return; FST.next = 0; if (FST.busy) FST.again = true; else fleetSync(); }
+async function mpMail(to, bt) {
+  try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to, kind: 'gift', mid: newMid(), note: '⚔ fleet battle', payload: JSON.stringify({ v: 1, bt }) }); if (!r.ok) throw new Error(r.error); return ''; }
+  catch (e) { console.warn('fleet battle mail:', e); return e.message || String(e); }
+}
+async function mpAfterSync(F) {
+  if (!window.MPB) return; const M = UI.mp, members = F.members || [];
+  // battle mail: claim it so it leaves the hub, then hand it over
+  const L = (UI.btMail || []).slice(); UI.btMail = [];
+  for (const x of L) { let r; try { r = await FLEET.call(fleetCfg(), { act: 'claim', ship: shipCard(), mid: x.id, accept: true }); } catch (e) { UI.btMail.push(x); continue; } if (!r || !r.ok) continue;
+    const pl = HOME.fleetParse({ payload: r.payload || x.payload }), bt = pl && pl.bt; if (!bt) continue;
+    if (bt.t === 'replay' && bt.rp) { HOME.S.battleReplays = HOME.S.battleReplays || []; HOME.S.battleReplays.unshift(Object.assign({}, bt.rp, { id: 'br' + HOME.S.uid++, from: x.fromName })); HOME.S.battleReplays.length = Math.min(HOME.S.battleReplays.length, (D.battle.rules.replaysKept || 5) + 3); toast('▶ The ' + x.fromName + ' sent you a battle to watch: Missions → Battle stations → Watch again.', 6000); continue; }
+    if (!M || bt.id !== M.id) continue;
+    if (M.role === 'host') { const reply = MPB.hostMail(M, x.from, x.fromName, bt); if (reply) await mpMail(reply.to, reply.bt); if (bt.t === 'join' && !reply) { toast('⚔ The ' + x.fromName + ' joined your fleet battle.', 5000); announce('The ' + x.fromName + ' joined your fleet battle.'); AUDIO.play('confirm'); } }
+    else MPB.clientMail(M, x.from, bt);
+  }
+  // moves in check-ins
+  if (M && M.role === 'host') { if (MPB.hostRead(M, members) && UI.mpView) UI.mpView.pump(); }
+  else if (M && M.role === 'client') { const r = MPB.clientRead(M, members); if (M.phase === 'lobby' && !r.phase && !members.some(m => m.id === M.host.id && m.info && m.info.bt && m.info.bt.id === M.id)) { UI.mp = null; closeSheet(true); toast('The host closed that fleet battle.', 5000); } if (UI.mpView && r.changed) UI.mpView.pump(); }
+  if (UI.mpView) UI.mpView.redraw();
+  { const key = MPB.lobbies(members, F.id).map(l => l.id + ':' + Object.keys(l.seats).length).join(',') + '|' + (UI.mp ? UI.mp.id : ''); if (key !== UI.mpLsKey) { UI.mpLsKey = key; if (UI.tab === 'missions' && !UI.sheet && !UI.inBattle) renderAll(); } }
+  // a fleet mate opened a lobby
+  const ls = MPB.lobbies(members, F.id); UI.mpSeen = UI.mpSeen || {};
+  for (const l of ls) if (!UI.mpSeen[l.id]) { UI.mpSeen[l.id] = 1; if (!UI.mp) { toast('⚔ The ' + l.host.name + ' is gathering a fleet battle: Missions → Battle stations to join.', 7000); announce('The ' + l.host.name + ' is gathering a fleet battle.'); } }
+  if (UI.lobbyRedraw) UI.lobbyRedraw();
+}
+setInterval(() => { try { if (UI.mp && fleetLive() && !FST.busy && Date.now() - (FST.last || 0) > (D.fleet.battlePollSeconds || 3) * 1000) fleetSync(); } catch (e) {} }, 1000);   // fleet battles check in every few seconds, even while the ship's clocks wait
+function mpHost() {
+  if (!fleetLive()) return toast('Join a fleet first (Space → Comms).'); if (UI.mp) return openBattlePrep({ mp: UI.mp.role === 'host' ? 'host' : 'join' });
+  UI.mp = MPB.hostOpen({ me: mpMe(), v: SIM.VERSION, cfg: { mission: 'skirmish', tier: SIM.battleSetup({}).tier }, hooks: { D, lobby: () => { if (UI.lobbyRedraw) UI.lobbyRedraw(); } } }); tip('panel:fleetbattle');
+  mpPoke(); openBattlePrep({ mp: 'host' });
+}
+function mpJoin(l) {
+  if (!fleetLive()) return; if (l.v !== SIM.VERSION) return toast('The ' + l.host.name + ' is on a different version (' + l.v + '; you have ' + SIM.VERSION + '). One of you needs to reload the page.', 7000);
+  UI.mp = MPB.clientOpen({ me: mpMe(), v: SIM.VERSION, host: l.host, lobby: l.id, hooks: { D, started: mpStarted, refused: why => { UI.mp = null; closeSheet(true); toast(why, 7000); }, rejected: why => toast('The host couldn’t use that move: ' + why, 5000), resend: () => mpMail(l.host.id, { t: 'resend', id: l.id }) } });
+  UI.mp.cfg = l.cfg; tip('panel:fleetbattle'); openBattlePrep({ mp: 'join', mission: l.cfg.mission || 'skirmish', tier: l.cfg.tier });
+}
+function mpLeave() { const M = UI.mp; if (!M) return; if (M.role === 'client' && M.phase === 'lobby') mpMail(M.host.id, { t: 'leave', id: M.id }); UI.mp = null; UI.lobbyRedraw = null; mpPoke(); }
+function mpWaitSheet() {
+  const M = UI.mp; if (!M) return; const mi = (D.battle.missions || []).find(m => m.id === (M.cfg || {}).mission) || {};
+  openSheet(`<h2>⚔ Fleet battle</h2><p>You're in the ${esc(M.host.name)}'s fleet battle${mi.label ? ' (' + esc(mi.icon + ' ' + mi.label) + ')' : ''}. Waiting for them to start it…</p><p class="muted" style="font-size:.85rem">Keep this page open. When it starts, your ship's clocks wait until the fight is over.</p><div class="row"><button class="btn" id="mpleave">Leave the lobby</button></div>`, sh => { sh.querySelector('#mpleave').onclick = () => { mpLeave(); closeSheet(); }; });
+}
+function mpView(B, me, mpObj, done) {
+  UI.inBattle = true; closeSheet(true); AUDIO.play('klaxon');
+  UI.mpView = BVIEW.open({ B, me, mp: mpObj, D, S: HOME.S, settings: UI.settings, sound: id => AUDIO.play(id), music: id => AUDIO.music(id), announce, toast, tutorial: false,
+    done, closed: () => { UI.inBattle = false; UI.mpView = null; UI.mp = null; mpPoke(); try { HOME.advance((D.battle.rules.hourOnReturn) || 60); } catch (e) { console.warn(e); } AUDIO.music('ship'); renderAll(); } });
+}
+function mpStartHost(P) {
+  const M = UI.mp; if (!M || M.role !== 'host') return;
+  const o = Object.assign({}, P.o, { loadout: P.loadout, wing: P.wing, preset: P.preset, mp: true }), su = SIM.battleSetup(o); su.seed = P.setup.seed;
+  let starts; try { starts = MPB.hostStart(M, su); } catch (e) { console.warn(e); return toast('The fleet battle couldn’t start: ' + (e.message || e)); }
+  UI.bprep = null; UI.lobbyRedraw = null; for (const x of starts) mpMail(x.to, x.bt); mpPoke();
+  mpView(M.B, 'gale', { role: 'host', hostName: M.me.name, held: () => M.held, hold: v => { M.held = v; mpPoke(); }, auto: B => MPB.hostAuto(M, B), isAuto: sid => !!M.auto[sid], autoSet: (sid, v) => { M.auto[sid] = v; }, publish: mpPoke },
+    R => { const res = HOME.battleFinish(Object.assign(R, { mp: true })); save().catch(() => {}); return res; });
+}
+function mpStarted() {
+  const M = UI.mp; if (!M || !M.B) return; AUDIO.play('alert'); announce('The fleet battle is starting.');
+  mpView(M.B, M.sid, { role: 'client', hostName: M.host.name, send: inp => { MPB.clientSend(M, inp.k, inp.o); mpPoke(); }, limit: () => M.at, held: () => M.held, stale: () => MPB.clientStale(M), isAuto: () => false },
+    R => { const res = HOME.battleFinish(Object.assign(R, { mp: true, noPrize: true, replay: { setup: M.setup, rec: M.log.slice(), me: M.sid } })); save().catch(() => {}); return res; });
+  if (UI.mpView) UI.mpView.pump();
+}
+function openShareReplay(id) {
+  const F = HOME.S.fh, mates = (F.members || []).filter(x => x.id !== F.id && x.status === 'active'); if (!mates.length) return toast('No fleet mates to send it to.');
+  openSheet(`<h2>▶ Send this fight</h2><p>Pick a fleet mate: it shows up in their Watch again list.</p>${mates.map(x => `<button class="btn" data-shto="${esc(x.id)}" style="margin:3px">${esc(x.ship)}</button>`).join('')}<div class="row" style="margin-top:8px"><button class="btn" id="shx">Not now</button></div>`, sh => {
+    sh.querySelector('#shx').onclick = () => closeSheet();
+    sh.querySelectorAll('[data-shto]').forEach(b => b.onclick = async () => { const e = await shareReplay(id, b.dataset.shto); if (e) { AUDIO.play('error'); return toast(e); } AUDIO.play('confirm'); toast('Sent.'); closeSheet(); }); });
+}
+async function shareReplay(id, to) {   // v0.135: send a fight from Watch again to a fleet mate
+  const rp = (HOME.S.battleReplays || []).find(r => r.id === id); if (!rp) return 'That replay is gone.';
+  const payload = { setup: rp.setup, rec: rp.rec, me: rp.me || 'gale', result: rp.result, mission: rp.mission, rounds: rp.rounds, vs: rp.vs, t: rp.t };
+  if (JSON.stringify(payload).length > 40000) return 'That fight is too long to send.';
+  return mpMail(to, { t: 'replay', rp: payload });
+}
 function watchBattle(id) {   // v0.131: replay a past fight from its recorded inputs
   const rp = (HOME.S.battleReplays || []).find(r => r.id === id); if (!rp) return toast('That replay is gone.'); if (UI.inBattle) return;
   let B; try { B = BATTLE.replay(JSON.parse(JSON.stringify(rp)), D); } catch (e) { console.warn(e); return toast('That replay can’t play: ' + (e.message || e)); }
   UI.inBattle = true; tip('panel:battlereplay'); const mi = (D.battle.missions || []).find(m => m.id === rp.mission) || {};
-  BVIEW.open({ B, D, S: HOME.S, settings: UI.settings, sound: x => AUDIO.play(x), music: x => AUDIO.music(x), announce, toast, replay: true, replayLabel: (mi.label || 'Skirmish') + (rp.vs ? ' vs ' + rp.vs : ''),
+  BVIEW.open({ B, me: rp.me || 'gale', D, S: HOME.S, settings: UI.settings, sound: x => AUDIO.play(x), music: x => AUDIO.music(x), announce, toast, replay: true, replayLabel: (mi.label || 'Skirmish') + (rp.vs ? ' vs ' + rp.vs : ''),
     closed: () => { UI.inBattle = false; AUDIO.music('ship'); renderAll(); } });
 }
 function prizesHTML(pz) {
@@ -3638,6 +3727,7 @@ async function fleetSync() {
   try { const st = myStationNotes(); if (Object.keys(st).length) { info.st = st; while (JSON.stringify(info).length > 15000 && Object.values(st).some(n => n.news.length || n.reqs.length > 3)) for (const n of Object.values(st)) { if (n.news.length) n.news.pop(); else if (n.reqs.length > 3) n.reqs.pop(); } if (JSON.stringify(info).length > 15000) delete info.st; } } catch (e) { console.warn('station notes:', e); }
   const eo = HOME.fleetEvOut(); if (eo && !(F.evOut || []).some(x => x.uid === eo.uid)) F.evOut = (F.evOut || []).concat([Object.assign(eo, { rt: Date.now() })]).slice(-5);
   info.ev = F.evOut || []; info.hz = HOME.fleetHzLog(); info.dock = HOME.fleetDockInfo();
+  try { const bt = mpInfo(); if (bt) info.bt = bt; } catch (e) { console.warn('fleet battle info:', e); }   // v0.135: the fleet battle rides in the check-in
   const body = { act: 'sync', ship: shipCard(), info, posts: posts.concat(auto).slice(0, 10), since: F.cursor, galeSince: F.galeAt, watch: Object.keys(F.out) };
   if (galeNew) body.gale = JSON.stringify(Object.assign({}, galeNew, { ship: HOME.S.shipName }));
   let snapK = null; try { snapK = HOME.snapKey(); if (snapK !== F.snapKey || Date.now() - (FST.snapAt || 0) > 300000) { const sn = JSON.stringify(HOME.shipSnapshot()); if (sn.length <= 135000) body.snap = sn; } } catch (e) { console.warn('ship plans:', e); }
@@ -3657,10 +3747,11 @@ async function fleetSync() {
     const had = new Set(F.inbox.map(x => x.id));
     F.inbox = (r.inbox || []).filter(x => x && typeof x.id === 'string').map(x => ({ id: x.id, at: x.at, from: x.from, fromName: HOME.bareShip(x.fromName || 'other ship'), kind: x.kind, payload: x.payload }));
     UI.jobMail = F.inbox.filter(x => { const pl = HOME.fleetParse(x); return pl && pl.job; }); F.inbox = F.inbox.filter(x => !UI.jobMail.includes(x));   // v0.79: job messages are handled, not shown
+    { const bm = F.inbox.filter(x => { const pl = HOME.fleetParse(x); return pl && pl.bt; }); F.inbox = F.inbox.filter(x => !bm.includes(x)); UI.btMail = (UI.btMail || []).concat(bm.filter(x => !(UI.btMail || []).some(y => y.id === x.id))); }   // v0.135: fleet battle mail
     const fresh = F.inbox.filter(x => !had.has(x.id));
     for (const mid in r.watch || {}) HOME.fleetResolve(mid, r.watch[mid]);
     FST.ok = Date.now(); FST.err = ''; FST.fails = 0;
-    fleetJobsMail().catch(e => console.warn('jobs:', e)); fleetAuto().catch(e => console.warn('fleet auto:', e)); stationKeepers(F).catch(e => console.warn('stations:', e)); stationDrops().catch(e => console.warn('freight drops:', e)); friendDrops().catch(e => console.warn('friend drops:', e)); helmGuests().catch(e => console.warn('docked ships:', e));
+    mpAfterSync(F).catch(e => console.warn('fleet battle:', e)); fleetJobsMail().catch(e => console.warn('jobs:', e)); fleetAuto().catch(e => console.warn('fleet auto:', e)); stationKeepers(F).catch(e => console.warn('stations:', e)); stationDrops().catch(e => console.warn('freight drops:', e)); friendDrops().catch(e => console.warn('friend drops:', e)); helmGuests().catch(e => console.warn('docked ships:', e));
     if (fresh.length) { const t = fresh.length === 1 ? (fresh[0].kind === 'crew' ? 'Crew from the ' + fresh[0].fromName + ' want to come aboard.' : 'A gift arrived from the ' + fresh[0].fromName + '.') : fresh.length + ' deliveries arrived from the fleet.'; toast('📡 ' + t + ' Space → Comms.', 6000); announce(t); AUDIO.play('confirm'); }
     fleetRefresh(fresh.length || portals ? 'mail' : add.length || Object.keys(r.watch || {}).some(k => r.watch[k] !== 'sent') || (r.gales || []).length);
   } catch (e) { FST.err = e.message || String(e); FST.fails++; fleetRefresh(false); }

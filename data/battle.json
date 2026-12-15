@@ -166,7 +166,9 @@
    "perTier": 1.0,
    "perMedal": 5
   },
-  "replaysKept": 5
+  "replaysKept": 5,
+  "perAlly": 2,
+  "rescueCredits": 30
  },
  "effects": {
   "stalled": {

@@ -1,5 +1,16 @@
 # Build log
 
+## v0.135.0 — fleet battles (battles Stage 3) (Dec 14, 2026)
+- Fight together: Missions → Battle stations → ⚔ Fleet battle → Host a fleet battle. Your prep screen becomes the lobby: pick the mission, get ready, and watch fleet mates join.
+- Fleet mates see the open lobby on their own Battle stations card (and a message pops up). Join opens their prep screen (their own stock, power and wingmate; the host's mission), then "Ready: join the fight".
+- The host starts it. Every player's game runs the same fight; only the moves travel through the fleet hub, so allow a few seconds between turns. Everyone must be on the same version (the lobby says if not: reload the page).
+- More ships, more enemies. Salvage is split between the ships; the host gets the prize ship. Fleet battles don't count against the daily limit.
+- The host has Hold, can take a turn (Brace) for someone who's been away 30 seconds, or put them on autopilot.
+- A fleet bar in the battle shows everyone, who's down or pulled out, and who it's waiting for.
+- After a fight: we pull the crews off any crippled freighters (credits in thanks) and help crippled fleet mates clear.
+- Watch again: send a fight to a fleet mate; fleet battles are kept from your own ship's point of view.
+- Fixed: choosing Withdraw again while pulling out restarted the countdown, so you never left. Now it's greyed out ("Pulling out: 2 more turns"), your ship drifts toward the edge, and the panel counts down.
+- The greyed-out Keel Lance now says "Needs gun crew assigned to fire".
 ## v0.134.0 — the Keel Lance and prow fittings are hull parts (Dec 14, 2026)
 - Build → Hull parts has three new nose pieces: the Keel Lance (a long glowing barrel; needs 4 hull squares in a row on that deck, the muzzle square and the 3 behind it), the Prow spike and the Hammerhead prow. They show on your ship and in battle.
 - They no longer take room on your decks. If you'd built any as rooms, they were taken down and are waiting in stowed parts, free to mount again.

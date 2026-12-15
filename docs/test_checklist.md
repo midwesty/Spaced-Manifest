@@ -724,3 +724,14 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Build → Hull parts: mount a Keel Lance on the nose (it needs 4 hull squares in a row), a Prow spike or a Hammerhead. They show on the ship in 3D and in battle.
 - [ ] In battle they give Keel Lance, Prow Spike and Hammerhead as before.
 - [ ] If you'd built any as rooms: they're gone from your decks and waiting in stowed parts (free to mount). They're no longer in the room catalogue.
+
+## v0.135 — fleet battles (with friends)
+- [ ] Everyone reloads so you're all on v0.135 (Menu → What's new shows it). Everyone needs to be in the same fleet.
+- [ ] Host: Missions → Battle stations → Host a fleet battle. The prep screen shows the lobby. Pick a mission.
+- [ ] Friends: a message pops up; Battle stations shows "The X is gathering". Join, set stock and power, then Ready. They see "Waiting for the host".
+- [ ] Host: the lobby lists who's ready. Start. Everyone's battle opens with the fleet bar showing every Gale.
+- [ ] Take turns: on someone else's turn you see "Waiting for <name>". Helm moves work any time. Expect a few seconds between turns.
+- [ ] Host: try Hold and Resume. If a friend stops answering, after 30 seconds try "Take their turn (Brace)" or Autopilot.
+- [ ] At the end: everyone sees the same result; salvage is split; only the host gets a prize ship.
+- [ ] Withdraw: from the outer shell, pick it once: it greys out and counts down; your ship drifts toward the edge and leaves.
+- [ ] Watch again → Send: a fleet mate gets the fight in their list.
