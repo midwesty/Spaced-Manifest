@@ -836,3 +836,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.150 — Gales on the star maps
 - [ ] Space → Map → 🛰 Follow the Gale: our ship is drawn as its real hull, orbiting as before. Add a room and look again: the model changes.
 - [ ] A fleet mate in the same system: after visiting their ship (or a while later), they show as their own Gale with their name.
+
+## v0.151 — our trail and investigators
+- [ ] Do a couple of shady deeds in one system (raid, sabotage). Space → Factions → 🔎 Our trail shows that faction's trail growing.
+- [ ] Keep going: the Log whispers, then an investigator is named. Their card says how close they are and where they are.
+- [ ] Try a bribe, leaning on them, framing someone, and (in their system) ⚔ Remove them.
+- [ ] Leave the area for a few weeks of game time: the trail fades and they give up.
+- [ ] Let one finish: a bounty appears and standing drops.

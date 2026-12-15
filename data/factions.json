@@ -1322,7 +1322,11 @@
         "raze": 0.8,
         "kidnap": 0.5,
         "sabotage": 0.3,
-        "hand_over": 0.7
+        "hand_over": 0.7,
+        "bribery": 0.5,
+        "intimidate": 0.4,
+        "framing": 0.3,
+        "remove_investigator": 0.6
       },
       "perTraffic": 0.08,
       "perWatcher": 0.12,
@@ -1380,6 +1384,26 @@
       "double_cross": {
         "bounty": 200,
         "standing": -25
+      },
+      "bribery": {
+        "bounty": 150,
+        "standing": -10
+      },
+      "intimidate": {
+        "bounty": 120,
+        "standing": -8
+      },
+      "framing": {
+        "bounty": 200,
+        "standing": -12
+      },
+      "remove_investigator": {
+        "bounty": 500,
+        "standing": -30
+      },
+      "exposed": {
+        "bounty": 100,
+        "standing": -15
       }
     },
     "bounty": {
@@ -1490,7 +1514,9 @@
       "raze_none": 6,
       "kidnap": 2,
       "hand_over": 2,
-      "double_cross": 1
+      "double_cross": 1,
+      "intimidate": 1,
+      "remove_investigator": 3
     },
     "shakedown": {
       "give": [
@@ -1601,5 +1627,115 @@
       "afterWin": 30,
       "influence": -0.2
     }
+  },
+  "trails": {
+    "_about": "v0.151 (phase F1, first half): trails and investigators. Every dirty deed leaves a trail in its system (more if seen), a little in systems nearby, fading with time. Repeating deeds in one system counts more; deeds spread across far regions never add up, and nothing crosses a portal. A faction whose trail grows sends rumours, then a named investigator, who builds a case and, if left alone, exposes us. Placeholders for the Builder.",
+    "points": {
+      "seen": 6,
+      "unseen": 4
+    },
+    "repeatMul": 0.5,
+    "repeatCap": 3,
+    "spreadLy": 25,
+    "spreadMul": 0.35,
+    "halfLifeDays": 20,
+    "localLy": 25,
+    "rumour": 8,
+    "inquiry": 20,
+    "case": 100,
+    "exposure": 200,
+    "progressRate": 0.25,
+    "coolPerDay": 4,
+    "hereBonus": 5,
+    "taskForce": 150,
+    "taskMul": 2,
+    "harderPer": 20,
+    "personalities": [
+      {
+        "id": "dogged",
+        "label": "Dogged",
+        "about": "won’t be bought, hard to scare",
+        "bribe": 0.05,
+        "scare": 0.2
+      },
+      {
+        "id": "greedy",
+        "label": "Greedy",
+        "about": "has a price",
+        "bribe": 0.85,
+        "scare": 0.4
+      },
+      {
+        "id": "nervous",
+        "label": "Nervous",
+        "about": "scares easily",
+        "bribe": 0.4,
+        "scare": 0.8
+      },
+      {
+        "id": "zealous",
+        "label": "Zealous",
+        "about": "a true believer: nothing works but time",
+        "bribe": 0.02,
+        "scare": 0.05
+      }
+    ],
+    "bribeCost": 400,
+    "retainer": 120,
+    "frameCost": 600,
+    "frameChance": 0.5,
+    "scareFail": 40,
+    "scareWin": 60,
+    "frameWin": 80,
+    "bribeFail": 30,
+    "fightLoss": 50,
+    "inform": {
+      "conscience": 6,
+      "morale": 40,
+      "chance": 0.03,
+      "points": 5
+    },
+    "expose": {
+      "bountyPer": 8,
+      "allies": -6
+    },
+    "names": {
+      "first": [
+        "Ines",
+        "Tobiah",
+        "Marrow",
+        "Quill",
+        "Sabeth",
+        "Oren",
+        "Delphine",
+        "Hask",
+        "Juno",
+        "Pell",
+        "Vashti",
+        "Corin"
+      ],
+      "last": [
+        "Vey",
+        "Ashgrove",
+        "Tallow",
+        "Ranke",
+        "Mercer",
+        "Okonkwo",
+        "Sallow",
+        "Brisk",
+        "Fennimore",
+        "Lusk",
+        "Thorne",
+        "Abara"
+      ],
+      "title": [
+        "Inspector",
+        "Agent",
+        "Examiner",
+        "Marshal",
+        "Inquisitor"
+      ]
+    },
+    "_placeholder": true
   }
 }

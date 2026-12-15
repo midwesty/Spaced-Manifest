@@ -1,5 +1,13 @@
 # Build log
 
+## v0.151.0 — phase F1, first half: our trail and investigators (Dec 15, 2026)
+- Every dirty deed now leaves a trail with the faction it hurt, where it happened: stronger if someone saw it, a little in systems nearby, fading over a few weeks. Unseen deeds count too, so getting away with it isn't the end of it.
+- Trails are local. A second deed in the same place counts more than the first; the same deeds spread across far regions never add up; nothing follows us through a portal. Only a Power whose factions together hold a big trail sends a task force (their investigators work twice as fast).
+- Stages: people whisper (a warning in the Log), then a named investigator starts asking questions ("information wanted" near the hot spot), builds a case, and finally makes it public: a price on our heads from that faction and lost standing with their Power's friends. Then the trail starts over, and the next investigator comes in harder.
+- Space → Factions → 🔎 Our trail: each faction's trail (▽ cold, △ faint, ▲ clear, ▲▲ hot), where it's hottest, and the investigator: their name, their nature (dogged, greedy, nervous or zealous) and how close they are. Answer by lying low (the trail fades and they give up), a bribe (the greedy take it and go on our payroll for a weekly fee), leaning on them (the nervous back off), framing another faction (halves our trail if it works), or removing them (a fight in their system; a big crime if it gets out). Failed tries go in their file. Being in their system speeds them up.
+- Crew with a troubled conscience and low morale may talk, adding to the trail.
+- Settings → Admin → switches: Investigators can be turned off.
+- Fronts (taking the blame for us, with their own hideout or ship) come in the second half of F1.
 ## v0.150.0 — our Gales on the star maps as themselves (Dec 15, 2026)
 - The star map (system, follow and cluster views) draws our ship as its real hull, the same model the battle shows, instead of the slim marker. It still orbits, flies its dashed route and glows at the engine; it changes when we rebuild the ship.
 - Fleet mates' ships in the system show as their own Gales once we've seen their ship (a visit, a battle together, or the map asking the hub for it now and then). Until then they keep the slim marker. Their name labels stay.

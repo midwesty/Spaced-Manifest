@@ -1164,6 +1164,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:investigators",
+   "cat": "space",
+   "title": "Our trail",
+   "text": "Every dirty deed leaves a trail where it happened, stronger if someone saw it, and a little in nearby systems. It fades over a few weeks. Several deeds in one area add up fast; deeds spread across far regions don't, and nothing follows us through a portal. When a faction's trail grows, people whisper, then an investigator starts asking questions, builds a case, and in the end makes it public: a price on our heads and lost standing with them and their friends. Lie low and let it fade, bribe them (some have a price), lean on them, frame someone else, or remove them (a fight in their system, a big crime if it gets out, and the next one comes harder). Crew with a troubled conscience may talk.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:shipdrop",
    "cat": "space",
    "title": "Supplies from a station",

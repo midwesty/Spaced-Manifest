@@ -3617,5 +3617,38 @@ SIM.advance(1440 * 2); sane(SIM.S);
   for (const x of A.villagesIn(sy.id)) A.discoverVillage(x, 'scan', true);
   const nm = A.adminElection(), ev = A.villagesIn(sy.id).find(x => x.name === nm); ok(ev && A.placeState(ev) === 'election', 'admin election: ' + nm);
 }
+// ---- 151. v0.151: trails and investigators ----
+{
+  const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 15, 7)); A.newGame(5151); A.createCaptain({ name: { first: 'M', last: 'Trail' } }); A.econ().treasury = 50000;
+  const T = A.D.fac.trails, sys = A.S.map.systems.filter(q => q.id !== A.D.cluster.home.id && A.factionsIn(q.id).length);
+  const a = sys[0], far = sys.find(q => A.lyBetween(a, q) > T.localLy * 2 && A.factionsIn(q.id).some(x => x.f.id === A.factionsIn(a.id)[0].f.id)) || null, f = A.factionsIn(a.id)[0].f;
+  A.trailAdd('raid', f.id, a.id, false, 1); const v1 = A.trailLocal(f.id).v; A.trailAdd('raid', f.id, a.id, false, 1); const v2 = A.trailLocal(f.id).v;
+  ok(v1 > 0 && v2 - v1 > v1, 'a second deed in the same place counts more: ' + v1 + ' then ' + v2);
+  const B = freshSim(); B.setClock(() => Date.UTC(2026, 11, 15, 7)); B.newGame(5151); B.createCaptain({ name: { first: 'M', last: 'Spread' } });
+  const fb = B.factionsIn(a.id)[0].f, spread = sys.filter(q => B.factionsIn(q.id).length).slice(0, 4); spread.forEach(q => B.trailAdd('raid', fb.id, q.id, false, 1));
+  ok(B.trailLocal(fb.id).v <= v2 * 2 + 1, 'the same deeds spread out build less locally: ' + B.trailLocal(fb.id).v);
+  for (let k = 0; k < 6; k++) A.trailAdd('raid', f.id, a.id, true, 1); ok(A.trailWord(A.trailLocal(f.id).v) === 'hot', 'a hot trail: ' + A.trailLocal(f.id).v);
+  A.invDay(); const i = A.invs()[0]; ok(i && i.f === f.id && /^\S+ \S+ \S+$/.test(i.name), 'an investigator: ' + (i && i.name) + ' (' + (i && i.pers) + ')');
+  for (let d = 0; d < 30 && A.invs().length && A.invs()[0].stage !== 'case'; d++) { A.S.t += A.DAY; A.invDay(); } ok(A.invs()[0] && A.invs()[0].stage === 'case', 'they build a case');
+  const C = freshSim(); C.setClock(() => Date.UTC(2026, 11, 15, 7)); C.newGame(5151); C.createCaptain({ name: { first: 'M', last: 'Lay' } }); const fc = C.factionsIn(a.id)[0].f;
+  for (let k = 0; k < 8; k++) C.trailAdd('raid', fc.id, a.id, true, 1); C.invDay(); ok(C.invs().length === 1, 'investigator on the case');
+  C.S.t += 200 * C.DAY; for (let d = 0; d < 40 && C.invs().length; d++) { C.S.t += C.DAY; C.invDay(); } ok(!C.invs().length, 'lying low: the trail goes cold and they give up');
+  // exposure
+  const b0 = A.liveBounties().length; A.invs()[0].prog = T.exposure; A.invDay(); ok(!A.invs().length && A.liveBounties().some(b => b.f === f.id) && !A.trailLocal(f.id).v, 'exposed: a bounty, and the trail starts over');
+  // counterplay
+  for (let k = 0; k < 8; k++) A.trailAdd('raid', f.id, a.id, false, 1); A.invDay(); const j = A.invs()[0]; ok(j && j.prog >= T.harderPer, 'the next one comes in harder');
+  const t0 = A.econ().treasury; ok(A.invBribe(j.id) === '' && A.econ().treasury < t0, 'a bribe is offered: ' + (j.payroll ? 'taken' : 'refused'));
+  if (j.payroll) { ok(A.invStopPaying(j.id) === '' && !j.payroll, 'stop paying them'); }
+  ok(A.invScare(j.id) === '', 'lean on them');
+  const other = A.factionsIn(a.id).map(x => x.f).find(x => x.id !== f.id) || sys.map(q => A.factionsIn(q.id)[0].f).find(x => x.id !== f.id);
+  ok(A.invFrame(j.id, other.id) === '', 'frame someone else');
+  A.S.map.here = 'nowhere'; ok(/Go there/.test(A.invRemoveWhy(j.id)), 'removing them means going to them');
+  A.S.map.here = j.sys; A.S.map.trip = null; ok(A.invRemove(j.id) === '' && A.invBattle(j.id).inv === j.id, 'a fight to remove them');
+  A.invOnBattle({ result: 'won', faction: 'patrol' }); ok(!A.invs().some(x => x.id === j.id), 'removed');
+  // a crime leaves a trail even unseen
+  const D2 = freshSim(); D2.setClock(() => Date.UTC(2026, 11, 15, 7)); D2.newGame(5152); D2.createCaptain({ name: { first: 'M', last: 'Q' } }); const s2 = D2.S.map.systems.find(q => q.id !== D2.D.cluster.home.id && D2.factionsIn(q.id).length);
+  D2.S.map.here = s2.id; D2.S.map.trip = null; D2.crime('sabotage', D2.factionsIn(s2.id)[0].f.id, { seen: false }); ok(D2.trailLocal(D2.factionsIn(s2.id)[0].f.id).v > 0, 'an unseen crime still leaves a trail');
+  D2.S.cfg.switches.investigators = false; ok(!D2.trailsList().length, 'the switch turns it off');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

@@ -391,6 +391,14 @@ def steps(pg, name):
         pg.locator('#threats [data-thr$=":pay"]').first.click(); pg.wait_for_timeout(300)
         if pg.evaluate("SIM.threats().length"): errors.append(f'{name}: paying the patrol did not end the threat')
     pg.evaluate("SIM.S.bounties = []; SIM.S.threats = []")
+    # v0.151: our trail and an investigator
+    pg.evaluate("(() => { const f = SIM.factionsIn(SIM.S.map.here).map(x => x.f).find(x => !x.fixed); if (!f) return; for (let k = 0; k < 8; k++) SIM.trailAdd('raid', f.id, SIM.S.map.here, true, 1); SIM.invDay(); })()")
+    pg.click('[data-msub="factions"]'); pg.wait_for_timeout(400)
+    if pg.evaluate("SIM.invs().length"):
+        if pg.locator('#investigators [data-inv]').count() < 3: errors.append(f'{name}: no investigator card with choices')
+        pg.screenshot(path=f'{SHOTS}/{name}_5h8_trail.png', full_page=True)
+        pg.locator('#investigators [data-inv$=":scare"]').first.click(); pg.wait_for_timeout(300)
+    pg.evaluate("SIM.S.inv = []; SIM.S.trail = {}; SIM.S.bounties = []; SIM.S.threats = []")
     if vid:   # v0.147: buying in, and the galaxy market
         svid = pg.evaluate("(() => { for (const sy of SIM.S.map.systems) { if (sy.id === SIM.D.cluster.home.id) continue; for (const v of SIM.villagesIn(sy.id)) if (SIM.factionsAt(v.id).length && !SIM.isRuined(v.id)) return v.id; } return ''; })()")
         pg.evaluate("id => UI_DEBUG.openStakes(id)", svid); pg.wait_for_timeout(300)
