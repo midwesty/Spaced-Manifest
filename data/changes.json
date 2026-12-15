@@ -11,7 +11,8 @@
     "Every deed is a crime against whoever it hurts, if seen (Heat and bounties from D1), and it moves the economy through the galaxy record: what a place makes falls, so prices rise across the galaxy.",
     "Quiet jobs on job boards: a faction wants a rival hurt (raid, blockade for some days, sabotage, protection, a captive brought in, or razing at the top tier). They pay well; some come with cover (half the chance of being seen, half the bounty). 🤫 Tip off the target instead: they pay something and like us; the one who hired us posts a bounty.",
     "Lawful work: Defend jobs (fight off raiders threatening a place).",
-    "The crew react by personality: kind people are troubled (more for worse deeds), hard or greedy ones like the haul. Each person quietly keeps a conscience record for later (leaving and mutiny are on the roadmap)."
+    "The crew react by personality: kind people are troubled (more for worse deeds), hard or greedy ones like the haul. Each person quietly keeps a conscience record for later (leaving and mutiny are on the roadmap).",
+    "Fix: a pop-up whose first button was greyed out didn't take keyboard focus, so Escape couldn't close it. Pop-ups now focus their first usable control. Tidier engineer lists."
    ]
   },
   {

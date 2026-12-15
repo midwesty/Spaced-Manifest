@@ -3081,7 +3081,7 @@ function openSheet(html, wire) {
     const h = back.querySelector('h2'); if (h) h.id = 'sheettitle';
     back.querySelector('#sheetclose').onclick = () => closeSheet();
     back.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
-    if (wire) wire(back); (back.querySelector('#sheetbody button, #sheetbody select') || back.querySelector('#sheetclose')).focus(); return;
+    if (wire) wire(back); (back.querySelector('#sheetbody button:not([disabled]), #sheetbody select:not([disabled])') || back.querySelector('#sheetclose')).focus(); return;
   }
   closeSheet(true);
   UI.sheet = { prevFocus: document.activeElement };
@@ -3097,7 +3097,7 @@ function openSheet(html, wire) {
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
   });
   if (wire) wire(back);
-  (back.querySelector('#sheetbody button, #sheetbody select') || back.querySelector('#sheetclose')).focus();
+  (back.querySelector('#sheetbody button:not([disabled]), #sheetbody select:not([disabled])') || back.querySelector('#sheetclose')).focus();
 }
 function closeSheet(silent) {
   if (UI.vp) { UI.vp.dispose(); UI.vp = null; }
@@ -4240,7 +4240,7 @@ function openEngineer(eid) {
     openSheet(`<h2>🔧 ${esc(e.name)}</h2><p class="muted" style="margin:0 0 6px">${SP.icon} ${esc(SP.label)} · ${esc(e.placeName)} · rapport ${st.rapport}</p>${msg ? `<p class="ok" role="status">${esc(msg)}</p>` : ''}${why ? `<p class="warn">${esc(why)}</p>` : ''}
       <p style="margin:0 0 6px;font-size:.9rem"><strong>Mk IV plans for:</strong> ${e.mk4.map(t => esc(D.rooms.find(x => x.id === t).label)).join(', ')} (${CR(E.mk4.credits)} and ${E.mk4.material} ${esc(mat.label.toLowerCase())}; the room must be Mk III, then the crew do the upgrade).</p>
       <p style="margin:0 0 4px;font-size:.9rem"><strong>Signature mods</strong> (one per room; ${CR(E.mod.credits)} and ${E.mod.material} ${esc(mat.label.toLowerCase())} each):</p>
-      <ul class="plain" style="font-size:.88rem">${e.mods.map(m => { const M = E.mods[m]; return `<li style="margin:3px 0">${open.includes(m) ? '✔' : '🔒'} <strong>${esc(M.label)}</strong>: ${esc(M.about)}${open.includes(m) ? '' : ' <span class="muted">(they’ll share it once they know us better)</span>'}</li>`; }).join('')}</ul>
+      <ul class="plain" style="font-size:.88rem">${e.mods.map(m => { const M = E.mods[m]; return `<li style="margin:3px 0;display:block">${open.includes(m) ? '✔' : '🔒'} <strong>${esc(M.label)}</strong>: ${esc(M.about)}${open.includes(m) ? '' : ' <span class="muted">(they’ll share it once they know us better)</span>'}</li>`; }).join('')}</ul>
       <p style="margin:0 0 6px;font-size:.88rem">We have ${have} ${esc(mat.label.toLowerCase())}. Every job and favour builds rapport; each step opens another mod.</p>
       <h4 style="margin:8px 0 2px">Our rooms they can work on</h4>${rooms.length ? `<ul class="plain">${rooms.map(r => { const lab = D.rooms.find(x => x.id === r.type).label; const btns = [];
         if (e.mk4.includes(r.type)) btns.push(r.mk4ok ? '<span class="muted" style="font-size:.84rem">Mk IV plans in hand</span>' : `<button class="btn small" data-emk4="${r.uid}"${why || (r.mk || 1) < 3 ? ' disabled' : ''}>Mk IV plans</button>`);
@@ -4259,7 +4259,7 @@ function openEngineer(eid) {
 function engineersHTML(br) {
   if (!FACON() || !SIM.engineersIn || !D.factions.engineers) return ''; const all = SIM.engineersIn(br), known = all.filter(e => SIM.vstate().known[e.place]); if (!all.length) return '';
   return `<section class="card" id="facengs"><h3 style="margin:0 0 4px">Engineers</h3><p class="muted" style="margin:0 0 4px;font-size:.86rem">This galaxy has ${all.length}. Each does Mk IV for a room type or two and fits signature mods. They work for captains whoever runs their home rates Cordial.</p>
-    ${known.length ? `<ul class="plain" style="font-size:.88rem">${known.map(e => { const SP = D.factions.engineers.specialties[e.spec]; return `<li style="margin:4px 0"><button class="linkish" data-eng="${e.id}"><strong>${esc(e.name)}</strong></button> · ${SP.icon} ${esc(SP.label)} · ${esc(e.placeName)}, <button class="linkish slink" data-sys="${esc(e.sys)}">${esc((SIM_sys(e.sys) || {}).name || '')}</button> · Mk IV: ${e.mk4.map(t => esc(D.rooms.find(x => x.id === t).label)).join(', ')}</li>`; }).join('')}</ul>` : ''}
+    ${known.length ? `<ul class="plain" style="font-size:.88rem">${known.map(e => { const SP = D.factions.engineers.specialties[e.spec]; return `<li style="margin:4px 0;display:block"><button class="linkish" data-eng="${e.id}"><strong>${esc(e.name)}</strong></button> · ${SP.icon} ${esc(SP.label)} · ${esc(e.placeName)}, <button class="linkish slink" data-sys="${esc(e.sys)}">${esc((SIM_sys(e.sys) || {}).name || '')}</button> · Mk IV: ${e.mk4.map(t => esc(D.rooms.find(x => x.id === t).label)).join(', ')}</li>`; }).join('')}</ul>` : ''}
     ${all.length > known.length ? `<p class="muted" style="margin:0;font-size:.86rem">${all.length - known.length} more somewhere we haven’t found yet: outposts and trading posts.</p>` : ''}</section>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-eng]'); if (b && S && SIM.engineerById) { e.preventDefault(); if (UI.sheet) closeSheet(true); openEngineer(b.dataset.eng); return; }
