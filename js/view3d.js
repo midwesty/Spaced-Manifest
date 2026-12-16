@@ -916,7 +916,7 @@ function systemView(container, SIM, opts) {
     if (mode() === 'cluster' || !sys) { for (const id in fships) fships[id].visible = false; for (const id in sstations) { sstations[id].visible = false; sorbits[id].visible = false; } }
     const S = opts.state(), t = (performance.now() - t0) / 1000; if (!S.map) { r.render(scene, cam); return; }
     const md = mode(), inCl = md === 'cluster'; clGroup.visible = inCl; for (const o of scene.children) if (o.userData.sys) o.visible = !inCl; if (ship) ship.visible = !inCl && !!sys;
-    if (inCl) { const M = S.map, at = clGroup.userData.at, hs = M.systems.find(x => x.id === M.here), sel = M.systems.find(x => x.id === (opts.selected ? opts.selected() : M.here)) || hs;
+    if (inCl && clGroup.userData.at) { const M = S.map, at = clGroup.userData.at, hs = M.systems.find(x => x.id === M.here), sel = M.systems.find(x => x.id === (opts.selected ? opts.selected() : M.here)) || hs;
       for (const id in clStars) { const lb = clStars[id].userData.lb; if (lb) lb.lookAt(cam.position); }
       let sp; if (M.trip) { const a = M.trip.via || M.systems.find(x => x.id === M.trip.from), b = M.systems.find(x => x.id === M.trip.to), k = Math.min(1, Math.max(0, (S.t - M.trip.start) / Math.max(1, M.trip.end - M.trip.start))); sp = at(a.x, a.y).lerp(at(b.x, b.y), k); shipC.lookAt(at(b.x, b.y)); shipC.rotateY(-Math.PI / 2); hereRing.visible = false; }
       else { const c = at(hs.x, hs.y), a = calm() ? 0.5 : t * 0.5; sp = c.clone().add(new T.Vector3(Math.cos(a) * 3.6, 0.8, Math.sin(a) * 3.6)); shipC.rotation.set(0, -a, 0); hereRing.visible = true; }
