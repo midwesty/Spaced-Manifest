@@ -204,6 +204,10 @@ def steps(pg, name):
     pg.click(f'[data-cr="{cid}"]'); pg.click('[data-rm="gun"]'); pg.click('[data-rc="4"]')
     if pg.evaluate("SIM.S.fleet[0].cells[4]") != 'gun': errors.append(f'{name}: refit failed')
     no_overflow(pg, name, 'fleet')
+    if pg.locator('.ygrid .ycard').count() < 2: errors.append(f'{name}: the shipyard and craft grids are missing')   # v0.160
+    pg.select_option('#flsort', 'name'); pg.wait_for_timeout(200); pg.click('[data-flf="away"]'); pg.wait_for_timeout(200)
+    if 'None match' not in pg.inner_text('main') and pg.evaluate("SIM.S.fleet.every(c => c.status === 'docked')"): errors.append(f'{name}: the Away filter showed docked craft')
+    pg.click('[data-flf="all"]'); pg.wait_for_timeout(150)
     pg.screenshot(path=f'{SHOTS}/{name}_3h_fleet.png', full_page=True)
     pg.click('[data-ext]'); pg.wait_for_timeout(400)
     if pg.evaluate('V3D.ok'):
@@ -538,6 +542,10 @@ def steps(pg, name):
         gid = pg.evaluate("SIM.colonistsOf(SIM.S.colonies[0])[0].id"); pg.evaluate(f"SIM.colonistsOf(SIM.S.colonies[0]).forEach(p => {{ p.state = 'colony'; }})"); pg.click('[data-cbm="look"]')
         pg.locator('[data-pkone^="cgov"]').first.click(); pg.wait_for_selector('.pkdlg'); pg.locator(f'.pkdlg [data-pk$=":{gid}"]').click(); pg.wait_for_timeout(150); pg.click('#pkonego'); pg.wait_for_timeout(200)   # v0.158: the picker
         if pg.evaluate("SIM.S.colonies[0].governor") != gid: errors.append(f'{name}: governor not set')
+        if pg.locator('[data-pkroot^="colppl:"] [data-cjob]').count() < 1: errors.append(f'{name}: the colony people table is missing')   # v0.161
+        else:
+            pg.locator('[data-pksort^="colppl:"][data-pksort$=":name"]').click(); pg.wait_for_timeout(200)
+            if pg.locator('[data-pkroot^="colppl:"] th[aria-sort] [data-pksort$=":name"]').count() < 1: errors.append(f'{name}: sorting the colony people by name did nothing')
         pg.click('[data-cmodeg="self"]'); pg.check('[data-cdir="food"]'); pg.wait_for_timeout(100)
         if pg.evaluate("SIM.S.colonies[0].mode") != 'self' or pg.evaluate("SIM.S.colonies[0].directives.join()") != 'food': errors.append(f'{name}: control level or directive not set')
         pg.screenshot(path=f'{SHOTS}/{name}_5y_colony.png', full_page=True); no_overflow(pg, name, 'colony')

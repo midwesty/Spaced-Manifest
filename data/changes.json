@@ -2,6 +2,28 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.161.0",
+   "date": "Dec 16, 2026",
+   "title": "a colony's People list as a table",
+   "items": [
+    "A colony's People card works like the people picker now, as a list to look through rather than to pick from: small portraits, names (tap for their full card), job, best skill, health and mood in lined-up columns, with each person's job dropdown (and Up to the Gale, when we're overhead) on the same row.",
+    "Sort by any column (it opens grouped by job), search by name or job, and filter by each job in use, Hurt or ill, or Low mood. Big colonies come in pages of 25.",
+    "Jobs still fill themselves as buildings finish; picking one by hand still makes it stay."
+   ]
+  },
+  {
+   "v": "v0.160.0",
+   "date": "Dec 16, 2026",
+   "title": "the Fleet tab, redesigned",
+   "items": [
+    "Every section on Ship → Fleet folds open and shut (Berths, Shipyard, Our craft), and remembers how you left it.",
+    "The shipyard is a grid of compact cards, each with a small picture of its class (shuttle, gunship, freighter), its stats on one line, the cost and build time, and Build. When nothing can be built for the same reason (no free berth, say), the full reason and its shortcut show once under the grid instead of on every card.",
+    "Our craft are a grid of cards too, with the same pictures, class and condition, where they are (▼ marks one that needs repair), and Refit / Send to… / Scrap. Sort by type, where they are, condition (worst first) or name; show All, Docked, Away or Needs repair.",
+    "On wide screens the side columns are used: Berths (with how many spaces are free) and Supply runs on the left; Ship status and Seed ships on the right; the shipyard and our craft fill the middle.",
+    "The 📦 Cargo chip (and the hold in Ship status) says when craft carrying part of the hold are away, instead of looking overloaded."
+   ]
+  },
+  {
    "v": "v0.159.0",
    "date": "Dec 16, 2026",
    "title": "the seed ship alongside, and cards for everything outside the ship",

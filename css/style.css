@@ -420,6 +420,17 @@ body.calm #battle .bcap, body.calm #battle .bbar.helm i { transition: none; }
 .pkdlg { position: fixed; inset: 0; z-index: 25; background: #000a; display: flex; align-items: center; justify-content: center; padding: 10px; }
 .pkdlgin { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; width: 100%; max-width: 860px; max-height: 90vh; overflow: auto; padding: 14px; }
 @media (max-width: 600px) {   /* phones: name, the first column and the tick; the rest in the ⓘ card */
-  .pktab td.pkcol:not(:nth-of-type(4)), .pktab th:nth-of-type(n+5):not(:last-child) { display: none; }
+  .pktab .pkcx { display: none; }
 }
 .cargochip { cursor: pointer; color: var(--ink); font: inherit; font-size: .85rem; }
+
+/* v0.160: the Fleet tab */
+.ygrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+.ycard { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.ycard.on { border-color: var(--amber); }
+.ycard p { line-height: 1.35; }
+.craftpic { flex: none; }
+details.fold > summary { cursor: pointer; min-height: 36px; }
+
+.pkextra select { min-height: 36px; padding: 4px 6px; width: auto; }
+.pkextra { white-space: nowrap; }

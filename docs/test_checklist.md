@@ -891,3 +891,14 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] 🚀 Launch it once it has crew, people and fuel.
 - [ ] Exterior view: tap one of your docked craft, a company ship and the seed ship: each opens its card (no building warning).
 - [ ] Ship → Fleet shows the Seed ships card too.
+
+## v0.160 — Fleet tab
+- [ ] Ship → Fleet: fold and unfold each section; it remembers.
+- [ ] Shipyard cards show a picture per class; with no berth, the reason shows once under the grid.
+- [ ] Our craft: sort by each option; filter All / Docked / Away / Needs repair.
+- [ ] Wide screen: Berths and Supply runs on the left, Ship status and Seed ships on the right.
+- [ ] With a cargo craft away, the Cargo chip says "craft away".
+
+## v0.161 — colony People list
+- [ ] A colony's People card: portraits, job, best skill, health and mood in columns; change someone's job from the row.
+- [ ] Sort by name, job, mood; filter by a job; search; page through a big colony.

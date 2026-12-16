@@ -1,5 +1,15 @@
 # Build log
 
+## v0.161.0 — a colony's People list as a table (Dec 16, 2026)
+- A colony's People card works like the people picker now, as a list to look through rather than to pick from: small portraits, names (tap for their full card), job, best skill, health and mood in lined-up columns, with each person's job dropdown (and Up to the Gale, when we're overhead) on the same row.
+- Sort by any column (it opens grouped by job), search by name or job, and filter by each job in use, Hurt or ill, or Low mood. Big colonies come in pages of 25.
+- Jobs still fill themselves as buildings finish; picking one by hand still makes it stay.
+## v0.160.0 — the Fleet tab, redesigned (Dec 16, 2026)
+- Every section on Ship → Fleet folds open and shut (Berths, Shipyard, Our craft), and remembers how you left it.
+- The shipyard is a grid of compact cards, each with a small picture of its class (shuttle, gunship, freighter), its stats on one line, the cost and build time, and Build. When nothing can be built for the same reason (no free berth, say), the full reason and its shortcut show once under the grid instead of on every card.
+- Our craft are a grid of cards too, with the same pictures, class and condition, where they are (▼ marks one that needs repair), and Refit / Send to… / Scrap. Sort by type, where they are, condition (worst first) or name; show All, Docked, Away or Needs repair.
+- On wide screens the side columns are used: Berths (with how many spaces are free) and Supply runs on the left; Ship status and Seed ships on the right; the shipyard and our craft fill the middle.
+- The 📦 Cargo chip (and the hold in Ship status) says when craft carrying part of the hold are away, instead of looking overloaded.
 ## v0.159.0 — the seed ship alongside, and cards for everything outside the ship (Dec 16, 2026)
 - A finished seed ship can now come alongside before it goes: 🛠 Bring it alongside (Colonies → Seed ships, and now also Ship → Fleet). It becomes a vessel of its own riding with the Gale wherever we go, shows in 🚢 Vessels, and you can take its helm to build and set it up.
 - From its card: 👥 Send people over (the people picker, awake crew and sleepers; instant while alongside, sleepers need room in its cryo bays), ↩ Bring people back, 📦 Move supplies (it keeps its own stores, both ways), and 🚀 Launch once it has an awake crew member, enough people for a colony and fuel.
