@@ -3765,5 +3765,16 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(X.S.seedShip.alongside && !X.S.seedShip.voyage && H.S.seedYard && H.S.seedYard.alongside === r.id && /alongside/.test(H.seedRejoinWhy(r.id, X.S.map.here)), 'riding alongside again; only one at a time');
   { const sp = H.leaseSpotsAll ? true : false; ok(sp, 'leaseSpotsAll exported'); }
 }
+// ---- 163. v0.163: attacking a raider we hailed ----
+{
+  const BT = require('../js/battle.js'), A = freshSim(); A.newGame(1631); A.createCaptain({ name: { first: 'R', last: 'Aid' } });
+  ok(/moved on/.test(A.attackWhy('nobody')), 'no ship, no attack');
+  const su = A.battleSetup({ hailed: 'R9', foeName: 'the Gnash', faction: 'raiders', count: 2 }), B = BT.start(su, { battle: A.D.battle, room: A.D.room }), them = B.ships.filter(x => x.side === 'them');
+  ok(them.length === 2 && them[0].name === 'the Gnash' && them[0].faction === 'raiders', 'the hailed raider leads the fight: ' + them.map(x => x.name).join(', '));
+  const out = A.battleFinish({ result: 'won', disabled: [{ id: them[0].id, name: 'the Gnash', cls: them[0].cls, faction: 'raiders' }], galeLostFrac: 0, tier: 1, faction: 'raiders', mission: 'skirmish', replay: { setup: su, rec: [] } });
+  ok(out.hailed === 'gone' && A.S.gone && A.S.gone.R9 != null && /Gnash/.test(out.prize || ''), 'win: it’s gone from the system and stays behind as a prize: ' + out.prize);
+  const out2 = A.battleFinish({ result: 'lost', disabled: [], galeLostFrac: 0.5, tier: 1, faction: 'raiders', replay: { setup: A.battleSetup({ hailed: 'R8', foeName: 'the Maw' }), rec: [] } }); ok(out2.hailed === 'here' && !(A.S.gone || {}).R8, 'lose: it’s still out there');
+  const tr = A.trafficNow ? A.trafficNow().find(f => f.kind === 'raider') : null; if (tr) { A.S.map.here = tr.to; A.S.map.trip = null; const h = A.trafficHere ? A.trafficHere().find(f => f.id === tr.id) : null; if (h) { const o = A.attackSetup(h.id); ok(o && o.hailed === h.id && o.foeName === h.name && A.attackWhy(h.id) === '', 'a raider in the system can be attacked'); } }
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

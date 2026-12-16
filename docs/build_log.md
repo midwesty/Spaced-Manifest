@@ -1,5 +1,10 @@
 # Build log
 
+## v0.163.0 — attack a raider you hail (Dec 16, 2026)
+- Hailing a raider in 📻 Nearby ships now offers ⚔ Attack them (from our own ship's helm). It opens Battle stations against that very ship, sometimes with a wingmate; the raider you hailed leads their side under its own name.
+- Win, and it's gone from the system for good, and a disabled ship stays behind as a prize to board, scrap or free (the usual choices). Lose or break off, and it's still out there.
+- It counts as one of the day's fights. Bounties, faction standing and trails work the same as any other battle.
+- From a seed ship's or station's helm the hail says battles launch from our own ship.
 ## v0.162.0 — seed ship fixes; cards on top; clearer leases (Dec 16, 2026)
 - Fixed: a seed ship brought alongside picked up copies of the Gale's 300 original sleepers when it loaded (an old repair step meant for very old saves). Seed ships skip that step now, and on load a seed ship drops those copies and keeps only the people who really came aboard. Mat's Seed Daddy is cleaned up the next time it loads.
 - The seed ship riding alongside is drawn outside as it's really built, holding a set distance off our side, clear of the docking bay and anything docked there. The old "being built" box is only shown while it's still in the docking bay. Tap it for its card.

@@ -909,3 +909,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Take the seed ship's helm → Space → Comms: the Gale shows under Our ship. Launch it somewhere close; once it arrives in the Gale's system, 🔗 Come alongside brings it back.
 - [ ] In any picker, ⓘ → Open their full card: the card is on top; closing it goes back to the picker.
 - [ ] Crew → Economy → lease board: Where says who's in each storefront and greys out taken ones.
+
+## v0.163 — attack a raider
+- [ ] Space → Comms → Nearby ships: hail a raider. ⚔ Attack them opens Battle stations; the hailed ship leads their side by name.
+- [ ] Win: the raider is gone from Nearby ships and a prize ship waits. Lose or retreat: it's still listed.

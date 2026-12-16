@@ -1206,6 +1206,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:attack",
+   "cat": "space",
+   "title": "Attacking a raider",
+   "text": "A raider you hail won't talk, but you can take the fight to it: Attack them opens Battle stations against that ship (sometimes with a wingmate). It counts as one of the day's fights. Win and it's gone from the system for good, and a disabled ship stays behind as a prize. Lose or break off and it's still out there.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:comealong",
    "cat": "colonies",
    "title": "Coming back alongside",

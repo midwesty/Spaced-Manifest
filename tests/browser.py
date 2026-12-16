@@ -1407,6 +1407,17 @@ def steps(pg, name):
                     pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_39_hail.png')
                     if pg.locator('.sheet #hnews').count(): pg.click('.sheet #hnews'); pg.wait_for_timeout(200)
                     pg.click('.sheet #hx'); pg.wait_for_timeout(200)
+            # v0.163: hail a raider and take the fight to it
+            rid = pg.evaluate("(() => { const f = SIM.trafficHere().find(x => x.kind === 'raider'); return f ? f.id : null; })()")
+            if rid and pg.locator(f'#nearby [data-hail="{rid}"]').count():
+                pg.locator(f'#nearby [data-hail="{rid}"]').first.click(); pg.wait_for_timeout(300)
+                if pg.locator('.sheet #hattack').count() < 1: errors.append(f'{name}: no Attack them when hailing a raider')
+                else:
+                    pg.click('.sheet #hattack'); pg.wait_for_timeout(500)
+                    if pg.locator('#tipcard').count(): pg.click('#tipok'); pg.wait_for_timeout(200)
+                    if pg.locator('.sheet #bpgo').count() < 1: errors.append(f'{name}: Attack them did not open Battle stations')
+                    elif 'battle' in pg.inner_text('.sheet').lower(): pg.click('.sheet #bpx'); pg.wait_for_timeout(200)
+                if pg.locator('.sheet #hx').count(): pg.click('.sheet #hx'); pg.wait_for_timeout(200)
             # v0.105: villages — found places show in the system panel, on the map, and open a card you can trade from
             pg.evaluate("(() => { const h = SIM.D.cluster.home.id; SIM.villagesIn(h).forEach(v => SIM.discoverVillage(v, 'scan', true)); UI_DEBUG.sysSel = h; UI_DEBUG.mapBr = ''; })()")
             pg.click('[data-msub="map"]'); pg.wait_for_timeout(300)

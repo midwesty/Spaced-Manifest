@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.163.0",
+   "date": "Dec 16, 2026",
+   "title": "attack a raider you hail",
+   "items": [
+    "Hailing a raider in 📻 Nearby ships now offers ⚔ Attack them (from our own ship's helm). It opens Battle stations against that very ship, sometimes with a wingmate; the raider you hailed leads their side under its own name.",
+    "Win, and it's gone from the system for good, and a disabled ship stays behind as a prize to board, scrap or free (the usual choices). Lose or break off, and it's still out there.",
+    "It counts as one of the day's fights. Bounties, faction standing and trails work the same as any other battle.",
+    "From a seed ship's or station's helm the hail says battles launch from our own ship."
+   ]
+  },
+  {
    "v": "v0.162.0",
    "date": "Dec 16, 2026",
    "title": "seed ship fixes; cards on top; clearer leases",
