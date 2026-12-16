@@ -6099,7 +6099,7 @@ function trails() { if (!S.trail) S.trail = {}; return S.trail; }
 function invs() { if (!S.inv) S.inv = []; return S.inv; }
 function trailVal(e) { const T = INV(); return e ? e.p * Math.pow(0.5, (S.t - e.t) / (T.halfLifeDays * DAY)) : 0; }
 function trailBump(fid, sid, n) { const m = trails()[fid] = trails()[fid] || {}, e = m[sid]; m[sid] = { p: trailVal(e) + n, t: S.t }; }
-function nearSys(sid, ly) { const a = sysOf(sid); if (!a) return []; return S.map.systems.filter(b => (b.br || '') === (a.br || '') && lyBetween(a, b) <= ly).map(b => ({ id: b.id, d: lyBetween(a, b) })); }
+function nearSys(sid, ly) { const a = sysOf(sid); if (!a) return []; return S.map.systems.filter(b => b.id !== D.cluster.home.id && (b.br || '') === (a.br || '') && lyBetween(a, b) <= ly).map(b => ({ id: b.id, d: lyBetween(a, b) })); }
 function trailAdd(kind, fid, sid, seen, mul) {
   const T = INV(); if (!T || !fid || !sid || kind === 'exposed' || !sysOf(sid)) return; const H = HT(), C = H.crimes[kind] || { bounty: 100 }, here = trailVal((trails()[fid] || {})[sid]);
   const n = (seen ? T.points.seen : T.points.unseen) * (C.bounty / 100) * (mul || 1) * (1 + T.repeatMul * Math.min(T.repeatCap, here / 10));
