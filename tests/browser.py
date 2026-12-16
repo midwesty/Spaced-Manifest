@@ -1560,7 +1560,9 @@ def steps(pg, name):
             if pg.evaluate("!!(SIM.S.fh && SIM.S.fh.joined)"):
                 if pg.locator('#mphost').count() < 1: errors.append(f'{name}: no Host a fleet battle button')
                 else:
-                    pg.click('#mphost'); pg.wait_for_selector('#bplobby', timeout=8000); pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_64_lobby.png')
+                    pg.click('#mphost'); pg.wait_for_selector('#bplobby', timeout=8000); pg.wait_for_timeout(600)
+                    try: pg.screenshot(path=f'{SHOTS}/{name}_64_lobby.png')   # the lobby redraws as it polls, so shoot the page, not the sheet
+                    except Exception: pass
                     pg.wait_for_timeout(4500)
                     pg.click('#bpgo'); pg.wait_for_selector('#battle .bmp', timeout=8000); pg.screenshot(path=f'{SHOTS}/{name}_65_fleetbattle.png')
                     if pg.locator('#bmphold').count() < 1: errors.append(f'{name}: the host has no Hold button')
