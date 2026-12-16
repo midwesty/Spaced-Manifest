@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.153.0",
+   "date": "Dec 15, 2026",
+   "title": "send captured ships and craft where we have room",
+   "items": [
+    "A boarded prize has 🚀 Send it to…, and every docked craft has 🚀 Send to…: pick a colony (it goes to be based there, like craft do now), one of our stations or seed ships, our own ship (from a station's helm), or a fleet mate.",
+    "Anywhere but a colony, one of our crew flies it over and is away for the trip there and back. It parks in a free berth there; if there isn't one, it waits alongside (the Log says so) until there is. A fleet mate gets it as a gift they accept when they have a berth; if they decline it comes back to us (broken up for metals and parts if we have no berth either). A prize keeps its cargo for us either way.",
+    "If the destination is gone (a station broken up, say), the pilot brings it back."
+   ]
+  },
+  {
    "v": "v0.152.0",
    "date": "Dec 15, 2026",
    "title": "cryo bays on stations and seed ships; watching a seed ship being built",

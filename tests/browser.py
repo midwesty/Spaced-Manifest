@@ -420,9 +420,9 @@ def steps(pg, name):
         pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
     pg.evaluate("h => { SIM.S.map.here = h; SIM.cargo().grains = 6; }", here0)
     pg.click('[data-tab="ship"]'); pg.wait_for_timeout(400); pg.evaluate("document.querySelectorAll('#statusbox details').forEach(d => d.open = true)")
-    pg.evaluate("SIM.S.seedYard = { name: 'Sprout', start: SIM.S.t - 3 * SIM.DAY, until: SIM.S.t + 3 * SIM.DAY, ready: false }; renderAll()"); pg.wait_for_timeout(300)   # v0.152
+    pg.evaluate("SIM.S.seedYard = { name: 'Sprout', start: SIM.S.t - 3 * SIM.DAY, until: SIM.S.t + 3 * SIM.DAY, ready: false }; UI_DEBUG.renderAll()"); pg.wait_for_timeout(300)   # v0.152
     if pg.locator('#seedstat').count() < 1 or '%' not in pg.inner_text('#seedstat'): errors.append(f'{name}: the seed ship under construction is not in Ship status')
-    pg.evaluate("SIM.S.seedYard = null; renderAll()")
+    pg.evaluate("SIM.S.seedYard = null; UI_DEBUG.renderAll()")
     if not pg.locator('#cargobox [data-cgo="stores:grains"]').count(): errors.append(f'{name}: the cargo hold has no galley button')
     else:
         pg.evaluate("document.querySelector('#cargobox [data-cgo=\"stores:grains\"]').click()"); pg.wait_for_timeout(250)   # the side column can be covered on wide screens
@@ -1181,6 +1181,15 @@ def steps(pg, name):
         if pg.evaluate('(SIM.S.drops || []).filter(d => d.ship).length') != d0 + 1 and pg.evaluate('SIM.S.res.water') < f0 + 30: errors.append(f'{name}: supplies to our ship did not go out (' + (pg.inner_text('#sdm') if pg.locator('#sdm').count() else '') + ')')
         if pg.locator('.sheet').count(): pg.keyboard.press('Escape')
     else: errors.append(f'{name}: no Supply my ships order on the station card')
+    # v0.153: send a captured ship somewhere else
+    pg.evaluate("SIM.S.prizes = [{ id: 'pzT', name: 'Test Hulk', boarded: true, cargo: {}, until: SIM.S.t + 9 * SIM.DAY, waits: true, pid: Object.keys(SIM.D.ppl)[0] }]")
+    pg.evaluate("UI_DEBUG.openFerry('p:pzT')"); pg.wait_for_timeout(300)
+    if pg.locator('#fydest option').count() < 1: errors.append(f'{name}: the send-a-ship sheet has nowhere to send')
+    else:
+        pg.evaluate("(() => { const s = document.querySelector('#fydest'), o = [...s.options].find(o => /🛰|🌱|⛵/.test(o.textContent)); if (o) { s.value = o.value; s.dispatchEvent(new Event('change')); } })()")
+        pg.click('#fygo'); pg.wait_for_timeout(500)
+        if pg.evaluate("SIM.S.prizes.some(z => z.id === 'pzT')"): errors.append(f'{name}: sending the prize failed: ' + (pg.inner_text('#fym') if pg.locator('#fym').count() else ''))
+    if pg.locator('.sheet').count(): pg.keyboard.press('Escape')
     pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
     if 'breathes 2 a day' not in pg.evaluate("(document.getElementById('statusbox') || {}).textContent || ''"): errors.append(f'{name}: no air guide in Ship status')
     if 'Ship condition' not in pg.evaluate("(document.getElementById('statusbox') || {}).textContent || ''"): errors.append(f'{name}: no Ship condition in Ship status')   # v0.137

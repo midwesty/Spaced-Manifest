@@ -847,3 +847,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.152 — cryo bays and seed ship tracking
 - [ ] At a station's (or seed ship's) helm: build a cryo bay. It places without "the ship has only one of these".
 - [ ] Start a seed ship: Ship status shows it with a bar; Colonies → Seed ships shows the percent and what's being done; the exterior view shows it taking shape off the docking bay.
+
+## v0.153 — sending prizes and craft
+- [ ] Board a disabled ship, then 🚀 Send it to… your station: pick a pilot. The pilot is away; the prize arrives after the days it said and docks there (or waits alongside if no berth).
+- [ ] Craft card → 🚀 Send to… a colony: it's based there.
+- [ ] With a fleet mate: send them a craft; they get a gift to accept.

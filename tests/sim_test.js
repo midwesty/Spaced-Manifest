@@ -3661,5 +3661,31 @@ SIM.advance(1440 * 2); sane(SIM.S);
   A.S.t += 6 * A.DAY; I = A.seedYardInfo(); ok(I.pct === 60 && I.stage === 2 && I.days === 4, 'part built: ' + JSON.stringify(I));
   A.S.seedYard.ready = true; I = A.seedYardInfo(); ok(I.ready && I.stage === 4 && I.pct === 100, 'ready');
 }
+// ---- 153. v0.153: sending prizes and craft elsewhere ----
+{
+  const A = freshSim(); A.setData(Object.assign(data(), { fleet: load('fleet.json') })); A.newGame(5353); A.createCaptain({ name: { first: 'M', last: 'Ferry' } });
+  A.S.order.map(id => A.S.people[id]).forEach(p => { if (p && p.state === 'asleep') { p.state = 'active'; } });
+  const pid0 = Object.keys(A.D.ppl)[0], z = { id: 'pz1', name: 'Rust Bucket', boarded: true, cargo: { metals: 5 }, until: A.S.t + 9 * A.DAY, waits: true, pid: pid0 }; A.S.prizes = [z];
+  const pil = A.ferryPilots()[0]; ok(pil, 'someone can fly it');
+  ok(/Pick where/.test(A.ferryWhy({ prize: 'pz1' }, null, pil.id)), 'needs a destination');
+  ok(A.ferryWhy({ prize: 'pz1' }, { kind: 'station', id: 'st1', name: 'Moss Largo' }, 'nobody') !== '', 'needs a pilot');
+  const m0 = A.S.res.metals; ok(A.ferrySend({ prize: 'pz1' }, { kind: 'station', id: 'st1', name: 'Moss Largo', sys: A.S.map.here }, pil.id) === '', 'the prize is on its way');
+  ok(!A.S.prizes.length && A.S.res.metals === m0 + 5 && A.S.ferries.length === 1 && pil.state === 'leave', 'prize gone, cargo kept, pilot away');
+  A.S.t = A.S.ferries[0].at; ok(A.ferriesDue().length === 1, 'arrived and due for delivery');
+  // the receiving end
+  const B = freshSim(); B.setData(Object.assign(data(), { fleet: load('fleet.json') })); B.newGame(5354); B.createCaptain({ name: { first: 'S', last: 'Tation' } });
+  const pk = A.ferriesDue()[0].pack; ok(A.packShape(pk) === '', 'the ship travels as a description');
+  ok(/No free berth/.test(B.craftRoom(pk)), 'no berth: it waits');
+  A.ferryWait(A.ferriesDue()[0].id, 'No free berth'); ok(A.S.ferries.length === 1, 'still waiting alongside');
+  const r0 = B.S.rooms.find(r => r.type === 'quarters'); B.S.rooms.push(Object.assign(JSON.parse(JSON.stringify(r0)), { uid: 99901, type: 'docking_bay', built: true }));
+  ok(B.craftRoom(pk) === '' && B.takeCraftPack(pk, 'the Gale') === '' && B.S.fleet.some(c => c.name === pk.name && c.status === 'docked' && c.built), 'docked at the other end');
+  A.ferryDone(A.ferriesDue()[0].id, 'done'); ok(!A.S.ferries.length, 'delivery done');
+  A.S.t = pil.leaveUntil + 1; A.advance(A.DAY); ok(pil.state === 'active' && !pil.ferry, 'the pilot comes home');
+  // craft gifts between fleet mates
+  ok(A.giftShape({ kind: 'craft', n: 1, pack: pk }) === '' && /rust bucket/i.test(A.giftText({ kind: 'craft', n: 1, pack: pk })), 'a ship can be a gift: ' + A.giftText({ kind: 'craft', n: 1, pack: pk }));
+  ok(A.giftShape({ kind: 'craft', n: 1, pack: { name: 'x', cls: 'nope', cells: [] } }) !== '', 'nonsense ships are refused');
+  // undeliverable: comes home or is broken up
+  A.S.ferries = [{ id: 'fyx', pack: pk, dest: { kind: 'station', id: 'gone', name: 'Nowhere' }, at: A.S.t }]; const mt = A.S.res.metals; A.ferryHome('fyx'); ok(!A.S.ferries.length && (A.S.res.metals > mt || A.S.fleet.some(c => c.name === pk.name)), 'undeliverable: back to us or broken up');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

@@ -1171,6 +1171,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:ferry",
+   "cat": "space",
+   "title": "Sending a ship elsewhere",
+   "text": "A captured ship or one of our craft can go somewhere we have room for it. To a colony it goes to be based there, like any craft. To a station, a seed ship, our own ship or a fleet mate, one of our crew flies it over (they're away for the trip there and back) and it parks in a free berth; if there isn't one yet, it waits alongside. A fleet mate gets it as a gift they accept when they have room.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:shipdrop",
    "cat": "space",
    "title": "Supplies from a station",

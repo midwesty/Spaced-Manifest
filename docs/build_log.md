@@ -1,5 +1,9 @@
 # Build log
 
+## v0.153.0 — send captured ships and craft where we have room (Dec 15, 2026)
+- A boarded prize has 🚀 Send it to…, and every docked craft has 🚀 Send to…: pick a colony (it goes to be based there, like craft do now), one of our stations or seed ships, our own ship (from a station's helm), or a fleet mate.
+- Anywhere but a colony, one of our crew flies it over and is away for the trip there and back. It parks in a free berth there; if there isn't one, it waits alongside (the Log says so) until there is. A fleet mate gets it as a gift they accept when they have a berth; if they decline it comes back to us (broken up for metals and parts if we have no berth either). A prize keeps its cargo for us either way.
+- If the destination is gone (a station broken up, say), the pilot brings it back.
 ## v0.152.0 — cryo bays on stations and seed ships; watching a seed ship being built (Dec 15, 2026)
 - Fixed: stations and seed ships can build cryo bays now (a second check still said "the ship has only one of these"). Our own ship keeps its one.
 - A seed ship under construction shows in three places: Colonies → Seed ships (a progress bar, the days left and what the builders are on), Ship status (a line and bar at the top), and the exterior view, where it takes shape off the docking bay: a frame, then hull plates, then decks and lights, and its engine glows when it's ready.

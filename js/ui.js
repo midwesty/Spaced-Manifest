@@ -7,7 +7,7 @@ const app = $('#app'), live = $('#live');
 const FILES = { shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', crewNames: 'names.json', morale: 'morale.json', freight: 'freight.json', changes: 'changes.json', leases: 'leases.json', hours: 'hours.json', traffic: 'traffic.json', villages: 'villages.json', factions: 'factions.json', commodities: 'commodities.json', tips: 'tips.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', economy: 'economy.json', challenges: 'challenges.json', fleet: 'fleet.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json', battle: 'battle.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true, eventSlow: true }, toastT: 0, lastLogLen: 0 };
-window.UI_DEBUG = UI; UI.openShipCard = id => openShipCard(id); UI.openMarket = id => openMarket(id); UI.openBoard = id => openBoard(id); UI.openEngineer = id => openEngineer(id); UI.openShady = id => openShady(id); UI.openStakes = id => openStakes(id); UI.openHolding = id => openHolding(id); UI.openFaction = id => openFaction(id); UI.startBattle = (o, sv) => startBattle(o, sv); UI.openHandbook = q => openHandbook(q); UI.bugReportText = () => bugReportText(); UI.openWhatsNew = s => openWhatsNew(s); UI.T = { fleetLive: () => fleetLive(), stationList: () => stationList(), stationEngine: id => stationEngine(id), needsYou: () => needsYou(), sta: () => STA, fst: () => FST, stn: () => STN(), saveHelm: () => saveHelm(), home: () => HOME }; UI.openVault = openVault; UI.openVisitor = p => openVisitor(p); UI.portrait = (...a) => portrait(...a); UI.openPerson = openPerson;
+window.UI_DEBUG = UI; UI.renderAll = () => renderAll(); UI.openFerry = k => openFerry(k); UI.ferryTick = () => ferryTick(); UI.openShipCard = id => openShipCard(id); UI.openMarket = id => openMarket(id); UI.openBoard = id => openBoard(id); UI.openEngineer = id => openEngineer(id); UI.openShady = id => openShady(id); UI.openStakes = id => openStakes(id); UI.openHolding = id => openHolding(id); UI.openFaction = id => openFaction(id); UI.startBattle = (o, sv) => startBattle(o, sv); UI.openHandbook = q => openHandbook(q); UI.bugReportText = () => bugReportText(); UI.openWhatsNew = s => openWhatsNew(s); UI.T = { fleetLive: () => fleetLive(), stationList: () => stationList(), stationEngine: id => stationEngine(id), needsYou: () => needsYou(), sta: () => STA, fst: () => FST, stn: () => STN(), saveHelm: () => saveHelm(), home: () => HOME }; UI.openVault = openVault; UI.openVisitor = p => openVisitor(p); UI.portrait = (...a) => portrait(...a); UI.openPerson = openPerson;
 try { UI.statusOpen = localStorage.getItem('manifest.statusOpen') !== '0'; } catch (_) {}
 document.addEventListener('toggle', e => { if (e.target && e.target.id === 'statusbox') { UI.statusOpen = e.target.open; try { localStorage.setItem('manifest.statusOpen', e.target.open ? '1' : '0'); } catch (_) {} } }, true);   // read-only peek for the test harness
 let D, S, HOME = null;   // HOME: our own ship's engine; SIM can be a station's while we hold its helm (v0.72)
@@ -1059,7 +1059,7 @@ function viewFleet(m, rail) {
    ${runsHTML()}
    <section class="card"><h3 style="margin:0 0 4px">Your craft</h3>
     ${S.fleet.length ? S.fleet.map(c => `<div style="padding:8px 0;border-bottom:1px solid rgba(241,230,208,.08)"><strong>${esc(c.name)}</strong> <span class="muted">· ${esc(D.craft.classes.find(q => q.id === c.cls).label)} · condition ${Math.round(c.cond)}%</span><br><span class="${!c.berth || c.cond < 30 ? 'bad' : 'muted'}" style="font-size:.88rem">${esc(craftStatus(c))}</span><br><span class="muted" style="font-size:.85rem">${esc(craftLine(SIM.craftStats(c)))}</span>
-      <div class="row" style="margin-top:6px"><button class="btn small" data-cr="${c.id}" aria-pressed="${UI.refit === c.id}">${UI.refit === c.id ? 'Close refit' : 'Refit and rename'}</button><button class="btn small danger" data-cs="${c.id}">Scrap (half back)</button></div></div>`).join('') : '<p class="muted" style="margin:0">None yet.</p>'}</section>
+      <div class="row" style="margin-top:6px"><button class="btn small" data-cr="${c.id}" aria-pressed="${UI.refit === c.id}">${UI.refit === c.id ? 'Close refit' : 'Refit and rename'}</button>${c.built && c.status === 'docked' ? `<button class="btn small" data-ferry="c:${c.id}">🚀 Send to…</button>` : ''}<button class="btn small danger" data-cs="${c.id}">Scrap (half back)</button></div></div>`).join('') : '<p class="muted" style="margin:0">None yet.</p>'}</section>
    ${sel ? refitPanel(sel) : ''}`;
   wireRail(m);
   m.querySelectorAll('[data-dk]').forEach(x => x.onclick = () => { b.view = 'deck'; b.deck = +x.dataset.dk; AUDIO.play('click'); renderMain(); focusSel(`[data-dk="${b.deck}"]`); });
@@ -2791,7 +2791,7 @@ function prizesHTML(pz) {
   return `<section class="card" style="border-color:#c8402a"><h3 style="margin:0 0 4px">✖ Prizes: disabled ships</h3>${pz.map(z => { const busy = S.missions.some(m => !m.done && m.prep && m.prep.target === z.id), left = Math.max(1, Math.round((z.until - S.t) / 60));
     return `<div class="card" style="padding:8px;margin:6px 0"><strong>The ${esc(z.name)}</strong> <span class="muted">· ${esc(D.peoples.peoples.find(x => x.id === z.pid).name)} raiders · ${z.boarded ? 'boarded, ours' : z.crew + ' aboard'} · gone in about ${left} h</span>
      <p class="muted" style="font-size:.85rem;margin:2px 0">${z.cargoTaken ? 'Cargo taken.' : 'Cargo: ' + Object.entries(z.cargo).map(([k, v]) => v + ' ' + k).join(', ') + '.'}${busy ? ' <strong>Our boarding team is over there now.</strong>' : ''}</p>
-     <div class="row" style="flex-wrap:wrap;gap:4px">${z.boarded ? `<button class="btn small primary" data-prize="${z.id}|strip">Strip it for metals and parts</button><button class="btn small" data-prize="${z.id}|keep">Keep it as a gunship</button>` : `<button class="btn small" data-prize="${z.id}|release">Let them go</button>${z.cargoTaken ? '' : `<button class="btn small" data-prize="${z.id}|cargo">Take their cargo</button>`}<button class="btn small primary" data-pboard="${z.id}"${busy || !air ? ' aria-disabled="true"' : ''}>Board it…</button>`}</div></div>`; }).join('')}
+     <div class="row" style="flex-wrap:wrap;gap:4px">${z.boarded ? `<button class="btn small primary" data-prize="${z.id}|strip">Strip it for metals and parts</button><button class="btn small" data-prize="${z.id}|keep">Keep it as a gunship</button><button class="btn small" data-ferry="p:${z.id}">🚀 Send it to…</button>` : `<button class="btn small" data-prize="${z.id}|release">Let them go</button>${z.cargoTaken ? '' : `<button class="btn small" data-prize="${z.id}|cargo">Take their cargo</button>`}<button class="btn small primary" data-pboard="${z.id}"${busy || !air ? ' aria-disabled="true"' : ''}>Board it…</button>`}</div></div>`; }).join('')}
    <p class="muted" style="font-size:.8rem;margin:4px 0 0">Boarding is a mission: pick a team below. Win, and their crew go to the brig (${SIM.brigUsed()} of ${SIM.brigCap()} places used)${air ? '' : '. <strong>Boarding needs an EVA airlock</strong>'}. How we treat them, their people will remember.</p></section>`;
 }
 function wirePrizes(m, sel) {
@@ -4999,7 +4999,44 @@ function swapTo(E) {   // the whole interface now reads and runs this engine
   renderGame(); AUDIO.play('confirm');
 }
 function feedPull() { try { const own = id => (HOME.stationPullNote ? HOME.stationPullNote(id) : null); if (atHelm() && STA.X && HOME.pullShare) STA.X.S.extPull = { m: HOME.pullShare(), own: own(STA.id) }; for (const id in STA.keep || {}) { const k = STA.keep[id]; if (k.X && HOME.pullShare) k.X.S.extPull = { m: HOME.pullShare(), own: own(id) }; } } catch (e) {} }   // v0.112
+/* v0.153: sending a captured ship or a craft somewhere else */
+function ferryDests() {
+  const out = [], X = window.SIM, mine = atHelm() ? STA.id : null;
+  for (const c of (X.S.colonies || []).filter(c => !c.failed && !c.indep)) out.push({ kind: 'colony', id: c.id, name: c.name, label: '🏠 ' + c.name + ' (based at the colony)' });
+  if (X !== HOME) out.push({ kind: 'home', id: 'home', name: 'the ' + HOME.bareShip(HOME.S.shipName), sys: HOME.S.map.trip ? HOME.S.map.trip.to : HOME.S.map.here, label: '⛵ Our ship, the ' + HOME.bareShip(HOME.S.shipName) });
+  for (const x of stationList(true)) if (x.id !== mine) { const seed = HOME.S.localSt && HOME.S.localSt[x.id] && HOME.S.localSt[x.id].kind === 'seed'; out.push({ kind: seed ? 'seed' : 'station', id: x.id, name: x.name, sys: x.moving ? x.dest : x.sys, label: (seed ? '🌱 ' : '🛰 ') + x.name }); }
+  if (fleetLive()) for (const sh of otherShips().filter(q => !stationList(true).some(x => x.id === q.id))) out.push({ kind: 'mate', id: sh.id, name: 'The ' + sh.ship, label: '🤝 The ' + sh.ship + ' (a gift they accept)' });
+  return out;
+}
+function openFerry(key) {
+  const [t, id0] = key.split(':'), X = window.SIM, src = t === 'p' ? { prize: id0 } : { craft: +id0 || id0 }, z = t === 'p' ? X.prizeById(id0) : null, c = t === 'c' ? X.S.fleet.find(q => String(q.id) === String(id0)) : null;
+  const nm = z ? 'the ' + z.name : c ? 'the ' + c.name.replace(/^the /i, '') : 'it', D0 = ferryDests(), pil = X.ferryPilots(); if (!D0.length) return toast('There’s nowhere else to send it yet: no colony, station, seed ship or fleet mate.');
+  openSheet(`<h2>🚀 Send ${esc(nm)}</h2><p class="muted" style="font-size:.86rem;margin:0 0 6px">To a colony it goes to be based there, as craft do now. Anywhere else, one of our crew flies it over and comes home; it parks in a free berth there, or waits alongside until there is one.</p>
+    <label class="field"><span>To</span><select id="fydest">${D0.map((d, i) => `<option value="${i}">${esc(d.label)}</option>`).join('')}</select></label>
+    <label class="field" id="fypw"><span>Flown by</span><select id="fypil">${pil.map(p => `<option value="${p.id}">${esc(SIM.fullName(p))}${p.duty ? ' (' + esc(p.duty) + ')' : ''}</option>`).join('')}</select></label>
+    <p id="fym" role="status" class="muted"></p><div class="row"><button class="btn primary" id="fygo">Send</button><button class="btn" id="fyx">Cancel</button></div>`, sh => {
+    tip('panel:ferry'); const upd = () => { const d = D0[+sh.querySelector('#fydest').value]; sh.querySelector('#fypw').style.display = d.kind === 'colony' ? 'none' : ''; };
+    upd(); sh.querySelector('#fydest').onchange = upd; sh.querySelector('#fyx').onclick = () => closeSheet();
+    sh.querySelector('#fygo').onclick = () => { const d = D0[+sh.querySelector('#fydest').value], pid = +sh.querySelector('#fypil').value || sh.querySelector('#fypil').value, e = X.ferrySend(src, d, pid);
+      if (e) { sh.querySelector('#fym').textContent = e; AUDIO.play('error'); return; } AUDIO.play('mission_launch'); closeSheet(); toast('🚀 ' + nm[0].toUpperCase() + nm.slice(1) + ' is on its way to ' + d.name + '.'); renderAll(); };
+  });
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ferry]'); if (!b || !S) return; e.preventDefault(); openFerry(b.dataset.ferry); });
+async function ferryTick() {   // deliveries that have arrived: hand them over to wherever they were going
+  if (UI.ferryBusy) return; const engines = [HOME].concat(keptEngines()); UI.ferryTry = UI.ferryTry || {};
+  for (const X of engines) for (const f of (X.ferriesDue ? X.ferriesDue() : [])) {
+    if (UI.ferryTry[f.id] && Date.now() - UI.ferryTry[f.id] < 30000) continue; UI.ferryTry[f.id] = Date.now(); UI.ferryBusy = true;
+    try { const from = X.S.station ? X.S.station.name : 'the ' + HOME.bareShip(X.S.shipName); let e = '';
+      if (f.dest.kind === 'home') e = HOME.takeCraftPack(f.pack, from);
+      else if (f.dest.kind === 'mate') e = fleetLive() ? await fleetSendGift(f.dest.id, { kind: 'craft', n: 1, pack: f.pack }, null, true) : 'We’ve lost touch with the fleet.';
+      else { const st = stationList(true).find(x => x.id === f.dest.id); if (!st) { X.ferryHome(f.id); continue; } e = await withStation(st, Y => Y.takeCraftPack(f.pack, from)); }
+      if (e) X.ferryWait(f.id, e); else X.ferryDone(f.id, 'The ' + f.pack.name.replace(/^the /i, '') + ' reached ' + f.dest.name + (f.dest.kind === 'mate' ? ': it’s waiting for them to accept it.' : ' and docked.'));
+    } catch (err) { console.warn('ferry', err); } finally { UI.ferryBusy = false; }
+  }
+}
+function keptEngines() { const out = []; if (atHelm() && STA.X) out.push(STA.X); for (const id in STA.keep || {}) if (STA.keep[id].X && !out.includes(STA.keep[id].X)) out.push(STA.keep[id].X); return out.filter(X => X !== HOME); }
 function stationTick(gameMin) {   // stations we keep: only those set to keep running, only while our own game is running, with away-time safety
+  if (!UI.ferryAt || Date.now() - UI.ferryAt > 3000) { UI.ferryAt = Date.now(); ferryTick(); }
   if (!UI.pullAt || Date.now() - UI.pullAt > 5000) { UI.pullAt = Date.now(); feedPull(); }
   const running = !UI.paused && !(UI.sheet && !UI.sheet.side && UI.settings.pauseMenus);
   for (const id in STA.keep) { const k = STA.keep[id]; try { if (running && k.X.S.cfg && k.X.S.cfg.bgRun) { k.X.S.offlineRun = true; k.X.S.watch = HOME.S.cfg.switches.stationWatch !== false; try { k.X.advance(gameMin); } finally { k.X.S.offlineRun = false; delete k.X.S.watch; } } } catch (e) { console.warn('station', id, e); delete STA.keep[id]; continue; }
