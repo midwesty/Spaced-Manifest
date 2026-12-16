@@ -876,3 +876,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Deck view at night (or outside opening hours): closed rooms look dimmer than open ones.
 - [ ] Job boards now and then offer 🛟 Rescue and 🗺 Chart a system; take one and finish it.
 - [ ] A colony's Market and taxes card: tick "Sell our surplus"; after a week the colony log says what it sold and the treasury grows.
+
+## v0.158 — people picker, part 2
+- [ ] Any picker: Free now, Hurt or ill, Low mood and Council each narrow the list.
+- [ ] Supply run: "Pilot · Who flies it" opens the picker; passengers are a picker too.
+- [ ] Colony: Governor opens the picker with a "No governor" button.
+- [ ] Shore leave (world, and aboard a docked fleet ship), rescue or retake teams, booking a line, founding a colony: all pickers.
+- [ ] A colony with captives: pay the ransom works with no stray error.

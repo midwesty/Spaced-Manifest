@@ -536,7 +536,7 @@ def steps(pg, name):
         pg.screenshot(path=f'{SHOTS}/{name}_5y2_colonybuild.png', full_page=False); no_overflow(pg, name, 'colony build')
         if not pg.evaluate("SIM.S.colonies[0].buildings.some(b => b.type === 'storehouse')"): errors.append(f'{name}: placing a colony building failed')
         gid = pg.evaluate("SIM.colonistsOf(SIM.S.colonies[0])[0].id"); pg.evaluate(f"SIM.colonistsOf(SIM.S.colonies[0]).forEach(p => {{ p.state = 'colony'; }})"); pg.click('[data-cbm="look"]')
-        pg.select_option('#cgov', gid); pg.wait_for_timeout(100)
+        pg.locator('[data-pkone^="cgov"]').first.click(); pg.wait_for_selector('.pkdlg'); pg.locator(f'.pkdlg [data-pk$=":{gid}"]').click(); pg.wait_for_timeout(150); pg.click('#pkonego'); pg.wait_for_timeout(200)   # v0.158: the picker
         if pg.evaluate("SIM.S.colonies[0].governor") != gid: errors.append(f'{name}: governor not set')
         pg.click('[data-cmodeg="self"]'); pg.check('[data-cdir="food"]'); pg.wait_for_timeout(100)
         if pg.evaluate("SIM.S.colonies[0].mode") != 'self' or pg.evaluate("SIM.S.colonies[0].directives.join()") != 'food': errors.append(f'{name}: control level or directive not set')
@@ -868,7 +868,7 @@ def steps(pg, name):
         pg.locator('[data-fldock]').first.click(); pg.wait_for_timeout(1200)
         if 'Docked with the Wandering Lark' not in pg.inner_text('#main'): errors.append(f'{name}: docking did not show')
         pg.screenshot(path=f'{SHOTS}/{name}_17_docked.png', full_page=True); no_overflow(pg, name, 'docked')
-        pg.click('#flsl'); pg.wait_for_selector('[data-sl]'); pg.locator('[data-sl]').first.check(); pg.click('#slgo'); pg.wait_for_timeout(300)
+        pg.click('#flsl'); pg.wait_for_selector('[data-pk^="fleetleave:"]'); pg.locator('[data-pk^="fleetleave:"]').first.click(); pg.wait_for_timeout(150); pg.click('#slgo'); pg.wait_for_timeout(300)
         if pg.evaluate("SIM.working().concat(Object.values(SIM.S.people)).filter(p => p.leaveShip).length") < 1: errors.append(f'{name}: shore leave aboard did not start')
         # v0.78: guests stroll each other's decks
         pg.wait_for_timeout(2500); pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(400)
@@ -1098,7 +1098,7 @@ def steps(pg, name):
         if pg.locator('#seedload').count() < 1: errors.append(f'{name}: no Load and launch for a ready seed ship')
         else:
             pg.click('#seedload'); pg.wait_for_selector('#sdto'); pg.select_option('#sdto', index=1); pg.wait_for_timeout(200)
-            for i in range(3): pg.locator('[data-sdp]').nth(i).check(); pg.wait_for_timeout(150)
+            for i in range(3): pg.locator('[data-sdp]:not(:checked)').first.click(); pg.wait_for_timeout(250)
             pg.fill('#sdn', '9'); pg.locator('#sdn').dispatch_event('change'); pg.wait_for_timeout(200)
             pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_49c_seed_launch.png')
             if pg.locator('#sdgo[aria-disabled]').count(): errors.append(f'{name}: the seed ship would not launch: ' + pg.inner_text('.sheet')[-200:])

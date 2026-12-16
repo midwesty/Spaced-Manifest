@@ -1,5 +1,11 @@
 # Build log
 
+## v0.158.0 — the people picker, part 2 (Dec 16, 2026)
+- New quick filters in every picker: Everyone, Free now (no job right now), Hurt or ill, Low mood, Council. (Healthy and Good mood matched nearly everyone, so they're gone.)
+- The picker now runs nearly every list of people in the game: supply-run pilot and passengers, booking seats on a company line, meeting a flight (people to send and bring back), founding a colony, rescue and retake teams, shore leave (on a world and aboard a fleet ship), station orders, seed-ship crews, ride along, adopting a pet, a colony's governor, a mentor, and the company manager.
+- Choices with a "nobody" option (governor, manager) have a button for it in the picker.
+- Fixed: a colony's "pay the ransom" button and the new "buy them back" button for people we handed over shared a name, so paying one could show an error from the other.
+- Still dropdowns, for now: council seats, who runs a business (it includes "the ship"), and the targets in a person's orders.
 ## v0.157.0 — small fixes: cargo chip, dim closed rooms, rescue and charting jobs, colonies selling surplus (Dec 16, 2026)
 - 📦 A Cargo chip in the top bar shows how full the hold is; tap it to jump to the hold in Ship status.
 - On the deck view, rooms with opening hours go dim while they're closed (tenant signs already went dark).
