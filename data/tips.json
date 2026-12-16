@@ -1206,6 +1206,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:fronts",
+   "cat": "space",
+   "title": "Fronts",
+   "text": "A front is an organisation of ours that takes the blame. Set one up from Space → Factions (its hideout is where we are), then pick Do it as on the shady side of a place or when hailing a trader. Deeds done as it within its reach put the bounty, the standing hit and the trail on the front instead of us, but each one can be traced back to us, more often for bigger deeds and when we're already wanted. It costs upkeep every week; cut it loose to walk away from it.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:breakout",
    "cat": "space",
    "title": "Breaking someone out",

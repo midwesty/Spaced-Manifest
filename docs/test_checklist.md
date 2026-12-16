@@ -917,3 +917,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.164 — breakouts
 - [ ] Someone held (give up a scapegoat to a hunter, or use an older save): Space → Factions shows where they're held.
 - [ ] Fly there: 🔓 Plan a breakout opens Break someone out. Run it: success brings them home; failure raises the ransom.
+
+## v0.165 — fronts, part 1
+- [ ] Space → Factions → 🎭 Fronts: set one up somewhere other than Landfall.
+- [ ] Pick it under Do it as, then do a shady deed nearby: the front's bounty and trail go up instead of ours (now and then the log says it was traced back to us).
+- [ ] Out of its reach the deed is on us. Unpaid upkeep shuts it down; Cut it loose removes it.

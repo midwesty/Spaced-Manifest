@@ -429,6 +429,21 @@ def steps(pg, name):
             if pg.locator('#tipcard').count(): pg.click('#tipok'); pg.wait_for_timeout(200)
             if pg.evaluate("(UI_DEBUG.mission || {}).type") != 'breakout' or pg.locator('#mgo').count() < 1: errors.append(f'{name}: Plan a breakout did not open the mission')
         pg.evaluate(f"(() => {{ const q = SIM.S.people['{hq}']; q.held = null; q.state = 'asleep'; SIM.S.contracts = (SIM.S.contracts || []).filter(c => c.pid !== '{hq}'); UI_DEBUG.mission = null; }})()")
+    # v0.165: fronts
+    home0 = pg.evaluate("(() => { const h = SIM.S.map.here, o = SIM.S.map.systems.find(q => q.id !== SIM.D.cluster.home.id && SIM.factionsIn(q.id).length); if (!o) return ''; SIM.S.map.here = o.id; SIM.econ().treasury += 20000; UI_DEBUG.renderAll(); return h; })()")
+    pg.click('[data-tab="missions"]'); pg.click('[data-msub="factions"]'); pg.wait_for_timeout(400)
+    if pg.locator('#frontscard').count() < 1: errors.append(f'{name}: no Fronts card')
+    else:
+        pg.fill('#frname', 'Blue Lantern'); pg.click('#frgo'); pg.wait_for_timeout(400)
+        if pg.locator('#tipcard').count(): pg.click('#tipok'); pg.wait_for_timeout(200)
+        if pg.evaluate("SIM.fronts().length") != 1: errors.append(f'{name}: setting up a front failed: ' + pg.inner_text('#frontscard')[:200])
+        elif pg.locator('#frontscard [data-asfront]').count() < 1: errors.append(f'{name}: no Do it as choice')
+        else:
+            fid = pg.evaluate("SIM.fronts()[0].id"); pg.select_option('#frontscard [data-asfront]', fid); pg.wait_for_timeout(300)
+            if pg.evaluate("SIM.S.asFront") != fid: errors.append(f'{name}: Do it as did not pick the front')
+            no_overflow(pg, name, 'fronts')
+        pg.evaluate("(() => { SIM.S.fronts = []; SIM.S.asFront = null; })()")
+    if home0: pg.evaluate(f"SIM.S.map.here = '{home0}'")
     if pg.locator('[data-cargochip]').count():   # v0.157: the cargo chip opens the hold
         pg.locator('[data-cargochip]').first.click(); pg.wait_for_timeout(500)
         if not pg.evaluate("!!(document.querySelector('#cargobox') && document.querySelector('#cargobox').open)"): errors.append(f'{name}: the cargo chip did not open the hold')

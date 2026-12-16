@@ -1844,5 +1844,20 @@
       "campDays": 1825
     },
     "_placeholder": true
+  },
+  "fronts": {
+    "_about": "v0.165 (phase F1, second half, part 1): fronts. A front organisation takes the bounty, the standing hit and the trail for deeds done as it, within its reach of its HQ system; each deed has a chance of being traced back to us. Placeholders for the Builder.",
+    "cost": 5000,
+    "upkeepWeek": 250,
+    "reachLy": 40,
+    "deeds": ["attack_trader", "raid", "racket", "blockade", "occupy", "commandeer", "raze", "kidnap", "sabotage", "breakout"],
+    "traceBase": 0.08,
+    "tracePerBounty": 0.04,
+    "tracePerHeat": 0.00002,
+    "traceMax": 0.6,
+    "cutTrace": 0.3,
+    "heatDays": 60,
+    "maxFronts": 5,
+    "_placeholder": true
   }
 }

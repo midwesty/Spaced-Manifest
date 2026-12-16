@@ -360,3 +360,9 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 ### Seed ship states (decided Dec 16, 2026, v0.162)
 - Riding alongside: follows the Gale everywhere, drawn at a set distance off our side (not in the docking bay), people and supplies cross at once. No separate "docked" state: alongside does that job without using a bay.
 - Launched: a vessel of its own, flown from its helm. In the Gale's system it can come back alongside (only one seed ship alongside or in the bay at a time). Docking with fleet ships happens from the Gale's helm only, for now.
+
+### Fronts as built (v0.165, part 1)
+- A front lives in S.fronts: hideout system (hq), reach (fronts.reachLy, same galaxy only), its own bounty (fades after heatDays), its own trail map (same shape as ours, not read by investigators yet), standing per faction, deed and traced counts.
+- crime() routes the kinds in fronts.deeds through the front picked in Do it as (S.asFront) when in reach; a trace roll (traceBase + per deed size + per our heat, capped) adds a half-strength seen crime on us.
+- Upkeep weekly; unpaid shuts it down. Cutting loose rolls cutTrace: on a hit, half its trail joins ours.
+- The HQ helm, crew, rooms, laundering, moving the HQ and captured members are part 2.

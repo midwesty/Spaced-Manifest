@@ -1,5 +1,13 @@
 # Build log
 
+## v0.165.0 — fronts, part 1: someone else takes the blame (Dec 16, 2026)
+- Space → Factions → 🎭 Fronts: set up a front where we are (5,000 credits, then 250 a week; up to 5). Its hideout is in that system; its reach runs 40 light years from there, never across a portal and never at Landfall.
+- 🎭 Do it as: on the shady side of a place, when hailing a trader, and on the Fronts card. Deeds done as a front within its reach (rackets, raids, blockades, occupying, commandeering, razing, attacking traders, kidnapping, breakouts) put the bounty, the standing hit and the trail on the front, not us.
+- Each deed may be traced back to us: more often for bigger deeds and when we're already wanted. When it is, part of the blame lands on us as well.
+- Out of reach, or while the front is shut down, the deed is on us (the log says so). Bribing or leaning on investigators is always us.
+- Unpaid upkeep shuts a front down until we pay. ✂ Cut it loose walks away from it: its bounty and enemies go with it, though some of its trail may lead back to us.
+- A switch in Settings (Fronts), on by default.
+- Next for fronts: an HQ you take the helm of (a hideout like a small station, or a ship like a seed ship), its own crew and rooms, laundering through the company, moving the HQ, and captured members adding to trails.
 ## v0.164.0 — rescue missions for people held (Dec 16, 2026)
 - Anyone of ours held by a faction (in prison, a labour camp, or holding cells for ransom) can now be broken out. They show on Space → Factions → Our people held with where they're kept: the faction's home system.
 - Fly there, and 🔓 Plan a breakout opens the new mission, Break someone out (security, 2–5 people, a craft). It's listed under 📋 Requests and trails too.

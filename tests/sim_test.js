@@ -3783,5 +3783,23 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const out2 = A.battleFinish({ result: 'lost', disabled: [], galeLostFrac: 0.5, tier: 1, faction: 'raiders', replay: { setup: A.battleSetup({ hailed: 'R8', foeName: 'the Maw' }), rec: [] } }); ok(out2.hailed === 'here' && !(A.S.gone || {}).R8, 'lose: it’s still out there');
   const tr = A.trafficNow ? A.trafficNow().find(f => f.kind === 'raider') : null; if (tr) { A.S.map.here = tr.to; A.S.map.trip = null; const h = A.trafficHere ? A.trafficHere().find(f => f.id === tr.id) : null; if (h) { const o = A.attackSetup(h.id); ok(o && o.hailed === h.id && o.foeName === h.name && A.attackWhy(h.id) === '', 'a raider in the system can be attacked'); } }
 }
+// ---- 165. v0.165: fronts take the blame (part 1) ----
+{
+  const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 16, 7)); A.newGame(1651); A.createCaptain({ name: { first: 'F', last: 'Ront' } }); A.econ().treasury = 50000;
+  const sys = A.S.map.systems.filter(q => q.id !== A.D.cluster.home.id && A.factionsIn(q.id).length), a = sys[0], f = A.factionsIn(a.id)[0].f, R = A.D.fac.fronts;
+  ok(/Landfall/.test(A.frontWhy('Blue Lantern', A.D.cluster.home.id)), 'no fronts at Landfall'); ok(/name/.test(A.frontWhy('', a.id)), 'needs a name');
+  const t0 = A.econ().treasury; ok(A.foundFront('Blue Lantern', a.id) === '' && A.fronts().length === 1 && A.econ().treasury === t0 - R.cost, 'set up for ' + R.cost);
+  const F = A.fronts()[0]; ok(/already/.test(A.frontWhy('blue lantern', a.id)), 'names are unique'); ok(A.frontReach(F, a.id), 'its own system is in reach');
+  A.S.map.here = a.id; A.S.map.trip = null; A.setAsFront(F.id); A.S.bounties = [];
+  let traced = 0, n = 0; for (let i = 0; i < 30; i++) { const r = A.crime('raid', f.id, { seen: true, sys: a.id }); n++; if (r.traced) traced++; }
+  ok(F.bounty > 0 && F.deeds === 30 && A.frontTrail(F) > 0, 'deeds as the front: its bounty (' + F.bounty + ') and trail');
+  ok(traced > 0 && traced < 30 && F.traced === traced, 'some deeds get traced back to us: ' + traced + ' of 30');
+  const ours = A.S.bounties.reduce((x, b) => x + b.amount, 0); ok(ours < F.bounty, 'we carry less than the front: ' + ours + ' vs ' + F.bounty);
+  A.setAsFront(null); const b0 = A.S.bounties.reduce((x, b) => x + b.amount, 0); A.crime('raid', f.id, { seen: true, sys: a.id }); ok(A.S.bounties.reduce((x, b) => x + b.amount, 0) > b0, 'done openly, it’s on us again');
+  A.setAsFront(F.id); const d0 = F.deeds; A.crime('bribery', f.id, { seen: true, sys: a.id }); ok(F.deeds === d0, 'only shady deeds go through the front (not bribing investigators)');
+  const far = A.S.map.systems.find(q => A.factionsIn(q.id).length && !A.frontReach(F, q.id)); if (far) { const d1 = F.deeds; A.crime('raid', A.factionsIn(far.id)[0].f.id, { seen: true, sys: far.id }); ok(F.deeds === d1, 'out of reach: on us'); }
+  A.econ().treasury = 0; A.S.t += 8 * A.DAY; A.advance(A.DAY); ok(F.dormant, 'unpaid upkeep shuts it down'); A.econ().treasury = 5000; ok(A.payFront(F.id) === '' && !F.dormant, 'paying brings it back');
+  ok(A.cutFront(F.id) === '' && !A.fronts().length && !A.S.asFront, 'cut loose');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
