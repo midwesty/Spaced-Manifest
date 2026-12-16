@@ -941,3 +941,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.169 — special rooms and crew
 - [ ] At a front's ship's helm: the room list has ⭐ Special with Safe house, Fence and Strongroom; the company's ship has Warehouse, Sales office and Strongroom; our own ship has none of them.
 - [ ] 👥 Crew…: send people over, sign on a willing prisoner, hire from a cartel.
+
+## v0.170 — fronts, part 3
+- [ ] The Fronts card's Known in list grows as you do deeds as the front in new systems; deeds where it isn't known warn they're easier to trace.
+- [ ] Build a fence on the front's ship: dirty money appears; launder some through the company.
+- [ ] Cut a front with a ship loose: choose whether the company keeps the ship.

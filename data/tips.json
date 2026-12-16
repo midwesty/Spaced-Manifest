@@ -1206,6 +1206,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:launder",
+   "cat": "space",
+   "title": "Dirty money",
+   "text": "A front's fence pays in dirty money, kept in the front's own strongbox; its weekly upkeep comes out of that first. To spend it as ours, launder it through our company: the company books it as clean business, losing a cut along the way. Only so much can be washed each week (strongrooms on either ship raise it), and now and then an auditor notices, leading part of the front's trail to us.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:hqcrew",
    "cat": "fleet",
    "title": "Crewing a headquarters ship",

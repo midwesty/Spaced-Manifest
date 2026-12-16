@@ -377,3 +377,9 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 - fleet.json `hq`: cost (credits share slider; materials for the rest), giveMul for refits, bigPrize classes, grid 30×16, three layouts as open rectangles minus holes, a lift and a room template each.
 - A headquarters ship is its own engine (S.hqShip { org }) kept in localSt with kind 'hq', like a seed ship but it can grow and it never gets template sleepers. org.ship (front or company) points at it.
 - Ship-class prizes: z.big from the disabled ship's battle class.
+
+### Fronts, part 3 (built v0.170)
+- Presence per system (F.presence, fades with presenceHalfLife): each deed adds presencePerDeed × deed size. Reach = hideout, ship's system, presence ≥ presenceMin, and within reachLy of any system at presenceLead. Deeds outside reach still count as the front, with farTrace on the trace chance.
+- Dirty money (F.cash) from the fence pays upkeep first; laundering through the company: launderPerWeek + launderPerStrongroom per strongroom (front's and company's), launderCut lost, launderTrace chance to lead part of the trail to us.
+- A lost deed fight as a front: captureChance one of its people is caught (trail × captureTrail there; small chance they name us).
+- Cutting loose: the ship goes (removed) or the company keeps it (cutTrace doubled).

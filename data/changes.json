@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.170.0",
+   "date": "Dec 16, 2026",
+   "title": "fronts: reach, dirty money, caught members, cutting loose with the ship",
+   "items": [
+    "A front's reach grows like faction influence: it starts known only at its hideout and wherever its ship is. Deeds done as it make it known in that system (fading over about two months), and once it's big in a system it's known in the systems around it too. The Fronts card lists where it's known.",
+    "Deeds done as a front anywhere count as the front now, but where nobody knows it they're twice as likely to be traced back to us (the log says so).",
+    "Dirty money: a front's fence pays into the front's own strongbox, and its weekly upkeep comes out of that first. 🧺 Launder it through our company to spend it as ours: the company books it as clean business, minus 15%, up to 2,000 a week plus 1,500 for each strongroom on either ship. Now and then an auditor notices, and part of the front's trail leads to us.",
+    "When a deed done as a front goes wrong (the defenders win), one of its people may be caught: its trail there gets hotter, and sometimes they talk and name us.",
+    "✂ Cutting a front loose with a ship asks what happens to the ship: it goes with the front, or the company keeps it (twice as likely to be traced).",
+    "The company card shows where the company is known: wherever it holds businesses or land, and wherever its ship is."
+   ]
+  },
+  {
    "v": "v0.169.0",
    "date": "Dec 16, 2026",
    "title": "special rooms and crew for headquarters ships",

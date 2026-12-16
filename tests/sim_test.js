@@ -3798,9 +3798,11 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const ours = A.S.bounties.reduce((x, b) => x + b.amount, 0); ok(ours < F.bounty, 'we carry less than the front: ' + ours + ' vs ' + F.bounty);
   A.setAsFront(null); const b0 = A.S.bounties.reduce((x, b) => x + b.amount, 0); A.crime('raid', f.id, { seen: true, sys: a.id }); ok(A.S.bounties.reduce((x, b) => x + b.amount, 0) > b0, 'done openly, it’s on us again');
   A.setAsFront(F.id); const d0 = F.deeds; A.crime('bribery', f.id, { seen: true, sys: a.id }); ok(F.deeds === d0, 'only shady deeds go through the front (not bribing investigators)');
-  const far = A.S.map.systems.find(q => A.factionsIn(q.id).length && !A.frontReach(F, q.id)); if (far) { const d1 = F.deeds; A.crime('raid', A.factionsIn(far.id)[0].f.id, { seen: true, sys: far.id }); ok(F.deeds === d1, 'out of reach: on us'); }
-  A.econ().treasury = 0; A.S.t += 8 * A.DAY; A.advance(A.DAY); ok(F.dormant, 'unpaid upkeep shuts it down'); A.econ().treasury = 5000; ok(A.payFront(F.id) === '' && !F.dormant, 'paying brings it back');
-  ok(A.cutFront(F.id) === '' && !A.fronts().length && !A.S.asFront, 'cut loose');
+  const far = A.S.map.systems.find(q => A.factionsIn(q.id).length && !A.frontReach(F, q.id)); if (far) { const d1 = F.deeds; for (let i = 0; i < 3; i++) A.crime('raid', A.factionsIn(far.id)[0].f.id, { seen: true, sys: far.id }); ok(F.deeds === d1 + 3, 'v0.170: far from its presence it’s still the front (just easier to trace)'); ok(A.frontReach(F, far.id), 'and its deeds there make it known there: presence ' + Math.round(A.frontPresence(F, far.id))); }
+  { F.cash = 3000; ok(/company/.test(A.launderWhy(F.id, 500)), 'laundering needs a company'); A.S.company = { name: 'Clean Co', cash: 0, log: [] }; const t1 = A.econ().treasury; ok(A.launder(F.id, 1000) === '' && A.econ().treasury > t1 && A.econ().treasury < t1 + 1000 && F.cash === 2000, 'laundered through the company, minus a cut');
+    ok(/only wash/.test(A.launderWhy(F.id, 2000)), 'only so much a week'); A.S.company = null; }
+  A.econ().treasury = 0; F.cash = 0; F.week = 0; A.S.t += 8 * A.DAY; A.advance(A.DAY); ok(F.dormant, 'unpaid upkeep shuts it down'); A.econ().treasury = 5000; ok(A.payFront(F.id) === '' && !F.dormant, 'paying brings it back');
+  F.ship = 'hqX'; A.S.localSt = { hqX: { kind: 'hq', name: 'Lamp', org: { kind: 'front', id: F.id } } }; ok(A.cutFront(F.id) === '' && !A.fronts().length && !A.S.asFront && !A.S.localSt.hqX, 'cut loose, and its ship goes with it');
 }
 // ---- 168. v0.168: headquarters ships for fronts and the company ----
 {
@@ -3831,7 +3833,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(!/Only/.test(X.canBuild('safe_house', 0, 0, {}) || '') && /Only/.test(X.canBuild('warehouse', 0, 0, {}) || ''), 'it can build a safe house but not a warehouse');
   A.hqSyncRooms({ kind: 'front', id: F.id }, { safe_house: 2, fence: 1, strongroom: 2 }); ok(F.rooms.safe_house === 2, 'its rooms count at home');
   A.setAsFront(F.id); let tr = 0; for (let i = 0; i < 60; i++) { const q = A.crime('raid', A.factionsIn(sys.id)[0].f.id, { seen: true, sys: sys.id }); if (q.traced) tr++; } ok(tr < 15, 'two safe houses: rarely traced (' + tr + ' of 60)');
-  const t0 = A.econ().treasury; A.S.t += 8 * A.DAY; A.frontsDay(); ok(A.econ().treasury > t0, 'the fence pays out for the week’s deeds and the strongrooms cut the upkeep (' + (A.econ().treasury - t0) + ')');
+  const t0 = A.econ().treasury; A.S.t += 8 * A.DAY; A.frontsDay(); ok((F.cash || 0) > 0 && A.econ().treasury === t0, 'the fence pays dirty money into the front’s strongbox, which covers its (cut) upkeep (' + F.cash + ')');
   A.S.order.map(id => A.S.people[id]).filter(p => p.state === 'asleep').slice(0, 3).forEach(p => { p.state = 'active'; });
   const ppl = A.awake().filter(p => !p.isCaptain && A.S.heir !== p.id).slice(0, 2).map(p => p.id);
   ok(/same system/.test(A.hqSendWhy(ppl, 'elsewhere')), 'it has to be here to cross'); const sent = A.hqSendPeople(ppl, r.id, 'Lamp', sys.id); ok(sent.people && sent.people.length === 2 && A.S.people[ppl[0]].state === 'departed', 'two cross over');
