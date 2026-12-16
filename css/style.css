@@ -454,3 +454,5 @@ section.card, details.card { min-width: 0; }
 .hqlay svg { max-width: 100%; height: auto; }
 .sheet.hqwide { max-width: 980px; }
 .hqwide .hqgrid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; align-items: start; }
+.pksortsel { display: none; margin: 0; }
+@media (max-width: 600px) { .pksortsel { display: block; } }

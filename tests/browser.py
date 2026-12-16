@@ -1544,7 +1544,9 @@ def steps(pg, name):
                     if pg.locator('.sheet #soGo').count() < 1: errors.append(f'{name}: the response planner did not open')
                     else:   # v0.166: sorting by a skill column and Fill the team
                         if pg.locator('.sheet [data-pksort="sortie:raw:piloting"]').count():
-                            pg.click('.sheet [data-pksort="sortie:raw:piloting"]'); pg.wait_for_timeout(300)
+                            if pg.locator('.sheet [data-pksort="sortie:raw:piloting"]').is_visible(): pg.click('.sheet [data-pksort="sortie:raw:piloting"]')
+                            else: pg.select_option('.sheet [data-pksortsel="sortie"]', 'raw:piloting')   # phones sort from the list
+                            pg.wait_for_timeout(300)
                             if pg.evaluate("(UI_DEBUG.pk.sortie || {}).sort") != 'raw:piloting': errors.append(f'{name}: sorting the response team by Flying did nothing')
                         else: errors.append(f'{name}: no Flying column to sort the response team')
                         if pg.locator('.sheet #soFill').count() < 1: errors.append(f'{name}: no Fill the team in the response planner')
