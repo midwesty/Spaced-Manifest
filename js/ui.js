@@ -3123,17 +3123,17 @@ function openSheet(html, wire) {
   if (UI.overNext) { UI.overNext = false; UI.personNext = null; return openOver(html, wire); }
   const side = UI.sideWant && isWide() && (UI.tab === 'crew' || UI.tab === 'manifest'); UI.sideWant = false;
   if (side) {   // v0.94.1: on wide screens a person's file and the duty picker open in the right column, not over the page
-    const pf = document.activeElement; closeSheet(true); const wr = $('#wr'); if (!wr) return;
+    const pf = document.activeElement, fromP = !!(UI.sheet && (UI.sheet.person || UI.sheet.fromPerson)) && !UI.personNext; closeSheet(true); const wr = $('#wr'); if (!wr) return;
     const back = document.createElement('div'); back.id = 'sheetback'; back.className = 'sideback';
     back.innerHTML = `<div class="sheet sidesheet" role="region" aria-labelledby="sheettitle"><button class="btn small close" id="sheetclose" aria-label="Close">✕</button><div id="sheetbody">${html}</div></div>`;
-    wr.innerHTML = ''; wr.appendChild(back); UI.sheet = { prevFocus: pf, side: true, tab: UI.tab, el: back, person: UI.personNext || null }; UI.personNext = null;
+    wr.innerHTML = ''; wr.appendChild(back); UI.sheet = { prevFocus: pf, side: true, tab: UI.tab, el: back, person: UI.personNext || null, fromPerson: fromP }; UI.personNext = null;
     const h = back.querySelector('h2'); if (h) h.id = 'sheettitle';
     back.querySelector('#sheetclose').onclick = () => closeSheet();
     back.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
     if (wire) wire(back); (back.querySelector('#sheetbody button:not([disabled]), #sheetbody select:not([disabled])') || back.querySelector('#sheetclose')).focus(); return;
   }
-  closeSheet(true);
-  UI.sheet = { prevFocus: document.activeElement, person: UI.personNext || null }; UI.personNext = null;
+  const fromP = !!(UI.sheet && (UI.sheet.person || UI.sheet.fromPerson)) && !UI.personNext; closeSheet(true);
+  UI.sheet = { prevFocus: document.activeElement, person: UI.personNext || null, fromPerson: fromP }; UI.personNext = null;
   const back = document.createElement('div'); back.className = 'sheet-back'; back.id = 'sheetback';
   back.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheettitle"><button class="btn small close" id="sheetclose" aria-label="Close">✕</button><div id="sheetbody">${html}</div></div>`;
   document.body.appendChild(back);
@@ -3163,7 +3163,7 @@ function openOver(html, wire) {
   if (wire) wire(back);
   (back.querySelector('.overbody button:not([disabled]), .overbody select:not([disabled])') || back.querySelector('[data-overclose]')).focus();
 }
-function wantOver() { if (UI.over) return true; if (document.querySelector('.pkdlg')) return true; const b = $('#sheetback'); return !!(b && !b.classList.contains('sideback') && UI.sheet && !UI.sheet.person); }
+function wantOver() { if (UI.over) return true; if (document.querySelector('.pkdlg')) return true; const b = $('#sheetback'); return !!(b && !b.classList.contains('sideback') && UI.sheet && !UI.sheet.person && !UI.sheet.fromPerson); }
 function closeSheet(silent) {
   if (UI.over) { const o = UI.over; UI.over = null; if (o.el) o.el.remove(); if (UI.vp) { UI.vp.dispose(); UI.vp = null; } if (silent === true) { /* a new window replaces everything */ } else { if (o.prevFocus && document.contains(o.prevFocus)) o.prevFocus.focus(); return; } }
   if (UI.vp) { UI.vp.dispose(); UI.vp = null; }
