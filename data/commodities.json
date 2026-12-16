@@ -1,1269 +1,1292 @@
 {
- "_about": "Commodities (phase B, v0.139): trade goods, their own layer apart from the ship's 17 survival resources. They ride in the cargo hold. Prices: tier base x where you are (makers sell cheap, wanters pay well) x the place's faction state x drift on the real calendar (every hour) x what you've sold or bought there lately (recovers over game days). Names and numbers are placeholders from the brief, for the Builder. IDs never change.",
- "_placeholder": true,
- "rules": {
-  "tiers": {
-   "cheap": 3,
-   "normal": 7,
-   "dear": 16,
-   "luxury": 36
-  },
-  "makerMul": 0.65,
-  "wantMul": 1.45,
-  "otherMul": 0.85,
-  "spread": 0.12,
-  "hourDrift": 0.08,
-  "stock": 30,
-  "lot": 5,
-  "impact": 0.03,
-  "impactMin": 0.5,
-  "recoverPerDay": 0.25,
-  "cargoBase": 20,
-  "holdPerCell": 10,
-  "rareDistance": 0.15,
-  "rareMax": 2.2,
-  "rareStock": 6,
-  "under": 1.6,
-  "galleyBoostPer": 10,
-  "galleyMood": 4,
-  "galleyVariety": 1,
-  "galleyMaxMood": 8,
-  "galleyMaxDays": 5,
-  "banChance": {
-   "few": 0.15,
-   "some": 0.4,
-   "most": 0.8,
-   "all": 1
-  },
-  "economyByKind": {
-   "village": {
-    "farming": 4,
-    "colony": 2,
-    "mining": 1,
-    "tourism": 1
-   },
-   "outpost": {
-    "mining": 3,
-    "refinery": 2,
-    "military": 2,
-    "industrial": 1
-   },
-   "trading_post": {
-    "tourism": 2,
-    "industrial": 2,
-    "hightech": 2,
-    "colony": 1
-   }
-  },
-  "economyByBiome": {
-   "ocean": {
-    "farming": 1
-   },
-   "temperate": {
-    "farming": 2,
-    "tourism": 1
-   },
-   "iron_desert": {
-    "mining": 2,
-    "refinery": 1
-   },
-   "ice": {
-    "mining": 2
-   },
-   "lava": {
-    "refinery": 2,
-    "mining": 1
-   },
-   "crystal": {
-    "hightech": 1,
-    "mining": 1
-   },
-   "spore_jungle": {
-    "farming": 2
-   },
-   "airless": {
-    "mining": 2,
-    "military": 1
-   },
-   "storm": {
-    "industrial": 1
-   },
-   "acid": {
-    "refinery": 1
-   },
-   "infested": {
-    "military": 1
-   },
-   "gas_giant": {
-    "refinery": 2
-   }
-  },
-  "craftCargoDiv": 3,
-  "shipMarkup": 1.1
- },
- "groups": {
-  "food": {
-   "label": "Food",
-   "shape": "●",
-   "icon": "🍖"
-  },
-  "minerals": {
-   "label": "Minerals",
-   "shape": "◆",
-   "icon": "🪨"
-  },
-  "metals": {
-   "label": "Metals",
-   "shape": "■",
-   "icon": "⛓"
-  },
-  "industrial": {
-   "label": "Industrial",
-   "shape": "⬢",
-   "icon": "⚙"
-  },
-  "medical": {
-   "label": "Medical",
-   "shape": "✚",
-   "icon": "💊"
-  },
-  "tech": {
-   "label": "Tech",
-   "shape": "▣",
-   "icon": "💾"
-  },
-  "luxuries": {
-   "label": "Luxuries",
-   "shape": "✦",
-   "icon": "💎"
-  },
-  "alien": {
-   "label": "Alien goods",
-   "shape": "✿",
-   "icon": "🌀"
-  },
-  "contraband": {
-   "label": "Contraband",
-   "shape": "⚠",
-   "icon": "🚫"
-  },
-  "rare": {
-   "label": "Rare goods",
-   "shape": "★",
-   "icon": "🌟"
-  }
- },
- "economies": {
-  "farming": {
-   "label": "Farming",
-   "icon": "🌾"
-  },
-  "mining": {
-   "label": "Mining",
-   "icon": "⛏"
-  },
-  "refinery": {
-   "label": "Refinery",
-   "icon": "🔥"
-  },
-  "industrial": {
-   "label": "Industrial",
-   "icon": "🏭"
-  },
-  "hightech": {
-   "label": "High-tech",
-   "icon": "🔬"
-  },
-  "colony": {
-   "label": "Colony",
-   "icon": "🏘"
-  },
-  "military": {
-   "label": "Military",
-   "icon": "🛡"
-  },
-  "tourism": {
-   "label": "Tourism",
-   "icon": "🎡"
-  }
- },
- "states": {
-  "boom": {
-   "label": "Boom",
-   "shape": "▲",
-   "line": "Money's flowing and everyone's hiring.",
-   "groups": {
-    "luxuries": 1.25,
-    "rare": 1.15
-   },
-   "buy": 1.05
-  },
-  "bust": {
-   "label": "Bust",
-   "shape": "▼",
-   "line": "Warehouses full, wallets empty.",
-   "own": 0.7,
-   "buy": 0.85,
-   "groups": {
-    "contraband": 1.2
-   }
-  },
-  "war": {
-   "label": "War",
-   "shape": "✖",
-   "line": "Guns out, borders closed.",
-   "goods": {
-    "unlicensed_arms": 1.6,
-    "fuel_cells": 1.4,
-    "medkits": 1.4,
-    "hull_plating": 1.4
-   }
-  },
-  "unrest": {
-   "label": "Civil Unrest",
-   "shape": "✷",
-   "line": "The streets are louder than the council.",
-   "groups": {
-    "luxuries": 0.8,
-    "contraband": 1.4
-   }
-  },
-  "famine": {
-   "label": "Famine",
-   "shape": "◌",
-   "line": "The stores are empty and tempers are short.",
-   "groups": {
-    "food": 1.7
-   }
-  },
-  "outbreak": {
-   "label": "Outbreak",
-   "shape": "✚",
-   "line": "Masks on, docks quarantined.",
-   "groups": {
-    "medical": 1.7
-   }
-  },
-  "election": {
-   "label": "Election",
-   "shape": "☐",
-   "line": "Promises on every corner.",
-   "groups": {}
-  },
-  "expansion": {
-   "label": "Expansion",
-   "shape": "➚",
-   "line": "Claiming new ground.",
-   "goods": {
-    "machine_parts": 1.35,
-    "hull_plating": 1.35,
-    "water_ice": 1.35
-   }
-  },
-  "lockdown": {
-   "label": "Lockdown",
-   "shape": "⛔",
-   "line": "Nobody in or out without papers.",
-   "all": 1.25,
-   "groups": {
-    "contraband": 1.6
-   }
-  },
-  "blockaded": {
-   "label": "Blockaded",
-   "shape": "⛔",
-   "line": "Nothing gets in. Nothing gets out.",
-   "groups": {
-    "food": 1.8,
-    "medical": 1.6
-   },
-   "all": 1.25,
-   "special": true
-  }
- },
- "stateRules": {
-  "chance": 0.18,
-  "minTicks": 2,
-  "maxTicks": 6,
-  "weights": {
-   "boom": 3,
-   "bust": 2,
-   "war": 1,
-   "unrest": 2,
-   "famine": 1,
-   "outbreak": 1,
-   "election": 2,
-   "expansion": 2,
-   "lockdown": 1
-  }
- },
- "goods": {
-  "meat": {
-   "label": "Meat",
-   "group": "food",
-   "tier": "normal",
-   "makes": [
-    "farming"
-   ],
-   "wants": [
-    "colony",
-    "military",
-    "tourism"
-   ],
-   "stores": "food"
-  },
-  "eggs": {
-   "label": "Eggs",
-   "group": "food",
-   "tier": "cheap",
-   "makes": [
-    "farming",
-    "colony"
-   ],
-   "wants": [
-    "colony",
-    "industrial"
-   ],
-   "stores": "food"
-  },
-  "dairy": {
-   "label": "Dairy",
-   "group": "food",
-   "tier": "normal",
-   "makes": [
-    "farming"
-   ],
-   "wants": [
-    "colony",
-    "tourism"
-   ],
-   "stores": "food"
-  },
-  "grains": {
-   "label": "Grains",
-   "group": "food",
-   "tier": "cheap",
-   "makes": [
-    "farming",
-    "colony"
-   ],
-   "wants": [
-    "colony",
-    "industrial",
-    "mining"
-   ],
-   "stores": "food"
-  },
-  "vegetables": {
-   "label": "Vegetables",
-   "group": "food",
-   "tier": "cheap",
-   "makes": [
-    "farming",
-    "colony"
-   ],
-   "wants": [
-    "mining",
-    "military"
-   ],
-   "stores": "food"
-  },
-  "fish": {
-   "label": "Fish",
-   "group": "food",
-   "tier": "normal",
-   "makes": [
-    "farming"
-   ],
-   "wants": [
-    "tourism",
-    "hightech"
-   ],
-   "stores": "food"
-  },
-  "fruit": {
-   "label": "Fruit",
-   "group": "food",
-   "tier": "normal",
-   "makes": [
-    "farming"
-   ],
-   "wants": [
-    "tourism",
-    "hightech"
-   ],
-   "stores": "food"
-  },
-  "alien_produce": {
-   "label": "Alien produce",
-   "group": "food",
-   "tier": "dear",
-   "makes": [
-    "farming",
-    "colony"
-   ],
-   "wants": [
-    "tourism",
-    "hightech"
-   ],
-   "stores": "food",
-   "alien": true
-  },
-  "spices": {
-   "label": "Spices",
-   "group": "food",
-   "tier": "dear",
-   "makes": [
-    "farming"
-   ],
-   "wants": [
-    "tourism",
-    "hightech"
-   ],
-   "stores": "food"
-  },
-  "wine": {
-   "label": "Wine",
-   "group": "food",
-   "tier": "dear",
-   "makes": [
-    "farming",
-    "tourism"
-   ],
-   "wants": [
-    "tourism",
-    "hightech",
-    "military"
-   ],
-   "stores": "food",
-   "banned": "few"
-  },
-  "water_ice": {
-   "label": "Water ice",
-   "group": "minerals",
-   "tier": "cheap",
-   "makes": [
-    "mining"
-   ],
-   "wants": [
-    "colony",
-    "farming",
-    "refinery"
-   ],
-   "stores": "ice"
-  },
-  "silicate_ore": {
-   "label": "Silicates",
-   "group": "minerals",
-   "tier": "cheap",
-   "makes": [
-    "mining"
-   ],
-   "wants": [
-    "industrial",
-    "hightech"
-   ],
-   "stores": "silicates"
-  },
-  "carbon": {
-   "label": "Carbon",
-   "group": "minerals",
-   "tier": "cheap",
-   "makes": [
-    "mining"
-   ],
-   "wants": [
-    "refinery",
-    "industrial"
-   ]
-  },
-  "radioactives": {
-   "label": "Radioactives",
-   "group": "minerals",
-   "tier": "dear",
-   "makes": [
-    "mining"
-   ],
-   "wants": [
-    "military",
-    "hightech",
-    "refinery"
-   ],
-   "banned": "some"
-  },
-  "iron": {
-   "label": "Iron",
-   "group": "metals",
-   "tier": "cheap",
-   "makes": [
-    "refinery"
-   ],
-   "wants": [
-    "industrial",
-    "military",
-    "colony"
-   ],
-   "stores": "metals"
-  },
-  "copper": {
-   "label": "Copper",
-   "group": "metals",
-   "tier": "normal",
-   "makes": [
-    "refinery"
-   ],
-   "wants": [
-    "hightech",
-    "industrial"
-   ]
-  },
-  "titanium": {
-   "label": "Titanium",
-   "group": "metals",
-   "tier": "dear",
-   "makes": [
-    "refinery"
-   ],
-   "wants": [
-    "military",
-    "industrial"
-   ]
-  },
-  "rare_earths": {
-   "label": "Rare earths",
-   "group": "metals",
-   "tier": "dear",
-   "makes": [
-    "refinery",
-    "mining"
-   ],
-   "wants": [
-    "hightech"
-   ]
-  },
-  "machine_parts": {
-   "label": "Machine parts",
-   "group": "industrial",
-   "tier": "normal",
-   "makes": [
-    "industrial"
-   ],
-   "wants": [
-    "mining",
-    "farming",
-    "colony"
-   ],
-   "stores": "parts"
-  },
-  "hull_plating": {
-   "label": "Hull plating",
-   "group": "industrial",
-   "tier": "normal",
-   "makes": [
-    "industrial",
-    "military"
-   ],
-   "wants": [
-    "military",
-    "colony"
-   ]
-  },
-  "fuel_cells": {
-   "label": "Fuel cells",
-   "group": "industrial",
-   "tier": "normal",
-   "makes": [
-    "refinery",
-    "military"
-   ],
-   "wants": [
-    "military",
-    "tourism",
-    "colony"
-   ],
-   "stores": "fuel"
-  },
-  "polymers": {
-   "label": "Polymers",
-   "group": "industrial",
-   "tier": "cheap",
-   "makes": [
-    "refinery"
-   ],
-   "wants": [
-    "industrial",
-    "farming"
-   ]
-  },
-  "fertiliser": {
-   "label": "Fertiliser",
-   "group": "industrial",
-   "tier": "cheap",
-   "makes": [
-    "refinery",
-    "farming"
-   ],
-   "wants": [
-    "farming",
-    "colony"
-   ]
-  },
-  "medkits": {
-   "label": "Medkits",
-   "group": "medical",
-   "tier": "normal",
-   "makes": [
-    "hightech"
-   ],
-   "wants": [
-    "military",
-    "mining",
-    "colony"
-   ],
-   "stores": "medicine"
-  },
-  "vaccines": {
-   "label": "Vaccines",
-   "group": "medical",
-   "tier": "dear",
-   "makes": [
-    "hightech"
-   ],
-   "wants": [
-    "colony",
-    "farming"
-   ]
-  },
-  "stims": {
-   "label": "Stims",
-   "group": "medical",
-   "tier": "dear",
-   "makes": [
-    "hightech"
-   ],
-   "wants": [
-    "military",
-    "tourism"
-   ],
-   "banned": "some"
-  },
-  "prosthetics": {
-   "label": "Prosthetics",
-   "group": "medical",
-   "tier": "dear",
-   "makes": [
-    "hightech"
-   ],
-   "wants": [
-    "military",
-    "mining"
-   ]
-  },
-  "electronics": {
-   "label": "Electronics",
-   "group": "tech",
-   "tier": "normal",
-   "makes": [
-    "hightech"
-   ],
-   "wants": [
-    "industrial",
-    "colony",
-    "military"
-   ]
-  },
-  "sensors": {
-   "label": "Sensors",
-   "group": "tech",
-   "tier": "dear",
-   "makes": [
-    "hightech",
-    "military"
-   ],
-   "wants": [
-    "military",
-    "mining"
-   ]
-  },
-  "data_cores": {
-   "label": "Data cores",
-   "group": "tech",
-   "tier": "dear",
-   "makes": [
-    "hightech"
-   ],
-   "wants": [
-    "hightech",
-    "military"
-   ]
-  },
-  "fine_textiles": {
-   "label": "Fine textiles",
-   "group": "luxuries",
-   "tier": "dear",
-   "makes": [
-    "industrial",
-    "farming",
-    "tourism"
-   ],
-   "wants": [
-    "tourism",
-    "hightech"
-   ]
-  },
-  "art_curios": {
-   "label": "Art & curios",
-   "group": "luxuries",
-   "tier": "luxury",
-   "makes": [
-    "tourism",
-    "colony"
-   ],
-   "wants": [
-    "hightech",
-    "tourism"
-   ]
-  },
-  "jewellery": {
-   "label": "Jewellery",
-   "group": "luxuries",
-   "tier": "luxury",
-   "makes": [
-    "refinery",
-    "industrial"
-   ],
-   "wants": [
-    "tourism",
-    "hightech"
-   ]
-  },
-  "alien_silk": {
-   "label": "Alien silk",
-   "group": "alien",
-   "tier": "dear",
-   "makes": [
-    "farming"
-   ],
-   "wants": [
-    "tourism"
-   ],
-   "alien": true
-  },
-  "lumen_resin": {
-   "label": "Lumen resin",
-   "group": "alien",
-   "tier": "dear",
-   "makes": [
-    "mining"
-   ],
-   "wants": [
-    "hightech",
-    "tourism"
-   ],
-   "alien": true
-  },
-  "spore_cultures": {
-   "label": "Spore cultures",
-   "group": "alien",
-   "tier": "dear",
-   "makes": [
-    "farming"
-   ],
-   "wants": [
-    "hightech"
-   ],
-   "alien": true
-  },
-  "unlicensed_arms": {
-   "label": "Unlicensed arms",
-   "group": "contraband",
-   "tier": "dear",
-   "makes": [
-    "industrial",
-    "military"
-   ],
-   "wants": [
-    "military"
-   ],
-   "banned": "most",
-   "cartelWants": true
-  },
-  "hush": {
-   "label": "Hush",
-   "group": "contraband",
-   "tier": "dear",
-   "makes": [
-    "farming",
-    "hightech"
-   ],
-   "wants": [
-    "tourism",
-    "mining"
-   ],
-   "banned": "most",
-   "cartelMakes": true
-  },
-  "exotic_creatures": {
-   "label": "Exotic creatures",
-   "group": "contraband",
-   "tier": "luxury",
-   "makes": [
-    "farming",
-    "colony"
-   ],
-   "wants": [
-    "tourism",
-    "hightech"
-   ],
-   "banned": "some",
-   "live": true
-  },
-  "counterfeit_chits": {
-   "label": "Counterfeit chits",
-   "group": "contraband",
-   "tier": "dear",
-   "makes": [
-    "hightech"
-   ],
-   "wants": [
-    "colony",
-    "industrial",
-    "tourism",
-    "military"
-   ],
-   "banned": "all",
-   "cartelMakes": true
-  },
-  "void_pearls": {
-   "label": "Void pearls",
-   "group": "rare",
-   "tier": "luxury",
-   "rare": {
-    "biomes": [
-     "ocean"
-    ]
-   },
-   "about": "From abyssal worlds and deep wrecks.",
-   "makes": [],
-   "wants": [
-    "tourism",
-    "hightech"
-   ]
-  },
-  "living_glass": {
-   "label": "Living glass",
-   "group": "rare",
-   "tier": "luxury",
-   "rare": {
-    "biomes": [
-     "crystal"
-    ]
-   },
-   "about": "From crystal and reef worlds.",
-   "makes": [],
-   "wants": [
-    "tourism",
-    "hightech"
-   ]
-  },
-  "ember_amber": {
-   "label": "Ember amber",
-   "group": "rare",
-   "tier": "luxury",
-   "rare": {
-    "biomes": [
-     "lava"
-    ]
-   },
-   "about": "From volcanic worlds.",
-   "makes": [],
-   "wants": [
-    "tourism",
-    "hightech"
-   ]
-  },
-  "first_ark_relics": {
-   "label": "First Ark relics",
-   "group": "rare",
-   "tier": "luxury",
-   "rare": {
-    "people": "poignant"
-   },
-   "about": "From Poignance sites and wrecks.",
-   "makes": [],
-   "wants": [
-    "tourism",
-    "hightech"
-   ]
-  },
-  "starseed_spores": {
-   "label": "Starseed spores",
-   "group": "rare",
-   "tier": "luxury",
-   "rare": {
-    "biomes": [
-     "spore_jungle"
-    ]
-   },
-   "about": "From fungal and rooted worlds.",
-   "makes": [],
-   "wants": [
-    "tourism",
-    "hightech"
-   ]
-  }
- },
- "gather": {
-  "_about": "v0.140: rooms that gather trade goods while crewed, a little each day, into the hold while it has room. perDay is per staffed room (times its Mk output); goods are picked by weight. costs is taken from ship stores per unit.",
-  "mining_bay": {
-   "perDay": 2,
-   "goods": {
-    "silicate_ore": 5,
-    "carbon": 3,
-    "water_ice": 2
-   }
-  },
-  "hydroponics": {
-   "perDay": 1,
-   "goods": {
-    "vegetables": 7,
-    "spices": 3
-   }
-  },
-  "aquaculture": {
-   "perDay": 1,
-   "goods": {
-    "fish": 1
-   }
-  },
-  "arboretum": {
-   "perDay": 1,
-   "goods": {
-    "fruit": 1
-   }
-  },
-  "husbandry": {
-   "perDay": 1,
-   "needsHerds": true,
-   "goods": {
-    "meat": 4,
-    "eggs": 3,
-    "dairy": 3
-   }
-  },
-  "fabricator": {
-   "perDay": 0.5,
-   "goods": {
-    "machine_parts": 1
-   },
-   "costs": {
-    "metals": 1
-   }
-  },
-  "lab": {
-   "perDay": 0.2,
-   "goods": {
-    "data_cores": 1
-   }
-  },
-  "xeno_lab": {
-   "perDay": 0.2,
-   "goods": {
-    "spore_cultures": 1
-   }
-  }
- },
- "own": {
-  "_about": "v0.147 (phase E1): owning things. Stakes in a place's factions (its land holder and its businesses), from 1% to 100%, bought in steps. Prices follow what the stake earns. Weekly dividends on any stake; 50% or more is control. Satisfaction (how a place feels about whoever rules it) and legitimacy (how we got it) decide who stays and how hard they resist. Placeholders for the Builder.",
-  "valueWeeks": 12,
-  "weekGoods": 7,
-  "needStanding": 50,
-  "controlStanding": 80,
-  "steps": [
-   10,
-   25
-  ],
-  "sellBack": 0.8,
-  "dividend": 0.02,
-  "rivalStanding": -3,
-  "moodMul": {
-   "boom": 1.3,
-   "bust": 0.7,
-   "famine": 0.8,
-   "unrest": 0.8,
-   "war": 0.85,
-   "blockaded": 0.6,
-   "outbreak": 0.85,
-   "lockdown": 0.9
-  },
-  "satisfaction": {
-   "base": 60,
-   "states": {
-    "famine": -30,
-    "unrest": -25,
-    "outbreak": -20,
-    "bust": -15,
-    "war": -15,
-    "blockaded": -35,
-    "lockdown": -10,
-    "boom": 10,
-    "election": 0,
-    "expansion": 5
-   },
-   "damage": 40,
-   "help": 6,
-   "helpDays": 10
-  },
-  "legitimacy": {
-   "elected": 90,
-   "bought": 70,
-   "coup": 45,
-   "occupy": 25,
-   "commandeer": 15,
-   "hated": 0.4
-  },
-  "residents": {
-   "stay": {
-    "bought": 0.85,
-    "elected": 0.95,
-    "coup": 0.7,
-    "commandeer": 0.5,
-    "occupy": 0.6
-   },
-   "resettlePer": 2,
-   "tax": 0.4,
-   "taxMul": {
-    "generous": 0.5,
-    "fair": 1,
-    "harsh": 1.6
-   }
-  },
-  "manage": {
-   "levels": 3,
-   "perLevel": 0.25,
-   "levelCost": [
-    {
-     "credits": 300,
-     "machine_parts": 5
+  "_about": "Commodities (phase B, v0.139): trade goods, their own layer apart from the ship's 17 survival resources. They ride in the cargo hold. Prices: tier base x where you are (makers sell cheap, wanters pay well) x the place's faction state x drift on the real calendar (every hour) x what you've sold or bought there lately (recovers over game days). Names and numbers are placeholders from the brief, for the Builder. IDs never change.",
+  "_placeholder": true,
+  "rules": {
+    "tiers": {
+      "cheap": 3,
+      "normal": 7,
+      "dear": 16,
+      "luxury": 36
     },
-    {
-     "credits": 700,
-     "machine_parts": 10,
-     "hull_plating": 5
+    "makerMul": 0.65,
+    "wantMul": 1.45,
+    "otherMul": 0.85,
+    "spread": 0.12,
+    "hourDrift": 0.08,
+    "stock": 30,
+    "lot": 5,
+    "impact": 0.03,
+    "impactMin": 0.5,
+    "recoverPerDay": 0.25,
+    "cargoBase": 20,
+    "holdPerCell": 10,
+    "rareDistance": 0.15,
+    "rareMax": 2.2,
+    "rareStock": 6,
+    "under": 1.6,
+    "galleyBoostPer": 10,
+    "galleyMood": 4,
+    "galleyVariety": 1,
+    "galleyMaxMood": 8,
+    "galleyMaxDays": 5,
+    "banChance": {
+      "few": 0.15,
+      "some": 0.4,
+      "most": 0.8,
+      "all": 1
     },
-    {
-     "credits": 1500,
-     "machine_parts": 15,
-     "electronics": 10
+    "economyByKind": {
+      "village": {
+        "farming": 4,
+        "colony": 2,
+        "mining": 1,
+        "tourism": 1
+      },
+      "outpost": {
+        "mining": 3,
+        "refinery": 2,
+        "military": 2,
+        "industrial": 1
+      },
+      "trading_post": {
+        "tourism": 2,
+        "industrial": 2,
+        "hightech": 2,
+        "colony": 1
+      }
+    },
+    "economyByBiome": {
+      "ocean": {
+        "farming": 1
+      },
+      "temperate": {
+        "farming": 2,
+        "tourism": 1
+      },
+      "iron_desert": {
+        "mining": 2,
+        "refinery": 1
+      },
+      "ice": {
+        "mining": 2
+      },
+      "lava": {
+        "refinery": 2,
+        "mining": 1
+      },
+      "crystal": {
+        "hightech": 1,
+        "mining": 1
+      },
+      "spore_jungle": {
+        "farming": 2
+      },
+      "airless": {
+        "mining": 2,
+        "military": 1
+      },
+      "storm": {
+        "industrial": 1
+      },
+      "acid": {
+        "refinery": 1
+      },
+      "infested": {
+        "military": 1
+      },
+      "gas_giant": {
+        "refinery": 2
+      }
+    },
+    "craftCargoDiv": 3,
+    "shipMarkup": 1.1
+  },
+  "groups": {
+    "food": {
+      "label": "Food",
+      "shape": "●",
+      "icon": "🍖"
+    },
+    "minerals": {
+      "label": "Minerals",
+      "shape": "◆",
+      "icon": "🪨"
+    },
+    "metals": {
+      "label": "Metals",
+      "shape": "■",
+      "icon": "⛓"
+    },
+    "industrial": {
+      "label": "Industrial",
+      "shape": "⬢",
+      "icon": "⚙"
+    },
+    "medical": {
+      "label": "Medical",
+      "shape": "✚",
+      "icon": "💊"
+    },
+    "tech": {
+      "label": "Tech",
+      "shape": "▣",
+      "icon": "💾"
+    },
+    "luxuries": {
+      "label": "Luxuries",
+      "shape": "✦",
+      "icon": "💎"
+    },
+    "alien": {
+      "label": "Alien goods",
+      "shape": "✿",
+      "icon": "🌀"
+    },
+    "contraband": {
+      "label": "Contraband",
+      "shape": "⚠",
+      "icon": "🚫"
+    },
+    "rare": {
+      "label": "Rare goods",
+      "shape": "★",
+      "icon": "🌟"
     }
-   ],
-   "focusMul": 1.5,
-   "otherMul": 0.7,
-   "treat": {
-    "generous": {
-     "out": 0.9,
-     "content": 1.5,
-     "resist": -1
+  },
+  "economies": {
+    "farming": {
+      "label": "Farming",
+      "icon": "🌾"
     },
-    "fair": {
-     "out": 1,
-     "content": 0,
-     "resist": 0
+    "mining": {
+      "label": "Mining",
+      "icon": "⛏"
     },
-    "harsh": {
-     "out": 1.25,
-     "content": -2,
-     "resist": 1.5
+    "refinery": {
+      "label": "Refinery",
+      "icon": "🔥"
+    },
+    "industrial": {
+      "label": "Industrial",
+      "icon": "🏭"
+    },
+    "hightech": {
+      "label": "High-tech",
+      "icon": "🔬"
+    },
+    "colony": {
+      "label": "Colony",
+      "icon": "🏘"
+    },
+    "military": {
+      "label": "Military",
+      "icon": "🛡"
+    },
+    "tourism": {
+      "label": "Tourism",
+      "icon": "🎡"
     }
-   },
-   "trendHours": 6,
-   "trendPct": 5
-  }
- },
- "exchange": {
-  "_about": "v0.148 (E2): shares are small stakes in companies, bought at any Exchange (a trading post in the system, or the Landfall Exchange), up to a cap; more than that is dealt for in person (Buy in…).",
-  "types": [
-   "company",
-   "cooperative"
-  ],
-  "max": 20,
-  "buyMul": 1.03,
-  "sellMul": 0.97,
-  "minStanding": -19,
-  "trendHours": 24
- },
- "company": {
-  "_about": "v0.148 (E2): our own company. It runs our controlled holdings, sells their goods, grows within a budget, and brings decisions each week. Placeholders for the Builder.",
-  "found": {
-   "credits": 2000,
-   "holdings": 1
   },
-  "shapes": [
-   "circle",
-   "square",
-   "hexagon",
-   "diamond",
-   "star",
-   "octagon",
-   "triangle"
-  ],
-  "glyphs": [
-   "◆",
-   "✦",
-   "⚙",
-   "☀",
-   "⚓",
-   "♜",
-   "✪",
-   "❖"
-  ],
-  "honesty": {
-   "honest": {
-    "profit": 1,
-    "scandal": 0
-   },
-   "corners": {
-    "profit": 1.15,
-    "scandal": 0.08
-   }
-  },
-  "managerSkill": 0.004,
-  "growthMinStanding": 20,
-  "growthStep": 10,
-  "events": [
-   {
-    "id": "strike",
-    "w": 3,
-    "text": "Workers at {place} want better pay.",
-    "choices": [
-     {
-      "id": "pay",
-      "label": "Pay them ({cost})",
-      "cost": 0.1,
-      "content": 10
-     },
-     {
-      "id": "refuse",
-      "label": "Refuse",
-      "out": 0.85,
-      "days": 7,
-      "content": -10
-     }
-    ]
-   },
-   {
-    "id": "offer",
-    "w": 2,
-    "text": "A rival offers to buy our holding at {place} for {cost}.",
-    "choices": [
-     {
-      "id": "sell",
-      "label": "Sell",
-      "sell": 1.2
-     },
-     {
-      "id": "keep",
-      "label": "Keep it"
-     }
-    ]
-   },
-   {
-    "id": "accident",
-    "w": 2,
-    "text": "An accident at {place}: repairs cost {cost}.",
-    "choices": [
-     {
-      "id": "repair",
-      "label": "Repair it",
-      "cost": 0.08
-     },
-     {
-      "id": "skimp",
-      "label": "Patch it cheaply",
-      "out": 0.8,
-      "days": 14,
-      "content": -5
-     }
-    ]
-   },
-   {
-    "id": "trick",
-    "w": 1,
-    "text": "A rival has been undercutting us around {place}.",
-    "choices": [
-     {
-      "id": "match",
-      "label": "Match their prices ({cost})",
-      "cost": 0.05
-     },
-     {
-      "id": "ignore",
-      "label": "Ride it out",
-      "out": 0.85,
-      "days": 10
-     }
-    ]
-   },
-   {
-    "id": "lobby",
-    "w": 1,
-    "text": "A councillor at {place} would welcome a donation ({cost}).",
-    "choices": [
-     {
-      "id": "donate",
-      "label": "Donate",
-      "cost": 0.06,
-      "influence": 0.1,
-      "standing": 4
-     },
-     {
-      "id": "decline",
-      "label": "Decline"
-     }
-    ]
-   }
-  ]
- },
- "charters": {
-  "_about": "v0.148 (E2): what we make of empty land we own (resettled, evicted, or ruins we claimed). Raider havens come with fronts (F2).",
-  "types": {
-   "outpost": {
-    "label": "Outpost",
-    "icon": "⛏",
-    "about": "A working outpost: our people mine and make what the world offers.",
-    "cost": {
-     "credits": 800,
-     "metals": 60,
-     "parts": 20
+  "states": {
+    "boom": {
+      "label": "Boom",
+      "shape": "▲",
+      "line": "Money's flowing and everyone's hiring.",
+      "groups": {
+        "luxuries": 1.25,
+        "rare": 1.15
+      },
+      "buy": 1.05
     },
-    "workers": 3,
-    "economy": "from the world"
-   },
-   "fortress": {
-    "label": "Fortress",
-    "icon": "🏰",
-    "about": "Walls and guns: hunters and patrols think twice in this system, militias respect us, and our holdings here resist less.",
-    "cost": {
-     "credits": 1500,
-     "metals": 120,
-     "parts": 40
+    "bust": {
+      "label": "Bust",
+      "shape": "▼",
+      "line": "Warehouses full, wallets empty.",
+      "own": 0.7,
+      "buy": 0.85,
+      "groups": {
+        "contraband": 1.2
+      }
     },
-    "workers": 2
-   }
+    "war": {
+      "label": "War",
+      "shape": "✖",
+      "line": "Guns out, borders closed.",
+      "goods": {
+        "unlicensed_arms": 1.6,
+        "fuel_cells": 1.4,
+        "medkits": 1.4,
+        "hull_plating": 1.4
+      }
+    },
+    "unrest": {
+      "label": "Civil Unrest",
+      "shape": "✷",
+      "line": "The streets are louder than the council.",
+      "groups": {
+        "luxuries": 0.8,
+        "contraband": 1.4
+      }
+    },
+    "famine": {
+      "label": "Famine",
+      "shape": "◌",
+      "line": "The stores are empty and tempers are short.",
+      "groups": {
+        "food": 1.7
+      }
+    },
+    "outbreak": {
+      "label": "Outbreak",
+      "shape": "✚",
+      "line": "Masks on, docks quarantined.",
+      "groups": {
+        "medical": 1.7
+      }
+    },
+    "election": {
+      "label": "Election",
+      "shape": "☐",
+      "line": "Promises on every corner.",
+      "groups": {}
+    },
+    "expansion": {
+      "label": "Expansion",
+      "shape": "➚",
+      "line": "Claiming new ground.",
+      "goods": {
+        "machine_parts": 1.35,
+        "hull_plating": 1.35,
+        "water_ice": 1.35
+      }
+    },
+    "lockdown": {
+      "label": "Lockdown",
+      "shape": "⛔",
+      "line": "Nobody in or out without papers.",
+      "all": 1.25,
+      "groups": {
+        "contraband": 1.6
+      }
+    },
+    "blockaded": {
+      "label": "Blockaded",
+      "shape": "⛔",
+      "line": "Nothing gets in. Nothing gets out.",
+      "groups": {
+        "food": 1.8,
+        "medical": 1.6
+      },
+      "all": 1.25,
+      "special": true
+    }
   },
-  "claimRuins": {
-   "credits": 200
+  "stateRules": {
+    "chance": 0.18,
+    "minTicks": 2,
+    "maxTicks": 6,
+    "weights": {
+      "boom": 3,
+      "bust": 2,
+      "war": 1,
+      "unrest": 2,
+      "famine": 1,
+      "outbreak": 1,
+      "election": 2,
+      "expansion": 2,
+      "lockdown": 1
+    }
+  },
+  "goods": {
+    "meat": {
+      "label": "Meat",
+      "group": "food",
+      "tier": "normal",
+      "makes": [
+        "farming"
+      ],
+      "wants": [
+        "colony",
+        "military",
+        "tourism"
+      ],
+      "stores": "food"
+    },
+    "eggs": {
+      "label": "Eggs",
+      "group": "food",
+      "tier": "cheap",
+      "makes": [
+        "farming",
+        "colony"
+      ],
+      "wants": [
+        "colony",
+        "industrial"
+      ],
+      "stores": "food"
+    },
+    "dairy": {
+      "label": "Dairy",
+      "group": "food",
+      "tier": "normal",
+      "makes": [
+        "farming"
+      ],
+      "wants": [
+        "colony",
+        "tourism"
+      ],
+      "stores": "food"
+    },
+    "grains": {
+      "label": "Grains",
+      "group": "food",
+      "tier": "cheap",
+      "makes": [
+        "farming",
+        "colony"
+      ],
+      "wants": [
+        "colony",
+        "industrial",
+        "mining"
+      ],
+      "stores": "food"
+    },
+    "vegetables": {
+      "label": "Vegetables",
+      "group": "food",
+      "tier": "cheap",
+      "makes": [
+        "farming",
+        "colony"
+      ],
+      "wants": [
+        "mining",
+        "military"
+      ],
+      "stores": "food"
+    },
+    "fish": {
+      "label": "Fish",
+      "group": "food",
+      "tier": "normal",
+      "makes": [
+        "farming"
+      ],
+      "wants": [
+        "tourism",
+        "hightech"
+      ],
+      "stores": "food"
+    },
+    "fruit": {
+      "label": "Fruit",
+      "group": "food",
+      "tier": "normal",
+      "makes": [
+        "farming"
+      ],
+      "wants": [
+        "tourism",
+        "hightech"
+      ],
+      "stores": "food"
+    },
+    "alien_produce": {
+      "label": "Alien produce",
+      "group": "food",
+      "tier": "dear",
+      "makes": [
+        "farming",
+        "colony"
+      ],
+      "wants": [
+        "tourism",
+        "hightech"
+      ],
+      "stores": "food",
+      "alien": true
+    },
+    "spices": {
+      "label": "Spices",
+      "group": "food",
+      "tier": "dear",
+      "makes": [
+        "farming"
+      ],
+      "wants": [
+        "tourism",
+        "hightech"
+      ],
+      "stores": "food"
+    },
+    "wine": {
+      "label": "Wine",
+      "group": "food",
+      "tier": "dear",
+      "makes": [
+        "farming",
+        "tourism"
+      ],
+      "wants": [
+        "tourism",
+        "hightech",
+        "military"
+      ],
+      "stores": "food",
+      "banned": "few"
+    },
+    "water_ice": {
+      "label": "Water ice",
+      "group": "minerals",
+      "tier": "cheap",
+      "makes": [
+        "mining"
+      ],
+      "wants": [
+        "colony",
+        "farming",
+        "refinery"
+      ],
+      "stores": "ice"
+    },
+    "silicate_ore": {
+      "label": "Silicates",
+      "group": "minerals",
+      "tier": "cheap",
+      "makes": [
+        "mining"
+      ],
+      "wants": [
+        "industrial",
+        "hightech"
+      ],
+      "stores": "silicates"
+    },
+    "carbon": {
+      "label": "Carbon",
+      "group": "minerals",
+      "tier": "cheap",
+      "makes": [
+        "mining"
+      ],
+      "wants": [
+        "refinery",
+        "industrial"
+      ]
+    },
+    "radioactives": {
+      "label": "Radioactives",
+      "group": "minerals",
+      "tier": "dear",
+      "makes": [
+        "mining"
+      ],
+      "wants": [
+        "military",
+        "hightech",
+        "refinery"
+      ],
+      "banned": "some"
+    },
+    "iron": {
+      "label": "Iron",
+      "group": "metals",
+      "tier": "cheap",
+      "makes": [
+        "refinery"
+      ],
+      "wants": [
+        "industrial",
+        "military",
+        "colony"
+      ],
+      "stores": "metals"
+    },
+    "copper": {
+      "label": "Copper",
+      "group": "metals",
+      "tier": "normal",
+      "makes": [
+        "refinery"
+      ],
+      "wants": [
+        "hightech",
+        "industrial"
+      ]
+    },
+    "titanium": {
+      "label": "Titanium",
+      "group": "metals",
+      "tier": "dear",
+      "makes": [
+        "refinery"
+      ],
+      "wants": [
+        "military",
+        "industrial"
+      ]
+    },
+    "rare_earths": {
+      "label": "Rare earths",
+      "group": "metals",
+      "tier": "dear",
+      "makes": [
+        "refinery",
+        "mining"
+      ],
+      "wants": [
+        "hightech"
+      ]
+    },
+    "machine_parts": {
+      "label": "Machine parts",
+      "group": "industrial",
+      "tier": "normal",
+      "makes": [
+        "industrial"
+      ],
+      "wants": [
+        "mining",
+        "farming",
+        "colony"
+      ],
+      "stores": "parts"
+    },
+    "hull_plating": {
+      "label": "Hull plating",
+      "group": "industrial",
+      "tier": "normal",
+      "makes": [
+        "industrial",
+        "military"
+      ],
+      "wants": [
+        "military",
+        "colony"
+      ]
+    },
+    "fuel_cells": {
+      "label": "Fuel cells",
+      "group": "industrial",
+      "tier": "normal",
+      "makes": [
+        "refinery",
+        "military"
+      ],
+      "wants": [
+        "military",
+        "tourism",
+        "colony"
+      ],
+      "stores": "fuel"
+    },
+    "polymers": {
+      "label": "Polymers",
+      "group": "industrial",
+      "tier": "cheap",
+      "makes": [
+        "refinery"
+      ],
+      "wants": [
+        "industrial",
+        "farming"
+      ]
+    },
+    "fertiliser": {
+      "label": "Fertiliser",
+      "group": "industrial",
+      "tier": "cheap",
+      "makes": [
+        "refinery",
+        "farming"
+      ],
+      "wants": [
+        "farming",
+        "colony"
+      ]
+    },
+    "medkits": {
+      "label": "Medkits",
+      "group": "medical",
+      "tier": "normal",
+      "makes": [
+        "hightech"
+      ],
+      "wants": [
+        "military",
+        "mining",
+        "colony"
+      ],
+      "stores": "medicine"
+    },
+    "vaccines": {
+      "label": "Vaccines",
+      "group": "medical",
+      "tier": "dear",
+      "makes": [
+        "hightech"
+      ],
+      "wants": [
+        "colony",
+        "farming"
+      ]
+    },
+    "stims": {
+      "label": "Stims",
+      "group": "medical",
+      "tier": "dear",
+      "makes": [
+        "hightech"
+      ],
+      "wants": [
+        "military",
+        "tourism"
+      ],
+      "banned": "some"
+    },
+    "prosthetics": {
+      "label": "Prosthetics",
+      "group": "medical",
+      "tier": "dear",
+      "makes": [
+        "hightech"
+      ],
+      "wants": [
+        "military",
+        "mining"
+      ]
+    },
+    "electronics": {
+      "label": "Electronics",
+      "group": "tech",
+      "tier": "normal",
+      "makes": [
+        "hightech"
+      ],
+      "wants": [
+        "industrial",
+        "colony",
+        "military"
+      ]
+    },
+    "sensors": {
+      "label": "Sensors",
+      "group": "tech",
+      "tier": "dear",
+      "makes": [
+        "hightech",
+        "military"
+      ],
+      "wants": [
+        "military",
+        "mining"
+      ]
+    },
+    "data_cores": {
+      "label": "Data cores",
+      "group": "tech",
+      "tier": "dear",
+      "makes": [
+        "hightech"
+      ],
+      "wants": [
+        "hightech",
+        "military"
+      ]
+    },
+    "fine_textiles": {
+      "label": "Fine textiles",
+      "group": "luxuries",
+      "tier": "dear",
+      "makes": [
+        "industrial",
+        "farming",
+        "tourism"
+      ],
+      "wants": [
+        "tourism",
+        "hightech"
+      ]
+    },
+    "art_curios": {
+      "label": "Art & curios",
+      "group": "luxuries",
+      "tier": "luxury",
+      "makes": [
+        "tourism",
+        "colony"
+      ],
+      "wants": [
+        "hightech",
+        "tourism"
+      ]
+    },
+    "jewellery": {
+      "label": "Jewellery",
+      "group": "luxuries",
+      "tier": "luxury",
+      "makes": [
+        "refinery",
+        "industrial"
+      ],
+      "wants": [
+        "tourism",
+        "hightech"
+      ]
+    },
+    "alien_silk": {
+      "label": "Alien silk",
+      "group": "alien",
+      "tier": "dear",
+      "makes": [
+        "farming"
+      ],
+      "wants": [
+        "tourism"
+      ],
+      "alien": true
+    },
+    "lumen_resin": {
+      "label": "Lumen resin",
+      "group": "alien",
+      "tier": "dear",
+      "makes": [
+        "mining"
+      ],
+      "wants": [
+        "hightech",
+        "tourism"
+      ],
+      "alien": true
+    },
+    "spore_cultures": {
+      "label": "Spore cultures",
+      "group": "alien",
+      "tier": "dear",
+      "makes": [
+        "farming"
+      ],
+      "wants": [
+        "hightech"
+      ],
+      "alien": true
+    },
+    "unlicensed_arms": {
+      "label": "Unlicensed arms",
+      "group": "contraband",
+      "tier": "dear",
+      "makes": [
+        "industrial",
+        "military"
+      ],
+      "wants": [
+        "military"
+      ],
+      "banned": "most",
+      "cartelWants": true
+    },
+    "hush": {
+      "label": "Hush",
+      "group": "contraband",
+      "tier": "dear",
+      "makes": [
+        "farming",
+        "hightech"
+      ],
+      "wants": [
+        "tourism",
+        "mining"
+      ],
+      "banned": "most",
+      "cartelMakes": true
+    },
+    "exotic_creatures": {
+      "label": "Exotic creatures",
+      "group": "contraband",
+      "tier": "luxury",
+      "makes": [
+        "farming",
+        "colony"
+      ],
+      "wants": [
+        "tourism",
+        "hightech"
+      ],
+      "banned": "some",
+      "live": true
+    },
+    "counterfeit_chits": {
+      "label": "Counterfeit chits",
+      "group": "contraband",
+      "tier": "dear",
+      "makes": [
+        "hightech"
+      ],
+      "wants": [
+        "colony",
+        "industrial",
+        "tourism",
+        "military"
+      ],
+      "banned": "all",
+      "cartelMakes": true
+    },
+    "void_pearls": {
+      "label": "Void pearls",
+      "group": "rare",
+      "tier": "luxury",
+      "rare": {
+        "biomes": [
+          "ocean"
+        ]
+      },
+      "about": "From abyssal worlds and deep wrecks.",
+      "makes": [],
+      "wants": [
+        "tourism",
+        "hightech"
+      ]
+    },
+    "living_glass": {
+      "label": "Living glass",
+      "group": "rare",
+      "tier": "luxury",
+      "rare": {
+        "biomes": [
+          "crystal"
+        ]
+      },
+      "about": "From crystal and reef worlds.",
+      "makes": [],
+      "wants": [
+        "tourism",
+        "hightech"
+      ]
+    },
+    "ember_amber": {
+      "label": "Ember amber",
+      "group": "rare",
+      "tier": "luxury",
+      "rare": {
+        "biomes": [
+          "lava"
+        ]
+      },
+      "about": "From volcanic worlds.",
+      "makes": [],
+      "wants": [
+        "tourism",
+        "hightech"
+      ]
+    },
+    "first_ark_relics": {
+      "label": "First Ark relics",
+      "group": "rare",
+      "tier": "luxury",
+      "rare": {
+        "people": "poignant"
+      },
+      "about": "From Poignance sites and wrecks.",
+      "makes": [],
+      "wants": [
+        "tourism",
+        "hightech"
+      ]
+    },
+    "starseed_spores": {
+      "label": "Starseed spores",
+      "group": "rare",
+      "tier": "luxury",
+      "rare": {
+        "biomes": [
+          "spore_jungle"
+        ]
+      },
+      "about": "From fungal and rooted worlds.",
+      "makes": [],
+      "wants": [
+        "tourism",
+        "hightech"
+      ]
+    }
+  },
+  "gather": {
+    "_about": "v0.140: rooms that gather trade goods while crewed, a little each day, into the hold while it has room. perDay is per staffed room (times its Mk output); goods are picked by weight. costs is taken from ship stores per unit.",
+    "mining_bay": {
+      "perDay": 2,
+      "goods": {
+        "silicate_ore": 5,
+        "carbon": 3,
+        "water_ice": 2
+      }
+    },
+    "hydroponics": {
+      "perDay": 1,
+      "goods": {
+        "vegetables": 7,
+        "spices": 3
+      }
+    },
+    "aquaculture": {
+      "perDay": 1,
+      "goods": {
+        "fish": 1
+      }
+    },
+    "arboretum": {
+      "perDay": 1,
+      "goods": {
+        "fruit": 1
+      }
+    },
+    "husbandry": {
+      "perDay": 1,
+      "needsHerds": true,
+      "goods": {
+        "meat": 4,
+        "eggs": 3,
+        "dairy": 3
+      }
+    },
+    "fabricator": {
+      "perDay": 0.5,
+      "goods": {
+        "machine_parts": 1
+      },
+      "costs": {
+        "metals": 1
+      }
+    },
+    "lab": {
+      "perDay": 0.2,
+      "goods": {
+        "data_cores": 1
+      }
+    },
+    "xeno_lab": {
+      "perDay": 0.2,
+      "goods": {
+        "spore_cultures": 1
+      }
+    }
+  },
+  "own": {
+    "_about": "v0.147 (phase E1): owning things. Stakes in a place's factions (its land holder and its businesses), from 1% to 100%, bought in steps. Prices follow what the stake earns. Weekly dividends on any stake; 50% or more is control. Satisfaction (how a place feels about whoever rules it) and legitimacy (how we got it) decide who stays and how hard they resist. Placeholders for the Builder.",
+    "valueWeeks": 12,
+    "weekGoods": 7,
+    "needStanding": 50,
+    "controlStanding": 80,
+    "steps": [
+      10,
+      25
+    ],
+    "sellBack": 0.8,
+    "dividend": 0.02,
+    "rivalStanding": -3,
+    "moodMul": {
+      "boom": 1.3,
+      "bust": 0.7,
+      "famine": 0.8,
+      "unrest": 0.8,
+      "war": 0.85,
+      "blockaded": 0.6,
+      "outbreak": 0.85,
+      "lockdown": 0.9
+    },
+    "satisfaction": {
+      "base": 60,
+      "states": {
+        "famine": -30,
+        "unrest": -25,
+        "outbreak": -20,
+        "bust": -15,
+        "war": -15,
+        "blockaded": -35,
+        "lockdown": -10,
+        "boom": 10,
+        "election": 0,
+        "expansion": 5
+      },
+      "damage": 40,
+      "help": 6,
+      "helpDays": 10
+    },
+    "legitimacy": {
+      "elected": 90,
+      "bought": 70,
+      "coup": 45,
+      "occupy": 25,
+      "commandeer": 15,
+      "hated": 0.4
+    },
+    "residents": {
+      "stay": {
+        "bought": 0.85,
+        "elected": 0.95,
+        "coup": 0.7,
+        "commandeer": 0.5,
+        "occupy": 0.6
+      },
+      "resettlePer": 2,
+      "tax": 0.4,
+      "taxMul": {
+        "generous": 0.5,
+        "fair": 1,
+        "harsh": 1.6
+      }
+    },
+    "manage": {
+      "levels": 3,
+      "perLevel": 0.25,
+      "levelCost": [
+        {
+          "credits": 300,
+          "machine_parts": 5
+        },
+        {
+          "credits": 700,
+          "machine_parts": 10,
+          "hull_plating": 5
+        },
+        {
+          "credits": 1500,
+          "machine_parts": 15,
+          "electronics": 10
+        }
+      ],
+      "focusMul": 1.5,
+      "otherMul": 0.7,
+      "treat": {
+        "generous": {
+          "out": 0.9,
+          "content": 1.5,
+          "resist": -1
+        },
+        "fair": {
+          "out": 1,
+          "content": 0,
+          "resist": 0
+        },
+        "harsh": {
+          "out": 1.25,
+          "content": -2,
+          "resist": 1.5
+        }
+      },
+      "trendHours": 6,
+      "trendPct": 5
+    }
+  },
+  "exchange": {
+    "_about": "v0.148 (E2): shares are small stakes in companies, bought at any Exchange (a trading post in the system, or the Landfall Exchange), up to a cap; more than that is dealt for in person (Buy in…).",
+    "types": [
+      "company",
+      "cooperative"
+    ],
+    "max": 20,
+    "buyMul": 1.03,
+    "sellMul": 0.97,
+    "minStanding": -19,
+    "trendHours": 24
+  },
+  "company": {
+    "_about": "v0.148 (E2): our own company. It runs our controlled holdings, sells their goods, grows within a budget, and brings decisions each week. Placeholders for the Builder.",
+    "found": {
+      "credits": 2000,
+      "holdings": 1
+    },
+    "shapes": [
+      "circle",
+      "square",
+      "hexagon",
+      "diamond",
+      "star",
+      "octagon",
+      "triangle"
+    ],
+    "glyphs": [
+      "◆",
+      "✦",
+      "⚙",
+      "☀",
+      "⚓",
+      "♜",
+      "✪",
+      "❖"
+    ],
+    "honesty": {
+      "honest": {
+        "profit": 1,
+        "scandal": 0
+      },
+      "corners": {
+        "profit": 1.15,
+        "scandal": 0.08
+      }
+    },
+    "managerSkill": 0.004,
+    "growthMinStanding": 20,
+    "growthStep": 10,
+    "events": [
+      {
+        "id": "strike",
+        "w": 3,
+        "text": "Workers at {place} want better pay.",
+        "choices": [
+          {
+            "id": "pay",
+            "label": "Pay them ({cost})",
+            "cost": 0.1,
+            "content": 10
+          },
+          {
+            "id": "refuse",
+            "label": "Refuse",
+            "out": 0.85,
+            "days": 7,
+            "content": -10
+          }
+        ]
+      },
+      {
+        "id": "offer",
+        "w": 2,
+        "text": "A rival offers to buy our holding at {place} for {cost}.",
+        "choices": [
+          {
+            "id": "sell",
+            "label": "Sell",
+            "sell": 1.2
+          },
+          {
+            "id": "keep",
+            "label": "Keep it"
+          }
+        ]
+      },
+      {
+        "id": "accident",
+        "w": 2,
+        "text": "An accident at {place}: repairs cost {cost}.",
+        "choices": [
+          {
+            "id": "repair",
+            "label": "Repair it",
+            "cost": 0.08
+          },
+          {
+            "id": "skimp",
+            "label": "Patch it cheaply",
+            "out": 0.8,
+            "days": 14,
+            "content": -5
+          }
+        ]
+      },
+      {
+        "id": "trick",
+        "w": 1,
+        "text": "A rival has been undercutting us around {place}.",
+        "choices": [
+          {
+            "id": "match",
+            "label": "Match their prices ({cost})",
+            "cost": 0.05
+          },
+          {
+            "id": "ignore",
+            "label": "Ride it out",
+            "out": 0.85,
+            "days": 10
+          }
+        ]
+      },
+      {
+        "id": "lobby",
+        "w": 1,
+        "text": "A councillor at {place} would welcome a donation ({cost}).",
+        "choices": [
+          {
+            "id": "donate",
+            "label": "Donate",
+            "cost": 0.06,
+            "influence": 0.1,
+            "standing": 4
+          },
+          {
+            "id": "decline",
+            "label": "Decline"
+          }
+        ]
+      }
+    ]
+  },
+  "charters": {
+    "_about": "v0.148 (E2): what we make of empty land we own (resettled, evicted, or ruins we claimed). Raider havens come with fronts (F2).",
+    "types": {
+      "outpost": {
+        "label": "Outpost",
+        "icon": "⛏",
+        "about": "A working outpost: our people mine and make what the world offers.",
+        "cost": {
+          "credits": 800,
+          "metals": 60,
+          "parts": 20
+        },
+        "workers": 3,
+        "economy": "from the world"
+      },
+      "fortress": {
+        "label": "Fortress",
+        "icon": "🏰",
+        "about": "Walls and guns: hunters and patrols think twice in this system, militias respect us, and our holdings here resist less.",
+        "cost": {
+          "credits": 1500,
+          "metals": 120,
+          "parts": 40
+        },
+        "workers": 2
+      }
+    },
+    "claimRuins": {
+      "credits": 200
+    }
+  },
+  "elections": {
+    "_about": "v0.148 (E2): when a place's leading faction goes into Election we can back a candidate: ourselves or a friendly faction there. Support grows with how unhappy people are with the old rulers, our standing and renown, help we've given, and what we spend campaigning. Winning hands over the land peacefully.",
+    "spendPer": 40,
+    "spendMax": 30,
+    "renownMul": 0.25,
+    "helpMul": 4,
+    "standingMul": 0.15,
+    "needed": 50,
+    "luck": 10,
+    "friendInfluence": 0.3
+  },
+  "surplus": {
+    "_about": "v0.157: a colony set to sell its surplus does so once a week, keeping enough for its own people. The money goes into the colony treasury (and its weekly share to the Gale). Placeholders for the Builder.",
+    "keepDays": {
+      "food": 60,
+      "water": 60
+    },
+    "keepFlat": {
+      "metals": 100,
+      "organics": 50
+    },
+    "perPerson": {
+      "food": 1,
+      "water": 0.6
+    },
+    "price": {
+      "food": 2,
+      "water": 1,
+      "metals": 3,
+      "organics": 2
+    },
+    "share": 0.5,
+    "_placeholder": true
   }
- },
- "elections": {
-  "_about": "v0.148 (E2): when a place's leading faction goes into Election we can back a candidate: ourselves or a friendly faction there. Support grows with how unhappy people are with the old rulers, our standing and renown, help we've given, and what we spend campaigning. Winning hands over the land peacefully.",
-  "spendPer": 40,
-  "spendMax": 30,
-  "renownMul": 0.25,
-  "helpMul": 4,
-  "standingMul": 0.15,
-  "needed": 50,
-  "luck": 10,
-  "friendInfluence": 0.3
- }
 }

@@ -870,3 +870,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] ⓘ on a row opens their quick card; "Open their full card" works.
 - [ ] Over a colony: "Choose…" for who goes down to live here opens the picker; choose, then Send down.
 - [ ] On a phone: name, Fit and tick fit on screen.
+
+## v0.157 — small fixes
+- [ ] Top bar: 📦 Cargo shows used/capacity; tapping it opens the hold in Ship status.
+- [ ] Deck view at night (or outside opening hours): closed rooms look dimmer than open ones.
+- [ ] Job boards now and then offer 🛟 Rescue and 🗺 Chart a system; take one and finish it.
+- [ ] A colony's Market and taxes card: tick "Sell our surplus"; after a week the colony log says what it sold and the treasury grows.

@@ -422,3 +422,4 @@ body.calm #battle .bcap, body.calm #battle .bbar.helm i { transition: none; }
 @media (max-width: 600px) {   /* phones: name, the first column and the tick; the rest in the ⓘ card */
   .pktab td.pkcol:not(:nth-of-type(4)), .pktab th:nth-of-type(n+5):not(:last-child) { display: none; }
 }
+.cargochip { cursor: pointer; color: var(--ink); font: inherit; font-size: .85rem; }

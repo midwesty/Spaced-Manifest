@@ -1199,6 +1199,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:surplus",
+   "cat": "colonies",
+   "title": "Selling the surplus",
+   "text": "Ticked, the colony sells part of what it won't need once a week: it always keeps two months of food and water for everyone, and a store of metals and organics. The money goes into the colony treasury, and its weekly share comes up to the Gale like the taxes do.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:shipdrop",
    "cat": "space",
    "title": "Supplies from a station",

@@ -3720,5 +3720,21 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const E = mk(5559); const [syE, fE] = pick(E); E.S.cfg.interdict = 'auto'; E.S.map.trip = { from: E.S.map.here, to: syE.id, start: E.S.t, end: E.S.t + 4 * E.DAY }; E.interdict({ by: 'raider', f: fE }); ok(!E.threats().length, 'set to let CAM handle it: answered at once');
   E.S.cfg.switches.interdiction = false; ok(E.ixRisk() === null, 'the switch turns it off');
 }
+// ---- 157. v0.157: colonies selling their surplus; rescue and scan jobs ----
+{
+  const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 16, 7)); A.newGame(5757); A.createCaptain({ name: { first: 'M', last: 'Surp' } });
+  const c = { id: 'colT', name: 'Test Hold', res: { food: 5000, water: 5000, metals: 400, organics: 10 }, treasury: 0, buildings: [], log: [], sys: A.S.map.here }; A.S.colonies = (A.S.colonies || []).concat([c]);
+  ok(A.surplusDay(c) === 0, 'off by default: nothing sold'); ok(A.setSurplus('colT', true) === '' && c.sellSurplus, 'switched on');
+  const f0 = c.res.food, got = A.surplusDay(c); ok(got > 0 && c.treasury === got && c.res.food < f0 && c.res.food >= 60, 'sold some surplus for ' + got + ', food left ' + c.res.food);
+  c.res.food = 10; c.res.water = 10; c.res.metals = 50; ok(A.surplusDay(c) === 0, 'nothing spare: nothing sold');
+  // jobs: rescue and scan appear on boards over time, and finish
+  const v = A.knownVillages ? null : null; let seen = {};
+  for (const sy of A.S.map.systems) for (const x of A.villagesIn(sy.id)) { A.discoverVillage(x, 'scan', true); for (let k = 0; k < 6; k++) { A.setClock(() => Date.UTC(2026, 11, 16 + k * 3, 7)); for (const j of A.boardOf(x.id)) seen[j.type] = j; } }
+  ok(seen.rescue && seen.rescue.destSys && seen.rescue.n > 0 && /stranded/.test(seen.rescue.label), 'rescue jobs on the boards: ' + (seen.rescue && seen.rescue.label));
+  ok(seen.scan && seen.scan.destSys && /Chart/.test(seen.scan.label), 'charting jobs on the boards: ' + (seen.scan && seen.scan.label));
+  if (seen.rescue) { const j = seen.rescue, Q = A.fjobs(); A.econ().treasury = 0; const a = Object.assign({}, j, { taken: A.S.t, until: A.S.t + 99 * A.DAY }); Q.active.push(a);
+    A.S.map.here = j.destSys; A.S.map.trip = null; A.jobsDay(); ok(a.picked, 'picked up the stranded crew'); A.S.map.here = j.sys; A.jobsDay(); ok(!Q.active.includes(a) && A.econ().treasury === j.pay, 'home again: paid'); }
+  if (seen.scan) { const j = seen.scan, Q = A.fjobs(), a = Object.assign({}, j, { taken: A.S.t, until: A.S.t + 99 * A.DAY }); Q.active.push(a); for (const pl of A.sysOf(j.destSys).planets) pl.scan = Math.max(pl.scan || 0, 1); A.jobsDay(); ok(!Q.active.includes(a), 'charted: done'); }
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

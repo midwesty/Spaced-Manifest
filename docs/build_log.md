@@ -1,5 +1,10 @@
 # Build log
 
+## v0.157.0 — small fixes: cargo chip, dim closed rooms, rescue and charting jobs, colonies selling surplus (Dec 16, 2026)
+- 📦 A Cargo chip in the top bar shows how full the hold is; tap it to jump to the hold in Ship status.
+- On the deck view, rooms with opening hours go dim while they're closed (tenant signs already went dark).
+- Two new jobs on the boards: 🛟 Rescue (fly to a stranded crew, pick them up, bring them home to whoever asked) and 🗺 Chart a system (fly there and scan every solid world from orbit). Both pay by distance.
+- Colonies can sell their surplus on their own: a tick box in the colony's Market and taxes card. Once a week the colony sells part of what it won't need, always keeping two months of food and water for everyone and a store of metals and organics; the money goes to the colony treasury, and its weekly share comes up to the Gale.
 ## v0.156.0 — the people picker, part 1 (Dec 16, 2026)
 - A new way to pick people, used first where it hurts most. Every mission type's team list is now a table: a small portrait, the name in a readable size, tags (captain, council, heir, partner), a Fit score and the skills and roles that matter for this mission, in lined-up columns.
 - Tap any column heading to sort (tap again to flip); it opens sorted by Fit. Search by name or job; quick buttons for Everyone, Healthy, Good mood and Council. Long lists come in pages of 25 ("Showing 1–25 of 301").

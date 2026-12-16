@@ -799,6 +799,36 @@
           10,
           0.8
         ]
+      },
+      "rescue": {
+        "label": "Rescue",
+        "icon": "🛟",
+        "about": "A {poster} crew is stranded in {sys}. Fly there, pick them up, and bring them home to {home}.",
+        "pay": [
+          60,
+          3
+        ],
+        "days": [
+          16,
+          2.0
+        ],
+        "n": [
+          2,
+          5
+        ]
+      },
+      "scan": {
+        "label": "Chart a system",
+        "icon": "🗺",
+        "about": "Chart {sys} for them: fly there and scan every solid world from orbit.",
+        "pay": [
+          35,
+          2.5
+        ],
+        "days": [
+          20,
+          1.2
+        ]
       }
     },
     "byType": {
@@ -809,26 +839,32 @@
         "escort": 1,
         "bounty": 1,
         "hit": 0.5,
-        "defend": 1
+        "defend": 1,
+        "rescue": 1,
+        "scan": 1
       },
       "cooperative": {
         "supply": 3,
         "cargo": 2,
         "escort": 1,
-        "defend": 1
+        "defend": 1,
+        "rescue": 1
       },
       "company": {
         "cargo": 3,
         "courier": 2,
         "survey": 1,
-        "hit": 1
+        "hit": 1,
+        "scan": 1,
+        "rescue": 0.5
       },
       "militia": {
         "escort": 3,
         "courier": 1,
         "supply": 1,
         "bounty": 3,
-        "defend": 2
+        "defend": 2,
+        "rescue": 1
       },
       "cartel": {
         "cargo": 2,
@@ -838,7 +874,8 @@
       "cult": {
         "courier": 2,
         "supply": 1,
-        "survey": 1
+        "survey": 1,
+        "scan": 0.5
       }
     },
     "targets": {

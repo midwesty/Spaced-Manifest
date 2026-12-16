@@ -8,7 +8,7 @@ Updated: Dec 12, 2026 (after v0.103.0).
 ### Up next
 - [ ] Mat to tune opening hours and which places are open all hours (data/hours.json).
 - [ ] Later: days off that really reduce the ship's output (with cover planning), once the resource balance is settled.
-- [ ] Ship facilities lights dim when closed on the deck view (today only tenant signs go dark).
+- [x] Ship facilities dim when closed on the deck view (v0.157).
 - [ ] Mat to rewrite company names, blurbs and perks (data/leases.json; Mat's 11 are marked _by Mat, the rest are placeholders; keep the ids) and tune rents, fees and odds after playing.
 - [ ] Later: an optional expiry time for inbox requests and waiting flights (for now nothing expires).
 - [ ] New layout: make it the default once tested. Idea for later: move the Look/Build mode buttons and Overlay onto the map (not needed now).
@@ -43,7 +43,7 @@ Updated: Dec 12, 2026 (after v0.103.0).
 - [x] v0.85: docked ships on the station's hub deck shown full size as their real hull.
 
 ### Fleet
-- [ ] Jobs board: rescue and scan jobs.
+- [x] Jobs board: rescue and scan jobs (v0.157).
 - [ ] Each ark's own currency, with exchange rates between arks, colonies and peoples.
 - [ ] Trade runs to native peoples.
 
@@ -166,8 +166,8 @@ A new mission type alongside the automated combat. Built in three playable stage
   - [ ] F2: front growth and services (fence, safe house, smuggling routes, bribes), raider havens, fleet partners (contracts, then partners; a shared HQ later), coups.
   - [ ] F3: politics: seats, campaigns (legal lobbying for companies, bribes and rigging for fronts), laws that apply to everyone in the galaxy, friends included.
   - [ ] Later: fleet mates raiding each other's company freighters (with PvP).
-  - [ ] Later (E2 leftovers): our company's freighters flying as traffic ships; a colony charter that founds a real colony; colonies selling their surplus automatically.
-  - [ ] Later: a 📦 cargo chip in the top bar that opens the hold (Mat, Dec 15).
+  - [ ] Later (E2 leftovers): our company's freighters flying as traffic ships; a colony charter that founds a real colony. (Colonies selling their surplus: built v0.157.)
+  - [x] A 📦 cargo chip in the top bar that opens the hold (v0.157).
   - [ ] Later, with E/F: capturing outposts and factions expanding into new places on their own.
   - [ ] Later: PvP, maybe practice battles with friends. Crew leaving or mutinying over dirty work. Resettling ruins.
   - Decided: two speeds on the real calendar: markets and prices every hour, faction influence and states every few hours.

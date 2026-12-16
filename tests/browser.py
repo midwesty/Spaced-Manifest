@@ -414,6 +414,10 @@ def steps(pg, name):
         pg.locator(f'[data-thr="{ixid}:pay"]').click(); pg.wait_for_timeout(300)
         if pg.evaluate("SIM.threats().some(t => t.kind === 'interdict')"): errors.append(f'{name}: paying the hunter did not end the interdiction')
     pg.evaluate("SIM.S.map.trip = null; SIM.S.bounties = []; SIM.S.threats = []; UI_DEBUG.paused = false")
+    if pg.locator('[data-cargochip]').count():   # v0.157: the cargo chip opens the hold
+        pg.locator('[data-cargochip]').first.click(); pg.wait_for_timeout(500)
+        if not pg.evaluate("!!(document.querySelector('#cargobox') && document.querySelector('#cargobox').open)"): errors.append(f'{name}: the cargo chip did not open the hold')
+    else: errors.append(f'{name}: no cargo chip in the top bar')
     if vid:   # v0.147: buying in, and the galaxy market
         svid = pg.evaluate("(() => { for (const sy of SIM.S.map.systems) { if (sy.id === SIM.D.cluster.home.id) continue; for (const v of SIM.villagesIn(sy.id)) if (SIM.factionsAt(v.id).length && !SIM.isRuined(v.id)) return v.id; } return ''; })()")
         pg.evaluate("id => UI_DEBUG.openStakes(id)", svid); pg.wait_for_timeout(300)
