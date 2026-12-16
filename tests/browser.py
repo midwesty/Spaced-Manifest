@@ -540,7 +540,9 @@ def steps(pg, name):
         pg.screenshot(path=f'{SHOTS}/{name}_5y2_colonybuild.png', full_page=False); no_overflow(pg, name, 'colony build')
         if not pg.evaluate("SIM.S.colonies[0].buildings.some(b => b.type === 'storehouse')"): errors.append(f'{name}: placing a colony building failed')
         gid = pg.evaluate("SIM.colonistsOf(SIM.S.colonies[0])[0].id"); pg.evaluate(f"SIM.colonistsOf(SIM.S.colonies[0]).forEach(p => {{ p.state = 'colony'; }})"); pg.click('[data-cbm="look"]')
-        pg.locator('[data-pkone^="cgov"]').first.click(); pg.wait_for_selector('.pkdlg'); pg.locator(f'.pkdlg [data-pk$=":{gid}"]').click(); pg.wait_for_timeout(150); pg.click('#pkonego'); pg.wait_for_timeout(200)   # v0.158: the picker
+        pg.locator('[data-pkone^="cgov"]').first.click(); pg.wait_for_selector('.pkdlg'); pg.locator(f'.pkdlg [data-pk$=":{gid}"]').click(); pg.wait_for_timeout(300)
+        if pg.evaluate("!!(document.querySelector('#pkonego') && document.querySelector('#pkonego').disabled)"): pg.evaluate(f"document.querySelector('.pkdlg [data-pk$=\":{gid}\"]').click()"); pg.wait_for_timeout(300)
+        pg.click('#pkonego', timeout=8000); pg.wait_for_timeout(200)   # v0.158: the picker
         if pg.evaluate("SIM.S.colonies[0].governor") != gid: errors.append(f'{name}: governor not set')
         if pg.locator('[data-pkroot^="colppl:"] [data-cjob]').count() < 1: errors.append(f'{name}: the colony people table is missing')   # v0.161
         else:

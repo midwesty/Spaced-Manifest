@@ -434,3 +434,6 @@ details.fold > summary { cursor: pointer; min-height: 36px; }
 
 .pkextra select { min-height: 36px; padding: 4px 6px; width: auto; }
 .pkextra { white-space: nowrap; }
+.pk, .pkwrap { min-width: 0; max-width: 100%; }
+section.card, details.card { min-width: 0; }
+@media (max-width: 600px) { .pkextra { white-space: normal; } .pkextra .btn { margin-top: 4px; } .pktab td { padding: 3px 2px; } }

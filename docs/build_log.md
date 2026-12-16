@@ -10,6 +10,7 @@
 - Our craft are a grid of cards too, with the same pictures, class and condition, where they are (▼ marks one that needs repair), and Refit / Send to… / Scrap. Sort by type, where they are, condition (worst first) or name; show All, Docked, Away or Needs repair.
 - On wide screens the side columns are used: Berths (with how many spaces are free) and Supply runs on the left; Ship status and Seed ships on the right; the shipyard and our craft fill the middle.
 - The 📦 Cargo chip (and the hold in Ship status) says when craft carrying part of the hold are away, instead of looking overloaded.
+- Fixed: people tables no longer push a phone screen wider than it is.
 ## v0.159.0 — the seed ship alongside, and cards for everything outside the ship (Dec 16, 2026)
 - A finished seed ship can now come alongside before it goes: 🛠 Bring it alongside (Colonies → Seed ships, and now also Ship → Fleet). It becomes a vessel of its own riding with the Gale wherever we go, shows in 🚢 Vessels, and you can take its helm to build and set it up.
 - From its card: 👥 Send people over (the people picker, awake crew and sleepers; instant while alongside, sleepers need room in its cryo bays), ↩ Bring people back, 📦 Move supplies (it keeps its own stores, both ways), and 🚀 Launch once it has an awake crew member, enough people for a colony and fuel.

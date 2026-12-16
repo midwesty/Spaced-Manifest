@@ -20,7 +20,8 @@
     "The shipyard is a grid of compact cards, each with a small picture of its class (shuttle, gunship, freighter), its stats on one line, the cost and build time, and Build. When nothing can be built for the same reason (no free berth, say), the full reason and its shortcut show once under the grid instead of on every card.",
     "Our craft are a grid of cards too, with the same pictures, class and condition, where they are (▼ marks one that needs repair), and Refit / Send to… / Scrap. Sort by type, where they are, condition (worst first) or name; show All, Docked, Away or Needs repair.",
     "On wide screens the side columns are used: Berths (with how many spaces are free) and Supply runs on the left; Ship status and Seed ships on the right; the shipyard and our craft fill the middle.",
-    "The 📦 Cargo chip (and the hold in Ship status) says when craft carrying part of the hold are away, instead of looking overloaded."
+    "The 📦 Cargo chip (and the hold in Ship status) says when craft carrying part of the hold are away, instead of looking overloaded.",
+    "Fixed: people tables no longer push a phone screen wider than it is."
    ]
   },
   {
