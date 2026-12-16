@@ -366,3 +366,9 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 - crime() routes the kinds in fronts.deeds through the front picked in Do it as (S.asFront) when in reach; a trace roll (traceBase + per deed size + per our heat, capped) adds a half-strength seen crime on us.
 - Upkeep weekly; unpaid shuts it down. Cutting loose rolls cutTrace: on a hit, half its trail joins ours.
 - The HQ helm, crew, rooms, laundering, moving the HQ and captured members are part 2.
+
+### Inbox (decided Dec 16, 2026, v0.167)
+- One inbox for every vessel you can take the helm of: a tab each (with counts) plus Everything; wide screens list vessels down the left.
+- Needs you / Under way / Updates. An answered item (call for help with a sortie out, a station alert answered by fleet mail, a colony's request with supplies coming) moves to Under way until settled; only Needs you counts on ✉.
+- Switching vessels stays in 🚢 Vessels; the inbox only offers Take the helm / Back to our ship next to an item.
+- New vessels start on pause while away; per-vessel away settings stay as they are.

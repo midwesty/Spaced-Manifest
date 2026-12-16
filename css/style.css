@@ -438,3 +438,12 @@ details.fold > summary { cursor: pointer; min-height: 36px; }
 section.card, details.card { min-width: 0; }
 @media (max-width: 600px) { .pkextra { white-space: normal; } .pkextra .btn { margin-top: 4px; } .pktab td { padding: 3px 2px; } }
 .sheet-back.sheetover { z-index: 27; }
+/* v0.167: inbox vessel tabs */
+.ibvs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; margin-bottom: 4px; -webkit-overflow-scrolling: touch; }
+.ibv { flex: 0 0 auto; background: #14181c; color: inherit; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer; font: inherit; font-size: .9rem; white-space: nowrap; }
+.ibv.on { border-color: var(--amber); background: #2a2218; font-weight: 700; }
+.ibv.on::before { content: '▸ '; }
+.sheet.ibwide { max-width: 980px; }
+.ibgrid { display: grid; grid-template-columns: 240px 1fr; gap: 14px; align-items: start; }
+.ibgrid .ibvs { flex-direction: column; overflow: visible; position: sticky; top: 0; }
+.ibgrid .ibv { text-align: left; border-radius: 10px; white-space: normal; }

@@ -1705,10 +1705,26 @@ function crewAttention() {
   if (SIM.leaseReqs) for (const r of SIM.leaseReqs().filter(r => r.place === 'ship')) out.push({ text: (r.kind === 'join' ? '🧑‍🚀 ' : r.kind === 'raise' ? '💰 ' : '🏪 ') + esc(r.text), go: { tab: 'crew', sub: 'economy', focus: '#lreqs' } });
   return out;
 }
-function needsYou() {   // the master list: every action item in the game, each linking to where it's handled
-  const out = spaceAttention().map(a => ({ text: a.text, go: Object.assign({ tab: 'missions', sub: a.seg, colony: a.colony }, a.focus ? { focus: a.focus } : {}) }));
-  return out.concat(crewAttention()).concat(leaveItems()).concat(stationAlertItems());
-}
+function needsYou() { return inboxAll().filter(a => !a.under); }   // v0.167: everything waiting on you, every vessel; what's under way doesn't count
+function vesselNeeds() {   // this engine's own list (the one S and SIM point at)
+  return spaceAttention(true).map(a => ({ text: a.text, kind: a.kind, under: a.under || '', go: Object.assign({ tab: 'missions', sub: a.seg, colony: a.colony }, a.focus ? { focus: a.focus } : {}) })).concat(crewAttention()).concat(leaveItems()); }
+function asVessel(E, fn) { const s0 = S, m0 = window.SIM; try { S = E.S; window.SIM = E; return fn(); } finally { S = s0; window.SIM = m0; } }
+function vesselEngineOf(v) { return !v.id ? HOME : atHelm() && STA.id === v.id ? STA.X : stationEngine(v.id); }
+function inboxVessels() { const L = vesselList(); return L.length ? L : [{ kind: S && S.station ? 'station' : 'ship', id: '', name: S && S.station ? S.station.name : 'The ' + SIM.bareShip(S.shipName), here: true }]; }
+function inboxAll() {   // every vessel's items, each tagged with its vessel; cached briefly (the top bar asks often)
+  const n = Date.now(); if (UI.ibAt && n - UI.ibAt < 1200 && UI.ibSim === window.SIM) return UI.ibL; const out = [], F = (HOME && HOME.S && HOME.S.fh) || {}; F.sentAlert = F.sentAlert || {};
+  for (const v of inboxVessels()) { const E = vList1(v), vid = v.id || 'home', cur = !E || E === window.SIM;
+    let L = []; try { L = cur ? vesselNeeds() : asVessel(E, vesselNeeds); } catch (e) { console.warn('inbox', e); }
+    if (!cur) { L = L.filter(a => !['distress', 'mission', 'encounter'].includes(a.kind) || a.under); for (const a of L) { a.go = v.id ? { helm: v.id } : { home: true }; if (a.act) { const f = a.act; a.act = opt => { const r = asVessel(E, () => f(opt)); if (v.id) saveKept(v.id); return r; }; } }
+      for (const w of (E.watchAlerts ? asVessel(E, () => E.watchAlerts()) : [])) { if (!w || !w.k || !Array.isArray(w.opts)) continue; const sent = F.sentAlert[(v.id || 'home') + ':' + w.k];
+        L.push({ text: esc(w.text), st: v.id || 'home', k: w.k, opts: w.opts, pick: w.pick, here: true, urgent: !!w.urgent, go: v.id ? { helm: v.id } : { home: true }, under: sent ? 'answer sent: ' + (sent.label || '') : '' }); } }
+    for (const a of L) { a.v = vid; a.vname = v.name; a.vkind = v.kind; } out.push(...L); }
+  if (window.SIM === HOME && UI.settings.fleetReqs !== false) for (const x of stationList(true)) { if (stationEngine(x.id)) continue; const nt = (fleetStNotes() || {})[x.id];   // fleet stations someone else keeps
+    for (const a of (nt && nt.ny) || []) { if (!a || !a.k || !Array.isArray(a.opts)) continue; const sent = F.sentAlert[x.id + ':' + a.k];
+      out.push({ text: '🛰 <strong>' + esc(x.name) + '</strong>: ' + esc(a.text), st: x.id, k: a.k, opts: a.opts, pick: a.pick, here: false, urgent: !!a.urgent, go: { helm: x.id }, v: x.id, vname: x.name, vkind: 'station', under: sent ? 'answer sent: ' + (sent.label || '') : '' }); } }
+  for (const k in F.sentAlert) if (Date.now() - (F.sentAlert[k].at || 0) > 3 * 864e5) delete F.sentAlert[k];
+  UI.ibAt = n; UI.ibSim = window.SIM; UI.ibL = out; return out; }
+function vList1(v) { try { return vesselEngineOf(v); } catch (e) { return null; } }
 /* v0.115: station watch. Alerts from fleet stations (the ones this game keeps running, and the ones others keep) in everyone's inbox;
    answer here and it reaches the station directly, or at the next check-in of whoever runs it. First answer wins. */
 function leaveItems() {   // v0.121: someone asking to leave
@@ -1725,8 +1741,9 @@ function stationAlertItems() {
   return out;
 }
 async function answerStationAlert(stId, k, opt, label) {
-  const st = stationList(true).find(x => x.id === stId); if (!st) return 'That station isn’t on our charts.'; const X = stationEngine(stId), who = 'the ' + HOME.bareShip(HOME.S.shipName);
-  if (X && X.answerAlert) { const e = X.answerAlert(k, opt); if (e) return e; if (X.news) X.news('Captain of ' + who + ' answered: ' + label + '.'); saveKept(stId); return ''; }
+  if (stId === 'home') { const e = HOME.answerAlert(k, opt); if (e) return e; UI.ibAt = 0; return ''; }
+  const st = stationList(true).find(x => x.id === stId); if (!st) return 'That station isn’t on our charts.'; const X = stationEngine(stId) || (atHelm() && STA.id === stId ? STA.X : null), who = 'the ' + HOME.bareShip(HOME.S.shipName);
+  if (X && X.answerAlert) { const e = X.answerAlert(k, opt); if (e) return e; if (X.news) X.news('Captain of ' + who + ' answered: ' + label + '.'); saveKept(stId); UI.ibAt = 0; return ''; }
   try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to: stId, kind: 'gift', mid: newMid(), note: 'an answer for the station', payload: JSON.stringify({ v: 1, salert: { k: String(k), opt: String(opt), label: String(label).slice(0, 80) }, key: bankKeyMe(), who }) });
     if (!r.ok) return r.error || 'The hub said no.'; const F = HOME.S.fh; F.sentAlert = F.sentAlert || {}; F.sentAlert[stId + ':' + k] = { at: Date.now(), label: String(label).slice(0, 60) }; FST.next = 0; return ''; } catch (e) { return e.message || String(e); }
 }
@@ -1739,23 +1756,38 @@ function watchAlertCheck() {   // the game running a station: something urgent t
   toast(msg + ' Open the inbox to answer' + (fresh.mine ? ' (paused: this game is running the station).' : '.'), 8000); announce(msg);
 }
 function updatesAll() {   // non-action happenings, ours and our stations'
-  const out = (S.news || []).map(n => Object.assign({ src: S.station ? (S.station.name || 'Station') : 'Ship', X: SIM }, n));
-  if (window.SIM !== HOME && HOME.S) for (const n of HOME.S.news || []) out.push(Object.assign({ src: 'The ' + HOME.bareShip(HOME.S.shipName), X: HOME }, n));   // v0.154: at a station's helm, our own ship's news too
-  for (const x of stationList(true)) { const X = stationEngine(x.id); if (!X || X === window.SIM) continue; for (const n of X.S.news || []) out.push(Object.assign({ src: x.name, X, st: x.id }, n)); }   // and every other vessel we keep, wherever we stand
+  const out = (S.news || []).map(n => Object.assign({ src: S.station ? (S.station.name || 'Station') : 'Ship', X: SIM, vid: atHelm() ? STA.id : 'home' }, n));
+  if (window.SIM !== HOME && HOME.S) for (const n of HOME.S.news || []) out.push(Object.assign({ src: 'The ' + HOME.bareShip(HOME.S.shipName), X: HOME, vid: 'home' }, n));   // v0.154: at a station's helm, our own ship's news too
+  for (const x of stationList(true)) { const X = stationEngine(x.id); if (!X || X === window.SIM) continue; for (const n of X.S.news || []) out.push(Object.assign({ src: x.name, X, st: x.id, vid: x.id }, n)); }   // and every other vessel we keep, wherever we stand
   if (window.SIM === HOME && UI.settings.fleetReqs !== false) { const F = HOME.S.fh || {}, N = fleetStNotes(); F.newsSt = F.newsSt || {};
-    for (const x of stationList()) { if (x.local || stationEngine(x.id) || !N[x.id]) continue; for (const n of N[x.id].news) { const k = x.id + ':' + n.id, s = F.newsSt[k] || 0; out.push({ src: x.name, fleet: k, id: n.id, t: n.t, text: n.text, read: s >= 1, gone: s >= 2 }); } } }
+    for (const x of stationList()) { if (x.local || stationEngine(x.id) || !N[x.id]) continue; for (const n of N[x.id].news) { const k = x.id + ':' + n.id, s = F.newsSt[k] || 0; out.push({ src: x.name, vid: x.id, fleet: k, id: n.id, t: n.t, text: n.text, read: s >= 1, gone: s >= 2 }); } } }
   return out.filter(n => !n.gone).sort((a, b) => b.t - a.t).slice(0, 80);
 }
 function updatesUnread() { return updatesAll().filter(n => !n.read).length; }
-function openInbox(tab) {
-  UI.inboxTab = tab || UI.inboxTab || 'needs'; tip('panel:inbox');
-  const draw = () => { const N = needsYou(), U = updatesAll(), seg = UI.inboxTab, unread = updatesUnread(), day = t => 'Day ' + (Math.floor(t / SIM.DAY) + 1);
-    openSheet(`<h2>Inbox</h2><div class="pal" role="tablist" aria-label="Inbox" style="margin-bottom:8px"><button role="tab" aria-selected="${seg === 'needs'}" aria-pressed="${seg === 'needs'}" data-ibseg="needs">Needs you${N.length ? ' <span class="badge">' + N.length + '</span>' : ''}</button><button role="tab" aria-selected="${seg === 'updates'}" aria-pressed="${seg === 'updates'}" data-ibseg="updates">Updates${unread ? ' <span class="badge" aria-label="' + unread + ' new">' + unread + '</span>' : ''}</button></div>
-      ${seg === 'needs' ? (N.length ? `<ul class="plain" id="ibneeds">${N.map((a, i) => a.opts ? `<li style="display:block;margin:8px 0" data-ibsta="${i}"><span>${a.text}</span><div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${a.opts.map(o => `<button class="btn small${a.pick === o.id ? ' primary' : ''}" data-ibsa="${i}|${esc(o.id)}"${a.pick === o.id ? ' aria-pressed="true"' : ''}>${esc(o.label)}</button>`).join('')}<button class="btn small" data-ibgo="${i}">${a.go && a.go.helm ? 'Take the helm' : 'Go'}</button></div></li>` : `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0"><span>${a.text}</span><button class="btn small" data-ibgo="${i}">Go</button></li>`).join('')}</ul>` : '<p class="muted">Nothing needs you right now.</p>')
-        : (U.length ? `<ul class="plain" id="ibupdates">${U.map((n, i) => `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0"><span>${!n.read ? '<span aria-label="new">● </span>' : ''}${esc(n.text)} <span class="muted" style="font-size:.82rem">· ${esc(n.src)} · ${day(n.t)}</span></span><span class="row" style="gap:4px">${n.go && !n.st && !n.fleet ? `<button class="btn small" data-ibugo="${i}">Go</button>` : ''}<button class="btn small" data-ibx="${i}" aria-label="Dismiss">✕</button></span></li>`).join('')}</ul>` : '<p class="muted">No updates yet.</p>')}
-      <p class="muted" style="font-size:.82rem;margin-top:8px">Needs you lists everything waiting on you anywhere: handle it here or where it lives, and it clears from both. Updates are things worth knowing that don’t need an answer.</p>`, sh => {
-      sh.querySelectorAll('[data-ibseg]').forEach(b => b.onclick = () => { UI.inboxTab = b.dataset.ibseg; if (UI.inboxTab === 'updates') tip('panel:updates'); draw(); });
-      sh.querySelectorAll('[data-ibgo]').forEach(b => b.onclick = () => { const a = N[+b.dataset.ibgo]; closeSheet(true); if (a.go && a.go.helm) { tip('panel:stationwatch'); takeHelm(a.go.helm); return; } goTo(a.go); });
+function openInbox(tab) {   // v0.167: a tab per vessel; Needs you / Under way / Updates
+  UI.inboxTab = tab || UI.inboxTab || 'needs'; if (UI.inboxV == null) UI.inboxV = 'all'; tip('panel:inbox');
+  const draw = () => { UI.ibAt = 0; const ALL = inboxAll(), VS = inboxVessels(), vsel = VS.some(v => (v.id || 'home') === UI.inboxV) ? UI.inboxV : 'all', inV = a => vsel === 'all' || a.v === vsel;
+    const N = ALL.filter(a => !a.under && inV(a)), W = ALL.filter(a => a.under && inV(a)), U0 = updatesAll(), U = U0.filter(n => vsel === 'all' || (n.vid || 'home') === vsel), seg = UI.inboxTab, unread = U.filter(n => !n.read).length, day = t => 'Day ' + (Math.floor(t / SIM.DAY) + 1);
+    const icon = k => k === 'station' ? '🛰' : k === 'seed' ? '🌱' : k === 'front' ? '🎭' : k === 'company' ? '🏢' : '🚀', cnt = id => ALL.filter(a => !a.under && (id === 'all' || a.v === id)).length;
+    const vtab = (id, label, k) => { const n = cnt(id); return `<button class="ibv${vsel === id ? ' on' : ''}" role="tab" aria-selected="${vsel === id}" data-ibv="${esc(id)}">${k ? icon(k) + ' ' : ''}${esc(label)}${n ? ' <span class="badge" aria-label="' + n + ' need you">' + n + '</span>' : ''}</button>`; };
+    const vbar = `<div class="ibvs" role="tablist" aria-label="Which vessel">${VS.length > 1 ? vtab('all', 'Everything', '') : ''}${VS.map(v => vtab(v.id || 'home', v.name + (v.here ? ' (here)' : ''), v.kind)).join('')}</div>`;
+    const tag = a => vsel === 'all' && VS.length > 1 ? ` <span class="muted" style="font-size:.8rem">· ${icon(a.vkind)} ${esc(a.vname || '')}</span>` : '';
+    const goLbl = a => a.go && a.go.helm ? 'Take the helm' : a.go && a.go.home ? 'Back to our ship' : 'Go';
+    const needRow = (a, i) => a.opts ? `<li style="display:block;margin:8px 0" data-ibsta="${i}"><span>${a.text}${tag(a)}</span><div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${a.opts.map(o => `<button class="btn small${a.pick === o.id ? ' primary' : ''}" data-ibsa="${i}|${esc(o.id)}"${a.pick === o.id ? ' aria-pressed="true"' : ''}>${esc(o.label)}</button>`).join('')}<button class="btn small" data-ibgo="${i}">${goLbl(a)}</button></div></li>`
+      : `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0"><span>${a.text}${tag(a)}</span><button class="btn small" data-ibgo="${i}">${goLbl(a)}</button></li>`;
+    const body = seg === 'needs' ? (N.length ? `<ul class="plain" id="ibneeds">${N.map(needRow).join('')}</ul>` : '<p class="muted">Nothing needs you right now.</p>')
+      : seg === 'under' ? (W.length ? `<ul class="plain" id="ibunder">${W.map((a, i) => `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0"><span>⏳ ${a.text}${tag(a)}<br><span class="muted" style="font-size:.84rem">${esc(a.under)}</span></span><button class="btn small" data-ibwgo="${i}">${goLbl(a)}</button></li>`).join('')}</ul>` : '<p class="muted">Nothing under way.</p>')
+      : (U.length ? `<ul class="plain" id="ibupdates">${U.map((n, i) => `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0"><span>${!n.read ? '<span aria-label="new">● </span>' : ''}${esc(n.text)} <span class="muted" style="font-size:.82rem">· ${esc(n.src)} · ${day(n.t)}</span></span><span class="row" style="gap:4px">${n.go && !n.st && !n.fleet ? `<button class="btn small" data-ibugo="${i}">Go</button>` : ''}<button class="btn small" data-ibx="${i}" aria-label="Dismiss">✕</button></span></li>`).join('')}</ul>` : '<p class="muted">No updates yet.</p>');
+    const segs = `<div class="pal" role="tablist" aria-label="Inbox" style="margin-bottom:8px"><button role="tab" aria-selected="${seg === 'needs'}" aria-pressed="${seg === 'needs'}" data-ibseg="needs">Needs you${N.length ? ' <span class="badge">' + N.length + '</span>' : ''}</button><button role="tab" aria-selected="${seg === 'under'}" aria-pressed="${seg === 'under'}" data-ibseg="under">Under way${W.length ? ' <span class="badge" style="background:#3a4a63">' + W.length + '</span>' : ''}</button><button role="tab" aria-selected="${seg === 'updates'}" aria-pressed="${seg === 'updates'}" data-ibseg="updates">Updates${unread ? ' <span class="badge" aria-label="' + unread + ' new">' + unread + '</span>' : ''}</button></div>`;
+    const wide = isWide() && VS.length > 1;
+    openSheet(`<h2>Inbox</h2>${wide ? `<div class="ibgrid"><div class="ibside">${vbar}</div><div>${segs}${body}</div></div>` : vbar + segs + body}
+      <p class="muted" style="font-size:.82rem;margin-top:8px">Needs you lists everything waiting on you, on every vessel. Once you've answered something it moves to Under way until it's settled, and the count on ✉ only counts what still needs you. Updates are things worth knowing that don’t need an answer.</p>`, sh => {
+      const box = sh.closest('.sheet') || sh.querySelector('.sheet'); if (box) box.classList.toggle('ibwide', wide);
+      sh.querySelectorAll('[data-ibv]').forEach(b => b.onclick = () => { UI.inboxV = b.dataset.ibv; draw(); });
+      sh.querySelectorAll('[data-ibseg]').forEach(b => b.onclick = () => { UI.inboxTab = b.dataset.ibseg; if (UI.inboxTab === 'updates') tip('panel:updates'); if (UI.inboxTab === 'under') tip('panel:underway'); draw(); });
+      const go = a => { closeSheet(true); if (a.go && a.go.helm) { tip('panel:stationwatch'); if (!(atHelm() && STA.id === a.go.helm)) { takeHelm(a.go.helm); return; } } if (a.go && a.go.home) { leaveHelm(); return; } if (a.go && !a.go.helm) goTo(a.go); else renderAll(); };
+      sh.querySelectorAll('[data-ibgo]').forEach(b => b.onclick = () => go(N[+b.dataset.ibgo]));
+      sh.querySelectorAll('[data-ibwgo]').forEach(b => b.onclick = () => go(W[+b.dataset.ibwgo]));
       sh.querySelectorAll('[data-ibsa]').forEach(b => b.onclick = async () => { const [i, opt] = b.dataset.ibsa.split('|'), a = N[+i], o = a.opts.find(q => q.id === opt); if (!a.act) tip('panel:stationwatch'); b.setAttribute('aria-disabled', 'true');
         const e = a.act ? a.act(opt) : await answerStationAlert(a.st, a.k, opt, o ? o.label : opt); if (e) { AUDIO.play('error'); b.removeAttribute('aria-disabled'); return toast(e); } AUDIO.play('click'); toast(a.act || a.here ? 'Done.' : 'Answer sent. It reaches the station at the next check-in of whoever runs it.'); draw(); });
       sh.querySelectorAll('[data-ibugo]').forEach(b => b.onclick = () => { const n = U[+b.dataset.ibugo]; closeSheet(true); goTo(n.go); });
@@ -1827,22 +1859,23 @@ function findsHTML() {   // v0.120: deep-space finds near us
     return `<li style="display:block;padding:4px 0;border-bottom:1px solid #ffffff14"><span>${esc(K.label.replace(/^./, c => c.toUpperCase()))} <span class="muted" style="font-size:.82rem">· ${f.state === 'work' ? 'being worked, about ' + Math.max(1, Math.ceil((f.done - S.t) / 60)) + ' hours' : 'drifts out of range in about ' + Math.max(1, Math.ceil((f.until - S.t) / SIM.DAY)) + ' days'}</span></span>
       ${o ? `<div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${o.craft.map(c => `<button class="btn small" data-fdgo="${esc(f.id)}|${esc(c.id)}">🚀 Send the ${esc(c.name)}</button>`).join('')}${o.gale ? `<button class="btn small" data-fdgo="${esc(f.id)}|gale">⛵ Bring the ship alongside</button>` : ''}<button class="btn small" data-fdgo="${esc(f.id)}|ignore">Ignore it</button></div>${!o.craft.length ? '<p class="muted" style="font-size:.82rem;margin:2px 0">No craft ready to send.' + (o.galeWhy ? ' Ship alongside: ' + esc(o.galeWhy) : '') + '</p>' : ''}` : ''}</li>`; }).join('')}</ul></div>`;
 }
-function spaceAttention() {
+function spaceAttention(withUnder) {
   const out = [];
   if ((S.finds || []).some(f => f.state === 'open')) out.push({ seg: 'map', text: '📡 Sensors found something drifting nearby', focus: '#finds' });
-  for (const x of S.missions) if (x.waiting) out.push({ seg: 'missions', text: '📻 The ' + esc((D.missions.find(d => d.id === x.type) || {}).label || 'away') + ' team needs a decision' });
-  if (S.encounter) out.push({ seg: 'peoples', text: '👽 An encounter is waiting for your answer' });
+  for (const x of S.missions) if (x.waiting) out.push({ seg: 'missions', kind: 'mission', text: '📻 The ' + esc((D.missions.find(d => d.id === x.type) || {}).label || 'away') + ' team needs a decision' });
+  if (S.encounter) out.push({ seg: 'peoples', kind: 'encounter', text: '👽 An encounter is waiting for your answer' });
   if (S.razePending) out.push({ seg: 'factions', focus: '#razecard', text: '🔥 Decide what happens to the people' });
   if (S.landPending) out.push({ seg: 'factions', focus: '#landcard', text: '🏞 Decide about the people on our new land' });
   if (S.company && S.company.pending) out.push({ seg: 'factions', focus: '#cocard', text: '🏢 ' + esc(S.company.name) + ' needs a decision' });
   for (const t of (S.threats || [])) out.push({ seg: 'factions', focus: '#threats', text: esc(t.text.replace(/: Space → Factions\.?$/, '')) });   // v0.143
   for (const x of S.friendsHere || []) out.push({ seg: 'comms', focus: '#nearby', text: '📻 ' + esc(x.text) });
-  for (const d of (S.distress || []).filter(d => S.t < d.until)) out.push({ seg: 'comms', focus: '#distress', text: '🆘 Raiders are attacking the ' + esc(d.name.replace(/^the /, '')) });
-  for (const w of (S.wrecks || []).filter(w => S.t < w.until)) out.push({ seg: 'comms', focus: '#distress', text: '✖ Survivors in the wreck of the ' + esc(w.name.replace(/^the /, '')) });
+  const soOn = id => (S.sorties || []).find(x => x.target === id && x.state !== 'done'), soW = so => so ? (so.state === 'out' && so.arr > S.t ? 'help is on the way, there in about ' + Math.max(1, Math.round((so.arr - S.t) / 60)) + ' hours' : 'our people are there now') : '';   // v0.167: answered calls go under Under way
+  for (const d of (S.distress || []).filter(d => S.t < d.until)) { const so = soOn(d.id); out.push({ seg: 'comms', focus: '#distress', kind: 'distress', under: so ? soW(so) : '', text: '🆘 Raiders are attacking the ' + esc(d.name.replace(/^the /, '')) }); }
+  for (const w of (S.wrecks || []).filter(w => S.t < w.until)) { const so = soOn(w.id); out.push({ seg: 'comms', focus: '#distress', kind: 'wreck', under: so ? soW(so) : '', text: '✖ Survivors in the wreck of the ' + esc(w.name.replace(/^the /, '')) }); }
   if ((S.rescued || []).length) out.push({ seg: 'comms', focus: '#distress', text: '🛟 ' + S.rescued.length + ' rescued ' + (S.rescued.length > 1 ? 'people wait' : 'person waits') + ' for your decision' });
   for (const z of SIM.prizesHere()) if (!z.seen) out.push({ seg: 'missions', text: '✖ A disabled ship, the ' + esc(z.name) + ', is drifting nearby' });
   for (const c of S.colonies || []) { if (c.indep) continue;
-    if (c.request && !c.request.coming) out.push({ seg: 'colonies', colony: c.id, text: '🏘 ' + esc(c.name) + ' asks for ' + c.request.n + ' ' + esc(c.request.res) });
+    if (c.request) out.push({ seg: 'colonies', colony: c.id, under: c.request.coming ? 'supplies are on the way' : '', text: '🏘 ' + esc(c.name) + ' asks for ' + c.request.n + ' ' + esc(c.request.res) });
     if (c.proposal) out.push({ seg: 'colonies', colony: c.id, text: '🏘 ' + esc(c.name) + '’s governor proposes a ' + esc((D.colonies.buildings.find(b => b.id === c.proposal.type) || {}).label || 'building').toLowerCase() }); }
   if (FLON() && S.fh && S.fh.joined) for (const x of S.fh.inbox || []) out.push({ seg: 'comms', text: (x.kind === 'crew' ? '🧑‍🚀 Crew from the ' : '🎁 A gift from the ') + esc(x.fromName) + (x.kind === 'crew' ? ' want to come aboard' : '') });
   for (const g of S.captives || []) { const c = (S.colonies || []).find(q => q.id === g.colony); out.push({ seg: 'colonies', colony: g.colony, text: '⛓ ' + g.people.length + ' from ' + esc(c ? c.name : 'a colony') + ' held by raiders' }); }
@@ -1852,7 +1885,7 @@ function spaceAttention() {
   for (const rt of S.froutes || []) if (rt.hold) out.push({ seg: 'colonies', colony: rt.from, focus: `[data-rthold="${rt.id}"]`, text: '📦 The ' + esc(cn(rt.craft)) + '’s freight schedule is waiting: ' + esc(rt.hold.what.join('; ')) });
   if (window.SIM === HOME) for (const { x, X } of keptStations()) for (const r of X.leaseReqs ? X.leaseReqs() : []) out.push({ seg: 'comms', focus: `[data-streqs="${x.id}"]`, text: '🛰 ' + esc(x.name) + ': ' + esc(r.text) });
   try { for (const q of fleetStReqs()) if (!q.sent) out.push({ seg: 'comms', focus: `[data-fstreqs="${q.st}"]`, text: '🛰 ' + esc(q.name) + ': ' + esc(q.r.text) }); } catch (e) {}
-  return out;
+  return withUnder ? out : out.filter(a => !a.under);
 }
 function viewSpace(m) {
   const seg = UI.spaceSeg || 'map';
@@ -5095,7 +5128,7 @@ function openSeedLaunch() {
 }
 async function launchSeedShip(o) {
   const r = HOME.launchSeed(o); if (r.error) return r.error; const X = await newEngine(); X.newGame(((HOME.S.seed ^ [...r.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7)) >>> 0) || 7); const K = D.fleet.seed; X.createCaptain(Object.assign({}, K.captain));
-  const e = X.makeSeedShip(r.pack); if (e) return e; X.S.cfg.bgRun = true; X.S.cfg.offlineMode = 'steward'; const te = X.travel(o.dest); if (te) X.log('🌱 Couldn’t set off yet: ' + te, 'bad');
+  const e = X.makeSeedShip(r.pack); if (e) return e; X.S.cfg.bgRun = true; X.S.cfg.offlineMode = 'paused'; const te = X.travel(o.dest); if (te) X.log('🌱 Couldn’t set off yet: ' + te, 'bad');
   const H = HOME.S; H.localSt = H.localSt || {}; H.localSt[r.id] = { kind: 'seed', name: r.pack.name, sys: X.S.map.trip ? '>' + X.S.map.trip.to : X.S.map.here, founder: HOME.bareShip(H.shipName), data: X.serialize(), at: Date.now() };
   STA.keep[r.id] = { X, local: true, savedAt: Date.now() }; AUDIO.play('mission_launch'); toast('🌱 The ' + r.pack.name + ' is on its way. Take its helm from 🚢 Vessels or Colonies → Seed ships.', 7000); return '';
 }
@@ -5106,7 +5139,7 @@ function seedAlongHTML(Y) { const X = stationEngine(Y.alongside), n = X ? X.S.or
     <p class="muted" style="font-size:.84rem;margin:4px 0 0">${why ? 'Before launch: ' + esc(why) : 'Ready to launch.'} It has its own stores and travels with us until it goes.</p>`; }
 async function bringSeedAlongside() {
   const r = HOME.seedAlongside(); if (r.error) return r.error; const X = await newEngine(); X.newGame(((HOME.S.seed ^ [...r.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7)) >>> 0) || 7); X.createCaptain(Object.assign({}, D.fleet.seed.captain));
-  const e = X.makeSeedShip(r.pack); if (e) { HOME.S.seedYard.alongside = null; return e; } X.S.cfg.bgRun = true; X.S.cfg.offlineMode = 'steward';
+  const e = X.makeSeedShip(r.pack); if (e) { HOME.S.seedYard.alongside = null; return e; } X.S.cfg.bgRun = true; X.S.cfg.offlineMode = 'paused';
   const H = HOME.S; H.localSt = H.localSt || {}; H.localSt[r.id] = { kind: 'seed', name: r.pack.name, sys: X.S.map.here, founder: HOME.bareShip(H.shipName), data: X.serialize(), at: Date.now() };
   STA.keep[r.id] = { X, local: true, savedAt: Date.now() }; AUDIO.play('confirm'); tip('panel:seedalong'); toast('🌱 The ' + r.pack.name + ' is alongside. Take its helm from 🚢 Vessels, or send people and supplies over from its card.', 7000); return '';
 }
@@ -5219,7 +5252,7 @@ async function foundStation(name, solo) {
   X.newGame(((Date.now() % 2147483647) ^ 0x5a17) >>> 0); X.createCaptain({ first: 'Station', last: 'Master' });
   const who = cap ? 'Captain ' + HOME.fullName(cap) + ' of the ' + HOME.bareShip(H.shipName) : 'the fleet';
   const e = X.makeStation({ id, name, founder: who, map: H.map, sys: H.map.here, planet: H.map.at, peoples: H.peoples, code: !solo && fleetLive() ? HOME.brCode(H.fh.id) : null }); if (e) return e;
-  X.S.cfg.offlineMode = 'steward'; const data = X.serialize();
+  X.S.cfg.offlineMode = 'paused'; const data = X.serialize();
   if (!solo && fleetLive()) { try { const r = await FLEET.call(fleetCfg(), { act: 'stfound', ship: shipCard(), id, name, sys: HOME.gidOf(H.map.here), data }); if (!r.ok) return r.error; } catch (err) { return err.message || String(err); }
     H.fh.stations = (H.fh.stations || []).concat([{ id, name, sys: HOME.gidOf(H.map.here), founder: H.shipName, helm: H.fh.id, keeper: '', at: Date.now() }]); }
   else { H.localSt = H.localSt || {}; H.localSt[id] = { name, sys: H.map.here, founder: who, data, at: Date.now() }; }
@@ -5566,7 +5599,7 @@ function openShipDrop(st, to) {
 }
 /* v0.111: our own ship while we hold a station's helm: its action items show at the helm, and anything urgent pauses the game with a way back */
 function homeNeeds() { if (!atHelm() || !HOME) return []; const n = Date.now(); if (UI.hnAt && n - UI.hnAt < 2000) return UI.hn || []; UI.hnAt = n; const s0 = S, m0 = window.SIM; let L = [];
-  try { S = HOME.S; window.SIM = HOME; L = needsYou(); } catch (e) { L = UI.hn || []; } finally { S = s0; window.SIM = m0; } UI.hn = L; return L; }
+  try { S = HOME.S; window.SIM = HOME; L = vesselNeeds().filter(a => !a.under); } catch (e) { L = UI.hn || []; } finally { S = s0; window.SIM = m0; } UI.hn = L; return L; }
 function homeUrgent() { if (!atHelm() || !HOME) return; const H = HOME.S, u = [];
   if (H.hazard) u.push(['h' + H.hazard.uid, 'Sensors warn of ' + ((HOME.evKind(H.hazard.kind) || {}).label || 'a hazard').toLowerCase() + ' ahead of your ship', { tab: 'missions', sub: 'map' }]);
   if (H.encounter) u.push(['e' + (H.encounter.id || H.encounter.at || 1), 'An encounter is waiting for your answer aboard your ship', { tab: 'missions', sub: 'peoples' }]);

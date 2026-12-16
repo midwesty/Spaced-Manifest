@@ -1206,6 +1206,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:underway",
+   "cat": "start",
+   "title": "Under way",
+   "text": "Once you've answered something (sent help to a call, answered a station, sent supplies a colony asked for), it leaves Needs you and waits under Under way with how it's going, until it's settled. Only Needs you counts toward the number on ✉. The tabs along the top (or down the side on a wide screen) show each of your vessels on its own, with what needs you there.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:fronts",
    "cat": "space",
    "title": "Fronts",

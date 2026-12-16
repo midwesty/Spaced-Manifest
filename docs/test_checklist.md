@@ -926,3 +926,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.166 — picker sorting, Fill the team
 - [ ] Answer a call for help: tap Gunnery, Flying or Medicine to sort; everyone awake is listed; ✨ Fill the team seats the best people.
 - [ ] Mission team picker: sorting by Pilot, Lead or the specialist column works.
+
+## v0.167 — the inbox
+- [ ] ✉ shows a tab per vessel with counts. Answer a call for help: it moves from Needs you to Under way, and the number on ✉ drops.
+- [ ] At a station's or seed ship's helm, the Gale's tab lists its items with Back to our ship.
+- [ ] A new station or seed ship starts on pause while away.

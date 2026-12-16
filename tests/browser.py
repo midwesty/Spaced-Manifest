@@ -1184,6 +1184,16 @@ def steps(pg, name):
     else:
         pg.locator('[data-ibsa$="|no"]').first.click(); pg.wait_for_timeout(400)
         if pg.evaluate('!!SIM.S.leaveReq'): errors.append(f'{name}: answering a leave request did nothing')
+    # v0.167: Under way: an answered call for help waits there, not in Needs you
+    pg.evaluate("(() => { const S = SIM.S; S.distress = (S.distress || []).concat([{ id: 'dTest', name: 'the Testwing', sys: S.map.here, until: S.t + 600, at: S.t }]); S.sorties = (S.sorties || []).concat([{ id: 'soTest', kind: 'fight', target: 'dTest', sys: S.map.here, craft: [], crew: [], state: 'out', out: S.t, arr: S.t + 120 }]); })()")
+    if pg.locator('[data-ibseg="under"]').count() < 1: errors.append(f'{name}: no Under way tab in the inbox')
+    else:
+        pg.click('[data-ibseg="under"]'); pg.wait_for_timeout(300)
+        if 'Testwing' not in (pg.inner_text('#ibunder') if pg.locator('#ibunder').count() else ''): errors.append(f'{name}: an answered call is not under Under way')
+        pg.click('[data-ibseg="needs"]'); pg.wait_for_timeout(300)
+        if 'Testwing' in pg.inner_text('.sheet'): errors.append(f'{name}: an answered call still shows in Needs you')
+        pg.click('[data-ibseg="under"]'); pg.wait_for_timeout(200); pg.click('[data-ibseg="needs"]')
+    pg.evaluate("(() => { const S = SIM.S; S.distress = (S.distress || []).filter(d => d.id !== 'dTest'); S.sorties = (S.sorties || []).filter(x => x.id !== 'soTest'); })()")
     pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
     # v0.75: the trading hall
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)

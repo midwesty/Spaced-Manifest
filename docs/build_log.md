@@ -1,5 +1,11 @@
 # Build log
 
+## v0.167.0 — the inbox, one tab per vessel; Under way (Dec 16, 2026)
+- ✉ Inbox: a tab for each vessel you can take the helm of (our ship, stations, seed ships; fronts' and the company's ships later), each with how many things need you there, plus Everything. On a wide screen the vessels run down the left side.
+- Needs you / Under way / Updates. Once you've answered something (sent help to a call for help or a rescue, answered a station, sent the supplies a colony asked for), it moves to Under way with how it's going ("help is on the way, there in about 3 hours") until it's settled.
+- The number on ✉ (and the inbox's Needs you) only counts what still needs you. Things under way don't count.
+- At another vessel's helm, our own ship's items show under its tab, with Back to our ship. Items aboard a vessel you're not at say Take the helm.
+- New stations and seed ships start set to pause while we're away (they used to start with a steward running them). Vessels you already have keep their setting.
 ## v0.166.0 — picker sorting fixed; Fill the team for responses and rescues (Dec 16, 2026)
 - Fixed: tapping a column to sort did nothing in pickers whose columns are skills or roles (Answer the call and Plan a rescue: Gunnery, Flying, Medicine; mission teams: Pilot, Lead and the specialist role). Every picker sorts by every column now.
 - Answer the call and Plan a rescue list everyone awake (they showed only the top 14 by gunnery and flying), with what each person is doing now.

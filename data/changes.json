@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.167.0",
+   "date": "Dec 16, 2026",
+   "title": "the inbox, one tab per vessel; Under way",
+   "items": [
+    "✉ Inbox: a tab for each vessel you can take the helm of (our ship, stations, seed ships; fronts' and the company's ships later), each with how many things need you there, plus Everything. On a wide screen the vessels run down the left side.",
+    "Needs you / Under way / Updates. Once you've answered something (sent help to a call for help or a rescue, answered a station, sent the supplies a colony asked for), it moves to Under way with how it's going (\"help is on the way, there in about 3 hours\") until it's settled.",
+    "The number on ✉ (and the inbox's Needs you) only counts what still needs you. Things under way don't count.",
+    "At another vessel's helm, our own ship's items show under its tab, with Back to our ship. Items aboard a vessel you're not at say Take the helm.",
+    "New stations and seed ships start set to pause while we're away (they used to start with a steward running them). Vessels you already have keep their setting."
+   ]
+  },
+  {
    "v": "v0.166.0",
    "date": "Dec 16, 2026",
    "title": "picker sorting fixed; Fill the team for responses and rescues",
