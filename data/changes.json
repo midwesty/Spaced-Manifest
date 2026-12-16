@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.154.0",
+   "date": "Dec 15, 2026",
+   "title": "the inbox fix: every vessel's updates, wherever you're at the helm",
+   "items": [
+    "At a station's (or seed ship's) helm, the inbox now shows our own ship's updates too, and those of every other station or seed ship this device is keeping.",
+    "A station kept only on this device and set to keep running starts again after a page reload (it used to wait until you opened it), so its updates keep coming.",
+    "\"While you're away: Paused\" on a station is now respected: it runs only while someone's game is running, and doesn't catch up the time everyone was away.",
+    "How a fleet station reaches you: with \"Keep … running when nobody is at the helm\" ticked, one device in the fleet keeps it running while nobody holds its helm (yours, after a check-in, unless a fleet mate's already does), and its updates come to the inbox. Unticked, it simply waits."
+   ]
+  },
+  {
    "v": "v0.153.0",
    "date": "Dec 15, 2026",
    "title": "send captured ships and craft where we have room",

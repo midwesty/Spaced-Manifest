@@ -900,6 +900,9 @@ def steps(pg, name):
         if pg.locator('[data-ext]').count(): pg.locator('[data-ext]').first.click(); pg.wait_for_timeout(2000); pg.screenshot(path=f'{SHOTS}/{name}_19b_station_ext.png')
         ok_build = pg.evaluate("""() => { for (let y = 0; y < 33; y++) for (let x = 0; x < 33; x++) if (SIM.canBuild('lounge', x, y, { deck: 0, variant: 'large' }) === '') return SIM.build('lounge', x, y, { deck: 0, variant: 'large' }) === ''; return false; }""")
         if not ok_build: errors.append(f'{name}: could not build a large lounge on the station')
+        if 'only one' in pg.evaluate("SIM.canBuild('cryo_bay', 0, 0, { deck: 0 })"): errors.append(f'{name}: a station still cannot build a cryo bay')   # v0.152
+        pg.evaluate("UI_DEBUG.homeNews('Word from the ship while we hold the helm')")   # v0.154
+        if not pg.evaluate("UI_DEBUG.updatesAll().some(n => /Word from the ship/.test(n.text))"): errors.append(f'{name}: at the helm, our own ship\'s updates are missing from the inbox')
         pg.wait_for_timeout(500); pg.click('#helmback'); pg.wait_for_timeout(1500)
         if pg.evaluate('SIM.S.shipName') != home_name or pg.evaluate('SIM.S.rooms.length') != home_rooms: errors.append(f'{name}: back on our ship, something changed')
         if pg.locator('#helmbar').count(): errors.append(f'{name}: the helm bar stayed after going back')

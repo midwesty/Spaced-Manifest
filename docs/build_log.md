@@ -1,5 +1,10 @@
 # Build log
 
+## v0.154.0 — the inbox fix: every vessel's updates, wherever you're at the helm (Dec 15, 2026)
+- At a station's (or seed ship's) helm, the inbox now shows our own ship's updates too, and those of every other station or seed ship this device is keeping.
+- A station kept only on this device and set to keep running starts again after a page reload (it used to wait until you opened it), so its updates keep coming.
+- "While you're away: Paused" on a station is now respected: it runs only while someone's game is running, and doesn't catch up the time everyone was away.
+- How a fleet station reaches you: with "Keep … running when nobody is at the helm" ticked, one device in the fleet keeps it running while nobody holds its helm (yours, after a check-in, unless a fleet mate's already does), and its updates come to the inbox. Unticked, it simply waits.
 ## v0.153.0 — send captured ships and craft where we have room (Dec 15, 2026)
 - A boarded prize has 🚀 Send it to…, and every docked craft has 🚀 Send to…: pick a colony (it goes to be based there, like craft do now), one of our stations or seed ships, our own ship (from a station's helm), or a fleet mate.
 - Anywhere but a colony, one of our crew flies it over and is away for the trip there and back. It parks in a free berth there; if there isn't one, it waits alongside (the Log says so) until there is. A fleet mate gets it as a gift they accept when they have a berth; if they decline it comes back to us (broken up for metals and parts if we have no berth either). A prize keeps its cargo for us either way.

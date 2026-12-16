@@ -852,3 +852,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Board a disabled ship, then 🚀 Send it to… your station: pick a pilot. The pilot is away; the prize arrives after the days it said and docks there (or waits alongside if no berth).
 - [ ] Craft card → 🚀 Send to… a colony: it's based there.
 - [ ] With a fleet mate: send them a craft; they get a gift to accept.
+
+## v0.154 — inbox fix
+- [ ] Take the Moss Largo's helm: the inbox shows your ship's updates too, tagged with its name.
+- [ ] Back on your ship with "keep running" ticked: the station's updates arrive while you play.
+- [ ] Set the station to "While you're away: Paused", close the game for a while, come back: it didn't run while everyone was away.
