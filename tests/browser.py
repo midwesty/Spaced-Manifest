@@ -442,6 +442,29 @@ def steps(pg, name):
             fid = pg.evaluate("SIM.fronts()[0].id"); pg.select_option('#frontscard [data-asfront]', fid); pg.wait_for_timeout(300)
             if pg.evaluate("SIM.S.asFront") != fid: errors.append(f'{name}: Do it as did not pick the front')
             no_overflow(pg, name, 'fronts')
+            # v0.168: a headquarters ship for the front
+            pg.evaluate("Object.assign(SIM.S.res, { metals: 9000, parts: 9000, silicates: 9000 }); SIM.econ().treasury += 20000; UI_DEBUG.renderAll()")
+            pg.click('[data-msub="factions"]'); pg.wait_for_timeout(300)
+            if pg.locator('#frontscard [data-hqset]').count() < 1: errors.append(f'{name}: no Get it a ship on the front')
+            else:
+                pg.locator('#frontscard [data-hqset]').first.click(); pg.wait_for_selector('#hqgo')
+                if pg.locator('#tipcard').count(): pg.click('#tipok'); pg.wait_for_timeout(200)
+                if pg.locator('[data-hqlay]').count() != 3: errors.append(f'{name}: the ship setup should offer three layouts')
+                pg.locator('[data-hqlay="twin"]').click(); pg.wait_for_timeout(200); pg.fill('#hqnm', 'Lamplighter'); no_overflow(pg, name, 'hq setup')
+                pg.screenshot(path=f'{SHOTS}/{name}_5h10_hqsetup.png', full_page=False)
+                pg.click('#hqgo'); pg.wait_for_timeout(2500)
+                hq = pg.evaluate("(() => { const F = SIM.fronts()[0]; return F && F.ship && SIM.S.localSt && SIM.S.localSt[F.ship] ? F.ship : ''; })()")
+                if not hq: errors.append(f'{name}: setting up the headquarters ship failed')
+                else:
+                    pg.click('[data-msub="factions"]'); pg.wait_for_timeout(300)
+                    if pg.locator('[data-hqhelm]').count() < 1: errors.append(f'{name}: no Take the helm for the front ship')
+                    else:
+                        pg.locator('[data-hqhelm]').first.click(); pg.wait_for_timeout(2500)
+                        if pg.locator('#helmbar').count() < 1 or pg.evaluate("SIM.S.hqShip ? SIM.S.hqShip.layout : ''") != 'twin': errors.append(f'{name}: could not take the helm of the front ship')
+                        else:
+                            if pg.evaluate("SIM.S.order.some(id => SIM.S.people[id].state === 'asleep')"): errors.append(f'{name}: the front ship has sleepers aboard')
+                            pg.click('#helmback'); pg.wait_for_timeout(2000)
+                    pg.evaluate(f"(() => {{ delete SIM.S.localSt['{hq}']; }})()")
         pg.evaluate("(() => { SIM.S.fronts = []; SIM.S.asFront = null; })()")
     if home0: pg.evaluate(f"SIM.S.map.here = '{home0}'")
     if pg.locator('[data-cargochip]').count():   # v0.157: the cargo chip opens the hold

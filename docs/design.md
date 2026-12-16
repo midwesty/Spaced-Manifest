@@ -372,3 +372,8 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 - Needs you / Under way / Updates. An answered item (call for help with a sortie out, a station alert answered by fleet mail, a colony's request with supplies coming) moves to Under way until settled; only Needs you counts on ✉.
 - Switching vessels stays in 🚢 Vessels; the inbox only offers Take the helm / Back to our ship next to an item.
 - New vessels start on pause while away; per-vessel away settings stay as they are.
+
+### Headquarters ships (built v0.168)
+- fleet.json `hq`: cost (credits share slider; materials for the rest), giveMul for refits, bigPrize classes, grid 30×16, three layouts as open rectangles minus holes, a lift and a room template each.
+- A headquarters ship is its own engine (S.hqShip { org }) kept in localSt with kind 'hq', like a seed ship but it can grow and it never gets template sleepers. org.ship (front or company) points at it.
+- Ship-class prizes: z.big from the disabled ship's battle class.

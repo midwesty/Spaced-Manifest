@@ -206,5 +206,23 @@
     "template": [["bridge", 0, 1.5, 1.5], ["ai_core", 0, 5, 1.5], ["reactor", 0, 10, 4.5], ["cryo_bay", 0, 2, 5, "compact"], ["air_scrubber", 0, 6.5, 5.5], ["hydroponics", 1, 2, 1.5], ["quarters", 1, 2, 5], ["quarters", 1, 5, 5], ["quartermaster", 1, 10, 1.5], ["water_reclaimer", 1, 10, 5]],
     "lift": [7, 3], "captain": { "first": "Acting", "last": "Captain" },
     "failMood": [-12, 20], "failText": "We lost the colony we seeded"
+  },
+  "hq": {
+    "_about": "v0.168: headquarters ships for fronts and the company. Seed-ship sized, two decks, three layouts, and they can grow with hull blocks like the Gale. Paid in credits, materials or any mix (share = the part paid in credits). Giving a ship (a seed ship that hasn't founded a colony, or a big boarded prize) costs giveMul of the price for the refit. Placeholders for the Builder.",
+    "_placeholder": true,
+    "cost": { "credits": 9000, "metals": 1400, "parts": 600, "silicates": 300 },
+    "giveMul": 0.25,
+    "bigPrize": ["frigate", "brute", "carrier"],
+    "grid": [30, 16],
+    "decks": ["Main deck", "Lower deck"],
+    "captain": { "first": "Acting", "last": "Captain" },
+    "layouts": [
+      { "id": "runner", "label": "Runner", "about": "Long and lean: one spine of rooms from engines to bridge. Easy to extend fore and aft.", "open": [[3, 6, 24, 4]], "holes": [], "lift": [15, 7],
+        "template": [["bridge", 0, 25, 7], ["ai_core", 0, 21, 7], ["reactor", 0, 5, 7], ["air_scrubber", 0, 10, 7], ["galley", 0, 18, 8], ["quarters", 1, 6, 7], ["quarters", 1, 10, 7], ["hydroponics", 1, 21, 7], ["water_reclaimer", 1, 25, 7], ["quartermaster", 1, 17, 8]] },
+      { "id": "ring", "label": "Ring", "about": "A loop of rooms around an open core: everything is close to everything, and it grows outward in any direction.", "open": [[8, 2, 14, 12]], "holes": [[11, 5, 8, 6]], "lift": [14, 3],
+        "template": [["bridge", 0, 19, 3], ["ai_core", 0, 9, 3], ["reactor", 0, 9, 11], ["air_scrubber", 0, 19, 11], ["galley", 0, 14, 12], ["quarters", 1, 9, 4], ["quarters", 1, 9, 10], ["hydroponics", 1, 19, 4], ["water_reclaimer", 1, 19, 11], ["quartermaster", 1, 14, 12]] },
+      { "id": "twin", "label": "Twin hull", "about": "Two pods joined by a spine: keep the work in one and the living in the other.", "open": [[9, 1, 12, 5], [9, 10, 12, 5], [14, 6, 2, 4]], "holes": [], "lift": [14, 7],
+        "template": [["bridge", 0, 18, 2], ["ai_core", 0, 11, 2], ["air_scrubber", 0, 11, 12], ["reactor", 0, 18, 12], ["galley", 0, 15, 3], ["quarters", 1, 11, 2], ["quarters", 1, 15, 2], ["hydroponics", 1, 11, 12], ["water_reclaimer", 1, 18, 12], ["quartermaster", 1, 18, 2]] }
+    ]
   }
 }

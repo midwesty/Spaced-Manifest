@@ -1206,6 +1206,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:hqship",
+   "cat": "fleet",
+   "title": "Headquarters ships",
+   "text": "A front or our company can have a ship of its own, about the size of a seed ship, with two decks and the basics built. Build one new (pay in credits, materials or any mix) or refit one we have: a seed ship that hasn't founded a colony, or a big raider ship we boarded (frigates, brutes and carriers; small raiders only make gunships). Pick a layout: Runner, Ring or Twin hull. It grows with hull blocks like our ship, and you take its helm from 🚢 Vessels.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:underway",
    "cat": "start",
    "title": "Under way",

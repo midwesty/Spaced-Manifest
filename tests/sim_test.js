@@ -3802,5 +3802,24 @@ SIM.advance(1440 * 2); sane(SIM.S);
   A.econ().treasury = 0; A.S.t += 8 * A.DAY; A.advance(A.DAY); ok(F.dormant, 'unpaid upkeep shuts it down'); A.econ().treasury = 5000; ok(A.payFront(F.id) === '' && !F.dormant, 'paying brings it back');
   ok(A.cutFront(F.id) === '' && !A.fronts().length && !A.S.asFront, 'cut loose');
 }
+// ---- 168. v0.168: headquarters ships for fronts and the company ----
+{
+  const fl = Object.assign(data(), { fleet: load('fleet.json') }), A = freshSim(); A.setData(fl); A.setClock(() => Date.UTC(2026, 11, 16, 7)); A.newGame(1681); A.createCaptain({ name: { first: 'H', last: 'Q' } }); A.econ().treasury = 60000;
+  const sys = A.S.map.systems.find(q => q.id !== A.D.cluster.home.id && A.factionsIn(q.id).length); A.S.map.here = sys.id; A.S.map.trip = null; Object.assign(A.S.res, { metals: 5000, parts: 2000, silicates: 1000 });
+  ok(A.foundFront('Blue Lantern', sys.id) === '', 'a front to give a ship'); const F = A.fronts()[0];
+  ok(/layout/.test(A.hqWhy({ org: { kind: 'front', id: F.id }, name: 'Lamp', share: 1 })), 'needs a layout');
+  const c1 = A.hqCost(1), c0 = A.hqCost(0), ch = A.hqCost(0.5); ok(c1.credits > 0 && !c1.metals && c0.metals > 0 && !c0.credits && ch.credits > 0 && ch.metals > 0, 'credits, materials or a mix');
+  ok(A.hqCost(1, true).credits < c1.credits, 'giving a ship costs less');
+  const t0 = A.econ().treasury, r = A.hqStart({ org: { kind: 'front', id: F.id }, name: 'Lamp', layout: 'ring', share: 1 }); ok(r.pack && F.ship === r.id && A.econ().treasury === t0 - c1.credits, 'paid and linked');
+  ok(/already/.test(A.hqWhy({ org: { kind: 'front', id: F.id }, name: 'Lamp2', layout: 'ring', share: 1 })), 'one ship per front');
+  for (const lay of ['runner', 'ring', 'twin']) { const X = freshSim(); X.setData(fl); X.newGame(77); X.createCaptain(Object.assign({}, fl.fleet.hq.captain));
+    ok(X.makeHQShip(Object.assign({}, r.pack, { layout: lay })) === '', lay + ': made'); const cells = X.S.decks[0].hull.filter(v => v === 1).length, rooms = X.S.rooms.filter(q => q.type !== 'lift').length;
+    ok(cells >= 60 && cells <= 200 && X.S.decks.length === 2, lay + ': seed-ship sized, two decks (' + cells + ' cells a deck)'); ok(rooms >= 7, lay + ': the basics are built (' + rooms + ' rooms)');
+    ok(!X.S.order.some(id => X.S.people[id].state === 'asleep'), lay + ': no sleepers aboard'); const Y = freshSim(); Y.setData(fl); Y.load(JSON.stringify(X.S)); ok(!Y.S.order.some(id => Y.S.people[id].state === 'asleep') && Y.S.hqShip, lay + ': loads clean (no copied sleepers)');
+    const dk = X.S.decks[0]; let grown = false; for (let y = 1; y < dk.h - 1 && !grown; y++) for (let x = 1; x < dk.w - 1 && !grown; x++) if (!dk.hull[y * dk.w + x] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => dk.hull[(y + b) * dk.w + x + a] === 1)) { X.S.res.metals = 999; X.S.res.parts = 999; const e = X.setHullCell(x, y, 0, true); grown = !e; }
+    ok(grown, lay + ': it can grow with hull blocks'); }
+  const B = freshSim(); B.setData(fl); B.newGame(1682); B.createCaptain({ name: { first: 'P', last: 'Z' } }); B.S.prizes = [{ id: 'pz1', name: 'Gnash', loc: null, crew: 3, cargo: { metals: 40 }, until: B.S.t + 9999, boarded: true, big: true, cls: 'frigate' }];
+  const loc = B.prizesHere ? null : null; B.S.prizes[0].waits = true; ok(B.hqGiveOptions().some(g => g.kind === 'prize' && g.id === 'pz1'), 'a big boarded prize can be given');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

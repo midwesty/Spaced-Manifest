@@ -1,5 +1,12 @@
 # Build log
 
+## v0.168.0 — headquarters ships for fronts and the company (Dec 16, 2026)
+- A front or our company can have a ship of its own: 🚀 Get it a ship… on each front (Space → Factions → Fronts) and on the company card.
+- Build one new, paid in credits, materials or any mix (a slider), or refit one we have: a seed ship that hasn't founded a colony (its people and stores come along), or a big raider ship we boarded. Refits cost a quarter of the price.
+- Three layouts, each about seed-ship size with two decks and the basics built (bridge, AI core, reactor, air, water, galley, food, quarters, stores): Runner (long and lean), Ring (a loop around an open core) and Twin hull (two pods on a spine). Unlike a seed ship, it grows with hull blocks like ours.
+- It's a vessel like any other: it shows in 🚢 Vessels and the inbox, you take its helm, fly it, build it out, and send craft and prizes to it with 🚀 Send it to…. It starts set to pause while we're away.
+- Prizes now have a size: beating a frigate, brute or carrier leaves a big prize; skiffs, gunships and the rest stay small. A big boarded prize (and a seed ship alongside) offers 🎭 Make it a front's ship / 🏢 Make it the company's ship, or Start a front / company with it if we have none. The prize choices you already had are unchanged.
+- Next: the ⭐ Special build filter comes with the front and company rooms in the next update.
 ## v0.167.0 — the inbox, one tab per vessel; Under way (Dec 16, 2026)
 - ✉ Inbox: a tab for each vessel you can take the helm of (our ship, stations, seed ships; fronts' and the company's ships later), each with how many things need you there, plus Everything. On a wide screen the vessels run down the left side.
 - Needs you / Under way / Updates. Once you've answered something (sent help to a call for help or a rescue, answered a station, sent the supplies a colony asked for), it moves to Under way with how it's going ("help is on the way, there in about 3 hours") until it's settled.

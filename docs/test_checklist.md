@@ -931,3 +931,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] ✉ shows a tab per vessel with counts. Answer a call for help: it moves from Needs you to Under way, and the number on ✉ drops.
 - [ ] At a station's or seed ship's helm, the Gale's tab lists its items with Back to our ship.
 - [ ] A new station or seed ship starts on pause while away.
+
+## v0.168 — headquarters ships
+- [ ] Space → Factions → Fronts → 🚀 Get it a ship…: pick a layout, slide credits vs materials, name it, Set it up. Take its helm: two decks, the basics built, no sleepers. Add a hull block to grow it.
+- [ ] The company card has the same.
+- [ ] Beat a frigate, brute or carrier and board the prize: Make it a front's ship / Start a company with it. Your seed ship alongside offers the same.
+- [ ] Send a craft or prize to the front's ship with 🚀 Send it to….

@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.168.0",
+   "date": "Dec 16, 2026",
+   "title": "headquarters ships for fronts and the company",
+   "items": [
+    "A front or our company can have a ship of its own: 🚀 Get it a ship… on each front (Space → Factions → Fronts) and on the company card.",
+    "Build one new, paid in credits, materials or any mix (a slider), or refit one we have: a seed ship that hasn't founded a colony (its people and stores come along), or a big raider ship we boarded. Refits cost a quarter of the price.",
+    "Three layouts, each about seed-ship size with two decks and the basics built (bridge, AI core, reactor, air, water, galley, food, quarters, stores): Runner (long and lean), Ring (a loop around an open core) and Twin hull (two pods on a spine). Unlike a seed ship, it grows with hull blocks like ours.",
+    "It's a vessel like any other: it shows in 🚢 Vessels and the inbox, you take its helm, fly it, build it out, and send craft and prizes to it with 🚀 Send it to…. It starts set to pause while we're away.",
+    "Prizes now have a size: beating a frigate, brute or carrier leaves a big prize; skiffs, gunships and the rest stay small. A big boarded prize (and a seed ship alongside) offers 🎭 Make it a front's ship / 🏢 Make it the company's ship, or Start a front / company with it if we have none. The prize choices you already had are unchanged.",
+    "Next: the ⭐ Special build filter comes with the front and company rooms in the next update."
+   ]
+  },
+  {
    "v": "v0.167.0",
    "date": "Dec 16, 2026",
    "title": "the inbox, one tab per vessel; Under way",
