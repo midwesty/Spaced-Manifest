@@ -902,3 +902,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.161 — colony People list
 - [ ] A colony's People card: portraits, job, best skill, health and mood in columns; change someone's job from the row.
 - [ ] Sort by name, job, mood; filter by a job; search; page through a big colony.
+
+## v0.162 — seed ship fixes, cards on top, leases
+- [ ] Load your game: the Seed Daddy should have no sleepers aboard (the 300 copies are gone). Send a few over and check they arrive.
+- [ ] Ship → Exterior: the seed ship alongside is its real model, off to one side, not under the Hollow Harvest. Tap it for its card.
+- [ ] Take the seed ship's helm → Space → Comms: the Gale shows under Our ship. Launch it somewhere close; once it arrives in the Gale's system, 🔗 Come alongside brings it back.
+- [ ] In any picker, ⓘ → Open their full card: the card is on top; closing it goes back to the picker.
+- [ ] Crew → Economy → lease board: Where says who's in each storefront and greys out taken ones.

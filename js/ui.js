@@ -741,7 +741,7 @@ function viewExterior(m, rail, st) {
     if (UI.hull && UI.hull.lost) { UI.hull.dispose(); UI.hull = null; }
     if (!UI.hull) UI.hull = V3D.hullView(host, SIM, { onTap: hullTap }); else UI.hull.attach(host);
     if (!UI.hull) return;
-    host.insertBefore(UI.hull.canvas, host.firstChild); UI.hull.update(S, D, xGhost()); dockGuest(); UI.helmG = null; helmGuests();
+    host.insertBefore(UI.hull.canvas, host.firstChild); UI.hull.update(S, D, xGhost()); dockGuest(); seedAlongView(); UI.helmG = null; helmGuests();
     if (!UI.hull.canvas.dataset.gtap) { UI.hull.canvas.dataset.gtap = '1'; let dn = null; UI.hull.canvas.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY]; }); UI.hull.canvas.addEventListener('pointerup', e => { if (!dn || Math.abs(e.clientX - dn[0]) + Math.abs(e.clientY - dn[1]) > 8 || !UI.hull || !UI.hull.guestAt) return; const nid = UI.hull.npcAt ? UI.hull.npcAt(e.clientX, e.clientY) : null; if (nid) return openShipCard('N:' + nid); const id = UI.hull.guestAt(e.clientX, e.clientY); if (id && id !== 'home') openShipCard(id); else if (id === 'home') toast('That’s your own ship, docked here.'); }); }
     $('#rotL').onclick = () => UI.hull.turn(-1); $('#rotR').onclick = () => UI.hull.turn(1);
     $('#zin').onclick = () => UI.hull.zoom(0.8); $('#zout').onclick = () => UI.hull.zoom(1.25); $('#dhome').onclick = () => UI.hull.home();
@@ -1357,7 +1357,8 @@ function leasesHTML() {
     return `<li style="display:block;margin:8px 0;padding-top:6px;border-top:1px solid rgba(241,230,208,.08)">${leaseGlyph(c)} <strong>${esc(c.name)}</strong> <span class="muted" style="font-size:.84rem">${K.icon} ${esc(K.label)} · ${stars(c.tier)} · ${esc(leaseWho(c))} · ${esc(L.styles[c.style])}</span> ${relHTML(id)}
       <div style="font-size:.86rem;font-style:italic">“${esc(c.blurb)}”</div>${leaseFacts(c)}
       ${deals.length > 1 ? `<fieldset style="border:0;padding:0;margin:4px 0"><legend class="sr-only">Deal for ${esc(c.name)}</legend>${deals.map(d => `<label class="row" style="min-height:36px;gap:6px"><input type="radio" name="ld_${id}" data-ldeal="${id}" value="${d}"${d === dl ? ' checked' : ''} style="width:20px;height:20px"> <strong>${esc(L.deals[d].label)}</strong> <span class="muted" style="font-size:.82rem">${esc(L.deals[d].about)}</span></label>`).join('')}</fieldset>` : `<div class="muted" style="font-size:.82rem">${esc(L.deals[dl].label)}: ${esc(L.deals[dl].about)}</div>`}
-      ${spots.length > 1 ? `<label style="font-size:.86rem">Where: <select data-lspot="${id}">${spots.map(x => `<option value="${esc(x.id)}"${x.id === sp ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>` : ''}
+      ${(() => { const all = SIM.leaseSpotsAll ? SIM.leaseSpotsAll(id) : spots.map(x => Object.assign({ free: true, who: '' }, x)), cur = all.find(x => x.id === sp) || all.find(x => x.free); if (!all.length) return '';
+        return `<label style="font-size:.86rem">Where: <select data-lspot="${id}">${all.map(x => `<option value="${esc(x.id)}"${x.id === sp ? ' selected' : ''}${x.free ? '' : ' disabled'}>${esc(x.label)}: ${esc(x.who)}${x.free ? '' : ' (taken)'}</option>`).join('')}</select></label>${cur ? `<span class="muted" style="font-size:.84rem;display:block">${esc(cur.label)}: ${esc(cur.who)}.${all.filter(x => x.free).length < all.length ? ' Rooms already leased can’t be picked.' : ''}</span>` : ''}`; })()}
       <div style="font-size:.86rem">${terms}</div>
       <button class="btn small${why ? '' : ' primary'}" data-lsign="${id}"${why ? ' aria-disabled="true"' : ''}>Sign</button>${why ? ` <span class="muted" style="font-size:.84rem">${whyH(why)}</span>` : ''}</li>`; };
   return `<section class="card" id="leases"><h3 style="margin:0 0 4px">Tenants and charters</h3>
@@ -3119,19 +3120,20 @@ function newGameConfirm() {
 
 /* ---------- sheets (room, build, person) ---------- */
 function openSheet(html, wire) {
+  if (UI.overNext) { UI.overNext = false; UI.personNext = null; return openOver(html, wire); }
   const side = UI.sideWant && isWide() && (UI.tab === 'crew' || UI.tab === 'manifest'); UI.sideWant = false;
   if (side) {   // v0.94.1: on wide screens a person's file and the duty picker open in the right column, not over the page
     const pf = document.activeElement; closeSheet(true); const wr = $('#wr'); if (!wr) return;
     const back = document.createElement('div'); back.id = 'sheetback'; back.className = 'sideback';
     back.innerHTML = `<div class="sheet sidesheet" role="region" aria-labelledby="sheettitle"><button class="btn small close" id="sheetclose" aria-label="Close">✕</button><div id="sheetbody">${html}</div></div>`;
-    wr.innerHTML = ''; wr.appendChild(back); UI.sheet = { prevFocus: pf, side: true, tab: UI.tab, el: back };
+    wr.innerHTML = ''; wr.appendChild(back); UI.sheet = { prevFocus: pf, side: true, tab: UI.tab, el: back, person: UI.personNext || null }; UI.personNext = null;
     const h = back.querySelector('h2'); if (h) h.id = 'sheettitle';
     back.querySelector('#sheetclose').onclick = () => closeSheet();
     back.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
     if (wire) wire(back); (back.querySelector('#sheetbody button:not([disabled]), #sheetbody select:not([disabled])') || back.querySelector('#sheetclose')).focus(); return;
   }
   closeSheet(true);
-  UI.sheet = { prevFocus: document.activeElement };
+  UI.sheet = { prevFocus: document.activeElement, person: UI.personNext || null }; UI.personNext = null;
   const back = document.createElement('div'); back.className = 'sheet-back'; back.id = 'sheetback';
   back.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheettitle"><button class="btn small close" id="sheetclose" aria-label="Close">✕</button><div id="sheetbody">${html}</div></div>`;
   document.body.appendChild(back);
@@ -3146,7 +3148,24 @@ function openSheet(html, wire) {
   if (wire) wire(back);
   (back.querySelector('#sheetbody button:not([disabled]), #sheetbody select:not([disabled])') || back.querySelector('#sheetclose')).focus();
 }
+/* v0.162: a person's card opened from inside another window opens on top of it; closing it goes back to that window */
+function openOver(html, wire) {
+  const pf = UI.over ? UI.over.prevFocus : document.activeElement; const old = $('#sheetover'); if (old) old.remove();
+  const back = document.createElement('div'); back.className = 'sheet-back sheetover'; back.id = 'sheetover';
+  back.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="overtitle"><button class="btn small close" data-overclose aria-label="Close">✕</button><div class="overbody">${html}</div></div>`;
+  document.body.appendChild(back); UI.over = { prevFocus: pf, el: back };
+  const h = back.querySelector('h2'); if (h) h.id = 'overtitle';
+  back.onclick = e => { if (e.target === back) closeSheet(); };
+  back.querySelector('[data-overclose]').onclick = () => closeSheet();
+  back.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeSheet(); }
+    if (e.key === 'Tab') { const f = [...back.querySelectorAll('button, select, input, [tabindex="0"]')].filter(x => !x.disabled); if (!f.length) return; const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } } });
+  if (wire) wire(back);
+  (back.querySelector('.overbody button:not([disabled]), .overbody select:not([disabled])') || back.querySelector('[data-overclose]')).focus();
+}
+function wantOver() { if (UI.over) return true; if (document.querySelector('.pkdlg')) return true; const b = $('#sheetback'); return !!(b && !b.classList.contains('sideback') && UI.sheet && !UI.sheet.person); }
 function closeSheet(silent) {
+  if (UI.over) { const o = UI.over; UI.over = null; if (o.el) o.el.remove(); if (UI.vp) { UI.vp.dispose(); UI.vp = null; } if (silent === true) { /* a new window replaces everything */ } else { if (o.prevFocus && document.contains(o.prevFocus)) o.prevFocus.focus(); return; } }
   if (UI.vp) { UI.vp.dispose(); UI.vp = null; }
   const b = $('#sheetback'); if (b) b.remove();
   const pf = UI.sheet && UI.sheet.prevFocus; UI.sheet = null;
@@ -3432,7 +3451,7 @@ function openPickOne(key) {
   const back = document.activeElement, dl = document.createElement('div'); dl.className = 'pkdlg'; dl.setAttribute('role', 'dialog'); dl.setAttribute('aria-modal', 'true'); dl.setAttribute('aria-label', R.label);
   dl.innerHTML = `<div class="pkdlgin"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(R.label)}</h2><button class="btn small" id="pkonex" aria-label="Close">✕</button></div><div id="pkonebody"></div><div class="row"><button class="btn primary" id="pkonego" disabled>Choose</button>${R.extra.none ? `<button class="btn" id="pkonenone">${esc(R.extra.none)}</button>` : ''}<button class="btn" id="pkonecan">Cancel</button></div></div>`;
   document.body.appendChild(dl); const close = () => { dl.remove(); document.removeEventListener('keydown', esc1, true); if (back && back.focus) back.focus(); };
-  const esc1 = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } }; document.addEventListener('keydown', esc1, true);
+  const esc1 = e => { if (e.key === 'Escape' && !UI.over) { e.stopPropagation(); e.preventDefault(); close(); } }; document.addEventListener('keydown', esc1, true);
   const draw = () => { o.picked = chosen != null ? [chosen] : []; dl.querySelector('#pkonebody').innerHTML = pkReg(o); dl.querySelector('#pkonego').disabled = chosen == null; };
   o.onPick = ids => { chosen = ids[0]; draw(); const n = dl.querySelector(`[data-pk="${o.key}:${chosen}"]`); if (n) n.focus(); }; o.redraw = () => draw(); draw(); tip('panel:picker');
   dl.querySelector('#pkonex').onclick = close; dl.querySelector('#pkonecan').onclick = close; dl.querySelector('#pkonego').onclick = () => { if (chosen == null) return; close(); R.onPick(chosen); }; { const nb = dl.querySelector('#pkonenone'); if (nb) nb.onclick = () => { close(); R.onPick(null); }; }
@@ -3597,7 +3616,7 @@ function pressHTML(p) {
   return `<details style="margin-top:8px"><summary>📰 In ${esc(D.paper.name)} (${pr.length})</summary><ul class="plain">${pr.map(x => `<li style="display:block;font-size:.88rem"><button class="linkish" data-pissue="${x.issue}">Day ${x.day}, issue ${x.issue}${x.front ? ' · front page' : ''}</button><br>${linkNames(esc(x.text))}</li>`).join('')}</ul></details>`;
 }
 function openPerson(id) {
-  const p = S.people[id]; if (!p) return; UI.sideWant = true; if (p.guest || (p.state === 'colony' && p.visitDay != null && S.people[id].visitDay === Math.floor(S.t / SIM.DAY))) return openVisitor(p); setTimeout(() => tip('panel:person'), 0);
+  const p = S.people[id]; if (!p) return; UI.overNext = wantOver(); UI.sideWant = !UI.overNext; UI.personNext = id; if (p.guest || (p.state === 'colony' && p.visitDay != null && S.people[id].visitDay === Math.floor(S.t / SIM.DAY))) return openVisitor(p); setTimeout(() => tip('panel:person'), 0);
   const v = vis(p), asleep = p.state === 'asleep';
   const skills = Object.entries(p.skills).filter(([, l]) => l > 0);
   const zones = Object.entries((p.exposure && p.exposure.hollow) || {});
@@ -3982,6 +4001,11 @@ async function loadDockSnaps() { if (!atHelm()) return; let got = 0;
     try { const r = await FLEET.call(fleetCfg(), { act: 'ship', ship: shipCard(), id: x.id }); if (r.ok) { DOCKSNAP[x.id] = { S: JSON.parse(r.snap), at: Date.now() }; got++; } } catch (e) {} }
   if (got && atHelm() && UI.deck) renderMain(); }
 function guestTap(pid) { const L = homeGuests().concat(visitGuests(), helmGuestsOnDeck()); const g = L.find(x => 'g:' + x.id === pid); if (g) { const t = g.name + (g.leave ? ', on shore leave from the ' : ', visiting from the ') + g.ship + '.'; toast(t); announce(t); return true; } return false; }
+function seedAlongView() {   // v0.162: the seed ship riding alongside, drawn as it's really built, off our side
+  const h = UI.hull; if (!h || !h.setAlong) return; const id = window.SIM === HOME && HOME.S.seedYard && HOME.S.seedYard.alongside, X = id && stationEngine(id);
+  if (!X) { if (h.hasAlong()) { h.setAlong(null); UI.alongK = null; } return; }
+  const k = id + '|' + JSON.stringify([X.S.decks.map(d => d.hull.join('')), (X.S.parts || []).map(p => [p.part, p.deck, p.x, p.y, p.face]), (X.S.rooms || []).map(r => [r.type, r.built]), X.S.paint]);
+  if (UI.alongK === k && UI.alongH === h && h.hasAlong()) return; UI.alongK = k; UI.alongH = h; h.setAlong(X.S, D, HOME.S); }
 async function dockGuest() {   // the docked friend's real ship alongside ours in the exterior view
   if (window.SIM !== HOME) return;
   const d = HOME.S.fh && HOME.S.fh.dock, h = UI.hull; if (!h || !h.setGuest) return;
@@ -4234,6 +4258,10 @@ const SWITCH_LABELS = { interdiction: 'Interdiction: being pulled out of transit
 /* v0.104: Nearby ships — everyone you could hail in this system: your own craft, fleet ships, stations, civilians and traders, raiders */
 const trafficOn = () => !!(D.traffic && S.cfg.switches.traffic !== false && SIM.trafficNow);   // v0.112: at a station's helm too
 function trafficIcon(f) { const K = D.traffic.kinds[f.kind] || {}; return `<span class="lglyph" role="img" aria-label="${esc(K.label || f.kind)}" style="background:#14181c;color:${esc(K.color || '#ccc')};border-color:${esc(K.color || '#ccc')}">${K.icon || '●'}</span>`; }
+function galeNearRow() {   // v0.162: our own ship, seen from a seed ship's or station's helm
+  const nm = HOME.bareShip(HOME.S.shipName), ss = S.seedShip, me = atHelm() ? STA.id : null;
+  const st = ss ? (ss.alongside ? '<span class="ok" style="font-size:.84rem">● we’re riding alongside</span>' : ss.founded ? '' : `<button class="btn small primary" data-seedrejoin="${esc(me || '')}">🔗 Come alongside</button>`) : '<span class="muted" style="font-size:.84rem">in the system</span>';
+  return `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:5px 0"><span>🏠 <strong>The ${esc(nm)}</strong> <span class="muted" style="font-size:.84rem">our ship</span></span>${st}</li>`; }
 function nearbyHTML() {
   if (!trafficOn() || !(SIM.locSys ? SIM.locSys() : !S.map.trip)) return trafficOn() ? `<section class="card" id="nearby"><h3 style="margin:0 0 4px">📻 Nearby ships</h3><p class="muted">Between the stars, nobody’s close enough to hail.</p></section>` : '';
   const here = SIM.locSys ? SIM.locSys() : S.map.here, T = SIM.trafficHere(), F = HOME.fleetState ? HOME.fleetState() : {}, myG = HOME.gidOf ? HOME.gidOf(here) : here;
@@ -4244,6 +4272,7 @@ function nearbyHTML() {
     return `<li style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:5px 0"><span>${trafficIcon(f)} <strong>${esc(f.name)}</strong>${kn.length ? ` <span class="ok" style="font-size:.84rem">★ ${esc(kn.slice(0, 2).map(x => x.npc.name.first + ' (' + x.crew.name.first + '’s ' + x.word + ')').join(', '))}${kn.length > 2 ? ' and more' : ''}</span>` : ''} <span class="muted" style="font-size:.84rem">${esc(D.traffic.kinds[f.kind].label)} · ${esc(f.kind === 'tenant' ? f.company : SIM.peopleName(f.pid))} · ${esc(where)}</span></span><button class="btn small" data-hail="${esc(f.id)}" aria-keyshortcuts="${n <= 9 ? n : ''}">📡 Hail${n <= 9 ? ' <span class="muted">(' + n + ')</span>' : ''}</button></li>`; };
   const group = (title, inner) => inner ? `<h4 style="margin:8px 0 2px;font-size:.92rem">${title}</h4><ul class="plain">${inner}</ul>` : '';
   return `<section class="card" id="nearby"><h3 style="margin:0 0 4px">📻 Nearby ships in ${esc((SIM_sys(here) || {}).name || 'this system')}</h3>
+    ${window.SIM !== HOME && HOME.S && !HOME.S.map.trip && (HOME.S.map.here === here || HOME.S.map.here === myG) ? group('Our ship', galeNearRow()) : ''}
     ${group('Your craft', craft.map(c => `<li>${esc(c.name)} <span class="muted" style="font-size:.84rem">${esc(c.status || 'docked')}</span></li>`).join(''))}
     ${group('Fleet ships', fleetShips.map(m => `<li>🚀 ${esc(HOME.bareShip(m.ship))} <span class="muted" style="font-size:.84rem">${m.info.loc.p ? 'in orbit' : 'in the system'}</span></li>`).join(''))}
     ${group('Stations', stations.map(x => `<li>🛰 ${esc(x.name)}</li>`).join(''))}
@@ -4735,11 +4764,14 @@ function openHail(fid) {
     }); };
   draw();
 }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-seedrejoin]'); if (!b || !atHelm()) return; e.preventDefault(); const id = STA.id, here = S.map.here;
+  const w1 = HOME.seedRejoinWhy(id, here); if (w1) return toast(w1); const w2 = SIM.seedComeAlong(HOME.bareShip(HOME.S.shipName), HOME.S.map.here); if (w2) return toast(w2);
+  HOME.seedRejoin(id, here); seedSave(id); AUDIO.play('confirm'); toast('🔗 Riding alongside the ' + HOME.bareShip(HOME.S.shipName) + ' again. People and supplies cross over at once.'); renderAll(); });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hail]'); if (!b) return; e.preventDefault(); openHail(b.dataset.hail); });
 document.addEventListener('keydown', e => { if (UI.sheet || UI.tab !== 'missions' || UI.spaceSeg !== 'comms' || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '') || e.ctrlKey || e.metaKey || e.altKey) return; const n = +e.key; if (n >= 1 && n <= 9) { const b = document.querySelectorAll('#nearby [data-hail]')[n - 1]; if (b) { e.preventDefault(); openHail(b.dataset.hail); } } });
 function viewComms(m) {
   if (!FLON()) { m.innerHTML = '<h2 class="sr-only">Comms</h2>' + distressHTML() + nearbyHTML(); if (m.querySelector('#nearby')) tip('panel:nearby'); if (m.querySelector('#nearby .ok')) tip('panel:regulars'); if (m.querySelector('#distress')) tip('panel:distress'); return; }
-  viewFleetComms(m); m.insertAdjacentHTML('afterbegin', distressHTML() + nearbyHTML()); if (m.querySelector('#nearby [data-hail]')) tip('panel:nearby'); if (m.querySelector('#nearby .ok')) tip('panel:regulars'); if (m.querySelector('#distress')) tip('panel:distress');
+  viewFleetComms(m); m.insertAdjacentHTML('afterbegin', distressHTML() + nearbyHTML()); if (m.querySelector('#nearby [data-hail]')) tip('panel:nearby'); if (m.querySelector('[data-seedrejoin]')) tip('panel:comealong'); if (m.querySelector('#nearby .ok')) tip('panel:regulars'); if (m.querySelector('#distress')) tip('panel:distress');
 }
 function viewFleetComms(m) {
   const F = HOME.fleetState(), G = D.fleet;
@@ -4764,7 +4796,7 @@ function viewFleetComms(m) {
   const ships = otherShips(), outs = Object.entries(F.out), feed = F.feed.slice().reverse().slice(0, 60), poll = F.poll || G.poll.default;
   const online = s => Date.now() - (s.seen || 0) < (poll * 2 + 30) * 1000;
   const shipRow = s => { const i = s.info || {}; return `<li style="display:block;padding:6px 0;border-bottom:1px solid #ffffff14"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><span><strong>⛵ The ${esc(s.ship)}</strong> <span class="${online(s) ? 'ok' : 'muted'}" style="font-size:.82rem">${online(s) ? '● online now' : '○ last seen ' + agoText(s.seen)}</span><br><span class="muted" style="font-size:.85rem">${esc(s.captain || '')}${i.day ? ' · Day ' + esc(i.day) : ''}${i.awake != null ? ' · ' + esc(i.awake) + ' awake, ' + esc(i.asleep) + ' asleep' : ''}${i.here ? ' · ' + esc(i.here) : ''}${i.morale != null ? ' · morale ' + esc(i.morale) + '%' : ''}${i.colonies ? ' · ' + esc(i.colonies) + ' colon' + (i.colonies > 1 ? 'ies' : 'y') : ''}</span>${i.headline ? `<br><span style="font-size:.85rem">📰 “${esc(i.headline)}”</span>` : ''}</span>
-     <span class="row" style="gap:4px"><button class="btn small" data-flsend="${esc(s.id)}">🎁 Send…</button><button class="btn small" data-fltrade="${esc(s.id)}">⚖ Trade…</button>${F.gales[s.id] ? `<button class="btn small" data-flgale="${esc(s.id)}">📰 Their Gale</button>` : ''}${(F.shipsAt || {})[s.id] ? `<button class="btn small" data-flvisit="${esc(s.id)}">👁 View their ship</button>` : ''}${!F.dock && HOME.fleetCanDock(s) === '' ? `<button class="btn small primary" data-fldock="${esc(s.id)}">🔗 Dock</button>` : ''}${!F.dock && HOME.fleetCanDock(s) !== '' && FDKON() ? `<span class="muted" style="font-size:.82rem" data-fldockwhy="${esc(s.id)}">🔗 Can’t dock: ${esc(HOME.fleetCanDock(s))}</span>` : ''}${F.dock && F.dock.fid === s.id ? '<span class="ok" style="font-size:.85rem">🔗 docked</span>' : ''}</span></div>${(F.shipsAt || {})[s.id] ? '' : `<p class="muted" style="font-size:.8rem;margin:2px 0 0">Their ship plans arrive the next time they open the game.</p>`}</li>`; };
+     <span class="row" style="gap:4px"><button class="btn small" data-flsend="${esc(s.id)}">🎁 Send…</button><button class="btn small" data-fltrade="${esc(s.id)}">⚖ Trade…</button>${F.gales[s.id] ? `<button class="btn small" data-flgale="${esc(s.id)}">📰 Their Gale</button>` : ''}${(F.shipsAt || {})[s.id] ? `<button class="btn small" data-flvisit="${esc(s.id)}">👁 View their ship</button>` : ''}${window.SIM !== HOME ? '<span class="muted" style="font-size:.82rem">🔗 Docking with fleet ships is done from our own ship’s helm</span>' : ''}${window.SIM === HOME && !F.dock && HOME.fleetCanDock(s) === '' ? `<button class="btn small primary" data-fldock="${esc(s.id)}">🔗 Dock</button>` : ''}${!F.dock && HOME.fleetCanDock(s) !== '' && FDKON() ? `<span class="muted" style="font-size:.82rem" data-fldockwhy="${esc(s.id)}">🔗 Can’t dock: ${esc(HOME.fleetCanDock(s))}</span>` : ''}${F.dock && F.dock.fid === s.id ? '<span class="ok" style="font-size:.85rem">🔗 docked</span>' : ''}</span></div>${(F.shipsAt || {})[s.id] ? '' : `<p class="muted" style="font-size:.8rem;margin:2px 0 0">Their ship plans arrive the next time they open the game.</p>`}</li>`; };
   const mailRow = x => { const pl = HOME.fleetParse(x); if (pl && pl.trade) { const bad = HOME.fleetCheckIn(x) || HOME.fleetTradeCheck(x);
       return `<li style="display:block;padding:6px 0"><span>⚖ The ${esc(x.fromName)} offers <strong>${esc(HOME.giftText(pl.gift))}</strong> for <strong>${esc(HOME.giftText(pl.trade.want))}</strong>${pl.trade.route ? ' <span class="muted" style="font-size:.82rem">· a repeating route</span>' : ''}</span>${bad ? `<br><span class="bad" style="font-size:.85rem">▲ ${esc(bad)}</span>` : ''}
       ${pl.trade.route ? `<label class="row" style="gap:6px;font-size:.85rem;min-height:36px"><input type="checkbox" data-flalways="${esc(x.id)}" style="width:20px;height:20px"> Always accept this route</label>` : ''}

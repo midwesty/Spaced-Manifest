@@ -1,5 +1,13 @@
 # Build log
 
+## v0.162.0 — seed ship fixes; cards on top; clearer leases (Dec 16, 2026)
+- Fixed: a seed ship brought alongside picked up copies of the Gale's 300 original sleepers when it loaded (an old repair step meant for very old saves). Seed ships skip that step now, and on load a seed ship drops those copies and keeps only the people who really came aboard. Mat's Seed Daddy is cleaned up the next time it loads.
+- The seed ship riding alongside is drawn outside as it's really built, holding a set distance off our side, clear of the docking bay and anything docked there. The old "being built" box is only shown while it's still in the docking bay. Tap it for its card.
+- At a seed ship's (or station's) helm, our own ship shows in 📻 Nearby ships under Our ship when it's in the same system. A seed ship that has launched gets 🔗 Come alongside: it falls back in with us, follows us again, and people and supplies cross over at once. Cast off from its card to go again.
+- At any helm other than our own ship's, fleet ships show "Docking with fleet ships is done from our own ship's helm" instead of a Dock button (that button docked the Gale, not the ship you were flying).
+- A person's full card opened from inside another window (a picker, a send or booking window, a team list) opens on top of it now; closing it goes back to the window you were in.
+- Leasing a room: the Where list shows every room of that kind, numbered the same way every time, with its deck and who's in it (empty, our business trading there, or leased to a company). Rooms already leased are greyed out. Storefronts, the visitor terminal, contractor quarters and colony claims all work the same way.
+- People tables no longer push a phone screen wider than it is.
 ## v0.161.0 — a colony's People list as a table (Dec 16, 2026)
 - A colony's People card works like the people picker now, as a list to look through rather than to pick from: small portraits, names (tap for their full card), job, best skill, health and mood in lined-up columns, with each person's job dropdown (and Up to the Gale, when we're overhead) on the same row.
 - Sort by any column (it opens grouped by job), search by name or job, and filter by each job in use, Hurt or ill, or Low mood. Big colonies come in pages of 25.

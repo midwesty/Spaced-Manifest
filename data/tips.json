@@ -1206,6 +1206,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:comealong",
+   "cat": "colonies",
+   "title": "Coming back alongside",
+   "text": "From a launched seed ship's helm, our own ship shows in Nearby ships when it's in the same system. Come alongside puts the seed ship back in formation: it follows us again, and people and supplies cross over at once. Cast off from its card when you're ready to go again.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:seedalong",
    "cat": "colonies",
    "title": "A seed ship alongside",

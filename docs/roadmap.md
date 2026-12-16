@@ -6,7 +6,9 @@ Updated: Dec 12, 2026 (after v0.103.0).
 ## Ready to build (scoped or greenlit)
 
 ### Up next
-- [ ] **v0.162 (agreed Dec 16, waiting on Mat's go):** person cards always open on top of whatever window opened them (pickers, sheets, colony table, missions; checked game-wide). The seed ship alongside is drawn as its real model, holding a set distance off the Gale's side, clear of the docking bay and anything docked there (today the old build box sits at the bay, under docked ships like the Hollow Harvest). The Gale shows in the seed ship's Nearby ships list. Once launched, the seed ship gets the same dock / come alongside options as any other helm we can man, and the ride-alongside options go away.
+- [x] **v0.162 (built):** person cards always open on top of whatever window opened them (pickers, sheets, colony table, missions; checked game-wide). The seed ship alongside is drawn as its real model, holding a set distance off the Gale's side, clear of the docking bay and anything docked there (today the old build box sits at the bay, under docked ships like the Hollow Harvest). The Gale shows in the seed ship's Nearby ships list. Once launched, the seed ship gets the same dock / come alongside options as any other helm we can man, and the ride-alongside options go away.
+- [ ] **v0.163:** an Attack button when you hail a raider: a real battle with that ship and crew; a disabled prize to salvage or board and any bounty if we win. Attacking anyone else would be a crime (ties into interdicting ships ourselves, later).
+- [ ] Later: a seed ship docking with friends' ships from its own helm (needs a hub change; tell Mat first).
 - [ ] **Then, together:** rescue missions for people held (break them out of a prison or camp), and F1 second half (fronts).
 - [ ] Mat to tune opening hours and which places are open all hours (data/hours.json).
 - [ ] Later: days off that really reduce the ship's output (with cover planning), once the resource balance is settled.

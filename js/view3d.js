@@ -355,7 +355,7 @@ function hullView(container, SIM, opts) {
   const scene = new T.Scene(); scene.background = new T.Color(0x0b1120); if (!opts.modelOnly) { lights(scene); scene.add(stars(1200, 700)); }
   const cam = new T.PerspectiveCamera(40, 1.6, 0.1, 2000); scene.add(cam);
   const FXL = root.FX && !opts.modelOnly ? root.FX.layer(scene, { scale: 1 }) : null, BG = new T.Color(0x0b1120);   // v0.51: events play around the ship
-  let guest = null, link = null, guests = [], ship = null, key = '', engines = [], blinkers = [], anims = [], hullMesh = null, ghostObj = null, levels = {}, PD = null, yaw = 0.7, pitch = 0.45, dist = 1, base = 40, drag = null, touched = 0, alive = true, raf = 0, lastW = 0;
+  let along = null, guest = null, link = null, guests = [], ship = null, key = '', engines = [], blinkers = [], anims = [], hullMesh = null, ghostObj = null, levels = {}, PD = null, yaw = 0.7, pitch = 0.45, dist = 1, base = 40, drag = null, touched = 0, alive = true, raf = 0, lastW = 0;
   const C = 1, DH = 1.4, SIDES = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
   function build(S, D) {
     PD = D;
@@ -444,7 +444,7 @@ function hullView(container, SIM, opts) {
       ship.add(g3); anims.push({ kind: 'bob', obj: g3, base: g3.position.y, phase: c.id });
     }
     // v0.152: a seed ship being built takes shape off the docking bay: a frame first, then plates, decks and lights as the work goes on
-    if (S.seedYard) { const Y = S.seedYard, f = Y.ready ? 1 : Math.max(0, Math.min(1, (S.t - Y.start) / Math.max(1, Y.until - Y.start))), st = Y.ready ? 4 : Math.min(3, Math.floor(f * 4));
+    if (S.seedYard && !S.seedYard.alongside) { const Y = S.seedYard, f = Y.ready ? 1 : Math.max(0, Math.min(1, (S.t - Y.start) / Math.max(1, Y.until - Y.start))), st = Y.ready ? 4 : Math.min(3, Math.floor(f * 4));
       const db = (S.rooms || []).find(r => r.type === 'docking_bay'), bp = db && (S.parts || []).find(p => p.room === db.uid);
       if (bp) { const n = new T.Vector3(...NRM[bp.face]), g4 = new T.Group(), L = 2.6, H = 0.7, W = 1.0, k = (perBerth[db.uid] || 0) + 1;
         g4.add(new T.LineSegments(new T.EdgesGeometry(box(L, H, W)), new T.LineBasicMaterial({ color: 0x8fdc7a })));
@@ -565,7 +565,7 @@ function hullView(container, SIM, opts) {
     if (!ship || !opts.onTap) return;
     const rc = cv.getBoundingClientRect(); ndc.set((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
     ray.setFromCamera(ndc, cam);
-    const hits = ray.intersectObjects(ship.children, true).filter(h => h.object === hullMesh || h.object.userData.partId || h.object.userData.vessel);
+    const hits = ray.intersectObjects(along ? ship.children.concat([along]) : ship.children, true).filter(h => h.object === hullMesh || h.object.userData.partId || h.object.userData.vessel);
     if (!hits.length) return;
     const h = hits[0]; if (h.object.userData.vessel) return opts.onTap({ vessel: h.object.userData.vessel }); if (h.object.userData.partId) return opts.onTap({ part: h.object.userData.partId });
     const n = h.face.normal, p = h.point.clone().sub(ship.position);
@@ -617,7 +617,7 @@ function hullView(container, SIM, opts) {
   return {
     canvas: cv,
     attach(host) { host.insertBefore(cv, host.firstChild); },
-    update(S, D, ghost) { const k = JSON.stringify([(S.npcDock || []).map(n => n.id + n.at), S.decks.map(d => [d.level, d.hull.join('')]), (S.windows || []).map(w => [w.x, w.y, w.side, w.deck]), (S.parts || []).map(p => [p.id, p.part, p.deck, p.x, p.y, p.face]), S.paint, S.shipName, (S.fleet || []).map(c => [c.id, c.built, c.status, c.berth]), S.seedYard ? [S.seedYard.name, S.seedYard.ready ? 4 : Math.min(3, Math.floor(Math.max(0, (S.t - S.seedYard.start) / Math.max(1, S.seedYard.until - S.seedYard.start)) * 4))] : 0, leaseShips(S).map(l => [l.id, l.at])]); if (k !== key) { key = k; build(S, D); } setGhost(S, ghost); },
+    update(S, D, ghost) { const k = JSON.stringify([(S.npcDock || []).map(n => n.id + n.at), S.decks.map(d => [d.level, d.hull.join('')]), (S.windows || []).map(w => [w.x, w.y, w.side, w.deck]), (S.parts || []).map(p => [p.id, p.part, p.deck, p.x, p.y, p.face]), S.paint, S.shipName, (S.fleet || []).map(c => [c.id, c.built, c.status, c.berth]), S.seedYard ? [S.seedYard.name, S.seedYard.alongside || '', S.seedYard.ready ? 4 : Math.min(3, Math.floor(Math.max(0, (S.t - S.seedYard.start) / Math.max(1, S.seedYard.until - S.seedYard.start)) * 4))] : 0, leaseShips(S).map(l => [l.id, l.at])]); if (k !== key) { key = k; build(S, D); } setGhost(S, ghost); },
     setGuest(GS, D, MS, o) {   // v0.70: a docked friend's ship alongside ours, joined by a tube (airlocks) or a collar (docking bays)
       if (guest) { scene.remove(guest); guest.traverse(q => { if (q.geometry) q.geometry.dispose(); }); guest = null; }
       if (link) { scene.remove(link); link.traverse(q => { if (q.geometry) q.geometry.dispose(); }); link = null; }
@@ -644,6 +644,17 @@ function hullView(container, SIM, opts) {
         }
       } catch (e) { console.warn('docked ship:', e); guest = null; }
     },
+    setAlong(XS, D, MS) {   // v0.162: our seed ship riding alongside, as it's really built, holding off our side (no tube: it isn't docked)
+      if (along) { scene.remove(along); along.traverse(q => { if (q.geometry) q.geometry.dispose(); }); along = null; }
+      if (!XS) return;
+      try { const own = ship; ship = null; key = ''; build(XS, D); along = ship; ship = own; key = ''; build(MS, D);
+        const b1 = new T.Box3().setFromObject(ship), b2 = new T.Box3().setFromObject(along), gap = 5;
+        along.position.z += b1.min.z - b2.max.z - gap; along.position.x += ((b1.min.x + b1.max.x) - (b2.min.x + b2.max.x)) / 2; along.position.y += ((b1.min.y + b1.max.y) - (b2.min.y + b2.max.y)) / 2;
+        along.traverse(o => { o.userData.vessel = { kind: 'seed' }; delete o.userData.partId; delete o.userData.craftId; delete o.userData.npcDock; });
+        base = Math.max(base, (b1.max.z - b1.min.z + b2.max.z - b2.min.z + gap) * 1.1);
+      } catch (e) { console.warn('seed ship alongside:', e); along = null; }
+    },
+    hasAlong() { return !!along; },
     setGuests(list, D, MS) {   // v0.83: ships docked around a station, one per port, as they're really built
       for (const g of guests) { scene.remove(g); g.traverse(q => { if (q.geometry) q.geometry.dispose(); }); } guests = [];
       if (!list || !list.length) { key = ''; build(MS, D); return; }

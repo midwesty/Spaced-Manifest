@@ -2355,7 +2355,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(/standing/.test(A.canLease('blarp_rashburn', 'landlord')), 'top companies want more standing first');
   const add = (type) => { const r = Object.assign(JSON.parse(JSON.stringify(A.S.rooms.find(q => q.type !== 'bridge'))), { uid: A.S.uid++, type, built: true }); A.S.rooms.push(r); return r; };
   const shop = add('lease_shop'), term = add('visitor_terminal'), qtr = add('contractor_quarters');
-  const t0 = A.econ().treasury; ok(A.signLease('slurry_cola', 'partner') === '', 'Slurry Cola signs as a partner');
+  const t0 = A.econ().treasury; ok(A.signLease('slurry_cola', 'partner') === '', 'Slurry Cola signs as a partner'); { const sa = A.leaseSpotsAll('slurry_cola'); ok(sa.length >= 1 && sa.some(x => !x.free && /leased to/.test(x.who)), 'v0.162: the Where list says who has each storefront: ' + JSON.stringify(sa)); }
   ok(A.econ().treasury > t0, 'they pay a signing fee'); ok(A.leaseActive()[0].room === shop.uid, 'into the storefront');
   ok(A.signLease('hopskip_shuttles', 'landlord') === '', 'a shuttle line leases the terminal');
   ok(A.leaseTraffic() > 0, 'the terminal brings public traffic (' + A.leaseTraffic() + ' a day)');
@@ -3754,9 +3754,16 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const back = X.seedGiveBack([aw[1]]); H.seedRecall(back); ok(H.S.people[aw[1]].state === 'active' && !X.S.people[aw[1]], 'brought one back');
   ok(/at least 12/.test(X.seedReadyWhy()), 'and now it’s one short: ' + X.seedReadyWhy());
   const more = H.seedSendPeople([aw[1]], X.S.order); X.seedTakePeople(more.people);
+  { const n0 = X.S.order.length, Y = freshSim(); Y.setData(fl); Y.load(JSON.stringify(X.S)); const sleepY = Y.S.order.filter(id => Y.S.people[id].state === 'asleep').length;
+    ok(Y.S.order.length === n0 && sleepY === 10, 'v0.162: loading a seed ship keeps only who came aboard (' + Y.S.order.length + ' vs ' + n0 + ', ' + sleepY + ' asleep)');
+    const G = JSON.parse(JSON.stringify(X.S)); G.people.S299 = Object.assign({}, G.people[sl[0]], { id: 'S299', plog: [] }); delete G.people.S299.seedCame; G.order.push('S299'); const Z = freshSim(); Z.setData(fl); Z.load(JSON.stringify(G)); ok(!Z.S.people.S299 && Z.S.order.length === n0, 'and drops copied template sleepers'); }
   X.seedFollow('elsewhere_sys'); ok(X.S.map.here === 'elsewhere_sys', 'it goes where we go'); X.S.map.here = H.S.map.here;
   const dest = H.S.map.systems.find(q => q.id !== H.S.map.here && X.tripFor(q.id)); ok(dest && X.seedDepart(dest.id) === '' && X.S.map.trip && X.S.seedShip.voyage && !X.S.seedShip.alongside, 'cast off');
   ok(H.seedLaunchAlong(dest.id) === '' && !H.S.seedYard && H.S.seedShips.find(x => x.id === r.id).dest === dest.id, 'the docking bay is free again');
+  ok(/trip/.test(X.seedComeAlong('Gale', H.S.map.here)), 'v0.162: can’t come alongside mid-trip'); X.S.map.trip = null; X.S.map.here = 'far_sys'; ok(/same system/.test(X.seedComeAlong('Gale', H.S.map.here)), 'nor from another system'); ok(/same system/.test(H.seedRejoinWhy(r.id, 'far_sys')), 'home agrees');
+  X.S.map.here = H.S.map.here; ok(H.seedRejoinWhy(r.id, X.S.map.here) === '' && X.seedComeAlong('Gale', H.S.map.here) === '' && H.seedRejoin(r.id, X.S.map.here) === '', 'comes back alongside');
+  ok(X.S.seedShip.alongside && !X.S.seedShip.voyage && H.S.seedYard && H.S.seedYard.alongside === r.id && /alongside/.test(H.seedRejoinWhy(r.id, X.S.map.here)), 'riding alongside again; only one at a time');
+  { const sp = H.leaseSpotsAll ? true : false; ok(sp, 'leaseSpotsAll exported'); }
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

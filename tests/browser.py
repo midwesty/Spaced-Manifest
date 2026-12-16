@@ -540,7 +540,16 @@ def steps(pg, name):
         pg.screenshot(path=f'{SHOTS}/{name}_5y2_colonybuild.png', full_page=False); no_overflow(pg, name, 'colony build')
         if not pg.evaluate("SIM.S.colonies[0].buildings.some(b => b.type === 'storehouse')"): errors.append(f'{name}: placing a colony building failed')
         gid = pg.evaluate("SIM.colonistsOf(SIM.S.colonies[0])[0].id"); pg.evaluate(f"SIM.colonistsOf(SIM.S.colonies[0]).forEach(p => {{ p.state = 'colony'; }})"); pg.click('[data-cbm="look"]')
-        pg.locator('[data-pkone^="cgov"]').first.click(); pg.wait_for_selector('.pkdlg'); pg.locator(f'.pkdlg [data-pk$=":{gid}"]').click(); pg.wait_for_timeout(300)
+        pg.locator('[data-pkone^="cgov"]').first.click(); pg.wait_for_selector('.pkdlg')
+        pg.locator(f'.pkdlg [data-pkinfo$=":{gid}"]').click(); pg.wait_for_timeout(200)   # v0.162: a full card opened from the picker shows on top of it
+        if pg.locator('.pkdlg [data-pkopen]').count():
+            pg.locator('.pkdlg [data-pkopen]').first.click(); pg.wait_for_timeout(400)
+            top = pg.evaluate("(() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !!(e && e.closest('#sheetover')); })()")
+            if not top: errors.append(f'{name}: a full card opened from a picker is not on top')
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+            if pg.locator('#sheetover').count() or pg.locator('.pkdlg').count() < 1: errors.append(f'{name}: closing the card on top did not go back to the picker')
+        else: errors.append(f'{name}: no Open their full card in the picker')
+        pg.locator(f'.pkdlg [data-pk$=":{gid}"]').click(); pg.wait_for_timeout(300)
         if pg.evaluate("!!(document.querySelector('#pkonego') && document.querySelector('#pkonego').disabled)"): pg.evaluate(f"document.querySelector('.pkdlg [data-pk$=\":{gid}\"]').click()"); pg.wait_for_timeout(300)
         pg.click('#pkonego', timeout=8000); pg.wait_for_timeout(200)   # v0.158: the picker
         if pg.evaluate("SIM.S.colonies[0].governor") != gid: errors.append(f'{name}: governor not set')
@@ -1131,6 +1140,10 @@ def steps(pg, name):
             pg.click('#seedalong'); pg.wait_for_timeout(2500)
             if pg.locator('[data-seedact="send"]').count() < 1: errors.append(f'{name}: the seed ship did not come alongside')
             else:
+                pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
+                if pg.locator('[data-ext]').count(): pg.click('[data-ext]'); pg.wait_for_timeout(1500)
+                if not pg.evaluate("!!(UI_DEBUG.hull && UI_DEBUG.hull.hasAlong && UI_DEBUG.hull.hasAlong())"): errors.append(f'{name}: the seed ship alongside is not drawn outside')
+                pg.click('[data-tab="missions"]'); pg.click('[data-msub="colonies"]'); pg.wait_for_timeout(500)
                 pg.click('[data-seedact="send"]'); pg.wait_for_selector('[data-pk^="seedsend:"]'); pg.locator('[data-pk^="seedsend:"]').first.click(); pg.wait_for_timeout(200); pg.click('#ssgo'); pg.wait_for_timeout(600)
                 if pg.evaluate("SIM.S.order.filter(id => (SIM.S.people[id].fleet || {}).to === 'Bramble').length") < 1: errors.append(f'{name}: nobody crossed to the seed ship alongside: ' + pg.inner_text('#seedcard')[:200])
                 pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
@@ -1298,6 +1311,7 @@ def steps(pg, name):
             pg.click('[data-tab="crew"]'); pg.wait_for_timeout(300); pg.click('[data-csub="economy"]'); pg.wait_for_timeout(400); pg.evaluate("document.getElementById('lboard').open = true")
             for co in ['slurry_cola', 'pebble_guard']:
                 if pg.locator(f'[data-lsign="{co}"]').count() < 1: errors.append(f'{name}: {co} not on the board'); continue
+                if co == 'pebble_guard' and pg.locator('[data-lspot]').count() and ': ' not in pg.inner_text('#lboard'): errors.append(f'{name}: the Where list does not say who is in each room')
                 pg.locator(f'[data-lsign="{co}"]').first.click(); pg.wait_for_timeout(400)
                 if pg.locator('#tipcard').count(): pg.click('#tipok'); pg.wait_for_timeout(200)
             n = pg.evaluate('SIM.leaseActive().length')

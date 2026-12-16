@@ -356,3 +356,7 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 - Rare (about 1 in 10 risky trips); pause and ask by default, with settings for CAM or always run; seed ships can be interdicted (CAM answers); stations can't.
 - Giving up is a menu: pay, hand over cargo, a scapegoat, sell someone out, or the captain. Handing over the captain is greyed out until an heir is named. A returned captain chooses: command again or crew. Executions are rare and only for the worst powers (cults, in the data).
 - Banned goods are lost whatever we choose.
+
+### Seed ship states (decided Dec 16, 2026, v0.162)
+- Riding alongside: follows the Gale everywhere, drawn at a set distance off our side (not in the docking bay), people and supplies cross at once. No separate "docked" state: alongside does that job without using a bay.
+- Launched: a vessel of its own, flown from its helm. In the Gale's system it can come back alongside (only one seed ship alongside or in the bay at a time). Docking with fleet ships happens from the Gale's helm only, for now.
