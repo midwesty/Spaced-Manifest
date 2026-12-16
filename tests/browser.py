@@ -661,9 +661,17 @@ def steps(pg, name):
             pg.evaluate('SIM.advance(SIM.S.map.hop.end - SIM.S.t + 5)'); pg.click('[data-msub="missions"]'); pg.click('[data-msub="map"]')
     # mission: orbital scan with the captain + someone else
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]')
-    ids = pg.eval_on_selector_all('[data-tm]', 'els => els.map(e => e.dataset.tm)')
+    ids = pg.eval_on_selector_all('[data-pk^="mission:"]', 'els => els.map(e => e.dataset.pk)')
+    if not ids: errors.append(f'{name}: the mission team picker shows nobody')
     for tid in ids[:1]:
-        pg.locator(f'[data-tm="{tid}"]').check(); pg.wait_for_timeout(100)
+        pg.locator(f'[data-pk="{tid}"]').click(); pg.wait_for_timeout(200)
+    if ids and not pg.evaluate("UI_DEBUG.mission.team.length"): errors.append(f'{name}: ticking someone in the team picker did nothing')
+    if ids:   # v0.156: sort, search and the info card
+        pg.locator('[data-pksort="mission:name"]').click(); pg.wait_for_timeout(200)
+        if pg.locator('th[aria-sort] [data-pksort="mission:name"]').count() < 1: errors.append(f'{name}: sorting the team picker by name did nothing')
+        pg.locator('[data-pkinfo^="mission:"]').first.click(); pg.wait_for_timeout(200)
+        if pg.locator('.pkcard').count() < 1: errors.append(f'{name}: the ⓘ card did not open')
+        pg.locator('[data-pkinfo^="mission:"]').first.click(); pg.wait_for_timeout(150)
     pg.screenshot(path=f'{SHOTS}/{name}_6_missions.png', full_page=True)
     if pg.locator('[data-role="lead"]').count() != 1: errors.append(f'{name}: no mission lead picker')
     pg.click('#mgo'); pg.wait_for_timeout(200)

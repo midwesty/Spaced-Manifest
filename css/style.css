@@ -390,3 +390,35 @@ body.calm #battle .bcap, body.calm #battle .bbar.helm i { transition: none; }
 #battle .btut { padding: 6px 8px; margin-bottom: 6px; border: 1px solid #7fd3ff; border-radius: 8px; background: rgba(127,211,255,.12); font-size: .9rem; }   /* v0.132: CAM's first-battle walkthrough */
 #battle .bconfirm { gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; padding: 6px 8px; border: 1px solid #ffd23a; border-radius: 8px; background: rgba(255,210,58,.12); }   /* v0.133: choose, then confirm */
 #battle .bmp { padding: 6px 8px; margin-bottom: 6px; border: 1px solid #7fd3ff; border-radius: 8px; font-size: .9rem; }   /* v0.135: fleet battle bar */
+
+/* v0.156: the people picker */
+.pk { width: 100%; }
+.pkbar { flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 6px; }
+.pksearch { flex: 1 1 220px; margin: 0; }
+.pkf { flex-wrap: wrap; gap: 4px; }
+.pkf .btn, .pkpager .btn { min-height: 36px; padding: 4px 10px; }
+.pkteam { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 8px; }
+.pkchip { display: inline-flex; align-items: center; gap: 6px; background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px 2px 4px; min-height: 36px; font-size: .88rem; }
+.pkchip svg { border-radius: 50%; }
+.pkwrap { width: 100%; overflow-x: auto; }
+.pktab { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.pktab th { text-align: left; font-weight: 600; border-bottom: 1px solid var(--line); padding: 2px 4px; white-space: nowrap; }
+.pktab td { padding: 4px; border-bottom: 1px solid #ffffff10; vertical-align: middle; font-variant-numeric: tabular-nums; }
+.pktab tr.pkon td { background: #ffffff0d; }
+.pktab tr.pkdis td { opacity: .6; }
+.pksort { background: none; border: 0; padding: 6px 2px; min-height: 36px; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.pkck input { width: 24px; height: 24px; }
+.pkpic { width: 40px; }
+.pkpic svg { display: block; }
+.pkname strong { font-size: 1rem; }
+.pkwhy { font-size: .8rem; }
+.pkinfo .btn { min-height: 36px; padding: 2px 10px; }
+.pkcard td { background: var(--panel2); }
+.pkpager { gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.pkfull { font-size: .85rem; margin: 0 0 6px; }
+.pkone { display: inline-flex; align-items: center; gap: 6px; }
+.pkdlg { position: fixed; inset: 0; z-index: 25; background: #000a; display: flex; align-items: center; justify-content: center; padding: 10px; }
+.pkdlgin { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; width: 100%; max-width: 860px; max-height: 90vh; overflow: auto; padding: 14px; }
+@media (max-width: 600px) {   /* phones: name, the first column and the tick; the rest in the ⓘ card */
+  .pktab td.pkcol:not(:nth-of-type(4)), .pktab th:nth-of-type(n+5):not(:last-child) { display: none; }
+}

@@ -863,3 +863,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Try 🎲 Let CAM handle it, 🏃 Run, 💰 Pay, and 🏳 Give up… (each option reads clearly; the captain option says to name an heir first).
 - [ ] Hand someone over, then buy them back from ⚖ Our people held. With a captain: choose take command again or serve as crew.
 - [ ] Settings → Game → When something pulls us out of transit: try "Let CAM handle it".
+
+## v0.156 — people picker, part 1
+- [ ] Space → Missions → plan a mission: the team list is a table with portraits; sort by a column, search a name, try the Healthy/Council buttons, page through.
+- [ ] Pick a full team, then try one more: it says the team is full.
+- [ ] ⓘ on a row opens their quick card; "Open their full card" works.
+- [ ] Over a colony: "Choose…" for who goes down to live here opens the picker; choose, then Send down.
+- [ ] On a phone: name, Fit and tick fit on screen.

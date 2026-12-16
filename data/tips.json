@@ -1192,6 +1192,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:picker",
+   "cat": "crew",
+   "title": "Picking people",
+   "text": "Every list of people works the same way. Tap a column heading to sort by it (tap again to flip), search by name or job, or narrow it down with the buttons. Long lists come in pages of 25. Tap ⓘ to see someone's skills and mood without leaving the list. When a team is full, take someone off before adding another.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:shipdrop",
    "cat": "space",
    "title": "Supplies from a station",

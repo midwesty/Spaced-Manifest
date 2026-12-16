@@ -2355,7 +2355,7 @@ function viewColony(m, c) {
    ${colLeaseHTML(c)}${colFreightHTML(c)}
    ${colBizHTML(c)}
    ${here ? `<section class="card"><h3 style="margin:0 0 4px">The Gale is overhead</h3><div class="row" style="gap:6px;flex-wrap:wrap"><select id="ctk">${CRES.map(k => `<option value="${k}">${k}</option>`).join('')}</select><input type="number" id="ctn" min="1" value="20" style="width:80px" aria-label="Amount"><button class="btn small" id="cdown">Send down</button><button class="btn small" id="cup">Bring up</button></div>
-     ${SIM.working().filter(p => !p.isCaptain).length ? `<div class="row" style="gap:6px;margin-top:6px"><select id="cmv">${SIM.working().filter(p => !p.isCaptain).map(p => `<option value="${p.id}">${esc(nameFor(p))}</option>`).join('')}</select><button class="btn small" id="cmvgo">Send down to live here</button></div>` : ''}</section>` : '<p class="muted" style="font-size:.85rem">When the Gale is in this system you can send supplies and people down, or bring them up.</p>'}
+     ${SIM.working().filter(p => !p.isCaptain).length ? `<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${(() => { UI.cmvPick = UI.cmvPick && SIM.working().some(p => p.id === UI.cmvPick && !p.isCaptain) ? UI.cmvPick : null; return pickOneButton('cmv', 'Who goes down to live here', () => SIM.working().filter(p => !p.isCaptain), UI.cmvPick, id => { UI.cmvPick = id; renderMain(); focusSel('#cmvgo'); }); })()}<input type="hidden" id="cmv" value="${esc(UI.cmvPick || '')}"><button class="btn small" id="cmvgo"${UI.cmvPick ? '' : ' aria-disabled="true"'}>Send down to live here</button></div>` : ''}</section>` : '<p class="muted" style="font-size:.85rem">When the Gale is in this system you can send supplies and people down, or bring them up.</p>'}
    <section class="card"><h3 style="margin:0 0 4px">Colony log</h3><ul class="plain" style="font-size:.88rem">${c.log.slice(-12).reverse().map(l => `<li style="display:block"><span class="muted">Day ${Math.floor(l.t / SIM.DAY) + 1}</span> ${linkNames(esc(l.text))}</li>`).join('')}</ul></section>`;
   collapsify(m, 'col');
   const re = sel => { renderMain(); if (sel) focusSel(sel); };
@@ -2371,7 +2371,7 @@ function viewColony(m, c) {
   m.querySelectorAll('[data-cup]').forEach(b => b.onclick = () => { const e = SIM.moveToShip(b.dataset.cup); if (e) return toast(e); renderAll(); });
   m.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person));
   const dn = $('#cdown'); if (dn) { dn.onclick = () => { const e = SIM.shipToColony(c.id, $('#ctk').value, +$('#ctn').value); if (e) return toast(e); renderAll(); }; $('#cup').onclick = () => { const e = SIM.colonyToShip(c.id, $('#ctk').value, +$('#ctn').value); if (e) return toast(e); renderAll(); }; }
-  const mv = $('#cmvgo'); if (mv) mv.onclick = () => { const e = SIM.moveToColony($('#cmv').value, c.id); if (e) return toast(e); renderAll(); };
+  const mv = $('#cmvgo'); if (mv) mv.onclick = () => { if (!$('#cmv').value) return toast('Choose who goes first.'); const e = SIM.moveToColony($('#cmv').value, c.id); if (e) return toast(e); UI.cmvPick = null; renderAll(); };
 }
 function viewCodex(m) {
   const all = SIM.allKnownSpecies(), studying = S.rooms.filter(r => r.type === 'xeno_lab' && r.study).map(r => SIM.speciesById(r.study)).filter(Boolean), cap = SIM.holdCap(), held = SIM.heldTotal();
@@ -2581,7 +2581,13 @@ function viewMissions(m) {
     <fieldset style="border:0;padding:0;margin:10px 0"><legend><strong>Team</strong> <span class="muted" style="font-size:.85rem">(skills: ${def.skills.map(s => esc(D.skills.find(x => x.id === s).label)).join(', ')})</span></legend>
      <div class="row" style="flex-wrap:wrap;gap:6px;margin:4px 0 8px"><label class="field fsel"><span>Pick for</span><select id="autohow">${[['best', 'Best results'], ['train', 'Training (one expert along)'], ['safe', 'Safest']].map(([v, l]) => `<option value="${v}"${(UI.autoHow || 'best') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><button class="btn small primary" id="autofill">✨ Fill the team</button>${S.lastTeam && S.lastTeam[sel.type] ? '<button class="btn small" id="lastteam">↺ Last team</button>' : ''}${sel.team.length ? '<button class="btn small" id="clearteam">Clear</button>' : ''}</div>
      ${UI.autoNote ? `<p class="muted" style="font-size:.82rem;margin:0 0 6px" role="status">${UI.autoNote}</p>` : ''}
-     ${crew.map(p => `<label class="row" style="min-height:40px;flex-wrap:wrap"><input type="checkbox" data-tm="${p.id}"${sel.team.includes(p.id) ? ' checked' : ''} style="width:22px;height:22px"> ${esc(nameFor(p))}${roleBadges(p)} <span class="muted" style="font-size:.85rem">${def.skills.map(s => esc(D.skills.find(x => x.id === s).label) + ' ' + SIM.effSkill(p, s).toFixed(1)).join(' · ')}</span>${roleLine(p, sel.type, needCraft)}</label>`).join('') || '<p class="muted">Nobody is free.</p>'}
+     ${(() => { const spc = SIM.specFor(sel.type), cols = [{ id: 'fit', label: 'Fit', val: p => def.skills.reduce((a, k) => a + SIM.effSkill(p, k), 0) / def.skills.length, show: p => { const v = def.skills.reduce((a, k) => a + SIM.effSkill(p, k), 0) / def.skills.length; return fitMark(v); } }]
+         .concat(def.skills.map(k => ({ id: 'sk:' + k, label: D.skills.find(x => x.id === k).label, val: p => SIM.effSkill(p, k), show: p => SIM.effSkill(p, k).toFixed(1) })))
+         .concat(needCraft ? [{ id: 'r:pilot', label: 'Pilot', val: p => SIM.roleEff('pilot', p.id), show: p => fitMark(SIM.roleEff('pilot', p.id)) }] : [])
+         .concat([{ id: 'r:lead', label: 'Lead', val: p => SIM.roleEff('lead', p.id), show: p => fitMark(SIM.roleEff('lead', p.id)) }])
+         .concat(spc ? [{ id: 'r:spec', label: spc.label, val: p => SIM.roleEff(spc.id, p.id), show: p => fitMark(SIM.roleEff(spc.id, p.id)) }] : []);
+       tip('panel:picker'); return pkReg({ key: 'mission', caption: 'Who goes', people: crew, picked: sel.team, max: def.maxTeam, cols, sortDefault: 'fit', teamLabel: 'Team',
+         onPick: (ids, id) => { sel.team = ids; renderMain(); focusSel(id != null ? `[data-pk="mission:${id}"]` : '#autofill'); } }); })()}
     </fieldset>
     ${sel.team.length ? (() => { const spc = SIM.specFor(sel.type), opt = (role, cur, withCam, none) => `${none ? `<option value="">${esc(none)}</option>` : ''}${withCam ? `<option value="cam"${cur === 'cam' ? ' selected' : ''}>CAM, flying remotely — ${fitMark(SIM.roleEff('pilot', 'cam'), true)}</option>` : ''}${sel.team.map(id => `<option value="${id}"${cur === id ? ' selected' : ''}>${esc(nameFor(S.people[id]))} — ${fitMark(SIM.roleEff(role, id), true)}</option>`).join('')}`;
       return `<fieldset class="roles" style="border:0;padding:0;margin:8px 0"><legend><strong>Roles</strong> <span class="muted" style="font-size:.85rem">one person, one role · ▲ good ● okay ▼ poor</span></legend>
@@ -2610,7 +2616,6 @@ function viewMissions(m) {
     const lt = m.querySelector('#lastteam'); if (lt) lt.onclick = () => { const L = S.lastTeam[sel.type], ids = L.team.filter(id => crew.some(p => p.id === id && !p.injured)); sel.team = ids; sel.roles = {}; for (const k in L.roles) if (L.roles[k] === 'cam' || ids.includes(L.roles[k])) sel.roles[k] = L.roles[k];
       UI.autoNote = ids.length === L.team.length ? 'Same team as last time.' : (L.team.length - ids.length) + ' from last time can’t go; the rest are picked.'; renderMain(); announce(UI.autoNote); focusSel('#lastteam'); };
     const ct = m.querySelector('#clearteam'); if (ct) ct.onclick = () => { sel.team = []; sel.roles = {}; UI.autoNote = ''; renderMain(); focusSel('#autofill'); }; }
-  m.querySelectorAll('[data-tm]').forEach(c => c.onchange = () => { const id = c.dataset.tm; sel.team = c.checked ? [...sel.team, id] : sel.team.filter(x => x !== id); renderMain(); focusSel(`[data-tm="${id}"]`); });
   m.querySelectorAll('[data-feed]').forEach(b => b.onclick = () => openFeed(+b.dataset.feed));
   m.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { const [u, o] = b.dataset.dec.split(':'); const e = SIM.decide(+u, o); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });
   m.querySelectorAll('[data-lead]').forEach(b => b.onclick = () => { sel.type = 'investigate_lead'; sel.target = b.dataset.lead; renderMain(); focusSel('[data-mt="investigate_lead"]'); });
@@ -3331,6 +3336,88 @@ function followText() {
   if (fb.dataset.t !== txt) { fb.dataset.t = txt; fb.innerHTML = `<span>${txt}</span><span class="row" style="gap:4px"><button class="btn small" id="fbopen">File</button><button class="btn small" id="fbstop">✕ Stop following</button></span>`;
     fb.querySelector('#fbopen').onclick = () => openPerson(p.id); fb.querySelector('#fbstop').onclick = () => { UI.follow = null; fb.remove(); announce('Stopped following.'); }; }
 }
+/* ---------- v0.156: one people picker for everything. A sortable, searchable, paged table with small portraits,
+   used wherever we choose people (a team, or one person). State per picker lives in UI.pk[key]. ----------
+   o = { key, people, picked: [ids], max, single, cols: [{ id, label, val: p => number, show: p => html }], why: p => reason or '',
+         tags: p => html, sortDefault, onPick(ids), filters: [[id, label, p => bool]] } */
+const PK_PAGE = 25;
+function pkState(key, o) { UI.pk = UI.pk || {}; return UI.pk[key] || (UI.pk[key] = { q: '', f: 'all', sort: o.sortDefault || (o.cols[0] ? o.cols[0].id : 'name'), dir: 1, page: 0, open: null }); }
+function pkFilters(o) { return [['all', 'Everyone', () => true], ['healthy', 'Healthy', p => !p.injured && (p.health == null || p.health >= 60)], ['happy', 'Good mood', p => (p.morale || 50) >= 50], ['council', 'Council', p => !!SIM.councilSeatOf(p.id)]].concat(o.filters || []); }
+function pkRows(o) {
+  const st = pkState(o.key, o), F = pkFilters(o).find(f => f[0] === st.f) || pkFilters(o)[0], q = st.q.trim().toLowerCase();
+  let L = o.people.filter(p => F[2](p) && (!q || SIM.fullName(p).toLowerCase().includes(q) || (p.duty && String(p.duty).toLowerCase().includes(q))));
+  const col = o.cols.find(c => c.id === st.sort), v = p => st.sort === 'name' ? SIM.fullName(p) : col ? col.val(p) : 0;
+  L.sort((a, b) => { const x = v(a), y = v(b); const r = typeof x === 'string' ? x.localeCompare(y) : (y - x); return st.dir * r || SIM.fullName(a).localeCompare(SIM.fullName(b)); });   // dir 1: names A→Z, numbers best first
+  return L; }
+function peoplePicker(o) {
+  const st = pkState(o.key, o), L = pkRows(o), pages = Math.max(1, Math.ceil(L.length / PK_PAGE)); if (st.page >= pages) st.page = pages - 1;
+  const shown = L.slice(st.page * PK_PAGE, st.page * PK_PAGE + PK_PAGE), picked = o.picked || [], full = o.max && picked.length >= o.max;
+  const head = (id, label) => { const on = st.sort === id, asc = id === 'name' ? st.dir === 1 : st.dir === -1, arrow = on ? (asc ? ' ▲' : ' ▼') : ''; return `<th scope="col"${on ? ` aria-sort="${asc ? 'ascending' : 'descending'}"` : ''}><button class="pksort" data-pksort="${esc(o.key)}:${id}">${esc(label)}${arrow}</button></th>`; };
+  const strip = !o.single && picked.length ? `<div class="pkteam" aria-label="Picked"><strong>${esc(o.teamLabel || 'Team')} (${picked.length}${o.max ? '/' + o.max : ''})</strong> ${picked.map(id => S.people[id]).filter(Boolean).map(p => `<button class="pkchip" data-pkdrop="${esc(o.key)}:${p.id}" aria-label="Take ${esc(SIM.fullName(p))} off">${pic(p, 26)}<span>${esc(SIM.fullName(p))}</span> ✕</button>`).join('')}</div>` : '';
+  const row = p => { const on = picked.includes(p.id), why = o.why ? o.why(p) : '', dis = !!why && !on, info = st.open === p.id;
+    return `<tr class="${on ? 'pkon' : ''}${dis ? ' pkdis' : ''}"><td class="pkck">${o.single ? `<input type="radio" name="pk-${esc(o.key)}" data-pk="${esc(o.key)}:${p.id}"${on ? ' checked' : ''}${dis ? ' disabled' : ''} aria-label="Pick ${esc(SIM.fullName(p))}">` : `<input type="checkbox" data-pk="${esc(o.key)}:${p.id}"${on ? ' checked' : ''}${dis ? ' disabled' : ''} aria-label="Pick ${esc(SIM.fullName(p))}">`}</td>
+      <td class="pkpic" aria-hidden="true">${pic(p, 34)}</td><td class="pkname"><strong>${esc(SIM.fullName(p))}</strong>${o.tags ? o.tags(p) : roleBadges(p)}${why ? `<br><span class="muted pkwhy">${esc(why)}</span>` : p.duty ? `<br><span class="muted pkwhy">${esc(dutyLabel(p))}</span>` : ''}</td>
+      ${o.cols.map(c => `<td class="pkcol" data-label="${esc(c.label)}">${c.show ? c.show(p) : esc(String(c.val(p)))}</td>`).join('')}
+      <td class="pkinfo"><button class="btn small" data-pkinfo="${esc(o.key)}:${p.id}" aria-expanded="${info}" aria-label="About ${esc(SIM.fullName(p))}">ⓘ</button></td></tr>${info ? `<tr class="pkcard"><td colspan="${o.cols.length + 4}">${pkCard(p)}</td></tr>` : ''}`; };
+  return `<div class="pk" data-pkroot="${esc(o.key)}">${strip}
+    <div class="row pkbar"><label class="field pksearch"><span class="sr-only">Search people</span><input type="search" data-pkq="${esc(o.key)}" value="${esc(st.q)}" placeholder="🔍 Search by name or job"></label>
+      <div class="row pkf" role="group" aria-label="Show">${pkFilters(o).map(f => `<button class="btn small${st.f === f[0] ? ' primary' : ''}" aria-pressed="${st.f === f[0]}" data-pkf="${esc(o.key)}:${f[0]}">${esc(f[1])}</button>`).join('')}</div></div>
+    ${full ? `<p class="muted pkfull" role="status">This team is full (${picked.length} of ${o.max}): take someone off to add another.</p>` : ''}
+    <div class="pkwrap"><table class="pktab"><caption class="sr-only">${esc(o.caption || 'People')}, sorted by ${esc(st.sort === 'name' ? 'name' : (o.cols.find(c => c.id === st.sort) || {}).label || '')}</caption><thead><tr><th scope="col"><span class="sr-only">Pick</span></th><th scope="col"><span class="sr-only">Portrait</span></th>${head('name', 'Name')}${o.cols.map(c => head(c.id, c.label)).join('')}<th scope="col"><span class="sr-only">More</span></th></tr></thead>
+    <tbody>${shown.map(row).join('') || `<tr><td colspan="${o.cols.length + 4}" class="muted">${o.people.length ? 'Nobody matches.' : esc(o.empty || 'Nobody is free.')}</td></tr>`}</tbody></table></div>
+    <div class="row pkpager"><span class="muted" role="status">${L.length ? `Showing ${st.page * PK_PAGE + 1}–${Math.min(L.length, st.page * PK_PAGE + PK_PAGE)} of ${L.length}` : '0 people'}</span>${pages > 1 ? `<button class="btn small" data-pkpg="${esc(o.key)}:-1"${st.page ? '' : ' disabled'}>◀ Back</button><span class="muted">Page ${st.page + 1} of ${pages}</span><button class="btn small" data-pkpg="${esc(o.key)}:1"${st.page < pages - 1 ? '' : ' disabled'}>Next ▶</button>` : ''}</div></div>`;
+}
+function dutyLabel(p) { const d = (D.duties || []).find && (D.duties || []).find(x => x.id === p.duty); return d ? d.label : String(p.duty || ''); }
+function pkCard(p) {   // a person at a glance, without leaving the picker
+  const sk = D.skills.map(s => [s.label, SIM.effSkill(p, s.id)]).sort((a, b) => b[1] - a[1]);
+  return `<div class="row pkcardin" style="gap:12px;align-items:flex-start;flex-wrap:wrap"><div>${pic(p, 72)}</div><div style="flex:1;min-width:200px"><strong>${esc(SIM.fullName(p))}</strong>${roleBadges(p)}<br>
+    <span class="muted" style="font-size:.85rem">${p.born != null ? 'Age ' + Math.floor(SIM.ageOf(p)) + ' · ' : ''}health ${Math.round(p.health == null ? 100 : p.health)} · morale ${Math.round(p.morale == null ? 50 : p.morale)}${p.duty ? ' · ' + esc(dutyLabel(p)) : ''}</span>
+    <p style="margin:4px 0;font-size:.88rem">${sk.map(([l, v]) => `${esc(l)} <strong>${v.toFixed(1)}</strong>`).join(' · ')}</p>
+    <button class="btn small" data-pkopen="${p.id}">Open their full card</button></div></div>`; }
+/* one handler for every picker: o is looked up by key from UI.pkOpts, set when the picker is drawn */
+function pkReg(o) { UI.pkOpts = UI.pkOpts || {}; UI.pkOpts[o.key] = o; return peoplePicker(o); }
+function pkRedraw(key, focus) { const o = UI.pkOpts && UI.pkOpts[key]; if (o && o.redraw) o.redraw(); else renderMain(); if (focus) focusSel(focus); }
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-pksort],[data-pkf],[data-pkpg],[data-pkinfo],[data-pkdrop],[data-pkopen]'); if (!t || !UI.pkOpts) return;
+  if (t.dataset.pkopen) { openPerson(t.dataset.pkopen); return; }
+  const raw = t.dataset.pksort || t.dataset.pkf || t.dataset.pkpg || t.dataset.pkinfo || t.dataset.pkdrop, i = raw.lastIndexOf(':'), key = raw.slice(0, i), v = raw.slice(i + 1), o = UI.pkOpts[key]; if (!o) return; const st = pkState(key, o); e.preventDefault();
+  if (t.dataset.pksort) { if (st.sort === v) st.dir = -st.dir; else { st.sort = v; st.dir = 1; } st.page = 0; announce('Sorted by ' + (v === 'name' ? 'name' : (o.cols.find(c => c.id === v) || {}).label)); pkRedraw(key, `[data-pksort="${key}:${v}"]`); }
+  else if (t.dataset.pkf) { st.f = v; st.page = 0; pkRedraw(key, `[data-pkf="${key}:${v}"]`); }
+  else if (t.dataset.pkpg) { st.page = Math.max(0, st.page + +v); pkRedraw(key, `[data-pkpg="${key}:${v}"]`); }
+  else if (t.dataset.pkinfo) { const id = v; st.open = st.open === id ? null : id; pkRedraw(key, `[data-pkinfo="${key}:${v}"]`); }
+  else if (t.dataset.pkdrop) { const id = v; o.onPick((o.picked || []).filter(x => x !== id)); }
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (!t.dataset || !t.dataset.pk || !UI.pkOpts) return; const raw = t.dataset.pk, i = raw.lastIndexOf(':'), key = raw.slice(0, i), id = raw.slice(i + 1), o = UI.pkOpts[key]; if (!o) return;
+  if (o.single) { o.onPick([id]); return; } const cur = o.picked || [];
+  if (t.checked && o.max && cur.length >= o.max) { t.checked = false; AUDIO.play('error'); toast('This team is full (' + cur.length + ' of ' + o.max + '): take someone off first.'); return; }
+  o.onPick(t.checked ? cur.concat([id]) : cur.filter(x => x !== id), id);
+});
+document.addEventListener('input', e => { const t = e.target; if (!t.dataset || !t.dataset.pkq || !UI.pkOpts) return; const key = t.dataset.pkq, o = UI.pkOpts[key]; if (!o) return; const st = pkState(key, o); st.q = t.value; st.page = 0;
+  clearTimeout(UI.pkT); UI.pkT = setTimeout(() => { const pos = t.selectionStart; pkRedraw(key); const n = document.querySelector(`[data-pkq="${key}"]`); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} } }, 250); });
+/* choosing one person, anywhere: a button that opens the picker in a sheet */
+function pickOneButton(key, label, people, cur, onPick, extra) {
+  const p = cur != null && S.people[cur]; UI.pk1 = UI.pk1 || {}; UI.pk1[key] = { label, people, onPick, extra: extra || {} };
+  return `<button class="btn pkone" data-pkone="${esc(key)}" aria-haspopup="dialog">${p ? pic(p, 24) + ' ' + esc(SIM.fullName(p)) : 'Choose…'} <span class="muted">· ${esc(label)}</span></button>`; }
+function openPickOne(key) {
+  const R = UI.pk1 && UI.pk1[key]; if (!R) return; let chosen = null; const o = Object.assign({ key: 'one:' + key, single: true, picked: [], cols: personCols(), sortDefault: 'best' }, R.extra, { people: typeof R.people === 'function' ? R.people() : R.people });
+  /* its own layer above everything, so it can open from inside a sheet without closing it */
+  const back = document.activeElement, dl = document.createElement('div'); dl.className = 'pkdlg'; dl.setAttribute('role', 'dialog'); dl.setAttribute('aria-modal', 'true'); dl.setAttribute('aria-label', R.label);
+  dl.innerHTML = `<div class="pkdlgin"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(R.label)}</h2><button class="btn small" id="pkonex" aria-label="Close">✕</button></div><div id="pkonebody"></div><div class="row"><button class="btn primary" id="pkonego" disabled>Choose</button><button class="btn" id="pkonecan">Cancel</button></div></div>`;
+  document.body.appendChild(dl); const close = () => { dl.remove(); document.removeEventListener('keydown', esc1, true); if (back && back.focus) back.focus(); };
+  const esc1 = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } }; document.addEventListener('keydown', esc1, true);
+  const draw = () => { o.picked = chosen != null ? [chosen] : []; dl.querySelector('#pkonebody').innerHTML = pkReg(o); dl.querySelector('#pkonego').disabled = chosen == null; };
+  o.onPick = ids => { chosen = ids[0]; draw(); const n = dl.querySelector(`[data-pk="${o.key}:${chosen}"]`); if (n) n.focus(); }; o.redraw = () => draw(); draw(); tip('panel:picker');
+  dl.querySelector('#pkonex').onclick = close; dl.querySelector('#pkonecan').onclick = close; dl.querySelector('#pkonego').onclick = () => { if (chosen == null) return; close(); R.onPick(chosen); };
+  const f = dl.querySelector('[data-pkq]'); if (f) f.focus();
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pkone]'); if (!b) return; e.preventDefault(); openPickOne(b.dataset.pkone); });
+function personCols(skills) {   // general columns: their best skill, health and morale (or the given skills)
+  const ks = skills || []; const cols = ks.map(id => { const s = D.skills.find(x => x.id === id); return { id: 'sk:' + id, label: s ? s.label : id, val: p => SIM.effSkill(p, id), show: p => `<span style="color:${fitColor(SIM.effSkill(p, id))}">${SIM.effSkill(p, id).toFixed(1)}</span>` }; });
+  if (!ks.length) cols.push({ id: 'best', label: 'Best skill', val: p => Math.max(...D.skills.map(s => SIM.effSkill(p, s.id))), show: p => { const b = D.skills.map(s => [s.label, SIM.effSkill(p, s.id)]).sort((a, c) => c[1] - a[1])[0]; return `${esc(b[0])} <strong>${b[1].toFixed(1)}</strong>`; } });
+  cols.push({ id: 'health', label: 'Health', val: p => p.health == null ? 100 : p.health, show: p => String(Math.round(p.health == null ? 100 : p.health)) });
+  cols.push({ id: 'morale', label: 'Mood', val: p => p.morale == null ? 50 : p.morale, show: p => String(Math.round(p.morale == null ? 50 : p.morale)) });
+  return cols; }
 function roleLine(p, type, craft) {   // every role this person could take on this mission, at a glance
   const sp = SIM.specFor(type), r = [];
   if (craft) r.push('Pilot ' + fitMark(SIM.roleEff('pilot', p.id)));
@@ -4313,12 +4400,12 @@ function openSurrender(id) {
   const row = (how, title, body, ctl) => { const why = SIM.surrenderWhy(id, how, how === 'scapegoat' ? (crew[0] || {}).id : how === 'sellout' ? (rivals[0] || {}).id : null); return `<div class="card" style="margin:6px 0;padding:8px"><strong>${title}</strong><p class="muted" style="margin:2px 0 6px;font-size:.86rem">${body}</p>${ctl || ''}<button class="btn small" data-sur="${how}"${why && !ctl ? ' aria-disabled="true"' : ''}>${title}</button>${why && !ctl ? `<p class="muted" style="font-size:.82rem;margin:4px 0 0">${esc(why)}</p>` : ''}</div>`; };
   openSheet(`<h2>🏳 Give up to ${esc(t.name || 'the hunter')}</h2><p style="margin:0 0 6px">Whatever we choose, any goods banned here go with them.</p>
     ${row('cargo', '📦 Hand over the cargo', 'Half of everything in the hold, and a smaller fine. Enough of it settles the bounty; otherwise they halve it.')}
-    ${row('scapegoat', '🧍 Hand over a scapegoat', 'Someone takes the blame. Only believable for smaller bounties. The crew will remember, and their friends most of all.', crew.length ? `<select id="surp" aria-label="Who takes the blame">${crew.map(p => `<option value="${p.id}">${esc(SIM.fullName(p))}</option>`).join('')}</select> ` : '')}
+    ${row('scapegoat', '🧍 Hand over a scapegoat', 'Someone takes the blame. Only believable for smaller bounties. The crew will remember, and their friends most of all.', crew.length ? `${pickOneButton('surp', 'Who takes the blame', crew, crew[0].id, id => { const h = document.querySelector('#surp'); if (h) h.value = id; const b = document.querySelector('[data-pkone="surp"]'); if (b) b.innerHTML = pic(S.people[id], 24) + ' ' + esc(SIM.fullName(S.people[id])) + ' <span class="muted">· Who takes the blame</span>'; })}<input type="hidden" id="surp" value="${esc(crew[0].id)}"> ` : '')}
     ${row('sellout', '🗡 Sell someone out', 'Give them another faction’s secrets: the bounty is cut, that faction will hate us, and word may get around.', rivals.length ? `<select id="surf" aria-label="Who to sell out">${rivals.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select> ` : '')}
     ${row('captain', '👤 Hand over the captain', 'The bounty is settled and our heir takes command. What happens to the captain depends on who wanted them: prison, a labour camp, a ransom, or, with the worst of them, death.')}
     <p id="surm" role="status" class="muted"></p><div class="row"><button class="btn" id="surx">Back</button></div>`, sh => {
     tip('panel:surrender'); sh.querySelector('#surx').onclick = () => closeSheet();
-    sh.querySelectorAll('[data-sur]').forEach(b => b.onclick = () => { const how = b.dataset.sur, arg = how === 'scapegoat' ? +((sh.querySelector('#surp') || {}).value) || (sh.querySelector('#surp') || {}).value : how === 'sellout' ? (sh.querySelector('#surf') || {}).value : null, e = SIM.surrender(id, how, arg);
+    sh.querySelectorAll('[data-sur]').forEach(b => b.onclick = () => { const how = b.dataset.sur, arg = how === 'scapegoat' ? (sh.querySelector('#surp') || {}).value : how === 'sellout' ? (sh.querySelector('#surf') || {}).value : null, e = SIM.surrender(id, how, arg);
       if (e) { sh.querySelector('#surm').textContent = e; AUDIO.play('error'); return; } AUDIO.play('confirm'); closeSheet(); renderAll(); });
   });
 }
@@ -5051,11 +5138,11 @@ function openFerry(key) {
   const nm = z ? 'the ' + z.name : c ? 'the ' + c.name.replace(/^the /i, '') : 'it', D0 = ferryDests(), pil = X.ferryPilots(); if (!D0.length) return toast('There’s nowhere else to send it yet: no colony, station, seed ship or fleet mate.');
   openSheet(`<h2>🚀 Send ${esc(nm)}</h2><p class="muted" style="font-size:.86rem;margin:0 0 6px">To a colony it goes to be based there, as craft do now. Anywhere else, one of our crew flies it over and comes home; it parks in a free berth there, or waits alongside until there is one.</p>
     <label class="field"><span>To</span><select id="fydest">${D0.map((d, i) => `<option value="${i}">${esc(d.label)}</option>`).join('')}</select></label>
-    <label class="field" id="fypw"><span>Flown by</span><select id="fypil">${pil.map(p => `<option value="${p.id}">${esc(SIM.fullName(p))}${p.duty ? ' (' + esc(p.duty) + ')' : ''}</option>`).join('')}</select></label>
+    <div class="field" id="fypw"><span>Flown by</span> ${pickOneButton('fypil', 'Who flies it over', pil, pil[0] ? pil[0].id : null, id => { const h = document.querySelector('#fypil'); if (h) h.value = id; const b = document.querySelector('[data-pkone="fypil"]'); if (b) b.innerHTML = pic(S.people[id], 24) + ' ' + esc(SIM.fullName(S.people[id])) + ' <span class="muted">· Who flies it over</span>'; }, { cols: personCols(['piloting']), sortDefault: 'sk:piloting' })}<input type="hidden" id="fypil" value="${esc(pil[0] ? pil[0].id : '')}"></div>
     <p id="fym" role="status" class="muted"></p><div class="row"><button class="btn primary" id="fygo">Send</button><button class="btn" id="fyx">Cancel</button></div>`, sh => {
     tip('panel:ferry'); const upd = () => { const d = D0[+sh.querySelector('#fydest').value]; sh.querySelector('#fypw').style.display = d.kind === 'colony' ? 'none' : ''; };
     upd(); sh.querySelector('#fydest').onchange = upd; sh.querySelector('#fyx').onclick = () => closeSheet();
-    sh.querySelector('#fygo').onclick = () => { const d = D0[+sh.querySelector('#fydest').value], pid = +sh.querySelector('#fypil').value || sh.querySelector('#fypil').value, e = X.ferrySend(src, d, pid);
+    sh.querySelector('#fygo').onclick = () => { const d = D0[+sh.querySelector('#fydest').value], pid = sh.querySelector('#fypil').value, e = X.ferrySend(src, d, pid);
       if (e) { sh.querySelector('#fym').textContent = e; AUDIO.play('error'); return; } AUDIO.play('mission_launch'); closeSheet(); toast('🚀 ' + nm[0].toUpperCase() + nm.slice(1) + ' is on its way to ' + d.name + '.'); renderAll(); };
   });
 }

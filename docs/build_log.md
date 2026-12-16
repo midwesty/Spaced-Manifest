@@ -1,5 +1,12 @@
 # Build log
 
+## v0.156.0 — the people picker, part 1 (Dec 16, 2026)
+- A new way to pick people, used first where it hurts most. Every mission type's team list is now a table: a small portrait, the name in a readable size, tags (captain, council, heir, partner), a Fit score and the skills and roles that matter for this mission, in lined-up columns.
+- Tap any column heading to sort (tap again to flip); it opens sorted by Fit. Search by name or job; quick buttons for Everyone, Healthy, Good mood and Council. Long lists come in pages of 25 ("Showing 1–25 of 301").
+- The team sits at the top with portraits; tap ✕ on one to take them off. A full team says so and won't take more ("This team is full (4 of 4)"). Fill the team, Last team and Pick for stay as they were.
+- ⓘ on every row opens a quick card (portrait, all skills, health, mood, job) right in the list, with a link to their full card.
+- Choosing one person now opens the same picker in its own layer: "Send down to live here" over a colony, the pilot who ferries a ship over, and the scapegoat when giving up to a hunter. More lists follow in part 2.
+- Phones show the name, Fit and a tick; the rest is in the ⓘ card.
 ## v0.155.0 — interdiction, and giving up to a bounty hunter (Dec 16, 2026)
 - On a risky trip (a bounty on us, banned goods aboard heading into watched space, a patrol that wants us gone, or raiders where we're going or leaving), something may pull us out of transit partway. It's rare: about 1 in 10 risky trips, a bit more with a big bounty or a big load of banned goods. Never on the way home to Landfall, and never for stations. The trip holds still until we answer.
 - By default the game pauses and asks (Settings → Game: "When something pulls us out of transit": pause and ask, let CAM handle it, or always try to run first). Seed ships let CAM handle it. Switches: Interdiction can be turned off.
