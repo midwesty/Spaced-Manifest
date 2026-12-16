@@ -1,5 +1,11 @@
 # Build log
 
+## v0.164.0 — rescue missions for people held (Dec 16, 2026)
+- Anyone of ours held by a faction (in prison, a labour camp, or holding cells for ransom) can now be broken out. They show on Space → Factions → Our people held with where they're kept: the faction's home system.
+- Fly there, and 🔓 Plan a breakout opens the new mission, Break someone out (security, 2–5 people, a craft). It's listed under 📋 Requests and trails too.
+- Success: they're out and on their way home (welcome them back as before, or let a former captain take command again). It's a crime there: the faction may see it, lose standing with us and put a bounty on us, and it leaves a trail.
+- Failure: the guards were ready; standing drops a little, the ransom goes up by a quarter, and you can try again.
+- Buying them back or their release closes the breakout request. Older saves get requests for anyone already held.
 ## v0.163.0 — attack a raider you hail (Dec 16, 2026)
 - Hailing a raider in 📻 Nearby ships now offers ⚔ Attack them (from our own ship's helm). It opens Battle stations against that very ship, sometimes with a wingmate; the raider you hailed leads their side under its own name.
 - Win, and it's gone from the system for good, and a disabled ship stays behind as a prize to board, scrap or free (the usual choices). Lose or break off, and it's still out there.

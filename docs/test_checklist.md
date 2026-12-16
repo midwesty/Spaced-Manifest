@@ -913,3 +913,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.163 — attack a raider
 - [ ] Space → Comms → Nearby ships: hail a raider. ⚔ Attack them opens Battle stations; the hailed ship leads their side by name.
 - [ ] Win: the raider is gone from Nearby ships and a prize ship waits. Lose or retreat: it's still listed.
+
+## v0.164 — breakouts
+- [ ] Someone held (give up a scapegoat to a hunter, or use an older save): Space → Factions shows where they're held.
+- [ ] Fly there: 🔓 Plan a breakout opens Break someone out. Run it: success brings them home; failure raises the ransom.

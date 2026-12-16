@@ -418,6 +418,17 @@ def steps(pg, name):
         pg.locator(f'[data-thr="{ixid}:pay"]').click(); pg.wait_for_timeout(300)
         if pg.evaluate("SIM.threats().some(t => t.kind === 'interdict')"): errors.append(f'{name}: paying the hunter did not end the interdiction')
     pg.evaluate("SIM.S.map.trip = null; SIM.S.bounties = []; SIM.S.threats = []; UI_DEBUG.paused = false")
+    # v0.164: someone held: a breakout to plan where they're kept
+    hq = pg.evaluate("(() => { const q = SIM.S.order.map(id => SIM.S.people[id]).find(p => p.state === 'asleep'); if (!q) return ''; q.state = 'departed'; q.held = { f: 'nobody_fac', fname: 'the Test Guard', fate: 'prison', at: SIM.S.t, until: SIM.S.t + 100 * SIM.DAY, ransom: 4500 }; const c = SIM.breakoutFor(q); return c ? q.id : ''; })()")
+    if not hq: errors.append(f'{name}: could not set up someone held')
+    else:
+        pg.click('[data-tab="missions"]'); pg.click('[data-msub="factions"]'); pg.wait_for_timeout(400)
+        if pg.locator('[data-breakgo]').count() < 1: errors.append(f'{name}: no Plan a breakout for someone held: ' + (pg.inner_text('#heldcard')[:200] if pg.locator('#heldcard').count() else 'no held card'))
+        else:
+            pg.locator('[data-breakgo]').first.click(); pg.wait_for_timeout(500)
+            if pg.locator('#tipcard').count(): pg.click('#tipok'); pg.wait_for_timeout(200)
+            if pg.evaluate("(UI_DEBUG.mission || {}).type") != 'breakout' or pg.locator('#mgo').count() < 1: errors.append(f'{name}: Plan a breakout did not open the mission')
+        pg.evaluate(f"(() => {{ const q = SIM.S.people['{hq}']; q.held = null; q.state = 'asleep'; SIM.S.contracts = (SIM.S.contracts || []).filter(c => c.pid !== '{hq}'); UI_DEBUG.mission = null; }})()")
     if pg.locator('[data-cargochip]').count():   # v0.157: the cargo chip opens the hold
         pg.locator('[data-cargochip]').first.click(); pg.wait_for_timeout(500)
         if not pg.evaluate("!!(document.querySelector('#cargobox') && document.querySelector('#cargobox').open)"): errors.append(f'{name}: the cargo chip did not open the hold')

@@ -748,5 +748,17 @@
     "days": 3,
     "fuel": 8,
     "exposure": "low"
+  },
+  "breakout": {
+    "craft": true,
+    "target": "contract",
+    "base": 30,
+    "days": 2,
+    "fuel": 8,
+    "exposure": "none",
+    "repeat": true,
+    "standing": -15,
+    "failStanding": -5,
+    "failRansomMul": 1.25
   }
 }

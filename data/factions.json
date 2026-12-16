@@ -1370,6 +1370,10 @@
       "max": 0.95
     },
     "crimes": {
+      "breakout": {
+        "bounty": 400,
+        "standing": -15
+      },
       "smuggling": {
         "bounty": 50,
         "standing": -4

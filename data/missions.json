@@ -473,5 +473,22 @@
       "goodwill"
     ],
     "_placeholder": "v0.93 placeholder text: Mat may rewrite."
+  },
+  {
+    "id": "breakout",
+    "label": "Break someone out",
+    "about": "Get one of ours out of a prison, a labour camp or a holding cell. It's a crime where it happens: the faction holding them won't forget.",
+    "dept": "security",
+    "skills": [
+      "security",
+      "eva"
+    ],
+    "minTeam": 2,
+    "maxTeam": 5,
+    "risk": "high",
+    "rewards": [
+      "one of ours, free"
+    ],
+    "_placeholder": "v0.164 placeholder text: Mat may rewrite."
   }
 ]

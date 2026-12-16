@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.164.0",
+   "date": "Dec 16, 2026",
+   "title": "rescue missions for people held",
+   "items": [
+    "Anyone of ours held by a faction (in prison, a labour camp, or holding cells for ransom) can now be broken out. They show on Space → Factions → Our people held with where they're kept: the faction's home system.",
+    "Fly there, and 🔓 Plan a breakout opens the new mission, Break someone out (security, 2–5 people, a craft). It's listed under 📋 Requests and trails too.",
+    "Success: they're out and on their way home (welcome them back as before, or let a former captain take command again). It's a crime there: the faction may see it, lose standing with us and put a bounty on us, and it leaves a trail.",
+    "Failure: the guards were ready; standing drops a little, the ransom goes up by a quarter, and you can try again.",
+    "Buying them back or their release closes the breakout request. Older saves get requests for anyone already held."
+   ]
+  },
+  {
    "v": "v0.163.0",
    "date": "Dec 16, 2026",
    "title": "attack a raider you hail",

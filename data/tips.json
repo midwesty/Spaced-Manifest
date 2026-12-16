@@ -1206,6 +1206,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:breakout",
+   "cat": "space",
+   "title": "Breaking someone out",
+   "text": "Anyone of ours held in a prison, a labour camp or holding cells can be broken out. Fly to the system where they're held (shown on Space → Factions), then plan Break someone out from Missions with a craft and a team. It's a crime there: the faction loses standing with us and may put a bounty on us. If it fails, the guards were ready and the ransom goes up.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:attack",
    "cat": "space",
    "title": "Attacking a raider",

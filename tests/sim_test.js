@@ -2148,6 +2148,13 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.adminEvent('lab_request') === '' && SIM.missionTargets('lab_request').length === 1, 'the lab asks for samples');
   const rs = SIM.S.res.research, m2 = run('lab_request', SIM.missionTargets('lab_request')[0].id); ok(typeof m2 === 'object' && SIM.S.res.research > rs, 'fetching them pays research');
   ok(SIM.addContract({ type: 'raider_base', sys: SIM.S.map.here, label: 'A test base', until: SIM.S.t + 5 * SIM.DAY }) && SIM.missionTargets('raider_base').length === 1, 'a raider base can be found');
+  { // v0.164: breaking one of ours out of a prison
+    const q = SIM.S.order.map(id => SIM.S.people[id]).find(p => p.state === 'active' && !p.isCaptain && !crew.includes(p.id)) || SIM.S.order.map(id => SIM.S.people[id]).find(p => p.state === 'asleep');
+    q.state = 'departed'; q.held = { f: 'nobody_fac', fname: 'the Test Guard', fate: 'prison', at: SIM.S.t, until: SIM.S.t + 100 * SIM.DAY, ransom: 4500 };
+    const c = SIM.breakoutFor(q); ok(c && c.pid === q.id && c.sys === SIM.S.map.here && SIM.missionTargets('breakout').some(t => t.id === c.id), 'someone held: a breakout to plan where they are');
+    ok(!SIM.breakoutFor(q), 'only one request per person');
+    const mb = run('breakout', c.id); ok(typeof mb === 'object' && !q.held && q.heldBack && q.heldBack.why === 'broken out' && (SIM.S.heldBack || []).includes(q.id) && !(SIM.S.contracts || []).some(x => x.pid === q.id), 'broken out and on the way home (' + (typeof mb === 'object' ? mb.result + ': ' + mb.got.join(', ') : mb) + ')');
+  }
   const m3 = run('raider_base', SIM.missionTargets('raider_base')[0].id); ok(typeof m3 === 'object' && SIM.prizesHere().length >= 1, 'assaulting it leaves a ship to board (' + (m3.got || []).join(', ') + ')');
 }
 // ---- 90. v0.91: freight, colony spaceports, collect runs, threat and escorts ----
