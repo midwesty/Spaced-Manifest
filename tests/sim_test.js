@@ -3687,5 +3687,38 @@ SIM.advance(1440 * 2); sane(SIM.S);
   // undeliverable: comes home or is broken up
   A.S.ferries = [{ id: 'fyx', pack: pk, dest: { kind: 'station', id: 'gone', name: 'Nowhere' }, at: A.S.t }]; const mt = A.S.res.metals; A.ferryHome('fyx'); ok(!A.S.ferries.length && (A.S.res.metals > mt || A.S.fleet.some(c => c.name === pk.name)), 'undeliverable: back to us or broken up');
 }
+// ---- 155. v0.155: interdiction and giving up ----
+{
+  const mk = seed => { const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 16, 7)); A.newGame(seed); A.createCaptain({ name: { first: 'M', last: 'Ix' } }); A.econ().treasury = 50000; A.S.order.map(id => A.S.people[id]).forEach(p => { if (p && p.state === 'asleep') p.state = 'active'; }); return A; };
+  const pick = A => { const sy = A.S.map.systems.find(q => q.id !== A.D.cluster.home.id && A.factionsIn(q.id).some(x => !x.f.fixed)); return [sy, A.factionsIn(sy.id).map(x => x.f).find(x => !x.fixed)]; };
+  const A = mk(5555), sy = A.S.map.systems.find(q => q.id !== A.D.cluster.home.id && A.factionsIn(q.id).some(x => !x.f.fixed)), f = A.factionsIn(sy.id).map(x => x.f).find(x => !x.fixed);
+  ok(A.ixRisk() === null, 'no trip, no risk');
+  A.S.map.trip = { from: A.S.map.here, to: sy.id, start: A.S.t, end: A.S.t + 4 * A.DAY }; ok(!A.ixRisk() || A.ixRisk().list.every(o => o.by !== 'hunter'), 'no bounty, no hunter');
+  A.crime('raid', f.id, { seen: true, sys: sy.id }); const R = A.ixRisk(); ok(R && R.list.some(o => o.by === 'hunter') && R.chance >= 0.1 && R.chance <= 0.3, 'a bounty makes the trip risky: ' + (R && R.chance));
+  const t = A.interdict(R.list.find(o => o.by === 'hunter')); ok(t && t.kind === 'interdict' && A.S.map.trip.held, 'pulled out of transit: the trip holds');
+  const e0 = A.S.map.trip.end; A.advance(A.DAY); ok(A.S.map.trip && A.S.map.trip.end > e0, 'while held, the trip waits');
+  ok(/heir/.test(A.surrenderWhy(t.id, 'captain')), 'handing over the captain needs an heir');
+  ok(A.ixOdds(t) > 0 && A.ixOdds(t) < 1, 'CAM gives odds: ' + A.ixOdds(t));
+  const b0 = A.liveBounties().length; ok(A.ixAnswer(t, 'pay') === '' && !A.S.map.trip.held && A.liveBounties().length === b0 - 1, 'paying the hunter settles it and the trip goes on');
+  // giving up the captain
+  const B = mk(5556); { const [sy, f] = pick(B); B._sy = sy; B._f = f; } B.S.map.trip = { from: B.S.map.here, to: B._sy.id, start: B.S.t, end: B.S.t + 4 * B.DAY }; B.crime('raid', B._f.id, { seen: true, sys: B._sy.id });
+  const t2 = B.interdict(B.ixRisk().list.find(o => o.by === 'hunter')), heir = B.awake().find(p => !p.isCaptain); B.setHeir(heir.id); const cap = B.S.people[B.S.captain];
+  ok(B.surrenderWhy(t2.id, 'captain') === '' && B.surrender(t2.id, 'captain') === '', 'the captain is handed over');
+  ok(B.S.captain === heir.id && heir.isCaptain && (cap.state === 'dead' || (cap.held && cap.state === 'departed')), 'the heir commands; the captain is ' + (cap.held ? cap.held.fate : cap.state));
+  if (cap.held) { ok(B.buyBackHeld(cap.id) === '' && (B.S.heldBack || []).includes(cap.id), 'bought back'); ok(B.welcomeBack(cap.id, true) === '' && B.S.captain === cap.id && !heir.isCaptain, 'back in command'); }
+  // scapegoat and cargo
+  const C = mk(5557); { const [sy, f] = pick(C); C._sy = sy; C._f = f; } C.S.map.trip = { from: C.S.map.here, to: C._sy.id, start: C.S.t, end: C.S.t + 4 * C.DAY }; C.crime('raid', C._f.id, { seen: true, sys: C._sy.id });
+  const t3 = C.interdict(C.ixRisk().list.find(o => o.by === 'hunter')), goat = C.awake().find(p => !p.isCaptain);
+  ok(C.surrender(t3.id, 'scapegoat', goat.id) === '' && (goat.held || goat.state === 'dead') && !C.threats().length, 'a scapegoat takes the blame');
+  const t4 = C.interdict({ by: 'raider', f: C._f }); ok(t4 && C.ixAnswer(t4, 'auto') === '' && !C.threats().length && !C.S.map.trip.held, 'CAM handles raiders');
+  const t5 = C.interdict({ by: 'patrol', f: C._f }); ok(C.ixAnswer(t5, 'submit') === '' && !C.threats().length, 'a patrol search');
+  // a fight
+  const t6 = C.interdict({ by: 'patrol', f: C._f }); C.ixAnswer(t6, 'fight'); C.threatOnBattle && C.threatOnBattle({ result: 'won', faction: 'patrol' }); ok(!C.threats().length && !C.S.map.trip.held, 'won the fight: on our way');
+  // over time held people come home
+  const D2 = mk(5558); const fD = pick(D2)[1]; const p = D2.awake().find(q => !q.isCaptain); p.state = 'departed'; p.held = { f: fD.id, fname: fD.name, fate: 'prison', at: D2.S.t, until: D2.S.t + D2.DAY, ransom: 100 }; D2.S.t += 2 * D2.DAY; D2.heldDay(); ok(!p.held && (D2.S.heldBack || []).includes(p.id), 'paroled');
+  // settings and the switch
+  const E = mk(5559); const [syE, fE] = pick(E); E.S.cfg.interdict = 'auto'; E.S.map.trip = { from: E.S.map.here, to: syE.id, start: E.S.t, end: E.S.t + 4 * E.DAY }; E.interdict({ by: 'raider', f: fE }); ok(!E.threats().length, 'set to let CAM handle it: answered at once');
+  E.S.cfg.switches.interdiction = false; ok(E.ixRisk() === null, 'the switch turns it off');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

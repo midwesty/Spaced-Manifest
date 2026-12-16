@@ -1404,6 +1404,14 @@
       "exposed": {
         "bounty": 100,
         "standing": -15
+      },
+      "resisting_interdiction": {
+        "bounty": 150,
+        "standing": -8
+      },
+      "sellout": {
+        "bounty": 0,
+        "standing": -15
       }
     },
     "bounty": {
@@ -1516,7 +1524,9 @@
       "hand_over": 2,
       "double_cross": 1,
       "intimidate": 1,
-      "remove_investigator": 3
+      "remove_investigator": 3,
+      "scapegoat": 2,
+      "captain_given": 2
     },
     "shakedown": {
       "give": [
@@ -1735,6 +1745,62 @@
         "Marshal",
         "Inquisitor"
       ]
+    },
+    "_placeholder": true
+  },
+  "interdict": {
+    "_about": "v0.155: interdiction. On a risky trip (a bounty on us, banned goods aboard heading into watched space, hostile patrols or raiders where we are going) something may pull us out of transit partway. Rare: about 1 in 10 risky trips, more with a big bounty or a big load. The trip holds still until we answer. Placeholders for the Builder.",
+    "chance": 0.1,
+    "max": 0.3,
+    "perBounty": 2e-05,
+    "perUnit": 0.001,
+    "delayHours": [
+      6,
+      18
+    ],
+    "runOdds": 0.45,
+    "raiderToll": 300,
+    "raiderTake": 0.3,
+    "autoBase": 0.45,
+    "autoPerGun": 0.08,
+    "autoPerTier": -0.12,
+    "damage": [
+      4,
+      12
+    ],
+    "surrender": {
+      "cargoShare": 0.5,
+      "cargoFine": 0.3,
+      "scapegoatMax": 1500,
+      "selloutCut": 0.5,
+      "selloutStanding": -15,
+      "selloutBack": 0.3,
+      "fates": {
+        "government": [
+          "prison"
+        ],
+        "cooperative": [
+          "prison"
+        ],
+        "company": [
+          "prison",
+          "ransom"
+        ],
+        "militia": [
+          "camp"
+        ],
+        "cartel": [
+          "ransom"
+        ],
+        "cult": [
+          "camp",
+          "executed"
+        ]
+      },
+      "pirateFate": "ransom",
+      "ransom": 3000,
+      "prisonDays": 1095,
+      "campDays": 1825
     },
     "_placeholder": true
   }

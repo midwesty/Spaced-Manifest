@@ -1178,6 +1178,20 @@
    "_placeholder": true
   },
   {
+   "id": "panel:surrender",
+   "cat": "space",
+   "title": "Giving up",
+   "text": "When a bounty hunter has us, giving up is a choice with several prices. Hand over half the hold and a fine; hand over a scapegoat from the crew (only for smaller bounties, and the crew won't forget); sell out another faction (they'll hate us, and word may spread); or hand over the captain, which settles the bounty and puts our heir in command. You need an heir named for that one. People we hand over can be bought back, or come home when their time is served, and a captain who returns can take command again or serve as crew.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:interdiction",
+   "cat": "space",
+   "title": "Pulled out of transit",
+   "text": "On a risky trip (a bounty on us, banned goods aboard, hostile patrols or raiders where we're going) something may stop us partway. It's rare. The trip holds still until we answer: fight it out, let CAM handle it (it shows the odds), run for it, pay them off, let a patrol search us, or give up to a hunter. Settings → Game sets whether it pauses and asks (the default), lets CAM handle it, or always tries to run first. Seed ships let CAM handle it.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:shipdrop",
    "cat": "space",
    "title": "Supplies from a station",

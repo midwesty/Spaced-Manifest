@@ -400,6 +400,20 @@ def steps(pg, name):
         pg.screenshot(path=f'{SHOTS}/{name}_5h8_trail.png', full_page=True)
         pg.locator('#investigators [data-inv$=":scare"]').first.click(); pg.wait_for_timeout(300)
     pg.evaluate("SIM.S.inv = []; SIM.S.trail = {}; SIM.S.bounties = []; SIM.S.threats = []")
+    # v0.155: pulled out of transit by a hunter; the give-up menu
+    ixid = pg.evaluate("""(() => { for (const sy of SIM.S.map.systems) { if (sy.id === SIM.D.cluster.home.id) continue; const f = SIM.factionsIn(sy.id).map(x => x.f).find(x => !x.fixed); if (!f) continue;
+      SIM.crime('raid', f.id, { seen: true, sys: sy.id }); SIM.S.map.trip = { from: SIM.S.map.here, to: sy.id, start: SIM.S.t, end: SIM.S.t + 4 * SIM.DAY }; const R = SIM.ixRisk(); const o = R && R.list.find(x => x.by === 'hunter'); const t = o && SIM.interdict(o); return t ? t.id : ''; } return ''; })()""")
+    if not ixid: errors.append(f'{name}: could not set up an interdiction')
+    else:
+        pg.wait_for_timeout(800); pg.click('[data-tab="missions"]'); pg.click('[data-msub="factions"]'); pg.wait_for_timeout(400)
+        if pg.locator(f'[data-thr^="{ixid}:"]').count() < 5: errors.append(f'{name}: the interdiction has too few choices')
+        pg.screenshot(path=f'{SHOTS}/{name}_5h7_interdict.png', full_page=True)
+        pg.locator(f'[data-thr="{ixid}:surrender"]').click(); pg.wait_for_timeout(300)
+        if pg.locator('.sheet [data-sur]').count() < 4: errors.append(f'{name}: the give-up menu is short')
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+        pg.locator(f'[data-thr="{ixid}:pay"]').click(); pg.wait_for_timeout(300)
+        if pg.evaluate("SIM.threats().some(t => t.kind === 'interdict')"): errors.append(f'{name}: paying the hunter did not end the interdiction')
+    pg.evaluate("SIM.S.map.trip = null; SIM.S.bounties = []; SIM.S.threats = []; UI_DEBUG.paused = false")
     if vid:   # v0.147: buying in, and the galaxy market
         svid = pg.evaluate("(() => { for (const sy of SIM.S.map.systems) { if (sy.id === SIM.D.cluster.home.id) continue; for (const v of SIM.villagesIn(sy.id)) if (SIM.factionsAt(v.id).length && !SIM.isRuined(v.id)) return v.id; } return ''; })()")
         pg.evaluate("id => UI_DEBUG.openStakes(id)", svid); pg.wait_for_timeout(300)

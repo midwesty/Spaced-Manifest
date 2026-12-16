@@ -857,3 +857,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Take the Moss Largo's helm: the inbox shows your ship's updates too, tagged with its name.
 - [ ] Back on your ship with "keep running" ticked: the station's updates arrive while you play.
 - [ ] Set the station to "While you're away: Paused", close the game for a while, come back: it didn't run while everyone was away.
+
+## v0.155 — interdiction
+- [ ] With a bounty on you, take a few trips: now and then (about 1 in 10) the game pauses: "pulled us out of transit". Space → Factions shows the choices; the trip resumes after you answer.
+- [ ] Try 🎲 Let CAM handle it, 🏃 Run, 💰 Pay, and 🏳 Give up… (each option reads clearly; the captain option says to name an heir first).
+- [ ] Hand someone over, then buy them back from ⚖ Our people held. With a captain: choose take command again or serve as crew.
+- [ ] Settings → Game → When something pulls us out of transit: try "Let CAM handle it".
