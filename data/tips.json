@@ -1206,6 +1206,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:politics",
+   "cat": "space",
+   "title": "Politics",
+   "text": "Every system has a council: a seat for each place with someone running its land. A place whose land we run gives us its seat (buy it, win its election, or take it in a coup). Our company can lobby for a seat's worth of say for a few weeks, legally; a front can own an official, which keeps costing every week and can be traced. With a majority we pass laws for that system: legalise a banned good, put tariffs on traders (weekly income), or friendly courts (our deeds there are seen less). Laws go into the shared galaxy record, so friends who visit live under them too. A front can also rig an election we're backing.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:frontsvc",
    "cat": "space",
    "title": "A front's services",

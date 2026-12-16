@@ -486,6 +486,8 @@ def steps(pg, name):
                 pg.locator('[data-frrt]').first.click(); pg.wait_for_timeout(300)
                 if pg.evaluate("(SIM.fronts()[0].routes || []).length") != 1: errors.append(f'{name}: starting a smuggling run failed')
                 no_overflow(pg, name, 'front services')
+        if pg.locator('#polcard').count() < 1: errors.append(f'{name}: no Politics card')   # v0.172
+        else: no_overflow(pg, name, 'politics')
         pg.evaluate("(() => { SIM.S.fronts = []; SIM.S.asFront = null; })()")
     if home0: pg.evaluate(f"SIM.S.map.here = '{home0}'")
     if pg.locator('[data-cargochip]').count():   # v0.157: the cargo chip opens the hold

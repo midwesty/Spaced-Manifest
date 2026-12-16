@@ -383,3 +383,8 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 - Dirty money (F.cash) from the fence pays upkeep first; laundering through the company: launderPerWeek + launderPerStrongroom per strongroom (front's and company's), launderCut lost, launderTrace chance to lead part of the trail to us.
 - A lost deed fight as a front: captureChance one of its people is caught (trail × captureTrail there; small chance they name us).
 - Cutting loose: the ship goes (removed) or the company keeps it (cutTrace doubled).
+
+### Politics as built (v0.172)
+- sysCouncil(sid): a seat per place with a land holder, plus one lobbied seat (company, lobbyWeeks) and one per front official there. Majority = ours × 2 > total.
+- Laws are galaxy-record entries { k: 'law', s: system gid, law, g, off } kept forever; newest per law and good wins, so a repeal is another entry. legalise removes the good from placeBans for everyone; tariff pays its maker weekly; courts lower its maker's witness chance there.
+- Rigging adds rigBoost to election support and is a front crime when the vote resolves.

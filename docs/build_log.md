@@ -1,5 +1,11 @@
 # Build log
 
+## v0.172.0 — F3: politics (Dec 16, 2026)
+- 🏛 Politics (Space → Factions): every system with settlements has a council, a seat for each place where someone runs the land. For each system where we hold land, the company is known, or a front is known, it shows our seats, where they come from, and the laws standing there.
+- Seats: each place whose land we run is ours (bought, elected, or taken in a coup). 🏢 The company can lobby for a seat's worth of say for 6 weeks (1,500, legal). 🎭 A front can own an official (3,000 to start, 400 a week, a bribe that can be traced; unpaid, they answer to someone else).
+- With a majority we pass laws for the whole system, and repeal them: Legalise a good (it stops being banned there, for everyone), Tariffs (400 a week to us), Friendly courts (our deeds there are seen less). Laws go into the shared galaxy record, so friends visiting live under them too. No hub change was needed: the record already travels with check-ins.
+- 🗳 A front can fix the count in an election we're backing (2,000): a big jump in support, and a crime against whoever runs the place if it's noticed.
+- A switch in Settings (Politics), on by default.
 ## v0.171.0 — F2: a front's services and coups (Dec 16, 2026)
 - 🧰 Services on each front (Space → Factions → Fronts):
   - 📦 Smuggling runs between two systems where the front is known (up to three): 600 credits of dirty money a week each, unless watchers seize a run. Militias and governments at either end make that likelier; bribes at both ends halve it. A seized run makes its trail there hotter.

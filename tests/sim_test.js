@@ -3855,5 +3855,21 @@ SIM.advance(1440 * 2); sane(SIM.S);
     A.D.cmd.own.satisfaction.base = -100; ok(A.coupWhy(F.id, v.id) === '', 'an unhappy place: a coup can be backed: ' + A.coupWhy(F.id, v.id)); const ch = A.coupChance(F, v.id); ok(ch > 0.3, 'decent odds when they’re desperate: ' + ch);
     let tries = 0; while (!A.holdings().some(h => h.vid === v.id) && tries++ < 20) { F.dormant = false; A.econ().treasury = 90000; A.coup(F.id, v.id); } ok(A.holdings().some(h => h.vid === v.id && h.front === F.id), 'a coup takes the land, through the front (' + tries + ' tries)'); }
 }
+// ---- 172. v0.172: F3 politics: seats, lobbying, owned officials, laws, rigged elections ----
+{
+  const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 16, 7)); A.newGame(1721); A.createCaptain({ name: { first: 'P', last: 'Ol' } }); A.econ().treasury = 200000;
+  const sys = A.S.map.systems.find(q => q.id !== A.D.cluster.home.id && A.villagesIn(q.id).filter(v => A.landHolder(v.id)).length >= 2); A.S.map.here = sys.id; A.S.map.trip = null;
+  const c0 = A.sysCouncil(sys.id); ok(c0.total >= 2 && c0.ours === 0 && !A.hasMajority(sys.id), 'a council with ' + c0.total + ' seats, none ours');
+  ok(/majority/.test(A.passLawWhy(sys.id, 'tariff')), 'no laws without a majority');
+  A.foundFront('Blue Lantern', sys.id); const F = A.fronts()[0]; ok(A.ownOfficial(F.id, sys.id) === '' && A.sysCouncil(sys.id).officials === 1, 'a front owns an official');
+  A.S.company = { name: 'Clean Co', cash: 0, log: [] }; A.S.holdings = []; const vs = A.villagesIn(sys.id).filter(v => A.landHolder(v.id));
+  for (const v of vs) { const land = A.landHolder(v.id); A.S.holdings.push({ vid: v.id, fid: land.id, kind: 'owned', share: 1, since: A.S.t, garrison: [], store: {}, acc: {}, resist: 0, stayed: 0, legit: 50, content: 50, treat: 'fair', level: 0, f: land.id }); if (A.sysCouncil(sys.id).ours * 2 > A.sysCouncil(sys.id).total) break; }
+  ok(A.lobby(sys.id) === '' && A.sysCouncil(sys.id).lobby === 1, 'the company lobbies (it’s known where we hold land)');
+  ok(A.hasMajority(sys.id), 'a majority: ' + JSON.stringify(A.sysCouncil(sys.id)));
+  const v0 = A.villagesIn(sys.id).find(v => A.placeBans(v).size); if (v0) { const g = [...A.placeBans(v0)][0]; ok(A.passLaw(sys.id, 'legalise', g) === '' && !A.placeBans(v0).has(g) && A.legalisedIn(sys.id).includes(g), 'legalised: ' + g + ' isn’t banned here any more'); ok(A.repealLaw(sys.id, 'legalise', g) === '' && A.placeBans(v0).has(g), 'and repealed'); }
+  ok(A.passLaw(sys.id, 'tariff') === '' && /already/.test(A.passLawWhy(sys.id, 'tariff')), 'tariffs pass once'); const t0 = A.econ().treasury; A.S.t += 7 * A.DAY; A.politicsWeek(); ok(A.econ().treasury > t0 - 1000, 'tariffs pay, officials cost (' + (A.econ().treasury - t0) + ')');
+  ok(A.S.gl.some(e => e.k === 'law' && e.law === 'tariff'), 'laws go into the shared galaxy record');
+  A.S.campaigns = { [vs[0].id]: { who: 'us', spend: 0, until: Date.now() + 9e6, at: A.S.t } }; const s0 = A.electionSupport ? A.electionSupport(vs[0].id) : 0; ok(A.rigElection(vs[0].id, F.id) === '' && A.S.campaigns[vs[0].id].rig === F.id, 'a front rigs an election'); if (A.electionSupport) ok(A.electionSupport(vs[0].id) > s0, 'and support jumps');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

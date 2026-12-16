@@ -184,7 +184,8 @@ A new mission type alongside the automated combat. Built in three playable stage
 - [ ] F1 second half, part 2: each front's HQ you take the helm of (hideout like a small station, or a ship like a seed ship), its own crew and rooms; "do it as the front" (the front takes the bounty and the trail, with a chance it's traced to us); money moving and captured members add to trails; launder through the company; move the HQ; cut the front loose.
   - [x] F2 (v0.169–v0.171): fence, safe house, smuggling runs, bribes, raider haven, coups.
   - [ ] F2, fleet partners (contracts, then partners; a shared HQ later): needs a hub script change; waiting on Mat.
-  - [ ] F3: politics: seats, campaigns (legal lobbying for companies, bribes and rigging for fronts), laws that apply to everyone in the galaxy, friends included.
+  - [x] F3 (v0.172): seats, lobbying, owned officials, rigged elections, laws (legalise, tariffs, friendly courts) in the shared galaxy record.
+  - [ ] Later for F3: more laws (curfews, trade bans on rivals), councils voting against us, exposure of a front taking its company down with it.
   - [ ] Later: fleet mates raiding each other's company freighters (with PvP).
   - [ ] Later (E2 leftovers): our company's freighters flying as traffic ships; a colony charter that founds a real colony. (Colonies selling their surplus: built v0.157.)
   - [x] A 📦 cargo chip in the top bar that opens the hold (v0.157).

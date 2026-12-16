@@ -1370,6 +1370,10 @@
       "max": 0.95
     },
     "crimes": {
+      "rigging": {
+        "bounty": 500,
+        "standing": -20
+      },
       "coup": {
         "bounty": 800,
         "standing": -30
@@ -1889,5 +1893,22 @@
     "heatDays": 60,
     "maxFronts": 5,
     "_placeholder": true
+  },
+  "politics": {
+    "_about": "v0.172 (phase F3): seats, campaigns and laws. A system's council has a seat per place with someone holding its land; we hold the seats of places whose land we run, plus lobbied seats (company, legal) and owned officials (a front, crooked). A majority passes laws for that system; laws go into the shared galaxy record, so friends visiting see them too. Placeholders for the Builder.",
+    "_placeholder": true,
+    "lobbyCost": 1500,
+    "lobbyWeeks": 6,
+    "ownCost": 3000,
+    "ownWeek": 400,
+    "rigCost": 2000,
+    "rigBoost": 20,
+    "tariffWeek": 400,
+    "courtsWitness": 0.6,
+    "laws": [
+      { "id": "legalise", "label": "Legalise a good", "about": "Pick a good banned here: it stops being banned in this system, for everyone." },
+      { "id": "tariff", "label": "Tariffs", "about": "Traders here pay a levy: a weekly income for us. Merchants grumble." },
+      { "id": "courts", "label": "Friendly courts", "about": "Judges and watchmen who owe us: our deeds here are seen less often." }
+    ]
   }
 }

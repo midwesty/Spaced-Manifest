@@ -951,3 +951,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] A front known in two systems: start a smuggling run; a week later its strongbox has dirty money (or a run was seized).
 - [ ] Bribe an official; tick the raider haven; watch the weekly log line.
 - [ ] Find an unhappy place, pick the front under Do it as, Back a coup.
+
+## v0.172 — politics
+- [ ] Space → Factions → 🏛 Politics: seats per system. Lobby with the company; own an official with a front.
+- [ ] With a majority, pass a law (legalise a banned good, tariffs, friendly courts) and repeal one.
+- [ ] In an election you're backing, rig it through a front.
