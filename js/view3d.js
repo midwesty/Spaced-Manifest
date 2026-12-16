@@ -437,6 +437,7 @@ function hullView(container, SIM, opts) {
         const ck = new T.Mesh(box(0.12, 0.14, Wd * 0.6), glow(0x9fe6ff)); ck.position.set(L / 2 + 0.02, 0.05, 0); g3.add(ck);
         const eg = new T.Mesh(new T.CircleGeometry(0.1, 10), glow(0xffb06a)); eg.position.set(-L / 2 - 0.01, 0, 0); eg.rotation.y = -Math.PI / 2; g3.add(eg); engines.push(eg);
       } else g3.add(new T.LineSegments(new T.EdgesGeometry(box(L, 0.32, Wd)), new T.LineBasicMaterial({ color: 0xf0a63a })));
+      g3.traverse(o => { o.userData.vessel = { kind: 'craft', id: c.id }; });   // v0.159: tap for its card
       g3.position.copy(anchor(S, bp.deck, bp.x, bp.y, bp.face)).add(n.clone().multiplyScalar(0.9 + k * 0.9));
       if (bp.face === 'top' || bp.face === 'bottom') g3.position.x += (k - 1) * 0.4;
       g3.traverse(o => { o.userData.craftId = c.id; });
@@ -451,7 +452,7 @@ function hullView(container, SIM, opts) {
         if (st >= 2) { const fl = st >= 4 ? 1 : Math.max(0.3, (f - 0.5) * 2 + 0.3); add(g4, box(L * Math.min(1, fl), H * 0.45, W * 0.94), toon(MAIN.clone().multiplyScalar(1.08).getHex()), [-L * (1 - Math.min(1, fl)) / 2, H * 0.24, 0], null, 1.04); }
         if (st >= 3) { add(g4, box(L * 0.92, 0.05, W + 0.02), toon(0x6fbf5a), [0, 0.02, 0], null, 0); const ck = new T.Mesh(box(0.14, 0.18, W * 0.5), glow(0x9fe6ff)); ck.position.set(L / 2 + 0.02, 0.12, 0); g4.add(ck); }
         if (st >= 4) { const eg = new T.Mesh(new T.CircleGeometry(0.16, 12), glow(0xffb06a)); eg.position.set(-L / 2 - 0.01, 0, 0); eg.rotation.y = -Math.PI / 2; g4.add(eg); engines.push(eg); }
-        g4.position.copy(anchor(S, bp.deck, bp.x, bp.y, bp.face)).add(n.clone().multiplyScalar(1.2 + k * 1.1)); g4.userData.seedYard = st; ship.add(g4); ship.userData.seedYard = st; } }
+        g4.position.copy(anchor(S, bp.deck, bp.x, bp.y, bp.face)).add(n.clone().multiplyScalar(1.2 + k * 1.1)); g4.userData.seedYard = st; g4.traverse(o => { o.userData.vessel = { kind: 'seed' }; }); ship.add(g4); ship.userData.seedYard = st; } }
     // v0.97: company ships in their own colours: hired teams' craft in a berth, shuttle lines at the visitor terminal (they come and go)
     for (const ls of leaseShips(S)) {
       const bp = (S.parts || []).find(p => p.room === ls.at); if (!bp) continue;
@@ -463,7 +464,7 @@ function hullView(container, SIM, opts) {
       const ck = new T.Mesh(box(0.12, 0.14, Wd * 0.6), glow(0x9fe6ff)); ck.position.set(L / 2 + 0.02, 0.05, 0); g3.add(ck);
       const eg = new T.Mesh(new T.CircleGeometry(0.1, 10), glow(0xffb06a)); eg.position.set(-L / 2 - 0.01, 0, 0); eg.rotation.y = -Math.PI / 2; g3.add(eg); engines.push(eg);
       const to = anchor(S, bp.deck, bp.x, bp.y, bp.face).add(n.clone().multiplyScalar(0.9 + k * 0.9)); if (bp.face === 'top' || bp.face === 'bottom') to.x += (k - 1) * 0.4;
-      g3.position.copy(to); ship.add(g3);
+      g3.traverse(o => { o.userData.vessel = { kind: 'lease', id: ls.id }; }); g3.position.copy(to); ship.add(g3);
       if (ls.arrive && !calm()) anims.push({ kind: 'arrive', obj: g3, from: to.clone().add(n.clone().multiplyScalar(8)), to: to.clone(), t0: performance.now() / 1000 });
       else anims.push({ kind: 'bob', obj: g3, base: g3.position.y, phase: k * 3 });
     }
@@ -564,9 +565,9 @@ function hullView(container, SIM, opts) {
     if (!ship || !opts.onTap) return;
     const rc = cv.getBoundingClientRect(); ndc.set((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
     ray.setFromCamera(ndc, cam);
-    const hits = ray.intersectObjects(ship.children, true).filter(h => h.object === hullMesh || h.object.userData.partId);
+    const hits = ray.intersectObjects(ship.children, true).filter(h => h.object === hullMesh || h.object.userData.partId || h.object.userData.vessel);
     if (!hits.length) return;
-    const h = hits[0]; if (h.object.userData.partId) return opts.onTap({ part: h.object.userData.partId });
+    const h = hits[0]; if (h.object.userData.vessel) return opts.onTap({ vessel: h.object.userData.vessel }); if (h.object.userData.partId) return opts.onTap({ part: h.object.userData.partId });
     const n = h.face.normal, p = h.point.clone().sub(ship.position);
     const face = n.y > 0.5 ? 'top' : n.y < -0.5 ? 'bottom' : n.x > 0.5 ? 'e' : n.x < -0.5 ? 'w' : n.z > 0.5 ? 's' : 'n';
     const x = Math.floor(p.x / C - n.x * 0.01), y = Math.floor(p.z / C - n.z * 0.01), L = Math.floor(p.y / DH - n.y * 0.01), d = levels[L];

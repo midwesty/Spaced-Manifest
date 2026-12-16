@@ -883,3 +883,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Colony: Governor opens the picker with a "No governor" button.
 - [ ] Shore leave (world, and aboard a docked fleet ship), rescue or retake teams, booking a line, founding a colony: all pickers.
 - [ ] A colony with captives: pay the ransom works with no stray error.
+
+## v0.159 — seed ship alongside, exterior cards
+- [ ] A finished seed ship: 🛠 Bring it alongside. It shows in 🚢 Vessels; take its helm and build something; come back.
+- [ ] 👥 Send people over (try awake crew and sleepers), 📦 Move supplies, ↩ Bring someone back.
+- [ ] Travel somewhere: it comes with you.
+- [ ] 🚀 Launch it once it has crew, people and fuel.
+- [ ] Exterior view: tap one of your docked craft, a company ship and the seed ship: each opens its card (no building warning).
+- [ ] Ship → Fleet shows the Seed ships card too.

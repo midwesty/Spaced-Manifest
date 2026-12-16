@@ -1114,6 +1114,18 @@ def steps(pg, name):
                     pg.screenshot(path=f'{SHOTS}/{name}_49d_seed_helm.png')
                     pg.click('#helmback'); pg.wait_for_timeout(1800)
                     if pg.locator('#helmbar').count(): errors.append(f'{name}: could not leave the seed ship helm')
+        # v0.159: a second seed ship comes alongside: its own vessel; people cross over with the picker
+        pg.evaluate("(() => { SIM.S.seedYard = { name: 'Bramble', start: 0, until: 0, ready: true }; UI_DEBUG.renderAll(); })()"); pg.click('[data-tab="missions"]'); pg.click('[data-msub="colonies"]'); pg.wait_for_timeout(500)
+        if pg.locator('#seedalong').count() < 1: errors.append(f'{name}: no Bring it alongside for a ready seed ship')
+        else:
+            pg.click('#seedalong'); pg.wait_for_timeout(2500)
+            if pg.locator('[data-seedact="send"]').count() < 1: errors.append(f'{name}: the seed ship did not come alongside')
+            else:
+                pg.click('[data-seedact="send"]'); pg.wait_for_selector('[data-pk^="seedsend:"]'); pg.locator('[data-pk^="seedsend:"]').first.click(); pg.wait_for_timeout(200); pg.click('#ssgo'); pg.wait_for_timeout(600)
+                if pg.evaluate("SIM.S.order.filter(id => (SIM.S.people[id].fleet || {}).to === 'Bramble').length") < 1: errors.append(f'{name}: nobody crossed to the seed ship alongside: ' + pg.inner_text('#seedcard')[:200])
+                pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
+                if pg.locator('[data-fleet]').count(): pg.click('[data-fleet]'); pg.wait_for_timeout(400)
+                if pg.locator('#seedcard').count() < 1: errors.append(f'{name}: no Seed ships card under Ship → Fleet')
         pg.evaluate('UI_DEBUG.paused = false')
     # v0.121: someone asks to leave; the inbox has their request with the answers
     if pg.locator('#helmbar').count(): pg.click('#helmback'); pg.wait_for_timeout(1500)

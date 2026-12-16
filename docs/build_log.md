@@ -1,5 +1,12 @@
 # Build log
 
+## v0.159.0 — the seed ship alongside, and cards for everything outside the ship (Dec 16, 2026)
+- A finished seed ship can now come alongside before it goes: 🛠 Bring it alongside (Colonies → Seed ships, and now also Ship → Fleet). It becomes a vessel of its own riding with the Gale wherever we go, shows in 🚢 Vessels, and you can take its helm to build and set it up.
+- From its card: 👥 Send people over (the people picker, awake crew and sleepers; instant while alongside, sleepers need room in its cryo bays), ↩ Bring people back, 📦 Move supplies (it keeps its own stores, both ways), and 🚀 Launch once it has an awake crew member, enough people for a colony and fuel.
+- "Load and launch now" is still there for a quick send-off straight from the docking bay.
+- Everything floating outside the ship in the exterior view opens a card when tapped, instead of the click falling through to building: our craft (class, status, condition, Send to…, Refit), company ships (who they are), and the seed ship (progress, Take the helm).
+- Each craft class has a small picture of its own (shuttle, gunship, freighter), shown on craft cards.
+- Fixed: adopting a pet picks the first free person by default again (choose someone else with the picker).
 ## v0.158.0 — the people picker, part 2 (Dec 16, 2026)
 - New quick filters in every picker: Everyone, Free now (no job right now), Hurt or ill, Low mood, Council. (Healthy and Good mood matched nearly everyone, so they're gone.)
 - The picker now runs nearly every list of people in the game: supply-run pilot and passengers, booking seats on a company line, meeting a flight (people to send and bring back), founding a colony, rescue and retake teams, shore leave (on a world and aboard a fleet ship), station orders, seed-ship crews, ride along, adopting a pet, a colony's governor, a mentor, and the company manager.

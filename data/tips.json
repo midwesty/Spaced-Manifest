@@ -1206,6 +1206,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:seedalong",
+   "cat": "colonies",
+   "title": "A seed ship alongside",
+   "text": "Brought alongside, a finished seed ship is a vessel of its own riding with us wherever we go. Take its helm from 🚢 Vessels to build inside it and set it up. Send crew and sleepers over (they cross at once, sleepers to its cryo bay) and move supplies either way from its card: it keeps its own stores. When it has at least one awake crew member, enough people for a colony and some fuel, launch it.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:shipdrop",
    "cat": "space",
    "title": "Supplies from a station",

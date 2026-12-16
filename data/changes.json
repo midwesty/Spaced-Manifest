@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.159.0",
+   "date": "Dec 16, 2026",
+   "title": "the seed ship alongside, and cards for everything outside the ship",
+   "items": [
+    "A finished seed ship can now come alongside before it goes: 🛠 Bring it alongside (Colonies → Seed ships, and now also Ship → Fleet). It becomes a vessel of its own riding with the Gale wherever we go, shows in 🚢 Vessels, and you can take its helm to build and set it up.",
+    "From its card: 👥 Send people over (the people picker, awake crew and sleepers; instant while alongside, sleepers need room in its cryo bays), ↩ Bring people back, 📦 Move supplies (it keeps its own stores, both ways), and 🚀 Launch once it has an awake crew member, enough people for a colony and fuel.",
+    "\"Load and launch now\" is still there for a quick send-off straight from the docking bay.",
+    "Everything floating outside the ship in the exterior view opens a card when tapped, instead of the click falling through to building: our craft (class, status, condition, Send to…, Refit), company ships (who they are), and the seed ship (progress, Take the helm).",
+    "Each craft class has a small picture of its own (shuttle, gunship, freighter), shown on craft cards.",
+    "Fixed: adopting a pet picks the first free person by default again (choose someone else with the picker)."
+   ]
+  },
+  {
    "v": "v0.158.0",
    "date": "Dec 16, 2026",
    "title": "the people picker, part 2",

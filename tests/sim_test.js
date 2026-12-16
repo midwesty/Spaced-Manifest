@@ -3736,5 +3736,27 @@ SIM.advance(1440 * 2); sane(SIM.S);
     A.S.map.here = j.destSys; A.S.map.trip = null; A.jobsDay(); ok(a.picked, 'picked up the stranded crew'); A.S.map.here = j.sys; A.jobsDay(); ok(!Q.active.includes(a) && A.econ().treasury === j.pay, 'home again: paid'); }
   if (seen.scan) { const j = seen.scan, Q = A.fjobs(), a = Object.assign({}, j, { taken: A.S.t, until: A.S.t + 99 * A.DAY }); Q.active.push(a); for (const pl of A.sysOf(j.destSys).planets) pl.scan = Math.max(pl.scan || 0, 1); A.jobsDay(); ok(!Q.active.includes(a), 'charted: done'); }
 }
+// ---- 159. v0.159: the seed ship alongside: its own vessel, people and supplies across, then launch ----
+{
+  const fl = Object.assign(data(), { fleet: load('fleet.json') }), H = freshSim(); H.setData(fl); H.newGame(5959); H.createCaptain({ name: { first: 'M', last: 'Seed' } });
+  H.S.order.map(id => H.S.people[id]).filter(p => p && p.state === 'asleep').slice(0, 3).forEach(p => { p.state = 'active'; }); H.S.res.fuel = 500;
+  ok(/No seed ship/.test(H.seedAlongsideWhy()), 'nothing to bring alongside yet');
+  H.S.seedYard = { name: 'Sprout', start: H.S.t, until: H.S.t, ready: true };
+  const r = H.seedAlongside(); ok(r.pack && r.pack.alongside && H.S.seedYard.alongside === r.id, 'brought alongside');
+  ok(/alongside/.test(H.seedLaunchWhy({ dest: H.S.map.here })), 'the old load-and-launch steps aside while it’s alongside');
+  const X = freshSim(); X.setData(fl); X.newGame(77); X.createCaptain(Object.assign({}, fl.fleet.seed.captain)); ok(X.makeSeedShip(r.pack) === '' && X.S.seedShip.alongside && !X.S.seedShip.voyage, 'its own game, riding alongside');
+  ok(/at least one awake/.test(X.seedReadyWhy()), 'not ready to launch empty');
+  const aw = H.awake().filter(p => !p.isCaptain).slice(0, 2).map(p => p.id), sl = H.S.order.map(id => H.S.people[id]).filter(p => p.state === 'asleep').slice(0, 10).map(p => p.id);
+  ok(X.seedRoomFor(sl.length) === '', 'room in its cryo bay for ' + sl.length);
+  const sent = H.seedSendPeople(aw.concat(sl), X.S.order); ok(sent.people && sent.people.length === 12 && H.S.people[aw[0]].state === 'departed', 'they cross over');
+  ok(X.seedTakePeople(sent.people) === '' && X.S.order.length >= 13 && X.S.people[sl[0]].state === 'asleep' && X.S.people[aw[0]].state === 'active', 'and arrive: awake at work, sleepers in pods');
+  ok(H.seedMoveRes('fuel', 50) === '' , 'fuel across'); X.S.res.fuel += 50; ok(X.seedReadyWhy() === '', 'ready to launch: ' + X.seedReadyWhy());
+  const back = X.seedGiveBack([aw[1]]); H.seedRecall(back); ok(H.S.people[aw[1]].state === 'active' && !X.S.people[aw[1]], 'brought one back');
+  ok(/at least 12/.test(X.seedReadyWhy()), 'and now it’s one short: ' + X.seedReadyWhy());
+  const more = H.seedSendPeople([aw[1]], X.S.order); X.seedTakePeople(more.people);
+  X.seedFollow('elsewhere_sys'); ok(X.S.map.here === 'elsewhere_sys', 'it goes where we go'); X.S.map.here = H.S.map.here;
+  const dest = H.S.map.systems.find(q => q.id !== H.S.map.here && X.tripFor(q.id)); ok(dest && X.seedDepart(dest.id) === '' && X.S.map.trip && X.S.seedShip.voyage && !X.S.seedShip.alongside, 'cast off');
+  ok(H.seedLaunchAlong(dest.id) === '' && !H.S.seedYard && H.S.seedShips.find(x => x.id === r.id).dest === dest.id, 'the docking bay is free again');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

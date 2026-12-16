@@ -161,7 +161,7 @@ A new mission type alongside the automated combat. Built in three playable stage
   - [x] Picker filters (v0.158): Free now, Hurt or ill, Low mood replace Healthy and Good mood.
   - [ ] Later: counts on the picker's filter buttons (Mat isn't sure they'd help).
   - [ ] Later: food or supply bonuses for a crew docked at a station or alongside another of our ships.
-  - [ ] (Scoped Dec 16) Seed ship as a real vessel while it waits: when finished it rides alongside the Gale, shows in 🚢 Vessels, and you can take its helm to build and equip it before launch; it travels with us until launched. The Seed ships card also appears under Ship → Fleet. Check the build-site visual in the exterior view.
+  - [x] (v0.159) Seed ship as a real vessel while it waits: when finished it rides alongside the Gale, shows in 🚢 Vessels, and you can take its helm to build and equip it before launch; it travels with us until launched. The Seed ships card also appears under Ship → Fleet. Check the build-site visual in the exterior view.
   - [ ] (Scoped Dec 16) Fleet tab redesign: every section collapsible (Berths, Shipyard, Supply runs, Our craft); the shipyard as a compact grid of cards with a picture per class (shuttle, gunship, freighter); our craft as a sortable, filterable list or grid with class pictures, status and condition; use the wide screen's side columns.
   - [ ] (Scoped Dec 16) Cargo chip: when craft carrying part of the hold are away, say so (the hold can read 340/220 while they're out).
   - [ ] Later for interdiction: rescue missions for people held (break them out of prison or a camp); fleet mates' hunters; interdicting other ships ourselves.
