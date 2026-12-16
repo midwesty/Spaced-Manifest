@@ -1498,7 +1498,12 @@ def steps(pg, name):
                 if pg.locator('#distress [data-sortie^="fight|"]').count():
                     pg.locator('#distress [data-sortie^="fight|"]').first.click(); pg.wait_for_timeout(400)
                     if pg.locator('.sheet #soGo').count() < 1: errors.append(f'{name}: the response planner did not open')
-                    else:
+                    else:   # v0.166: sorting by a skill column and Fill the team
+                        if pg.locator('.sheet [data-pksort="sortie:raw:piloting"]').count():
+                            pg.click('.sheet [data-pksort="sortie:raw:piloting"]'); pg.wait_for_timeout(300)
+                            if pg.evaluate("(UI_DEBUG.pk.sortie || {}).sort") != 'raw:piloting': errors.append(f'{name}: sorting the response team by Flying did nothing')
+                        else: errors.append(f'{name}: no Flying column to sort the response team')
+                        if pg.locator('.sheet #soFill').count() < 1: errors.append(f'{name}: no Fill the team in the response planner')
                         pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_47_planner.png')
                         if pg.locator('.sheet #soGo').is_enabled():
                             pg.click('.sheet #soGo'); pg.wait_for_timeout(400)

@@ -2702,6 +2702,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
       else ok(true, 'no craft ready to test with (' + why + ')'); } }
   // a call in another system needs a craft that can jump, and crew; it takes real travel time
   const far = C.S.distress.find(d => d.sys !== C.S.map.here && C.S.t < d.until);
+  if (far) { const fl = C.fillSortie({ kind: 'fight', target: far.id, craft: [], crew: [] }); ok(Array.isArray(fl.crew) && Array.isArray(fl.craft), 'v0.166: Fill the team works with nothing picked'); if (fl.craft.length) { const f2 = C.fillSortie({ kind: 'fight', target: far.id, craft: fl.craft, crew: [] }); ok(f2.crew.length >= 1, 'and fills the seats of the craft picked: ' + f2.crew.length); } }
   if (far) { const o = C.autoSortie('fight', far.id); ok(o.craft.length === 0 ? /craft/.test(C.canSortie(o)) : o.crew.length >= o.craft.length, 'far away: it takes craft and crew (' + (C.canSortie(o) || 'ready') + ')'); }
   // unanswered calls become wrecks (or they get away); survivors hold out 5–30 days
   C.D.trf.npc.raids.outcomes.helped = 0; C.D.trf.npc.raids.outcomes.taken = 0; C.D.trf.npc.raids.outcomes.lost = 0; C.D.trf.npc.raids.outcomes.wrecked = 1;

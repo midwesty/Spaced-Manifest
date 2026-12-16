@@ -1,5 +1,9 @@
 # Build log
 
+## v0.166.0 — picker sorting fixed; Fill the team for responses and rescues (Dec 16, 2026)
+- Fixed: tapping a column to sort did nothing in pickers whose columns are skills or roles (Answer the call and Plan a rescue: Gunnery, Flying, Medicine; mission teams: Pilot, Lead and the specialist role). Every picker sorts by every column now.
+- Answer the call and Plan a rescue list everyone awake (they showed only the top 14 by gunnery and flying), with what each person is doing now.
+- ✨ Fill the team in both: it seats the best gunners and pilots (and medics, for a rescue) in the craft you picked, or picks craft and crew for you if you haven't.
 ## v0.165.0 — fronts, part 1: someone else takes the blame (Dec 16, 2026)
 - Space → Factions → 🎭 Fronts: set up a front where we are (5,000 credits, then 250 a week; up to 5). Its hideout is in that system; its reach runs 40 light years from there, never across a portal and never at Landfall.
 - 🎭 Do it as: on the shady side of a place, when hailing a trader, and on the Fronts card. Deeds done as a front within its reach (rackets, raids, blockades, occupying, commandeering, razing, attacking traders, kidnapping, breakouts) put the bounty, the standing hit and the trail on the front, not us.

@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.166.0",
+   "date": "Dec 16, 2026",
+   "title": "picker sorting fixed; Fill the team for responses and rescues",
+   "items": [
+    "Fixed: tapping a column to sort did nothing in pickers whose columns are skills or roles (Answer the call and Plan a rescue: Gunnery, Flying, Medicine; mission teams: Pilot, Lead and the specialist role). Every picker sorts by every column now.",
+    "Answer the call and Plan a rescue list everyone awake (they showed only the top 14 by gunnery and flying), with what each person is doing now.",
+    "✨ Fill the team in both: it seats the best gunners and pilots (and medics, for a rescue) in the craft you picked, or picks craft and crew for you if you haven't."
+   ]
+  },
+  {
    "v": "v0.165.0",
    "date": "Dec 16, 2026",
    "title": "fronts, part 1: someone else takes the blame",

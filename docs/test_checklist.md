@@ -922,3 +922,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Space → Factions → 🎭 Fronts: set one up somewhere other than Landfall.
 - [ ] Pick it under Do it as, then do a shady deed nearby: the front's bounty and trail go up instead of ours (now and then the log says it was traced back to us).
 - [ ] Out of its reach the deed is on us. Unpaid upkeep shuts it down; Cut it loose removes it.
+
+## v0.166 — picker sorting, Fill the team
+- [ ] Answer a call for help: tap Gunnery, Flying or Medicine to sort; everyone awake is listed; ✨ Fill the team seats the best people.
+- [ ] Mission team picker: sorting by Pilot, Lead or the specialist column works.
