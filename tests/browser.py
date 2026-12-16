@@ -420,6 +420,9 @@ def steps(pg, name):
         pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
     pg.evaluate("h => { SIM.S.map.here = h; SIM.cargo().grains = 6; }", here0)
     pg.click('[data-tab="ship"]'); pg.wait_for_timeout(400); pg.evaluate("document.querySelectorAll('#statusbox details').forEach(d => d.open = true)")
+    pg.evaluate("SIM.S.seedYard = { name: 'Sprout', start: SIM.S.t - 3 * SIM.DAY, until: SIM.S.t + 3 * SIM.DAY, ready: false }; renderAll()"); pg.wait_for_timeout(300)   # v0.152
+    if pg.locator('#seedstat').count() < 1 or '%' not in pg.inner_text('#seedstat'): errors.append(f'{name}: the seed ship under construction is not in Ship status')
+    pg.evaluate("SIM.S.seedYard = null; renderAll()")
     if not pg.locator('#cargobox [data-cgo="stores:grains"]').count(): errors.append(f'{name}: the cargo hold has no galley button')
     else:
         pg.evaluate("document.querySelector('#cargobox [data-cgo=\"stores:grains\"]').click()"); pg.wait_for_timeout(250)   # the side column can be covered on wide screens

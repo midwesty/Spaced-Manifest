@@ -1,5 +1,9 @@
 # Build log
 
+## v0.152.0 — cryo bays on stations and seed ships; watching a seed ship being built (Dec 15, 2026)
+- Fixed: stations and seed ships can build cryo bays now (a second check still said "the ship has only one of these"). Our own ship keeps its one.
+- A seed ship under construction shows in three places: Colonies → Seed ships (a progress bar, the days left and what the builders are on), Ship status (a line and bar at the top), and the exterior view, where it takes shape off the docking bay: a frame, then hull plates, then decks and lights, and its engine glows when it's ready.
+- It travels with us in the docking bay and waits there, finished, until we load it.
 ## v0.151.0 — phase F1, first half: our trail and investigators (Dec 15, 2026)
 - Every dirty deed now leaves a trail with the faction it hurt, where it happened: stronger if someone saw it, a little in systems nearby, fading over a few weeks (never at Landfall, a safe harbour). Unseen deeds count too, so getting away with it isn't the end of it.
 - Trails are local. A second deed in the same place counts more than the first; the same deeds spread across far regions never add up; nothing follows us through a portal. Only a Power whose factions together hold a big trail sends a task force (their investigators work twice as fast).

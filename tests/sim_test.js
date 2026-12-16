@@ -3650,5 +3650,16 @@ SIM.advance(1440 * 2); sane(SIM.S);
   D2.S.map.here = s2.id; D2.S.map.trip = null; D2.crime('sabotage', D2.factionsIn(s2.id)[0].f.id, { seen: false }); ok(D2.trailLocal(D2.factionsIn(s2.id)[0].f.id).v > 0, 'an unseen crime still leaves a trail');
   D2.S.cfg.switches.investigators = false; ok(!D2.trailsList().length, 'the switch turns it off');
 }
+// ---- 152. v0.152: cryo bays on stations and seed ships; the seed ship under construction ----
+{
+  const A = freshSim(); A.newGame(5252); A.createCaptain({ name: { first: 'M', last: 'Cryo' } });
+  ok(/only one/.test(A.canBuild('cryo_bay', 0, 0, {})), 'our ship keeps its one cryo bay');
+  A.S.seedShip = { speedRef: 1 }; ok(!/only one/.test(A.canBuild('cryo_bay', 0, 0, {})), 'a seed ship can build another');
+  A.S.seedShip = null; A.S.station = { name: 'Test' }; ok(!/only one/.test(A.canBuild('cryo_bay', 0, 0, {})), 'a station can build one'); A.S.station = null;
+  ok(/only one/.test(A.canBuild('bridge', 0, 0, {})), 'bridges are still one per ship');
+  A.S.seedYard = { name: 'Sprout', start: A.S.t, until: A.S.t + 10 * A.DAY, ready: false }; let I = A.seedYardInfo(); ok(I.pct === 0 && I.stage === 0 && I.days === 10, 'just started');
+  A.S.t += 6 * A.DAY; I = A.seedYardInfo(); ok(I.pct === 60 && I.stage === 2 && I.days === 4, 'part built: ' + JSON.stringify(I));
+  A.S.seedYard.ready = true; I = A.seedYardInfo(); ok(I.ready && I.stage === 4 && I.pct === 100, 'ready');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

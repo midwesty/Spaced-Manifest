@@ -843,3 +843,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Try a bribe, leaning on them, framing someone, and (in their system) ⚔ Remove them.
 - [ ] Leave the area for a few weeks of game time: the trail fades and they give up.
 - [ ] Let one finish: a bounty appears and standing drops.
+
+## v0.152 — cryo bays and seed ship tracking
+- [ ] At a station's (or seed ship's) helm: build a cryo bay. It places without "the ship has only one of these".
+- [ ] Start a seed ship: Ship status shows it with a bar; Colonies → Seed ships shows the percent and what's being done; the exterior view shows it taking shape off the docking bay.

@@ -442,6 +442,16 @@ function hullView(container, SIM, opts) {
       g3.traverse(o => { o.userData.craftId = c.id; });
       ship.add(g3); anims.push({ kind: 'bob', obj: g3, base: g3.position.y, phase: c.id });
     }
+    // v0.152: a seed ship being built takes shape off the docking bay: a frame first, then plates, decks and lights as the work goes on
+    if (S.seedYard) { const Y = S.seedYard, f = Y.ready ? 1 : Math.max(0, Math.min(1, (S.t - Y.start) / Math.max(1, Y.until - Y.start))), st = Y.ready ? 4 : Math.min(3, Math.floor(f * 4));
+      const db = (S.rooms || []).find(r => r.type === 'docking_bay'), bp = db && (S.parts || []).find(p => p.room === db.uid);
+      if (bp) { const n = new T.Vector3(...NRM[bp.face]), g4 = new T.Group(), L = 2.6, H = 0.7, W = 1.0, k = (perBerth[db.uid] || 0) + 1;
+        g4.add(new T.LineSegments(new T.EdgesGeometry(box(L, H, W)), new T.LineBasicMaterial({ color: 0x8fdc7a })));
+        if (st >= 1) { const fl = st >= 4 ? 1 : Math.max(0.25, f); add(g4, box(L * fl, H * 0.5, W * 0.98), toon(MAIN.clone().multiplyScalar(0.95).getHex()), [-L * (1 - fl) / 2, -H * 0.24, 0], null, 1.04); }
+        if (st >= 2) { const fl = st >= 4 ? 1 : Math.max(0.3, (f - 0.5) * 2 + 0.3); add(g4, box(L * Math.min(1, fl), H * 0.45, W * 0.94), toon(MAIN.clone().multiplyScalar(1.08).getHex()), [-L * (1 - Math.min(1, fl)) / 2, H * 0.24, 0], null, 1.04); }
+        if (st >= 3) { add(g4, box(L * 0.92, 0.05, W + 0.02), toon(0x6fbf5a), [0, 0.02, 0], null, 0); const ck = new T.Mesh(box(0.14, 0.18, W * 0.5), glow(0x9fe6ff)); ck.position.set(L / 2 + 0.02, 0.12, 0); g4.add(ck); }
+        if (st >= 4) { const eg = new T.Mesh(new T.CircleGeometry(0.16, 12), glow(0xffb06a)); eg.position.set(-L / 2 - 0.01, 0, 0); eg.rotation.y = -Math.PI / 2; g4.add(eg); engines.push(eg); }
+        g4.position.copy(anchor(S, bp.deck, bp.x, bp.y, bp.face)).add(n.clone().multiplyScalar(1.2 + k * 1.1)); g4.userData.seedYard = st; ship.add(g4); ship.userData.seedYard = st; } }
     // v0.97: company ships in their own colours: hired teams' craft in a berth, shuttle lines at the visitor terminal (they come and go)
     for (const ls of leaseShips(S)) {
       const bp = (S.parts || []).find(p => p.room === ls.at); if (!bp) continue;
@@ -606,7 +616,7 @@ function hullView(container, SIM, opts) {
   return {
     canvas: cv,
     attach(host) { host.insertBefore(cv, host.firstChild); },
-    update(S, D, ghost) { const k = JSON.stringify([(S.npcDock || []).map(n => n.id + n.at), S.decks.map(d => [d.level, d.hull.join('')]), (S.windows || []).map(w => [w.x, w.y, w.side, w.deck]), (S.parts || []).map(p => [p.id, p.part, p.deck, p.x, p.y, p.face]), S.paint, S.shipName, (S.fleet || []).map(c => [c.id, c.built, c.status, c.berth]), leaseShips(S).map(l => [l.id, l.at])]); if (k !== key) { key = k; build(S, D); } setGhost(S, ghost); },
+    update(S, D, ghost) { const k = JSON.stringify([(S.npcDock || []).map(n => n.id + n.at), S.decks.map(d => [d.level, d.hull.join('')]), (S.windows || []).map(w => [w.x, w.y, w.side, w.deck]), (S.parts || []).map(p => [p.id, p.part, p.deck, p.x, p.y, p.face]), S.paint, S.shipName, (S.fleet || []).map(c => [c.id, c.built, c.status, c.berth]), S.seedYard ? [S.seedYard.name, S.seedYard.ready ? 4 : Math.min(3, Math.floor(Math.max(0, (S.t - S.seedYard.start) / Math.max(1, S.seedYard.until - S.seedYard.start)) * 4))] : 0, leaseShips(S).map(l => [l.id, l.at])]); if (k !== key) { key = k; build(S, D); } setGhost(S, ghost); },
     setGuest(GS, D, MS, o) {   // v0.70: a docked friend's ship alongside ours, joined by a tube (airlocks) or a collar (docking bays)
       if (guest) { scene.remove(guest); guest.traverse(q => { if (q.geometry) q.geometry.dispose(); }); guest = null; }
       if (link) { scene.remove(link); link.traverse(q => { if (q.geometry) q.geometry.dispose(); }); link = null; }

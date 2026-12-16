@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.152.0",
+   "date": "Dec 15, 2026",
+   "title": "cryo bays on stations and seed ships; watching a seed ship being built",
+   "items": [
+    "Fixed: stations and seed ships can build cryo bays now (a second check still said \"the ship has only one of these\"). Our own ship keeps its one.",
+    "A seed ship under construction shows in three places: Colonies → Seed ships (a progress bar, the days left and what the builders are on), Ship status (a line and bar at the top), and the exterior view, where it takes shape off the docking bay: a frame, then hull plates, then decks and lights, and its engine glows when it's ready.",
+    "It travels with us in the docking bay and waits there, finished, until we load it."
+   ]
+  },
+  {
    "v": "v0.151.0",
    "date": "Dec 15, 2026",
    "title": "phase F1, first half: our trail and investigators",
