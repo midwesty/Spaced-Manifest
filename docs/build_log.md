@@ -1,5 +1,11 @@
 # Build log
 
+## v0.169.0 — special rooms and crew for headquarters ships (Dec 16, 2026)
+- ⭐ Special in the build list: rooms only this kind of vessel can build, marked with a star and listed first. They only show where they can be built.
+- A front's ship: Safe house (each one makes its deeds a quarter less likely to be traced back to us, up to two), Fence (pays out each week for the deeds done as the front that week), Strongroom (each cuts its weekly upkeep by a quarter, up to two).
+- The company's ship: Warehouse (+10% weekly takings each, up to three), Sales office (a little goodwill each week with the factions where we hold businesses or land), Strongroom (+5% weekly takings each, up to two).
+- Every other room can be built on these ships too, the same as on ours.
+- 👥 Crew… on a headquarters ship (Space → Factions, on the front or the company): our own people cross over (it has to be in our system; sleepers need a cryo bay aboard it), willing prisoners from our brig sign on with it instead of us, or a cartel working the system sends hires at 400 credits a head.
 ## v0.168.0 — headquarters ships for fronts and the company (Dec 16, 2026)
 - A front or our company can have a ship of its own: 🚀 Get it a ship… on each front (Space → Factions → Fronts) and on the company card.
 - Build one new, paid in credits, materials or any mix (a slider), or refit one we have: a seed ship that hasn't founded a colony (its people and stores come along), or a big raider ship we boarded. Refits cost a quarter of the price.

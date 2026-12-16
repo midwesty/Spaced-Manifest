@@ -1123,5 +1123,10 @@
   "about": "Holds trade goods: 10 units a cell, more at Mk II and III.",
   "staffTip": "Nobody needs to work here.",
   "_placeholder": true
- }
+ },
+  {"id": "strongroom", "label": "Strongroom", "dept": "logistics", "w": 2, "h": 1, "power": -1, "staff": 0, "unlockAct": 1, "cost": {"metals": 60, "parts": 20}, "notes": "A locked vault.", "about": "A locked vault for the organisation's money. Each one cuts a front's weekly upkeep by a quarter (up to two), or adds 5% to the company's weekly takings. Laundering money will need one.", "staffTip": "Nobody works here; the locks do.", "onlyOn": ["front", "company"], "_placeholder": true},
+  {"id": "safe_house", "label": "Safe house", "dept": "security", "w": 2, "h": 1, "power": -1, "staff": 0, "unlockAct": 1, "cost": {"metals": 40, "parts": 15}, "notes": "Somewhere to lie low.", "about": "Hidden bunks for people who need to disappear for a while. Each one makes deeds done as this front a quarter less likely to be traced back to us (up to two).", "staffTip": "Nobody works here.", "onlyOn": ["front"], "_placeholder": true},
+  {"id": "fence", "label": "Fence", "dept": "logistics", "w": 2, "h": 1, "power": -1, "staff": 0, "unlockAct": 1, "cost": {"metals": 40, "parts": 20}, "notes": "Moves hot goods.", "about": "A quiet back room where stolen goods turn into credits. Each week it pays out for the deeds done as this front that week.", "staffTip": "Nobody works here.", "onlyOn": ["front"], "_placeholder": true},
+  {"id": "warehouse", "label": "Warehouse", "dept": "logistics", "w": 3, "h": 2, "power": -1, "staff": 0, "unlockAct": 1, "cost": {"metals": 80, "parts": 20}, "notes": "Stock for the company.", "about": "Racks of stock waiting to be sold. Each one adds 10% to the company's weekly takings (up to three).", "staffTip": "Nobody works here.", "onlyOn": ["company"], "_placeholder": true},
+  {"id": "sales_office", "label": "Sales office", "dept": "comms", "w": 2, "h": 1, "power": -1, "staff": 0, "unlockAct": 1, "cost": {"metals": 40, "parts": 20}, "notes": "Deals and goodwill.", "about": "Where the company's deals get made. Each week it earns a little goodwill with the factions where we hold businesses or land.", "staffTip": "Nobody works here.", "onlyOn": ["company"], "_placeholder": true}
 ]

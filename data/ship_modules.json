@@ -23,6 +23,11 @@
   }
  ],
  "modules": {
+    "strongroom": { "base": 2, "walkthrough": false, "variants": [{ "id": "standard", "label": "Standard", "mask": ["##"] }] },
+    "safe_house": { "base": 2, "walkthrough": false, "variants": [{ "id": "standard", "label": "Standard", "mask": ["##"] }] },
+    "fence": { "base": 2, "walkthrough": false, "variants": [{ "id": "standard", "label": "Standard", "mask": ["##"] }] },
+    "warehouse": { "base": 6, "walkthrough": false, "variants": [{ "id": "standard", "label": "Standard", "mask": ["###", "###"] }] },
+    "sales_office": { "base": 2, "walkthrough": false, "variants": [{ "id": "standard", "label": "Standard", "mask": ["##"] }] },
   "cryo_bay": {
    "base": 8,
    "walkthrough": false,

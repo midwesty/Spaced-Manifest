@@ -3821,5 +3821,24 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const B = freshSim(); B.setData(fl); B.newGame(1682); B.createCaptain({ name: { first: 'P', last: 'Z' } }); B.S.prizes = [{ id: 'pz1', name: 'Gnash', loc: null, crew: 3, cargo: { metals: 40 }, until: B.S.t + 9999, boarded: true, big: true, cls: 'frigate' }];
   const loc = B.prizesHere ? null : null; B.S.prizes[0].waits = true; ok(B.hqGiveOptions().some(g => g.kind === 'prize' && g.id === 'pz1'), 'a big boarded prize can be given');
 }
+// ---- 169. v0.169: special rooms and crew for headquarters ships ----
+{
+  const fl = Object.assign(data(), { fleet: load('fleet.json') }), A = freshSim(); A.setData(fl); A.setClock(() => Date.UTC(2026, 11, 16, 7)); A.newGame(1691); A.createCaptain({ name: { first: 'S', last: 'R' } }); A.econ().treasury = 90000;
+  const sys = A.S.map.systems.find(q => q.id !== A.D.cluster.home.id && A.factionsIn(q.id).length); A.S.map.here = sys.id; A.S.map.trip = null; Object.assign(A.S.res, { metals: 9000, parts: 9000, silicates: 9000 });
+  ok(A.vesselKind() === 'ship' && /Only/.test(A.canBuild('safe_house', 5, 5, {})), 'our ship can’t build a front’s rooms');
+  A.foundFront('Blue Lantern', sys.id); const F = A.fronts()[0], r = A.hqStart({ org: { kind: 'front', id: F.id }, name: 'Lamp', layout: 'runner', share: 1 });
+  const X = freshSim(); X.setData(fl); X.newGame(5); X.createCaptain(Object.assign({}, fl.fleet.hq.captain)); X.makeHQShip(r.pack); ok(X.vesselKind() === 'front', 'a front’s ship knows what it is');
+  ok(!/Only/.test(X.canBuild('safe_house', 0, 0, {}) || '') && /Only/.test(X.canBuild('warehouse', 0, 0, {}) || ''), 'it can build a safe house but not a warehouse');
+  A.hqSyncRooms({ kind: 'front', id: F.id }, { safe_house: 2, fence: 1, strongroom: 2 }); ok(F.rooms.safe_house === 2, 'its rooms count at home');
+  A.setAsFront(F.id); let tr = 0; for (let i = 0; i < 60; i++) { const q = A.crime('raid', A.factionsIn(sys.id)[0].f.id, { seen: true, sys: sys.id }); if (q.traced) tr++; } ok(tr < 15, 'two safe houses: rarely traced (' + tr + ' of 60)');
+  const t0 = A.econ().treasury; A.S.t += 8 * A.DAY; A.frontsDay(); ok(A.econ().treasury > t0, 'the fence pays out for the week’s deeds and the strongrooms cut the upkeep (' + (A.econ().treasury - t0) + ')');
+  A.S.order.map(id => A.S.people[id]).filter(p => p.state === 'asleep').slice(0, 3).forEach(p => { p.state = 'active'; });
+  const ppl = A.awake().filter(p => !p.isCaptain && A.S.heir !== p.id).slice(0, 2).map(p => p.id);
+  ok(/same system/.test(A.hqSendWhy(ppl, 'elsewhere')), 'it has to be here to cross'); const sent = A.hqSendPeople(ppl, r.id, 'Lamp', sys.id); ok(sent.people && sent.people.length === 2 && A.S.people[ppl[0]].state === 'departed', 'two cross over');
+  ok(X.hqTakePeople(sent.people) === '' && X.S.people[ppl[0]] && X.S.people[ppl[0]].state === 'active', 'and arrive');
+  const sl = A.S.order.map(id => A.S.people[id]).find(p => p.state === 'asleep'); const s2 = A.hqSendPeople([sl.id], r.id, 'Lamp', sys.id); ok(/cryo bay/.test(X.hqTakePeople(s2.people)), 'sleepers need a cryo bay'); A.hqUndo(s2.people); ok(A.S.people[sl.id].state === 'asleep', 'and come back if refused');
+  A.S.prisoners = [{ id: 'prT', name: { first: 'Wil', last: 'Ling' }, pid: Object.keys(A.D.ppl).find(k => A.D.ppl[k].crew), mood: 'willing', from: 'Gnash' }]; const cw = A.hqCaptives(['prT'], sys.id); ok(cw.people && cw.people.length === 1 && !A.S.prisoners.length && X.hqTakePeople(cw.people) === '', 'a willing prisoner signs on');
+  const hw = A.hqHireWhy(2, sys.id); if (hw === '') { const h = A.hqHire(2, sys.id); ok(h.people.length === 2 && X.hqTakePeople(h.people) === '', 'cartel hires come aboard'); } else ok(/cartel/.test(hw), 'no cartel here: ' + hw);
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

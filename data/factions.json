@@ -1856,6 +1856,7 @@
     "tracePerHeat": 0.00002,
     "traceMax": 0.6,
     "cutTrace": 0.3,
+    "fencePerDeed": 120,
     "heatDays": 60,
     "maxFronts": 5,
     "_placeholder": true

@@ -937,3 +937,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] The company card has the same.
 - [ ] Beat a frigate, brute or carrier and board the prize: Make it a front's ship / Start a company with it. Your seed ship alongside offers the same.
 - [ ] Send a craft or prize to the front's ship with 🚀 Send it to….
+
+## v0.169 — special rooms and crew
+- [ ] At a front's ship's helm: the room list has ⭐ Special with Safe house, Fence and Strongroom; the company's ship has Warehouse, Sales office and Strongroom; our own ship has none of them.
+- [ ] 👥 Crew…: send people over, sign on a willing prisoner, hire from a cartel.

@@ -457,12 +457,23 @@ def steps(pg, name):
                 if not hq: errors.append(f'{name}: setting up the headquarters ship failed')
                 else:
                     pg.click('[data-msub="factions"]'); pg.wait_for_timeout(300)
+                    if pg.locator('[data-hqcrew]').count() < 1: errors.append(f'{name}: no Crew button for the front ship')
+                    else:
+                        pg.locator('[data-hqcrew]').first.click(); pg.wait_for_timeout(500)
+                        if pg.locator('#tipcard').count(): pg.click('#tipok'); pg.wait_for_timeout(200)
+                        if pg.locator('[data-pk^="hqsend:"]').count() < 1: errors.append(f'{name}: the crew window has no people to send')
+                        else:
+                            pg.locator('[data-pk^="hqsend:"]').first.click(); pg.wait_for_timeout(300); pg.click('#hqsgo'); pg.wait_for_timeout(600)
+                            if not pg.evaluate("SIM.S.order.some(id => (SIM.S.people[id].fleet || {}).status === 'hq')"): errors.append(f'{name}: nobody crossed to the front ship')
+                        no_overflow(pg, name, 'hq crew'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+                    pg.click('[data-msub="factions"]'); pg.wait_for_timeout(300)
                     if pg.locator('[data-hqhelm]').count() < 1: errors.append(f'{name}: no Take the helm for the front ship')
                     else:
                         pg.locator('[data-hqhelm]').first.click(); pg.wait_for_timeout(2500)
                         if pg.locator('#helmbar').count() < 1 or pg.evaluate("SIM.S.hqShip ? SIM.S.hqShip.layout : ''") != 'twin': errors.append(f'{name}: could not take the helm of the front ship')
                         else:
                             if pg.evaluate("SIM.S.order.some(id => SIM.S.people[id].state === 'asleep')"): errors.append(f'{name}: the front ship has sleepers aboard')
+                            if pg.evaluate("SIM.vesselKind() !== 'front' || /Only/.test(SIM.canBuild('safe_house', 0, 0, {}) || '')"): errors.append(f'{name}: the front ship cannot build its special rooms')
                             pg.click('#helmback'); pg.wait_for_timeout(2000)
                     pg.evaluate(f"(() => {{ delete SIM.S.localSt['{hq}']; }})()")
         pg.evaluate("(() => { SIM.S.fronts = []; SIM.S.asFront = null; })()")

@@ -212,6 +212,7 @@
     "_placeholder": true,
     "cost": { "credits": 9000, "metals": 1400, "parts": 600, "silicates": 300 },
     "giveMul": 0.25,
+    "hireCost": 400,
     "bigPrize": ["frigate", "brute", "carrier"],
     "grid": [30, 16],
     "decks": ["Main deck", "Lower deck"],

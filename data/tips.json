@@ -1206,6 +1206,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:hqcrew",
+   "cat": "fleet",
+   "title": "Crewing a headquarters ship",
+   "text": "Three ways to crew a front's or the company's ship: our own people cross over (it has to be in our system; sleepers need a cryo bay aboard it), willing prisoners from our brig sign on with it instead of us, or a cartel working the system sends hires for credits a head. Build it out from its helm like any ship: the ⭐ Special filter in the room list shows the rooms only it can have.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:hqship",
    "cat": "fleet",
    "title": "Headquarters ships",
