@@ -463,7 +463,8 @@ def steps(pg, name):
                         if pg.locator('#tipcard').count(): pg.click('#tipok'); pg.wait_for_timeout(200)
                         if pg.locator('[data-pk^="hqsend:"]').count() < 1: errors.append(f'{name}: the crew window has no people to send')
                         else:
-                            pg.locator('[data-pk^="hqsend:"]').first.click(); pg.wait_for_timeout(300); pg.click('#hqsgo'); pg.wait_for_timeout(600)
+                            aw = pg.evaluate("(() => { const p = SIM.S.order.map(id => SIM.S.people[id]).find(q => q.state === 'active' && !q.isCaptain && SIM.S.heir !== q.id); return p ? [p.id, SIM.fullName(p)] : null; })()")
+                            if aw: pg.fill('[data-pkq="hqsend"]', aw[1]); pg.wait_for_timeout(600); pg.locator(f'[data-pk="hqsend:{aw[0]}"]').click(); pg.wait_for_timeout(300); pg.click('#hqsgo'); pg.wait_for_timeout(600)   # awake: sleepers need a cryo bay
                             if not pg.evaluate("SIM.S.order.some(id => (SIM.S.people[id].fleet || {}).status === 'hq')"): errors.append(f'{name}: nobody crossed to the front ship')
                         no_overflow(pg, name, 'hq crew'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
                     pg.click('[data-msub="factions"]'); pg.wait_for_timeout(300)
