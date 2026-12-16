@@ -477,6 +477,15 @@ def steps(pg, name):
                             if pg.evaluate("SIM.vesselKind() !== 'front' || /Only/.test(SIM.canBuild('safe_house', 0, 0, {}) || '')"): errors.append(f'{name}: the front ship cannot build its special rooms')
                             pg.click('#helmback'); pg.wait_for_timeout(2000)
                     pg.evaluate(f"(() => {{ delete SIM.S.localSt['{hq}']; }})()")
+        # v0.171: a smuggling run from the front's services
+        if pg.evaluate("SIM.fronts().length"):
+            pg.evaluate("(() => { const F = SIM.fronts()[0], o = SIM.S.map.systems.find(q => q.id !== F.hq && q.id !== SIM.D.cluster.home.id); F.presence = { [o.id]: { p: 50, t: SIM.S.t } }; F.dormant = false; UI_DEBUG.frSvc = F.id; UI_DEBUG.renderAll(); })()")
+            pg.click('[data-msub="factions"]'); pg.wait_for_timeout(300)
+            if pg.locator('[data-frrt]').count() < 1: errors.append(f'{name}: no Start the run in the front services')
+            else:
+                pg.locator('[data-frrt]').first.click(); pg.wait_for_timeout(300)
+                if pg.evaluate("(SIM.fronts()[0].routes || []).length") != 1: errors.append(f'{name}: starting a smuggling run failed')
+                no_overflow(pg, name, 'front services')
         pg.evaluate("(() => { SIM.S.fronts = []; SIM.S.asFront = null; })()")
     if home0: pg.evaluate(f"SIM.S.map.here = '{home0}'")
     if pg.locator('[data-cargochip]').count():   # v0.157: the cargo chip opens the hold

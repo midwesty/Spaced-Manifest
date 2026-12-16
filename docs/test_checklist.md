@@ -946,3 +946,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] The Fronts card's Known in list grows as you do deeds as the front in new systems; deeds where it isn't known warn they're easier to trace.
 - [ ] Build a fence on the front's ship: dirty money appears; launder some through the company.
 - [ ] Cut a front with a ship loose: choose whether the company keeps the ship.
+
+## v0.171 — F2 services and coups
+- [ ] A front known in two systems: start a smuggling run; a week later its strongbox has dirty money (or a run was seized).
+- [ ] Bribe an official; tick the raider haven; watch the weekly log line.
+- [ ] Find an unhappy place, pick the front under Do it as, Back a coup.

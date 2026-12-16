@@ -182,7 +182,8 @@ A new mission type alongside the automated combat. Built in three playable stage
   - [x] F1 first half (v0.151): trails (local, fading, repeat deeds count more, never through portals, Power task forces) and investigators (rumour → inquiry → case → exposure; bribe/payroll, lean on, frame, remove, lie low; crew who talk). Trails are kept per owner ('us' for now) so fronts plug in.
   - [x] F1 second half, part 1 (v0.165): fronts set up with a hideout system and reach; Do it as; the front takes bounty, standing and trail; traced back by chance; upkeep; cut loose.
 - [ ] F1 second half, part 2: each front's HQ you take the helm of (hideout like a small station, or a ship like a seed ship), its own crew and rooms; "do it as the front" (the front takes the bounty and the trail, with a chance it's traced to us); money moving and captured members add to trails; launder through the company; move the HQ; cut the front loose.
-  - [ ] F2: front growth and services (fence, safe house, smuggling routes, bribes), raider havens, fleet partners (contracts, then partners; a shared HQ later), coups.
+  - [x] F2 (v0.169–v0.171): fence, safe house, smuggling runs, bribes, raider haven, coups.
+  - [ ] F2, fleet partners (contracts, then partners; a shared HQ later): needs a hub script change; waiting on Mat.
   - [ ] F3: politics: seats, campaigns (legal lobbying for companies, bribes and rigging for fronts), laws that apply to everyone in the galaxy, friends included.
   - [ ] Later: fleet mates raiding each other's company freighters (with PvP).
   - [ ] Later (E2 leftovers): our company's freighters flying as traffic ships; a colony charter that founds a real colony. (Colonies selling their surplus: built v0.157.)

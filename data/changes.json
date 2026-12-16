@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.171.0",
+   "date": "Dec 16, 2026",
+   "title": "F2: a front's services and coups",
+   "items": [
+    "🧰 Services on each front (Space → Factions → Fronts): 📦 Smuggling runs between two systems where the front is known (up to three): 600 credits of dirty money a week each, unless watchers seize a run. Militias and governments at either end make that likelier; bribes at both ends halve it. A seized run makes its trail there hotter. 🤝 Bribes: an official in a system where it's known, 300 a week (dirty money first). Deeds done as the front and its runs there are seen half as often. Unpaid, the bribe lapses. 🏴 Raider haven: raiders welcome at its hideout, 500 a week, but the law there cools on us each week.",
+    "🗳 Coups: on the shady side of a place whose people are unhappy or worse, a front picked under Do it as can back a coup (about 4,000 credits plus more for bigger places, dirty money first). The angrier they are and the better known the front is there, the likelier it works. Success: the land is ours to run (the residents' choice follows, as when we buy land). Failure: one of its people may be caught, and they know who paid. Either way it's a crime against whoever held the land.",
+    "Still to come in F2: fleet mates as contractors and partners. That one needs a change to the hub script, so it waits for Mat's OK."
+   ]
+  },
+  {
    "v": "v0.170.0",
    "date": "Dec 16, 2026",
    "title": "fronts: reach, dirty money, caught members, cutting loose with the ship",

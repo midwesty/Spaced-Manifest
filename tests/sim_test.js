@@ -3842,5 +3842,18 @@ SIM.advance(1440 * 2); sane(SIM.S);
   A.S.prisoners = [{ id: 'prT', name: { first: 'Wil', last: 'Ling' }, pid: Object.keys(A.D.ppl).find(k => A.D.ppl[k].crew), mood: 'willing', from: 'Gnash' }]; const cw = A.hqCaptives(['prT'], sys.id); ok(cw.people && cw.people.length === 1 && !A.S.prisoners.length && X.hqTakePeople(cw.people) === '', 'a willing prisoner signs on');
   const hw = A.hqHireWhy(2, sys.id); if (hw === '') { const h = A.hqHire(2, sys.id); ok(h.people.length === 2 && X.hqTakePeople(h.people) === '', 'cartel hires come aboard'); } else ok(/cartel/.test(hw), 'no cartel here: ' + hw);
 }
+// ---- 171. v0.171: F2, a front's services and coups ----
+{
+  const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 16, 7)); A.newGame(1711); A.createCaptain({ name: { first: 'C', last: 'Oup' } }); A.econ().treasury = 90000;
+  const sys = A.S.map.systems.filter(q => q.id !== A.D.cluster.home.id && A.factionsIn(q.id).length), a = sys[0]; A.S.map.here = a.id; A.S.map.trip = null; A.foundFront('Blue Lantern', a.id); const F = A.fronts()[0];
+  const b = sys.find(q => q.id !== a.id); ok(/known/.test(A.routeWhy(F.id, a.id, b.id)), 'a run needs both ends known'); F.presence = { [b.id]: { p: 50, t: A.S.t } };
+  ok(A.frontAddRoute(F.id, a.id, b.id) === '' && F.routes.length === 1, 'a smuggling run starts'); ok(/already/.test(A.routeWhy(F.id, b.id, a.id)), 'not twice');
+  ok(A.setBribe(F.id, a.id, true) === '' && F.bribes[a.id] != null, 'an official bribed'); ok(A.setHaven(F.id, true) === '' && F.haven, 'raiders welcome');
+  F.cash = 0; let runs = 0; for (let w = 0; w < 10; w++) { A.frontWeek(F); } runs = F.routes[0].runs; ok(runs > 0 && F.cash > 0, 'runs and the haven pay dirty money: ' + F.cash + ' after ' + runs + ' runs, ' + F.routes[0].busts + ' seized');
+  ok(A.frontDropRoute(F.id, F.routes[0].id) === '' && !F.routes.length, 'run stopped');
+  const v = A.villagesIn(a.id).find(x => A.landHolder(x.id)); if (v) { const sat = A.satisfaction(v.id); const w = A.coupWhy(F.id, v.id); if (sat > A.D.fac.fronts.coupMaxSat) ok(/unhappy|angry|desperate|nobody/.test(w), 'no coup where people are content: ' + w);
+    A.D.cmd.own.satisfaction.base = -100; ok(A.coupWhy(F.id, v.id) === '', 'an unhappy place: a coup can be backed: ' + A.coupWhy(F.id, v.id)); const ch = A.coupChance(F, v.id); ok(ch > 0.3, 'decent odds when they’re desperate: ' + ch);
+    let tries = 0; while (!A.holdings().some(h => h.vid === v.id) && tries++ < 20) { F.dormant = false; A.econ().treasury = 90000; A.coup(F.id, v.id); } ok(A.holdings().some(h => h.vid === v.id && h.front === F.id), 'a coup takes the land, through the front (' + tries + ' tries)'); }
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

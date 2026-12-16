@@ -456,3 +456,5 @@ section.card, details.card { min-width: 0; }
 .hqwide .hqgrid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; align-items: start; }
 .pksortsel { display: none; margin: 0; }
 @media (max-width: 600px) { .pksortsel { display: block; } }
+.frsvc { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 900px) { .frsvc { grid-template-columns: 1fr 1fr; } }

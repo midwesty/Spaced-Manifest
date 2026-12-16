@@ -1370,6 +1370,10 @@
       "max": 0.95
     },
     "crimes": {
+      "coup": {
+        "bounty": 800,
+        "standing": -30
+      },
       "breakout": {
         "bounty": 400,
         "standing": -15
@@ -1868,6 +1872,20 @@
     "launderTrace": 0.05,
     "captureChance": 0.35,
     "captureTrail": 3,
+    "maxRoutes": 3,
+    "routeIncome": 600,
+    "routeRisk": 0.12,
+    "routeBustTrail": 8,
+    "bribeWeek": 300,
+    "bribeWitness": 0.5,
+    "havenWeek": 500,
+    "havenStanding": -2,
+    "coupMaxSat": 35,
+    "coupBase": 0.25,
+    "coupPerSat": 0.02,
+    "coupPerPresence": 0.004,
+    "coupCost": 4000,
+    "coupPerSize": 20,
     "heatDays": 60,
     "maxFronts": 5,
     "_placeholder": true

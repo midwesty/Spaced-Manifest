@@ -1206,6 +1206,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:frontsvc",
+   "cat": "space",
+   "title": "A front's services",
+   "text": "Under 🧰 Services on each front: smuggling runs between two systems where it's known pay dirty money every week, unless watchers seize a run (bribes and fewer militias help); a bribed official in a system makes deeds and runs there half as likely to be seen; a raider haven at its hideout pays well but cools the law there on us. On the shady side of an unhappy place, a front can back a coup: if it works, the land is ours to run.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:launder",
    "cat": "space",
    "title": "Dirty money",
