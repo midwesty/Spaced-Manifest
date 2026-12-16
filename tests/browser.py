@@ -480,7 +480,7 @@ def steps(pg, name):
         # v0.171: a smuggling run from the front's services
         if pg.evaluate("SIM.fronts().length"):
             pg.evaluate("(() => { const F = SIM.fronts()[0], o = SIM.S.map.systems.find(q => q.id !== F.hq && q.id !== SIM.D.cluster.home.id); F.presence = { [o.id]: { p: 50, t: SIM.S.t } }; F.dormant = false; UI_DEBUG.frSvc = F.id; UI_DEBUG.renderAll(); })()")
-            pg.click('[data-msub="factions"]'); pg.wait_for_timeout(300)
+            pg.click('[data-tab="missions"]'); pg.click('[data-msub="factions"]'); pg.wait_for_timeout(300)
             if pg.locator('[data-frrt]').count() < 1: errors.append(f'{name}: no Start the run in the front services')
             else:
                 pg.locator('[data-frrt]').first.click(); pg.wait_for_timeout(300)
