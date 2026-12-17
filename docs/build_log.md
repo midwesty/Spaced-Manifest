@@ -1,5 +1,8 @@
 # Build log
 
+## v0.185.0 — the Animals screen uses the whole wide screen (Dec 16, 2026)
+- With the wide-screen layout on: the animal list sits in the left column, the chosen animal (card, family, care and pens, lab bench, gene and seed vaults) in the middle, and the lab work in the right column (⚠ loose monsters, 🔬 in the lab, 📜 our breeds, 👶 gestation tank, 📋 protocols). Care and pens sit side by side. Narrower screens and phones are unchanged.
+- The Family bar and lineage now name species properly (it showed internal codes like "sys5 2 s2" for alien species).
 ## v0.184.0 — genetics pass, step 10: protocols, crew reactions, selling breeds (Dec 16, 2026)
 - 📋 Protocols: save a herd's exposure steps as a recipe (from its card) and run the same steps on another herd in one go. A protocol is marked ✔ proven once the herd it came from shows a ✦ combo or becomes a registered breed. The protocol book is on the Animals screen.
 - Crew reactions: kind-hearted crew are uneasy when the gestation tank is used, and curious ones are fascinated. Everyone is rattled while a monster is loose, and proud when one of our breeds is registered. These show as moodlets.

@@ -2,6 +2,15 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.185.0",
+   "date": "Dec 16, 2026",
+   "title": "the Animals screen uses the whole wide screen",
+   "items": [
+    "With the wide-screen layout on: the animal list sits in the left column, the chosen animal (card, family, care and pens, lab bench, gene and seed vaults) in the middle, and the lab work in the right column (⚠ loose monsters, 🔬 in the lab, 📜 our breeds, 👶 gestation tank, 📋 protocols). Care and pens sit side by side. Narrower screens and phones are unchanged.",
+    "The Family bar and lineage now name species properly (it showed internal codes like \"sys5 2 s2\" for alien species)."
+   ]
+  },
+  {
    "v": "v0.184.0",
    "date": "Dec 16, 2026",
    "title": "genetics pass, step 10: protocols, crew reactions, selling breeds",

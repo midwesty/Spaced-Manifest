@@ -1834,6 +1834,13 @@ def wide(p, name, vp):   # v0.94: the new layout on a wide screen, then narrower
         pg.screenshot(path=f'{SHOTS}/{name}_crew.png')
         pg.click('#wr #sheetclose'); pg.wait_for_timeout(300)
         if pg.locator('#wr #sheetbody').count(): errors.append(f'{name}: closing the side file did not close it')
+        # v0.185: Animals: list left, the animal in the middle, lab work right
+        pg.evaluate("SIM.S.herds = [{ id: 9101, src: 'earth', sp: 'goat', count: 3, tame: 9, health: 90, exposure: { volcanic: 999 } }, { id: 9102, src: 'earth', sp: 'dog', count: 2, tame: 9, health: 90 }]")
+        pg.click('[data-csub="animals"]'); pg.wait_for_timeout(400)
+        if pg.locator('#wl .anlist [data-ansel]').count() < 2 or pg.locator('#wr [data-ansec="prot"]').count() < 1 or 'Family' not in pg.inner_text('#main'): errors.append(f'{name}: animals not spread across the three columns')
+        pg.click('#wl [data-ansel="h:9102"]'); pg.wait_for_timeout(300)
+        if 'Dog' not in pg.inner_text('#main'): errors.append(f'{name}: picking from the left list did not show it in the middle')
+        pg.screenshot(path=f'{SHOTS}/{name}_animals.png')
         # Manifest: filters left
         pg.click('[data-tab="manifest"]'); pg.wait_for_timeout(400)
         if pg.locator('#wl .finder').count() < 1: errors.append(f'{name}: manifest filters not on the left')

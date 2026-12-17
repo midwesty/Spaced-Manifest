@@ -1017,3 +1017,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Expose a herd a few times, 📋 Save its exposures as a protocol, then Run a protocol on another herd: it gets the same steps.
 - [ ] Start the gestation tank: kind crew get an uneasy moodlet, curious ones a happy one.
 - [ ] A registered breed + a company HQ with a warehouse: 💰 Sell through the company works, the price dips if you sell lots, and it keeps a breeding pair.
+
+## v0.185 — Animals on wide screens
+- [ ] Wide-screen on, Crew → Animals: list left, the animal in the middle, lab work right. Tapping in the left list changes the middle.
+- [ ] Alien species show their names in the Family bar.

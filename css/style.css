@@ -485,3 +485,11 @@ details.ansec[open] > summary { margin-bottom:6px }
 /* v0.177 lab job progress */
 .labbar { display:inline-block; width:140px; max-width:50vw; height:8px; border:1px solid var(--line, #555); border-radius:4px; vertical-align:middle; overflow:hidden }
 .labbar > span { display:block; height:100%; background:#7fc8ff }
+/* v0.185 Animals on wide screens: list left, animal centre, lab work right */
+main.anwide .angrid { grid-template-columns:minmax(0,1fr) !important; grid-template-areas:'detail' 'care' !important }
+main.anwide .anleft { display:none }
+main.anwide .anright { position:static }
+main.anwide .ancare { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:start }
+main.anwide .ancare > .card { margin:0 }
+body.wide .wcol .anlist .pktab td.pkcol { font-size:.82rem }
+body.wide .wcol details.ansec { margin-bottom:8px }

@@ -75,7 +75,7 @@ async function save() {
 function expChip(t, tier, born) { const L = (D.mutationLooks.types || {})[t] || {}, nm = ((D.exposures.types || []).find ? ((D.exposures.types.find(x => x.id === t) || {}).name) : '') || t;
   return `<span class="expchip${born ? ' born' : ''}" style="--ec:${esc(L.glow || '#ccc')}" title="${esc(nm)} tier ${tier}${born ? ', born with it' : ''}"><span aria-hidden="true">${esc(L.glyph || '●')}</span> ${esc(nm)} ${tier}${born ? ' <span class="sr-only">(born with it)</span>' : ''}</span>`; }
 function genomeLine(h) { if (!SIM.herdGenome) return ''; const g = SIM.herdGenome(h), born = g.born || {}, T = SIM.tiersOfHerd(h), ks = Object.keys(T); const ph = SIM.lookPhenotype(g), lin = Object.entries(g.lineage || {});
-  return `<p style="margin:4px 0;font-size:.86rem">🧬 Generation ${g.gen || 0}${lin.length > 1 ? ' · ' + lin.map(([k, v]) => esc(String(k).replace(/^hybrid:/, '')) + ' ' + v + '%').join(', ') : ''} · coat ${ph.coat || '?'}, markings ${ph.mark || '?'}${ks.length ? ' · ' + strainChip(SIM.strainOf(T, born)) : ''}${(() => { const cb = SIM.herdDef(h).combo; return cb ? `<br>✦ <strong>${esc(cb.name)}</strong> <span class="muted">(a rare blend: ${esc(cb.text)})</span>` : ''; })()}</p>${ks.length ? expoEffects(T, true, SIM.herdDef(h).cls, SIM.herdDef(h).family) : ''}${quirkLine(h)}`; }
+  return `<p style="margin:4px 0;font-size:.86rem">🧬 Generation ${g.gen || 0}${lin.length > 1 ? ' · ' + lin.map(([k, v]) => esc(lineName(k)) + ' ' + v + '%').join(', ') : ''} · coat ${ph.coat || '?'}, markings ${ph.mark || '?'}${ks.length ? ' · ' + strainChip(SIM.strainOf(T, born)) : ''}${(() => { const cb = SIM.herdDef(h).combo; return cb ? `<br>✦ <strong>${esc(cb.name)}</strong> <span class="muted">(a rare blend: ${esc(cb.text)})</span>` : ''; })()}</p>${ks.length ? expoEffects(T, true, SIM.herdDef(h).cls, SIM.herdDef(h).family) : ''}${quirkLine(h)}`; }
 /* v0.175: how settled a body is with its exposures, in words and a shape (never colour alone). */
 function strainChip(v) { setTimeout(() => tip('panel:strain'), 0); const b = SIM.strainBand(v), L = { stable: ['●', 'Stable'], strained: ['▲', 'Strained'], volatile: ['✸', 'Volatile'] }[b]; return `<span class="strain ${b}" title="Strain ${v}: picked-up exposure counts 1 a tier, born-with 0.5">${L[0]} ${L[1]} (${v})</span>`; }
 function expoEffects(T, forHerd, cls, fam) { const X = D.husbandry.exposure; if (!X) return ''; const rows = Object.keys(T).map(t => { const E = forHerd ? X.effects[t] : (D.exposures.types.find(x => x.id === t) || {}).effects; if (!E) return ''; const rs = forHerd ? (((X.families || {})[fam] || {})[t] || (X.response[cls] || {})[t] || 'neutral') : '', nm = (D.exposures.types.find(x => x.id === t) || {}).name || t;
@@ -427,7 +427,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 function renderMain() {
   const m = $('#main'); if (!m) return;
   if (S.over) { m.innerHTML = `<div class="over"><h1>The Virgin Gale drifts on, silent.</h1><p class="muted">No one is left awake or asleep.</p><button class="btn primary" id="again">Start over</button></div>`; $('#again').onclick = newGameConfirm; return; }
-  applyWide(); setSides('', '');
+  applyWide(); setSides('', ''); { const mm = document.getElementById('main'); if (mm) mm.classList.remove('anwide'); }
   if (UI.sheet && UI.sheet.side && (UI.sheet.tab !== UI.tab || !isWide())) { const el = UI.sheet.el; UI.sheet = null; if (el) el.remove(); }
   ({ ship: viewShip, manifest: viewManifest, missions: viewSpace, crew: viewCrewTab, log: viewLog, menu: viewMenu })[UI.tab](m);
   wideAfter(m); tipsAfterRender(m); try { syncGuests(); } catch (e) { console.warn('visitors:', e); } tabBadges();
@@ -1513,9 +1513,12 @@ function anItems(pets) {
   const herds = S.herds.filter(h => h.count).map(h => { const d = SIM.herdDef(h), g = SIM.herdGenome ? SIM.herdGenome(h) : {}, T = SIM.tiersOfHerd ? SIM.tiersOfHerd(h) : {}; return { key: 'h:' + h.id, kind: 'herd', h, label: d.label, count: h.count, gen: g.gen || 0, T, born: g.born || {}, strain: SIM.strainOf ? SIM.strainOf(T, g.born || {}) : 0, health: h.health }; });
   const ps = pets.map(p => ({ key: 'p:' + p.id, kind: 'pet', p, label: p.pet.name + ' (' + p.pet.label.toLowerCase() + ')', count: 1, gen: 0, T: {}, born: {}, strain: 0, health: 100 }));
   return herds.concat(ps); }
+function lineName(k) {   // v0.185: a lineage key in words (species name, Earth animal, or a breed)
+  k = String(k).replace(/^hybrid:/, '').replace(/^earth:/, ''); const sp = SIM.speciesById && SIM.speciesById(k); if (sp && sp.name) return sp.name; const e = (D.husbandry.earth || []).find(x => x.id === k); if (e) return e.label;
+  const g = S.genes['hybrid:' + k] || S.genes['hybrid:hybrid:' + k]; if (g) return g.label; const f = (D.fauna.families || []).find(x => x.id === k); if (f) return f.name || f.id; return k.replace(/_/g, ' '); }
 function anFamily(h) {   // lineage, parents and offspring lines, in words (never colour alone)
   if (!SIM.herdGenome) return ''; const g = SIM.herdGenome(h), lin = Object.entries(g.lineage || {}).sort((a, b) => b[1] - a[1]), d = SIM.herdDef(h);
-  const nm = k => esc(String(k).replace(/^hybrid:/, '').replace(/^earth:/, '').replace(/_/g, ' '));
+  const nm = k => esc(lineName(k));
   const bar = lin.length ? `<div class="anlin" role="img" aria-label="Lineage: ${lin.map(([k, v]) => nm(k) + ' ' + v + '%').join(', ')}">${lin.map(([k, v], i) => `<span class="anseg s${i % 4}" style="flex:${Math.max(1, v)}">${nm(k)} ${v}%</span>`).join('')}</div>` : '';
   const kids = S.herds.filter(x => x.count && x.id !== h.id && SIM.herdGenome(x).parents && SIM.herdGenome(x).parents.some(q => q.id === h.id));
   const sel = (x, label) => x && x.count ? `<button class="linkish" data-ansel="h:${x.id}">${esc(label)}</button>` : esc(label) + (x ? ' (gone)' : '');
@@ -1994,6 +1997,9 @@ function wideAfter(m) {   // v0.94.1: move filters, stories and the paper into t
   if (!isWide()) return; const L = $('#wl'), R = $('#wr'); if (!L || !R) return;
   const moveTo = (col, sel, root) => { const el = (root || m).querySelector(sel); if (el) col.appendChild(el); return el; };
   if (UI.tab === 'crew' && (UI.crewSeg || 'people') === 'people') { L.insertAdjacentHTML('beforeend', '<h3 class="wtitle">FIND PEOPLE</h3>'); moveTo(L, '.qstrip'); moveTo(L, '.finder'); const lg = moveTo(L, 'details.legend'); if (lg && UI.legOpen) lg.open = true; if (lg) lg.ontoggle = () => { UI.legOpen = lg.open; }; }
+  if (UI.tab === 'crew' && UI.crewSeg === 'animals' && m.querySelector('.angrid')) {   // v0.185: list on the left, the chosen animal in the middle, the lab work on the right
+    moveTo(L, '.anleft .anlist'); R.insertAdjacentHTML('beforeend', '<h3 class="wtitle">LAB AND BREEDS</h3>');
+    for (const sel of ['#loosebox', '#labjobs', '[data-ansec="breeds"]', '[data-ansec="tank"]', '[data-ansec="prot"]']) moveTo(R, sel); m.classList.add('anwide'); }
   if (UI.tab === 'manifest') { L.insertAdjacentHTML('beforeend', '<h3 class="wtitle">FIND SLEEPERS</h3>'); moveTo(L, '[role="group"][aria-label="Filter"]'); m.querySelectorAll(':scope > p.muted').forEach(p => L.appendChild(p)); moveTo(L, '.finder'); }
   if (UI.tab === 'log' && (UI.logSeg || 'log') === 'log') {
     const fmt = t => 'Day ' + (Math.floor(t / SIM.DAY) + 1) + ' ' + String(Math.floor(t % SIM.DAY / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'), st = (S.stories || []).slice().reverse().slice(0, 60);
