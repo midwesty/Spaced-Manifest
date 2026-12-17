@@ -1402,6 +1402,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:traits",
+   "cat": "crew",
+   "title": "Personality",
+   "text": "Twenty traits, each a marker between two words (funny or serious, loyal or fickle…). They shape who jokes and who argues, who cheats and who stays, who's careful with credits, who learns fast, who minds a messy housemate. Children take after their parents.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:memory",
    "cat": "crew",
    "title": "Remembered and kept",

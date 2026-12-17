@@ -1,5 +1,23 @@
 # Build log
 
+## v0.207.0 — twenty personality traits (Dec 17, 2026)
+- Everyone now has **20 traits** instead of 8. New: funny/serious, hot-tempered/calm, patient/restless, optimistic/gloomy, jealous/trusting, loyal/fickle, honest/shifty, curious/set in their ways, frugal/spendy, neat/messy, high standards/easygoing, risk-taker/cautious.
+- Everyone aboard gets theirs automatically, and always the same ones. They lean on who they already were (impulsive people tend to be hot-tempered and restless; kind people honest and loyal). Children take after their parents.
+- What they do:
+  - Funny people joke more, and a serious person doesn't laugh along.
+  - Hot-tempered and restless people argue and insult more (patience cools it).
+  - Optimists carry a little extra morale every day; gloomy people a little less.
+  - A jealous partner is the one who minds the flirting.
+  - Loyal people don't start affairs and flirt less when taken.
+  - Shifty people gossip more and are more tempted by crime, as are risk-takers.
+  - Curious people learn a little faster and like a long talk.
+  - Frugal people are more careful with credits.
+  - A neat person living with a messy one feels it.
+  - High standards make people pickier about who they flirt with.
+- **🧭 Personality** on everyone's file: a one-line summary ("funny, loyal, hot-tempered") and every trait as a marker between its two words, with ▲/▼ in text too.
+- Arrival cards use the same words.
+- Switch: moreTraits (off: the eight original traits only, behaving exactly as before).
+- Data: data/traits.json (every trait's words, what it leans on, the tuning), for the Builder.
 ## v0.206.0 — Storylines, Brewing and following (Dec 17, 2026)
 - **Log → 📖 Stories** now has three parts: **🔮 Brewing**, **📖 Storylines** and **♥ Moments** (the old crew stories).
 - **Storylines** gather related moments over days into one story you can read from the start: feuds (a deep grudge or a fight), romances (from seeing each other to married, or broken up), cases (caught, waiting for your ruling, sentenced or cleared), someone's struggle with a habit, hard times (very low morale), a baby on the way, a crew business in trouble, an outbreak, and the council pushing on a law. Any crew moment about the people in a story joins it. They go quiet when nothing happens for a while and pick up again if it does. Filters: Hottest, ⭐ Following, Ongoing, Finished.

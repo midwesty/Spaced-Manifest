@@ -569,3 +569,9 @@ body.calm .minicall { animation: none; }
 .stcard .t { display:block; font-weight:700 } .stcard .m { display:block; color:var(--muted, #9aa); font-size:.84em } .stcard .b { display:block; font-size:.9em; margin-top:3px }
 .stcard.done { opacity:.8; border-style:dashed }
 .brew { display:flex; gap:8px; align-items:flex-start; padding:7px 0; border-bottom:1px dashed #ffffff22 } .brew .ic { font-size:1.2em; line-height:1.2 } .brew .tx { flex:1; min-width:0 }
+/* v0.207: personality */
+.sheet ul.plain.traitlist li, ul.plain.traitlist li, .traitlist li { display:grid !important; grid-template-columns: 7.5em 1fr 7.5em 2em; gap:6px; align-items:center; font-size:.84rem; padding:2px 0 }
+.traitlist .tlo { text-align:right; color:var(--muted, #9aa) } .traitlist .thi { color:inherit }
+.traitlist .tbar { display:block; min-width:60px; position:relative; height:6px; border-radius:3px; background:#ffffff22 }
+.traitlist .tdot { position:absolute; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:#7fd3ff; border:2px solid #0b1220 }
+.traitlist .tval { font-size:.75rem; text-align:center }

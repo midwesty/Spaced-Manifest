@@ -8,11 +8,11 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), commodities: load('commodities.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), records: load('records.json'), storylines: load('storylines.json'), sickness: load('sickness.json'), exchanges: load('exchanges.json'), work: load('work.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), commodities: load('commodities.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), records: load('records.json'), storylines: load('storylines.json'), traits: load('traits.json'), sickness: load('sickness.json'), exchanges: load('exchanges.json'), work: load('work.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
-function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; if (!SICK_ON) s.S.cfg.sickness = 'off'; return r; }; return s; }   // older sections run without random hazards
-let EVENTS_ON = false, SICK_ON = false;   // v0.200: older sections run without sickness (it changes who works and the dice)
+function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; if (!SICK_ON) s.S.cfg.sickness = 'off'; if (!TRAITS_ON) s.S.cfg.switches.moreTraits = false; return r; }; return s; }   // older sections run without random hazards
+let EVENTS_ON = false, SICK_ON = false, TRAITS_ON = false;   // v0.200: older sections run without sickness (it changes who works and the dice)
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
 
@@ -4258,6 +4258,24 @@ SIM.advance(1440 * 2); sane(SIM.S);
   S.cfg.switches.storylines = false; const n0 = Object.keys(S.lines).length; A.relOf(b, c).a = -90; A.linesDay(); ok(Object.keys(S.lines).length === n0 && A.brewList().length === 0, 'the switch turns it all off');
   const B1 = freshSim(), B2 = freshSim(); B1.newGame(77); B2.newGame(77); B2.S.cfg.switches.storylines = false; for (const X of [B1, B2]) { X.createCaptain({ name: { first: 'D', last: 'Et' } }); X.advance(3 * X.DAY); }
   ok(B1.S.res.food === B2.S.res.food && B1.S.order.length === B2.S.order.length, 'storylines never change what happens (same ship with them on or off)');
+}
+// ---- 207. v0.207: twenty traits ----
+{
+  TRAITS_ON = true; const A = freshSim(); A.newGame(2071); A.createCaptain({ name: { first: 'T', last: 'Rait' } }); const S = A.S;
+  const ps = S.order.map(id => S.people[id]).filter(q => !q.isCaptain); const p = ps[0];
+  ok(A.traitsOf(p).length === 20, 'everyone has twenty traits');
+  const v1 = A.trv(p, 'humor'); ok(v1 >= 2 && v1 <= 98 && A.trv(p, 'humor') === v1, 'the newer traits are filled in the same way every time');
+  const B = freshSim(); B.newGame(2071); B.createCaptain({ name: { first: 'T', last: 'Rait' } }); ok(B.trv(B.S.people[p.id], 'humor') === v1, 'and the same on another copy of the ship');
+  const hot = ps.map(q => [q, A.trv(q, 'temper') - A.trv(q, 'patience')]); ok(hot.some(x => x[1] > 10) && hot.some(x => x[1] < -10), 'tempers vary across the crew');
+  const imp = ps.slice().sort((a, b) => A.trv(b, 'impulse') - A.trv(a, 'impulse')); ok(imp.slice(0, 5).reduce((a, q) => a + A.trv(q, 'temper'), 0) > imp.slice(-5).reduce((a, q) => a + A.trv(q, 'temper'), 0), 'impulsive people lean hot-tempered');
+  ok(typeof A.traitWords(p) === 'string', 'trait words for the card');
+  p.traits.optimism = 95; S.cfg.switches.moreTraits = true; ok(A.tx(p, 'optimism') === 95, 'tx reads the trait'); S.cfg.switches.moreTraits = false; ok(A.tx(p, 'optimism') === 50, 'switched off, the new traits have no effect');
+  S.cfg.switches.moreTraits = true; p.traits.frugal = 98; const ms1 = A.moneySense(p); p.traits.frugal = 2; ok(A.moneySense(p) < ms1, 'frugal people are more careful with credits');
+  const m = ps.find(q => A.ageOf(q) >= 20), f = ps.find(q => A.ageOf(q) >= 20 && q !== m);
+  for (const q of [m, f]) { q.state = 'active'; q.traits.humor = 90; q.traits.loyal = 10; } const kid = A.makeChild(m, f); ok(kid && kid.traits.humor >= 50 && kid.traits.loyal <= 50, 'children take after their parents (funny parents, funny kid)');
+  const n1 = ps.find(q => A.ageOf(q) >= 20 && q !== m && q !== f), n2 = ps.find(q => A.ageOf(q) >= 20 && ![m, f, n1].includes(q)); for (const q of [n1, n2]) { q.state = 'active'; q.health = 100; } n1.traits.neat = 95; n2.traits.neat = 10; n1.homeWith = n2.id; A.traitsDay();
+  ok((n1.moodlets || []).some(x => /mess/.test(x.label || x.text || x.why || JSON.stringify(x))), 'a neat person feels a messy housemate');
+  TRAITS_ON = false;
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

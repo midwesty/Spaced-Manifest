@@ -802,6 +802,11 @@ def steps(pg, name):
     # v0.63: captain's orders on a file
     pg.evaluate("UI_DEBUG.ordOpen = true"); pid = pg.evaluate("SIM.working().find(p => !p.isCaptain && p.state === 'active').id")
     pg.evaluate(f"UI_DEBUG.openPerson && UI_DEBUG.openPerson('{pid}')")
+    if pg.locator('.sheet details.traitsbox').count():   # v0.207: personality
+        pg.locator('.sheet details.traitsbox summary').click(); pg.wait_for_timeout(150)
+        if pg.locator('.sheet .traitlist li').count() != 20: errors.append(f'{name}: personality shows {pg.locator(".sheet .traitlist li").count()} traits, not 20')
+        pg.screenshot(path=f'{SHOTS}/{name}_11t_traits.png', full_page=False)
+    else: errors.append(f'{name}: no personality on the file')
     if pg.locator('.sheet #ordk').count():
         pg.select_option('.sheet #ordk', 'praise'); pg.wait_for_timeout(150); pg.click('.sheet #ordgo'); pg.wait_for_timeout(150); pg.keyboard.press('Escape')
     # v0.61: challenges

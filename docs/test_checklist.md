@@ -1124,3 +1124,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] A new couple gets a romance storyline; a case waiting for you shows as a storyline and in Brewing; ruling on it closes it with the sentence.
 - [ ] ⭐ Follow someone from their file: the 📖 Storylines section shows their stories; new Brewing items about them land in the log with 🔮 and a toast.
 - [ ] Menu → switches: turning storylines off hides Brewing and Storylines (Moments stay).
+## v0.207 — twenty traits
+- [ ] Open anyone awake: a Personality line ("funny, loyal…") and 🧭 Personality lists 20 traits with markers and ▲/▼.
+- [ ] Reload: the same person has the same traits.
+- [ ] A newborn's traits resemble their parents'.
+- [ ] Menu → switches → moreTraits off: Personality shows only the original 8.

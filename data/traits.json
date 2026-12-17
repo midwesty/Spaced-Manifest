@@ -1,0 +1,27 @@
+{
+ "_doc": "v0.207: personality. Every person has all of these, 0–100 (50 is middle). The first eight came with the manifest; the rest (from Humanaquarium) are filled in for everyone from their id, leaning on the traits they already had (seed: weight per existing trait), so a person always gets the same ones. Children take after their parents. Ids never change; words can.",
+ "show": { "highAt": 70, "lowAt": 30, "topWords": 5 },
+ "traits": [
+  { "id": "social", "hi": "outgoing", "lo": "quiet", "about": "How much they seek out company." },
+  { "id": "kindness", "hi": "kind", "lo": "cold", "about": "Helping, forgiving, sparing others." },
+  { "id": "ambition", "hi": "ambitious", "lo": "content", "about": "Wants more: rank, credits, a business." },
+  { "id": "drive", "hi": "driven", "lo": "easygoing", "about": "Works hard and keeps going." },
+  { "id": "impulse", "hi": "impulsive", "lo": "careful", "about": "Acts before thinking." },
+  { "id": "creativity", "hi": "creative", "lo": "practical", "about": "Ideas, art, odd solutions." },
+  { "id": "vice", "hi": "has vices", "lo": "clean-living", "about": "Drink, smokes, cards." },
+  { "id": "romance", "hi": "romantic", "lo": "unromantic", "about": "Falls in love easily." },
+  { "id": "humor", "hi": "funny", "lo": "serious", "about": "Jokes land; a serious person doesn't laugh at them.", "seed": { "social": 0.25, "creativity": 0.2 } },
+  { "id": "temper", "hi": "hot-tempered", "lo": "calm", "about": "Quick to argue and to fight back.", "seed": { "impulse": 0.35, "kindness": -0.2 } },
+  { "id": "patience", "hi": "patient", "lo": "restless", "about": "Waits things out; cools arguments.", "seed": { "impulse": -0.35 } },
+  { "id": "optimism", "hi": "optimistic", "lo": "gloomy", "about": "Lifts their mood a little every day (gloomy lowers it).", "seed": { "social": 0.15 } },
+  { "id": "jealous", "hi": "jealous", "lo": "trusting", "about": "Hurts when their partner flirts with someone else.", "seed": { "romance": 0.2, "kindness": -0.15 } },
+  { "id": "loyal", "hi": "loyal", "lo": "fickle", "about": "Sticks with partners, friends and the ship. Loyal people don't cheat.", "seed": { "kindness": 0.2, "impulse": -0.2 } },
+  { "id": "honest", "hi": "honest", "lo": "shifty", "about": "Tells the truth, pays back debts, stays out of crime.", "seed": { "kindness": 0.25, "vice": -0.2 } },
+  { "id": "curious", "hi": "curious", "lo": "set in their ways", "about": "Learns faster and loves a long talk.", "seed": { "creativity": 0.3 } },
+  { "id": "frugal", "hi": "frugal", "lo": "spendy", "about": "Careful with credits.", "seed": { "impulse": -0.25, "vice": -0.15 } },
+  { "id": "neat", "hi": "neat", "lo": "messy", "about": "A messy housemate wears on a neat one.", "seed": { "drive": 0.2 } },
+  { "id": "standards", "hi": "high standards", "lo": "easygoing about things", "about": "Picky about partners and about how things are done.", "seed": { "ambition": 0.25 } },
+  { "id": "risk", "hi": "risk-taker", "lo": "cautious", "about": "Likes danger; a little more tempted by crime.", "seed": { "impulse": 0.3 } }
+ ],
+ "rules": { "optimismMorale": 8, "messyGap": 35, "messyMood": -3, "jealousAt": 55, "loyalNoAffair": 70, "curiousXp": 250 }
+}
