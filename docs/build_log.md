@@ -1,5 +1,17 @@
 # Build log
 
+## v0.195.0 — 3D pass, step 11: the character editor, for anyone (Dec 16, 2026)
+- ✂ **Edit appearance** on every person's card: free, for anyone aboard (crew, clones, grown-up kids, the captain). It opens a wide editor with a turning 3D figure and the portrait.
+- Many more choices:
+  - 16 skin tones and more hair colours (dyed ones included);
+  - 22 hair styles (new: bob, wavy, long curls, spiky, top knot, twin buns, side part, shaved sides, pixie, locs) and four face shapes;
+  - eye colour, build, a height slider, facial hair (new: sideburns, handlebar, chin strap);
+  - accessories (new: eyepatch, beanie, cap, headphones, goggles, nose ring, bandana);
+  - the colour of their own clothes, and their off-duty trousers.
+- Previews: see them in their own clothes, on shift (their department's look), asleep, or in a space suit. Or preview how a body change would look on them, for any exposure type. Previews never change anyone.
+- The captain's record at the start uses the same editor and turntable. Randomize now covers all the new options.
+- Everything shows on both the deck figures and the portraits. All options are lists in data/story.json for the Builder.
+- Later (roadmap): a barber shop the player builds, which Edit appearance will ask for.
 ## v0.194.0 — 3D pass, step 10: the room card shows the room (Dec 16, 2026)
 - Tap a room and its card now opens with a live close-up of that room at the top, framed for you. You see who's there, what they're doing, the room's effects and its trouble look, with no camera fiddling.
 - Under it, a line says who's there right now and what they're doing (also read out by screen readers).

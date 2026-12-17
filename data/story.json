@@ -175,7 +175,13 @@
    "#fbe3d0",
    "#d9a07a",
    "#8e5a3a",
-   "#392216"
+   "#392216",
+   "#ffe6cf",
+   "#edc29c",
+   "#b98058",
+   "#9a6440",
+   "#6a3e26",
+   "#2a170e"
   ],
   "hair": [
    "#1c1a17",
@@ -190,7 +196,12 @@
    "#8f8f8f",
    "#d97ab0",
    "#4a6fd9",
-   "#8a5ad9"
+   "#8a5ad9",
+   "#2c2433",
+   "#e8e2d6",
+   "#e07a3a",
+   "#6a8a3a",
+   "#a0a0a8"
   ],
   "hairStyle": [
    "buzz",
@@ -206,7 +217,15 @@
    "afro",
    "undercut",
    "locs",
-   "pixie"
+   "pixie",
+   "bob",
+   "wavy",
+   "spiky",
+   "topknot",
+   "twin_buns",
+   "side_part",
+   "long_curly",
+   "shaved_sides"
   ],
   "suit": [
    "#6e7a6a",
@@ -241,7 +260,10 @@
    "stubble",
    "mustache",
    "beard",
-   "goatee"
+   "goatee",
+   "sideburns",
+   "handlebar",
+   "chin_strap"
   ],
   "acc": [
    "none",
@@ -251,7 +273,14 @@
    "round_glasses",
    "earring",
    "scarf",
-   "headband"
+   "headband",
+   "eyepatch",
+   "beanie",
+   "cap",
+   "headphones",
+   "goggles",
+   "nose_ring",
+   "bandana"
   ],
   "_about": "v0.82: build and height (height is rolled 0.92 to 1.08), eye colour, facial hair (face; mostly men), and one accessory (acc). Labels live in labels.",
   "labels": {
@@ -268,8 +297,16 @@
     "mohawk": "mohawk",
     "afro": "afro",
     "undercut": "undercut",
-    "locs": "locs",
-    "pixie": "pixie-cut"
+    "locs": "Locs",
+    "pixie": "Pixie",
+    "bob": "Bob",
+    "wavy": "Wavy",
+    "spiky": "Spiky",
+    "topknot": "Top knot",
+    "twin_buns": "Twin buns",
+    "side_part": "Side part",
+    "long_curly": "Long curls",
+    "shaved_sides": "Shaved sides"
    },
    "build": {
     "slim": "slim",
@@ -282,7 +319,10 @@
     "stubble": "stubble",
     "mustache": "a mustache",
     "beard": "a beard",
-    "goatee": "a goatee"
+    "goatee": "a goatee",
+    "sideburns": "Sideburns",
+    "handlebar": "Handlebar moustache",
+    "chin_strap": "Chin strap"
    },
    "acc": {
     "none": "",
@@ -290,7 +330,14 @@
     "round_glasses": "round glasses",
     "earring": "an earring",
     "scarf": "a scarf",
-    "headband": "a headband"
+    "headband": "a headband",
+    "eyepatch": "Eyepatch",
+    "beanie": "Beanie",
+    "cap": "Cap",
+    "headphones": "Headphones",
+    "goggles": "Goggles",
+    "nose_ring": "Nose ring",
+    "bandana": "Bandana"
    },
    "eyes": {
     "#3b2a1a": "dark brown",
@@ -315,6 +362,12 @@
     "#d97ab0": "pink",
     "#4a6fd9": "blue",
     "#8a5ad9": "violet"
+   },
+   "faceShape": {
+    "oval": "Oval",
+    "round": "Round",
+    "square": "Square",
+    "long": "Long"
    }
   },
   "dyed": [
@@ -322,6 +375,23 @@
    "#d97ab0",
    "#4a6fd9",
    "#8a5ad9"
-  ]
+  ],
+  "faceShape": [
+   "oval",
+   "round",
+   "square",
+   "long"
+  ],
+  "pants": [
+   "#2e4a6e",
+   "#3a3a3a",
+   "#5a4a3a",
+   "#6a6a5a",
+   "#2a3a2a",
+   "#4a3a5a",
+   "#8a3a2e",
+   "#c9b48a"
+  ],
+  "_about2": "v0.195: more skin tones, hair colours and styles, facial hair, accessories; face shape; off-duty trouser colour (pants). The editor works on anyone (Edit appearance on a person card)."
  }
 }

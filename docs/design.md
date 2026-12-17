@@ -449,3 +449,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Room card close-up (v0.194)
 - openRoom → roomCam(): one shared DECKVIEW (UI.roomCam, noKeys, fps 20) attached to #roomcam, focusCells(r.cells, dist). Caption #roomcamcap updates every 1.5 s. The card opens at the top (title focused).
+
+## Character editor (v0.195)
+- lookEditorHTML/wireLookEditor shared by the creator and openLookEditor(pid). SIM.setLook(pid, look) accepts only LOOKKEYS (colours #rrggbb, ids [a-z_], height 0.88–1.12). V3D.figureView turntable (disposes itself 2 s after leaving the page). Preview outfits via previewLook(); mutation preview never saved. New look keys: faceShape, pants.

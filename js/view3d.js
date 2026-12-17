@@ -45,7 +45,7 @@ function renderer(container, aspect, maxH) {
   r.setClearColor(0x0b1120);
   const cv = r.domElement; cv.setAttribute('aria-hidden', 'true'); cv.style.display = 'block'; cv.style.width = '100%'; cv.style.borderRadius = '12px'; cv.style.touchAction = 'pan-y';
   container.appendChild(cv); cv.addEventListener('webglcontextlost', () => { cv.dataset.lost = '1'; }); cv.addEventListener('webglcontextrestored', () => { delete cv.dataset.lost; });
-  const size = () => { const host = cv.parentElement || container, fill = host.classList && host.classList.contains('minihost'); const w = Math.max(fill ? 120 : 200, host.clientWidth || 360); const h = fill ? Math.max(100, host.clientHeight || 200) :  Math.round(Math.min(w * aspect, maxH || 520));   /* v0.193: the live view fills its box */ r.setSize(w, h, false); cv.style.height = h + 'px'; return [w, h]; };
+  const size = () => { const host = cv.parentElement || container, fill = host.classList && (host.classList.contains('minihost') || host.classList.contains('le3d')); const w = Math.max(fill ? 120 : 200, host.clientWidth || 360); const h = fill ? Math.max(100, host.clientHeight || 200) :  Math.round(Math.min(w * aspect, maxH || 520));   /* v0.193: the live view fills its box */ r.setSize(w, h, false); cv.style.height = h + 'px'; return [w, h]; };
   return { r, cv, size };
 }
 function stars(n, radius) {
@@ -729,9 +729,17 @@ function person(look, muts, ML) {
   MK.push(['head', g.children.length]);
   const hd = add(g, new T.SphereGeometry(0.19, 12, 10), toon(H && H.t >= 2 ? hx(H.color) : hx(look.skin || '#c98d63')), [0, 1.03 + lift, 0], null, 1.08);
   if (H && H.t >= 3 && H.head === 'elongate') hd.scale.set(0.9, 1.4, 0.9);
+  else if (look.faceShape) hd.scale.set(...({ round: [1.06, 0.96, 1.04], square: [1.04, 1, 1.02], long: [0.92, 1.12, 0.95] }[look.faceShape] || [1, 1, 1]));   // v0.195: face shape
   { const hm = toon(hx(look.hair || '#1c1a17')), hy = 1.06 + lift, st = look.hairStyle;   // v0.82: hairstyles, facial hair, accessories
     if (st === 'afro') add(g, new T.SphereGeometry(0.27, 12, 9), hm, [0, hy + 0.04, -0.03], null, 0);
-    else if (st !== 'bald') add(g, new T.SphereGeometry(0.195, 12, 6, 0, 6.283, 0, st === 'buzz' ? 1.2 : 1.4), hm, [0, hy, 0], null, 0);
+    else if (st !== 'bald' && st !== 'shaved_sides') add(g, new T.SphereGeometry(0.195, 12, 6, 0, 6.283, 0, st === 'buzz' ? 1.2 : 1.4), hm, [0, hy, 0], null, 0);
+    if (st === 'bob' || st === 'wavy') add(g, new T.CylinderGeometry(0.2, 0.215, st === 'wavy' ? 0.3 : 0.22, 10, 1, true, Math.PI * 0.55, Math.PI * 0.9), hm, [0, hy - (st === 'wavy' ? 0.14 : 0.1), -0.01], null, 0);   // v0.195: more hair
+    if (st === 'long_curly') [[-0.15, -0.1], [-0.16, -0.25], [0.15, -0.1], [0.16, -0.25], [0, -0.2]].forEach(([x, y]) => add(g, new T.SphereGeometry(0.075, 7, 5), hm, [x, hy + y, x ? -0.04 : -0.16], null, 0));
+    if (st === 'spiky') [-0.1, -0.03, 0.04, 0.11].forEach((x, i) => add(g, new T.ConeGeometry(0.04, 0.14, 4), hm, [x, hy + 0.16 - Math.abs(x) * 0.3, (i % 2) * 0.04 - 0.02], [0, 0, -x * 2.5], 0));
+    if (st === 'topknot') add(g, new T.SphereGeometry(0.075, 8, 6), hm, [0, hy + 0.21, -0.02], null, 0);
+    if (st === 'twin_buns') [-1, 1].forEach(sd => add(g, new T.SphereGeometry(0.075, 8, 6), hm, [sd * 0.14, hy + 0.15, -0.02], null, 0));
+    if (st === 'side_part') add(g, box(0.16, 0.05, 0.2), hm, [0.06, hy + 0.15, 0.03], [0, 0, -0.35], 0);
+    if (st === 'shaved_sides') add(g, box(0.12, 0.09, 0.34), hm, [0, hy + 0.15, -0.02], null, 0);
     if (st === 'long' || st === 'locs' || st === 'braids') add(g, new T.CylinderGeometry(0.17, 0.15, 0.34, 10, 1, true, Math.PI * 0.6, Math.PI * 0.8), hm, [0, hy - 0.2, -0.02], null, 0);
     if (st === 'bun') add(g, new T.SphereGeometry(0.08, 8, 6), hm, [0, hy + 0.16, -0.1], null, 0);
     if (st === 'ponytail') add(g, new T.ConeGeometry(0.06, 0.3, 6), hm, [0, hy - 0.08, -0.22], [0.35, 0, Math.PI], 0);
@@ -741,6 +749,16 @@ function person(look, muts, ML) {
     if (look.face === 'beard') { const b = add(g, new T.SphereGeometry(0.16, 10, 7, 0, 6.283, Math.PI * 0.5, Math.PI * 0.4), hm, [0, fy - 0.02, 0.05], null, 0); b.scale.set(1, 1.1, 1); }
     if (look.face === 'goatee') add(g, new T.SphereGeometry(0.05, 6, 5), hm, [0, fy - 0.15, 0.13], null, 0);
     if (look.face === 'mustache') add(g, box(0.1, 0.025, 0.03), hm, [0, fy - 0.06, 0.18], null, 0);
+    if (look.face === 'sideburns') [-1, 1].forEach(sd => add(g, box(0.03, 0.1, 0.05), hm, [sd * 0.18, fy - 0.02, 0.04], null, 0));
+    if (look.face === 'handlebar') { add(g, box(0.12, 0.025, 0.03), hm, [0, fy - 0.06, 0.18], null, 0); [-1, 1].forEach(sd => add(g, new T.ConeGeometry(0.015, 0.06, 4), hm, [sd * 0.07, fy - 0.03, 0.17], [0, 0, sd * 0.5], 0)); }
+    if (look.face === 'chin_strap') add(g, new T.TorusGeometry(0.16, 0.02, 4, 16, Math.PI), hm, [0, fy - 0.03, 0.02], [0, 0, Math.PI], 0);
+    if (look.acc === 'eyepatch') { add(g, new T.CylinderGeometry(0.04, 0.04, 0.02, 8), toon(0x111111), [0.07, fy + 0.02, 0.18], [Math.PI / 2, 0, 0], 0); add(g, new T.TorusGeometry(0.195, 0.008, 4, 20), toon(0x111111), [0, fy + 0.05, 0], [Math.PI / 2, 0, 0.2], 0); }
+    if (look.acc === 'beanie') { add(g, new T.SphereGeometry(0.205, 12, 6, 0, 6.283, 0, 1.3), toon(0x3a5a8a), [0, hy + 0.02, 0], null, 0); add(g, new T.SphereGeometry(0.05, 6, 5), toon(0xe8e0d0), [0, hy + 0.22, 0], null, 0); }
+    if (look.acc === 'cap') { add(g, new T.SphereGeometry(0.205, 12, 6, 0, 6.283, 0, 1.2), toon(0xb23a2e), [0, hy + 0.02, 0], null, 0); add(g, box(0.2, 0.02, 0.14), toon(0x8a2a20), [0, hy + 0.07, 0.2], null, 0); }
+    if (look.acc === 'headphones') { add(g, new T.TorusGeometry(0.21, 0.018, 5, 18, Math.PI), toon(0x2a2e34), [0, fy, 0], null, 0); [-1, 1].forEach(sd => add(g, new T.CylinderGeometry(0.06, 0.06, 0.04, 10), toon(0x2a2e34), [sd * 0.2, fy, 0], [0, 0, Math.PI / 2], 0)); }
+    if (look.acc === 'goggles') [-1, 1].forEach(sd => add(g, new T.CylinderGeometry(0.045, 0.045, 0.03, 10), glow(0x7fc8ff), [sd * 0.07, fy + 0.1, 0.17], [Math.PI / 2, 0, 0], 0));
+    if (look.acc === 'nose_ring') add(g, new T.TorusGeometry(0.015, 0.004, 4, 8), toon(0xf0c040), [0.02, fy - 0.04, 0.19], null, 0);
+    if (look.acc === 'bandana') add(g, new T.TorusGeometry(0.195, 0.025, 5, 18), toon(0xc04a3a), [0, fy + 0.1, 0], [Math.PI / 2, 0, 0], 0);
     if (look.acc === 'glasses' || look.acc === 'round_glasses') add(g, box(0.26, 0.05, 0.02), toon(0x16181b), [0, fy + 0.02, 0.185], null, 0);
     if (look.acc === 'headband') add(g, new T.TorusGeometry(0.19, 0.022, 5, 18), toon(0xc9534a), [0, fy + 0.09, 0], [Math.PI / 2, 0, 0], 0);
     if (look.acc === 'scarf') add(g, new T.TorusGeometry(0.13, 0.045, 6, 16), toon(0xc9534a), [0, 0.87 + lift, 0], [Math.PI / 2, 0, 0], 0);
@@ -884,6 +902,21 @@ function hold(f, id) {   // put a thing in someone's hands (or take it away with
   if (R.held) { R.held.parent.remove(R.held); R.held = null; } if (!id || !PROPS[id]) return;
   const g = new T.Group(); g.userData.id = id; PROPS[id](g); g.two = TWO.has(id);
   if (g.two) { g.position.set(0, 0.26, 0.24); R.torso.add(g); } else { g.position.set(0, -0.02, 0.04); R.haR.add(g); } R.held = g; }
+/* v0.195: a turntable for the character editor: one figure, slowly turning (still with reduced motion) */
+function figureView(container, opts) {
+  if (!ok) return null; opts = opts || {}; const { r, cv, size } = renderer(container, 1.05, 340); cv.style.borderRadius = '10px';
+  const scene = new T.Scene(); scene.background = new T.Color(0x0b1120); lights(scene);
+  const fl = new T.Mesh(new T.CylinderGeometry(0.75, 0.75, 0.04, 28), toon(0x2a2e36)); fl.position.y = -0.02; scene.add(fl);
+  const cam = new T.PerspectiveCamera(28, 1, 0.1, 50); let fig = null, alive = true, t = 0, last = performance.now(), act = null, raf = 0;
+  const calm = () => document.body.classList.contains('calm') || (root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function set(look, muts, ML, a) { if (fig) scene.remove(fig); fig = person(look || {}, muts || {}, ML); fig.rotation.y = 0.5; scene.add(fig); act = a || null; if (act && act.prop) hold(fig, act.prop); }
+  let gone = 0; const kill = () => { alive = false; cancelAnimationFrame(raf); try { r.dispose(); r.forceContextLoss(); } catch (e) {} cv.remove(); };
+  (function loop(now) { if (!alive) return; raf = requestAnimationFrame(loop); if (!cv.isConnected) { if (!gone) gone = now; else if (now - gone > 2000) kill(); last = now; return; } gone = 0; if (document.hidden) { last = now; return; } const dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
+    const [w, h] = size(); cam.aspect = w / h; cam.position.set(0, 1.05, 3.3); cam.lookAt(0, 0.62, 0); cam.updateProjectionMatrix();
+    if (fig) { if (!calm()) { fig.rotation.y += dt * 0.6; pose(fig, 'stand', t, {}, act || {}); mutAnim(fig, t, 0); } else pose(fig, 'stand', 0, {}, { pose: (act || {}).pose }); }
+    r.render(scene, cam); })(last);
+  return { canvas: cv, set, turn(d) { if (fig) fig.rotation.y += d; }, dispose: kill };
+}
 /* ---------- creatures in 3D, from the same body plan as the Codex pictures ---------- */
 function creature(look, hues, size) {
   look = look || {}; const g = new T.Group(), hx = c => parseInt(String(c || '#888888').slice(1), 16);
@@ -1181,5 +1214,5 @@ function winFacing(S, w) {   // v0.133: which way a window looks, from the ship'
   const dk = S.decks && S.decks[w.deck || 0]; if (!dk) return 'outside'; const d = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }[w.side] || [0, 0], nx = w.x + d[0], ny = w.y + d[1], W0 = S.decks[0].w, H0 = S.decks[0].h;
   if (nx < 0 || ny < 0 || nx >= W0 || ny >= H0 || !dk.hull[ny * W0 + nx]) return 'outside'; return 'inside'; }
 function hullModel(S, D) { if (!ok) return null; try { MB = MB || hullView(null, null, { modelOnly: true }); return MB.model(S, D); } catch (e) { console.warn('hull model:', e); return null; } }   // v0.109: any ship's real exterior, centred, 1 unit a square
-root.V3D = { ok, shipView, exterior, hullView, person, pose, hold, mutAnim, setLook: v => { V3DX.look = v === 'classic' ? 'classic' : 'new'; }, getLook: () => V3DX.look, creature, systemView, townView, hullModel, npcShipModel };
+root.V3D = { ok, shipView, exterior, hullView, person, figureView, pose, hold, mutAnim, setLook: v => { V3DX.look = v === 'classic' ? 'classic' : 'new'; }, getLook: () => V3DX.look, creature, systemView, townView, hullModel, npcShipModel };
 })(window);

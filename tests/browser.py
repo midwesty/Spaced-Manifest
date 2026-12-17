@@ -108,6 +108,11 @@ def steps(pg, name):
         if pg.locator('#roomcam canvas').count() < 1: errors.append(f'{name}: the room card has no live close-up')
         else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_3d_roomcam.png')
         pg.click('#sheetclose'); pg.wait_for_timeout(300)
+        pg.evaluate("UI_DEBUG.openLookEditor(SIM.S.captain)"); pg.wait_for_timeout(1200)   # v0.195: Edit appearance with a turntable
+        if pg.locator('#lefig canvas').count() < 1 and pg.evaluate('V3D.ok'): errors.append(f'{name}: the look editor has no 3D preview')
+        pg.select_option('[data-lsel="hairStyle"]', 'twin_buns'); pg.select_option('[data-lsel="acc"]', 'headphones'); pg.wait_for_timeout(300)
+        pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_3e_lookedit.png'); pg.click('#lesave'); pg.wait_for_timeout(300)
+        if pg.evaluate("SIM.S.people[SIM.S.captain].look.hairStyle") != 'twin_buns': errors.append(f'{name}: Edit appearance did not save')
         pg.click('[data-tab="ship"]'); pg.wait_for_timeout(500)
     if 'Ship status' not in pg.inner_text('#main'): errors.append(f'{name}: ship status panel missing')
     if pg.evaluate('V3D.ok'):

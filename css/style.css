@@ -517,3 +517,10 @@ body.wide .wcol details.ansec { margin-bottom:8px }
 .roomcam { height:190px; border-radius:10px; overflow:hidden; background:#0b1120 }
 .roomcam .dvwrap { height:100% } .roomcam canvas { width:100% !important; height:100% !important; display:block }
 .roomcam .fpui, .roomcam .deckcap { display:none !important }
+/* v0.195 the look editor */
+.legrid2 { display:grid; grid-template-columns:minmax(0,1fr); gap:12px }
+@media (min-width: 760px) { .legrid2 { grid-template-columns:minmax(220px,300px) minmax(0,1fr); align-items:start } .lepane { position:sticky; top:0 } }
+.le3d { height:300px; border-radius:10px; overflow:hidden; background:#0b1120 }
+.le3d canvas { width:100% !important; height:100% !important }
+.lerow { gap:8px; flex-wrap:wrap } .lerow > .field { flex:1; min-width:140px }
+.lehd { margin:10px 0 4px; font-size:.95rem }

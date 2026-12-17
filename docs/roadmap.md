@@ -25,7 +25,7 @@ Updated: Dec 12, 2026 (after v0.103.0).
   10. [x] v0.184 Proven protocols, crew reactions, selling registered breeds through the company (warehouse), balance pass.
   - The long game Mat wants: max one type over generations (born tiers strain half as much), then add a second type to that line, cross it with others; hybrids can be sold and shared at any point while lines keep improving. One animal pushed through many types in its own lifetime goes Volatile.
 - [ ] Later (needs fleet check-ins, ask Mat first): share registered breeds with other players' Codex.
-- [ ] **The 3D pass (agreed with Mat, Dec 16).** Same toy-diorama style, brought to life. One push each:
+- [x] **The 3D pass (agreed with Mat, Dec 16; built v0.185–v0.195).** Same toy-diorama style, brought to life. One push each:
   1. [x] v0.185 Animals screen wide-screen (three columns) + species names in the Family bar.
   2. [x] v0.186 Jointed people (hips, knees, elbows, neck, a holding hand); walk styles by age, mood and injury; Detail setting with the old figures as a fallback.
   3. [x] v0.187 Poses + held props (clipboard, mop, wrench, hammer, tablet, tray, crate, medkit, rifle, mug); furniture use spots; each activity mapped to a spot, pose and prop.
@@ -36,7 +36,7 @@ Updated: Dec 12, 2026 (after v0.103.0).
   8. [x] v0.192 Social moments: talking with gestures, hugs, arguments, fights, celebrations (jumps, spins, arm pumps), fidgets, alarms (run to stations, red light), pets following owners.
   9. [x] v0.193 Corner mini view (Inside / Outside / Space) with Follow (angled over-the-head), Ride along with a First person toggle, TV mode and favourites.
   10. [x] v0.194 A live close-up of the room at the top of the room card.
-  11. v0.195 Character editor revamp: 3D turntable plus the icon, many more choices (height, build, faces, ~20 hair styles, facial hair, more skin tones, outfits, accessories, mutation preview); an Edit appearance button on every person's card, free for anyone.
+  11. [x] v0.195 Character editor revamp: 3D turntable plus the icon, many more choices (height, build, faces, ~20 hair styles, facial hair, more skin tones, outfits, accessories, mutation preview); an Edit appearance button on every person's card, free for anyone.
 - [ ] Later: a barber shop the player builds that Edit appearance asks for (ties in with the barbershops NPCs build).
 - [ ] After the genetics pass: the 3D pass: costumes, a character creator revamp, room scenes (tap a room to see what's happening in it). Starts with the live mini view (Mat, Dec 16):
   - A collapsible live view in the lower right (about 260 px, resizable; a small pill with an alert dot when collapsed). Tabs Inside · Outside · Space with one cycle button (decks; hull; system → cluster). Scroll-zoom on hover (setting: Ctrl + scroll), M opens/closes, , and . cycle. Click to open that view full screen.

@@ -4057,5 +4057,13 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const fp0 = A.fingerprint(); A.cheer(ps.map(p => p.id)); ok(A.fingerprint() === fp0, 'moments are not part of the save');
   const B = freshSim(); B.load(A.serialize()); ok(B.beats().length === 0, 'and they don’t come back on load');
 }
+
+// ---- 195. v0.195: setLook ----
+{
+  const A = freshSim(); A.newGame(1951); A.createCaptain({ name: { first: 'L', last: 'Ook' } }); const S = A.S, id = S.order.find(x => x !== S.captain);
+  ok(A.setLook(id, { hairStyle: 'twin_buns', skin: '#112233', height: 5, acc: 'cap', evil: '<script>' }) === '' && S.people[id].look.hairStyle === 'twin_buns' && S.people[id].look.height === 1.12 && !('evil' in S.people[id].look), 'setLook keeps known keys and sane values');
+  ok(A.setLook(id, { skin: 'red; x' }) === '' && S.people[id].look.skin === '#112233', 'bad colours are ignored');
+  S.people[id].act = { id: 'read' }; S.people[id].look.pants = '#8a3a2e'; ok(A.outfitOf(S.people[id]).look.pants === '#8a3a2e', 'their own trouser colour shows off duty');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

@@ -1063,3 +1063,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 ## v0.194 — room card close-up
 - [ ] Tap any built room: the card opens with a live close-up of it at the top and "Here now: …" underneath.
+
+## v0.195 — character editor
+- [ ] Any person card: ✂ Edit appearance. The figure turns; change hair, face shape, height, accessories, clothes and trousers; preview on shift / asleep / space suit / a body change; Save.
+- [ ] The new look shows on the deck and in the portraits.
+- [ ] New game: the captain's record has the same editor and the turntable.
