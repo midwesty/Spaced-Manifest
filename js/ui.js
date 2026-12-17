@@ -52,6 +52,13 @@ function isWide() { return newLayout() && innerWidth >= WIDE_MIN; }
 function applyWide() { const w = isWide(); document.body.classList.toggle('wide', w); const t = document.getElementById('top'); if (t) document.documentElement.style.setProperty('--toph', (t.offsetHeight + (document.getElementById('cambar') || { offsetHeight: 0 }).offsetHeight) + 'px'); return w; }
 function setSides(l, r) { const a = document.getElementById('wl'), b = document.getElementById('wr'); if (a && a.innerHTML !== (l || '')) a.innerHTML = l || ''; if (b && b.innerHTML !== (r || '')) b.innerHTML = r || ''; }
 addEventListener('resize', () => { const was = document.body.classList.contains('wide'); if (applyWide() !== was && typeof S !== 'undefined' && S && document.getElementById('main')) renderMain(); });
+function roomSoundTick() {   // v0.191: room sounds follow the deck camera; captions say what's playing
+  try { const on = UI.tab === 'ship' && UI.deck && UI.deck.soundNear && UI.settings.roomSound !== false && !(AUDIO.settings().muted) && !document.hidden && !UI.paused;
+    const keys = on ? (AUDIO.ambient(UI.deck.soundNear()) || []) : (AUDIO.ambientOff(), []);
+    const host = UI.deck && UI.deck.canvas; if (!host) return; let cap = host.querySelector('.deckcap');
+    if (UI.settings.captions && keys.length && D.audio.ambience) { if (!cap) { cap = document.createElement('div'); cap.className = 'deckcap'; cap.setAttribute('aria-hidden', 'true'); host.appendChild(cap); } cap.textContent = keys.map(k => '[' + ((D.audio.ambience[k] || {}).caption || k) + ']').join(' '); cap.hidden = false; }
+    else if (cap) cap.hidden = true; } catch (e) {} }
+setInterval(roomSoundTick, 400);
 function applySettings() {
   document.body.classList.toggle('big', !!UI.settings.big); applyWide();
   if (window.V3D && V3D.setLook && V3D.getLook() !== (UI.settings.deckLook || 'new')) { V3D.setLook(UI.settings.deckLook || 'new'); if (UI.deck && UI.deck.relook) UI.deck.relook(); }   // v0.186
@@ -3133,6 +3140,9 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="sroomfx"${st.roomFx !== false ? ' checked' : ''} style="width:22px;height:22px"> Room effects on the deck (steam, bubbles, sparks, and the trouble look for damaged rooms)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spm"${st.pauseMenus ? ' checked' : ''} style="width:22px;height:22px"> Pause while a panel is open</label>
    <label class="field"><span>Music volume</span><input type="range" id="svm" min="0" max="1" step="0.05" value="${AUDIO.settings().music}"></label>
+   ${AUDIO.ambient ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sroomsnd"${st.roomSound !== false ? ' checked' : ''} style="width:22px;height:22px"> Room sounds on the deck (louder as you zoom in)</label>
+   <label class="field"><span>Room sound volume</span><input type="range" id="sva" min="0" max="1" step="0.05" value="${AUDIO.settings().amb == null ? 0.7 : AUDIO.settings().amb}"></label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="scap"${st.captions ? ' checked' : ''} style="width:22px;height:22px"> Sound captions on the deck (for deaf and hard-of-hearing players)</label>` : ''}
    <label class="field"><span>Sound effects volume</span><input type="range" id="svs" min="0" max="1" step="0.05" value="${AUDIO.settings().sfx}"></label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="smute"${AUDIO.settings().muted ? ' checked' : ''} style="width:22px;height:22px"> Mute all sound</label>
    ${FACON() && D.factions.interdict ? `<label class="field"><span>When something pulls us out of transit</span><select id="six">${[['ask', 'Pause and ask me'], ['auto', 'Let CAM handle it'], ['run', 'Always try to run first']].map(([k, l]) => `<option value="${k}"${(S.cfg.interdict || (S.seedShip ? 'auto' : 'ask')) === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}
@@ -3177,6 +3187,7 @@ function viewMenu(m) {
   $('#soff').onchange = e => { S.cfg.offlineMode = e.target.value; };
   { const x = $('#six'); if (x) x.onchange = e => { S.cfg.interdict = e.target.value; }; }
   const keepAudio = () => { UI.settings.audio = AUDIO.settings(); applySettings(); };
+  { const va = $('#sva'); if (va) va.oninput = e => { AUDIO.setVolume('amb', +e.target.value); keepAudio(); }; const sc = $('#scap'); if (sc) sc.onchange = () => { st.captions = sc.checked; applySettings(); }; const rs = $('#sroomsnd'); if (rs) rs.onchange = () => { st.roomSound = rs.checked; applySettings(); if (!rs.checked) AUDIO.ambientOff(); }; }
   $('#svm').oninput = e => { AUDIO.setVolume('music', +e.target.value); keepAudio(); };
   $('#svs').oninput = e => { AUDIO.setVolume('sfx', +e.target.value); keepAudio(); };
   $('#svs').onchange = () => AUDIO.play('confirm');

@@ -84,6 +84,9 @@ def steps(pg, name):
         if dw and any(w['rig'] for w in dw): errors.append(f'{name}: Classic look still shows jointed figures')
         pg.evaluate("UI_DEBUG.settings.deckLook = 'new'; V3D.setLook('new'); UI_DEBUG.deck.relook()")
         if pg.evaluate('UI_DEBUG.deck.fxCount()') < 1: errors.append(f'{name}: no room effects on the deck')   # v0.190
+        pg.evaluate("UI_DEBUG.deck.zoom(0.3); UI_DEBUG.settings.captions = true"); pg.wait_for_timeout(1500)   # v0.191: room sound up close
+        if pg.evaluate("UI_DEBUG.deck.soundNear().length") and pg.evaluate("!!AUDIO.ambientInfo") and not pg.evaluate("AUDIO.ambientInfo().length"): errors.append(f'{name}: no room sound when zoomed in')
+        pg.evaluate("UI_DEBUG.deck.zoom(1 / 0.3); UI_DEBUG.settings.captions = false"); pg.wait_for_timeout(600)
     if 'Ship status' not in pg.inner_text('#main'): errors.append(f'{name}: ship status panel missing')
     if pg.evaluate('V3D.ok'):
         if not pg.query_selector('#deckhost canvas'): errors.append(f'{name}: 3D deck view missing')

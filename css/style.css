@@ -493,3 +493,5 @@ main.anwide .ancare { display:grid; grid-template-columns:1fr 1fr; gap:10px; ali
 main.anwide .ancare > .card { margin:0 }
 body.wide .wcol .anlist .pktab td.pkcol { font-size:.82rem }
 body.wide .wcol details.ansec { margin-bottom:8px }
+/* v0.191 sound captions on the deck */
+.deckcap { position:absolute; left:50%; bottom:10px; transform:translateX(-50%); background:rgba(11,10,9,.82); color:#f1e6d0; padding:4px 10px; border-radius:8px; font-size:.85rem; pointer-events:none; max-width:90%; text-align:center }

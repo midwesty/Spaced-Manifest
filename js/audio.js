@@ -4,12 +4,12 @@
 (function (root) {
 'use strict';
 let M = null, ctx = null, master = null, musicGain = null, sfxGain = null;
-let vol = { music: 0.6, sfx: 0.8, muted: false };
+let vol = { music: 0.6, sfx: 0.8, amb: 0.7, muted: false };
 let track = null, trackEl = null, synthTimer = null, synthNodes = [];
 const buffers = {};
 
 function init(manifest, saved) {
-  M = manifest; vol.music = manifest.defaults.music; vol.sfx = manifest.defaults.sfx;
+  M = manifest; vol.music = manifest.defaults.music; vol.sfx = manifest.defaults.sfx; if (manifest.defaults.amb != null) vol.amb = manifest.defaults.amb;
   if (saved) Object.assign(vol, saved);
 }
 function unlock() {
@@ -22,7 +22,7 @@ function unlock() {
 }
 function apply() {
   if (!ctx) return;
-  master.gain.value = vol.muted ? 0 : 1; musicGain.gain.value = vol.music; sfxGain.gain.value = vol.sfx;
+  master.gain.value = vol.muted ? 0 : 1; musicGain.gain.value = vol.music * duck; sfxGain.gain.value = vol.sfx; if (ambGain) ambGain.gain.value = vol.amb == null ? 0.7 : vol.amb;
   if (trackEl) trackEl.volume = vol.muted ? 0 : vol.music * ((M.music[track] || {}).volume || 1);
 }
 function setVolume(kind, v) { vol[kind] = v; apply(); }
@@ -132,5 +132,42 @@ function startSynth(kind) {
   const next = () => { if (!vol.muted) padChord(ch[i++ % ch.length], dur); };
   next(); synthTimer = setInterval(next, dur * 1000 * 0.9);
 }
-root.AUDIO = { init, unlock, play, music, stopMusic, setVolume, setMuted, settings };
+/* ---- v0.191: room sound. Each room type has a background sound; the deck view says how close the camera is to each,
+   and the nearest few play, louder the closer you are. A file in data/audio.json ambience replaces the built-in sound. ---- */
+let ambGain = null; const AMB = {}; let duck = 1;
+function ambBus() { if (!ambGain) { ambGain = ctx.createGain(); ambGain.connect(master); } ambGain.gain.value = vol.amb == null ? 0.7 : vol.amb; return ambGain; }
+function nbuf(sec) { const b = ctx.createBuffer(1, ctx.sampleRate * sec, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+function loopNoise(out, type, freq, q) { const n = ctx.createBufferSource(); n.buffer = nbuf(2); n.loop = true; const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q || 1; n.connect(f); f.connect(out); n.start(); return n; }
+function osc(out, type, freq, gain) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = freq; g.gain.value = gain; o.connect(g); g.connect(out); o.start(); return o; }
+function blip(out, f0, f1, dur, gain, type) { const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.05); }
+function burst(out, dur, gain, ff, ft) { const t = ctx.currentTime, n = ctx.createBufferSource(); n.buffer = nbuf(dur + 0.05); const f = ctx.createBiquadFilter(); f.type = ft || 'highpass'; f.frequency.value = ff; const g = ctx.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); n.connect(f); f.connect(g); g.connect(out); n.start(t); }
+const AMBSYN = {   // built-in room sounds (the "about" words in data/audio.json ambience say what each one is meant to be)
+  hum: o => ({ nodes: [osc(o, 'sine', 55, 0.25), osc(o, 'sine', 110, 0.08), loopNoise(o, 'lowpass', 180, 1)] }),
+  bubbles: o => ({ every: 0.25, tick: () => { if (Math.random() < 0.6) blip(o, 300 + Math.random() * 500, 900 + Math.random() * 700, 0.09, 0.15); }, nodes: [loopNoise(o, 'lowpass', 300, 0.5)] }),
+  fan: o => ({ nodes: [loopNoise(o, 'bandpass', 700, 0.7), osc(o, 'triangle', 90, 0.03)] }),
+  sizzle: o => ({ every: 0.12, tick: () => { if (Math.random() < 0.5) burst(o, 0.05, 0.15, 4000); }, nodes: [loopNoise(o, 'highpass', 3500, 0.7)] }),
+  buzz: o => ({ every: 2, tick: () => burst(o, 0.12, 0.25, 2500), nodes: [osc(o, 'square', 120, 0.03), osc(o, 'sine', 60, 0.12)] }),
+  beeps: o => ({ every: 1.1, tick: () => { if (Math.random() < 0.5) blip(o, 1200 + Math.floor(Math.random() * 4) * 200, 1200 + Math.floor(Math.random() * 4) * 200, 0.08, 0.08, 'square'); }, nodes: [loopNoise(o, 'lowpass', 200, 1)] }),
+  murmur: o => ({ nodes: [loopNoise(o, 'bandpass', 450, 1.5), loopNoise(o, 'bandpass', 900, 2)] }),
+  birds: o => ({ every: 0.9, tick: () => { if (Math.random() < 0.35) { blip(o, 2400, 3200, 0.12, 0.07); blip(o, 3000, 2200, 0.1, 0.06); } }, nodes: [loopNoise(o, 'bandpass', 1200, 0.4)] }),
+  machine: o => ({ every: 0.8, tick: () => { burst(o, 0.08, 0.3, 800, 'lowpass'); if (Math.random() < 0.3) burst(o, 0.4, 0.08, 5000); }, nodes: [osc(o, 'sawtooth', 70, 0.02)] }),
+  steam: o => ({ nodes: [loopNoise(o, 'highpass', 2500, 0.5)] }),
+  trouble: o => ({ every: 0.2, tick: () => { if (Math.random() < 0.35) burst(o, 0.06 + Math.random() * 0.1, 0.3, 3000); }, nodes: [] }),
+};
+function ambStart(key, spec) {
+  const out = ctx.createGain(); out.gain.value = 0; out.connect(ambBus()); const a = { out, nodes: [], el: null, timer: null };
+  if (spec.file) { const el = new Audio(spec.file); el.loop = true; try { const src = ctx.createMediaElementSource(el); src.connect(out); el.play().catch(() => {}); a.el = el; } catch (e) {} }
+  else { const S0 = (AMBSYN[spec.synth] || AMBSYN.hum)(out); a.nodes = S0.nodes || []; if (S0.tick) a.timer = setInterval(() => { if (ctx.state === 'running' && out.gain.value > 0.003) S0.tick(); }, (S0.every || 1) * 1000); }
+  AMB[key] = a; return a; }
+function ambStop(key) { const a = AMB[key]; if (!a) return; try { a.out.gain.setTargetAtTime(0, ctx.currentTime, 0.2); } catch (e) {} setTimeout(() => { if (a.timer) clearInterval(a.timer); for (const n of a.nodes) try { n.stop(); } catch (e) {} if (a.el) { a.el.pause(); a.el.src = ''; } try { a.out.disconnect(); } catch (e) {} }, 600); delete AMB[key]; }
+/* near: [{ type, near }] with near 0..1 (1 = right up close). Keeps the loudest few going. */
+function ambient(near) {
+  if (!ctx || !M || !M.ambience) return; const A = M.ambience, max = (M.ambienceMax || 4), want = {};
+  for (const n of near || []) { const key = (A[n.type] ? n.type : null) || (A[(M.ambienceMap || {})[n.type]] ? M.ambienceMap[n.type] : null); if (!key) continue; want[key] = Math.max(want[key] || 0, n.near); }
+  const keep = Object.entries(want).filter(([, v]) => v > 0.02).sort((a, b) => b[1] - a[1]).slice(0, max);
+  for (const k of Object.keys(AMB)) if (!keep.some(([kk]) => kk === k)) ambStop(k);
+  for (const [k, v] of keep) { const a = AMB[k] || ambStart(k, A[k]); a.out.gain.setTargetAtTime(v * (A[k].volume == null ? 0.5 : A[k].volume), ctx.currentTime, 0.3); }
+  const close = keep.length ? keep[0][1] : 0; duck = 1 - 0.35 * close; if (musicGain) musicGain.gain.setTargetAtTime(vol.music * duck, ctx.currentTime, 0.5); return keep.map(([k]) => k); }
+function ambientOff() { for (const k of Object.keys(AMB)) ambStop(k); duck = 1; if (musicGain) musicGain.gain.value = vol.music; }
+root.AUDIO = { init, unlock, play, music, stopMusic, setVolume, setMuted, settings, ambient, ambientOff, ambientInfo: () => Object.keys(AMB) };
 })(window);

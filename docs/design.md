@@ -437,3 +437,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Room effects (v0.190)
 - data/room_fx.json rooms[type] = [{k, each, y, h, r, c}], trouble {damagedBelow, brokenBelow, sparkC, greyOpacity}. deckview fxRoom() builds per room at rebuild (state ok / damaged / broken / nopower / sealed / off), fxTick() animates from the clock. Setting roomFx. Rebuild signature includes damage and power.
+
+## Room sound (v0.191)
+- audio.json ambience[key] {file, synth, volume, about, caption}, ambienceMap room type → key, ambienceMax. AUDIO.ambient(near) keeps the loudest few (built-in synth loops or a file), ducks music. deck.soundNear() → [{type, near}] from camera target and zoom (damaged rooms report 'trouble'). ui roomSoundTick every 0.4 s; settings roomSound, captions, amb volume.

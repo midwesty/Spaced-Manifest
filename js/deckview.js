@@ -592,6 +592,10 @@ function create(container, opts) {
     get lost() { return cv.dataset.lost === '1'; },
     redock() { try { drawDocked(); } catch (e) {} },
     fxCount() { return FXL2.length; },
+    soundNear() {   // v0.191: how close the camera is to each room on this deck (1 = right up close), for room sound
+      if (!S || !cv.isConnected || document.hidden) return []; const fp = FP.on, tx = fp ? FP.x : C.tx, tz = fp ? FP.z : C.tz, zf = fp ? 1 : Math.max(0, Math.min(1, (62 - C.dist) / 44)); if (!zf) return [];
+      const out = []; for (const r of S.rooms) { if ((r.deck || 0) !== DI || !r.built || r._fx === 'off' || r._fx === 'nopower' || r._fx === 'sealed') continue; const cx = r.cells.reduce((a, c) => a + wx(c[0]), 0) / r.cells.length, cz = r.cells.reduce((a, c) => a + wz(c[1]), 0) / r.cells.length;
+        const n = Math.max(0, 1 - Math.hypot(cx - tx, cz - tz) / (fp ? 10 : 16)) * zf; if (n > 0.02) out.push({ type: r._fx === 'damaged' || r._fx === 'broken' ? 'trouble' : r.type, near: n }); } return out; },
     refresh() { sig = ''; },
     relook() { try { if (S) buildWalkers(); } catch (e) { console.warn('relook:', e); } },
     fpEnter(mode, pid) { if (S) fpEnter(mode, pid); },

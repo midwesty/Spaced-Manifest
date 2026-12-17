@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.191.0",
+   "date": "Dec 16, 2026",
+   "title": "3D pass, step 7: room sound",
+   "items": [
+    "The deck has sound now. Zoom in and you hear the rooms around you: the reactor's deep hum, bubbling water and labs, whooshing scrubber fans; sizzling pans in the galley, the electric buzz and ticking arcs of power storage, beeping consoles on the bridge, comms and medbay; people chatting in the mess and lounge, birdsong in the arboretum and hydroponics, clanking and welding in the workshop, hissing in the cryo bay and laundry; crackling sparks from any damaged room.",
+    "The closer the camera, the louder; zoom out and they fade away. The music softens a little while you're up close. The nearest four sounds play at once, to go easy on phones. First person and ride-along hear the rooms around them.",
+    "Every room sound has a slot in data/audio.json (ambience), with its own volume and a looping file you can drop in to replace the built-in sound.",
+    "Settings: Room sounds on/off, Room sound volume, and Sound captions. Captions show what's playing on the deck, like [reactor humming] [bubbling], for deaf and hard-of-hearing players.",
+    "Event sounds placed in their rooms (celebrations, alarms, fights) come with the social moments next."
+   ]
+  },
+  {
    "v": "v0.190.0",
    "date": "Dec 16, 2026",
    "title": "3D pass, step 6: rooms that look alive, and the trouble look",

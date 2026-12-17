@@ -156,6 +156,23 @@
  },
  "defaults": {
   "music": 0.6,
-  "sfx": 0.8
- }
+  "sfx": 0.8,
+  "amb": 0.7
+ },
+  "ambience": {
+    "_note": "v0.191: room sounds on the deck. Each plays louder as the camera gets close to that kind of room and fades as you zoom out; the nearest few play at once (ambienceMax). Put a looping file in 'file' to replace the built-in sound. ambienceMap sends room types to a sound.",
+    "reactor": {"file": "", "synth": "hum", "volume": 0.6, "about": "Reactor and power rooms: a deep hum", "caption": "reactor humming"},
+    "water": {"file": "", "synth": "bubbles", "volume": 0.5, "about": "Water reclaimers, reservoirs, tanks and labs: bubbling", "caption": "bubbling"},
+    "fan": {"file": "", "synth": "fan", "volume": 0.45, "about": "Air scrubbers: fans whooshing", "caption": "fans whooshing"},
+    "kitchen": {"file": "", "synth": "sizzle", "volume": 0.45, "about": "Galley: sizzling pans", "caption": "pans sizzling"},
+    "power": {"file": "", "synth": "buzz", "volume": 0.4, "about": "Power storage: an electric buzz and the arcs ticking", "caption": "electric buzz"},
+    "consoles": {"file": "", "synth": "beeps", "volume": 0.35, "about": "Bridge, comms, medbay, AI core: console beeps", "caption": "consoles beeping"},
+    "crowd": {"file": "", "synth": "murmur", "volume": 0.35, "about": "Mess hall, lounge, commons: people chatting", "caption": "people chatting"},
+    "garden": {"file": "", "synth": "birds", "volume": 0.35, "about": "Arboretum and hydroponics: leaves and birdsong", "caption": "birdsong"},
+    "workshop": {"file": "", "synth": "machine", "volume": 0.45, "about": "Workshop, fabricator, mining bay, hangar: clanking and welding", "caption": "machines clanking"},
+    "steam": {"file": "", "synth": "steam", "volume": 0.35, "about": "Cryo bay and laundry: hissing", "caption": "steam hissing"},
+    "trouble": {"file": "", "synth": "trouble", "volume": 0.55, "about": "Any damaged room: crackling sparks", "caption": "sparks crackling"}
+  },
+  "ambienceMap": {"reactor": "reactor", "shield_projector": "reactor", "water_reclaimer": "water", "water_reservoir": "water", "aquaculture": "water", "lab": "water", "xeno_lab": "water", "mutation_lab": "water", "cloning_lab": "water", "air_scrubber": "fan", "galley": "kitchen", "power_storage": "power", "bridge": "consoles", "comms": "consoles", "medbay": "consoles", "ai_core": "consoles", "gun_pod": "consoles", "mess_hall": "crowd", "lounge": "crowd", "commons": "crowd", "theater": "crowd", "arboretum": "garden", "hydroponics": "garden", "workshop": "workshop", "fabricator": "workshop", "mining_bay": "workshop", "hangar": "workshop", "cryo_bay": "steam", "laundry": "steam"},
+  "ambienceMax": 4
 }

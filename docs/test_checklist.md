@@ -1044,3 +1044,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Zoom in: steam, bubbles, dust, spinning fans and rings, flickering screens, blue power arcs, welding sparks in their rooms.
 - [ ] A damaged room (below 60%): grey, cracked, ⚠ pulsing, orange sparks; label says damaged/broken. Power shortage: affected rooms go dark.
 - [ ] Settings → Room effects off removes them.
+
+## v0.191 — room sound
+- [ ] Zoom in near the reactor, galley, scrubbers, bridge: each has its own sound, louder as you get closer; zoom out and it fades; music dips a little up close.
+- [ ] A damaged room crackles.
+- [ ] Settings: room sounds off, room sound volume, sound captions ([reactor humming] etc. at the bottom of the deck).
