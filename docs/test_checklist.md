@@ -1150,3 +1150,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Keep a note; an unkept one is gone a week later.
 - [ ] Menu → Settings → 🎵 Fleet music: add a song with a playlist; a friend sees and plays it; the ♪ bar pauses and skips; only you can edit or remove yours.
 - [ ] Tick "CAM reads fleet messages aloud": a friend's chat is spoken.
+## v0.212 — the Game Room, part 1
+- [ ] Build a lounge or rec deck (or have a crew bar): the room's card shows 🚶 Walk in; Space → Comms lists it too.
+- [ ] Inside: the people there match who's in that room on the deck; a few regulars walk in.
+- [ ] Walk with WASD/arrows (and tap-to-walk on a phone); drag to look; 🎥 cycles the camera.
+- [ ] At the bar, E: buy a drink; your credits drop; you hold it and sip.
+- [ ] Hold T: the emote wheel highlights where you point; release or click picks. Sit, then dance: a chair dance.
+- [ ] The Poojectile cabinet starts the full game; closing it brings you back to the room.
+- [ ] 👥 In the room: everything and everyone, with buttons. Leave: an hour has passed.
+- [ ] Reduced motion: no dancing, no smoke, a still camera.

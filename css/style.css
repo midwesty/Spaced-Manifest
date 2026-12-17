@@ -579,3 +579,26 @@ body.calm .minicall { animation: none; }
 .vlist .vnote { display:flex; gap:8px; align-items:flex-start; padding:6px 0; border-bottom:1px solid #ffffff14 }
 .vlist .vnote.mine { opacity:.92 }
 .musicpill { position:fixed; left:10px; bottom:calc(70px + env(safe-area-inset-bottom, 0px)); z-index:40; display:flex; gap:4px; align-items:center; background:#0f1626ee; border:1px solid #ffffff30; border-radius:22px; padding:4px 8px; box-shadow:0 4px 14px #0008 }
+/* v0.212: the Game Room */
+body.inroom { overflow:hidden }
+.groom { position:fixed; inset:0; z-index:60; background:#05060a; color:#eee }
+.groom .grhost { position:absolute; inset:0 } .groom .grcanvas { display:block; width:100%; height:100%; touch-action:none; outline:none }
+.groom .grtop { position:absolute; top:0; left:0; right:0; display:flex; gap:8px; align-items:center; justify-content:space-between; padding:calc(6px + env(safe-area-inset-top, 0px)) 10px 6px; background:linear-gradient(#000c, #0000); flex-wrap:wrap }
+.groom .grname { font-size:.95rem; text-shadow:0 1px 3px #000 } .groom .grhud { display:flex; gap:4px; align-items:center; flex-wrap:wrap }
+.groom .grcred { font-weight:700; padding:4px 8px; border-radius:12px; background:#0008; border:1px solid #ffffff30; min-width:70px; text-align:center }
+.groom .grprompt { position:absolute; left:50%; bottom:calc(64px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%) }
+.groom .grcap { position:absolute; left:50%; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); background:#000b; border-radius:10px; padding:6px 12px; opacity:0; transition:opacity .3s; pointer-events:none; max-width:90vw; text-align:center }
+.groom .grcap.on { opacity:1 }
+.groom .grhelp { position:absolute; left:10px; bottom:calc(10px + env(safe-area-inset-bottom, 0px)); font-size:.78rem; text-shadow:0 1px 2px #000; pointer-events:none }
+.groom .grside { position:absolute; right:10px; top:64px; bottom:70px; width:min(340px, 92vw); overflow:auto; background:#0f1626f2; border:1px solid #ffffff30; border-radius:12px; padding:10px }
+.groom .grwheel { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#0006 }
+.groom .grwring { position:relative; width:320px; height:320px; border-radius:50%; background:#0f1626cc; border:1px solid #ffffff30 }
+.groom .grwi { position:absolute; left:50%; top:50%; width:64px; height:64px; margin:-32px 0 0 -32px; border-radius:50%; border:2px solid #ffffff30; background:#1b2436; color:#fff; font-size:1.5rem; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer }
+.groom .grwi .grwl { font-size:.55rem; line-height:1; margin-top:2px }
+.groom .grwi.on { background:#e0a03a; border-color:#fff; color:#111; transform-origin:center; box-shadow:0 0 0 4px #e0a03a55 }
+.groom .grwi.on .grwl { font-weight:700 }
+.groom .grwc { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-weight:700; text-align:center; pointer-events:none }
+.groom .grwheel.grid .grwring { width:min(92vw, 380px); height:auto; border-radius:14px; display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; padding:12px }
+.groom .grwheel.grid .grwi { position:static; margin:0; width:auto; height:72px; border-radius:12px; font-size:1.6rem } .groom .grwheel.grid .grwi .grwl { font-size:.7rem } .groom .grwheel.grid .grwc { display:none }
+body.calm .groom .grcap { transition:none }
+.groom [hidden] { display:none !important }

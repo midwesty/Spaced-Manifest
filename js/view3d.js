@@ -869,6 +869,14 @@ function pose(f, mode, t, gait, act) {
   else if (an === 'cards') { const s = Math.sin(k * 0.5); Z(R.shL, -0.8, 0, -0.15); Z(R.elL, -1.2); Z(R.shR, -0.9 + (s > 0.85 ? -0.3 : 0), 0, 0.2); Z(R.elR, -0.9); R.head.rotation.x = 0.3; }
   else if (an === 'stim') { const ph = (k / 3) % 3, up = ph > 2 && ph < 2.6; Z(R.shR, up ? -1.7 : -0.6, 0, up ? 0.6 : 0.1); Z(R.elR, up ? -2.2 : -0.8); R.head.rotation.z = up ? -0.25 : 0; }
   else if (an === 'jitter') { const j = Math.sin(t * 40) * 0.04; Z(R.shL, -0.4 + j, 0, -0.2); Z(R.shR, -0.4 - j, 0, 0.2); Z(R.elL, -1.6); Z(R.elR, -1.6); R.torso.rotation.z = j; R.head.rotation.x = 0.2; }   // v0.210: withdrawal shakes
+  else if (an === 'wave') { const s = Math.sin(k * 2.4); Z(R.shR, -2.6, 0, 0.5 + s * 0.35); Z(R.elR, -0.5); }   // v0.212: emotes
+  else if (an === 'point') { Z(R.shR, -1.55, 0, 0.05); Z(R.elR, -0.05); R.head.rotation.x = -0.05; }
+  else if (an === 'laugh') { const s = Math.abs(Math.sin(k * 3)); R.torso.rotation.x = (G.lean || 0) - 0.12 + s * 0.12; R.head.rotation.x = -0.3 + s * 0.15; Z(R.shL, -0.6, 0, -0.3); Z(R.shR, -0.6, 0, 0.3); Z(R.elL, -1.4); Z(R.elR, -1.4); }
+  else if (an === 'shrug') { const s = Math.min(1, (k % 5) / 1.2); Z(R.shL, -0.4, 0, -0.6 * s); Z(R.shR, -0.4, 0, 0.6 * s); Z(R.elL, -1.3 * s); Z(R.elR, -1.3 * s); R.head.rotation.z = 0.12 * s; }
+  else if (an === 'facepalm') { Z(R.shR, -1.9, 0, 0.55); Z(R.elR, -2.3); R.head.rotation.x = 0.35; R.torso.rotation.x = (G.lean || 0) + 0.12; }
+  else if (an === 'toast') { const up = Math.sin(k * 0.8) > 0; Z(R.shR, up ? -2.7 : -1.5, 0, 0.25); Z(R.elR, up ? -0.3 : -1.0); }
+  else if (an === 'clap') { const s = Math.abs(Math.sin(k * 5)); Z(R.shL, -1.2, 0, -0.35 + s * 0.25); Z(R.shR, -1.2, 0, 0.35 - s * 0.25); Z(R.elL, -0.9); Z(R.elR, -0.9); }
+  else if (an === 'chairdance') { const s = Math.sin(k * 1.6); R.torso.rotation.z = s * 0.18; Z(R.shL, -1.8 + s * 0.6, 0, -0.4); Z(R.shR, -1.8 - s * 0.6, 0, 0.4); Z(R.elL, -0.8); Z(R.elR, -0.8); R.head.rotation.z = -s * 0.1; }
   else if (an === 'cheer') { const s = Math.abs(Math.sin(k * 1.6)); drop(-s * 0.22); Z(R.shL, -2.8 + s * 0.4, 0, -0.35); Z(R.shR, -2.8 + s * 0.4, 0, 0.35); Z(R.elL, -0.3); Z(R.elR, -0.3); Z(R.knL, s * 0.6); Z(R.knR, s * 0.6); }
   else if (an === 'scratch') { Z(R.shR, -2.4, 0, 0.6); Z(R.elR, -1.6 + Math.sin(k * 6) * 0.15); R.head.rotation.z = 0.15; }
   else if (an === 'cough') { const k = Math.abs(Math.sin(t * 9)); Z(R.shR, -1.7, 0, 0.45); Z(R.elR, -2.2); R.head.rotation.x = 0.15 + k * 0.25; R.torso && (R.torso.rotation.x = k * 0.12); }   // v0.200: a sick cough
@@ -887,6 +895,8 @@ function mutAnim(f, t, seed) {
 function seat(R) { if (!R.seat) { const g = new T.Group(); add(g, box(0.36, 0.2, 0.32), toon(0x5a5048), [0, 0.1, -0.06], null, 1.06); R.torso.parent.add(g); R.seat = g; } return R.seat; }
 /* Things people hold. Small, made of the same toy blocks. two = held in both hands in front. */
 const PROPS = {
+  snack: g => { add(g, new T.SphereGeometry(0.05, 8, 6), toon(0xd8a050), [0, 0.03, 0.03], null, 0); },   // v0.212
+  bottle: g => { add(g, new T.CylinderGeometry(0.025, 0.03, 0.16, 8), toon(0x3a6a3a), [0, 0.06, 0.02], null, 0); },
   vape: g => { add(g, new T.CylinderGeometry(0.012, 0.012, 0.11, 6), toon(0x3a3f4a), [0, 0.03, 0.02], null, 0); add(g, new T.CylinderGeometry(0.013, 0.013, 0.02, 6), glow(0x7fd3ff), [0, 0.09, 0.02], null, 0); },   // v0.210
   cards: g => { for (let i = 0; i < 4; i++) { const c = add(g, box(0.05, 0.075, 0.003), toon(i % 2 ? 0xf0ece0 : 0xe8e0d0), [-0.03 + i * 0.02, 0.03, 0.02], null, 0); if (c) c.rotation.z = -0.4 + i * 0.25; } },
   injector: g => { add(g, new T.CylinderGeometry(0.015, 0.015, 0.1, 6), toon(0xd8dde4), [0, 0.03, 0.02], null, 0); add(g, new T.CylinderGeometry(0.008, 0.008, 0.03, 6), glow(0x9aff7a), [0, 0.09, 0.02], null, 0); },

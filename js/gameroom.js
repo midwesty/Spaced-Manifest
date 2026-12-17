@@ -1,0 +1,245 @@
+/* SPACED: Manifest — the Game Room (v0.212). A bar, game room or lounge you can walk around in 3D: the crew who are there at
+   this hour (and a few regulars), the bar, a pool table, a card table, the jukebox, arcade cabinets, a TV and a big viewport.
+   One HUD across the room and every game: credits always showing, music, chat, voice notes, emotes, the camera and leave.
+   Everything in 3D is also a list ("In the room") with buttons, the keyboard works throughout, shapes back up colours,
+   and Reduce motion keeps the camera still and the dancing calm. The world pauses while you're inside. */
+(function (root) {
+'use strict';
+const T = root.THREE;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const calm = () => document.body.classList.contains('calm') || (root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const hx = c => parseInt(String(c || '#ffffff').slice(1), 16);
+const FS = 1.5;   // figures are about 1.25 units tall; the room is in metres, so people are drawn half as big again
+let OPEN = null;
+
+function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, music(), voice(), chat(text), credits(), fmt(n), emoteKey, wide }, done(info) }
+  if (OPEN) OPEN.close(); if (!T || !root.V3D || !root.V3D.ok) { o.ui.toast('This device can’t show the 3D room.'); return null; }
+  const V = o.D.venue, v = o.venue, K = V.kinds[v.kind] || V.kinds.bar, RM = V.room, SIM = o.SIM, S = o.S, R = V.rules;
+  const el = document.createElement('div'); el.className = 'groom'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', v.name);
+  el.innerHTML = `<div class="grhost" id="grhost"></div>
+    <div class="grtop"><div class="grname"><strong>${esc(v.name)}</strong><span class="muted"> · ${esc(K.label)} · run by ${esc(v.owner)}</span></div>
+      <div class="grhud" role="toolbar" aria-label="Game Room controls"><span class="grcred" id="grcred" aria-live="polite"></span>
+        <button class="btn small" id="gremote" aria-haspopup="true" title="Emotes (hold ${esc(String(o.ui.emoteKey || 't').toUpperCase())})">😀<span class="sr-only"> Emotes</span></button>
+        <button class="btn small" id="grmusic" title="Music">♪<span class="sr-only"> Music</span></button>
+        <button class="btn small" id="grchat" title="Fleet chat">💬<span class="sr-only"> Chat</span></button>
+        <button class="btn small" id="grvoice" title="Voice note">🎙<span class="sr-only"> Voice note</span></button>
+        <button class="btn small" id="grcam" title="Camera">🎥<span class="sr-only"> Camera</span></button>
+        <button class="btn small" id="grlist" aria-expanded="false" title="In the room">👥<span class="sr-only"> In the room</span></button>
+        <button class="btn small" id="grleave">✕ Leave</button></div></div>
+    <div class="grprompt" id="grprompt" hidden><button class="btn primary" id="gruse"></button></div>
+    <div class="grcap" id="grcap" role="status" aria-live="polite"></div>
+    <aside class="grside" id="grside" hidden></aside>
+    <div class="grwheel" id="grwheel" hidden></div>
+    <div class="grhelp muted" id="grhelp">${matchMedia('(pointer:coarse)').matches ? 'Tap the floor to walk · drag to look around' : 'WASD or arrows to walk (Shift runs) · drag to look · ' + esc(String(o.ui.useKey || 'e').toUpperCase()) + ' uses · hold ' + esc(String(o.ui.emoteKey || 't').toUpperCase()) + ' for emotes'}</div>`;
+  document.body.appendChild(el); document.body.classList.add('inroom');
+  const host = el.querySelector('#grhost');
+  // ---------- 3D ----------
+  const cv = document.createElement('canvas'); cv.className = 'grcanvas'; cv.setAttribute('aria-hidden', 'true'); host.appendChild(cv);
+  let r; try { r = new T.WebGLRenderer({ canvas: cv, antialias: true }); } catch (e) { el.remove(); document.body.classList.remove('inroom'); o.ui.toast('This device can’t show the 3D room.'); return null; }
+  r.setPixelRatio(Math.min(2, root.devicePixelRatio || 1)); r.setClearColor(0x05060a);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(55, 1, 0.05, 200);
+  scene.add(new T.HemisphereLight(0xcfd8ff, 0x2a2018, 1.0)); const key = new T.DirectionalLight(0xfff0dc, 0.8); key.position.set(4, 10, 6); scene.add(key);
+  for (const [x, z, c] of [[-5, 4, 0xffc070], [2, 1, 0xfff0e0], [-4.5, -1.2, 0xffe0b0], [6, 3, hx(V.kinds[o.venue.kind] ? V.kinds[o.venue.kind].neon : '#ffffff')]]) { const L = new T.PointLight(c, 0.9, 9); L.position.set(x, 3.4, z); scene.add(L); }
+  const toon = c => new T.MeshToonMaterial({ color: c }), basic = (c, op) => new T.MeshBasicMaterial({ color: c, transparent: op != null, opacity: op == null ? 1 : op });
+  const box = (w, h, d, m, x, y, z, ry) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); if (ry) b.rotation.y = ry; return b; };
+  const W2 = RM.w / 2, D2 = RM.d / 2, H = RM.h, neon = hx(K.neon);
+  // floor, walls, neon trim
+  { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = K.floor; x.fillRect(0, 0, 256, 256); x.strokeStyle = 'rgba(255,255,255,0.05)'; x.lineWidth = 2; for (let i = 0; i <= 256; i += 64) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 256); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(256, i); x.stroke(); }
+    const tx = new T.CanvasTexture(c); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(RM.w / 3, RM.d / 3); const fl = new T.Mesh(new T.PlaneGeometry(RM.w, RM.d), new T.MeshToonMaterial({ map: tx })); fl.rotation.x = -Math.PI / 2; fl.name = 'floor'; scene.add(fl); }
+  const wallM = toon(hx(K.wall));
+  scene.add(box(RM.w, H, 0.2, wallM, 0, H / 2, D2 + 0.1)); scene.add(box(0.2, H, RM.d, wallM, -W2 - 0.1, H / 2, 0)); scene.add(box(0.2, H, RM.d, wallM, W2 + 0.1, H / 2, 0));
+  const ceil = box(RM.w, 0.2, RM.d, toon(0x0d0d12), 0, H + 0.1, 0); scene.add(ceil);
+  for (const [w, d, x, z] of [[RM.w, 0.05, 0, D2 - 0.02], [0.05, RM.d, -W2 + 0.02, 0], [0.05, RM.d, W2 - 0.02, 0]]) scene.add(box(w, 0.06, d, basic(neon), x, H - 0.25, z));
+  // the viewport wall: a big window onto space, with a nebula and the odd passing ship
+  const view = (() => { const g = new T.Group(); const c = document.createElement('canvas'); c.width = 1024; c.height = 320; const x = c.getContext('2d');
+    const gr = x.createLinearGradient(0, 0, 1024, 320); gr.addColorStop(0, '#05030c'); gr.addColorStop(1, '#0a0618'); x.fillStyle = gr; x.fillRect(0, 0, 1024, 320);
+    const seed = (S.seed || 7) % 997; let q = seed; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 7; i++) { const cx = rnd() * 1024, cy = rnd() * 320, rr = 80 + rnd() * 180, col = ['#7a3aff', '#ff4aa0', '#3ad0ff', '#ffb34a', '#4aff9a'][i % 5]; const rg = x.createRadialGradient(cx, cy, 0, cx, cy, rr); rg.addColorStop(0, col + '66'); rg.addColorStop(1, col + '00'); x.fillStyle = rg; x.fillRect(0, 0, 1024, 320); }
+    for (let i = 0; i < 420; i++) { x.fillStyle = 'rgba(255,255,255,' + (0.3 + rnd() * 0.7) + ')'; const s0 = rnd() < 0.05 ? 2 : 1; x.fillRect(rnd() * 1024, rnd() * 320, s0, s0); }
+    const tx = new T.CanvasTexture(c); const pane = new T.Mesh(new T.PlaneGeometry(RM.w - 2, H - 0.8), new T.MeshBasicMaterial({ map: tx })); pane.position.set(0, H / 2 + 0.1, -D2 - 0.6); g.add(pane);
+    const frameM = toon(0x2a2e36); g.add(box(RM.w, 0.4, 0.3, frameM, 0, 0.2, -D2)); g.add(box(RM.w, 0.4, 0.3, frameM, 0, H - 0.2, -D2)); for (let i = -4; i <= 4; i++) g.add(box(0.14, H, 0.3, frameM, i * (RM.w - 2) / 8, H / 2, -D2));
+    g.add(box(1, H, 0.3, frameM, -W2 + 0.5, H / 2, -D2)); g.add(box(1, H, 0.3, frameM, W2 - 0.5, H / 2, -D2));
+    const glass = new T.Mesh(new T.PlaneGeometry(RM.w - 2, H - 0.8), basic(0x88aaff, 0.06)); glass.position.set(0, H / 2 + 0.1, -D2 + 0.02); g.add(glass);
+    const ship = new T.Group(); ship.add(box(0.9, 0.18, 0.3, toon(0x8a8f99), 0, 0, 0)); ship.add(box(0.3, 0.1, 0.6, toon(0x6a6f79), -0.2, 0, 0)); const eng = new T.Mesh(new T.SphereGeometry(0.08, 8, 6), basic(0x7fd3ff)); eng.position.set(-0.5, 0, 0); ship.add(eng); ship.position.set(-20, 2.6, -D2 - 0.5); ship.visible = false; g.add(ship);
+    scene.add(g); return { tx, pane, ship }; })();
+  // things in the room
+  const colliders = [], usable = [], objs = {};
+  const addCol = (x, z, w, d) => colliders.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
+  function build(it) { const g = new T.Group(); g.position.set(it.x, 0, it.z); g.rotation.y = it.rot || 0; let w = 1, d = 1;
+    if (it.type === 'bar') { w = 6; d = 1; g.add(box(6, 1.1, 0.9, toon(0x4a2e1e), 0, 0.55, 0)); g.add(box(6.2, 0.08, 1.1, toon(0x8a5a3a), 0, 1.12, 0)); g.add(box(6.4, 2.4, 0.3, toon(0x2a1c14), 0, 1.4, 1.0));
+      for (let i = 0; i < 18; i++) { const b = new T.Mesh(new T.CylinderGeometry(0.06, 0.07, 0.32, 8), basic([0xffb347, 0x7fd3ff, 0xff6a9a, 0x9aff7a][i % 4], 0.85)); b.position.set(-2.8 + i * 0.33, 1.95 + (i % 3 === 0 ? 0.6 : 0), 0.9); g.add(b); }
+      g.add(box(6.2, 0.04, 0.05, basic(neon), 0, 0.98, -0.47)); }
+    else if (it.type === 'pool') { w = 3; d = 1.7; g.add(box(2.9, 0.18, 1.6, toon(0x3a2416), 0, 0.82, 0)); g.add(box(2.6, 0.04, 1.3, toon(0x1f6a3a), 0, 0.92, 0)); for (const [lx, lz] of [[-1.3, -0.65], [1.3, -0.65], [-1.3, 0.65], [1.3, 0.65]]) g.add(box(0.14, 0.75, 0.14, toon(0x2a1a10), lx, 0.38, lz));
+      const cols = [0xf2f2f2, 0xffd23a, 0x2a5aff, 0xff3a3a, 0x7a2aff, 0xff8a2a, 0x2aa04a, 0x8a1a1a, 0x111111]; let k = 0; for (let row = 0; row < 4; row++) for (let j = 0; j <= row; j++) { const bm = new T.Mesh(new T.SphereGeometry(0.045, 10, 8), toon(cols[(k++ % 8) + 1])); bm.position.set(0.5 + row * 0.08, 0.98, (j - row / 2) * 0.095); g.add(bm); }
+      const cue = new T.Mesh(new T.SphereGeometry(0.045, 10, 8), toon(0xf8f8f0)); cue.position.set(-0.7, 0.98, 0); g.add(cue); g.add(box(2.7, 0.03, 0.03, basic(neon, 0.6), 0, 2.9, 0)); }
+    else if (it.type === 'cards') { w = 2.2; d = 2.2; const top = new T.Mesh(new T.CylinderGeometry(1, 1, 0.08, 28), toon(0x1f5a3a)); top.position.y = 0.8; g.add(top); const rim = new T.Mesh(new T.TorusGeometry(1, 0.06, 6, 28), toon(0x3a2416)); rim.rotation.x = Math.PI / 2; rim.position.y = 0.84; g.add(rim); const leg = new T.Mesh(new T.CylinderGeometry(0.15, 0.3, 0.8, 10), toon(0x2a1a10)); leg.position.y = 0.4; g.add(leg); }
+    else if (it.type === 'jukebox') { w = 1.1; d = 0.7; g.add(box(1, 1.6, 0.6, toon(0x5a2a1a), 0, 0.8, 0)); const arch = new T.Mesh(new T.CylinderGeometry(0.5, 0.5, 0.6, 16, 1, false, 0, Math.PI), toon(0x6a3a2a)); arch.rotation.z = Math.PI / 2; arch.rotation.y = Math.PI / 2; arch.position.set(0, 1.6, 0); g.add(arch);
+      const glowB = box(0.8, 0.9, 0.05, basic(neon, 0.75), 0, 0.95, -0.31); glowB.name = 'jglow'; g.add(glowB); }
+    else if (it.type === 'arcade') { w = 0.9; d = 0.9; g.add(box(0.8, 1.8, 0.7, toon(0x16161e), 0, 0.9, 0)); const sc = box(0.6, 0.5, 0.05, basic(hx(it.screen || '#7fd3ff'), 0.9), 0, 1.35, -0.36); sc.rotation.x = -0.25; g.add(sc); g.add(box(0.7, 0.08, 0.4, toon(0x26262e), 0, 1.0, -0.4)); g.add(box(0.8, 0.12, 0.72, basic(hx(it.screen || '#7fd3ff'), 0.8), 0, 1.86, 0)); }
+    else if (it.type === 'tv') { w = 0; const fr = box(3.4, 2.0, 0.12, toon(0x111116), 0, it.y || 2.7, 0); g.add(fr); const c = document.createElement('canvas'); c.width = 512; c.height = 288; const tx = new T.CanvasTexture(c); const sc = new T.Mesh(new T.PlaneGeometry(3.2, 1.8), new T.MeshBasicMaterial({ map: tx })); sc.position.set(0, it.y || 2.7, 0.07); g.add(sc); objs.tvTex = { c, tx }; }
+    else if (it.type === 'sofa') { w = 2.4; d = 1; g.add(box(2.4, 0.4, 0.9, toon(0x3a3550), 0, 0.2, 0)); g.add(box(2.4, 0.7, 0.25, toon(0x34304a), 0, 0.55, -0.4)); g.add(box(0.25, 0.55, 0.9, toon(0x34304a), -1.15, 0.35, 0)); g.add(box(0.25, 0.55, 0.9, toon(0x34304a), 1.15, 0.35, 0)); }
+    else if (it.type === 'plant') { w = 0.6; d = 0.6; const pot = new T.Mesh(new T.CylinderGeometry(0.28, 0.22, 0.5, 10), toon(0x5a4a3a)); pot.position.y = 0.25; g.add(pot); for (let i = 0; i < 5; i++) { const lf = new T.Mesh(new T.SphereGeometry(0.28, 8, 6), toon(0x2a7a4a)); lf.position.set(Math.cos(i * 1.3) * 0.18, 0.75 + i * 0.12, Math.sin(i * 1.3) * 0.18); g.add(lf); } }
+    else if (it.type === 'viewport') { w = 0; }
+    scene.add(g); objs[it.id] = g; if (w) { const sw = Math.abs(Math.sin(it.rot || 0)) > 0.7; addCol(it.x, it.z, sw ? d : w, sw ? w : d); }
+    if (it.use) usable.push(it); }
+  for (const it of V.layout) build(it);
+  const sf = s => { if (s.face != null) return s.face; const ob = V.layout.find(x => x.id === s.at); return ob ? Math.atan2(ob.x - s.x, ob.z - s.z) : 0; };
+  for (const s of V.seats) { if (s.kind === 'chair') { const g = new T.Group(); g.position.set(s.x, 0, s.z); g.rotation.y = sf(s); g.add(box(0.5, 0.06, 0.5, toon(0x3a2a20), 0, 0.3 * FS, 0)); g.add(box(0.5, 0.6, 0.06, toon(0x3a2a20), 0, 0.3 * FS + 0.3, -0.25)); scene.add(g); }
+    else if (s.kind === 'stool') { const st = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.06, 12), toon(0x7a4a2a)); st.position.set(s.x, 0.3 * FS, s.z); scene.add(st); const lg = new T.Mesh(new T.CylinderGeometry(0.04, 0.06, 0.3 * FS, 6), toon(0x333333)); lg.position.set(s.x, 0.15 * FS, s.z); scene.add(lg); } }
+  // ---------- people ----------
+  const ML = o.D.mutationLooks, crowd = [], taken = new Set();
+  const lookOf = p => { const muts = {}; try { for (const x of SIM.mutations(p)) muts[x.zone] = { type: x.m.type, tier: x.m.tier }; } catch (e) {} let look = p.look; try { if (SIM.outfitOf && !SIM.isAlien(p)) look = SIM.outfitOf(p).look || look; } catch (e) {} return { look, muts }; };
+  const fig = p => { const L = lookOf(p), f = root.V3D.person(L.look, L.muts, ML); f.scale.setScalar(FS); scene.add(f); return f; };
+  const seatFree = at => V.seats.filter(s => (at === 'sofa' ? s.kind === 'sofa' : s.at === at) && !taken.has(s.id));
+  function placeNPC(n) {
+    const sp = V.spots[V.actSpots[n.act] || 'chat'] || V.spots.chat; n.spot = V.actSpots[n.act] || 'chat'; n.anim = sp.anim || ''; n.prop = sp.prop || ''; n.sit = false; n.face = null;
+    if (sp.seat) { const fr = seatFree(sp.seat); if (fr.length) { const s = fr[(hs(n.pid) % fr.length)]; taken.add(s.id); n.seat = s.id; n.tx = s.x; n.tz = s.z; n.face = sf(s); n.sit = true; return; } }
+    const A = sp.area || V.spots.chat.area; const a = (hs(n.pid + n.act) % 628) / 100, rr = (hs(n.pid) % 100) / 100 * A[2]; n.tx = A[0] + Math.cos(a) * rr; n.tz = A[1] + Math.sin(a) * rr; if (sp.ring) { n.tx = A[0] + Math.cos(a) * 2.2; n.tz = A[1] + Math.sin(a) * 1.55; }
+    n.face = sp.face != null ? sp.face : null; }
+  const hs = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  for (const c of SIM.venueCrowd(v.id)) { const p = S.people[c.pid]; if (!p) continue; const n = { pid: c.pid, act: c.act, name: SIM.fullName(p), regular: !!c.regular, f: fig(p), gait: { seed: (hs(c.pid) % 100) / 10 }, t0: Math.random() * 20 };
+    placeNPC(n); const door = [W2 - 1, 0]; n.f.position.set(n.regular ? door[0] : n.tx, 0, n.regular ? door[1] : n.tz); n.walking = n.regular; if (n.face != null && !n.regular) n.f.rotation.y = n.face; if (n.prop && !calm()) root.V3D.hold(n.f, n.prop); crowd.push(n); }
+  // the captain
+  const capP = S.people[S.captain]; const me = { f: fig(capP), x: W2 - 1.5, z: 0, yaw: -Math.PI / 2, vx: 0, vz: 0, sit: null, emote: null, emoteT: 0, held: null, heldUntil: 0, walkTo: null, gait: { seed: 1 } };
+  me.f.position.set(me.x, 0, me.z); me.f.rotation.y = me.yaw;
+  // ---------- camera ----------
+  const C = { yaw: -Math.PI / 2 + 0.5, pitch: 0.42, dist: 6.5, mode: 'follow', tx: me.x, ty: 1.4, tz: me.z };
+  function size() { const rc = host.getBoundingClientRect(); const w = Math.max(50, rc.width), h = Math.max(50, rc.height); r.setSize(w, h, false); cv.style.width = w + 'px'; cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  size(); const ro = new ResizeObserver(size); ro.observe(host);
+  function camUpdate(dt) { const k = calm() ? 1 : Math.min(1, dt * 6);
+    if (C.mode === 'eyes') { ceil.visible = true; C.tx = me.x; C.tz = me.z; cam.position.set(me.x, (me.sit ? 1.15 : 1.62) * FS * 0.98, me.z); const dir = new T.Vector3(Math.sin(C.yaw), -Math.sin(C.pitch - 0.42) , Math.cos(C.yaw)); cam.lookAt(cam.position.clone().add(dir)); me.f.visible = false; return; }
+    me.f.visible = true; const tgt = C.mode === 'top' ? { x: 0, y: 0, z: 0 } : { x: me.x, y: 1.2, z: me.z }; C.tx += (tgt.x - C.tx) * k; C.ty += (tgt.y - C.ty) * k; C.tz += (tgt.z - C.tz) * k;
+    const dist = C.mode === 'top' ? 17 : C.dist, pitch = C.mode === 'top' ? 1.25 : C.pitch;
+    let px = C.tx - Math.sin(C.yaw) * Math.cos(pitch) * dist, pz = C.tz - Math.cos(C.yaw) * Math.cos(pitch) * dist, py = C.ty + Math.sin(pitch) * dist;
+    if (C.mode === 'top') { ceil.visible = false; } else { ceil.visible = true; px = Math.max(-W2 + 0.3, Math.min(W2 - 0.3, px)); pz = Math.max(-D2 + 0.3, Math.min(D2 - 0.3, pz)); py = Math.min(H - 0.2, py); }
+    cam.position.set(px, py, pz); cam.lookAt(C.tx, C.ty, C.tz); }
+  // ---------- input ----------
+  const keys = {}; let drag = null, pinch = null;
+  const ray = new T.Raycaster();
+  function floorAt(e) { const rc = cv.getBoundingClientRect(), v2 = new T.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1); ray.setFromCamera(v2, cam); const pl = new T.Plane(new T.Vector3(0, 1, 0), 0), pt = new T.Vector3(); return ray.ray.intersectPlane(pl, pt) ? pt : null; }
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, moved: 0, id: e.pointerId }; });
+  cv.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy); if (pinch) return; C.yaw -= dx * 0.006; C.pitch = Math.max(0.05, Math.min(1.35, C.pitch + dy * 0.004)); });
+  cv.addEventListener('pointerup', e => { if (drag && drag.moved < 8) { const pt = floorAt(e); if (pt) { me.walkTo = { x: pt.x, z: pt.z }; if (me.sit) stand(); } } drag = null; });
+  cv.addEventListener('wheel', e => { e.preventDefault(); C.dist = Math.max(2.2, Math.min(14, C.dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
+  cv.addEventListener('touchstart', e => { if (e.touches.length === 2) pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }, { passive: true });
+  cv.addEventListener('touchmove', e => { if (e.touches.length === 2 && pinch) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); C.dist = Math.max(2.2, Math.min(14, C.dist * pinch / d)); pinch = d; } }, { passive: true });
+  cv.addEventListener('touchend', () => { pinch = null; }, { passive: true });
+  const typing = () => { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); };
+  function onKey(e, down) { if (typing() || document.querySelector('.pj-overlay, .sheet-back')) { for (const k in keys) keys[k] = false; return; } const k = e.key.toLowerCase(), EK = (o.ui.emoteKey || 't').toLowerCase();
+    if (k === EK) { e.preventDefault(); if (down && !e.repeat && wheel.hidden) openWheel(true); else if (!down && wheel.dataset.hold === '1') pickWheel(); return; }
+    if (!wheel.hidden) { if (down && /arrow/.test(k)) { e.preventDefault(); moveWheel(k === 'arrowright' || k === 'arrowdown' ? 1 : -1); } else if (down && k === 'enter') { e.preventDefault(); pickWheel(); } else if (down && k === 'escape') { e.preventDefault(); closeWheel(); } return; }
+    if (down && k === 'escape' && !el.querySelector('#grside').hidden) { e.preventDefault(); toggleList(false); return; }
+    if (down && k === String(o.ui.useKey || 'e').toLowerCase()) { e.preventDefault(); useNear(); return; }
+    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift', 'q'].includes(k)) { keys[k] = down; if (down && me.sit && ['w', 's', 'a', 'd', 'arrowup', 'arrowdown'].includes(k)) stand(); if (/arrow|^[wasd]$/.test(k) && e.target === document.body) e.preventDefault(); } }
+  const kd = e => onKey(e, true), ku = e => onKey(e, false); root.addEventListener('keydown', kd); root.addEventListener('keyup', ku);
+  // ---------- moving ----------
+  function blocked(x, z) { if (x < -W2 + 0.35 || x > W2 - 0.35 || z < -D2 + 0.6 || z > D2 - 0.35) return true; for (const c of colliders) if (x > c.x0 - 0.25 && x < c.x1 + 0.25 && z > c.z0 - 0.25 && z < c.z1 + 0.25) return true; return false; }
+  function stepMe(dt) {
+    let fx = 0, fz = 0; const f = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0), sd = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+    if (keys.arrowleft) C.yaw += dt * 1.8; if (keys.arrowright) C.yaw -= dt * 1.8;
+    if (f || sd) { me.walkTo = null; fx = Math.sin(C.yaw) * f - Math.cos(C.yaw) * sd; fz = Math.cos(C.yaw) * f + Math.sin(C.yaw) * sd; }
+    else if (me.walkTo) { const dx = me.walkTo.x - me.x, dz = me.walkTo.z - me.z, d = Math.hypot(dx, dz); if (d < 0.15) { me.walkTo = null; if (me.after) { const a = me.after; me.after = null; a(); } } else { fx = dx / d; fz = dz / d; } }
+    const L = Math.hypot(fx, fz); if (L > 0) { fx /= L; fz /= L; const sp = (keys.shift ? R.run : R.walk) * dt; let nx = me.x + fx * sp, nz = me.z + fz * sp;
+      if (!blocked(nx, nz)) { me.x = nx; me.z = nz; } else if (!blocked(nx, me.z)) me.x = nx; else if (!blocked(me.x, nz)) me.z = nz; else if (me.walkTo) { me.walkTo = null; me.after = null; }
+      const want = Math.atan2(fx, fz); let dd = want - me.yaw; while (dd > Math.PI) dd -= 2 * Math.PI; while (dd < -Math.PI) dd += 2 * Math.PI; me.yaw += dd * Math.min(1, dt * 12); me.moving = keys.shift ? 'run' : 'walk'; me.emote = null; } else me.moving = null;
+    me.f.position.set(me.x, 0, me.z); me.f.rotation.y = me.yaw;
+  }
+  // ---------- using things ----------
+  function nearest() { let best = null, bd = 1e9; for (const it of usable) { const d = Math.hypot(it.x - me.x, it.z - me.z) - (it.type === 'bar' ? 2.6 : it.type === 'viewport' ? 4.5 : it.type === 'tv' ? 3 : 0.6); if (d < R.reach && d < bd) { bd = d; best = it; } } return best; }
+  function useNear(it) { it = it || nearest(); if (!it) { o.ui.toast('Nothing to use right here. Walk up to something, or open 👥 In the room.'); return; } use(it); }
+  function goUse(it) { const tx = it.type === 'bar' ? it.x : it.type === 'viewport' ? me.x : it.type === 'tv' ? it.x : it.x - Math.sin(it.rot || 0) * 1.1, tz = it.type === 'bar' ? it.z - 1.6 : it.type === 'viewport' ? -D2 + 1.4 : it.type === 'tv' ? it.z - 3.5 : it.z - Math.cos(it.rot || 0) * 1.1;
+    if (me.sit) stand(); me.walkTo = { x: tx, z: tz }; me.after = () => { me.yaw = Math.atan2(it.x - me.x, it.z - me.z); use(it); }; }
+  function use(it) { o.ui.sound('click');
+    if (it.use === 'bar') return barMenu();
+    if (it.use === 'jukebox') { caption('🎵 The jukebox plays the fleet’s music.'); return o.ui.music(); }
+    if (it.use === 'poojectile') return o.ui.arcade ? o.ui.arcade('poojectile') : null;
+    if (it.use === 'viewport') { C.mode = 'follow'; C.yaw = Math.PI; C.pitch = 0.12; C.dist = 3.2; caption('Stars, and the colour of the nearest nebula.'); return; }
+    if (it.use === 'tv') { C.yaw = 0; C.pitch = 0.25; C.dist = 5; caption('📺 ' + tvLine()); return; } }
+  // ---------- the bar ----------
+  function barMenu() { const side = el.querySelector('#grside'); const price = n => o.ui.fmt(Math.max(1, Math.round(n * o.ui.price())));
+    side.innerHTML = `<h2 tabindex="-1" id="grbarh">🍺 ${esc(v.name)}</h2><p class="muted" style="margin:0 0 6px;font-size:.85rem">Whatever you buy goes to ${esc(v.owner)}.</p><ul class="plain">${V.menu.map(m => `<li class="row" style="gap:6px;align-items:center;padding:4px 0"><span aria-hidden="true" style="font-size:1.3em">${m.icon}</span><span style="flex:1">${esc(m.label)}</span><button class="btn small" data-grbuy="${m.id}">Buy · ${price(m.price)}</button></li>`).join('')}</ul><button class="btn small" id="grbarx">Done</button>`;
+    side.hidden = false; el.querySelector('#grlist').setAttribute('aria-expanded', 'false');
+    side.querySelectorAll('[data-grbuy]').forEach(b => b.onclick = () => { const er = SIM.venueBuy(v.id, b.dataset.grbuy); if (er) return o.ui.toast(er); const m = V.menu.find(x => x.id === b.dataset.grbuy); me.held = m.prop; me.heldUntil = performance.now() / 1000 + R.holdSec; if (!calm()) root.V3D.hold(me.f, m.prop); o.ui.sound('click'); caption(m.icon + ' ' + m.label + ' in hand.'); credits(); });
+    side.querySelector('#grbarx').onclick = () => { side.hidden = true; cv.focus(); }; side.querySelector('#grbarh').focus(); }
+  // ---------- sitting ----------
+  function sitNear() { let best = null, bd = 1.6; for (const s of V.seats) { if (taken.has(s.id)) continue; const d = Math.hypot(s.x - me.x, s.z - me.z); if (d < bd) { bd = d; best = s; } } return best; }
+  function sit(s) { me.sit = s; me.x = s.x; me.z = s.z; me.yaw = sf(s); me.walkTo = null; me.f.position.set(me.x, 0, me.z); me.f.rotation.y = me.yaw; caption('You sit down.'); }
+  function stand() { if (!me.sit) return; const s = me.sit; me.sit = null; me.x = s.x - Math.sin(sf(s)) * 0.7; me.z = s.z - Math.cos(sf(s)) * 0.7; if (blocked(me.x, me.z)) { me.x = s.x; me.z = s.z + 0.8; } }
+  // ---------- emotes ----------
+  const wheel = el.querySelector('#grwheel'); let wSel = 0; const EM = V.emotes.concat([{ id: 'sit', icon: '🪑', label: 'Sit / stand' }]);
+  function openWheel(hold) { wSel = 0; wheel.dataset.hold = hold ? '1' : ''; const grid = innerWidth < 600;
+    wheel.className = 'grwheel' + (grid ? ' grid' : ''); wheel.innerHTML = `<div class="grwring" role="menu" aria-label="Emotes">${EM.map((m, i) => { const a = (i / EM.length) * Math.PI * 2 - Math.PI / 2, x = Math.cos(a) * 120, y = Math.sin(a) * 120; return `<button role="menuitem" class="grwi${i === wSel ? ' on' : ''}" data-wi="${i}" style="${grid ? '' : `transform:translate(${x}px,${y}px)`}"><span aria-hidden="true">${m.icon}</span><span class="grwl">${esc(m.label)}</span></button>`; }).join('')}<div class="grwc" aria-hidden="true">${esc(EM[0].label)}</div></div>`;
+    wheel.hidden = false; wheel.querySelectorAll('[data-wi]').forEach(b => { b.onmouseenter = () => setWheel(+b.dataset.wi); b.onfocus = () => setWheel(+b.dataset.wi); b.onclick = () => { setWheel(+b.dataset.wi); pickWheel(); }; });
+    wheel.onmousemove = e => { if (grid) return; const rc = wheel.querySelector('.grwring').getBoundingClientRect(), dx = e.clientX - (rc.left + rc.width / 2), dy = e.clientY - (rc.top + rc.height / 2); if (Math.hypot(dx, dy) < 40) return; let a = Math.atan2(dy, dx) + Math.PI / 2; if (a < 0) a += Math.PI * 2; setWheel(Math.round(a / (Math.PI * 2) * EM.length) % EM.length); };
+    wheel.onclick = e => { if (e.target === wheel) closeWheel(); };
+    if (!hold) wheel.querySelector('[data-wi="0"]').focus(); o.ui.announce('Emotes. Arrow keys to choose, Enter to use.'); }
+  function setWheel(i) { wSel = i; wheel.querySelectorAll('[data-wi]').forEach(b => b.classList.toggle('on', +b.dataset.wi === i)); const c = wheel.querySelector('.grwc'); if (c) c.textContent = EM[i].label; }
+  function moveWheel(d) { setWheel((wSel + d + EM.length) % EM.length); const b = wheel.querySelector(`[data-wi="${wSel}"]`); if (b && wheel.dataset.hold !== '1') b.focus(); }
+  function closeWheel() { wheel.hidden = true; wheel.innerHTML = ''; }
+  function pickWheel() { const m = EM[wSel]; closeWheel(); if (!m) return; emote(m.id); }
+  function emote(id) { if (id === 'sit') { if (me.sit) { stand(); caption('You stand up.'); } else { const s = sitNear(); if (s) sit(s); else o.ui.toast('No free seat right here. Walk up to a stool, chair or sofa.'); } return; }
+    const m = V.emotes.find(x => x.id === id); if (!m) return; me.emote = (me.sit && m.seated) ? m.seated : id; me.emoteT = performance.now() / 1000 + (id === 'dance' ? 12 : id === 'vape' ? 8 : 4);
+    if (m.prop && !calm()) root.V3D.hold(me.f, m.prop); caption(m.icon + ' ' + m.label + (me.sit ? ' (sitting)' : '')); o.ui.sound('click');
+    for (const n of crowd) { const d = Math.hypot(n.f.position.x - me.x, n.f.position.z - me.z); if (d < 4 && ['wave', 'cheer', 'toast', 'laugh'].includes(id) && hs(n.pid + performance.now()) % 3 === 0) { n.react = { anim: id === 'toast' ? 'toast' : id === 'laugh' ? 'laugh' : 'wave', until: performance.now() / 1000 + 3 }; } } }
+  // ---------- list view (everything here, as text and buttons) ----------
+  function toggleList(on) { const side = el.querySelector('#grside'), b = el.querySelector('#grlist'); on = on == null ? side.hidden || !side.querySelector('#grlisth') : on; if (!on) { side.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }
+    side.innerHTML = `<h2 tabindex="-1" id="grlisth">👥 In ${esc(v.name)}</h2><h3 style="margin:6px 0 2px">Things</h3><ul class="plain">${usable.map(it => `<li class="row" style="gap:6px;align-items:center;padding:2px 0"><span style="flex:1">${esc(it.label)}</span><button class="btn small" data-grgo="${it.id}">${esc(it.prompt || 'Go')}</button></li>`).join('')}
+      <li class="row" style="gap:6px;align-items:center;padding:2px 0"><span style="flex:1">Somewhere to sit</span><button class="btn small" id="grsitnear">Sit down</button></li></ul>
+      <h3 style="margin:8px 0 2px">People (${crowd.length})</h3><ul class="plain">${crowd.map(n => `<li style="padding:2px 0"><button class="linkish" data-grp="${esc(n.pid)}">${esc(n.name)}</button> <span class="muted" style="font-size:.85rem">${esc(doing(n))}</span></li>`).join('') || '<li class="muted">Nobody else is here right now.</li>'}</ul>`;
+    side.hidden = false; b.setAttribute('aria-expanded', 'true');
+    side.querySelectorAll('[data-grgo]').forEach(x => x.onclick = () => { const it = usable.find(q => q.id === x.dataset.grgo); toggleList(false); goUse(it); });
+    side.querySelectorAll('[data-grp]').forEach(x => x.onclick = () => { if (o.ui.person) o.ui.person(x.dataset.grp); });
+    side.querySelector('#grsitnear').onclick = () => { let best = null, bd = 1e9; for (const s of V.seats) { if (taken.has(s.id)) continue; const d = Math.hypot(s.x - me.x, s.z - me.z); if (d < bd) { bd = d; best = s; } } if (!best) return o.ui.toast('Every seat is taken.'); toggleList(false); me.walkTo = { x: best.x - Math.sin(sf(best)) * 0.6, z: best.z - Math.cos(sf(best)) * 0.6 }; me.after = () => sit(best); };
+    side.querySelector('#grlisth').focus(); }
+  const DOING = { drink: 'having a drink at the bar', cards: 'playing cards', gamble: 'gambling at cards', dance: 'dancing', watch: 'watching the TV', view: 'looking out the viewport', vape: 'vaping by the window', pool: 'watching the pool table', arcade: 'at the arcade cabinets', chat: 'chatting' };
+  const doing = n => (n.regular ? 'just came in, ' : '') + (DOING[n.spot] || 'hanging out');
+  // ---------- captions, credits, the TV ----------
+  let capT = 0; function caption(t) { const c = el.querySelector('#grcap'); c.textContent = t; c.classList.add('on'); clearTimeout(capT); capT = setTimeout(() => c.classList.remove('on'), 3500); }
+  function credits() { const c = el.querySelector('#grcred'); if (c) c.textContent = '💳 ' + o.ui.credits(); }
+  const tvLine = () => o.ui.tvLine ? o.ui.tvLine() : 'Ship news';
+  let tvAt = -99; function drawTV(t) { if (!objs.tvTex || t - tvAt < 6) return; tvAt = t; const { c, tx } = objs.tvTex, x = c.getContext('2d'); x.fillStyle = '#0a1020'; x.fillRect(0, 0, 512, 288); x.fillStyle = '#7fd3ff'; x.font = 'bold 26px sans-serif'; x.fillText('📺 ' + (V.tv.lines[Math.floor(t / 6) % V.tv.lines.length]), 20, 44);
+    x.fillStyle = '#f0f0f0'; x.font = '22px sans-serif'; const words = tvLine().split(' '); let line = '', y = 96; for (const w of words) { if (x.measureText(line + w).width > 470) { x.fillText(line, 20, y); line = ''; y += 30; if (y > 260) break; } line += w + ' '; } if (y <= 260) x.fillText(line, 20, y); tx.needsUpdate = true; }
+  // ---------- the loop ----------
+  let alive = true, last = performance.now(), t = 0, shipT = 8;
+  function frame(now) { if (!alive) return; requestAnimationFrame(frame); if (document.hidden || document.querySelector('.pj-overlay')) { last = now; return; } const dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
+    if (wheel.hidden || wheel.dataset.hold === '1') stepMe(dt);
+    const ts = now / 1000; if (me.held && ts > me.heldUntil) { me.held = null; root.V3D.hold(me.f, ''); } if (me.emote && ts > me.emoteT) { me.emote = null; root.V3D.hold(me.f, me.held && !calm() ? me.held : ''); }
+    const sipping = me.held && !me.moving && !me.emote && (Math.floor(ts) % 14 < 2);
+    if (me.moving) root.V3D.pose(me.f, me.moving, calm() ? 0 : t, me.gait); else root.V3D.pose(me.f, 'stand', calm() ? 0 : t, me.gait, { pose: me.sit ? 'sit' : 'stand', anim: calm() ? '' : me.emote || (sipping ? (me.held === 'snack' ? 'drink' : 'drink') : '') });
+    for (const n of crowd) { const f = n.f, dx = n.tx - f.position.x, dz = n.tz - f.position.z, d = Math.hypot(dx, dz);
+      if (n.walking && d > 0.08) { const sp = 1.6 * dt; f.position.x += dx / d * Math.min(sp, d); f.position.z += dz / d * Math.min(sp, d); f.rotation.y = Math.atan2(dx, dz); root.V3D.pose(f, 'walk', calm() ? 0 : t + n.t0, n.gait); continue; }
+      if (n.walking) { n.walking = false; if (n.face != null) f.rotation.y = n.face; if (n.prop && !calm()) root.V3D.hold(f, n.prop); }
+      if (n.face == null && n.spot === 'chat') { const o2 = crowd.find(x => x !== n && x.spot === 'chat' && Math.hypot(x.f.position.x - f.position.x, x.f.position.z - f.position.z) < 2.2); if (o2) f.rotation.y = Math.atan2(o2.f.position.x - f.position.x, o2.f.position.z - f.position.z); }
+      const re = n.react && ts < n.react.until ? n.react.anim : null; if (re && !n.sit) f.rotation.y = Math.atan2(me.x - f.position.x, me.z - f.position.z);
+      root.V3D.pose(f, 'stand', calm() ? 0 : t + n.t0, n.gait, { pose: n.sit ? 'sit' : 'stand', anim: calm() ? '' : re || n.anim });
+      if (!calm() && n.anim === 'vape' && n.f.visible) puff(n.f, ts, n); }
+    // now and then someone moves on to something else
+    if (!calm() && crowd.length && Math.random() < dt / 9) { const n = crowd[Math.floor(Math.random() * crowd.length)]; if (!n.walking) { if (n.seat) taken.delete(n.seat); n.seat = null; const opts = ['drink', 'dance', 'chat', 'view', 'pool', 'arcade', 'watch', 'cards']; n.act = Object.keys(V.actSpots).find(k => V.actSpots[k] === opts[Math.floor(Math.random() * opts.length)]) || 'chat'; root.V3D.hold(n.f, ''); placeNPC(n); n.walking = true; } }
+    // the jukebox glows, ships pass the viewport, the TV changes
+    const jg = objs.jukebox && objs.jukebox.getObjectByName('jglow'); if (jg && !calm()) jg.material.opacity = 0.55 + Math.sin(t * 2.2) * 0.2;
+    if (!calm()) { shipT -= dt; const sh = view.ship; if (shipT < 0 && !sh.visible) { sh.visible = true; sh.position.x = -W2 - 3; sh.position.y = 1.6 + Math.random() * 1.6; } if (sh.visible) { sh.position.x += dt * 1.4; if (sh.position.x > W2 + 3) { sh.visible = false; shipT = 25 + Math.random() * 40; } } }
+    drawTV(t); updPuffs(ts); camUpdate(dt);
+    const near = me.moving ? null : nearest(); const pr = el.querySelector('#grprompt'), ub = el.querySelector('#gruse'); if (near) { pr.hidden = false; if (ub.dataset.id !== near.id) { ub.dataset.id = near.id; ub.textContent = (matchMedia('(pointer:coarse)').matches ? '' : String(o.ui.useKey || 'e').toUpperCase() + ' · ') + (near.prompt || near.label); } } else pr.hidden = true;
+    r.render(scene, cam); }
+  const puffs = []; const PG = new T.SphereGeometry(0.1, 8, 6);
+  function puff(f, ts, n) { if (ts - (n.puffAt || 0) < 3.4) return; n.puffAt = ts + (hs(n.pid) % 10) / 10; const m = new T.Mesh(PG, basic(0xdfe8f0, 0.45)); m.position.set(f.position.x + Math.sin(f.rotation.y) * 0.35, 1.55 * FS, f.position.z + Math.cos(f.rotation.y) * 0.35); scene.add(m); puffs.push({ m, t0: ts, y: m.position.y }); }
+  function updPuffs(ts) { for (let i = puffs.length - 1; i >= 0; i--) { const q = puffs[i], u = (ts - q.t0) / 2.2; if (u >= 1) { scene.remove(q.m); q.m.material.dispose(); puffs.splice(i, 1); continue; } q.m.position.y = q.y + u * 0.9; q.m.scale.setScalar(1 + u * 3); q.m.material.opacity = 0.45 * (1 - u); } if (me.emote === 'vape' && !calm()) puff(me.f, ts, me); }
+  requestAnimationFrame(frame);
+  // ---------- HUD wiring ----------
+  credits();
+  el.querySelector('#gremote').onclick = () => { if (wheel.hidden) openWheel(false); else closeWheel(); };
+  el.querySelector('#grmusic').onclick = () => o.ui.music();
+  el.querySelector('#grchat').onclick = () => { const t2 = prompt('Say something to the fleet:'); if (t2 && t2.trim()) { o.ui.chat(t2.trim()); caption('💬 Sent to the fleet.'); } };
+  el.querySelector('#grvoice').onclick = () => o.ui.voice();
+  el.querySelector('#grcam').onclick = () => { C.mode = C.mode === 'follow' ? 'top' : C.mode === 'top' ? 'eyes' : 'follow'; if (C.mode === 'follow') { C.pitch = 0.42; C.dist = 6.5; } caption('Camera: ' + ({ follow: 'behind you', top: 'from above', eyes: 'first person' })[C.mode] + '.'); };
+  el.querySelector('#grlist').onclick = () => toggleList();
+  el.querySelector('#gruse').onclick = () => useNear();
+  el.querySelector('#grleave').onclick = () => close(true);
+  cv.tabIndex = 0;
+  o.ui.announce('You walk into ' + v.name + '. ' + (crowd.length ? crowd.length + ' people here.' : 'Nobody else is here right now.') + ' Open In the room for a list of everything.');
+  function close(byUser) { if (!alive) return; alive = false; ro.disconnect(); root.removeEventListener('keydown', kd); root.removeEventListener('keyup', ku); try { r.dispose(); r.forceContextLoss(); } catch (e) {} el.remove(); document.body.classList.remove('inroom'); OPEN = null; if (o.done) o.done({ byUser }); }
+  OPEN = { close, el, emote, use: id => { const it = usable.find(x => x.id === id); if (it) use(it); }, debug: () => ({ crowd: crowd.map(n => ({ pid: n.pid, spot: n.spot, sit: n.sit, walking: !!n.walking })), me: { x: me.x, z: me.z, sit: !!me.sit, held: me.held, emote: me.emote }, near: (nearest() || {}).id || null, cam: C.mode }), walkTo: (x, z) => { me.walkTo = { x, z }; }, place: (x, z) => { me.x = x; me.z = z; me.walkTo = null; }, list: on => toggleList(on), wheel: on => on ? openWheel(false) : closeWheel(), credits };
+  return OPEN;
+}
+root.GROOM = { open, isOpen: () => !!OPEN, current: () => OPEN };
+})(typeof window !== 'undefined' ? window : globalThis);

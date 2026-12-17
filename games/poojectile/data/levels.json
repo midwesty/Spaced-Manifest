@@ -1,0 +1,588 @@
+{
+  "_meta": {
+    "schema_version": 1,
+    "description": "Level definitions. Each level has a theme (background colors + scroll speed), a list of waves (timed spawn events), and a completion condition. The engine plays levels in 'order' sequence; the last level's completion is treated as 'game complete' and routes to the high-score check.",
+    "last_updated": "2026-05-30"
+  },
+
+  "order": ["level1", "level2", "level3", "level4", "level5", "level6", "level7", "level8", "level9", "level10"],
+
+  "levels": {
+
+    "level1": {
+      "id": "level1",
+      "preCutscene": "pre_level1",
+      "enemyHpMult":    1.00,
+      "enemySpeedMult": 1.00,
+      "enemyFireMult":  1.00,
+      "number": 1,
+      "displayName": "The Debris Field",
+      "subtitle": "Slow movers. Soft targets. Learn the rhythm.",
+      "musicTrack": "level1",
+      "theme": {
+        "_doc": "Cold grey-blue per the design spec for tutorial level.",
+        "starColor":   "#d8e8ff",
+        "nebulaColor": "#1a2638",
+        "debrisColor": "#3a4452",
+        "scrollSpeed": 60
+      },
+      "completion": {
+        "type": "boss_death"
+      },
+      "waves": [
+        { "at": 2,  "type": "spawn", "formation": "single",  "enemyType": "asteroid_small",  "count": 1 },
+        { "at": 4,  "type": "spawn", "formation": "single",  "enemyType": "asteroid_small",  "count": 1 },
+        { "at": 6,  "type": "spawn", "formation": "line_h",  "enemyType": "asteroid_small",  "count": 3 },
+        { "at": 9,  "type": "spawn", "formation": "single",  "enemyType": "asteroid_medium", "count": 1 },
+        { "at": 11, "type": "spawn", "formation": "random",  "enemyType": "debris_chunk",    "count": 3 },
+        { "at": 13, "type": "spawn", "formation": "v",       "enemyType": "asteroid_small",  "count": 5 },
+        { "at": 16, "type": "spawn", "formation": "line_h",  "enemyType": "debris_chunk",    "count": 4 },
+        { "at": 18, "type": "spawn", "formation": "single",  "enemyType": "asteroid_medium", "count": 1 },
+        { "at": 19, "type": "spawn", "formation": "single",  "enemyType": "asteroid_medium", "count": 1 },
+        { "at": 22, "type": "spawn", "formation": "random",  "enemyType": "asteroid_small",  "count": 4 },
+        { "at": 23, "type": "powerup", "pool": ["weapon_scatter", "weapon_rapid", "weapon_plasma"] },
+        { "at": 25, "type": "boss",  "bossId": "asteroid_giant", "musicTrack": "boss1" }
+      ]
+    },
+
+    "level2": {
+      "id": "level2",
+      "preCutscene": "pre_level2",
+      "enemyHpMult":    1.00,
+      "enemySpeedMult": 1.00,
+      "enemyFireMult":  1.00,
+      "number": 2,
+      "displayName": "The Cracked Sky",
+      "subtitle": "What remains. Pick your way through.",
+      "musicTrack": "level1",
+      "theme": {
+        "_doc": "Wreckage of the asteroid: cool dust stars, deep brown nebula, rust debris.",
+        "starColor":   "#e8e0d0",
+        "nebulaColor": "#2a2520",
+        "debrisColor": "#5a4030",
+        "scrollSpeed": 50
+      },
+      "completion": {
+        "type": "boss_death"
+      },
+      "waves": [
+        { "at": 1,  "type": "spawn", "formation": "single",  "enemyType": "indestructible_chunk",  "count": 1 },
+        { "at": 3,  "type": "spawn", "formation": "random",  "enemyType": "debris_chunk",          "count": 2 },
+        { "at": 5,  "type": "spawn", "formation": "single",  "enemyType": "indestructible_chunk",  "count": 1 },
+        { "at": 8,  "type": "spawn", "formation": "single",  "enemyType": "homing_drone",          "count": 1 },
+        { "at": 10, "type": "spawn", "formation": "single",  "enemyType": "homing_drone",          "count": 1 },
+        { "at": 13, "type": "spawn", "formation": "line_h",  "enemyType": "interceptor_small",     "count": 3 },
+        { "at": 16, "type": "spawn", "formation": "single",  "enemyType": "indestructible_chunk",  "count": 1 },
+        { "at": 19, "type": "spawn", "formation": "single",  "enemyType": "proximity_mine",        "count": 1 },
+        { "at": 22, "type": "spawn", "formation": "v",       "enemyType": "interceptor_small",     "count": 5 },
+        { "at": 26, "type": "spawn", "formation": "single",  "enemyType": "turret_emplacement",    "count": 1 },
+        { "at": 30, "type": "spawn", "formation": "single",  "enemyType": "swooper",               "count": 1 },
+        { "at": 33, "type": "spawn", "formation": "random",  "enemyType": "indestructible_chunk",  "count": 2 },
+        { "at": 36, "type": "spawn", "formation": "single",  "enemyType": "turret_emplacement",    "count": 1 },
+        { "at": 39, "type": "spawn", "formation": "random",  "enemyType": "proximity_mine",        "count": 2 },
+        { "at": 42, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",         "count": 1 },
+        { "at": 45, "type": "spawn", "formation": "line_h",  "enemyType": "homing_drone",          "count": 3 },
+        { "at": 49, "type": "spawn", "formation": "single",  "enemyType": "swooper",               "count": 1 },
+        { "at": 52, "type": "spawn", "formation": "single",  "enemyType": "indestructible_chunk",  "count": 1 },
+        { "at": 56, "type": "boss",  "bossId": "maintenance_drone", "musicTrack": "boss1" }
+      ]
+    },
+
+    "level3": {
+      "id": "level3",
+      "preCutscene": "pre_level3",
+      "enemyHpMult":    1.05,
+      "enemySpeedMult": 1.00,
+      "enemyFireMult":  1.05,
+      "number": 3,
+      "displayName": "Compliance Sweep",
+      "subtitle": "Bureaucracy has noticed you. Use cover.",
+      "musicTrack": "level1",
+      "theme": {
+        "_doc": "Institutional/fluorescent: pale white stars, cold blue-grey nebula, slate debris with orange tint.",
+        "starColor":   "#eef0f4",
+        "nebulaColor": "#1a2438",
+        "debrisColor": "#3a3f4c",
+        "scrollSpeed": 65,
+        "flashRate": 1.2,
+        "flashColor": "#ffb060"
+      },
+      "completion": {
+        "type": "boss_death"
+      },
+      "waves": [
+        { "at": 1,  "type": "spawn", "formation": "single",  "enemyType": "indestructible_chunk",  "count": 1 },
+        { "at": 3,  "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",       "count": 4 },
+        { "at": 6,  "type": "spawn", "formation": "single",  "enemyType": "interceptor_small",     "count": 1 },
+        { "at": 9,  "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",         "count": 1 },
+        { "at": 12, "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",       "count": 5 },
+        { "at": 15, "type": "spawn", "formation": "single",  "enemyType": "indestructible_chunk",  "count": 1 },
+        { "at": 18, "type": "spawn", "formation": "line_h",  "enemyType": "interceptor_small",     "count": 3 },
+        { "at": 22, "type": "spawn", "formation": "single",  "enemyType": "turret_emplacement",    "count": 1 },
+        { "at": 25, "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",       "count": 6 },
+        { "at": 27, "type": "spawn", "formation": "single",  "enemyType": "data_node",             "count": 1 },
+        { "at": 28, "type": "spawn", "formation": "single",  "enemyType": "homing_drone",          "count": 1 },
+        { "at": 31, "type": "spawn", "formation": "random",  "enemyType": "indestructible_chunk",  "count": 2 },
+        { "at": 35, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",         "count": 1 },
+        { "at": 38, "type": "spawn", "formation": "single",  "enemyType": "turret_emplacement",    "count": 1 },
+        { "at": 40, "type": "spawn", "formation": "wall_gap_center", "enemyType": "wall_slab",     "count": 2 },
+        { "at": 42, "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",       "count": 6 },
+        { "at": 46, "type": "spawn", "formation": "v",       "enemyType": "homing_drone",          "count": 3 },
+        { "at": 50, "type": "spawn", "formation": "single",  "enemyType": "swooper",               "count": 1 },
+        { "at": 54, "type": "spawn", "formation": "single",  "enemyType": "indestructible_chunk",  "count": 1 },
+        { "at": 58, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",         "count": 1 },
+        { "at": 62, "type": "boss",  "bossId": "compliance_officer", "musicTrack": "boss1" }
+      ]
+    },
+
+    "level4": {
+      "id": "level4",
+      "preCutscene": "pre_level4",
+      "enemyHpMult":    1.15,
+      "enemySpeedMult": 1.05,
+      "enemyFireMult":  1.10,
+      "number": 4,
+      "displayName": "The Server Farm",
+      "subtitle": "Inside the machine. Weave through the racks.",
+      "musicTrack": "level1",
+      "theme": {
+        "_doc": "Server farm interior — dark base with cyan panel lines, industrial side walls, structural beams overhead. Reads as inside a giant machine, not outer space.",
+        "background": "interior",
+        "starColor":   "#8adcef",
+        "nebulaColor": "#0a1a2a",
+        "debrisColor": "#2a4a5c",
+        "scrollSpeed": 75,
+        "flashRate": 2.0,
+        "flashColor": "#7ff0ff",
+        "interiorBaseColor":  "#050a12",
+        "interiorPanelColor": "#0f2028",
+        "interiorWallColor":  "#1a2836",
+        "interiorWallAccent": "#3d5f7a",
+        "interiorBeamColor":  "#0a1420",
+        "interiorBeamAccent": "#2a4054",
+        "interiorWallWidth":  38
+      },
+      "completion": {
+        "type": "boss_death"
+      },
+      "waves": [
+        { "at": 1,  "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",     "count": 4 },
+        { "at": 3,  "type": "spawn", "formation": "single",  "enemyType": "interceptor_small",   "count": 1 },
+
+        { "at": 5,  "type": "spawn", "formation": "wall_gap_center",         "enemyType": "wall_slab",       "count": 2 },
+        { "at": 6,  "type": "spawn", "formation": "single",  "enemyType": "paperwork_flake",     "count": 2 },
+        { "at": 8,  "type": "spawn", "formation": "wall_gap_left",           "enemyType": "wall_slab_short", "count": 1 },
+        { "at": 10, "type": "spawn", "formation": "single",  "enemyType": "interceptor_small",   "count": 1 },
+        { "at": 11, "type": "spawn", "formation": "wall_gap_right",          "enemyType": "wall_slab_tall",  "count": 1 },
+        { "at": 13, "type": "spawn", "formation": "pillars_pair_wide",      "enemyType": "wall_pillar",      "count": 2 },
+        { "at": 14, "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",     "count": 3 },
+        { "at": 16, "type": "spawn", "formation": "wall_gap_center",         "enemyType": "wall_slab",       "count": 2 },
+
+        { "at": 19, "type": "spawn", "formation": "single",  "enemyType": "turret_emplacement",  "count": 1 },
+        { "at": 21, "type": "spawn", "formation": "single",  "enemyType": "homing_drone",        "count": 1 },
+        { "at": 23, "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",     "count": 5 },
+        { "at": 25, "type": "spawn", "formation": "single",  "enemyType": "data_node",           "count": 1 },
+        { "at": 26, "type": "spawn", "formation": "line_h",  "enemyType": "interceptor_small",   "count": 3 },
+
+        { "at": 29, "type": "spawn", "formation": "wall_gap_right",          "enemyType": "wall_slab_wide",  "count": 1 },
+        { "at": 30, "type": "spawn", "formation": "single",  "enemyType": "interceptor_small",   "count": 1 },
+        { "at": 32, "type": "spawn", "formation": "pillar_offset_left",     "enemyType": "wall_pillar",      "count": 1 },
+        { "at": 33, "type": "spawn", "formation": "single",  "enemyType": "homing_drone",        "count": 1 },
+        { "at": 35, "type": "spawn", "formation": "wall_gap_narrow_center", "enemyType": "wall_slab",       "count": 2 },
+        { "at": 37, "type": "spawn", "formation": "pillar_offset_right",    "enemyType": "wall_pillar",      "count": 1 },
+        { "at": 38, "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",     "count": 4 },
+        { "at": 40, "type": "spawn", "formation": "wall_gap_left",           "enemyType": "wall_slab_tall",  "count": 1 },
+        { "at": 42, "type": "spawn", "formation": "wall_gap_right",          "enemyType": "wall_slab_short", "count": 1 },
+        { "at": 44, "type": "spawn", "formation": "pillars_triple",         "enemyType": "wall_pillar",      "count": 3 },
+
+        { "at": 47, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 49, "type": "spawn", "formation": "single",  "enemyType": "turret_emplacement",  "count": 1 },
+        { "at": 51, "type": "spawn", "formation": "single",  "enemyType": "swooper",             "count": 1 },
+        { "at": 53, "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",     "count": 6 },
+        { "at": 55, "type": "spawn", "formation": "single",  "enemyType": "data_node",           "count": 1 },
+        { "at": 57, "type": "spawn", "formation": "v",       "enemyType": "homing_drone",        "count": 3 },
+
+        { "at": 60, "type": "spawn", "formation": "wall_gap_center",         "enemyType": "wall_slab_wide",  "count": 2 },
+        { "at": 62, "type": "spawn", "formation": "wall_gap_left",           "enemyType": "wall_slab_tall",  "count": 1 },
+        { "at": 64, "type": "spawn", "formation": "wall_gap_right",          "enemyType": "wall_slab",       "count": 1 },
+        { "at": 66, "type": "powerup", "pool": ["weapon_scatter", "weapon_rapid", "weapon_plasma"] },
+        { "at": 70, "type": "boss",  "bossId": "query_engine", "musicTrack": "boss1" }
+      ]
+    },
+
+    "level5": {
+      "id": "level5",
+      "preCutscene": "pre_level5",
+      "enemyHpMult":    1.20,
+      "enemySpeedMult": 1.10,
+      "enemyFireMult":  1.15,
+      "number": 5,
+      "displayName": "The Central Column",
+      "subtitle": "Deeper. Thread the reactor shaft.",
+      "musicTrack": "level1",
+      "theme": {
+        "_doc": "Reactor shaft interior — dark warm base with orange panel lines, rust-colored side walls, thermal beams. Hotter and more claustrophobic than Level 4.",
+        "background": "interior",
+        "starColor":   "#ffaa66",
+        "nebulaColor": "#2a0f05",
+        "debrisColor": "#5c3020",
+        "scrollSpeed": 80,
+        "flashRate": 2.5,
+        "flashColor": "#ffbb44",
+        "interiorBaseColor":  "#100604",
+        "interiorPanelColor": "#3a1608",
+        "interiorWallColor":  "#2a1810",
+        "interiorWallAccent": "#8a4020",
+        "interiorBeamColor":  "#1a0c06",
+        "interiorBeamAccent": "#5a2818",
+        "interiorWallWidth":  42
+      },
+      "completion": {
+        "type": "boss_death"
+      },
+      "waves": [
+        { "at": 1,  "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",     "count": 3 },
+        { "at": 3,  "type": "spawn", "formation": "single",  "enemyType": "interceptor_small",   "count": 1 },
+
+        { "at": 5,  "type": "spawn", "formation": "tunnel_narrow",       "enemyType": "tunnel_wall_seg",  "count": 2 },
+        { "at": 8,  "type": "spawn", "formation": "single",  "enemyType": "paperwork_flake",     "count": 3 },
+        { "at": 10, "type": "spawn", "formation": "single",  "enemyType": "interceptor_small",   "count": 1 },
+        { "at": 12, "type": "spawn", "formation": "tunnel_narrow",       "enemyType": "tunnel_wall_seg",  "count": 2 },
+        { "at": 15, "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",     "count": 4 },
+
+        { "at": 18, "type": "spawn", "formation": "single",  "enemyType": "homing_drone",        "count": 1 },
+        { "at": 20, "type": "spawn", "formation": "single",  "enemyType": "turret_emplacement",  "count": 1 },
+        { "at": 22, "type": "spawn", "formation": "single",  "enemyType": "data_node",           "count": 1 },
+        { "at": 25, "type": "spawn", "formation": "line_h",  "enemyType": "interceptor_small",   "count": 3 },
+
+        { "at": 28, "type": "spawn", "formation": "tunnel_narrow",       "enemyType": "tunnel_wall_seg",  "count": 2 },
+        { "at": 31, "type": "spawn", "formation": "single",  "enemyType": "interceptor_small",   "count": 1 },
+        { "at": 33, "type": "spawn", "formation": "single",  "enemyType": "paperwork_flake",     "count": 2 },
+        { "at": 35, "type": "spawn", "formation": "tunnel_pinch",        "enemyType": "tunnel_wall_pinch","count": 2 },
+        { "at": 39, "type": "spawn", "formation": "tunnel_narrow",       "enemyType": "tunnel_wall_seg",  "count": 2 },
+        { "at": 43, "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",     "count": 5 },
+
+        { "at": 46, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 48, "type": "spawn", "formation": "single",  "enemyType": "swooper",             "count": 1 },
+        { "at": 50, "type": "spawn", "formation": "single",  "enemyType": "turret_emplacement",  "count": 1 },
+        { "at": 52, "type": "spawn", "formation": "single",  "enemyType": "data_node",           "count": 1 },
+        { "at": 54, "type": "spawn", "formation": "v",       "enemyType": "homing_drone",        "count": 3 },
+
+        { "at": 57, "type": "spawn", "formation": "tunnel_pinch",        "enemyType": "tunnel_wall_pinch","count": 2 },
+        { "at": 61, "type": "spawn", "formation": "tunnel_narrow",       "enemyType": "tunnel_wall_seg",  "count": 2 },
+        { "at": 65, "type": "spawn", "formation": "tunnel_pinch",        "enemyType": "tunnel_wall_pinch","count": 2 },
+        { "at": 69, "type": "powerup", "pool": ["weapon_scatter", "weapon_rapid", "weapon_plasma"] },
+        { "at": 73, "type": "boss",  "bossId": "purge_reactor", "musicTrack": "boss1" }
+      ]
+    },
+
+    "level6": {
+      "id": "level6",
+      "preCutscene": "pre_level6",
+      "enemyHpMult":    1.30,
+      "enemySpeedMult": 1.15,
+      "enemyFireMult":  1.25,
+      "number": 6,
+      "displayName": "The Transit Grid",
+      "subtitle": "Portals everywhere. Use them or dodge them.",
+      "musicTrack": "level1",
+      "theme": {
+        "_doc": "Cosmic anomaly / transit grid — purple-magenta space with rift-flash accents. Back outside after the interior levels.",
+        "starColor":   "#e8b8ff",
+        "nebulaColor": "#2a103a",
+        "debrisColor": "#4a2565",
+        "scrollSpeed": 65,
+        "flashRate": 1.4,
+        "flashColor": "#e88aff"
+      },
+      "completion": {
+        "type": "boss_death"
+      },
+      "waves": [
+        { "at": 1,  "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",     "count": 3 },
+        { "at": 3,  "type": "spawn", "formation": "single",  "enemyType": "interceptor_small",   "count": 1 },
+
+        { "at": 6,  "type": "wormhole_pair", "entry": { "x": 130, "y": 200 }, "exit": { "x": 410, "y": 200 } },
+        { "at": 9,  "type": "spawn", "formation": "line_h",  "enemyType": "interceptor_small",   "count": 3 },
+
+        { "at": 13, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 16, "type": "wormhole_pair", "entry": { "x": 90,  "y": 250 }, "exit": { "x": 450, "y": 550 } },
+        { "at": 18, "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",     "count": 5 },
+
+        { "at": 22, "type": "wormhole_pair", "entry": { "x": 100, "y": 300 }, "exit": { "x": 440, "y": 300 } },
+        { "at": 24, "type": "spawn", "formation": "single",  "enemyType": "homing_drone",        "count": 1 },
+        { "at": 26, "type": "spawn", "formation": "single",  "enemyType": "turret_emplacement",  "count": 1 },
+        { "at": 29, "type": "spawn", "formation": "v",       "enemyType": "interceptor_small",   "count": 5 },
+
+        { "at": 33, "type": "wormhole_pair", "entry": { "x": 270, "y": 200 }, "exit": { "x": 270, "y": 700 } },
+        { "at": 35, "type": "spawn", "formation": "single",  "enemyType": "swooper",             "count": 1 },
+        { "at": 37, "type": "spawn", "formation": "single",  "enemyType": "data_node",           "count": 1 },
+        { "at": 40, "type": "wormhole_pair", "entry": { "x": 120, "y": 400 }, "exit": { "x": 420, "y": 400 } },
+        { "at": 42, "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",     "count": 6 },
+
+        { "at": 46, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 48, "type": "spawn", "formation": "single",  "enemyType": "turret_emplacement",  "count": 1 },
+        { "at": 51, "type": "wormhole_pair", "entry": { "x": 100, "y": 300 }, "exit": { "x": 440, "y": 300 } },
+        { "at": 53, "type": "wormhole_pair", "entry": { "x": 150, "y": 500 }, "exit": { "x": 390, "y": 200 } },
+        { "at": 56, "type": "spawn", "formation": "v",       "enemyType": "homing_drone",        "count": 3 },
+
+        { "at": 60, "type": "spawn", "formation": "single",  "enemyType": "data_node",           "count": 1 },
+        { "at": 63, "type": "wormhole_pair", "entry": { "x": 130, "y": 350 }, "exit": { "x": 410, "y": 350 } },
+        { "at": 66, "type": "powerup", "pool": ["weapon_scatter", "weapon_rapid", "weapon_plasma"] },
+        { "at": 70, "type": "boss",  "bossId": "anomaly_node", "musicTrack": "boss1" }
+      ]
+    },
+
+    "level7": {
+      "id": "level7",
+      "preCutscene": "pre_level7",
+      "enemyHpMult":    1.35,
+      "enemySpeedMult": 1.20,
+      "enemyFireMult":  1.30,
+      "number": 7,
+      "displayName": "Warp Corridor",
+      "subtitle": "Hyperspace. Read the angles fast.",
+      "musicTrack": "level1",
+      "theme": {
+        "_doc": "Warp drive: dark base with cyan-white streaks flying past at hyperspace speed. Center vignette hints at forward motion toward a distant point.",
+        "background": "warp",
+        "starColor":   "#c8e8ff",
+        "nebulaColor": "#020508",
+        "debrisColor": "#3a5a8c",
+        "scrollSpeed": 140,
+        "flashRate": 2.4,
+        "flashColor": "#88ddff",
+        "warpBaseColor":    "#020508",
+        "warpStreakColor":  "#c8e8ff",
+        "warpStreakBright": "#ffffff"
+      },
+      "completion": {
+        "type": "boss_death"
+      },
+      "waves": [
+        { "at": 1,  "type": "spawn", "formation": "single",  "enemyType": "interceptor_small",   "count": 1 },
+        { "at": 2,  "type": "spawn", "formation": "random",  "enemyType": "kamikaze_diver",      "count": 2 },
+        { "at": 4,  "type": "spawn", "formation": "line_h",  "enemyType": "interceptor_small",   "count": 3 },
+        { "at": 6,  "type": "spawn", "formation": "random",  "enemyType": "kamikaze_diver",      "count": 3 },
+        { "at": 8,  "type": "spawn", "formation": "single",  "enemyType": "homing_mine",         "count": 1 },
+        { "at": 10, "type": "spawn", "formation": "random",  "enemyType": "kamikaze_diver",      "count": 2 },
+        { "at": 12, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 14, "type": "spawn", "formation": "random",  "enemyType": "chain_mine",          "count": 2 },
+        { "at": 16, "type": "spawn", "formation": "random",  "enemyType": "kamikaze_diver",      "count": 3 },
+        { "at": 19, "type": "spawn", "formation": "line_h",  "enemyType": "interceptor_small",   "count": 4 },
+        { "at": 21, "type": "spawn", "formation": "random",  "enemyType": "homing_mine",         "count": 2 },
+        { "at": 24, "type": "spawn", "formation": "random",  "enemyType": "kamikaze_diver",      "count": 4 },
+        { "at": 27, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 29, "type": "spawn", "formation": "random",  "enemyType": "chain_mine",          "count": 3 },
+        { "at": 32, "type": "spawn", "formation": "random",  "enemyType": "kamikaze_diver",      "count": 3 },
+        { "at": 34, "type": "spawn", "formation": "v",       "enemyType": "interceptor_small",   "count": 5 },
+        { "at": 37, "type": "spawn", "formation": "single",  "enemyType": "homing_drone",        "count": 1 },
+        { "at": 39, "type": "spawn", "formation": "random",  "enemyType": "kamikaze_diver",      "count": 4 },
+        { "at": 42, "type": "spawn", "formation": "random",  "enemyType": "homing_mine",         "count": 2 },
+        { "at": 44, "type": "spawn", "formation": "single",  "enemyType": "swooper",             "count": 1 },
+        { "at": 47, "type": "spawn", "formation": "random",  "enemyType": "kamikaze_diver",      "count": 4 },
+        { "at": 50, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 52, "type": "spawn", "formation": "random",  "enemyType": "chain_mine",          "count": 2 },
+        { "at": 55, "type": "powerup", "pool": ["weapon_scatter", "weapon_rapid", "weapon_plasma"] },
+        { "at": 59, "type": "boss",  "bossId": "interceptor_prime", "musicTrack": "boss1" }
+      ]
+    },
+
+    "level8": {
+      "id": "level8",
+      "preCutscene": "pre_level8",
+      "enemyHpMult":    1.45,
+      "enemySpeedMult": 1.25,
+      "enemyFireMult":  1.35,
+      "number": 8,
+      "displayName": "The Investor Class",
+      "subtitle": "Protect the defector. Get them out alive.",
+      "musicTrack": "level1",
+      "theme": {
+        "_doc": "Executive levels of the Sanitation Authority \u2014 gold accents on dark burgundy walls, luxurious/corporate feel. Interior mode.",
+        "background": "interior",
+        "starColor":   "#e8c866",
+        "nebulaColor": "#1a0a14",
+        "debrisColor": "#5a3418",
+        "scrollSpeed": 65,
+        "flashRate": 1.3,
+        "flashColor": "#ffcc44",
+        "interiorBaseColor":  "#0f0508",
+        "interiorPanelColor": "#3a1a24",
+        "interiorWallColor":  "#2a1420",
+        "interiorWallAccent": "#c8a04a",
+        "interiorBeamColor":  "#180a10",
+        "interiorBeamAccent": "#8a6820",
+        "interiorWallWidth":  42
+      },
+      "completion": {
+        "type": "boss_death"
+      },
+      "waves": [
+        { "at": 1,  "type": "spawn", "formation": "single",  "enemyType": "escort_vip",          "count": 1, "y": 940 },
+        { "at": 3,  "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",     "count": 3 },
+        { "at": 5,  "type": "spawn", "formation": "single",  "enemyType": "interceptor_small",   "count": 1 },
+        { "at": 7,  "type": "spawn", "formation": "line_h",  "enemyType": "interceptor_small",   "count": 3 },
+        { "at": 10, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 13, "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",     "count": 4 },
+        { "at": 15, "type": "spawn", "formation": "single",  "enemyType": "homing_drone",        "count": 1 },
+        { "at": 17, "type": "spawn", "formation": "line_h",  "enemyType": "interceptor_small",   "count": 3 },
+        { "at": 20, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 22, "type": "spawn", "formation": "single",  "enemyType": "kamikaze_diver",      "count": 1 },
+        { "at": 24, "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",     "count": 5 },
+        { "at": 26, "type": "spawn", "formation": "single",  "enemyType": "homing_drone",        "count": 1 },
+        { "at": 28, "type": "spawn", "formation": "line_h",  "enemyType": "interceptor_small",   "count": 4 },
+        { "at": 31, "type": "spawn", "formation": "random",  "enemyType": "kamikaze_diver",      "count": 2 },
+        { "at": 33, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 35, "type": "spawn", "formation": "single",  "enemyType": "homing_drone",        "count": 1 },
+        { "at": 38, "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",     "count": 4 },
+        { "at": 40, "type": "spawn", "formation": "v",       "enemyType": "interceptor_small",   "count": 5 },
+        { "at": 43, "type": "spawn", "formation": "single",  "enemyType": "turret_emplacement",  "count": 1 },
+        { "at": 46, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 49, "type": "spawn", "formation": "single",  "enemyType": "swooper",             "count": 1 },
+        { "at": 52, "type": "spawn", "formation": "line_h",  "enemyType": "interceptor_small",   "count": 3 },
+        { "at": 55, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 57, "type": "escort_exit" },
+        { "at": 60, "type": "powerup", "pool": ["weapon_scatter", "weapon_rapid", "weapon_plasma"] },
+        { "at": 64, "type": "boss",  "bossId": "the_investor", "musicTrack": "boss1" }
+      ]
+    },
+
+    "level9": {
+      "id": "level9",
+      "preCutscene": "pre_level9",
+      "enemyHpMult":    1.55,
+      "enemySpeedMult": 1.30,
+      "enemyFireMult":  1.45,
+      "number": 9,
+      "displayName": "The Outer Ring",
+      "subtitle": "Sensor defenses. Watch the pull.",
+      "musicTrack": "level1",
+      "theme": {
+        "_doc": "Approach to the final sanctum \u2014 dark space with deep red menace, sensor-network gravity wells scattered throughout.",
+        "starColor":   "#ff8866",
+        "nebulaColor": "#200808",
+        "debrisColor": "#5a1a12",
+        "scrollSpeed": 70,
+        "flashRate": 1.6,
+        "flashColor": "#ff5533"
+      },
+      "completion": {
+        "type": "boss_death"
+      },
+      "waves": [
+        { "at": 1,  "type": "spawn", "formation": "random",  "enemyType": "paperwork_flake",     "count": 3 },
+        { "at": 3,  "type": "spawn", "formation": "line_h",  "enemyType": "interceptor_small",   "count": 3 },
+        { "at": 6,  "type": "spawn", "formation": "single",  "enemyType": "gravity_well",        "count": 1 },
+        { "at": 9,  "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 12, "type": "spawn", "formation": "random",  "enemyType": "kamikaze_diver",      "count": 2 },
+        { "at": 15, "type": "spawn", "formation": "single",  "enemyType": "homing_drone",        "count": 1 },
+        { "at": 17, "type": "spawn", "formation": "single",  "enemyType": "gravity_well",        "count": 1 },
+        { "at": 20, "type": "spawn", "formation": "line_h",  "enemyType": "interceptor_small",   "count": 4 },
+        { "at": 22, "type": "spawn", "formation": "single",  "enemyType": "turret_emplacement",  "count": 1 },
+        { "at": 25, "type": "spawn", "formation": "random",  "enemyType": "homing_mine",         "count": 2 },
+        { "at": 28, "type": "spawn", "formation": "single",  "enemyType": "gravity_well",        "count": 1 },
+        { "at": 30, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 32, "type": "spawn", "formation": "random",  "enemyType": "kamikaze_diver",      "count": 3 },
+        { "at": 35, "type": "spawn", "formation": "single",  "enemyType": "swooper",             "count": 1 },
+        { "at": 37, "type": "spawn", "formation": "single",  "enemyType": "gravity_well",        "count": 1 },
+        { "at": 40, "type": "spawn", "formation": "v",       "enemyType": "homing_drone",        "count": 3 },
+        { "at": 43, "type": "spawn", "formation": "random",  "enemyType": "chain_mine",          "count": 2 },
+        { "at": 46, "type": "spawn", "formation": "single",  "enemyType": "gravity_well",        "count": 1 },
+        { "at": 48, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 50, "type": "spawn", "formation": "single",  "enemyType": "turret_emplacement",  "count": 1 },
+        { "at": 53, "type": "spawn", "formation": "random",  "enemyType": "kamikaze_diver",      "count": 3 },
+        { "at": 56, "type": "spawn", "formation": "single",  "enemyType": "gravity_well",        "count": 1 },
+        { "at": 59, "type": "powerup", "pool": ["weapon_scatter", "weapon_rapid", "weapon_plasma"] },
+        { "at": 63, "type": "boss",  "bossId": "the_data_hub", "musicTrack": "boss1" }
+      ]
+    },
+
+    "level10": {
+      "id": "level10",
+      "preCutscene": "pre_level10",
+      "enemyHpMult":    1.70,
+      "enemySpeedMult": 1.35,
+      "enemyFireMult":  1.55,
+      "number": 10,
+      "displayName": "The Sanitation Authority",
+      "subtitle": "Everything ends here. Get in. End it. Get out.",
+      "musicTrack": "level1",
+      "theme": {
+        "_doc": "The final approach — warp background with deep-red intense palette. Everything we've built appears at some point.",
+        "background": "warp",
+        "starColor":   "#ffaa88",
+        "nebulaColor": "#180505",
+        "debrisColor": "#6a2418",
+        "scrollSpeed": 110,
+        "flashRate": 2.8,
+        "flashColor": "#ff5533",
+        "warpBaseColor":    "#080204",
+        "warpStreakColor":  "#ffaa88",
+        "warpStreakBright": "#ffffff"
+      },
+      "completion": {
+        "type": "escape_after_boss",
+        "escapeSeconds": 18,
+        "nextBoss": "frozen_congregation",
+        "nextBossCutscene": "frozen_reveal"
+      },
+      "endingCutscene": "ending",
+      "creditsCutscene": "credits",
+      "waves": [
+        { "at": 1,  "type": "spawn", "formation": "random",  "enemyType": "kamikaze_diver",      "count": 2 },
+        { "at": 3,  "type": "spawn", "formation": "line_h",  "enemyType": "interceptor_small",   "count": 3 },
+        { "at": 5,  "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 7,  "type": "spawn", "formation": "single",  "enemyType": "gravity_well",        "count": 1 },
+        { "at": 10, "type": "spawn", "formation": "random",  "enemyType": "kamikaze_diver",      "count": 3 },
+        { "at": 13, "type": "spawn", "formation": "random",  "enemyType": "chain_mine",          "count": 2 },
+        { "at": 15, "type": "wormhole_pair", "entry": { "x": 130, "y": 300 }, "exit": { "x": 410, "y": 300 } },
+        { "at": 17, "type": "spawn", "formation": "single",  "enemyType": "homing_drone",        "count": 1 },
+        { "at": 19, "type": "spawn", "formation": "line_h",  "enemyType": "interceptor_small",   "count": 4 },
+        { "at": 22, "type": "spawn", "formation": "single",  "enemyType": "gravity_well",        "count": 1 },
+        { "at": 24, "type": "spawn", "formation": "random",  "enemyType": "homing_mine",         "count": 2 },
+        { "at": 26, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 28, "type": "spawn", "formation": "single",  "enemyType": "turret_emplacement",  "count": 1 },
+        { "at": 30, "type": "spawn", "formation": "random",  "enemyType": "kamikaze_diver",      "count": 4 },
+        { "at": 33, "type": "wormhole_pair", "entry": { "x": 120, "y": 350 }, "exit": { "x": 420, "y": 350 } },
+        { "at": 35, "type": "spawn", "formation": "v",       "enemyType": "homing_drone",        "count": 3 },
+        { "at": 38, "type": "spawn", "formation": "single",  "enemyType": "gravity_well",        "count": 1 },
+        { "at": 40, "type": "spawn", "formation": "random",  "enemyType": "chain_mine",          "count": 3 },
+        { "at": 42, "type": "spawn", "formation": "single",  "enemyType": "swooper",             "count": 1 },
+        { "at": 44, "type": "spawn", "formation": "random",  "enemyType": "kamikaze_diver",      "count": 3 },
+        { "at": 47, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 49, "type": "spawn", "formation": "single",  "enemyType": "gravity_well",        "count": 1 },
+        { "at": 52, "type": "spawn", "formation": "line_h",  "enemyType": "interceptor_small",   "count": 4 },
+        { "at": 55, "type": "spawn", "formation": "single",  "enemyType": "gunner_medium",       "count": 1 },
+        { "at": 58, "type": "powerup", "pool": ["weapon_scatter", "weapon_rapid", "weapon_plasma"] },
+        { "at": 62, "type": "boss",  "bossId": "sanitation_authority", "musicTrack": "boss1" }
+      ]
+    }
+
+  },
+
+  "_ranges": {
+    "number":      [1, 99],
+    "scrollSpeed": [0, 400],
+    "at":          [0, 9999],
+    "count":       [1, 50]
+  },
+
+  "_enums": {
+    "completion.type": ["boss_death", "wave_clear", "timeout", "escape_after_boss"],
+    "wave.type":       ["spawn", "boss", "powerup", "wormhole_pair", "escort_exit"],
+    "formation":       ["single", "line_h", "v", "random", "wall_gap_left", "wall_gap_right", "wall_gap_center", "wall_gap_narrow_center", "wall_full_row", "pillars_pair_wide", "pillars_triple", "pillar_offset_left", "pillar_offset_right", "tunnel_narrow", "tunnel_pinch"]
+  },
+
+  "_docs": {
+    "wave.spawn":               "{ at, type:'spawn', formation, enemyType, count, y? } — y overrides default spawn Y",
+    "wave.boss":                "{ at, type:'boss', bossId, musicTrack? }",
+    "wave.powerup":             "{ at, type:'powerup', powerupId? | pool?:[ids], x?, y? } — scripted drop; pool picks one at random",
+    "wave.wormhole_pair":       "{ at, type:'wormhole_pair', entry?:{x,y}, exit?:{x,y} } — spawns paired portals",
+    "wave.escort_exit":         "{ at, type:'escort_exit' } — signals any active escort to accelerate upward and exit off top",
+    "completion.escape_after_boss": "{ type:'escape_after_boss', escapeSeconds:N } — boss death triggers chaos, level completes after N more seconds",
+    "level.enemyHpMult":        "Number \u2014 per-level HP scaler stacked on top of global difficulty. 1.0 = neutral. 1.5 = enemies have 50% more HP.",
+    "level.enemySpeedMult":     "Number \u2014 per-level movement scaler.",
+    "level.enemyFireMult":      "Number \u2014 per-level fire rate scaler. Higher = faster (interval divided). 1.5 = enemies fire 50% more often."
+  }
+}

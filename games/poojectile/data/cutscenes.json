@@ -1,0 +1,580 @@
+{
+  "_meta": {
+    "description": "Cutscene data — panel-comic style narrative sequences. Each cutscene is a list of panels with background + composition + narration.",
+    "version": 2
+  },
+
+  "cutscenes": {
+
+    "intro": {
+      "id": "intro",
+      "displayName": "Opening",
+      "panels": [
+        {
+          "duration": 5.0,
+          "background": {
+            "type": "starfield", "color": "#040610", "starColor": "#e8e0d0", "scrollSpeed": 12,
+            "shootingStars": true, "shootingStarPeriod": 2.5,
+            "planet": { "x": 90, "y": 160, "size": 44, "color": "#5a4830", "highlight": "#c8a04a", "atmosphere": true }
+          },
+          "composition": [
+            { "type": "cruiser_side", "x": 200, "y": 480, "scale": 1.0, "vx": 20 }
+          ],
+          "narration": { "text": "The Sanitation Authority patrolled the outer sectors, ensuring cleanliness.", "position": "bottom", "delayIn": 0.6 }
+        },
+        {
+          "duration": 5.0,
+          "background": {
+            "type": "starfield", "color": "#040610", "starColor": "#e8e0d0", "scrollSpeed": 6,
+            "shootingStars": true, "shootingStarPeriod": 3.5,
+            "planet": { "x": 470, "y": 720, "size": 60, "color": "#2a4058", "highlight": "#6a8ab0", "ring": true, "ringColor": "#a0b0c8" }
+          },
+          "composition": [
+            { "type": "cruiser_side", "x": 270, "y": 380, "scale": 1.2 },
+            { "type": "hatch_open", "x": 200, "y": 402 },
+            { "type": "ejected_stream", "x": 200, "y": 410, "angle": 1.5708, "startAfter": 0.8 }
+          ],
+          "narration": { "text": "Routine disposal. Standard protocol. Just another day.", "position": "bottom", "delayIn": 0.4 }
+        },
+        {
+          "duration": 5.5,
+          "background": { "type": "nebula", "color": "#1a0530", "midColor": "#0a0218", "nebulaWisps": true, "wispColor": "#6a2088", "wispCount": 5 },
+          "composition": [
+            { "type": "poop_hero", "x": 270, "y": 480, "scale": 3.5, "eyeColor": "#88ccff", "eyeGlow": true }
+          ],
+          "narration": { "text": "But this one\u2026 this one was different. This one was aware.", "position": "bottom", "delayIn": 0.6 }
+        },
+        {
+          "duration": 5.0,
+          "background": {
+            "type": "cold_space", "top": "#020814", "bottom": "#050b18",
+            "aurora": true, "auroraColor": "#4488cc",
+            "planet": { "x": 100, "y": 780, "size": 70, "color": "#3a5878", "highlight": "#a0c8e8", "atmosphere": true }
+          },
+          "composition": [
+            { "type": "poop_hero", "x": 270, "y": 500, "scale": 1.4, "eyeColor": "#4488cc", "eyeGlow": false }
+          ],
+          "narration": { "text": "Alone. Frozen. Discarded.", "position": "bottom", "delayIn": 0.5 }
+        },
+        {
+          "duration": 5.0,
+          "background": { "type": "nebula", "color": "#3a0510", "midColor": "#1a0208", "nebulaWisps": true, "wispColor": "#c8203a", "wispCount": 4 },
+          "composition": [
+            { "type": "pulse", "x": 270, "y": 480, "color": "#ff3355", "period": 1.5, "maxRadius": 240 },
+            { "type": "poop_hero", "x": 270, "y": 480, "scale": 2.8, "eyeColor": "#ff3355", "eyeGlow": true, "angry": true }
+          ],
+          "narration": { "text": "And angry. Very, very angry.", "position": "bottom", "delayIn": 0.4 }
+        },
+        {
+          "duration": 6.5,
+          "background": {
+            "type": "starfield", "color": "#050310", "starColor": "#ffffff", "scrollSpeed": 30,
+            "shootingStars": true, "shootingStarPeriod": 1.5
+          },
+          "composition": [
+            { "type": "text_large", "text": "POOJECTILE", "x": 270, "y": 400, "size": 68, "color": "#ffd766", "glowColor": "#ff9955", "glow": 20, "fadeIn": 0.5 },
+            { "type": "text_small", "text": "revenge of the", "x": 270, "y": 340, "size": 20, "color": "#c8a04a", "fadeIn": 1.0 },
+            { "type": "text_small", "text": "Time to make them pay.", "x": 270, "y": 500, "size": 18, "color": "#e8e0d0", "fadeIn": 2.0 }
+          ]
+        }
+      ]
+    },
+
+    "pre_level1": {
+      "id": "pre_level1",
+      "displayName": "Level 1 \u2014 First Contact",
+      "panels": [
+        {
+          "duration": 4.0,
+          "background": {
+            "type": "starfield", "color": "#040610", "starColor": "#e8e0d0", "scrollSpeed": 18,
+            "shootingStars": true, "shootingStarPeriod": 2.8
+          },
+          "composition": [
+            { "type": "poop_hero", "x": 270, "y": 620, "scale": 1.6, "eyeColor": "#ff3355", "eyeGlow": true, "angry": true }
+          ],
+          "narration": { "text": "Sanitation patrol drones. First contact.", "position": "bottom", "delayIn": 0.4 }
+        },
+        {
+          "duration": 3.5,
+          "background": {
+            "type": "starfield", "color": "#040610", "starColor": "#e8e0d0", "scrollSpeed": 25,
+            "shootingStars": true, "shootingStarPeriod": 2.0
+          },
+          "composition": [
+            { "type": "text_large", "text": "LEVEL 1", "x": 270, "y": 440, "size": 48, "color": "#ffd766", "glowColor": "#ff9955", "glow": 16, "fadeIn": 0.3 },
+            { "type": "text_small", "text": "FIRST CONTACT", "x": 270, "y": 490, "size": 20, "color": "#e8e0d0", "fadeIn": 0.8 }
+          ]
+        }
+      ]
+    },
+
+    "pre_level2": {
+      "id": "pre_level2",
+      "displayName": "Level 2 \u2014 The Cracked Sky",
+      "panels": [
+        {
+          "duration": 4.5,
+          "background": {
+            "type": "nebula", "color": "#3a1a08", "midColor": "#1a0a04",
+            "nebulaWisps": true, "wispColor": "#a04a20", "wispCount": 5,
+            "planet": { "x": 90, "y": 750, "size": 55, "color": "#3a2418", "highlight": "#7a5028" }
+          },
+          "narration": { "text": "The Cracked Sky. Where the Authority discards its failures.", "position": "bottom", "delayIn": 0.5 }
+        },
+        {
+          "duration": 3.5,
+          "background": {
+            "type": "starfield", "color": "#100804", "starColor": "#e8b060", "scrollSpeed": 12,
+            "shootingStars": true, "shootingStarPeriod": 2.5
+          },
+          "composition": [
+            { "type": "text_large", "text": "LEVEL 2", "x": 270, "y": 440, "size": 48, "color": "#e8b060", "glowColor": "#a04a20", "glow": 14, "fadeIn": 0.3 },
+            { "type": "text_small", "text": "THE CRACKED SKY", "x": 270, "y": 490, "size": 20, "color": "#e8e0d0", "fadeIn": 0.8 }
+          ]
+        }
+      ]
+    },
+
+    "pre_level3": {
+      "id": "pre_level3",
+      "displayName": "Level 3 \u2014 Compliance Sweep",
+      "panels": [
+        {
+          "duration": 4.5,
+          "background": {
+            "type": "starfield", "color": "#040610", "starColor": "#ffcccc", "scrollSpeed": 15,
+            "shootingStars": true, "shootingStarPeriod": 1.8
+          },
+          "composition": [
+            { "type": "cruiser_side", "x": 350, "y": 400, "scale": 1.5 }
+          ],
+          "narration": { "text": "Word has spread. A Compliance Officer arrives.", "position": "bottom", "delayIn": 0.4 }
+        },
+        {
+          "duration": 4.0,
+          "background": {
+            "type": "nebula", "color": "#3a0810", "midColor": "#1a0408",
+            "nebulaWisps": true, "wispColor": "#c8203a", "wispCount": 3
+          },
+          "composition": [
+            { "type": "poop_hero", "x": 270, "y": 500, "scale": 2.2, "eyeColor": "#ff3355", "eyeGlow": true, "angry": true }
+          ],
+          "narration": { "text": "Their orders: eliminate. Sanitize. Restore order.", "position": "bottom", "delayIn": 0.4 }
+        },
+        {
+          "duration": 3.0,
+          "background": {
+            "type": "starfield", "color": "#100404", "starColor": "#ff8888", "scrollSpeed": 20,
+            "shootingStars": true, "shootingStarPeriod": 1.5
+          },
+          "composition": [
+            { "type": "text_large", "text": "LEVEL 3", "x": 270, "y": 440, "size": 48, "color": "#ff5566", "glowColor": "#c8203a", "glow": 16, "fadeIn": 0.3 },
+            { "type": "text_small", "text": "COMPLIANCE SWEEP", "x": 270, "y": 490, "size": 20, "color": "#e8e0d0", "fadeIn": 0.8 }
+          ]
+        }
+      ]
+    },
+
+    "pre_level4": {
+      "id": "pre_level4",
+      "displayName": "Level 4 \u2014 The Server Farm",
+      "panels": [
+        {
+          "duration": 4.5,
+          "background": {
+            "type": "starfield", "color": "#020408", "starColor": "#88ccff", "scrollSpeed": 8,
+            "planet": { "x": 270, "y": 500, "size": 200, "color": "#1a2836", "highlight": "#3d5f7a", "atmosphere": true }
+          },
+          "narration": { "text": "Their infrastructure. Massive. Cold. Humming.", "position": "bottom", "delayIn": 0.5 }
+        },
+        {
+          "duration": 4.5,
+          "background": {
+            "type": "starfield", "color": "#020408", "starColor": "#88ccff", "scrollSpeed": 40,
+            "shootingStars": true, "shootingStarPeriod": 1.2
+          },
+          "composition": [
+            { "type": "poop_hero", "x": 270, "y": 640, "scale": 1.4, "eyeColor": "#ff3355", "eyeGlow": true, "angry": true, "vy": -30 }
+          ],
+          "narration": { "text": "Time to see what they're hiding inside.", "position": "bottom", "delayIn": 0.4 }
+        },
+        {
+          "duration": 3.0,
+          "background": { "type": "solid", "color": "#050a12" },
+          "composition": [
+            { "type": "text_large", "text": "LEVEL 4", "x": 270, "y": 440, "size": 48, "color": "#7ff0ff", "glowColor": "#3d5f7a", "glow": 16, "fadeIn": 0.3 },
+            { "type": "text_small", "text": "THE SERVER FARM", "x": 270, "y": 490, "size": 20, "color": "#e8e0d0", "fadeIn": 0.8 }
+          ]
+        }
+      ]
+    },
+
+    "pre_level5": {
+      "id": "pre_level5",
+      "displayName": "Level 5 \u2014 The Central Column",
+      "panels": [
+        {
+          "duration": 4.5,
+          "background": {
+            "type": "nebula", "color": "#3a1a08", "midColor": "#1a0a04",
+            "nebulaWisps": true, "wispColor": "#8a4020", "wispCount": 6
+          },
+          "narration": { "text": "Deeper. The heat rises. The tunnels narrow.", "position": "bottom", "delayIn": 0.5 }
+        },
+        {
+          "duration": 3.5,
+          "background": { "type": "solid", "color": "#100604" },
+          "composition": [
+            { "type": "text_large", "text": "LEVEL 5", "x": 270, "y": 440, "size": 48, "color": "#ffbb44", "glowColor": "#8a4020", "glow": 16, "fadeIn": 0.3 },
+            { "type": "text_small", "text": "THE CENTRAL COLUMN", "x": 270, "y": 490, "size": 20, "color": "#e8e0d0", "fadeIn": 0.8 }
+          ]
+        }
+      ]
+    },
+
+    "pre_level6": {
+      "id": "pre_level6",
+      "displayName": "Level 6 \u2014 The Transit Grid",
+      "panels": [
+        {
+          "duration": 4.5,
+          "background": {
+            "type": "nebula", "color": "#2a103a", "midColor": "#0a0218",
+            "nebulaWisps": true, "wispColor": "#8844cc", "wispCount": 6,
+            "planet": { "x": 100, "y": 200, "size": 40, "color": "#4a2565", "highlight": "#c866ff" }
+          },
+          "narration": { "text": "Through the reactor. Out. Into their transit grid.", "position": "bottom", "delayIn": 0.5 }
+        },
+        {
+          "duration": 4.0,
+          "background": {
+            "type": "nebula", "color": "#2a103a", "midColor": "#0a0218",
+            "nebulaWisps": true, "wispColor": "#c866ff", "wispCount": 5,
+            "shootingStars": true, "shootingStarPeriod": 2.0
+          },
+          "narration": { "text": "Portal after portal. Something moves between them.", "position": "bottom", "delayIn": 0.4 }
+        },
+        {
+          "duration": 3.0,
+          "background": { "type": "solid", "color": "#1a0530" },
+          "composition": [
+            { "type": "text_large", "text": "LEVEL 6", "x": 270, "y": 440, "size": 48, "color": "#e8b8ff", "glowColor": "#c866ff", "glow": 16, "fadeIn": 0.3 },
+            { "type": "text_small", "text": "THE TRANSIT GRID", "x": 270, "y": 490, "size": 20, "color": "#e8e0d0", "fadeIn": 0.8 }
+          ]
+        }
+      ]
+    },
+
+    "pre_level7": {
+      "id": "pre_level7",
+      "displayName": "Level 7 \u2014 Warp Corridor",
+      "panels": [
+        {
+          "duration": 4.0,
+          "background": {
+            "type": "starfield", "color": "#020508", "starColor": "#c8e8ff", "scrollSpeed": 90,
+            "shootingStars": true, "shootingStarPeriod": 0.6
+          },
+          "narration": { "text": "You've compromised their grid. Fast response is en route.", "position": "bottom", "delayIn": 0.4 }
+        },
+        {
+          "duration": 3.5,
+          "background": {
+            "type": "starfield", "color": "#020508", "starColor": "#ffffff", "scrollSpeed": 160,
+            "shootingStars": true, "shootingStarPeriod": 0.3
+          },
+          "composition": [
+            { "type": "text_large", "text": "LEVEL 7", "x": 270, "y": 420, "size": 48, "color": "#c8e8ff", "glowColor": "#ffffff", "glow": 20, "fadeIn": 0.2 },
+            { "type": "text_small", "text": "WARP CORRIDOR", "x": 270, "y": 470, "size": 20, "color": "#e8e0d0", "fadeIn": 0.6 },
+            { "type": "text_small", "text": "Time to move. Fast.", "x": 270, "y": 540, "size": 16, "color": "#88ccff", "fadeIn": 1.2 }
+          ]
+        }
+      ]
+    },
+
+    "pre_level8": {
+      "id": "pre_level8",
+      "displayName": "Level 8 \u2014 The Investor Class",
+      "panels": [
+        {
+          "duration": 4.5,
+          "background": {
+            "type": "starfield", "color": "#0f0508", "starColor": "#ffd766", "scrollSpeed": 10,
+            "planet": { "x": 90, "y": 700, "size": 50, "color": "#3a2418", "highlight": "#c8a04a", "ring": true, "ringColor": "#d4af37" }
+          },
+          "narration": { "text": "The executive quarters. Where the Authority's investors live.", "position": "bottom", "delayIn": 0.5 }
+        },
+        {
+          "duration": 5.0,
+          "background": {
+            "type": "starfield", "color": "#0f0508", "starColor": "#e8c866", "scrollSpeed": 12
+          },
+          "composition": [
+            { "type": "poop_hero", "x": 180, "y": 500, "scale": 1.3, "eyeColor": "#ff3355", "eyeGlow": true, "angry": true },
+            { "type": "text_small", "text": "\u2192  DEFECTOR", "x": 400, "y": 500, "size": 16, "color": "#88ddff", "fadeIn": 1.5 }
+          ],
+          "narration": { "text": "But one wants out. A defector. Protect them \u2014 they know the way.", "position": "bottom", "delayIn": 0.4 }
+        },
+        {
+          "duration": 3.0,
+          "background": { "type": "solid", "color": "#1a0a14" },
+          "composition": [
+            { "type": "text_large", "text": "LEVEL 8", "x": 270, "y": 440, "size": 48, "color": "#ffd766", "glowColor": "#c8a04a", "glow": 16, "fadeIn": 0.3 },
+            { "type": "text_small", "text": "THE INVESTOR CLASS", "x": 270, "y": 490, "size": 20, "color": "#e8e0d0", "fadeIn": 0.8 }
+          ]
+        }
+      ]
+    },
+
+    "pre_level9": {
+      "id": "pre_level9",
+      "displayName": "Level 9 \u2014 The Outer Ring",
+      "panels": [
+        {
+          "duration": 4.5,
+          "background": {
+            "type": "nebula", "color": "#3a0808", "midColor": "#1a0208",
+            "nebulaWisps": true, "wispColor": "#c82030", "wispCount": 5,
+            "planet": { "x": 100, "y": 200, "size": 60, "color": "#4a1010", "highlight": "#c82030", "atmosphere": true }
+          },
+          "narration": { "text": "The outer ring. The last defense before the core.", "position": "bottom", "delayIn": 0.5 }
+        },
+        {
+          "duration": 4.0,
+          "background": {
+            "type": "nebula", "color": "#3a0808", "midColor": "#1a0208",
+            "nebulaWisps": true, "wispColor": "#8a2050", "wispCount": 4
+          },
+          "narration": { "text": "Their sensor network pulls at everything. Watch it.", "position": "bottom", "delayIn": 0.5 }
+        },
+        {
+          "duration": 3.0,
+          "background": { "type": "solid", "color": "#200808" },
+          "composition": [
+            { "type": "text_large", "text": "LEVEL 9", "x": 270, "y": 440, "size": 48, "color": "#ff5533", "glowColor": "#c82030", "glow": 16, "fadeIn": 0.3 },
+            { "type": "text_small", "text": "THE OUTER RING", "x": 270, "y": 490, "size": 20, "color": "#e8e0d0", "fadeIn": 0.8 }
+          ]
+        }
+      ]
+    },
+
+    "pre_level10": {
+      "id": "pre_level10",
+      "displayName": "Level 10 \u2014 The Sanitation Authority",
+      "panels": [
+        {
+          "duration": 5.0,
+          "background": {
+            "type": "nebula", "color": "#3a0510", "midColor": "#1a0208",
+            "nebulaWisps": true, "wispColor": "#ff5533", "wispCount": 6,
+            "planet": { "x": 270, "y": 520, "size": 150, "color": "#2a0810", "highlight": "#8a4020", "atmosphere": true }
+          },
+          "narration": { "text": "The Sanitation Authority. The heart of it all.", "position": "bottom", "delayIn": 0.5 }
+        },
+        {
+          "duration": 4.5,
+          "background": {
+            "type": "starfield", "color": "#100404", "starColor": "#ff8866", "scrollSpeed": 30,
+            "shootingStars": true, "shootingStarPeriod": 1.5
+          },
+          "composition": [
+            { "type": "poop_hero", "x": 270, "y": 480, "scale": 2.5, "eyeColor": "#ff3355", "eyeGlow": true, "angry": true }
+          ],
+          "narration": { "text": "You've come further than any before.", "position": "bottom", "delayIn": 0.5 }
+        },
+        {
+          "duration": 3.5,
+          "background": {
+            "type": "starfield", "color": "#180404", "starColor": "#ffffff", "scrollSpeed": 60,
+            "shootingStars": true, "shootingStarPeriod": 0.8
+          },
+          "composition": [
+            { "type": "text_large", "text": "LEVEL 10", "x": 270, "y": 420, "size": 52, "color": "#ffd766", "glowColor": "#ff5533", "glow": 22, "fadeIn": 0.3 },
+            { "type": "text_small", "text": "THE SANITATION AUTHORITY", "x": 270, "y": 480, "size": 18, "color": "#e8e0d0", "fadeIn": 0.7 },
+            { "type": "text_small", "text": "Finish it.", "x": 270, "y": 550, "size": 20, "color": "#ff8866", "fadeIn": 1.3 }
+          ]
+        }
+      ]
+    },
+
+    "frozen_reveal": {
+      "id": "frozen_reveal",
+      "displayName": "The Frozen Ones",
+      "panels": [
+        {
+          "duration": 5.0,
+          "background": {
+            "type": "starfield", "color": "#080204", "starColor": "#ffaa88", "scrollSpeed": 8,
+            "nebulaWisps": true, "wispColor": "#8a2020", "wispCount": 4
+          },
+          "narration": { "text": "The Authority is gone. Its systems collapse.", "position": "bottom", "delayIn": 0.5 }
+        },
+        {
+          "duration": 5.0,
+          "background": {
+            "type": "cold_space", "top": "#020814", "bottom": "#050b18",
+            "aurora": true, "auroraColor": "#4488cc"
+          },
+          "narration": { "text": "But what's that\u2026 in the frozen dark ahead?", "position": "bottom", "delayIn": 0.6 }
+        },
+        {
+          "duration": 6.0,
+          "background": {
+            "type": "cold_space", "top": "#020814", "bottom": "#050b18",
+            "aurora": true, "auroraColor": "#4488cc"
+          },
+          "composition": [
+            { "type": "poop_hero", "x": 180, "y": 500, "scale": 1.2, "eyeColor": "#88ccff", "eyeGlow": true },
+            { "type": "poop_hero", "x": 350, "y": 460, "scale": 1.5, "eyeColor": "#4488cc", "eyeGlow": false },
+            { "type": "poop_hero", "x": 400, "y": 560, "scale": 1.0, "eyeColor": "#4488cc", "eyeGlow": false },
+            { "type": "poop_hero", "x": 220, "y": 580, "scale": 0.9, "eyeColor": "#4488cc", "eyeGlow": false }
+          ],
+          "narration": { "text": "Others. Frozen. Silenced. Just like you were.", "position": "bottom", "delayIn": 0.5 }
+        },
+        {
+          "duration": 5.5,
+          "background": {
+            "type": "cold_space", "top": "#020814", "bottom": "#050b18",
+            "aurora": true, "auroraColor": "#4488cc"
+          },
+          "composition": [
+            { "type": "poop_hero", "x": 270, "y": 480, "scale": 2.2, "eyeColor": "#ff3355", "eyeGlow": true, "angry": true }
+          ],
+          "narration": { "text": "They were never destroyed. Only forgotten. Frozen. Waiting.", "position": "bottom", "delayIn": 0.5 }
+        },
+        {
+          "duration": 4.0,
+          "background": {
+            "type": "cold_space", "top": "#020814", "bottom": "#050b18",
+            "aurora": true, "auroraColor": "#4488cc"
+          },
+          "composition": [
+            { "type": "text_large", "text": "BRING THEM HOME.", "x": 270, "y": 480, "size": 32, "color": "#c8e8ff", "glowColor": "#88ccff", "glow": 16, "fadeIn": 0.4 }
+          ]
+        }
+      ]
+    },
+
+    "ending": {
+      "id": "ending",
+      "displayName": "Ending",
+      "panels": [
+        {
+          "duration": 5.5,
+          "background": {
+            "type": "cold_space", "top": "#020814", "bottom": "#050b18",
+            "aurora": true, "auroraColor": "#4488cc"
+          },
+          "narration": { "text": "The Authority fell.", "position": "bottom", "delayIn": 0.7 }
+        },
+        {
+          "duration": 6.0,
+          "background": {
+            "type": "cold_space", "top": "#020a1a", "bottom": "#060e22",
+            "aurora": true, "auroraColor": "#66aaff"
+          },
+          "composition": [
+            { "type": "ascending_motes", "x": 270, "y": 500, "count": 40, "color": "#c8e8ff" }
+          ],
+          "narration": { "text": "The frozen ones rose.", "position": "bottom", "delayIn": 0.6 }
+        },
+        {
+          "duration": 6.5,
+          "background": {
+            "type": "starfield", "color": "#040814", "starColor": "#e8f0ff", "scrollSpeed": 6,
+            "planet": { "x": 470, "y": 720, "size": 50, "color": "#3a5878", "highlight": "#88ccff", "atmosphere": true }
+          },
+          "composition": [
+            { "type": "poop_hero", "x": 180, "y": 500, "scale": 1.4, "eyeColor": "#88ccff", "eyeGlow": true },
+            { "type": "ascending_motes", "x": 350, "y": 550, "count": 24, "color": "#c8e8ff" }
+          ],
+          "narration": { "text": "Not alone. Never alone again.", "position": "bottom", "delayIn": 0.5 }
+        },
+        {
+          "duration": 6.0,
+          "background": {
+            "type": "starfield", "color": "#040814", "starColor": "#ffffff", "scrollSpeed": 4,
+            "shootingStars": true, "shootingStarPeriod": 3.0,
+            "planet": { "x": 90, "y": 180, "size": 40, "color": "#4a3a20", "highlight": "#c8a04a" }
+          },
+          "narration": { "text": "Somewhere out there, they drift toward the light.", "position": "bottom", "delayIn": 0.5 }
+        },
+        {
+          "duration": 5.0,
+          "background": {
+            "type": "starfield", "color": "#020408", "starColor": "#ffffff", "scrollSpeed": 8,
+            "shootingStars": true, "shootingStarPeriod": 2.0
+          },
+          "composition": [
+            { "type": "text_large", "text": "the end.", "x": 270, "y": 460, "size": 32, "color": "#c8e8ff", "glowColor": "#88ccff", "glow": 12, "fadeIn": 0.8 },
+            { "type": "text_small", "text": "for now.", "x": 270, "y": 510, "size": 16, "color": "#88a8c8", "fadeIn": 2.0 }
+          ]
+        }
+      ]
+    },
+
+    "credits": {
+      "id": "credits",
+      "displayName": "Credits",
+      "panels": [
+        {
+          "duration": 22.0,
+          "background": {
+            "type": "starfield", "color": "#020408", "starColor": "#ffffff", "scrollSpeed": 4,
+            "shootingStars": true, "shootingStarPeriod": 3.5,
+            "planet": { "x": 470, "y": 800, "size": 45, "color": "#2a2018", "highlight": "#6a5030" }
+          },
+          "composition": [
+            { "type": "credits_scroll", "duration": 22.0, "lines": [
+              "",
+              "POOJECTILE",
+              "revenge of the",
+              "",
+              "",
+              "A game by",
+              "Mat / BOPware",
+              "",
+              "",
+              "Directed by",
+              "Mat",
+              "",
+              "Programming",
+              "Claude (Anthropic)",
+              "",
+              "Design",
+              "Mat",
+              "",
+              "Art & Palette",
+              "Mat",
+              "",
+              "",
+              "Featuring the voices of",
+              "the discarded",
+              "the frozen",
+              "the forgotten",
+              "the freed",
+              "",
+              "",
+              "Special thanks to",
+              "everyone who",
+              "took out the trash",
+              "and thought about it",
+              "",
+              "",
+              "",
+              "Thanks for playing.",
+              "",
+              "Time to make them pay\u2026",
+              "again?",
+              "",
+              "",
+              ""
+            ]}
+          ]
+        }
+      ]
+    }
+
+  }
+}

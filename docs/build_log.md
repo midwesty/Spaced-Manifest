@@ -1,5 +1,35 @@
 # Build log
 
+## v0.212.0 — the Game Room, part 1: walk into a bar (Dec 17, 2026)
+- **🚶 Walk into** any bar or game room aboard: a crew business, one a leased company runs (The Hollow Lounge, Crawlspace Arcade…), or any built lounge or rec deck. From the room's card on the Ship page, or Space → Comms → 🎱 Bars and game rooms.
+- **A real room in 3D**, every one stocked the same way for now:
+  - a long bar with bottles and stools
+  - a pool table and a card table
+  - the jukebox and two arcade cabinets
+  - a TV high on the wall showing ship news
+  - sofas, and a whole wall of viewport with the stars, a nebula and the odd ship going by
+  - neon in the venue's colour
+- **Who's there** is whoever is there at this hour (by what they're doing), plus a few regulars who'd come by: drinkers on the stools, card players at the table, dancers by the jukebox, someone vaping by the window, a few chatting. Now and then someone gets up and moves on to something else.
+- **You walk around** as the captain:
+  - WASD or the arrows (Shift runs), or tap the floor on a phone; drag to look; scroll or pinch to zoom.
+  - 🎥 switches between behind you, from above and first person.
+- **Use things** with E (or the button that appears):
+  - **Order at the bar**: drinks and snacks on your own credits, the money going to whoever runs the place. You hold it, and sip now and then. A drink is a real drink.
+  - **Sit down** on any free stool, chair or sofa.
+  - **Pick a song** at the jukebox (the fleet's music).
+  - **Play Poojectile** at the cabinet: Mat's whole game, running right there.
+  - Look out the viewport, or at the TV.
+- **Emotes**: hold T (or tap 😀) for a wheel (wave, laugh, point, cheer, dance, clap, shrug, facepalm, raise a glass, vape, sit/stand). It highlights where you point and you click; arrow keys and Enter work too. On a phone it's a grid. Seated, the dance is a chair dance. Wave, cheer or toast near someone and they may wave back.
+- **One HUD** across the room (and the games to come): your credits always showing, ♪ music, 💬 fleet chat, 🎙 voice notes, emotes, camera, 👥 In the room, ✕ Leave.
+- **👥 In the room** lists everything (with Go buttons that walk you there and use it) and everyone (what they're doing; tap a name for their file).
+- **Time**: the ship waits while you're inside; an hour passes when you leave.
+- Reduced motion keeps the camera still and the dancing, smoke and passing ships off.
+- Two new stats in Records: nights out, and drinks and snacks bought.
+- New keys (Menu → Keys): Game Room emotes (T) and use (E).
+- Switch: gameRoom.
+- Data:
+  - data/venue.json: the room's size and layout, the seats, where people go for what they're doing, the bar menu and prices, the emotes.
+  - games/poojectile: a copy of Poojectile as the cabinet runs it, unchanged, with its stylesheet minus the page-wide reset.
 ## v0.211.0 — voice notes and fleet music (fleet sheet version 6) (Dec 17, 2026)
 - **🎙 Voice notes**, walkie-talkie style, to one fleetmate or the whole fleet: Space → Comms → Voice notes, or the 🎙 on the live view from anywhere.
   - Tap Record, talk (up to 30 seconds), tap Stop, listen back if you like, Send. No holding a button.

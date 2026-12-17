@@ -1430,6 +1430,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:gameroom",
+   "cat": "crew",
+   "title": "The Game Room",
+   "text": "Walk into any bar, game room or lounge aboard. Whoever's there at this hour is there, plus a few regulars. Walk with WASD or the arrows (tap the floor on a phone), drag to look around, and use things with E or the button that appears: order at the bar (it goes on your credits, and it's a real drink), sit down, pick songs at the jukebox, play Poojectile at the cabinet, look out the viewport. Hold T (or tap 😀) for emotes, sitting or standing. 👥 In the room lists everything and everyone, with buttons. The ship waits while you're inside; an hour passes when you leave.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:memory",
    "cat": "crew",
    "title": "Remembered and kept",

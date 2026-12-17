@@ -1,0 +1,640 @@
+{
+  "_meta": {
+    "schema_version": 1,
+    "description": "Boss definitions. Each boss has an ordered 'phases' array — the boss enters phase 0 on spawn and advances to the next phase when hp drops below the next phase's hpThreshold (a 0..1 fraction of maxHp). Each phase has its own movement, damage multiplier, and contact damage values. Death sequence runs for deathDuration seconds before the LEVEL_COMPLETE transition.",
+    "last_updated": "2026-05-29"
+  },
+
+  "bosses": {
+
+    "asteroid_giant": {
+      "id": "asteroid_giant",
+      "displayName": "The First Mass",
+      "internalName": "asteroid_giant",
+      "renderStyle": "asteroid",
+      "maxHp": 80,
+      "size": 78,
+      "color": "#6a5a48",
+      "accentColor": "#241a10",
+      "coreColor": "#ff3b3b",
+      "scoreValue": 5000,
+      "deathDuration": 4.5,
+      "warningText": "MASS APPROACHING",
+      "musicTrack": "boss1",
+
+      "phases": [
+        {
+          "id": "armored",
+          "hpThreshold": 1.0,
+          "movePattern": "sine_slow",
+          "moveAmplitude": 140,
+          "moveFrequency": 0.4,
+          "anchorY": 180,
+          "rotationSpeed": 0.4,
+          "damageTakenMultiplier": 0.35,
+          "contactDamage": 2,
+          "shootPattern": "none"
+        },
+        {
+          "id": "exposed",
+          "hpThreshold": 0.5,
+          "movePattern": "erratic_drift",
+          "moveAmplitude": 200,
+          "moveFrequency": 1.1,
+          "anchorY": 220,
+          "rotationSpeed": 1.0,
+          "damageTakenMultiplier": 1.0,
+          "contactDamage": 3,
+          "shootPattern": "spread",
+          "shootInterval": 1700,
+          "shootFirstDelayMs": 1500,
+          "shotsPerBurst": 5,
+          "shotSpreadAngle": 1.2,
+          "projectileType": "enemy_orb"
+        }
+      ]
+    },
+
+    "maintenance_drone": {
+      "id": "maintenance_drone",
+      "displayName": "Maintenance Drone",
+      "internalName": "maintenance_drone",
+      "renderStyle": "drone",
+      "maxHp": 100,
+      "size": 60,
+      "color": "#8a7838",
+      "accentColor": "#3a3010",
+      "coreColor": "#ff8833",
+      "scoreValue": 7500,
+      "deathDuration": 4.0,
+      "warningText": "MAINTENANCE PROTOCOL ENGAGED",
+      "musicTrack": "boss1",
+
+      "phases": [
+        {
+          "id": "patrolling",
+          "hpThreshold": 1.0,
+          "movePattern": "sine_slow",
+          "moveAmplitude": 180,
+          "moveFrequency": 0.55,
+          "anchorY": 180,
+          "rotationSpeed": 0.7,
+          "damageTakenMultiplier": 0.5,
+          "contactDamage": 3,
+          "shootPattern": "aimed",
+          "shootInterval": 1100,
+          "shootFirstDelayMs": 1200,
+          "projectileType": "enemy_laser"
+        },
+        {
+          "id": "berserk",
+          "hpThreshold": 0.5,
+          "movePattern": "erratic_drift",
+          "moveAmplitude": 240,
+          "moveFrequency": 1.4,
+          "anchorY": 200,
+          "rotationSpeed": 2.4,
+          "damageTakenMultiplier": 1.0,
+          "contactDamage": 4,
+          "shootPattern": "spread",
+          "shootInterval": 1400,
+          "shootFirstDelayMs": 800,
+          "shotsPerBurst": 4,
+          "shotSpreadAngle": 0.9,
+          "projectileType": "enemy_pellet"
+        }
+      ]
+    },
+
+    "compliance_officer": {
+      "id": "compliance_officer",
+      "displayName": "The Compliance Officer",
+      "internalName": "compliance_officer",
+      "renderStyle": "warship",
+      "maxHp": 120,
+      "size": 70,
+      "color": "#6a7688",
+      "accentColor": "#2a2e34",
+      "coreColor": "#ff9933",
+      "scoreValue": 10000,
+      "deathDuration": 4.2,
+      "warningText": "COMPLIANCE OFFICER DEPLOYED",
+      "musicTrack": "boss1",
+
+      "phases": [
+        {
+          "id": "assessment",
+          "hpThreshold": 1.0,
+          "movePattern": "sine_slow",
+          "moveAmplitude": 170,
+          "moveFrequency": 0.4,
+          "anchorY": 160,
+          "rotationSpeed": 0.2,
+          "damageTakenMultiplier": 0.55,
+          "contactDamage": 3,
+          "shootPattern": "aimed",
+          "shootInterval": 950,
+          "shootFirstDelayMs": 1000,
+          "projectileType": "enemy_pellet"
+        },
+        {
+          "id": "enforcement",
+          "hpThreshold": 0.6,
+          "movePattern": "erratic_drift",
+          "moveAmplitude": 220,
+          "moveFrequency": 1.2,
+          "anchorY": 180,
+          "rotationSpeed": 0.4,
+          "damageTakenMultiplier": 1.0,
+          "contactDamage": 4,
+          "shootPattern": "aimed",
+          "shootInterval": 1200,
+          "shootFirstDelayMs": 900,
+          "projectileType": "enemy_pellet",
+          "beamAttackInterval": 3500,
+          "beamChargeMs": 1500,
+          "beamFireMs": 320,
+          "beamWidth": 44,
+          "beamDamage": 4
+        }
+      ]
+    },
+
+    "query_engine": {
+      "id": "query_engine",
+      "displayName": "The Query Engine",
+      "internalName": "query_engine",
+      "renderStyle": "geometric",
+      "maxHp": 130,
+      "size": 68,
+      "color": "#3aa8b8",
+      "accentColor": "#0a2830",
+      "coreColor": "#c8f8ff",
+      "scoreValue": 12500,
+      "deathDuration": 4.2,
+      "warningText": "QUERY ENGINE ONLINE",
+      "musicTrack": "boss1",
+
+      "phases": [
+        {
+          "id": "indexing",
+          "hpThreshold": 1.0,
+          "movePattern": "sine_slow",
+          "moveAmplitude": 150,
+          "moveFrequency": 0.4,
+          "anchorY": 170,
+          "rotationSpeed": 0.6,
+          "damageTakenMultiplier": 0.5,
+          "contactDamage": 3,
+          "shootPattern": "aimed",
+          "shootInterval": 1000,
+          "shootFirstDelayMs": 1000,
+          "projectileType": "enemy_laser"
+        },
+        {
+          "id": "purging",
+          "hpThreshold": 0.55,
+          "movePattern": "erratic_drift",
+          "moveAmplitude": 210,
+          "moveFrequency": 1.2,
+          "anchorY": 200,
+          "rotationSpeed": 1.8,
+          "damageTakenMultiplier": 1.0,
+          "contactDamage": 4,
+          "shootPattern": "spread",
+          "shootInterval": 1300,
+          "shootFirstDelayMs": 700,
+          "shotsPerBurst": 5,
+          "shotSpreadAngle": 1.0,
+          "projectileType": "enemy_pellet",
+          "beamAttackInterval": 3800,
+          "beamChargeMs": 1400,
+          "beamFireMs": 320,
+          "beamWidth": 42,
+          "beamDamage": 4
+        }
+      ]
+    },
+
+    "purge_reactor": {
+      "id": "purge_reactor",
+      "displayName": "The Purge Reactor",
+      "internalName": "purge_reactor",
+      "renderStyle": "reactor",
+      "maxHp": 150,
+      "size": 75,
+      "color": "#8a3020",
+      "accentColor": "#2a0805",
+      "coreColor": "#ffcc44",
+      "scoreValue": 15000,
+      "deathDuration": 4.5,
+      "warningText": "REACTOR AT CRITICAL",
+      "musicTrack": "boss1",
+
+      "phases": [
+        {
+          "id": "venting",
+          "hpThreshold": 1.0,
+          "movePattern": "sine_slow",
+          "moveAmplitude": 130,
+          "moveFrequency": 0.35,
+          "anchorY": 175,
+          "rotationSpeed": 0.8,
+          "damageTakenMultiplier": 0.5,
+          "contactDamage": 4,
+          "shootPattern": "spread",
+          "shootInterval": 1300,
+          "shootFirstDelayMs": 1200,
+          "shotsPerBurst": 4,
+          "shotSpreadAngle": 1.4,
+          "projectileType": "enemy_orb"
+        },
+        {
+          "id": "meltdown",
+          "hpThreshold": 0.5,
+          "movePattern": "erratic_drift",
+          "moveAmplitude": 200,
+          "moveFrequency": 1.4,
+          "anchorY": 200,
+          "rotationSpeed": 2.4,
+          "damageTakenMultiplier": 1.0,
+          "contactDamage": 5,
+          "shootPattern": "spiral",
+          "shootInterval": 400,
+          "shootFirstDelayMs": 500,
+          "projectileType": "enemy_orb",
+          "beamAttackInterval": 3200,
+          "beamChargeMs": 1200,
+          "beamFireMs": 400,
+          "beamWidth": 50,
+          "beamDamage": 5
+        }
+      ]
+    },
+
+    "anomaly_node": {
+      "id": "anomaly_node",
+      "displayName": "The Anomaly Node",
+      "internalName": "anomaly_node",
+      "renderStyle": "geometric",
+      "maxHp": 160,
+      "size": 70,
+      "color": "#c866ff",
+      "accentColor": "#3a1a5a",
+      "coreColor": "#ffddff",
+      "scoreValue": 17500,
+      "deathDuration": 4.5,
+      "warningText": "SPATIAL ANOMALY DETECTED",
+      "musicTrack": "boss1",
+
+      "phases": [
+        {
+          "id": "stable",
+          "hpThreshold": 1.0,
+          "movePattern": "sine_slow",
+          "moveAmplitude": 200,
+          "moveFrequency": 0.6,
+          "anchorY": 180,
+          "rotationSpeed": 1.0,
+          "damageTakenMultiplier": 0.55,
+          "contactDamage": 4,
+          "shootPattern": "spiral",
+          "shootInterval": 500,
+          "shootFirstDelayMs": 1000,
+          "projectileType": "enemy_orb"
+        },
+        {
+          "id": "unstable",
+          "hpThreshold": 0.5,
+          "movePattern": "erratic_drift",
+          "moveAmplitude": 260,
+          "moveFrequency": 1.6,
+          "anchorY": 200,
+          "rotationSpeed": 2.6,
+          "damageTakenMultiplier": 1.0,
+          "contactDamage": 5,
+          "shootPattern": "spread",
+          "shootInterval": 1100,
+          "shootFirstDelayMs": 600,
+          "shotsPerBurst": 6,
+          "shotSpreadAngle": 1.5,
+          "projectileType": "enemy_pellet",
+          "beamAttackInterval": 3200,
+          "beamChargeMs": 1200,
+          "beamFireMs": 350,
+          "beamWidth": 46,
+          "beamDamage": 5
+        }
+      ]
+    },
+
+    "interceptor_prime": {
+      "id": "interceptor_prime",
+      "displayName": "Interceptor Prime",
+      "internalName": "interceptor_prime",
+      "renderStyle": "drone",
+      "maxHp": 140,
+      "size": 55,
+      "color": "#4a90e2",
+      "accentColor": "#0a2038",
+      "coreColor": "#88ddff",
+      "scoreValue": 14000,
+      "deathDuration": 4.0,
+      "warningText": "INTERCEPTOR CLOSING",
+      "musicTrack": "boss1",
+
+      "phases": [
+        {
+          "id": "pursuit",
+          "hpThreshold": 1.0,
+          "movePattern": "erratic_drift",
+          "moveAmplitude": 220,
+          "moveFrequency": 1.4,
+          "anchorY": 170,
+          "rotationSpeed": 1.5,
+          "damageTakenMultiplier": 0.55,
+          "contactDamage": 4,
+          "shootPattern": "aimed",
+          "shootInterval": 650,
+          "shootFirstDelayMs": 800,
+          "projectileType": "enemy_pellet"
+        },
+        {
+          "id": "overdrive",
+          "hpThreshold": 0.55,
+          "movePattern": "erratic_drift",
+          "moveAmplitude": 260,
+          "moveFrequency": 2.0,
+          "anchorY": 200,
+          "rotationSpeed": 3.5,
+          "damageTakenMultiplier": 1.0,
+          "contactDamage": 5,
+          "shootPattern": "burst",
+          "shootInterval": 900,
+          "shootFirstDelayMs": 500,
+          "shotsPerBurst": 4,
+          "projectileType": "enemy_pellet",
+          "beamAttackInterval": 3400,
+          "beamChargeMs": 1100,
+          "beamFireMs": 280,
+          "beamWidth": 40,
+          "beamDamage": 4
+        }
+      ]
+    },
+
+    "the_investor": {
+      "id": "the_investor",
+      "displayName": "The Investor",
+      "internalName": "the_investor",
+      "renderStyle": "warship",
+      "maxHp": 165,
+      "size": 88,
+      "color": "#d4af37",
+      "accentColor": "#4a2065",
+      "coreColor": "#ffd766",
+      "scoreValue": 18000,
+      "deathDuration": 4.8,
+      "warningText": "THE INVESTOR ARRIVES",
+      "musicTrack": "boss1",
+
+      "phases": [
+        {
+          "id": "portfolio",
+          "hpThreshold": 1.0,
+          "movePattern": "sine_slow",
+          "moveAmplitude": 180,
+          "moveFrequency": 0.5,
+          "anchorY": 165,
+          "rotationSpeed": 0.4,
+          "damageTakenMultiplier": 0.5,
+          "contactDamage": 4,
+          "shootPattern": "spread",
+          "shootInterval": 1600,
+          "shootFirstDelayMs": 1200,
+          "shotsPerBurst": 5,
+          "shotSpreadAngle": 1.2,
+          "projectileType": "enemy_pellet"
+        },
+        {
+          "id": "hostile_takeover",
+          "hpThreshold": 0.5,
+          "movePattern": "erratic_drift",
+          "moveAmplitude": 220,
+          "moveFrequency": 1.1,
+          "anchorY": 195,
+          "rotationSpeed": 1.4,
+          "damageTakenMultiplier": 1.0,
+          "contactDamage": 5,
+          "shootPattern": "burst",
+          "shootInterval": 1200,
+          "shootFirstDelayMs": 500,
+          "shotsPerBurst": 3,
+          "projectileType": "enemy_orb",
+          "beamAttackInterval": 3200,
+          "beamChargeMs": 1400,
+          "beamFireMs": 400,
+          "beamWidth": 52,
+          "beamDamage": 5
+        }
+      ]
+    },
+
+    "the_data_hub": {
+      "id": "the_data_hub",
+      "displayName": "The Data Hub",
+      "internalName": "the_data_hub",
+      "renderStyle": "hub",
+      "maxHp": 100,
+      "size": 70,
+      "color": "#ff3355",
+      "accentColor": "#3a0810",
+      "coreColor": "#ff8844",
+      "scoreValue": 20000,
+      "deathDuration": 5.0,
+      "warningText": "SENTINEL HUB ONLINE",
+      "musicTrack": "boss1",
+
+      "weakPointConfig": {
+        "count": 4,
+        "orbitRadius": 110,
+        "orbitSpeed": 0.7,
+        "nodeHp": 35,
+        "nodeSize": 22,
+        "nodeColor": "#ff6688",
+        "nodeAccentColor": "#5a0812"
+      },
+
+      "phases": [
+        {
+          "id": "shielded",
+          "hpThreshold": 1.0,
+          "movePattern": "sine_slow",
+          "moveAmplitude": 180,
+          "moveFrequency": 0.4,
+          "anchorY": 175,
+          "rotationSpeed": 0.5,
+          "damageTakenMultiplier": 0.0,
+          "contactDamage": 5,
+          "shootPattern": "aimed",
+          "shootInterval": 1400,
+          "shootFirstDelayMs": 1000,
+          "projectileType": "enemy_orb"
+        },
+        {
+          "id": "exposed",
+          "hpThreshold": 0.999,
+          "movePattern": "erratic_drift",
+          "moveAmplitude": 240,
+          "moveFrequency": 1.4,
+          "anchorY": 195,
+          "rotationSpeed": 2.0,
+          "damageTakenMultiplier": 1.0,
+          "contactDamage": 6,
+          "shootPattern": "spiral",
+          "shootInterval": 350,
+          "shootFirstDelayMs": 400,
+          "projectileType": "enemy_pellet",
+          "beamAttackInterval": 3400,
+          "beamChargeMs": 1200,
+          "beamFireMs": 380,
+          "beamWidth": 48,
+          "beamDamage": 5
+        }
+      ]
+    },
+
+    "sanitation_authority": {
+      "id": "sanitation_authority",
+      "displayName": "The Sanitation Authority",
+      "internalName": "sanitation_authority",
+      "renderStyle": "hub",
+      "maxHp": 180,
+      "size": 95,
+      "color": "#8a4020",
+      "accentColor": "#2a0812",
+      "coreColor": "#ffd766",
+      "scoreValue": 50000,
+      "deathDuration": 6.0,
+      "warningText": "THE AUTHORITY MANIFESTS",
+      "musicTrack": "boss1",
+
+      "weakPointConfig": {
+        "count": 6,
+        "orbitRadius": 140,
+        "orbitSpeed": 0.9,
+        "nodeHp": 45,
+        "nodeSize": 24,
+        "nodeColor": "#ffaa44",
+        "nodeAccentColor": "#4a2010"
+      },
+
+      "phases": [
+        {
+          "id": "regime",
+          "hpThreshold": 1.0,
+          "movePattern": "sine_slow",
+          "moveAmplitude": 200,
+          "moveFrequency": 0.5,
+          "anchorY": 190,
+          "rotationSpeed": 0.6,
+          "damageTakenMultiplier": 0.0,
+          "contactDamage": 6,
+          "shootPattern": "spread",
+          "shootInterval": 1000,
+          "shootFirstDelayMs": 1200,
+          "shotsPerBurst": 5,
+          "shotSpreadAngle": 1.5,
+          "projectileType": "enemy_orb"
+        },
+        {
+          "id": "collapse",
+          "hpThreshold": 0.999,
+          "movePattern": "erratic_drift",
+          "moveAmplitude": 280,
+          "moveFrequency": 1.8,
+          "anchorY": 220,
+          "rotationSpeed": 2.8,
+          "damageTakenMultiplier": 1.0,
+          "contactDamage": 7,
+          "shootPattern": "spiral",
+          "shootInterval": 280,
+          "shootFirstDelayMs": 400,
+          "projectileType": "enemy_pellet",
+          "beamAttackInterval": 2800,
+          "beamChargeMs": 1000,
+          "beamFireMs": 420,
+          "beamWidth": 56,
+          "beamDamage": 6
+        }
+      ]
+    },
+
+    "frozen_congregation": {
+      "id": "frozen_congregation",
+      "displayName": "The Frozen Congregation",
+      "internalName": "frozen_congregation",
+      "renderStyle": "mound",
+      "maxHp": 240,
+      "size": 120,
+      "color": "#8a5a3a",
+      "accentColor": "#4a2818",
+      "coreColor": "#c8e8ff",
+      "scoreValue": 75000,
+      "deathDuration": 6.5,
+      "warningText": "OTHERS FROZEN HERE",
+      "musicTrack": "boss1",
+
+      "moundConfig": {
+        "shedIntervalMs": 850,
+        "shedPerHit": 0.18,
+        "phaseSizes": [120, 90, 60, 34],
+        "phaseHpThresholds": [1.0, 0.7, 0.4, 0.15]
+      },
+
+      "phases": [
+        {
+          "id": "still",
+          "hpThreshold": 1.0,
+          "movePattern": "sine_slow",
+          "moveAmplitude": 90,
+          "moveFrequency": 0.25,
+          "anchorY": 220,
+          "rotationSpeed": 0.15,
+          "damageTakenMultiplier": 1.0,
+          "contactDamage": 4,
+          "shootPattern": "none",
+          "shootInterval": 0,
+          "shootFirstDelayMs": 0,
+          "projectileType": null
+        }
+      ]
+    }
+
+  },
+
+  "_ranges": {
+    "maxHp":                  [10, 9999],
+    "size":                   [30, 200],
+    "scoreValue":             [100, 999999],
+    "deathDuration":          [1, 15],
+    "hpThreshold":            [0, 1],
+    "moveAmplitude":          [0, 400],
+    "moveFrequency":          [0.05, 5],
+    "anchorY":                [50, 600],
+    "rotationSpeed":          [-5, 5],
+    "damageTakenMultiplier":  [0.05, 5],
+    "contactDamage":          [0, 20],
+    "beamAttackInterval":     [500, 20000],
+    "beamChargeMs":           [200, 5000],
+    "beamFireMs":             [50, 2000],
+    "beamWidth":              [10, 200],
+    "beamDamage":             [1, 20]
+  },
+
+  "_enums": {
+    "renderStyle":  ["asteroid", "drone", "warship", "geometric", "reactor", "hub", "mound"],
+    "movePattern":  ["sine_slow", "erratic_drift", "swoop", "stationary"],
+    "shootPattern": ["none", "aimed", "spread", "burst", "spiral", "predictive"]
+  }
+}

@@ -1,0 +1,651 @@
+{
+  "_meta": {
+    "schema_version": 1,
+    "description": "Enemy type definitions. Each enemy has movement, shooting, drop table, scoring, visual, and death effect data. dropTable entries reference powerups.json IDs and roll independently; first success drops. projectileType references weapons.json.projectiles. Shooting fields: shootPattern (from enum, 'none' disables firing), shootInterval (ms between shot events), shootFirstDelayMs (ms after spawn before first shot), shootMinFireY (won't fire until enemy y >= this pixel value, lets them enter screen first), shotsPerBurst (count for burst pattern), shotSpreadAngle (radians for spread pattern).",
+    "last_updated": "2026-05-30"
+  },
+
+  "enemies": {
+
+    "asteroid_small": {
+      "id": "asteroid_small",
+      "displayName": "Stone Pebble",
+      "hp": 1,
+      "speed": 90,
+      "size": 14,
+      "movePattern": "straight",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [
+        { "powerupId": "health_small", "chance": 0.04 }
+      ],
+      "scoreValue": 50,
+      "color": "#8b7355",
+      "accentColor": "#3d2e1f",
+      "deathEffect": "small_pop",
+      "special": null,
+      "contactDamage": 1
+    },
+
+    "asteroid_medium": {
+      "id": "asteroid_medium",
+      "displayName": "Stone Drift",
+      "hp": 3,
+      "speed": 65,
+      "size": 24,
+      "movePattern": "sine_wave",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [
+        { "powerupId": "weapon_scatter",   "chance": 0.10 },
+        { "powerupId": "shield_bubble",    "chance": 0.06 },
+        { "powerupId": "speed_boost",      "chance": 0.08 },
+        { "powerupId": "health_small",     "chance": 0.06 }
+      ],
+      "scoreValue": 150,
+      "color": "#7a6249",
+      "accentColor": "#2e2114",
+      "deathEffect": "medium_explosion",
+      "special": null,
+      "contactDamage": 1
+    },
+
+    "debris_chunk": {
+      "id": "debris_chunk",
+      "displayName": "Hull Fragment",
+      "hp": 2,
+      "speed": 110,
+      "size": 18,
+      "movePattern": "random_drift",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [
+        { "powerupId": "weapon_rapid",      "chance": 0.10 },
+        { "powerupId": "damage_up",         "chance": 0.07 },
+        { "powerupId": "score_multiplier",  "chance": 0.05 }
+      ],
+      "scoreValue": 100,
+      "color": "#6a6058",
+      "accentColor": "#2a2520",
+      "deathEffect": "small_pop",
+      "special": null,
+      "contactDamage": 1
+    },
+
+    "interceptor_small": {
+      "id": "interceptor_small",
+      "displayName": "Picket Drone",
+      "hp": 3,
+      "speed": 95,
+      "size": 18,
+      "movePattern": "sine_wave",
+      "shootPattern": "aimed",
+      "shootInterval": 1300,
+      "shootFirstDelayMs": 300,
+      "shootMinFireY": 40,
+      "projectileType": "enemy_pellet",
+      "dropTable": [
+        { "powerupId": "health_small",  "chance": 0.10 },
+        { "powerupId": "weapon_rapid",  "chance": 0.06 }
+      ],
+      "scoreValue": 200,
+      "color": "#a93333",
+      "accentColor": "#3a1010",
+      "deathEffect": "small_pop",
+      "special": null,
+      "contactDamage": 2
+    },
+
+    "gunner_medium": {
+      "id": "gunner_medium",
+      "displayName": "Spread Sentinel",
+      "hp": 5,
+      "speed": 55,
+      "size": 30,
+      "movePattern": "sine_wave",
+      "shootPattern": "spread",
+      "shootInterval": 1900,
+      "shootFirstDelayMs": 500,
+      "shootMinFireY": 60,
+      "shotsPerBurst": 3,
+      "shotSpreadAngle": 0.55,
+      "projectileType": "enemy_pellet",
+      "dropTable": [
+        { "powerupId": "weapon_scatter",  "chance": 0.15 },
+        { "powerupId": "damage_up",       "chance": 0.10 },
+        { "powerupId": "shield_bubble",   "chance": 0.08 }
+      ],
+      "scoreValue": 400,
+      "color": "#c45a2a",
+      "accentColor": "#3c1808",
+      "deathEffect": "medium_explosion",
+      "special": null,
+      "contactDamage": 2
+    },
+
+    "homing_drone": {
+      "id": "homing_drone",
+      "displayName": "Hounder",
+      "hp": 3,
+      "speed": 110,
+      "size": 16,
+      "movePattern": "homing",
+      "shootPattern": "aimed",
+      "shootInterval": 1600,
+      "shootFirstDelayMs": 500,
+      "shootMinFireY": 30,
+      "projectileType": "enemy_pellet",
+      "dropTable": [
+        { "powerupId": "speed_boost",    "chance": 0.10 },
+        { "powerupId": "health_small",   "chance": 0.08 }
+      ],
+      "scoreValue": 250,
+      "color": "#b03ab0",
+      "accentColor": "#3a103a",
+      "deathEffect": "small_pop",
+      "special": null,
+      "contactDamage": 2
+    },
+
+    "swooper": {
+      "id": "swooper",
+      "displayName": "Arc Swooper",
+      "hp": 4,
+      "speed": 150,
+      "size": 22,
+      "movePattern": "formation",
+      "shootPattern": "burst",
+      "shootInterval": 2400,
+      "shootFirstDelayMs": 700,
+      "shootMinFireY": 50,
+      "shotsPerBurst": 4,
+      "projectileType": "enemy_pellet",
+      "dropTable": [
+        { "powerupId": "weapon_plasma",  "chance": 0.10 },
+        { "powerupId": "damage_up",      "chance": 0.10 },
+        { "powerupId": "score_multiplier", "chance": 0.06 }
+      ],
+      "scoreValue": 350,
+      "color": "#c8a82c",
+      "accentColor": "#3c2f08",
+      "deathEffect": "medium_explosion",
+      "special": null,
+      "contactDamage": 2
+    },
+
+    "turret_emplacement": {
+      "id": "turret_emplacement",
+      "displayName": "Sentry Turret",
+      "hp": 6,
+      "speed": 60,
+      "size": 28,
+      "movePattern": "stationary_turret",
+      "shootPattern": "aimed",
+      "shootInterval": 950,
+      "shootFirstDelayMs": 400,
+      "shootMinFireY": 40,
+      "projectileType": "enemy_laser",
+      "dropTable": [
+        { "powerupId": "weapon_plasma",   "chance": 0.18 },
+        { "powerupId": "shield_bubble",   "chance": 0.10 },
+        { "powerupId": "health_small",    "chance": 0.08 }
+      ],
+      "scoreValue": 500,
+      "color": "#5a7a8e",
+      "accentColor": "#1c2832",
+      "deathEffect": "medium_explosion",
+      "special": null,
+      "contactDamage": 2
+    },
+
+    "proximity_mine": {
+      "id": "proximity_mine",
+      "displayName": "Mine",
+      "hp": 2,
+      "speed": 35,
+      "size": 20,
+      "movePattern": "straight",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [
+        { "powerupId": "score_multiplier", "chance": 0.10 }
+      ],
+      "scoreValue": 150,
+      "color": "#d04040",
+      "accentColor": "#3a0808",
+      "deathEffect": "medium_explosion",
+      "special": "proximity_mine",
+      "contactDamage": 3,
+      "proximityTriggerRadius": 90,
+      "proximityFuseMs": 600,
+      "proximityBlastRadius": 130,
+      "proximityBlastDamage": 4
+    },
+
+    "indestructible_chunk": {
+      "id": "indestructible_chunk",
+      "displayName": "Massive Debris",
+      "hp": 99999,
+      "speed": 55,
+      "size": 58,
+      "movePattern": "straight",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [],
+      "scoreValue": 0,
+      "color": "#4a4540",
+      "accentColor": "#1a1612",
+      "deathEffect": "small_pop",
+      "special": "indestructible",
+      "contactDamage": 4
+    },
+
+    "paperwork_flake": {
+      "id": "paperwork_flake",
+      "displayName": "Compliance Notice",
+      "hp": 1,
+      "speed": 180,
+      "size": 8,
+      "movePattern": "random_drift",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [
+        { "powerupId": "score_multiplier", "chance": 0.03 }
+      ],
+      "scoreValue": 30,
+      "color": "#f0e8d8",
+      "accentColor": "#8a8478",
+      "deathEffect": "small_pop",
+      "special": null,
+      "contactDamage": 1
+    },
+
+    "wall_slab": {
+      "id": "wall_slab",
+      "displayName": "Barrier Slab",
+      "renderStyle": "slab",
+      "hp": 99999,
+      "speed": 60,
+      "size": 90,
+      "width": 180,
+      "height": 60,
+      "movePattern": "straight",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [],
+      "scoreValue": 0,
+      "color": "#3a4a5a",
+      "accentColor": "#0f1a24",
+      "deathEffect": "small_pop",
+      "special": "indestructible",
+      "contactDamage": 6
+    },
+
+    "wall_slab_short": {
+      "id": "wall_slab_short",
+      "displayName": "Thin Barrier",
+      "renderStyle": "slab",
+      "surfaceStyle": "grated",
+      "hp": 99999,
+      "speed": 60,
+      "size": 90,
+      "width": 180,
+      "height": 30,
+      "movePattern": "straight",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [],
+      "scoreValue": 0,
+      "color": "#40525c",
+      "accentColor": "#151f28",
+      "deathEffect": "small_pop",
+      "special": "indestructible",
+      "contactDamage": 4
+    },
+
+    "wall_slab_tall": {
+      "id": "wall_slab_tall",
+      "displayName": "Heavy Barrier",
+      "renderStyle": "slab",
+      "surfaceStyle": "paneled",
+      "hp": 99999,
+      "speed": 60,
+      "size": 100,
+      "width": 180,
+      "height": 100,
+      "movePattern": "straight",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [],
+      "scoreValue": 0,
+      "color": "#2f3f4d",
+      "accentColor": "#0a1218",
+      "deathEffect": "small_pop",
+      "special": "indestructible",
+      "contactDamage": 8
+    },
+
+    "wall_slab_wide": {
+      "id": "wall_slab_wide",
+      "displayName": "Wide Barrier",
+      "renderStyle": "slab",
+      "surfaceStyle": "striped",
+      "hp": 99999,
+      "speed": 60,
+      "size": 120,
+      "width": 240,
+      "height": 60,
+      "movePattern": "straight",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [],
+      "scoreValue": 0,
+      "color": "#3a4a5a",
+      "accentColor": "#0f1a24",
+      "deathEffect": "small_pop",
+      "special": "indestructible",
+      "contactDamage": 6
+    },
+
+    "wall_pillar": {
+      "id": "wall_pillar",
+      "displayName": "Pillar",
+      "renderStyle": "slab",
+      "surfaceStyle": "paneled",
+      "hp": 99999,
+      "speed": 60,
+      "size": 60,
+      "width": 60,
+      "height": 130,
+      "movePattern": "straight",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [],
+      "scoreValue": 0,
+      "color": "#34424f",
+      "accentColor": "#0a1218",
+      "deathEffect": "small_pop",
+      "special": "indestructible",
+      "contactDamage": 8
+    },
+
+    "tunnel_wall_seg": {
+      "id": "tunnel_wall_seg",
+      "displayName": "Tunnel Segment",
+      "renderStyle": "slab",
+      "surfaceStyle": "paneled",
+      "hp": 99999,
+      "speed": 60,
+      "size": 180,
+      "width": 200,
+      "height": 300,
+      "movePattern": "straight",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [],
+      "scoreValue": 0,
+      "color": "#2a2018",
+      "accentColor": "#0a0806",
+      "deathEffect": "small_pop",
+      "special": "indestructible",
+      "contactDamage": 10
+    },
+
+    "tunnel_wall_pinch": {
+      "id": "tunnel_wall_pinch",
+      "displayName": "Tunnel Pinch",
+      "renderStyle": "slab",
+      "surfaceStyle": "grated",
+      "hp": 99999,
+      "speed": 60,
+      "size": 210,
+      "width": 235,
+      "height": 200,
+      "movePattern": "straight",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [],
+      "scoreValue": 0,
+      "color": "#3a2820",
+      "accentColor": "#0f0805",
+      "deathEffect": "small_pop",
+      "special": "indestructible",
+      "contactDamage": 10
+    },
+
+    "wormhole": {
+      "id": "wormhole",
+      "displayName": "Wormhole",
+      "renderStyle": "wormhole",
+      "hp": 99999,
+      "speed": 40,
+      "size": 32,
+      "movePattern": "straight",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [],
+      "scoreValue": 0,
+      "color": "#c866ff",
+      "accentColor": "#3a1a5a",
+      "deathEffect": "small_pop",
+      "special": "wormhole",
+      "contactDamage": 0
+    },
+
+    "kamikaze_diver": {
+      "id": "kamikaze_diver",
+      "displayName": "Diver",
+      "hp": 2,
+      "speed": 340,
+      "size": 16,
+      "movePattern": "kamikaze",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [
+        { "powerupId": "score_multiplier", "chance": 0.08 },
+        { "powerupId": "damage_up",        "chance": 0.06 }
+      ],
+      "scoreValue": 350,
+      "color": "#ff3520",
+      "accentColor": "#3a0805",
+      "deathEffect": "small_pop",
+      "special": null,
+      "contactDamage": 4
+    },
+
+    "homing_mine": {
+      "id": "homing_mine",
+      "displayName": "Seeker Mine",
+      "hp": 2,
+      "speed": 40,
+      "size": 20,
+      "movePattern": "straight",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [
+        { "powerupId": "score_multiplier", "chance": 0.12 }
+      ],
+      "scoreValue": 200,
+      "color": "#d04066",
+      "accentColor": "#3a0812",
+      "deathEffect": "medium_explosion",
+      "special": "proximity_mine",
+      "contactDamage": 3,
+      "proximityTriggerRadius": 130,
+      "proximityFuseMs": 900,
+      "proximityBlastRadius": 130,
+      "proximityBlastDamage": 4,
+      "mineHoming": true,
+      "mineHomingSpeed": 140
+    },
+
+    "chain_mine": {
+      "id": "chain_mine",
+      "displayName": "Chain Mine",
+      "hp": 2,
+      "speed": 35,
+      "size": 22,
+      "movePattern": "straight",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [
+        { "powerupId": "damage_up", "chance": 0.10 }
+      ],
+      "scoreValue": 250,
+      "color": "#e0602a",
+      "accentColor": "#4a1a05",
+      "deathEffect": "medium_explosion",
+      "special": "proximity_mine",
+      "contactDamage": 3,
+      "proximityTriggerRadius": 100,
+      "proximityFuseMs": 550,
+      "proximityBlastRadius": 150,
+      "proximityBlastDamage": 4,
+      "mineChainRadius": 180
+    },
+
+    "escort_vip": {
+      "id": "escort_vip",
+      "displayName": "VIP Transport",
+      "renderStyle": "escort",
+      "hp": 20,
+      "speed": 0,
+      "size": 26,
+      "movePattern": "straight",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [],
+      "scoreValue": 0,
+      "color": "#7ab8ff",
+      "accentColor": "#1a2a4a",
+      "deathEffect": "medium_explosion",
+      "special": "escort",
+      "contactDamage": 0
+    },
+
+    "gravity_well": {
+      "id": "gravity_well",
+      "displayName": "Gravity Well",
+      "renderStyle": "gravity_well",
+      "hp": 99999,
+      "speed": 45,
+      "size": 28,
+      "movePattern": "straight",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [],
+      "scoreValue": 0,
+      "color": "#552288",
+      "accentColor": "#0a0018",
+      "deathEffect": "small_pop",
+      "special": "gravity_well",
+      "contactDamage": 3,
+      "pullRadius": 220,
+      "pullStrength": 460,
+      "corePullMultiplier": 3.2
+    },
+
+    "frozen_shard": {
+      "id": "frozen_shard",
+      "displayName": "Frozen Shard",
+      "hp": 1,
+      "speed": 260,
+      "size": 14,
+      "movePattern": "kamikaze",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [],
+      "scoreValue": 100,
+      "color": "#a08060",
+      "accentColor": "#3a2818",
+      "deathEffect": "small_pop",
+      "special": null,
+      "contactDamage": 2
+    },
+
+    "data_node": {
+      "id": "data_node",
+      "displayName": "Data Node",
+      "hp": 5,
+      "speed": 35,
+      "size": 22,
+      "movePattern": "sine_wave",
+      "shootPattern": "none",
+      "shootInterval": 0,
+      "projectileType": null,
+      "dropTable": [
+        { "powerupId": "score_multiplier", "chance": 0.15 },
+        { "powerupId": "shield_bubble",    "chance": 0.10 }
+      ],
+      "scoreValue": 300,
+      "color": "#3aa8b8",
+      "accentColor": "#0a2830",
+      "deathEffect": "medium_explosion",
+      "special": "spawner",
+      "spawnerChildType": "paperwork_flake",
+      "spawnerInterval": 3.0,
+      "spawnerCount": 2,
+      "spawnerFirstDelay": 1.2,
+      "spawnerMaxAge": 20,
+      "contactDamage": 3
+    }
+
+  },
+
+  "_ranges": {
+    "hp":                    [1, 999999],
+    "speed":                 [10, 600],
+    "size":                  [4, 100],
+    "shootInterval":         [100, 10000],
+    "shootFirstDelayMs":     [0, 10000],
+    "shootMinFireY":         [0, 960],
+    "shotsPerBurst":         [1, 12],
+    "shotSpreadAngle":       [0, 3.14],
+    "scoreValue":            [0, 100000],
+    "contactDamage":         [0, 20],
+    "proximityTriggerRadius":[20, 300],
+    "proximityFuseMs":       [100, 3000],
+    "proximityBlastRadius":  [40, 400],
+    "proximityBlastDamage":  [1, 30]
+  },
+
+  "_enums": {
+    "movePattern": [
+      "straight", "sine_wave", "homing", "formation",
+      "flanking", "random_drift", "stationary_turret", "kamikaze"
+    ],
+    "shootPattern": [
+      "none", "aimed", "spread", "burst", "spiral", "predictive"
+    ],
+    "deathEffect": [
+      "small_pop", "medium_explosion", "large_explosion",
+      "split", "chain_reaction"
+    ],
+    "special": [
+      "none", "proximity_mine", "indestructible", "splitter", "shield_regen", "spawner", "wormhole", "escort", "gravity_well"
+    ],
+    "renderStyle": [
+      "polygon", "slab", "wormhole", "escort", "gravity_well"
+    ]
+  }
+}

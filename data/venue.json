@@ -1,0 +1,75 @@
+{
+ "_doc": "v0.212: the Game Room. Any open bar or game-room business (crew, ship or a leased company) and any built lounge or rec deck is a venue you can walk into. Every venue is stocked the same way for now (the layout is data, so building your own comes later). Ids never change; words, prices and positions can.",
+ "rules": { "leaveMinutes": 60, "crowdMax": 14, "regularsMin": 6, "walk": 2.6, "run": 4.6, "reach": 1.9, "shuffleSec": [18, 40], "holdSec": 240, "sipSec": [10, 22] },
+ "kinds": {
+  "bar": { "label": "Bar", "neon": "#ffb347", "floor": "#2a1f1a", "wall": "#1d1714" },
+  "games": { "label": "Game room", "neon": "#b07aff", "floor": "#1c1a2a", "wall": "#15141f" },
+  "lounge": { "label": "Lounge", "neon": "#5fe0d0", "floor": "#17221f", "wall": "#121a18" }
+ },
+ "room": { "w": 18, "d": 12, "h": 4.2 },
+ "layout": [
+  { "id": "bar", "type": "bar", "x": -5.2, "z": 4.6, "rot": 0, "label": "The bar", "use": "bar", "prompt": "Order at the bar" },
+  { "id": "pool", "type": "pool", "x": 1.5, "z": 1.0, "rot": 0, "label": "Pool table" },
+  { "id": "cards", "type": "cards", "x": -4.5, "z": -1.2, "rot": 0, "label": "Card table" },
+  { "id": "jukebox", "type": "jukebox", "x": 7.6, "z": 4.9, "rot": 0, "label": "Jukebox", "use": "jukebox", "prompt": "Pick a song" },
+  { "id": "arcade1", "type": "arcade", "x": 8.2, "z": -0.6, "rot": 1.5708, "label": "Poojectile cabinet", "use": "poojectile", "prompt": "Play Poojectile", "screen": "#7fff5c" },
+  { "id": "arcade2", "type": "arcade", "x": 8.2, "z": 1.2, "rot": 1.5708, "label": "Slot machine", "screen": "#ffcf4a" },
+  { "id": "tv", "type": "tv", "x": 0, "z": 5.85, "rot": 3.1416, "y": 2.7, "label": "TV", "use": "tv", "prompt": "Look at the TV" },
+  { "id": "viewport", "type": "viewport", "x": 0, "z": -5.95, "rot": 0, "label": "The viewport", "use": "viewport", "prompt": "Look out the viewport" },
+  { "id": "sofa1", "type": "sofa", "x": 3.6, "z": -4.4, "rot": 0, "label": "Sofa" },
+  { "id": "sofa2", "type": "sofa", "x": -0.4, "z": -4.4, "rot": 0, "label": "Sofa" },
+  { "id": "plant1", "type": "plant", "x": -8.2, "z": -5.2, "rot": 0, "label": "Plant" },
+  { "id": "plant2", "type": "plant", "x": 8.3, "z": -5.2, "rot": 0, "label": "Plant" }
+ ],
+ "seats": [
+  { "id": "st1", "at": "bar", "x": -7.2, "z": 3.4, "kind": "stool" },
+  { "id": "st2", "at": "bar", "x": -6.2, "z": 3.4, "kind": "stool" },
+  { "id": "st3", "at": "bar", "x": -5.2, "z": 3.4, "kind": "stool" },
+  { "id": "st4", "at": "bar", "x": -4.2, "z": 3.4, "kind": "stool" },
+  { "id": "st5", "at": "bar", "x": -3.2, "z": 3.4, "kind": "stool" },
+  { "id": "c1", "at": "cards", "x": -4.5, "z": -2.6, "kind": "chair" },
+  { "id": "c2", "at": "cards", "x": -3.2, "z": -1.9, "kind": "chair" },
+  { "id": "c3", "at": "cards", "x": -3.2, "z": -0.5, "kind": "chair" },
+  { "id": "c4", "at": "cards", "x": -4.5, "z": 0.2, "kind": "chair" },
+  { "id": "c5", "at": "cards", "x": -5.8, "z": -0.5, "kind": "chair" },
+  { "id": "c6", "at": "cards", "x": -5.8, "z": -1.9, "kind": "chair" },
+  { "id": "so1", "at": "sofa1", "x": 3.0, "z": -4.6, "face": 0, "kind": "sofa" },
+  { "id": "so2", "at": "sofa1", "x": 4.2, "z": -4.6, "face": 0, "kind": "sofa" },
+  { "id": "so3", "at": "sofa2", "x": -1.0, "z": -4.6, "face": 0, "kind": "sofa" },
+  { "id": "so4", "at": "sofa2", "x": 0.2, "z": -4.6, "face": 0, "kind": "sofa" }
+ ],
+ "spots": {
+  "drink": { "seat": "bar", "anim": "drink", "prop": "mug" },
+  "cards": { "seat": "cards", "anim": "cards", "prop": "cards" },
+  "gamble": { "seat": "cards", "anim": "cards", "prop": "cards" },
+  "dance": { "area": [5.5, 3.2, 2.4], "anim": "dance" },
+  "watch": { "seat": "sofa", "anim": "" },
+  "view": { "area": [0, -4.9, 3.5], "anim": "", "face": 3.1416 },
+  "vape": { "area": [-6.5, -4.6, 1.6], "anim": "vape", "prop": "vape" },
+  "pool": { "area": [1.5, 1.0, 2.6], "anim": "", "ring": true },
+  "arcade": { "area": [7.3, 0.3, 0.8], "anim": "type", "face": 1.5708 },
+  "chat": { "area": [2.0, 3.6, 2.6], "anim": "talk" }
+ },
+ "actSpots": { "drink_bar": "drink", "drink_home": "drink", "cards": "cards", "gamble": "gamble", "dance": "dance", "karaoke": "dance", "smoke": "vape", "people_watch": "view", "hang_park": "view", "tv": "watch", "movie": "watch", "gaming": "arcade", "bowl": "pool" },
+ "menu": [
+  { "id": "void_ale", "label": "Void Ale", "icon": "🍺", "price": 6, "prop": "mug", "sub": "alcohol" },
+  { "id": "nebula_fizz", "label": "Nebula Fizz", "icon": "🍹", "price": 5, "prop": "mug", "sub": "alcohol" },
+  { "id": "slurry_cola", "label": "Slurry Cola", "icon": "🥤", "price": 3, "prop": "mug" },
+  { "id": "hot_tea", "label": "Glowmoss tea", "icon": "🍵", "price": 2, "prop": "mug" },
+  { "id": "sweet_bun", "label": "Sweet bun", "icon": "🥐", "price": 3, "prop": "snack" },
+  { "id": "spiced_nuts", "label": "Spiced nuts", "icon": "🥜", "price": 2, "prop": "snack" }
+ ],
+ "emotes": [
+  { "id": "wave", "icon": "👋", "label": "Wave" },
+  { "id": "laugh", "icon": "😂", "label": "Laugh" },
+  { "id": "point", "icon": "👉", "label": "Point" },
+  { "id": "cheer", "icon": "🙌", "label": "Cheer" },
+  { "id": "dance", "icon": "💃", "label": "Dance", "seated": "chairdance" },
+  { "id": "clap", "icon": "👏", "label": "Clap" },
+  { "id": "shrug", "icon": "🤷", "label": "Shrug" },
+  { "id": "facepalm", "icon": "🤦", "label": "Facepalm" },
+  { "id": "toast", "icon": "🥂", "label": "Raise a glass" },
+  { "id": "vape", "icon": "💨", "label": "Vape", "prop": "vape" }
+ ],
+ "tv": { "lines": ["Ship news", "The Daily Gale", "Crew of the day", "Odds and ends from the cluster"] }
+}
