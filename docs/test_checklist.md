@@ -1076,3 +1076,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Graphs: pick Food stored, compare with Crew awake, switch between Last 30 days / Last year / The whole voyage. Open "Show the numbers".
 - [ ] Hall of records, Chronicle (captains in order), Generations, Lives: tap a name for their life story; "Open their file" works.
 - [ ] On a wide screen the Records menu is in the left column and the hall of records on the right.
+## v0.198 — death and memory
+- [ ] When someone dies: their partner/children grieve harder than friends (Moods on the cards). Last words in the log (not for sudden deaths).
+- [ ] Their card (and the life story in Records) shows 🕯 Remembered and kept: last words, who got their keepsakes. The heir's card shows the keepsake.
+- [ ] Over the following weeks, a mourner sometimes stands in the memorial or chapel in the evening ("Remembering …").
+- [ ] A year later: "1 year since … died" in Crew stories. A baby born to a mourning couple is sometimes named after the one they lost.

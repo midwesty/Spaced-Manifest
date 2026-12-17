@@ -1,5 +1,15 @@
 # Build log
 
+## v0.198.0 — death and memory (Dec 17, 2026)
+- **Grief by closeness**: losing a partner or a child hits hardest, then a parent, family, close friends, and a little for people they only knew. (Before, it was just family or friend.)
+- **Last words**: people who don't die suddenly often say something to the one closest to them. It goes in the log, on their card and in their life story.
+- **Keepsakes**: when someone dies, their keepsakes go to a grown child first, then their partner, family, or a close friend, often with a new one of their own (a pocket watch from Earth, a harmonica…). Keepsakes keep their history ("handed down from…") over generations, and lift their keeper's morale a little.
+- **Memorial visits**: mourners sometimes spend an evening remembering in the memorial, chapel, observation room or garden. You'll see them there on the deck ("Remembering Ada").
+- **Anniversaries**: each year on the day, those who remember feel it, and Crew stories notes it.
+- **Namesakes**: a new baby may be named after someone their parents lost.
+- **Children's memories**: a child who loses a parent keeps a small memory of them (their laugh, the bedtime stories). When they come of age, the story remembers their parent too.
+- Every person's card has a 🕯 **Remembered and kept** section: who they remember, their keepsakes, last words, who they were named after.
+- New switch: Death and memory (Menu → settings). Everything is in data/records.json (memory) for the Builder.
 ## v0.197.0 — Records (Dec 17, 2026)
 - New: **Log → 🏆 Records**, the whole voyage in numbers, in six parts:
   - **📊 Stats**: 30 voyage stats, GTA style: light-years travelled, journeys, meals eaten, babies born, weddings, quarrels, fist fights, battles won and lost, food grown, research done, breeds registered and more. Search them (type "meals") or pick a group (People, Life aboard, Work, Battles…).

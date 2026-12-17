@@ -1386,6 +1386,13 @@
    "title": "Records",
    "text": "The whole voyage in numbers. Stats counts everything from meals eaten to light-years travelled (search it, or pick a group). Graphs show how crew, stores and the ship changed over time; compare two at once, and open the numbers as a table. The hall of records names the oldest, the longest-married, the most-travelled. The chronicle keeps firsts, milestones and every captain. Lives tells anyone's story, living or gone.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:memory",
+   "cat": "crew",
+   "title": "Remembered and kept",
+   "text": "People remember who they lose. Grief hits hardest for a partner or a child, then family, then friends. Some leave last words, and their keepsakes go to a grown child, their partner or a close friend, sometimes handed down for generations (a keepsake lifts its keeper a little). Mourners visit the memorial now and then, remember on each anniversary, and may name a baby after the one they lost. Children who lose a parent keep a small memory of them.",
+   "_placeholder": true
   }
  ],
  "fixes": {

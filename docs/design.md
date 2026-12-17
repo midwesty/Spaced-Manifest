@@ -456,3 +456,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 ## Records (v0.197)
 - S.rec = { d: daily rows [day, ...series values], w: weekly rows (rolled up past rules.dailyKeep days), n: counters, chron: firsts/milestones/captains, caps: captains in order }. Series, stats, groups and milestones live in data/records.json. Stats read existing numbers where the ship already keeps them (S.stats, S.battles, S.prod, S.regNo); only new things are counted (recTally). Ships only; stations skip it. Switch: records.
 - Generation: everyone who boarded is generation 1; a child born on the voyage is 1 + their parents' highest.
+
+## Death and memory (v0.198)
+- kill() → memoryOnDeath (last words unless the cause is sudden; keepsakes to heirOf: grown child, partner, family, parent, friend) → scheduleFuneral (grief per closeness(), remember() adds q.mem). memoryDay() after funerals: memorial visits (q.memVisit → evening activity 'remember'), anniversaries every daysPerYear days. Namesakes in makeChild from the parents' mem. Keepsakes add memMood (capped). Switch: memory. Data: records.json memory.

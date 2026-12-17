@@ -345,6 +345,12 @@ def steps(pg, name):
     if pg.locator('.lifeline li').count() < 1: errors.append(f'{name}: life story is empty')
     else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_5r_life.png')
     pg.click('#sheetclose'); pg.wait_for_timeout(200); pg.evaluate("UI_DEBUG.recSeg = 'stats'; UI_DEBUG.recQ = ''")
+    dead = pg.evaluate("(() => { SIM.D.rec.memory.lastWordsChance = 1; const q = SIM.S.order.map(id => SIM.S.people[id]).find(x => x && !x.isCaptain && x.state === 'active'); if (!q) return null; SIM.kill(q, 'of old age'); return q.id; })()")   # v0.198: memory on the card
+    if dead:
+        pg.evaluate(f"UI_DEBUG.openPerson('{dead}')"); pg.wait_for_timeout(300)
+        if 'Remembered and kept' not in pg.inner_text('.sheet'): errors.append(f'{name}: no memory section on a dead person’s card')
+        else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_5r_memory.png')
+        pg.click('#sheetclose'); pg.wait_for_timeout(200)
     pg.click('[data-lseg="log"]'); pg.click('[data-tab="crew"]'); pg.wait_for_timeout(150)
     pg.evaluate("const c = SIM.S.people[SIM.S.captain]; SIM.dose(c, 'abyssal', 'legs', 105); SIM.dose(c, 'volcanic', 'arms', 105); SIM.dose(c, 'bioelectric', 'head', 105); SIM.dose(c, 'fungal', 'torso', 62)")
     pg.click(f'[data-person="{pg.evaluate("SIM.S.captain")}"]'); pg.wait_for_selector('text=Body changes')

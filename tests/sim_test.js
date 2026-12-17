@@ -4084,5 +4084,34 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const C = freshSim(); C.load(B.serialize()); ok(C.recSeries('food').length === B.recSeries('food').length, 'records survive save and load');
   const E = freshSim(); E.newGame(1973); E.createCaptain({ name: { first: 'O', last: 'Ff' } }); E.S.cfg.switches.records = false; E.advance(E.DAY * 3); ok(!E.S.rec || !E.S.rec.d.length, 'switch off: nothing recorded');
 }
+// ---- 198. v0.198: death and memory ----
+{
+  const A = freshSim(); A.newGame(1981); A.createCaptain({ name: { first: 'M', last: 'Em' } }); const S = A.S, M = A.D.rec.memory;
+  const ad = A.S.order.map(id => S.people[id]).filter(q => !q.isCaptain && A.ageOf(q) >= 25 && A.ageOf(q) < 45).slice(0, 3); for (const q of ad) { q.state = 'active'; q.health = 100; }
+  if (ad[0].gender === ad[1].gender) ad[1].gender = ad[0].gender === 'woman' ? 'man' : 'woman';
+  const [mom, dad, friend] = ad; A.couple(mom, dad, 'married');
+  const kid = A.makeChild(mom.gender === 'woman' ? mom : dad, mom.gender === 'woman' ? dad : mom); kid.ageY = 8;
+  const fr = friend.rel = friend.rel || {}; fr[mom.id] = { a: 60, f: 50, st: 'friend' };
+  M.lastWordsChance = 1; M.heirloomChance = 1; mom.heirlooms = [{ item: 'a family ring', from: 'Gran', chain: ['Gran'], t: 0 }];
+  A.kill(mom, 'of old age, peacefully');
+  ok(mom.lastWords && mom.lastWords.length > 3, 'last words were spoken');
+  ok(A.closeness(dad, mom) === 'partner' && dad.moodlets.find(m => /Grieving/.test(m.text)).v === M.grief.partner[0], 'a partner grieves hardest');
+  ok(friend.moodlets.find(m => /Grieving/.test(m.text)).v === M.grief.friend[0], 'a friend grieves less');
+  ok((kid.mem || []).some(m => m.rel === 'parent' && m.kidAge === 8 && m.bit), 'a child keeps a memory of their parent');
+  const heir = A.S.order.map(id => S.people[id]).find(q => (q.heirlooms || []).length);
+  ok(heir && heir.heirlooms.some(x => x.item === 'a family ring' && x.chain.length === 2) && heir.heirlooms.length === 2, 'keepsakes pass down, with their history, plus a new one');
+  ok(A.memMood(heir) > 0, 'keepsakes lift their keeper a little');
+  const L = A.lifeStory(mom.id); ok(L.lastWords && L.leftTo, 'the life story has the last words and who got the keepsakes');
+  // anniversaries
+  const yr = A.D.life.family.daysPerYear; M.visitChance = 0; A.advance(A.DAY * (yr + 1));
+  ok(S.stories.some(x => /year since/.test(x.text)), 'a year on, they remember');
+  // namesake
+  const B = freshSim(); B.newGame(1982); B.createCaptain({ name: { first: 'N', last: 'Am' } }); const T = B.S; const ps = T.order.map(id => T.people[id]).filter(q => !q.isCaptain && B.ageOf(q) >= 25 && B.ageOf(q) < 45).slice(0, 2); for (const q of ps) q.state = 'active'; if (ps[0].gender === ps[1].gender) ps[1].gender = ps[0].gender === 'woman' ? 'man' : 'woman';
+  const w = ps.find(q => q.gender === 'woman'), m2 = ps.find(q => q.gender === 'man'); if (w && m2) { B.couple(w, m2, 'married'); B.D.rec.memory.namesakeChance = 1;
+    w.mem = [{ id: 'X1', name: 'Ada X', rel: 'parent', died: T.t }, { id: 'X2', name: 'Bo X', rel: 'parent', died: T.t }]; m2.mem = [];
+    T.people.X1 = { id: 'X1', name: { first: 'Ada', last: 'X' }, gender: 'woman', state: 'dead' }; T.people.X2 = { id: 'X2', name: { first: 'Bo', last: 'X' }, gender: 'man', state: 'dead' };
+    const b = B.makeChild(w, m2); ok(b.namesake && b.name.first === T.people[b.namesake].name.first && T.people[b.namesake].gender === b.gender, 'a baby can be named after someone the parents lost'); }
+  const E = freshSim(); E.newGame(1983); E.createCaptain({ name: { first: 'O', last: 'Ff' } }); E.S.cfg.switches.memory = false; const q = E.S.order.map(id => E.S.people[id]).find(x => !x.isCaptain); E.kill(q, 'of old age'); ok(!q.lastWords, 'switch off: no last words');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
