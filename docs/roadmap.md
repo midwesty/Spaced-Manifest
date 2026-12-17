@@ -19,11 +19,12 @@ Updated: Dec 12, 2026 (after v0.103.0).
   4. [x] v0.177 Timed lab stages (embryo check ~2 days, gestation 5–20 by size, juvenile 10–30 with cheaper, gentler exposure), lab slots (2, Mk III 3). Pens keep growing on their own.
   5. [x] (done in v0.174) Inheritance (both parents: lower born tier, 50% +1 if either at 3; one parent: 50% to carry at one lower), crew babies included.
   6. [x] v0.178 Fertility: breeding always fertile; crossbreeding and splicing start sterile with a chance to be fertile (20% at the embryo check, raised by backcrossing and gene-lab work); clones as fertile as the original (sterile hybrids keep the copying-error chance).
-  7. Naming (rename until registered), registry (3 true-breeding generations), Codex following the ark through portals.
+  7. [x] v0.179 Naming (rename until registered), registry (3 true-breeding generations), Codex following the ark through portals.
   8. Looks: rich, data-driven combinations (per class, per type, per tier, blended looks for any two types at tier 2+, ~10 signature combos to start, more later), Volatile quirks, monsters, breakouts (switch).
   9. Splicing: animals, then people (relatedness block to great-grandparents, clones count as one person, gestation tank as a cloning-lab upgrade).
   10. Proven protocols, crew reactions, selling registered breeds through the company (warehouse), balance pass.
   - The long game Mat wants: max one type over generations (born tiers strain half as much), then add a second type to that line, cross it with others; hybrids can be sold and shared at any point while lines keep improving. One animal pushed through many types in its own lifetime goes Volatile.
+- [ ] Later (needs fleet check-ins, ask Mat first): share registered breeds with other players' Codex.
 - [ ] After the genetics pass: the 3D pass: costumes, a character creator revamp, room scenes (tap a room to see what's happening in it). Starts with the live mini view (Mat, Dec 16):
   - A collapsible live view in the lower right (about 260 px, resizable; a small pill with an alert dot when collapsed). Tabs Inside · Outside · Space with one cycle button (decks; hull; system → cluster). Scroll-zoom on hover (setting: Ctrl + scroll), M opens/closes, , and . cycle. Click to open that view full screen.
   - Camera modes in the same box: Follow someone (the captain by default, or anyone you pick) overhead; Ride along (the over-the-shoulder chase camera); TV mode (a director that cuts to whatever's happening: events, stories, construction, the captain when it's quiet), like Humanaquarium's.

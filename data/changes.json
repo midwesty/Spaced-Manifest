@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.179.0",
+   "date": "Dec 16, 2026",
+   "title": "genetics pass, step 7: the breed registry",
+   "items": [
+    "A fertile breed of ours that breeds true for 3 generations (no new crossing into it) is registered: it gets a breed number for our ship, a log entry and a story line, and its name is fixed for good. Until then you can rename it as often as you like.",
+    "Breed cards (Log → Codex, and a new 📜 Our breeds section on the Animals screen) show the registry progress (\"2 of 3 generations bred true\"), the registration, and the exposures the line is born with.",
+    "The Codex and the registry belong to the ship's own records, so they travel with the ark through portals. Sharing registered breeds with other players' galaxies would need the fleet check-ins, so I've left that for later."
+   ]
+  },
+  {
    "v": "v0.178.0",
    "date": "Dec 16, 2026",
    "title": "genetics pass, step 6: fertility",

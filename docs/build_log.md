@@ -1,5 +1,9 @@
 # Build log
 
+## v0.179.0 — genetics pass, step 7: the breed registry (Dec 16, 2026)
+- A fertile breed of ours that breeds true for 3 generations (no new crossing into it) is registered: it gets a breed number for our ship, a log entry and a story line, and its name is fixed for good. Until then you can rename it as often as you like.
+- Breed cards (Log → Codex, and a new 📜 Our breeds section on the Animals screen) show the registry progress ("2 of 3 generations bred true"), the registration, and the exposures the line is born with.
+- The Codex and the registry belong to the ship's own records, so they travel with the ark through portals. Sharing registered breeds with other players' galaxies would need the fleet check-ins, so I've left that for later.
 ## v0.178.0 — genetics pass, step 6: fertility (Dec 16, 2026)
 - Crossbreeds still start sterile most of the time (20% fertile at the embryo check), but now you can improve the odds: crossing a crossbreed back to one of its parent lines (a backcross) adds 25%, and each fertile crossbreed parent adds 30% (up to 90%). The Crossbreed with list shows "backcross" and the fertile chance for each partner.
 - 🧬 Fertility work: on a sterile crossbreed line, a mutation-lab job (6 days, 6 medicine and 1 exotic, uses a lab slot) with a 35% chance to make the whole breed fertile. Try again if it doesn't take.

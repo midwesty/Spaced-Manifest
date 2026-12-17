@@ -991,3 +991,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.178 — fertility
 - [ ] Crossbreed with: partner options show "backcross" and a fertile %.
 - [ ] A sterile crossbreed shows 🧬 Fertility work; it goes into 🔬 In the lab and tells you if it worked after 6 days.
+
+## v0.179 — the breed registry
+- [ ] A fertile breed: its card shows "Registering: N of 3 generations bred true"; the log notes each one.
+- [ ] At 3 it's registered (breed No.), the name box disappears, and it shows on the Animals screen under 📜 Our breeds.

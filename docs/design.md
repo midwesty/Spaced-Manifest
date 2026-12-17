@@ -404,3 +404,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 ## Fertility (v0.178)
 - fertileOdds(a, b) = cross.fertileChance + breeds.backcrossBonus (a crossbreed crossed with a line sharing its lineage) + breeds.fertileParentBonus per fertile crossbreed parent, capped at breeds.fertileCap. Rolled at the embryo check (or at once with lab stages off).
 - breeds.work: Fertility work lab job (kind 'fert'): days, cost, chance → makeFertile for the whole breed.
+
+## Breed registry (v0.179)
+- breeds.registry.gens fertile generations (counted in herdGenerations on a fertile crossbreed herd) → S.genes[key].registered (day), regNo (S.regNo counter). renameBreed refuses registered breeds.

@@ -3953,5 +3953,18 @@ SIM.advance(1440 * 2); sane(SIM.S);
       let done = false; for (let d = 0; d < 10; d++) { A.advance(A.DAY); if (!S.labJobs.some(j => j.kind === 'fert')) { done = true; break; } } ok(done, 'and finishes in its days'); }
     hy.hybrid.fertile = true; ok(A.fertileOdds(hy.id, dogs.id) > A.fertileOdds(dogs.id, goats.id) + 0.4, 'a fertile parent line helps too'); }
 }
+
+// ---- 179. v0.179: the breed registry ----
+{
+  const A = freshSim(); A.newGame(1791); A.createCaptain({ name: { first: 'R', last: 'Eg' } }); const S = A.S;
+  const fam = 'hybrid:earth:dog+earth:goat', key = 'hybrid:' + fam; S.genes[key] = { kind: 'hybrid', label: 'Doat', hybrid: { label: 'Doat', family: fam, fertile: true, size: 2, uses: [], look: {}, hues: ['#888', '#aaa'], parents: ['Dog', 'Goat'] } };
+  const h = { id: S.uid++, src: 'hybrid', sp: fam, count: 4, tame: 9, health: 90, hybrid: S.genes[key].hybrid }; S.herds = [h];
+  ok(A.renameBreed(key, 'Goadog') === '' && S.genes[key].label === 'Goadog', 'unregistered breeds can be renamed');
+  for (let i = 0; i < 3; i++) { A.herdGenome(h).genBirths = 99; A.herdGenerations(h, 1); }
+  ok(S.genes[key].registered && S.genes[key].regNo === 1, 'three generations breeding true: registered as breed No. 1');
+  ok(A.renameBreed(key, 'Other').includes('registered') && S.genes[key].label === 'Goadog', 'a registered breed keeps its name');
+  ok(A.registryLeft(key) === 0, 'nothing left to go');
+  const B = freshSim(); B.load(A.serialize()); ok(B.S.genes[key].registered, 'the record survives a save');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
