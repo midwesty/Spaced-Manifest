@@ -1,5 +1,13 @@
 # Build log
 
+## v0.192.0 — 3D pass, step 8: social moments, celebrations, alarms, pets (Dec 16, 2026)
+- When crew talk on the deck you can see it: they turn to face each other and gesture (chats, jokes, gossip, flirting, teaching, deep talks). Arguments come with waving arms and leaning in; when enemies trade insults it becomes a scuffle with fists up.
+- Celebrations: the crew jump, pump their arms and sometimes spin. That happens when a baby is born (the parents), at a wedding (the couple), when we win a battle and when one of our breeds is registered (everyone aboard).
+- Fidgets: people standing around scratch their heads, yawn, check their wrists and stretch now and then.
+- Alarms: when something hits the ship, the deck pulses red for a while and everyone runs.
+- Pets follow their owners around the deck.
+- Event sounds come from where they happen: cheering, raised voices and scuffles are louder the closer the camera is (Room sounds setting). With sound captions on they show as [cheering], [raised voices], [a scuffle]. All three have slots in data/audio.json for your own sounds.
+- These moments aren't saved: the deck shows them as they happen. Reduced motion skips the movement.
 ## v0.191.0 — 3D pass, step 7: room sound (Dec 16, 2026)
 - The deck has sound now. Zoom in and you hear the rooms around you:
   - the reactor's deep hum, bubbling water and labs, whooshing scrubber fans;

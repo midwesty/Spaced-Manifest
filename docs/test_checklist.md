@@ -1049,3 +1049,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Zoom in near the reactor, galley, scrubbers, bridge: each has its own sound, louder as you get closer; zoom out and it fades; music dips a little up close.
 - [ ] A damaged room crackles.
 - [ ] Settings: room sounds off, room sound volume, sound captions ([reactor humming] etc. at the bottom of the deck).
+
+## v0.192 — social moments
+- [ ] Watch a busy room: people face each other and gesture when chatting, wave arms in arguments, and scuffle when enemies insult each other.
+- [ ] A birth, wedding, battle win or registered breed: jumping, arm-pumping, the odd spin. Cheering sound if you're close.
+- [ ] A hazard hits: the deck pulses red and people run. Pets trail their owners.

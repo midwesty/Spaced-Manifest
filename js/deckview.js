@@ -148,7 +148,7 @@ function create(container, opts) {
   const cam = new T.PerspectiveCamera(38, 1, 0.5, 1500);
   const C = { tx: 4, tz: 0, yaw: Math.PI * 0.12, yawGoal: Math.PI * 0.12, dist: 46 };
   const FXL = root.FX ? root.FX.layer(scene, { scale: 2 }) : null, alertLight = new T.AmbientLight(0xff2a1a, 0); scene.add(alertLight);   // v0.51: events inside
-  let FXL2 = [], lastFp = null, ringW = null, rt = 0, S = null, D = null, SIM = null, DI = 0, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], crit = [], ctime = 0, alive = true, raf = 0;
+  let FXL2 = [], alarmUntil = -1, lastSnd = {}, lastFp = null, ringW = null, rt = 0, S = null, D = null, SIM = null, DI = 0, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], crit = [], ctime = 0, alive = true, raf = 0;
   scene.add(deck); scene.add(ghost);
   let W = 32, H = 20; const wx = x => (x + 0.5) * CELL - W * CELL / 2, wz = y => (y + 0.5) * CELL - H * CELL / 2;
   function size() { const host = cv.parentElement || container; const w = host.clientWidth || 360, h = Math.round(Math.min(Math.max(innerHeight * 0.5, 300), 600)); R.setSize(w, h, false); cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
@@ -242,7 +242,7 @@ function create(container, opts) {
     const ps = a.pose === 'walk' || a.pose === 'run' ? 'stand' : a.pose; return { pose: ps || 'stand', anim: PZ.anims[a.id] || '', prop: PZ.props[a.id] || '' }; }
   function buildWalkers() {
     HIDE = new Set((opts.hide && opts.hide()) || []);
-    walkers.forEach(w => scene.remove(w.f)); walkers = []; crit.forEach(c => scene.remove(c.m)); crit = [];
+    walkers.forEach(w => { scene.remove(w.f); if (w.pet) scene.remove(w.pet.m); }); walkers = []; crit.forEach(c => scene.remove(c.m)); crit = [];
     const dk = S.decks[DI], owner = new Map();
     for (const r of S.rooms) if ((r.deck || 0) === DI) for (const [x, y] of r.cells) owner.set(y * W + x, r);
     const passable = i => { if (dk.corr[i]) return true; const r = owner.get(i); return r && r.built && D.ship.modules[r.type].walkthrough; };
@@ -281,6 +281,7 @@ function create(container, opts) {
       if (p.state === 'reviving' && !life) { f.rotation.z = Math.PI / 2.2; f.position.y = 0.35; walkers.push({ f, still: true }); continue; }
       const w = { f, gait: gaitOf(p), pid: id, room, roomUid: room.uid, cells: cells.map(([x, y]) => y * W + x), at: at[1] * W + at[0], path: [], t: 0, wait: Math.random() * 4, passable, owner, life, off: [(k % 2 ? 1 : -1) * 0.78, ((k >> 1) % 2 ? 1 : -1) * 0.78] };
       if (life && p.act) { w.emo = p.act.emo; w.bub = bubble(p.act.emo); f.add(w.bub); w.lying = false; }
+      if (p.pet && root.V3D.creature) { try { const g0 = S.genes['hybrid:' + p.pet.sp], d = SIM.herdDef({ id: -1, src: p.pet.src, sp: p.pet.sp, count: 1, tame: 1, health: 100, hybrid: g0 && g0.hybrid }), pm = root.V3D.creature(d.look, d.hues, Math.min(2, d.size)); pm.scale.multiplyScalar(0.9); pm.position.copy(f.position); pm.position.x += 0.6; scene.add(pm); pm.visible = f.visible; w.pet = { m: pm }; } catch (e) {} }   // v0.192: pets follow their owners
       walkers.push(w);
     }
     // v0.78: guests from a docked ship stroll the social rooms (look only; tap says who they are)
@@ -365,6 +366,10 @@ function create(container, opts) {
   const canStep = (a, b) => OWN.get(a) === OWN.get(b) || DOORS.has(a + '>' + b);   // same room (or both corridor), or through a door
   function liftCells() { const out = []; for (const r of S.rooms) if (r.type === 'lift' && (r.deck || 0) === DI) for (const [x, y] of r.cells) out.push(y * W + x); return out; }
   function retarget() {   // follow each person's daily life: walk to the room of what they're doing now
+    const BT = SIM.beats ? SIM.beats() : [], last = {}; for (const b of BT) if (!last[b.a] || b.t >= last[b.a].t) last[b.a] = b;   // v0.192: chats, arguments, fights, cheering
+    for (const w of walkers) { const b = w.pid && last[w.pid]; if (b && b.t > (w.beatT == null ? -1 : w.beatT)) { const fresh = w.beatT != null; w.beatT = b.t; if (fresh || ctime < 2) {
+      w.beat = { k: b.k, other: b.b, until: ctime + (b.k === 'cheer' ? 4 : 6), spin: b.k === 'cheer' && ((w.gait && w.gait.seed) || 0) % 2 > 1 };
+      if (['cheer', 'argue', 'fight'].includes(b.k) && w.f.visible && opts.onSound && !(lastSnd[b.k] > ctime - 2)) { const n = Math.max(0, 1 - Math.hypot(w.f.position.x - (FP.on ? FP.x : C.tx), w.f.position.z - (FP.on ? FP.z : C.tz)) / 16) * (FP.on ? 1 : Math.max(0, Math.min(1, (62 - C.dist) / 44))); if (n > 0.1) { lastSnd[b.k] = ctime; opts.onSound(b.k, n); } } } } }
     for (const w of walkers) {
       if (!w.life || w.still) continue; walkersPass = w.passable;
       const p = S.people[w.pid]; if (!p || !p.act) continue;
@@ -411,6 +416,8 @@ function create(container, opts) {
     for (const c of crit) { if (c.swim) { c.m.position.x = c.x0 + Math.sin(ctime * 0.8 + c.ph) * 0.25; c.m.rotation.y = Math.cos(ctime * 0.8 + c.ph) > 0 ? 0 : Math.PI; } else { c.m.rotation.y += Math.sin(ctime * 0.3 + c.ph) * dt * 0.6; c.m.position.y = 0.02 + Math.abs(Math.sin(ctime * 2 + c.ph)) * 0.02; } }
     for (const w of walkers) {
       if (w.still) continue;
+      if (w.pet) { const pm = w.pet.m, f = w.f, ry = f.rotation.y, tx = f.position.x - Math.sin(ry) * 0.7 + Math.cos(ry) * 0.45, tz = f.position.z - Math.cos(ry) * 0.7 - Math.sin(ry) * 0.45, dx = tx - pm.position.x, dz = tz - pm.position.z, dd = Math.hypot(dx, dz);
+        pm.visible = f.visible; if (dd > 0.05) { const k = Math.min(1, dt * 3); pm.position.x += dx * k; pm.position.z += dz * k; pm.rotation.y = Math.atan2(dx, dz); } pm.position.y = calm() ? 0 : Math.abs(Math.sin(ctime * 9)) * 0.06 * Math.min(1, dd * 2); }
       const ox = i => { const o = OWN.get(i); return o && !(D.ship.modules[o.type] || {}).walkthrough ? 1 : o ? 0.6 : 0.3; };   // stand beside fixtures, not in them
       const ka = ox(w.at), ax = wx(w.at % W) + w.off[0] * ka, az = wz((w.at / W) | 0) + w.off[1] * ka;
       if (!w.f.visible) continue;
@@ -418,7 +425,12 @@ function create(container, opts) {
         if (w.leaving) { w.leaving = false; w.f.visible = false; continue; }
         if (w.lying) continue;
         if (!w.settled) { w.f.position.x = ax; w.f.position.z = az; w.settled = true; if (w.spec && w.spec.pose !== 'stand' && (w.off[0] || w.off[1]) && OWN.get(w.at)) w.f.rotation.y = Math.atan2(-w.off[0], -w.off[1]); }
-        if (w.f.userData.rig) { root.V3D.pose(w.f, 'stand', calm() ? 0 : ctime, w.gait, calm() ? { pose: (w.spec || {}).pose } : w.spec); if (!calm()) root.V3D.mutAnim(w.f, ctime, w.gait && w.gait.seed); }
+        if (w.f.userData.rig) { let sp = w.spec;
+          if (!calm()) { const BK = { chat: 'talk', joke: 'talk', deep: 'talk', help: 'talk', brag: 'talk', teach: 'talk', gossip: 'talk', flirt: 'talk', argue: 'argue', insult: 'argue', fight: 'fight', cheer: 'cheer' };
+            if (w.beat && ctime < w.beat.until) { sp = Object.assign({}, w.spec, { pose: w.beat.k === 'cheer' || w.beat.k === 'fight' || w.beat.k === 'argue' ? 'stand' : (w.spec || {}).pose, anim: BK[w.beat.k] || 'talk' });
+              const o = w.beat.other && walkers.find(x => x.pid === w.beat.other && x.f.visible); if (o && o.f.position.distanceTo(w.f.position) < 5) w.f.rotation.y = Math.atan2(o.f.position.x - w.f.position.x, o.f.position.z - w.f.position.z); if (w.beat.spin) w.f.rotation.y += dt * 7; }
+            else if (!(w.spec && w.spec.anim)) { if (!w.fid || ctime > w.fid.until) { w.fid = null; if (Math.random() < dt * 0.07) w.fid = { k: ['scratch', 'yawn', 'wrist', 'stretch'][Math.floor(Math.random() * 4)], until: ctime + 2.5 }; } if (w.fid) sp = Object.assign({}, w.spec, { anim: w.fid.k }); } }
+          root.V3D.pose(w.f, 'stand', calm() ? 0 : ctime, w.gait, calm() ? { pose: (w.spec || {}).pose } : sp); if (!calm()) root.V3D.mutAnim(w.f, ctime, w.gait && w.gait.seed); }
         w.wait -= dt;
         if (w.wait <= 0) {
           if (w.returning) { w.returning = false; const goal = w.cells[0]; const save = w.cells; w.path = (() => { const prev = new Map([[w.at, -1]]), q = [w.at]; while (q.length) { const c = q.shift(); if (c === goal) break; const x = c % W, y = (c / W) | 0; for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const ni = ny * W + nx; if (!prev.has(ni) && (w.passable(ni) || save.includes(ni)) && canStep(c, ni)) { prev.set(ni, c); q.push(ni); } } } if (!prev.has(goal)) return []; const p = []; for (let c = goal; c !== w.at && c !== -1; c = prev.get(c)) p.unshift(c); return p; })(); }
@@ -428,10 +440,10 @@ function create(container, opts) {
         continue;
       }
       const nx = w.path[0], kb = ox(nx), bx = wx(nx % W) + w.off[0] * kb, bz = wz((nx / W) | 0) + w.off[1] * kb;
-      w.t += dt * 1.5 * ((w.gait && w.gait.speed) || 1);
+      const alarm = ctime < alarmUntil && !calm(); w.t += dt * 1.5 * ((w.gait && w.gait.speed) || 1) * (alarm ? 1.8 : 1);
       w.settled = false; if (w.t >= 1) { w.at = w.path.shift(); w.t = 0; continue; }
       w.f.position.set(ax + (bx - ax) * w.t, Math.abs(Math.sin(w.t * Math.PI)) * 0.06 * ((w.gait && w.gait.bounce) || 1), az + (bz - az) * w.t);
-      if (w.f.userData.rig) { root.V3D.pose(w.f, calm() ? 'stand' : 'walk', ctime, w.gait); if (!calm()) root.V3D.mutAnim(w.f, ctime, w.gait && w.gait.seed); }
+      if (w.f.userData.rig) { root.V3D.pose(w.f, calm() ? 'stand' : alarm ? 'run' : 'walk', ctime, w.gait); if (!calm()) root.V3D.mutAnim(w.f, ctime, w.gait && w.gait.seed); }
       w.f.rotation.y = Math.atan2(bx - ax, bz - az);
     }
   }
@@ -567,7 +579,7 @@ function create(container, opts) {
     rt += dt; if (rt > 0.3) { rt = 0; retarget(); }
     if (!calm() && !(opts.paused && opts.paused())) step(dt);
     if (FP.on) fpFrame(dt, now);
-    if (FXL) { FXL.tick(dt); const sk = FXL.shake; if (sk > 0) cam.position.add(new T.Vector3((Math.random() - 0.5) * sk * 2, (Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk * 2)); const tn = FXL.tint; alertLight.intensity = tn ? tn.a * 2.2 : 0; R.setClearColor(tn ? new T.Color(0x0b1120).lerp(new T.Color(tn.color), tn.a * 0.6) : 0x0b1120); }
+    if (FXL) { FXL.tick(dt); const sk = FXL.shake; if (sk > 0) cam.position.add(new T.Vector3((Math.random() - 0.5) * sk * 2, (Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk * 2)); const tn = FXL.tint; alertLight.intensity = tn ? tn.a * 2.2 : ctime < alarmUntil && !calm() ? 0.25 + 0.2 * Math.abs(Math.sin(ctime * 4)) : 0; R.setClearColor(tn ? new T.Color(0x0b1120).lerp(new T.Color(tn.color), tn.a * 0.6) : 0x0b1120); }
     const fp = opts.follow && opts.follow();
     if (fp !== lastFp) { lastFp = fp; if (ringW) { ringW.f.remove(ringW.ring); ringW = null; } if (fp) C.dist = Math.min(C.dist, 26); }
     if (fp && (!ringW || ringW.pid !== fp || !walkers.includes(ringW))) { const w0 = walkers.find(x => x.pid === fp); if (w0) { if (!w0.ring) { w0.ring = new T.Mesh(new T.RingGeometry(0.42, 0.56, 28), new T.MeshBasicMaterial({ color: 0xf0b44c, side: T.DoubleSide, depthTest: false, transparent: true })); w0.ring.rotation.x = -Math.PI / 2; w0.ring.position.y = 0.04; w0.ring.renderOrder = 4; } w0.f.add(w0.ring); ringW = w0; } }
@@ -606,7 +618,7 @@ function create(container, opts) {
     fpRise(d) { if (FP.on && FP.mode === 'free') FP.y = Math.max(0.3, Math.min(40, FP.y + d * 2)); },
     fpInfo() { if (!FP.on || !S) return null; const c = fpCell(), i = c[1] * W + c[0], r = OWN.get(i), near = walkers.filter(w => w.pid && w.f.visible && w.pid !== FP.pid && !(FP.mode === 'captain' && w.pid === S.captain)).map(w => [w.pid, Math.hypot(w.f.position.x - FP.x, w.f.position.z - FP.z)]).filter(a => a[1] < 5).sort((a, b) => a[1] - b[1]).map(a => a[0]);
       return { mode: FP.mode, pid: FP.pid, cell: c, room: r ? r.uid : null, corridor: !!S.decks[DI].corr[i], near, lift: !!(r && r.type === 'lift'), moving: !!FP.path.length, x: FP.x, z: FP.z, yaw: FP.yaw }; },
-    playEvent(spec) { if (!FXL || !S) return; FXL.setShip({ center: new T.Vector3(0, 0, 0), size: new T.Vector3(W * CELL, 3, H * CELL), point: h => new T.Vector3(wx(h.cell[0]), 1.0, wz(h.cell[1])) }); FXL.play(Object.assign({}, spec, { inside: true, onDeck: h => (h.deck || 0) === DI })); },
+    playEvent(spec) { alarmUntil = ctime + 20; if (!FXL || !S) return; FXL.setShip({ center: new T.Vector3(0, 0, 0), size: new T.Vector3(W * CELL, 3, H * CELL), point: h => new T.Vector3(wx(h.cell[0]), 1.0, wz(h.cell[1])) }); FXL.play(Object.assign({}, spec, { inside: true, onDeck: h => (h.deck || 0) === DI })); },
     dockedList() { return dockedObjs.map(g => ({ id: g.userData.dockedId, crew: g.children.filter(c => c.userData.crewName).length })); },
     guestList() { return walkers.filter(w => w.guest && w.f.visible).map(w => ({ id: w.guest.id, name: w.guest.name, ship: w.guest.ship })); },
     debugWalkers() { return walkers.filter(w => !w.still).map(w => ({ rig: !!w.f.userData.rig, held: (w.f.userData.rig && w.f.userData.rig.held && w.f.userData.rig.held.userData.id) || '', pose: (w.spec || {}).pose || '', x: w.f.position.x, z: w.f.position.z, ok: [w.at, ...w.path].every((c, i, a) => !i || canStep(a[i - 1], c)) })); },

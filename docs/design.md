@@ -440,3 +440,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Room sound (v0.191)
 - audio.json ambience[key] {file, synth, volume, about, caption}, ambienceMap room type → key, ambienceMax. AUDIO.ambient(near) keeps the loudest few (built-in synth loops or a file), ducks music. deck.soundNear() → [{type, near}] from camera target and zoom (damaged rooms report 'trouble'). ui roomSoundTick every 0.4 s; settings roomSound, captions, amb volume.
+
+## Deck moments (v0.192)
+- sim: BEATS (module, not saved): beat(k, a, b) from interact (fight = insult when liking < -50), cheer(ids) at births, weddings, battle wins, registered breeds. beats() → last 30 game minutes. deckview reads them in retarget, shows ~6 s (talk/argue/fight/cheer anims, face the other person, cheer spins), fidgets when idle, alarm (playEvent) = red pulse + running for 20 s, pets follow owners. opts.onSound(id, near) → AUDIO.play(id, near).

@@ -4048,5 +4048,14 @@ SIM.advance(1440 * 2); sane(SIM.S);
   p.act = { id: 'sleep' }; ok(A.outfitOf(p).kind === 'sleep', 'asleep: sleepwear');
   const kid = Object.assign({}, p, { id: 'KID1', ageY: 9, ageAtSleep: 9 }); for (const a of ['shower', 'bath', 'sleep', 'work', 'read']) { kid.act = { id: a }; ok(A.outfitOf(kid).kind === 'kids', 'a child wears their kids’ clothes (' + a + ')'); }
 }
+
+// ---- 192. v0.192: moments for the deck (chats, arguments, cheering) ----
+{
+  const A = freshSim(); A.newGame(1921); A.createCaptain({ name: { first: 'B', last: 'Eat' } }); const S = A.S;
+  ok(A.beats().length === 0, 'a new game starts with no moments');
+  const ps = A.awake(); if (ps.length >= 2) { A.cheer([ps[0].id]); ok(A.beats().some(b => b.k === 'cheer' && b.a === ps[0].id), 'a cheer is recorded'); }
+  const fp0 = A.fingerprint(); A.cheer(ps.map(p => p.id)); ok(A.fingerprint() === fp0, 'moments are not part of the save');
+  const B = freshSim(); B.load(A.serialize()); ok(B.beats().length === 0, 'and they don’t come back on load');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

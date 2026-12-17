@@ -57,6 +57,9 @@ const SYNTH = {
   death: () => { tone(196, 1.2, 'sine', 0.15); tone(185, 1.4, 'sine', 0.1, 0.1); },
   pod: () => { noise(2.2, 0.25, 0, 700); tone(110, 2, 'sine', 0.12, 0.2, 55); },
   // v0.51: events
+  cheer: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, 'triangle', 0.1, i * 0.07)); noise(0.5, 0.08, 0.05, 2500); },   // v0.192: people on the deck
+  argue: () => { for (let i = 0; i < 4; i++) tone(180 + Math.random() * 120, 0.12, 'sawtooth', 0.04, i * 0.15, 140); },
+  fight: () => { for (let i = 0; i < 3; i++) { noise(0.08, 0.25, i * 0.22, 600); tone(90, 0.1, 'sine', 0.2, i * 0.22, 50); } },
   impact: () => { tone(70, 0.6, 'sine', 0.5, 0, 32); noise(0.35, 0.45, 0, 2400); noise(1.2, 0.18, 0.05, 500); tone(140, 0.25, 'triangle', 0.15, 0.02, 60); },
   explosion: () => { tone(55, 1.8, 'sine', 0.6, 0, 22); noise(0.5, 0.6, 0, 3000); noise(2.6, 0.35, 0.1, 700); noise(3.2, 0.2, 0.4, 260); tone(90, 0.9, 'sawtooth', 0.08, 0.05, 30); },
   klaxon: () => { for (let i = 0; i < 3; i++) { tone(620, 0.32, 'square', 0.09, i * 0.75); tone(470, 0.32, 'square', 0.09, i * 0.75 + 0.36); } },
@@ -73,14 +76,14 @@ async function fileBuffer(path) {
   try { const r = await fetch(path); buffers[path] = await ctx.decodeAudioData(await r.arrayBuffer()); } catch (e) { buffers[path] = false; }
   return buffers[path];
 }
-async function play(id) {
+async function play(id, mul) {   // mul (0..1): quieter when it happens further from the camera (v0.192)
   if (!ctx || !M || vol.muted) return;
-  const s = M.sfx[id]; if (!s) return;
+  const s = M.sfx[id]; if (!s) return; const k = mul == null ? 1 : Math.max(0, Math.min(1, mul));
   if (s.file) {
     const b = await fileBuffer(s.file);
-    if (b) { const n = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = s.volume == null ? 1 : s.volume; n.buffer = b; n.connect(g); g.connect(sfxGain); n.start(); return; }
+    if (b) { const n = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = (s.volume == null ? 1 : s.volume) * k; n.buffer = b; n.connect(g); g.connect(sfxGain); n.start(); return; }
   }
-  if (SYNTH[s.synth]) { const g0 = sfxGain.gain.value; SYNTH[s.synth](); sfxGain.gain.value = g0; }
+  if (SYNTH[s.synth]) { const g0 = sfxGain.gain.value; sfxGain.gain.value = g0 * k; SYNTH[s.synth](); setTimeout(() => { if (sfxGain) sfxGain.gain.value = vol.sfx; }, 1500); }
 }
 
 /* ---- music: a file on loop, or a slow generated pad ---- */

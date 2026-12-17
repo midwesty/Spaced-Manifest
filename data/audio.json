@@ -1,6 +1,9 @@
 {
  "note": "To use your own sound, put the file in assets/audio/ and write its path in 'file' (for example \"assets/audio/wake.mp3\"). Leave 'file' empty to use the built-in placeholder. 'volume' is 0 to 1.",
  "sfx": {
+  "cheer": { "file": "", "synth": "cheer", "volume": 0.6, "about": "People cheering on the deck (births, weddings, wins, a registered breed); quieter further from the camera" },
+  "argue": { "file": "", "synth": "argue", "volume": 0.5, "about": "An argument on the deck" },
+  "fight": { "file": "", "synth": "fight", "volume": 0.6, "about": "A scuffle on the deck" },
   "click": {
    "file": "",
    "synth": "click",
