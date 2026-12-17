@@ -1,5 +1,10 @@
 # Build log
 
+## v0.220.0 — the Game Room, part 9: Hot Dose with the fleet (Dec 17, 2026)
+- **Fleetmates can volunteer.** When one is standing in your bar, they show up (⛵) in Hot Dose's Volunteers list. Sign them up and they play from their own ship: they walk up to the card table in their copy of your bar and the trial is there, caught up to the latest move.
+- Like fleet pool, only the moves travel with each check-in; the rules play out the same on every device. A turn can be several moves (tools, then the dose) and they all arrive in order.
+- Anyone else at the table watches. Trials with fleetmates are just for fun (no credits); everyone still walks out with their perk or quirk.
+- Leaving a trial early now asks you to press Leave twice (it counts as going Volatile), instead of a pop-up.
 ## v0.219.0 — the Game Room, part 8: Hot Dose (Dec 17, 2026)
 - **🧪 Hot Dose** at the card table: CAM's volunteer exposure trial. You and up to 5 crew (or two of CAM's drones) stand as toy figures on a round lab table.
 - **A turn**: use up to 2 lab tools, then take a sealed dose, or fire it at a rival with the dose gun. The tray's mix is announced; which canister is which is hidden until someone scans it.

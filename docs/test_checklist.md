@@ -1196,3 +1196,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Go Volatile once: you become a Monster and can sabotage once a round.
 - [ ] Win one: pick the perk that lingers; check it on your person card. Lose one: you walk out with a quirk.
 - [ ] Phone: the Game Room's side panels no longer cover the Leave button.
+## v0.220 — fleet Hot Dose
+- [ ] With a fleetmate in your bar: card table → Hot Dose → tick them (⛵) → start. On their device, walk to the card table in your bar: the trial is there.
+- [ ] Their tools and doses show up on your table within a few seconds, and the figures match on both screens.

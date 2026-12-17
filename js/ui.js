@@ -3615,23 +3615,25 @@ function openCards(v, ctx) {   // v0.214: pick Blackjack or Hold'em; the crew al
 }
 function openHotDose(v, ctx, at0) {   // v0.219: CAM's exposure trial at the card table: pick the mode, who plays, and whether credits ride on it
   const H = D.hotdose, side = ctx.host.querySelector('#grside'), name = pid => S.people[pid] ? nameFor(S.people[pid]) : 'someone', cap = S.people[S.captain]; SIM.wallet(cap); tip('panel:hotdose');
-  const pool = [...new Set(at0.concat(ctx.near))].slice(0, 8), st = { mode: UI.hdMode || 'stable', who: (at0.length ? at0 : ctx.near).slice(0, 3), stake: 0 };
+  const fleetHere = () => (UI.room && UI.room.others ? UI.room.others() : []).filter(q => q.id && v6()), fl = id => /^fl:/.test(id);   // v0.220: fleetmates in your bar can volunteer too
+  const pool = fleetHere().map(q => 'fl:' + q.id).concat([...new Set(at0.concat(ctx.near))].slice(0, 8)), flName = id => (fleetHere().find(q => q.id === id.slice(3)) || {}).cap || 'A captain', st = { mode: UI.hdMode || 'stable', who: (at0.length ? at0 : ctx.near).slice(0, 3), stake: 0 };
   const draw = () => { side.innerHTML = `<h2 tabindex="-1" id="hdh">🧪 Hot Dose</h2><p style="font-size:.86rem;margin:0 0 6px">CAM’s volunteer exposure trial. Take sealed doses, use lab tools, and watch your toy figure mutate. Too much strain and you go Volatile. (Toy figures only: nobody really mutates.)</p>
       <div class="pal" role="group" aria-label="How to win" style="margin-bottom:4px">${Object.keys(H.modes).map(k => `<button aria-pressed="${st.mode === k}" data-hdm="${k}">${esc(H.modes[k].label)}</button>`).join('')}</div><p class="muted" style="font-size:.82rem;margin:0 0 6px">${esc(H.modes[st.mode].about)}</p>
-      <h3 style="margin:6px 0 2px">Volunteers</h3>${pool.length ? `<ul class="plain">${pool.map(pid => `<li><label class="row" style="gap:6px"><input type="checkbox" data-hdw="${pid}"${st.who.includes(pid) ? ' checked' : ''}> ${esc(name(pid))}</label></li>`).join('')}</ul>` : '<p class="muted">Nobody here. Two of CAM’s drones will volunteer.</p>'}
+      <h3 style="margin:6px 0 2px">Volunteers</h3>${pool.length ? `<ul class="plain">${pool.map(pid => `<li><label class="row" style="gap:6px"><input type="checkbox" data-hdw="${esc(pid)}"${st.who.includes(pid) ? ' checked' : ''}> ${fl(pid) ? '⛵ ' + esc(flName(pid)) + ' <span class="muted">(fleet)</span>' : esc(name(pid))}</label></li>`).join('')}</ul>` : '<p class="muted">Nobody here. Two of CAM’s drones will volunteer.</p>'}
       <p class="muted" style="font-size:.8rem;margin:2px 0">${H.rules.minPlayers}–${H.rules.maxPlayers} players, you included.</p>
-      <label class="row" style="gap:6px;margin:6px 0">For credits <select id="hdst">${H.rules.stakes.map(x => `<option value="${x}"${st.stake === x ? ' selected' : ''}>${x ? SIM.credFmt(x) + ' each' : 'Just for fun'}</option>`).join('')}</select></label>
+      ${st.who.some(fl) ? '<p class="muted" style="font-size:.8rem;margin:2px 0">Trials with fleetmates are just for fun. They play from their own ship, at this table in their copy of your bar.</p>' : ''}<label class="row" style="gap:6px;margin:6px 0"${st.who.some(fl) ? ' hidden' : ''}>For credits <select id="hdst">${H.rules.stakes.map(x => `<option value="${x}"${st.stake === x ? ' selected' : ''}>${x ? SIM.credFmt(x) + ' each' : 'Just for fun'}</option>`).join('')}</select></label>
       <div class="row" style="gap:6px"><button class="btn primary" id="hdgo">Start the trial</button><button class="btn" id="hdx3">Not now</button></div>`;
     side.hidden = false; side.querySelector('#hdh').focus();
     side.querySelectorAll('[data-hdm]').forEach(b => b.onclick = () => { st.mode = b.dataset.hdm; UI.hdMode = st.mode; draw(); });
     side.querySelectorAll('[data-hdw]').forEach(b => b.onchange = () => { const id = b.dataset.hdw; st.who = b.checked ? st.who.concat(id).slice(0, H.rules.maxPlayers - 1) : st.who.filter(x => x !== id); draw(); });
     side.querySelector('#hdst').onchange = e => { st.stake = +e.target.value; };
     side.querySelector('#hdx3').onclick = () => { side.hidden = true; };
-    side.querySelector('#hdgo').onclick = () => { if (st.stake && cap.cr < st.stake) return toast('Not enough credits for that.'); const who = st.who.filter(pid => !st.stake || SIM.wallet(S.people[pid]) >= st.stake); side.hidden = true; play(st.mode, who.length ? who : ['CAM-1', 'CAM-2'], st.stake); }; };
+    side.querySelector('#hdgo').onclick = () => { if (st.stake && cap.cr < st.stake) return toast('Not enough credits for that.'); const flt = st.who.some(fl), who = st.who.filter(pid => fl(pid) || !st.stake || SIM.wallet(S.people[pid]) >= st.stake); side.hidden = true; play(st.mode, who.length ? who : ['CAM-1', 'CAM-2'], flt ? 0 : st.stake); }; };
   function play(mode, who, stake) { const typeNames = {}; for (const t of Object.keys(H.powers)) { const E = (D.exposures && D.exposures.types || []).find(x => x.id === t); typeNames[t] = E ? E.name : t; }
-    const players = [{ id: 'me', name: 'You', bold: 0.5 }].concat(who.map(pid => /^CAM/.test(pid) ? { id: pid, name: 'CAM drone ' + pid.slice(4), npc: true, bold: pid === 'CAM-1' ? 0.3 : 0.7 } : { id: pid, name: name(pid), npc: true, bold: SIM.trv(S.people[pid], 'risk') / 100 }));
+    const players = [{ id: 'me', name: 'You', bold: 0.5 }].concat(who.map(pid => fl(pid) ? { id: pid.slice(3), name: flName(pid), remote: true } : /^CAM/.test(pid) ? { id: pid, name: 'CAM drone ' + pid.slice(4), npc: true, bold: pid === 'CAM-1' ? 0.3 : 0.7 } : { id: pid, name: name(pid), npc: true, bold: SIM.trv(S.people[pid], 'risk') / 100 }));
     const looks = { me: cap ? cap.look : {} }; for (const pid of who) if (S.people[pid]) looks[pid] = S.people[pid].look;
     const G = HD.newGame({ H, ML: D.mutationLooks, names: typeNames, mode, seed: (S.seed || 1) * 131 + Math.floor(S.t) + (Date.now() % 9973), players });
+    UI.hdPub = players.some(p => p.remote) ? { seed: G.seed, mode, players: players.map(p => ({ id: p.id, name: p.id === 'me' ? (cap ? nameFor(cap) : 'Captain') : p.name, npc: !!p.npc, bold: p.bold })), log: [] } : null;
     const res = {}; let house = 0, settled = false; if (stake) for (const p of players) if (!/^CAM/.test(p.id)) res[p.id] = -stake;
     const settle = (G2, quit) => { if (settled) return; settled = true; const w = G2.over && G2.over.winner, lines = [];
       if (stake && w) { const pot = stake * players.filter(p => !/^CAM/.test(p.id)).length; house = Math.round(pot * H.rules.houseShare); if (!/^CAM/.test(w)) res[w] = (res[w] || 0) + pot - house; else house = pot; }
@@ -3642,11 +3644,12 @@ function openHotDose(v, ctx, at0) {   // v0.219: CAM's exposure trial at the car
         else { const qk = H.rewards.quirks[Math.floor(Math.random() * H.rewards.quirks.length)]; const lab = SIM.hdLinger(p.id, 'quirk', { quirk: qk }); if (p.id === 'me') lines.push('You walk out with ' + qk + '.'); void lab; } }
       const meP = G2.players.find(p => p.id === 'me'); if (meP && !meP.out && w !== 'me' && !quit && Object.keys(meP.muts).length) lines.push('You walk out still tingling.'); if (UI.room) UI.room.credits(); return lines.join(' '); };
     const pick = { list: [], done: false, on: t => { SIM.hdLinger('me', 'perk', { power: H.powers[t].label, won: true }); toast('Lingering: ' + H.powers[t].label + ' for ' + H.rules.lingerDays + ' game days.'); } };
-    const opts = { host: ctx.host, G, me: 'me', looks, ML: D.mutationLooks, ui: { announce, sound: x => AUDIO.play(x), toast }, pick,
+    const logIt = a => { if (UI.hdPub && UI.hdPub.seed === G.seed && UI.hdPub.log.length < 300) UI.hdPub.log.push(a); };
+    const opts = { host: ctx.host, G, me: 'me', looks, ML: D.mutationLooks, ui: { announce, sound: x => AUDIO.play(x), toast }, pick, send: logIt, onRemote: logIt,
       onEnd: G2 => { opts.result = settle(G2, false); if (G2.over.winner === 'me') { pick.list = Object.keys(G2.players[0].muts); if (!pick.list.length) SIM.hdLinger('me', 'perk', { power: 'glow', won: true }); } },
       again: () => { if (UI.hdNow) UI.hdNow.close(); play(mode, who, stake); },
       onLeave: (G2, ended) => { if (!ended) { const me = G2.players[0]; if (!me.out) { me.out = true; announce('You walked out: that counts as going Volatile.'); } G2.over = G2.over || { winner: null }; settle(G2, true); }
-        else if (pick.list.length && !pick.done) pick.on(pick.list[0]); UI.hdNow = null; } };
+        else if (pick.list.length && !pick.done) pick.on(pick.list[0]); UI.hdNow = null; UI.hdPub = null; } };
     UI.hdNow = HDUI.open(opts); }
   draw();
 }
@@ -3694,10 +3697,10 @@ function jukeboxOpts(v) {   // v0.213: what the jukebox plays: the house songs t
    tab on the fleet sheet): where you stand, what you're doing, and for the host, who's there, the song and the TV. ---------- */
 const RP = { key: null, host: false, t: 0, busy: false, jqDone: {}, tvqDone: {}, hostId: null, seated: {}, taDone: {} };
 function capCard() { const c = S.people[S.captain]; const muts = {}; try { for (const x of SIM.mutations(c)) muts[x.zone] = { type: x.m.type, tier: x.m.tier }; } catch (e) {} return { ship: HOME.bareShip(HOME.S.shipName), cap: c ? nameFor(c) : 'Captain', look: c ? c.look : {}, muts }; }
-function roomPresence(key, host, v) { clearInterval(RP.t); RP.key = key; RP.host = !!host; RP.v = v || null; RP.hostId = key ? key.split(':')[0] : null; RP.jqDone = {}; RP.tvqDone = {}; RP.seated = {}; RP.taDone = {}; RP.tj = null; RP.ta = null; RP.psDone = {}; RP.ps = null;
+function roomPresence(key, host, v) { clearInterval(RP.t); RP.key = key; RP.host = !!host; RP.v = v || null; RP.hostId = key ? key.split(':')[0] : null; RP.jqDone = {}; RP.tvqDone = {}; RP.seated = {}; RP.taDone = {}; RP.tj = null; RP.ta = null; RP.psDone = {}; RP.ps = null; RP.hsDone = {}; RP.hs = null;
   if (!key) { if (v6()) FLEET.call(fleetCfg(), { act: 'grp', ship: shipCard(), venue: '' }).catch(() => {}); return; }
   if (!v6()) return; const tick = async () => { if (RP.busy || !UI.room || RP.key !== key) return; RP.busy = true;
-    try { const base = Object.assign(capCard(), UI.room.presence()); if (RP.host) Object.assign(base, { vn: RP.v.name, vk: RP.v.kind, crowd: UI.room.crowdData().slice(0, 14), juke: window.JUKE ? JUKE.now() : null, tv: UI.room.tvNow(), tbl: UI.cardsNow && UI.cardsNow.pub ? { kind: UI.cardsNow.kind, G: UI.cardsNow.pub() } : null, pool: UI.poolPub || null }); else Object.assign(base, { jq: RP.jq || null, tvq: RP.tvq || null, tj: RP.tj || null, ta: RP.ta || null, ps: RP.ps || null });
+    try { const base = Object.assign(capCard(), UI.room.presence()); if (RP.host) Object.assign(base, { vn: RP.v.name, vk: RP.v.kind, crowd: UI.room.crowdData().slice(0, 14), juke: window.JUKE ? JUKE.now() : null, tv: UI.room.tvNow(), tbl: UI.cardsNow && UI.cardsNow.pub ? { kind: UI.cardsNow.kind, G: UI.cardsNow.pub() } : null, pool: UI.poolPub || null, hd: UI.hdPub || null }); else Object.assign(base, { jq: RP.jq || null, tvq: RP.tvq || null, tj: RP.tj || null, ta: RP.ta || null, ps: RP.ps || null, hs: RP.hs || null });
       let data = JSON.stringify(base); if (data.length > 19000) { delete base.crowd; data = JSON.stringify(base); }
       const r = await FLEET.call(fleetCfg(), { act: 'grp', ship: shipCard(), venue: key, data }); if (!r.ok || RP.key !== key || !UI.room) return;
       UI.room.setOthers(r.here); HOME.S.fh.rooms = r.open || HOME.S.fh.rooms;
@@ -3707,6 +3710,9 @@ function roomPresence(key, host, v) { clearInterval(RP.t); RP.key = key; RP.host
         for (const id in RP.seated) if (!here.has(id)) { delete RP.seated[id]; UI.cardsNow.dropRemote(id); } }
       if (RP.host && UI.poolNow && UI.poolPub) for (const x of r.here) { const ps = (x.d || {}).ps, G = UI.poolNow.G;   // v0.218: a fleetmate's pool shot, taken in turn
         if (ps && ps.sh && RP.psDone[x.id] !== ps.n && ps.n === UI.poolPub.log.length && G.players[G.turn] && G.players[G.turn].id === x.id) { RP.psDone[x.id] = ps.n; UI.poolNow.remoteShot(ps.sh); } }
+      if (RP.host && UI.hdNow && UI.hdPub) for (const x of r.here) { const hs = (x.d || {}).hs, G = UI.hdNow.G;   // v0.220: a fleetmate's Hot Dose move, in turn
+        for (const m of Array.isArray(hs) ? hs : []) if (m && m.a && m.n === UI.hdPub.log.length && G.players[G.turn] && G.players[G.turn].id === x.id) { if (UI.hdNow.remoteAct(m.a)) break; } }   // a turn can be several moves (tools, then the dose)
+      if (!RP.host && UI.hdNow && UI.hdNow.fleet) { const h = r.here.find(x => x.id === RP.hostId); UI.hdNow.fleet(h && h.d.hd); }
       if (!RP.host && UI.poolNow && UI.poolNow.fleet) { const h = r.here.find(x => x.id === RP.hostId); UI.poolNow.fleet(h && h.d.pool); }
       if (!RP.host && UI.cardsNow && UI.cardsNow.remote) { const h = r.here.find(x => x.id === RP.hostId); if (h && h.d.tbl && h.d.tbl.G) UI.cardsNow.setRemoteState(h.d.tbl.G); }
       if (RP.host) for (const x of r.here) { const d = x.d || {};
@@ -3734,6 +3740,7 @@ function openFriendVenue(room) {   // walk into a fleetmate's bar: their room as
 async function openRemoteCards(room, ctx) {   // v0.216: sit in at a fleetmate's card table. They run the game; we send our moves with each check-in
   const side = ctx.host.querySelector('#grside'), cap = S.people[S.captain], F = HOME.S.fh, CD = D.venue.cards; SIM.wallet(cap);
   let tbl = null; try { const r = await FLEET.call(fleetCfg(), { act: 'grp', ship: shipCard(), venue: room.venue, data: JSON.stringify(Object.assign(capCard(), UI.room.presence())) }); const h = r.ok && r.here.find(x => x.id === room.host); tbl = h && h.d.tbl; } catch (e) {}
+  if (!tbl || !tbl.G) { try { const r2 = await FLEET.call(fleetCfg(), { act: 'grp', ship: shipCard(), venue: room.venue, data: JSON.stringify(Object.assign(capCard(), UI.room.presence())) }); const h2 = r2.ok && r2.here.find(x => x.id === room.host); if (h2 && h2.d.hd && h2.d.hd.players) return openRemoteHotDose(room, ctx, h2.d.hd); } catch (e) {} }
   if (!tbl || !tbl.G) { side.innerHTML = `<h2 tabindex="-1" id="cdh">🂡 The card table</h2><p>Nobody’s dealing right now. When the ${esc(room.ship)}’s captain starts a game here, you can sit in.</p><button class="btn small" id="cdx">OK</button>`; side.hidden = false; side.querySelector('#cdx').onclick = () => { side.hidden = true; }; side.querySelector('#cdh').focus(); return; }
   const kind = tbl.kind, bank = kind === 'he' ? Math.min(cap.cr, CD.he.buyIn) : cap.cr; if (bank < 5) return toast('Not enough credits to sit in.');
   RP.tj = { bank, t: Date.now() }; let seq = 0, start = null; toast('You sit down. You’re in from the next hand.'); tip('panel:cards');
@@ -3742,6 +3749,19 @@ async function openRemoteCards(room, ctx) {   // v0.216: sit in at a fleetmate's
     onHand: G => { const m = G.seats.find(x => x.id === F.id); if (!m) return; if (start == null) start = bank; const d = m.bank - start; start = m.bank; if (d) SIM.cardsSelf(d, kind); if (UI.room) UI.room.credits(); },
     onLeave: () => { RP.tj = null; RP.ta = null; UI.cardsNow = null; ctx.table(null); if (UI.room) UI.room.credits(); } });
   UI.cardsNow.remote = true;
+}
+function openRemoteHotDose(room, ctx, pub) {   // v0.220: a fleetmate's Hot Dose trial. In it: you play from here. Not in it: you watch
+  const H = D.hotdose, F = HOME.S.fh, mine = pub.players.some(p => p.id === F.id); tip('panel:hotdose');
+  const typeNames = {}; for (const t of Object.keys(H.powers)) { const E = (D.exposures && D.exposures.types || []).find(x => x.id === t); typeNames[t] = E ? E.name : t; }
+  const G = HD.replay(HD.newGame({ H, ML: D.mutationLooks, names: typeNames, mode: pub.mode, seed: pub.seed, players: pub.players.map(p => p.id === F.id ? { id: p.id, name: 'You', bold: p.bold } : { id: p.id, name: p.name, npc: p.npc, bold: p.bold, remote: true }) }), pub.log); let fed = pub.log.length;
+  toast(mine ? 'You step up to the lab table.' : 'You watch the trial. (They didn’t sign you up this time.)');
+  const pick = { list: [], done: false, on: t => { SIM.hdLinger('me', 'perk', { power: H.powers[t].label, won: true }); } };
+  const opts = { host: ctx.host, G, me: F.id, looks: {}, ML: D.mutationLooks, ui: { announce, sound: x => AUDIO.play(x), toast }, pick, send: a => { RP.hs = (RP.hs || []).concat({ n: fed, a }).slice(-12); fed++; },
+    onEnd: G2 => { if (!mine) return; const me = G2.players.find(p => p.id === F.id), types = Object.keys(me.muts);
+      if (G2.over.winner === F.id) pick.list = types; else if (!me.out && types.length) SIM.hdLinger('me', 'small', { type: typeNames[types[0]] }); else SIM.hdLinger('me', 'quirk', { quirk: H.rewards.quirks[Math.floor(Math.random() * H.rewards.quirks.length)] }); },
+    onLeave: (G2, ended) => { if (ended && pick.list.length && !pick.done) pick.on(pick.list[0]); UI.hdNow = null; RP.hs = null; } };
+  const V = HDUI.open(opts); if (!V) return; UI.hdNow = V;
+  V.fleet = p => { if (!p || p.seed !== G.seed) { if (UI.hdNow === V && !G.over) { toast('That trial is over at the lab table.'); V.close(); } return; } if (RP.hs) RP.hs = RP.hs.filter(m => m.n >= p.log.length); for (let i = fed; i < p.log.length; i++) { V.remoteAct(p.log[i]); fed++; } };
 }
 async function openRemotePool(room, ctx) {   // v0.218: a fleetmate's pool table. If they racked you in, you play from here; otherwise you watch
   const side = ctx.host.querySelector('#grside'), F = HOME.S.fh; let pool = null;

@@ -1147,7 +1147,16 @@ def steps(pg, name):
             if pg.evaluate("UI_DEBUG.poolNow.state().turn === SIM.S.fh.id"):
                 pg.click('#plshoot'); pg.wait_for_timeout(400)
                 if not pg.evaluate("UI_DEBUG.rp().ps && UI_DEBUG.rp().ps.n === 1"): errors.append(f'{name}: our fleet pool shot was not sent')
-            pg.click('#plx'); pg.wait_for_timeout(300); pg.click('#grleave'); pg.wait_for_timeout(500)
+            pg.click('#plx'); pg.wait_for_timeout(300)
+            pg.evaluate("() => { const me = SIM.S.fh.id, h = FLEET._mock.hub; h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar', x: 2, z: 1, yaw: 0, look: {}, hd: { seed: 77, mode: 'stable', players: [{ id: 'mockLark01', name: 'Kim Lark' }, { id: me, name: 'Cap' }], log: [{ k: 'dose', can: 0 }] } }) }); }")   # v0.220: a fleetmate's Hot Dose trial
+            pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('.hdview canvas', timeout=8000); pg.wait_for_timeout(800)
+            if pg.evaluate("UI_DEBUG.hdNow.G.log.length") != 1: errors.append(f'{name}: the fleet Hot Dose trial did not catch up')
+            pg.screenshot(path=f'{SHOTS}/{name}_13q_fleethotdose.png', full_page=False)
+            pg.wait_for_selector('#hddose', timeout=8000); pg.click('#hddose'); pg.locator('[data-hdcan]').first.click(); pg.wait_for_timeout(400)
+            if not pg.evaluate("(UI_DEBUG.rp().hs || []).some(m => m.n === 1)"): errors.append(f'{name}: our Hot Dose move was not sent')
+            pg.click('#hdx'); pg.wait_for_timeout(200)
+            if pg.locator('.hdview').count(): pg.click('#hdx'); pg.wait_for_timeout(300)
+            pg.click('#grleave'); pg.wait_for_timeout(500)
             if pg.locator('.groom').count(): errors.append(f'{name}: leaving a fleetmate’s room did not close it')
     except Exception as ex: errors.append(f'{name}: voice notes/music: {str(ex)[:200]}')
     if pg.locator('#sheetclose').count(): pg.click('#sheetclose'); pg.wait_for_timeout(150)

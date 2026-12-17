@@ -4449,5 +4449,19 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(sim.hdLinger('me', 'perk', { power: 'Heat pass', won: true }).includes('Heat pass') && cp.linger && cp.linger.until > sim.S.t, 'Hot Dose: the winner walks out with a lingering perk');
   ok(sim.lingerWork(cp) > w0, 'Hot Dose: a lingering perk helps a little at work');
 }
+// ---- 220. v0.220: fleet Hot Dose ----
+{
+  const HD = require('../js/hotdose.js'), H = load('hotdose.json'), ML = load('mutation_looks.json'); let good = 0;
+  for (let sd = 1; sd <= 20; sd++) { const pl = [{ id: 'me', name: 'Host' }, { id: 'g1', name: 'Guest', remote: true }, { id: 'c1', name: 'Crew', npc: true, bold: 0.6 }];
+    const host = HD.newGame({ H, ML, mode: sd % 2 ? 'stable' : 'research', seed: sd * 13, players: pl }), log = [];
+    let guest = null, k = 0;
+    while (!host.over && k++ < 3000) { const who = host.players[host.turn].id;
+      if (who === 'g1') { if (!guest) guest = HD.replay(HD.newGame({ H, ML, mode: host.mode, seed: host.seed, players: pl.map(p => p.id === 'g1' ? { id: 'g1', name: 'You' } : Object.assign({}, p, { remote: true })) }), log);
+        for (let i = guest.log.length; i < log.length; i++) HD.act(guest, log[i]); const a = HD.npcMove(guest); HD.act(guest, a); if (HD.act(host, a)) break; log.push(a); }   // the guest moves on its copy, the host takes it
+      else { const a = HD.npcMove(host); HD.act(host, a); log.push(a); } }
+    if (guest) for (let i = guest.log.length; i < log.length; i++) HD.act(guest, log[i]);
+    if (host.over && guest && guest.over && guest.over.winner === host.over.winner && JSON.stringify(guest.players.map(p => [p.strain, p.out, p.pts, p.tools])) === JSON.stringify(host.players.map(p => [p.strain, p.out, p.pts, p.tools]))) good++; }
+  ok(good === 20, 'Hot Dose with a fleetmate: host and guest see the same trial, move for move (' + good + '/20)');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
