@@ -1114,7 +1114,10 @@ def steps(pg, name):
             pg.evaluate("() => { const h = FLEET._mock.hub; h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar', x: 2, z: 1, yaw: 0, look: {}, crowd: [{ pid: 'X1', name: 'Dee', act: 'drink_bar', look: {} }] }) }); }")
             pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(200); pg.click('#flnow'); pg.wait_for_function("(SIM.S.fh.rooms || []).length > 0", timeout=8000); pg.click('[data-msub="comms"]'); pg.wait_for_selector('[data-vnfr]', timeout=5000)
             pg.locator('[data-vnfr]').first.click(); pg.wait_for_selector('.groom canvas', timeout=8000); pg.wait_for_function("GROOM.current() && GROOM.current().others().length > 0", timeout=12000)
-            pg.screenshot(path=f'{SHOTS}/{name}_13r_friendroom.png', full_page=False); pg.click('#grleave'); pg.wait_for_timeout(500)
+            pg.screenshot(path=f'{SHOTS}/{name}_13r_friendroom.png', full_page=False)
+            pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('#cdh', timeout=6000)   # v0.216: a fleetmate's card table
+            if 'Nobody' not in pg.inner_text('#grside'): errors.append(f'{name}: a fleetmate’s empty card table should say nobody is dealing')
+            pg.click('#cdx'); pg.click('#grleave'); pg.wait_for_timeout(500)
             if pg.locator('.groom').count(): errors.append(f'{name}: leaving a fleetmate’s room did not close it')
     except Exception as ex: errors.append(f'{name}: voice notes/music: {str(ex)[:200]}')
     if pg.locator('#sheetclose').count(): pg.click('#sheetclose'); pg.wait_for_timeout(150)

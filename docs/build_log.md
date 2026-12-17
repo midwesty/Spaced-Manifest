@@ -1,5 +1,12 @@
 # Build log
 
+## v0.216.0 — the Game Room, part 5: fleetmates at the card table (Dec 17, 2026)
+- **Play cards with your fleetmates.** When you're dealing Blackjack or Hold'em in your room, a fleetmate who walks in can sit at the table and play, alongside any crew there.
+- **In a fleetmate's room**, use their card table to sit in. You bring your own credits (up to 60 for Hold'em) and join from the next hand. Their game, your cards, your moves.
+- The host's game deals and keeps score; everyone else's moves travel with the room's check-ins every few seconds, so a hand takes a little longer than against the crew. "Waiting for Kim…" shows whose turn it is.
+- If a fleetmate walks out mid-hand, they stand (Blackjack) or fold (Hold'em) and leave the table.
+- Credits: the host's crew and the house are settled in the host's game; each visitor's winnings and losses go to their own captain. It counts as gambling for everyone.
+- Honor system for now: the table is shared through the fleet sheet, like everything else.
 ## v0.215.0 — the Game Room, part 4: fleetmates in your bar (Dec 17, 2026)
 - **Your room opens to the fleet** while you're in it. Fleetmates see it in Space → Comms → 🎱 Bars and game rooms → Open in the fleet (with how many are inside), and a toast tells them when a room opens.
 - **Walk into a fleetmate's bar**: their room as they have it, with their crowd, the song their jukebox is playing (from the same point in it) and whatever is on their TV.

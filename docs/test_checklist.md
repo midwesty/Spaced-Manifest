@@ -1175,3 +1175,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] 💬 says something to the room (a bubble for the other player).
 - [ ] The visitor hears the host's song from the same point; a song the visitor queues plays on the host's jukebox; a video the visitor puts on shows on both TVs.
 - [ ] When the host leaves, the room disappears from the list.
+## v0.216 — fleet card tables
+- [ ] Host starts Hold'em in their room; a fleetmate walks in, uses the card table, sits in; next hand includes them.
+- [ ] Turns pass between the host, the crew and the fleetmate; "Waiting for …" shows; all-ins and pots settle the same on both screens.
+- [ ] Each captain's credits change by what they won or lost. The visitor walking out folds them.
+- [ ] Blackjack: the visitor's bet goes in before the host deals.

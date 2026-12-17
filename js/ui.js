@@ -3607,7 +3607,7 @@ function openCards(v, ctx) {   // v0.214: pick Blackjack or Hold'em; the crew al
   function play(kind) { const tx = pid => { const q = S.people[pid], t = q.traits || {}; return { risk: SIM.trv(q, 'risk'), impulse: t.impulse || 50, patience: SIM.trv(q, 'patience'), honest: SIM.trv(q, 'honest'), temper: SIM.trv(q, 'temper'), hooked: SIM.depOf ? SIM.depOf(q, 'gambling') : 0 }; };
     const buy = n => kind === 'he' ? Math.min(n, CD.he.buyIn) : n, myBank = buy(cap.cr); if (myBank < (kind === 'bj' ? CD.bj.min : CD.he.blinds[1] * 5)) return toast('Not enough credits to play.');
     const npcs = [...at].map(pid => ({ id: pid, name: name(pid), bank: buy(Math.max(0, SIM.wallet(S.people[pid]))), t: tx(pid) })).filter(n => n.bank > 0), start = { me: myBank }; for (const n of npcs) start[n.id] = n.bank;
-    UI.cardsNow = CARDUI.open({ host: ctx.host, kind, me: { id: 'me', name: 'You', bank: myBank }, npcs, dealer: dealerName(), seed: (S.seed || 1) * 7919 + Math.floor(S.t) + Date.now() % 1000, stakes: kind === 'bj' ? { min: CD.bj.min, max: CD.bj.max } : { blinds: CD.he.blinds, rake: CD.he.rake },
+    UI.cardsNow = CARDUI.open({ host: ctx.host, kind, me: { id: 'me', name: 'You', bank: myBank, pubName: nameFor(cap) }, onWait: s2 => announce('Waiting for ' + s2.name + '.'), npcs, dealer: dealerName(), seed: (S.seed || 1) * 7919 + Math.floor(S.t) + Date.now() % 1000, stakes: kind === 'bj' ? { min: CD.bj.min, max: CD.bj.max } : { blinds: CD.he.blinds, rake: CD.he.rake },
       ui: { announce, sound: x => AUDIO.play(x), toast, fmt: n => SIM.credFmt(n) }, on3d: st => ctx.table(st),
       onHand: G => { const res = {}; let house = 0; for (const x of G.seats) { const was = start[x.id] != null ? start[x.id] : x.bank; res[x.id] = x.bank - was; start[x.id] = x.bank; } if (G.kind === 'bj') house = G.house || 0; else house = G.raked || 0; SIM.cardsSettle(v.id, res, house, G.kind); if (UI.room) UI.room.credits(); },
       onLeave: () => { UI.cardsNow = null; ctx.table(null); if (UI.room) UI.room.credits(); } }); }
@@ -3625,15 +3625,20 @@ function jukeboxOpts(v) {   // v0.213: what the jukebox plays: the house songs t
 }
 /* ---------- v0.215: fleetmates in the Game Room. While you're in a room the game checks in every few seconds (a small Room
    tab on the fleet sheet): where you stand, what you're doing, and for the host, who's there, the song and the TV. ---------- */
-const RP = { key: null, host: false, t: 0, busy: false, jqDone: {}, tvqDone: {}, hostId: null };
+const RP = { key: null, host: false, t: 0, busy: false, jqDone: {}, tvqDone: {}, hostId: null, seated: {}, taDone: {} };
 function capCard() { const c = S.people[S.captain]; const muts = {}; try { for (const x of SIM.mutations(c)) muts[x.zone] = { type: x.m.type, tier: x.m.tier }; } catch (e) {} return { ship: HOME.bareShip(HOME.S.shipName), cap: c ? nameFor(c) : 'Captain', look: c ? c.look : {}, muts }; }
-function roomPresence(key, host, v) { clearInterval(RP.t); RP.key = key; RP.host = !!host; RP.v = v || null; RP.hostId = key ? key.split(':')[0] : null; RP.jqDone = {}; RP.tvqDone = {};
+function roomPresence(key, host, v) { clearInterval(RP.t); RP.key = key; RP.host = !!host; RP.v = v || null; RP.hostId = key ? key.split(':')[0] : null; RP.jqDone = {}; RP.tvqDone = {}; RP.seated = {}; RP.taDone = {}; RP.tj = null; RP.ta = null;
   if (!key) { if (v6()) FLEET.call(fleetCfg(), { act: 'grp', ship: shipCard(), venue: '' }).catch(() => {}); return; }
   if (!v6()) return; const tick = async () => { if (RP.busy || !UI.room || RP.key !== key) return; RP.busy = true;
-    try { const base = Object.assign(capCard(), UI.room.presence()); if (RP.host) Object.assign(base, { vn: RP.v.name, vk: RP.v.kind, crowd: UI.room.crowdData().slice(0, 14), juke: window.JUKE ? JUKE.now() : null, tv: UI.room.tvNow() }); else Object.assign(base, { jq: RP.jq || null, tvq: RP.tvq || null });
+    try { const base = Object.assign(capCard(), UI.room.presence()); if (RP.host) Object.assign(base, { vn: RP.v.name, vk: RP.v.kind, crowd: UI.room.crowdData().slice(0, 14), juke: window.JUKE ? JUKE.now() : null, tv: UI.room.tvNow(), tbl: UI.cardsNow && UI.cardsNow.pub ? { kind: UI.cardsNow.kind, G: UI.cardsNow.pub() } : null }); else Object.assign(base, { jq: RP.jq || null, tvq: RP.tvq || null, tj: RP.tj || null, ta: RP.ta || null });
       let data = JSON.stringify(base); if (data.length > 19000) { delete base.crowd; data = JSON.stringify(base); }
       const r = await FLEET.call(fleetCfg(), { act: 'grp', ship: shipCard(), venue: key, data }); if (!r.ok || RP.key !== key || !UI.room) return;
       UI.room.setOthers(r.here); HOME.S.fh.rooms = r.open || HOME.S.fh.rooms;
+      if (RP.host && UI.cardsNow) { const here = new Set(r.here.map(x => x.id)); for (const x of r.here) { const d = x.d || {}; if (d.tj && !RP.seated[x.id]) { RP.seated[x.id] = 1; UI.cardsNow.seatRemote({ id: x.id, name: d.cap || 'A guest', bank: Math.max(0, Math.round(d.tj.bank || 0)) }); }
+          else if (!d.tj && RP.seated[x.id]) { delete RP.seated[x.id]; UI.cardsNow.dropRemote(x.id); }
+          if (d.ta && d.ta.n && RP.taDone[x.id] !== d.ta.n) { RP.taDone[x.id] = d.ta.n; UI.cardsNow.applyRemote(x.id, d.ta); } }
+        for (const id in RP.seated) if (!here.has(id)) { delete RP.seated[id]; UI.cardsNow.dropRemote(id); } }
+      if (!RP.host && UI.cardsNow && UI.cardsNow.remote) { const h = r.here.find(x => x.id === RP.hostId); if (h && h.d.tbl && h.d.tbl.G) UI.cardsNow.setRemoteState(h.d.tbl.G); }
       if (RP.host) for (const x of r.here) { const d = x.d || {};
         if (d.jq && !RP.jqDone[x.id + d.jq.t]) { RP.jqDone[x.id + d.jq.t] = 1; const song = jukeboxOpts(RP.v).songs().find(q => q.id === d.jq.id); if (song && window.JUKE) JUKE.queue(song, d.cap || 'A guest'); }
         if (d.tvq && !RP.tvqDone[x.id + d.tvq.t] && UI.room.tvStart) { RP.tvqDone[x.id + d.tvq.t] = 1; UI.room.tvStart('https://youtu.be/' + (d.tvq.id || '') + (d.tvq.list ? '?list=' + d.tvq.list : '')); toast('📺 ' + (d.cap || 'A guest') + ' put something on the TV.'); } }
@@ -3648,12 +3653,25 @@ function openFriendVenue(room) {   // walk into a fleetmate's bar: their room as
   const cap = S.people[S.captain]; let crowd = [];
   const go = () => { if (window.JUKE) JUKE.setup(Object.assign(jukeboxOpts(v), { spend: n => { const er = cap && SIM.wallet(cap) >= n ? '' : 'Not enough credits.'; if (!er) cap.cr -= n; return er; } }));
     UI.room = GROOM.open({ venue: v, D, SIM, S, remote: true, remoteCrowd: crowd, ui: { jukebox: () => { tip('panel:jukebox'); JUKE.open(Object.assign(jukeboxOpts(v), { spend: n => { if (!cap || SIM.wallet(cap) < n) return 'Not enough credits.'; cap.cr -= n; return ''; }, remoteQueue: s2 => { RP.jq = { id: s2.id, t: Date.now() }; } })); }, buy: id => { const it = D.venue.menu.find(m => m.id === id); if (!it || !cap) return 'Not here.'; if (SIM.wallet(cap) < it.price) return 'Not enough credits.'; cap.cr -= it.price; return ''; },
+        cards: ctx => openRemoteCards(room, ctx),
         tvVol: UI.settings.tvVol, saveTvVol: x => { UI.settings.tvVol = x; saveSettings(); }, captions: !!UI.settings.captions, onTv: p => { RP.tvq = { id: p.id, list: p.list, t: Date.now() }; },
         toast, announce, sound: x => AUDIO.play(x), music: () => openMusic(), voice: () => openVoiceRec(), price: () => 1, fmt: n => SIM.credFmt(n), credits: () => cap ? SIM.credFmt(SIM.wallet(cap)) : '—', emoteKey: keyOf('emote') || 't', useKey: keyOf('use') || 'e', person: () => {}, arcade: k => openArcade(k), chat: t => { const F = HOME.S.fh; F.outbox.push({ kind: 'chat', text: t.slice(0, 280) }); FST.next = 0; fleetSync(); }, tvLine: () => 'Fleet news from the ' + (room.ship || 'fleet') + '.' },
       done: () => { roomPresence(null); if (window.JUKE) JUKE.stop(); UI.inBattle = false; UI.inRoom = null; UI.room = null; try { HOME.advance((D.venue.rules.leaveMinutes) || 60); } catch (e) {} save().catch(() => {}); renderAll(); toast('Back aboard. An hour passed while you were out.'); } });
     if (UI.room) roomPresence(room.venue, false, v); };
   // the host's crowd comes with their check-in; one quick look first
   FLEET.call(fleetCfg(), { act: 'grp', ship: shipCard(), venue: room.venue, data: JSON.stringify(Object.assign(capCard(), { x: 7, z: 0, yaw: -1.57 })) }).then(r => { const h = r && r.ok && r.here.find(x => x.id === room.host); if (h && Array.isArray(h.d.crowd)) crowd = h.d.crowd.filter(c => c && c.look); go(); }).catch(() => go());
+}
+async function openRemoteCards(room, ctx) {   // v0.216: sit in at a fleetmate's card table. They run the game; we send our moves with each check-in
+  const side = ctx.host.querySelector('#grside'), cap = S.people[S.captain], F = HOME.S.fh, CD = D.venue.cards; SIM.wallet(cap);
+  let tbl = null; try { const r = await FLEET.call(fleetCfg(), { act: 'grp', ship: shipCard(), venue: room.venue, data: JSON.stringify(Object.assign(capCard(), UI.room.presence())) }); const h = r.ok && r.here.find(x => x.id === room.host); tbl = h && h.d.tbl; } catch (e) {}
+  if (!tbl || !tbl.G) { side.innerHTML = `<h2 tabindex="-1" id="cdh">🂡 The card table</h2><p>Nobody’s dealing right now. When the ${esc(room.ship)}’s captain starts a game here, you can sit in.</p><button class="btn small" id="cdx">OK</button>`; side.hidden = false; side.querySelector('#cdx').onclick = () => { side.hidden = true; }; side.querySelector('#cdh').focus(); return; }
+  const kind = tbl.kind, bank = kind === 'he' ? Math.min(cap.cr, CD.he.buyIn) : cap.cr; if (bank < 5) return toast('Not enough credits to sit in.');
+  RP.tj = { bank, t: Date.now() }; let seq = 0, start = null; toast('You sit down. You’re in from the next hand.'); tip('panel:cards');
+  UI.cardsNow = CARDUI.open({ host: ctx.host, kind, me: { id: F.id, name: nameFor(cap), bank }, npcs: [], seed: 1, stakes: kind === 'bj' ? CD.bj : CD.he, remoteOf: { first: tbl.G, send: m => { RP.ta = Object.assign({ n: ++seq + ':' + Date.now() }, m); } },
+    ui: { announce, sound: x => AUDIO.play(x), toast, fmt: n => SIM.credFmt(n) }, on3d: st => ctx.table(st),
+    onHand: G => { const m = G.seats.find(x => x.id === F.id); if (!m) return; if (start == null) start = bank; const d = m.bank - start; start = m.bank; if (d) SIM.cardsSelf(d, kind); if (UI.room) UI.room.credits(); },
+    onLeave: () => { RP.tj = null; RP.ta = null; UI.cardsNow = null; ctx.table(null); if (UI.room) UI.room.credits(); } });
+  UI.cardsNow.remote = true;
 }
 async function openArcade(k) {   // v0.212: the arcade cabinets: Poojectile runs in its own overlay on top of the room
   if (k !== 'poojectile') return; try { if (!document.getElementById('pjcss')) { const l = document.createElement('link'); l.id = 'pjcss'; l.rel = 'stylesheet'; l.href = 'games/poojectile/css/embed.css'; document.head.appendChild(l); }
