@@ -693,7 +693,7 @@ function person(look, muts, ML) {
   // legs
   MK.push(['legs', g.children.length]);
   if (L && L.t >= 3 && L.legs === 'tentacles') [-0.09, 0.09].forEach(x => { for (let i = 0; i < 4; i++) add(g, new T.SphereGeometry(0.07 - i * 0.01, 6, 5), toon(hx(L.color)), [x * (1 + i * 0.4), 0.3 - i * 0.08, 0.02 * i], null, 1.1); });
-  else if (!(L && L.t >= 3 && L.legs === 'tail')) [-0.09, 0.09].forEach(x => { if (RIG) { add(g, new T.CylinderGeometry(0.075, 0.068, 0.19 * stilt, 6), toon(col(L, look.suit)), [x, 0.27 * stilt, 0], null, 1.1); add(g, new T.CylinderGeometry(0.066, 0.058, 0.19 * stilt, 6), toon(col(L, look.suit)), [x, 0.095 * stilt, 0], null, 1.1); add(g, box(0.1, 0.05, 0.16), toon(0x2a2622), [x, 0.025, 0.03], null, 0); } else add(g, new T.CylinderGeometry(0.07, 0.06, 0.36 * stilt, 6), toon(col(L, look.suit)), [x, 0.18 * stilt, 0], null, 1.1); });
+  else if (!(L && L.t >= 3 && L.legs === 'tail')) [-0.09, 0.09].forEach(x => { if (RIG) { add(g, new T.CylinderGeometry(0.075, 0.068, 0.19 * stilt, 6), toon(col(L, look.pants || look.suit)), [x, 0.27 * stilt, 0], null, 1.1); add(g, new T.CylinderGeometry(0.066, 0.058, 0.19 * stilt, 6), toon(col(L, look.pants || look.suit)), [x, 0.095 * stilt, 0], null, 1.1); add(g, box(0.1, 0.05, 0.16), toon(0x2a2622), [x, 0.025, 0.03], null, 0); } else add(g, new T.CylinderGeometry(0.07, 0.06, 0.36 * stilt, 6), toon(col(L, look.suit)), [x, 0.18 * stilt, 0], null, 1.1); });
   else add(g, new T.CylinderGeometry(0.13, 0.03, 0.75, 8), toon(hx(L.color)), [0, 0.22, -0.18], [0.9, 0, 0], 1.1);
   if (L && L.t === 1) [-0.09, 0.09].forEach(x => add(g, new T.SphereGeometry(0.07, 6, 5), toon(hx(L.color)), [x, 0.03, 0.03], null, 0));
   if (L && L.t >= 3 && L.legs === 'roots') [-0.12, 0, 0.12].forEach(x => add(g, new T.ConeGeometry(0.04, 0.2, 5), toon(hx(L.color)), [x, 0.05, 0.05], [Math.PI, 0, 0], 0));
@@ -755,12 +755,39 @@ function person(look, muts, ML) {
     if (sh === 'antennae') [-1, 1].forEach(sd => { add(g, new T.CylinderGeometry(0.01, 0.01, 0.25, 4), hc, [sd * 0.08, y + 0.05, 0], [0, 0, -sd * 0.3], 0); add(g, new T.SphereGeometry(0.03, 5, 4), glow(hx(H.glow)), [sd * 0.12, y + 0.17, 0], null, 0); });
     if (sh === 'facets') add(g, new T.OctahedronGeometry(0.1), toon(hx(H.glow)), [0, y + 0.02, 0], null, 1.1);
     if (sh === 'tendrils') [-0.08, 0.08].forEach(x => add(g, new T.CylinderGeometry(0.015, 0.008, 0.22, 4), hc, [x, 0.86 + lift, 0.12], null, 0)); }
+  if (RIG && look.style) dress(g, look, { lift, bw, hx, H, Tq, A, L });
   if (RIG) rigUp(g, MK, { lift, stilt, bw });
   if (look.height && look.height !== 1) g.scale.multiplyScalar(Math.max(0.88, Math.min(1.12, look.height)));
   return g;
 }
 
 
+/* v0.188: clothes on the jointed figures. Each piece says which body zone it belongs to, so it moves with that part. */
+function dress(g, look, o) {
+  const lift = o.lift, bw = o.bw, hx = o.hx, Z = (zone, geo, m, pos, rot, ol) => { const q = add(g, geo, m, pos, rot, ol == null ? 0 : ol); q.userData.zone = zone; return q; };
+  const dark = c => { const v = hx(c); return (((v >> 16 & 255) * 0.55) << 16) | (((v >> 8 & 255) * 0.55) << 8) | ((v & 255) * 0.55); }, st = look.style, suit = look.suit, hy = 1.03 + lift, ty = 0.6 + lift;
+  const legs = (fn) => [-0.09, 0.09].forEach(fn), arms = (fn) => [-1, 1].forEach(sd => fn(sd, sd * (0.27 + (bw - 1) * 0.2)));
+  const boots = c => legs(x => Z('legs', box(0.11, 0.07, 0.18), toon(c), [x, 0.035, 0.03], null, 1.05));
+  if (st === 'tactical') { Z('torso', box(0.42 * bw, 0.3, 0.34), toon(0x2e3326), [0, ty + 0.05, 0], null, 1.04); [-0.1, 0.1].forEach(x => Z('torso', box(0.08, 0.08, 0.04), toon(0x3a4030), [x, ty - 0.02, 0.18], null, 0));
+    Z('torso', new T.TorusGeometry(0.22 * bw, 0.025, 4, 16), toon(0x1e2018), [0, 0.38 + lift, 0], [Math.PI / 2, 0, 0], 0); legs(x => Z('legs', box(0.09, 0.07, 0.05), toon(0x2e3326), [x, 0.19, 0.07], null, 0)); boots(0x1a1a18);
+    Z('head', new T.CylinderGeometry(0.17, 0.19, 0.06, 12), toon(dark(suit)), [0.02, hy + 0.15, 0], [0, 0, -0.15], 0); }
+  if (st === 'coveralls') { [-0.08, 0.08].forEach(x => Z('torso', box(0.04, 0.32, 0.02), toon(dark(suit)), [x, ty + 0.08, 0.21], null, 0)); Z('torso', box(0.2, 0.14, 0.03), toon(dark(suit)), [0, ty - 0.08, 0.21], null, 0);
+    Z('torso', new T.TorusGeometry(0.22 * bw, 0.022, 4, 16), toon(0x5a4632), [0, 0.39 + lift, 0], [Math.PI / 2, 0, 0], 0); Z('torso', box(0.08, 0.09, 0.05), toon(0x5a4632), [0.17, 0.36 + lift, 0.12], null, 0); boots(0x3a2e22);
+    Z('head', new T.SphereGeometry(0.2, 10, 6, 0, 6.283, 0, 1.2), toon(suit && hx(suit)), [0, hy + 0.03, 0], null, 0); Z('head', box(0.2, 0.02, 0.12), toon(hx(suit)), [0, hy + 0.08, 0.18], null, 0); }
+  if (st === 'coat') { Z('torso', new T.CylinderGeometry(0.22 * bw, 0.27 * bw, 0.62, 10, 1, true), toon(0xf4f4f0, { side: T.DoubleSide }), [0, ty - 0.08, 0], null, 0); Z('torso', box(0.14, 0.1, 0.03), toon(hx(suit)), [0, ty + 0.18, 0.2], null, 0);
+    arms((sd, x) => { Z('arms', new T.CylinderGeometry(0.062, 0.058, 0.22, 6), toon(0xf4f4f0), [x, 0.71 + lift, 0], null, 0); Z('arms', new T.CylinderGeometry(0.058, 0.055, 0.2, 6), toon(0xf4f4f0), [x, 0.51 + lift, 0], null, 0); }); }
+  if (st === 'scrubs') { Z('torso', box(0.12, 0.1, 0.02), toon(dark(suit)), [0, ty + 0.16, 0.21], [0, 0, Math.PI / 4], 0); Z('head', new T.SphereGeometry(0.2, 10, 6, 0, 6.283, 0, 1.25), toon(hx(suit)), [0, hy + 0.02, 0], null, 0); }
+  if (st === 'apron') { Z('torso', box(0.32 * bw, 0.5, 0.02), toon(0xf4f4f0), [0, ty - 0.08, 0.22], null, 0); Z('head', new T.CylinderGeometry(0.15, 0.13, 0.2, 10), toon(0xf4f4f0), [0, hy + 0.22, 0], null, 0); Z('head', new T.SphereGeometry(0.17, 10, 6), toon(0xf4f4f0), [0, hy + 0.33, 0], null, 0); }
+  if (st === 'street') { Z('torso', new T.TorusGeometry(0.12, 0.03, 5, 14), toon(dark(suit)), [0, 0.85 + lift, 0], [Math.PI / 2, 0, 0], 0); boots(0x2a2622); }
+  if (st === 'pjs') { [0.45, 0.6, 0.75].forEach(y => Z('torso', new T.TorusGeometry(0.215 * bw, 0.012, 4, 16), toon(0xf4f4f0), [0, y + lift, 0], [Math.PI / 2, 0, 0], 0)); legs(x => Z('legs', new T.CylinderGeometry(0.07, 0.07, 0.02, 6), toon(0xf4f4f0), [x, 0.12, 0], null, 0)); }
+  if (st === 'spacesuit') { Z('torso', new T.CylinderGeometry(0.26 * bw, 0.27 * bw, 0.52, 10), toon(0xe8e8e4), [0, ty, 0], null, 1.03); Z('torso', box(0.16, 0.1, 0.03), toon(hx(suit)), [0, ty + 0.06, 0.26], null, 0); Z('torso', box(0.3, 0.38, 0.16), toon(0xd0d0cc), [0, ty + 0.04, -0.25], null, 1.04);
+    Z('head', new T.SphereGeometry(0.27, 14, 10), new T.MeshBasicMaterial({ color: 0x9fd0ff, transparent: true, opacity: 0.32, depthWrite: false }), [0, hy, 0], null, 0); Z('torso', new T.TorusGeometry(0.2, 0.04, 6, 16), toon(0xb0b0ac), [0, 0.86 + lift, 0], [Math.PI / 2, 0, 0], 0); boots(0xd0d0cc);
+    arms((sd, x) => Z('arms', new T.SphereGeometry(0.07, 6, 5), toon(0xd0d0cc), [x, 0.38 + lift, 0], null, 0)); }
+  if (st === 'kids') { Z('torso', new T.CircleGeometry(0.05, 5), toon(0xfff0a0), [0.08, ty + 0.08, 0.215], null, 0); boots(0x3a6ab2); }
+  if (st === 'formal') { Z('torso', box(0.05, 0.26, 0.02), toon(0xa02030), [0, ty + 0.05, 0.215], null, 0); Z('torso', box(0.12, 0.05, 0.022), toon(0xf4f4f0), [0, ty + 0.2, 0.21], null, 0); }
+  if (st === 'blur') { const cs = [0xd8b090, 0xc09070, 0xe8c8a8, 0xb08060]; let k = 0;   // a pixel square for decency (the figures have nothing to hide; it's a joke)
+    for (const zz of [0.2, -0.2]) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) Z('torso', box(0.095, 0.095, 0.03), new T.MeshBasicMaterial({ color: cs[k++ % cs.length] }), [-0.095 + c * 0.095, 0.38 + lift + r * 0.095, zz * bw], null, 0); }
+}
 /* v0.186: joints for the figures: the same parts, hung on hips, knees, shoulders, elbows, hands and a neck so they can walk, sit, reach and hold things */
 function rigUp(g, MK, o) {
   const lift = o.lift, hipY = 0.36 + lift, kneeY = 0.18 * o.stilt, sx = 0.27 + (o.bw - 1) * 0.2, shY = 0.82 + lift, elY = 0.6 + lift, haY = 0.37 + lift, nkY = 0.86 + lift;
@@ -769,7 +796,7 @@ function rigUp(g, MK, o) {
   const torso = G(g, 0, hipY, 0), head = G(torso, 0, nkY - hipY, 0), hipL = G(g, -0.09, hipY, 0), hipR = G(g, 0.09, hipY, 0), knL = G(hipL, 0, kneeY - hipY, 0), knR = G(hipR, 0, kneeY - hipY, 0);
   const shL = G(torso, -sx, shY - hipY, 0), shR = G(torso, sx, shY - hipY, 0), elL = G(shL, 0, elY - shY, 0), elR = G(shR, 0, elY - shY, 0), haL = G(elL, 0, haY - elY, 0.02), haR = G(elR, 0, haY - elY, 0.02);
   const abs = new Map([[g, [0, 0, 0]], [torso, [0, hipY, 0]], [head, [0, nkY, 0]], [hipL, [-0.09, hipY, 0]], [hipR, [0.09, hipY, 0]], [knL, [-0.09, kneeY, 0]], [knR, [0.09, kneeY, 0]], [shL, [-sx, shY, 0]], [shR, [sx, shY, 0]], [elL, [-sx, elY, 0]], [elR, [sx, elY, 0]]]);
-  kids.forEach((m, i) => { if (!m.isMesh) return; const z = at(0, i), P = m.position; let to = g;
+  kids.forEach((m, i) => { if (!m.isMesh) return; const z = m.userData.zone || at(0, i), P = m.position; let to = g;
     if (z === 'legs') { if (Math.abs(P.x) < 0.04 && P.y > 0.15) to = torso; else if (Math.abs(P.x) < 0.04) to = g; else { const L = P.x < 0; to = P.y >= kneeY ? (L ? hipL : hipR) : (L ? knL : knR); } }
     else if (z === 'torso') to = torso;
     else if (z === 'arms') { const L = P.x < 0; to = P.y >= elY - 0.01 ? (L ? shL : shR) : (L ? elL : elR); }

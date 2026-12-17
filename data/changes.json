@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.188.0",
+   "date": "Dec 16, 2026",
+   "title": "3D pass, step 4: clothes",
+   "items": [
+    "On shift, people wear their department's colour in that job's style: tactical vest, belt, knee pads and beret for security; coveralls with straps, tool belt and cap for engineering, fabrication, logistics, life support, farming and husbandry; a long white lab coat for science; scrubs and a cap for medical; an apron and chef's hat in the galley; smart street clothes for teachers and culture; a space suit with a helmet and backpack for EVA; jumpsuits for command, helm, flight and comms.",
+    "Off duty, adults wear their own top (their look's colour) with trousers and shoes. At night, striped pyjamas. At weddings, their best, with a tie.",
+    "Kids under 18 wear their own kids' outfit at all times, whatever they're doing.",
+    "Adults in the shower, the bath or being examined at the clinic are drawn bare with a Sims-style pixel square (the figures have nothing to hide; it's a joke). They put down whatever they were holding.",
+    "Clothes are on the New deck look only; Classic stays as it was. Styles, colours and which activities get the blur are in the data for the Builder."
+   ]
+  },
+  {
    "v": "v0.187.0",
    "date": "Dec 16, 2026",
    "title": "3D pass, step 3: poses, props and using the furniture",

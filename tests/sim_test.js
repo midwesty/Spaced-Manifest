@@ -4037,5 +4037,16 @@ SIM.advance(1440 * 2); sane(SIM.S);
   S.company = { name: 'Test Co', rooms: { warehouse: 1 } }; const w = A.sellBreedWhy(key, 1); if (w.includes('economy')) ok(true, 'economy off here'); else {
     ok(w === '', 'with a warehouse it can sell: ' + w); const t0 = A.econ ? A.econ().treasury : 0, p1 = A.breedPrice(key); ok(A.sellBreed(key, 3) === '' && hb.count === 3, 'sold three'); ok(A.breedPrice(key) < p1, 'the price dips after selling a lot'); ok(A.sellBreedWhy(key, 2).includes('breeding pair'), 'always keeps a breeding pair'); }
 }
+
+// ---- 188. v0.188: outfits by job, kids, street clothes, the blur ----
+{
+  const A = freshSim(); A.newGame(1881); A.createCaptain({ name: { first: 'O', last: 'Fit' } }); const S = A.S;
+  const p = A.S.order.map(id => S.people[id]).find(q => !q.isCaptain && A.ageOf(q) >= 18);
+  p.act = { id: 'shower', pose: 'stand' }; ok(A.outfitOf(p).kind === 'bare' && A.outfitOf(p).look.style === 'blur', 'an adult in the shower gets the pixel blur');
+  p.act = { id: 'work' }; const dep = p.duty && A.D.duty[p.duty] && A.D.duty[p.duty].dept; if (dep) ok(A.outfitOf(p).kind === 'uniform' && A.outfitOf(p).look.style === (A.D.life.outfits.styles[dep] || 'jumpsuit'), 'on shift: the department’s uniform style (' + dep + ')');
+  p.act = { id: 'read' }; ok(A.outfitOf(p).look.style === 'street' && A.outfitOf(p).look.pants, 'off duty: their own top and trousers');
+  p.act = { id: 'sleep' }; ok(A.outfitOf(p).kind === 'sleep', 'asleep: sleepwear');
+  const kid = Object.assign({}, p, { id: 'KID1', ageY: 9, ageAtSleep: 9 }); for (const a of ['shower', 'bath', 'sleep', 'work', 'read']) { kid.act = { id: a }; ok(A.outfitOf(kid).kind === 'kids', 'a child wears their kids’ clothes (' + a + ')'); }
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

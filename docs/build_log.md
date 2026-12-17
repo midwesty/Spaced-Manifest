@@ -1,5 +1,16 @@
 # Build log
 
+## v0.188.0 — 3D pass, step 4: clothes (Dec 16, 2026)
+- On shift, people wear their department's colour in that job's style:
+  - tactical vest, belt, knee pads and beret for security;
+  - coveralls with straps, tool belt and cap for engineering, fabrication, logistics, life support, farming and husbandry;
+  - a long white lab coat for science; scrubs and a cap for medical; an apron and chef's hat in the galley;
+  - smart street clothes for teachers and culture; a space suit with a helmet and backpack for EVA;
+  - jumpsuits for command, helm, flight and comms.
+- Off duty, adults wear their own top (their look's colour) with trousers and shoes. At night, striped pyjamas. At weddings, their best, with a tie.
+- Kids under 18 wear their own kids' outfit at all times, whatever they're doing.
+- Adults in the shower, the bath or being examined at the clinic are drawn bare with a Sims-style pixel square (the figures have nothing to hide; it's a joke). They put down whatever they were holding.
+- Clothes are on the New deck look only; Classic stays as it was. Styles, colours and which activities get the blur are in the data for the Builder.
 ## v0.187.0 — 3D pass, step 3: poses, props and using the furniture (Dec 16, 2026)
 - People on the deck now look like they're doing what they're doing. They sit at the bridge, comms and archive (on a seat), kneel at the reactor and in hydroponics, bend over the xeno lab, reach, take calls, and lie down to sleep, nap or bathe.
 - They hold things: clipboards, tablets, phones, books, mugs, trays, crates, pans, wrenches, hammers, mops, medkits, rifles, watering cans, beakers, guitars, dumbbells, fishing rods, paintbrushes.

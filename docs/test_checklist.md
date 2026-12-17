@@ -1031,3 +1031,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Zoom in during a shift: cooks stir pans, medics carry medkits, bridge crew sit and type, reactor crew kneel and hammer, guards hold rifles.
 - [ ] Off shift: people read books, sip coffee, play guitar, use phones and tablets, lift weights, sleep lying down.
 - [ ] Settings → Deck look: Classic still works.
+
+## v0.188 — clothes
+- [ ] On shift: security in vests, engineers in coveralls and caps, scientists in lab coats, medics in scrubs, cooks in aprons and chef hats, EVA crew in space suits.
+- [ ] Off duty: own top with trousers; asleep: striped pyjamas; at a wedding: a tie.
+- [ ] Kids always in their kids' outfit. Adults in the shower/bath/clinic get the pixel square.

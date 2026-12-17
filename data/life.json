@@ -5307,8 +5307,45 @@
       "uniform": "{dept} uniform",
       "formal": "their best clothes",
       "sleep": "sleepwear",
-      "own": "their own clothes"
-    }
+      "own": "their own clothes",
+      "kids": "their kids' clothes",
+      "bare": "nothing at all (pixelated, for decency)"
+    },
+    "styles": {
+      "command": "jumpsuit",
+      "helm": "jumpsuit",
+      "security": "tactical",
+      "flight": "jumpsuit",
+      "engineering": "coveralls",
+      "fabrication": "coveralls",
+      "logistics": "coveralls",
+      "eva": "spacesuit",
+      "life_support": "coveralls",
+      "agriculture": "coveralls",
+      "husbandry": "coveralls",
+      "galley": "apron",
+      "medical": "scrubs",
+      "science": "coat",
+      "comms": "jumpsuit",
+      "education": "street",
+      "culture": "street"
+    },
+    "streetPants": [
+      "#2e4a6e",
+      "#3a3a3a",
+      "#5a4a3a",
+      "#6a6a5a",
+      "#2a3a2a",
+      "#4a3a5a"
+    ],
+    "kids": "#e8a030",
+    "sleepStyle": "pjs",
+    "blurActs": [
+      "shower",
+      "bath",
+      "clinic"
+    ],
+    "_note2": "v0.188: styles = how each department's uniform looks (jumpsuit, tactical, coveralls, coat, scrubs, apron, street, spacesuit). Off duty, adults wear their own top (their look's colour) with trousers from streetPants. Under-18s wear the kids outfit at all times. Adults in blurActs are drawn bare with a pixel blur. Placeholders for the Builder."
   },
   "mishaps": {
     "on": false,
@@ -5555,5 +5592,17 @@
       }
     }
   },
-  "splice": { "_note": "v0.183: splicing people: a child grown from two people's banked DNA in a gestation tank (the room at Mk mk or higher). Blocked if they share family within relatedDepth generations (3 = great-grandparents); a clone counts as the person it was copied from. odds at the embryo check. Placeholders for the Builder.", "room": "cloning_lab", "mk": 2, "cost": { "medicine": 20, "exotics": 2 }, "embryoDays": 2, "gestDays": 30, "odds": 0.7, "relatedDepth": 3 }
+  "splice": {
+    "_note": "v0.183: splicing people: a child grown from two people's banked DNA in a gestation tank (the room at Mk mk or higher). Blocked if they share family within relatedDepth generations (3 = great-grandparents); a clone counts as the person it was copied from. odds at the embryo check. Placeholders for the Builder.",
+    "room": "cloning_lab",
+    "mk": 2,
+    "cost": {
+      "medicine": 20,
+      "exotics": 2
+    },
+    "embryoDays": 2,
+    "gestDays": 30,
+    "odds": 0.7,
+    "relatedDepth": 3
+  }
 }

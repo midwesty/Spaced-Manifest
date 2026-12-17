@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.187.0';
+const VERSION = '0.188.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -4644,13 +4644,15 @@ function hearing0(caseId) {
   sentence(c.id, sid, true); log(who.replace(/^./, x => x.toUpperCase()) + ' found ' + fullName(p) + ' guilty and chose ' + s.label.toLowerCase() + '.', 'info');
   return { guilty, votes, who, sentence: sid };
 }
-function outfitOf(p) {   // v0.50: what someone is wearing right now
+function outfitOf(p) {   // v0.50: what someone is wearing right now; v0.188: styles by job, kids' clothes, street clothes, the pixel blur
   const O = D.life.outfits; if (!O) return { kind: 'own', look: p.look };
-  const dept = p.duty && D.duty[p.duty] && D.duty[p.duty].dept, lab = (k, dp) => O.labels[k].replace('{dept}', dp ? ((D.departments.find(x => x.id === dp) || {}).label || dp) : '');
-  if ((p.moodlets || []).some(m => /wedding|Just married/.test(m.text) && m.until - S.t > (/^Just married/.test(m.text) ? 3 : 1) * DAY)) return { kind: 'formal', label: lab('formal'), look: Object.assign({}, p.look, { suit: O.formal }) };
-  if (p.act && p.act.id === 'sleep') return { kind: 'sleep', label: lab('sleep'), look: Object.assign({}, p.look, { suit: O.sleep }) };
-  if (dept && O.uniform[dept] && p.act && p.act.id === 'work') return { kind: 'uniform', label: lab('uniform', dept), look: Object.assign({}, p.look, { suit: O.uniform[dept] }) };
-  return { kind: 'own', label: lab('own'), look: p.look };
+  const dept = p.duty && D.duty[p.duty] && D.duty[p.duty].dept, lab = (k, dp) => (O.labels[k] || k).replace('{dept}', dp ? ((D.departments.find(x => x.id === dp) || {}).label || dp) : ''), L = p.look || {};
+  if (O.kids && ageOf(p) < 18) return { kind: 'kids', label: lab('kids'), look: Object.assign({}, L, { suit: O.kids, style: 'kids' }) };   // children wear their own outfit at all times
+  if (O.blurActs && p.act && O.blurActs.includes(p.act.id)) return { kind: 'bare', label: lab('bare'), look: Object.assign({}, L, { suit: L.skin || '#c98d63', style: 'blur' }) };
+  if ((p.moodlets || []).some(m => /wedding|Just married/.test(m.text) && m.until - S.t > (/^Just married/.test(m.text) ? 3 : 1) * DAY)) return { kind: 'formal', label: lab('formal'), look: Object.assign({}, L, { suit: O.formal, style: 'formal' }) };
+  if (p.act && p.act.id === 'sleep') return { kind: 'sleep', label: lab('sleep'), look: Object.assign({}, L, { suit: O.sleep, style: O.sleepStyle || '' }) };
+  if (dept && O.uniform[dept] && p.act && p.act.id === 'work') return { kind: 'uniform', label: lab('uniform', dept), look: Object.assign({}, L, { suit: O.uniform[dept], style: (O.styles || {})[dept] || 'jumpsuit' }) };
+  const SP = O.streetPants; return { kind: 'own', label: lab('own'), look: SP ? Object.assign({}, L, { style: 'street', pants: SP[hstr(String(p.id) + 'pants') % SP.length] }) : L };
 }
 function habitOf(p) { const Hb = D.life.habits; if (!Hb || tr(p, 'vice') < Hb.viceAbove) return null; if (!p.habit) p.habit = Hb.kinds[hstr(p.id + 'habit') % Hb.kinds.length].id; return Hb.kinds.find(k => k.id === p.habit); }
 function habitsDay() {
