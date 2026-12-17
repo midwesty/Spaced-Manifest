@@ -1,5 +1,9 @@
 # Build log
 
+## v0.178.0 — genetics pass, step 6: fertility (Dec 16, 2026)
+- Crossbreeds still start sterile most of the time (20% fertile at the embryo check), but now you can improve the odds: crossing a crossbreed back to one of its parent lines (a backcross) adds 25%, and each fertile crossbreed parent adds 30% (up to 90%). The Crossbreed with list shows "backcross" and the fertile chance for each partner.
+- 🧬 Fertility work: on a sterile crossbreed line, a mutation-lab job (6 days, 6 medicine and 1 exotic, uses a lab slot) with a 35% chance to make the whole breed fertile. Try again if it doesn't take.
+- Clones stay exactly as fertile as the original (a sterile one can still turn fertile by a copying error, as before). Step 5 (inheritance) was done in v0.174.
 ## v0.177.0 — genetics pass, step 4: crossbreeds take lab time (Dec 16, 2026)
 - A cross goes to the lab now instead of being born on the spot: ① embryo check after 2 days (did it take? does it look fertile?), ② gestation by size (5 days for the smallest animals up to 20 for the biggest), then it's born.
 - Newborn crosses are youngsters for 10–30 days (by size). While young, exposing them in the mutation lab costs half, works a quarter better, and causes no bad reactions: the time to shape a new line.

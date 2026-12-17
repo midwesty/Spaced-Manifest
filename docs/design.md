@@ -400,3 +400,7 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Lab stages (v0.177)
 - husbandry.json breeding.stages. S.labJobs [{id, kind:'cross', a, b, stage embryo|gestation, since, until, size, fertile}]. Crossing rolls take/fertile at the embryo check. Born crosses get h.juvUntil. Juvenile: mutCost × juvCostMul, ep × juvEpMul, no strain reactions. Switch labStages.
+
+## Fertility (v0.178)
+- fertileOdds(a, b) = cross.fertileChance + breeds.backcrossBonus (a crossbreed crossed with a line sharing its lineage) + breeds.fertileParentBonus per fertile crossbreed parent, capped at breeds.fertileCap. Rolled at the embryo check (or at once with lab stages off).
+- breeds.work: Fertility work lab job (kind 'fert'): days, cost, chance → makeFertile for the whole breed.

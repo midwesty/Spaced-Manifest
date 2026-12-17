@@ -3937,5 +3937,21 @@ SIM.advance(1440 * 2); sane(SIM.S);
     S.cfg.switches.labStages = false; ok(A.labSlots() === 99, 'switch off: no lab stages');
   }
 }
+
+// ---- 178. v0.178: fertility: backcrossing, fertile parents, gene-lab work ----
+{
+  const A = freshSim(); A.newGame(1781); A.createCaptain({ name: { first: 'F', last: 'Ert' } }); const S = A.S;
+  S.res.metals = 5000; S.res.parts = 900; S.res.medicine = 500; S.res.exotics = 50; S.res.food = 500; S.res.crystals = 200;
+  for (const t of ['husbandry', 'mutation_lab']) { let sp = null; for (let y = 8; y <= 15 && !sp; y++) for (let x = 4; x <= 28 && !sp; x++) if (!A.canBuild(t, x, y, {})) sp = [x, y]; ok(sp && A.build(t, sp[0], sp[1], {}) === '', 'built ' + t); } S.rooms.forEach(r => { r.built = true; r.cond = 100; }); if (A.relink) A.relink();
+  S.herds = [{ id: S.uid++, src: 'earth', sp: 'dog', count: 2, tame: 9, health: 90 }, { id: S.uid++, src: 'earth', sp: 'goat', count: 2, tame: 9, health: 90 }]; const dogs = S.herds[0], goats = S.herds[1];
+  const base = A.D.hb.breeding.cross.fertileChance; ok(A.fertileOdds(dogs.id, goats.id) === base, 'a first cross: the base chance (' + base + ')');
+  S.cfg.switches.labStages = false; let t = 0; while (!S.herds.some(h => h.src === 'hybrid') && t++ < 60) A.crossbreed(dogs.id, goats.id); const hy = S.herds.find(h => h.src === 'hybrid');
+  ok(hy, 'a cross is born: ' + A.canCross(dogs.id, goats.id)); if (hy) { hy.count = 2; hy.hybrid.fertile = false; const g = S.genes['hybrid:' + hy.sp]; if (g) g.hybrid.fertile = false;
+    ok(A.isBackcross(hy.id, dogs.id) && A.fertileOdds(hy.id, dogs.id) > base, 'crossing back to a parent line raises the odds (' + A.fertileOdds(hy.id, dogs.id) + ')');
+    S.cfg.switches.labStages = true; const w = A.fertWorkWhy(hy.id); ok(w === '', 'fertility work can start: ' + w);
+    if (!w) { ok(A.fertWork(hy.id) === '' && S.labJobs.some(j => j.kind === 'fert'), 'gene-lab work takes a lab slot'); ok(A.fertWorkWhy(hy.id).includes('Already'), 'once at a time');
+      let done = false; for (let d = 0; d < 10; d++) { A.advance(A.DAY); if (!S.labJobs.some(j => j.kind === 'fert')) { done = true; break; } } ok(done, 'and finishes in its days'); }
+    hy.hybrid.fertile = true; ok(A.fertileOdds(hy.id, dogs.id) > A.fertileOdds(dogs.id, goats.id) + 0.4, 'a fertile parent line helps too'); }
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

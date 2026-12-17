@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.178.0",
+   "date": "Dec 16, 2026",
+   "title": "genetics pass, step 6: fertility",
+   "items": [
+    "Crossbreeds still start sterile most of the time (20% fertile at the embryo check), but now you can improve the odds: crossing a crossbreed back to one of its parent lines (a backcross) adds 25%, and each fertile crossbreed parent adds 30% (up to 90%). The Crossbreed with list shows \"backcross\" and the fertile chance for each partner.",
+    "🧬 Fertility work: on a sterile crossbreed line, a mutation-lab job (6 days, 6 medicine and 1 exotic, uses a lab slot) with a 35% chance to make the whole breed fertile. Try again if it doesn't take.",
+    "Clones stay exactly as fertile as the original (a sterile one can still turn fertile by a copying error, as before). Step 5 (inheritance) was done in v0.174."
+   ]
+  },
+  {
    "v": "v0.177.0",
    "date": "Dec 16, 2026",
    "title": "genetics pass, step 4: crossbreeds take lab time",

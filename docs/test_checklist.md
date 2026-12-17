@@ -987,3 +987,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] A third cross while two are in the lab: told the slots are busy.
 - [ ] Expose the youngster: cheaper (cost shown on the list) and no bad reactions while young.
 - [ ] Stop a cross: it asks first, then it's gone.
+
+## v0.178 — fertility
+- [ ] Crossbreed with: partner options show "backcross" and a fertile %.
+- [ ] A sterile crossbreed shows 🧬 Fertility work; it goes into 🔬 In the lab and tells you if it worked after 6 days.
