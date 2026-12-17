@@ -1113,3 +1113,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Launch a mission: the live view cuts outside for a few seconds, then back. Same when the team returns, and when docking.
 - [ ] Your friend posts a fleet message: a call card with their captain's face pops up in the live view. Answer goes to Comms.
 - [ ] Settings: turning off cut-ins and calls works.
+## v0.205 — work waiting, backup duties, staffing board
+- [ ] Crew → Staffing: Managers folded at the top; Now column shows ● / ○ / ▲ per person's duty.
+- [ ] Give your medic a backup of Construction while nobody's hurt and something is queued: they show "backup" and build; when someone gets hurt (or the building finishes) they go back.
+- [ ] Filters: ○ Nothing to do, On backup, No backup set, a department. Department summary shows backlogs.
+- [ ] On a phone: the List layout; Change duty and Backup work there. On wide screens: filters in the left column.

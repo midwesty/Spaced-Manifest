@@ -1,5 +1,12 @@
 # Build log
 
+## v0.205.0 — work waiting, backup duties, the new staffing board (Dec 17, 2026)
+- **Work waiting**: every duty knows whether it has work right now: ● work waiting, ○ nothing to do right now, ▲ more work than hands. Construction looks at the build queue, repair crews at worn rooms, medics at the hurt and sick, revival at sleepers being woken, guards at the brig, animal crews at the herds, teachers at school-age kids, and so on. Full-shift jobs (cooking, the reactor, the helm…) always have work.
+- **Backup duty**: give anyone a backup. When their own job runs dry they move to it (a surgeon with no patients helps with construction), and go back as soon as work comes in. Leave it empty and they stay at their post. The duty picker has it too.
+- **Crew → Staffing, rebuilt**: managers fold away at the top; then filters (search, ○ nothing to do, on backup, no backup set, no duty, department) and a department summary (how many, ▲ backlog, ○ idle); then the board with two new columns, **Now** (their duty and its work state, "backup" when they're covering) and **Backup** (a picker right there). Tap a square to pick a duty in that department (it opens on the right on wide screens).
+- **☰ List** layout for phones (the default on narrow screens): one card per person with their duty, work state, Change duty and Backup. ▦ Board switches back.
+- Wide screens: filters and department summaries in the left column.
+- Data: data/work.json says how each duty finds its work, for the Builder.
 ## v0.204.0 — watch a friend, cut-ins and calls in the live view (Dec 17, 2026)
 - **👀 Watch a friend's ship**: the live view has a ship picker at the top ("Our ship" or any fleetmate whose ship plans have come through). Watch their crew go about their day inside (follow, ride along, first person) or see their ship from outside. It's built from their latest plans, refreshed every few minutes: a window, never a remote control.
 - **Cut-ins**: the live view cuts to the outside for a few seconds when a mission launches, a team comes back aboard, or we dock with another ship, then goes back to what you were watching (with a spoken caption).

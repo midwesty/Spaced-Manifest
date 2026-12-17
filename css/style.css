@@ -557,3 +557,9 @@ kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; font-fa
 @keyframes callin { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
 body.calm .minicall { animation: none; }
 .minisrc { max-width: 9.5rem; font-size: .8rem; }
+/* v0.205: staffing board */
+.sboard tbody th { position: sticky; left: 0; background: var(--panel); z-index: 1; text-align: left; }
+.sboard td.sbnow { white-space: nowrap; font-size: .8rem; }
+.sboard thead th:nth-child(2), .sboard thead th:nth-child(3) { vertical-align: bottom; }
+.bksel { max-width: 10rem; font-size: .8rem; }
+#wl #sfside .card { margin-bottom: 8px; }

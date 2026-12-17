@@ -73,6 +73,7 @@ def steps(pg, name):
     if pg.locator('#walkcard').count() < 1: errors.append(f'{name}: no walkthrough card on a new game')
     pg.evaluate('UI_DEBUG.tipsOff()'); pg.wait_for_timeout(150)
     if pg.evaluate('UI_DEBUG.paused'): errors.append(f'{name}: turning tips off did not unpause')
+    pg.evaluate("SIM.S.cfg.sickness = 'off'")   # v0.200: random illness would make later steps flaky; the Health step turns it on for itself
     pg.screenshot(path=f'{SHOTS}/{name}_3_ship.png', full_page=True)
     if pg.evaluate('V3D.ok') and pg.evaluate('!!UI_DEBUG.deck'):   # v0.186: jointed figures, and the Classic look switch
         pg.wait_for_timeout(600)
@@ -292,8 +293,14 @@ def steps(pg, name):
     pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pgrid'); pg.click('#pgrid'); pg.wait_for_selector('.dgrid')
     pg.screenshot(path=f'{SHOTS}/{name}_5h_picker.png', full_page=False)
     pg.locator('.dtile:not([aria-disabled])').first.click(); pg.wait_for_timeout(150)
-    pg.keyboard.press('Escape'); pg.click('[data-tab="crew"]'); pg.click('[data-csub="staffing"]'); pg.wait_for_selector('.sboard')
+    pg.keyboard.press('Escape'); pg.click('[data-tab="crew"]'); pg.click('[data-csub="staffing"]'); pg.wait_for_selector('.sboard, #sflist')
     pg.screenshot(path=f'{SHOTS}/{name}_5i_board.png', full_page=False); no_overflow(pg, name, 'staffing board')
+    bk = pg.locator('[data-bk]').first   # v0.205: backup duties
+    if bk.count():
+        bid = bk.get_attribute('data-bk'); bk.select_option('construct'); pg.wait_for_timeout(200)
+        if pg.evaluate(f"SIM.S.people['{bid}'].backup") != 'construct': errors.append(f'{name}: backup duty did not save')
+        pg.evaluate(f"SIM.setBackup('{bid}', null)")
+    pg.click('[data-sfmode="list"]'); pg.wait_for_selector('#sflist'); pg.screenshot(path=f'{SHOTS}/{name}_5j_stafflist.png', full_page=False); pg.click('[data-sfmode="board"]'); pg.wait_for_selector('.sboard')
     if pg.locator('#mgrs').count() != 1: errors.append(f'{name}: no managers card')
     pg.click('#camfold'); pg.wait_for_timeout(50)
     if pg.locator('#cambar.folded').count() != 1: errors.append(f'{name}: CAM did not fold')
@@ -345,13 +352,14 @@ def steps(pg, name):
     if pg.locator('.lifeline li').count() < 1: errors.append(f'{name}: life story is empty')
     else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_5r_life.png')
     pg.click('#sheetclose'); pg.wait_for_timeout(200); pg.evaluate("UI_DEBUG.recSeg = 'stats'; UI_DEBUG.recQ = ''")
-    dead = pg.evaluate("(() => { SIM.D.rec.memory.lastWordsChance = 1; const q = SIM.S.order.map(id => SIM.S.people[id]).find(x => x && !x.isCaptain && x.state === 'active'); if (!q) return null; SIM.kill(q, 'of old age'); return q.id; })()")   # v0.198: memory on the card
+    dead = pg.evaluate("(() => { SIM.D.rec.memory.lastWordsChance = 1; const q = SIM.S.order.map(id => SIM.S.people[id]).find(x => x && !x.isCaptain && x.state === 'asleep'); if (!q) return null; SIM.kill(q, 'of old age'); return q.id; })()")   # v0.198: memory on the card (a sleeper, so the crew stays whole for later steps)
     if dead:
         pg.evaluate(f"UI_DEBUG.openPerson('{dead}')"); pg.wait_for_timeout(300)
         if 'Remembered and kept' not in pg.inner_text('.sheet'): errors.append(f'{name}: no memory section on a dead person’s card')
         else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_5r_memory.png')
         pg.click('#sheetclose'); pg.wait_for_timeout(200)
     pg.click('[data-lseg="log"]'); pg.click('[data-tab="crew"]'); pg.wait_for_timeout(150)
+    pg.evaluate("SIM.S.cfg.sickness = 'mild'")
     sk = pg.evaluate("(() => { const q = SIM.S.order.map(id => SIM.S.people[id]).find(x => x && !x.isCaptain && x.state === 'active'); if (!q || !SIM.infect(q, 'void_flu', 'test')) return null; q.ill.stage = 'sick'; q.ill.until = SIM.S.t + SIM.DAY * 3; q.ill.contacts = [SIM.S.captain]; return q.id; })()")   # v0.200: Health
     if sk:
         pg.click('[data-csub="health"]'); pg.wait_for_timeout(200)
@@ -361,6 +369,7 @@ def steps(pg, name):
             if not pg.evaluate(f"SIM.S.people['{sk}'].quarantine"): errors.append(f'{name}: quarantine button did not work')
             pg.screenshot(path=f'{SHOTS}/{name}_5h_health.png', full_page=False)
         pg.evaluate(f"(() => {{ const q = SIM.S.people['{sk}']; delete q.ill; q.quarantine = false; }})()"); pg.click('[data-csub="people"]'); pg.wait_for_timeout(150)
+    pg.evaluate("SIM.S.cfg.sickness = 'off'")
     pg.evaluate("const c = SIM.S.people[SIM.S.captain]; SIM.dose(c, 'abyssal', 'legs', 105); SIM.dose(c, 'volcanic', 'arms', 105); SIM.dose(c, 'bioelectric', 'head', 105); SIM.dose(c, 'fungal', 'torso', 62)")
     pg.click(f'[data-person="{pg.evaluate("SIM.S.captain")}"]'); pg.wait_for_selector('text=Body changes')
     pg.locator('.bodyfig').screenshot(path=f'{SHOTS}/{name}_5c_body.png')
@@ -1022,11 +1031,12 @@ def steps(pg, name):
         pg.wait_for_function("SIM.S.fh && SIM.S.fh.drive === true", timeout=8000)
         pg.evaluate("() => { const h = FLEET._mock.hub; h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'phput', to: SIM.S.fh.id, data: btoa('not really a jpeg'), cap: 'Greetings', day: 2 }); }")
         pg.click('#flnow'); pg.wait_for_function("SIM.S.log.some(l => /sent us a photo/.test(l.text))", timeout=8000)
-        pg.click('[data-tab="menu"]'); pg.wait_for_timeout(200); pg.click('#sslots'); pg.wait_for_selector('#dvsave', timeout=8000); pg.click('#dvsave'); pg.wait_for_selector('[data-dvload]', timeout=8000)
-        pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_13d_drive.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+        pg.click('[data-tab="menu"]'); pg.wait_for_timeout(200); pg.click('#sslots'); pg.wait_for_selector('#dvsave', timeout=8000); pg.click('#dvsave'); pg.wait_for_timeout(1500); pg.wait_for_selector('[data-dvload]', timeout=8000)
+        shot_el(pg, '.sheet', path=f'{SHOTS}/{name}_13d_drive.png'); pg.click('#sheetclose'); pg.wait_for_timeout(150)
         pg.click('#sphotos'); pg.wait_for_selector('[data-phtab="shared"]', timeout=8000); pg.click('[data-phtab="shared"]'); pg.wait_for_selector('#phbody img[data-phid]', timeout=8000)
         pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
-    except Exception as ex: errors.append(f'{name}: fleet Drive saves/photos: {ex}')
+    except Exception as ex: errors.append(f'{name}: fleet Drive saves/photos: {str(ex)[:200]}')
+    if pg.locator('#sheetclose').count(): pg.click('#sheetclose'); pg.wait_for_timeout(150)
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_selector('[data-flview]', timeout=8000)
     pid = pg.evaluate("(() => { const q = SIM.S.order.map(id => SIM.S.people[id]).find(x => x && !x.isCaptain && x.state === 'active' && !x.fleet); return q ? q.id : null; })()")   # v0.203: exchange and prisoner cards
     if pid:
@@ -1336,11 +1346,11 @@ def steps(pg, name):
         pg.evaluate("UI_DEBUG.T.saveHelm()"); pg.wait_for_timeout(1500)
         sz = pg.evaluate("(() => { const s = UI_DEBUG.T.sta(); return s.size && s.size[s.id]; })()")
         if not sz or sz['packed'] * 3 > sz['raw']: errors.append(f'{name}: the station save is not being packed small: {sz}')
-        mx = pg.evaluate("UI_DEBUG.T.stn().maxSaveChars"); pg.evaluate("UI_DEBUG.T.stn().maxSaveChars = 500")
+        mx = pg.evaluate("UI_DEBUG.T.stn().maxSaveChars"); pg.evaluate("UI_DEBUG.T.stn().maxSaveChars = 500; UI_DEBUG.T.stn().maxDriveChars = 500")
         pg.click('#helmback'); pg.wait_for_timeout(1800)
         if pg.locator('#helmbar').count(): errors.append(f'{name}: a station too big to store still traps you at the helm')
         elif not pg.evaluate("Object.values(UI_DEBUG.T.sta().keep || {}).some(k => k.stuck)"): errors.append(f'{name}: the too-big station was not kept on this device')
-        pg.evaluate(f"UI_DEBUG.T.stn().maxSaveChars = {mx}")
+        pg.evaluate(f"UI_DEBUG.T.stn().maxSaveChars = {mx}; delete UI_DEBUG.T.stn().maxDriveChars")
         t0 = pg.evaluate("(() => { const k = Object.values(UI_DEBUG.T.sta().keep || {})[0]; return k ? k.X.S.t : null; })()")
         if t0 is not None:
             pg.wait_for_timeout(2500)

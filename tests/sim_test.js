@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), commodities: load('commodities.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), records: load('records.json'), sickness: load('sickness.json'), exchanges: load('exchanges.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), commodities: load('commodities.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), records: load('records.json'), sickness: load('sickness.json'), exchanges: load('exchanges.json'), work: load('work.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; if (!SICK_ON) s.S.cfg.sickness = 'off'; return r; }; return s; }   // older sections run without random hazards
@@ -4215,6 +4215,22 @@ SIM.advance(1440 * 2); sane(SIM.S);
   A.callIn({ name: 'X', ship: 'Y', text: 'Hi' }); ok(A.beats().some(b => b.k === 'call' && b.call.text === 'Hi'), 'a call is recorded');
   const fp0 = A.fingerprint(); A.cutin('launch', 'x'); ok(A.fingerprint() === fp0, 'neither goes in the save');
   ok(A.fleetInfo().cl && typeof A.fleetInfo().cl === 'object', 'the check-in carries the captain’s look for calls');
+}
+// ---- 205. v0.205: work waiting and backup duties ----
+{
+  const A = freshSim(); A.newGame(2051); A.createCaptain({ name: { first: 'W', last: 'Ork' } }); const S = A.S;
+  const p = S.order.map(id => S.people[id]).find(q => !q.isCaptain && A.ageOf(q) >= 20); p.state = 'active'; p.health = 100; p.injured = false;
+  for (const q of A.awake()) { q.health = 100; q.injured = false; }
+  A.assign(p.id, 'med_shift'); ok(A.dutyLoad('med_shift').state === 'idle', 'no patients: the med shift has nothing to do (' + A.dutyLoad('med_shift').n + ')');
+  ok(A.dutyLoad('cook_meals').state === 'busy', 'full-shift jobs always have work');
+  S.res.metals = 9999; S.res.parts = 9999; const free = t => { for (let y = 11; y <= 13; y++) for (let x = 6; x <= 25; x++) if (!A.canBuild(t, x, y, {})) return [x, y]; return null; }; const sp = free('medbay'); ok(sp && A.build('medbay', sp[0], sp[1], {}) === '', 'something to build');
+  ok(A.dutyLoad('construct').state !== 'idle', 'construction has work waiting');
+  ok(A.setBackup(p.id, 'construct') === '' && p.duty === 'construct' && p.mainDuty === 'med_shift' && A.onBackup(p), 'with a backup, they move to construction while the med bay is quiet');
+  S.rooms.forEach(r => { r.built = true; }); A.relink(); A.workSwitch(); ok(p.duty === 'med_shift' && !p.mainDuty, 'when the building is done they go back to their own job');
+  A.setBackup(p.id, 'construct'); const q = A.awake().find(x => x !== p); q.health = 30; A.workSwitch(); ok(p.duty === 'med_shift', 'a patient keeps them at their post');
+  ok(A.setBackup(p.id, null) === '' && !p.backup, 'clear the backup');
+  A.assign(p.id, 'construct'); ok(!p.mainDuty, 'a new duty from the captain clears the backup state');
+  ok(A.workBoard().length > 50, 'the work board lists every duty');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

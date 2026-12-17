@@ -1,0 +1,16 @@
+{
+ "_about": "v0.205: work waiting. How the game tells whether a duty has work right now: busy (● there's work), idle (○ nothing to do just now) or backlog (▲ more work than hands). Duties not listed here are full-shift: always busy, and rarely need a backup. kinds: build (the build queue), repair (worn or damaged rooms), heal (hurt or sick people), revive (sleepers being woken), study (a lab study is set), herd (animals aboard), brig (prisoners or people in the brig), mission (a mission being prepared or away), class (children of school age), always. Placeholders for the Builder.",
+ "_placeholder": true,
+ "kinds": {
+  "construct": "build", "repair_rounds": "repair", "fix_breakdown": "repair", "rewire": "repair", "hull_walk": "repair", "leak_check": "repair",
+  "med_shift": "heal", "surgery_op": "heal", "counsel_crew": "heal",
+  "revive_sleeper": "revive",
+  "dissect_specimen": "study", "analyze_samples": "study",
+  "feed_herd": "herd", "muck_pens": "herd", "tame_specimen": "herd", "breed_animals": "herd", "slaughter": "herd",
+  "guard_brig": "brig",
+  "prep_mission": "mission", "flight_drills": "mission",
+  "teach_class": "class", "run_creche": "class"
+ },
+ "backlog": { "build": 2, "repair": 3, "heal": 3, "revive": 2, "herd": 20, "brig": 4, "class": 8 },
+ "labels": { "busy": "● Work waiting", "idle": "○ Nothing to do right now", "backlog": "▲ More work than hands" }
+}

@@ -1470,6 +1470,13 @@
    "title": "Watching a friend's ship",
    "text": "Pick a fleetmate's ship at the top of the live view to watch their crew go about their day, inside or from outside. It's built from their latest ship plans (refreshed every few minutes), so it's a window, not a remote control: nothing you do here touches their game. The live view also cuts to launches, returns and dockings, and shows calls from fleetmates and hailing ships (both can be turned off in Settings).",
    "_placeholder": true
+  },
+  {
+   "id": "panel:staffing2",
+   "cat": "crew",
+   "title": "Staffing board",
+   "text": "Everyone and every department in one place. Now shows their duty and whether it has work: ● work waiting, ○ nothing to do right now, ▲ more work than hands. Give someone a backup duty and they move to it whenever their own job runs dry (a surgeon with no patients helps with construction), then go back when work comes in; leave it empty and they stay at their post. Tap a square to pick a duty in that department. Filter by department or who has nothing to do, or switch to the list on a phone. Managers fold away at the top.",
+   "_placeholder": true
   }
  ],
  "fixes": {

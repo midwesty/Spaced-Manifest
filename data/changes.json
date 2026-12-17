@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.205.0",
+   "date": "Dec 17, 2026",
+   "title": "work waiting, backup duties, the new staffing board",
+   "items": [
+    "Work waiting: every duty knows whether it has work right now: ● work waiting, ○ nothing to do right now, ▲ more work than hands. Construction looks at the build queue, repair crews at worn rooms, medics at the hurt and sick, revival at sleepers being woken, guards at the brig, animal crews at the herds, teachers at school-age kids, and so on. Full-shift jobs (cooking, the reactor, the helm…) always have work.",
+    "Backup duty: give anyone a backup. When their own job runs dry they move to it (a surgeon with no patients helps with construction), and go back as soon as work comes in. Leave it empty and they stay at their post. The duty picker has it too.",
+    "Crew → Staffing, rebuilt: managers fold away at the top; then filters (search, ○ nothing to do, on backup, no backup set, no duty, department) and a department summary (how many, ▲ backlog, ○ idle); then the board with two new columns, Now (their duty and its work state, \"backup\" when they're covering) and Backup (a picker right there). Tap a square to pick a duty in that department (it opens on the right on wide screens).",
+    "☰ List layout for phones (the default on narrow screens): one card per person with their duty, work state, Change duty and Backup. ▦ Board switches back.",
+    "Wide screens: filters and department summaries in the left column.",
+    "Data: data/work.json says how each duty finds its work, for the Builder."
+   ]
+  },
+  {
    "v": "v0.204.0",
    "date": "Dec 17, 2026",
    "title": "watch a friend, cut-ins and calls in the live view",

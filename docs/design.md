@@ -486,3 +486,8 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 ## Live view: friends, cut-ins, calls (v0.204)
 - MINI.src = a fleetmate's ship id: their snapshot ('ship' act) loads into a sandbox engine and advances 12 game minutes a second; reloaded every 5 minutes. Inside and Outside use it; Space stays ours.
 - Sim beats: cutin(kind, text) → { k: 'cut' } (mission launch, team back, docking); callIn(o) → { k: 'call', call } (threat hails, with a seeded captain). Fleet chats from others become calls in the sync (fleetInfo now carries cl, the captain's look). Settings: miniCuts, miniCalls.
+
+## Work waiting and backup duties (v0.205)
+- dutyLoad(id): data/work.json kinds map a duty to how it finds work (build, repair, heal, revive, study, herd, brig, mission, class); unlisted = always busy. backlog when the amount is over staff × backlog[kind].
+- p.backup (a duty id); workSwitch() each game hour: if their own duty is idle and the backup has work, p.mainDuty = own duty and p.duty = backup; back when their own job has work or the backup runs dry. assign() clears mainDuty. mainDuty and backup are local (not sent with transfers).
+- Staffing view: managers in a <details>, filters + department summaries (#sfside, left column on wide), board with Now and Backup columns, or a list (default under 700px).
