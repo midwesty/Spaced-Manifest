@@ -86,6 +86,41 @@ function props(g, type, cells, col, wx, wz) {
   }
 }
 
+/* v0.190: room life. Working rooms get their own little motion (data/room_fx.json); rooms in trouble get one look everywhere:
+   greyed out, cracks, a pulsing ⚠ and erratic orange sparks. Everything moves from the clock, so nothing piles up. */
+const FXG = { p: null, c: null };
+const UI_FX = () => !(root.UI_DEBUG && root.UI_DEBUG.settings && root.UI_DEBUG.settings.roomFx === false);
+function fxRoom(list, g, r, state, RF, wx, wz, cx, cz) {
+  const cells = r.cells.slice(0, 4), H = c => parseInt(String(c || '#ffffff').slice(1), 16), P = FXG.p || (FXG.p = new T.BoxGeometry(0.1, 0.1, 0.1));
+  const part = (c, op) => { const m = new T.Mesh(P, new T.MeshBasicMaterial({ color: H(c), transparent: true, opacity: op == null ? 0.8 : op, depthWrite: false })); g.add(m); return m; };
+  if (state === 'ok') for (const e of (RF.rooms[r.type] || [])) { const spots = e.each ? cells.map(([x, y]) => [wx(x), wz(y)]) : [[cx, cz]];
+    for (const [x, z] of spots) {
+      if (['bubbles', 'steam', 'smoke', 'dust', 'weld'].includes(e.k)) { const n = e.k === 'dust' ? 5 : 4, ps = []; for (let i = 0; i < n; i++) { const m = part(e.c, e.k === 'smoke' || e.k === 'steam' ? 0.5 : 0.8); if (e.k === 'steam' || e.k === 'smoke') m.scale.setScalar(1.8); ps.push(m); } list.push({ k: e.k, ps, x, z, y: e.y || 0.5, h: e.h || 1, ph: (x * 7 + z * 3) % 5 }); }
+      else if (e.k === 'fan' || e.k === 'spin') { const q = new T.Group(); q.position.set(x, e.y || 1, z); g.add(q); const rr = e.r || 0.5;
+        if (e.k === 'fan') for (let i = 0; i < 3; i++) { const b = new T.Mesh(new T.BoxGeometry(rr * 1.9, 0.03, 0.12), new T.MeshBasicMaterial({ color: H(e.c) })); b.rotation.y = i * Math.PI / 3; q.add(b); }
+        else { const tr = new T.Mesh(new T.TorusGeometry(rr, 0.05, 5, 24, Math.PI * 1.4), new T.MeshBasicMaterial({ color: H(e.c) })); tr.rotation.x = Math.PI / 2; q.add(tr); }
+        list.push({ k: e.k, q, sp: e.k === 'fan' ? 6 : 0.8 }); }
+      else if (e.k === 'screen') { const m = new T.Mesh(new T.BoxGeometry(0.5, 0.02, 0.3), new T.MeshBasicMaterial({ color: H(e.c), transparent: true, opacity: 0.9 })); m.position.set(x, e.y || 0.8, z); g.add(m); list.push({ k: 'screen', m, ph: x }); }
+      else if (e.k === 'arcs') { const pts = []; for (let i = 0; i <= 5; i++) pts.push(new T.Vector3((i - 2.5) * 0.12, (i % 2 ? 0.1 : -0.1), 0)); const l = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: H(e.c) })); l.position.set(x, e.y || 1.2, z + 0.4); g.add(l); list.push({ k: 'arcs', m: l, ph: x + z }); } } }
+  if (state === 'damaged' || state === 'broken') { const TR = RF.trouble || {};
+    for (const [x, y] of r.cells) { const gr = new T.Mesh(new T.BoxGeometry(CELL * 0.96, 0.02, CELL * 0.96), new T.MeshBasicMaterial({ color: 0x55585c, transparent: true, opacity: TR.greyOpacity || 0.45, depthWrite: false })); gr.position.set(wx(x), 0.24, wz(y)); g.add(gr); }
+    for (const [x, y] of cells) { const pts = [], ox = wx(x), oz = wz(y); for (let i = 0; i < 6; i++) pts.push(new T.Vector3(ox - 0.8 + i * 0.32, 0.27, oz + (i % 2 ? 0.25 : -0.2) + ((x + y + i) % 3) * 0.08)); g.add(new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: 0x0a0a0a }))); }
+    const ps = []; for (let i = 0; i < (state === 'broken' ? 6 : 3); i++) ps.push(part(TR.sparkC || '#ff9a2a', 1)); list.push({ k: 'trouble', ps, x: cx, z: cz, ph: cx * 3 + cz });
+    const wn = sprite('⚠', true); wn.scale.set(1.5, 1.5, 1); wn.position.set(cx, 2.2, cz); g.add(wn); list.push({ k: 'warn', m: wn }); }
+  if (state === 'nopower') for (const [x, y] of r.cells) { const gr = new T.Mesh(new T.BoxGeometry(CELL * 0.96, 0.02, CELL * 0.96), new T.MeshBasicMaterial({ color: 0x050608, transparent: true, opacity: 0.55, depthWrite: false })); gr.position.set(wx(x), 0.24, wz(y)); g.add(gr); }
+  if (state === 'sealed') for (const [x, y] of r.cells) for (let i = -1; i <= 1; i++) { const st = new T.Mesh(new T.BoxGeometry(CELL * 0.9, 0.03, 0.16), new T.MeshBasicMaterial({ color: i ? 0xf0c020 : 0x111111 })); st.rotation.y = Math.PI / 4; st.position.set(wx(x) + i * 0.35, 0.26, wz(y) + i * 0.35); g.add(st); }
+}
+function fxTick(list, t, still) {
+  for (const f of list) {
+    if (f.ps && f.k !== 'trouble') f.ps.forEach((m, i) => { if (still) { m.visible = i === 0; m.position.set(f.x, f.y + f.h * 0.4, f.z); return; } m.visible = true; const sp = f.k === 'dust' ? 0.08 : f.k === 'weld' ? 0.9 : 0.25, u = (t * sp + i / f.ps.length + f.ph) % 1;
+      const wob = f.k === 'dust' ? Math.sin(t * 0.7 + i * 2 + f.ph) * 0.5 : f.k === 'weld' ? (i - 1.5) * 0.15 * u * 3 : Math.sin(t * 2 + i) * 0.08;
+      m.position.set(f.x + wob + (i - f.ps.length / 2) * 0.12, f.y + (f.k === 'weld' ? Math.sin(u * Math.PI) * 0.4 : u * f.h), f.z + (f.k === 'dust' ? Math.cos(t * 0.5 + i) * 0.4 : 0)); m.material.opacity = (f.k === 'steam' || f.k === 'smoke' ? 0.5 : 0.85) * (1 - u); if (f.k === 'weld') m.visible = Math.sin(t * 9 + f.ph) > 0.2; });
+    else if (f.k === 'fan' || f.k === 'spin') f.q.rotation.y = still ? 0 : t * f.sp;
+    else if (f.k === 'screen') f.m.material.opacity = still ? 0.9 : 0.65 + 0.3 * Math.abs(Math.sin(t * 2.3 + f.ph) * Math.sin(t * 0.7));
+    else if (f.k === 'arcs') f.m.visible = still || (t * 1.2 + f.ph) % 2 < 0.35;   // a steady, tidy beat
+    else if (f.k === 'trouble') f.ps.forEach((m, i) => { const burst = Math.sin(t * 3.1 + f.ph + i) * Math.sin(t * 7.3 + i * 2) > 0.55; m.visible = !still && burst; if (m.visible) m.position.set(f.x + Math.sin(t * 13 + i * 5) * 0.7, 0.4 + Math.abs(Math.sin(t * 11 + i)) * 0.9, f.z + Math.cos(t * 17 + i * 3) * 0.7); });
+    else if (f.k === 'warn') { const k = still ? 1 : 0.9 + Math.abs(Math.sin(t * 3)) * 0.3; f.m.scale.set(1.5 * k, 1.5 * k, 1); } } }
+
 /* Overlays: one value per room, shown as a color plus words (never color alone). Shared with the flat plan and the lists. */
 function lerpHex(a, b, t) { t = Math.max(0, Math.min(1, t)); const c = (s) => [(a >> s) & 255, (b >> s) & 255]; let o = 0; for (const sh of [16, 8, 0]) { const [x, y] = c(sh); o |= Math.round(x + (y - x) * t) << sh; } return o; }
 function overlayInfo(kind, r, S, D, SIM) {
@@ -113,14 +148,14 @@ function create(container, opts) {
   const cam = new T.PerspectiveCamera(38, 1, 0.5, 1500);
   const C = { tx: 4, tz: 0, yaw: Math.PI * 0.12, yawGoal: Math.PI * 0.12, dist: 46 };
   const FXL = root.FX ? root.FX.layer(scene, { scale: 2 }) : null, alertLight = new T.AmbientLight(0xff2a1a, 0); scene.add(alertLight);   // v0.51: events inside
-  let lastFp = null, ringW = null, rt = 0, S = null, D = null, SIM = null, DI = 0, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], crit = [], ctime = 0, alive = true, raf = 0;
+  let FXL2 = [], lastFp = null, ringW = null, rt = 0, S = null, D = null, SIM = null, DI = 0, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], crit = [], ctime = 0, alive = true, raf = 0;
   scene.add(deck); scene.add(ghost);
   let W = 32, H = 20; const wx = x => (x + 0.5) * CELL - W * CELL / 2, wz = y => (y + 0.5) * CELL - H * CELL / 2;
   function size() { const host = cv.parentElement || container; const w = host.clientWidth || 360, h = Math.round(Math.min(Math.max(innerHeight * 0.5, 300), 600)); R.setSize(w, h, false); cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
   function rebuild() {
     const fc = FP.on && FP.mode !== 'ride' && W ? fpCell() : null;
     const dk = S.decks[DI]; W = dk.w; H = dk.h; computeDoors(dk);
-    scene.remove(deck); deck = new T.Group(); scene.add(deck);
+    scene.remove(deck); deck = new T.Group(); scene.add(deck); FXL2 = [];
     const open = [], sealed = [], corr = [], dead = [], edges = [];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const v = dk.hull[y * W + x]; if (!v) continue;
@@ -182,11 +217,12 @@ function create(container, opts) {
           if (!r.cells.some(c => c[0] === x + a && c[1] === y + b) && !DOORS.has((y * W + x) + '>' + ((y + b) * W + x + a))) { const wm2 = add(g, BOX, toon(mix(col, 0xffffff, 0.25)), wx(x) + ex * CELL * 0.96, 0.45, wz(y) + ez * CELL * 0.96); wm2.scale.set(sw * CELL, 0.5, sd * CELL); wm2.userData.wall = 1; }
       }
       props(g, r.type, r.cells, col, wx, wz); if (SIM.leaseActive) storefront(g, r, wx, wz, SIM);
+      if (D.roomFx && UI_FX()) { const TRB = D.roomFx.trouble || {}, nopow = S.power && S.power.short && (def.power || 0) < 0, st = r.sealedIn ? 'sealed' : r.cond < (TRB.brokenBelow || 30) ? 'broken' : r.cond < (TRB.damagedBelow || 60) ? 'damaged' : nopow ? 'nopower' : !linked || shut ? 'off' : 'ok'; r._fx = st; fxRoom(FXL2, g, r, st, D.roomFx, wx, wz, cx, cz); }
       const ci = SIM.connInfo(r.uid);
       if (ci && ci.door) { const [x, y, a, b] = ci.door; add(g, BOX, glow(0xf0a63a), wx(x) + a * CELL * 0.48, 0.55, wz(y) + b * CELL * 0.48).scale.set(a ? 0.12 : CELL * 0.45, 0.7, b ? 0.12 : CELL * 0.45); }
       const broken = r.cond < 30;
       if (!linked || broken || r.sealedIn) { const w = add(g, new T.SphereGeometry(0.3, 10, 8), glow(0xff3b2a), cx, 2.4, cz); w.userData.blink = true; }
-      const lab = sprite(def.label + (ov ? ' · ' + ov.text : (r.mk || 1) > 1 ? ' ' + D.upgrades.tiers[r.mk - 1].label : '') + (!ov && !linked ? ' · no access' : !ov && r.sealedIn ? ' · sealed in' : !ov && broken ? ' · broken' : ''), !linked || broken || r.sealedIn); lab.position.set(cx, 3.2, cz); g.add(lab);
+      const lab = sprite(def.label + (ov ? ' · ' + ov.text : (r.mk || 1) > 1 ? ' ' + D.upgrades.tiers[r.mk - 1].label : '') + (!ov && !linked ? ' · no access' : !ov && r.sealedIn ? ' · sealed in' : !ov && broken ? ' · broken' : !ov && r._fx === 'damaged' ? ' · damaged' : !ov && r._fx === 'nopower' ? ' · no power' : ''), !linked || broken || r.sealedIn); lab.position.set(cx, 3.2, cz); g.add(lab);
     }
     buildWalkers(); drawDocked();
     if (FP.on) { fpDress(true); if (fc) fpPlace(fc[0], fc[1]); }
@@ -370,7 +406,7 @@ function create(container, opts) {
     return p.slice(0, 24);
   }
   function step(dt) {
-    ctime += dt;
+    ctime += dt; try { fxTick(FXL2, ctime, calm()); } catch (e) {}
     for (const g of dockedObjs) for (const f of g.children) if (f.userData.crewName) { f.rotation.y = Math.sin(ctime * 0.4 + f.userData.bob) * 1.2; f.position.y = Math.abs(Math.sin(ctime * 2 + f.userData.bob)) * 0.04; }
     for (const c of crit) { if (c.swim) { c.m.position.x = c.x0 + Math.sin(ctime * 0.8 + c.ph) * 0.25; c.m.rotation.y = Math.cos(ctime * 0.8 + c.ph) > 0 ? 0 : Math.PI; } else { c.m.rotation.y += Math.sin(ctime * 0.3 + c.ph) * dt * 0.6; c.m.position.y = 0.02 + Math.abs(Math.sin(ctime * 2 + c.ph)) * 0.02; } }
     for (const w of walkers) {
@@ -546,7 +582,7 @@ function create(container, opts) {
     attach(el) { el.appendChild(wrap); size(); },
     update(state, data, sim, g, di) {
       S = state; D = data; SIM = sim; DI = Math.min(di || 0, S.decks.length - 1);
-      const OVk = opts.overlay && opts.overlay(), s = JSON.stringify([DI, OVk, SIM.roomOpen && SIM.roomHours ? S.rooms.filter(r => (r.deck || 0) === DI && r.built && SIM.roomHours(r) && SIM.roomHours(r) !== 'always').map(r => SIM.roomOpen(r) ? 1 : 0).join('') : '', (S.herds || []).map(h => h.sp + h.count).join(''), S.rooms.map(r => (r.decor || []).length).join(''), SIM.leaseActive ? SIM.leaseActive().map(l => l.id + ':' + (l.room || '') + ':' + (SIM.roomOpen && l.room != null ? (SIM.roomOpen(S.rooms.find(r => r.uid === l.room)) ? 1 : 0) : '')).join(',') : '', S.fauna ? S.rooms.filter(r => r.type === 'xeno_lab').map(r => JSON.stringify(r.held || {})).join('') : 0, OVk ? S.rooms.filter(r => (r.deck || 0) === DI).map(r => (overlayInfo(OVk, r, S, D, SIM) || {}).text).join('|') : '', S.rooms.map(r => (r.mk || 1) + (r.up ? 'u' : '')).join(''), (S.parts || []).filter(p => p.room).map(p => p.id + p.face + p.x + ',' + p.y).join(''), S.rooms.map(r => r.sealedIn ? 1 : 0).join(''), S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || '') + SIM.mutations(S.people[id]).map(x => x.zone + x.m.type + x.m.tier).join('')), ((opts.guests && opts.guests()) || []).map(g => g.id).join(','), (SIM.visitorsOnBoard ? SIM.visitorsOnBoard() : []).join(','), ((opts.hide && opts.hide()) || []).join(','), ((opts.docked && opts.docked()) || []).map(d => d.id + ':' + (d.S ? 1 : 0)).join(',')]);
+      const OVk = opts.overlay && opts.overlay(), s = JSON.stringify([DI, OVk, (UI_FX() ? 1 : 0) + S.rooms.map(r => r.cond < 60 ? 1 : 0).join('') + (S.power && S.power.short ? 'P' : ''), SIM.roomOpen && SIM.roomHours ? S.rooms.filter(r => (r.deck || 0) === DI && r.built && SIM.roomHours(r) && SIM.roomHours(r) !== 'always').map(r => SIM.roomOpen(r) ? 1 : 0).join('') : '', (S.herds || []).map(h => h.sp + h.count).join(''), S.rooms.map(r => (r.decor || []).length).join(''), SIM.leaseActive ? SIM.leaseActive().map(l => l.id + ':' + (l.room || '') + ':' + (SIM.roomOpen && l.room != null ? (SIM.roomOpen(S.rooms.find(r => r.uid === l.room)) ? 1 : 0) : '')).join(',') : '', S.fauna ? S.rooms.filter(r => r.type === 'xeno_lab').map(r => JSON.stringify(r.held || {})).join('') : 0, OVk ? S.rooms.filter(r => (r.deck || 0) === DI).map(r => (overlayInfo(OVk, r, S, D, SIM) || {}).text).join('|') : '', S.rooms.map(r => (r.mk || 1) + (r.up ? 'u' : '')).join(''), (S.parts || []).filter(p => p.room).map(p => p.id + p.face + p.x + ',' + p.y).join(''), S.rooms.map(r => r.sealedIn ? 1 : 0).join(''), S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || '') + SIM.mutations(S.people[id]).map(x => x.zone + x.m.type + x.m.tier).join('')), ((opts.guests && opts.guests()) || []).map(g => g.id).join(','), (SIM.visitorsOnBoard ? SIM.visitorsOnBoard() : []).join(','), ((opts.hide && opts.hide()) || []).join(','), ((opts.docked && opts.docked()) || []).map(d => d.id + ':' + (d.S ? 1 : 0)).join(',')]);
       if (s !== sig) { sig = s; rebuild(); }
       drawGhost(g); size();
     },
@@ -555,6 +591,8 @@ function create(container, opts) {
     home() { C.tx = 4; C.tz = 0; C.dist = 46; },
     get lost() { return cv.dataset.lost === '1'; },
     redock() { try { drawDocked(); } catch (e) {} },
+    fxCount() { return FXL2.length; },
+    refresh() { sig = ''; },
     relook() { try { if (S) buildWalkers(); } catch (e) { console.warn('relook:', e); } },
     fpEnter(mode, pid) { if (S) fpEnter(mode, pid); },
     fpExit() { fpExit(); },

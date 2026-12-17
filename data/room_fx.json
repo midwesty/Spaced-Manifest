@@ -1,0 +1,303 @@
+{
+ "_note": "v0.190: little moving things that show a room is working, by room type. k: bubbles, steam, smoke, dust, arcs (neat blue power arcs on a steady beat), fan (spinning blades), spin (a turning ring), screen (flickering displays), weld (bright work sparks). each: on every cell (up to 4), otherwise once in the middle. y: height; h: how high particles rise; c: colour. Rooms in trouble use the universal trouble look instead (grey, cracks, pulsing ⚠, erratic orange sparks). Placeholders for the Builder.",
+ "rooms": {
+  "reactor": [
+   {
+    "k": "steam",
+    "y": 2.6,
+    "h": 2.2,
+    "c": "#d8e8f0"
+   },
+   {
+    "k": "spin",
+    "y": 2.7,
+    "r": 1.1,
+    "c": "#7af0ff"
+   },
+   {
+    "k": "arcs",
+    "y": 1.4,
+    "c": "#7fc8ff"
+   }
+  ],
+  "water_reclaimer": [
+   {
+    "k": "bubbles",
+    "each": true,
+    "y": 0.6,
+    "h": 1.2,
+    "c": "#9fe0ff"
+   }
+  ],
+  "water_reservoir": [
+   {
+    "k": "bubbles",
+    "each": true,
+    "y": 0.6,
+    "h": 1.2,
+    "c": "#9fe0ff"
+   }
+  ],
+  "aquaculture": [
+   {
+    "k": "bubbles",
+    "each": true,
+    "y": 0.5,
+    "h": 0.5,
+    "c": "#bff0ff"
+   }
+  ],
+  "hydroponics": [
+   {
+    "k": "dust",
+    "each": true,
+    "y": 0.6,
+    "h": 0.8,
+    "c": "#d8f0a0"
+   }
+  ],
+  "arboretum": [
+   {
+    "k": "dust",
+    "each": true,
+    "y": 1.2,
+    "h": 1.2,
+    "c": "#f0f0b0"
+   }
+  ],
+  "air_scrubber": [
+   {
+    "k": "fan",
+    "each": true,
+    "y": 1.2,
+    "r": 0.42,
+    "c": "#cfd6d0"
+   }
+  ],
+  "galley": [
+   {
+    "k": "steam",
+    "each": true,
+    "y": 0.8,
+    "h": 1.4,
+    "c": "#f0f0f0"
+   }
+  ],
+  "mess_hall": [
+   {
+    "k": "steam",
+    "y": 0.9,
+    "h": 0.8,
+    "c": "#f0f0f0"
+   }
+  ],
+  "power_storage": [
+   {
+    "k": "arcs",
+    "each": true,
+    "y": 1.6,
+    "c": "#7fc8ff"
+   }
+  ],
+  "bridge": [
+   {
+    "k": "screen",
+    "y": 0.78,
+    "c": "#f0a63a"
+   }
+  ],
+  "comms": [
+   {
+    "k": "screen",
+    "y": 0.8,
+    "c": "#7fc8ff"
+   },
+   {
+    "k": "spin",
+    "y": 1.6,
+    "r": 0.5,
+    "c": "#c0c8d0"
+   }
+  ],
+  "ai_core": [
+   {
+    "k": "spin",
+    "y": 1.4,
+    "r": 1.35,
+    "c": "#4fc2b2"
+   }
+  ],
+  "lab": [
+   {
+    "k": "bubbles",
+    "each": true,
+    "y": 1.25,
+    "h": 0.5,
+    "c": "#b48ad8"
+   }
+  ],
+  "xeno_lab": [
+   {
+    "k": "bubbles",
+    "each": true,
+    "y": 1.25,
+    "h": 0.5,
+    "c": "#8fd18a"
+   }
+  ],
+  "mutation_lab": [
+   {
+    "k": "bubbles",
+    "each": true,
+    "y": 1.25,
+    "h": 0.5,
+    "c": "#ff9ad8"
+   },
+   {
+    "k": "smoke",
+    "y": 1.0,
+    "h": 1.0,
+    "c": "#b48ad8"
+   }
+  ],
+  "cloning_lab": [
+   {
+    "k": "bubbles",
+    "each": true,
+    "y": 0.8,
+    "h": 1.0,
+    "c": "#8ff0c0"
+   }
+  ],
+  "medbay": [
+   {
+    "k": "screen",
+    "y": 0.9,
+    "c": "#ff6b4a"
+   }
+  ],
+  "cryo_bay": [
+   {
+    "k": "steam",
+    "each": true,
+    "y": 0.4,
+    "h": 0.7,
+    "c": "#cfefff"
+   }
+  ],
+  "workshop": [
+   {
+    "k": "weld",
+    "y": 1.0,
+    "c": "#fff0c0"
+   }
+  ],
+  "fabricator": [
+   {
+    "k": "weld",
+    "y": 1.0,
+    "c": "#fff0c0"
+   },
+   {
+    "k": "smoke",
+    "y": 1.2,
+    "h": 1.2,
+    "c": "#a0a0a0"
+   }
+  ],
+  "mining_bay": [
+   {
+    "k": "dust",
+    "each": true,
+    "y": 0.5,
+    "h": 1.0,
+    "c": "#b0987a"
+   }
+  ],
+  "cargo_hold": [
+   {
+    "k": "dust",
+    "each": true,
+    "y": 0.8,
+    "h": 1.2,
+    "c": "#c8b898"
+   }
+  ],
+  "quartermaster": [
+   {
+    "k": "dust",
+    "y": 0.8,
+    "h": 1.0,
+    "c": "#c8b898"
+   }
+  ],
+  "hangar": [
+   {
+    "k": "dust",
+    "each": true,
+    "y": 0.5,
+    "h": 1.0,
+    "c": "#c8c0b0"
+   }
+  ],
+  "laundry": [
+   {
+    "k": "steam",
+    "each": true,
+    "y": 0.8,
+    "h": 1.0,
+    "c": "#f0f0f0"
+   }
+  ],
+  "husbandry": [
+   {
+    "k": "dust",
+    "each": true,
+    "y": 0.4,
+    "h": 0.8,
+    "c": "#c8b070"
+   }
+  ],
+  "theater": [
+   {
+    "k": "screen",
+    "y": 1.2,
+    "c": "#b0d0ff"
+   }
+  ],
+  "lounge": [
+   {
+    "k": "smoke",
+    "y": 1.0,
+    "h": 0.8,
+    "c": "#c0b0c8"
+   }
+  ],
+  "gun_pod": [
+   {
+    "k": "screen",
+    "y": 0.8,
+    "c": "#ff8a3a"
+   }
+  ],
+  "shield_projector": [
+   {
+    "k": "spin",
+    "y": 1.2,
+    "r": 0.8,
+    "c": "#7fc8ff"
+   },
+   {
+    "k": "arcs",
+    "y": 1.2,
+    "c": "#7fc8ff"
+   }
+  ]
+ },
+ "trouble": {
+  "damagedBelow": 60,
+  "brokenBelow": 30,
+  "sparkC": "#ff9a2a",
+  "greyOpacity": 0.45
+ }
+}

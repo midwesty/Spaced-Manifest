@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.190.0",
+   "date": "Dec 16, 2026",
+   "title": "3D pass, step 6: rooms that look alive, and the trouble look",
+   "items": [
+    "Working rooms move: Steam: off the reactor, galley, mess hall, laundry and cryo bay. Bubbles: rising in water reclaimers, reservoirs, aquaculture tanks, labs and the cloning lab. Pollen and dust: drifting through hydroponics, the arboretum, cargo, mining and the hangar. Smoke: a haze in the mutation lab, the fabricator and the lounge. Machines: fans spinning in air scrubbers, rings turning over the reactor, AI core, comms dish and shield projector, screens flickering on the bridge, comms, medbay, theater and gun pods. Sparks: neat blue arcs on a steady beat in power storage, and bright welding sparks in the workshop and fabricator.",
+    "The effects come from the room's fixtures, so any room you build gets them. They're in data/room_fx.json for the Builder.",
+    "Rooms in trouble all share one look. Damaged (below 60%) or broken (below 30%): the room goes grey, cracks appear on the floor, a ⚠ pulses over it, and orange sparks burst at random (never the steady blue of a working power room). Rooms without power go dark, and sealed-in rooms get yellow and black hazard stripes. The label always says it in words: damaged, broken, no power, sealed in.",
+    "New setting: Menu → Settings → Room effects on the deck (on by default). Reduced motion freezes the effects."
+   ]
+  },
+  {
    "v": "v0.189.0",
    "date": "Dec 16, 2026",
    "title": "3D pass, step 5: mutations on the body, and how they move",

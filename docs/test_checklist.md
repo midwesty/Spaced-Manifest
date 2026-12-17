@@ -1039,3 +1039,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 ## v0.189 — mutations that move
 - [ ] Mutated crew on the deck: glowing parts throb, bioelectric/magnetic hands spark, tentacles sway, parasitic crew twitch, hollow crew bounce.
+
+## v0.190 — room effects
+- [ ] Zoom in: steam, bubbles, dust, spinning fans and rings, flickering screens, blue power arcs, welding sparks in their rooms.
+- [ ] A damaged room (below 60%): grey, cracked, ⚠ pulsing, orange sparks; label says damaged/broken. Power shortage: affected rooms go dark.
+- [ ] Settings → Room effects off removes them.

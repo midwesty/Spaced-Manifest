@@ -434,3 +434,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Mutation motion (v0.189)
 - mutation_looks.json types[].motion {pulse, spark, twitch, bounce, sway, slow}, scaled by tier/3. rig.motion, rig.glows (unlit mutation parts), rig.spark at the right hand. V3D.mutAnim(f, t, seed) after pose; gaitOf reads bounce/slow.
+
+## Room effects (v0.190)
+- data/room_fx.json rooms[type] = [{k, each, y, h, r, c}], trouble {damagedBelow, brokenBelow, sparkC, greyOpacity}. deckview fxRoom() builds per room at rebuild (state ok / damaged / broken / nopower / sealed / off), fxTick() animates from the clock. Setting roomFx. Rebuild signature includes damage and power.

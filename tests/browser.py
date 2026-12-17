@@ -83,6 +83,7 @@ def steps(pg, name):
         dw = pg.evaluate('UI_DEBUG.deck.debugWalkers()')
         if dw and any(w['rig'] for w in dw): errors.append(f'{name}: Classic look still shows jointed figures')
         pg.evaluate("UI_DEBUG.settings.deckLook = 'new'; V3D.setLook('new'); UI_DEBUG.deck.relook()")
+        if pg.evaluate('UI_DEBUG.deck.fxCount()') < 1: errors.append(f'{name}: no room effects on the deck')   # v0.190
     if 'Ship status' not in pg.inner_text('#main'): errors.append(f'{name}: ship status panel missing')
     if pg.evaluate('V3D.ok'):
         if not pg.query_selector('#deckhost canvas'): errors.append(f'{name}: 3D deck view missing')
