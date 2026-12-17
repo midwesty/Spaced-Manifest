@@ -1071,3 +1071,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.196 — station residents fix
 - [ ] The 8 people waiting for your station: take the helm (or let it be kept) and check in. They should arrive within a check-in or two, and the "Not enough room" warning should be gone.
 - [ ] On your ship, Fleet → On the way: crew heading to a station say "the station takes them in when a captain is at its helm or keeping it".
+## v0.197 — Records
+- [ ] Log → 🏆 Records → Stats: numbers look right (days, crew woken, babies, meals). Type "battle" in the search: only battle stats stay.
+- [ ] Graphs: pick Food stored, compare with Crew awake, switch between Last 30 days / Last year / The whole voyage. Open "Show the numbers".
+- [ ] Hall of records, Chronicle (captains in order), Generations, Lives: tap a name for their life story; "Open their file" works.
+- [ ] On a wide screen the Records menu is in the left column and the hall of records on the right.

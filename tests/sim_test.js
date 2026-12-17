@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), commodities: load('commodities.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), commodities: load('commodities.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), records: load('records.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
@@ -4064,6 +4064,25 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(A.setLook(id, { hairStyle: 'twin_buns', skin: '#112233', height: 5, acc: 'cap', evil: '<script>' }) === '' && S.people[id].look.hairStyle === 'twin_buns' && S.people[id].look.height === 1.12 && !('evil' in S.people[id].look), 'setLook keeps known keys and sane values');
   ok(A.setLook(id, { skin: 'red; x' }) === '' && S.people[id].look.skin === '#112233', 'bad colours are ignored');
   S.people[id].act = { id: 'read' }; S.people[id].look.pants = '#8a3a2e'; ok(A.outfitOf(S.people[id]).look.pants === '#8a3a2e', 'their own trouser colour shows off duty');
+}
+// ---- 197. v0.197: records ----
+{
+  const A = freshSim(); A.newGame(1971); A.createCaptain({ name: { first: 'R', last: 'Ecord' } }); const S = A.S;
+  A.advance(A.DAY * 12);
+  ok(S.rec && S.rec.d.length >= 10 && S.rec.d[0].length === A.D.rec.series.length + 1, 'a row of numbers is kept each day');
+  ok(A.recSeries('awake').length === S.rec.d.length && A.recSeries('awake').every(r => r[1] >= 0), 'a graph series reads back');
+  const st = A.recStats(); ok(st.length === A.D.rec.stats.length && st.find(x => x.id === 'days').value >= 12, 'voyage stats are counted');
+  ok((S.rec.n.meals || 0) > 0, 'meals eaten are counted');
+  ok(A.recHall().length > 0 && A.recCaptains().length === 1, 'hall of records and the first captain');
+  const id = S.order.find(x => x !== S.captain); const L = A.lifeStory(id); ok(L && L.events.length >= 1 && L.gen === 1, 'a life story and generation 1 for those who boarded');
+  ok(A.recGenerations()[0].gen === 1 && A.recPeople().length >= 2, 'generations and lives lists');
+  A.kill(S.people[id], 'testing'); ok(A.recChron().some(c => /first loss/i.test(c.text)), 'the first death goes in the chronicle');
+  ok(A.recCaptains().length === 1, 'still one captain');
+  // weekly roll-up keeps the save small
+  const B = freshSim(); B.newGame(1972); B.createCaptain({ name: { first: 'W', last: 'Eek' } }); B.D.rec.rules.dailyKeep = 14; B.advance(B.DAY * 40);
+  ok(B.S.rec.d.length <= 14 + 7 && B.S.rec.w.length >= 2, 'old days roll up into weeks (' + B.S.rec.d.length + ' days, ' + B.S.rec.w.length + ' weeks)');
+  const C = freshSim(); C.load(B.serialize()); ok(C.recSeries('food').length === B.recSeries('food').length, 'records survive save and load');
+  const E = freshSim(); E.newGame(1973); E.createCaptain({ name: { first: 'O', last: 'Ff' } }); E.S.cfg.switches.records = false; E.advance(E.DAY * 3); ok(!E.S.rec || !E.S.rec.d.length, 'switch off: nothing recorded');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

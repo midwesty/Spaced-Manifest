@@ -1,5 +1,16 @@
 # Build log
 
+## v0.197.0 — Records (Dec 17, 2026)
+- New: **Log → 🏆 Records**, the whole voyage in numbers, in six parts:
+  - **📊 Stats**: 30 voyage stats, GTA style: light-years travelled, journeys, meals eaten, babies born, weddings, quarrels, fist fights, battles won and lost, food grown, research done, breeds registered and more. Search them (type "meals") or pick a group (People, Life aboard, Work, Battles…).
+  - **📈 Graphs**: 17 numbers kept every day (crew awake, sleepers, morale, health, food, water, fuel, credits, rooms, animals, systems visited…). Pick one, compare it with a second (dashed line), and choose the last 30 days, the last year or the whole voyage. Each line has its own symbol as well as colour, a spoken summary for screen readers, and a "Show the numbers" table.
+  - **🏆 Hall of records**: oldest living, longest life, most children, most descendants, longest marriage, most missions, highest skill, longest-serving captain, most friends.
+  - **📜 Chronicle**: every captain in order with their dates, and the firsts and milestones as they happen (first child born aboard, first loss, first wedding, first battle won, the 10th baby, new colonies, registered breeds…).
+  - **🌳 Generations**: generation 1 is everyone who boarded; their children born on the voyage are generation 2, and so on. How many, how many still living, first and latest born.
+  - **📖 Lives**: everyone who ever lived aboard, searchable, with filters (living, passed on, born aboard, generation). Tap anyone for their life story in order.
+- Wide screens: the Records menu and filters sit in the left column, the hall of records on the right.
+- Small saves: the last year is kept day by day, older days as weekly averages. Stations don't keep records.
+- New switch: Records (Menu → settings). All labels, groups, symbols and milestones are in data/records.json for the Builder.
 ## v0.196.0 — station residents fix (Dec 17, 2026)
 - Fixed: crew sent to a fleet station could sit at "waiting" with the warning "Not enough room to store new residents". The check measured the station's save before packing it, but the fleet Sheet stores it packed (about 4–5 times smaller), so it said no far too early. It now measures the packed size, the same way saving does.
 - If a station really is full, the warning now gives the numbers (for example "352k of 360k").

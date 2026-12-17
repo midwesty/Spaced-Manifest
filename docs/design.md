@@ -452,3 +452,7 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Character editor (v0.195)
 - lookEditorHTML/wireLookEditor shared by the creator and openLookEditor(pid). SIM.setLook(pid, look) accepts only LOOKKEYS (colours #rrggbb, ids [a-z_], height 0.88–1.12). V3D.figureView turntable (disposes itself 2 s after leaving the page). Preview outfits via previewLook(); mutation preview never saved. New look keys: faceShape, pants.
+
+## Records (v0.197)
+- S.rec = { d: daily rows [day, ...series values], w: weekly rows (rolled up past rules.dailyKeep days), n: counters, chron: firsts/milestones/captains, caps: captains in order }. Series, stats, groups and milestones live in data/records.json. Stats read existing numbers where the ship already keeps them (S.stats, S.battles, S.prod, S.regNo); only new things are counted (recTally). Ships only; stations skip it. Switch: records.
+- Generation: everyone who boarded is generation 1; a child born on the voyage is 1 + their parents' highest.

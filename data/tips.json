@@ -1379,6 +1379,13 @@
    "title": "Edit appearance",
    "text": "Anyone aboard can get a new look, free: skin, hair colour and style, face shape, eyes, build, height, facial hair, an accessory, their own clothes and trousers. The figure turns so you can see all sides. Preview what they'd wear on shift, asleep or in a space suit, or how a body change would look on them (the preview doesn't change them). Save when you're happy.",
    "_placeholder": true
+  },
+  {
+   "id": "log:records",
+   "cat": "log",
+   "title": "Records",
+   "text": "The whole voyage in numbers. Stats counts everything from meals eaten to light-years travelled (search it, or pick a group). Graphs show how crew, stores and the ship changed over time; compare two at once, and open the numbers as a table. The hall of records names the oldest, the longest-married, the most-travelled. The chronicle keeps firsts, milestones and every captain. Lives tells anyone's story, living or gone.",
+   "_placeholder": true
   }
  ],
  "fixes": {

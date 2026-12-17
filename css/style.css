@@ -524,3 +524,11 @@ body.wide .wcol details.ansec { margin-bottom:8px }
 .le3d canvas { width:100% !important; height:100% !important }
 .lerow { gap:8px; flex-wrap:wrap } .lerow > .field { flex:1; min-width:140px }
 .lehd { margin:10px 0 4px; font-size:.95rem }
+/* v0.197: Records */
+.recstats li, .rechall li { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,.08) }
+.recstats li .rl { flex:1 }
+.rhicon { width:1.6em; text-align:center; font-size:1.15rem }
+.recgraph { width:100%; height:auto; max-height:320px; color:var(--ink, #ddd); background:rgba(255,255,255,.03); border-radius:8px }
+.rectable { border-collapse:collapse; width:100%; font-size:.88rem } .rectable th, .rectable td { padding:4px 6px; border-bottom:1px solid rgba(255,255,255,.1); text-align:left }
+.lifeline li { padding:6px 0 6px 10px; border-left:3px solid #7fd3ff; margin-left:4px }
+#wl #recnav { display:flex; flex-direction:column; align-items:stretch } #wl #recnav button { text-align:left }
