@@ -207,6 +207,17 @@
       "description": "eats 30% more, can't overheat"
      }
     ]
+   },
+   "effects": {
+    "up": {
+     "work": 0.05
+    },
+    "upText": "Heat-hardy hands: works a little better",
+    "down": {
+     "water": 0.25
+    },
+    "downText": "drinks more water",
+    "_note": "v0.175: per person, scaled by tier (full at tier 3). Keys: work, food, water, air (share of their use), power (per person), morale (added to their mood target ×2). Placeholder for the Builder."
    }
   },
   {
@@ -326,6 +337,17 @@
       "description": "lives on biomass waste"
      }
     ]
+   },
+   "effects": {
+    "up": {
+     "food": -0.2
+    },
+    "upText": "Feeds partly on light and spores: eats less",
+    "down": {
+     "morale": -2
+    },
+    "downText": "dry air wears on them",
+    "_note": "v0.175: per person, scaled by tier (full at tier 3). Keys: work, food, water, air (share of their use), power (per person), morale (added to their mood target ×2). Placeholder for the Builder."
    }
   },
   {
@@ -446,6 +468,17 @@
       "description": "very dense; can't swim"
      }
     ]
+   },
+   "effects": {
+    "up": {
+     "work": 0.08
+    },
+    "upText": "A feel for machines and metal: works better",
+    "down": {
+     "morale": -2
+    },
+    "downText": "scrambles nearby electronics, which frustrates them",
+    "_note": "v0.175: per person, scaled by tier (full at tier 3). Keys: work, food, water, air (share of their use), power (per person), morale (added to their mood target ×2). Placeholder for the Builder."
    }
   },
   {
@@ -565,6 +598,17 @@
       "description": "breathes water; needs humid air"
      }
     ]
+   },
+   "effects": {
+    "up": {
+     "water": -0.25
+    },
+    "upText": "Holds water like a deep-sea creature: drinks less",
+    "down": {
+     "morale": -3
+    },
+    "downText": "suffers in dry air and bright light",
+    "_note": "v0.175: per person, scaled by tier (full at tier 3). Keys: work, food, water, air (share of their use), power (per person), morale (added to their mood target ×2). Placeholder for the Builder."
    }
   },
   {
@@ -684,6 +728,17 @@
       "description": "can hibernate through voyages without a pod"
      }
     ]
+   },
+   "effects": {
+    "up": {
+     "food": -0.15
+    },
+    "upText": "A slow, cold metabolism: eats less",
+    "down": {
+     "work": -0.05
+    },
+    "downText": "slower in warm rooms",
+    "_note": "v0.175: per person, scaled by tier (full at tier 3). Keys: work, food, water, air (share of their use), power (per person), morale (added to their mood target ×2). Placeholder for the Builder."
    }
   },
   {
@@ -803,6 +858,17 @@
       "description": "blood corrodes; dangerous to treat"
      }
     ]
+   },
+   "effects": {
+    "up": {
+     "food": -0.1
+    },
+    "upText": "Digests almost anything: eats less",
+    "down": {
+     "work": -0.05
+    },
+    "downText": "wears out tools and gear",
+    "_note": "v0.175: per person, scaled by tier (full at tier 3). Keys: work, food, water, air (share of their use), power (per person), morale (added to their mood target ×2). Placeholder for the Builder."
    }
   },
   {
@@ -923,6 +989,17 @@
       "description": "recharges from ship power instead of eating some meals"
      }
     ]
+   },
+   "effects": {
+    "up": {
+     "power": 0.5
+    },
+    "upText": "Throws off current: adds a little power",
+    "down": {
+     "morale": -2
+    },
+    "downText": "shorts out delicate things around them",
+    "_note": "v0.175: per person, scaled by tier (full at tier 3). Keys: work, food, water, air (share of their use), power (per person), morale (added to their mood target ×2). Placeholder for the Builder."
    }
   },
   {
@@ -1041,6 +1118,17 @@
       "description": "eats and breathes 50% less; bones brittle"
      }
     ]
+   },
+   "effects": {
+    "up": {
+     "air": -0.3
+    },
+    "upText": "Light bones, little lungs: breathes less air",
+    "down": {
+     "work": -0.05
+    },
+    "downText": "brittle, and careful for it",
+    "_note": "v0.175: per person, scaled by tier (full at tier 3). Keys: work, food, water, air (share of their use), power (per person), morale (added to their mood target ×2). Placeholder for the Builder."
    }
   },
   {
@@ -1158,6 +1246,17 @@
       "description": "strong but shatter in falls"
      }
     ]
+   },
+   "effects": {
+    "up": {
+     "morale": 3
+    },
+    "upText": "Strange and beautiful: in good spirits",
+    "down": {
+     "food": 0.15
+    },
+    "downText": "their crystal growth needs feeding",
+    "_note": "v0.175: per person, scaled by tier (full at tier 3). Keys: work, food, water, air (share of their use), power (per person), morale (added to their mood target ×2). Placeholder for the Builder."
    }
   },
   {
@@ -1276,6 +1375,17 @@
       "description": "needs the symbiote's special diet"
      }
     ]
+   },
+   "effects": {
+    "up": {
+     "work": 0.05
+    },
+    "upText": "Driven by something inside: works harder",
+    "down": {
+     "morale": -3
+    },
+    "downText": "stigma, and moments that aren’t their own",
+    "_note": "v0.175: per person, scaled by tier (full at tier 3). Keys: work, food, water, air (share of their use), power (per person), morale (added to their mood target ×2). Placeholder for the Builder."
    }
   }
  ]

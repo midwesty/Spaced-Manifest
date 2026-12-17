@@ -3898,5 +3898,24 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const kid = A.S.order.map(id => A.S.people[id]).find(q => !q.isCaptain && q !== p); kid.parents = [p.id]; kid.bornHow = 'born'; delete kid.bornDone; delete kid.born;
   const B = freshSim(); B.load(JSON.stringify(A.S)); const k2 = B.S.people[kid.id]; ok(k2.bornDone, 'older saves: everyone gets checked once'); ok(!k2.born || k2.born.cryonic === 1, 'a child born aboard gets born tiers from the parent’s record: ' + JSON.stringify(k2.born || {}));
 }
+
+// ---- 175. v0.175: exposure upsides, downsides and strain ----
+{
+  const A = freshSim(); A.newGame(1751); A.createCaptain({ name: { first: 'S', last: 'Train' } });
+  const sp = Object.keys(A.D.earth).find(k => A.D.earth[k].class === 'furred'); const base = { id: 1, src: 'earth', sp, count: 6, tame: 1, health: 90 };
+  A.S.herds = [Object.assign({}, base)]; const d0 = A.herdDef(A.S.herds[0]);
+  const hv = Object.assign({}, base, { id: 2, exposure: { volcanic: 999 } }); A.S.herds.push(hv); const dv = A.herdDef(hv);
+  ok(dv.hardiness > d0.hardiness && dv.foodMul > 1, 'volcanic: tougher but eats more (' + d0.hardiness + '→' + dv.hardiness.toFixed(2) + ', food ×' + dv.foodMul.toFixed(2) + ')');
+  const hc = Object.assign({}, base, { id: 3, exposure: { cryonic: 999 } }), dc = A.herdDef(hc); ok(dc.foodMul < 1 && dc.fertility < d0.fertility, 'cryonic: eats less, breeds slower');
+  const dvc = A.herdDef(Object.assign({}, base, { id: 4, exposure: { cryonic: 999, volcanic: 999 } })); ok(Math.abs(dvc.foodMul - (dv.foodMul + dc.foodMul - 1)) < 1e-9, 'exposures stack');
+  ok(A.D.hb.exposure.response.furred.cryonic === 'thrives' && dc.fertility > d0.fertility * (1 - 0.3), 'furred takes cold well: the downside is softened');
+  ok(dvc.strain === 6 && dvc.band === 'strained' && A.strainBand(9) === 'volatile' && A.strainBand(2) === 'stable', 'strain: two tier-3 exposures picked up = 6, Strained');
+  ok(A.strainOf({ volcanic: 3 }, { volcanic: 3 }) === 1.5, 'born-with counts half');
+  const p = A.S.order.map(id => A.S.people[id]).find(q => !q.isCaptain); const w0 = A.effSkill(p, p.duty || 'engineering');
+  p.born = { volcanic: 3 }; delete p._xfx; const fx = A.expoFx(p); ok(fx.work > 0 && fx.water > 0, 'people: volcanic works better, drinks more');
+  ok(A.effSkill(p, p.duty || 'engineering') >= w0, 'and it shows in their work');
+  const tk = A.tick ? 1 : 0; ok(A.personStrain(p) === 1.5, 'a born-with tier 3 is Stable (1.5)');
+  const B = freshSim(); B.load(A.serialize()); const C = freshSim(); C.load(B.serialize()); ok(C.fingerprint() === B.fingerprint(), 'saves and loads the same');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

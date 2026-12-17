@@ -468,3 +468,7 @@ section.card, details.card { min-width: 0; }
 /* v0.174: exposure chips (born = filled, picked up = outlined) */
 .expchip { display: inline-flex; align-items: center; gap: 3px; border: 2px solid var(--ec); border-radius: 999px; padding: 0 8px; font-size: .82rem; margin: 1px 0; }
 .expchip.born { background: color-mix(in srgb, var(--ec) 28%, transparent); }
+/* v0.175 exposure strain chip and upside/downside list */
+.strain { display:inline-block; padding:0 6px; border-radius:8px; border:1px solid currentColor; font-size:.82rem; white-space:nowrap }
+.strain.stable { color:#8fd18f } .strain.strained { color:#ffc857 } .strain.volatile { color:#ff7a6a; font-weight:600 }
+ul.expfx { margin:4px 0; font-size:.84rem } ul.expfx li { padding:2px 0 }

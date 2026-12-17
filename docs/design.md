@@ -388,3 +388,8 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 - sysCouncil(sid): a seat per place with a land holder, plus one lobbied seat (company, lobbyWeeks) and one per front official there. Majority = ours × 2 > total.
 - Laws are galaxy-record entries { k: 'law', s: system gid, law, g, off } kept forever; newest per law and good wins, so a repeal is another entry. legalise removes the good from placeBans for everyone; tariff pays its maker weekly; courts lower its maker's witness chance there.
 - Rigging adds rigBoost to election support and is a front crime when the vote resolves.
+
+## Exposure upsides, downsides and strain (v0.175)
+- Every exposure type stacks and does one good and one bad thing, scaled by tier (tier/3). Animal effects live in husbandry.json `exposure.effects` (hardiness, yield, size, fertility, temper, food); people's in exposures.json `types[].effects` (work, food, water, air, power, morale).
+- Animals: `exposure.response[class][type]` is thrives / neutral / poor; `respMul` scales the upside and downside; `families` can override a class for one species.
+- Strain = picked-up tiers × 1 + born tiers × 0.5. Stable < 4, Strained 4–7, Volatile 8+. Strained and Volatile bodies have a weekly chance of a bad reaction (health hit, logged). Quirks and monsters come in step 8.

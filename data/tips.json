@@ -1309,6 +1309,13 @@
    "title": "Elections",
    "text": "When a place goes into Election, back a candidate: ourselves, or a faction there we like. Support grows the unhappier people are with their rulers, with our standing and renown there, with help we've given, and with what we spend campaigning. The vote comes when the election ends (a few real hours). If we win, the land is ours, peacefully and with the most legitimacy.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:strain",
+   "cat": "crew",
+   "title": "Exposure: upsides, downsides and strain",
+   "text": "Every kind of exposure changes a body both ways: volcanic hands work better but drink more water, hollow lungs breathe less air but break easier, and so on. Animals take some types well and others badly, depending on their kind of body. Exposures stack, and the more a body carries the more strained it gets: ● Stable is fine, ▲ Strained has the odd rough reaction, ✸ Volatile reacts badly often. What someone was born with weighs half as much as what they picked up.",
+   "_placeholder": true
   }
  ],
  "fixes": {

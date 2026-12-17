@@ -967,3 +967,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] A herd kept in exposure for a while: after a few generations the log says a generation is born with it.
 - [ ] A baby whose parents are mutated: Born with: on their card. Older children born aboard get theirs when the save loads.
 - [ ] Exposure colours: each type is clearly different.
+
+## v0.175 — exposure upsides, downsides and strain
+- [ ] An exposed herd's card: the ● Stable / ▲ Strained / ✸ Volatile chip, and a ▲ upside · ▼ downside line per exposure (with "takes it well/badly" where the body type matters).
+- [ ] A mutated person's card: the same chip and lines.
+- [ ] Ship numbers (Status): "Exposure: how mutated crew eat / drink / breathe" and "Bioelectric crew" lines appear when they apply.
+- [ ] Push something through two or three types at tier 3: it goes Strained, then Volatile, and the log mentions rough reactions now and then.
