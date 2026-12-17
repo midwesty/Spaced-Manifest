@@ -1026,3 +1026,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Zoom in on the deck: people walk with moving legs and arms, and stand breathing and shifting their weight.
 - [ ] Kids bounce, elders stoop, injured crew limp, unhappy crew trudge.
 - [ ] Menu → Settings → Deck look: Classic brings back the old figures; New returns.
+
+## v0.187 — poses and props
+- [ ] Zoom in during a shift: cooks stir pans, medics carry medkits, bridge crew sit and type, reactor crew kneel and hammer, guards hold rifles.
+- [ ] Off shift: people read books, sip coffee, play guitar, use phones and tablets, lift weights, sleep lying down.
+- [ ] Settings → Deck look: Classic still works.

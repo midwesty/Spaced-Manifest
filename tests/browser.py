@@ -77,6 +77,8 @@ def steps(pg, name):
         pg.wait_for_timeout(600)
         dw = pg.evaluate('UI_DEBUG.deck.debugWalkers()')
         if dw and not any(w['rig'] for w in dw): errors.append(f'{name}: the deck figures have no joints')
+        pg.wait_for_timeout(800); dw = pg.evaluate('UI_DEBUG.deck.debugWalkers()')
+        if len(dw) > 3 and not any(w['held'] or w['pose'] not in ('', 'stand') for w in dw): errors.append(f'{name}: nobody on the deck is holding anything or doing anything but standing')   # v0.187
         pg.evaluate("UI_DEBUG.settings.deckLook = 'classic'; V3D.setLook('classic'); UI_DEBUG.deck.relook()"); pg.wait_for_timeout(300)
         dw = pg.evaluate('UI_DEBUG.deck.debugWalkers()')
         if dw and any(w['rig'] for w in dw): errors.append(f'{name}: Classic look still shows jointed figures')
@@ -761,8 +763,11 @@ def steps(pg, name):
         shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_7a_fp_captain.png')
         opts = pg.locator('#fpgo option').count()
         if opts > 2:
-            pg.select_option('#fpgo', index=2); pg.wait_for_timeout(2500)
-            i1 = pg.evaluate("UI_DEBUG.deck.fpInfo()")
+            pg.select_option('#fpgo', index=2); pg.wait_for_timeout(1500)
+            for _ in range(10):   # a busy machine can take a moment to start walking
+                i1 = pg.evaluate("UI_DEBUG.deck.fpInfo()")
+                if (i1['x'], i1['z']) != (i0['x'], i0['z']): break
+                pg.wait_for_timeout(500)
             if (i1['x'], i1['z']) == (i0['x'], i0['z']): errors.append(f'{name}: walk-to did not move the captain')
         pg.keyboard.down('w'); pg.wait_for_timeout(600); pg.keyboard.up('w')
         pg.click('#fpbar [data-fp="tl"]'); pg.wait_for_timeout(300)

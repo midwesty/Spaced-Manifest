@@ -777,18 +777,68 @@ function rigUp(g, MK, o) {
     const A = abs.get(to); m.position.set(P.x - A[0], P.y - A[1], P.z - A[2]); to.add(m); });
   g.userData.rig = { torso, head, hipL, hipR, knL, knR, shL, shR, elL, elR, haL, haR, hipY }; return g; }
 const V3DX = { look: 'new' };
-/* Poses. t is time in seconds; gait carries how this person moves (stride, lean, limp, swing, speed). */
-function pose(f, mode, t, gait) {
-  const R = f && f.userData && f.userData.rig; if (!R) return; const G = gait || {}, st = G.stride == null ? 0.55 : G.stride, sw = G.swing == null ? 0.6 : G.swing, lean = G.lean || 0;
-  const Z = (o, x, y, z) => o.rotation.set(x || 0, y || 0, z || 0); Z(R.torso, lean); Z(R.head, G.headDown || 0); for (const k of ['hipL', 'hipR', 'knL', 'knR', 'shL', 'shR', 'elL', 'elR']) Z(R[k]); R.torso.position.y = R.hipY;
+/* Poses. t is time in seconds; gait carries how this person moves (stride, lean, limp, swing, speed); act is what they're doing: { pose, anim }. */
+function pose(f, mode, t, gait, act) {
+  const R = f && f.userData && f.userData.rig; if (!R) return; const G = gait || {}, st = G.stride == null ? 0.55 : G.stride, sw = G.swing == null ? 0.6 : G.swing, lean = G.lean || 0, A = act || {};
+  const Z = (o, x, y, z) => o.rotation.set(x || 0, y || 0, z || 0); Z(R.torso, lean); Z(R.head, G.headDown || 0); for (const k of ['hipL', 'hipR', 'knL', 'knR', 'shL', 'shR', 'elL', 'elR']) Z(R[k]);
+  const drop = d => { R.torso.position.y = R.hipY - d; R.hipL.position.y = R.hipY - d; R.hipR.position.y = R.hipY - d; }; drop(0); if (R.seat) R.seat.visible = false;
   if (mode === 'walk' || mode === 'run') { const run = mode === 'run', ph = t * (run ? 13 : 8.5) * (G.speed || 1), s = Math.sin(ph), sR = G.limp ? 0.45 : 1, S2 = run ? st * 1.4 : st;
     Z(R.hipL, -s * S2); Z(R.hipR, s * S2 * sR); Z(R.knL, Math.max(0, Math.cos(ph)) * S2 * 1.3); Z(R.knR, Math.max(0, -Math.cos(ph)) * S2 * 1.3 * sR);
-    Z(R.shL, s * sw * (run ? 1.3 : 1), 0, -0.08); Z(R.shR, -s * sw * (run ? 1.3 : 1), 0, 0.08); Z(R.elL, -0.25 - (run ? 0.9 : 0)); Z(R.elR, -0.25 - (run ? 0.9 : 0)); R.torso.rotation.x = lean + (run ? 0.18 : 0.04);
-    if (G.limp) R.torso.rotation.z = Math.max(0, -s) * 0.1; return; }
-  if (mode === 'lie') { return; }
-  // standing: breathe, sway a little, now and then shift weight
-  const b = Math.sin(t * 1.6 + (G.seed || 0)); R.torso.rotation.x = lean + b * 0.015; Z(R.shL, b * 0.03, 0, -0.06); Z(R.shR, -b * 0.03, 0, 0.06); Z(R.elL, -0.12); Z(R.elR, -0.12);
-  const shift = Math.sin(t * 0.37 + (G.seed || 0)) > 0.85 ? 0.08 : 0; R.torso.rotation.z = shift * 0.5; Z(R.knL, shift * 1.5); }
+    if (R.held && R.held.two) { Z(R.shL, -0.9); Z(R.shR, -0.9); Z(R.elL, -0.5); Z(R.elR, -0.5); } else { Z(R.shL, s * sw * (run ? 1.3 : 1), 0, -0.08); Z(R.shR, -s * sw * (run ? 1.3 : 1), 0, 0.08); Z(R.elL, -0.25 - (run ? 0.9 : 0)); Z(R.elR, -0.25 - (run ? 0.9 : 0)); }
+    R.torso.rotation.x = lean + (run ? 0.18 : 0.04); if (G.limp) R.torso.rotation.z = Math.max(0, -s) * 0.1; return; }
+  if (mode === 'lie') { Z(R.shL, 0, 0, -0.15); Z(R.shR, 0, 0, 0.15); return; }
+  const P = A.pose || 'stand', b = Math.sin(t * 1.6 + (G.seed || 0));
+  if (P === 'sit') { drop(0.16); Z(R.hipL, -1.5); Z(R.hipR, -1.5); Z(R.knL, 1.5); Z(R.knR, 1.5); seat(R).visible = true; }
+  else if (P === 'kneel') { drop(0.19); Z(R.hipL, -1.45); Z(R.knL, 1.45); Z(R.hipR, 0.15); Z(R.knR, 1.6); R.torso.rotation.x = lean + 0.2; }
+  else if (P === 'bend') { R.torso.rotation.x = lean + 0.75; Z(R.hipL, -0.1); Z(R.hipR, -0.1); Z(R.shL, -0.5); Z(R.shR, -0.5); }
+  else if (P === 'reach') { Z(R.shL, -2.6, 0, -0.2); Z(R.shR, -2.6, 0, 0.2); Z(R.elL, -0.2); Z(R.elR, -0.2); }
+  else { R.torso.rotation.x = lean + b * 0.015; Z(R.shL, b * 0.03, 0, -0.06); Z(R.shR, -b * 0.03, 0, 0.06); Z(R.elL, -0.12); Z(R.elR, -0.12);
+    const shift = Math.sin(t * 0.37 + (G.seed || 0)) > 0.85 ? 0.08 : 0; R.torso.rotation.z = shift * 0.5; Z(R.knL, shift * 1.5); }
+  if (P === 'phone') { Z(R.shR, -2.2, 0, 0.5); Z(R.elR, -2.0); }
+  // hands: two-handed things are held in front; tools move with the job
+  const an = A.anim || (R.held ? 'still' : ''), k = t * 4 + (G.seed || 0);
+  if (R.held && R.held.two && an !== 'dance') { Z(R.shL, -0.95, 0, 0.15); Z(R.shR, -0.95, 0, -0.15); Z(R.elL, -0.55); Z(R.elR, -0.55); }
+  if (an === 'hammer') { Z(R.shR, -1.3 - Math.max(0, Math.sin(k * 1.5)) * 0.9, 0, 0.1); Z(R.elR, -0.7); }
+  else if (an === 'wipe') { Z(R.shL, -0.9, 0, 0.2); Z(R.shR, -0.7, 0, -0.1); R.torso.rotation.y = Math.sin(k * 0.8) * 0.35; }
+  else if (an === 'type') { Z(R.shL, -1.0, 0, 0.1); Z(R.shR, -1.0, 0, -0.1); Z(R.elL, -0.9 - Math.max(0, Math.sin(k * 3)) * 0.12); Z(R.elR, -0.9 - Math.max(0, Math.sin(k * 3 + 1.7)) * 0.12); R.head.rotation.x = 0.2; }
+  else if (an === 'stir') { Z(R.shR, -0.9 + Math.sin(k) * 0.12, Math.cos(k) * 0.2, 0); Z(R.elR, -0.9); Z(R.shL, -0.7); Z(R.elL, -0.6); R.head.rotation.x = 0.3; }
+  else if (an === 'read') { Z(R.shL, -0.9, 0, 0.2); Z(R.shR, -0.9, 0, -0.2); Z(R.elL, -0.9); Z(R.elR, -0.9); R.head.rotation.x = 0.35 + Math.sin(k * 0.2) * 0.05; }
+  else if (an === 'drink') { const up = Math.sin(k * 0.4) > 0.7; Z(R.shR, up ? -1.4 : -0.5, 0, 0.1); Z(R.elR, up ? -1.9 : -0.9); R.head.rotation.x = up ? -0.25 : 0; }
+  else if (an === 'curl') { Z(R.elR, -0.3 - Math.max(0, Math.sin(k)) * 1.9); Z(R.elL, -0.3 - Math.max(0, Math.sin(k + Math.PI)) * 1.9); }
+  else if (an === 'strum') { Z(R.shR, -0.6, 0, -0.3); Z(R.elR, -1.0 + Math.sin(k * 3) * 0.2); Z(R.shL, -1.1, 0, 0.5); Z(R.elL, -0.8); }
+  else if (an === 'water') { Z(R.shR, -1.1, 0, 0.1); Z(R.elR, -0.3); if (R.held) R.held.rotation.x = 0.5 + Math.sin(k * 0.5) * 0.15; }
+  else if (an === 'dance') { const s = Math.sin(k * 1.5); Z(R.shL, -2.4 + s * 0.5, 0, -0.3); Z(R.shR, -2.4 - s * 0.5, 0, 0.3); R.torso.rotation.z = s * 0.15; drop(Math.abs(s) * 0.05); }
+  else if (an === 'stretch') { const s = Math.sin(k * 0.3); Z(R.shL, -2.9, 0, -0.2 - s * 0.3); Z(R.shR, -2.9, 0, 0.2 + s * 0.3); R.torso.rotation.z = s * 0.2; }
+}
+function seat(R) { if (!R.seat) { const g = new T.Group(); add(g, box(0.36, 0.2, 0.32), toon(0x5a5048), [0, 0.1, -0.06], null, 1.06); R.torso.parent.add(g); R.seat = g; } return R.seat; }
+/* Things people hold. Small, made of the same toy blocks. two = held in both hands in front. */
+const PROPS = {
+  clipboard: g => { add(g, box(0.15, 0.2, 0.02), toon(0x8a6a3a), [0, 0, 0], null, 0); add(g, box(0.12, 0.15, 0.022), toon(0xf0ece0), [0, -0.01, 0.002], null, 0); },
+  tablet: g => { add(g, box(0.18, 0.13, 0.02), toon(0x22262e), [0, 0, 0], null, 0); add(g, box(0.15, 0.1, 0.022), glow(0x7fc8ff), [0, 0, 0.002], null, 0); },
+  phone: g => { add(g, box(0.05, 0.09, 0.015), toon(0x22262e), [0, 0.02, 0], null, 0); },
+  book: g => { add(g, box(0.18, 0.04, 0.13), toon(0xa23a2e), [0, 0, 0], null, 0); },
+  mug: g => { add(g, new T.CylinderGeometry(0.04, 0.035, 0.08, 8), toon(0xe8e0d0), [0, 0.03, 0.03], null, 0); },
+  tray: g => { add(g, box(0.32, 0.02, 0.2), toon(0x9aa0a8), [0, 0, 0], null, 0); add(g, new T.CylinderGeometry(0.05, 0.05, 0.02, 8), toon(0xe8e0d0), [-0.06, 0.02, 0], null, 0); add(g, new T.CylinderGeometry(0.03, 0.03, 0.06, 6), toon(0xc04030), [0.08, 0.04, 0], null, 0); },
+  crate: g => { add(g, box(0.3, 0.22, 0.22), toon(0xa8823a), [0, 0, 0], null, 1.04); },
+  pan: g => { add(g, new T.CylinderGeometry(0.09, 0.08, 0.03, 10), toon(0x30343a), [0, 0, 0.1], null, 0); add(g, box(0.02, 0.02, 0.14), toon(0x30343a), [0, 0, -0.02], null, 0); },
+  wrench: g => { add(g, box(0.025, 0.2, 0.015), toon(0x9aa0a8), [0, -0.04, 0.03], null, 0); add(g, new T.TorusGeometry(0.03, 0.012, 4, 8, 4.5), toon(0x9aa0a8), [0, -0.15, 0.03], null, 0); },
+  hammer: g => { add(g, box(0.025, 0.22, 0.025), toon(0x8a6a3a), [0, -0.05, 0.03], null, 0); add(g, box(0.1, 0.04, 0.04), toon(0x60646a), [0, -0.16, 0.03], null, 0); },
+  mop: g => { add(g, new T.CylinderGeometry(0.012, 0.012, 0.9, 5), toon(0x8a6a3a), [0, -0.1, 0.12], [-0.35, 0, 0], 0); add(g, box(0.18, 0.05, 0.08), toon(0xd8d0b0), [0, -0.53, 0.27], null, 0); },
+  medkit: g => { add(g, box(0.16, 0.12, 0.07), toon(0xf0f0f0), [0, -0.06, 0.03], null, 0); add(g, box(0.06, 0.02, 0.072), toon(0xd03030), [0, -0.06, 0.03], null, 0); add(g, box(0.02, 0.06, 0.072), toon(0xd03030), [0, -0.06, 0.03], null, 0); },
+  rifle: g => { add(g, box(0.05, 0.06, 0.5), toon(0x2a2e34), [0, 0, 0], [0.3, 0.4, 0], 0); },
+  can: g => { add(g, new T.CylinderGeometry(0.06, 0.07, 0.1, 8), toon(0x5a8a3a), [0, -0.05, 0.05], null, 0); add(g, new T.CylinderGeometry(0.008, 0.012, 0.12, 4), toon(0x5a8a3a), [0, -0.03, 0.14], [1.1, 0, 0], 0); },
+  beaker: g => { add(g, new T.CylinderGeometry(0.035, 0.035, 0.09, 8), new T.MeshBasicMaterial({ color: 0x7fe8c0, transparent: true, opacity: 0.8 }), [0, 0, 0.03], null, 0); },
+  guitar: g => { add(g, new T.SphereGeometry(0.1, 8, 6), toon(0xa86a2a), [0, 0, 0], null, 0); add(g, box(0.04, 0.03, 0.32), toon(0x5a3a1a), [0.05, 0.08, 0.18], [0.5, 0.6, 0], 0); },
+  dumbbell: g => { add(g, box(0.02, 0.02, 0.14), toon(0x60646a), [0, -0.02, 0.03], null, 0); [-1, 1].forEach(sd => add(g, new T.SphereGeometry(0.035, 6, 5), toon(0x30343a), [0, -0.02, 0.03 + sd * 0.07], null, 0)); },
+  rod: g => { add(g, new T.CylinderGeometry(0.008, 0.012, 1.0, 4), toon(0x8a6a3a), [0, 0.3, 0.25], [0.9, 0, 0], 0); },
+  brush: g => { add(g, box(0.015, 0.14, 0.015), toon(0x8a6a3a), [0, -0.03, 0.04], null, 0); add(g, box(0.025, 0.03, 0.025), toon(0xd03050), [0, -0.1, 0.04], null, 0); },
+};
+const TWO = new Set(['book', 'tray', 'crate', 'rifle', 'guitar', 'tablet']);
+function hold(f, id) {   // put a thing in someone's hands (or take it away with '')
+  const R = f && f.userData && f.userData.rig; if (!R) return; if ((R.held && R.held.userData.id) === (id || '')) return;
+  if (R.held) { R.held.parent.remove(R.held); R.held = null; } if (!id || !PROPS[id]) return;
+  const g = new T.Group(); g.userData.id = id; PROPS[id](g); g.two = TWO.has(id);
+  if (g.two) { g.position.set(0, 0.26, 0.24); R.torso.add(g); } else { g.position.set(0, -0.02, 0.04); R.haR.add(g); } R.held = g; }
 /* ---------- creatures in 3D, from the same body plan as the Codex pictures ---------- */
 function creature(look, hues, size) {
   look = look || {}; const g = new T.Group(), hx = c => parseInt(String(c || '#888888').slice(1), 16);
@@ -1086,5 +1136,5 @@ function winFacing(S, w) {   // v0.133: which way a window looks, from the ship'
   const dk = S.decks && S.decks[w.deck || 0]; if (!dk) return 'outside'; const d = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }[w.side] || [0, 0], nx = w.x + d[0], ny = w.y + d[1], W0 = S.decks[0].w, H0 = S.decks[0].h;
   if (nx < 0 || ny < 0 || nx >= W0 || ny >= H0 || !dk.hull[ny * W0 + nx]) return 'outside'; return 'inside'; }
 function hullModel(S, D) { if (!ok) return null; try { MB = MB || hullView(null, null, { modelOnly: true }); return MB.model(S, D); } catch (e) { console.warn('hull model:', e); return null; } }   // v0.109: any ship's real exterior, centred, 1 unit a square
-root.V3D = { ok, shipView, exterior, hullView, person, pose, setLook: v => { V3DX.look = v === 'classic' ? 'classic' : 'new'; }, getLook: () => V3DX.look, creature, systemView, townView, hullModel, npcShipModel };
+root.V3D = { ok, shipView, exterior, hullView, person, pose, hold, setLook: v => { V3DX.look = v === 'classic' ? 'classic' : 'new'; }, getLook: () => V3DX.look, creature, systemView, townView, hullModel, npcShipModel };
 })(window);

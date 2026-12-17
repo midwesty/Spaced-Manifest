@@ -199,6 +199,10 @@ function create(container, opts) {
     if (p.injured || (p.health != null && p.health < 40)) Object.assign(g, { limp: true, speed: g.speed * 0.7 });
     if (mo < 30) { g.lean += 0.14; g.headDown = 0.28; g.swing *= 0.4; g.speed *= 0.85; } else if (mo > 75) { g.swing *= 1.35; g.bounce = 1.6; }
     return g; }
+  function actSpec(p, room) {   // v0.187: what someone's doing, as a pose, a movement and a thing in their hands
+    const PZ = D.poses; if (!PZ || !p || !p.act) return { pose: 'stand' }; const a = p.act;
+    if (a.id === 'work') { const wk = (room && PZ.work[room.type]) || PZ.workDefault; return { pose: wk.pose, anim: wk.anim, prop: wk.prop }; }
+    const ps = a.pose === 'walk' || a.pose === 'run' ? 'stand' : a.pose; return { pose: ps || 'stand', anim: PZ.anims[a.id] || '', prop: PZ.props[a.id] || '' }; }
   function buildWalkers() {
     HIDE = new Set((opts.hide && opts.hide()) || []);
     walkers.forEach(w => scene.remove(w.f)); walkers = []; crit.forEach(c => scene.remove(c.m)); crit = [];
@@ -332,7 +336,8 @@ function create(container, opts) {
           if (w.bub) { w.f.remove(w.bub); nf.add(w.bub); } if (w.ring) { w.f.remove(w.ring); nf.add(w.ring); } scene.remove(w.f); scene.add(nf); w.f = nf; } w.outfit = o.kind; } }
       if (Math.random() < 0.05) w.gait = gaitOf(p);
       if (w.emo !== p.act.emo) { w.emo = p.act.emo; if (w.bub) w.f.remove(w.bub); w.bub = bubble(p.act.emo); w.f.add(w.bub); }
-      const lie = (p.act.id === 'sleep' || p.act.id === 'reviving') && !w.path.length;
+      const lie = (p.act.id === 'sleep' || p.act.id === 'reviving' || p.act.pose === 'lie' || p.act.pose === 'tub') && !w.path.length;
+      if (w.f.userData.rig) { const rm = S.rooms.find(r => r.uid === (p.act.room != null ? p.act.room : w.roomUid)); w.spec = actSpec(p, rm); root.V3D.hold(w.f, calm() || lie ? '' : w.spec.prop); }
       if (lie !== w.lying) { w.lying = lie; w.f.rotation.z = lie ? Math.PI / 2.2 : 0; w.f.position.y = lie ? 0.35 : 0; }
       if (p.act.room == null || p.act.room === w.roomUid) continue;
       const tr = S.rooms.find(r => r.uid === p.act.room); if (!tr) continue;
@@ -375,8 +380,8 @@ function create(container, opts) {
       if (!w.path.length) {
         if (w.leaving) { w.leaving = false; w.f.visible = false; continue; }
         if (w.lying) continue;
-        if (w.f.userData.rig && !calm()) root.V3D.pose(w.f, 'stand', ctime, w.gait);
-        if (!w.settled) { w.f.position.x = ax; w.f.position.z = az; w.settled = true; }
+        if (!w.settled) { w.f.position.x = ax; w.f.position.z = az; w.settled = true; if (w.spec && w.spec.pose !== 'stand' && (w.off[0] || w.off[1]) && OWN.get(w.at)) w.f.rotation.y = Math.atan2(-w.off[0], -w.off[1]); }
+        if (w.f.userData.rig) root.V3D.pose(w.f, 'stand', calm() ? 0 : ctime, w.gait, calm() ? { pose: (w.spec || {}).pose } : w.spec);
         w.wait -= dt;
         if (w.wait <= 0) {
           if (w.returning) { w.returning = false; const goal = w.cells[0]; const save = w.cells; w.path = (() => { const prev = new Map([[w.at, -1]]), q = [w.at]; while (q.length) { const c = q.shift(); if (c === goal) break; const x = c % W, y = (c / W) | 0; for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const ni = ny * W + nx; if (!prev.has(ni) && (w.passable(ni) || save.includes(ni)) && canStep(c, ni)) { prev.set(ni, c); q.push(ni); } } } if (!prev.has(goal)) return []; const p = []; for (let c = goal; c !== w.at && c !== -1; c = prev.get(c)) p.unshift(c); return p; })(); }
@@ -561,7 +566,7 @@ function create(container, opts) {
     playEvent(spec) { if (!FXL || !S) return; FXL.setShip({ center: new T.Vector3(0, 0, 0), size: new T.Vector3(W * CELL, 3, H * CELL), point: h => new T.Vector3(wx(h.cell[0]), 1.0, wz(h.cell[1])) }); FXL.play(Object.assign({}, spec, { inside: true, onDeck: h => (h.deck || 0) === DI })); },
     dockedList() { return dockedObjs.map(g => ({ id: g.userData.dockedId, crew: g.children.filter(c => c.userData.crewName).length })); },
     guestList() { return walkers.filter(w => w.guest && w.f.visible).map(w => ({ id: w.guest.id, name: w.guest.name, ship: w.guest.ship })); },
-    debugWalkers() { return walkers.filter(w => !w.still).map(w => ({ rig: !!w.f.userData.rig, x: w.f.position.x, z: w.f.position.z, ok: [w.at, ...w.path].every((c, i, a) => !i || canStep(a[i - 1], c)) })); },
+    debugWalkers() { return walkers.filter(w => !w.still).map(w => ({ rig: !!w.f.userData.rig, held: (w.f.userData.rig && w.f.userData.rig.held && w.f.userData.rig.held.userData.id) || '', pose: (w.spec || {}).pose || '', x: w.f.position.x, z: w.f.position.z, ok: [w.at, ...w.path].every((c, i, a) => !i || canStep(a[i - 1], c)) })); },
     dispose() { alive = false; cancelAnimationFrame(raf); root.removeEventListener('keydown', kd); root.removeEventListener('keyup', ku); R.dispose(); try { R.forceContextLoss(); } catch (_) {} wrap.remove(); },
   };
 }

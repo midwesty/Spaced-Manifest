@@ -425,3 +425,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Deck figures (v0.186)
 - V3D.person builds the same parts, then rigUp() hangs them on joint groups (torso at the hips, head at the neck, hips → knees, shoulders → elbows → hands) by body zone and height. g.userData.rig. V3D.pose(fig, mode, t, gait): stand, walk, run, lie (more in v0.187). deckview gaitOf(p): age, injury, morale. UI.settings.deckLook 'new' | 'classic' (V3D.setLook; deck.relook()). tests/poses.html is a pose sheet for screenshots (test harness only).
+
+## Poses and props (v0.187)
+- data/poses.json: props[act], anims[act], work[roomType] {pose, prop, anim}, workDefault. Activities already carry a pose (life.json acts[].pose). deckview actSpec(p, room) → V3D.pose(f, 'stand', t, gait, spec) and V3D.hold(f, prop). Poses: stand, sit (with its own seat), kneel, bend, reach, phone, lie, walk, run. Two-handed props sit in front of the chest.

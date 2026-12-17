@@ -1,5 +1,12 @@
 # Build log
 
+## v0.187.0 — 3D pass, step 3: poses, props and using the furniture (Dec 16, 2026)
+- People on the deck now look like they're doing what they're doing. They sit at the bridge, comms and archive (on a seat), kneel at the reactor and in hydroponics, bend over the xeno lab, reach, take calls, and lie down to sleep, nap or bathe.
+- They hold things: clipboards, tablets, phones, books, mugs, trays, crates, pans, wrenches, hammers, mops, medkits, rifles, watering cans, beakers, guitars, dumbbells, fishing rods, paintbrushes.
+- And they move with the job: hammering, mopping side to side, typing, stirring, reading, sipping, lifting weights, strumming, watering plants, dancing, stretching.
+- People on shift use their room's job: a cook stirs a pan, a medic carries a medkit, the brig guard holds a rifle, a teacher reads to the class, a cargo hand carries crates. Off shift, it's whatever they're doing: reading, gaming, coffee, guitar, cooking at home, the gym…
+- Standing at a fixture, they turn to face it. All of it lives in a new data file (data/poses.json), so jobs, props and movements can be changed from the Builder.
+- Reduced motion: they still take the right pose, with no movement.
 ## v0.186.0 — 3D pass, step 2: jointed people and walk styles (Dec 16, 2026)
 - The deck's people keep their toy look but now have joints: hips, knees, shoulders, elbows, a neck and hands. Every mutation, hairstyle and accessory moves with the right body part.
 - They really walk now: legs stride, knees bend, arms swing. Standing still, they breathe, sway and shift their weight now and then.

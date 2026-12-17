@@ -1,0 +1,390 @@
+{
+ "_note": "v0.187: what people look like while they do things on the deck. props: activity → what they hold. anims: activity → how they move (hammer, wipe, type, stir, read, drink, curl, strum, dance, water, scrub). work: room type → pose, prop and movement for people on shift there. Poses: stand, sit, kneel, bend, reach, lie, phone, walk, run. Placeholders for the Builder.",
+ "props": {
+  "read": "book",
+  "write": "clipboard",
+  "journal": "book",
+  "crossword": "clipboard",
+  "newspaper": "book",
+  "magazine": "book",
+  "comics": "book",
+  "poetry": "clipboard",
+  "write_letter": "clipboard",
+  "online_course": "tablet",
+  "language": "tablet",
+  "internet": "tablet",
+  "doomscroll": "phone",
+  "text": "phone",
+  "social_media": "phone",
+  "call": "phone",
+  "video_call": "tablet",
+  "browse_web": "tablet",
+  "forum": "tablet",
+  "marketplace": "tablet",
+  "personal_email": "tablet",
+  "online_shop": "tablet",
+  "mobile_game": "phone",
+  "gaming": "tablet",
+  "coffee": "mug",
+  "tea": "mug",
+  "soda": "mug",
+  "drink_bar": "mug",
+  "drink_home": "mug",
+  "take_meds": "mug",
+  "eat_home": "tray",
+  "eat_out": "tray",
+  "eat_breakfast": "tray",
+  "family_dinner": "tray",
+  "takeout": "tray",
+  "packed_lunch": "tray",
+  "leftovers": "tray",
+  "snack": "mug",
+  "cook": "pan",
+  "cook_breakfast": "pan",
+  "bake": "pan",
+  "bake_bread": "pan",
+  "make_lunch": "pan",
+  "decorate_cake": "pan",
+  "guitar": "guitar",
+  "write_song": "guitar",
+  "band_practice": "guitar",
+  "paint": "brush",
+  "draw": "brush",
+  "digital_art": "tablet",
+  "tinker": "wrench",
+  "woodwork": "hammer",
+  "assemble_furniture": "hammer",
+  "shelves": "hammer",
+  "hang_pictures": "hammer",
+  "model_kit": "wrench",
+  "suit_mod": "wrench",
+  "gym": "dumbbell",
+  "lift": "dumbbell",
+  "workout_home": "dumbbell",
+  "fish": "rod",
+  "garden": "can",
+  "water_plants": "can",
+  "garden_plot": "can",
+  "compost": "can",
+  "clean_cage": "mop",
+  "clean_litter": "mop",
+  "clean_tank": "mop",
+  "fold_laundry": "crate",
+  "put_groceries": "crate",
+  "organize_pantry": "crate",
+  "shop": "crate",
+  "run_business": "clipboard",
+  "tenant_shop": "clipboard",
+  "todo_list": "clipboard",
+  "plan_trip": "tablet",
+  "photos": "tablet",
+  "photo_walk": "tablet",
+  "specimen_watch": "clipboard",
+  "relic_hunt": "clipboard",
+  "talk_to_ai": "tablet"
+ },
+ "anims": {
+  "woodwork": "hammer",
+  "assemble_furniture": "hammer",
+  "shelves": "hammer",
+  "hang_pictures": "hammer",
+  "tinker": "type",
+  "clean_cage": "wipe",
+  "clean_litter": "wipe",
+  "clean_tank": "wipe",
+  "coffee": "drink",
+  "tea": "drink",
+  "soda": "drink",
+  "drink_bar": "drink",
+  "drink_home": "drink",
+  "snack": "drink",
+  "cook": "stir",
+  "cook_breakfast": "stir",
+  "bake": "stir",
+  "bake_bread": "stir",
+  "make_lunch": "stir",
+  "gym": "curl",
+  "lift": "curl",
+  "workout_home": "curl",
+  "guitar": "strum",
+  "write_song": "strum",
+  "band_practice": "strum",
+  "dance": "dance",
+  "karaoke": "dance",
+  "garden": "water",
+  "water_plants": "water",
+  "garden_plot": "water",
+  "read": "read",
+  "journal": "read",
+  "newspaper": "read",
+  "magazine": "read",
+  "comics": "read",
+  "write": "read",
+  "crossword": "read",
+  "internet": "type",
+  "gaming": "type",
+  "online_course": "type",
+  "browse_web": "type",
+  "digital_art": "type",
+  "paint": "stir",
+  "draw": "stir",
+  "yoga": "stretch",
+  "stretch": "stretch",
+  "pilates": "stretch",
+  "meditate": "still",
+  "pray": "still"
+ },
+ "work": {
+  "bridge": {
+   "pose": "sit",
+   "prop": "",
+   "anim": "type"
+  },
+  "ai_core": {
+   "pose": "stand",
+   "prop": "tablet",
+   "anim": "type"
+  },
+  "comms": {
+   "pose": "sit",
+   "prop": "",
+   "anim": "type"
+  },
+  "reactor": {
+   "pose": "kneel",
+   "prop": "wrench",
+   "anim": "hammer"
+  },
+  "workshop": {
+   "pose": "stand",
+   "prop": "hammer",
+   "anim": "hammer"
+  },
+  "fabricator": {
+   "pose": "stand",
+   "prop": "hammer",
+   "anim": "hammer"
+  },
+  "hydroponics": {
+   "pose": "kneel",
+   "prop": "can",
+   "anim": "water"
+  },
+  "arboretum": {
+   "pose": "kneel",
+   "prop": "can",
+   "anim": "water"
+  },
+  "aquaculture": {
+   "pose": "bend",
+   "prop": "rod",
+   "anim": "still"
+  },
+  "galley": {
+   "pose": "stand",
+   "prop": "pan",
+   "anim": "stir"
+  },
+  "mess_hall": {
+   "pose": "stand",
+   "prop": "tray",
+   "anim": "still"
+  },
+  "medbay": {
+   "pose": "stand",
+   "prop": "medkit",
+   "anim": "type"
+  },
+  "lab": {
+   "pose": "stand",
+   "prop": "beaker",
+   "anim": "stir"
+  },
+  "xeno_lab": {
+   "pose": "bend",
+   "prop": "clipboard",
+   "anim": "read"
+  },
+  "mutation_lab": {
+   "pose": "stand",
+   "prop": "beaker",
+   "anim": "stir"
+  },
+  "cloning_lab": {
+   "pose": "stand",
+   "prop": "tablet",
+   "anim": "type"
+  },
+  "brig": {
+   "pose": "stand",
+   "prop": "rifle",
+   "anim": "still"
+  },
+  "quartermaster": {
+   "pose": "stand",
+   "prop": "clipboard",
+   "anim": "read"
+  },
+  "docking_bay": {
+   "pose": "stand",
+   "prop": "clipboard",
+   "anim": "read"
+  },
+  "archive": {
+   "pose": "sit",
+   "prop": "book",
+   "anim": "read"
+  },
+  "husbandry": {
+   "pose": "bend",
+   "prop": "can",
+   "anim": "water"
+  },
+  "water_reclaimer": {
+   "pose": "stand",
+   "prop": "wrench",
+   "anim": "type"
+  },
+  "cryo_bay": {
+   "pose": "stand",
+   "prop": "tablet",
+   "anim": "type"
+  },
+  "latrines": {
+   "pose": "stand",
+   "prop": "mop",
+   "anim": "wipe"
+  },
+  "schoolroom": {
+   "pose": "stand",
+   "prop": "book",
+   "anim": "read"
+  },
+  "air_scrubber": {
+   "pose": "stand",
+   "prop": "wrench",
+   "anim": "type"
+  },
+  "cargo_hold": {
+   "pose": "stand",
+   "prop": "crate",
+   "anim": "still"
+  },
+  "power_storage": {
+   "pose": "kneel",
+   "prop": "wrench",
+   "anim": "type"
+  },
+  "water_reservoir": {
+   "pose": "stand",
+   "prop": "wrench",
+   "anim": "type"
+  },
+  "laundry": {
+   "pose": "stand",
+   "prop": "crate",
+   "anim": "still"
+  },
+  "grooming": {
+   "pose": "stand",
+   "prop": "brush",
+   "anim": "stir"
+  },
+  "hangar": {
+   "pose": "kneel",
+   "prop": "wrench",
+   "anim": "hammer"
+  },
+  "eva_airlock": {
+   "pose": "stand",
+   "prop": "tablet",
+   "anim": "type"
+  },
+  "mining_bay": {
+   "pose": "stand",
+   "prop": "hammer",
+   "anim": "hammer"
+  },
+  "nursery": {
+   "pose": "sit",
+   "prop": "book",
+   "anim": "read"
+  },
+  "chapel": {
+   "pose": "stand",
+   "prop": "book",
+   "anim": "read"
+  },
+  "council": {
+   "pose": "sit",
+   "prop": "clipboard",
+   "anim": "read"
+  },
+  "training_sim": {
+   "pose": "stand",
+   "prop": "rifle",
+   "anim": "still"
+  },
+  "drone_bay": {
+   "pose": "stand",
+   "prop": "tablet",
+   "anim": "type"
+  },
+  "gun_pod": {
+   "pose": "sit",
+   "prop": "",
+   "anim": "type"
+  },
+  "seed_vault": {
+   "pose": "stand",
+   "prop": "clipboard",
+   "anim": "read"
+  },
+  "observation": {
+   "pose": "stand",
+   "prop": "tablet",
+   "anim": "type"
+  },
+  "commissary": {
+   "pose": "stand",
+   "prop": "crate",
+   "anim": "still"
+  },
+  "swap_meet": {
+   "pose": "stand",
+   "prop": "crate",
+   "anim": "still"
+  },
+  "lounge": {
+   "pose": "stand",
+   "prop": "mug",
+   "anim": "still"
+  },
+  "theater": {
+   "pose": "stand",
+   "prop": "",
+   "anim": "dance"
+  },
+  "studio": {
+   "pose": "stand",
+   "prop": "brush",
+   "anim": "stir"
+  },
+  "gym": {
+   "pose": "stand",
+   "prop": "clipboard",
+   "anim": "read"
+  }
+ },
+ "workDefault": {
+  "pose": "stand",
+  "prop": "clipboard",
+  "anim": "read"
+ },
+ "janitorDuties": [
+  "clean",
+  "janitor",
+  "sanitation",
+  "muck_pens"
+ ]
+}
