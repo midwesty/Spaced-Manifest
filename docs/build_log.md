@@ -1,5 +1,10 @@
 # Build log
 
+## v0.180.0 — genetics pass, step 8a: rich looks, blends and signature combos (Dec 16, 2026)
+- Every exposure type now changes how an animal looks, at tier 2 and more at tier 3: volcanic smoke and vents, fungal spore haze, magnetic plating and sparks, abyssal glow and frills, cryonic frost and crystals, corrosive mottling, bioelectric sparks, hollow see-through middles and sails, glassform shards, parasitic claws. Some body classes take a type their own way (fish vent heat, birds grow sails, shelled animals grow glass shells…).
+- Two types at tier 2+ blend: the stronger one sets the body colours and the other runs through it as stripes, with both types' growths.
+- Ten signature combos with their own colours, growths and names, shown on the card as ✦: Obsidian (volcanic + glassform), Lantern (abyssal + bioelectric), Cordyceps (fungal + parasitic), Frostglass (cryonic + glassform), Stormcoat (magnetic + bioelectric), Ghostfin (hollow + abyssal), Slagback (corrosive + volcanic), Glowcap (fungal + bioelectric), Deepfrost (cryonic + abyssal), Windchime (hollow + glassform). All in data, so more can be added from the Builder.
+- Picture descriptions (for screen readers) name the new growths too.
 ## v0.179.0 — genetics pass, step 7: the breed registry (Dec 16, 2026)
 - A fertile breed of ours that breeds true for 3 generations (no new crossing into it) is registered: it gets a breed number for our ship, a log entry and a story line, and its name is fixed for good. Until then you can rename it as often as you like.
 - Breed cards (Log → Codex, and a new 📜 Our breeds section on the Animals screen) show the registry progress ("2 of 3 generations bred true"), the registration, and the exposures the line is born with.

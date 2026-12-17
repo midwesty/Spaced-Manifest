@@ -3966,5 +3966,17 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(A.registryLeft(key) === 0, 'nothing left to go');
   const B = freshSim(); B.load(A.serialize()); ok(B.S.genes[key].registered, 'the record survives a save');
 }
+
+// ---- 180. v0.180: rich looks, blends and signature combos ----
+{
+  const A = freshSim(); A.newGame(1801); A.createCaptain({ name: { first: 'L', last: 'Ook' } }); const S = A.S;
+  const h1 = { id: S.uid++, src: 'earth', sp: 'goat', count: 3, tame: 9, health: 90, exposure: { volcanic: 999 } }; S.herds = [h1]; let d = A.herdDef(h1);
+  ok(d.look.extras.includes('smoke') && d.look.extras.includes('vents'), 'a tier 3 volcanic goat smokes and has vents: ' + d.look.extras);
+  const h2 = { id: S.uid++, src: 'earth', sp: 'goat', count: 3, tame: 9, health: 90, exposure: { volcanic: 999, cryonic: 60 } }; S.herds.push(h2); d = A.herdDef(h2);
+  ok(d.hues.length === 3 && d.look.extras.includes('stripes') && d.look.extras.includes('frost'), 'two types blend: a third colour as stripes, and both types’ looks');
+  const h3 = { id: S.uid++, src: 'earth', sp: 'goat', count: 3, tame: 9, health: 90, exposure: { volcanic: 999, glassform: 999 } }; S.herds.push(h3); d = A.herdDef(h3);
+  ok(d.combo && d.combo.id === 'obsidian', 'volcanic + glassform is the Obsidian combo');
+  ok(A.D.mlooks.combos.length >= 10 && new Set(A.D.mlooks.combos.map(c => c.types.slice().sort().join('+'))).size === A.D.mlooks.combos.length, 'ten signature combos, no repeats');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

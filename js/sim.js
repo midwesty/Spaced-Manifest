@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.179.0';
+const VERSION = '0.180.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -1547,6 +1547,12 @@ function herdGenerations(h, nb) {   // when the herd has turned over a generatio
   if (h.src === 'hybrid' && h.hybrid && h.hybrid.fertile) registryGen('hybrid:' + h.sp);   // v0.179: true-breeding generations toward the registry
   for (const t in h.exposure || {}) { const ex = tierOf(h.exposure[t]), b = g.born[t] || 0; if (ex > b && rand() < 0.75) { g.born[t] = b + 1; log('🧬 A new generation of ' + herdDef(h).label.toLowerCase() + ' is born ' + ((D.exp.type[t] || {}).name || t).toLowerCase() + ' tier ' + g.born[t] + '.', 'good'); } } }
 function lookPhenotype(g) { const out = {}; for (const k in (g && g.looks) || {}) { const [a, b] = g.looks[k]; out[k] = a === LOOKG[k][0] || b === LOOKG[k][0] ? 'dominant' : 'recessive'; } return out; }
+function lookBlend(d, T, ML) {
+  const A = ML.animal, ks = Object.keys(T).filter(t => T[t] >= 2).sort((a, b) => T[b] - T[a] || (a < b ? -1 : 1)); if (!ks.length) return; const ex = new Set(d.look.extras || []);
+  for (const t of ks) { const o = Object.assign({}, A.types[t] || {}, ((A.byClass || {})[d.cls] || {})[t] || {}); for (const e of (o.t2 || [])) ex.add(e); if (T[t] >= 3) for (const e of (o.t3 || [])) ex.add(e); }
+  if (ks.length >= 2 && ML.types[ks[1]]) { d.hues = [d.hues[0], d.hues[1], ML.types[ks[1]].glow]; ex.add(A.blendPattern || 'stripes'); }
+  const C = (ML.combos || []).find(c => c.types.every(t => (T[t] || 0) >= 2)); if (C) { d.combo = { id: C.id, name: C.name, text: C.text }; if (C.hues) d.hues = C.hues.slice(); for (const e of C.extras || []) ex.add(e); }
+  d.look = Object.assign({}, d.look, { extras: [...ex] }); }
 function herdDef(h) {
   const d = Object.assign({}, baseDef(h)), tr = h.traits || {}, mu = herdMut(h), ML = D.mlooks;
   d.size = clamp(Math.round(d.size + (tr.size || 0)), 1, 5); d.fertility = clamp(d.fertility + (tr.fertility || 0), 0.5, 6);
@@ -1556,7 +1562,8 @@ function herdDef(h) {
         for (const [o, m] of [[E.up, f * um], [E.down, f * dm]]) for (const k in o) { const v = o[k] * m; if (k === 'hardiness') d.hardiness += v; else if (k === 'yield') d.yieldMul += v; else if (k === 'size') d.size = clamp(Math.round(d.size + v), 1, 5); else if (k === 'fertility') d.fertility = Math.max(0.2, d.fertility * (1 + v)); else if (k === 'temper') d.temper = clamp(d.temper - v, 0, 5); else if (k === 'food') d.foodMul = Math.max(0.3, d.foodMul + v); } }
       d.strain = strainOf(T, (h.genome || {}).born || {}); d.band = strainBand(d.strain); }
     else { d.hardiness += mu ? mu.tier * D.hb.breeding.mutate.tierHardy : 0; d.yieldMul += mu ? mu.tier * D.hb.breeding.mutate.tierYield : 0; } }
-  if (mu && ML && ML.types[mu.type]) { d.hues = mu.tier >= 2 ? [ML.types[mu.type].color, ML.types[mu.type].glow] : [d.hues[0], ML.types[mu.type].glow]; if (mu.tier >= 3) d.look = Object.assign({}, d.look, { extras: [...new Set([...(d.look.extras || []), 'glow'])] }); d.mutation = mu; }
+  if (mu && ML && ML.types[mu.type]) { d.hues = mu.tier >= 2 ? [ML.types[mu.type].color, ML.types[mu.type].glow] : [d.hues[0], ML.types[mu.type].glow]; if (mu.tier >= 3 && !ML.animal) d.look = Object.assign({}, d.look, { extras: [...new Set([...(d.look.extras || []), 'glow'])] }); d.mutation = mu; }
+  if (ML && ML.animal) lookBlend(d, tiersOfHerd(h), ML);   // v0.180: rich looks from every exposure, blends and signature combos
   if (h.src === 'hybrid') d.fertile = h.hybrid.fertile;
   return d;
 }

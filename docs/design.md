@@ -407,3 +407,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Breed registry (v0.179)
 - breeds.registry.gens fertile generations (counted in herdGenerations on a fertile crossbreed herd) → S.genes[key].registered (day), regNo (S.regNo counter). renameBreed refuses registered breeds.
+
+## Animal looks (v0.180)
+- mutation_looks.json `animal.types[t].t2/t3` extras, `animal.byClass[class][t]` overrides, `blendPattern`; `combos` [{types, name, hues (3), extras, text}]. herdDef → lookBlend: tier 2+ types sorted by tier; second type adds a third hue + pattern; first matching combo wins.

@@ -995,3 +995,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.179 — the breed registry
 - [ ] A fertile breed: its card shows "Registering: N of 3 generations bred true"; the log notes each one.
 - [ ] At 3 it's registered (breed No.), the name box disappears, and it shows on the Animals screen under 📜 Our breeds.
+
+## v0.180 — animal looks
+- [ ] Expose a herd to one type up to tier 2 and 3: its picture changes (growths, patterns), and the change differs by type.
+- [ ] Two types at tier 2+: striped in the second type's colour. Try volcanic + glassform for ✦ Obsidian.
