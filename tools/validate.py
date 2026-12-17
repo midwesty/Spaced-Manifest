@@ -350,7 +350,7 @@ for _js in ('sim.js', 'ui.js'):
     if os.path.exists(_p):
         _seen = {}
         for _ln, _line in enumerate(open(_p, encoding='utf-8'), 1):
-            _m = _re.match(r'^(?:function|const|let) ([A-Za-z_$][\w$]*)', _line)
+            _m = _re.match(r'^(?:async function\*? |function\*? |const |let )([A-Za-z_$][\w$]*)', _line)
             if _m:
                 if _m.group(1) in _seen: err.append(f'js/{_js}: {_m.group(1)} is defined twice (lines {_seen[_m.group(1)]} and {_ln})')
                 else: _seen[_m.group(1)] = _ln

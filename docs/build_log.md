@@ -1,5 +1,12 @@
 # Build log
 
+## v0.223.0 — the Game Room, part 12: the slot machines (Dec 17, 2026)
+- **🎰 The slot machine** cabinet now works: **Classic Space Slots** and **Brain ’Splosion** from the original SPACED, with their symbols.
+- **Fairer payouts**: the old machines paid far too much (Classic gave back over twice what it took). Both now pay back a bit under what you put in (about 91% and 94%), like real ones; the difference goes to whoever runs the place.
+- **Calmer**: no flashing. The reels stop one by one (reduce motion: they just land), winning symbols get an outline, and every win is read out with its line. Every symbol shows its name under it.
+- Classic: three skulls anywhere give 5 free spins. Brain ’Splosion: three slot-brains anywhere pay 5× your bet. Wilds stand in for anything else.
+- **Fixed before it shipped**: the slot machine's code first took the same name as Saved games, which would have broken the Saved games screen. The validator now also catches clashes between `async function`s.
+- Data: data/slots.json (symbols, weights, pays, lines, bets).
 ## v0.222.0 — the Game Room, part 11: Pitch (Dec 17, 2026)
 - **🃏 Pitch** at the card table. You and a partner (whoever's sitting at the table, else the crew nearby, else CAM's drones) against two more.
 - Six cards each. Bid 2, 3 or 4, or pass; if everyone passes, the dealer is stuck at 2. The winning bidder leads, and their first card names trump.

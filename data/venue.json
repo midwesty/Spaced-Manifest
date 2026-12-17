@@ -101,7 +101,9 @@
    "z": 1.2,
    "rot": 1.5708,
    "label": "Slot machine",
-   "screen": "#ffcf4a"
+   "screen": "#ffcf4a",
+   "use": "slots",
+   "prompt": "Play the slots"
   },
   {
    "id": "tv",

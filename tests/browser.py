@@ -420,6 +420,10 @@ def steps(pg, name):
                 pg.wait_for_timeout(350)
             if not pg.evaluate("['between', 'over'].includes(UI_DEBUG.ptNow.state().phase)"): errors.append(f'{name}: a hand of Pitch did not finish')
             pg.locator('.ptpanel').screenshot(path=f'{SHOTS}/{name}_5gr9_pitch.png'); pg.click('#ptx'); pg.wait_for_timeout(200); pg.evaluate("document.body.classList.remove('calm')")
+            pg.evaluate("SIM.S.people[SIM.S.captain].cr = Math.max(60, SIM.S.people[SIM.S.captain].cr); GROOM.current().use('arcade2')"); pg.wait_for_selector('.slpanel', timeout=3000)   # v0.223: the slot machines
+            pg.click('#slgo'); pg.wait_for_function("UI_DEBUG.slNow && !UI_DEBUG.slNow.state().spinning && UI_DEBUG.slNow.state().last !== null", timeout=8000)
+            pg.click('[data-slm="1"]'); pg.click('#slgo'); pg.wait_for_function("!UI_DEBUG.slNow.state().spinning", timeout=8000)
+            pg.locator('.slpanel').screenshot(path=f'{SHOTS}/{name}_5gr10_slots.png'); pg.click('#slx'); pg.wait_for_timeout(200)
             pg.click('#grlist'); pg.wait_for_selector('#grlisth', timeout=3000)
             if pg.locator('[data-grgo]').count() < 3: errors.append(f'{name}: the In the room list is missing things')
             pg.click('#grleave'); pg.wait_for_timeout(500)

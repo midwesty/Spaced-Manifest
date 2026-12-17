@@ -1205,3 +1205,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.222 — Pitch
 - [ ] Card table → 🃏 Pitch. Bid, lead (your card names trump), and play a whole game to 11.
 - [ ] Cards you can't play are greyed out; a screen reader reads each card.
+## v0.223 — slot machines
+- [ ] Walk to the slot machine cabinet → Play the slots. Spin both machines; wins are outlined (no flashing) and read out.
+- [ ] Settings → Saved games still opens the saved games screen.

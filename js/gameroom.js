@@ -153,6 +153,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     if (it.use === 'bar') return barMenu();
     if (it.use === 'jukebox') return o.ui.jukebox ? o.ui.jukebox() : o.ui.music();
     if (it.use === 'poojectile') return o.ui.arcade ? o.ui.arcade('poojectile') : null;
+    if (it.use === 'slots') return o.ui.slots ? o.ui.slots({ host: el }) : null;   // v0.223
     if (it.use === 'pool') { const near = crowd.slice().sort((a, b) => Math.hypot(a.f.position.x - it.x, a.f.position.z - it.z) - Math.hypot(b.f.position.x - it.x, b.f.position.z - it.z)); return o.ui.pool && o.ui.pool({ near: near.map(n => n.pid), host: el }); }
     if (it.use === 'cards') { const free = V.seats.filter(x => x.at === 'cards' && !taken.has(x.id)); if (!free.length && !(me.sit && me.sit.at === 'cards')) return o.ui.toast('Every chair at the table is taken.');
       if (!(me.sit && me.sit.at === 'cards')) { const sct = free.sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0]; sit(sct); }

@@ -1465,6 +1465,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:slotmachine",
+   "cat": "crew",
+   "title": "The slot machines",
+   "text": "Two machines from the original SPACED: Classic Space Slots (three skulls give free spins) and Brain 'Splosion (three slot-brains pay 5× your bet). Five reels, nine lines; wilds stand in for anything but the special symbol. Pick a line bet and Spin. The reels stop one by one (with reduce motion they just land), winning symbols get an outline, and every win is read out. They pay back a bit less than you put in, like real ones, and the difference goes to whoever runs the place.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:pitch",
    "cat": "crew",
    "title": "Pitch",

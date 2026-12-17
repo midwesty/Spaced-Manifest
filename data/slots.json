@@ -1,0 +1,321 @@
+{
+ "_note": "v0.223: the slot machines from the original SPACED, rebalanced (the old ones paid far too much). pay[n] = times your line bet for n in a row from the left; wilds stand in for anything but scatters. The test reports each machine's return (aim: about 92–95%). No fast flashing: wins get an outline and a line of text.",
+ "_placeholder": true,
+ "lines": [
+  [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  [
+   0,
+   1,
+   2,
+   1,
+   0
+  ],
+  [
+   2,
+   1,
+   0,
+   1,
+   2
+  ],
+  [
+   0,
+   0,
+   1,
+   2,
+   2
+  ],
+  [
+   2,
+   2,
+   1,
+   0,
+   0
+  ],
+  [
+   1,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   1,
+   2,
+   2,
+   2,
+   1
+  ]
+ ],
+ "bets": [
+  1,
+  2,
+  5
+ ],
+ "rows": 3,
+ "reels": 5,
+ "machines": [
+  {
+   "id": "classic",
+   "label": "Classic Space Slots",
+   "about": "Five reels, nine lines. Three skulls anywhere: 5 free spins.",
+   "symbols": [
+    {
+     "id": "seven",
+     "name": "Seven",
+     "glyph": "7",
+     "color": "#ff6b6b",
+     "weight": 2,
+     "pay": [
+      0,
+      0,
+      0,
+      17,
+      52,
+      175
+     ]
+    },
+    {
+     "id": "ship",
+     "name": "Ship",
+     "glyph": "🚀",
+     "color": "#79c0ff",
+     "weight": 4,
+     "pay": [
+      0,
+      0,
+      0,
+      7,
+      22,
+      66
+     ]
+    },
+    {
+     "id": "crystal",
+     "name": "Crystal",
+     "glyph": "◈",
+     "color": "#b38bff",
+     "weight": 6,
+     "pay": [
+      0,
+      0,
+      0,
+      3,
+      11,
+      35
+     ]
+    },
+    {
+     "id": "pulse",
+     "name": "Pulse",
+     "glyph": "⚡",
+     "color": "#ffcc5a",
+     "weight": 8,
+     "pay": [
+      0,
+      0,
+      0,
+      2,
+      7,
+      17
+     ]
+    },
+    {
+     "id": "star",
+     "name": "Star",
+     "glyph": "★",
+     "color": "#7ed9a0",
+     "weight": 11,
+     "pay": [
+      0,
+      0,
+      0,
+      1,
+      3,
+      9
+     ]
+    },
+    {
+     "id": "scatter",
+     "name": "Skull",
+     "glyph": "☠",
+     "color": "#ff8888",
+     "weight": 3,
+     "scatter": true,
+     "free": 5
+    },
+    {
+     "id": "wild",
+     "name": "Wild",
+     "glyph": "W",
+     "color": "#ffffff",
+     "weight": 2,
+     "wild": true
+    }
+   ]
+  },
+  {
+   "id": "brain",
+   "label": "Brain ’Splosion",
+   "about": "Five reels, nine lines, sillier symbols. Three slot-brains anywhere pay 5× your bet.",
+   "symbols": [
+    {
+     "id": "jackpot",
+     "name": "Void jackpot",
+     "glyph": "💎",
+     "color": "#00ffff",
+     "weight": 1,
+     "pay": [
+      0,
+      0,
+      0,
+      150,
+      625,
+      2500
+     ]
+    },
+    {
+     "id": "brain",
+     "name": "Brain blast",
+     "glyph": "🧠",
+     "color": "#ff69b4",
+     "weight": 3,
+     "pay": [
+      0,
+      0,
+      0,
+      50,
+      150,
+      500
+     ]
+    },
+    {
+     "id": "explode",
+     "name": "’Splosion",
+     "glyph": "💥",
+     "color": "#ff8a3a",
+     "weight": 4,
+     "pay": [
+      0,
+      0,
+      0,
+      30,
+      88,
+      250
+     ]
+    },
+    {
+     "id": "rainbow",
+     "name": "Colour crime",
+     "glyph": "🌈",
+     "color": "#ff66ff",
+     "weight": 5,
+     "pay": [
+      0,
+      0,
+      0,
+      20,
+      50,
+      150
+     ]
+    },
+    {
+     "id": "eye",
+     "name": "The watcher",
+     "glyph": "👁",
+     "color": "#00ff88",
+     "weight": 6,
+     "pay": [
+      0,
+      0,
+      0,
+      13,
+      38,
+      100
+     ]
+    },
+    {
+     "id": "duck",
+     "name": "The duck",
+     "glyph": "🦆",
+     "color": "#a8ff66",
+     "weight": 7,
+     "pay": [
+      0,
+      0,
+      0,
+      10,
+      25,
+      63
+     ]
+    },
+    {
+     "id": "star",
+     "name": "Gold star",
+     "glyph": "⭐",
+     "color": "#ffdd00",
+     "weight": 8,
+     "pay": [
+      0,
+      0,
+      0,
+      8,
+      20,
+      45
+     ]
+    },
+    {
+     "id": "cherry",
+     "name": "lol cherry",
+     "glyph": "🍒",
+     "color": "#ff4466",
+     "weight": 9,
+     "pay": [
+      0,
+      0,
+      0,
+      5,
+      13,
+      30
+     ]
+    },
+    {
+     "id": "wild",
+     "name": "Brain wild",
+     "glyph": "🌀",
+     "color": "#ffffff",
+     "weight": 2,
+     "wild": true
+    },
+    {
+     "id": "bonus",
+     "name": "Bonus brain",
+     "glyph": "🎰",
+     "color": "#ffcc00",
+     "weight": 3,
+     "scatter": true,
+     "payX": 5
+    }
+   ]
+  }
+ ]
+}

@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.223.0",
+   "date": "Dec 17, 2026",
+   "title": "the Game Room, part 12: the slot machines",
+   "items": [
+    "🎰 The slot machine cabinet now works: Classic Space Slots and Brain ’Splosion from the original SPACED, with their symbols.",
+    "Fairer payouts: the old machines paid far too much (Classic gave back over twice what it took). Both now pay back a bit under what you put in (about 91% and 94%), like real ones; the difference goes to whoever runs the place.",
+    "Calmer: no flashing. The reels stop one by one (reduce motion: they just land), winning symbols get an outline, and every win is read out with its line. Every symbol shows its name under it.",
+    "Classic: three skulls anywhere give 5 free spins. Brain ’Splosion: three slot-brains anywhere pay 5× your bet. Wilds stand in for anything else.",
+    "Fixed before it shipped: the slot machine's code first took the same name as Saved games, which would have broken the Saved games screen. The validator now also catches clashes between async functions.",
+    "Data: data/slots.json (symbols, weights, pays, lines, bets)."
+   ]
+  },
+  {
    "v": "v0.222.0",
    "date": "Dec 17, 2026",
    "title": "the Game Room, part 11: Pitch",
