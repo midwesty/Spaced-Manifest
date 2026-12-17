@@ -1012,3 +1012,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Upgrade a cloning lab to Mk II: 👶 Gestation tank on the Animals screen lets you pick two people and Start.
 - [ ] Related people (parent/child, siblings, cousins…) or a clone and its original: refused, with the reason.
 - [ ] About a month later a baby is born with both as parents.
+
+## v0.184 — protocols, reactions, selling breeds
+- [ ] Expose a herd a few times, 📋 Save its exposures as a protocol, then Run a protocol on another herd: it gets the same steps.
+- [ ] Start the gestation tank: kind crew get an uneasy moodlet, curious ones a happy one.
+- [ ] A registered breed + a company HQ with a warehouse: 💰 Sell through the company works, the price dips if you sell lots, and it keeps a breeding pair.

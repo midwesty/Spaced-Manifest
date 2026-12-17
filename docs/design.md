@@ -419,3 +419,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Splicing people (v0.183)
 - life.json splice: room (cloning_lab) at Mk mk = a gestation tank; cost, embryoDays, odds, gestDays, relatedDepth. Lab job kind 'person' (one per tank, not counted in animal lab slots). relatedWithin(a, b, depth) compares ancestor sets (clones mapped to their original via cloneOf). makeChild(…, 'tank').
+
+## Protocols, reactions, breed sales (v0.184)
+- h.expLog (last 12 exposure types). S.protocols [{id, name, steps, from, fromLabel, day, proven}]; runProtocol applies mutateHerd per step until one fails. breeds.reactions → geneReact(kind) moodlets. breeds.sale → breedPrice/sellBreed (company + warehouse + economy; S.breedSold glut recovers weekly; keeps 2).

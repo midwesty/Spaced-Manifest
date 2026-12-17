@@ -1351,6 +1351,20 @@
    "title": "The gestation tank",
    "text": "Upgrade a cloning lab to Mk II and it can grow a child spliced from two people's banked DNA, even someone long gone. Pick the two, start it, and after an embryo check and about a month in the tank a baby is born aboard with both as parents, inheriting from both (exposure too). The lab won't splice people who share family back to their great-grandparents, and a clone counts as the person it was copied from.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:protocols",
+   "cat": "crew",
+   "title": "Protocols",
+   "text": "A protocol is a recipe: the exposure steps one herd went through, saved so you can run them on another herd in one go. Save one from a herd's card once its exposures turn out well. It's marked ✔ proven once the herd it came from shows a ✦ combo or becomes a registered breed.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:breedsale",
+   "cat": "economy",
+   "title": "Selling our breeds",
+   "text": "Registered breeds can be sold through our company, if its headquarters has a warehouse. Price depends on the animal's size, what it's born with, and whether it's a ✦ combo. Each warehouse (up to 3) adds a little. Sell too many at once and buyers pay less for a while. We always keep a breeding pair.",
+   "_placeholder": true
   }
  ],
  "fixes": {

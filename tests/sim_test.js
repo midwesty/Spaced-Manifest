@@ -4020,5 +4020,22 @@ SIM.advance(1440 * 2); sane(SIM.S);
     S.labJobs[0].until = S.t; A.labJobsDay(); const j = S.labJobs[0]; if (j) { j.until = S.t; A.labJobsDay(); ok(S.order.length === n0 + 1 && S.people[S.order[S.order.length - 1]].parents.length === 2, 'a child is born from the tank with both as parents'); } else ok(true, 'the embryo didn’t take this time'); }
   ok(A.labBusy() === 0, 'people in the tank don’t use the animal lab slots');
 }
+
+// ---- 184. v0.184: protocols, crew reactions, selling registered breeds ----
+{
+  const A = freshSim(); A.newGame(1841); A.createCaptain({ name: { first: 'P', last: 'Rot' } }); const S = A.S;
+  S.res.metals = 5000; S.res.parts = 900; S.res.medicine = 500; S.res.exotics = 50; S.res.crystals = 200;
+  { let sp = null; for (let y = 11; y <= 13 && !sp; y++) for (let x = 6; x <= 25 && !sp; x++) if (!A.canBuild('mutation_lab', x, y, {})) sp = [x, y]; ok(sp && A.build('mutation_lab', sp[0], sp[1], {}) === '', 'built a mutation lab'); S.rooms.forEach(r => { r.built = true; r.cond = 100; }); if (A.relink) A.relink(); }
+  const h1 = { id: S.uid++, src: 'earth', sp: 'goat', count: 4, tame: 9, health: 90 }, h2 = { id: S.uid++, src: 'earth', sp: 'dog', count: 4, tame: 9, health: 90 }; S.herds = [h1, h2];
+  ok(A.mutateHerd(h1.id, 'volcanic') === '' && A.mutateHerd(h1.id, 'glassform') === '', 'two exposures on the goats'); ok(A.saveProtocol(h1.id, 'Obsidian try') === '' && S.protocols.length === 1 && S.protocols[0].steps.join() === 'volcanic,glassform', 'saved as a protocol');
+  const ex0 = S.res.exotics; ok(A.runProtocol(S.protocols[0].id, h2.id) === '' && h2.exposure.volcanic > 0 && h2.exposure.glassform > 0 && S.res.exotics < ex0, 'run on the dogs: same steps, paid for');
+  h1.exposure = { volcanic: 999, glassform: 999 }; ok(A.protocolProven(S.protocols[0]), 'proven once its herd shows a combo');
+  const p = A.awake().find(q => !q.isCaptain && !A.isAlien(q) && q.state === 'active') || A.awake()[0]; p.traits = p.traits || {}; p.traits.kindness = 90; A.geneReact('tank'); ok((p.moodlets || []).some(m => m.text === 'The gestation tank' && m.v < 0), 'kind crew are uneasy about the gestation tank');
+  const fam = 'hybrid:earth:dog+earth:goat', key = 'hybrid:' + fam; S.genes[key] = { kind: 'hybrid', label: 'Doat', registered: 5, regNo: 1, hybrid: { label: 'Doat', family: fam, fertile: true, size: 2, uses: [], look: {}, hues: ['#888', '#aaa'] } };
+  const hb = { id: S.uid++, src: 'hybrid', sp: fam, count: 6, tame: 9, health: 90, hybrid: S.genes[key].hybrid }; S.herds.push(hb);
+  ok(A.sellBreedWhy(key, 1).includes('company'), 'sales need a company');
+  S.company = { name: 'Test Co', rooms: { warehouse: 1 } }; const w = A.sellBreedWhy(key, 1); if (w.includes('economy')) ok(true, 'economy off here'); else {
+    ok(w === '', 'with a warehouse it can sell: ' + w); const t0 = A.econ ? A.econ().treasury : 0, p1 = A.breedPrice(key); ok(A.sellBreed(key, 3) === '' && hb.count === 3, 'sold three'); ok(A.breedPrice(key) < p1, 'the price dips after selling a lot'); ok(A.sellBreedWhy(key, 2).includes('breeding pair'), 'always keeps a breeding pair'); }
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

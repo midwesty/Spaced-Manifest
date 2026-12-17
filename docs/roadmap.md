@@ -12,7 +12,7 @@ Updated: Dec 12, 2026 (after v0.103.0).
 - [x] v0.169: ⭐ Special build filter; front rooms (safe house, fence, strongroom) and company rooms (warehouse, sales office, strongroom); crew from transfers, willing prisoners and cartel hires.
 - [x] v0.170: reach like faction influence, dirty money and laundering, caught members, cutting loose with the ship.
 - [ ] **Agreed Dec 16 (Mat green-lit, pushing in between):** the unified building pilot (ground headquarters with the ship tools in the colony look; moving colonies over waits for Mat's OK) → F2 → F3. Stop before any hub script change. Wide-screen layouts for every new screen.
-- [ ] Next after the pilot: the genetics, exposure and splicing pass (brief from Mat's other chat, Dec 16; decisions below). About 10 pushes:
+- [x] The genetics, exposure and splicing pass (v0.174–v0.184; tune after Mat plays) (brief from Mat's other chat, Dec 16; decisions below). About 10 pushes:
   1. [x] v0.174 Genome model (lineage, a few dominant/recessive looks, born + exposed tiers per type) per herd line, individuals for lab stock, pets, named animals, monsters and every person; migrate herds, breeds and crew (children born aboard get born tiers from their parents' records).
   2. [x] v0.175 Stacking exposure (all 10 types, tier 3 cap), class response tables (10 classes × 10 types, family overrides), an upside and a downside per tier for animals and people, the stability meter (exposed tier 1 strain, born tier 0.5; Stable < 4, Strained 4–7, Volatile 8+). Distinct colour + shape + name per exposure type (done in v0.174). Family overrides are in the data, empty until we want them.
   3. [x] v0.176 Animals tab rebuild (wide-screen, cross-linked, genome cards, family trees, lab bench). The old screen stays one tap away (Old layout) until Mat has tried the new one.
@@ -22,7 +22,7 @@ Updated: Dec 12, 2026 (after v0.103.0).
   7. [x] v0.179 Naming (rename until registered), registry (3 true-breeding generations), Codex following the ark through portals.
   8. [x] v0.180 looks, blends and 10 combos; v0.181 Volatile quirks, monsters, breakouts. Looks: rich, data-driven combinations (per class, per type, per tier, blended looks for any two types at tier 2+, ~10 signature combos to start, more later), Volatile quirks, monsters, breakouts (switch).
   9. [x] v0.182 animals, v0.183 people (gestation tank). Splicing: animals, then people (relatedness block to great-grandparents, clones count as one person, gestation tank as a cloning-lab upgrade).
-  10. Proven protocols, crew reactions, selling registered breeds through the company (warehouse), balance pass.
+  10. [x] v0.184 Proven protocols, crew reactions, selling registered breeds through the company (warehouse), balance pass.
   - The long game Mat wants: max one type over generations (born tiers strain half as much), then add a second type to that line, cross it with others; hybrids can be sold and shared at any point while lines keep improving. One animal pushed through many types in its own lifetime goes Volatile.
 - [ ] Later (needs fleet check-ins, ask Mat first): share registered breeds with other players' Codex.
 - [ ] After the genetics pass: the 3D pass: costumes, a character creator revamp, room scenes (tap a room to see what's happening in it). Starts with the live mini view (Mat, Dec 16):

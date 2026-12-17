@@ -334,6 +334,9 @@ def steps(pg, name):
     pg.click('[data-csub="animals"]'); pg.wait_for_timeout(150)
     if pg.locator('[data-recap]').count() < 1: errors.append(f'{name}: the loose monster card is missing')
     pg.evaluate("SIM.S.loose = []")
+    pg.click('[data-csub="animals"]'); pg.wait_for_timeout(150)   # v0.183/v0.184: tank and protocol book
+    t = pg.inner_text('#main')
+    if 'Gestation tank' not in t or 'Protocols' not in t: errors.append(f'{name}: the gestation tank or protocol book is missing')
     pg.click('[data-csub="people"]')
     # captain's quarters with decor; pens on the deck show animals
     pg.evaluate("let sp=null; for (let y=11;y<=13&&!sp;y++) for (let x=6;x<=25&&!sp;x++) if (!SIM.canBuild('captains_quarters',x,y,{})) sp=[x,y]; if (sp) { SIM.build('captains_quarters',sp[0],sp[1],{}); SIM.S.rooms.forEach(r=>{r.built=true}); SIM.relink(); SIM.S.res.organics = 50; }")

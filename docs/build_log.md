@@ -1,5 +1,10 @@
 # Build log
 
+## v0.184.0 — genetics pass, step 10: protocols, crew reactions, selling breeds (Dec 16, 2026)
+- 📋 Protocols: save a herd's exposure steps as a recipe (from its card) and run the same steps on another herd in one go. A protocol is marked ✔ proven once the herd it came from shows a ✦ combo or becomes a registered breed. The protocol book is on the Animals screen.
+- Crew reactions: kind-hearted crew are uneasy when the gestation tank is used, and curious ones are fascinated. Everyone is rattled while a monster is loose, and proud when one of our breeds is registered. These show as moodlets.
+- 💰 Selling registered breeds through our company: needs a warehouse in its headquarters and credits switched on. The price rises with the animal's size, its born-with exposure and a ✦ combo, plus a little per warehouse. Selling a lot at once drives the price down for a few weeks. We always keep a breeding pair. Sell from the breed's card (Animals → 📜 Our breeds, or the Codex).
+- Balance: numbers reviewed for this first pass (strain risks, breakout odds, splice odds, lab times, prices). All of them are in the data for tuning once you've played with it.
 ## v0.183.0 — genetics pass, step 9b: splicing people (the gestation tank) (Dec 16, 2026)
 - A cloning lab upgraded to Mk II becomes a gestation tank. 👶 Gestation tank on the Animals screen: pick two people with DNA banked, living or gone (the same people picker), and Start (20 medicine, 2 exotics).
 - After an embryo check (2 days, a good chance it takes) the child grows for about 30 days, then is born aboard with both as parents. They inherit from both like any baby, born-with exposure included, and the birth is logged as from the gestation tank.
