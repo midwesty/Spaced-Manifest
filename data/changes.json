@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.225.0",
+   "date": "Dec 17, 2026",
+   "title": "live voice in the Game Room, with captions",
+   "items": [
+    "🔊 Live voice with fleetmates in the same room (needs the fleet sheet, version 6). The voice goes straight between browsers. Only the few setup messages ride along with the room check-ins, so it takes a few seconds to connect, and no audio ever touches the sheet.",
+    "Push to talk by default: hold V (change it in Settings → Keys) or the big 🎙 Hold to talk button (works on phones). Or tick Open mic.",
+    "Proximity: voices are full volume within about 2 m and fade out by 12 m, so a crowded bar can hold several conversations. There's a slider for overall voice volume, and anyone talking gets a 🔊 on their name tag.",
+    "Captions: tick Captions, and what you say is written out (the browser's own speech recognition, where it has one: Chrome, Edge, Safari). It shows as a caption for everyone in the room and goes into the room's chat log.",
+    "Some networks block direct connections between browsers. When that happens voice notes still work, and a relay could be added later if it comes up."
+   ]
+  },
+  {
    "v": "v0.224.0",
    "date": "Dec 17, 2026",
    "title": "the Game Room, part 13: tournaments and the trophy wall",

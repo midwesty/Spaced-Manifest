@@ -23,7 +23,7 @@ def shot_el(pg, sel, path):   # an element screenshot that survives the view re-
             pg.wait_for_timeout(400)
 
 def play(p, name, vp, mobile):
-    ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+    ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream']
     b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
     ctx = b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile)
     pg = ctx.new_page()
@@ -1163,6 +1163,13 @@ def steps(pg, name):
             pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(200); pg.click('#flnow'); pg.wait_for_function("(SIM.S.fh.rooms || []).length > 0", timeout=8000); pg.click('[data-msub="comms"]'); pg.wait_for_selector('[data-vnfr]', timeout=5000)
             pg.locator('[data-vnfr]').first.click(); pg.wait_for_selector('.groom canvas', timeout=8000); pg.wait_for_function("GROOM.current() && GROOM.current().others().length > 0", timeout=12000)
             pg.screenshot(path=f'{SHOTS}/{name}_13r_friendroom.png', full_page=False)
+            if pg.locator('#grlive').count():   # v0.225: live voice (a stand-in microphone here)
+                pg.click('#grlive'); pg.wait_for_selector('.grlivebox', timeout=5000)
+                pg.dispatch_event('#grptt', 'pointerdown'); pg.wait_for_timeout(100)
+                if not pg.evaluate("UI_DEBUG.rp && LIVEV && document.querySelector('#grptt').classList.contains('on')"): errors.append(f'{name}: hold to talk did not switch on')
+                pg.dispatch_event('#grptt', 'pointerup'); pg.click('#grlive'); pg.wait_for_timeout(200)
+                if pg.locator('.grlivebox').count(): errors.append(f'{name}: turning live voice off left its controls up')
+            else: errors.append(f'{name}: no live voice button in a fleetmate’s room')
             pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('#cdh', timeout=6000)   # v0.216: a fleetmate's card table
             if 'Nobody' not in pg.inner_text('#grside'): errors.append(f'{name}: a fleetmate’s empty card table should say nobody is dealing')
             pg.click('#cdx')

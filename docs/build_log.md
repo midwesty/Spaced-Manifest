@@ -1,5 +1,11 @@
 # Build log
 
+## v0.225.0 — live voice in the Game Room, with captions (Dec 17, 2026)
+- **🔊 Live voice** with fleetmates in the same room (needs the fleet sheet, version 6). The voice goes straight between browsers. Only the few setup messages ride along with the room check-ins, so it takes a few seconds to connect, and no audio ever touches the sheet.
+- **Push to talk** by default: hold **V** (change it in Settings → Keys) or the big 🎙 Hold to talk button (works on phones). Or tick **Open mic**.
+- **Proximity**: voices are full volume within about 2 m and fade out by 12 m, so a crowded bar can hold several conversations. There's a slider for overall voice volume, and anyone talking gets a 🔊 on their name tag.
+- **Captions**: tick Captions, and what you say is written out (the browser's own speech recognition, where it has one: Chrome, Edge, Safari). It shows as a caption for everyone in the room and goes into the room's chat log.
+- Some networks block direct connections between browsers. When that happens voice notes still work, and a relay could be added later if it comes up.
 ## v0.224.0 — the Game Room, part 13: tournaments and the trophy wall (Dec 17, 2026)
 - **🏆 Run a tournament** from the pool table: pick 8-ball or 9-ball, which of the crew in the room enter (up to 7), and an entry fee.
 - The bracket is drawn (odd numbers get byes). The crew's matches play out off the table by skill (agility, wit, patience, and how much they've had to drink); you play your own matches for real. Walking away from your match counts as losing it.

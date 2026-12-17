@@ -4502,5 +4502,22 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const cap = S.people[S.captain]; A.wallet(cap); const c0 = cap.cr; A.tourneyEnd(v.id, { game: '8-ball', champ: 'me', champName: 'T Cup', n: 4, pot: 20 });
   ok(cap.cr === c0 + 20 && A.trophies(v.id).length === 1 && A.trophies(v.id)[0].name === 'T Cup', 'tournaments: the champion takes the pot and goes on the trophy wall');
 }
+// ---- 225. v0.225: live voice (the setup handshake, with stand-in connections) ----
+{
+  const LV = require('../js/voice.js');
+  ok(LV.volumeAt(1) === 1 && LV.volumeAt(7) === 0.5 && LV.volumeAt(20) === 0, 'live voice: full volume close by, half at 7 m, silent past 12 m');
+  ok(LV.starts('a', 'b') && !LV.starts('b', 'a'), 'live voice: only one side of each pair starts the call');
+  class FakePC { constructor() { this.iceGatheringState = 'complete'; this.connectionState = 'new'; this.tracks = 0; } addTrack() { this.tracks++; } addEventListener() {} async createOffer() { return { type: 'offer', sdp: 'offer-sdp' }; } async createAnswer() { return { type: 'answer', sdp: 'answer-sdp' }; }
+    async setLocalDescription(d) { this.localDescription = d; this.chk(); } async setRemoteDescription(d) { this.remoteDescription = d; this.chk(); } chk() { if (this.localDescription && this.remoteDescription) this.connectionState = 'connected'; } close() { this.connectionState = 'closed'; } }
+  const media = { getUserMedia: async () => ({ getTracks: () => [{ stop() {}, enabled: true }], getAudioTracks: () => [] }) };
+  const A = LV.create({ myId: 'a', RTC: FakePC, media }), B = LV.create({ myId: 'b', RTC: FakePC, media });
+  (async () => { await A.start(); await B.start();
+    for (let i = 0; i < 6; i++) { A.inp([{ id: 'b', d: { vc: B.out() } }]); B.inp([{ id: 'a', d: { vc: A.out() } }]); await new Promise(r => setTimeout(r, 5)); }
+    const sa = A.state().peers, sb = B.state().peers;
+    ok(sa.length === 1 && sb.length === 1 && sa[0].conn === 'connected' && sb[0].conn === 'connected', 'live voice: two fleetmates connect through the room check-ins (' + JSON.stringify([sa, sb]) + ')');
+    B.stop(); A.inp([{ id: 'b', d: { vc: B.out() } }]); ok(A.state().peers.length === 0, 'live voice: when someone turns it off, the call ends');
+  })().catch(e => ok(false, 'live voice: ' + e.message));
+}
+setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
-process.exit(fails ? 1 : 0);
+process.exit(fails ? 1 : 0); }, 500);

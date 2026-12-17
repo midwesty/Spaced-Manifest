@@ -1465,6 +1465,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:livevoice",
+   "cat": "crew",
+   "title": "Live voice",
+   "text": "🔊 in the Game Room turns on live voice with fleetmates in the same room. It goes straight between your browsers; only the setup passes through the fleet sheet, so it takes a few seconds to connect. Hold V (or the 🎙 Hold to talk button) to talk, or tick Open mic. Voices get quieter the further away someone stands in the room. With Captions on, what you say is written out for everyone (where the browser can do speech recognition), and theirs shows for you. Some networks block direct connections; voice notes always work.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:tourney",
    "cat": "crew",
    "title": "Tournaments",

@@ -3583,7 +3583,7 @@ function openVenue(id) {
   const capP = S.people[S.captain]; if (typeof MUS !== 'undefined' && MUS.audio && !MUS.audio.paused) { MUS.audio.pause(); musicPill(); }
   if (window.JUKE) JUKE.setup(jukeboxOpts(v)); if (v6()) musicLoad().catch(() => {});
   const key = HOME.S.fh && HOME.S.fh.id ? HOME.S.fh.id + ':' + v.id : null;
-  UI.room = GROOM.open({ venue: v, D, SIM, S, ui: { jukebox: () => { tip('panel:jukebox'); JUKE.open(jukeboxOpts(v)); }, npcSong: who => { const L = jukeboxOpts(v).songs(); if (L.length && window.JUKE && JUKE.state().queue < 2) JUKE.queue(L[Math.floor(Math.random() * L.length)], who); },
+  UI.room = GROOM.open({ venue: v, D, SIM, S, ui: { ...liveUi(), jukebox: () => { tip('panel:jukebox'); JUKE.open(jukeboxOpts(v)); }, npcSong: who => { const L = jukeboxOpts(v).songs(); if (L.length && window.JUKE && JUKE.state().queue < 2) JUKE.queue(L[Math.floor(Math.random() * L.length)], who); },
       cards: ctx => openCards(v, ctx), pool: ctx => openPool(v, ctx), slots: ctx => openSlotMachine(v, ctx),
       tvVol: UI.settings.tvVol, saveTvVol: x => { UI.settings.tvVol = x; saveSettings(); }, captions: !!UI.settings.captions, onTv: () => tip('panel:tv'), toast, announce, sound: x => AUDIO.play(x), music: () => openMusic(), voice: () => openVoiceRec(), price: () => (SIM.econ() && SIM.econ().price) || 1, fmt: n => SIM.credFmt(n),
       credits: () => capP ? SIM.credFmt(SIM.wallet(capP)) : '—', emoteKey: keyOf('emote') || 't', useKey: keyOf('use') || 'e', person: pid => openPerson(pid), arcade: k => openArcade(k),
@@ -3757,12 +3757,12 @@ function jukeboxOpts(v) {   // v0.213: what the jukebox plays: the house songs t
 const RP = { key: null, host: false, t: 0, busy: false, jqDone: {}, tvqDone: {}, hostId: null, seated: {}, taDone: {} };
 function capCard() { const c = S.people[S.captain]; const muts = {}; try { for (const x of SIM.mutations(c)) muts[x.zone] = { type: x.m.type, tier: x.m.tier }; } catch (e) {} return { ship: HOME.bareShip(HOME.S.shipName), cap: c ? nameFor(c) : 'Captain', look: c ? c.look : {}, muts }; }
 function roomPresence(key, host, v) { clearInterval(RP.t); RP.key = key; RP.host = !!host; RP.v = v || null; RP.hostId = key ? key.split(':')[0] : null; RP.jqDone = {}; RP.tvqDone = {}; RP.seated = {}; RP.taDone = {}; RP.tj = null; RP.ta = null; RP.psDone = {}; RP.ps = null; RP.hsDone = {}; RP.hs = null;
-  if (!key) { if (v6()) FLEET.call(fleetCfg(), { act: 'grp', ship: shipCard(), venue: '' }).catch(() => {}); return; }
+  if (!key) { liveOff(); if (v6()) FLEET.call(fleetCfg(), { act: 'grp', ship: shipCard(), venue: '' }).catch(() => {}); return; }
   if (!v6()) return; const tick = async () => { if (RP.busy || !UI.room || RP.key !== key) return; RP.busy = true;
-    try { const base = Object.assign(capCard(), UI.room.presence()); if (RP.host) Object.assign(base, { vn: RP.v.name, vk: RP.v.kind, crowd: UI.room.crowdData().slice(0, 14), juke: window.JUKE ? JUKE.now() : null, tv: UI.room.tvNow(), tbl: UI.cardsNow && UI.cardsNow.pub ? { kind: UI.cardsNow.kind, G: UI.cardsNow.pub() } : null, pool: UI.poolPub || null, hd: UI.hdPub || null }); else Object.assign(base, { jq: RP.jq || null, tvq: RP.tvq || null, tj: RP.tj || null, ta: RP.ta || null, ps: RP.ps || null, hs: RP.hs || null });
+    try { const base = Object.assign(capCard(), UI.room.presence()); if (RP.host) Object.assign(base, { vn: RP.v.name, vk: RP.v.kind, crowd: UI.room.crowdData().slice(0, 14), juke: window.JUKE ? JUKE.now() : null, tv: UI.room.tvNow(), vc: LIVE ? LIVE.out() : null, tbl: UI.cardsNow && UI.cardsNow.pub ? { kind: UI.cardsNow.kind, G: UI.cardsNow.pub() } : null, pool: UI.poolPub || null, hd: UI.hdPub || null }); else Object.assign(base, { vc: LIVE ? LIVE.out() : null, jq: RP.jq || null, tvq: RP.tvq || null, tj: RP.tj || null, ta: RP.ta || null, ps: RP.ps || null, hs: RP.hs || null });
       let data = JSON.stringify(base); if (data.length > 19000) { delete base.crowd; data = JSON.stringify(base); }
       const r = await FLEET.call(fleetCfg(), { act: 'grp', ship: shipCard(), venue: key, data }); if (!r.ok || RP.key !== key || !UI.room) return;
-      UI.room.setOthers(r.here); HOME.S.fh.rooms = r.open || HOME.S.fh.rooms;
+      UI.room.setOthers(r.here); HOME.S.fh.rooms = r.open || HOME.S.fh.rooms; if (LIVE) LIVE.inp(r.here);
       if (RP.host && UI.cardsNow) { const here = new Set(r.here.map(x => x.id)); for (const x of r.here) { const d = x.d || {}; if (d.tj && !RP.seated[x.id]) { RP.seated[x.id] = 1; UI.cardsNow.seatRemote({ id: x.id, name: d.cap || 'A guest', bank: Math.max(0, Math.round(d.tj.bank || 0)) }); }
           else if (!d.tj && RP.seated[x.id]) { delete RP.seated[x.id]; UI.cardsNow.dropRemote(x.id); }
           if (d.ta && d.ta.n && RP.taDone[x.id] !== d.ta.n) { RP.taDone[x.id] = d.ta.n; UI.cardsNow.applyRemote(x.id, d.ta); } }
@@ -3780,6 +3780,24 @@ function roomPresence(key, host, v) { clearInterval(RP.t); RP.key = key; RP.host
       else { const h = r.here.find(x => x.id === RP.hostId); if (h) { if (window.JUKE) JUKE.sync(h.d.juke || null); UI.room.tvSync(h.d.tv || null); } }
     } catch (e) { console.warn('room presence', e); } finally { RP.busy = false; } };
   tick(); RP.t = setInterval(tick, Math.max(2, UI.settings.roomPoll || 3) * 1000); }
+/* ---------- v0.225: live voice. Browser to browser; the room check-in carries only the setup. Quieter with distance. ---------- */
+let LIVE = null, LIVET = 0;
+function liveUi() { return v6() && window.LIVEV && window.RTCPeerConnection ? { live: btn => liveToggle(btn), ptt: down => { if (LIVE) LIVE.setTalk(down || UI.settings.liveMode === 'open'); const b = document.querySelector('#grptt'); if (b) b.classList.toggle('on', !!down); }, pttKey: keyOf('ptt') || 'v' } : {}; }
+function liveOff() { clearInterval(LIVET); if (LIVE) { LIVE.stop(); LIVE = null; } const bx = document.querySelector('.grlivebox'); if (bx) bx.remove(); }
+async function liveToggle(btn) { if (LIVE) { liveOff(); btn.setAttribute('aria-pressed', 'false'); announce('Live voice off.'); return; } tip('panel:livevoice');
+  const nameOf = id => id === HOME.S.fh.id ? 'You' : ((UI.room && UI.room.others().find(q => q.id === id)) || {}).cap || 'Someone';
+  LIVE = LIVEV.create({ myId: HOME.S.fh.id, onState: t => announce(t), onCaption: (id, text) => { if (!UI.room || !text) return; UI.room.caption('🗣 ' + nameOf(id) + ': ' + text); UI.room.roomLog.push({ who: nameOf(id), text: '🗣 ' + text }); } });
+  LIVE.setMode(UI.settings.liveMode || 'ptt'); LIVE.captions(!!UI.settings.captions); LIVE.master(UI.settings.liveVol == null ? 1 : UI.settings.liveVol);
+  const er = await LIVE.start(); if (er) { LIVE = null; return toast(er); } btn.setAttribute('aria-pressed', 'true');
+  const box = document.createElement('div'); box.className = 'grlivebox'; box.innerHTML = `<button class="btn primary" id="grptt">🎙 Hold to talk</button><label class="small"><input type="checkbox" id="grlopen"${UI.settings.liveMode === 'open' ? ' checked' : ''}> Open mic</label><label class="small">Voices <input type="range" id="grlvol" min="0" max="100" value="${Math.round((UI.settings.liveVol == null ? 1 : UI.settings.liveVol) * 100)}" aria-label="Voice volume"></label><label class="small"><input type="checkbox" id="grlcap"${UI.settings.captions ? ' checked' : ''}> Captions</label>`;
+  UI.room.el.appendChild(box); const pt = box.querySelector('#grptt'), talk = b => { if (LIVE) LIVE.setTalk(b || UI.settings.liveMode === 'open'); pt.classList.toggle('on', b); };
+  pt.addEventListener('pointerdown', e => { e.preventDefault(); talk(true); }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) pt.addEventListener(ev, () => talk(false));
+  pt.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); talk(true); } }); pt.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') talk(false); });
+  box.querySelector('#grlopen').onchange = e => { UI.settings.liveMode = e.target.checked ? 'open' : 'ptt'; saveSettings(); if (LIVE) LIVE.setMode(UI.settings.liveMode); announce(e.target.checked ? 'Open mic: everyone near you hears you.' : 'Push to talk.'); };
+  box.querySelector('#grlvol').oninput = e => { UI.settings.liveVol = +e.target.value / 100; saveSettings(); if (LIVE) LIVE.master(UI.settings.liveVol); };
+  box.querySelector('#grlcap').onchange = e => { UI.settings.captions = e.target.checked; saveSettings(); if (LIVE) LIVE.captions(e.target.checked); };
+  clearInterval(LIVET); LIVET = setInterval(() => { if (!LIVE || !UI.room) return liveOff(); const me = UI.room.mePos(); for (const q of UI.room.others()) LIVE.setVol(q.id, LIVEV.volumeAt(Math.hypot(q.x - me.x, q.z - me.z))); }, 300);
+  toast(UI.settings.liveMode === 'open' ? 'Live voice on (open mic).' : 'Live voice on. Hold ' + (keyOf('ptt') || 'v').toUpperCase() + ' or the 🎙 button to talk.'); }
 function openFriendVenue(room) {   // walk into a fleetmate's bar: their room as they see it (their crowd, their song, their TV), your own credits
   if (!window.GROOM || !V3D.ok) return toast('This device can’t show the 3D room.'); if (!v6()) return toast(v6Why(), 7000);
   closeSheet(true); UI.inBattle = true; UI.inRoom = room.venue; AUDIO.play('confirm'); tip('panel:roomfleet');
@@ -3787,7 +3805,7 @@ function openFriendVenue(room) {   // walk into a fleetmate's bar: their room as
   if (typeof MUS !== 'undefined' && MUS.audio && !MUS.audio.paused) { MUS.audio.pause(); musicPill(); } musicLoad().catch(() => {});
   const cap = S.people[S.captain]; let crowd = [];
   const go = () => { if (window.JUKE) JUKE.setup(Object.assign(jukeboxOpts(v), { spend: n => { const er = cap && SIM.wallet(cap) >= n ? '' : 'Not enough credits.'; if (!er) cap.cr -= n; return er; } }));
-    UI.room = GROOM.open({ venue: v, D, SIM, S, remote: true, remoteCrowd: crowd, ui: { jukebox: () => { tip('panel:jukebox'); JUKE.open(Object.assign(jukeboxOpts(v), { spend: n => { if (!cap || SIM.wallet(cap) < n) return 'Not enough credits.'; cap.cr -= n; return ''; }, remoteQueue: s2 => { RP.jq = { id: s2.id, t: Date.now() }; } })); }, buy: id => { const it = D.venue.menu.find(m => m.id === id); if (!it || !cap) return 'Not here.'; if (SIM.wallet(cap) < it.price) return 'Not enough credits.'; cap.cr -= it.price; return ''; },
+    UI.room = GROOM.open({ venue: v, D, SIM, S, remote: true, remoteCrowd: crowd, ui: { ...liveUi(), jukebox: () => { tip('panel:jukebox'); JUKE.open(Object.assign(jukeboxOpts(v), { spend: n => { if (!cap || SIM.wallet(cap) < n) return 'Not enough credits.'; cap.cr -= n; return ''; }, remoteQueue: s2 => { RP.jq = { id: s2.id, t: Date.now() }; } })); }, buy: id => { const it = D.venue.menu.find(m => m.id === id); if (!it || !cap) return 'Not here.'; if (SIM.wallet(cap) < it.price) return 'Not enough credits.'; cap.cr -= it.price; return ''; },
         cards: ctx => openRemoteCards(room, ctx), pool: ctx => openRemotePool(room, ctx),
         tvVol: UI.settings.tvVol, saveTvVol: x => { UI.settings.tvVol = x; saveSettings(); }, captions: !!UI.settings.captions, onTv: p => { RP.tvq = { id: p.id, list: p.list, t: Date.now() }; },
         toast, announce, sound: x => AUDIO.play(x), music: () => openMusic(), voice: () => openVoiceRec(), price: () => 1, fmt: n => SIM.credFmt(n), credits: () => cap ? SIM.credFmt(SIM.wallet(cap)) : '—', emoteKey: keyOf('emote') || 't', useKey: keyOf('use') || 'e', person: () => {}, arcade: k => openArcade(k), chat: t => { const F = HOME.S.fh; F.outbox.push({ kind: 'chat', text: t.slice(0, 280) }); FST.next = 0; fleetSync(); }, tvLine: () => 'Fleet news from the ' + (room.ship || 'fleet') + '.' },
@@ -3935,7 +3953,7 @@ async function fleetPhotosHTML(tab) {
 async function loadFleetImgs(root) { for (const im of root.querySelectorAll('img[data-phid]')) { try { const r = await FLEET.call(fleetCfg(), { act: 'phget', ship: shipCard(), id: im.dataset.phid }); if (r.ok) im.src = 'data:image/jpeg;base64,' + r.data; } catch (e) {} } }
 /* ---------- v0.199: keys, photo mode, saved games, Ironman ---------- */
 const KEYDEF = [['liveView', 'Open or close the live view', 'm', 'g'], ['deckPrev', 'Live view: the deck above', ',', 'g'], ['deckNext', 'Live view: the deck below', '.', 'g'], ['photo', 'Photo mode', 'p', 'g'], ['catalog', 'Building: open the room list', 'b', 'g'], ['rotate', 'Building: turn the room', 'r', 'g'],
-  ['emote', 'Game Room: emotes (hold)', 't', 'gr'], ['use', 'Game Room: use what’s in front of you', 'e', 'gr'],
+  ['emote', 'Game Room: emotes (hold)', 't', 'gr'], ['use', 'Game Room: use what’s in front of you', 'e', 'gr'], ['ptt', 'Game Room: hold to talk (live voice)', 'v', 'gr'],
   ['fwd', 'First person: forward', 'w', 'fp'], ['back', 'First person: back', 's', 'fp'], ['left', 'First person: step left', 'a', 'fp'], ['right', 'First person: step right', 'd', 'fp'], ['turnL', 'First person: turn left', 'q', 'fp'], ['turnR', 'First person: turn right', 'e', 'fp'], ['up', 'Free camera: up', 'r', 'fp'], ['down', 'Free camera: down', 'f', 'fp']];
 function keyOf(a) { const d = KEYDEF.find(k => k[0] === a); return String(((UI.settings.keys || {})[a]) || (d ? d[2] : '')).toLowerCase(); }
 function isKey(e, a) { return !!e.key && e.key.toLowerCase() === keyOf(a); }

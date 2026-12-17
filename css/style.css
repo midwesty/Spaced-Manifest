@@ -656,3 +656,7 @@ body.calm .plview .plcap { transition:none }
 .slpanel .slcell.on { border-color:#ffd84a; background:#2a2410 } .slpanel .slg { font-size:1.5rem; line-height:1; font-weight:700 } .slpanel .sln { font-size:.6rem; color:#cbd; text-align:center; line-height:1.1 }
 @media (max-width: 480px) { .slpanel .slcell { width:52px; height:52px } .slpanel .slg { font-size:1.2rem } }
 .tulist li { display:block !important; margin:2px 0 }
+.groom .grtag.talk::before { content:'🔊 ' } .groom .grtag.talk { outline:2px solid #7fd3ff }
+/* v0.225 live voice */
+.groom .grlivebox { position:absolute; left:10px; bottom:calc(36px + env(safe-area-inset-bottom, 0px)); z-index:3; display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#0f1626ee; border:1px solid #ffffff30; border-radius:12px; padding:6px 8px; max-width:calc(100vw - 20px) }
+.groom #grptt { touch-action:none; user-select:none; -webkit-user-select:none } .groom #grptt.on { background:#d0402a; border-color:#ff8a6a }
