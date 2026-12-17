@@ -1081,3 +1081,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Their card (and the life story in Records) shows 🕯 Remembered and kept: last words, who got their keepsakes. The heir's card shows the keepsake.
 - [ ] Over the following weeks, a mourner sometimes stands in the memorial or chapel in the evening ("Remembering …").
 - [ ] A year later: "1 year since … died" in Crew stories. A baby born to a mourning couple is sometimes named after the one they lost.
+## v0.199 — settings bundle
+- [ ] Menu → Seeing, hearing and controls: drag Interface size to 150% and back; try each Colours choice (check the deck's Access/Condition overlays and the status words).
+- [ ] ⌨ Keys: change the live view key to K; press K on the Ship tab. Back to the usual keys.
+- [ ] 📷 Photo mode (P on the Ship tab): move the camera, try filters and frames, add a caption, take a photo, Escape. Menu → 🖼 Photos shows it; Download works on iPhone and desktop.
+- [ ] 💾 Saved games: save one, play on, load it back. Rename, export, delete.
+- [ ] Ironman: start a new game with it ticked (or turn it on in Saved games): Older autosaves, admin tools and loading saved games are gone.

@@ -45,7 +45,7 @@ function renderer(container, aspect, maxH) {
   r.setClearColor(0x0b1120);
   const cv = r.domElement; cv.setAttribute('aria-hidden', 'true'); cv.style.display = 'block'; cv.style.width = '100%'; cv.style.borderRadius = '12px'; cv.style.touchAction = 'pan-y';
   container.appendChild(cv); cv.addEventListener('webglcontextlost', () => { cv.dataset.lost = '1'; }); cv.addEventListener('webglcontextrestored', () => { delete cv.dataset.lost; });
-  const size = () => { const host = cv.parentElement || container, fill = host.classList && (host.classList.contains('minihost') || host.classList.contains('le3d')); const w = Math.max(fill ? 120 : 200, host.clientWidth || 360); const h = fill ? Math.max(100, host.clientHeight || 200) :  Math.round(Math.min(w * aspect, maxH || 520));   /* v0.193: the live view fills its box */ r.setSize(w, h, false); cv.style.height = h + 'px'; return [w, h]; };
+  const size = () => { const host = cv.parentElement || container, fill = host.classList && (host.classList.contains('minihost') || host.classList.contains('le3d') || (host.id === 'deckhost' && document.body.classList.contains('photomode'))); const w = Math.max(fill ? 120 : 200, host.clientWidth || 360); const h = fill ? Math.max(100, host.clientHeight || 200) :  Math.round(Math.min(w * aspect, maxH || 520));   /* v0.193: the live view fills its box */ r.setSize(w, h, false); cv.style.height = h + 'px'; return [w, h]; };
   return { r, cv, size };
 }
 function stars(n, radius) {
@@ -620,6 +620,7 @@ function hullView(container, SIM, opts) {
   loop();
   return {
     canvas: cv,
+    snap(type, q) { r.render(scene, cam); return cv.toDataURL(type || 'image/jpeg', q || 0.92); },   // v0.199: photo mode outside too
     attach(host) { host.insertBefore(cv, host.firstChild); },
     update(S, D, ghost) { const k = JSON.stringify([(S.npcDock || []).map(n => n.id + n.at), S.decks.map(d => [d.level, d.hull.join('')]), (S.windows || []).map(w => [w.x, w.y, w.side, w.deck]), (S.parts || []).map(p => [p.id, p.part, p.deck, p.x, p.y, p.face]), S.paint, S.shipName, (S.fleet || []).map(c => [c.id, c.built, c.status, c.berth]), S.seedYard ? [S.seedYard.name, S.seedYard.alongside || '', S.seedYard.ready ? 4 : Math.min(3, Math.floor(Math.max(0, (S.t - S.seedYard.start) / Math.max(1, S.seedYard.until - S.seedYard.start)) * 4))] : 0, leaseShips(S).map(l => [l.id, l.at])]); if (k !== key) { key = k; build(S, D); } setGhost(S, ghost); },
     setGuest(GS, D, MS, o) {   // v0.70: a docked friend's ship alongside ours, joined by a tube (airlocks) or a collar (docking bays)

@@ -791,6 +791,33 @@ def steps(pg, name):
     pg.keyboard.press('Escape'); pg.wait_for_timeout(100); pg.keyboard.press('Escape')
     pg.click('[data-tab="menu"]'); pg.wait_for_selector('.installcard')
     pg.click('#minstall'); pg.wait_for_selector('.sheet:has-text("home screen")'); pg.keyboard.press('Escape')
+    # v0.199: interface size, colours, keys, saved games, photo mode
+    pg.click('[data-tab="menu"]'); pg.wait_for_timeout(200)
+    pg.evaluate("const r = document.querySelector('#suis'); r.value = '1.25'; r.dispatchEvent(new Event('input'))")
+    if abs(pg.evaluate("parseFloat(getComputedStyle(document.documentElement).fontSize)") - 20) > 0.6: errors.append(f'{name}: interface size did not change the text size')
+    pg.select_option('#scb', 'rg'); pg.wait_for_timeout(100)
+    if not pg.evaluate("document.body.classList.contains('cb-rg')"): errors.append(f'{name}: colour mode not applied')
+    pg.screenshot(path=f'{SHOTS}/{name}_9a_access.png', full_page=False)
+    pg.evaluate("const r = document.querySelector('#suis'); r.value = '1'; r.dispatchEvent(new Event('input'))"); pg.select_option('#scb', '')
+    pg.click('#skeys'); pg.wait_for_selector('[data-krb="liveView"]'); pg.click('[data-krb="liveView"]'); pg.keyboard.press('k'); pg.wait_for_timeout(150)
+    if pg.evaluate("KEYMAP().liveView") != 'k': errors.append(f'{name}: key rebinding did not take')
+    pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_9b_keys.png'); pg.click('#kreset'); pg.wait_for_timeout(100); pg.click('#sheetclose'); pg.wait_for_timeout(150)
+    pg.click('#sslots'); pg.wait_for_selector('#slsave'); pg.fill('#slname', 'Test slot'); pg.click('#slsave'); pg.wait_for_timeout(600)
+    if pg.locator('#sllist [data-slload]').count() < 1: errors.append(f'{name}: saved game not listed')
+    else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_9c_slots.png')
+    pg.click('#sheetclose'); pg.wait_for_timeout(150)
+    if pg.evaluate('V3D.ok'):
+        pg.click('[data-tab="ship"]'); pg.wait_for_selector('#deckhost canvas'); pg.wait_for_timeout(400)
+        pg.keyboard.press('p'); pg.wait_for_timeout(500)
+        if not pg.evaluate("document.body.classList.contains('photomode')") or pg.locator('#photobar').count() < 1: errors.append(f'{name}: photo mode did not open')
+        else:
+            pg.select_option('#pfilt', 'sepia'); pg.select_option('#pframe', 'polaroid'); pg.fill('#pcap', 'Test photo'); pg.screenshot(path=f'{SHOTS}/{name}_9d_photomode.png', full_page=False)
+            pg.click('#pshot'); pg.wait_for_timeout(1500); pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+            if pg.evaluate("document.body.classList.contains('photomode')"): errors.append(f'{name}: Escape did not leave photo mode')
+            pg.click('[data-tab="menu"]'); pg.wait_for_timeout(200); pg.click('#sphotos'); pg.wait_for_timeout(500)
+            if pg.locator('.photogrid img').count() < 1: errors.append(f'{name}: the photo was not kept')
+            else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_9e_photos.png')
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
     # v0.51: events play live in the views
     if pg.evaluate('V3D.ok'):
         pg.click('[data-tab="ship"]'); pg.click('[data-ext]'); pg.wait_for_selector('#deckhost canvas'); pg.wait_for_timeout(500)

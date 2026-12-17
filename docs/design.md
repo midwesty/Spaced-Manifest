@@ -459,3 +459,8 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Death and memory (v0.198)
 - kill() → memoryOnDeath (last words unless the cause is sudden; keepsakes to heirOf: grown child, partner, family, parent, friend) → scheduleFuneral (grief per closeness(), remember() adds q.mem). memoryDay() after funerals: memorial visits (q.memVisit → evening activity 'remember'), anniversaries every daysPerYear days. Namesakes in makeChild from the parents' mem. Keepsakes add memMood (capped). Switch: memory. Data: records.json memory.
+
+## Settings bundle (v0.199)
+- Keys: KEYDEF in ui.js (action, label, default, group g|fp); UI.settings.keys overrides; window.KEYMAP() gives the deck view its first-person keys. Interface size sets the root font size (rem-based sizes follow). Colour modes are body classes (cb-rg, cb-by, cb-hc) that swap the status colour variables; deckview's overlayInfo passes colours through cbHex.
+- Photo mode: body.photomode makes #deckhost fixed full-screen; deck.snap() renders and reads the canvas in one go; filters/frames are drawn on a 2D canvas (per-pixel, so every browser matches). Photos: IndexedDB 'photos' (newest 40, JPEG data URLs).
+- Saved games: IndexedDB 'slots' list + 'slot:<id>' saves (max 10). Ironman: S.cfg.ironman (in the save, one-way): blocks slot loading/saving for that ship, older autosaves, admin tools, and imports other than a newer copy of the same seed.

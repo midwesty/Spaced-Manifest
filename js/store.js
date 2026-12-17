@@ -52,5 +52,5 @@ function importFile() {
     i.click();
   });
 }
-root.STORE = { autosave, loadAuto, backups, wipe, exportFile, importFile, put, get };
+root.STORE = { autosave, loadAuto, backups, wipe, exportFile, importFile, put, get, del };
 })(window);

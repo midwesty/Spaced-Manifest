@@ -1,5 +1,14 @@
 # Build log
 
+## v0.199.0 — settings: size, colours, keys, photo mode, saved games, Ironman (Dec 17, 2026)
+- New card in Menu: **Seeing, hearing and controls**.
+- **Interface size** slider, 75% to 150%: text and buttons get smaller or bigger (works with Larger text).
+- **Colours**: Standard, Red–green friendly (blue and orange instead), Blue–yellow friendly (teal and pink instead), or High contrast. Status colours, the deck's overlays (access, condition, staffing…) and graphs follow. Everything still has a symbol and words too.
+- **⌨ Keys**: every keyboard shortcut can be changed (live view, deck up/down, photo mode, the room list, turning a room, and all the first-person and free-camera keys). A warning shows if two actions share a key; one button puts them all back.
+- **📷 Photo mode** (P on the Ship tab, or from the Menu): everything but the deck disappears. Move the camera, pick a filter (warm, cool, black and white, old photo, vivid, dreamy) and a frame (instant photo, film strip, vignette, postcard), add a caption, take the picture. Escape leaves. Hide the bar for a clean view.
+- **🖼 Photos**: your photos stay on this device (the newest 40), with Download and Delete. (Sharing them with the fleet comes with the fleet sheet update.)
+- **💾 Saved games**: up to 10 named copies you can load, rename, export or delete. Autosaves carry on as before.
+- **⚔ Ironman** (optional): tick it when starting a new game, or turn it on for your ship in Saved games (it can't be turned off). Ironman means one save: no saved games or older autosaves to go back to, no admin tools, and importing only accepts a newer copy of the same voyage.
 ## v0.198.0 — death and memory (Dec 17, 2026)
 - **Grief by closeness**: losing a partner or a child hits hardest, then a parent, family, close friends, and a little for people they only knew. (Before, it was just family or friend.)
 - **Last words**: people who don't die suddenly often say something to the one closest to them. It goes in the log, on their card and in their life story.

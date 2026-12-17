@@ -123,7 +123,14 @@ function fxTick(list, t, still) {
 
 /* Overlays: one value per room, shown as a color plus words (never color alone). Shared with the flat plan and the lists. */
 function lerpHex(a, b, t) { t = Math.max(0, Math.min(1, t)); const c = (s) => [(a >> s) & 255, (b >> s) & 255]; let o = 0; for (const sh of [16, 8, 0]) { const [x, y] = c(sh); o |= Math.round(x + (y - x) * t) << sh; } return o; }
-function overlayInfo(kind, r, S, D, SIM) {
+function cbHex(c) {   // v0.199: colour-blind friendly overlays: greens become blue, reds become orange
+  const m = typeof document !== 'undefined' && document.body && (document.body.classList.contains('cb-rg') ? 'rg' : document.body.classList.contains('cb-by') ? 'by' : ''); if (!m) return c;
+  const r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+  if (m === 'rg') { if (g > r && g > b) return (Math.round(r * 0.3) << 16) | (Math.round(g * 0.65) << 8) | Math.max(b, g); if (r > g * 1.5 && r > b) return (r << 16) | (Math.round(r * 0.62) << 8) | 0x20; return c; }
+  if (b > r && b > g) return (Math.round(b * 0.25) << 16) | (Math.round(b * 0.8) << 8) | Math.round(b * 0.75); if (g > r && g > b) return (Math.round(g * 0.2) << 16) | (Math.round(g * 0.75) << 8) | Math.round(g * 0.7); return c;
+}
+function overlayInfo(kind, r, S, D, SIM) { const o = overlayInfo0(kind, r, S, D, SIM); if (o && o.col != null) o.col = cbHex(o.col); return o; }
+function overlayInfo0(kind, r, S, D, SIM) {
   const tier = (D.upgrades.tiers[(r.mk || 1) - 1]) || D.upgrades.tiers[0];
   if (kind === 'access') { const ok = SIM.isLinked(r) && !r.sealedIn; return { col: ok ? 0x5ad17a : 0xd9472b, text: ok ? 'reachable' : r.sealedIn ? 'sealed in' : 'cut off' }; }
   if (kind === 'condition') { const c = r.cond; return { col: c < 30 ? 0xd9472b : lerpHex(0xe0a03a, 0x5ad17a, (c - 30) / 70), text: Math.round(c) + '%' }; }
@@ -151,7 +158,7 @@ function create(container, opts) {
   let fpsL = 0, FXL2 = [], alarmUntil = -1, lastSnd = {}, lastFp = null, ringW = null, rt = 0, S = null, D = null, SIM = null, DI = 0, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], crit = [], ctime = 0, alive = true, raf = 0;
   scene.add(deck); scene.add(ghost);
   let W = 32, H = 20; const wx = x => (x + 0.5) * CELL - W * CELL / 2, wz = y => (y + 0.5) * CELL - H * CELL / 2;
-  function size() { const host = cv.parentElement || container, par = wrap.parentElement || container, fill = par.classList && (par.classList.contains('minihost') || par.classList.contains('roomcam')); const w = host.clientWidth || 360, h = fill ? Math.max(100, par.clientHeight || 200) : Math.round(Math.min(Math.max(innerHeight * 0.5, 300), 600)); R.setSize(w, h, false); cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  function size() { const host = cv.parentElement || container, par = wrap.parentElement || container, fill = par.classList && (par.classList.contains('minihost') || par.classList.contains('roomcam') || (par.id === 'deckhost' && document.body.classList.contains('photomode'))); const w = host.clientWidth || 360, h = fill ? Math.max(100, par.clientHeight || 200) : Math.round(Math.min(Math.max(innerHeight * 0.5, 300), 600)); R.setSize(w, h, false); cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
   function rebuild() {
     const fc = FP.on && FP.mode !== 'ride' && W ? fpCell() : null;
     const dk = S.decks[DI]; W = dk.w; H = dk.h; computeDoors(dk);
@@ -534,12 +541,14 @@ function create(container, opts) {
     stickEl.addEventListener('pointermove', move);
     const end = e => { if (e.pointerId !== sid) return; sid = null; knob.style.transform = ''; FP.mv = [0, 0]; };
     stickEl.addEventListener('pointerup', end); stickEl.addEventListener('pointercancel', end); }
-  const keys = new Set(), KEYS = { w: 1, s: 1, a: 1, d: 1, q: 1, e: 1, r: 1, f: 1, arrowup: 1, arrowdown: 1, arrowleft: 1, arrowright: 1 };
+  const keys = new Set(), ARROWS = { arrowup: 'fwd', arrowdown: 'back', arrowleft: 'turnL', arrowright: 'turnR' };   // v0.199: the letter keys can be changed in Settings → Keys
+  const FPK = () => Object.assign({ fwd: 'w', back: 's', left: 'a', right: 'd', turnL: 'q', turnR: 'e', up: 'r', down: 'f' }, (root.KEYMAP && root.KEYMAP()) || {});
+  const actOf = k => { if (ARROWS[k]) return ARROWS[k]; const M = FPK(); for (const a of ['fwd', 'back', 'left', 'right', 'turnL', 'turnR', 'up', 'down']) if (M[a] === k) return a; return null; };
   function keyMix() { const k = x => keys.has(x) ? 1 : 0;
-    FP.mv = [k('w') + k('arrowup') - k('s') - k('arrowdown'), k('d') - k('a')].map(v => Math.max(-1, Math.min(1, v)));
-    FP.turn = Math.max(-1, Math.min(1, k('arrowleft') + k('q') - k('arrowright') - k('e'))); FP.rise = k('r') - k('f'); }
-  const kd = e => { if (!FP.on || !cv.isConnected || /input|select|textarea/i.test((e.target && e.target.tagName) || '')) return; const k = e.key.toLowerCase(); if (!KEYS[k]) return; e.preventDefault(); keys.add(k); keyMix(); };
-  const ku = e => { const k = e.key.toLowerCase(); if (!keys.delete(k)) return; if (FP.on) keyMix(); };
+    FP.mv = [k('fwd') - k('back'), k('right') - k('left')].map(v => Math.max(-1, Math.min(1, v)));
+    FP.turn = Math.max(-1, Math.min(1, k('turnL') - k('turnR'))); FP.rise = k('up') - k('down'); }
+  const kd = e => { if (!FP.on || !cv.isConnected || /input|select|textarea/i.test((e.target && e.target.tagName) || '')) return; const a = actOf(e.key.toLowerCase()); if (!a) return; e.preventDefault(); keys.add(a); keyMix(); };
+  const ku = e => { const a = actOf(e.key.toLowerCase()); if (!a || !keys.delete(a)) return; if (FP.on) keyMix(); };
   if (!opts.noKeys) { root.addEventListener('keydown', kd); root.addEventListener('keyup', ku); }
   function pickPerson(cxp, cyp) {
     const r = cv.getBoundingClientRect(); v2.set((cxp - r.left) / r.width * 2 - 1, -((cyp - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam);
@@ -595,6 +604,8 @@ function create(container, opts) {
   return {
     canvas: wrap,
     attach(el) { el.appendChild(wrap); size(); },
+    snap(type, q) { size(); R.render(scene, cam); return R.domElement.toDataURL(type || 'image/jpeg', q || 0.92); },   // v0.199: photo mode
+    resize() { size(); },
     update(state, data, sim, g, di) {
       S = state; D = data; SIM = sim; DI = Math.min(di || 0, S.decks.length - 1);
       const OVk = opts.overlay && opts.overlay(), s = JSON.stringify([DI, OVk, (UI_FX() ? 1 : 0) + S.rooms.map(r => r.cond < 60 ? 1 : 0).join('') + (S.power && S.power.short ? 'P' : ''), SIM.roomOpen && SIM.roomHours ? S.rooms.filter(r => (r.deck || 0) === DI && r.built && SIM.roomHours(r) && SIM.roomHours(r) !== 'always').map(r => SIM.roomOpen(r) ? 1 : 0).join('') : '', (S.herds || []).map(h => h.sp + h.count).join(''), S.rooms.map(r => (r.decor || []).length).join(''), SIM.leaseActive ? SIM.leaseActive().map(l => l.id + ':' + (l.room || '') + ':' + (SIM.roomOpen && l.room != null ? (SIM.roomOpen(S.rooms.find(r => r.uid === l.room)) ? 1 : 0) : '')).join(',') : '', S.fauna ? S.rooms.filter(r => r.type === 'xeno_lab').map(r => JSON.stringify(r.held || {})).join('') : 0, OVk ? S.rooms.filter(r => (r.deck || 0) === DI).map(r => (overlayInfo(OVk, r, S, D, SIM) || {}).text).join('|') : '', S.rooms.map(r => (r.mk || 1) + (r.up ? 'u' : '')).join(''), (S.parts || []).filter(p => p.room).map(p => p.id + p.face + p.x + ',' + p.y).join(''), S.rooms.map(r => r.sealedIn ? 1 : 0).join(''), S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || '') + SIM.mutations(S.people[id]).map(x => x.zone + x.m.type + x.m.tier).join('')), ((opts.guests && opts.guests()) || []).map(g => g.id).join(','), (SIM.visitorsOnBoard ? SIM.visitorsOnBoard() : []).join(','), ((opts.hide && opts.hide()) || []).join(','), ((opts.docked && opts.docked()) || []).map(d => d.id + ':' + (d.S ? 1 : 0)).join(',')]);

@@ -20,6 +20,7 @@ async function boot() {
     SIM.setData(d); D = d; HOME = SIM;
   } catch (e) { app.innerHTML = '<p class="loading">Could not load game data (' + esc(e.message) + '). If you opened the file directly, use the GitHub Pages link instead.</p>'; return; }
   try { Object.assign(UI.settings, JSON.parse(localStorage.getItem('spaced-manifest-settings') || '{}')); } catch (e) {}
+  try { if (window.STORE && STORE.get) STORE.get('photos').then(l => { UI.photoN = (l || []).length; }).catch(() => {}); } catch (e) {}
   applySettings();
   AUDIO.init(D.audio, UI.settings.audio);
   const unlock = () => AUDIO.unlock();
@@ -121,8 +122,9 @@ function miniTick() {
 setInterval(() => { try { if (MINI.box && !MINI.box.hidden) miniTick(); } catch (e) {} }, 1000);
 document.addEventListener('keydown', e => {   // M opens and closes the live view; , and . change deck
   if (!S || !MINI.box || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return; const M = MV();
-  if (e.key === 'm' || e.key === 'M') { M.open = !M.open; if (!M.open) M.full = false; applySettings(); miniRender(); e.preventDefault(); }
-  else if ((e.key === ',' || e.key === '.') && M.open && M.tab === 'inside') { MINI.deck = (MINI.deck + (e.key === '.' ? 1 : S.decks.length - 1)) % S.decks.length; MINI.fixedDeck = true; miniTick(); e.preventDefault(); } });
+  if (PHOTO.on) return;
+  if (isKey(e, 'liveView')) { M.open = !M.open; if (!M.open) M.full = false; applySettings(); miniRender(); e.preventDefault(); }
+  else if ((isKey(e, 'deckPrev') || isKey(e, 'deckNext')) && M.open && M.tab === 'inside') { MINI.deck = (MINI.deck + (isKey(e, 'deckNext') ? 1 : S.decks.length - 1)) % S.decks.length; MINI.fixedDeck = true; miniTick(); e.preventDefault(); } });
 function roomSoundTick() {   // v0.191: room sounds follow the deck camera; captions say what's playing
   try { const on = UI.tab === 'ship' && UI.deck && UI.deck.soundNear && UI.settings.roomSound !== false && !(AUDIO.settings().muted) && !document.hidden && !UI.paused;
     const keys = on ? (AUDIO.ambient(UI.deck.soundNear()) || []) : (AUDIO.ambientOff(), []);
@@ -135,6 +137,8 @@ function applySettings() {
   document.body.classList.toggle('big', !!UI.settings.big); applyWide();
   if (window.V3D && V3D.setLook && V3D.getLook() !== (UI.settings.deckLook || 'new')) { V3D.setLook(UI.settings.deckLook || 'new'); if (UI.deck && UI.deck.relook) UI.deck.relook(); }   // v0.186
   document.body.classList.toggle('calm', !!UI.settings.calm);
+  { const sc = Math.max(0.75, Math.min(1.5, +UI.settings.uiScale || 1)); document.documentElement.style.fontSize = Math.round((UI.settings.big ? 19 : 16) * sc * 10) / 10 + 'px'; }   // v0.199: interface size
+  for (const c of ['rg', 'by', 'hc']) document.body.classList.toggle('cb-' + c, UI.settings.cb === c);   // v0.199: colour modes
   try { localStorage.setItem('spaced-manifest-settings', JSON.stringify(UI.settings)); } catch (e) {}
 }
 function announce(t) { const p = document.createElement('p'); p.textContent = t; live.appendChild(p); while (live.childNodes.length > 5) live.removeChild(live.firstChild); }
@@ -556,6 +560,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 function renderMain() {
   const m = $('#main'); if (!m) return;
   if (S.over) { m.innerHTML = `<div class="over"><h1>The Virgin Gale drifts on, silent.</h1><p class="muted">No one is left awake or asleep.</p><button class="btn primary" id="again">Start over</button></div>`; $('#again').onclick = newGameConfirm; return; }
+  if (PHOTO.on && UI.tab !== 'ship') photoMode(false); else if (PHOTO.on) setTimeout(() => { const dh = $('#deckhost'); if (dh) dh.style.filter = PCSS[PHOTO.filt] || ''; }, 0);
   applyWide(); setSides('', ''); { const mm = document.getElementById('main'); if (mm) mm.classList.remove('anwide', 'recwide'); }
   if (UI.sheet && UI.sheet.side && (UI.sheet.tab !== UI.tab || !isWide())) { const el = UI.sheet.el; UI.sheet = null; if (el) el.remove(); }
   ({ ship: viewShip, manifest: viewManifest, missions: viewSpace, crew: viewCrewTab, log: viewLog, menu: viewMenu })[UI.tab](m);
@@ -779,12 +784,12 @@ document.addEventListener('keydown', e => {   // v0.94: building shortcuts, only
   if (UI.sheet && e.key !== 'Escape') { if (!(document.querySelector('.sheet #catalog') && /^[1-5]$/.test(e.key) && tag !== 'INPUT')) return; }
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') { if (e.key === 'Escape' && t.id === 'catq') { UI.catOpen = false; if (UI.sheet) closeSheet(); else renderMain(); } return; }
   const b = B(), placing = ['build', 'hull', 'move', 'window'].includes(b.mode) && !(b.mode === 'hull' && ['add', 'remove'].includes(b.hullTool)), k = e.key;
-  if (k === 'b' || k === 'B') { e.preventDefault(); openCatalog(); return; }
+  if (isKey(e, 'catalog')) { e.preventDefault(); openCatalog(); return; }
   if (/^[1-5]$/.test(k) && (UI.catOpen || document.querySelector('.sheet #catalog'))) { const id = (UI.settings.recentRooms || [])[+k - 1]; if (id) { e.preventDefault(); pickRoom(id); } return; }
   if (!placing) return;
   if (k === 'Escape') { if (UI.catOpen) { UI.catOpen = false; renderMain(); return; } if (UI.sheet) return; const c = $('#fcancel'); if (c) { e.preventDefault(); c.click(); } return; }
   if (UI.sheet) return;
-  if (k === 'r' || k === 'R') { const x = $('#frot'); if (x) { e.preventDefault(); x.click(); } return; }
+  if (isKey(e, 'rotate')) { const x = $('#frot'); if (x) { e.preventDefault(); x.click(); } return; }
   if (k === 'Enter' && !(tag === 'BUTTON' || tag === 'A')) { const x = $('#fplace'); if (x) { e.preventDefault(); x.click(); } return; }
   const dir = { ArrowLeft: '-1,0', ArrowRight: '1,0', ArrowUp: '0,-1', ArrowDown: '0,1' }[k]; if (dir && !(tag === 'BUTTON' && t.closest && t.closest('[role="radiogroup"]'))) { const x = app.querySelector(`[data-fn="${dir}"]`); if (x) { e.preventDefault(); x.click(); } }
 });
@@ -3299,6 +3304,107 @@ function wireInstall(m) {
       <p class="muted" style="font-size:.88rem">${isIOS() ? '<strong>Your save:</strong> on iPhone the home-screen app keeps its own save, separate from Safari. Before installing, use Menu → Export save file here, then Import save file inside the app.' : 'Your save carries over to the installed app.'}</p>`);
   };
 }
+/* ---------- v0.199: keys, photo mode, saved games, Ironman ---------- */
+const KEYDEF = [['liveView', 'Open or close the live view', 'm', 'g'], ['deckPrev', 'Live view: the deck above', ',', 'g'], ['deckNext', 'Live view: the deck below', '.', 'g'], ['photo', 'Photo mode', 'p', 'g'], ['catalog', 'Building: open the room list', 'b', 'g'], ['rotate', 'Building: turn the room', 'r', 'g'],
+  ['fwd', 'First person: forward', 'w', 'fp'], ['back', 'First person: back', 's', 'fp'], ['left', 'First person: step left', 'a', 'fp'], ['right', 'First person: step right', 'd', 'fp'], ['turnL', 'First person: turn left', 'q', 'fp'], ['turnR', 'First person: turn right', 'e', 'fp'], ['up', 'Free camera: up', 'r', 'fp'], ['down', 'Free camera: down', 'f', 'fp']];
+function keyOf(a) { const d = KEYDEF.find(k => k[0] === a); return String(((UI.settings.keys || {})[a]) || (d ? d[2] : '')).toLowerCase(); }
+function isKey(e, a) { return !!e.key && e.key.toLowerCase() === keyOf(a); }
+function keyName(k) { return k === ' ' ? 'Space' : k.length === 1 ? k.toUpperCase() : k[0].toUpperCase() + k.slice(1); }
+window.KEYMAP = () => { const o = {}; for (const [a] of KEYDEF) o[a] = keyOf(a); return o; };
+function openKeys() {
+  const draw = sh => { sh.innerHTML = `<h2 tabindex="-1" id="keyshead">⌨ Keys</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Choose Change, then press the key you want. Escape cancels. Arrow keys always move and turn in first person.</p>
+    <table class="rectable"><tbody>${KEYDEF.map(([a, l, d, g]) => { const k = keyOf(a), clash = KEYDEF.filter(x => x[0] !== a && x[3] === g && keyOf(x[0]) === k); return `<tr><td>${esc(l)}</td><td><kbd>${esc(keyName(k))}</kbd>${clash.length ? ` <span class="warn">⚠ also ${esc(clash.map(x => x[1]).join(', '))}</span>` : ''}</td><td><button class="btn small" data-krb="${a}">Change</button></td></tr>`; }).join('')}</tbody></table>
+    <div class="row" style="gap:6px;margin-top:8px"><button class="btn small" id="kreset">Back to the usual keys</button></div><p id="kmsg" role="status" class="muted" style="font-size:.88rem"></p>`;
+    sh.querySelectorAll('[data-krb]').forEach(b => b.onclick = () => { const a = b.dataset.krb; b.textContent = 'Press a key…'; $('#kmsg').textContent = 'Press the new key for ' + KEYDEF.find(x => x[0] === a)[1] + '. Escape cancels.';
+      const on = e => { e.preventDefault(); e.stopPropagation(); document.removeEventListener('keydown', on, true); const k = e.key.toLowerCase();
+        if (k === 'escape') { draw(sh); focusSel(`[data-krb="${a}"]`); return; } if (['tab', 'enter', 'shift', 'control', 'alt', 'meta'].includes(k) || k.length > 1 && !/^f\d+$/.test(k)) { $('#kmsg').textContent = 'That key can’t be used. Try a letter, number or symbol.'; b.textContent = 'Change'; return; }
+        UI.settings.keys = Object.assign({}, UI.settings.keys || {}, { [a]: k }); applySettings(); draw(sh); focusSel(`[data-krb="${a}"]`); announce(KEYDEF.find(x => x[0] === a)[1] + ': ' + keyName(k)); };
+      document.addEventListener('keydown', on, true); });
+    sh.querySelector('#kreset').onclick = () => { UI.settings.keys = {}; applySettings(); draw(sh); focusSel('#keyshead'); toast('Keys reset.'); }; };
+  openSheet('<div id="keysbox"></div>', sh => { draw(sh.querySelector('#keysbox')); focusSel('#keyshead'); }); tip('panel:keys');
+}
+/* Photo mode: hide everything but the deck, move the camera freely, pick a filter and a frame, take the picture. Photos stay on this device (Menu → Photos). */
+const PHOTO = { on: false, filt: 'none', frame: 'none', cap: '' };
+const PFILT = [['none', 'No filter'], ['warm', 'Warm'], ['cool', 'Cool'], ['noir', 'Black and white'], ['sepia', 'Old photo'], ['vivid', 'Vivid'], ['dream', 'Dreamy']];
+const PFRAME = [['none', 'No frame'], ['polaroid', 'Instant photo'], ['film', 'Film strip'], ['vignette', 'Vignette'], ['postcard', 'Postcard']];
+const PCSS = { none: '', warm: 'sepia(.25) saturate(1.3) hue-rotate(-10deg)', cool: 'saturate(1.1) hue-rotate(15deg) brightness(1.05)', noir: 'grayscale(1) contrast(1.25)', sepia: 'sepia(.85) contrast(.95)', vivid: 'saturate(1.7) contrast(1.1)', dream: 'brightness(1.12) saturate(1.2) blur(.6px)' };
+function photoView() { const ext = (B().view || 'deck') === 'ext'; const v = ext ? UI.hull : UI.deck; return v && v.snap && v.canvas && v.canvas.isConnected ? v : null; }   // the deck, or the ship from outside
+function photoMode(on) {
+  if (!photoView() && on !== false) { toast('Photo mode works on the Ship tab, inside or outside, with 3D on.'); return; }
+  PHOTO.on = on == null ? !PHOTO.on : !!on; document.body.classList.toggle('photomode', PHOTO.on); let bar = $('#photobar'); if (bar) bar.remove();
+  const dh = $('#deckhost'); if (dh) dh.style.filter = PHOTO.on ? PCSS[PHOTO.filt] || '' : '';
+  if (PHOTO.on) { bar = document.createElement('div'); bar.id = 'photobar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Photo mode');
+    bar.innerHTML = `<label class="sr-only" for="pfilt">Filter</label><select id="pfilt">${PFILT.map(([k, l]) => `<option value="${k}"${PHOTO.filt === k ? ' selected' : ''}>${l}</option>`).join('')}</select><label class="sr-only" for="pframe">Frame</label><select id="pframe">${PFRAME.map(([k, l]) => `<option value="${k}"${PHOTO.frame === k ? ' selected' : ''}>${l}</option>`).join('')}</select><label class="sr-only" for="pcap">Caption</label><input id="pcap" maxlength="60" placeholder="Caption (optional)" value="${esc(PHOTO.cap)}"><button class="btn primary" id="pshot">📷 Take photo</button><button class="btn" id="phide" aria-pressed="false">Hide this bar</button><button class="btn" id="pexit">✕ Exit</button>`;
+    document.body.appendChild(bar);
+    bar.querySelector('#pfilt').onchange = e => { PHOTO.filt = e.target.value; if (dh) dh.style.filter = PCSS[PHOTO.filt] || ''; };
+    bar.querySelector('#pframe').onchange = e => { PHOTO.frame = e.target.value; }; bar.querySelector('#pcap').oninput = e => { PHOTO.cap = e.target.value; };
+    bar.querySelector('#pshot').onclick = () => takePhoto(); bar.querySelector('#pexit').onclick = () => photoMode(false);
+    bar.querySelector('#phide').onclick = () => { bar.classList.add('ghost'); announce('Bar hidden. Tap the screen edge or press ' + keyName(keyOf('photo')) + ' to exit; the bar comes back when you move the pointer to the bottom.'); };
+    bar.onpointerenter = () => bar.classList.remove('ghost');
+    announce('Photo mode. Drag to move the camera, pinch or scroll to zoom. Press ' + keyName(keyOf('photo')) + ' or Escape to leave.'); tip('panel:photo'); setTimeout(() => focusSel('#pshot'), 50); }
+  else announce('Photo mode off.');
+  if (UI.deck && UI.deck.resize) setTimeout(() => UI.deck.resize(), 30); setTimeout(() => window.dispatchEvent(new Event('resize')), 40);
+}
+document.addEventListener('keydown', e => { if (PHOTO.on && e.key === 'Escape') { e.preventDefault(); photoMode(false); return; }
+  const t = e.target; if (!S || e.ctrlKey || e.metaKey || e.altKey || UI.sheet || (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable))) return;
+  if (isKey(e, 'photo') && UI.tab === 'ship' && photoView() && !UI.fp) { e.preventDefault(); photoMode(); } });
+async function takePhoto() {
+  const v = photoView(); if (!v) return toast('Nothing to photograph here.'); const src = v.snap('image/jpeg', 0.95), img = new Image(); await new Promise(r => { img.onload = r; img.src = src; });
+  const w = Math.min(1600, img.width), h = Math.round(img.height * w / img.width), fr = PHOTO.frame, cap = (PHOTO.cap || '').trim(), stamp = (S.shipName || '') + ' · Day ' + (Math.floor(S.t / SIM.DAY) + 1);
+  const pad = fr === 'polaroid' ? Math.round(w * 0.04) : fr === 'postcard' ? Math.round(w * 0.03) : 0, bottom = fr === 'polaroid' ? Math.round(w * 0.16) : fr === 'film' ? Math.round(h * 0.1) : pad, top = fr === 'film' ? Math.round(h * 0.1) : pad;
+  const cv = document.createElement('canvas'); cv.width = w + pad * 2; cv.height = h + top + bottom; const g = cv.getContext('2d');
+  g.fillStyle = fr === 'film' ? '#111' : fr === 'postcard' ? '#f4ecd8' : '#fbfaf6'; g.fillRect(0, 0, cv.width, cv.height);
+  g.drawImage(img, pad, top, w, h); photoFilter(g, pad, top, w, h, PHOTO.filt);
+  if (fr === 'vignette') { const rg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.7); rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,0,.75)'); g.fillStyle = rg; g.fillRect(0, 0, w, h); }
+  if (fr === 'film') { g.fillStyle = '#e8e2d0'; const hw = Math.round(top * 0.35), step = hw * 2.2; for (let x = hw; x < cv.width; x += step) { g.fillRect(x, top * 0.32, hw, top * 0.36); g.fillRect(x, top + h + bottom * 0.32, hw, bottom * 0.36); } }
+  const fs = Math.max(14, Math.round(w / 40)); g.font = `${fs}px system-ui, sans-serif`; g.textBaseline = 'middle';
+  if (fr === 'polaroid' || fr === 'postcard') { g.fillStyle = '#2a2420'; g.textAlign = 'left'; g.fillText(cap || stamp, pad + 4, top + h + bottom / 2, w - 8); if (cap) { g.textAlign = 'right'; g.fillStyle = '#7a6f60'; g.font = `${Math.round(fs * 0.7)}px system-ui, sans-serif`; g.fillText(stamp, pad + w - 4, top + h + bottom * 0.8); } }
+  else { g.textAlign = 'right'; g.fillStyle = 'rgba(255,240,210,.85)'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText((cap ? cap + ' · ' : '') + stamp, cv.width - fs, top + h - fs); g.shadowBlur = 0; }
+  const url = cv.toDataURL('image/jpeg', 0.85), list = (await STORE.get('photos').catch(() => null)) || [];
+  list.unshift({ id: 'ph' + Date.now().toString(36), at: Date.now(), day: Math.floor(S.t / SIM.DAY) + 1, ship: S.shipName || '', cap, url }); while (list.length > 40) list.pop();
+  try { await STORE.put('photos', list); UI.photoN = list.length; } catch (e) { toast('Couldn’t keep the photo on this device: ' + e.message); }
+  AUDIO.play('confirm'); const fl = document.createElement('div'); fl.className = 'photoflash'; document.body.appendChild(fl); setTimeout(() => fl.remove(), 400);
+  toast('📷 Photo taken. See it in Menu → Photos.'); announce('Photo taken.');
+}
+function photoFilter(g, x, y, w, h, f) {   // the same filters as on screen, drawn into the picture (works on every browser)
+  if (!f || f === 'none') return; const im = g.getImageData(x, y, w, h), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { let r = d[i], gg = d[i + 1], b = d[i + 2]; const l = 0.3 * r + 0.59 * gg + 0.11 * b;
+    if (f === 'noir') { const v = Math.max(0, Math.min(255, (l - 128) * 1.25 + 128)); r = gg = b = v; }
+    else if (f === 'sepia') { r = l * 1.07 + 20; gg = l * 0.87 + 10; b = l * 0.68; }
+    else if (f === 'warm') { r = r * 1.1 + 10; gg = gg * 1.02; b = b * 0.85; }
+    else if (f === 'cool') { r = r * 0.9; gg = gg * 1.02; b = b * 1.12 + 8; }
+    else if (f === 'vivid') { r = l + (r - l) * 1.7; gg = l + (gg - l) * 1.7; b = l + (b - l) * 1.7; }
+    else if (f === 'dream') { r = r * 1.08 + 14; gg = gg * 1.06 + 12; b = b * 1.1 + 18; }
+    d[i] = Math.max(0, Math.min(255, r)); d[i + 1] = Math.max(0, Math.min(255, gg)); d[i + 2] = Math.max(0, Math.min(255, b)); }
+  g.putImageData(im, x, y);
+}
+async function openPhotos() {
+  const list = (await STORE.get('photos').catch(() => null)) || []; UI.photoN = list.length;
+  openSheet(`<h2 tabindex="-1" id="phhead">🖼 Photos (${list.length})</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Kept on this device (the newest 40). Download any you want to keep for good.${V3D.ok ? ' Take more with 📷 Photo mode on the Ship tab (' + esc(keyName(keyOf('photo'))) + ').' : ''}</p>
+    ${list.length ? `<div class="photogrid">${list.map(ph => `<figure><img src="${ph.url}" alt="${esc((ph.cap ? ph.cap + '. ' : '') + 'Photo of the ' + ph.ship + ', day ' + ph.day)}"><figcaption>${esc(ph.cap || 'Day ' + ph.day)}<span class="row" style="gap:4px"><button class="btn small" data-phdl="${ph.id}">⬇ Download</button><button class="btn small danger" data-phdel="${ph.id}">Delete</button></span></figcaption></figure>`).join('')}</div>` : '<p class="muted">No photos yet.</p>'}`, sh => {
+    sh.querySelectorAll('[data-phdl]').forEach(b => b.onclick = () => { const ph = list.find(x => x.id === b.dataset.phdl); if (!ph) return; const a = document.createElement('a'); a.href = ph.url; a.download = 'spaced-manifest-day' + ph.day + '-' + ph.id + '.jpg'; document.body.appendChild(a); a.click(); a.remove(); });
+    sh.querySelectorAll('[data-phdel]').forEach(b => b.onclick = async () => { const L = list.filter(x => x.id !== b.dataset.phdel); await STORE.put('photos', L); closeSheet(true); openPhotos(); }); focusSel('#phhead'); });
+  tip('panel:photos');
+}
+/* Saved games: named copies of this game you can go back to (not in Ironman). */
+async function openSlots() {
+  const L = (await STORE.get('slots').catch(() => null)) || [], iron = !!S.cfg.ironman;
+  openSheet(`<h2 tabindex="-1" id="slhead">💾 Saved games</h2>${iron ? '<p><strong>⚔ Ironman:</strong> this ship has one save that keeps itself. You can still keep copies of other voyages here, but you can’t save this one to a slot or load one over it.</p>' : '<p class="muted" style="font-size:.85rem;margin:0 0 6px">Named copies you can go back to. The game still autosaves as usual. Up to 10 on this device.</p>'}
+    ${iron ? '' : `<div class="row" style="gap:6px;align-items:flex-end;flex-wrap:wrap"><label class="field" style="margin:0;flex:1"><span>Name for this save</span><input id="slname" maxlength="40" value="${esc((S.shipName || 'Ship') + ', day ' + (Math.floor(S.t / SIM.DAY) + 1))}"></label><button class="btn primary" id="slsave">Save here</button></div>
+    <label class="row" style="min-height:40px;margin-top:6px"><input type="checkbox" id="sliron" style="width:22px;height:22px"> ⚔ Turn on Ironman for this ship (can’t be undone)</label>`}
+    <ul class="plain" id="sllist">${L.length ? L.map(x => `<li style="display:block;padding:6px 0;border-bottom:1px solid var(--line)"><strong>${esc(x.name)}</strong> <span class="muted" style="font-size:.84rem">· ${esc(x.ship || '')} · day ${x.day} · saved ${new Date(x.at).toLocaleString()}${x.iron ? ' · ⚔ Ironman' : ''}</span><div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${iron ? '' : `<button class="btn small" data-slload="${x.id}">Load</button>`}<button class="btn small" data-slren="${x.id}">Rename</button><button class="btn small" data-slexp="${x.id}">Export file</button><button class="btn small danger" data-sldel="${x.id}">Delete</button></div></li>`).join('') : '<li class="muted">No saved games yet.</li>'}</ul>`, sh => {
+    const put = async L2 => { await STORE.put('slots', L2); closeSheet(true); openSlots(); };
+    const sv = sh.querySelector('#slsave'); if (sv) sv.onclick = async () => { if (atHelm()) return toast('Go back to your own ship first.'); if (L.length >= 10) return toast('Ten saved games is the most: delete one first.'); const id = 'sl' + Date.now().toString(36); S.lastReal = Date.now();
+      try { await STORE.put('slot:' + id, SIM.serialize()); } catch (e) { return toast('Couldn’t save: ' + e.message); } L.unshift({ id, name: sh.querySelector('#slname').value.trim().slice(0, 40) || 'Saved game', at: Date.now(), day: Math.floor(S.t / SIM.DAY) + 1, ship: S.shipName || '', v: SIM.VERSION }); AUDIO.play('confirm'); toast('Saved.'); put(L); };
+    const ir = sh.querySelector('#sliron'); if (ir) ir.onchange = () => { if (!ir.checked) return; if (!confirm('Ironman for this ship: no saved games, no older autosaves, no admin tools, for good. Turn it on?')) { ir.checked = false; return; } S.cfg.ironman = true; save(); closeSheet(true); renderMain(); toast('⚔ Ironman is on. Good luck, captain.'); };
+    sh.querySelectorAll('[data-slload]').forEach(b => b.onclick = async () => { const x = L.find(q => q.id === b.dataset.slload); if (!x) return; if (atHelm()) return toast('Go back to your own ship first.'); if (!confirm('Load “' + x.name + '”? Your current game is replaced (its autosave stays in Older autosaves).')) return;
+      try { const j = await STORE.get('slot:' + x.id); SIM.load(typeof j === 'string' ? j : JSON.stringify(j)); S = SIM.S; await save(); closeSheet(true); renderGame(); toast('Loaded “' + x.name + '”.'); } catch (e) { toast('Couldn’t load it: ' + e.message); } });
+    sh.querySelectorAll('[data-slren]').forEach(b => b.onclick = () => { const x = L.find(q => q.id === b.dataset.slren); const n = x && prompt('New name', x.name); if (n && n.trim()) { x.name = n.trim().slice(0, 40); put(L); } });
+    sh.querySelectorAll('[data-slexp]').forEach(b => b.onclick = async () => { const x = L.find(q => q.id === b.dataset.slexp); if (!x) return; const j = await STORE.get('slot:' + x.id); STORE.exportFile(typeof j === 'string' ? j : JSON.stringify(j), 'spaced-manifest-' + x.name.replace(/[^\w -]+/g, '').replace(/\s+/g, '-') + '.json'); });
+    sh.querySelectorAll('[data-sldel]').forEach(b => b.onclick = async () => { const x = L.find(q => q.id === b.dataset.sldel); if (!x || !confirm('Delete “' + x.name + '”?')) return; try { await STORE.del('slot:' + x.id); } catch (e) {} put(L.filter(q => q.id !== x.id)); });
+    focusSel('#slhead'); });
+  tip('panel:slots');
+}
 function viewMenu(m) {
   const st = UI.settings;
   m.innerHTML = `<h2>Menu</h2>
@@ -3311,6 +3417,13 @@ function viewMenu(m) {
   <section class="card"><h3>Prototypes</h3><p class="muted" style="font-size:.85rem;margin:0 0 6px">Early tests of where the game is heading. They don't touch your save.</p><a class="btn" href="proto/deck.html">Try the ship-city deck builder</a></section>
   ${standingHTML()}
   ${balanceHTML()}
+  <section class="card" id="access"><h3>Seeing, hearing and controls</h3>
+   <label class="field"><span>Interface size: <strong id="suisv">${Math.round((+st.uiScale || 1) * 100)}%</strong></span><input type="range" id="suis" min="0.75" max="1.5" step="0.05" value="${+st.uiScale || 1}" aria-describedby="suish"></label>
+   <p class="muted" id="suish" style="font-size:.8rem;margin:0 0 6px">Makes text and buttons smaller or bigger, from 75% to 150%. Works with Larger text.</p>
+   <label class="field"><span>Colours</span><select id="scb">${[['', 'Standard'], ['rg', 'Red–green friendly (blue and orange instead)'], ['by', 'Blue–yellow friendly (teal and pink instead)'], ['hc', 'High contrast']].map(([k, l]) => `<option value="${k}"${(st.cb || '') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+   <p class="muted" style="font-size:.8rem;margin:0 0 6px">Status colours, map overlays and graphs change. Everything also has a symbol and words, never colour alone.</p>
+   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" id="skeys">⌨ Keys</button>${V3D.ok ? `<button class="btn small" id="sphoto">📷 Photo mode (${esc(keyName(keyOf('photo')))})</button>` : ''}<button class="btn small" id="sphotos">🖼 Photos (${UI.photoN || 0})</button><button class="btn small" id="sslots">💾 Saved games</button></div>
+   ${S.cfg.ironman ? '<p style="margin:6px 0 0"><strong>⚔ Ironman:</strong> one save, no going back. Saved games, older autosaves and admin tools are off for this ship.</p>' : ''}</section>
   <section class="card"><h3>Settings</h3>
    <p style="font-size:.9rem;margin:0 0 6px">Births aboard: <strong>${S.cfg.births === 'paused' ? 'paused' : 'allowed'}</strong>, set by law (Crew → Council).</p>
    <label class="field"><span>Life speed: real minutes per game day at 1×</span><select id="space">${[[2, '2 minutes (standard)'], [4, '4 minutes (relaxed)'], [8, '8 minutes (slow life, easy to follow people)'], [16, '16 minutes (very slow)']].map(([v, l]) => `<option value="${v}"${PACE() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
@@ -3334,7 +3447,7 @@ function viewMenu(m) {
    ${D.leases ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sfleetreq"${UI.settings.fleetReqs !== false ? ' checked' : ''} style="width:22px;height:22px"> Show requests and updates from fleet stations in my inbox</label>` : ''}
    <label class="row" style="min-height:40px"><input type="checkbox" id="swide"${st.wide ? ' checked' : ''} style="width:22px;height:22px"> New layout (beta): side columns on wide screens and the new build menu</label>
    <label class="field" style="max-width:360px"><span>Deck look (people on the deck)</span><select id="sdlook"><option value="new"${(st.deckLook || 'new') === 'new' ? ' selected' : ''}>New: jointed figures that walk, sit and work</option><option value="classic"${st.deckLook === 'classic' ? ' selected' : ''}>Classic: the original figures (lighter for older phones)</option></select></label>
-   <label class="row" style="min-height:40px"><input type="checkbox" id="sminion"${!st.miniOff ? ' checked' : ''} style="width:22px;height:22px"> Live view in the corner (M opens and closes it; , and . change deck)</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="sminion"${!st.miniOff ? ' checked' : ''} style="width:22px;height:22px"> Live view in the corner (${esc(keyName(keyOf('liveView')))} opens and closes it; ${esc(keyName(keyOf('deckPrev')))} and ${esc(keyName(keyOf('deckNext')))} change deck)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sminictrl"${st.miniCtrlZoom ? ' checked' : ''} style="width:22px;height:22px"> Live view: zoom only with Ctrl + scroll (so scrolling the page doesn't zoom it)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sroomfx"${st.roomFx !== false ? ' checked' : ''} style="width:22px;height:22px"> Room effects on the deck (steam, bubbles, sparks, and the trouble look for damaged rooms)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spm"${st.pauseMenus ? ' checked' : ''} style="width:22px;height:22px"> Pause while a panel is open</label>
@@ -3346,22 +3459,25 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="smute"${AUDIO.settings().muted ? ' checked' : ''} style="width:22px;height:22px"> Mute all sound</label>
    ${FACON() && D.factions.interdict ? `<label class="field"><span>When something pulls us out of transit</span><select id="six">${[['ask', 'Pause and ask me'], ['auto', 'Let CAM handle it'], ['run', 'Always try to run first']].map(([k, l]) => `<option value="${k}"${(S.cfg.interdict || (S.seedShip ? 'auto' : 'ask')) === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}
    <label class="field"><span>While you're away</span><select id="soff">${D.config.offline.modes.map(x => `<option value="${x.id}"${S.cfg.offlineMode === x.id ? ' selected' : ''}>${x.id[0].toUpperCase() + x.id.slice(1)} — ${esc(x.note)}</option>`).join('')}</select></label></section>
-  <section class="card"><details><summary>Admin tools (testing)</summary>
+  ${S.cfg.ironman ? '' : `<section class="card"><details><summary>Admin tools (testing)</summary>
    <div class="row" style="margin-top:8px"><button class="btn small" data-ad="battle">⚔ Start a battle now</button><button class="btn small" data-ad="battle3">⚔ A deep-space battle</button><button class="btn small" data-ad="battleboss">♛ A boss battle</button><button class="btn small" data-ad="res">+50 of everything</button><button class="btn small" data-ad="trust">Trust +20</button><button class="btn small" data-ad="villages">Reveal villages here</button>${FACON() ? ' <button class="btn small" data-ad="facup">Factions: +20 standing here</button> <button class="btn small" data-ad="facclock">Factions: skip 12 hours</button><button class="btn small" data-ad="credits">+10,000 credits</button><button class="btn small" data-ad="election">🗳 An election here now</button>' : ''}${TRADEON() ? ' <button class="btn small" data-ad="cargo">Trade: test goods in the hold</button>' : ''}<button class="btn small" data-ad="day">Skip 1 day</button><button class="btn small" data-ad="colony">Found a test colony here</button><label class="row" style="min-height:40px;gap:6px"><input type="checkbox" id="sport"${UI.settings.teleport ? ' checked' : ''} style="width:22px;height:22px"> ⚡ Teleport on the star map (testing only)</label><button class="btn small" data-ad="week">Skip 7 days</button><button class="btn small" data-ad="wake">Wake CAM's pick instantly</button><button class="btn small" data-ad="build">Finish construction</button><button class="btn small" data-ad="heal">Heal everyone</button></div>
    ${S.station ? `<div class="card" style="margin-top:8px;padding:8px" id="strescue"><strong>🛰 ${esc(S.station.name)}</strong>${atHelm() && STA.size && STA.size[STA.id] ? `<p class="muted" style="font-size:.84rem;margin:2px 0" id="stsize">Save size: ${Math.round(STA.size[STA.id].packed / 1000)}k of ${Math.round(STA.size[STA.id].max / 1000)}k shared space (${Math.round(STA.size[STA.id].raw / 1000)}k before packing).</p>` : ''}<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px"><button class="btn small" data-ad="strestore">Restore the station (bring everyone back, repair everything)</button><button class="btn small" data-ad="stsupply">Restore starting supplies (top up only)</button><button class="btn small" data-ad="stbackups">Earlier copies on this device…</button></div></div>` : ''}
    <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap;align-items:flex-end"><label class="field" style="margin:0"><span>Trigger an event now</span><select id="adev">${(D.events && D.events.kinds || []).map(k => `<option value="${esc(k.id)}">${esc((k.icon || '') + ' ' + k.label)}</option>`).join('')}<option value="prize">🏴 A beaten raider to board (prize)</option><option value="colony_raid">🏕 A raid on one of our colonies</option><option value="comms_request">📡 A signal for the comms team to trace</option><option value="lab_request">🔬 A sample request from the lab</option><option value="raider_trail">🎯 A raider trail to follow</option><option value="convoy_request">🛡 A convoy that needs an escort</option></select></label><button class="btn small" id="adevgo">Trigger</button></div>
    ${[...new Set(Object.keys(SIM.SWITCH_DEFAULTS || {}).concat(Object.keys(S.cfg.switches)))].map(k => { const on = S.cfg.switches[k] != null ? !!S.cfg.switches[k] : !!(SIM.SWITCH_DEFAULTS || {})[k]; return `<label class="row" style="min-height:36px"><input type="checkbox" data-sw="${k}"${on ? ' checked' : ''}> ${esc(SWITCH_LABELS[k] || k)} <span class="muted" style="font-size:.8rem">(${esc(k)})</span></label>`; }).join('')}
-   <p class="muted" style="font-size:.8rem">Version ${SIM.VERSION} · seed ${S.seed} · fingerprint ${SIM.fingerprint()}</p></details></section>`;
+   <p class="muted" style="font-size:.8rem">Version ${SIM.VERSION} · seed ${S.seed} · fingerprint ${SIM.fingerprint()}</p></details></section>`}${S.cfg.ironman ? `<p class="muted" style="font-size:.8rem">Version ${SIM.VERSION} · seed ${S.seed}</p>` : ''}`;
   $('#msave').onclick = async () => { await save(); toast('Saved.'); };
   { const eb = $('#adevgo'); if (eb) eb.onclick = () => { const k = $('#adev').value, e = SIM.adminEvent(k); if (e) { AUDIO.play('error'); return toast(e); } AUDIO.play('confirm'); toast(/request|trail/.test(k) ? 'Posted: Space → Missions → Requests and trails.' : k === 'prize' ? 'A disabled raider is waiting: Space → Missions → Prizes.' : k === 'colony_raid' ? 'Raiders hit a colony: see its log.' : 'Triggered: it arrives in about 15 minutes of game time. Decide on the bridge.'); renderAll(); }; }
   $('#mexp').onclick = () => { if (atHelm()) return toast('Go back to your own ship first (the station saves itself).'); S.lastReal = Date.now(); STORE.exportFile(SIM.serialize(), 'spaced-manifest-day' + (Math.floor(S.t / SIM.DAY) + 1) + '.json'); };
   wireInstall(m);
-  $('#mimp').onclick = async () => { if (atHelm()) return toast('Go back to your own ship first.'); try { const j = await STORE.importFile(); const o = JSON.parse(j); if (!o.people || !o.rooms) throw new Error('Not a SPACED: Manifest save'); SIM.load(o); S = SIM.S; await save(); renderGame(); toast('Save imported.'); } catch (e) { toast('Import failed: ' + e.message); } };
+  $('#mimp').onclick = async () => { if (atHelm()) return toast('Go back to your own ship first.'); try { const j = await STORE.importFile(); const o = JSON.parse(j); if (!o.people || !o.rooms) throw new Error('Not a SPACED: Manifest save'); if (S.cfg.ironman && !(o.seed === S.seed && (o.t || 0) >= S.t && o.cfg && o.cfg.ironman)) throw new Error('This ship is Ironman: you can only import a newer copy of this same voyage'); SIM.load(o); S = SIM.S; await save(); renderGame(); toast('Save imported.'); } catch (e) { toast('Import failed: ' + e.message); } };
   $('#mwhatsnew').onclick = () => openWhatsNew(); $('#mbugcopy').onclick = () => copyBugReport(); $('#swnpop').onchange = e => { UI.settings.whatsNewPopup = e.target.checked; applySettings(); };
-  $('#mbak').onclick = async () => { const list = await STORE.backups(); openSheet(`<h2>Older autosaves</h2><div class="optlist">${list.map((b, i) => `<button data-bk="${i}">Day ${b.day + 1} <span class="muted">· saved ${new Date(b.at).toLocaleString()}${b.v ? ' · version ' + esc(b.v) : ''}</span></button>`).join('') || '<p class="muted">None yet.</p>'}</div>`, sh => sh.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => { SIM.load(list[+b.dataset.bk].json); S = SIM.S; closeSheet(); renderGame(); toast('Restored.'); })); };
+  $('#mbak').onclick = async () => { if (S.cfg.ironman) return toast('Ironman: no going back to older autosaves.'); const list = await STORE.backups(); openSheet(`<h2>Older autosaves</h2><div class="optlist">${list.map((b, i) => `<button data-bk="${i}">Day ${b.day + 1} <span class="muted">· saved ${new Date(b.at).toLocaleString()}${b.v ? ' · version ' + esc(b.v) : ''}</span></button>`).join('') || '<p class="muted">None yet.</p>'}</div>`, sh => sh.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => { SIM.load(list[+b.dataset.bk].json); S = SIM.S; closeSheet(); renderGame(); toast('Restored.'); })); };
   $('#mnew').onclick = newGameConfirm;
   $('#space').onchange = e => { S.cfg.pace = +e.target.value; toast('A game day now takes ' + S.cfg.pace + ' real minutes at 1×.'); };
   $('#sbig').onchange = e => { st.big = e.target.checked; applySettings(); };
+  { const r = $('#suis'); if (r) { r.oninput = e => { st.uiScale = +e.target.value; $('#suisv').textContent = Math.round(st.uiScale * 100) + '%'; applySettings(); }; } }
+  { const c = $('#scb'); if (c) c.onchange = e => { st.cb = e.target.value; applySettings(); toast(st.cb ? 'Colours changed.' : 'Standard colours.'); }; }
+  { const b = $('#skeys'); if (b) b.onclick = openKeys; const ph = $('#sphoto'); if (ph) ph.onclick = () => { UI.tab = 'ship'; renderGame(); setTimeout(() => photoMode(true), 300); }; const pp = $('#sphotos'); if (pp) pp.onclick = openPhotos; const sl = $('#sslots'); if (sl) sl.onclick = openSlots; }
   $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); };
   wireStanding($('#main'));
   $('#spaper').onchange = e => { st.paperPop = e.target.checked; applySettings(); };
@@ -3464,8 +3580,8 @@ async function copyBugReport() {
   openSheet(`<h2>Details for a bug report</h2><p class="muted">Select all of this and copy it.</p><textarea id="bugtxt" rows="14" style="width:100%;font-size:.8rem" readonly>${esc(txt)}</textarea><button class="btn" id="bugx">Close</button>`, sh => { const ta = sh.querySelector('#bugtxt'); ta.focus(); ta.select(); sh.querySelector('#bugx').onclick = () => closeSheet(); });
 }
 function newGameConfirm() {
-  openSheet(`<h2>Start a new game?</h2><p>This ship and crew will be gone. Export a save first if you want to keep it.</p><div class="row"><button class="btn danger" id="yes">Start over</button><button class="btn" id="no">Cancel</button></div>`, sh => {
-    sh.querySelector('#yes').onclick = async () => { if (atHelm()) { closeSheet(); return toast('Go back to your own ship first.'); } STA.keep = {}; await STORE.wipe(); closeSheet(); SIM.newGame((Date.now() % 2147483647) >>> 0); S = SIM.S; startIntro(); };
+  openSheet(`<h2>Start a new game?</h2><p>This ship and crew will be gone. Export a save first if you want to keep it (or keep it in 💾 Saved games).</p><label class="row" style="min-height:40px"><input type="checkbox" id="ngiron" style="width:22px;height:22px"> ⚔ Ironman: one save, no going back (no saved games, older autosaves or admin tools)</label><div class="row"><button class="btn danger" id="yes">Start over</button><button class="btn" id="no">Cancel</button></div>`, sh => {
+    sh.querySelector('#yes').onclick = async () => { if (atHelm()) { closeSheet(); return toast('Go back to your own ship first.'); } STA.keep = {}; await STORE.wipe(); const iron = !!(sh.querySelector('#ngiron') || {}).checked; closeSheet(); SIM.newGame((Date.now() % 2147483647) >>> 0); S = SIM.S; if (iron) S.cfg.ironman = true; startIntro(); };
     sh.querySelector('#no').onclick = closeSheet;
   });
 }

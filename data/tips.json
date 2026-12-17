@@ -1393,6 +1393,34 @@
    "title": "Remembered and kept",
    "text": "People remember who they lose. Grief hits hardest for a partner or a child, then family, then friends. Some leave last words, and their keepsakes go to a grown child, their partner or a close friend, sometimes handed down for generations (a keepsake lifts its keeper a little). Mourners visit the memorial now and then, remember on each anniversary, and may name a baby after the one they lost. Children who lose a parent keep a small memory of them.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:keys",
+   "cat": "start",
+   "title": "Keys",
+   "text": "Every shortcut can be changed: choose Change and press the new key. A warning shows if two actions share a key. Arrow keys always move and turn in first person. Back to the usual keys resets them all.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:photo",
+   "cat": "space",
+   "title": "Photo mode",
+   "text": "Everything but the deck disappears. Drag to move the camera and pinch or scroll to zoom, pick a filter and a frame, add a caption, and take the photo. Hide the bar for a clean view. Escape or the photo key leaves.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:photos",
+   "cat": "start",
+   "title": "Photos",
+   "text": "Your photos stay on this device (the newest 40). Download any you want to keep for good.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:slots",
+   "cat": "start",
+   "title": "Saved games",
+   "text": "Keep named copies of your game and go back to them any time, up to 10. Ironman turns this off for a ship: one save, no going back.",
+   "_placeholder": true
   }
  ],
  "fixes": {
