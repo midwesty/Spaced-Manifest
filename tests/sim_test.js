@@ -3891,12 +3891,12 @@ SIM.advance(1440 * 2); sane(SIM.S);
   let one = 0, both3 = 0, n = 400; for (let i = 0; i < n; i++) { const r = A.inheritBorn([{ volcanic: 3 }, { volcanic: 2 }]); if (r.volcanic === 3) both3++; if (A.inheritBorn([{ abyssal: 2 }, {}]).abyssal === 1) one++; }
   ok(both3 > n * 0.35 && both3 < n * 0.65, 'both parents carry it, one at tier 3: about half get +1 (' + both3 + ' of ' + n + ')'); ok(one > n * 0.35 && one < n * 0.65, 'one parent carries it: about half carry it, a tier lower (' + one + ')');
   ok(A.inheritBorn([{ volcanic: 2 }, { volcanic: 1 }], () => 0.9).volcanic === 1, 'the lower of the two');
-  const p = A.S.order.map(id => A.S.people[id]).find(q => !q.isCaptain); p.born = { cryonic: 2 }; ok(A.personTier(p, 'cryonic') === 2 && A.mutations(p).some(x => x.m.type === 'cryonic' && x.m.tier === 2), 'born tier 2 shows as a tier 2 mutation');
+  const p = A.S.order.map(id => A.S.people[id]).find(q => !q.isCaptain); p.bornT = { cryonic: 2 }; ok(A.personTier(p, 'cryonic') === 2 && A.mutations(p).some(x => x.m.type === 'cryonic' && x.m.tier === 2), 'born tier 2 shows as a tier 2 mutation');
   p.exposure = p.exposure || {}; p.exposure.cryonic = { head: 5 }; ok(A.personTier(p, 'cryonic') === 2, 'and never fades below it');
   const h = { id: 99, src: 'earth', sp: Object.keys(A.D.earth || {})[0], count: 6, tame: 1, health: 90, exposure: { volcanic: 70 } }; A.S.herds = [h]; const g = A.herdGenome(h); ok(g && g.lineage && g.looks.coat.length === 2, 'a herd line has a genome');
   for (let i = 0; i < 12; i++) A.herdGenerations(h, 7); ok((g.born.volcanic || 0) === 2 && g.gen >= 10, 'generations living with exposure are born with it, up to what they live with (' + g.born.volcanic + ', gen ' + g.gen + ')');
-  const kid = A.S.order.map(id => A.S.people[id]).find(q => !q.isCaptain && q !== p); kid.parents = [p.id]; kid.bornHow = 'born'; delete kid.bornDone; delete kid.born;
-  const B = freshSim(); B.load(JSON.stringify(A.S)); const k2 = B.S.people[kid.id]; ok(k2.bornDone, 'older saves: everyone gets checked once'); ok(!k2.born || k2.born.cryonic === 1, 'a child born aboard gets born tiers from the parent’s record: ' + JSON.stringify(k2.born || {}));
+  const kid = A.S.order.map(id => A.S.people[id]).find(q => !q.isCaptain && q !== p); kid.parents = [p.id]; kid.bornHow = 'born'; delete kid.bornDone; delete kid.bornT; kid.born = 5;
+  const B = freshSim(); B.load(JSON.stringify(A.S)); const k2 = B.S.people[kid.id]; ok(k2.born === 5, 'a child’s birth day is never overwritten'); ok(k2.bornDone, 'older saves: everyone gets checked once'); ok(!k2.bornT || k2.bornT.cryonic === 1, 'a child born aboard gets born tiers from the parent’s record: ' + JSON.stringify(k2.bornT || {}) + ', and their birth day is kept: ' + k2.born);
 }
 
 // ---- 175. v0.175: exposure upsides, downsides and strain ----
@@ -3912,9 +3912,12 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(dvc.strain === 6 && dvc.band === 'strained' && A.strainBand(9) === 'volatile' && A.strainBand(2) === 'stable', 'strain: two tier-3 exposures picked up = 6, Strained');
   ok(A.strainOf({ volcanic: 3 }, { volcanic: 3 }) === 1.5, 'born-with counts half');
   const p = A.S.order.map(id => A.S.people[id]).find(q => !q.isCaptain); const w0 = A.effSkill(p, p.duty || 'engineering');
-  p.born = { volcanic: 3 }; delete p._xfx; const fx = A.expoFx(p); ok(fx.work > 0 && fx.water > 0, 'people: volcanic works better, drinks more');
+  p.bornT = { volcanic: 3 }; delete p._xfx; const fx = A.expoFx(p); ok(fx.work > 0 && fx.water > 0, 'people: volcanic works better, drinks more');
   ok(A.effSkill(p, p.duty || 'engineering') >= w0, 'and it shows in their work');
   const tk = A.tick ? 1 : 0; ok(A.personStrain(p) === 1.5, 'a born-with tier 3 is Stable (1.5)');
+  { const pp = A.S.order.map(id => A.S.people[id]).filter(q => !q.isCaptain && q !== p); const mom = pp.find(q => q.gender === 'woman') || pp[0], dad = pp.find(q => q !== mom && q.gender === 'man') || pp.find(q => q !== mom);
+    mom.bornT = { hollow: 2 }; dad.bornT = { hollow: 2 }; const kid = A.makeChild(mom, dad, 'born'); const k = typeof kid === 'string' ? A.S.people[kid] : kid;
+    ok(k && typeof k.born === 'number' && k.bornT && k.bornT.hollow >= 2, 'a newborn keeps a birth day and gets born tiers separately: ' + JSON.stringify(k && [k.born, k.bornT])); }
   const B = freshSim(); B.load(A.serialize()); const C = freshSim(); C.load(B.serialize()); ok(C.fingerprint() === B.fingerprint(), 'saves and loads the same');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');

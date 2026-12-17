@@ -356,23 +356,23 @@ function effSkill(p, skillId) {
     const related = Object.keys(p.skills).some(k => p.skills[k] > 0 && D.skill[k] && D.skill[k].dept === sk.dept);
     e = best * (related ? 0.7 : 0.4);
   }
-  return e * (0.5 + 0.5 * p.health / 100) * (0.8 + 0.4 * p.morale / 100) * (1 + (p.exposure || p.born ? expoFx(p).work : 0));
+  return e * (0.5 + 0.5 * p.health / 100) * (0.8 + 0.4 * p.morale / 100) * (1 + (p.exposure || p.bornT ? expoFx(p).work : 0));
 }
 /* ---------- exposure: points per type per body zone; tiers bring mutations ---------- */
 const tierOf = ep => ep >= 100 ? 3 : ep >= 60 ? 2 : ep >= 25 ? 1 : 0;
 const BORN_EP = [0, 25, 60, 100];   // v0.174: a tier you're born with counts as that much exposure everywhere, and never fades
-function zoneEP(p, t, zone) { const e = p.exposure && p.exposure[t], v = e ? e[zone] || 0 : 0; return p.born && p.born[t] ? Math.max(v, BORN_EP[Math.min(3, p.born[t])]) : v; }
-function personTier(p, t) { let m = (p.born || {})[t] || 0; for (const z in ((p.exposure || {})[t] || {})) m = Math.max(m, tierOf(p.exposure[t][z])); return Math.min(3, m); }
+function zoneEP(p, t, zone) { const e = p.exposure && p.exposure[t], v = e ? e[zone] || 0 : 0; return p.bornT && p.bornT[t] ? Math.max(v, BORN_EP[Math.min(3, p.bornT[t])]) : v; }
+function personTier(p, t) { let m = (p.bornT || {})[t] || 0; for (const z in ((p.exposure || {})[t] || {})) m = Math.max(m, tierOf(p.exposure[t][z])); return Math.min(3, m); }
 function inheritBorn(parentTiers, rnd) {   // parentTiers: [{ type: tier }, ...]; the genetics brief's rule
   rnd = rnd || rand; const out = {}, types = new Set(parentTiers.flatMap(o => Object.keys(o || {}))), two = parentTiers.length >= 2;
   for (const t of types) { const a = (parentTiers[0] || {})[t] || 0, b = two ? ((parentTiers[1] || {})[t] || 0) : 0; let tier = 0;
     if (a && b) tier = Math.min(a, b) + (Math.max(a, b) >= 3 && rnd() < 0.5 ? 1 : 0); else if (rnd() < 0.5) tier = Math.max(1, Math.max(a, b) - 1);
     if (tier > 0) out[t] = Math.min(3, tier); }
   return out; }
-function tiersOfPerson(p) { const o = {}; for (const t of new Set(Object.keys(p.exposure || {}).concat(Object.keys(p.born || {})))) { const v = personTier(p, t); if (v) o[t] = v; } return o; }
+function tiersOfPerson(p) { const o = {}; for (const t of new Set(Object.keys(p.exposure || {}).concat(Object.keys(p.bornT || {})))) { const v = personTier(p, t); if (v) o[t] = v; } return o; }
 function zoneMutation(p, zone) {
   let best = null;
-  const E = p.exposure, Bn = p.born; if (E) for (const t in E) { const ep = zoneEP(p, t, zone); if (ep >= 25 && (!best || ep > best.ep)) best = { type: t, ep }; }
+  const E = p.exposure, Bn = p.bornT; if (E) for (const t in E) { const ep = zoneEP(p, t, zone); if (ep >= 25 && (!best || ep > best.ep)) best = { type: t, ep }; }
   if (Bn) for (const t in Bn) { if (E && E[t]) continue; const ep = BORN_EP[Math.min(3, Bn[t] || 0)]; if (ep >= 25 && (!best || ep > best.ep)) best = { type: t, ep }; }
   if (!best) return null;
   const tier = tierOf(best.ep), T = D.exp.type[best.type], m = T && T.mutations[zone] && T.mutations[zone].find(x => x.tier === tier);
@@ -385,7 +385,7 @@ function mutBonus(p, stat) {
   return b;
 }
 const statOf = (p, st) => (p.stats[st] || 0) + mutBonus(p, st);
-function tolerances(p) { const t = Object.keys(p.exposure || {}).filter(t => Object.values(p.exposure[t]).some(v => v >= D.exp.rules.tolerance.ep)); for (const x of p.innate || []) if (!t.includes(x)) t.push(x); for (const x in p.born || {}) if (BORN_EP[p.born[x]] >= D.exp.rules.tolerance.ep && !t.includes(x)) t.push(x); return t; }
+function tolerances(p) { const t = Object.keys(p.exposure || {}).filter(t => Object.values(p.exposure[t]).some(v => v >= D.exp.rules.tolerance.ep)); for (const x of p.innate || []) if (!t.includes(x)) t.push(x); for (const x in p.bornT || {}) if (BORN_EP[p.bornT[x]] >= D.exp.rules.tolerance.ep && !t.includes(x)) t.push(x); return t; }
 function dose(p, type, zone, amt) {
   if (!amt || !D.exp || !D.exp.type[type] || p.state === 'dead') return;
   if (PC() && isAlien(p) && homeType(p) === type && !p._dosing) amt *= PC().homeDose;
@@ -1529,7 +1529,7 @@ function herdTier(h, t) { return Math.min(3, Math.max(tierOf(((h.exposure || {})
 function tiersOfHerd(h) { const o = {}; for (const t of new Set(Object.keys(h.exposure || {}).concat(Object.keys((h.genome || {}).born || {})))) { const v = herdTier(h, t); if (v) o[t] = v; } return o; }
 function strainOf(T, born) { const K = (D.hb.exposure || {}).strain || { exposed: 1, born: 0.5 }; let s = 0; for (const t in T) { const b = Math.min(T[t], (born || {})[t] || 0); s += b * K.born + (T[t] - b) * K.exposed; } return Math.round(s * 10) / 10; }
 function strainBand(v) { const K = (D.hb.exposure || {}).strain || { strained: 4, volatile: 8 }; return v >= K.volatile ? 'volatile' : v >= K.strained ? 'strained' : 'stable'; }
-function personStrain(p) { return strainOf(tiersOfPerson(p), p.born || {}); }
+function personStrain(p) { return strainOf(tiersOfPerson(p), p.bornT || {}); }
 function strainRoll(band, who, hurt, per) {   // v0.175: strain has a price (odd and bad quirks, and monsters, come later in the genetics pass)
   const K = (D.hb.exposure || {}).strain; if (!K || band === 'stable') return false; if (rand() >= (band === 'volatile' ? K.volatileRisk : K.strainedRisk) / (per || 1)) return false; hurt(band === 'volatile' ? 20 : 10); log('⚠ ' + who + (band === 'volatile' ? ' reacted badly: the exposure is pushing them past what their body can hold.' : ' had a rough reaction to the exposure.'), band === 'volatile' ? 'bad' : 'warn'); return true; }
 function expoFx(p) {   // v0.175: what a person's exposures do for (and to) them, summed; full strength at tier 3
@@ -2134,7 +2134,7 @@ function makeChild(mom, dad, how) {
     origin: 'Born aboard The Virgin Gale', earthProfession: 'None (born aboard)', industry: '', dept: '', stats, skills: {}, traits: tr2, interests: [...new Set(parents.flatMap(q => q.interests || []))].slice(0, 2), goal: '', secret: '', family: parents.map(q => ({ id: q.id, rel: 'parent' })),
     podCondition: 100, fileIntegrity: 100, revivalDays: 1, aiPriority: 50, state: 'active', reviveLeft: 0, duty: null, health: 95, morale: 70, xp: {}, exposure: {}, look, parents: parents.map(q => q.id), children: [], born: S.t, bornHow: how || 'born' };
   const inn = {}; for (const q of parents) for (const m of mutations(q)) if (m.m.tier >= F.innateFromTier) inn[m.m.type] = true; if (Object.keys(inn).length) k.innate = Object.keys(inn);
-  { const b = inheritBorn(parents.map(tiersOfPerson)); if (Object.keys(b).length) k.born = b; k.bornDone = 1; }   // v0.174: born tiers from the parents
+  { const b = inheritBorn(parents.map(tiersOfPerson)); if (Object.keys(b).length) k.bornT = b; k.bornDone = 1; }   // v0.174: born tiers from the parents
   if (parents.some(q => q.species === 'poignant')) k.species = parents.every(q => q.species === 'poignant') ? 'poignant' : undefined;
   if (mom.state === 'colony' && colonyById(mom.colony)) { const cc = colonyById(mom.colony); k.state = 'colony'; k.colony = cc.id; k.cjob = 'idle'; k.origin = 'Born at ' + cc.name; k.pod = 'born at ' + cc.name; clog(cc, 'A baby was born: ' + k.name.first + ' ' + k.name.last + '.'); }
   S.order.push(id); for (const q of parents) { (q.children = q.children || []).push(id); q.family = (q.family || []).concat({ id, rel: 'child' }); const r1 = relOf(q, k), r2 = relOf(k, q); r1.st = r2.st = 'family'; r1.a = r2.a = 80; r1.f = r2.f = 90; moodlet(q, 'New baby', 25, 3, id); }
@@ -3438,7 +3438,7 @@ function day() {
     if (!p.duty) target -= 4;
     if (D.hb.breeds) target += Math.min(D.hb.breeds.moraleCap, breedsAboard() * D.hb.breeds.moralePerBreed);
     target += dietMood() + dockMood();
-    if (p.exposure || p.born) { target += expoFx(p).morale * 2; if (D.hb.exposure && !isAlien(p)) strainRoll(strainBand(personStrain(p)), fullName(p), v => { p.health = Math.max(15, p.health - v); }, 7); }   // v0.175
+    if (p.exposure || p.bornT) { target += expoFx(p).morale * 2; if (D.hb.exposure && !isAlien(p)) strainRoll(strainBand(personStrain(p)), fullName(p), v => { p.health = Math.max(15, p.health - v); }, 7); }   // v0.175
     if (CO()) target += cSum('morale') + (councilSeatOf(p.id) ? CO().mood.seatMoodlet : 0) + (p.isCaptain ? cSum('captainMorale') : 0);
     p.morale = clamp(p.morale + (target - p.morale) * 0.15, 0, 100);
   }
@@ -7755,8 +7755,8 @@ function fleetLeave() {
   log('We left the fleet. The other ships fade from our screens: signal lost.', 'info'); return '';
 }
 function genomeFix() {   // v0.174: everyone gets a genome; children born aboard get born tiers from their parents (once). Run on load and before saving, so both match.
-  try { for (const h of S.herds || []) herdGenome(h); for (const id of S.order || []) { const q = S.people[id]; if (!q || q.bornDone) continue; q.bornDone = 1; const ps = (q.parents || []).map(x => S.people[x]).filter(Boolean);
-      if (ps.length && q.bornHow) { const b = inheritBorn(ps.map(tiersOfPerson), trfRand('born:' + id)); if (Object.keys(b).length) q.born = b; } } } catch (e) {} }
+  try { for (const h of S.herds || []) herdGenome(h); for (const id of S.order || []) { const q = S.people[id]; if (q && q.born && typeof q.born === 'object') { q.bornT = q.born; delete q.born; } if (!q || q.bornDone) continue; q.bornDone = 1; const ps = (q.parents || []).map(x => S.people[x]).filter(Boolean);
+      if (ps.length && q.bornHow) { const b = inheritBorn(ps.map(tiersOfPerson), trfRand('born:' + id)); if (Object.keys(b).length) q.bornT = b; } } } catch (e) {} }
 function serialize() { genomeFix(); return JSON.stringify(S); }
 function load(json) {
   S = typeof json === 'string' ? JSON.parse(json) : json;

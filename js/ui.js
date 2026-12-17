@@ -81,7 +81,7 @@ function strainChip(v) { setTimeout(() => tip('panel:strain'), 0); const b = SIM
 function expoEffects(T, forHerd, cls, fam) { const X = D.husbandry.exposure; if (!X) return ''; const rows = Object.keys(T).map(t => { const E = forHerd ? X.effects[t] : (D.exposures.types.find(x => x.id === t) || {}).effects; if (!E) return ''; const rs = forHerd ? (((X.families || {})[fam] || {})[t] || (X.response[cls] || {})[t] || 'neutral') : '', nm = (D.exposures.types.find(x => x.id === t) || {}).name || t;
     return `<li><span>${expChip(t, T[t], false)} <span class="ok">▲ ${esc(E.upText)}</span> · <span class="bad">▼ ${esc(E.downText)}</span>${rs && rs !== 'neutral' ? ` <span class="muted">(${rs === 'thrives' ? 'this kind of body takes ' + esc(nm.toLowerCase()) + ' well' : 'this kind of body takes ' + esc(nm.toLowerCase()) + ' badly'})</span>` : ''}</span></li>`; }).join('');
   return rows ? `<ul class="plain expfx">${rows}</ul>` : ''; }
-function mutMap(p) { const o = {}; if (p && (p.exposure || p.born)) for (const x of SIM.mutations(p)) o[x.zone] = Object.assign({ tier: x.m.tier, type: x.m.type }, D.mutationLooks.types[x.m.type]); return o; }
+function mutMap(p) { const o = {}; if (p && (p.exposure || p.bornT)) for (const x of SIM.mutations(p)) o[x.zone] = Object.assign({ tier: x.m.tier, type: x.m.type }, D.mutationLooks.types[x.m.type]); return o; }
 /* Head changes on the small portrait: glowing eyes, the zone's color, and the tier 3 shape. */
 function headFx(mz) {
   const H = mz.head; if (!H) return { eyes: '#06070a', skin: null, top: '' };
@@ -3696,8 +3696,8 @@ function openPerson(id) {
    ${p.state === 'dead' ? memorialHTML(p) : ''}
    ${pressHTML(p)}
    ${handHTML(p)}
-   ${p.born && Object.keys(p.born).length ? `<p style="margin:6px 0 0;font-size:.88rem">🧬 Born with: ${Object.entries(p.born).map(([t, n]) => expChip(t, n, true)).join(' ')}</p>` : ''}
-   ${(() => { if (!SIM.personStrain || (!p.exposure && !p.born)) return ''; const T = SIM.tiersOfPerson(p); if (!Object.keys(T).length) return ''; return `<p style="margin:6px 0 0;font-size:.88rem">Exposure: ${strainChip(SIM.personStrain(p))}</p>${expoEffects(T, false)}`; })()}
+   ${p.bornT && Object.keys(p.bornT).length ? `<p style="margin:6px 0 0;font-size:.88rem">🧬 Born with: ${Object.entries(p.bornT).map(([t, n]) => expChip(t, n, true)).join(' ')}</p>` : ''}
+   ${(() => { if (!SIM.personStrain || (!p.exposure && !p.bornT)) return ''; const T = SIM.tiersOfPerson(p); if (!Object.keys(T).length) return ''; return `<p style="margin:6px 0 0;font-size:.88rem">Exposure: ${strainChip(SIM.personStrain(p))}</p>${expoEffects(T, false)}`; })()}
    ${(() => { const ms = SIM.mutations(p); return ms.length ? `<h3 style="margin-top:10px">Body changes</h3><ul class="plain">${ms.map(x => `<li><span><strong>${esc(x.label)}: ${esc(x.m.name)}</strong> <span class="muted">(${esc(x.m.typeLabel)}, tier ${x.m.tier})</span><br><span class="muted" style="font-size:.85rem">${esc(x.m.description.charAt(0).toUpperCase() + x.m.description.slice(1))}. +${D.exposures.tiers[x.m.tier - 1].statBonus} ${esc(D.exposures.zones.find(z => z.id === x.zone).stat)}. ${esc(x.m.drawback)}</span></span>${showExp && x.m.tier === 1 && !SIM.canReverse(p.id, x.m.type, x.zone) ? `<button class="btn small" data-rev="${x.m.type}:${x.zone}">Reverse (${D.exposureRules.reverse.cost.medicine} medicine)</button>` : ''}</li>`).join('')}</ul>` : ''; })()}
    ${p.clone ? `<p class="muted" style="font-size:.88rem">Grown in the cloning lab from ${esc((S.people[p.cloneOf] && nameFor(S.people[p.cloneOf])) || 'a banked sample')}. Same body, a life of their own.</p>` : ''}
    ${p.state !== 'dead' || S.genes['person:' + p.id] ? `<div class="row" style="margin:6px 0">${S.genes['person:' + p.id] ? `<span class="muted" style="font-size:.85rem">🧬 DNA on file.</span> <button class="btn small" id="pclone">Grow a clone</button>` : `<button class="btn small" id="pbank">🧬 Take a DNA sample now</button>`}</div>` : ''}
