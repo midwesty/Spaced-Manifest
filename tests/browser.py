@@ -1039,6 +1039,15 @@ def steps(pg, name):
     if 'Prisoner' not in pg.inner_text('.sheet') or pg.locator('#prsend').count() < 1: errors.append(f'{name}: prisoner card missing or no transfer')
     else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_13g_prisoner.png')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(150); pg.evaluate("SIM.S.prisoners = SIM.S.prisoners.filter(x => x.id !== 'prT1')")
+    if pg.evaluate('V3D.ok'):   # v0.204: watch a friend, and calls, in the live view
+        pg.evaluate("UI_DEBUG.settings.miniOff = false; UI_DEBUG.settings.mini = Object.assign(UI_DEBUG.settings.mini || {}, { open: true, tab: 'inside', cam: 'follow', full: false }); UI_DEBUG.renderAll()"); pg.wait_for_timeout(800)
+        try:
+            pg.wait_for_selector('#minisrc option[value="mockLark01"]', state='attached', timeout=8000); pg.select_option('#minisrc', 'mockLark01')
+            pg.wait_for_function("(document.getElementById('minicap') || {}).textContent && document.getElementById('minicap').textContent.includes('Wandering Lark')", timeout=15000)
+            pg.evaluate("(UI_DEBUG.callQ = UI_DEBUG.callQ || []).push({ name: 'Ines Ruiz', ship: 'Wandering Lark', text: 'Hello from the Lark!', look: null, go: 'comms' })"); pg.wait_for_selector('.minicall', timeout=5000)
+            pg.locator('#minibox').screenshot(path=f'{SHOTS}/{name}_13h_watchfriend.png'); pg.click('[data-callx]'); pg.select_option('#minisrc', '')
+        except Exception as ex: errors.append(f'{name}: watching a friend in the live view: {ex}')
+        pg.evaluate("UI_DEBUG.settings.miniOff = true; UI_DEBUG.renderAll()"); pg.wait_for_timeout(200)
     if pg.locator('#flboard').count():   # v0.202: records board and challenges
         pg.click('#flboard'); pg.wait_for_selector('#fbtable')
         if pg.locator('#fbtable tbody tr').count() < 10: errors.append(f'{name}: fleet records board is empty')

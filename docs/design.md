@@ -482,3 +482,7 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 - Exchange = a crew transfer with payload.ex { days, study, home, homeName }. Sender holds them as fleet.status 'exchange' on claim (not gone). Host gives each p.ex { home, homeId (their id at home), until, study } and Training duty in that skill; exchangeDay() adds xp and marks them due; the UI sends due groups home as payload.ret with homeId and a boost; the home game auto-claims and restores the original person (skills, xp, age, looks, story).
 - Prisoners: prisonerPerson(x) = seededPerson(pid, 'pr:' + id) (deterministic, cached, not saved until transferred); recruiting copies it. Transfer: kind gift, payload.prisoner { name, pid, mood, fac, rank, p }; prisonerHold keeps the record in F.out until claimed (restored if declined/recalled). Receiver needs brigUsed < brigCap.
 - Stations: S.cfg.takeAnyone (default on). Off: crew mail for the station waits in STA.pend until accepted at the helm.
+
+## Live view: friends, cut-ins, calls (v0.204)
+- MINI.src = a fleetmate's ship id: their snapshot ('ship' act) loads into a sandbox engine and advances 12 game minutes a second; reloaded every 5 minutes. Inside and Outside use it; Space stays ours.
+- Sim beats: cutin(kind, text) → { k: 'cut' } (mission launch, team back, docking); callIn(o) → { k: 'call', call } (threat hails, with a seeded captain). Fleet chats from others become calls in the sync (fleetInfo now carries cl, the captain's look). Settings: miniCuts, miniCalls.

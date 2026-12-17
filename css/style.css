@@ -550,3 +550,10 @@ body.calm .photoflash { display: none; }
 .photogrid figure { margin: 0; } .photogrid img { width: 100%; height: auto; border-radius: 6px; display: block; }
 .photogrid figcaption { font-size: .85rem; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
 kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; font-family: inherit; background: var(--panel2); }
+/* v0.204: calls and friends in the live view */
+.minihost { position: relative; }
+.minicall { position: absolute; left: 6px; right: 6px; bottom: 6px; z-index: 3; display: flex; gap: 8px; align-items: flex-start; background: rgba(20,17,15,.92); border: 1px solid var(--amber); border-radius: 10px; padding: 8px; animation: callin .35s ease-out; }
+.minicall .callicon { font-size: 2rem; }
+@keyframes callin { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+body.calm .minicall { animation: none; }
+.minisrc { max-width: 9.5rem; font-size: .8rem; }

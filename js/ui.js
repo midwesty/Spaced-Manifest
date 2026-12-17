@@ -67,25 +67,26 @@ function miniTV() {   // the director: big events first, then crimes and fights,
   MINI.tvT = now + 10000; MINI.tvWhy = 'All quiet'; return S.captain; }
 function miniDup() { const M = MV(), b = B(); if (UI.tab !== 'ship') return M.tab === 'space' && UI.tab === 'missions' && (UI.spaceSeg || 'map') === 'map'; return M.tab === 'inside' ? (b.view || 'deck') === 'deck' : M.tab === 'outside' ? b.view === 'ext' : false; }
 function miniRender() {
-  if (!S || !D || !window.V3D || !V3D.ok || !$('#top') || UI.settings.miniOff) { if (MINI.box) { MINI.box.hidden = true; miniPause(true); } return; }
+  if (!S || !D || !window.V3D || !V3D.ok || !$('#top') || UI.settings.miniOff) { if (MINI.box) { MINI.box.hidden = true; MINI.box.className = 'minibox'; MINI.box.dataset.k = ''; MINI.box.style.display = 'none'; miniPause(true); } return; }
   const M = MV(); let box = MINI.box; if (!box) { box = MINI.box = document.createElement('section'); box.id = 'minibox'; box.className = 'minibox'; box.setAttribute('aria-label', 'Live view'); document.body.appendChild(box); }
-  box.hidden = false; box.className = 'minibox ' + (M.open ? 'open sz-' + M.size : 'shut') + (M.full ? ' full' : '');
+  box.hidden = false; box.style.display = ''; box.className = 'minibox ' + (M.open ? 'open sz-' + M.size : 'shut') + (M.full ? ' full' : '');
   if (M.open && miniDup() && !M.full) {   // the main view already shows this: step aside to a small pill instead of covering the page
     if (box.dataset.k !== 'dup' + M.tab) { box.dataset.k = 'dup' + M.tab; miniPause(true); box.className = 'minibox shut'; box.innerHTML = `<button class="btn small minipill" id="miniother" aria-label="Live view: ${M.tab === 'inside' ? 'the deck' : 'this'} is showing in the main view. Switch the live view to ${M.tab === 'inside' ? 'Outside' : 'Inside'}">▣ Live view · in the main view</button>`;
       box.querySelector('#miniother').onclick = () => { M.tab = M.tab === 'inside' ? 'outside' : 'inside'; applySettings(); miniRender(); focusSel('[data-mtab]'); }; }
     else box.className = 'minibox shut'; return; }
-  if (!M.open) { const alert = (SIM.beats ? SIM.beats() : []).some(b => b.k === 'fight') || (S.hazLog && S.hazLog.length && S.t - (S.hazLog[S.hazLog.length - 1].t || -999) < 60);
+  if (!M.open) { const alert = (SIM.beats ? SIM.beats() : []).some(b => b.k === 'fight' || b.k === 'call') || (UI.callQ || []).length || (S.hazLog && S.hazLog.length && S.t - (S.hazLog[S.hazLog.length - 1].t || -999) < 60);
     if (box.dataset.k !== 'shut' + alert) { box.dataset.k = 'shut' + alert; box.innerHTML = `<button class="btn small minipill" id="miniopen" aria-label="Open the live view${alert ? ' (something is happening)' : ''}">▣ Live view${alert ? ' <span class="minidot" aria-hidden="true">●</span>' : ''}</button>`; box.querySelector('#miniopen').onclick = () => { M.open = true; applySettings(); miniRender(); focusSel('#minicam'); }; }
     miniPause(); return; }
   setTimeout(() => tip('panel:liveview'), 0);
-  const key = [M.tab, M.cam, M.size, !!M.full].join('|');
+  const key = [M.tab, M.cam, M.size, !!M.full, MINI.src || '', miniSrcList().length].join('|');
   if (box.dataset.k !== key) { box.dataset.k = key; miniPause(true);
     box.innerHTML = `<div class="minihead"><div class="minitabs" role="tablist">${[['inside', 'Inside'], ['outside', 'Outside'], ['space', 'Space']].map(([k, l]) => `<button class="btn small${M.tab === k ? ' primary' : ''}" role="tab" aria-selected="${M.tab === k}" data-mtab="${k}">${l}</button>`).join('')}</div>
-      <button class="btn small" id="minicycle" title="${M.tab === 'inside' ? 'Next deck' : M.tab === 'outside' ? 'Turn the ship' : 'Zoom out'}" aria-label="${M.tab === 'inside' ? 'Next deck' : M.tab === 'outside' ? 'Turn the ship' : 'Zoom out'}">↻</button><button class="btn small" id="minifull" aria-label="${M.full ? 'Back to the corner' : 'Full screen'}">${M.full ? '⤡' : '⤢'}</button><button class="btn small" id="minishut" aria-label="Collapse the live view">—</button></div>
+      ${miniSrcHTML()}<button class="btn small" id="minicycle" title="${M.tab === 'inside' ? 'Next deck' : M.tab === 'outside' ? 'Turn the ship' : 'Zoom out'}" aria-label="${M.tab === 'inside' ? 'Next deck' : M.tab === 'outside' ? 'Turn the ship' : 'Zoom out'}">↻</button><button class="btn small" id="minifull" aria-label="${M.full ? 'Back to the corner' : 'Full screen'}">${M.full ? '⤡' : '⤢'}</button><button class="btn small" id="minishut" aria-label="Collapse the live view">—</button></div>
       <div class="minihost" id="minihost"></div>
       <div class="minifoot">${M.tab === 'inside' ? `<label class="field"><span class="sr-only">Camera</span><select id="minicam">${[['over', 'Overview'], ['follow', 'Follow'], ['ride', 'Ride along'], ['eyes', 'First person'], ['tv', 'TV mode']].map(([k, l]) => `<option value="${k}"${M.cam === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><button class="btn small" id="minifav" title="Next favourite (starred crew), starting with the captain">★ Next</button>` : ''}${M.full ? '' : `<button class="btn small" id="minisize" aria-label="Change size (now ${{ s: 'small', m: 'medium', l: 'large' }[M.size]})">⇲ ${{ s: 'S', m: 'M', l: 'L' }[M.size]}</button>`}
       <div class="minicap" id="minicap" role="status" aria-live="polite"></div></div>`;
     box.querySelectorAll('[data-mtab]').forEach(b => b.onclick = () => { M.tab = b.dataset.mtab; applySettings(); miniRender(); focusSel(`[data-mtab="${M.tab}"]`); });
+    { const ss = box.querySelector('#minisrc'); if (ss) ss.onchange = () => { MINI.src = ss.value || null; MINI.fx = null; MINI.pid = null; if (MINI.dv) { try { MINI.dv.dispose(); } catch (e) {} MINI.dv = null; } if (MINI.hv) { try { MINI.hv.dispose && MINI.hv.dispose(); } catch (e) {} MINI.hv = null; } if (MINI.src && M.tab === 'space') M.tab = 'inside'; miniRender(); focusSel('#minisrc'); }; }
     box.querySelector('#minishut').onclick = () => { M.open = false; M.full = false; applySettings(); miniRender(); focusSel('#miniopen'); };
     box.querySelector('#minifull').onclick = () => { M.full = !M.full; applySettings(); miniRender(); focusSel('#minifull'); };
     { const sz = box.querySelector('#minisize'); if (sz) sz.onclick = () => { M.size = { s: 'm', m: 'l', l: 's' }[M.size]; applySettings(); miniRender(); focusSel('#minisize'); }; }
@@ -95,13 +96,54 @@ function miniRender() {
     { const host = box.querySelector('#minihost'); host.addEventListener('wheel', e => { if (UI.settings.miniCtrlZoom && !e.ctrlKey) return; e.preventDefault(); const f = e.deltaY > 0 ? 1.15 : 0.87; if (M.tab === 'inside' && MINI.dv) MINI.dv.zoom(f); else if (M.tab === 'outside' && MINI.hv) MINI.hv.zoom(f); else if (MINI.sv) MINI.sv.zoom(f); }, { passive: false }); }
   }
   miniTick(); }
+/* ---------- v0.204: watch a friend's ship, cut-ins to launches/returns/docking, and calls in the live view ---------- */
+function miniSrcList() { try { return fleetLive() ? otherShips().filter(m => (HOME.S.fh.shipsAt || {})[m.id]) : []; } catch (e) { return []; } }
+function miniSrcHTML() { const L = miniSrcList(); if (!L.length || window.SIM !== HOME) return ''; return `<label class="sr-only" for="minisrc">Whose ship</label><select id="minisrc" class="minisrc"><option value="">Our ship</option>${L.map(m => `<option value="${esc(m.id)}"${MINI.src === m.id ? ' selected' : ''}>👀 The ${esc(m.ship)}</option>`).join('')}</select>`; }
+async function miniLoadFriend(id) {
+  if (MINI.fxBusy) return; MINI.fxBusy = true; MINI.fx = { id, X: null };
+  try { const r = await FLEET.call(fleetCfg(), { act: 'ship', ship: shipCard(), id }); if (!r.ok) throw new Error(r.error); const X = await FLEET.sandbox(); X.setData(D); X.load(JSON.parse(r.snap)); if (MINI.src === id) { MINI.fx = { id, X, at: Date.now() }; tip('panel:watchfriend'); } }
+  catch (e) { if (MINI.src === id) MINI.fx = { id, X: null, err: 'Their ship plans haven’t come through yet: ' + (e.message || e) }; }
+  finally { MINI.fxBusy = false; }
+  if (MINI.fx && MINI.fx.X) setTimeout(() => { if (MINI.src === id && MINI.fx && Date.now() - MINI.fx.at > 290000) MINI.fx = null; }, 300000);   // a fresh look every 5 minutes
+}
+function miniCuts(M) {   // cut to the outside for a launch, a return or a docking, then back
+  const now = Date.now();
+  if (MINI.cut && now > MINI.cut.until) { const back = MINI.cut.back; MINI.cut = null; if (M.tab === 'outside' && back !== 'outside') { M.tab = back; miniRender(); } return; }
+  if (UI.settings.miniCuts === false || MINI.src || !SIM.beats) return; const B0 = SIM.beats().filter(b => b.k === 'cut' && b.t > (MINI.cutT || -1)); if (!B0.length) return;
+  const b = B0[B0.length - 1]; MINI.cutT = b.t; if (MINI.cut) { MINI.cut.until = now + 8000; MINI.cut.text = b.b; return; }
+  MINI.cut = { until: now + 8000, text: b.b, back: M.tab }; if (M.tab !== 'outside') { M.tab = 'outside'; miniRender(); } announce(b.b);
+}
+function miniCalls(M) {
+  if (UI.settings.miniCalls === false) return; const now = Date.now();
+  if (SIM.beats && !MINI.src) for (const b of SIM.beats().filter(b => b.k === 'call' && b.t > (MINI.callT || -1))) { MINI.callT = b.t; (UI.callQ = UI.callQ || []).push(b.call); }
+  if (MINI.call && now > MINI.call.until) MINI.call = null;
+  if (!MINI.call && (UI.callQ || []).length) { MINI.call = Object.assign({ until: now + 14000 }, UI.callQ.shift()); AUDIO.play('click'); }
+  let el = MINI.box && MINI.box.querySelector('.minicall'); const c = MINI.call;
+  if (!c) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.className = 'minicall'; el.setAttribute('role', 'alert'); const host = MINI.box.querySelector('#minihost'); if (!host) return; host.appendChild(el); }
+  if (el.dataset.k === String(c.until)) return; el.dataset.k = String(c.until);
+  el.innerHTML = `${c.look ? portrait(c.look, 56) : '<span class="callicon" aria-hidden="true">📞</span>'}<div><strong>📞 ${esc(c.name || 'A captain')}</strong><br><span class="muted" style="font-size:.82rem">${esc(c.ship ? 'the ' + HOME.bareShip(c.ship) : '')}</span><p style="margin:2px 0;font-size:.88rem">${esc(String(c.text || '').slice(0, 160))}</p><div class="row" style="gap:4px"><button class="btn small primary" data-callgo="${esc(c.go || 'comms')}">Answer</button><button class="btn small" data-callx="1" aria-label="Dismiss the call">✕</button></div></div>`;
+  el.querySelector('[data-callgo]').onclick = () => { MINI.call = null; el.remove(); UI.tab = 'missions'; UI.spaceSeg = c.go === 'space' ? (UI.spaceSeg || 'map') : 'comms'; renderAll(); };
+  el.querySelector('[data-callx]').onclick = () => { MINI.call = null; el.remove(); };
+}
 function miniPause(drop) { for (const v of [MINI.dv, MINI.hv, MINI.sv]) if (v && v.canvas && v.canvas.parentNode) v.canvas.remove(); if (drop) { if (MINI.dv && MINI.dv.fpInfo && MINI.dv.fpInfo()) MINI.dv.fpExit(); } }
 function miniTick() {
   const M = MV(); if (!MINI.box || !M.open || !S) return; const host = MINI.box.querySelector('#minihost'), cap = MINI.box.querySelector('#minicap'); if (!host) return;
   if (miniDup() && !M.full) { miniPause(); if (!host.querySelector('.minidup')) host.innerHTML = '<p class="muted minidup">Showing in the main view.</p>'; if (cap) cap.textContent = ''; return; }
   const dup = host.querySelector('.minidup'); if (dup) dup.remove(); let text = '';
+  miniCuts(M); miniCalls(M);
+  if (MINI.src) { const fx = MINI.fx; if (!fx || fx.id !== MINI.src) { miniLoadFriend(MINI.src); if (cap) cap.textContent = 'Tuning in to the ' + shipName(MINI.src) + '…'; return; } if (!fx.X) { if (cap) cap.textContent = fx.err || 'Tuning in…'; return; } }
+  const Sm = MINI.src ? MINI.fx.X : SIM, St = Sm.S;
+  if (MINI.src && !UI.paused) { try { Sm.advance(12); } catch (e) {} }   // their crew keep living, from their last snapshot
   try {
-    if (M.tab === 'inside') {
+    if (MINI.src && M.tab !== 'space') {
+      if (M.tab === 'inside') { if (!MINI.dv) MINI.dv = DECKVIEW.create(host, { noKeys: true, fps: 15, follow: () => (['follow', 'tv'].includes(MV().cam) ? MINI.pid : null), paused: () => UI.paused, overlay: () => null, onTap: () => {}, onSound: () => {} });
+        if (!MINI.dv) return; if (!MINI.dv.canvas.parentNode) MINI.dv.attach(host); if (!MINI.pid || !St.people[MINI.pid] || St.people[MINI.pid].state !== 'active') MINI.pid = St.captain;
+        const p = St.people[MINI.pid], L = p && Sm.lifeOf ? Sm.lifeOf(p) : null; if (M.cam !== 'over' && L && L.deck != null) MINI.deck = L.deck; MINI.deck = Math.min(MINI.deck, St.decks.length - 1); MINI.dv.update(St, D, Sm, null, MINI.deck);
+        const I = MINI.dv.fpInfo(); if (M.cam === 'ride' || M.cam === 'eyes') { if (!I || I.pid !== MINI.pid) { if (I) MINI.dv.fpExit(); MINI.dv.fpEnter('ride', MINI.pid); } MINI.dv.fpEyes(M.cam === 'eyes'); } else if (I) MINI.dv.fpExit();
+        text = '👀 The ' + shipName(MINI.src) + (p ? ': ' + Sm.fullName(p) + (L && L.act ? ', ' + L.act.label.toLowerCase() : '') : ''); }
+      else { if (!MINI.hv) MINI.hv = V3D.hullView(host, Sm, { onTap: () => {} }); if (!MINI.hv) return; if (!MINI.hv.canvas.parentNode) MINI.hv.attach(host); MINI.hv.update(St, D, null); text = '👀 The ' + shipName(MINI.src) + ' from outside'; }
+    } else if (M.tab === 'inside') {
       if (!MINI.dv) MINI.dv = DECKVIEW.create(host, { noKeys: true, fps: 15, follow: () => (['follow', 'tv'].includes(MV().cam) ? MINI.pid : null), paused: () => UI.paused, overlay: () => null, onTap: () => {}, onSound: () => {} });
       if (!MINI.dv) return; if (!MINI.dv.canvas.parentNode) MINI.dv.attach(host);
       if (M.cam === 'tv') { const was = MINI.pid; MINI.pid = miniTV(); if (was !== MINI.pid) MINI.fixedDeck = false; }
@@ -3568,6 +3610,8 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="swide"${st.wide ? ' checked' : ''} style="width:22px;height:22px"> New layout (beta): side columns on wide screens and the new build menu</label>
    <label class="field" style="max-width:360px"><span>Deck look (people on the deck)</span><select id="sdlook"><option value="new"${(st.deckLook || 'new') === 'new' ? ' selected' : ''}>New: jointed figures that walk, sit and work</option><option value="classic"${st.deckLook === 'classic' ? ' selected' : ''}>Classic: the original figures (lighter for older phones)</option></select></label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sminion"${!st.miniOff ? ' checked' : ''} style="width:22px;height:22px"> Live view in the corner (${esc(keyName(keyOf('liveView')))} opens and closes it; ${esc(keyName(keyOf('deckPrev')))} and ${esc(keyName(keyOf('deckNext')))} change deck)</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="smincut"${st.miniCuts !== false ? ' checked' : ''} style="width:22px;height:22px"> Live view: cut to launches, returns and docking</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="smincall"${st.miniCalls !== false ? ' checked' : ''} style="width:22px;height:22px"> Live view: show incoming calls (fleet messages, hails)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sminictrl"${st.miniCtrlZoom ? ' checked' : ''} style="width:22px;height:22px"> Live view: zoom only with Ctrl + scroll (so scrolling the page doesn't zoom it)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sroomfx"${st.roomFx !== false ? ' checked' : ''} style="width:22px;height:22px"> Room effects on the deck (steam, bubbles, sparks, and the trouble look for damaged rooms)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spm"${st.pauseMenus ? ' checked' : ''} style="width:22px;height:22px"> Pause while a panel is open</label>
@@ -3595,6 +3639,7 @@ function viewMenu(m) {
   $('#mnew').onclick = newGameConfirm;
   $('#space').onchange = e => { S.cfg.pace = +e.target.value; toast('A game day now takes ' + S.cfg.pace + ' real minutes at 1×.'); };
   $('#sbig').onchange = e => { st.big = e.target.checked; applySettings(); };
+  { const a = $('#smincut'); if (a) a.onchange = e => { st.miniCuts = e.target.checked; applySettings(); }; const b = $('#smincall'); if (b) b.onchange = e => { st.miniCalls = e.target.checked; applySettings(); }; }
   { const x = $('#sstany'); if (x) x.onchange = e => { S.cfg.takeAnyone = e.target.checked; toast(e.target.checked ? 'The station takes anyone in.' : 'New residents wait for a yes from the helm.'); }; }
   { const r = $('#suis'); if (r) { r.oninput = e => { st.uiScale = +e.target.value; $('#suisv').textContent = Math.round(st.uiScale * 100) + '%'; applySettings(); }; } }
   { const c = $('#scb'); if (c) c.onchange = e => { st.cb = e.target.value; applySettings(); toast(st.cb ? 'Colours changed.' : 'Standard colours.'); }; }
@@ -4545,7 +4590,8 @@ async function fleetSync() {
     F.members = Array.isArray(r.members) ? r.members.map(m => Object.assign(m, { ship: HOME.bareShip(m.ship) })) : F.members;
     try { if (HOME.fcTick) HOME.fcTick(); } catch (e) { console.warn('challenges', e); }
     const portals = HOME.fleetApply(); fleetRoller(F); fleetDockCheck(F); if (portals) { toast('🌀 A portal opened in orbit of ' + D.cluster.home.name + '. Star map → pick a friend’s galaxy.', 7000); announce('A portal opened to a friend’s galaxy.'); }
-    const add = (r.feed || []).filter(x => x && x.n > F.cursor); F.feed = F.feed.concat(add).slice(-(D.fleet.feedKeep || 150)); F.cursor = Math.max(F.cursor, r.cursor || 0);
+    const add = (r.feed || []).filter(x => x && x.n > F.cursor); if (F.cursor && UI.settings.miniCalls !== false) for (const x of add) if (x.kind === 'chat' && x.from !== F.id) { const mm = (F.members || []).find(q => q.id === x.from), il = (mm && mm.info) || {}; (UI.callQ = UI.callQ || []).push({ kind: 'fleet', name: (mm && mm.captain) || 'Their captain', ship: x.fromName, text: x.text, look: il.cl || null, go: 'comms' }); }
+    F.feed = F.feed.concat(add).slice(-(D.fleet.feedKeep || 150)); F.cursor = Math.max(F.cursor, r.cursor || 0);
     for (const g of r.gales || []) { try { const x = JSON.parse(g.paper); if (x && typeof x === 'object') F.gales[g.id] = Object.assign(x, { at: g.at }); } catch (e) {} F.galeAt = Math.max(F.galeAt, g.at || 0); }
     const had = new Set(F.inbox.map(x => x.id));
     F.inbox = (r.inbox || []).filter(x => x && typeof x.id === 'string').map(x => ({ id: x.id, at: x.at, from: x.from, fromName: HOME.bareShip(x.fromName || 'other ship'), kind: x.kind, payload: x.payload }));

@@ -1108,3 +1108,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Gifts and crew from a friend: crew show "See their cards" first; Welcome / Not now / Decline.
 - [ ] Brig list: tap a prisoner's name → their card. Transfer one to a friend (they need a free cell). Decline brings them back.
 - [ ] At a station's helm → Menu: untick "Take in anyone…": new residents wait in the stations card until you open their cards.
+## v0.204 — live view: friends, cut-ins, calls
+- [ ] With a fleetmate online: the live view's picker lists their ship. Pick it: their crew inside, their hull outside. Back to Our ship.
+- [ ] Launch a mission: the live view cuts outside for a few seconds, then back. Same when the team returns, and when docking.
+- [ ] Your friend posts a fleet message: a call card with their captain's face pops up in the live view. Answer goes to Comms.
+- [ ] Settings: turning off cut-ins and calls works.

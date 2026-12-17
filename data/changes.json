@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.204.0",
+   "date": "Dec 17, 2026",
+   "title": "watch a friend, cut-ins and calls in the live view",
+   "items": [
+    "👀 Watch a friend's ship: the live view has a ship picker at the top (\"Our ship\" or any fleetmate whose ship plans have come through). Watch their crew go about their day inside (follow, ride along, first person) or see their ship from outside. It's built from their latest plans, refreshed every few minutes: a window, never a remote control.",
+    "Cut-ins: the live view cuts to the outside for a few seconds when a mission launches, a team comes back aboard, or we dock with another ship, then goes back to what you were watching (with a spoken caption).",
+    "📞 Calls: a fleetmate's chat message, or a ship hailing us with a threat, pops up as a call card inside the live view: their captain's face (fleetmates send theirs with their check-in; hailers get one of their own), what they say, Answer (opens Comms) or ✕. If the live view is collapsed, its pill shows a ● until you look.",
+    "Two new settings: \"Live view: cut to launches, returns and docking\" and \"Live view: show incoming calls\"."
+   ]
+  },
+  {
    "v": "v0.203.0",
    "date": "Dec 17, 2026",
    "title": "exchanges, prisoner cards, cards before accepting",

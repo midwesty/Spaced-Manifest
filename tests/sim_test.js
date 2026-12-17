@@ -4208,5 +4208,13 @@ SIM.advance(1440 * 2); sane(SIM.S);
   A.fleetResolve('m3', 'declined'); ok(A.S.prisoners.length === 1, 'declined: the prisoner comes back');
   const sk = JSON.stringify(A.prisonerCard('prX1').p.skills); A.S.res.metals = 9999; const bunk = A.prisonerAct('prX1', 'join'); if (!bunk) { const np = A.S.order.map(id => A.S.people[id]).find(q => q.formerPrisoner); ok(np && JSON.stringify(np.skills) === sk, 'recruiting keeps the skills on their card'); } else ok(/bunk/.test(bunk), 'recruiting needs a bunk');
 }
+// ---- 204. v0.204: cut-ins and calls ----
+{
+  const A = freshSim(); A.newGame(2041); A.createCaptain({ name: { first: 'C', last: 'Ut' } });
+  A.cutin('dock', 'Docking with the Lark'); ok(A.beats().some(b => b.k === 'cut' && b.a === 'dock'), 'a cut-in is recorded');
+  A.callIn({ name: 'X', ship: 'Y', text: 'Hi' }); ok(A.beats().some(b => b.k === 'call' && b.call.text === 'Hi'), 'a call is recorded');
+  const fp0 = A.fingerprint(); A.cutin('launch', 'x'); ok(A.fingerprint() === fp0, 'neither goes in the save');
+  ok(A.fleetInfo().cl && typeof A.fleetInfo().cl === 'object', 'the check-in carries the captain’s look for calls');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

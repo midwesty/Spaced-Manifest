@@ -1,7 +1,7 @@
 # SPACED: Manifest — roadmap
 
 Mat's checklist of what's next. Built work is logged in `build_log.md`; testing steps are in `test_checklist.md`; decisions are in `design.md`.
-Updated: Dec 17, 2026 (after v0.203.0).
+Updated: Dec 17, 2026 (after v0.204.0).
 
 ## Ready to build (scoped or greenlit)
 
@@ -46,7 +46,7 @@ Updated: Dec 17, 2026 (after v0.203.0).
   5. [x] v0.201 (hub v5; Mat pastes, runs setup, redeploys) Fleet sheet update (tell Mat first; he pastes and redeploys): Drive saves per ship, save slots, version rollback, station oversize spill to Drive, photo albums (personal, fleet, send to a fleetmate). The script makes its own Drive folder. Saves never hold the fleet link or password.
   6. [x] v0.202 Fleet records board + challenges anyone can start (board posts, auto-checked, ribbons).
   7. [x] v0.203 Exchanges and pen pals (🎓 Exchange on the person card; any age; host needs a classroom or training room; terms; training boost). Prisoners become full people with cards; Transfer prisoner (receiver needs a free cell). Every arrival shows cards before accepting; stations accept/decline too, with a "take anyone automatically" switch.
-  8. [ ] Watch a friend in the live view, launch/return docking cut-ins, incoming calls playing inside the live view tile (setting to turn off).
+  8. [x] v0.204 Watch a friend in the live view, launch/return docking cut-ins, incoming calls playing inside the live view tile (setting to turn off).
   9. [ ] Work priorities: work-waiting state per duty, a backup duty per person, Crew → Staffing board replacing the department chart (wide-screen: filters left, board centre, duty panel right; list mode on phones).
 - [ ] Later (agreed Dec 17): megaprojects (a station project list funded from anywhere), beacons and time capsules, breed shows and markets, fleet events run by an owner, sharing designs (on hold), scenarios/goals/endings, small comforts (pause on events, log filters, follow-a-person notices). The Game Room (cards, then 3D pool) is its own project, scoped in another chat.
 - [ ] Maybe later (Mat, Dec 17: wait until he's played with v0.195 and sees if he misses it): a fixtures pass. Real furniture where it's missing (beds and bunks, shower stalls, tubs, TV and couch, kitchenettes in quarters; tables and chairs in the mess and lounge; bridge and comms chairs; benches, theater seats, med bay beds, gym kit) with use spots (lie, sit, stand at, bathe), one person per spot, and in-use touches (TV glow, shower steam, blankets over sleepers). Likely means reworking many rooms' props; about two pushes.

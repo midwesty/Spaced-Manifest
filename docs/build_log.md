@@ -1,5 +1,10 @@
 # Build log
 
+## v0.204.0 — watch a friend, cut-ins and calls in the live view (Dec 17, 2026)
+- **👀 Watch a friend's ship**: the live view has a ship picker at the top ("Our ship" or any fleetmate whose ship plans have come through). Watch their crew go about their day inside (follow, ride along, first person) or see their ship from outside. It's built from their latest plans, refreshed every few minutes: a window, never a remote control.
+- **Cut-ins**: the live view cuts to the outside for a few seconds when a mission launches, a team comes back aboard, or we dock with another ship, then goes back to what you were watching (with a spoken caption).
+- **📞 Calls**: a fleetmate's chat message, or a ship hailing us with a threat, pops up as a call card inside the live view: their captain's face (fleetmates send theirs with their check-in; hailers get one of their own), what they say, Answer (opens Comms) or ✕. If the live view is collapsed, its pill shows a ● until you look.
+- Two new settings: "Live view: cut to launches, returns and docking" and "Live view: show incoming calls".
 ## v0.203.0 — exchanges, prisoner cards, cards before accepting (Dec 17, 2026)
 - **🎓 Exchange…** on a person's card (next to Transfer): send anyone, of any age, for a term aboard a friend's ship (10, 30 or 60 of their days). Their family goes too. Pick what they'll study. They train there and **come home by themselves**, better at it, with their stories. At home they show as "On exchange at the …".
 - The host needs a classroom, training room or archive, and sees their cards before saying yes.

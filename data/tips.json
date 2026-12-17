@@ -1463,6 +1463,13 @@
    "title": "Prisoner cards",
    "text": "Every prisoner is a whole person: their age, skills and character are on their card, and if they join or are paroled that's who you get. From the card you can also ransom, release, send them home, or transfer them to a friend's brig (they need a free cell and must accept; if they decline, the prisoner comes back).",
    "_placeholder": true
+  },
+  {
+   "id": "panel:watchfriend",
+   "cat": "fleet",
+   "title": "Watching a friend's ship",
+   "text": "Pick a fleetmate's ship at the top of the live view to watch their crew go about their day, inside or from outside. It's built from their latest ship plans (refreshed every few minutes), so it's a window, not a remote control: nothing you do here touches their game. The live view also cuts to launches, returns and dockings, and shows calls from fleetmates and hailing ships (both can be turned off in Settings).",
+   "_placeholder": true
   }
  ],
  "fixes": {
