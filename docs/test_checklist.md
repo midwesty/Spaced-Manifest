@@ -1068,3 +1068,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Any person card: ✂ Edit appearance. The figure turns; change hair, face shape, height, accessories, clothes and trousers; preview on shift / asleep / space suit / a body change; Save.
 - [ ] The new look shows on the deck and in the portraits.
 - [ ] New game: the captain's record has the same editor and the turntable.
+## v0.196 — station residents fix
+- [ ] The 8 people waiting for your station: take the helm (or let it be kept) and check in. They should arrive within a check-in or two, and the "Not enough room" warning should be gone.
+- [ ] On your ship, Fleet → On the way: crew heading to a station say "the station takes them in when a captain is at its helm or keeping it".

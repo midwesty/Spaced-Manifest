@@ -1,5 +1,9 @@
 # Build log
 
+## v0.196.0 — station residents fix (Dec 17, 2026)
+- Fixed: crew sent to a fleet station could sit at "waiting" with the warning "Not enough room to store new residents". The check measured the station's save before packing it, but the fleet Sheet stores it packed (about 4–5 times smaller), so it said no far too early. It now measures the packed size, the same way saving does.
+- If a station really is full, the warning now gives the numbers (for example "352k of 360k").
+- On your ship, crew on their way to a station now say when they'll arrive: the station takes them in when a captain is at its helm or keeping it.
 ## v0.195.0 — 3D pass, step 11: the character editor, for anyone (Dec 16, 2026)
 - ✂ **Edit appearance** on every person's card: free, for anyone aboard (crew, clones, grown-up kids, the captain). It opens a wide editor with a turning 3D figure and the portrait.
 - Many more choices:

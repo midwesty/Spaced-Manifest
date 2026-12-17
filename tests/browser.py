@@ -113,6 +113,8 @@ def steps(pg, name):
         pg.select_option('[data-lsel="hairStyle"]', 'twin_buns'); pg.select_option('[data-lsel="acc"]', 'headphones'); pg.wait_for_timeout(300)
         pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_3e_lookedit.png'); pg.click('#lesave'); pg.wait_for_timeout(300)
         if pg.evaluate("SIM.S.people[SIM.S.captain].look.hairStyle") != 'twin_buns': errors.append(f'{name}: Edit appearance did not save')
+        fits = pg.evaluate("(async () => { const big = 'x'.repeat(250000); const r1 = await STFITS(SIM, ''); const r2 = await STFITS(SIM, big); return [r1, r2]; })()")   # v0.196: station room check measures the packed size
+        if fits[0] != '' or fits[1] != '': errors.append(f'{name}: the station room check measured raw size, not packed: {fits}')
         pg.click('[data-tab="ship"]'); pg.wait_for_timeout(500)
     if 'Ship status' not in pg.inner_text('#main'): errors.append(f'{name}: ship status panel missing')
     if pg.evaluate('V3D.ok'):

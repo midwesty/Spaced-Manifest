@@ -1,7 +1,7 @@
 # SPACED: Manifest — roadmap
 
 Mat's checklist of what's next. Built work is logged in `build_log.md`; testing steps are in `test_checklist.md`; decisions are in `design.md`.
-Updated: Dec 12, 2026 (after v0.103.0).
+Updated: Dec 17, 2026 (after v0.196.0).
 
 ## Ready to build (scoped or greenlit)
 
@@ -38,6 +38,17 @@ Updated: Dec 12, 2026 (after v0.103.0).
   10. [x] v0.194 A live close-up of the room at the top of the room card.
   11. [x] v0.195 Character editor revamp: 3D turntable plus the icon, many more choices (height, build, faces, ~20 hair styles, facial hair, more skin tones, outfits, accessories, mutation preview); an Edit appearance button on every person's card, free for anyone.
 - [ ] Later: a barber shop the player builds that Edit appearance asks for (ties in with the barbershops NPCs build).
+- [ ] **The Dec 17 series (agreed with Mat, green-lit Dec 17).** One push each, in this order:
+  1. [x] v0.196 Station room check fixed: it measured the raw save, not the packed one storage uses, so new residents were wrongly held back. The ship side now says when a station takes them in.
+  2. [ ] Records (Log → Records): game-long graphs, generations timeline, hall of records, chronicle, life stories, GTA-style player stats (searchable, filterable). Death and memory: grief by closeness, funerals, memorial visits, anniversaries, namesakes, heirlooms, last words, children's memories.
+  3. [ ] Settings bundle: key rebinding, colour-blind palettes, UI scale (75–150%), photo mode, named save slots, optional Ironman. Language support later.
+  4. [ ] Sickness: spread by contact (quarters, coworkers, halls, transfers, docking, visitors, traders), seven illnesses, stages, 🤒 icon + look, med bay, quarantine, mask rule, vaccines, contact tracing; deaths only for the at-risk and mostly untreated, flagged in advance; Off / Mild (default) / Normal / Harsh.
+  5. [ ] Fleet sheet update (tell Mat first; he pastes and redeploys): Drive saves per ship, save slots, version rollback, station oversize spill to Drive, photo albums (personal, fleet, send to a fleetmate). The script makes its own Drive folder. Saves never hold the fleet link or password.
+  6. [ ] Fleet records board + challenges anyone can start (board posts, auto-checked, ribbons).
+  7. [ ] Exchanges and pen pals (🎓 Exchange on the person card; any age; host needs a classroom or training room; terms; training boost). Prisoners become full people with cards; Transfer prisoner (receiver needs a free cell). Every arrival shows cards before accepting; stations accept/decline too, with a "take anyone automatically" switch.
+  8. [ ] Watch a friend in the live view, launch/return docking cut-ins, incoming calls playing inside the live view tile (setting to turn off).
+  9. [ ] Work priorities: work-waiting state per duty, a backup duty per person, Crew → Staffing board replacing the department chart (wide-screen: filters left, board centre, duty panel right; list mode on phones).
+- [ ] Later (agreed Dec 17): megaprojects (a station project list funded from anywhere), beacons and time capsules, breed shows and markets, fleet events run by an owner, sharing designs (on hold), scenarios/goals/endings, small comforts (pause on events, log filters, follow-a-person notices). The Game Room (cards, then 3D pool) is its own project, scoped in another chat.
 - [ ] Maybe later (Mat, Dec 17: wait until he's played with v0.195 and sees if he misses it): a fixtures pass. Real furniture where it's missing (beds and bunks, shower stalls, tubs, TV and couch, kitchenettes in quarters; tables and chairs in the mess and lounge; bridge and comms chairs; benches, theater seats, med bay beds, gym kit) with use spots (lie, sit, stand at, bathe), one person per spot, and in-use touches (TV glow, shower steam, blankets over sleepers). Likely means reworking many rooms' props; about two pushes.
 - [ ] Maybe (Mat, Dec 17, on the fence): a live view setting for when it duplicates the main screen: step aside (now), switch to another view, or always show.
 - [ ] After the genetics pass: the 3D pass: costumes, a character creator revamp, room scenes (tap a room to see what's happening in it). Starts with the live mini view (Mat, Dec 16):
