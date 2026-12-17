@@ -1133,3 +1133,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Over a few days: crew stories mention gifts, borrowing, someone being picked on; the deck shows someone holding out a present.
 - [ ] Two people who hate each other in the lounge eventually fight: both hurt, a feud storyline, maybe a case.
 - [ ] A file shows "Lent out" / "Owes" while something's borrowed; it clears when it comes back.
+## v0.209 — revenge
+- [ ] After a fistfight or an attack, the victim's file shows "Holds a grudge: … (the fistfight)".
+- [ ] Brewing sometimes shows "… is planning a prank/a beating to get even with …"; a day or so later a crew story and the feud storyline say it happened.
+- [ ] A beating with security on patrol can become a case.

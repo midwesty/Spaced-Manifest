@@ -8,10 +8,10 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), commodities: load('commodities.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), records: load('records.json'), storylines: load('storylines.json'), traits: load('traits.json'), interactions: load('interactions.json'), sickness: load('sickness.json'), exchanges: load('exchanges.json'), work: load('work.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), commodities: load('commodities.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), records: load('records.json'), storylines: load('storylines.json'), traits: load('traits.json'), interactions: load('interactions.json'), revenge: load('revenge.json'), sickness: load('sickness.json'), exchanges: load('exchanges.json'), work: load('work.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
-function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; if (!SICK_ON) s.S.cfg.sickness = 'off'; if (!TRAITS_ON) { s.S.cfg.switches.moreTraits = false; s.S.cfg.switches.moreInteractions = false; } return r; }; return s; }   // older sections run without random hazards
+function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; if (!SICK_ON) s.S.cfg.sickness = 'off'; if (!TRAITS_ON) { s.S.cfg.switches.moreTraits = false; s.S.cfg.switches.moreInteractions = false; s.S.cfg.switches.revenge = false; } return r; }; return s; }   // older sections run without random hazards
 let EVENTS_ON = false, SICK_ON = false, TRAITS_ON = false;   // v0.200: older sections run without sickness (it changes who works and the dice)
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
@@ -4294,6 +4294,23 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const r = A.relOf(c, d), r2 = A.relOf(d, c); r.a = r2.a = 80; r.f = r2.f = 90; delete r.lent; delete r2.lent; const t0b = S.t; for (let i = 0; i < 300; i++) { S.t++; A.interact(c, d, room); }
   const B = A.beats(t0b); ok(B.some(x => x.k === 'give') && B.some(x => x.k === 'take'), 'friends hand things over on the deck (give and take moments)');
   S.cfg.switches.moreInteractions = false; const t1b = S.t; for (let i = 0; i < 300; i++) { S.t++; A.interact(c, d, room); } ok(!A.beats(t1b).some(x => ['give', 'take', 'shove', 'cower'].includes(x.k)), 'switched off: none of the new interactions');
+  TRAITS_ON = false;
+}
+// ---- 209. v0.209: revenge ----
+{
+  TRAITS_ON = true; const A = freshSim(); A.newGame(2091); A.createCaptain({ name: { first: 'R', last: 'Even' } }); const S = A.S;
+  const ps = S.order.map(id => S.people[id]).filter(q => !q.isCaptain && A.ageOf(q) >= 20).slice(0, 4); for (const q of ps) { q.state = 'active'; q.health = 100; q.injured = false; }
+  const [h, q, x] = ps; h.traits.kindness = 10; h.traits.temper = 90; h.traits.impulse = 80;
+  const e = A.remember2(h, q, 'assault'); ok(e && h.wr.length === 1 && e.sev === 3, 'they remember being attacked');
+  ok(A.revengeWant(h, e) > 22, 'a hot-tempered, unkind person wants payback (' + Math.round(A.revengeWant(h, e)) + ')');
+  const pl = A.revengePlan(h, e, 70); ok(pl && pl.target === q.id && ['beatdown', 'sabotage', 'prank', 'rumor'].includes(pl.type), 'they make a plan: ' + pl.type);
+  ok(A.brewList().some(b => b.key.startsWith('plan:' + h.id)), 'Brewing shows the plan');
+  h.revPlan.type = 'beatdown'; const hq = q.health; const t = A.revengeAct(h); ok(t && /Payback/.test(t) && q.health < hq, 'they carry it out: ' + t);
+  ok(!h.revPlan && !(h.wr || []).some(w => w.by === q.id), 'the plan is done and the wrong is settled for them');
+  ok((q.wr || []).some(w => w.by === h.id && w.g === 1), 'and now the other side remembers (one step further down the line)');
+  ok(A.linesFor(h.id).some(s => s.type === 'feud'), 'payback is part of a feud storyline');
+  const e2 = A.remember2(x, q, 'bully'); x.traits.kindness = 95; let gone = false; for (let i = 0; i < 400 && !gone; i++) { S.t += A.DAY; A.revengeDay(); gone = !(x.wr || []).length; } ok(gone, 'kind people let it go (or it fades)');
+  S.cfg.switches.revenge = false; ok(A.remember2(h, x, 'assault') === null, 'switched off: nobody keeps score');
   TRAITS_ON = false;
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');

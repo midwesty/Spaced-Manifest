@@ -1,0 +1,30 @@
+{
+ "_doc": "v0.209: people remember who wronged them, and some of them get even (from Humanaquarium v0.17, made ship-shaped). Wrong and payback ids never change; words and numbers can.",
+ "wrongs": {
+  "assault": { "sev": 3, "what": "attacking them" },
+  "harassment": { "sev": 2, "what": "harassing them" },
+  "vandalism": { "sev": 2, "what": "smashing up their room" },
+  "fight": { "sev": 2, "what": "the fistfight" },
+  "bully": { "sev": 1, "what": "picking on them" },
+  "unreturned": { "sev": 1, "what": "never giving back their things" },
+  "affair": { "sev": 4, "what": "the affair" },
+  "prank": { "sev": 1, "what": "the prank" },
+  "rumor": { "sev": 1, "what": "the rumors" },
+  "sabotage": { "sev": 2, "what": "wrecking their work" },
+  "beatdown": { "sev": 3, "what": "the beating" }
+ },
+ "rules": { "keep": 6, "lifeDays": 12, "lifePerSev": 6, "minAge": 12, "wantAbove": 22, "daily": 0.004, "dailyCap": 0.09, "planDays": [1, 3], "letGoKind": 62, "letGoChance": 0.006, "caughtChance": 0.4, "genPenalty": 14, "cooldownDays": 3 },
+ "paybacks": {
+  "prank": { "icon": "🤡", "label": "a prank", "mood": -8, "lines": ["filled {b}’s boots with algae paste", "swapped the labels on {b}’s rations", "dyed {b}’s uniform pink in the wash", "set {b}’s alarm for three in the morning, every hour", "glued {b}’s locker shut"] },
+  "rumor": { "icon": "🗣", "label": "a rumor", "rel": -6, "lines": ["started a rumor that {b} cheats at cards", "told half the deck {b} snores like a reactor", "spread a story that {b} takes credit for other people’s work"] },
+  "sabotage": { "icon": "🔧", "label": "sabotage", "cond": 15, "lines": ["loosened the panels at {b}’s station", "messed with {b}’s work while they were off shift"] },
+  "beatdown": { "icon": "👊", "label": "a beating", "hurt": [12, 25], "lines": ["jumped {b} in a corridor", "cornered {b} after their shift"] }
+ },
+ "text": {
+  "plan": "{a} is planning {what} to get even with {b} for {why}.",
+  "done": "{a} {line}. Payback, people say, for {why}.",
+  "caught": "{a} {line} (payback for {why})",
+  "letGo": "Made peace with what {b} did ({why}).",
+  "got": "Got even with {b}"
+ }
+}

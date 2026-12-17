@@ -864,6 +864,7 @@ function pose(f, mode, t, gait, act) {
   else if (an === 'take') { Z(R.shR, -1.0, 0, 0.05); Z(R.elR, -0.6); Z(R.shL, -0.9, 0, -0.05); Z(R.elL, -0.6); R.head.rotation.x = 0.15; }
   else if (an === 'shove') { const j = Math.max(0, Math.sin(k * 2)); Z(R.shL, -1.4 - j * 0.2, 0, -0.1); Z(R.shR, -1.4 - j * 0.2, 0, 0.1); Z(R.elL, -0.2 - (1 - j) * 0.8); Z(R.elR, -0.2 - (1 - j) * 0.8); R.torso.rotation.x = (G.lean || 0) + 0.15 + j * 0.15; }
   else if (an === 'cower') { Z(R.shL, -2.3, 0, -0.5); Z(R.shR, -2.3, 0, 0.5); Z(R.elL, -2.0); Z(R.elR, -2.0); R.head.rotation.x = 0.45; R.torso.rotation.x = (G.lean || 0) + 0.25; drop(0.05); }
+  else if (an === 'snicker') { const s = Math.abs(Math.sin(k * 5)); Z(R.shR, -1.9, 0, 0.35); Z(R.elR, -2.2); R.torso.rotation.x = (G.lean || 0) + 0.12 + s * 0.06; R.head.rotation.x = 0.1 + s * 0.08; Z(R.shL, -0.3 - s * 0.1); }   // v0.209: laughing behind a hand
   else if (an === 'cheer') { const s = Math.abs(Math.sin(k * 1.6)); drop(-s * 0.22); Z(R.shL, -2.8 + s * 0.4, 0, -0.35); Z(R.shR, -2.8 + s * 0.4, 0, 0.35); Z(R.elL, -0.3); Z(R.elR, -0.3); Z(R.knL, s * 0.6); Z(R.knR, s * 0.6); }
   else if (an === 'scratch') { Z(R.shR, -2.4, 0, 0.6); Z(R.elR, -1.6 + Math.sin(k * 6) * 0.15); R.head.rotation.z = 0.15; }
   else if (an === 'cough') { const k = Math.abs(Math.sin(t * 9)); Z(R.shR, -1.7, 0, 0.45); Z(R.elR, -2.2); R.head.rotation.x = 0.15 + k * 0.25; R.torso && (R.torso.rotation.x = k * 0.12); }   // v0.200: a sick cough

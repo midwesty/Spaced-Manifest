@@ -1,5 +1,19 @@
 # Build log
 
+## v0.209.0 — revenge (Dec 17, 2026)
+- **People remember who wronged them**: being attacked, harassed or having their room smashed, losing a fistfight, being picked on, a borrowed thing never given back, finding out about an affair, and being on the wrong end of someone else's payback.
+- **Some of them get even.** How much they want to depends on how bad it was and who they are: hot-tempered, unkind and impulsive people want it most, and kind people sometimes let it go. If the one who did it was cleared at a hearing, they want it more; if they were sentenced, less. Old wrongs fade.
+- **Payback** is one of four things, planned a day or three ahead (Brewing shows it: "… is planning a prank to get even with …"):
+  - a prank (boots full of algae paste, a pink uniform, a 3 a.m. alarm every hour)
+  - a rumor (the target drops a little in everyone's eyes)
+  - sabotage at the target's workstation (the room wears down)
+  - a beating
+  Security on patrol can catch sabotage and beatings, which makes a case for you.
+- **And it goes round.** The one who got paid back remembers too, a little less hotly each time, so most feuds burn out after a round or two. Every payback is part of that pair's feud storyline.
+- **On the deck**: a prankster laughs behind their hand; a beating is a fight and the victim cowers.
+- **Holds a grudge** row on each file (who, and for what).
+- Switch: revenge.
+- Data: data/revenge.json (every wrong and how bad it is, the paybacks and their lines, the tuning).
 ## v0.208.0 — borrowing, lending, gifts, bullying, fist fights (Dec 17, 2026)
 - Five new things crew do with each other:
   - **Borrow**: friends borrow each other's things (a multi-tool, a jacket, headphones, a deck of cards…). Honest people give them back; shifty ones don't, and after two weeks it becomes a sore point.
