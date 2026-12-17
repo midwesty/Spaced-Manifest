@@ -35,7 +35,7 @@ Updated: Dec 12, 2026 (after v0.103.0).
   7. [x] v0.191 Room sound (event sounds in rooms come with v0.192): each room and fixture has its own ambient sound that grows louder as the camera gets closer and fades as you zoom out; music softens a little up close; event sounds (celebrations, alarms, fights) placed in the room they happen in. Only the nearest few play, to spare phones. Every sound is an entry in data/audio.json (built-in sound until Mat drops in a file); its own volume slider in Settings; optional sound captions for deaf and hard-of-hearing players.
   8. [x] v0.192 Social moments: talking with gestures, hugs, arguments, fights, celebrations (jumps, spins, arm pumps), fidgets, alarms (run to stations, red light), pets following owners.
   9. [x] v0.193 Corner mini view (Inside / Outside / Space) with Follow (angled over-the-head), Ride along with a First person toggle, TV mode and favourites.
-  10. v0.194 A live close-up of the room at the top of the room card.
+  10. [x] v0.194 A live close-up of the room at the top of the room card.
   11. v0.195 Character editor revamp: 3D turntable plus the icon, many more choices (height, build, faces, ~20 hair styles, facial hair, more skin tones, outfits, accessories, mutation preview); an Edit appearance button on every person's card, free for anyone.
 - [ ] Later: a barber shop the player builds that Edit appearance asks for (ties in with the barbershops NPCs build).
 - [ ] After the genetics pass: the 3D pass: costumes, a character creator revamp, room scenes (tap a room to see what's happening in it). Starts with the live mini view (Mat, Dec 16):

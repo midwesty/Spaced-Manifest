@@ -513,3 +513,7 @@ body.wide .wcol details.ansec { margin-bottom:8px }
 .minipill { box-shadow:0 4px 14px rgba(0,0,0,.45) }
 .minidot { color:#ff6a4a }
 @media (max-width:700px) { .minibox { bottom:76px; right:6px } .minibox.sz-l { width:min(92vw,420px) } }
+/* v0.194 the room card's live close-up */
+.roomcam { height:190px; border-radius:10px; overflow:hidden; background:#0b1120 }
+.roomcam .dvwrap { height:100% } .roomcam canvas { width:100% !important; height:100% !important; display:block }
+.roomcam .fpui, .roomcam .deckcap { display:none !important }

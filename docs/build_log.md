@@ -1,5 +1,10 @@
 # Build log
 
+## v0.194.0 — 3D pass, step 10: the room card shows the room (Dec 16, 2026)
+- Tap a room and its card now opens with a live close-up of that room at the top, framed for you. You see who's there, what they're doing, the room's effects and its trouble look, with no camera fiddling.
+- Under it, a line says who's there right now and what they're doing (also read out by screen readers).
+- The card opens at the top so the close-up is in view. The rest of the card is unchanged.
+- It uses the same New/Classic deck look and the same Room effects setting, and pauses when the card closes.
 ## v0.193.0 — 3D pass, step 9: the live view in the corner (Dec 16, 2026)
 - A small live window in the lower right, with three tabs: **Inside** (the decks), **Outside** (the hull) and **Space** (our system).
 - Inside cameras:

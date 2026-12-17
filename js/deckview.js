@@ -151,7 +151,7 @@ function create(container, opts) {
   let fpsL = 0, FXL2 = [], alarmUntil = -1, lastSnd = {}, lastFp = null, ringW = null, rt = 0, S = null, D = null, SIM = null, DI = 0, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], crit = [], ctime = 0, alive = true, raf = 0;
   scene.add(deck); scene.add(ghost);
   let W = 32, H = 20; const wx = x => (x + 0.5) * CELL - W * CELL / 2, wz = y => (y + 0.5) * CELL - H * CELL / 2;
-  function size() { const host = cv.parentElement || container, fill = container.classList && container.classList.contains('minihost'); const w = host.clientWidth || 360, h = fill ? Math.max(100, container.clientHeight || 200) : Math.round(Math.min(Math.max(innerHeight * 0.5, 300), 600)); R.setSize(w, h, false); cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  function size() { const host = cv.parentElement || container, par = wrap.parentElement || container, fill = par.classList && (par.classList.contains('minihost') || par.classList.contains('roomcam')); const w = host.clientWidth || 360, h = fill ? Math.max(100, par.clientHeight || 200) : Math.round(Math.min(Math.max(innerHeight * 0.5, 300), 600)); R.setSize(w, h, false); cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
   function rebuild() {
     const fc = FP.on && FP.mode !== 'ride' && W ? fpCell() : null;
     const dk = S.decks[DI]; W = dk.w; H = dk.h; computeDoors(dk);
@@ -607,6 +607,7 @@ function create(container, opts) {
     get lost() { return cv.dataset.lost === '1'; },
     redock() { try { drawDocked(); } catch (e) {} },
     fxCount() { return FXL2.length; },
+    focusCells(cells, dist) { if (!cells || !cells.length) return; C.tx = cells.reduce((a, c) => a + wx(c[0]), 0) / cells.length; C.tz = cells.reduce((a, c) => a + wz(c[1]), 0) / cells.length; if (dist) C.dist = dist; },
     fpEyes(on) { FP.eyes = !!on; if (!on) fpEyesShow(fpWalker(), true); },
     fpEyesOn() { return !!FP.eyes; },
     followDist(d) { if (d) C.dist = d; return C.dist; },

@@ -104,6 +104,10 @@ def steps(pg, name):
         pg.click('[data-tab="crew"]'); pg.wait_for_timeout(600); pg.click('#minishut'); pg.wait_for_timeout(300)
         if pg.locator('#miniopen').count() < 1: errors.append(f'{name}: the live view did not collapse')
         pg.evaluate("UI_DEBUG.settings.miniOff = true; UI_DEBUG.renderAll()")   # out of the way of the rest of the run
+        pg.evaluate("UI_DEBUG.openRoom(SIM.S.rooms.find(r => r.built && r.type === 'galley' || r.built).uid)"); pg.wait_for_timeout(1200)   # v0.194: the room card's live close-up
+        if pg.locator('#roomcam canvas').count() < 1: errors.append(f'{name}: the room card has no live close-up')
+        else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_3d_roomcam.png')
+        pg.click('#sheetclose'); pg.wait_for_timeout(300)
         pg.click('[data-tab="ship"]'); pg.wait_for_timeout(500)
     if 'Ship status' not in pg.inner_text('#main'): errors.append(f'{name}: ship status panel missing')
     if pg.evaluate('V3D.ok'):

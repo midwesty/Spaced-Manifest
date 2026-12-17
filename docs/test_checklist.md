@@ -1060,3 +1060,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Outside and Space tabs show the hull and our system.
 - [ ] On the Ship page's deck, it steps aside into a pill.
 - [ ] Main deck Ride along: 👁 First person toggle.
+
+## v0.194 — room card close-up
+- [ ] Tap any built room: the card opens with a live close-up of it at the top and "Here now: …" underneath.

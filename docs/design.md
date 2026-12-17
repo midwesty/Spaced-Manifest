@@ -446,3 +446,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Live view (v0.193)
 - ui MINI + UI.settings.mini {open, tab inside|outside|space, cam over|follow|ride|eyes|tv, size s|m|l, full}. Separate DECKVIEW (noKeys, fps 15, follow), V3D.hullView, V3D.systemView in #minihost (views fill .minihost). miniTick every second; miniDup() → pill. TV director miniTV(): hazLog, then beats (fight > cheer > argue > flirt/deep/joke/gossip), then the captain. Deck view: FP.eyes first person (fpEyes). Settings miniOff, miniCtrlZoom.
+
+## Room card close-up (v0.194)
+- openRoom → roomCam(): one shared DECKVIEW (UI.roomCam, noKeys, fps 20) attached to #roomcam, focusCells(r.cells, dist). Caption #roomcamcap updates every 1.5 s. The card opens at the top (title focused).
