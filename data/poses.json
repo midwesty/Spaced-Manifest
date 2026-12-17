@@ -81,7 +81,11 @@
   "photo_walk": "tablet",
   "specimen_watch": "clipboard",
   "relic_hunt": "clipboard",
-  "talk_to_ai": "tablet"
+  "talk_to_ai": "tablet",
+  "smoke": "vape",
+  "cards": "cards",
+  "gamble": "cards",
+  "stims": "injector"
  },
  "anims": {
   "woodwork": "hammer",
@@ -132,7 +136,11 @@
   "stretch": "stretch",
   "pilates": "stretch",
   "meditate": "still",
-  "pray": "still"
+  "pray": "still",
+  "smoke": "vape",
+  "cards": "cards",
+  "gamble": "cards",
+  "stims": "stim"
  },
  "work": {
   "bridge": {

@@ -1409,6 +1409,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:habits",
+   "cat": "crew",
+   "title": "Habits",
+   "text": "Drink, synth-smokes, stims and gambling can hook people. The more they use, the more hooked they get, and the harder the cravings and withdrawal (bad for mood and work; drink, smokes and stims wear on health too). Some decide to quit on their own; you can talk to them about it, or send them to counseling at the med bay, which makes withdrawal milder and slips rarer. Hooked gamblers bet big and chase their losses.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:memory",
    "cat": "crew",
    "title": "Remembered and kept",

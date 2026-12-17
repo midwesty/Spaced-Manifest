@@ -242,8 +242,16 @@ function create(container, opts) {
     if (p.injured || (p.health != null && p.health < 40)) Object.assign(g, { limp: true, speed: g.speed * 0.7 });
     { const ML = D.mutationLooks; if (ML && SIM.mutations) for (const x of SIM.mutations(p)) { const mt = (ML.types[x.m.type] || {}).motion; if (!mt) continue; if (mt.bounce) g.bounce = Math.max(g.bounce || 1, 1 + (mt.bounce - 1) * x.m.tier / 3); if (mt.slow) g.speed *= 1 - (1 - mt.slow) * x.m.tier / 3; } }   // v0.189
     if (p.ill && p.ill.stage === 'sick') Object.assign(g, { speed: g.speed * 0.8, headDown: Math.max(g.headDown || 0, 0.22), swing: g.swing * 0.6, sick: true });   // v0.200
+    if ((p.moodlets || []).some(m => /^(Withdrawal|Coming down|Itching to play)$/.test(m.text) && m.until > S.t)) g.jit = true;   // v0.210: withdrawal shakes
     if (mo < 30) { g.lean += 0.14; g.headDown = 0.28; g.swing *= 0.4; g.speed *= 0.85; } else if (mo > 75) { g.swing *= 1.35; g.bounce = 1.6; }
     return g; }
+  let puffs = [], puffClock = -1; const PUFFG = new T.SphereGeometry(0.09, 8, 6);
+  function puffTick(w) {   // v0.210: a vape gives off a little cloud now and then (none with reduced motion or room effects off)
+    if (puffClock !== ctime) { puffClock = ctime; puffs = puffs.filter(q => { const u = (ctime - q.t0) / 2.2; if (u >= 1 || !q.m.parent) { scene.remove(q.m); q.m.material.dispose(); return false; } q.m.position.y = q.y + u * 0.7; q.m.position.x += 0.002; q.m.scale.setScalar(1 + u * 3); q.m.material.opacity = 0.45 * (1 - u); return true; }); }
+    const ph = (ctime + (w.gait ? w.gait.seed : 0)) % 4; if (ph < 3.2 || (w.puffAt && ctime - w.puffAt < 3)) return; w.puffAt = ctime;
+    const m = new T.Mesh(PUFFG, new T.MeshBasicMaterial({ color: 0xdfe8f0, transparent: true, opacity: 0.45, depthWrite: false })), ry = w.f.rotation.y, sc = w.f.scale.y || 1;
+    m.position.set(w.f.position.x + Math.sin(ry) * 0.25 * sc, w.f.position.y + 1.55 * sc, w.f.position.z + Math.cos(ry) * 0.25 * sc); scene.add(m); puffs.push({ m, t0: ctime, y: m.position.y });
+  }
   function actSpec(p, room) {   // v0.187: what someone's doing, as a pose, a movement and a thing in their hands
     const PZ = D.poses; if (!PZ || !p || !p.act) return { pose: 'stand' }; const a = p.act;
     if (a.id === 'work') { const wk = (room && PZ.work[room.type]) || PZ.workDefault; return { pose: wk.pose, anim: wk.anim, prop: wk.prop }; }
@@ -438,8 +446,9 @@ function create(container, opts) {
           if (!calm()) { const BK = { chat: 'talk', joke: 'talk', deep: 'talk', help: 'talk', brag: 'talk', teach: 'talk', gossip: 'talk', flirt: 'talk', argue: 'argue', insult: 'argue', fight: 'fight', cheer: 'cheer', give: 'give', take: 'take', shove: 'shove', cower: 'cower', snicker: 'snicker' };
             if (w.beat && ctime < w.beat.until) { sp = Object.assign({}, w.spec, { pose: ['cheer', 'fight', 'argue', 'shove', 'cower'].includes(w.beat.k) ? 'stand' : (w.spec || {}).pose, anim: BK[w.beat.k] || 'talk' });
               const o = w.beat.other && walkers.find(x => x.pid === w.beat.other && x.f.visible); if (o && o.f.position.distanceTo(w.f.position) < 5) w.f.rotation.y = Math.atan2(o.f.position.x - w.f.position.x, o.f.position.z - w.f.position.z); if (w.beat.spin) w.f.rotation.y += dt * 7; }
-            else if (!(w.spec && w.spec.anim)) { if (!w.fid || ctime > w.fid.until) { w.fid = null; if (Math.random() < dt * (w.gait && w.gait.sick ? 0.3 : 0.07)) w.fid = { k: w.gait && w.gait.sick && Math.random() < 0.8 ? 'cough' : ['scratch', 'yawn', 'wrist', 'stretch'][Math.floor(Math.random() * 4)], until: ctime + (w.gait && w.gait.sick ? 1.6 : 2.5) }; } if (w.fid) sp = Object.assign({}, w.spec, { anim: w.fid.k }); } }
+            else if (!(w.spec && w.spec.anim)) { if (!w.fid || ctime > w.fid.until) { w.fid = null; if (Math.random() < dt * (w.gait && (w.gait.sick || w.gait.jit) ? 0.3 : 0.07)) w.fid = { k: w.gait && w.gait.jit && Math.random() < 0.7 ? 'jitter' : w.gait && w.gait.sick && Math.random() < 0.8 ? 'cough' : ['scratch', 'yawn', 'wrist', 'stretch'][Math.floor(Math.random() * 4)], until: ctime + (w.gait && w.gait.sick ? 1.6 : 2.5) }; } if (w.fid) sp = Object.assign({}, w.spec, { anim: w.fid.k }); } }
           root.V3D.pose(w.f, 'stand', calm() ? 0 : ctime, w.gait, calm() ? { pose: (w.spec || {}).pose } : sp); if (!calm()) root.V3D.mutAnim(w.f, ctime, w.gait && w.gait.seed); }
+        if (w.spec && w.spec.anim === 'vape' && !calm() && UI_FX()) puffTick(w);
         w.wait -= dt;
         if (w.wait <= 0) {
           if (w.returning) { w.returning = false; const goal = w.cells[0]; const save = w.cells; w.path = (() => { const prev = new Map([[w.at, -1]]), q = [w.at]; while (q.length) { const c = q.shift(); if (c === goal) break; const x = c % W, y = (c / W) | 0; for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const ni = ny * W + nx; if (!prev.has(ni) && (w.passable(ni) || save.includes(ni)) && canStep(c, ni)) { prev.set(ni, c); q.push(ni); } } } if (!prev.has(goal)) return []; const p = []; for (let c = goal; c !== w.at && c !== -1; c = prev.get(c)) p.unshift(c); return p; })(); }

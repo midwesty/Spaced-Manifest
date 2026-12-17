@@ -1,5 +1,28 @@
 # Build log
 
+## v0.210.0 — the full habits system: getting hooked, withdrawal, quitting, gambling (Dec 17, 2026)
+- **Dependence** on four things: drink, synth-smokes (vaping), stims (new, and only for a few), and gambling (new: "Gambling at cards" in the lounge, the rec deck or quarters).
+- **Getting hooked**: the more someone uses, the more hooked they get; people with strong vices get hooked faster. A day without it eases it off, faster when they're happy or trying to quit.
+- People who came aboard with a habit start partly hooked on it.
+- **Cravings** pull them toward it ("craving a drink, 62% hooked" in what they're doing and why).
+- **Withdrawal** after a day without it: a bad mood and slower work, and on the deck they shake.
+- **What it costs**: heavy drinking and stims slow their work, and drink, smokes and stims wear on their health.
+- **Quitting**: badly hooked people sometimes decide to quit on their own, and sometimes slip. Stay off it long enough and they're clean (a crew story, and a good mood).
+  - **Talk to them about quitting** from their file.
+  - **🩺 Send to counseling** (needs a med bay): milder withdrawal, fewer slips, and it wears off faster.
+- **Gambling** is a real card game for credits:
+  - Casual players bet small and win some, lose some; they don't go broke.
+  - Hooked gamblers bet big, chase their losses and can run up debt.
+  - Big wins and losses become crew stories.
+- **🍺 Habits** on a hooked person's file: how hooked on each, trying to quit, counseling.
+- Storylines and Brewing follow it: "… is hooked on drinking (72%)", "… is trying to quit vaping, with counseling", "… got clean".
+- **On the deck**:
+  - Vaping now has a vape in hand and little clouds (none with reduced motion or room effects off).
+  - Card players hold a hand of cards.
+  - Stims have their own injector.
+  - Withdrawal shows as the shakes.
+- Switch: dependence.
+- Data: data/dependence.json (every substance, how fast, how bad, what it costs, the gambling odds and stakes), and two new activities in life.json.
 ## v0.209.0 — revenge (Dec 17, 2026)
 - **People remember who wronged them**: being attacked, harassed or having their room smashed, losing a fistfight, being picked on, a borrowed thing never given back, finding out about an affair, and being on the wrong end of someone else's payback.
 - **Some of them get even.** How much they want to depends on how bad it was and who they are: hot-tempered, unkind and impulsive people want it most, and kind people sometimes let it go. If the one who did it was cleared at a hearing, they want it more; if they were sentenced, less. Old wrongs fade.

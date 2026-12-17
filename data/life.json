@@ -4726,6 +4726,52 @@
       "pose": "stand",
       "emo": "🛍️",
       "_v": "v0.100"
+    },
+    {
+      "id": "stims",
+      "label": "Taking a stim",
+      "rooms": [
+        "quarters"
+      ],
+      "here": false,
+      "fx": {
+        "energy": 10,
+        "fun": 8
+      },
+      "dur": [
+        10,
+        20
+      ],
+      "sub": "stims",
+      "minAge": 18,
+      "cat": "relax",
+      "pose": "sit",
+      "emo": "💉",
+      "needDep": true
+    },
+    {
+      "id": "gamble",
+      "label": "Gambling at cards",
+      "rooms": [
+        "lounge",
+        "rec_deck",
+        "quarters"
+      ],
+      "here": false,
+      "fx": {
+        "fun": 14,
+        "social": 10
+      },
+      "dur": [
+        45,
+        120
+      ],
+      "sub": "gambling",
+      "social": 1,
+      "minAge": 18,
+      "cat": "games",
+      "pose": "sit",
+      "emo": "🎲"
     }
   ],
   "crime": {

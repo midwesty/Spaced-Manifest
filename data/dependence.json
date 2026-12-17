@@ -1,0 +1,23 @@
+{
+ "_doc": "v0.210: the full habits system (from Humanaquarium): dependence, cravings, withdrawal, quitting, relapse, getting clean; and gambling. Substance ids never change; words and numbers can.",
+ "subs": {
+  "alcohol": { "label": "drinking", "icon": "🍺", "hooked": "a drink", "acts": ["drink_bar", "drink_home"], "habit": "drink", "healthAt": 60, "health": -0.12, "workAt": 60, "work": 0.9, "withdrawal": "Withdrawal", "quitWord": "drinking" },
+  "nicotine": { "label": "synth-smokes", "icon": "🚬", "hooked": "a vape", "acts": ["smoke"], "habit": "smokes", "healthAt": 60, "health": -0.07, "withdrawal": "Withdrawal", "quitWord": "vaping" },
+  "stims": { "label": "stims", "icon": "💉", "hooked": "a stim", "acts": ["stims"], "healthAt": 35, "health": -0.18, "workAt": 50, "work": 0.85, "withdrawal": "Coming down", "quitWord": "stims" },
+  "gambling": { "label": "gambling", "icon": "🎲", "hooked": "a game", "acts": ["gamble"], "habit": "gambling", "withdrawal": "Itching to play", "quitWord": "gambling" }
+ },
+ "rules": {
+  "useGain": 1.4, "viceGain": 22, "dailyDrop": 3, "happyDrop": 2, "quittingDrop": 2, "withdrawalAt": 45, "withdrawalMood": -8,
+  "cravingWeight": 0.35, "cravingShowAt": 35, "quitDecideAt": 55, "quitChance": 0.03, "quitSickBonus": 0.05, "relapseDiv": 400, "aidRelapse": 0.4, "aidDrop": 3, "cleanBelow": 12, "cleanPeak": 55, "cleanMood": 15,
+  "seed": { "smokes": [35, 70], "drink": [20, 50], "gambling": [20, 50] }, "aidDays": 14, "encourageMood": -2
+ },
+ "gamble": { "stakeShare": 0.02, "hookedShare": 0.15, "minStake": 2, "winChance": 0.47, "chaseAt": 50, "debtAt": 60, "debtLimit": 300 },
+ "text": {
+  "quit": "{a} decided to quit {what}.",
+  "relapse": "{a} has fallen off the wagon. Again.",
+  "clean": "{a} has quit {what} for good, or at least for now.",
+  "hookedNews": "{a}’s friends say the {what} has become “a thing we should talk about.”",
+  "bigWin": "{a} won {n} at cards and won’t stop talking about it.",
+  "bigLoss": "{a} lost {n} at cards in one night."
+ }
+}

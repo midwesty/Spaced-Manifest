@@ -1137,3 +1137,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] After a fistfight or an attack, the victim's file shows "Holds a grudge: … (the fistfight)".
 - [ ] Brewing sometimes shows "… is planning a prank/a beating to get even with …"; a day or so later a crew story and the feud storyline say it happened.
 - [ ] A beating with security on patrol can become a case.
+## v0.210 — habits, quitting, gambling
+- [ ] A heavy drinker's file shows 🍺 Habits with a % and the Talk to them / Counseling buttons; their activity says "craving a drink (…% hooked)".
+- [ ] On the deck: someone vaping has a vape and little clouds; card players hold cards; someone in withdrawal shakes now and then. Reduced motion: none of that moves.
+- [ ] Talk to them about quitting: "trying to quit"; Brewing shows it; days later they may slip or get clean (a crew story).
+- [ ] Casual gamblers' credits drift a little; a hooked one can sink into debt.
