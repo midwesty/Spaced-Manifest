@@ -1,5 +1,11 @@
 # Build log
 
+## v0.186.0 — 3D pass, step 2: jointed people and walk styles (Dec 16, 2026)
+- The deck's people keep their toy look but now have joints: hips, knees, shoulders, elbows, a neck and hands. Every mutation, hairstyle and accessory moves with the right body part.
+- They really walk now: legs stride, knees bend, arms swing. Standing still, they breathe, sway and shift their weight now and then.
+- Walk styles: kids walk fast and bouncy, elders walk slowly with a stoop, the injured limp, low-morale crew trudge with their heads down, and happy crew swing their arms with a spring in their step.
+- New setting: Menu → Settings → Deck look: New or Classic (the original figures). Switch any time to compare. If the deck runs slowly on a device, the game suggests Classic once.
+- Reduced motion keeps everyone still and standing.
 ## v0.185.0 — the Animals screen uses the whole wide screen (Dec 16, 2026)
 - With the wide-screen layout on: the animal list sits in the left column, the chosen animal (card, family, care and pens, lab bench, gene and seed vaults) in the middle, and the lab work in the right column (⚠ loose monsters, 🔬 in the lab, 📜 our breeds, 👶 gestation tank, 📋 protocols). Care and pens sit side by side. Narrower screens and phones are unchanged.
 - The Family bar and lineage now name species properly (it showed internal codes like "sys5 2 s2" for alien species).

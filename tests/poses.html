@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Pose sheet (test harness)</title><style>body{margin:0;background:#0b1120}</style></head>
+<body>
+<!-- Test harness: draws figures in each pose so the poses can be checked in a screenshot. Not part of the game. -->
+<script src="../js/vendor/three.min.js"></script>
+<script src="../js/view3d.js"></script>
+<script>
+(async () => {
+  const T = THREE, D = await (await fetch('../data/mutation_looks.json')).json();
+  const W = 1200, H = 700, r = new T.WebGLRenderer({ antialias: true }); r.setSize(W, H); document.body.appendChild(r.domElement);
+  const sc = new T.Scene(); sc.background = new T.Color(0x0b1120); sc.add(new T.AmbientLight(0xffffff, 0.7)); const dl = new T.DirectionalLight(0xffffff, 0.9); dl.position.set(3, 6, 5); sc.add(dl);
+  const fl = new T.Mesh(new T.PlaneGeometry(40, 20), new T.MeshLambertMaterial({ color: 0x3a3f4a })); fl.rotation.x = -Math.PI / 2; sc.add(fl);
+  const cam = new T.PerspectiveCamera(30, W / H, 0.1, 100); cam.position.set(0, 2.0, 14); cam.lookAt(0, 0.7, 0);
+  const P = (window.POSES || [['stand', {}], ['walk', {}], ['walk', { limp: true }], ['walk', { lean: 0.3, headDown: 0.3, swing: 0.2 }], ['run', {}], ['walk', { stride: 0.75, swing: 0.9 }]]);
+  const looks = [{ suit: '#b23a2e', skin: '#c98d63', hair: '#1c1a17', hairStyle: 'short' }, { suit: '#3a6ab2', skin: '#8a5a3a', hair: '#3a2a1a', hairStyle: 'long' }, { suit: '#c9a227', skin: '#f0c8a0', hair: '#c0a060', hairStyle: 'bun', build: 'heavy' },
+    { suit: '#3a8a7a', skin: '#6a4028', hair: '#111', hairStyle: 'afro', face: 'beard' }, { suit: '#e8eef2', skin: '#d8a880', hair: '#802010', hairStyle: 'ponytail' }, { suit: '#7a5aa2', skin: '#c98d63', hair: '#222', hairStyle: 'mohawk', build: 'slim' }];
+  const muts = window.MUTS || [{}, { head: { type: 'bioelectric', tier: 3 } }, { arms: { type: 'volcanic', tier: 3 }, legs: { type: 'abyssal', tier: 2 } }, {}, { torso: { type: 'glassform', tier: 3 } }, {}];
+  const figs = P.map(([m, g], i) => { const f = V3D.person(looks[i % looks.length], muts[i % muts.length] || {}, D); f.position.set(-5 + i * 2, 0, 0); f.rotation.y = window.ROTY == null ? 1.0 : window.ROTY; sc.add(f); return [f, m, g]; });
+  for (const [f, m, g] of figs) V3D.pose(f, m, window.TT || 0.35, g);
+  r.render(sc, cam); window.DONE = true;
+})();
+</script></body></html>

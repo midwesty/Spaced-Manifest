@@ -192,6 +192,13 @@ function create(container, opts) {
     if (FP.on) { fpDress(true); if (fc) fpPlace(fc[0], fc[1]); }
   }
   /* crew: each active person walks to their duty room; idle people go to quarters; reviving people lie in the cryo bay */
+  function gaitOf(p) {   // v0.186: how someone walks: kids bounce, elders stoop, the hurt limp, the low drag their feet, the happy swing their arms
+    const g = { stride: 0.55, swing: 0.6, lean: 0, speed: 1, seed: (hstrDV(String(p && p.id)) % 100) / 10 }; if (!p) return g;
+    const ag = SIM.ageOf ? SIM.ageOf(p) : 30, mo = p.morale == null ? 60 : p.morale;
+    if (ag < 13) Object.assign(g, { stride: 0.75, swing: 0.9, speed: 1.3 }); else if (ag >= 65) Object.assign(g, { stride: 0.32, swing: 0.3, lean: 0.18, speed: 0.7 });
+    if (p.injured || (p.health != null && p.health < 40)) Object.assign(g, { limp: true, speed: g.speed * 0.7 });
+    if (mo < 30) { g.lean += 0.14; g.headDown = 0.28; g.swing *= 0.4; g.speed *= 0.85; } else if (mo > 75) { g.swing *= 1.35; g.bounce = 1.6; }
+    return g; }
   function buildWalkers() {
     HIDE = new Set((opts.hide && opts.hide()) || []);
     walkers.forEach(w => scene.remove(w.f)); walkers = []; crit.forEach(c => scene.remove(c.m)); crit = [];
@@ -231,7 +238,7 @@ function create(container, opts) {
       const cells = room.cells, at = cells[k++ % cells.length];
       f.position.set(wx(at[0]) + ((k % 3) - 1) * 0.45, 0, wz(at[1]) + ((k % 2) ? 0.4 : -0.4));
       if (p.state === 'reviving' && !life) { f.rotation.z = Math.PI / 2.2; f.position.y = 0.35; walkers.push({ f, still: true }); continue; }
-      const w = { f, pid: id, room, roomUid: room.uid, cells: cells.map(([x, y]) => y * W + x), at: at[1] * W + at[0], path: [], t: 0, wait: Math.random() * 4, passable, owner, life, off: [(k % 2 ? 1 : -1) * 0.78, ((k >> 1) % 2 ? 1 : -1) * 0.78] };
+      const w = { f, gait: gaitOf(p), pid: id, room, roomUid: room.uid, cells: cells.map(([x, y]) => y * W + x), at: at[1] * W + at[0], path: [], t: 0, wait: Math.random() * 4, passable, owner, life, off: [(k % 2 ? 1 : -1) * 0.78, ((k >> 1) % 2 ? 1 : -1) * 0.78] };
       if (life && p.act) { w.emo = p.act.emo; w.bub = bubble(p.act.emo); f.add(w.bub); w.lying = false; }
       walkers.push(w);
     }
@@ -245,10 +252,10 @@ function create(container, opts) {
         const f = root.V3D.person(g.look, {}, D.mutationLooks); scene.add(f);
         const at = cells[(n * 5 + 2) % cells.length]; k++;
         f.position.set(wx(at[0]) + ((k % 3) - 1) * 0.45, 0, wz(at[1]) + ((k % 2) ? 0.4 : -0.4));
-        walkers.push({ f, pid: 'g:' + g.id, guest: g, cells: cells.map(([x, y]) => y * W + x), at: at[1] * W + at[0], path: [], t: 0, wait: 1 + n * 1.5, passable, owner, life: false, off: [(k % 2 ? 1 : -1) * 0.78, ((k >> 1) % 2 ? 1 : -1) * 0.78] }); });
+        walkers.push({ f, gait: gaitOf(null), pid: 'g:' + g.id, guest: g, cells: cells.map(([x, y]) => y * W + x), at: at[1] * W + at[0], path: [], t: 0, wait: 1 + n * 1.5, passable, owner, life: false, off: [(k % 2 ? 1 : -1) * 0.78, ((k >> 1) % 2 ? 1 : -1) * 0.78] }); });
     }
   }
-  let HIDE = new Set(), dockedObjs = [];
+  let HIDE = new Set(), dockedObjs = [], slowT = 0, slowN = 0, slowSaid = false;
   /* v0.84: ships docked at a station sit outside its airlocks on the hub deck: their real main deck, in miniature, with some of their crew */
   function drawDocked() {
     for (const o of dockedObjs) scene.remove(o); dockedObjs = [];
@@ -323,6 +330,7 @@ function create(container, opts) {
       if (SIM.outfitOf && !SIM.isAlien(p)) { const o = SIM.outfitOf(p); if (w.outfit !== o.kind) { if (w.outfit != null) {   // v0.50: change clothes in place
           const mz = {}; for (const x of SIM.mutations(p)) mz[x.zone] = { type: x.m.type, tier: x.m.tier }; const nf = root.V3D.person(o.look, mz, D.mutationLooks); nf.position.copy(w.f.position); nf.rotation.copy(w.f.rotation); nf.scale.copy(w.f.scale); nf.visible = w.f.visible;
           if (w.bub) { w.f.remove(w.bub); nf.add(w.bub); } if (w.ring) { w.f.remove(w.ring); nf.add(w.ring); } scene.remove(w.f); scene.add(nf); w.f = nf; } w.outfit = o.kind; } }
+      if (Math.random() < 0.05) w.gait = gaitOf(p);
       if (w.emo !== p.act.emo) { w.emo = p.act.emo; if (w.bub) w.f.remove(w.bub); w.bub = bubble(p.act.emo); w.f.add(w.bub); }
       const lie = (p.act.id === 'sleep' || p.act.id === 'reviving') && !w.path.length;
       if (lie !== w.lying) { w.lying = lie; w.f.rotation.z = lie ? Math.PI / 2.2 : 0; w.f.position.y = lie ? 0.35 : 0; }
@@ -367,6 +375,7 @@ function create(container, opts) {
       if (!w.path.length) {
         if (w.leaving) { w.leaving = false; w.f.visible = false; continue; }
         if (w.lying) continue;
+        if (w.f.userData.rig && !calm()) root.V3D.pose(w.f, 'stand', ctime, w.gait);
         if (!w.settled) { w.f.position.x = ax; w.f.position.z = az; w.settled = true; }
         w.wait -= dt;
         if (w.wait <= 0) {
@@ -377,9 +386,10 @@ function create(container, opts) {
         continue;
       }
       const nx = w.path[0], kb = ox(nx), bx = wx(nx % W) + w.off[0] * kb, bz = wz((nx / W) | 0) + w.off[1] * kb;
-      w.t += dt * 1.5;
+      w.t += dt * 1.5 * ((w.gait && w.gait.speed) || 1);
       w.settled = false; if (w.t >= 1) { w.at = w.path.shift(); w.t = 0; continue; }
-      w.f.position.set(ax + (bx - ax) * w.t, Math.abs(Math.sin(w.t * Math.PI)) * 0.06, az + (bz - az) * w.t);
+      w.f.position.set(ax + (bx - ax) * w.t, Math.abs(Math.sin(w.t * Math.PI)) * 0.06 * ((w.gait && w.gait.bounce) || 1), az + (bz - az) * w.t);
+      if (w.f.userData.rig) root.V3D.pose(w.f, calm() ? 'stand' : 'walk', ctime, w.gait);
       w.f.rotation.y = Math.atan2(bx - ax, bz - az);
     }
   }
@@ -510,6 +520,7 @@ function create(container, opts) {
     if (!cv.isConnected || document.hidden || !S) { last = now; return; }
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     C.yaw += (C.yawGoal - C.yaw) * (calm() ? 1 : 0.15);
+    if (!slowSaid && root.V3D && root.V3D.getLook && root.V3D.getLook() !== 'classic' && walkers.length > 8) { slowT += dt; slowN++; if (slowT > 8) { if (slowT / slowN > 1 / 16 && opts.onSlow) { slowSaid = true; opts.onSlow(); } slowT = 0; slowN = 0; } }   // v0.186: suggest the lighter look once if the deck struggles
     cam.position.set(C.tx + Math.sin(C.yaw) * C.dist * 0.62, C.dist * 0.78, C.tz + Math.cos(C.yaw) * C.dist * 0.62); cam.lookAt(C.tx, 0, C.tz);
     rt += dt; if (rt > 0.3) { rt = 0; retarget(); }
     if (!calm() && !(opts.paused && opts.paused())) step(dt);
@@ -538,6 +549,7 @@ function create(container, opts) {
     home() { C.tx = 4; C.tz = 0; C.dist = 46; },
     get lost() { return cv.dataset.lost === '1'; },
     redock() { try { drawDocked(); } catch (e) {} },
+    relook() { try { if (S) buildWalkers(); } catch (e) { console.warn('relook:', e); } },
     fpEnter(mode, pid) { if (S) fpEnter(mode, pid); },
     fpExit() { fpExit(); },
     fpWalkTo(x, y) { if (!FP.on || FP.mode === 'ride') return false; const p = FP.mode === 'free' ? [y * W + x] : fpRoute(y * W + x); if (p) FP.path = p; return !!p; },
@@ -549,7 +561,7 @@ function create(container, opts) {
     playEvent(spec) { if (!FXL || !S) return; FXL.setShip({ center: new T.Vector3(0, 0, 0), size: new T.Vector3(W * CELL, 3, H * CELL), point: h => new T.Vector3(wx(h.cell[0]), 1.0, wz(h.cell[1])) }); FXL.play(Object.assign({}, spec, { inside: true, onDeck: h => (h.deck || 0) === DI })); },
     dockedList() { return dockedObjs.map(g => ({ id: g.userData.dockedId, crew: g.children.filter(c => c.userData.crewName).length })); },
     guestList() { return walkers.filter(w => w.guest && w.f.visible).map(w => ({ id: w.guest.id, name: w.guest.name, ship: w.guest.ship })); },
-    debugWalkers() { return walkers.filter(w => !w.still).map(w => ({ x: w.f.position.x, z: w.f.position.z, ok: [w.at, ...w.path].every((c, i, a) => !i || canStep(a[i - 1], c)) })); },
+    debugWalkers() { return walkers.filter(w => !w.still).map(w => ({ rig: !!w.f.userData.rig, x: w.f.position.x, z: w.f.position.z, ok: [w.at, ...w.path].every((c, i, a) => !i || canStep(a[i - 1], c)) })); },
     dispose() { alive = false; cancelAnimationFrame(raf); root.removeEventListener('keydown', kd); root.removeEventListener('keyup', ku); R.dispose(); try { R.forceContextLoss(); } catch (_) {} wrap.remove(); },
   };
 }

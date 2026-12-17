@@ -1021,3 +1021,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.185 — Animals on wide screens
 - [ ] Wide-screen on, Crew → Animals: list left, the animal in the middle, lab work right. Tapping in the left list changes the middle.
 - [ ] Alien species show their names in the Family bar.
+
+## v0.186 — jointed people
+- [ ] Zoom in on the deck: people walk with moving legs and arms, and stand breathing and shifting their weight.
+- [ ] Kids bounce, elders stoop, injured crew limp, unhappy crew trudge.
+- [ ] Menu → Settings → Deck look: Classic brings back the old figures; New returns.

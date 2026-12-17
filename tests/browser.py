@@ -73,6 +73,14 @@ def steps(pg, name):
     pg.evaluate('UI_DEBUG.tipsOff()'); pg.wait_for_timeout(150)
     if pg.evaluate('UI_DEBUG.paused'): errors.append(f'{name}: turning tips off did not unpause')
     pg.screenshot(path=f'{SHOTS}/{name}_3_ship.png', full_page=True)
+    if pg.evaluate('V3D.ok') and pg.evaluate('!!UI_DEBUG.deck'):   # v0.186: jointed figures, and the Classic look switch
+        pg.wait_for_timeout(600)
+        dw = pg.evaluate('UI_DEBUG.deck.debugWalkers()')
+        if dw and not any(w['rig'] for w in dw): errors.append(f'{name}: the deck figures have no joints')
+        pg.evaluate("UI_DEBUG.settings.deckLook = 'classic'; V3D.setLook('classic'); UI_DEBUG.deck.relook()"); pg.wait_for_timeout(300)
+        dw = pg.evaluate('UI_DEBUG.deck.debugWalkers()')
+        if dw and any(w['rig'] for w in dw): errors.append(f'{name}: Classic look still shows jointed figures')
+        pg.evaluate("UI_DEBUG.settings.deckLook = 'new'; V3D.setLook('new'); UI_DEBUG.deck.relook()")
     if 'Ship status' not in pg.inner_text('#main'): errors.append(f'{name}: ship status panel missing')
     if pg.evaluate('V3D.ok'):
         if not pg.query_selector('#deckhost canvas'): errors.append(f'{name}: 3D deck view missing')

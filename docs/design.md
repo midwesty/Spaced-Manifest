@@ -422,3 +422,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Protocols, reactions, breed sales (v0.184)
 - h.expLog (last 12 exposure types). S.protocols [{id, name, steps, from, fromLabel, day, proven}]; runProtocol applies mutateHerd per step until one fails. breeds.reactions → geneReact(kind) moodlets. breeds.sale → breedPrice/sellBreed (company + warehouse + economy; S.breedSold glut recovers weekly; keeps 2).
+
+## Deck figures (v0.186)
+- V3D.person builds the same parts, then rigUp() hangs them on joint groups (torso at the hips, head at the neck, hips → knees, shoulders → elbows → hands) by body zone and height. g.userData.rig. V3D.pose(fig, mode, t, gait): stand, walk, run, lie (more in v0.187). deckview gaitOf(p): age, injury, morale. UI.settings.deckLook 'new' | 'classic' (V3D.setLook; deck.relook()). tests/poses.html is a pose sheet for screenshots (test harness only).

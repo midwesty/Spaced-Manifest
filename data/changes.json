@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.186.0",
+   "date": "Dec 16, 2026",
+   "title": "3D pass, step 2: jointed people and walk styles",
+   "items": [
+    "The deck's people keep their toy look but now have joints: hips, knees, shoulders, elbows, a neck and hands. Every mutation, hairstyle and accessory moves with the right body part.",
+    "They really walk now: legs stride, knees bend, arms swing. Standing still, they breathe, sway and shift their weight now and then.",
+    "Walk styles: kids walk fast and bouncy, elders walk slowly with a stoop, the injured limp, low-morale crew trudge with their heads down, and happy crew swing their arms with a spring in their step.",
+    "New setting: Menu → Settings → Deck look: New or Classic (the original figures). Switch any time to compare. If the deck runs slowly on a device, the game suggests Classic once.",
+    "Reduced motion keeps everyone still and standing."
+   ]
+  },
+  {
    "v": "v0.185.0",
    "date": "Dec 16, 2026",
    "title": "the Animals screen uses the whole wide screen",

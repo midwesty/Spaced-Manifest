@@ -27,7 +27,7 @@ Updated: Dec 12, 2026 (after v0.103.0).
 - [ ] Later (needs fleet check-ins, ask Mat first): share registered breeds with other players' Codex.
 - [ ] **The 3D pass (agreed with Mat, Dec 16).** Same toy-diorama style, brought to life. One push each:
   1. [x] v0.185 Animals screen wide-screen (three columns) + species names in the Family bar.
-  2. v0.186 Jointed people (hips, knees, elbows, neck, a holding hand); walk styles by age, mood and injury; Detail setting with the old figures as a fallback.
+  2. [x] v0.186 Jointed people (hips, knees, elbows, neck, a holding hand); walk styles by age, mood and injury; Detail setting with the old figures as a fallback.
   3. v0.187 Poses + held props (clipboard, mop, wrench, hammer, tablet, tray, crate, medkit, rifle, mug); furniture use spots; each activity mapped to a spot, pose and prop.
   4. v0.188 Outfits: department-coloured jumpsuits; job looks (tactical for security, lab coats/scrubs for science and medical, coveralls for repair and services, street clothes for teachers and similar, chef etc.); own clothes off duty; sleepwear; space suits and helmets for hull work, EVA, away missions, vacuum. Kids under 18 keep their everyday outfit at all times (no changing scenes). Adults bathing or examined get a Sims-style pixel blur (the figures have no anatomy).
   5. v0.189 Mutations on each body part of the new figures, with their own movement.
