@@ -339,6 +339,24 @@ def steps(pg, name):
     else: pg.screenshot(path=f'{SHOTS}/{name}_5w_paper.png', full_page=False); no_overflow(pg, name, 'paper')
     pg.click('[data-tab="log"]'); pg.click('[data-lseg="stories"]'); pg.wait_for_timeout(100)
     pg.screenshot(path=f'{SHOTS}/{name}_5g_stories.png', full_page=False)
+    pg.evaluate("() => { const ps = SIM.working().filter(p => !p.isCaptain); if (ps.length >= 2) { SIM.relOf(ps[0], ps[1]).a = -60; SIM.linesDay(); } }")   # v0.206: Storylines and Brewing
+    pg.click('[data-lseg="stories"]'); pg.wait_for_timeout(150)
+    if pg.locator('[data-stseg="brew"]').count():
+        pg.click('[data-stseg="brew"]'); pg.wait_for_timeout(150)
+        if pg.locator('li.brew').count() < 1: errors.append(f'{name}: Brewing is empty')
+        pg.screenshot(path=f'{SHOTS}/{name}_5g2_brewing.png', full_page=False); no_overflow(pg, name, 'brewing')
+        pg.click('[data-stseg="lines"]'); pg.wait_for_timeout(150)
+        if pg.locator('.stcard').count() < 1: errors.append(f'{name}: no storylines')
+        else:
+            pg.locator('.stcard').first.click(); pg.wait_for_timeout(200)
+            if not pg.locator('.lifeline li').count(): errors.append(f'{name}: storyline did not open')
+            else:
+                pg.screenshot(path=f'{SHOTS}/{name}_5g3_storyline.png', full_page=False)
+                if pg.locator('#stlfol').count(): pg.click('#stlfol'); pg.wait_for_timeout(150)
+                if not pg.evaluate("Object.values(SIM.S.people).some(p => p.fol)"): errors.append(f'{name}: follow did not stick')
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+        pg.click('[data-stseg="moments"]'); pg.wait_for_timeout(100)
+    else: errors.append(f'{name}: no Stories sub-tabs')
     pg.evaluate("SIM.advance(SIM.DAY * 3)"); pg.click('[data-lseg="records"]'); pg.wait_for_timeout(200)   # v0.197: Records
     if pg.locator('#reclist li').count() < 10: errors.append(f'{name}: Records stats list is empty')
     pg.fill('#recq', 'meals'); pg.wait_for_timeout(500)

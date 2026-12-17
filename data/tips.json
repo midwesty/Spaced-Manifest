@@ -425,8 +425,8 @@
   {
    "id": "log:stories",
    "cat": "log",
-   "title": "Crew stories",
-   "text": "Friendships, quarrels and kindnesses between crew. Tap a name to open their file.",
+   "title": "Stories",
+   "text": "What's going on between the crew. Brewing shows what looks about to happen, Storylines follow a feud, a romance, a case or a struggle over days, and Moments are the small things: friendships, quarrels, kindnesses. Tap a name to open their file.",
    "go": {
     "tab": "log",
     "sub": "stories"
@@ -1385,6 +1385,20 @@
    "cat": "log",
    "title": "Records",
    "text": "The whole voyage in numbers. Stats counts everything from meals eaten to light-years travelled (search it, or pick a group). Graphs show how crew, stores and the ship changed over time; compare two at once, and open the numbers as a table. The hall of records names the oldest, the longest-married, the most-travelled. The chronicle keeps firsts, milestones and every captain. Lives tells anyone's story, living or gone.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:brewing",
+   "cat": "log",
+   "title": "Brewing",
+   "text": "What looks about to happen, as far as anyone can tell: crushes, couples fighting, grudges, cases waiting for you, weddings, babies, businesses about to close, council deadlines. Nothing here is certain. ⭐ Follow someone and anything new about them also lands in your log.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:storylines",
+   "cat": "log",
+   "title": "Storylines",
+   "text": "A storyline gathers related moments over days: a feud, a romance, a case, an outbreak, someone's struggle. Open one to read it from the start. Hottest first; stories with people you follow rise to the top. They go quiet when nothing happens for a while, and pick up again if it does.",
    "_placeholder": true
   },
   {

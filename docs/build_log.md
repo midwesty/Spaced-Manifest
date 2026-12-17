@@ -1,5 +1,13 @@
 # Build log
 
+## v0.206.0 — Storylines, Brewing and following (Dec 17, 2026)
+- **Log → 📖 Stories** now has three parts: **🔮 Brewing**, **📖 Storylines** and **♥ Moments** (the old crew stories).
+- **Storylines** gather related moments over days into one story you can read from the start: feuds (a deep grudge or a fight), romances (from seeing each other to married, or broken up), cases (caught, waiting for your ruling, sentenced or cleared), someone's struggle with a habit, hard times (very low morale), a baby on the way, a crew business in trouble, an outbreak, and the council pushing on a law. Any crew moment about the people in a story joins it. They go quiet when nothing happens for a while and pick up again if it does. Filters: Hottest, ⭐ Following, Ongoing, Finished.
+- **Brewing** lists what looks about to happen, as far as anyone can tell: crushes (and whether it's mutual), someone with eyes for another while partnered, couples fighting, weddings coming, grudges wanting payback, cases waiting for you, brig releases, babies on the way, someone seriously ill or having a hard time, deep debt, businesses about to close, council deadlines, a sickness spreading. Nothing there is certain.
+- **⭐ Follow** anyone from their file (or everyone in a storyline). Anything new brewing about people you follow lands in the captain's log with 🔮 and a short toast; big things (a council demand running out, a business closing tomorrow) do too, for anyone.
+- Each person's file has a 📖 Storylines section with the stories they're in.
+- It only watches: it never changes what happens, so the same seed plays out the same with it on or off. Switch: storylines.
+- Data: data/storylines.json (story types, icons, the text of every line, the thresholds), for the Builder.
 ## v0.205.0 — work waiting, backup duties, the new staffing board (Dec 17, 2026)
 - **Work waiting**: every duty knows whether it has work right now: ● work waiting, ○ nothing to do right now, ▲ more work than hands. Construction looks at the build queue, repair crews at worn rooms, medics at the hurt and sick, revival at sleepers being woken, guards at the brig, animal crews at the herds, teachers at school-age kids, and so on. Full-shift jobs (cooking, the reactor, the helm…) always have work.
 - **Backup duty**: give anyone a backup. When their own job runs dry they move to it (a surgeon with no patients helps with construction), and go back as soon as work comes in. Leave it empty and they stay at their post. The duty picker has it too.

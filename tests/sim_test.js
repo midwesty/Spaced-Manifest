@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), commodities: load('commodities.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), records: load('records.json'), sickness: load('sickness.json'), exchanges: load('exchanges.json'), work: load('work.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), commodities: load('commodities.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), records: load('records.json'), storylines: load('storylines.json'), sickness: load('sickness.json'), exchanges: load('exchanges.json'), work: load('work.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; if (!SICK_ON) s.S.cfg.sickness = 'off'; return r; }; return s; }   // older sections run without random hazards
@@ -4231,6 +4231,33 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(A.setBackup(p.id, null) === '' && !p.backup, 'clear the backup');
   A.assign(p.id, 'construct'); ok(!p.mainDuty, 'a new duty from the captain clears the backup state');
   ok(A.workBoard().length > 50, 'the work board lists every duty');
+}
+// ---- 206. v0.206: storylines, Brewing and alerts ----
+{
+  const A = freshSim(); A.newGame(2061); A.createCaptain({ name: { first: 'S', last: 'Tory' } }); const S = A.S;
+  const ps = S.order.map(id => S.people[id]).filter(q => !q.isCaptain).slice(0, 4); for (const q of ps) { q.state = 'active'; q.health = 100; q.injured = false; q.morale = 60; }
+  const [a, b, c, d] = ps; ok(A.storylines().length === 0, 'no storylines at the start');
+  A.relOf(a, b).a = -60; A.linesDay(); const f = A.linesFor(a.id).find(s => s.type === 'feud');
+  ok(f && f.ids.includes(b.id) && f.beats.length === 1, 'a deep grudge becomes a feud storyline');
+  ok(A.brewList().some(x => x.key === 'rev:' + a.id + ':' + b.id), 'Brewing: they want payback');
+  A.story(A.fullName(a) + ' and ' + A.fullName(b) + ' had words in the galley.', [a.id, b.id], 'tension'); ok(f.beats.length === 2, 'a crew story about both joins the feud');
+  A.relOf(a, b).a = 10; A.relOf(b, a).a = 10; A.linesDay(); ok(f.st === 'done' && /peace/.test(f.end), 'making peace ends it');
+  A.story(A.fullName(c) + ' and ' + A.fullName(d) + ' are seeing each other. The whole deck knows.', [c.id, d.id], 'warm');
+  const lv = A.linesFor(c.id).find(s => s.type === 'love'); ok(lv && lv.st === 'open', 'a new couple starts a romance storyline');
+  A.story(A.fullName(c) + ' and ' + A.fullName(d) + ' broke up.', [c.id, d.id], 'tension'); ok(lv.st === 'done', 'a breakup ends it');
+  S.cases = [{ id: 'case9', pid: c.id, kind: 'theft', text: 'took rations from the galley', victim: null, t: S.t }]; A.linesDay();
+  const cs = A.linesFor(c.id).find(s => s.type === 'case'); ok(cs && cs.st === 'open' && /rations/.test(cs.title), 'a case waiting for the captain is a storyline');
+  ok(A.brewList().some(x => x.cat === 'justice'), 'Brewing: waiting for your ruling');
+  c.record = [{ t: S.t, crime: 'theft', text: 'x', sentence: 'Latrine duty' }]; S.cases = []; A.linesDay(); ok(cs.st === 'done' && /sentenced: latrine/.test(cs.end), 'the sentence closes the case');
+  const before = S.log.length; A.setFollow(d.id, true); ok(d.fol, 'follow someone');
+  A.relOf(d, a).a = -50; A.linesDay(); ok(S.log.slice(before).some(l => /^🔮 .*payback/.test(l.text)), 'a new Brewing item about someone you follow lands in the log');
+  A.setFollow(d.id, false); ok(!d.fol, 'unfollow');
+  for (const q of [a, b, d]) q.ill = { id: 'void_flu', stage: 'sick', until: S.t + 9999, at: S.t, contacts: [] }; A.linesDay(); const ob = A.storylines().find(s => s.type === 'sick');
+  ok(ob && /void flu/i.test(ob.title) && /3 people/.test(ob.beats[0].text), 'three sick with the same thing is an outbreak storyline');
+  for (const q of [a, b, d]) delete q.ill; A.linesDay(); ok(ob.st === 'done', 'it ends when nobody has it');
+  S.cfg.switches.storylines = false; const n0 = Object.keys(S.lines).length; A.relOf(b, c).a = -90; A.linesDay(); ok(Object.keys(S.lines).length === n0 && A.brewList().length === 0, 'the switch turns it all off');
+  const B1 = freshSim(), B2 = freshSim(); B1.newGame(77); B2.newGame(77); B2.S.cfg.switches.storylines = false; for (const X of [B1, B2]) { X.createCaptain({ name: { first: 'D', last: 'Et' } }); X.advance(3 * X.DAY); }
+  ok(B1.S.res.food === B2.S.res.food && B1.S.order.length === B2.S.order.length, 'storylines never change what happens (same ship with them on or off)');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

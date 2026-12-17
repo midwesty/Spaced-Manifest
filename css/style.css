@@ -563,3 +563,9 @@ body.calm .minicall { animation: none; }
 .sboard thead th:nth-child(2), .sboard thead th:nth-child(3) { vertical-align: bottom; }
 .bksel { max-width: 10rem; font-size: .8rem; }
 #wl #sfside .card { margin-bottom: 8px; }
+/* v0.206: Stories */
+.stcard { display:block; width:100%; text-align:left; border:1px solid #ffffff24; background:#ffffff0a; color:inherit; border-radius:12px; padding:8px 10px; margin:6px 0; font:inherit; cursor:pointer; min-height:44px }
+.stcard:hover, .stcard:focus-visible { background:#ffffff16 }
+.stcard .t { display:block; font-weight:700 } .stcard .m { display:block; color:var(--muted, #9aa); font-size:.84em } .stcard .b { display:block; font-size:.9em; margin-top:3px }
+.stcard.done { opacity:.8; border-style:dashed }
+.brew { display:flex; gap:8px; align-items:flex-start; padding:7px 0; border-bottom:1px dashed #ffffff22 } .brew .ic { font-size:1.2em; line-height:1.2 } .brew .tx { flex:1; min-width:0 }

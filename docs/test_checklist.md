@@ -1118,3 +1118,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Give your medic a backup of Construction while nobody's hurt and something is queued: they show "backup" and build; when someone gets hurt (or the building finishes) they go back.
 - [ ] Filters: ○ Nothing to do, On backup, No backup set, a department. Department summary shows backlogs.
 - [ ] On a phone: the List layout; Change duty and Backup work there. On wide screens: filters in the left column.
+## v0.206 — Storylines, Brewing, following
+- [ ] Log → 📖 Stories: Brewing, Storylines, Moments. Brewing groups items (Love, Trouble, Cases and the brig…) and names link to files.
+- [ ] Two crew who hate each other become a feud storyline; open it and read the updates; making peace ends it.
+- [ ] A new couple gets a romance storyline; a case waiting for you shows as a storyline and in Brewing; ruling on it closes it with the sentence.
+- [ ] ⭐ Follow someone from their file: the 📖 Storylines section shows their stories; new Brewing items about them land in the log with 🔮 and a toast.
+- [ ] Menu → switches: turning storylines off hides Brewing and Storylines (Moments stay).
