@@ -4140,5 +4140,31 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const E = freshSim(); E.newGame(2002); E.createCaptain({ name: { first: 'O', last: 'Ff' } }); E.S.cfg.sickness = 'off'; const q = E.S.order.map(id => E.S.people[id]).find(x => !x.isCaptain); ok(!E.infect(q, 'sniffles'), 'Off: nobody gets sick');
   SICK_ON = false;
 }
+// ---- 201. v0.201: hub v5: Drive saves, photos, big stations ----
+{
+  const FLEETC = require('../js/fleet.js'), src = fs.readFileSync(path.join(ROOT, 'hub', 'Code.gs'), 'utf8'), hub = FLEETC.hubFromSource(src, 'pw');
+  const A = { id: 'shipAAAA', name: 'Gale', captain: 'Mat' }, B = { id: 'shipBBBB', name: 'Lark', captain: 'Kim' }, Cc = { id: 'shipCCCC', name: 'Wren', captain: 'Jo' }, c = (ship, o) => hub(Object.assign({ pass: 'pw', ship }, o));
+  for (const x of [A, B, Cc]) c(x, { act: 'join' });
+  ok(c(A, { act: 'sync' }).drive === true, 'hub v5 reports Drive is ready');
+  for (let i = 0; i < 7; i++) ok(c(A, { act: 'dsave', slot: 'auto', name: 'Gale day ' + i, day: i, v: '0.201', data: '{"t":' + i + '}' }).ok, 'save to Drive ' + i);
+  const L = c(A, { act: 'dlist' }); ok(L.ok && L.saves.length === 5, 'Drive keeps the newest 5 copies of a slot (' + L.saves.length + ')');
+  const newest = L.saves.sort((a, b) => b.at - a.at || b.day - a.day)[0]; ok(c(A, { act: 'dload', id: newest.id }).data === '{"t":6}', 'load the newest copy back');
+  ok(!c(B, { act: 'dload', id: newest.id }).ok, 'another ship can’t load our save');
+  ok(c(A, { act: 'ddel', slot: 'auto' }).n === 5 && c(A, { act: 'dlist' }).saves.length === 0, 'delete a slot');
+  const jpg = Buffer.from('fake jpeg bytes').toString('base64');
+  ok(c(A, { act: 'phput', data: jpg, cap: 'Hello', day: 3, to: B.id }).ok, 'send a photo to a fleetmate');
+  ok(c(A, { act: 'phput', data: jpg, cap: 'All of you', day: 3, to: 'fleet' }).ok, 'share a photo with the fleet');
+  const sB = c(B, { act: 'sync', photoSince: 0 }); ok(sB.photos.length === 2, 'the fleetmate hears about both photos');
+  const sC = c(Cc, { act: 'sync', photoSince: 0 }); ok(sC.photos.length === 1 && sC.photos[0].to === 'fleet', 'others only see the fleet one');
+  const pl = c(Cc, { act: 'phlist' }).photos; ok(pl.length === 1 && c(Cc, { act: 'phget', id: pl[0].id }).data === jpg, 'fetch a shared photo');
+  const priv = c(B, { act: 'phlist' }).photos.find(x => x.to === B.id); ok(priv && !c(Cc, { act: 'phget', id: priv.id }).ok, 'a private photo stays private');
+  ok(!c(Cc, { act: 'phdel', id: priv.id }).ok && c(A, { act: 'phdel', id: priv.id }).ok, 'only the sender deletes a photo');
+  const big = 'x'.repeat(500000); ok(c(A, { act: 'stfound', id: 'stBIGONE', name: 'Big', sys: 's', data: big }).ok, 'a station too big for the Sheet goes to Drive');
+  ok(c(A, { act: 'stget', id: 'stBIGONE' }).data === big, 'and comes back whole');
+  ok(c(A, { act: 'stput', id: 'stBIGONE', data: 'small' }).ok && c(A, { act: 'stget', id: 'stBIGONE' }).data === 'small', 'when it shrinks it moves back into the Sheet');
+  const old = FLEETC.hubFromSource(src, 'pw', { noDrive: true }); old({ pass: 'pw', ship: A, act: 'join' });
+  ok(old({ pass: 'pw', ship: A, act: 'sync' }).drive === false && old({ pass: 'pw', ship: A, act: 'dsave', data: 'x' }).code === 'drive', 'without Drive permission the hub says what to do');
+  ok(!old({ pass: 'pw', ship: A, act: 'stfound', id: 'stBIGTWO', name: 'B', sys: 's', data: big }).ok, 'and big stations are still refused');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

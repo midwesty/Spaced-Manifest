@@ -15,24 +15,30 @@
         Copy the link ending in /exec. Players paste it and the password into Space → Comms.
    Updating later: paste the new file, then Deploy → Manage deployments → Edit (pencil) →
    Version: New version → Deploy. The link stays the same.
+   Version 5 (v0.201) also keeps files in your Google Drive (saves, photos, big stations), in a folder
+   it makes itself: "SPACED Manifest – fleet files". After pasting it, pick "setup" and press Run once
+   so Google asks for Drive permission, then deploy the new version. The files stay private to you;
+   players only reach them through this hub, with the fleet password.
 
    Host tools, right in the Sheet:
      - Remove a player: in the Members tab, type removed in their status cell.
      - Everything else (Mail, Feed, Gale) is the game's own record; it trims itself. */
 
-var HUB_V = 4;   // 4 (v0.72): space stations   // 2 (v0.67): room for each ship's galaxy, position and colonies; 3 (v0.68): ship plans for viewing
+var HUB_V = 5;   // 5 (v0.201): Drive saves, photos, big stations   // 4 (v0.72): space stations   // 2 (v0.67): room for each ship's galaxy, position and colonies; 3 (v0.68): ship plans for viewing
 var TABS = {
   Members: ['shipId', 'ship', 'captain', 'joined', 'seen', 'status', 'info'],
   Mail: ['id', 'at', 'from', 'fromName', 'to', 'kind', 'payload', 'status', 'updated'],
   Feed: ['n', 'at', 'from', 'fromName', 'kind', 'text'],
   Gale: ['shipId', 'at', 'paper'],
   Ships: ['shipId', 'at', 'parts', 's1', 's2', 's3'],
-  Stations: ['id', 'name', 'sys', 'founder', 'helm', 'helmAt', 'keeper', 'keeperAt', 'at', 'parts', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']
+  Stations: ['id', 'name', 'sys', 'founder', 'helm', 'helmAt', 'keeper', 'keeperAt', 'at', 'parts', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'],
+  Files: ['id', 'at', 'owner', 'ownerName', 'kind', 'slot', 'name', 'day', 'v', 'to', 'cap', 'fileId', 'size']
 };
-var LIMIT = { stCell: 45000, stMax: 360000, helmMs: 600000, keepMs: 180000, snapCell: 45000, snap: 135000, name: 60, text: 300, info: 16000, paper: 20000, payload: 45000, posts: 10, feedKeep: 600, feedTrim: 200, feedSend: 100 };
+var LIMIT = { saveMax: 20000000, saveKeep: 5, slots: 12, photoMax: 3000000, photosPerShip: 60, stDriveMax: 8000000, stCell: 45000, stMax: 360000, helmMs: 600000, keepMs: 180000, snapCell: 45000, snap: 135000, name: 60, text: 300, info: 16000, paper: 20000, payload: 45000, posts: 10, feedKeep: 600, feedTrim: 200, feedSend: 100 };
 
 function setup() {
   var ss = SpreadsheetApp.getActive();
+  try { driveRoot(); } catch (e) {}   // asks for Drive permission the first time
   for (var name in TABS) {
     var sh = ss.getSheetByName(name) || ss.insertSheet(name);
     if (sh.getLastRow() === 0) { sh.appendRow(TABS[name]); sh.setFrozenRows(1); }
@@ -79,6 +85,14 @@ function handle(b) {
     if (b.act === 'sthelm') return stHelm(b, me);
     if (b.act === 'stkeep') return stKeep(b, me);
     if (b.act === 'stput') return stPut(b, me);
+    if (b.act === 'dsave') return dSave(b, me);
+    if (b.act === 'dlist') return dList(me);
+    if (b.act === 'dload') return dLoad(b, me);
+    if (b.act === 'ddel') return dDel(b, me);
+    if (b.act === 'phput') return phPut(b, me);
+    if (b.act === 'phlist') return phList(me);
+    if (b.act === 'phget') return phGet(b, me);
+    if (b.act === 'phdel') return phDel(b, me);
     return { ok: false, error: 'Unknown request.' };
   } finally { lock.releaseLock(); }
 }
@@ -128,7 +142,9 @@ function sync(b, ship, me) {
     watch: watch,
     stations: stList(),
     stMail: stMailFor(me),
-    ships: rows('Ships').reduce(function (o, x) { if (x.shipId !== me.shipId) o[x.shipId] = Number(x.at); return o; }, {})
+    ships: rows('Ships').reduce(function (o, x) { if (x.shipId !== me.shipId) o[x.shipId] = Number(x.at); return o; }, {}),
+    drive: driveOk(),
+    photos: rows('Files').filter(function (f) { return f.kind === 'photo' && Number(f.at) > (Number(b.photoSince) || 0) && f.owner !== me.shipId && (f.to === me.shipId || f.to === 'fleet'); }).map(function (f) { return { id: f.id, at: Number(f.at), from: f.owner, fromName: f.ownerName, to: f.to, cap: f.cap, day: Number(f.day) || 0 }; })
   };
 }
 
@@ -175,14 +191,19 @@ function stList() { return rows('Stations').map(function (x) { return { id: x.id
   helm: stLive(x.helm, x.helmAt, LIMIT.helmMs) ? x.helm : '', keeper: stLive(x.keeper, x.keeperAt, LIMIT.keepMs) ? x.keeper : '' }; }); }
 function stMailFor(me) { return rows('Mail').filter(function (m) { return m.status === 'sent' && /^st/.test(m.to) && stHeldBy(m.to, me.shipId); }).map(function (m) { return { id: m.id, at: Number(m.at), to: m.to, from: m.from, fromName: m.fromName, kind: m.kind, payload: m.payload }; }); }
 function stWrite(x, r, data, extra) {
+  var old = r ? rows('Stations').filter(function (q) { return q._r === r; })[0] : null, oldFile = old && /^DRIVE:/.test(String(old.c1 || '')) ? String(old.c1).slice(6) : '';
+  if (data.length > LIMIT.stCell * 8) {   // v5: too big for the Sheet: the station lives in a Drive file and the Sheet keeps a pointer
+    var f = driveSub('stations').createFile('station-' + x.id + '-' + Date.now() + '.json', data); if (oldFile) trashFile(oldFile);
+    data = 'DRIVE:' + f.getId();
+  } else if (oldFile) trashFile(oldFile);
   var c = []; for (var i = 0; i < 8; i++) c.push(data.slice(i * LIMIT.stCell, (i + 1) * LIMIT.stCell));
   var v = [x.id, x.name, x.sys, x.founder, extra.helm, extra.helmAt, extra.keeper, extra.keeperAt, Date.now(), c.filter(function (q) { return q; }).length].concat(c);
   if (r) put('Stations', r, v); else add('Stations', v);
 }
-function stData(x) { var s = ''; for (var i = 1; i <= 8; i++) s += String(x['c' + i] || ''); return s; }
+function stData(x) { var s = ''; for (var i = 1; i <= 8; i++) s += String(x['c' + i] || ''); if (/^DRIVE:/.test(s)) { try { return DriveApp.getFileById(s.slice(6)).getBlob().getDataAsString(); } catch (e) { return ''; } } return s; }
 function stFound(b, me) {
   if (!okId(b.id) || !/^st/.test(b.id) || stRow(b.id)) return { ok: false, error: 'Bad station id.' };
-  if (typeof b.data !== 'string' || b.data.length > LIMIT.stMax) return { ok: false, error: 'The station is too big to store.' };
+  if (typeof b.data !== 'string' || b.data.length > (driveOk() ? LIMIT.stDriveMax : LIMIT.stMax)) return { ok: false, error: 'The station is too big to store.' };
   var now = Date.now(); stWrite({ id: b.id, name: txt(b.name, 40), sys: txt(b.sys, 80), founder: me.ship }, null, b.data, { helm: me.shipId, helmAt: now, keeper: '', keeperAt: 0 });
   post(me.shipId, me.ship, 'station', me.ship + ' founded the space station ' + txt(b.name, 40) + '.');
   return { ok: true, now: now };
@@ -208,7 +229,7 @@ function stKeep(b, me) {   // keep a station running in the background when nobo
 function stPut(b, me) {
   var x = stRow(String(b.id || '')); if (!x) return { ok: false, error: 'No such station.' };
   if (!stHeldBy(x.id, me.shipId)) return { ok: false, error: 'You don’t have the helm (or keep) of that station any more.', code: 'lost' };
-  if (typeof b.data !== 'string' || b.data.length > LIMIT.stMax) return { ok: false, error: 'The station is too big to store.' };
+  if (typeof b.data !== 'string' || b.data.length > (driveOk() ? LIMIT.stDriveMax : LIMIT.stMax)) return { ok: false, error: 'The station is too big to store.' };
   var helmNow = stLive(x.helm, x.helmAt, LIMIT.helmMs) && x.helm === me.shipId;
   stWrite({ id: x.id, name: txt(b.name, 40) || x.name, sys: typeof b.sys === 'string' ? txt(b.sys, 80) : x.sys, founder: x.founder }, x._r, b.data, helmNow ? { helm: b.release ? '' : me.shipId, helmAt: b.release ? 0 : Date.now(), keeper: x.keeper, keeperAt: x.keeperAt } : { helm: '', helmAt: 0, keeper: me.shipId, keeperAt: Date.now() });
   return { ok: true };
@@ -230,6 +251,54 @@ function leave(me) {
   post(me.shipId, me.ship, 'leave', me.ship + ' left the fleet. Signal lost.');
   return { ok: true };
 }
+
+/* ---------- v5: files in the host's Google Drive: saves (a few older copies each), photos, big stations.
+   Nothing is shared publicly; games only reach a file through this hub, with the fleet password. ---------- */
+function driveRoot() {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('DRIVE_FOLDER');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  var f = DriveApp.createFolder('SPACED Manifest – fleet files'); props.setProperty('DRIVE_FOLDER', f.getId()); return f;
+}
+function driveSub(name) { var r = driveRoot(), it = r.getFoldersByName(name); return it.hasNext() ? it.next() : r.createFolder(name); }
+function driveOk() { try { driveRoot(); return true; } catch (e) { return false; } }
+function trashFile(id) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} }
+function noDrive() { return { ok: false, error: 'The fleet sheet can’t use Drive yet. The host: open the script, pick setup, press Run once and approve Drive.', code: 'drive' }; }
+function fileRows(f) { return rows('Files').filter(f); }
+function dSave(b, me) {
+  if (!driveOk()) return noDrive();
+  var slot = txt(b.slot, 40).replace(/[^A-Za-z0-9_-]/g, '') || 'auto';
+  if (typeof b.data !== 'string' || !b.data.length || b.data.length > LIMIT.saveMax) return { ok: false, error: 'That save is too big for Drive.' };
+  var mine = fileRows(function (x) { return x.kind === 'save' && x.owner === me.shipId; }), slots = {}; mine.forEach(function (x) { slots[x.slot] = 1; });
+  if (!slots[slot] && Object.keys(slots).length >= LIMIT.slots) return { ok: false, error: 'Drive holds ' + LIMIT.slots + ' saves per ship. Delete one first.' };
+  var now = Date.now(), id = 'd' + now.toString(36) + Math.floor(Math.random() * 1e6).toString(36), f = driveSub('saves').createFile(me.shipId + '-' + slot + '-' + now + '.json', b.data);
+  add('Files', [id, now, me.shipId, me.ship, 'save', slot, txt(b.name, 60), Number(b.day) || 0, txt(b.v, 20), '', '', f.getId(), b.data.length]);
+  var vers = fileRows(function (x) { return x.kind === 'save' && x.owner === me.shipId && x.slot === slot; }).sort(function (a, c) { return Number(c.at) - Number(a.at) || c._r - a._r; });
+  var gone = vers.slice(LIMIT.saveKeep); for (var i = 0; i < gone.length; i++) trashFile(gone[i].fileId);
+  delRows('Files', gone.map(function (x) { return x._r; }));
+  return { ok: true, id: id, at: now };
+}
+function dList(me) { if (!driveOk()) return noDrive(); return { ok: true, saves: fileRows(function (x) { return x.kind === 'save' && x.owner === me.shipId; }).map(function (x) { return { id: x.id, at: Number(x.at), slot: x.slot, name: x.name, day: Number(x.day) || 0, v: x.v, size: Number(x.size) || 0 }; }) }; }
+function dLoad(b, me) { var x = fileRows(function (q) { return q.kind === 'save' && q.id === String(b.id) && q.owner === me.shipId; })[0]; if (!x) return { ok: false, error: 'No such save.' };
+  try { return { ok: true, data: DriveApp.getFileById(x.fileId).getBlob().getDataAsString(), at: Number(x.at) }; } catch (e) { return { ok: false, error: 'That file is gone from Drive.' }; } }
+function dDel(b, me) { var L = fileRows(function (q) { return q.kind === 'save' && q.owner === me.shipId && (q.slot === String(b.slot) || q.id === String(b.id)); }); for (var i = 0; i < L.length; i++) trashFile(L[i].fileId); delRows('Files', L.map(function (x) { return x._r; })); return { ok: true, n: L.length }; }
+function phPut(b, me) {
+  if (!driveOk()) return noDrive();
+  if (typeof b.data !== 'string' || !/^[A-Za-z0-9+\/=]+$/.test(b.data) || b.data.length > LIMIT.photoMax) return { ok: false, error: 'That photo is too big.' };
+  var to = String(b.to || ''); if (to && to !== 'fleet') { var t = findMember(to); if (!t || t.status !== 'active' || t.shipId === me.shipId) return { ok: false, error: 'That ship is not in the fleet.' }; }
+  var mine = fileRows(function (x) { return x.kind === 'photo' && x.owner === me.shipId; }).sort(function (a, c) { return Number(a.at) - Number(c.at); });
+  if (mine.length >= LIMIT.photosPerShip) { trashFile(mine[0].fileId); delRows('Files', [mine[0]._r]); }
+  var now = Date.now(), id = 'p' + now.toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+  var f = driveSub('photos').createFile(Utilities.newBlob(Utilities.base64Decode(b.data), 'image/jpeg', me.shipId + '-' + id + '.jpg'));
+  add('Files', [id, now, me.shipId, me.ship, 'photo', '', '', Number(b.day) || 0, '', to, txt(b.cap, 80), f.getId(), b.data.length]);
+  if (to === 'fleet') post(me.shipId, me.ship, 'photo', me.ship + ' shared a photo with the fleet' + (b.cap ? ': ' + txt(b.cap, 80) : '.'));
+  else if (to) post(me.shipId, me.ship, 'photo', me.ship + ' sent a photo to ' + findMember(to).ship + (b.cap ? ': ' + txt(b.cap, 80) : '.'));
+  return { ok: true, id: id, at: now };
+}
+function phList(me) { if (!driveOk()) return noDrive(); return { ok: true, photos: fileRows(function (x) { return x.kind === 'photo' && (x.owner === me.shipId || x.to === me.shipId || x.to === 'fleet'); }).map(function (x) { return { id: x.id, at: Number(x.at), from: x.owner, fromName: x.ownerName, to: x.to, cap: x.cap, day: Number(x.day) || 0, mine: x.owner === me.shipId }; }) }; }
+function phGet(b, me) { var x = fileRows(function (q) { return q.kind === 'photo' && q.id === String(b.id) && (q.owner === me.shipId || q.to === me.shipId || q.to === 'fleet'); })[0]; if (!x) return { ok: false, error: 'No such photo.' };
+  try { return { ok: true, data: Utilities.base64Encode(DriveApp.getFileById(x.fileId).getBlob().getBytes()) }; } catch (e) { return { ok: false, error: 'That photo is gone from Drive.' }; } }
+function phDel(b, me) { var x = fileRows(function (q) { return q.kind === 'photo' && q.id === String(b.id) && q.owner === me.shipId; })[0]; if (!x) return { ok: false, error: 'Only the ship that took it can delete it.' }; trashFile(x.fileId); delRows('Files', [x._r]); return { ok: true }; }
+function delRows(name, rs) { rs = rs.slice().sort(function (a, c) { return c - a; }); var sh = sheet(name); for (var i = 0; i < rs.length; i++) sh.deleteRows(rs[i], 1); }
 
 /* ---------- sheet helpers ---------- */
 function sheet(name) { var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(name); if (!sh) { setup(); sh = ss.getSheetByName(name); } return sh; }

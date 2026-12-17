@@ -1428,6 +1428,13 @@
    "title": "Health",
    "text": "Sickness spreads between people who share quarters, work in the same room or pass in the halls, and comes aboard with transfers, docked ships, visitors and traders. The sick show ☣ and their illness; ⚠ marks anyone at risk (the elderly, babies, the already weak). Get them to the med bay: care there shortens it and makes deaths far less likely. Quarantine the sick, trace who they've been close to, put masks on (by law in the Council, or by order), and make vaccines for illnesses you've seen. Set how hard it hits, or turn it off.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:drive",
+   "cat": "fleet",
+   "title": "Fleet Drive",
+   "text": "With the fleet sheet's Drive, a copy of your game goes to the host's Google Drive once a game day (Auto), and Drive keeps the newest 5 so you can roll back. Save named copies there too. Photos can go to your album in Drive, be shared with the whole fleet, or be sent to one fleetmate, who gets a notice. Stations that outgrow the Sheet move to Drive by themselves. The fleet link and password are never put in a save.",
+   "_placeholder": true
   }
  ],
  "fixes": {

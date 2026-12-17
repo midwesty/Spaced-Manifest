@@ -1095,3 +1095,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Council → Masks law; or with the council off, the masks order on the Health page.
 - [ ] On the deck, sick people cough and walk slower.
 - [ ] Set it to Off: nobody gets sick.
+## v0.201 — fleet sheet Drive (after the hub update)
+- [ ] Host: paste the new script, run setup (approve Drive), deploy a new version. A folder "SPACED Manifest – fleet files" appears in Drive.
+- [ ] Menu → 💾 Saved games → Fleet Drive: an Auto copy appears after a game day; Save to Drive makes a named one; Load / Roll back works; on another device in the fleet too.
+- [ ] Menu → 🖼 Photos: share a photo with the fleet and send one to a friend. They see a 📷 line in the log and the photo under Fleet album / Sent to us.
+- [ ] A big station saves without the "too big" warning.

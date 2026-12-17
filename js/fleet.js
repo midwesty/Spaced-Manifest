@@ -30,19 +30,27 @@ function makeShim(password) {
   };
   ss.insertSheet('Sheet1');
   const props = { FLEET_PASSWORD: password };
+  const files = {}, folders = {}; let fid = 0;   // v0.201: an in-memory Drive
+  const mkFolder = name => { const id = 'F' + (++fid), f = { id, name, kids: [], getId: () => id, getFoldersByName: n => { const L = f.kids.filter(k => k.name === n); let i = 0; return { hasNext: () => i < L.length, next: () => L[i++] }; }, createFolder: n => { const k = mkFolder(n); f.kids.push(k); return k; },
+    createFile: (a, b) => { const id2 = 'f' + (++fid), blob = typeof a === 'string' ? { str: String(b), bytes: null } : a; files[id2] = { id: id2, blob, trashed: false }; return { getId: () => id2 }; } }; folders[id] = f; return f; };
+  const B64 = typeof btoa === 'function' ? { enc: u => { let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }, dec: b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; } } : { enc: u => Buffer.from(u).toString('base64'), dec: b => new Uint8Array(Buffer.from(b, 'base64')) };
+  const DriveApp = { createFolder: mkFolder, getFolderById: id => { if (!folders[id]) throw new Error('no folder'); return folders[id]; },
+    getFileById: id => { const f = files[id]; if (!f || f.trashed) throw new Error('no file'); return { setTrashed: v => { f.trashed = !!v; }, getBlob: () => ({ getDataAsString: () => f.blob.str != null ? f.blob.str : '', getBytes: () => f.blob.bytes || new Uint8Array(0) }) }; } };
+  const Utilities = { newBlob: (bytes, mime, name) => ({ str: null, bytes, mime, name }), base64Decode: b => B64.dec(b), base64Encode: u => B64.enc(u) };
   return {
     SpreadsheetApp: { getActive: () => ss },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] == null ? null : String(props[k]) }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] == null ? null : String(props[k]), setProperty: (k, v) => { props[k] = v; } }) },
+    DriveApp, Utilities, _files: files,
     LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => ({ setMimeType() { return this; }, getContent: () => s }) },
     _props: props, _ss: ss
   };
 }
 /* build a hub function from the Code.gs text; returns body → reply object */
-function hubFromSource(src, password) {
+function hubFromSource(src, password, opts) {
   const shim = makeShim(password);
-  const make = new Function('SpreadsheetApp', 'PropertiesService', 'LockService', 'ContentService', src + '\nreturn { doPost: doPost, setup: setup };');
-  const hub = make(shim.SpreadsheetApp, shim.PropertiesService, shim.LockService, shim.ContentService);
+  const make = new Function('SpreadsheetApp', 'PropertiesService', 'LockService', 'ContentService', 'DriveApp', 'Utilities', src + '\nreturn { doPost: doPost, setup: setup };');
+  const hub = make(shim.SpreadsheetApp, shim.PropertiesService, shim.LockService, shim.ContentService, opts && opts.noDrive ? undefined : shim.DriveApp, shim.Utilities);
   hub.setup();
   const call = body => JSON.parse(hub.doPost({ postData: { contents: JSON.stringify(body) } }).getContent());
   call.shim = shim;

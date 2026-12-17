@@ -3339,6 +3339,47 @@ function wireInstall(m) {
       <p class="muted" style="font-size:.88rem">${isIOS() ? '<strong>Your save:</strong> on iPhone the home-screen app keeps its own save, separate from Safari. Before installing, use Menu → Export save file here, then Import save file inside the app.' : 'Your save carries over to the installed app.'}</p>`);
   };
 }
+/* ---------- v0.201: the fleet sheet's Drive: saves with older copies, and photo albums. Saves never carry the fleet link or password. ---------- */
+const driveOn = () => { const F = HOME.S.fh; return !!(F && F.drive && fleetLive()); };
+async function driveSaveData() { const o = JSON.parse(HOME.serialize()); if (o.fh) { delete o.fh.url; delete o.fh.pass; } const j = JSON.stringify(o); try { return await stPack(j); } catch (e) { return j; } }
+async function driveSave(slot, name) {
+  if (!driveOn()) return 'Needs the fleet sheet update (version 5) and a fleet link.'; if (atHelm()) return 'Go back to your own ship first.'; HOME.S.lastReal = Date.now();
+  const data = await driveSaveData();
+  try { const r = await FLEET.call(fleetCfg(), { act: 'dsave', ship: shipCard(), slot, name, day: Math.floor(HOME.S.t / HOME.DAY) + 1, v: HOME.VERSION, data }); return r.ok ? '' : r.error || 'Not saved.'; } catch (e) { return e.message || String(e); }
+}
+function driveAutoBackup(F) {   // once a game day, a copy to Drive (the hub keeps the newest 5)
+  if (!driveOn() || UI.driveBusy || window.SIM !== HOME) return; const day = Math.floor(HOME.S.t / HOME.DAY); if (F.driveDay === day) return; UI.driveBusy = true;
+  driveSave('auto', HOME.bareShip(HOME.S.shipName) + ', day ' + (day + 1)).then(e => { if (!e) F.driveDay = day; else console.warn('drive backup:', e); }).finally(() => { UI.driveBusy = false; });
+}
+async function driveLoad(id) {
+  const cfg = fleetCfg(), r = await FLEET.call(cfg, { act: 'dload', ship: shipCard(), id }); if (!r.ok) throw new Error(r.error || 'Couldn’t load it.');
+  const o = JSON.parse(await stUnpack(r.data)); if (!o.people || !o.rooms) throw new Error('Not a SPACED: Manifest save');
+  if (S.cfg.ironman && !(o.seed === S.seed && (o.t || 0) >= S.t)) throw new Error('This ship is Ironman: only a newer copy of this same voyage can be loaded');
+  SIM.load(o); S = SIM.S; if (S.fh) { S.fh.url = cfg.url; S.fh.pass = cfg.pass; } await save(); renderGame();
+}
+async function driveSlotsHTML() {
+  if (!fleetLive()) return ''; if (!HOME.S.fh.drive) return `<section class="card" style="margin-top:8px"><h3 style="margin:0 0 4px">☁ Fleet Drive</h3><p class="muted" style="margin:0;font-size:.88rem">Saving to Drive needs the fleet sheet update (version 5): the host pastes the new script, runs setup once and redeploys.</p></section>`;
+  let L = []; try { const r = await FLEET.call(fleetCfg(), { act: 'dlist', ship: shipCard() }); if (r.ok) L = r.saves; } catch (e) {}
+  const by = {}; for (const x of L) (by[x.slot] = by[x.slot] || []).push(x); for (const k in by) by[k].sort((a, b) => b.at - a.at);
+  return `<section class="card" style="margin-top:8px" id="drivebox"><h3 style="margin:0 0 4px">☁ Fleet Drive</h3><p class="muted" style="margin:0 0 6px;font-size:.85rem">Copies kept in the fleet host's Google Drive, safe if this device is lost. A copy goes up once a game day by itself (Auto); Drive keeps the newest 5 of each, so you can roll back.</p>
+    <div class="row" style="gap:6px;align-items:flex-end;flex-wrap:wrap"><label class="field" style="margin:0;flex:1"><span>Name</span><input id="dvname" maxlength="40" value="${esc(HOME.bareShip(HOME.S.shipName) + ', day ' + (Math.floor(HOME.S.t / HOME.DAY) + 1))}"></label><button class="btn" id="dvsave">☁ Save to Drive</button></div>
+    ${Object.keys(by).length ? `<ul class="plain">${Object.entries(by).map(([slot, vs]) => `<li style="display:block;padding:6px 0;border-bottom:1px solid var(--line)"><strong>${slot === 'auto' ? '⟳ Auto' : esc(vs[0].name)}</strong> <button class="btn small danger" data-dvdel="${esc(slot)}">Delete</button><ol class="plain" style="margin:4px 0 0 8px">${vs.map((x, i) => `<li style="font-size:.88rem">${i ? 'Older: ' : 'Newest: '}${esc(x.name)} · day ${x.day} · ${new Date(x.at).toLocaleString()} <button class="btn small" data-dvload="${esc(x.id)}">${i ? 'Roll back to this' : 'Load'}</button></li>`).join('')}</ol></li>`).join('')}</ul>` : '<p class="muted" style="font-size:.88rem">Nothing in Drive yet.</p>'}</section>`;
+}
+function wireDrive(sh, reopen) {
+  const b = sh.querySelector('#dvsave'); if (b) b.onclick = async () => { b.disabled = true; const slot = 'n' + Date.now().toString(36), e = await driveSave(slot, sh.querySelector('#dvname').value.trim().slice(0, 40) || 'Saved game'); b.disabled = false; if (e) { AUDIO.play('error'); return toast(e); } AUDIO.play('confirm'); toast('Saved to Drive.'); reopen(); };
+  sh.querySelectorAll('[data-dvload]').forEach(x => x.onclick = async () => { if (atHelm()) return toast('Go back to your own ship first.'); if (!confirm('Load this copy from Drive? Your current game is replaced (its autosave stays in Older autosaves).')) return; try { await driveLoad(x.dataset.dvload); closeSheet(true); toast('Loaded from Drive.'); } catch (e) { toast(e.message); } });
+  sh.querySelectorAll('[data-dvdel]').forEach(x => x.onclick = async () => { if (!confirm('Delete this save and its older copies from Drive?')) return; try { await FLEET.call(fleetCfg(), { act: 'ddel', ship: shipCard(), slot: x.dataset.dvdel }); } catch (e) {} reopen(); });
+}
+async function shareLocalPhoto(ph, to) {   // to: '' (my album), 'fleet', or a ship id
+  if (!driveOn()) return 'Sharing photos needs the fleet sheet update (version 5).';
+  try { const r = await FLEET.call(fleetCfg(), { act: 'phput', ship: shipCard(), data: String(ph.url).replace(/^data:image\/\w+;base64,/, ''), cap: ph.cap || '', day: ph.day || 0, to }); return r.ok ? '' : r.error || 'Not sent.'; } catch (e) { return e.message || String(e); }
+}
+async function fleetPhotosHTML(tab) {
+  let L = []; try { const r = await FLEET.call(fleetCfg(), { act: 'phlist', ship: shipCard() }); if (r.ok) L = r.photos; } catch (e) { return '<p class="bad">Couldn’t reach the fleet sheet.</p>'; }
+  const me = HOME.S.fh.id, pick = tab === 'mine' ? L.filter(x => x.mine) : tab === 'fleet' ? L.filter(x => x.to === 'fleet') : L.filter(x => x.to === me); pick.sort((a, b) => b.at - a.at);
+  return pick.length ? `<div class="photogrid">${pick.map(x => `<figure><img data-phid="${esc(x.id)}" alt="${esc((x.cap ? x.cap + '. ' : '') + 'Photo from the ' + HOME.bareShip(x.fromName) + ', day ' + x.day)}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><figcaption>${esc(x.cap || 'Day ' + x.day)} <span class="muted">· the ${esc(HOME.bareShip(x.fromName))}${x.mine ? (x.to === 'fleet' ? ', shared with the fleet' : x.to ? ', sent to the ' + esc(HOME.bareShip(((HOME.S.fh.members || []).find(m => m.id === x.to) || {}).ship || 'a fleetmate')) : '') : ''}</span>${x.mine ? `<button class="btn small danger" data-phrdel="${esc(x.id)}">Delete</button>` : ''}</figcaption></figure>`).join('')}</div>` : '<p class="muted">Nothing here yet.</p>';
+}
+async function loadFleetImgs(root) { for (const im of root.querySelectorAll('img[data-phid]')) { try { const r = await FLEET.call(fleetCfg(), { act: 'phget', ship: shipCard(), id: im.dataset.phid }); if (r.ok) im.src = 'data:image/jpeg;base64,' + r.data; } catch (e) {} } }
 /* ---------- v0.199: keys, photo mode, saved games, Ironman ---------- */
 const KEYDEF = [['liveView', 'Open or close the live view', 'm', 'g'], ['deckPrev', 'Live view: the deck above', ',', 'g'], ['deckNext', 'Live view: the deck below', '.', 'g'], ['photo', 'Photo mode', 'p', 'g'], ['catalog', 'Building: open the room list', 'b', 'g'], ['rotate', 'Building: turn the room', 'r', 'g'],
   ['fwd', 'First person: forward', 'w', 'fp'], ['back', 'First person: back', 's', 'fp'], ['left', 'First person: step left', 'a', 'fp'], ['right', 'First person: step right', 'd', 'fp'], ['turnL', 'First person: turn left', 'q', 'fp'], ['turnR', 'First person: turn right', 'e', 'fp'], ['up', 'Free camera: up', 'r', 'fp'], ['down', 'Free camera: down', 'f', 'fp']];
@@ -3413,11 +3454,18 @@ function photoFilter(g, x, y, w, h, f) {   // the same filters as on screen, dra
     d[i] = Math.max(0, Math.min(255, r)); d[i + 1] = Math.max(0, Math.min(255, gg)); d[i + 2] = Math.max(0, Math.min(255, b)); }
   g.putImageData(im, x, y);
 }
-async function openPhotos() {
+function photoTabs(tab) { return `<div class="pal" role="tablist" aria-label="Which photos" style="margin-bottom:6px">${[['device', 'This device'], ['mine', '☁ My album'], ['fleet', 'Fleet album'], ['shared', 'Sent to us']].map(([k, l]) => `<button role="tab" aria-selected="${tab === k}" aria-pressed="${tab === k}" data-phtab="${k}">${l}</button>`).join('')}</div>`; }
+function wirePhotoTabs(sh) { sh.querySelectorAll('[data-phtab]').forEach(b => b.onclick = () => { closeSheet(true); openPhotos(b.dataset.phtab); }); }
+async function openPhotos(tab) {
+  tab = tab || UI.photoTab || 'device'; UI.photoTab = tab; UI.photoNew = 0; const fl = fleetLive() && HOME.S.fh.drive;
+  if (tab !== 'device' && fl) { openSheet(`<h2 tabindex="-1" id="phhead">🖼 Photos</h2>${photoTabs(tab)}<div id="phbody"><p class="muted">Loading…</p></div>`, async sh => { wirePhotoTabs(sh); const b = sh.querySelector('#phbody'); b.innerHTML = await fleetPhotosHTML(tab); loadFleetImgs(b);
+      b.querySelectorAll('[data-phrdel]').forEach(x => x.onclick = async () => { if (!confirm('Delete this photo from the fleet sheet?')) return; try { await FLEET.call(fleetCfg(), { act: 'phdel', ship: shipCard(), id: x.dataset.phrdel }); } catch (e) {} closeSheet(true); openPhotos(tab); }); focusSel('#phhead'); }); return; }
   const list = (await STORE.get('photos').catch(() => null)) || []; UI.photoN = list.length;
-  openSheet(`<h2 tabindex="-1" id="phhead">🖼 Photos (${list.length})</h2><p class="muted" style="font-size:.85rem;margin:0 0 6px">Kept on this device (the newest 40). Download any you want to keep for good.${V3D.ok ? ' Take more with 📷 Photo mode on the Ship tab (' + esc(keyName(keyOf('photo'))) + ').' : ''}</p>
-    ${list.length ? `<div class="photogrid">${list.map(ph => `<figure><img src="${ph.url}" alt="${esc((ph.cap ? ph.cap + '. ' : '') + 'Photo of the ' + ph.ship + ', day ' + ph.day)}"><figcaption>${esc(ph.cap || 'Day ' + ph.day)}<span class="row" style="gap:4px"><button class="btn small" data-phdl="${ph.id}">⬇ Download</button><button class="btn small danger" data-phdel="${ph.id}">Delete</button></span></figcaption></figure>`).join('')}</div>` : '<p class="muted">No photos yet.</p>'}`, sh => {
+  openSheet(`<h2 tabindex="-1" id="phhead">🖼 Photos (${list.length})</h2>${fl ? photoTabs('device') : ''}<p class="muted" style="font-size:.85rem;margin:0 0 6px">Kept on this device (the newest 40). Download any you want to keep for good.${V3D.ok ? ' Take more with 📷 Photo mode on the Ship tab (' + esc(keyName(keyOf('photo'))) + ').' : ''}</p>
+    ${list.length ? `<div class="photogrid">${list.map(ph => `<figure><img src="${ph.url}" alt="${esc((ph.cap ? ph.cap + '. ' : '') + 'Photo of the ' + ph.ship + ', day ' + ph.day)}"><figcaption>${esc(ph.cap || 'Day ' + ph.day)}<span class="row" style="gap:4px"><button class="btn small" data-phdl="${ph.id}">⬇ Download</button>${fl ? `<button class="btn small" data-phup="${ph.id}" data-to="">☁ My album</button><button class="btn small" data-phup="${ph.id}" data-to="fleet">Share with the fleet</button><select data-phto="${ph.id}" aria-label="Send to a fleetmate"><option value="">Send to…</option>${(HOME.S.fh.members || []).filter(m => m.id !== HOME.S.fh.id && m.status === 'active').map(m => `<option value="${esc(m.id)}">the ${esc(m.ship)}</option>`).join('')}</select>` : ''}<button class="btn small danger" data-phdel="${ph.id}">Delete</button></span></figcaption></figure>`).join('')}</div>` : '<p class="muted">No photos yet.</p>'}`, sh => {
     sh.querySelectorAll('[data-phdl]').forEach(b => b.onclick = () => { const ph = list.find(x => x.id === b.dataset.phdl); if (!ph) return; const a = document.createElement('a'); a.href = ph.url; a.download = 'spaced-manifest-day' + ph.day + '-' + ph.id + '.jpg'; document.body.appendChild(a); a.click(); a.remove(); });
+    if (fl) { wirePhotoTabs(sh); const up = async (id, to) => { const ph = list.find(x => x.id === id); if (!ph) return; const e = await shareLocalPhoto(ph, to); if (e) { AUDIO.play('error'); return toast(e); } AUDIO.play('confirm'); toast(to === 'fleet' ? 'Shared with the fleet.' : to ? 'Sent. They’ll get a notice at their next check-in.' : 'Added to your album in Drive.'); };
+      sh.querySelectorAll('[data-phup]').forEach(b => b.onclick = () => up(b.dataset.phup, b.dataset.to)); sh.querySelectorAll('[data-phto]').forEach(x => x.onchange = () => { if (x.value) up(x.dataset.phto, x.value); x.value = ''; }); }
     sh.querySelectorAll('[data-phdel]').forEach(b => b.onclick = async () => { const L = list.filter(x => x.id !== b.dataset.phdel); await STORE.put('photos', L); closeSheet(true); openPhotos(); }); focusSel('#phhead'); });
   tip('panel:photos');
 }
@@ -3437,7 +3485,8 @@ async function openSlots() {
     sh.querySelectorAll('[data-slren]').forEach(b => b.onclick = () => { const x = L.find(q => q.id === b.dataset.slren); const n = x && prompt('New name', x.name); if (n && n.trim()) { x.name = n.trim().slice(0, 40); put(L); } });
     sh.querySelectorAll('[data-slexp]').forEach(b => b.onclick = async () => { const x = L.find(q => q.id === b.dataset.slexp); if (!x) return; const j = await STORE.get('slot:' + x.id); STORE.exportFile(typeof j === 'string' ? j : JSON.stringify(j), 'spaced-manifest-' + x.name.replace(/[^\w -]+/g, '').replace(/\s+/g, '-') + '.json'); });
     sh.querySelectorAll('[data-sldel]').forEach(b => b.onclick = async () => { const x = L.find(q => q.id === b.dataset.sldel); if (!x || !confirm('Delete “' + x.name + '”?')) return; try { await STORE.del('slot:' + x.id); } catch (e) {} put(L.filter(q => q.id !== x.id)); });
-    focusSel('#slhead'); });
+    focusSel('#slhead');
+    driveSlotsHTML().then(h => { if (!h || !sh.isConnected) return; sh.insertAdjacentHTML('beforeend', h); wireDrive(sh, () => { closeSheet(true); openSlots(); }); if (HOME.S.fh.drive) tip('panel:drive'); }); });
   tip('panel:slots');
 }
 function viewMenu(m) {
@@ -3457,7 +3506,7 @@ function viewMenu(m) {
    <p class="muted" id="suish" style="font-size:.8rem;margin:0 0 6px">Makes text and buttons smaller or bigger, from 75% to 150%. Works with Larger text.</p>
    <label class="field"><span>Colours</span><select id="scb">${[['', 'Standard'], ['rg', 'Red–green friendly (blue and orange instead)'], ['by', 'Blue–yellow friendly (teal and pink instead)'], ['hc', 'High contrast']].map(([k, l]) => `<option value="${k}"${(st.cb || '') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
    <p class="muted" style="font-size:.8rem;margin:0 0 6px">Status colours, map overlays and graphs change. Everything also has a symbol and words, never colour alone.</p>
-   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" id="skeys">⌨ Keys</button>${V3D.ok ? `<button class="btn small" id="sphoto">📷 Photo mode (${esc(keyName(keyOf('photo')))})</button>` : ''}<button class="btn small" id="sphotos">🖼 Photos (${UI.photoN || 0})</button><button class="btn small" id="sslots">💾 Saved games</button></div>
+   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" id="skeys">⌨ Keys</button>${V3D.ok ? `<button class="btn small" id="sphoto">📷 Photo mode (${esc(keyName(keyOf('photo')))})</button>` : ''}<button class="btn small" id="sphotos">🖼 Photos (${UI.photoN || 0})${UI.photoNew ? ' <span class="badge">' + UI.photoNew + ' new</span>' : ''}</button><button class="btn small" id="sslots">💾 Saved games</button></div>
    ${S.cfg.ironman ? '<p style="margin:6px 0 0"><strong>⚔ Ironman:</strong> one save, no going back. Saved games, older autosaves and admin tools are off for this ship.</p>' : ''}</section>
   <section class="card"><h3>Settings</h3>
    <p style="font-size:.9rem;margin:0 0 6px">Births aboard: <strong>${S.cfg.births === 'paused' ? 'paused' : 'allowed'}</strong>, set by law (Crew → Council).</p>
@@ -4442,7 +4491,7 @@ async function fleetSync() {
   try { const bt = mpInfo(); if (bt) { info.bt = bt;   // v0.135: the fleet battle rides in the check-in. The hub ignores check-ins over its size limit, so make room: the battle comes first
       const big = () => JSON.stringify(info).length > 15000; if (big()) { delete info.hz; info.ev = []; } if (big() && info.st) delete info.st;
       while (big() && bt.lg && bt.lg.length > 8) { const cut = Math.ceil(bt.lg.length / 4); bt.lg = bt.lg.slice(cut); bt.s0 += cut; } } } catch (e) { console.warn('fleet battle info:', e); }
-  const body = { act: 'sync', ship: shipCard(), info, posts: posts.concat(auto).slice(0, 10), since: F.cursor, galeSince: F.galeAt, watch: Object.keys(F.out) };
+  const body = { act: 'sync', ship: shipCard(), info, posts: posts.concat(auto).slice(0, 10), since: F.cursor, galeSince: F.galeAt, watch: Object.keys(F.out), photoSince: F.photoAt || 0 };
   if (galeNew) body.gale = JSON.stringify(Object.assign({}, galeNew, { ship: HOME.S.shipName }));
   let snapK = null; try { snapK = HOME.snapKey(); if (snapK !== F.snapKey || Date.now() - (FST.snapAt || 0) > 300000) { const sn = JSON.stringify(HOME.shipSnapshot()); if (sn.length <= 135000) body.snap = sn; } } catch (e) { console.warn('ship plans:', e); }
   try {
@@ -4452,6 +4501,8 @@ async function fleetSync() {
       if (r.code === 'removed' || r.code === 'member') { HOME.fleetLeave(); toast(r.code === 'removed' ? 'The fleet host removed this ship from the fleet.' : 'This ship is no longer in that fleet. Join again from Space → Comms.', 7000); fleetRefresh(true); return; }
       throw new Error(r.error || 'The hub said no.');
     }
+    F.drive = !!r.drive; if (Array.isArray(r.photos) && r.photos.length) { const nw = r.photos.filter(x => x && x.at > (F.photoAt || 0)); F.photoAt = Math.max(F.photoAt || 0, ...r.photos.map(x => x.at || 0)); if (F.photoSeen) { for (const x of nw) HOME.S.log.push({ t: HOME.S.t, text: '📷 ' + (x.to === 'fleet' ? 'The ' + HOME.bareShip(x.fromName) + ' shared a photo with the fleet' : 'The ' + HOME.bareShip(x.fromName) + ' sent us a photo') + (x.cap ? ': “' + String(x.cap).slice(0, 80) + '”' : '') + '. Menu → Photos.', kind: 'good' }); UI.photoNew = (UI.photoNew || 0) + nw.length; } F.photoSeen = true; } else F.photoSeen = true;   // v0.201
+    try { driveAutoBackup(F); } catch (e) {}
     F.hubV = r.v || 1; F.stations = Array.isArray(r.stations) ? r.stations : F.stations || []; F.stMailIn = Array.isArray(r.stMail) ? r.stMail : []; F.shipsAt = r.ships || F.shipsAt || {}; if (body.snap) { F.snapKey = snapK; FST.snapAt = Date.now(); }
     F.outbox.splice(0, posts.length); if (hz.length) F.hazSent = hz[hz.length - 1].uid; if (galeNew) F.galeSent = galeNew.issue;
     F.members = Array.isArray(r.members) ? r.members.map(m => Object.assign(m, { ship: HOME.bareShip(m.ship) })) : F.members;
@@ -5908,7 +5959,7 @@ async function backupStation(id, X) {   // v0.98.2: each device keeps its last 3
 async function storeStation(id, X, release) {   // save the station back where it lives
   const data = X.serialize(), H = HOME.S; backupStation(id, X);
   if (H.localSt && H.localSt[id]) { H.localSt[id].data = data; H.localSt[id].name = vName(X); H.localSt[id].at = Date.now(); H.localSt[id].sys = X.S.map.trip ? '>' + X.S.map.trip.to : X.S.map.here; return ''; }
-  let packed; try { packed = await stPack(data); } catch (e) { packed = data; } const max = STN().maxSaveChars; STA.size = STA.size || {}; STA.size[id] = { raw: data.length, packed: packed.length, max };
+  let packed; try { packed = await stPack(data); } catch (e) { packed = data; } const max = stMaxChars(); STA.size = STA.size || {}; STA.size[id] = { raw: data.length, packed: packed.length, max };
   if (packed.length > max) { STA.err = X.S.station.name + ' has grown too big to store (' + Math.round(packed.length / 1000) + 'k of ' + Math.round(max / 1000) + 'k, packed). It’s kept on this device; tell Claude.'; return 'The station has grown too big to store.'; }
   if (packed.length > max * 0.8) STA.warn = X.S.station.name + '’s save is ' + Math.round(packed.length / max * 100) + '% full (' + Math.round(packed.length / 1000) + 'k of ' + Math.round(max / 1000) + 'k). Tell Claude before it fills.'; else STA.warn = '';
   try { const r = await FLEET.call(fleetCfg(), { act: 'stput', ship: shipCard(), id, data: packed, name: X.S.station.name, sys: X.stationSysGid(), release: !!release }); if (r.ok) { STA.err = ''; const L = (HOME.S.fh || {}).stations || []; const row = L.find(q => q.id === id); if (row) row.sys = X.stationSysGid(); } return r.ok ? '' : r.error; } catch (e) { return e.message || String(e); }
@@ -6031,8 +6082,9 @@ async function stationDrops() {
       if (!e) H.stationMailQ.splice(H.stationMailQ.indexOf(q), 1); } }
   finally { UI.dropBusy = false; }
 }
+const stMaxChars = () => (HOME.S.fh && HOME.S.fh.drive ? STN().maxDriveChars || 7900000 : STN().maxSaveChars);   // v0.201: with Drive, a station can outgrow the Sheet
 async function stFits(E, payload) {   // v0.196: '' if the station plus these arrivals still fits its save, else a short size note. Measures the packed size (what storage limits), not the raw size.
-  const max = STN().maxSaveChars; let n; try { n = (await stPack(E.serialize() + String(payload || ''))).length; } catch (e) { n = E.serialize().length + String(payload || '').length; }
+  const max = stMaxChars(); let n; try { n = (await stPack(E.serialize() + String(payload || ''))).length; } catch (e) { n = E.serialize().length + String(payload || '').length; }
   return n + 2000 > max ? Math.round(n / 1000) + 'k of ' + Math.round(max / 1000) + 'k' : '';
 }
 window.STFITS = stFits;

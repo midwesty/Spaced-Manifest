@@ -1,5 +1,15 @@
 # Build log
 
+## v0.201.0 — the fleet sheet's Drive: saves, photos, big stations (Dec 17, 2026)
+- **Needs the fleet sheet update (hub version 5).** Until the host updates, everything works as before and these buttons say they need it. Steps for the host:
+  1. Open the fleet Sheet → Extensions → Apps Script. Select everything in Code.gs and paste the new hub/Code.gs over it. Save.
+  2. In the function list at the top pick **setup** and press **Run**. Google asks for permission to use Drive: Advanced → Go to the project → Allow. (The script makes its own folder, "SPACED Manifest – fleet files", in your Drive.)
+  3. Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy. The link stays the same.
+- **☁ Drive saves** (Menu → 💾 Saved games, Fleet Drive): a copy goes up by itself once a game day (Auto) and Drive keeps the newest 5, so you can roll back. Save named copies too (up to 12 per ship). Load any copy on any device in the fleet. Ironman ships can only load a newer copy of the same voyage.
+- Saves sent to Drive never carry the fleet link or password; loading puts this device's link back.
+- **Photos** (Menu → 🖼 Photos) now have tabs: This device, ☁ My album, Fleet album, Sent to us. Each photo on this device can go to your album, be shared with the whole fleet, or be sent to one fleetmate. They get a 📷 line in their log at their next check-in, and it shows under Sent to us. Only the ship that took a photo can delete it.
+- **Big stations**: a station that outgrows the Sheet (360k packed) moves to a Drive file by itself, and back when it shrinks. With Drive a station can grow to about 8 million characters packed.
+- Files stay private to the host's Drive; players only reach them through the hub with the fleet password.
 ## v0.200.0 — sickness (Dec 17, 2026)
 - People can get sick now. Seven illnesses: **Station Sniffles** 🤧, **Void Flu** 🤒, **Cryo Chill** 🥶 (after the long sleep), **Spore Lung** 🍄 and **Glass Cough** 💎 (from fungal and glassform exposure on away missions), **Xeno Fever** 🌡 and **Galley Gut** 🤢 (a dirty galley or no cook).
 - **It spreads by contact**: people who share quarters most, then coworkers in the same room, people passing in the halls, and now and then a door handle. It comes aboard with crew transfers, docked ships, visitors and traders.
