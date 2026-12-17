@@ -713,6 +713,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.relation(dogs, goats) === 'class' && SIM.relation(dogs, hens) === 'none', 'dogs and goats share a class (furred); dogs and chickens do not');
   ok(SIM.canCross(dogs.id, hens.id).length > 0, 'different classes cannot interbreed');
   ok(SIM.canCross(dogs.id, goats.id) === '', 'same class can try');
+  SIM.S.cfg.switches.labStages = false;   // v0.177: these older checks cross instantly; lab stages have their own block
   let tries = 0, before = SIM.S.herds.length; while (SIM.S.herds.length === before && tries++ < 40) SIM.crossbreed(dogs.id, goats.id);
   const hyb = SIM.S.herds.find(h => h.src === 'hybrid');
   ok(hyb && hyb.count === 1 && SIM.herdDef(hyb).label.includes('×'), 'sooner or later a hybrid is born (' + (hyb && SIM.herdDef(hyb).label) + ', ' + tries + ' tries)');
@@ -745,7 +746,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
     const SP = SIM.S.peoples, pid = Object.keys(SP)[0]; SP[pid].contact = 3; SIM.S.map.here = SP[pid].base || SIM.S.map.here;
     const a0 = SP[pid].attitude, w = SIM.canGiftAnimal(hyb.id, pid);
     if (!w) { ok(SIM.giftAnimal(hyb.id, pid) === '' && SP[pid].attitude > a0, 'a breed nobody else has makes a fine gift'); } else ok(true, 'gift skipped here: ' + w);
-    hyb.count = 2; for (const h of SIM.S.herds) if (h !== hyb) h.count = Math.min(h.count, 2); SIM.S.res.medicine = 500; const c0 = SIM.S.herds.length; let tries2 = 0; while (SIM.S.herds.length === c0 && tries2++ < 60) SIM.crossbreed(hyb.id, goats.id);
+    hyb.count = 2; for (const h of SIM.S.herds) if (h !== hyb) h.count = Math.min(h.count, 2); SIM.S.res.medicine = 500; SIM.S.cfg.switches.labStages = false; const c0 = SIM.S.herds.length; let tries2 = 0; while (SIM.S.herds.length === c0 && tries2++ < 60) SIM.crossbreed(hyb.id, goats.id);
     const g2 = SIM.S.herds.find(h => h.src === 'hybrid' && h !== hyb);
     ok(g2 && SIM.herdDef(g2).gen === 3, 'and our breed can be crossed again: a third generation (' + (g2 && SIM.herdDef(g2).label) + ')');
     ok(SIM.breedsAboard() >= 1 && SIM.flows().F.research.some(x => /our own breeds/.test(x.src)), 'breeds aboard feed research and pride'); }
@@ -3919,6 +3920,22 @@ SIM.advance(1440 * 2); sane(SIM.S);
     mom.bornT = { hollow: 2 }; dad.bornT = { hollow: 2 }; const kid = A.makeChild(mom, dad, 'born'); const k = typeof kid === 'string' ? A.S.people[kid] : kid;
     ok(k && typeof k.born === 'number' && k.bornT && k.bornT.hollow >= 2, 'a newborn keeps a birth day and gets born tiers separately: ' + JSON.stringify(k && [k.born, k.bornT])); }
   const B = freshSim(); B.load(A.serialize()); const C = freshSim(); C.load(B.serialize()); ok(C.fingerprint() === B.fingerprint(), 'saves and loads the same');
+}
+
+// ---- 177. v0.177: lab stages for crossbreeding ----
+{
+  const A = freshSim(); A.newGame(1771); A.createCaptain({ name: { first: 'L', last: 'Ab' } }); const S = A.S;
+  S.res.metals = 5000; S.res.parts = 900; S.res.medicine = 500; S.res.food = 500; let sp = null; for (let y = 11; y <= 12 && !sp; y++) for (let x = 8; x <= 24 && !sp; x++) if (!A.canBuild('husbandry', x, y, {})) sp = [x, y]; ok(sp && A.build('husbandry', sp[0], sp[1], {}) === '', 'a pen'); S.rooms.forEach(r => { r.built = true; r.cond = 100; }); if (A.relink) A.relink();
+  S.herds = [{ id: S.uid++, src: 'earth', sp: 'dog', count: 2, tame: 9, health: 90 }, { id: S.uid++, src: 'earth', sp: 'goat', count: 2, tame: 9, health: 90 }]; const dogs = S.herds[0], goats = S.herds[1]; const w0 = A.canCross(dogs.id, goats.id); ok(w0 === '', 'can cross: ' + w0);
+  ok(dogs && goats, 'two herds to cross'); if (dogs && goats) {
+    ok(A.labSlots() === 2, 'two lab slots to start'); const n0 = S.herds.length; ok(A.crossbreed(dogs.id, goats.id) === '' && S.labJobs.length === 1 && S.herds.length === n0, 'a cross goes to the lab instead of being born at once');
+    ok(A.crossbreed(dogs.id, goats.id) === '' && A.canCross(dogs.id, goats.id).includes('lab slot'), 'two at once fills the slots');
+    let born = null; for (let t = 0; t < 40 && !born; t++) { for (const j of S.labJobs) if (j.stage === 'embryo') { /* force the check to take */ } A.advance(A.DAY); born = S.herds.find(h => h.src === 'hybrid'); }
+    const any = born || !S.labJobs.length; ok(any, 'the lab jobs finish within 40 days (born: ' + !!born + ')');
+    if (born) { ok(A.isJuvenile(born), 'a newborn cross is a youngster'); const c = A.mutCost(born); ok(Object.keys(c).every(k => c[k] <= A.D.hb.breeding.mutate.cost[k]), 'exposure costs less for youngsters'); ok(born.genome && born.genome.parents && born.genome.parents.length === 2, 'and remembers both parent lines'); }
+    ok(A.gestDays(1) === A.D.hb.breeding.stages.gestMin && A.gestDays(5) === A.D.hb.breeding.stages.gestMax, 'gestation runs by size');
+    S.cfg.switches.labStages = false; ok(A.labSlots() === 99, 'switch off: no lab stages');
+  }
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

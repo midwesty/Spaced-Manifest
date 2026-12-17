@@ -981,3 +981,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Crossbreed two herds: the new line's Family card names both parents; tap one to jump to it, and its card lists the new line.
 - [ ] Fold the lab bench / vaults away: they stay folded. "Old layout" and "New layout" switch back and forth.
 - [ ] Tell me if the new screen can replace the old one for good.
+
+## v0.177 — crossbreeds take lab time
+- [ ] Crossbreed two herds: 🔬 In the lab appears (embryo check, 2 days), then gestation, then a 🐣 youngster is born.
+- [ ] A third cross while two are in the lab: told the slots are busy.
+- [ ] Expose the youngster: cheaper (cost shown on the list) and no bad reactions while young.
+- [ ] Stop a cross: it asks first, then it's gone.

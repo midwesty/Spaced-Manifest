@@ -1,5 +1,10 @@
 # Build log
 
+## v0.177.0 — genetics pass, step 4: crossbreeds take lab time (Dec 16, 2026)
+- A cross goes to the lab now instead of being born on the spot: ① embryo check after 2 days (did it take? does it look fertile?), ② gestation by size (5 days for the smallest animals up to 20 for the biggest), then it's born.
+- Newborn crosses are youngsters for 10–30 days (by size). While young, exposing them in the mutation lab costs half, works a quarter better, and causes no bad reactions: the time to shape a new line.
+- Lab slots: two crosses at once, three once the mutation lab or a husbandry bay is Mk III. 🔬 In the lab on the Animals screen shows each cross, its stage, days left and a progress bar, with Stop.
+- Pens still grow on their own as before. New switch: Lab stages (Menu → settings); off, crosses are instant like before.
 ## v0.176.0 — genetics pass, step 3: the new Animals screen (Dec 16, 2026)
 - Crew → Animals is a wide-screen layout now, like the Inbox and the people picker: every herd and pet listed on the left (search, sort by name / most animals / most strain / most generations / weakest first, filters for herds, pets, exposed, and ▲ strained or worse), and the one you pick shown in full on the right with all its tools.
 - Each line's card shows its genome, exposures with their upsides and downsides, the strain chip, and a 🌳 Family card: its lineage in words and a bar, what it was crossed from (tap a parent line to jump to it) and the lines bred from it. New crossbreeds remember their parent lines from now on.

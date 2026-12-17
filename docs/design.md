@@ -397,3 +397,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 ## Animals screen (v0.176)
 - Wide-screen list + detail, same look as the people picker. List rows: herds with count, health, generation, exposure chips and strain; pets. Detail: the herd card (all tools) + Family (lineage, parents from genome.parents, offspring lines).
 - The old screen stays reachable (UI.animOld) until Mat retires it.
+
+## Lab stages (v0.177)
+- husbandry.json breeding.stages. S.labJobs [{id, kind:'cross', a, b, stage embryo|gestation, since, until, size, fertile}]. Crossing rolls take/fertile at the embryo check. Born crosses get h.juvUntil. Juvenile: mutCost × juvCostMul, ep × juvEpMul, no strain reactions. Switch labStages.

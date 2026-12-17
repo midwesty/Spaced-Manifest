@@ -326,6 +326,10 @@ def steps(pg, name):
     pg.click('#anlayout'); pg.wait_for_timeout(150)
     if pg.locator('.angrid').count() or pg.locator(f'[data-cull="{hid}"]').count() < 1: errors.append(f'{name}: Old layout did not switch back')
     pg.click('#anlayout'); pg.wait_for_timeout(150)
+    pg.evaluate("SIM.S.labJobs = [{ id: 99901, kind: 'cross', a: 1, b: 2, label: 'Test × cross', stage: 'gestation', since: SIM.S.t - SIM.DAY, until: SIM.S.t + 3 * SIM.DAY, size: 2, fertile: true }]")   # v0.177
+    pg.click('[data-csub="animals"]'); pg.wait_for_timeout(150)
+    if pg.locator('#labjobs').count() < 1 or 'Gestation' not in pg.inner_text('#labjobs'): errors.append(f'{name}: the lab jobs card is missing')
+    pg.evaluate("SIM.S.labJobs = []")
     pg.click('[data-csub="people"]')
     # captain's quarters with decor; pens on the deck show animals
     pg.evaluate("let sp=null; for (let y=11;y<=13&&!sp;y++) for (let x=6;x<=25&&!sp;x++) if (!SIM.canBuild('captains_quarters',x,y,{})) sp=[x,y]; if (sp) { SIM.build('captains_quarters',sp[0],sp[1],{}); SIM.S.rooms.forEach(r=>{r.built=true}); SIM.relink(); SIM.S.res.organics = 50; }")

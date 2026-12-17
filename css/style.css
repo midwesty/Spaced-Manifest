@@ -482,3 +482,6 @@ ul.expfx { margin:4px 0; font-size:.84rem } ul.expfx li { padding:2px 0 }
 .anseg.s0 { background:#9fd3ff } .anseg.s1 { background:#ffd59f } .anseg.s2 { background:#b8f0b0 } .anseg.s3 { background:#e3b8ff }
 details.ansec > summary { cursor:pointer; list-style:revert }
 details.ansec[open] > summary { margin-bottom:6px }
+/* v0.177 lab job progress */
+.labbar { display:inline-block; width:140px; max-width:50vw; height:8px; border:1px solid var(--line, #555); border-radius:4px; vertical-align:middle; overflow:hidden }
+.labbar > span { display:block; height:100%; background:#7fc8ff }

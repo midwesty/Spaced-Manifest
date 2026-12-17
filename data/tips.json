@@ -1323,6 +1323,13 @@
    "title": "The Animals screen",
    "text": "Every herd and pet aboard is listed on the left: search it, sort it (most strain, most generations, weakest first) and filter it. Pick one to see it in full on the right: its picture, genome, exposures with their upsides and downsides, its family (what it was crossed from and the lines bred from it) and everything you can do with it. The lab bench, gene vault and seed vault sit below and fold away. Prefer the old screen? 'Old layout' at the top switches back.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:labjobs",
+   "cat": "crew",
+   "title": "Crosses in the lab",
+   "text": "A crossbreed isn't instant any more. First the embryo check (a couple of days): did it take, and does it look fertile? Then gestation, longer for bigger animals. Then it's born as a youngster: while it grows, exposing it costs less, works better and causes no bad reactions, so that's the time to shape it. Two crosses at once, three once the mutation lab or a husbandry bay is Mk III. Stop a cross any time (the cost isn't refunded).",
+   "_placeholder": true
   }
  ],
  "fixes": {
