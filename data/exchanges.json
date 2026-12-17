@@ -1,0 +1,10 @@
+{
+ "_about": "v0.203: exchanges and pen pals between fleet ships. Terms in game days at the host. The host needs one of the rooms. Students train in the skill picked when they were sent and come home with a boost. Placeholders for the Builder.",
+ "_placeholder": true,
+ "terms": [10, 30, 60],
+ "rooms": ["schoolroom", "training_sim", "archive"],
+ "dailyXp": 0.6,
+ "returnXp": 20,
+ "returnMorale": 8,
+ "prisonerKey": "pr:"
+}

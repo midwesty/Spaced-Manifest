@@ -1449,6 +1449,20 @@
    "title": "Fleet challenges",
    "text": "Anyone can start one: most of something in 1, 3 or 7 real days, or first to reach a number. Every ship counts from where it was when it first saw the challenge, and each game checks the numbers itself. The winner's ship gets a 🎀 ribbon and the crew celebrate. Up to 3 open at once per ship.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:exchange",
+   "cat": "fleet",
+   "title": "Exchanges",
+   "text": "Send anyone, of any age, to spend a term aboard a friend's ship (their family can go too). Pick how long and what they'll study. The other ship needs a classroom, training room or archive, and sees their cards before saying yes. They train while they're there and come home by themselves, better at what they studied.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:prisoner",
+   "cat": "crew",
+   "title": "Prisoner cards",
+   "text": "Every prisoner is a whole person: their age, skills and character are on their card, and if they join or are paroled that's who you get. From the card you can also ransom, release, send them home, or transfer them to a friend's brig (they need a free cell and must accept; if they decline, the prisoner comes back).",
+   "_placeholder": true
   }
  ],
  "fixes": {

@@ -1103,3 +1103,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.202 — fleet records and challenges
 - [ ] Space → Comms → 🏆 Records board: both ships' numbers, 🥇 on leaders, search and groups work.
 - [ ] 🎯 Start a challenge (most meals in 1 day). Your friend sees it after a check-in; both see who's leading. When it ends, the winner gets a 🎀 and a log line.
+## v0.203 — exchanges, prisoner cards
+- [ ] A crew card → 🎓 Exchange…: pick your friend's ship, 10 days, a skill. Their game shows the cards; they accept (they need a classroom/training room/archive). After the term they come home by themselves with a log line and a better skill.
+- [ ] Gifts and crew from a friend: crew show "See their cards" first; Welcome / Not now / Decline.
+- [ ] Brig list: tap a prisoner's name → their card. Transfer one to a friend (they need a free cell). Decline brings them back.
+- [ ] At a station's helm → Menu: untick "Take in anyone…": new residents wait in the stations card until you open their cards.

@@ -1,5 +1,13 @@
 # Build log
 
+## v0.203.0 — exchanges, prisoner cards, cards before accepting (Dec 17, 2026)
+- **🎓 Exchange…** on a person's card (next to Transfer): send anyone, of any age, for a term aboard a friend's ship (10, 30 or 60 of their days). Their family goes too. Pick what they'll study. They train there and **come home by themselves**, better at it, with their stories. At home they show as "On exchange at the …".
+- The host needs a classroom, training room or archive, and sees their cards before saying yes.
+- **Every arrival shows cards first**: crew, exchange students and prisoners now open as cards (portrait, age, work, stats, skills, character, pets, sick or not) with Welcome / Not now / Decline.
+- **Prisoners are people now**: each has a whole card (rolled from their own id, so it's always the same). Tap a prisoner's name in the brig list. "If they join or are paroled, this is who you get." The card has the brig actions too.
+- **⛓ Transfer prisoner** from their card to a friend's brig. The receiver needs a free cell and must accept; if they decline or you call it back, the prisoner comes back.
+- **Stations can ask first**: a station's settings have "Take in anyone sent to live here automatically" (on by default). Turn it off and new residents wait with their cards until a captain at the helm says yes or no.
+- Data: data/exchanges.json (terms, rooms, training) for the Builder.
 ## v0.202.0 — fleet records board and challenges (Dec 17, 2026)
 - Space → Comms has a new **🏆 Fleet records and challenges** card (no fleet sheet update needed: it rides in the check-ins).
 - **🏆 Records board**: every ship's voyage stats side by side (all 33 from Records), with 🥇 on the leader of each. Search, or pick a group. A fleet ship's card also lists its stats.

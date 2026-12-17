@@ -477,3 +477,8 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Fleet records and challenges (v0.202)
 - fleetInfo adds rec (every Records stat, rounded) and chal { list: my challenges, p: { id: { d: progress since I first saw it, at } } }. S.fh.chal = { mine, base (my starting value per challenge), done }. fcTick() after each check-in settles finished ones: 'first' goes to the earliest report reaching the target, 'most' to the highest at the end; the winner's own game adds S.ribbons. No hub change.
+
+## Exchanges and prisoner cards (v0.203)
+- Exchange = a crew transfer with payload.ex { days, study, home, homeName }. Sender holds them as fleet.status 'exchange' on claim (not gone). Host gives each p.ex { home, homeId (their id at home), until, study } and Training duty in that skill; exchangeDay() adds xp and marks them due; the UI sends due groups home as payload.ret with homeId and a boost; the home game auto-claims and restores the original person (skills, xp, age, looks, story).
+- Prisoners: prisonerPerson(x) = seededPerson(pid, 'pr:' + id) (deterministic, cached, not saved until transferred); recruiting copies it. Transfer: kind gift, payload.prisoner { name, pid, mood, fac, rank, p }; prisonerHold keeps the record in F.out until claimed (restored if declined/recalled). Receiver needs brigUsed < brigCap.
+- Stations: S.cfg.takeAnyone (default on). Off: crew mail for the station waits in STA.pend until accepted at the helm.

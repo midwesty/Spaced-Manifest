@@ -1011,12 +1011,12 @@ def steps(pg, name):
     capf = pg.evaluate('SIM.S.people[SIM.S.captain].name.first')
     if capf + ' Gale' not in pg.input_value('#flname'): errors.append(f'{name}: the ship name was not offered as the captain’s Gale: ' + pg.input_value('#flname'))
     pg.click('#flmock'); pg.wait_for_selector('#flhead', timeout=8000); pg.wait_for_timeout(300)
-    try: pg.wait_for_function("document.getElementById('main').innerText.includes('Wandering Lark') && document.querySelectorAll('[data-flok]').length >= 2", timeout=8000)   # a busy machine can take a moment for the first check-in
+    try: pg.wait_for_function("document.getElementById('main').innerText.includes('Wandering Lark') && document.querySelectorAll('[data-flok],[data-flview]').length >= 2", timeout=8000)   # a busy machine can take a moment for the first check-in
     except Exception: pass
     if pg.evaluate('SIM.S.shipName') != 'The ' + capf + ' Gale': errors.append(f'{name}: the ship was not renamed on joining')
     t = pg.inner_text('#main')
     if 'Wandering Lark' not in t: errors.append(f'{name}: the pretend ship is not listed')
-    if pg.locator('[data-flok]').count() < 2: errors.append(f'{name}: expected a gift and a crew delivery, got {pg.locator("[data-flok]").count()}')
+    if pg.locator('[data-flok],[data-flview]').count() < 2: errors.append(f'{name}: expected a gift and a crew delivery, got {pg.locator("[data-flok],[data-flview]").count()}')
     pg.screenshot(path=f'{SHOTS}/{name}_13_comms.png', full_page=True); no_overflow(pg, name, 'comms')
     try:   # v0.201: the fleet sheet's Drive (the mock hub has an in-memory Drive)
         pg.wait_for_function("SIM.S.fh && SIM.S.fh.drive === true", timeout=8000)
@@ -1028,6 +1028,17 @@ def steps(pg, name):
         pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
     except Exception as ex: errors.append(f'{name}: fleet Drive saves/photos: {ex}')
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_selector('[data-flview]', timeout=8000)
+    pid = pg.evaluate("(() => { const q = SIM.S.order.map(id => SIM.S.people[id]).find(x => x && !x.isCaptain && x.state === 'active' && !x.fleet); return q ? q.id : null; })()")   # v0.203: exchange and prisoner cards
+    if pid:
+        pg.evaluate(f"UI_DEBUG.openExchange('{pid}')"); pg.wait_for_timeout(300)
+        if pg.locator('#exgo').count() < 1: errors.append(f'{name}: the exchange sheet did not open')
+        else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_13f_exchange.png')
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+    pg.evaluate("(() => { SIM.S.prisoners = (SIM.S.prisoners || []).concat([{ id: 'prT1', name: { first: 'Rook', last: 'Vane' }, pid: Object.keys(SIM.D.ppl).find(k => SIM.D.ppl[k].crew), mood: 'willing', taken: 0, from: 'raider', fac: null, rank: null }]); })()")
+    pg.evaluate("UI_DEBUG.openPrisoner('prT1')"); pg.wait_for_timeout(300)
+    if 'Prisoner' not in pg.inner_text('.sheet') or pg.locator('#prsend').count() < 1: errors.append(f'{name}: prisoner card missing or no transfer')
+    else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_13g_prisoner.png')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(150); pg.evaluate("SIM.S.prisoners = SIM.S.prisoners.filter(x => x.id !== 'prT1')")
     if pg.locator('#flboard').count():   # v0.202: records board and challenges
         pg.click('#flboard'); pg.wait_for_selector('#fbtable')
         if pg.locator('#fbtable tbody tr').count() < 10: errors.append(f'{name}: fleet records board is empty')

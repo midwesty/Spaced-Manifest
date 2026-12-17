@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), commodities: load('commodities.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), records: load('records.json'), sickness: load('sickness.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), commodities: load('commodities.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), records: load('records.json'), sickness: load('sickness.json'), exchanges: load('exchanges.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; if (!SICK_ON) s.S.cfg.sickness = 'off'; return r; }; return s; }   // older sections run without random hazards
@@ -4180,6 +4180,33 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok((A.S.ribbons || []).length === 1 && (B.S.ribbons || []).length === 0, 'only the winner gets a ribbon');
   ok(A.recStats().find(x => x.id === 'ribbons').value === 1, 'ribbons show in the voyage stats');
   ok(A.fcNew({ stat: 'jumps', kind: 'first', target: 0, days: 1 }) !== '', 'first-to needs a number');
+}
+// ---- 203. v0.203: exchanges and prisoner cards ----
+{
+  const mk = (seed, id, nm) => { const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(seed); X.createCaptain({ name: { first: nm, last: 'Cap' } }); X.S.cfg.switches.fleet = true; const F = X.fleetState(); Object.assign(F, { id, joined: true }); return X; };
+  const A = mk(2031, 'shipAAAA', 'A'), B = mk(2032, 'shipBBBB', 'B'); A.S.fh.members = [{ id: 'shipBBBB', ship: 'Lark', status: 'active', info: {} }]; B.S.fh.members = [{ id: 'shipAAAA', ship: 'Gale', status: 'active', info: {} }];
+  const st = A.S.order.map(id => A.S.people[id]).find(q => !q.isCaptain && A.ageOf(q) >= 18 && !(q.family || []).length && !q.partner); st.state = 'active'; const before = (st.skills.medicine || 0), xp0 = (st.xp || {}).medicine || 0;
+  const pk = A.fleetPackCrew(st.id); pk.payload.ex = { days: 10, study: 'medicine', home: 'shipAAAA', homeName: A.S.shipName };
+  ok(A.fleetHold('m1', 'crew', { lead: st.id, ids: pk.ids, label: pk.label, ex: { days: 10, study: 'medicine' } }, 'shipBBBB') === '', 'hold the exchange student');
+  const mail = { id: 'm1', kind: 'crew', payload: JSON.stringify(pk.payload) };
+  ok(/classroom/.test(B.fleetCheckIn(mail)), 'the host needs a classroom');
+  B.S.res.metals = 9999; B.S.res.parts = 9999; B.S.res.organics = 9999; B.S.act = 3; { const free = t => { for (let y = 11; y <= 13; y++) for (let x = 6; x <= 25; x++) if (!B.canBuild(t, x, y, {})) return [x, y]; return null; }; const sp = free('schoolroom'); ok(sp && B.build('schoolroom', sp[0], sp[1], {}) === '', 'build a classroom'); B.S.rooms.forEach(r => { r.built = true; }); B.relink(); }
+  const why = B.fleetCheckIn(mail); if (why) console.log('note:', why);
+  ok(B.fleetAccept(mail, 'Gale') === '' || why, 'the host welcomes them');
+  const guest = B.S.order.map(id => B.S.people[id]).find(q => q.ex); ok(guest && guest.ex.study === 'medicine' && guest.duty === 'train', 'they arrive as an exchange student, training');
+  A.fleetResolve('m1', 'claimed'); ok(st.fleet && st.fleet.status === 'exchange', 'at home they show as away on exchange');
+  if (guest) { B.advance(B.DAY * 11); const due = B.exchangeDue(); ok(due.length === 1 && due[0].to === 'shipAAAA', 'the term ends and they are due home');
+    const back = B.exchangePack(due[0].ids); B.exchangeSent(due[0].ids); ok(guest.state === 'departed', 'they leave the host');
+    ok(A.fleetAccept({ id: 'm2', kind: 'crew', payload: JSON.stringify(back) }, 'Lark') === '' && st.state === 'active' && !st.fleet, 'they come home as themselves');
+    ok(((st.xp || {}).medicine || 0) > xp0 || (st.skills.medicine || 0) > before, 'and better at what they studied'); }
+  // prisoners
+  A.S.prisoners = [{ id: 'prX1', name: { first: 'Rook', last: 'Vane' }, pid: Object.keys(A.D.ppl).find(k => A.D.ppl[k].crew), mood: 'willing', taken: 0, from: 'raider', fac: null, rank: null }];
+  const c1 = A.prisonerCard('prX1'), c2 = A.prisonerCard('prX1'); ok(c1 && c1.p && JSON.stringify(c1.p.skills) === JSON.stringify(c2.p.skills) && c1.p.name.first === 'Rook', 'a prisoner has a whole card, the same every time');
+  const pp = A.prisonerPack('prX1'); ok(A.prisonerHold('prX1', 'm3', 'shipBBBB') === '' && !A.S.prisoners.length, 'transfer a prisoner out');
+  ok(/brig/.test(B.fleetCheckIn({ id: 'm3', kind: 'gift', payload: JSON.stringify(pp) })), 'the receiver needs a free brig cell');
+  B.D.ev.combat && (B.D.ev.combat.brigPer = B.D.ev.combat.brigPer || 2);
+  A.fleetResolve('m3', 'declined'); ok(A.S.prisoners.length === 1, 'declined: the prisoner comes back');
+  const sk = JSON.stringify(A.prisonerCard('prX1').p.skills); A.S.res.metals = 9999; const bunk = A.prisonerAct('prX1', 'join'); if (!bunk) { const np = A.S.order.map(id => A.S.people[id]).find(q => q.formerPrisoner); ok(np && JSON.stringify(np.skills) === sk, 'recruiting keeps the skills on their card'); } else ok(/bunk/.test(bunk), 'recruiting needs a bunk');
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
