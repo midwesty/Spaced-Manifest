@@ -1451,6 +1451,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:cards",
+   "cat": "crew",
+   "title": "The card table",
+   "text": "Sit down and play Blackjack against the dealer, or Texas Hold'em with whoever's at the table (invite people from the room to pull up a chair). Everyone plays with their own credits. The crew play by who they are: risk-takers raise, the patient fold their bad hands, the shifty bluff, and the hooked chase. Watch for tells. Whatever the house makes goes to whoever runs the place. Keys: H hit, S stand, D double; F fold, C check or call, R raise.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:memory",
    "cat": "crew",
    "title": "Remembered and kept",

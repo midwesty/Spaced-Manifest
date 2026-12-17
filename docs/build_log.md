@@ -1,5 +1,19 @@
 # Build log
 
+## v0.214.0 — the Game Room, part 3: Blackjack and Texas Hold'em (Dec 17, 2026)
+- **Sit down at the card table** (E, or 👥 In the room) and pick **🂡 Blackjack** or **♠ Texas Hold'em**.
+- Whoever is already at the table plays. **Invite** anyone else in the room to pull up a chair; whether they say yes depends on how outgoing they are, whether they like you, and whether they're a gambler.
+- **Everyone plays with their own credits**: yours, and each crew member's. In Hold'em you each buy in for up to 60.
+- **The crew play by who they are**: risk-takers and the impulsive raise, the patient fold their bad hands, the shifty bluff, the hot-tempered and the hooked chase. Some give themselves away ("taps the table twice", "can't quite hide a smile").
+- **Blackjack**: against the dealer. Hit, stand or double; blackjack pays 3 to 2; the dealer stands on 17. Over time the house comes out a little ahead.
+- **Hold'em**: blinds 1/2, every street, raises, all-ins and side pots done properly. The house takes a small cut of pots that see a flop (5%, at most 3).
+- **The house** is whoever runs the place: what it makes (or loses) goes to the business owner, the leasing company or the ship. The owner deals if they're there and not playing; otherwise CAM deals.
+- Every hand counts as gambling for everyone at the table (the habits system). Big wins and losses become crew stories.
+- **Your hand in 2D**: big cards with the rank, the suit as a shape and a colour, and the card said in words. Whose turn it is is outlined.
+- **On the table in 3D**: everyone's cards in front of them, and the shared cards in the middle.
+- Keys: H hit, S stand, D double; F fold, C check or call, R raise.
+- A new Records stat: hands of cards played.
+- Data: the stakes, blinds, buy-in, the house's cut and the dealer's lines in data/venue.json (cards). The rules are js/cards.js, a deal per seed, so fleet tables can replay hands later.
 ## v0.213.0 — the Game Room, part 2: the jukebox and the TV (Dec 17, 2026)
 - **🎵 The jukebox** is the original SPACED's Space Style Jams, brought over: the same neon panel, catalogue, queue, recently played, visualizer and gossip.
   - It plays the house songs plus every song in the fleet's music, grouped by playlist.

@@ -377,6 +377,15 @@ def steps(pg, name):
             if not pg.evaluate("!!document.querySelector('.grtv.pop')"): errors.append(f'{name}: the TV did not pop out')
             pg.click('#grtvoff'); pg.click('#grtvx'); pg.evaluate("GROOM.current().use('jukebox')"); pg.wait_for_selector('.jk-modal', timeout=3000)
             pg.locator('.jk-modal').screenshot(path=f'{SHOTS}/{name}_5gr3_jukebox.png'); pg.click('#jkCloseBtn'); pg.wait_for_timeout(200)
+            pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="bj"]', timeout=3000)   # v0.214: cards
+            pg.click('[data-cdgo="bj"]'); pg.wait_for_selector('#cddeal', timeout=3000); pg.click('#cddeal'); pg.wait_for_timeout(400)
+            for _ in range(30):
+                if pg.locator('#cdnext').count(): break
+                if pg.locator('[data-cda="stand"]').count(): pg.click('[data-cda="stand"]')
+                pg.wait_for_timeout(400)
+            if pg.locator('#cdnext').count() < 1: errors.append(f'{name}: a blackjack hand did not finish')
+            else: pg.locator('.cdpanel').screenshot(path=f'{SHOTS}/{name}_5gr4_blackjack.png')
+            if pg.locator('#cdleave').count(): pg.click('#cdleave'); pg.wait_for_timeout(200)
             pg.click('#grlist'); pg.wait_for_selector('#grlisth', timeout=3000)
             if pg.locator('[data-grgo]').count() < 3: errors.append(f'{name}: the In the room list is missing things')
             pg.click('#grleave'); pg.wait_for_timeout(500)

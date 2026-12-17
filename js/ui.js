@@ -3582,11 +3582,33 @@ function openVenue(id) {
   const capP = S.people[S.captain]; if (typeof MUS !== 'undefined' && MUS.audio && !MUS.audio.paused) { MUS.audio.pause(); musicPill(); }
   if (window.JUKE) JUKE.setup(jukeboxOpts(v)); if (v6()) musicLoad().catch(() => {});
   UI.room = GROOM.open({ venue: v, D, SIM, S, ui: { jukebox: () => { tip('panel:jukebox'); JUKE.open(jukeboxOpts(v)); }, npcSong: who => { const L = jukeboxOpts(v).songs(); if (L.length && window.JUKE && JUKE.state().queue < 2) JUKE.queue(L[Math.floor(Math.random() * L.length)], who); },
+      cards: ctx => openCards(v, ctx),
       tvVol: UI.settings.tvVol, saveTvVol: x => { UI.settings.tvVol = x; saveSettings(); }, captions: !!UI.settings.captions, onTv: () => tip('panel:tv'), toast, announce, sound: x => AUDIO.play(x), music: () => openMusic(), voice: () => openVoiceRec(), price: () => (SIM.econ() && SIM.econ().price) || 1, fmt: n => SIM.credFmt(n),
       credits: () => capP ? SIM.credFmt(SIM.wallet(capP)) : '—', emoteKey: keyOf('emote') || 't', useKey: keyOf('use') || 'e', person: pid => openPerson(pid), arcade: k => openArcade(k),
       chat: t => { const F = HOME.S.fh; if (!F || !F.id) return toast('Join a fleet to chat (Space → Comms).'); F.outbox.push({ kind: 'chat', text: t.slice(0, (D.fleet && D.fleet.messageMax) || 280) }); FST.next = 0; fleetSync(); },
       tvLine: () => { const ps = S.papers || [], p = ps[ps.length - 1]; const st = (S.stories || []).slice(-6); return [p ? p.headline : null].concat(st.map(x => x.text)).filter(Boolean)[Math.floor(Date.now() / 6000) % Math.max(1, 1 + st.length)] || 'All quiet aboard.'; } },
     done: () => { if (window.JUKE) JUKE.stop(); UI.inBattle = false; UI.inRoom = null; UI.room = null; try { HOME.advance((D.venue.rules.leaveMinutes) || 60); } catch (e) { console.warn(e); } save().catch(() => {}); renderAll(); toast('An hour passed while you were out.'); } });
+}
+function openCards(v, ctx) {   // v0.214: pick Blackjack or Hold'em; the crew already at the table play, and you can invite others in the room
+  const CD = D.venue.cards, side = ctx.host.querySelector('#grside'), name = pid => S.people[pid] ? nameFor(S.people[pid]) : 'someone', cap = S.people[S.captain]; SIM.wallet(cap); tip('panel:cards');
+  const at = new Set(ctx.at), draw = () => { side.innerHTML = `<h2 tabindex="-1" id="cdh">🂡 The card table</h2><p class="muted" style="margin:0 0 6px;font-size:.85rem">You have ${SIM.credFmt(cap.cr)}. Whatever the house makes goes to ${esc(v.owner)}.</p>
+      <h3 style="margin:6px 0 2px">At the table</h3><ul class="plain">${[...at].map(pid => `<li>${esc(name(pid))} <span class="muted" style="font-size:.82rem">${SIM.credFmt(SIM.wallet(S.people[pid]))}</span></li>`).join('') || '<li class="muted">Nobody yet.</li>'}</ul>
+      ${ctx.near.filter(p => !at.has(p)).length && at.size < CD.maxPlayers - 1 ? `<h3 style="margin:6px 0 2px">Invite someone</h3><ul class="plain">${ctx.near.filter(p => !at.has(p)).slice(0, 8).map(pid => `<li class="row" style="gap:6px;align-items:center"><span style="flex:1">${esc(name(pid))}</span><button class="btn small" data-cdinv="${pid}">Pull up a chair</button></li>`).join('')}</ul>` : ''}
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" data-cdgo="bj">🂡 Blackjack</button><button class="btn primary" data-cdgo="he"${at.size ? '' : ' disabled title="Needs someone else at the table"'}>♠ Texas Hold’em</button><button class="btn" id="cdx">Not now</button></div>
+      <p class="muted" style="font-size:.78rem;margin:6px 0 0">Blackjack: ${SIM.credFmt(CD.bj.min)}–${SIM.credFmt(CD.bj.max)} a hand against the dealer. Hold’em: blinds ${CD.he.blinds.join('/')}, you buy in for up to ${SIM.credFmt(CD.he.buyIn)}.</p>`;
+    side.hidden = false; side.querySelector('#cdh').focus();
+    side.querySelectorAll('[data-cdinv]').forEach(b => b.onclick = () => { const q = S.people[b.dataset.cdinv]; const will = q && (SIM.wallet(q) >= 10) && (((q.traits || {}).social || 50) + (q.dep ? (q.dep.gambling || 0) : 0) + (q.rel && q.rel[S.captain] ? q.rel[S.captain].a : 0)) > 30; if (!will) return toast(name(b.dataset.cdinv) + ' passes.'); at.add(b.dataset.cdinv); ctx.join(b.dataset.cdinv); toast(name(b.dataset.cdinv) + ' pulls up a chair.'); draw(); });
+    side.querySelector('#cdx').onclick = () => { side.hidden = true; };
+    side.querySelectorAll('[data-cdgo]').forEach(b => b.onclick = () => { side.hidden = true; play(b.dataset.cdgo); }); };
+  const dealerName = () => { const o = v.ownerId && S.people[v.ownerId]; return o && o.state === 'active' && !at.has(o.id) ? nameFor(o) : 'CAM (the house)'; };
+  function play(kind) { const tx = pid => { const q = S.people[pid], t = q.traits || {}; return { risk: SIM.trv(q, 'risk'), impulse: t.impulse || 50, patience: SIM.trv(q, 'patience'), honest: SIM.trv(q, 'honest'), temper: SIM.trv(q, 'temper'), hooked: SIM.depOf ? SIM.depOf(q, 'gambling') : 0 }; };
+    const buy = n => kind === 'he' ? Math.min(n, CD.he.buyIn) : n, myBank = buy(cap.cr); if (myBank < (kind === 'bj' ? CD.bj.min : CD.he.blinds[1] * 5)) return toast('Not enough credits to play.');
+    const npcs = [...at].map(pid => ({ id: pid, name: name(pid), bank: buy(Math.max(0, SIM.wallet(S.people[pid]))), t: tx(pid) })).filter(n => n.bank > 0), start = { me: myBank }; for (const n of npcs) start[n.id] = n.bank;
+    UI.cardsNow = CARDUI.open({ host: ctx.host, kind, me: { id: 'me', name: 'You', bank: myBank }, npcs, dealer: dealerName(), seed: (S.seed || 1) * 7919 + Math.floor(S.t) + Date.now() % 1000, stakes: kind === 'bj' ? { min: CD.bj.min, max: CD.bj.max } : { blinds: CD.he.blinds, rake: CD.he.rake },
+      ui: { announce, sound: x => AUDIO.play(x), toast, fmt: n => SIM.credFmt(n) }, on3d: st => ctx.table(st),
+      onHand: G => { const res = {}; let house = 0; for (const x of G.seats) { const was = start[x.id] != null ? start[x.id] : x.bank; res[x.id] = x.bank - was; start[x.id] = x.bank; } if (G.kind === 'bj') house = G.house || 0; else house = G.raked || 0; SIM.cardsSettle(v.id, res, house, G.kind); if (UI.room) UI.room.credits(); },
+      onLeave: () => { UI.cardsNow = null; ctx.table(null); if (UI.room) UI.room.credits(); } }); }
+  draw();
 }
 function jukeboxOpts(v) {   // v0.213: what the jukebox plays: the house songs that have their files, then the fleet's music
   const J = D.jukebox || {}, house = (J.songs || []).filter(x => !x.needsFile).map(x => Object.assign({ list: 'House songs' }, x));

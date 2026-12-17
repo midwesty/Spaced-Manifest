@@ -4376,5 +4376,23 @@ SIM.advance(1440 * 2); sane(SIM.S);
   S.cfg.switches.gameRoom = false; ok(A.venues().length === 0, 'switched off: no venues');
   TRAITS_ON = false;
 }
+// ---- 214. v0.214: cards: Blackjack and Hold'em ----
+{
+  const K = require('../js/cards.js'), c = (r, s) => ({ r, s });
+  ok(K.cmp(K.best([c(10, 'h'), c(11, 'h'), c(12, 'h'), c(13, 'h'), c(14, 'h'), c(2, 's'), c(3, 'd')]), [8, 14]) === 0, 'a royal flush is the best straight flush');
+  ok(K.best([c(14, 'h'), c(2, 's'), c(3, 'd'), c(4, 'c'), c(5, 'h'), c(9, 's'), c(13, 'd')])[1] === 5, 'ace-low straight');
+  ok(K.cmp(K.best([c(9, 'h'), c(9, 's'), c(4, 'd'), c(4, 'c'), c(2, 'h')]), K.best([c(14, 'h'), c(14, 's'), c(4, 'd'), c(5, 'c'), c(2, 'h')])) > 0, 'two pair beats a pair');
+  ok(JSON.stringify(K.deck(5).slice(0, 5)) === JSON.stringify(K.deck(5).slice(0, 5)) && JSON.stringify(K.deck(5)) !== JSON.stringify(K.deck(6)), 'every deal comes from its seed');
+  ok(K.bjValue([c(14, 's'), c(14, 'h'), c(9, 'd')]).v === 21 && K.bjValue([c(13, 's'), c(12, 'h'), c(2, 'd')]).v === 22, 'blackjack counts aces as 1 or 11');
+  let B = K.bjNew({ seed: 3, seats: [{ id: 'me', name: 'Me', bank: 100 }, { id: 'n', name: 'N', bank: 100, npc: true, t: { risk: 60 } }], min: 2, max: 20 }), house = 0, banks = 0;
+  for (let h = 0; h < 400; h++) { K.bjBet(B, 'me', 5); K.bjDeal(B); let g = 0; while (B.phase === 'play' && g++ < 50) { const s = B.seats[B.turn]; if (s.npc) K.bjNpcMove(B); else K.bjAct(B, 'me', K.bjValue(s.hand).v < 17 ? 'hit' : 'stand'); } if (B.phase !== 'done') break; house += B.house; const before = B.seats.reduce((a, s) => a + s.bank, 0); B = K.bjAgain(B, 3 + h); B.seats.forEach(s => { if (s.bank < 2) s.bank = 100; }); }
+  ok(B.phase === 'bet' && house > 0, 'over many hands the house comes out ahead at blackjack (' + house + ')');
+  let G = K.heNew({ seed: 7, seats: ['a', 'b', 'c', 'd'].map((id, i) => ({ id, name: id, bank: 100, npc: true, t: { risk: 30 + i * 20, impulse: 50, patience: 50, honest: 50 } })), blinds: [1, 2], rake: { pct: 0.05, cap: 3 } }), raked = 0, okc = true, n = 0;
+  for (let h = 0; h < 200; h++) { let g = 0; while (G.phase === 'play' && g++ < 300) K.heNpcMove(G); if (G.phase !== 'done') { okc = false; break; } raked += G.raked || 0; if (G.seats.reduce((a, s) => a + s.bank, 0) + raked !== 400) { okc = false; break; } n++; if (G.seats.filter(s => s.bank > 0).length < 2) break; G = K.heAgain(G, 7 + h + 1); }
+  ok(okc && n > 20, 'Hold’em hands always finish and no chip goes missing (' + n + ' hands, ' + raked + ' raked)');
+  const A = freshSim(); A.newGame(2141); A.createCaptain({ name: { first: 'C', last: 'Ard' } }); const S = A.S; const r = S.rooms.find(x => x.built && x.type !== 'cryo_bay'); r.type = 'lounge'; const v = A.venues()[0];
+  const q = S.order.map(id => S.people[id]).find(x => !x.isCaptain); q.state = 'active'; A.wallet(q); q.cr = 100; const cap = S.people[S.captain]; A.wallet(cap); cap.cr = 100; const tr0 = A.econ().treasury;
+  ok(A.cardsSettle(v.id, { me: 30, [q.id]: -35 }, 5, 'he') === '' && cap.cr === 130 && q.cr === 65, 'settling a hand moves everyone’s credits'); ok(A.econ().treasury === tr0 + 5, 'and the house’s share goes to whoever runs the place');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

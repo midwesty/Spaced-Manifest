@@ -1164,3 +1164,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] People in the room put songs on now and then.
 - [ ] At the TV: paste a YouTube video link, then a playlist link; it plays on the wall and stays on the wall as you walk; pop it out and use YouTube's controls; hide it; mute it; turn it off.
 - [ ] Builder (Mat): drop the three house songs into assets/audio/jukebox/ and remove needsFile in data/jukebox.json; they show at the top of the jukebox.
+## v0.214 — cards
+- [ ] At the card table: invite someone; some say yes, some pass.
+- [ ] Blackjack: bet, hit/stand/double with buttons and H/S/D; the dealer's hole card shows at the end; credits change.
+- [ ] Hold'em with two or three crew: fold/call/raise with buttons and F/C/R; tells now and then; all-ins and side pots pay out right; cards show on the table in 3D.
+- [ ] Afterwards: the crew's credits changed; a big win or loss shows up in crew stories; a gambler's habit climbs.

@@ -145,7 +145,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     me.f.position.set(me.x, 0, me.z); me.f.rotation.y = me.yaw;
   }
   // ---------- using things ----------
-  function nearest() { let best = null, bd = 1e9; for (const it of usable) { const d = Math.hypot(it.x - me.x, it.z - me.z) - (it.type === 'bar' ? 2.6 : it.type === 'viewport' ? 4.5 : it.type === 'tv' ? 3 : 0.6); if (d < R.reach && d < bd) { bd = d; best = it; } } return best; }
+  function nearest() { let best = null, bd = 1e9; for (const it of usable) { const d = Math.hypot(it.x - me.x, it.z - me.z) - (it.type === 'bar' ? 2.6 : it.type === 'viewport' ? 4.5 : it.type === 'tv' ? 3 : it.type === 'cards' ? 1.5 : 0.6); if (d < R.reach && d < bd) { bd = d; best = it; } } return best; }
   function useNear(it) { it = it || nearest(); if (!it) { o.ui.toast('Nothing to use right here. Walk up to something, or open 👥 In the room.'); return; } use(it); }
   function goUse(it) { const tx = it.type === 'bar' ? it.x : it.type === 'viewport' ? me.x : it.type === 'tv' ? it.x : it.x - Math.sin(it.rot || 0) * 1.1, tz = it.type === 'bar' ? it.z - 1.6 : it.type === 'viewport' ? -D2 + 1.4 : it.type === 'tv' ? it.z - 3.5 : it.z - Math.cos(it.rot || 0) * 1.1;
     if (me.sit) stand(); me.walkTo = { x: tx, z: tz }; me.after = () => { me.yaw = Math.atan2(it.x - me.x, it.z - me.z); use(it); }; }
@@ -153,6 +153,10 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     if (it.use === 'bar') return barMenu();
     if (it.use === 'jukebox') return o.ui.jukebox ? o.ui.jukebox() : o.ui.music();
     if (it.use === 'poojectile') return o.ui.arcade ? o.ui.arcade('poojectile') : null;
+    if (it.use === 'cards') { const free = V.seats.filter(x => x.at === 'cards' && !taken.has(x.id)); if (!free.length && !(me.sit && me.sit.at === 'cards')) return o.ui.toast('Every chair at the table is taken.');
+      if (!(me.sit && me.sit.at === 'cards')) { const sct = free.sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0]; sit(sct); }
+      const at = crowd.filter(n => n.seat && (V.seats.find(x => x.id === n.seat) || {}).at === 'cards'), near = crowd.filter(n => !at.includes(n));
+      return o.ui.cards && o.ui.cards({ at: at.map(n => n.pid), near: near.map(n => n.pid), join: pid => { const n = crowd.find(x => x.pid === pid); if (!n) return; const fr = V.seats.filter(x => x.at === 'cards' && !taken.has(x.id))[0]; if (!fr) return; if (n.seat) taken.delete(n.seat); taken.add(fr.id); n.seat = fr.id; n.tx = fr.x; n.tz = fr.z; n.face = sf(fr); n.sit = true; n.spot = 'cards'; n.anim = 'cards'; n.prop = 'cards'; n.walking = true; root.V3D.hold(n.f, ''); }, host: el, table: tableCards }); }
     if (it.use === 'viewport') { C.mode = 'follow'; C.yaw = Math.PI; C.pitch = 0.12; C.dist = 3.2; caption('Stars, and the colour of the nearest nebula.'); return; }
     if (it.use === 'tv') { C.yaw = 0; C.pitch = 0.25; C.dist = 5; return tvPanel(); } }
   // ---------- the bar ----------
@@ -199,6 +203,15 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   const tvLine = () => o.ui.tvLine ? o.ui.tvLine() : 'Ship news';
   let tvAt = -99; function drawTV(t) { if (!objs.tvTex || t - tvAt < 6) return; tvAt = t; const { c, tx } = objs.tvTex, x = c.getContext('2d'); x.fillStyle = '#0a1020'; x.fillRect(0, 0, 512, 288); x.fillStyle = '#7fd3ff'; x.font = 'bold 26px sans-serif'; x.fillText('📺 ' + (V.tv.lines[Math.floor(t / 6) % V.tv.lines.length]), 20, 44);
     x.fillStyle = '#f0f0f0'; x.font = '22px sans-serif'; const words = tvLine().split(' '); let line = '', y = 96; for (const w of words) { if (x.measureText(line + w).width > 470) { x.fillText(line, 20, y); line = ''; y += 30; if (y > 260) break; } line += w + ' '; } if (y <= 260) x.fillText(line, 20, y); tx.needsUpdate = true; }
+  // ---------- cards on the card table (from the card game) ----------
+  const cardTex = {}; let tableGrp = null;
+  function cardMat(c) { const k = c ? c.r + c.s : 'back'; if (cardTex[k]) return cardTex[k]; const cvs = document.createElement('canvas'); cvs.width = 64; cvs.height = 90; const x = cvs.getContext('2d'); x.fillStyle = c ? '#f8f6ee' : '#7a2a3a'; x.fillRect(0, 0, 64, 90); x.strokeStyle = '#222'; x.lineWidth = 3; x.strokeRect(1, 1, 62, 88);
+    if (c) { const K = root.CARDS; x.fillStyle = K.red(c) ? '#c0202a' : '#111'; x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.fillText(K.short(c).slice(0, -1), 32, 38); x.font = '32px sans-serif'; x.fillText(K.short(c).slice(-1), 32, 76); } else { x.strokeStyle = '#e0b04a'; x.strokeRect(8, 8, 48, 74); }
+    return (cardTex[k] = new T.MeshBasicMaterial({ map: new T.CanvasTexture(cvs) })); }
+  function tableCards(st) { const tb = V.layout.find(x => x.type === 'cards'); if (!tb) return; if (tableGrp) { scene.remove(tableGrp); } tableGrp = new T.Group(); tableGrp.position.set(tb.x, 0.85, tb.z); scene.add(tableGrp); if (!st) return;
+    const geo = new T.PlaneGeometry(0.2, 0.28); (st.board || []).forEach((c, i) => { const m = new T.Mesh(geo, cardMat(c)); m.rotation.x = -Math.PI / 2; m.position.set((i - (st.board.length - 1) / 2) * 0.24, 0.001, 0); tableGrp.add(m); });
+    const seatsAt = V.seats.filter(x => x.at === 'cards'); (st.seats || []).forEach((s, i) => { const who = s.id === 'me' ? (me.sit && me.sit.at === 'cards' ? me.sit : null) : (crowd.find(n => n.pid === s.id) || {}).seat; const se = typeof who === 'string' ? seatsAt.find(x => x.id === who) : who; if (!se || s.state === 'fold' || s.state === 'out') return;
+      const dx = se.x - tb.x, dz = se.z - tb.z, L = Math.hypot(dx, dz) || 1; for (let k = 0; k < s.n; k++) { const m = new T.Mesh(geo, cardMat(null)); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.atan2(dx, dz); m.position.set(dx / L * 0.62 + (k - (s.n - 1) / 2) * 0.12 * (dz / L), 0.002 + k * 0.001, dz / L * 0.62 - (k - (s.n - 1) / 2) * 0.12 * (dx / L)); tableGrp.add(m); } }); }
   // ---------- the TV: anyone walks up and puts on a YouTube video or playlist; it plays on the wall, or popped out ----------
   const TV = { id: null, list: null, el: null, pop: false, hide: false, vol: o.ui.tvVol != null ? o.ui.tvVol : 0.8, mute: false, cc: !!o.ui.captions };
   function ytParse(u) { u = String(u || '').trim(); let m, id = null, list = null; try { const x = new URL(u); list = x.searchParams.get('list'); if (/youtu\.be$/.test(x.hostname)) id = x.pathname.slice(1).split('/')[0]; else if ((m = x.pathname.match(/\/(embed|shorts|live)\/([\w-]{11})/))) id = m[2]; else id = x.searchParams.get('v'); } catch (e) { if (/^[\w-]{11}$/.test(u)) id = u; } if (id && !/^[\w-]{11}$/.test(id)) id = null; if (list && !/^[\w-]{10,64}$/.test(list)) list = null; return id || list ? { id, list } : null; }

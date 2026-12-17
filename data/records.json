@@ -38,6 +38,7 @@
   { "id": "ribbons", "label": "Fleet challenges won", "group": "trade", "icon": "🎀" },
   { "id": "venueVisits", "label": "Nights out (bar and game room visits)", "group": "life", "icon": "🎱" },
   { "id": "venueBuys", "label": "Drinks and snacks bought at the bar", "group": "life", "icon": "🍺" },
+  { "id": "handsPlayed", "label": "Hands of cards played with the captain", "group": "life", "icon": "🂡" },
   { "id": "meals", "label": "Meals eaten", "group": "life", "icon": "🍲" },
   { "id": "warm", "label": "Kind moments", "group": "life", "icon": "♥" },
   { "id": "tension", "label": "Quarrels", "group": "life", "icon": "⚡" },
