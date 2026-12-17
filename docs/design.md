@@ -431,3 +431,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Clothes (v0.188)
 - life.json outfits: styles[dept], streetPants, kids, sleepStyle, blurActs. outfitOf(p) → look.style (+ pants). V3D dress() adds pieces tagged by zone before rigUp. Kids (<18) always 'kids'. New look only.
+
+## Mutation motion (v0.189)
+- mutation_looks.json types[].motion {pulse, spark, twitch, bounce, sway, slow}, scaled by tier/3. rig.motion, rig.glows (unlit mutation parts), rig.spark at the right hand. V3D.mutAnim(f, t, seed) after pose; gaitOf reads bounce/slow.

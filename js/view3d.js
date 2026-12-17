@@ -756,7 +756,10 @@ function person(look, muts, ML) {
     if (sh === 'facets') add(g, new T.OctahedronGeometry(0.1), toon(hx(H.glow)), [0, y + 0.02, 0], null, 1.1);
     if (sh === 'tendrils') [-0.08, 0.08].forEach(x => add(g, new T.CylinderGeometry(0.015, 0.008, 0.22, 4), hc, [x, 0.86 + lift, 0.12], null, 0)); }
   if (RIG && look.style) dress(g, look, { lift, bw, hx, H, Tq, A, L });
-  if (RIG) rigUp(g, MK, { lift, stilt, bw });
+  if (RIG) { rigUp(g, MK, { lift, stilt, bw }); const R = g.userData.rig, mo = {}; for (const z of [H, Tq, A, L, I]) if (z && z.motion && z.t >= 1) for (const k in z.motion) mo[k] = Math.max(mo[k] || 0, z.motion[k] * (z.t / 3));
+    R.motion = mo; R.glows = []; g.traverse(o => { if (o.isMesh && o.material && o.material.type === 'MeshBasicMaterial' && !o.userData.zone && !o.material.transparent && o.material.color) R.glows.push(o); });
+    R.tent = { legs: !!(L && L.t >= 3 && L.legs === 'tentacles'), arms: !!(A && A.t >= 3 && A.arms === 'tentacles') };
+    if (mo.spark) { const sp = new T.Mesh(new T.OctahedronGeometry(0.035), glow(hx((A || H || Tq || I || L || {}).glow || '#ffd83a'))); sp.position.set(0, -0.04, 0.05); R.haR.add(sp); R.spark = sp; } }
   if (look.height && look.height !== 1) g.scale.multiplyScalar(Math.max(0.88, Math.min(1.12, look.height)));
   return g;
 }
@@ -836,6 +839,14 @@ function pose(f, mode, t, gait, act) {
   else if (an === 'water') { Z(R.shR, -1.1, 0, 0.1); Z(R.elR, -0.3); if (R.held) R.held.rotation.x = 0.5 + Math.sin(k * 0.5) * 0.15; }
   else if (an === 'dance') { const s = Math.sin(k * 1.5); Z(R.shL, -2.4 + s * 0.5, 0, -0.3); Z(R.shR, -2.4 - s * 0.5, 0, 0.3); R.torso.rotation.z = s * 0.15; drop(Math.abs(s) * 0.05); }
   else if (an === 'stretch') { const s = Math.sin(k * 0.3); Z(R.shL, -2.9, 0, -0.2 - s * 0.3); Z(R.shR, -2.9, 0, 0.2 + s * 0.3); R.torso.rotation.z = s * 0.2; }
+}
+/* v0.189: mutations move: glowing parts throb, sparks flicker at the hands, tentacles sway, parasitic bodies twitch now and then */
+function mutAnim(f, t, seed) {
+  const R = f && f.userData && f.userData.rig; if (!R || !R.motion) return; const M = R.motion, sd = seed || 0;
+  if (M.pulse && R.glows.length) { const k = 1 + Math.sin(t * 3 + sd) * M.pulse * 0.6; for (const o of R.glows) o.scale.setScalar(k); }
+  if (R.spark) R.spark.visible = Math.sin(t * 23 + sd * 7) * Math.sin(t * 5.3 + sd) > 1 - M.spark * 0.35;
+  if (M.sway) { const w = Math.sin(t * 2 + sd) * M.sway; if (R.tent.legs) { R.hipL.rotation.z += w * 0.5; R.hipR.rotation.z -= w * 0.5; } if (R.tent.arms) { R.shL.rotation.z += w; R.shR.rotation.z -= w; } }
+  if (M.twitch && Math.sin(t * 0.9 + sd * 3) > 0.985) { R.head.rotation.z += 0.35 * M.twitch; R.shR.rotation.x -= 0.4 * M.twitch; }
 }
 function seat(R) { if (!R.seat) { const g = new T.Group(); add(g, box(0.36, 0.2, 0.32), toon(0x5a5048), [0, 0.1, -0.06], null, 1.06); R.torso.parent.add(g); R.seat = g; } return R.seat; }
 /* Things people hold. Small, made of the same toy blocks. two = held in both hands in front. */
@@ -1163,5 +1174,5 @@ function winFacing(S, w) {   // v0.133: which way a window looks, from the ship'
   const dk = S.decks && S.decks[w.deck || 0]; if (!dk) return 'outside'; const d = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }[w.side] || [0, 0], nx = w.x + d[0], ny = w.y + d[1], W0 = S.decks[0].w, H0 = S.decks[0].h;
   if (nx < 0 || ny < 0 || nx >= W0 || ny >= H0 || !dk.hull[ny * W0 + nx]) return 'outside'; return 'inside'; }
 function hullModel(S, D) { if (!ok) return null; try { MB = MB || hullView(null, null, { modelOnly: true }); return MB.model(S, D); } catch (e) { console.warn('hull model:', e); return null; } }   // v0.109: any ship's real exterior, centred, 1 unit a square
-root.V3D = { ok, shipView, exterior, hullView, person, pose, hold, setLook: v => { V3DX.look = v === 'classic' ? 'classic' : 'new'; }, getLook: () => V3DX.look, creature, systemView, townView, hullModel, npcShipModel };
+root.V3D = { ok, shipView, exterior, hullView, person, pose, hold, mutAnim, setLook: v => { V3DX.look = v === 'classic' ? 'classic' : 'new'; }, getLook: () => V3DX.look, creature, systemView, townView, hullModel, npcShipModel };
 })(window);

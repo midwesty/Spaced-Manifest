@@ -1,5 +1,14 @@
 # Build log
 
+## v0.189.0 — 3D pass, step 5: mutations on the body, and how they move (Dec 16, 2026)
+- On the new jointed figures every body change sits on its body part and moves with it: claws and blades with the forearms, tentacle legs at the hips, crests and antennae with the head, shells and cores with the torso.
+- Each exposure type moves its own way:
+  - glowing parts throb (volcanic cores, abyssal and glassform glow, bioelectric eyes);
+  - sparks flicker at a bioelectric or magnetic person's hands;
+  - tentacles and fins sway;
+  - parasitic bodies twitch now and then;
+  - hollow-boned people walk with a spring in their step, and cryonic people move a little slower.
+- How much each type moves is in the data (mutation looks → motion) for the Builder. Reduced motion keeps them still.
 ## v0.188.0 — 3D pass, step 4: clothes (Dec 16, 2026)
 - On shift, people wear their department's colour in that job's style:
   - tactical vest, belt, knee pads and beret for security;

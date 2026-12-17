@@ -37,7 +37,7 @@
     ]
   },
   "types": {
-    "volcanic": { "glyph": "▲",
+    "volcanic": { "motion": {"pulse": 0.18}, "glyph": "▲",
       "color": "#5a2e1e",
       "glow": "#ff6a2a",
       "head": "crest",
@@ -45,7 +45,7 @@
       "arms": "veins",
       "legs": "veins"
     },
-    "fungal": { "glyph": "✿",
+    "fungal": { "motion": {"pulse": 0.08}, "glyph": "✿",
       "color": "#6a7a2a",
       "glow": "#d8e04a",
       "head": "caps",
@@ -53,7 +53,7 @@
       "arms": "vines",
       "legs": "roots"
     },
-    "magnetic": { "glyph": "◆",
+    "magnetic": { "motion": {"spark": 0.5}, "glyph": "◆",
       "color": "#5a3a6a",
       "glow": "#d05ad8",
       "head": "spikes",
@@ -61,7 +61,7 @@
       "arms": "sparks",
       "legs": "stilts"
     },
-    "abyssal": { "glyph": "≈",
+    "abyssal": { "motion": {"pulse": 0.25, "sway": 0.25}, "glyph": "≈",
       "color": "#1e4a50",
       "glow": "#1fb8a0",
       "head": "antennae",
@@ -69,7 +69,7 @@
       "arms": "tentacles",
       "legs": "tentacles"
     },
-    "cryonic": { "glyph": "❄",
+    "cryonic": { "motion": {"pulse": 0.06, "slow": 0.85}, "glyph": "❄",
       "color": "#b8d8ea",
       "glow": "#bfe8ff",
       "head": "horns",
@@ -77,7 +77,7 @@
       "arms": "claws",
       "legs": "stilts"
     },
-    "corrosive": { "glyph": "☣",
+    "corrosive": { "motion": {"pulse": 0.1}, "glyph": "☣",
       "color": "#4a7a1e",
       "glow": "#7ae03a",
       "head": "antennae",
@@ -85,7 +85,7 @@
       "arms": "veins",
       "legs": "roots"
     },
-    "bioelectric": { "glyph": "ϟ",
+    "bioelectric": { "motion": {"spark": 1.0, "pulse": 0.3}, "glyph": "ϟ",
       "color": "#3a3a1a",
       "glow": "#ffd83a",
       "head": "antennae",
@@ -93,7 +93,7 @@
       "arms": "sparks",
       "legs": "veins"
     },
-    "hollow": { "glyph": "○",
+    "hollow": { "motion": {"bounce": 1.9}, "glyph": "○",
       "color": "#c8c0e0",
       "glow": "#a890ff",
       "head": "elongate",
@@ -101,7 +101,7 @@
       "arms": "claws",
       "legs": "stilts"
     },
-    "glassform": { "glyph": "◇",
+    "glassform": { "motion": {"pulse": 0.2}, "glyph": "◇",
       "color": "#e0b8d0",
       "glow": "#ff9ad8",
       "head": "facets",
@@ -109,7 +109,7 @@
       "arms": "blades",
       "legs": "stilts"
     },
-    "parasitic": { "glyph": "✶",
+    "parasitic": { "motion": {"twitch": 1.0}, "glyph": "✶",
       "color": "#6a1e2a",
       "glow": "#e0304a",
       "head": "tendrils",
@@ -118,6 +118,7 @@
       "legs": "roots"
     }
   },
+  "_note_motion": "v0.189: motion per type on people: pulse (glowing parts throb; how much), spark (sparks flicker by the hands; how often), twitch (a sudden jerk now and then), bounce (springier walk), sway (tentacles and fins sway), slow (walk speed). Placeholders for the Builder.",
   "animal": {"_note": "v0.180: what each exposure type does to an animal's look at tier 2 and tier 3. byClass overrides for one body class. Two types at tier 2+ blend: the stronger sets the body colours, the other adds its colour as a pattern. Placeholders for the Builder.", "types": {"volcanic": {"t2": ["smoke"], "t3": ["vents", "spikes"]}, "fungal": {"t2": ["spores"], "t3": ["frills", "mottle"]}, "magnetic": {"t2": ["plates"], "t3": ["antennae", "arcs"]}, "abyssal": {"t2": ["glow"], "t3": ["frills", "mottle"]}, "cryonic": {"t2": ["frost"], "t3": ["crystals"]}, "corrosive": {"t2": ["mottle"], "t3": ["spikes", "vents"]}, "bioelectric": {"t2": ["arcs"], "t3": ["glow", "antennae"]}, "hollow": {"t2": ["hollow"], "t3": ["sail"]}, "glassform": {"t2": ["shards"], "t3": ["crystals", "glow"]}, "parasitic": {"t2": ["mottle"], "t3": ["claws_front", "frills"]}}, "byClass": {"aquatic": {"volcanic": {"t3": ["vents", "glow"]}, "hollow": {"t3": ["frills"]}}, "avian": {"hollow": {"t3": ["sail", "frills"]}, "cryonic": {"t3": ["frost", "crystals"]}}, "shelled": {"glassform": {"t3": ["shell", "crystals"]}, "corrosive": {"t3": ["shell", "vents"]}}, "plantlike": {"fungal": {"t3": ["spores", "frills", "mottle"]}}, "insectile": {"parasitic": {"t3": ["antennae", "claws_front"]}}}, "blendPattern": "stripes"},
   "combos": [{"id": "obsidian", "types": ["volcanic", "glassform"], "name": "Obsidian", "hues": ["#1a1418", "#ff6a2a", "#ff9ad8"], "extras": ["shards", "vents"], "text": "black glass hide with embers in the cracks"}, {"id": "lantern", "types": ["abyssal", "bioelectric"], "name": "Lantern", "hues": ["#0d2a30", "#ffd83a", "#1fb8a0"], "extras": ["glow", "antennae"], "text": "a deep-water glow on a lure-like stalk"}, {"id": "cordyceps", "types": ["fungal", "parasitic"], "name": "Cordyceps", "hues": ["#3a3a1a", "#d8e04a", "#e0304a"], "extras": ["spores", "frills"], "text": "fruiting stalks and a will not quite its own"}, {"id": "frostglass", "types": ["cryonic", "glassform"], "name": "Frostglass", "hues": ["#d8f2ff", "#bfe8ff", "#ff9ad8"], "extras": ["crystals", "frost"], "text": "clear as ice and ringing when it moves"}, {"id": "stormcoat", "types": ["magnetic", "bioelectric"], "name": "Stormcoat", "hues": ["#2a1a30", "#ffd83a", "#d05ad8"], "extras": ["arcs", "antennae"], "text": "fur that stands on end and crackles"}, {"id": "ghostfin", "types": ["hollow", "abyssal"], "name": "Ghostfin", "hues": ["#1a2a36", "#a890ff", "#1fb8a0"], "extras": ["hollow", "glow"], "text": "half see-through, drifting rather than walking"}, {"id": "slagback", "types": ["corrosive", "volcanic"], "name": "Slagback", "hues": ["#2a2a14", "#7ae03a", "#ff6a2a"], "extras": ["vents", "spikes"], "text": "a crust of cooled slag that hisses in the rain"}, {"id": "glowcap", "types": ["fungal", "bioelectric"], "name": "Glowcap", "hues": ["#2a3018", "#d8e04a", "#ffd83a"], "extras": ["spores", "glow"], "text": "mushroom caps that light up in the dark"}, {"id": "deepfrost", "types": ["cryonic", "abyssal"], "name": "Deepfrost", "hues": ["#0e2232", "#bfe8ff", "#1fb8a0"], "extras": ["frost", "frills"], "text": "cold-water gills rimmed with frost"}, {"id": "windchime", "types": ["hollow", "glassform"], "name": "Windchime", "hues": ["#2a2436", "#a890ff", "#ff9ad8"], "extras": ["hollow", "shards"], "text": "hollow glass bones that sing in a draught"}]
 }

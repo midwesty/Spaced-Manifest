@@ -197,6 +197,7 @@ function create(container, opts) {
     const ag = SIM.ageOf ? SIM.ageOf(p) : 30, mo = p.morale == null ? 60 : p.morale;
     if (ag < 13) Object.assign(g, { stride: 0.75, swing: 0.9, speed: 1.3 }); else if (ag >= 65) Object.assign(g, { stride: 0.32, swing: 0.3, lean: 0.18, speed: 0.7 });
     if (p.injured || (p.health != null && p.health < 40)) Object.assign(g, { limp: true, speed: g.speed * 0.7 });
+    { const ML = D.mutationLooks; if (ML && SIM.mutations) for (const x of SIM.mutations(p)) { const mt = (ML.types[x.m.type] || {}).motion; if (!mt) continue; if (mt.bounce) g.bounce = Math.max(g.bounce || 1, 1 + (mt.bounce - 1) * x.m.tier / 3); if (mt.slow) g.speed *= 1 - (1 - mt.slow) * x.m.tier / 3; } }   // v0.189
     if (mo < 30) { g.lean += 0.14; g.headDown = 0.28; g.swing *= 0.4; g.speed *= 0.85; } else if (mo > 75) { g.swing *= 1.35; g.bounce = 1.6; }
     return g; }
   function actSpec(p, room) {   // v0.187: what someone's doing, as a pose, a movement and a thing in their hands
@@ -381,7 +382,7 @@ function create(container, opts) {
         if (w.leaving) { w.leaving = false; w.f.visible = false; continue; }
         if (w.lying) continue;
         if (!w.settled) { w.f.position.x = ax; w.f.position.z = az; w.settled = true; if (w.spec && w.spec.pose !== 'stand' && (w.off[0] || w.off[1]) && OWN.get(w.at)) w.f.rotation.y = Math.atan2(-w.off[0], -w.off[1]); }
-        if (w.f.userData.rig) root.V3D.pose(w.f, 'stand', calm() ? 0 : ctime, w.gait, calm() ? { pose: (w.spec || {}).pose } : w.spec);
+        if (w.f.userData.rig) { root.V3D.pose(w.f, 'stand', calm() ? 0 : ctime, w.gait, calm() ? { pose: (w.spec || {}).pose } : w.spec); if (!calm()) root.V3D.mutAnim(w.f, ctime, w.gait && w.gait.seed); }
         w.wait -= dt;
         if (w.wait <= 0) {
           if (w.returning) { w.returning = false; const goal = w.cells[0]; const save = w.cells; w.path = (() => { const prev = new Map([[w.at, -1]]), q = [w.at]; while (q.length) { const c = q.shift(); if (c === goal) break; const x = c % W, y = (c / W) | 0; for (const [a, b] of N4) { const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const ni = ny * W + nx; if (!prev.has(ni) && (w.passable(ni) || save.includes(ni)) && canStep(c, ni)) { prev.set(ni, c); q.push(ni); } } } if (!prev.has(goal)) return []; const p = []; for (let c = goal; c !== w.at && c !== -1; c = prev.get(c)) p.unshift(c); return p; })(); }
@@ -394,7 +395,7 @@ function create(container, opts) {
       w.t += dt * 1.5 * ((w.gait && w.gait.speed) || 1);
       w.settled = false; if (w.t >= 1) { w.at = w.path.shift(); w.t = 0; continue; }
       w.f.position.set(ax + (bx - ax) * w.t, Math.abs(Math.sin(w.t * Math.PI)) * 0.06 * ((w.gait && w.gait.bounce) || 1), az + (bz - az) * w.t);
-      if (w.f.userData.rig) root.V3D.pose(w.f, calm() ? 'stand' : 'walk', ctime, w.gait);
+      if (w.f.userData.rig) { root.V3D.pose(w.f, calm() ? 'stand' : 'walk', ctime, w.gait); if (!calm()) root.V3D.mutAnim(w.f, ctime, w.gait && w.gait.seed); }
       w.f.rotation.y = Math.atan2(bx - ax, bz - az);
     }
   }

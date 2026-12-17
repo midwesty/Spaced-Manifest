@@ -1036,3 +1036,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] On shift: security in vests, engineers in coveralls and caps, scientists in lab coats, medics in scrubs, cooks in aprons and chef hats, EVA crew in space suits.
 - [ ] Off duty: own top with trousers; asleep: striped pyjamas; at a wedding: a tie.
 - [ ] Kids always in their kids' outfit. Adults in the shower/bath/clinic get the pixel square.
+
+## v0.189 — mutations that move
+- [ ] Mutated crew on the deck: glowing parts throb, bioelectric/magnetic hands spark, tentacles sway, parasitic crew twitch, hollow crew bounce.

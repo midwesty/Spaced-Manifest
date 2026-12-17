@@ -16,7 +16,7 @@
     { suit: '#3a8a7a', skin: '#6a4028', hair: '#111', hairStyle: 'afro', face: 'beard' }, { suit: '#e8eef2', skin: '#d8a880', hair: '#802010', hairStyle: 'ponytail' }, { suit: '#7a5aa2', skin: '#c98d63', hair: '#222', hairStyle: 'mohawk', build: 'slim' }];
   const muts = window.MUTS || [{}, { head: { type: 'bioelectric', tier: 3 } }, { arms: { type: 'volcanic', tier: 3 }, legs: { type: 'abyssal', tier: 2 } }, {}, { torso: { type: 'glassform', tier: 3 } }, {}];
   const figs = P.map(([m, g, a, pr], i) => { const f = V3D.person(looks[i % looks.length], muts[i % muts.length] || {}, D); f.position.set(-3.75 + (i % 6) * 1.5, 0, 0); f.rotation.y = window.ROTY == null ? 1.0 : window.ROTY; sc.add(f); if (pr) V3D.hold(f, pr); return [f, m, g, a]; });
-  for (const [f, m, g, a] of figs) V3D.pose(f, m, window.TT || 0.35, g, a);
+  for (const [f, m, g, a] of figs) { V3D.pose(f, m, window.TT || 0.35, g, a); V3D.mutAnim(f, window.TT || 0.35, 0); }
   r.render(sc, cam); window.DONE = true;
 })();
 </script></body></html>
