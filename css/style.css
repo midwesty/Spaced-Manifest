@@ -621,3 +621,6 @@ body.calm .jk-foot-light { animation:none !important }
 .ccard b { font-size:1.1rem } .ccard i { font-style:normal; font-size:1.3rem } .ccard.red { color:#c0202a } .ccard.back { background:repeating-linear-gradient(45deg, #7a2a3a 0 6px, #5a1a2a 6px 12px); border-color:#e0b04a }
 .cdacts { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:8px } .cdacts kbd { font-size:.7rem; opacity:.7; margin-left:4px }
 .cdlog { font-size:.82rem; color:#bbb; margin-top:6px; min-height:1.2em }
+/* v0.215: fleetmates in the room */
+.groom .grtag { position:absolute; left:0; top:0; z-index:2; pointer-events:none; background:#0f1626dd; border:1px solid #7fd3ff80; color:#fff; font-size:.8rem; padding:2px 8px; border-radius:10px; white-space:nowrap; max-width:60vw; overflow:hidden; text-overflow:ellipsis }
+.groom .grtag.say { background:#f8f6eef2; color:#111; border-color:#e0a03a; font-size:.88rem }

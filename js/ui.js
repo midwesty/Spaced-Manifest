@@ -3574,20 +3574,23 @@ function songForm(file, x) {
 /* ---------- v0.212: the Game Room: walk into any bar, game room or lounge (js/gameroom.js draws it) ---------- */
 function venuesCardHTML() {
   if (!D.venue || S.cfg.switches.gameRoom === false || !SIM.venues || S.station) return ''; const L = SIM.venues();
-  return `<section class="card" id="vncard"><h3 style="margin:0 0 4px">🎱 Bars and game rooms</h3>${L.length ? `<ul class="plain">${L.map(v => `<li class="row" style="gap:6px;align-items:center;padding:3px 0"><span style="flex:1"><strong>${esc(v.name)}</strong> <span class="muted" style="font-size:.82rem">${esc((D.venue.kinds[v.kind] || {}).label || '')} · ${esc(D.room[v.roomType].label)} · run by ${esc(v.owner)}</span></span><button class="btn small" data-vnin="${esc(v.id)}">🚶 Walk in</button></li>`).join('')}</ul>` : '<p class="muted" style="margin:0;font-size:.88rem">No bar or game room yet. Build a lounge or rec deck, or let someone open a bar or game room there.</p>'}</section>`;
+  const FR = (HOME.S.fh && HOME.S.fh.rooms) || [];
+  return `<section class="card" id="vncard"><h3 style="margin:0 0 4px">🎱 Bars and game rooms</h3>${FR.length ? `<p style="margin:0 0 2px"><strong>Open in the fleet</strong></p><ul class="plain">${FR.map(r => `<li class="row" style="gap:6px;align-items:center;padding:3px 0"><span style="flex:1"><strong>${esc(r.name)}</strong> <span class="muted" style="font-size:.82rem">on the ${esc(r.ship)} · ${r.n} inside</span></span><button class="btn small" data-vnfr="${esc(r.venue)}">🚶 Walk in</button></li>`).join('')}</ul><p style="margin:6px 0 2px"><strong>Aboard</strong></p>` : ''}${L.length ? `<ul class="plain">${L.map(v => `<li class="row" style="gap:6px;align-items:center;padding:3px 0"><span style="flex:1"><strong>${esc(v.name)}</strong> <span class="muted" style="font-size:.82rem">${esc((D.venue.kinds[v.kind] || {}).label || '')} · ${esc(D.room[v.roomType].label)} · run by ${esc(v.owner)}</span></span><button class="btn small" data-vnin="${esc(v.id)}">🚶 Walk in</button></li>`).join('')}</ul>` : '<p class="muted" style="margin:0;font-size:.88rem">No bar or game room yet. Build a lounge or rec deck, or let someone open a bar or game room there.</p>'}</section>`;
 }
 function openVenue(id) {
   if (!window.GROOM || !V3D.ok) return toast('This device can’t show the 3D room.'); const v = SIM.venueById(id); if (!v) return toast('That place isn’t open.');
   const er = SIM.venueEnter(id); if (er) return toast(er); closeSheet(true); UI.inBattle = true; UI.inRoom = id; AUDIO.play('confirm'); tip('panel:gameroom');
   const capP = S.people[S.captain]; if (typeof MUS !== 'undefined' && MUS.audio && !MUS.audio.paused) { MUS.audio.pause(); musicPill(); }
   if (window.JUKE) JUKE.setup(jukeboxOpts(v)); if (v6()) musicLoad().catch(() => {});
+  const key = HOME.S.fh && HOME.S.fh.id ? HOME.S.fh.id + ':' + v.id : null;
   UI.room = GROOM.open({ venue: v, D, SIM, S, ui: { jukebox: () => { tip('panel:jukebox'); JUKE.open(jukeboxOpts(v)); }, npcSong: who => { const L = jukeboxOpts(v).songs(); if (L.length && window.JUKE && JUKE.state().queue < 2) JUKE.queue(L[Math.floor(Math.random() * L.length)], who); },
       cards: ctx => openCards(v, ctx),
       tvVol: UI.settings.tvVol, saveTvVol: x => { UI.settings.tvVol = x; saveSettings(); }, captions: !!UI.settings.captions, onTv: () => tip('panel:tv'), toast, announce, sound: x => AUDIO.play(x), music: () => openMusic(), voice: () => openVoiceRec(), price: () => (SIM.econ() && SIM.econ().price) || 1, fmt: n => SIM.credFmt(n),
       credits: () => capP ? SIM.credFmt(SIM.wallet(capP)) : '—', emoteKey: keyOf('emote') || 't', useKey: keyOf('use') || 'e', person: pid => openPerson(pid), arcade: k => openArcade(k),
       chat: t => { const F = HOME.S.fh; if (!F || !F.id) return toast('Join a fleet to chat (Space → Comms).'); F.outbox.push({ kind: 'chat', text: t.slice(0, (D.fleet && D.fleet.messageMax) || 280) }); FST.next = 0; fleetSync(); },
       tvLine: () => { const ps = S.papers || [], p = ps[ps.length - 1]; const st = (S.stories || []).slice(-6); return [p ? p.headline : null].concat(st.map(x => x.text)).filter(Boolean)[Math.floor(Date.now() / 6000) % Math.max(1, 1 + st.length)] || 'All quiet aboard.'; } },
-    done: () => { if (window.JUKE) JUKE.stop(); UI.inBattle = false; UI.inRoom = null; UI.room = null; try { HOME.advance((D.venue.rules.leaveMinutes) || 60); } catch (e) { console.warn(e); } save().catch(() => {}); renderAll(); toast('An hour passed while you were out.'); } });
+    done: () => { roomPresence(null); if (window.JUKE) JUKE.stop(); UI.inBattle = false; UI.inRoom = null; UI.room = null; try { HOME.advance((D.venue.rules.leaveMinutes) || 60); } catch (e) { console.warn(e); } save().catch(() => {}); renderAll(); toast('An hour passed while you were out.'); } });
+  if (UI.room && key) roomPresence(key, true, v);
 }
 function openCards(v, ctx) {   // v0.214: pick Blackjack or Hold'em; the crew already at the table play, and you can invite others in the room
   const CD = D.venue.cards, side = ctx.host.querySelector('#grside'), name = pid => S.people[pid] ? nameFor(S.people[pid]) : 'someone', cap = S.people[S.captain]; SIM.wallet(cap); tip('panel:cards');
@@ -3620,10 +3623,43 @@ function jukeboxOpts(v) {   // v0.213: what the jukebox plays: the house songs t
     fetchSong: async s => { if (s.file) return encodeURI(s.file); let c = null; try { c = await STORE.get('song:' + s.sid); } catch (e) {} if (!c) { const r = await FLEET.call(fleetCfg(), { act: 'sgget', ship: shipCard(), id: s.sid }); if (!r.ok) throw new Error(r.error); c = { data: r.data, mime: r.mime }; try { await STORE.put('song:' + s.sid, c); } catch (e) {} } return 'data:' + (c.mime || 'audio/mpeg') + ';base64,' + c.data; },
     toast, announce, onClose: () => { const c = document.querySelector('.groom canvas'); if (c) c.focus(); } };
 }
+/* ---------- v0.215: fleetmates in the Game Room. While you're in a room the game checks in every few seconds (a small Room
+   tab on the fleet sheet): where you stand, what you're doing, and for the host, who's there, the song and the TV. ---------- */
+const RP = { key: null, host: false, t: 0, busy: false, jqDone: {}, tvqDone: {}, hostId: null };
+function capCard() { const c = S.people[S.captain]; const muts = {}; try { for (const x of SIM.mutations(c)) muts[x.zone] = { type: x.m.type, tier: x.m.tier }; } catch (e) {} return { ship: HOME.bareShip(HOME.S.shipName), cap: c ? nameFor(c) : 'Captain', look: c ? c.look : {}, muts }; }
+function roomPresence(key, host, v) { clearInterval(RP.t); RP.key = key; RP.host = !!host; RP.v = v || null; RP.hostId = key ? key.split(':')[0] : null; RP.jqDone = {}; RP.tvqDone = {};
+  if (!key) { if (v6()) FLEET.call(fleetCfg(), { act: 'grp', ship: shipCard(), venue: '' }).catch(() => {}); return; }
+  if (!v6()) return; const tick = async () => { if (RP.busy || !UI.room || RP.key !== key) return; RP.busy = true;
+    try { const base = Object.assign(capCard(), UI.room.presence()); if (RP.host) Object.assign(base, { vn: RP.v.name, vk: RP.v.kind, crowd: UI.room.crowdData().slice(0, 14), juke: window.JUKE ? JUKE.now() : null, tv: UI.room.tvNow() }); else Object.assign(base, { jq: RP.jq || null, tvq: RP.tvq || null });
+      let data = JSON.stringify(base); if (data.length > 19000) { delete base.crowd; data = JSON.stringify(base); }
+      const r = await FLEET.call(fleetCfg(), { act: 'grp', ship: shipCard(), venue: key, data }); if (!r.ok || RP.key !== key || !UI.room) return;
+      UI.room.setOthers(r.here); HOME.S.fh.rooms = r.open || HOME.S.fh.rooms;
+      if (RP.host) for (const x of r.here) { const d = x.d || {};
+        if (d.jq && !RP.jqDone[x.id + d.jq.t]) { RP.jqDone[x.id + d.jq.t] = 1; const song = jukeboxOpts(RP.v).songs().find(q => q.id === d.jq.id); if (song && window.JUKE) JUKE.queue(song, d.cap || 'A guest'); }
+        if (d.tvq && !RP.tvqDone[x.id + d.tvq.t] && UI.room.tvStart) { RP.tvqDone[x.id + d.tvq.t] = 1; UI.room.tvStart('https://youtu.be/' + (d.tvq.id || '') + (d.tvq.list ? '?list=' + d.tvq.list : '')); toast('📺 ' + (d.cap || 'A guest') + ' put something on the TV.'); } }
+      else { const h = r.here.find(x => x.id === RP.hostId); if (h) { if (window.JUKE) JUKE.sync(h.d.juke || null); UI.room.tvSync(h.d.tv || null); } }
+    } catch (e) { console.warn('room presence', e); } finally { RP.busy = false; } };
+  tick(); RP.t = setInterval(tick, Math.max(2, UI.settings.roomPoll || 3) * 1000); }
+function openFriendVenue(room) {   // walk into a fleetmate's bar: their room as they see it (their crowd, their song, their TV), your own credits
+  if (!window.GROOM || !V3D.ok) return toast('This device can’t show the 3D room.'); if (!v6()) return toast(v6Why(), 7000);
+  closeSheet(true); UI.inBattle = true; UI.inRoom = room.venue; AUDIO.play('confirm'); tip('panel:roomfleet');
+  const v = { id: room.venue, kind: room.kind || 'bar', name: room.name || 'A bar', owner: 'the ' + (room.ship || 'fleet'), roomType: 'lounge', remote: true };
+  if (typeof MUS !== 'undefined' && MUS.audio && !MUS.audio.paused) { MUS.audio.pause(); musicPill(); } musicLoad().catch(() => {});
+  const cap = S.people[S.captain]; let crowd = [];
+  const go = () => { if (window.JUKE) JUKE.setup(Object.assign(jukeboxOpts(v), { spend: n => { const er = cap && SIM.wallet(cap) >= n ? '' : 'Not enough credits.'; if (!er) cap.cr -= n; return er; } }));
+    UI.room = GROOM.open({ venue: v, D, SIM, S, remote: true, remoteCrowd: crowd, ui: { jukebox: () => { tip('panel:jukebox'); JUKE.open(Object.assign(jukeboxOpts(v), { spend: n => { if (!cap || SIM.wallet(cap) < n) return 'Not enough credits.'; cap.cr -= n; return ''; }, remoteQueue: s2 => { RP.jq = { id: s2.id, t: Date.now() }; } })); }, buy: id => { const it = D.venue.menu.find(m => m.id === id); if (!it || !cap) return 'Not here.'; if (SIM.wallet(cap) < it.price) return 'Not enough credits.'; cap.cr -= it.price; return ''; },
+        tvVol: UI.settings.tvVol, saveTvVol: x => { UI.settings.tvVol = x; saveSettings(); }, captions: !!UI.settings.captions, onTv: p => { RP.tvq = { id: p.id, list: p.list, t: Date.now() }; },
+        toast, announce, sound: x => AUDIO.play(x), music: () => openMusic(), voice: () => openVoiceRec(), price: () => 1, fmt: n => SIM.credFmt(n), credits: () => cap ? SIM.credFmt(SIM.wallet(cap)) : '—', emoteKey: keyOf('emote') || 't', useKey: keyOf('use') || 'e', person: () => {}, arcade: k => openArcade(k), chat: t => { const F = HOME.S.fh; F.outbox.push({ kind: 'chat', text: t.slice(0, 280) }); FST.next = 0; fleetSync(); }, tvLine: () => 'Fleet news from the ' + (room.ship || 'fleet') + '.' },
+      done: () => { roomPresence(null); if (window.JUKE) JUKE.stop(); UI.inBattle = false; UI.inRoom = null; UI.room = null; try { HOME.advance((D.venue.rules.leaveMinutes) || 60); } catch (e) {} save().catch(() => {}); renderAll(); toast('Back aboard. An hour passed while you were out.'); } });
+    if (UI.room) roomPresence(room.venue, false, v); };
+  // the host's crowd comes with their check-in; one quick look first
+  FLEET.call(fleetCfg(), { act: 'grp', ship: shipCard(), venue: room.venue, data: JSON.stringify(Object.assign(capCard(), { x: 7, z: 0, yaw: -1.57 })) }).then(r => { const h = r && r.ok && r.here.find(x => x.id === room.host); if (h && Array.isArray(h.d.crowd)) crowd = h.d.crowd.filter(c => c && c.look); go(); }).catch(() => go());
+}
 async function openArcade(k) {   // v0.212: the arcade cabinets: Poojectile runs in its own overlay on top of the room
   if (k !== 'poojectile') return; try { if (!document.getElementById('pjcss')) { const l = document.createElement('link'); l.id = 'pjcss'; l.rel = 'stylesheet'; l.href = 'games/poojectile/css/embed.css'; document.head.appendChild(l); }
     const M = await import('../games/poojectile/js/main.js'); AUDIO.music && AUDIO.music(null); await M.openPoojectile({ ship: S.shipName }, null, null, { onClose: () => { announce('Back in the room.'); } }); } catch (e) { console.warn(e); toast('The cabinet won’t start: ' + (e.message || e)); } }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-vnin]'); if (!b || !S) return; e.preventDefault(); openVenue(b.dataset.vnin); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-vnfr]'); if (!b || !S) return; e.preventDefault(); const r = ((HOME.S.fh && HOME.S.fh.rooms) || []).find(x => x.venue === b.dataset.vnfr); if (r) openFriendVenue(r); });
 /* ---------- install to the home screen (v0.53) ---------- */
 let INSTALL = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (UI.tab === 'menu') renderMain(); });
 window.addEventListener('appinstalled', () => { INSTALL = null; toast('Installed. Open SPACED: Manifest from your home screen.'); if (UI.tab === 'menu') renderMain(); });
@@ -4878,7 +4914,7 @@ async function fleetSync() {
     }
     F.drive = !!r.drive; if (Array.isArray(r.photos) && r.photos.length) { const nw = r.photos.filter(x => x && x.at > (F.photoAt || 0)); F.photoAt = Math.max(F.photoAt || 0, ...r.photos.map(x => x.at || 0)); if (F.photoSeen) { for (const x of nw) HOME.S.log.push({ t: HOME.S.t, text: '📷 ' + (x.to === 'fleet' ? 'The ' + HOME.bareShip(x.fromName) + ' shared a photo with the fleet' : 'The ' + HOME.bareShip(x.fromName) + ' sent us a photo') + (x.cap ? ': “' + String(x.cap).slice(0, 80) + '”' : '') + '. Menu → Photos.', kind: 'good' }); UI.photoNew = (UI.photoNew || 0) + nw.length; } F.photoSeen = true; } else F.photoSeen = true;   // v0.201
     try { driveAutoBackup(F); } catch (e) {}
-    F.songsAt = r.songsAt || F.songsAt || 0; try { vAfterSync(F, r); } catch (e) { console.warn('voice notes:', e); }   // v0.211
+    F.songsAt = r.songsAt || F.songsAt || 0; if (Array.isArray(r.rooms)) { const had = new Set((F.rooms || []).map(x => x.venue)); F.rooms = r.rooms; for (const x of r.rooms) if (!had.has(x.venue) && F.roomsSeen) { toast('🎱 ' + x.name + ' on the ' + x.ship + ' is open. Space → Comms to walk in.', 6000); } F.roomsSeen = 1; } try { vAfterSync(F, r); } catch (e) { console.warn('voice notes:', e); }   // v0.211
     F.hubV = r.v || 1; F.stations = Array.isArray(r.stations) ? r.stations : F.stations || []; F.stMailIn = Array.isArray(r.stMail) ? r.stMail : []; F.shipsAt = r.ships || F.shipsAt || {}; if (body.snap) { F.snapKey = snapK; FST.snapAt = Date.now(); }
     F.outbox.splice(0, posts.length); if (hz.length) F.hazSent = hz[hz.length - 1].uid; if (galeNew) F.galeSent = galeNew.issue;
     F.members = Array.isArray(r.members) ? r.members.map(m => Object.assign(m, { ship: HOME.bareShip(m.ship) })) : F.members;

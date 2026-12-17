@@ -1,5 +1,14 @@
 # Build log
 
+## v0.215.0 — the Game Room, part 4: fleetmates in your bar (Dec 17, 2026)
+- **Your room opens to the fleet** while you're in it. Fleetmates see it in Space → Comms → 🎱 Bars and game rooms → Open in the fleet (with how many are inside), and a toast tells them when a room opens.
+- **Walk into a fleetmate's bar**: their room as they have it, with their crowd, the song their jukebox is playing (from the same point in it) and whatever is on their TV.
+  - Songs you queue go on their jukebox; videos you put on go on their TV.
+  - You spend your own credits. Nothing in their save changes.
+- **You see each other**: every captain in the room walks, sits, holds their drink and emotes, with their name over their head.
+- 💬 in a room with others says something to the room: a speech bubble over your head and a caption for everyone. Alone, it still goes to fleet chat.
+- The room checks in every few seconds while you're inside, then stops.
+- **Fleet sheet version 6** now also has a small Room tab for this (who's in which room). It's in the Code.gs I'll send; still one paste, run setup, deploy.
 ## v0.214.0 — the Game Room, part 3: Blackjack and Texas Hold'em (Dec 17, 2026)
 - **Sit down at the card table** (E, or 👥 In the room) and pick **🂡 Blackjack** or **♠ Texas Hold'em**.
 - Whoever is already at the table plays. **Invite** anyone else in the room to pull up a chair; whether they say yes depends on how outgoing they are, whether they like you, and whether they're a gambler.

@@ -1169,3 +1169,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Blackjack: bet, hit/stand/double with buttons and H/S/D; the dealer's hole card shows at the end; credits change.
 - [ ] Hold'em with two or three crew: fold/call/raise with buttons and F/C/R; tells now and then; all-ins and side pots pay out right; cards show on the table in 3D.
 - [ ] Afterwards: the crew's credits changed; a big win or loss shows up in crew stories; a gambler's habit climbs.
+## v0.215 — fleetmates in the Game Room (fleet sheet v6)
+- [ ] Two players: one walks into their bar; the other sees it under Comms → Open in the fleet and walks in.
+- [ ] Both see each other walk, sit, emote, hold drinks; names over heads.
+- [ ] 💬 says something to the room (a bubble for the other player).
+- [ ] The visitor hears the host's song from the same point; a song the visitor queues plays on the host's jukebox; a video the visitor puts on shows on both TVs.
+- [ ] When the host leaves, the room disappears from the list.

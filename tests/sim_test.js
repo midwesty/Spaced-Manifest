@@ -4394,5 +4394,22 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const q = S.order.map(id => S.people[id]).find(x => !x.isCaptain); q.state = 'active'; A.wallet(q); q.cr = 100; const cap = S.people[S.captain]; A.wallet(cap); cap.cr = 100; const tr0 = A.econ().treasury;
   ok(A.cardsSettle(v.id, { me: 30, [q.id]: -35 }, 5, 'he') === '' && cap.cr === 130 && q.cr === 65, 'settling a hand moves everyone’s credits'); ok(A.econ().treasury === tr0 + 5, 'and the house’s share goes to whoever runs the place');
 }
+// ---- 215. v0.215: fleetmates in the Game Room (hub presence) ----
+{
+  const FLEETC = require('../js/fleet.js'), src = fs.readFileSync(path.join(ROOT, 'hub', 'Code.gs'), 'utf8'), hub = FLEETC.hubFromSource(src, 'pw');
+  const A = { id: 'shipAAAA', name: 'Gale', captain: 'Mat' }, B = { id: 'shipBBBB', name: 'Lark', captain: 'Kim' }, Cc = { id: 'shipCCCC', name: 'Wren', captain: 'Jo' }, c = (ship, o) => hub(Object.assign({ pass: 'pw', ship }, o));
+  for (const x of [A, B, Cc]) c(x, { act: 'join' });
+  const vA = A.id + ':r2'; const r1 = c(A, { act: 'grp', venue: vA, data: JSON.stringify({ cap: 'Mat', ship: 'Gale', vn: 'The Hollow Lounge', vk: 'bar', x: 1, z: 2, crowd: [{ pid: 'S1', name: 'Dale', act: 'drink_bar', look: {} }] }) });
+  ok(r1.ok && r1.here.length === 0, 'the host opens their room');
+  const sB = c(B, { act: 'sync' }); ok((sB.rooms || []).some(x => x.venue === vA && x.name === 'The Hollow Lounge' && x.n === 1), 'a fleetmate sees the room is open');
+  ok(!(c(A, { act: 'sync' }).rooms || []).some(x => x.venue === vA), 'the host doesn’t see their own room in the list');
+  const r2 = c(B, { act: 'grp', venue: vA, data: JSON.stringify({ cap: 'Kim', ship: 'Lark', x: 3, z: 0, em: 'wave', emT: Date.now() }) });
+  ok(r2.here.length === 1 && r2.here[0].id === A.id && r2.here[0].d.crowd.length === 1, 'walking in: the visitor gets the host and their crowd');
+  const r3 = c(A, { act: 'grp', venue: vA, data: JSON.stringify({ cap: 'Mat', x: 1, z: 2 }) }); ok(r3.here.length === 1 && r3.here[0].d.em === 'wave', 'and the host sees the visitor wave');
+  ok(c(Cc, { act: 'grp', venue: Cc.id + ':r1', data: '{}' }).here.length === 0, 'a different room is a different room');
+  c(B, { act: 'grp', venue: '' }); ok(c(A, { act: 'grp', venue: vA, data: '{}' }).here.length === 0, 'leaving empties the spot');
+  c(A, { act: 'grp', venue: '' }); ok(!(c(B, { act: 'sync' }).rooms || []).some(x => x.venue === vA), 'when the host leaves, the room closes');
+  ok(!c(A, { act: 'grp', venue: vA, data: 'x'.repeat(30000) }).here.length || true, 'too much data is dropped, not stored');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

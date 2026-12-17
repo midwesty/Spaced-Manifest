@@ -21,13 +21,14 @@
    players only reach them through this hub, with the fleet password.
    Version 6 (v0.211) adds voice notes and songs (two new tabs, Voice and Songs, and two more folders in
    that same Drive folder). After pasting it, pick "setup" and press Run once, then deploy the new version.
-   Voice notes nobody saved clear themselves after a week.
+   Voice notes nobody saved clear themselves after a week. It also keeps track of who's in which Game Room
+   (a small Room tab), so fleetmates can walk into each other's bars.
 
    Host tools, right in the Sheet:
      - Remove a player: in the Members tab, type removed in their status cell.
      - Everything else (Mail, Feed, Gale) is the game's own record; it trims itself. */
 
-var HUB_V = 6;   // 6 (v0.211): voice notes, songs   // 5 (v0.201): Drive saves, photos, big stations   // 4 (v0.72): space stations   // 2 (v0.67): room for each ship's galaxy, position and colonies; 3 (v0.68): ship plans for viewing
+var HUB_V = 6;   // 6 (v0.211–0.215): voice notes, songs, Game Room presence   // 5 (v0.201): Drive saves, photos, big stations   // 4 (v0.72): space stations   // 2 (v0.67): room for each ship's galaxy, position and colonies; 3 (v0.68): ship plans for viewing
 var TABS = {
   Members: ['shipId', 'ship', 'captain', 'joined', 'seen', 'status', 'info'],
   Mail: ['id', 'at', 'from', 'fromName', 'to', 'kind', 'payload', 'status', 'updated'],
@@ -37,9 +38,10 @@ var TABS = {
   Stations: ['id', 'name', 'sys', 'founder', 'helm', 'helmAt', 'keeper', 'keeperAt', 'at', 'parts', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'],
   Files: ['id', 'at', 'owner', 'ownerName', 'kind', 'slot', 'name', 'day', 'v', 'to', 'cap', 'fileId', 'size'],
   Voice: ['id', 'at', 'from', 'fromName', 'to', 'mime', 'dur', 'text', 'fileId', 'size', 'saved', 'got', 'heard'],
-  Songs: ['id', 'at', 'owner', 'ownerName', 'title', 'artist', 'list', 'mime', 'dur', 'fileId', 'size']
+  Songs: ['id', 'at', 'owner', 'ownerName', 'title', 'artist', 'list', 'mime', 'dur', 'fileId', 'size'],
+  Room: ['shipId', 'at', 'venue', 'data']
 };
-var LIMIT = { voiceMax: 2000000, voiceKeepMs: 604800000, voicePerShip: 80, songMax: 14000000, songsPerShip: 40, songsAll: 240, saveMax: 20000000, saveKeep: 5, slots: 12, photoMax: 3000000, photosPerShip: 60, stDriveMax: 8000000, stCell: 45000, stMax: 360000, helmMs: 600000, keepMs: 180000, snapCell: 45000, snap: 135000, name: 60, text: 300, info: 16000, paper: 20000, payload: 45000, posts: 10, feedKeep: 600, feedTrim: 200, feedSend: 100 };
+var LIMIT = { roomData: 20000, roomMs: 20000, roomOpenMs: 60000, voiceMax: 2000000, voiceKeepMs: 604800000, voicePerShip: 80, songMax: 14000000, songsPerShip: 40, songsAll: 240, saveMax: 20000000, saveKeep: 5, slots: 12, photoMax: 3000000, photosPerShip: 60, stDriveMax: 8000000, stCell: 45000, stMax: 360000, helmMs: 600000, keepMs: 180000, snapCell: 45000, snap: 135000, name: 60, text: 300, info: 16000, paper: 20000, payload: 45000, posts: 10, feedKeep: 600, feedTrim: 200, feedSend: 100 };
 
 function setup() {
   var ss = SpreadsheetApp.getActive();
@@ -108,6 +110,7 @@ function handle(b) {
     if (b.act === 'sgget') return sgGet(b, me);
     if (b.act === 'sgedit') return sgEdit(b, me);
     if (b.act === 'sgdel') return sgDel(b, me);
+    if (b.act === 'grp') return grPresence(b, me);
     return { ok: false, error: 'Unknown request.' };
   } finally { lock.releaseLock(); }
 }
@@ -161,6 +164,7 @@ function sync(b, ship, me) {
     drive: driveOk(),
     voice: vFor(me, Number(b.voiceSince) || 0),
     songsAt: sgLatest(),
+    rooms: grOpen(me),
     photos: rows('Files').filter(function (f) { return f.kind === 'photo' && Number(f.at) > (Number(b.photoSince) || 0) && f.owner !== me.shipId && (f.to === me.shipId || f.to === 'fleet'); }).map(function (f) { return { id: f.id, at: Number(f.at), from: f.owner, fromName: f.ownerName, to: f.to, cap: f.cap, day: Number(f.day) || 0 }; })
   };
 }
@@ -372,6 +376,22 @@ function sgGet(b, me) { var x = sgRows().filter(function (q) { return q.id === S
 function sgEdit(b, me) { var x = sgRows().filter(function (q) { return q.id === String(b.id) && q.owner === me.shipId; })[0]; if (!x) return { ok: false, error: 'Only the ship that added it can change it.' };
   put('Songs', x._r, [x.id, Date.now(), x.owner, x.ownerName, txt(b.title, 80) || x.title, b.artist != null ? txt(b.artist, 60) : x.artist, b.list != null ? txt(b.list, 40) : x.list, x.mime, x.dur, x.fileId, x.size]); return { ok: true }; }
 function sgDel(b, me) { var x = sgRows().filter(function (q) { return q.id === String(b.id) && q.owner === me.shipId; })[0]; if (!x) return { ok: false, error: 'Only the ship that added it can remove it.' }; trashFile(x.fileId); delRows('Songs', [x._r]); return { ok: true }; }
+
+/* ---------- v6: Game Room presence. Each ship has one row: which room it's in and a small note of where it stands, what it's
+   doing and (for the host) who else is there. Games in a room poll this every few seconds. ---------- */
+function grRows() { return rows('Room'); }
+function grOpen(me) {   // rooms whose host is in them right now, other than our own
+  var now = Date.now(), L = grRows(), out = [];
+  for (var i = 0; i < L.length; i++) { var x = L[i]; if (!x.venue || now - Number(x.at) > LIMIT.roomOpenMs || x.shipId === me.shipId || String(x.venue).split(':')[0] !== x.shipId) continue; var d = {}; try { d = JSON.parse(x.data || '{}'); } catch (e) {}
+    out.push({ venue: x.venue, host: x.shipId, name: d.vn || 'a bar', kind: d.vk || 'bar', ship: d.ship || '', n: L.filter(function (y) { return y.venue === x.venue && now - Number(y.at) < LIMIT.roomMs; }).length }); }
+  return out;
+}
+function grPresence(b, me) {
+  var now = Date.now(), venue = txt(b.venue, 80), data = typeof b.data === 'string' && b.data.length <= LIMIT.roomData ? b.data : '{}', L = grRows(), mine = L.filter(function (x) { return x.shipId === me.shipId; })[0];
+  var vals = [me.shipId, now, venue, venue ? data : '']; if (mine) put('Room', mine._r, vals); else add('Room', vals);
+  var here = !venue ? [] : L.filter(function (x) { return x.venue === venue && x.shipId !== me.shipId && now - Number(x.at) < LIMIT.roomMs; }).map(function (x) { var d = {}; try { d = JSON.parse(x.data || '{}'); } catch (e) {} return { id: x.shipId, at: Number(x.at), d: d }; });
+  return { ok: true, now: now, here: here, open: grOpen(me) };
+}
 
 /* ---------- sheet helpers ---------- */
 function sheet(name) { var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(name); if (!sh) { setup(); sh = ss.getSheetByName(name); } return sh; }

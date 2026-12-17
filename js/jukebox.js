@@ -11,20 +11,20 @@ function ensureCSS() { if (document.getElementById('jkStyles')) return; const l 
 function audioCtx() { if (J.ctx) return J.ctx; const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return null; J.ctx = new AC(); J.gain = J.ctx.createGain(); J.an = J.ctx.createAnalyser(); J.an.fftSize = 64; J.an.connect(J.gain); J.gain.connect(J.ctx.destination); return J.ctx; }
 function level() { return J.mute ? 0 : J.vol * J.prox; }
 function applyGain() { if (J.gain) J.gain.gain.value = level(); else if (J.audio) J.audio.volume = Math.min(1, level()); }
-async function playSong(s) {
-  const o = J.o; if (!o) return; J.cur = s; J.playing = false; render();
+async function playSong(s, offset) {
+  const o = J.o; if (!o) return; J.cur = s; J.playing = false; J.t0 = Date.now() - (offset || 0) * 1000; render();
   let url; try { url = await o.fetchSong(s); } catch (e) { flash('Couldn’t load “' + s.title + '”.'); return next(); }
   if (J.cur !== s) return; if (J.audio) { try { J.audio.pause(); } catch (e) {} }
   const a = J.audio = new Audio(); a.src = url; a.crossOrigin = 'anonymous'; a.onended = () => next();
   const c = audioCtx(); if (c) { try { if (c.state === 'suspended') await c.resume(); const src = c.createMediaElementSource(a); src.connect(J.an); } catch (e) {} }
-  applyGain(); try { await a.play(); J.playing = true; } catch (e) { flash('This device can’t play that file.'); return next(); }
+  applyGain(); if (offset) { try { a.currentTime = offset; } catch (e) {} } try { await a.play(); J.playing = true; } catch (e) { flash('This device can’t play that file.'); return next(); }
   J.hist.unshift(s); J.hist = J.hist.slice(0, 5); if (o.announce) o.announce('Now playing ' + s.title + (s.artist ? ' by ' + s.artist : '')); if (o.onSong) o.onSong(s); render();
 }
 function next() { const s = J.queue.shift(); if (s) playSong(s); else { J.cur = null; J.playing = false; if (J.audio) { try { J.audio.pause(); } catch (e) {} } render(); if (J.o && J.o.onSong) J.o.onSong(null); } }
 function pause() { if (J.audio && J.playing) { J.audio.pause(); J.playing = false; render(); } }
 function resume() { if (J.audio && !J.playing && J.cur) { J.audio.play().then(() => { J.playing = true; render(); }).catch(() => {}); } }
 function queueSong(s, who) { const o = J.o, cost = o.cost || 1; if (J.queue.length >= (o.slots || 10)) return flash('The queue is full.');
-  if (!who) { const er = o.spend(cost); if (er) return flash(er); }
+  if (!who) { const er = o.spend(cost); if (er) return flash(er); if (o.remoteQueue) { o.remoteQueue(s); return flash('Queued “' + s.title + '” on the host’s jukebox.'); } }
   J.queue.push(Object.assign({}, s, { by: who || 'you' })); flash((who ? who + ' put on ' : 'Queued ') + '“' + s.title + '”.'); if (!J.cur) next(); else render(); }
 function flash(m) { const o = J.o; if (o && o.announce) o.announce(m); const el = J.ov && J.ov.querySelector('#jkFlash'); if (el) { el.textContent = m; el.classList.add('on'); clearTimeout(flash.t); flash.t = setTimeout(() => el.classList.remove('on'), 2500); } else if (o && o.toast) o.toast(m); }
 function render() {
@@ -63,5 +63,8 @@ function open(o) { ensureCSS(); J.o = o; if (o.vol != null) J.vol = o.vol; if (o
 function close() { cancelAnimationFrame(J.anim); if (J.ov) { J.ov.remove(); J.ov = null; } if (J.o && J.o.onClose) J.o.onClose(); }
 function setup(o) { J.o = o; if (o.vol != null) J.vol = o.vol; if (o.mute != null) J.mute = !!o.mute; }   // the room sets it up so others can queue songs without the panel open
 function stop() { close(); J.queue = []; J.cur = null; J.playing = false; if (J.audio) { try { J.audio.pause(); } catch (e) {} J.audio = null; } J.o = null; }
-root.JUKE = { open, setup, close, stop, queue: (s, who) => queueSong(s, who), proximity: v => { J.prox = Math.max(0, Math.min(1, v)); applyGain(); }, state: () => ({ cur: J.cur && J.cur.title, playing: J.playing, queue: J.queue.length, level: level(), open: !!J.ov }), isOpen: () => !!J.ov };
+function sync(ref) {   // a fleetmate's room: play what the host is playing, from where they are in it
+  if (!J.o) return; if (!ref) { if (J.cur && J.remote) { J.cur = null; J.remote = false; if (J.audio) { try { J.audio.pause(); } catch (e) {} } render(); } return; }
+  const s = J.o.songs().find(x => x.id === ref.id); if (!s) return; if (J.cur && J.cur.id === ref.id && Math.abs((J.t0 || 0) - ref.t0) < 4000) return; J.remote = true; J.queue = []; playSong(s, Math.max(0, (Date.now() - ref.t0) / 1000)); }
+root.JUKE = { open, setup, close, stop, sync, now: () => J.cur && J.playing ? { id: J.cur.id, title: J.cur.title, t0: J.t0 } : null, queue: (s, who) => queueSong(s, who), proximity: v => { J.prox = Math.max(0, Math.min(1, v)); applyGain(); }, state: () => ({ cur: J.cur && J.cur.title, playing: J.playing, queue: J.queue.length, level: level(), open: !!J.ov }), isOpen: () => !!J.ov };
 })(typeof window !== 'undefined' ? window : globalThis);

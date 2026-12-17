@@ -82,13 +82,13 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     else if (it.type === 'viewport') { w = 0; }
     scene.add(g); objs[it.id] = g; if (w) { const sw = Math.abs(Math.sin(it.rot || 0)) > 0.7; addCol(it.x, it.z, sw ? d : w, sw ? w : d); }
     if (it.use) usable.push(it); }
-  for (const it of V.layout) build(it);
+  for (const it of V.layout) build(it); if (o.remote) for (let i = usable.length - 1; i >= 0; i--) if (usable[i].use === 'cards' && !o.ui.cards) usable.splice(i, 1);
   const sf = s => { if (s.face != null) return s.face; const ob = V.layout.find(x => x.id === s.at); return ob ? Math.atan2(ob.x - s.x, ob.z - s.z) : 0; };
   for (const s of V.seats) { if (s.kind === 'chair') { const g = new T.Group(); g.position.set(s.x, 0, s.z); g.rotation.y = sf(s); g.add(box(0.5, 0.06, 0.5, toon(0x3a2a20), 0, 0.3 * FS, 0)); g.add(box(0.5, 0.6, 0.06, toon(0x3a2a20), 0, 0.3 * FS + 0.3, -0.25)); scene.add(g); }
     else if (s.kind === 'stool') { const st = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.06, 12), toon(0x7a4a2a)); st.position.set(s.x, 0.3 * FS, s.z); scene.add(st); const lg = new T.Mesh(new T.CylinderGeometry(0.04, 0.06, 0.3 * FS, 6), toon(0x333333)); lg.position.set(s.x, 0.15 * FS, s.z); scene.add(lg); } }
   // ---------- people ----------
   const ML = o.D.mutationLooks, crowd = [], taken = new Set();
-  const lookOf = p => { const muts = {}; try { for (const x of SIM.mutations(p)) muts[x.zone] = { type: x.m.type, tier: x.m.tier }; } catch (e) {} let look = p.look; try { if (SIM.outfitOf && !SIM.isAlien(p)) look = SIM.outfitOf(p).look || look; } catch (e) {} return { look, muts }; };
+  const lookOf = p => { const muts = {}; if (p.remote) return { look: p.look, muts: p.muts || {} }; try { for (const x of SIM.mutations(p)) muts[x.zone] = { type: x.m.type, tier: x.m.tier }; } catch (e) {} let look = p.look; try { if (SIM.outfitOf && !SIM.isAlien(p)) look = SIM.outfitOf(p).look || look; } catch (e) {} return { look, muts }; };
   const fig = p => { const L = lookOf(p), f = root.V3D.person(L.look, L.muts, ML); f.scale.setScalar(FS); scene.add(f); return f; };
   const seatFree = at => V.seats.filter(s => (at === 'sofa' ? s.kind === 'sofa' : s.at === at) && !taken.has(s.id));
   function placeNPC(n) {
@@ -97,7 +97,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     const A = sp.area || V.spots.chat.area; const a = (hs(n.pid + n.act) % 628) / 100, rr = (hs(n.pid) % 100) / 100 * A[2]; n.tx = A[0] + Math.cos(a) * rr; n.tz = A[1] + Math.sin(a) * rr; if (sp.ring) { n.tx = A[0] + Math.cos(a) * 2.2; n.tz = A[1] + Math.sin(a) * 1.55; }
     n.face = sp.face != null ? sp.face : null; }
   const hs = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-  for (const c of SIM.venueCrowd(v.id)) { const p = S.people[c.pid]; if (!p) continue; const n = { pid: c.pid, act: c.act, name: SIM.fullName(p), regular: !!c.regular, f: fig(p), gait: { seed: (hs(c.pid) % 100) / 10 }, t0: Math.random() * 20 };
+  for (const c of (o.remoteCrowd || SIM.venueCrowd(v.id))) { const p = c.look ? { id: c.pid, look: c.look, name: { first: c.name, last: '' }, remote: true } : S.people[c.pid]; if (!p) continue; const n = { pid: c.pid, act: c.act, name: c.name || SIM.fullName(p), look: c.look ? null : lookOf(p).look, regular: !!c.regular, f: fig(p), gait: { seed: (hs(c.pid) % 100) / 10 }, t0: Math.random() * 20 };
     placeNPC(n); const door = [W2 - 1, 0]; n.f.position.set(n.regular ? door[0] : n.tx, 0, n.regular ? door[1] : n.tz); n.walking = n.regular; if (n.face != null && !n.regular) n.f.rotation.y = n.face; if (n.prop && !calm()) root.V3D.hold(n.f, n.prop); crowd.push(n); }
   // the captain
   const capP = S.people[S.captain]; const me = { f: fig(capP), x: W2 - 1.5, z: 0, yaw: -Math.PI / 2, vx: 0, vz: 0, sit: null, emote: null, emoteT: 0, held: null, heldUntil: 0, walkTo: null, gait: { seed: 1 } };
@@ -163,7 +163,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   function barMenu() { const side = el.querySelector('#grside'); const price = n => o.ui.fmt(Math.max(1, Math.round(n * o.ui.price())));
     side.innerHTML = `<h2 tabindex="-1" id="grbarh">🍺 ${esc(v.name)}</h2><p class="muted" style="margin:0 0 6px;font-size:.85rem">Whatever you buy goes to ${esc(v.owner)}.</p><ul class="plain">${V.menu.map(m => `<li class="row" style="gap:6px;align-items:center;padding:4px 0"><span aria-hidden="true" style="font-size:1.3em">${m.icon}</span><span style="flex:1">${esc(m.label)}</span><button class="btn small" data-grbuy="${m.id}">Buy · ${price(m.price)}</button></li>`).join('')}</ul><button class="btn small" id="grbarx">Done</button>`;
     side.hidden = false; el.querySelector('#grlist').setAttribute('aria-expanded', 'false');
-    side.querySelectorAll('[data-grbuy]').forEach(b => b.onclick = () => { const er = SIM.venueBuy(v.id, b.dataset.grbuy); if (er) return o.ui.toast(er); const m = V.menu.find(x => x.id === b.dataset.grbuy); me.held = m.prop; me.heldUntil = performance.now() / 1000 + R.holdSec; if (!calm()) root.V3D.hold(me.f, m.prop); o.ui.sound('click'); caption(m.icon + ' ' + m.label + ' in hand.'); credits(); });
+    side.querySelectorAll('[data-grbuy]').forEach(b => b.onclick = () => { const er = o.ui.buy ? o.ui.buy(b.dataset.grbuy) : SIM.venueBuy(v.id, b.dataset.grbuy); if (er) return o.ui.toast(er); const m = V.menu.find(x => x.id === b.dataset.grbuy); me.held = m.prop; me.heldUntil = performance.now() / 1000 + R.holdSec; if (!calm()) root.V3D.hold(me.f, m.prop); o.ui.sound('click'); caption(m.icon + ' ' + m.label + ' in hand.'); credits(); });
     side.querySelector('#grbarx').onclick = () => { side.hidden = true; cv.focus(); }; side.querySelector('#grbarh').focus(); }
   // ---------- sitting ----------
   function sitNear() { let best = null, bd = 1.6; for (const s of V.seats) { if (taken.has(s.id)) continue; const d = Math.hypot(s.x - me.x, s.z - me.z); if (d < bd) { bd = d; best = s; } } return best; }
@@ -182,7 +182,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   function closeWheel() { wheel.hidden = true; wheel.innerHTML = ''; }
   function pickWheel() { const m = EM[wSel]; closeWheel(); if (!m) return; emote(m.id); }
   function emote(id) { if (id === 'sit') { if (me.sit) { stand(); caption('You stand up.'); } else { const s = sitNear(); if (s) sit(s); else o.ui.toast('No free seat right here. Walk up to a stool, chair or sofa.'); } return; }
-    const m = V.emotes.find(x => x.id === id); if (!m) return; me.emote = (me.sit && m.seated) ? m.seated : id; me.emoteT = performance.now() / 1000 + (id === 'dance' ? 12 : id === 'vape' ? 8 : 4);
+    const m = V.emotes.find(x => x.id === id); if (!m) return; me.emAt = Date.now(); me.emote = (me.sit && m.seated) ? m.seated : id; me.emoteT = performance.now() / 1000 + (id === 'dance' ? 12 : id === 'vape' ? 8 : 4);
     if (m.prop && !calm()) root.V3D.hold(me.f, m.prop); caption(m.icon + ' ' + m.label + (me.sit ? ' (sitting)' : '')); o.ui.sound('click');
     for (const n of crowd) { const d = Math.hypot(n.f.position.x - me.x, n.f.position.z - me.z); if (d < 4 && ['wave', 'cheer', 'toast', 'laugh'].includes(id) && hs(n.pid + performance.now()) % 3 === 0) { n.react = { anim: id === 'toast' ? 'toast' : id === 'laugh' ? 'laugh' : 'wave', until: performance.now() / 1000 + 3 }; } } }
   // ---------- list view (everything here, as text and buttons) ----------
@@ -217,7 +217,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   function ytParse(u) { u = String(u || '').trim(); let m, id = null, list = null; try { const x = new URL(u); list = x.searchParams.get('list'); if (/youtu\.be$/.test(x.hostname)) id = x.pathname.slice(1).split('/')[0]; else if ((m = x.pathname.match(/\/(embed|shorts|live)\/([\w-]{11})/))) id = m[2]; else id = x.searchParams.get('v'); } catch (e) { if (/^[\w-]{11}$/.test(u)) id = u; } if (id && !/^[\w-]{11}$/.test(id)) id = null; if (list && !/^[\w-]{10,64}$/.test(list)) list = null; return id || list ? { id, list } : null; }
   function tvCmd(func, args) { const f = TV.el && TV.el.querySelector('iframe'); if (f && f.contentWindow) try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: args || [] }), '*'); } catch (e) {} }
   function tvVolume() { const near = Math.max(0.15, Math.min(1, 1 - (Math.hypot(me.x - 0, me.z - 5.8) - 3) / 14)); tvCmd(TV.mute || TV.hide ? 'mute' : 'unMute'); tvCmd('setVolume', [Math.round(100 * TV.vol * (TV.pop ? 1 : near))]); }
-  function tvStart(p) { tvStop(); TV.id = p.id; TV.list = p.list; const q = new URLSearchParams({ autoplay: '1', enablejsapi: '1', playsinline: '1', rel: '0', cc_load_policy: TV.cc ? '1' : '0', origin: location.origin }); if (p.list) q.set('list', p.list);
+  function tvStart(p) { tvStop(); TV.id = p.id; TV.list = p.list; TV.t0 = Date.now() - (p.start || 0) * 1000; TV.remote = false; const q = new URLSearchParams({ autoplay: '1', enablejsapi: '1', playsinline: '1', rel: '0', cc_load_policy: TV.cc ? '1' : '0', origin: location.origin }); if (p.list) q.set('list', p.list); if (p.start) q.set('start', String(p.start));
     const src = 'https://www.youtube-nocookie.com/embed/' + (p.id || 'videoseries') + '?' + q.toString(); const d = document.createElement('div'); d.className = 'grtv'; d.innerHTML = `<iframe title="The TV" width="640" height="360" src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
     el.appendChild(d); TV.el = d; TV.hide = false; d.querySelector('iframe').addEventListener('load', () => setTimeout(tvVolume, 600)); caption('📺 On the TV now.'); if (o.ui.onTv) o.ui.onTv(p); }
   function tvStop() { if (TV.el) TV.el.remove(); TV.el = null; TV.id = TV.list = null; TV.pop = false; }
@@ -248,6 +248,25 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     if (q('#grtvvol')) q('#grtvvol').oninput = e => { TV.vol = +e.target.value; tvVolume(); if (o.ui.saveTvVol) o.ui.saveTvVol(TV.vol); };
     q('#grtvcc').onchange = e => { TV.cc = e.target.checked; if (TV.el) { const p = { id: TV.id, list: TV.list }; tvStart(p); } };
     q('#grtvx').onclick = () => { side.hidden = true; cv.focus(); }; q('#grtvh').focus(); }
+  // ---------- fleetmates in the room (presence) ----------
+  const others = new Map(); let sayMine = null;
+  function tagEl(text) { const d = document.createElement('div'); d.className = 'grtag'; d.textContent = text; el.appendChild(d); return d; }
+  function setOthers(list) { const seen = new Set();
+    for (const x of list || []) { const d = x.d || {}; seen.add(x.id); let q = others.get(x.id);
+      if (!q) { const f = root.V3D.person(d.look || {}, d.muts || {}, ML); f.scale.setScalar(FS); scene.add(f); q = { id: x.id, f, tag: tagEl('⛵ ' + (d.cap || 'Captain') + ' · ' + (d.ship || '')), x: d.x || 0, z: d.z || 0, yaw: d.yaw || 0, gait: { seed: 3 } }; f.position.set(q.x, 0, q.z); others.set(x.id, q); caption('⛵ ' + (d.cap || 'A captain') + ' of the ' + (d.ship || 'fleet') + ' walked in.'); if (o.ui.sound) o.ui.sound('click'); }
+      q.tx = d.x; q.tz = d.z; q.tyaw = d.yaw; q.sit = !!d.sit; q.held = d.held || ''; q.em = d.em && Date.now() - (d.emT || 0) < 10000 ? d.em : null; q.cap = d.cap; q.ship = d.ship;
+      if (d.say && d.sayT && d.sayT !== q.sayT) { q.sayT = d.sayT; q.say = d.say; q.sayUntil = performance.now() / 1000 + 6; caption('💬 ' + (d.cap || 'Someone') + ': ' + d.say); roomLog.push({ who: d.cap || 'Someone', text: d.say }); }
+      if (q.heldNow !== q.held) { q.heldNow = q.held; if (!calm()) root.V3D.hold(q.f, q.held); } }
+    for (const [id, q] of others) if (!seen.has(id)) { scene.remove(q.f); q.tag.remove(); others.delete(id); caption('⛵ ' + (q.cap || 'A captain') + ' left.'); } }
+  const roomLog = [];
+  function stepOthers(dt, t) { const rc = host.getBoundingClientRect();
+    for (const q of others.values()) { if (q.tx == null) continue; const dx = q.tx - q.x, dz = q.tz - q.z, d = Math.hypot(dx, dz); const moving = d > 0.12 && !q.sit;
+      if (moving) { const sp = Math.min(d, 3.2 * dt); q.x += dx / d * sp; q.z += dz / d * sp; q.yaw = Math.atan2(dx, dz); } else { q.x = q.tx; q.z = q.tz; if (q.tyaw != null) q.yaw = q.tyaw; }
+      q.f.position.set(q.x, 0, q.z); q.f.rotation.y = q.yaw; if (moving) root.V3D.pose(q.f, 'walk', calm() ? 0 : t, q.gait); else root.V3D.pose(q.f, 'stand', calm() ? 0 : t, q.gait, { pose: q.sit ? 'sit' : 'stand', anim: calm() ? '' : q.em || '' });
+      const v = new T.Vector3(q.x, (q.sit ? 1.25 : 1.5) * FS, q.z).project(cam); const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; q.tag.style.display = vis ? '' : 'none'; if (vis) { q.tag.style.transform = `translate(${(v.x + 1) / 2 * rc.width}px, ${(1 - v.y) / 2 * rc.height}px) translate(-50%, -100%)`; q.tag.textContent = (q.say && performance.now() / 1000 < q.sayUntil ? '💬 ' + q.say : '⛵ ' + (q.cap || 'Captain')); q.tag.classList.toggle('say', !!(q.say && performance.now() / 1000 < q.sayUntil)); } } }
+  function presence() { const em = me.emote && performance.now() / 1000 < me.emoteT ? me.emote : null;
+    return { x: Math.round(me.x * 100) / 100, z: Math.round(me.z * 100) / 100, yaw: Math.round(me.yaw * 100) / 100, sit: me.sit ? 1 : 0, held: me.held || '', em, emT: em ? (me.emAt || Date.now()) : 0, say: sayMine && Date.now() - sayMine.t < 8000 ? sayMine.text : '', sayT: sayMine ? sayMine.t : 0 }; }
+  function sayInRoom(text) { sayMine = { text: String(text).slice(0, 140), t: Date.now() }; me.sayUntil = performance.now() / 1000 + 6; caption('💬 You: ' + sayMine.text); roomLog.push({ who: 'You', text: sayMine.text }); }
   // ---------- the loop ----------
   let alive = true, last = performance.now(), t = 0, shipT = 8;
   function frame(now) { if (!alive) return; requestAnimationFrame(frame); if (document.hidden || document.querySelector('.pj-overlay')) { last = now; return; } const dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
@@ -267,7 +286,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     // the jukebox glows, ships pass the viewport, the TV changes
     const jg = objs.jukebox && objs.jukebox.getObjectByName('jglow'); if (jg && !calm()) jg.material.opacity = 0.55 + Math.sin(t * 2.2) * 0.2;
     if (!calm()) { shipT -= dt; const sh = view.ship; if (shipT < 0 && !sh.visible) { sh.visible = true; sh.position.x = -W2 - 3; sh.position.y = 1.6 + Math.random() * 1.6; } if (sh.visible) { sh.position.x += dt * 1.4; if (sh.position.x > W2 + 3) { sh.visible = false; shipT = 25 + Math.random() * 40; } } }
-    if (!TV.el) drawTV(t); updPuffs(ts); camUpdate(dt);
+    if (!TV.el) drawTV(t); updPuffs(ts); camUpdate(dt); stepOthers(dt, t);
     if (root.JUKE) { const jb = V.layout.find(x => x.type === 'jukebox'), HR = (o.D.jukebox && o.D.jukebox.hear) || { near: 2, far: 16, min: 0.12 }; if (jb) root.JUKE.proximity(Math.max(HR.min, Math.min(1, 1 - (Math.hypot(me.x - jb.x, me.z - jb.z) - HR.near) / (HR.far - HR.near)))); }
     if (TV.el && t - (TV.volT || 0) > 1) { TV.volT = t; tvVolume(); }
     if (o.ui.npcSong && crowd.length && t > (o.npcSongAt || (o.npcSongAt = 20 + Math.random() * 40))) { const NE = (o.D.jukebox && o.D.jukebox.npcEvery) || [60, 140]; o.npcSongAt = t + NE[0] + Math.random() * (NE[1] - NE[0]); const n = crowd[Math.floor(Math.random() * crowd.length)]; o.ui.npcSong(n.name.split(' ')[0]); }
@@ -281,7 +300,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   credits();
   el.querySelector('#gremote').onclick = () => { if (wheel.hidden) openWheel(false); else closeWheel(); };
   el.querySelector('#grmusic').onclick = () => o.ui.music();
-  el.querySelector('#grchat').onclick = () => { const t2 = prompt('Say something to the fleet:'); if (t2 && t2.trim()) { o.ui.chat(t2.trim()); caption('💬 Sent to the fleet.'); } };
+  el.querySelector('#grchat').onclick = () => { const inRoom = others.size > 0 || o.remote; const t2 = prompt(inRoom ? 'Say something to the room (everyone here hears it):' : 'Say something to the fleet:'); if (t2 && t2.trim()) { if (inRoom) sayInRoom(t2.trim()); else { o.ui.chat(t2.trim()); caption('💬 Sent to the fleet.'); } } };
   el.querySelector('#grvoice').onclick = () => o.ui.voice();
   el.querySelector('#grcam').onclick = () => { C.mode = C.mode === 'follow' ? 'top' : C.mode === 'top' ? 'eyes' : 'follow'; if (C.mode === 'follow') { C.pitch = 0.42; C.dist = 6.5; } caption('Camera: ' + ({ follow: 'behind you', top: 'from above', eyes: 'first person' })[C.mode] + '.'); };
   el.querySelector('#grlist').onclick = () => toggleList();
@@ -289,8 +308,8 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   el.querySelector('#grleave').onclick = () => close(true);
   cv.tabIndex = 0;
   o.ui.announce('You walk into ' + v.name + '. ' + (crowd.length ? crowd.length + ' people here.' : 'Nobody else is here right now.') + ' Open In the room for a list of everything.');
-  function close(byUser) { if (!alive) return; alive = false; tvStop(); ro.disconnect(); root.removeEventListener('keydown', kd); root.removeEventListener('keyup', ku); try { r.dispose(); r.forceContextLoss(); } catch (e) {} el.remove(); document.body.classList.remove('inroom'); OPEN = null; if (o.done) o.done({ byUser }); }
-  OPEN = { close, el, emote, use: id => { const it = usable.find(x => x.id === id); if (it) use(it); }, debug: () => ({ crowd: crowd.map(n => ({ pid: n.pid, spot: n.spot, sit: n.sit, walking: !!n.walking })), me: { x: me.x, z: me.z, sit: !!me.sit, held: me.held, emote: me.emote }, near: (nearest() || {}).id || null, cam: C.mode, tv: TV.el ? { id: TV.id, list: TV.list, pop: TV.pop, hide: TV.hide, tf: TV.el.style.transform.slice(0, 20) } : null }), tvStart: u => { const p = ytParse(u); if (p) tvStart(p); return p; }, tvPanel: () => tvPanel(), ytParse, walkTo: (x, z) => { me.walkTo = { x, z }; }, place: (x, z) => { me.x = x; me.z = z; me.walkTo = null; }, list: on => toggleList(on), wheel: on => on ? openWheel(false) : closeWheel(), credits };
+  function close(byUser) { if (!alive) return; alive = false; tvStop(); for (const q of others.values()) q.tag.remove(); ro.disconnect(); root.removeEventListener('keydown', kd); root.removeEventListener('keyup', ku); try { r.dispose(); r.forceContextLoss(); } catch (e) {} el.remove(); document.body.classList.remove('inroom'); OPEN = null; if (o.done) o.done({ byUser }); }
+  OPEN = { close, el, emote, presence, setOthers, sayInRoom, others: () => [...others.values()].map(q => ({ id: q.id, cap: q.cap, x: q.x, z: q.z })), tvNow: () => TV.el ? { id: TV.id, list: TV.list, t0: TV.t0 } : null, tvSync: ref => { if (!ref) { if (TV.el && TV.remote) tvStop(); return; } if (TV.el && TV.id === ref.id && TV.list === ref.list) return; const off = Math.max(0, Math.round((Date.now() - ref.t0) / 1000)); tvStart({ id: ref.id, list: ref.list, start: off }); TV.remote = true; }, crowdData: () => crowd.map(n => ({ pid: n.pid, name: n.name, act: n.act, look: n.look || null })), use: id => { const it = usable.find(x => x.id === id); if (it) use(it); }, debug: () => ({ crowd: crowd.map(n => ({ pid: n.pid, spot: n.spot, sit: n.sit, walking: !!n.walking })), me: { x: me.x, z: me.z, sit: !!me.sit, held: me.held, emote: me.emote }, near: (nearest() || {}).id || null, cam: C.mode, tv: TV.el ? { id: TV.id, list: TV.list, pop: TV.pop, hide: TV.hide, tf: TV.el.style.transform.slice(0, 20) } : null }), tvStart: u => { const p = ytParse(u); if (p) tvStart(p); return p; }, tvPanel: () => tvPanel(), ytParse, walkTo: (x, z) => { me.walkTo = { x, z }; }, place: (x, z) => { me.x = x; me.z = z; me.walkTo = null; }, list: on => toggleList(on), wheel: on => on ? openWheel(false) : closeWheel(), credits };
   return OPEN;
 }
 root.GROOM = { open, isOpen: () => !!OPEN, current: () => OPEN };

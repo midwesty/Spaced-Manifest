@@ -1458,6 +1458,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:roomfleet",
+   "cat": "fleet",
+   "title": "Fleetmates in the Game Room",
+   "text": "When a fleetmate walks into their bar or game room, it opens to the fleet: you can walk in from Space → Comms, and they can walk into yours. You see each other walk around, sit, emote and hold drinks, with a name over each head. 💬 says something to the room. In someone else's room you hear their jukebox and see their TV; songs and videos you put on go to their jukebox and TV. You spend your own credits; nothing in their save changes. Needs fleet sheet version 6.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:memory",
    "cat": "crew",
    "title": "Remembered and kept",
