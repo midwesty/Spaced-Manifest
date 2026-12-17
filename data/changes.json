@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.211.0",
+   "date": "Dec 17, 2026",
+   "title": "voice notes and fleet music (fleet sheet version 6)",
+   "items": [
+    "🎙 Voice notes, walkie-talkie style, to one fleetmate or the whole fleet: Space → Comms → Voice notes, or the 🎙 on the live view from anywhere. Tap Record, talk (up to 30 seconds), tap Stop, listen back if you like, Send. No holding a button. The words go with it. Where the browser can, they're filled in as you talk; you can fix them or type them. Everyone sees them, so a note is never sound-only. Ticks: ✓ sent, ✓✓ delivered, and \"heard by\" which ships have played it. Incoming notes: a line in the log, a toast, and a call card in the live view with ▶ Play. Keep a note and it stays on the fleet sheet; otherwise it clears itself after a week. The sender can delete it for everyone; anyone can remove it from their own list.",
+    "CAM reads fleet messages aloud (a tick box on the Voice notes card): fleet chat and voice-note words, spoken by the device.",
+    "🎵 Fleet music (Menu → Settings, next to Saved games): every song anyone in the fleet has added, sorted into playlists. Add a song from the game itself (MP3, M4A, OGG or WAV, up to about 10 MB) with a title, artist and playlist. Nobody ever has to open Drive. Play, skip and pause from the ♪ bar at the bottom. Songs you've played are kept on the device (the last 12). Only the ship that added a song can rename it, move it to another playlist or remove it. These are the songs the Game Room jukebox will play.",
+    "Fleet sheet version 6 (hub/Code.gs): two new tabs (Voice, Songs) and two more folders in the same Drive folder. The host pastes the new script, runs setup once and deploys a new version. Until then everything else keeps working; voice notes and music say the sheet needs updating."
+   ]
+  },
+  {
    "v": "v0.210.0",
    "date": "Dec 17, 2026",
    "title": "the full habits system: getting hooked, withdrawal, quitting, gambling",

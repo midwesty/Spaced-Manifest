@@ -82,7 +82,7 @@ function miniRender() {
   const key = [M.tab, M.cam, M.size, !!M.full, MINI.src || '', miniSrcList().length].join('|');
   if (box.dataset.k !== key) { box.dataset.k = key; miniPause(true);
     box.innerHTML = `<div class="minihead"><div class="minitabs" role="tablist">${[['inside', 'Inside'], ['outside', 'Outside'], ['space', 'Space']].map(([k, l]) => `<button class="btn small${M.tab === k ? ' primary' : ''}" role="tab" aria-selected="${M.tab === k}" data-mtab="${k}">${l}</button>`).join('')}</div>
-      ${miniSrcHTML()}<button class="btn small" id="minicycle" title="${M.tab === 'inside' ? 'Next deck' : M.tab === 'outside' ? 'Turn the ship' : 'Zoom out'}" aria-label="${M.tab === 'inside' ? 'Next deck' : M.tab === 'outside' ? 'Turn the ship' : 'Zoom out'}">↻</button><button class="btn small" id="minifull" aria-label="${M.full ? 'Back to the corner' : 'Full screen'}">${M.full ? '⤡' : '⤢'}</button><button class="btn small" id="minishut" aria-label="Collapse the live view">—</button></div>
+      ${miniSrcHTML()}${window.SIM === HOME && v6() ? '<button class="btn small" id="minivoice" aria-label="Record a voice note" title="Voice note (walkie-talkie)">🎙</button>' : ''}<button class="btn small" id="minicycle" title="${M.tab === 'inside' ? 'Next deck' : M.tab === 'outside' ? 'Turn the ship' : 'Zoom out'}" aria-label="${M.tab === 'inside' ? 'Next deck' : M.tab === 'outside' ? 'Turn the ship' : 'Zoom out'}">↻</button><button class="btn small" id="minifull" aria-label="${M.full ? 'Back to the corner' : 'Full screen'}">${M.full ? '⤡' : '⤢'}</button><button class="btn small" id="minishut" aria-label="Collapse the live view">—</button></div>
       <div class="minihost" id="minihost"></div>
       <div class="minifoot">${M.tab === 'inside' ? `<label class="field"><span class="sr-only">Camera</span><select id="minicam">${[['over', 'Overview'], ['follow', 'Follow'], ['ride', 'Ride along'], ['eyes', 'First person'], ['tv', 'TV mode']].map(([k, l]) => `<option value="${k}"${M.cam === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><button class="btn small" id="minifav" title="Next favourite (starred crew), starting with the captain">★ Next</button>` : ''}${M.full ? '' : `<button class="btn small" id="minisize" aria-label="Change size (now ${{ s: 'small', m: 'medium', l: 'large' }[M.size]})">⇲ ${{ s: 'S', m: 'M', l: 'L' }[M.size]}</button>`}
       <div class="minicap" id="minicap" role="status" aria-live="polite"></div></div>`;
@@ -93,6 +93,7 @@ function miniRender() {
     { const sz = box.querySelector('#minisize'); if (sz) sz.onclick = () => { M.size = { s: 'm', m: 'l', l: 's' }[M.size]; applySettings(); miniRender(); focusSel('#minisize'); }; }
     { const c = box.querySelector('#minicam'); if (c) c.onchange = () => { M.cam = c.value; MINI.tvT = 0; applySettings(); miniRender(); focusSel('#minicam'); }; }
     { const f = box.querySelector('#minifav'); if (f) f.onclick = () => { const L = miniFavs(), i = L.indexOf(MINI.pid); MINI.pid = L[(i + 1) % L.length] || S.captain; if (M.cam === 'over' || M.cam === 'tv') M.cam = 'follow'; MINI.fixed = MINI.pid; applySettings(); miniRender(); focusSel('#minifav'); }; }
+    { const mv = box.querySelector('#minivoice'); if (mv) mv.onclick = () => openVoiceRec(); }
     box.querySelector('#minicycle').onclick = () => { if (M.tab === 'inside') { MINI.deck = (MINI.deck + 1) % S.decks.length; MINI.fixedDeck = true; } else if (M.tab === 'outside' && MINI.hv) MINI.hv.turn(1); else if (MINI.sv) MINI.sv.zoom(1.4); miniTick(); };
     { const host = box.querySelector('#minihost'); host.addEventListener('wheel', e => { if (UI.settings.miniCtrlZoom && !e.ctrlKey) return; e.preventDefault(); const f = e.deltaY > 0 ? 1.15 : 0.87; if (M.tab === 'inside' && MINI.dv) MINI.dv.zoom(f); else if (M.tab === 'outside' && MINI.hv) MINI.hv.zoom(f); else if (MINI.sv) MINI.sv.zoom(f); }, { passive: false }); }
   }
@@ -124,6 +125,7 @@ function miniCalls(M) {
   if (!el) { el = document.createElement('div'); el.className = 'minicall'; el.setAttribute('role', 'alert'); const host = MINI.box.querySelector('#minihost'); if (!host) return; host.appendChild(el); }
   if (el.dataset.k === String(c.until)) return; el.dataset.k = String(c.until);
   el.innerHTML = `${c.look ? portrait(c.look, 56) : '<span class="callicon" aria-hidden="true">📞</span>'}<div><strong>📞 ${esc(c.name || 'A captain')}</strong><br><span class="muted" style="font-size:.82rem">${esc(c.ship ? 'the ' + HOME.bareShip(c.ship) : '')}</span><p style="margin:2px 0;font-size:.88rem">${esc(String(c.text || '').slice(0, 160))}</p><div class="row" style="gap:4px"><button class="btn small primary" data-callgo="${esc(c.go || 'comms')}">Answer</button><button class="btn small" data-callx="1" aria-label="Dismiss the call">✕</button></div></div>`;
+  if (c.kind === 'voice' && c.vid) { const gb = el.querySelector('[data-callgo]'); gb.textContent = '▶ Play'; gb.onclick = () => { vPlay(c.vid, null); MINI.call = null; el.remove(); }; } else
   el.querySelector('[data-callgo]').onclick = () => { MINI.call = null; el.remove(); UI.tab = 'missions'; UI.spaceSeg = c.go === 'space' ? (UI.spaceSeg || 'map') : 'comms'; renderAll(); };
   el.querySelector('[data-callx]').onclick = () => { MINI.call = null; el.remove(); };
 }
@@ -3437,6 +3439,138 @@ function linesHTML(p) {   // on the person card: follow, and the storylines they
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-stl]'); if (!b || !S) return; e.preventDefault(); AUDIO.play('click'); openStoryline(b.dataset.stl); });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-stfol]'); if (!b || !S) return; e.preventDefault(); const p = S.people[b.dataset.stfol]; if (!p) return; SIM.setFollow(p.id, !p.fol); AUDIO.play('click'); toast(p.fol ? '⭐ Following ' + nameFor(p) + '.' : 'Stopped following ' + nameFor(p) + '.'); if (UI.sheet) { closeSheet(true); openPerson(p.id); } });
+/* ---------- v0.211: voice notes (walkie-talkie) and the fleet's music, through fleet sheet v6 ---------- */
+const VX = { rec: null, chunks: [], t0: 0, timer: 0, sr: null, text: '', blob: null, mime: '', dur: 0 };
+const v6 = () => { const F = HOME.S.fh; return !!(F && F.id && (F.hubV || 0) >= 6 && F.drive); };
+const v6Why = () => { const F = HOME.S.fh; if (!F || !F.id) return 'Join a fleet first (Space → Comms).'; if ((F.hubV || 0) < 6) return 'The fleet sheet needs updating to version 6 for voice notes and songs. The host pastes the new script, runs setup and deploys a new version.'; if (!F.drive) return 'The fleet sheet can’t use Drive yet. The host: open the script, pick setup, press Run once and approve Drive.'; return ''; };
+const b64of = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).replace(/^data:[^,]*,/, '')); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+function vRecMime() { const M = window.MediaRecorder; if (!M) return ''; for (const t of ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg']) if (M.isTypeSupported && M.isTypeSupported(t)) return t; return ''; }
+function vShipName(id) { const F = HOME.S.fh, m = F && (F.members || []).find(x => x.id === id); return m ? 'the ' + HOME.bareShip(m.ship) : id === 'fleet' ? 'the whole fleet' : 'a ship'; }
+function vAfterSync(F, r) {   // new notes to us: a log line, a call in the live view, and a "got it" receipt; our notes: who has them and who has heard them
+  if (!Array.isArray(r.voice)) return; const first = !F.voiceSeen; F.voiceSeen = 1; F.voice = F.voice || []; const fresh = [], byId = Object.fromEntries(F.voice.map(x => [x.id, x]));
+  for (const x of r.voice) { if (!x || typeof x.id !== 'string') continue; const had = byId[x.id]; if (had) Object.assign(had, x); else { F.voice.push(x); if (!x.mine) fresh.push(x); } F.voiceAt = Math.max(F.voiceAt || 0, x.at || 0); }
+  if (r.voice.length) { const live = new Set(r.voice.map(x => x.id)); F.voice = F.voice.filter(x => live.has(x.id) || !x.mine).filter(x => Date.now() - x.at < 864e6 || x.saved || x.kept).slice(-120); }
+  if (!fresh.length) return; FLEET.call(fleetCfg(), { act: 'vack', ship: shipCard(), ids: fresh.map(x => x.id), kind: 'got' }).catch(() => {});
+  if (first) return;
+  for (const x of fresh) { const t = '🎙 Voice note from the ' + HOME.bareShip(x.fromName) + (x.to === 'fleet' ? ' (to the fleet)' : '') + (x.text ? ': “' + x.text.slice(0, 120) + '”' : '.'); HOME.S.log.push({ t: HOME.S.t, text: t, kind: 'info' }); announce(t);
+    if (UI.settings.miniCalls !== false) { const mm = (F.members || []).find(q => q.id === x.from), il = (mm && mm.info) || {}; (UI.callQ = UI.callQ || []).push({ kind: 'voice', vid: x.id, name: il.capName || (mm && mm.captain) || 'A captain', ship: x.fromName, look: il.capLook || null, text: '🎙 ' + (x.text || 'A voice note (' + Math.round(x.dur) + 's)'), go: 'voice' }); } }
+  toast('🎙 ' + (fresh.length === 1 ? 'A voice note from the ' + HOME.bareShip(fresh[0].fromName) : fresh.length + ' voice notes') + '. Space → Comms.', 5000); AUDIO.play('click');
+  if (UI.settings.readAloud) for (const x of fresh) if (x.text) sayAloud('The ' + HOME.bareShip(x.fromName) + ' says: ' + x.text);
+}
+function sayAloud(t) { try { if (!window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(String(t).slice(0, 300)); u.rate = 1; speechSynthesis.speak(u); } catch (e) {} }
+async function vPlay(id, btn) {
+  const F = HOME.S.fh, x = (F.voice || []).find(q => q.id === id); if (!x) return toast('That voice note is gone.');
+  let c = null; try { c = await STORE.get('voice:' + id); } catch (e) {}
+  if (!c) { if (btn) btn.textContent = '…'; try { const r = await FLEET.call(fleetCfg(), { act: 'vget', ship: shipCard(), id }); if (!r.ok) throw new Error(r.error); c = { data: r.data, mime: r.mime }; try { await STORE.put('voice:' + id, c); } catch (e) {} } catch (e) { if (btn) btn.textContent = '▶'; return toast(e.message || 'Couldn’t fetch it.'); } }
+  if (VX.audio) { try { VX.audio.pause(); } catch (e) {} } const a = VX.audio = new Audio('data:' + (c.mime || x.mime || 'audio/webm') + ';base64,' + c.data); a.volume = Math.min(1, (UI.settings.voiceVol == null ? 1 : UI.settings.voiceVol));
+  a.onended = () => { if (btn) btn.textContent = '▶'; }; if (btn) btn.textContent = '⏸';
+  if (!x.mine && !x.heardMe) { x.heardMe = 1; FLEET.call(fleetCfg(), { act: 'vack', ship: shipCard(), id, kind: 'heard' }).catch(() => {}); }   // opened counts as heard (the words are shown either way)
+  try { await a.play(); } catch (e) { if (btn) btn.textContent = '▶'; return toast('This device can’t play that recording.' + (x.text ? ' It says: “' + x.text + '”' : ''), 7000); }
+  if (x.text && UI.settings.captions) toast('🎙 “' + x.text + '”', Math.max(4000, x.dur * 1000));
+}
+function voiceRow(x) {
+  const F = HOME.S.fh, when = new Date(x.at), hm = when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), day = when.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  const rc = x.mine ? (x.to === 'fleet' ? (F.members || []).filter(m => m.id !== F.id) : (F.members || []).filter(m => m.id === x.to)) : [];
+  const heardN = rc.filter(m => (x.heard || []).includes(m.id)), gotN = rc.filter(m => (x.got || []).includes(m.id));
+  const tick = x.mine ? (heardN.length ? `<span class="good" title="heard">✓✓ heard by ${heardN.map(m => esc(HOME.bareShip(m.ship))).join(', ')}</span>` : gotN.length ? '<span>✓✓ delivered</span>' : '<span class="muted">✓ sent</span>') : '';
+  return `<li class="vnote${x.mine ? ' mine' : ''}"><button class="btn small" data-vplay="${esc(x.id)}" aria-label="Play the voice note from ${esc(x.mine ? 'us' : HOME.bareShip(x.fromName))}">▶</button><div style="flex:1;min-width:0"><strong>${x.mine ? 'To ' + esc(vShipName(x.to)) : 'From the ' + esc(HOME.bareShip(x.fromName)) + (x.to === 'fleet' ? ' <span class="muted">(fleet)</span>' : '')}</strong> <span class="muted" style="font-size:.8rem">${esc(day)} ${esc(hm)} · ${Math.round(x.dur)}s</span>
+    <br><span style="font-size:.9rem">${x.text ? '“' + esc(x.text) + '”' : '<span class="muted">No transcript.</span>'}</span>${tick ? `<br><span style="font-size:.8rem">${tick}</span>` : ''}</div>
+    <div class="row" style="gap:4px;flex-direction:column"><button class="btn small" data-vsave="${esc(x.id)}" aria-pressed="${!!x.saved}" title="${x.saved ? 'Kept on the fleet sheet' : 'Clears itself after a week unless kept'}">${x.saved ? '⭐ Kept' : '☆ Keep'}</button>${x.mine ? `<button class="btn small" data-vdel="${esc(x.id)}">🗑</button>` : `<button class="btn small" data-vhide="${esc(x.id)}" aria-label="Remove from my list">✕</button>`}</div></li>`;
+}
+function voiceCardHTML() {
+  const F = HOME.S.fh; if (!F || !F.id) return ''; const why = v6Why(), L = (F.voice || []).filter(x => !(F.vHide || []).includes(x.id)).slice().sort((a, b) => b.at - a.at), unheard = L.filter(x => !x.mine && !x.heardMe).length;
+  return `<section class="card" id="vcard"><h3 style="margin:0 0 4px">🎙 Voice notes${unheard ? ' <span class="badge">' + unheard + ' new</span>' : ''}</h3>${why ? `<p class="muted" style="margin:0;font-size:.88rem">${esc(why)}</p>` : `<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px"><button class="btn small primary" id="vnew">🎙 Record a voice note</button><label class="row" style="gap:6px;font-size:.85rem"><input type="checkbox" id="vread"${UI.settings.readAloud ? ' checked' : ''} style="width:20px;height:20px"> CAM reads fleet messages aloud</label></div>
+    ${L.length ? `<ul class="plain vlist">${L.slice(0, 20).map(voiceRow).join('')}</ul>` : '<p class="muted" style="margin:0;font-size:.88rem">No voice notes yet. Tap Record, say something, tap Stop, then Send. Notes clear themselves after a week unless someone keeps them.</p>'}`}</section>`;
+}
+function wireVoice(root) {
+  const n = root.querySelector('#vnew'); if (n) n.onclick = () => openVoiceRec();
+  const rd = root.querySelector('#vread'); if (rd) rd.onchange = () => { UI.settings.readAloud = rd.checked; saveSettings(); if (rd.checked) sayAloud('I’ll read fleet messages aloud.'); };
+  root.querySelectorAll('[data-vplay]').forEach(b => b.onclick = () => vPlay(b.dataset.vplay, b));
+  root.querySelectorAll('[data-vsave]').forEach(b => b.onclick = async () => { const x = (HOME.S.fh.voice || []).find(q => q.id === b.dataset.vsave); if (!x) return; const r = await FLEET.call(fleetCfg(), { act: 'vsave', ship: shipCard(), id: x.id, saved: !x.saved }).catch(e => ({ error: e.message })); if (!r || !r.ok) return toast((r && r.error) || 'Couldn’t reach the fleet sheet.'); x.saved = !x.saved; renderMain(); });
+  root.querySelectorAll('[data-vdel]').forEach(b => b.onclick = async () => { if (!confirm('Delete this voice note for everyone?')) return; const r = await FLEET.call(fleetCfg(), { act: 'vdel', ship: shipCard(), id: b.dataset.vdel }).catch(e => ({ error: e.message })); if (!r || !r.ok) return toast((r && r.error) || 'Couldn’t delete it.'); HOME.S.fh.voice = HOME.S.fh.voice.filter(x => x.id !== b.dataset.vdel); STORE.del('voice:' + b.dataset.vdel).catch(() => {}); renderMain(); });
+  root.querySelectorAll('[data-vhide]').forEach(b => b.onclick = () => { const F = HOME.S.fh; F.vHide = (F.vHide || []).concat(b.dataset.vhide).slice(-200); renderMain(); });
+}
+function openVoiceRec(to) {
+  const why = v6Why(); if (why) return toast(why, 7000); const F = HOME.S.fh, ships = (F.members || []).filter(m => m.id !== F.id && m.status === 'active'), mime = vRecMime();
+  if (!mime || !navigator.mediaDevices) return toast('This browser can’t record audio. You can still send a typed message in Comms.', 7000);
+  VX.blob = null; VX.text = ''; VX.dur = 0;
+  openSheet(`<h2>🎙 Voice note</h2><label class="field"><span>To</span><select id="vto"><option value="fleet">The whole fleet</option>${ships.map(m => `<option value="${esc(m.id)}"${to === m.id ? ' selected' : ''}>The ${esc(HOME.bareShip(m.ship))}</option>`).join('')}</select></label>
+    <div class="row" style="gap:8px;align-items:center;margin:8px 0"><button class="btn primary" id="vrec" aria-pressed="false" style="min-width:150px">● Record</button><span id="vtime" role="timer" aria-live="off">0:00 / 0:30</span></div>
+    <p class="muted" style="font-size:.82rem;margin:0 0 4px">Tap Record, talk, tap Stop. Up to 30 seconds. No holding needed.</p>
+    <label class="field"><span>What you said (shown to everyone, and read aloud for anyone who wants it)</span><textarea id="vtext" rows="3" maxlength="500" placeholder="${(window.SpeechRecognition || window.webkitSpeechRecognition) ? 'Filled in as you talk. Fix it up if it misheard.' : 'Type what you said so everyone can read it.'}"></textarea></label>
+    <div class="row" style="gap:6px;margin-top:6px"><button class="btn small" id="vhear" disabled>▶ Listen back</button><button class="btn small primary" id="vsend" disabled>Send</button></div><p id="vmsg" role="status" class="muted" style="font-size:.85rem"></p>`);
+  const sh = $('#sheet') || document, rec = sh.querySelector('#vrec'), tm = sh.querySelector('#vtime'), tx = sh.querySelector('#vtext'), msg = sh.querySelector('#vmsg');
+  const fmtT = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const stop = () => { if (VX.rec && VX.rec.state !== 'inactive') VX.rec.stop(); clearInterval(VX.timer); if (VX.sr) { try { VX.sr.stop(); } catch (e) {} VX.sr = null; } };
+  rec.onclick = async () => {
+    if (VX.rec && VX.rec.state === 'recording') { stop(); return; }
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { msg.textContent = 'The microphone isn’t allowed. Allow it in the browser, then try again.'; return; }
+    VX.chunks = []; VX.mime = mime; VX.rec = new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 32000 }); VX.t0 = Date.now();
+    VX.rec.ondataavailable = e => { if (e.data && e.data.size) VX.chunks.push(e.data); };
+    VX.rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); VX.dur = (Date.now() - VX.t0) / 1000; VX.blob = new Blob(VX.chunks, { type: mime.split(';')[0] }); rec.textContent = '● Record again'; rec.setAttribute('aria-pressed', 'false'); sh.querySelector('#vhear').disabled = false; sh.querySelector('#vsend').disabled = false; msg.textContent = 'Recorded ' + Math.round(VX.dur) + ' seconds.'; };
+    VX.rec.start(250); rec.textContent = '■ Stop'; rec.setAttribute('aria-pressed', 'true'); msg.textContent = 'Recording…';
+    VX.timer = setInterval(() => { const s = (Date.now() - VX.t0) / 1000; tm.textContent = fmtT(s) + ' / 0:30'; if (s >= 30) stop(); }, 200);
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (SR) { try { const sr = VX.sr = new SR(); sr.continuous = true; sr.interimResults = true; sr.lang = navigator.language || 'en-US'; let base = tx.value ? tx.value + ' ' : ''; sr.onresult = e => { let s = ''; for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; tx.value = (base + s).slice(0, 500); }; sr.onerror = () => {}; sr.start(); } catch (e) {} }
+  };
+  sh.querySelector('#vhear').onclick = () => { if (!VX.blob) return; const a = new Audio(URL.createObjectURL(VX.blob)); a.play().catch(() => toast('Couldn’t play it back here.')); };
+  sh.querySelector('#vsend').onclick = async () => { if (!VX.blob) return; const b = sh.querySelector('#vsend'); b.disabled = true; msg.textContent = 'Sending…';
+    try { const data = await b64of(VX.blob); const r = await FLEET.call(fleetCfg(), { act: 'vput', ship: shipCard(), to: sh.querySelector('#vto').value, mime: VX.mime, dur: Math.round(VX.dur * 10) / 10, text: tx.value.trim(), data }); if (!r.ok) throw new Error(r.error);
+      try { await STORE.put('voice:' + r.id, { data, mime: VX.mime.split(';')[0] }); } catch (e) {} const F2 = HOME.S.fh; F2.voice = (F2.voice || []).concat([{ id: r.id, at: r.at, from: F2.id, fromName: HOME.S.shipName, to: sh.querySelector('#vto').value, mime: VX.mime, dur: VX.dur, text: tx.value.trim(), saved: false, got: [], heard: [], mine: true }]);
+      closeSheet(); toast('🎙 Sent.'); FST.next = 0; if (UI.tab === 'missions') renderMain(); } catch (e) { b.disabled = false; msg.textContent = e.message || 'Couldn’t send it.'; } };
+  tip('panel:voice');
+}
+/* the fleet's music: songs any ship has added, in playlists; played from the fleet sheet (kept on the device once played) */
+const MUS = { list: [], at: -1, audio: null, cur: null, queue: [], pl: '' };
+async function musicLoad(force) { const F = HOME.S.fh; if (!force && MUS.at === (F.songsAt || 0) && MUS.list.length) return MUS.list; const r = await FLEET.call(fleetCfg(), { act: 'sglist', ship: shipCard() }); if (!r.ok) throw new Error(r.error); MUS.list = r.songs || []; MUS.at = F.songsAt || 0; return MUS.list; }
+async function musicPlay(id) {
+  const x = MUS.list.find(q => q.id === id); if (!x) return; let c = null; try { c = await STORE.get('song:' + id); } catch (e) {}
+  if (!c) { toast('♪ Fetching “' + x.title + '”…'); const r = await FLEET.call(fleetCfg(), { act: 'sgget', ship: shipCard(), id }).catch(e => ({ error: e.message })); if (!r || !r.ok) return toast((r && r.error) || 'Couldn’t fetch it.'); c = { data: r.data, mime: r.mime };
+    try { await STORE.put('song:' + id, c); const keep = (UI.settings.songCache || []).filter(k => k !== id).concat(id); while (keep.length > 12) STORE.del('song:' + keep.shift()).catch(() => {}); UI.settings.songCache = keep; saveSettings(); } catch (e) {} }
+  if (!MUS.audio) { MUS.audio = new Audio(); MUS.audio.onended = () => musicNext(1); }
+  MUS.audio.src = 'data:' + (c.mime || x.mime) + ';base64,' + c.data; MUS.audio.volume = UI.settings.musicVol == null ? 0.7 : UI.settings.musicVol; MUS.cur = id;
+  try { await MUS.audio.play(); } catch (e) { return toast('This device can’t play that file.'); } musicPill(); announce('Playing ' + x.title + (x.artist ? ' by ' + x.artist : ''));
+}
+function musicNext(d) { const L = MUS.queue.length ? MUS.queue : MUS.list.map(x => x.id); if (!L.length) return; const i = L.indexOf(MUS.cur); musicPlay(L[(i + d + L.length) % L.length]); }
+function musicPill() {
+  let el = document.getElementById('musicpill'); const x = MUS.list.find(q => q.id === MUS.cur), on = MUS.audio && !MUS.audio.paused;
+  if (!x) { if (el) el.remove(); return; } if (!el) { el = document.createElement('div'); el.id = 'musicpill'; el.className = 'musicpill'; document.body.appendChild(el); }
+  el.innerHTML = `<button class="btn small" id="mpprev" aria-label="Previous song">⏮</button><button class="btn small" id="mptog" aria-label="${on ? 'Pause' : 'Play'}">${on ? '⏸' : '▶'}</button><button class="btn small" id="mpnext" aria-label="Next song">⏭</button><button class="linkish" id="mpopen" style="max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">♪ ${esc(x.title)}</button><button class="btn small" id="mpx" aria-label="Stop the music">✕</button>`;
+  el.querySelector('#mptog').onclick = () => { if (MUS.audio.paused) MUS.audio.play().catch(() => {}); else MUS.audio.pause(); musicPill(); };
+  el.querySelector('#mpprev').onclick = () => musicNext(-1); el.querySelector('#mpnext').onclick = () => musicNext(1); el.querySelector('#mpopen').onclick = () => openMusic();
+  el.querySelector('#mpx').onclick = () => { MUS.audio.pause(); MUS.cur = null; musicPill(); };
+}
+async function openMusic() {
+  const why = v6Why(); if (why) return toast(why, 7000); let L = []; try { L = await musicLoad(true); } catch (e) { return toast(e.message || 'Couldn’t reach the fleet sheet.'); }
+  const lists = [...new Set(L.map(x => x.list).filter(Boolean))].sort(), pl = MUS.pl, shown = L.filter(x => !pl || x.list === pl).sort((a, b) => (a.list || '').localeCompare(b.list || '') || a.title.localeCompare(b.title)); MUS.queue = shown.map(x => x.id);
+  const mmss = s => s ? Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0') : '';
+  openSheet(`<h2>🎵 Fleet music</h2><p class="muted" style="margin:0 0 6px;font-size:.85rem">Songs any ship in the fleet has added. Everyone can play them; only the ship that added a song can change or remove it.</p>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px"><button class="btn small primary" id="mgadd">➕ Add a song</button><label class="row" style="gap:6px;font-size:.85rem">Volume <input type="range" id="mgvol" min="0" max="1" step="0.05" value="${UI.settings.musicVol == null ? 0.7 : UI.settings.musicVol}" aria-label="Music volume"></label></div>
+    ${lists.length ? `<div class="pal" role="group" aria-label="Playlist" style="margin-bottom:6px"><button aria-pressed="${!pl}" data-mgpl="">All</button>${lists.map(x => `<button aria-pressed="${pl === x}" data-mgpl="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
+    ${shown.length ? `<ul class="plain">${shown.map(x => `<li class="row" style="gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid #ffffff14"><button class="btn small" data-mgplay="${esc(x.id)}" aria-label="Play ${esc(x.title)}">${MUS.cur === x.id && MUS.audio && !MUS.audio.paused ? '⏸' : '▶'}</button><div style="flex:1;min-width:0"><strong>${esc(x.title)}</strong>${x.artist ? ' · ' + esc(x.artist) : ''}<br><span class="muted" style="font-size:.8rem">${x.list ? esc(x.list) + ' · ' : ''}from the ${esc(HOME.bareShip(x.ownerName))}${x.dur ? ' · ' + mmss(x.dur) : ''}</span></div>${x.mine ? `<button class="btn small" data-mgedit="${esc(x.id)}" aria-label="Edit ${esc(x.title)}">✏</button><button class="btn small" data-mgdel="${esc(x.id)}" aria-label="Remove ${esc(x.title)}">🗑</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted">No songs yet. Add one: MP3, M4A, OGG or WAV, up to about 10 MB.</p>'}
+    <input type="file" id="mgfile" accept="audio/*" hidden>`);
+  const sh = $('#sheet') || document; tip('panel:music');
+  sh.querySelectorAll('[data-mgpl]').forEach(b => b.onclick = () => { MUS.pl = b.dataset.mgpl; closeSheet(true); openMusic(); });
+  sh.querySelectorAll('[data-mgplay]').forEach(b => b.onclick = async () => { if (MUS.cur === b.dataset.mgplay && MUS.audio && !MUS.audio.paused) { MUS.audio.pause(); musicPill(); b.textContent = '▶'; return; } await musicPlay(b.dataset.mgplay); sh.querySelectorAll('[data-mgplay]').forEach(x => x.textContent = '▶'); b.textContent = '⏸'; });
+  sh.querySelector('#mgvol').oninput = e => { UI.settings.musicVol = +e.target.value; if (MUS.audio) MUS.audio.volume = UI.settings.musicVol; saveSettings(); };
+  sh.querySelectorAll('[data-mgdel]').forEach(b => b.onclick = async () => { if (!confirm('Remove this song from the fleet’s music?')) return; const r = await FLEET.call(fleetCfg(), { act: 'sgdel', ship: shipCard(), id: b.dataset.mgdel }).catch(e => ({ error: e.message })); if (!r || !r.ok) return toast((r && r.error) || 'Couldn’t remove it.'); closeSheet(true); openMusic(); });
+  sh.querySelectorAll('[data-mgedit]').forEach(b => b.onclick = () => { const x = MUS.list.find(q => q.id === b.dataset.mgedit); if (x) songForm(null, x); });
+  const fi = sh.querySelector('#mgfile'); sh.querySelector('#mgadd').onclick = () => fi.click();
+  fi.onchange = () => { const f = fi.files && fi.files[0]; if (!f) return; if (f.size > 10.4e6) return toast('That file is too big. Up to about 10 MB.'); songForm(f, null); };
+}
+function songForm(file, x) {
+  const lists = [...new Set(MUS.list.map(q => q.list).filter(Boolean))];
+  openSheet(`<h2>${x ? '✏ Edit song' : '➕ Add a song'}</h2>${file ? `<p class="muted" style="margin:0 0 6px;font-size:.85rem">${esc(file.name)} · ${(file.size / 1e6).toFixed(1)} MB</p>` : ''}
+    <label class="field"><span>Title</span><input id="sgt" maxlength="80" value="${esc(x ? x.title : (file ? file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ') : ''))}"></label>
+    <label class="field"><span>Artist</span><input id="sga" maxlength="60" value="${esc(x ? x.artist : '')}"></label>
+    <label class="field"><span>Playlist</span><input id="sgl" maxlength="40" list="sgls" value="${esc(x ? x.list : MUS.pl || '')}" placeholder="e.g. Lounge, Workout, Captain’s picks"><datalist id="sgls">${lists.map(l => `<option value="${esc(l)}">`).join('')}</datalist></label>
+    <div class="row" style="gap:6px;margin-top:6px"><button class="btn primary" id="sggo">${x ? 'Save' : 'Upload to the fleet'}</button></div><p id="sgmsg" role="status" class="muted"></p>`);
+  const sh = $('#sheet') || document, go = sh.querySelector('#sggo'), msg = sh.querySelector('#sgmsg');
+  go.onclick = async () => { go.disabled = true; const title = sh.querySelector('#sgt').value.trim() || 'Untitled', artist = sh.querySelector('#sga').value.trim(), list = sh.querySelector('#sgl').value.trim();
+    try { if (x) { const r = await FLEET.call(fleetCfg(), { act: 'sgedit', ship: shipCard(), id: x.id, title, artist, list }); if (!r.ok) throw new Error(r.error); }
+      else { msg.textContent = 'Reading the file…'; const dur = await new Promise(res => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => res(isFinite(a.duration) ? a.duration : 0); a.onerror = () => res(0); a.src = URL.createObjectURL(file); setTimeout(() => res(0), 4000); });
+        const data = await b64of(file); msg.textContent = 'Uploading… (this can take a little while)'; const r = await FLEET.call(fleetCfg(), { act: 'sgput', ship: shipCard(), title, artist, list, mime: file.type || 'audio/mpeg', dur: Math.round(dur), data }); if (!r.ok) throw new Error(r.error); toast('🎵 Added “' + title + '” to the fleet’s music.'); }
+      closeSheet(true); openMusic(); } catch (e) { go.disabled = false; msg.textContent = e.message || 'Couldn’t save it.'; } };
+}
 /* ---------- install to the home screen (v0.53) ---------- */
 let INSTALL = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (UI.tab === 'menu') renderMain(); });
 window.addEventListener('appinstalled', () => { INSTALL = null; toast('Installed. Open SPACED: Manifest from your home screen.'); if (UI.tab === 'menu') renderMain(); });
@@ -3656,7 +3790,7 @@ function viewMenu(m) {
    <p class="muted" id="suish" style="font-size:.8rem;margin:0 0 6px">Makes text and buttons smaller or bigger, from 75% to 150%. Works with Larger text.</p>
    <label class="field"><span>Colours</span><select id="scb">${[['', 'Standard'], ['rg', 'Red–green friendly (blue and orange instead)'], ['by', 'Blue–yellow friendly (teal and pink instead)'], ['hc', 'High contrast']].map(([k, l]) => `<option value="${k}"${(st.cb || '') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
    <p class="muted" style="font-size:.8rem;margin:0 0 6px">Status colours, map overlays and graphs change. Everything also has a symbol and words, never colour alone.</p>
-   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" id="skeys">⌨ Keys</button>${V3D.ok ? `<button class="btn small" id="sphoto">📷 Photo mode (${esc(keyName(keyOf('photo')))})</button>` : ''}<button class="btn small" id="sphotos">🖼 Photos (${UI.photoN || 0})${UI.photoNew ? ' <span class="badge">' + UI.photoNew + ' new</span>' : ''}</button><button class="btn small" id="sslots">💾 Saved games</button></div>
+   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" id="skeys">⌨ Keys</button>${V3D.ok ? `<button class="btn small" id="sphoto">📷 Photo mode (${esc(keyName(keyOf('photo')))})</button>` : ''}<button class="btn small" id="sphotos">🖼 Photos (${UI.photoN || 0})${UI.photoNew ? ' <span class="badge">' + UI.photoNew + ' new</span>' : ''}</button><button class="btn small" id="sslots">💾 Saved games</button><button class="btn small" id="smusic">🎵 Fleet music</button></div>
    ${S.cfg.ironman ? '<p style="margin:6px 0 0"><strong>⚔ Ironman:</strong> one save, no going back. Saved games, older autosaves and admin tools are off for this ship.</p>' : ''}</section>
   <section class="card"><h3>Settings</h3>
    <p style="font-size:.9rem;margin:0 0 6px">Births aboard: <strong>${S.cfg.births === 'paused' ? 'paused' : 'allowed'}</strong>, set by law (Crew → Council).</p>
@@ -3716,7 +3850,7 @@ function viewMenu(m) {
   { const x = $('#sstany'); if (x) x.onchange = e => { S.cfg.takeAnyone = e.target.checked; toast(e.target.checked ? 'The station takes anyone in.' : 'New residents wait for a yes from the helm.'); }; }
   { const r = $('#suis'); if (r) { r.oninput = e => { st.uiScale = +e.target.value; $('#suisv').textContent = Math.round(st.uiScale * 100) + '%'; applySettings(); }; } }
   { const c = $('#scb'); if (c) c.onchange = e => { st.cb = e.target.value; applySettings(); toast(st.cb ? 'Colours changed.' : 'Standard colours.'); }; }
-  { const b = $('#skeys'); if (b) b.onclick = openKeys; const ph = $('#sphoto'); if (ph) ph.onclick = () => { UI.tab = 'ship'; renderGame(); setTimeout(() => photoMode(true), 300); }; const pp = $('#sphotos'); if (pp) pp.onclick = openPhotos; const sl = $('#sslots'); if (sl) sl.onclick = openSlots; }
+  { const b = $('#skeys'); if (b) b.onclick = openKeys; const ph = $('#sphoto'); if (ph) ph.onclick = () => { UI.tab = 'ship'; renderGame(); setTimeout(() => photoMode(true), 300); }; const pp = $('#sphotos'); if (pp) pp.onclick = openPhotos; const sl = $('#sslots'); if (sl) sl.onclick = openSlots; const mu = $('#smusic'); if (mu) mu.onclick = openMusic; }
   $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); };
   wireStanding($('#main'));
   $('#spaper').onchange = e => { st.paperPop = e.target.checked; applySettings(); };
@@ -4677,7 +4811,7 @@ async function fleetSync() {
   try { const bt = mpInfo(); if (bt) { info.bt = bt;   // v0.135: the fleet battle rides in the check-in. The hub ignores check-ins over its size limit, so make room: the battle comes first
       const big = () => JSON.stringify(info).length > 15000; if (big()) { delete info.hz; info.ev = []; } if (big() && info.st) delete info.st;
       while (big() && bt.lg && bt.lg.length > 8) { const cut = Math.ceil(bt.lg.length / 4); bt.lg = bt.lg.slice(cut); bt.s0 += cut; } } } catch (e) { console.warn('fleet battle info:', e); }
-  const body = { act: 'sync', ship: shipCard(), info, posts: posts.concat(auto).slice(0, 10), since: F.cursor, galeSince: F.galeAt, watch: Object.keys(F.out), photoSince: F.photoAt || 0 };
+  const body = { act: 'sync', ship: shipCard(), info, posts: posts.concat(auto).slice(0, 10), since: F.cursor, galeSince: F.galeAt, watch: Object.keys(F.out), photoSince: F.photoAt || 0, voiceSince: F.voiceAt || 0 };
   if (galeNew) body.gale = JSON.stringify(Object.assign({}, galeNew, { ship: HOME.S.shipName }));
   let snapK = null; try { snapK = HOME.snapKey(); if (snapK !== F.snapKey || Date.now() - (FST.snapAt || 0) > 300000) { const sn = JSON.stringify(HOME.shipSnapshot()); if (sn.length <= 135000) body.snap = sn; } } catch (e) { console.warn('ship plans:', e); }
   try {
@@ -4689,12 +4823,14 @@ async function fleetSync() {
     }
     F.drive = !!r.drive; if (Array.isArray(r.photos) && r.photos.length) { const nw = r.photos.filter(x => x && x.at > (F.photoAt || 0)); F.photoAt = Math.max(F.photoAt || 0, ...r.photos.map(x => x.at || 0)); if (F.photoSeen) { for (const x of nw) HOME.S.log.push({ t: HOME.S.t, text: '📷 ' + (x.to === 'fleet' ? 'The ' + HOME.bareShip(x.fromName) + ' shared a photo with the fleet' : 'The ' + HOME.bareShip(x.fromName) + ' sent us a photo') + (x.cap ? ': “' + String(x.cap).slice(0, 80) + '”' : '') + '. Menu → Photos.', kind: 'good' }); UI.photoNew = (UI.photoNew || 0) + nw.length; } F.photoSeen = true; } else F.photoSeen = true;   // v0.201
     try { driveAutoBackup(F); } catch (e) {}
+    F.songsAt = r.songsAt || F.songsAt || 0; try { vAfterSync(F, r); } catch (e) { console.warn('voice notes:', e); }   // v0.211
     F.hubV = r.v || 1; F.stations = Array.isArray(r.stations) ? r.stations : F.stations || []; F.stMailIn = Array.isArray(r.stMail) ? r.stMail : []; F.shipsAt = r.ships || F.shipsAt || {}; if (body.snap) { F.snapKey = snapK; FST.snapAt = Date.now(); }
     F.outbox.splice(0, posts.length); if (hz.length) F.hazSent = hz[hz.length - 1].uid; if (galeNew) F.galeSent = galeNew.issue;
     F.members = Array.isArray(r.members) ? r.members.map(m => Object.assign(m, { ship: HOME.bareShip(m.ship) })) : F.members;
     try { if (HOME.fcTick) HOME.fcTick(); } catch (e) { console.warn('challenges', e); }
     const portals = HOME.fleetApply(); fleetRoller(F); fleetDockCheck(F); if (portals) { toast('🌀 A portal opened in orbit of ' + D.cluster.home.name + '. Star map → pick a friend’s galaxy.', 7000); announce('A portal opened to a friend’s galaxy.'); }
     const add = (r.feed || []).filter(x => x && x.n > F.cursor); if (F.cursor && UI.settings.miniCalls !== false) for (const x of add) if (x.kind === 'chat' && x.from !== F.id) { const mm = (F.members || []).find(q => q.id === x.from), il = (mm && mm.info) || {}; (UI.callQ = UI.callQ || []).push({ kind: 'fleet', name: (mm && mm.captain) || 'Their captain', ship: x.fromName, text: x.text, look: il.cl || null, go: 'comms' }); }
+    if (F.cursor && UI.settings.readAloud) for (const x of add) if (x.kind === 'chat' && x.from !== F.id) sayAloud('The ' + HOME.bareShip(x.fromName || 'other ship') + ' says: ' + x.text);   // v0.211
     F.feed = F.feed.concat(add).slice(-(D.fleet.feedKeep || 150)); F.cursor = Math.max(F.cursor, r.cursor || 0);
     for (const g of r.gales || []) { try { const x = JSON.parse(g.paper); if (x && typeof x === 'object') F.gales[g.id] = Object.assign(x, { at: g.at }); } catch (e) {} F.galeAt = Math.max(F.galeAt, g.at || 0); }
     const had = new Set(F.inbox.map(x => x.id));
@@ -5776,6 +5912,7 @@ function viewFleetComms(m) {
    ${F.dock ? `<section class="card" style="border-color:#7fd3ff"><h3 style="margin:0 0 4px">🔗 Docked with the ${esc(F.dock.ship)}</h3><p style="margin:0 0 6px;font-size:.9rem">${HOME.dockShared().length ? 'Our crew can use their ' + esc(HOME.dockShared().map(t => (D.room[t] || { label: t }).label.toLowerCase()).join(', ')) + '.' : 'They have no rooms we don’t, but new faces lift spirits.'} Morale +${HOME.dockMood()} while we’re docked. We undock when either ship leaves.</p>
      <div class="row" style="flex-wrap:wrap;gap:6px">${(F.shipsAt || {})[F.dock.fid] ? `<button class="btn small" id="flaboard">🚶 Go aboard</button>` : ''}<button class="btn small" id="flsl">🏖 Shore leave aboard</button><button class="btn small" id="flundock">Undock</button></div>${(() => { const L = dockVisitors(); return L.length ? `<p style="margin:6px 0 0;font-size:.88rem" id="flguests">Visiting your ship: ${L.map(g => esc(g.name)).join(', ')} <span class="muted">(${L.real ? 'aboard 08:00–22:00; tap them on the deck' : 'strolling the common rooms'})</span></p>` : ''; })()}</section>` : ''}
    ${F.inbox.length ? `<section class="card" style="border-color:#e0a03a"><h3 style="margin:0 0 4px">Deliveries (${F.inbox.length})</h3><ul class="plain">${F.inbox.map(mailRow).join('')}</ul></section>` : ''}
+   ${voiceCardHTML()}
    ${D.records && HOME.fleetBoard ? fleetChalCardHTML() : ''}
    <section class="card"><h3 style="margin:0 0 4px">Ships</h3>${ships.length ? `<ul class="plain">${ships.map(shipRow).join('')}</ul>` : '<p class="muted" style="margin:0">No other ships yet. Send your friends the hub link and password.</p>'}${atHelm() && STA.X && STA.X.S.station ? `<ul class="plain" id="flmine"><li style="display:block;padding:6px 0"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><span><strong>⛵ The ${esc(HOME.bareShip(HOME.S.shipName))}</strong> <span class="muted" style="font-size:.82rem">· your own ship${HOME.S.fh && HOME.S.fh.dock && HOME.S.fh.dock.fid === STA.id ? ' · 🔗 docked here' : ''}</span></span><span class="row" style="gap:4px"><button class="btn small" data-mysupply="1">📦 Send supplies…</button></span></div></li></ul>` : ''}
     <p class="muted" style="font-size:.82rem;margin:6px 0 0">To send crew, open their file and choose 🚀 Transfer to another ship. Their family and pet go with them. To dock, both ships need a docking bay or an EVA airlock and must be in the same system.</p>
@@ -5806,6 +5943,7 @@ function viewFleetComms(m) {
   m.querySelectorAll('[data-flrt]').forEach(b => b.onclick = () => { const rt = (F.routes || []).find(r => r.id === b.dataset.flrt); if (rt) { rt.on = !rt.on; if (rt.on) rt.next = Date.now(); } renderMain(); focusSel(`[data-flrt="${b.dataset.flrt}"]`); });
   m.querySelectorAll('[data-flrtx]').forEach(b => b.onclick = () => { F.routes = (F.routes || []).filter(r => r.id !== b.dataset.flrtx); toast('Route removed.'); renderMain(); });
   m.querySelectorAll('[data-flreplay]').forEach(b => b.onclick = () => { const [fid, uid] = b.dataset.flreplay.split('|'); fleetReplay(fid, uid); });
+  { const vc = $('#vcard'); if (vc) wireVoice(vc); }
   $('#flnow').onclick = () => { FST.next = 0; fleetSync(); const st = $('#flstat'); if (st) st.textContent = 'Checking in…'; };
   $('#flpoll').onchange = e => { F.poll = +e.target.value; FST.next = Date.now() + F.poll * 1000; toast('Checking in every ' + e.target.selectedOptions[0].textContent + '.'); };
   $('#flleave').onclick = () => openSheet(`<h2>Leave the fleet?</h2><p>The other ships fade from your screens. Anything still on the way comes back to you. Crew and gifts you already accepted stay yours.</p><p class="muted" style="font-size:.88rem">You can join this fleet or another one later.</p><div class="row"><button class="btn danger" id="flbye">Leave the fleet</button><button class="btn" id="flstay">Stay</button></div>`, sh => {

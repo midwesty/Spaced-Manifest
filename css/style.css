@@ -575,3 +575,7 @@ body.calm .minicall { animation: none; }
 .traitlist .tbar { display:block; min-width:60px; position:relative; height:6px; border-radius:3px; background:#ffffff22 }
 .traitlist .tdot { position:absolute; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:#7fd3ff; border:2px solid #0b1220 }
 .traitlist .tval { font-size:.75rem; text-align:center }
+/* v0.211: voice notes and music */
+.vlist .vnote { display:flex; gap:8px; align-items:flex-start; padding:6px 0; border-bottom:1px solid #ffffff14 }
+.vlist .vnote.mine { opacity:.92 }
+.musicpill { position:fixed; left:10px; bottom:calc(70px + env(safe-area-inset-bottom, 0px)); z-index:40; display:flex; gap:4px; align-items:center; background:#0f1626ee; border:1px solid #ffffff30; border-radius:22px; padding:4px 8px; box-shadow:0 4px 14px #0008 }

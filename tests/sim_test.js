@@ -4331,5 +4331,31 @@ SIM.advance(1440 * 2); sane(SIM.S);
   S.cfg.switches.dependence = false; const before = JSON.stringify(p.dep); p.used = { alcohol: 5 }; A.depDay(); ok(JSON.stringify(p.dep) === before, 'switched off: nothing changes');
   TRAITS_ON = false;
 }
+// ---- 211. v0.211: hub v6: voice notes and songs ----
+{
+  const FLEETC = require('../js/fleet.js'), src = fs.readFileSync(path.join(ROOT, 'hub', 'Code.gs'), 'utf8'), hub = FLEETC.hubFromSource(src, 'pw');
+  const A = { id: 'shipAAAA', name: 'Gale', captain: 'Mat' }, B = { id: 'shipBBBB', name: 'Lark', captain: 'Kim' }, Cc = { id: 'shipCCCC', name: 'Wren', captain: 'Jo' }, c = (ship, o) => hub(Object.assign({ pass: 'pw', ship }, o));
+  for (const x of [A, B, Cc]) c(x, { act: 'join' });
+  ok(c(A, { act: 'sync' }).v === 6, 'the hub is version 6');
+  const snd = Buffer.from('fake opus bytes').toString('base64');
+  const v1 = c(A, { act: 'vput', to: B.id, mime: 'audio/webm;codecs=opus', dur: 4.2, text: 'Meet at the station', data: snd }); ok(v1.ok, 'send a voice note to a fleetmate');
+  const v2 = c(A, { act: 'vput', to: 'fleet', mime: 'audio/mp4', dur: 3, text: 'Hello everyone', data: snd }); ok(v2.ok, 'and one to the whole fleet');
+  const sB = c(B, { act: 'sync', voiceSince: 0 }), sC = c(Cc, { act: 'sync', voiceSince: 0 }); ok(sB.voice.length === 2 && sC.voice.length === 1, 'each ship gets the notes meant for it (' + sB.voice.length + ', ' + sC.voice.length + ')');
+  ok(c(B, { act: 'vget', id: v1.id }).data === snd && !c(Cc, { act: 'vget', id: v1.id }).ok, 'a private note stays private');
+  c(B, { act: 'vack', ids: [v1.id, v2.id], kind: 'got' }); c(B, { act: 'vack', id: v1.id, kind: 'heard' });
+  const mine = c(A, { act: 'sync', voiceSince: Date.now() + 1 }).voice; const m1 = mine.find(x => x.id === v1.id), m2 = mine.find(x => x.id === v2.id);
+  ok(m1 && m1.got.includes(B.id) && m1.heard.includes(B.id) && m2.got.includes(B.id) && !m2.heard.length, 'the sender sees delivered and heard ticks');
+  ok(c(B, { act: 'vsave', id: v2.id, saved: true }).ok, 'anyone it was sent to can keep it');
+  ok(!c(B, { act: 'vdel', id: v1.id }).ok && c(A, { act: 'vdel', id: v1.id }).ok, 'only the sender deletes it');
+  ok(!c(A, { act: 'vput', to: B.id, data: 'x'.repeat(2100000) }).ok, 'too long is refused');
+  const mp3 = Buffer.from('fake mp3 bytes').toString('base64');
+  const s1 = c(A, { act: 'sgput', title: 'Hard Up and Stoned (in space)', artist: 'M. Clay Space', list: 'Lounge', mime: 'audio/mpeg', dur: 200, data: mp3 }); ok(s1.ok, 'add a song to the fleet’s music');
+  ok(c(B, { act: 'sync' }).songsAt > 0, 'check-ins say the music changed');
+  const L = c(Cc, { act: 'sglist' }).songs; ok(L.length === 1 && L[0].list === 'Lounge' && !L[0].mine, 'every ship sees it, in its playlist');
+  ok(c(Cc, { act: 'sgget', id: s1.id }).data === mp3, 'and can play it');
+  ok(!c(Cc, { act: 'sgedit', id: s1.id, title: 'x' }).ok && c(A, { act: 'sgedit', id: s1.id, list: 'Originals' }).ok && c(B, { act: 'sglist' }).songs[0].list === 'Originals', 'only the ship that added it can change it');
+  ok(!c(B, { act: 'sgdel', id: s1.id }).ok && c(A, { act: 'sgdel', id: s1.id }).ok && c(B, { act: 'sglist' }).songs.length === 0, 'or remove it');
+  const old = FLEETC.hubFromSource(src, 'pw', { noDrive: true }); old({ pass: 'pw', ship: A, act: 'join' }); ok(old({ pass: 'pw', ship: A, act: 'vput', data: snd }).code === 'drive', 'without Drive the hub says what to do');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

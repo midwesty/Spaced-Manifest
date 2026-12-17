@@ -1142,3 +1142,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] On the deck: someone vaping has a vape and little clouds; card players hold cards; someone in withdrawal shakes now and then. Reduced motion: none of that moves.
 - [ ] Talk to them about quitting: "trying to quit"; Brewing shows it; days later they may slip or get clean (a crew story).
 - [ ] Casual gamblers' credits drift a little; a hooked one can sink into debt.
+## v0.211 — voice notes and fleet music (needs fleet sheet v6)
+- [ ] Host: paste the new Code.gs, run setup, deploy a new version. Comms still works.
+- [ ] Space → Comms → 🎙 Record a voice note: allow the microphone, talk, Stop, the words appear (Chrome), Send. A friend sees it with the words, plays it; you see ✓✓ heard by them.
+- [ ] On iPhone: record and send one; play one from desktop Chrome.
+- [ ] The 🎙 on the live view opens the recorder. An incoming note shows as a call with ▶ Play.
+- [ ] Keep a note; an unkept one is gone a week later.
+- [ ] Menu → Settings → 🎵 Fleet music: add a song with a playlist; a friend sees and plays it; the ♪ bar pauses and skips; only you can edit or remove yours.
+- [ ] Tick "CAM reads fleet messages aloud": a friend's chat is spoken.

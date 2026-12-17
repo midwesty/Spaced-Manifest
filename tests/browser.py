@@ -1060,6 +1060,22 @@ def steps(pg, name):
         pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
     except Exception as ex: errors.append(f'{name}: fleet Drive saves/photos: {str(ex)[:200]}')
     if pg.locator('#sheetclose').count(): pg.click('#sheetclose'); pg.wait_for_timeout(150)
+    try:   # v0.211: voice notes and fleet music through hub v6
+        pg.evaluate("() => { const h = FLEET._mock.hub; h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'vput', to: SIM.S.fh.id, mime: 'audio/webm', dur: 3, text: 'Ahoy from the Lark', data: btoa('not really audio') }); h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'sgput', title: 'Test Song', artist: 'Lark Band', list: 'Lounge', mime: 'audio/mpeg', dur: 60, data: btoa('not really a song') }); }")
+        pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(200); pg.click('#flnow')
+        pg.wait_for_function("SIM.S.log.some(l => /Voice note from the Wandering Lark/.test(l.text))", timeout=8000)
+        pg.wait_for_timeout(400); pg.click('[data-msub="comms"]'); pg.wait_for_selector('#vcard [data-vplay]', timeout=8000)
+        if 'Ahoy from the Lark' not in pg.inner_text('#vcard'): errors.append(f'{name}: the voice note transcript is not shown')
+        shot_el(pg, '#vcard', path=f'{SHOTS}/{name}_13v_voice.png')
+        pg.click('#vcard [data-vplay]'); pg.wait_for_timeout(800)
+        heard = pg.evaluate("(() => { const h = FLEET._mock.hub, r = h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'sync', voiceSince: Date.now() + 1 }); return (r.voice || []).some(x => x.heard.length); })()")
+        if not heard: errors.append(f'{name}: playing the voice note did not send a heard receipt')
+        if pg.locator('#vnew').count() < 1: errors.append(f'{name}: no record button for voice notes')
+        pg.click('[data-tab="menu"]'); pg.wait_for_timeout(200); pg.click('#smusic'); pg.wait_for_selector('[data-mgplay]', timeout=8000)
+        if 'Test Song' not in pg.inner_text('.sheet'): errors.append(f'{name}: fleet music does not list the song')
+        shot_el(pg, '.sheet', path=f'{SHOTS}/{name}_13m_music.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+    except Exception as ex: errors.append(f'{name}: voice notes/music: {str(ex)[:200]}')
+    if pg.locator('#sheetclose').count(): pg.click('#sheetclose'); pg.wait_for_timeout(150)
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_selector('[data-flview]', timeout=8000)
     pid = pg.evaluate("(() => { const q = SIM.S.order.map(id => SIM.S.people[id]).find(x => x && !x.isCaptain && x.state === 'active' && !x.fleet); return q ? q.id : null; })()")   # v0.203: exchange and prisoner cards
     if pid:

@@ -1416,6 +1416,20 @@
    "_placeholder": true
   },
   {
+   "id": "panel:voice",
+   "cat": "fleet",
+   "title": "Voice notes",
+   "text": "Walkie-talkie messages to one fleetmate or the whole fleet. Tap Record, talk (up to 30 seconds), tap Stop, check the words, Send. The words go with it, filled in as you talk where the browser can, so everyone can read it too. ✓ sent, ✓✓ delivered, and you see who has heard it. Notes clear themselves after a week unless someone keeps them. The 🎙 on the live view records one from anywhere.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:music",
+   "cat": "fleet",
+   "title": "Fleet music",
+   "text": "Songs anyone in the fleet has added, kept on the fleet sheet's Drive and sorted into playlists. Add MP3, M4A, OGG or WAV files up to about 10 MB. A song you've played is kept on this device so it starts right away next time. The ♪ bar at the bottom pauses, skips or stops. These are the songs the Game Room jukebox will play.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:memory",
    "cat": "crew",
    "title": "Remembered and kept",
