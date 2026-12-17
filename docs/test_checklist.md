@@ -1159,3 +1159,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] The Poojectile cabinet starts the full game; closing it brings you back to the room.
 - [ ] 👥 In the room: everything and everyone, with buttons. Leave: an hour has passed.
 - [ ] Reduced motion: no dancing, no smoke, a still camera.
+## v0.213 — the jukebox and the TV
+- [ ] At the jukebox: the Space Style Jams panel lists the fleet's music; queue a song (a credit); it plays; walk away and it gets quieter; your volume and Mute work.
+- [ ] People in the room put songs on now and then.
+- [ ] At the TV: paste a YouTube video link, then a playlist link; it plays on the wall and stays on the wall as you walk; pop it out and use YouTube's controls; hide it; mute it; turn it off.
+- [ ] Builder (Mat): drop the three house songs into assets/audio/jukebox/ and remove needsFile in data/jukebox.json; they show at the top of the jukebox.

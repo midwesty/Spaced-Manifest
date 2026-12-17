@@ -1437,6 +1437,20 @@
    "_placeholder": true
   },
   {
+   "id": "panel:jukebox",
+   "cat": "crew",
+   "title": "The jukebox",
+   "text": "Space Style Jams, from the original SPACED. A credit a song, paid to whoever runs the place. It plays the house songs and every song in the fleet's music. It's loudest up close and quieter across the room; your own volume and Mute only change it for you. People in the room put songs on too.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:tv",
+   "cat": "crew",
+   "title": "The TV",
+   "text": "Paste a YouTube link, a video or a whole playlist, and it plays on the TV on the wall for the room. Louder the closer you stand. Just for you: pop it out into a bigger player (with YouTube's own controls), hide it, mute it or turn it down. Captions are on if you have Captions turned on in Settings.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:memory",
    "cat": "crew",
    "title": "Remembered and kept",

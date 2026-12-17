@@ -14,7 +14,7 @@
   { "id": "jukebox", "type": "jukebox", "x": 7.6, "z": 4.9, "rot": 0, "label": "Jukebox", "use": "jukebox", "prompt": "Pick a song" },
   { "id": "arcade1", "type": "arcade", "x": 8.2, "z": -0.6, "rot": 1.5708, "label": "Poojectile cabinet", "use": "poojectile", "prompt": "Play Poojectile", "screen": "#7fff5c" },
   { "id": "arcade2", "type": "arcade", "x": 8.2, "z": 1.2, "rot": 1.5708, "label": "Slot machine", "screen": "#ffcf4a" },
-  { "id": "tv", "type": "tv", "x": 0, "z": 5.85, "rot": 3.1416, "y": 2.7, "label": "TV", "use": "tv", "prompt": "Look at the TV" },
+  { "id": "tv", "type": "tv", "x": 0, "z": 5.85, "rot": 3.1416, "y": 2.7, "label": "TV", "use": "tv", "prompt": "Put something on the TV" },
   { "id": "viewport", "type": "viewport", "x": 0, "z": -5.95, "rot": 0, "label": "The viewport", "use": "viewport", "prompt": "Look out the viewport" },
   { "id": "sofa1", "type": "sofa", "x": 3.6, "z": -4.4, "rot": 0, "label": "Sofa" },
   { "id": "sofa2", "type": "sofa", "x": -0.4, "z": -4.4, "rot": 0, "label": "Sofa" },

@@ -4372,6 +4372,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   cap.cr = 0; ok(A.venueBuy(v.id, 'void_ale') !== '', 'no credits, no drink');
   if (S.econ) { const b = { id: 99, kind: 'bar', name: 'Moon Bar', owner: ps[1].id, room: r.uid, cash: 0, open: true, helpers: [] }; S.econ.biz.push(b); const v2 = A.venues().find(x => x.id === 'b99'); ok(v2 && v2.name === 'Moon Bar' && !A.venues().some(x => x.id === 'r' + r.uid), 'a crew bar in the room takes over as the venue'); cap.cr = 50; A.venueBuy('b99', 'slurry_cola'); ok(b.cash > 0, 'and the owner gets the money'); }
   ok(A.venueEnter('nope') !== '' && A.venueEnter(A.venues()[0].id) === '', 'walking in');
+  cap.cr = 10; const tr0 = S.econ ? S.econ.treasury : 0; const vr = A.venues().find(x => x.src === 'room' || x.src === 'biz'); ok(A.venuePay(vr.id, 1, 'jukebox') === '' && cap.cr < 10, 'a song on the jukebox costs a credit'); cap.cr = 0; ok(A.venuePay(vr.id, 1) !== '', 'and needs one');
   S.cfg.switches.gameRoom = false; ok(A.venues().length === 0, 'switched off: no venues');
   TRAITS_ON = false;
 }

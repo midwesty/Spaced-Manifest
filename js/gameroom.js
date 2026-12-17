@@ -76,7 +76,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     else if (it.type === 'jukebox') { w = 1.1; d = 0.7; g.add(box(1, 1.6, 0.6, toon(0x5a2a1a), 0, 0.8, 0)); const arch = new T.Mesh(new T.CylinderGeometry(0.5, 0.5, 0.6, 16, 1, false, 0, Math.PI), toon(0x6a3a2a)); arch.rotation.z = Math.PI / 2; arch.rotation.y = Math.PI / 2; arch.position.set(0, 1.6, 0); g.add(arch);
       const glowB = box(0.8, 0.9, 0.05, basic(neon, 0.75), 0, 0.95, -0.31); glowB.name = 'jglow'; g.add(glowB); }
     else if (it.type === 'arcade') { w = 0.9; d = 0.9; g.add(box(0.8, 1.8, 0.7, toon(0x16161e), 0, 0.9, 0)); const sc = box(0.6, 0.5, 0.05, basic(hx(it.screen || '#7fd3ff'), 0.9), 0, 1.35, -0.36); sc.rotation.x = -0.25; g.add(sc); g.add(box(0.7, 0.08, 0.4, toon(0x26262e), 0, 1.0, -0.4)); g.add(box(0.8, 0.12, 0.72, basic(hx(it.screen || '#7fd3ff'), 0.8), 0, 1.86, 0)); }
-    else if (it.type === 'tv') { w = 0; const fr = box(3.4, 2.0, 0.12, toon(0x111116), 0, it.y || 2.7, 0); g.add(fr); const c = document.createElement('canvas'); c.width = 512; c.height = 288; const tx = new T.CanvasTexture(c); const sc = new T.Mesh(new T.PlaneGeometry(3.2, 1.8), new T.MeshBasicMaterial({ map: tx })); sc.position.set(0, it.y || 2.7, 0.07); g.add(sc); objs.tvTex = { c, tx }; }
+    else if (it.type === 'tv') { w = 0; const fr = box(3.4, 2.0, 0.12, toon(0x111116), 0, it.y || 2.7, 0); g.add(fr); const c = document.createElement('canvas'); c.width = 512; c.height = 288; const tx = new T.CanvasTexture(c); const sc = new T.Mesh(new T.PlaneGeometry(3.2, 1.8), new T.MeshBasicMaterial({ map: tx })); sc.position.set(0, it.y || 2.7, 0.07); g.add(sc); objs.tvTex = { c, tx }; objs.tvScreen = sc; }
     else if (it.type === 'sofa') { w = 2.4; d = 1; g.add(box(2.4, 0.4, 0.9, toon(0x3a3550), 0, 0.2, 0)); g.add(box(2.4, 0.7, 0.25, toon(0x34304a), 0, 0.55, -0.4)); g.add(box(0.25, 0.55, 0.9, toon(0x34304a), -1.15, 0.35, 0)); g.add(box(0.25, 0.55, 0.9, toon(0x34304a), 1.15, 0.35, 0)); }
     else if (it.type === 'plant') { w = 0.6; d = 0.6; const pot = new T.Mesh(new T.CylinderGeometry(0.28, 0.22, 0.5, 10), toon(0x5a4a3a)); pot.position.y = 0.25; g.add(pot); for (let i = 0; i < 5; i++) { const lf = new T.Mesh(new T.SphereGeometry(0.28, 8, 6), toon(0x2a7a4a)); lf.position.set(Math.cos(i * 1.3) * 0.18, 0.75 + i * 0.12, Math.sin(i * 1.3) * 0.18); g.add(lf); } }
     else if (it.type === 'viewport') { w = 0; }
@@ -151,10 +151,10 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     if (me.sit) stand(); me.walkTo = { x: tx, z: tz }; me.after = () => { me.yaw = Math.atan2(it.x - me.x, it.z - me.z); use(it); }; }
   function use(it) { o.ui.sound('click');
     if (it.use === 'bar') return barMenu();
-    if (it.use === 'jukebox') { caption('🎵 The jukebox plays the fleet’s music.'); return o.ui.music(); }
+    if (it.use === 'jukebox') return o.ui.jukebox ? o.ui.jukebox() : o.ui.music();
     if (it.use === 'poojectile') return o.ui.arcade ? o.ui.arcade('poojectile') : null;
     if (it.use === 'viewport') { C.mode = 'follow'; C.yaw = Math.PI; C.pitch = 0.12; C.dist = 3.2; caption('Stars, and the colour of the nearest nebula.'); return; }
-    if (it.use === 'tv') { C.yaw = 0; C.pitch = 0.25; C.dist = 5; caption('📺 ' + tvLine()); return; } }
+    if (it.use === 'tv') { C.yaw = 0; C.pitch = 0.25; C.dist = 5; return tvPanel(); } }
   // ---------- the bar ----------
   function barMenu() { const side = el.querySelector('#grside'); const price = n => o.ui.fmt(Math.max(1, Math.round(n * o.ui.price())));
     side.innerHTML = `<h2 tabindex="-1" id="grbarh">🍺 ${esc(v.name)}</h2><p class="muted" style="margin:0 0 6px;font-size:.85rem">Whatever you buy goes to ${esc(v.owner)}.</p><ul class="plain">${V.menu.map(m => `<li class="row" style="gap:6px;align-items:center;padding:4px 0"><span aria-hidden="true" style="font-size:1.3em">${m.icon}</span><span style="flex:1">${esc(m.label)}</span><button class="btn small" data-grbuy="${m.id}">Buy · ${price(m.price)}</button></li>`).join('')}</ul><button class="btn small" id="grbarx">Done</button>`;
@@ -199,6 +199,42 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   const tvLine = () => o.ui.tvLine ? o.ui.tvLine() : 'Ship news';
   let tvAt = -99; function drawTV(t) { if (!objs.tvTex || t - tvAt < 6) return; tvAt = t; const { c, tx } = objs.tvTex, x = c.getContext('2d'); x.fillStyle = '#0a1020'; x.fillRect(0, 0, 512, 288); x.fillStyle = '#7fd3ff'; x.font = 'bold 26px sans-serif'; x.fillText('📺 ' + (V.tv.lines[Math.floor(t / 6) % V.tv.lines.length]), 20, 44);
     x.fillStyle = '#f0f0f0'; x.font = '22px sans-serif'; const words = tvLine().split(' '); let line = '', y = 96; for (const w of words) { if (x.measureText(line + w).width > 470) { x.fillText(line, 20, y); line = ''; y += 30; if (y > 260) break; } line += w + ' '; } if (y <= 260) x.fillText(line, 20, y); tx.needsUpdate = true; }
+  // ---------- the TV: anyone walks up and puts on a YouTube video or playlist; it plays on the wall, or popped out ----------
+  const TV = { id: null, list: null, el: null, pop: false, hide: false, vol: o.ui.tvVol != null ? o.ui.tvVol : 0.8, mute: false, cc: !!o.ui.captions };
+  function ytParse(u) { u = String(u || '').trim(); let m, id = null, list = null; try { const x = new URL(u); list = x.searchParams.get('list'); if (/youtu\.be$/.test(x.hostname)) id = x.pathname.slice(1).split('/')[0]; else if ((m = x.pathname.match(/\/(embed|shorts|live)\/([\w-]{11})/))) id = m[2]; else id = x.searchParams.get('v'); } catch (e) { if (/^[\w-]{11}$/.test(u)) id = u; } if (id && !/^[\w-]{11}$/.test(id)) id = null; if (list && !/^[\w-]{10,64}$/.test(list)) list = null; return id || list ? { id, list } : null; }
+  function tvCmd(func, args) { const f = TV.el && TV.el.querySelector('iframe'); if (f && f.contentWindow) try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: args || [] }), '*'); } catch (e) {} }
+  function tvVolume() { const near = Math.max(0.15, Math.min(1, 1 - (Math.hypot(me.x - 0, me.z - 5.8) - 3) / 14)); tvCmd(TV.mute || TV.hide ? 'mute' : 'unMute'); tvCmd('setVolume', [Math.round(100 * TV.vol * (TV.pop ? 1 : near))]); }
+  function tvStart(p) { tvStop(); TV.id = p.id; TV.list = p.list; const q = new URLSearchParams({ autoplay: '1', enablejsapi: '1', playsinline: '1', rel: '0', cc_load_policy: TV.cc ? '1' : '0', origin: location.origin }); if (p.list) q.set('list', p.list);
+    const src = 'https://www.youtube-nocookie.com/embed/' + (p.id || 'videoseries') + '?' + q.toString(); const d = document.createElement('div'); d.className = 'grtv'; d.innerHTML = `<iframe title="The TV" width="640" height="360" src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+    el.appendChild(d); TV.el = d; TV.hide = false; d.querySelector('iframe').addEventListener('load', () => setTimeout(tvVolume, 600)); caption('📺 On the TV now.'); if (o.ui.onTv) o.ui.onTv(p); }
+  function tvStop() { if (TV.el) TV.el.remove(); TV.el = null; TV.id = TV.list = null; TV.pop = false; }
+  function tvPlace() { if (!TV.el) return; const d = TV.el; d.classList.toggle('pop', TV.pop); d.style.visibility = TV.hide ? 'hidden' : '';
+    if (TV.pop || TV.hide) { d.style.transform = ''; return; }
+    const sc = objs.tvScreen; if (!sc) return; const rc = host.getBoundingClientRect(), pts = []; const toCam = cam.position.clone().sub(sc.getWorldPosition(new T.Vector3())), nrm = new T.Vector3(0, 0, 1).applyQuaternion(sc.getWorldQuaternion(new T.Quaternion()));
+    if (toCam.dot(nrm) <= 0) { d.style.visibility = 'hidden'; return; }
+    for (const [lx, ly] of [[-1.6, 0.9], [1.6, 0.9], [1.6, -0.9], [-1.6, -0.9]]) { const w = sc.localToWorld(new T.Vector3(lx, ly, 0.001)), v = w.clone().project(cam); if (v.z > 1) { d.style.visibility = 'hidden'; return; } pts.push([(v.x + 1) / 2 * rc.width, (1 - v.y) / 2 * rc.height]); }
+    d.style.transform = quad(640, 360, pts); }
+  function quad(w, h, P) {   // the CSS matrix that maps a w×h box onto four points on screen (a projective transform)
+    const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = P, dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3; let a, b, c, d2, e, f, g, hh;
+    if (Math.abs(dx3) < 1e-9 && Math.abs(dy3) < 1e-9) { a = x1 - x0; b = x3 - x0; c = x0; d2 = y1 - y0; e = y3 - y0; f = y0; g = 0; hh = 0; }
+    else { const det = dx1 * dy2 - dx2 * dy1; g = (dx3 * dy2 - dx2 * dy3) / det; hh = (dx1 * dy3 - dx3 * dy1) / det; a = x1 - x0 + g * x1; b = x3 - x0 + hh * x3; c = x0; d2 = y1 - y0 + g * y1; e = y3 - y0 + hh * y3; f = y0; }
+    return `matrix3d(${a / w},${d2 / w},0,${g / w},${b / h},${e / h},0,${hh / h},0,0,1,0,${c},${f},0,1)`; }
+  function tvPanel() { const side = el.querySelector('#grside');
+    side.innerHTML = `<h2 tabindex="-1" id="grtvh">📺 The TV</h2>${TV.el ? `<p style="margin:0 0 6px">Playing ${TV.list ? 'a playlist' : 'a video'}.</p>` : `<p class="muted" style="margin:0 0 6px;font-size:.85rem">Put something on for the room: paste a YouTube link (a video or a playlist).</p>`}
+      <label class="field"><span>YouTube link</span><input id="grtvurl" type="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off"></label>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0"><button class="btn small primary" id="grtvgo">▶ Put it on</button>${TV.el ? '<button class="btn small" id="grtvoff">⏹ Turn it off</button>' : ''}</div>
+      ${TV.el ? `<h3 style="margin:8px 0 2px">Just for you</h3><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" id="grtvpop" aria-pressed="${TV.pop}">${TV.pop ? '⤡ Back on the wall' : '⤢ Pop it out'}</button><button class="btn small" id="grtvhide" aria-pressed="${TV.hide}">${TV.hide ? '👁 Show it' : '🙈 Hide it'}</button><label class="row" style="gap:4px;font-size:.85rem"><input type="checkbox" id="grtvmute"${TV.mute ? ' checked' : ''}> Mute</label></div><label class="row" style="gap:6px;font-size:.85rem;margin-top:6px">Volume <input type="range" id="grtvvol" min="0" max="1" step="0.05" value="${TV.vol}" aria-label="TV volume"></label>` : ''}
+      <label class="row" style="gap:6px;font-size:.85rem;margin-top:6px"><input type="checkbox" id="grtvcc"${TV.cc ? ' checked' : ''}> Captions on (where the video has them)</label>
+      <p class="muted" style="font-size:.78rem;margin:6px 0 0">Louder the closer you stand. Popped out, you can use YouTube’s own controls.</p><button class="btn small" id="grtvx" style="margin-top:6px">Done</button>`;
+    side.hidden = false; const q = s2 => side.querySelector(s2);
+    q('#grtvgo').onclick = () => { const p = ytParse(q('#grtvurl').value); if (!p) return o.ui.toast('That doesn’t look like a YouTube link.'); tvStart(p); tvPanel(); };
+    if (q('#grtvoff')) q('#grtvoff').onclick = () => { tvStop(); caption('📺 Off.'); tvPanel(); };
+    if (q('#grtvpop')) q('#grtvpop').onclick = () => { TV.pop = !TV.pop; tvVolume(); tvPanel(); };
+    if (q('#grtvhide')) q('#grtvhide').onclick = () => { TV.hide = !TV.hide; tvVolume(); tvPanel(); };
+    if (q('#grtvmute')) q('#grtvmute').onchange = e => { TV.mute = e.target.checked; tvVolume(); };
+    if (q('#grtvvol')) q('#grtvvol').oninput = e => { TV.vol = +e.target.value; tvVolume(); if (o.ui.saveTvVol) o.ui.saveTvVol(TV.vol); };
+    q('#grtvcc').onchange = e => { TV.cc = e.target.checked; if (TV.el) { const p = { id: TV.id, list: TV.list }; tvStart(p); } };
+    q('#grtvx').onclick = () => { side.hidden = true; cv.focus(); }; q('#grtvh').focus(); }
   // ---------- the loop ----------
   let alive = true, last = performance.now(), t = 0, shipT = 8;
   function frame(now) { if (!alive) return; requestAnimationFrame(frame); if (document.hidden || document.querySelector('.pj-overlay')) { last = now; return; } const dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
@@ -218,9 +254,12 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     // the jukebox glows, ships pass the viewport, the TV changes
     const jg = objs.jukebox && objs.jukebox.getObjectByName('jglow'); if (jg && !calm()) jg.material.opacity = 0.55 + Math.sin(t * 2.2) * 0.2;
     if (!calm()) { shipT -= dt; const sh = view.ship; if (shipT < 0 && !sh.visible) { sh.visible = true; sh.position.x = -W2 - 3; sh.position.y = 1.6 + Math.random() * 1.6; } if (sh.visible) { sh.position.x += dt * 1.4; if (sh.position.x > W2 + 3) { sh.visible = false; shipT = 25 + Math.random() * 40; } } }
-    drawTV(t); updPuffs(ts); camUpdate(dt);
+    if (!TV.el) drawTV(t); updPuffs(ts); camUpdate(dt);
+    if (root.JUKE) { const jb = V.layout.find(x => x.type === 'jukebox'), HR = (o.D.jukebox && o.D.jukebox.hear) || { near: 2, far: 16, min: 0.12 }; if (jb) root.JUKE.proximity(Math.max(HR.min, Math.min(1, 1 - (Math.hypot(me.x - jb.x, me.z - jb.z) - HR.near) / (HR.far - HR.near)))); }
+    if (TV.el && t - (TV.volT || 0) > 1) { TV.volT = t; tvVolume(); }
+    if (o.ui.npcSong && crowd.length && t > (o.npcSongAt || (o.npcSongAt = 20 + Math.random() * 40))) { const NE = (o.D.jukebox && o.D.jukebox.npcEvery) || [60, 140]; o.npcSongAt = t + NE[0] + Math.random() * (NE[1] - NE[0]); const n = crowd[Math.floor(Math.random() * crowd.length)]; o.ui.npcSong(n.name.split(' ')[0]); }
     const near = me.moving ? null : nearest(); const pr = el.querySelector('#grprompt'), ub = el.querySelector('#gruse'); if (near) { pr.hidden = false; if (ub.dataset.id !== near.id) { ub.dataset.id = near.id; ub.textContent = (matchMedia('(pointer:coarse)').matches ? '' : String(o.ui.useKey || 'e').toUpperCase() + ' · ') + (near.prompt || near.label); } } else pr.hidden = true;
-    r.render(scene, cam); }
+    r.render(scene, cam); tvPlace(); }
   const puffs = []; const PG = new T.SphereGeometry(0.1, 8, 6);
   function puff(f, ts, n) { if (ts - (n.puffAt || 0) < 3.4) return; n.puffAt = ts + (hs(n.pid) % 10) / 10; const m = new T.Mesh(PG, basic(0xdfe8f0, 0.45)); m.position.set(f.position.x + Math.sin(f.rotation.y) * 0.35, 1.55 * FS, f.position.z + Math.cos(f.rotation.y) * 0.35); scene.add(m); puffs.push({ m, t0: ts, y: m.position.y }); }
   function updPuffs(ts) { for (let i = puffs.length - 1; i >= 0; i--) { const q = puffs[i], u = (ts - q.t0) / 2.2; if (u >= 1) { scene.remove(q.m); q.m.material.dispose(); puffs.splice(i, 1); continue; } q.m.position.y = q.y + u * 0.9; q.m.scale.setScalar(1 + u * 3); q.m.material.opacity = 0.45 * (1 - u); } if (me.emote === 'vape' && !calm()) puff(me.f, ts, me); }
@@ -237,8 +276,8 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   el.querySelector('#grleave').onclick = () => close(true);
   cv.tabIndex = 0;
   o.ui.announce('You walk into ' + v.name + '. ' + (crowd.length ? crowd.length + ' people here.' : 'Nobody else is here right now.') + ' Open In the room for a list of everything.');
-  function close(byUser) { if (!alive) return; alive = false; ro.disconnect(); root.removeEventListener('keydown', kd); root.removeEventListener('keyup', ku); try { r.dispose(); r.forceContextLoss(); } catch (e) {} el.remove(); document.body.classList.remove('inroom'); OPEN = null; if (o.done) o.done({ byUser }); }
-  OPEN = { close, el, emote, use: id => { const it = usable.find(x => x.id === id); if (it) use(it); }, debug: () => ({ crowd: crowd.map(n => ({ pid: n.pid, spot: n.spot, sit: n.sit, walking: !!n.walking })), me: { x: me.x, z: me.z, sit: !!me.sit, held: me.held, emote: me.emote }, near: (nearest() || {}).id || null, cam: C.mode }), walkTo: (x, z) => { me.walkTo = { x, z }; }, place: (x, z) => { me.x = x; me.z = z; me.walkTo = null; }, list: on => toggleList(on), wheel: on => on ? openWheel(false) : closeWheel(), credits };
+  function close(byUser) { if (!alive) return; alive = false; tvStop(); ro.disconnect(); root.removeEventListener('keydown', kd); root.removeEventListener('keyup', ku); try { r.dispose(); r.forceContextLoss(); } catch (e) {} el.remove(); document.body.classList.remove('inroom'); OPEN = null; if (o.done) o.done({ byUser }); }
+  OPEN = { close, el, emote, use: id => { const it = usable.find(x => x.id === id); if (it) use(it); }, debug: () => ({ crowd: crowd.map(n => ({ pid: n.pid, spot: n.spot, sit: n.sit, walking: !!n.walking })), me: { x: me.x, z: me.z, sit: !!me.sit, held: me.held, emote: me.emote }, near: (nearest() || {}).id || null, cam: C.mode, tv: TV.el ? { id: TV.id, list: TV.list, pop: TV.pop, hide: TV.hide, tf: TV.el.style.transform.slice(0, 20) } : null }), tvStart: u => { const p = ytParse(u); if (p) tvStart(p); return p; }, tvPanel: () => tvPanel(), ytParse, walkTo: (x, z) => { me.walkTo = { x, z }; }, place: (x, z) => { me.x = x; me.z = z; me.walkTo = null; }, list: on => toggleList(on), wheel: on => on ? openWheel(false) : closeWheel(), credits };
   return OPEN;
 }
 root.GROOM = { open, isOpen: () => !!OPEN, current: () => OPEN };

@@ -602,3 +602,12 @@ body.inroom { overflow:hidden }
 .groom .grwheel.grid .grwi { position:static; margin:0; width:auto; height:72px; border-radius:12px; font-size:1.6rem } .groom .grwheel.grid .grwi .grwl { font-size:.7rem } .groom .grwheel.grid .grwc { display:none }
 body.calm .groom .grcap { transition:none }
 .groom [hidden] { display:none !important }
+/* v0.213: the TV and the jukebox */
+.groom .grtv { position:absolute; left:0; top:0; width:640px; height:360px; transform-origin:0 0; pointer-events:none; z-index:1 }
+.groom .grtv iframe { width:640px; height:360px; border:0; display:block; background:#000 }
+.groom .grtv.pop { left:auto; right:12px; top:auto; bottom:calc(90px + env(safe-area-inset-bottom, 0px)); width:min(560px, 92vw); height:auto; aspect-ratio:16/9; transform:none !important; pointer-events:auto; box-shadow:0 8px 30px #000c; border:2px solid #ffffff40; border-radius:8px; overflow:hidden; z-index:5 }
+.groom .grtv.pop iframe { width:100%; height:100% }
+.groom .grtop, .groom .grprompt, .groom .grcap, .groom .grside, .groom .grwheel, .groom .grhelp { z-index:3 }
+.jk-overlay { z-index:9500 }
+.jk-flash { font-size:.82rem; opacity:0; transition:opacity .3s } .jk-flash.on { opacity:1 }
+body.calm .jk-foot-light { animation:none !important }

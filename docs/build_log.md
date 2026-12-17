@@ -1,5 +1,17 @@
 # Build log
 
+## v0.213.0 — the Game Room, part 2: the jukebox and the TV (Dec 17, 2026)
+- **🎵 The jukebox** is the original SPACED's Space Style Jams, brought over: the same neon panel, catalogue, queue, recently played, visualizer and gossip.
+  - It plays the house songs plus every song in the fleet's music, grouped by playlist.
+  - A song costs a credit, paid to whoever runs the place.
+  - The music carries on while you walk around: loudest up close, quieter across the room. Your own volume and Mute only change it for you.
+  - People in the room put songs on too ("Marta put on …").
+- **📺 The TV**: walk up and paste a YouTube link (a video or a whole playlist). It plays on the TV on the wall, in 3D with the room.
+  - Louder the closer you stand.
+  - Just for you: pop it out into a bigger player with YouTube's own controls, hide it, mute it or turn it down.
+  - Captions come on where the video has them, if Captions is on in Settings.
+- The house songs (Mat's originals) are listed in data/jukebox.json and show up once their files are dropped in with the Builder.
+- Data: data/jukebox.json (house songs, price per song, queue size, gossip, how far it carries, how often people put songs on); css/jukebox.css is the original's stylesheet.
 ## v0.212.0 — the Game Room, part 1: walk into a bar (Dec 17, 2026)
 - **🚶 Walk into** any bar or game room aboard: a crew business, one a leased company runs (The Hollow Lounge, Crawlspace Arcade…), or any built lounge or rec deck. From the room's card on the Ship page, or Space → Comms → 🎱 Bars and game rooms.
 - **A real room in 3D**, every one stocked the same way for now:
