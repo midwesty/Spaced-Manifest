@@ -1,5 +1,7 @@
 # Build log
 
+## v0.227.0 — sturdier fleet sheet setup (Dec 17, 2026)
+- The fleet sheet's **setup** could stop with "Service Spreadsheets timed out" on a big sheet (a Google-side hiccup while adding the new tabs). Setup now gives each tab a few tries with a short wait, and if Google is still too slow it says so plainly. Running setup again is always safe: it only adds missing tabs and never touches data. Same hub version (6).
 ## v0.226.0 — Lighter 3D setting (Dec 17, 2026)
 - **Settings → Lighter 3D**: draws the 3D views at a lower resolution, so they run smoother on phones: the Game Room, pool, Hot Dose, battles, the live view and the ship views. Desktop stays sharp unless you turn it on. It takes effect the next time a 3D view opens.
 ## v0.225.0 — live voice in the Game Room, with captions (Dec 17, 2026)

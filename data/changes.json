@@ -2,6 +2,14 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.227.0",
+   "date": "Dec 17, 2026",
+   "title": "sturdier fleet sheet setup",
+   "items": [
+    "The fleet sheet's setup could stop with \"Service Spreadsheets timed out\" on a big sheet (a Google-side hiccup while adding the new tabs). Setup now gives each tab a few tries with a short wait, and if Google is still too slow it says so plainly. Running setup again is always safe: it only adds missing tabs and never touches data. Same hub version (6)."
+   ]
+  },
+  {
    "v": "v0.226.0",
    "date": "Dec 17, 2026",
    "title": "Lighter 3D setting",

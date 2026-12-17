@@ -46,9 +46,11 @@ var LIMIT = { roomData: 20000, roomMs: 20000, roomOpenMs: 60000, voiceMax: 20000
 function setup() {
   var ss = SpreadsheetApp.getActive();
   try { driveRoot(); } catch (e) {}   // asks for Drive permission the first time
-  for (var name in TABS) {
-    var sh = ss.getSheetByName(name) || ss.insertSheet(name);
-    if (sh.getLastRow() === 0) { sh.appendRow(TABS[name]); sh.setFrozenRows(1); }
+  for (var name in TABS) {   // a big sheet can make Google time out now and then: each tab gets a few tries (running setup again is always safe)
+    for (var tries = 0; ; tries++) {
+      try { var sh = ss.getSheetByName(name) || ss.insertSheet(name); if (sh.getLastRow() === 0) { sh.appendRow(TABS[name]); sh.setFrozenRows(1); } SpreadsheetApp.flush(); break; }
+      catch (e) { if (tries >= 3) throw new Error('Google was too slow setting up the ' + name + ' tab. Wait a minute and run setup again (nothing is lost). ' + e.message); Utilities.sleep(3000 * (tries + 1)); }
+    }
   }
   var blank = ss.getSheetByName('Sheet1');
   if (blank && blank.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(blank);

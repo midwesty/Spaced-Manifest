@@ -36,9 +36,9 @@ function makeShim(password) {
   const B64 = typeof btoa === 'function' ? { enc: u => { let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }, dec: b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; } } : { enc: u => Buffer.from(u).toString('base64'), dec: b => new Uint8Array(Buffer.from(b, 'base64')) };
   const DriveApp = { createFolder: mkFolder, getFolderById: id => { if (!folders[id]) throw new Error('no folder'); return folders[id]; },
     getFileById: id => { const f = files[id]; if (!f || f.trashed) throw new Error('no file'); return { setTrashed: v => { f.trashed = !!v; }, getBlob: () => ({ getDataAsString: () => f.blob.str != null ? f.blob.str : '', getBytes: () => f.blob.bytes || new Uint8Array(0) }) }; } };
-  const Utilities = { newBlob: (bytes, mime, name) => ({ str: null, bytes, mime, name }), base64Decode: b => B64.dec(b), base64Encode: u => B64.enc(u) };
+  const Utilities = { newBlob: (bytes, mime, name) => ({ str: null, bytes, mime, name }), base64Decode: b => B64.dec(b), base64Encode: u => B64.enc(u), sleep: () => {} };
   return {
-    SpreadsheetApp: { getActive: () => ss },
+    SpreadsheetApp: { getActive: () => ss, flush: () => {} },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] == null ? null : String(props[k]), setProperty: (k, v) => { props[k] = v; } }) },
     DriveApp, Utilities, _files: files,
     LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
