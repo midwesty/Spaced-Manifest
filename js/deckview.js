@@ -377,6 +377,7 @@ function create(container, opts) {
     const BT = SIM.beats ? SIM.beats() : [], last = {}; for (const b of BT) if (!last[b.a] || b.t >= last[b.a].t) last[b.a] = b;   // v0.192: chats, arguments, fights, cheering
     for (const w of walkers) { const b = w.pid && last[w.pid]; if (b && b.t > (w.beatT == null ? -1 : w.beatT)) { const fresh = w.beatT != null; w.beatT = b.t; if (fresh || ctime < 2) {
       w.beat = { k: b.k, other: b.b, until: ctime + (b.k === 'cheer' ? 4 : 6), spin: b.k === 'cheer' && ((w.gait && w.gait.seed) || 0) % 2 > 1 };
+      if (b.k === 'give' || b.k === 'take') { const P2 = S.people[b.k === 'give' ? w.pid : b.b], Q2 = S.people[b.k === 'give' ? b.b : w.pid]; w.beat.prop = Q2 && Q2.moodlets && Q2.moodlets.some(m => /^Gift from/.test(m.text) && m.until > S.t) ? 'gift' : P2 && P2.rel && Q2 && P2.rel[Q2.id] && P2.rel[Q2.id].loan ? 'chit' : 'parcel'; if (b.k === 'give' && w.f.userData.rig && !calm()) root.V3D.hold(w.f, w.beat.prop); }   // v0.208: hand something over
       if (['cheer', 'argue', 'fight'].includes(b.k) && w.f.visible && opts.onSound && !(lastSnd[b.k] > ctime - 2)) { const n = Math.max(0, 1 - Math.hypot(w.f.position.x - (FP.on ? FP.x : C.tx), w.f.position.z - (FP.on ? FP.z : C.tz)) / 16) * (FP.on ? 1 : Math.max(0, Math.min(1, (62 - C.dist) / 44))); if (n > 0.1) { lastSnd[b.k] = ctime; opts.onSound(b.k, n); } } } } }
     for (const w of walkers) {
       if (!w.life || w.still) continue; walkersPass = w.passable;
@@ -387,7 +388,7 @@ function create(container, opts) {
       if (Math.random() < 0.05) w.gait = gaitOf(p);
       if (w.emo !== p.act.emo) { w.emo = p.act.emo; if (w.bub) w.f.remove(w.bub); w.bub = bubble(p.act.emo); w.f.add(w.bub); }
       const lie = (p.act.id === 'sleep' || p.act.id === 'reviving' || p.act.pose === 'lie' || p.act.pose === 'tub') && !w.path.length;
-      if (w.f.userData.rig) { const rm = S.rooms.find(r => r.uid === (p.act.room != null ? p.act.room : w.roomUid)); w.spec = actSpec(p, rm); root.V3D.hold(w.f, calm() || lie || w.outfit === 'bare' ? '' : w.spec.prop); }
+      if (w.f.userData.rig) { const rm = S.rooms.find(r => r.uid === (p.act.room != null ? p.act.room : w.roomUid)); w.spec = actSpec(p, rm); root.V3D.hold(w.f, calm() || lie || w.outfit === 'bare' ? '' : (w.beat && ctime < w.beat.until && w.beat.prop) || w.spec.prop); }
       if (lie !== w.lying) { w.lying = lie; w.f.rotation.z = lie ? Math.PI / 2.2 : 0; w.f.position.y = lie ? 0.35 : 0; }
       if (p.act.room == null || p.act.room === w.roomUid) continue;
       const tr = S.rooms.find(r => r.uid === p.act.room); if (!tr) continue;
@@ -434,8 +435,8 @@ function create(container, opts) {
         if (w.lying) continue;
         if (!w.settled) { w.f.position.x = ax; w.f.position.z = az; w.settled = true; if (w.spec && w.spec.pose !== 'stand' && (w.off[0] || w.off[1]) && OWN.get(w.at)) w.f.rotation.y = Math.atan2(-w.off[0], -w.off[1]); }
         if (w.f.userData.rig) { let sp = w.spec;
-          if (!calm()) { const BK = { chat: 'talk', joke: 'talk', deep: 'talk', help: 'talk', brag: 'talk', teach: 'talk', gossip: 'talk', flirt: 'talk', argue: 'argue', insult: 'argue', fight: 'fight', cheer: 'cheer' };
-            if (w.beat && ctime < w.beat.until) { sp = Object.assign({}, w.spec, { pose: w.beat.k === 'cheer' || w.beat.k === 'fight' || w.beat.k === 'argue' ? 'stand' : (w.spec || {}).pose, anim: BK[w.beat.k] || 'talk' });
+          if (!calm()) { const BK = { chat: 'talk', joke: 'talk', deep: 'talk', help: 'talk', brag: 'talk', teach: 'talk', gossip: 'talk', flirt: 'talk', argue: 'argue', insult: 'argue', fight: 'fight', cheer: 'cheer', give: 'give', take: 'take', shove: 'shove', cower: 'cower' };
+            if (w.beat && ctime < w.beat.until) { sp = Object.assign({}, w.spec, { pose: ['cheer', 'fight', 'argue', 'shove', 'cower'].includes(w.beat.k) ? 'stand' : (w.spec || {}).pose, anim: BK[w.beat.k] || 'talk' });
               const o = w.beat.other && walkers.find(x => x.pid === w.beat.other && x.f.visible); if (o && o.f.position.distanceTo(w.f.position) < 5) w.f.rotation.y = Math.atan2(o.f.position.x - w.f.position.x, o.f.position.z - w.f.position.z); if (w.beat.spin) w.f.rotation.y += dt * 7; }
             else if (!(w.spec && w.spec.anim)) { if (!w.fid || ctime > w.fid.until) { w.fid = null; if (Math.random() < dt * (w.gait && w.gait.sick ? 0.3 : 0.07)) w.fid = { k: w.gait && w.gait.sick && Math.random() < 0.8 ? 'cough' : ['scratch', 'yawn', 'wrist', 'stretch'][Math.floor(Math.random() * 4)], until: ctime + (w.gait && w.gait.sick ? 1.6 : 2.5) }; } if (w.fid) sp = Object.assign({}, w.spec, { anim: w.fid.k }); } }
           root.V3D.pose(w.f, 'stand', calm() ? 0 : ctime, w.gait, calm() ? { pose: (w.spec || {}).pose } : sp); if (!calm()) root.V3D.mutAnim(w.f, ctime, w.gait && w.gait.seed); }

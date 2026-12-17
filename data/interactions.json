@@ -1,0 +1,23 @@
+{
+ "_doc": "v0.208: borrowing, lending, gifts, bullying and fist fights (from Humanaquarium). Ids never change; words and numbers can.",
+ "borrowables": ["multi-tool", "reader slate", "jacket", "headphones", "deck of cards", "good boots", "torch", "thermal blanket", "chess set", "spare uniform", "data stick of old films", "hand mirror"],
+ "gifts": ["a sweet bun from the galley", "a little carving", "a drawing", "a mug of something hot", "a pressed flower from the arboretum", "a mixtape on a data stick", "a knitted hat", "a polished stone from the last world"],
+ "lend": { "minCredits": 400, "share": 0.06, "max": 300, "likeAbove": 30 },
+ "gift": { "cost": 10, "likeAbove": 40, "mood": 8 },
+ "borrow": { "familiarAbove": 20, "returnChance": 0.2, "nagAfterDays": 14, "nagMood": -4 },
+ "repay": { "chance": 0.3, "spareTimes": 2 },
+ "bully": { "kidAges": [8, 17], "kindBelow": 30, "adultKindBelow": 25, "adultTemperAbove": 60, "mood": -15, "moodDays": 2 },
+ "fight": { "likeBelow": -40, "temperAbove": 60, "rooms": ["lounge", "commons", "rec_deck", "mess_hall", "galley", "gym", "observation"], "hurt": [5, 15], "caughtChance": 0.5, "mood": -18 },
+ "text": {
+  "borrow": "borrowed {item} from",
+  "lend": "lent credits to",
+  "gift": "gave a gift to",
+  "bully": "picked on",
+  "fight": "got into a fistfight with",
+  "returned": "{a} finally gave back {b}’s {item}.",
+  "repaid": "{a} paid back the {n} credits they owed {b}.",
+  "nag": "Still waiting for {a} to give back the {item}",
+  "fightStory": "{a} and {b} got into a fistfight {where}. Nobody won.",
+  "caught": "started a fistfight with {b}"
+ }
+}

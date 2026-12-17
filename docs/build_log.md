@@ -1,5 +1,16 @@
 # Build log
 
+## v0.208.0 — borrowing, lending, gifts, bullying, fist fights (Dec 17, 2026)
+- Five new things crew do with each other:
+  - **Borrow**: friends borrow each other's things (a multi-tool, a jacket, headphones, a deck of cards…). Honest people give them back; shifty ones don't, and after two weeks it becomes a sore point.
+  - **Lend**: a kind person with credits bails out a friend in debt. The loan is remembered and paid back when the borrower can afford it, sooner if they're honest.
+  - **Gift**: people give friends small things (a sweet bun from the galley, a carving, a mixtape). It lifts the receiver and goes in both their stories.
+  - **Bully**: mean kids pick on other kids; a mean, hot-tempered adult picks on someone weaker. It hurts for a couple of days and it's a crew story.
+  - **Fistfight**: two people who hate each other, and a hot temper, in the lounge, the mess hall, the gym and so on. Both get hurt, people stand and watch, and if security is on patrol they may catch whoever started it (a case for you). It starts a feud storyline.
+- **On the deck**: the giver holds out a wrapped present, a credit chit or the borrowed thing and the other reaches for it; a bully shoves and the other one cowers; fights use the fight animation.
+- **Lent out / Owes** rows on each file.
+- Switch: moreInteractions.
+- Data: data/interactions.json (the things people borrow and give, the amounts, the chances, the wording).
 ## v0.207.0 — twenty personality traits (Dec 17, 2026)
 - Everyone now has **20 traits** instead of 8. New: funny/serious, hot-tempered/calm, patient/restless, optimistic/gloomy, jealous/trusting, loyal/fickle, honest/shifty, curious/set in their ways, frugal/spendy, neat/messy, high standards/easygoing, risk-taker/cautious.
 - Everyone aboard gets theirs automatically, and always the same ones. They lean on who they already were (impulsive people tend to be hot-tempered and restless; kind people honest and loyal). Children take after their parents.

@@ -1129,3 +1129,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Reload: the same person has the same traits.
 - [ ] A newborn's traits resemble their parents'.
 - [ ] Menu → switches → moreTraits off: Personality shows only the original 8.
+## v0.208 — borrow, lend, gift, bully, fight
+- [ ] Over a few days: crew stories mention gifts, borrowing, someone being picked on; the deck shows someone holding out a present.
+- [ ] Two people who hate each other in the lounge eventually fight: both hurt, a feud storyline, maybe a case.
+- [ ] A file shows "Lent out" / "Owes" while something's borrowed; it clears when it comes back.

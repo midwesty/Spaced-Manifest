@@ -860,6 +860,10 @@ function pose(f, mode, t, gait, act) {
   else if (an === 'talk') { Z(R.shR, -0.7 + Math.sin(k * 1.3) * 0.35, 0, -0.2); Z(R.elR, -1.1 + Math.sin(k * 2.1) * 0.3); Z(R.shL, -0.3 + Math.max(0, Math.sin(k * 0.9 + 2)) * 0.5); Z(R.elL, -0.6); R.head.rotation.x = Math.sin(k * 1.7) * 0.08; R.head.rotation.z = Math.sin(k * 0.6) * 0.08; }
   else if (an === 'argue') { const s = Math.sin(k * 2.2); Z(R.shL, -1.6 - s * 0.6, 0, -0.3); Z(R.shR, -1.6 + s * 0.6, 0, 0.3); Z(R.elL, -0.5); Z(R.elR, -0.5); R.torso.rotation.x = (G.lean || 0) + 0.18; R.head.rotation.x = -0.1; }
   else if (an === 'fight') { const j = Math.max(0, Math.sin(k * 3)); Z(R.shR, -1.5, 0, 0.1); Z(R.elR, -1.6 + j * 1.5); Z(R.shL, -1.3, 0, -0.1); Z(R.elL, -1.9); R.torso.rotation.x = (G.lean || 0) + 0.2; R.torso.rotation.y = Math.sin(k * 3) * 0.25; Z(R.hipL, -0.3); Z(R.knL, 0.3); }
+  else if (an === 'give') { const s = Math.min(1, k % 6 / 1.2); Z(R.shR, -1.1 - s * 0.3, 0, 0.05); Z(R.elR, -0.4 + s * 0.3); R.torso.rotation.x = (G.lean || 0) + 0.1; R.head.rotation.x = 0.1; }   // v0.208: holding something out
+  else if (an === 'take') { Z(R.shR, -1.0, 0, 0.05); Z(R.elR, -0.6); Z(R.shL, -0.9, 0, -0.05); Z(R.elL, -0.6); R.head.rotation.x = 0.15; }
+  else if (an === 'shove') { const j = Math.max(0, Math.sin(k * 2)); Z(R.shL, -1.4 - j * 0.2, 0, -0.1); Z(R.shR, -1.4 - j * 0.2, 0, 0.1); Z(R.elL, -0.2 - (1 - j) * 0.8); Z(R.elR, -0.2 - (1 - j) * 0.8); R.torso.rotation.x = (G.lean || 0) + 0.15 + j * 0.15; }
+  else if (an === 'cower') { Z(R.shL, -2.3, 0, -0.5); Z(R.shR, -2.3, 0, 0.5); Z(R.elL, -2.0); Z(R.elR, -2.0); R.head.rotation.x = 0.45; R.torso.rotation.x = (G.lean || 0) + 0.25; drop(0.05); }
   else if (an === 'cheer') { const s = Math.abs(Math.sin(k * 1.6)); drop(-s * 0.22); Z(R.shL, -2.8 + s * 0.4, 0, -0.35); Z(R.shR, -2.8 + s * 0.4, 0, 0.35); Z(R.elL, -0.3); Z(R.elR, -0.3); Z(R.knL, s * 0.6); Z(R.knR, s * 0.6); }
   else if (an === 'scratch') { Z(R.shR, -2.4, 0, 0.6); Z(R.elR, -1.6 + Math.sin(k * 6) * 0.15); R.head.rotation.z = 0.15; }
   else if (an === 'cough') { const k = Math.abs(Math.sin(t * 9)); Z(R.shR, -1.7, 0, 0.45); Z(R.elR, -2.2); R.head.rotation.x = 0.15 + k * 0.25; R.torso && (R.torso.rotation.x = k * 0.12); }   // v0.200: a sick cough
@@ -878,6 +882,9 @@ function mutAnim(f, t, seed) {
 function seat(R) { if (!R.seat) { const g = new T.Group(); add(g, box(0.36, 0.2, 0.32), toon(0x5a5048), [0, 0.1, -0.06], null, 1.06); R.torso.parent.add(g); R.seat = g; } return R.seat; }
 /* Things people hold. Small, made of the same toy blocks. two = held in both hands in front. */
 const PROPS = {
+  gift: g => { add(g, box(0.12, 0.1, 0.12), toon(0xc84a5a), [0, 0.02, 0.03], null, 0); add(g, box(0.13, 0.02, 0.03), toon(0xf2d27a), [0, 0.075, 0.03], null, 0); add(g, box(0.03, 0.105, 0.125), toon(0xf2d27a), [0, 0.02, 0.03], null, 0); },   // v0.208: a wrapped present
+  chit: g => { add(g, box(0.08, 0.05, 0.006), glow(0xf2d27a), [0, 0.02, 0.02], null, 0); },   // v0.208: a credit chit
+  parcel: g => { add(g, box(0.14, 0.06, 0.1), toon(0x8a7a5a), [0, 0.01, 0.03], null, 0); },   // v0.208: something borrowed
   clipboard: g => { add(g, box(0.15, 0.2, 0.02), toon(0x8a6a3a), [0, 0, 0], null, 0); add(g, box(0.12, 0.15, 0.022), toon(0xf0ece0), [0, -0.01, 0.002], null, 0); },
   tablet: g => { add(g, box(0.18, 0.13, 0.02), toon(0x22262e), [0, 0, 0], null, 0); add(g, box(0.15, 0.1, 0.022), glow(0x7fc8ff), [0, 0, 0.002], null, 0); },
   phone: g => { add(g, box(0.05, 0.09, 0.015), toon(0x22262e), [0, 0.02, 0], null, 0); },
