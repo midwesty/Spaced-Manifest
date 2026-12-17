@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.181.0",
+   "date": "Dec 16, 2026",
+   "title": "genetics pass, step 8b: quirks, monsters and breakouts",
+   "items": [
+    "Volatile bodies change in odd ways: each bad reaction has a fair chance to leave a quirk (up to 3). People: glowing in the dark, a static-crackle voice, glass tears, a hum other mutated crew can hear, an iron gut… Animals: shedding valuable crystals, turning vicious, ravenous, a hard crust, breeding in swarms, or going barren. Each quirk nudges their numbers a little, good or bad, and shows on their card (✸ Quirks).",
+    "Monsters: when a Volatile herd has a bad reaction, one animal may turn into a monster and break out of the pens. While it's loose it wrecks rooms and goes for the crew. ⚠ Loose aboard (top of the Animals screen) has Catch it: your best animal handler goes, with odds from their animal care skill; a miss gets them hurt. Left loose 5 days, security puts it down.",
+    "New switch: Breakouts (Menu → settings)."
+   ]
+  },
+  {
    "v": "v0.180.0",
    "date": "Dec 16, 2026",
    "title": "genetics pass, step 8a: rich looks, blends and signature combos",

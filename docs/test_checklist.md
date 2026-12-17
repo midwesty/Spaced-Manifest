@@ -999,3 +999,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.180 — animal looks
 - [ ] Expose a herd to one type up to tier 2 and 3: its picture changes (growths, patterns), and the change differs by type.
 - [ ] Two types at tier 2+: striped in the second type's colour. Try volcanic + glassform for ✦ Obsidian.
+
+## v0.181 — quirks, monsters, breakouts
+- [ ] Push a herd or a person to ✸ Volatile and wait: quirks appear in the log and on their card.
+- [ ] A breakout: ⚠ Loose aboard on the Animals screen; Catch it works (or hurts the handler); left alone it damages rooms and is put down after 5 days.
+- [ ] Menu → settings: Breakouts off stops them.

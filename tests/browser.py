@@ -330,6 +330,10 @@ def steps(pg, name):
     pg.click('[data-csub="animals"]'); pg.wait_for_timeout(150)
     if pg.locator('#labjobs').count() < 1 or 'Gestation' not in pg.inner_text('#labjobs'): errors.append(f'{name}: the lab jobs card is missing')
     pg.evaluate("SIM.S.labJobs = []")
+    pg.evaluate(f"SIM.S.loose = [{{ id: 99902, label: 'Obsidian goat', from: {hid}, since: SIM.S.t, hues: ['#1a1418','#ff6a2a','#ff9ad8'], look: {{ body: 'round', limbs: 'legs', n: 4, eyes: 2, extras: ['shards','vents'] }}, size: 2 }}]")   # v0.181
+    pg.click('[data-csub="animals"]'); pg.wait_for_timeout(150)
+    if pg.locator('[data-recap]').count() < 1: errors.append(f'{name}: the loose monster card is missing')
+    pg.evaluate("SIM.S.loose = []")
     pg.click('[data-csub="people"]')
     # captain's quarters with decor; pens on the deck show animals
     pg.evaluate("let sp=null; for (let y=11;y<=13&&!sp;y++) for (let x=6;x<=25&&!sp;x++) if (!SIM.canBuild('captains_quarters',x,y,{})) sp=[x,y]; if (sp) { SIM.build('captains_quarters',sp[0],sp[1],{}); SIM.S.rooms.forEach(r=>{r.built=true}); SIM.relink(); SIM.S.res.organics = 50; }")

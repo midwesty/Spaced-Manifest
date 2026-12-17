@@ -1,5 +1,9 @@
 # Build log
 
+## v0.181.0 — genetics pass, step 8b: quirks, monsters and breakouts (Dec 16, 2026)
+- Volatile bodies change in odd ways: each bad reaction has a fair chance to leave a quirk (up to 3). People: glowing in the dark, a static-crackle voice, glass tears, a hum other mutated crew can hear, an iron gut… Animals: shedding valuable crystals, turning vicious, ravenous, a hard crust, breeding in swarms, or going barren. Each quirk nudges their numbers a little, good or bad, and shows on their card (✸ Quirks).
+- Monsters: when a Volatile herd has a bad reaction, one animal may turn into a monster and break out of the pens. While it's loose it wrecks rooms and goes for the crew. ⚠ Loose aboard (top of the Animals screen) has Catch it: your best animal handler goes, with odds from their animal care skill; a miss gets them hurt. Left loose 5 days, security puts it down.
+- New switch: Breakouts (Menu → settings).
 ## v0.180.0 — genetics pass, step 8a: rich looks, blends and signature combos (Dec 16, 2026)
 - Every exposure type now changes how an animal looks, at tier 2 and more at tier 3: volcanic smoke and vents, fungal spore haze, magnetic plating and sparks, abyssal glow and frills, cryonic frost and crystals, corrosive mottling, bioelectric sparks, hollow see-through middles and sails, glassform shards, parasitic claws. Some body classes take a type their own way (fish vent heat, birds grow sails, shelled animals grow glass shells…).
 - Two types at tier 2+ blend: the stronger one sets the body colours and the other runs through it as stripes, with both types' growths.

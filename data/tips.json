@@ -1337,6 +1337,13 @@
    "title": "Making a crossbreed fertile",
    "text": "A new crossbreed usually starts sterile, like a mule. Three ways to get a fertile line: luck at the embryo check (the cross list shows the odds), crossing it back to one of its parent lines (a backcross, much better odds), or Fertility work in the mutation lab (a few days in a lab slot, a fair chance). Once one of a breed is fertile, the whole breed is. Clones are exactly as fertile as what they were copied from.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:loose",
+   "cat": "crew",
+   "title": "Something's loose",
+   "text": "A Volatile animal can turn into a monster and break out of the pens. While it's loose it wrecks rooms and goes for the crew. Catch it from the Animals screen: your best animal handler goes, and the odds rise with their animal care skill (a miss gets them hurt). If nobody catches it in a few days, security puts it down. Turn breakouts off in Menu → settings if you'd rather not.",
+   "_placeholder": true
   }
  ],
  "fixes": {

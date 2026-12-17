@@ -410,3 +410,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Animal looks (v0.180)
 - mutation_looks.json `animal.types[t].t2/t3` extras, `animal.byClass[class][t]` overrides, `blendPattern`; `combos` [{types, name, hues (3), extras, text}]. herdDef → lookBlend: tier 2+ types sorted by tier; second type adds a third hue + pattern; first matching combo wins.
+
+## Quirks and breakouts (v0.181)
+- husbandry.json exposure.quirks: chance per Volatile bad reaction, max per body, list [{id, who person|animal|both, text, fx}]. o.quirks ids. Monsters: monsterChance on a Volatile herd reaction (switch breakouts) → S.loose [{id, label, from, since, look, hues, size}]; looseDay damages rooms / hurts crew; recapture by the best animal handler; put down after looseDays.

@@ -3978,5 +3978,18 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(d.combo && d.combo.id === 'obsidian', 'volcanic + glassform is the Obsidian combo');
   ok(A.D.mlooks.combos.length >= 10 && new Set(A.D.mlooks.combos.map(c => c.types.slice().sort().join('+'))).size === A.D.mlooks.combos.length, 'ten signature combos, no repeats');
 }
+
+// ---- 181. v0.181: Volatile quirks, monsters and breakouts ----
+{
+  const A = freshSim(); A.newGame(1811); A.createCaptain({ name: { first: 'M', last: 'On' } }); const S = A.S; const Q = A.D.hb.exposure.quirks;
+  const h = { id: S.uid++, src: 'earth', sp: 'goat', count: 6, tame: 9, health: 90, exposure: { volcanic: 999, glassform: 999, cryonic: 999 } }; S.herds = [h];
+  ok(A.herdDef(h).band === 'volatile', 'three tier-3 exposures: Volatile');
+  for (let i = 0; i < 40 && !(h.quirks && h.quirks.length); i++) A.gainQuirk(h, 'animal', 'the goats'); ok(h.quirks && h.quirks.length === 1 && Q.list.find(q => q.id === h.quirks[0]).who !== 'person', 'a Volatile herd picks up an animal quirk: ' + h.quirks);
+  const p = A.S.order.map(id => S.people[id]).find(q => !q.isCaptain); p.exposure = { hollow: { torso: 999 } }; p.quirks = ['iron_gut']; delete p._xfx; ok(A.expoFx(p).food <= -0.15 + 1e-9 && A.quirkFx(p).food === -0.15, 'quirks change a person’s numbers');
+  let tries = 0; while (!(S.loose || []).length && tries++ < 200) A.breakout(h, A.herdDef(h)); ok((S.loose || []).length === 1 && h.count === 5, 'a breakout: one animal is loose (' + tries + ' tries)');
+  const m = S.loose[0]; for (let i = 0; i < 30 && S.loose.length; i++) A.recapture(m.id); ok(!S.loose.length && h.count === 6, 'caught and back in the pen');
+  A.breakout(Object.assign(h, { count: 6 }), A.herdDef(h)); S.loose = S.loose || []; if (!S.loose.length) S.loose.push({ id: 999, label: 'test monster', from: h.id, since: S.t }); S.loose[0].since = S.t - Q.looseDays * A.DAY; A.looseDay(); ok(!S.loose.length, 'left too long, security puts it down');
+  S.cfg.switches.breakouts = false; const c0 = h.count; for (let i = 0; i < 50; i++) A.breakout(h, A.herdDef(h)); ok(h.count === c0 && !S.loose.length, 'switch off: no breakouts');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
