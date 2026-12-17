@@ -465,3 +465,6 @@ section.card, details.card { min-width: 0; }
 .polbar { display: block; height: 6px; background: #2a2f38; border-radius: 3px; margin: 3px 0; max-width: 240px; overflow: hidden; }
 .polbar span { display: block; height: 100%; background: var(--amber); }
 .lawchip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; font-size: .84rem; }
+/* v0.174: exposure chips (born = filled, picked up = outlined) */
+.expchip { display: inline-flex; align-items: center; gap: 3px; border: 2px solid var(--ec); border-radius: 999px; padding: 0 8px; font-size: .82rem; margin: 1px 0; }
+.expchip.born { background: color-mix(in srgb, var(--ec) 28%, transparent); }

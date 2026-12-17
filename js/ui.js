@@ -71,7 +71,12 @@ async function save() {
 }
 
 /* ---------- art: portraits and icons ---------- */
-function mutMap(p) { const o = {}; if (p && p.exposure) for (const x of SIM.mutations(p)) o[x.zone] = Object.assign({ tier: x.m.tier, type: x.m.type }, D.mutationLooks.types[x.m.type]); return o; }
+/* v0.174: exposure chips: each type its own colour and shape, with its name; filled = born with it, outlined = picked up */
+function expChip(t, tier, born) { const L = (D.mutationLooks.types || {})[t] || {}, nm = ((D.exposures.types || []).find ? ((D.exposures.types.find(x => x.id === t) || {}).name) : '') || t;
+  return `<span class="expchip${born ? ' born' : ''}" style="--ec:${esc(L.glow || '#ccc')}" title="${esc(nm)} tier ${tier}${born ? ', born with it' : ''}"><span aria-hidden="true">${esc(L.glyph || '●')}</span> ${esc(nm)} ${tier}${born ? ' <span class="sr-only">(born with it)</span>' : ''}</span>`; }
+function genomeLine(h) { if (!SIM.herdGenome) return ''; const g = SIM.herdGenome(h), born = g.born || {}, T = SIM.tiersOfHerd(h), ks = Object.keys(T); const ph = SIM.lookPhenotype(g), lin = Object.entries(g.lineage || {});
+  return `<p style="margin:4px 0;font-size:.86rem">🧬 Generation ${g.gen || 0}${lin.length > 1 ? ' · ' + lin.map(([k, v]) => esc(String(k).replace(/^hybrid:/, '')) + ' ' + v + '%').join(', ') : ''} · coat ${ph.coat || '?'}, markings ${ph.mark || '?'}${ks.length ? '<br>' + ks.map(t => expChip(t, T[t], (born[t] || 0) >= T[t])).join(' ') : ''}</p>`; }
+function mutMap(p) { const o = {}; if (p && (p.exposure || p.born)) for (const x of SIM.mutations(p)) o[x.zone] = Object.assign({ tier: x.m.tier, type: x.m.type }, D.mutationLooks.types[x.m.type]); return o; }
 /* Head changes on the small portrait: glowing eyes, the zone's color, and the tier 3 shape. */
 function headFx(mz) {
   const H = mz.head; if (!H) return { eyes: '#06070a', skin: null, top: '' };
@@ -1486,6 +1491,7 @@ function herdTools(h, d, dom) {
     <p class="muted" style="font-size:.8rem;margin:2px 0 6px">Herds breed on their own while there's pen room${h.cap ? '; this one stops at ' + h.cap : ''}.${h.lastCull ? ' Last cull: ' + h.lastCull + '.' : ''}</p>
     <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" data-cull="${h.id}">Slaughter one (+${Math.round(d.size * D.husbandry.herds.slaughterFood * (d.yieldMul || 1))} food)</button>${known.length ? `${sel('gft' + h.id, 'Give ' + (d.fertile === false ? 'one' : 'a pair') + ' to', known.map(pid => [pid, D.peoples.peoples.find(x => x.id === pid).name]))}<button class="btn small" data-gift="${h.id}">Give</button>` : ''}</div>
    </details>
+   ${genomeLine(h)}
    <details style="margin-top:4px"><summary style="cursor:pointer;font-size:.88rem">Breeding, mutation, release</summary>
     <div class="row" style="gap:6px;margin-top:6px">${sel('fav' + h.id, 'Breed for', [['', 'nothing in particular'], ...Object.entries(B.traits).map(([k, v]) => [k, v])])}<button class="btn small" data-favor="${h.id}">Set</button></div>
     ${SIM.roomOk ? '' : ''}<div class="row" style="gap:6px">${sel('mut' + h.id, 'Expose in the mutation lab', D.exposures.types.filter(t => t.id !== 'hollow').map(t => [t.id, t.name + ' (1 exotic)']))}<button class="btn small" data-mutate="${h.id}">Expose</button></div>
@@ -3685,6 +3691,7 @@ function openPerson(id) {
    ${p.state === 'dead' ? memorialHTML(p) : ''}
    ${pressHTML(p)}
    ${handHTML(p)}
+   ${p.born && Object.keys(p.born).length ? `<p style="margin:6px 0 0;font-size:.88rem">🧬 Born with: ${Object.entries(p.born).map(([t, n]) => expChip(t, n, true)).join(' ')}</p>` : ''}
    ${(() => { const ms = SIM.mutations(p); return ms.length ? `<h3 style="margin-top:10px">Body changes</h3><ul class="plain">${ms.map(x => `<li><span><strong>${esc(x.label)}: ${esc(x.m.name)}</strong> <span class="muted">(${esc(x.m.typeLabel)}, tier ${x.m.tier})</span><br><span class="muted" style="font-size:.85rem">${esc(x.m.description.charAt(0).toUpperCase() + x.m.description.slice(1))}. +${D.exposures.tiers[x.m.tier - 1].statBonus} ${esc(D.exposures.zones.find(z => z.id === x.zone).stat)}. ${esc(x.m.drawback)}</span></span>${showExp && x.m.tier === 1 && !SIM.canReverse(p.id, x.m.type, x.zone) ? `<button class="btn small" data-rev="${x.m.type}:${x.zone}">Reverse (${D.exposureRules.reverse.cost.medicine} medicine)</button>` : ''}</li>`).join('')}</ul>` : ''; })()}
    ${p.clone ? `<p class="muted" style="font-size:.88rem">Grown in the cloning lab from ${esc((S.people[p.cloneOf] && nameFor(S.people[p.cloneOf])) || 'a banked sample')}. Same body, a life of their own.</p>` : ''}
    ${p.state !== 'dead' || S.genes['person:' + p.id] ? `<div class="row" style="margin:6px 0">${S.genes['person:' + p.id] ? `<span class="muted" style="font-size:.85rem">🧬 DNA on file.</span> <button class="btn small" id="pclone">Grow a clone</button>` : `<button class="btn small" id="pbank">🧬 Take a DNA sample now</button>`}</div>` : ''}

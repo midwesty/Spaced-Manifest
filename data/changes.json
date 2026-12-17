@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.174.0",
+   "date": "Dec 16, 2026",
+   "title": "genetics pass, step 1: genomes and born tiers",
+   "items": [
+    "Every herd is now one line with one genome: its lineage (the mix of species in it), two inherited looks (coat and markings, simple dominant and recessive), its generation, and the exposure tiers it's born with. Crossbreeds take their genome from both parent lines.",
+    "A line that lives with exposure gets born with it: each time a herd turns over a generation, each exposure it lives with has a good chance to become one tier it's born with (up to the tier it lives at). A born-tier-3 line takes a few generations per type.",
+    "People inherit too. A baby is born with exposure tiers from its parents (both carry it: the lower of the two, with a 50% chance of one more if either is at tier 3; only one carries it: a 50% chance, one tier lower). Born tiers count as exposure everywhere on the body and never fade.",
+    "Older saves: every herd gets its genome, and children already born aboard get born tiers from their parents' records when the save loads. Nobody loses exposure they already have.",
+    "Each exposure type has its own colour and shape now (bioluminescent and abyssal no longer look alike): Volcanic ▲ orange, Fungal ✿ yellow-green, Magnetic ◆ magenta, Abyssal ≈ teal, Cryonic ❄ ice, Corrosive ☣ green, Bioelectric ϟ yellow, Hollow ○ lavender, Glassform ◇ pink, Parasitic ✶ red. Chips always show the name and tier too; a filled chip means born with it.",
+    "Herd cards show the generation, lineage, looks and exposure chips; a person's card shows what they were born with."
+   ]
+  },
+  {
    "v": "v0.173.0",
    "date": "Dec 16, 2026",
    "title": "ground headquarters: the unified-building pilot",

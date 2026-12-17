@@ -961,3 +961,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] With a front known in a system (or one of our colonies there): 🏠 Rent a plot or build at our colony…, pick a size and pay. Take charge of it: one floor, the basics built; add a floor; build a ⭐ Special room.
 - [ ] Exterior: it stands on a lot under the sky. At a colony it shows on the colony map as Headquarters.
 - [ ] Rent comes out weekly. Tell Claude how the building tools feel here: that decides how colonies move over.
+
+## v0.174 — genomes and born tiers
+- [ ] Herd cards: 🧬 generation, lineage (for crossbreeds), coat and markings, exposure chips (filled = born with it).
+- [ ] A herd kept in exposure for a while: after a few generations the log says a generation is born with it.
+- [ ] A baby whose parents are mutated: Born with: on their card. Older children born aboard get theirs when the save loads.
+- [ ] Exposure colours: each type is clearly different.

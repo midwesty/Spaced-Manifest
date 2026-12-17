@@ -37,81 +37,81 @@
     ]
   },
   "types": {
-    "volcanic": {
-      "color": "#4a3328",
-      "glow": "#ff7a2a",
+    "volcanic": { "glyph": "▲",
+      "color": "#5a2e1e",
+      "glow": "#ff6a2a",
       "head": "crest",
       "torso": "core",
       "arms": "veins",
       "legs": "veins"
     },
-    "fungal": {
-      "color": "#7a8a4a",
-      "glow": "#d8e86a",
+    "fungal": { "glyph": "✿",
+      "color": "#6a7a2a",
+      "glow": "#d8e04a",
       "head": "caps",
       "torso": "growths",
       "arms": "vines",
       "legs": "roots"
     },
-    "magnetic": {
-      "color": "#646a76",
-      "glow": "#c0c8e0",
+    "magnetic": { "glyph": "◆",
+      "color": "#5a3a6a",
+      "glow": "#d05ad8",
       "head": "spikes",
       "torso": "shell",
       "arms": "sparks",
       "legs": "stilts"
     },
-    "abyssal": {
-      "color": "#3f7a8a",
-      "glow": "#4fe0d0",
+    "abyssal": { "glyph": "≈",
+      "color": "#1e4a50",
+      "glow": "#1fb8a0",
       "head": "antennae",
       "torso": "fins",
       "arms": "tentacles",
       "legs": "tentacles"
     },
-    "cryonic": {
-      "color": "#cfe6f0",
-      "glow": "#9fe6ff",
+    "cryonic": { "glyph": "❄",
+      "color": "#b8d8ea",
+      "glow": "#bfe8ff",
       "head": "horns",
       "torso": "core",
       "arms": "claws",
       "legs": "stilts"
     },
-    "corrosive": {
-      "color": "#8aa83a",
-      "glow": "#d0f04a",
+    "corrosive": { "glyph": "☣",
+      "color": "#4a7a1e",
+      "glow": "#7ae03a",
       "head": "antennae",
       "torso": "growths",
       "arms": "veins",
       "legs": "roots"
     },
-    "bioelectric": {
-      "color": "#3a4a8a",
-      "glow": "#7ab8ff",
+    "bioelectric": { "glyph": "ϟ",
+      "color": "#3a3a1a",
+      "glow": "#ffd83a",
       "head": "antennae",
       "torso": "core",
       "arms": "sparks",
       "legs": "veins"
     },
-    "hollow": {
-      "color": "#cfc8d8",
-      "glow": "#e8e0ff",
+    "hollow": { "glyph": "○",
+      "color": "#c8c0e0",
+      "glow": "#a890ff",
       "head": "elongate",
       "torso": "core",
       "arms": "claws",
       "legs": "stilts"
     },
-    "glassform": {
-      "color": "#a8e0d8",
-      "glow": "#e0fff8",
+    "glassform": { "glyph": "◇",
+      "color": "#e0b8d0",
+      "glow": "#ff9ad8",
       "head": "facets",
       "torso": "shell",
       "arms": "blades",
       "legs": "stilts"
     },
-    "parasitic": {
-      "color": "#7a3a4a",
-      "glow": "#e05a7a",
+    "parasitic": { "glyph": "✶",
+      "color": "#6a1e2a",
+      "glow": "#e0304a",
       "head": "tendrils",
       "torso": "growths",
       "arms": "vines",
