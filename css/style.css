@@ -590,7 +590,7 @@ body.inroom { overflow:hidden }
 .groom .grcap { position:absolute; left:50%; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); background:#000b; border-radius:10px; padding:6px 12px; opacity:0; transition:opacity .3s; pointer-events:none; max-width:90vw; text-align:center }
 .groom .grcap.on { opacity:1 }
 .groom .grhelp { position:absolute; left:10px; bottom:calc(10px + env(safe-area-inset-bottom, 0px)); font-size:.78rem; text-shadow:0 1px 2px #000; pointer-events:none }
-.groom .grside { position:absolute; right:10px; top:64px; bottom:70px; width:min(340px, 92vw); overflow:auto; background:#0f1626f2; border:1px solid #ffffff30; border-radius:12px; padding:10px }
+.groom .grside { position:absolute; right:10px; top:calc(var(--grtop, 58px) + 6px); bottom:70px; width:min(340px, 92vw); overflow:auto; background:#0f1626f2; border:1px solid #ffffff30; border-radius:12px; padding:10px }
 .groom .grwheel { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#0006 }
 .groom .grwring { position:relative; width:320px; height:320px; border-radius:50%; background:#0f1626cc; border:1px solid #ffffff30 }
 .groom .grwi { position:absolute; left:50%; top:50%; width:64px; height:64px; margin:-32px 0 0 -32px; border-radius:50%; border:2px solid #ffffff30; background:#1b2436; color:#fff; font-size:1.5rem; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer }
@@ -607,7 +607,7 @@ body.calm .groom .grcap { transition:none }
 .groom .grtv iframe { width:640px; height:360px; border:0; display:block; background:#000 }
 .groom .grtv.pop { left:auto; right:12px; top:auto; bottom:calc(90px + env(safe-area-inset-bottom, 0px)); width:min(560px, 92vw); height:auto; aspect-ratio:16/9; transform:none !important; pointer-events:auto; box-shadow:0 8px 30px #000c; border:2px solid #ffffff40; border-radius:8px; overflow:hidden; z-index:5 }
 .groom .grtv.pop iframe { width:100%; height:100% }
-.groom .grtop, .groom .grprompt, .groom .grcap, .groom .grside, .groom .grwheel, .groom .grhelp { z-index:3 }
+.groom .grtop, .groom .grprompt, .groom .grcap, .groom .grside, .groom .grwheel, .groom .grhelp { z-index:3 } .groom .grtop { z-index:4 }
 .jk-overlay { z-index:9500 }
 .jk-flash { font-size:.82rem; opacity:0; transition:opacity .3s } .jk-flash.on { opacity:1 }
 body.calm .jk-foot-light { animation:none !important }
@@ -638,3 +638,9 @@ body.calm .jk-foot-light { animation:none !important }
 .plview .plsug { max-width:330px } .plview .plsug .btn { margin:2px 0; text-align:left }
 .plview .plcap { position:absolute; left:50%; top:64px; transform:translateX(-50%); background:#000c; border-radius:10px; padding:6px 12px; opacity:0; transition:opacity .3s; max-width:90vw; text-align:center; pointer-events:none } .plview .plcap.on { opacity:1 }
 body.calm .plview .plcap { transition:none }
+/* v0.219 Hot Dose */
+.groom .hdview { position:absolute; inset:0; z-index:6; background:#0a0d14 }
+.hdview .hdpanel { position:absolute; right:8px; top:calc(56px + env(safe-area-inset-top, 0px)); bottom:calc(8px + env(safe-area-inset-bottom, 0px)); width:min(360px, 46vw); overflow:auto; background:#0f1626ee; border:1px solid #ffffff30; border-radius:12px; padding:8px; font-size:.88rem }
+.hdview .hdpanel ul.plain li { margin:3px 0 } .hdview .hdcur { outline:2px solid #e0a03a; border-radius:6px; padding:2px 4px }
+.hdview .hdctl { margin:8px 0; padding-top:6px; border-top:1px solid #ffffff20 } .hdview .hdlist li { margin:2px 0 }
+@media (max-width: 640px) { .hdview .hdpanel { left:8px; right:8px; width:auto; top:auto; height:52vh } }

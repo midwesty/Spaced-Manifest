@@ -1,0 +1,77 @@
+{
+  "_note": "Hot Dose (v0.219): CAM's volunteer exposure trial, played at the card table. Outside the main game: doses and mutations here are toy-figure only. Everything here can be renamed, added or removed in the Builder; IDs never change. Exposure types come from exposures.json / mutation_looks.json (glyph + colour). The power texts and the type pairings are Claude's proposal for Mat to approve.",
+  "_placeholder": true,
+  "rules": {
+    "volatileAt": 10,
+    "stabRemoves": 2,
+    "clashAdds": 1,
+    "trayExtra": 2,
+    "typesPerGame": 3,
+    "trayDuds": 1,
+    "trayStabs": 1,
+    "drawPerRound": 2,
+    "holdMax": 4,
+    "toolsPerTurn": 2,
+    "roundLimit": 8,
+    "heatFrom": 5,
+    "usesMax": 2,
+    "minPlayers": 2,
+    "maxPlayers": 6,
+    "points": { "newType": 1, "stack": 2, "combo": 3, "extraDose": 1 },
+    "houseShare": 0.05,
+    "stakes": [0, 5, 10, 25],
+    "lingerDays": 5,
+    "lingerNote": "A game day goes by fast, so what you walk out with lasts 5 game days.",
+    "zones": ["arms", "head", "torso", "legs"]
+  },
+  "modes": {
+    "stable": { "label": "Last Stable", "about": "Keep your strain under 10. The last one who hasn’t gone Volatile wins." },
+    "research": { "label": "Research Points", "about": "Points for every new mutation you survive, more for stacks and combos, and for taking an extra dose. Most points after 8 rounds wins." }
+  },
+  "tools": [
+    { "id": "scanner", "label": "Scanner wand", "icon": "📡", "shape": "wand", "about": "Peek at one canister. Only you see what’s inside.", "target": "can", "sound": "beep" },
+    { "id": "stab", "label": "Stabiliser shot", "icon": "💉", "shape": "syringe", "about": "Take 2 strain off yourself.", "target": "none", "sound": "hiss" },
+    { "id": "tongs", "label": "Swap tongs", "icon": "🥢", "shape": "tongs", "about": "Swap the places of two canisters (handy after a peek).", "target": "two", "sound": "clink" },
+    { "id": "gun", "label": "Dose gun", "icon": "🔫", "shape": "gun", "about": "This turn, your dose goes into a rival instead of you.", "target": "rival", "sound": "thunk" },
+    { "id": "apron", "label": "Lead apron", "icon": "🦺", "shape": "apron", "about": "The next dose that hits you does nothing.", "target": "none", "sound": "thud" },
+    { "id": "siphon", "label": "Siphon", "icon": "🧲", "shape": "siphon", "about": "Steal a random tool from a rival.", "target": "rival", "sound": "slurp" },
+    { "id": "shake", "label": "Shake-up", "icon": "🎲", "shape": "shaker", "about": "Reshuffle the tray. Every peek is now worthless.", "target": "none", "sound": "clatter" },
+    { "id": "sample", "label": "Sample kit", "icon": "🧫", "shape": "kit", "about": "Copy a rival’s mutation power for one use.", "target": "rival", "sound": "pop" }
+  ],
+  "powers": {
+    "volcanic":    { "label": "Heat pass",     "about": "The next dose that would hit you jumps to the next player instead.", "when": "hit" },
+    "abyssal":     { "label": "Deep gills",    "about": "Shrug off your next dose: no strain from it.", "when": "hit" },
+    "hollow":      { "label": "Hollow shell",  "about": "Block the next dose someone forces on you.", "when": "forced" },
+    "glassform":   { "label": "Mirror skin",   "about": "Bounce the next forced dose back at whoever fired it.", "when": "forced" },
+    "cryonic":     { "label": "Cold sleep",    "about": "If you’d go Volatile, you freeze at 9 strain instead.", "when": "volatile" },
+    "fungal":      { "label": "Spore bloom",   "about": "Lose 1 strain at the start of each of your turns.", "when": "turn" },
+    "bioelectric": { "label": "Static sense",  "about": "Use it to peek at a canister.", "when": "use", "target": "can" },
+    "magnetic":    { "label": "Pull field",    "about": "Use it to pull a random tool from a rival.", "when": "use", "target": "rival" },
+    "corrosive":   { "label": "Acid touch",    "about": "Use it on a rival: their next dose counts 1 more.", "when": "use", "target": "rival" },
+    "parasitic":   { "label": "Leech",         "about": "Use it to move 2 of your strain onto a rival.", "when": "use", "target": "rival" }
+  },
+  "stackNote": "A second dose of the same type stacks: the power gets another use, and the change shows more on the figure.",
+  "clashes": [["volcanic", "cryonic"], ["abyssal", "bioelectric"], ["fungal", "corrosive"], ["glassform", "magnetic"], ["hollow", "parasitic"]],
+  "combos": [["volcanic", "magnetic"], ["abyssal", "fungal"], ["cryonic", "glassform"], ["bioelectric", "parasitic"], ["corrosive", "hollow"]],
+  "monster": { "label": "Monster", "about": "You went Volatile. Once a round you can sabotage: steal a tool, or shake up the tray.", "actions": ["steal", "shake"] },
+  "rewards": {
+    "perk":  { "work": 1.08, "mood": 6, "text": "Walked out of Hot Dose with a lingering {power}" },
+    "small": { "work": 1.04, "mood": 3, "text": "Still tingling from Hot Dose ({type})" },
+    "quirk": { "work": 1.02, "mood": -1, "text": "A harmless Hot Dose quirk: {quirk}" },
+    "quirks": ["glowing fingertips", "a faint hum when nervous", "hair that floats a little", "skin that sparkles under work lights", "a voice with a slight echo", "eyes that shine in the dark"],
+    "winMood": 8
+  },
+  "npc": { "boldFromTrait": "risk", "safeMargin": 3, "boldMargin": 1 },
+  "text": {
+    "start": "CAM: Welcome, volunteers. This trial is entirely voluntary and entirely safe. Mostly.",
+    "tray": "The tray: {mix}.",
+    "dose": "{who} takes the {glyph} {type} dose (tier {tier}). {gain}",
+    "dud": "{who} opens a dud. Nothing happens.",
+    "stab": "{who} gets a stabiliser: −{n} strain.",
+    "forced": "{from} fires the dose gun at {who}!",
+    "volatile": "{who} goes VOLATILE and turns into a Monster!",
+    "win": "{who} wins the trial!",
+    "hot": "CAM: Round five. Turning up the dose. No more duds, no more stabilisers in the tray.",
+    "cam": ["CAM: Fascinating.", "CAM: Please don’t touch the walls.", "CAM: Noted.", "CAM: That’s a new one.", "CAM: Everyone stay calm. Especially you."]
+  }
+}

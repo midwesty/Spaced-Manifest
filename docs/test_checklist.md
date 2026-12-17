@@ -1190,3 +1190,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] With a fleetmate in your bar: pool table → tick them (⛵) → Rack them up. On their device, walk to the pool table in your bar: the game appears with the break already played.
 - [ ] Take turns: each shot shows up on the other device within a few seconds and ends with the balls in the same places.
 - [ ] A third fleetmate at the table watches.
+## v0.219 — Hot Dose
+- [ ] Card table → 🧪 Hot Dose → pick Last Stable or Research Points, volunteers, credits → Start the trial.
+- [ ] Use a scanner (only you see the canister), the dose gun on a rival, a stabiliser. Watch your figure mutate.
+- [ ] Go Volatile once: you become a Monster and can sabotage once a round.
+- [ ] Win one: pick the perk that lingers; check it on your person card. Lose one: you walk out with a quirk.
+- [ ] Phone: the Game Room's side panels no longer cover the Leave button.

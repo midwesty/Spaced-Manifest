@@ -1465,6 +1465,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:hotdose",
+   "cat": "crew",
+   "title": "Hot Dose",
+   "text": "CAM's volunteer exposure trial, at the card table. Each turn: use up to 2 lab tools, then take a sealed dose (or fire it at a rival with the dose gun). Doses add strain and mutate your toy figure, and every mutation gives a power: some trigger on their own (gills, heat pass, shell, mirror, cold sleep, spores), some you use (static sense, pull field, acid touch, leech). The tray's mix is announced, but not which canister is which: scan to peek. At 10 strain you go Volatile and become a Monster who sabotages once a round. Last Stable wins by surviving; Research Points wins by collecting mutations. From round 5 the trial runs hot. You walk out with a lingering perk (winners pick theirs) or a harmless quirk for a few game days. Leaving early counts as going Volatile. Everything is in the panel's lists, no timing.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:pool",
    "cat": "crew",
    "title": "Pool",

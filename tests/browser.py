@@ -29,7 +29,7 @@ def play(p, name, vp, mobile):
     pg = ctx.new_page()
     pg.add_init_script("try { if (!localStorage.getItem('spaced-manifest-settings')) localStorage.setItem('spaced-manifest-settings', JSON.stringify({ miniOff: true })); } catch (e) {}")   # v0.193: the live view is checked on its own; keep it out of the way elsewhere
     pg.on('pageerror', lambda e: errors.append(f'{name}: {e} | ' + str(getattr(e, 'stack', '') or '')[:600].replace(chr(10), ' ')))
-    pg.on('console', lambda m: (m.type == 'error' or 'hull model' in m.text) and errors.append(f'{name} console: {m.text}'))   # v0.133: a failed ship model is an error too
+    pg.on('console', lambda m: (m.type == 'error' or 'hull model' in m.text) and 'ERR_TUNNEL_CONNECTION_FAILED' not in m.text and errors.append(f'{name} console: {m.text}'))   # (the test machine has no internet: the TV's YouTube can't load)   # v0.133: a failed ship model is an error too
     try:
         steps(pg, name)
     except Exception as e:
@@ -394,6 +394,20 @@ def steps(pg, name):
             if not pg.evaluate("UI_DEBUG.poolNow.G.shots >= 1"): errors.append(f'{name}: the pool shot did not happen')
             pg.click('[data-plcam="top"]'); pg.wait_for_timeout(300); pg.screenshot(path=f'{SHOTS}/{name}_5gr6_pooltop.png', full_page=False)
             pg.click('#plx'); pg.wait_for_timeout(300)
+            pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="hd"]', timeout=3000)   # v0.219: Hot Dose
+            pg.click('[data-cdgo="hd"]'); pg.wait_for_selector('#hdgo', timeout=3000); pg.click('#hdgo'); pg.wait_for_selector('.hdview canvas', timeout=6000); pg.wait_for_timeout(1200)
+            pg.screenshot(path=f'{SHOTS}/{name}_5gr7_hotdose.png', full_page=False); pg.evaluate("document.body.classList.add('calm')")
+            for _ in range(160):
+                if pg.evaluate("UI_DEBUG.hdNow.state().over"): break
+                if pg.locator('#hddose').count(): pg.click('#hddose'); pg.locator('[data-hdcan]').first.click()
+                elif pg.locator('#hdend').count(): pg.click('#hdend')
+                elif pg.locator('#hdpass').count(): pg.click('#hdpass')
+                pg.wait_for_timeout(350)
+            if not pg.evaluate("UI_DEBUG.hdNow.state().over"): errors.append(f'{name}: a Hot Dose trial did not finish')
+            pg.wait_for_timeout(600)
+            if pg.locator('[data-hdpick]').count(): pg.locator('[data-hdpick]').first.click()
+            pg.click('#hdx2'); pg.wait_for_timeout(300); pg.evaluate("document.body.classList.remove('calm')")
+            if not pg.evaluate("!!(SIM.S.people[SIM.S.captain].linger)"): errors.append(f'{name}: Hot Dose gave the captain nothing to walk out with')
             pg.click('#grlist'); pg.wait_for_selector('#grlisth', timeout=3000)
             if pg.locator('[data-grgo]').count() < 3: errors.append(f'{name}: the In the room list is missing things')
             pg.click('#grleave'); pg.wait_for_timeout(500)
@@ -2020,7 +2034,7 @@ def wide(p, name, vp):   # v0.94: the new layout on a wide screen, then narrower
     pg = b.new_context(viewport=vp).new_page()
     pg.add_init_script("try { if (!localStorage.getItem('spaced-manifest-settings')) localStorage.setItem('spaced-manifest-settings', JSON.stringify({ miniOff: true })); } catch (e) {}")   # v0.193: the live view is checked on its own; keep it out of the way elsewhere
     pg.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
-    pg.on('console', lambda m: (m.type == 'error' or 'hull model' in m.text) and errors.append(f'{name} console: {m.text}'))   # v0.133: a failed ship model is an error too
+    pg.on('console', lambda m: (m.type == 'error' or 'hull model' in m.text) and 'ERR_TUNNEL_CONNECTION_FAILED' not in m.text and errors.append(f'{name} console: {m.text}'))   # (the test machine has no internet: the TV's YouTube can't load)   # v0.133: a failed ship model is an error too
     try:
         pg.goto(URL); pg.wait_for_selector('#dnext'); pg.click('#dskip') if pg.locator('#dskip').count() else None
         for _ in range(8):

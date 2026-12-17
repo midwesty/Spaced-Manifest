@@ -104,7 +104,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   me.f.position.set(me.x, 0, me.z); me.f.rotation.y = me.yaw;
   // ---------- camera ----------
   const C = { yaw: -Math.PI / 2 + 0.5, pitch: 0.42, dist: 6.5, mode: 'follow', tx: me.x, ty: 1.4, tz: me.z };
-  function size() { const rc = host.getBoundingClientRect(); const w = Math.max(50, rc.width), h = Math.max(50, rc.height); r.setSize(w, h, false); cv.style.width = w + 'px'; cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  function size() { const rc = host.getBoundingClientRect(); const w = Math.max(50, rc.width), h = Math.max(50, rc.height); r.setSize(w, h, false); cv.style.width = w + 'px'; cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); const tb = el.querySelector('.grtop'); if (tb) el.style.setProperty('--grtop', Math.round(tb.getBoundingClientRect().height) + 'px'); }   // side panels start under the top bar (it wraps on phones)
   size(); const ro = new ResizeObserver(size); ro.observe(host);
   function camUpdate(dt) { const k = calm() ? 1 : Math.min(1, dt * 6);
     if (C.mode === 'eyes') { ceil.visible = true; C.tx = me.x; C.tz = me.z; cam.position.set(me.x, (me.sit ? 1.15 : 1.62) * FS * 0.98, me.z); const dir = new T.Vector3(Math.sin(C.yaw), -Math.sin(C.pitch - 0.42) , Math.cos(C.yaw)); cam.lookAt(cam.position.clone().add(dir)); me.f.visible = false; return; }

@@ -2,6 +2,23 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.219.0",
+   "date": "Dec 17, 2026",
+   "title": "the Game Room, part 8: Hot Dose",
+   "items": [
+    "🧪 Hot Dose at the card table: CAM's volunteer exposure trial. You and up to 5 crew (or two of CAM's drones) stand as toy figures on a round lab table.",
+    "A turn: use up to 2 lab tools, then take a sealed dose, or fire it at a rival with the dose gun. The tray's mix is announced; which canister is which is hidden until someone scans it.",
+    "Doses add strain and mutate your figure. Limbs bubble, swell and change with the same looks as the crew's real mutations. Every type gives a power: Some trigger by themselves: Deep gills, Heat pass, Hollow shell, Mirror skin, Cold sleep, Spore bloom. Some you use: Static sense, Pull field, Acid touch, Leech. A second dose of a type stacks; some pairs clash (+1 strain) and some are combos (bonus points).",
+    "8 lab tools, each its own 3D shape: scanner wand, stabiliser shot, swap tongs, dose gun, lead apron, siphon, shake-up, sample kit.",
+    "At 10 strain you go Volatile and become a Monster: bigger, glowing red, and once a round you can steal and smash a tool or shake the tray.",
+    "Two ways to win, picked before you start: Last Stable, or Research Points (8 rounds). From round 5 the trial runs hot: no duds or stabilisers, stronger doses.",
+    "What you walk out with (lasts 5 game days, since a game day goes by fast): the winner picks a lingering perk from their mutations, survivors get a smaller one, and Monsters get a harmless quirk (like glowing fingertips). It shows on the person card and gives a small work boost and a mood. Leaving early counts as going Volatile. Credits can ride on it like the other games; the house takes 5% for whoever runs the bar.",
+    "Everything is in the side panel's lists: keyboard and screen reader, no timing. Reduce motion swaps the bubbling for quick highlights.",
+    "Fixed: on phones, the Game Room's side panels covered the Leave button. They now start below the top bar.",
+    "Data: data/hotdose.json (tools, powers, clashes, combos, rewards, CAM's lines). The power names and pairings are my proposal for you to approve or change."
+   ]
+  },
+  {
    "v": "v0.218.0",
    "date": "Dec 17, 2026",
    "title": "the Game Room, part 7: fleet pool",
