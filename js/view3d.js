@@ -361,7 +361,7 @@ function hullView(container, SIM, opts) {
     PD = D;
     if (ship) { scene.remove(ship); ship.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
     ship = new T.Group(); engines = []; blinkers = []; anims = []; const onGround = !!(S.hqShip && S.hqShip.ground);   // v0.173: a building on the ground: sky, earth, no drive
-    if (!opts.modelOnly && key !== 'guest') { scene.background = new T.Color(onGround ? 0x7f9bbd : 0x0b1120); if (starsX) starsX.visible = !onGround; }
+    if (!opts.modelOnly && key !== 'guest') { BG.set(onGround ? 0x7f9bbd : 0x0b1120); scene.background = BG.clone(); if (starsX) starsX.visible = !onGround; }
     const pos = [], nor = [], col = [], c3 = new T.Color();
     const pm = D.hullParts.paint, MAIN = new T.Color((pm.main.find(c => c.id === S.paint.main) || pm.main[0]).hex), TRIM = new T.Color((pm.trim.find(c => c.id === S.paint.trim) || pm.trim[0]).hex);
     const W = S.decks[0].w, Hh = S.decks[0].h, at = (d, x, y) => x >= 0 && y >= 0 && x < W && y < Hh ? S.decks[d].hull[y * W + x] : 0;
