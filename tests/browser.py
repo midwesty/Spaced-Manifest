@@ -412,6 +412,14 @@ def steps(pg, name):
             pg.click('[data-rlb="red"]'); pg.click('[data-rlb="d2"]'); pg.click('#rlspin'); pg.wait_for_function("UI_DEBUG.rlNow && !UI_DEBUG.rlNow.state().spinning", timeout=8000)
             if pg.evaluate("UI_DEBUG.rlNow.state().num") is None: errors.append(f'{name}: the roulette wheel did not land')
             pg.locator('.rlpanel').screenshot(path=f'{SHOTS}/{name}_5gr8_roulette.png'); pg.click('#rlx'); pg.wait_for_timeout(200)
+            pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="pt"]', timeout=3000); pg.click('[data-cdgo="pt"]'); pg.wait_for_selector('.ptpanel', timeout=3000); pg.evaluate("document.body.classList.add('calm')")   # v0.222: Pitch, one hand
+            for _ in range(80):
+                if pg.evaluate("['between', 'over'].includes(UI_DEBUG.ptNow.state().phase)"): break
+                if pg.locator('[data-ptbid]').count(): pg.locator('[data-ptbid]').first.click()
+                elif pg.locator('[data-ptc]:not([disabled])').count(): pg.locator('[data-ptc]:not([disabled])').first.click()
+                pg.wait_for_timeout(350)
+            if not pg.evaluate("['between', 'over'].includes(UI_DEBUG.ptNow.state().phase)"): errors.append(f'{name}: a hand of Pitch did not finish')
+            pg.locator('.ptpanel').screenshot(path=f'{SHOTS}/{name}_5gr9_pitch.png'); pg.click('#ptx'); pg.wait_for_timeout(200); pg.evaluate("document.body.classList.remove('calm')")
             pg.click('#grlist'); pg.wait_for_selector('#grlisth', timeout=3000)
             if pg.locator('[data-grgo]').count() < 3: errors.append(f'{name}: the In the room list is missing things')
             pg.click('#grleave'); pg.wait_for_timeout(500)

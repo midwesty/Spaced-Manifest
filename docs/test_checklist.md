@@ -1202,3 +1202,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.221 — roulette
 - [ ] Card table → 🎡 Roulette. Bet red and a dozen, Spin: the wheel lands, the result is read out, your credits change.
 - [ ] Invite a crew member first: they bet too, and their credits show under the table.
+## v0.222 — Pitch
+- [ ] Card table → 🃏 Pitch. Bid, lead (your card names trump), and play a whole game to 11.
+- [ ] Cards you can't play are greyed out; a screen reader reads each card.

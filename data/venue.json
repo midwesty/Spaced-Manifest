@@ -501,5 +501,9 @@
   "min": 2,
   "max": 50,
   "_note": "v0.221: single-zero roulette at the card table. Chips: min, 2×, 5×, max."
+ },
+ "pitch": {
+  "target": 11,
+  "_note": "v0.222: Pitch, first side to this many points wins."
  }
 }

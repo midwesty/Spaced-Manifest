@@ -1465,6 +1465,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:pitch",
+   "cat": "crew",
+   "title": "Pitch",
+   "text": "Four players, two partnerships (your partner sits across). Six cards each. Bid 2, 3 or 4, or pass; if everyone passes, the dealer has to take it at 2. The winning bidder leads, and their first card names trump. Follow the suit led if you can, but you can always play trump. Each hand is worth up to 4 points: High (the highest trump played), Low (the lowest), Jack (whoever takes the jack of trump) and Game (the most card points taken: tens 10, aces 4, kings 3, queens 2, jacks 1). Make your bid and you score what you took; miss it and you lose the bid. First side to 11 wins.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roulette",
    "cat": "crew",
    "title": "Roulette",

@@ -1,5 +1,11 @@
 # Build log
 
+## v0.222.0 — the Game Room, part 11: Pitch (Dec 17, 2026)
+- **🃏 Pitch** at the card table. You and a partner (whoever's sitting at the table, else the crew nearby, else CAM's drones) against two more.
+- Six cards each. Bid 2, 3 or 4, or pass; if everyone passes, the dealer is stuck at 2. The winning bidder leads, and their first card names trump.
+- Follow the suit led if you can, but you can always trump. Cards you can't play are greyed out, and every card is read out in words.
+- Up to 4 points a hand: **High**, **Low**, **Jack** (of trump) and **Game** (tens 10, aces 4, kings 3, queens 2, jacks 1). Make your bid and you score what you took; miss it and you lose the bid. First side to 11.
+- The crew bid on their strongest suit, lead high trump, win tricks cheaply and feed their partner points.
 ## v0.221.0 — the Game Room, part 10: roulette (Dec 17, 2026)
 - **🎡 Roulette** at the card table. One zero, the usual bets:
   - red or black, odd or even, 1–18 or 19–36 (pay 1:1)

@@ -4473,5 +4473,18 @@ SIM.advance(1440 * 2); sane(SIM.S);
   let fine = true; const rr = R.rng(9); for (let i = 0; i < 200; i++) { const bank = 3 + i, L = R.npcBets({ risk: i % 100, hooked: i % 30 }, bank, rr, 2, 50); if (L.reduce((a, b) => a + b.amt, 0) > bank || L.some(b => !R.betInfo(b.bet))) fine = false; } ok(fine, 'roulette: the crew never bet more than they have');
   let h = 0; for (let sd = 1; sd <= 20000; sd++) h += R.settle(R.spin(sd), [{ who: 'a', bet: 'black', amt: 1 }]).house; ok(h > 0 && h / 20000 < 0.06, 'roulette: the house edge is small but there (' + (h / 200).toFixed(1) + '% on black)');
 }
+// ---- 222. v0.222: Pitch ----
+{
+  global.CARDS = require('../js/cards.js'); const P = require('../js/pitch.js'); let done = 0, bad = 0;
+  for (let sd = 1; sd <= 60; sd++) { const G = P.newGame({ seed: sd, players: [0, 1, 2, 3].map(i => ({ id: 'p' + i, name: 'P' + i, npc: true, t: { risk: i * 30 } })) }); let k = 0;
+    while (!G.over && k++ < 5000) { const er = P.act(G, G.players[G.turn].id, P.npcMove(G)); if (er) { bad++; break; } } if (G.over) done++; }
+  ok(done === 60 && !bad, 'Pitch: games among the crew always reach 11 (' + done + '/60)');
+  const G = P.newGame({ seed: 3, players: [0, 1, 2, 3].map(i => ({ id: 'p' + i, name: 'P' + i })), dealer: 3 });
+  ok(P.bid(G, 'p0', 0) === '' && P.bid(G, 'p1', 0) === '' && P.bid(G, 'p2', 0) === '' && P.bid(G, 'p3', 0) !== '' && P.bid(G, 'p3', 2) === '' && G.bidder === 3 && G.phase === 'play', 'Pitch: if everyone passes, the dealer is stuck at 2');
+  const lead = G.hands[3][0]; P.play(G, 'p3', 0); ok(G.trump === lead.s, 'Pitch: the bidder’s first card names trump');
+  const h1 = G.hands[0], L = P.legalCards(G, 0), hasLed = h1.some(c => c.s === lead.s); ok(L.every(k => !hasLed || h1[k].s === lead.s || h1[k].s === G.trump), 'Pitch: you follow suit if you can (or trump)');
+  const T = P.newGame({ seed: 1, players: [0, 1, 2, 3].map(i => ({ id: 'p' + i, name: 'P' + i })) }); T.trump = 'h'; T.trick = [{ p: 0, c: { r: 14, s: 's' } }, { p: 1, c: { r: 2, s: 'h' } }, { p: 2, c: { r: 13, s: 's' } }, { p: 3, c: { r: 9, s: 'd' } }];
+  ok(P.winnerOf(T) === 1, 'Pitch: the lowest trump beats the ace of the suit led');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
