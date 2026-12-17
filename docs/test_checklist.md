@@ -1199,3 +1199,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.220 — fleet Hot Dose
 - [ ] With a fleetmate in your bar: card table → Hot Dose → tick them (⛵) → start. On their device, walk to the card table in your bar: the trial is there.
 - [ ] Their tools and doses show up on your table within a few seconds, and the figures match on both screens.
+## v0.221 — roulette
+- [ ] Card table → 🎡 Roulette. Bet red and a dozen, Spin: the wheel lands, the result is read out, your credits change.
+- [ ] Invite a crew member first: they bet too, and their credits show under the table.

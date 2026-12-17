@@ -644,3 +644,5 @@ body.calm .plview .plcap { transition:none }
 .hdview .hdpanel ul.plain li { margin:3px 0 } .hdview .hdcur { outline:2px solid #e0a03a; border-radius:6px; padding:2px 4px }
 .hdview .hdctl { margin:8px 0; padding-top:6px; border-top:1px solid #ffffff20 } .hdview .hdlist li { margin:2px 0 }
 @media (max-width: 640px) { .hdview .hdpanel { left:8px; right:8px; width:auto; top:auto; height:52vh } }
+/* v0.221 roulette */
+.rlpanel .rlwrap { display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap; margin-top:6px } .rlpanel .rlwheel { width:180px; height:180px; flex:none } .rlpanel .rlbets { flex:1; min-width:240px }

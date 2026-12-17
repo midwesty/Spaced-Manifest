@@ -4463,5 +4463,15 @@ SIM.advance(1440 * 2); sane(SIM.S);
     if (host.over && guest && guest.over && guest.over.winner === host.over.winner && JSON.stringify(guest.players.map(p => [p.strain, p.out, p.pts, p.tools])) === JSON.stringify(host.players.map(p => [p.strain, p.out, p.pts, p.tools]))) good++; }
   ok(good === 20, 'Hot Dose with a fleetmate: host and guest see the same trial, move for move (' + good + '/20)');
 }
+// ---- 221. v0.221: roulette ----
+{
+  const R = require('../js/roulette.js');
+  ok(R.spin(42) === R.spin(42) && R.WHEEL.length === 37 && new Set(R.WHEEL).size === 37, 'roulette: one zero, 37 pockets, and the same seed lands the same');
+  const s7 = R.settle(7, [{ who: 'a', bet: 'red', amt: 10 }, { who: 'a', bet: 'n7', amt: 2 }, { who: 'b', bet: 'even', amt: 5 }, { who: 'b', bet: 'd1', amt: 4 }, { who: 'c', bet: 'c1', amt: 3 }]);
+  ok(s7.res.a === 10 + 70 && s7.res.b === -5 + 8 && s7.res.c === 6 && s7.house === -(80 + 3 + 6), 'roulette: 7 red pays red 1:1, the number 35:1, the dozen and column 2:1, even loses');
+  const s0 = R.settle(0, [{ who: 'a', bet: 'red', amt: 10 }, { who: 'a', bet: 'odd', amt: 10 }, { who: 'a', bet: 'low', amt: 10 }]); ok(s0.res.a === -30 && s0.house === 30, 'roulette: zero beats every outside bet');
+  let fine = true; const rr = R.rng(9); for (let i = 0; i < 200; i++) { const bank = 3 + i, L = R.npcBets({ risk: i % 100, hooked: i % 30 }, bank, rr, 2, 50); if (L.reduce((a, b) => a + b.amt, 0) > bank || L.some(b => !R.betInfo(b.bet))) fine = false; } ok(fine, 'roulette: the crew never bet more than they have');
+  let h = 0; for (let sd = 1; sd <= 20000; sd++) h += R.settle(R.spin(sd), [{ who: 'a', bet: 'black', amt: 1 }]).house; ok(h > 0 && h / 20000 < 0.06, 'roulette: the house edge is small but there (' + (h / 200).toFixed(1) + '% on black)');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

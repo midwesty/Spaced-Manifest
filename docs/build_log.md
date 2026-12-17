@@ -1,5 +1,14 @@
 # Build log
 
+## v0.221.0 — the Game Room, part 10: roulette (Dec 17, 2026)
+- **🎡 Roulette** at the card table. One zero, the usual bets:
+  - red or black, odd or even, 1–18 or 19–36 (pay 1:1)
+  - dozens and columns (2:1)
+  - a single number (35:1)
+- Every bet is a button that says its odds. Colours also have a shape (◆ red, ■ black, ● green). Pick a chip, place as many bets as you like, Spin.
+- The wheel spins and slows (reduce motion shows the number straight away). Results are read out.
+- The crew sitting at the table bet their own way: careful ones on even money, bold or hooked ones on numbers. Whatever the house makes goes to whoever runs the place, and it counts as gambling for anyone with the habit.
+- Data: `roulette` (chip sizes) in data/venue.json.
 ## v0.220.0 — the Game Room, part 9: Hot Dose with the fleet (Dec 17, 2026)
 - **Fleetmates can volunteer.** When one is standing in your bar, they show up (⛵) in Hot Dose's Volunteers list. Sign them up and they play from their own ship: they walk up to the card table in their copy of your bar and the trial is there, caught up to the latest move.
 - Like fleet pool, only the moves travel with each check-in; the rules play out the same on every device. A turn can be several moves (tools, then the dose) and they all arrive in order.

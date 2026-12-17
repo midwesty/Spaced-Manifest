@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.220.0';
+const VERSION = '0.221.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -8636,7 +8636,7 @@ function cardsSettle(id, res, house, kind) {   // after a hand: credits move (re
   const v = venueById(id), c = P(S.captain); if (!v) return 'Not here.'; let big = null;
   for (const k in res) { const p = k === 'me' ? c : P(k), d = Math.round(res[k] || 0); if (!p) continue; wallet(p); p.cr += d; if (DP()) { depInit(p); p.used = p.used || {}; p.used.gambling = (p.used.gambling || 0) + 1; } p.gamb = (p.gamb || 0) + d; if (!big || Math.abs(d) > Math.abs(big.d)) big = { p, d }; }
   const h = Math.round(house || 0); if (h && ECO()) { if (v.src === 'biz') { const b = econ().biz.find(x => x.id === v.biz); if (b) { b.cash += h; b.today = (b.today || 0) + Math.max(0, h); } } else if (v.src === 'lease') { const l = S.lease.list.find(x => x.id === v.lease); if (l) l.tips = (l.tips || 0) + h; } else econ().treasury += h; }
-  recTally('handsPlayed'); if (big && Math.abs(big.d) >= 60 * ((econ() && econ().price) || 1)) { const t = fullName(big.p) + (big.d > 0 ? ' won ' : ' lost ') + credFmt(Math.abs(big.d)) + ' at ' + ({ bj: 'blackjack', he: 'poker', pool: 'pool', hotdose: 'Hot Dose' }[kind] || 'cards') + ' in ' + v.name + '.'; story(t, [big.p.id], big.d > 0 ? 'warm' : 'hard'); }
+  recTally('handsPlayed'); if (big && Math.abs(big.d) >= 60 * ((econ() && econ().price) || 1)) { const t = fullName(big.p) + (big.d > 0 ? ' won ' : ' lost ') + credFmt(Math.abs(big.d)) + ' at ' + ({ bj: 'blackjack', he: 'poker', pool: 'pool', hotdose: 'Hot Dose', roulette: 'roulette' }[kind] || 'cards') + ' in ' + v.name + '.'; story(t, [big.p.id], big.d > 0 ? 'warm' : 'hard'); }
   return ''; }
 function cardsSelf(d, kind) {   // a hand at a fleetmate's table: only our own credits move
   const c = P(S.captain); if (!c) return ''; wallet(c); c.cr += Math.round(d || 0); if (DP()) { depInit(c); c.used = c.used || {}; c.used.gambling = (c.used.gambling || 0) + 1; } recTally('handsPlayed'); return ''; }

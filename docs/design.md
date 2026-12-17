@@ -535,3 +535,4 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 - Lingering effects last 5 game days (rules.lingerDays): p.linger { kind, label, work, until }, applied in pMul. Leaving early = Volatile.
 - View: js/hotdoseview.js (HDUI): toy figures (V3D.person with the trial's mutations), tools as distinct shapes, numbered canisters; event queue drives captions, sounds and bubble bursts.
 - Fleet Hot Dose (v0.220): the host's Room check-in carries `hd { seed, mode, players, log }` (≤ 300 moves). A guest keeps a short queue `hs [{ n, a }]` (n = the log index it expects); the host plays each when n matches and it's that guest's turn. The guest's copy marks everyone else remote (no crew moves of its own). Just for fun.
+- Roulette (v0.221): js/roulette.js (ROUL rules, RLUI panel). Single zero, seeded spins (fleet-ready), settle() returns each player's net and the house's take; settled per spin through cardsSettle(kind 'roulette').

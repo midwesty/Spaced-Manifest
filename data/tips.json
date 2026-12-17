@@ -1465,6 +1465,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:roulette",
+   "cat": "crew",
+   "title": "Roulette",
+   "text": "One zero, the usual bets: red or black, odd or even, low or high (1:1), dozens and columns (2:1), or a single number (35:1). Every bet is a button that says its odds, and colours also have a shape (◆ red, ■ black, ● green zero). Pick a chip, place as many bets as you like, then Spin. The crew sitting at the table bet their own way: careful ones on even money, bold ones on numbers. Whatever the house makes goes to whoever runs the place.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:hotdose",
    "cat": "crew",
    "title": "Hot Dose",

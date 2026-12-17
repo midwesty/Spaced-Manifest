@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.221.0",
+   "date": "Dec 17, 2026",
+   "title": "the Game Room, part 10: roulette",
+   "items": [
+    "🎡 Roulette at the card table. One zero, the usual bets: red or black, odd or even, 1–18 or 19–36 (pay 1:1) dozens and columns (2:1) a single number (35:1)",
+    "Every bet is a button that says its odds. Colours also have a shape (◆ red, ■ black, ● green). Pick a chip, place as many bets as you like, Spin.",
+    "The wheel spins and slows (reduce motion shows the number straight away). Results are read out.",
+    "The crew sitting at the table bet their own way: careful ones on even money, bold or hooked ones on numbers. Whatever the house makes goes to whoever runs the place, and it counts as gambling for anyone with the habit.",
+    "Data: roulette (chip sizes) in data/venue.json."
+   ]
+  },
+  {
    "v": "v0.220.0",
    "date": "Dec 17, 2026",
    "title": "the Game Room, part 9: Hot Dose with the fleet",

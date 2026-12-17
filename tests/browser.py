@@ -408,6 +408,10 @@ def steps(pg, name):
             if pg.locator('[data-hdpick]').count(): pg.locator('[data-hdpick]').first.click()
             pg.click('#hdx2'); pg.wait_for_timeout(300); pg.evaluate("document.body.classList.remove('calm')")
             if not pg.evaluate("!!(SIM.S.people[SIM.S.captain].linger)"): errors.append(f'{name}: Hot Dose gave the captain nothing to walk out with')
+            pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="rl"]', timeout=3000); pg.click('[data-cdgo="rl"]'); pg.wait_for_selector('#rlspin', timeout=3000)   # v0.221: roulette
+            pg.click('[data-rlb="red"]'); pg.click('[data-rlb="d2"]'); pg.click('#rlspin'); pg.wait_for_function("UI_DEBUG.rlNow && !UI_DEBUG.rlNow.state().spinning", timeout=8000)
+            if pg.evaluate("UI_DEBUG.rlNow.state().num") is None: errors.append(f'{name}: the roulette wheel did not land')
+            pg.locator('.rlpanel').screenshot(path=f'{SHOTS}/{name}_5gr8_roulette.png'); pg.click('#rlx'); pg.wait_for_timeout(200)
             pg.click('#grlist'); pg.wait_for_selector('#grlisth', timeout=3000)
             if pg.locator('[data-grgo]').count() < 3: errors.append(f'{name}: the In the room list is missing things')
             pg.click('#grleave'); pg.wait_for_timeout(500)
