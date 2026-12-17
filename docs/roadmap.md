@@ -15,7 +15,7 @@ Updated: Dec 12, 2026 (after v0.103.0).
 - [ ] Next after the pilot: the genetics, exposure and splicing pass (brief from Mat's other chat, Dec 16; decisions below). About 10 pushes:
   1. [x] v0.174 Genome model (lineage, a few dominant/recessive looks, born + exposed tiers per type) per herd line, individuals for lab stock, pets, named animals, monsters and every person; migrate herds, breeds and crew (children born aboard get born tiers from their parents' records).
   2. [x] v0.175 Stacking exposure (all 10 types, tier 3 cap), class response tables (10 classes × 10 types, family overrides), an upside and a downside per tier for animals and people, the stability meter (exposed tier 1 strain, born tier 0.5; Stable < 4, Strained 4–7, Volatile 8+). Distinct colour + shape + name per exposure type (done in v0.174). Family overrides are in the data, empty until we want them.
-  3. Animals tab rebuild (wide-screen, cross-linked, genome cards, family trees, lab bench); show Mat before it replaces the old tab.
+  3. [x] v0.176 Animals tab rebuild (wide-screen, cross-linked, genome cards, family trees, lab bench). The old screen stays one tap away (Old layout) until Mat has tried the new one.
   4. Timed lab stages (embryo check ~2 days, gestation 5–20 by size, juvenile 10–30 with cheaper, gentler exposure), lab slots (2, Mk III 3). Pens keep growing on their own.
   5. Inheritance (both parents: lower born tier, 50% +1 if either at 3; one parent: 50% to carry at one lower), crew babies included.
   6. Fertility: breeding always fertile; crossbreeding and splicing start sterile with a chance to be fertile (20% at the embryo check, raised by backcrossing and gene-lab work); clones as fertile as the original (sterile hybrids keep the copying-error chance).

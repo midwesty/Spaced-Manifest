@@ -1,5 +1,10 @@
 # Build log
 
+## v0.176.0 — genetics pass, step 3: the new Animals screen (Dec 16, 2026)
+- Crew → Animals is a wide-screen layout now, like the Inbox and the people picker: every herd and pet listed on the left (search, sort by name / most animals / most strain / most generations / weakest first, filters for herds, pets, exposed, and ▲ strained or worse), and the one you pick shown in full on the right with all its tools.
+- Each line's card shows its genome, exposures with their upsides and downsides, the strain chip, and a 🌳 Family card: its lineage in words and a bar, what it was crossed from (tap a parent line to jump to it) and the lines bred from it. New crossbreeds remember their parent lines from now on.
+- Care and pens sit under the list; the lab bench, gene vault and seed vault sit below and fold away (they stay folded the way you left them). On phones it stacks: list, the chosen animal, then the rest.
+- "Old layout" at the top switches back to the old screen any time, and "New layout" returns.
 ## v0.175.0 — genetics pass, step 2: every exposure has an upside and a downside, and strain (Dec 16, 2026)
 - Exposures stack now: a herd or a person carrying several types gets all of them, not just the strongest one. Each type does one good thing and one bad thing, growing with its tier (full at tier 3).
 - Animals: Volcanic tougher but eats more · Fungal more to harvest but skittish · Magnetic heavier but breeds slower · Abyssal hardy but gives a little less · Cryonic eats less but breeds slower · Corrosive eats almost anything but bad-tempered · Bioelectric more product but jumpy · Hollow breeds faster but fragile · Glassform worth more but cracks under stress · Parasitic breeds very fast but hard to handle.

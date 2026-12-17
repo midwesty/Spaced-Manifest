@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.175.0';
+const VERSION = '0.176.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -1648,6 +1648,7 @@ function crossbreed(aId, bId) {
   const h = { id: S.uid++, src: 'hybrid', sp: hyb.family, count: 1, tame: 1, health: 90, hybrid: hyb }; S.herds.push(h);
   { const ga = herdGenome(a), gb = herdGenome(b), lin = {}; for (const [g0, w] of [[ga, 0.5], [gb, 0.5]]) for (const k in g0.lineage || {}) lin[k] = Math.round(((lin[k] || 0) + g0.lineage[k] * w) * 10) / 10;   // v0.174: the cross's genome from both lines
     const G = newGenome(lin); for (const k in LOOKG) G.looks[k] = [ga.looks[k][rand() < 0.5 ? 0 : 1], gb.looks[k][rand() < 0.5 ? 0 : 1]]; G.born = inheritBorn([tiersOfHerd(a), tiersOfHerd(b)]); h.genome = G; }
+  { const gh = herdGenome(h); gh.parents = [{ id: a.id, label: A.label }, { id: b.id, label: B.label }]; }   // v0.176: the family tree remembers which lines made it
   S.genes['hybrid:' + hyb.family] = { kind: 'hybrid', label: hyb.label, hybrid: hyb, day: Math.floor(S.t / DAY) };
   log('A ' + hyb.label.toLowerCase() + ' was born. Hardier than either parent' + (fertile ? ', and fertile: a new breed could start here.' : ', but sterile, like a mule.'), 'good'); return '';
 }

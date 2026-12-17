@@ -393,3 +393,7 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 - Every exposure type stacks and does one good and one bad thing, scaled by tier (tier/3). Animal effects live in husbandry.json `exposure.effects` (hardiness, yield, size, fertility, temper, food); people's in exposures.json `types[].effects` (work, food, water, air, power, morale).
 - Animals: `exposure.response[class][type]` is thrives / neutral / poor; `respMul` scales the upside and downside; `families` can override a class for one species.
 - Strain = picked-up tiers × 1 + born tiers × 0.5. Stable < 4, Strained 4–7, Volatile 8+. Strained and Volatile bodies have a weekly chance of a bad reaction (health hit, logged). Quirks and monsters come in step 8.
+
+## Animals screen (v0.176)
+- Wide-screen list + detail, same look as the people picker. List rows: herds with count, health, generation, exposure chips and strain; pets. Detail: the herd card (all tools) + Family (lineage, parents from genome.parents, offspring lines).
+- The old screen stays reachable (UI.animOld) until Mat retires it.

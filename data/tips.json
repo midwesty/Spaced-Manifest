@@ -1316,6 +1316,13 @@
    "title": "Exposure: upsides, downsides and strain",
    "text": "Every kind of exposure changes a body both ways: volcanic hands work better but drink more water, hollow lungs breathe less air but break easier, and so on. Animals take some types well and others badly, depending on their kind of body. Exposures stack, and the more a body carries the more strained it gets: ● Stable is fine, ▲ Strained has the odd rough reaction, ✸ Volatile reacts badly often. What someone was born with weighs half as much as what they picked up.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:animals2",
+   "cat": "crew",
+   "title": "The Animals screen",
+   "text": "Every herd and pet aboard is listed on the left: search it, sort it (most strain, most generations, weakest first) and filter it. Pick one to see it in full on the right: its picture, genome, exposures with their upsides and downsides, its family (what it was crossed from and the lines bred from it) and everything you can do with it. The lab bench, gene vault and seed vault sit below and fold away. Prefer the old screen? 'Old layout' at the top switches back.",
+   "_placeholder": true
   }
  ],
  "fixes": {

@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.176.0",
+   "date": "Dec 16, 2026",
+   "title": "genetics pass, step 3: the new Animals screen",
+   "items": [
+    "Crew → Animals is a wide-screen layout now, like the Inbox and the people picker: every herd and pet listed on the left (search, sort by name / most animals / most strain / most generations / weakest first, filters for herds, pets, exposed, and ▲ strained or worse), and the one you pick shown in full on the right with all its tools.",
+    "Each line's card shows its genome, exposures with their upsides and downsides, the strain chip, and a 🌳 Family card: its lineage in words and a bar, what it was crossed from (tap a parent line to jump to it) and the lines bred from it. New crossbreeds remember their parent lines from now on.",
+    "Care and pens sit under the list; the lab bench, gene vault and seed vault sit below and fold away (they stay folded the way you left them). On phones it stacks: list, the chosen animal, then the rest.",
+    "\"Old layout\" at the top switches back to the old screen any time, and \"New layout\" returns."
+   ]
+  },
+  {
    "v": "v0.175.0",
    "date": "Dec 16, 2026",
    "title": "genetics pass, step 2: every exposure has an upside and a downside, and strain",

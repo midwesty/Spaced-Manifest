@@ -973,3 +973,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] A mutated person's card: the same chip and lines.
 - [ ] Ship numbers (Status): "Exposure: how mutated crew eat / drink / breathe" and "Bioelectric crew" lines appear when they apply.
 - [ ] Push something through two or three types at tier 3: it goes Strained, then Volatile, and the log mentions rough reactions now and then.
+
+## v0.176 — the new Animals screen
+- [ ] Crew → Animals: list on the left, the chosen animal on the right (desktop); list, animal, then care on a phone.
+- [ ] Search, sort and the filters (Herds, Pets, Exposed, ▲ Strained or worse) work.
+- [ ] Every button you used before still works from the right-hand card (rules, slaughter, gifts, breeding, mutation, release, adopt).
+- [ ] Crossbreed two herds: the new line's Family card names both parents; tap one to jump to it, and its card lists the new line.
+- [ ] Fold the lab bench / vaults away: they stay folded. "Old layout" and "New layout" switch back and forth.
+- [ ] Tell me if the new screen can replace the old one for good.
