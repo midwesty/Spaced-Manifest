@@ -203,7 +203,7 @@ A new mission type alongside the automated combat. Built in three playable stage
 - [ ] F1 second half, part 2: each front's HQ you take the helm of (hideout like a small station, or a ship like a seed ship), its own crew and rooms; "do it as the front" (the front takes the bounty and the trail, with a chance it's traced to us); money moving and captured members add to trails; launder through the company; move the HQ; cut the front loose.
   - [x] F2 (v0.169–v0.171): fence, safe house, smuggling runs, bribes, raider haven, coups.
   - [ ] F2, fleet partners (contracts, then partners; a shared HQ later): needs a hub script change. On hold until Mat has tested fronts and the company (Dec 16).
-  - [ ] Unified building pilot (plan OK'd by Mat, Dec 16): ground headquarters for fronts and the company, rented in a settlement or built on our colony's land, built with the ship's deck tools, shown on the 3D map as a building; then colonies move over once Mat says yes. Next build after the hold.
+  - [x] Unified building pilot built (v0.173); [ ] Mat tries it, then scope moving colonies over (plan OK'd by Mat, Dec 16): ground headquarters for fronts and the company, rented in a settlement or built on our colony's land, built with the ship's deck tools, shown on the 3D map as a building; then colonies move over once Mat says yes. Next build after the hold.
   - [x] F3 (v0.172): seats, lobbying, owned officials, rigged elections, laws (legalise, tariffs, friendly courts) in the shared galaxy record.
   - [ ] Later for F3: more laws (curfews, trade bans on rivals), councils voting against us, exposure of a front taking its company down with it.
   - [ ] Later: fleet mates raiding each other's company freighters (with PvP).

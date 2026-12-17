@@ -2,6 +2,20 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.173.0",
+   "date": "Dec 16, 2026",
+   "title": "ground headquarters: the unified-building pilot",
+   "items": [
+    "A front or our company can have a building on the ground as well as a ship. 🏠 on each front and on the company card (Space → Factions): Rent a plot or build at our colony…. Settlement and colony cards offer it too when you're in that system.",
+    "Rent a plot in a settlement where it's known (rent every week, from a front's dirty money first; unpaid rent sours the landlord), or build on one of our colony's land (no rent; it shows on the colony map as a Headquarters building, and a raid on the colony can reach it).",
+    "Three sizes (Small 10×6, Medium 14×8, Large 18×10), paid in credits, materials or any mix, cheaper than a ship. It starts as one floor with the basics built.",
+    "Built with the same tools as our ship: rooms, corridors, hull blocks, the ⭐ Special rooms, overlays. New floors go on top. It can't fly.",
+    "Outside, it stands on its lot under the sky instead of in space.",
+    "It's in 🚢 Vessels and the inbox like any vessel: Take charge, and 👥 Staff… to send people, sign on willing prisoners or hire.",
+    "This is the pilot for building everywhere with one set of tools. Colonies move over only once Mat has tried it and says yes."
+   ]
+  },
+  {
    "v": "v0.172.0",
    "date": "Dec 16, 2026",
    "title": "F3: politics",

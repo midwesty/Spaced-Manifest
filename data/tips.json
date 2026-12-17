@@ -1227,6 +1227,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:groundhq",
+   "cat": "fleet",
+   "title": "A ground headquarters",
+   "text": "A front or our company can have a building on the ground as well as a ship: rent a plot in a settlement where it's known (rent every week), or build on one of our colony's land (no rent, but a raid on the colony can reach it). It's built with the same tools as our ship: rooms, corridors, hull blocks, and more floors on top. It can't fly. Take charge of it from 🚢 Vessels, and staff it with 👥 Staff… like a headquarters ship.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:hqcrew",
    "cat": "fleet",
    "title": "Crewing a headquarters ship",

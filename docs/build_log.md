@@ -1,5 +1,13 @@
 # Build log
 
+## v0.173.0 — ground headquarters: the unified-building pilot (Dec 16, 2026)
+- A front or our company can have a building on the ground as well as a ship. 🏠 on each front and on the company card (Space → Factions): Rent a plot or build at our colony…. Settlement and colony cards offer it too when you're in that system.
+- Rent a plot in a settlement where it's known (rent every week, from a front's dirty money first; unpaid rent sours the landlord), or build on one of our colony's land (no rent; it shows on the colony map as a Headquarters building, and a raid on the colony can reach it).
+- Three sizes (Small 10×6, Medium 14×8, Large 18×10), paid in credits, materials or any mix, cheaper than a ship. It starts as one floor with the basics built.
+- Built with the same tools as our ship: rooms, corridors, hull blocks, the ⭐ Special rooms, overlays. New floors go on top. It can't fly.
+- Outside, it stands on its lot under the sky instead of in space.
+- It's in 🚢 Vessels and the inbox like any vessel: Take charge, and 👥 Staff… to send people, sign on willing prisoners or hire.
+- This is the pilot for building everywhere with one set of tools. Colonies move over only once Mat has tried it and says yes.
 ## v0.172.0 — F3: politics (Dec 16, 2026)
 - 🏛 Politics (Space → Factions): every system with settlements has a council, a seat for each place where someone runs the land. For each system where we hold land, the company is known, or a front is known, it shows our seats, where they come from, and the laws standing there.
 - Seats: each place whose land we run is ours (bought, elected, or taken in a coup). 🏢 The company can lobby for a seat's worth of say for 6 weeks (1,500, legal). 🎭 A front can own an official (3,000 to start, 400 a week, a bribe that can be traced; unpaid, they answer to someone else).

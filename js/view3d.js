@@ -352,7 +352,7 @@ function hullView(container, SIM, opts) {
   opts = opts || {};
   if (!ok) return null;
   const { r, cv, size } = opts.modelOnly ? { r: null, cv: null, size: () => [1, 1] } : renderer(container, 0.62, 460);   // v0.109: modelOnly just builds a ship model for other views
-  const scene = new T.Scene(); scene.background = new T.Color(0x0b1120); if (!opts.modelOnly) { lights(scene); scene.add(stars(1200, 700)); }
+  const scene = new T.Scene(); scene.background = new T.Color(0x0b1120); let starsX = null; if (!opts.modelOnly) { lights(scene); starsX = stars(1200, 700); scene.add(starsX); }
   const cam = new T.PerspectiveCamera(40, 1.6, 0.1, 2000); scene.add(cam);
   const FXL = root.FX && !opts.modelOnly ? root.FX.layer(scene, { scale: 1 }) : null, BG = new T.Color(0x0b1120);   // v0.51: events play around the ship
   let along = null, guest = null, link = null, guests = [], ship = null, key = '', engines = [], blinkers = [], anims = [], hullMesh = null, ghostObj = null, levels = {}, PD = null, yaw = 0.7, pitch = 0.45, dist = 1, base = 40, drag = null, touched = 0, alive = true, raf = 0, lastW = 0;
@@ -360,7 +360,8 @@ function hullView(container, SIM, opts) {
   function build(S, D) {
     PD = D;
     if (ship) { scene.remove(ship); ship.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
-    ship = new T.Group(); engines = []; blinkers = []; anims = [];
+    ship = new T.Group(); engines = []; blinkers = []; anims = []; const onGround = !!(S.hqShip && S.hqShip.ground);   // v0.173: a building on the ground: sky, earth, no drive
+    if (!opts.modelOnly && key !== 'guest') { scene.background = new T.Color(onGround ? 0x7f9bbd : 0x0b1120); if (starsX) starsX.visible = !onGround; }
     const pos = [], nor = [], col = [], c3 = new T.Color();
     const pm = D.hullParts.paint, MAIN = new T.Color((pm.main.find(c => c.id === S.paint.main) || pm.main[0]).hex), TRIM = new T.Color((pm.trim.find(c => c.id === S.paint.trim) || pm.trim[0]).hex);
     const W = S.decks[0].w, Hh = S.decks[0].h, at = (d, x, y) => x >= 0 && y >= 0 && x < W && y < Hh ? S.decks[d].hull[y * W + x] : 0;
@@ -407,8 +408,11 @@ function hullView(container, SIM, opts) {
       p.position.set((w.x + 0.5 + a * 0.52) * C, L * DH + DH * 0.55, (w.y + 0.5 + b * 0.52) * C);
       p.rotation.y = a ? (a > 0 ? Math.PI / 2 : -Math.PI / 2) : (b > 0 ? 0 : Math.PI); ship.add(p);
     }
+    if (onGround) { const gw = W * C + 40, gd = Hh * C + 40, lowest = Math.min(...S.decks.map(d => d.level || 0)), gy = lowest * DH - 0.02;   // the lot it stands on
+      const earth = new T.Mesh(new T.BoxGeometry(gw, 0.4, gd), toon(0x6a5a44)); earth.position.set(W * C / 2, gy - 0.2, Hh * C / 2); ship.add(earth);
+      const lot = new T.Mesh(new T.BoxGeometry(W * C + 2, 0.06, Hh * C + 2), toon(0x8a8676)); lot.position.set(W * C / 2, gy + 0.03, Hh * C / 2); ship.add(lot); }
     // the main drive at the stern (lowest x of the main deck)
-    if (minX < 1e9) {
+    if (minX < 1e9 && !onGround) {
       const main = S.decks[0], rows = []; let sx = W;
       for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (main.hull[y * W + x]) { if (x < sx) { sx = x; rows.length = 0; } if (x === sx) rows.push(y); }
       const zc = (rows.reduce((a, b) => a + b, 0) / rows.length + 0.5) * C, yc = DH * 0.5, dark = toon(0x3e4240);

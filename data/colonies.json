@@ -87,6 +87,7 @@
     }
   ],
   "buildings": [
+    { "id": "hq_building", "label": "Headquarters", "icon": "⌂", "w": 3, "h": 2, "color": "#8a6fd1", "cost": {}, "special": true, "about": "A front’s or our company’s headquarters, built on the colony’s land. Run it from 🚢 Vessels.", "_placeholder": true },
     {
       "id": "landing_hub",
       "label": "Landing hub",

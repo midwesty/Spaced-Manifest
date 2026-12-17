@@ -214,6 +214,19 @@
     "giveMul": 0.25,
     "hireCost": 400,
     "bigPrize": ["frigate", "brute", "carrier"],
+    "ground": {
+      "_about": "v0.173: ground headquarters (the unified-building pilot): rented in a settlement where the front or company is known, or built on our own colony's land. Built with the ship's deck tools; floors grow upward; it can't fly.",
+      "costMul": 0.6,
+      "rentBase": 200,
+      "rentPerSize": 2,
+      "grid": [24, 14],
+      "sizes": [
+        { "id": "small", "label": "Small", "about": "A shopfront with rooms above it.", "w": 10, "h": 6 },
+        { "id": "medium", "label": "Medium", "about": "A good-sized building on its own lot.", "w": 14, "h": 8 },
+        { "id": "large", "label": "Large", "about": "A whole block: room for everything.", "w": 18, "h": 10 }
+      ],
+      "template": [["bridge", 0, 0.8, 0.2], ["reactor", 0, 0.15, 0.8], ["air_scrubber", 0, 0.4, 0.8], ["water_reclaimer", 0, 0.65, 0.8], ["galley", 0, 0.85, 0.8], ["quarters", 0, 0.15, 0.2], ["quarters", 0, 0.35, 0.2], ["quartermaster", 0, 0.55, 0.2]]
+    },
     "grid": [30, 16],
     "decks": ["Main deck", "Lower deck"],
     "captain": { "first": "Acting", "last": "Captain" },

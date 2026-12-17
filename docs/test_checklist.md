@@ -956,3 +956,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Space → Factions → 🏛 Politics: seats per system. Lobby with the company; own an official with a front.
 - [ ] With a majority, pass a law (legalise a banned good, tariffs, friendly courts) and repeal one.
 - [ ] In an election you're backing, rig it through a front.
+
+## v0.173 — ground headquarters (pilot)
+- [ ] With a front known in a system (or one of our colonies there): 🏠 Rent a plot or build at our colony…, pick a size and pay. Take charge of it: one floor, the basics built; add a floor; build a ⭐ Special room.
+- [ ] Exterior: it stands on a lot under the sky. At a colony it shows on the colony map as Headquarters.
+- [ ] Rent comes out weekly. Tell Claude how the building tools feel here: that decides how colonies move over.

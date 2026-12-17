@@ -476,6 +476,25 @@ def steps(pg, name):
                             if pg.evaluate("SIM.S.order.some(id => SIM.S.people[id].state === 'asleep')"): errors.append(f'{name}: the front ship has sleepers aboard')
                             if pg.evaluate("SIM.vesselKind() !== 'front' || /Only/.test(SIM.canBuild('safe_house', 0, 0, {}) || '')"): errors.append(f'{name}: the front ship cannot build its special rooms')
                             pg.click('#helmback'); pg.wait_for_timeout(2000)
+                    # v0.173: a ground headquarters (the pilot)
+                    pg.click('[data-tab="missions"]'); pg.click('[data-msub="factions"]'); pg.wait_for_timeout(300)
+                    if pg.locator('#frontscard [data-gset]').count() < 1: errors.append(f'{name}: no ground headquarters option on the front')
+                    else:
+                        pg.locator('#frontscard [data-gset]').first.click(); pg.wait_for_selector('#ggo')
+                        if pg.locator('#tipcard').count(): pg.click('#tipok'); pg.wait_for_timeout(200)
+                        if pg.locator('input[name="gwhere"]').count() < 1: errors.append(f'{name}: nowhere offered for a ground headquarters: ' + pg.inner_text('.sheet')[:200])
+                        else:
+                            pg.locator('[data-gsize="medium"]').click(); pg.wait_for_timeout(200); pg.fill('#gnm', 'Lantern House'); no_overflow(pg, name, 'ground setup'); pg.click('#ggo'); pg.wait_for_timeout(2500)
+                            gh = pg.evaluate("(() => { const F = SIM.fronts()[0]; return F && F.ground && SIM.S.localSt[F.ground] ? F.ground : ''; })()")
+                            if not gh: errors.append(f'{name}: setting up the ground headquarters failed')
+                            else:
+                                pg.click('[data-msub="factions"]'); pg.wait_for_timeout(300); pg.locator(f'[data-hqhelm="{gh}"]').first.click(); pg.wait_for_timeout(2500)
+                                if not pg.evaluate("!!(SIM.S.hqShip && SIM.S.hqShip.ground)"): errors.append(f'{name}: could not take charge of the ground headquarters')
+                                else:
+                                    pg.click('[data-tab="ship"]'); pg.wait_for_timeout(400)
+                                    if pg.locator('[data-ext]').count(): pg.click('[data-ext]'); pg.wait_for_timeout(1500); shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_5h11_ground_hq.png')
+                                    pg.click('#helmback'); pg.wait_for_timeout(2000)
+                                pg.evaluate(f"(() => {{ delete SIM.S.localSt['{gh}']; }})()")
                     pg.evaluate(f"(() => {{ delete SIM.S.localSt['{hq}']; }})()")
         # v0.171: a smuggling run from the front's services
         if pg.evaluate("SIM.fronts().length"):

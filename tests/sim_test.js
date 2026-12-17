@@ -3871,5 +3871,19 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(A.S.gl.some(e => e.k === 'law' && e.law === 'tariff'), 'laws go into the shared galaxy record');
   A.S.campaigns = { [vs[0].id]: { who: 'us', spend: 0, until: Date.now() + 9e6, at: A.S.t } }; const s0 = A.electionSupport ? A.electionSupport(vs[0].id) : 0; ok(A.rigElection(vs[0].id, F.id) === '' && A.S.campaigns[vs[0].id].rig === F.id, 'a front rigs an election'); if (A.electionSupport) ok(A.electionSupport(vs[0].id) > s0, 'and support jumps');
 }
+// ---- 173. v0.173: ground headquarters (the unified-building pilot) ----
+{
+  const fl = Object.assign(data(), { fleet: load('fleet.json') }), A = freshSim(); A.setData(fl); A.setClock(() => Date.UTC(2026, 11, 16, 7)); A.newGame(1731); A.createCaptain({ name: { first: 'G', last: 'Round' } }); A.econ().treasury = 90000;
+  const sys = A.S.map.systems.find(q => q.id !== A.D.cluster.home.id && A.villagesIn(q.id).length && A.factionsIn(q.id).length); A.S.map.here = sys.id; A.S.map.trip = null; Object.assign(A.S.res, { metals: 9000, parts: 9000, silicates: 9000 });
+  A.foundFront('Blue Lantern', sys.id); const F = A.fronts()[0], org = { kind: 'front', id: F.id }, sp = A.groundSpots(org); ok(sp.some(x => x.kind === 'rent' && x.rent > 0), 'settlements where the front is known can be rented: ' + sp.length);
+  const v = sp.find(x => x.kind === 'rent'); ok(/size/.test(A.groundWhy({ org, where: 'rent', place: v.id, name: 'Lantern House', share: 1 })), 'needs a size');
+  const c = A.groundCost(1); ok(c.credits > 0 && c.credits < A.hqCost(1).credits, 'cheaper than a ship');
+  const r = A.groundStart({ org, where: 'rent', place: v.id, size: 'medium', name: 'Lantern House', share: 1 }); ok(r.pack && F.ground === r.id && F.groundAt.rent === v.rent, 'rented and linked');
+  const X = freshSim(); X.setData(fl); X.newGame(9); X.createCaptain(Object.assign({}, fl.fleet.hq.captain)); ok(X.makeHQShip(r.pack) === '' && X.S.hqShip.ground && X.S.decks.length === 1 && X.S.map.here === sys.id, 'a one-floor building where it was rented');
+  ok(X.S.rooms.filter(q => q.type !== 'lift').length >= 6, 'with the basics built (' + X.S.rooms.length + ' rooms)'); ok(/building/.test(X.canTravel(A.S.map.systems.find(q => q.id !== sys.id).id)), 'it can’t fly');
+  X.S.res.metals = 999; X.S.res.parts = 999; const lv0 = X.S.decks[0].level; ok(X.addDeck() === '' && X.S.decks[1].level > lv0 && /Floor/.test(X.S.decks[1].name), 'floors grow upward');
+  const t0 = A.econ().treasury; A.S.t += 7 * A.DAY; A.groundWeek(); ok(A.econ().treasury === t0 - v.rent, 'the rent is paid weekly');
+  if (A.foundColony) {} A.S.colonies = A.S.colonies || [];
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);
