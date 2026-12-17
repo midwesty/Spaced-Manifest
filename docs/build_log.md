@@ -1,5 +1,10 @@
 # Build log
 
+## v0.183.0 — genetics pass, step 9b: splicing people (the gestation tank) (Dec 16, 2026)
+- A cloning lab upgraded to Mk II becomes a gestation tank. 👶 Gestation tank on the Animals screen: pick two people with DNA banked, living or gone (the same people picker), and Start (20 medicine, 2 exotics).
+- After an embryo check (2 days, a good chance it takes) the child grows for about 30 days, then is born aboard with both as parents. They inherit from both like any baby, born-with exposure included, and the birth is logged as from the gestation tank.
+- The lab refuses anyone who shares family back to their great-grandparents, and a clone counts as the person it was copied from (a clone and its original can't be spliced, and a clone's family is the original's).
+- Each tank grows one child at a time, and tanks don't use the animal lab slots. 🔬 In the lab shows them with 👶.
 ## v0.182.0 — genetics pass, step 9a: gene splicing animals (Dec 16, 2026)
 - Animals of different body classes can't crossbreed, but now they can be gene-spliced in the mutation lab: Gene-splice with on the herd card (8 medicine, 2 exotics). It uses a lab slot and goes through the same stages as a cross (embryo check, gestation, youngster).
 - About a 30% chance it takes (better with crew on mutation trials, up to 60%), and only a 10% chance it's fertile. Backcrossing, fertile parents and Fertility work still help, so splices behave like crossbreeds.

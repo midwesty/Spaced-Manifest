@@ -1344,6 +1344,13 @@
    "title": "Something's loose",
    "text": "A Volatile animal can turn into a monster and break out of the pens. While it's loose it wrecks rooms and goes for the crew. Catch it from the Animals screen: your best animal handler goes, and the odds rise with their animal care skill (a miss gets them hurt). If nobody catches it in a few days, security puts it down. Turn breakouts off in Menu → settings if you'd rather not.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:tank",
+   "cat": "crew",
+   "title": "The gestation tank",
+   "text": "Upgrade a cloning lab to Mk II and it can grow a child spliced from two people's banked DNA, even someone long gone. Pick the two, start it, and after an embryo check and about a month in the tank a baby is born aboard with both as parents, inheriting from both (exposure too). The lab won't splice people who share family back to their great-grandparents, and a clone counts as the person it was copied from.",
+   "_placeholder": true
   }
  ],
  "fixes": {

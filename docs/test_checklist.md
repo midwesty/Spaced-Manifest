@@ -1007,3 +1007,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 ## v0.182 — gene splicing animals
 - [ ] Two herds of different body classes (e.g. dogs and chickens) with a mutation lab: Gene-splice with appears; the splice goes to 🔬 In the lab and may be born as a ⧓ breed.
+
+## v0.183 — splicing people
+- [ ] Upgrade a cloning lab to Mk II: 👶 Gestation tank on the Animals screen lets you pick two people and Start.
+- [ ] Related people (parent/child, siblings, cousins…) or a clone and its original: refused, with the reason.
+- [ ] About a month later a baby is born with both as parents.

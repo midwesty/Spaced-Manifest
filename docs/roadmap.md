@@ -21,7 +21,7 @@ Updated: Dec 12, 2026 (after v0.103.0).
   6. [x] v0.178 Fertility: breeding always fertile; crossbreeding and splicing start sterile with a chance to be fertile (20% at the embryo check, raised by backcrossing and gene-lab work); clones as fertile as the original (sterile hybrids keep the copying-error chance).
   7. [x] v0.179 Naming (rename until registered), registry (3 true-breeding generations), Codex following the ark through portals.
   8. [x] v0.180 looks, blends and 10 combos; v0.181 Volatile quirks, monsters, breakouts. Looks: rich, data-driven combinations (per class, per type, per tier, blended looks for any two types at tier 2+, ~10 signature combos to start, more later), Volatile quirks, monsters, breakouts (switch).
-  9. [~] v0.182 animal splicing done. Splicing: animals, then people (relatedness block to great-grandparents, clones count as one person, gestation tank as a cloning-lab upgrade).
+  9. [x] v0.182 animals, v0.183 people (gestation tank). Splicing: animals, then people (relatedness block to great-grandparents, clones count as one person, gestation tank as a cloning-lab upgrade).
   10. Proven protocols, crew reactions, selling registered breeds through the company (warehouse), balance pass.
   - The long game Mat wants: max one type over generations (born tiers strain half as much), then add a second type to that line, cross it with others; hybrids can be sold and shared at any point while lines keep improving. One animal pushed through many types in its own lifetime goes Volatile.
 - [ ] Later (needs fleet check-ins, ask Mat first): share registered breeds with other players' Codex.

@@ -4004,5 +4004,21 @@ SIM.advance(1440 * 2); sane(SIM.S);
   S.labJobs = []; S.cfg.switches.labStages = false; let t = 0; while (!S.herds.some(h => h.src === 'hybrid') && t++ < 80) A.splice(dogs.id, hens.id);
   const hy = S.herds.find(h => h.src === 'hybrid'); ok(hy && hy.hybrid.spliced && hy.hybrid.label.includes('⧓'), 'sooner or later a splice is born: ' + (hy && hy.hybrid.label));
 }
+
+// ---- 183. v0.183: splicing people in the gestation tank ----
+{
+  const A = freshSim(); A.newGame(1831); A.createCaptain({ name: { first: 'G', last: 'Tank' } }); const S = A.S;
+  S.res.metals = 9000; S.res.parts = 2000; S.res.medicine = 500; S.res.exotics = 50; S.res.crystals = 300;
+  const ppl = S.order.map(id => S.people[id]).filter(q => !q.isCaptain && !A.isAlien(q)); const [a, b, c] = ppl; for (const q of [a, b, c]) if (!S.genes['person:' + q.id]) S.genes['person:' + q.id] = { kind: 'person', label: A.fullName(q) };
+  ok(A.personSpliceWhy(a.id, b.id).includes('gestation tank'), 'needs a gestation tank first');
+  { let sp = null; for (let y = 11; y <= 13 && !sp; y++) for (let x = 6; x <= 25 && !sp; x++) if (!A.canBuild('cloning_lab', x, y, {})) sp = [x, y]; ok(sp && A.build('cloning_lab', sp[0], sp[1], {}) === '', 'built a cloning lab'); S.rooms.forEach(r => { r.built = true; r.cond = 100; if (r.type === 'cloning_lab') r.mk = 2; }); if (A.relink) A.relink(); }
+  const tanks = A.gestTanks(); ok(tanks === 1, 'a Mk II cloning lab is a gestation tank (' + tanks + ')');
+  c.parents = [a.id]; ok(A.relatedWithin(a, c, 3), 'a parent and child are related'); const g1 = { id: 'GG1' }; S.people.GG1 = Object.assign({}, a, { id: 'GG1', parents: [], cloneOf: null }); a.parents = ['GG1']; b.parents = []; const bb = Object.assign({}, b); 
+  ok(!A.relatedWithin(a, b, 3), 'strangers are not');
+  const cl = Object.assign({}, b, { id: 'CL1', cloneOf: b.id, parents: [] }); S.people.CL1 = cl; ok(A.relatedWithin(b, cl, 3), 'a clone counts as the same person');
+  if (tanks) { ok(A.personSpliceWhy(a.id, b.id) === '', 'two unrelated people can be spliced: ' + A.personSpliceWhy(a.id, b.id)); const n0 = S.order.length; ok(A.personSplice(a.id, b.id) === '', 'started');
+    S.labJobs[0].until = S.t; A.labJobsDay(); const j = S.labJobs[0]; if (j) { j.until = S.t; A.labJobsDay(); ok(S.order.length === n0 + 1 && S.people[S.order[S.order.length - 1]].parents.length === 2, 'a child is born from the tank with both as parents'); } else ok(true, 'the embryo didn’t take this time'); }
+  ok(A.labBusy() === 0, 'people in the tank don’t use the animal lab slots');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

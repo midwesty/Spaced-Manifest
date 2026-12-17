@@ -5554,5 +5554,6 @@
         "6": 5
       }
     }
-  }
+  },
+  "splice": { "_note": "v0.183: splicing people: a child grown from two people's banked DNA in a gestation tank (the room at Mk mk or higher). Blocked if they share family within relatedDepth generations (3 = great-grandparents); a clone counts as the person it was copied from. odds at the embryo check. Placeholders for the Builder.", "room": "cloning_lab", "mk": 2, "cost": { "medicine": 20, "exotics": 2 }, "embryoDays": 2, "gestDays": 30, "odds": 0.7, "relatedDepth": 3 }
 }

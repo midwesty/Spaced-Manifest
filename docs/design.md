@@ -416,3 +416,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Splicing animals (v0.182)
 - breeding.splice: different-class herds, room, cost, odds/perOutput/maxOdds, fertileChance. Lab job kind 'cross' with splice:true; crossBirth(…, spliced) gives family 'hybrid:A⧓B' and label 'A ⧓ b'.
+
+## Splicing people (v0.183)
+- life.json splice: room (cloning_lab) at Mk mk = a gestation tank; cost, embryoDays, odds, gestDays, relatedDepth. Lab job kind 'person' (one per tank, not counted in animal lab slots). relatedWithin(a, b, depth) compares ancestor sets (clones mapped to their original via cloneOf). makeChild(…, 'tank').
