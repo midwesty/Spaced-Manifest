@@ -2,6 +2,14 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.226.0",
+   "date": "Dec 17, 2026",
+   "title": "Lighter 3D setting",
+   "items": [
+    "Settings → Lighter 3D: draws the 3D views at a lower resolution, so they run smoother on phones: the Game Room, pool, Hot Dose, battles, the live view and the ship views. Desktop stays sharp unless you turn it on. It takes effect the next time a 3D view opens."
+   ]
+  },
+  {
    "v": "v0.225.0",
    "date": "Dec 17, 2026",
    "title": "live voice in the Game Room, with captions",

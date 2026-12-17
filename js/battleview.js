@@ -16,7 +16,7 @@ function scene3d(host, B, D, SIMS, hooks) { const ME = hooks.me || 'gale';
   if (!T || !root.V3D || !root.V3D.ok) return null;
   const cv = document.createElement('canvas'); cv.className = 'bcanvas'; cv.setAttribute('aria-hidden', 'true'); host.appendChild(cv);
   let r; try { r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: false }); } catch (e) { cv.remove(); return null; }
-  r.setPixelRatio(Math.min(2, root.devicePixelRatio || 1)); r.setClearColor(0x05060a);
+  r.setPixelRatio(root.GFXPR ? root.GFXPR() : Math.min(2, root.devicePixelRatio || 1)); r.setClearColor(0x05060a);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, 0.1, 2000); scene.add(new T.AmbientLight(0xffffff, 0.55)); const sun = new T.DirectionalLight(0xfff0d8, 1.1); sun.position.set(-60, 40, 30); scene.add(sun);
   // the system you're in: its star off to one side, stars all round
   { const g = new T.BufferGeometry(), n = 900, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, rr = 600 + Math.random() * 300, s = Math.sqrt(1 - u * u); p[i * 3] = Math.cos(th) * s * rr; p[i * 3 + 1] = u * rr; p[i * 3 + 2] = Math.sin(th) * s * rr; }

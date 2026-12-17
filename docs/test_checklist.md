@@ -1213,3 +1213,5 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.225 — live voice
 - [ ] Two devices in the same bar (after the hub v6 update): both press 🔊. Within a few seconds, holding V or 🎙 Hold to talk is heard on the other side.
 - [ ] Walk apart: the voice fades. Open mic works. Captions show what you said (Chrome/Safari).
+## v0.226 — Lighter 3D
+- [ ] Settings → Lighter 3D, then open the Game Room on a phone: softer but smoother.

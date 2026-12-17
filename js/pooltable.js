@@ -22,7 +22,7 @@ function open(o) {   // o: { host, G (from POOL.newGame), me (player id), names,
   const host = el.querySelector('.plhost'), hudEl = el.querySelector('.plhud');
   const cv = document.createElement('canvas'); cv.className = 'plcanvas'; cv.tabIndex = 0; cv.setAttribute('aria-label', 'The pool table. Arrow keys aim; Shift with arrows for fine aim.'); host.appendChild(cv);
   let r; try { r = new T.WebGLRenderer({ canvas: cv, antialias: true }); } catch (e) { el.remove(); o.ui.toast('This device can’t show the table.'); return null; }
-  r.setPixelRatio(Math.min(2, root.devicePixelRatio || 1)); r.setClearColor(space ? 0x0a0418 : 0x0b0d12);
+  r.setPixelRatio(root.GFXPR ? root.GFXPR() : Math.min(2, root.devicePixelRatio || 1)); r.setClearColor(space ? 0x0a0418 : 0x0b0d12);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, 0.01, 50); scene.add(new T.HemisphereLight(0xffffff, 0x303030, space ? 0.6 : 1.0)); const L1 = new T.DirectionalLight(0xffffff, space ? 0.5 : 0.8); L1.position.set(0.5, 3, 1); scene.add(L1);
   const toon = c => new T.MeshToonMaterial({ color: c }), basic = (c, op) => new T.MeshBasicMaterial({ color: c, transparent: op != null, opacity: op == null ? 1 : op });
   // the table

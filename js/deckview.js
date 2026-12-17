@@ -145,7 +145,7 @@ function overlayInfo0(kind, r, S, D, SIM) {
 function create(container, opts) {
   opts = opts || {};
   if (!ok) return null;
-  const R = new T.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setClearColor(0x0b1120);
+  const R = new T.WebGLRenderer({ antialias: true }); R.setPixelRatio(window.GFXPR ? window.GFXPR() : Math.min(devicePixelRatio || 1, 2)); R.setClearColor(0x0b1120);
   const cv = R.domElement; cv.setAttribute('aria-hidden', 'true'); cv.style.display = 'block'; cv.style.width = '100%'; cv.style.touchAction = 'none';
   const wrap = document.createElement('div'); wrap.className = 'dvwrap'; wrap.appendChild(cv); container.appendChild(wrap); cv.addEventListener('webglcontextlost', () => { cv.dataset.lost = '1'; }); cv.addEventListener('webglcontextrestored', () => { delete cv.dataset.lost; });
   const scene = new T.Scene();

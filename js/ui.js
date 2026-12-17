@@ -178,6 +178,7 @@ function roomSoundTick() {   // v0.191: room sounds follow the deck camera; capt
     if (UI.settings.captions && (keys.length || ev) && D.audio.ambience) { if (!cap) { cap = document.createElement('div'); cap.className = 'deckcap'; cap.setAttribute('aria-hidden', 'true'); host.appendChild(cap); } cap.textContent = ev + keys.map(k => '[' + ((D.audio.ambience[k] || {}).caption || k) + ']').join(' '); cap.hidden = false; }
     else if (cap) cap.hidden = true; } catch (e) {} }
 setInterval(roomSoundTick, 400);
+window.GFXPR = () => UI.settings.lowRes ? Math.min(1, window.devicePixelRatio || 1) * 0.75 : Math.min(2, window.devicePixelRatio || 1);   // v0.226: the Lighter 3D setting
 function applySettings() {
   document.body.classList.toggle('big', !!UI.settings.big); applyWide();
   if (window.V3D && V3D.setLook && V3D.getLook() !== (UI.settings.deckLook || 'new')) { V3D.setLook(UI.settings.deckLook || 'new'); if (UI.deck && UI.deck.relook) UI.deck.relook(); }   // v0.186
@@ -4087,6 +4088,7 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="sbig"${st.big ? ' checked' : ''} style="width:22px;height:22px"> Larger text</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="scalm"${st.calm ? ' checked' : ''} style="width:22px;height:22px"> Reduce motion</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sflat"${st.flat ? ' checked' : ''}${V3D.ok ? '' : ' disabled'} style="width:22px;height:22px"> Flat 2D graphics (faster on older phones)${V3D.ok ? '' : ' — this device has no 3D support'}</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="slowres"${st.lowRes ? ' checked' : ''} style="width:22px;height:22px"> Lighter 3D (lower resolution in the Game Room, pool, battles and the live view; smoother on phones)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spaper"${st.paperPop ? ' checked' : ''} style="width:22px;height:22px"> Open The Daily Gale each morning</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sevs"${st.eventSlow !== false ? ' checked' : ''} style="width:22px;height:22px"> Slow to 1× while an event plays out</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spw"${st.pauseWarn !== false ? ' checked' : ''} style="width:22px;height:22px"> Pause when sensors warn of a hazard</label>
@@ -4139,7 +4141,7 @@ function viewMenu(m) {
   { const r = $('#suis'); if (r) { r.oninput = e => { st.uiScale = +e.target.value; $('#suisv').textContent = Math.round(st.uiScale * 100) + '%'; applySettings(); }; } }
   { const c = $('#scb'); if (c) c.onchange = e => { st.cb = e.target.value; applySettings(); toast(st.cb ? 'Colours changed.' : 'Standard colours.'); }; }
   { const b = $('#skeys'); if (b) b.onclick = openKeys; const ph = $('#sphoto'); if (ph) ph.onclick = () => { UI.tab = 'ship'; renderGame(); setTimeout(() => photoMode(true), 300); }; const pp = $('#sphotos'); if (pp) pp.onclick = openPhotos; const sl = $('#sslots'); if (sl) sl.onclick = openSlots; const mu = $('#smusic'); if (mu) mu.onclick = openMusic; }
-  $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); };
+  $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); }; $('#slowres').onchange = e => { st.lowRes = e.target.checked; saveSettings(); toast('Takes effect the next time a 3D view opens.'); };
   wireStanding($('#main'));
   $('#spaper').onchange = e => { st.paperPop = e.target.checked; applySettings(); };
   $('#sevs').onchange = e => { st.eventSlow = e.target.checked; applySettings(); };

@@ -1,5 +1,7 @@
 # Build log
 
+## v0.226.0 — Lighter 3D setting (Dec 17, 2026)
+- **Settings → Lighter 3D**: draws the 3D views at a lower resolution, so they run smoother on phones: the Game Room, pool, Hot Dose, battles, the live view and the ship views. Desktop stays sharp unless you turn it on. It takes effect the next time a 3D view opens.
 ## v0.225.0 — live voice in the Game Room, with captions (Dec 17, 2026)
 - **🔊 Live voice** with fleetmates in the same room (needs the fleet sheet, version 6). The voice goes straight between browsers. Only the few setup messages ride along with the room check-ins, so it takes a few seconds to connect, and no audio ever touches the sheet.
 - **Push to talk** by default: hold **V** (change it in Settings → Keys) or the big 🎙 Hold to talk button (works on phones). Or tick **Open mic**.

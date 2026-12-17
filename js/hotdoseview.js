@@ -31,7 +31,7 @@ function open(o) {   // o: { host, G (HD.newGame), me (player id or null to watc
   const host = el.querySelector('.plhost'), bar = el.querySelector('#hdbar'), panel = el.querySelector('#hdpanel'), capEl = el.querySelector('.plcap');
   const cv = document.createElement('canvas'); cv.className = 'plcanvas'; cv.tabIndex = 0; cv.setAttribute('aria-label', 'The Hot Dose table. Drag to look around. Everything you can do is in the panel.'); host.appendChild(cv);
   let r; try { r = new T.WebGLRenderer({ canvas: cv, antialias: true }); } catch (e) { el.remove(); o.ui.toast('This device can’t show the table.'); return null; }
-  r.setPixelRatio(Math.min(2, root.devicePixelRatio || 1)); r.setClearColor(0x0a0d14);
+  r.setPixelRatio(root.GFXPR ? root.GFXPR() : Math.min(2, root.devicePixelRatio || 1)); r.setClearColor(0x0a0d14);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(40, 1, 0.01, 30); scene.add(new T.HemisphereLight(0xffffff, 0x203040, 0.9)); const L1 = new T.DirectionalLight(0xffffff, 0.7); L1.position.set(0.6, 3, 1); scene.add(L1);
   // the lab table
   const RAD = 0.75; scene.add(mesh(new T.CylinderGeometry(RAD, RAD * 0.95, 0.06, 40), toon(0x2a3340), [0, -0.03, 0])); scene.add(mesh(new T.TorusGeometry(RAD, 0.02, 6, 48), toon(0x8fa0b0), [0, 0, 0], [Math.PI / 2, 0, 0]));

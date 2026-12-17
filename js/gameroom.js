@@ -36,7 +36,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   // ---------- 3D ----------
   const cv = document.createElement('canvas'); cv.className = 'grcanvas'; cv.setAttribute('aria-hidden', 'true'); host.appendChild(cv);
   let r; try { r = new T.WebGLRenderer({ canvas: cv, antialias: true }); } catch (e) { el.remove(); document.body.classList.remove('inroom'); o.ui.toast('This device can’t show the 3D room.'); return null; }
-  r.setPixelRatio(Math.min(2, root.devicePixelRatio || 1)); r.setClearColor(0x05060a);
+  r.setPixelRatio(root.GFXPR ? root.GFXPR() : Math.min(2, root.devicePixelRatio || 1)); r.setClearColor(0x05060a);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(55, 1, 0.05, 200);
   scene.add(new T.HemisphereLight(0xcfd8ff, 0x2a2018, 1.0)); const key = new T.DirectionalLight(0xfff0dc, 0.8); key.position.set(4, 10, 6); scene.add(key);
   for (const [x, z, c] of [[-5, 4, 0xffc070], [2, 1, 0xfff0e0], [-4.5, -1.2, 0xffe0b0], [6, 3, hx(V.kinds[o.venue.kind] ? V.kinds[o.venue.kind].neon : '#ffffff')]]) { const L = new T.PointLight(c, 0.9, 9); L.position.set(x, 3.4, z); scene.add(L); }

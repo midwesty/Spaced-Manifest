@@ -41,7 +41,7 @@ function labelPlane(text, w, h, color, size) {
 }
 function renderer(container, aspect, maxH) {
   const r = new T.WebGLRenderer({ antialias: true, alpha: false });
-  r.setPixelRatio(Math.min(root.devicePixelRatio || 1, 2));
+  r.setPixelRatio(root.GFXPR ? root.GFXPR() : Math.min(root.devicePixelRatio || 1, 2));
   r.setClearColor(0x0b1120);
   const cv = r.domElement; cv.setAttribute('aria-hidden', 'true'); cv.style.display = 'block'; cv.style.width = '100%'; cv.style.borderRadius = '12px'; cv.style.touchAction = 'pan-y';
   container.appendChild(cv); cv.addEventListener('webglcontextlost', () => { cv.dataset.lost = '1'; }); cv.addEventListener('webglcontextrestored', () => { delete cv.dataset.lost; });
