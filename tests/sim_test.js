@@ -4166,5 +4166,20 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(old({ pass: 'pw', ship: A, act: 'sync' }).drive === false && old({ pass: 'pw', ship: A, act: 'dsave', data: 'x' }).code === 'drive', 'without Drive permission the hub says what to do');
   ok(!old({ pass: 'pw', ship: A, act: 'stfound', id: 'stBIGTWO', name: 'B', sys: 's', data: big }).ok, 'and big stations are still refused');
 }
+// ---- 202. v0.202: fleet records board and challenges ----
+{
+  const mk = (seed, id, nm) => { const X = freshSim(); X.newGame(seed); X.createCaptain({ name: { first: nm, last: 'Cap' } }); X.S.fh = { id, joined: true, members: [], outbox: [], out: {}, inbox: [], feed: [], gales: {} }; return X; };
+  const A = mk(2021, 'shipAAAA', 'A'), B = mk(2022, 'shipBBBB', 'B');
+  const sync = () => { const ia = A.fleetInfo(), ib = B.fleetInfo(); A.S.fh.members = [{ id: 'shipAAAA', ship: 'Gale', status: 'active', info: ia }, { id: 'shipBBBB', ship: 'Lark', status: 'active', info: ib }]; B.S.fh.members = A.S.fh.members.map(m => Object.assign({}, m)); A.fcTick(); B.fcTick(); };
+  sync(); const bd = A.fleetBoard(); ok(bd.ships.length === 2 && bd.stats.length === A.D.rec.stats.length, 'the board has every ship and every stat');
+  ok(A.fcNew({ stat: 'meals', kind: 'most', days: 1 }) === '', 'start a challenge'); ok(A.S.fh.outbox.some(p => /New challenge/.test(p.text)), 'it is posted to the fleet');
+  ok(A.fcNewWhy({ stat: 'nope', kind: 'most', days: 1 }) !== '', 'a bad challenge is refused');
+  sync(); ok(B.fcAll().length === 1, 'the other ship sees it'); A.advance(A.DAY * 2); sync();
+  const c = A.fcAll()[0]; const st = A.fcStanding(c); ok(st.rows.length >= 1 && st.rows.some(r => r.id === 'shipAAAA' && r.d > 0), 'progress is counted from the start (' + JSON.stringify(st.rows) + ')');
+  A.S.fh.chal.mine[0].end = Date.now() - 1; sync(); ok(A.fcStanding(A.fcAll()[0]).over, 'the challenge ends');
+  ok((A.S.ribbons || []).length === 1 && (B.S.ribbons || []).length === 0, 'only the winner gets a ribbon');
+  ok(A.recStats().find(x => x.id === 'ribbons').value === 1, 'ribbons show in the voyage stats');
+  ok(A.fcNew({ stat: 'jumps', kind: 'first', target: 0, days: 1 }) !== '', 'first-to needs a number');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

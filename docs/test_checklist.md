@@ -1100,3 +1100,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Menu → 💾 Saved games → Fleet Drive: an Auto copy appears after a game day; Save to Drive makes a named one; Load / Roll back works; on another device in the fleet too.
 - [ ] Menu → 🖼 Photos: share a photo with the fleet and send one to a friend. They see a 📷 line in the log and the photo under Fleet album / Sent to us.
 - [ ] A big station saves without the "too big" warning.
+## v0.202 — fleet records and challenges
+- [ ] Space → Comms → 🏆 Records board: both ships' numbers, 🥇 on leaders, search and groups work.
+- [ ] 🎯 Start a challenge (most meals in 1 day). Your friend sees it after a check-in; both see who's leading. When it ends, the winner gets a 🎀 and a log line.

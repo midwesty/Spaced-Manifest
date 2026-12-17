@@ -1028,6 +1028,13 @@ def steps(pg, name):
         pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
     except Exception as ex: errors.append(f'{name}: fleet Drive saves/photos: {ex}')
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_selector('[data-flview]', timeout=8000)
+    if pg.locator('#flboard').count():   # v0.202: records board and challenges
+        pg.click('#flboard'); pg.wait_for_selector('#fbtable')
+        if pg.locator('#fbtable tbody tr').count() < 10: errors.append(f'{name}: fleet records board is empty')
+        pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_13e_board.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+        pg.click('#flchalnew'); pg.wait_for_selector('#cngo'); pg.select_option('#cnstat', 'meals'); pg.click('#cngo'); pg.wait_for_timeout(300)
+        if pg.locator('#flchal li').count() < 1: errors.append(f'{name}: the new challenge is not listed')
+    else: errors.append(f'{name}: no fleet records card')
     food = pg.evaluate('SIM.S.res.food'); n0 = pg.evaluate('SIM.S.order.length')
     pg.locator('[data-flview]').first.click(); pg.wait_for_selector('#arok'); pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_13a_arrivals.png'); pg.click('#arok'); pg.wait_for_timeout(500)
     if pg.evaluate('SIM.S.order.length') != n0 + 2: errors.append(f'{name}: the two crew did not come aboard')

@@ -1,5 +1,11 @@
 # Build log
 
+## v0.202.0 — fleet records board and challenges (Dec 17, 2026)
+- Space → Comms has a new **🏆 Fleet records and challenges** card (no fleet sheet update needed: it rides in the check-ins).
+- **🏆 Records board**: every ship's voyage stats side by side (all 33 from Records), with 🥇 on the leader of each. Search, or pick a group. A fleet ship's card also lists its stats.
+- **🎯 Challenges**: anyone can start one, like a board post: "most meals eaten in 3 days", "first to 5 more babies born", with an optional note. Each ship counts from where it was when it first saw the challenge; every game checks the numbers itself. The card shows who's leading and how long is left.
+- The winner gets a 🎀 **ribbon** (and the crew cheer); the whole fleet hears about it. Ribbons count in Records → Stats.
+- Up to 3 challenges open per ship; 1, 3 or 7 real days (data/records.json, fleetChal).
 ## v0.201.0 — the fleet sheet's Drive: saves, photos, big stations (Dec 17, 2026)
 - **Needs the fleet sheet update (hub version 5).** Until the host updates, everything works as before and these buttons say they need it. Steps for the host:
   1. Open the fleet Sheet → Extensions → Apps Script. Select everything in Code.gs and paste the new hub/Code.gs over it. Save.

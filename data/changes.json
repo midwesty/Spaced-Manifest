@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.202.0",
+   "date": "Dec 17, 2026",
+   "title": "fleet records board and challenges",
+   "items": [
+    "Space → Comms has a new 🏆 Fleet records and challenges card (no fleet sheet update needed: it rides in the check-ins).",
+    "🏆 Records board: every ship's voyage stats side by side (all 33 from Records), with 🥇 on the leader of each. Search, or pick a group. A fleet ship's card also lists its stats.",
+    "🎯 Challenges: anyone can start one, like a board post: \"most meals eaten in 3 days\", \"first to 5 more babies born\", with an optional note. Each ship counts from where it was when it first saw the challenge; every game checks the numbers itself. The card shows who's leading and how long is left.",
+    "The winner gets a 🎀 ribbon (and the crew cheer); the whole fleet hears about it. Ribbons count in Records → Stats.",
+    "Up to 3 challenges open per ship; 1, 3 or 7 real days (data/records.json, fleetChal)."
+   ]
+  },
+  {
    "v": "v0.201.0",
    "date": "Dec 17, 2026",
    "title": "the fleet sheet's Drive: saves, photos, big stations",

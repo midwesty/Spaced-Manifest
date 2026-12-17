@@ -474,3 +474,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 - New tab Files [id, at, owner, ownerName, kind save|photo, slot, name, day, v, to, cap, fileId, size]; Drive folder from ScriptProperties DRIVE_FOLDER (made on first use) with saves/, photos/, stations/. Acts: dsave (keeps saveKeep=5 per slot, 12 slots), dlist, dload, ddel, phput (to '' | 'fleet' | shipId; 60 per ship), phlist, phget, phdel (owner only). sync adds drive (bool) and photos (new for me since photoSince).
 - Stations: when the data is over 8 cells it goes to a Drive file and c1 holds 'DRIVE:<fileId>'; stData follows it. Max with Drive: stDriveMax.
 - Client: saves to Drive are packed (stPack) with fh.url/pass removed; loading restores this device's link. Auto backup once a game day after a check-in. The mock hub's shim has an in-memory DriveApp/Utilities.
+
+## Fleet records and challenges (v0.202)
+- fleetInfo adds rec (every Records stat, rounded) and chal { list: my challenges, p: { id: { d: progress since I first saw it, at } } }. S.fh.chal = { mine, base (my starting value per challenge), done }. fcTick() after each check-in settles finished ones: 'first' goes to the earliest report reaching the target, 'most' to the highest at the end; the winner's own game adds S.ribbons. No hub change.
