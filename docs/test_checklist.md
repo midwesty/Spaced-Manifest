@@ -1208,3 +1208,5 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.223 — slot machines
 - [ ] Walk to the slot machine cabinet → Play the slots. Spin both machines; wins are outlined (no flashing) and read out.
 - [ ] Settings → Saved games still opens the saved games screen.
+## v0.224 — tournaments
+- [ ] Pool table → 🏆 Run a tournament with 4+ crew. Play your match (or walk away). The bracket finishes; the winner shows on the trophy wall line at the pool table.

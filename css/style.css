@@ -655,3 +655,4 @@ body.calm .plview .plcap { transition:none }
 .slpanel .slcell { width:62px; height:58px; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:6px; border:2px solid transparent; background:#111722 }
 .slpanel .slcell.on { border-color:#ffd84a; background:#2a2410 } .slpanel .slg { font-size:1.5rem; line-height:1; font-weight:700 } .slpanel .sln { font-size:.6rem; color:#cbd; text-align:center; line-height:1.1 }
 @media (max-width: 480px) { .slpanel .slcell { width:52px; height:52px } .slpanel .slg { font-size:1.2rem } }
+.tulist li { display:block !important; margin:2px 0 }

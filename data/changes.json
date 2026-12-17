@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.224.0",
+   "date": "Dec 17, 2026",
+   "title": "the Game Room, part 13: tournaments and the trophy wall",
+   "items": [
+    "🏆 Run a tournament from the pool table: pick 8-ball or 9-ball, which of the crew in the room enter (up to 7), and an entry fee.",
+    "The bracket is drawn (odd numbers get byes). The crew's matches play out off the table by skill (agility, wit, patience, and how much they've had to drink); you play your own matches for real. Walking away from your match counts as losing it.",
+    "The champion takes the entry fees, gets a good mood for a few days, and their name goes on the venue's trophy wall (shown at the pool table), in the records and in the ship's stories."
+   ]
+  },
+  {
    "v": "v0.223.0",
    "date": "Dec 17, 2026",
    "title": "the Game Room, part 12: the slot machines",

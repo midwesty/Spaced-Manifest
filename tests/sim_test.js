@@ -4494,5 +4494,13 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(sc.lines.some(w => w.line === 1 && w.sym === 'seven' && w.n === 3 && w.pay === M.symbols[0].pay[3]), 'slots: a wild stands in on a line (seven, wild, seven)');
   ok(JSON.stringify(SL.spin(D, M, 77)) === JSON.stringify(SL.spin(D, M, 77)), 'slots: the same seed lands the same');
 }
+// ---- 224. v0.224: tournaments ----
+{
+  const A = freshSim(); A.newGame(224); A.createCaptain({ name: { first: 'T', last: 'Cup' } }); const S = A.S; const r = S.rooms.find(x => x.built && x.type !== 'cryo_bay'); r.type = 'lounge'; const v = A.venues()[0];
+  ok(A.tourneyMatch('a', 'b', 0.6, 0.4, 'd1') === A.tourneyMatch('a', 'b', 0.6, 0.4, 'd1'), 'tournaments: the same match on the same day ends the same way');
+  let aw = 0; for (let i = 0; i < 2000; i++) if (A.tourneyMatch('a', 'b', 0.8, 0.2, 'k' + i) === 'a') aw++; ok(aw > 1450 && aw < 1750, 'tournaments: the better player wins most of the time (' + aw + '/2000 at 80%)');
+  const cap = S.people[S.captain]; A.wallet(cap); const c0 = cap.cr; A.tourneyEnd(v.id, { game: '8-ball', champ: 'me', champName: 'T Cup', n: 4, pot: 20 });
+  ok(cap.cr === c0 + 20 && A.trophies(v.id).length === 1 && A.trophies(v.id)[0].name === 'T Cup', 'tournaments: the champion takes the pot and goes on the trophy wall');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

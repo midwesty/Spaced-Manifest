@@ -3623,6 +3623,45 @@ function openPitch(v, ctx, at, tx) {   // v0.222: Pitch: you and a partner (whoe
       onEnd: G2 => { const res = {}; for (const p of G2.players) if (!/^CAM/.test(p.id)) res[p.id] = 0; SIM.cardsSettle(v.id, res, 0, 'pitch'); if (G2.over.team === 0) toast('You and ' + partner.name + ' win at Pitch!'); },
       again: () => { if (UI.ptNow) UI.ptNow.close(); play(); }, onLeave: () => { UI.ptNow = null; } }); };
   toast('You partner with ' + partner.name + ', against ' + o1.name + ' and ' + o2.name + '.'); play(); }
+function openTourney(v, ctx, skill) {   // v0.224: a pool tournament: a bracket of you and the crew in the room; crew matches settle by skill, yours you play
+  const side = ctx.host.querySelector('#grside'), cap = S.people[S.captain], name = pid => pid === 'me' ? 'You' : /^CAM/.test(pid) ? 'CAM' : S.people[pid] ? nameFor(S.people[pid]) : 'someone'; SIM.wallet(cap); tip('panel:tourney');
+  const GN = { eight: '8-ball', nine: '9-ball' };
+  if (!UI.tour || UI.tour.v !== v.id) { const st = { game: 'eight', fee: 0, who: ctx.near.slice(0, 7) };
+    const setup = () => { side.innerHTML = `<h2 tabindex="-1" id="tuh">🏆 Pool tournament</h2><p style="font-size:.86rem;margin:0 0 6px">A knockout bracket. The crew play each other off-table; you play your own matches. The winner takes the entry fees and goes on the trophy wall.</p>
+        <div class="pal" role="group" aria-label="Which game">${Object.keys(GN).map(k => `<button aria-pressed="${st.game === k}" data-tug="${k}">${GN[k]}</button>`).join('')}</div>
+        <h3 style="margin:6px 0 2px">Entrants (you and up to 7)</h3>${ctx.near.length ? `<ul class="plain">${ctx.near.slice(0, 10).map(pid => `<li><label class="row" style="gap:6px"><input type="checkbox" data-tuw="${pid}"${st.who.includes(pid) ? ' checked' : ''}> ${esc(name(pid))}</label></li>`).join('')}</ul>` : '<p class="muted">Nobody else is here. Come back when the bar is busier.</p>'}
+        <label class="row" style="gap:6px;margin:6px 0">Entry fee <select id="tufee">${[0, 5, 10, 25].map(x => `<option value="${x}"${st.fee === x ? ' selected' : ''}>${x ? SIM.credFmt(x) : 'Free'}</option>`).join('')}</select></label>
+        <div class="row" style="gap:6px"><button class="btn primary" id="tugo"${st.who.length ? '' : ' disabled'}>Draw the bracket</button><button class="btn" id="tux">Not now</button></div>`;
+      side.hidden = false; side.querySelector('#tuh').focus();
+      side.querySelectorAll('[data-tug]').forEach(b => b.onclick = () => { st.game = b.dataset.tug; setup(); });
+      side.querySelectorAll('[data-tuw]').forEach(b => b.onchange = () => { const id = b.dataset.tuw; st.who = b.checked ? st.who.concat(id).slice(0, 7) : st.who.filter(x => x !== id); setup(); });
+      side.querySelector('#tufee').onchange = e => { st.fee = +e.target.value; }; side.querySelector('#tux').onclick = () => { side.hidden = true; };
+      side.querySelector('#tugo').onclick = () => { if (st.fee && cap.cr < st.fee) return toast('Not enough credits for the entry fee.'); const crew = st.who.filter(pid => S.people[pid] && (!st.fee || SIM.wallet(S.people[pid]) >= st.fee));
+        const ents = ['me'].concat(crew); if (ents.length < 2) return toast('A tournament needs at least one other player.'); let pot = 0; if (st.fee) { cap.cr -= st.fee; pot += st.fee; for (const pid of crew) { S.people[pid].cr -= st.fee; pot += st.fee; } }
+        const order = ents.map(id => ({ id, k: Math.random() })).sort((a, b) => a.k - b.k).map(x => x.id); let size = 2; while (size < order.length) size *= 2; const byes = size - order.length;
+        const r0 = []; for (let i = 0; i < byes; i++) r0.push({ a: order[i], b: null, w: null }); for (let i = byes; i < order.length; i += 2) r0.push({ a: order[i], b: order[i + 1], w: null }); UI.tour = { v: v.id, game: st.game, fee: st.fee, pot, n: ents.length, rounds: [r0], day: S.t }; AUDIO.play('confirm'); run(); }; };
+    return setup(); }
+  run();
+  function run() { const T = UI.tour; if (!T) return; let changed = true;
+    while (changed) { changed = false; const R = T.rounds[T.rounds.length - 1];
+      for (const m of R) if (!m.w) { if (!m.a || !m.b) { m.w = m.a || m.b; changed = true; } else if (m.a !== 'me' && m.b !== 'me') { m.w = SIM.tourneyMatch(m.a, m.b, skill(m.a), skill(m.b), T.day + ':' + T.rounds.length); changed = true; } }
+      if (R.every(m => m.w)) { if (R.length === 1) { const champ = R[0].w; SIM.tourneyEnd(v.id, { game: GN[T.game], champ, champName: champ === 'me' ? nameFor(cap) : name(champ), n: T.n, pot: T.pot }); T.done = champ; if (UI.room) UI.room.credits(); AUDIO.play(champ === 'me' ? 'cheer' : 'click'); break; }
+        const nx = []; for (let i = 0; i < R.length; i += 2) nx.push({ a: R[i].w, b: R[i + 1].w, w: null }); T.rounds.push(nx); changed = true; } }
+    draw(); }
+  function draw() { const T = UI.tour, R = T.rounds[T.rounds.length - 1], mine = !T.done && R.find(m => !m.w && (m.a === 'me' || m.b === 'me')), out = !T.done && !mine;
+    const rn = (i, n) => n === 1 ? 'The final' : n === 2 ? 'Semi-finals' : 'Round ' + (i + 1);
+    side.innerHTML = `<h2 tabindex="-1" id="tuh">🏆 ${esc(GN[T.game])} tournament</h2><p class="small muted" style="margin:0 0 6px">${T.n} players${T.pot ? ' · prize ' + SIM.credFmt(T.pot) : ''}</p>
+      ${T.rounds.map((Rr, i) => `<h3 style="margin:6px 0 2px">${rn(i, Rr.length)}</h3><ul class="plain small tulist">${Rr.map(m => `<li>${m.a ? esc(name(m.a)) : '(bye)'} vs ${m.b ? esc(name(m.b)) : '(bye)'}${m.w ? ' → <strong>' + esc(name(m.w)) + '</strong>' : ''}</li>`).join('')}</ul>`).join('')}
+      ${T.done ? `<p><strong>🏆 ${esc(name(T.done))} ${T.done === 'me' ? 'win' : 'wins'} the tournament!</strong> ${T.done === 'me' && T.pot ? 'You take ' + SIM.credFmt(T.pot) + '.' : ''}</p><button class="btn" id="tuend">Done</button>` : mine ? `<button class="btn primary" id="tuplay">Play your match: ${esc(name(mine.a === 'me' ? mine.b : mine.a))}</button>` : ''}
+      ${out ? '<p class="muted small">You’re out. The rest plays out…</p>' : ''}<button class="btn small" id="tuhide" style="margin-top:6px">Close</button>`;
+    side.hidden = false; side.querySelector('#tuh').focus(); side.querySelector('#tuhide').onclick = () => { side.hidden = true; };
+    const e = side.querySelector('#tuend'); if (e) e.onclick = () => { UI.tour = null; side.hidden = true; };
+    const pl = side.querySelector('#tuplay'); if (pl) pl.onclick = () => { side.hidden = true; const opp = mine.a === 'me' ? mine.b : mine.a, G = POOL.newGame(T.game, [{ id: 'me', name: 'You' }, { id: opp, name: name(opp) }], (S.seed || 1) * 17 + Math.floor(S.t) + Date.now() % 991); let fin = false;
+      UI.poolNow = POOLUI.open({ host: ctx.host, G, me: 'me', npcSkill: skill, settings: { power: UI.settings.poolPower || 'pull', meterSpeed: UI.settings.poolMeter || 1 }, saveStyle: (a, b) => { UI.settings.poolPower = a; UI.settings.poolMeter = b; saveSettings(); }, ui: { announce, sound: x => AUDIO.play(x), toast },
+        onEnd: G2 => { fin = true; mine.w = G2.over.winner === 'me' ? 'me' : opp; toast(mine.w === 'me' ? 'You go through!' : name(opp) + ' knocks you out.'); },
+        onLeave: () => { UI.poolNow = null; if (!fin && !mine.w) { mine.w = opp; toast('You walked away: ' + name(opp) + ' goes through.'); } run(); } }); };
+    if (out) setTimeout(() => { if (UI.tour === T && !T.done) run(); }, 600); }
+}
 function openSlotMachine(v, ctx) {   // v0.223: the slot machines from the original SPACED, rebalanced; every spin is settled with whoever runs the place
   const cap = S.people[S.captain]; if (!D.slots || !cap) return; SIM.wallet(cap); tip('panel:slotmachine'); if (UI.slNow) return;
   UI.slNow = SLUI.open({ host: ctx.host, D: D.slots, seed: (S.seed || 1) * 6151 + Math.floor(S.t) + Date.now() % 1000, bank: () => SIM.wallet(cap), pay: n => SIM.wallet(cap) >= n ? '' : 'Not enough credits.', win: () => {},
@@ -3684,12 +3723,12 @@ function openPool(v, ctx) {   // v0.217: pick a game and who you play (the crew 
       ${opp.some(x => /^fl:/.test(x)) ? '<p class="muted" style="font-size:.8rem;margin:2px 0">Games with fleetmates are just for fun. They play from their own ship; their shots arrive with each check-in.</p>' : ''}
       <p class="muted" style="font-size:.8rem;margin:2px 0">${need[0] === need[1] ? 'Needs ' + need[0] + ' players.' : need[0] + ' to ' + need[1] + ' players.'}</p>
       <label class="row" style="gap:6px;margin:6px 0"${opp.some(x => /^fl:/.test(x)) ? ' hidden' : ''}>For credits <select id="plst">${D.venue.pool.stakes.map(x => `<option value="${x}"${st.stake === x ? ' selected' : ''}>${x ? SIM.credFmt(x) + ' each' : 'Just for fun'}</option>`).join('')}</select></label>
-      <div class="row" style="gap:6px"><button class="btn primary" id="plgo">Rack them up</button><button class="btn" id="plx2">Not now</button></div>`;
+      <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn primary" id="plgo">Rack them up</button><button class="btn" id="pltour">🏆 ${UI.tour && UI.tour.v === v.id ? 'The tournament' : 'Run a tournament'}</button><button class="btn" id="plx2">Not now</button></div>${SIM.trophies(v.id).length ? `<p class="small muted" style="margin:6px 0 0">🏆 On the wall: ${SIM.trophies(v.id).slice(0, 3).map(t => esc(t.name) + ' (' + esc(t.game) + ', day ' + t.day + ')').join(' · ')}</p>` : ''}`;
     side.hidden = false; side.querySelector('#plh').focus();
     side.querySelectorAll('[data-plg]').forEach(b => b.onclick = () => { st.game = b.dataset.plg; UI.poolGame = st.game; draw(); });
     side.querySelectorAll('[data-plo]').forEach(b => b.onchange = () => { const id = b.dataset.plo; st.opp = b.checked ? st.opp.concat(id) : st.opp.filter(x => x !== id); draw(); });
     side.querySelector('#plst').onchange = e => { st.stake = +e.target.value; };
-    side.querySelector('#plx2').onclick = () => { side.hidden = true; };
+    side.querySelector('#plx2').onclick = () => { side.hidden = true; }; side.querySelector('#pltour').onclick = () => openTourney(v, ctx, skill);
     side.querySelector('#plgo').onclick = () => { const need2 = PG[st.game].players; let opp2 = st.opp.slice(0, need2[1] - 1); const fill = ['CAM', 'CAM-2']; while (opp2.length < need2[0] - 1) opp2.push(fill[opp2.length]); if (st.stake && cap.cr < st.stake) return toast('Not enough credits for that.');
       side.hidden = true; play(st.game, opp2, opp2.some(x => /^fl:/.test(x)) ? 0 : st.stake); }; };
   const skill = pid => { if (/^CAM/.test(pid)) return 0.55; const q = S.people[pid]; if (!q) return 0.5; const s0 = q.stats || {}; let k = 0.3 + ((s0.agility || 3) + (s0.wit || 3)) / 12 * 0.5 + (SIM.trv(q, 'patience') - 50) / 500; if (q.act && /drink/.test(q.act.id)) k -= 0.12; return Math.max(0.2, Math.min(0.92, k)); };

@@ -394,6 +394,16 @@ def steps(pg, name):
             if not pg.evaluate("UI_DEBUG.poolNow.G.shots >= 1"): errors.append(f'{name}: the pool shot did not happen')
             pg.click('[data-plcam="top"]'); pg.wait_for_timeout(300); pg.screenshot(path=f'{SHOTS}/{name}_5gr6_pooltop.png', full_page=False)
             pg.click('#plx'); pg.wait_for_timeout(300)
+            pg.evaluate("GROOM.current().use('pool')"); pg.wait_for_selector('#pltour', timeout=3000); pg.click('#pltour'); pg.wait_for_selector('#tuh', timeout=3000)   # v0.224: a tournament
+            if pg.locator('#tugo:not([disabled])').count():
+                pg.click('#tugo'); pg.wait_for_timeout(500)
+                for _ in range(6):
+                    if pg.locator('#tuend').count(): break
+                    if pg.locator('#tuplay').count(): pg.click('#tuplay'); pg.wait_for_selector('.plview', timeout=5000); pg.click('#plx'); pg.wait_for_timeout(500)
+                    pg.wait_for_timeout(800)
+                if not pg.locator('#tuend').count(): errors.append(f'{name}: the tournament did not finish')
+                else: pg.locator('#grside').screenshot(path=f'{SHOTS}/{name}_5gr6t_tourney.png'); pg.click('#tuend')
+            elif pg.locator('#tux').count(): pg.click('#tux')
             pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="hd"]', timeout=3000)   # v0.219: Hot Dose
             pg.click('[data-cdgo="hd"]'); pg.wait_for_selector('#hdgo', timeout=3000); pg.click('#hdgo'); pg.wait_for_selector('.hdview canvas', timeout=6000); pg.wait_for_timeout(1200)
             pg.screenshot(path=f'{SHOTS}/{name}_5gr7_hotdose.png', full_page=False); pg.evaluate("document.body.classList.add('calm')")

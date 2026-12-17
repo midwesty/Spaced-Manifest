@@ -1465,6 +1465,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:tourney",
+   "cat": "crew",
+   "title": "Tournaments",
+   "text": "At the pool table, Run a tournament: pick 8-ball or 9-ball, the crew in the room who'll enter (up to 7) and an entry fee. The bracket is drawn (odd numbers get byes). Crew matches play out off the table by skill; you play your own. Walking away from your match counts as losing it. The winner takes the fees and their name goes on the venue's trophy wall, in the records, and in the ship's stories.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:slotmachine",
    "cat": "crew",
    "title": "The slot machines",

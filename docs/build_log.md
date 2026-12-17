@@ -1,5 +1,9 @@
 # Build log
 
+## v0.224.0 — the Game Room, part 13: tournaments and the trophy wall (Dec 17, 2026)
+- **🏆 Run a tournament** from the pool table: pick 8-ball or 9-ball, which of the crew in the room enter (up to 7), and an entry fee.
+- The bracket is drawn (odd numbers get byes). The crew's matches play out off the table by skill (agility, wit, patience, and how much they've had to drink); you play your own matches for real. Walking away from your match counts as losing it.
+- The champion takes the entry fees, gets a good mood for a few days, and their name goes on the venue's **trophy wall** (shown at the pool table), in the records and in the ship's stories.
 ## v0.223.0 — the Game Room, part 12: the slot machines (Dec 17, 2026)
 - **🎰 The slot machine** cabinet now works: **Classic Space Slots** and **Brain ’Splosion** from the original SPACED, with their symbols.
 - **Fairer payouts**: the old machines paid far too much (Classic gave back over twice what it took). Both now pay back a bit under what you put in (about 91% and 94%), like real ones; the difference goes to whoever runs the place.
