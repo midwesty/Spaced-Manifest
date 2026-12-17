@@ -352,6 +352,15 @@ def steps(pg, name):
         else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_5r_memory.png')
         pg.click('#sheetclose'); pg.wait_for_timeout(200)
     pg.click('[data-lseg="log"]'); pg.click('[data-tab="crew"]'); pg.wait_for_timeout(150)
+    sk = pg.evaluate("(() => { const q = SIM.S.order.map(id => SIM.S.people[id]).find(x => x && !x.isCaptain && x.state === 'active'); if (!q || !SIM.infect(q, 'void_flu', 'test')) return null; q.ill.stage = 'sick'; q.ill.until = SIM.S.t + SIM.DAY * 3; q.ill.contacts = [SIM.S.captain]; return q.id; })()")   # v0.200: Health
+    if sk:
+        pg.click('[data-csub="health"]'); pg.wait_for_timeout(200)
+        if pg.locator(f'[data-hlq="{sk}"]').count() < 1: errors.append(f'{name}: Health does not list the sick')
+        else:
+            pg.click(f'[data-hltr="{sk}"]'); pg.wait_for_timeout(150); pg.click(f'[data-hlq="{sk}"]'); pg.wait_for_timeout(200)
+            if not pg.evaluate(f"SIM.S.people['{sk}'].quarantine"): errors.append(f'{name}: quarantine button did not work')
+            pg.screenshot(path=f'{SHOTS}/{name}_5h_health.png', full_page=False)
+        pg.evaluate(f"(() => {{ const q = SIM.S.people['{sk}']; delete q.ill; q.quarantine = false; }})()"); pg.click('[data-csub="people"]'); pg.wait_for_timeout(150)
     pg.evaluate("const c = SIM.S.people[SIM.S.captain]; SIM.dose(c, 'abyssal', 'legs', 105); SIM.dose(c, 'volcanic', 'arms', 105); SIM.dose(c, 'bioelectric', 'head', 105); SIM.dose(c, 'fungal', 'torso', 62)")
     pg.click(f'[data-person="{pg.evaluate("SIM.S.captain")}"]'); pg.wait_for_selector('text=Body changes')
     pg.locator('.bodyfig').screenshot(path=f'{SHOTS}/{name}_5c_body.png')

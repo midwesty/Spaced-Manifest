@@ -40,6 +40,7 @@
   { "id": "tension", "label": "Quarrels", "group": "life", "icon": "⚡" },
   { "id": "fights", "label": "Fist fights", "group": "life", "icon": "🥊" },
   { "id": "funerals", "label": "Services held", "group": "life", "icon": "🕯" },
+  { "id": "sickCases", "label": "People who fell sick", "group": "life", "icon": "🤒" },
   { "id": "missions", "label": "Missions flown", "group": "work", "icon": "🛰" },
   { "id": "foodMade", "label": "Food grown and made", "group": "work", "icon": "🌱" },
   { "id": "waterMade", "label": "Water reclaimed and made", "group": "work", "icon": "💧" },

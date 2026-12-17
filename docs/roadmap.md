@@ -1,7 +1,7 @@
 # SPACED: Manifest — roadmap
 
 Mat's checklist of what's next. Built work is logged in `build_log.md`; testing steps are in `test_checklist.md`; decisions are in `design.md`.
-Updated: Dec 17, 2026 (after v0.199.0).
+Updated: Dec 17, 2026 (after v0.200.0).
 
 ## Ready to build (scoped or greenlit)
 
@@ -42,7 +42,7 @@ Updated: Dec 17, 2026 (after v0.199.0).
   1. [x] v0.196 Station room check fixed: it measured the raw save, not the packed one storage uses, so new residents were wrongly held back. The ship side now says when a station takes them in.
   2. [x] v0.197 Records, v0.198 death and memory. Records (Log → Records): game-long graphs, generations timeline, hall of records, chronicle, life stories, GTA-style player stats (searchable, filterable). Death and memory: grief by closeness, funerals, memorial visits, anniversaries, namesakes, heirlooms, last words, children's memories.
   3. [x] v0.199 Settings bundle: key rebinding, colour-blind palettes, UI scale (75–150%), photo mode, named save slots, optional Ironman. Language support later.
-  4. [ ] Sickness: spread by contact (quarters, coworkers, halls, transfers, docking, visitors, traders), seven illnesses, stages, 🤒 icon + look, med bay, quarantine, mask rule, vaccines, contact tracing; deaths only for the at-risk and mostly untreated, flagged in advance; Off / Mild (default) / Normal / Harsh.
+  4. [x] v0.200 Sickness: spread by contact (quarters, coworkers, halls, transfers, docking, visitors, traders), seven illnesses, stages, 🤒 icon + look, med bay, quarantine, mask rule, vaccines, contact tracing; deaths only for the at-risk and mostly untreated, flagged in advance; Off / Mild (default) / Normal / Harsh.
   5. [ ] Fleet sheet update (tell Mat first; he pastes and redeploys): Drive saves per ship, save slots, version rollback, station oversize spill to Drive, photo albums (personal, fleet, send to a fleetmate). The script makes its own Drive folder. Saves never hold the fleet link or password.
   6. [ ] Fleet records board + challenges anyone can start (board posts, auto-checked, ribbons).
   7. [ ] Exchanges and pen pals (🎓 Exchange on the person card; any age; host needs a classroom or training room; terms; training boost). Prisoners become full people with cards; Transfer prisoner (receiver needs a free cell). Every arrival shows cards before accepting; stations accept/decline too, with a "take anyone automatically" switch.

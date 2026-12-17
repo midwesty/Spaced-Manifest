@@ -1087,3 +1087,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] 📷 Photo mode (P on the Ship tab): move the camera, try filters and frames, add a caption, take a photo, Escape. Menu → 🖼 Photos shows it; Download works on iPhone and desktop.
 - [ ] 💾 Saved games: save one, play on, load it back. Rename, export, delete.
 - [ ] Ironman: start a new game with it ticked (or turn it on in Saved games): Older autosaves, admin tools and loading saved games are gone.
+## v0.200 — sickness
+- [ ] Play a few days with visitors or docked: someone catches something. Crew → Health lists them; the people list has a ☣ chip.
+- [ ] Quarantine someone (Health, or their card): they rest in the med bay and don't work. 🔍 Contacts shows who they caught it from and who's been close; "Quarantine them all".
+- [ ] An elderly person who falls sick is flagged ⚠ At risk with a log warning.
+- [ ] Make a vaccine (needs a case aboard, a med bay, research and medicine).
+- [ ] Council → Masks law; or with the council off, the masks order on the Health page.
+- [ ] On the deck, sick people cough and walk slower.
+- [ ] Set it to Off: nobody gets sick.

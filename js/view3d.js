@@ -862,6 +862,7 @@ function pose(f, mode, t, gait, act) {
   else if (an === 'fight') { const j = Math.max(0, Math.sin(k * 3)); Z(R.shR, -1.5, 0, 0.1); Z(R.elR, -1.6 + j * 1.5); Z(R.shL, -1.3, 0, -0.1); Z(R.elL, -1.9); R.torso.rotation.x = (G.lean || 0) + 0.2; R.torso.rotation.y = Math.sin(k * 3) * 0.25; Z(R.hipL, -0.3); Z(R.knL, 0.3); }
   else if (an === 'cheer') { const s = Math.abs(Math.sin(k * 1.6)); drop(-s * 0.22); Z(R.shL, -2.8 + s * 0.4, 0, -0.35); Z(R.shR, -2.8 + s * 0.4, 0, 0.35); Z(R.elL, -0.3); Z(R.elR, -0.3); Z(R.knL, s * 0.6); Z(R.knR, s * 0.6); }
   else if (an === 'scratch') { Z(R.shR, -2.4, 0, 0.6); Z(R.elR, -1.6 + Math.sin(k * 6) * 0.15); R.head.rotation.z = 0.15; }
+  else if (an === 'cough') { const k = Math.abs(Math.sin(t * 9)); Z(R.shR, -1.7, 0, 0.45); Z(R.elR, -2.2); R.head.rotation.x = 0.15 + k * 0.25; R.torso && (R.torso.rotation.x = k * 0.12); }   // v0.200: a sick cough
   else if (an === 'yawn') { Z(R.shR, -1.9, 0, 0.5); Z(R.elR, -2.1); R.head.rotation.x = -0.35; Z(R.shL, -2.6, 0, -0.3); }
   else if (an === 'wrist') { Z(R.shL, -1.0, 0, 0.4); Z(R.elL, -1.5); R.head.rotation.x = 0.35; }
   else if (an === 'stretch') { const s = Math.sin(k * 0.3); Z(R.shL, -2.9, 0, -0.2 - s * 0.3); Z(R.shR, -2.9, 0, 0.2 + s * 0.3); R.torso.rotation.z = s * 0.2; }

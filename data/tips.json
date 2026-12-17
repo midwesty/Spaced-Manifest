@@ -1421,6 +1421,13 @@
    "title": "Saved games",
    "text": "Keep named copies of your game and go back to them any time, up to 10. Ironman turns this off for a ship: one save, no going back.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:health",
+   "cat": "crew",
+   "title": "Health",
+   "text": "Sickness spreads between people who share quarters, work in the same room or pass in the halls, and comes aboard with transfers, docked ships, visitors and traders. The sick show ☣ and their illness; ⚠ marks anyone at risk (the elderly, babies, the already weak). Get them to the med bay: care there shortens it and makes deaths far less likely. Quarantine the sick, trace who they've been close to, put masks on (by law in the Council, or by order), and make vaccines for illnesses you've seen. Set how hard it hits, or turn it off.",
+   "_placeholder": true
   }
  ],
  "fixes": {

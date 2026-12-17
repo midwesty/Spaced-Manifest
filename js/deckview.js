@@ -241,6 +241,7 @@ function create(container, opts) {
     if (ag < 13) Object.assign(g, { stride: 0.75, swing: 0.9, speed: 1.3 }); else if (ag >= 65) Object.assign(g, { stride: 0.32, swing: 0.3, lean: 0.18, speed: 0.7 });
     if (p.injured || (p.health != null && p.health < 40)) Object.assign(g, { limp: true, speed: g.speed * 0.7 });
     { const ML = D.mutationLooks; if (ML && SIM.mutations) for (const x of SIM.mutations(p)) { const mt = (ML.types[x.m.type] || {}).motion; if (!mt) continue; if (mt.bounce) g.bounce = Math.max(g.bounce || 1, 1 + (mt.bounce - 1) * x.m.tier / 3); if (mt.slow) g.speed *= 1 - (1 - mt.slow) * x.m.tier / 3; } }   // v0.189
+    if (p.ill && p.ill.stage === 'sick') Object.assign(g, { speed: g.speed * 0.8, headDown: Math.max(g.headDown || 0, 0.22), swing: g.swing * 0.6, sick: true });   // v0.200
     if (mo < 30) { g.lean += 0.14; g.headDown = 0.28; g.swing *= 0.4; g.speed *= 0.85; } else if (mo > 75) { g.swing *= 1.35; g.bounce = 1.6; }
     return g; }
   function actSpec(p, room) {   // v0.187: what someone's doing, as a pose, a movement and a thing in their hands
@@ -436,7 +437,7 @@ function create(container, opts) {
           if (!calm()) { const BK = { chat: 'talk', joke: 'talk', deep: 'talk', help: 'talk', brag: 'talk', teach: 'talk', gossip: 'talk', flirt: 'talk', argue: 'argue', insult: 'argue', fight: 'fight', cheer: 'cheer' };
             if (w.beat && ctime < w.beat.until) { sp = Object.assign({}, w.spec, { pose: w.beat.k === 'cheer' || w.beat.k === 'fight' || w.beat.k === 'argue' ? 'stand' : (w.spec || {}).pose, anim: BK[w.beat.k] || 'talk' });
               const o = w.beat.other && walkers.find(x => x.pid === w.beat.other && x.f.visible); if (o && o.f.position.distanceTo(w.f.position) < 5) w.f.rotation.y = Math.atan2(o.f.position.x - w.f.position.x, o.f.position.z - w.f.position.z); if (w.beat.spin) w.f.rotation.y += dt * 7; }
-            else if (!(w.spec && w.spec.anim)) { if (!w.fid || ctime > w.fid.until) { w.fid = null; if (Math.random() < dt * 0.07) w.fid = { k: ['scratch', 'yawn', 'wrist', 'stretch'][Math.floor(Math.random() * 4)], until: ctime + 2.5 }; } if (w.fid) sp = Object.assign({}, w.spec, { anim: w.fid.k }); } }
+            else if (!(w.spec && w.spec.anim)) { if (!w.fid || ctime > w.fid.until) { w.fid = null; if (Math.random() < dt * (w.gait && w.gait.sick ? 0.3 : 0.07)) w.fid = { k: w.gait && w.gait.sick && Math.random() < 0.8 ? 'cough' : ['scratch', 'yawn', 'wrist', 'stretch'][Math.floor(Math.random() * 4)], until: ctime + (w.gait && w.gait.sick ? 1.6 : 2.5) }; } if (w.fid) sp = Object.assign({}, w.spec, { anim: w.fid.k }); } }
           root.V3D.pose(w.f, 'stand', calm() ? 0 : ctime, w.gait, calm() ? { pose: (w.spec || {}).pose } : sp); if (!calm()) root.V3D.mutAnim(w.f, ctime, w.gait && w.gait.seed); }
         w.wait -= dt;
         if (w.wait <= 0) {

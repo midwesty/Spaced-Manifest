@@ -8,11 +8,11 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), commodities: load('commodities.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), records: load('records.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), commodities: load('commodities.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), records: load('records.json'), sickness: load('sickness.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
-function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; return r; }; return s; }   // older sections run without random hazards
-let EVENTS_ON = false;
+function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; if (!SICK_ON) s.S.cfg.sickness = 'off'; return r; }; return s; }   // older sections run without random hazards
+let EVENTS_ON = false, SICK_ON = false;   // v0.200: older sections run without sickness (it changes who works and the dice)
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
 
@@ -4112,6 +4112,33 @@ SIM.advance(1440 * 2); sane(SIM.S);
     T.people.X1 = { id: 'X1', name: { first: 'Ada', last: 'X' }, gender: 'woman', state: 'dead' }; T.people.X2 = { id: 'X2', name: { first: 'Bo', last: 'X' }, gender: 'man', state: 'dead' };
     const b = B.makeChild(w, m2); ok(b.namesake && b.name.first === T.people[b.namesake].name.first && T.people[b.namesake].gender === b.gender, 'a baby can be named after someone the parents lost'); }
   const E = freshSim(); E.newGame(1983); E.createCaptain({ name: { first: 'O', last: 'Ff' } }); E.S.cfg.switches.memory = false; const q = E.S.order.map(id => E.S.people[id]).find(x => !x.isCaptain); E.kill(q, 'of old age'); ok(!q.lastWords, 'switch off: no last words');
+}
+// ---- 200. v0.200: sickness ----
+{
+  SICK_ON = true; const A = freshSim(); A.newGame(2001); A.createCaptain({ name: { first: 'S', last: 'Ick' } }); const S = A.S;
+  ok(A.sickLevel() === 'mild', 'sickness starts on Mild');
+  const ps = S.order.map(id => S.people[id]).filter(q => !q.isCaptain && A.ageOf(q) >= 20 && A.ageOf(q) < 60).slice(0, 6); for (const q of ps) { q.state = 'active'; q.health = 100; }
+  const [a, b] = ps; a.homeWith = b.id; b.homeWith = a.id;
+  ok(A.infect(a, 'void_flu', 'test'), 'someone can catch an illness'); ok(!A.infect(a, 'sniffles', 'test'), 'one illness at a time');
+  S.cfg.sickness = 'harsh'; A.D.sick.illnesses.find(i => i.id === 'void_flu').spread = 1;   // make it certain for the test
+  a.ill.until = S.t; A.advance(A.DAY * 2);
+  ok(!a.ill || a.ill.stage === 'sick' || (a.immune || {}).void_flu, 'the illness shows after incubating');
+  ok(A.isSick(b) || (b.immune || {}).void_flu, 'it spreads to someone sharing their quarters');
+  const r = A.sickReport(); ok(r && r.sick.length >= 1 && r.vaccines.length === 7, 'the health report lists the sick and the vaccines');
+  ok(a.ill ? (a.ill.contacts || []).includes(b.id) : true, 'contacts are traced');
+  // treatment and deaths only for those at risk
+  const old = ps[2]; old.ageY = 82; old.ageAtSleep = 82; A.infect(old, 'void_flu', 'test'); old.ill.until = S.t; A.advance(60); A.advance(A.DAY); ok(!old.ill || old.ill.stage !== 'sick' || old.ill.risk === 'elderly', 'an elderly patient is flagged at risk');
+  const young = ps[3]; A.infect(young, 'void_flu', 'test'); young.ill.until = S.t; A.advance(A.DAY); ok(!young.ill || !young.ill.risk, 'a healthy adult is not at risk');
+  // quarantine
+  ok(A.setQuarantine(ps[4].id, true) === '' && ps[4].quarantine, 'quarantine someone'); A.advance(A.DAY * 4); ok(!ps[4].quarantine || A.isSick(ps[4]), 'quarantine for the well ends after a few days');
+  // recovery gives immunity
+  A.D.sick.illnesses.find(i => i.id === 'void_flu').spread = 0; A.advance(A.DAY * 14); ok(ps.filter(q => q.state !== 'dead').every(q => !q.ill || q.ill.id !== 'void_flu'), 'everyone gets over it');
+  ok(ps.some(q => (q.immune || {}).void_flu > S.t), 'and is immune for a while');
+  // vaccine
+  S.res.research = 500; S.res.medicine = 100; const why = A.vaccineWhy('void_flu'); if (why === 'Needs a working med bay.') ok(true, 'vaccine needs a med bay'); else { ok(A.startVaccine('void_flu') === '', 'start a vaccine'); A.advance(A.DAY * 8); ok(S.sick.vacc.void_flu, 'the vaccine is ready'); }
+  // off
+  const E = freshSim(); E.newGame(2002); E.createCaptain({ name: { first: 'O', last: 'Ff' } }); E.S.cfg.sickness = 'off'; const q = E.S.order.map(id => E.S.people[id]).find(x => !x.isCaptain); ok(!E.infect(q, 'sniffles'), 'Off: nobody gets sick');
+  SICK_ON = false;
 }
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

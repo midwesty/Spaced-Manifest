@@ -416,6 +416,52 @@
           }
         }
       ]
+    },
+    {
+      "id": "masks",
+      "label": "Masks",
+      "about": "Whether the crew wear masks to slow the spread of sickness (v0.200).",
+      "default": "none",
+      "options": [
+        {
+          "id": "none",
+          "label": "No masks",
+          "note": "As it's always been.",
+          "fx": {},
+          "lean": {}
+        },
+        {
+          "id": "outbreak",
+          "label": "Masks during an outbreak",
+          "note": "Masks on whenever three or more are sick. Spread −40% then. Morale −1 while they're on.",
+          "fx": {
+            "maskOutbreak": 1
+          },
+          "lean": {
+            "kindness": 1
+          },
+          "depts": {
+            "medical": 2
+          }
+        },
+        {
+          "id": "always",
+          "label": "Masks at all times",
+          "note": "Spread −40% always. Morale −2.",
+          "fx": {
+            "spreadMul": 0.6,
+            "morale": -2
+          },
+          "lean": {
+            "kindness": 1,
+            "impulse": -1
+          },
+          "depts": {
+            "medical": 2,
+            "life": -1
+          }
+        }
+      ]
     }
   ],
   "edicts": [

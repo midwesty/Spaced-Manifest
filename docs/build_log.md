@@ -1,5 +1,14 @@
 # Build log
 
+## v0.200.0 — sickness (Dec 17, 2026)
+- People can get sick now. Seven illnesses: **Station Sniffles** 🤧, **Void Flu** 🤒, **Cryo Chill** 🥶 (after the long sleep), **Spore Lung** 🍄 and **Glass Cough** 💎 (from fungal and glassform exposure on away missions), **Xeno Fever** 🌡 and **Galley Gut** 🤢 (a dirty galley or no cook).
+- **It spreads by contact**: people who share quarters most, then coworkers in the same room, people passing in the halls, and now and then a door handle. It comes aboard with crew transfers, docked ships, visitors and traders.
+- **Stages**: caught (no symptoms yet), sick, then better and immune for a while. Sick people feel low, may lose health, cough and walk slower on the deck, and the worse illnesses put them to bed.
+- **Deaths are rare and never a surprise**: only people at risk (the elderly, babies, the already weak) can die, they're flagged ⚠ the moment they show symptoms, and care in the med bay with medicine makes it far less likely.
+- **Crew → Health**: who's sick and who's at risk, ✚ in care or ○ not, 😷 quarantine (on anyone's card too), 🔍 contact tracing (who they caught it from, who they've been close to, quarantine them all in one go), masks, and 💉 vaccines (study a case, then the med bay makes it: almost nobody catches it after).
+- **Masks** are a new council law (no masks / during an outbreak / always), or a captain's order when there's no council.
+- People list: a ☣ sick quick filter; the sick show their illness.
+- **How hard it hits**: Off, Mild (the default), Normal, Harsh (Crew → Health). Switch: Sickness. All illnesses, chances and words are in data/sickness.json for the Builder.
 ## v0.199.0 — settings: size, colours, keys, photo mode, saved games, Ironman (Dec 17, 2026)
 - New card in Menu: **Seeing, hearing and controls**.
 - **Interface size** slider, 75% to 150%: text and buttons get smaller or bigger (works with Larger text).

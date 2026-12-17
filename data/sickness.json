@@ -1,0 +1,33 @@
+{
+ "_about": "v0.200: sickness. Illnesses spread by contact: people who share quarters, work in the same room, pass in the halls, or (rarely) touch the same door. They also come aboard with transfers, docked ships, visitors and traders, from revival, and from some exposures. Deaths only for those at risk (elderly, very young, already weak) and mostly when left untreated; they are flagged in advance. Placeholders for the Builder.",
+ "_placeholder": true,
+ "levels": {
+  "off": { "label": "Off", "spread": 0, "death": 0, "intro": 0 },
+  "mild": { "label": "Mild (default): colds and the odd flu, deaths very rare", "spread": 0.6, "death": 0.25, "intro": 0.6 },
+  "normal": { "label": "Normal", "spread": 1, "death": 1, "intro": 1 },
+  "harsh": { "label": "Harsh: outbreaks spread fast and hit hard", "spread": 1.5, "death": 2, "intro": 1.4 }
+ },
+ "contacts": { "quarters": 1, "coworkers": 0.5, "halls": 2, "hallsMul": 0.25, "doorknob": 0.04, "quarantineMul": 0.15, "medbayCareMul": 0.6, "maskLaw": "masks", "orderMasksMul": 0.6, "orderMasksMorale": -2 },
+ "atRisk": { "age": 70, "under": 2, "health": 40, "note": "At risk: elderly, babies, or already weak" },
+ "treat": { "medbayDaysMul": 0.6, "medicinePerDay": 0.5, "untreatedDeathMul": 3, "medbayDeathMul": 0.25, "noMedicineDeathMul": 2 },
+ "immuneDays": 60,
+ "vaccine": { "research": 150, "medicine": 20, "mul": 0.1, "days": 6 },
+ "intro": { "visitorsPerDay": 0.02, "dockedPerDay": 0.03, "transferEach": 0.06, "traderPerDay": 0.01, "revival": 0.08, "dirtyGalleyPerDay": 0.04, "exposure": { "fungal": "spore_lung", "glassform": "glass_cough", "parasitic": "xeno_fever" }, "exposureChance": 0.25 },
+ "illnesses": [
+  { "id": "sniffles", "name": "Station Sniffles", "icon": "🤧", "spread": 0.12, "incubate": [1, 2], "sick": [2, 4], "work": 0.8, "rest": false, "morale": -3, "health": 0, "deadly": 0, "symptoms": "a runny nose and a scratchy throat", "from": ["visitors", "docked", "transfer", "trader"] },
+  { "id": "void_flu", "name": "Void Flu", "icon": "🤒", "spread": 0.09, "incubate": [2, 3], "sick": [4, 7], "work": 0, "rest": true, "morale": -6, "health": -4, "deadly": 0.03, "symptoms": "fever, aches and chills", "from": ["visitors", "docked", "transfer", "trader"] },
+  { "id": "cryo_chill", "name": "Cryo Chill", "icon": "🥶", "spread": 0.02, "incubate": [0, 1], "sick": [2, 4], "work": 0.5, "rest": false, "morale": -4, "health": -2, "deadly": 0.01, "symptoms": "shivers that won't stop after the long sleep", "from": ["revival"] },
+  { "id": "spore_lung", "name": "Spore Lung", "icon": "🍄", "spread": 0.04, "incubate": [2, 4], "sick": [5, 9], "work": 0.4, "rest": false, "morale": -5, "health": -3, "deadly": 0.02, "symptoms": "a wet cough and spores on the pillow", "from": ["exposure"] },
+  { "id": "glass_cough", "name": "Glass Cough", "icon": "💎", "spread": 0.03, "incubate": [2, 4], "sick": [4, 8], "work": 0.5, "rest": false, "morale": -5, "health": -3, "deadly": 0.02, "symptoms": "a dry cough that chimes", "from": ["exposure"] },
+  { "id": "xeno_fever", "name": "Xeno Fever", "icon": "🌡", "spread": 0.08, "incubate": [2, 5], "sick": [5, 10], "work": 0, "rest": true, "morale": -7, "health": -5, "deadly": 0.04, "symptoms": "a high fever and strange dreams", "from": ["exposure", "visitors", "trader"] },
+  { "id": "galley_gut", "name": "Galley Gut", "icon": "🤢", "spread": 0.02, "incubate": [0, 1], "sick": [1, 2], "work": 0.3, "rest": true, "morale": -4, "health": -2, "deadly": 0, "symptoms": "a bad stomach after a bad meal", "from": ["galley"], "outbreak": [2, 6] }
+ ],
+ "lines": {
+  "first": "{name} came down with {ill}: {symptoms}.",
+  "intro": "{ill} came aboard {how}.",
+  "atRisk": "⚠ {name} has {ill} and is at risk ({why}). Get them to the med bay.",
+  "better": "{name} is over the {ill}.",
+  "died": "died of {ill}",
+  "vaccine": "Vaccine ready: nobody aboard should catch {ill} now."
+ }
+}
