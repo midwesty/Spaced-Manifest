@@ -1365,6 +1365,13 @@
    "title": "Selling our breeds",
    "text": "Registered breeds can be sold through our company, if its headquarters has a warehouse. Price depends on the animal's size, what it's born with, and whether it's a ✦ combo. Each warehouse (up to 3) adds a little. Sell too many at once and buyers pay less for a while. We always keep a breeding pair.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:liveview",
+   "cat": "start",
+   "title": "The live view",
+   "text": "The little window in the corner is a live view of the ship. Inside shows the decks: Overview, Follow (an angled camera that trails someone), Ride along (over their shoulder), First person (through their eyes) and TV mode, which cuts to whatever's happening: alerts first, then fights and celebrations, then everyday moments, and the captain when it's quiet. ★ Next steps through your starred crew, starting with the captain. Outside shows the hull and Space our system. ↻ changes deck or angle, ⤢ goes full screen, — tucks it away. M opens and closes it; , and . change deck. Scroll over it to zoom. When the main screen already shows the same thing, it steps aside.",
+   "_placeholder": true
   }
  ],
  "fixes": {

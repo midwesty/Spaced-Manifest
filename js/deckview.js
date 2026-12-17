@@ -148,10 +148,10 @@ function create(container, opts) {
   const cam = new T.PerspectiveCamera(38, 1, 0.5, 1500);
   const C = { tx: 4, tz: 0, yaw: Math.PI * 0.12, yawGoal: Math.PI * 0.12, dist: 46 };
   const FXL = root.FX ? root.FX.layer(scene, { scale: 2 }) : null, alertLight = new T.AmbientLight(0xff2a1a, 0); scene.add(alertLight);   // v0.51: events inside
-  let FXL2 = [], alarmUntil = -1, lastSnd = {}, lastFp = null, ringW = null, rt = 0, S = null, D = null, SIM = null, DI = 0, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], crit = [], ctime = 0, alive = true, raf = 0;
+  let fpsL = 0, FXL2 = [], alarmUntil = -1, lastSnd = {}, lastFp = null, ringW = null, rt = 0, S = null, D = null, SIM = null, DI = 0, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], crit = [], ctime = 0, alive = true, raf = 0;
   scene.add(deck); scene.add(ghost);
   let W = 32, H = 20; const wx = x => (x + 0.5) * CELL - W * CELL / 2, wz = y => (y + 0.5) * CELL - H * CELL / 2;
-  function size() { const host = cv.parentElement || container; const w = host.clientWidth || 360, h = Math.round(Math.min(Math.max(innerHeight * 0.5, 300), 600)); R.setSize(w, h, false); cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  function size() { const host = cv.parentElement || container, fill = container.classList && container.classList.contains('minihost'); const w = host.clientWidth || 360, h = fill ? Math.max(100, container.clientHeight || 200) : Math.round(Math.min(Math.max(innerHeight * 0.5, 300), 600)); R.setSize(w, h, false); cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
   function rebuild() {
     const fc = FP.on && FP.mode !== 'ride' && W ? fpCell() : null;
     const dk = S.decks[DI]; W = dk.w; H = dk.h; computeDoors(dk);
@@ -488,6 +488,7 @@ function create(container, opts) {
     cam.fov = on ? 72 : 38; cam.near = on ? 0.05 : 0.5; cam.updateProjectionMatrix();
   }
   function fpWalker() { return walkers.find(w => w.pid === FP.pid && !w.still); }
+  function fpEyesShow(w, on) { if (w) for (const c of w.f.children) if (c !== w.bub && c !== w.ring) c.visible = on; }
   function fpFrame(dt, now) {
     const cm = calm();
     if (FP.mode === 'ride') {
@@ -509,7 +510,8 @@ function create(container, opts) {
       if (FP.mode === 'captain') { FP.bob = moving && !cm ? FP.bob + dt * 9 : 0; FP.y = 1.12 + Math.sin(FP.bob) * 0.03; }
       if (FP.mode === 'captain') for (const w of walkers) if (w.pid === S.captain) w.f.visible = false;
     }
-    const yaw = FP.yaw + FP.look, cp = Math.cos(FP.pitch), ahead = FP.mode === 'ride' ? -1.1 : 0;   // ride along: just behind their shoulder
+    if (FP.mode === 'ride') { const w = fpWalker(); if (w && FP.eyes) { fpEyesShow(w, false); FP.y = 1.05 * w.f.scale.y; } else if (w && FP.wasEyes) fpEyesShow(w, true); FP.wasEyes = !!FP.eyes; }
+    const yaw = FP.yaw + FP.look, cp = Math.cos(FP.pitch), ahead = FP.mode === 'ride' ? (FP.eyes ? 0.22 : -1.1) : 0;   // ride along: just behind their shoulder; first person: their eyes
     const ex = FP.x + Math.sin(yaw) * ahead, ez = FP.z + Math.cos(yaw) * ahead;
     cam.position.set(ex, FP.y, ez); cam.lookAt(ex + Math.sin(yaw) * cp, FP.y + Math.sin(FP.pitch), ez + Math.cos(yaw) * cp);
   }
@@ -521,7 +523,7 @@ function create(container, opts) {
     else { const pick = t => S.rooms.find(r => r.type === t && (r.deck || 0) === DI); const r0 = mode === 'visit' ? (pick('docking_bay') || pick('eva_airlock') || pick('lift') || pick('bridge') || S.rooms.find(r => (r.deck || 0) === DI)) : (pick('captains_quarters') || pick('bridge') || pick('lift')); const c = r0 ? r0.cells[0] : [C.tx / CELL + W / 2 | 0, C.tz / CELL + H / 2 | 0]; fpPlace(c[0], c[1]); FP.yaw = 0; }
     FP.y = mode === 'free' ? 9 : 1.12; if (mode === 'free') FP.pitch = -0.6; fpDress(true); stickEl.hidden = mode === 'ride'; ovl.hidden = false; const hn = ovl.querySelector('.fphint'); hn.hidden = false; clearTimeout(FP.hintT); FP.hintT = setTimeout(() => { hn.hidden = true; }, 7000);
   }
-  function fpExit() { if (!FP.on) return; FP.on = false; fpDress(false); ovl.hidden = true; buildWalkers(); C.tx = FP.x; C.tz = FP.z; }
+  function fpExit() { if (!FP.on) return; if (FP.eyes) fpEyesShow(fpWalker(), true); FP.eyes = false; FP.on = false; fpDress(false); ovl.hidden = true; buildWalkers(); C.tx = FP.x; C.tz = FP.z; }
   // on-screen thumbstick (left), drag anywhere else to look; keys: W A S D or arrows, Q/E turn, R/F rise and fall in the free camera
   const ovl = document.createElement('div'); ovl.className = 'fpui'; ovl.hidden = true; ovl.setAttribute('aria-hidden', 'true');
   ovl.innerHTML = '<div class="fpstick"><div class="fpknob"></div></div><div class="fphint">Drag to look · tap the floor to walk there · tap someone to see their file</div><div class="fpcross">+</div>';
@@ -538,7 +540,7 @@ function create(container, opts) {
     FP.turn = Math.max(-1, Math.min(1, k('arrowleft') + k('q') - k('arrowright') - k('e'))); FP.rise = k('r') - k('f'); }
   const kd = e => { if (!FP.on || !cv.isConnected || /input|select|textarea/i.test((e.target && e.target.tagName) || '')) return; const k = e.key.toLowerCase(); if (!KEYS[k]) return; e.preventDefault(); keys.add(k); keyMix(); };
   const ku = e => { const k = e.key.toLowerCase(); if (!keys.delete(k)) return; if (FP.on) keyMix(); };
-  root.addEventListener('keydown', kd); root.addEventListener('keyup', ku);
+  if (!opts.noKeys) { root.addEventListener('keydown', kd); root.addEventListener('keyup', ku); }
   function pickPerson(cxp, cyp) {
     const r = cv.getBoundingClientRect(); v2.set((cxp - r.left) / r.width * 2 - 1, -((cyp - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam);
     const vis = walkers.filter(w => w.pid && w.f.visible); const hits = ray.intersectObjects(vis.map(w => w.f), true); if (!hits.length || hits[0].distance > 14) return null;
@@ -572,6 +574,7 @@ function create(container, opts) {
   (function loop(now) {
     if (!alive) return; raf = requestAnimationFrame(loop);
     if (!cv.isConnected || document.hidden || !S) { last = now; return; }
+    if (opts.fps) { if (now - fpsL < 1000 / opts.fps) return; fpsL = now; }   // v0.193: the corner view runs slower
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     C.yaw += (C.yawGoal - C.yaw) * (calm() ? 1 : 0.15);
     if (!slowSaid && root.V3D && root.V3D.getLook && root.V3D.getLook() !== 'classic' && walkers.length > 8) { slowT += dt; slowN++; if (slowT > 8) { if (slowT / slowN > 1 / 16 && opts.onSlow) { slowSaid = true; opts.onSlow(); } slowT = 0; slowN = 0; } }   // v0.186: suggest the lighter look once if the deck struggles
@@ -604,6 +607,9 @@ function create(container, opts) {
     get lost() { return cv.dataset.lost === '1'; },
     redock() { try { drawDocked(); } catch (e) {} },
     fxCount() { return FXL2.length; },
+    fpEyes(on) { FP.eyes = !!on; if (!on) fpEyesShow(fpWalker(), true); },
+    fpEyesOn() { return !!FP.eyes; },
+    followDist(d) { if (d) C.dist = d; return C.dist; },
     soundNear() {   // v0.191: how close the camera is to each room on this deck (1 = right up close), for room sound
       if (!S || !cv.isConnected || document.hidden) return []; const fp = FP.on, tx = fp ? FP.x : C.tx, tz = fp ? FP.z : C.tz, zf = fp ? 1 : Math.max(0, Math.min(1, (62 - C.dist) / 44)); if (!zf) return [];
       const out = []; for (const r of S.rooms) { if ((r.deck || 0) !== DI || !r.built || r._fx === 'off' || r._fx === 'nopower' || r._fx === 'sealed') continue; const cx = r.cells.reduce((a, c) => a + wx(c[0]), 0) / r.cells.length, cz = r.cells.reduce((a, c) => a + wz(c[1]), 0) / r.cells.length;

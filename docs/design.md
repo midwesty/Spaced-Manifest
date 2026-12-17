@@ -443,3 +443,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Deck moments (v0.192)
 - sim: BEATS (module, not saved): beat(k, a, b) from interact (fight = insult when liking < -50), cheer(ids) at births, weddings, battle wins, registered breeds. beats() → last 30 game minutes. deckview reads them in retarget, shows ~6 s (talk/argue/fight/cheer anims, face the other person, cheer spins), fidgets when idle, alarm (playEvent) = red pulse + running for 20 s, pets follow owners. opts.onSound(id, near) → AUDIO.play(id, near).
+
+## Live view (v0.193)
+- ui MINI + UI.settings.mini {open, tab inside|outside|space, cam over|follow|ride|eyes|tv, size s|m|l, full}. Separate DECKVIEW (noKeys, fps 15, follow), V3D.hullView, V3D.systemView in #minihost (views fill .minihost). miniTick every second; miniDup() → pill. TV director miniTV(): hazLog, then beats (fight > cheer > argue > flirt/deep/joke/gossip), then the captain. Deck view: FP.eyes first person (fpEyes). Settings miniOff, miniCtrlZoom.

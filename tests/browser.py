@@ -27,6 +27,7 @@ def play(p, name, vp, mobile):
     b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
     ctx = b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile)
     pg = ctx.new_page()
+    pg.add_init_script("try { if (!localStorage.getItem('spaced-manifest-settings')) localStorage.setItem('spaced-manifest-settings', JSON.stringify({ miniOff: true })); } catch (e) {}")   # v0.193: the live view is checked on its own; keep it out of the way elsewhere
     pg.on('pageerror', lambda e: errors.append(f'{name}: {e} | ' + str(getattr(e, 'stack', '') or '')[:600].replace(chr(10), ' ')))
     pg.on('console', lambda m: (m.type == 'error' or 'hull model' in m.text) and errors.append(f'{name} console: {m.text}'))   # v0.133: a failed ship model is an error too
     try:
@@ -87,6 +88,23 @@ def steps(pg, name):
         pg.evaluate("UI_DEBUG.deck.zoom(0.3); UI_DEBUG.settings.captions = true"); pg.wait_for_timeout(1500)   # v0.191: room sound up close
         if pg.evaluate("UI_DEBUG.deck.soundNear().length") and pg.evaluate("!!AUDIO.ambientInfo") and not pg.evaluate("AUDIO.ambientInfo().length"): errors.append(f'{name}: no room sound when zoomed in')
         pg.evaluate("UI_DEBUG.deck.zoom(1 / 0.3); UI_DEBUG.settings.captions = false"); pg.wait_for_timeout(600)
+        # v0.193: the live view in the corner
+        pg.evaluate("UI_DEBUG.settings.miniOff = false; UI_DEBUG.renderAll()")
+        pg.click('[data-tab="crew"]'); pg.wait_for_timeout(800)
+        if pg.locator('#miniopen').count(): pg.click('#miniopen'); pg.wait_for_timeout(800)
+        if pg.locator('#minibox canvas').count() < 1: errors.append(f'{name}: no live view in the corner')
+        for cam in ['ride', 'eyes', 'tv', 'follow']:
+            pg.select_option('#minicam', cam); pg.wait_for_timeout(1300)
+        pg.locator('#minibox').screenshot(path=f'{SHOTS}/{name}_3c_liveview.png')
+        pg.click('[data-mtab="outside"]'); pg.wait_for_timeout(1200)
+        if pg.locator('#minibox canvas').count() < 1: errors.append(f'{name}: live view Outside shows nothing')
+        pg.click('[data-mtab="inside"]'); pg.wait_for_timeout(500)
+        pg.click('[data-tab="ship"]'); pg.wait_for_timeout(1200)
+        if pg.locator('#miniother').count() < 1: errors.append(f'{name}: the live view should step aside on the deck page')
+        pg.click('[data-tab="crew"]'); pg.wait_for_timeout(600); pg.click('#minishut'); pg.wait_for_timeout(300)
+        if pg.locator('#miniopen').count() < 1: errors.append(f'{name}: the live view did not collapse')
+        pg.evaluate("UI_DEBUG.settings.miniOff = true; UI_DEBUG.renderAll()")   # out of the way of the rest of the run
+        pg.click('[data-tab="ship"]'); pg.wait_for_timeout(500)
     if 'Ship status' not in pg.inner_text('#main'): errors.append(f'{name}: ship status panel missing')
     if pg.evaluate('V3D.ok'):
         if not pg.query_selector('#deckhost canvas'): errors.append(f'{name}: 3D deck view missing')
@@ -1786,6 +1804,7 @@ def wide(p, name, vp):   # v0.94: the new layout on a wide screen, then narrower
     ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
     b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
     pg = b.new_context(viewport=vp).new_page()
+    pg.add_init_script("try { if (!localStorage.getItem('spaced-manifest-settings')) localStorage.setItem('spaced-manifest-settings', JSON.stringify({ miniOff: true })); } catch (e) {}")   # v0.193: the live view is checked on its own; keep it out of the way elsewhere
     pg.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
     pg.on('console', lambda m: (m.type == 'error' or 'hull model' in m.text) and errors.append(f'{name} console: {m.text}'))   # v0.133: a failed ship model is an error too
     try:
@@ -1881,6 +1900,7 @@ def deck(p, name, vp, mobile):
     ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
     b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
     pg = b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile).new_page()
+    pg.add_init_script("try { if (!localStorage.getItem('spaced-manifest-settings')) localStorage.setItem('spaced-manifest-settings', JSON.stringify({ miniOff: true })); } catch (e) {}")   # v0.193: the live view is checked on its own; keep it out of the way elsewhere
     pg.on('pageerror', lambda e: errors.append(f'{name} deck: {e}'))
     pg.on('console', lambda m: m.type == 'error' and errors.append(f'{name} deck console: {m.text}'))
     try:

@@ -1,5 +1,20 @@
 # Build log
 
+## v0.193.0 — 3D pass, step 9: the live view in the corner (Dec 16, 2026)
+- A small live window in the lower right, with three tabs: **Inside** (the decks), **Outside** (the hull) and **Space** (our system).
+- Inside cameras:
+  - Overview, and Follow: an angled over-the-head camera that trails someone.
+  - Ride along (over their shoulder) and First person (through their eyes).
+  - TV mode: a director that cuts to what's happening. Alerts and hits come first, then scuffles and celebrations, then arguments and everyday moments, and the captain when it's quiet.
+- ★ Next steps through your starred crew, starting with the captain. Following someone, the view changes deck with them.
+- Controls:
+  - ↻ changes deck (Inside), turns the ship (Outside) or zooms out (Space). ⤢ goes full screen with the same controls; — tucks it away into a small pill.
+  - ⇲ cycles small, medium and large, and you can drag the corner to resize.
+  - Scroll over it to zoom (or Ctrl + scroll, in Settings). M opens and closes it; , and . change deck.
+- When the main screen already shows the same view, it steps aside into a pill instead of covering it. It runs at a low frame rate and stops completely when tucked away. Phones start with it tucked away.
+- A caption line under it says who and what you're watching, for screen readers.
+- The main deck's Ride along now has a 👁 First person button too.
+- Settings: Live view in the corner (on/off), and zoom only with Ctrl + scroll.
 ## v0.192.0 — 3D pass, step 8: social moments, celebrations, alarms, pets (Dec 16, 2026)
 - When crew talk on the deck you can see it: they turn to face each other and gesture (chats, jokes, gossip, flirting, teaching, deep talks). Arguments come with waving arms and leaning in; when enemies trade insults it becomes a scuffle with fists up.
 - Celebrations: the crew jump, pump their arms and sometimes spin. That happens when a baby is born (the parents), at a wedding (the couple), when we win a battle and when one of our breeds is registered (everyone aboard).

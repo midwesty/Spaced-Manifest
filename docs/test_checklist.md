@@ -1054,3 +1054,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Watch a busy room: people face each other and gesture when chatting, wave arms in arguments, and scuffle when enemies insult each other.
 - [ ] A birth, wedding, battle win or registered breed: jumping, arm-pumping, the odd spin. Cheering sound if you're close.
 - [ ] A hazard hits: the deck pulses red and people run. Pets trail their owners.
+
+## v0.193 — the live view
+- [ ] On Crew/Manifest/Log: the corner live view. Inside → Follow, Ride along, First person, TV mode; ★ Next through starred crew; ↻ next deck; ⤢ full screen; — tucks away; ⇲ sizes; drag to resize; scroll to zoom; M and , .
+- [ ] Outside and Space tabs show the hull and our system.
+- [ ] On the Ship page's deck, it steps aside into a pill.
+- [ ] Main deck Ride along: 👁 First person toggle.

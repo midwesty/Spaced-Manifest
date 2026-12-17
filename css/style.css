@@ -495,3 +495,21 @@ body.wide .wcol .anlist .pktab td.pkcol { font-size:.82rem }
 body.wide .wcol details.ansec { margin-bottom:8px }
 /* v0.191 sound captions on the deck */
 .deckcap { position:absolute; left:50%; bottom:10px; transform:translateX(-50%); background:rgba(11,10,9,.82); color:#f1e6d0; padding:4px 10px; border-radius:8px; font-size:.85rem; pointer-events:none; max-width:90%; text-align:center }
+/* v0.193 the live view in the corner */
+.minibox { position:fixed; right:12px; bottom:84px; z-index:24; }
+.minibox.open { background:#11141b; border:1px solid #3a3f4a; border-radius:12px; box-shadow:0 6px 24px rgba(0,0,0,.5); display:flex; flex-direction:column; overflow:hidden; resize:both; }
+.minibox.sz-s { width:220px; height:200px } .minibox.sz-m { width:300px; height:260px } .minibox.sz-l { width:420px; height:340px }
+.minibox.full { inset:56px 12px 84px 12px; width:auto !important; height:auto !important; resize:none; z-index:30 }
+.minihead, .minifoot { display:flex; gap:4px; align-items:center; padding:4px 6px; flex-wrap:wrap }
+.minihead .minitabs { display:flex; gap:3px; flex:1; min-width:0 }
+.minihead .btn.small, .minifoot .btn.small { padding:2px 7px; min-height:28px; font-size:.8rem }
+.minifoot select { font-size:.8rem; padding:2px 4px; min-height:28px }
+.minihost { flex:1; min-height:0; position:relative; overflow:hidden; background:#0b1120 }
+.minihost canvas { width:100% !important; height:100% !important; display:block }
+.minihost .dvwrap { height:100% }
+.minihost .fpui, .minihost .deckcap { display:none !important }
+.minicap { flex-basis:100%; font-size:.78rem; color:#cfc6b4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.minidup { padding:10px; margin:0; font-size:.85rem }
+.minipill { box-shadow:0 4px 14px rgba(0,0,0,.45) }
+.minidot { color:#ff6a4a }
+@media (max-width:700px) { .minibox { bottom:76px; right:6px } .minibox.sz-l { width:min(92vw,420px) } }

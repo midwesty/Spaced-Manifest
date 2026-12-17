@@ -52,6 +52,77 @@ function isWide() { return newLayout() && innerWidth >= WIDE_MIN; }
 function applyWide() { const w = isWide(); document.body.classList.toggle('wide', w); const t = document.getElementById('top'); if (t) document.documentElement.style.setProperty('--toph', (t.offsetHeight + (document.getElementById('cambar') || { offsetHeight: 0 }).offsetHeight) + 'px'); return w; }
 function setSides(l, r) { const a = document.getElementById('wl'), b = document.getElementById('wr'); if (a && a.innerHTML !== (l || '')) a.innerHTML = l || ''; if (b && b.innerHTML !== (r || '')) b.innerHTML = r || ''; }
 addEventListener('resize', () => { const was = document.body.classList.contains('wide'); if (applyWide() !== was && typeof S !== 'undefined' && S && document.getElementById('main')) renderMain(); });
+/* ---------- v0.193: the live view in the corner: Inside (the decks), Outside (the hull), Space (our system). Follow, ride along, first person, TV mode. ---------- */
+function MV() { const m = UI.settings.mini = UI.settings.mini || {}; if (m.open == null) m.open = innerWidth >= 700; if (!m.tab) m.tab = 'inside'; if (!m.cam) m.cam = 'follow'; if (!m.size) m.size = 'm'; return m; }
+const MINI = { box: null, dv: null, hv: null, sv: null, pid: null, deck: 0, tvT: 0, tvWhy: '', cap: '', host: null, kind: '' };
+function miniFavs() { const out = [S.captain].concat(S.order.filter(id => S.favs && S.favs[id] && id !== S.captain)); return out.filter(id => S.people[id] && S.people[id].state === 'active'); }
+function miniTV() {   // the director: big events first, then crimes and fights, then everyday stories; the captain when it's quiet
+  const now = Date.now(), B0 = SIM.beats ? SIM.beats() : [], H = (S.hazLog || [])[S.hazLog ? S.hazLog.length - 1 : 0];
+  if (H && H.uid !== MINI.tvHaz && H.t != null && S.t - H.t < 120) { MINI.tvHaz = H.uid; const cap = S.people[S.captain]; MINI.tvT = now + 15000; MINI.tvWhy = 'Alert: ' + (H.text || H.kind || 'something hit the ship'); return S.captain; }
+  if (now < MINI.tvT && MINI.pid && S.people[MINI.pid]) return MINI.pid;
+  const pick = ks => { const c = B0.filter(b => ks.includes(b.k) && S.people[b.a] && S.people[b.a].state === 'active'); return c.length ? c[c.length - 1] : null; };
+  const big = pick(['fight']) || pick(['cheer']) || pick(['argue', 'insult']) || pick(['flirt', 'deep', 'joke', 'gossip']);
+  if (big) { MINI.tvT = now + (['fight', 'cheer'].includes(big.k) ? 12000 : 9000); MINI.tvWhy = { fight: 'A scuffle', cheer: 'A celebration', argue: 'An argument', insult: 'An argument', flirt: 'A flirtation', deep: 'A heart-to-heart', joke: 'A laugh', gossip: 'Gossip' }[big.k] || ''; return big.a; }
+  MINI.tvT = now + 10000; MINI.tvWhy = 'All quiet'; return S.captain; }
+function miniDup() { const M = MV(), b = B(); if (UI.tab !== 'ship') return M.tab === 'space' && UI.tab === 'missions' && (UI.spaceSeg || 'map') === 'map'; return M.tab === 'inside' ? (b.view || 'deck') === 'deck' : M.tab === 'outside' ? b.view === 'ext' : false; }
+function miniRender() {
+  if (!S || !D || !window.V3D || !V3D.ok || !$('#top') || UI.settings.miniOff) { if (MINI.box) { MINI.box.hidden = true; miniPause(true); } return; }
+  const M = MV(); let box = MINI.box; if (!box) { box = MINI.box = document.createElement('section'); box.id = 'minibox'; box.className = 'minibox'; box.setAttribute('aria-label', 'Live view'); document.body.appendChild(box); }
+  box.hidden = false; box.className = 'minibox ' + (M.open ? 'open sz-' + M.size : 'shut') + (M.full ? ' full' : '');
+  if (M.open && miniDup() && !M.full) {   // the main view already shows this: step aside to a small pill instead of covering the page
+    if (box.dataset.k !== 'dup' + M.tab) { box.dataset.k = 'dup' + M.tab; miniPause(true); box.className = 'minibox shut'; box.innerHTML = `<button class="btn small minipill" id="miniother" aria-label="Live view: ${M.tab === 'inside' ? 'the deck' : 'this'} is showing in the main view. Switch the live view to ${M.tab === 'inside' ? 'Outside' : 'Inside'}">▣ Live view · in the main view</button>`;
+      box.querySelector('#miniother').onclick = () => { M.tab = M.tab === 'inside' ? 'outside' : 'inside'; applySettings(); miniRender(); focusSel('[data-mtab]'); }; }
+    else box.className = 'minibox shut'; return; }
+  if (!M.open) { const alert = (SIM.beats ? SIM.beats() : []).some(b => b.k === 'fight') || (S.hazLog && S.hazLog.length && S.t - (S.hazLog[S.hazLog.length - 1].t || -999) < 60);
+    if (box.dataset.k !== 'shut' + alert) { box.dataset.k = 'shut' + alert; box.innerHTML = `<button class="btn small minipill" id="miniopen" aria-label="Open the live view${alert ? ' (something is happening)' : ''}">▣ Live view${alert ? ' <span class="minidot" aria-hidden="true">●</span>' : ''}</button>`; box.querySelector('#miniopen').onclick = () => { M.open = true; applySettings(); miniRender(); focusSel('#minicam'); }; }
+    miniPause(); return; }
+  setTimeout(() => tip('panel:liveview'), 0);
+  const key = [M.tab, M.cam, M.size, !!M.full].join('|');
+  if (box.dataset.k !== key) { box.dataset.k = key; miniPause(true);
+    box.innerHTML = `<div class="minihead"><div class="minitabs" role="tablist">${[['inside', 'Inside'], ['outside', 'Outside'], ['space', 'Space']].map(([k, l]) => `<button class="btn small${M.tab === k ? ' primary' : ''}" role="tab" aria-selected="${M.tab === k}" data-mtab="${k}">${l}</button>`).join('')}</div>
+      <button class="btn small" id="minicycle" title="${M.tab === 'inside' ? 'Next deck' : M.tab === 'outside' ? 'Turn the ship' : 'Zoom out'}" aria-label="${M.tab === 'inside' ? 'Next deck' : M.tab === 'outside' ? 'Turn the ship' : 'Zoom out'}">↻</button><button class="btn small" id="minifull" aria-label="${M.full ? 'Back to the corner' : 'Full screen'}">${M.full ? '⤡' : '⤢'}</button><button class="btn small" id="minishut" aria-label="Collapse the live view">—</button></div>
+      <div class="minihost" id="minihost"></div>
+      <div class="minifoot">${M.tab === 'inside' ? `<label class="field"><span class="sr-only">Camera</span><select id="minicam">${[['over', 'Overview'], ['follow', 'Follow'], ['ride', 'Ride along'], ['eyes', 'First person'], ['tv', 'TV mode']].map(([k, l]) => `<option value="${k}"${M.cam === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><button class="btn small" id="minifav" title="Next favourite (starred crew), starting with the captain">★ Next</button>` : ''}${M.full ? '' : `<button class="btn small" id="minisize" aria-label="Change size (now ${{ s: 'small', m: 'medium', l: 'large' }[M.size]})">⇲ ${{ s: 'S', m: 'M', l: 'L' }[M.size]}</button>`}
+      <div class="minicap" id="minicap" role="status" aria-live="polite"></div></div>`;
+    box.querySelectorAll('[data-mtab]').forEach(b => b.onclick = () => { M.tab = b.dataset.mtab; applySettings(); miniRender(); focusSel(`[data-mtab="${M.tab}"]`); });
+    box.querySelector('#minishut').onclick = () => { M.open = false; M.full = false; applySettings(); miniRender(); focusSel('#miniopen'); };
+    box.querySelector('#minifull').onclick = () => { M.full = !M.full; applySettings(); miniRender(); focusSel('#minifull'); };
+    { const sz = box.querySelector('#minisize'); if (sz) sz.onclick = () => { M.size = { s: 'm', m: 'l', l: 's' }[M.size]; applySettings(); miniRender(); focusSel('#minisize'); }; }
+    { const c = box.querySelector('#minicam'); if (c) c.onchange = () => { M.cam = c.value; MINI.tvT = 0; applySettings(); miniRender(); focusSel('#minicam'); }; }
+    { const f = box.querySelector('#minifav'); if (f) f.onclick = () => { const L = miniFavs(), i = L.indexOf(MINI.pid); MINI.pid = L[(i + 1) % L.length] || S.captain; if (M.cam === 'over' || M.cam === 'tv') M.cam = 'follow'; MINI.fixed = MINI.pid; applySettings(); miniRender(); focusSel('#minifav'); }; }
+    box.querySelector('#minicycle').onclick = () => { if (M.tab === 'inside') { MINI.deck = (MINI.deck + 1) % S.decks.length; MINI.fixedDeck = true; } else if (M.tab === 'outside' && MINI.hv) MINI.hv.turn(1); else if (MINI.sv) MINI.sv.zoom(1.4); miniTick(); };
+    { const host = box.querySelector('#minihost'); host.addEventListener('wheel', e => { if (UI.settings.miniCtrlZoom && !e.ctrlKey) return; e.preventDefault(); const f = e.deltaY > 0 ? 1.15 : 0.87; if (M.tab === 'inside' && MINI.dv) MINI.dv.zoom(f); else if (M.tab === 'outside' && MINI.hv) MINI.hv.zoom(f); else if (MINI.sv) MINI.sv.zoom(f); }, { passive: false }); }
+  }
+  miniTick(); }
+function miniPause(drop) { for (const v of [MINI.dv, MINI.hv, MINI.sv]) if (v && v.canvas && v.canvas.parentNode) v.canvas.remove(); if (drop) { if (MINI.dv && MINI.dv.fpInfo && MINI.dv.fpInfo()) MINI.dv.fpExit(); } }
+function miniTick() {
+  const M = MV(); if (!MINI.box || !M.open || !S) return; const host = MINI.box.querySelector('#minihost'), cap = MINI.box.querySelector('#minicap'); if (!host) return;
+  if (miniDup() && !M.full) { miniPause(); if (!host.querySelector('.minidup')) host.innerHTML = '<p class="muted minidup">Showing in the main view.</p>'; if (cap) cap.textContent = ''; return; }
+  const dup = host.querySelector('.minidup'); if (dup) dup.remove(); let text = '';
+  try {
+    if (M.tab === 'inside') {
+      if (!MINI.dv) MINI.dv = DECKVIEW.create(host, { noKeys: true, fps: 15, follow: () => (['follow', 'tv'].includes(MV().cam) ? MINI.pid : null), paused: () => UI.paused, overlay: () => null, onTap: () => {}, onSound: () => {} });
+      if (!MINI.dv) return; if (!MINI.dv.canvas.parentNode) MINI.dv.attach(host);
+      if (M.cam === 'tv') { const was = MINI.pid; MINI.pid = miniTV(); if (was !== MINI.pid) MINI.fixedDeck = false; }
+      else if (!MINI.pid || !S.people[MINI.pid] || S.people[MINI.pid].state !== 'active') MINI.pid = MINI.fixed && S.people[MINI.fixed] && S.people[MINI.fixed].state === 'active' ? MINI.fixed : S.captain;
+      const p = S.people[MINI.pid], L = p && SIM.lifeOf ? SIM.lifeOf(p) : null; if (M.cam !== 'over' && L && L.deck != null && !MINI.fixedDeck) MINI.deck = L.deck;
+      MINI.deck = Math.min(MINI.deck, S.decks.length - 1); MINI.dv.update(S, D, SIM, null, MINI.deck);
+      const I = MINI.dv.fpInfo(); if (M.cam === 'ride' || M.cam === 'eyes') { if (!I || I.pid !== MINI.pid) { if (I) MINI.dv.fpExit(); MINI.dv.fpEnter('ride', MINI.pid); } MINI.dv.fpEyes(M.cam === 'eyes'); } else if (I) MINI.dv.fpExit();
+      if (M.cam === 'follow' || M.cam === 'tv') { const d0 = MINI.dv.followDist(); if (d0 > 30) MINI.dv.followDist(17); }
+      text = (M.cam === 'over' ? 'Overview of ' + deckName(MINI.deck) : (M.cam === 'tv' ? '📺 ' + (MINI.tvWhy ? MINI.tvWhy + ': ' : '') : M.cam === 'eyes' ? '👁 ' : M.cam === 'ride' ? '🎥 ' : '👣 ') + (p ? SIM.fullName(p) + (L && L.act ? ', ' + L.act.label.toLowerCase() : '') + (L && L.roomLabel ? ' in the ' + L.roomLabel.toLowerCase() : '') : ''));
+    } else if (M.tab === 'outside') {
+      if (!MINI.hv) MINI.hv = V3D.hullView(host, SIM, { onTap: () => {} }); if (!MINI.hv) return; if (!MINI.hv.canvas.parentNode) MINI.hv.attach(host); MINI.hv.update(S, D, null); text = S.shipName + ' from outside';
+    } else {
+      if (!MINI.sv) MINI.sv = V3D.systemView(host, SIM, { state: () => S, data: () => D, calm: () => UI.settings.calm, mode: () => 'system', selected: () => S.map.here, traffic: () => [], friends: () => [], shipOf: () => null, stations: () => [], branch: () => null, onTap: () => {}, onTapSys: () => {}, onTapShip: () => {}, onTapStation: () => {} });
+      if (!MINI.sv) return; if (!MINI.sv.canvas || !MINI.sv.canvas.parentNode) MINI.sv.attach(host); MINI.sv.update(S, D); const sy = SIM_sys(S.map.here); text = S.map.trip ? 'In transit' : 'The ' + (sy ? sy.name : '') + ' system';
+    }
+  } catch (e) { console.warn('live view:', e); }
+  if (cap && cap.textContent !== text) cap.textContent = text; }
+setInterval(() => { try { if (MINI.box && !MINI.box.hidden) miniTick(); } catch (e) {} }, 1000);
+document.addEventListener('keydown', e => {   // M opens and closes the live view; , and . change deck
+  if (!S || !MINI.box || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return; const M = MV();
+  if (e.key === 'm' || e.key === 'M') { M.open = !M.open; if (!M.open) M.full = false; applySettings(); miniRender(); e.preventDefault(); }
+  else if ((e.key === ',' || e.key === '.') && M.open && M.tab === 'inside') { MINI.deck = (MINI.deck + (e.key === '.' ? 1 : S.decks.length - 1)) % S.decks.length; MINI.fixedDeck = true; miniTick(); e.preventDefault(); } });
 function roomSoundTick() {   // v0.191: room sounds follow the deck camera; captions say what's playing
   try { const on = UI.tab === 'ship' && UI.deck && UI.deck.soundNear && UI.settings.roomSound !== false && !(AUDIO.settings().muted) && !document.hidden && !UI.paused;
     const keys = on ? (AUDIO.ambient(UI.deck.soundNear()) || []) : (AUDIO.ambientOff(), []);
@@ -439,7 +510,7 @@ function renderMain() {
   applyWide(); setSides('', ''); { const mm = document.getElementById('main'); if (mm) mm.classList.remove('anwide'); }
   if (UI.sheet && UI.sheet.side && (UI.sheet.tab !== UI.tab || !isWide())) { const el = UI.sheet.el; UI.sheet = null; if (el) el.remove(); }
   ({ ship: viewShip, manifest: viewManifest, missions: viewSpace, crew: viewCrewTab, log: viewLog, menu: viewMenu })[UI.tab](m);
-  wideAfter(m); tipsAfterRender(m); try { syncGuests(); } catch (e) { console.warn('visitors:', e); } tabBadges();
+  wideAfter(m); tipsAfterRender(m); try { miniRender(); } catch (e) { console.warn('live view:', e); } try { syncGuests(); } catch (e) { console.warn('visitors:', e); } tabBadges();
   if (UI.sheet && UI.sheet.side && UI.sheet.el) { const wr = $('#wr'); if (wr) { wr.innerHTML = ''; wr.appendChild(UI.sheet.el); } }
 }
 /* ---------- Ship tab: the deck as a city builder ---------- */
@@ -3138,6 +3209,8 @@ function viewMenu(m) {
    ${D.leases ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sfleetreq"${UI.settings.fleetReqs !== false ? ' checked' : ''} style="width:22px;height:22px"> Show requests and updates from fleet stations in my inbox</label>` : ''}
    <label class="row" style="min-height:40px"><input type="checkbox" id="swide"${st.wide ? ' checked' : ''} style="width:22px;height:22px"> New layout (beta): side columns on wide screens and the new build menu</label>
    <label class="field" style="max-width:360px"><span>Deck look (people on the deck)</span><select id="sdlook"><option value="new"${(st.deckLook || 'new') === 'new' ? ' selected' : ''}>New: jointed figures that walk, sit and work</option><option value="classic"${st.deckLook === 'classic' ? ' selected' : ''}>Classic: the original figures (lighter for older phones)</option></select></label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="sminion"${!st.miniOff ? ' checked' : ''} style="width:22px;height:22px"> Live view in the corner (M opens and closes it; , and . change deck)</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="sminictrl"${st.miniCtrlZoom ? ' checked' : ''} style="width:22px;height:22px"> Live view: zoom only with Ctrl + scroll (so scrolling the page doesn't zoom it)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sroomfx"${st.roomFx !== false ? ' checked' : ''} style="width:22px;height:22px"> Room effects on the deck (steam, bubbles, sparks, and the trouble look for damaged rooms)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spm"${st.pauseMenus ? ' checked' : ''} style="width:22px;height:22px"> Pause while a panel is open</label>
    <label class="field"><span>Music volume</span><input type="range" id="svm" min="0" max="1" step="0.05" value="${AUDIO.settings().music}"></label>
@@ -3181,6 +3254,8 @@ function viewMenu(m) {
   { const sb = $('#sstbg'); if (sb) sb.onchange = e => { S.cfg.bgRun = e.target.checked; STA.savedAt = 0; tip('panel:stationrun'); toast(e.target.checked ? S.station.name + ' will keep running in the background, with away-time safety (no one dies of shortages).' : S.station.name + ' will wait exactly where it was left when nobody is at the helm.', 6000); }; }
   { const fr = $('#sfleetreq'); if (fr) fr.onchange = e => { st.fleetReqs = e.target.checked; applySettings(); toast(e.target.checked ? 'Requests from fleet stations will show in your inbox.' : 'Requests from fleet stations are hidden. Their station cards in Comms still list them.'); renderAll(); }; }
   $('#svisit').onchange = e => { st.visitCap = Math.max(0, Math.min(80, Math.round(+e.target.value || 0))); applySettings(); UI.guestDay = null; syncGuests(true); toast('Up to ' + st.visitCap + ' visitors at once.'); };
+  { const mo = $('#sminion'); if (mo) mo.onchange = () => { st.miniOff = !mo.checked; applySettings(); miniRender(); }; }
+  { const mc = $('#sminictrl'); if (mc) mc.onchange = () => { st.miniCtrlZoom = mc.checked; applySettings(); }; }
   { const rf = $('#sroomfx'); if (rf) rf.onchange = () => { st.roomFx = rf.checked; applySettings(); renderAll(); }; }
   { const dl = $('#sdlook'); if (dl) dl.onchange = () => { st.deckLook = dl.value; applySettings(); toast(dl.value === 'classic' ? 'Classic deck look.' : 'New deck look.'); }; }
   $('#swide').onchange = e => { st.wide = e.target.checked; applySettings(); toast(e.target.checked ? (isWide() ? 'New layout on. The Ship page uses the side columns.' : 'New layout on. Side columns need a wider window; the new build menu works everywhere.') : 'Classic layout.'); };
@@ -3853,7 +3928,7 @@ function tabBadges() {   // v0.98: the "!" on Space and Crew follow the action i
   const set = (k, on, label) => { const b = document.querySelector(`nav.tabs [data-tab="${k}"]`); if (!b) return; let x = b.querySelector('.badge.act'); if (on && !x) { b.insertAdjacentHTML('beforeend', ` <span class="badge act" aria-label="${label}">!</span>`); } else if (!on && x) x.remove(); };
   try { set('missions', spaceAttention().length > 0, 'decision waiting'); set('crew', crewAttention().length > 0, 'something waiting'); const N = needsYou(); if (UI.needsN != null && N.length > UI.needsN && window.SIM === HOME) toast('✉ New in your inbox: ' + N[N.length - 1].text.replace(/<[^>]+>/g, '')); UI.needsN = N.length; const ib = document.getElementById('ibbtn'); if (ib) { const n = N.length; let c = ib.querySelector('.ibn'); if (n && !c) { ib.insertAdjacentHTML('beforeend', '<span class="ibn"></span>'); c = ib.querySelector('.ibn'); } if (c) { if (n) c.textContent = n; else c.remove(); } ib.setAttribute('aria-label', 'Inbox' + (n ? ', ' + n + ' waiting on you' : '')); } } catch (e) {}
 }
-function renderAll(keepMain) { if (!$('#top')) return; updateTop(); renderCam(); if (!keepMain) renderMain(); tabBadges(); if (!UI.wnChecked && S && S.captain) whatsNewOnce(); }
+function renderAll(keepMain) { if (!$('#top')) return; updateTop(); renderCam(); if (!keepMain) renderMain(); tabBadges(); try { miniRender(); } catch (e) { console.warn('live view:', e); } if (!UI.wnChecked && S && S.captain) whatsNewOnce(); }
 /* ---------- hazards (v0.36): a warning bar on every screen, the bridge decision, standing orders ---------- */
 function hazLeft(h) { const m = Math.max(0, h.at - S.t); return m >= 60 ? 'about ' + Math.round(m / 60) + ' h' : Math.max(1, Math.round(m)) + ' min'; }
 function setPaused(v) { UI.paused = v; document.querySelectorAll('[data-speed]').forEach(x => { const xv = +x.dataset.speed; x.setAttribute('aria-pressed', String(xv === 0 ? UI.paused : !UI.paused && UI.speed === xv)); }); }
@@ -3976,7 +4051,7 @@ function fpWatch() {
   const lifts = room && room.type === 'lift' && UI.fp.mode !== 'ride' ? S.rooms.filter(r => r.type === 'lift' && r.shaft === room.shaft && (r.deck || 0) !== b.deck && r.built) : [];
   const who = I.mode === 'captain' ? '🧑‍✈️ Captain' : I.mode === 'ride' ? '🎥 ' + esc(S.people[I.pid].name.first) + (S.people[I.pid].act ? ' · ' + esc(S.people[I.pid].act.label) : '') : '🛸 Free camera';
   const near = I.near.slice(0, 3).map(id => S.people[id]).filter(Boolean);
-  const sig = JSON.stringify([I.mode, I.pid, I.room, I.corridor, I.near.slice(0, 3), lifts.map(r => r.uid), b.deck, S.people[I.pid] && S.people[I.pid].act && S.people[I.pid].act.label]);
+  const sig = JSON.stringify([UI.deck.fpEyesOn && UI.deck.fpEyesOn(), I.mode, I.pid, I.room, I.corridor, I.near.slice(0, 3), lifts.map(r => r.uid), b.deck, S.people[I.pid] && S.people[I.pid].act && S.people[I.pid].act.label]);
   if (bar.dataset.sig === sig) return; const roomChanged = bar.dataset.room !== String(I.room); bar.dataset.sig = sig; bar.dataset.room = String(I.room);
   const ae = document.activeElement, keep = ae && bar.contains(ae) ? (ae.dataset.fp ? `[data-fp="${ae.dataset.fp}"]` : ae.id ? '#' + ae.id : null) : null;
   const rooms = S.rooms.filter(r => (r.deck || 0) === b.deck && D.room[r.type]);
@@ -3987,12 +4062,12 @@ function fpWatch() {
     ${walk ? `<label class="row" style="gap:4px"><span class="sr-only">Walk to</span><select id="fpgo"><option value="">Walk to…</option>${rooms.map(r => `<option value="${r.uid}">${esc(D.room[r.type].label)}</option>`).join('')}</select></label>` : ''}
     ${room ? `<button class="btn small" data-fp="use">${esc(rl)}…</button>` : ''}
     ${near.length ? `<button class="btn small" data-fp="talk">Talk to ${esc(near[0].name.first)}</button>` : ''}
-    ${I.mode === 'ride' ? `<button class="btn small" data-fp="file">${esc(S.people[I.pid].name.first)}'s file</button>` : ''}
+    ${I.mode === 'ride' ? `<button class="btn small" data-fp="file">${esc(S.people[I.pid].name.first)}'s file</button><button class="btn small" data-fp="eyes" aria-pressed="${!!(UI.deck.fpEyesOn && UI.deck.fpEyesOn())}">${UI.deck.fpEyesOn && UI.deck.fpEyesOn() ? '🎥 Over the shoulder' : '👁 First person'}</button>` : ''}
     ${lifts.map(r => `<button class="btn small" data-fplift="${r.deck || 0}">⇅ Lift to ${esc(deckName(r.deck || 0))}</button>`).join('')}
     <button class="btn small" data-fp="exit">✕ Leave first person</button>`;
   bar.querySelectorAll('[data-fp]').forEach(x => x.onclick = () => { const a = x.dataset.fp, V = UI.deck;
     if (a === 'tl') V.fpTurn(1); else if (a === 'tr') V.fpTurn(-1); else if (a === 'fw') V.fpStep(1); else if (a === 'bk') V.fpStep(-1); else if (a === 'up') V.fpRise(1); else if (a === 'dn') V.fpRise(-1);
-    else if (a === 'use') deckTap(I.cell[0], I.cell[1]); else if (a === 'talk') openPerson(near[0].id); else if (a === 'file') openPerson(I.pid); else if (a === 'exit') fpLeave(); });
+    else if (a === 'use') deckTap(I.cell[0], I.cell[1]); else if (a === 'talk') openPerson(near[0].id); else if (a === 'file') openPerson(I.pid); else if (a === 'eyes') { V.fpEyes(!V.fpEyesOn()); bar.dataset.sig = ''; fpWatch(); focusSel('[data-fp="eyes"]'); } else if (a === 'exit') fpLeave(); });
   bar.querySelectorAll('[data-fplift]').forEach(x => x.onclick = () => { b.deck = +x.dataset.fplift; AUDIO.play('click'); renderMain(); announce('Took the lift to ' + deckName(b.deck) + '.'); focusSel('#fpbar [data-fp="fw"]'); });
   const go = bar.querySelector('#fpgo'); if (go) go.onchange = () => { const r = S.rooms.find(q => q.uid === +go.value); if (!r) return; const c = r.cells[Math.floor(r.cells.length / 2)];
     if (UI.deck.fpWalkTo(c[0], c[1])) announce('Walking to the ' + D.room[r.type].label.toLowerCase() + '.'); else toast("There's no way in from here."); };

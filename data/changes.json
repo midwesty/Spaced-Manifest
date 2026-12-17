@@ -2,6 +2,21 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.193.0",
+   "date": "Dec 16, 2026",
+   "title": "3D pass, step 9: the live view in the corner",
+   "items": [
+    "A small live window in the lower right, with three tabs: Inside (the decks), Outside (the hull) and Space (our system).",
+    "Inside cameras: Overview, and Follow: an angled over-the-head camera that trails someone. Ride along (over their shoulder) and First person (through their eyes). TV mode: a director that cuts to what's happening. Alerts and hits come first, then scuffles and celebrations, then arguments and everyday moments, and the captain when it's quiet.",
+    "★ Next steps through your starred crew, starting with the captain. Following someone, the view changes deck with them.",
+    "Controls: ↻ changes deck (Inside), turns the ship (Outside) or zooms out (Space). ⤢ goes full screen with the same controls; — tucks it away into a small pill. ⇲ cycles small, medium and large, and you can drag the corner to resize. Scroll over it to zoom (or Ctrl + scroll, in Settings). M opens and closes it; , and . change deck.",
+    "When the main screen already shows the same view, it steps aside into a pill instead of covering it. It runs at a low frame rate and stops completely when tucked away. Phones start with it tucked away.",
+    "A caption line under it says who and what you're watching, for screen readers.",
+    "The main deck's Ride along now has a 👁 First person button too.",
+    "Settings: Live view in the corner (on/off), and zoom only with Ctrl + scroll."
+   ]
+  },
+  {
    "v": "v0.192.0",
    "date": "Dec 16, 2026",
    "title": "3D pass, step 8: social moments, celebrations, alarms, pets",
