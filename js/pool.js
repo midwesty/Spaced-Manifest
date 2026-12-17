@@ -139,6 +139,8 @@ function npcShot(G, skill, R) {   // the crew aim like they play: better aim wit
   if (L.length) { const pick = L[0]; const err = (1 - s) * 0.09 * (R() - 0.5) * 2, c = Math.cos(err), sn = Math.sin(err); sh = { dx: pick.dx * c - pick.dy * sn, dy: pick.dx * sn + pick.dy * c, power: Math.min(1, pick.power * (0.85 + R() * 0.3)), tipX: 0, tipY: (R() - 0.5) * 0.4, elev: 0, aim: pick }; }
   else { const c = G.balls.find(b => b.n === 0), t = G.balls.filter(b => !b.pocketed && legalFor(G, b)).sort((a, b) => ((a.x - c.x) ** 2 + (a.y - c.y) ** 2) - ((b.x - c.x) ** 2 + (b.y - c.y) ** 2))[0]; sh = t ? { dx: t.x - c.x + (R() - 0.5) * 0.01, dy: t.y - c.y + (R() - 0.5) * 0.01, power: G.shots === 0 ? 0.95 : 0.4 + R() * 0.2, tipX: 0, tipY: 0, elev: 0 } : { dx: 1, dy: 0.1, power: 0.3 }; }
   return sh; }
-const POOL = { TB, POCKETS, PNAME, GAMES, rack, sim, shoot, step, settle, ghost, shots, guide, newGame, play, legalFor, lowest, placeCue, npcShot, rng };
+function replay(G, log) {   // v0.218: bring a fresh rack up to date from a fleet table's shot list (no frames kept)
+  for (const e of log || []) { if (G.over) break; const sh = e.sh || e; if (G.inHand && sh.cx != null) placeCue(G, sh.cx, sh.cy); play(G, sh); } return G; }
+const POOL = { replay, TB, POCKETS, PNAME, GAMES, rack, sim, shoot, step, settle, ghost, shots, guide, newGame, play, legalFor, lowest, placeCue, npcShot, rng };
 root.POOL = POOL; if (typeof module !== 'undefined') module.exports = POOL;
 })(typeof window !== 'undefined' ? window : globalThis);

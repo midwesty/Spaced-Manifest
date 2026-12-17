@@ -44,7 +44,7 @@ function open(o) {   // o: { host, G (from POOL.newGame), me (player id), names,
   const ghostM = new T.Mesh(new T.RingGeometry(TB.R * 0.9, TB.R, 24), basic(0xffffff, 0.8)); ghostM.rotation.x = -Math.PI / 2; scene.add(ghostM);
   const setLine = (ln, pts) => { ln.geometry.dispose(); ln.geometry = new T.BufferGeometry().setFromPoints(pts.map(p => new T.Vector3(p[0], TB.R, p[1]))); };
   // state
-  const ST = { ang: 0, power: 0.5, tipX: 0, tipY: 0, elev: 0, cam: 'aim', yaw: 0, pitch: 0.35, dist: 1.2, anim: null, busy: false, placing: false, meter: null, pull: null, style: (o.settings && o.settings.power) || 'pull', meterSpeed: (o.settings && o.settings.meterSpeed) || 1 };
+  const ST = { q: [], ang: 0, power: 0.5, tipX: 0, tipY: 0, elev: 0, cam: 'aim', yaw: 0, pitch: 0.35, dist: 1.2, anim: null, busy: false, placing: false, meter: null, pull: null, style: (o.settings && o.settings.power) || 'pull', meterSpeed: (o.settings && o.settings.meterSpeed) || 1 };
   const meP = () => G.players[G.turn], myTurn = () => !G.over && meP().id === o.me && !ST.busy;
   function suggest() { const L = P.shots(G.balls, b => P.legalFor(G, b)); return L; }
   function aimDefault() { const c = G.balls.find(b => b.n === 0); const L = suggest(); if (L.length) { ST.ang = Math.atan2(L[0].dy, L[0].dx); ST.power = Math.round(L[0].power * 100) / 100; } else { const t = G.balls.filter(b => !b.pocketed && P.legalFor(G, b))[0]; if (t && c) ST.ang = Math.atan2(t.y - c.y, t.x - c.x); } ST.yaw = ST.ang; }
@@ -82,16 +82,19 @@ function open(o) {   // o: { host, G (from POOL.newGame), me (player id), names,
   function meterTap() { if (!myTurn()) return; if (!ST.meter) { ST.meter = { t0: performance.now() }; hud(); return; } const p = meterVal(); ST.meter = null; ST.power = p; shoot(); }
   function meterVal() { if (!ST.meter) return ST.power; const t = (performance.now() - ST.meter.t0) / 1000 * 0.9 * ST.meterSpeed; return Math.max(0.03, Math.abs(((t % 2) + 2) % 2 - 1) * -1 + 1); }
   // shots
-  function shoot(sh) { if (!sh && !myTurn()) return; if (ST.placing) { const c = G.balls.find(b => b.n === 0); const er = P.placeCue(G, c.x, c.y); if (er) return o.ui.toast(er); ST.placing = false; }
-    sh = sh || shotObj(); ST.busy = true; o.ui.sound('click'); const who = meP(); const res = P.play(G, sh); if (o.sendShot && who.id === o.me) o.sendShot(sh);
+  function shoot(sh) { if (!sh && !myTurn()) return; const hand = G.inHand || ST.placing; if (ST.placing) { const c = G.balls.find(b => b.n === 0); const er = P.placeCue(G, c.x, c.y); if (er) return o.ui.toast(er); ST.placing = false; }
+    sh = sh || shotObj(); ST.busy = true; o.ui.sound('click'); const who = meP(); { const q6 = x => x == null ? x : Math.round(x * 1e6) / 1e6, c0 = G.balls.find(b => b.n === 0); sh = { dx: q6(sh.dx), dy: q6(sh.dy), power: q6(sh.power), tipX: q6(sh.tipX || 0), tipY: q6(sh.tipY || 0), elev: q6(sh.elev || 0) };   // short numbers every device reads the same
+      if (hand) { c0.x = q6(c0.x); c0.y = q6(c0.y); sh.cx = c0.x; sh.cy = c0.y; } }   // ball in hand: where it went, so fleet copies place it exactly
+    const res = P.play(G, sh); if (o.sendShot && who.id === o.me) o.sendShot(sh); if (o.logShot) o.logShot(sh, who.id);
     ST.anim = { frames: res.frames, i: 0, res, who }; if (calm()) ST.anim.i = res.frames.length - 1; hud(); }
   function afterShot(res, who) { ST.anim = null; ST.busy = false; place(G.balls); const lines = res.lines.length ? res.lines.join(' ') : who.name + (res.ev.some(e => e.k === 'hit' && e.a === 0) ? (who.name === 'You' ? ' leave it there.' : ' leaves it there.') : (who.name === 'You' ? ' miss everything.' : ' misses everything.')); caption(lines); o.ui.announce(lines); if (o.onShot) o.onShot(G, res);
     if (G.over) { caption('🏆 ' + (G.players.find(p => p.id === G.over.winner) || {}).name + ' wins: ' + G.over.why + '.'); o.ui.announce('Game over. ' + G.over.why + '.'); if (o.onEnd) o.onEnd(G); hud(); return; }
     if (G.inHand && meP().id === o.me) { ST.placing = true; caption('Ball in hand: drag the cue ball where you want it, then shoot.'); }
-    else if (G.inHand) { const c = G.balls.find(b => b.n === 0); for (const [x, y] of [[-HL / 2, 0], [-HL / 2, 0.2], [-HL / 2, -0.2], [0, 0], [-HL / 3, 0.35]]) if (!P.placeCue(G, x, y)) break; place(G.balls); }
-    aimDefault(); hud(); npcTurn(); }
+    else if (G.inHand && !meP().remote) { const c = G.balls.find(b => b.n === 0); for (const [x, y] of [[-HL / 2, 0], [-HL / 2, 0.2], [-HL / 2, -0.2], [0, 0], [-HL / 3, 0.35]]) if (!P.placeCue(G, x, y)) break; place(G.balls); }
+    aimDefault(); hud(); if (ST.q.length) { const nx = ST.q.shift(); setTimeout(() => remoteShot(nx), 250); } else npcTurn(); }
   function npcTurn() { const p = meP(); if (G.over || p.id === o.me || p.remote) return; ST.busy = true; hud(); setTimeout(() => { ST.busy = false; const sh = P.npcShot(G, o.npcSkill ? o.npcSkill(p.id) : 0.6); ST.ang = Math.atan2(sh.dy, sh.dx); ST.busy = false; shoot(sh); }, calm() ? 300 : 1100); }
-  function remoteShot(sh) { if (G.over || !meP().remote) return; ST.ang = Math.atan2(sh.dy, sh.dx); shoot(sh); }
+  function remoteShot(sh) { if (G.over) return; if (ST.busy || ST.anim) { ST.q.push(sh); return; } if (!meP().remote) return;   // v0.218: fleet shots arrive in order; one at a time
+    if (G.inHand && sh.cx != null) { P.placeCue(G, sh.cx, sh.cy); place(G.balls); } ST.ang = Math.atan2(sh.dy, sh.dx); shoot(sh); }
   // HUD
   const cap = el.querySelector('.plcap'); let capT = 0; function caption(t) { cap.textContent = t; cap.classList.add('on'); clearTimeout(capT); capT = setTimeout(() => cap.classList.remove('on'), 5000); }
   function scoreLine() { if (G.game === 'eight') return G.players.map(p => esc(p.name) + (p.group ? ' (' + p.group + ')' : '')).join(' vs '); if (G.game === 'cutthroat') return G.players.map(p => esc(p.name) + ' ' + p.group.join('–') + (p.out ? ' ✖' : '')).join(' · '); if (G.game === 'blitz' || G.game === 'space') return G.players.map(p => esc(p.name) + ' ' + p.score).join(' · ') + (space ? ` · 💣 fuse ${G.fuse} shot${G.fuse === 1 ? '' : 's'} · chaos in ${G.chaosIn}` : ''); return G.players.map(p => esc(p.name)).join(' vs ') + ' · lowest ball: ' + (P.lowest(G) || '—'); }

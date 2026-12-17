@@ -1186,3 +1186,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Draw (bottom of the cue-ball face) brings the cue ball back; follow (top) runs it through; lift jumps a ball.
 - [ ] 8-ball groups, fouls and ball in hand (drag the cue ball); 9-ball; cutthroat with two crew; Blitzards bottles; Space Pool fuse and chaos.
 - [ ] Phone: drag to aim, slider + Shoot.
+## v0.218 — fleet pool
+- [ ] With a fleetmate in your bar: pool table → tick them (⛵) → Rack them up. On their device, walk to the pool table in your bar: the game appears with the break already played.
+- [ ] Take turns: each shot shows up on the other device within a few seconds and ends with the balls in the same places.
+- [ ] A third fleetmate at the table watches.

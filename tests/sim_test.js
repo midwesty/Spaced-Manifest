@@ -4425,5 +4425,14 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const B = PL.newGame('blitz', [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], 3); ok(B.balls.filter(b => b.kind === 'bottle').length === 4, 'Blitzards puts void-bottles on the table');
   const SP = PL.newGame('space', [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], 3); SP.fuse = 1; const low = PL.lowest(SP); PL.play(SP, { dx: -1, dy: 0, power: 0.05 }); ok(SP.balls.find(b => b.n === low).pocketed, 'Space Pool: when the fuse runs out the lowest ball blows');
 }
+// ---- 218. v0.218: fleet pool ----
+{
+  const PL = require('../js/pool.js'), q6 = x => Math.round(x * 1e6) / 1e6;
+  for (const g of ['eight', 'space', 'blitz']) { const pl = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], H = PL.newGame(g, pl, 41), RR = PL.rng(3), log = []; let n = 0;
+    while (!H.over && n++ < 400) { const hand = H.inHand; if (hand) { if (PL.placeCue(H, -0.5, 0)) PL.placeCue(H, -0.8, 0.3); } const c = H.balls.find(b => b.n === 0), s0 = PL.npcShot(H, 0.7, RR), sh = { dx: q6(s0.dx), dy: q6(s0.dy), power: q6(s0.power), tipX: q6(s0.tipX || 0), tipY: q6(s0.tipY || 0), elev: q6(s0.elev || 0) };
+      if (hand) { c.x = q6(c.x); c.y = q6(c.y); sh.cx = c.x; sh.cy = c.y; } log.push({ sh: JSON.parse(JSON.stringify(sh)) }); PL.play(H, sh); }
+    const half = PL.replay(PL.newGame(g, pl, 41), log.slice(0, Math.floor(log.length / 2))), C = PL.replay(half, log.slice(Math.floor(log.length / 2)));
+    ok(H.over && C.over && C.over.winner === H.over.winner && JSON.stringify(C.balls.map(b => [b.x, b.y, b.pocketed])) === JSON.stringify(H.balls.map(b => [b.x, b.y, b.pocketed])), PL.GAMES[g].label + ': a fleetmate replaying the shot list sees the same table, shot for shot'); }
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

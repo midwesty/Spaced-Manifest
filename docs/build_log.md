@@ -1,5 +1,10 @@
 # Build log
 
+## v0.218.0 — the Game Room, part 7: fleet pool (Dec 17, 2026)
+- **Play pool with fleetmates.** When a fleetmate is standing in your bar, they show up in the pool table's "Against" list (⛵). Rack them in and they play from their own ship: they walk up to your pool table in their copy of your bar and take their shots there.
+- **How it stays in step**: the physics plays out the same on every device, so only the shots travel with each check-in (aim, power, spin, lift, and where the cue ball went on ball in hand). Your fleetmate's game catches up on every shot so far, then plays each new one as it comes.
+- Anyone else in the bar who walks up to the table **watches** the game live.
+- Games with fleetmates are just for fun (no credits on them).
 ## v0.217.0 — the Game Room, part 6: 3D pool (Dec 17, 2026)
 - **🎱 Play pool** at the pool table: a real 3D table you can look at from behind the cue, straight down, or orbit around.
 - **Five games**:
