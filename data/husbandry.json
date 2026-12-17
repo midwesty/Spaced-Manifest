@@ -595,6 +595,7 @@
     "shiftPerBirth": 0.04,
     "shiftCap": 2,
     "breederBoost": 1.5,
+    "splice": { "_note": "v0.182: gene splicing two animals of different body classes in the given room. Takes a lab slot and the lab stages like a cross. odds at the embryo check (+perOutput per point of mutation-trial work, up to maxOdds); fertileChance replaces the cross chance (backcrossing and fertile parents still add). Placeholders for the Builder.", "room": "mutation_lab", "cost": { "medicine": 8, "exotics": 2 }, "odds": 0.3, "perOutput": 0.04, "maxOdds": 0.6, "fertileChance": 0.1 },
     "stages": { "_note": "v0.177: crossbreeds take lab time. Embryo check after embryoDays (does it take, is it fertile), gestation by size (gestMin at size 1 to gestMax at size 5), then a youngster for juvMin–juvMax days: exposure costs juvCostMul and works juvEpMul as well, and no bad reactions. slots crosses at once; slotsMk3 if any slotRooms room is Mk III. Placeholders for the Builder.", "embryoDays": 2, "gestMin": 5, "gestMax": 20, "juvMin": 10, "juvMax": 30, "slots": 2, "slotsMk3": 3, "slotRooms": ["mutation_lab", "husbandry"], "juvCostMul": 0.5, "juvEpMul": 1.25 },
     "cross": {
       "sameFamily": 0.9,

@@ -3991,5 +3991,18 @@ SIM.advance(1440 * 2); sane(SIM.S);
   A.breakout(Object.assign(h, { count: 6 }), A.herdDef(h)); S.loose = S.loose || []; if (!S.loose.length) S.loose.push({ id: 999, label: 'test monster', from: h.id, since: S.t }); S.loose[0].since = S.t - Q.looseDays * A.DAY; A.looseDay(); ok(!S.loose.length, 'left too long, security puts it down');
   S.cfg.switches.breakouts = false; const c0 = h.count; for (let i = 0; i < 50; i++) A.breakout(h, A.herdDef(h)); ok(h.count === c0 && !S.loose.length, 'switch off: no breakouts');
 }
+
+// ---- 182. v0.182: gene splicing animals ----
+{
+  const A = freshSim(); A.newGame(1821); A.createCaptain({ name: { first: 'S', last: 'Plice' } }); const S = A.S;
+  S.res.metals = 5000; S.res.parts = 900; S.res.medicine = 500; S.res.exotics = 50; S.res.food = 500; S.res.crystals = 200;
+  for (const t of ['husbandry', 'mutation_lab']) { let sp = null; for (let y = 8; y <= 15 && !sp; y++) for (let x = 4; x <= 28 && !sp; x++) if (!A.canBuild(t, x, y, {})) sp = [x, y]; ok(sp && A.build(t, sp[0], sp[1], {}) === '', 'built ' + t); } S.rooms.forEach(r => { r.built = true; r.cond = 100; }); if (A.relink) A.relink();
+  S.herds = [{ id: S.uid++, src: 'earth', sp: 'dog', count: 2, tame: 9, health: 90 }, { id: S.uid++, src: 'earth', sp: 'chicken', count: 2, tame: 9, health: 90 }]; const dogs = S.herds[0], hens = S.herds[1];
+  ok(A.canCross(dogs.id, hens.id).length > 0 && A.spliceWhy(dogs.id, hens.id) === '', 'different classes can’t cross, but they can be spliced: ' + A.spliceWhy(dogs.id, hens.id));
+  ok(A.fertileOdds(dogs.id, hens.id) === A.D.hb.breeding.splice.fertileChance, 'splices start with lower fertile odds');
+  ok(A.splice(dogs.id, hens.id) === '' && S.labJobs.some(j => j.splice), 'a splice goes to the lab');
+  S.labJobs = []; S.cfg.switches.labStages = false; let t = 0; while (!S.herds.some(h => h.src === 'hybrid') && t++ < 80) A.splice(dogs.id, hens.id);
+  const hy = S.herds.find(h => h.src === 'hybrid'); ok(hy && hy.hybrid.spliced && hy.hybrid.label.includes('⧓'), 'sooner or later a splice is born: ' + (hy && hy.hybrid.label));
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

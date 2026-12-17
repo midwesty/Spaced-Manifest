@@ -1,5 +1,9 @@
 # Build log
 
+## v0.182.0 — genetics pass, step 9a: gene splicing animals (Dec 16, 2026)
+- Animals of different body classes can't crossbreed, but now they can be gene-spliced in the mutation lab: Gene-splice with on the herd card (8 medicine, 2 exotics). It uses a lab slot and goes through the same stages as a cross (embryo check, gestation, youngster).
+- About a 30% chance it takes (better with crew on mutation trials, up to 60%), and only a 10% chance it's fertile. Backcrossing, fertile parents and Fertility work still help, so splices behave like crossbreeds.
+- A splice is its own breed, marked ⧓ (e.g. Dog ⧓ chicken). It can be named, registered, cloned and crossed like any of our breeds.
 ## v0.181.0 — genetics pass, step 8b: quirks, monsters and breakouts (Dec 16, 2026)
 - Volatile bodies change in odd ways: each bad reaction has a fair chance to leave a quirk (up to 3). People: glowing in the dark, a static-crackle voice, glass tears, a hum other mutated crew can hear, an iron gut… Animals: shedding valuable crystals, turning vicious, ravenous, a hard crust, breeding in swarms, or going barren. Each quirk nudges their numbers a little, good or bad, and shows on their card (✸ Quirks).
 - Monsters: when a Volatile herd has a bad reaction, one animal may turn into a monster and break out of the pens. While it's loose it wrecks rooms and goes for the crew. ⚠ Loose aboard (top of the Animals screen) has Catch it: your best animal handler goes, with odds from their animal care skill; a miss gets them hurt. Left loose 5 days, security puts it down.

@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.182.0",
+   "date": "Dec 16, 2026",
+   "title": "genetics pass, step 9a: gene splicing animals",
+   "items": [
+    "Animals of different body classes can't crossbreed, but now they can be gene-spliced in the mutation lab: Gene-splice with on the herd card (8 medicine, 2 exotics). It uses a lab slot and goes through the same stages as a cross (embryo check, gestation, youngster).",
+    "About a 30% chance it takes (better with crew on mutation trials, up to 60%), and only a 10% chance it's fertile. Backcrossing, fertile parents and Fertility work still help, so splices behave like crossbreeds.",
+    "A splice is its own breed, marked ⧓ (e.g. Dog ⧓ chicken). It can be named, registered, cloned and crossed like any of our breeds."
+   ]
+  },
+  {
    "v": "v0.181.0",
    "date": "Dec 16, 2026",
    "title": "genetics pass, step 8b: quirks, monsters and breakouts",

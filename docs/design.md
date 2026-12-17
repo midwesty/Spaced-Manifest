@@ -413,3 +413,6 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ## Quirks and breakouts (v0.181)
 - husbandry.json exposure.quirks: chance per Volatile bad reaction, max per body, list [{id, who person|animal|both, text, fx}]. o.quirks ids. Monsters: monsterChance on a Volatile herd reaction (switch breakouts) → S.loose [{id, label, from, since, look, hues, size}]; looseDay damages rooms / hurts crew; recapture by the best animal handler; put down after looseDays.
+
+## Splicing animals (v0.182)
+- breeding.splice: different-class herds, room, cost, odds/perOutput/maxOdds, fertileChance. Lab job kind 'cross' with splice:true; crossBirth(…, spliced) gives family 'hybrid:A⧓B' and label 'A ⧓ b'.

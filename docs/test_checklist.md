@@ -1004,3 +1004,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Push a herd or a person to ✸ Volatile and wait: quirks appear in the log and on their card.
 - [ ] A breakout: ⚠ Loose aboard on the Animals screen; Catch it works (or hurts the handler); left alone it damages rooms and is put down after 5 days.
 - [ ] Menu → settings: Breakouts off stops them.
+
+## v0.182 — gene splicing animals
+- [ ] Two herds of different body classes (e.g. dogs and chickens) with a mutation lab: Gene-splice with appears; the splice goes to 🔬 In the lab and may be born as a ⧓ breed.
