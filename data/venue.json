@@ -9,7 +9,7 @@
  "room": { "w": 18, "d": 12, "h": 4.2 },
  "layout": [
   { "id": "bar", "type": "bar", "x": -5.2, "z": 4.6, "rot": 0, "label": "The bar", "use": "bar", "prompt": "Order at the bar" },
-  { "id": "pool", "type": "pool", "x": 1.5, "z": 1.0, "rot": 0, "label": "Pool table" },
+  { "id": "pool", "type": "pool", "x": 1.5, "z": 1.0, "rot": 0, "label": "Pool table", "use": "pool", "prompt": "Play pool" },
   { "id": "cards", "type": "cards", "x": -4.5, "z": -1.2, "rot": 0, "label": "Card table", "use": "cards", "prompt": "Sit down to play cards" },
   { "id": "jukebox", "type": "jukebox", "x": 7.6, "z": 4.9, "rot": 0, "label": "Jukebox", "use": "jukebox", "prompt": "Pick a song" },
   { "id": "arcade1", "type": "arcade", "x": 8.2, "z": -0.6, "rot": 1.5708, "label": "Poojectile cabinet", "use": "poojectile", "prompt": "Play Poojectile", "screen": "#7fff5c" },
@@ -71,6 +71,7 @@
   { "id": "toast", "icon": "🥂", "label": "Raise a glass" },
   { "id": "vape", "icon": "💨", "label": "Vape", "prop": "vape" }
  ],
+ "pool": { "stakes": [0, 5, 10, 25] },
  "cards": { "bj": { "min": 2, "max": 50 }, "he": { "blinds": [1, 2], "buyIn": 60, "buyInMax": 200, "rake": { "pct": 0.05, "cap": 3 } }, "maxPlayers": 6, "dealerLines": ["Cards in. Good luck.", "House rules: dealer stands on seventeen.", "Place your bets.", "Another round?"] },
  "tv": { "lines": ["Ship news", "The Daily Gale", "Crew of the day", "Odds and ends from the cluster"] }
 }

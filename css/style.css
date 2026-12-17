@@ -624,3 +624,17 @@ body.calm .jk-foot-light { animation:none !important }
 /* v0.215: fleetmates in the room */
 .groom .grtag { position:absolute; left:0; top:0; z-index:2; pointer-events:none; background:#0f1626dd; border:1px solid #7fd3ff80; color:#fff; font-size:.8rem; padding:2px 8px; border-radius:10px; white-space:nowrap; max-width:60vw; overflow:hidden; text-overflow:ellipsis }
 .groom .grtag.say { background:#f8f6eef2; color:#111; border-color:#e0a03a; font-size:.88rem }
+/* v0.217: pool */
+.groom .plview { position:absolute; inset:0; z-index:6; background:#0b0d12 }
+.plview .plhost { position:absolute; inset:0 } .plview .plcanvas { display:block; width:100%; height:100%; touch-action:none; outline:none }
+.plview .plhud { position:absolute; left:0; right:0; top:0; bottom:0; pointer-events:none }
+.plview .plhud > * { pointer-events:auto }
+.plview .plbar { position:absolute; top:0; left:0; right:0; display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:calc(6px + env(safe-area-inset-top, 0px)) 10px 6px; background:linear-gradient(#000d, #0000) }
+.plview .plturn { margin-left:auto; font-weight:700; color:#e0a03a } .plview .plcams { display:flex; gap:4px }
+.plview .plctl { position:absolute; left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom, 0px)); display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; background:#0f1626e8; border:1px solid #ffffff30; border-radius:12px; padding:8px }
+.plview .plspin { display:flex; flex-direction:column; align-items:center; gap:4px } .plview .plspin svg { cursor:pointer; touch-action:none }
+.plview .plpowbox { flex:1; min-width:240px; display:flex; flex-wrap:wrap; gap:6px; align-items:center }
+.plview .plmeter { width:220px; height:16px; border-radius:8px; background:#ffffff20; overflow:hidden; border:1px solid #ffffff50 } .plview .plmeterfill { height:100%; width:0; background:linear-gradient(90deg, #4caf50, #e0a03a, #d0402a) }
+.plview .plsug { max-width:330px } .plview .plsug .btn { margin:2px 0; text-align:left }
+.plview .plcap { position:absolute; left:50%; top:64px; transform:translateX(-50%); background:#000c; border-radius:10px; padding:6px 12px; opacity:0; transition:opacity .3s; max-width:90vw; text-align:center; pointer-events:none } .plview .plcap.on { opacity:1 }
+body.calm .plview .plcap { transition:none }

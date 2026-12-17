@@ -145,7 +145,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     me.f.position.set(me.x, 0, me.z); me.f.rotation.y = me.yaw;
   }
   // ---------- using things ----------
-  function nearest() { let best = null, bd = 1e9; for (const it of usable) { const d = Math.hypot(it.x - me.x, it.z - me.z) - (it.type === 'bar' ? 2.6 : it.type === 'viewport' ? 4.5 : it.type === 'tv' ? 3 : it.type === 'cards' ? 1.5 : 0.6); if (d < R.reach && d < bd) { bd = d; best = it; } } return best; }
+  function nearest() { let best = null, bd = 1e9; for (const it of usable) { const d = Math.hypot(it.x - me.x, it.z - me.z) - (it.type === 'bar' ? 2.6 : it.type === 'viewport' ? 4.5 : it.type === 'tv' ? 3 : it.type === 'cards' ? 1.5 : it.type === 'pool' ? 1.6 : 0.6); if (d < R.reach && d < bd) { bd = d; best = it; } } return best; }
   function useNear(it) { it = it || nearest(); if (!it) { o.ui.toast('Nothing to use right here. Walk up to something, or open 👥 In the room.'); return; } use(it); }
   function goUse(it) { const tx = it.type === 'bar' ? it.x : it.type === 'viewport' ? me.x : it.type === 'tv' ? it.x : it.x - Math.sin(it.rot || 0) * 1.1, tz = it.type === 'bar' ? it.z - 1.6 : it.type === 'viewport' ? -D2 + 1.4 : it.type === 'tv' ? it.z - 3.5 : it.z - Math.cos(it.rot || 0) * 1.1;
     if (me.sit) stand(); me.walkTo = { x: tx, z: tz }; me.after = () => { me.yaw = Math.atan2(it.x - me.x, it.z - me.z); use(it); }; }
@@ -153,6 +153,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     if (it.use === 'bar') return barMenu();
     if (it.use === 'jukebox') return o.ui.jukebox ? o.ui.jukebox() : o.ui.music();
     if (it.use === 'poojectile') return o.ui.arcade ? o.ui.arcade('poojectile') : null;
+    if (it.use === 'pool') { const near = crowd.slice().sort((a, b) => Math.hypot(a.f.position.x - it.x, a.f.position.z - it.z) - Math.hypot(b.f.position.x - it.x, b.f.position.z - it.z)); return o.ui.pool && o.ui.pool({ near: near.map(n => n.pid), host: el }); }
     if (it.use === 'cards') { const free = V.seats.filter(x => x.at === 'cards' && !taken.has(x.id)); if (!free.length && !(me.sit && me.sit.at === 'cards')) return o.ui.toast('Every chair at the table is taken.');
       if (!(me.sit && me.sit.at === 'cards')) { const sct = free.sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0]; sit(sct); }
       const at = crowd.filter(n => n.seat && (V.seats.find(x => x.id === n.seat) || {}).at === 'cards'), near = crowd.filter(n => !at.includes(n));

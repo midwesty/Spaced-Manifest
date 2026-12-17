@@ -1180,3 +1180,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Turns pass between the host, the crew and the fleetmate; "Waiting for …" shows; all-ins and pots settle the same on both screens.
 - [ ] Each captain's credits change by what they won or lost. The visitor walking out folds them.
 - [ ] Blackjack: the visitor's bet goes in before the host deals.
+## v0.217 — pool
+- [ ] Pool table → pick a game and who you play → Rack them up. The aim starts on a good shot; the guide line shows both balls' paths.
+- [ ] Try each power style: pull back and let go (mouse), swing meter (try slow/fast), exact slider.
+- [ ] Draw (bottom of the cue-ball face) brings the cue ball back; follow (top) runs it through; lift jumps a ball.
+- [ ] 8-ball groups, fouls and ball in hand (drag the cue ball); 9-ball; cutthroat with two crew; Blitzards bottles; Space Pool fuse and chaos.
+- [ ] Phone: drag to aim, slider + Shoot.

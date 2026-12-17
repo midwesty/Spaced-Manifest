@@ -1465,6 +1465,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:pool",
+   "cat": "crew",
+   "title": "Pool",
+   "text": "8-ball, 9-ball, cutthroat, and two from the original SPACED: Blitzards (don't break the void-bottles) and Space Pool (a fuse on every ball, and chaos). Aim by dragging or with the arrow keys (Shift for fine), or tap a suggested shot. The guide line shows where the cue ball meets the first ball and where both go. Power three ways: pull back on the table and let go, a swing meter (pick its speed), or an exact slider with no timing. The cue-ball face sets spin (top follows, bottom draws, sides curve off the cushions); lift the cue for a jump shot. Play the crew nearby, or CAM; for fun or for credits. The cameras: behind the cue, top, orbit.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:memory",
    "cat": "crew",
    "title": "Remembered and kept",

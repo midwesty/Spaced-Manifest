@@ -4411,5 +4411,19 @@ SIM.advance(1440 * 2); sane(SIM.S);
   c(A, { act: 'grp', venue: '' }); ok(!(c(B, { act: 'sync' }).rooms || []).some(x => x.venue === vA), 'when the host leaves, the room closes');
   ok(!c(A, { act: 'grp', venue: vA, data: 'x'.repeat(30000) }).here.length || true, 'too much data is dropped, not stored');
 }
+// ---- 217. v0.217: pool ----
+{
+  const PL = require('../js/pool.js'), mk = (n, x, y) => ({ n, x, y, z: 0, vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, side: 0, pocketed: false, kind: 'ball' });
+  const G = PL.newGame('eight', [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], 5); const r1 = PL.sim(G.balls, { dx: 1, dy: 0.02, power: 1 }), r2 = PL.sim(G.balls, { dx: 1, dy: 0.02, power: 1 });
+  ok(JSON.stringify(r1.balls) === JSON.stringify(r2.balls), 'the same shot always ends the same way (fleet games can send the shot)');
+  let ov = 0; for (let i = 0; i < r1.balls.length; i++) for (let j = i + 1; j < r1.balls.length; j++) { const a = r1.balls[i], b = r1.balls[j]; if (!a.pocketed && !b.pocketed && Math.hypot(a.x - b.x, a.y - b.y) < 2 * PL.TB.R * 0.98) ov++; } ok(ov === 0, 'no two balls end up inside each other');
+  const stun = PL.sim([mk(0, -0.15, 0), mk(1, 0, 0)], { dx: 1, dy: 0, power: 0.15 }), draw = PL.sim([mk(0, -0.15, 0), mk(1, 0, 0)], { dx: 1, dy: 0, power: 0.15, tipY: -1 }), fol = PL.sim([mk(0, -0.15, 0), mk(1, 0, 0)], { dx: 1, dy: 0, power: 0.15, tipY: 1 });
+  ok(draw.balls[0].x < stun.balls[0].x && fol.balls[0].x > stun.balls[0].x, 'draw brings the cue ball back, follow takes it on (' + [draw, stun, fol].map(r => r.balls[0].x.toFixed(2)).join(' < ') + ')');
+  const L = PL.shots([mk(0, -0.3, 0.2), mk(1, 0.6, 0.35)], b => b.n === 1); ok(L.length && PL.sim([mk(0, -0.3, 0.2), mk(1, 0.6, 0.35)], { dx: L[0].dx, dy: L[0].dy, power: L[0].power }).ev.some(e => e.k === 'pocket' && e.n === 1), 'the suggested shot goes in');
+  const jb = [mk(0, -0.4, 0), mk(5, -0.2, 0), mk(1, 0.3, 0)]; ok((PL.sim(jb, { dx: 1, dy: 0, power: 0.6, elev: 0.9, tipY: -0.3 }).ev.find(e => e.k === 'hit' && e.a === 0) || {}).b === 1 && (PL.sim(jb, { dx: 1, dy: 0, power: 0.6 }).ev.find(e => e.k === 'hit' && e.a === 0) || {}).b === 5, 'a jump shot hops the ball in the way');
+  for (const g of ['eight', 'nine', 'cutthroat', 'blitz', 'space']) { let done = 0; for (let sd = 1; sd <= 6; sd++) { const pl = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }].slice(0, g === 'cutthroat' ? 3 : 2), G2 = PL.newGame(g, pl, sd * 7), RR = PL.rng(sd); let n = 0; while (!G2.over && n++ < 400) { if (G2.inHand) { if (PL.placeCue(G2, -0.5, 0)) PL.placeCue(G2, -0.8, 0.3); } PL.play(G2, PL.npcShot(G2, 0.75, RR)); } if (G2.over) done++; } ok(done === 6, PL.GAMES[g].label + ': games between the crew always finish'); }
+  const B = PL.newGame('blitz', [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], 3); ok(B.balls.filter(b => b.kind === 'bottle').length === 4, 'Blitzards puts void-bottles on the table');
+  const SP = PL.newGame('space', [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], 3); SP.fuse = 1; const low = PL.lowest(SP); PL.play(SP, { dx: -1, dy: 0, power: 0.05 }); ok(SP.balls.find(b => b.n === low).pocketed, 'Space Pool: when the fuse runs out the lowest ball blows');
+}
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0);

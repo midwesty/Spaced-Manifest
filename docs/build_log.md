@@ -1,5 +1,25 @@
 # Build log
 
+## v0.217.0 — the Game Room, part 6: 3D pool (Dec 17, 2026)
+- **🎱 Play pool** at the pool table: a real 3D table you can look at from behind the cue, straight down, or orbit around.
+- **Five games**:
+  - **8-ball**, **9-ball**, and **cutthroat** (three players, five balls each; sink the others').
+  - Two from the original SPACED:
+    - **Blitzards**: void-bottles on the table. Hit one and it shatters (−2, turn over); pocket one and you forfeit; first to 10.
+    - **Space Pool**: 9-ball in order on a blacklight table. Every ball has a 6-shot fuse and blows if it isn't sunk, nudging its neighbours. Every few shots, chaos: the table flips, two balls swap, or a gravity well pulls everything in. Counted in shots, not seconds.
+- **New physics, written for this**: balls slide, then roll. Follow and draw work, side spin bends the angle off a cushion, and you can lift the cue for a jump shot over a ball in the way. The same shot always plays out the same, on any device, so fleet games can send just the shot.
+- **Aiming**:
+  - A full guide line shows where the cue ball meets the first ball, the ghost ball, where the object ball goes and where the cue ball goes.
+  - Drag to aim, or use the arrow keys (Shift for fine).
+  - The aim starts on the best shot on the table, and **Shots** lists the clean pots (the 3 into the top-right corner, easy) with Aim buttons.
+- **Power, three ways** (your choice is remembered):
+  - pull back on the table and let go (the default, mouse)
+  - a **swing meter** for a real timing challenge, slow, normal or fast
+  - an **exact** slider with a Shoot button (no timing at all)
+- **Spin**: tap the cue-ball face where you want to hit it (or use its arrow keys). **Lift** for jump shots.
+- **Opponents**: anyone in the room (they aim by their agility, wit and patience, and worse after a few drinks), or CAM if you're alone. For fun, or for credits each (winner takes the pot).
+- Reduce motion skips straight to where the balls stop.
+- Data: pool stakes in data/venue.json. The physics and rules are js/pool.js.
 ## v0.216.0 — the Game Room, part 5: fleetmates at the card table (Dec 17, 2026)
 - **Play cards with your fleetmates.** When you're dealing Blackjack or Hold'em in your room, a fleetmate who walks in can sit at the table and play, alongside any crew there.
 - **In a fleetmate's room**, use their card table to sit in. You bring your own credits (up to 60 for Hold'em) and join from the next hand. Their game, your cards, your moves.

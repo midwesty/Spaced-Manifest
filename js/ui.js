@@ -3584,7 +3584,7 @@ function openVenue(id) {
   if (window.JUKE) JUKE.setup(jukeboxOpts(v)); if (v6()) musicLoad().catch(() => {});
   const key = HOME.S.fh && HOME.S.fh.id ? HOME.S.fh.id + ':' + v.id : null;
   UI.room = GROOM.open({ venue: v, D, SIM, S, ui: { jukebox: () => { tip('panel:jukebox'); JUKE.open(jukeboxOpts(v)); }, npcSong: who => { const L = jukeboxOpts(v).songs(); if (L.length && window.JUKE && JUKE.state().queue < 2) JUKE.queue(L[Math.floor(Math.random() * L.length)], who); },
-      cards: ctx => openCards(v, ctx),
+      cards: ctx => openCards(v, ctx), pool: ctx => openPool(v, ctx),
       tvVol: UI.settings.tvVol, saveTvVol: x => { UI.settings.tvVol = x; saveSettings(); }, captions: !!UI.settings.captions, onTv: () => tip('panel:tv'), toast, announce, sound: x => AUDIO.play(x), music: () => openMusic(), voice: () => openVoiceRec(), price: () => (SIM.econ() && SIM.econ().price) || 1, fmt: n => SIM.credFmt(n),
       credits: () => capP ? SIM.credFmt(SIM.wallet(capP)) : '—', emoteKey: keyOf('emote') || 't', useKey: keyOf('use') || 'e', person: pid => openPerson(pid), arcade: k => openArcade(k),
       chat: t => { const F = HOME.S.fh; if (!F || !F.id) return toast('Join a fleet to chat (Space → Comms).'); F.outbox.push({ kind: 'chat', text: t.slice(0, (D.fleet && D.fleet.messageMax) || 280) }); FST.next = 0; fleetSync(); },
@@ -3611,6 +3611,32 @@ function openCards(v, ctx) {   // v0.214: pick Blackjack or Hold'em; the crew al
       ui: { announce, sound: x => AUDIO.play(x), toast, fmt: n => SIM.credFmt(n) }, on3d: st => ctx.table(st),
       onHand: G => { const res = {}; let house = 0; for (const x of G.seats) { const was = start[x.id] != null ? start[x.id] : x.bank; res[x.id] = x.bank - was; start[x.id] = x.bank; } if (G.kind === 'bj') house = G.house || 0; else house = G.raked || 0; SIM.cardsSettle(v.id, res, house, G.kind); if (UI.room) UI.room.credits(); },
       onLeave: () => { UI.cardsNow = null; ctx.table(null); if (UI.room) UI.room.credits(); } }); }
+  draw();
+}
+function openPool(v, ctx) {   // v0.217: pick a game and who you play (the crew nearby); optional credits on it
+  const side = ctx.host.querySelector('#grside'), PG = POOL.GAMES, name = pid => S.people[pid] ? nameFor(S.people[pid]) : 'someone', cap = S.people[S.captain]; SIM.wallet(cap); tip('panel:pool');
+  const st = { game: UI.poolGame || 'eight', opp: ctx.near.slice(0, 2), stake: 0 };
+  const draw = () => { const need = PG[st.game].players, opp = st.opp.slice(0, need[1] - 1);
+    side.innerHTML = `<h2 tabindex="-1" id="plh">🎱 Pool</h2><div class="pal" role="group" aria-label="Which game" style="margin-bottom:6px">${Object.keys(PG).map(k => `<button aria-pressed="${st.game === k}" data-plg="${k}">${esc(PG[k].label)}</button>`).join('')}</div>
+      <p style="font-size:.88rem;margin:0 0 6px">${esc(PG[st.game].about)}</p><h3 style="margin:6px 0 2px">Against</h3>
+      ${ctx.near.length ? `<ul class="plain">${ctx.near.slice(0, 6).map(pid => `<li><label class="row" style="gap:6px"><input type="checkbox" data-plo="${pid}"${opp.includes(pid) ? ' checked' : ''}> ${esc(name(pid))}</label></li>`).join('')}</ul>` : '<p class="muted">Nobody here to play. (On your own: CAM plays you.)</p>'}
+      <p class="muted" style="font-size:.8rem;margin:2px 0">${need[0] === need[1] ? 'Needs ' + need[0] + ' players.' : need[0] + ' to ' + need[1] + ' players.'}</p>
+      <label class="row" style="gap:6px;margin:6px 0">For credits <select id="plst">${D.venue.pool.stakes.map(x => `<option value="${x}"${st.stake === x ? ' selected' : ''}>${x ? SIM.credFmt(x) + ' each' : 'Just for fun'}</option>`).join('')}</select></label>
+      <div class="row" style="gap:6px"><button class="btn primary" id="plgo">Rack them up</button><button class="btn" id="plx2">Not now</button></div>`;
+    side.hidden = false; side.querySelector('#plh').focus();
+    side.querySelectorAll('[data-plg]').forEach(b => b.onclick = () => { st.game = b.dataset.plg; UI.poolGame = st.game; draw(); });
+    side.querySelectorAll('[data-plo]').forEach(b => b.onchange = () => { const id = b.dataset.plo; st.opp = b.checked ? st.opp.concat(id) : st.opp.filter(x => x !== id); draw(); });
+    side.querySelector('#plst').onchange = e => { st.stake = +e.target.value; };
+    side.querySelector('#plx2').onclick = () => { side.hidden = true; };
+    side.querySelector('#plgo').onclick = () => { const need2 = PG[st.game].players; let opp2 = st.opp.slice(0, need2[1] - 1); const fill = ['CAM', 'CAM-2']; while (opp2.length < need2[0] - 1) opp2.push(fill[opp2.length]); if (st.stake && cap.cr < st.stake) return toast('Not enough credits for that.');
+      side.hidden = true; play(st.game, opp2, st.stake); }; };
+  const skill = pid => { if (/^CAM/.test(pid)) return 0.55; const q = S.people[pid]; if (!q) return 0.5; const s0 = q.stats || {}; let k = 0.3 + ((s0.agility || 3) + (s0.wit || 3)) / 12 * 0.5 + (SIM.trv(q, 'patience') - 50) / 500; if (q.act && /drink/.test(q.act.id)) k -= 0.12; return Math.max(0.2, Math.min(0.92, k)); };
+  function play(game, opp, stake) { const players = [{ id: 'me', name: 'You' }].concat(opp.map(id => ({ id, name: /^CAM/.test(id) ? 'CAM' : name(id) })));
+    const G = POOL.newGame(game, players, (S.seed || 1) * 31 + Math.floor(S.t) + (Date.now() % 997)); UI.poolNow = POOLUI.open({ host: ctx.host, G, me: 'me', npcSkill: skill, settings: { power: UI.settings.poolPower || 'pull', meterSpeed: UI.settings.poolMeter || 1 }, saveStyle: (a, b) => { UI.settings.poolPower = a; UI.settings.poolMeter = b; saveSettings(); },
+      ui: { announce, sound: x => AUDIO.play(x), toast },
+      onEnd: G2 => { const res = {}; if (stake) { const pot = stake * G2.players.length; for (const p of G2.players) if (!/^CAM/.test(p.id)) res[p.id] = (p.id === G2.over.winner ? pot : 0) - stake; } else for (const p of G2.players) if (!/^CAM/.test(p.id)) res[p.id] = 0; SIM.cardsSettle(v.id, res, 0, 'pool'); if (UI.room) UI.room.credits(); },
+      again: () => { if (UI.poolNow) UI.poolNow.close(); play(game, opp, stake); },
+      onLeave: () => { UI.poolNow = null; } }); }
   draw();
 }
 function jukeboxOpts(v) {   // v0.213: what the jukebox plays: the house songs that have their files, then the fleet's music
