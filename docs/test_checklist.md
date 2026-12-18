@@ -1273,3 +1273,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] First open: BOPware sphere, then the record crash; any key/tap skips; reduce motion fades.
 - [ ] Main menu over your ship: Continue (ship, day), New ship, Saved games, Fleet, Settings, How to play, What's new, Credits; arrow keys work.
 - [ ] Menu → Main menu returns to the title without the logos.
+## v0.243 — undersides
+- [ ] The underside shows plating in your paint colours.
+- [ ] Parts → pick Underside → Find a spot → Mount: the part appears underneath and the camera turns to it.
+- [ ] ⇅ flips the view; existing parts are where they were.

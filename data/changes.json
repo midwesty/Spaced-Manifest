@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.243.0",
+   "date": "Dec 18, 2026",
+   "title": "ship undersides",
+   "items": [
+    "The underside looks like the rest of the ship: the same plating as the top, in your own two paint colours, with its own hatches, vents and pads (it used to be flat grey).",
+    "Building underneath: most parts already fit on the underside (pick \"underside\" as the face). Now Find a spot looks on the face you picked first, and picking the underside turns the camera to show it.",
+    "⇅ Look underneath: a new camera button on the exterior view flips between the top and the underside.",
+    "Nothing already built moves or resets."
+   ]
+  },
+  {
    "v": "v0.242.0",
    "date": "Dec 18, 2026",
    "title": "opening logos and the main menu",

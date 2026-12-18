@@ -690,7 +690,8 @@ function findThroughSpot(t) {
 }
 function findSpot(id) {
   const c = D.hullParts.parts.find(q => q.id === id), x = XB();
-  for (const d of SIM.deckOrder()) for (const f of c.faces) for (let yy = 0; yy < S.decks[d].h; yy++) for (let xx = 0; xx < S.decks[d].w; xx++) if (!SIM.canMount(id, d, xx, yy, f)) { x.deck = d; x.gx = xx; x.gy = yy; x.face = f; return true; }
+  const fs = c.faces.includes(x.face) ? [x.face].concat(c.faces.filter(f => f !== x.face)) : c.faces;   // v0.243: the face you picked first (the underside, say)
+  for (const f of fs) for (const d of SIM.deckOrder()) for (let yy = 0; yy < S.decks[d].h; yy++) for (let xx = 0; xx < S.decks[d].w; xx++) if (!SIM.canMount(id, d, xx, yy, f)) { x.deck = d; x.gx = xx; x.gy = yy; x.face = f; return true; }
   return false;
 }
 function exteriorPanel() {
@@ -945,7 +946,7 @@ function viewExterior(m, rail, st) {
   const b = B(), use3d = V3D.ok && !UI.settings.flat;
   m.innerHTML = `<h2 class="sr-only">Ship exterior</h2>${statusPanel()}${rail}
    <div class="deckwrap" id="deckhost">${use3d ? '' : '<p class="muted" style="padding:12px">The 3D exterior is off (flat mode). Everything about the hull is listed below.</p>'}<div class="float-ctl" role="group" aria-label="Camera">
-     ${use3d ? '<button id="rotL" aria-label="Turn view left">⟲</button><button id="rotR" aria-label="Turn view right">⟳</button><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="dhome" aria-label="Center the view">◎</button>' : ''}</div></div>
+     ${use3d ? '<button id="rotL" aria-label="Turn view left">⟲</button><button id="rotR" aria-label="Turn view right">⟳</button><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="dhome" aria-label="Center the view">◎</button><button id="dunder" aria-pressed="false" aria-label="Look underneath the ship">⇅</button>' : ''}</div></div>
    <p class="legend">${use3d ? 'Drag to turn the ship, ＋/－ to zoom.' : ''} The picture shows only what's listed below.${atHelm() ? ' Tap a docked ship to walk aboard.' : HOME.S.fh && HOME.S.fh.dock ? ' Docked with ' + esc(HOME.S.fh.dock.ship) + '.' : ''}</p>${dockedListHTML()}
    <div class="modes" role="group" aria-label="Exterior tool">${[['look', 'Look'], ['parts', 'Parts'], ['paint', 'Paint']].map(([k, l]) => `<button data-xm="${k}" aria-pressed="${XB().mode === k}">${l}</button>`).join('')}</div>
    <div class="row" style="justify-content:flex-end;margin:-2px 0 6px"><button class="btn small" id="bundo"${SIM.undoCount() ? '' : ' aria-disabled="true"'}>↶ Undo${SIM.undoCount() ? ' (' + SIM.undoCount() + ')' : ''}</button></div>
@@ -958,12 +959,13 @@ function viewExterior(m, rail, st) {
   if (use3d) {
     const host = $('#deckhost');
     if (UI.hull && UI.hull.lost) { UI.hull.dispose(); UI.hull = null; }
-    if (!UI.hull) UI.hull = V3D.hullView(host, SIM, { onTap: hullTap }); else UI.hull.attach(host);
+    if (!UI.hull) { UI.hull = V3D.hullView(host, SIM, { onTap: hullTap }); if (UI.hull && UI.hullUnder) UI.hull.under(true); } else UI.hull.attach(host);
     if (!UI.hull) return;
     host.insertBefore(UI.hull.canvas, host.firstChild); UI.hull.update(S, D, xGhost()); dockGuest(); seedAlongView(); UI.helmG = null; helmGuests();
     if (!UI.hull.canvas.dataset.gtap) { UI.hull.canvas.dataset.gtap = '1'; let dn = null; UI.hull.canvas.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY]; }); UI.hull.canvas.addEventListener('pointerup', e => { if (!dn || Math.abs(e.clientX - dn[0]) + Math.abs(e.clientY - dn[1]) > 8 || !UI.hull || !UI.hull.guestAt) return; const nid = UI.hull.npcAt ? UI.hull.npcAt(e.clientX, e.clientY) : null; if (nid) return openShipCard('N:' + nid); const id = UI.hull.guestAt(e.clientX, e.clientY); if (id && id !== 'home') openShipCard(id); else if (id === 'home') toast('That’s your own ship, docked here.'); }); }
     $('#rotL').onclick = () => UI.hull.turn(-1); $('#rotR').onclick = () => UI.hull.turn(1);
     $('#zin').onclick = () => UI.hull.zoom(0.8); $('#zout').onclick = () => UI.hull.zoom(1.25); $('#dhome').onclick = () => UI.hull.home();
+    { const du = $('#dunder'); if (du) { du.setAttribute('aria-pressed', String(!!UI.hullUnder)); du.onclick = () => { UI.hullUnder = !UI.hullUnder; UI.hull.under(UI.hullUnder); du.setAttribute('aria-pressed', String(UI.hullUnder)); announce(UI.hullUnder ? 'Looking at the underside.' : 'Looking at the top.'); }; } }   // v0.243
   }
 }
 /* ---------- the fleet: small craft and the shipyard ---------- */
@@ -1350,7 +1352,7 @@ function wireExterior() {
   P.querySelectorAll('[data-room]').forEach(b => b.onclick = () => openRoom(+b.dataset.room));
   P.querySelectorAll('[data-xp]').forEach(b => b.onclick = () => { x.room = null; x.part = b.dataset.xp; const c = D.part[x.part]; if (!c.faces.includes(x.face) || SIM.canMount(x.part, x.deck, x.gx, x.gy, x.face)) findSpot(x.part); refreshX(`[data-xp="${x.part}"]`); });
   const on = (id, f) => { const e = P.querySelector(id); if (e) e.onchange = () => { f(e.value); refreshX(id); }; };
-  on('#xd', v => x.deck = +v); on('#xf', v => x.face = v); on('#xx', v => x.gx = +v); on('#xy', v => x.gy = +v);
+  on('#xd', v => x.deck = +v); on('#xf', v => { x.face = v; if (UI.hull && UI.hull.under && (v === 'bottom') !== !!UI.hullUnder) { UI.hullUnder = v === 'bottom'; UI.hull.under(UI.hullUnder); const du = $('#dunder'); if (du) du.setAttribute('aria-pressed', String(UI.hullUnder)); } }); on('#xx', v => x.gx = +v); on('#xy', v => x.gy = +v);
   const fd = P.querySelector('#xfind'); if (fd) fd.onclick = () => { if (!(x.room ? findThroughSpot(x.room) : findSpot(x.part))) toast('No open spot for that part right now.'); refreshX('#xfind'); };
   const mt = P.querySelector('#xmount'); if (mt) mt.onclick = () => { SIM.snapshot(x.room ? 'build ' + D.room[x.room].label.toLowerCase() : 'mount ' + x.part); const e = x.room ? SIM.placeThrough(x.room, x.deck, x.gx, x.gy, x.face) : SIM.mount(x.part, x.deck, x.gx, x.gy, x.face); if (x.room && !e) { AUDIO.play('build'); toast(D.room[x.room].label + ' started. Assign someone to Construction to speed it up; give it a corridor if it has no access.'); renderAll(); focusSel('#xmount'); return; } if (e) { SIM.undo(true); toast(e); return; } AUDIO.play('build'); toast('Mounted.'); renderAll(); focusSel('#xmount'); };
   P.querySelectorAll('[data-xun]').forEach(b => b.onclick = () => { SIM.snapshot('take off a part'); SIM.unmount(+b.dataset.xun); AUDIO.play('click'); toast('Part stowed. Mounting it again is free.'); renderAll(); focusSel('#xmount'); });

@@ -93,6 +93,12 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
   - [x] 5. Cards and roulette presentation (v0.241): same camera and rhythm, name banners, chips and pots that slide, your hand read out, a talking dealer, turn chimes, a crew dealer when one works there
   - [x] 6. Opening logos (the BOPware sphere only, no fake boot; the Better Off Published record crash with GAMES) and the main menu (v0.242)
   - [ ] Mat: write the menu tagline and the credits (data/opening.json, flagged as placeholders)
+  - [ ] **Dec 18 (2), Mat's green light: AutoMachs, Companions, the Scrap Pit and Hull Running (full scope in docs/design.md):**
+    - [x] 1. Undersides (v0.243)
+    - [ ] 2. Fleet sheet update (songs, invite wording) · 3. Fleet service and civilians · 4. Requests · 5. Shore leave and desertion · 6. Pets · 7. Life events → check in
+    - [ ] 8. Robotics Bay and builder · 9. AutoMachs at work · 10. Robots in the world (buying, free, salvage, freeing) · 11. DNA/Mind Vault · 12. Sentience arc + robot-rights views · 13. Mind upload · 14. Companions → check in
+    - [ ] 15. Scrap Pit (door, dome, endless Gauntlet) · 16. Scrap Pit with fleetmates → check in
+    - [ ] 17. Hull Running prototype (all four chassis, one track, NPC racers, auto-sim) → stop for Mat to test
   - [ ] 7. Bigger songs: a fleet sheet update for 40 MB songs (1 GB fleet total), more house songs (Mat pastes the script); the same update words bar invites properly in the fleet feed
   - [ ] 8. Item 6: fleet service and civilians (Mat's answers in docs/design.md when built)
   - [ ] 9. Item 7: requests and leave (shore leave wherever docked, a call-them-back pop-up with partial boosts), pets, life events; deserting is in but rare, with a warning and the choice to hunt them down or let them go

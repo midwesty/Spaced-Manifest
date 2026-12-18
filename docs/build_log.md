@@ -1,5 +1,10 @@
 # Build log
 
+## v0.243.0 — ship undersides (Dec 18, 2026)
+- **The underside looks like the rest of the ship**: the same plating as the top, in your own two paint colours, with its own hatches, vents and pads (it used to be flat grey).
+- **Building underneath**: most parts already fit on the underside (pick "underside" as the face). Now **Find a spot** looks on the face you picked first, and picking the underside turns the camera to show it.
+- **⇅ Look underneath**: a new camera button on the exterior view flips between the top and the underside.
+- Nothing already built moves or resets.
 ## v0.242.0 — opening logos and the main menu (Dec 18, 2026)
 - **Opening logos**, once each time you open the game (any key or tap skips them):
   - **BOPware**: the green sphere with its orbiting rings and the BOPWARE name (just the logo, no boot screen), about 3 seconds.

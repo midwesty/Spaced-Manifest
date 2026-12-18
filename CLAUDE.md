@@ -10,3 +10,4 @@
 - Design decisions live in `docs/design.md`; update it when a decision changes.
 - `docs/roadmap.md` is Mat's checklist of what's next; update it whenever something is built, scoped or added.
 - Tips: every new tab, sub-tab, mode, panel or feature gets a tip in `data/tips.json` (and a `tip('id')` call or a `TIPKEYS` entry where it first appears), plus Handbook coverage: new rooms need an `about`, new missions an `about`, new falling resources a `fixes` entry. The validator fails on any tip the game asks for that tips.json lacks.
+- Every new or revamped tab, screen or builder uses the wide-screen layout from day one: all three columns at their established sizes (like Build and Animals), filled out properly, and placed where it makes sense with cross-links from the places players would look for it.

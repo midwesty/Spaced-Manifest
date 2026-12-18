@@ -204,6 +204,11 @@ def steps(pg, name):
         pg.click(f'[data-xp="{part}"]'); pg.click('#xfind'); pg.click('#xmount')
     n = pg.evaluate("SIM.S.parts.length")
     if n < 9: errors.append(f'{name}: only {n} parts mounted: ' + pg.inner_text('#xpanel')[:300])
+    pg.click('[data-xp="armor"]'); pg.select_option('#xf', 'bottom'); pg.click('#xfind'); pg.click('#xmount')   # v0.243: the underside is buildable, and the camera turns to show it
+    if not pg.evaluate("SIM.S.parts.some(p => p.face === 'bottom')"): errors.append(f'{name}: nothing mounted on the underside: ' + pg.inner_text('#xpanel')[:200])
+    if pg.locator('#dunder').count() and pg.get_attribute('#dunder', 'aria-pressed') != 'true': errors.append(f'{name}: choosing the underside did not turn the camera')
+    if pg.evaluate('V3D.ok'): pg.wait_for_timeout(500); shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_3e_underside.png')
+    if pg.locator('#dunder').count(): pg.click('#dunder')
     pg.click('[data-xm="paint"]'); pg.click('[data-pm="navy"]'); pg.click('[data-pt="hazard"]')
     if pg.evaluate("SIM.S.paint.main") != 'navy': errors.append(f'{name}: paint failed')
     pg.click('[data-xm="look"]')

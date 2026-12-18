@@ -367,7 +367,7 @@ function hullView(container, SIM, opts) {
     const W = S.decks[0].w, Hh = S.decks[0].h, at = (d, x, y) => x >= 0 && y >= 0 && x < W && y < Hh ? S.decks[d].hull[y * W + x] : 0;
     const byLevel = {}; S.decks.forEach((k, i) => { byLevel[k.level || 0] = i; }); levels = byLevel;
     const quad = (p, n, c) => { const [a, b, e, f] = p; for (const v of [a, b, e, a, e, f]) pos.push(...v); for (let i = 0; i < 6; i++) { nor.push(...n); col.push(c.r, c.g, c.b); } };
-    const tops = [];
+    const tops = [], bots = [];
     let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minL = 1e9, maxL = -1e9;
     S.decks.forEach((dk, d) => {
       const L = dk.level || 0, y0 = L * DH, y1 = y0 + DH, up = byLevel[L + 1], dn = byLevel[L - 1];
@@ -385,7 +385,9 @@ function hullView(container, SIM, opts) {
         if (!at(d, x, y - 1)) side([[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], [0, 0, -1]);
         if (up === undefined || !at(up, x, y)) { if (v === 2) c3.setHex(hsh % 5 === 0 ? 0x6a4a32 : (x + y) % 2 ? 0x45484a : 0x3c3f40).multiplyScalar(jit); else c3.copy(MAIN).multiplyScalar(jit * 1.12); if (v === 1 && hsh % 13 === 0) c3.copy(MAIN).multiplyScalar(0.7);
           if (v === 1 && hsh % 9 === 0) tops.push([x, y1, y, hsh]); quad([[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]], [0, 1, 0], c3); }
-        if (dn === undefined || !at(dn, x, y)) { c3.setHex(0x55594f); quad([[x0, y0, z1], [x0, y0, z0], [x1, y0, z0], [x1, y0, z1]], [0, -1, 0], c3); }
+        if (dn === undefined || !at(dn, x, y)) {   // v0.243: the underside wears the same plating as the top, in the ship's own paint, with its own vents and hatches
+          if (v === 2) c3.setHex(hsh % 5 === 0 ? 0x6a4a32 : (x + y) % 2 ? 0x45484a : 0x3c3f40).multiplyScalar(jit); else c3.copy(MAIN).multiplyScalar(jit * 0.96); if (v === 1 && hsh % 11 === 0) c3.copy(MAIN).multiplyScalar(0.68);
+          if (v === 1 && hsh % 8 === 0) bots.push([x, y0, y, hsh]); quad([[x0, y0, z1], [x0, y0, z0], [x1, y0, z0], [x1, y0, z1]], [0, -1, 0], c3); }
       }
     });
     const g = new T.BufferGeometry();
@@ -400,6 +402,12 @@ function hullView(container, SIM, opts) {
       else if (k === 1) add(ship, box(0.3, 0.1, 0.8), dk2, [(x + 0.5) * C, yy + 0.05, (z + 0.5) * C], null, 1.08);
       else { add(ship, new T.CylinderGeometry(0.03, 0.03, 0.9, 5), dk1, [(x + 0.5) * C, yy + 0.45, (z + 0.5) * C], null, 0); const tip = new T.Mesh(new T.SphereGeometry(0.07, 6, 5), glow(0xd9472b)); tip.position.set((x + 0.5) * C, yy + 0.92, (z + 0.5) * C); ship.add(tip); blinkers.push(tip); }
     }
+    for (const [x, yy, z, hsh] of bots) {   // underneath: hatches, vents and a landing pad or two (nothing that would snag on landing)
+      const k = hsh % 4, px = (x + 0.5) * C, pz = (z + 0.5) * C;
+      if (k === 0) add(ship, box(0.55, 0.14, 0.55), dk1, [px, yy - 0.07, pz], null, 1.08);
+      else if (k === 1) add(ship, box(0.3, 0.08, 0.8), dk2, [px, yy - 0.04, pz], null, 1.08);
+      else if (k === 2) add(ship, new T.CylinderGeometry(0.28, 0.32, 0.1, 10), dk2, [px, yy - 0.05, pz], null, 1.08);
+      else { add(ship, box(0.7, 0.06, 0.12), TRIM.getHex ? toon(TRIM.getHex()) : dk1, [px, yy - 0.03, pz], null, 1.06); } }
     // windows facing space: lit panes on the hull
     const wm = glow(0x9fe6ff);
     for (const w of (S.windows || [])) {
@@ -678,7 +686,7 @@ function hullView(container, SIM, opts) {
     guestAt(cx, cy) { if (!guests.length) return null; const b = cv.getBoundingClientRect(), v = new T.Vector2((cx - b.left) / b.width * 2 - 1, -((cy - b.top) / b.height) * 2 + 1), rc = new T.Raycaster(); rc.setFromCamera(v, cam);
       const h = rc.intersectObjects(guests, true); if (!h.length) return null; let o = h[0].object; while (o && !o.userData.guestId) o = o.parent; return o ? o.userData.guestId : null; },
     playEvent(spec) { if (FXL) FXL.play(spec); }, get fxBusy() { return !!(FXL && FXL.busy); },
-    get lost() { return cv.dataset.lost === '1'; }, get camera() { return { yaw, pitch, dist, panX, panY }; }, turn(dir) { yaw += dir * 0.5; touched = performance.now(); }, zoom(f) { dist = Math.max(0.4, Math.min(2.2, dist * f)); }, home() { yaw = 0.7; pitch = 0.45; dist = 1; panX = 0; panY = 0; },
+    get lost() { return cv.dataset.lost === '1'; }, get camera() { return { yaw, pitch, dist, panX, panY }; }, turn(dir) { yaw += dir * 0.5; touched = performance.now(); }, zoom(f) { dist = Math.max(0.4, Math.min(2.2, dist * f)); }, home() { yaw = 0.7; pitch = 0.45; dist = 1; panX = 0; panY = 0; }, under(on) { pitch = on ? -0.95 : 0.45; touched = performance.now(); },   // v0.243: look underneath
     dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); try { r.forceContextLoss(); } catch (_) {} cv.remove(); }
   };
 }
