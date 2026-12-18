@@ -1253,3 +1253,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] In a fleetmate's bar, start blackjack yourself; they see it in Active games and can sit in.
 - [ ] When a fleetmate runs a game in your bar, Active games shows it; Join/Watch walks you there.
 - [ ] Walking up to a busy table joins that game instead of starting another.
+## v0.238 — the owner's crew
+- [ ] In a fleetmate's bar, start blackjack and pull up a chair for one of their crew; they play.
+- [ ] Their wins and losses show up on the owner's ship (never below zero).
+- [ ] A crew member already in a game isn't offered for another.

@@ -1195,9 +1195,13 @@ def steps(pg, name):
                 pg.dispatch_event('#grptt', 'pointerup'); pg.click('#grlive'); pg.wait_for_timeout(200)
                 if pg.locator('.grlivebox').count(): errors.append(f'{name}: turning live voice off left its controls up')
             else: errors.append(f'{name}: no live voice button in a fleetmate’s room')
+            pg.evaluate("() => { FLEET._mock.hub({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar', x: 2, z: 1, yaw: 0, look: {}, crowd: [{ pid: 'X1', name: 'Dee', act: 'drink_bar', look: {}, cr: 90, tx: { risk: 50 }, sk: 0.5, will: 60, busy: 0 }] }) }); }")   # v0.238: the owner's crew can sit in
+            pg.wait_for_function("UI_DEBUG.rp().owner && UI_DEBUG.rp().owner.X1", timeout=10000)
             pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('#cdh', timeout=6000)   # v0.216: a fleetmate's card table
             if not pg.locator('[data-cdgo="bj"]').count(): errors.append(f'{name}: a guest can’t start a game at a fleetmate’s empty card table')   # v0.237: anyone can start a game
             else:
+                if not pg.locator('[data-cdinv="X1"]').count(): errors.append(f'{name}: the bar owner’s crew can’t be invited to a guest’s game')
+                else: pg.click('[data-cdinv="X1"]'); pg.wait_for_timeout(200)
                 pg.click('[data-cdgo="bj"]'); pg.wait_for_selector('#cdh', timeout=4000); pg.wait_for_timeout(4500)
                 if pg.evaluate("(() => { const r = FLEET._mock.hub({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar' }) }); const me = r.here.find(x => x.id === SIM.S.fh.id); return !!(me && me.d.tbl); })()") is not True: errors.append(f'{name}: a guest’s own game is not shared with the room')
                 if pg.locator('#cdleave').count(): pg.click('#cdleave')

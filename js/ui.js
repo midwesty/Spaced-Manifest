@@ -3612,21 +3612,21 @@ function openVenue(id) {
   if (UI.room && key) roomPresence(key, true, v);
 }
 function openCards(v, ctx) {   // v0.214: pick Blackjack or Hold'em; the crew already at the table play, and you can invite others in the room
-  const CD = D.venue.cards, side = ctx.host.querySelector('#grside'), name = pid => S.people[pid] ? nameFor(S.people[pid]) : 'someone', cap = S.people[S.captain]; SIM.wallet(cap); tip('panel:cards');
+  const CD = D.venue.cards, side = ctx.host.querySelector('#grside'), name = pid => (crewOf(pid) || {}).name || 'someone', cap = S.people[S.captain]; SIM.wallet(cap); tip('panel:cards');
   const at = new Set(ctx.at), draw = () => { side.innerHTML = `<h2 tabindex="-1" id="cdh">🂡 The card table</h2><p class="muted" style="margin:0 0 6px;font-size:.85rem">You have ${SIM.credFmt(cap.cr)}. Whatever the house makes goes to ${esc(v.owner)}.</p>
-      <h3 style="margin:6px 0 2px">At the table</h3><ul class="plain">${[...at].map(pid => `<li>${esc(name(pid))} <span class="muted" style="font-size:.82rem">${SIM.credFmt(SIM.wallet(S.people[pid]))}</span></li>`).join('') || '<li class="muted">Nobody yet.</li>'}</ul>
+      <h3 style="margin:6px 0 2px">At the table</h3><ul class="plain">${[...at].map(pid => `<li>${esc(name(pid))} <span class="muted" style="font-size:.82rem">${SIM.credFmt((crewOf(pid) || {}).cr || 0)}${v.remote ? ' · ' + esc(v.owner) + '’s crew' : ''}</span></li>`).join('') || '<li class="muted">Nobody yet.</li>'}</ul>
       ${ctx.near.filter(p => !at.has(p)).length && at.size < CD.maxPlayers - 1 ? `<h3 style="margin:6px 0 2px">Invite someone</h3><ul class="plain">${ctx.near.filter(p => !at.has(p)).slice(0, 8).map(pid => `<li class="row" style="gap:6px;align-items:center"><span style="flex:1">${esc(name(pid))}</span><button class="btn small" data-cdinv="${pid}">Pull up a chair</button></li>`).join('')}</ul>` : ''}
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" data-cdgo="bj">🂡 Blackjack</button><button class="btn primary" data-cdgo="he"${at.size ? '' : ' disabled title="Needs someone else at the table"'}>♠ Texas Hold’em</button><button class="btn primary" data-cdgo="rl">🎡 Roulette</button><button class="btn primary" data-cdgo="pt">🃏 Pitch</button>${D.hotdose ? '<button class="btn primary" data-cdgo="hd">🧪 Hot Dose</button>' : ''}<button class="btn" id="cdx">Not now</button></div>
       <p class="muted" style="font-size:.78rem;margin:6px 0 0">Blackjack: ${SIM.credFmt(CD.bj.min)}–${SIM.credFmt(CD.bj.max)} a hand against the dealer. Hold’em: blinds ${CD.he.blinds.join('/')}, you buy in for up to ${SIM.credFmt(CD.he.buyIn)}.</p>`;
     side.hidden = false; side.querySelector('#cdh').focus();
-    side.querySelectorAll('[data-cdinv]').forEach(b => b.onclick = () => { const q = S.people[b.dataset.cdinv]; const will = q && (SIM.wallet(q) >= 10) && (((q.traits || {}).social || 50) + (q.dep ? (q.dep.gambling || 0) : 0) + (q.rel && q.rel[S.captain] ? q.rel[S.captain].a : 0)) > 30; if (!will) return toast(name(b.dataset.cdinv) + ' passes.'); at.add(b.dataset.cdinv); ctx.join(b.dataset.cdinv); toast(name(b.dataset.cdinv) + ' pulls up a chair.'); draw(); });
+    side.querySelectorAll('[data-cdinv]').forEach(b => b.onclick = () => { const q = crewOf(b.dataset.cdinv); const will = q && q.cr >= 10 && q.will > 30; if (!will) return toast(name(b.dataset.cdinv) + ' passes.'); at.add(b.dataset.cdinv); ctx.join(b.dataset.cdinv); toast(name(b.dataset.cdinv) + ' pulls up a chair.'); draw(); });
     side.querySelector('#cdx').onclick = () => { side.hidden = true; };
     side.querySelectorAll('[data-cdgo]').forEach(b => b.onclick = () => { if (b.dataset.cdgo === 'hd') return openHotDose(v, ctx, [...at]); if (b.dataset.cdgo === 'pt') { side.hidden = true; return openPitch(v, ctx, [...at], tx); } if (b.dataset.cdgo === 'rl') { side.hidden = true; return openRoulette(v, ctx, [...at], tx, dealerName()); } side.hidden = true; play(b.dataset.cdgo); }); };
-  const tx = pid => { const q = S.people[pid], t = q.traits || {}; return { risk: SIM.trv(q, 'risk'), impulse: t.impulse || 50, patience: SIM.trv(q, 'patience'), honest: SIM.trv(q, 'honest'), temper: SIM.trv(q, 'temper'), hooked: SIM.depOf ? SIM.depOf(q, 'gambling') : 0 }; };
+  const tx = pid => (crewOf(pid) || {}).tx || { risk: 50 };
   const dealerName = () => { const o = v.ownerId && S.people[v.ownerId]; return o && o.state === 'active' && !at.has(o.id) ? nameFor(o) : 'CAM (the house)'; };
-  function play(kind) { const tx = pid => { const q = S.people[pid], t = q.traits || {}; return { risk: SIM.trv(q, 'risk'), impulse: t.impulse || 50, patience: SIM.trv(q, 'patience'), honest: SIM.trv(q, 'honest'), temper: SIM.trv(q, 'temper'), hooked: SIM.depOf ? SIM.depOf(q, 'gambling') : 0 }; };
+  function play(kind) {
     const buy = n => kind === 'he' ? Math.min(n, CD.he.buyIn) : n, myBank = buy(cap.cr); if (myBank < (kind === 'bj' ? CD.bj.min : CD.he.blinds[1] * 5)) return toast('Not enough credits to play.');
-    const npcs = [...at].map(pid => ({ id: pid, name: name(pid), bank: buy(Math.max(0, SIM.wallet(S.people[pid]))), t: tx(pid) })).filter(n => n.bank > 0), start = { me: myBank }; for (const n of npcs) start[n.id] = n.bank;
+    const npcs = [...at].map(pid => ({ id: pid, name: name(pid), bank: buy((crewOf(pid) || {}).cr || 0), t: tx(pid) })).filter(n => n.bank > 0), start = { me: myBank }; for (const n of npcs) start[n.id] = n.bank;
     UI.cardsNow = CARDUI.open({ host: ctx.host, kind, me: { id: 'me', name: 'You', bank: myBank, pubName: nameFor(cap) }, onWait: s2 => announce('Waiting for ' + s2.name + '.'), npcs, dealer: dealerName(), seed: (S.seed || 1) * 7919 + Math.floor(S.t) + Date.now() % 1000, stakes: kind === 'bj' ? { min: CD.bj.min, max: CD.bj.max } : { blinds: CD.he.blinds, rake: CD.he.rake },
       ui: { announce, sound: x => AUDIO.play(x), toast, fmt: n => SIM.credFmt(n) }, on3d: st => ctx.table(st),
       onHand: G => { const res = {}; let house = 0; for (const x of G.seats) { const was = start[x.id] != null ? start[x.id] : x.bank; res[x.id] = x.bank - was; start[x.id] = x.bank; } if (G.kind === 'bj') house = G.house || 0; else house = G.raked || 0; vSettle(v, res, house, G.kind); if (UI.room) UI.room.credits(); },
@@ -3634,8 +3634,8 @@ function openCards(v, ctx) {   // v0.214: pick Blackjack or Hold'em; the crew al
   draw();
 }
 function openPitch(v, ctx, at, tx) {   // v0.222: Pitch: you and a partner (whoever's at the table, else the crew nearby, else CAM's drones) against two more
-  tip('panel:pitch'); const pool = [...new Set(at.concat(ctx.near))].filter(pid => S.people[pid]).slice(0, 3), cam = ['CAM-1', 'CAM-2', 'CAM-3'];
-  const who = i => pool[i] ? { id: pool[i], name: nameFor(S.people[pool[i]]), npc: true, t: tx(pool[i]) } : { id: cam[i], name: 'CAM drone ' + (i + 1), npc: true, t: { risk: 40 + i * 15 } };
+  tip('panel:pitch'); const pool = [...new Set(at.concat(ctx.near))].filter(pid => crewOf(pid)).slice(0, 3), cam = ['CAM-1', 'CAM-2', 'CAM-3'];
+  const who = i => pool[i] ? { id: pool[i], name: crewOf(pool[i]).name, npc: true, t: tx(pool[i]) } : { id: cam[i], name: 'CAM drone ' + (i + 1), npc: true, t: { risk: 40 + i * 15 } };
   const partner = who(0), o1 = who(1), o2 = who(2), dealer = Math.floor(Math.random() * 4);
   const play = () => { const G = PITCH.newGame({ seed: (S.seed || 1) * 4093 + Math.floor(S.t) + Date.now() % 1000, players: [{ id: 'me', name: 'You' }, o1, partner, o2], target: (D.venue.pitch || {}).target || 11, dealer });
     UI.ptNow = PTUI.open({ host: ctx.host, G, me: 'me', ui: { announce, sound: x => AUDIO.play(x), toast },
@@ -3691,11 +3691,11 @@ function openSlotMachine(v, ctx) {   // v0.223: the slot machines from the origi
     onSpin: (r, won, cost) => { vSettle(v, { me: won - cost }, cost - won, 'slots'); if (UI.room) UI.room.credits(); }, onLeave: () => { UI.slNow = null; } }); }
 function openRoulette(v, ctx, at, tx, croupier) {   // v0.221: the wheel at the card table; the crew sitting there bet too, and the house's take goes to whoever runs the place
   const RC = D.venue.roulette || { min: 2, max: 50 }, cap = S.people[S.captain]; SIM.wallet(cap); tip('panel:roulette'); if (cap.cr < RC.min) return toast('Not enough credits to play.');
-  const npcs = at.filter(pid => S.people[pid]).map(pid => ({ id: pid, name: nameFor(S.people[pid]), bank: Math.max(0, SIM.wallet(S.people[pid])), t: tx(pid) }));
+  const npcs = at.filter(pid => crewOf(pid)).map(pid => ({ id: pid, name: crewOf(pid).name, bank: crewOf(pid).cr, t: tx(pid) }));
   UI.rlNow = RLUI.open({ on3d: st => { if (ctx.table) ctx.table(st); }, host: ctx.host, me: { id: 'me', name: 'You', bank: cap.cr }, npcs, min: RC.min, max: RC.max, croupier, seed: (S.seed || 1) * 7907 + Math.floor(S.t) + Date.now() % 1000, ui: { announce, sound: x => AUDIO.play(x), toast, fmt: n => SIM.credFmt(n) },
     onSpin: res => { vSettle(v, res.res, res.house, 'roulette'); if (UI.room) UI.room.credits(); }, onLeave: () => { UI.rlNow = null; if (UI.room) UI.room.credits(); } }); }
 function openHotDose(v, ctx, at0) {   // v0.219: CAM's exposure trial at the card table: pick the mode, who plays, and whether credits ride on it
-  const H = D.hotdose, side = ctx.host.querySelector('#grside'), name = pid => S.people[pid] ? nameFor(S.people[pid]) : 'someone', cap = S.people[S.captain]; SIM.wallet(cap); tip('panel:hotdose');
+  const H = D.hotdose, side = ctx.host.querySelector('#grside'), name = pid => (crewOf(pid) || {}).name || 'someone', cap = S.people[S.captain]; SIM.wallet(cap); tip('panel:hotdose');
   const fleetHere = () => (UI.room && UI.room.others ? UI.room.others() : []).filter(q => q.id && v6()), fl = id => /^fl:/.test(id);   // v0.220: fleetmates in your bar can volunteer too
   const pool = fleetHere().map(q => 'fl:' + q.id).concat([...new Set(at0.concat(ctx.near))].slice(0, 8)), flName = id => (fleetHere().find(q => q.id === id.slice(3)) || {}).cap || 'A captain', st = { mode: UI.hdMode || 'stable', who: (at0.length ? at0 : ctx.near).slice(0, 3), stake: 0 };
   const draw = () => { side.innerHTML = `<h2 tabindex="-1" id="hdh">🧪 Hot Dose</h2><p style="font-size:.86rem;margin:0 0 6px">CAM’s volunteer exposure trial. Take sealed doses, use lab tools, and watch your toy figure mutate. Too much strain and you go Volatile. (Toy figures only: nobody really mutates.)</p>
@@ -3709,10 +3709,10 @@ function openHotDose(v, ctx, at0) {   // v0.219: CAM's exposure trial at the car
     side.querySelectorAll('[data-hdw]').forEach(b => b.onchange = () => { const id = b.dataset.hdw; st.who = b.checked ? st.who.concat(id).slice(0, H.rules.maxPlayers - 1) : st.who.filter(x => x !== id); draw(); });
     side.querySelector('#hdst').onchange = e => { st.stake = +e.target.value; };
     side.querySelector('#hdx3').onclick = () => { side.hidden = true; };
-    side.querySelector('#hdgo').onclick = () => { if (st.stake && cap.cr < st.stake) return toast('Not enough credits for that.'); const flt = st.who.some(fl), who = st.who.filter(pid => fl(pid) || !st.stake || SIM.wallet(S.people[pid]) >= st.stake); side.hidden = true; play(st.mode, who.length ? who : ['CAM-1', 'CAM-2'], flt ? 0 : st.stake); }; };
+    side.querySelector('#hdgo').onclick = () => { if (st.stake && cap.cr < st.stake) return toast('Not enough credits for that.'); const flt = st.who.some(fl), who = st.who.filter(pid => fl(pid) || !st.stake || ((crewOf(pid) || {}).cr || 0) >= st.stake); side.hidden = true; play(st.mode, who.length ? who : ['CAM-1', 'CAM-2'], flt ? 0 : st.stake); }; };
   function play(mode, who, stake) { const typeNames = {}; for (const t of Object.keys(H.powers)) { const E = (D.exposures && D.exposures.types || []).find(x => x.id === t); typeNames[t] = E ? E.name : t; }
-    const players = [{ id: 'me', name: 'You', bold: 0.5 }].concat(who.map(pid => fl(pid) ? { id: pid.slice(3), name: flName(pid), remote: true } : /^CAM/.test(pid) ? { id: pid, name: 'CAM drone ' + pid.slice(4), npc: true, bold: pid === 'CAM-1' ? 0.3 : 0.7 } : { id: pid, name: name(pid), npc: true, bold: SIM.trv(S.people[pid], 'risk') / 100 }));
-    const looks = { me: cap ? cap.look : {} }; for (const pid of who) if (S.people[pid]) looks[pid] = S.people[pid].look;
+    const players = [{ id: 'me', name: 'You', bold: 0.5 }].concat(who.map(pid => fl(pid) ? { id: pid.slice(3), name: flName(pid), remote: true } : /^CAM/.test(pid) ? { id: pid, name: 'CAM drone ' + pid.slice(4), npc: true, bold: pid === 'CAM-1' ? 0.3 : 0.7 } : { id: pid, name: name(pid), npc: true, bold: ((crewOf(pid) || {}).tx || { risk: 50 }).risk / 100 }));
+    const looks = { me: cap ? cap.look : {} }; for (const pid of who) if (crewOf(pid)) looks[pid] = crewOf(pid).look;
     const G = HD.newGame({ H, ML: D.mutationLooks, names: typeNames, mode, seed: (S.seed || 1) * 131 + Math.floor(S.t) + (Date.now() % 9973), players });
     UI.hdPub = RP.key ? { seed: G.seed, mode, players: players.map(p => ({ id: p.id, name: p.id === 'me' ? (cap ? nameFor(cap) : 'Captain') : p.name, npc: !!p.npc, bold: p.bold })), log: [] } : null;
     const res = {}; let house = 0, settled = false; if (stake) for (const p of players) if (!/^CAM/.test(p.id)) res[p.id] = -stake;
@@ -3720,9 +3720,9 @@ function openHotDose(v, ctx, at0) {   // v0.219: CAM's exposure trial at the car
       if (stake && w) { const pot = stake * players.filter(p => !/^CAM/.test(p.id)).length; house = Math.round(pot * H.rules.houseShare); if (!/^CAM/.test(w)) res[w] = (res[w] || 0) + pot - house; else house = pot; }
       vSettle(v, stake ? res : Object.fromEntries(players.filter(p => !/^CAM/.test(p.id)).map(p => [p.id, 0])), house, 'hotdose');
       for (const p of G2.players) { if (/^CAM/.test(p.id) || (p.id === 'me' && p.id === w)) continue; const gone = p.out || (quit && p.id === 'me'), types = Object.keys(p.muts);
-        if (p.id === w) { const t = types[0]; if (t) SIM.hdLinger(p.id, 'perk', { power: H.powers[t].label, won: true }); }
-        else if (!gone && types.length) SIM.hdLinger(p.id, 'small', { type: typeNames[types[Math.floor(Math.random() * types.length)]] });
-        else { const qk = H.rewards.quirks[Math.floor(Math.random() * H.rewards.quirks.length)]; const lab = SIM.hdLinger(p.id, 'quirk', { quirk: qk }); if (p.id === 'me') lines.push('You walk out with ' + qk + '.'); void lab; } }
+        if (p.id === w) { const t = types[0]; if (t) vLinger(v, p.id, 'perk', { power: H.powers[t].label, won: true }); }
+        else if (!gone && types.length) vLinger(v, p.id, 'small', { type: typeNames[types[Math.floor(Math.random() * types.length)]] });
+        else { const qk = H.rewards.quirks[Math.floor(Math.random() * H.rewards.quirks.length)]; const lab = vLinger(v, p.id, 'quirk', { quirk: qk }); if (p.id === 'me') lines.push('You walk out with ' + qk + '.'); void lab; } }
       const meP = G2.players.find(p => p.id === 'me'); if (meP && !meP.out && w !== 'me' && !quit && Object.keys(meP.muts).length) lines.push('You walk out still tingling.'); if (UI.room) UI.room.credits(); return lines.join(' '); };
     const pick = { list: [], done: false, on: t => { SIM.hdLinger('me', 'perk', { power: H.powers[t].label, won: true }); toast('Lingering: ' + H.powers[t].label + ' for ' + H.rules.lingerDays + ' game days.'); } };
     const logIt = a => { if (UI.hdPub && UI.hdPub.seed === G.seed && UI.hdPub.log.length < 300) UI.hdPub.log.push(a); };
@@ -3735,7 +3735,7 @@ function openHotDose(v, ctx, at0) {   // v0.219: CAM's exposure trial at the car
   draw();
 }
 function openPool(v, ctx) {   // v0.217: pick a game and who you play (the crew nearby); optional credits on it
-  const side = ctx.host.querySelector('#grside'), PG = POOL.GAMES, name = pid => S.people[pid] ? nameFor(S.people[pid]) : 'someone', cap = S.people[S.captain]; SIM.wallet(cap); tip('panel:pool');
+  const side = ctx.host.querySelector('#grside'), PG = POOL.GAMES, name = pid => (crewOf(pid) || {}).name || 'someone', cap = S.people[S.captain]; SIM.wallet(cap); tip('panel:pool');
   const fleetHere = () => (UI.room && UI.room.others ? UI.room.others() : []).filter(q => q.id && v6());   // v0.218: fleetmates standing in your bar can play too
   const st = { game: UI.poolGame || 'eight', opp: ctx.near.slice(0, 2), stake: 0 };
   const draw = () => { const need = PG[st.game].players, opp = st.opp.slice(0, need[1] - 1);
@@ -3753,7 +3753,7 @@ function openPool(v, ctx) {   // v0.217: pick a game and who you play (the crew 
     side.querySelector('#plx2').onclick = () => { side.hidden = true; }; side.querySelector('#pltour').onclick = () => openTourney(v, ctx, skill);
     side.querySelector('#plgo').onclick = () => { const need2 = PG[st.game].players; let opp2 = st.opp.slice(0, need2[1] - 1); const fill = ['CAM', 'CAM-2']; while (opp2.length < need2[0] - 1) opp2.push(fill[opp2.length]); if (st.stake && cap.cr < st.stake) return toast('Not enough credits for that.');
       side.hidden = true; play(st.game, opp2, opp2.some(x => /^fl:/.test(x)) ? 0 : st.stake); }; };
-  const skill = pid => { if (/^CAM/.test(pid)) return 0.55; const q = S.people[pid]; if (!q) return 0.5; const s0 = q.stats || {}; let k = 0.3 + ((s0.agility || 3) + (s0.wit || 3)) / 12 * 0.5 + (SIM.trv(q, 'patience') - 50) / 500; if (q.act && /drink/.test(q.act.id)) k -= 0.12; return Math.max(0.2, Math.min(0.92, k)); };
+  const skill = pid => { if (/^CAM/.test(pid)) return 0.55; const q = crewOf(pid); return q ? q.sk : 0.5; };
   function play(game, opp, stake) { const fl = fleetHere(), players = [{ id: 'me', name: 'You' }].concat(opp.map(id => /^fl:/.test(id) ? { id: id.slice(3), name: (fl.find(q => q.id === id.slice(3)) || {}).cap || 'A captain', remote: true } : { id, name: /^CAM/.test(id) ? 'CAM' : name(id) }));
     const G = POOL.newGame(game, players, (S.seed || 1) * 31 + Math.floor(S.t) + (Date.now() % 997));
     UI.poolPub = RP.key ? { game, seed: G.seed, players: players.map(p => ({ id: p.id, name: p.id === 'me' ? (cap ? nameFor(cap) : 'Captain') : p.name })), log: [] } : null;
@@ -3778,6 +3778,25 @@ function jukeboxOpts(v) {   // v0.213: what the jukebox plays: the house songs t
    tab on the fleet sheet): where you stand, what you're doing, and for the host, who's there, the song and the TV. ---------- */
 const RP = { key: null, host: false, t: 0, busy: false, jqDone: {}, tvqDone: {}, hostId: null, seated: {}, taDone: {} };
 function capCard() { const c = S.people[S.captain]; const muts = {}; try { for (const x of SIM.mutations(c)) muts[x.zone] = { type: x.m.type, tier: x.m.tier }; } catch (e) {} return { ship: HOME.bareShip(HOME.S.shipName), cap: c ? nameFor(c) : 'Captain', look: c ? c.look : {}, muts }; }
+function txOf(q) { const t = q.traits || {}; return { risk: SIM.trv(q, 'risk'), impulse: t.impulse || 50, patience: SIM.trv(q, 'patience'), honest: SIM.trv(q, 'honest'), temper: SIM.trv(q, 'temper'), hooked: SIM.depOf ? SIM.depOf(q, 'gambling') : 0 }; }
+function skOf(q) { const s0 = q.stats || {}; let k = 0.3 + ((s0.agility || 3) + (s0.wit || 3)) / 12 * 0.5 + (SIM.trv(q, 'patience') - 50) / 500; if (q.act && /drink/.test(q.act.id)) k -= 0.12; return Math.max(0.2, Math.min(0.92, k)); }
+function crewOf(pid) {   // v0.238: someone who can sit in a game here: our own crew, or (in a fleetmate's bar) theirs, from the owner's check-in
+  const q = S.people[pid]; if (q) return { id: pid, name: nameFor(q), cr: Math.max(0, SIM.wallet(q)), tx: txOf(q), sk: skOf(q), look: q.look, mine: true, will: ((q.traits || {}).social || 50) + (q.dep ? (q.dep.gambling || 0) : 0) + (q.rel && q.rel[S.captain] ? q.rel[S.captain].a : 0) };
+  const o = RP.owner && RP.owner[pid]; if (o && !RP.host) return { id: pid, name: o.name, cr: Math.max(0, o.cr || 0), tx: o.tx || { risk: 50 }, sk: o.sk || 0.5, look: o.look || {}, mine: false, will: o.will || 50, busy: o.busy };
+  return null; }
+function crewBusy() {   // the bar owner keeps track: each crew member plays at one table at a time, whoever started the game
+  const b = new Set(), addIds = L => { for (const x of L || []) if (x && x.id && S.people[x.id]) b.add(x.id); };
+  if (UI.cardsNow && UI.cardsNow.state) { const G = UI.cardsNow.state(); if (G) addIds(G.seats); } if (UI.poolNow && UI.poolNow.G) addIds(UI.poolNow.G.players); if (UI.hdNow && UI.hdNow.G) addIds(UI.hdNow.G.players);
+  for (const x of RP.here || []) { const d = x.d || {}; if (d.tbl && d.tbl.G) addIds(d.tbl.G.seats); if (d.pool) addIds(d.pool.players); if (d.hd) addIds(d.hd.players); for (const id of d.crew || []) if (S.people[id]) b.add(id); } return b; }
+function crewPub(list) {   // what a guest needs to seat the owner's crew: name, credits, how they play
+  const busy = crewBusy(); return list.map(c => { const q = S.people[c.pid]; if (!q) return c; const w = crewOf(c.pid); return Object.assign({}, c, { cr: Math.round(w.cr), tx: w.tx, sk: Math.round(w.sk * 100) / 100, will: Math.round(w.will), busy: busy.has(c.pid) ? 1 : 0 }); }); }
+function ownerLedger(x) {   // v0.238: a guest's game had our crew in it: their wins and losses (and the house's share) come home, never below zero
+  const L = (x.d || {}).led; if (!Array.isArray(L) || !RP.v) return; RP.ledDone = RP.ledDone || {}; const done = RP.ledDone[x.id] || 0; let top = done;
+  for (const e of L) { if (!e || !(e.k > done)) continue; top = Math.max(top, e.k); const res = {};
+    for (const pid in e.res || {}) { const q = S.people[pid]; if (!q || q.state !== 'active') continue; const d = Math.round(+e.res[pid] || 0); res[pid] = Math.max(d, -Math.max(0, SIM.wallet(q))); }
+    const house = Math.max(0, Math.min(5000, Math.round(+e.house || 0))); if (Object.keys(res).length || house) SIM.cardsSettle(RP.v.id, res, house, String(e.kind || 'cards'));
+    for (const l of Array.isArray(e.ling) ? e.ling.slice(0, 6) : []) if (l && S.people[l.pid] && ['perk', 'small', 'quirk'].includes(l.kind)) { try { SIM.hdLinger(l.pid, l.kind, l.o || {}); } catch (er) {} } }
+  RP.ledDone[x.id] = top; if (top > done && UI.room) UI.room.credits(); }
 function myGamesPub() {   // v0.237: the game I'm running in this room, if any (others watch or join it from their copy of the room)
   return { tbl: UI.cardsNow && !UI.cardsNow.remote && UI.cardsNow.pub ? { kind: UI.cardsNow.kind, G: UI.cardsNow.pub() } : null, pool: UI.poolPub || null, hd: UI.hdPub || null }; }
 function gamesIn(mine, here) {   // every game running in the room, for the Active games list and for "is that table taken?"
@@ -3790,14 +3809,15 @@ function gamesIn(mine, here) {   // every game running in the room, for the Acti
 function gamesList() { const L = RP.games || []; if (L.length) tip('panel:activegames'); return L; }
 function tableRunner(table) {   // who else is running a game at this table right now (null: it's free, or it's ours)
   const g = (RP.games || []).find(x => x.table === table && !x.mine); return g || null; }
-function roomPresence(key, host, v) { clearInterval(RP.t); RP.key = key; RP.host = !!host; RP.v = v || null; RP.hostId = key ? key.split(':')[0] : null; RP.jqDone = {}; RP.tvqDone = {}; RP.seated = {}; RP.taDone = {}; RP.tj = null; RP.ta = null; RP.psDone = {}; RP.ps = null; RP.hsDone = {}; RP.hs = null;
+function roomPresence(key, host, v) { clearInterval(RP.t); RP.key = key; RP.host = !!host; RP.v = v || null; RP.hostId = key ? key.split(':')[0] : null; RP.jqDone = {}; RP.tvqDone = {}; RP.seated = {}; RP.taDone = {}; RP.tj = null; RP.ta = null; RP.psDone = {}; RP.ps = null; RP.hsDone = {}; RP.hs = null; RP.owner = null; RP.led = []; RP.ledDone = {}; RP.here = null; RP.games = [];
   if (!key) { liveOff(); if (v6()) FLEET.call(fleetCfg(), { act: 'grp', ship: shipCard(), venue: '' }).catch(() => {}); return; }
   if (!v6()) return; const tick = async () => { if (RP.busy || !UI.room || RP.key !== key) return; RP.busy = true;
     try { const base = Object.assign(capCard(), UI.room.presence(), myGamesPub(), { vc: LIVE ? LIVE.out() : null, tj: RP.tj || null, ta: RP.ta || null, ps: RP.ps || null, hs: RP.hs || null });   // v0.237: anyone in the room can run a game, so everyone publishes theirs
-      if (RP.host) Object.assign(base, { vn: RP.v.name, vk: RP.v.kind, crowd: UI.room.crowdData().slice(0, 14), juke: window.JUKE ? JUKE.now() : null, tv: UI.room.tvNow() }); else Object.assign(base, { jq: RP.jq || null, tvq: RP.tvq || null, tvskip: RP.tvskip || null });
+      if (RP.host) Object.assign(base, { vn: RP.v.name, vk: RP.v.kind, crowd: crewPub(UI.room.crowdData().slice(0, 14)), juke: window.JUKE ? JUKE.now() : null, tv: UI.room.tvNow() }); else Object.assign(base, { jq: RP.jq || null, tvq: RP.tvq || null, tvskip: RP.tvskip || null, led: RP.led && RP.led.length ? RP.led.slice(-20) : null });
       let data = JSON.stringify(base); if (data.length > 19000) { delete base.crowd; data = JSON.stringify(base); }
       const r = await FLEET.call(fleetCfg(), { act: 'grp', ship: shipCard(), venue: key, data }); if (!r.ok || RP.key !== key || !UI.room) return;
       RP.here = r.here; RP.mine = base; RP.games = gamesIn(base, r.here);
+      if (!RP.host) { const h = r.here.find(x => x.id === RP.hostId); if (h && Array.isArray(h.d.crowd)) { RP.owner = {}; for (const c of h.d.crowd) if (c && c.pid && c.cr != null) RP.owner[c.pid] = c; } } else for (const x of r.here) ownerLedger(x);
       for (const t of ['cards', 'pool']) { const m = RP.games.find(g => g.table === t && g.mine), o2 = RP.games.find(g => g.table === t && !g.mine); if (!m || !o2) continue;   // two people started at the same table at once: the bar's owner wins, else the first in line
         const meId0 = HOME.S.fh.id; if (meId0 === RP.hostId || (o2.by !== RP.hostId && meId0 < o2.by)) continue; toast((o2.who || 'Someone') + ' started a game at that table a moment before you. Join theirs from Active games.', 6000);
         if (t === 'pool' && UI.poolNow) UI.poolNow.close(); else if (m.kind === 'hd' && UI.hdNow) UI.hdNow.close(); else if (UI.cardsNow && UI.cardsNow.close) UI.cardsNow.close(); RP.games = RP.games.filter(g => g !== m); }
@@ -3935,9 +3955,13 @@ async function openRemotePool(room, ctx, runner) {   // v0.218: a fleetmate's po
 function joinTable(room, ctx, g) {   // v0.237: someone else is running a game at this table: sit in, play your seat, or watch
   if (g.table === 'pool') return openRemotePool(room, ctx, g.by); if (g.kind === 'hd') { const d = runnerData(g.by); if (d.hd) return openRemoteHotDose(room, ctx, d.hd, g.by); } return openRemoteCards(room, ctx, g.by); }
 function localCtx(ctx) {   // in a fleetmate's bar, the crew around the tables are theirs, not ours
-  return Object.assign({}, ctx, { at: (ctx.at || []).filter(pid => S.people[pid]), near: (ctx.near || []).filter(pid => S.people[pid]) }); }
+  const ok = pid => { const c = crewOf(pid); return c && !c.busy && c.cr > 0; }; return Object.assign({}, ctx, { at: (ctx.at || []).filter(ok), near: (ctx.near || []).filter(ok) }); }
 function vSettle(v, res, house, kind) {   // v0.237: credits after a game. In our own bar the usual way; in a fleetmate's bar only our own credits move
-  if (!v.remote) return SIM.cardsSettle(v.id, res, house, kind); const d = Math.round((res && res.me) || 0); if (d) SIM.cardsSelf(d, kind); return ''; }
+  if (!v.remote) return SIM.cardsSettle(v.id, res, house, kind); const d = Math.round((res && res.me) || 0); if (d) SIM.cardsSelf(d, kind);
+  const crew = {}; let any = false; for (const pid in res || {}) if (pid !== 'me' && RP.owner && RP.owner[pid]) { crew[pid] = Math.round(res[pid] || 0); RP.owner[pid].cr = Math.max(0, (RP.owner[pid].cr || 0) + crew[pid]); any = true; }
+  if (any || house) { RP.led = RP.led || []; RP.ledK = Math.max((RP.ledK || 0) + 1, Date.now()); RP.led.push({ k: RP.ledK, res: crew, house: Math.max(0, Math.round(house || 0)), kind }); if (RP.led.length > 40) RP.led.splice(0, RP.led.length - 40); } return ''; }
+function vLinger(v, pid, kind, o) {   // Hot Dose's lingering effects: our crew get them here; the owner's crew get them on the owner's ship
+  if (!v.remote || pid === 'me') return SIM.hdLinger(pid, kind, o); if (RP.owner && RP.owner[pid]) { RP.led = RP.led || []; RP.ledK = Math.max((RP.ledK || 0) + 1, Date.now()); RP.led.push({ k: RP.ledK, res: {}, house: 0, kind: 'hotdose', ling: [{ pid, kind, o }] }); } return ''; }
 async function openArcade(k) {   // v0.212: the arcade cabinets: Poojectile runs in its own overlay on top of the room
   if (k !== 'poojectile') return; try { if (!document.getElementById('pjcss')) { const l = document.createElement('link'); l.id = 'pjcss'; l.rel = 'stylesheet'; l.href = 'games/poojectile/css/embed.css'; document.head.appendChild(l); }
     const M = await import('../games/poojectile/js/main.js'); AUDIO.music && AUDIO.music(null); await M.openPoojectile({ ship: S.shipName }, null, null, { onClose: () => { announce('Back in the room.'); } }); } catch (e) { console.warn(e); toast('The cabinet won’t start: ' + (e.message || e)); } }

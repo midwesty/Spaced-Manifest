@@ -1,5 +1,10 @@
 # Build log
 
+## v0.238.0 — the bar owner's crew sit in any game in their bar (Dec 18, 2026)
+- In a fleetmate's bar, **their crew can join the games you start**: pull up a chair for them at the card table, partner with them at Pitch, take them on at pool, sign them up for Hot Dose, or have them bet at roulette. They play the way they do at home (their nerve, their skill at pool, their credits).
+- **Their bets and wins go back to the owner's ship** after each hand, along with the house's share. The owner's game checks every result: nobody's credits ever go below zero. Hot Dose's lingering effects land on the owner's crew at home.
+- **One table at a time**: a crew member already playing somewhere in the bar (in anyone's game) doesn't show up to be invited to another.
+- **CAM's drones** only fill a seat when there aren't enough crew to play.
 ## v0.237.0 — anyone can start a table game, and the Active games list (Dec 18, 2026)
 - **Anyone can start a game at any table**, in their own bar or a fleetmate's. Whoever starts it runs it (the same way Hot Dose and pool already worked): everyone else in the room sees it, can sit in or play their seat, or watch, and each player's own credits settle on their own ship.
 - **Active games list** (bottom left of the Game Room): every game running in the room, who started it and how many seats are filled, with **Join**, **Watch** or **Back to it**. Tapping one walks you to the table and sits you down (or opens the game to watch).

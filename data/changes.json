@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.238.0",
+   "date": "Dec 18, 2026",
+   "title": "the bar owner's crew sit in any game in their bar",
+   "items": [
+    "In a fleetmate's bar, their crew can join the games you start: pull up a chair for them at the card table, partner with them at Pitch, take them on at pool, sign them up for Hot Dose, or have them bet at roulette. They play the way they do at home (their nerve, their skill at pool, their credits).",
+    "Their bets and wins go back to the owner's ship after each hand, along with the house's share. The owner's game checks every result: nobody's credits ever go below zero. Hot Dose's lingering effects land on the owner's crew at home.",
+    "One table at a time: a crew member already playing somewhere in the bar (in anyone's game) doesn't show up to be invited to another.",
+    "CAM's drones only fill a seat when there aren't enough crew to play."
+   ]
+  },
+  {
    "v": "v0.237.0",
    "date": "Dec 18, 2026",
    "title": "anyone can start a table game, and the Active games list",
