@@ -1,0 +1,1309 @@
+{
+ "_about": "v0.257: the Scrap Pit. The ship battle engine rebranded for AutoMach fights in the dome: the same turn clock, moves and effects, with robot names. Every label is a placeholder for Mat in the Builder; IDs match battle.json so the engine can run either.",
+ "_placeholder": true,
+ "rules": {
+  "shells": [
+   {
+    "id": "inner",
+    "label": "Inner",
+    "n": 8,
+    "r": 9,
+    "range": 1.15,
+    "acc": 1.0
+   },
+   {
+    "id": "middle",
+    "label": "Middle",
+    "n": 12,
+    "r": 15,
+    "range": 1.0,
+    "acc": 0.92
+   },
+   {
+    "id": "outer",
+    "label": "Outer",
+    "n": 16,
+    "r": 21,
+    "range": 0.85,
+    "acc": 0.8
+   }
+  ],
+  "neighbours": 5,
+  "turnCap": 30,
+  "orderAhead": 8,
+  "baseCT": 100,
+  "pips": 6,
+  "pipPresets": [
+   {
+    "id": "balanced",
+    "label": "Balanced",
+    "w": 2,
+    "s": 2,
+    "e": 1,
+    "n": 1
+   },
+   {
+    "id": "guns",
+    "label": "Guns hot",
+    "w": 3,
+    "s": 1,
+    "e": 1,
+    "n": 1
+   },
+   {
+    "id": "shields",
+    "label": "Shields up",
+    "w": 1,
+    "s": 3,
+    "e": 1,
+    "n": 1
+   },
+   {
+    "id": "engines",
+    "label": "All ahead",
+    "w": 1,
+    "s": 1,
+    "e": 3,
+    "n": 1
+   },
+   {
+    "id": "sensors",
+    "label": "Eyes open",
+    "w": 1,
+    "s": 1,
+    "e": 1,
+    "n": 3
+   }
+  ],
+  "pip": {
+   "dmgBase": 0.7,
+   "dmgPer": 0.15,
+   "regenPer": 0.04,
+   "speedPer": 0.08,
+   "dodgePer": 0.03,
+   "accPer": 0.04,
+   "critPer": 0.02
+  },
+  "baseAcc": 0.86,
+  "baseCrit": 0.08,
+  "critMul": 1.75,
+  "dodgeCap": 0.35,
+  "facing": {
+   "bow": 0.8,
+   "stern": 1.25,
+   "broadside": 1.0,
+   "cosBow": 0.5,
+   "cosStern": -0.5
+  },
+  "shieldOff": 0.5,
+  "heat": {
+   "max": 100,
+   "overPenalty": 0.08,
+   "ventTo": 50,
+   "vent": 45,
+   "coolPerTurn": 8
+  },
+  "helm": {
+   "fillSeconds": 30,
+   "perTurn": 0.12,
+   "charges": 2
+  },
+  "brace": 0.5,
+  "burnHops": 2,
+  "burnHeavyMass": 2500,
+  "withdrawTurns": 2,
+  "healDecay": 0.25,
+  "blockRadius": 2.2,
+  "marked": 1.2,
+  "immunity": 2,
+  "gale": {
+   "hullBase": 220,
+   "hullPerArmor": 6,
+   "shieldBase": 40,
+   "shieldPer": 8,
+   "gunsBase": 19,
+   "gunsPerDefense": 1.0
+  },
+  "wear": {
+   "perPctHull": 0.6,
+   "rooms": 6
+  },
+  "rewards": {
+   "perTier": {
+    "metals": [
+     20,
+     40
+    ],
+    "parts": [
+     8,
+     18
+    ]
+   },
+   "partialOnRetreat": 0.25,
+   "xp": 6
+  },
+  "hourOnReturn": 60,
+  "enemyHelmPerTurn": 0.34,
+  "loadoutCap": 12,
+  "magazineBase": 12,
+  "magazinePer": 24,
+  "revives": [
+   0.5,
+   0.35,
+   0.2,
+   0.05
+  ],
+  "chaff": {
+   "hp": 3,
+   "turns": 6
+  },
+  "perDay": 3,
+  "rankPoints": {
+   "won": 10,
+   "held": 4,
+   "withdrew": 1,
+   "lost": 2,
+   "perTier": 1.0,
+   "perMedal": 5
+  },
+  "replaysKept": 5,
+  "perAlly": 2,
+  "rescueCredits": 30
+ },
+ "effects": {
+  "stalled": {
+   "label": "Stalled",
+   "icon": "⏸",
+   "about": "Skips its next turn."
+  },
+  "jammed": {
+   "label": "Jammed",
+   "icon": "≋",
+   "about": "Worse aim; can't pick out systems."
+  },
+  "slowed": {
+   "label": "Slowed",
+   "icon": "⏬",
+   "about": "Pushed back in the turn order."
+  },
+  "exposed": {
+   "label": "Exposed",
+   "icon": "◌",
+   "about": "Shields down on one side."
+  },
+  "marked": {
+   "label": "Marked",
+   "icon": "◎",
+   "about": "Everyone hits it harder."
+  },
+  "breach": {
+   "label": "Hull Breach",
+   "icon": "✸",
+   "about": "Loses hull every turn."
+  },
+  "anchored": {
+   "label": "Anchored",
+   "icon": "⚓",
+   "about": "Held in place: can't move or flee."
+  },
+  "ghosted": {
+   "label": "Ghosted",
+   "icon": "👻",
+   "about": "Fooled by false contacts: its attacks hit nothing."
+  },
+  "aegis": {
+   "label": "Aegis",
+   "icon": "⛨",
+   "about": "Shields recharge twice as fast."
+  },
+  "guarded": {
+   "label": "Covered",
+   "icon": "🛡",
+   "about": "Another ship is taking the shots meant for this one."
+  },
+  "bulwark": {
+   "label": "Bulwark",
+   "icon": "▣",
+   "about": "Braced, with shields spread over allies close by."
+  }
+ },
+ "orders": [
+  {
+   "id": "point_guns",
+   "label": "Jab",
+   "kind": "attack",
+   "shape": "single",
+   "power": 1.0,
+   "heat": 14,
+   "ct": 100,
+   "fx": "laser",
+   "about": "A quick strike at the nearest opponent."
+  },
+  {
+   "id": "brace",
+   "label": "Guard",
+   "kind": "brace",
+   "ct": 70,
+   "fx": "shield",
+   "about": "Cover up: take less damage until your next turn."
+  },
+  {
+   "id": "burn",
+   "label": "Dash",
+   "kind": "move",
+   "ct": 60,
+   "ctPerHop": 25,
+   "fx": "burn",
+   "about": "Move to another spot in the dome."
+  },
+  {
+   "id": "scan",
+   "label": "Size up",
+   "kind": "scan",
+   "ct": 80,
+   "effect": "marked",
+   "turns": 2,
+   "fx": "scan",
+   "about": "Read an opponent: see what it has and what it plans."
+  },
+  {
+   "id": "lance",
+   "label": "Haymaker",
+   "kind": "lance",
+   "ct": 90,
+   "needs": "keel_lance",
+   "power": 2.4,
+   "heat": 30,
+   "fx": "lance",
+   "about": "A huge straight blow that hits hard but leaves you open.",
+   "_placeholder": true
+  },
+  {
+   "id": "spike",
+   "label": "Drill",
+   "kind": "attack",
+   "shape": "single",
+   "power": 1.3,
+   "close": true,
+   "heat": 6,
+   "ct": 110,
+   "needs": "prow_spike",
+   "effect": "breach",
+   "turns": 3,
+   "fx": "ram",
+   "about": "Bore through plating: damage that keeps biting.",
+   "_placeholder": true
+  },
+  {
+   "id": "hammerhead",
+   "label": "Body slam",
+   "kind": "attack",
+   "shape": "single",
+   "power": 1.0,
+   "close": true,
+   "heat": 6,
+   "ct": 110,
+   "needs": "prow_hammer",
+   "effect": "stalled",
+   "turns": 1,
+   "fx": "ram",
+   "about": "Charge in with your whole frame.",
+   "_placeholder": true
+  },
+  {
+   "id": "grapple",
+   "label": "Grapple",
+   "kind": "tractor",
+   "pull": true,
+   "ct": 90,
+   "needs": "tractor_beam",
+   "fx": "tractor",
+   "about": "Grab an opponent and pull it close.",
+   "_placeholder": true
+  },
+  {
+   "id": "shove",
+   "label": "Shove",
+   "kind": "tractor",
+   "pull": false,
+   "ct": 90,
+   "needs": "tractor_beam",
+   "power": 0.6,
+   "fx": "tractor",
+   "about": "Push an opponent away.",
+   "_placeholder": true
+  },
+  {
+   "id": "anchor",
+   "label": "Plant feet",
+   "kind": "debuff",
+   "ct": 80,
+   "needs": "tractor_beam",
+   "effect": "anchored",
+   "turns": 3,
+   "fx": "tractor",
+   "about": "Lock in place: hard to move, steadier aim.",
+   "_placeholder": true
+  },
+  {
+   "id": "aegis",
+   "label": "Barrier",
+   "kind": "aegis",
+   "power": 0.45,
+   "ct": 90,
+   "needs": "shield_projector",
+   "fx": "shield",
+   "about": "Throw up a shield for yourself or a teammate.",
+   "_placeholder": true
+  },
+  {
+   "id": "ghost",
+   "label": "Decoy",
+   "kind": "debuff",
+   "ct": 85,
+   "needs": "ecm_suite",
+   "effect": "ghosted",
+   "turns": 2,
+   "fx": "jam",
+   "about": "Throw off their targeting.",
+   "_placeholder": true
+  },
+  {
+   "id": "harpoon",
+   "label": "Hook line",
+   "kind": "harpoon",
+   "ct": 110,
+   "needs": "harpoon_bay",
+   "fx": "harpoon",
+   "about": "Fire a line that snags an opponent.",
+   "_placeholder": true
+  },
+  {
+   "id": "scorch",
+   "label": "Hot plate",
+   "kind": "field",
+   "field": "scorch",
+   "ct": 95,
+   "needs": "missile_rack",
+   "mk": 2,
+   "fx": "field",
+   "about": "Heat a patch of the floor under them.",
+   "_placeholder": true
+  },
+  {
+   "id": "drag",
+   "label": "Magnet field",
+   "kind": "field",
+   "field": "drag",
+   "ct": 95,
+   "needs": "tractor_beam",
+   "mk": 2,
+   "fx": "field",
+   "about": "Slow everything nearby.",
+   "_placeholder": true
+  },
+  {
+   "id": "fog",
+   "label": "Smoke",
+   "kind": "field",
+   "field": "fog",
+   "ct": 95,
+   "needs": "ecm_suite",
+   "fx": "field",
+   "about": "Fill the area with smoke.",
+   "_placeholder": true
+  },
+  {
+   "id": "rapid",
+   "label": "Flurry",
+   "kind": "attack",
+   "shape": "single",
+   "power": 0.42,
+   "shots": 3,
+   "heat": 24,
+   "ct": 100,
+   "needs": "gun_pod",
+   "mk": 3,
+   "fx": "volley",
+   "about": "A burst of fast strikes.",
+   "_placeholder": true
+  },
+  {
+   "id": "interpose",
+   "label": "Cover",
+   "kind": "interpose",
+   "ct": 90,
+   "fx": "burn",
+   "about": "Step in front of a teammate.",
+   "_placeholder": true
+  },
+  {
+   "id": "bulwark",
+   "label": "Bulwark",
+   "kind": "bulwark",
+   "ct": 100,
+   "needs": "shield_projector",
+   "fx": "shield",
+   "about": "Brace a teammate or yourself behind plating.",
+   "_placeholder": true
+  },
+  {
+   "id": "withdraw",
+   "label": "Tap out",
+   "kind": "withdraw",
+   "ct": 100,
+   "fx": "burn",
+   "about": "Retire from the fight to save repairs."
+  },
+  {
+   "id": "swarm",
+   "label": "Bolt swarm",
+   "kind": "attack",
+   "shape": "all",
+   "power": 0.4,
+   "missile": true,
+   "ammo": "seekers",
+   "heat": 10,
+   "ct": 105,
+   "needs": "missile_rack",
+   "fx": "missiles",
+   "about": "A spray of small homing bolts.",
+   "_placeholder": true
+  },
+  {
+   "id": "hammers",
+   "label": "Twin rivets",
+   "kind": "attack",
+   "shape": "single",
+   "power": 1.15,
+   "shots": 2,
+   "missile": true,
+   "ammo": "hammers",
+   "heat": 10,
+   "ct": 110,
+   "needs": "missile_rack",
+   "fx": "missiles",
+   "about": "Two heavy rivets in a row.",
+   "_placeholder": true
+  },
+  {
+   "id": "pod_volley",
+   "label": "Rivet volley",
+   "kind": "attack",
+   "shape": "single",
+   "power": 0.55,
+   "perRoom": "gun_pod",
+   "heat": 18,
+   "ct": 110,
+   "needs": "gun_pod",
+   "fx": "volley",
+   "about": "A volley of rivets."
+  },
+  {
+   "id": "suppress",
+   "label": "Pin down",
+   "kind": "attack",
+   "shape": "spread",
+   "power": 0.35,
+   "perRoom": "gun_pod",
+   "heat": 16,
+   "ct": 100,
+   "needs": "gun_pod",
+   "mk": 2,
+   "effect": "slowed",
+   "turns": 1,
+   "fx": "volley",
+   "about": "Keep an opponent from moving."
+  },
+  {
+   "id": "patch",
+   "label": "Self-repair",
+   "kind": "heal",
+   "power": 0.14,
+   "ct": 100,
+   "needs": "drone_bay",
+   "fx": "drones",
+   "about": "Little drones patch your plating."
+  },
+  {
+   "id": "gnats",
+   "label": "Sparks",
+   "kind": "debuff",
+   "ct": 90,
+   "needs": "drone_bay",
+   "effect": "jammed",
+   "turns": 2,
+   "fx": "drones",
+   "about": "A cloud of sparks that spoils their aim."
+  }
+ ],
+ "helm": [
+  {
+   "id": "vent",
+   "label": "Vent",
+   "fx": "vent",
+   "about": "Dump heat in a cloud of steam."
+  },
+  {
+   "id": "come_about",
+   "label": "Come About",
+   "fx": "turn",
+   "about": "Turn your bow (toughest) toward a ship. The stern (engines) is weakest."
+  },
+  {
+   "id": "angle",
+   "label": "Angle Shields",
+   "fx": "shield",
+   "about": "Full shields toward one ship, half toward the rest."
+  },
+  {
+   "id": "reroute",
+   "label": "Reroute",
+   "fx": "power",
+   "about": "Move power between Weapons, Shields, Engines and Sensors."
+  },
+  {
+   "id": "picket",
+   "label": "Picket Drone",
+   "needs": "drone_bay",
+   "fx": "drones",
+   "about": "Park a drone in the way: it takes the next hit."
+  },
+  {
+   "id": "chaff",
+   "label": "Chaff Bloom",
+   "ammo": "chaff",
+   "fx": "chaff",
+   "about": "Drop a flak cloud in your berth: missiles aimed at you or your neighbours burst on it. Uses 1 Chaff Bloom."
+  }
+ ],
+ "classes": [
+  {
+   "id": "skiff",
+   "label": "Skitter",
+   "icon": "▸",
+   "hull": 45,
+   "shield": 10,
+   "guns": 7,
+   "speed": 1.35,
+   "acc": 0.9,
+   "size": 0.7,
+   "pack": [
+    2,
+    3
+   ],
+   "ai": "flank",
+   "_placeholder": true,
+   "look": {
+    "frame": "scout",
+    "parts": {
+     "legs": "legs_spider",
+     "arms": "arms_grippers",
+     "head": "head_array"
+    }
+   }
+  },
+  {
+   "id": "gunship",
+   "label": "Brawler",
+   "icon": "◆",
+   "hull": 95,
+   "shield": 30,
+   "guns": 13,
+   "speed": 1.0,
+   "acc": 0.92,
+   "size": 1.0,
+   "pack": [
+    1,
+    1
+   ],
+   "ai": "shoot",
+   "_placeholder": true,
+   "look": {
+    "frame": "worker",
+    "parts": {
+     "legs": "legs_walker",
+     "arms": "arms_shock",
+     "head": "head_basic"
+    }
+   }
+  },
+  {
+   "id": "frigate",
+   "label": "Bulwark",
+   "icon": "■",
+   "hull": 150,
+   "shield": 45,
+   "guns": 11,
+   "speed": 0.85,
+   "acc": 0.9,
+   "size": 1.4,
+   "pack": [
+    1,
+    1
+   ],
+   "ai": "shoot",
+   "_placeholder": true,
+   "missiles": 2,
+   "look": {
+    "frame": "guardian",
+    "parts": {
+     "legs": "legs_magboots",
+     "arms": "arms_shock",
+     "head": "head_array"
+    }
+   }
+  },
+  {
+   "id": "brute",
+   "label": "Crusher",
+   "icon": "⬢",
+   "hull": 130,
+   "shield": 15,
+   "guns": 9,
+   "speed": 0.9,
+   "acc": 0.85,
+   "size": 1.3,
+   "pack": [
+    1,
+    1
+   ],
+   "ai": "close",
+   "ram": 22,
+   "_placeholder": true,
+   "look": {
+    "frame": "hauler",
+    "parts": {
+     "legs": "legs_treads",
+     "arms": "arms_lifters",
+     "head": "head_basic"
+    }
+   }
+  },
+  {
+   "id": "jammer",
+   "label": "Sparker",
+   "icon": "≋",
+   "hull": 70,
+   "shield": 20,
+   "guns": 6,
+   "speed": 1.1,
+   "acc": 0.9,
+   "size": 0.9,
+   "pack": [
+    1,
+    1
+   ],
+   "ai": "jam",
+   "_placeholder": true,
+   "look": {
+    "frame": "lab",
+    "parts": {
+     "legs": "legs_hover",
+     "arms": "arms_tools",
+     "head": "head_face"
+    }
+   }
+  }
+ ],
+ "factions": [
+  {
+   "id": "rustbuckets",
+   "label": "the Rust Buckets",
+   "colors": [
+    "#8a4a2a",
+    "#e3b23c"
+   ],
+   "personality": "reckless",
+   "classes": [
+    "skiff",
+    "gunship",
+    "frigate",
+    "brute",
+    "jammer"
+   ],
+   "names": [
+    "Grindle",
+    "Sprocket Jr.",
+    "Old Dent",
+    "Mangle",
+    "Clatter",
+    "Bucket",
+    "Scrapjaw",
+    "Fizzle"
+   ],
+   "_placeholder": true
+  },
+  {
+   "id": "gearheads",
+   "label": "the Gearheads",
+   "colors": [
+    "#3a4a5a",
+    "#4fc2b2"
+   ],
+   "personality": "cautious",
+   "classes": [
+    "skiff",
+    "gunship",
+    "frigate",
+    "brute",
+    "jammer"
+   ],
+   "names": [
+    "Torque",
+    "Ratchet Queen",
+    "Lugnut",
+    "Piston",
+    "Cam Shaft",
+    "Flywheel",
+    "Spanner",
+    "Governor"
+   ],
+   "_placeholder": true
+  },
+  {
+   "id": "ironsaints",
+   "label": "the Iron Saints",
+   "colors": [
+    "#d9d2c4",
+    "#c0392b"
+   ],
+   "personality": "cunning",
+   "classes": [
+    "skiff",
+    "gunship",
+    "frigate",
+    "brute",
+    "jammer"
+   ],
+   "names": [
+    "Sister Steel",
+    "Vigil",
+    "Penance",
+    "Halo",
+    "Brother Bolt",
+    "Litany",
+    "Psalm",
+    "Candle"
+   ],
+   "_placeholder": true
+  },
+  {
+   "id": "sparkplugs",
+   "label": "the Sparkplug Gang",
+   "colors": [
+    "#22252a",
+    "#f0d040"
+   ],
+   "personality": "reckless",
+   "classes": [
+    "skiff",
+    "gunship",
+    "frigate",
+    "brute",
+    "jammer"
+   ],
+   "names": [
+    "Zap",
+    "Fuse",
+    "Arc",
+    "Short",
+    "Jolt",
+    "Static",
+    "Ohm",
+    "Buzz"
+   ],
+   "_placeholder": true
+  }
+ ],
+ "personalities": {
+  "reckless": {
+   "label": "Reckless",
+   "brace": 0.05,
+   "focusWeak": 0.2,
+   "close": 0.6
+  },
+  "cautious": {
+   "label": "Cautious",
+   "brace": 0.25,
+   "focusWeak": 0.5,
+   "close": 0.2
+  },
+  "cunning": {
+   "label": "Cunning",
+   "brace": 0.12,
+   "focusWeak": 0.8,
+   "close": 0.35
+  }
+ },
+ "tiers": [
+  {
+   "mul": 1.0,
+   "count": [
+    2,
+    3
+   ]
+  },
+  {
+   "mul": 1.22,
+   "count": [
+    3,
+    4
+   ]
+  },
+  {
+   "mul": 1.5,
+   "count": [
+    3,
+    5
+   ]
+  }
+ ],
+ "openings": [
+  {
+   "id": "normal",
+   "label": "Head to head",
+   "w": 60,
+   "about": "Both sides close in from opposite sides of the sphere."
+  },
+  {
+   "id": "surprise",
+   "label": "We got the jump on them",
+   "w": 15,
+   "about": "We act first."
+  },
+  {
+   "id": "ambushed",
+   "label": "Ambushed",
+   "w": 15,
+   "about": "They came in behind us and act first."
+  },
+  {
+   "id": "surrounded",
+   "label": "Surrounded",
+   "w": 10,
+   "about": "They hold berths on both sides of us."
+  }
+ ],
+ "callouts": {
+  "point_guns": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "pod_volley": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "suppress": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "patch": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "gnats": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "burn": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "brace": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "scan": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "crit": [
+   "Oh, that has to hurt!",
+   "A clean hit, right in the plating!"
+  ],
+  "hit": [
+   "And it lands!",
+   "Solid contact!"
+  ],
+  "vent": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "wingmate": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "win": [
+   "And that’s the round! The crowd is on its feet!",
+   "Our champion takes it! Listen to that crowd!"
+  ],
+  "_placeholder": true,
+  "swarm": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "hammers": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "chaff": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "revive": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "lance": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "spike": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "hammerhead": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "grapple": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "shove": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "anchor": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "aegis": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "ghost": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "harpoon": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "scorch": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "drag": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "fog": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "rapid": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "interpose": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "bulwark": [
+   "And it lands!",
+   "Oh, that has to hurt!",
+   "What a move!"
+  ],
+  "lose": [
+   "Down goes our champion! Back to the bay for repairs."
+  ]
+ },
+ "roles": {
+  "point_guns": "gun_crew",
+  "pod_volley": "gun_crew",
+  "suppress": "gun_crew",
+  "patch": "drone_ops",
+  "gnats": "drone_ops",
+  "burn": "bridge",
+  "brace": "bridge",
+  "scan": "bridge",
+  "vent": "bridge",
+  "wingmate": "dock_crew",
+  "crit": "gun_crew",
+  "hit": "bridge",
+  "win": "bridge",
+  "swarm": "gun_crew",
+  "hammers": "gun_crew",
+  "lance": "gun_crew",
+  "spike": "bridge",
+  "hammerhead": "bridge",
+  "grapple": "bridge",
+  "shove": "bridge",
+  "anchor": "bridge",
+  "aegis": "bridge",
+  "ghost": "bridge",
+  "harpoon": "bridge",
+  "scorch": "gun_crew",
+  "drag": "bridge",
+  "fog": "bridge",
+  "rapid": "gun_crew",
+  "interpose": "bridge",
+  "bulwark": "bridge"
+ },
+ "items": {
+  "_about": "v0.126: battle stock, fabricated before a fight and kept aboard in the magazine. Each fight takes at most loadoutCap of each.",
+  "seekers": {
+   "label": "Swarm Seekers",
+   "icon": "✦",
+   "cost": {
+    "metals": 6,
+    "parts": 3,
+    "chemicals": 2
+   },
+   "about": "Small missiles: one salvo hits every enemy ship.",
+   "_placeholder": true
+  },
+  "hammers": {
+   "label": "Twin Hammers",
+   "icon": "⬆",
+   "cost": {
+    "metals": 10,
+    "parts": 5,
+    "chemicals": 3
+   },
+   "about": "Two heavy missiles at one target.",
+   "_placeholder": true
+  },
+  "chaff": {
+   "label": "Chaff Bloom",
+   "icon": "❋",
+   "cost": {
+    "metals": 4,
+    "parts": 2
+   },
+   "about": "A flak cloud dropped in your berth: incoming missiles burst on it.",
+   "_placeholder": true
+  },
+  "revive": {
+   "label": "Revive drone",
+   "icon": "✚",
+   "cost": {
+    "parts": 14,
+    "medicine": 2
+   },
+   "about": "If the ship is crippled, it patches her back into the fight: 50% hull the first time, then 35, 20, 5.",
+   "_placeholder": true
+  }
+ },
+ "fields": {
+  "_about": "v0.127: fields sit in one berth for a few turns. Everyone who enters or ends a turn there is affected, allies included.",
+  "scorch": {
+   "label": "Scorch Field",
+   "icon": "🔥",
+   "dmg": 0.06,
+   "look": "fire",
+   "color": "#ff7a2a",
+   "about": "Burning gas: damage on entering and each turn inside."
+  },
+  "drag": {
+   "label": "Drag Field",
+   "icon": "🌀",
+   "effect": "slowed",
+   "look": "ripple",
+   "color": "#7fb0ff",
+   "about": "A gravity eddy: Slowed."
+  },
+  "fog": {
+   "label": "Static Fog",
+   "icon": "≋",
+   "effect": "jammed",
+   "look": "static",
+   "color": "#c9a2ff",
+   "about": "Static: Jammed, and hides ships from scans."
+  },
+  "turns": 3,
+  "perShip": 1
+ },
+ "missions": [
+  {
+   "id": "skirmish",
+   "label": "Skirmish",
+   "icon": "⚔",
+   "w": 50,
+   "about": "Beat them, or hold until they pull back."
+  }
+ ],
+ "_about_missions": "v0.128: mission types. Pick one on the prep screen (Any = a weighted roll). Each has its own win rule; extra salvage is a share on top of the usual.",
+ "ranks": [
+  {
+   "id": "r0",
+   "label": "Untested",
+   "at": 0
+  },
+  {
+   "id": "r1",
+   "label": "Blooded",
+   "at": 20
+  },
+  {
+   "id": "r2",
+   "label": "Steady Hand",
+   "at": 60
+  },
+  {
+   "id": "r3",
+   "label": "Line Captain",
+   "at": 140
+  },
+  {
+   "id": "r4",
+   "label": "Sphere Veteran",
+   "at": 280
+  },
+  {
+   "id": "r5",
+   "label": "Star of the Gale",
+   "at": 500
+  }
+ ],
+ "medals": [
+  {
+   "id": "flawless",
+   "label": "Not a Scratch",
+   "icon": "✦",
+   "about": "Win having lost under 5% hull."
+  },
+  {
+   "id": "sweep",
+   "label": "Clean Sweep",
+   "icon": "✸",
+   "about": "Win with 5 or more ships disabled."
+  },
+  {
+   "id": "shepherd",
+   "label": "Shepherd",
+   "icon": "📦",
+   "about": "Escort: every freighter makes it."
+  },
+  {
+   "id": "giantkiller",
+   "label": "Giant Killer",
+   "icon": "♛",
+   "about": "Flagship hunt: bring the flagship down."
+  },
+  {
+   "id": "ironwall",
+   "label": "Iron Wall",
+   "icon": "⏳",
+   "about": "Hold out to the end."
+  },
+  {
+   "id": "breakout",
+   "label": "Breakout",
+   "icon": "⛓",
+   "about": "Break through a blockade."
+  },
+  {
+   "id": "comeback",
+   "label": "Second Wind",
+   "icon": "✚",
+   "about": "Win after a revive drone brought you back."
+  },
+  {
+   "id": "deep",
+   "label": "Deep Waters",
+   "icon": "✧",
+   "about": "Win a tier 3 fight."
+  }
+ ],
+ "_about_ranks": "v0.129: Battle Rank points per fight (rules.rankPoints) plus 5 per medal; ranks are thresholds. Medals are checked from the result after each fight. rules.perDay limits fights per game day; the Battle limits switch turns that off for testing.",
+ "bosses": {
+  "_about": "v0.130: a boss is a flagship with Resolve: when its hull runs out it rallies (full hull, a new phase) until Resolve is gone. Each phase can add guns, a bonus Helm move every few turns, or call help.",
+  "fromTier": 2,
+  "resolve": {
+   "2": 1,
+   "3": 2
+  },
+  "phases": [
+   {
+    "label": "Phase 2: Fury",
+    "guns": 1.25,
+    "helmEvery": 3,
+    "say": "{name} rallies! Its guns run hot."
+   },
+   {
+    "label": "Phase 3: Last Stand",
+    "guns": 1.4,
+    "helmEvery": 2,
+    "call": 1,
+    "say": "{name} won't go down: it calls for help!"
+   }
+  ],
+  "helmMoves": [
+   "vent",
+   "chaff",
+   "repair"
+  ]
+ },
+ "tutorial": {
+  "_about": "v0.132: CAM's first-battle walkthrough. Each step shows until its 'until' happens or you tap Next. Placeholder wording.",
+  "_placeholder": true,
+  "steps": [
+   {
+    "id": "sphere",
+    "text": "This is the Sphere. Ships sit in berths across three shells. The row at the top is the turn order: who acts next.",
+    "until": "next"
+   },
+   {
+    "id": "order",
+    "text": "Your turn. Pick an Order, like Point Guns, then tap a target. You can queue your next order while the others act.",
+    "until": "ordered"
+   },
+   {
+    "id": "helm",
+    "text": "The Helm bar fills over time. Spend a charge whenever you like, even on their turn: Vent heat, Come About, Angle Shields.",
+    "until": "helm"
+   },
+   {
+    "id": "watch",
+    "text": "Keep an eye on hull, shields and heat. Brace takes the edge off a big hit; Vent clears heat before it hurts.",
+    "until": "next"
+   },
+   {
+    "id": "done",
+    "text": "That's the basics. Every move is in the Handbook (the ? at the top), under Battles. Good hunting, Captain.",
+    "until": "next"
+   }
+  ]
+ }
+}

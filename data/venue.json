@@ -150,6 +150,7 @@
    "rot": 0,
    "label": "Plant"
   },
+  {"id": "scrappit", "type": "door", "x": 8.92, "z": -2.9, "rot": 1.5708, "label": "Scrap Pit", "use": "scrappit", "prompt": "Go into the Scrap Pit", "neon": "#ff3b6b"},
   {
    "id": "plant2",
    "type": "plant",

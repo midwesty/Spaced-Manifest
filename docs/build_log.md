@@ -1,5 +1,12 @@
 # Build log
 
+## v0.257.0 — the Scrap Pit (Dec 18, 2026)
+- **A door in the Game Room** on the wall you face at the Poojectile machine, between the corner plant and the machine, under a pink **SCRAP PIT** neon sign. Walk up and use it (or Crew → AutoMachs → 🥊 The Scrap Pit).
+- **The Pit screen**: your rank and renown, wins and losses, best wave and best streak, rivals you keep meeting, achievements and the trophies on the bar shelf. Pick a charged, healthy AutoMach, a mode and an optional bet of the captain's credits (pays 2×).
+- **The fight** runs on the ship battle engine in a **3D dome** with a cheering ring of spectators, AutoMachs on both sides. Your AutoMach's plating, strength, speed and sensors become its stats, and **its parts unlock moves** (shock batons: Flurry and Rivet volleys; heavy lifters: Body slam; tool arms: Haymaker; grippers: Grapple and Shove; armor: Barrier; and so on). Every move has a fight name (data/pit.json, all placeholders). CAM calls the action. **Let it fight on its own** switches on auto-fight.
+- **Endless Gauntlet**: wave after wave against generated crews (the Rust Buckets, the Gearheads, the Iron Saints, the Sparkplug Gang); damage carries over; each wave pays the captain 12 × the wave, every third wave adds parts; **Next wave** or **Retire and repair** between waves. **One duel** pays 20.
+- Non-lethal; each fight adds wear and drains charge. An AutoMach that's become aware may refuse to fight unless it has free time.
+- Coming with step 16: fighting alongside and against fleetmates (2v2, 3v3), and their bets.
 ## v0.256.0 — Companions (Dec 18, 2026)
 - **Each Robotics bay can build one Companion** (separate from its two AutoMachs). Crew → AutoMachs → 🐾 Companions → Build one.
 - **Chimera builder**: take the body, limbs, eyes, extras and second colour from any creature we know (studied species, Earth animals in our pens or seed vault). Add up to **two perks** and some **looks** (glow, spikes, shell, sail, crystals, stripes, mottle, plates). The picture updates as you go.

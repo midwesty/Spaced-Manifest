@@ -82,6 +82,9 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     else if (it.type === 'sofa') { w = 2.4; d = 1; g.add(box(2.4, 0.4, 0.9, toon(0x3a3550), 0, 0.2, 0)); g.add(box(2.4, 0.7, 0.25, toon(0x34304a), 0, 0.55, -0.4)); g.add(box(0.25, 0.55, 0.9, toon(0x34304a), -1.15, 0.35, 0)); g.add(box(0.25, 0.55, 0.9, toon(0x34304a), 1.15, 0.35, 0)); }
     else if (it.type === 'plant') { w = 0.6; d = 0.6; const pot = new T.Mesh(new T.CylinderGeometry(0.28, 0.22, 0.5, 10), toon(0x5a4a3a)); pot.position.y = 0.25; g.add(pot); for (let i = 0; i < 5; i++) { const lf = new T.Mesh(new T.SphereGeometry(0.28, 8, 6), toon(0x2a7a4a)); lf.position.set(Math.cos(i * 1.3) * 0.18, 0.75 + i * 0.12, Math.sin(i * 1.3) * 0.18); g.add(lf); } }
     else if (it.type === 'viewport') { w = 0; }
+    else if (it.type === 'door') { w = 0; g.add(box(1.4, 2.5, 0.12, toon(0x2a2422), 0, 1.25, 0.02)); g.add(box(1.1, 2.25, 0.06, toon(0x4a3a32), 0, 1.13, -0.04)); g.add(box(0.08, 0.08, 0.1, basic(0xf0a63a), 0.4, 1.1, -0.1));   // v0.257: the Scrap Pit door, with its neon sign
+      const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x2 = c.getContext('2d'); x2.fillStyle = 'rgba(0,0,0,0)'; x2.fillRect(0, 0, 512, 128); x2.font = 'bold 84px sans-serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.shadowColor = it.neon || '#ff3b6b'; x2.shadowBlur = 24; x2.fillStyle = it.neon || '#ff3b6b'; x2.fillText('SCRAP PIT', 256, 66);
+      const sg = new T.Mesh(new T.PlaneGeometry(1.9, 0.48), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true })); sg.position.set(0, 2.85, -0.09); sg.rotation.y = Math.PI; g.add(sg); }
     scene.add(g); objs[it.id] = g; if (w) { const sw = Math.abs(Math.sin(it.rot || 0)) > 0.7; addCol(it.x, it.z, sw ? d : w, sw ? w : d); }
     if (it.use) usable.push(it); }
   for (const it of V.layout) build(it); if (o.remote) for (let i = usable.length - 1; i >= 0; i--) if (usable[i].use === 'cards' && !o.ui.cards) usable.splice(i, 1);
@@ -183,6 +186,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     if (it.use === 'bar') return barMenu();
     if (it.use === 'jukebox') return o.ui.jukebox ? o.ui.jukebox() : o.ui.music();
     if (it.use === 'poojectile') return o.ui.arcade ? o.ui.arcade('poojectile') : null;
+    if (it.use === 'scrappit') return o.ui.scrappit ? o.ui.scrappit() : null;   // v0.257
     if (it.use === 'slots') return o.ui.slots ? o.ui.slots({ host: el }) : null;   // v0.223
     if (it.use === 'pool') { const near = crowd.slice().sort((a, b) => Math.hypot(a.f.position.x - it.x, a.f.position.z - it.z) - Math.hypot(b.f.position.x - it.x, b.f.position.z - it.z)); return o.ui.pool && o.ui.pool({ near: near.map(n => n.pid), host: el }); }
     if (it.use === 'cards') { const free = V.seats.filter(x => x.at === 'cards' && !taken.has(x.id)); if (!free.length && !(me.sit && me.sit.at === 'cards')) return o.ui.toast('Every chair at the table is taken.');

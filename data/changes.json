@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.257.0",
+   "date": "Dec 18, 2026",
+   "title": "the Scrap Pit",
+   "items": [
+    "A door in the Game Room on the wall you face at the Poojectile machine, between the corner plant and the machine, under a pink SCRAP PIT neon sign. Walk up and use it (or Crew → AutoMachs → 🥊 The Scrap Pit).",
+    "The Pit screen: your rank and renown, wins and losses, best wave and best streak, rivals you keep meeting, achievements and the trophies on the bar shelf. Pick a charged, healthy AutoMach, a mode and an optional bet of the captain's credits (pays 2×).",
+    "The fight runs on the ship battle engine in a 3D dome with a cheering ring of spectators, AutoMachs on both sides. Your AutoMach's plating, strength, speed and sensors become its stats, and its parts unlock moves (shock batons: Flurry and Rivet volleys; heavy lifters: Body slam; tool arms: Haymaker; grippers: Grapple and Shove; armor: Barrier; and so on). Every move has a fight name (data/pit.json, all placeholders). CAM calls the action. Let it fight on its own switches on auto-fight.",
+    "Endless Gauntlet: wave after wave against generated crews (the Rust Buckets, the Gearheads, the Iron Saints, the Sparkplug Gang); damage carries over; each wave pays the captain 12 × the wave, every third wave adds parts; Next wave or Retire and repair between waves. One duel pays 20.",
+    "Non-lethal; each fight adds wear and drains charge. An AutoMach that's become aware may refuse to fight unless it has free time.",
+    "Coming with step 16: fighting alongside and against fleetmates (2v2, 3v3), and their bets."
+   ]
+  },
+  {
    "v": "v0.256.0",
    "date": "Dec 18, 2026",
    "title": "Companions",

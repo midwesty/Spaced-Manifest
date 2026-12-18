@@ -72,6 +72,17 @@
   "rides": [ { "id": "shoulder", "label": "On the shoulder" }, { "id": "neck", "label": "Around the neck" }, { "id": "orbit", "label": "Orbiting the head" }, { "id": "heel", "label": "At heel" } ],
   "_placeholder": true
  },
+ "pit": {
+  "_about": "v0.257: the Scrap Pit. A fighting AutoMach's plating, strength, speed and sensors become its stats in the dome; parts unlock moves (the same moves as ship battles, renamed in data/pit.json). The endless Gauntlet: wave after wave, damage carries over, each wave pays out; a run ends when you lose or retire to repair. Duels are one fight. Non-lethal: repairs and charge cost real time.",
+  "hullBase": 60, "hullPerArmor": 12, "shieldPerArmor": 3, "gunsBase": 4, "gunsPerStrength": 2, "speedBase": 0.8, "speedPer": 0.12, "sensorsPer": 3,
+  "minCharge": 30, "maxWear": 85, "objectAware": 50, "waveCredits": 12, "duelCredits": 20, "partsEvery": 3, "partsPrize": 10, "wearPerFight": 8, "chargePerFight": 15,
+  "betMax": 200, "betPays": 2,
+  "moves": { "arms_shock": ["gun_pod"], "arms_lifters": ["prow_hammer"], "arms_tools": ["keel_lance"], "arms_grippers": ["tractor_beam"], "arms_fine": ["drone_bay"], "legs_spider": ["harpoon_bay"], "legs_hover": ["ecm_suite"], "legs_wings": ["ecm_suite", "missile_rack"], "plate_heavy": ["shield_projector"], "plate_shielded": ["shield_projector"], "head_array": ["missile_rack"], "core_overclock": ["prow_spike"] },
+  "ranks": [ { "min": 0, "label": "Scrap" }, { "min": 10, "label": "Contender" }, { "min": 30, "label": "Brawler" }, { "min": 70, "label": "Pit Boss" }, { "min": 150, "label": "Legend of the Pit" } ],
+  "achievements": [ { "id": "first", "label": "First blood (oil)", "about": "Win a fight in the Pit.", "wins": 1 }, { "id": "w5", "label": "Five deep", "about": "Clear wave 5 of a Gauntlet.", "wave": 5 }, { "id": "w10", "label": "Ten and standing", "about": "Clear wave 10.", "wave": 10 }, { "id": "w20", "label": "Unbreakable", "about": "Clear wave 20.", "wave": 20 } ],
+  "trophies": ["a dented title belt", "a framed photo of the crowd", "a bent rivet on a stand", "a rival's antenna", "a gold-painted gear"],
+  "_placeholder": true
+ },
  "frames": [
   { "id": "worker", "label": "Worker", "about": "A steady all-rounder for the rooms.", "size": 2, "height": 1.0, "cost": { "metals": 40, "parts": 20 }, "power": 1, "weight": 10, "slots": 6, "base": { "work": 3, "strength": 2, "speed": 2, "armor": 2, "sensors": 1, "smarts": 2 }, "fits": ["labor", "tech", "farm"], "shape": "box", "_placeholder": true },
   { "id": "scout", "label": "Scout", "about": "Light, quick and sharp-eyed: missions and scans.", "size": 1, "height": 0.8, "cost": { "metals": 30, "parts": 25 }, "power": 1, "weight": 7, "slots": 5, "base": { "work": 1, "strength": 1, "speed": 4, "armor": 1, "sensors": 4, "smarts": 2 }, "fits": ["scout"], "shape": "slim", "_placeholder": true },

@@ -18,8 +18,12 @@ function scene3d(host, B, D, SIMS, hooks) { const ME = hooks.me || 'gale';
   let r; try { r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: false }); } catch (e) { cv.remove(); return null; }
   r.setPixelRatio(root.GFXPR ? root.GFXPR() : Math.min(2, root.devicePixelRatio || 1)); r.setClearColor(0x05060a);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, 0.1, 2000); scene.add(new T.AmbientLight(0xffffff, 0.55)); const sun = new T.DirectionalLight(0xfff0d8, 1.1); sun.position.set(-60, 40, 30); scene.add(sun);
-  // the system you're in: its star off to one side, stars all round
-  { const g = new T.BufferGeometry(), n = 900, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, rr = 600 + Math.random() * 300, s = Math.sqrt(1 - u * u); p[i * 3] = Math.cos(th) * s * rr; p[i * 3 + 1] = u * rr; p[i * 3 + 2] = Math.sin(th) * s * rr; }
+  // v0.257: the Scrap Pit: a dome in the bar's back room, a cheering ring all round
+  if (hooks.pit) { scene.background = new T.Color(0x120d0b); const dome = new T.Mesh(new T.SphereGeometry(30, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ color: 0xff8a3a, wireframe: true, transparent: true, opacity: 0.08 })); dome.position.y = -6; scene.add(dome);
+    const floor = new T.Mesh(new T.CircleGeometry(30, 48), new T.MeshLambertMaterial({ color: 0x2e2a26 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -6; scene.add(floor); const ring = new T.Mesh(new T.RingGeometry(26, 27, 48), new T.MeshBasicMaterial({ color: 0xf0a63a, side: T.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = -5.9; scene.add(ring);
+    const crowd = [0xb5562b, 0x4fc2b2, 0xd9a85a, 0x7a5a9a, 0x6fb04a, 0xc0392b]; for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2, rr = 31 + (i % 3) * 1.6, m = new T.Mesh(new T.CapsuleGeometry ? new T.CapsuleGeometry(0.45, 0.9, 3, 6) : new T.CylinderGeometry(0.45, 0.45, 1.6, 6), new T.MeshLambertMaterial({ color: crowd[i % crowd.length] })); m.position.set(Math.cos(a) * rr, -5 + (i % 3) * 1.1, Math.sin(a) * rr); m.userData.cheer = i; scene.add(m); }
+    const sign = new T.Mesh(new T.PlaneGeometry(10, 1.6), new T.MeshBasicMaterial({ color: 0xff3b6b })); sign.position.set(0, 16, -28); scene.add(sign); }
+  else { const g = new T.BufferGeometry(), n = 900, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, rr = 600 + Math.random() * 300, s = Math.sqrt(1 - u * u); p[i * 3] = Math.cos(th) * s * rr; p[i * 3 + 1] = u * rr; p[i * 3 + 2] = Math.sin(th) * s * rr; }
     g.setAttribute('position', new T.BufferAttribute(p, 3)); scene.add(new T.Points(g, new T.PointsMaterial({ color: 0xcfd8ff, size: 1.6, sizeAttenuation: false })));
     const star = new T.Mesh(new T.SphereGeometry(28, 24, 16), new T.MeshBasicMaterial({ color: 0xffd28a })); star.position.set(-420, 160, -260); scene.add(star);
     const halo = new T.Mesh(new T.SphereGeometry(46, 24, 16), new T.MeshBasicMaterial({ color: 0xffb060, transparent: true, opacity: 0.18 })); halo.position.copy(star.position); scene.add(halo); }
@@ -31,8 +35,8 @@ function scene3d(host, B, D, SIMS, hooks) { const ME = hooks.me || 'gale';
   const ships = new Map(), fx = [];
   function shipModel(s) {
     let ally = null; if (s.id !== ME && s.cls === 'gale' && s.owner && hooks.shipOf && root.V3D.hullModel) { try { const XS = hooks.shipOf(s.owner); if (XS) ally = root.V3D.hullModel(XS, D); } catch (e) { console.warn('fleet mate ship model:', e); } }   // v0.136: fleet mates' Gales as themselves
-    const outer = new T.Group(), inner = ally || ((s.id === ME && SIMS && root.V3D.hullModel) ? root.V3D.hullModel(SIMS, D) : root.V3D.npcShipModel({ cls: s.craftCls || (s.cls === 'gale' ? 'freighter' : 'gunship'), colors: s.colors }, D));
-    const m = inner || new T.Mesh(new T.ConeGeometry(0.6, 1.6, 6), new T.MeshLambertMaterial({ color: SIDE[s.side].col })); m.rotation.y = -Math.PI / 2;
+    const outer = new T.Group(), inner = (hooks.pit && hooks.robotOf && root.V3D.robot) ? root.V3D.robot(hooks.robotOf(s)) : ally || ((s.id === ME && SIMS && root.V3D.hullModel) ? root.V3D.hullModel(SIMS, D) : root.V3D.npcShipModel({ cls: s.craftCls || (s.cls === 'gale' ? 'freighter' : 'gunship'), colors: s.colors }, D));
+    const m = inner || new T.Mesh(new T.ConeGeometry(0.6, 1.6, 6), new T.MeshLambertMaterial({ color: SIDE[s.side].col })); if (!hooks.pit) m.rotation.y = -Math.PI / 2;
     const len = s.cls === 'gale' ? 5 : s.wingOf ? 1.6 : 2.2 * (s.size || 1),   /* v0.133: sized so neighbours (5.8 apart at the closest) never overlap */ hold = new T.Group(); hold.add(m); const box = new T.Box3().setFromObject(hold), sz = box.getSize(new T.Vector3()), ctr = box.getCenter(new T.Vector3()), k = len / Math.max(sz.x, sz.y, sz.z, 0.01);
     m.position.sub(ctr); hold.scale.setScalar(k); outer.add(hold);
     const shield = new T.Mesh(new T.SphereGeometry(len * 0.62, 20, 14), new T.MeshBasicMaterial({ color: s.side === 'us' ? 0x7fd3ff : 0xff8a6a, transparent: true, opacity: 0, depthWrite: false })); outer.add(shield);
@@ -168,7 +172,7 @@ function open(o) {   // o: { B, D, S (our ship, for its model), settings, done(r
   const TUT = (D.battle.tutorial || {}).steps || [];
   function tutNext(why) { if (st.tut < 0) return; const s0 = TUT[st.tut]; if (!s0 || (why !== 'next' && s0.until !== why)) return; st.tut++; if (st.tut >= TUT.length) { st.tut = -1; if (o.tutorialDone) o.tutorialDone(); } else o.announce('CAM: ' + TUT[st.tut].text); draw(); }
   const ME = o.me || 'gale', MP = o.mp || null, $ = s => el.querySelector(s), g = () => BT.shipById(B, ME);
-  const V = scene3d($('#bstage'), B, D, o.S, { me: ME, shipOf: o.shipOf || null, pick: id => onPick(id), sel: () => st.sel, tick: dt => { if (!B.over && !st.paused) BT.helmTick(B, dt * (o.settings && o.settings.helmSpeed ? o.settings.helmSpeed : 1)); }, labels: placeLabels, sound: o.sound, flash: e => flash(e), pickBerth: i => onPickBerth(i) });
+  const V = scene3d($('#bstage'), B, D, o.S, { me: ME, pit: !!o.pit, robotOf: o.robotOf || null, shipOf: o.shipOf || null, pick: id => onPick(id), sel: () => st.sel, tick: dt => { if (!B.over && !st.paused) BT.helmTick(B, dt * (o.settings && o.settings.helmSpeed ? o.settings.helmSpeed : 1)); }, labels: placeLabels, sound: o.sound, flash: e => flash(e), pickBerth: i => onPickBerth(i) });
   if (!V) { $('#bstage').insertAdjacentHTML('afterbegin', '<p class="muted" style="padding:12px">3D isn’t available on this device, so the battle runs from the lists alone.</p>'); }
   el.querySelectorAll('[data-bcam]').forEach(b => b.onclick = () => { if (V) V.preset(b.dataset.bcam); });
   // labels over the ships: shape and colour by side, hull and shield bars, effects, and what enemies mean to do
@@ -229,10 +233,11 @@ function open(o) {   // o: { B, D, S (our ship, for its model), settings, done(r
           <p style="margin:2px 0;font-size:.86rem">${card.hullMax ? 'Hull ' + card.hull + '/' + card.hullMax + ', shields ' + card.sh + '/' + card.shMax + '.' : 'Better sensors (or a Scan) would show its hull and shields.'}${card.guns != null ? ' Guns ' + card.guns + ', heat ' + card.heat + '.' : ''}${card.effects.length ? ' ' + card.effects.map(k => (D.battle.effects[k] || {}).icon + ' ' + (D.battle.effects[k] || {}).label).join(', ') + '.' : ''} ${esc(card.berth)}.</p>
           ${sel.side === 'them' && B.intent[sel.id] && card.tier >= 2 ? `<p style="margin:2px 0;font-size:.86rem">Next: ${INTENT[B.intent[sel.id].move] ? INTENT[B.intent[sel.id].move][0] + ' ' + INTENT[B.intent[sel.id].move][1] : ''}${card.tier >= 3 && B.intent[sel.id].target ? ' → ' + esc(BT.shipById(B, B.intent[sel.id].target).name) : ''}.</p>` : ''}
           ${sel.side === 'them' && !sel.down && !B.over ? `<div class="row bbtns">${mv.filter(m => m.needsTarget && !m.why && m.kind !== 'heal').map(m => `<button class="btn small" data-bquick="${m.id}">${esc(m.label)}</button>`).join('')}</div>` : ''}</div>` : ''}</section>
-      <section class="blog"><div class="row" style="justify-content:space-between"><strong>Battle log</strong><span role="group" aria-label="Filter the log">${[['all', 'All'], ['us', 'Ours'], ['them', 'Theirs']].map(([k, l]) => `<button class="btn small${st.filter === k ? ' primary' : ''}" data-blf="${k}">${l}</button>`).join('')}</span></div>
+      ${o.pit ? `<div class="row" style="gap:6px;margin:4px 0"><button class="btn small${st.auto ? ' primary' : ''}" id="bpitauto" aria-pressed="${!!st.auto}">🤖 ${st.auto ? 'Auto-fight on' : 'Let it fight on its own'}</button></div>` : ''}
+      <section class="blog"><div class="row" style="justify-content:space-between"><strong>${o.pit ? 'Fight log' : 'Battle log'}</strong><span role="group" aria-label="Filter the log">${[['all', 'All'], ['us', 'Ours'], ['them', 'Theirs']].map(([k, l]) => `<button class="btn small${st.filter === k ? ' primary' : ''}" data-blf="${k}">${l}</button>`).join('')}</span></div>
         ${(() => { const hit = B.log.slice().reverse().find(l => l.side === 'them' && l.kind === 'bad'); return hit ? `<p class="bwhat">What just hit us: ${esc(hit.text)}</p>` : ''; })()}
         <ul class="log" id="blogl">${B.log.filter(l => st.filter === 'all' || l.side === st.filter).slice(-40).reverse().map(l => `<li class="${l.kind}">${l.callout ? '<em>' + esc(l.callout.who + ': “' + l.callout.line + '”') + '</em> ' : ''}${esc(l.text)}</li>`).join('')}</ul></section>`;
-    patch(P, html); refreshLabels();
+    patch(P, html); refreshLabels(); { const ab = P.querySelector('#bpitauto'); if (ab) ab.onclick = () => { st.auto = !st.auto; draw(); if (st.auto) run(); }; }
   }
   function patch(P, html) {   // replace only the parts that changed (so a button under your finger isn't swapped mid-tap)
     const tmp = document.createElement('div'); tmp.innerHTML = html; const now = [...tmp.children];
@@ -267,6 +272,7 @@ function open(o) {   // o: { B, D, S (our ship, for its model), settings, done(r
         if (st.replay && !BT.feed(B)) break;
         if (MP && MP.role === 'client') { BT.feed(B); if (B.waiting && !B.queued[B.waiting]) break; if ((B.acts || 0) >= MP.limit()) { const cu = BT.current(B); if (!(cu && cu.you && !cu.lance && !B.queued[cu.id])) break; } }   // v0.135: never run ahead of the host (reaching a player's turn is fine: that isn't a move)
         if (MP && MP.role === 'host') { if (MP.held()) break; MP.auto(B); }
+        if (o.pit && st.auto && B.waiting === ME && !B.queued[ME]) pitAuto();
         const n0 = B.log.length; BT.step(B, 1); if (B.log.length > n0) await animateNew();
         if (!st.replay && B.waiting && !B.queued[B.waiting]) break; if (st.closing) return; }
       if (MP && MP.role === 'host') MP.publish(); } while (st.again && !B.over && !st.closing);
@@ -274,8 +280,15 @@ function open(o) {   // o: { B, D, S (our ship, for its model), settings, done(r
   async function replayEnd() { st.ended = true; const R = BT.result(B), title = R.result === 'won' ? 'Victory' : R.result === 'lost' ? 'Beaten back' : R.result === 'withdrew' ? 'Withdrawn' : 'They pulled back'; if (V) V.preset('overview');
     $('#bpanel').innerHTML = `<section class="bsum" role="region" aria-label="Replay over"><h2>▶ Replay over: ${title}</h2><p>${R.rounds} rounds · ${R.disabled.length} enemy ship${R.disabled.length === 1 ? '' : 's'} disabled.</p><div class="row"><button class="btn primary" id="bback">Close</button></div></section>`;
     o.announce('Replay over. ' + title + '.'); $('#bback').onclick = () => close(); $('#bback').focus(); }
+  function pitAuto() { const me = BT.shipById(B, ME), f = me && BT.foes(B, me)[0]; if (!me) return; for (const mv of ['lance', 'hammerhead', 'spike', 'rapid', 'pod_volley', 'harpoon', 'point_guns']) { if (f && !BT.order(B, ME, { move: mv, target: f.id })) return; } BT.order(B, ME, { move: 'brace' }); }
   async function end() {
-    st.ended = true; const R = BT.result(B, ME), won = R.result === 'won', res = o.done ? o.done(R) : {}; o.music(won ? 'victory' : R.result === 'lost' ? 'defeat' : 'battle'); if (V) V.preset('overview');
+    st.ended = true; const R = BT.result(B, ME), won = R.result === 'won', res = o.done ? o.done(R) : {};
+    if (o.pit && res && res.pit) { o.music(won ? 'victory' : 'battle'); if (V) V.preset('overview'); const nx = !res.over;
+      $('#bpanel').innerHTML = `<section class="bsum" role="region" aria-label="Fight summary"><h2>${won ? '🏆 ' + (res.mode === 'duel' ? 'Duel won' : 'Wave ' + res.wave + ' cleared') : '✖ Knocked out'}</h2>
+        <p>${res.credits ? '+' + res.credits + ' credits to the captain. ' : ''}${res.parts ? '+' + res.parts + ' parts. ' : ''}${res.betWon ? 'The bet paid ' + res.betWon + '. ' : ''}${res.betLost ? 'The bet is lost (' + res.betLost + '). ' : ''}Rank: <strong>${esc(res.rank || '')}</strong>${res.best ? ' · best wave ' + res.best : ''}.</p>
+        ${res.ach && res.ach.length ? `<p>🏅 ${res.ach.map(esc).join(', ')}</p>` : ''}<p>Plating ${R.galeHull}/${R.galeHullMax}${nx ? ': damage carries into the next wave.' : '.'}</p>
+        <div class="row" style="gap:6px">${nx ? '<button class="btn primary" id="bpitnext">Next wave</button><button class="btn" id="bpitret">Retire and repair</button>' : '<button class="btn primary" id="bback">Back to the Pit</button>'}</div></section>`;
+      o.announce(won ? 'Won.' : 'Knocked out.'); const nb = $('#bpitnext'); if (nb) { nb.onclick = () => { st.pitNext = true; close(); }; nb.focus(); } const rb = $('#bpitret'); if (rb) rb.onclick = () => { st.pitRetire = true; close(); }; const bb = $('#bback'); if (bb) { bb.onclick = () => close(); bb.focus(); } return; } o.music(won ? 'victory' : R.result === 'lost' ? 'defeat' : 'battle'); if (V) V.preset('overview');
     const stats = B.stats.gale, title = won ? 'Victory' : R.result === 'lost' ? 'Beaten back' : R.result === 'withdrew' ? 'Withdrawn' : 'They pulled back';
     $('#bpanel').innerHTML = `<section class="bsum" role="region" aria-label="Battle summary"><h2>${won ? '🏆' : R.result === 'lost' ? '✖' : '⚑'} ${title}</h2><p>${R.rounds} rounds · ${R.disabled.length} enemy ship${R.disabled.length === 1 ? '' : 's'} disabled.</p>
       <h4>Salvage</h4><p>${res && res.got && Object.keys(res.got).length ? Object.entries(res.got).map(([k, v]) => v + ' ' + k).join(', ') : 'None.'}</p>
@@ -292,7 +305,7 @@ function open(o) {   // o: { B, D, S (our ship, for its model), settings, done(r
       <p class="muted" style="font-size:.85rem">An hour passes aboard while you were in the fight.</p><div class="row"><button class="btn primary" id="bback">Back to the ship</button></div></section>`;
     o.announce(title + '. ' + R.rounds + ' rounds.'); $('#bback').onclick = () => close(); $('#bback').focus();
   }
-  function close() { st.closing = true; if (V) V.dispose(); el.remove(); document.body.classList.remove('inbattle'); if (o.closed) o.closed(); }
+  function close() { st.closing = true; if (V) V.dispose(); el.remove(); document.body.classList.remove('inbattle'); if (o.closed) o.closed({ pitNext: !!st.pitNext, pitRetire: !!st.pitRetire }); }
   draw(); if (V) V.preset('mine'); o.music('battle'); setTimeout(run, 400);
   const helmT = setInterval(() => { if (!document.body.contains(el)) { clearInterval(helmT); return; } const b = el.querySelector('#bhelmbar'), s = g(), w = s.helm.charges >= B.R.helm.charges ? 100 : Math.round(s.helm.bar * 100); if (b) { b.style.width = w + '%'; b.parentNode.setAttribute('aria-valuenow', w); } const ch = el.querySelector('.bcharges'); if (ch && ch.dataset.n !== String(s.helm.charges)) { ch.dataset.n = s.helm.charges; draw(); } }, 250);
   return { close, B, pump: () => run(), redraw: () => draw() };

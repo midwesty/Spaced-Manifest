@@ -1556,6 +1556,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:scrappit",
+   "cat": "crew",
+   "title": "The Scrap Pit",
+   "text": "AutoMach fights in the dome behind the bar (the door by the Poojectile machine, or Crew → AutoMachs). Pick a charged, healthy AutoMach: its plating, strength, speed and sensors become its stats, and its parts unlock moves. The Endless Gauntlet sends wave after wave, damage carrying over, each wave paying more; retire between waves to repair. Bet the captain's credits if you like. Turn on auto-fight to watch it fight on its own. Wins build renown and rank; big waves earn trophies for the bar shelf.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

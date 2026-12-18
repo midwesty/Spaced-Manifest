@@ -1331,3 +1331,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] With a Robotics bay and a known creature (an Earth animal in the vault counts), Crew → AutoMachs → Companions → Build one: mix parts, pick perks and looks, build.
 - [ ] A few days later it follows the captain on the deck; change who it goes with and how it rides.
 - [ ] People with it get "Cheered up by …".
+## v0.257 — the Scrap Pit
+- [ ] In the Game Room, the SCRAP PIT door is between the corner plant and the Poojectile machine; using it opens the Pit.
+- [ ] Enter a Gauntlet: the dome, the crowd, AutoMachs on both sides; moves named for fights; auto-fight works.
+- [ ] Win a wave: credits, Next wave keeps the damage; Retire ends the run. Rank and best wave update.
