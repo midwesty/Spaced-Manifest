@@ -381,7 +381,8 @@ def steps(pg, name):
             if 'Dock Lights' not in pg.inner_text('.jk-catalogue'): errors.append(f'{name}: the house song made from notes is not on the jukebox')   # v0.228
             pg.locator('.jk-catalogue button').first.click(); pg.click('#jkCloseBtn'); pg.wait_for_timeout(200)
             pg.wait_for_function("!document.querySelector('.grpill').hidden", timeout=5000); pg.click('#grpillb'); pg.wait_for_selector('#gpskip', timeout=3000)   # v0.228: the media pill
-            pg.screenshot(path=f'{SHOTS}/{name}_5gr3b_pill.png', full_page=False); pg.click('#gpskip'); pg.wait_for_timeout(300); pg.click('#grpillb'); pg.wait_for_timeout(200)
+            pg.screenshot(path=f'{SHOTS}/{name}_5gr3b_pill.png', full_page=False); pg.click('#gpskip'); pg.wait_for_timeout(500)
+            if not pg.evaluate("document.querySelector('.grpill').hidden"): errors.append(f'{name}: the pill stayed up after skipping the only song')
             pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="bj"]', timeout=3000)   # v0.214: cards
             pg.click('[data-cdgo="bj"]'); pg.wait_for_selector('#cddeal', timeout=3000); pg.click('#cddeal'); pg.wait_for_timeout(400)
             for _ in range(30):
