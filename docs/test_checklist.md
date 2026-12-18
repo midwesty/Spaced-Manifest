@@ -1319,3 +1319,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Crew → Animals → Open the DNA/Mind Vault: DNA and Minds tabs.
 - [ ] Back someone up: "Backing up…", then "Backed up today" with a count of memories. Filters and sorting work.
 - [ ] Switch on the standing rule; out-of-date backups refresh over the next days.
+## v0.254 — sentience arc
+- [ ] (Admin: raise an AutoMach's awareness) the inbox shows its ask with Yes / No / Wipe; Yes to the name gives it a new name.
+- [ ] Person cards show a view on AutoMachs.
+- [ ] Wipe one: CAM trust drops, some crew are upset; three nos and it leaves.

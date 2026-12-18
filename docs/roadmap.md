@@ -105,7 +105,8 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
     - [x] 9. AutoMachs at work: charge, wear, power, powering down, built-for-the-job speed (v0.251)
     - [x] 10. Robots in the world: markets and yards, selling, freeing, free AutoMachs, dormant salvage, faction stances (v0.252)
     - [x] 11. DNA/Mind Vault: Minds tab, backups at the AI core, standing rule (v0.253)
-    - [ ] 12. Sentience arc + robot-rights views · 13. Mind upload · 14. Companions → check in
+    - [x] 12. Sentience arc (five asks; grant, deny, wipe, free) and everyone's view on AutoMachs (v0.254)
+    - [ ] 13. Mind upload · 14. Companions → check in
     - [ ] 15. Scrap Pit (door, dome, endless Gauntlet) · 16. Scrap Pit with fleetmates → check in
     - [ ] 17. Hull Running prototype (all four chassis, one track, NPC racers, auto-sim) → stop for Mat to test
   - [x] 7. Bigger songs: fleet sheet version 7 (v0.244)

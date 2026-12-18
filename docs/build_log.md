@@ -1,5 +1,14 @@
 # Build log
 
+## v0.254.0 — AutoMachs become aware; everyone has a view (Dec 18, 2026)
+- **Awareness** grows while an AutoMach is switched on, faster when it works and the smarter its build. A **Memory Lock** stops it.
+- **Five asks**, one at each threshold: **a name of its own** (20%), **a space of its own** (35%), **free time** (50%), **pay** (65%), **personhood** (80%). Each lands in the inbox with **Yes / No / Wipe its memory** (at the top: **Free it**).
+  - Yes: it picks a name, keeps a corner of the bay, takes some hours off (works a little less), goes on the payroll. Freeing it makes it **free, paid crew** (only a captain can).
+  - No (or no answer within 10 days): unrest. After three, it walks off the ship to make its own way (the log warns the time before).
+  - Wipe: awareness, memories, relationships and some skill are gone; CAM's trust drops; people who see AutoMachs as people are upset with the captain.
+- **Everyone has a view on AutoMachs**: sees them as people, as machines, or doesn't much care (shown on person cards; kind, social people lean one way, ambitious, unkind people the other). It shapes reactions to wipes, Memory Locks, sales and freeing, who befriends aware AutoMachs and who keeps their distance, and **who mourns** a destroyed one (people who see them as machines don't).
+- An aware AutoMach's mood follows how it's treated. The AutoMach's panel shows awareness, the five steps (granted, refused, still to come), unrest and wipes.
+- Numbers: data/automachs.json (aware). Switch: robotMinds.
 ## v0.253.0 — the DNA/Mind Vault (Dec 18, 2026)
 - **The gene vault is now the DNA/Mind Vault**, with two tabs: **🧬 DNA** (as before) and **🧠 Minds**.
 - **Back up anyone** (people and AutoMachs) at a working AI core: about half a day. A backup keeps their skills, memories and relationships as they are at that moment; anything after it would be lost if it were ever restored. Clones still get only the DNA.

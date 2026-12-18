@@ -43,6 +43,20 @@
   "_about": "v0.253: the DNA/Mind Vault's Minds side. Anyone (people and AutoMachs) can be backed up at a working AI core; it takes about half a day. A backup holds skills, memories and relationships as they were then; anything since is lost if it's ever restored. The standing rule backs up anyone whose backup is older than autoEvery days.",
   "room": "ai_core", "backupHours": 12, "stale": 30, "autoEvery": 30, "keepMemories": 12, "_placeholder": true
  },
+ "aware": {
+  "_about": "v0.254: the sentience arc. Awareness grows with time switched on and work done (faster with Smarts), unless a Memory Lock is fitted. At each threshold the AutoMach asks for something. Grant it, deny it (unrest), wipe its memory (a setback; crew and CAM react), or at the top, free it. Unanswered asks count as a no after askDays. Three unrest and it leaves to make its own way.",
+  "perDay": 0.6, "smartsMul": 0.15, "workMul": 1.3, "askDays": 10, "leaveAt": 3, "camWipe": -6, "freeTimeMul": 0.85,
+  "steps": [
+   { "id": "name", "at": 20, "label": "a name of its own", "ask": "would like to choose its own name", "grant": "It chose a new name." },
+   { "id": "space", "at": 35, "label": "a space of its own", "ask": "would like a corner of the bay that is its own", "grant": "It has a corner of the bay now, and keeps it tidy." },
+   { "id": "time", "at": 50, "label": "free time", "ask": "would like some hours off each day", "grant": "It spends its free hours watching the stars from the observation deck." },
+   { "id": "pay", "at": 65, "label": "pay", "ask": "would like to be paid like the crew", "grant": "It's on the payroll now." },
+   { "id": "person", "at": 80, "label": "personhood", "ask": "asks to be recognised as a person, free to choose its own life", "grant": "" }
+  ],
+  "names": ["Wren", "Solace", "Ember", "Atlas", "Margin", "Lark", "Index", "Haven", "Echo", "Mercy", "Arden", "Cinder"],
+  "views": { "_about": "Everyone's view on AutoMachs as people: for, against, or don't care. Kind, social people lean for; ambitious, unkind people lean against.", "wipeFor": -8, "wipeRel": -6, "lockFor": -3, "freeFor": 6, "freeAgainst": -4, "sellFor": -6, "bond": 0.4, "avoid": -0.3 },
+  "_placeholder": true
+ },
  "frames": [
   { "id": "worker", "label": "Worker", "about": "A steady all-rounder for the rooms.", "size": 2, "height": 1.0, "cost": { "metals": 40, "parts": 20 }, "power": 1, "weight": 10, "slots": 6, "base": { "work": 3, "strength": 2, "speed": 2, "armor": 2, "sensors": 1, "smarts": 2 }, "fits": ["labor", "tech", "farm"], "shape": "box", "_placeholder": true },
   { "id": "scout", "label": "Scout", "about": "Light, quick and sharp-eyed: missions and scans.", "size": 1, "height": 0.8, "cost": { "metals": 30, "parts": 25 }, "power": 1, "weight": 7, "slots": 5, "base": { "work": 1, "strength": 1, "speed": 4, "armor": 1, "sensors": 4, "smarts": 2 }, "fits": ["scout"], "shape": "slim", "_placeholder": true },

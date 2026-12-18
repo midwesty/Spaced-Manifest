@@ -4757,6 +4757,26 @@ SIM.advance(1440 * 2); sane(SIM.S);
     A.setMindRule(true); A.advance(A.DAY * 2); ok(!A.mindInfo(cap.id).stale, 'the standing rule keeps them fresh');
   }
 }
+// ---- 248. v0.254: the sentience arc and robot-rights views ----
+{
+  const A = freshSim(); A.newGame(2540); A.createCaptain({ name: { first: 'S', last: 'A' } }); const S = A.S; S.res.metals = 2000; S.res.parts = 2000; S.cfg.switches.events = false;
+  let placed = false; for (let y = 0; y < 30 && !placed; y++) for (let x = 0; x < 40 && !placed; x++) if (!A.canBuild('robotics_bay', x, y)) { A.build('robotics_bay', x, y); placed = true; }
+  S.rooms.forEach(r => { r.built = true; r.progress = 1; r.cond = 100; }); A.relink(); { const rb = S.rooms.find(r => r.type === 'robotics_bay'); if (!A.isLinked(rb)) { for (let x = 0; x < 40; x++) for (let y = 0; y < 30; y++) A.setCorridor(x, y, true, 0); A.relink(); } }
+  A.buildAM({ frame: 'lab', parts: { legs: 'legs_walker', arms: 'arms_fine' } }, 'Index'); A.buildAM({ frame: 'worker', parts: { legs: 'legs_walker', arms: 'arms_tools', extra: 'extra_lock' } }, 'Locked'); A.advance(A.DAY * 6);
+  const [r, lk] = A.automachs(); const views = S.order.map(id => S.people[id]).filter(p => !p.robot).map(A.robotView); ok(views.includes('for') && views.includes('against'), 'people hold different views on AutoMachs');
+  r.robot.aware = 19; A.awareDay(); ok((S.amAsks || []).some(q => q.pid === r.id && q.step === 'name'), 'at 20% awareness it asks for a name');
+  const n0 = r.name.first; ok(A.answerAsk(r.id, 'grant') === '' && r.name.first !== n0 && r.robot.granted.name, 'granted: it picks its own name (' + r.name.first + ')');
+  lk.robot.aware = 0; for (let i = 0; i < 30; i++) A.awareDay(); ok((lk.robot.aware || 0) === 0, 'a Memory Lock stops it learning');
+  r.robot.aware = 36; A.awareDay(); ok(S.amAsks.some(q => q.pid === r.id && q.step === 'space'), 'next it asks for a space');
+  const u0 = r.robot.unrest || 0; A.answerAsk(r.id, 'deny'); ok(r.robot.unrest === u0 + 1, 'a no makes it uneasy');
+  r.robot.aware = 51; A.awareDay(); S.t += 11 * A.DAY; A.awareDay(); ok(r.robot.unrest === u0 + 2, 'ignoring it counts as a no');
+  const fan = S.order.map(id => S.people[id]).find(p => !p.robot && A.robotView(p) === 'for' && p.state === 'active') || (() => { const q = S.order.map(id => S.people[id]).find(p => !p.robot && p.state === 'asleep'); q.state = 'active'; q.reviveLeft = 0; q.robotView = 'for'; return q; })();
+  const t0 = S.trust; r.robot.aware = 66; A.awareDay(); A.answerAsk(r.id, 'wipe'); ok(r.robot.aware === 0 && r.robot.wiped === 1 && S.trust < t0 && (fan.moodlets || []).some(m => /wiped/.test(m.text)), 'a wipe sets it back; CAM and people who see them as people mind');
+  r.robot.aware = 81; r.robot.asked = { name: 1, space: 1, time: 1, pay: 1 }; A.awareDay(); ok(S.amAsks.some(q => q.step === 'person'), 'at the top it asks for personhood');
+  ok(A.answerAsk(r.id, 'grant') === '' && r.robot.free && r.robot.paid, 'freed: free, paid crew');
+  // three nos and it leaves
+  lk.robot.parts = { legs: 'legs_walker', arms: 'arms_tools' }; lk.robot.unrest = 2; lk.robot.aware = 21; lk.robot.asked = {}; A.awareDay(); A.answerAsk(lk.id, 'deny'); ok(lk.state === 'departed', 'told no one time too many, it leaves');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);
