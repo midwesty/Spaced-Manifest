@@ -1542,6 +1542,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:upload",
+   "cat": "crew",
+   "title": "Uploading a mind",
+   "text": "A mind runs in one body at a time, streamed from the vault. You can upload a living person into an empty AutoMach (their body sleeps on in cryo), move an uploaded person to another AutoMach body, or restore someone who died, or an AutoMach that was destroyed, from their last backup (anything after it is lost). Minds never go into human bodies. Uploaded people keep their place and rights; some crew think it isn't right.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

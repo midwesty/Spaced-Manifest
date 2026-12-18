@@ -1,5 +1,12 @@
 # Build log
 
+## v0.255.0 — mind upload (Dec 18, 2026)
+- **A mind runs in one body at a time**, streamed from the vault. From the DNA/Mind Vault's Minds tab:
+  - **Upload…** a living person into an **empty AutoMach body** (one with no mind of its own yet: under 20% aware and not free). Their own body sleeps on in cryo. They keep everything: name, skills, relationships, rank, council seat, and **a captain stays captain**. They no longer eat, age or have children; they need power and repairs like any AutoMach, and can never be sold.
+  - **Move to another body**: the mind moves, and the old body becomes an empty AutoMach again.
+  - **Restore** someone who died, or an AutoMach that was destroyed, from their last backup: they wake exactly as they were then; everything after is lost. No backup, no restore. Minds never go into human bodies.
+- Family and friends react: most are glad, people who see AutoMachs as machines think it isn't right (and some don't like a robot captain).
+- Uploaded people show as "🧠 uploaded" in Crew → AutoMachs.
 ## v0.254.0 — AutoMachs become aware; everyone has a view (Dec 18, 2026)
 - **Awareness** grows while an AutoMach is switched on, faster when it works and the smarter its build. A **Memory Lock** stops it.
 - **Five asks**, one at each threshold: **a name of its own** (20%), **a space of its own** (35%), **free time** (50%), **pay** (65%), **personhood** (80%). Each lands in the inbox with **Yes / No / Wipe its memory** (at the top: **Free it**).

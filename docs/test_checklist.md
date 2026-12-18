@@ -1323,3 +1323,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] (Admin: raise an AutoMach's awareness) the inbox shows its ask with Yes / No / Wipe; Yes to the name gives it a new name.
 - [ ] Person cards show a view on AutoMachs.
 - [ ] Wipe one: CAM trust drops, some crew are upset; three nos and it leaves.
+## v0.255 — mind upload
+- [ ] With an empty AutoMach and a working AI core, Minds → Upload… someone: they appear in AutoMachs as "🧠 uploaded", keep their job and rank.
+- [ ] Move them to another body; the old body is an empty AutoMach again.
+- [ ] Back someone up, let them die (admin), then Restore into an AutoMach.

@@ -4679,7 +4679,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const [a, b, x, y, z] = ps; const guests = [x, y, z]; S.stories = S.stories || []; A.relOf(x, y).a = -60; A.relOf(y, x).a = -60; let wrote = false; for (let i = 0; i < 40 && !wrote; i++) { const n0 = S.stories.length; A.reception(a, b, guests); wrote = S.stories.length > n0 && /reception/.test(S.stories[S.stories.length - 1].text); }
   ok(wrote, 'the reception gets written up when something happens');
   // Gale Net
-  A.relOf(x, a).a = 80; A.relOf(y, a).a = 80; let post = null; for (let i = 0; i < 20 && !post; i++) post = A.netPost(a, 'wedding', { partner: 'B' });
+  A.relOf(x, a).a = 80; A.relOf(y, a).a = 80; let post = null; for (let i = 0; i < 20 && !post; i++) { S.t += 1; post = A.netPost(a, 'wedding', { partner: 'B' }); }
   ok(post && /B/.test(post.text) && S.net.includes(post), 'Gale Net posts land on the board (' + (post && post.text) + ')');
   // milestone birthday party and a coming-of-age sign-up
   const kid = ps[6]; kid.ageY = 16; kid.svc = 'civ'; kid.morale = 70; const dOY = Math.floor(S.t / A.DAY) % 120 + 1; kid.bday = dOY; let asked = false, party = false;
@@ -4776,6 +4776,25 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(A.answerAsk(r.id, 'grant') === '' && r.robot.free && r.robot.paid, 'freed: free, paid crew');
   // three nos and it leaves
   lk.robot.parts = { legs: 'legs_walker', arms: 'arms_tools' }; lk.robot.unrest = 2; lk.robot.aware = 21; lk.robot.asked = {}; A.awareDay(); A.answerAsk(lk.id, 'deny'); ok(lk.state === 'departed', 'told no one time too many, it leaves');
+}
+// ---- 249. v0.255: mind upload ----
+{
+  const A = freshSim(); A.newGame(2550); A.createCaptain({ name: { first: 'U', last: 'P' } }); const S = A.S; S.res.metals = 3000; S.res.parts = 3000; S.cfg.switches.events = false;
+  for (let k = 0; k < 2; k++) { let placed = false; for (let y = 0; y < 30 && !placed; y++) for (let x = 0; x < 40 && !placed; x++) if (!A.canBuild('robotics_bay', x, y)) { A.build('robotics_bay', x, y); placed = true; } }
+  S.rooms.forEach(r => { r.built = true; r.progress = 1; r.cond = 100; }); A.relink(); if (S.rooms.some(r => r.type === 'robotics_bay' && !A.isLinked(r))) { for (let x = 0; x < 40; x++) for (let y = 0; y < 30; y++) A.setCorridor(x, y, true, 0); A.relink(); }
+  const b = { frame: 'worker', parts: { legs: 'legs_walker', arms: 'arms_tools' } }; A.buildAM(b, 'B1'); A.buildAM(b, 'B2'); A.buildAM(b, 'B3'); A.advance(A.DAY * 6);
+  const cap = S.people[S.captain]; ok(A.emptyBodies().length === 3, 'three empty bodies');
+  ok(A.uploadWhy('nobody', 'x') === 'Not found.', 'checks');
+  const [b1, b2, b3] = A.emptyBodies(); ok(A.uploadWhy(cap.id, b1.id) === '', 'a living captain can be uploaded');
+  ok(A.uploadMind(cap.id, b1.id) === '' && cap.robot && cap.robot.mind && cap.isCaptain && S.captain === cap.id && !S.people[b1.id], 'the captain’s mind is in the AutoMach and they’re still captain');
+  ok(!A.awake().includes(cap) && A.working().includes(cap), 'no food or bunk now, still working');
+  ok(/never be sold/.test(A.sellRobotWhy(cap.id, 'x')), 'an uploaded person can never be sold');
+  ok(A.uploadMind(cap.id, b2.id) === '' && S.people[b2.id] && S.people[b2.id].robot.aware === 0, 'moving bodies: the old one becomes an empty AutoMach');
+  // a dead crew member with a backup comes back in a body; one without doesn't
+  const q = S.order.map(id => S.people[id]).find(p => p.state === 'asleep'); q.state = 'active'; q.reviveLeft = 0; q.skills = { repair: 4 }; A.backupMind(q.id); A.advance(A.DAY); q.skills.repair = 5; A.kill(q, 'an accident');
+  const e3 = A.emptyBodies().find(x => x.id !== b2.id) || b3; ok(A.uploadWhy(q.id, e3.id) === '', 'the dead with a backup can be restored');
+  ok(A.uploadMind(q.id, e3.id) === '' && q.state === 'active' && q.robot.mind && q.skills.repair === 4, 'restored as of the backup (later learning is lost)');
+  const z = S.order.map(id => S.people[id]).find(p => p.state === 'asleep'); z.state = 'active'; A.kill(z, 'x'); ok(/no backup/.test(A.uploadWhy(z.id, b2.id)), 'no backup, no restore');
 }
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
