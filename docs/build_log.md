@@ -1,5 +1,11 @@
 # Build log
 
+## v0.256.0 — Companions (Dec 18, 2026)
+- **Each Robotics bay can build one Companion** (separate from its two AutoMachs). Crew → AutoMachs → 🐾 Companions → Build one.
+- **Chimera builder**: take the body, limbs, eyes, extras and second colour from any creature we know (studied species, Earth animals in our pens or seed vault). Add up to **two perks** and some **looks** (glow, spikes, shell, sail, crystals, stripes, mottle, plates). The picture updates as you go.
+- **Perks** are auras for whoever it's with and their department: **Cheer** (mood), **Focus** (work a little faster), **Calm** (fewer fights and thefts), **Healing hum**. The same aura counts at most twice in one place.
+- **It goes with the captain** by default. Tap it to send it with someone else, a whole department, or let it wander; and choose how it rides: on the shoulder, around the neck, orbiting the head (gently; still if your device asks for reduced motion), or at heel. You'll see it on the deck with them.
+- Numbers, perks and looks: data/automachs.json (companions). Switch: companions.
 ## v0.255.0 — mind upload (Dec 18, 2026)
 - **A mind runs in one body at a time**, streamed from the vault. From the DNA/Mind Vault's Minds tab:
   - **Upload…** a living person into an **empty AutoMach body** (one with no mind of its own yet: under 20% aware and not free). Their own body sleeps on in cryo. They keep everything: name, skills, relationships, rank, council seat, and **a captain stays captain**. They no longer eat, age or have children; they need power and repairs like any AutoMach, and can never be sold.

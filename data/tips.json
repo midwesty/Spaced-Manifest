@@ -1549,6 +1549,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:companions",
+   "cat": "crew",
+   "title": "Companions",
+   "text": "Each Robotics bay can build one Companion, separate from its AutoMachs. Mix a body, limbs, eyes, extras and colours from any creature you know, add up to two aura perks (cheer, focus, calm, healing) and some looks. It goes with the captain by default; tap it to send it with someone else, a whole department, or let it wander. Its auras reach whoever it's with and their department; the same aura counts at most twice.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

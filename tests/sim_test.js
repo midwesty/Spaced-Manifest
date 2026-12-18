@@ -4796,6 +4796,22 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(A.uploadMind(q.id, e3.id) === '' && q.state === 'active' && q.robot.mind && q.skills.repair === 4, 'restored as of the backup (later learning is lost)');
   const z = S.order.map(id => S.people[id]).find(p => p.state === 'asleep'); z.state = 'active'; A.kill(z, 'x'); ok(/no backup/.test(A.uploadWhy(z.id, b2.id)), 'no backup, no restore');
 }
+// ---- 250. v0.256: Companions ----
+{
+  const A = freshSim(); A.newGame(2560); A.createCaptain({ name: { first: 'C', last: 'O' } }); const S = A.S; S.res.metals = 3000; S.res.parts = 3000; S.res.organics = 500; S.res.crystals = 20; S.res.medicine = 50; S.cfg.switches.events = false;
+  ok(A.compCap() === 0 && /Robotics bay/.test(A.compWhy({ body: 'x' })), 'Companions need a Robotics bay');
+  let placed = false; for (let y = 0; y < 30 && !placed; y++) for (let x = 0; x < 40 && !placed; x++) if (!A.canBuild('robotics_bay', x, y)) { A.build('robotics_bay', x, y); placed = true; }
+  S.rooms.forEach(r => { r.built = true; r.progress = 1; r.cond = 100; }); A.relink(); if (S.rooms.some(r => r.type === 'robotics_bay' && !A.isLinked(r))) { for (let x = 0; x < 40; x++) for (let y = 0; y < 30; y++) A.setCorridor(x, y, true, 0); A.relink(); }
+  S.vault = S.vault || {}; S.vault.cat = 4; S.vault.canary = 4; const src = A.compSources(); ok(src.some(x => x.id === 'earth:cat') && src.some(x => x.id === 'earth:canary'), 'Earth animals in the vault can lend parts');
+  const c = { body: 'earth:cat', limbs: 'earth:canary', perks: ['aura_cheer', 'aura_focus'], cos: ['glow'] }; const L = A.compLook(c); ok(L.look.body === 'long' && L.look.limbs === 'wings' && L.glow, 'a chimera: a cat’s body with a canary’s wings');
+  ok(/Up to 2/.test(A.compWhy(Object.assign({}, c, { perks: ['aura_cheer', 'aura_focus', 'aura_calm'] }))), 'two perks at most');
+  ok(A.compCap() === 1 && A.buildComp(c, 'Pip') === '', 'one per bay; building starts'); ok(/one Companion/.test(A.compWhy(c)), 'and the slot is taken');
+  A.advance(A.DAY * 3); const m = (S.companions || [])[0]; ok(m && m.follow === 'captain', 'it follows the captain by default');
+  const cap = S.people[S.captain]; ok(A.compNear(m).includes(cap) && A.compWorkMul(cap) > 1, 'its focus aura helps whoever it’s with');
+  A.advance(A.DAY); ok((cap.moodlets || []).some(x => /Pip/.test(x.text)), 'and cheers them up');
+  ok(A.setComp(m.id, { follow: 'engineering', ride: 'orbit' }) === '' && m.follow === 'engineering' && m.ride === 'orbit', 'send it to a department, orbiting the head');
+  ok(A.dropComp(m.id) === '' && !S.companions.length, 'retire it');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

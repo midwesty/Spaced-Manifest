@@ -57,6 +57,21 @@
   "views": { "_about": "Everyone's view on AutoMachs as people: for, against, or don't care. Kind, social people lean for; ambitious, unkind people lean against.", "wipeFor": -8, "wipeRel": -6, "lockFor": -3, "freeFor": 6, "freeAgainst": -4, "sellFor": -6, "bond": 0.4, "avoid": -0.3 },
   "_placeholder": true
  },
+ "companions": {
+  "_about": "v0.256: Companions. Each Robotics bay gives one Companion slot (not an AutoMach place). Built chimera-style: a body, limbs, eyes and extras taken from any creature we know, plus up to two perk parts. Auras help everyone near whoever it's with (its holder and their department); the same aura counts at most twice in one place.",
+  "perBay": 1, "buildDays": 2, "cost": { "parts": 15, "organics": 10 }, "maxPerks": 2, "stackMax": 2,
+  "perks": [
+   { "id": "aura_cheer", "label": "Cheer aura", "about": "Lifts the mood of everyone near it.", "aura": "morale", "amt": 3, "cost": { "parts": 5 } },
+   { "id": "aura_focus", "label": "Focus aura", "about": "Everyone nearby works a little faster.", "aura": "work", "amt": 0.05, "cost": { "parts": 10, "crystals": 1 } },
+   { "id": "aura_calm", "label": "Calm aura", "about": "Tempers cool nearby: fewer fights.", "aura": "calm", "amt": 1, "cost": { "parts": 5 } },
+   { "id": "aura_health", "label": "Healing hum", "about": "People nearby heal a little faster.", "aura": "health", "amt": 1, "cost": { "parts": 10, "medicine": 2 } }
+  ],
+  "cosmetics": [
+   { "id": "glow", "label": "Glow" }, { "id": "spikes", "label": "Spikes" }, { "id": "shell", "label": "Shell" }, { "id": "sail", "label": "Sail" }, { "id": "crystals", "label": "Crystals" }, { "id": "stripes", "label": "Stripes" }, { "id": "mottle", "label": "Mottle" }, { "id": "plates", "label": "Plates" }
+  ],
+  "rides": [ { "id": "shoulder", "label": "On the shoulder" }, { "id": "neck", "label": "Around the neck" }, { "id": "orbit", "label": "Orbiting the head" }, { "id": "heel", "label": "At heel" } ],
+  "_placeholder": true
+ },
  "frames": [
   { "id": "worker", "label": "Worker", "about": "A steady all-rounder for the rooms.", "size": 2, "height": 1.0, "cost": { "metals": 40, "parts": 20 }, "power": 1, "weight": 10, "slots": 6, "base": { "work": 3, "strength": 2, "speed": 2, "armor": 2, "sensors": 1, "smarts": 2 }, "fits": ["labor", "tech", "farm"], "shape": "box", "_placeholder": true },
   { "id": "scout", "label": "Scout", "about": "Light, quick and sharp-eyed: missions and scans.", "size": 1, "height": 0.8, "cost": { "metals": 30, "parts": 25 }, "power": 1, "weight": 7, "slots": 5, "base": { "work": 1, "strength": 1, "speed": 4, "armor": 1, "sensors": 4, "smarts": 2 }, "fits": ["scout"], "shape": "slim", "_placeholder": true },

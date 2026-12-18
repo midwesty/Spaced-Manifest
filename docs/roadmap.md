@@ -107,7 +107,7 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
     - [x] 11. DNA/Mind Vault: Minds tab, backups at the AI core, standing rule (v0.253)
     - [x] 12. Sentience arc (five asks; grant, deny, wipe, free) and everyone's view on AutoMachs (v0.254)
     - [x] 13. Mind upload: living people into empty AutoMach bodies, moving bodies, restoring the dead and destroyed from backups (v0.255)
-    - [ ] 14. Companions → check in
+    - [x] 14. Companions: chimera builder, auras, who it goes with and how it rides (v0.256) → **check in with Mat**
     - [ ] 15. Scrap Pit (door, dome, endless Gauntlet) · 16. Scrap Pit with fleetmates → check in
     - [ ] 17. Hull Running prototype (all four chassis, one track, NPC racers, auto-sim) → stop for Mat to test
   - [x] 7. Bigger songs: fleet sheet version 7 (v0.244)

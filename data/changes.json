@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.256.0",
+   "date": "Dec 18, 2026",
+   "title": "Companions",
+   "items": [
+    "Each Robotics bay can build one Companion (separate from its two AutoMachs). Crew → AutoMachs → 🐾 Companions → Build one.",
+    "Chimera builder: take the body, limbs, eyes, extras and second colour from any creature we know (studied species, Earth animals in our pens or seed vault). Add up to two perks and some looks (glow, spikes, shell, sail, crystals, stripes, mottle, plates). The picture updates as you go.",
+    "Perks are auras for whoever it's with and their department: Cheer (mood), Focus (work a little faster), Calm (fewer fights and thefts), Healing hum. The same aura counts at most twice in one place.",
+    "It goes with the captain by default. Tap it to send it with someone else, a whole department, or let it wander; and choose how it rides: on the shoulder, around the neck, orbiting the head (gently; still if your device asks for reduced motion), or at heel. You'll see it on the deck with them.",
+    "Numbers, perks and looks: data/automachs.json (companions). Switch: companions."
+   ]
+  },
+  {
    "v": "v0.255.0",
    "date": "Dec 18, 2026",
    "title": "mind upload",

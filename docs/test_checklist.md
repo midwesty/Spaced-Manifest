@@ -1327,3 +1327,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] With an empty AutoMach and a working AI core, Minds → Upload… someone: they appear in AutoMachs as "🧠 uploaded", keep their job and rank.
 - [ ] Move them to another body; the old body is an empty AutoMach again.
 - [ ] Back someone up, let them die (admin), then Restore into an AutoMach.
+## v0.256 — Companions
+- [ ] With a Robotics bay and a known creature (an Earth animal in the vault counts), Crew → AutoMachs → Companions → Build one: mix parts, pick perks and looks, build.
+- [ ] A few days later it follows the captain on the deck; change who it goes with and how it rides.
+- [ ] People with it get "Cheered up by …".
