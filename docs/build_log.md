@@ -1,5 +1,12 @@
 # Build log
 
+## v0.248.0 — pet life, brought over from Humanaquarium (Dec 18, 2026)
+- **Pet personalities now do things.** Escape artists get lost in the ducts (the owner's card has **Search**, once a day; most turn up within a week, some move in with another crewmate, a few are never found). Biters nip crewmates (a grudge against the owner; three bites and security takes the pet down to the pens). Food thieves raid the galley. Loud pets annoy the neighbours. Cuddly pets cheer their owner up.
+- **Obedience training** from the owner's card or the Animals screen: a few sessions in the evenings; a trained pet stops biting and wanders off half as often.
+- **Pet sitters**: when an owner goes away (shore leave, missions, envoys), their partner or closest friend minds the pet, and gets a nice or a tiring few days out of it depending on the pet. With nobody minding it, a pet is more likely to wander off. Sometimes a pet goes **ashore with its owner**, and can get lost there; if the ship leaves before it's found, it's gone.
+- **Checkups** happen at a working med bay every four weeks; a pet long overdue loses some of its life.
+- **Shelters** at stations, villages and Landfall: Crew → Animals shows a few pets looking for homes (25 credits each), and the Shore leave card links there.
+- Switch: Menu → "Pet life". Numbers: data/husbandry.json (pets.life).
 ## v0.247.0 — requests to the captain, with standing rules (Dec 18, 2026)
 - **Crew ask for shore leave** now and then when there's somewhere to go: **a few days ashore**, a **honeymoon** (newlyweds ask together, within about three months of the wedding), or **days with family** at a colony we're at. The inbox shows each one with **Yes, go** or **Not now**. Asking to **leave the ship for good** works as before.
 - **Standing rules per kind** (Crew → Service, or the Shore leave card → Rules for requests): **Ask me**, **Always yes** or **Always no**. Everything starts at Ask me.

@@ -1294,3 +1294,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Crew → Service: "Requests to the captain" card with four rules (ask me / always yes / always no).
 - [ ] At Landfall, run a few weeks: someone asks for days ashore in the inbox; Yes sends them, Not now leaves a sour mood.
 - [ ] Set "A few days ashore" to Always yes: next request goes straight through with "(Standing rule.)" in the log.
+## v0.248 — pet life
+- [ ] At Landfall, Crew → Animals shows a Shelter; adopt one for someone.
+- [ ] The pet's card shows Start obedience training; tapping it shows progress.
+- [ ] (Admin/console) a lost pet shows "Lost somewhere aboard" with Search; a pet with 2 bites shows the final warning.

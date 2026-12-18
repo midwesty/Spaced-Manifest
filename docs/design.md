@@ -572,6 +572,9 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 - Kinds: a few days ashore, honeymoon (newlyweds together, within ~90 days), visiting family at a colony we're at, and leaving for good (v0.121). Short asks only when there's somewhere to go; one request open at a time.
 - Standing rule per kind: ask me (default) / always yes / always no. Civilians never need the OK (they go, logged). A no: mood dip, grudge against the captain (+12 each), rel -6, a month before asking again, and doubled desertion odds for 60 days.
 
+## Pet life (v0.248, ported from Humanaquarium)
+- Personalities (cuddly, energetic, escape, thief, loud, biter, lazy) drive daily events: lost (aboard: found by a crewmate, adopted by one, or gone after 8 days; ashore: gone if the ship leaves), bites (3 and security takes it to the pens; training stops it), galley thefts, noise, cuddles. Pet sitters while owners are away; pets sometimes go ashore with their owner. Checkups at a working med bay; obedience training from the owner. Shelters at stations/villages/Landfall (weekly stock, credits). Switch petLife.
+
 ## AutoMachs, Companions, the Scrap Pit and Hull Running (Mat's decisions, Dec 18, 2026)
 Build order and check-ins are in docs/roadmap.md ("Dec 18 (2)"). Everything below is data-driven (JSON, Builder-editable), with on/off switches, keyboard and screen-reader lists, shape plus text, reduced motion and captions. Nothing needs timing.
 - **Undersides** (built v0.243): plating matches the top in the ship's paint; parts mount underneath; ⇅ camera.

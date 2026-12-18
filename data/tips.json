@@ -1514,6 +1514,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:petlife",
+   "cat": "crew",
+   "title": "Pet life",
+   "text": "Pets have personalities that do things: escape artists get lost in the ducts (search from the owner's card), biters nip crewmates (three bites and security takes them to the pens, so start obedience training), food thieves raid the galley, loud ones annoy the neighbours, cuddly ones cheer everyone up. When an owner is away, someone minds the pet; sometimes it goes ashore with them, and can get lost there. Checkups need a working med bay. Shelters at stations, villages and Landfall have pets to adopt (Crew → Animals).",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

@@ -493,6 +493,86 @@
     "slaughterFood": 10
   },
   "pets": {
+    "life": {
+     "_about": "v0.248: pet life brought over from Humanaquarium. Personalities now do things: escape artists get lost in the ducts (or at a station), biters nip crewmates (three bites and security takes them to the pens, unless trained), food thieves raid the galley, loud pets annoy bunkmates, cuddly pets cheer their owner. Somebody minds a pet when its owner is away; vet checkups at a working med bay; obedience training from the owner's card; adopting at a station, village or Landfall shelter.",
+     "lost": {
+      "escape": 0.02,
+      "other": 0.0008,
+      "alone": 3,
+      "foundChance": 0.32,
+      "giveUpDays": 8,
+      "keptByOther": 0.4,
+      "missMood": -18,
+      "homeMood": 16,
+      "griefMood": -16,
+      "findRel": 20,
+      "spots": [
+       "in the air ducts behind the galley",
+       "asleep in a warm conduit by the reactor shield",
+       "in the hydroponics bay, eating the lettuce",
+       "inside a crate of spare filters",
+       "in the captain's chair, looking pleased",
+       "under a bunk in the wrong quarters"
+      ]
+     },
+     "ashore": {
+      "takeAlong": 0.5,
+      "lostAshore": 0.03
+     },
+     "bite": {
+      "chance": 0.04,
+      "mood": -15,
+      "rel": -20,
+      "limit": 3
+     },
+     "thief": {
+      "chance": 0.05,
+      "food": 2,
+      "mood": -3,
+      "stories": [
+       "{pet} ate a whole tray of rehydrated lasagne off the galley counter.",
+       "{pet} stole a birthday cake. It was not {pet}'s birthday.",
+       "{pet} got into the dry stores and is now very round."
+      ]
+     },
+     "loud": {
+      "chance": 0.04,
+      "mood": -5,
+      "rel": -6
+     },
+     "cuddly": {
+      "chance": 0.25,
+      "mood": 6
+     },
+     "sit": {
+      "cuddlyMood": 4,
+      "badMood": -4
+     },
+     "vet": {
+      "every": 28,
+      "overdue": 60,
+      "lifeCost": 2
+     },
+     "train": {
+      "sessions": 4,
+      "chance": 0.25
+     },
+     "shelter": {
+      "cost": {
+       "credits": 25
+      },
+      "kinds": [
+       "dog",
+       "cat",
+       "rabbit",
+       "ferret",
+       "canary",
+       "goldfish",
+       "tortoise"
+      ]
+     },
+     "_placeholder": true
+    },
     "moraleOwner": 5,
     "food": 0.2,
     "storyChance": 0.03,

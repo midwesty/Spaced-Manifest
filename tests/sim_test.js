@@ -4641,6 +4641,29 @@ SIM.advance(1440 * 2); sane(SIM.S);
   C.couple(a, b, 'married'); ok(a.weddedAt === U.t && b.weddedAt === U.t, 'weddings are dated');
   LR.dailyChance = dc0;
 }
+// ---- 242. v0.248: pet life (Humanaquarium port) ----
+{
+  const A = freshSim(); A.newGame(2480); A.createCaptain({ name: { first: 'P', last: 'L' } }); const S = A.S; S.map.at = null;
+  const ps = S.order.map(id => S.people[id]).filter(q => !q.isCaptain && A.ageOf(q) >= 20).slice(0, 6); for (const q of ps) { q.state = 'active'; q.morale = 70; q.health = 100; q.svc = 'fleet'; }
+  const mk = (p, per) => { p.pet = { name: 'Biscuit' + per, src: 'earth', sp: 'dog', label: 'Dog', personality: per, born: S.t, lifespan: 1100 }; return p.pet; };
+  // shelters at Landfall
+  const sh = A.shelterPets(); ok(sh.length >= 1 && sh.every(x => x.at === 'Landfall'), 'the shelter at Landfall has pets to adopt (' + sh.length + ')');
+  S.res.credits = 100; ok(A.adoptShelter(ps[0].id, sh[0].id) === '' && ps[0].pet && ps[0].pet.from === 'Landfall' && S.res.credits === 75, 'adopting one costs a little and comes home');
+  ok(!A.shelterPets().some(x => x.id === sh[0].id), 'and it’s gone from the shelter');
+  // escape artist gets lost, and turns up or is searched for
+  const e = mk(ps[1], 'escape'); let lostDays = 0; for (let d = 0; d < 400 && !e.lost; d++) { A.petLife(ps[1], d); lostDays++; } ok(!!e.lost, 'an escape artist gets lost in the ducts (' + lostDays + ' days)');
+  ok(A.petAction(ps[1].id, 'search') !== 'Unknown.' && /Already/.test(e.lost ? A.petAction(ps[1].id, 'search') : 'Already'), 'a search once a day');
+  // biter: three bites and security takes it
+  const b = mk(ps[2], 'biter'); let n = 0; while (ps[2].pet && n < 3000) { A.petLife(ps[2], n++); if (b.lost) delete b.lost; } ok(!ps[2].pet && b.bites >= 3, 'three bites and security takes a biter to the pens (' + n + ' days)');
+  const t = mk(ps[3], 'biter'); A.petAction(ps[3].id, 'train'); ok(t.training, 'training starts from the owner’s card'); n = 0; while (!t.trained && n < 500) { A.petLife(ps[3], n++); if (t.lost) delete t.lost; } ok(t.trained, 'and finishes after a few sessions');
+  const b0 = t.bites || 0; for (let d = 0; d < 300; d++) { A.petLife(ps[3], d); if (t.lost) delete t.lost; } ok((t.bites || 0) === b0 && ps[3].pet, 'a trained biter stops biting');
+  // a pet sitter while the owner is away
+  const c = mk(ps[4], 'cuddly'); ps[4].state = 'leave'; ps[4].leaveUntil = S.t + 5 * A.DAY; A.petLife(ps[4], 1); ok(c.sitter && c.sitter !== ps[4].id && S.people[c.sitter].state === 'active', 'someone minds the pet while its owner is away');
+  ps[4].state = 'active'; A.petLife(ps[4], 2); ok(!c.sitter, 'and hands it back');
+  // lost at a station and the ship leaves: gone
+  const l = mk(ps[5], 'lazy'); l.lost = { at: S.t, where: 'Port Test', sys: 'elsewhere' }; A.petLife(ps[5], 3); ok(!ps[5].pet, 'left behind when the ship moves on');
+  S.cfg.switches.petLife = false; const z = mk(ps[5], 'escape'); for (let d = 0; d < 400; d++) A.advance(A.DAY / 4); ok(!z.lost, 'pet life can be switched off');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);
