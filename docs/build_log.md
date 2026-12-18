@@ -1,5 +1,12 @@
 # Build log
 
+## v0.231.0 — cards and roulette that feel like a real table (Dec 17, 2026)
+- **Cards are dealt one at a time**: each card slides in from the dealer with a short pause, and the dealer's hole card flips over at the end of a blackjack hand. On the Hold'em board, the flop, turn and river arrive the same way.
+- **The crew take a moment to think** (about 1–2 seconds) before they hit, stand, call or fold.
+- **A big result banner**: "Blackjack!", "Dealer busts!", "You win!", "Bust", "Push", "Split pot", "Marcy wins", with what you won or lost, and a cheer when it's you.
+- **In the room**: chips stack in front of everyone who bets, the Hold'em pot piles up in the middle, and a CAM drone hovers behind the table as the dealer.
+- **Roulette on the table**: a real wheel lies on the card table, and it spins with the ball dropping in, along with the wheel in the panel.
+- Reduce motion: cards just appear and the banner doesn't pop, but everything else is the same.
 ## v0.230.0 — pool in the room, with a slimmer control bar (Dec 17, 2026)
 - **Pool is played in the Game Room itself**: the bar, the people walking around, the walls and the window all show around the table, like at the card table. The room's own copy of the table steps aside while you play, and the room's top bar hides so the game's has room.
 - **One slim control bar**: spin, power and Shoot sit on one row. ⚙ More opens a pop-out with lift (jump shots), the power style and the list of suggested shots; 🎯 Best shot aims at the top suggestion straight away. The view shifts up so the table sits clear of the bar.

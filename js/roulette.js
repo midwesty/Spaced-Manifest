@@ -41,7 +41,7 @@ function open(o) {   // o: { host, me: { id, name, bank }, npcs: [{ id, name, ba
   function doSpin() { if (spinning) return; if (!myBets().length && !confirmNone) { confirmNone = true; o.ui.toast('No bets from you this spin. Press Spin again to watch.'); return; } confirmNone = false;
     for (const n of o.npcs) { if (banks[n.id] < o.min) continue; for (const b of npcBets(n.t, banks[n.id], R, o.min, o.max)) bets.push({ who: n.id, bet: b.bet, amt: b.amt }); }
     seed = (seed * 1103515245 + 12345) >>> 0; const n = spin(seed), res = settle(n, bets); spinning = true; o.ui.sound('confirm'); o.ui.announce((o.croupier || 'The croupier') + ' spins. No more bets.'); draw();
-    const target = WHEEL.indexOf(n) / 37 * Math.PI * 2, t0 = performance.now(), dur = calm() ? 0 : 3200, a0 = ang % (Math.PI * 2), a1 = Math.PI * 2 * 5 + target;
+    if (o.on3d) o.on3d({ kind: 'rl', spin: { n, dur: calm() ? 1 : 3200 } }); const target = WHEEL.indexOf(n) / 37 * Math.PI * 2, t0 = performance.now(), dur = calm() ? 0 : 3200, a0 = ang % (Math.PI * 2), a1 = Math.PI * 2 * 5 + target;
     const step = now => { if (!alive) return; const k = dur ? Math.min(1, (now - t0) / dur) : 1; ang = a0 + (a1 - a0) * (1 - Math.pow(1 - k, 3)); drawWheel(); if (k < 1) raf = requestAnimationFrame(step); else done(n, res); }; raf = requestAnimationFrame(step); }
   let confirmNone = false;
   function done(n, res) { num = n; for (const k in res.res) banks[k] = (banks[k] || 0) + res.res[k]; const who = id => id === o.me.id ? 'You' : (o.npcs.find(x => x.id === id) || {}).name || id;
@@ -70,8 +70,8 @@ function open(o) {   // o: { host, me: { id, name, bank }, npcs: [{ id, name, ba
     el.querySelector('#rlchip').onchange = e => { chip = +e.target.value; };
     el.querySelector('#rlclear').onclick = () => { bets = bets.filter(b => b.who !== o.me.id); draw(); };
     el.querySelector('#rlspin').onclick = doSpin; el.querySelector('#rlx').onclick = close; }
-  function close() { if (!alive) return; alive = false; cancelAnimationFrame(raf); el.remove(); if (o.onLeave) o.onLeave(); }
-  draw(); const f = el.querySelector('#rlspin'); if (f) f.focus();
+  function close() { if (!alive) return; alive = false; cancelAnimationFrame(raf); el.remove(); if (o.on3d) o.on3d(null); if (o.onLeave) o.onLeave(); }
+  draw(); if (o.on3d) o.on3d({ kind: 'rl' }); const f = el.querySelector('#rlspin'); if (f) f.focus();
   return { close, place, spin: doSpin, banks, state: () => ({ spinning, num, bets: bets.length }) };
 }
 root.ROUL = ROUL; root.RLUI = { open };

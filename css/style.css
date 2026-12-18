@@ -686,3 +686,11 @@ body.calm .plview .plcap { transition:none }
 @media (max-width: 640px) { .plview .plpullhint { display:none } .plview .plctl { flex-wrap:wrap } }
 .plview.plroom { background:transparent } .plview.plroom .plcanvas { background:transparent }
 .groom.ingame .grtop, .groom.ingame .grhelp, .groom.ingame .grprompt, .groom.ingame .grlivebox, .groom.ingame .grstick { visibility:hidden }
+/* v0.231 card feel: dealt one by one, hole cards flip, a result banner */
+.ccard.dealin { animation:cdin .32s ease-out both } .ccard.flipin { animation:cdflip .45s ease-out both }
+@keyframes cdin { from { transform:translate(-40px, -30px) rotate(-12deg); opacity:0 } to { transform:none; opacity:1 } }
+@keyframes cdflip { from { transform:rotateY(90deg) } to { transform:rotateY(0) } }
+.cdpanel { position:relative } .cdbanner { position:absolute; left:50%; top:40%; transform:translate(-50%, -50%); background:#0f1626f2; border:2px solid #ffffff50; border-radius:14px; padding:10px 22px; text-align:center; pointer-events:none; z-index:5; animation:cdpop .35s ease-out both; box-shadow:0 8px 30px #000a }
+.cdbanner.good { border-color:#ffd84a; box-shadow:0 0 30px #ffd84a66 } .cdbanner .cdbig { font-size:1.7rem; font-weight:800; letter-spacing:.02em } .cdbanner.good .cdbig { color:#ffd84a } .cdbanner .cdsmall { font-size:.9rem; margin-top:2px }
+@keyframes cdpop { from { transform:translate(-50%, -50%) scale(.6); opacity:0 } to { transform:translate(-50%, -50%) scale(1); opacity:1 } }
+body.calm .cdbanner { animation:none }

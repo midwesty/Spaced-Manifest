@@ -389,6 +389,7 @@ def steps(pg, name):
                 if pg.locator('[data-cda="stand"]').count(): pg.click('[data-cda="stand"]')
                 pg.wait_for_timeout(400)
             if pg.locator('#cdnext').count() < 1: errors.append(f'{name}: a blackjack hand did not finish')
+            elif not pg.locator('.cdbanner').count(): errors.append(f'{name}: no result banner after a blackjack hand')   # v0.231
             else: pg.locator('.cdpanel').screenshot(path=f'{SHOTS}/{name}_5gr4_blackjack.png')
             if pg.locator('#cdleave').count(): pg.click('#cdleave'); pg.wait_for_timeout(200)
             pg.evaluate("GROOM.current().place(1.5, -0.8)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('pool')"); pg.wait_for_selector('#plgo', timeout=3000)   # v0.217: pool

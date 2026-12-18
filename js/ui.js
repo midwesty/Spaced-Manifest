@@ -3676,7 +3676,7 @@ function openSlotMachine(v, ctx) {   // v0.223: the slot machines from the origi
 function openRoulette(v, ctx, at, tx, croupier) {   // v0.221: the wheel at the card table; the crew sitting there bet too, and the house's take goes to whoever runs the place
   const RC = D.venue.roulette || { min: 2, max: 50 }, cap = S.people[S.captain]; SIM.wallet(cap); tip('panel:roulette'); if (cap.cr < RC.min) return toast('Not enough credits to play.');
   const npcs = at.filter(pid => S.people[pid]).map(pid => ({ id: pid, name: nameFor(S.people[pid]), bank: Math.max(0, SIM.wallet(S.people[pid])), t: tx(pid) }));
-  UI.rlNow = RLUI.open({ host: ctx.host, me: { id: 'me', name: 'You', bank: cap.cr }, npcs, min: RC.min, max: RC.max, croupier, seed: (S.seed || 1) * 7907 + Math.floor(S.t) + Date.now() % 1000, ui: { announce, sound: x => AUDIO.play(x), toast, fmt: n => SIM.credFmt(n) },
+  UI.rlNow = RLUI.open({ on3d: st => { if (ctx.table) ctx.table(st); }, host: ctx.host, me: { id: 'me', name: 'You', bank: cap.cr }, npcs, min: RC.min, max: RC.max, croupier, seed: (S.seed || 1) * 7907 + Math.floor(S.t) + Date.now() % 1000, ui: { announce, sound: x => AUDIO.play(x), toast, fmt: n => SIM.credFmt(n) },
     onSpin: res => { SIM.cardsSettle(v.id, res.res, res.house, 'roulette'); if (UI.room) UI.room.credits(); }, onLeave: () => { UI.rlNow = null; if (UI.room) UI.room.credits(); } }); }
 function openHotDose(v, ctx, at0) {   // v0.219: CAM's exposure trial at the card table: pick the mode, who plays, and whether credits ride on it
   const H = D.hotdose, side = ctx.host.querySelector('#grside'), name = pid => S.people[pid] ? nameFor(S.people[pid]) : 'someone', cap = S.people[S.captain]; SIM.wallet(cap); tip('panel:hotdose');

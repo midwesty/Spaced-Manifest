@@ -1228,3 +1228,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.230 — pool in the room
 - [ ] Start pool in a bar: the room and people show around the table; all three cameras line up with the room.
 - [ ] ⚙ More opens lift, power style and shots; 🎯 Best shot aims.
+## v0.231 — table feel
+- [ ] Blackjack: cards slide in one by one, the dealer's hole card flips, a banner shows the result; chips sit on the 3D table; a drone deals.
+- [ ] Roulette: the wheel on the table spins and lands on the same number as the panel.

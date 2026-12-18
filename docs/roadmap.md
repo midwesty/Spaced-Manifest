@@ -74,7 +74,7 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
   - **Batch 3, pool (v0.230 built):**
     - A slimmer bottom bar (one row, extras in a ⚙ pop-out), and the camera fits the table above it.
     - Pool is played inside the Game Room scene, so the bar and people show around the table.
-  - **Batch 4, cards and roulette:**
+  - **Batch 4, cards and roulette (v0.231 built; a crew dealer at the table when one works there is still to come):**
     - Red Dead–style dealing: card by card, the dealer flips last, players think, chips slide.
     - Result banners, sounds and a visible dealer (crew staff, or a CAM drone).
     - A 3D roulette wheel on the table.

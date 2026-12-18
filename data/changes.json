@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.231.0",
+   "date": "Dec 17, 2026",
+   "title": "cards and roulette that feel like a real table",
+   "items": [
+    "Cards are dealt one at a time: each card slides in from the dealer with a short pause, and the dealer's hole card flips over at the end of a blackjack hand. On the Hold'em board, the flop, turn and river arrive the same way.",
+    "The crew take a moment to think (about 1–2 seconds) before they hit, stand, call or fold.",
+    "A big result banner: \"Blackjack!\", \"Dealer busts!\", \"You win!\", \"Bust\", \"Push\", \"Split pot\", \"Marcy wins\", with what you won or lost, and a cheer when it's you.",
+    "In the room: chips stack in front of everyone who bets, the Hold'em pot piles up in the middle, and a CAM drone hovers behind the table as the dealer.",
+    "Roulette on the table: a real wheel lies on the card table, and it spins with the ball dropping in, along with the wheel in the panel.",
+    "Reduce motion: cards just appear and the banner doesn't pop, but everything else is the same."
+   ]
+  },
+  {
    "v": "v0.230.0",
    "date": "Dec 17, 2026",
    "title": "pool in the room, with a slimmer control bar",
