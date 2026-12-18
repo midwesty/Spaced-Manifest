@@ -1,0 +1,76 @@
+{
+ "_note": "v0.250: AutoMachs (robots). Frames set the silhouette, size and budgets; parts fill slots and add stats, room fits and moves. Every label, number and part is a placeholder Mat edits in the Builder. IDs never change.",
+ "_placeholder": true,
+ "rules": {
+  "perBay": 2,
+  "buildDays": 4,
+  "staffSpeed": 0.25,
+  "refitHours": 6,
+  "scrapBack": 0.5,
+  "engineerDuty": "robotics_engineer",
+  "names": ["Bolt", "Kettle", "Ratchet", "Juniper", "Sprocket", "Tally", "Pylon", "Marrow", "Clank", "Vesper", "Gimbal", "Rivet", "Hush", "Tinder", "Socket", "Lumen", "Patch", "Quill", "Ferrous", "Dot"],
+  "stats": [
+   { "id": "work", "label": "Work", "about": "How much a shift gets done in the rooms it fits." },
+   { "id": "strength", "label": "Strength", "about": "Lifting, hauling, breaking things." },
+   { "id": "speed", "label": "Speed", "about": "Getting places, and first moves in a fight." },
+   { "id": "armor", "label": "Armor", "about": "Damage it can take." },
+   { "id": "sensors", "label": "Sensors", "about": "Scouting, scans and spotting trouble." },
+   { "id": "smarts", "label": "Smarts", "about": "Lab work, repairs that need thinking, and learning." }
+  ],
+  "fits": {
+   "labor": { "label": "Heavy work", "rooms": ["mining_bay", "fabricator", "workshop", "quartermaster", "cargo_hold", "hangar"] },
+   "tech": { "label": "Systems", "rooms": ["reactor", "workshop", "air_scrubber", "water_reclaimer", "power_storage"] },
+   "lab": { "label": "Labs", "rooms": ["lab", "xeno_lab", "mutation_lab", "medbay", "cloning_lab"] },
+   "farm": { "label": "Farms and pens", "rooms": ["hydroponics", "aquaculture", "husbandry", "arboretum"] },
+   "guard": { "label": "Security", "rooms": ["brig", "magazine", "drone_bay", "safe_house"] },
+   "scout": { "label": "Scouting", "rooms": [] }
+  }
+ },
+ "frames": [
+  { "id": "worker", "label": "Worker", "about": "A steady all-rounder for the rooms.", "size": 2, "height": 1.0, "cost": { "metals": 40, "parts": 20 }, "power": 1, "weight": 10, "slots": 6, "base": { "work": 3, "strength": 2, "speed": 2, "armor": 2, "sensors": 1, "smarts": 2 }, "fits": ["labor", "tech", "farm"], "shape": "box", "_placeholder": true },
+  { "id": "scout", "label": "Scout", "about": "Light, quick and sharp-eyed: missions and scans.", "size": 1, "height": 0.8, "cost": { "metals": 30, "parts": 25 }, "power": 1, "weight": 7, "slots": 5, "base": { "work": 1, "strength": 1, "speed": 4, "armor": 1, "sensors": 4, "smarts": 2 }, "fits": ["scout"], "shape": "slim", "_placeholder": true },
+  { "id": "hauler", "label": "Hauler", "about": "Big and strong: cargo, mining and heavy lifting.", "size": 3, "height": 1.4, "cost": { "metals": 70, "parts": 20 }, "power": 2, "weight": 16, "slots": 6, "base": { "work": 3, "strength": 5, "speed": 1, "armor": 3, "sensors": 1, "smarts": 1 }, "fits": ["labor"], "shape": "bulk", "_placeholder": true },
+  { "id": "lab", "label": "Lab", "about": "Careful hands for labs, the med bay and the gene work.", "size": 1, "height": 1.1, "cost": { "metals": 35, "parts": 35 }, "power": 1, "weight": 8, "slots": 6, "base": { "work": 2, "strength": 1, "speed": 2, "armor": 1, "sensors": 3, "smarts": 4 }, "fits": ["lab", "tech"], "shape": "tall", "_placeholder": true },
+  { "id": "guardian", "label": "Guardian", "about": "Built to protect: security, boarding and the Scrap Pit.", "size": 2, "height": 1.3, "cost": { "metals": 60, "parts": 30 }, "power": 2, "weight": 14, "slots": 7, "base": { "work": 1, "strength": 4, "speed": 2, "armor": 4, "sensors": 2, "smarts": 1 }, "fits": ["guard"], "shape": "broad", "_placeholder": true }
+ ],
+ "slots": [
+  { "id": "legs", "label": "Legs", "required": true },
+  { "id": "arms", "label": "Arms", "required": true },
+  { "id": "head", "label": "Head" },
+  { "id": "plating", "label": "Plating" },
+  { "id": "core", "label": "Core" },
+  { "id": "extra", "label": "Extra" },
+  { "id": "paint", "label": "Paint" }
+ ],
+ "parts": [
+  { "id": "legs_walker", "slot": "legs", "label": "Walker legs", "about": "Two sturdy legs. Gets anywhere people go.", "cost": { "parts": 5 }, "weight": 2, "power": 0, "stats": { "speed": 1 }, "look": "legs", "_placeholder": true },
+  { "id": "legs_treads", "slot": "legs", "label": "Treads", "about": "Slow, unstoppable, great for hauling.", "cost": { "metals": 15, "parts": 5 }, "weight": 4, "power": 0, "stats": { "strength": 1, "armor": 1, "speed": -1 }, "look": "treads", "_placeholder": true },
+  { "id": "legs_spider", "slot": "legs", "label": "Spider legs", "about": "Six legs that climb walls and hulls.", "cost": { "metals": 10, "parts": 15 }, "weight": 3, "power": 1, "stats": { "speed": 1, "sensors": 1 }, "look": "spider", "_placeholder": true },
+  { "id": "legs_hover", "slot": "legs", "label": "Hover skirt", "about": "Floats on a cushion of air. Quick and quiet.", "cost": { "parts": 20 }, "weight": 2, "power": 2, "stats": { "speed": 2 }, "look": "hover", "_placeholder": true },
+  { "id": "legs_magboots", "slot": "legs", "label": "Magnet boots", "about": "Walks the outside of the hull as easily as the inside.", "cost": { "metals": 10, "parts": 10 }, "weight": 3, "power": 1, "stats": { "armor": 1 }, "fit": "tech", "look": "legs", "_placeholder": true },
+  { "id": "legs_wings", "slot": "legs", "label": "Wings and jets", "about": "Flies. Needs a lot of power.", "cost": { "parts": 30, "crystals": 5 }, "weight": 2, "power": 3, "stats": { "speed": 3 }, "look": "wings", "engineer": true, "_placeholder": true },
+  { "id": "arms_grippers", "slot": "arms", "label": "Grippers", "about": "Simple, strong hands.", "cost": { "parts": 5 }, "weight": 2, "power": 0, "stats": { "work": 1 }, "look": "claws", "_placeholder": true },
+  { "id": "arms_fine", "slot": "arms", "label": "Fine manipulators", "about": "Many-jointed fingers for delicate work.", "cost": { "parts": 15 }, "weight": 1, "power": 1, "stats": { "smarts": 1, "work": 1 }, "fit": "lab", "look": "fingers", "_placeholder": true },
+  { "id": "arms_lifters", "slot": "arms", "label": "Heavy lifters", "about": "Hydraulic arms that lift a crate each.", "cost": { "metals": 20, "parts": 5 }, "weight": 4, "power": 1, "stats": { "strength": 2 }, "fit": "labor", "look": "big", "_placeholder": true },
+  { "id": "arms_tools", "slot": "arms", "label": "Tool arms", "about": "A welder, a driver and a scanner where hands would be.", "cost": { "metals": 5, "parts": 15 }, "weight": 2, "power": 1, "stats": { "work": 2 }, "fit": "tech", "look": "tools", "_placeholder": true },
+  { "id": "arms_shock", "slot": "arms", "label": "Shock batons", "about": "Non-lethal stun arms for security and the Scrap Pit.", "cost": { "metals": 10, "parts": 15 }, "weight": 2, "power": 1, "stats": { "strength": 1, "armor": 1 }, "fit": "guard", "look": "batons", "_placeholder": true },
+  { "id": "head_basic", "slot": "head", "label": "Basic optics", "about": "Two eyes and a speaker.", "cost": { "parts": 3 }, "weight": 1, "power": 0, "stats": { "sensors": 1 }, "look": "dome", "_placeholder": true },
+  { "id": "head_array", "slot": "head", "label": "Sensor array", "about": "Sees heat, radiation and movement through walls.", "cost": { "parts": 15, "crystals": 2 }, "weight": 1, "power": 1, "stats": { "sensors": 3 }, "fit": "scout", "look": "array", "_placeholder": true },
+  { "id": "head_face", "slot": "head", "label": "Friendly face", "about": "A screen face with expressions. People like working with it.", "cost": { "parts": 10 }, "weight": 1, "power": 0, "stats": { "smarts": 1 }, "look": "screen", "_placeholder": true },
+  { "id": "plate_light", "slot": "plating", "label": "Light shell", "about": "Thin panels. Light and cheap.", "cost": { "metals": 5 }, "weight": 1, "power": 0, "stats": { "armor": 1 }, "look": "plain", "_placeholder": true },
+  { "id": "plate_heavy", "slot": "plating", "label": "Armor plate", "about": "Thick plates that take a beating.", "cost": { "metals": 30 }, "weight": 5, "power": 0, "stats": { "armor": 3, "speed": -1 }, "look": "plated", "_placeholder": true },
+  { "id": "plate_shielded", "slot": "plating", "label": "Rad-shielded shell", "about": "Resists exposure corrosion and glitches.", "cost": { "metals": 15, "parts": 10, "exotics": 2 }, "weight": 3, "power": 0, "stats": { "armor": 2 }, "look": "shielded", "engineer": true, "_placeholder": true },
+  { "id": "core_standard", "slot": "core", "label": "Standard core", "about": "Runs about 20 hours on a charge.", "cost": { "parts": 5 }, "weight": 1, "power": 0, "stats": {}, "look": "core", "_placeholder": true },
+  { "id": "core_long", "slot": "core", "label": "Long-life cell", "about": "Runs longer between charges.", "cost": { "parts": 20, "crystals": 3 }, "weight": 2, "power": -1, "stats": {}, "charge": 1.4, "look": "core", "_placeholder": true },
+  { "id": "core_overclock", "slot": "core", "label": "Overclocked core", "about": "Faster thinking and working, hungrier for power.", "cost": { "parts": 25, "crystals": 4 }, "weight": 1, "power": 2, "stats": { "work": 1, "smarts": 2, "speed": 1 }, "look": "core", "engineer": true, "_placeholder": true },
+  { "id": "extra_lock", "slot": "extra", "label": "Memory Lock", "about": "Stops it learning or becoming aware. Some crew won't like it.", "cost": { "parts": 10 }, "weight": 0, "power": 0, "stats": {}, "lock": true, "look": "lock", "_placeholder": true },
+  { "id": "extra_cargo", "slot": "extra", "label": "Cargo rack", "about": "Carries more on runs and missions.", "cost": { "metals": 10 }, "weight": 2, "power": 0, "stats": { "strength": 1 }, "fit": "labor", "look": "rack", "_placeholder": true },
+  { "id": "extra_med", "slot": "extra", "label": "Med kit module", "about": "First aid for the crew on missions.", "cost": { "parts": 10, "medicine": 5 }, "weight": 1, "power": 0, "stats": { "smarts": 1 }, "fit": "lab", "look": "cross", "_placeholder": true },
+  { "id": "extra_lamp", "slot": "extra", "label": "Floodlamp", "about": "Lights up dark places. Mostly looks cool.", "cost": { "parts": 3 }, "weight": 0, "power": 0, "stats": { "sensors": 1 }, "look": "lamp", "_placeholder": true },
+  { "id": "paint_ship", "slot": "paint", "label": "Ship colors", "about": "The ship's own paint.", "cost": {}, "weight": 0, "power": 0, "stats": {}, "colors": null, "look": "paint", "_placeholder": true },
+  { "id": "paint_hazard", "slot": "paint", "label": "Hazard stripes", "about": "Yellow and black.", "cost": {}, "weight": 0, "power": 0, "stats": {}, "colors": ["#e3b23c", "#222222"], "look": "paint", "_placeholder": true },
+  { "id": "paint_white", "slot": "paint", "label": "Clinic white", "about": "White with teal trim.", "cost": {}, "weight": 0, "power": 0, "stats": {}, "colors": ["#e8e6df", "#4fc2b2"], "look": "paint", "_placeholder": true },
+  { "id": "paint_rust", "slot": "paint", "label": "Old rust", "about": "Looks like it's been around.", "cost": {}, "weight": 0, "power": 0, "stats": {}, "colors": ["#8a4a2a", "#5a5a52"], "look": "paint", "_placeholder": true },
+  { "id": "paint_night", "slot": "paint", "label": "Night ops", "about": "Matte black and red.", "cost": {}, "weight": 0, "power": 0, "stats": {}, "colors": ["#22252a", "#c0392b"], "look": "paint", "_placeholder": true }
+ ]
+}

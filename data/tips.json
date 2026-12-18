@@ -1528,6 +1528,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:automachs",
+   "cat": "crew",
+   "title": "AutoMachs",
+   "text": "AutoMachs are the ship's robots. Build a Robotics bay (two per bay), then pick a frame and fit parts: the frame sets size, slots and weight; parts add stats and the rooms it works best in. ★ parts need a robotics engineer on staff. Once switched on they're crew: give them jobs from their card. They don't eat, breathe, sleep, age or need a bunk. Refit or take one apart from the list.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

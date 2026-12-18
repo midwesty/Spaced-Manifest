@@ -867,6 +867,20 @@
   "staffTip": "A habitat keeper keeps alien crew healthy."
  },
  {
+  "id": "robotics_bay",
+  "label": "Robotics bay",
+  "dept": "engineering",
+  "w": 3,
+  "h": 2,
+  "power": -3,
+  "staff": 2,
+  "unlockAct": 1,
+  "cost": { "metals": 80, "parts": 40 },
+  "notes": "Builds, refits, charges and repairs AutoMachs. Each bay houses two.",
+  "about": "Builds and looks after AutoMachs, the ship's robots: two per bay, charged and repaired here. A robotics engineer on staff unlocks the best parts.",
+  "staffTip": "Robotics techs build and repair faster; a robotics engineer unlocks top-tier parts."
+ },
+ {
   "id": "cloning_lab",
   "label": "Cloning lab",
   "dept": "science",

@@ -748,6 +748,28 @@
   "exposure": ""
  },
  {
+  "id": "robotics_tech",
+  "label": "Robotics tech",
+  "dept": "engineering",
+  "room": "robotics_bay",
+  "skill": "electrical",
+  "shiftHours": 8,
+  "output": "faster AutoMach builds and repairs",
+  "risk": "low",
+  "exposure": ""
+ },
+ {
+  "id": "robotics_engineer",
+  "label": "Robotics engineer",
+  "dept": "engineering",
+  "room": "robotics_bay",
+  "skill": "fabricating",
+  "shiftHours": 8,
+  "output": "top-tier AutoMach parts",
+  "risk": "low",
+  "exposure": ""
+ },
+ {
   "id": "cloning_tech",
   "label": "Cloning technician",
   "dept": "science",

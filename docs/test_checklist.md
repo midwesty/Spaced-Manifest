@@ -1302,3 +1302,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Log → Gale Net: posts appear after birthdays, weddings, shore leave, pets and promotions; filters work; big names on the right.
 - [ ] A wedding log line sometimes includes a reception write-up; now and then one is called off.
 - [ ] A crew member's 16th birthday is a coming-of-age party; a civilian may apply to the fleet that day.
+## v0.250 — AutoMachs
+- [ ] Build a Robotics bay; tap it → Build and manage AutoMachs opens Crew → AutoMachs.
+- [ ] Pick frames and parts: the picture, budgets, stats and cost update; ★ parts say they need a robotics engineer.
+- [ ] Build one: a few days later it switches on, appears in the list and on the deck as a robot, and can take a job from its card.
+- [ ] Refit, rename and take apart work. The food and bunk counts don't change when one is built.

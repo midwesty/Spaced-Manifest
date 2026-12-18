@@ -69,6 +69,7 @@ function props(g, type, cells, col, wx, wz) {
     case 'visitor_terminal': each((x, z, i) => { add(g, new T.BoxGeometry(1.4, 0.06, 1.4), toon(0x3e4a52), x, 0.24, z); add(g, new T.BoxGeometry(0.3, 0.06, 1.2), glow(i % 2 ? 0xf0a63a : 0x4fc2b2), x + .55, 0.28, z); if (i === 0) { add(g, new T.BoxGeometry(1.2, 0.8, 0.4), metal, x, 0.6, z - .5, 1.04); add(g, new T.BoxGeometry(0.9, 0.3, 0.05), glow(0x9fe6ff), x, 1.15, z - .3); } }); break;
     case 'contractor_quarters': each((x, z, i) => { add(g, new T.BoxGeometry(1.4, 0.9, 0.6), toon(0x4a4f3a), x, 0.55, z - .35, 1.04); add(g, new T.BoxGeometry(0.5, 1.4, 0.4), metal, x + .45, 0.8, z + .4, 1.04); add(g, new T.BoxGeometry(0.08, 0.08, 0.3), glow(0xff6b4a), x + .45, 1.3, z + .62); }); break;
     case 'galley': each((x, z) => { add(g, new T.BoxGeometry(1.5, 0.6, 0.6), metal, x, 0.4, z, 1.04); add(g, new T.BoxGeometry(0.4, 0.05, 0.3), glow(0xff8a3a), x, 0.72, z); }); break;
+    case 'robotics_bay': each((x, z, i) => { if (i % 3 === 0) { add(g, new T.BoxGeometry(0.7, 1.3, 0.25), metal, x, 0.65, z - .6, 1.04); add(g, new T.BoxGeometry(0.5, 0.06, 0.04), glow(0x4fc2b2), x, 1.1, z - .47); } else if (i % 3 === 1) { add(g, new T.BoxGeometry(1.3, 0.55, 0.6), dark, x, 0.35, z - .3, 1.04); add(g, new T.CylinderGeometry(0.05, 0.05, 0.6, 6), toon(0xf0a63a), x + .4, 0.9, z - .3); } else add(g, new T.CylinderGeometry(0.5, 0.5, 0.06, 16), glow(0x2c5f5a), x, 0.06, z); }); break;
     case 'medbay': each((x, z) => { add(g, new T.BoxGeometry(1.2, 0.35, 0.6), toon(0xd9d2c4), x, 0.35, z); add(g, new T.BoxGeometry(0.25, 0.25, 0.05), glow(0xff6b4a), x, 0.9, z - .6); }); break;
     case 'cryo_bay': each((x, z) => { add(g, new T.CylinderGeometry(0.35, 0.35, 1.5, 10), toon(0x1d3a3a), x - .4, 0.8, z, 1.05); add(g, new T.CylinderGeometry(0.35, 0.35, 1.5, 10), toon(0x1d3a3a), x + .4, 0.8, z, 1.05); add(g, new T.BoxGeometry(1.4, 0.06, 0.2), glow(0x4fc2b2), x, 1.6, z); }); break;
     case 'reactor': add(g, new T.CylinderGeometry(1.2, 1.5, 2.4, 16), metal, cx, 1.3, cz, 1.04); add(g, new T.CylinderGeometry(0.6, 0.6, 2.6, 14), glow(0x7af0ff), cx, 1.4, cz); break;
@@ -285,10 +286,13 @@ function create(container, opts) {
       const p = S.people[id]; if (!p || (!['active', 'reviving'].includes(p.state) && !VIS.has(id))) continue; if (HIDE.has(id)) continue;   // v0.84: away visiting a docked ship
       const du = p.duty && D.duty[p.duty];
       let room = life && p.act && p.act.room != null ? S.rooms.find(r => r.uid === p.act.room) : p.state === 'reviving' ? cryo : du && du.room !== 'anywhere' ? S.rooms.find(r => r.type === du.room && r.built) : home;
+      if (p.robot && (!du || !room || room === home)) room = S.rooms.find(r => r.type === 'robotics_bay' && r.built) || room;   // v0.250: idle AutoMachs wait in their bay
       if (!room) room = home; if (!room) continue;
       const here = (room.deck || 0) === DI; if (!here && !life) continue;
       const mz = {}; for (const x of SIM.mutations(p)) mz[x.zone] = { type: x.m.type, tier: x.m.tier };
-      let f; if (SIM.isAlien(p) && !SIM.humanBody(p)) { const P0 = D.peoples.peoples.find(x => x.id === p.species), ms = SIM.mutations(p), ML = ms.length && D.mutationLooks.types[ms[0].m.type]; f = root.V3D.creature(P0.look, [P0.hues[0], ML ? ML.glow : P0.hues[1]], 2); f.scale.multiplyScalar(1.6); }
+      let f; if (p.robot && root.V3D.robot) { const F = SIM.amFrame(p.robot.frame) || {}, pt = sl => { const x = SIM.amPart((p.robot.parts || {})[sl]); return x ? x.look : null; }, X = SIM.amStats({ frame: p.robot.frame, parts: p.robot.parts }) || {}, pm = D.hullParts.paint, hex = (k, i) => { const c = (pm[k] || []).find(q => q.id === (S.paint || {})[k]) || (pm[k] || [])[i || 0]; return c ? c.hex : '#8e938a'; };
+        f = root.V3D.robot({ shape: F.shape, height: (F.height || 1) * 1.15, legs: pt('legs'), arms: pt('arms'), head: pt('head'), extra: pt('extra'), colors: X.colors || [hex('main'), hex('trim')] }); }
+      else if (SIM.isAlien(p) && !SIM.humanBody(p)) { const P0 = D.peoples.peoples.find(x => x.id === p.species), ms = SIM.mutations(p), ML = ms.length && D.mutationLooks.types[ms[0].m.type]; f = root.V3D.creature(P0.look, [P0.hues[0], ML ? ML.glow : P0.hues[1]], 2); f.scale.multiplyScalar(1.6); }
       else f = root.V3D.person(SIM.outfitOf ? SIM.outfitOf(p).look : p.look, mz, D.mutationLooks);
       if (SIM.ageOf) { const ag = SIM.ageOf(p); if (ag < 18) f.scale.multiplyScalar(ag < 3 ? 0.4 : ag < 13 ? 0.6 : 0.85); }
       scene.add(f); f.visible = here;

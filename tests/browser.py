@@ -323,6 +323,12 @@ def steps(pg, name):
     if not pg.locator('[data-netf="all"]').count(): errors.append(f'{name}: Gale Net did not open')
     pg.screenshot(path=f'{SHOTS}/{name}_5n_galenet.png', full_page=False); no_overflow(pg, name, 'gale net')
     pg.click('[data-lseg="log"]'); pg.click('[data-tab="crew"]'); pg.click('[data-csub="people"]'); pg.wait_for_timeout(200)
+    if pg.locator('[data-csub="automachs"]').count():   # v0.250: AutoMachs builder
+        pg.click('[data-csub="automachs"]'); pg.wait_for_selector('#ambuild'); pg.click('[data-amframe="hauler"]'); pg.wait_for_timeout(150); pg.select_option('[data-amslot="legs"]', 'legs_treads'); pg.wait_for_timeout(150)
+        if 'Hauler' not in pg.inner_text('#ambuild'): errors.append(f'{name}: the AutoMach builder did not switch frames')
+        pg.screenshot(path=f'{SHOTS}/{name}_5r_automachs.png', full_page=False); no_overflow(pg, name, 'automachs')
+        pg.click('[data-csub="people"]'); pg.wait_for_timeout(200)
+    else: errors.append(f'{name}: no AutoMachs tab under Crew')
     # v0.25: duty picker grid, staffing board, folding CAM
     pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pgrid'); pg.click('#pgrid'); pg.wait_for_selector('.dgrid')
     pg.screenshot(path=f'{SHOTS}/{name}_5h_picker.png', full_page=False)

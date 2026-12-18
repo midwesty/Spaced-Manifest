@@ -692,6 +692,26 @@ function hullView(container, SIM, opts) {
 }
 
 /* ---------- crew figures with their body changes (data/mutation_looks.json) ---------- */
+/* v0.250: AutoMachs. o = { shape, height, legs, arms, head, extra, colors: [main, trim] } — a frame-shaped body with its parts, about person-sized */
+function robot(o) {
+  o = o || {}; const g = new T.Group(), hx = c => parseInt(String(c || '#8e938a').slice(1), 16), c1 = hx((o.colors || [])[0]), c2 = hx((o.colors || [])[1] || '#5a5f58'), dark = toon(0x2e2a26);
+  const W = { box: 0.42, slim: 0.3, bulk: 0.56, tall: 0.32, broad: 0.54 }[o.shape] || 0.42, Hb = { box: 0.45, slim: 0.4, bulk: 0.55, tall: 0.62, broad: 0.5 }[o.shape] || 0.45, legH = o.legs === 'treads' || o.legs === 'hover' ? 0.22 : o.legs === 'spider' ? 0.3 : 0.42;
+  const body = add(g, new T.BoxGeometry(W, Hb, W * 0.75), toon(c1), [0, legH + Hb / 2, 0], null, 1.06); body.userData.part = 'body';
+  add(g, new T.SphereGeometry(0.06, 8, 6), glow(0x4fc2b2), [0, legH + Hb / 2, W * 0.38], null, 0);
+  if (o.legs === 'treads') { for (const x of [-1, 1]) add(g, new T.BoxGeometry(0.14, 0.2, W * 0.9), dark, [x * (W / 2 + 0.02), 0.1, 0], null, 1.04); }
+  else if (o.legs === 'hover') { add(g, new T.CylinderGeometry(W * 0.62, W * 0.5, 0.12, 14), toon(c2), [0, 0.16, 0], null, 1.04); add(g, new T.CylinderGeometry(W * 0.45, W * 0.45, 0.02, 14), glow(0x4fc2b2), [0, 0.07, 0], null, 0); }
+  else if (o.legs === 'spider') { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const l = add(g, new T.CylinderGeometry(0.025, 0.02, 0.42, 5), toon(c2), [Math.cos(a) * W * 0.55, 0.16, Math.sin(a) * W * 0.45], [Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9], 0); l.userData.leg = i; } }
+  else if (o.legs === 'wings') { for (const x of [-1, 1]) add(g, new T.BoxGeometry(0.4, 0.03, 0.22), toon(c2), [x * (W / 2 + 0.2), legH + Hb * 0.7, -0.05], [0, 0, x * 0.35], 1.04); add(g, new T.ConeGeometry(0.06, 0.16, 8), glow(0xff8a3a), [0, legH - 0.08, 0], [Math.PI, 0, 0], 0); }
+  else { for (const x of [-1, 1]) { const l = add(g, new T.BoxGeometry(0.09, legH, 0.1), toon(c2), [x * 0.1, legH / 2, 0], null, 1.06); l.userData.leg = x; } }
+  if (o.arms) { const aw = o.arms === 'big' ? 0.12 : 0.07; for (const x of [-1, 1]) { const a = add(g, new T.BoxGeometry(aw, Hb * 0.9, aw), toon(c2), [x * (W / 2 + aw / 2 + 0.02), legH + Hb * 0.48, 0], null, 1.06); a.userData.arm = x; if (o.arms === 'batons') add(a, new T.CylinderGeometry(0.02, 0.02, 0.2, 5), glow(0xf0d040), [0, -Hb * 0.5, 0.04], [0.6, 0, 0], 0); } }
+  const hy = legH + Hb + 0.08;
+  if (o.head === 'array') { add(g, new T.BoxGeometry(0.26, 0.1, 0.12), toon(c2), [0, hy, 0], null, 1.06); for (const x of [-0.07, 0, 0.07]) add(g, new T.SphereGeometry(0.025, 6, 5), glow(0xff6b4a), [x, hy, 0.065], null, 0); }
+  else if (o.head === 'screen') { add(g, new T.BoxGeometry(0.24, 0.17, 0.06), dark, [0, hy + 0.03, 0.02], null, 1.06); add(g, new T.PlaneGeometry(0.2, 0.13), glow(0x16312e), [0, hy + 0.03, 0.055], null, 0); for (const x of [-0.05, 0.05]) add(g, new T.SphereGeometry(0.016, 6, 5), glow(0x4fc2b2), [x, hy + 0.05, 0.06], null, 0); }
+  else if (o.head) { add(g, new T.SphereGeometry(0.11, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), toon(c2), [0, hy - 0.06, 0], null, 1.06); for (const x of [-0.04, 0.04]) add(g, new T.SphereGeometry(0.018, 6, 5), glow(0xffe08a), [x, hy - 0.02, 0.095], null, 0); }
+  if (o.extra === 'lamp') add(g, new T.SphereGeometry(0.035, 6, 5), glow(0xffe08a), [-W / 2 + 0.05, legH + Hb + 0.02, W * 0.3], null, 0);
+  if (o.extra === 'rack') add(g, new T.BoxGeometry(0.2, 0.16, 0.16), toon(0x6e7a6a), [0, legH + Hb * 0.6, -W * 0.5], null, 1.06);
+  if (o.extra === 'lock') add(g, new T.BoxGeometry(0.08, 0.07, 0.02), glow(0xc0392b), [0, legH + 0.08, W * 0.38], null, 0);
+  g.scale.setScalar(o.height || 1); g.userData.robot = true; return g; }
 function person(look, muts, ML) {
   look = look || {}; muts = muts || {}; const RIG = V3DX.look !== 'classic', MK = [];   // v0.186: jointed figures (Classic keeps the old one-piece figure)
   const hx = c => parseInt(String(c || '#6e7a6a').slice(1), 16);
@@ -1249,5 +1269,5 @@ function winFacing(S, w) {   // v0.133: which way a window looks, from the ship'
   const dk = S.decks && S.decks[w.deck || 0]; if (!dk) return 'outside'; const d = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }[w.side] || [0, 0], nx = w.x + d[0], ny = w.y + d[1], W0 = S.decks[0].w, H0 = S.decks[0].h;
   if (nx < 0 || ny < 0 || nx >= W0 || ny >= H0 || !dk.hull[ny * W0 + nx]) return 'outside'; return 'inside'; }
 function hullModel(S, D) { if (!ok) return null; try { MB = MB || hullView(null, null, { modelOnly: true }); return MB.model(S, D); } catch (e) { console.warn('hull model:', e); return null; } }   // v0.109: any ship's real exterior, centred, 1 unit a square
-root.V3D = { ok, shipView, exterior, hullView, person, figureView, pose, hold, mutAnim, setLook: v => { V3DX.look = v === 'classic' ? 'classic' : 'new'; }, getLook: () => V3DX.look, creature, systemView, townView, hullModel, npcShipModel };
+root.V3D = { ok, shipView, exterior, hullView, person, robot, figureView, pose, hold, mutAnim, setLook: v => { V3DX.look = v === 'classic' ? 'classic' : 'new'; }, getLook: () => V3DX.look, creature, systemView, townView, hullModel, npcShipModel };
 })(window);

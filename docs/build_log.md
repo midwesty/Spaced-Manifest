@@ -1,5 +1,12 @@
 # Build log
 
+## v0.250.0 — AutoMachs: the Robotics bay and the builder (Dec 18, 2026)
+- **New room: the Robotics bay** (Ship → Build, engineering). Each bay houses **two AutoMachs**; build as many bays as you can power and staff. Robotics techs build faster; a **robotics engineer** on staff unlocks the ★ top-tier parts.
+- **Crew → AutoMachs** (also from the bay: tap it → "Build and manage AutoMachs"): your robots on the left, the builder in the middle, stats on the right (on narrow screens, stacked).
+- **The builder**: pick a **frame** (Worker, Scout, Hauler, Lab, Guardian; each its own size and silhouette) and fit **parts** in slots: legs (walker, treads, spider legs, hover skirt, magnet boots, wings and jets), arms (grippers, fine manipulators, heavy lifters, tool arms, shock batons), head, plating, core, an extra (including the **Memory Lock**), and paint (ship colors by default). The picture updates as you go; each frame has part slots and a weight budget; stats, the rooms it works best in, and the cost are shown. Name it or let the bay pick a name. Builds take a few days.
+- **Once switched on, an AutoMach is crew**: it appears in the people picker, takes jobs from its card, and shows up walking the decks as a robot (idle ones wait in their bay). **It doesn't eat, breathe, sleep, age, fall in love or need a bunk.** Refit, rename or take one apart (half the materials back) from the list.
+- All frames, parts, stats and names are placeholders in data/automachs.json for Mat to edit in the Builder. Switch: automachs.
+- Coming next (step 9): power draw, wear and charging, depowering, and how well they actually work in their rooms and on missions.
 ## v0.249.0 — life events: wedding drama, big birthdays, big names, Gale Net (Dec 18, 2026)
 - **Weddings, Humanaquarium style.** Now and then someone gets **cold feet** (likelier when the bond is shaky) and the couple splits; an ex or an admirer among the guests may **object** (usually the wedding goes on, a little faster). Then **the reception**: a shoving match between guests who can't stand each other, an unscheduled toast, an uninvited guest with a grudge, the bouquet, and two singles who dance together most of the night.
 - **Big birthdays**: 16 (coming of age), 18, 21 and every ten years from 30 get a party in the mess with friends. Partners occasionally forget (and have some making up to do). **On their 16th birthday, a civilian may ask to sign up for the fleet** (the standing rule applies).

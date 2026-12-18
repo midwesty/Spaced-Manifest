@@ -392,6 +392,16 @@
       ],
       "specialists": []
     },
+    "robotics_bay": {
+      "crew": "robotics_tech",
+      "skills": [
+        "electrical",
+        "fabricating"
+      ],
+      "specialists": [
+        "robotics_engineer"
+      ]
+    },
     "cloning_lab": {
       "crew": "cloning_tech",
       "skills": [
