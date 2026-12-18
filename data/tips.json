@@ -1521,6 +1521,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:galenet",
+   "cat": "crew",
+   "title": "Gale Net",
+   "text": "The ship's message board. Crew post about birthdays, weddings, shore leave, pets, promotions and babies, and their friends like and reply. Filter on the left; big names (the captain, councillors and department heads) and the most talked-about people are on the right. Big names' weddings and big birthdays are for the whole ship.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

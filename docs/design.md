@@ -575,6 +575,12 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 ## Pet life (v0.248, ported from Humanaquarium)
 - Personalities (cuddly, energetic, escape, thief, loud, biter, lazy) drive daily events: lost (aboard: found by a crewmate, adopted by one, or gone after 8 days; ashore: gone if the ship leaves), bites (3 and security takes it to the pens; training stops it), galley thefts, noise, cuddles. Pet sitters while owners are away; pets sometimes go ashore with their owner. Checkups at a working med bay; obedience training from the owner. Shelters at stations/villages/Landfall (weekly stock, credits). Switch petLife.
 
+## Life events (v0.249)
+- Weddings get Humanaquarium's drama: cold feet (2.5%, +5% if the bond is weak), objections from exes/admirers among guests (rarely stops it), reception events (fight, toast, crasher, bouquet, two singles hit it off).
+- Milestone birthdays (16, 18, 21, every 10 from 30) get a party; partners sometimes forget; at 16 civilians may apply to the fleet (coming of age).
+- Big names = captain, councillors, department heads: their weddings and big birthdays give the whole ship a small lift. ★ badge.
+- Gale Net: S.net posts (kept 150) from life events with likes and replies from close ones; Log → Gale Net, three-column on wide screens. Switch lifeEvents.
+
 ## AutoMachs, Companions, the Scrap Pit and Hull Running (Mat's decisions, Dec 18, 2026)
 Build order and check-ins are in docs/roadmap.md ("Dec 18 (2)"). Everything below is data-driven (JSON, Builder-editable), with on/off switches, keyboard and screen-reader lists, shape plus text, reduced motion and captions. Nothing needs timing.
 - **Undersides** (built v0.243): plating matches the top in the ship's paint; parts mount underneath; ⇅ camera.

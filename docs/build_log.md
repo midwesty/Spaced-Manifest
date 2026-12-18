@@ -1,5 +1,11 @@
 # Build log
 
+## v0.249.0 — life events: wedding drama, big birthdays, big names, Gale Net (Dec 18, 2026)
+- **Weddings, Humanaquarium style.** Now and then someone gets **cold feet** (likelier when the bond is shaky) and the couple splits; an ex or an admirer among the guests may **object** (usually the wedding goes on, a little faster). Then **the reception**: a shoving match between guests who can't stand each other, an unscheduled toast, an uninvited guest with a grudge, the bouquet, and two singles who dance together most of the night.
+- **Big birthdays**: 16 (coming of age), 18, 21 and every ten years from 30 get a party in the mess with friends. Partners occasionally forget (and have some making up to do). **On their 16th birthday, a civilian may ask to sign up for the fleet** (the standing rule applies).
+- **Big names**: the captain, councillors and department heads (★ by their name). Their weddings and big birthdays are for the whole ship.
+- **Gale Net** (Log → 💬 Gale Net): the ship's message board. Crew post about birthdays, weddings, shore leave, pets, new pets, promotions and babies; friends like and reply. Filters on the left, big names and the most talked-about people on the right.
+- Switch: Menu → "Life events". Numbers: data/life.json (family.wedding.drama, calendar.milestones, calendar.bigNames, calendar.net).
 ## v0.248.0 — pet life, brought over from Humanaquarium (Dec 18, 2026)
 - **Pet personalities now do things.** Escape artists get lost in the ducts (the owner's card has **Search**, once a day; most turn up within a week, some move in with another crewmate, a few are never found). Biters nip crewmates (a grudge against the owner; three bites and security takes the pet down to the pens). Food thieves raid the galley. Loud pets annoy the neighbours. Cuddly pets cheer their owner up.
 - **Obedience training** from the owner's card or the Animals screen: a few sessions in the evenings; a trained pet stops biting and wanders off half as often.

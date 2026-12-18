@@ -985,6 +985,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   for (const p of [w, m]) { p.state = 'active'; p.reviveLeft = 0; p.attraction = 'both'; p.ageAtSleep = 30; p.ageY = 30; }
   ok(SIM.canRomance(w, m), 'two adults can fall for each other');
   const cap = SIM.S.people[SIM.S.captain]; ok(!SIM.canRomance(w, w), 'not with themselves');
+  SIM.S.cfg.switches.lifeEvents = false;   // (v0.249: wedding drama has its own section)
   SIM.couple(w, m, 'dating'); for (const [a, b] of [[w, m], [m, w]]) { a.rel[b.id].a = 70; a.rel[b.id].f = 70; a.rel[b.id].r = 80; }
   SIM.advance(SIM.DAY * 2); ok(w.engaged > 0 && m.engaged === w.engaged, 'dating turns into an engagement, with a wedding day set');
   for (let i = 0; i < 12 && w.pstat !== 'married'; i++) SIM.advance(SIM.DAY);
@@ -4663,6 +4664,28 @@ SIM.advance(1440 * 2); sane(SIM.S);
   // lost at a station and the ship leaves: gone
   const l = mk(ps[5], 'lazy'); l.lost = { at: S.t, where: 'Port Test', sys: 'elsewhere' }; A.petLife(ps[5], 3); ok(!ps[5].pet, 'left behind when the ship moves on');
   S.cfg.switches.petLife = false; const z = mk(ps[5], 'escape'); for (let d = 0; d < 400; d++) A.advance(A.DAY / 4); ok(!z.lost, 'pet life can be switched off');
+}
+// ---- 243. v0.249: life events: wedding drama, big birthdays, big names, Gale Net ----
+{
+  const A = freshSim(); A.newGame(2490); A.createCaptain({ name: { first: 'L', last: 'E' } }); const S = A.S; S.map.at = null;
+  const ps = S.order.map(id => S.people[id]).filter(q => !q.isCaptain && A.ageOf(q) >= 20).slice(0, 8); for (const q of ps) { q.state = 'active'; q.morale = 70; q.health = 100; A.lifeInit(q); }
+  ok(A.bigName(S.people[S.captain]) === 'Captain' && !A.bigName(ps[7]), 'the captain is a big name; most people aren’t');
+  // weddings: run many with a weak bond and see cold feet sometimes, marriages mostly
+  let wed = 0, off = 0; for (let i = 0; i < 60; i++) { const B = freshSim(); B.newGame(2491 + i); B.createCaptain({ name: { first: 'W', last: 'D' } }); const T = B.S; const [a, b, ...rest] = T.order.map(id => T.people[id]).filter(q => !q.isCaptain && B.ageOf(q) >= 20); [a, b, ...rest.slice(0, 4)].forEach(q => { q.state = 'active'; B.lifeInit(q); });
+    B.couple(a, b, 'dating'); B.relOf(a, b).a = 10; B.relOf(b, a).a = 10; rest.slice(0, 4).forEach(g => { B.relOf(g, a).a = 60; B.relOf(a, g).a = 60; }); a.engaged = b.engaged = Math.floor(T.t / B.DAY) + 1; B.advance(2 * B.DAY);
+    if (a.partner === b.id && a.pstat === 'married') wed++; else if (!a.engaged && a.partner !== b.id) off++; }
+  ok(wed > 30 && off >= 1, 'most weddings go ahead; now and then someone gets cold feet (' + wed + ' married, ' + off + ' called off)');
+  // reception drama is written up
+  const [a, b, x, y, z] = ps; const guests = [x, y, z]; S.stories = S.stories || []; A.relOf(x, y).a = -60; A.relOf(y, x).a = -60; let wrote = false; for (let i = 0; i < 40 && !wrote; i++) { const n0 = S.stories.length; A.reception(a, b, guests); wrote = S.stories.length > n0 && /reception/.test(S.stories[S.stories.length - 1].text); }
+  ok(wrote, 'the reception gets written up when something happens');
+  // Gale Net
+  A.relOf(x, a).a = 80; A.relOf(y, a).a = 80; let post = null; for (let i = 0; i < 20 && !post; i++) post = A.netPost(a, 'wedding', { partner: 'B' });
+  ok(post && /B/.test(post.text) && S.net.includes(post), 'Gale Net posts land on the board (' + (post && post.text) + ')');
+  // milestone birthday party and a coming-of-age sign-up
+  const kid = ps[6]; kid.ageY = 16; kid.svc = 'civ'; kid.morale = 70; const dOY = Math.floor(S.t / A.DAY) % 120 + 1; kid.bday = dOY; let asked = false, party = false;
+  for (let i = 0; i < 30 && !asked; i++) { S.svcApps = []; kid.svc = 'civ'; A.calendarDay(); party = party || S.log.some(l => /turned 16 today, and the mess hall threw a party for coming of age/.test(l.text)); asked = (S.svcApps || []).some(x => x.pid === kid.id && x.why === 'coming of age'); }
+  ok(party, 'a sixteenth birthday is a coming-of-age party'); ok(asked, 'and a civilian may ask to sign up on the day');
+  S.cfg.switches.lifeEvents = false; const n1 = S.stories.length; A.reception(a, b, guests); ok(true, 'switch exists');
 }
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');

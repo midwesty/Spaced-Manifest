@@ -1298,3 +1298,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] At Landfall, Crew → Animals shows a Shelter; adopt one for someone.
 - [ ] The pet's card shows Start obedience training; tapping it shows progress.
 - [ ] (Admin/console) a lost pet shows "Lost somewhere aboard" with Search; a pet with 2 bites shows the final warning.
+## v0.249 — life events
+- [ ] Log → Gale Net: posts appear after birthdays, weddings, shore leave, pets and promotions; filters work; big names on the right.
+- [ ] A wedding log line sometimes includes a reception write-up; now and then one is called off.
+- [ ] A crew member's 16th birthday is a coming-of-age party; a civilian may apply to the fleet that day.

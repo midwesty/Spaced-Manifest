@@ -311,6 +311,18 @@ def steps(pg, name):
             pg.click('#ashback'); pg.wait_for_timeout(300)
             if pg.evaluate("!!SIM.ashoreInfo()"): errors.append(f'{name}: calling crew back left them ashore')
     else: errors.append(f'{name}: no shore leave card on the crew view at Landfall')
+    if pg.locator('#ashrules').count():   # v0.247: standing rules for requests
+        pg.click('#ashrules'); pg.wait_for_selector('[data-askrule="shore"]'); pg.select_option('[data-askrule="shore"]', 'always'); pg.wait_for_timeout(150)
+        if pg.evaluate("SIM.askRule('shore')") != 'always': errors.append(f'{name}: the shore-leave request rule did not save')
+        pg.evaluate("SIM.setAskRule('shore', 'ask')"); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+    if pg.locator('#ashpets').count():   # v0.248: the pet shelter
+        pg.evaluate("SIM.S.res.credits = 100"); pg.click('#ashpets'); pg.wait_for_selector('#shelter'); pg.locator('[data-shadopt]').first.click(); pg.wait_for_timeout(300)
+        if not pg.evaluate("SIM.S.order.some(id => SIM.S.people[id].pet && SIM.S.people[id].pet.from)"): errors.append(f'{name}: adopting from the shelter did nothing')
+        elif pg.locator('[data-pettrain]').count() == 0 and pg.locator('[data-anf="pet"]').count(): pg.click('[data-anf="pet"]'); pg.wait_for_timeout(200)
+    pg.click('[data-tab="log"]'); pg.wait_for_timeout(200); pg.click('[data-lseg="net"]'); pg.wait_for_timeout(300)   # v0.249: Gale Net
+    if not pg.locator('[data-netf="all"]').count(): errors.append(f'{name}: Gale Net did not open')
+    pg.screenshot(path=f'{SHOTS}/{name}_5n_galenet.png', full_page=False); no_overflow(pg, name, 'gale net')
+    pg.click('[data-lseg="log"]'); pg.click('[data-tab="crew"]'); pg.click('[data-csub="people"]'); pg.wait_for_timeout(200)
     # v0.25: duty picker grid, staffing board, folding CAM
     pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pgrid'); pg.click('#pgrid'); pg.wait_for_selector('.dgrid')
     pg.screenshot(path=f'{SHOTS}/{name}_5h_picker.png', full_page=False)

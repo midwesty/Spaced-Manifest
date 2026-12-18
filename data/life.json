@@ -5141,6 +5141,8 @@
       ]
     },
     "wedding": {
+      "drama": { "_about": "v0.249 (Humanaquarium's weddings): cold feet, an objection, and the reception nobody planned. Chances per wedding.", "coldFeet": 0.025, "weakBond": 0.05, "objection": 0.3, "objectionStops": 0.12, "fight": 0.18, "toast": 0.35, "crasher": 0.3, "bouquet": 0.6, "hitOff": 0.45, "fightRel": -15, "crashMood": -10, "altarMood": -55, "_placeholder": true,
+        "lines": { "cake": ["Guests say the cake was “fine.”", "The galley outdid itself, and then ran out of forks.", "Someone cried through the vows. It was the chief engineer.", "The flower kid stole the show and also a dinner roll.", "Somebody dimmed the lights for the stars. Everyone agreed it was good luck."], "toast": [" that lasted eleven minutes.", " about their own divorce.", " and then fell into the gift table.", " to a different couple."] } },
       "after": [
         4,
         9
@@ -5239,6 +5241,11 @@
   "calendar": {
     "_note": "Ship birthdays and holidays (v0.48). A ship year is family.daysPerYear days. Holidays fall on a day of the ship year.",
     "birthdayMood": 5,
+    "milestones": { "_about": "v0.249: big birthdays get a party in the mess (coming of age at 16, 18, 21, and every ten years from 30). A partner forgets now and then. At 16, a civilian may sign up for the fleet on their birthday.", "ages": [16, 18, 21, 30, 40, 50, 60, 70, 80, 90, 100], "partyMood": 10, "guestMood": 3, "forget": 0.05, "forgetMood": -6, "forgetRel": -5, "signUp": 0.5, "foodPerGuest": 0.5 },
+    "bigNames": { "_about": "v0.249: big names are the captain, councillors and department heads. Their weddings and big birthdays are for the whole ship.", "shipMood": 3 },
+    "net": { "_about": "v0.249: Gale Net, the ship's message board. Crew post about their lives; friends reply.", "keep": 150, "postChance": 0.6, "replyMax": 3,
+      "posts": { "birthday": ["Another trip around the ship's sun. Thanks for the cake, everyone.", "Turned {age} today. Feeling about {age2}.", "Birthday! Please stop singing."], "wedding": ["Married {partner} today. Still can't believe it.", "Thank you all for coming. Best day of our lives."], "ashore": ["Shore leave at {place}! Real ground under my feet.", "Back from {place}. Sunburnt. Worth it."], "pet": ["{pet} is home!! Thank you to whoever found them.", "Welcome home {pet}. Never do that again."], "promotion": ["Promoted to {rank} today. Drinks are on me (rationed)."], "baby": ["Welcome to the ship, little one."], "adopt": ["Meet {pet}, the newest member of the crew."] },
+      "replies": ["Congratulations!", "So happy for you!", "❤️", "About time!", "You deserve it.", "Pics or it didn't happen.", "Save me some cake.", "Wonderful news.", "🎉🎉🎉", "Proud of you."] },
     "friendMood": 1,
     "holidays": [
       {
