@@ -1,5 +1,12 @@
 # Build log
 
+## v0.253.0 — the DNA/Mind Vault (Dec 18, 2026)
+- **The gene vault is now the DNA/Mind Vault**, with two tabs: **🧬 DNA** (as before) and **🧠 Minds**.
+- **Back up anyone** (people and AutoMachs) at a working AI core: about half a day. A backup keeps their skills, memories and relationships as they are at that moment; anything after it would be lost if it were ever restored. Clones still get only the DNA.
+- **Minds tab**: everyone with when they were last backed up (or never), out-of-date warnings (over 30 days), and the dead whose backups are kept. Filter (backed up, never, out of date, AutoMachs, dead) and sort (name, oldest, newest).
+- **Standing rule**: back up anyone whose backup is older than 30 days (a few a day).
+- What a backup is for comes next: restoring an AutoMach that was destroyed, and uploading a person into an AutoMach body (step 13).
+- Numbers: data/automachs.json (minds). Switch: minds.
 ## v0.252.0 — robots in the world (Dec 18, 2026)
 - **Every station and village market has a 🤖 Robots section**: a few ready-built AutoMachs for sale each week (credits), the robots working for that place, and our own AutoMachs to sell. You need room in a Robotics bay to buy one.
 - **Robotics yards**: some places are yards, with an extra (often ★ top-tier) robot for sale; while we're in a yard's system, ★ parts can be fitted without our own robotics engineer.

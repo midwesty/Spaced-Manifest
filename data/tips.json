@@ -1535,6 +1535,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:minds",
+   "cat": "crew",
+   "title": "Minds",
+   "text": "The vault now keeps minds as well as DNA. Back someone up at a working AI core (about half a day) and their skills, memories and relationships are saved as they are now; anything after the last backup would be lost if it were restored. Switch on the standing rule to keep everyone's backup fresh. Filter and sort to see who's never been backed up or is out of date.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

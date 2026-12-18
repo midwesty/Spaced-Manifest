@@ -1315,3 +1315,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] A station market shows 🤖 Robots: for sale, working here, sell ours; buy one (needs bay room); sell one back.
 - [ ] Buy a robot's freedom: credits go, the faction reacts; sometimes it joins as free paid crew.
 - [ ] A dormant AutoMach from salvage shows under Crew → AutoMachs with Wake it.
+## v0.253 — DNA/Mind Vault
+- [ ] Crew → Animals → Open the DNA/Mind Vault: DNA and Minds tabs.
+- [ ] Back someone up: "Backing up…", then "Backed up today" with a count of memories. Filters and sorting work.
+- [ ] Switch on the standing rule; out-of-date backups refresh over the next days.

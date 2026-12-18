@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.253.0",
+   "date": "Dec 18, 2026",
+   "title": "the DNA/Mind Vault",
+   "items": [
+    "The gene vault is now the DNA/Mind Vault, with two tabs: 🧬 DNA (as before) and 🧠 Minds.",
+    "Back up anyone (people and AutoMachs) at a working AI core: about half a day. A backup keeps their skills, memories and relationships as they are at that moment; anything after it would be lost if it were ever restored. Clones still get only the DNA.",
+    "Minds tab: everyone with when they were last backed up (or never), out-of-date warnings (over 30 days), and the dead whose backups are kept. Filter (backed up, never, out of date, AutoMachs, dead) and sort (name, oldest, newest).",
+    "Standing rule: back up anyone whose backup is older than 30 days (a few a day).",
+    "What a backup is for comes next: restoring an AutoMach that was destroyed, and uploading a person into an AutoMach body (step 13).",
+    "Numbers: data/automachs.json (minds). Switch: minds."
+   ]
+  },
+  {
    "v": "v0.252.0",
    "date": "Dec 18, 2026",
    "title": "robots in the world",

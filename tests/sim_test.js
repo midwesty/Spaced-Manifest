@@ -4746,6 +4746,17 @@ SIM.advance(1440 * 2); sane(SIM.S);
   // dormant salvage
   A.D.am.world.dormantChance = 1; A.amDormantFrom('a dead freighter'); ok((S.amDormant || []).length === 1, 'salvage can hold a dormant AutoMach'); A.D.am.world.dormantChance = 0.15;
 }
+// ---- 247. v0.253: the Mind Vault ----
+{
+  const A = freshSim(); A.newGame(2530); A.createCaptain({ name: { first: 'M', last: 'V' } }); const S = A.S; S.rooms.forEach(r => { r.built = true; r.cond = 100; }); A.relink();
+  const cap = S.people[S.captain]; ok(A.mindWhy(cap.id) === '' || /AI core/.test(A.mindWhy(cap.id)), 'backups need an AI core (' + A.mindWhy(cap.id) + ')');
+  if (A.mindWhy(cap.id) === '') {
+    cap.plog = [{ t: 0, text: 'Took command.' }]; ok(A.backupMind(cap.id) === '' && /Already/.test(A.mindWhy(cap.id)), 'a backup starts');
+    A.advance(A.DAY); const i = A.mindInfo(cap.id); ok(i.has && i.days === 0 && i.memories >= 1 && !i.busy, 'and finishes in about half a day');
+    S.t += 40 * A.DAY; ok(A.mindInfo(cap.id).stale, 'old backups go out of date');
+    A.setMindRule(true); A.advance(A.DAY * 2); ok(!A.mindInfo(cap.id).stale, 'the standing rule keeps them fresh');
+  }
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

@@ -39,6 +39,10 @@
   "pasts": ["A work order for a mining crew that no longer exists.", "A child's drawing saved in its memory, unlabelled.", "Eleven years of the same shift on a freighter called the Tamsin.", "Someone kept telling it, “You did good.” It doesn't know who.", "A half-finished message: “If you find this, tell her I—”", "Coordinates for a place that isn't on any chart.", "A long list of names, each one crossed out."],
   "_placeholder": true
  },
+ "minds": {
+  "_about": "v0.253: the DNA/Mind Vault's Minds side. Anyone (people and AutoMachs) can be backed up at a working AI core; it takes about half a day. A backup holds skills, memories and relationships as they were then; anything since is lost if it's ever restored. The standing rule backs up anyone whose backup is older than autoEvery days.",
+  "room": "ai_core", "backupHours": 12, "stale": 30, "autoEvery": 30, "keepMemories": 12, "_placeholder": true
+ },
  "frames": [
   { "id": "worker", "label": "Worker", "about": "A steady all-rounder for the rooms.", "size": 2, "height": 1.0, "cost": { "metals": 40, "parts": 20 }, "power": 1, "weight": 10, "slots": 6, "base": { "work": 3, "strength": 2, "speed": 2, "armor": 2, "sensors": 1, "smarts": 2 }, "fits": ["labor", "tech", "farm"], "shape": "box", "_placeholder": true },
   { "id": "scout", "label": "Scout", "about": "Light, quick and sharp-eyed: missions and scans.", "size": 1, "height": 0.8, "cost": { "metals": 30, "parts": 25 }, "power": 1, "weight": 7, "slots": 5, "base": { "work": 1, "strength": 1, "speed": 4, "armor": 1, "sensors": 4, "smarts": 2 }, "fits": ["scout"], "shape": "slim", "_placeholder": true },
