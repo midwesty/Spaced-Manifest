@@ -379,7 +379,7 @@ def steps(pg, name):
             pg.click('#grtvoff'); pg.click('#grtvx'); pg.evaluate("GROOM.current().use('jukebox')"); pg.wait_for_selector('.jk-modal', timeout=3000)
             pg.locator('.jk-modal').screenshot(path=f'{SHOTS}/{name}_5gr3_jukebox.png')
             if 'Dock Lights' not in pg.inner_text('.jk-catalogue'): errors.append(f'{name}: the house song made from notes is not on the jukebox')   # v0.228
-            pg.locator('.jk-catalogue button').first.click(); pg.click('#jkCloseBtn'); pg.wait_for_timeout(200)
+            pg.locator('.jk-catalogue .jk-queue-btn').first.click(); pg.click('#jkCloseBtn'); pg.wait_for_timeout(200)
             pg.wait_for_function("!document.querySelector('.grpill').hidden", timeout=5000); pg.click('#grpillb'); pg.wait_for_selector('#gpskip', timeout=3000)   # v0.228: the media pill
             pg.screenshot(path=f'{SHOTS}/{name}_5gr3b_pill.png', full_page=False); pg.click('#gpskip'); pg.wait_for_timeout(500)
             if not pg.evaluate("document.querySelector('.grpill').hidden"): errors.append(f'{name}: the pill stayed up after skipping the only song')
