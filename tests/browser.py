@@ -393,6 +393,8 @@ def steps(pg, name):
             if pg.locator('#cdleave').count(): pg.click('#cdleave'); pg.wait_for_timeout(200)
             pg.evaluate("GROOM.current().place(1.5, -0.8)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('pool')"); pg.wait_for_selector('#plgo', timeout=3000)   # v0.217: pool
             pg.click('#plgo'); pg.wait_for_selector('.plview canvas', timeout=5000); pg.wait_for_timeout(800)
+            if not pg.locator('.plview.plroom').count(): errors.append(f'{name}: pool is not drawn in the Game Room')   # v0.230
+            pg.click('#plmoreb'); pg.wait_for_selector('#plmore:not([hidden])', timeout=2000); pg.click('#plmoreb')
             pg.screenshot(path=f'{SHOTS}/{name}_5gr5_pool.png', full_page=False)
             if pg.locator('#plshoot').count(): pg.click('#plshoot')
             pg.wait_for_function("UI_DEBUG.poolNow && !UI_DEBUG.poolNow.state().anim", timeout=15000)

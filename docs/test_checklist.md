@@ -1225,3 +1225,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Installed app: click the room, move the mouse to turn, Esc frees it; open the jukebox: the mouse comes back.
 - [ ] Phone: the thumb stick walks; drag elsewhere to look.
 - [ ] Settings → Game Room: looking around changes the mode next time you enter.
+## v0.230 — pool in the room
+- [ ] Start pool in a bar: the room and people show around the table; all three cameras line up with the room.
+- [ ] ⚙ More opens lift, power style and shots; 🎯 Best shot aims.

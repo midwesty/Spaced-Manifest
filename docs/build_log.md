@@ -1,5 +1,9 @@
 # Build log
 
+## v0.230.0 — pool in the room, with a slimmer control bar (Dec 17, 2026)
+- **Pool is played in the Game Room itself**: the bar, the people walking around, the walls and the window all show around the table, like at the card table. The room's own copy of the table steps aside while you play, and the room's top bar hides so the game's has room.
+- **One slim control bar**: spin, power and Shoot sit on one row. ⚙ More opens a pop-out with lift (jump shots), the power style and the list of suggested shots; 🎯 Best shot aims at the top suggestion straight away. The view shifts up so the table sits clear of the bar.
+- Fixed: the TV on the wall could read "📺 undefined" between programmes.
 ## v0.229.0 — looking around in the Game Room, three ways (Dec 17, 2026)
 - **Settings → Game Room: looking around**:
   - **Automatic** (the default): mouse look in the installed app, drag to look in a browser, and the thumb stick on touch screens.

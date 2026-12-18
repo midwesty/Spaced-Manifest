@@ -3626,6 +3626,9 @@ function openPitch(v, ctx, at, tx) {   // v0.222: Pitch: you and a partner (whoe
       onEnd: G2 => { const res = {}; for (const p of G2.players) if (!/^CAM/.test(p.id)) res[p.id] = 0; SIM.cardsSettle(v.id, res, 0, 'pitch'); if (G2.over.team === 0) toast('You and ' + partner.name + ' win at Pitch!'); },
       again: () => { if (UI.ptNow) UI.ptNow.close(); play(); }, onLeave: () => { UI.ptNow = null; } }); };
   toast('You partner with ' + partner.name + ', against ' + o1.name + ' and ' + o2.name + '.'); play(); }
+function poolInRoom() {   // v0.230: where the pool table stands in the room, so the room shows around the game
+  if (!UI.room || !UI.room.itemById || UI.settings.poolRoom === false) return null; const it = UI.room.itemById('pool'); if (!it) return null;
+  return Object.assign(it, { y: 0.94, s: 2.6 / 2.24, hide: 'pool', cam: c => { if (UI.room) UI.room.camOverride(c); } }); }
 function openTourney(v, ctx, skill) {   // v0.224: a pool tournament: a bracket of you and the crew in the room; crew matches settle by skill, yours you play
   const side = ctx.host.querySelector('#grside'), cap = S.people[S.captain], name = pid => pid === 'me' ? 'You' : /^CAM/.test(pid) ? 'CAM' : S.people[pid] ? nameFor(S.people[pid]) : 'someone'; SIM.wallet(cap); tip('panel:tourney');
   const GN = { eight: '8-ball', nine: '9-ball' };
@@ -3660,7 +3663,7 @@ function openTourney(v, ctx, skill) {   // v0.224: a pool tournament: a bracket 
     side.hidden = false; side.querySelector('#tuh').focus(); side.querySelector('#tuhide').onclick = () => { side.hidden = true; };
     const e = side.querySelector('#tuend'); if (e) e.onclick = () => { UI.tour = null; side.hidden = true; };
     const pl = side.querySelector('#tuplay'); if (pl) pl.onclick = () => { side.hidden = true; const opp = mine.a === 'me' ? mine.b : mine.a, G = POOL.newGame(T.game, [{ id: 'me', name: 'You' }, { id: opp, name: name(opp) }], (S.seed || 1) * 17 + Math.floor(S.t) + Date.now() % 991); let fin = false;
-      UI.poolNow = POOLUI.open({ host: ctx.host, G, me: 'me', npcSkill: skill, settings: { power: UI.settings.poolPower || 'pull', meterSpeed: UI.settings.poolMeter || 1 }, saveStyle: (a, b) => { UI.settings.poolPower = a; UI.settings.poolMeter = b; saveSettings(); }, ui: { announce, sound: x => AUDIO.play(x), toast },
+      UI.poolNow = POOLUI.open({ inRoom: poolInRoom(), host: ctx.host, G, me: 'me', npcSkill: skill, settings: { power: UI.settings.poolPower || 'pull', meterSpeed: UI.settings.poolMeter || 1 }, saveStyle: (a, b) => { UI.settings.poolPower = a; UI.settings.poolMeter = b; saveSettings(); }, ui: { announce, sound: x => AUDIO.play(x), toast },
         onEnd: G2 => { fin = true; mine.w = G2.over.winner === 'me' ? 'me' : opp; toast(mine.w === 'me' ? 'You go through!' : name(opp) + ' knocks you out.'); },
         onLeave: () => { UI.poolNow = null; if (!fin && !mine.w) { mine.w = opp; toast('You walked away: ' + name(opp) + ' goes through.'); } run(); } }); };
     if (out) setTimeout(() => { if (UI.tour === T && !T.done) run(); }, 600); }
@@ -3738,7 +3741,7 @@ function openPool(v, ctx) {   // v0.217: pick a game and who you play (the crew 
   function play(game, opp, stake) { const fl = fleetHere(), players = [{ id: 'me', name: 'You' }].concat(opp.map(id => /^fl:/.test(id) ? { id: id.slice(3), name: (fl.find(q => q.id === id.slice(3)) || {}).cap || 'A captain', remote: true } : { id, name: /^CAM/.test(id) ? 'CAM' : name(id) }));
     const G = POOL.newGame(game, players, (S.seed || 1) * 31 + Math.floor(S.t) + (Date.now() % 997));
     UI.poolPub = players.some(p => p.remote) ? { game, seed: G.seed, players: players.map(p => ({ id: p.id, name: p.id === 'me' ? (cap ? nameFor(cap) : 'Captain') : p.name })), log: [] } : null;
-    UI.poolNow = POOLUI.open({ logShot: (sh, by) => { if (UI.poolPub && UI.poolPub.seed === G.seed && UI.poolPub.log.length < 160) UI.poolPub.log.push({ sh, by }); }, host: ctx.host, G, me: 'me', npcSkill: skill, settings: { power: UI.settings.poolPower || 'pull', meterSpeed: UI.settings.poolMeter || 1 }, saveStyle: (a, b) => { UI.settings.poolPower = a; UI.settings.poolMeter = b; saveSettings(); },
+    UI.poolNow = POOLUI.open({ inRoom: poolInRoom(), logShot: (sh, by) => { if (UI.poolPub && UI.poolPub.seed === G.seed && UI.poolPub.log.length < 160) UI.poolPub.log.push({ sh, by }); }, host: ctx.host, G, me: 'me', npcSkill: skill, settings: { power: UI.settings.poolPower || 'pull', meterSpeed: UI.settings.poolMeter || 1 }, saveStyle: (a, b) => { UI.settings.poolPower = a; UI.settings.poolMeter = b; saveSettings(); },
       ui: { announce, sound: x => AUDIO.play(x), toast },
       onEnd: G2 => { const res = {}; if (stake) { const pot = stake * G2.players.length; for (const p of G2.players) if (!/^CAM/.test(p.id)) res[p.id] = (p.id === G2.over.winner ? pot : 0) - stake; } else for (const p of G2.players) if (!/^CAM/.test(p.id)) res[p.id] = 0; SIM.cardsSettle(v.id, res, 0, 'pool'); if (UI.room) UI.room.credits(); },
       again: () => { if (UI.poolNow) UI.poolNow.close(); play(game, opp, stake); },
@@ -3850,7 +3853,7 @@ async function openRemotePool(room, ctx) {   // v0.218: a fleetmate's pool table
   tip('panel:pool'); const mine = pool.players.some(p => p.id === F.id);
   const G = POOL.replay(POOL.newGame(pool.game, pool.players.map(p => p.id === F.id ? { id: p.id, name: 'You' } : { id: p.id, name: p.name, remote: true }), pool.seed), pool.log); let fed = pool.log.length;
   toast(mine ? 'You step up to the table.' : 'You watch the game. (They didn’t rack you in this time.)');
-  const V = POOLUI.open({ host: ctx.host, G, me: F.id, settings: { power: UI.settings.poolPower || 'pull', meterSpeed: UI.settings.poolMeter || 1 }, saveStyle: (a, b) => { UI.settings.poolPower = a; UI.settings.poolMeter = b; saveSettings(); },
+  const V = POOLUI.open({ inRoom: poolInRoom(), host: ctx.host, G, me: F.id, settings: { power: UI.settings.poolPower || 'pull', meterSpeed: UI.settings.poolMeter || 1 }, saveStyle: (a, b) => { UI.settings.poolPower = a; UI.settings.poolMeter = b; saveSettings(); },
     ui: { announce, sound: x => AUDIO.play(x), toast }, sendShot: sh => { RP.ps = { n: fed, sh }; fed++; },
     onLeave: () => { UI.poolNow = null; RP.ps = null; } });
   if (!V) return; UI.poolNow = V;

@@ -71,7 +71,7 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
     - Mouse look (desktop): click the room once and the mouse turns you with no button held, like a PC game; Esc gives the mouse back.
     - Phones: a thumb stick on the left to walk, and drag on the right to look.
     - WASD stays as it is. Default: mouse look in the installed app, drag to look in a browser, thumb stick on phones; you can change it in Settings.
-  - **Batch 3, pool:**
+  - **Batch 3, pool (v0.230 built):**
     - A slimmer bottom bar (one row, extras in a ⚙ pop-out), and the camera fits the table above it.
     - Pool is played inside the Game Room scene, so the bar and people show around the table.
   - **Batch 4, cards and roulette:**

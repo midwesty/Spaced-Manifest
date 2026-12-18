@@ -678,3 +678,11 @@ body.calm .plview .plcap { transition:none }
 /* v0.229 the thumb stick */
 .groom .grstick { position:absolute; left:18px; bottom:calc(70px + env(safe-area-inset-bottom, 0px)); width:120px; height:120px; border-radius:50%; background:#ffffff14; border:2px solid #ffffff40; z-index:3; touch-action:none; display:flex; align-items:center; justify-content:center }
 .groom .grknob { width:52px; height:52px; border-radius:50%; background:#7fd3ffaa; border:2px solid #fff; pointer-events:none; transition:transform .05s }
+/* v0.230 slimmer pool controls */
+.plview .plctl { flex-wrap:nowrap; align-items:center; padding:6px 8px; gap:8px; overflow:visible }
+.plview .plctl .plpowbox { min-width:0; flex-wrap:nowrap } .plview .plctl .plpowbox input[type=range] { flex:1; min-width:80px }
+.plview .plmore { position:absolute; right:0; bottom:calc(100% + 6px); width:min(360px, 94vw); max-height:60vh; overflow:auto; background:#0f1626f4; border:1px solid #ffffff30; border-radius:12px; padding:8px; display:flex; flex-direction:column; gap:8px }
+.plview .plmore[hidden] { display:none }
+@media (max-width: 640px) { .plview .plpullhint { display:none } .plview .plctl { flex-wrap:wrap } }
+.plview.plroom { background:transparent } .plview.plroom .plcanvas { background:transparent }
+.groom.ingame .grtop, .groom.ingame .grhelp, .groom.ingame .grprompt, .groom.ingame .grlivebox, .groom.ingame .grstick { visibility:hidden }
