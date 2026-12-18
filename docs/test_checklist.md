@@ -1231,3 +1231,5 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.231 — table feel
 - [ ] Blackjack: cards slide in one by one, the dealer's hole card flips, a banner shows the result; chips sit on the 3D table; a drone deals.
 - [ ] Roulette: the wheel on the table spins and lands on the same number as the panel.
+## v0.232 — slots look
+- [ ] Both machines light up; wins pulse; a big win drops coins. With Reduce motion on, the lights hold still.

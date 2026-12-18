@@ -78,7 +78,7 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
     - Red Dead–style dealing: card by card, the dealer flips last, players think, chips slide.
     - Result banners, sounds and a visible dealer (crew staff, or a CAM drone).
     - A 3D roulette wheel on the table.
-  - **Batch 5, slots:** the Vegas LCD look back: glow, chasing lights, pulsing wins, a coin shower. Under 3 flashes a second; off with Reduce motion.
+  - **Batch 5, slots (v0.232 built):** the Vegas LCD look back: glow, chasing lights, pulsing wins, a coin shower. Under 3 flashes a second; off with Reduce motion.
   - **Batch 6, the room:**
     - something going by the window most of the time
     - sit on any couch or chair

@@ -694,3 +694,19 @@ body.calm .plview .plcap { transition:none }
 .cdbanner.good { border-color:#ffd84a; box-shadow:0 0 30px #ffd84a66 } .cdbanner .cdbig { font-size:1.7rem; font-weight:800; letter-spacing:.02em } .cdbanner.good .cdbig { color:#ffd84a } .cdbanner .cdsmall { font-size:.9rem; margin-top:2px }
 @keyframes cdpop { from { transform:translate(-50%, -50%) scale(.6); opacity:0 } to { transform:translate(-50%, -50%) scale(1); opacity:1 } }
 body.calm .cdbanner { animation:none }
+/* v0.232 the slots, Vegas style: chasing lights (never faster than about 2 flashes a second), glowing reels, pulsing wins, coins on a big win. Reduce motion stops all of it. */
+.slpanel .slcab { position:relative; border-radius:14px; padding:6px; margin:6px 0; background:radial-gradient(circle at 50% 0, #2a1a4a, #0a0612); border:3px solid #c8a24a; box-shadow:0 0 18px #c8a24a66, inset 0 0 22px #000 }
+.slpanel .slcab.th-brain { background:radial-gradient(circle at 50% 0, #5a1a5a, #12041a); border-color:#ff66ff; box-shadow:0 0 26px #ff66ffaa, 0 0 60px #00ffff33, inset 0 0 22px #000 }
+.slpanel .slmarq { display:flex; justify-content:space-between; padding:2px 8px } .slpanel .slmarq i { width:9px; height:9px; border-radius:50%; background:#ffd84a; box-shadow:0 0 6px #ffd84a; opacity:.35; animation:slchase 1.6s steps(1) infinite }
+.slpanel .th-brain .slmarq i { background:#ff66ff; box-shadow:0 0 8px #ff66ff } .slpanel .th-brain .slmarq i:nth-child(3n) { background:#00ffff; box-shadow:0 0 8px #00ffff } .slpanel .th-brain .slmarq i:nth-child(3n+1) { background:#ffdd00; box-shadow:0 0 8px #ffdd00 }
+.slpanel .slmarq i:nth-child(4n+1) { animation-delay:0s } .slpanel .slmarq i:nth-child(4n+2) { animation-delay:.4s } .slpanel .slmarq i:nth-child(4n+3) { animation-delay:.8s } .slpanel .slmarq i:nth-child(4n) { animation-delay:1.2s }
+@keyframes slchase { 0% { opacity:1 } 25% { opacity:.35 } }
+.slpanel .th-classic .slmarq i { animation-duration:2.4s }
+.slpanel .slreel { box-shadow:inset 0 0 12px #000, 0 0 8px #ffffff22 } .slpanel .th-brain .slreel { border-color:#ff66ff }
+.slpanel .slcab.won .slcell.on { animation:slpulse .7s ease-in-out infinite alternate; box-shadow:0 0 14px currentColor }
+@keyframes slpulse { from { transform:scale(1) } to { transform:scale(1.08) } }
+.slpanel .slcab.won { animation:slglow 1.4s ease-in-out infinite alternate } @keyframes slglow { from { filter:brightness(1) } to { filter:brightness(1.25) } }
+.slpanel .slcoins { position:absolute; inset:0; overflow:hidden; pointer-events:none } .slpanel .slcoins b { position:absolute; top:-30px; font-size:1.4rem; animation:slcoin 1.8s ease-in forwards }
+@keyframes slcoin { to { transform:translateY(320px) rotate(360deg); opacity:.2 } }
+body.calm .slpanel .slmarq i, body.calm .slpanel .slcab.won, body.calm .slpanel .slcab.won .slcell.on { animation:none } body.calm .slpanel .slmarq i { opacity:.8 }
+@media (prefers-reduced-motion: reduce) { .slpanel .slmarq i, .slpanel .slcab.won, .slpanel .slcab.won .slcell.on, .slpanel .slcoins b { animation:none } }

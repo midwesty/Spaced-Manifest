@@ -1,5 +1,10 @@
 # Build log
 
+## v0.232.0 — the slot machines get their Vegas look back (Dec 17, 2026)
+- **Lit-up cabinets**: chasing marquee lights above and below the reels, glowing frames, and a bright neon look on Brain 'Splosion (pink, cyan and gold). Classic Space Slots is calmer: gold lights that chase more slowly.
+- **Wins pulse**: the winning symbols pulse and glow, and the whole cabinet brightens.
+- **Big wins** (5× your spin or more) get a coin shower.
+- **Safe for everyone**: no light ever flashes more than about twice a second, well under the 3-a-second seizure-safety line. Reduce motion (in the game, or on your device) stops all of it, leaving the lights steady.
 ## v0.231.0 — cards and roulette that feel like a real table (Dec 17, 2026)
 - **Cards are dealt one at a time**: each card slides in from the dealer with a short pause, and the dealer's hole card flips over at the end of a blackjack hand. On the Hold'em board, the flop, turn and river arrive the same way.
 - **The crew take a moment to think** (about 1–2 seconds) before they hit, stand, call or fold.
