@@ -1,5 +1,10 @@
 # Build log
 
+## v0.258.0 — the Scrap Pit with fleetmates (Dec 18, 2026)
+- **With fleetmates** (on the Scrap Pit screen): **Gather a Pit fight** with your AutoMach, and fleetmates **Join** with theirs. When you start, it's your team against as many AI fighters as there are of you (2v2, 3v3…), on the same fleet-battle machinery as fleet battles (the host referees; everyone sees the same fight).
+- Each player's AutoMach shows as itself in the dome. Everyone who wins earns the duel prize, renown and rank on their own ship; wear and charge apply to each player's AutoMach.
+- Pit lobbies also show in the fleet battle list (Space → Comms) as "🥊 a Scrap Pit fight"; joining from there opens the Pit screen to pick your AutoMach.
+- Fleetmates fighting each other (PvP) and betting on each other's fights are next on the list for the Pit.
 ## v0.257.0 — the Scrap Pit (Dec 18, 2026)
 - **A door in the Game Room** on the wall you face at the Poojectile machine, between the corner plant and the machine, under a pink **SCRAP PIT** neon sign. Walk up and use it (or Crew → AutoMachs → 🥊 The Scrap Pit).
 - **The Pit screen**: your rank and renown, wins and losses, best wave and best streak, rivals you keep meeting, achievements and the trophies on the bar shelf. Pick a charged, healthy AutoMach, a mode and an optional bet of the captain's credits (pays 2×).

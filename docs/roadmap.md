@@ -109,7 +109,8 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
     - [x] 13. Mind upload: living people into empty AutoMach bodies, moving bodies, restoring the dead and destroyed from backups (v0.255)
     - [x] 14. Companions: chimera builder, auras, who it goes with and how it rides (v0.256) → **check in with Mat**
     - [x] 15. Scrap Pit: the door and neon sign, the dome, endless Gauntlet, duels, bets, rank and trophies (v0.257)
-    - [ ] 16. Scrap Pit with fleetmates → check in
+    - [x] 16. Scrap Pit with fleetmates: co-op lobbies (2v2, 3v3 vs AI) (v0.258) → **check in with Mat**
+    - [ ] Later for the Pit: PvP between fleetmates, betting on fleetmates' fights, ground/air berths in the dome
     - [ ] 17. Hull Running prototype (all four chassis, one track, NPC racers, auto-sim) → stop for Mat to test
   - [x] 7. Bigger songs: fleet sheet version 7 (v0.244)
   - [x] 8. Item 6: fleet service and civilians (v0.245)

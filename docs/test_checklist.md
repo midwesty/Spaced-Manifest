@@ -1335,3 +1335,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] In the Game Room, the SCRAP PIT door is between the corner plant and the Poojectile machine; using it opens the Pit.
 - [ ] Enter a Gauntlet: the dome, the crowd, AutoMachs on both sides; moves named for fights; auto-fight works.
 - [ ] Win a wave: credits, Next wave keeps the damage; Retire ends the run. Rank and best wave update.
+## v0.258 — Scrap Pit with fleetmates
+- [ ] With a fleetmate: one gathers a Pit fight with an AutoMach, the other joins with theirs; the host starts; both see the same fight with both AutoMachs.
+- [ ] Afterwards each ship gets its own prize and the Pit screen comes back.
