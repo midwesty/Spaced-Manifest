@@ -362,6 +362,7 @@ def steps(pg, name):
             vid = pg.evaluate("(() => { const S = SIM.S; let v = SIM.venues()[0]; if (!v) { const r = S.rooms.find(x => x.built && !['cryo_bay', 'bridge', 'quarters'].includes(x.type)); window._grType = [r.uid, r.type]; r.type = 'lounge'; v = SIM.venues()[0]; } return v ? v.id : null; })()")
             pg.evaluate(f"UI_DEBUG.openVenue('{vid}')"); pg.wait_for_selector('.groom canvas', timeout=8000); pg.wait_for_timeout(1500)
             pg.screenshot(path=f'{SHOTS}/{name}_5gr_room.png', full_page=False)
+            if pg.evaluate("matchMedia('(pointer:coarse)').matches") and not pg.locator('#grstick').count(): errors.append(f'{name}: no thumb stick on a touch screen')   # v0.229
             pg.evaluate("GROOM.current().place(-5.2, 2.6)"); pg.wait_for_timeout(400)
             if pg.evaluate("GROOM.current().debug().near") != 'bar': errors.append(f'{name}: the bar is not usable from in front of it')
             pg.click('#gruse'); pg.wait_for_selector('[data-grbuy]', timeout=4000); pg.evaluate("SIM.wallet(SIM.S.people[SIM.S.captain]); SIM.S.people[SIM.S.captain].cr = 200"); pg.click('[data-grbuy="slurry_cola"]'); pg.wait_for_timeout(300)
