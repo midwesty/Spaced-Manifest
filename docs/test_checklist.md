@@ -1240,3 +1240,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.234 — jukebox and TV
 - [ ] Jukebox → ➕ Add a song: the form opens on top of the room; the song shows up on the jukebox.
 - [ ] In a fleetmate's bar with their TV on: the pill → 🗳 Vote to skip; their TV moves on.
+## v0.235 — quick fixes
+- [ ] Live view: Inside / Outside / Space tabs all reachable with a fleetmate online.
+- [ ] Settings → Mic test: three recordings, pick one; a voice note then sounds clear from the start.
+- [ ] Cards show four colours and suit letters; Settings can switch back to two colours.
+- [ ] Game Room: TV on → the soundtrack fades; crew don't start songs over the TV.

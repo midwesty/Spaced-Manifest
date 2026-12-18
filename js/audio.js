@@ -3,7 +3,7 @@
    Browsers only allow sound after the player taps something, so unlock() runs on the first tap. */
 (function (root) {
 'use strict';
-let M = null, ctx = null, master = null, musicGain = null, sfxGain = null;
+let M = null, ctx = null, master = null, musicGain = null, sfxGain = null, rduck = 1, rdT = 0;
 let vol = { music: 0.6, sfx: 0.8, amb: 0.7, muted: false };
 let track = null, trackEl = null, synthTimer = null, synthNodes = [];
 const buffers = {};
@@ -22,7 +22,7 @@ function unlock() {
 }
 function apply() {
   if (!ctx) return;
-  master.gain.value = vol.muted ? 0 : 1; musicGain.gain.value = vol.music * duck; sfxGain.gain.value = vol.sfx; if (ambGain) ambGain.gain.value = vol.amb == null ? 0.7 : vol.amb;
+  master.gain.value = vol.muted ? 0 : 1; musicGain.gain.value = vol.music * duck * rduck; sfxGain.gain.value = vol.sfx; if (ambGain) ambGain.gain.value = vol.amb == null ? 0.7 : vol.amb;
   if (trackEl) trackEl.volume = vol.muted ? 0 : vol.music * ((M.music[track] || {}).volume || 1);
 }
 function setVolume(kind, v) { vol[kind] = v; apply(); }
@@ -170,7 +170,10 @@ function ambient(near) {
   const keep = Object.entries(want).filter(([, v]) => v > 0.02).sort((a, b) => b[1] - a[1]).slice(0, max);
   for (const k of Object.keys(AMB)) if (!keep.some(([kk]) => kk === k)) ambStop(k);
   for (const [k, v] of keep) { const a = AMB[k] || ambStart(k, A[k]); a.out.gain.setTargetAtTime(v * (A[k].volume == null ? 0.5 : A[k].volume), ctx.currentTime, 0.3); }
-  const close = keep.length ? keep[0][1] : 0; duck = 1 - 0.35 * close; if (musicGain) musicGain.gain.setTargetAtTime(vol.music * duck, ctx.currentTime, 0.5); return keep.map(([k]) => k); }
+  const close = keep.length ? keep[0][1] : 0; duck = 1 - 0.35 * close; if (musicGain) musicGain.gain.setTargetAtTime(vol.music * duck * rduck, ctx.currentTime, 0.5); return keep.map(([k]) => k); }
 function ambientOff() { for (const k of Object.keys(AMB)) ambStop(k); duck = 1; if (musicGain) musicGain.gain.value = vol.music; }
-root.AUDIO = { init, unlock, play, music, stopMusic, setVolume, setMuted, settings, ambient, ambientOff, ambientInfo: () => Object.keys(AMB) };
+/* rduck declared at the top */ // v0.235: the soundtrack steps aside while a jukebox song or the Game Room TV is playing, and comes back a few seconds after
+function roomDuck(on) { clearTimeout(rdT); const apply = v => { rduck = v; if (musicGain && ctx) musicGain.gain.setTargetAtTime(vol.music * duck * rduck, ctx.currentTime, 0.8); };
+  if (on) { if (rduck !== 0) apply(0); } else if (rduck !== 1) rdT = setTimeout(() => apply(1), 3000); }
+root.AUDIO = { init, unlock, play, music, stopMusic, roomDuck, setVolume, setMuted, settings, ambient, ambientOff, ambientInfo: () => Object.keys(AMB) };
 })(window);

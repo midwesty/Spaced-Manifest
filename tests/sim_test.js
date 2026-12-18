@@ -4526,6 +4526,12 @@ SIM.advance(1440 * 2); sane(SIM.S);
   for (const x of J.songs.filter(y => y.synth)) { const P = SY.plan(x.synth); ok(P.ev.length > 100 && P.len > 30 && P.len < 300, x.title + ': a playable song (' + P.ev.length + ' notes, ' + Math.round(P.len) + ' s)');
     const bad = []; for (const sec of Object.values(x.synth.sections)) for (const [part, str] of Object.entries(sec.parts)) for (const t of SY.parse(str)) if (t.p !== '-' && !(x.synth.drums || []).includes(part) && t.p.split('+').some(n => !SY.freq(n))) bad.push(t.p); ok(!bad.length, x.title + ': every note is readable (' + bad.slice(0, 3) + ')'); }
 }
+// ---- 235. v0.235: four-colour cards ----
+{
+  const K = require('../js/cards.js'), cols = ['s', 'c', 'h', 'd'].map(x => K.colour({ r: 10, s: x }));
+  ok(new Set(cols).size === 4, 'four-colour cards: every suit has its own colour (' + cols.join(' ') + ')');
+  ok(['s', 'c', 'h', 'd'].every(x => K.suitFace({ r: 12, s: x }).includes('<small>' + x.toUpperCase() + '</small>')), 'four-colour cards: each card also shows its suit letter');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

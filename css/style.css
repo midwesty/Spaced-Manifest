@@ -712,3 +712,7 @@ body.calm .slpanel .slmarq i, body.calm .slpanel .slcab.won, body.calm .slpanel 
 @media (prefers-reduced-motion: reduce) { .slpanel .slmarq i, .slpanel .slcab.won, .slpanel .slcab.won .slcell.on, .slpanel .slcoins b { animation:none } }
 /* v0.234: windows opened from inside the Game Room (voice notes, fleet music, adding a song) open on top of it, not behind */
 body:has(.groom) .sheet-back { z-index: 9100 } body:has(.groom) .sheet-back.sheetover { z-index: 9110 } body:has(.groom) .toast { z-index: 9200 }
+/* v0.235: the live view's "whose ship" picker gets its own row, so it never covers the Inside / Outside / Space tabs */
+.minihead .minitabs { min-width:max-content } .minisrcrow { padding:0 6px 4px } .minisrcrow .minisrc { width:100%; max-width:none; min-height:28px; padding:2px 6px; font-size:.8rem }
+/* v0.235: bigger suit marks, with the suit's letter underneath */
+.ccard i { font-size:1.55rem; line-height:1; display:flex; flex-direction:column; align-items:center } .ccard i small { font-size:.55rem; font-weight:700; letter-spacing:.05em; opacity:.85 } .ccard.red { color:inherit }

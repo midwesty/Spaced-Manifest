@@ -23,9 +23,11 @@ async function playSong(s, offset) {
 function next() { const s = J.queue.shift(); if (s) playSong(s); else { J.cur = null; J.playing = false; if (J.audio) { try { J.audio.pause(); } catch (e) {} } render(); if (J.o && J.o.onSong) J.o.onSong(null); } }
 function pause() { if (J.audio && J.playing) { J.audio.pause(); J.playing = false; render(); } }
 function resume() { if (J.audio && !J.playing && J.cur) { J.audio.play().then(() => { J.playing = true; render(); }).catch(() => {}); } }
-function queueSong(s, who) { const o = J.o, cost = o.cost || 1; if (J.queue.length >= (o.slots || 10)) return flash('The queue is full.');
+function queueSong(s, who, npc) { const o = J.o, cost = o.cost || 1; if (!npc) dropNpc();   // v0.235: a player's pick always beats the crew's if (J.queue.length >= (o.slots || 10)) return flash('The queue is full.');
   if (!who) { const er = o.spend(cost); if (er) return flash(er); if (o.remoteQueue) { o.remoteQueue(s); return flash('Queued “' + s.title + '” on the host’s jukebox.'); } }
-  J.queue.push(Object.assign({}, s, { by: who || 'you' })); flash((who ? who + ' put on ' : 'Queued ') + '“' + s.title + '”.'); if (!J.cur) next(); else render(); }
+  J.queue.push(Object.assign({}, s, { by: who || 'you', npc: !!npc })); flash((who ? who + ' put on ' : 'Queued ') + '“' + s.title + '”.'); if (!J.cur) next(); else render(); }
+function dropNpc() { const had = J.queue.length; J.queue = J.queue.filter(x => !x.npc); if (J.cur && J.cur.npc) next(); else if (had !== J.queue.length) render(); }
+const playerMusic = () => !!((J.cur && !J.cur.npc) || J.queue.some(x => !x.npc));
 function flash(m) { const o = J.o; if (o && o.announce) o.announce(m); const el = J.ov && J.ov.querySelector('#jkFlash'); if (el) { el.textContent = m; el.classList.add('on'); clearTimeout(flash.t); flash.t = setTimeout(() => el.classList.remove('on'), 2500); } else if (o && o.toast) o.toast(m); }
 function render() {
   const ov = J.ov; if (!ov) return; const o = J.o, cost = o.cost || 1, slots = o.slots || 10, full = J.queue.length >= slots, cr = o.creditsNum(), songs = o.songs();
@@ -67,5 +69,5 @@ function stop() { close(); J.queue = []; J.cur = null; J.playing = false; if (J.
 function sync(ref) {   // a fleetmate's room: play what the host is playing, from where they are in it
   if (!J.o) return; if (!ref) { if (J.cur && J.remote) { J.cur = null; J.remote = false; if (J.audio) { try { J.audio.pause(); } catch (e) {} } render(); } return; }
   const s = J.o.songs().find(x => x.id === ref.id); if (!s) return; if (J.cur && J.cur.id === ref.id && Math.abs((J.t0 || 0) - ref.t0) < 4000) return; J.remote = true; J.queue = []; playSong(s, Math.max(0, (Date.now() - ref.t0) / 1000)); }
-root.JUKE = { open, setup, close, stop, sync, skip: () => { if (J.cur) next(); }, vol: (v, m) => { if (v != null) J.vol = Math.max(0, Math.min(1, v)); if (m != null) J.mute = !!m; applyGain(); if (J.o && J.o.saveVol) J.o.saveVol(J.vol, J.mute); }, getVol: () => ({ vol: J.vol, mute: J.mute }), now: () => J.cur && J.playing ? { id: J.cur.id, title: J.cur.title, t0: J.t0 } : null, queue: (s, who) => queueSong(s, who), proximity: v => { J.prox = Math.max(0, Math.min(1, v)); applyGain(); }, state: () => ({ cur: J.cur && J.cur.title, playing: J.playing, queue: J.queue.length, level: level(), open: !!J.ov }), isOpen: () => !!J.ov };
+root.JUKE = { open, setup, close, stop, sync, skip: () => { if (J.cur) next(); }, vol: (v, m) => { if (v != null) J.vol = Math.max(0, Math.min(1, v)); if (m != null) J.mute = !!m; applyGain(); if (J.o && J.o.saveVol) J.o.saveVol(J.vol, J.mute); }, getVol: () => ({ vol: J.vol, mute: J.mute }), now: () => J.cur && J.playing ? { id: J.cur.id, title: J.cur.title, t0: J.t0 } : null, queue: (s, who) => queueSong(s, who), queueNpc: (s, who) => queueSong(s, who, true), dropNpc, playerMusic, proximity: v => { J.prox = Math.max(0, Math.min(1, v)); applyGain(); }, state: () => ({ cur: J.cur && J.cur.title, playing: J.playing, queue: J.queue.length, level: level(), open: !!J.ov }), isOpen: () => !!J.ov };
 })(typeof window !== 'undefined' ? window : globalThis);

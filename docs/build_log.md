@@ -1,5 +1,13 @@
 # Build log
 
+## v0.235.0 — quick fixes: live view tabs, voice notes, four-colour cards, Game Room audio (Dec 18, 2026)
+- **Live view**: the "whose ship" picker (for watching a fleetmate's ship) has its own row now. It was covering the Inside / Outside / Space tabs, so you could only reach Outside.
+- **Voice notes record the mic plainly** by default: no automatic volume or noise clean-up, and no live typing of your words while you record (those were the prime suspects for the garbled first half). You can still type what you said.
+- **Settings → 🎙 Mic test**: record 5 seconds three ways (plain, cleaned up, plain with live words), play them back, and pick the one that's clear from the start. Voice notes use it from then on.
+- **Four-colour cards** (on by default, in Settings): ♠ black, ♣ green, ♥ red, ♦ blue, with bigger suit marks and the suit's letter on every card, so clubs and spades are easy to tell apart. Same on the 3D table.
+- **Game Room audio priority**:
+  - What players put on comes first. When the TV is on with sound, or a song is playing on the jukebox, the game's own soundtrack fades out; it fades back a few seconds after everything stops.
+  - The crew only put songs on when nothing a player started is playing. If a player queues a song or turns on the TV, any crew pick fades out and leaves the queue.
 ## v0.234.0 — jukebox and TV fixes (Dec 17, 2026)
 - **➕ Add a song on the jukebox itself**: pick a file and fill in the title, artist and playlist; it goes to the fleet's music and onto every jukebox.
 - **Fixed: windows opened from inside the Game Room** (adding a song, Fleet music, a voice note) now open on top of the room instead of hiding behind it until you left.

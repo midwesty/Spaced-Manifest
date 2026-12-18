@@ -59,8 +59,8 @@ const PITCH = { newGame, bid, play, act, nextHand, legalBids, legalCards, winner
 /* the panel */
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const calm = () => typeof document !== 'undefined' && (document.body.classList.contains('calm') || (root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches));
-function cardBtn(c, attrs) { const k = K(); return `<button class="ccard${k.red(c) ? ' red' : ''}" ${attrs || ''} aria-label="${esc(k.long(c))}"><b>${esc(k.short(c).slice(0, -1))}</b><i aria-hidden="true">${esc(k.short(c).slice(-1))}</i></button>`; }
-function cardSpan(c) { const k = K(); return `<span class="ccard${k.red(c) ? ' red' : ''}" aria-label="${esc(k.long(c))}"><b>${esc(k.short(c).slice(0, -1))}</b><i aria-hidden="true">${esc(k.short(c).slice(-1))}</i></span>`; }
+function cardBtn(c, attrs) { const k = K(); return `<button class="ccard${k.red(c) ? ' red' : ''}" style="color:${k.colour(c)}" ${attrs || ''} aria-label="${esc(k.long(c))}">${k.suitFace(c)}</button>`; }
+function cardSpan(c) { const k = K(); return `<span class="ccard${k.red(c) ? ' red' : ''}" style="color:${k.colour(c)}" aria-label="${esc(k.long(c))}">${k.suitFace(c)}</span>`; }
 function open(o) {   // o: { host, G, me (player id), ui: { announce, sound, toast }, onEnd(G), onLeave(G, ended) }
   const G = o.G, el = document.createElement('div'); el.className = 'cdpanel ptpanel'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Pitch'); o.host.appendChild(el);
   let seen = 0, timer = 0, alive = true, ended = false; const meI = G.players.findIndex(p => p.id === o.me);

@@ -11,6 +11,10 @@ function deck(seed, n) { const d = []; for (let k = 0; k < (n || 1); k++) for (c
 const short = c => (RANKC[c.r] || String(c.r)) + SUITC[c.s];
 const long = c => RANKN[c.r] + ' of ' + SUITN[c.s];
 const red = c => c.s === 'h' || c.s === 'd';
+// v0.235: the four-colour deck (on by default): spades black, clubs green, hearts red, diamonds blue; colour is never the only clue (each card also shows its suit's letter)
+const C4 = { s: '#111111', c: '#17803a', h: '#c0202a', d: '#1d5fd0' }, C2 = { s: '#111111', c: '#111111', h: '#c0202a', d: '#c0202a' };
+const colour = c => ((typeof window !== 'undefined' && window.CARD2) ? C2 : C4)[c.s];
+const suitFace = c => `<b>${(RANKC[c.r] || String(c.r))}</b><i aria-hidden="true">${SUITC[c.s]}<small>${c.s.toUpperCase()}</small></i>`;
 /* ---------- Blackjack ---------- */
 function bjValue(cards) { let v = 0, aces = 0; for (const c of cards) { if (c.r === 14) { aces++; v += 11; } else v += Math.min(10, c.r); } while (v > 21 && aces) { v -= 10; aces--; } return { v, soft: aces > 0 }; }
 function bjNew(o) {   // o: { seed, seats: [{ id, name, bank, npc, t (traits) }], min, max }
@@ -107,6 +111,6 @@ function tell(t, strong, R) {   // what you can read off someone (if anything)
   R = R || Math.random; const shows = R() < 0.15 + (t.impulse || 50) / 250 - (t.patience || 50) / 400; if (!shows) return null;
   const good = ['sits up a little straighter', 'stops fidgeting', 'stacks their chips neatly', 'can’t quite hide a smile'], bad = ['glances at their credits', 'taps the table twice', 'rubs their neck', 'looks at the door'];
   const L = strong ? good : bad; return L[Math.floor(R() * L.length)]; }
-root.CARDS = { deck, short, long, red, rng, bjValue, bjNew, bjBet, bjDeal, bjAct, bjNpcMove, bjFinish, bjAgain, rank5, best, cmp, HANDN, heNew, heAct, heNpcMove, heToCall, heAgain, heShowdown, strength, tell };
+root.CARDS = { deck, short, long, red, colour, suitFace, rng, bjValue, bjNew, bjBet, bjDeal, bjAct, bjNpcMove, bjFinish, bjAgain, rank5, best, cmp, HANDN, heNew, heAct, heNpcMove, heToCall, heAgain, heShowdown, strength, tell };
 if (typeof module !== 'undefined') module.exports = root.CARDS;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -83,6 +83,16 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
     - something going by the window most of the time
     - sit on any couch or chair
     - cozy touches: wall lights, a neon sign, posters, the visible trophy wall, plants, a rug, string lights
+- [ ] **Dec 18 roadmap (Mat's green light, in order):**
+  - [x] 1. Quick fixes: live view tabs, voice notes + Mic test, four-colour cards, Game Room audio priority (v0.235)
+  - [ ] 2. Joining: a Walk in pop-up when a fleetmate opens their bar; Invite in your bar's 👥 list
+  - [ ] 3. Anyone can start any table game, with the Active games list (bottom left); the bar owner's crew sit in, CAM drones fill gaps
+  - [ ] 4. Hot Dose presentation: in the room; each move a short scene; camera (big moments only by default, switch in Settings, never fights your free look); pop-up results, distinct sounds, strain vials; travelling tools; tool tooltips; mutation close-ups, the Volatile show, round breaks, a podium; player cards; the log as a drawer
+  - [ ] 5. Cards and roulette presentation: same camera and rhythm, name banners, chips and pots that slide, your hand read out, a talking dealer, turn chimes, a crew dealer when one works there
+  - [ ] 6. Opening logos (the BOPware sphere only, no fake boot; the Better Off Published record crash with GAMES) and the main menu
+  - [ ] 7. Bigger songs: a fleet sheet update for 40 MB songs (1 GB fleet total), more house songs (Mat pastes the script)
+  - [ ] 8. Item 6: fleet service and civilians (Mat's answers in docs/design.md when built)
+  - [ ] 9. Item 7: requests and leave (shore leave wherever docked, a call-them-back pop-up with partial boosts), pets, life events; deserting is in but rare, with a warning and the choice to hunt them down or let them go
 - [ ] Mat, in the Builder: drop in the built-in jukebox songs (his originals, the WAVs from Spaced, kept at full quality for now). (Being covered by Game Room polish batch 1: copied from the SPACED repo.)
 - [ ] Later (after the Game Room): venue building (co-owned venues at stations, decor, renaming; layout is already data), loans and loan sharks, the Pazaak-style game (seed: Spaced's Void Draw), per-player hand locking, voice notes on memorials and time capsules.
 - [ ] Later (agreed Dec 17): megaprojects (a station project list funded from anywhere), beacons and time capsules, breed shows and markets, fleet events run by an owner, sharing designs (on hold), scenarios/goals/endings, small comforts (pause on events, log filters, follow-a-person notices). The Game Room (cards, then 3D pool) is its own project, scoped in another chat.

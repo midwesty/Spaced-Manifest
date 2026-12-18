@@ -7,7 +7,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const calm = () => document.body.classList.contains('calm') || (root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const C = () => root.CARDS;
 let DEAL = null;   // v0.231: while drawing, which cards are new (they slide in one by one; a turned-over hole card flips)
-function cardHTML(c, hide, key) { const a = DEAL && key ? DEAL(key + (hide || !c ? ':x' : ':' + C().short(c)), !(hide || !c) && DEAL.was(key + ':x')) : ''; if (hide || !c) return `<span class="ccard back${a}" aria-label="a card, face down"></span>`; const K = C(); return `<span class="ccard${K.red(c) ? ' red' : ''}${a}" aria-label="${esc(K.long(c))}"><b>${esc(K.short(c).slice(0, -1))}</b><i aria-hidden="true">${esc(K.short(c).slice(-1))}</i></span>`; }
+function cardHTML(c, hide, key) { const a = DEAL && key ? DEAL(key + (hide || !c ? ':x' : ':' + C().short(c)), !(hide || !c) && DEAL.was(key + ':x')) : ''; if (hide || !c) return `<span class="ccard back${a}" aria-label="a card, face down"></span>`; const K = C(); return `<span class="ccard${K.red(c) ? ' red' : ''}${a}" style="color:${K.colour(c)}" aria-label="${esc(K.long(c))}">${K.suitFace(c)}</span>`; }
 function open(o) {   // o: { host (element), kind 'bj'|'he', me: { id, name, bank }, npcs: [{ id, name, bank, t }], dealer, stakes, seed, ui: { announce, sound, toast, fmt }, onHand(G), onLeave(G), on3d(state) }
   const K = C(); let G = null, seed = o.seed >>> 0, busy = false, tells = {}, timer = 0;
   const el = document.createElement('div'); el.className = 'cdpanel'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', o.kind === 'bj' ? 'Blackjack' : 'Texas Hold’em'); o.host.appendChild(el);
