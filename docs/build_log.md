@@ -1,5 +1,11 @@
 # Build log
 
+## v0.237.0 — anyone can start a table game, and the Active games list (Dec 18, 2026)
+- **Anyone can start a game at any table**, in their own bar or a fleetmate's. Whoever starts it runs it (the same way Hot Dose and pool already worked): everyone else in the room sees it, can sit in or play their seat, or watch, and each player's own credits settle on their own ship.
+- **Active games list** (bottom left of the Game Room): every game running in the room, who started it and how many seats are filled, with **Join**, **Watch** or **Back to it**. Tapping one walks you to the table and sits you down (or opens the game to watch).
+- If a table is already in use, walking up to it joins that game instead of starting a second one. If two people start at the same table at the same moment, the bar owner's game wins, and the other player gets a note to join it.
+- Walking to a table now counts as arriving once you're close enough, even if a chair or a fleetmate is in the way.
+- In a fleetmate's bar for now, games you start use CAM's drones to fill seats (their crew joining guest-started games is the next update). Tournaments stay in your own bar.
 ## v0.236.0 — joining: Walk in pop-ups and invites (Dec 18, 2026)
 - **Walk in pop-up**: when a fleetmate opens their bar you get a small pop-up at the top of the screen, wherever you are in the game (even inside another room), with **🚶 Walk in** and **Not now**. It replaces the old "go to Comms" toast. You can turn these off in Settings; invites always show.
 - **Invite a fleetmate**: in your own bar, open 👥 In the room and tap **💌 Invite a fleetmate** at the bottom. Pick a ship; they get a pop-up with **Walk in now** (it can take a minute to reach them). Walking in from another room leaves that room first.

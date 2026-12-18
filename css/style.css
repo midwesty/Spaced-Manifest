@@ -721,3 +721,9 @@ body:has(.groom) .sheet-back { z-index: 9100 } body:has(.groom) .sheet-back.shee
 @keyframes wiin { from { transform:translate(-50%, -20px); opacity:0 } }
 @media (prefers-reduced-motion: reduce) { .walkin { animation:none } }
 body.calm .walkin { animation:none }
+/* v0.237: the Active games list, bottom left of the Game Room */
+.groom .grgames { position:absolute; left:10px; bottom:calc(34px + env(safe-area-inset-bottom, 0px)); z-index:3; max-width:min(360px, 70vw); background:#0f1626e6; border:1px solid #ffffff30; border-radius:10px; padding:4px 6px; font-size:.84rem }
+.groom .grgames ul { list-style:none; margin:4px 0 0; padding:0 } .groom .grgames li { display:flex; gap:6px; align-items:center; padding:2px 0 } .groom .grgames .grgl { flex:1; min-width:0 }
+.groom .grgames .btn.small { min-height:32px; padding:2px 8px } .grgamesh { background:none; border:0; color:inherit; font:inherit; font-weight:600; cursor:pointer; padding:4px 2px; min-height:32px }
+.groom:has(.grstick) .grgames { bottom:calc(200px + env(safe-area-inset-bottom, 0px)) }
+.groom.ingame .grgames { visibility:hidden }

@@ -1196,8 +1196,13 @@ def steps(pg, name):
                 if pg.locator('.grlivebox').count(): errors.append(f'{name}: turning live voice off left its controls up')
             else: errors.append(f'{name}: no live voice button in a fleetmate’s room')
             pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('#cdh', timeout=6000)   # v0.216: a fleetmate's card table
-            if 'Nobody' not in pg.inner_text('#grside'): errors.append(f'{name}: a fleetmate’s empty card table should say nobody is dealing')
-            pg.click('#cdx')
+            if not pg.locator('[data-cdgo="bj"]').count(): errors.append(f'{name}: a guest can’t start a game at a fleetmate’s empty card table')   # v0.237: anyone can start a game
+            else:
+                pg.click('[data-cdgo="bj"]'); pg.wait_for_selector('#cdh', timeout=4000); pg.wait_for_timeout(4500)
+                if pg.evaluate("(() => { const r = FLEET._mock.hub({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar' }) }); const me = r.here.find(x => x.id === SIM.S.fh.id); return !!(me && me.d.tbl); })()") is not True: errors.append(f'{name}: a guest’s own game is not shared with the room')
+                if pg.locator('#cdleave').count(): pg.click('#cdleave')
+                pg.wait_for_timeout(300)
+            if pg.locator('#cdx').count() and pg.locator('#cdx').is_visible(): pg.click('#cdx')
             pg.evaluate("() => { const me = SIM.S.fh.id, h = FLEET._mock.hub; h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar', x: 2, z: 1, yaw: 0, look: {}, pool: { game: 'eight', seed: 7, players: [{ id: 'mockLark01', name: 'Kim Lark' }, { id: me, name: 'Cap' }], log: [{ sh: { dx: 1, dy: 0, power: 0.9, tipX: 0, tipY: 0, elev: 0 }, by: 'mockLark01' }] } }) }); }")   # v0.218: a fleetmate racked us in
             pg.evaluate("GROOM.current().place(1.5, -0.8)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('pool')"); pg.wait_for_selector('.plview canvas', timeout=8000); pg.wait_for_timeout(500)
             if pg.evaluate("UI_DEBUG.poolNow.G.shots") != 1: errors.append(f'{name}: the fleet pool game did not catch up on the break')
@@ -1221,6 +1226,14 @@ def steps(pg, name):
             pg.wait_for_selector('[data-inv="mockLark01"]', timeout=4000); pg.click('[data-inv="mockLark01"]'); pg.wait_for_function("document.querySelector('[data-inv=mockLark01]') && /Invited/.test(document.querySelector('[data-inv=mockLark01]').textContent)", timeout=6000)
             if not pg.evaluate("(() => { const r = FLEET._mock.hub({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'sync' }); return (r.inbox || []).some(x => /\"inv\"/.test(x.payload)); })()"): errors.append(f'{name}: the invite never reached the fleetmate')
             if pg.locator('#sheetclose').count(): pg.click('#sheetclose'); pg.wait_for_timeout(150)
+            pg.evaluate("(k) => FLEET._mock.hub({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: k, data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', x: 1, z: 1, yaw: 0, look: {}, pool: { game: 'eight', seed: 7, players: [{ id: 'mockLark01', name: 'Kim Lark' }, { id: 'CAM', name: 'CAM' }], log: [] } }) })", pg.evaluate(f"SIM.S.fh.id + ':{vid}'"))   # v0.237: a guest's game in our bar shows in Active games
+            try:
+                pg.wait_for_selector('#grgames:not([hidden]) [data-ggo]', timeout=10000); shot_el(pg, '#grgames', path=f'{SHOTS}/{name}_13s_activegames.png')
+                if 'Kim Lark' not in pg.inner_text('#grgames'): errors.append(f'{name}: Active games does not say who runs the game')
+                pg.locator('[data-ggo]').first.click(); pg.wait_for_selector('.plview canvas', timeout=15000)
+                if pg.evaluate("UI_DEBUG.poolNow && UI_DEBUG.poolNow.runner") != 'mockLark01': errors.append(f'{name}: watching a guest’s pool game is not following them')
+                pg.click('#plx'); pg.wait_for_timeout(300)
+            except Exception as e: errors.append(f'{name}: Active games / watching a guest’s game: {str(e)[:120]}')
             pg.click('#grleave'); pg.wait_for_timeout(500); pg.evaluate("(() => { const t = window._grT2; if (t) { const r = SIM.S.rooms.find(x => x.uid === t[0]); if (r) r.type = t[1]; } })()")
     except Exception as ex: errors.append(f'{name}: voice notes/music: {str(ex)[:200]}')
     if pg.locator('#sheetclose').count(): pg.click('#sheetclose'); pg.wait_for_timeout(150)

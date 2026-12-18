@@ -1249,3 +1249,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] A fleetmate opens their bar → a Walk in pop-up appears (also while you're in another room); Walk in takes you there.
 - [ ] Settings can turn off the bar pop-ups; invites still show.
 - [ ] Own bar → 👥 → Invite a fleetmate → they get Walk in now.
+## v0.237 — anyone starts games
+- [ ] In a fleetmate's bar, start blackjack yourself; they see it in Active games and can sit in.
+- [ ] When a fleetmate runs a game in your bar, Active games shows it; Join/Watch walks you there.
+- [ ] Walking up to a busy table joins that game instead of starting another.

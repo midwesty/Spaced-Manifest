@@ -1465,6 +1465,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:activegames",
+   "cat": "fleet",
+   "title": "Active games",
+   "text": "The list at the bottom left of the Game Room shows every game running in the room, whoever started it: you, the bar's owner or another guest. Join walks you to the table and sits you in; Watch opens it to follow along; Back to it returns you to your own. Anyone can start a game at a free table, and walking up to a busy one joins that game.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

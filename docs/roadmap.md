@@ -86,7 +86,9 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
 - [ ] **Dec 18 roadmap (Mat's green light, in order):**
   - [x] 1. Quick fixes: live view tabs, voice notes + Mic test, four-colour cards, Game Room audio priority (v0.235)
   - [x] 2. Joining: a Walk in pop-up when a fleetmate opens their bar; Invite in your bar's 👥 list (v0.236)
-  - [ ] 3. Anyone can start any table game, with the Active games list (bottom left); the bar owner's crew sit in, CAM drones fill gaps
+  - [x] 3a. Anyone can start any table game; the Active games list (bottom left) with Join / Watch (v0.237)
+  - [ ] 3b. The bar owner's crew sit in guest-started games (their bets and wins go back to the owner's ship, never below zero, one table at a time); CAM drones only fill when there aren't enough crew
+  - [ ] 3c. Roulette and Pitch with fleetmates (they're still solo with the crew)
   - [ ] 4. Hot Dose presentation: in the room; each move a short scene; camera (big moments only by default, switch in Settings, never fights your free look); pop-up results, distinct sounds, strain vials; travelling tools; tool tooltips; mutation close-ups, the Volatile show, round breaks, a podium; player cards; the log as a drawer
   - [ ] 5. Cards and roulette presentation: same camera and rhythm, name banners, chips and pots that slide, your hand read out, a talking dealer, turn chimes, a crew dealer when one works there
   - [ ] 6. Opening logos (the BOPware sphere only, no fake boot; the Better Off Published record crash with GAMES) and the main menu
