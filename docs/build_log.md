@@ -1,5 +1,21 @@
 # Build log
 
+## v0.233.0 — the Game Room gets cozy: things out the window, seats, decorations (Dec 17, 2026)
+- **Out the big window, something's always happening**:
+  - a ringed planet turns slowly as it drifts by, with a sun glowing off to one side and nebula clouds drifting
+  - asteroids tumble past at different distances
+  - three kinds of ships cross in both directions every few seconds
+  - now and then a comet streaks across
+  - With Reduce motion everything still drifts, only slower, and there are no comets.
+- **Sit anywhere**: walk up to any free sofa or bar stool and press E (or tap the prompt) to sit. Walking again stands you up. You can still emote, talk and watch the TV while seated.
+- **Cozy touches**:
+  - a pink neon sign with the venue's name over the bar
+  - framed posters
+  - warm wall lights
+  - a string of fairy lights that softly twinkle
+  - a rug in front of the sofas
+  - a warm glow over the bar
+- **The trophy wall**: a gold cup on the shelf for each tournament won in that venue, and a plaque with the latest champions.
 ## v0.232.0 — the slot machines get their Vegas look back (Dec 17, 2026)
 - **Lit-up cabinets**: chasing marquee lights above and below the reels, glowing frames, and a bright neon look on Brain 'Splosion (pink, cyan and gold). Classic Space Slots is calmer: gold lights that chase more slowly.
 - **Wins pulse**: the winning symbols pulse and glow, and the whole cabinet brightens.

@@ -79,7 +79,7 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
     - Result banners, sounds and a visible dealer (crew staff, or a CAM drone).
     - A 3D roulette wheel on the table.
   - **Batch 5, slots (v0.232 built):** the Vegas LCD look back: glow, chasing lights, pulsing wins, a coin shower. Under 3 flashes a second; off with Reduce motion.
-  - **Batch 6, the room:**
+  - **Batch 6, the room (v0.233 built):**
     - something going by the window most of the time
     - sit on any couch or chair
     - cozy touches: wall lights, a neon sign, posters, the visible trophy wall, plants, a rug, string lights

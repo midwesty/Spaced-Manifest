@@ -444,6 +444,9 @@ def steps(pg, name):
             pg.click('#slgo'); pg.wait_for_function("UI_DEBUG.slNow && !UI_DEBUG.slNow.state().spinning && UI_DEBUG.slNow.state().last !== null", timeout=8000)
             pg.click('[data-slm="1"]'); pg.click('#slgo'); pg.wait_for_function("!UI_DEBUG.slNow.state().spinning", timeout=8000)
             pg.locator('.slpanel').screenshot(path=f'{SHOTS}/{name}_5gr10_slots.png'); pg.click('#slx'); pg.wait_for_timeout(200)
+            pg.evaluate("GROOM.current().place(3.6, -3.9)"); pg.wait_for_timeout(600); pg.keyboard.press('e'); pg.wait_for_timeout(300)   # v0.233: sit on the sofa
+            if not pg.evaluate("GROOM.current().debug().me.sit"): errors.append(f'{name}: could not sit on the sofa')
+            pg.keyboard.press('w'); pg.wait_for_timeout(200)
             pg.click('#grlist'); pg.wait_for_selector('#grlisth', timeout=3000)
             if pg.locator('[data-grgo]').count() < 3: errors.append(f'{name}: the In the room list is missing things')
             pg.click('#grleave'); pg.wait_for_timeout(500)

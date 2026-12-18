@@ -1233,3 +1233,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Roulette: the wheel on the table spins and lands on the same number as the panel.
 ## v0.232 — slots look
 - [ ] Both machines light up; wins pulse; a big win drops coins. With Reduce motion on, the lights hold still.
+## v0.233 — cozy room
+- [ ] Look out the window for 20 seconds: ships, asteroids, the planet; a comet now and then.
+- [ ] Sit on a sofa and a bar stool with E; walk to stand up.
+- [ ] Win a tournament: a cup appears on the trophy shelf next time you enter.
