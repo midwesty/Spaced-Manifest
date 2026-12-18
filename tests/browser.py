@@ -300,6 +300,17 @@ def steps(pg, name):
     if pg.evaluate("SIM.S.rooms.some(r => !r.built || !Number.isFinite(r.progress))"): errors.append(f'{name}: finish-construction left rooms unbuilt or broken')
     pg.click('[data-tab="crew"]'); pg.click('[data-csub="people"]'); pg.wait_for_timeout(200)
     pg.screenshot(path=f'{SHOTS}/{name}_5_crew.png', full_page=True); no_overflow(pg, name, 'crew')
+    if pg.locator('#ashgo').count():   # v0.246: shore leave from the crew view, then called back early
+        pg.click('#ashgo'); pg.wait_for_selector('#slwhere'); pg.click('#slall'); pg.wait_for_timeout(150); pg.select_option('#sldays', '4'); pg.wait_for_timeout(150)
+        if pg.locator('#slgo[aria-disabled]').count(): pg.locator('[data-sl]').first.check(); pg.wait_for_timeout(150)
+        pg.click('#slgo'); pg.wait_for_timeout(300)
+        n = pg.evaluate("SIM.ashoreInfo() ? SIM.ashoreInfo().n : 0")
+        if not n: errors.append(f'{name}: nobody went ashore')
+        else:
+            pg.click('[data-tab="crew"]'); pg.click('[data-csub="people"]'); pg.wait_for_selector('#ashback'); pg.screenshot(path=f'{SHOTS}/{name}_5s_ashore.png', full_page=False)
+            pg.click('#ashback'); pg.wait_for_timeout(300)
+            if pg.evaluate("!!SIM.ashoreInfo()"): errors.append(f'{name}: calling crew back left them ashore')
+    else: errors.append(f'{name}: no shore leave card on the crew view at Landfall')
     # v0.25: duty picker grid, staffing board, folding CAM
     pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pgrid'); pg.click('#pgrid'); pg.wait_for_selector('.dgrid')
     pg.screenshot(path=f'{SHOTS}/{name}_5h_picker.png', full_page=False)

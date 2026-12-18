@@ -1285,3 +1285,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Crew → Service: applications, fleet by rank, civilians.
 - [ ] Assigning a civilian to the helm or security says why it can't.
 - [ ] Person card: rank or Civilian; Relieve of duty; Invite to sign up.
+## v0.246 — shore leave anywhere
+- [ ] At Landfall, Crew → People shows the Shore leave card; send everyone for 4 days.
+- [ ] Try to set a course: the pop-up asks to call them back; Yes calls them back and the ship goes.
+- [ ] A person's card on leave says where and how many days are left.
+- [ ] (Admin) a low-morale fleet hand on leave may warn they're staying behind; Talk to them / Call them back work; if they slip off, Send people after them / Let them go.

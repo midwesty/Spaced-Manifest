@@ -1374,7 +1374,7 @@
     }
   },
   "shoreLeave": {
-    "_note": "v0.49: shore leave (Humanaquarium's trips, made ship-shaped). Crew go down to a breathable world, or to a colony, for a couple of days.",
+    "_note": "v0.49: shore leave (Humanaquarium's trips, made ship-shaped). v0.246: anywhere we're docked or in orbit: a breathable world, a colony, a village, outpost or trading post in the system, a fleet station we're docked at, or Landfall at home. The captain picks who (everyone, a department, or chosen people) and for how long. Leaving with crew ashore asks first and calls them back with a partial boost; nobody is ever left behind except a deserter the captain lets go.",
     "days": 2,
     "mood": 12,
     "moodDays": 5,
@@ -1385,6 +1385,6 @@
     "dose": 0.2,
     "hurtOdds": 0.05,
     "colonyLoyalty": 3,
-    "max": 8
+    "max": 60, "daysMin": 2, "daysMax": 10, "earlyMin": 0.2, "places": { "world": "on", "colony": "at", "village": "at", "station": "aboard", "landfall": "at" }, "desert": { "chance": 0.03, "lowMorale": 35, "moraleMul": 3, "grudgeMul": 2.5, "refusedMul": 2, "warnMood": -2, "talkBase": 0.45, "huntBase": 0.5, "huntPerGuard": 0.1, "huntMax": 0.9, "backMood": -20, "backRel": -15, "_why": "v0.246: rare. Fleet crew on shore leave who are unhappy (low morale, a grudge against the captain, a refused request) may talk about staying behind; the captain is warned the day before their leave ends and can talk them round or call them back. If they slip off, the captain can send people to find them (while still here) or let them go." }
   }
 }

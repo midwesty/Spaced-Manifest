@@ -1,5 +1,11 @@
 # Build log
 
+## v0.246.0 — shore leave anywhere, called back early, slipping off (Dec 18, 2026)
+- **Shore leave wherever we are**: in orbit of a world with air, at one of our colonies, at a village or trading post in this system, docked at a station, or home at Landfall. Pick **where**, **how long** (2 to 10 days) and **who** (everyone, a department, or chosen people). Up to 60 at a time.
+- **Crew → People** has a new Shore leave card: send crew ashore, see who's ashore and how many days are left, and call them back early.
+- **Leaving with crew ashore asks first**: "12 crew are on shore leave at Port Vesta (3 of 8 days left). Call them back early and go?" Yes calls them back with part of the boost (at least a fifth, more the longer they had) and the ship goes. No keeps the ship here. Nobody is ever left behind by accident.
+- **Slipping off** (rare): an unhappy fleet hand, or one with a grudge against the captain or a recent refusal, may decide to stay behind. You're warned the day before ("X is talking about staying behind"), with **Talk to them** or **Call them back now** on their card. If they do slip off, **send people after them** while we're still here (more security, better odds) or **let them go**. Once the ship moves on, they're gone. Civilians never desert.
+- Older saves: anyone already on shore leave comes back as before. All numbers are in data/events.json (shoreLeave).
 ## v0.245.0 — fleet service and civilians (Dec 18, 2026)
 - **Everyone aboard is Fleet or a Civilian.** The first generation (woken from the manifest) is Fleet. People born aboard, clones, visitors, colonists, people from stations and released prisoners are Civilians until they sign up (16 or older). Anyone who already holds a fleet-only post in an older save keeps it.
 - **Civilians can't take the bridge, the helm, security, the gun crew or the reactor** (the game says why if you try), and earn 80% of fleet pay, with no rank. Everything else is open to them.

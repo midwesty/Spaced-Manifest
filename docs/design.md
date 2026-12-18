@@ -558,6 +558,16 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 - v0.241: cardtable on3d now carries turn {id,name,thinking}, win ids, hand key and dealerPid; the room shows a banner over the actor, slides the pot, walks a working crew member over to deal, and drifts its camera toward the actor after 4 s untouched (C.user/C.focus). CARDS.handName names hands. Dealer lines via say().
 - v0.242: boot plays INTRO.logos once per session (sessionStorage sm-logos), then INTRO.menu over V3D.hullView of the loaded save; enterGame() starts catch-up and the loops (startLoops is idempotent; renderGame closes the menu). ?notitle skips the title (tests). data/opening.json holds names, colours, timings, tagline and credits.
 
+## Fleet service and civilians (v0.245)
+- Everyone is Fleet or Civilian. First generation off the manifest and the captain are Fleet; born aboard, clones, visitors, hires, colonists and station folk are Civilians until they sign up (age 16+). Old saves: anyone holding a fleet-only post stays Fleet.
+- Civilians can't hold command, helm or security posts, the gun crew or the reactor; 80% pay, no rank. Ranks Recruit → Commander by days served and skill; rank raises pay and council weight (fleet votes count 1.5).
+- Civilians apply now and then; captain accepts or turns down (refusal stings), or a standing rule accepts anyone with a clean record. Relieve of duty: 14 days, or dishonourably for good (grudge, can't re-enlist). Switch: service. Numbers: data/service.json.
+
+## Shore leave and desertion (v0.246)
+- Shore leave anywhere we are: a world with air in orbit (needs a ready craft), a colony, a village/trading post in this system, a docked station, or Landfall. Captain picks where, 2–10 days, and who (everyone / department / chosen), up to 60.
+- Anything that takes the ship away (set course, in-system hop, moving to a fleet station) with crew ashore asks first; Yes calls everyone back with a partial boost (at least 20%, scaled by days had). Nobody is left behind by accident.
+- Desertion is rare and fleet-only: decided when leave starts (unhappy, grudge against the captain, or a recent refusal raise the odds; happy crew almost never). A warning comes the day before; Talk to them (odds by how they feel about the captain) or call them back. If they slip off: search while still in the system (better with more security) or let them go; leaving the system lets them go. Civilians never desert (they'll come and go with requests, step 4). Numbers: data/events.json shoreLeave.desert.
+
 ## AutoMachs, Companions, the Scrap Pit and Hull Running (Mat's decisions, Dec 18, 2026)
 Build order and check-ins are in docs/roadmap.md ("Dec 18 (2)"). Everything below is data-driven (JSON, Builder-editable), with on/off switches, keyboard and screen-reader lists, shape plus text, reduced motion and captions. Nothing needs timing.
 - **Undersides** (built v0.243): plating matches the top in the ship's paint; parts mount underneath; ⇅ camera.

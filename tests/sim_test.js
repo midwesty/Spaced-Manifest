@@ -4594,6 +4594,32 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const c3 = ps[4]; c3.pod = 'none'; delete c3.svc; ok(A.svcOf(c3) === 'civ', '(another civilian)'); S.cfg.switches.service = false; ok(A.assign(c3.id, 'helm_watch') === '', 'switched off: no restrictions'); S.cfg.switches.service = true;
   TRAITS_ON = false;
 }
+// ---- 240. v0.246: shore leave anywhere, called back early, slipping off ----
+{
+  TRAITS_ON = true; const A = freshSim(); A.newGame(2460); A.createCaptain({ name: { first: 'S', last: 'L' } }); const S = A.S;
+  const ps = S.order.map(id => S.people[id]).filter(q => !q.isCaptain && A.ageOf(q) >= 20).slice(0, 5); for (const q of ps) { q.state = 'active'; q.health = 100; q.morale = 70; q.duty = 'cook_meals'; }
+  S.map.at = null; const P0 = A.leavePlaces(); ok(P0.some(x => x.kind === 'landfall'), 'at home, Landfall is somewhere to go ashore (' + P0.map(x => x.kind).join(',') + ')');
+  ok(/days/.test(A.canShoreLeave([ps[0].id], 'home', 30)), 'leave runs 2 to 10 days');
+  ok(A.shoreLeave(ps.slice(0, 3).map(q => q.id), 'home', 8) === '' && ps[0].state === 'leave' && ps[0].leaveName === 'Landfall', 'three crew go ashore for 8 days');
+  const other = S.map.systems.find(x => x.id !== S.map.here && A.canTravel(x.id) === ''); 
+  if (other) ok(/shore leave at Landfall \(8 of 8 days left\)/.test(A.travel(other.id)), 'leaving with crew ashore asks first: ' + A.travel(other.id));
+  S.t += 2 * A.DAY; ok(A.ashoreInfo().n === 3 && A.ashoreInfo().left === 6, 'two days in, six days left');
+  A.recallLeave(); ok(ps[0].state === 'active' && ps[0].duty === 'cook_meals' && !A.ashoreInfo(), 'called back early: everyone aboard, back at work');
+  const mood = (ps[0].moodlets || []).find(m => /early/.test(m.text)); ok(mood && mood.v < 12 && mood.v > 0, 'with a partial boost (' + (mood && mood.v) + ' of 12)');
+  if (other) ok(A.canTravel(other.id) === '' && !/shore leave/.test(A.travel(other.id) || ''), 'and then the ship can go');
+  // slipping off (fleet only, rare, warned first)
+  const B = freshSim(); B.newGame(2461); B.createCaptain({ name: { first: 'D', last: 'S' } }); const T = B.S; T.map.at = null;
+  const q = T.order.map(id => T.people[id]).find(x => !x.isCaptain && B.ageOf(x) >= 20); q.state = 'active'; q.morale = 10; q.health = 100; B.svcOf(q);
+  let tries = 0; do { tries++; if (q.state === 'leave') B.recallLeave(); B.shoreLeave([q.id], 'home', 3); } while (!q.desertRisk && tries < 400);
+  ok(q.desertRisk, 'an unhappy fleet hand may decide to stay behind (' + tries + ' tries)');
+  T.t = q.leaveUntil - 1.45 * B.DAY; B.advance(B.DAY); ok(q.desertWarn, 'the captain is warned the day before');
+  B.advance(2 * B.DAY); ok(q.state === 'deserted' && (T.deserters || []).includes(q.id), 'and they slip off when leave ends');
+  ok(B.huntWhy(q.id) === '', 'while we’re still here, we can go after them');
+  const r = B.huntDeserter(q.id); ok(r === 'found' ? q.state === 'active' : q.state === 'deserted', 'a search finds them or doesn’t (' + r + ')');
+  if (q.state === 'deserted') { ok(B.letGo(q.id) === '' && q.state === 'departed', 'or we let them go'); }
+  const civ = T.order.map(id => T.people[id]).filter(x => !x.isCaptain && x.id !== q.id)[0]; civ.state = 'active'; civ.morale = 5; civ.svc = 'civ'; let risky = false; for (let i = 0; i < 200; i++) { B.shoreLeave([civ.id], 'home', 3); risky = risky || !!civ.desertRisk; B.recallLeave(); } ok(!risky, 'civilians never desert (they come and go)');
+  TRAITS_ON = false;
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

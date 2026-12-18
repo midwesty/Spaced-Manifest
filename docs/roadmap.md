@@ -97,7 +97,8 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
     - [x] 1. Undersides (v0.243)
     - [x] 2. Fleet sheet version 7: songs up to 40 MB, invite wording, two more house songs (v0.244; Mat pastes the script)
     - [x] 3. Fleet service and civilians (v0.245)
-    - [ ] 4. Requests · 5. Shore leave and desertion · 6. Pets · 7. Life events → check in
+    - [x] 5. Shore leave anywhere, call-back pop-up, rare desertion (v0.246)
+    - [ ] 4. Requests · 6. Pets · 7. Life events → check in
     - [ ] 8. Robotics Bay and builder · 9. AutoMachs at work · 10. Robots in the world (buying, free, salvage, freeing) · 11. DNA/Mind Vault · 12. Sentience arc + robot-rights views · 13. Mind upload · 14. Companions → check in
     - [ ] 15. Scrap Pit (door, dome, endless Gauntlet) · 16. Scrap Pit with fleetmates → check in
     - [ ] 17. Hull Running prototype (all four chassis, one track, NPC racers, auto-sim) → stop for Mat to test

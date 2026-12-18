@@ -1500,6 +1500,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:shoreleave",
+   "cat": "crew",
+   "title": "Shore leave",
+   "text": "Send crew ashore wherever we are: a world with air, a colony, a village or trading post, a station we're docked at, or Landfall. Pick where, for how long (2 to 10 days) and who. If the ship needs to leave first you'll be asked, and anyone called back early still gets part of the boost. Unhappy fleet crew sometimes talk about staying behind: you'll get a warning the day before.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",
