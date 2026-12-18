@@ -699,3 +699,4 @@
   .jk-visualizer-wrap { display: none; }
   .jk-now-playing-section { flex-wrap: wrap; }
 }
+.jk-add { margin-left:10px; background:#2a1a4a; color:#fff; border:1px solid #ff7ae0; border-radius:999px; padding:2px 10px; font:inherit; font-size:.8rem; cursor:pointer }

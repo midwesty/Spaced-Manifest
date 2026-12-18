@@ -1,5 +1,10 @@
 # Build log
 
+## v0.234.0 — jukebox and TV fixes (Dec 17, 2026)
+- **➕ Add a song on the jukebox itself**: pick a file and fill in the title, artist and playlist; it goes to the fleet's music and onto every jukebox.
+- **Fixed: windows opened from inside the Game Room** (adding a song, Fleet music, a voice note) now open on top of the room instead of hiding behind it until you left.
+- **Bigger songs**: uploads up to about 13 MB (was 10), which is all the fleet sheet takes in one go. Going to 40 MB needs a fleet sheet update that sends big files in pieces; that's on the roadmap for when you want it.
+- **Vote to skip the TV**: in a fleetmate's bar, the pill's TV controls have 🗳 Vote to skip. When half or more of the visitors vote, the host's TV moves to the next video in the playlist (or turns off a single video). The host and anyone in their own bar can still skip or turn it off directly.
 ## v0.233.0 — the Game Room gets cozy: things out the window, seats, decorations (Dec 17, 2026)
 - **Out the big window, something's always happening**:
   - a ringed planet turns slowly as it drifts by, with a sun glowing off to one side and nebula clouds drifting

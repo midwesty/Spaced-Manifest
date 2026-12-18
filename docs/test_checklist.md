@@ -1237,3 +1237,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Look out the window for 20 seconds: ships, asteroids, the planet; a comet now and then.
 - [ ] Sit on a sofa and a bar stool with E; walk to stand up.
 - [ ] Win a tournament: a cup appears on the trophy shelf next time you enter.
+## v0.234 — jukebox and TV
+- [ ] Jukebox → ➕ Add a song: the form opens on top of the room; the song shows up on the jukebox.
+- [ ] In a fleetmate's bar with their TV on: the pill → 🗳 Vote to skip; their TV moves on.

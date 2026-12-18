@@ -710,3 +710,5 @@ body.calm .cdbanner { animation:none }
 @keyframes slcoin { to { transform:translateY(320px) rotate(360deg); opacity:.2 } }
 body.calm .slpanel .slmarq i, body.calm .slpanel .slcab.won, body.calm .slpanel .slcab.won .slcell.on { animation:none } body.calm .slpanel .slmarq i { opacity:.8 }
 @media (prefers-reduced-motion: reduce) { .slpanel .slmarq i, .slpanel .slcab.won, .slpanel .slcab.won .slcell.on, .slpanel .slcoins b { animation:none } }
+/* v0.234: windows opened from inside the Game Room (voice notes, fleet music, adding a song) open on top of it, not behind */
+body:has(.groom) .sheet-back { z-index: 9100 } body:has(.groom) .sheet-back.sheetover { z-index: 9110 } body:has(.groom) .toast { z-index: 9200 }
