@@ -111,7 +111,7 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
     - [x] 15. Scrap Pit: the door and neon sign, the dome, endless Gauntlet, duels, bets, rank and trophies (v0.257)
     - [x] 16. Scrap Pit with fleetmates: co-op lobbies (2v2, 3v3 vs AI) (v0.258) → **check in with Mat**
     - [ ] Later for the Pit: PvP between fleetmates, betting on fleetmates' fights, ground/air berths in the dome
-    - [ ] 17. Hull Running prototype (all four chassis, one track, NPC racers, auto-sim) → stop for Mat to test
+    - [x] 17. Hull Running prototype: all four chassis, one track, AI racers, auto-plan (v0.259) → **stopped for Mat to test**
   - [x] 7. Bigger songs: fleet sheet version 7 (v0.244)
   - [x] 8. Item 6: fleet service and civilians (v0.245)
   - [ ] 9. Item 7: requests and leave (shore leave wherever docked, a call-them-back pop-up with partial boosts), pets, life events; deserting is in but rare, with a warning and the choice to hunt them down or let them go

@@ -1338,3 +1338,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.258 — Scrap Pit with fleetmates
 - [ ] With a fleetmate: one gathers a Pit fight with an AutoMach, the other joins with theirs; the host starts; both see the same fight with both AutoMachs.
 - [ ] Afterwards each ship gets its own prize and the Pit screen comes back.
+## v0.259 — Hull Running prototype
+- [ ] Game Room: the Hull Running sign-up cabinet; pick a chassis and length; Race!
+- [ ] Each stretch: ways with time and risk, throttle, move; Go / Same as last time / Plan it for me; runs play out in 3D; Skip works.
+- [ ] Finish: podium, credits for the top three.

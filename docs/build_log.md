@@ -1,5 +1,11 @@
 # Build log
 
+## v0.259.0 — Hull Running: the first prototype, for Mat to test (Dec 18, 2026)
+- **A Hull Running sign-up cabinet** in the Game Room, on the same wall as the Poojectile machine. Pick a runner: **Skimmer**, **Crawler**, **Grinder** or **Bounder** (each with its own two moves), and a length: 2 laps (about 5 minutes) or a 1-lap sprint.
+- **One track, the Gale Loop**: six stretches over the hull (the Spine, Steam Vents, Antenna Ramp, Cargo Duct, Hangar Gap, Engine Wash), each with two ways through. Five AI regulars race you (Vex Marlowe, Old Tumbler, Kit Sorrow, Nails Okafor…).
+- **Each stretch**: the card shows each way's time and crash risk for your chassis (✓ where your chassis shines, ✈ airtime). Pick a **throttle** (Safe, Push, Redline: faster but riskier and hotter), **which way**, and maybe a **move** (one charge each per lap), then **Go**, **Same as last time**, or **Plan it for me**. Everyone's runs play out together in 3D with a chase camera (about 5 seconds; **Skip** any time; still if your device asks for reduced motion). Mishaps cost time; run too hot and you spin out. CAM calls the race.
+- **Results**: a podium, credits for the top three, Hull Running renown and records.
+- This is the small prototype from the plan: no weapons pickups, fleetmate races or track building yet. Everything is in data/hullrun.json as placeholders.
 ## v0.258.0 — the Scrap Pit with fleetmates (Dec 18, 2026)
 - **With fleetmates** (on the Scrap Pit screen): **Gather a Pit fight** with your AutoMach, and fleetmates **Join** with theirs. When you start, it's your team against as many AI fighters as there are of you (2v2, 3v3…), on the same fleet-battle machinery as fleet battles (the host referees; everyone sees the same fight).
 - Each player's AutoMach shows as itself in the dome. Everyone who wins earns the duel prize, renown and rank on their own ship; wear and charge apply to each player's AutoMach.

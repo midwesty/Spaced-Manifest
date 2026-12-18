@@ -1563,6 +1563,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:hullrun",
+   "cat": "crew",
+   "title": "Hull Running",
+   "text": "Captains race small runners over a ship's hull. Each stretch has a feature (a straight, steam vents, a ramp, a duct, a gap, the engine wash) and more than one way through: the card shows each way's time and crash risk for your chassis (✓ where your chassis is good). Pick a throttle (safe, push, redline: faster but riskier and hotter), a way, and maybe a move (one charge each per lap), then Go, or Same as last time, or Plan it for me. Everyone's runs play out together; Skip if you like. Run too hot and you spin out.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

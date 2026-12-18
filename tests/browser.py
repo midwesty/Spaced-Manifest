@@ -329,6 +329,14 @@ def steps(pg, name):
         pg.screenshot(path=f'{SHOTS}/{name}_5r_automachs.png', full_page=False); no_overflow(pg, name, 'automachs')
         pg.click('[data-csub="people"]'); pg.wait_for_timeout(200)
     else: errors.append(f'{name}: no AutoMachs tab under Crew')
+    pg.evaluate("UI_DEBUG.openScrapPit()"); pg.wait_for_timeout(300)   # v0.257: the Scrap Pit screen opens
+    if 'Scrap Pit' not in pg.inner_text('.sheet'): errors.append(f'{name}: the Scrap Pit screen did not open')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+    pg.evaluate("UI_DEBUG.openHullRun()"); pg.wait_for_selector('#hrstart'); pg.click('#hrstart'); pg.wait_for_selector('#hrgo')   # v0.259: a Hull Running stretch
+    pg.click('#hrauto'); pg.wait_for_selector('#hrskip'); pg.click('#hrskip'); pg.wait_for_selector('#hrgo')
+    pg.screenshot(path=f'{SHOTS}/{name}_5q_hullrun.png', full_page=False)
+    pg.once('dialog', lambda d: d.accept()); pg.click('#hrquit'); pg.wait_for_timeout(300)
+    if pg.locator('#hrpanel').count(): errors.append(f'{name}: retiring from the race did not close it')
     # v0.25: duty picker grid, staffing board, folding CAM
     pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pgrid'); pg.click('#pgrid'); pg.wait_for_selector('.dgrid')
     pg.screenshot(path=f'{SHOTS}/{name}_5h_picker.png', full_page=False)
