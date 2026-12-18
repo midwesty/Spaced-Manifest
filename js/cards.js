@@ -56,6 +56,12 @@ function rank5(c) {   // a comparable score for exactly five cards: [category, .
   if (straight) return [4, straight]; if (groups[0][0] === 3) return [3, ...by]; if (groups[0][0] === 2 && groups[1][0] === 2) return [2, ...by]; if (groups[0][0] === 2) return [1, ...by]; return [0, ...rs]; }
 const cmp = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; };
 function best(cards) { const n = cards.length; let b = null; const pick = (start, acc) => { if (acc.length === 5) { const sc = rank5(acc); if (!b || cmp(sc, b) > 0) b = sc; return; } for (let i = start; i <= n - (5 - acc.length); i++) pick(i + 1, acc.concat([cards[i]])); }; pick(0, []); return b; }
+const PLUR = r => ({ 6: 'sixes' })[r] || RANKN[r] + 's';
+function handName(cards) {   // v0.241: a hand read out the way a dealer would: "Two pair, jacks and fives"
+  if (!cards || cards.length < 2) return ''; const up = w => w[0].toUpperCase() + w.slice(1);
+  if (cards.length < 5) { const [a, b] = cards.slice().sort((x, y) => y.r - x.r); if (cards.length === 2) return a.r === b.r ? 'Pocket ' + PLUR(a.r) : up(RANKN[a.r]) + '-' + RANKN[b.r] + (a.s === b.s ? ', suited' : ''); }
+  const sc = best(cards); if (!sc) return ''; const [k, x, y] = sc;
+  return [up(RANKN[x]) + ' high', 'A pair of ' + PLUR(x), 'Two pair, ' + PLUR(x) + ' and ' + PLUR(y), 'Three ' + PLUR(x), 'A straight to the ' + RANKN[x], 'A flush, ' + RANKN[x] + ' high', 'A full house, ' + PLUR(x) + ' over ' + PLUR(y), 'Four ' + PLUR(x), x === 14 ? 'A royal flush' : 'A straight flush to the ' + RANKN[x]][k] || ''; }
 const HANDN = ['high card', 'a pair', 'two pair', 'three of a kind', 'a straight', 'a flush', 'a full house', 'four of a kind', 'a straight flush'];
 function heNew(o) {   // o: { seed, seats: [{ id, name, bank, npc, t }], blinds: [sb, bb], button, rake: { pct, cap } }
   const G = { kind: 'he', rake: o.rake || null, raked: 0, seed: o.seed, deck: deck(o.seed, 1), at: 0, blinds: o.blinds || [1, 2], button: o.button || 0, seats: o.seats.map(s => Object.assign({ hole: [], in: 0, total: 0, state: s.bank > 0 ? 'in' : 'out', acted: false }, s)), board: [], street: 0, bet: 0, minRaise: 0, turn: -1, phase: 'play', log: [], pots: null };
@@ -111,6 +117,6 @@ function tell(t, strong, R) {   // what you can read off someone (if anything)
   R = R || Math.random; const shows = R() < 0.15 + (t.impulse || 50) / 250 - (t.patience || 50) / 400; if (!shows) return null;
   const good = ['sits up a little straighter', 'stops fidgeting', 'stacks their chips neatly', 'can’t quite hide a smile'], bad = ['glances at their credits', 'taps the table twice', 'rubs their neck', 'looks at the door'];
   const L = strong ? good : bad; return L[Math.floor(R() * L.length)]; }
-root.CARDS = { deck, short, long, red, colour, suitFace, rng, bjValue, bjNew, bjBet, bjDeal, bjAct, bjNpcMove, bjFinish, bjAgain, rank5, best, cmp, HANDN, heNew, heAct, heNpcMove, heToCall, heAgain, heShowdown, strength, tell };
+root.CARDS = { deck, short, long, red, colour, suitFace, rng, bjValue, bjNew, bjBet, bjDeal, bjAct, bjNpcMove, bjFinish, bjAgain, rank5, best, cmp, HANDN, handName, heNew, heAct, heNpcMove, heToCall, heAgain, heShowdown, strength, tell };
 if (typeof module !== 'undefined') module.exports = root.CARDS;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -4541,6 +4541,13 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(G.over && H.over && JSON.stringify(G.scores) === JSON.stringify(H.scores) && H.n === G.n, 'Pitch: a fleetmate replaying the runner’s log gets the same game (' + G.scores.join('–') + ', ' + log.length + ' moves)');
   const R = require('../js/roulette.js'), r = R.settle(1, [{ who: 'x', bet: 'red', amt: 4 }, { who: 'y', bet: 'black', amt: 4 }]); ok(r.res.x === 4 && r.res.y === -4, 'roulette: bets from two ships settle separately');
 }
+// ---- 237. v0.241: hands named the way a dealer says them ----
+{
+  const K = require('../js/cards.js'), c = (r, s2) => ({ r, s: s2 });
+  ok(K.handName([c(11, 's'), c(11, 'h'), c(5, 'd'), c(5, 'c'), c(2, 's')]) === 'Two pair, jacks and fives', 'hand names: two pair');
+  ok(K.handName([c(9, 's'), c(9, 'h')]) === 'Pocket nines' && K.handName([c(14, 's'), c(13, 's')]) === 'Ace-king, suited', 'hand names: before the flop');
+  ok(K.handName([c(6, 's'), c(6, 'h'), c(6, 'd'), c(12, 'c'), c(12, 's'), c(3, 'd'), c(2, 'h')]) === 'A full house, sixes over queens', 'hand names: a full house from seven cards');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

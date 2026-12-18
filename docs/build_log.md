@@ -1,5 +1,13 @@
 # Build log
 
+## v0.241.0 — the card table comes alive: a talking dealer, banners, the pot sliding home (Dec 18, 2026)
+- **The dealer talks**: "Place your bets." "Dealer shows the queen of hearts." "The flop." "Dealer stands on 20." "Silvia takes it with a pair of eights." The line sits on the table panel and is read out. The roulette croupier calls "Place your bets", "No more bets!" and the number.
+- **Your hand, read out**: Hold'em shows your hand the way a dealer would say it ("Nine-seven, suited", "Two pair, jacks and fives"), and at a showdown everyone's shown hand too.
+- **Name banners** float over whoever's up at the table ("Dee · thinking…" while the crew decide, "Your turn" in gold), and a chime plays when it's your turn.
+- **The pot slides** across the table to the winner.
+- **The camera drifts** gently toward whoever's up if you leave it alone for a few seconds; any drag or key hands it straight back (nothing moves with reduce motion).
+- **A crew dealer**: when a crew member is working at the bar (running or helping with the business), they walk over and deal instead of CAM's drone, and the table says so.
+- Log lines say "You check" instead of "You checks".
 ## v0.240.0 — Hot Dose, staged at the Game Room's card table (Dec 18, 2026)
 - **Played in the room**: the trial now happens on the Game Room's own card table, with the room around it (no more black void), like pool.
 - **Every move is a short scene** with a steady rhythm: who's up (a banner and a chime), the action, the result, a beat, then the next player. Canisters fly from the tray to whoever takes them, the dose gun's dart crosses the table, a siphon pulls the tool across.

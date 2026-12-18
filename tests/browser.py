@@ -391,6 +391,7 @@ def steps(pg, name):
                 pg.wait_for_timeout(400)
             if pg.locator('#cdnext').count() < 1: errors.append(f'{name}: a blackjack hand did not finish')
             elif not pg.locator('.cdbanner').count(): errors.append(f'{name}: no result banner after a blackjack hand')   # v0.231
+            if not pg.locator('.cdpanel .cdsay').count(): errors.append(f'{name}: the dealer said nothing')   # v0.241
             if not pg.locator('.cdpanel .ccard i small').count(): errors.append(f'{name}: cards are missing their suit letters')   # v0.235
             else: pg.locator('.cdpanel').screenshot(path=f'{SHOTS}/{name}_5gr4_blackjack.png')
             if pg.locator('#cdleave').count(): pg.click('#cdleave'); pg.wait_for_timeout(200)

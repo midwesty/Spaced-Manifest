@@ -90,7 +90,7 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
   - [x] 3b. The bar owner's crew sit in guest-started games (their bets and wins go back to the owner's ship, never below zero, one table at a time); CAM drones only fill when there aren't enough crew (v0.238)
   - [x] 3c. Roulette and Pitch with fleetmates (v0.239)
   - [x] 4. Hot Dose presentation (v0.240): in the room; each move a short scene; camera (big moments only by default, switch in Settings, never fights your free look); pop-up results, distinct sounds, strain vials; travelling tools; tool tooltips; mutation close-ups, the Volatile show, round breaks, a podium; player cards; the log as a drawer
-  - [ ] 5. Cards and roulette presentation: same camera and rhythm, name banners, chips and pots that slide, your hand read out, a talking dealer, turn chimes, a crew dealer when one works there
+  - [x] 5. Cards and roulette presentation (v0.241): same camera and rhythm, name banners, chips and pots that slide, your hand read out, a talking dealer, turn chimes, a crew dealer when one works there
   - [ ] 6. Opening logos (the BOPware sphere only, no fake boot; the Better Off Published record crash with GAMES) and the main menu
   - [ ] 7. Bigger songs: a fleet sheet update for 40 MB songs (1 GB fleet total), more house songs (Mat pastes the script); the same update words bar invites properly in the fleet feed
   - [ ] 8. Item 6: fleet service and civilians (Mat's answers in docs/design.md when built)

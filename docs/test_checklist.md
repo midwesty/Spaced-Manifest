@@ -1265,3 +1265,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Pop-ups, sounds, vials, player cards, tool tooltips (hover / tap).
 - [ ] Cutaways: big moments only by default; drag hands control back; Settings can switch to every move or off.
 - [ ] Phone: table visible above the cards and panel.
+## v0.241 — card table presentation
+- [ ] Dealer lines on the table panel; your Hold'em hand named.
+- [ ] Banner over whoever's up; chime on your turn; the pot slides to the winner.
+- [ ] A crew member running the bar deals instead of the drone.

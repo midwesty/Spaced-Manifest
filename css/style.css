@@ -751,3 +751,5 @@ body.calm .hdview .hdov, body.calm .hdview .hdperks span { animation:none }
 @media (max-width: 640px) { .hdview .hdcards { right:8px; bottom:calc(52vh + 14px) } .hdview .hdpc { min-width:96px; font-size:.72rem } }
 @media (max-width: 640px) { .hdview .hdpanel { height:42vh } .hdview .hdcards { bottom:calc(42vh + 14px) } .hdview .hdpct { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
   .hdview .hdnewpow { top:auto; bottom:calc(42vh + 110px) } .hdview .hdpowcard { padding:6px 10px } .hdview .hdpowg { font-size:1.6rem } .hdview .plcap { font-size:.82rem; top:56px } }
+/* v0.241: the dealer's line and the hand read-out at the card table */
+.cdpanel .cdsay { margin:6px 0 0; padding:4px 8px; border-radius:8px; background:#ffffff10; font-size:.86rem } .cdpanel .cdread { margin:6px 0 0; font-size:.88rem; color:#ffd890 }

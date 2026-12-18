@@ -1479,6 +1479,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:cardtalk",
+   "cat": "crew",
+   "title": "At the card table",
+   "text": "The dealer talks you through each hand (the line on the table is read out too), your Hold'em hand is named for you, a banner floats over whoever's up, and the pot slides to the winner. If someone who works at the bar is around, they deal instead of CAM's drone. Leave the camera alone and it drifts toward whoever's up; touch it and it's yours again.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

@@ -2,6 +2,20 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.241.0",
+   "date": "Dec 18, 2026",
+   "title": "the card table comes alive: a talking dealer, banners, the pot sliding home",
+   "items": [
+    "The dealer talks: \"Place your bets.\" \"Dealer shows the queen of hearts.\" \"The flop.\" \"Dealer stands on 20.\" \"Silvia takes it with a pair of eights.\" The line sits on the table panel and is read out. The roulette croupier calls \"Place your bets\", \"No more bets!\" and the number.",
+    "Your hand, read out: Hold'em shows your hand the way a dealer would say it (\"Nine-seven, suited\", \"Two pair, jacks and fives\"), and at a showdown everyone's shown hand too.",
+    "Name banners float over whoever's up at the table (\"Dee · thinking…\" while the crew decide, \"Your turn\" in gold), and a chime plays when it's your turn.",
+    "The pot slides across the table to the winner.",
+    "The camera drifts gently toward whoever's up if you leave it alone for a few seconds; any drag or key hands it straight back (nothing moves with reduce motion).",
+    "A crew dealer: when a crew member is working at the bar (running or helping with the business), they walk over and deal instead of CAM's drone, and the table says so.",
+    "Log lines say \"You check\" instead of \"You checks\"."
+   ]
+  },
+  {
    "v": "v0.240.0",
    "date": "Dec 18, 2026",
    "title": "Hot Dose, staged at the Game Room's card table",
