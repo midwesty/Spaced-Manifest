@@ -54,7 +54,35 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
   3. The Game Room (part 1, the walkable room, built in v0.212; part 2, jukebox and TV, v0.213; part 3, Blackjack and Hold'em, v0.214; part 4, fleetmates in your bar, v0.215; part 5, fleet card tables, v0.216; part 6, 3D pool, v0.217; part 7, fleet pool, v0.218; part 8, Hot Dose, v0.219; part 9, fleet Hot Dose, v0.220; part 10, roulette, v0.221; part 11, Pitch, v0.222; part 12, slot machines, v0.223; part 13, tournaments, v0.224; step 4: live proximity voice with captions, v0.225; room-first, its own full-screen scene like battles): venues from existing bars, game-room businesses and arcade leases; every venue stocked by default (pool, card table, jukebox, arcade and slots, TV); shared HUD (mockup on the canvas "Game Room HUD mockup"); emotes standing and sitting (including vape); bar with drinks and snacks; real viewport; regulars and stories; tables: Blackjack, Hold'em, then fleet presence and multiplayer tables, dealer and house edge; pool (8-ball, cutthroat, Blitzards, Space Pool with fuses in shots; new physics, three shot styles); Hot Dose; Roulette and Pitch; jukebox ported from Spaced with shared queue; TV with YouTube on the wall, sync, votes, personal controls; Poojectile cabinet with assists; Spaced slots (no fast flashing, rebalanced payouts); tournaments, side bets, venue reputation.
   4. Live voice in the Game Room (proximity), then captions and fleet calls.
   5. Stop and scope Humanaquarium items 6 and 7 with Mat: **enlisted or civilian** status (first generation signed on; born aboard are civilians until they sign up; visitors, colonists and anyone can join the fleet; civilians work crew businesses and third-party vendors, and which fleet jobs they can take is open; enlisted need the captain's OK to leave; privileges and respect follow fleet service), signing up as a coming-of-age moment, being relieved of duty, requests to the captain (leave, honeymoons, visiting family, staying somewhere for good; answer each or set a standing policy), captain-ordered shore leave, denials building grudges and low-loyalty people slipping off; pets brought over from Humanaquarium (personalities, bonding, lost pets in vents or at stations, bites) and who minds them on leave; wedding guests, birthdays, online life, big names.
-- [ ] Mat, in the Builder: drop in the built-in jukebox songs (his originals, the WAVs from Spaced, kept at full quality for now).
+- [ ] **Game Room polish (Mat's test notes, Dec 17 evening; scoped, waiting for Mat's go):**
+  - **Batch 1, fixes:**
+    - pool balls roll with their movement (no spinning in place)
+    - the pool opponent list lets you pick anyone (one-opponent games swap the pick)
+    - your 3 built-in songs go in now: the files are in the original SPACED repo, so I copy them over, nothing to drop in
+    - ➕ Add a song inside the jukebox (the upload window was opening behind the room)
+    - walking never gets stuck: all keys clear when a panel opens or the window loses focus; no right-click menu
+    - voice notes garbled for exactly the first half: switch Chrome to its own recording format at normal quality, with a short warm-up
+    - song uploads up to about 40 MB each, 1 GB for the whole fleet
+    - the pool finish card (who won and how, stats, Play again / Rematch / Leave)
+    - the media pill (TV and jukebox controls) in every top bar, including inside games
+  - **Batch 2, controls:** looking around, three ways:
+    - Drag to look: hold a mouse button and drag, as now, without the stuck-walk bug or the right-click menu.
+    - Mouse look (desktop): click the room once and the mouse turns you with no button held, like a PC game; Esc gives the mouse back.
+    - Phones: a thumb stick on the left to walk, and drag on the right to look.
+    - WASD stays as it is. Default: mouse look in the installed app, drag to look in a browser, thumb stick on phones; you can change it in Settings.
+  - **Batch 3, pool:**
+    - A slimmer bottom bar (one row, extras in a ⚙ pop-out), and the camera fits the table above it.
+    - Pool is played inside the Game Room scene, so the bar and people show around the table.
+  - **Batch 4, cards and roulette:**
+    - Red Dead–style dealing: card by card, the dealer flips last, players think, chips slide.
+    - Result banners, sounds and a visible dealer (crew staff, or a CAM drone).
+    - A 3D roulette wheel on the table.
+  - **Batch 5, slots:** the Vegas LCD look back: glow, chasing lights, pulsing wins, a coin shower. Under 3 flashes a second; off with Reduce motion.
+  - **Batch 6, the room:**
+    - something going by the window most of the time
+    - sit on any couch or chair
+    - cozy touches: wall lights, a neon sign, posters, the visible trophy wall, plants, a rug, string lights
+- [ ] Mat, in the Builder: drop in the built-in jukebox songs (his originals, the WAVs from Spaced, kept at full quality for now). (Being covered by Game Room polish batch 1: copied from the SPACED repo.)
 - [ ] Later (after the Game Room): venue building (co-owned venues at stations, decor, renaming; layout is already data), loans and loan sharks, the Pazaak-style game (seed: Spaced's Void Draw), per-player hand locking, voice notes on memorials and time capsules.
 - [ ] Later (agreed Dec 17): megaprojects (a station project list funded from anywhere), beacons and time capsules, breed shows and markets, fleet events run by an owner, sharing designs (on hold), scenarios/goals/endings, small comforts (pause on events, log filters, follow-a-person notices). The Game Room (cards, then 3D pool) is its own project, scoped in another chat.
 - [ ] Maybe later (Mat, Dec 17: wait until he's played with v0.195 and sees if he misses it): a fixtures pass. Real furniture where it's missing (beds and bunks, shower stalls, tubs, TV and couch, kitchenettes in quarters; tables and chairs in the mess and lounge; bridge and comms chairs; benches, theater seats, med bay beds, gym kit) with use spots (lie, sit, stand at, bathe), one person per spot, and in-use touches (TV glow, shower steam, blankets over sleepers). Likely means reworking many rooms' props; about two pushes.
