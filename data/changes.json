@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.251.0",
+   "date": "Dec 18, 2026",
+   "title": "AutoMachs at work: charge, wear, power, powering down",
+   "items": [
+    "Charge: about 20 hours of work on a charge (a Long-life cell stretches it), then 4 hours docked in a working Robotics bay to fill up. Idle ones drain slowly. While charging they don't work; the list shows 🔋 charge and \"Charging in the bay\". On missions they charge themselves.",
+    "Wear builds up with work. A robotics tech (or engineer) in a bay repairs it each day for a few parts; a badly worn AutoMach works at half speed until it's fixed (the log says so once).",
+    "Power: each active AutoMach draws ship power by its build (the power number in the builder). It shows in the ship's power use.",
+    "Power down / Power up (AutoMachs list → pick one): powered down it can't be used and draws nothing, like cryo; switched back on it's instantly fully charged.",
+    "Built for the job: an AutoMach working in a room its build fits works at full speed; anywhere else, half speed (the list warns).",
+    "Numbers: data/automachs.json (rules.charge, rules.wear, offFit, powerPerPoint). The Robotics bay now draws 1 power per cell."
+   ]
+  },
+  {
    "v": "v0.250.0",
    "date": "Dec 18, 2026",
    "title": "AutoMachs: the Robotics bay and the builder",

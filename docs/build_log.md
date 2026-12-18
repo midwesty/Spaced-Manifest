@@ -1,5 +1,12 @@
 # Build log
 
+## v0.251.0 — AutoMachs at work: charge, wear, power, powering down (Dec 18, 2026)
+- **Charge**: about 20 hours of work on a charge (a Long-life cell stretches it), then 4 hours docked in a working Robotics bay to fill up. Idle ones drain slowly. While charging they don't work; the list shows 🔋 charge and "Charging in the bay". On missions they charge themselves.
+- **Wear** builds up with work. A robotics tech (or engineer) in a bay repairs it each day for a few parts; a badly worn AutoMach works at half speed until it's fixed (the log says so once).
+- **Power**: each active AutoMach draws ship power by its build (the power number in the builder). It shows in the ship's power use.
+- **Power down / Power up** (AutoMachs list → pick one): powered down it can't be used and draws nothing, like cryo; switched back on it's instantly fully charged.
+- **Built for the job**: an AutoMach working in a room its build fits works at full speed; anywhere else, half speed (the list warns).
+- Numbers: data/automachs.json (rules.charge, rules.wear, offFit, powerPerPoint). The Robotics bay now draws 1 power per cell.
 ## v0.250.0 — AutoMachs: the Robotics bay and the builder (Dec 18, 2026)
 - **New room: the Robotics bay** (Ship → Build, engineering). Each bay houses **two AutoMachs**; build as many bays as you can power and staff. Robotics techs build faster; a **robotics engineer** on staff unlocks the ★ top-tier parts.
 - **Crew → AutoMachs** (also from the bay: tap it → "Build and manage AutoMachs"): your robots on the left, the builder in the middle, stats on the right (on narrow screens, stacked).

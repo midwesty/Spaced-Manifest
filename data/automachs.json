@@ -8,6 +8,10 @@
   "refitHours": 6,
   "scrapBack": 0.5,
   "engineerDuty": "robotics_engineer",
+  "charge": { "_about": "v0.251: about 20 hours of work on a charge, 4 hours docked in a working bay to fill up. On missions they charge themselves.", "workHours": 20, "idleMul": 0.25, "dockHours": 4, "low": 15 },
+  "wear": { "_about": "Wear builds up with work; a staffed bay repairs it with a few parts. Badly worn AutoMachs work at half speed.", "perDay": 2, "repairAt": 40, "repairBy": 30, "repairParts": 3, "badAt": 75, "badMul": 0.5 },
+  "offFit": 0.5,
+  "powerPerPoint": 1,
   "names": ["Bolt", "Kettle", "Ratchet", "Juniper", "Sprocket", "Tally", "Pylon", "Marrow", "Clank", "Vesper", "Gimbal", "Rivet", "Hush", "Tinder", "Socket", "Lumen", "Patch", "Quill", "Ferrous", "Dot"],
   "stats": [
    { "id": "work", "label": "Work", "about": "How much a shift gets done in the rooms it fits." },

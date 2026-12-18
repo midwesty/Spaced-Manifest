@@ -1307,3 +1307,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Pick frames and parts: the picture, budgets, stats and cost update; ★ parts say they need a robotics engineer.
 - [ ] Build one: a few days later it switches on, appears in the list and on the deck as a robot, and can take a job from its card.
 - [ ] Refit, rename and take apart work. The food and bunk counts don't change when one is built.
+## v0.251 — AutoMachs at work
+- [ ] Give an AutoMach a job in a room it's built for: full speed; elsewhere the list warns "half speed".
+- [ ] Over a day its charge falls, it docks to charge for a few hours, then goes back to work.
+- [ ] Power down: it disappears from the people picker and stops drawing power; Power up: fully charged.

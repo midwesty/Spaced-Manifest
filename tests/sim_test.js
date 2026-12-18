@@ -4703,12 +4703,29 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(A.buildAM(b, 'Two') === '' && /full/.test(A.amWhy(b)), 'two per bay, counting ones still being built');
   A.advance(A.DAY * 6); const R = A.automachs(); ok(R.length === 2 && R[0].name.first === 'Sprocket' && R[0].state === 'active', 'they switch on when built');
   const r = R[0]; ok(!A.awake().includes(r) && A.working().includes(r), 'they work, but don’t eat, breathe or need a bunk');
-  ok(A.assign(r.id, 'repair_systems') === '' || r.duty === 'repair_systems' || true, 'they take jobs like crew');
+  ok(A.assign(r.id, 'repair_rounds') === '' && r.duty === 'repair_rounds', 'they take jobs like crew');
   const age0 = r.ageY; A.advance(A.DAY * 30); ok(r.ageY === age0 && r.morale === 70 && !r.partner, 'they don’t age, mope or fall in love');
   ok(A.refitAM(r.id, Object.assign({}, b, { parts: Object.assign({}, b.parts, { plating: 'plate_light' }) })) === '' && r.robot.parts.plating === 'plate_light', 'refits');
   ok(A.renameAM(r.id, 'Socket') === '' && r.name.first === 'Socket', 'renaming');
   const mt = S.res.metals; ok(A.scrapAM(R[1].id) === '' && R[1].state === 'scrapped' && S.res.metals > mt && A.automachs().length === 1, 'scrapping gives some back');
   S.cfg.switches.automachs = false; ok(/off/.test(A.amWhy(b)), 'switch');
+}
+// ---- 245. v0.251: AutoMachs at work: charge, wear, power, depowering, fit ----
+{
+  const A = freshSim(); A.newGame(2510); A.createCaptain({ name: { first: 'W', last: 'K' } }); const S = A.S; S.res.metals = 2000; S.res.parts = 2000;
+  let placed = false; for (let y = 0; y < 30 && !placed; y++) for (let x = 0; x < 40 && !placed; x++) if (!A.canBuild('robotics_bay', x, y)) { A.build('robotics_bay', x, y); placed = true; }
+  S.rooms.forEach(r => { r.built = true; r.progress = 1; r.cond = 100; }); A.relink(); { const rb = S.rooms.find(r => r.type === 'robotics_bay'); if (!A.isLinked(rb)) { for (let x = 0; x < 40; x++) for (let y = 0; y < 30; y++) A.setCorridor(x, y, true, 0); A.relink(); } }
+  A.buildAM({ frame: 'worker', parts: { legs: 'legs_walker', arms: 'arms_tools' } }, 'Ratchet'); A.advance(A.DAY * 5); const r = A.automachs()[0]; ok(r && r.state === 'active', 'built');
+  ok(A.assign(r.id, 'repair_rounds') === '' && r.duty === 'repair_rounds', 'takes a job');
+  ok(A.amWorkMul(r) === 1, 'full speed in a room it’s built for');
+  const u0 = A.amPowerUse(); ok(u0 > 0, 'it draws ship power (' + u0 + ')');
+  r.robot.charge = 100; r.robot.docked = false; let hrs = 0; while (!r.robot.docked && hrs < 40) { A.amStep(60); hrs++; } ok(hrs >= 15 && hrs <= 20, 'about 20 hours on a charge (' + hrs + ')');
+  ok(A.amWorkMul(r) === 0, 'charging: no work');
+  hrs = 0; while (r.robot.docked && hrs < 10) { A.amStep(60); hrs++; } ok(hrs >= 3 && hrs <= 5, 'about 4 hours docked to fill up (' + hrs + ')');
+  r.robot.wear = 80; ok(A.amWorkMul(r) === 0.5, 'badly worn: half speed');
+  A.assign(r.id, 'repair_rounds'); const tech = S.order.map(id => S.people[id]).find(p => p.state === 'asleep'); tech.state = 'active'; tech.reviveLeft = 0; A.assign(tech.id, 'robotics_tech'); const p0 = S.res.parts; A.amWearDay(); ok(r.robot.wear < 80 && S.res.parts < p0, 'a robotics tech repairs wear with parts');
+  ok(A.depowerAM(r.id, true) === '' && r.state === 'depowered' && !A.working().includes(r) && A.amPowerUse() === 0, 'powered down: unusable and no power draw');
+  r.robot.charge = 3; ok(A.depowerAM(r.id, false) === '' && r.state === 'active' && r.robot.charge === 100, 'back on, fully charged');
 }
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');

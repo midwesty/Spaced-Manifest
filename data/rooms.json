@@ -872,7 +872,7 @@
   "dept": "engineering",
   "w": 3,
   "h": 2,
-  "power": -3,
+  "power": -1,
   "staff": 2,
   "unlockAct": 1,
   "cost": { "metals": 80, "parts": 40 },
