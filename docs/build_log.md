@@ -1,5 +1,13 @@
 # Build log
 
+## v0.242.0 — opening logos and the main menu (Dec 18, 2026)
+- **Opening logos**, once each time you open the game (any key or tap skips them):
+  - **BOPware**: the green sphere with its orbiting rings and the BOPWARE name (just the logo, no boot screen), about 3 seconds.
+  - **Better Off Published**: a vinyl record (red label, tiny "BOP") peels in from the left on its edge like a tyre, smoking, sparking and leaving a skid mark, with a tyre screech and a record scratch; BETTER OFF PUBLISHED streaks in from the right with speed lines; they collide (a puff of smoke, a hit, a beat of stillness, no flash); the record drops flat behind the words as the letters bounce and snap straight; the record turns, the needle drops with a crackle; GAMES slides up underneath and lights up on the beat of a short guitar sting. About 3.5 seconds, black, cream and red.
+  - With reduce motion, each logo simply fades in and out.
+- **Main menu**: the big SPACED: MANIFEST title over your own ship drifting in space, with its own menu music. **Continue** (your ship's name and day), **New ship**, **Saved games**, **Fleet**, **Settings** (reduce motion, larger text, captions and volume, even before your first ship), **How to play**, **What's new** and **Credits**. Arrow keys move through it; everything has a text label.
+- **Menu → 🏠 Main menu** takes you back to the title from inside the game.
+- Everything is in data/opening.json (names, colours, timings, the tagline, the credits), editable in the Builder. The credits and tagline are marked as placeholders for you to write.
 ## v0.241.0 — the card table comes alive: a talking dealer, banners, the pot sliding home (Dec 18, 2026)
 - **The dealer talks**: "Place your bets." "Dealer shows the queen of hearts." "The flop." "Dealer stands on 20." "Silvia takes it with a pair of eights." The line sits on the table panel and is read out. The roulette croupier calls "Place your bets", "No more bets!" and the number.
 - **Your hand, read out**: Hold'em shows your hand the way a dealer would say it ("Nine-seven, suited", "Two pair, jacks and fives"), and at a showdown everyone's shown hand too.

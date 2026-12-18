@@ -1,0 +1,29 @@
+{
+  "_about": "The opening logos and the main menu (v0.242). Everything here is editable in the Builder: names, colours, timings (ms), the menu's buttons and the credits. The logos play once each time the game is opened, and any key or tap skips them.",
+  "on": true,
+  "bopware": {
+    "name": "BOPWARE",
+    "ms": 3000,
+    "colors": { "bg": "#05080a", "primary": "#39ff14", "dim": "#1a7a09", "accent": "#80ff60", "glow": "rgba(57,255,20,0.4)" }
+  },
+  "bop": {
+    "title": "BETTER OFF PUBLISHED",
+    "sub": "GAMES",
+    "label": "BOP",
+    "ms": 3500,
+    "colors": { "bg": "#0b0907", "cream": "#f3e6c8", "red": "#d0302a", "vinyl": "#151313", "smoke": "#cfc6b8" }
+  },
+  "menu": {
+    "title": "SPACED",
+    "subtitle": "MANIFEST",
+    "tagline": "One generation ship. Thousands asleep. You decide who wakes.",
+    "music": "menu",
+    "_placeholder": true
+  },
+  "credits": [
+    { "role": "Creative director", "name": "Mat", "_placeholder": true },
+    { "role": "Studio", "name": "BOPware · Better Off Published LLC" },
+    { "role": "Built with", "name": "Claude (lead developer)" },
+    { "role": "Thanks", "name": "Everyone who playtested aboard the Gale", "_placeholder": true }
+  ]
+}

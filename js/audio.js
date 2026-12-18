@@ -62,6 +62,11 @@ const SYNTH = {
   fight: () => { for (let i = 0; i < 3; i++) { noise(0.08, 0.25, i * 0.22, 600); tone(90, 0.1, 'sine', 0.2, i * 0.22, 50); } },
   impact: () => { tone(70, 0.6, 'sine', 0.5, 0, 32); noise(0.35, 0.45, 0, 2400); noise(1.2, 0.18, 0.05, 500); tone(140, 0.25, 'triangle', 0.15, 0.02, 60); },
   explosion: () => { tone(55, 1.8, 'sine', 0.6, 0, 22); noise(0.5, 0.6, 0, 3000); noise(2.6, 0.35, 0.1, 700); noise(3.2, 0.2, 0.4, 260); tone(90, 0.9, 'sawtooth', 0.08, 0.05, 30); },
+  // v0.242: the Better Off Published logo
+  screech: () => { noise(0.9, 0.16, 0, 3200); tone(1900, 0.8, 'sawtooth', 0.025, 0, 1500); tone(2300, 0.7, 'square', 0.012, 0.05, 1800); },
+  scratch: () => { for (let i = 0; i < 3; i++) { noise(0.09, 0.22, i * 0.11, i % 2 ? 900 : 2600); tone(i % 2 ? 180 : 520, 0.09, 'sawtooth', 0.05, i * 0.11, i % 2 ? 520 : 160); } },
+  crackle: () => { for (let i = 0; i < 14; i++) noise(0.012, 0.06 + Math.random() * 0.08, Math.random() * 0.9, 4000 + Math.random() * 3000); noise(0.9, 0.025, 0, 1400); },
+  sting: () => { const ch = [[196, 246.9, 293.7, 392], [220, 277.2, 329.6, 440], [246.9, 311.1, 370, 493.9]]; ch.forEach((c, k) => c.forEach((f, i) => tone(f, k === 2 ? 0.9 : 0.22, 'sawtooth', 0.035, k * 0.13 + i * 0.012, f * 1.002))); tone(98, 0.9, 'triangle', 0.08, 0.26); },
   // v0.240: Hot Dose's own sounds, one per kind of result
   gulp: () => { tone(300, 0.12, 'sine', 0.12, 0, 520); tone(520, 0.12, 'sine', 0.1, 0.1, 860); },
   fizz: () => { noise(0.6, 0.12, 0, 5200); tone(660, 0.5, 'sine', 0.06, 0.05, 1320); },
@@ -134,6 +139,7 @@ function note(freq, at, dur, type, gain) { const o = ctx.createOscillator(), g =
 const SEQ = {
   battle: { step: 0.125, bars: [[55, 82.4, 98, 110], [49, 73.4, 87.3, 98], [43.7, 65.4, 82.4, 98], [49, 73.4, 92.5, 110]], run(i, at, b) { const ch = b[Math.floor(i / 16) % b.length], s = i % 16; if (s % 2 === 0) note(ch[0], at, 0.16, 'sawtooth', 0.09); if (s % 4 === 2) note(ch[0] * 2, at, 0.08, 'square', 0.03); note(ch[1 + (s % 3)] * 4, at, 0.1, 'triangle', 0.035); if (s === 0 || s === 8) note(70, at, 0.25, 'sine', 0.22); } },
   victory: { step: 0.16, once: 12, bars: [[261.6, 329.6, 392, 523.3]], run(i, at, b) { const c = b[0]; if (i < 8) note(c[i % 4] * (i < 4 ? 1 : 2), at, 0.3, 'triangle', 0.09); else if (i === 8) for (const f of c) note(f, at, 1.8, 'sawtooth', 0.035); } },
+  menu: { step: 0.36, bars: [[220, 261.6, 329.6, 392], [174.6, 220, 261.6, 349.2], [196, 246.9, 293.7, 392], [164.8, 207.7, 246.9, 329.6]], run(i, at, b) { const ch = b[Math.floor(i / 8) % b.length], s = i % 8; note(ch[[0, 1, 2, 3, 2, 1, 2, 3][s]] * 2, at, 0.5, 'triangle', 0.045); if (s === 0) { note(ch[0] / 2, at, 2.8, 'sine', 0.06); for (const f of ch) note(f, at, 2.8, 'sine', 0.012); } } },   // v0.242: the main menu
   defeat: { step: 0.4, once: 6, bars: [[220, 207.7, 196, 174.6, 164.8, 146.8]], run(i, at, b) { note(b[0][i], at, 0.7, 'sine', 0.1); note(b[0][i] / 2, at, 0.9, 'triangle', 0.05); } },
 };
 function startSeq(kind) { const S0 = SEQ[kind]; let i = 0, t0 = ctx.currentTime + 0.05;

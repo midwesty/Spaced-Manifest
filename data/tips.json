@@ -1486,6 +1486,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:mainmenu",
+   "cat": "start",
+   "title": "The main menu",
+   "text": "The game opens on the main menu: Continue picks up your ship where you left it, New ship starts over, Saved games loads or exports a save, and Settings has motion, text, captions and volume. Menu → Main menu brings you back here any time.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

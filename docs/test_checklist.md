@@ -1269,3 +1269,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Dealer lines on the table panel; your Hold'em hand named.
 - [ ] Banner over whoever's up; chime on your turn; the pot slides to the winner.
 - [ ] A crew member running the bar deals instead of the drone.
+## v0.242 — logos and main menu
+- [ ] First open: BOPware sphere, then the record crash; any key/tap skips; reduce motion fades.
+- [ ] Main menu over your ship: Continue (ship, day), New ship, Saved games, Fleet, Settings, How to play, What's new, Credits; arrow keys work.
+- [ ] Menu → Main menu returns to the title without the logos.

@@ -150,6 +150,12 @@
    "volume": 0.6,
    "about": "After a won battle."
   },
+  "menu": {
+   "file": "",
+   "synth": "menu",
+   "volume": 0.6,
+   "about": "The main menu (v0.242). Put a music file here to replace the built-in tune."
+  },
   "defeat": {
    "file": "",
    "synth": "defeat",

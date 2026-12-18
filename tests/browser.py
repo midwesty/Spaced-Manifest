@@ -11,7 +11,8 @@ class Quiet(Handler.func):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=ROOT))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = f'http://127.0.0.1:{srv.server_address[1]}/index.html'
+URL = f'http://127.0.0.1:{srv.server_address[1]}/index.html?notitle'   # (v0.242: straight aboard; the title is tested on its own)
+TITLE = URL.replace('?notitle', '')
 CHROME = shutil.which('google-chrome') or shutil.which('chromium')
 errors = []
 
@@ -50,6 +51,11 @@ def no_overflow(pg, name, where):
     if w[1] > w[0] + 1: errors.append(f'{name}: page wider than screen on {where} ({w[1]} > {w[0]})')
 
 def steps(pg, name):
+    pg.goto(TITLE); pg.wait_for_selector('.oplogo', timeout=8000); pg.wait_for_timeout(3900); pg.screenshot(path=f'{SHOTS}/{name}_0_boplogo.png')   # v0.242: the opening logos and the main menu
+    pg.keyboard.press('Escape'); pg.wait_for_selector('.mmenu', timeout=6000); pg.wait_for_timeout(400); pg.screenshot(path=f'{SHOTS}/{name}_0b_menu.png')
+    if pg.locator('.mmnav .mmbtn').count() != 7 or pg.locator('#mmgo').count(): errors.append(f'{name}: the main menu (no save yet) should have 7 buttons and no Continue')
+    pg.click('#mmcred'); pg.wait_for_selector('#mmcredits:not([hidden])'); pg.click('#mmcredx'); pg.click('#mmset'); pg.wait_for_selector('#mscalm'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+    pg.click('#mmnew'); pg.wait_for_selector('#dnext', timeout=8000)
     pg.goto(URL); pg.wait_for_selector('#dnext')
     pg.wait_for_timeout(2500); pg.screenshot(path=f'{SHOTS}/{name}_1_intro.png')
     pg.click('#dnext'); pg.wait_for_timeout(2500); pg.screenshot(path=f'{SHOTS}/{name}_1a_approach.png')
@@ -1065,7 +1071,10 @@ def steps(pg, name):
     # reload: autosave restores the game
     pg.click('[data-speed="0"]'); before = pg.evaluate("SIM.S.people[SIM.S.captain].name.first")
     pg.click('[data-tab="menu"]'); pg.click('#msave'); pg.wait_for_timeout(300)
-    pg.reload(); pg.wait_for_selector('#top'); pg.evaluate('UI_DEBUG.tipsOff()')
+    pg.goto(TITLE); pg.wait_for_selector('#mmgo', timeout=8000)   # v0.242: the logos play once a session; Continue names the ship
+    if 'Gale' not in pg.inner_text('#mmgo') and 'day' not in pg.inner_text('#mmgo'): errors.append(f'{name}: Continue does not say which ship: ' + pg.inner_text('#mmgo'))
+    pg.click('#mmgo'); pg.wait_for_selector('#top'); pg.evaluate('UI_DEBUG.tipsOff()')
+    if pg.locator('.mmenu').count(): errors.append(f'{name}: the main menu stayed up after Continue')
     capt = pg.inner_text('#capt')
     if before not in capt: errors.append(f'{name}: save did not restore ({capt}, expected {before})')
     # open a room sheet via keyboard

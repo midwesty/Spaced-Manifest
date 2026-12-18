@@ -45,7 +45,7 @@ function renderer(container, aspect, maxH) {
   r.setClearColor(0x0b1120);
   const cv = r.domElement; cv.setAttribute('aria-hidden', 'true'); cv.style.display = 'block'; cv.style.width = '100%'; cv.style.borderRadius = '12px'; cv.style.touchAction = 'pan-y';
   container.appendChild(cv); cv.addEventListener('webglcontextlost', () => { cv.dataset.lost = '1'; }); cv.addEventListener('webglcontextrestored', () => { delete cv.dataset.lost; });
-  const size = () => { const host = cv.parentElement || container, fill = host.classList && (host.classList.contains('minihost') || host.classList.contains('le3d') || (host.id === 'deckhost' && document.body.classList.contains('photomode'))); const w = Math.max(fill ? 120 : 200, host.clientWidth || 360); const h = fill ? Math.max(100, host.clientHeight || 200) :  Math.round(Math.min(w * aspect, maxH || 520));   /* v0.193: the live view fills its box */ r.setSize(w, h, false); cv.style.height = h + 'px'; return [w, h]; };
+  const size = () => { const host = cv.parentElement || container, fill = host.classList && (host.classList.contains('minihost') || host.classList.contains('mmbg') || host.classList.contains('le3d') || (host.id === 'deckhost' && document.body.classList.contains('photomode'))); const w = Math.max(fill ? 120 : 200, host.clientWidth || 360); const h = fill ? Math.max(100, host.clientHeight || 200) :  Math.round(Math.min(w * aspect, maxH || 520));   /* v0.193: the live view fills its box */ r.setSize(w, h, false); cv.style.height = h + 'px'; return [w, h]; };
   return { r, cv, size };
 }
 function stars(n, radius) {

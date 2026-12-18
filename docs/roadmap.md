@@ -91,7 +91,8 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
   - [x] 3c. Roulette and Pitch with fleetmates (v0.239)
   - [x] 4. Hot Dose presentation (v0.240): in the room; each move a short scene; camera (big moments only by default, switch in Settings, never fights your free look); pop-up results, distinct sounds, strain vials; travelling tools; tool tooltips; mutation close-ups, the Volatile show, round breaks, a podium; player cards; the log as a drawer
   - [x] 5. Cards and roulette presentation (v0.241): same camera and rhythm, name banners, chips and pots that slide, your hand read out, a talking dealer, turn chimes, a crew dealer when one works there
-  - [ ] 6. Opening logos (the BOPware sphere only, no fake boot; the Better Off Published record crash with GAMES) and the main menu
+  - [x] 6. Opening logos (the BOPware sphere only, no fake boot; the Better Off Published record crash with GAMES) and the main menu (v0.242)
+  - [ ] Mat: write the menu tagline and the credits (data/opening.json, flagged as placeholders)
   - [ ] 7. Bigger songs: a fleet sheet update for 40 MB songs (1 GB fleet total), more house songs (Mat pastes the script); the same update words bar invites properly in the fleet feed
   - [ ] 8. Item 6: fleet service and civilians (Mat's answers in docs/design.md when built)
   - [ ] 9. Item 7: requests and leave (shore leave wherever docked, a call-them-back pop-up with partial boosts), pets, life events; deserting is in but rare, with a warning and the choice to hunt them down or let them go

@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
-const FILES = { slots: 'slots.json', hotdose: 'hotdose.json', jukebox: 'jukebox.json', venue: 'venue.json', dependence: 'dependence.json', revenge: 'revenge.json', interactions: 'interactions.json', traits: 'traits.json', storylines: 'storylines.json', work: 'work.json', exchanges: 'exchanges.json', sickness: 'sickness.json', records: 'records.json', shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', crewNames: 'names.json', morale: 'morale.json', freight: 'freight.json', changes: 'changes.json', leases: 'leases.json', hours: 'hours.json', traffic: 'traffic.json', villages: 'villages.json', factions: 'factions.json', commodities: 'commodities.json', tips: 'tips.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', economy: 'economy.json', challenges: 'challenges.json', fleet: 'fleet.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
+const FILES = { opening: 'opening.json', slots: 'slots.json', hotdose: 'hotdose.json', jukebox: 'jukebox.json', venue: 'venue.json', dependence: 'dependence.json', revenge: 'revenge.json', interactions: 'interactions.json', traits: 'traits.json', storylines: 'storylines.json', work: 'work.json', exchanges: 'exchanges.json', sickness: 'sickness.json', records: 'records.json', shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', crewNames: 'names.json', morale: 'morale.json', freight: 'freight.json', changes: 'changes.json', leases: 'leases.json', hours: 'hours.json', traffic: 'traffic.json', villages: 'villages.json', factions: 'factions.json', commodities: 'commodities.json', tips: 'tips.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', economy: 'economy.json', challenges: 'challenges.json', fleet: 'fleet.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   poses: 'poses.json', roomFx: 'room_fx.json', config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json', battle: 'battle.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true, eventSlow: true }, toastT: 0, lastLogLen: 0 };
 window.UI_DEBUG = UI; UI.openRoom = uid => openRoom(uid); UI.openVenue = id => openVenue(id); UI.rp = () => RP; UI.openLookEditor = pid => openLookEditor(pid); UI.openSurrender = id => openSurrender(id); UI.homeNews = t => HOME.news(t); UI.updatesAll = () => updatesAll(); UI.renderAll = () => renderAll(); UI.openFerry = k => openFerry(k); UI.ferryTick = () => ferryTick(); UI.openShipCard = id => openShipCard(id); UI.openMarket = id => openMarket(id); UI.openBoard = id => openBoard(id); UI.openEngineer = id => openEngineer(id); UI.openShady = id => openShady(id); UI.openStakes = id => openStakes(id); UI.openHolding = id => openHolding(id); UI.openFaction = id => openFaction(id); UI.startBattle = (o, sv) => startBattle(o, sv); UI.openHandbook = q => openHandbook(q); UI.bugReportText = () => bugReportText(); UI.openWhatsNew = s => openWhatsNew(s); UI.T = { fleetLive: () => fleetLive(), stationList: () => stationList(), stationEngine: id => stationEngine(id), needsYou: () => needsYou(), sta: () => STA, fst: () => FST, stn: () => STN(), saveHelm: () => saveHelm(), home: () => HOME }; UI.openVault = openVault; UI.openVisitor = p => openVisitor(p); UI.portrait = (...a) => portrait(...a); UI.openPerson = openPerson;
@@ -34,18 +34,46 @@ async function boot() {
   });
   const saved = await STORE.loadAuto();
   app.removeAttribute('aria-busy');
-  if (saved && saved.json) {
-    SIM.load(saved.json); S = SIM.S;
-    if (!S.captain && !S.over) return startIntro();
-    const away = S.lastReal ? Date.now() - S.lastReal : 0;
-    const summary = SIM.catchUp(away);
-    renderGame();
-    if (summary) toast('While you were away: ' + summary, 7000);
-  } else startIntro();
-  setInterval(tick, 250);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
-  window.addEventListener('pagehide', save);
+  if (saved && saved.json) { SIM.load(saved.json); S = SIM.S; }
+  const O = D.opening; if (!O || O.on === false || /[?&]notitle\b/.test(location.search)) return enterGame(saved);   // v0.242: the opening logos and the main menu
+  let seen = false; try { seen = sessionStorage.getItem('sm-logos') === '1'; } catch (e) {}
+  if (!seen) { try { sessionStorage.setItem('sm-logos', '1'); } catch (e) {} await INTRO.logos(O, { sound: id => AUDIO.play(id) }); }
+  mainMenu(saved);
 }
+function enterGame(saved) {   // the game proper: catch up on the time away, then the usual loop
+  if (UI.started) { if (S && S.captain) renderGame(); return; } startLoops();
+  if (saved && saved.json && S) {
+    if (!S.captain && !S.over) startIntro();
+    else { const away = S.lastReal ? Date.now() - S.lastReal : 0; const summary = SIM.catchUp(away); renderGame(); if (summary) toast('While you were away: ' + summary, 7000); if (UI.fromMenu) setTimeout(() => tip('panel:mainmenu'), 3000); }
+  } else startIntro();
+}
+function startLoops() { if (UI.started) return; UI.started = true; setInterval(tick, 250);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); }); window.addEventListener('pagehide', save); }
+/* ---------- v0.242: the main menu: Continue, New ship, Saved games, Fleet, Settings, How to play, What's new, Credits ---------- */
+function mainMenu(saved) { UI.fromMenu = true;
+  const has = !!(S && S.captain && !S.over), ship = has && window.V3D && V3D.ok && V3D.hullView ? host => { const hv = V3D.hullView(host, SIM, { onTap: () => {} }); if (!hv) return null; hv.update(S, D, null); return () => { try { hv.dispose(); } catch (e) {} }; } : null;
+  const go = f => () => { enterGame(saved); setTimeout(f, 50); };
+  UI.mm = INTRO.menu({ O: D.opening, save: has ? { name: HOME.bareShip(S.shipName || 'Your ship'), day: Math.floor(S.t / 1440) + 1 } : null, ship, version: SIM.VERSION, music: n => { if (n) AUDIO.music(n); else AUDIO.music((D.audio && D.audio.music && D.audio.music.ship) ? 'ship' : 'opening'); },
+    on: { cont: () => { UI.mm = null; enterGame(saved); }, newShip: () => { UI.mm = null; if (has) { enterGame(saved); setTimeout(newGameConfirm, 60); } else enterGame(null); },
+      saves: () => openSlots(), fleet: () => { UI.mm = null; enterGame(saved); UI.tab = 'missions'; UI.msub = 'comms'; renderGame(); }, settings: () => openMenuSettings(saved), help: () => openHowTo(saved), whatsNew: () => openWhatsNew() } });
+}
+function openMenuSettings(saved) {   // the settings that matter before you even start: motion, text, captions, sound
+  const st = UI.settings, has = !!(S && S.captain && !S.over), V = AUDIO.settings ? AUDIO.settings() : {};
+  openSheet(`<h2>⚙ Settings</h2><label class="row" style="min-height:40px"><input type="checkbox" id="mscalm"${st.calm ? ' checked' : ''} style="width:22px;height:22px"> Reduce motion</label>
+    <label class="row" style="min-height:40px"><input type="checkbox" id="msbig"${st.big ? ' checked' : ''} style="width:22px;height:22px"> Larger text</label>
+    <label class="row" style="min-height:40px"><input type="checkbox" id="mscap"${st.captions ? ' checked' : ''} style="width:22px;height:22px"> Captions for sounds and voices</label>
+    <label class="field"><span>Music</span><input type="range" id="msvm" min="0" max="1" step="0.05" value="${V.music != null ? V.music : 0.5}"></label>
+    <label class="field"><span>Sound effects</span><input type="range" id="msvs" min="0" max="1" step="0.05" value="${V.sfx != null ? V.sfx : 0.7}"></label>
+    ${has ? '<button class="btn" id="msall">All settings (aboard, in Menu)</button>' : '<p class="muted small">Every other setting is in Menu once you’re aboard.</p>'}`, sh => {
+    const keep = () => { st.audio = AUDIO.settings(); applySettings(); };
+    sh.querySelector('#mscalm').onchange = e => { st.calm = e.target.checked; applySettings(); }; sh.querySelector('#msbig').onchange = e => { st.big = e.target.checked; applySettings(); }; sh.querySelector('#mscap').onchange = e => { st.captions = e.target.checked; applySettings(); };
+    sh.querySelector('#msvm').oninput = e => { AUDIO.setVolume('music', +e.target.value); keep(); }; sh.querySelector('#msvs').oninput = e => { AUDIO.setVolume('sfx', +e.target.value); keep(); }; sh.querySelector('#msvs').onchange = () => AUDIO.play('confirm');
+    const all = sh.querySelector('#msall'); if (all) all.onclick = () => { closeSheet(true); if (UI.mm) { UI.mm.close(); UI.mm = null; } enterGame(saved); UI.tab = 'menu'; renderGame(); }; }); }
+function openHowTo(saved) {   // How to play: aboard, the Handbook; before your first ship, the basics from the tips
+  if (S && S.captain && !S.over) { if (UI.mm) { UI.mm.close(); UI.mm = null; } enterGame(saved); setTimeout(() => openHandbook(''), 60); return; }
+  const L = ((D.tips && D.tips.tips) || []).filter(t => /^(start|first|panel:(ship|crew|build))/.test(t.id) || t.cat === 'start').slice(0, 10);
+  openSheet(`<h2>📖 How to play</h2><p>You command a generation ship: thousands asleep in cryo, a few awake to keep it flying. Wake the right people, build the rooms they need, keep the air, water and food going, and get them all somewhere worth living.</p>${L.length ? `<ul>${L.map(t => `<li><strong>${esc(t.title)}</strong>: ${esc(t.text)}</li>`).join('')}</ul>` : ''}<p class="muted small">Once you’re aboard, the full Handbook is under Log → Handbook, and tips pop up as you go.</p>`); }
+
 /* v0.94: the new layout. On a wide screen (room for the usual centre column plus two side columns) pages use the sides;
    narrower screens keep everything in the centre column, with drawers and sheets where the new layout needs them. */
 const WIDE_MIN = 1750;
@@ -506,7 +534,8 @@ function creator() {
 function focusSel(sel) { const el = app.querySelector(sel); if (el) el.focus(); return el; }
 
 /* ---------- game shell ---------- */
-function renderGame() {
+function renderGame() { if (UI.mm) { UI.mm.close(); UI.mm = null; } startLoops();   // v0.242: a saved game loaded from the main menu goes straight aboard
+
   UI.fxSeen = null;   // a loaded or new game never replays its last event
   S = SIM.S;
   const tabs = [['ship', 'Ship'], ['crew', 'Crew'], ['manifest', 'Manifest'], ['missions', 'Space'], ['log', 'Log'], ['menu', 'Menu']];
@@ -4217,7 +4246,7 @@ function viewMenu(m) {
   ${installCard()}
   <section class="card"><h3>Save</h3><div class="row"><button class="btn" id="msave">Save now</button><button class="btn" id="mexp">Export save file</button><button class="btn" id="mimp">Import save file</button></div>
    <p class="muted" style="font-size:.85rem">The game saves itself every game day and when you leave. Export a file to move between phone and computer.</p>
-   <div class="row" style="flex-wrap:wrap"><button class="btn" id="mwhatsnew">📰 What’s new</button><button class="btn" id="mbugcopy">📋 Copy details for a bug report</button></div>
+   <div class="row" style="flex-wrap:wrap"><button class="btn" id="mmainmenu">🏠 Main menu</button><button class="btn" id="mwhatsnew">📰 What’s new</button><button class="btn" id="mbugcopy">📋 Copy details for a bug report</button></div>
    <label class="row" style="min-height:40px"><input type="checkbox" id="swnpop"${UI.settings.whatsNewPopup !== false ? ' checked' : ''} style="width:22px;height:22px"> Show what’s new after each update</label>
    <div class="row"><button class="btn" id="mbak">Restore an older autosave</button><button class="btn danger" id="mnew">New game</button></div></section>
   <section class="card"><h3>Prototypes</h3><p class="muted" style="font-size:.85rem;margin:0 0 6px">Early tests of where the game is heading. They don't touch your save.</p><a class="btn" href="proto/deck.html">Try the ship-city deck builder</a></section>
@@ -4285,6 +4314,7 @@ function viewMenu(m) {
   $('#mexp').onclick = () => { if (atHelm()) return toast('Go back to your own ship first (the station saves itself).'); S.lastReal = Date.now(); STORE.exportFile(SIM.serialize(), 'spaced-manifest-day' + (Math.floor(S.t / SIM.DAY) + 1) + '.json'); };
   wireInstall(m);
   $('#mimp').onclick = async () => { if (atHelm()) return toast('Go back to your own ship first.'); try { const j = await STORE.importFile(); const o = JSON.parse(j); if (!o.people || !o.rooms) throw new Error('Not a SPACED: Manifest save'); if (S.cfg.ironman && !(o.seed === S.seed && (o.t || 0) >= S.t && o.cfg && o.cfg.ironman)) throw new Error('This ship is Ironman: you can only import a newer copy of this same voyage'); SIM.load(o); S = SIM.S; await save(); renderGame(); toast('Save imported.'); } catch (e) { toast('Import failed: ' + e.message); } };
+  $('#mmainmenu').onclick = async () => { try { await save(); } catch (e) {} location.href = location.pathname; };   // v0.242: back to the title (the logos only play once a session)
   $('#mwhatsnew').onclick = () => openWhatsNew(); $('#mbugcopy').onclick = () => copyBugReport(); $('#swnpop').onchange = e => { UI.settings.whatsNewPopup = e.target.checked; applySettings(); };
   $('#mbak').onclick = async () => { if (S.cfg.ironman) return toast('Ironman: no going back to older autosaves.'); const list = await STORE.backups(); openSheet(`<h2>Older autosaves</h2><div class="optlist">${list.map((b, i) => `<button data-bk="${i}">Day ${b.day + 1} <span class="muted">· saved ${new Date(b.at).toLocaleString()}${b.v ? ' · version ' + esc(b.v) : ''}</span></button>`).join('') || '<p class="muted">None yet.</p>'}</div>`, sh => sh.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => { SIM.load(list[+b.dataset.bk].json); S = SIM.S; closeSheet(); renderGame(); toast('Restored.'); })); };
   $('#mnew').onclick = newGameConfirm;
