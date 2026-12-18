@@ -419,7 +419,9 @@ def steps(pg, name):
             pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="hd"]', timeout=3000)   # v0.219: Hot Dose
             pg.click('[data-cdgo="hd"]'); pg.wait_for_selector('#hdgo', timeout=3000); pg.click('#hdgo'); pg.wait_for_selector('.hdview canvas', timeout=6000); pg.wait_for_timeout(1200)
             pg.screenshot(path=f'{SHOTS}/{name}_5gr7_hotdose.png', full_page=False); pg.evaluate("document.body.classList.add('calm')")
-            for _ in range(160):
+            if pg.locator('#hdcards .hdpc').count() != pg.evaluate("UI_DEBUG.hdNow.G.players.length"): errors.append(f'{name}: Hot Dose player cards missing')   # v0.240
+            if not pg.locator('.hdview.plroom').count(): errors.append(f'{name}: Hot Dose is not played in the room')
+            for _ in range(260):
                 if pg.evaluate("UI_DEBUG.hdNow.state().over"): break
                 if pg.locator('#hddose').count(): pg.click('#hddose'); pg.locator('[data-hdcan]').first.click()
                 elif pg.locator('#hdend').count(): pg.click('#hdend')

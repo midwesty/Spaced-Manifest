@@ -1472,6 +1472,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:hdshow",
+   "cat": "crew",
+   "title": "Watching a Hot Dose trial",
+   "text": "Hot Dose is played on the Game Room's card table. Each move plays out as a short scene: results pop up over the figure, the vial beside each figure shows their strain (it shakes near Volatile), and the cards along the bottom list everyone's powers and tools. Hover or tap a tool on the table to see what it does. Drag to look around any time; for big moments the camera cuts in briefly and gives control straight back. Settings → Hot Dose cutaways: big moments only, every move, or off.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

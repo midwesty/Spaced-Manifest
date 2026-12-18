@@ -1260,3 +1260,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 ## v0.239 — roulette and Pitch with fleetmates
 - [ ] Fleetmate runs roulette: walk up, bet, see your own win/loss when they spin.
 - [ ] Start Pitch with a fleetmate in the room: pick seats; they play their seat from their ship.
+## v0.240 — Hot Dose presentation
+- [ ] Hot Dose shows the Game Room around the card table.
+- [ ] Pop-ups, sounds, vials, player cards, tool tooltips (hover / tap).
+- [ ] Cutaways: big moments only by default; drag hands control back; Settings can switch to every move or off.
+- [ ] Phone: table visible above the cards and panel.

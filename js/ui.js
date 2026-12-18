@@ -3660,6 +3660,9 @@ function openRemotePitch(room, ctx, pub, rid) {   // v0.239: a fleetmate's Pitch
   UI.ptNow = V; V.runner = rid;
   V.fleet = p => { if (!p || p.seed !== G.seed) { if (UI.ptNow === V && !G.over) { toast('That Pitch game is over.'); V.close(); } return; } for (let i = fed; i < p.log.length; i++) { V.remoteAct(p.log[i].pid, p.log[i].a); fed++; } if (RP.pm) RP.pm = RP.pm.filter(m => m.n >= p.log.length); };
 }
+function hdInRoom() {   // v0.240: Hot Dose is played on the Game Room's own card table, with the room around it
+  if (!UI.room || !UI.room.itemById || UI.settings.poolRoom === false) return null; const it = UI.room.itemById('cards'); if (!it) return null;
+  return Object.assign(it, { y: 0.845, s: 0.95 / 0.75, cam: c => { if (UI.room) UI.room.camOverride(c); } }); }
 function poolInRoom() {   // v0.230: where the pool table stands in the room, so the room shows around the game
   if (!UI.room || !UI.room.itemById || UI.settings.poolRoom === false) return null; const it = UI.room.itemById('pool'); if (!it) return null;
   return Object.assign(it, { y: 0.94, s: 2.6 / 2.24, hide: 'pool', cam: c => { if (UI.room) UI.room.camOverride(c); } }); }
@@ -3761,7 +3764,7 @@ function openHotDose(v, ctx, at0) {   // v0.219: CAM's exposure trial at the car
       again: () => { if (UI.hdNow) UI.hdNow.close(); play(mode, who, stake); },
       onLeave: (G2, ended) => { if (!ended) { const me = G2.players[0]; if (!me.out) { me.out = true; announce('You walked out: that counts as going Volatile.'); } G2.over = G2.over || { winner: null }; settle(G2, true); }
         else if (pick.list.length && !pick.done) pick.on(pick.list[0]); UI.hdNow = null; UI.hdPub = null; } };
-    UI.hdNow = HDUI.open(opts); }
+    Object.assign(opts, { inRoom: hdInRoom(), cutaways: UI.settings.hdCut || 'big' }); tip('panel:hdshow'); UI.hdNow = HDUI.open(opts); }
   draw();
 }
 function openPool(v, ctx) {   // v0.217: pick a game and who you play (the crew nearby); optional credits on it
@@ -3972,7 +3975,7 @@ function openRemoteHotDose(room, ctx, pub, rid) {   // v0.220: a fleetmate's Hot
     onEnd: G2 => { if (!mine) return; const me = G2.players.find(p => p.id === F.id), types = Object.keys(me.muts);
       if (G2.over.winner === F.id) pick.list = types; else if (!me.out && types.length) SIM.hdLinger('me', 'small', { type: typeNames[types[0]] }); else SIM.hdLinger('me', 'quirk', { quirk: H.rewards.quirks[Math.floor(Math.random() * H.rewards.quirks.length)] }); },
     onLeave: (G2, ended) => { if (ended && pick.list.length && !pick.done) pick.on(pick.list[0]); UI.hdNow = null; RP.hs = null; } };
-  const V = HDUI.open(opts); if (!V) return; UI.hdNow = V; V.runner = rid;
+  Object.assign(opts, { inRoom: hdInRoom(), cutaways: UI.settings.hdCut || 'big' }); const V = HDUI.open(opts); if (!V) return; UI.hdNow = V; V.runner = rid;
   V.fleet = p => { if (!p || p.seed !== G.seed) { if (UI.hdNow === V && !G.over) { toast('That trial is over at the lab table.'); V.close(); } return; } if (RP.hs) RP.hs = RP.hs.filter(m => m.n >= p.log.length); for (let i = fed; i < p.log.length; i++) { V.remoteAct(p.log[i]); fed++; } };
 }
 async function openRemotePool(room, ctx, runner) {   // v0.218: a fleetmate's pool table. If they racked you in, you play from here; otherwise you watch (v0.237: whoever runs it)
@@ -4234,6 +4237,7 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="sflat"${st.flat ? ' checked' : ''}${V3D.ok ? '' : ' disabled'} style="width:22px;height:22px"> Flat 2D graphics (faster on older phones)${V3D.ok ? '' : ' — this device has no 3D support'}</label>
    <label class="field"><span>Game Room: looking around</span><select id="slook">${[['auto', 'Automatic (mouse look in the installed app, drag in a browser, thumb stick on touch screens)'], ['drag', 'Drag to look (hold a mouse button and drag)'], ['mouse', 'Mouse look (click the room, then just move the mouse; Esc lets go)'], ['stick', 'Thumb stick to walk, drag to look (touch screens)']].map(([k, l]) => `<option value="${k}"${(st.lookMode || 'auto') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="scard4"${st.card2 ? '' : ' checked'} style="width:22px;height:22px"> Four-colour cards (♠ black, ♣ green, ♥ red, ♦ blue)</label>
+   <label class="row" style="gap:6px;min-height:40px">Hot Dose cutaways <select id="shdcut">${[['big', 'Big moments only'], ['every', 'Every move'], ['off', 'Off']].map(([k, l]) => `<option value="${k}"${(st.hdCut || 'big') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sroompop"${st.roomPops === false ? '' : ' checked'} style="width:22px;height:22px"> Pop-up when a fleetmate opens their bar (invites always pop up)</label>
    <div class="row" style="gap:6px;margin:6px 0"><button class="btn small" id="smictest">🎙 Mic test (voice notes)</button><span class="muted small">Pick how voice notes record, if they sound wrong.</span></div>
    <label class="row" style="min-height:40px"><input type="checkbox" id="slowres"${st.lowRes ? ' checked' : ''} style="width:22px;height:22px"> Lighter 3D (lower resolution in the Game Room, pool, battles and the live view; smoother on phones)</label>
@@ -4289,7 +4293,7 @@ function viewMenu(m) {
   { const r = $('#suis'); if (r) { r.oninput = e => { st.uiScale = +e.target.value; $('#suisv').textContent = Math.round(st.uiScale * 100) + '%'; applySettings(); }; } }
   { const c = $('#scb'); if (c) c.onchange = e => { st.cb = e.target.value; applySettings(); toast(st.cb ? 'Colours changed.' : 'Standard colours.'); }; }
   { const b = $('#skeys'); if (b) b.onclick = openKeys; const ph = $('#sphoto'); if (ph) ph.onclick = () => { UI.tab = 'ship'; renderGame(); setTimeout(() => photoMode(true), 300); }; const pp = $('#sphotos'); if (pp) pp.onclick = openPhotos; const sl = $('#sslots'); if (sl) sl.onclick = openSlots; const mu = $('#smusic'); if (mu) mu.onclick = openMusic; }
-  $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); }; $('#smictest').onclick = () => openMicTest(); $('#scard4').onchange = e => { st.card2 = !e.target.checked; window.CARD2 = st.card2; saveSettings(); }; $('#sroompop').onchange = e => { st.roomPops = e.target.checked; saveSettings(); }; $('#slook').onchange = e => { st.lookMode = e.target.value; saveSettings(); }; $('#slowres').onchange = e => { st.lowRes = e.target.checked; saveSettings(); toast('Takes effect the next time a 3D view opens.'); };
+  $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); }; $('#smictest').onclick = () => openMicTest(); $('#scard4').onchange = e => { st.card2 = !e.target.checked; window.CARD2 = st.card2; saveSettings(); }; $('#sroompop').onchange = e => { st.roomPops = e.target.checked; saveSettings(); }; $('#shdcut').onchange = e => { st.hdCut = e.target.value; saveSettings(); }; $('#slook').onchange = e => { st.lookMode = e.target.value; saveSettings(); }; $('#slowres').onchange = e => { st.lowRes = e.target.checked; saveSettings(); toast('Takes effect the next time a 3D view opens.'); };
   wireStanding($('#main'));
   $('#spaper').onchange = e => { st.paperPop = e.target.checked; applySettings(); };
   $('#sevs').onchange = e => { st.eventSlow = e.target.checked; applySettings(); };

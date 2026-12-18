@@ -57,7 +57,7 @@ const toolName = (G, id) => (G.H.tools.find(t => t.id === id) || {}).label || id
 function useTool(G, p, a) { const H = G.H; if (G.stage !== 'pre') return 'Not now.'; if (G.used >= H.rules.toolsPerTurn) return 'You’ve used ' + H.rules.toolsPerTurn + ' tools this turn.';
   const id = p.tools[a.i]; if (!id) return 'No such tool.'; const T = H.tools.find(t => t.id === id), riv = G.players.find(q => q.id === a.at && q !== p && !q.out), ev = { who: p.id, k: 'tool', tool: id };
   if (id === 'scanner') { const c = G.tray[a.can]; if (!c) return 'Pick a canister.'; p.seen[c.uid] = 1; say(G, p.name + ' scans canister ' + (a.can + 1) + '.', ev); G.ev.push({ t: 'peek', who: p.id, can: a.can, uid: c.uid, see: canDesc(G, c) }); }
-  else if (id === 'stab') { const n = Math.min(p.strain, H.rules.stabRemoves); p.strain -= n; say(G, p.name + ' uses a stabiliser shot: −' + n + ' strain.', ev); }
+  else if (id === 'stab') { const n = Math.min(p.strain, H.rules.stabRemoves); p.strain -= n; say(G, p.name + ' uses a stabiliser shot: −' + n + ' strain.', Object.assign({ n }, ev)); }
   else if (id === 'tongs') { const x = G.tray[a.can], y = G.tray[a.can2]; if (!x || !y || a.can === a.can2) return 'Pick two canisters.'; G.tray[a.can] = y; G.tray[a.can2] = x; for (const q of G.players) if (q !== p) { delete q.seen[x.uid]; delete q.seen[y.uid]; } say(G, p.name + ' swaps canisters ' + (a.can + 1) + ' and ' + (a.can2 + 1) + '.', ev); }
   else if (id === 'gun') { if (!riv) return 'Pick who to aim at.'; G.gunAt = riv.id; say(G, p.name + ' loads the dose gun and aims at ' + riv.name + '.', Object.assign({ at: riv.id }, ev)); }
   else if (id === 'apron') { p.apron = true; say(G, p.name + ' puts on a lead apron.', ev); }
@@ -81,7 +81,7 @@ function hit(G, v, c, from, extra) { const H = G.H, RU = H.rules, ev = { who: v.
   if (v.apron) { v.apron = false; say(G, 'The lead apron soaks it up. ' + v.name + ' is fine.', Object.assign({ k: 'block', tool: 'apron' }, ev)); return; }
   if (c.kind === 'dose' && v.uses.volcanic > 0 && !v.passed) { const q = nextAlive(G, v); if (q && q !== v) { v.uses.volcanic--; say(G, v.name + '’s heat pass flings it to ' + q.name + '!', Object.assign({ k: 'block', type: 'volcanic' }, ev)); q.passed = true; hit(G, q, c, null, false); q.passed = false; return; } }
   if (c.kind === 'dud') { say(G, fill(H.text.dud, { who: v.name }), Object.assign({ k: 'dud' }, ev)); return; }
-  if (c.kind === 'stab') { const n = Math.min(v.strain, RU.stabRemoves); v.strain -= n; say(G, fill(H.text.stab, { who: v.name, n }), Object.assign({ k: 'stab' }, ev)); return; }
+  if (c.kind === 'stab') { const n = Math.min(v.strain, RU.stabRemoves); v.strain -= n; say(G, fill(H.text.stab, { who: v.name, n }), Object.assign({ k: 'stab', n }, ev)); return; }
   const had = Object.keys(v.muts), stack = !!v.muts[c.type]; let gain = c.tier + v.acid; v.acid = 0; const gills = v.uses.abyssal > 0; if (gills) { v.uses.abyssal--; gain = 0; }
   const clash = !stack && had.some(t => H.clashes.some(([a, b]) => (a === t && b === c.type) || (b === t && a === c.type))); if (clash && !gills) gain += RU.clashAdds;
   const combo = !stack && had.some(t => H.combos.some(([a, b]) => (a === t && b === c.type) || (b === t && a === c.type)));
@@ -89,7 +89,7 @@ function hit(G, v, c, from, extra) { const H = G.H, RU = H.rules, ev = { who: v.
   let zone = Object.keys(v.zones).find(z => v.zones[z].type === c.type); if (zone) v.zones[zone].tier = Math.min(3, v.zones[zone].tier + 1); else { zone = RU.zones.find(z => !v.zones[z]) || RU.zones[Math.floor(G.R() * RU.zones.length)]; v.zones[zone] = { type: c.type, tier: Math.max(1, Math.min(3, c.tier)) }; }
   v.strain += gain; const bits = [gills ? 'Deep gills: no strain!' : '+' + gain + ' strain' + (clash ? ' (it clashes!)' : '') + '.'];
   if (stack) bits.push('It stacks: ' + H.powers[c.type].label + ' gets stronger.'); else bits.push('New power: ' + H.powers[c.type].label + '.'); if (combo) bits.push('Combo!');
-  say(G, fill(H.text.dose, { who: v.name, glyph: glyph(G, c.type), type: typeName(G, c.type), tier: c.tier, gain: bits.join(' ') }), Object.assign({ k: 'dose', type: c.type, tier: c.tier, zone, stack, clash }, ev));
+  say(G, fill(H.text.dose, { who: v.name, glyph: glyph(G, c.type), type: typeName(G, c.type), tier: c.tier, gain: bits.join(' ') }), Object.assign({ k: 'dose', type: c.type, tier: c.tier, zone, stack, clash, gain }, ev));
   G.ev.push({ t: 'mutate', who: v.id, type: c.type, zone, tier: v.zones[zone].tier });
   checkVolatile(G, v);
   if (G.mode === 'research' && !v.out) { const PT = RU.points; v.pts += (stack ? PT.stack : PT.newType) + (combo ? PT.combo : 0) + (extra ? PT.extraDose : 0); } }

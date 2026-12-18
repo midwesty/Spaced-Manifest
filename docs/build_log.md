@@ -1,5 +1,14 @@
 # Build log
 
+## v0.240.0 — Hot Dose, staged at the Game Room's card table (Dec 18, 2026)
+- **Played in the room**: the trial now happens on the Game Room's own card table, with the room around it (no more black void), like pool.
+- **Every move is a short scene** with a steady rhythm: who's up (a banner and a chime), the action, the result, a beat, then the next player. Canisters fly from the tray to whoever takes them, the dose gun's dart crosses the table, a siphon pulls the tool across.
+- **Results pop up over the figure**: +3 strain in red, 🛡 Blocked, −2 strain in green, Dud. Each kind of result has its own sound (a gulp, a fizz for big doses, a thunk for a dud, a chime for a stabiliser, a shield, a dart, a pull).
+- **Strain vials** beside each figure fill green → amber → red; they shake when someone's close to Volatile, and you hear a heartbeat when it's you. Power icons show by each name.
+- **Big moments**: a mutation gets a close-up and a "New power" card; going Volatile gets the alarm, a slow red pulse (no flashing), the Monster's roar and the camera holding on them; each new round gets a banner; the winner rises on a podium with confetti and their powers revealed one by one.
+- **The camera stays yours**: free look is the default. Cutaways only for big moments, at most one every few seconds, eased in and out, never while you're choosing your move, and any drag or key hands control straight back. Left alone for a few seconds it drifts gently toward whoever's up. **Settings → Hot Dose cutaways**: big moments only (default), every move, or off. With reduce motion, cuts are instant and nothing shakes.
+- **Player cards** along the bottom: name, strain, powers and every tool by name. **Hover or tap a tool on the table** to see what it is and what it does.
+- The panel keeps every move as a list (keyboard and screen reader); the move log stays as a drawer. Captions now say "You take…" instead of "You takes…".
 ## v0.239.0 — roulette and Pitch with fleetmates (Dec 18, 2026)
 - **Roulette**: when someone runs the wheel, everyone in the room can walk up and bet at it. Your bets go to whoever spins; when they spin, your own bets settle on your ship. If your bets miss a spin (they arrived late), they come back to you.
 - **Pitch**: if fleetmates are in the room when you start, you pick who sits where (your partner and the two against you: fleetmates, crew or CAM's drones). Fleetmates play their seat from their own ship; anyone else can watch. The person who started deals each next hand.

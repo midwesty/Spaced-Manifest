@@ -727,3 +727,27 @@ body.calm .walkin { animation:none }
 .groom .grgames .btn.small { min-height:32px; padding:2px 8px } .grgamesh { background:none; border:0; color:inherit; font:inherit; font-weight:600; cursor:pointer; padding:4px 2px; min-height:32px }
 .groom:has(.grstick) .grgames { bottom:calc(200px + env(safe-area-inset-bottom, 0px)) }
 .groom.ingame .grgames { visibility:hidden }
+/* v0.240: Hot Dose at the Game Room's card table: player cards, pop-ups, banners, tool tooltips */
+.hdview .hdcards { position:absolute; left:8px; right:calc(min(360px, 46vw) + 24px); bottom:calc(8px + env(safe-area-inset-bottom, 0px)); display:flex; gap:6px; overflow-x:auto; pointer-events:auto }
+.hdview .hdpc { flex:0 0 auto; min-width:118px; max-width:170px; background:#0f1626e6; border:1px solid #ffffff30; border-radius:10px; padding:5px 8px; font-size:.78rem; line-height:1.3 }
+.hdview .hdpc.on { border-color:#e0a03a; box-shadow:0 0 0 2px #e0a03a80 } .hdview .hdpc.out { border-color:#d0302a } .hdview .hdpc.won { border-color:#ffd84a; box-shadow:0 0 0 2px #ffd84a90 }
+.hdview .hdpcn { font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .hdview .hdpcs { height:7px; border-radius:4px; background:#ffffff25; overflow:hidden; margin:2px 0 }
+.hdview .hdpcs span { display:block; height:100%; background:linear-gradient(90deg, #4caf50, #e0a03a 60%, #e0402a) } .hdview .hdpcp { font-size:1rem; letter-spacing:2px } .hdview .hdpct { color:#c8d0dc }
+.hdview .hdfx { position:absolute; inset:0; pointer-events:none; z-index:2 }
+.hdview .hdov { position:absolute; left:50%; transform:translateX(-50%); animation:hdin .35s ease-out }
+@keyframes hdin { from { opacity:0; transform:translate(-50%, 12px) } }
+.hdview .hdturn { top:calc(58px + env(safe-area-inset-top, 0px)) } .hdview .hdturn span, .hdview .hdround span { display:inline-block; background:#000000c8; border:1px solid #e0a03a; color:#ffd890; border-radius:999px; padding:4px 14px; font-weight:700 }
+.hdview .hdround { top:30% } .hdview .hdround span { font-size:1.6rem; padding:8px 24px }
+.hdview .hdnewpow { top:22% } .hdview .hdpowcard { display:flex; gap:10px; align-items:center; background:#101a2cf0; border:2px solid #7fd3ff; border-radius:14px; padding:10px 14px; max-width:min(380px, 86vw) }
+.hdview .hdpowg { font-size:2.2rem } .hdview .hdpowcard small { display:block; color:#9fb4c8 } .hdview .hdpowcard strong { display:block; font-size:1.1rem } .hdview .hdpowcard span { font-size:.85rem }
+.hdview .hdwin { top:18% } .hdview .hdwincard { background:#1a1408f0; border:2px solid #ffd84a; border-radius:16px; padding:12px 18px; text-align:center; max-width:min(420px, 88vw) }
+.hdview .hdwint { font-size:1.4rem; font-weight:800; color:#ffd84a } .hdview .hdperks span { display:inline-block; margin:4px; padding:3px 8px; border-radius:8px; background:#ffffff18; animation:hdin .4s ease-out both }
+.hdview .hdpulse { inset:0; left:0; transform:none; background:radial-gradient(circle, #d0302a00 40%, #d0302a55 100%); animation:hdpulse 1.1s ease-in-out 2 }
+.hdview .hdpulse.still { animation:none; opacity:.6 }
+@keyframes hdpulse { 0%, 100% { opacity:0 } 50% { opacity:1 } }
+.hdview .hdtip { position:absolute; z-index:3; max-width:230px; background:#000000e0; border:1px solid #7fd3ff; border-radius:8px; padding:5px 8px; font-size:.8rem; pointer-events:none }
+body.calm .hdview .hdov, body.calm .hdview .hdperks span { animation:none }
+@media (prefers-reduced-motion: reduce) { .hdview .hdov, .hdview .hdperks span { animation:none } .hdview .hdpulse { opacity:.6 } }
+@media (max-width: 640px) { .hdview .hdcards { right:8px; bottom:calc(52vh + 14px) } .hdview .hdpc { min-width:96px; font-size:.72rem } }
+@media (max-width: 640px) { .hdview .hdpanel { height:42vh } .hdview .hdcards { bottom:calc(42vh + 14px) } .hdview .hdpct { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+  .hdview .hdnewpow { top:auto; bottom:calc(42vh + 110px) } .hdview .hdpowcard { padding:6px 10px } .hdview .hdpowg { font-size:1.6rem } .hdview .plcap { font-size:.82rem; top:56px } }
