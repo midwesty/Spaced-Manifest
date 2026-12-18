@@ -1,5 +1,9 @@
 # Build log
 
+## v0.239.0 — roulette and Pitch with fleetmates (Dec 18, 2026)
+- **Roulette**: when someone runs the wheel, everyone in the room can walk up and bet at it. Your bets go to whoever spins; when they spin, your own bets settle on your ship. If your bets miss a spin (they arrived late), they come back to you.
+- **Pitch**: if fleetmates are in the room when you start, you pick who sits where (your partner and the two against you: fleetmates, crew or CAM's drones). Fleetmates play their seat from their own ship; anyone else can watch. The person who started deals each next hand.
+- Both show in the **Active games** list, and walking up to the card table while one is running joins it.
 ## v0.238.0 — the bar owner's crew sit in any game in their bar (Dec 18, 2026)
 - In a fleetmate's bar, **their crew can join the games you start**: pull up a chair for them at the card table, partner with them at Pitch, take them on at pool, sign them up for Hot Dose, or have them bet at roulette. They play the way they do at home (their nerve, their skill at pool, their credits).
 - **Their bets and wins go back to the owner's ship** after each hand, along with the house's share. The owner's game checks every result: nobody's credits ever go below zero. Hot Dose's lingering effects land on the owner's crew at home.

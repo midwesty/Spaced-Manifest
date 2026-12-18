@@ -54,7 +54,8 @@ function npcMove(G) { const i = G.turn, p = G.players[i], h = G.hands[i], risk =
   const worth = G.trick.reduce((a, x) => a + (GAMEPTS[x.c.r] || 0) + (x.c.s === T && x.c.r === 11 ? 5 : 0), 0);
   if (wins.length && (worth > 0 || G.trick.length === 3 || risk > 0.5)) return { k: 'play', i: wins[0].k }; return { k: 'play', i: low(cards).k }; }
 function act(G, pid, a) { return a.k === 'bid' ? bid(G, pid, a.b) : a.k === 'play' ? play(G, pid, a.i) : a.k === 'next' ? nextHand(G) : 'Unknown move.'; }
-const PITCH = { newGame, bid, play, act, nextHand, legalBids, legalCards, winnerOf, npcMove, GAMEPTS, SUITN, SUITC, team };
+function replay(G, log) { for (const x of log || []) act(G, x.pid, x.a); return G; }
+const PITCH = { replay, newGame, bid, play, act, nextHand, legalBids, legalCards, winnerOf, npcMove, GAMEPTS, SUITN, SUITC, team };
 
 /* the panel */
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -66,30 +67,35 @@ function open(o) {   // o: { host, G, me (player id), ui: { announce, sound, toa
   let seen = 0, timer = 0, alive = true, ended = false; const meI = G.players.findIndex(p => p.id === o.me);
   function news() { const L = G.lines.slice(seen); seen = G.lines.length; if (L.length) { o.ui.announce(L.join(' ')); } return L; }
   function loop() { if (!alive) return; clearTimeout(timer); news(); draw(); if (G.over) { if (!ended) { ended = true; if (o.onEnd) o.onEnd(G); draw(); } return; }
-    const p = G.players[G.turn]; if (G.phase === 'between') { return; } if (!p.npc) return;
-    timer = setTimeout(() => { if (!alive) return; const a = npcMove(G); if (a) act(G, p.id, a); o.ui.sound('click'); loop(); }, calm() ? 300 : 900); }
+    const p = G.players[G.turn]; if (G.phase === 'between') { return; } if (!p.npc || o.send) return;   // v0.239: at a fleetmate's game only they move the drones and crew
+    timer = setTimeout(() => { if (!alive) return; const a = npcMove(G); if (a) { act(G, p.id, a); if (o.log) o.log({ pid: p.id, a }); } o.ui.sound('click'); loop(); }, calm() ? 300 : 900); }
+  function myMove(a) { if (o.send) { if (busy) return; busy = true; o.send(a); o.ui.sound('click'); draw(); return; } const er = act(G, o.me, a); if (er) return o.ui.toast(er); if (o.log) o.log({ pid: o.me, a }); o.ui.sound('click'); loop(); }   // a move of ours: played here, or sent to whoever runs the game
+  let busy = false;
   function draw() { if (!alive) return; const me = G.players[meI], mine = G.players[G.turn] === me && !G.over, legal = G.phase === 'play' && mine ? legalCards(G, meI) : [];
     const tn = t => esc(G.players[t].name) + ' & ' + esc(G.players[t + 2].name);
     const seat = i => { const p = G.players[i], b = G.bids[i]; return `<li class="${G.turn === i && !G.over && G.phase !== 'between' ? 'hdcur' : ''}">${esc(p.name)}${i === meI ? '' : i % 2 === meI % 2 ? ' <span class="muted">(your partner)</span>' : ''}${b != null ? ' · ' + (b ? 'bid ' + b : 'pass') : ''}${G.bidder === i && G.phase !== 'bid' ? ' · ★ bidder' : ''} · ${G.hands[i].length} cards</li>`; };
     let ctl = '';
     if (G.over) ctl = `<p><strong>🏆 ${esc(G.over.why)}.</strong></p>${o.again ? '<button class="btn primary" id="ptagain">Another game</button> ' : ''}`;
-    else if (G.phase === 'between') ctl = `<p class="small">${G.lastHand ? 'That hand: ' + tn(0) + ' ' + G.lastHand.pts[0] + ', ' + tn(1) + ' ' + G.lastHand.pts[1] + '.' : ''}</p><button class="btn primary" id="ptnext">Next hand</button>`;
+    else if (G.phase === 'between') ctl = `<p class="small">${G.lastHand ? 'That hand: ' + tn(0) + ' ' + G.lastHand.pts[0] + ', ' + tn(1) + ' ' + G.lastHand.pts[1] + '.' : ''}</p>${o.send ? '<p class="muted small">The next hand starts when ' + esc(o.runnerName || 'the host') + ' deals.</p>' : '<button class="btn primary" id="ptnext">Next hand</button>'}`;
     else if (G.phase === 'bid' && mine) ctl = `<p>Your bid${G.high ? ' (to beat: ' + G.high + ')' : ''}:</p><div class="row" style="gap:6px">${legalBids(G, meI).map(b => `<button class="btn${b ? ' primary' : ''}" data-ptbid="${b}">${b ? 'Bid ' + b : 'Pass'}</button>`).join('')}</div>${meI === G.dealer && !G.high ? '<p class="small muted">Everyone passed, so the dealer has to bid.</p>' : ''}`;
     else if (G.phase === 'play' && mine) ctl = `<p>${!G.trump ? 'You lead, and your card names trump.' : G.trick.length ? 'Follow suit if you can, or play trump.' : 'Your lead.'}</p>`;
-    else ctl = `<p class="muted">Waiting for ${esc(G.players[G.turn].name)}…</p>`;
+    else ctl = `<p class="muted">${busy && mine ? 'Sent…' : 'Waiting for ' + esc(G.players[G.turn].name) + '…'}</p>`;
     el.innerHTML = `<div class="row" style="gap:8px;align-items:center;justify-content:space-between"><strong>🃏 Pitch</strong><span>${tn(0)} <b>${G.scores[0]}</b> · ${tn(1)} <b>${G.scores[1]}</b> <span class="muted">(to ${G.target})</span></span><button class="btn small" id="ptx">✕ Leave</button></div>
       <p class="small" style="margin:4px 0">${G.trump ? 'Trump: <strong>' + SUITC[G.trump] + ' ' + SUITN[G.trump] + '</strong>' : 'Trump not named yet'}${G.high ? ' · bid ' + G.high + ' by ' + esc(G.players[G.bidder].name) : ''}</p>
       <ul class="plain small ptseats">${[0, 1, 2, 3].map(seat).join('')}</ul>
       <div class="small muted">On the table:</div><div class="pttrick" aria-label="On the table">${(G.trick.length ? G.trick : []).map(x => `<span class="pttc">${cardSpan(x.c)}<span class="small">${esc(G.players[x.p].name)}</span></span>`).join('') || '<span class="small muted">nothing yet</span>'}</div>
-      <div class="pthand" role="group" aria-label="Your hand">${G.hands[meI].map((c, k) => cardBtn(c, `data-ptc="${k}"${legal.includes(k) ? '' : ' disabled'}`)).join('')}</div>
+      <div class="pthand" role="group" aria-label="Your hand">${meI < 0 ? '<p class="small muted">You’re watching this game.</p>' : ''}${(meI < 0 ? [] : G.hands[meI]).map((c, k) => cardBtn(c, `data-ptc="${k}"${legal.includes(k) ? '' : ' disabled'}`)).join('')}</div>
       <div class="ptctl">${ctl}</div><details class="small"><summary>What happened</summary><ol>${G.lines.slice(-14).map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>`;
     el.querySelector('#ptx').onclick = close;
-    el.querySelectorAll('[data-ptbid]').forEach(b => b.onclick = () => { const er = bid(G, o.me, +b.dataset.ptbid); if (er) return o.ui.toast(er); o.ui.sound('click'); loop(); });
-    el.querySelectorAll('[data-ptc]').forEach(b => b.onclick = () => { const er = play(G, o.me, +b.dataset.ptc); if (er) return o.ui.toast(er); o.ui.sound('click'); loop(); });
-    const nx = el.querySelector('#ptnext'); if (nx) nx.onclick = () => { nextHand(G); loop(); }; const ag = el.querySelector('#ptagain'); if (ag) ag.onclick = () => o.again();
+    el.querySelectorAll('[data-ptbid]').forEach(b => b.onclick = () => { myMove({ k: 'bid', b: +b.dataset.ptbid }); });
+    el.querySelectorAll('[data-ptc]').forEach(b => b.onclick = () => { myMove({ k: 'play', i: +b.dataset.ptc }); });
+    const nx = el.querySelector('#ptnext'); if (nx) nx.onclick = () => myMove({ k: 'next' }); const ag = el.querySelector('#ptagain'); if (ag) ag.onclick = () => o.again();
     const f = el.querySelector('.ptctl button, .pthand button:not([disabled])'); if (f && mine && document.activeElement && !el.contains(document.activeElement)) f.focus(); }
   function close() { if (!alive) return; alive = false; clearTimeout(timer); el.remove(); if (o.onLeave) o.onLeave(G, ended); }
-  loop(); return { close, G, state: () => ({ phase: G.phase, turn: G.players[G.turn].id, over: !!G.over, scores: G.scores.slice() }) };
+  function remoteAct(pid, a) {   // v0.239: the runner gets a fleetmate's move (only on their turn); a watcher gets the runner's log
+    if (!a || G.over) return false; const turnP = G.players[G.turn]; if (a.k !== 'next' && (!turnP || turnP.id !== pid)) return false; if (a.k === 'next' && G.phase !== 'between') return false;
+    const er = act(G, pid, a); if (er) return false; if (o.log) o.log({ pid, a }); busy = false; loop(); return true; }
+  loop(); return { close, G, remoteAct, state: () => ({ phase: G.phase, turn: G.players[G.turn].id, over: !!G.over, scores: G.scores.slice() }) };
 }
 root.PITCH = PITCH; root.PTUI = { open };
 if (typeof module !== 'undefined') module.exports = PITCH;

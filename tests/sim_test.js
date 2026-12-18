@@ -4532,6 +4532,15 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(new Set(cols).size === 4, 'four-colour cards: every suit has its own colour (' + cols.join(' ') + ')');
   ok(['s', 'c', 'h', 'd'].every(x => K.suitFace({ r: 12, s: x }).includes('<small>' + x.toUpperCase() + '</small>')), 'four-colour cards: each card also shows its suit letter');
 }
+// ---- 236. v0.239: Pitch with fleetmates replays from its move log ----
+{
+  global.window = global.window || globalThis; require('../js/cards.js'); require('../js/pitch.js'); const PT = globalThis.PITCH;
+  const mk = () => PT.newGame({ seed: 4242, target: 11, dealer: 1, players: [{ id: 'a', name: 'A', npc: true, t: { risk: 60 } }, { id: 'b', name: 'B', npc: true, t: { risk: 40 } }, { id: 'c', name: 'C', npc: true, t: { risk: 50 } }, { id: 'd', name: 'D', npc: true, t: { risk: 70 } }] });
+  const G = mk(), log = []; let n = 0; while (!G.over && n++ < 2000) { const p = G.players[G.turn], a = PT.npcMove(G); if (!a) break; const er = PT.act(G, G.phase === 'between' ? p.id : p.id, a); if (er) break; log.push({ pid: p.id, a }); }
+  const H = PT.replay(mk(), log);
+  ok(G.over && H.over && JSON.stringify(G.scores) === JSON.stringify(H.scores) && H.n === G.n, 'Pitch: a fleetmate replaying the runner’s log gets the same game (' + G.scores.join('–') + ', ' + log.length + ' moves)');
+  const R = require('../js/roulette.js'), r = R.settle(1, [{ who: 'x', bet: 'red', amt: 4 }, { who: 'y', bet: 'black', amt: 4 }]); ok(r.res.x === 4 && r.res.y === -4, 'roulette: bets from two ships settle separately');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

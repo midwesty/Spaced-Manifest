@@ -12,6 +12,7 @@ const BETS = {   // id → { label, pays (to 1), wins(n) }
   low: { label: '1 to 18', pays: 1, wins: n => n >= 1 && n <= 18 }, high: { label: '19 to 36', pays: 1, wins: n => n >= 19 },
   d1: { label: '1st dozen (1–12)', pays: 2, wins: n => n >= 1 && n <= 12 }, d2: { label: '2nd dozen (13–24)', pays: 2, wins: n => n >= 13 && n <= 24 }, d3: { label: '3rd dozen (25–36)', pays: 2, wins: n => n >= 25 },
   c1: { label: 'Column 1 (1, 4, 7…)', pays: 2, wins: n => n > 0 && n % 3 === 1 }, c2: { label: 'Column 2 (2, 5, 8…)', pays: 2, wins: n => n > 0 && n % 3 === 2 }, c3: { label: 'Column 3 (3, 6, 9…)', pays: 2, wins: n => n > 0 && n % 3 === 0 } };
+const betOk = id => typeof id === 'string' && (Object.prototype.hasOwnProperty.call(BETS, id) || (/^n\d{1,2}$/.test(id) && +id.slice(1) <= 36));
 const betInfo = id => /^n\d+$/.test(id) ? { label: 'Number ' + id.slice(1), pays: 35, wins: n => n === +id.slice(1) } : BETS[id];
 function rng(seed) { let s = (seed >>> 0) || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function spin(seed) { const R = rng(seed); return WHEEL[Math.floor(R() * 37)]; }
@@ -37,17 +38,22 @@ function open(o) {   // o: { host, me: { id, name, bank }, npcs: [{ id, name, ba
   const fmt = o.ui.fmt || (n => n + ' cr'), R = rng(o.seed ^ 0x5bd1e995); let seed = o.seed >>> 0, bets = [], chip = o.min, spinning = false, last = [], ang = 0, num = null, alive = true, raf = 0;
   const banks = { [o.me.id]: o.me.bank }; for (const n of o.npcs) banks[n.id] = n.bank;
   const myBets = () => bets.filter(b => b.who === o.me.id), staked = () => myBets().reduce((a, b) => a + b.amt, 0);
-  function place(bet) { if (spinning) return; if (banks[o.me.id] - staked() < chip) return o.ui.toast('Not enough credits for that chip.'); const ex = bets.find(b => b.who === o.me.id && b.bet === bet); if (ex) ex.amt += chip; else bets.push({ who: o.me.id, bet, amt: chip }); o.ui.sound('click'); o.ui.announce(fmt(chip) + ' on ' + betInfo(bet).label + '. ' + fmt(staked()) + ' down in all.'); draw(); }
-  function doSpin() { if (spinning) return; if (!myBets().length && !confirmNone) { confirmNone = true; o.ui.toast('No bets from you this spin. Press Spin again to watch.'); return; } confirmNone = false;
+  function place(bet) { if (spinning) return; if (banks[o.me.id] - staked() < chip) return o.ui.toast('Not enough credits for that chip.'); const ex = bets.find(b => b.who === o.me.id && b.bet === bet); if (ex) ex.amt += chip; else bets.push({ who: o.me.id, bet, amt: chip }); sendBets(); o.ui.sound('click'); o.ui.announce(fmt(chip) + ' on ' + betInfo(bet).label + '. ' + fmt(staked()) + ' down in all.'); draw(); }
+  let round = o.startRound || 1; const sendBets = () => { if (o.remote) o.remote.send(myBets().map(b => ({ bet: b.bet, amt: b.amt })), round); };   // v0.239: at a fleetmate's wheel, our bets go to them; they spin
+  const rname = id => id === o.me.id ? 'You' : (o.npcs.find(x => x.id === id) || {}).name || (o.names && o.names[id]) || 'A fleetmate';
+  function doSpin() { if (spinning || o.remote) return; if (!myBets().length && !confirmNone) { confirmNone = true; o.ui.toast('No bets from you this spin. Press Spin again to watch.'); return; } confirmNone = false;
     for (const n of o.npcs) { if (banks[n.id] < o.min) continue; for (const b of npcBets(n.t, banks[n.id], R, o.min, o.max)) bets.push({ who: n.id, bet: b.bet, amt: b.amt }); }
-    seed = (seed * 1103515245 + 12345) >>> 0; const n = spin(seed), res = settle(n, bets); spinning = true; o.ui.sound('confirm'); o.ui.announce((o.croupier || 'The croupier') + ' spins. No more bets.'); draw();
+    for (const rb of o.remoteBets ? o.remoteBets(round) : []) { if (rb && rb.who && (betOk(rb.bet))) bets.push({ who: rb.who, bet: rb.bet, amt: Math.max(o.min, Math.min(o.max, Math.round(+rb.amt || 0))) }); }
+    seed = (seed * 1103515245 + 12345) >>> 0; const n = spin(seed), res = settle(n, bets); if (o.onRound) o.onRound(round, n); spinAnim(n, res); }
+  function spinAnim(n, res) { spinning = true; o.ui.sound('confirm'); o.ui.announce((o.croupier || 'The croupier') + ' spins. No more bets.'); draw();
     if (o.on3d) o.on3d({ kind: 'rl', spin: { n, dur: calm() ? 1 : 3200 } }); const target = WHEEL.indexOf(n) / 37 * Math.PI * 2, t0 = performance.now(), dur = calm() ? 0 : 3200, a0 = ang % (Math.PI * 2), a1 = Math.PI * 2 * 5 + target;
     const step = now => { if (!alive) return; const k = dur ? Math.min(1, (now - t0) / dur) : 1; ang = a0 + (a1 - a0) * (1 - Math.pow(1 - k, 3)); drawWheel(); if (k < 1) raf = requestAnimationFrame(step); else done(n, res); }; raf = requestAnimationFrame(step); }
   let confirmNone = false;
-  function done(n, res) { num = n; for (const k in res.res) banks[k] = (banks[k] || 0) + res.res[k]; const who = id => id === o.me.id ? 'You' : (o.npcs.find(x => x.id === id) || {}).name || id;
+  function done(n, res) { num = n; for (const k in res.res) banks[k] = (banks[k] || 0) + res.res[k]; const who = rname;
     last = [`<strong>${n} ${SHAPE[res.colour]} ${res.colour}</strong>`].concat(Object.keys(res.res).map(k => `${esc(who(k))} ${res.res[k] === 0 ? 'break' + (k === o.me.id ? '' : 's') + ' even' : res.res[k] > 0 ? 'win' + (k === o.me.id ? '' : 's') + ' ' + fmt(res.res[k]) : 'lose' + (k === o.me.id ? '' : 's') + ' ' + fmt(-res.res[k])}`));
     o.ui.announce(n + ', ' + res.colour + '. ' + (res.res[o.me.id] != null ? (res.res[o.me.id] === 0 ? 'You break even.' : res.res[o.me.id] > 0 ? 'You win ' + fmt(res.res[o.me.id]) : 'You lose ' + fmt(-res.res[o.me.id])) : ''));
-    o.ui.sound(res.res[o.me.id] > 0 ? 'cheer' : 'click'); if (o.onSpin) o.onSpin(res, bets.slice()); bets = []; spinning = false; draw(); }
+    o.ui.sound(res.res[o.me.id] > 0 ? 'cheer' : 'click'); if (o.onSpin) o.onSpin(res, bets.slice()); bets = []; spinning = false; round++; sendBets(); draw(); }
+  function remoteSpin(r, n) { if (!o.remote || spinning || r < round) return false; if (r > round) { round = r; if (myBets().length) o.ui.toast('Your bets missed that spin; they’re back in your pocket.'); bets = []; } const res = settle(n, myBets()); spinAnim(n, res); return true; }   // the runner spun: our own bets settle here
   let cv = null;
   function drawWheel() { if (!cv) return; const x = cv.getContext('2d'), W = cv.width, c = W / 2, r = c - 4; x.clearRect(0, 0, W, W);
     for (let i = 0; i < 37; i++) { const a = -Math.PI / 2 + (i / 37) * Math.PI * 2 - ang, a2 = a + Math.PI * 2 / 37, n = WHEEL[i]; x.beginPath(); x.moveTo(c, c); x.arc(c, c, r, a, a2); x.closePath(); x.fillStyle = n === 0 ? '#1f8a3a' : colour(n) === 'red' ? '#b02020' : '#151515'; x.fill(); x.strokeStyle = '#c8a24a'; x.lineWidth = 1; x.stroke();
@@ -61,18 +67,18 @@ function open(o) {   // o: { host, me: { id, name, bank }, npcs: [{ id, name, ba
         <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${B('d1')}${B('d2')}${B('d3')}</div><div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${B('c1')}${B('c2')}${B('c3')}</div>
         <div class="row" style="gap:6px;align-items:center;margin-top:6px"><label>A single number <select id="rln">${Array.from({ length: 37 }, (_, i) => `<option value="${i}">${i} ${SHAPE[colour(i)]} ${colour(i)}</option>`).join('')}</select></label><button class="btn small" id="rlnum"${spinning ? ' disabled' : ''}>Bet it (35:1)</button></div>
         <div class="row" style="gap:6px;align-items:center;margin-top:6px"><label>Chip <select id="rlchip">${[o.min, o.min * 2, o.min * 5, o.max].filter((v, i, a) => v <= o.max && a.indexOf(v) === i).map(v => `<option value="${v}"${v === chip ? ' selected' : ''}>${fmt(v)}</option>`).join('')}</select></label>
-          <button class="btn small" id="rlclear"${spinning || !myBets().length ? ' disabled' : ''}>Take my bets back</button><button class="btn primary" id="rlspin"${spinning ? ' disabled' : ''}>${spinning ? 'Spinning…' : 'Spin'}</button></div></div></div>
+          <button class="btn small" id="rlclear"${spinning || !myBets().length ? ' disabled' : ''}>Take my bets back</button>${o.remote ? `<span class="muted small">${spinning ? 'Spinning…' : esc(o.remote.runnerName || 'The host') + ' spins'}</span>` : `<button class="btn primary" id="rlspin"${spinning ? ' disabled' : ''}>${spinning ? 'Spinning…' : 'Spin'}</button>`}</div></div></div>
       <p class="small" aria-live="polite" style="margin:6px 0 0">${last.join(' · ') || 'Place your bets, then spin. The crew at the table bet too.'}</p>
       <p class="muted small" style="margin:2px 0 0">${o.npcs.map(n => esc(n.name) + ' ' + fmt(banks[n.id])).join(' · ')}</p>`;
     cv = el.querySelector('canvas'); drawWheel();
     el.querySelectorAll('[data-rlb]').forEach(b => b.onclick = () => place(b.dataset.rlb));
     el.querySelector('#rlnum').onclick = () => place('n' + el.querySelector('#rln').value);
     el.querySelector('#rlchip').onchange = e => { chip = +e.target.value; };
-    el.querySelector('#rlclear').onclick = () => { bets = bets.filter(b => b.who !== o.me.id); draw(); };
-    el.querySelector('#rlspin').onclick = doSpin; el.querySelector('#rlx').onclick = close; }
+    el.querySelector('#rlclear').onclick = () => { bets = bets.filter(b => b.who !== o.me.id); sendBets(); draw(); };
+    const sp = el.querySelector('#rlspin'); if (sp) sp.onclick = doSpin; el.querySelector('#rlx').onclick = close; }
   function close() { if (!alive) return; alive = false; cancelAnimationFrame(raf); el.remove(); if (o.on3d) o.on3d(null); if (o.onLeave) o.onLeave(); }
   draw(); if (o.on3d) o.on3d({ kind: 'rl' }); const f = el.querySelector('#rlspin'); if (f) f.focus();
-  return { close, place, spin: doSpin, banks, state: () => ({ spinning, num, bets: bets.length }) };
+  return { close, place, spin: doSpin, remoteSpin, banks, round: () => round, state: () => ({ spinning, num, bets: bets.length, round }) };
 }
 root.ROUL = ROUL; root.RLUI = { open };
 if (typeof module !== 'undefined') module.exports = ROUL;

@@ -1202,12 +1202,21 @@ def steps(pg, name):
             else:
                 if not pg.locator('[data-cdinv="X1"]').count(): errors.append(f'{name}: the bar owner’s crew can’t be invited to a guest’s game')
                 else: pg.click('[data-cdinv="X1"]'); pg.wait_for_timeout(200)
-                pg.click('[data-cdgo="bj"]'); pg.wait_for_selector('#cdh', timeout=4000); pg.wait_for_timeout(4500)
+                pg.click('[data-cdgo="bj"]'); pg.wait_for_selector('.cdpanel', timeout=4000); pg.wait_for_timeout(4500)
                 if pg.evaluate("(() => { const r = FLEET._mock.hub({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar' }) }); const me = r.here.find(x => x.id === SIM.S.fh.id); return !!(me && me.d.tbl); })()") is not True: errors.append(f'{name}: a guest’s own game is not shared with the room')
                 if pg.locator('#cdleave').count(): pg.click('#cdleave')
                 pg.wait_for_timeout(300)
             if pg.locator('#cdx').count() and pg.locator('#cdx').is_visible(): pg.click('#cdx')
+            pg.evaluate("() => FLEET._mock.hub({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar', x: 2, z: 1, yaw: 0, look: {}, rl: { seed: 5, round: 3, last: { r: 2, n: 7 }, players: [{ id: 'mockLark01', name: 'Kim Lark' }] } }) })")   # v0.239: bet at a fleetmate's wheel
+            try:
+                pg.wait_for_function("(UI_DEBUG.rp().games || []).some(g => g.kind === 'rl')", timeout=10000); pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('.rlpanel', timeout=6000)
+                cr0 = pg.evaluate("SIM.S.people[SIM.S.captain].cr"); pg.click('[data-rlb="red"]'); pg.wait_for_function("UI_DEBUG.rp().rb && UI_DEBUG.rp().rb.r === 3", timeout=4000)
+                pg.evaluate("() => FLEET._mock.hub({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar', x: 2, z: 1, yaw: 0, look: {}, rl: { seed: 5, round: 4, last: { r: 3, n: 1 }, players: [{ id: 'mockLark01', name: 'Kim Lark' }] } }) })")
+                pg.wait_for_function(f"SIM.S.people[SIM.S.captain].cr > {cr0}", timeout=15000); pg.click('#rlx'); pg.wait_for_timeout(200)
+            except Exception as e: errors.append(f'{name}: roulette at a fleetmate’s wheel: {str(e)[:120]}')
+            pg.evaluate("() => FLEET._mock.hub({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar', x: 2, z: 1, yaw: 0, look: {} }) })"); pg.wait_for_timeout(2500)
             pg.evaluate("() => { const me = SIM.S.fh.id, h = FLEET._mock.hub; h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar', x: 2, z: 1, yaw: 0, look: {}, pool: { game: 'eight', seed: 7, players: [{ id: 'mockLark01', name: 'Kim Lark' }, { id: me, name: 'Cap' }], log: [{ sh: { dx: 1, dy: 0, power: 0.9, tipX: 0, tipY: 0, elev: 0 }, by: 'mockLark01' }] } }) }); }")   # v0.218: a fleetmate racked us in
+            pg.wait_for_function("(UI_DEBUG.rp().games || []).some(g => g.table === 'pool')", timeout=10000)   # v0.237: the room check-in shows who's running the table
             pg.evaluate("GROOM.current().place(1.5, -0.8)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('pool')"); pg.wait_for_selector('.plview canvas', timeout=8000); pg.wait_for_timeout(500)
             if pg.evaluate("UI_DEBUG.poolNow.G.shots") != 1: errors.append(f'{name}: the fleet pool game did not catch up on the break')
             pg.screenshot(path=f'{SHOTS}/{name}_13p_fleetpool.png', full_page=False)
@@ -1216,6 +1225,7 @@ def steps(pg, name):
                 if not pg.evaluate("UI_DEBUG.rp().ps && UI_DEBUG.rp().ps.n === 1"): errors.append(f'{name}: our fleet pool shot was not sent')
             pg.click('#plx'); pg.wait_for_timeout(300)
             pg.evaluate("() => { const me = SIM.S.fh.id, h = FLEET._mock.hub; h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar', x: 2, z: 1, yaw: 0, look: {}, hd: { seed: 77, mode: 'stable', players: [{ id: 'mockLark01', name: 'Kim Lark' }, { id: me, name: 'Cap' }], log: [{ k: 'dose', can: 0 }] } }) }); }")   # v0.220: a fleetmate's Hot Dose trial
+            pg.wait_for_function("(UI_DEBUG.rp().games || []).some(g => g.kind === 'hd')", timeout=10000)
             pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('.hdview canvas', timeout=8000); pg.wait_for_timeout(800)
             if pg.evaluate("UI_DEBUG.hdNow.G.log.length") != 1: errors.append(f'{name}: the fleet Hot Dose trial did not catch up')
             pg.screenshot(path=f'{SHOTS}/{name}_13q_fleethotdose.png', full_page=False)

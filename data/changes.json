@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.239.0",
+   "date": "Dec 18, 2026",
+   "title": "roulette and Pitch with fleetmates",
+   "items": [
+    "Roulette: when someone runs the wheel, everyone in the room can walk up and bet at it. Your bets go to whoever spins; when they spin, your own bets settle on your ship. If your bets miss a spin (they arrived late), they come back to you.",
+    "Pitch: if fleetmates are in the room when you start, you pick who sits where (your partner and the two against you: fleetmates, crew or CAM's drones). Fleetmates play their seat from their own ship; anyone else can watch. The person who started deals each next hand.",
+    "Both show in the Active games list, and walking up to the card table while one is running joins it."
+   ]
+  },
+  {
    "v": "v0.238.0",
    "date": "Dec 18, 2026",
    "title": "the bar owner's crew sit in any game in their bar",

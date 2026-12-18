@@ -1257,3 +1257,6 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] In a fleetmate's bar, start blackjack and pull up a chair for one of their crew; they play.
 - [ ] Their wins and losses show up on the owner's ship (never below zero).
 - [ ] A crew member already in a game isn't offered for another.
+## v0.239 — roulette and Pitch with fleetmates
+- [ ] Fleetmate runs roulette: walk up, bet, see your own win/loss when they spin.
+- [ ] Start Pitch with a fleetmate in the room: pick seats; they play their seat from their ship.
