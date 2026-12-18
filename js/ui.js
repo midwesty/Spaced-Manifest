@@ -3570,12 +3570,21 @@ function openVoiceRec(to) {
 /* the fleet's music: songs any ship has added, in playlists; played from the fleet sheet (kept on the device once played) */
 const MUS = { list: [], at: -1, audio: null, cur: null, queue: [], pl: '' };
 async function musicLoad(force) { const F = HOME.S.fh; if (!force && MUS.at === (F.songsAt || 0) && MUS.list.length) return MUS.list; const r = await FLEET.call(fleetCfg(), { act: 'sglist', ship: shipCard() }); if (!r.ok) throw new Error(r.error); MUS.list = r.songs || []; MUS.at = F.songsAt || 0; return MUS.list; }
+async function songFetch(id, say) {   // v0.244: a fleet song, from this device if we've played it before, else from the fleet sheet (big songs come in pieces)
+  let c = null; try { c = await STORE.get('song:' + id); } catch (e) {} if (c) return c;
+  const r = await FLEET.call(fleetCfg(), { act: 'sgget', ship: shipCard(), id, part: 0 }); if (!r || !r.ok) throw new Error((r && r.error) || 'Couldn’t fetch it.');
+  if (!(r.parts > 1)) c = { data: r.data, mime: r.mime };
+  else { const bits = [b64bytes(r.data)]; for (let i = 1; i < r.parts; i++) { if (say) say(i + 1, r.parts); const q = await FLEET.call(fleetCfg(), { act: 'sgget', ship: shipCard(), id, part: i }); if (!q || !q.ok) throw new Error((q && q.error) || 'Couldn’t fetch it.'); bits.push(b64bytes(q.data)); }
+    c = { blob: new Blob(bits, { type: r.mime || 'audio/mpeg' }), mime: r.mime }; }
+  try { await STORE.put('song:' + id, c); const keep = (UI.settings.songCache || []).filter(k => k !== id).concat(id); while (keep.length > 12) STORE.del('song:' + keep.shift()).catch(() => {}); UI.settings.songCache = keep; saveSettings(); } catch (e) {}
+  return c; }
+function b64bytes(b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+const songSrc = c => c.blob ? URL.createObjectURL(c.blob) : 'data:' + (c.mime || 'audio/mpeg') + ';base64,' + c.data;
 async function musicPlay(id) {
   const x = MUS.list.find(q => q.id === id); if (!x) return; let c = null; try { c = await STORE.get('song:' + id); } catch (e) {}
-  if (!c) { toast('♪ Fetching “' + x.title + '”…'); const r = await FLEET.call(fleetCfg(), { act: 'sgget', ship: shipCard(), id }).catch(e => ({ error: e.message })); if (!r || !r.ok) return toast((r && r.error) || 'Couldn’t fetch it.'); c = { data: r.data, mime: r.mime };
-    try { await STORE.put('song:' + id, c); const keep = (UI.settings.songCache || []).filter(k => k !== id).concat(id); while (keep.length > 12) STORE.del('song:' + keep.shift()).catch(() => {}); UI.settings.songCache = keep; saveSettings(); } catch (e) {} }
+  if (!c) { toast('♪ Fetching “' + x.title + '”…'); try { c = await songFetch(id, (i, n) => toast('♪ Fetching “' + x.title + '” (' + i + ' of ' + n + ')…')); } catch (e) { return toast(e.message || 'Couldn’t fetch it.'); } }
   if (!MUS.audio) { MUS.audio = new Audio(); MUS.audio.onended = () => musicNext(1); }
-  MUS.audio.src = 'data:' + (c.mime || x.mime) + ';base64,' + c.data; MUS.audio.volume = UI.settings.musicVol == null ? 0.7 : UI.settings.musicVol; MUS.cur = id;
+  MUS.audio.src = songSrc(Object.assign({ mime: x.mime }, c)); MUS.audio.volume = UI.settings.musicVol == null ? 0.7 : UI.settings.musicVol; MUS.cur = id;
   try { await MUS.audio.play(); } catch (e) { return toast('This device can’t play that file.'); } musicPill(); announce('Playing ' + x.title + (x.artist ? ' by ' + x.artist : ''));
 }
 function musicNext(d) { const L = MUS.queue.length ? MUS.queue : MUS.list.map(x => x.id); if (!L.length) return; const i = L.indexOf(MUS.cur); musicPlay(L[(i + d + L.length) % L.length]); }
@@ -3603,10 +3612,12 @@ async function openMusic() {
   sh.querySelectorAll('[data-mgdel]').forEach(b => b.onclick = async () => { if (!confirm('Remove this song from the fleet’s music?')) return; const r = await FLEET.call(fleetCfg(), { act: 'sgdel', ship: shipCard(), id: b.dataset.mgdel }).catch(e => ({ error: e.message })); if (!r || !r.ok) return toast((r && r.error) || 'Couldn’t remove it.'); closeSheet(true); openMusic(); });
   sh.querySelectorAll('[data-mgedit]').forEach(b => b.onclick = () => { const x = MUS.list.find(q => q.id === b.dataset.mgedit); if (x) songForm(null, x); });
   const fi = sh.querySelector('#mgfile'); sh.querySelector('#mgadd').onclick = () => fi.click();
-  fi.onchange = () => { const f = fi.files && fi.files[0]; if (!f) return; if (f.size > SONGMAX) return toast('That file is too big. Up to about 13 MB for now (an MP3 or M4A fits most songs).'); songForm(f, null); };
+  fi.onchange = () => { const f = fi.files && fi.files[0]; if (!f) return; if (f.size > songMax()) return toast(songMax() > SONGMAX1 ? 'That file is too big. Up to 40 MB.' : 'That file is too big. Up to about 13 MB until the fleet sheet is updated to version 7.'); songForm(f, null); };
 }
-const SONGMAX = 13.9e6;   // v0.234: what the fleet sheet takes in one go (its own limit is 14 MB)
-function addSongFile() { const why = v6Why(); if (why) return toast(why, 7000); const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'audio/*'; fi.onchange = () => { const f = fi.files && fi.files[0]; if (!f) return; if (f.size > SONGMAX) return toast('That file is too big. Up to about 13 MB for now (an MP3 or M4A fits most songs).'); songForm(f, null); }; fi.click(); }
+const SONGMAX1 = 13.9e6, SONGBIG = 40e6, SONGPART = 4.8e6;   // v0.234: what the fleet sheet takes in one go; v0.244 (fleet sheet version 7): up to 40 MB, sent in pieces
+const songMax = () => ((HOME.S.fh && HOME.S.fh.hubV) || 0) >= 7 ? SONGBIG : SONGMAX1;
+
+function addSongFile() { const why = v6Why(); if (why) return toast(why, 7000); const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'audio/*'; fi.onchange = () => { const f = fi.files && fi.files[0]; if (!f) return; if (f.size > songMax()) return toast(songMax() > SONGMAX1 ? 'That file is too big. Up to 40 MB.' : 'That file is too big. Up to about 13 MB until the fleet sheet is updated to version 7.'); songForm(f, null); }; fi.click(); }
 function songForm(file, x) {
   const lists = [...new Set(MUS.list.map(q => q.list).filter(Boolean))];
   openSheet(`<h2>${x ? '✏ Edit song' : '➕ Add a song'}</h2>${file ? `<p class="muted" style="margin:0 0 6px;font-size:.85rem">${esc(file.name)} · ${(file.size / 1e6).toFixed(1)} MB</p>` : ''}
@@ -3618,7 +3629,15 @@ function songForm(file, x) {
   go.onclick = async () => { go.disabled = true; const title = sh.querySelector('#sgt').value.trim() || 'Untitled', artist = sh.querySelector('#sga').value.trim(), list = sh.querySelector('#sgl').value.trim();
     try { if (x) { const r = await FLEET.call(fleetCfg(), { act: 'sgedit', ship: shipCard(), id: x.id, title, artist, list }); if (!r.ok) throw new Error(r.error); }
       else { msg.textContent = 'Reading the file…'; const dur = await new Promise(res => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => res(isFinite(a.duration) ? a.duration : 0); a.onerror = () => res(0); a.src = URL.createObjectURL(file); setTimeout(() => res(0), 4000); });
-        const data = await b64of(file); msg.textContent = 'Uploading… (this can take a little while)'; const r = await FLEET.call(fleetCfg(), { act: 'sgput', ship: shipCard(), title, artist, list, mime: file.type || 'audio/mpeg', dur: Math.round(dur), data }); if (!r.ok) throw new Error(r.error); toast('🎵 Added “' + title + '” to the fleet’s music.'); }
+        const base = { act: 'sgput', ship: shipCard(), title, artist, list, mime: file.type || 'audio/mpeg', dur: Math.round(dur) }; let r;
+        if (file.size > SONGMAX1 * 0.9 && songMax() > SONGMAX1) {   // v0.244: a big song goes up in pieces
+          const n = Math.ceil(file.size / SONGPART), up = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+          for (let i = 0; i < n; i++) { msg.textContent = 'Uploading piece ' + (i + 1) + ' of ' + n + '…'; const data = await b64of(file.slice(i * SONGPART, (i + 1) * SONGPART)); let q = null;
+            for (let tries = 0; tries < 3 && !(q && q.ok); tries++) q = await FLEET.call(fleetCfg(), { act: 'sgpart', ship: shipCard(), up, i, n, total: file.size, data }).catch(e => ({ error: e.message }));
+            if (!q || !q.ok) throw new Error((q && q.error) || 'A piece didn’t upload. Try again.'); }
+          msg.textContent = 'Finishing…'; r = await FLEET.call(fleetCfg(), Object.assign(base, { up, size: file.size }));
+        } else { const data = await b64of(file); msg.textContent = 'Uploading… (this can take a little while)'; r = await FLEET.call(fleetCfg(), Object.assign(base, { data })); }
+        if (!r.ok) throw new Error(r.error); toast('🎵 Added “' + title + '” to the fleet’s music.'); }
       closeSheet(true); openMusic(); } catch (e) { go.disabled = false; msg.textContent = e.message || 'Couldn’t save it.'; } };
 }
 /* ---------- v0.212: the Game Room: walk into any bar, game room or lounge (js/gameroom.js draws it) ---------- */
@@ -3837,7 +3856,7 @@ function jukeboxOpts(v) {   // v0.213: what the jukebox plays: the house songs t
   return { name: v.name, location: D.room[v.roomType].label, cost: J.costPerSong || 1, slots: J.songSlots || 10, gossip: J.gossip || [], songs: () => house.concat(fleet), vol: UI.settings.jukeVol, mute: UI.settings.jukeMute,
     saveVol: (a, m) => { UI.settings.jukeVol = a; UI.settings.jukeMute = m; saveSettings(); },
     credits: () => cap ? SIM.credFmt(SIM.wallet(cap)) : '—', creditsNum: () => cap ? SIM.wallet(cap) : 0, spend: n => { const er = SIM.venuePay(v.id, n, 'jukebox'); if (UI.room) UI.room.credits(); return er; },
-    addSong: () => addSongFile(), fetchSong: async s => { if (s.synth && window.SYNTHSONG) return SYNTHSONG.render(s.synth, s.id); if (s.file) return encodeURI(s.file); let c = null; try { c = await STORE.get('song:' + s.sid); } catch (e) {} if (!c) { const r = await FLEET.call(fleetCfg(), { act: 'sgget', ship: shipCard(), id: s.sid }); if (!r.ok) throw new Error(r.error); c = { data: r.data, mime: r.mime }; try { await STORE.put('song:' + s.sid, c); } catch (e) {} } return 'data:' + (c.mime || 'audio/mpeg') + ';base64,' + c.data; },
+    addSong: () => addSongFile(), fetchSong: async s => { if (s.synth && window.SYNTHSONG) return SYNTHSONG.render(s.synth, s.id); if (s.file) return encodeURI(s.file); return songSrc(await songFetch(s.sid)); },
     toast, announce, onClose: () => { const c = document.querySelector('.groom canvas'); if (c) c.focus(); } };
 }
 /* ---------- v0.215: fleetmates in the Game Room. While you're in a room the game checks in every few seconds (a small Room
@@ -3957,7 +3976,7 @@ function openInvite(v, key) {
   const F = HOME.S.fh, mates = F && F.members ? F.members.filter(m => m.id !== F.id && m.status !== 'left') : []; UI.invSent = UI.invSent || {}; tip('panel:barinvite');
   const draw = sh => { sh.querySelectorAll('[data-inv]').forEach(b => b.onclick = async () => { const id = b.dataset.inv; b.disabled = true; b.textContent = 'Sending…';
       const cap = S.people[S.captain], by = cap ? nameFor(cap) : 'The captain';
-      try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to: id, kind: 'gift', mid: newMid(), note: '💌 an invite to ' + v.name, payload: JSON.stringify({ v: 1, inv: { venue: key, name: v.name, kind: v.kind, by } }) }); if (!r.ok) throw new Error(r.error || 'The hub said no.');
+      try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to: id, kind: 'gift', mid: newMid(), note: '💌 an invite to ' + v.name, invite: v.name, payload: JSON.stringify({ v: 1, inv: { venue: key, name: v.name, kind: v.kind, by } }) }); if (!r.ok) throw new Error(r.error || 'The hub said no.');
         UI.invSent[key + id] = Date.now(); b.textContent = '✓ Invited'; announce('Invite sent.'); FST.next = 0; }
       catch (e) { b.disabled = false; b.textContent = 'Invite'; toast('Couldn’t send the invite: ' + e.message); } }); };
   openSheet(`<h2>💌 Invite a fleetmate</h2><p class="muted" style="margin:0 0 6px">They get a pop-up with Walk in now, wherever they are in the game (it can take a minute to reach them).</p>

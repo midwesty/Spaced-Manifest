@@ -39,7 +39,7 @@ function makeShim(password) {
   const Utilities = { newBlob: (bytes, mime, name) => ({ str: null, bytes, mime, name }), base64Decode: b => B64.dec(b), base64Encode: u => B64.enc(u), sleep: () => {} };
   return {
     SpreadsheetApp: { getActive: () => ss, flush: () => {} },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] == null ? null : String(props[k]), setProperty: (k, v) => { props[k] = v; } }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] == null ? null : String(props[k]), setProperty: (k, v) => { props[k] = v; }, deleteProperty: k => { delete props[k]; }, getKeys: () => Object.keys(props) }) },
     DriveApp, Utilities, _files: files,
     LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => ({ setMimeType() { return this; }, getContent: () => s }) },

@@ -95,11 +95,12 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
   - [ ] Mat: write the menu tagline and the credits (data/opening.json, flagged as placeholders)
   - [ ] **Dec 18 (2), Mat's green light: AutoMachs, Companions, the Scrap Pit and Hull Running (full scope in docs/design.md):**
     - [x] 1. Undersides (v0.243)
-    - [ ] 2. Fleet sheet update (songs, invite wording) · 3. Fleet service and civilians · 4. Requests · 5. Shore leave and desertion · 6. Pets · 7. Life events → check in
+    - [x] 2. Fleet sheet version 7: songs up to 40 MB, invite wording, two more house songs (v0.244; Mat pastes the script)
+    - [ ] 3. Fleet service and civilians · 4. Requests · 5. Shore leave and desertion · 6. Pets · 7. Life events → check in
     - [ ] 8. Robotics Bay and builder · 9. AutoMachs at work · 10. Robots in the world (buying, free, salvage, freeing) · 11. DNA/Mind Vault · 12. Sentience arc + robot-rights views · 13. Mind upload · 14. Companions → check in
     - [ ] 15. Scrap Pit (door, dome, endless Gauntlet) · 16. Scrap Pit with fleetmates → check in
     - [ ] 17. Hull Running prototype (all four chassis, one track, NPC racers, auto-sim) → stop for Mat to test
-  - [ ] 7. Bigger songs: a fleet sheet update for 40 MB songs (1 GB fleet total), more house songs (Mat pastes the script); the same update words bar invites properly in the fleet feed
+  - [x] 7. Bigger songs: fleet sheet version 7 (v0.244)
   - [ ] 8. Item 6: fleet service and civilians (Mat's answers in docs/design.md when built)
   - [ ] 9. Item 7: requests and leave (shore leave wherever docked, a call-them-back pop-up with partial boosts), pets, life events; deserting is in but rare, with a warning and the choice to hunt them down or let them go
 - [ ] Mat, in the Builder: drop in the built-in jukebox songs (his originals, the WAVs from Spaced, kept at full quality for now). (Being covered by Game Room polish batch 1: copied from the SPACED repo.)

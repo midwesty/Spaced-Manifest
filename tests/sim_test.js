@@ -4336,7 +4336,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const FLEETC = require('../js/fleet.js'), src = fs.readFileSync(path.join(ROOT, 'hub', 'Code.gs'), 'utf8'), hub = FLEETC.hubFromSource(src, 'pw');
   const A = { id: 'shipAAAA', name: 'Gale', captain: 'Mat' }, B = { id: 'shipBBBB', name: 'Lark', captain: 'Kim' }, Cc = { id: 'shipCCCC', name: 'Wren', captain: 'Jo' }, c = (ship, o) => hub(Object.assign({ pass: 'pw', ship }, o));
   for (const x of [A, B, Cc]) c(x, { act: 'join' });
-  ok(c(A, { act: 'sync' }).v === 6, 'the hub is version 6');
+  ok(c(A, { act: 'sync' }).v >= 6, 'the hub is version 6 or later');
   const snd = Buffer.from('fake opus bytes').toString('base64');
   const v1 = c(A, { act: 'vput', to: B.id, mime: 'audio/webm;codecs=opus', dur: 4.2, text: 'Meet at the station', data: snd }); ok(v1.ok, 'send a voice note to a fleetmate');
   const v2 = c(A, { act: 'vput', to: 'fleet', mime: 'audio/mp4', dur: 3, text: 'Hello everyone', data: snd }); ok(v2.ok, 'and one to the whole fleet');
@@ -4547,6 +4547,26 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(K.handName([c(11, 's'), c(11, 'h'), c(5, 'd'), c(5, 'c'), c(2, 's')]) === 'Two pair, jacks and fives', 'hand names: two pair');
   ok(K.handName([c(9, 's'), c(9, 'h')]) === 'Pocket nines' && K.handName([c(14, 's'), c(13, 's')]) === 'Ace-king, suited', 'hand names: before the flop');
   ok(K.handName([c(6, 's'), c(6, 'h'), c(6, 'd'), c(12, 'c'), c(12, 's'), c(3, 'd'), c(2, 'h')]) === 'A full house, sixes over queens', 'hand names: a full house from seven cards');
+}
+// ---- 238. v0.244: fleet sheet version 7: big songs in pieces, the fleet library cap, invite wording ----
+{
+  const FLEETC = require('../js/fleet.js'), src = fs.readFileSync(path.join(ROOT, 'hub', 'Code.gs'), 'utf8'), hub = FLEETC.hubFromSource(src, 'pw');
+  const A = { id: 'shipAAAA', name: 'Gale', captain: 'Mat' }, B = { id: 'shipBBBB', name: 'Lark', captain: 'Kim' }, c = (ship, o) => hub(Object.assign({ pass: 'pw', ship }, o));
+  for (const x of [A, B]) c(x, { act: 'join' });
+  ok(c(A, { act: 'sync' }).v === 7, 'the hub is version 7');
+  const bytes = Buffer.alloc(30, 7), pieces = [bytes.slice(0, 12), bytes.slice(12, 24), bytes.slice(24)].map(b => b.toString('base64'));
+  pieces.forEach((d, i) => ok(c(A, { act: 'sgpart', up: 'abc123x', i, n: 3, total: 30, data: d }).ok, 'piece ' + (i + 1) + ' of a big song arrives'));
+  ok(!c(A, { act: 'sgput', up: 'nope1234', title: 'x', size: 30 }).ok, 'a song with missing pieces is refused');
+  const s1 = c(A, { act: 'sgput', up: 'abc123x', size: 30, title: 'Long Haul', mime: 'audio/mpeg', dur: 400 }); ok(s1.ok, 'all the pieces join the library as one song');
+  const g0 = c(B, { act: 'sgget', id: s1.id, part: 0 }); ok(g0.ok && g0.parts === 3, 'a fleetmate fetches it in 3 pieces');
+  const got = Buffer.concat([0, 1, 2].map(i => Buffer.from(c(B, { act: 'sgget', id: s1.id, part: i }).data, 'base64'))); ok(got.equals(bytes), 'and the pieces make the same song');
+  ok(c(B, { act: 'sglist' }).songs[0].size === 30, 'the library knows its size');
+  ok(!c(A, { act: 'sgput', up: 'big12345', size: 40000001, title: 'x' }).ok, 'over 40 MB is refused');
+  ok(!c(A, { act: 'sgpart', up: 'cap12345', i: 0, n: 1, total: 1e9, data: pieces[0] }).ok, 'nothing past the fleet’s 1 GB');
+  ok(c(A, { act: 'sgdel', id: s1.id }).ok && c(B, { act: 'sglist' }).songs.length === 0, 'removing it clears every piece');
+  ok(c(A, { act: 'send', to: B.id, kind: 'gift', mid: 'inv1234567', invite: 'The Rusty Spoon', payload: JSON.stringify({ v: 1, inv: { venue: 'shipAAAA:r1' } }) }).ok, 'send an invite');
+  const fd = c(B, { act: 'sync' }).feed || []; ok(fd.some(f => /invited Lark to The Rusty Spoon/.test(f.text)) && !fd.some(f => /sent a gift/.test(f.text)), 'the feed says it was an invite');
+  c(B, { act: 'claim', mid: 'inv1234567', accept: true }); ok(!(c(B, { act: 'sync' }).feed || []).some(f => /welcomed a gift/.test(f.text)), 'opening an invite isn’t news');
 }
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');

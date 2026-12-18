@@ -1,4 +1,5 @@
-/* SPACED: Manifest — Fleet Hub, version 6 (Google Apps Script)
+// SPACED: Manifest fleet hub, version 7
+/* SPACED: Manifest — Fleet Hub, version 7 (Google Apps Script)
 
    What this is: a tiny "mailroom" for a group of friends. Each game checks in every half
    minute or so, posts its news, and picks up gifts and crew sent to it. Nothing here can
@@ -23,12 +24,15 @@
    that same Drive folder). After pasting it, pick "setup" and press Run once, then deploy the new version.
    Voice notes nobody saved clear themselves after a week. It also keeps track of who's in which Game Room
    (a small Room tab), so fleetmates can walk into each other's bars.
+   Version 7 (v0.244) takes bigger songs (up to 40 MB each, 1 GB for the whole fleet), sent and fetched in
+   pieces, and words bar invites properly in the feed. No new tabs: paste it and deploy the new version
+   (running setup again is harmless but not needed). Older games keep working with it.
 
    Host tools, right in the Sheet:
      - Remove a player: in the Members tab, type removed in their status cell.
      - Everything else (Mail, Feed, Gale) is the game's own record; it trims itself. */
 
-var HUB_V = 6;   // 6 (v0.211–0.215): voice notes, songs, Game Room presence   // 5 (v0.201): Drive saves, photos, big stations   // 4 (v0.72): space stations   // 2 (v0.67): room for each ship's galaxy, position and colonies; 3 (v0.68): ship plans for viewing
+var HUB_V = 7;   // 7 (v0.244): songs up to 40 MB in pieces, a 1 GB fleet library, invite wording   // 6 (v0.211–0.215): voice notes, songs, Game Room presence   // 5 (v0.201): Drive saves, photos, big stations   // 4 (v0.72): space stations   // 2 (v0.67): room for each ship's galaxy, position and colonies; 3 (v0.68): ship plans for viewing
 var TABS = {
   Members: ['shipId', 'ship', 'captain', 'joined', 'seen', 'status', 'info'],
   Mail: ['id', 'at', 'from', 'fromName', 'to', 'kind', 'payload', 'status', 'updated'],
@@ -41,7 +45,7 @@ var TABS = {
   Songs: ['id', 'at', 'owner', 'ownerName', 'title', 'artist', 'list', 'mime', 'dur', 'fileId', 'size'],
   Room: ['shipId', 'at', 'venue', 'data']
 };
-var LIMIT = { roomData: 20000, roomMs: 20000, roomOpenMs: 60000, voiceMax: 2000000, voiceKeepMs: 604800000, voicePerShip: 80, songMax: 14000000, songsPerShip: 40, songsAll: 240, saveMax: 20000000, saveKeep: 5, slots: 12, photoMax: 3000000, photosPerShip: 60, stDriveMax: 8000000, stCell: 45000, stMax: 360000, helmMs: 600000, keepMs: 180000, snapCell: 45000, snap: 135000, name: 60, text: 300, info: 16000, paper: 20000, payload: 45000, posts: 10, feedKeep: 600, feedTrim: 200, feedSend: 100 };
+var LIMIT = { roomData: 20000, roomMs: 20000, roomOpenMs: 60000, voiceMax: 2000000, voiceKeepMs: 604800000, voicePerShip: 80, songMax: 14000000, songBig: 40000000, songPart: 4800000, songFleet: 1000000000, songsPerShip: 40, songsAll: 240, saveMax: 20000000, saveKeep: 5, slots: 12, photoMax: 3000000, photosPerShip: 60, stDriveMax: 8000000, stCell: 45000, stMax: 360000, helmMs: 600000, keepMs: 180000, snapCell: 45000, snap: 135000, name: 60, text: 300, info: 16000, paper: 20000, payload: 45000, posts: 10, feedKeep: 600, feedTrim: 200, feedSend: 100 };
 
 function setup() {
   var ss = SpreadsheetApp.getActive();
@@ -108,6 +112,7 @@ function handle(b) {
     if (b.act === 'vsave') return vSave(b, me);
     if (b.act === 'vdel') return vDel(b, me);
     if (b.act === 'sgput') return sgPut(b, me);
+    if (b.act === 'sgpart') return sgPart(b, me);
     if (b.act === 'sglist') return sgList(me);
     if (b.act === 'sgget') return sgGet(b, me);
     if (b.act === 'sgedit') return sgEdit(b, me);
@@ -185,7 +190,8 @@ function send(b, me) {
   if (rows('Mail').some(function (x) { return x.id === b.mid; })) return { ok: true, dup: true };
   var now = Date.now();
   add('Mail', [b.mid, now, me.shipId, me.ship, to.shipId, b.kind, b.payload, 'sent', now]);
-  post(me.shipId, me.ship, 'mail', me.ship + ' sent ' + (b.kind === 'crew' ? 'crew' : 'a gift') + ' to ' + to.ship + (b.note ? ': ' + txt(b.note, 120) : '.'));
+  if (b.invite) post(me.shipId, me.ship, 'mail', '💌 ' + me.ship + ' invited ' + to.ship + ' to ' + (txt(b.invite, 60) || 'their bar') + '.');   // v7: invites read as invites
+  else post(me.shipId, me.ship, 'mail', me.ship + ' sent ' + (b.kind === 'crew' ? 'crew' : 'a gift') + ' to ' + to.ship + (b.note ? ': ' + txt(b.note, 120) : '.'));
   return { ok: true, now: now };
 }
 
@@ -195,7 +201,7 @@ function claim(b, me) {
   if (m.status !== 'sent') return { ok: false, error: 'That delivery was already ' + m.status + '.', code: 'gone' };
   var accept = !!b.accept, now = Date.now(), payload = m.payload;
   put('Mail', m._r, [m.id, m.at, m.from, m.fromName, m.to, m.kind, '', accept ? 'claimed' : 'declined', now]);
-  post(me.shipId, me.ship, 'mail', me.ship + (accept ? ' welcomed ' : ' turned down ') + (m.kind === 'crew' ? 'crew' : 'a gift') + ' from ' + m.fromName + '.');
+  if (!/"inv"\s*:/.test(String(m.payload))) post(me.shipId, me.ship, 'mail', me.ship + (accept ? ' welcomed ' : ' turned down ') + (m.kind === 'crew' ? 'crew' : 'a gift') + ' from ' + m.fromName + '.');   // (an invite being opened isn't news)
   return { ok: true, accept: accept, payload: accept ? payload : '' };
 }
 
@@ -362,22 +368,49 @@ function sgRows() { return rows('Songs'); }
 function sgLatest() { var L = sgRows(); return L.length ? Math.max.apply(null, L.map(function (x) { return Number(x.at) || 0; })) + L.length : 0; }
 function sgPut(b, me) {
   if (!driveOk()) return noDrive();
-  if (typeof b.data !== 'string' || !/^[A-Za-z0-9+\/=]+$/.test(b.data) || b.data.length > LIMIT.songMax) return { ok: false, error: 'That song is too big (about 10 MB at most).' };
+  if (!b.up && (typeof b.data !== 'string' || !/^[A-Za-z0-9+\/=]+$/.test(b.data) || b.data.length > LIMIT.songMax)) return { ok: false, error: 'That song is too big for one piece (about 10 MB). Update the game to send it in pieces.' };
   var mine = sgRows().filter(function (x) { return x.owner === me.shipId; }); if (mine.length >= LIMIT.songsPerShip) return { ok: false, error: 'Each ship can share ' + LIMIT.songsPerShip + ' songs. Remove one first.' };
   if (sgRows().length >= LIMIT.songsAll) return { ok: false, error: 'The fleet’s music library is full.' };
+  var big = null; if (b.up) { big = sgPartsDone(b, me); if (!big.ok) return big; }
   var mime = /^audio\/(mpeg|mp4|ogg|wav|x-wav|webm|aac|x-m4a|flac)/.test(String(b.mime)) ? String(b.mime).split(';')[0] : 'audio/mpeg';
   var now = Date.now(), id = 's' + now.toString(36) + Math.floor(Math.random() * 1e6).toString(36), ext = (mime.split('/')[1] || 'mp3').replace('mpeg', 'mp3').replace('x-wav', 'wav').replace('x-m4a', 'm4a');
-  var f = driveSub('songs').createFile(Utilities.newBlob(Utilities.base64Decode(b.data), mime, me.shipId + '-' + id + '.' + ext));
-  add('Songs', [id, now, me.shipId, me.ship, txt(b.title, 80) || 'Untitled', txt(b.artist, 60), txt(b.list, 40), mime, Math.max(0, Math.min(3600, Number(b.dur) || 0)), f.getId(), b.data.length]);
+  var fid = big ? big.ids : driveSub('songs').createFile(Utilities.newBlob(Utilities.base64Decode(b.data), mime, me.shipId + '-' + id + '.' + ext)).getId();
+  add('Songs', [id, now, me.shipId, me.ship, txt(b.title, 80) || 'Untitled', txt(b.artist, 60), txt(b.list, 40), mime, Math.max(0, Math.min(3600, Number(b.dur) || 0)), fid, big ? big.size : Math.floor(b.data.length * 3 / 4)]); sgSweep();
   post(me.shipId, me.ship, 'song', '🎵 ' + me.ship + ' added “' + (txt(b.title, 80) || 'Untitled') + '”' + (b.artist ? ' by ' + txt(b.artist, 60) : '') + ' to the fleet’s music.');
   return { ok: true, id: id, at: now };
 }
+/* v7: big songs arrive in pieces (each under the request limit); each piece is its own Drive file, and
+   the song's row lists them in order. Fetching works the same way, one piece at a time. */
+function sgBytes() { return sgRows().reduce(function (a, x) { return a + (Number(x.size) || 0); }, 0); }
+function sgPart(b, me) {
+  if (!driveOk()) return noDrive();
+  var up = String(b.up || ''), i = Number(b.i), n = Number(b.n);
+  if (!/^[a-z0-9]{6,24}$/.test(up) || !(i >= 0) || !(n >= 1) || i >= n || n > Math.ceil(LIMIT.songBig / LIMIT.songPart) + 1) return { ok: false, error: 'Bad song piece.' };
+  if (typeof b.data !== 'string' || !/^[A-Za-z0-9+\/=]+$/.test(b.data) || b.data.length > Math.ceil(LIMIT.songPart * 4 / 3) + 8) return { ok: false, error: 'That piece is too big.' };
+  if (sgBytes() + Number(b.total || 0) > LIMIT.songFleet) return { ok: false, error: 'The fleet’s music library is full (1 GB). Remove a song first.' };
+  var props = PropertiesService.getScriptProperties(), key = 'up:' + me.shipId + ':' + up, st = JSON.parse(props.getProperty(key) || 'null') || { at: Date.now(), n: n, ids: [] };
+  if (st.ids[i]) return { ok: true, dup: true };
+  var f = driveSub('songs').createFile(Utilities.newBlob(Utilities.base64Decode(b.data), 'application/octet-stream', me.shipId + '-' + up + '-part' + i));
+  st.ids[i] = f.getId(); st.n = n; props.setProperty(key, JSON.stringify(st));
+  return { ok: true, got: st.ids.filter(function (x) { return x; }).length };
+}
+function sgPartsDone(b, me) {   // the last step of a big song: every piece is in, so it joins the library
+  var props = PropertiesService.getScriptProperties(), key = 'up:' + me.shipId + ':' + String(b.up || ''), st = JSON.parse(props.getProperty(key) || 'null');
+  if (!st || st.ids.length !== st.n || st.ids.some(function (x) { return !x; })) return { ok: false, error: 'Some of the song didn’t arrive. Try again.' };
+  var size = Math.max(0, Number(b.size) || 0); if (size > LIMIT.songBig) return { ok: false, error: 'That song is too big (40 MB at most).' };
+  if (sgBytes() + size > LIMIT.songFleet) return { ok: false, error: 'The fleet’s music library is full (1 GB). Remove a song first.' };
+  props.deleteProperty(key); return { ok: true, ids: st.ids.join(','), size: size };
+}
+function sgSweep() {   // pieces of uploads that never finished, after a day
+  try { var props = PropertiesService.getScriptProperties(), all = props.getKeys ? props.getKeys() : [], now = Date.now();
+    for (var i = 0; i < all.length; i++) if (/^up:/.test(all[i])) { var st = JSON.parse(props.getProperty(all[i]) || 'null'); if (!st || now - st.at > 86400000) { (st && st.ids || []).forEach(function (id) { if (id) trashFile(id); }); props.deleteProperty(all[i]); } } } catch (e) {} }
 function sgList(me) { if (!driveOk()) return noDrive(); return { ok: true, songs: sgRows().map(function (x) { return { id: x.id, at: Number(x.at), owner: x.owner, ownerName: x.ownerName, title: x.title, artist: x.artist, list: x.list, mime: x.mime, dur: Number(x.dur) || 0, size: Number(x.size) || 0, mine: x.owner === me.shipId }; }) }; }
 function sgGet(b, me) { var x = sgRows().filter(function (q) { return q.id === String(b.id); })[0]; if (!x) return { ok: false, error: 'That song is gone.' };
-  try { return { ok: true, data: Utilities.base64Encode(DriveApp.getFileById(x.fileId).getBlob().getBytes()), mime: x.mime }; } catch (e) { return { ok: false, error: 'That song is gone from Drive.' }; } }
+  var ids = String(x.fileId).split(','), i = Math.max(0, Math.min(ids.length - 1, Number(b.part) || 0));   // v7: a big song comes back a piece at a time
+  try { return { ok: true, data: Utilities.base64Encode(DriveApp.getFileById(ids[i]).getBlob().getBytes()), mime: x.mime, part: i, parts: ids.length }; } catch (e) { return { ok: false, error: 'That song is gone from Drive.' }; } }
 function sgEdit(b, me) { var x = sgRows().filter(function (q) { return q.id === String(b.id) && q.owner === me.shipId; })[0]; if (!x) return { ok: false, error: 'Only the ship that added it can change it.' };
   put('Songs', x._r, [x.id, Date.now(), x.owner, x.ownerName, txt(b.title, 80) || x.title, b.artist != null ? txt(b.artist, 60) : x.artist, b.list != null ? txt(b.list, 40) : x.list, x.mime, x.dur, x.fileId, x.size]); return { ok: true }; }
-function sgDel(b, me) { var x = sgRows().filter(function (q) { return q.id === String(b.id) && q.owner === me.shipId; })[0]; if (!x) return { ok: false, error: 'Only the ship that added it can remove it.' }; trashFile(x.fileId); delRows('Songs', [x._r]); return { ok: true }; }
+function sgDel(b, me) { var x = sgRows().filter(function (q) { return q.id === String(b.id) && q.owner === me.shipId; })[0]; if (!x) return { ok: false, error: 'Only the ship that added it can remove it.' }; String(x.fileId).split(',').forEach(trashFile); delRows('Songs', [x._r]); return { ok: true }; }
 
 /* ---------- v6: Game Room presence. Each ship has one row: which room it's in and a small note of where it stands, what it's
    doing and (for the host) who else is there. Games in a room poll this every few seconds. ---------- */

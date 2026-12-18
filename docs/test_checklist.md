@@ -1277,3 +1277,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] The underside shows plating in your paint colours.
 - [ ] Parts → pick Underside → Find a spot → Mount: the part appears underneath and the camera turns to it.
 - [ ] ⇅ flips the view; existing parts are where they were.
+## v0.244 — fleet sheet 7
+- [ ] After pasting the script: add a 20–40 MB song; it uploads in pieces and plays for a fleetmate.
+- [ ] Invite a fleetmate: the feed says invited, not sent a gift.
+- [ ] Redline Shuffle and Cryo Lullaby play on the jukebox.

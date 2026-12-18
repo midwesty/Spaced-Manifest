@@ -1,5 +1,12 @@
 # Build log
 
+## v0.244.0 — bigger songs, invites in the feed, two new house songs (fleet sheet version 7) (Dec 18, 2026)
+- **Fleet sheet version 7** (paste the new script and deploy a new version; no new tabs, nothing lost, and older games keep working with it):
+  - **Songs up to 40 MB each**, with up to **1 GB** for the whole fleet's library. Big songs upload in pieces ("Uploading piece 3 of 9…") and fleetmates fetch them in pieces too; a piece that fails is tried again. Pieces of an upload that never finished clear themselves after a day.
+  - **Invites read as invites** in the fleet feed ("💌 the Gale invited the Lark to The Rusty Spoon"), and opening one isn't posted.
+- Until the sheet is on version 7, songs stay at about 13 MB and the game says why.
+- **Two new house songs** on every jukebox, made from notes (no download): "Redline Shuffle" (fast chip rock) and "Cryo Lullaby" (slow and glowing). Both are marked as stand-ins in the data, to swap in the Builder.
+- Big songs are kept on the device once played, like the rest.
 ## v0.243.0 — ship undersides (Dec 18, 2026)
 - **The underside looks like the rest of the ship**: the same plating as the top, in your own two paint colours, with its own hatches, vents and pads (it used to be flat grey).
 - **Building underneath**: most parts already fit on the underside (pick "underside" as the face). Now **Find a spot** looks on the face you picked first, and picking the underside turns the camera to show it.
