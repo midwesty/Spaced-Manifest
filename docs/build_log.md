@@ -1,5 +1,9 @@
 # Build log
 
+## v0.236.0 — joining: Walk in pop-ups and invites (Dec 18, 2026)
+- **Walk in pop-up**: when a fleetmate opens their bar you get a small pop-up at the top of the screen, wherever you are in the game (even inside another room), with **🚶 Walk in** and **Not now**. It replaces the old "go to Comms" toast. You can turn these off in Settings; invites always show.
+- **Invite a fleetmate**: in your own bar, open 👥 In the room and tap **💌 Invite a fleetmate** at the bottom. Pick a ship; they get a pop-up with **Walk in now** (it can take a minute to reach them). Walking in from another room leaves that room first.
+- Invites travel as fleet mail, so no fleet sheet update was needed. Only the bar's own ship can invite you to it. Side effect: the fleet feed shows the invite as "sent a gift … 💌 an invite to …"; the next fleet sheet update can word that properly.
 ## v0.235.0 — quick fixes: live view tabs, voice notes, four-colour cards, Game Room audio (Dec 18, 2026)
 - **Live view**: the "whose ship" picker (for watching a fleetmate's ship) has its own row now. It was covering the Inside / Outside / Space tabs, so you could only reach Outside.
 - **Voice notes record the mic plainly** by default: no automatic volume or noise clean-up, and no live typing of your words while you record (those were the prime suspects for the garbled first half). You can still type what you said.

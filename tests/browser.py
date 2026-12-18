@@ -1178,7 +1178,15 @@ def steps(pg, name):
         if pg.evaluate('V3D.ok'):   # v0.215: a fleetmate's bar, and a fleetmate in ours
             pg.evaluate("() => { const h = FLEET._mock.hub; h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar', x: 2, z: 1, yaw: 0, look: {}, crowd: [{ pid: 'X1', name: 'Dee', act: 'drink_bar', look: {} }] }) }); }")
             pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(200); pg.click('#flnow'); pg.wait_for_function("(SIM.S.fh.rooms || []).length > 0", timeout=8000); pg.click('[data-msub="comms"]'); pg.wait_for_selector('[data-vnfr]', timeout=5000)
-            pg.locator('[data-vnfr]').first.click(); pg.wait_for_selector('.groom canvas', timeout=8000); pg.wait_for_function("GROOM.current() && GROOM.current().others().length > 0", timeout=12000)
+            pg.evaluate("() => { const h = FLEET._mock.hub; h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'send', to: SIM.S.fh.id, kind: 'gift', mid: 'mockInv' + Date.now().toString(36), payload: JSON.stringify({ v: 1, inv: { venue: 'mockLark01:r9', name: 'The Rusty Spoon', kind: 'bar', by: 'Kim Lark' } }) }); }")   # v0.236: an invite pops up
+            pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.click('#flnow')
+            try:
+                pg.wait_for_function("[...document.querySelectorAll('.walkin')].some(x => /invited you/.test(x.textContent))", timeout=10000); shot_el(pg, '.walkin', path=f'{SHOTS}/{name}_13q_invite.png')
+                pg.locator('.walkin [data-wigo]').first.click()
+            except Exception as e:
+                errors.append(f'{name}: no Walk in pop-up for an invite ({str(e)[:80]})'); pg.locator('[data-vnfr]').first.click()
+            pg.wait_for_selector('.groom canvas', timeout=8000); pg.wait_for_function("GROOM.current() && GROOM.current().others().length > 0", timeout=12000)
+            if pg.locator('.walkin').count(): errors.append(f'{name}: the Walk in pop-up stayed up after walking in')
             pg.screenshot(path=f'{SHOTS}/{name}_13r_friendroom.png', full_page=False)
             if pg.locator('#grlive').count():   # v0.225: live voice (a stand-in microphone here)
                 pg.click('#grlive'); pg.wait_for_selector('.grlivebox', timeout=5000)
@@ -1208,6 +1216,12 @@ def steps(pg, name):
             if pg.locator('.hdview').count(): pg.click('#hdx'); pg.wait_for_timeout(300)
             pg.click('#grleave'); pg.wait_for_timeout(500)
             if pg.locator('.groom').count(): errors.append(f'{name}: leaving a fleetmate’s room did not close it')
+            vid = pg.evaluate("(() => { const S = SIM.S; let v = SIM.venues()[0]; if (!v) { const r = S.rooms.find(x => x.built && !['cryo_bay', 'bridge', 'quarters'].includes(x.type)); window._grT2 = [r.uid, r.type]; r.type = 'lounge'; v = SIM.venues()[0]; } return v ? v.id : null; })()")   # v0.236: invite a fleetmate from our own bar
+            pg.evaluate(f"UI_DEBUG.openVenue('{vid}')"); pg.wait_for_selector('.groom canvas', timeout=8000); pg.click('#grlist'); pg.wait_for_selector('#grinvite', timeout=4000); pg.click('#grinvite')
+            pg.wait_for_selector('[data-inv="mockLark01"]', timeout=4000); pg.click('[data-inv="mockLark01"]'); pg.wait_for_function("document.querySelector('[data-inv=mockLark01]') && /Invited/.test(document.querySelector('[data-inv=mockLark01]').textContent)", timeout=6000)
+            if not pg.evaluate("(() => { const r = FLEET._mock.hub({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'sync' }); return (r.inbox || []).some(x => /\"inv\"/.test(x.payload)); })()"): errors.append(f'{name}: the invite never reached the fleetmate')
+            if pg.locator('#sheetclose').count(): pg.click('#sheetclose'); pg.wait_for_timeout(150)
+            pg.click('#grleave'); pg.wait_for_timeout(500); pg.evaluate("(() => { const t = window._grT2; if (t) { const r = SIM.S.rooms.find(x => x.uid === t[0]); if (r) r.type = t[1]; } })()")
     except Exception as ex: errors.append(f'{name}: voice notes/music: {str(ex)[:200]}')
     if pg.locator('#sheetclose').count(): pg.click('#sheetclose'); pg.wait_for_timeout(150)
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_selector('[data-flview]', timeout=8000)

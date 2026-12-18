@@ -1245,3 +1245,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Settings → Mic test: three recordings, pick one; a voice note then sounds clear from the start.
 - [ ] Cards show four colours and suit letters; Settings can switch back to two colours.
 - [ ] Game Room: TV on → the soundtrack fades; crew don't start songs over the TV.
+## v0.236 — joining
+- [ ] A fleetmate opens their bar → a Walk in pop-up appears (also while you're in another room); Walk in takes you there.
+- [ ] Settings can turn off the bar pop-ups; invites still show.
+- [ ] Own bar → 👥 → Invite a fleetmate → they get Walk in now.

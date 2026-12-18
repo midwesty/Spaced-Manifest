@@ -1458,6 +1458,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:barinvite",
+   "cat": "fleet",
+   "title": "Inviting fleetmates to your bar",
+   "text": "From your own bar's 👥 In the room list, Invite a fleetmate sends them a pop-up with Walk in now, wherever they are in the game (it can take a minute to reach them). When any fleetmate opens their bar you get a pop-up too; you can turn those off in Settings, but invites always show. Walking in takes you there with your own credits.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

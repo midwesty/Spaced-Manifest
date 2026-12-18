@@ -3603,7 +3603,7 @@ function openVenue(id) {
   if (window.JUKE) JUKE.setup(jukeboxOpts(v)); if (v6()) musicLoad().catch(() => {});
   const key = HOME.S.fh && HOME.S.fh.id ? HOME.S.fh.id + ':' + v.id : null;
   UI.room = GROOM.open({ venue: v, D, SIM, S, ui: { ...liveUi(), jukebox: () => { tip('panel:jukebox'); JUKE.open(jukeboxOpts(v)); }, npcSong: who => { const L = jukeboxOpts(v).songs(); if (L.length && window.JUKE && JUKE.state().queue < 2 && !JUKE.playerMusic() && !(UI.room && UI.room.tvLoud && UI.room.tvLoud())) JUKE.queueNpc(L[Math.floor(Math.random() * L.length)], who); },   // v0.235: the crew only put songs on into silence
-      cards: ctx => openCards(v, ctx), pool: ctx => openPool(v, ctx), slots: ctx => openSlotMachine(v, ctx),
+      cards: ctx => openCards(v, ctx), pool: ctx => openPool(v, ctx), slots: ctx => openSlotMachine(v, ctx), invite: key && v6() ? () => openInvite(v, key) : null,
       tvVol: UI.settings.tvVol, saveTvVol: x => { UI.settings.tvVol = x; saveSettings(); }, captions: !!UI.settings.captions, onTv: () => tip('panel:tv'), toast, announce, sound: x => AUDIO.play(x), music: () => openMusic(), voice: () => openVoiceRec(), price: () => (SIM.econ() && SIM.econ().price) || 1, fmt: n => SIM.credFmt(n),
       credits: () => capP ? SIM.credFmt(SIM.wallet(capP)) : '—', emoteKey: keyOf('emote') || 't', lookMode: UI.settings.lookMode || 'auto', useKey: keyOf('use') || 'e', person: pid => openPerson(pid), arcade: k => openArcade(k),
       chat: t => { const F = HOME.S.fh; if (!F || !F.id) return toast('Join a fleet to chat (Space → Comms).'); F.outbox.push({ kind: 'chat', text: t.slice(0, (D.fleet && D.fleet.messageMax) || 280) }); FST.next = 0; fleetSync(); },
@@ -3822,6 +3822,37 @@ async function liveToggle(btn) { if (LIVE) { liveOff(); btn.setAttribute('aria-p
   box.querySelector('#grlcap').onchange = e => { UI.settings.captions = e.target.checked; saveSettings(); if (LIVE) LIVE.captions(e.target.checked); };
   clearInterval(LIVET); LIVET = setInterval(() => { if (!LIVE || !UI.room) return liveOff(); const me = UI.room.mePos(); for (const q of UI.room.others()) LIVE.setVol(q.id, LIVEV.volumeAt(Math.hypot(q.x - me.x, q.z - me.z))); }, 300);
   toast(UI.settings.liveMode === 'open' ? 'Live voice on (open mic).' : 'Live voice on. Hold ' + (keyOf('ptt') || 'v').toUpperCase() + ' or the 🎙 button to talk.'); }
+/* ---------- v0.236: joining. A pop-up with Walk in when a fleetmate opens their bar, and invites sent from your own bar's 👥 list.
+   Invites ride as fleet mail (no fleet sheet update needed); the pop-up shows anywhere in the game, even in another room. ---------- */
+function walkInPop(room, by) {
+  if (!room || !room.venue || UI.inRoom === room.venue) return; if (!by && UI.settings.roomPops === false) return;
+  document.querySelectorAll('.walkin[data-v="' + CSS.escape(room.venue) + '"]').forEach(x => x.remove());
+  const el = document.createElement('div'); el.className = 'walkin'; el.dataset.v = room.venue; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-labelledby', 'wih' + room.venue.length);
+  const ship = HOME.bareShip(room.ship || 'fleet'), line = by ? `${esc(by)} invited you to ${esc(room.name || 'their bar')} on the ${esc(ship)}.` : `${esc(room.name || 'A bar')} on the ${esc(ship)} just opened.`;
+  el.innerHTML = `<p id="wih${room.venue.length}" style="margin:0 0 6px"><span aria-hidden="true">${by ? '💌' : '🎱'}</span> ${line}</p><div class="row" style="gap:6px;justify-content:flex-end"><button class="btn small" data-wino>Not now</button><button class="btn small primary" data-wigo>🚶 Walk in${by ? ' now' : ''}</button></div>`;
+  document.body.appendChild(el); AUDIO.play('confirm'); announce((by ? by + ' invited you to ' : '') + (room.name || 'A bar') + ' on the ' + ship + (by ? '.' : ' just opened.') + ' Walk in, or not now.');
+  const bye = () => { clearTimeout(t); el.remove(); }, t = setTimeout(bye, by ? 60000 : 20000);
+  el.querySelector('[data-wino]').onclick = bye;
+  el.querySelector('[data-wigo]').onclick = () => { bye(); const go = () => openFriendVenue(room);
+    if (UI.room && UI.inRoom) { UI.room.close(); setTimeout(go, 250); } else go(); };
+  if (by) el.querySelector('[data-wigo]').focus();
+}
+async function invAfterSync(L) {
+  for (const x of L) { let r; try { r = await FLEET.call(fleetCfg(), { act: 'claim', ship: shipCard(), mid: x.id, accept: true }); } catch (e) { continue; } if (!r || !r.ok) continue;
+    const pl = HOME.fleetParse({ payload: r.payload || x.payload }), iv = pl && pl.inv; if (!iv || typeof iv.venue !== 'string' || String(iv.venue).split(':')[0] !== x.from) continue;   // only the bar's own ship can invite you to it
+    const open = ((HOME.S.fh && HOME.S.fh.rooms) || []).find(q => q.venue === iv.venue);
+    walkInPop(open || { venue: iv.venue, host: x.from, name: String(iv.name || 'their bar').slice(0, 60), kind: String(iv.kind || 'bar').slice(0, 20), ship: x.fromName }, String(iv.by || 'The captain of the ' + x.fromName).slice(0, 60)); }
+}
+function openInvite(v, key) {
+  const F = HOME.S.fh, mates = F && F.members ? F.members.filter(m => m.id !== F.id && m.status !== 'left') : []; UI.invSent = UI.invSent || {}; tip('panel:barinvite');
+  const draw = sh => { sh.querySelectorAll('[data-inv]').forEach(b => b.onclick = async () => { const id = b.dataset.inv; b.disabled = true; b.textContent = 'Sending…';
+      const cap = S.people[S.captain], by = cap ? nameFor(cap) : 'The captain';
+      try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to: id, kind: 'gift', mid: newMid(), note: '💌 an invite to ' + v.name, payload: JSON.stringify({ v: 1, inv: { venue: key, name: v.name, kind: v.kind, by } }) }); if (!r.ok) throw new Error(r.error || 'The hub said no.');
+        UI.invSent[key + id] = Date.now(); b.textContent = '✓ Invited'; announce('Invite sent.'); FST.next = 0; }
+      catch (e) { b.disabled = false; b.textContent = 'Invite'; toast('Couldn’t send the invite: ' + e.message); } }); };
+  openSheet(`<h2>💌 Invite a fleetmate</h2><p class="muted" style="margin:0 0 6px">They get a pop-up with Walk in now, wherever they are in the game (it can take a minute to reach them).</p>
+    ${mates.length ? `<ul class="plain">${mates.map(m => `<li class="row" style="gap:6px;align-items:center;padding:3px 0"><span style="flex:1">the ${esc(HOME.bareShip(m.ship || 'ship'))}</span><button class="btn small" data-inv="${esc(m.id)}"${UI.invSent[key + m.id] && Date.now() - UI.invSent[key + m.id] < 600000 ? ' disabled>✓ Invited' : '>Invite'}</button></li>`).join('')}</ul>` : '<p class="muted">Nobody else is in your fleet yet.</p>'}`, draw);
+}
 function openFriendVenue(room) {   // walk into a fleetmate's bar: their room as they see it (their crowd, their song, their TV), your own credits
   if (!window.GROOM || !V3D.ok) return toast('This device can’t show the 3D room.'); if (!v6()) return toast(v6Why(), 7000);
   closeSheet(true); UI.inBattle = true; UI.inRoom = room.venue; AUDIO.play('confirm'); tip('panel:roomfleet');
@@ -4113,6 +4144,7 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="sflat"${st.flat ? ' checked' : ''}${V3D.ok ? '' : ' disabled'} style="width:22px;height:22px"> Flat 2D graphics (faster on older phones)${V3D.ok ? '' : ' — this device has no 3D support'}</label>
    <label class="field"><span>Game Room: looking around</span><select id="slook">${[['auto', 'Automatic (mouse look in the installed app, drag in a browser, thumb stick on touch screens)'], ['drag', 'Drag to look (hold a mouse button and drag)'], ['mouse', 'Mouse look (click the room, then just move the mouse; Esc lets go)'], ['stick', 'Thumb stick to walk, drag to look (touch screens)']].map(([k, l]) => `<option value="${k}"${(st.lookMode || 'auto') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="scard4"${st.card2 ? '' : ' checked'} style="width:22px;height:22px"> Four-colour cards (♠ black, ♣ green, ♥ red, ♦ blue)</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="sroompop"${st.roomPops === false ? '' : ' checked'} style="width:22px;height:22px"> Pop-up when a fleetmate opens their bar (invites always pop up)</label>
    <div class="row" style="gap:6px;margin:6px 0"><button class="btn small" id="smictest">🎙 Mic test (voice notes)</button><span class="muted small">Pick how voice notes record, if they sound wrong.</span></div>
    <label class="row" style="min-height:40px"><input type="checkbox" id="slowres"${st.lowRes ? ' checked' : ''} style="width:22px;height:22px"> Lighter 3D (lower resolution in the Game Room, pool, battles and the live view; smoother on phones)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spaper"${st.paperPop ? ' checked' : ''} style="width:22px;height:22px"> Open The Daily Gale each morning</label>
@@ -4167,7 +4199,7 @@ function viewMenu(m) {
   { const r = $('#suis'); if (r) { r.oninput = e => { st.uiScale = +e.target.value; $('#suisv').textContent = Math.round(st.uiScale * 100) + '%'; applySettings(); }; } }
   { const c = $('#scb'); if (c) c.onchange = e => { st.cb = e.target.value; applySettings(); toast(st.cb ? 'Colours changed.' : 'Standard colours.'); }; }
   { const b = $('#skeys'); if (b) b.onclick = openKeys; const ph = $('#sphoto'); if (ph) ph.onclick = () => { UI.tab = 'ship'; renderGame(); setTimeout(() => photoMode(true), 300); }; const pp = $('#sphotos'); if (pp) pp.onclick = openPhotos; const sl = $('#sslots'); if (sl) sl.onclick = openSlots; const mu = $('#smusic'); if (mu) mu.onclick = openMusic; }
-  $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); }; $('#smictest').onclick = () => openMicTest(); $('#scard4').onchange = e => { st.card2 = !e.target.checked; window.CARD2 = st.card2; saveSettings(); }; $('#slook').onchange = e => { st.lookMode = e.target.value; saveSettings(); }; $('#slowres').onchange = e => { st.lowRes = e.target.checked; saveSettings(); toast('Takes effect the next time a 3D view opens.'); };
+  $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); }; $('#smictest').onclick = () => openMicTest(); $('#scard4').onchange = e => { st.card2 = !e.target.checked; window.CARD2 = st.card2; saveSettings(); }; $('#sroompop').onchange = e => { st.roomPops = e.target.checked; saveSettings(); }; $('#slook').onchange = e => { st.lookMode = e.target.value; saveSettings(); }; $('#slowres').onchange = e => { st.lowRes = e.target.checked; saveSettings(); toast('Takes effect the next time a 3D view opens.'); };
   wireStanding($('#main'));
   $('#spaper').onchange = e => { st.paperPop = e.target.checked; applySettings(); };
   $('#sevs').onchange = e => { st.eventSlow = e.target.checked; applySettings(); };
@@ -5140,7 +5172,7 @@ async function fleetSync() {
     }
     F.drive = !!r.drive; if (Array.isArray(r.photos) && r.photos.length) { const nw = r.photos.filter(x => x && x.at > (F.photoAt || 0)); F.photoAt = Math.max(F.photoAt || 0, ...r.photos.map(x => x.at || 0)); if (F.photoSeen) { for (const x of nw) HOME.S.log.push({ t: HOME.S.t, text: '📷 ' + (x.to === 'fleet' ? 'The ' + HOME.bareShip(x.fromName) + ' shared a photo with the fleet' : 'The ' + HOME.bareShip(x.fromName) + ' sent us a photo') + (x.cap ? ': “' + String(x.cap).slice(0, 80) + '”' : '') + '. Menu → Photos.', kind: 'good' }); UI.photoNew = (UI.photoNew || 0) + nw.length; } F.photoSeen = true; } else F.photoSeen = true;   // v0.201
     try { driveAutoBackup(F); } catch (e) {}
-    F.songsAt = r.songsAt || F.songsAt || 0; if (Array.isArray(r.rooms)) { const had = new Set((F.rooms || []).map(x => x.venue)); F.rooms = r.rooms; for (const x of r.rooms) if (!had.has(x.venue) && F.roomsSeen) { toast('🎱 ' + x.name + ' on the ' + x.ship + ' is open. Space → Comms to walk in.', 6000); } F.roomsSeen = 1; } try { vAfterSync(F, r); } catch (e) { console.warn('voice notes:', e); }   // v0.211
+    F.songsAt = r.songsAt || F.songsAt || 0; if (Array.isArray(r.rooms)) { const had = new Set((F.rooms || []).map(x => x.venue)); F.rooms = r.rooms; for (const x of r.rooms) if (!had.has(x.venue) && F.roomsSeen) walkInPop(x, null); F.roomsSeen = 1; } try { vAfterSync(F, r); } catch (e) { console.warn('voice notes:', e); }   // v0.211
     F.hubV = r.v || 1; F.stations = Array.isArray(r.stations) ? r.stations : F.stations || []; F.stMailIn = Array.isArray(r.stMail) ? r.stMail : []; F.shipsAt = r.ships || F.shipsAt || {}; if (body.snap) { F.snapKey = snapK; FST.snapAt = Date.now(); }
     F.outbox.splice(0, posts.length); if (hz.length) F.hazSent = hz[hz.length - 1].uid; if (galeNew) F.galeSent = galeNew.issue;
     F.members = Array.isArray(r.members) ? r.members.map(m => Object.assign(m, { ship: HOME.bareShip(m.ship) })) : F.members;
@@ -5153,6 +5185,7 @@ async function fleetSync() {
     const had = new Set(F.inbox.map(x => x.id));
     F.inbox = (r.inbox || []).filter(x => x && typeof x.id === 'string').map(x => ({ id: x.id, at: x.at, from: x.from, fromName: HOME.bareShip(x.fromName || 'other ship'), kind: x.kind, payload: x.payload }));
     UI.jobMail = F.inbox.filter(x => { const pl = HOME.fleetParse(x); return pl && pl.job; }); F.inbox = F.inbox.filter(x => !UI.jobMail.includes(x));   // v0.79: job messages are handled, not shown
+    { const im = F.inbox.filter(x => { const pl = HOME.fleetParse(x); return pl && pl.inv; }); F.inbox = F.inbox.filter(x => !im.includes(x)); if (im.length) invAfterSync(im).catch(e => console.warn('invites:', e)); }   // v0.236: bar invites pop up, they don't sit in the inbox
     { const bm = F.inbox.filter(x => { const pl = HOME.fleetParse(x); return pl && pl.bt; }); F.inbox = F.inbox.filter(x => !bm.includes(x)); UI.btMail = (UI.btMail || []).concat(bm.filter(x => !(UI.btMail || []).some(y => y.id === x.id))); }   // v0.135: fleet battle mail
     const fresh = F.inbox.filter(x => !had.has(x.id));
     for (const mid in r.watch || {}) HOME.fleetResolve(mid, r.watch[mid]);

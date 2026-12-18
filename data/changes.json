@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.236.0",
+   "date": "Dec 18, 2026",
+   "title": "joining: Walk in pop-ups and invites",
+   "items": [
+    "Walk in pop-up: when a fleetmate opens their bar you get a small pop-up at the top of the screen, wherever you are in the game (even inside another room), with 🚶 Walk in and Not now. It replaces the old \"go to Comms\" toast. You can turn these off in Settings; invites always show.",
+    "Invite a fleetmate: in your own bar, open 👥 In the room and tap 💌 Invite a fleetmate at the bottom. Pick a ship; they get a pop-up with Walk in now (it can take a minute to reach them). Walking in from another room leaves that room first.",
+    "Invites travel as fleet mail, so no fleet sheet update was needed. Only the bar's own ship can invite you to it. Side effect: the fleet feed shows the invite as \"sent a gift … 💌 an invite to …\"; the next fleet sheet update can word that properly."
+   ]
+  },
+  {
    "v": "v0.235.0",
    "date": "Dec 18, 2026",
    "title": "quick fixes: live view tabs, voice notes, four-colour cards, Game Room audio",
