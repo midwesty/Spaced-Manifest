@@ -376,7 +376,11 @@ def steps(pg, name):
             pg.click('#grtvpop'); pg.wait_for_timeout(300)
             if not pg.evaluate("!!document.querySelector('.grtv.pop')"): errors.append(f'{name}: the TV did not pop out')
             pg.click('#grtvoff'); pg.click('#grtvx'); pg.evaluate("GROOM.current().use('jukebox')"); pg.wait_for_selector('.jk-modal', timeout=3000)
-            pg.locator('.jk-modal').screenshot(path=f'{SHOTS}/{name}_5gr3_jukebox.png'); pg.click('#jkCloseBtn'); pg.wait_for_timeout(200)
+            pg.locator('.jk-modal').screenshot(path=f'{SHOTS}/{name}_5gr3_jukebox.png')
+            if 'Dock Lights' not in pg.inner_text('.jk-catalogue'): errors.append(f'{name}: the house song made from notes is not on the jukebox')   # v0.228
+            pg.locator('.jk-catalogue button').first.click(); pg.click('#jkCloseBtn'); pg.wait_for_timeout(200)
+            pg.wait_for_function("!document.querySelector('.grpill').hidden", timeout=5000); pg.click('#grpillb'); pg.wait_for_selector('#gpskip', timeout=3000)   # v0.228: the media pill
+            pg.screenshot(path=f'{SHOTS}/{name}_5gr3b_pill.png', full_page=False); pg.click('#gpskip'); pg.wait_for_timeout(300); pg.click('#grpillb'); pg.wait_for_timeout(200)
             pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="bj"]', timeout=3000)   # v0.214: cards
             pg.click('[data-cdgo="bj"]'); pg.wait_for_selector('#cddeal', timeout=3000); pg.click('#cddeal'); pg.wait_for_timeout(400)
             for _ in range(30):
@@ -392,6 +396,8 @@ def steps(pg, name):
             if pg.locator('#plshoot').count(): pg.click('#plshoot')
             pg.wait_for_function("UI_DEBUG.poolNow && !UI_DEBUG.poolNow.state().anim", timeout=15000)
             if not pg.evaluate("UI_DEBUG.poolNow.G.shots >= 1"): errors.append(f'{name}: the pool shot did not happen')
+            pg.evaluate("(() => { const V = UI_DEBUG.poolNow; V.G.over = { winner: 'me', why: 'test' }; V.finishCard(); })()"); pg.wait_for_selector('.plend #plendh', timeout=3000)   # v0.228: the finish card
+            pg.screenshot(path=f'{SHOTS}/{name}_5gr5c_poolend.png', full_page=False); pg.click('#plview'); pg.wait_for_timeout(200)
             pg.click('[data-plcam="top"]'); pg.wait_for_timeout(300); pg.screenshot(path=f'{SHOTS}/{name}_5gr6_pooltop.png', full_page=False)
             pg.click('#plx'); pg.wait_for_timeout(300)
             pg.evaluate("GROOM.current().use('pool')"); pg.wait_for_selector('#pltour', timeout=3000); pg.click('#pltour'); pg.wait_for_selector('#tuh', timeout=3000)   # v0.224: a tournament

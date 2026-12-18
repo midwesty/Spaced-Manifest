@@ -1,5 +1,15 @@
 # Build log
 
+## v0.228.0 — Game Room fixes from Mat's test night (Dec 17, 2026)
+- **Pool balls roll properly.** Each ball turns by how far it actually travels, in the direction it's going, and stops when it stops. (Before, every ball spun in place for as long as anything was moving.)
+- **Pick any pool opponent.** In one-opponent games (8-ball, 9-ball, Space Pool, Blitzards) ticking someone swaps them in; cutthroat lets you tick two.
+- **The pool finish card**: who won and how, everyone's shots, balls sunk, fouls and best run, a little confetti when you win, and Rematch / Look at the table / Leave.
+- **The media pill**: whenever the TV or the jukebox is on, a pill sits at the top of the screen, in the room and inside every game (pool, cards, Hot Dose, slots).
+  - Tap it for the TV: mini player, mute, volume, next video in a playlist, turn it off, or paste a new link.
+  - For the jukebox: skip, mute, volume, or open the jukebox.
+- **A house song on the jukebox**: "Dock Lights" by The Airlock Four, a 1½-minute lounge-chip tune the game plays itself from notes in data/jukebox.json, so there's no audio file to download. More songs can be written the same way, or added as files in the Builder. Mat's own songs stay listed (hidden) until their files go in.
+- **Walking can't get stuck any more.** Every key lets go when Chrome's right-click menu would open (it no longer does in the room), when the window loses focus, or when anything opens. A right-click no longer sends you walking either.
+- **Voice notes**: Chrome now records in its own format at normal quality (its mp4 recording garbled the first half), after a short warm-up, with the transcript starting a moment later. Safari keeps mp4.
 ## v0.227.0 — sturdier fleet sheet setup (Dec 17, 2026)
 - The fleet sheet's **setup** could stop with "Service Spreadsheets timed out" on a big sheet (a Google-side hiccup while adding the new tabs). Setup now gives each tab a few tries with a short wait, and if Google is still too slow it says so plainly. Running setup again is always safe: it only adds missing tabs and never touches data. Same hub version (6).
 ## v0.226.0 — Lighter 3D setting (Dec 17, 2026)

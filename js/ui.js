@@ -3445,7 +3445,8 @@ const VX = { rec: null, chunks: [], t0: 0, timer: 0, sr: null, text: '', blob: n
 const v6 = () => { const F = HOME.S.fh; return !!(F && F.id && (F.hubV || 0) >= 6 && F.drive); };
 const v6Why = () => { const F = HOME.S.fh; if (!F || !F.id) return 'Join a fleet first (Space → Comms).'; if ((F.hubV || 0) < 6) return 'The fleet sheet needs updating to version 6 for voice notes and songs. The host pastes the new script, runs setup and deploys a new version.'; if (!F.drive) return 'The fleet sheet can’t use Drive yet. The host: open the script, pick setup, press Run once and approve Drive.'; return ''; };
 const b64of = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).replace(/^data:[^,]*,/, '')); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
-function vRecMime() { const M = window.MediaRecorder; if (!M) return ''; for (const t of ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg']) if (M.isTypeSupported && M.isTypeSupported(t)) return t; return ''; }
+function vRecMime() { const M = window.MediaRecorder; if (!M) return ''; const safari = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);   // v0.228: Chrome records its own format (its mp4 garbled the first half); Safari keeps mp4
+  for (const t of safari ? ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'] : ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4']) if (M.isTypeSupported && M.isTypeSupported(t)) return t; return ''; }
 function vShipName(id) { const F = HOME.S.fh, m = F && (F.members || []).find(x => x.id === id); return m ? 'the ' + HOME.bareShip(m.ship) : id === 'fleet' ? 'the whole fleet' : 'a ship'; }
 function vAfterSync(F, r) {   // new notes to us: a log line, a call in the live view, and a "got it" receipt; our notes: who has them and who has heard them
   if (!Array.isArray(r.voice)) return; const first = !F.voiceSeen; F.voiceSeen = 1; F.voice = F.voice || []; const fresh = [], byId = Object.fromEntries(F.voice.map(x => [x.id, x]));
@@ -3505,13 +3506,14 @@ function openVoiceRec(to) {
   const stop = () => { if (VX.rec && VX.rec.state !== 'inactive') VX.rec.stop(); clearInterval(VX.timer); if (VX.sr) { try { VX.sr.stop(); } catch (e) {} VX.sr = null; } };
   rec.onclick = async () => {
     if (VX.rec && VX.rec.state === 'recording') { stop(); return; }
-    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { msg.textContent = 'The microphone isn’t allowed. Allow it in the browser, then try again.'; return; }
-    VX.chunks = []; VX.mime = mime; VX.rec = new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 32000 }); VX.t0 = Date.now();
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) { msg.textContent = 'The microphone isn’t allowed. Allow it in the browser, then try again.'; return; }
+    msg.textContent = 'Getting the mic ready…'; await new Promise(r => setTimeout(r, 350));   // a short warm-up so the start isn't mangled
+    VX.chunks = []; VX.mime = mime; VX.rec = new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 64000 }); VX.t0 = Date.now();
     VX.rec.ondataavailable = e => { if (e.data && e.data.size) VX.chunks.push(e.data); };
     VX.rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); VX.dur = (Date.now() - VX.t0) / 1000; VX.blob = new Blob(VX.chunks, { type: mime.split(';')[0] }); rec.textContent = '● Record again'; rec.setAttribute('aria-pressed', 'false'); sh.querySelector('#vhear').disabled = false; sh.querySelector('#vsend').disabled = false; msg.textContent = 'Recorded ' + Math.round(VX.dur) + ' seconds.'; };
-    VX.rec.start(250); rec.textContent = '■ Stop'; rec.setAttribute('aria-pressed', 'true'); msg.textContent = 'Recording…';
+    VX.rec.start(); rec.textContent = '■ Stop'; rec.setAttribute('aria-pressed', 'true'); msg.textContent = 'Recording…';
     VX.timer = setInterval(() => { const s = (Date.now() - VX.t0) / 1000; tm.textContent = fmtT(s) + ' / 0:30'; if (s >= 30) stop(); }, 200);
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (SR) { try { const sr = VX.sr = new SR(); sr.continuous = true; sr.interimResults = true; sr.lang = navigator.language || 'en-US'; let base = tx.value ? tx.value + ' ' : ''; sr.onresult = e => { let s = ''; for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; tx.value = (base + s).slice(0, 500); }; sr.onerror = () => {}; sr.start(); } catch (e) {} }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (SR) setTimeout(() => { if (!VX.rec || VX.rec.state !== 'recording') return; try { const sr = VX.sr = new SR(); sr.continuous = true; sr.interimResults = true; sr.lang = navigator.language || 'en-US'; let base = tx.value ? tx.value + ' ' : ''; sr.onresult = e => { let s = ''; for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; tx.value = (base + s).slice(0, 500); }; sr.onerror = () => {}; sr.start(); } catch (e) {} }, 600);   // the transcript starts a moment later, so it doesn't share the mic's first moments
   };
   sh.querySelector('#vhear').onclick = () => { if (!VX.blob) return; const a = new Audio(URL.createObjectURL(VX.blob)); a.play().catch(() => toast('Couldn’t play it back here.')); };
   sh.querySelector('#vsend').onclick = async () => { if (!VX.blob) return; const b = sh.querySelector('#vsend'); b.disabled = true; msg.textContent = 'Sending…';
@@ -3727,7 +3729,7 @@ function openPool(v, ctx) {   // v0.217: pick a game and who you play (the crew 
       <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn primary" id="plgo">Rack them up</button><button class="btn" id="pltour">🏆 ${UI.tour && UI.tour.v === v.id ? 'The tournament' : 'Run a tournament'}</button><button class="btn" id="plx2">Not now</button></div>${SIM.trophies(v.id).length ? `<p class="small muted" style="margin:6px 0 0">🏆 On the wall: ${SIM.trophies(v.id).slice(0, 3).map(t => esc(t.name) + ' (' + esc(t.game) + ', day ' + t.day + ')').join(' · ')}</p>` : ''}`;
     side.hidden = false; side.querySelector('#plh').focus();
     side.querySelectorAll('[data-plg]').forEach(b => b.onclick = () => { st.game = b.dataset.plg; UI.poolGame = st.game; draw(); });
-    side.querySelectorAll('[data-plo]').forEach(b => b.onchange = () => { const id = b.dataset.plo; st.opp = b.checked ? st.opp.concat(id) : st.opp.filter(x => x !== id); draw(); });
+    side.querySelectorAll('[data-plo]').forEach(b => b.onchange = () => { const id = b.dataset.plo, max = PG[st.game].players[1] - 1; st.opp = b.checked ? (max <= 1 ? [id] : st.opp.filter(x => x !== id).slice(0, max - 1).concat(id)) : st.opp.filter(x => x !== id); draw(); });   // v0.228: a one-opponent game swaps in whoever you tick
     side.querySelector('#plst').onchange = e => { st.stake = +e.target.value; };
     side.querySelector('#plx2').onclick = () => { side.hidden = true; }; side.querySelector('#pltour').onclick = () => openTourney(v, ctx, skill);
     side.querySelector('#plgo').onclick = () => { const need2 = PG[st.game].players; let opp2 = st.opp.slice(0, need2[1] - 1); const fill = ['CAM', 'CAM-2']; while (opp2.length < need2[0] - 1) opp2.push(fill[opp2.length]); if (st.stake && cap.cr < st.stake) return toast('Not enough credits for that.');
@@ -3750,7 +3752,7 @@ function jukeboxOpts(v) {   // v0.213: what the jukebox plays: the house songs t
   return { name: v.name, location: D.room[v.roomType].label, cost: J.costPerSong || 1, slots: J.songSlots || 10, gossip: J.gossip || [], songs: () => house.concat(fleet), vol: UI.settings.jukeVol, mute: UI.settings.jukeMute,
     saveVol: (a, m) => { UI.settings.jukeVol = a; UI.settings.jukeMute = m; saveSettings(); },
     credits: () => cap ? SIM.credFmt(SIM.wallet(cap)) : '—', creditsNum: () => cap ? SIM.wallet(cap) : 0, spend: n => { const er = SIM.venuePay(v.id, n, 'jukebox'); if (UI.room) UI.room.credits(); return er; },
-    fetchSong: async s => { if (s.file) return encodeURI(s.file); let c = null; try { c = await STORE.get('song:' + s.sid); } catch (e) {} if (!c) { const r = await FLEET.call(fleetCfg(), { act: 'sgget', ship: shipCard(), id: s.sid }); if (!r.ok) throw new Error(r.error); c = { data: r.data, mime: r.mime }; try { await STORE.put('song:' + s.sid, c); } catch (e) {} } return 'data:' + (c.mime || 'audio/mpeg') + ';base64,' + c.data; },
+    fetchSong: async s => { if (s.synth && window.SYNTHSONG) return SYNTHSONG.render(s.synth, s.id); if (s.file) return encodeURI(s.file); let c = null; try { c = await STORE.get('song:' + s.sid); } catch (e) {} if (!c) { const r = await FLEET.call(fleetCfg(), { act: 'sgget', ship: shipCard(), id: s.sid }); if (!r.ok) throw new Error(r.error); c = { data: r.data, mime: r.mime }; try { await STORE.put('song:' + s.sid, c); } catch (e) {} } return 'data:' + (c.mime || 'audio/mpeg') + ';base64,' + c.data; },
     toast, announce, onClose: () => { const c = document.querySelector('.groom canvas'); if (c) c.focus(); } };
 }
 /* ---------- v0.215: fleetmates in the Game Room. While you're in a room the game checks in every few seconds (a small Room

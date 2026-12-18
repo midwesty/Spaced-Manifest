@@ -55,7 +55,8 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
   4. Live voice in the Game Room (proximity), then captions and fleet calls.
   5. Stop and scope Humanaquarium items 6 and 7 with Mat: **enlisted or civilian** status (first generation signed on; born aboard are civilians until they sign up; visitors, colonists and anyone can join the fleet; civilians work crew businesses and third-party vendors, and which fleet jobs they can take is open; enlisted need the captain's OK to leave; privileges and respect follow fleet service), signing up as a coming-of-age moment, being relieved of duty, requests to the captain (leave, honeymoons, visiting family, staying somewhere for good; answer each or set a standing policy), captain-ordered shore leave, denials building grudges and low-loyalty people slipping off; pets brought over from Humanaquarium (personalities, bonding, lost pets in vents or at stations, bites) and who minds them on leave; wedding guests, birthdays, online life, big names.
 - [ ] **Game Room polish (Mat's test notes, Dec 17 evening; scoped, waiting for Mat's go):**
-  - **Batch 1, fixes:**
+  - **Jukebox fixes, after the batches below (Mat, Dec 17):** ➕ Add a song inside the jukebox (the upload window opens behind the room), uploads up to about 40 MB a song with a 1 GB fleet total, more house songs, vote to skip on the TV.
+  - **Batch 1, fixes (v0.228 built):**
     - pool balls roll with their movement (no spinning in place)
     - the pool opponent list lets you pick anyone (one-opponent games swap the pick)
     - your 3 built-in songs go in now: the files are in the original SPACED repo, so I copy them over, nothing to drop in

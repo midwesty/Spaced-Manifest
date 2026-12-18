@@ -4518,6 +4518,14 @@ SIM.advance(1440 * 2); sane(SIM.S);
     B.stop(); A.inp([{ id: 'b', d: { vc: B.out() } }]); ok(A.state().peers.length === 0, 'live voice: when someone turns it off, the call ends');
   })().catch(e => ok(false, 'live voice: ' + e.message));
 }
+// ---- 228. v0.228: songs made from notes ----
+{
+  const SY = require('../js/synthsong.js'), J = load('jukebox.json');
+  ok(Math.abs(SY.freq('A4') - 440) < 1e-9 && Math.abs(SY.freq('C4') - 261.63) < 0.01 && SY.freq('A#3') > SY.freq('A3'), 'songs from notes: note names become the right pitches');
+  const house = J.songs.filter(x => !x.needsFile); ok(house.length >= 1 && house.every(x => x.synth || x.file), 'the jukebox has a house song to play (made from notes)');
+  for (const x of J.songs.filter(y => y.synth)) { const P = SY.plan(x.synth); ok(P.ev.length > 100 && P.len > 30 && P.len < 300, x.title + ': a playable song (' + P.ev.length + ' notes, ' + Math.round(P.len) + ' s)');
+    const bad = []; for (const sec of Object.values(x.synth.sections)) for (const [part, str] of Object.entries(sec.parts)) for (const t of SY.parse(str)) if (t.p !== '-' && !(x.synth.drums || []).includes(part) && t.p.split('+').some(n => !SY.freq(n))) bad.push(t.p); ok(!bad.length, x.title + ': every note is readable (' + bad.slice(0, 3) + ')'); }
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

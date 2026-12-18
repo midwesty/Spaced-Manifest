@@ -119,7 +119,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   function floorAt(e) { const rc = cv.getBoundingClientRect(), v2 = new T.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1); ray.setFromCamera(v2, cam); const pl = new T.Plane(new T.Vector3(0, 1, 0), 0), pt = new T.Vector3(); return ray.ray.intersectPlane(pl, pt) ? pt : null; }
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, moved: 0, id: e.pointerId }; });
   cv.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy); if (pinch) return; C.yaw -= dx * 0.006; C.pitch = Math.max(0.05, Math.min(1.35, C.pitch + dy * 0.004)); });
-  cv.addEventListener('pointerup', e => { if (drag && drag.moved < 8) { const pt = floorAt(e); if (pt) { me.walkTo = { x: pt.x, z: pt.z }; if (me.sit) stand(); } } drag = null; });
+  cv.addEventListener('pointerup', e => { if (drag && drag.moved < 8 && (e.button === 0 || e.pointerType !== 'mouse')) { const pt = floorAt(e); if (pt) { me.walkTo = { x: pt.x, z: pt.z }; if (me.sit) stand(); } } drag = null; });
   cv.addEventListener('wheel', e => { e.preventDefault(); C.dist = Math.max(2.2, Math.min(14, C.dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
   cv.addEventListener('touchstart', e => { if (e.touches.length === 2) pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }, { passive: true });
   cv.addEventListener('touchmove', e => { if (e.touches.length === 2 && pinch) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); C.dist = Math.max(2.2, Math.min(14, C.dist * pinch / d)); pinch = d; } }, { passive: true });
@@ -133,6 +133,10 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     if (o.ui.ptt && k === String(o.ui.pttKey || 'v').toLowerCase()) { e.preventDefault(); if (!e.repeat) o.ui.ptt(down); return; }   // v0.225: hold to talk
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift', 'q'].includes(k)) { keys[k] = down; if (down && me.sit && ['w', 's', 'a', 'd', 'arrowup', 'arrowdown'].includes(k)) stand(); if (/arrow|^[wasd]$/.test(k) && e.target === document.body) e.preventDefault(); } }
   const kd = e => onKey(e, true), ku = e => onKey(e, false); root.addEventListener('keydown', kd); root.addEventListener('keyup', ku);
+  // v0.228: a key let go while something else had focus (Chrome's right-click menu, another window, a panel) must never leave you walking
+  const letGo = () => { for (const k in keys) keys[k] = false; }; cv.addEventListener('contextmenu', e => { e.preventDefault(); letGo(); });
+  root.addEventListener('blur', letGo); const visL = () => { if (document.hidden) letGo(); }; document.addEventListener('visibilitychange', visL);
+  const focL = e => { if (e.target !== document.body && e.target !== cv && !/^(BUTTON)$/.test(e.target.tagName || '')) letGo(); }; document.addEventListener('focusin', focL);
   // ---------- moving ----------
   function blocked(x, z) { if (x < -W2 + 0.35 || x > W2 - 0.35 || z < -D2 + 0.6 || z > D2 - 0.35) return true; for (const c of colliders) if (x > c.x0 - 0.25 && x < c.x1 + 0.25 && z > c.z0 - 0.25 && z < c.z1 + 0.25) return true; return false; }
   function stepMe(dt) {
@@ -150,7 +154,8 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   function useNear(it) { it = it || nearest(); if (!it) { o.ui.toast('Nothing to use right here. Walk up to something, or open 👥 In the room.'); return; } use(it); }
   function goUse(it) { const tx = it.type === 'bar' ? it.x : it.type === 'viewport' ? me.x : it.type === 'tv' ? it.x : it.x - Math.sin(it.rot || 0) * 1.1, tz = it.type === 'bar' ? it.z - 1.6 : it.type === 'viewport' ? -D2 + 1.4 : it.type === 'tv' ? it.z - 3.5 : it.z - Math.cos(it.rot || 0) * 1.1;
     if (me.sit) stand(); me.walkTo = { x: tx, z: tz }; me.after = () => { me.yaw = Math.atan2(it.x - me.x, it.z - me.z); use(it); }; }
-  function use(it) { o.ui.sound('click');
+  function use(it) { o.ui.sound('click'); for (const k in keys) keys[k] = false;   // v0.228: opening anything stops walking
+
     if (it.use === 'bar') return barMenu();
     if (it.use === 'jukebox') return o.ui.jukebox ? o.ui.jukebox() : o.ui.music();
     if (it.use === 'poojectile') return o.ui.arcade ? o.ui.arcade('poojectile') : null;
@@ -251,6 +256,30 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     if (q('#grtvvol')) q('#grtvvol').oninput = e => { TV.vol = +e.target.value; tvVolume(); if (o.ui.saveTvVol) o.ui.saveTvVol(TV.vol); };
     q('#grtvcc').onchange = e => { TV.cc = e.target.checked; if (TV.el) { const p = { id: TV.id, list: TV.list }; tvStart(p); } };
     q('#grtvx').onclick = () => { side.hidden = true; cv.focus(); }; q('#grtvh').focus(); }
+  // ---------- v0.228: the media pill: the TV and the jukebox from anywhere in the room, games included ----------
+  const pill = document.createElement('div'); pill.className = 'grpill'; pill.hidden = true; el.appendChild(pill); let pillOpen = false, pillKey = '';
+  function pillState() { const JK = root.JUKE && root.JUKE.state ? root.JUKE.state() : null; return { tv: !!TV.el, list: !!TV.list, remote: !!TV.remote, pop: !!TV.pop, mute: !!TV.mute, song: JK && JK.cur ? JK.cur : '', playing: JK && JK.playing }; }
+  function pillDraw(force) { const P = pillState(), key = JSON.stringify(P) + pillOpen; if (!force && key === pillKey) return; pillKey = key;
+    if (!P.tv && !P.song) { pill.hidden = true; pillOpen = false; return; } pill.hidden = false; const JV = root.JUKE && root.JUKE.getVol ? root.JUKE.getVol() : { vol: 1, mute: false };
+    pill.innerHTML = `<button class="grpillb" id="grpillb" aria-expanded="${pillOpen}" aria-controls="grpillp">${P.tv ? '📺' : ''}${P.song ? '🎵 <span class="grpillt">' + esc(P.song) + '</span>' : ''} <span aria-hidden="true">${pillOpen ? '▴' : '▾'}</span><span class="sr-only"> TV and music controls</span></button>
+      <div class="grpillp" id="grpillp"${pillOpen ? '' : ' hidden'}>
+        ${P.tv ? `<div class="grpills"><strong>📺 The TV</strong><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" id="gpmini" aria-pressed="${P.pop}">${P.pop ? '⤡ Back on the wall' : '⤢ Mini player'}</button><button class="btn small" id="gpmute" aria-pressed="${P.mute}">${P.mute ? '🔈 Unmute' : '🔇 Mute'}</button>${P.list ? '<button class="btn small" id="gpnext">⏭ Next video</button>' : ''}${P.remote ? '' : '<button class="btn small" id="gpoff">⏹ Off</button>'}</div>
+          <label class="row small" style="gap:6px">Volume <input type="range" id="gpvol" min="0" max="1" step="0.05" value="${TV.vol}"></label></div>` : ''}
+        <div class="grpills"><label class="field" style="margin:0"><span class="small">Put something on the TV (a YouTube link)</span><input id="gpurl" type="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off"></label><button class="btn small primary" id="gpgo" style="margin-top:4px">▶ Put it on</button></div>
+        ${P.song ? `<div class="grpills"><strong>🎵 ${esc(P.song)}</strong><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" id="gpskip">⏭ Skip</button><button class="btn small" id="gpjm" aria-pressed="${JV.mute}">${JV.mute ? '🔈 Unmute' : '🔇 Mute'}</button>${o.ui.jukebox ? '<button class="btn small" id="gpjk">Open the jukebox</button>' : ''}</div><label class="row small" style="gap:6px">Volume <input type="range" id="gpjv" min="0" max="1" step="0.05" value="${JV.vol}"></label></div>` : ''}</div>`;
+    const q = s2 => pill.querySelector(s2);
+    q('#grpillb').onclick = () => { pillOpen = !pillOpen; pillDraw(true); if (pillOpen) { const f = pill.querySelector('.grpillp button'); if (f) f.focus(); } };
+    if (q('#gpmini')) q('#gpmini').onclick = () => { TV.pop = !TV.pop; TV.hide = false; tvVolume(); tvPlace(); pillDraw(true); };
+    if (q('#gpmute')) q('#gpmute').onclick = () => { TV.mute = !TV.mute; tvVolume(); pillDraw(true); };
+    if (q('#gpnext')) q('#gpnext').onclick = () => tvCmd('nextVideo');
+    if (q('#gpoff')) q('#gpoff').onclick = () => { tvStop(); caption('📺 Off.'); pillDraw(true); };
+    if (q('#gpvol')) q('#gpvol').oninput = e => { TV.vol = +e.target.value; tvVolume(); if (o.ui.saveTvVol) o.ui.saveTvVol(TV.vol); };
+    q('#gpgo').onclick = () => { const p = ytParse(q('#gpurl').value); if (!p) return o.ui.toast('That doesn’t look like a YouTube link.'); tvStart(p); pillDraw(true); };
+    if (q('#gpskip')) q('#gpskip').onclick = () => { root.JUKE.skip(); setTimeout(() => pillDraw(true), 300); };
+    if (q('#gpjm')) q('#gpjm').onclick = () => { root.JUKE.vol(null, !root.JUKE.getVol().mute); pillDraw(true); };
+    if (q('#gpjv')) q('#gpjv').oninput = e => root.JUKE.vol(+e.target.value, null);
+    if (q('#gpjk')) q('#gpjk').onclick = () => { pillOpen = false; pillDraw(true); o.ui.jukebox(); }; }
+  const pillT = setInterval(() => { if (!pill.contains(document.activeElement)) pillDraw(); }, 1000);
   // ---------- fleetmates in the room (presence) ----------
   const others = new Map(); let sayMine = null;
   function tagEl(text) { const d = document.createElement('div'); d.className = 'grtag'; d.textContent = text; el.appendChild(d); return d; }
@@ -311,7 +340,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   el.querySelector('#grleave').onclick = () => close(true);
   cv.tabIndex = 0;
   o.ui.announce('You walk into ' + v.name + '. ' + (crowd.length ? crowd.length + ' people here.' : 'Nobody else is here right now.') + ' Open In the room for a list of everything.');
-  function close(byUser) { if (!alive) return; alive = false; tvStop(); for (const q of others.values()) q.tag.remove(); ro.disconnect(); root.removeEventListener('keydown', kd); root.removeEventListener('keyup', ku); try { r.dispose(); r.forceContextLoss(); } catch (e) {} el.remove(); document.body.classList.remove('inroom'); OPEN = null; if (o.done) o.done({ byUser }); }
+  function close(byUser) { if (!alive) return; alive = false; clearInterval(pillT); tvStop(); for (const q of others.values()) q.tag.remove(); ro.disconnect(); root.removeEventListener('keydown', kd); root.removeEventListener('blur', letGo); document.removeEventListener('visibilitychange', visL); document.removeEventListener('focusin', focL); root.removeEventListener('keyup', ku); try { r.dispose(); r.forceContextLoss(); } catch (e) {} el.remove(); document.body.classList.remove('inroom'); OPEN = null; if (o.done) o.done({ byUser }); }
   OPEN = { close, el, emote, presence, setOthers, sayInRoom, caption, roomLog, mePos: () => ({ x: me.x, z: me.z }), others: () => [...others.values()].map(q => ({ id: q.id, cap: q.cap, x: q.x, z: q.z })), tvNow: () => TV.el ? { id: TV.id, list: TV.list, t0: TV.t0 } : null, tvSync: ref => { if (!ref) { if (TV.el && TV.remote) tvStop(); return; } if (TV.el && TV.id === ref.id && TV.list === ref.list) return; const off = Math.max(0, Math.round((Date.now() - ref.t0) / 1000)); tvStart({ id: ref.id, list: ref.list, start: off }); TV.remote = true; }, crowdData: () => crowd.map(n => ({ pid: n.pid, name: n.name, act: n.act, look: n.look || null })), use: id => { const it = usable.find(x => x.id === id); if (it) use(it); }, debug: () => ({ crowd: crowd.map(n => ({ pid: n.pid, spot: n.spot, sit: n.sit, walking: !!n.walking })), me: { x: me.x, z: me.z, sit: !!me.sit, held: me.held, emote: me.emote }, near: (nearest() || {}).id || null, cam: C.mode, tv: TV.el ? { id: TV.id, list: TV.list, pop: TV.pop, hide: TV.hide, tf: TV.el.style.transform.slice(0, 20) } : null }), tvStart: u => { const p = ytParse(u); if (p) tvStart(p); return p; }, tvPanel: () => tvPanel(), ytParse, walkTo: (x, z) => { me.walkTo = { x, z }; }, place: (x, z) => { me.x = x; me.z = z; me.walkTo = null; }, list: on => toggleList(on), wheel: on => on ? openWheel(false) : closeWheel(), credits };
   return OPEN;
 }

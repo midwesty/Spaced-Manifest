@@ -1,5 +1,5 @@
 {
- "_doc": "v0.213: the jukebox (from the original SPACED's Space Style Jams). Built-in songs play in every venue alongside the fleet's music. A song with needsFile isn't shown in the game until its file is dropped into assets/audio/jukebox/ (Mat, in the Builder) and needsFile is removed.",
+ "_doc": "v0.213: the jukebox (from the original SPACED's Space Style Jams). Built-in songs play in every venue alongside the fleet's music. A song with needsFile isn't shown in the game until its file is dropped into assets/audio/jukebox/ (Mat, in the Builder) and needsFile is removed. v0.228: a song can also be written as notes (\"synth\"); the game plays it itself, with no audio file. Mat's own songs stay listed with needsFile (hidden) until their files are added.",
  "costPerSong": 1,
  "songSlots": 10,
  "gossip": [
@@ -9,10 +9,132 @@
   "Half the deck knows the words to the Slug song now. CAM pretends not to."
  ],
  "songs": [
-  { "id": "hard_up_and_stoned", "title": "Hard Up and Stoned (in space)", "artist": "M. Clay Space", "genre": "Star Strum", "duration": "1:05", "file": "assets/audio/jukebox/Hard Up and Stoned (in space).wav", "needsFile": true, "_placeholder": "Mat: drop the file in with the Builder" },
-  { "id": "the_slug", "title": "The Fuckin' Slug", "artist": "The Slugs", "genre": "Braincore", "duration": "2:23", "file": "assets/audio/jukebox/The Fuckin' Slug.mp3", "needsFile": true, "_placeholder": "Mat: drop the file in with the Builder" },
-  { "id": "shower_song", "title": "Shower Song", "artist": "M. Clay Space (feat. Lil Uranus)", "genre": "Asteroid Folk", "duration": "0:53", "file": "assets/audio/jukebox/Shower Song.mp3", "needsFile": true, "_placeholder": "Mat: drop the file in with the Builder" }
+  {
+   "id": "dock_lights",
+   "title": "Dock Lights",
+   "artist": "The Airlock Four",
+   "genre": "Lounge Chip",
+   "duration": "1:30",
+   "_placeholder": "A stand-in song made from notes (no audio file). Replace or add songs in the Builder; this one can stay or go.",
+   "synth": {
+    "bpm": 104,
+    "gain": 0.8,
+    "drums": [
+     "drums"
+    ],
+    "instruments": {
+     "lead": {
+      "wave": "square",
+      "gain": 0.11,
+      "attack": 0.01,
+      "release": 0.12,
+      "vibrato": 4,
+      "legato": 0.85
+     },
+     "bass": {
+      "wave": "triangle",
+      "gain": 0.32,
+      "release": 0.05,
+      "legato": 0.8
+     },
+     "pad": {
+      "wave": "sawtooth",
+      "gain": 0.07,
+      "attack": 0.25,
+      "release": 0.4,
+      "lowpass": 1100,
+      "detune": 6,
+      "legato": 1
+     },
+     "drums": {
+      "gain": 0.7
+     }
+    },
+    "form": [
+     "intro",
+     "a",
+     "a",
+     "b",
+     "a",
+     "out"
+    ],
+    "sections": {
+     "intro": {
+      "bars": 4,
+      "parts": {
+       "pad": "A3+C4+E4/4 F3+A3+C4/4 C4+E4+G4/4 G3+B3+D4/4",
+       "bass": "A2/2 -/2 F2/2 -/2 C3/2 -/2 G2/2 -/2",
+       "drums": "-/0.5 h/0.5 -/0.5 h/0.5"
+      }
+     },
+     "a": {
+      "bars": 8,
+      "parts": {
+       "pad": "A3+C4+E4/4 F3+A3+C4/4 C4+E4+G4/4 G3+B3+D4/4",
+       "bass": "A2/1 A2/0.5 E2/0.5 A2/1 C3/1 F2/1 F2/0.5 C3/0.5 F2/1 A2/1 C3/1 C3/0.5 G2/0.5 C3/1 E3/1 G2/1 G2/0.5 D3/0.5 G2/1 B2/1",
+       "lead": "E5/1 D5/0.5 C5/0.5 A4/1 C5/1 F5/1.5 E5/0.5 C5/2 E5/1 G5/1 E5/0.5 D5/0.5 C5/1 D5/2 B4/1 -/1 E5/1 D5/0.5 C5/0.5 A4/1 C5/1 F5/1 A5/1 G5/0.5 F5/0.5 E5/1 G5/1.5 E5/0.5 C5/1 E5/1 D5/1 B4/1 A4/2",
+       "drums": "k/0.5 h/0.5 s/0.5 h/0.5 k/0.5 k/0.5 s/0.5 h/0.5"
+      }
+     },
+     "b": {
+      "bars": 8,
+      "parts": {
+       "pad": "F3+A3+C4/4 G3+B3+D4/4 E3+G3+C4/4 A3+C4+E4/4",
+       "bass": "F2/1 F2/1 C3/1 F2/1 G2/1 G2/1 D3/1 G2/1 C3/1 C3/1 G2/1 C3/1 A2/1 A2/1 E3/1 A2/1",
+       "lead": "A5/2 G5/1 E5/1 F5/2 E5/1 C5/1 E5/1 G5/1 C6/2 B5/2 G5/2 A5/1 C6/1 B5/1 A5/1 F5/2 A5/2 G5/1 E5/1 C5/1 E5/1 D5/3 -/1",
+       "drums": "k/0.5 h/0.5 s/0.5 h/0.25 h/0.25 k/0.5 h/0.5 s/0.5 s/0.25 h/0.25"
+      }
+     },
+     "out": {
+      "bars": 2,
+      "parts": {
+       "pad": "A3+C4+E4/8",
+       "bass": "A2/4 A1/4",
+       "lead": "A4+E5/4 -/4",
+       "drums": "k/4 -/4"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "hard_up_and_stoned",
+   "title": "Hard Up and Stoned (in space)",
+   "artist": "M. Clay Space",
+   "genre": "Star Strum",
+   "duration": "1:05",
+   "file": "assets/audio/jukebox/Hard Up and Stoned (in space).wav",
+   "needsFile": true,
+   "_placeholder": "Mat: drop the file in with the Builder"
+  },
+  {
+   "id": "the_slug",
+   "title": "The Fuckin' Slug",
+   "artist": "The Slugs",
+   "genre": "Braincore",
+   "duration": "2:23",
+   "file": "assets/audio/jukebox/The Fuckin' Slug.mp3",
+   "needsFile": true,
+   "_placeholder": "Mat: drop the file in with the Builder"
+  },
+  {
+   "id": "shower_song",
+   "title": "Shower Song",
+   "artist": "M. Clay Space (feat. Lil Uranus)",
+   "genre": "Asteroid Folk",
+   "duration": "0:53",
+   "file": "assets/audio/jukebox/Shower Song.mp3",
+   "needsFile": true,
+   "_placeholder": "Mat: drop the file in with the Builder"
+  }
  ],
- "npcEvery": [60, 140],
- "hear": { "near": 2, "far": 16, "min": 0.12 }
+ "npcEvery": [
+  60,
+  140
+ ],
+ "hear": {
+  "near": 2,
+  "far": 16,
+  "min": 0.12
+ }
 }

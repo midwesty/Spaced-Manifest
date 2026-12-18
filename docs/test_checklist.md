@@ -1215,3 +1215,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Walk apart: the voice fades. Open mic works. Captions show what you said (Chrome/Safari).
 ## v0.226 — Lighter 3D
 - [ ] Settings → Lighter 3D, then open the Game Room on a phone: softer but smoother.
+## v0.228 — Game Room fixes
+- [ ] Pool: balls roll and stop (no spinning in place); you can pick any opponent; the finish card shows at the end with Rematch.
+- [ ] Put the TV and a jukebox song on, then start pool: the pill at the top controls both (mini player, mute, volume, skip).
+- [ ] Jukebox: Dock Lights plays.
+- [ ] Walk with W while right-dragging: you never get stuck walking.
+- [ ] Voice note on Chrome: the whole recording is clear.

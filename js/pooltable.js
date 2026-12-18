@@ -44,6 +44,7 @@ function open(o) {   // o: { host, G (from POOL.newGame), me (player id), names,
   const ghostM = new T.Mesh(new T.RingGeometry(TB.R * 0.9, TB.R, 24), basic(0xffffff, 0.8)); ghostM.rotation.x = -Math.PI / 2; scene.add(ghostM);
   const setLine = (ln, pts) => { ln.geometry.dispose(); ln.geometry = new T.BufferGeometry().setFromPoints(pts.map(p => new T.Vector3(p[0], TB.R, p[1]))); };
   // state
+  const RAX = new T.Vector3(), RQ = new T.Quaternion();
   const ST = { q: [], ang: 0, power: 0.5, tipX: 0, tipY: 0, elev: 0, cam: 'aim', yaw: 0, pitch: 0.35, dist: 1.2, anim: null, busy: false, placing: false, meter: null, pull: null, style: (o.settings && o.settings.power) || 'pull', meterSpeed: (o.settings && o.settings.meterSpeed) || 1 };
   const meP = () => G.players[G.turn], myTurn = () => !G.over && meP().id === o.me && !ST.busy;
   function suggest() { const L = P.shots(G.balls, b => P.legalFor(G, b)); return L; }
@@ -87,11 +88,21 @@ function open(o) {   // o: { host, G (from POOL.newGame), me (player id), names,
       if (hand) { c0.x = q6(c0.x); c0.y = q6(c0.y); sh.cx = c0.x; sh.cy = c0.y; } }   // ball in hand: where it went, so fleet copies place it exactly
     const res = P.play(G, sh); if (o.sendShot && who.id === o.me) o.sendShot(sh); if (o.logShot) o.logShot(sh, who.id);
     ST.anim = { frames: res.frames, i: 0, res, who }; if (calm()) ST.anim.i = res.frames.length - 1; hud(); }
-  function afterShot(res, who) { ST.anim = null; ST.busy = false; place(G.balls); const lines = res.lines.length ? res.lines.join(' ') : who.name + (res.ev.some(e => e.k === 'hit' && e.a === 0) ? (who.name === 'You' ? ' leave it there.' : ' leaves it there.') : (who.name === 'You' ? ' miss everything.' : ' misses everything.')); caption(lines); o.ui.announce(lines); if (o.onShot) o.onShot(G, res);
-    if (G.over) { caption('🏆 ' + (G.players.find(p => p.id === G.over.winner) || {}).name + ' wins: ' + G.over.why + '.'); o.ui.announce('Game over. ' + G.over.why + '.'); if (o.onEnd) o.onEnd(G); hud(); return; }
+  const STATS = {}; const stat = id => STATS[id] || (STATS[id] = { shots: 0, sunk: 0, fouls: 0, run: 0, best: 0 });
+  function afterShot(res, who) { ST.anim = null; ST.busy = false; place(G.balls);
+    { const s0 = stat(who.id), n = (res.sunk || []).length; s0.shots++; s0.sunk += n; if (res.foul) s0.fouls++; if (n && !res.foul) { s0.run += n; s0.best = Math.max(s0.best, s0.run); } else s0.run = 0; }   // v0.228: for the finish card const lines = res.lines.length ? res.lines.join(' ') : who.name + (res.ev.some(e => e.k === 'hit' && e.a === 0) ? (who.name === 'You' ? ' leave it there.' : ' leaves it there.') : (who.name === 'You' ? ' miss everything.' : ' misses everything.')); caption(lines); o.ui.announce(lines); if (o.onShot) o.onShot(G, res);
+    if (G.over) { caption('🏆 ' + (G.players.find(p => p.id === G.over.winner) || {}).name + ' wins: ' + G.over.why + '.'); o.ui.announce('Game over. ' + G.over.why + '.'); if (o.onEnd) o.onEnd(G); hud(); finishCard(); return; }
     if (G.inHand && meP().id === o.me) { ST.placing = true; caption('Ball in hand: drag the cue ball where you want it, then shoot.'); }
     else if (G.inHand && !meP().remote) { const c = G.balls.find(b => b.n === 0); for (const [x, y] of [[-HL / 2, 0], [-HL / 2, 0.2], [-HL / 2, -0.2], [0, 0], [-HL / 3, 0.35]]) if (!P.placeCue(G, x, y)) break; place(G.balls); }
     aimDefault(); hud(); if (ST.q.length) { const nx = ST.q.shift(); setTimeout(() => remoteShot(nx), 250); } else npcTurn(); }
+  function finishCard() {   // v0.228: who won and how, everyone's numbers, and the next move
+    const w = G.players.find(p => p.id === G.over.winner) || {}, mine = w.id === o.me, box = document.createElement('div'); box.className = 'plend'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'plendh');
+    box.innerHTML = `<div class="plendin${mine ? ' win' : ''}"><div class="plendbig" aria-hidden="true">${mine ? '🏆' : '🎱'}</div><h2 id="plendh" tabindex="-1">${mine ? 'You win!' : esc(w.name || 'Someone') + ' wins'}</h2><p>${esc(G.over.why)}.</p>
+      <table class="plendt"><thead><tr><th scope="col">Player</th><th scope="col">Shots</th><th scope="col">Sunk</th><th scope="col">Fouls</th><th scope="col">Best run</th></tr></thead><tbody>${G.players.map(p => { const x = stat(p.id); return `<tr${p.id === w.id ? ' class="w"' : ''}><th scope="row">${p.id === w.id ? '🏆 ' : ''}${esc(p.name)}</th><td>${x.shots}</td><td>${x.sunk}</td><td>${x.fouls}</td><td>${x.best}</td></tr>`; }).join('')}</tbody></table>
+      <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">${o.again ? '<button class="btn primary" id="plre">🔁 Rematch</button>' : ''}<button class="btn" id="plview">Look at the table</button><button class="btn" id="plout">Leave the table</button></div></div>`;
+    el.appendChild(box); o.ui.sound(mine ? 'cheer' : 'click');
+    if (!calm() && mine) for (let i = 0; i < 24; i++) { const c = document.createElement('i'); c.className = 'plconf'; c.style.left = (Math.random() * 100) + '%'; c.style.animationDelay = (Math.random() * 0.6) + 's'; c.style.background = ['#ffd84a', '#7fd3ff', '#ff6b6b', '#7ed9a0'][i % 4]; box.appendChild(c); }
+    const re = box.querySelector('#plre'); if (re) re.onclick = () => o.again(); box.querySelector('#plview').onclick = () => box.remove(); box.querySelector('#plout').onclick = () => close(); box.querySelector('#plendh').focus(); }
   function npcTurn() { const p = meP(); if (G.over || p.id === o.me || p.remote) return; ST.busy = true; hud(); setTimeout(() => { ST.busy = false; const sh = P.npcShot(G, o.npcSkill ? o.npcSkill(p.id) : 0.6); ST.ang = Math.atan2(sh.dy, sh.dx); ST.busy = false; shoot(sh); }, calm() ? 300 : 1100); }
   function remoteShot(sh) { if (G.over) return; if (ST.busy || ST.anim) { ST.q.push(sh); return; } if (!meP().remote) return;   // v0.218: fleet shots arrive in order; one at a time
     if (G.inHand && sh.cx != null) { P.placeCue(G, sh.cx, sh.cy); place(G.balls); } ST.ang = Math.atan2(sh.dy, sh.dx); shoot(sh); }
@@ -125,13 +136,13 @@ function open(o) {   // o: { host, G (from POOL.newGame), me (player id), names,
   // loop
   let alive = true, last = performance.now();
   function frame(now) { if (!alive) return; requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    if (ST.anim) { const A = ST.anim; A.i = Math.min(A.frames.length - 1, A.i + Math.max(1, Math.round(dt * 50))); const F = A.frames[A.i]; G.balls.forEach((b, k) => { const m = meshes.get(b.n); if (m && F[k]) { m.position.set(F[k][0], TB.R + F[k][2], F[k][1]); m.visible = !F[k][3]; if (!calm()) { m.rotation.x += 0.15; m.rotation.z += 0.05; } } }); if (A.i >= A.frames.length - 1) afterShot(A.res, A.who); }
+    if (ST.anim) { const A = ST.anim; A.i = Math.min(A.frames.length - 1, A.i + Math.max(1, Math.round(dt * 50))); const F = A.frames[A.i]; G.balls.forEach((b, k) => { const m = meshes.get(b.n); if (m && F[k]) { const dx = F[k][0] - m.position.x, dz = F[k][1] - m.position.z, dd = Math.hypot(dx, dz); m.position.set(F[k][0], TB.R + F[k][2], F[k][1]); m.visible = !F[k][3]; if (dd > 1e-6 && dd < 0.5) { RAX.set(dz / dd, 0, -dx / dd); RQ.setFromAxisAngle(RAX, dd / TB.R); m.quaternion.premultiply(RQ); } } }); if (A.i >= A.frames.length - 1) afterShot(A.res, A.who); }   // v0.228: each ball rolls by how far it went, and stops when it stops
     if (ST.meter) { const mf = hudEl.querySelector('#plmf'); if (mf) mf.style.width = Math.round(meterVal() * 100) + '%'; }
     for (const b of G.balls) if (b.kind === 'bottle') { const m = meshes.get(b.n); if (m && !calm()) m.children[1].material.opacity = 0.12 + Math.abs(Math.sin(now / 400 + b.n)) * 0.15; }
     drawGuide(); camUpdate(); r.render(scene, cam); }
   place(G.balls); aimDefault(); hud(); requestAnimationFrame(frame); cv.focus(); caption(P.GAMES[G.game].about); npcTurn();
   function close() { if (!alive) return; alive = false; ro.disconnect(); root.removeEventListener('keydown', onKey, true); try { r.dispose(); r.forceContextLoss(); } catch (e) {} el.remove(); if (o.onLeave) o.onLeave(G); }
-  return { close, G, shoot: sh => shoot(sh), remoteShot, state: () => ({ ang: ST.ang, power: ST.power, busy: ST.busy, anim: !!ST.anim, placing: ST.placing, cam: ST.cam, turn: meP().id }), aim: (a, p) => { ST.ang = a; if (p != null) ST.power = p; } };
+  return { close, G, shoot: sh => shoot(sh), remoteShot, finishCard, state: () => ({ ang: ST.ang, power: ST.power, busy: ST.busy, anim: !!ST.anim, placing: ST.placing, cam: ST.cam, turn: meP().id }), aim: (a, p) => { ST.ang = a; if (p != null) ST.power = p; } };
 }
 root.POOLUI = { open };
 })(typeof window !== 'undefined' ? window : globalThis);
