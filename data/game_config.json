@@ -217,6 +217,17 @@
     "minGapDays": 90, "dailyChance": 0.012, "retireAge": 68, "unhappyMorale": 30, "refuseMood": [-8, 20], "askAgainDays": 365,
     "weights": { "retire": 3, "family": 4, "unhappy": 2, "homesick": 2 },
     "text": { "retire": "wants to retire", "family": "wants to be with family at {to}", "unhappy": "has been unhappy for a long time and wants to leave", "homesick": "is homesick and wants to move on" },
-    "_placeholder": true
+    "short": {
+   "_about": "v0.247: shorter asks to the captain: a few days ashore, a honeymoon, or visiting family at a colony we're at. Only when there is somewhere to go. Civilians don't need the captain's OK: they just go.",
+   "dailyChance": 0.05,
+   "minGapDays": 6,
+   "honeymoonWithinDays": 90,
+   "weights": { "shore": 3, "honeymoon": 6, "visit": 4 },
+   "days": { "shore": [3, 5], "honeymoon": [6, 9], "visit": [3, 6] },
+   "text": { "shore": "would like {days} days ashore at {to}", "honeymoon": "and {partner} would like a {days}-day honeymoon at {to}", "visit": "would like {days} days with family at {to}" }
+  },
+  "refuse": { "_about": "A no (yours, or a standing rule's) stings: a grudge against the captain, and it makes slipping off on a later leave more likely for 60 days.", "rel": -6, "grudge": 12, "askAgainDays": 30 },
+  "civilianStay": "is a civilian, so they're free to go: they'll leave at our next stop",
+  "_placeholder": true
   }
 }

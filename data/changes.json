@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.247.0",
+   "date": "Dec 18, 2026",
+   "title": "requests to the captain, with standing rules",
+   "items": [
+    "Crew ask for shore leave now and then when there's somewhere to go: a few days ashore, a honeymoon (newlyweds ask together, within about three months of the wedding), or days with family at a colony we're at. The inbox shows each one with Yes, go or Not now. Asking to leave the ship for good works as before.",
+    "Standing rules per kind (Crew → Service, or the Shore leave card → Rules for requests): Ask me, Always yes or Always no. Everything starts at Ask me.",
+    "Civilians don't need your OK: they just go (ashore, or off the ship at the next stop), and the log says so. Fleet crew ask.",
+    "Saying no stings: a bad mood, a grudge against the captain that grows with each refusal, a month before they ask again, and for 60 days afterwards they're likelier to slip off on a later shore leave.",
+    "Switch: Menu → \"Crew ask for shore leave, honeymoons and family visits\". Numbers: data/game_config.json (leaveRequests.short and .refuse)."
+   ]
+  },
+  {
    "v": "v0.246.0",
    "date": "Dec 18, 2026",
    "title": "shore leave anywhere, called back early, slipping off",

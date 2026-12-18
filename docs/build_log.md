@@ -1,5 +1,11 @@
 # Build log
 
+## v0.247.0 — requests to the captain, with standing rules (Dec 18, 2026)
+- **Crew ask for shore leave** now and then when there's somewhere to go: **a few days ashore**, a **honeymoon** (newlyweds ask together, within about three months of the wedding), or **days with family** at a colony we're at. The inbox shows each one with **Yes, go** or **Not now**. Asking to **leave the ship for good** works as before.
+- **Standing rules per kind** (Crew → Service, or the Shore leave card → Rules for requests): **Ask me**, **Always yes** or **Always no**. Everything starts at Ask me.
+- **Civilians don't need your OK**: they just go (ashore, or off the ship at the next stop), and the log says so. Fleet crew ask.
+- **Saying no stings**: a bad mood, a grudge against the captain that grows with each refusal, a month before they ask again, and for 60 days afterwards they're likelier to slip off on a later shore leave.
+- Switch: Menu → "Crew ask for shore leave, honeymoons and family visits". Numbers: data/game_config.json (leaveRequests.short and .refuse).
 ## v0.246.0 — shore leave anywhere, called back early, slipping off (Dec 18, 2026)
 - **Shore leave wherever we are**: in orbit of a world with air, at one of our colonies, at a village or trading post in this system, docked at a station, or home at Landfall. Pick **where**, **how long** (2 to 10 days) and **who** (everyone, a department, or chosen people). Up to 60 at a time.
 - **Crew → People** has a new Shore leave card: send crew ashore, see who's ashore and how many days are left, and call them back early.

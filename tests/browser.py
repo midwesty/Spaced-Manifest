@@ -1051,6 +1051,7 @@ def steps(pg, name):
         shot_el(pg, '#sysview', f'{SHOTS}/{name}_5p_recovered.png')
     if pg.locator('[data-fly]').count() < 1: errors.append(f'{name}: no Fly here buttons')
     else:
+        pg.evaluate('SIM.recallLeave && SIM.recallLeave()')   # (v0.247: civilians may be ashore; leaving would ask first)
         pg.locator('[data-fly]').first.click(); pg.wait_for_timeout(100)
         if not pg.evaluate('!!SIM.S.map.hop'): errors.append(f'{name}: flying to another world did not start')
         else:
@@ -1701,7 +1702,7 @@ def steps(pg, name):
     pg.locator('[data-sthelm]').first.click(); pg.wait_for_selector('#helmbar', timeout=15000); pg.wait_for_timeout(500)
     dest = pg.evaluate("(SIM.S.map.systems.find(q => !q.br && q.id !== SIM.S.map.here && SIM.canTravel(q.id) === '') || {}).id")
     if dest:
-        pg.evaluate(f"SIM.travel('{dest}')"); pg.click('#helmback'); pg.wait_for_timeout(1500)
+        pg.evaluate(f"SIM.recallLeave && SIM.recallLeave(); SIM.travel('{dest}')"); pg.click('#helmback'); pg.wait_for_timeout(1500)
         for _ in range(2): pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(200); pg.click('#flnow'); pg.wait_for_timeout(2500)
         if pg.evaluate(f"!(SIM.S.map.trip && SIM.S.map.trip.to === '{dest}')"): errors.append(f'{name}: we did not ride along with the moving station')
         if 'on the move to' not in pg.inner_text('#main'): errors.append(f'{name}: the station is not shown on the move')
@@ -1954,7 +1955,7 @@ def steps(pg, name):
             pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
             if pg.locator('[data-dk="x"], [data-ext]').count(): pg.locator('[data-dk="x"], [data-ext]').first.click(); pg.wait_for_timeout(2500); shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_43_npc_docked_ext.png'); pg.locator('[data-dk="0"]').first.click(); pg.wait_for_timeout(1500)
             pg.evaluate("SIM.S.npcDock = []")
-            pg.evaluate("(() => { SIM.S.res.fuel = Math.max(SIM.S.res.fuel, 2000); SIM.S.missions.forEach(m => m.done = true); const d = SIM.S.map.systems.find(s => s.id !== SIM.S.map.here && !s.br && SIM.canTravel(s.id) === ''); if (d) SIM.travel(d.id); SIM.advance(120); })()")
+            pg.evaluate("(() => { SIM.recallLeave && SIM.recallLeave(); SIM.S.res.fuel = Math.max(SIM.S.res.fuel, 2000); SIM.S.missions.forEach(m => m.done = true); const d = SIM.S.map.systems.find(s => s.id !== SIM.S.map.here && !s.br && SIM.canTravel(s.id) === ''); if (d) SIM.travel(d.id); SIM.advance(120); })()")
             pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_timeout(400)
             if pg.locator('#tstop').count() < 1: errors.append(f'{name}: no Stop here button while under way')
             else:

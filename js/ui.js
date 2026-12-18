@@ -1681,6 +1681,12 @@ function wireSvcRow(sh, p) { const q = id => sh.querySelector(id), done = m => {
     <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" id="rlt">For ${(D.service.relieve || {}).tempDays || 14} days, then back in uniform</button><button class="btn danger" id="rld">Dishonourably, for good</button></div><p class="muted small">A dishonourable discharge leaves a grudge against the captain and a story to follow.</p>`, s2 => {
       s2.querySelector('#rlt').onclick = () => { closeSheet(true); done(SIM.relieve(p.id, 'temp') || nameFor(p) + ' is relieved of duty.'); };
       s2.querySelector('#rld').onclick = () => { closeSheet(true); done(SIM.relieve(p.id, 'dishonour') || nameFor(p) + ' is out of the fleet.'); }; }); }
+const ASKLABEL = { shore: 'A few days ashore', honeymoon: 'Honeymoons', visit: 'Visiting family at a colony', stay: 'Leaving the ship for good' };
+function askRulesHTML() {   // v0.247: standing rules for crew requests
+  if (!SIM.askRule) return ''; const o = (k, v, t) => `<option value="${v}"${SIM.askRule(k) === v ? ' selected' : ''}>${t}</option>`;
+  return `<section class="card" id="askrules"><h3 style="margin:0 0 4px">Requests to the captain</h3><p class="muted small" style="margin:0 0 4px">Fleet crew ask you first; civilians just go. Saying no (or a rule that says no) stings, and builds a grudge.</p>
+    ${Object.keys(ASKLABEL).map(k => `<label class="field" style="margin:3px 0"><span>${ASKLABEL[k]}</span><select data-askrule="${k}">${o(k, 'ask', 'Ask me')}${o(k, 'always', 'Always yes')}${o(k, 'never', 'Always no')}</select></label>`).join('')}</section>`; }
+function wireAskRules(root) { root.querySelectorAll('[data-askrule]').forEach(x => x.onchange = () => { const e = SIM.setAskRule(x.dataset.askrule, x.value); if (e) return toast(e); toast(ASKLABEL[x.dataset.askrule] + ': ' + x.options[x.selectedIndex].text.toLowerCase() + '.'); }); }
 function viewService(m) {
   const V = D.service, R = SIM.svcRules(), ppl = S.order.map(id => S.people[id]).filter(p => p && ['active', 'reviving', 'leave', 'mission'].includes(p.state)), info = p => SIM.svcInfo(p.id);
   const fleet = ppl.filter(p => info(p).svc === 'fleet'), civ = ppl.filter(p => info(p).svc === 'civ'), apps = (S.svcApps || []).map(a => ({ a, p: S.people[a.pid] })).filter(x => x.p);
@@ -1698,8 +1704,9 @@ function viewService(m) {
     <li>From a fleet member’s card you can <strong>relieve them of duty</strong>: for ${V.relieve.tempDays} days, or dishonourably for good (they’ll hold a grudge).</li></ul></section>`;
   const recent = (S.log || []).filter(x => /signed up for the fleet|promoted to|relieved of duty|dishonourably|back on duty|application to the fleet/.test(x.text || x.t || '')).slice(-12).reverse();
   const recentH = `<section class="card" id="svlog"><h3 style="margin:0 0 4px">Recently</h3>${recent.length ? `<ul class="plain small">${recent.map(x => `<li style="padding:2px 0">${esc(x.text || x.t || '')}</li>`).join('')}</ul>` : '<p class="muted">Promotions, sign-ups and discharges show up here.</p>'}</section>`;
-  if (isWide()) { m.innerHTML = `<h2 class="sr-only">Service</h2>${appsH}${fleetH}${civH}`; setSides(`<h3 class="wtitle">SERVICE</h3>${rulesH}`, `<h3 class="wtitle">RECENTLY</h3>${recentH}`); }
-  else m.innerHTML = `<h2 class="sr-only">Service</h2>${appsH}${fleetH}${civH}${rulesH}${recentH}`;
+  if (isWide()) { m.innerHTML = `<h2 class="sr-only">Service</h2>${appsH}${fleetH}${civH}`; setSides(`<h3 class="wtitle">SERVICE</h3>${rulesH}${askRulesHTML()}`, `<h3 class="wtitle">RECENTLY</h3>${recentH}`); }
+  else m.innerHTML = `<h2 class="sr-only">Service</h2>${appsH}${fleetH}${civH}${rulesH}${askRulesHTML()}${recentH}`;
+  wireAskRules(document);
   const root2 = document; root2.querySelectorAll('#svapps [data-svy]').forEach(b => b.onclick = () => { const e = SIM.answerApp(b.dataset.svy, true); if (e) toast(e); else { AUDIO.play('confirm'); toast('Welcome to the fleet.'); } renderMain(); });
   root2.querySelectorAll('#svapps [data-svn]').forEach(b => b.onclick = () => { const e = SIM.answerApp(b.dataset.svn, false); if (e) toast(e); renderMain(); });
   const au = root2.querySelector('#svauto'); if (au) au.onchange = e => { SIM.setSvcRule(e.target.checked); toast(e.target.checked ? 'Anyone with a clean record who asks is now signed up straight away.' : 'You’ll decide each application yourself.'); };
@@ -2108,7 +2115,8 @@ function vList1(v) { try { return vesselEngineOf(v); } catch (e) { return null; 
    answer here and it reaches the station directly, or at the next check-in of whoever runs it. First answer wins. */
 function leaveItems() {   // v0.121: someone asking to leave
   const q = S && S.leaveReq, p = q && S.people[q.pid]; if (!p) return [];
-  return [{ text: '🧳 <strong>' + esc(nameFor(p)) + '</strong> ' + esc(SIM.leaveText(q)) + '.', opts: [{ id: 'yes', label: 'Let them go' }, { id: 'no', label: 'Ask them to stay' }], act: opt => { tip('panel:leaving'); return SIM.answerLeave(opt === 'yes'); }, go: { tab: 'crew' } }];
+  const short = q.kind && q.kind !== 'stay';
+  return [{ text: (short ? '🏖 ' : '🧳 ') + '<strong>' + esc(nameFor(p)) + '</strong> ' + esc(SIM.leaveText(q)) + '.', opts: short ? [{ id: 'yes', label: 'Yes, go' }, { id: 'no', label: 'Not now' }] : [{ id: 'yes', label: 'Let them go' }, { id: 'no', label: 'Ask them to stay' }], act: opt => { tip('panel:leaving'); return SIM.answerLeave(opt === 'yes'); }, go: { tab: 'crew' } }];
 }
 function stationAlertItems() {
   if (window.SIM !== HOME) return []; const out = [], F = HOME.S.fh || {}; F.sentAlert = F.sentAlert || {};
@@ -2883,8 +2891,8 @@ function ashoreCardHTML() {   // Crew → People: go ashore here, and who's asho
   if (!pls.length && !A && !warn.length) return '';
   return `<section class="card" id="ashcard"><h3 style="margin:0 0 4px">🏖 Shore leave</h3>${A ? `<p style="margin:0 0 4px"><strong>${A.n}</strong> ashore at ${esc(A.name)} · ${A.left} of ${A.total} days left <button class="btn small" id="ashback">Call them back early</button></p>` : ''}
     ${warn.map(p => `<p class="warn" style="margin:2px 0">${p.state === 'deserted' ? '🧳' : '⚠'} <button class="linkish" data-person="${p.id}">${esc(nameFor(p))}</button> ${p.state === 'deserted' ? 'slipped off at ' + esc(p.deserted.where) : 'is talking about staying behind'}</p>`).join('')}
-    ${pls.length ? `<button class="btn small primary" id="ashgo">Send crew ashore (${esc(pls.map(x => x.name).join(', '))})</button>` : ''}</section>`; }
-function wireAshore(m) { const g = m.querySelector('#ashgo'); if (g) g.onclick = () => openShoreLeave(); const b = m.querySelector('#ashback'); if (b) b.onclick = () => { SIM.recallLeave(); AUDIO.play('confirm'); renderAll(); };
+    ${pls.length ? `<button class="btn small primary" id="ashgo">Send crew ashore (${esc(pls.map(x => x.name).join(', '))})</button>` : ''} <button class="btn small" id="ashrules">Rules for requests…</button></section>`; }
+function wireAshore(m) { const g = m.querySelector('#ashgo'); if (g) g.onclick = () => openShoreLeave(); const rr = m.querySelector('#ashrules'); if (rr) rr.onclick = () => { tip('panel:askrules'); openSheet(`<h2>Rules for requests</h2>${askRulesHTML()}`, sh => wireAskRules(sh)); }; const b = m.querySelector('#ashback'); if (b) b.onclick = () => { SIM.recallLeave(); AUDIO.play('confirm'); renderAll(); };
   m.querySelectorAll('#ashcard [data-person]').forEach(x => x.onclick = () => openPerson(x.dataset.person)); }
 function openWorld(pid) {
   const p = SIM.planetById(pid), M = S.map, sel = SIM_sys(M.here); if (!p) return;
@@ -4362,6 +4370,7 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="spaper"${st.paperPop ? ' checked' : ''} style="width:22px;height:22px"> Open The Daily Gale each morning</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sevs"${st.eventSlow !== false ? ' checked' : ''} style="width:22px;height:22px"> Slow to 1× while an event plays out</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spw"${st.pauseWarn !== false ? ' checked' : ''} style="width:22px;height:22px"> Pause when sensors warn of a hazard</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="screwasks"${S.cfg.switches.crewAsks !== false ? ' checked' : ''} style="width:22px;height:22px"> Crew ask for shore leave, honeymoons and family visits</label>
    ${D.service ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sservice"${S.cfg.switches.service !== false ? ' checked' : ''} style="width:22px;height:22px"> Fleet service and civilians (ranks, sign-ups, fleet-only posts)</label>` : ''}
    ${D.leases ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sleases"${S.cfg.switches.leases !== false ? ' checked' : ''} style="width:22px;height:22px"> Tenants and charters (shops, shuttle lines, hired teams, mining claims, public visitors)</label>` : ''}
    ${D.freight ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sraids"${S.cfg.switches.flightRaids !== false ? ' checked' : ''} style="width:22px;height:22px"> Raiders can attack our flights (supply runs, freight, escorts)</label>` : ''}
@@ -4445,6 +4454,7 @@ function viewMenu(m) {
   $('#svs').onchange = () => AUDIO.play('confirm');
   $('#smute').onchange = e => { AUDIO.setMuted(e.target.checked); keepAudio(); };
   m.querySelectorAll('[data-sw]').forEach(c => c.onchange = () => { S.cfg.switches[c.dataset.sw] = c.checked; });
+  const sca = $('#screwasks'); if (sca) sca.onchange = e => { S.cfg.switches.crewAsks = e.target.checked; toast(e.target.checked ? 'Crew will ask for leave now and then.' : 'Crew won’t ask for short leave.'); };
   const ssv = $('#sservice'); if (ssv) ssv.onchange = e => { S.cfg.switches.service = e.target.checked; toast(e.target.checked ? 'Fleet service is on: ranks, sign-ups and fleet-only posts.' : 'Fleet service is off: everyone can take any post.'); };
   const sle = $('#sleases'); if (sle) sle.onchange = e => { S.cfg.switches.leases = e.target.checked; toast(e.target.checked ? 'Tenants and charters are back on.' : 'Tenants and charters are off. They and their visitors go home at the end of the day.'); };
   const sra = $('#sraids'); if (sra) sra.onchange = e => { S.cfg.switches.flightRaids = e.target.checked; toast(e.target.checked ? 'Raiders can attack our flights again.' : 'Our flights are safe from raiders.'); };

@@ -568,6 +568,10 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 - Anything that takes the ship away (set course, in-system hop, moving to a fleet station) with crew ashore asks first; Yes calls everyone back with a partial boost (at least 20%, scaled by days had). Nobody is left behind by accident.
 - Desertion is rare and fleet-only: decided when leave starts (unhappy, grudge against the captain, or a recent refusal raise the odds; happy crew almost never). A warning comes the day before; Talk to them (odds by how they feel about the captain) or call them back. If they slip off: search while still in the system (better with more security) or let them go; leaving the system lets them go. Civilians never desert (they'll come and go with requests, step 4). Numbers: data/events.json shoreLeave.desert.
 
+## Requests to the captain (v0.247)
+- Kinds: a few days ashore, honeymoon (newlyweds together, within ~90 days), visiting family at a colony we're at, and leaving for good (v0.121). Short asks only when there's somewhere to go; one request open at a time.
+- Standing rule per kind: ask me (default) / always yes / always no. Civilians never need the OK (they go, logged). A no: mood dip, grudge against the captain (+12 each), rel -6, a month before asking again, and doubled desertion odds for 60 days.
+
 ## AutoMachs, Companions, the Scrap Pit and Hull Running (Mat's decisions, Dec 18, 2026)
 Build order and check-ins are in docs/roadmap.md ("Dec 18 (2)"). Everything below is data-driven (JSON, Builder-editable), with on/off switches, keyboard and screen-reader lists, shape plus text, reduced motion and captions. Nothing needs timing.
 - **Undersides** (built v0.243): plating matches the top in the ship's paint; parts mount underneath; ⇅ camera.

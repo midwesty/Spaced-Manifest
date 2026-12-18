@@ -1507,6 +1507,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:askrules",
+   "cat": "crew",
+   "title": "Requests to the captain",
+   "text": "Crew ask for a few days ashore, honeymoons, visits to family at a colony, or to leave for good. Fleet crew need your OK; civilians just go. Answer each in the inbox, or set a standing rule per kind: ask me, always yes, or always no. A no stings and builds a grudge, and someone refused lately is likelier to slip off on a later leave.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

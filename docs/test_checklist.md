@@ -1290,3 +1290,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Try to set a course: the pop-up asks to call them back; Yes calls them back and the ship goes.
 - [ ] A person's card on leave says where and how many days are left.
 - [ ] (Admin) a low-morale fleet hand on leave may warn they're staying behind; Talk to them / Call them back work; if they slip off, Send people after them / Let them go.
+## v0.247 — requests to the captain
+- [ ] Crew → Service: "Requests to the captain" card with four rules (ask me / always yes / always no).
+- [ ] At Landfall, run a few weeks: someone asks for days ashore in the inbox; Yes sends them, Not now leaves a sour mood.
+- [ ] Set "A few days ashore" to Always yes: next request goes straight through with "(Standing rule.)" in the log.

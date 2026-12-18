@@ -3015,7 +3015,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
 // ---- 121. v0.121: crew asking to leave ----
 {
   const A = freshSim(); A.newGame(3101); A.createCaptain({ name: { first: 'L', last: 'Eave' } });
-  A.S.order.filter(id => A.S.people[id].state === 'asleep').slice(0, 6).forEach(id => { A.S.people[id].state = 'active'; A.S.people[id].pod = 'none'; });
+  A.S.order.filter(id => A.S.people[id].state === 'asleep').slice(0, 6).forEach(id => { A.S.people[id].state = 'active'; A.S.people[id].pod = 'none'; A.S.people[id].svc = 'fleet'; }); A.S.cfg.switches.crewAsks = false;   // (v0.247: fleet crew ask; civilians just go)
   const L = A.D.config.leaveRequests, old = A.S.order.map(id => A.S.people[id]).find(p => p.state === 'active' && !p.isCaptain); old.ageY = 75;
   let n = 0; for (let d = 0; d < 400; d++) { A.S.leaveReq = null; A.S.lastLeave = null; A.S.t += A.DAY; A.leaveDay(); if (A.S.leaveReq) n++; } ok(n > 0 && n < 30, 'requests are rare (' + n + ' in 400 tries at no cooldown)');
   L.dailyChance = 1; A.S.leaveReq = null; A.S.lastLeave = null; A.leaveDay(); const q = A.S.leaveReq; ok(q && A.S.people[q.pid], 'someone asks');
@@ -4619,6 +4619,27 @@ SIM.advance(1440 * 2); sane(SIM.S);
   if (q.state === 'deserted') { ok(B.letGo(q.id) === '' && q.state === 'departed', 'or we let them go'); }
   const civ = T.order.map(id => T.people[id]).filter(x => !x.isCaptain && x.id !== q.id)[0]; civ.state = 'active'; civ.morale = 5; civ.svc = 'civ'; let risky = false; for (let i = 0; i < 200; i++) { B.shoreLeave([civ.id], 'home', 3); risky = risky || !!civ.desertRisk; B.recallLeave(); } ok(!risky, 'civilians never desert (they come and go)');
   TRAITS_ON = false;
+}
+// ---- 241. v0.247: requests to the captain, standing rules, civilians just go ----
+{
+  const A = freshSim(); A.newGame(2470); A.createCaptain({ name: { first: 'R', last: 'Q' } }); const S = A.S; S.map.at = null; S.cfg.switches.events = false; const LR = A.D.config.leaveRequests, dc0 = LR.dailyChance; LR.dailyChance = 0;   // (only the short asks here)
+  const ps = S.order.map(id => S.people[id]).filter(q => !q.isCaptain && A.ageOf(q) >= 20).slice(0, 6); for (const q of ps) { q.state = 'active'; q.health = 100; q.morale = 70; q.svc = 'fleet'; }
+  S.lastLeave = Math.floor(S.t / A.DAY); let asked = null;
+  for (let d = 0; d < 200 && !asked; d++) { A.advance(A.DAY); if (S.leaveReq && S.leaveReq.kind !== 'stay') asked = S.leaveReq; else if (S.leaveReq) A.answerLeave(true); }
+  ok(asked && ['shore', 'honeymoon', 'visit'].includes(asked.kind) && asked.days >= 3, 'crew ask for days ashore now and then (' + (asked && A.leaveText(asked)) + ')');
+  if (asked) { const p = S.people[asked.pid], cap = S.people[S.captain], g0 = (p.grudge || {})[cap.id] || 0; ok(A.answerLeave(false) === '' && (p.grudge || {})[cap.id] > g0 && p.refusedAt === S.t && p.askShort > 0, 'a no builds a grudge and they wait before asking again'); }
+  ok(A.setAskRule('shore', 'always') === '' && A.askRule('shore') === 'always' && A.setAskRule('shore', 'sometimes') !== '', 'standing rules per kind');
+  ['honeymoon', 'visit', 'stay'].forEach(k => A.setAskRule(k, 'always'));
+  let went = false; for (let d = 0; d < 300 && !went; d++) { A.advance(A.DAY); went = ps.some(q => q.state === 'leave') && !S.leaveReq; if (S.leaveReq) A.answerLeave(true); } ok(went, 'with a standing yes, they go without asking');
+  // civilians just go
+  const B = freshSim(); B.newGame(2471); B.createCaptain({ name: { first: 'C', last: 'V' } }); const T = B.S; T.map.at = null;
+  const cs = T.order.map(id => T.people[id]).filter(q => !q.isCaptain && B.ageOf(q) >= 20).slice(0, 4); for (const q of cs) { q.state = 'active'; q.morale = 70; q.svc = 'civ'; }
+  T.lastLeave = Math.floor(T.t / B.DAY); let civGo = false; for (let d = 0; d < 300 && !civGo; d++) { B.advance(B.DAY); civGo = cs.some(q => q.state === 'leave'); ok(!T.leaveReq || T.leaveReq.kind === 'stay', 'civilians never wait on a short-leave request'); if (T.leaveReq) B.answerLeave(true); }
+  ok(civGo, 'civilians go ashore without the captain’s OK');
+  // honeymoon: newlyweds ask together
+  const C = freshSim(); C.newGame(2472); C.createCaptain({ name: { first: 'H', last: 'M' } }); const U = C.S; U.map.at = null; const [a, b] = U.order.map(id => U.people[id]).filter(q => !q.isCaptain && C.ageOf(q) >= 20); [a, b].forEach(q => { q.state = 'active'; q.svc = 'fleet'; });
+  C.couple(a, b, 'married'); ok(a.weddedAt === U.t && b.weddedAt === U.t, 'weddings are dated');
+  LR.dailyChance = dc0;
 }
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
