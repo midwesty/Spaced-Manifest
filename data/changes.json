@@ -2,6 +2,21 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.245.0",
+   "date": "Dec 18, 2026",
+   "title": "fleet service and civilians",
+   "items": [
+    "Everyone aboard is Fleet or a Civilian. The first generation (woken from the manifest) is Fleet. People born aboard, clones, visitors, colonists, people from stations and released prisoners are Civilians until they sign up (16 or older). Anyone who already holds a fleet-only post in an older save keeps it.",
+    "Civilians can't take the bridge, the helm, security, the gun crew or the reactor (the game says why if you try), and earn 80% of fleet pay, with no rank. Everything else is open to them.",
+    "Ranks: Recruit → Crewman → Specialist → Petty Officer → Lieutenant → Commander, earned with time served and skill. Rank brings more pay, a moment of pride when promoted, and more weight on the council (fleet councillors' votes count one and a half).",
+    "Signing up: civilians ask now and then (more often if they're loyal, ambitious or driven). Crew → Service lists applications to accept or turn down (a refusal stings), with an optional standing rule: accept anyone with a clean record. You can also invite a civilian from their card.",
+    "Relieved of duty (from a fleet member's card): for 14 days (they're back in uniform after, rank kept), or dishonourably for good (a grudge against the captain, a story, and they can't sign up again).",
+    "Crew → Service (new tab): applications, fleet crew by rank, civilians, how it works, and recent promotions and sign-ups. Person cards show their service and rank; lists show a rank mark or CIV.",
+    "Fleet service can be switched off (Menu → switches). All numbers are in data/service.json.",
+    "Coming with the next updates: civilians coming and going at stations while fleet crew need your OK, housing priority."
+   ]
+  },
+  {
    "v": "v0.244.0",
    "date": "Dec 18, 2026",
    "title": "bigger songs, invites in the feed, two new house songs (fleet sheet version 7)",

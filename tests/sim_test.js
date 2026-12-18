@@ -8,7 +8,7 @@ function data() {
   return {
     rooms: load('rooms.json'), skills: load('skills.json'), duties: load('duties.json'), missions: load('missions.json'),
     departments: load('departments.json'), config: load('game_config.json'), manifest: load('manifest_v01.json'),
-    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), commodities: load('commodities.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), records: load('records.json'), storylines: load('storylines.json'), traits: load('traits.json'), interactions: load('interactions.json'), revenge: load('revenge.json'), dependence: load('dependence.json'), venue: load('venue.json'), hotdose: load('hotdose.json'), slots: load('slots.json'), sickness: load('sickness.json'), exchanges: load('exchanges.json'), work: load('work.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
+    story: load('story.json'), resources: load('resources.json'), stats: load('stats.json'), ship: load('ship_modules.json'), shipStats: load('ship_stats.json'), hullParts: load('hull_parts.json'), shipNames: load('ship_names.json'), crewNames: load('names.json'), morale: load('morale.json'), freight: load('freight.json'), leases: load('leases.json'), hours: load('hours.json'), traffic: load('traffic.json'), battle: load('battle.json'), villages: load('villages.json'), factions: load('factions.json'), commodities: load('commodities.json'), craft: load('craft.json'), upgrades: load('upgrades.json'), cluster: load('cluster.json'), planets: load('planets.json'), missionRules: load('mission_rules.json'), exposures: load('exposures.json'), exposureRules: load('exposure_rules.json'), mutationLooks: load('mutation_looks.json'), records: load('records.json'), storylines: load('storylines.json'), traits: load('traits.json'), interactions: load('interactions.json'), revenge: load('revenge.json'), dependence: load('dependence.json'), venue: load('venue.json'), hotdose: load('hotdose.json'), slots: load('slots.json'), service: load('service.json'), sickness: load('sickness.json'), exchanges: load('exchanges.json'), work: load('work.json'), fauna: load('fauna.json'), husbandry: load('husbandry.json'), decor: load('decor.json'), peoples: load('peoples.json'), life: load('life.json'), managers: load('managers.json'), stations: load('stations.json'), missionFeed: load('mission_feed.json'), events: load('events.json'), council: load('council.json'), paper: load('paper.json'), colonies: load('colonies.json'), economy: load('economy.json'), challenges: load('challenges.json'),
   };
 }
 function freshSim() { delete require.cache[require.resolve('../js/sim.js')]; const s = require('../js/sim.js'); s.setData(data()); const ng = s.newGame; s.newGame = (...x) => { const r = ng(...x); if (!EVENTS_ON) s.S.cfg.switches.events = false; if (!SICK_ON) s.S.cfg.sickness = 'off'; if (!TRAITS_ON) { s.S.cfg.switches.moreTraits = false; s.S.cfg.switches.moreInteractions = false; s.S.cfg.switches.revenge = false; s.S.cfg.switches.dependence = false; } return r; }; return s; }   // older sections run without random hazards
@@ -4567,6 +4567,32 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(c(A, { act: 'send', to: B.id, kind: 'gift', mid: 'inv1234567', invite: 'The Rusty Spoon', payload: JSON.stringify({ v: 1, inv: { venue: 'shipAAAA:r1' } }) }).ok, 'send an invite');
   const fd = c(B, { act: 'sync' }).feed || []; ok(fd.some(f => /invited Lark to The Rusty Spoon/.test(f.text)) && !fd.some(f => /sent a gift/.test(f.text)), 'the feed says it was an invite');
   c(B, { act: 'claim', mid: 'inv1234567', accept: true }); ok(!(c(B, { act: 'sync' }).feed || []).some(f => /welcomed a gift/.test(f.text)), 'opening an invite isn’t news');
+}
+// ---- 239. v0.245: fleet service and civilians ----
+{
+  TRAITS_ON = true; const A = freshSim(); A.newGame(2450); A.createCaptain({ name: { first: 'S', last: 'Vc' } }); const S = A.S;
+  const ps = S.order.map(id => S.people[id]).filter(q => !q.isCaptain && A.ageOf(q) >= 20).slice(0, 6); for (const q of ps) { q.state = 'active'; q.health = 100; q.duty = null; q.morale = 70; }
+  const [f1, f2, c1, c2] = ps; c1.pod = 'born aboard'; c1.bornHow = 'born'; delete c1.svc; c2.pod = 'none'; delete c2.svc;
+  ok(A.svcOf(S.people[S.captain]) === 'fleet' && A.svcOf(f1) === 'fleet', 'the first generation is fleet');
+  ok(A.svcOf(c1) === 'civ' && A.svcOf(c2) === 'civ', 'people born aboard and people from outside are civilians');
+  ok(/civilian/.test(A.assign(c1.id, 'helm_watch')) && /civilian/.test(A.assign(c1.id, 'security_patrol')) && /civilian/.test(A.assign(c1.id, 'reactor_shift')), 'civilians can’t take the helm, security or the reactor');
+  ok(A.assign(c1.id, 'cook_meals') === '' && A.assign(f1.id, 'helm_watch') === '', 'but can cook; fleet can take the helm');
+  A.assign(f2.id, 'cook_meals'); ok(A.wageOf(c1) < A.wageOf(f2) || !A.wageOf(f2), 'civilians earn less for the same work (' + A.wageOf(c1) + ' vs ' + A.wageOf(f2) + ')');
+  const old = { id: 'old1', pod: 'born aboard', bornHow: 'born', duty: 'security_patrol', name: { first: 'O', last: 'G' } }; ok(A.svcOf(old) === 'fleet', 'an older save’s born-aboard guard keeps the post (grandfathered)');
+  // applications and the standing rule
+  S.svcApps = [{ pid: c1.id, at: S.t, clean: true }]; ok(A.answerApp(c1.id, false) === '' && A.svcOf(c1) === 'civ' && !(S.svcApps || []).length, 'turning down an application keeps them civilian');
+  S.svcApps = [{ pid: c1.id, at: S.t, clean: true }]; ok(A.answerApp(c1.id, true) === '' && A.svcOf(c1) === 'fleet' && c1.rank === 'recruit', 'accepting signs them up as a recruit');
+  A.setSvcRule(true); c2.traits = Object.assign({}, c2.traits, { loyal: 100, ambition: 100, drive: 100 }); c2.record = []; let n = 0; while (A.svcOf(c2) === 'civ' && n++ < 400) A.serviceDay();
+  ok(A.svcOf(c2) === 'fleet', 'with the standing rule on, a civilian with a clean record who asks is signed up (' + n + ' days)');
+  // rank
+  f1.svcSince = S.t - 700 * A.DAY; f1.skills = { piloting: 8 }; A.serviceDay(); ok(f1.rank === 'lieutenant', 'time served and skill earn rank (' + f1.rank + ')');
+  ok(A.wageOf(f1) >= A.wageOf(f2), 'rank pays more');
+  // relieved of duty
+  ok(A.relieve(f1.id, 'temp') === '' && A.svcOf(f1) === 'civ' && f1.duty === null, 'relieved of duty: a civilian for now, off the helm');
+  S.t += 15 * A.DAY; A.serviceDay(); ok(A.svcOf(f1) === 'fleet' && f1.rank === 'lieutenant', 'and back in uniform after 14 days, rank kept');
+  ok(A.relieve(f2.id, 'dishonour') === '' && A.svcOf(f2) === 'civ' && f2.grudge && f2.grudge[S.captain] > 0 && !A.svcInfo(f2.id).canApply, 'a dishonourable discharge leaves a grudge and they can’t sign up again');
+  const c3 = ps[4]; c3.pod = 'none'; delete c3.svc; ok(A.svcOf(c3) === 'civ', '(another civilian)'); S.cfg.switches.service = false; ok(A.assign(c3.id, 'helm_watch') === '', 'switched off: no restrictions'); S.cfg.switches.service = true;
+  TRAITS_ON = false;
 }
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');

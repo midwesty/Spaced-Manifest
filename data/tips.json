@@ -1493,6 +1493,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:service",
+   "cat": "crew",
+   "title": "Fleet and civilians",
+   "text": "Everyone aboard is fleet crew or a civilian. The first generation is fleet; people born aboard, visitors, colonists and people from stations are civilians until they sign up (16 or older). Civilians can't take the bridge, security, weapons or the reactor, and earn less, with no rank. Fleet crew rise in rank with time served and skill. Crew → Service shows who's who and lets you answer applications, or switch on a standing rule to accept anyone with a clean record. Relieve someone of duty from their card.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

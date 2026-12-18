@@ -1281,3 +1281,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] After pasting the script: add a 20–40 MB song; it uploads in pieces and plays for a fleetmate.
 - [ ] Invite a fleetmate: the feed says invited, not sent a gift.
 - [ ] Redline Shuffle and Cryo Lullaby play on the jukebox.
+## v0.245 — fleet and civilians
+- [ ] Crew → Service: applications, fleet by rank, civilians.
+- [ ] Assigning a civilian to the helm or security says why it can't.
+- [ ] Person card: rank or Civilian; Relieve of duty; Invite to sign up.

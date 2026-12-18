@@ -1,0 +1,39 @@
+{
+  "_about": "Fleet service and civilians (v0.245). Everyone aboard is Fleet or a Civilian. The first generation (woken from the manifest) is Fleet; people born aboard are Civilians until they sign up (16 or older); visitors, colonists, people from stations and released prisoners come aboard as Civilians and can sign up too. Civilians can't take the posts below and earn less, with no rank. Fleet crew rise in rank with service time and skill; rank adds pay, a little pride and more weight on the council. All numbers are for the Builder. IDs never change.",
+  "on": true,
+  "signUpAge": 16,
+  "civilian": {
+    "noDepts": ["command", "helm", "security"],
+    "noDuties": ["gun_crew", "reactor_shift", "refuel_reactor"],
+    "pay": 0.8,
+    "why": "Only fleet crew can take this post (bridge, security, weapons and the reactor). They can sign up from 16."
+  },
+  "ranks": [
+    { "id": "recruit", "label": "Recruit", "days": 0, "skill": 0, "pay": 1, "icon": "▪" },
+    { "id": "crewman", "label": "Crewman", "days": 30, "skill": 0, "pay": 1, "icon": "▪▪" },
+    { "id": "specialist", "label": "Specialist", "days": 120, "skill": 3, "pay": 1.05, "icon": "◆" },
+    { "id": "petty", "label": "Petty Officer", "days": 300, "skill": 5, "pay": 1.1, "icon": "◆◆" },
+    { "id": "lieutenant", "label": "Lieutenant", "days": 600, "skill": 7, "pay": 1.2, "icon": "★" },
+    { "id": "commander", "label": "Commander", "days": 1100, "skill": 9, "pay": 1.3, "icon": "★★" }
+  ],
+  "pride": { "mood": 4, "promoteMood": 12, "promoteDays": 5 },
+  "councilWeight": 1.5,
+  "apply": {
+    "chancePerDay": 0.01,
+    "minMorale": 30,
+    "traitPull": { "loyal": 0.5, "ambition": 0.4, "drive": 0.3 },
+    "declineMood": -10,
+    "declineRel": -10,
+    "acceptMood": 10,
+    "_why": "Each day an eligible civilian may ask to sign up; more likely if they're dutiful or ambitious. The captain decides, unless the standing rule is on."
+  },
+  "relieve": {
+    "tempDays": 14,
+    "tempMood": -12,
+    "dishonourMood": -30,
+    "dishonourRel": -40,
+    "dishonourGrudge": 60,
+    "_why": "Relieving someone of duty makes them a civilian: for a while (they're back in uniform after tempDays) or for good, dishonourably, which leaves a grudge."
+  },
+  "offer": { "baseYes": 0.35, "_why": "The captain can also invite a civilian to sign up; they say yes more often if they're dutiful, ambitious and like the captain." }
+}
