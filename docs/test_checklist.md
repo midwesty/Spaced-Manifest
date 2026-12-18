@@ -1221,3 +1221,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Jukebox: Dock Lights plays.
 - [ ] Walk with W while right-dragging: you never get stuck walking.
 - [ ] Voice note on Chrome: the whole recording is clear.
+## v0.229 — looking around
+- [ ] Installed app: click the room, move the mouse to turn, Esc frees it; open the jukebox: the mouse comes back.
+- [ ] Phone: the thumb stick walks; drag elsewhere to look.
+- [ ] Settings → Game Room: looking around changes the mode next time you enter.

@@ -2,6 +2,15 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.229.0",
+   "date": "Dec 17, 2026",
+   "title": "looking around in the Game Room, three ways",
+   "items": [
+    "Settings → Game Room: looking around: Automatic (the default): mouse look in the installed app, drag to look in a browser, and the thumb stick on touch screens. Drag to look: hold a mouse button and drag, as before. Mouse look: click the room once and moving the mouse turns you, no button held, like a PC game. Press Esc to get the mouse back. Opening anything (a table, the jukebox, the list) gives the mouse back too. Thumb stick: a stick at the bottom left walks you (push it further to go faster); drag anywhere else to look; tap the floor to walk there.",
+    "WASD and the arrow keys work the same in every mode. The hint at the bottom says what to do in the mode you're in."
+   ]
+  },
+  {
    "v": "v0.228.0",
    "date": "Dec 17, 2026",
    "title": "Game Room fixes from Mat's test night",

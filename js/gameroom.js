@@ -13,6 +13,8 @@ const FS = 1.5;   // figures are about 1.25 units tall; the room is in metres, s
 let OPEN = null;
 
 function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, music(), voice(), chat(text), credits(), fmt(n), emoteKey, wide }, done(info) }
+  const coarse = root.matchMedia && matchMedia('(pointer:coarse)').matches, app = root.matchMedia && matchMedia('(display-mode: standalone)').matches;   // v0.229: how you look around
+  const LOOK = o.ui.lookMode && o.ui.lookMode !== 'auto' ? o.ui.lookMode : coarse ? 'stick' : app ? 'mouse' : 'drag';
   if (OPEN) OPEN.close(); if (!T || !root.V3D || !root.V3D.ok) { o.ui.toast('This device can’t show the 3D room.'); return null; }
   const V = o.D.venue, v = o.venue, K = V.kinds[v.kind] || V.kinds.bar, RM = V.room, SIM = o.SIM, S = o.S, R = V.rules;
   const el = document.createElement('div'); el.className = 'groom'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', v.name);
@@ -30,7 +32,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     <div class="grcap" id="grcap" role="status" aria-live="polite"></div>
     <aside class="grside" id="grside" hidden></aside>
     <div class="grwheel" id="grwheel" hidden></div>
-    <div class="grhelp muted" id="grhelp">${matchMedia('(pointer:coarse)').matches ? 'Tap the floor to walk · drag to look around' : 'WASD or arrows to walk (Shift runs) · drag to look · ' + esc(String(o.ui.useKey || 'e').toUpperCase()) + ' uses · hold ' + esc(String(o.ui.emoteKey || 't').toUpperCase()) + ' for emotes'}</div>`;
+    <div class="grhelp muted" id="grhelp"></div>${LOOK === 'stick' ? '<div class="grstick" id="grstick" role="application" aria-label="Thumb stick: drag to walk"><div class="grknob"></div></div>' : ''}`;
   document.body.appendChild(el); document.body.classList.add('inroom');
   const host = el.querySelector('#grhost');
   // ---------- 3D ----------
@@ -114,12 +116,27 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     if (C.mode === 'top') { ceil.visible = false; } else { ceil.visible = true; px = Math.max(-W2 + 0.3, Math.min(W2 - 0.3, px)); pz = Math.max(-D2 + 0.3, Math.min(D2 - 0.3, pz)); py = Math.min(H - 0.2, py); }
     cam.position.set(px, py, pz); cam.lookAt(C.tx, C.ty, C.tz); }
   // ---------- input ----------
-  const keys = {}; let drag = null, pinch = null;
+  const keys = {}; let drag = null, pinch = null, stick = { x: 0, y: 0 }, locked = false;
+  function helpText() { const h = el.querySelector('#grhelp'); if (!h) return; const U = esc(String(o.ui.useKey || 'e').toUpperCase()), E = esc(String(o.ui.emoteKey || 't').toUpperCase());
+    h.textContent = LOOK === 'stick' ? 'Thumb stick (bottom left) to walk · drag to look · tap the floor to walk there' : LOOK === 'mouse' ? (locked ? 'Move the mouse to look · WASD to walk (Shift runs) · ' + U + ' uses · hold ' + E + ' for emotes · Esc frees the mouse' : 'Click the room to look around with the mouse · WASD to walk · ' + U + ' uses') : 'WASD or arrows to walk (Shift runs) · drag to look · ' + U + ' uses · hold ' + E + ' for emotes'; }
+  // v0.229: mouse look: click the room and the mouse turns you, no button held; Esc gives it back
+  const plc = () => { locked = document.pointerLockElement === cv; if (!locked) for (const k in keys) if (k !== 'shift') { /* keep walking keys as they are */ } helpText(); };
+  document.addEventListener('pointerlockchange', plc);
+  cv.addEventListener('mousemove', e => { if (!locked) return; C.yaw -= e.movementX * 0.0035; C.pitch = Math.max(0.05, Math.min(1.35, C.pitch + e.movementY * 0.0025)); });
+  const unlock = () => { if (document.pointerLockElement === cv && document.exitPointerLock) document.exitPointerLock(); };
+  // v0.229: the thumb stick on phones
+  setTimeout(() => { const sk = el.querySelector('#grstick'); if (!sk) return; const kn = sk.querySelector('.grknob'); let id = null;
+    const mv = e => { const r = sk.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R0 = r.width / 2; let x = (e.clientX - cx) / R0, y = (e.clientY - cy) / R0; const L = Math.hypot(x, y); if (L > 1) { x /= L; y /= L; } stick = { x, y }; kn.style.transform = `translate(${x * R0 * 0.6}px, ${y * R0 * 0.6}px)`; };
+    sk.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); id = e.pointerId; try { sk.setPointerCapture(id); } catch (x) {} mv(e); if (me.sit) stand(); });
+    sk.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
+    const up = e => { if (e.pointerId !== id) return; id = null; stick = { x: 0, y: 0 }; kn.style.transform = ''; }; sk.addEventListener('pointerup', up); sk.addEventListener('pointercancel', up); }, 0);
   const ray = new T.Raycaster();
   function floorAt(e) { const rc = cv.getBoundingClientRect(), v2 = new T.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1); ray.setFromCamera(v2, cam); const pl = new T.Plane(new T.Vector3(0, 1, 0), 0), pt = new T.Vector3(); return ray.ray.intersectPlane(pl, pt) ? pt : null; }
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, moved: 0, id: e.pointerId }; });
   cv.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy); if (pinch) return; C.yaw -= dx * 0.006; C.pitch = Math.max(0.05, Math.min(1.35, C.pitch + dy * 0.004)); });
-  cv.addEventListener('pointerup', e => { if (drag && drag.moved < 8 && (e.button === 0 || e.pointerType !== 'mouse')) { const pt = floorAt(e); if (pt) { me.walkTo = { x: pt.x, z: pt.z }; if (me.sit) stand(); } } drag = null; });
+  cv.addEventListener('pointerup', e => { if (LOOK === 'mouse' && e.pointerType === 'mouse' && !locked && drag && drag.moved < 8 && e.button === 0 && cv.requestPointerLock) { drag = null; try { const pr = cv.requestPointerLock(); if (pr && pr.catch) pr.catch(() => {}); } catch (x) {} return; }
+    if (locked) { drag = null; return; }
+    if (drag && drag.moved < 8 && (e.button === 0 || e.pointerType !== 'mouse')) { const pt = floorAt(e); if (pt) { me.walkTo = { x: pt.x, z: pt.z }; if (me.sit) stand(); } } drag = null; });
   cv.addEventListener('wheel', e => { e.preventDefault(); C.dist = Math.max(2.2, Math.min(14, C.dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
   cv.addEventListener('touchstart', e => { if (e.touches.length === 2) pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }, { passive: true });
   cv.addEventListener('touchmove', e => { if (e.touches.length === 2 && pinch) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); C.dist = Math.max(2.2, Math.min(14, C.dist * pinch / d)); pinch = d; } }, { passive: true });
@@ -128,10 +145,12 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   function onKey(e, down) { if (typing() || document.querySelector('.pj-overlay, .sheet-back')) { for (const k in keys) keys[k] = false; return; } const k = e.key.toLowerCase(), EK = (o.ui.emoteKey || 't').toLowerCase();
     if (k === EK) { e.preventDefault(); if (down && !e.repeat && wheel.hidden) openWheel(true); else if (!down && wheel.dataset.hold === '1') pickWheel(); return; }
     if (!wheel.hidden) { if (down && /arrow/.test(k)) { e.preventDefault(); moveWheel(k === 'arrowright' || k === 'arrowdown' ? 1 : -1); } else if (down && k === 'enter') { e.preventDefault(); pickWheel(); } else if (down && k === 'escape') { e.preventDefault(); closeWheel(); } return; }
+    if (down && k === 'escape' && (locked || document.pointerLockElement === cv)) { e.preventDefault(); unlock(); return; }   // v0.229: Esc gives the mouse back first
     if (down && k === 'escape' && !el.querySelector('#grside').hidden) { e.preventDefault(); toggleList(false); return; }
     if (down && k === String(o.ui.useKey || 'e').toLowerCase()) { e.preventDefault(); useNear(); return; }
     if (o.ui.ptt && k === String(o.ui.pttKey || 'v').toLowerCase()) { e.preventDefault(); if (!e.repeat) o.ui.ptt(down); return; }   // v0.225: hold to talk
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift', 'q'].includes(k)) { keys[k] = down; if (down && me.sit && ['w', 's', 'a', 'd', 'arrowup', 'arrowdown'].includes(k)) stand(); if (/arrow|^[wasd]$/.test(k) && e.target === document.body) e.preventDefault(); } }
+  helpText();
   const kd = e => onKey(e, true), ku = e => onKey(e, false); root.addEventListener('keydown', kd); root.addEventListener('keyup', ku);
   // v0.228: a key let go while something else had focus (Chrome's right-click menu, another window, a panel) must never leave you walking
   const letGo = () => { for (const k in keys) keys[k] = false; }; cv.addEventListener('contextmenu', e => { e.preventDefault(); letGo(); });
@@ -140,7 +159,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   // ---------- moving ----------
   function blocked(x, z) { if (x < -W2 + 0.35 || x > W2 - 0.35 || z < -D2 + 0.6 || z > D2 - 0.35) return true; for (const c of colliders) if (x > c.x0 - 0.25 && x < c.x1 + 0.25 && z > c.z0 - 0.25 && z < c.z1 + 0.25) return true; return false; }
   function stepMe(dt) {
-    let fx = 0, fz = 0; const f = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0), sd = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+    let fx = 0, fz = 0; const f = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) - (Math.abs(stick.y) > 0.15 ? stick.y : 0), sd = (keys.d ? 1 : 0) - (keys.a ? 1 : 0) + (Math.abs(stick.x) > 0.15 ? stick.x : 0);
     if (keys.arrowleft) C.yaw += dt * 1.8; if (keys.arrowright) C.yaw -= dt * 1.8;
     if (f || sd) { me.walkTo = null; fx = Math.sin(C.yaw) * f - Math.cos(C.yaw) * sd; fz = Math.cos(C.yaw) * f + Math.sin(C.yaw) * sd; }
     else if (me.walkTo) { const dx = me.walkTo.x - me.x, dz = me.walkTo.z - me.z, d = Math.hypot(dx, dz); if (d < 0.15) { me.walkTo = null; if (me.after) { const a = me.after; me.after = null; a(); } } else { fx = dx / d; fz = dz / d; } }
@@ -154,7 +173,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   function useNear(it) { it = it || nearest(); if (!it) { o.ui.toast('Nothing to use right here. Walk up to something, or open 👥 In the room.'); return; } use(it); }
   function goUse(it) { const tx = it.type === 'bar' ? it.x : it.type === 'viewport' ? me.x : it.type === 'tv' ? it.x : it.x - Math.sin(it.rot || 0) * 1.1, tz = it.type === 'bar' ? it.z - 1.6 : it.type === 'viewport' ? -D2 + 1.4 : it.type === 'tv' ? it.z - 3.5 : it.z - Math.cos(it.rot || 0) * 1.1;
     if (me.sit) stand(); me.walkTo = { x: tx, z: tz }; me.after = () => { me.yaw = Math.atan2(it.x - me.x, it.z - me.z); use(it); }; }
-  function use(it) { o.ui.sound('click'); for (const k in keys) keys[k] = false;   // v0.228: opening anything stops walking
+  function use(it) { o.ui.sound('click'); for (const k in keys) keys[k] = false; unlock();   // v0.228: opening anything stops walking
 
     if (it.use === 'bar') return barMenu();
     if (it.use === 'jukebox') return o.ui.jukebox ? o.ui.jukebox() : o.ui.music();
@@ -340,7 +359,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   el.querySelector('#grleave').onclick = () => close(true);
   cv.tabIndex = 0;
   o.ui.announce('You walk into ' + v.name + '. ' + (crowd.length ? crowd.length + ' people here.' : 'Nobody else is here right now.') + ' Open In the room for a list of everything.');
-  function close(byUser) { if (!alive) return; alive = false; clearInterval(pillT); tvStop(); for (const q of others.values()) q.tag.remove(); ro.disconnect(); root.removeEventListener('keydown', kd); root.removeEventListener('blur', letGo); document.removeEventListener('visibilitychange', visL); document.removeEventListener('focusin', focL); root.removeEventListener('keyup', ku); try { r.dispose(); r.forceContextLoss(); } catch (e) {} el.remove(); document.body.classList.remove('inroom'); OPEN = null; if (o.done) o.done({ byUser }); }
+  function close(byUser) { if (!alive) return; alive = false; clearInterval(pillT); unlock(); document.removeEventListener('pointerlockchange', plc); tvStop(); for (const q of others.values()) q.tag.remove(); ro.disconnect(); root.removeEventListener('keydown', kd); root.removeEventListener('blur', letGo); document.removeEventListener('visibilitychange', visL); document.removeEventListener('focusin', focL); root.removeEventListener('keyup', ku); try { r.dispose(); r.forceContextLoss(); } catch (e) {} el.remove(); document.body.classList.remove('inroom'); OPEN = null; if (o.done) o.done({ byUser }); }
   OPEN = { close, el, emote, presence, setOthers, sayInRoom, caption, roomLog, mePos: () => ({ x: me.x, z: me.z }), others: () => [...others.values()].map(q => ({ id: q.id, cap: q.cap, x: q.x, z: q.z })), tvNow: () => TV.el ? { id: TV.id, list: TV.list, t0: TV.t0 } : null, tvSync: ref => { if (!ref) { if (TV.el && TV.remote) tvStop(); return; } if (TV.el && TV.id === ref.id && TV.list === ref.list) return; const off = Math.max(0, Math.round((Date.now() - ref.t0) / 1000)); tvStart({ id: ref.id, list: ref.list, start: off }); TV.remote = true; }, crowdData: () => crowd.map(n => ({ pid: n.pid, name: n.name, act: n.act, look: n.look || null })), use: id => { const it = usable.find(x => x.id === id); if (it) use(it); }, debug: () => ({ crowd: crowd.map(n => ({ pid: n.pid, spot: n.spot, sit: n.sit, walking: !!n.walking })), me: { x: me.x, z: me.z, sit: !!me.sit, held: me.held, emote: me.emote }, near: (nearest() || {}).id || null, cam: C.mode, tv: TV.el ? { id: TV.id, list: TV.list, pop: TV.pop, hide: TV.hide, tf: TV.el.style.transform.slice(0, 20) } : null }), tvStart: u => { const p = ytParse(u); if (p) tvStart(p); return p; }, tvPanel: () => tvPanel(), ytParse, walkTo: (x, z) => { me.walkTo = { x, z }; }, place: (x, z) => { me.x = x; me.z = z; me.walkTo = null; }, list: on => toggleList(on), wheel: on => on ? openWheel(false) : closeWheel(), credits };
   return OPEN;
 }

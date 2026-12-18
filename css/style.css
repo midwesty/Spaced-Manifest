@@ -675,3 +675,6 @@ body.calm .plview .plcap { transition:none }
 .groom .grpills { padding:6px 0; border-bottom:1px solid #ffffff18 } .groom .grpills:last-child { border-bottom:0 }
 .groom .grtv.pop { z-index:11 }
 @media (max-width: 640px) { .groom .grpill { top:calc(var(--grtop, 58px) + 8px + env(safe-area-inset-top, 0px)); left:auto; right:8px; transform:none; max-width:70vw } }
+/* v0.229 the thumb stick */
+.groom .grstick { position:absolute; left:18px; bottom:calc(70px + env(safe-area-inset-bottom, 0px)); width:120px; height:120px; border-radius:50%; background:#ffffff14; border:2px solid #ffffff40; z-index:3; touch-action:none; display:flex; align-items:center; justify-content:center }
+.groom .grknob { width:52px; height:52px; border-radius:50%; background:#7fd3ffaa; border:2px solid #fff; pointer-events:none; transition:transform .05s }

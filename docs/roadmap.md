@@ -66,7 +66,7 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
     - song uploads up to about 40 MB each, 1 GB for the whole fleet
     - the pool finish card (who won and how, stats, Play again / Rematch / Leave)
     - the media pill (TV and jukebox controls) in every top bar, including inside games
-  - **Batch 2, controls:** looking around, three ways:
+  - **Batch 2, controls (v0.229 built):** looking around, three ways:
     - Drag to look: hold a mouse button and drag, as now, without the stuck-walk bug or the right-click menu.
     - Mouse look (desktop): click the room once and the mouse turns you with no button held, like a PC game; Esc gives the mouse back.
     - Phones: a thumb stick on the left to walk, and drag on the right to look.

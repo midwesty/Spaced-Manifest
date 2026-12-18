@@ -1,5 +1,12 @@
 # Build log
 
+## v0.229.0 — looking around in the Game Room, three ways (Dec 17, 2026)
+- **Settings → Game Room: looking around**:
+  - **Automatic** (the default): mouse look in the installed app, drag to look in a browser, and the thumb stick on touch screens.
+  - **Drag to look**: hold a mouse button and drag, as before.
+  - **Mouse look**: click the room once and moving the mouse turns you, no button held, like a PC game. Press Esc to get the mouse back. Opening anything (a table, the jukebox, the list) gives the mouse back too.
+  - **Thumb stick**: a stick at the bottom left walks you (push it further to go faster); drag anywhere else to look; tap the floor to walk there.
+- WASD and the arrow keys work the same in every mode. The hint at the bottom says what to do in the mode you're in.
 ## v0.228.0 — Game Room fixes from Mat's test night (Dec 17, 2026)
 - **Pool balls roll properly.** Each ball turns by how far it actually travels, in the direction it's going, and stops when it stops. (Before, every ball spun in place for as long as anything was moving.)
 - **Pick any pool opponent.** In one-opponent games (8-ball, 9-ball, Space Pool, Blitzards) ticking someone swaps them in; cutthroat lets you tick two.
