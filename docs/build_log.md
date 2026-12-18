@@ -1,5 +1,13 @@
 # Build log
 
+## v0.252.0 — robots in the world (Dec 18, 2026)
+- **Every station and village market has a 🤖 Robots section**: a few ready-built AutoMachs for sale each week (credits), the robots working for that place, and our own AutoMachs to sell. You need room in a Robotics bay to buy one.
+- **Robotics yards**: some places are yards, with an extra (often ★ top-tier) robot for sale; while we're in a yard's system, ★ parts can be fitted without our own robotics engineer.
+- **Faction stances on robot rights**: each place believes AutoMachs are people, treats them as property, or doesn't care. Places that believe they're people sell none and won't buy ours.
+- **Buying a robot's freedom** (150 credits): the place's factions warm or cool to us depending on their stance; sometimes the freed AutoMach asks to come with us as **free, paid crew**.
+- **Free AutoMachs** now and then ask to join at a station (the inbox has it). Free ones are paid like crew and **can never be sold**; an AutoMach that's become aware refuses to be sold.
+- **Dormant AutoMachs** sometimes turn up in salvage from deep-space finds: wake them from Crew → AutoMachs. They remember fragments of a past owner.
+- Owned AutoMachs aren't paid; free ones are. Numbers and stances: data/automachs.json (world).
 ## v0.251.0 — AutoMachs at work: charge, wear, power, powering down (Dec 18, 2026)
 - **Charge**: about 20 hours of work on a charge (a Long-life cell stretches it), then 4 hours docked in a working Robotics bay to fill up. Idle ones drain slowly. While charging they don't work; the list shows 🔋 charge and "Charging in the bay". On missions they charge themselves.
 - **Wear** builds up with work. A robotics tech (or engineer) in a bay repairs it each day for a few parts; a badly worn AutoMach works at half speed until it's fixed (the log says so once).

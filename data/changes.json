@@ -2,6 +2,20 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.252.0",
+   "date": "Dec 18, 2026",
+   "title": "robots in the world",
+   "items": [
+    "Every station and village market has a 🤖 Robots section: a few ready-built AutoMachs for sale each week (credits), the robots working for that place, and our own AutoMachs to sell. You need room in a Robotics bay to buy one.",
+    "Robotics yards: some places are yards, with an extra (often ★ top-tier) robot for sale; while we're in a yard's system, ★ parts can be fitted without our own robotics engineer.",
+    "Faction stances on robot rights: each place believes AutoMachs are people, treats them as property, or doesn't care. Places that believe they're people sell none and won't buy ours.",
+    "Buying a robot's freedom (150 credits): the place's factions warm or cool to us depending on their stance; sometimes the freed AutoMach asks to come with us as free, paid crew.",
+    "Free AutoMachs now and then ask to join at a station (the inbox has it). Free ones are paid like crew and can never be sold; an AutoMach that's become aware refuses to be sold.",
+    "Dormant AutoMachs sometimes turn up in salvage from deep-space finds: wake them from Crew → AutoMachs. They remember fragments of a past owner.",
+    "Owned AutoMachs aren't paid; free ones are. Numbers and stances: data/automachs.json (world)."
+   ]
+  },
+  {
    "v": "v0.251.0",
    "date": "Dec 18, 2026",
    "title": "AutoMachs at work: charge, wear, power, powering down",

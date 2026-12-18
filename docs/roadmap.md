@@ -103,7 +103,8 @@ Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
     - [x] 7. Life events: wedding drama, big birthdays and coming of age, big names, Gale Net (v0.249) → **check in with Mat**
     - [x] 8. Robotics bay and the AutoMach builder (v0.250)
     - [x] 9. AutoMachs at work: charge, wear, power, powering down, built-for-the-job speed (v0.251)
-    - [ ] 10. Robots in the world (buying, free, salvage, freeing) · 11. DNA/Mind Vault · 12. Sentience arc + robot-rights views · 13. Mind upload · 14. Companions → check in
+    - [x] 10. Robots in the world: markets and yards, selling, freeing, free AutoMachs, dormant salvage, faction stances (v0.252)
+    - [ ] 11. DNA/Mind Vault · 12. Sentience arc + robot-rights views · 13. Mind upload · 14. Companions → check in
     - [ ] 15. Scrap Pit (door, dome, endless Gauntlet) · 16. Scrap Pit with fleetmates → check in
     - [ ] 17. Hull Running prototype (all four chassis, one track, NPC racers, auto-sim) → stop for Mat to test
   - [x] 7. Bigger songs: fleet sheet version 7 (v0.244)

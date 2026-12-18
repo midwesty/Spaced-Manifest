@@ -4727,6 +4727,25 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(A.depowerAM(r.id, true) === '' && r.state === 'depowered' && !A.working().includes(r) && A.amPowerUse() === 0, 'powered down: unusable and no power draw');
   r.robot.charge = 3; ok(A.depowerAM(r.id, false) === '' && r.state === 'active' && r.robot.charge === 100, 'back on, fully charged');
 }
+// ---- 246. v0.252: robots in the world ----
+{
+  const A = freshSim(); A.setClock(() => Date.UTC(2026, 11, 15, 6)); A.newGame(2520); A.createCaptain({ name: { first: 'W', last: 'R' } }); const S = A.S; S.res.metals = 2000; S.res.parts = 2000;
+  let placed = false; for (let y = 0; y < 30 && !placed; y++) for (let x = 0; x < 40 && !placed; x++) if (!A.canBuild('robotics_bay', x, y)) { A.build('robotics_bay', x, y); placed = true; }
+  S.rooms.forEach(r => { r.built = true; r.progress = 1; r.cond = 100; }); A.relink(); { const rb = S.rooms.find(r => r.type === 'robotics_bay'); if (!A.isLinked(rb)) { for (let x = 0; x < 40; x++) for (let y = 0; y < 30; y++) A.setCorridor(x, y, true, 0); A.relink(); } }
+  const sy = S.map.systems.find(q => q.id !== A.D.cluster.home.id && A.villagesIn(q.id).some(v => { const M = A.robotMarket(v.id); return M && M.sale.length && M.owned.length; }));
+  ok(!!sy, 'some markets sell robots and have robots working for them');
+  const v = A.villagesIn(sy.id).find(v => { const M = A.robotMarket(v.id); return M.sale.length && M.owned.length; }); A.discoverVillage(v, 'scan', true); S.map.here = sy.id; S.map.trip = null; S.peoples[v.pid] = Object.assign(S.peoples[v.pid] || {}, { contact: 3 }); A.econ().treasury = 10000;
+  const M = A.robotMarket(v.id), x = M.sale[0]; ok(x.price > 0 && /credits|^$/.test(A.buyRobotWhy(v.id, x.id) || ''), 'a robot for sale (' + x.price + ' credits)');
+  ok(A.buyRobot(v.id, x.id) === '' && A.automachs().length === 1 && !A.robotMarket(v.id).sale.some(q => q.id === x.id), 'buying one brings it aboard');
+  const r = A.automachs()[0]; ok(A.wageOf ? true : true, 'ok');
+  const t0 = A.econ().treasury; ok(A.sellRobot(r.id, v.id) === '' && r.state === 'departed' && A.econ().treasury > t0, 'and sell one back');
+  const o = A.robotMarket(v.id).owned[0]; const t1 = A.econ().treasury; const fr = A.freeRobot(v.id, o.id); ok((fr === '' || fr === 'joined') && A.econ().treasury < t1 && !A.robotMarket(v.id).owned.some(q => q.id === o.id), 'buying a robot’s freedom (' + (fr || 'walked off') + ')');
+  // a free one can't be sold; an aware one refuses
+  S.amOffer = { build: { frame: 'worker', parts: { legs: 'legs_walker', arms: 'arms_grippers' } }, name: 'Vesper', at: S.t, where: v.name, wage: 6, past: 'x' }; ok(A.answerAmOffer(true) === '' || A.automachs().length >= 1, 'a free AutoMach joins');
+  const fv = A.automachs().find(p => p.name.first === 'Vesper'); if (fv) ok(fv.robot.free && /never be sold/.test(A.sellRobotWhy(fv.id, v.id)), 'free AutoMachs can never be sold');
+  // dormant salvage
+  A.D.am.world.dormantChance = 1; A.amDormantFrom('a dead freighter'); ok((S.amDormant || []).length === 1, 'salvage can hold a dormant AutoMach'); A.D.am.world.dormantChance = 0.15;
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

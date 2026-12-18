@@ -1311,3 +1311,7 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Give an AutoMach a job in a room it's built for: full speed; elsewhere the list warns "half speed".
 - [ ] Over a day its charge falls, it docks to charge for a few hours, then goes back to work.
 - [ ] Power down: it disappears from the people picker and stops drawing power; Power up: fully charged.
+## v0.252 — robots in the world
+- [ ] A station market shows 🤖 Robots: for sale, working here, sell ours; buy one (needs bay room); sell one back.
+- [ ] Buy a robot's freedom: credits go, the faction reacts; sometimes it joins as free paid crew.
+- [ ] A dormant AutoMach from salvage shows under Crew → AutoMachs with Wake it.
