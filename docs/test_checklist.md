@@ -4,6 +4,16 @@ Plain-language list of everything built since Mat last tested (v0.5). Tick as yo
 Tip: Menu → admin tools can add resources or skip time if something takes too long to reach.
 
 
+
+## v0.262 (Hull Running prototype 2)
+- [ ] Start a race (Game Room → Hull Running). If you're not in the lead, the racers ahead have already claimed routes: their flags are on the track, and a full route is greyed out.
+- [ ] Spend minor moves (Vent heat, Charge boost, Trim glide...): the clock counts down and the bars change; then Go.
+- [ ] Watch a stretch: everyone ends spread out where their time puts them; the strip along the top matches.
+- [ ] Grab a 📦 crate, Prep weapon, then Fire it as your major move at someone close.
+- [ ] Every mishap shows why (over the runner, in This stretch, in What happened).
+- [ ] Cameras: Follow me, Leader, Overview. Wide screen: left column with everyone's bars.
+- [ ] Reduced motion: no particles, no spins; the race still runs and reads out.
+
 ## v0.261
 - [ ] Take the helm of a station or seed ship: open a crew card → 🚀 Transfer → our ship. They (and family) arrive aboard; the station loses them.
 - [ ] At that helm, Captain's orders (e.g. Praise) work with the captain away.

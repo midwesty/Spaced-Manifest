@@ -810,3 +810,23 @@ body.inmenu .sheet-back { z-index:9100 }
 .groom .grtv.cam .grcamhost { position:absolute; inset:0 }
 .groom .grtv.cam .grcamhost canvas { width:100% !important; height:100% !important; display:block }
 .groom .grtv.cam .grcamcap { position:absolute; left:0; right:0; bottom:0; margin:0; padding:4px 8px; font-size:15px; background:#000a; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+/* v0.262: Hull Running prototype 2 */
+#battle.hrun .hrleft { flex: 0 0 360px; border-left: 0; border-right: 1px solid #22303e; }
+#battle.hrun .hrstrip { position: absolute; left: 12px; right: 12px; top: 8px; height: 26px; border-radius: 13px; background: #0a0e13cc; border: 1px solid #22303e; z-index: 2; pointer-events: none; }
+#battle.hrun .hrtick { position: absolute; top: 0; bottom: 0; border-left: 1px solid #2c3a48; font-size: .7rem; padding-left: 3px; color: #8a9aa8; line-height: 26px; }
+#battle.hrun .hrdot { position: absolute; top: 3px; transform: translateX(-50%); font-size: 1rem; line-height: 20px; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+#battle.hrun .hrdot.me { font-size: 1.25rem; top: 1px; outline: 2px solid #f0a63a; outline-offset: 1px; border-radius: 4px; }
+#battle.hrun .hrcams { position: absolute; right: 12px; top: 42px; display: flex; gap: 4px; z-index: 2; flex-wrap: wrap; justify-content: flex-end; }
+#battle.hrun .hrcams [aria-pressed="true"] { background: #f0a63a; color: #111; }
+#battle.hrun .hrbar { display: grid; grid-template-columns: 78px 1fr 30px; gap: 6px; align-items: center; font-size: .82rem; margin: 3px 0; }
+#battle.hrun .hrbar b { text-align: right; font-weight: 600; }
+#battle.hrun .hrminibars .hrbar { grid-template-columns: 70px 1fr 26px; font-size: .74rem; margin: 1px 0; }
+#battle.hrun .hrminibars .bbar.big { height: 5px; }
+#battle.hrun .hrkind { display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 6px; border: 2px solid var(--kc); color: var(--kc); background: #0a0e13; font-weight: 700; flex: 0 0 auto; }
+#battle.hrun .hrway.full { opacity: .55; }
+#battle.hrun .hrminors { display: flex; flex-wrap: wrap; gap: 4px; }
+#battle.hrun .hrpos { margin: 0; padding-left: 22px; font-size: .88rem; }
+#battle.hrun .hrpos li { margin: 3px 0; } #battle.hrun .hrpos li.me { font-weight: bold; }
+#battle.hrun .hrlegend li { display: flex; gap: 6px; align-items: center; margin: 3px 0; font-size: .85rem; }
+#battle.hrun .hrwhat { margin: 0; padding-left: 22px; font-size: .82rem; max-height: 40vh; overflow-y: auto; }
+@media (max-width: 760px) { #battle.hrun .hrcams { top: 40px; } #battle.hrun .hrcams .btn { padding: 2px 6px; font-size: .75rem; } }

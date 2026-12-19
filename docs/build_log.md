@@ -1,5 +1,19 @@
 # Build log
 
+## v0.262.0 — Hull Running prototype 2: major and minor moves (Dec 18, 2026)
+- **The leader picks first**: each stretch, racers claim routes in race order. Every route has room for only so many (2 or 3); a full one is greyed out and flagged FULL on the track, with little flags in the colours of whoever claimed it.
+- **Your own clock**: 3 minor moves a stretch, done right away, no rush: ♨ Vent heat, ⚓ Power to grip, ⚡ Charge boost, 🪽 Trim glide, 🎯 Prep weapon, 🧴 Use item. Then your major move: route, throttle (Safe, Push, Redline, or ⚡ Boost when the bar is full enough) and one move or Fire.
+- **Machine bars** for every racer: 🔥 Heat, 🔋 Power, ⚡ Boost, 🪽 Glide (spent on airtime for a longer, safer jump).
+- **Crates and weapons** (original names): 📦 crates sit on some routes each lap. Rivet Volley, Static Net, Grease Slick, Smoke Can, Magnet Mine (prep, then fire), Coolant Can and Power Cell (use on yourself).
+- **Real positions**: racers end each stretch where their time puts them, spread out along the track; a race strip along the top shows everyone's place (shape + colour).
+- **Every route drawn**: each in its own look and colour (ramp, roof, duct, rail, steam, engine wash, leap, rim, mast...), with a legend; your pick glows with chevrons.
+- **A living track**: steam vents puff, the engine wash streams across, sparks fly from the seams, lights blink, the engines glow.
+- **Moves and weapons animated**: the Crawler's Pounce springs on the racer ahead and drags them down with its legs; bombs go off behind, rivets and nets fly, slicks and smoke are left behind, Stomp sends out shock rings, Wall Skitter runs up the side.
+- **Incidents with causes**: every mishap says why (caught by a steam blast, bumped by Kit, lost it in Vex's Grease Slick, overheated), over the runner in 3D, in This stretch, in What happened, and read out.
+- **Better runners**: a finned Skimmer with a thruster, a six-legged Crawler that walks, a tracked Grinder with a plow and exhaust, a spring-loaded Bounder with vanes that open in the air. Name tags over each.
+- **Cameras**: Follow me, Leader, Overview. Wide screens get a left column with everyone's bars, What happened and the route legend.
+- Balance pass so no throttle style always wins. Still a prototype: every name and number is a placeholder for Mat. Multiplayer with fleetmates is next, after you've tried this.
+
 ## v0.261.0 — helm transfers, robot cards for sale, TV links and cameras, real bodies at Hot Dose (Dec 18, 2026)
 - **Transfer from any helm**: at a station, seed ship or colony you control, a person's card now has 🚀 Transfer: send them (and their family) to our ship or to any other station or seed ship we hold. Captain's orders and the captain's hand work there too: the captain gives them remotely, from their own helm.
 - **AutoMachs for sale**: tap a robot's name in a market's Robots section to see its full card first: picture, frame, weight and slots, every stat, the rooms it suits and every part. Buy from the card, or go back.

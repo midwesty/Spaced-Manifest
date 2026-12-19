@@ -1598,6 +1598,20 @@
    "_placeholder": true
   },
   {
+   "id": "panel:hrclock",
+   "cat": "crew",
+   "title": "Major and minor moves",
+   "text": "Each stretch, the leader claims a route first: a route only has room for so many. Then it's your clock: minor moves (vent heat, power to grip, charge boost, trim glide, prep a weapon) happen at once, as many as your clock allows. Then pick your major move (route, throttle, one move or weapon) and Go. No rush: nothing happens until you press Go.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:hrweapons",
+   "cat": "crew",
+   "title": "Crates and weapons",
+   "text": "Routes with a 📦 crate give you an item when you run them. Weapons need a Prep weapon minor move first, then fire one as your major move. Coolant and power cells are used on yourself with Use item.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

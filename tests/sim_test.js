@@ -4851,6 +4851,22 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(A.giveOrder(q.id, 'praise', 1) === '', 'orders from afar at a station without the captain aboard');
   delete A.S.station; ok(A.giveOrder(q.id, 'praise', 1) !== '', 'on a ship, the captain still has to be aboard');
 }
+// ---- 254. v0.262: Hull Running prototype 2: route room, the leader first, minor moves, crates and weapons, real positions ----
+{
+  const A = freshSim(); A.newGame(2620); A.createCaptain({ name: { first: 'H', last: 'R' } }); const HR = require('../js/hullrun.js'), H = A.D.hr;
+  const run = seed => { const su = A.hrSetup('crawler', 2); su.seed = seed; const R = HR.create(su, H); let full = false, fired = 0, picked = 0, spread = 0, causes = 0;
+    while (!R.done) { HR.planAhead(R, 'me'); const pv = HR.preview(R, 'me'); if (pv.ways.some(w => w.full)) { full = true; const fw = pv.ways.find(w => w.full); ok(HR.plan(R, 'me', { throttle: 'push', way: fw.id, strict: true }) !== '', 'a full route is refused'); }
+      if (pv.minors.find(m => m.id === 'vent' && !m.why)) HR.minor(R, 'me', 'vent'); HR.plan(R, 'me', 'auto'); const ev = HR.resolve(R); fired += ev.filter(e => e.fire).length; picked += ev.filter(e => e.pickup).length; causes += ev.filter(e => (e.mishap || e.spin) && e.cause).length;
+      ok(ev.every(e => !(e.mishap || e.spin) || e.cause), 'every incident has a cause'); const us = ev.map(e => e.u1); spread = Math.max(spread, Math.max(...us) - Math.min(...us));}
+    return { R, full, fired, picked, spread, causes }; };
+  const a = run(77), b = run(77); ok(JSON.stringify(HR.result(a.R)) === JSON.stringify(HR.result(b.R)), 'same seed, same plans, same race');
+  let anyFull = false, anyFire = 0, anyPick = 0, anySpread = 0; for (let s = 1; s < 25; s++) { const x = run(s * 31); anyFull = anyFull || x.full; anyFire += x.fired; anyPick += x.picked; anySpread = Math.max(anySpread, x.spread); }
+  ok(anyFull && anyFire > 0 && anyPick > 0 && anySpread > 0.1, 'routes fill up, crates get picked up, weapons get fired, the field spreads out (' + [anyFull, anyFire, anyPick, anySpread.toFixed(2)] + ')');
+  const R = HR.create(A.hrSetup('skimmer', 1), H), me = R.racers.find(r => r.id === 'me'); me.heat = 40; me.power = 100;
+  ok(HR.minor(R, 'me', 'vent') === '' && me.heat === 15 && me.ticks === 2, 'vent heat takes a tick off your clock'); HR.minor(R, 'me', 'charge'); HR.minor(R, 'me', 'trim'); ok(me.ticks === 0 && HR.minor(R, 'me', 'grip') !== '', 'the clock runs out');
+  ok(HR.minor(R, 'me', 'arm') !== '', 'nothing to prep without a weapon'); me.item = 'rivet_volley'; me.ticks = 1; ok(HR.minor(R, 'me', 'arm') === '' && me.armed && HR.preview(R, 'me').moves.some(m => m.id === 'fire'), 'a prepped weapon can be fired as the major move');
+  me.boost = 10; ok(!HR.preview(R, 'me').throttles.includes('boost'), 'boost needs a full enough bar');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

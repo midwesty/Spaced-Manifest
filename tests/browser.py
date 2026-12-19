@@ -333,6 +333,9 @@ def steps(pg, name):
     if 'Scrap Pit' not in pg.inner_text('.sheet'): errors.append(f'{name}: the Scrap Pit screen did not open')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     pg.evaluate("UI_DEBUG.openHullRun()"); pg.wait_for_selector('#hrstart'); pg.click('#hrstart'); pg.wait_for_selector('#hrgo')   # v0.259: a Hull Running stretch
+    if pg.locator('[data-hrmin="charge"]').count(): pg.click('[data-hrmin="charge"]'); pg.wait_for_timeout(150)   # v0.262: a minor move on your own clock
+    if '2 minor moves left' not in pg.inner_text('#hrpanel'): errors.append(f'{name}: Hull Running: a minor move did not use your clock')
+    pg.click('#hrgo'); pg.wait_for_selector('#hrskip'); pg.click('#hrskip'); pg.wait_for_selector('#hrgo')
     pg.click('#hrauto'); pg.wait_for_selector('#hrskip'); pg.click('#hrskip'); pg.wait_for_selector('#hrgo')
     pg.screenshot(path=f'{SHOTS}/{name}_5q_hullrun.png', full_page=False)
     pg.once('dialog', lambda d: d.accept()); pg.click('#hrquit'); pg.wait_for_timeout(300)
@@ -1787,6 +1790,7 @@ def steps(pg, name):
         if pg.locator('.sheet').count(): pg.keyboard.press('Escape')
     else: errors.append(f'{name}: no Supply my ships order on the station card')
     # v0.153: send a captured ship somewhere else
+    pg.evaluate("(() => { try { SIM.recallLeave(); } catch (e) {} if (!SIM.ferryPilots().length) { const p = SIM.S.order.map(i => SIM.S.people[i]).find(q => !q.isCaptain && !q.child && !q.robot && ['asleep', 'ashore', 'active'].includes(q.state)); if (p) { p.state = 'active'; p.reviveLeft = 0; } } })()")   # (crew can all be ashore on leave)
     pg.evaluate("SIM.S.prizes = [{ id: 'pzT', name: 'Test Hulk', boarded: true, cargo: {}, until: SIM.S.t + 9 * SIM.DAY, waits: true, pid: Object.keys(SIM.D.ppl)[0] }]")
     pg.evaluate("UI_DEBUG.openFerry('p:pzT')"); pg.wait_for_timeout(300)
     if pg.locator('#fydest option').count() < 1: errors.append(f'{name}: the send-a-ship sheet has nowhere to send')

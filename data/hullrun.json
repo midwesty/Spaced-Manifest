@@ -1,43 +1,679 @@
 {
- "_about": "v0.259: Hull Running, the prototype. Captains race small runners over a ship's hull, one stretch at a time: plan (throttle, which way through the feature, one move), then everyone's runs play out together. All four chassis, one track, NPC racers, auto-plan. Every label and number is a placeholder for Mat.",
+ "_about": "v0.262: Hull Running, prototype 2. Captains race small runners over a ship's hull, a stretch at a time. Each stretch: the leader picks a route first (each route has room for only so many), then you spend your own clock on minor moves (vent heat, shift power, charge boost, trim glide, prep a weapon) and commit one major move (route, throttle, one move or weapon). Then the stretch plays out and everyone ends up where their time puts them. Every label and number is a placeholder for Mat.",
  "_placeholder": true,
- "rules": { "laps": 2, "sprintLaps": 1, "racers": 6, "throttle": { "safe": { "label": "Safe", "time": 1.08, "risk": -0.05, "heat": 0 }, "push": { "label": "Push", "time": 1.0, "risk": 0.04, "heat": 8 }, "redline": { "label": "Redline", "time": 0.92, "risk": 0.14, "heat": 22 } },
-  "goodTime": 0.9, "goodRisk": -0.08, "mishapTime": 1.6, "mishapHeat": 10, "spinAt": 90, "spinTime": 2.2, "coolPerStretch": 6, "flowPer": 12, "flowTime": 0.04, "prizes": [30, 18, 10], "renown": [5, 3, 2, 1, 1, 1] },
+ "rules": {
+  "laps": 2,
+  "sprintLaps": 1,
+  "racers": 6,
+  "throttle": {
+   "safe": {
+    "label": "Safe",
+    "time": 1.05,
+    "risk": -0.06,
+    "heat": 0
+   },
+   "push": {
+    "label": "Push",
+    "time": 1.0,
+    "risk": 0.04,
+    "heat": 8
+   },
+   "redline": {
+    "label": "Redline",
+    "time": 0.95,
+    "risk": 0.17,
+    "heat": 24
+   },
+   "boost": {
+    "label": "Boost",
+    "time": 0.86,
+    "risk": 0.06,
+    "heat": 4,
+    "needBoost": 50,
+    "about": "Burn 50 boost for a big burst; barely heats you."
+   }
+  },
+  "goodTime": 0.9,
+  "goodRisk": -0.08,
+  "mishapTime": 2.0,
+  "mishapHeat": 10,
+  "spinAt": 90,
+  "spinTime": 2.2,
+  "coolPerStretch": 6,
+  "flowPer": 12,
+  "flowTime": 0.04,
+  "prizes": [
+   30,
+   18,
+   10
+  ],
+  "renown": [
+   5,
+   3,
+   2,
+   1,
+   1,
+   1
+  ],
+  "ticks": 3,
+  "room": 2,
+  "crowdGap": 0.7,
+  "crowdRisk": 0.06,
+  "spreadEvery": 10,
+  "powerRegen": 14,
+  "boostPerClean": 12,
+  "glideUse": 40,
+  "glideTime": 0.92,
+  "glideRisk": 0.5,
+  "pickupChance": 0.45,
+  "weaponRange": 2.2
+ },
  "chassis": [
-  { "id": "skimmer", "label": "Skimmer", "about": "Low and fast on the straights, nervous in the rough.", "speed": 1.06, "grip": 0.9, "armor": 0.9, "air": 1.0, "moves": ["carpet_bomb", "slipstream"], "colors": ["#4fc2b2", "#22252a"] },
-  { "id": "crawler", "label": "Crawler", "about": "Six legs that stick to anything: tunnels and walls are home.", "speed": 0.97, "grip": 1.15, "armor": 1.0, "air": 0.85, "moves": ["pounce", "wall_skitter"], "colors": ["#b5562b", "#2e2a26"] },
-  { "id": "grinder", "label": "Grinder", "about": "Heavy treads: slow off the line, unbothered by hazards, bad news to be in front of.", "speed": 0.95, "grip": 1.05, "armor": 1.25, "air": 0.8, "moves": ["bulldoze", "brace"], "colors": ["#e3b23c", "#2e2a26"] },
-  { "id": "bounder", "label": "Bounder", "about": "Springs and vanes: gaps and ramps are shortcuts.", "speed": 1.0, "grip": 0.95, "armor": 0.95, "air": 1.25, "moves": ["gap_leap", "stomp"], "colors": ["#9b59b6", "#f0d040"] }
+  {
+   "id": "skimmer",
+   "label": "Skimmer",
+   "about": "Low and fast on the straights, nervous in the rough.",
+   "speed": 1.03,
+   "grip": 0.9,
+   "armor": 0.9,
+   "air": 1.0,
+   "moves": [
+    "carpet_bomb",
+    "slipstream"
+   ],
+   "colors": [
+    "#4fc2b2",
+    "#22252a"
+   ]
+  },
+  {
+   "id": "crawler",
+   "label": "Crawler",
+   "about": "Six legs that stick to anything: tunnels and walls are home.",
+   "speed": 0.97,
+   "grip": 1.15,
+   "armor": 1.0,
+   "air": 0.85,
+   "moves": [
+    "pounce",
+    "wall_skitter"
+   ],
+   "colors": [
+    "#b5562b",
+    "#2e2a26"
+   ]
+  },
+  {
+   "id": "grinder",
+   "label": "Grinder",
+   "about": "Heavy treads: slow off the line, unbothered by hazards, bad news to be in front of.",
+   "speed": 0.97,
+   "grip": 1.05,
+   "armor": 1.25,
+   "air": 0.8,
+   "moves": [
+    "bulldoze",
+    "brace"
+   ],
+   "colors": [
+    "#e3b23c",
+    "#2e2a26"
+   ]
+  },
+  {
+   "id": "bounder",
+   "label": "Bounder",
+   "about": "Springs and vanes: gaps and ramps are shortcuts.",
+   "speed": 1.02,
+   "grip": 0.95,
+   "armor": 0.95,
+   "air": 1.25,
+   "moves": [
+    "gap_leap",
+    "stomp"
+   ],
+   "colors": [
+    "#9b59b6",
+    "#f0d040"
+   ]
+  }
  ],
  "moves": [
-  { "id": "carpet_bomb", "label": "Carpet Bomb", "about": "Drop a trail: the racer right behind loses time.", "kind": "behind", "time": 0.8 },
-  { "id": "slipstream", "label": "Slipstream", "about": "Tuck in behind the racer ahead: much faster if you're close.", "kind": "draft", "time": -0.1 },
-  { "id": "pounce", "label": "Pounce", "about": "A sudden burst forward.", "kind": "self", "time": -0.6 },
-  { "id": "wall_skitter", "label": "Wall Skitter", "about": "Run the walls: no risk this stretch.", "kind": "safe" },
-  { "id": "bulldoze", "label": "Bulldoze", "about": "Shove the racer ahead out of your way.", "kind": "ahead", "time": 0.7 },
-  { "id": "brace", "label": "Brace", "about": "Dig in: nothing can make you crash this stretch.", "kind": "safe" },
-  { "id": "gap_leap", "label": "Gap Leap", "about": "Leap clean over gaps and ramps: much faster there.", "kind": "air", "time": -0.15 },
-  { "id": "stomp", "label": "Stomp", "about": "Land hard: racers close behind you lose time.", "kind": "behind", "time": 0.5 }
+  {
+   "id": "carpet_bomb",
+   "label": "Carpet Bomb",
+   "about": "Drop a trail: the racer right behind loses time.",
+   "kind": "behind",
+   "time": 0.8,
+   "anim": "bombs"
+  },
+  {
+   "id": "slipstream",
+   "label": "Slipstream",
+   "about": "Tuck in behind the racer ahead: much faster if you're close.",
+   "kind": "draft",
+   "time": -0.1,
+   "anim": "draft"
+  },
+  {
+   "id": "pounce",
+   "label": "Pounce",
+   "about": "Spring onto the racer ahead, grab with all six legs and drag them down: they lose time, you gain a little.",
+   "kind": "grab",
+   "time": 0.6,
+   "anim": "grab",
+   "self": -0.3
+  },
+  {
+   "id": "wall_skitter",
+   "label": "Wall Skitter",
+   "about": "Run the walls: no risk this stretch.",
+   "kind": "safe",
+   "anim": "wall"
+  },
+  {
+   "id": "bulldoze",
+   "label": "Bulldoze",
+   "about": "Shove the racer ahead out of your way.",
+   "kind": "ahead",
+   "time": 0.7,
+   "anim": "shove"
+  },
+  {
+   "id": "brace",
+   "label": "Brace",
+   "about": "Dig in: nothing can make you crash this stretch.",
+   "kind": "safe",
+   "anim": "brace"
+  },
+  {
+   "id": "gap_leap",
+   "label": "Gap Leap",
+   "about": "Leap clean over gaps and ramps: much faster there.",
+   "kind": "air",
+   "time": -0.15,
+   "anim": "leap"
+  },
+  {
+   "id": "stomp",
+   "label": "Stomp",
+   "about": "Land hard: racers close behind you lose time.",
+   "kind": "behind",
+   "time": 0.5,
+   "anim": "stomp"
+  }
  ],
  "tracks": [
-  { "id": "gale_loop", "label": "The Gale Loop", "about": "Over our own ship's hull: along the spine, through the vents, past the engines.", "stretches": [
-   { "id": "spine", "label": "The Spine", "feature": "straight", "about": "A long run down the top of the hull.", "ways": [ { "id": "center", "label": "Down the middle", "base": 5.0, "risk": 0.02, "good": ["skimmer"] }, { "id": "edge", "label": "Along the edge rail", "base": 4.7, "risk": 0.1, "good": ["crawler"] } ] },
-   { "id": "vents", "label": "Steam Vents", "feature": "hazard", "about": "Vents blast steam across the hull.", "ways": [ { "id": "time", "label": "Time the blasts", "base": 5.4, "risk": 0.08, "good": ["grinder"] }, { "id": "through", "label": "Straight through the steam", "base": 4.8, "risk": 0.22, "good": ["grinder"] } ] },
-   { "id": "ramp", "label": "Antenna Ramp", "feature": "ramp", "about": "A ramp off the comms mast: airtime.", "air": true, "ways": [ { "id": "jump", "label": "Take the jump", "base": 4.4, "risk": 0.12, "good": ["bounder"], "air": true }, { "id": "around", "label": "Go around the mast", "base": 5.3, "risk": 0.03, "good": ["crawler"] } ] },
-   { "id": "duct", "label": "Cargo Duct", "feature": "tunnel", "about": "A tight duct through the cargo bay.", "ways": [ { "id": "duct", "label": "Through the duct", "base": 4.6, "risk": 0.12, "good": ["crawler"] }, { "id": "roof", "label": "Over the roof", "base": 5.1, "risk": 0.05, "good": ["skimmer"] } ] },
-   { "id": "gap", "label": "Hangar Gap", "feature": "gap", "about": "The hangar doors are open: a gap in the hull.", "air": true, "ways": [ { "id": "leap", "label": "Leap the gap", "base": 4.2, "risk": 0.2, "good": ["bounder"], "air": true }, { "id": "rim", "label": "Round the rim", "base": 5.4, "risk": 0.04, "good": ["crawler", "grinder"] } ] },
-   { "id": "wash", "label": "Engine Wash", "feature": "hazard", "about": "The finish line runs past the engines' wash.", "ways": [ { "id": "low", "label": "Stay low", "base": 5.0, "risk": 0.06, "good": ["grinder", "skimmer"] }, { "id": "ride", "label": "Ride the wash", "base": 4.5, "risk": 0.18, "good": ["skimmer"] } ] }
-  ] }
+  {
+   "id": "gale_loop",
+   "label": "The Gale Loop",
+   "about": "Over our own ship's hull: along the spine, through the vents, past the engines.",
+   "stretches": [
+    {
+     "id": "spine",
+     "label": "The Spine",
+     "feature": "straight",
+     "about": "A long run down the top of the hull.",
+     "ways": [
+      {
+       "id": "center",
+       "label": "Down the middle",
+       "base": 5.0,
+       "risk": 0.02,
+       "good": [
+        "skimmer"
+       ],
+       "kind": "middle",
+       "room": 3
+      },
+      {
+       "id": "edge",
+       "label": "Along the edge rail",
+       "base": 4.7,
+       "risk": 0.1,
+       "good": [
+        "crawler"
+       ],
+       "kind": "rail",
+       "room": 2
+      }
+     ]
+    },
+    {
+     "id": "vents",
+     "label": "Steam Vents",
+     "feature": "hazard",
+     "about": "Vents blast steam across the hull.",
+     "ways": [
+      {
+       "id": "time",
+       "label": "Time the blasts",
+       "base": 5.4,
+       "risk": 0.08,
+       "good": [
+        "grinder"
+       ],
+       "kind": "timing",
+       "room": 3
+      },
+      {
+       "id": "through",
+       "label": "Straight through the steam",
+       "base": 4.8,
+       "risk": 0.22,
+       "good": [
+        "grinder"
+       ],
+       "kind": "steam",
+       "room": 2
+      }
+     ]
+    },
+    {
+     "id": "ramp",
+     "label": "Antenna Ramp",
+     "feature": "ramp",
+     "about": "A ramp off the comms mast: airtime.",
+     "air": true,
+     "ways": [
+      {
+       "id": "jump",
+       "label": "Take the jump",
+       "base": 4.4,
+       "risk": 0.12,
+       "good": [
+        "bounder"
+       ],
+       "air": true,
+       "kind": "ramp",
+       "room": 2
+      },
+      {
+       "id": "around",
+       "label": "Go around the mast",
+       "base": 5.3,
+       "risk": 0.03,
+       "good": [
+        "crawler"
+       ],
+       "kind": "mast",
+       "room": 3
+      }
+     ]
+    },
+    {
+     "id": "duct",
+     "label": "Cargo Duct",
+     "feature": "tunnel",
+     "about": "A tight duct through the cargo bay.",
+     "ways": [
+      {
+       "id": "duct",
+       "label": "Through the duct",
+       "base": 4.6,
+       "risk": 0.12,
+       "good": [
+        "crawler"
+       ],
+       "kind": "duct",
+       "room": 2
+      },
+      {
+       "id": "roof",
+       "label": "Over the roof",
+       "base": 5.1,
+       "risk": 0.05,
+       "good": [
+        "skimmer"
+       ],
+       "kind": "roof",
+       "room": 3
+      }
+     ]
+    },
+    {
+     "id": "gap",
+     "label": "Hangar Gap",
+     "feature": "gap",
+     "about": "The hangar doors are open: a gap in the hull.",
+     "air": true,
+     "ways": [
+      {
+       "id": "leap",
+       "label": "Leap the gap",
+       "base": 4.2,
+       "risk": 0.2,
+       "good": [
+        "bounder"
+       ],
+       "air": true,
+       "kind": "leap",
+       "room": 2
+      },
+      {
+       "id": "rim",
+       "label": "Round the rim",
+       "base": 5.4,
+       "risk": 0.04,
+       "good": [
+        "crawler",
+        "grinder"
+       ],
+       "kind": "rim",
+       "room": 3
+      }
+     ]
+    },
+    {
+     "id": "wash",
+     "label": "Engine Wash",
+     "feature": "hazard",
+     "about": "The finish line runs past the engines' wash.",
+     "ways": [
+      {
+       "id": "low",
+       "label": "Stay low",
+       "base": 5.0,
+       "risk": 0.06,
+       "good": [
+        "grinder",
+        "skimmer"
+       ],
+       "kind": "low",
+       "room": 3
+      },
+      {
+       "id": "ride",
+       "label": "Ride the wash",
+       "base": 4.5,
+       "risk": 0.18,
+       "good": [
+        "skimmer"
+       ],
+       "kind": "wash",
+       "room": 2
+      }
+     ]
+    }
+   ]
+  }
  ],
  "regulars": [
-  { "id": "vex", "name": "Vex Marlowe", "chassis": "skimmer", "style": "redline" },
-  { "id": "tum", "name": "Old Tumbler", "chassis": "grinder", "style": "safe" },
-  { "id": "kit", "name": "Kit Sorrow", "chassis": "bounder", "style": "push" },
-  { "id": "nails", "name": "Nails Okafor", "chassis": "crawler", "style": "push" },
-  { "id": "duke", "name": "The Duke", "chassis": "grinder", "style": "redline" },
-  { "id": "pip", "name": "Pip Quell", "chassis": "skimmer", "style": "safe" },
-  { "id": "ana", "name": "Ana Brightwater", "chassis": "crawler", "style": "redline" },
-  { "id": "rook", "name": "Rook", "chassis": "bounder", "style": "safe" }
+  {
+   "id": "vex",
+   "name": "Vex Marlowe",
+   "chassis": "skimmer",
+   "style": "redline"
+  },
+  {
+   "id": "tum",
+   "name": "Old Tumbler",
+   "chassis": "grinder",
+   "style": "safe"
+  },
+  {
+   "id": "kit",
+   "name": "Kit Sorrow",
+   "chassis": "bounder",
+   "style": "push"
+  },
+  {
+   "id": "nails",
+   "name": "Nails Okafor",
+   "chassis": "crawler",
+   "style": "push"
+  },
+  {
+   "id": "duke",
+   "name": "The Duke",
+   "chassis": "grinder",
+   "style": "redline"
+  },
+  {
+   "id": "pip",
+   "name": "Pip Quell",
+   "chassis": "skimmer",
+   "style": "safe"
+  },
+  {
+   "id": "ana",
+   "name": "Ana Brightwater",
+   "chassis": "crawler",
+   "style": "redline"
+  },
+  {
+   "id": "rook",
+   "name": "Rook",
+   "chassis": "bounder",
+   "style": "safe"
+  }
  ],
- "announcer": { "start": ["Runners on the hull… and they're off!"], "lead": ["{name} takes the lead!", "New leader: {name}!"], "mishap": ["{name} clips the {feature} and loses time!", "Ooh, {name} spins out on the {feature}!"], "move": ["{name} with the {move}!"], "lap": ["Last lap!"], "finish": ["{name} takes the checkered flag!"], "close": ["What a finish: {name} by a whisker!"] }
+ "announcer": {
+  "start": [
+   "Runners on the hull… and they're off!"
+  ],
+  "lead": [
+   "{name} takes the lead!",
+   "New leader: {name}!"
+  ],
+  "mishap": [
+   "{name} clips the {feature} and loses time!",
+   "Ooh, {name} spins out on the {feature}!"
+  ],
+  "move": [
+   "{name} with the {move}!"
+  ],
+  "lap": [
+   "Last lap!"
+  ],
+  "finish": [
+   "{name} takes the checkered flag!"
+  ],
+  "close": [
+   "What a finish: {name} by a whisker!"
+  ],
+  "pickup": [
+   "{name} grabs a {item}!"
+  ],
+  "fire": [
+   "{name} lets fly with the {item} at {target}!",
+   "{name} hits {target} with a {item}!"
+  ],
+  "bump": [
+   "{name} and {other} trade paint on the {feature}!"
+  ],
+  "hot": [
+   "{name} is cooking: that runner's red hot!"
+  ],
+  "boost": [
+   "{name} hits the boost!"
+  ],
+  "full": [
+   "The {way} is packed!"
+  ]
+ },
+ "minor": [
+  {
+   "id": "vent",
+   "label": "Vent heat",
+   "icon": "♨",
+   "about": "Blow off heat: −25 heat.",
+   "ticks": 1,
+   "heat": -25
+  },
+  {
+   "id": "grip",
+   "label": "Power to grip",
+   "icon": "⚓",
+   "about": "Feed power to the grip: less risk this stretch. Costs 20 power.",
+   "ticks": 1,
+   "power": -20,
+   "risk": -0.08
+  },
+  {
+   "id": "charge",
+   "label": "Charge boost",
+   "icon": "⚡",
+   "about": "Turn power into boost: −25 power, +30 boost.",
+   "ticks": 1,
+   "power": -25,
+   "boost": 30
+  },
+  {
+   "id": "trim",
+   "label": "Trim glide",
+   "icon": "🪽",
+   "about": "Set the vanes: +40 glide for airtime. Costs 10 power.",
+   "ticks": 1,
+   "power": -10,
+   "glide": 40
+  },
+  {
+   "id": "arm",
+   "label": "Prep weapon",
+   "icon": "🎯",
+   "about": "Ready the weapon you're carrying so you can fire it this stretch.",
+   "ticks": 1,
+   "arm": true
+  },
+  {
+   "id": "use",
+   "label": "Use item",
+   "icon": "🧴",
+   "about": "Use the item you're carrying on yourself (coolant, a power cell).",
+   "ticks": 1,
+   "use": true
+  }
+ ],
+ "weapons": [
+  {
+   "id": "rivet_volley",
+   "label": "Rivet Volley",
+   "icon": "🔩",
+   "kind": "ahead",
+   "time": 0.8,
+   "about": "A burst of rivets at the racer just ahead: they lose time.",
+   "anim": "volley"
+  },
+  {
+   "id": "static_net",
+   "label": "Static Net",
+   "icon": "🕸",
+   "kind": "ahead",
+   "time": 1.1,
+   "heat": 15,
+   "about": "Snare the racer ahead: they lose time and heat up.",
+   "anim": "net"
+  },
+  {
+   "id": "grease_slick",
+   "label": "Grease Slick",
+   "icon": "🛢",
+   "kind": "behind",
+   "risk": 0.18,
+   "about": "Leave a slick: the racer behind is far likelier to spin.",
+   "anim": "slick"
+  },
+  {
+   "id": "smoke_can",
+   "label": "Smoke Can",
+   "icon": "💨",
+   "kind": "behind",
+   "risk": 0.12,
+   "time": 0.3,
+   "about": "A wall of smoke: the racer behind slows and may clip something.",
+   "anim": "smoke"
+  },
+  {
+   "id": "magnet_mine",
+   "label": "Magnet Mine",
+   "icon": "🧲",
+   "kind": "behind",
+   "time": 0.6,
+   "heat": 10,
+   "about": "Drop a mine that leaps onto whoever's close behind.",
+   "anim": "mine"
+  },
+  {
+   "id": "coolant_can",
+   "label": "Coolant Can",
+   "icon": "❄",
+   "kind": "self",
+   "heat": -50,
+   "about": "Use it on yourself: −50 heat.",
+   "anim": "cool"
+  },
+  {
+   "id": "power_cell",
+   "label": "Power Cell",
+   "icon": "🔋",
+   "kind": "self",
+   "power": 50,
+   "boost": 30,
+   "about": "Use it on yourself: +50 power, +30 boost.",
+   "anim": "spark"
+  }
+ ],
+ "wayKinds": {
+  "middle": {
+   "label": "Open hull",
+   "icon": "▭",
+   "color": "#8a929a"
+  },
+  "rail": {
+   "label": "Edge rail",
+   "icon": "═",
+   "color": "#e3c23c"
+  },
+  "timing": {
+   "label": "Timed path",
+   "icon": "⏱",
+   "color": "#7fd3ff"
+  },
+  "steam": {
+   "label": "Through steam",
+   "icon": "♨",
+   "color": "#ff8a3a"
+  },
+  "ramp": {
+   "label": "Ramp",
+   "icon": "⤴",
+   "color": "#f0a63a"
+  },
+  "mast": {
+   "label": "Round the mast",
+   "icon": "↻",
+   "color": "#9ad07a"
+  },
+  "duct": {
+   "label": "Duct",
+   "icon": "◫",
+   "color": "#b5562b"
+  },
+  "roof": {
+   "label": "Roof",
+   "icon": "⌂",
+   "color": "#4fc2b2"
+  },
+  "leap": {
+   "label": "Leap",
+   "icon": "⋀",
+   "color": "#c9a2ff"
+  },
+  "rim": {
+   "label": "Rim",
+   "icon": "◠",
+   "color": "#9ad07a"
+  },
+  "low": {
+   "label": "Low line",
+   "icon": "▁",
+   "color": "#8a929a"
+  },
+  "wash": {
+   "label": "Engine wash",
+   "icon": "≋",
+   "color": "#ff5a8a"
+  }
+ }
 }

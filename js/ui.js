@@ -3434,7 +3434,7 @@ function openHullRun() { const H = D.hullrun; if (!H || !window.HULLRUN || !wind
     sh.querySelectorAll('[data-hrlaps]').forEach(b => b.onclick = () => { U.laps = +b.dataset.hrlaps; openHullRun(); focusSel(`[data-hrlaps="${U.laps}"]`); });
     sh.querySelector('#hrstart').onclick = () => startHullRun(); }); }
 function startHullRun() { const U = UI.hr, su = SIM.hrSetup(U.ch, U.laps); if (!su) return toast('Not now.'); const H = D.hullrun, R = HULLRUN.create(su, H); UI.inBattle = true; closeSheet(true); AUDIO.play('klaxon');
-  HRVIEW.open({ R, H, HR: HULLRUN, me: 'me', announce, sound: id => AUDIO.play(id), music: id => AUDIO.music(id), done: res => { const r = HOME.hrFinish(res); save().catch(() => {}); return r; }, closed: () => { UI.inBattle = false; try { HOME.advance(30); } catch (e) {} AUDIO.music('ship'); renderAll(); } }); }
+  UI.hrNow = HRVIEW.open({ R, H, HR: HULLRUN, me: 'me', wide: isWide(), tip: id => tip(id), announce, sound: id => AUDIO.play(id), music: id => AUDIO.music(id), done: res => { const r = HOME.hrFinish(res); save().catch(() => {}); return r; }, closed: () => { UI.inBattle = false; try { HOME.advance(30); } catch (e) {} AUDIO.music('ship'); renderAll(); } }); }
 function startPitFight() {
   const su = SIM.pitSetup(); if (!su) return toast('No fight to start.'); const Dp = Object.assign({}, D, { battle: D.pit }); let B; try { B = BATTLE.start(su, Dp); } catch (e) { console.warn(e); return toast('The fight couldn’t start: ' + (e.message || e)); }
   const me = B.ships.find(x => x.id === 'gale'); if (me) { me.robotBuild = su.gale.build; me.name = su.gale.name; }
