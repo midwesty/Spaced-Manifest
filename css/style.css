@@ -802,3 +802,11 @@ body.inmenu .sheet-back { z-index:9100 }
 @media (max-width: 640px) { .mmenu { align-items:flex-end } .mmenu .mmbody { max-width:none; width:100%; min-height:auto; background:linear-gradient(0deg, #05070df0 70%, transparent); padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px)) } .mmenu .mmcredits { right:auto; left:50%; transform:translate(-50%, -50%) } }
 /* v0.260: the live view's ship picker sits in the header's spare space */
 .minihead .minisrc { flex:1 1 7rem; min-width:6rem; max-width:none; min-height:28px; padding:2px 6px; font-size:.8rem }
+/* v0.261: a name you can tap, styled as a link */
+.linkbtn { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: var(--accent, #f0a63a); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; min-height: 0; }
+.linkbtn:focus-visible { outline: 2px solid var(--accent, #f0a63a); outline-offset: 2px; }
+/* v0.261: the TV's camera channel */
+.groom .grtv.cam { background:#000; overflow:hidden }
+.groom .grtv.cam .grcamhost { position:absolute; inset:0 }
+.groom .grtv.cam .grcamhost canvas { width:100% !important; height:100% !important; display:block }
+.groom .grtv.cam .grcamcap { position:absolute; left:0; right:0; bottom:0; margin:0; padding:4px 8px; font-size:15px; background:#000a; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }

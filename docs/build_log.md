@@ -1,5 +1,12 @@
 # Build log
 
+## v0.261.0 — helm transfers, robot cards for sale, TV links and cameras, real bodies at Hot Dose (Dec 18, 2026)
+- **Transfer from any helm**: at a station, seed ship or colony you control, a person's card now has 🚀 Transfer: send them (and their family) to our ship or to any other station or seed ship we hold. Captain's orders and the captain's hand work there too: the captain gives them remotely, from their own helm.
+- **AutoMachs for sale**: tap a robot's name in a market's Robots section to see its full card first: picture, frame, weight and slots, every stat, the rooms it suits and every part. Buy from the card, or go back.
+- **The Game Room TV**: ☆ Save link keeps a YouTube link with a name you give it (rename ✎ or remove ✕); everything you put on shows under Recently played. Tap one to put it back on. Saved on this device.
+- **The camera channel**: 🏠 Inside, 🚀 Outside or 🌌 Space puts a ship on the TV, like the live view: inside, a little director follows whoever is up to something. Pick a fleetmate's ship if they're nearby. Only on your screen (it isn't shared with fleetmates in the bar).
+- **Hot Dose**: the toy figures stay as the game pieces, and everyone playing now sits at the card table in their real body for the whole trial, wearing the same mutations as their toy, live. They stand up and it wears off when the trial ends (lingering effects still come from the result, as before).
+
 ## v0.260.0 — fixes from Mat's test notes (Dec 18, 2026)
 - **Cards**: freshly dealt cards in the dealer's and the table's row lost their colour (red cards showed blank). Fixed.
 - **AutoMach cards** show the robot: its picture everywhere (lists, cards, pickers), frame, parts, charge, wear and awareness, and a button to refit or manage it. No clothes, Edit appearance or DNA sample on a robot. **Free AutoMachs and uploaded people can be refitted** if things are good between them and the captain.

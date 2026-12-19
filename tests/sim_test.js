@@ -4840,6 +4840,17 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const cap = A.S.people[A.S.captain], w0 = A.wallet(cap), out = A.hrFinish(HR.result(R)); ok(out.place >= 1 && A.hrState().races === 1 && A.wallet(cap) === w0 + (out.prize || 0), 'prizes and records (' + out.text + ')');
   const R3 = HR.create(A.hrSetup('grinder', 1), H); while (!R3.done) { HR.plan(R3, 'me', 'auto'); HR.resolve(R3); } ok(R3.stretchNo === 6, 'a sprint is one lap');
 }
+// ---- 253. v0.261: a station's helm sends crew to our ship; the captain gives orders from afar ----
+{
+  const mk = sd => { const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(sd); X.createCaptain({ name: { first: 'H', last: 'O' } }); X.S.cfg.switches.events = false; for (let i = 0; i < 3; i++) { const s = X.S.suggestion; if (s) X.wake(s.id); X.advance(X.DAY * 4); } return X; };
+  const A = mk(2600), B = mk(2601), p = A.working().find(q => !q.isCaptain), n0 = B.S.order.length, pk = A.fleetPackCrew(p.id);
+  ok(A.fleetHoldStation('m253', { lead: p.id, ids: pk.ids, label: pk.label }, { id: 'home', name: 'Home' }) === '', 'helm transfer: they leave');
+  ok(!B.fleetAccept({ kind: 'crew', payload: JSON.stringify(pk.payload) }, 'Station'), 'helm transfer: they arrive'); A.fleetResolve('m253', 'claimed');
+  ok(B.S.order.length > n0 && A.S.people[p.id].state === 'departed', 'helm transfer: moved across');
+  A.S.station = { name: 'Stn' }; A.S.people[A.S.captain].state = 'departed'; const q = A.working().find(x => !x.isCaptain);
+  ok(A.giveOrder(q.id, 'praise', 1) === '', 'orders from afar at a station without the captain aboard');
+  delete A.S.station; ok(A.giveOrder(q.id, 'praise', 1) !== '', 'on a ship, the captain still has to be aboard');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

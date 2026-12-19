@@ -3,6 +3,15 @@
 Plain-language list of everything built since Mat last tested (v0.5). Tick as you go; tell Claude anything that feels off.
 Tip: Menu → admin tools can add resources or skip time if something takes too long to reach.
 
+
+## v0.261
+- [ ] Take the helm of a station or seed ship: open a crew card → 🚀 Transfer → our ship. They (and family) arrive aboard; the station loses them.
+- [ ] At that helm, Captain's orders (e.g. Praise) work with the captain away.
+- [ ] A market with robots for sale: tap a robot's name → full card (stats, parts) → Buy or Back to the market.
+- [ ] Game Room TV: paste a link, ☆ Save link, name it; it's under Saved links; rename and remove work. Play something → it's under Recently played.
+- [ ] TV camera channel: Inside / Outside / Space; switch ship (if a fleetmate is around); Turn it off.
+- [ ] Hot Dose with two crew: everyone's real body sits at the table all game and mutates with their toy; it wears off when you leave.
+
 ## Building the ship (v0.6, v0.11, v0.7)
 - [ ] Place a lift on the main deck: stops appear on the other decks once those spots are repaired. Orange "Lift stop waiting" rings on sealed decks.
 - [ ] Open a room → Move: it moves with its crew; costs a quarter of its price. Repaint changes its finish.

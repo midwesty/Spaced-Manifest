@@ -1577,6 +1577,27 @@
    "_placeholder": true
   },
   {
+   "id": "panel:robotsale",
+   "cat": "crew",
+   "title": "An AutoMach for sale",
+   "text": "Everything about this AutoMach before you buy: frame, stats, the rooms it suits and every part fitted. Buy here, or go back to the market.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:tvcam",
+   "cat": "crew",
+   "title": "The camera channel",
+   "text": "Put a ship on the TV: inside (it follows whoever is up to something), outside, or out in space. Pick a fleetmate's ship if they're around. Only you see it.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:tvlinks",
+   "cat": "crew",
+   "title": "Saved and recent links",
+   "text": "Tap ☆ Save link to keep a YouTube link with a name. Everything you put on shows under Recently played. Tap one to put it back on.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.260.0';
+const VERSION = '0.261.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -2605,8 +2605,11 @@ function ordersOf(p) { const day = Math.floor(S.t / DAY), o = p.orders || {}; fo
 function pMul(p) { if (p.robot) return amWorkMul(p); return pMulH(p) * compWorkMul(p); }
 function pMulH(p) { const sw = SK() ? sickWork(p) : 1; return sw * pMul0(p) * (DP() ? depWork(p) : 1) * lingerWork(p); }
 function pMul0(p) { const o = p.orders; if (!o) return 1; const day = Math.floor(S.t / DAY), on = k => o[k] && (!o[k].until || o[k].until > day); return on('confine') ? 0 : on('double') ? OR().double.work : on('light') ? OR().light.work : 1; }
+function capOrRemote() {   // v0.261: on a station or seed ship with no captain aboard, the captain gives orders remotely, from their own helm
+  const cap = S.captain && P(S.captain); if (cap && cap.state === 'active') return cap; if (!(S.station || S.seedShip)) return cap;
+  S.remoteCap = S.remoteCap || { id: '_cap', name: { first: 'The captain', last: '' }, cr: 0, rel: {}, traits: {}, skills: {}, xp: {}, state: 'active', remote: true, moodlets: [] }; return S.remoteCap; }
 function giveOrder(pid, kind, days, extra) {
-  const R = OR(); if (!R) return 'Not available.'; const p = P(pid), cap = S.captain && P(S.captain), day = Math.floor(S.t / DAY), d = R[kind]; if (!d) return 'Unknown order.';
+  const R = OR(); if (!R) return 'Not available.'; const p = P(pid), cap = capOrRemote(), day = Math.floor(S.t / DAY), d = R[kind]; if (!d) return 'Unknown order.';
   if (!p || !['active', 'reviving'].includes(p.state) || p.isCaptain) return 'They need to be aboard and on their feet (not the captain).';
   if (!cap || cap.state !== 'active') return 'The captain is not aboard.';
   days = Math.max(1, Math.min(30, Math.floor(days || d.days || 3))); p.orders = ordersOf(p); const lean = (p.leanedOn || 0);
@@ -2714,7 +2717,7 @@ function bribeCase(caseId) { const c = (S.cases || []).find(x => x.id === caseId
   else log('The case quietly went away.', 'info'); return ''; }
 function captainHand(id, act, otherId) {
   const A = AU(); if (!A) return 'Not available.'; const a = A.hand.find(x => x.id === act); if (!a) return 'Unknown.';
-  const p = P(id), cap = S.captain && P(S.captain); if (!p || p.state !== 'active') return 'They need to be aboard and on their feet.'; if (!cap || cap.state !== 'active') return 'The captain is not aboard.';
+  const p = P(id), cap = capOrRemote(); if (!p || p.state !== 'active') return 'They need to be aboard and on their feet.'; if (!cap || cap.state !== 'active') return 'The captain is not aboard.';
   if (p === cap) return 'Not on yourself.'; const b = capBusy(); if (b) return 'The captain is busy for about ' + b + ' more hour' + (b > 1 ? 's' : '') + '.';
   if (a.needs && !okR(a.needs).length) return 'Needs a working ' + D.room[a.needs].label.toLowerCase() + '.';
   if (a.cost) { const w = afford(a.cost); if (w) return w; pay(a.cost); }
