@@ -62,7 +62,7 @@ def steps(pg, name):
     for _ in range(3): pg.click('#dnext')
     pg.wait_for_timeout(2500); pg.screenshot(path=f'{SHOTS}/{name}_1b_podopen.png')
     pg.click('#dnext'); pg.wait_for_timeout(1200); pg.screenshot(path=f'{SHOTS}/{name}_1c_cam.png')
-    if not pg.query_selector('#stage svg.scene'): errors.append(f'{name}: cutscene scene missing')
+    if not pg.query_selector('#stage svg.scene, #stage .rlwake'): errors.append(f'{name}: cutscene scene missing')
     pg.click('#dskip')
     pg.wait_for_selector('#cfirst'); pg.fill('#cfirst', 'Mara'); pg.fill('#clast', 'Vey')
     pg.click('[data-bg="engineer"]'); pg.click('#rlooks')
@@ -331,6 +331,13 @@ def steps(pg, name):
     else: errors.append(f'{name}: no AutoMachs tab under Crew')
     pg.evaluate("UI_DEBUG.openScrapPit()"); pg.wait_for_timeout(300)   # v0.257: the Scrap Pit screen opens
     if 'Scrap Pit' not in pg.inner_text('.sheet'): errors.append(f'{name}: the Scrap Pit screen did not open')
+    # v0.266: the Fleet orientation reel plays on the showcase ship and can be skipped
+    try:
+        pg.evaluate("setTimeout(() => UI_DEBUG.playReel(), 10)"); pg.wait_for_selector('#reel #rlskip', timeout=20000); pg.wait_for_timeout(2500)
+        if not pg.evaluate("(document.querySelector('#reel .rlcap')||{}).textContent || (document.querySelector('#reel .rlcard')||{}).textContent"): errors.append(f'{name}: the reel shows nothing')
+        pg.click('#rlskip'); pg.wait_for_timeout(800)
+        if pg.locator('#reel').count(): errors.append(f'{name}: skipping the reel did not close it')
+    except Exception as ex: errors.append(f'{name}: reel: {ex}')
     # v0.264: a Scrap Pit 2 duel, start to finish, with a minor move
     try:
         pg.evaluate("""(() => { const S = SIM.S; S.res.metals = 3000; S.res.parts = 3000; S.res.crystals = 50; let ok = !!S.rooms.find(r => r.type === 'robotics_bay'); for (let y = 0; y < 30 && !ok; y++) for (let x = 0; x < 40 && !ok; x++) if (!SIM.canBuild('robotics_bay', x, y)) { SIM.build('robotics_bay', x, y); ok = true; }

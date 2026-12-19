@@ -230,7 +230,7 @@ function create(container, opts) {
       if (ci && ci.door) { const [x, y, a, b] = ci.door; add(g, BOX, glow(0xf0a63a), wx(x) + a * CELL * 0.48, 0.55, wz(y) + b * CELL * 0.48).scale.set(a ? 0.12 : CELL * 0.45, 0.7, b ? 0.12 : CELL * 0.45); }
       const broken = r.cond < 30;
       if (!linked || broken || r.sealedIn) { const w = add(g, new T.SphereGeometry(0.3, 10, 8), glow(0xff3b2a), cx, 2.4, cz); w.userData.blink = true; }
-      const lab = sprite(def.label + (ov ? ' · ' + ov.text : (r.mk || 1) > 1 ? ' ' + D.upgrades.tiers[r.mk - 1].label : '') + (!ov && !linked ? ' · no access' : !ov && r.sealedIn ? ' · sealed in' : !ov && broken ? ' · broken' : !ov && r._fx === 'damaged' ? ' · damaged' : !ov && r._fx === 'nopower' ? ' · no power' : ''), !linked || broken || r.sealedIn); lab.position.set(cx, 3.2, cz); g.add(lab);
+      const lab = sprite(def.label + (ov ? ' · ' + ov.text : (r.mk || 1) > 1 ? ' ' + D.upgrades.tiers[r.mk - 1].label : '') + (!ov && !linked ? ' · no access' : !ov && r.sealedIn ? ' · sealed in' : !ov && broken ? ' · broken' : !ov && r._fx === 'damaged' ? ' · damaged' : !ov && r._fx === 'nopower' ? ' · no power' : ''), !linked || broken || r.sealedIn); lab.position.set(cx, 3.2, cz); if (!opts.noLabels) g.add(lab);
     }
     buildWalkers(); drawDocked();
     if (FP.on) { fpDress(true); if (fc) fpPlace(fc[0], fc[1]); }
@@ -300,7 +300,7 @@ function create(container, opts) {
       f.position.set(wx(at[0]) + ((k % 3) - 1) * 0.45, 0, wz(at[1]) + ((k % 2) ? 0.4 : -0.4));
       if (p.state === 'reviving' && !life) { f.rotation.z = Math.PI / 2.2; f.position.y = 0.35; walkers.push({ f, still: true }); continue; }
       const w = { f, gait: gaitOf(p), pid: id, room, roomUid: room.uid, cells: cells.map(([x, y]) => y * W + x), at: at[1] * W + at[0], path: [], t: 0, wait: Math.random() * 4, passable, owner, life, off: [(k % 2 ? 1 : -1) * 0.78, ((k >> 1) % 2 ? 1 : -1) * 0.78] };
-      if (life && p.act) { w.emo = p.act.emo; w.bub = bubble(p.act.emo); f.add(w.bub); w.lying = false; }
+      if (life && p.act) { w.emo = p.act.emo; w.bub = bubble(p.act.emo); if (!opts.noLabels) f.add(w.bub); w.lying = false; }
       if (p.pet && root.V3D.creature) { try { const g0 = S.genes['hybrid:' + p.pet.sp], d = SIM.herdDef({ id: -1, src: p.pet.src, sp: p.pet.sp, count: 1, tame: 1, health: 100, hybrid: g0 && g0.hybrid }), pm = root.V3D.creature(d.look, d.hues, Math.min(2, d.size)); pm.scale.multiplyScalar(0.9); pm.position.copy(f.position); pm.position.x += 0.6; scene.add(pm); pm.visible = f.visible; w.pet = { m: pm }; } catch (e) {} }   // v0.192: pets follow their owners
       if (SIM.compHolder && root.V3D.creature) for (const cm of (S.companions || []).filter(x => SIM.compHolder(x) === p)) { try { const L = SIM.compLook(cm.c); if (!L) continue; const cmm = root.V3D.creature(L.look, L.hues, 1); cmm.scale.multiplyScalar(0.55);   // v0.256: Companions ride along
           const at = { shoulder: [0.22, 1.42, 0], neck: [0, 1.38, -0.12], orbit: [0.5, 1.95, 0], heel: [0.5, 0.05, 0.3] }[cm.ride] || [0.22, 1.42, 0]; cmm.position.set(at[0], at[1], at[2]); if (cm.ride === 'heel') cmm.scale.multiplyScalar(1.6); f.add(cmm); if (cm.ride === 'orbit') w.orbit = cmm; } catch (e) {} }
@@ -398,9 +398,9 @@ function create(container, opts) {
       const p = S.people[w.pid]; if (!p || !p.act) continue;
       if (SIM.outfitOf && !SIM.isAlien(p)) { const o = SIM.outfitOf(p); if (w.outfit !== o.kind) { if (w.outfit != null) {   // v0.50: change clothes in place
           const mz = {}; for (const x of SIM.mutations(p)) mz[x.zone] = { type: x.m.type, tier: x.m.tier }; const nf = root.V3D.person(o.look, mz, D.mutationLooks); nf.position.copy(w.f.position); nf.rotation.copy(w.f.rotation); nf.scale.copy(w.f.scale); nf.visible = w.f.visible;
-          if (w.bub) { w.f.remove(w.bub); nf.add(w.bub); } if (w.ring) { w.f.remove(w.ring); nf.add(w.ring); } scene.remove(w.f); scene.add(nf); w.f = nf; } w.outfit = o.kind; } }
+          if (w.bub && !opts.noLabels) { w.f.remove(w.bub); nf.add(w.bub); } if (w.ring) { w.f.remove(w.ring); nf.add(w.ring); } scene.remove(w.f); scene.add(nf); w.f = nf; } w.outfit = o.kind; } }
       if (Math.random() < 0.05) w.gait = gaitOf(p);
-      if (w.emo !== p.act.emo) { w.emo = p.act.emo; if (w.bub) w.f.remove(w.bub); w.bub = bubble(p.act.emo); w.f.add(w.bub); }
+      if (w.emo !== p.act.emo) { w.emo = p.act.emo; if (w.bub) w.f.remove(w.bub); w.bub = bubble(p.act.emo); if (!opts.noLabels) w.f.add(w.bub); }
       const lie = (p.act.id === 'sleep' || p.act.id === 'reviving' || p.act.pose === 'lie' || p.act.pose === 'tub') && !w.path.length;
       if (w.f.userData.rig) { const rm = S.rooms.find(r => r.uid === (p.act.room != null ? p.act.room : w.roomUid)); w.spec = actSpec(p, rm); root.V3D.hold(w.f, calm() || lie || w.outfit === 'bare' ? '' : (w.beat && ctime < w.beat.until && w.beat.prop) || w.spec.prop); }
       if (lie !== w.lying) { w.lying = lie; w.f.rotation.z = lie ? Math.PI / 2.2 : 0; w.f.position.y = lie ? 0.35 : 0; }
@@ -605,7 +605,7 @@ function create(container, opts) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     C.yaw += (C.yawGoal - C.yaw) * (calm() ? 1 : 0.15);
     if (!slowSaid && root.V3D && root.V3D.getLook && root.V3D.getLook() !== 'classic' && walkers.length > 8) { slowT += dt; slowN++; if (slowT > 8) { if (slowT / slowN > 1 / 16 && opts.onSlow) { slowSaid = true; opts.onSlow(); } slowT = 0; slowN = 0; } }   // v0.186: suggest the lighter look once if the deck struggles
-    cam.position.set(C.tx + Math.sin(C.yaw) * C.dist * 0.62, C.dist * 0.78, C.tz + Math.cos(C.yaw) * C.dist * 0.62); cam.lookAt(C.tx, 0, C.tz);
+    { const rk = opts.lowCam ? 0.9 : 0.62, hk = opts.lowCam ? 0.38 : 0.78; cam.position.set(C.tx + Math.sin(C.yaw) * C.dist * rk, C.dist * hk, C.tz + Math.cos(C.yaw) * C.dist * rk); cam.lookAt(C.tx, opts.lowCam ? 1 : 0, C.tz); }   // (lowCam: the reel's cinematic angle)
     rt += dt; if (rt > 0.3) { rt = 0; retarget(); }
     if (!calm() && !(opts.paused && opts.paused())) step(dt);
     if (FP.on) fpFrame(dt, now);

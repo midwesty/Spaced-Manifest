@@ -830,3 +830,24 @@ body.inmenu .sheet-back { z-index:9100 }
 #battle.hrun .hrlegend li { display: flex; gap: 6px; align-items: center; margin: 3px 0; font-size: .85rem; }
 #battle.hrun .hrwhat { margin: 0; padding-left: 22px; font-size: .82rem; max-height: 40vh; overflow-y: auto; }
 @media (max-width: 760px) { #battle.hrun .hrcams { top: 40px; } #battle.hrun .hrcams .btn { padding: 2px 6px; font-size: .75rem; } }
+/* v0.266: the 3D opening and the Fleet orientation reel */
+#reel { position: fixed; inset: 0; z-index: 9000; background: #000; overflow: hidden; }
+#reel .rlstage { position: absolute; inset: 0; filter: sepia(.32) saturate(.85) contrast(1.06) brightness(1.02); }
+#reel .rlext, #reel .rldeck { position: absolute; inset: 0; }
+#reel .rldeck canvas { width: 100% !important; height: 100% !important; }
+#reel .rlfilm { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65) 100%); animation: rlflick .12s steps(2) infinite; }
+#reel .rlgrain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; opacity: .5; image-rendering: pixelated; }
+#reel .rlbar { position: absolute; left: 0; right: 0; height: 9vh; background: #000; z-index: 2; } #reel .rlbar.top { top: 0; } #reel .rlbar.bot { bottom: 0; }
+#reel .rlblack { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .16s; pointer-events: none; z-index: 3; }
+#reel .rlcard { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #f4ead2; background: #0b0a08; z-index: 4; transition: opacity .3s; pointer-events: none; font-family: Georgia, 'Times New Roman', serif; letter-spacing: .08em; }
+#reel .rlcard h1 { font-size: clamp(1.4rem, 4vw, 3rem); margin: .2em 0; } #reel .rlcard p { margin: .2em 0; font-size: clamp(.9rem, 2vw, 1.3rem); } #reel .rlcard .rlsmall { font-size: .85rem; opacity: .7; }
+#reel .rlseal { font-size: 3.2rem; color: #f0a63a; border: 3px solid #f0a63a; border-radius: 50%; width: 1.6em; height: 1.6em; line-height: 1.55em; margin-bottom: .3em; }
+#reel .rlcap { position: absolute; left: 6%; right: 6%; bottom: 11vh; z-index: 5; margin: 0; text-align: center; color: #fff8e8; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.05rem, 2.6vw, 1.9rem); text-shadow: 0 2px 6px #000, 0 0 2px #000; opacity: 0; }
+#reel .rlcap.in { animation: rlcap .8s ease-out forwards; }
+#reel .rlskip { position: absolute; right: 16px; top: calc(9vh + 10px); z-index: 6; }
+@keyframes rlflick { 0% { opacity: .92; } 100% { opacity: 1; } }
+@keyframes rlcap { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #reel .rlfilm { animation: none; } #reel .rlcap.in { animation: none; opacity: 1; } }
+body.calm #reel .rlfilm { animation: none; } body.calm #reel .rlcap.in { animation: none; opacity: 1; }
+.scene3d .rlwake { position: absolute; inset: 0; }
+#reel .rldeck.roomcam { height: auto; border-radius: 0; }

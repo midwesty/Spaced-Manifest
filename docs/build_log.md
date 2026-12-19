@@ -1,5 +1,11 @@
 # Build log
 
+## v0.266.0 — the new opening, in 3D, with the Fleet orientation reel (Dec 19, 2026)
+- **Waking up, in 3D:** a new game now opens inside your pod: frost on the glass, red lights blinking down a dark bay of pods, a hiss, the lid lifts away, and a CAM drone floats in to talk to you (amber and teal lens, the same CAM).
+- **The orientation reel:** CAM has to show you the Fleet's orientation film first ("I am sorry. It is very upbeat."). It plays full screen as old government film stock (grain, flicker, letterbox, title cards and a seal), about 80 seconds, text on screen: a fully built ship gliding past a ringed planet; a close pass along the hull; down among the crew; farms; the animal bays; the cloning and mutation labs; the robotics bay; the Game Room; the Council and the businesses; raiders attacking and the ship's guns answering; a fleet station going up with friends' ships arriving; then "Glory to the Fleet". Then it's back to your own bare cryo bay: "Right. That was the brochure. This is our ship." Skip it any time (button or Escape).
+- **The showcase ship** is a cleaned copy of a real lived-in ship (Mat's): renamed the FSV Exemplar, every person renamed, no fleet hub (no link, password or fleetmates), no logs, papers, stories or histories. The shots look for kinds of rooms (farm, animals, Game Room...), so a better ship can be swapped in later without redoing the reel.
+- The reel's words are in data (story.json → reel) for Mat to edit in the Builder. The flat look (3D off) keeps the old drawn scenes. Reduced motion: no grain or flicker, steady shots.
+
 ## v0.265.0 — Comms and Credits on wide screens (Dec 19, 2026)
 - **Comms:** on a wide screen the right column is now "Fleet at a glance": the Fleet Hub (check now, how often, leave), what's docked, Deliveries, what's on the way, trade routes and any distress calls. The middle keeps nearby ships, stations, voice notes, bars, records, ships and the fleet chatter. Nothing new, nothing removed: the same cards, spread out so the middle column doesn't run on.
 - **Crew → Credits:** the treasury and businesses stay in the middle; Spend the treasury and Exchange move to the left column; tenants and charters and Who has what move to the right.

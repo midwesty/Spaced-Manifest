@@ -7,6 +7,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+
+## v0.266 (the new opening)
+- [ ] New game (3D on): you wake in your pod in 3D; the lid lifts; the CAM drone floats in.
+- [ ] Continue on "Projecting the reel now": the orientation reel plays full screen; the shots show the FSV Exemplar inside and out, a battle and a station; text is readable; Skip (or Escape) works.
+- [ ] After the reel you're back in the bay; the captain creator follows as before.
+- [ ] Settings with the flat look: the old drawn opening.
 ## v0.265
 - [ ] Wide screen, Space → Comms: the right column shows Fleet at a glance (Fleet Hub, deliveries, on the way); its buttons work (Accept, Check now).
 - [ ] Wide screen, Crew → Credits: Spend and Exchange on the left, tenants and Who has what on the right.

@@ -393,5 +393,78 @@
    "#c9b48a"
   ],
   "_about2": "v0.195: more skin tones, hair colours and styles, facial hair, accessories; face shape; off-duty trouser colour (pants). The editor works on anyone (Edit appearance on a person card)."
+ },
+ "opening3d": [
+  {
+   "scene": "wake3d",
+   "cue": "dark",
+   "text": "Cold. A hiss of gas. Light through frosted glass.",
+   "sound": "cryo"
+  },
+  {
+   "cue": "open",
+   "text": "Your pod unseals. Your lungs remember how to work, slowly."
+  },
+  {
+   "cue": "drone",
+   "who": "CAM",
+   "text": "Easy. Your body has been asleep for a very long time. Don't try to stand yet."
+  },
+  {
+   "who": "CAM",
+   "text": "I am CAM, the mind of The Virgin Gale. I chose to wake you first."
+  },
+  {
+   "who": "CAM",
+   "text": "Before you take command, Fleet regulations require you to watch the orientation reel. I am sorry. It is very upbeat."
+  },
+  {
+   "cue": "reel",
+   "reel": true,
+   "who": "CAM",
+   "text": "Projecting the reel now."
+  },
+  {
+   "cue": "after",
+   "who": "CAM",
+   "text": "Right. That was the brochure. This is our ship."
+  },
+  {
+   "who": "CAM",
+   "text": "We have arrived at the edge of a star cluster. The voyage is over. The work is not."
+  },
+  {
+   "who": "CAM",
+   "text": "Three hundred sleepers are still in their pods. Some of those pods are failing."
+  },
+  {
+   "who": "CAM",
+   "text": "I cannot wake them alone, and I should not decide alone who wakes. That is a captain's job."
+  },
+  {
+   "who": "CAM",
+   "text": "Your own records were damaged in the long dark. Tell me who you are."
+  }
+ ],
+ "_about_opening3d": "v0.266: the 3D opening (used when 3D is on): the wake-up in your pod, a CAM drone, the Fleet orientation reel (cue reel; the reel's own captions are in js/reel.js for now), then back to the bare cryo bay. 'opening' stays for the flat look.",
+ "reel": {
+  "_placeholder": true,
+  "title": "FLEET SERVICE ORIENTATION",
+  "subtitle": "REEL 7 · “YOUR SHIP, YOUR PEOPLE”",
+  "small": "Approved for all ranks",
+  "end": "GLORY TO THE FLEET",
+  "endSmall": "This reel is the property of Fleet Command. Do not attempt to repair the projector.",
+  "welcome": "Welcome back to service, Captain.",
+  "nation": "As a proud representative of the Fleet, your ship is your nation.",
+  "crew": "Wake your crew. Every one of them has a past, a family and a temper.",
+  "food": "Grow your own food.",
+  "animals": "Capture and breed your own animals. The stranger, the better.",
+  "clone": "Clone the brilliant. Splice the strange.",
+  "robots": "Build robots to work beside you. Some of them will want more.",
+  "offduty": "Off duty: cards, pool, a drink, a scrap in the Pit, a race across the hull.",
+  "council": "Pay the wages. Back the businesses. Keep the Council on your side. Or don’t.",
+  "battle": "The galaxy is not empty. The Fleet protects its own.",
+  "station": "Meet your friends out there, and build a station together.",
+  "thanks": "The Fleet thanks you for your service."
  }
 }

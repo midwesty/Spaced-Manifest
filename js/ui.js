@@ -7,7 +7,7 @@ const app = $('#app'), live = $('#live');
 const FILES = { pitfight: 'pitfight.json', hullrun: 'hullrun.json', pit: 'pit.json', automachs: 'automachs.json', service: 'service.json', opening: 'opening.json', slots: 'slots.json', hotdose: 'hotdose.json', jukebox: 'jukebox.json', venue: 'venue.json', dependence: 'dependence.json', revenge: 'revenge.json', interactions: 'interactions.json', traits: 'traits.json', storylines: 'storylines.json', work: 'work.json', exchanges: 'exchanges.json', sickness: 'sickness.json', records: 'records.json', shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', crewNames: 'names.json', morale: 'morale.json', freight: 'freight.json', changes: 'changes.json', leases: 'leases.json', hours: 'hours.json', traffic: 'traffic.json', villages: 'villages.json', factions: 'factions.json', commodities: 'commodities.json', tips: 'tips.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', economy: 'economy.json', challenges: 'challenges.json', fleet: 'fleet.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   poses: 'poses.json', roomFx: 'room_fx.json', config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json', battle: 'battle.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true, eventSlow: true }, toastT: 0, lastLogLen: 0 };
-window.UI_DEBUG = UI; UI.openMarket = v => openMarket(v); UI.openRoom = uid => openRoom(uid); UI.openHullRun = () => openHullRun(); UI.openScrapPit = () => openScrapPit(); UI.openVenue = id => openVenue(id); UI.rp = () => RP; UI.openLookEditor = pid => openLookEditor(pid); UI.openSurrender = id => openSurrender(id); UI.homeNews = t => HOME.news(t); UI.updatesAll = () => updatesAll(); UI.renderAll = () => renderAll(); UI.openFerry = k => openFerry(k); UI.ferryTick = () => ferryTick(); UI.openShipCard = id => openShipCard(id); UI.openMarket = id => openMarket(id); UI.openBoard = id => openBoard(id); UI.openEngineer = id => openEngineer(id); UI.openShady = id => openShady(id); UI.openStakes = id => openStakes(id); UI.openHolding = id => openHolding(id); UI.openFaction = id => openFaction(id); UI.startBattle = (o, sv) => startBattle(o, sv); UI.openHandbook = q => openHandbook(q); UI.bugReportText = () => bugReportText(); UI.openWhatsNew = s => openWhatsNew(s); UI.T = { fleetLive: () => fleetLive(), stationList: () => stationList(), stationEngine: id => stationEngine(id), needsYou: () => needsYou(), sta: () => STA, fst: () => FST, stn: () => STN(), saveHelm: () => saveHelm(), home: () => HOME }; UI.openVault = openVault; UI.openVisitor = p => openVisitor(p); UI.portrait = (...a) => portrait(...a); UI.openPerson = openPerson;
+window.UI_DEBUG = UI; UI.playReel = () => playReel(); UI.startIntro = () => startIntro(); UI.openMarket = v => openMarket(v); UI.openRoom = uid => openRoom(uid); UI.openHullRun = () => openHullRun(); UI.openScrapPit = () => openScrapPit(); UI.openVenue = id => openVenue(id); UI.rp = () => RP; UI.openLookEditor = pid => openLookEditor(pid); UI.openSurrender = id => openSurrender(id); UI.homeNews = t => HOME.news(t); UI.updatesAll = () => updatesAll(); UI.renderAll = () => renderAll(); UI.openFerry = k => openFerry(k); UI.ferryTick = () => ferryTick(); UI.openShipCard = id => openShipCard(id); UI.openMarket = id => openMarket(id); UI.openBoard = id => openBoard(id); UI.openEngineer = id => openEngineer(id); UI.openShady = id => openShady(id); UI.openStakes = id => openStakes(id); UI.openHolding = id => openHolding(id); UI.openFaction = id => openFaction(id); UI.startBattle = (o, sv) => startBattle(o, sv); UI.openHandbook = q => openHandbook(q); UI.bugReportText = () => bugReportText(); UI.openWhatsNew = s => openWhatsNew(s); UI.T = { fleetLive: () => fleetLive(), stationList: () => stationList(), stationEngine: id => stationEngine(id), needsYou: () => needsYou(), sta: () => STA, fst: () => FST, stn: () => STN(), saveHelm: () => saveHelm(), home: () => HOME }; UI.openVault = openVault; UI.openVisitor = p => openVisitor(p); UI.portrait = (...a) => portrait(...a); UI.openPerson = openPerson;
 try { UI.statusOpen = localStorage.getItem('manifest.statusOpen') !== '0'; } catch (_) {}
 document.addEventListener('toggle', e => { if (e.target && e.target.id === 'statusbox') { UI.statusOpen = e.target.open; try { localStorage.setItem('manifest.statusOpen', e.target.open ? '1' : '0'); } catch (_) {} } }, true);   // read-only peek for the test harness
 let D, S, HOME = null;   // HOME: our own ship's engine; SIM can be a station's while we hold its helm (v0.72)
@@ -396,8 +396,12 @@ const DEPTCOL = { command: '#c98a2e', helm: '#d9a85a', flight: '#b5562b', engine
 function startIntro() {
   if (!SIM.S || !SIM.S.order) SIM.newGame((Date.now() % 2147483647) >>> 0);
   S = SIM.S;
-  dialogue(D.story.opening, () => creator());
+  const use3d = window.REEL && V3D.ok && !UI.settings.flat && D.story.opening3d && UI.settings.reel !== false;   // v0.266: the 3D opening
+  dialogue(use3d ? D.story.opening3d : D.story.opening, () => creator());
 }
+async function playReel() {   // v0.266: the Fleet orientation reel, on a cleaned copy of a lived-in ship
+  try { const [j, X] = await Promise.all([fetch('data/showcase.json').then(r => r.json()), FLEET.sandbox()]); X.setData(D); X.load(JSON.stringify(j.save)); X.S.cfg.switches = Object.assign({}, X.S.cfg.switches, { events: false, fleet: false });
+    await REEL.play({ D, X, announce, music: n => AUDIO.music(n), sound: id => AUDIO.play(id) }); } catch (e) { console.warn('reel:', e); } }
 function dialogue(lines, done, vars) {
   let i = 0, scene = '';
   AUDIO.music('opening');
@@ -410,11 +414,13 @@ function dialogue(lines, done, vars) {
       scene = l.scene;
       if (UI.sceneCtl) { UI.sceneCtl.dispose(); UI.sceneCtl = null; }
       const st = $('#stage');
-      if ((scene === 'space' || scene === 'approach') && V3D.ok && !UI.settings.flat) {
+      if (scene === 'wake3d' && window.REEL) { st.innerHTML = '<div class="scene3d" style="position:relative"><p class="sr-only">Inside a cryo pod, looking out through frosted glass at a dark bay of pods, red warning lights blinking.</p></div>'; UI.sceneCtl = REEL.wake(st.firstChild); if (!UI.sceneCtl) st.innerHTML = sceneSVG('pod'); }
+      else if ((scene === 'space' || scene === 'approach') && V3D.ok && !UI.settings.flat) {
         st.innerHTML = `<div class="scene3d"><p class="sr-only">${scene === 'space' ? 'The Virgin Gale, a long industrial ship with a spinning habitat ring, drifts past a ringed orange gas giant.' : 'The ship turns toward a cluster of bright young stars beyond the gas giant.'}</p></div>`;
         UI.sceneCtl = V3D.exterior(st.firstChild, scene);
       } else st.innerHTML = sceneSVG(scene);
     }
+    if (l.cue && UI.sceneCtl && UI.sceneCtl.cue) UI.sceneCtl.cue(l.cue);
     if (l.sound) AUDIO.play(l.sound);
     if (l.who === 'CAM') AUDIO.play('cam');
     $('#dwho').textContent = l.who || '';
@@ -422,7 +428,10 @@ function dialogue(lines, done, vars) {
     $('#dnext').textContent = i === lines.length - 1 ? 'Begin' : 'Continue';
   };
   const finish = () => { if (UI.sceneCtl) { UI.sceneCtl.dispose(); UI.sceneCtl = null; } done(); };
-  $('#dnext').onclick = () => { i++; if (i >= lines.length) finish(); else show(); };
+  let busyR = false;
+  $('#dnext').onclick = async () => { if (busyR) return; const cur = lines[i];
+    if (cur && cur.reel) { busyR = true; await playReel(); busyR = false; AUDIO.music('opening'); }
+    i++; if (i >= lines.length) finish(); else { show(); $('#dnext').focus(); } };
   $('#dskip').onclick = finish;
   show(); $('#dnext').focus();
 }
