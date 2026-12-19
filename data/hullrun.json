@@ -1,5 +1,5 @@
 {
- "_about": "v0.262: Hull Running, prototype 2. Captains race small runners over a ship's hull, a stretch at a time. Each stretch: the leader picks a route first (each route has room for only so many), then you spend your own clock on minor moves (vent heat, shift power, charge boost, trim glide, prep a weapon) and commit one major move (route, throttle, one move or weapon). Then the stretch plays out and everyone ends up where their time puts them. Every label and number is a placeholder for Mat.",
+ "_about": "v0.268: Hull Running, prototype 3. Races run over real ships' hulls: a course is laid onto the hull (over the top, down the stern, along the underside, up the bow, or a topside circuit), and the parts it crosses become its features, hazards and breakable pieces. Runners are built from parts (the four chassis are presets); abilities (jump, glide, climb, bash, float) open extra routes. Hazards run on cycles you can see, then the dice decide; race conditions (meteors, solar wind, raiders, ion storm, nebula) are picked in the lobby. Pieces can be wrecked into rubble for the rest of the race. Crates hold two items; the further back you are, the better they get. Every label and number is a placeholder for Mat.",
  "_placeholder": true,
  "rules": {
   "laps": 2,
@@ -14,7 +14,7 @@
    },
    "push": {
     "label": "Push",
-    "time": 1.0,
+    "time": 1,
     "risk": 0.04,
     "heat": 8
    },
@@ -35,7 +35,7 @@
   },
   "goodTime": 0.9,
   "goodRisk": -0.08,
-  "mishapTime": 2.0,
+  "mishapTime": 2,
   "mishapHeat": 10,
   "spinAt": 90,
   "spinTime": 2.2,
@@ -67,17 +67,40 @@
   "glideRisk": 0.5,
   "pickupChance": 0.45,
   "weaponRange": 2.2,
-  "crowdedRisk": 0.1
+  "crowdedRisk": 0.1,
+  "lapsDefault": 2,
+  "itemSlots": 2,
+  "tierBands": [
+   0.34,
+   0.67
+  ],
+  "hazardSafe": 0.6,
+  "hazardGrip": 0.6,
+  "rubbleTime": 1.15,
+  "debrisRisk": 0.12,
+  "wreckTags": [
+   "blast",
+   "ram",
+   "cut",
+   "meteor",
+   "fire"
+  ],
+  "shortcutTime": 0.86,
+  "flyTime": 0.88,
+  "airRisk": 0.06,
+  "stepTime": 0.35,
+  "gapTime": 0.8,
+  "unitTime": 0.42
  },
  "chassis": [
   {
    "id": "skimmer",
    "label": "Skimmer",
-   "about": "Low and fast on the straights, nervous in the rough.",
+   "about": "Hover pads and a thruster: floats over slicks and fires, fast on the straights.",
    "speed": 1.03,
    "grip": 0.9,
    "armor": 0.9,
-   "air": 1.0,
+   "air": 1,
    "moves": [
     "carpet_bomb",
     "slipstream"
@@ -85,15 +108,23 @@
    "colors": [
     "#4fc2b2",
     "#22252a"
-   ]
+   ],
+   "parts": {
+    "core": "core_dart",
+    "move": "move_hover",
+    "drive": "drive_thruster",
+    "tool": "tool_launcher",
+    "shell": "shell_light",
+    "canopy": "canopy_bubble"
+   }
   },
   {
    "id": "crawler",
    "label": "Crawler",
-   "about": "Six legs that stick to anything: tunnels and walls are home.",
+   "about": "A pod on six hydraulic legs: climbs walls and pipe runs, grabs the racer ahead.",
    "speed": 0.97,
    "grip": 1.15,
-   "armor": 1.0,
+   "armor": 1,
    "air": 0.85,
    "moves": [
     "pounce",
@@ -102,12 +133,20 @@
    "colors": [
     "#b5562b",
     "#2e2a26"
-   ]
+   ],
+   "parts": {
+    "core": "core_pod",
+    "move": "move_legs6",
+    "drive": "drive_turbine",
+    "tool": "tool_grabber",
+    "shell": "shell_plated",
+    "canopy": "canopy_visor"
+   }
   },
   {
    "id": "grinder",
    "label": "Grinder",
-   "about": "Heavy treads: slow off the line, unbothered by hazards, bad news to be in front of.",
+   "about": "A brick on treads with a plow: smashes hatches and rubble, hard to shift.",
    "speed": 0.97,
    "grip": 1.05,
    "armor": 1.25,
@@ -119,12 +158,20 @@
    "colors": [
     "#e3b23c",
     "#2e2a26"
-   ]
+   ],
+   "parts": {
+    "core": "core_brick",
+    "move": "move_treads",
+    "drive": "drive_turbine",
+    "tool": "tool_plow",
+    "shell": "shell_plated",
+    "canopy": "canopy_cage"
+   }
   },
   {
    "id": "bounder",
    "label": "Bounder",
-   "about": "Springs and vanes: gaps and ramps are shortcuts.",
+   "about": "A drum on springs with glide vanes and a cutter: jumps gaps, glides over stretches.",
    "speed": 1.02,
    "grip": 0.95,
    "armor": 0.95,
@@ -136,7 +183,15 @@
    "colors": [
     "#9b59b6",
     "#f0d040"
-   ]
+   ],
+   "parts": {
+    "core": "core_drum",
+    "move": "move_springs",
+    "drive": "drive_vanes",
+    "tool": "tool_cutter",
+    "shell": "shell_light",
+    "canopy": "canopy_bubble"
+   }
   }
  ],
  "moves": [
@@ -146,7 +201,10 @@
    "about": "Drop a trail: the racer right behind loses time.",
    "kind": "behind",
    "time": 0.8,
-   "anim": "bombs"
+   "anim": "bombs",
+   "tags": [
+    "blast"
+   ]
   },
   {
    "id": "slipstream",
@@ -154,7 +212,8 @@
    "about": "Tuck in behind the racer ahead: much faster if you're close.",
    "kind": "draft",
    "time": -0.1,
-   "anim": "draft"
+   "anim": "draft",
+   "tags": []
   },
   {
    "id": "pounce",
@@ -163,14 +222,16 @@
    "kind": "grab",
    "time": 0.6,
    "anim": "grab",
-   "self": -0.3
+   "self": -0.3,
+   "tags": []
   },
   {
    "id": "wall_skitter",
    "label": "Wall Skitter",
    "about": "Run the walls: no risk this stretch.",
    "kind": "safe",
-   "anim": "wall"
+   "anim": "wall",
+   "tags": []
   },
   {
    "id": "bulldoze",
@@ -178,14 +239,18 @@
    "about": "Shove the racer ahead out of your way.",
    "kind": "ahead",
    "time": 0.7,
-   "anim": "shove"
+   "anim": "shove",
+   "tags": [
+    "ram"
+   ]
   },
   {
    "id": "brace",
    "label": "Brace",
    "about": "Dig in: nothing can make you crash this stretch.",
    "kind": "safe",
-   "anim": "brace"
+   "anim": "brace",
+   "tags": []
   },
   {
    "id": "gap_leap",
@@ -193,7 +258,8 @@
    "about": "Leap clean over gaps and ramps: much faster there.",
    "kind": "air",
    "time": -0.15,
-   "anim": "leap"
+   "anim": "leap",
+   "tags": []
   },
   {
    "id": "stomp",
@@ -201,7 +267,10 @@
    "about": "Land hard: racers close behind you lose time.",
    "kind": "behind",
    "time": 0.5,
-   "anim": "stomp"
+   "anim": "stomp",
+   "tags": [
+    "blast"
+   ]
   }
  ],
  "tracks": [
@@ -219,7 +288,7 @@
       {
        "id": "center",
        "label": "Down the middle",
-       "base": 5.0,
+       "base": 5,
        "risk": 0.02,
        "good": [
         "skimmer"
@@ -374,7 +443,7 @@
       {
        "id": "low",
        "label": "Stay low",
-       "base": 5.0,
+       "base": 5,
        "risk": 0.06,
        "good": [
         "grinder",
@@ -491,6 +560,30 @@
   ],
   "full": [
    "The {way} is packed!"
+  ],
+  "hazard": [
+   "{name} gets caught by the {feature}!"
+  ],
+  "wreck": [
+   "{name} brings down the {piece}! That route's rubble now!"
+  ],
+  "meteor": [
+   "Meteor strike on {name}!"
+  ],
+  "raid": [
+   "Raiders strafe the {stretch}!"
+  ],
+  "warn": [
+   "Heads up: {what} next turn on the {stretch}."
+  ],
+  "audit": [
+   "The Fleet Audit has found {target}! Oh, that's going to hurt."
+  ],
+  "hook": [
+   "{name} hooks {target} and slingshots past!"
+  ],
+  "warp": [
+   "{name} warps ahead!"
   ]
  },
  "minor": [
@@ -554,7 +647,9 @@
    "kind": "ahead",
    "time": 0.8,
    "about": "A burst of rivets at the racer just ahead: they lose time.",
-   "anim": "volley"
+   "anim": "volley",
+   "tier": "A",
+   "tags": []
   },
   {
    "id": "static_net",
@@ -564,7 +659,9 @@
    "time": 1.1,
    "heat": 15,
    "about": "Snare the racer ahead: they lose time and heat up.",
-   "anim": "net"
+   "anim": "net",
+   "tier": "B",
+   "tags": []
   },
   {
    "id": "grease_slick",
@@ -573,7 +670,9 @@
    "kind": "behind",
    "risk": 0.18,
    "about": "Leave a slick: the racer behind is far likelier to spin.",
-   "anim": "slick"
+   "anim": "slick",
+   "tier": "A",
+   "tags": []
   },
   {
    "id": "smoke_can",
@@ -583,7 +682,9 @@
    "risk": 0.12,
    "time": 0.3,
    "about": "A wall of smoke: the racer behind slows and may clip something.",
-   "anim": "smoke"
+   "anim": "smoke",
+   "tier": "B",
+   "tags": []
   },
   {
    "id": "magnet_mine",
@@ -593,7 +694,11 @@
    "time": 0.6,
    "heat": 10,
    "about": "Drop a mine that leaps onto whoever's close behind.",
-   "anim": "mine"
+   "anim": "mine",
+   "tier": "B",
+   "tags": [
+    "blast"
+   ]
   },
   {
    "id": "coolant_can",
@@ -602,7 +707,9 @@
    "kind": "self",
    "heat": -50,
    "about": "Use it on yourself: −50 heat.",
-   "anim": "cool"
+   "anim": "cool",
+   "tier": "A",
+   "tags": []
   },
   {
    "id": "power_cell",
@@ -612,7 +719,115 @@
    "power": 50,
    "boost": 30,
    "about": "Use it on yourself: +50 power, +30 boost.",
-   "anim": "spark"
+   "anim": "spark",
+   "tier": "B",
+   "tags": []
+  },
+  {
+   "id": "hull_patch",
+   "label": "Hull Patch",
+   "icon": "🛡",
+   "kind": "self",
+   "shield": true,
+   "tier": "A",
+   "about": "Use it on yourself: blocks the next hit or hazard.",
+   "anim": "shield"
+  },
+  {
+   "id": "decoy_crate",
+   "label": "Decoy Crate",
+   "icon": "🎁",
+   "kind": "behind",
+   "risk": 0.15,
+   "time": 0.5,
+   "tier": "A",
+   "about": "Leave a fake crate behind you: whoever grabs it gets a nasty surprise.",
+   "anim": "decoy"
+  },
+  {
+   "id": "magnet",
+   "label": "Item Magnet",
+   "icon": "🧲",
+   "kind": "ahead",
+   "steal": true,
+   "tier": "B",
+   "about": "Pull an item off the racer ahead and keep it.",
+   "anim": "magnet"
+  },
+  {
+   "id": "triple_turbo",
+   "label": "Triple Turbo",
+   "icon": "⏩",
+   "kind": "self",
+   "boost": 100,
+   "turbo": 3,
+   "tier": "B",
+   "about": "Use it on yourself: full boost, and 3 stretches a little quicker.",
+   "anim": "turbo"
+  },
+  {
+   "id": "fleet_audit",
+   "label": "Fleet Audit",
+   "icon": "📋",
+   "kind": "leader",
+   "time": 2.2,
+   "heat": 10,
+   "tier": "C",
+   "about": "A homing auditor drone hunts down the leader: they lose a lot of time (a Hull Patch blocks it).",
+   "anim": "audit"
+  },
+  {
+   "id": "tow_hook",
+   "label": "Tow Hook",
+   "icon": "🪝",
+   "kind": "hook",
+   "time": 0.4,
+   "tier": "C",
+   "about": "Hook the racer ahead and slingshot past them.",
+   "anim": "hook"
+  },
+  {
+   "id": "warp_jump",
+   "label": "Warp Jump",
+   "icon": "🌀",
+   "kind": "self",
+   "warp": 1.8,
+   "tier": "C",
+   "about": "Use it on yourself: blink forward along the course.",
+   "anim": "warp"
+  },
+  {
+   "id": "grav_well",
+   "label": "Grav Well",
+   "icon": "🕳",
+   "kind": "near",
+   "time": 0.8,
+   "tier": "C",
+   "tags": [
+    "blast"
+   ],
+   "about": "Drop a gravity well: everyone close to you, ahead or behind, gets dragged back.",
+   "anim": "well"
+  },
+  {
+   "id": "ion_lightning",
+   "label": "Ion Lightning",
+   "icon": "🌩",
+   "kind": "allahead",
+   "time": 0.9,
+   "tier": "C",
+   "about": "Lightning hits every racer ahead of you and knocks their prepped weapons offline.",
+   "anim": "lightning"
+  },
+  {
+   "id": "overdrive",
+   "label": "Overdrive",
+   "icon": "🔥",
+   "kind": "self",
+   "overdrive": 2,
+   "tier": "C",
+   "about": "Use it on yourself: two stretches flat out, untouchable.",
+   "anim": "overdrive"
   }
  ],
  "wayKinds": {
@@ -675,6 +890,1070 @@
    "label": "Engine wash",
    "icon": "≋",
    "color": "#ff5a8a"
+  },
+  "plating": {
+   "label": "Hull plating",
+   "icon": "▭",
+   "color": "#8fa3b5"
+  },
+  "keel": {
+   "label": "Keel plating (upside down)",
+   "icon": "⊥",
+   "color": "#6f86c9"
+  },
+  "steps": {
+   "label": "Deck steps",
+   "icon": "▤",
+   "color": "#c9a96f"
+  },
+  "gappy": {
+   "label": "Gaps in the plating",
+   "icon": "⋯",
+   "color": "#d08a5a"
+  },
+  "wall": {
+   "label": "Hull wall (climbers)",
+   "icon": "▮",
+   "color": "#7fc98f"
+  },
+  "fly": {
+   "label": "Over the top (gliders)",
+   "icon": "✈",
+   "color": "#9fd3e6"
+  },
+  "smash": {
+   "label": "Smash through (bashers)",
+   "icon": "✊",
+   "color": "#e0785a"
+  },
+  "tunnel": {
+   "label": "Hangar or docking ring",
+   "icon": "◎",
+   "color": "#b48fd6"
   }
+ },
+ "runnerSlots": [
+  {
+   "id": "core",
+   "label": "Core"
+  },
+  {
+   "id": "move",
+   "label": "Locomotion"
+  },
+  {
+   "id": "drive",
+   "label": "Drive"
+  },
+  {
+   "id": "tool",
+   "label": "Tool"
+  },
+  {
+   "id": "shell",
+   "label": "Shell"
+  },
+  {
+   "id": "canopy",
+   "label": "Canopy"
+  }
+ ],
+ "runnerParts": [
+  {
+   "id": "core_dart",
+   "slot": "core",
+   "label": "Dart core",
+   "stats": {
+    "speed": 1.03,
+    "grip": 0.92,
+    "air": 1,
+    "armor": 0.9
+   },
+   "look": "dart",
+   "about": "A long, low wedge."
+  },
+  {
+   "id": "core_pod",
+   "slot": "core",
+   "label": "Pod core",
+   "stats": {
+    "speed": 0.99,
+    "grip": 1.04,
+    "air": 0.9,
+    "armor": 1
+   },
+   "look": "pod",
+   "about": "A round armoured pod."
+  },
+  {
+   "id": "core_brick",
+   "slot": "core",
+   "label": "Brick core",
+   "stats": {
+    "speed": 1,
+    "grip": 1.02,
+    "air": 0.8,
+    "armor": 1.25
+   },
+   "look": "brick",
+   "about": "A heavy box chassis."
+  },
+  {
+   "id": "core_drum",
+   "slot": "core",
+   "label": "Drum core",
+   "stats": {
+    "speed": 1.01,
+    "grip": 0.95,
+    "air": 1.2,
+    "armor": 0.95
+   },
+   "look": "drum",
+   "about": "A light drum on a sprung frame."
+  },
+  {
+   "id": "move_hover",
+   "slot": "move",
+   "label": "Hover pads",
+   "stats": {
+    "speed": 0.02
+   },
+   "abilities": [
+    "float"
+   ],
+   "moves": [
+    "carpet_bomb"
+   ],
+   "look": "hover",
+   "about": "Floats over slicks, fires and loose plating."
+  },
+  {
+   "id": "move_legs6",
+   "slot": "move",
+   "label": "Hydraulic legs (6)",
+   "stats": {
+    "grip": 0.04
+   },
+   "abilities": [
+    "climb"
+   ],
+   "moves": [
+    "pounce",
+    "wall_skitter"
+   ],
+   "look": "legs6",
+   "about": "Six piston legs with magnetic feet: walls and pipe runs are shortcuts."
+  },
+  {
+   "id": "move_treads",
+   "slot": "move",
+   "label": "Treads",
+   "stats": {
+    "armor": 0.05
+   },
+   "abilities": [
+    "bash"
+   ],
+   "moves": [
+    "brace"
+   ],
+   "look": "treads",
+   "about": "Heavy treads: smash through hatches and rubble."
+  },
+  {
+   "id": "move_springs",
+   "slot": "move",
+   "label": "Spring legs",
+   "stats": {
+    "air": 0.05
+   },
+   "abilities": [
+    "jump"
+   ],
+   "moves": [
+    "gap_leap",
+    "stomp"
+   ],
+   "look": "springs",
+   "about": "Big springs: jump gaps and deck steps."
+  },
+  {
+   "id": "move_wheels",
+   "slot": "move",
+   "label": "Mag wheels",
+   "stats": {
+    "speed": 0.03,
+    "grip": -0.04
+   },
+   "abilities": [],
+   "moves": [],
+   "look": "wheels",
+   "about": "Fast and simple."
+  },
+  {
+   "id": "drive_thruster",
+   "slot": "drive",
+   "label": "Thruster",
+   "stats": {
+    "speed": 0.01
+   },
+   "moves": [
+    "slipstream"
+   ],
+   "look": "thruster",
+   "about": "A tail thruster."
+  },
+  {
+   "id": "drive_turbine",
+   "slot": "drive",
+   "label": "Turbine",
+   "stats": {
+    "grip": 0.03
+   },
+   "look": "turbine",
+   "about": "A steady turbine."
+  },
+  {
+   "id": "drive_vanes",
+   "slot": "drive",
+   "label": "Glide vanes",
+   "stats": {
+    "air": 0.1
+   },
+   "abilities": [
+    "glide"
+   ],
+   "look": "vanes",
+   "about": "Fold-out vanes: glide over a stretch."
+  },
+  {
+   "id": "tool_none",
+   "slot": "tool",
+   "label": "No tool",
+   "look": "none"
+  },
+  {
+   "id": "tool_plow",
+   "slot": "tool",
+   "label": "Plow",
+   "stats": {
+    "armor": 0.05
+   },
+   "abilities": [
+    "bash"
+   ],
+   "moves": [
+    "bulldoze"
+   ],
+   "tags": [
+    "ram"
+   ],
+   "look": "plow",
+   "about": "A front plow: shoves and smashes."
+  },
+  {
+   "id": "tool_cutter",
+   "slot": "tool",
+   "label": "Cutter arm",
+   "tags": [
+    "cut"
+   ],
+   "look": "cutter",
+   "about": "Cuts through gantries and masts."
+  },
+  {
+   "id": "tool_grabber",
+   "slot": "tool",
+   "label": "Grabber arms",
+   "moves": [
+    "pounce"
+   ],
+   "look": "grabber",
+   "about": "Grabs the racer ahead."
+  },
+  {
+   "id": "tool_launcher",
+   "slot": "tool",
+   "label": "Pod launcher",
+   "tags": [
+    "blast"
+   ],
+   "moves": [
+    "carpet_bomb"
+   ],
+   "look": "launcher",
+   "about": "Lobs bomblets behind you."
+  },
+  {
+   "id": "shell_light",
+   "slot": "shell",
+   "label": "Light shell",
+   "stats": {
+    "speed": 0.01,
+    "armor": -0.05
+   },
+   "look": "light"
+  },
+  {
+   "id": "shell_plated",
+   "slot": "shell",
+   "label": "Plated shell",
+   "stats": {
+    "armor": 0.08,
+    "speed": -0.01
+   },
+   "look": "plated"
+  },
+  {
+   "id": "canopy_bubble",
+   "slot": "canopy",
+   "label": "Bubble canopy",
+   "look": "bubble"
+  },
+  {
+   "id": "canopy_visor",
+   "slot": "canopy",
+   "label": "Visor",
+   "look": "visor"
+  },
+  {
+   "id": "canopy_cage",
+   "slot": "canopy",
+   "label": "Roll cage",
+   "stats": {
+    "armor": 0.04
+   },
+   "look": "cage"
+  }
+ ],
+ "templates": [
+  {
+   "id": "keel",
+   "label": "Keel Loop",
+   "about": "Over the top from bow to stern, down past the engines, along the underside and back up the bow."
+  },
+  {
+   "id": "topside",
+   "label": "Topside Circuit",
+   "about": "A fast loop over the top of the hull: down one side and back up the other."
+  }
+ ],
+ "partFeatures": {
+  "radiator": {
+   "hazard": {
+    "id": "heat_vents",
+    "label": "Heat vents",
+    "icon": "♨",
+    "every": 2,
+    "chance": 0.3,
+    "time": 0.7,
+    "heat": 15,
+    "float": true,
+    "anim": "steam"
+   }
+  },
+  "point_defense": {
+   "hazard": {
+    "id": "turret",
+    "label": "Turret sweep",
+    "icon": "🔫",
+    "every": 3,
+    "chance": 0.35,
+    "time": 1,
+    "heat": 5,
+    "anim": "turret"
+   }
+  },
+  "th_gun": {
+   "hazard": {
+    "id": "turret",
+    "label": "Gun turret sweep",
+    "icon": "🔫",
+    "every": 3,
+    "chance": 0.38,
+    "time": 1,
+    "heat": 5,
+    "anim": "turret"
+   }
+  },
+  "th_missile": {
+   "hazard": {
+    "id": "missile",
+    "label": "Missile rack test-fire",
+    "icon": "🚀",
+    "every": 4,
+    "chance": 0.4,
+    "time": 1.2,
+    "heat": 8,
+    "anim": "blast"
+   }
+  },
+  "shield": {
+   "hazard": {
+    "id": "shield_arc",
+    "label": "Shield emitter arcs",
+    "icon": "⚡",
+    "every": 2,
+    "chance": 0.25,
+    "time": 0.6,
+    "heat": 12,
+    "anim": "zap"
+   }
+  },
+  "th_drones": {
+   "hazard": {
+    "id": "drones",
+    "label": "Drone traffic",
+    "icon": "🛸",
+    "every": 2,
+    "chance": 0.25,
+    "time": 0.7,
+    "anim": "drones"
+   }
+  },
+  "th_tractor": {
+   "hazard": {
+    "id": "tractor",
+    "label": "Tractor beam drag",
+    "icon": "🧲",
+    "every": 3,
+    "chance": 0.5,
+    "time": 0.6,
+    "anim": "tractor"
+   }
+  },
+  "floodlight": {
+   "hazard": {
+    "id": "glare",
+    "label": "Floodlight glare",
+    "icon": "💡",
+    "every": 2,
+    "chance": 0.2,
+    "time": 0.5,
+    "anim": "glare"
+   }
+  },
+  "engine": {
+   "hazard": {
+    "id": "engine_wash",
+    "label": "Engine wash",
+    "icon": "≋",
+    "every": 2,
+    "chance": 0.45,
+    "time": 1.2,
+    "heat": 18,
+    "anim": "wash"
+   }
+  },
+  "solar": {
+   "piece": {
+    "id": "solar",
+    "label": "Solar array",
+    "icon": "▦",
+    "tags": [
+     "blast",
+     "ram",
+     "cut",
+     "meteor",
+     "fire"
+    ],
+    "hp": 2
+   }
+  },
+  "sensor": {
+   "piece": {
+    "id": "mast",
+    "label": "Sensor mast",
+    "icon": "📡",
+    "tags": [
+     "blast",
+     "ram",
+     "cut",
+     "meteor"
+    ],
+    "hp": 1
+   }
+  },
+  "cargo_pod": {
+   "piece": {
+    "id": "cargo",
+    "label": "Cargo stack",
+    "icon": "📦",
+    "tags": [
+     "blast",
+     "ram",
+     "meteor",
+     "fire"
+    ],
+    "hp": 2
+   }
+  },
+  "th_hangar": {
+   "route": {
+    "id": "hangar",
+    "label": "Through the hangar",
+    "kind": "tunnel",
+    "time": 0.9,
+    "about": "Cut through the hangar bay: shorter, but tight."
+   }
+  },
+  "th_docking": {
+   "route": {
+    "id": "dock",
+    "label": "Through the docking ring",
+    "kind": "tunnel",
+    "time": 0.92
+   }
+  },
+  "th_airlock": {
+   "piece": {
+    "id": "hatch",
+    "label": "Airlock hatch",
+    "icon": "🚪",
+    "tags": [
+     "ram",
+     "cut",
+     "blast"
+    ],
+    "hp": 2,
+    "bash": true
+   }
+  },
+  "th_terminal": {
+   "piece": {
+    "id": "gantry",
+    "label": "Terminal gantry",
+    "icon": "🏗",
+    "tags": [
+     "blast",
+     "ram",
+     "cut",
+     "meteor"
+    ],
+    "hp": 2
+   }
+  }
+ },
+ "extraRoutes": [
+  {
+   "id": "wall",
+   "label": "Along the hull wall",
+   "kind": "wall",
+   "needs": "climb",
+   "time": 0.95,
+   "about": "Up and along the side of the hull on magnetic feet: a shortcut for climbers."
+  },
+  {
+   "id": "fly",
+   "label": "Over the top",
+   "kind": "fly",
+   "needs": "glide",
+   "time": 0.88,
+   "air": true,
+   "about": "Glide clean over the whole stretch."
+  },
+  {
+   "id": "leap",
+   "label": "Leap the step",
+   "kind": "leap",
+   "needs": "jump",
+   "time": 0.9,
+   "air": true,
+   "about": "Spring straight over the deck step."
+  },
+  {
+   "id": "smash",
+   "label": "Smash through",
+   "kind": "smash",
+   "needs": "bash",
+   "time": 0.88,
+   "about": "Straight through the hatch and anything else in the way."
+  }
+ ],
+ "conditions": [
+  {
+   "id": "clear",
+   "label": "Clear space",
+   "icon": "✨",
+   "about": "Nothing but the hull and each other."
+  },
+  {
+   "id": "meteors",
+   "label": "Meteor shower",
+   "icon": "☄",
+   "about": "A meteor front sweeps the course: you get a turn's warning of where it lands. Hits cost time; strikes wreck pieces.",
+   "chance": 0.3,
+   "time": 1.2,
+   "heat": 10
+  },
+  {
+   "id": "solar_wind",
+   "label": "Solar wind",
+   "icon": "🌬",
+   "about": "Tailwinds on some stretches, crosswinds on anyone in the air, and everyone runs hotter.",
+   "heat": 4,
+   "tail": 0.93,
+   "cross": 0.08
+  },
+  {
+   "id": "raiders",
+   "label": "Raider strafing run",
+   "icon": "💥",
+   "about": "Raiders sweep a stretch, warned a turn ahead, and leave fires burning on one route there until the pack comes round again.",
+   "chance": 0.3,
+   "time": 1
+  },
+  {
+   "id": "ion_storm",
+   "label": "Ion storm",
+   "icon": "⚡",
+   "about": "Items misfire now and then, and power drains.",
+   "misfire": 0.3,
+   "power": -10
+  },
+  {
+   "id": "nebula",
+   "label": "Nebula",
+   "icon": "🌫",
+   "about": "Low visibility: aimed items reach less far and miss more.",
+   "range": 0.6,
+   "miss": 0.25
+  }
+ ],
+ "tiers": {
+  "A": {
+   "label": "Front of the pack"
+  },
+  "B": {
+   "label": "In the pack"
+  },
+  "C": {
+   "label": "At the back"
+  }
+ },
+ "exemplar": {
+  "_about": "Hull and outside parts only of the FSV Exemplar, the show ship: a course every captain can race.",
+  "name": "FSV Exemplar",
+  "W": 32,
+  "H": 20,
+  "decks": [
+   {
+    "level": 0,
+    "hull": "0000000000000000000000000000000000000000000000000000000000000000000000000000011111111111000000000011110000000111111111111000000000111111111101111111111111000000001111111111011111111111111000000011111111111111111111111100000000111111111111111111111111000000001111111111111111111111111110000011111111111111111111111111100000111111111111111111111111111000001111111111111111111111111110000011111111111111111111111100000000111111111111111111111111000000001111111111011111111111111000000011111111110111111111111100000000111100000001111111111110000000000000000000011111111111000000000000000000000000000000000000000000000000000000000000000000000000"
+   },
+   {
+    "level": -1,
+    "hull": "0000000000000000000000000011110000000000000000000000000000111100000000000000000000000000001111000000000000000000000000000011110000000000000000000000000000111100000000000000000000000000001111000000001111111111111111111111110000000011111111111111111111111100000000111111111111111111111111000000001111111111111111111111110000000011111111111111111111111100000000111111111111111111111111000000001111111111111111111111110000000011111111111111111111111100000000001111111111111111111111000000000011111111111111111111110000000000111111111111111111111100000000001111111111111111111111000000000000000000000000000011110000000000000000000000000000111100"
+   },
+   {
+    "level": 1,
+    "hull": "0000000000000000000000000000000000000000000000000000000000000000000000000000011111100000000000000000000000000111111000000000000000000001111111111110000000000000000000011111111111100000000000000000001111111111111111111100000000000011111111111111111111000000000000111111111111111111110000000000001111111111111111111100000000000011111111111111111111000000000000111111111111111111110000000000001111111111111111111100000000000011111111111111111111000000000000011111111111100000000000000000000111111111111000000000000000000001111111111110000000000000000000011111111111100000000000000000000000000000000000000000000000000000000000000000000000000000"
+   },
+   {
+    "level": -2,
+    "hull": "0000000000000000000000000000000000000000000000000000000000000000000000000000011111111111000000000000000000000111111111111000000000000011111101111111111111000000000000111111011111111111111000000000001111111111111111111100000000111111111111111111111111000000001111111111111111111111111110000011111111111111111111111111100000111111111111111111111111111000001111111111111111111111111110000011111111111111111111111100000000000011111111111111111111000000000000111111011111111111111000000000001111110111111111111100000000000000000001111111111110000000000000000000011111111111000000000000000000000000000000000000000000000000000000000000000000000000"
+   }
+  ],
+  "parts": [
+   {
+    "part": "th_hangar",
+    "deck": 2,
+    "x": 18,
+    "y": 17,
+    "face": "s"
+   },
+   {
+    "part": "point_defense",
+    "deck": 2,
+    "x": 25,
+    "y": 6,
+    "face": "top"
+   },
+   {
+    "part": "point_defense",
+    "deck": 2,
+    "x": 25,
+    "y": 13,
+    "face": "top"
+   },
+   {
+    "part": "shield",
+    "deck": 2,
+    "x": 17,
+    "y": 9,
+    "face": "top"
+   },
+   {
+    "part": "floodlight",
+    "deck": 0,
+    "x": 28,
+    "y": 9,
+    "face": "e"
+   },
+   {
+    "part": "floodlight",
+    "deck": 0,
+    "x": 28,
+    "y": 10,
+    "face": "e"
+   },
+   {
+    "part": "sensor",
+    "deck": 0,
+    "x": 2,
+    "y": 9,
+    "face": "top"
+   },
+   {
+    "part": "th_gun",
+    "deck": 2,
+    "x": 25,
+    "y": 11,
+    "face": "top"
+   },
+   {
+    "part": "th_drones",
+    "deck": 2,
+    "x": 6,
+    "y": 10,
+    "face": "top"
+   },
+   {
+    "part": "th_hangar",
+    "deck": 2,
+    "x": 16,
+    "y": 17,
+    "face": "s"
+   },
+   {
+    "part": "th_gun",
+    "deck": 2,
+    "x": 6,
+    "y": 8,
+    "face": "top"
+   },
+   {
+    "part": "radiator",
+    "deck": 2,
+    "x": 15,
+    "y": 11,
+    "face": "top"
+   },
+   {
+    "part": "radiator",
+    "deck": 2,
+    "x": 15,
+    "y": 8,
+    "face": "top"
+   },
+   {
+    "part": "radiator",
+    "deck": 2,
+    "x": 9,
+    "y": 10,
+    "face": "top"
+   },
+   {
+    "part": "radiator",
+    "deck": 2,
+    "x": 22,
+    "y": 10,
+    "face": "top"
+   },
+   {
+    "part": "th_docking",
+    "deck": 0,
+    "x": 25,
+    "y": 12,
+    "face": "e"
+   },
+   {
+    "part": "th_terminal",
+    "deck": 3,
+    "x": 10,
+    "y": 4,
+    "face": "n"
+   },
+   {
+    "part": "th_hangar",
+    "deck": 2,
+    "x": 13,
+    "y": 2,
+    "face": "w"
+   },
+   {
+    "part": "th_hangar",
+    "deck": 2,
+    "x": 18,
+    "y": 2,
+    "face": "n"
+   },
+   {
+    "part": "th_hangar",
+    "deck": 2,
+    "x": 16,
+    "y": 2,
+    "face": "n"
+   },
+   {
+    "part": "prow_hammer",
+    "deck": 3,
+    "x": 28,
+    "y": 10,
+    "face": "e"
+   },
+   {
+    "part": "th_tractor",
+    "deck": 2,
+    "x": 25,
+    "y": 9,
+    "face": "top"
+   },
+   {
+    "part": "th_harpoon",
+    "deck": 3,
+    "x": 28,
+    "y": 8,
+    "face": "e"
+   },
+   {
+    "part": "th_missile",
+    "deck": 3,
+    "x": 26,
+    "y": 5,
+    "face": "e"
+   },
+   {
+    "part": "cargo_pod",
+    "deck": 3,
+    "x": 25,
+    "y": 4,
+    "face": "n"
+   },
+   {
+    "part": "keel_lance",
+    "deck": 3,
+    "x": 28,
+    "y": 9,
+    "face": "e"
+   },
+   {
+    "part": "prow_spike",
+    "deck": 3,
+    "x": 28,
+    "y": 11,
+    "face": "e"
+   },
+   {
+    "part": "th_airlock",
+    "deck": 0,
+    "x": 9,
+    "y": 15,
+    "face": "s"
+   },
+   {
+    "part": "th_hangar",
+    "deck": 2,
+    "x": 14,
+    "y": 17,
+    "face": "s"
+   },
+   {
+    "part": "th_hangar",
+    "deck": 2,
+    "x": 12,
+    "y": 17,
+    "face": "s"
+   },
+   {
+    "part": "th_hangar",
+    "deck": 2,
+    "x": 10,
+    "y": 17,
+    "face": "s"
+   },
+   {
+    "part": "solar",
+    "deck": 2,
+    "x": 17,
+    "y": 3,
+    "face": "top"
+   },
+   {
+    "part": "solar",
+    "deck": 2,
+    "x": 17,
+    "y": 2,
+    "face": "top"
+   },
+   {
+    "part": "radiator",
+    "deck": 2,
+    "x": 9,
+    "y": 8,
+    "face": "top"
+   },
+   {
+    "part": "radiator",
+    "deck": 2,
+    "x": 9,
+    "y": 11,
+    "face": "top"
+   },
+   {
+    "part": "radiator",
+    "deck": 2,
+    "x": 22,
+    "y": 9,
+    "face": "top"
+   },
+   {
+    "part": "radiator",
+    "deck": 2,
+    "x": 9,
+    "y": 9,
+    "face": "top"
+   },
+   {
+    "part": "solar",
+    "deck": 2,
+    "x": 17,
+    "y": 16,
+    "face": "top"
+   },
+   {
+    "part": "solar",
+    "deck": 2,
+    "x": 17,
+    "y": 17,
+    "face": "top"
+   },
+   {
+    "part": "fairing",
+    "deck": 2,
+    "x": 25,
+    "y": 10,
+    "face": "e"
+   },
+   {
+    "part": "radiator",
+    "deck": 2,
+    "x": 23,
+    "y": 9,
+    "face": "top"
+   },
+   {
+    "part": "radiator",
+    "deck": 2,
+    "x": 23,
+    "y": 10,
+    "face": "top"
+   },
+   {
+    "part": "radiator",
+    "deck": 2,
+    "x": 16,
+    "y": 8,
+    "face": "top"
+   },
+   {
+    "part": "radiator",
+    "deck": 2,
+    "x": 16,
+    "y": 11,
+    "face": "top"
+   },
+   {
+    "part": "radiator",
+    "deck": 2,
+    "x": 14,
+    "y": 8,
+    "face": "top"
+   },
+   {
+    "part": "radiator",
+    "deck": 2,
+    "x": 14,
+    "y": 11,
+    "face": "top"
+   },
+   {
+    "part": "engine",
+    "deck": 3,
+    "x": 2,
+    "y": 9,
+    "face": "w"
+   },
+   {
+    "part": "engine",
+    "deck": 3,
+    "x": 2,
+    "y": 10,
+    "face": "w"
+   },
+   {
+    "part": "engine",
+    "deck": 3,
+    "x": 2,
+    "y": 8,
+    "face": "w"
+   },
+   {
+    "part": "engine",
+    "deck": 3,
+    "x": 2,
+    "y": 11,
+    "face": "w"
+   },
+   {
+    "part": "th_terminal",
+    "deck": 3,
+    "x": 5,
+    "y": 7,
+    "face": "n"
+   },
+   {
+    "part": "radiator",
+    "deck": 2,
+    "x": 13,
+    "y": 11,
+    "face": "top"
+   },
+   {
+    "part": "radiator",
+    "deck": 2,
+    "x": 13,
+    "y": 8,
+    "face": "top"
+   },
+   {
+    "part": "sensor",
+    "deck": 3,
+    "x": 15,
+    "y": 10,
+    "face": "bottom"
+   },
+   {
+    "part": "sensor",
+    "deck": 1,
+    "x": 29,
+    "y": 19,
+    "face": "bottom"
+   },
+   {
+    "part": "sensor",
+    "deck": 1,
+    "x": 29,
+    "y": 0,
+    "face": "bottom"
+   },
+   {
+    "part": "sensor",
+    "deck": 3,
+    "x": 2,
+    "y": 9,
+    "face": "bottom"
+   }
+  ]
  }
 }

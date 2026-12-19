@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.267.0';
+const VERSION = '0.268.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -5370,9 +5370,14 @@ function pitFinish(res) { const K = PIT(), R = S.pitRun; if (!R || !res) return 
 function pitRetire() { const R = S.pitRun; if (!R) return 'No run going.'; const st = pitState(), p = P(R.pid), cleared = R.wave - 1; st.bestStreak = Math.max(st.bestStreak, cleared); log('🥊 ' + (p ? p.name.first : 'Our AutoMach') + ' retired from the Gauntlet after ' + cleared + ' wave' + (cleared === 1 ? '' : 's') + (R.earned ? ', ' + R.earned + ' credits richer' : '') + '.', 'info'); S.pitRun = null; return ''; }
 /* v0.259: Hull Running (prototype): the race runs in js/hullrun.js; here, the entrants and the prizes */
 function hrState() { return (S.hr = S.hr || { races: 0, wins: 0, podiums: 0, renown: 0, best: null }); }
-function hrSetup(chassis, laps) { const H = D.hr; if (!H || S.cfg.switches.hullRunning === false) return null; const cap = P(S.captain); if (!cap) return null; const st = hrState(), n = H.rules.racers - 1;
+function hrSetup(chassis, laps, o) { const H = D.hr; if (!H || S.cfg.switches.hullRunning === false) return null; const cap = P(S.captain); if (!cap) return null; const st = hrState(), n = H.rules.racers - 1; o = o || {};
   const regs = H.regulars.slice(), r0 = hstr('hr:' + S.seed + ':' + st.races) % regs.length, pickd = []; for (let i = 0; i < n && regs.length; i++) pickd.push(regs.splice((r0 + i * 3) % regs.length, 1)[0]);
-  return { seed: (S.seed ^ hstr('hr:' + st.races + ':' + S.t)) >>> 0, laps: laps || H.rules.laps, track: H.tracks[0].id, racers: [{ id: 'me', name: fullName(cap), chassis: H.chassis.some(c => c.id === chassis) ? chassis : H.chassis[0].id, you: true }].concat(pickd.map(r => ({ id: r.id, name: r.name, chassis: r.chassis, style: r.style }))) }; }
+  const seed = (S.seed ^ hstr('hr:' + st.races + ':' + S.t)) >>> 0, conds = (H.conditions || []).map(c => c.id); let cond = o.cond || 'clear'; if (cond === 'random') cond = conds[hstr('hrc:' + seed) % conds.length] || 'clear'; if (!conds.includes(cond)) cond = 'clear';
+  // the course: our own hull by default (keel loop or topside circuit), another ship's hull when the screen hands one over, or the practice loop
+  const tpl = o.template === 'topside' ? 'topside' : 'keel', ship = o.course === 'practice' ? null : (o.ship || hrSummary());
+  const mine = typeof chassis === 'object' && chassis && chassis.parts ? chassis : null;
+  return { seed, laps: laps || H.rules.laps, track: H.tracks[0].id, ship, template: tpl, cond, racers: [{ id: 'me', name: fullName(cap), chassis: mine ? (mine.preset || 'custom') : H.chassis.some(c => c.id === chassis) ? chassis : H.chassis[0].id, build: mine || undefined, you: true, look: { person: cap.id } }].concat(pickd.map(r => ({ id: r.id, name: r.name, chassis: r.chassis, style: r.style }))) }; }
+function hrSummary() { const d0 = S.decks[0]; return { name: S.shipName || 'The ship', W: d0.w, H: d0.h, decks: S.decks.map(d => ({ level: d.level || 0, hull: d.hull.map(v => v ? 1 : 0).join('') })), parts: (S.parts || []).map(p => ({ part: p.part, deck: p.deck, x: p.x, y: p.y, face: p.face })) }; }
 function hrFinish(res) { const H = D.hr, st = hrState(), cap = P(S.captain); if (!H || !res || !res.done) return {}; const me = res.order.find(r => r.you); st.races++; if (!me) return {};
   const prize = H.rules.prizes[me.place - 1] || 0, ren = H.rules.renown[me.place - 1] || 0; if (cap && prize) cap.cr = wallet(cap) + prize; st.renown += ren; if (me.place === 1) st.wins++; if (me.place <= 3) st.podiums++; if (st.best == null || me.time < st.best) st.best = me.time;
   log('🏁 ' + (cap ? fullName(cap) : 'The captain') + ' finished ' + me.place + (me.place === 1 ? 'st' : me.place === 2 ? 'nd' : me.place === 3 ? 'rd' : 'th') + ' in a Hull Running race' + (prize ? ' and won ' + prize + ' credits' : '') + '.', me.place <= 3 ? 'good' : 'info');

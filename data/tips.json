@@ -1566,7 +1566,7 @@
    "id": "panel:hullrun",
    "cat": "crew",
    "title": "Hull Running",
-   "text": "Captains race small runners over a ship's hull. Each stretch has a feature (a straight, steam vents, a ramp, a duct, a gap, the engine wash) and more than one way through: the card shows each way's time and crash risk for your chassis (✓ where your chassis is good). Pick a throttle (safe, push, redline: faster but riskier and hotter), a way, and maybe a move (one charge each per lap), then Go, or Same as last time, or Plan it for me. Everyone's runs play out together; Skip if you like. Run too hot and you spin out.",
+   "text": "Captains race small runner machines over a ship's hull. Each stretch has more than one way through: the card shows each way's time and crash risk for your runner, any hazards and when they fire, and routes your runner's abilities open (✓). Pick a throttle (safe, push, redline: faster but riskier and hotter), a way, and maybe a move (one charge each per lap), then Go, or Same as last time, or Plan it for me. Everyone's runs play out together; Skip if you like. Run too hot and you spin out.",
    "_placeholder": true
   },
   {
@@ -1616,6 +1616,13 @@
    "cat": "crew",
    "title": "Fighting in the Pit",
    "text": "Each round, robots pick where they're going in turn: your legs decide what you can reach (spiders and magboots climb, wings fly, walkers jump, treads and hover skirts use the ramps). Then your clock: vent heat (it drops your guard), brace, aim, play to the crowd or overclock. Then one major move. Height helps; the Grinder, flames and the shock plate hurt. Win the crowd and they'll throw you something.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:hrcourse",
+   "cat": "crew",
+   "title": "Hull Running courses",
+   "text": "Races run over real hulls: your own ship's, or the FSV Exemplar's. Parts on the course become hazards that fire on a cycle (the route list shows when), and some pieces can be wrecked into rubble. Abilities open special routes: climbers take the hull wall, gliders go over the top, bashers smash through. Pick race conditions for a twist, or Random.",
    "_placeholder": true
   },
   {

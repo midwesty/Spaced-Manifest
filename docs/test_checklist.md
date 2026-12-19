@@ -9,6 +9,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.268 (Hull Running prototype 3: the race)
+- [ ] Game Room → Hull Running: pick a runner (parts and abilities shown), a course (our hull or the FSV Exemplar, Keel Loop or Topside Circuit, or the practice loop) and conditions (try Random).
+- [ ] In a race: the route list shows hazards ("fires this turn" / "fires in 2 turns") and breakable pieces; a route your runner can't take shows a lock and why.
+- [ ] Crawler: the hull wall route is open. Grinder: Wreck the … shows in the move list when there's a piece; it turns to rubble.
+- [ ] Meteor shower: a warning appears the turn before it hits.
+- [ ] Pick up two items; use a Hull Patch and see it block a hit.
 ## v0.267
 - [ ] Finish a Hull Running race: you're back in the Game Room.
 - [ ] A CAM tip during a race shows on top.

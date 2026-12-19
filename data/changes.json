@@ -2,6 +2,22 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.268.0",
+   "date": "Dec 19, 2026",
+   "title": "Hull Running prototype 3, the race",
+   "items": [
+    "Races run over real hulls: your own ship's, or the FSV Exemplar's (a hull-only copy of the show ship is in the race data), or the old practice loop. Two course shapes on any hull: the Keel Loop (over the top, down past the engines, along the underside, up the bow) and the Topside Circuit (down one side of the top, round the stern, back up the other).",
+    "Parts on the course become features: radiators are heat vents, turrets and guns sweep, shields arc, drones fly traffic, the tractor beam drags, floodlights glare, engines blow wash. Each fires on its own cycle; the route list says \"fires this turn\" or \"fires in 2 turns\", and the dice decide if it catches you (safe throttle and Power to grip lower the chance; hover runners float over vents).",
+    "Masts, solar panels, cargo stacks, hatches and gantries are breakable pieces: damaged pieces leave debris (more risk), rubble lasts the rest of the race (slower, except for runners that bash, climb or glide). Meteors, blast items and moves, and your own Wreck move (bulldoze, carpet bomb, stomp, cutters) break them, so you can wreck a piece behind you.",
+    "2 to 4 routes a stretch: lanes on the hull, plus routes your runner's abilities open: along the hull wall (climbers), over the top (gliders), leap the gap (jumpers), smash through (bashers), and through the hangar or docking ring where the hull has one. Routes you can't take show a lock and why.",
+    "Runners are built from parts now (core, movement, drive, tool, shell, canopy); the four chassis are part presets, and their stats, abilities and moves come from the parts. A runner builder is a later screen over the same parts.",
+    "Race conditions picked in the lobby, or Random: clear, meteor shower (warned a turn ahead), solar wind, raider strafing run (warned; leaves fires until the pack comes round again), ion storm, nebula. Nothing in a race touches a real ship.",
+    "Crates hold two items, and the further back you are the bigger the items: Hull Patch, Decoy Crate, Item Magnet, Triple Turbo, Fleet Audit (hits the leader), Tow Hook (slingshot past the racer ahead), Warp Jump, Grav Well, Ion Lightning (everyone ahead), Overdrive.",
+    "New lobby: runner (with parts and abilities), course (with its hazards, breakable pieces and special routes), conditions, laps; three columns on wide screens.",
+    "Balance pass over hundreds of simulated races: each runner wins about as often, and each course favours different runners."
+   ]
+  },
+  {
    "v": "v0.267.0",
    "date": "Dec 19, 2026",
    "title": "fixes from Mat's notes",

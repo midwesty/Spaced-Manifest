@@ -851,3 +851,10 @@ body.inmenu .sheet-back { z-index:9100 }
 body.calm #reel .rlfilm { animation: none; } body.calm #reel .rlcap.in { animation: none; opacity: 1; }
 .scene3d .rlwake { position: absolute; inset: 0; }
 #reel .rldeck.roomcam { height: auto; border-radius: 0; }
+/* v0.268: Hull Running lobby: runner, course and conditions, race (three columns on wide screens) */
+.hrlobby { display: grid; gap: 12px; }
+.sheet.ibwide .hrlobby { grid-template-columns: minmax(0,1fr) minmax(0,1.15fr) minmax(0,.85fr); align-items: start; }
+.hrpicks { display: grid; gap: 6px; }
+.hrpick { text-align: left; width: 100%; white-space: normal; }
+.hrwarn { border-left: 4px solid #ff9a3a; padding-left: 6px; }
+.hrpick.primary .muted, .hrpick.primary .small { color: inherit; opacity: .9; }

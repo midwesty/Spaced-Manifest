@@ -4835,10 +4835,10 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(H.chassis.length === 4, 'all four chassis');
   const su = A.hrSetup('bounder', 2); ok(su.racers.length === 6 && su.racers[0].you && su.racers[0].chassis === 'bounder', 'six racers: the captain and five regulars');
   const R = HR.create(su, H), pv = HR.preview(R, 'me'); ok(pv.ways.length >= 2 && pv.ways[0].risk.redline >= pv.ways[0].risk.safe, 'each stretch offers ways through, riskier at redline');
-  let n = 0; while (!R.done && n < 40) { HR.plan(R, 'me', n === 0 ? { throttle: 'push', way: pv.ways[0].id, move: null } : 'same'); HR.resolve(R); n++; } ok(R.done && n === 12, '2 laps × 6 stretches (' + n + ')');
+  let n = 0; while (!R.done && n < 40) { HR.plan(R, 'me', n === 0 ? { throttle: 'push', way: pv.ways[0].id, move: null } : 'same'); HR.resolve(R); n++; } ok(R.done && n === 2 * HR.track(R).stretches.length, '2 laps × every stretch (' + n + ')');
   const R2 = HR.create(su, H); let m = 0; while (!R2.done) { HR.plan(R2, 'me', m++ === 0 ? { throttle: 'push', way: pv.ways[0].id, move: null } : 'same'); HR.resolve(R2); } ok(JSON.stringify(HR.result(R2).order) === JSON.stringify(HR.result(R).order), 'same plans, same race');
   const cap = A.S.people[A.S.captain], w0 = A.wallet(cap), out = A.hrFinish(HR.result(R)); ok(out.place >= 1 && A.hrState().races === 1 && A.wallet(cap) === w0 + (out.prize || 0), 'prizes and records (' + out.text + ')');
-  const R3 = HR.create(A.hrSetup('grinder', 1), H); while (!R3.done) { HR.plan(R3, 'me', 'auto'); HR.resolve(R3); } ok(R3.stretchNo === 6, 'a sprint is one lap');
+  const R3 = HR.create(A.hrSetup('grinder', 1), H); while (!R3.done) { HR.plan(R3, 'me', 'auto'); HR.resolve(R3); } ok(R3.stretchNo === HR.track(R3).stretches.length, 'a sprint is one lap');
 }
 // ---- 253. v0.261: a station's helm sends crew to our ship; the captain gives orders from afar ----
 {
@@ -4855,7 +4855,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
 {
   const A = freshSim(); A.newGame(2620); A.createCaptain({ name: { first: 'H', last: 'R' } }); const HR = require('../js/hullrun.js'), H = A.D.hr;
   const run = seed => { const su = A.hrSetup('crawler', 2); su.seed = seed; const R = HR.create(su, H); let full = false, fired = 0, picked = 0, spread = 0, causes = 0;
-    while (!R.done) { HR.planAhead(R, 'me'); const pv = HR.preview(R, 'me'); if (pv.ways.some(w => w.full)) { full = true; const fw = pv.ways.find(w => w.full); ok(HR.plan(R, 'me', { throttle: 'push', way: fw.id, strict: true }) !== '', 'a full route is refused'); }
+    while (!R.done) { HR.planAhead(R, 'me'); const pv = HR.preview(R, 'me'); if (pv.ways.some(w => w.full)) { full = true; const fw = pv.ways.find(w => w.full); if (pv.ways.some(w => !w.full && !w.locked)) ok(HR.plan(R, 'me', { throttle: 'push', way: fw.id, strict: true }) !== '', 'a full route is refused'); }
       if (pv.minors.find(m => m.id === 'vent' && !m.why)) HR.minor(R, 'me', 'vent'); HR.plan(R, 'me', 'auto'); const ev = HR.resolve(R); fired += ev.filter(e => e.fire).length; picked += ev.filter(e => e.pickup).length; causes += ev.filter(e => (e.mishap || e.spin) && e.cause).length;
       ok(ev.every(e => !(e.mishap || e.spin) || e.cause), 'every incident has a cause'); const us = ev.map(e => e.u1); spread = Math.max(spread, Math.max(...us) - Math.min(...us));}
     return { R, full, fired, picked, spread, causes }; };
@@ -4889,6 +4889,44 @@ SIM.advance(1440 * 2); sane(SIM.S);
   r1.duty = 'robotics_tech'; r2.duty = 'robotics_tech'; let fixed = false; for (let d = 0; d < 4 && !fixed; d++) { A.advance(A.DAY); fixed = !Object.keys(r1.robot.brokenParts || {}).length; }
   ok(fixed || A.working().filter(p => p.duty === 'robotics_tech').length === 0, 'the robotics bay fixes it');
 }
+// ---- 256. v0.268: Hull Running prototype 3: real hulls, abilities, hazard cycles, conditions, wrecking, two item slots ----
+{
+  const A = freshSim(); A.newGame(2680); A.createCaptain({ name: { first: 'H', last: 'R' } }); const HR = require('../js/hullrun.js'), H = A.D.hr, SC = require('../data/showcase.json');
+  const before = JSON.stringify([A.S.decks, A.S.parts]); const su0 = A.hrSetup('crawler', 1, { cond: 'random' });
+  ok(su0.ship && Object.keys(su0.ship).sort().join() === 'H,W,decks,name,parts' && H.conditions.some(c => c.id === su0.cond), 'a race packs only the hull and parts, and Random picks a real condition (' + su0.cond + ')');
+  const sum = HR.summary(SC.save);
+  for (const tpl of ['keel', 'topside']) { const T = HR.genTrack(sum, tpl, H, 9); ok(T && T.stretches.length >= 8 && T.stretches.every(s => s.ways.length >= 2 && s.ways.length <= 4 && s.ways.every(w => w.path.length >= 2)), tpl + ': a course over the real hull, 2–4 ways a stretch');
+    ok(T.stretches.some(s => s.ways.some(w => w.hazards.length)) && T.stretches.some(s => s.ways.some(w => w.needs)), tpl + ': parts become hazards, and some routes need an ability'); }
+  const mk = (seed, cond, chassis) => HR.create({ seed, laps: 2, ship: sum, template: 'keel', cond, racers: chassis.map((c, i) => ({ id: i ? 'r' + i : 'me', name: 'R' + i, chassis: c, you: !i })) }, H);
+  // abilities open routes
+  { const R = mk(5, 'clear', ['skimmer', 'crawler', 'grinder', 'bounder']), s = HR.stretch(R), wall = s.ways.find(w => w.needs === 'climb');
+    ok(wall && HR.preview(R, 'me').ways.find(w => w.id === wall.id).locked && !HR.preview(R, 'r1').ways.find(w => w.id === wall.id).locked, 'the hull wall is shut to a skimmer and open to a crawler');
+    ok(HR.plan(R, 'me', { throttle: 'push', way: wall.id, strict: true }) !== '', 'a locked route is refused'); }
+  // hazards fire on their cycle only; same seed, same race; the real ship never changes
+  { const run = seed => { const R = mk(seed, 'clear', ['skimmer', 'crawler', 'grinder', 'bounder', 'skimmer', 'crawler']); let bad = 0, hits = 0;
+      while (!R.done) { const s = HR.stretch(R), live = {}; for (const w of s.ways) live[w.id] = (w.hazards || []).filter(h => HR.hazardNow(R, h)).map(h => h.id);
+        const pv = HR.preview(R, 'me'); if (pv.ways.some(w => w.hazards.some(h => h.now !== live[w.id].includes(h.id)))) bad++;
+        for (const e of HR.resolve(R)) for (const h of e.hazHits) { hits++; if (h.id !== 'fire' && !live[e.way].includes(h.id)) bad++; } }
+      return { bad, hits, order: JSON.stringify(HR.result(R).order) }; };
+    const a = run(11), b = run(11); ok(a.bad === 0 && a.hits > 0, 'hazards strike only when their cycle says so, as the preview shows (' + a.hits + ' strikes)'); ok(a.order === b.order, 'same seed, same race'); }
+  // conditions: warned a turn ahead
+  { let warned = 0, struck = 0; for (let seed = 1; seed < 6; seed++) { const R = mk(seed, 'meteors', ['skimmer', 'crawler', 'grinder', 'bounder']); let pend = null;
+      while (!R.done) { const pv = HR.preview(R, 'me'); if (pv.warn) { warned++; pend = R.stretchNo; } const out = HR.resolve(R); if (out.event) { struck++; ok(pend === R.stretchNo - 1, 'a meteor front lands only on the warned stretch'); } } }
+    ok(warned > 0 && struck === warned, 'meteor fronts are warned a turn ahead (' + warned + ')'); }
+  // wrecking: rubble lasts the race and only bash, climb or glide get through quickly
+  { const R = mk(3, 'clear', ['grinder', 'skimmer', 'crawler', 'bounder']); let wrecked = null, g = 0;
+    while (!R.done && !wrecked && g++ < 40) { HR.planAhead(R, 'me'); const pv = HR.preview(R, 'me'); const wr = pv.wrecks[0]; HR.plan(R, 'me', { throttle: 'push', way: pv.ways.find(w => !w.locked).id, move: wr ? wr.id : null }); HR.resolve(R); if (wr && R.pieces[wr.id.slice(6)].state === 'rubble') wrecked = wr.id.slice(6); }
+    ok(wrecked, 'a grinder can bulldoze a track piece into rubble');
+    if (wrecked) { const si = HR.track(R).stretches.findIndex(s => s.ways.some(w => (w.pieces || []).some(p => p.uid === wrecked))); while (!R.done && R.si !== si) HR.resolve(R);
+      if (!R.done) { const pv = HR.preview(R, 'me'), w = pv.ways.find(w => w.rubble), w2 = HR.preview(R, 'r1').ways.find(x => x.id === (w || {}).id); ok(w && R.pieces[wrecked].state === 'rubble', 'the rubble is still there next lap'); ok(w && w2 && w2.time.push > w.time.push, 'rubble slows a skimmer more than a grinder'); } } }
+  // two item slots, self items, catch-up crates
+  { const R = mk(4, 'clear', ['bounder', 'skimmer', 'crawler', 'grinder', 'skimmer', 'crawler']), me = R.racers[0]; me.item = 'hull_patch'; me.item2 = 'rivet_volley';
+    ok(HR.preview(R, 'me').item2 && HR.minor(R, 'me', 'use') === '' && me.shield === 1 && me.item === 'rivet_volley' && !me.item2, 'two slots: a hull patch used from the first slot, the second moves up'); let tiers = { A: 0, C: 0 }, wrongTier = 0;
+    for (let seed = 1; seed < 8; seed++) { const Q = mk(seed, 'clear', ['bounder', 'skimmer', 'crawler', 'grinder', 'skimmer', 'crawler']); while (!Q.done) for (const e of HR.resolve(Q)) if (e.pickup) { tiers[e.tier] = (tiers[e.tier] || 0) + 1; const t = H.weapons.find(w => w.id === e.pickup).tier; if (t !== e.tier && !(e.tier === 'C' && t === 'B')) wrongTier++; } }
+    ok(wrongTier === 0 && tiers.A > 0 && tiers.C > 0, 'crates give the leaders small items and the back of the pack big ones (' + JSON.stringify(tiers) + ')'); }
+  ok(JSON.stringify([A.S.decks, A.S.parts]) === before, 'nothing in a race touches the real ship');
+}
+
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);
