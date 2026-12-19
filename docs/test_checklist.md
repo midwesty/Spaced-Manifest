@@ -6,6 +6,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+
+## v0.265
+- [ ] Wide screen, Space → Comms: the right column shows Fleet at a glance (Fleet Hub, deliveries, on the way); its buttons work (Accept, Check now).
+- [ ] Wide screen, Crew → Credits: Spend and Exchange on the left, tenants and Who has what on the right.
 ## v0.264 (Scrap Pit 2)
 - [ ] Bar → Scrap Pit: four modes (Gauntlet, Duel, Tag team, Free-for-all). Tag team names your partner.
 - [ ] In the arena: the camera never goes under the floor; drag for Free look; Overhead.

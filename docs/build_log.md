@@ -1,5 +1,9 @@
 # Build log
 
+## v0.265.0 — Comms and Credits on wide screens (Dec 19, 2026)
+- **Comms:** on a wide screen the right column is now "Fleet at a glance": the Fleet Hub (check now, how often, leave), what's docked, Deliveries, what's on the way, trade routes and any distress calls. The middle keeps nearby ships, stations, voice notes, bars, records, ships and the fleet chatter. Nothing new, nothing removed: the same cards, spread out so the middle column doesn't run on.
+- **Crew → Credits:** the treasury and businesses stay in the middle; Spend the treasury and Exchange move to the left column; tenants and charters and Who has what move to the right.
+
 ## v0.264.0 — Scrap Pit 2: a real arena (Dec 19, 2026)
 - **Its own fight, not a ship battle.** The Pit now has its own engine and screen. Fleet co-op Pit fights still run on the old one for now; they move over next.
 - **The arena:** a sealed dome over a solid pit floor (nothing below ground; the camera stays inside). Walls with four ledges, two high catwalks joined by a bridge, two ramps, a cage hanging over the middle, and three hazards: the Grinder (chews whoever's in it), two flame vents (erupt every third round) and a shock plate. Stands all round, packed with a crowd that bobs and roars for whoever has their hype up; banners, sweeping spotlights.

@@ -2,6 +2,15 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.265.0",
+   "date": "Dec 19, 2026",
+   "title": "Comms and Credits on wide screens",
+   "items": [
+    "Comms: on a wide screen the right column is now \"Fleet at a glance\": the Fleet Hub (check now, how often, leave), what's docked, Deliveries, what's on the way, trade routes and any distress calls. The middle keeps nearby ships, stations, voice notes, bars, records, ships and the fleet chatter. Nothing new, nothing removed: the same cards, spread out so the middle column doesn't run on.",
+    "Crew → Credits: the treasury and businesses stay in the middle; Spend the treasury and Exchange move to the left column; tenants and charters and Who has what move to the right."
+   ]
+  },
+  {
    "v": "v0.264.0",
    "date": "Dec 19, 2026",
    "title": "Scrap Pit 2: a real arena",
