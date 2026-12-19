@@ -66,7 +66,8 @@
   "glideTime": 0.92,
   "glideRisk": 0.5,
   "pickupChance": 0.45,
-  "weaponRange": 2.2
+  "weaponRange": 2.2,
+  "crowdedRisk": 0.1
  },
  "chassis": [
   {

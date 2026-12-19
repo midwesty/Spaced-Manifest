@@ -1,5 +1,11 @@
 # Build log
 
+## v0.267.0 — fixes from Mat's notes (Dec 19, 2026)
+- After a Hull Running race you're put back in the Game Room you came from (it used to drop you on your ship).
+- CAM tips that open during a race, a Pit fight or the reel now show on top, instead of waiting underneath until you leave.
+- When every route on a stretch is full you can still pick one: you squeeze on, with extra bump risk (it says so). No more being locked out of Go.
+- The inbox stays unified wherever you are: at a station or seed ship's helm, that vessel's own decide-from-afar questions now show there too; and missions, distress calls and encounters on your other vessels stay listed (with Go) instead of disappearing while you're away from them.
+
 ## v0.266.0 — the new opening, in 3D, with the Fleet orientation reel (Dec 19, 2026)
 - **Waking up, in 3D:** a new game now opens inside your pod: frost on the glass, red lights blinking down a dark bay of pods, a hiss, the lid lifts away, and a CAM drone floats in to talk to you (amber and teal lens, the same CAM).
 - **The orientation reel:** CAM has to show you the Fleet's orientation film first ("I am sorry. It is very upbeat."). It plays full screen as old government film stock (grain, flicker, letterbox, title cards and a seal), about 80 seconds, text on screen: a fully built ship gliding past a ringed planet; a close pass along the hull; down among the crew; farms; the animal bays; the cloning and mutation labs; the robotics bay; the Game Room; the Council and the businesses; raiders attacking and the ship's guns answering; a fleet station going up with friends' ships arriving; then "Glory to the Fleet". Then it's back to your own bare cryo bay: "Right. That was the brochure. This is our ship." Skip it any time (button or Escape).

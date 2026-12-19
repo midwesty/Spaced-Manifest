@@ -8,6 +8,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+
+## v0.267
+- [ ] Finish a Hull Running race: you're back in the Game Room.
+- [ ] A CAM tip during a race shows on top.
+- [ ] All routes full: you can still pick one (packed, extra risk).
+- [ ] Inbox at a station's helm: that station's questions show there too; your ship's missions still listed with Go.
 ## v0.266 (the new opening)
 - [ ] New game (3D on): you wake in your pod in 3D; the lid lifts; the CAM drone floats in.
 - [ ] Continue on "Projecting the reel now": the orientation reel plays full screen; the shots show the FSV Exemplar inside and out, a battle and a station; text is readable; Skip (or Escape) works.

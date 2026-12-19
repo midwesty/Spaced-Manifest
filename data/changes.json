@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.267.0",
+   "date": "Dec 19, 2026",
+   "title": "fixes from Mat's notes",
+   "items": [
+    "After a Hull Running race you're put back in the Game Room you came from (it used to drop you on your ship).",
+    "CAM tips that open during a race, a Pit fight or the reel now show on top, instead of waiting underneath until you leave.",
+    "When every route on a stretch is full you can still pick one: you squeeze on, with extra bump risk (it says so). No more being locked out of Go.",
+    "The inbox stays unified wherever you are: at a station or seed ship's helm, that vessel's own decide-from-afar questions now show there too; and missions, distress calls and encounters on your other vessels stay listed (with Go) instead of disappearing while you're away from them."
+   ]
+  },
+  {
    "v": "v0.266.0",
    "date": "Dec 19, 2026",
    "title": "the new opening, in 3D, with the Fleet orientation reel",

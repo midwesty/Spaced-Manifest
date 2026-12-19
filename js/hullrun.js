@@ -83,7 +83,7 @@ function planAhead(R, rid) {   // everyone ahead of you in the race (not you, no
 function plan(R, rid, p) { const r = R.racers.find(x => x.id === rid); if (!r || R.done) return 'Not now.'; const s = stretch(R);
   if (p === 'same') p = R.last[rid] ? Object.assign({}, R.last[rid], { move: null }) : null; if (p === 'auto' || !p) { if (p === 'auto' && rid && r.you) autoMinors(R, r); p = autoPlan(R, r); }
   p = Object.assign({}, p); let w = s.ways.find(x => x.id === p.way); if (!w) w = s.ways[0];
-  if (isFull(R, w, rid)) { const alt = s.ways.find(x => !isFull(R, x, rid)); if (p.strict) return 'That route is full: ' + roomOf(R, w) + ' runners already claimed it.'; if (alt) w = alt; }
+  if (isFull(R, w, rid)) { const alt = s.ways.find(x => !isFull(R, x, rid)); if (alt) { if (p.strict) return 'That route is full: ' + roomOf(R, w) + ' runners already claimed it.'; w = alt; } else p.crowded = true; }   // v0.267: every route full: you crowd on, at extra risk
   p.way = w.id; delete p.strict; if (!canThrottle(R, r, p.throttle)) p.throttle = 'push';
   if (p.move === 'fire') { const W = r.item && WP(R, r.item); if (!W || !r.armed || W.kind === 'self') p.move = null; } else if (p.move && !(r.charges[p.move] > 0)) p.move = null;
   R.plans[rid] = p; return ''; }
@@ -97,7 +97,7 @@ function resolve(R) {   // everyone runs the stretch; returns this stretch's eve
   // 1. each racer's own run: route, throttle, boost, glide
   for (const r of live) { const p = R.plans[r.id], w = s.ways.find(x => x.id === p.way), TH = q.throttle[p.throttle];
     const e = E[r.id] = { id: r.id, way: w.id, kind: w.kind || 'middle', throttle: p.throttle, move: p.move, mishap: false, air: !!w.air, hitBy: [], minors: R.minors[r.id] || [], u0: r.u, t0: r.t };
-    let t = wayTime(R, r, w, p.throttle); e.k = riskOf(R, r, w, p.throttle, p.move === 'fire' ? null : p.move);
+    let t = wayTime(R, r, w, p.throttle); e.k = riskOf(R, r, w, p.throttle, p.move === 'fire' ? null : p.move) + (p.crowded ? (q.crowdedRisk || 0.1) : 0); e.crowded = !!p.crowded;
     if (TH.needBoost) { r.boost -= TH.needBoost; e.boost = true; say(R, 'boost', { name: r.name }); }
     if (w.air && r.glide >= (q.glideUse || 40)) { r.glide -= q.glideUse || 40; t *= q.glideTime || 0.92; e.glide = true; }
     e.t = t; }
