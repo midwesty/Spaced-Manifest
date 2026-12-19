@@ -144,6 +144,13 @@
    "volume": 0.6,
    "about": "Battles: drop your own track's path in here (for example audio/battle.mp3)."
   },
+  "race": {
+   "file": "",
+   "synth": "race",
+   "volume": 0.55,
+   "about": "Hull Running races (v0.269): a built-in placeholder tune until Mat drops his own track in here.",
+   "_placeholder": true
+  },
   "victory": {
    "file": "",
    "synth": "victory",

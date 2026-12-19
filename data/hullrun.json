@@ -1534,6 +1534,10 @@
  "exemplar": {
   "_about": "Hull and outside parts only of the FSV Exemplar, the show ship: a course every captain can race.",
   "name": "FSV Exemplar",
+  "paint": {
+   "main": "navy",
+   "trim": "hazard"
+  },
   "W": 32,
   "H": 20,
   "decks": [

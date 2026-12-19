@@ -13,7 +13,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hstr = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 /* ---- ships and courses ---- */
 function summary(S) {   // a ship packed for a race: hull cells per deck, parts, name (no people, no private anything)
-  const d0 = S.decks[0]; return { name: S.shipName || 'The ship', W: d0.w, H: d0.h, decks: S.decks.map(d => ({ level: d.level || 0, hull: d.hull.map(v => v ? 1 : 0).join('') })), parts: (S.parts || []).map(p => ({ part: p.part, deck: p.deck, x: p.x, y: p.y, face: p.face })) }; }
+  const d0 = S.decks[0]; return { name: S.shipName || 'The ship', W: d0.w, H: d0.h, paint: Object.assign({}, S.paint || {}), decks: S.decks.map(d => ({ level: d.level || 0, hull: d.hull.map(v => v ? 1 : 0).join('') })), parts: (S.parts || []).map(p => ({ part: p.part, deck: p.deck, x: p.x, y: p.y, face: p.face })) }; }
 function grid(sum) { const W = sum.W, Hh = sum.H, top = new Array(W * Hh).fill(-1), bot = new Array(W * Hh).fill(99);
   for (const d of sum.decks) for (let i = 0; i < W * Hh; i++) if (d.hull[i] === '1') { top[i] = Math.max(top[i], d.level + 1); bot[i] = Math.min(bot[i], d.level); }
   return { W, Hh, top: (x, y) => x < 0 || y < 0 || x >= W || y >= Hh ? -1 : top[y * W + x], bot: (x, y) => x < 0 || y < 0 || x >= W || y >= Hh ? 99 : bot[y * W + x] }; }

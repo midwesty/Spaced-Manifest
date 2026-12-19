@@ -1626,6 +1626,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:hrshow",
+   "cat": "crew",
+   "title": "Watching a race",
+   "text": "The Director camera cuts to the big moments and plays an instant replay (turn Replays off at the top). Drag on the view to look around; it eases back after a moment. Follow me, Leader and Whole ship pick a fixed camera. The big number is your place; the two boxes are your item slots. The panels say everything the view shows.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

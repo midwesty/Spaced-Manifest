@@ -9,6 +9,16 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.269 (Hull Running prototype 3: the show)
+- [ ] Start a race: a 3-2-1-GO countdown, race music, and the race is on the real hull (our ship's or the Exemplar's).
+- [ ] The routes of the stretch light up on the plating; picking another route moves the orange strip.
+- [ ] Runners look like machines (hover pads, legs, treads, springs; thrusters, turbines; plow, saw, grabber arms).
+- [ ] On the Keel Loop: over the stern, upside down along the underside, up the bow.
+- [ ] Director cuts to a big moment and plays an instant replay; Replays off stops them; Replay button replays the last.
+- [ ] Drag the view to look around; let go and it eases back.
+- [ ] Meteor shower: rocks fall on the warned stretch. Raiders: a ship strafes past.
+- [ ] Finish: the podium shows the captains as they look, with Companions, and their scuffed runners behind them.
+- [ ] Phone: the big place and item slots sit at the bottom left, clear of the camera buttons.
 ## v0.268 (Hull Running prototype 3: the race)
 - [ ] Game Room → Hull Running: pick a runner (parts and abilities shown), a course (our hull or the FSV Exemplar, Keel Loop or Topside Circuit, or the practice loop) and conditions (try Random).
 - [ ] In a race: the route list shows hazards ("fires this turn" / "fires in 2 turns") and breakable pieces; a route your runner can't take shows a lock and why.

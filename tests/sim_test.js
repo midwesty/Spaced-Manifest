@@ -4893,7 +4893,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
 {
   const A = freshSim(); A.newGame(2680); A.createCaptain({ name: { first: 'H', last: 'R' } }); const HR = require('../js/hullrun.js'), H = A.D.hr, SC = require('../data/showcase.json');
   const before = JSON.stringify([A.S.decks, A.S.parts]); const su0 = A.hrSetup('crawler', 1, { cond: 'random' });
-  ok(su0.ship && Object.keys(su0.ship).sort().join() === 'H,W,decks,name,parts' && H.conditions.some(c => c.id === su0.cond), 'a race packs only the hull and parts, and Random picks a real condition (' + su0.cond + ')');
+  ok(su0.ship && Object.keys(su0.ship).sort().join() === 'H,W,decks,name,paint,parts' && H.conditions.some(c => c.id === su0.cond), 'a race packs only the hull and parts, and Random picks a real condition (' + su0.cond + ')');
   const sum = HR.summary(SC.save);
   for (const tpl of ['keel', 'topside']) { const T = HR.genTrack(sum, tpl, H, 9); ok(T && T.stretches.length >= 8 && T.stretches.every(s => s.ways.length >= 2 && s.ways.length <= 4 && s.ways.every(w => w.path.length >= 2)), tpl + ': a course over the real hull, 2–4 ways a stretch');
     ok(T.stretches.some(s => s.ways.some(w => w.hazards.length)) && T.stretches.some(s => s.ways.some(w => w.needs)), tpl + ': parts become hazards, and some routes need an ability'); }

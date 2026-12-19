@@ -361,6 +361,7 @@ def steps(pg, name):
     except Exception as ex: errors.append(f'{name}: Pit 2: {ex}')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     pg.evaluate("UI_DEBUG.openHullRun()"); pg.wait_for_selector('#hrstart'); pg.click('#hrstart'); pg.wait_for_selector('#hrgo')   # v0.259: a Hull Running stretch
+    pg.wait_for_function("!(document.querySelector('#hrcount') || {}).textContent", timeout=15000)   # v0.269: the 3-2-1-GO countdown
     if pg.locator('[data-hrmin="charge"]').count(): pg.click('[data-hrmin="charge"]'); pg.wait_for_timeout(150)   # v0.262: a minor move on your own clock
     if '2 minor moves left' not in pg.inner_text('#hrpanel'): errors.append(f'{name}: Hull Running: a minor move did not use your clock')
     pg.click('#hrgo'); pg.wait_for_selector('#hrskip'); pg.click('#hrskip'); pg.wait_for_selector('#hrgo')
@@ -368,6 +369,25 @@ def steps(pg, name):
     pg.screenshot(path=f'{SHOTS}/{name}_5q_hullrun.png', full_page=False)
     pg.once('dialog', lambda d: d.accept()); pg.click('#hrquit'); pg.wait_for_timeout(300)
     if pg.locator('#hrpanel').count(): errors.append(f'{name}: retiring from the race did not close it')
+    try:   # v0.268/v0.269: a sprint on the FSV Exemplar's hull, Random conditions, all the way to the podium
+        pg.evaluate("UI_DEBUG.openHullRun()"); pg.wait_for_selector('[data-hrcourse="exemplar:topside"]'); pg.click('[data-hrcourse="exemplar:topside"]'); pg.click('[data-hrcond="random"]'); pg.click('[data-hrch="crawler"]'); pg.click('[data-hrlaps="1"]')
+        if 'FSV Exemplar' not in pg.inner_text('.sheet'): errors.append(f'{name}: Hull Running lobby: no FSV Exemplar course')
+        pg.click('#hrstart'); pg.wait_for_selector('#hrgo'); pg.wait_for_function("!(document.querySelector('#hrcount') || {}).textContent", timeout=15000)
+        if 'Topside Circuit' not in pg.inner_text('#hrpanel'): errors.append(f'{name}: Hull Running: not on the Topside Circuit')
+        for _ in range(14):
+            if pg.locator('#hrclose').count(): break
+            pg.click('#hrauto'); pg.wait_for_timeout(100)
+            for _ in range(200):
+                if pg.locator('#hrgo, #hrclose').count(): break
+                if pg.locator('#hrskip').count():
+                    try: pg.click('#hrskip', timeout=1500)
+                    except Exception: pass
+                pg.wait_for_timeout(150)
+        if not pg.locator('#hrclose').count(): errors.append(f'{name}: Hull Running sprint did not finish')
+        elif pg.evaluate("!!(window.UI_DEBUG && UI_DEBUG.hrNow && UI_DEBUG.hrNow.debug().podium)") is False and pg.evaluate("!!(window.THREE && window.V3D && V3D.ok)"): errors.append(f'{name}: Hull Running: no podium')
+        pg.wait_for_timeout(600); pg.screenshot(path=f'{SHOTS}/{name}_5q_hrpodium.png', full_page=False)
+        if pg.locator('#hrclose').count(): pg.click('#hrclose'); pg.wait_for_timeout(300)
+    except Exception as ex: errors.append(f'{name}: Hull Running sprint: {ex}')
     # v0.25: duty picker grid, staffing board, folding CAM
     pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pgrid'); pg.click('#pgrid'); pg.wait_for_selector('.dgrid')
     pg.screenshot(path=f'{SHOTS}/{name}_5h_picker.png', full_page=False)

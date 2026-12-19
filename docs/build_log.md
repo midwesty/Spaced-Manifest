@@ -1,5 +1,17 @@
 # Build log
 
+## v0.269.0 — Hull Running prototype 3, the show (Dec 19, 2026)
+- The race runs on the real hull model: your ship's or the FSV Exemplar's, at a bigger scale (a hull cell is three times what it was). Runners drive over the top, drop down the stern past the engines, run upside down along the keel and climb the bow, and the camera turns with them. The practice loop keeps its schematic hull.
+- The stretch you're planning lights up on the plating: every route as a coloured strip, yours in orange with moving chevrons, locked routes greyed with a lock, flags for routes others claimed, crates, and a pulsing red ring on any hazard that fires this turn.
+- Ship parts work as hazards you can see: steam jets from radiators, turrets and gun mounts sweeping and firing, shield emitters arcing, drones circling, tractor beams, floodlight glare, engine wash. Breakable pieces (masts, solar arrays, cargo stacks, hatches, gantries) tilt and spark when damaged and fall into rubble.
+- Runner machines are built from their parts: dart, pod, brick or drum cores; hover pads, six legs, treads, springs or wheels; thruster, turbine or glide vanes; plow, saw, grabber arms or a launcher; light or plated shells; bubble, visor or roll-cage canopies. All animated.
+- Camera director: cuts to the big moment of each stretch (a wreck, a crash, a hit, a hazard, a warp or slingshot), then plays an instant replay in slow motion (Replays on/off; Skip; a Replay button to watch the last one again). Follow me, Leader and Whole ship cameras too. Drag to look around (wheel to zoom); it eases back after a moment.
+- Big display: your place, the lap, your two item slots. 3-2-1-GO countdown with camera shots of the grid.
+- New animations: meteor fronts falling, a raider ship strafing the stretch, warp jumps, tow-hook slingshots, Fleet Audit strikes, ion lightning, grav wells, decoy crates, item magnets, hull patches, overdrive, triple turbo, wrecking.
+- The podium: the top three captains on gold, silver and bronze blocks, as they look (outfits, mutations, Companions riding along), with the runner they raced standing behind them, scuffed and smoking from the race; everyone else around them; confetti.
+- Race music: a built-in upbeat placeholder tune (audio "race"), ready for Mat's own track.
+- Reduced motion: no countdown animation, no replays, no camera roll; everything is still in the panels as text.
+
 ## v0.268.0 — Hull Running prototype 3, the race (Dec 19, 2026)
 - Races run over real hulls: your own ship's, or the FSV Exemplar's (a hull-only copy of the show ship is in the race data), or the old practice loop. Two course shapes on any hull: the Keel Loop (over the top, down past the engines, along the underside, up the bow) and the Topside Circuit (down one side of the top, round the stern, back up the other).
 - Parts on the course become features: radiators are heat vents, turrets and guns sweep, shields arc, drones fly traffic, the tractor beam drags, floodlights glare, engines blow wash. Each fires on its own cycle; the route list says "fires this turn" or "fires in 2 turns", and the dice decide if it catches you (safe throttle and Power to grip lower the chance; hover runners float over vents).

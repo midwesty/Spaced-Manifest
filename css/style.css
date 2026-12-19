@@ -858,3 +858,24 @@ body.calm #reel .rlfilm { animation: none; } body.calm #reel .rlcap.in { animati
 .hrpick { text-align: left; width: 100%; white-space: normal; }
 .hrwarn { border-left: 4px solid #ff9a3a; padding-left: 6px; }
 .hrpick.primary .muted, .hrpick.primary .small { color: inherit; opacity: .9; }
+/* v0.269: Hull Running show: the big display, countdown and replay badge (all aria-hidden: the panels carry the same in text) */
+.hrhud { position: absolute; left: 10px; top: 46px; display: flex; flex-direction: column; gap: 4px; pointer-events: none; z-index: 3; font-family: system-ui, sans-serif; text-shadow: 0 2px 6px #000; color: #fff; }
+.hrbig { display: flex; align-items: baseline; gap: 2px; line-height: 1; }
+.hrbig b { font-size: 3.4rem; font-weight: 900; color: #f0a63a; }
+.hrbig small { font-size: 1.3rem; font-weight: 800; color: #f0a63a; }
+.hrbig span { font-size: 1.3rem; opacity: .85; margin-left: 4px; }
+.hrlap { font-size: 1.2rem; font-weight: 800; letter-spacing: .06em; }
+.hrlap small { opacity: .8; }
+.hrslots { display: flex; gap: 6px; }
+.hrslot { width: 40px; height: 40px; border-radius: 8px; border: 2px solid #f0a63a; background: rgba(8,10,16,.75); display: grid; place-items: center; font-size: 1.4rem; }
+.hrslot.empty { border-style: dashed; border-color: #6a6e72; }
+.hrslots .hrslot + .hrslot { width: 32px; height: 32px; font-size: 1.1rem; opacity: .9; }
+.hrcount { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 4; font: 900 7rem/1 system-ui, sans-serif; color: #fff; text-shadow: 0 0 24px #f0a63a, 0 4px 10px #000; }
+.hrcount:empty { display: none; }
+.hrcount.pop { animation: hrpop .9s ease-out; }
+@keyframes hrpop { from { transform: scale(1.8); opacity: 0; } 30% { transform: scale(1); opacity: 1; } to { transform: scale(.9); opacity: .85; } }
+.hrreplay { position: absolute; right: 12px; bottom: 54px; display: none; padding: 4px 10px; border-radius: 6px; background: #c0392b; color: #fff; font: 800 1rem system-ui, sans-serif; letter-spacing: .12em; z-index: 3; pointer-events: none; }
+.hrreplay.on { display: block; }
+body.calm .hrcount.pop { animation: none; }
+@media (prefers-reduced-motion: reduce) { .hrcount.pop { animation: none; } }
+@media (max-width: 700px) { .hrbig b { font-size: 2.2rem; } .hrcount { font-size: 4.5rem; } .hrhud { top: auto; bottom: 6px; flex-direction: row; align-items: center; gap: 10px; } .hrreplay { bottom: 8px; } }
