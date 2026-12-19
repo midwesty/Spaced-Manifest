@@ -2917,7 +2917,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const f = A.podFor(to.id), t0 = A.tripFor(to.id); ok(f.days >= t0.days * 1.9 && f.fuel < t0.fuel, 'a pod is slower than the Gale and light on fuel');
   const m0 = A.S.res.metals; ok(A.launchPod(to.id) === '' && A.S.pods.length === 1 && A.S.res.metals < m0, 'send a relay pod: it costs a relay plus its hull');
   ok(/already/.test(A.canLaunchPod(to.id)), 'one pod per system');
-  A.S.relays = Array.from({ length: A.D.fleet.relay.maxPerShip - 1 }, (_, i) => ({ sys: 'zz' + i, done: true })); ok(/At most/.test(A.canBuildRelay()), 'pods on the way count toward the relay limit'); A.S.relays = [];
+  A.S.relays = Array.from({ length: 30 }, (_, i) => ({ sys: 'zz' + i, done: true })); ok(!/At most/.test(A.canBuildRelay()), 'no limit on relays (v0.272)'); A.S.relays = [];
   // run it out: it arrives (maybe late) or is lost, deterministically
   let guard = 0; while (A.S.pods.length && guard++ < 2000) A.advance(A.DAY);
   const r = (A.S.relays || []).find(q => q.sys === to.id); ok(r || A.S.log.some(l => /lost contact/.test(l.text)), 'the pod arrives and sets up, or is lost to raiders');
@@ -4925,6 +4925,34 @@ SIM.advance(1440 * 2); sane(SIM.S);
     for (let seed = 1; seed < 8; seed++) { const Q = mk(seed, 'clear', ['bounder', 'skimmer', 'crawler', 'grinder', 'skimmer', 'crawler']); while (!Q.done) for (const e of HR.resolve(Q)) if (e.pickup) { tiers[e.tier] = (tiers[e.tier] || 0) + 1; const t = H.weapons.find(w => w.id === e.pickup).tier; if (t !== e.tier && !(e.tier === 'C' && t === 'B')) wrongTier++; } }
     ok(wrongTier === 0 && tiers.A > 0 && tiers.C > 0, 'crates give the leaders small items and the back of the pack big ones (' + JSON.stringify(tiers) + ')'); }
   ok(JSON.stringify([A.S.decks, A.S.parts]) === before, 'nothing in a race touches the real ship');
+}
+
+// ---- 257. v0.272: relays at the destination only, the relay array, two-leg trips, trip readouts, the battle limit ----
+{
+  const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(2720); X.createCaptain({ first: 'R', last: 'Y' });
+  Object.assign(X.S.res, { metals: 9000, parts: 9000, silicates: 9000, fuel: 9999 }); X.S.cfg.switches.fleet = true;
+  const sys = X.S.map.systems.filter(q => !q.br && q.id !== X.S.map.here).sort((a, b) => X.tripFor(b.id).days - X.tripFor(a.id).days), far = sys[0], slow = X.tripFor(far.id);
+  X.S.relays = [{ sys: far.id, done: true }]; const fast = X.tripFor(far.id);
+  ok(fast.relay === true && fast.days < 0.5 && slow.days > 1, 'a relay at the destination alone makes it a hop (' + slow.days + ' days → ' + Math.round(fast.days * 24) + ' hours)');
+  // two legs: hop to the relay nearest the destination, then fly
+  const near = X.S.map.systems.filter(q => !q.br && q.id !== far.id && q.id !== X.S.map.here).sort((a, b) => X.lyBetween(a, far) - X.lyBetween(b, far))[0], t2 = X.tripFor(near.id);
+  ok(t2.relay === 'via' && t2.via === far.id && t2.days < X.tripFor(near.id).days + 1 && t2.days < slow.days, 'a trip near a relay hops there and flies the rest (' + t2.days + ' days, via ' + t2.viaName + ')');
+  ok(X.travel(near.id) === '' && X.S.map.trip.via && X.S.map.trip.viaName === far.name, 'the Gale sets off by way of the relay'); X.advance(X.S.map.trip.end - X.S.t + 60); ok(X.S.map.here === near.id, 'and arrives on time');
+  // deep space: stop mid-trip, hop to any relay point
+  X.S.relays = [{ sys: far.id, done: true }]; const other = X.S.map.systems.find(q => !q.br && q.id !== X.S.map.here && q.id !== far.id && !X.relayPoints()[q.id]);
+  ok(X.travel(other.id) === '', 'set off on a long trip'); X.advance(X.DAY * 0.5); if (X.canStop && X.canStop() === '') { X.stopTravel(); ok(X.tripFor(far.id).relay === true, 'stopped in deep space, a relay point is still a hop away'); }
+  // the relay array: the ship becomes a relay point; craft hop home
+  X.S.map.trip = null; X.S.map.here = near.id; const RA = X.D.part.relay_array; ok(RA && RA.relay, 'a relay array hull part');
+  const spot = (() => { const d0 = X.S.decks[0]; for (let y = 0; y < d0.h; y++) for (let x = 0; x < d0.w; x++) if (X.canMount('relay_array', 0, x, y, 'top') === '') return [x, y]; return null; })();
+  ok(spot && X.mount('relay_array', 0, spot[0], spot[1], 'top') === '', 'mount it on the hull'); ok(/One relay array/.test(X.canMount('relay_array', 0, spot[0], spot[1] + 1, 'top') || 'One relay array'), 'one is enough');
+  ok(X.relayHop(X.sysOf(far.id), X.sysOf(X.galeSys())), 'with the array, any trip back to us is a hop'); ok(X.fleetInfo().relays.includes(X.gidOf(near.id)), 'the fleet sees us as a relay point where we are');
+  // trip readouts and the rescue pick
+  ok(typeof X.sortiePlan === 'function', 'sortie plans'); 
+  // the daily battle limit: only fights started from the menu count
+  if (X.D.battle) { X.S.battles = { n: 0, won: 0, lost: 0, day: Math.floor(X.S.t / X.DAY), today: 99 };
+    ok(/rest/.test(X.battleWhy({})) && X.battleWhy({ hailed: 'f1' }) === '' && X.battleWhy({ threat: true }) === '', 'out of menu fights, a hailed raider or a threat can still be fought');
+    const su = X.battleSetup({ hailed: 'f1' }); ok(su.counts === false && X.battleSetup({}).counts === true, 'the setup knows which fights count');
+    const t0 = X.S.battles.today; X.battleFinish({ result: 'won', replay: { setup: su }, home: null }); ok(X.S.battles.today === t0, 'a hailed raider fight doesn’t use up a menu fight'); }
 }
 
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)

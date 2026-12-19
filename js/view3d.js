@@ -533,6 +533,9 @@ function hullView(container, SIM, opts) {
       case 'turret': add(g, new T.CylinderGeometry(0.28, 0.32, 0.25, 10), dark, [0, 0.12, 0], null, 1.06); add(g, box(0.36, 0.2, 0.36), trim, [0, 0.33, 0], null, 1.06); add(g, new T.CylinderGeometry(0.035, 0.035, 0.6, 6), dark, [0.3, 0.36, 0], [0, 0, Math.PI / 2], 0); break;
       case 'wing': add(g, new T.CylinderGeometry(0.04, 0.04, 0.4, 6), dark, [0, 0.2, 0], null, 0); add(g, box(1.8, 0.04, 0.7), toon(0x2a3a6a), [0, 0.42, 0], null, 1.04); break;
       case 'pod': add(g, box(0.8, 0.6, 0.8), main, [0, 0.3, 0], null, 1.05); add(g, box(0.82, 0.1, 0.82), trim, [0, 0.42, 0], null, 0); break;
+      case 'relay': { add(g, new T.CylinderGeometry(0.06, 0.1, 1.1, 8), dark, [0, 0.55, 0], null, 1.04); add(g, new T.CylinderGeometry(0.3, 0.34, 0.12, 12), trim, [0, 0.06, 0], null, 1.04);   // v0.272: the relay array: mast, turning ring, beacon
+        const rg = new T.Group(); rg.position.y = 0.85; g.add(rg); const tor = new T.Mesh(new T.TorusGeometry(0.4, 0.04, 6, 24), glow(0x7fd3ff)); tor.rotation.x = Math.PI / 2; rg.add(tor); for (let k = 0; k < 3; k++) { const sp = new T.Mesh(box(0.8, 0.03, 0.03), dark); sp.rotation.y = k * Math.PI / 3; rg.add(sp); }
+        const bc = new T.Mesh(new T.SphereGeometry(0.1, 10, 8), glow(0xffe08a)); bc.position.y = 1.18; g.add(bc); blinkers.push(bc); anims.push({ kind: 'spin', obj: rg }); } break;
       case 'light': add(g, new T.CylinderGeometry(0.08, 0.12, 0.2, 8), dark, [0, 0.1, 0], null, 0); add(g, new T.SphereGeometry(0.1, 8, 6), glow(0xfff0c8), [0, 0.24, 0], null, 0); break;
       case 'bay_doors': {
         add(g, box(1.0, 0.12, 0.96), dark, [0, 0.06, 0], null, 1.04);

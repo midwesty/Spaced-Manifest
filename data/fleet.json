@@ -195,7 +195,7 @@
     "buildDays": 3,
     "hopHours": 6,
     "fuelMul": 0.25,
-    "maxPerShip": 12,
+    "maxPerShip": 0, "_maxPerShip": "0 means no limit (v0.272, Mat: no cap; relays cost enough).",
     "settlement": { "_about": "v0.118: any of our settlements can build a relay once it has enough people and has stood long enough. Paid from the settlement's own stores; counts toward maxPerShip.", "minPeople": 10, "settledDays": 20, "buildDays": 10 },
     "pod": { "_about": "v0.116: relay pods. A one-time craft that flies to a system at about station speed, then becomes a relay there. Counts toward maxPerShip.", "hull": { "metals": 150, "parts": 80 }, "fuelMul": 0.3, "speedMul": 2, "troublePerDay": 0.012, "lostShare": 0.15, "delayDays": [1, 4] }
   },

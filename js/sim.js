@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.271.0';
+const VERSION = '0.272.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -756,7 +756,7 @@ function faceOpen(d, x, y, face) {
 const partAt = (d, x, y, face, skip) => (S.parts || []).find(p => p !== skip && p.deck === d && p.x === x && p.y === y && p.face === face);
 const windowOn = (d, x, y, face) => SIDES[face] && (S.windows || []).some(w => w.deck === d && w.x === x && w.y === y && w.side === face && windowFacing(x, y, face, d) === 'outside');
 function canMount(id, d, x, y, face) {
-  const c = D.part[id]; if (!c) return 'No such part.';
+  const c = D.part[id]; if (!c) return 'No such part.'; if (c.relay && (S.parts || []).some(p => (D.part[p.part] || {}).relay)) return 'One relay array is enough: the ship is a relay point already.';
   if (!c.faces.includes(face)) return c.label + ' only fits on the ' + c.faces.map(f => D.hp.faces[f]).join(', ') + '.';
   if (!inB(x, y) || !DK(d).hull[gi(x, y)]) return 'No hull there.';
   if (!faceOpen(d, x, y, face)) return 'That face is inside the ship, not on the outside.';
@@ -1004,10 +1004,15 @@ function relayPoints() {   // local system id -> who built it
   for (const id in S.localSt || {}) { const x = S.localSt[id]; if (x.sys && x.sys[0] !== '>' && sysOf(x.sys) && !out[x.sys]) out[x.sys] = 'station ' + x.name; }
   return out;
 }
-function relayHop(a, b) { const R = RLY(); if (!R || !a || !b || a.id === b.id) return false; const P0 = relayPoints(); return !!(P0[a.id] && P0[b.id]); }
+function shipRelay() { return !!(S.station || (S.parts || []).some(p => (D.part[p.part] || {}).relay)); }   // v0.272: a relay array on our hull (or a station) makes us a relay point wherever we are
+function relayHop(a, b) { const R = RLY(); if (!R || !a || !b || a.id === b.id) return false; return !!(relayPoints()[b.id] || (shipRelay() && b.id === galeSys())); }   // v0.272: only the destination needs a relay point
+function viaRelay(from, to) {   // v0.272: two legs: hop to the relay point nearest the destination, then fly the last stretch (when that beats flying direct)
+  const R = RLY(); if (!R || !from || !to) return null; const P0 = relayPoints(), direct = lyBetween(from, to); let best = null;
+  for (const id in P0) { const r = sysOf(id); if (!r || r.id === to.id || r.id === from.id || !sameGal(r, to) || viaPortal(r, to)) continue; const d = lyBetween(r, to); if (d < direct && (!best || d < best.ly)) best = { sys: r, ly: d }; }
+  return best; }
 function canBuildRelay() { const R = RLY(); if (!R) return 'Relays aren’t available.'; if (S.map.trip) return 'Not while travelling.'; if (S.station) return 'A station is a relay point already.';
   if ((S.relays || []).some(r => r.sys === S.map.here)) return 'We already have a relay here.'; if (relayPoints()[S.map.here]) return 'There’s a relay point here already (' + relayPoints()[S.map.here] + ').';
-  if ((S.relays || []).length + (S.pods || []).length >= R.maxPerShip) return 'At most ' + R.maxPerShip + ' relays per ship (relay pods on the way count too).'; return afford(R.cost); }
+  if (R.maxPerShip && (S.relays || []).length + (S.pods || []).length >= R.maxPerShip) return 'At most ' + R.maxPerShip + ' relays per ship (relay pods on the way count too).'; return afford(R.cost); }
 function buildRelay() { const why = canBuildRelay(); if (why) return why; const R = RLY(); pay(R.cost); S.relays = S.relays || []; S.relays.push({ sys: S.map.here, done: false, until: S.t + R.buildDays * DAY, by: bareShip(S.shipName) });
   log('📡 Building a relay at ' + sysOf(S.map.here).name + '. About ' + R.buildDays + ' days.', 'info'); return ''; }
 /* v0.116: relay pods. Ours to send (and lose); once one becomes a relay, every captain in the fleet can hop to it, like any relay. */
@@ -1018,7 +1023,7 @@ function podFor(id) { const P = POD(), to = sysOf(id); if (!P || !to || S.map.tr
 function canLaunchPod(id) { const R = RLY(), P = POD(); if (!R || !P) return 'Relay pods aren’t available.'; if (S.map.trip) return 'Send pods from a system, not while travelling.'; const to = sysOf(id); if (!to) return 'Pick a system.';
   if (id === S.map.here) return 'We’re here: build a relay instead.'; if (!sameGal(to, here())) return 'Pods can’t cross the portal: send one from the other side.'; if (relayPoints()[id]) return 'There’s a relay point there already.';
   if ((S.relays || []).some(r => r.sys === id) || (S.pods || []).some(q => q.to === id)) return 'We already have a relay there or on the way.';
-  if ((S.relays || []).length + (S.pods || []).length >= R.maxPerShip) return 'At most ' + R.maxPerShip + ' relays per ship (relay pods on the way count too).';
+  if (R.maxPerShip && (S.relays || []).length + (S.pods || []).length >= R.maxPerShip) return 'At most ' + R.maxPerShip + ' relays per ship (relay pods on the way count too).';
   const f = podFor(id); if (S.res.fuel < f.fuel) return 'Not enough fuel: the pod needs ' + f.fuel + '.'; return afford(f.cost); }
 function launchPod(id) { const why = canLaunchPod(id); if (why) return why; const f = podFor(id); pay(f.cost); S.res.fuel -= f.fuel; S.pods = S.pods || [];
   const pod = { id: 'pod' + S.uid++, from: S.map.here, to: id, start: S.t, end: S.t + Math.round(f.days * DAY), ly: f.ly }; S.pods.push(pod);
@@ -1029,7 +1034,7 @@ function colonyRelayWhy(cid) { const R = RLY(), c = (S.colonies || []).find(x =>
   if (relayPoints()[c.sys]) return 'There’s a relay point in this system already.'; if ((S.relays || []).some(r => r.sys === c.sys) || (S.pods || []).some(q => q.to === c.sys)) return 'We already have a relay here or on the way.';
   if (colPop(c) < K.minPeople) return 'It takes at least ' + K.minPeople + ' people living there (' + colPop(c) + ' now).';
   const age = Math.floor(S.t / DAY) - (c.founded || 0); if (age < K.settledDays) return 'The settlement needs to stand ' + K.settledDays + ' days first (' + (K.settledDays - age) + ' to go).';
-  if ((S.relays || []).length + (S.pods || []).length >= R.maxPerShip) return 'At most ' + R.maxPerShip + ' relays per ship (relay pods on the way count too).';
+  if (R.maxPerShip && (S.relays || []).length + (S.pods || []).length >= R.maxPerShip) return 'At most ' + R.maxPerShip + ' relays per ship (relay pods on the way count too).';
   const short = Object.entries(R.cost).filter(([k, v]) => (c.res[k] || 0) < v).map(([k, v]) => (v - Math.floor(c.res[k] || 0)) + ' more ' + k); return short.length ? 'The settlement’s stores need ' + short.join(', ') + '.' : ''; }
 function buildColonyRelay(cid) { const why = colonyRelayWhy(cid); if (why) return why; const R = RLY(), K = R.settlement, c = S.colonies.find(x => x.id === cid);
   for (const k in R.cost) c.res[k] -= R.cost[k]; S.relays = S.relays || []; S.relays.push({ sys: c.sys, done: false, until: S.t + K.buildDays * DAY, by: bareShip(S.shipName), col: c.id });
@@ -1051,8 +1056,10 @@ function tripFor(id) {
   const T = D.cluster.travel, st = shipStats().val, ly = lyBetween(from, to);
   const tc = STX() ? effAmt('helm_watch', 'travelTime') : 0, fc = STX() ? effAmt('plot_course', 'travelFuel') : 0;
   const smul = S.station && STN() ? STN().travelMul || 5 : S.seedShip && S.seedShip.speedRef ? Math.max(1, st.speed) / S.seedShip.speedRef : 1;   // v0.75: a station creeps along; v0.119: a seed ship keeps the Gale's pace
-  if (!stopped && relayHop(from, to)) { const R = RLY(); return { ly, portal: viaPortal(from, to), relay: true, days: Math.round((R.hopHours / 24 + (viaPortal(from, to) ? portalDays() : 0)) * 100) / 100, fuel: Math.max(1, Math.ceil(st.fuel * ly / T.fuelLY * (1 - fc) * R.fuelMul)) }; }
-  return { ly, portal: viaPortal(from, to), days: Math.round((ly * T.daysPerLY * T.speedRef / Math.max(1, st.speed) * (1 - tc) * smul + (viaPortal(from, to) ? portalDays() : 0)) * 10) / 10, fuel: Math.ceil(st.fuel * ly / T.fuelLY * (1 - fc)) };
+  if (relayHop(from, to)) { const R = RLY(); return { ly, portal: viaPortal(from, to), relay: true, days: Math.round((R.hopHours / 24 + (viaPortal(from, to) ? portalDays() : 0)) * 100) / 100, fuel: Math.max(1, Math.ceil(st.fuel * ly / T.fuelLY * (1 - fc) * R.fuelMul)) }; }
+  const fly = d => d * T.daysPerLY * T.speedRef / Math.max(1, st.speed) * (1 - tc) * smul, direct = { ly, portal: viaPortal(from, to), days: Math.round((fly(ly) + (viaPortal(from, to) ? portalDays() : 0)) * 10) / 10, fuel: Math.ceil(st.fuel * ly / T.fuelLY * (1 - fc)) };
+  const v = !viaPortal(from, to) && viaRelay(from, to); if (v) { const R = RLY(), days = Math.round((R.hopHours / 24 + fly(v.ly)) * 10) / 10; if (days < direct.days) return { ly, via: v.sys.id, viaName: v.sys.name, legLy: v.ly, relay: 'via', days, fuel: Math.max(1, Math.ceil(st.fuel * (lyBetween(from, v.sys) * R.fuelMul + v.ly) / T.fuelLY * (1 - fc))) }; }
+  return direct;
 }
 /* ---------- supply runs and routes (v0.57): jump-capable freighters and gunships carry cargo, crew and frozen sleepers
    to your colonies in other systems, bring surplus home, and meet the Gale wherever it is ---------- */
@@ -1062,8 +1069,11 @@ function galeSys() { return S.map.trip ? S.map.trip.to : S.map.here; }
 function colPop(col) { return S.order.filter(id => { const p = P(id); return p && p.colony === col.id && p.state === 'colony'; }).length; }
 function runLeg(c, fromSys, toSys) {
   const a = sysOf(fromSys), b = sysOf(toSys); if (!a || !b) return null; const J = JR(), st = craftStats(c), T = D.cluster.travel, ly = lyBetween(a, b);
-  if (relayHop(a, b)) { const R = RLY(); return { ly, portal: viaPortal(a, b), relay: true, days: Math.round((R.hopHours / 24 + (viaPortal(a, b) ? portalDays() : 0)) * 100) / 100, fuel: Math.max(1, Math.ceil(ly * st.mass * J.fuelPerLYMass * (1 - st.economy / 100) * R.fuelMul)) }; }
-  return { ly, portal: viaPortal(a, b), days: Math.max(J.minDays, Math.round((ly * T.daysPerLY * T.speedRef / Math.max(1, st.speed) * J.daysMul + (viaPortal(a, b) ? portalDays() : 0)) * 10) / 10), fuel: Math.ceil(ly * st.mass * J.fuelPerLYMass * (1 - st.economy / 100)) };
+  if (relayHop(a, b)) { const R = RLY(); return { ly, portal: viaPortal(a, b), relay: true, speed: st.speed, days: Math.round((R.hopHours / 24 + (viaPortal(a, b) ? portalDays() : 0)) * 100) / 100, fuel: Math.max(1, Math.ceil(ly * st.mass * J.fuelPerLYMass * (1 - st.economy / 100) * R.fuelMul)) }; }
+  const fly = d => d * T.daysPerLY * T.speedRef / Math.max(1, st.speed) * J.daysMul, burn = d => d * st.mass * J.fuelPerLYMass * (1 - st.economy / 100);
+  const direct = { ly, portal: viaPortal(a, b), speed: st.speed, days: Math.max(J.minDays, Math.round((fly(ly) + (viaPortal(a, b) ? portalDays() : 0)) * 10) / 10), fuel: Math.ceil(burn(ly)) };
+  const v = !viaPortal(a, b) && viaRelay(a, b); if (v) { const R = RLY(), days = Math.max(J.minDays, Math.round((R.hopHours / 24 + fly(v.ly)) * 10) / 10); if (days < direct.days) return { ly, relay: 'via', via: v.sys.id, viaName: v.sys.name, legLy: v.ly, speed: st.speed, days, fuel: Math.max(1, Math.ceil(burn(lyBetween(a, v.sys)) * R.fuelMul + burn(v.ly))) }; }
+  return direct;
 }
 function runPlan(o) {   // o: { craft, colony, crew:[], people:[], cargo:{res:n}, sleepers:n, back:'surplus'|'none' }
   const c = S.fleet.find(q => q.id === o.craft), col = colonyById(o.colony); if (!c || !col) return null;
@@ -1385,10 +1395,11 @@ function travel(id) {
     log('📡 Left ' + (was.rideName || 'the station') + ' and hopped for ' + to.name + ': about ' + R.hopHours + ' hours.', 'info'); return ''; }
   const t = tripFor(id), was = S.map.trip; S.res.fuel -= t.fuel;
   if (S.fh && S.fh.dock) fleetDock(null);   // v0.70: casting off
-  if (was && was.stopped) { const P0 = tripPoint(); S.map.trip = { from: was.from, via: { x: P0.x, y: P0.y }, to: id, start: S.t, end: S.t + Math.max(30, Math.round(t.days * DAY)), ly: t.ly, fuel: t.fuel, id: S.t };   // v0.109: a new course from where we stopped
+  const vs = t.via && sysOf(t.via);
+  if (was && was.stopped) { const P0 = vs || tripPoint(); S.map.trip = { from: was.from, via: { x: P0.x, y: P0.y }, to: id, start: S.t, end: S.t + Math.max(30, Math.round(t.days * DAY)), ly: t.ly, fuel: t.fuel, id: S.t };   // v0.109: a new course from where we stopped
     log('New course from deep space: ' + sysOf(id).name + ', ' + t.ly + ' light-years, about ' + t.days + ' days. ' + t.fuel + ' fuel.', 'info'); return ''; }
-  S.map.trip = { from: S.map.here, to: id, start: S.t, end: S.t + Math.round(t.days * DAY), ly: t.ly, fuel: t.fuel, id: S.t };
-  log('The Virgin Gale is under way to ' + sysOf(id).name + ': ' + t.ly + ' light-years, about ' + t.days + ' days. ' + t.fuel + ' fuel burned for the crossing.', 'info');
+  S.map.trip = Object.assign({ from: S.map.here, to: id, start: S.t, end: S.t + Math.round(t.days * DAY), ly: t.ly, fuel: t.fuel, id: S.t }, vs ? { via: { x: vs.x, y: vs.y }, viaName: vs.name } : {});
+  log('The ' + bareShip(S.shipName) + ' is under way to ' + sysOf(id).name + ': ' + t.ly + ' light-years, ' + (t.relay === true ? 'a relay hop, about ' + Math.max(1, Math.round(t.days * 24)) + ' hours' : vs ? 'a relay hop to ' + vs.name + ' then ' + t.legLy + ' light-years, about ' + t.days + ' days' : 'about ' + t.days + ' days') + '. ' + t.fuel + ' fuel burned for the crossing.', 'info');
   return '';
 }
 /* in-system flight (v0.33): the Gale orbits one world at a time; hops take hours, longer for worlds farther apart */
@@ -5889,7 +5900,7 @@ function fleetInfo() {
     here: trip ? (trip.stopped ? 'in deep space between ' + (sysOf(trip.from) || { name: '?' }).name + ' and ' + (sysOf(trip.to) || { name: '?' }).name : 'travelling to ' + (sysOf(trip.to) || { name: '?' }).name) : (h ? h.name : '?'), colonies: (S.colonies || []).length, headline: last ? String(last.headline).slice(0, 160) : '', ver: VERSION,
     seed: S.seed, loc: { p: !trip && S.map.at ? gidOf(S.map.at) : null, s: gidOf(trip ? trip.from : S.map.here), to: trip ? gidOf(trip.to) : null, k: trip ? Math.round(Math.min(1, (S.t - trip.start) / Math.max(1, trip.end - trip.start)) * 100) / 100 : 0 },
     vis: S.map.visited.filter(id => { const q = sysOf(id); return q && !q.br && id !== D.cluster.home.id; }).slice(0, 120).map(gidOf),
-    cols: (S.colonies || []).slice(0, 30).map(c => ({ n: c.name, s: gidOf(c.sys), p: gidOf(c.planet), pop: colPop(c) })), jobs: jobsInfo(), gl: ledgerInfo(), wd: wantedInfo(), nm: knownNames(), relays: (S.relays || []).filter(r => r.done).map(r => gidOf(r.sys)), met: metInfo(), vk: villInfo(), rd: raidInfo(), cl: S.captain && P(S.captain) ? P(S.captain).look : undefined, rec: fleetRecInfo(), chal: fleetChalInfo(), pull: pullInfo(), nl: NPC() ? npcLifeInfo() : null, le: lifeEvInfo(), inc: incInfo(), stGuns: (S.fh && S.fh.myStGuns) || undefined, trails: (S.contracts || []).filter(c => c.type === 'track_raiders' && !c.from && S.t < c.until).slice(0, 10).map(c => ({ id: c.id, s: gidOf(c.sys), l: String(c.label).slice(0, 80), d: Math.round((c.until - S.t) / DAY * 10) / 10 })), guns: myGuns() };
+    cols: (S.colonies || []).slice(0, 30).map(c => ({ n: c.name, s: gidOf(c.sys), p: gidOf(c.planet), pop: colPop(c) })), jobs: jobsInfo(), gl: ledgerInfo(), wd: wantedInfo(), nm: knownNames(), relays: (S.relays || []).filter(r => r.done).map(r => gidOf(r.sys)).concat(shipRelay() && !S.map.trip && S.map.here ? [gidOf(S.map.here)] : []), met: metInfo(), vk: villInfo(), rd: raidInfo(), cl: S.captain && P(S.captain) ? P(S.captain).look : undefined, rec: fleetRecInfo(), chal: fleetChalInfo(), pull: pullInfo(), nl: NPC() ? npcLifeInfo() : null, le: lifeEvInfo(), inc: incInfo(), stGuns: (S.fh && S.fh.myStGuns) || undefined, trails: (S.contracts || []).filter(c => c.type === 'track_raiders' && !c.from && S.t < c.until).slice(0, 10).map(c => ({ id: c.id, s: gidOf(c.sys), l: String(c.label).slice(0, 80), d: Math.round((c.until - S.t) / DAY * 10) / 10 })), guns: myGuns() };
 }
 /* ---------- the shared universe (v0.67): the home system is everyone's crossroads; a portal in its orbit leads
    to each linked friend's galaxy, rebuilt here from their galaxy number. Ids that leave this game get our branch code. ---------- */
@@ -8027,12 +8038,14 @@ function sortiePlan(o) {   // o: { kind: 'fight'|'rescue', target, craft: [ids],
   const T = sortieTarget(o); if (!T) return null; const R = SR(), here = T.sys === locSys(), cs = (o.craft || []).map(id => S.fleet.find(q => q.id === id)).filter(Boolean), parts = [];
   let hours = 0, fuel = 0, power = 0, seats = 0;
   if (o.gale) { hours = Math.max(hours, R.galeHours); const g = myGuns(); if (g) parts.push(['our guns', g]); power += g; const gd = groupDefense(); if (gd.bonus) { parts.push([gd.who.join(', ') || 'docked friends', gd.bonus]); power += gd.bonus; } seats += 99; }
-  for (const c of cs) { const st = craftStats(c); let h = R.inSystemHours, f = 1; if (!here) { const out = runLeg(c, galeSys(), T.sys), back = runLeg(c, T.sys, galeSys()); if (!out || !back) return null; h = out.days * 24; f = out.fuel + back.fuel; c._back = back.days * 24; } else c._back = R.inSystemHours;
+  const legs = [];
+  for (const c of cs) { const st = craftStats(c); let h = R.inSystemHours, f = 1; if (!here) { const out = runLeg(c, galeSys(), T.sys), back = runLeg(c, T.sys, galeSys()); if (!out || !back) return null; h = out.days * 24; f = out.fuel + back.fuel; c._back = back.days * 24; legs.push({ id: c.id, name: c.name, speed: st.speed, out, back }); } else { c._back = R.inSystemHours; legs.push({ id: c.id, name: c.name, speed: st.speed, here: true, out: { days: R.inSystemHours / 24 }, back: { days: R.inSystemHours / 24 } }); }
     hours = Math.max(hours, h); fuel += f; const p = Math.round((st.defense || 0) * 2 + (st.armor || 0)); if (p) parts.push(['the ' + c.name, p]); power += p; seats += st.seats || 0; }
   const crew = (o.crew || []).map(P).filter(Boolean); seats -= crew.length; const cp = Math.round(crew.reduce((a, p) => a + ((p.skills || {}).marksmanship || 0) + ((p.skills || {}).piloting || 0), 0) * R.skillPower); if (cp) { parts.push(['the crew’s gunnery and flying', cp]); power += cp; }
   if (o.hire != null && LSE()) { const tp = teamGuardPower(o.hire); if (tp) { const l = leaseById(o.hire), c = l && leaseCo(l.co); parts.push([c ? c.name : 'the team', tp]); power += tp; } }
   const arrive = S.t + Math.round(hours * 60), str = T.d ? T.d.str : 0, odds = T.d ? (power ? Math.max(D.trf.npc.raids.minOdds, Math.min(D.trf.npc.raids.maxOdds, power / (power + str))) : 0) : 1;
-  return { here, hours: Math.round(hours * 10) / 10, fuel, power, parts, odds, arrive, inTime: arrive < T.end, seats: Math.max(0, seats), survivors: T.w ? T.w.n : 0, end: T.end };
+  const backHours = Math.max(o.gale && !cs.length ? 0 : 0, ...cs.map(c => c._back || 0));
+  return { here, hours: Math.round(hours * 10) / 10, backHours: Math.round(backHours * 10) / 10, legs, fuel, power, parts, odds, arrive, inTime: arrive < T.end, seats: Math.max(0, seats), survivors: T.w ? T.w.n : 0, end: T.end };
 }
 function canSortie(o) {
   if (!NPC()) return 'Not available.'; const T = sortieTarget(o); if (!T) return o.kind === 'rescue' ? 'Nothing left to rescue.' : 'That call has ended.'; if ((T.d || T.w).sortie) return 'Help is already on its way.';
@@ -8064,7 +8077,8 @@ function fillSortie(o) {   // v0.166: Fill the team for the craft already picked
 function autoSortie(kind, target) {   // "send what's ready": the Gale if it's here; otherwise ready craft with the best flyers and gunners, and a free guard team
   const T = sortieTarget({ kind, target }); if (!T) return { kind, target, craft: [], crew: [] }; const here = T.sys === locSys(), R = SR();
   const o = { kind, target, craft: [], crew: [], hire: null, gale: here && (kind === 'rescue' || myGuns() > 0) };
-  if (!o.gale) { const cs = S.fleet.filter(c => craftReady(c) === '' && craftStats(c).cockpit && (here || craftStats(c).jump) && (c.cond || 100) >= 30).sort((a, b) => kind === 'rescue' ? craftStats(b).seats - craftStats(a).seats : (craftStats(b).defense * 2 + craftStats(b).armor) - (craftStats(a).defense * 2 + craftStats(a).armor)).slice(0, kind === 'rescue' ? 1 : R.autoCraft);
+  if (!o.gale) { const hrs = c => { if (here) return R.inSystemHours; const lg = runLeg(c, galeSys(), T.sys); return lg ? lg.days * 24 : 1e9; }, inT = c => S.t + hrs(c) * 60 < T.end;   // v0.272: a rescue goes with a craft that gets there in time (the roomiest of those), or else the fastest
+    const cs = S.fleet.filter(c => craftReady(c) === '' && craftStats(c).cockpit && (here || craftStats(c).jump) && (c.cond || 100) >= 30 && (kind !== 'rescue' || (craftStats(c).seats || 0) > JR().minCrew)).sort((a, b) => kind === 'rescue' ? ((inT(b) ? 1 : 0) - (inT(a) ? 1 : 0)) || (inT(a) ? craftStats(b).seats - craftStats(a).seats : 0) || hrs(a) - hrs(b) : (craftStats(b).defense * 2 + craftStats(b).armor) - (craftStats(a).defense * 2 + craftStats(a).armor)).slice(0, kind === 'rescue' ? 1 : R.autoCraft);
     const ppl = awake().filter(p => p.state === 'active' && !p.isCaptain).sort((a, b) => (((b.skills || {}).marksmanship || 0) + ((b.skills || {}).piloting || 0)) - (((a.skills || {}).marksmanship || 0) + ((a.skills || {}).piloting || 0)));
     for (const c of cs) { const need = kind === 'rescue' ? JR().minCrew : Math.min(Math.max(JR().minCrew, (craftStats(c).seats || 1) - 1), 2); const take = ppl.splice(0, need); if (take.length < JR().minCrew) break; o.craft.push(c.id); o.crew.push(...take.map(p => p.id)); }
     if (kind === 'fight' && LSE()) { const t = hireTeams().find(l => teamReady(l.id, null, 'guard', null) === ''); if (t) o.hire = t.id; } }
@@ -8596,7 +8610,7 @@ function leaveNow(p) { const to = p.leaving && p.leaving.to ? colonyById(p.leavi
    and take the result back (rewards, crew experience, wear on the hull, craft damage). ---------- */
 const BTL = () => (D.battle && S.cfg.switches.battles !== false ? D.battle : null);
 function battleWhy(o) { if (!BTL()) return 'Battles are switched off.'; if (S.station) return 'Battles launch from a ship’s helm.'; if (S.over) return 'Not now.'; if (!S.captain) return 'No captain.';
-  const left = o && (o.admin || o.mp || o.threat || o.deed || o.inv) ? null : battlesLeft(); /* fleet battles don't count against the daily limit */ if (left === 0) return 'The crew need a rest: no more fights today (' + D.battle.rules.perDay + ' a day).'; return ''; }
+  const left = o && (o.admin || o.mp || o.threat || o.deed || o.inv || o.hailed || o.world) ? null : battlesLeft(); /* v0.272: only fights started from the menu count; fleet battles, raiders you hailed, interdictions, threats and events never do */ if (left === 0) return 'The crew need a rest: no more fights today (' + D.battle.rules.perDay + ' a day).'; return ''; }
 /* v0.163: attack a raider we hailed: a battle with that ship (and its wingmate, sometimes) */
 function attackWhy(fid) { const f = trafficHere().find(x => x.id === fid); if (!f) return 'That ship has moved on.'; if (f.kind !== 'raider') return 'We don’t attack ships that aren’t raiders.'; return battleWhy({}); }
 function attackSetup(fid) { const f = trafficHere().find(x => x.id === fid); if (!f) return null; const fac = f.pid === 'cindrak' ? 'cindrak' : 'raiders';
@@ -8637,7 +8651,7 @@ function battleSetup(o) {
   const nm = ids => ids.map(p => fullName(p)).slice(0, 4), cap = S.people[S.captain];
   const crew = { gun_crew: nm(on('gun_crew')), drone_ops: nm(on('drone_ops')), dock_crew: nm(on('hangar')), bridge: nm(working().filter(p => ['command_watch', 'helm_watch', 'plot_course'].includes(p.duty))).concat(cap ? [fullName(cap)] : []).slice(0, 4) };
   const sy = sysOf(galeSys());
-  return { seed: (S.seed ^ hstr('battle:' + S.t + ':' + (S.battles ? S.battles.n : 0))) >>> 0, tier, faction: o.faction || null, hailed: o.hailed || null, foeName: o.foeName || null, count: o.count || null, opening: o.opening || null, mission: o.mission || 'skirmish', crew, system: sy ? { id: sy.id, name: sy.name, star: sy.star || null } : null,
+  return { seed: (S.seed ^ hstr('battle:' + S.t + ':' + (S.battles ? S.battles.n : 0))) >>> 0, tier, counts: !(o.admin || o.mp || o.threat || o.deed || o.inv || o.hailed || o.world), faction: o.faction || null, hailed: o.hailed || null, foeName: o.foeName || null, count: o.count || null, opening: o.opening || null, mission: o.mission || 'skirmish', crew, system: sy ? { id: sy.id, name: sy.name, star: sy.star || null } : null,
     gale: { ammo: (() => { const a = {}, L = o.loadout || {}, cap = D.battle.rules.loadoutCap; for (const k in mag()) a[k] = Math.max(0, Math.min(mag()[k], cap, L[k] != null ? L[k] : cap)); return a; })(), wing: o.wing != null ? o.wing : null, preset: o.preset || 'balanced', name: 'the ' + bareShip(S.shipName), hull, hullNow: Math.round(hull * cond / 100), shield: Math.round(R.shieldBase + (v.shields || 0) * R.shieldPer), guns: Math.round(R.gunsBase + (v.defense || 0) * R.gunsPerDefense), sensors: v.sensors || 0, mass: v.mass || 0, speed: 1, rooms, craft, colors: [S.paint && S.paint.hull || '#6a6e6a', S.paint && S.paint.trim || '#c8402a'] } };
 }
 function battleFinish(res) {   // the fight is over: what we got, what it cost
@@ -8668,7 +8682,7 @@ function battleFinish(res) {   // the fight is over: what we got, what it cost
     if ((res.alliesDown || []).length && res.result !== 'lost') { out.towed = res.alliesDown.slice(); log('⚔ We helped get ' + res.alliesDown.join(' and ') + ' clear of the fight.', 'info'); } }
   out.mission = MI.id ? { label: MI.label, icon: MI.icon, saved: res.saved || 0, convoy: res.convoy || 0 } : null;
   if (won) S.battles.won++; if (res.result === 'lost') S.battles.lost++;
-  { const day = Math.floor(S.t / DAY); if (S.battles.day !== day) { S.battles.day = day; S.battles.today = 0; } S.battles.today++; }   // v0.129: the daily count
+  { const su = res.replay && res.replay.setup; if (!su || su.counts !== false) { const day = Math.floor(S.t / DAY); if (S.battles.day !== day) { S.battles.day = day; S.battles.today = 0; } S.battles.today++; } }   // v0.129: the daily count (v0.272: menu fights only)
   if (res.share && res.share < 1) share *= res.share;   // v0.135: a fleet battle's salvage is split between the ships
   for (const k in BR.rewards.perTier) { const [a, b] = BR.rewards.perTier[k]; let got = 0; for (let i = 0; i < n; i++) got += Math.round((a + rand() * (b - a)) * (res.tier || 1)); got = Math.round(got * share); if (got > 0) { S.res[k] = (S.res[k] || 0) + got; out.got[k] = got; } }
   if (res.home && out.got) { const cargo = {}; for (const k in out.got) if (out.got[k] > 0) { cargo[k] = out.got[k]; S.res[k] = Math.max(0, (S.res[k] || 0) - out.got[k]); }   // v0.136: a fleet battle's salvage goes into our account at the home station

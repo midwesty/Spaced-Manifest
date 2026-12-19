@@ -1,5 +1,15 @@
 # Build log
 
+## v0.272.0 — relays at the destination, the relay array, trip times both ways, the battle limit (Dec 19, 2026)
+- Relays: only the destination needs a relay point now. From anywhere (a system without a relay, or stopped in deep space) a relay point is a 6-hour hop away. The Gale, craft and relay pods all follow the same rule.
+- Two-leg trips: going somewhere without a relay, the Gale and craft hop to the relay point nearest the destination and fly the last stretch, when that's quicker than flying direct. The trip line says so ("relay hop to Kesh, then 4 light-years").
+- The relay array: a new hull part (top or underside; costs about a relay). It makes the ship a relay point wherever it is, so our craft always hop home to it, and fleetmates can hop to us. One per ship. A turning ring and a beacon on the hull show it.
+- No limit on relays any more (they cost enough).
+- Trip times both ways: every send screen (rescues and fights, freight, supply runs, the star map) says the time there and the time back, whether each leg is a relay hop or the long way, and each craft's speed.
+- Why a rescue took days when the fight took hours: "Send what's ready" picked the craft with the most seats for a rescue, usually the heaviest and slowest. Now it picks a craft that gets there in time (the roomiest of those), or else the fastest.
+- The daily battle limit only counts fights you start from the menu. Raiders you hail and attack, interdictions, threats, fleet battles and events never count and are never refused.
+- Colonies: the Freight card is now "Freight and trade": it says plainly that it sends to our other colonies, the Gale or a station, and what to do when no craft is based there yet.
+
 ## v0.271.0 — the Game Room TV and jukebox fixed; TV and music anywhere (Dec 19, 2026)
 - Fixed: a guest walking into your Game Room (or rejoining, or switching captions) restarted the video for everyone. Tuning in to the host's TV no longer counts as putting something on, and the host ignores a request for what's already playing.
 - The TV now shares which video is on and where it's up to. Walking in, you land within a few seconds of the host and then it simply plays: no catching up, no reloads. It only corrects for a different video (a playlist moved on) or a drift of a minute or more, by skipping to the spot, never by reloading.

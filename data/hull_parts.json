@@ -135,6 +135,27 @@
    "note": "Sheds heat into space."
   },
   {
+   "id": "relay_array",
+   "label": "Relay array",
+   "shape": "relay",
+   "faces": [
+    "top",
+    "bottom"
+   ],
+   "cost": {
+    "metals": 300,
+    "parts": 150,
+    "silicates": 50
+   },
+   "mass": 3,
+   "drag": 3,
+   "power": -2,
+   "stats": {},
+   "relay": true,
+   "note": "Makes this ship a relay point wherever it is: our craft, and fleetmates, hop to it in hours. One is enough.",
+   "_placeholder": true
+  },
+  {
    "id": "sensor",
    "label": "Sensor dish",
    "shape": "dish",

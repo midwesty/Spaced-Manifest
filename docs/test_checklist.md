@@ -9,6 +9,15 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.272 (relays, trip times, battle limit)
+- [ ] Star map: a system with a relay is a hop away from anywhere, including stopped in deep space.
+- [ ] A system near a relay: "relay hop to X, then N light-years".
+- [ ] Exterior build: mount a Relay array (top or underside); a second one is refused; craft come home in hours.
+- [ ] Answer a distress call: the plan says time there and back, and relay or not, for each craft.
+- [ ] A rescue: "Send what's ready" picks a craft that makes it in time.
+- [ ] Use up your menu fights; you can still attack a hailed raider.
+- [ ] Build more than 12 relays.
+- [ ] A colony with no craft: the Freight and trade card says how to get one.
 ## v0.271 (TV and jukebox)
 - [ ] Fleet Game Room: a fleetmate walks in while a video plays: it doesn't restart for you; they land within a few seconds of you.
 - [ ] Watch a long playlist together: no restarts or stalls; the next video follows along.
