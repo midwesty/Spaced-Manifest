@@ -1647,6 +1647,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:craftcard",
+   "cat": "start",
+   "title": "A craft's card",
+   "text": "Who's aboard and what it carries, where it is on the map (★ your ship, ▲ the craft, ◇ relay points), when it arrives and when it's back with you, and what you can tell it to do: answer a call, send it somewhere, call it home, refit. Ship → Fleet shows every craft that's out at the top, soonest back first.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

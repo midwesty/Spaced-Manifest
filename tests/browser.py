@@ -53,7 +53,7 @@ def no_overflow(pg, name, where):
 def steps(pg, name):
     pg.goto(TITLE); pg.wait_for_selector('.oplogo', timeout=8000); pg.wait_for_timeout(3900); pg.screenshot(path=f'{SHOTS}/{name}_0_boplogo.png')   # v0.242: the opening logos and the main menu
     pg.keyboard.press('Escape'); pg.wait_for_selector('.mmenu', timeout=6000); pg.wait_for_timeout(400); pg.screenshot(path=f'{SHOTS}/{name}_0b_menu.png')
-    if pg.locator('.mmnav .mmbtn').count() != 7 or pg.locator('#mmgo').count(): errors.append(f'{name}: the main menu (no save yet) should have 7 buttons and no Continue')
+    if pg.locator('.mmnav .mmbtn').count() != 8 or pg.locator('#mmgo').count(): errors.append(f'{name}: the main menu (no save yet) should have 8 buttons (with Prototypes) and no Continue')
     pg.click('#mmcred'); pg.wait_for_selector('#mmcredits:not([hidden])'); pg.click('#mmcredx'); pg.click('#mmset'); pg.wait_for_selector('#mscalm'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     pg.click('#mmnew'); pg.wait_for_selector('#dnext', timeout=8000)
     pg.goto(URL); pg.wait_for_selector('#dnext')
@@ -398,14 +398,27 @@ def steps(pg, name):
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     except Exception as ex: errors.append(f'{name}: Prototypes: {ex}')
     try:   # v0.271: TV anywhere: the pocket TV in the live view, popped out, and off
-        pg.click('#mdbtn'); pg.wait_for_selector('#mdurl'); pg.fill('#mdurl', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); pg.click('#mdgo'); pg.wait_for_timeout(600)
+        pg.keyboard.press('Escape'); pg.evaluate("document.querySelector('#mdbtn').click()"); pg.wait_for_selector('#mdurl'); pg.fill('#mdurl', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); pg.click('#mdgo'); pg.wait_for_timeout(600)
         if not pg.locator('#ptv iframe').count(): errors.append(f'{name}: the pocket TV did not start')
         else:
-            pg.click('#ptvmode'); pg.wait_for_timeout(300)
+            pg.evaluate("document.querySelector('#ptvmode').click()"); pg.wait_for_timeout(300)
             if 'pop' not in (pg.get_attribute('#ptv', 'class') or ''): errors.append(f'{name}: the pocket TV did not pop out')
-            pg.click('#ptvx'); pg.wait_for_timeout(200)
+            if not pg.is_visible('#ptv'): errors.append(f'{name}: the popped-out pocket TV is hidden')
+            pg.evaluate("document.querySelector('#ptvx').click()"); pg.wait_for_timeout(200)
             if pg.locator('#ptv').count(): errors.append(f'{name}: the pocket TV did not turn off')
     except Exception as ex: errors.append(f'{name}: Pocket TV: {ex}')
+    pg.evaluate("(() => { const d = document.getElementById('ptv'); if (d) d.querySelector('#ptvx').click(); })()")
+    tab0 = pg.evaluate('JSON.stringify([UI_DEBUG.tab, UI_DEBUG.csub || null])')
+    try:   # v0.273: Fleet Ops: Out now and a craft's card
+        pg.evaluate("(() => { const S = SIM.S, D = SIM.D, c = { id: 9903, name: 'Kite', cls: D.ctpl.escort.class || 'gunship', tpl: 'escort', cells: D.ctpl.escort.cells.slice().concat(['jump']), cond: 100, built: true, progress: 0, berth: S.rooms[0].uid, status: 'docked' }; S.fleet.push(c); UI_DEBUG.tab = 'ship'; })()")
+        pg.keyboard.press('Escape'); pg.evaluate("UI_DEBUG.renderAll(); const f = document.querySelector('[data-fleet]'); if (f) f.click();"); pg.wait_for_timeout(400)
+        if not pg.locator('[data-fold="fleet:out"]').count(): errors.append(f'{name}: Fleet: no Out now list')
+        pg.evaluate("document.querySelector('[data-ccard=\"9903\"]').click()"); pg.wait_for_selector('.craftmap', timeout=4000)
+        if 'Orders' not in pg.inner_text('.sheet'): errors.append(f'{name}: the craft card has no orders')
+        pg.keyboard.press('Escape'); pg.evaluate("SIM.S.fleet = SIM.S.fleet.filter(c => c.id !== 9903)"); pg.wait_for_timeout(150)
+    except Exception as ex: errors.append(f'{name}: Fleet Ops: {ex}')
+    pg.keyboard.press('Escape'); pg.evaluate("(() => { const d = document.querySelector('[data-dk=\"0\"]'); if (d) d.click(); })()"); pg.wait_for_timeout(200)   # back to the main deck and the tab we were on
+    pg.evaluate("(t => { UI_DEBUG.tab = t[0]; if (t[1]) UI_DEBUG.csub = t[1]; UI_DEBUG.renderAll(); })(" + tab0 + ")"); pg.wait_for_timeout(300)
     # v0.25: duty picker grid, staffing board, folding CAM
     pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pgrid'); pg.click('#pgrid'); pg.wait_for_selector('.dgrid')
     pg.screenshot(path=f'{SHOTS}/{name}_5h_picker.png', full_page=False)

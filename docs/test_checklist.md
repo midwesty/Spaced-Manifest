@@ -9,6 +9,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.273 (Fleet Ops part 1, craft defence)
+- [ ] Ship → Fleet: Out now lists craft that are away with arrive and back-with-us times.
+- [ ] Tap Card on a craft: aboard, the little map with its route, orders. Send a ready craft to a distress call from its card.
+- [ ] A raid on the ship with an armed craft aboard: the log says it launched to defend us; it shows in the cutaway; it may come back damaged.
+- [ ] Settings → switches: turn "Our armed craft help defend the ship" off: no bonus.
 ## v0.272 (relays, trip times, battle limit)
 - [ ] Star map: a system with a relay is a hop away from anywhere, including stopped in deep space.
 - [ ] A system near a relay: "relay hop to X, then N light-years".

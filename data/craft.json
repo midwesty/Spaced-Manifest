@@ -271,6 +271,7 @@
     "docking_bay": 2
   },
   "rules": {
+    "defend": { "_about": "v0.273: armed craft at home help defend the ship in raids and interdictions (Settings switch craftDefend). Bonus = (defense + armor/2) summed over craft with someone to fly them, times share, up to cap. Each can come back hurt.", "share": 0.6, "cap": 60, "hurtChance": 0.35, "hurt": [6, 20] },
     "speedFactor": 10,
     "speedBase": 25,
     "buildPerCell": 2,

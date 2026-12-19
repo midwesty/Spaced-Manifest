@@ -4955,6 +4955,22 @@ SIM.advance(1440 * 2); sane(SIM.S);
     const t0 = X.S.battles.today; X.battleFinish({ result: 'won', replay: { setup: su }, home: null }); ok(X.S.battles.today === t0, 'a hailed raider fight doesn’t use up a menu fight'); }
 }
 
+// ---- 258. v0.273: Fleet Ops (where each craft is and when it's back) and armed craft defending the ship ----
+{
+  const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(2730); X.createCaptain({ first: 'F', last: 'O' });
+  Object.assign(X.S.res, { metals: 9000, parts: 9000, fuel: 9999 }); for (const p of Object.values(X.S.people).filter(q => q.state === 'asleep').slice(0, 4)) { p.state = 'active'; p.reviveLeft = 0; }
+  const mk = (id, tpl, cls) => ({ id, name: 'Craft ' + id, cls: cls || 'freighter', tpl, cells: X.D.ctpl[tpl].cells.slice(), cond: 100, built: true, progress: 0, berth: X.S.rooms[0].uid, status: 'docked' });
+  const G = mk(903, 'escort', X.D.ctpl.escort.class || 'gunship'); G.cells.push('jump'); X.S.fleet.push(G);
+  ok(X.craftOps(G).state === 'home' && X.craftOps(G).ready !== undefined, 'a craft at home');
+  const cd = X.craftDefense(); ok(cd.bonus > 0 && cd.craft[0] === G, 'an armed craft at home adds to the defence (+' + cd.bonus + ')');
+  X.S.cfg.switches.craftDefend = false; ok(X.craftDefense().bonus === 0, 'the switch turns it off'); X.S.cfg.switches.craftDefend = true;
+  const far = X.S.map.systems.find(q => !q.br && q.id !== X.S.map.here); X.S.distress = [{ id: 'dx1', name: 'the Lantern', sys: far.id, until: X.S.t + 99999, str: 20, ship: 'x', pid: Object.keys(X.D.ppl || {})[0], crew: 4 }];
+  const f = X.fillSortie({ kind: 'fight', target: 'dx1', craft: [903] }), o = { kind: 'fight', target: 'dx1', craft: [903], crew: f.crew, hire: null, gale: false }, pl = X.sortiePlan(o);
+  ok(pl && pl.backHours > 0 && pl.legs.length === 1 && pl.legs[0].out && pl.legs[0].back, 'the plan says the time there and back for each craft');
+  ok(X.launchSortie(o) === '', 'send it'); const op = X.craftOps(G); ok(op.state === 'out' && op.leg === 'out' && op.eta > X.S.t && op.home > op.eta && op.b === far.id, 'out: where it’s going, when it arrives and when it’s back with us');
+  ok(X.craftDefense().craft.indexOf(G) < 0, 'a craft away doesn’t defend the ship');
+}
+
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

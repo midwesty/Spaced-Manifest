@@ -1,5 +1,14 @@
 # Build log
 
+## v0.273.0 — Fleet Ops part 1, and armed craft defending the ship (Dec 19, 2026)
+- Ship → Fleet: a new "🛰 Out now" list at the top: every craft that's away (rescues, fights, supply runs, escorts, freight, on its way to be based or coming home), what it's doing, when it arrives and when it's back with us, soonest back first.
+- Each craft's tile says the same on its status line, and has a Card button.
+- The craft card (wide on big screens): who's aboard and what it carries, its condition and stats; a small star map with its route and where it is now (★ our ship, ▲ the craft, ◇ relay points), with the same in words; and orders: send it to an open distress call or wreck (with the trip time), send it somewhere, call it home from a colony, refit. Diverting craft already out comes with flight plans.
+- Armed craft at home help defend the ship: in raids and interdictions, each armed craft aboard that someone awake can fly adds to our defence (a bonus, the raid itself works as before). They launch, fight and re-dock in the attack cutaway, and can come back damaged. Craft away don't help. Settings switch: "Our armed craft help defend the ship" (on by default).
+- When the Gale itself answers a call, the armed craft aboard add to its strength too.
+- Pocket TV: with the live view switched off, the video pops out over the corner instead of playing unseen.
+- Phones: the top-bar buttons wrap onto a second row when there are many (inbox, TV, vessels, help, speeds) instead of making the page wider.
+
 ## v0.272.0 — relays at the destination, the relay array, trip times both ways, the battle limit (Dec 19, 2026)
 - Relays: only the destination needs a relay point now. From anywhere (a system without a relay, or stopped in deep space) a relay point is a 6-hour hop away. The Gale, craft and relay pods all follow the same rule.
 - Two-leg trips: going somewhere without a relay, the Gale and craft hop to the relay point nearest the destination and fly the last stretch, when that's quicker than flying direct. The trip line says so ("relay hop to Kesh, then 4 light-years").
