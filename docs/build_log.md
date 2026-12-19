@@ -1,5 +1,10 @@
 # Build log
 
+## v0.263.0 — Companions show up (Dec 19, 2026)
+- A new Companion, or one whose ride or owner you change, now appears on deck and in the live view at once (it used to wait for the deck to redraw for some other reason).
+- Companions are bigger, so you can spot them riding on a shoulder, orbiting a head or trotting at heel.
+- The Game Room now draws Companions with whoever they follow, orbiting and all (and they stay with them through a Hot Dose game).
+
 ## v0.262.0 — Hull Running prototype 2: major and minor moves (Dec 18, 2026)
 - **The leader picks first**: each stretch, racers claim routes in race order. Every route has room for only so many (2 or 3); a full one is greyed out and flagged FULL on the track, with little flags in the colours of whoever claimed it.
 - **Your own clock**: 3 minor moves a stretch, done right away, no rush: ♨ Vent heat, ⚓ Power to grip, ⚡ Charge boost, 🪽 Trim glide, 🎯 Prep weapon, 🧴 Use item. Then your major move: route, throttle (Safe, Push, Redline, or ⚡ Boost when the bar is full enough) and one move or Fire.

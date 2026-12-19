@@ -94,7 +94,10 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   // ---------- people ----------
   const ML = o.D.mutationLooks, crowd = [], taken = new Set();
   const lookOf = p => { const muts = {}; if (p.remote) return { look: p.look, muts: p.muts || {} }; try { for (const x of SIM.mutations(p)) muts[x.zone] = { type: x.m.type, tier: x.m.tier }; } catch (e) {} let look = p.look; try { if (SIM.outfitOf && !SIM.isAlien(p)) look = SIM.outfitOf(p).look || look; } catch (e) {} return { look, muts }; };
-  const fig = p => { const L = lookOf(p), f = root.V3D.person(L.look, L.muts, ML); f.scale.setScalar(FS); scene.add(f); return f; };
+  const orbits = [];   // v0.263: Companions ride along in the Game Room too
+  function addComps(f, p) { if (!p || p.remote || !SIM.compHolder || !root.V3D.creature) return; for (const cm of (S.companions || []).filter(x => SIM.compHolder(x) === p)) { try { const L = SIM.compLook(cm.c); if (!L) continue; const m = root.V3D.creature(L.look, L.hues, 1); m.scale.multiplyScalar(0.5);
+      const at = { shoulder: [0.24, 1.45, 0], neck: [0, 1.42, -0.14], orbit: [0.5, 1.95, 0], heel: [0.5, 0.05, 0.3] }[cm.ride] || [0.24, 1.45, 0]; m.position.set(at[0], at[1], at[2]); if (cm.ride === 'heel') m.scale.multiplyScalar(1.5); f.add(m); if (cm.ride === 'orbit') orbits.push(m); } catch (e) {} } }
+  const fig = p => { const L = lookOf(p), f = root.V3D.person(L.look, L.muts, ML); f.scale.setScalar(FS); scene.add(f); addComps(f, p); return f; };
   const seatFree = at => V.seats.filter(s => (at === 'sofa' ? s.kind === 'sofa' : s.at === at) && !taken.has(s.id));
   function placeNPC(n) {
     const sp = V.spots[V.actSpots[n.act] || 'chat'] || V.spots.chat; n.spot = V.actSpots[n.act] || 'chat'; n.anim = sp.anim || ''; n.prop = sp.prop || ''; n.sit = false; n.face = null;
@@ -211,7 +214,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   function unhold() { for (const n of crowd) if (n.held) { n.held = false; if (n.extraMuts) bodyMuts(n.pid, null); } if (me.extraMuts) bodyMuts('me', null); }
   function bodyMuts(pid, muts) {   // swap a body for one wearing these mutations on top of its own (null puts it back)
     const isMe = pid === 'me', n = isMe ? me : crowd.find(x => x.pid === pid); if (!n || !n.f) return; const key = JSON.stringify(muts || null); if ((n.extraKey || 'null') === key) return; n.extraKey = key; n.extraMuts = muts || null;
-    const p = isMe ? S.people[S.captain] : (n.p || S.people[pid]); if (!p) return; const L = lookOf(p), mm = Object.assign({}, L.muts, muts || {}), old = n.f, f = root.V3D.person(L.look, mm, ML); f.scale.setScalar(FS); f.position.copy(old.position); f.rotation.copy(old.rotation); f.visible = old.visible; scene.remove(old); scene.add(f); n.f = f; if (isMe) f.userData.me = true; }
+    const p = isMe ? S.people[S.captain] : (n.p || S.people[pid]); if (!p) return; const L = lookOf(p), mm = Object.assign({}, L.muts, muts || {}), old = n.f, f = root.V3D.person(L.look, mm, ML); f.scale.setScalar(FS); f.position.copy(old.position); f.rotation.copy(old.rotation); f.visible = old.visible; scene.remove(old); scene.add(f); addComps(f, p); n.f = f; if (isMe) f.userData.me = true; }
   function sit(s) { me.sit = s; me.x = s.x; me.z = s.z; me.yaw = sf(s); me.walkTo = null; me.f.position.set(me.x, 0, me.z); me.f.rotation.y = me.yaw; caption('You sit down.'); }
   function stand() { if (!me.sit) return; const s = me.sit; me.sit = null; me.x = s.x - Math.sin(sf(s)) * 0.7; me.z = s.z - Math.cos(sf(s)) * 0.7; if (blocked(me.x, me.z)) { me.x = s.x; me.z = s.z + 0.8; } }
   // ---------- emotes ----------
@@ -449,7 +452,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   function sayInRoom(text) { sayMine = { text: String(text).slice(0, 140), t: Date.now() }; me.sayUntil = performance.now() / 1000 + 6; caption('💬 You: ' + sayMine.text); roomLog.push({ who: 'You', text: sayMine.text }); }
   // ---------- the loop ----------
   let alive = true, last = performance.now(), t = 0, shipT = 3;
-  function frame(now) { if (!alive) return; requestAnimationFrame(frame); if (document.hidden || document.querySelector('.pj-overlay')) { last = now; return; } const dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
+  function frame(now) { if (!alive) return; requestAnimationFrame(frame); if (orbits.length && !(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches)) { const t0 = now / 1600; for (const m of orbits) { m.position.x = Math.cos(t0) * 0.5; m.position.z = Math.sin(t0) * 0.5; m.position.y = 1.95 + Math.sin(t0 * 2) * 0.08; } } if (document.hidden || document.querySelector('.pj-overlay')) { last = now; return; } const dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
     if (wheel.hidden || wheel.dataset.hold === '1') stepMe(dt);
     const ts = now / 1000; if (me.held && ts > me.heldUntil) { me.held = null; root.V3D.hold(me.f, ''); } if (me.emote && ts > me.emoteT) { me.emote = null; root.V3D.hold(me.f, me.held && !calm() ? me.held : ''); }
     const sipping = me.held && !me.moving && !me.emote && (Math.floor(ts) % 14 < 2);

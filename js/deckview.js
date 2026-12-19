@@ -302,8 +302,8 @@ function create(container, opts) {
       const w = { f, gait: gaitOf(p), pid: id, room, roomUid: room.uid, cells: cells.map(([x, y]) => y * W + x), at: at[1] * W + at[0], path: [], t: 0, wait: Math.random() * 4, passable, owner, life, off: [(k % 2 ? 1 : -1) * 0.78, ((k >> 1) % 2 ? 1 : -1) * 0.78] };
       if (life && p.act) { w.emo = p.act.emo; w.bub = bubble(p.act.emo); f.add(w.bub); w.lying = false; }
       if (p.pet && root.V3D.creature) { try { const g0 = S.genes['hybrid:' + p.pet.sp], d = SIM.herdDef({ id: -1, src: p.pet.src, sp: p.pet.sp, count: 1, tame: 1, health: 100, hybrid: g0 && g0.hybrid }), pm = root.V3D.creature(d.look, d.hues, Math.min(2, d.size)); pm.scale.multiplyScalar(0.9); pm.position.copy(f.position); pm.position.x += 0.6; scene.add(pm); pm.visible = f.visible; w.pet = { m: pm }; } catch (e) {} }   // v0.192: pets follow their owners
-      if (SIM.compHolder && root.V3D.creature) for (const cm of (S.companions || []).filter(x => SIM.compHolder(x) === p)) { try { const L = SIM.compLook(cm.c); if (!L) continue; const cmm = root.V3D.creature(L.look, L.hues, 1); cmm.scale.multiplyScalar(0.32);   // v0.256: Companions ride along
-          const at = { shoulder: [0.22, 1.42, 0], neck: [0, 1.38, -0.12], orbit: [0.35, 1.85, 0], heel: [0.42, 0.05, 0.25] }[cm.ride] || [0.22, 1.42, 0]; cmm.position.set(at[0], at[1], at[2]); if (cm.ride === 'heel') cmm.scale.multiplyScalar(1.6); f.add(cmm); if (cm.ride === 'orbit') w.orbit = cmm; } catch (e) {} }
+      if (SIM.compHolder && root.V3D.creature) for (const cm of (S.companions || []).filter(x => SIM.compHolder(x) === p)) { try { const L = SIM.compLook(cm.c); if (!L) continue; const cmm = root.V3D.creature(L.look, L.hues, 1); cmm.scale.multiplyScalar(0.55);   // v0.256: Companions ride along
+          const at = { shoulder: [0.22, 1.42, 0], neck: [0, 1.38, -0.12], orbit: [0.5, 1.95, 0], heel: [0.5, 0.05, 0.3] }[cm.ride] || [0.22, 1.42, 0]; cmm.position.set(at[0], at[1], at[2]); if (cm.ride === 'heel') cmm.scale.multiplyScalar(1.6); f.add(cmm); if (cm.ride === 'orbit') w.orbit = cmm; } catch (e) {} }
       walkers.push(w);
     }
     // v0.78: guests from a docked ship stroll the social rooms (look only; tap says who they are)
@@ -439,7 +439,7 @@ function create(container, opts) {
     for (const c of crit) { if (c.swim) { c.m.position.x = c.x0 + Math.sin(ctime * 0.8 + c.ph) * 0.25; c.m.rotation.y = Math.cos(ctime * 0.8 + c.ph) > 0 ? 0 : Math.PI; } else { c.m.rotation.y += Math.sin(ctime * 0.3 + c.ph) * dt * 0.6; c.m.position.y = 0.02 + Math.abs(Math.sin(ctime * 2 + c.ph)) * 0.02; } }
     for (const w of walkers) {
       if (w.still) continue;
-      if (w.orbit && !(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches)) { const t0 = performance.now() / 1600; w.orbit.position.x = Math.cos(t0) * 0.35; w.orbit.position.z = Math.sin(t0) * 0.35; }
+      if (w.orbit && !(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches)) { const t0 = performance.now() / 1600; w.orbit.position.x = Math.cos(t0) * 0.5; w.orbit.position.z = Math.sin(t0) * 0.5; }
       if (w.pet) { const pm = w.pet.m, f = w.f, ry = f.rotation.y, tx = f.position.x - Math.sin(ry) * 0.7 + Math.cos(ry) * 0.45, tz = f.position.z - Math.cos(ry) * 0.7 - Math.sin(ry) * 0.45, dx = tx - pm.position.x, dz = tz - pm.position.z, dd = Math.hypot(dx, dz);
         pm.visible = f.visible; if (dd > 0.05) { const k = Math.min(1, dt * 3); pm.position.x += dx * k; pm.position.z += dz * k; pm.rotation.y = Math.atan2(dx, dz); } pm.position.y = calm() ? 0 : Math.abs(Math.sin(ctime * 9)) * 0.06 * Math.min(1, dd * 2); }
       const ox = i => { const o = OWN.get(i); return o && !(D.ship.modules[o.type] || {}).walkthrough ? 1 : o ? 0.6 : 0.3; };   // stand beside fixtures, not in them
@@ -627,7 +627,8 @@ function create(container, opts) {
     update(state, data, sim, g, di) {
       S = state; D = data; SIM = sim; DI = Math.min(di || 0, S.decks.length - 1);
       const OVk = opts.overlay && opts.overlay(), s = JSON.stringify([DI, OVk, (UI_FX() ? 1 : 0) + S.rooms.map(r => r.cond < 60 ? 1 : 0).join('') + (S.power && S.power.short ? 'P' : ''), SIM.roomOpen && SIM.roomHours ? S.rooms.filter(r => (r.deck || 0) === DI && r.built && SIM.roomHours(r) && SIM.roomHours(r) !== 'always').map(r => SIM.roomOpen(r) ? 1 : 0).join('') : '', (S.herds || []).map(h => h.sp + h.count).join(''), S.rooms.map(r => (r.decor || []).length).join(''), SIM.leaseActive ? SIM.leaseActive().map(l => l.id + ':' + (l.room || '') + ':' + (SIM.roomOpen && l.room != null ? (SIM.roomOpen(S.rooms.find(r => r.uid === l.room)) ? 1 : 0) : '')).join(',') : '', S.fauna ? S.rooms.filter(r => r.type === 'xeno_lab').map(r => JSON.stringify(r.held || {})).join('') : 0, OVk ? S.rooms.filter(r => (r.deck || 0) === DI).map(r => (overlayInfo(OVk, r, S, D, SIM) || {}).text).join('|') : '', S.rooms.map(r => (r.mk || 1) + (r.up ? 'u' : '')).join(''), (S.parts || []).filter(p => p.room).map(p => p.id + p.face + p.x + ',' + p.y).join(''), S.rooms.map(r => r.sealedIn ? 1 : 0).join(''), S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || '') + SIM.mutations(S.people[id]).map(x => x.zone + x.m.type + x.m.tier).join('')), ((opts.guests && opts.guests()) || []).map(g => g.id).join(','), (SIM.visitorsOnBoard ? SIM.visitorsOnBoard() : []).join(','), ((opts.hide && opts.hide()) || []).join(','), ((opts.docked && opts.docked()) || []).map(d => d.id + ':' + (d.S ? 1 : 0)).join(',')]);
-      if (s !== sig) { sig = s; rebuild(); }
+      const s2 = s + '|' + (S.companions || []).map(m => m.id + m.ride + m.follow + m.name).join(',');   // v0.263: a new or changed Companion shows up at once
+      if (s2 !== sig) { sig = s2; rebuild(); }
       drawGhost(g); size();
     },
     turn(d) { C.yawGoal += d * Math.PI / 2; },
@@ -657,7 +658,7 @@ function create(container, opts) {
     playEvent(spec) { alarmUntil = ctime + 20; if (!FXL || !S) return; FXL.setShip({ center: new T.Vector3(0, 0, 0), size: new T.Vector3(W * CELL, 3, H * CELL), point: h => new T.Vector3(wx(h.cell[0]), 1.0, wz(h.cell[1])) }); FXL.play(Object.assign({}, spec, { inside: true, onDeck: h => (h.deck || 0) === DI })); },
     dockedList() { return dockedObjs.map(g => ({ id: g.userData.dockedId, crew: g.children.filter(c => c.userData.crewName).length })); },
     guestList() { return walkers.filter(w => w.guest && w.f.visible).map(w => ({ id: w.guest.id, name: w.guest.name, ship: w.guest.ship })); },
-    debugWalkers() { return walkers.filter(w => !w.still).map(w => ({ rig: !!w.f.userData.rig, held: (w.f.userData.rig && w.f.userData.rig.held && w.f.userData.rig.held.userData.id) || '', pose: (w.spec || {}).pose || '', x: w.f.position.x, z: w.f.position.z, ok: [w.at, ...w.path].every((c, i, a) => !i || canStep(a[i - 1], c)) })); },
+    debugWalkers() { return walkers.filter(w => !w.still).map(w => ({ id: w.id, orbit: !!w.orbit, rig: !!w.f.userData.rig, held: (w.f.userData.rig && w.f.userData.rig.held && w.f.userData.rig.held.userData.id) || '', pose: (w.spec || {}).pose || '', x: w.f.position.x, z: w.f.position.z, ok: [w.at, ...w.path].every((c, i, a) => !i || canStep(a[i - 1], c)) })); },
     dispose() { alive = false; cancelAnimationFrame(raf); root.removeEventListener('keydown', kd); root.removeEventListener('keyup', ku); R.dispose(); try { R.forceContextLoss(); } catch (_) {} wrap.remove(); },
   };
 }

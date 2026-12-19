@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.263.0",
+   "date": "Dec 19, 2026",
+   "title": "Companions show up",
+   "items": [
+    "A new Companion, or one whose ride or owner you change, now appears on deck and in the live view at once (it used to wait for the deck to redraw for some other reason).",
+    "Companions are bigger, so you can spot them riding on a shoulder, orbiting a head or trotting at heel.",
+    "The Game Room now draws Companions with whoever they follow, orbiting and all (and they stay with them through a Hot Dose game)."
+   ]
+  },
+  {
    "v": "v0.262.0",
    "date": "Dec 18, 2026",
    "title": "Hull Running prototype 2: major and minor moves",
