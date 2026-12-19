@@ -331,6 +331,27 @@ def steps(pg, name):
     else: errors.append(f'{name}: no AutoMachs tab under Crew')
     pg.evaluate("UI_DEBUG.openScrapPit()"); pg.wait_for_timeout(300)   # v0.257: the Scrap Pit screen opens
     if 'Scrap Pit' not in pg.inner_text('.sheet'): errors.append(f'{name}: the Scrap Pit screen did not open')
+    # v0.264: a Scrap Pit 2 duel, start to finish, with a minor move
+    try:
+        pg.evaluate("""(() => { const S = SIM.S; S.res.metals = 3000; S.res.parts = 3000; S.res.crystals = 50; let ok = !!S.rooms.find(r => r.type === 'robotics_bay'); for (let y = 0; y < 30 && !ok; y++) for (let x = 0; x < 40 && !ok; x++) if (!SIM.canBuild('robotics_bay', x, y)) { SIM.build('robotics_bay', x, y); ok = true; }
+          S.rooms.forEach(r => { r.built = true; r.progress = 1; r.cond = 100; }); SIM.relink(); const rb = S.rooms.find(r => r.type === 'robotics_bay'); if (rb && !SIM.isLinked(rb)) { for (let x = 0; x < 40; x++) for (let y = 0; y < 30; y++) SIM.setCorridor(x, y, true, 0); SIM.relink(); }
+          SIM.buildAM({ frame: 'scout', parts: { legs: 'legs_spider', arms: 'arms_grippers' } }, 'Testbot'); SIM.advance(SIM.DAY * 6); const p = SIM.automachs().slice(-1)[0]; if (!p) return null; p.state = 'active'; p.robot.charge = 100; p.robot.wear = 0; delete p.robot.aware; S.pitRun = null; return p.id; })()""")
+        if pg.locator('.sheet').count(): pg.keyboard.press('Escape')
+        pg.evaluate("UI_DEBUG.openScrapPit()"); pg.wait_for_timeout(300); pg.locator('[name="pitbot"]').last.check(); pg.wait_for_timeout(200); pg.click('[data-pitmode="duel"]'); pg.wait_for_timeout(200); pg.click('#pitgo'); pg.wait_for_selector('#pfgo', timeout=10000)
+        if pg.locator('[data-pfmin="aim"]').count(): pg.click('[data-pfmin="aim"]'); pg.wait_for_timeout(150)
+        if '2 minor moves left' not in pg.inner_text('#pfpanel'): errors.append(f'{name}: Pit 2: a minor move did not use the clock')
+        for i in range(30):
+            if pg.locator('#pfclose').count(): break
+            if pg.locator('#pfgo').count(): pg.click('#pfauto')
+            elif pg.locator('#pfwatch').count(): pg.click('#pfwatch')
+            pg.wait_for_selector('#pfskip, #pfclose', timeout=10000)
+            if pg.locator('#pfskip').count(): pg.click('#pfskip')
+            pg.wait_for_selector('#pfgo, #pfclose, #pfwatch', timeout=20000)
+        if not pg.locator('#pfclose').count(): errors.append(f'{name}: Pit 2: the duel did not finish')
+        else: pg.click('#pfclose'); pg.wait_for_timeout(500)
+        if pg.evaluate('!!SIM.S.pitRun'): errors.append(f'{name}: Pit 2: the duel did not end the run')
+        if pg.locator('.sheet').count(): pg.keyboard.press('Escape')
+    except Exception as ex: errors.append(f'{name}: Pit 2: {ex}')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     pg.evaluate("UI_DEBUG.openHullRun()"); pg.wait_for_selector('#hrstart'); pg.click('#hrstart'); pg.wait_for_selector('#hrgo')   # v0.259: a Hull Running stretch
     if pg.locator('[data-hrmin="charge"]').count(): pg.click('[data-hrmin="charge"]'); pg.wait_for_timeout(150)   # v0.262: a minor move on your own clock

@@ -2,6 +2,22 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.264.0",
+   "date": "Dec 19, 2026",
+   "title": "Scrap Pit 2: a real arena",
+   "items": [
+    "Its own fight, not a ship battle. The Pit now has its own engine and screen. Fleet co-op Pit fights still run on the old one for now; they move over next.",
+    "The arena: a sealed dome over a solid pit floor (nothing below ground; the camera stays inside). Walls with four ledges, two high catwalks joined by a bridge, two ramps, a cage hanging over the middle, and three hazards: the Grinder (chews whoever's in it), two flame vents (erupt every third round) and a shock plate. Stands all round, packed with a crowd that bobs and roars for whoever has their hype up; banners, sweeping spotlights.",
+    "Legs decide where you can go: spider legs and magboots climb the walls (and cross the ceiling to the cage), wings fly anywhere, walkers jump up to a low ledge, treads and hover skirts use the ramps (hover floats over the hazards; treads can't be shoved). Height helps your aim and your hits; falls hurt.",
+    "Turns, our way: each round, robots pick where they're going in initiative order (spots have room for one or two, so the early pickers claim the best ground). Then your own clock: ♨ Vent heat (drops your guard while you vent), 🛡 Brace, 🎯 Take aim, 📣 Play to the crowd, ⚡ Overclock. Then one major move.",
+    "Moves from the build: arms (Grab and throw, Slam, Saw, Stun arc, Pinpoint shot), legs (Flying kick, Charge, Pounce, Glide strafe, Ceiling drop, Dive bomb) and one frame special a fight (Second wind, Evade, Anchor, Smoke and drone, Shield wall). Every one animated: climbs up the wall, flights, drops from above, slams, saw sparks, stun arcs, throws into the Grinder, steam clouds when venting, robots toppling when they're down.",
+    "The crowd: each fighter earns their own hype (big hits, hits from above, throws into hazards, knockouts, playing to the crowd). Win them over and they throw something in: a scrap patch, coolant, a weapon boost or a lead pipe.",
+    "Fight sizes: Endless Gauntlet (every third wave is two on one), Duel (1 on 1), Tag team (2 on 2: your next-best AutoMach fights beside you, or a house bot), Free-for-all (four robots).",
+    "Broken parts: now and then, depending on the bout (harder Gauntlet waves, free-for-alls, big bets), a robot that gets knocked out has a part broken: its arms, legs or head. It shows on its card; a robotics tech in a bay fixes it (a few parts).",
+    "Cameras: Follow the action, Free look (drag), Overhead. Everything is also in the side panels: where you can go and how, who's where, everyone's plating, heat and hype, what happened, and who can go where."
+   ]
+  },
+  {
    "v": "v0.263.0",
    "date": "Dec 19, 2026",
    "title": "Companions show up",

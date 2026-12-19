@@ -5,6 +5,16 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+
+## v0.264 (Scrap Pit 2)
+- [ ] Bar → Scrap Pit: four modes (Gauntlet, Duel, Tag team, Free-for-all). Tag team names your partner.
+- [ ] In the arena: the camera never goes under the floor; drag for Free look; Overhead.
+- [ ] Pick a spot: only the ones your legs can reach are listed; a full ledge is greyed out. Climbers go up the wall, flyers fly, walkers jump.
+- [ ] Minor moves use your clock; Vent heat shows a big steam cloud.
+- [ ] A big hit, a throw into the Grinder, a knockout: the crowd roars; win them over and something gets thrown in.
+- [ ] Lose a hard fight: sometimes a part breaks (shows on the robot's card); a robotics tech in a bay fixes it.
+- [ ] Gauntlet: Next wave / Retire and collect.
+
 ## v0.262 (Hull Running prototype 2)
 - [ ] Start a race (Game Room → Hull Running). If you're not in the lead, the racers ahead have already claimed routes: their flags are on the track, and a full route is greyed out.
 - [ ] Spend minor moves (Vent heat, Charge boost, Trim glide...): the clock counts down and the bars change; then Go.
