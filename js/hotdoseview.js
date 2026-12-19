@@ -5,6 +5,7 @@
 (function (root) {
 'use strict';
 const T = root.THREE;
+const logOpen = () => { try { return localStorage.getItem('sm-logopen') !== '0'; } catch (e) { return true; } }, setLogOpen = v => { try { localStorage.setItem('sm-logopen', v ? '1' : '0'); } catch (e) {} };   // v0.260: the What happened log stays as you left it
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const calm = () => document.body.classList.contains('calm') || (root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const hx = c => parseInt(String(c || '#888888').slice(1), 16);
@@ -114,7 +115,8 @@ function open(o) {   // o: { host, G (HD.newGame), me (player id or null to watc
      to whoever takes them, the dose gun's dart crosses the table, a siphon pulls the tool across. */
   const YOU = { takes: 'take', uses: 'use', swaps: 'swap', scans: 'scan', loads: 'load', puts: 'put', siphons: 'siphon', shakes: 'shake', freezes: 'freeze', gives: 'give', leeches: 'leech', is: 'are', has: 'have', walks: 'walk', copies: 'copy', goes: 'go', swipes: 'swipe' };
   const youFix = t => String(t).replace(/\bYou (\w+)\b/g, (m, v) => YOU[v] ? 'You ' + YOU[v] : m).replace(/\bYou’s\b/g, 'Your').replace(/\bYou the Monster\b/g, 'You, the Monster,');   // the rules text names everyone in the third person
-  const BEAT = k => o.fast ? 0 : calm() ? Math.round(k * 0.4) : k;
+  const PACES = [['relaxed', 'Relaxed', 1.4], ['normal', 'Normal', 1], ['quick', 'Quick', 0.65]], paceOf = () => { let v = 'relaxed'; try { v = localStorage.getItem('sm-hdpace') || 'relaxed'; } catch (e) {} return PACES.find(x => x[0] === v) || PACES[0]; };   // v0.260: a notch slower by default
+  const BEAT = k => o.fast ? 0 : calm() ? Math.round(k * 0.4) : Math.round(k * paceOf()[2]);
   const flies = [], pops = []; let lastTurn = -1;
   function seatPos(pid, y) { const S = seats.get(pid); if (!S) return new T.Vector3(0, y || 0.15, 0); return new T.Vector3(S.g.position.x, (y || 0.15) + S.lift, S.g.position.z); }
   function fly(from, to, kind, col, ms) { if (calm() || o.fast) return; const g = new T.Group(); if (kind === 'can') { g.add(mesh(new T.CylinderGeometry(0.03, 0.03, 0.09, 10), toon(0x8a96a6))); g.add(mesh(new T.CylinderGeometry(0.032, 0.032, 0.03, 10), glowM(col || 0x7fd3ff))); }
@@ -159,7 +161,7 @@ function open(o) {   // o: { host, G (HD.newGame), me (player id or null to watc
       <div class="hdpct">${p.tools.map(t => `<span title="${esc((H.tools.find(x => x.id === t) || {}).about || '')}">${esc(HD.toolName(G, t))}</span>`).join(', ') || '<span class="muted">no tools</span>'}</div></div>`).join(''); }
   function flush() { for (const e of HD.drain(G)) Q.push(e); pump(); }
   let npcT = 0; function maybeNpc() { clearTimeout(npcT); if (G.over) { if (!ended) { ended = true; if (o.onEnd) o.onEnd(G); refresh(); } return; } const p = G.players[G.turn]; if (!p.npc || p.remote) return;
-    npcT = setTimeout(() => { if (!alive || G.over || G.players[G.turn] !== p || qBusy || Q.length) return; const a = HD.npcMove(G); if (a) doAct(a, true); }, o.fast ? 0 : (calm() ? 350 : o.npcDelay || 900)); }
+    npcT = setTimeout(() => { if (!alive || G.over || G.players[G.turn] !== p || qBusy || Q.length) return; const a = HD.npcMove(G); if (a) doAct(a, true); }, o.fast ? 0 : (calm() ? 350 : Math.round((o.npcDelay || 900) * paceOf()[2]))); }
   let ended = false;
   function doAct(a, npc) { const er = HD.act(G, a); if (er) { if (!npc) o.ui.toast(er); return er; } if (o.send) o.send(a, G.log.length - 1); flush(); return ''; }
   function remoteAct(a) { const er = HD.act(G, a); if (!er) { if (o.onRemote) o.onRemote(a); flush(); } return er; }
@@ -186,7 +188,7 @@ function open(o) {   // o: { host, G (HD.newGame), me (player id or null to watc
       ${O.tools.length ? `<ul class="plain hdlist">${O.tools.map(t => `<li><button class="btn small" data-hdtool="${t.i}"${O.toolsLeft > 0 ? '' : ' disabled'} title="${esc(t.about)}">${t.icon} ${esc(t.label)}</button> <span class="small muted">${esc(t.about)}</span></li>`).join('')}</ul>` : '<p class="small muted">No tools in hand.</p>'}
       ${O.powers.length ? `<ul class="plain hdlist">${O.powers.map(w => `<li><button class="btn small" data-hdpow="${w.type}">${HD.glyph(G, w.type)} ${esc(w.label)}</button> <span class="small muted">${esc(w.about)}</span></li>`).join('')}</ul>` : ''}
       <button class="btn primary" id="hddose">${G.gunAt ? '🔫 Fire a dose' : '🧪 Take a dose'}</button>`;
-    cardsDraw(); panel.innerHTML = `<details class="hdwho"><summary>At the table (details)</summary><ul class="plain">${who}</ul></details><div class="hdctl">${ctl}</div><details class="hdlog"><summary>What happened</summary><ol class="small">${log.slice(-20).map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>`;
+    cardsDraw(); panel.innerHTML = `<details class="hdwho"><summary>At the table (details)</summary><ul class="plain">${who}</ul></details><div class="hdctl">${ctl}</div><p style="margin:4px 0"><button class="btn small" id="hdpace" title="How fast moves play out">⏱ Pace: ${paceOf()[1]}</button></p><details class="hdlog"${logOpen() ? ' open' : ''}><summary>What happened</summary><ol class="small" reversed>${log.slice(-20).reverse().map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>`; { const lg = panel.querySelector('.hdlog'); if (lg) lg.ontoggle = () => setLogOpen(lg.open); const pb = panel.querySelector('#hdpace'); if (pb) pb.onclick = () => { const i = PACES.indexOf(paceOf()), nx = PACES[(i + 1) % PACES.length]; try { localStorage.setItem('sm-hdpace', nx[0]); } catch (e) {} pb.textContent = '⏱ Pace: ' + nx[1]; }; }
     wire(me, O); }
   function wire(me, O) { const q = s => panel.querySelector(s), all = (s, f) => panel.querySelectorAll(s).forEach(f);
     const go = a => { PK.mode = null; PK.tool = null; PK.power = null; PK.first = null; doAct(a); refresh(); };

@@ -43,13 +43,14 @@ async function bop(ov, B, ui, gone) {
   const spark = (x, y, n) => { for (let i = 0; i < n; i++) { const p = document.createElement('i'); p.className = 'opspark'; p.style.left = x + 'px'; p.style.top = y + 'px'; fx.appendChild(p); const dx = -30 - Math.random() * 90, dy = -10 - Math.random() * 50;
       anim(p, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${dx}px, ${dy + 40}px)`, opacity: 0 }], { duration: 400 + Math.random() * 300, easing: 'cubic-bezier(.2,.6,.4,1)' }); setTimeout(() => p.remove(), 800); } };
   const W = ov.clientWidth || 800, R = vinyl.getBoundingClientRect(), recW = R.width || 180;
+  t.style.opacity = '0'; subEl.style.opacity = '0';   // v0.260: hidden until their entrance, so they only arrive once
   // 1. the record peels out from the left on its edge, smoking, sparking, leaving a skid mark
   snd('screech'); anim(wrap, [{ transform: `translateX(${-W * 0.62}px)` }, { transform: 'translateX(-12px)', offset: 0.82 }, { transform: 'translateX(6px)' }], { duration: 1100, easing: 'cubic-bezier(.15,.7,.3,1)' });
   anim(vinyl, [{ transform: 'rotate(-1440deg)' }, { transform: 'rotate(-40deg)', offset: 0.8 }, { transform: 'rotate(8deg)', offset: 0.9 }, { transform: 'rotate(0deg)' }], { duration: 1100, easing: 'cubic-bezier(.15,.7,.3,1)' });
   anim(skid, [{ width: '0px', opacity: 0.9 }, { width: (W * 0.5) + 'px', opacity: 0.7 }], { duration: 1000, easing: 'cubic-bezier(.15,.7,.3,1)' });
   const smokeT = setInterval(() => { const r = wrap.getBoundingClientRect(), o = ov.getBoundingClientRect(); puff(r.left - o.left + 10, r.bottom - o.top - 8, 2, false); spark(r.left - o.left + recW * 0.4, r.bottom - o.top - 4, 2); }, 70);
   // 2. the words streak in from the right with speed lines
-  setTimeout(() => { anim(t, [{ transform: `translateX(${W * 0.7}px) skewX(-22deg)`, opacity: 0 }, { transform: 'translateX(0) skewX(-14deg)', opacity: 1 }], { duration: 560, easing: 'cubic-bezier(.3,.9,.4,1)' }); anim(q('.opspeed'), [{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: 300 }); }, 600);
+  setTimeout(() => { t.style.opacity = ''; anim(t, [{ transform: `translateX(${W * 0.7}px) skewX(-22deg)`, opacity: 0 }, { transform: 'translateX(0) skewX(-14deg)', opacity: 1 }], { duration: 560, easing: 'cubic-bezier(.3,.9,.4,1)' }); anim(q('.opspeed'), [{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: 300 }); }, 600);
   setTimeout(() => snd('scratch'), 820);
   await wait(1150); clearInterval(smokeT); if (gone()) return;
   // 3. collision: a smoke puff, a hit, a beat of stillness (no flash)
@@ -65,7 +66,7 @@ async function bop(ov, B, ui, gone) {
   anim(arm, [{ transform: 'rotate(-38deg)', opacity: 0 }, { transform: 'rotate(-4deg)', opacity: 1 }], { duration: 360, easing: 'cubic-bezier(.3,1.4,.6,1)' }); setTimeout(() => snd('crackle'), 300);
   await wait(420); if (gone()) return;
   // 6. GAMES slides up underneath and lights on the beat of a short guitar sting
-  anim(subEl, [{ transform: 'translateY(28px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.3,1.3,.5,1)' }); snd('sting');
+  subEl.style.opacity = ''; anim(subEl, [{ transform: 'translateY(28px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.3,1.3,.5,1)' }); snd('sting');
   subEl.querySelectorAll('span').forEach((s, i) => setTimeout(() => s.classList.add('on'), 260 + i * 130));
   await wait(Math.max(600, ms - 1150 - 140 - 460 - 420 - 400)); if (gone()) return;
   anim(stage, [{ opacity: 1 }, { opacity: 0 }], { duration: 400 }); await wait(400);

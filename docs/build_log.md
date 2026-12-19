@@ -1,5 +1,16 @@
 # Build log
 
+## v0.260.0 — fixes from Mat's test notes (Dec 18, 2026)
+- **Cards**: freshly dealt cards in the dealer's and the table's row lost their colour (red cards showed blank). Fixed.
+- **AutoMach cards** show the robot: its picture everywhere (lists, cards, pickers), frame, parts, charge, wear and awareness, and a button to refit or manage it. No clothes, Edit appearance or DNA sample on a robot. **Free AutoMachs and uploaded people can be refitted** if things are good between them and the captain.
+- **"What happened"** in Hot Dose and Pitch stays open or closed the way you left it, newest move on top.
+- **Hot Dose pace**: a ⏱ Pace button (Relaxed, Normal, Quick); Relaxed, a notch slower than before, is the default.
+- **Hull Running**: each route's time now changes with the throttle you pick (Redline is faster, Safe slower).
+- **The Better Off Published logo**: the words stay hidden until they streak in, once, and stay in front of the record.
+- **Voice notes**: recorded at twice the quality, without forcing mono (which made Chrome resample the mic: the likely crackle). Worth a retest.
+- **Live view**: the ship picker moved into the spare space in the header; no extra row.
+- **The Scrap Pit** fight panel speaks fight: Plating, Guard, Footwork, Moves, Fighters.
+- **Friends in port**: a new inbox tab for passing ships with friends, family, sweethearts or rivals aboard (no longer in Needs you or the ✉ count). One line per visitor ("Tarra of the Quiet Spore, friend of Musa (close) and Hollis"), Hail and Go, ✕ to clear or Clear all; hailing or inviting marks it answered. Choose who gets listed: close ties (default), anyone your crew knows, or nobody.
 ## v0.259.0 — Hull Running: the first prototype, for Mat to test (Dec 18, 2026)
 - **A Hull Running sign-up cabinet** in the Game Room, on the same wall as the Poojectile machine. Pick a runner: **Skimmer**, **Crawler**, **Grinder** or **Bounder** (each with its own two moves), and a length: 2 laps (about 5 minutes) or a 1-lap sprint.
 - **One track, the Gale Loop**: six stretches over the hull (the Spine, Steam Vents, Antenna Ramp, Cargo Duct, Hangar Gap, Engine Wash), each with two ways through. Five AI regulars race you (Vex Marlowe, Old Tumbler, Kit Sorrow, Nails Okafor…).

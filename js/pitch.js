@@ -85,8 +85,9 @@ function open(o) {   // o: { host, G, me (player id), ui: { announce, sound, toa
       <ul class="plain small ptseats">${[0, 1, 2, 3].map(seat).join('')}</ul>
       <div class="small muted">On the table:</div><div class="pttrick" aria-label="On the table">${(G.trick.length ? G.trick : []).map(x => `<span class="pttc">${cardSpan(x.c)}<span class="small">${esc(G.players[x.p].name)}</span></span>`).join('') || '<span class="small muted">nothing yet</span>'}</div>
       <div class="pthand" role="group" aria-label="Your hand">${meI < 0 ? '<p class="small muted">You’re watching this game.</p>' : ''}${(meI < 0 ? [] : G.hands[meI]).map((c, k) => cardBtn(c, `data-ptc="${k}"${legal.includes(k) ? '' : ' disabled'}`)).join('')}</div>
-      <div class="ptctl">${ctl}</div><details class="small"><summary>What happened</summary><ol>${G.lines.slice(-14).map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>`;
+      <div class="ptctl">${ctl}</div><details class="small ptlog"${(() => { try { return localStorage.getItem('sm-logopen') !== '0'; } catch (e) { return true; } })() ? ' open' : ''}><summary>What happened</summary><ol reversed>${G.lines.slice(-14).reverse().map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>`;
     el.querySelector('#ptx').onclick = close;
+    { const lg = el.querySelector('.ptlog'); if (lg) lg.ontoggle = () => { try { localStorage.setItem('sm-logopen', lg.open ? '1' : '0'); } catch (e) {} }; }
     el.querySelectorAll('[data-ptbid]').forEach(b => b.onclick = () => { myMove({ k: 'bid', b: +b.dataset.ptbid }); });
     el.querySelectorAll('[data-ptc]').forEach(b => b.onclick = () => { myMove({ k: 'play', i: +b.dataset.ptc }); });
     const nx = el.querySelector('#ptnext'); if (nx) nx.onclick = () => myMove({ k: 'next' }); const ag = el.querySelector('#ptagain'); if (ag) ag.onclick = () => o.again();

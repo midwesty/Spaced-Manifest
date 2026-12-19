@@ -1342,3 +1342,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 - [ ] Game Room: the Hull Running sign-up cabinet; pick a chassis and length; Race!
 - [ ] Each stretch: ways with time and risk, throttle, move; Go / Same as last time / Plan it for me; runs play out in 3D; Skip works.
 - [ ] Finish: podium, credits for the top three.
+## v0.260 — fixes
+- [ ] Blackjack/Hold'em: red cards in the dealer and table rows show.
+- [ ] An AutoMach's card shows the robot; Refit or manage opens AutoMachs on it.
+- [ ] Hot Dose: What happened stays open; newest on top; ⏱ Pace cycles.
+- [ ] The logo: words arrive once, in front of the record.
+- [ ] Voice note: record and play back; less crackle?
+- [ ] Inbox → Friends in port: lines, Hail, ✕, Clear all, the setting.

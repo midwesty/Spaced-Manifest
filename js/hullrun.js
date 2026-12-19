@@ -21,7 +21,7 @@ function standings(R) { return R.racers.slice().sort((a, b) => (a.finished === b
 function preview(R, rid) {   // the card for this stretch: each way with its risk for this racer and whether its chassis is good there
   const s = stretch(R), r = R.racers.find(x => x.id === rid), C = CH(R, r.chassis), Q = R.H.rules;
   return { stretch: s, lap: R.lap, laps: R.laps, n: R.si + 1, of: T(R).stretches.length, ways: s.ways.map(w => { const good = (w.good || []).includes(r.chassis); return { id: w.id, label: w.label, good, air: !!w.air,
-    time: +(w.base * (good ? Q.goodTime : 1) / C.speed).toFixed(2), risk: Object.fromEntries(Object.keys(Q.throttle).map(k => [k, Math.round(Math.max(0, Math.min(0.95, riskOf(R, r, w, k, null))) * 100)])) }; }),
+    time: Object.fromEntries(Object.keys(Q.throttle).map(k => [k, +(w.base * (good ? Q.goodTime : 1) / C.speed * Q.throttle[k].time).toFixed(2)])), risk: Object.fromEntries(Object.keys(Q.throttle).map(k => [k, Math.round(Math.max(0, Math.min(0.95, riskOf(R, r, w, k, null))) * 100)])) }; }),
     moves: C.moves.filter(m => r.charges[m] > 0).map(m => MV(R, m)) }; }
 function riskOf(R, r, w, thr, move) { const Q = R.H.rules, C = CH(R, r.chassis), good = (w.good || []).includes(r.chassis); if (move && (MV(R, move) || {}).kind === 'safe') return 0;
   let k = w.risk + Q.throttle[thr].risk + (good ? Q.goodRisk : 0) + r.heat / 400; k /= C.grip * (w.air ? C.air : 1) * C.armor ** 0.5; if (move === 'gap_leap' && w.air) k = 0; return Math.max(0, k); }

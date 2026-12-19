@@ -772,7 +772,7 @@ body.calm .hdview .hdov, body.calm .hdview .hdperks span { animation:none }
 .oplabel { width:34%; height:34%; border-radius:50%; background:var(--red); display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 0 3px rgba(0,0,0,.25) }
 .oplabel span { font:900 13px/1 "Arial Black", system-ui, sans-serif; color:var(--cream); letter-spacing:.08em }
 .oplabel::after { content:''; position:absolute; width:6px; height:6px; border-radius:50%; background:#000 }
-.optitle { position:absolute; left:0; right:0; top:calc(50% - 34px); text-align:center; z-index:1; font:900 clamp(24px, 6vw, 52px)/1 "Arial Black", "Helvetica Neue", system-ui, sans-serif; letter-spacing:.02em; color:var(--cream); text-shadow:3px 3px 0 var(--red), 0 0 18px rgba(0,0,0,.8); white-space:nowrap }
+.optitle { position:absolute; left:0; right:0; top:calc(50% - 34px); text-align:center; z-index:3; font:900 clamp(24px, 6vw, 52px)/1 "Arial Black", "Helvetica Neue", system-ui, sans-serif; letter-spacing:.02em; color:var(--cream); text-shadow:3px 3px 0 var(--red), 0 0 18px rgba(0,0,0,.8); white-space:nowrap }
 .optitle span { display:inline-block }
 .opspeed { position:absolute; right:-40px; top:6px; bottom:6px; width:45%; opacity:0; background:repeating-linear-gradient(180deg, transparent 0 7px, var(--cream) 7px 9px); -webkit-mask:linear-gradient(90deg, #000, transparent); mask:linear-gradient(90deg, #000, transparent) }
 .opsub { position:absolute; left:0; right:0; top:calc(50% + 32px); text-align:center; opacity:0; font:900 clamp(18px, 4vw, 30px)/1 "Arial Black", system-ui, sans-serif; letter-spacing:.6em; color:#6a5e4e; z-index:1 }
@@ -800,3 +800,5 @@ body.calm .hdview .hdov, body.calm .hdview .hdperks span { animation:none }
 .mmenu .mmcredits { position:absolute; z-index:2; right:24px; top:50%; transform:translateY(-50%); width:min(380px, 86vw); background:#0b1120f0; border:1px solid #ffffff30; border-radius:14px; padding:16px } .mmenu .mmcredits ul { list-style:none; padding:0; margin:0 0 12px } .mmenu .mmcredits li { margin:6px 0 } .mmenu .mmcredits li span { color:#9fb0c4; display:block; font-size:.8rem }
 body.inmenu .sheet-back { z-index:9100 }
 @media (max-width: 640px) { .mmenu { align-items:flex-end } .mmenu .mmbody { max-width:none; width:100%; min-height:auto; background:linear-gradient(0deg, #05070df0 70%, transparent); padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px)) } .mmenu .mmcredits { right:auto; left:50%; transform:translate(-50%, -50%) } }
+/* v0.260: the live view's ship picker sits in the header's spare space */
+.minihead .minisrc { flex:1 1 7rem; min-width:6rem; max-width:none; min-height:28px; padding:2px 6px; font-size:.8rem }
