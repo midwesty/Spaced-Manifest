@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.271.0",
+   "date": "Dec 19, 2026",
+   "title": "the Game Room TV and jukebox fixed; TV and music anywhere",
+   "items": [
+    "Fixed: a guest walking into your Game Room (or rejoining, or switching captions) restarted the video for everyone. Tuning in to the host's TV no longer counts as putting something on, and the host ignores a request for what's already playing.",
+    "The TV now shares which video is on and where it's up to. Walking in, you land within a few seconds of the host and then it simply plays: no catching up, no reloads. It only corrects for a different video (a playlist moved on) or a drift of a minute or more, by skipping to the spot, never by reloading.",
+    "Playlists: guests join on the same video in the list, not the first one.",
+    "Jukebox: the clock starts when the music actually starts (not before the file has loaded), so guests no longer run ahead; a guest who finishes a song a moment early waits for the host's next one instead of replaying the end; the host's pause pauses guests, and resuming carries on from the same spot.",
+    "Fixed: moving the TV volume in the Game Room hit a missing save step.",
+    "📺 TV and music in the top bar, anywhere on the ship: put on a YouTube link (saved and recent links are shared with the Game Room TV) or play and queue songs from the jukebox library. Videos play in the live view's new 📺 tab, or pop out over its corner (⤢); ✕ turns it off. Walking into the Game Room mutes and hides it: the room keeps its own shared TV and jukebox."
+   ]
+  },
+  {
    "v": "v0.270.0",
    "date": "Dec 19, 2026",
    "title": "Prototypes: the Scrap Pit and Hull Running",

@@ -397,6 +397,15 @@ def steps(pg, name):
         if before != after: errors.append(f'{name}: a prototype fight touched the save')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     except Exception as ex: errors.append(f'{name}: Prototypes: {ex}')
+    try:   # v0.271: TV anywhere: the pocket TV in the live view, popped out, and off
+        pg.click('#mdbtn'); pg.wait_for_selector('#mdurl'); pg.fill('#mdurl', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); pg.click('#mdgo'); pg.wait_for_timeout(600)
+        if not pg.locator('#ptv iframe').count(): errors.append(f'{name}: the pocket TV did not start')
+        else:
+            pg.click('#ptvmode'); pg.wait_for_timeout(300)
+            if 'pop' not in (pg.get_attribute('#ptv', 'class') or ''): errors.append(f'{name}: the pocket TV did not pop out')
+            pg.click('#ptvx'); pg.wait_for_timeout(200)
+            if pg.locator('#ptv').count(): errors.append(f'{name}: the pocket TV did not turn off')
+    except Exception as ex: errors.append(f'{name}: Pocket TV: {ex}')
     # v0.25: duty picker grid, staffing board, folding CAM
     pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pgrid'); pg.click('#pgrid'); pg.wait_for_selector('.dgrid')
     pg.screenshot(path=f'{SHOTS}/{name}_5h_picker.png', full_page=False)

@@ -1640,6 +1640,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:media",
+   "cat": "start",
+   "title": "TV and music anywhere",
+   "text": "📺 in the top bar: put on a YouTube link (your saved and recent links are here) or play songs from the jukebox library. Videos play in the live view's 📺 tab, or pop out over its corner. The Game Room keeps its own shared TV and jukebox; walking in pauses the sound here.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

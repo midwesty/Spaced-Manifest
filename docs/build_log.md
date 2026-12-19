@@ -1,5 +1,13 @@
 # Build log
 
+## v0.271.0 — the Game Room TV and jukebox fixed; TV and music anywhere (Dec 19, 2026)
+- Fixed: a guest walking into your Game Room (or rejoining, or switching captions) restarted the video for everyone. Tuning in to the host's TV no longer counts as putting something on, and the host ignores a request for what's already playing.
+- The TV now shares which video is on and where it's up to. Walking in, you land within a few seconds of the host and then it simply plays: no catching up, no reloads. It only corrects for a different video (a playlist moved on) or a drift of a minute or more, by skipping to the spot, never by reloading.
+- Playlists: guests join on the same video in the list, not the first one.
+- Jukebox: the clock starts when the music actually starts (not before the file has loaded), so guests no longer run ahead; a guest who finishes a song a moment early waits for the host's next one instead of replaying the end; the host's pause pauses guests, and resuming carries on from the same spot.
+- Fixed: moving the TV volume in the Game Room hit a missing save step.
+- 📺 TV and music in the top bar, anywhere on the ship: put on a YouTube link (saved and recent links are shared with the Game Room TV) or play and queue songs from the jukebox library. Videos play in the live view's new 📺 tab, or pop out over its corner (⤢); ✕ turns it off. Walking into the Game Room mutes and hides it: the room keeps its own shared TV and jukebox.
+
 ## v0.270.0 — Prototypes: the Scrap Pit and Hull Running (Dec 19, 2026)
 - 🧪 Prototypes on the main menu and in Menu: Hull Running and the Scrap Pit, playable any time, with or without a ship. Nothing touches the save: no credits, prizes, wear, broken parts or records.
 - Hull Running prototype: any runner, course (the FSV Exemplar, the practice loop, and your own ship when you have one), conditions and laps.

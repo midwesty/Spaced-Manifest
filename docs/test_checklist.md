@@ -9,6 +9,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.271 (TV and jukebox)
+- [ ] Fleet Game Room: a fleetmate walks in while a video plays: it doesn't restart for you; they land within a few seconds of you.
+- [ ] Watch a long playlist together: no restarts or stalls; the next video follows along.
+- [ ] Jukebox with a fleetmate: songs end together (give or take); pause and resume carry on for both.
+- [ ] Top bar 📺: put on a YouTube link; it plays in the live view's 📺 tab; ⤢ pops it out over the corner; ✕ turns it off.
+- [ ] Play a song from the library outside the Game Room; walk into the Game Room: your song stops, the room's jukebox takes over.
 ## v0.270 (Prototypes)
 - [ ] Main menu → 🧪 Prototypes: Hull Running and the Scrap Pit both start, with no ship loaded too.
 - [ ] Menu → Prototypes → Open the Prototypes: the same list in game.
