@@ -1,5 +1,11 @@
 # Build log
 
+## v0.270.0 — Prototypes: the Scrap Pit and Hull Running (Dec 19, 2026)
+- 🧪 Prototypes on the main menu and in Menu: Hull Running and the Scrap Pit, playable any time, with or without a ship. Nothing touches the save: no credits, prizes, wear, broken parts or records.
+- Hull Running prototype: any runner, course (the FSV Exemplar, the practice loop, and your own ship when you have one), conditions and laps.
+- Scrap Pit prototype: build any AutoMach (frame and every part), pick duel, tag team, free-for-all or a gauntlet wave, and how tough the rivals are.
+- After a prototype you're back at its lobby (and the main menu, if you came from there).
+
 ## v0.269.0 — Hull Running prototype 3, the show (Dec 19, 2026)
 - The race runs on the real hull model: your ship's or the FSV Exemplar's, at a bigger scale (a hull cell is three times what it was). Runners drive over the top, drop down the stern past the engines, run upside down along the keel and climb the bow, and the camera turns with them. The practice loop keeps its schematic hull.
 - The stretch you're planning lights up on the plating: every route as a coloured strip, yours in orange with moving chevrons, locked routes greyed with a lock, flags for routes others claimed, crates, and a pulsing red ring on any hazard that fires this turn.

@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.270.0",
+   "date": "Dec 19, 2026",
+   "title": "Prototypes: the Scrap Pit and Hull Running",
+   "items": [
+    "🧪 Prototypes on the main menu and in Menu: Hull Running and the Scrap Pit, playable any time, with or without a ship. Nothing touches the save: no credits, prizes, wear, broken parts or records.",
+    "Hull Running prototype: any runner, course (the FSV Exemplar, the practice loop, and your own ship when you have one), conditions and laps.",
+    "Scrap Pit prototype: build any AutoMach (frame and every part), pick duel, tag team, free-for-all or a gauntlet wave, and how tough the rivals are.",
+    "After a prototype you're back at its lobby (and the main menu, if you came from there)."
+   ]
+  },
+  {
    "v": "v0.269.0",
    "date": "Dec 19, 2026",
    "title": "Hull Running prototype 3, the show",

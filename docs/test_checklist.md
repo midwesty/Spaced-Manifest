@@ -9,6 +9,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.270 (Prototypes)
+- [ ] Main menu → 🧪 Prototypes: Hull Running and the Scrap Pit both start, with no ship loaded too.
+- [ ] Menu → Prototypes → Open the Prototypes: the same list in game.
+- [ ] Build a Pit robot (frame and parts), fight a duel and a free-for-all; your credits, robots and records are unchanged after.
+- [ ] Finish a prototype race: no prize, no renown; you're back at the race lobby.
 ## v0.269 (Hull Running prototype 3: the show)
 - [ ] Start a race: a 3-2-1-GO countdown, race music, and the race is on the real hull (our ship's or the Exemplar's).
 - [ ] The routes of the stretch light up on the plating; picking another route moves the orange strip.

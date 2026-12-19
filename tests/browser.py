@@ -388,6 +388,15 @@ def steps(pg, name):
         pg.wait_for_timeout(600); pg.screenshot(path=f'{SHOTS}/{name}_5q_hrpodium.png', full_page=False)
         if pg.locator('#hrclose').count(): pg.click('#hrclose'); pg.wait_for_timeout(300)
     except Exception as ex: errors.append(f'{name}: Hull Running sprint: {ex}')
+    try:   # v0.270: the Prototypes list: a Scrap Pit fight outside the game, nothing saved
+        before = pg.evaluate("JSON.stringify([UI_DEBUG.T.home().S.pitStats || null, UI_DEBUG.T.home().S.hr || null, UI_DEBUG.T.home().S.res.credits])")
+        pg.evaluate("UI_DEBUG.openProtos()"); pg.wait_for_selector('#prpit'); pg.click('#prpit'); pg.wait_for_selector('#ppgo'); pg.click('[data-ppm="duel"]'); pg.click('#ppgo'); pg.wait_for_timeout(1500)
+        if not pg.locator('#battle').count(): errors.append(f'{name}: Prototype Pit fight did not open')
+        pg.evaluate("UI_DEBUG.pfNow && UI_DEBUG.pfNow.close && UI_DEBUG.pfNow.close()"); pg.wait_for_selector('#ppgo', timeout=5000)
+        after = pg.evaluate("JSON.stringify([UI_DEBUG.T.home().S.pitStats || null, UI_DEBUG.T.home().S.hr || null, UI_DEBUG.T.home().S.res.credits])")
+        if before != after: errors.append(f'{name}: a prototype fight touched the save')
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+    except Exception as ex: errors.append(f'{name}: Prototypes: {ex}')
     # v0.25: duty picker grid, staffing board, folding CAM
     pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pgrid'); pg.click('#pgrid'); pg.wait_for_selector('.dgrid')
     pg.screenshot(path=f'{SHOTS}/{name}_5h_picker.png', full_page=False)

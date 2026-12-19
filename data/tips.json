@@ -1633,6 +1633,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:protos",
+   "cat": "start",
+   "title": "Prototypes",
+   "text": "Games in the works you can try any time, from the main menu or Menu: Hull Running and the Scrap Pit. Nothing you do in a prototype touches your save.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

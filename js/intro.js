@@ -82,6 +82,7 @@ function menu(o) {   // o: { O (opening data), save: { name, day } | null, ship 
         ${o.save ? `<button class="mmbtn primary" id="mmgo">▶ Continue<small>${esc(o.save.name)}${o.save.day != null ? ' · day ' + o.save.day : ''}</small></button>` : ''}
         <button class="mmbtn${o.save ? '' : ' primary'}" id="mmnew">✦ New ship</button>
         <button class="mmbtn" id="mmsaves">💾 Saved games</button>
+        <button class="mmbtn" id="mmproto">🧪 Prototypes</button>
         <button class="mmbtn" id="mmfleet"${o.save ? '' : ' disabled title="Start or load a ship first"'}>⛵ Fleet</button>
         <button class="mmbtn" id="mmset">⚙ Settings</button>
         <button class="mmbtn" id="mmhelp">📖 How to play</button>
@@ -93,8 +94,8 @@ function menu(o) {   // o: { O (opening data), save: { name, day } | null, ship 
   let stopShip = null; try { stopShip = o.ship ? o.ship(el.querySelector('#mmbg')) : null; } catch (e) { stopShip = null; } if (!stopShip) el.classList.add('noship');
   if (o.music) o.music(M.music || 'menu');
   const close = () => { try { if (stopShip) stopShip(); } catch (e) {} if (o.music) o.music(null); document.body.classList.remove('inmenu'); el.remove(); document.removeEventListener('keydown', onKey, true); };
-  const go = k => () => { if (k === 'cred') { el.querySelector('#mmcredits').hidden = false; el.querySelector('#mmcredx').focus(); return; } const f = o.on[k]; if (!f) return; if (k !== 'settings' && k !== 'saves' && k !== 'help' && k !== 'whatsNew') close(); f(close); };
-  const map = { mmgo: 'cont', mmnew: 'newShip', mmsaves: 'saves', mmfleet: 'fleet', mmset: 'settings', mmhelp: 'help', mmnews: 'whatsNew', mmcred: 'cred' };
+  const go = k => () => { if (k === 'cred') { el.querySelector('#mmcredits').hidden = false; el.querySelector('#mmcredx').focus(); return; } const f = o.on[k]; if (!f) return; if (k !== 'settings' && k !== 'saves' && k !== 'help' && k !== 'whatsNew' && k !== 'protos') close(); f(close); };
+  const map = { mmgo: 'cont', mmnew: 'newShip', mmsaves: 'saves', mmproto: 'protos', mmfleet: 'fleet', mmset: 'settings', mmhelp: 'help', mmnews: 'whatsNew', mmcred: 'cred' };
   for (const id in map) { const b = el.querySelector('#' + id); if (b) b.onclick = go(map[id]); }
   el.querySelector('#mmcredx').onclick = () => { el.querySelector('#mmcredits').hidden = true; el.querySelector('#mmcred').focus(); };
   const onKey = e => { if (!document.body.contains(el) || document.querySelector('.sheet-back')) return; const bs = [...el.querySelectorAll('.mmnav .mmbtn:not([disabled])')]; const i = bs.indexOf(document.activeElement);
