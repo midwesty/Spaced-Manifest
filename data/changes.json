@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.277.0",
+   "date": "Dec 20, 2026",
+   "title": "send from anywhere (colony craft), and our ships on the star map",
+   "items": [
+    "Craft based at our colonies can answer calls and rescues: they fly from their colony with colony pilots (no ship crew needed) and colony fuel (the ship's tops it up if the colony runs short), and go back to their colony afterwards.",
+    "The Send screen lists every craft sorted by how soon it can be there, with \"there in …\" and \"🏠 from <colony>\" for colony craft. A colony craft's card offers the open calls with the time from its colony.",
+    "Space → Map: \"🛰 Our ships away\": every craft that's away (flying, on a flight plan, or based at a colony) with where it's going, how far along, when it's back, and its Card. On the map ▲ is a craft flying and ■ one based at a colony, with its name; tap one to open its card (the 3D map shows them too). A checkbox hides them.",
+    "Still to come: craft based at our space stations and our other ships."
+   ]
+  },
+  {
    "v": "v0.276.0",
    "date": "Dec 20, 2026",
    "title": "flight plans, and taking the Gale anywhere",

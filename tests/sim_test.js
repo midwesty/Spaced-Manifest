@@ -5017,6 +5017,21 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const w = X.canSortie(o2); if (!w) { ok(X.launchSortie(o2) === '' && X.S.map.trip && X.S.map.trip.to === sy[3].id, 'the Gale really sets course for it'); } else ok(false, 'the Gale should be able to go: ' + w);
   console.log('260 flight plans ok');
 }
+// ---- 261. v0.277: send from anywhere: a craft based at a colony answers a call from there and goes back there ----
+{
+  const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(2770); X.createCaptain({ first: 'C', last: 'B' });
+  X.S.rooms.forEach(r => { r.built = true; }); X.relink(); Object.assign(X.S.res, { food: 3000, water: 3000, metals: 2000, parts: 1000, fuel: 900 });
+  ok(X.adminColony() === '', 'a test colony'); const col = X.S.colonies[0]; col.res.fuel = 500;
+  const mk = (id, tpl, cls) => ({ id, name: 'Craft ' + id, cls: cls || 'freighter', tpl, cells: X.D.ctpl[tpl].cells.slice(), cond: 100, built: true, progress: 0, berth: null, status: 'based', base: col.id, baseAt: 0 });
+  const G = mk(906, 'escort', X.D.ctpl.escort.class || 'gunship'); G.cells.push('jump'); X.S.fleet.push(G);
+  ok(X.craftBasedOk(G) && X.craftOrigin(G) === col.sys, 'a craft based at a colony flies from there');
+  const sy = X.S.map.systems.find(q => !q.br && q.id !== col.sys && q.id !== X.S.map.here), pid = Object.keys(X.D.ppl || {})[0];
+  X.S.distress = [{ id: 'dk', name: 'the Kestrel', sys: sy.id, until: X.S.t + 999999, str: 1, ship: 'k', pid, crew: 4 }];
+  const o = { kind: 'fight', target: 'dk', craft: [906], crew: [], hire: null, gale: false }, pl = X.sortiePlan(o); ok(pl && pl.legs[0].from === col.name, 'its route starts at the colony');
+  const f0 = col.res.fuel; ok(X.canSortie(o) === '', 'no ship crew needed: colony pilots fly it (' + X.canSortie(o) + ')'); ok(X.launchSortie(o) === '' && col.res.fuel < f0 && G.status === 'sortie', 'it launches on colony fuel');
+  for (let i = 0; i < 12 && X.S.sorties.length; i++) X.advance(1440 * 15); ok(!X.S.sorties.length && G.status === 'based' && G.base === col.id, 'and goes back to its colony after');
+  console.log('261 send from anywhere ok');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

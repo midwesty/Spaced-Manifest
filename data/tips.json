@@ -1675,6 +1675,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:ourships",
+   "cat": "start",
+   "title": "Our ships away",
+   "text": "Under the star map: every craft that's away (flying, on a flight plan, or based at a colony), where it's going and when it's back, with its Card. On the map ▲ is a craft flying and ■ one based at a colony; tap one to open its card. Craft based at colonies answer calls too, with colony pilots and colony fuel.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

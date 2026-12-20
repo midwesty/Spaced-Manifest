@@ -1,5 +1,11 @@
 # Build log
 
+## v0.277.0 — send from anywhere (colony craft), and our ships on the star map (Dec 20, 2026)
+- Craft based at our colonies can answer calls and rescues: they fly from their colony with colony pilots (no ship crew needed) and colony fuel (the ship's tops it up if the colony runs short), and go back to their colony afterwards.
+- The Send screen lists every craft sorted by how soon it can be there, with "there in …" and "🏠 from <colony>" for colony craft. A colony craft's card offers the open calls with the time from its colony.
+- Space → Map: "🛰 Our ships away": every craft that's away (flying, on a flight plan, or based at a colony) with where it's going, how far along, when it's back, and its Card. On the map ▲ is a craft flying and ■ one based at a colony, with its name; tap one to open its card (the 3D map shows them too). A checkbox hides them.
+- Still to come: craft based at our space stations and our other ships.
+
 ## v0.276.0 — flight plans, and taking the Gale anywhere (Dec 20, 2026)
 - A craft that's out answering a call or on a rescue now has a flight plan: an ordered list of stops. On its card (Ship → Fleet → Card), under Orders: every stop with when it gets there and ✓ in time / ✗ too late against how long they hold out, then when it's home.
 - ➕ Add a stop lists the open calls and wrecks: Divert now (turns it aside from where it is; the stop it was going to moves to next), Next, or Last. ▲ ▼ reorder stops; ✕ cancels one (cancelling the current stop sends it on to the next, or home).

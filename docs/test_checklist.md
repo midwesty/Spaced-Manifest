@@ -9,6 +9,9 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.277 (send from anywhere, our ships on the map)
+- [ ] Base a craft at a colony. Answer a call: it's listed "from <colony>", with its time; send it without picking crew. Afterwards it goes back to the colony.
+- [ ] Space → Map: "Our ships away" lists every craft away with its Card; the map shows ▲ and ■ markers with names; tapping one opens its card; the checkbox hides them.
 ## v0.276 (flight plans, the Gale anywhere)
 - [ ] Send a craft to a call in another system. On its card: Flight plan shows the stop and when it's home.
 - [ ] Add a second call as Last, a third as Next; reorder with ▲ ▼; cancel one. Times and ✓/✗ update.
