@@ -528,6 +528,13 @@ def steps(pg, name):
             if pg.evaluate("GROOM.current().debug().near") != 'bar': errors.append(f'{name}: the bar is not usable from in front of it')
             pg.click('#gruse'); pg.wait_for_selector('[data-grbuy]', timeout=4000); pg.evaluate("SIM.wallet(SIM.S.people[SIM.S.captain]); SIM.S.people[SIM.S.captain].cr = 200"); pg.click('[data-grbuy="slurry_cola"]'); pg.wait_for_timeout(300)
             if pg.evaluate("GROOM.current().debug().me.held") != 'mug': errors.append(f'{name}: buying a drink did not put it in hand')
+            if pg.locator('#grlist').count():   # v0.279: talk to someone in the room, and the Go to list
+                pg.click('#grlist'); pg.wait_for_timeout(200)
+                if pg.locator('[data-grtalk]').count():
+                    pg.locator('[data-grtalk]').first.click(); pg.wait_for_selector('#grnpch', timeout=8000)
+                    if not pg.locator('#grside .grsay').count(): errors.append(f'{name}: talking to someone in the Game Room showed no line')
+                if pg.locator('#grgoto').count(): pg.click('#grgoto'); pg.wait_for_selector('#grgoh', timeout=3000); pg.click('#grgox')
+                pg.evaluate("GROOM.current().place(-5.2, 2.6)"); pg.wait_for_timeout(400); pg.click('#gruse'); pg.wait_for_selector('#grbarx', timeout=4000)   # back to the bar for the steps below
             pg.click('#grbarx'); pg.click('#gremote'); pg.wait_for_selector('.grwi', timeout=3000); pg.screenshot(path=f'{SHOTS}/{name}_5gr2_emotes.png', full_page=False)
             pg.locator('.grwi').nth(0).click(); pg.wait_for_timeout(300)
             if pg.evaluate("GROOM.current().debug().me.emote") != 'wave': errors.append(f'{name}: the wave emote did not play')

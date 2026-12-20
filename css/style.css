@@ -935,3 +935,6 @@ body.gmenuon .sheet-back { z-index:1010 } body.gmenuon .toast { z-index:1020 }
 .camfrom { font-size: .75rem; color: #9fe6d8; margin-bottom: 2px; } .camlore { font-size: .78rem; color: #f0c27a; margin-top: 4px; }
 .camacts { display: flex; flex-wrap: wrap; gap: 4px; max-width: 100%; } .camacts .btn { font-size: .8rem; }
 .camform { display: flex; gap: 6px; padding: 8px; border-top: 1px solid #ffffff18; } .camin { flex: 1; min-width: 0; min-height: 36px; border-radius: 8px; border: 1px solid #ffffff30; background: #0006; color: inherit; padding: 4px 8px; font: inherit; font-size: 16px; }
+
+/* v0.279: talking to people in 3D rooms */
+.groom .grsay { font-size: 1rem; margin: 4px 0 10px; padding: 8px 10px; border-left: 3px solid #4fc2b2; background: #ffffff0c; border-radius: 6px; }

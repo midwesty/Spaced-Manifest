@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.279.0",
+   "date": "Dec 20, 2026",
+   "title": "talking to people in the Game Room, and Go to",
+   "items": [
+    "Walk up to someone in the Game Room and press E (or tap the prompt) to talk to them. Their card slides in: what they do, a line from them (from how they're doing, what's on their mind and how they feel about you), and 🍺 Buy them a drink (from your own wallet; they like you more for it), 👋 Wave, and 👤 Their card.",
+    "👥 In the room now has a Talk button by each person: you talk to them right away (no need to cross the room).",
+    "Things still come first when you're right at them (the bar, a table), so a crowded bar stays easy to use.",
+    "🚪 Go to in the room's top bar lists the other rooms on this ship you can walk around in (bars and game rooms, by name and deck); Go takes you straight there, no stop back on the deck, and the music carries on. The Bridge and the Captain's Quarters will join this list."
+   ]
+  },
+  {
    "v": "v0.278.0",
    "date": "Dec 20, 2026",
    "title": "talking to CAM",

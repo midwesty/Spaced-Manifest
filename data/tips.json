@@ -1689,6 +1689,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:roomtalk",
+   "cat": "crew",
+   "title": "Talking to people, and going to another room",
+   "text": "Walk up to someone in a 3D room and press E (or tap the button) to talk: you get a line from them, and can buy them a drink, wave, or open their card. 👥 In the room has a Talk button by each person. 🚪 Go to takes you straight to another room you can walk around in on this ship, without going back to the deck.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

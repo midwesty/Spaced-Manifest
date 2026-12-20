@@ -1,5 +1,11 @@
 # Build log
 
+## v0.279.0 — talking to people in the Game Room, and Go to (Dec 20, 2026)
+- Walk up to someone in the Game Room and press E (or tap the prompt) to talk to them. Their card slides in: what they do, a line from them (from how they're doing, what's on their mind and how they feel about you), and 🍺 Buy them a drink (from your own wallet; they like you more for it), 👋 Wave, and 👤 Their card.
+- 👥 In the room now has a Talk button by each person: you talk to them right away (no need to cross the room).
+- Things still come first when you're right at them (the bar, a table), so a crowded bar stays easy to use.
+- 🚪 Go to in the room's top bar lists the other rooms on this ship you can walk around in (bars and game rooms, by name and deck); Go takes you straight there, no stop back on the deck, and the music carries on. The Bridge and the Captain's Quarters will join this list.
+
 ## v0.278.0 — talking to CAM (Dec 20, 2026)
 - A small "CAM" pill floats over the main game. Tap it for a chat window; drag it anywhere (it remembers where; arrow keys move it too). Settings can hide it or put it back in its corner. It stays out of races, the Pit, battles and the Game Room.
 - Ask in your own words. CAM answers from about 440 written answers (how to do things, jokes, stories, fun facts, riddles, poems, chit-chat, the voyage and its own story, a few Easter eggs), every Handbook tip, and every room and mission note.

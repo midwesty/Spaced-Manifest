@@ -9,6 +9,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.279 (talking to people, Go to)
+- [ ] Game Room: walk right up to someone: the prompt says Talk to <name>; E opens their card with a line. Buy them a drink; wave; open their card.
+- [ ] 👥 In the room → Talk opens their card right away.
+- [ ] Standing at the bar with people on the stools: E still opens the bar.
+- [ ] With two bars or game rooms: 🚪 Go to lists the other; Go takes you straight there.
 ## v0.278 (talking to CAM)
 - [ ] The CAM pill: drag it around; reload: it stays put. Tap: the chat opens beside it.
 - [ ] Ask "how do I build a corridor", "tell me a joke", "who's free", "where is <a craft>", "who is <a crew member>", "how much money do we have". Take me there and Open card buttons work.

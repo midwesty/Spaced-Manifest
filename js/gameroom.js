@@ -26,7 +26,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
         <button class="btn small" id="grchat" title="Fleet chat">💬<span class="sr-only"> Chat</span></button>
         <button class="btn small" id="grvoice" title="Voice note">🎙<span class="sr-only"> Voice note</span></button>${o.ui.live ? `<button class="btn small" id="grlive" aria-pressed="false" title="Live voice with fleetmates in the room (hold ${esc(String(o.ui.pttKey || 'v').toUpperCase())} to talk)">🔊<span class="sr-only"> Live voice</span></button>` : ''}
         <button class="btn small" id="grcam" title="Camera">🎥<span class="sr-only"> Camera</span></button>
-        <button class="btn small" id="grlist" aria-expanded="false" title="In the room">👥<span class="sr-only"> In the room</span></button>
+        <button class="btn small" id="grlist" aria-expanded="false" title="In the room">👥<span class="sr-only"> In the room</span></button>${o.ui.rooms ? '<button class="btn small" id="grgoto" aria-expanded="false" title="Go to another room">🚪<span class="sr-only"> Go to another room</span></button>' : ''}
         <button class="btn small" id="grleave">✕ Leave</button></div></div>
     <div class="grprompt" id="grprompt" hidden><button class="btn primary" id="gruse"></button></div>
     <div class="grcap" id="grcap" role="status" aria-live="polite"></div>
@@ -179,12 +179,15 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   // ---------- using things ----------
   const SEATN = { sofa: 'Sit on the sofa', stool: 'Sit at the bar', chair: 'Sit down' };   // v0.233: any free seat can be sat on
   function nearSeat() { if (me.sit) return null; let best = null, bd = 1.2; for (const s0 of V.seats) { if (taken.has(s0.id)) continue; const d = Math.hypot(s0.x - me.x, s0.z - me.z); if (d < bd) { bd = d; best = s0; } } return best ? { type: 'seat', id: 'seat:' + best.id, x: best.x, z: best.z, seat: best, label: SEATN[best.kind] || 'Sit down', d: bd } : null; }
-  function nearest() { const st0 = nearSeat(); /* stools only when you're right at one, so the bar stays easy to reach */ if (st0 && st0.d < (st0.seat.kind === 'stool' ? 0.62 : 0.8) && st0.seat.at !== 'cards') return st0; let best = null, bd = 1e9; for (const it of usable) { const d = Math.hypot(it.x - me.x, it.z - me.z) - (it.type === 'bar' ? 2.6 : it.type === 'viewport' ? 4.5 : it.type === 'tv' ? 3 : it.type === 'cards' ? 1.5 : it.type === 'pool' ? 1.6 : 0.6); if (d < R.reach && d < bd) { bd = d; best = it; } } return best; }
+  function nearest() { const np = nearNPC(), th = nearest0(); if (np && (!th || np.d < (th.type === 'seat' ? Math.min(0.7, th.d) : 0.7))) return np; return th; }
+  function nearest0() { const st0 = nearSeat(); /* stools only when you're right at one, so the bar stays easy to reach */ if (st0 && st0.d < (st0.seat.kind === 'stool' ? 0.62 : 0.8) && st0.seat.at !== 'cards') return st0; let best = null, bd = 1e9; for (const it of usable) { const d = Math.hypot(it.x - me.x, it.z - me.z) - (it.type === 'bar' ? 2.6 : it.type === 'viewport' ? 4.5 : it.type === 'tv' ? 3 : it.type === 'cards' ? 1.5 : it.type === 'pool' ? 1.6 : 0.6); if (d < R.reach && d < bd) { bd = d; best = it; } } return best; }
+  function nearNPC() { let best = null, bd = 1.35; for (const n of crowd) { if (n.held) continue; const d = Math.hypot(n.f.position.x - me.x, n.f.position.z - me.z); if (d < bd) { bd = d; best = n; } } return best ? { type: 'npc', id: 'npc:' + best.pid, x: best.f.position.x, z: best.f.position.z, n: best, label: 'Talk to ' + best.name.split(' ')[0], d: bd } : null; }   // v0.279
   function useNear(it) { it = it || nearest(); if (!it) { o.ui.toast('Nothing to use right here. Walk up to something, or open 👥 In the room.'); return; } use(it); }
   function goUse(it) { const tx = it.type === 'bar' ? it.x : it.type === 'viewport' ? me.x : it.type === 'tv' ? it.x : it.x - Math.sin(it.rot || 0) * 1.1, tz = it.type === 'bar' ? it.z - 1.6 : it.type === 'viewport' ? -D2 + 1.4 : it.type === 'tv' ? it.z - 3.5 : it.z - Math.cos(it.rot || 0) * 1.1;
     if (me.sit) stand(); me.walkTo = { x: tx, z: tz }; me.after = () => { me.yaw = Math.atan2(it.x - me.x, it.z - me.z); use(it); }; }
   function use(it) { o.ui.sound('click'); for (const k in keys) keys[k] = false; unlock();
-    if (it.type === 'seat') { if (taken.has(it.seat.id)) return o.ui.toast('Someone’s sitting there.'); sit(it.seat); return; }   // v0.228: opening anything stops walking
+    if (it.type === 'seat') { if (taken.has(it.seat.id)) return o.ui.toast('Someone’s sitting there.'); sit(it.seat); return; }
+    if (it.type === 'npc') return npcCard(it.n);   // v0.228: opening anything stops walking
 
     if (it.use === 'bar') return barMenu();
     if (it.use === 'jukebox') return o.ui.jukebox ? o.ui.jukebox() : o.ui.music();
@@ -205,6 +208,25 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     side.hidden = false; el.querySelector('#grlist').setAttribute('aria-expanded', 'false');
     side.querySelectorAll('[data-grbuy]').forEach(b => b.onclick = () => { const er = o.ui.buy ? o.ui.buy(b.dataset.grbuy) : SIM.venueBuy(v.id, b.dataset.grbuy); if (er) return o.ui.toast(er); const m = V.menu.find(x => x.id === b.dataset.grbuy); me.held = m.prop; me.heldUntil = performance.now() / 1000 + R.holdSec; if (!calm()) root.V3D.hold(me.f, m.prop); o.ui.sound('click'); caption(m.icon + ' ' + m.label + ' in hand.'); credits(); });
     side.querySelector('#grbarx').onclick = () => { side.hidden = true; cv.focus(); }; side.querySelector('#grbarh').focus(); }
+  // ---------- v0.279: Go to: hop straight to another 3D room on this ship ----------
+  function gotoPanel() { const side = el.querySelector('#grside'), L = o.ui.rooms ? o.ui.rooms() : [];
+    side.innerHTML = `<h2 tabindex="-1" id="grgoh">🚪 Go to</h2><p class="muted" style="margin:0 0 6px;font-size:.85rem">Rooms you can walk around in on this ship. You go straight there.</p><ul class="plain">${L.map(r => `<li class="row" style="gap:6px;align-items:center;padding:3px 0"><span style="flex:1"><strong>${esc(r.icon || '🍸')} ${esc(r.name)}</strong><br><span class="muted" style="font-size:.82rem">${esc(r.where || '')}</span></span><button class="btn small" data-grgoto="${esc(r.id)}">Go</button></li>`).join('') || '<li class="muted">No other rooms to walk around in yet. Build another bar or game room, or a Bridge.</li>'}</ul><button class="btn small" id="grgox">Close</button>`;
+    side.hidden = false; el.querySelector('#grgoto').setAttribute('aria-expanded', 'true');
+    side.querySelectorAll('[data-grgoto]').forEach(b => b.onclick = () => { o.ui.sound('click'); o.ui.goRoom(b.dataset.grgoto); });
+    side.querySelector('#grgox').onclick = () => { side.hidden = true; el.querySelector('#grgoto').setAttribute('aria-expanded', 'false'); cv.focus(); }; side.querySelector('#grgoh').focus(); }
+  { const gb = el.querySelector('#grgoto'); if (gb) gb.onclick = () => { const side = el.querySelector('#grside'); if (!side.hidden && side.querySelector('#grgoh')) { side.hidden = true; gb.setAttribute('aria-expanded', 'false'); } else gotoPanel(); }; }
+  // ---------- v0.279: talking to people (E, or tap) ----------
+  function npcCard(n) { if (o.ui.tip) o.ui.tip('panel:roomtalk'); const side = el.querySelector('#grside'), p = n.p, local = !p.remote && SIM.venueChat; me.yaw = Math.atan2(n.f.position.x - me.x, n.f.position.z - me.z); if (!n.sit) n.f.rotation.y = Math.atan2(me.x - n.f.position.x, me.z - n.f.position.z);
+    const line = local ? SIM.venueChat(n.pid) : 'Hey, Captain!', job = local && p.duty ? ((o.D.duties || []).find(x => x.id === p.duty) || {}).label : '';
+    side.innerHTML = `<h2 tabindex="-1" id="grnpch">${esc(n.name)}</h2><p class="muted" style="margin:0 0 6px;font-size:.85rem">${esc((job ? job + ' · ' : '') + doing(n))}</p><p class="grsay">“${esc(line)}”</p>
+      <div class="row" style="flex-wrap:wrap;gap:6px">${local ? `<button class="btn small" data-npc="drink">🍺 Buy them a drink</button><button class="btn small" data-npc="card">👤 Their card</button>` : ''}<button class="btn small" data-npc="wave">👋 Wave</button><button class="btn small" data-npc="x">Done</button></div>`;
+    side.hidden = false; el.querySelector('#grlist').setAttribute('aria-expanded', 'false'); caption(n.name.split(' ')[0] + ': “' + line + '”');
+    side.querySelectorAll('[data-npc]').forEach(b => b.onclick = () => { const k = b.dataset.npc;
+      if (k === 'x') { side.hidden = true; cv.focus(); return; }
+      if (k === 'card') { if (o.ui.person) o.ui.person(n.pid); return; }
+      if (k === 'wave') { emote('wave'); caption(n.name.split(' ')[0] + ' waves back.'); return; }
+      if (k === 'drink') { const er = SIM.venueTreat ? SIM.venueTreat(v.id, n.pid) : 'Not here.'; if (er) return o.ui.toast(er); o.ui.sound('click'); n.prop = 'mug'; if (!calm()) root.V3D.hold(n.f, 'mug'); caption(n.name.split(' ')[0] + ' raises a glass to you.'); credits(); npcCard(n); } });
+    side.querySelector('#grnpch').focus(); }
   // ---------- sitting ----------
   function sitNear() { let best = null, bd = 1.6; for (const s of V.seats) { if (taken.has(s.id)) continue; const d = Math.hypot(s.x - me.x, s.z - me.z); if (d < bd) { bd = d; best = s; } } return best; }
   // v0.261: a game at the card table keeps its players' real bodies seated, and shows what's happening to them
@@ -237,10 +259,11 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   function toggleList(on) { const side = el.querySelector('#grside'), b = el.querySelector('#grlist'); on = on == null ? side.hidden || !side.querySelector('#grlisth') : on; if (!on) { side.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }
     side.innerHTML = `<h2 tabindex="-1" id="grlisth">👥 In ${esc(v.name)}</h2><h3 style="margin:6px 0 2px">Things</h3><ul class="plain">${usable.map(it => `<li class="row" style="gap:6px;align-items:center;padding:2px 0"><span style="flex:1">${esc(it.label)}</span><button class="btn small" data-grgo="${it.id}">${esc(it.prompt || 'Go')}</button></li>`).join('')}
       <li class="row" style="gap:6px;align-items:center;padding:2px 0"><span style="flex:1">Somewhere to sit</span><button class="btn small" id="grsitnear">Sit down</button></li></ul>
-      <h3 style="margin:8px 0 2px">People (${crowd.length})</h3><ul class="plain">${crowd.map(n => `<li style="padding:2px 0"><button class="linkish" data-grp="${esc(n.pid)}">${esc(n.name)}</button> <span class="muted" style="font-size:.85rem">${esc(doing(n))}</span></li>`).join('') || '<li class="muted">Nobody else is here right now.</li>'}</ul>${o.ui.invite ? '<p style="margin:8px 0 0"><button class="btn small" id="grinvite">💌 Invite a fleetmate</button></p>' : ''}`;
+      <h3 style="margin:8px 0 2px">People (${crowd.length})</h3><ul class="plain">${crowd.map(n => `<li class="row" style="padding:2px 0;gap:6px;align-items:center"><span style="flex:1"><button class="linkish" data-grp="${esc(n.pid)}">${esc(n.name)}</button> <span class="muted" style="font-size:.85rem">${esc(doing(n))}</span></span><button class="btn small" data-grtalk="${esc(n.pid)}">Talk</button></li>`).join('') || '<li class="muted">Nobody else is here right now.</li>'}</ul>${o.ui.invite ? '<p style="margin:8px 0 0"><button class="btn small" id="grinvite">💌 Invite a fleetmate</button></p>' : ''}`;
     side.hidden = false; b.setAttribute('aria-expanded', 'true');
     side.querySelectorAll('[data-grgo]').forEach(x => x.onclick = () => { const it = usable.find(q => q.id === x.dataset.grgo); toggleList(false); goUse(it); });
     side.querySelectorAll('[data-grp]').forEach(x => x.onclick = () => { if (o.ui.person) o.ui.person(x.dataset.grp); });
+    side.querySelectorAll('[data-grtalk]').forEach(x => x.onclick = () => { const n = crowd.find(q => q.pid === x.dataset.grtalk); if (!n) return; toggleList(false); npcCard(n); });   // talking from the list doesn't need you to cross the room
     side.querySelector('#grsitnear').onclick = () => { let best = null, bd = 1e9; for (const s of V.seats) { if (taken.has(s.id)) continue; const d = Math.hypot(s.x - me.x, s.z - me.z); if (d < bd) { bd = d; best = s; } } if (!best) return o.ui.toast('Every seat is taken.'); toggleList(false); me.walkTo = { x: best.x - Math.sin(sf(best)) * 0.6, z: best.z - Math.cos(sf(best)) * 0.6 }; me.after = () => sit(best); };
     const ib = side.querySelector('#grinvite'); if (ib) ib.onclick = () => o.ui.invite();   // v0.236
     side.querySelector('#grlisth').focus(); }
