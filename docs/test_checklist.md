@@ -9,6 +9,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.284 (the Captain's Quarters)
+- [ ] Build a Captain's quarters. Walk into it (room card, 🎱 card, or Go to from the Bridge).
+- [ ] Aquarium: feed, tap the glass, night lights; name a fish. Terrarium: mist it; name a critter.
+- [ ] Fridge (free), window seat, sofa, Poojectile, log desk, trophies, past captains, bed, wardrobe, lamp, plants.
+- [ ] Phone: the wing and the aquarium are reachable with the thumb stick; panels fit.
 ## v0.283 (the Bridge, made cozy)
 - [ ] Coffee station: take a coffee; it's in your hand. Sit on the window bench and a couch. Pick up your mug. Read the plaque; look at the photo; press the intercom; water a plant.
 ## v0.282 (send from anywhere, part 2)

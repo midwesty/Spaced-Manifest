@@ -1004,6 +1004,455 @@
     "view": "view",
     "rest": "rest"
    }
+  },
+  "quarters": {
+   "kind": {
+    "label": "Captain's quarters",
+    "neon": "#ffc070",
+    "floor": "#3a2a24",
+    "wall": "#3a3040",
+    "light": "#ffd8a0"
+   },
+   "room": {
+    "w": 20,
+    "d": 16,
+    "h": 4.4
+   },
+   "deco": "quarters",
+   "layout": [
+    {
+     "id": "block",
+     "type": "block",
+     "x": 4.25,
+     "z": 4.75,
+     "w": 11.5,
+     "d": 6.5
+    },
+    {
+     "id": "viewport",
+     "type": "viewport",
+     "x": 0,
+     "z": -7.95,
+     "rot": 0,
+     "label": "The viewport",
+     "use": "viewport",
+     "prompt": "Gaze out the viewport"
+    },
+    {
+     "id": "winseat",
+     "type": "sofa",
+     "x": 0,
+     "z": -7.05,
+     "rot": 3.1416,
+     "label": "The window seat"
+    },
+    {
+     "id": "lounge",
+     "type": "rug",
+     "x": -6,
+     "z": -4.8,
+     "w": 6.2,
+     "d": 4.4,
+     "label": "The sunken lounge"
+    },
+    {
+     "id": "sofa",
+     "type": "sofa",
+     "x": -6,
+     "z": -2.9,
+     "rot": 3.1416,
+     "label": "The lounge sofa"
+    },
+    {
+     "id": "arcade",
+     "type": "arcade",
+     "x": -9.3,
+     "z": -5.6,
+     "rot": -1.5708,
+     "label": "Poojectile",
+     "use": "poojectile",
+     "prompt": "Play Poojectile",
+     "screen": "#ff7ae0"
+    },
+    {
+     "id": "aquarium",
+     "type": "aquarium",
+     "x": 2,
+     "z": -3.6,
+     "label": "The aquarium",
+     "use": "aquarium",
+     "prompt": "Look after the aquarium",
+     "stand": 2.3
+    },
+    {
+     "id": "trophies",
+     "type": "shelf",
+     "x": 9.85,
+     "z": -4.2,
+     "rot": 1.5708,
+     "label": "The trophy shelves",
+     "use": "trophies",
+     "prompt": "Look at the trophies",
+     "stand": 1.2
+    },
+    {
+     "id": "fridge",
+     "type": "fridge",
+     "x": 5.6,
+     "z": 1.05,
+     "rot": 0,
+     "label": "The fridge",
+     "use": "snacks",
+     "prompt": "Open the fridge",
+     "stand": 1.0,
+     "menu": [
+      {
+       "id": "water",
+       "label": "Cold water",
+       "icon": "💧",
+       "prop": "mug"
+      },
+      {
+       "id": "cola",
+       "label": "Slurry Cola",
+       "icon": "🥤",
+       "prop": "mug"
+      },
+      {
+       "id": "juice",
+       "label": "Hydroponic juice",
+       "icon": "🧃",
+       "prop": "mug"
+      },
+      {
+       "id": "cake",
+       "label": "A slice of cake",
+       "icon": "🍰",
+       "prop": "snack"
+      },
+      {
+       "id": "fruit",
+       "label": "Fresh fruit",
+       "icon": "🍎",
+       "prop": "snack"
+      }
+     ]
+    },
+    {
+     "id": "desk",
+     "type": "desk",
+     "x": -9.25,
+     "z": -0.4,
+     "rot": -1.5708,
+     "label": "The log desk",
+     "use": "log",
+     "prompt": "Sit at the log desk",
+     "stand": 1.0
+    },
+    {
+     "id": "door",
+     "type": "door",
+     "x": 9.92,
+     "z": -0.4,
+     "rot": 1.5708,
+     "label": "Go to another room",
+     "use": "goto",
+     "prompt": "Go to another room",
+     "neon": "#ffc070",
+     "sign": "GO TO"
+    },
+    {
+     "id": "terrarium",
+     "type": "terrarium",
+     "x": -9.2,
+     "z": 3.3,
+     "rot": -1.5708,
+     "label": "The terrarium",
+     "use": "terrarium",
+     "prompt": "Look after the terrarium",
+     "stand": 1.1
+    },
+    {
+     "id": "portraits",
+     "type": "portraits",
+     "x": -1.6,
+     "z": 4.6,
+     "rot": 1.5708,
+     "y": 1.9,
+     "label": "The wall of past captains",
+     "use": "portraits",
+     "prompt": "Look at the past captains"
+    },
+    {
+     "id": "bed",
+     "type": "bed",
+     "x": -6,
+     "z": 6.8,
+     "rot": 0,
+     "label": "Your bed",
+     "use": "bed",
+     "prompt": "Lie down for a moment",
+     "stand": 1.6
+    },
+    {
+     "id": "wardrobe",
+     "type": "wardrobe",
+     "x": -9.4,
+     "z": 5.6,
+     "rot": -1.5708,
+     "label": "The wardrobe",
+     "use": "wardrobe",
+     "prompt": "Change your look",
+     "stand": 1.0
+    },
+    {
+     "id": "lamp",
+     "type": "lamp",
+     "x": -8.3,
+     "z": 7.4,
+     "label": "The bedside lamp",
+     "use": "lamp",
+     "prompt": "Switch the lamp",
+     "stand": 0.9
+    },
+    {
+     "id": "petbed",
+     "type": "petbed",
+     "x": -3.2,
+     "z": 7.2,
+     "label": "A pet bed"
+    },
+    {
+     "id": "plant1",
+     "type": "plant",
+     "x": -9.3,
+     "z": -7.3,
+     "label": "A potted plant",
+     "use": "water",
+     "prompt": "Water the plant"
+    },
+    {
+     "id": "plant2",
+     "type": "plant",
+     "x": -2.3,
+     "z": 2.3,
+     "label": "A potted plant",
+     "use": "water",
+     "prompt": "Water the plant"
+    },
+    {
+     "id": "plant3",
+     "type": "plant",
+     "x": 9.3,
+     "z": -7.3,
+     "label": "A potted plant",
+     "use": "water",
+     "prompt": "Water the plant"
+    }
+   ],
+   "seats": [
+    {
+     "id": "ws1",
+     "at": "winseat",
+     "x": -0.6,
+     "z": -6.85,
+     "kind": "sofa",
+     "face": 3.1416
+    },
+    {
+     "id": "ws2",
+     "at": "winseat",
+     "x": 0.6,
+     "z": -6.85,
+     "kind": "sofa",
+     "face": 3.1416
+    },
+    {
+     "id": "so1",
+     "at": "sofa",
+     "x": -6.6,
+     "z": -3.1,
+     "kind": "sofa",
+     "face": 3.1416
+    },
+    {
+     "id": "so2",
+     "at": "sofa",
+     "x": -5.4,
+     "z": -3.1,
+     "kind": "sofa",
+     "face": 3.1416
+    },
+    {
+     "id": "dsk",
+     "at": "desk",
+     "x": -8.4,
+     "z": -0.4,
+     "kind": "chair",
+     "face": -1.5708
+    },
+    {
+     "id": "bd1",
+     "at": "bed",
+     "x": -6.5,
+     "z": 5.85,
+     "kind": "sofa",
+     "face": 3.1416
+    },
+    {
+     "id": "bd2",
+     "at": "bed",
+     "x": -5.5,
+     "z": 5.85,
+     "kind": "sofa",
+     "face": 3.1416
+    }
+   ],
+   "spots": {
+    "chat": {
+     "area": [
+      0,
+      -1,
+      2.4
+     ]
+    },
+    "view": {
+     "area": [
+      0,
+      -6.4,
+      2.4
+     ],
+     "face": 3.1416
+    }
+   },
+   "actSpots": {
+    "visit": "chat"
+   },
+   "starterFish": [
+    {
+     "id": "goldfish",
+     "name": "Comet goldfish",
+     "look": {
+      "body": "long",
+      "limbs": "fins",
+      "n": 2,
+      "extras": [],
+      "eyes": 2
+     },
+     "hues": [
+      "#f08a24",
+      "#ffd27a"
+     ],
+     "size": 1,
+     "diet": "flakes, and anything that looks like flakes"
+    },
+    {
+     "id": "tetra",
+     "name": "Neon tetra",
+     "look": {
+      "body": "long",
+      "limbs": "fins",
+      "n": 2,
+      "extras": [],
+      "eyes": 2
+     },
+     "hues": [
+      "#2a7aff",
+      "#ff3a5a"
+     ],
+     "size": 1,
+     "diet": "flakes"
+    },
+    {
+     "id": "angel",
+     "name": "Silver angelfish",
+     "look": {
+      "body": "flat",
+      "limbs": "fins",
+      "n": 2,
+      "extras": [],
+      "eyes": 2
+     },
+     "hues": [
+      "#d8dde4",
+      "#3a3a44"
+     ],
+     "size": 2,
+     "diet": "flakes and the odd worm"
+    },
+    {
+     "id": "jelly",
+     "name": "Moon jelly",
+     "look": {
+      "body": "blob",
+      "limbs": "tentacles",
+      "n": 6,
+      "extras": [],
+      "eyes": 0
+     },
+     "hues": [
+      "#cfe8ff",
+      "#9fb8ff"
+     ],
+     "size": 1,
+     "diet": "tiny things nobody can see"
+    }
+   ],
+   "starterBugs": [
+    {
+     "id": "snail",
+     "name": "Garden snail",
+     "look": {
+      "body": "round",
+      "limbs": "none",
+      "n": 0,
+      "extras": [
+       "shell"
+      ],
+      "eyes": 2
+     },
+     "hues": [
+      "#8a6a4a",
+      "#d8c8a0"
+     ],
+     "size": 1,
+     "diet": "lettuce"
+    },
+    {
+     "id": "beetle",
+     "name": "Jewel beetle",
+     "look": {
+      "body": "round",
+      "limbs": "legs",
+      "n": 6,
+      "extras": [],
+      "eyes": 2
+     },
+     "hues": [
+      "#1a8a5a",
+      "#3ae0a0"
+     ],
+     "size": 1,
+     "diet": "rotting wood, happily"
+    },
+    {
+     "id": "gecko",
+     "name": "Leopard gecko",
+     "look": {
+      "body": "long",
+      "limbs": "legs",
+      "n": 4,
+      "extras": [],
+      "eyes": 2
+     },
+     "hues": [
+      "#e0c060",
+      "#3a2a1a"
+     ],
+     "size": 1,
+     "diet": "crickets"
+    }
+   ]
   }
  }
 }

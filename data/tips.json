@@ -1717,6 +1717,20 @@
    "_placeholder": true
   },
   {
+   "id": "panel:quarters",
+   "cat": "start",
+   "title": "Your quarters",
+   "text": "Your own place: a window seat under the viewport, a sunken lounge with a Poojectile cabinet, the aquarium in the middle (walk all the way round it), a fridge (on the house), the log desk, trophy shelves that fill themselves, and a bedroom wing with the terrarium, the wall of past captains, your bed, the wardrobe (change your look) and a lamp. Plants like being watered.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:aquarium",
+   "cat": "start",
+   "title": "The aquarium",
+   "text": "Feed them and they rise to eat; tap the glass and they scatter, then creep back; switch to night lights for the glowing ones. Swimming species you discover join the tank, scaled to fit (the giants as miniatures). Name any of them.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

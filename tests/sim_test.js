@@ -5062,6 +5062,15 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(X.recallCraft(907) === '' && G.status === 'returning', 'call it home');
   console.log('263 based at stations ok');
 }
+// ---- 264. v0.284: the Captain's Quarters: what's in the aquarium and terrarium, names, trophies, past captains ----
+{
+  const X = freshSim(); X.setData(Object.assign(data(), { venue: load('venue.json'), fauna: load('fauna.json') })); X.newGame(2840); X.createCaptain({ first: 'Q', last: 'R' });
+  const st = X.quartersStock(); ok(st.fish.length >= 3 && st.bugs.length >= 2, 'before we discover anything, the tanks have Earth starters');
+  ok(X.nameAquaPet(st.fish[0].key, 'Bubbles') === '' && X.quartersStock().fish[0].name === 'Bubbles', 'name a fish'); ok(X.nameAquaPet(st.fish[0].key, '') === '' && X.quartersStock().fish[0].name !== 'Bubbles', 'clear the name');
+  ok(Array.isArray(X.trophyShelf()) && Array.isArray(X.pastCaptains()), 'trophies and past captains read safely');
+  ok(X.smallComfort('fish') === '' && (X.S.people[X.S.captain].moodlets || []).some(m => /fish/i.test(m.text)), 'feeding the fish is a small comfort');
+  console.log('264 quarters ok');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

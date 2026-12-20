@@ -1,5 +1,12 @@
 # Build log
 
+## v0.284.0 — the Captain's Quarters you can walk around in (Dec 20, 2026)
+- With a Captain's quarters built: its room card and the 🎱 card have "🛏 Walk into your quarters", and Go to lists it. An L-shaped loft, bigger than the deck's room: the main hall under a wide viewport, and a bedroom wing a step round the corner.
+- The aquarium in the middle (walk all the way round it): 🍤 feed them (flakes drift down, the fish rise to eat), 👆 tap the glass (they scatter, then creep back), 🌙 night lights (the tank goes deep blue). Swimming species you've discovered swim in it, scaled to fit, giants as miniatures; until then, Earth starters (goldfish, tetra, angelfish, a moon jelly). Each has a card and can be named.
+- The terrarium in the bedroom wing: 💧 mist it and the critters wake up and wander. Small crawling species you've discovered live there (Earth starters until then). Name them too.
+- The fridge, free (cold water, cola, juice, cake, fruit); the window seat; the sunken lounge with a sofa and a Poojectile cabinet you can play; the log desk (sit down and the Log opens over the room); trophy shelves that fill themselves (every trophy, Pit and race wins); the wall of past captains (a portrait each, and how long they held command); your bed (lie down for a moment, no time skip); the wardrobe (change your look); a bedside lamp you can switch; a pet bed; plants to water.
+- Little things lift the captain's mood a touch. Leaving takes half an hour of game time.
+
 ## v0.283.0 — the Bridge, made cozy (Dec 20, 2026)
 - A coffee station in the front corner: coffee, glowmoss tea, hot cocoa or a protein bar, on the house (it reuses the bar's menu; you hold what you take, and it lifts your mood a touch).
 - A bench under the forward viewport and two crew couches at the back, all sittable. A couple of off-duty crew sometimes hang about on the couches during the day.

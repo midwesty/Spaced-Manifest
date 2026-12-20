@@ -441,6 +441,19 @@ def steps(pg, name):
             if not pg.locator('.groom').count(): errors.append(f'{name}: closing a console screen left the Bridge')
             pg.click('#grleave'); pg.wait_for_timeout(600)
         except Exception as ex: errors.append(f'{name}: the Bridge: {ex}')
+    if pg.evaluate('V3D.ok'):   # v0.284: the Captain's Quarters
+        try:
+            pg.evaluate("(() => { const S = SIM.S; let r = S.rooms.find(x => x.type === 'captains_quarters'); if (!r) { const q = S.rooms.find(x => x.type === 'quarters') || S.rooms[0]; r = Object.assign({}, q, { uid: 99991, type: 'captains_quarters', built: true }); S.rooms.push(r); window._qAdded = 1; } r.built = true; })()")
+            pg.evaluate("UI_DEBUG.openQuarters()"); pg.wait_for_selector('.groom canvas', timeout=8000); pg.wait_for_timeout(1000)
+            pg.evaluate("GROOM.current().place(2, -1.2)"); pg.wait_for_timeout(300)
+            if pg.evaluate("GROOM.current().debug().near") != 'aquarium': errors.append(f'{name}: the aquarium is not usable from in front of it')
+            pg.click('#gruse'); pg.wait_for_selector('[data-aq="feed"]', timeout=4000); pg.click('[data-aq="feed"]'); pg.click('[data-aq="tap"]'); pg.click('[data-aq="light"]'); pg.wait_for_timeout(300)
+            pg.screenshot(path=f'{SHOTS}/{name}_5u_quarters.png', full_page=False)
+            pg.evaluate("GROOM.current().place(5.6, 0.0)"); pg.wait_for_timeout(300); pg.click('#gruse'); pg.wait_for_selector('[data-grsn]', timeout=4000); pg.locator('[data-grsn]').first.click(); pg.wait_for_timeout(200)
+            if not pg.evaluate("GROOM.current().debug().me.held"): errors.append(f'{name}: the fridge did not put anything in hand')
+            pg.click('#grleave'); pg.wait_for_timeout(600)
+            pg.evaluate("(() => { if (window._qAdded) SIM.S.rooms = SIM.S.rooms.filter(r => r.uid !== 99991); })()")
+        except Exception as ex: errors.append(f'{name}: the Quarters: {ex}')
     try:   # v0.271: TV anywhere: the pocket TV in the live view, popped out, and off
         pg.keyboard.press('Escape'); pg.evaluate("document.querySelector('#mdbtn').click()"); pg.wait_for_selector('#mdurl'); pg.fill('#mdurl', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); pg.click('#mdgo'); pg.wait_for_timeout(600)
         if not pg.locator('#ptv iframe').count(): errors.append(f'{name}: the pocket TV did not start')
