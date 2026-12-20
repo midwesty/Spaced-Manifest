@@ -694,7 +694,8 @@
      "use": "screen",
      "show": "ship",
      "go": "ship",
-     "prompt": "Open the ship"
+     "prompt": "Open the ship",
+     "live": "ship"
     },
     {
      "id": "scr_calls",

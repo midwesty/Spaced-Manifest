@@ -439,6 +439,10 @@ def steps(pg, name):
             if not pg.locator('.gmenu #main').count(): errors.append(f'{name}: a Bridge console did not open its screen over the room')
             pg.click('#gmclose'); pg.wait_for_timeout(300)
             if not pg.locator('.groom').count(): errors.append(f'{name}: closing a console screen left the Bridge')
+            if pg.locator('#cmdx').count(): pg.click('#cmdx')
+            pg.evaluate("GROOM.current().place(0, -5)"); pg.wait_for_timeout(300); pg.click('#gruse'); pg.wait_for_timeout(400)   # v0.286: the window shows the real system
+            cap = pg.inner_text('#grcap')
+            if 'Out there' not in cap and 'under way' not in cap: errors.append(f'{name}: the Bridge window did not name the system we are in ({cap[:60]})')
             pg.click('#grleave'); pg.wait_for_timeout(600)
         except Exception as ex: errors.append(f'{name}: the Bridge: {ex}')
     if pg.evaluate('V3D.ok'):   # v0.284: the Captain's Quarters
@@ -449,6 +453,7 @@ def steps(pg, name):
             if pg.evaluate("GROOM.current().debug().near") != 'aquarium': errors.append(f'{name}: the aquarium is not usable from in front of it')
             pg.click('#gruse'); pg.wait_for_selector('[data-aq="feed"]', timeout=4000); pg.click('[data-aq="feed"]'); pg.click('[data-aq="tap"]'); pg.click('[data-aq="light"]'); pg.wait_for_timeout(300)
             pg.screenshot(path=f'{SHOTS}/{name}_5u_quarters.png', full_page=False)
+            if pg.locator('#graqx').count(): pg.click('#graqx')
             pg.evaluate("GROOM.current().place(5.6, 0.0)"); pg.wait_for_timeout(300); pg.click('#gruse'); pg.wait_for_selector('[data-grsn]', timeout=4000); pg.locator('[data-grsn]').first.click(); pg.wait_for_timeout(200)
             if not pg.evaluate("GROOM.current().debug().me.held"): errors.append(f'{name}: the fridge did not put anything in hand')
             pg.click('#grleave'); pg.wait_for_timeout(600)

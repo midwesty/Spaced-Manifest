@@ -9,6 +9,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.286 (3D maps and screens)
+- [ ] On a computer, walk onto the Bridge: the left screen at the back shows the Gale turning in 3D.
+- [ ] Look out the forward window (E): the caption names the system you're in, and the star and worlds match its colours.
+- [ ] Settings → 3D maps and screens: Off gives the 2D star map and 2D screens; Automatic is on for computers and off for phones.
+
 ## v0.285 (Follow)
 - [ ] With a friend in your bar: Go to your Bridge. They get a Follow card; Follow brings them onto your Bridge (they see your screens).
 - [ ] Go to your Quarters: they can follow again and see your fish and trophies.

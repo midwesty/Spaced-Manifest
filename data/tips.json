@@ -1738,6 +1738,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:screens3d",
+   "cat": "start",
+   "title": "Live screens and the real view",
+   "text": "On a computer, the Bridge's ship screen shows the Gale turning in 3D, and the forward window shows the star and worlds of the system you're actually in. Settings → 3D maps and screens: Automatic (on for computers, off for phones), On, or Off for lighter 2D maps and screens.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

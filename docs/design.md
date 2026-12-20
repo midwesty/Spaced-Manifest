@@ -617,3 +617,4 @@ Build order and check-ins are in docs/roadmap.md ("Dec 18 (2)"). Everything belo
 - Screens a room opens (consoles, the chair) use the in-game Menu overlay generalised: openGameMenu(tab, seg) moves #main over the room, with the wide layout off while it's open, and puts everything back on ✕ Back.
 - Go to lists the Bridge and every bar and game room aboard; hopping closes one room and opens the next without the hour passing.
 - People in rooms: E (or tap) to talk; a line from SIM.venueChat; buy a drink (SIM.venueTreat, captain's wallet).
+- 3D maps and screens (v0.286): one setting, Automatic (on for computers, off for phones), On, Off. Covers the 3D star map and live 3D wall screens; the 2D versions always exist. The Bridge window shows the real current system.

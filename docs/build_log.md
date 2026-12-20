@@ -1,5 +1,11 @@
 # Build log
 
+## v0.286.0 — 3D maps and screens setting (Dec 20, 2026)
+- New setting, 3D maps and screens: Automatic (on for computers, off for phones), On, Off. Off gives the 2D star map and 2D wall screens.
+- With it on, the Bridge's ship screen shows the Gale turning in 3D (drawn five times a second, only while you're in the room; still when reduced motion is on).
+- The Bridge's forward window now shows the system you're in: the star's colour, the first two worlds coloured by type, rings only on a gas giant. Looking out names the system, or where you're headed while under way.
+- New tip: Live screens and the real view.
+
 ## v0.285.0 — Follow a friend to another room (Dec 20, 2026)
 - When someone in the room with you uses 🚪 Go to, a card in the lower-left says where they went, with Follow (and ✕). Follow takes you straight there. The card waits 30 seconds.
 - Your Bridge and your Quarters are now shared like your bars: when you're in them with the fleet joined, they show under "Open in the fleet" for fleetmates, and they can follow you in. They see your wall screens, your fish, your trophies and your past captains, as you see them; the captain's chair, the consoles, the wardrobe and naming the fish stay yours.
