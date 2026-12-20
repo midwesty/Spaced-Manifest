@@ -1654,6 +1654,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:gamemenu",
+   "cat": "start",
+   "title": "The Menu, without leaving",
+   "text": "⚙ Menu sits beside the camera buttons in races, the Pit and battles, and in the Game Room's top bar. It opens the normal Menu over the game (sound, settings, saving) while the game carries on behind; ✕ Back or Esc puts you right where you were. You can hide the button in Settings.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

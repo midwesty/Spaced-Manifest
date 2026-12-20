@@ -392,6 +392,13 @@ def steps(pg, name):
         before = pg.evaluate("JSON.stringify([UI_DEBUG.T.home().S.pitStats || null, UI_DEBUG.T.home().S.hr || null, UI_DEBUG.T.home().S.res.credits])")
         pg.evaluate("UI_DEBUG.openProtos()"); pg.wait_for_selector('#prpit'); pg.click('#prpit'); pg.wait_for_selector('#ppgo'); pg.click('[data-ppm="duel"]'); pg.click('#ppgo'); pg.wait_for_timeout(1500)
         if not pg.locator('#battle').count(): errors.append(f'{name}: Prototype Pit fight did not open')
+        if pg.locator('#battle').count():   # v0.274: the Menu inside full-screen modes
+            pg.wait_for_selector('#battle #gmbtn', timeout=3000); tab0 = pg.evaluate('UI_DEBUG.tab'); pg.click('#gmbtn'); pg.wait_for_selector('.gmenu #msave', timeout=3000)
+            if not pg.locator('.gmenu #svm').count(): errors.append(f'{name}: the in-game Menu has no music volume')
+            pg.click('#gmsound'); pg.wait_for_timeout(300); pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+            if pg.locator('.gmenu-back').count(): errors.append(f'{name}: Esc did not close the in-game Menu')
+            if pg.evaluate('UI_DEBUG.tab') != tab0 or not pg.evaluate("document.getElementById('main').parentNode.classList.contains('mainrow')"): errors.append(f'{name}: closing the in-game Menu did not put the page back')
+            if not pg.locator('#battle #gmbtn').count(): errors.append(f'{name}: the Menu button did not come back')
         pg.evaluate("UI_DEBUG.pfNow && UI_DEBUG.pfNow.close && UI_DEBUG.pfNow.close()"); pg.wait_for_selector('#ppgo', timeout=5000)
         after = pg.evaluate("JSON.stringify([UI_DEBUG.T.home().S.pitStats || null, UI_DEBUG.T.home().S.hr || null, UI_DEBUG.T.home().S.res.credits])")
         if before != after: errors.append(f'{name}: a prototype fight touched the save')

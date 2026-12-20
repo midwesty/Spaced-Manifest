@@ -1615,6 +1615,46 @@ function roleBadges(p) {
   return svcBadge(p) + (SIM.bigName && SIM.bigName(p) && !p.isCaptain ? ' <span title="Big name: ' + esc(SIM.bigName(p)) + '" aria-label="big name">★</span>' : '') + (p.pstat === 'married' ? ' <span title="Married" aria-label="married">💍</span>' : p.pstat === 'dating' ? ' <span title="In a relationship" aria-label="in a relationship">♥</span>' : '') + (p.pregUntil ? ' <span title="Expecting" aria-label="expecting">🍼</span>' : '') + (p.born != null && SIM.ageOf(p) < 18 ? ' <span class="badge">Age ' + Math.floor(SIM.ageOf(p)) + '</span>' : '') + (p.isCaptain ? '<span class="badge capt">Captain' + (p.line > 1 ? ' #' + p.line : '') + '</span>' : '') + (S.heir === p.id ? '<span class="badge heir">Heir</span>' : '') + (SIM.councilSeatOf(p.id) ? '<span class="badge">Council</span>' : '') + (S.acting === p.id ? '<span class="badge heir">Acting captain</span>' : '');
 }
 function stateText(p) { if (p.robot && p.state === 'scrapped') return 'Taken apart'; if (p.robot && p.state === 'depowered') return '⏻ Powered down'; if (p.robot && p.robot.docked && p.state === 'active') return '🔌 Charging in the bay'; if (p.fleet && p.fleet.status === 'exchange') return '🎓 On exchange at the ' + p.fleet.to; if (p.ex) return SIM.exchangeText(p); if (p.fleet && p.fleet.status === 'transit') return '🚀 On the way to the ' + p.fleet.to; if (p.fleet && p.fleet.status === 'gone') return '🚀 Transferred to the ' + p.fleet.to; if (p.state === 'departed' && p.hired) return 'Went home (contract ended)'; if (p.state === 'captive') return '⛓ Held by raiders'; if (p.state === 'transit') return '❄ In cryo, on the way to a colony'; if (p.state === 'mission' && p.onRun) return '🚀 On a supply run'; if (p.injured && p.state === 'active') return '🩹 Injured, off duty'; if (p.state === 'ambassador') return 'Away as our envoy'; if (p.state === 'garrison') { const v = SIM.villageById && SIM.villageById(p.garrison); return '🏴 Holding ' + (v ? v.name : 'a place') + ' for us'; } if (p.state === 'departed') return 'Left the ship'; if (p.state === 'leave') return '🏖 On shore leave' + (p.leaveName ? ' at ' + p.leaveName : '') + (p.leaveUntil ? ' (' + Math.max(0, Math.ceil((p.leaveUntil - S.t) / SIM.DAY)) + ' days left)' : ''); if (p.state === 'deserted') return '🧳 Slipped off at ' + ((p.deserted || {}).where || 'shore leave'); if (p.state === 'colony' || p.state === 'colony_reviving') { const c = SIM.colonyById(p.colony); return (p.state === 'colony_reviving' ? 'Waking up at ' : 'Living at ') + (c ? c.name : 'a colony'); } if (p.parole && p.state === 'active') return 'On parole'; return { active: 'On their feet', reviving: 'Reviving (' + Math.max(0, Math.ceil(p.reviveLeft)) + 'd)', mission: 'Away on a mission', asleep: 'In cryo', dead: 'Dead' }[p.state]; }
+/* ---------- v0.274: the Menu inside full-screen modes (Hull Running, the Pit, battles, the Game Room and its tables).
+   A small ⚙ button sits on top of every break-away mode; it lifts the normal Menu (the real one, same buttons) over the game
+   without leaving it. Closing puts the page back exactly as it was. ---------- */
+const GMENU = { el: null, prevTab: null, home: null, next: null, focus: null };
+function gmenuOn() { return document.body.classList.contains('inbattle') || document.body.classList.contains('inroom'); }
+function gmenuButton() {
+  let b = document.getElementById('gmbtn'); const want = gmenuOn() && !GMENU.el && UI.settings.gameMenuBtn !== false;
+  if (!want) { if (b) b.remove(); if (GMENU.iv) { clearInterval(GMENU.iv); GMENU.iv = null; } return; }
+  if (!b) { b = document.createElement('button'); b.id = 'gmbtn'; b.type = 'button'; b.title = 'Menu (sound and settings)'; b.setAttribute('aria-label', 'Menu: sound and settings, without leaving');
+    b.innerHTML = '<span aria-hidden="true">⚙</span><span class="gmlab"> Menu</span>'; b.onclick = e => { e.stopPropagation(); openGameMenu(); }; }
+  // where it sits: in the bar of whatever is on top (a pool or Hot Dose table, then the Game Room's own top bar); else a corner
+  const bars = [...document.querySelectorAll('.plview .plbar')].filter(x => x.offsetParent), bar = bars[bars.length - 1], lv = !bar && !document.querySelector('#battle') && document.querySelector('.groom .grtop #grleave');
+  const cams = !bar && document.querySelector('#battle .hrcams, #battle .bcams');   // races, the Pit, ship battles: beside the camera buttons
+  if (bar || cams) { const host = bar || cams; if (b.parentNode !== host) { b.className = 'btn small'; host.appendChild(b); } }
+  else if (lv) { if (b.nextSibling !== lv) { b.className = 'btn small'; lv.parentNode.insertBefore(b, lv); } }
+  else if (b.parentNode !== document.body) { b.className = 'gmbtn'; document.body.appendChild(b); }
+  if (!GMENU.iv) GMENU.iv = setInterval(gmenuButton, 700);
+}
+function openGameMenu() {
+  if (GMENU.el) return; const m = document.getElementById('main'); if (!m) return;
+  try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {}
+  GMENU.focus = document.activeElement; GMENU.prevTab = UI.tab; GMENU.home = m.parentNode; GMENU.next = m.nextSibling;
+  const back = document.createElement('div'); back.className = 'gmenu-back'; back.setAttribute('role', 'dialog'); back.setAttribute('aria-modal', 'true'); back.setAttribute('aria-label', 'Menu');
+  back.innerHTML = '<div class="gmenu"><div class="gmhead"><strong>⚙ Menu</strong><span class="muted gmnote" style="font-size:.85rem">The game keeps going behind this.</span><button class="btn small" id="gmsound">🔊 Sound</button><button class="btn small" id="gmsee">♿ Seeing and controls</button><button class="btn small" id="gmclose" aria-label="Close the menu and go back">✕ Back</button></div><div class="gmbody"></div></div>';
+  document.body.appendChild(back); document.body.classList.add('gmenuon'); GMENU.el = back; gmenuButton(); try { tip('panel:gamemenu'); } catch (e) {}
+  back.querySelector('.gmbody').appendChild(m); UI.tab = 'menu'; renderMain(); m.scrollTop = 0;
+  const jump = el => { if (el) { el.scrollIntoView({ block: 'start', behavior: UI.settings.calm ? 'auto' : 'smooth' }); const f = el.querySelector('input, select, button'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 300); } };
+  back.querySelector('#gmsound').onclick = () => { const v = document.getElementById('svm'); jump(v && (v.closest('label') || v)); };
+  back.querySelector('#gmsee').onclick = () => jump(document.getElementById('access'));
+  back.querySelector('#gmclose').onclick = closeGameMenu; back.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('.sheet-back')) { e.preventDefault(); e.stopPropagation(); closeGameMenu(); } });
+  back.onclick = e => { if (e.target === back) closeGameMenu(); }; setTimeout(() => { const c = back.querySelector('#gmclose'); if (c) c.focus(); }, 30);
+}
+function closeGameMenu() {
+  if (!GMENU.el) return; const m = document.getElementById('main'); if (UI.sheet && !UI.sheet.side) closeSheet(true);
+  if (m && GMENU.home) GMENU.home.insertBefore(m, GMENU.next && GMENU.next.parentNode === GMENU.home ? GMENU.next : null);
+  GMENU.el.remove(); GMENU.el = null; document.body.classList.remove('gmenuon'); UI.tab = GMENU.prevTab || UI.tab; try { renderMain(); } catch (e) { console.warn(e); }
+  gmenuButton(); const f = GMENU.focus; GMENU.focus = null; if (f && f.focus && document.body.contains(f)) try { f.focus(); } catch (e) {}
+}
+new MutationObserver(() => { if (!gmenuOn() && GMENU.el) closeGameMenu(); gmenuButton(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+UI.openGameMenu = () => openGameMenu(); UI.closeGameMenu = () => closeGameMenu();
 /* ---------- Gale credits (v0.56): the treasury, prices, wages and crew businesses ---------- */
 const CR = v => SIM.credFmt(v);
 function spendHTML() {
@@ -4811,6 +4851,7 @@ function viewMenu(m) {
    <p class="muted" style="font-size:.8rem;margin:0 0 6px">Slows everything together: people, building, travel and missions keep their proportions. Saved with this game.</p>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sbig"${st.big ? ' checked' : ''} style="width:22px;height:22px"> Larger text</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="scalm"${st.calm ? ' checked' : ''} style="width:22px;height:22px"> Reduce motion</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="sgmbtn"${st.gameMenuBtn !== false ? ' checked' : ''} style="width:22px;height:22px"> ⚙ Menu button in races, the Pit, battles and the Game Room</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sflat"${st.flat ? ' checked' : ''}${V3D.ok ? '' : ' disabled'} style="width:22px;height:22px"> Flat 2D graphics (faster on older phones)${V3D.ok ? '' : ' — this device has no 3D support'}</label>
    <label class="field"><span>Game Room: looking around</span><select id="slook">${[['auto', 'Automatic (mouse look in the installed app, drag in a browser, thumb stick on touch screens)'], ['drag', 'Drag to look (hold a mouse button and drag)'], ['mouse', 'Mouse look (click the room, then just move the mouse; Esc lets go)'], ['stick', 'Thumb stick to walk, drag to look (touch screens)']].map(([k, l]) => `<option value="${k}"${(st.lookMode || 'auto') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="scard4"${st.card2 ? '' : ' checked'} style="width:22px;height:22px"> Four-colour cards (♠ black, ♣ green, ♥ red, ♦ blue)</label>
@@ -4875,7 +4916,7 @@ function viewMenu(m) {
   { const r = $('#suis'); if (r) { r.oninput = e => { st.uiScale = +e.target.value; $('#suisv').textContent = Math.round(st.uiScale * 100) + '%'; applySettings(); }; } }
   { const c = $('#scb'); if (c) c.onchange = e => { st.cb = e.target.value; applySettings(); toast(st.cb ? 'Colours changed.' : 'Standard colours.'); }; }
   { const b = $('#skeys'); if (b) b.onclick = openKeys; const ph = $('#sphoto'); if (ph) ph.onclick = () => { UI.tab = 'ship'; renderGame(); setTimeout(() => photoMode(true), 300); }; const pp = $('#sphotos'); if (pp) pp.onclick = openPhotos; const sl = $('#sslots'); if (sl) sl.onclick = openSlots; const mu = $('#smusic'); if (mu) mu.onclick = openMusic; }
-  $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); }; $('#smictest').onclick = () => openMicTest(); $('#scard4').onchange = e => { st.card2 = !e.target.checked; window.CARD2 = st.card2; saveSettings(); }; $('#sroompop').onchange = e => { st.roomPops = e.target.checked; saveSettings(); }; $('#shdcut').onchange = e => { st.hdCut = e.target.value; saveSettings(); }; $('#slook').onchange = e => { st.lookMode = e.target.value; saveSettings(); }; $('#slowres').onchange = e => { st.lowRes = e.target.checked; saveSettings(); toast('Takes effect the next time a 3D view opens.'); };
+  $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); }; $('#sgmbtn').onchange = e => { st.gameMenuBtn = e.target.checked; applySettings(); toast(e.target.checked ? 'The ⚙ Menu button shows in full-screen modes.' : 'The ⚙ Menu button is hidden.'); }; $('#smictest').onclick = () => openMicTest(); $('#scard4').onchange = e => { st.card2 = !e.target.checked; window.CARD2 = st.card2; saveSettings(); }; $('#sroompop').onchange = e => { st.roomPops = e.target.checked; saveSettings(); }; $('#shdcut').onchange = e => { st.hdCut = e.target.value; saveSettings(); }; $('#slook').onchange = e => { st.lookMode = e.target.value; saveSettings(); }; $('#slowres').onchange = e => { st.lowRes = e.target.checked; saveSettings(); toast('Takes effect the next time a 3D view opens.'); };
   wireStanding($('#main'));
   $('#spaper').onchange = e => { st.paperPop = e.target.checked; applySettings(); };
   $('#sevs').onchange = e => { st.eventSlow = e.target.checked; applySettings(); };

@@ -1,5 +1,11 @@
 # Build log
 
+## v0.274.0 — the Menu inside races, the Pit, battles and the Game Room (Dec 20, 2026)
+- A small ⚙ Menu button now sits in every full-screen mode: beside the camera buttons in Hull Running, the Scrap Pit and ship battles; in the Game Room's top bar (next to Leave); and in the top bar of the pool and Hot Dose tables.
+- It opens the normal Menu over the game, the same one as the Menu tab (saving, sound, seeing and controls, settings), with quick jumps to 🔊 Sound and ♿ Seeing and controls. The game keeps going behind it.
+- ✕ Back, Esc or tapping outside closes it and puts you back exactly where you were (your tab in the main game is kept too).
+- Settings → "⚙ Menu button in races, the Pit, battles and the Game Room" hides it if you'd rather not see it.
+
 ## v0.273.0 — Fleet Ops part 1, and armed craft defending the ship (Dec 19, 2026)
 - Ship → Fleet: a new "🛰 Out now" list at the top: every craft that's away (rescues, fights, supply runs, escorts, freight, on its way to be based or coming home), what it's doing, when it arrives and when it's back with us, soonest back first.
 - Each craft's tile says the same on its status line, and has a Card button.

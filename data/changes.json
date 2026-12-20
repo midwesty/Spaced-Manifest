@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.274.0",
+   "date": "Dec 20, 2026",
+   "title": "the Menu inside races, the Pit, battles and the Game Room",
+   "items": [
+    "A small ⚙ Menu button now sits in every full-screen mode: beside the camera buttons in Hull Running, the Scrap Pit and ship battles; in the Game Room's top bar (next to Leave); and in the top bar of the pool and Hot Dose tables.",
+    "It opens the normal Menu over the game, the same one as the Menu tab (saving, sound, seeing and controls, settings), with quick jumps to 🔊 Sound and ♿ Seeing and controls. The game keeps going behind it.",
+    "✕ Back, Esc or tapping outside closes it and puts you back exactly where you were (your tab in the main game is kept too).",
+    "Settings → \"⚙ Menu button in races, the Pit, battles and the Game Room\" hides it if you'd rather not see it."
+   ]
+  },
+  {
    "v": "v0.273.0",
    "date": "Dec 19, 2026",
    "title": "Fleet Ops part 1, and armed craft defending the ship",

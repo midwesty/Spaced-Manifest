@@ -9,6 +9,11 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.274 (Menu inside full-screen modes)
+- [ ] Hull Running, the Pit and a ship battle: ⚙ Menu beside the camera buttons opens the Menu over the game; change the music volume; ✕ Back returns you.
+- [ ] Game Room: ⚙ Menu next to Leave; same again at the pool and Hot Dose tables. Walking keys don't move you while it's open.
+- [ ] Esc or tapping outside closes it; your tab in the main game is the same as before.
+- [ ] Settings: hide the button; it's gone in every mode.
 ## v0.273 (Fleet Ops part 1, craft defence)
 - [ ] Ship → Fleet: Out now lists craft that are away with arrive and back-with-us times.
 - [ ] Tap Card on a craft: aboard, the little map with its route, orders. Send a ready craft to a distress call from its card.

@@ -150,7 +150,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   cv.addEventListener('touchmove', e => { if (e.touches.length === 2 && pinch) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); C.dist = Math.max(2.2, Math.min(14, C.dist * pinch / d)); pinch = d; } }, { passive: true });
   cv.addEventListener('touchend', () => { pinch = null; }, { passive: true });
   const typing = () => { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); };
-  function onKey(e, down) { if (typing() || document.querySelector('.pj-overlay, .sheet-back')) { for (const k in keys) keys[k] = false; return; } const k = e.key.toLowerCase(), EK = (o.ui.emoteKey || 't').toLowerCase();
+  function onKey(e, down) { if (typing() || document.querySelector('.pj-overlay, .sheet-back, .gmenu-back')) { for (const k in keys) keys[k] = false; return; } const k = e.key.toLowerCase(), EK = (o.ui.emoteKey || 't').toLowerCase();
     if (k === EK) { e.preventDefault(); if (down && !e.repeat && wheel.hidden) openWheel(true); else if (!down && wheel.dataset.hold === '1') pickWheel(); return; }
     if (!wheel.hidden) { if (down && /arrow/.test(k)) { e.preventDefault(); moveWheel(k === 'arrowright' || k === 'arrowdown' ? 1 : -1); } else if (down && k === 'enter') { e.preventDefault(); pickWheel(); } else if (down && k === 'escape') { e.preventDefault(); closeWheel(); } return; }
     if (down && k === 'escape' && (locked || document.pointerLockElement === cv)) { e.preventDefault(); unlock(); return; }   // v0.229: Esc gives the mouse back first

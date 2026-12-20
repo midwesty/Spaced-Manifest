@@ -1,9 +1,18 @@
 # SPACED: Manifest — roadmap
 
 Mat's checklist of what's next. Built work is logged in `build_log.md`; testing steps are in `test_checklist.md`; decisions are in `design.md`.
-Updated: Dec 17, 2026 (after v0.205.0; next series scoped).
+Updated: Dec 20, 2026 (v0.274; the Dec 20 plan below).
 
 ## Ready to build (scoped or greenlit)
+
+### Dec 20 plan (Mat green-lit; stop before circuits and anything Pit or racing)
+1. [x] v0.274 ⚙ Menu button inside every full-screen mode (races, Pit, battles, Game Room, pool, Hot Dose), opening the normal Menu over the game; setting to hide it.
+2. [ ] Money breakdown: every credit in and out tagged by category; Ship · Captain · Crew views; periods (today, week, month, year, lifetime); legit ⚖ / shady ◆ marks; chart + sorted breakdown + details with Take me there; "Ways you haven't tried yet". Captain's salary (set in a range, council can cap it), take less or hold pay, borrow from the treasury, crew and council reactions. Crew view: wages, spending, businesses, savings.
+3. [ ] Part C flight plans + shared Send screen + send from anywhere + Take the Gale + shared Trade place; Part D "Our ships" map overlay.
+4. [ ] Media that follows you: one Now playing that belongs to the player; pocket TV in the main game, pop-up player in 3D rooms; Send to screen; walking into a room whose screen is playing hands over to theirs with "Resume mine"; friends who follow keep one shared show. (Mat to test the v0.271 TV fixes.)
+5. [ ] CAM chat: draggable pill, small chat window, ~800–1,000 written entries + every Handbook page and tip; game-aware answers (crew, ships, craft, colonies, what's waiting); "Not what I'm looking for" cycles guesses; Take me there; dry and witty, PG to PG-13; never repeats the player's words; rude or crude gets a few dry deflections.
+6. [ ] Walkable rooms, first steps: the "Go to" list between 3D rooms (with a Follow prompt for friends in the lower-left HUD; any 3D room on the ship you're aboard is open to anyone aboard); E (or tap) to interact with people, Game Room included; the Bridge (needs a built Bridge), with the Game Room's care. 3D maps and screens setting (Auto: on for computers, off for phones). Then the Captain's Quarters (the loft, lavish, aquarium with feeding, tapping the glass, lights; terrarium), the Workshop (runners), the Robotics Bay (AutoMachs = Pit robots).
+- Held: the test ship (keep away from fleet syncing first), fleet money comparison (legit only, later), a dirty-money pot for all shady income (Choose your path), circuits (after Mat's racing and Pit notes), craft defence extras, expiry times, the Pit camera, multiplayer racing and Pit.
 
 ### Up next
 - [x] v0.166: picker column sorting fixed (skills and roles), everyone listed in Answer the call / Plan a rescue, Fill the team there.
