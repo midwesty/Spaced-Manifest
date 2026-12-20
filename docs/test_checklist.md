@@ -9,6 +9,10 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.285 (Follow)
+- [ ] With a friend in your bar: Go to your Bridge. They get a Follow card; Follow brings them onto your Bridge (they see your screens).
+- [ ] Go to your Quarters: they can follow again and see your fish and trophies.
+- [ ] Their turn: they go somewhere in their ship; you get the card.
 ## v0.284 (the Captain's Quarters)
 - [ ] Build a Captain's quarters. Walk into it (room card, 🎱 card, or Go to from the Bridge).
 - [ ] Aquarium: feed, tap the glass, night lights; name a fish. Terrarium: mist it; name a critter.

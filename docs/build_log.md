@@ -1,5 +1,10 @@
 # Build log
 
+## v0.285.0 — Follow a friend to another room (Dec 20, 2026)
+- When someone in the room with you uses 🚪 Go to, a card in the lower-left says where they went, with Follow (and ✕). Follow takes you straight there. The card waits 30 seconds.
+- Your Bridge and your Quarters are now shared like your bars: when you're in them with the fleet joined, they show under "Open in the fleet" for fleetmates, and they can follow you in. They see your wall screens, your fish, your trophies and your past captains, as you see them; the captain's chair, the consoles, the wardrobe and naming the fish stay yours.
+- It works both ways: whoever hops, the others in the room get the card.
+
 ## v0.284.0 — the Captain's Quarters you can walk around in (Dec 20, 2026)
 - With a Captain's quarters built: its room card and the 🎱 card have "🛏 Walk into your quarters", and Go to lists it. An L-shaped loft, bigger than the deck's room: the main hall under a wide viewport, and a bedroom wing a step round the corner.
 - The aquarium in the middle (walk all the way round it): 🍤 feed them (flakes drift down, the fish rise to eat), 👆 tap the glass (they scatter, then creep back), 🌙 night lights (the tank goes deep blue). Swimming species you've discovered swim in it, scaled to fit, giants as miniatures; until then, Earth starters (goldfish, tetra, angelfish, a moon jelly). Each has a card and can be named.

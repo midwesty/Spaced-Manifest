@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.285.0",
+   "date": "Dec 20, 2026",
+   "title": "Follow a friend to another room",
+   "items": [
+    "When someone in the room with you uses 🚪 Go to, a card in the lower-left says where they went, with Follow (and ✕). Follow takes you straight there. The card waits 30 seconds.",
+    "Your Bridge and your Quarters are now shared like your bars: when you're in them with the fleet joined, they show under \"Open in the fleet\" for fleetmates, and they can follow you in. They see your wall screens, your fish, your trophies and your past captains, as you see them; the captain's chair, the consoles, the wardrobe and naming the fish stay yours.",
+    "It works both ways: whoever hops, the others in the room get the card."
+   ]
+  },
+  {
    "v": "v0.284.0",
    "date": "Dec 20, 2026",
    "title": "the Captain's Quarters you can walk around in",

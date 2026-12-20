@@ -940,3 +940,6 @@ body.gmenuon .sheet-back { z-index:1010 } body.gmenuon .toast { z-index:1020 }
 .groom .grsay { font-size: 1rem; margin: 4px 0 10px; padding: 8px 10px; border-left: 3px solid #4fc2b2; background: #ffffff0c; border-radius: 6px; }
 .camwin.camover { z-index: 1001; }
 @media (max-width: 600px) { .groom .grside:not([hidden]) ~ .grstick { display: none; } }
+
+/* v0.285: Follow a friend to another room */
+.followcard { position: fixed; z-index: 1002; left: calc(10px + env(safe-area-inset-left, 0px)); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); max-width: min(360px, calc(100vw - 20px)); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #0f1626f2; border: 1px solid #4fc2b2a0; border-radius: 12px; padding: 8px 10px; color: #e8eef6; box-shadow: 0 6px 20px #000a; font-size: .9rem; }

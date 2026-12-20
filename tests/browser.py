@@ -1434,6 +1434,12 @@ def steps(pg, name):
             if not pg.evaluate("(UI_DEBUG.rp().hs || []).some(m => m.n === 1)"): errors.append(f'{name}: our Hot Dose move was not sent')
             pg.click('#hdx'); pg.wait_for_timeout(200)
             if pg.locator('.hdview').count(): pg.click('#hdx'); pg.wait_for_timeout(300)
+            try:   # v0.285: Kim goes to her Quarters; we follow
+                pg.evaluate("() => { const h = FLEET._mock.hub; h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:room:quarters', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'Captain Lark’s quarters', vk: 'quarters', x: 0, z: 0, yaw: 0, look: {}, crowd: [], rd: { stock: { fish: [{ key: 'st:goldfish', name: 'Goldie', species: 'Comet goldfish', look: { body: 'long', limbs: 'fins', n: 2, extras: [], eyes: 2 }, hues: ['#f08a24', '#ffd27a'], size: 1 }], bugs: [] }, trophies: [{ icon: '🏆', label: 'Kim’s cup' }], captains: [] } }) }); h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar', x: 2, z: 1, yaw: 0, look: {}, hop: { to: 'mockLark01:room:quarters', host: 'mockLark01', name: 'Captain Lark’s quarters', kind: 'quarters', ship: 'Wandering Lark', t: Date.now() } }) }); }")
+                pg.wait_for_selector('#followcard #fcgo', timeout=12000); pg.click('#fcgo')
+                pg.wait_for_function("document.querySelector('.groom .grname') && /quarters/.test(document.querySelector('.groom .grname').textContent)", timeout=12000)
+                pg.screenshot(path=f'{SHOTS}/{name}_13s_followed.png', full_page=False)
+            except Exception as e: errors.append(f'{name}: following a fleetmate to their Quarters: {str(e)[:120]}')
             pg.click('#grleave'); pg.wait_for_timeout(500)
             if pg.locator('.groom').count(): errors.append(f'{name}: leaving a fleetmate’s room did not close it')
             vid = pg.evaluate("(() => { const S = SIM.S; let v = SIM.venues()[0]; if (!v) { const r = S.rooms.find(x => x.built && !['cryo_bay', 'bridge', 'quarters'].includes(x.type)); window._grT2 = [r.uid, r.type]; r.type = 'lounge'; v = SIM.venues()[0]; } return v ? v.id : null; })()")   # v0.236: invite a fleetmate from our own bar

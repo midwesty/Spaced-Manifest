@@ -1731,6 +1731,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:follow",
+   "cat": "start",
+   "title": "Following a friend",
+   "text": "When someone in the room with you goes to another room (🚪 Go to), a card in the corner says where they went. Follow takes you straight there. Friends can follow you to your Bridge and your Quarters too: they see your screens, your fish and your trophies, but the chair and the levers stay yours.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",
