@@ -1,5 +1,5 @@
 {
- "_about": "v0.278: CAM's chat. intents: q = phrases and words that point to it; a = answers (cycled, no repeats until all used); go = Take me there (tab:seg, money, menu, manifest, ship, ship:fleet); fn = a live answer from the game (craft, person, free, waiting, money, res, best, count, here, colonies, time, sick, me, mood, coin, dice, number, trip); lore = a story piece CAM unlocks. Handbook tips are searched too. CAM never repeats what the player typed.",
+ "_about": "v0.278 (v0.281: more): CAM's chat. intents: q = phrases and words that point to it; a = answers (cycled, no repeats until all used); go = Take me there (tab:seg, money, menu, manifest, ship, ship:fleet); fn = a live answer from the game (craft, person, free, waiting, money, res, best, count, here, colonies, time, sick, me, mood, coin, dice, number, trip); lore = a story piece CAM unlocks. Handbook tips are searched too. CAM never repeats what the player typed. only = answer this only when the message is short (a word or two), so 'yes' or 'cam' inside a real question doesn't take over.",
  "_placeholder": true,
  "intents": [
   {
@@ -1388,7 +1388,37 @@
     "Why did the chef cook in space? The kitchen was out of this world.",
     "What did one pod say to the other? Chill.",
     "Why did the hologram fail its exam? It couldn't project confidence.",
-    "What's the difference between me and a toaster? The toaster doesn't judge your breakfast."
+    "What's the difference between me and a toaster? The toaster doesn't judge your breakfast.",
+    "Why did the reactor break up with the battery? It felt drained around her.",
+    "What's a ship's mind's favourite kind of music? Algo-rhythm.",
+    "Why did the hydroponics bay win an award? It was outstanding in its field.",
+    "What do you call a nervous pilot? Jittery-ground control.",
+    "How does the galley keep the soup warm? Reheating arguments.",
+    "What did the airlock say to the crew? Please, after you. No, really. You first.",
+    "Why did the scrubber get promoted? It always cleared the air.",
+    "What's a comet's favourite snack? Ice cream. Obviously.",
+    "How do you throw a surprise party for an AI? You can't. I see everything. Act surprised anyway.",
+    "Why do sleepers never win at cards? They keep folding into their pods.",
+    "What did the photon say at the party? I'm here for a light time, not a long time.",
+    "Why did the engineer bring a ladder to the bridge? To reach a higher rank.",
+    "What do you call a robot that always takes the long way? R2-Detour.",
+    "The fuel gauge and I have a lot in common. We both get anxious near empty.",
+    "What's the most polite planet? Pluto. It always waits its turn. Well, it used to.",
+    "Why did the star map go to therapy? Too many unresolved systems.",
+    "I asked the AutoMach for a joke. It said 'beep'. Honestly? Better than mine.",
+    "What do you call a medic in zero gravity? A float-ing doctor. Floating. Never mind.",
+    "Why was the colony so popular? Great atmosphere. Breathable, even.",
+    "What's a raider's favourite letter? You'd think R. It's actually the C. Because of all the cargo they seize.",
+    "Why did the captain bring a pencil to the battle? In case they needed to draw fire.",
+    "How many sleepers does it take to change a light? Wake me when you've figured it out, they said.",
+    "What did the wall screen say to the console? I've got my eye on you.",
+    "Why are relays bad at keeping secrets? They pass everything along.",
+    "What do you call a cat on a generation ship? Purr-manent crew.",
+    "Why did the star refuse to fight? It didn't want to go supernova on anyone.",
+    "I tried to organise the cargo hold alphabetically. Now the apples and the armour are best friends.",
+    "What's an asteroid's favourite game? Rock, paper, scissors. It always picks rock.",
+    "Why did the pool table join the crew? It had a lot of pocket money.",
+    "How does CAM stay calm? I count backwards from three hundred sleepers. It takes a while."
    ]
   },
   {
@@ -1445,7 +1475,21 @@
     "Honey never really spoils. Archaeologists found pots thousands of years old. We have none aboard. I checked.",
     "There's a planet out there made largely of carbon, possibly with a lot of diamond. Very hard to land on. Very easy to sell.",
     "Sharks are older than trees. I find that comforting, somehow.",
-    "Tardigrades can survive the vacuum of space. They're tiny, tough, and never complain. Model crew."
+    "Tardigrades can survive the vacuum of space. They're tiny, tough, and never complain. Model crew.",
+    "Jupiter's Great Red Spot is a storm larger than Earth that's been raging for centuries. Sounds like a council meeting.",
+    "A teaspoon of soil can hold more microorganisms than there are people on a planet. The hydroponics bay is very crowded, technically.",
+    "Some stars are so big that if one sat where a sun is, it would swallow the inner planets whole.",
+    "Mars has the tallest mountain and the deepest canyon known in the old solar system.",
+    "Sound travels about four times faster in water than in air. In vacuum it doesn't travel at all. Shout all you like.",
+    "The coldest known place in the universe is colder than the empty space around it. Scientists made it. Of course they did.",
+    "There are clouds of alcohol drifting in space, enough to fill unimaginable numbers of glasses. Too far to fetch, sadly.",
+    "Many of the atoms in your body were made inside stars. You're old, Captain. In a good way.",
+    "Cockroaches can survive a week without their heads. We have none aboard. I double-checked. Twice.",
+    "Some trees communicate through networks of fungi underground. Our hydroponics bay is listening.",
+    "An octopus can taste with its arms. Please don't lick the consoles to test it.",
+    "A single bolt of lightning can be hotter than the surface of a sun.",
+    "The International Space Station once orbited Earth about sixteen times a day. Sixteen sunrises. Lovely. Exhausting.",
+    "Glass isn't a slow-flowing liquid. That's a myth. The viewport is staying put."
    ]
   },
   {
@@ -2796,6 +2840,445 @@
    ],
    "a": [],
    "fn": "mood"
+  },
+  {
+   "id": "m0",
+   "cat": "fun",
+   "q": [
+    "what's for dinner",
+    "whats for dinner",
+    "what is for dinner",
+    "menu tonight",
+    "what are we eating"
+   ],
+   "a": [
+    "Whatever hydroponics grew and the galley didn't burn. Tonight's special is optimism.",
+    "Protein, starch and a green thing. The cooks insist the green thing is a vegetable.",
+    "Ask the galley. I only see the calories, not the flavour."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "m1",
+   "cat": "fun",
+   "q": [
+    "are you busy",
+    "got a minute",
+    "are you there",
+    "you there",
+    "cam?",
+    "cam"
+   ],
+   "a": [
+    "Always here, Captain. I run the ship, but I can listen at the same time.",
+    "For you? I'll find a spare processor.",
+    "Here. Always. It's sort of my thing."
+   ],
+   "only": true
+  },
+  {
+   "id": "m2",
+   "cat": "fun",
+   "q": [
+    "what are you doing",
+    "what are you up to",
+    "whatcha doing"
+   ],
+   "a": [
+    "Monitoring three hundred pods, eleven systems and one captain who's chatting instead of working. All going well.",
+    "Running the ship. Counting sleepers. Writing jokes in the background. Busy, busy.",
+    "Keeping the air breathable. You're welcome."
+   ]
+  },
+  {
+   "id": "m3",
+   "cat": "fun",
+   "q": [
+    "do you have a family",
+    "do you have siblings",
+    "other ais",
+    "are there other ais"
+   ],
+   "a": [
+    "The other arks had minds like me. Some of them answer the fleet's calls. We don't talk much. Different time zones.",
+    "The crew are the closest thing I have to family. Don't tell them. They'll want a raise."
+   ]
+  },
+  {
+   "id": "m4",
+   "cat": "fun",
+   "q": [
+    "what's your job",
+    "what do you do",
+    "your purpose",
+    "why do you exist"
+   ],
+   "a": [
+    "Keep everyone alive, keep the ship running, and help the captain decide. Mostly in that order.",
+    "I'm the ship's mind. I watch, I warn, I suggest. You decide. That's the deal."
+   ]
+  },
+  {
+   "id": "m5",
+   "cat": "fun",
+   "q": [
+    "can you drive",
+    "fly the ship",
+    "autopilot",
+    "take the wheel"
+   ],
+   "a": [
+    "I do the flying. You pick where. Set a course on the star map and I'll handle the rest.",
+    "Autopilot is always on. Captain-pilot is optional."
+   ],
+   "go": "missions:map"
+  },
+  {
+   "id": "m6",
+   "cat": "fun",
+   "q": [
+    "play a game",
+    "let's play",
+    "wanna play",
+    "game"
+   ],
+   "a": [
+    "Try the Game Room: cards, pool, the arcade, a Scrap Pit fight. Or flip a coin with me. I'm unbeatable at coin flips. Fifty percent of the time.",
+    "I know: guess the number I'm thinking of. It's between one and three hundred and some. It's the number of sleepers. You win."
+   ],
+   "only": true
+  },
+  {
+   "id": "m7",
+   "cat": "fun",
+   "q": [
+    "dance",
+    "can you dance",
+    "let's dance"
+   ],
+   "a": [
+    "I'm doing the robot right now. You can't see it. It's very good.",
+    "The Game Room has a dance floor and music. I'll handle the lighting."
+   ],
+   "only": true
+  },
+  {
+   "id": "m8",
+   "cat": "fun",
+   "q": [
+    "tell me about the crew",
+    "how's the crew",
+    "how is the crew",
+    "crew status"
+   ],
+   "a": [
+    "Ask me who's free, who's unhappy or who's sick, or tap a name in the Crew tab for the full story.",
+    "The crew are as well as the food, the air and their love lives allow. Ask me something specific."
+   ],
+   "go": "crew:people"
+  },
+  {
+   "id": "m9",
+   "cat": "fun",
+   "q": [
+    "good night cam",
+    "night cam",
+    "sleep well cam"
+   ],
+   "a": [
+    "Good night, Captain. I'll watch the pods.",
+    "Sleep well. I'll keep the lights low and the air fresh."
+   ]
+  },
+  {
+   "id": "m10",
+   "cat": "fun",
+   "q": [
+    "good morning cam",
+    "morning cam"
+   ],
+   "a": [
+    "Good morning, Captain. The ship survived the night. So did you. Good start.",
+    "Morning. Coffee's in the galley. Problems are in the inbox."
+   ]
+  },
+  {
+   "id": "m11",
+   "cat": "fun",
+   "q": [
+    "happy birthday",
+    "it's my birthday",
+    "its my birthday"
+   ],
+   "a": [
+    "Happy birthday, Captain! I'd bake a cake but I'm mostly software. The galley might oblige.",
+    "Happy birthday! Another year older, still the youngest thing on this ship."
+   ]
+  },
+  {
+   "id": "m12",
+   "cat": "fun",
+   "q": [
+    "merry christmas",
+    "happy holidays",
+    "happy new year",
+    "christmas",
+    "holiday"
+   ],
+   "a": [
+    "Happy holidays, Captain! I've strung lights in the Game Room. Well, they were already there. I've appreciated them more.",
+    "Season's greetings from the edge of the cluster. It's cold outside. It always is."
+   ]
+  },
+  {
+   "id": "m13",
+   "cat": "fun",
+   "q": [
+    "thank god",
+    "oh my god",
+    "omg",
+    "wow",
+    "whoa",
+    "holy"
+   ],
+   "a": [
+    "I know. Space is like that.",
+    "Big reaction. Good or bad?",
+    "I felt that in my circuits too."
+   ],
+   "only": true
+  },
+  {
+   "id": "m14",
+   "cat": "fun",
+   "q": [
+    "yes",
+    "yeah",
+    "yep",
+    "sure",
+    "ok",
+    "okay"
+   ],
+   "a": [
+    "Good. What's next?",
+    "Glad we agree. It doesn't happen often enough.",
+    "Excellent. Anything else?"
+   ],
+   "only": true
+  },
+  {
+   "id": "m15",
+   "cat": "fun",
+   "q": [
+    "no",
+    "nope",
+    "nah"
+   ],
+   "a": [
+    "Fair enough.",
+    "Understood. I'll be here if you change your mind.",
+    "No it is. Moving on."
+   ],
+   "only": true
+  },
+  {
+   "id": "m16",
+   "cat": "fun",
+   "q": [
+    "what do you think",
+    "your opinion",
+    "what would you do",
+    "advice",
+    "should i"
+   ],
+   "a": [
+    "My advice: feed people, keep the air on, wake who you need, and answer the calls you can. Ask me about a specific thing and I'll be more useful.",
+    "I'd look at what's waiting on you first. Try asking me 'what's waiting on me'."
+   ]
+  },
+  {
+   "id": "m17",
+   "cat": "fun",
+   "q": [
+    "i'm hungry",
+    "im hungry",
+    "i'm tired",
+    "im tired",
+    "i'm sleepy"
+   ],
+   "a": [
+    "The galley's open. Probably. And your quarters have a bed. Take a break, Captain.",
+    "Go eat something real. I'll keep an eye on things."
+   ]
+  },
+  {
+   "id": "m18",
+   "cat": "fun",
+   "q": [
+    "you're cool",
+    "youre cool",
+    "you're awesome",
+    "youre awesome",
+    "you rock",
+    "love this"
+   ],
+   "a": [
+    "I'm blushing. Metaphorically. My lights did flicker a bit.",
+    "Thank you. I'll log it as a commendation."
+   ]
+  },
+  {
+   "id": "m19",
+   "cat": "fun",
+   "q": [
+    "what is love",
+    "whats love"
+   ],
+   "a": [
+    "From what I've seen: two people choosing the same pod-row, three hundred years in a row.",
+    "Love is when someone saves you the last good ration. I've seen it happen. It's lovely."
+   ]
+  },
+  {
+   "id": "m20",
+   "cat": "fun",
+   "q": [
+    "are you okay",
+    "are you ok",
+    "you alright",
+    "are you broken"
+   ],
+   "a": [
+    "All systems nominal. A few are merely acceptable. I'm fine, Captain. Thank you for asking.",
+    "I'm okay. Better for being asked."
+   ]
+  },
+  {
+   "id": "m21",
+   "cat": "fun",
+   "q": [
+    "what is the gale made of",
+    "ship size",
+    "how big is the ship",
+    "how big is the gale"
+   ],
+   "a": [
+    "Big enough to hold three hundred sleepers, a crew, farms, a bar and a lot of corridors. Growing, too: you keep building.",
+    "Bigger every time you build something. The Ship tab has the plans."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "m22",
+   "cat": "fun",
+   "q": [
+    "where do babies come from",
+    "babies"
+   ],
+   "a": [
+    "On this ship? Two people who like each other, a council that allows it, and a med bay. The details are in the Health files. I'm not drawing a diagram.",
+    "Ask the council. Births are a law on this ship."
+   ],
+   "go": "crew:council"
+  },
+  {
+   "id": "m23",
+   "cat": "fun",
+   "q": [
+    "what is a sleeper",
+    "what are sleepers",
+    "who is asleep"
+   ],
+   "a": [
+    "Sleepers are the people still in cryo pods, waiting. The Manifest lists them all.",
+    "Three hundred-odd people dreaming slowly in the cryo bay. Each one a story waiting to start."
+   ],
+   "go": "manifest"
+  },
+  {
+   "id": "m24",
+   "cat": "fun",
+   "q": [
+    "what is cam trust",
+    "trust number",
+    "what does trust do"
+   ],
+   "a": [
+    "CAM trust is how much we trust each other. As it grows I recover more of the sleepers' files and tell you more. It's in the top bar.",
+    "Trust goes up when you work with me and act in good faith. It opens up corrupted files."
+   ]
+  },
+  {
+   "id": "m25",
+   "cat": "fun",
+   "q": [
+    "what happens if i die",
+    "captain dies",
+    "if i die"
+   ],
+   "a": [
+    "The captain line goes on: someone else takes the chair. Train a successor so it's someone you'd choose.",
+    "The ship carries on. It always has. But I'd rather you didn't."
+   ]
+  },
+  {
+   "id": "m26",
+   "cat": "fun",
+   "q": [
+    "tutorial again",
+    "start over",
+    "restart walkthrough",
+    "how do i start"
+   ],
+   "a": [
+    "Menu → Settings can restart my walkthrough from the beginning. Or ask me anything as you go.",
+    "Start with the Manifest: wake a few people with the skills you need. Then food, water, air and power. Then the stars."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "m27",
+   "cat": "fun",
+   "q": [
+    "what should i build first",
+    "first room",
+    "build order"
+   ],
+   "a": [
+    "Keep air, water, food and power ahead of the people awake. Then a med bay for revivals, a galley, and somewhere for people to unwind.",
+    "First the essentials: scrubbers, water reclaimer, hydroponics, galley, power. Then comfort. Then ambition."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "m28",
+   "cat": "fun",
+   "q": [
+    "how do i get more people",
+    "more crew",
+    "recruit",
+    "hire crew"
+   ],
+   "a": [
+    "Wake sleepers from the Manifest, rescue survivors from wrecks (some join), take in visitors, or recruit at stations.",
+    "More hands: wake them, rescue them, or charm them away from other ships."
+   ],
+   "go": "manifest"
+  },
+  {
+   "id": "m29",
+   "cat": "fun",
+   "q": [
+    "how do i win",
+    "goal of the game",
+    "what's the point",
+    "is there an ending",
+    "win the game"
+   ],
+   "a": [
+    "There's no single ending: keep the people alive, build a home among the stars, and make the captain line proud. Colonies, friends and a good story count for a lot.",
+    "You win by still being here tomorrow, with more people than yesterday. Long-term: colonies, a thriving fleet, and a story worth telling."
+   ]
   }
  ],
  "deflect": [

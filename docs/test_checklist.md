@@ -9,6 +9,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.281 (CAM knows more)
+- [ ] Ask CAM "what should I build first", "how do I win", "good morning". Type just "yes": a short reply; "cam how do I wake people" still answers the question.
 ## v0.280 (the Bridge)
 - [ ] Ship tab → 🎱 card → Walk onto the Bridge (or the Bridge room's card). Walk around: viewport, star map table, consoles, wall screens, CAM's console.
 - [ ] Take the captain's chair: you sit; the panel opens. Set a course opens the star map over the Bridge; ✕ Back returns.

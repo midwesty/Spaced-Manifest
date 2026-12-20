@@ -71,6 +71,7 @@
   function rank(input) {
     const nI = norm(input), T = new Set(toks(input)), out = []; if (!C.idx) return out;
     for (const d of C.idx.docs) { let s = 0;
+      if (d.kind === 'intent' && d.it.only && nI.trim().split(' ').length > 3) continue;
       if (d.kind === 'intent') { for (const p of d.phrases) { if (p.trim().length >= 2 && nI.includes(' ' + p.trim() + ' ')) s = Math.max(s, 3 + p.trim().split(' ').length * 2); } for (const w of T) if (d.tok.has(w)) s += C.idx.idf(w);
         if (d.it.fn) { const L = live(d.it.fn, nI); if (!L) continue; if (['craft', 'person', 'best'].includes(d.it.fn) && L.open) s += 6; if (s < 1.5) continue; out.push({ s, d, live: L }); continue; } }
       else { for (const w of T) { if (d.tok.has(w)) s += C.idx.idf(w) * 1.6; else if (d.body.has(w)) s += C.idx.idf(w) * 0.5; } s *= 0.75; }

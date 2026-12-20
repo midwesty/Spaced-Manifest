@@ -1,5 +1,9 @@
 # Build log
 
+## v0.281.0 — CAM knows more (Dec 20, 2026)
+- About 110 more things for CAM to say: 30 more jokes, 14 more fun facts, and 30 new topics (what's for dinner, what are you doing, good morning and good night, birthdays and holidays, what should I build first, how do I get more people, how do I win, what is CAM trust, what happens if I die, and more). Now about 550 written answers plus every Handbook tip, room and mission note.
+- Short replies like "yes", "no" or just "CAM" only get their chit-chat answer when that's all you typed, so they don't take over a real question.
+
 ## v0.280.0 — the Bridge you can walk around in (Dec 20, 2026)
 - A room's card for the Bridge (and the 🎱 Bars and game rooms card) has "🚶 Walk onto the Bridge". It's built like the Game Room: walk, look, sit, E to use things and talk to people. It's bigger than the deck's room, on purpose.
 - The forward viewport looks out ahead (planets, the sun, ships going by). The star map table in the middle has the cluster glowing and turning slowly over it: gold is us, blue cones are our craft away.
