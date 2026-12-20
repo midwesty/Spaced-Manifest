@@ -1,5 +1,14 @@
 # Build log
 
+## v0.278.0 — talking to CAM (Dec 20, 2026)
+- A small "CAM" pill floats over the main game. Tap it for a chat window; drag it anywhere (it remembers where; arrow keys move it too). Settings can hide it or put it back in its corner. It stays out of races, the Pit, battles and the Game Room.
+- Ask in your own words. CAM answers from about 440 written answers (how to do things, jokes, stories, fun facts, riddles, poems, chit-chat, the voyage and its own story, a few Easter eggs), every Handbook tip, and every room and mission note.
+- Live answers from your game: where a craft is ("Where's the Kite?"), who someone is ("Who is Odile?"), who's free, what's waiting on you, how much money there is, how long the supplies last, the best pilot or medic or cook, how many are awake, where we are, the colonies, who's sick, who's unhappy, the time. Coin flips, dice and random numbers too.
+- "Not what I'm looking for" steps through CAM's next-best guesses, then suggests questions. "➜ Take me there" opens the right screen; "Open its card" / "Open their card" for craft and people.
+- The voyage's story comes out in pieces as you ask: each piece counts towards "Story found: n of 21".
+- Dry and witty, PG to PG-13. Rude or crude messages get a dry deflection; messages about self-harm get a caring answer that points to real help. CAM never repeats what you typed.
+- All of it is in data/cam_chat.json for Mat to rewrite in the Builder.
+
 ## v0.277.0 — send from anywhere (colony craft), and our ships on the star map (Dec 20, 2026)
 - Craft based at our colonies can answer calls and rescues: they fly from their colony with colony pilots (no ship crew needed) and colony fuel (the ship's tops it up if the colony runs short), and go back to their colony afterwards.
 - The Send screen lists every craft sorted by how soon it can be there, with "there in …" and "🏠 from <colony>" for colony craft. A colony craft's card offers the open calls with the time from its colony.

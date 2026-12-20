@@ -920,3 +920,18 @@ body.gmenuon .sheet-back { z-index:1010 } body.gmenuon .toast { z-index:1020 }
 .fplist { margin: 0; padding: 0; } .fpstop { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; padding: 5px 0; border-bottom: 1px solid #ffffff14; font-size: .9rem; }
 .fpopt { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; padding: 5px 0; border-bottom: 1px solid #ffffff14; }
 .fpadd summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+
+/* v0.278: talking to CAM */
+.campill { position: fixed; z-index: 45; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px 4px 10px; border-radius: 18px; border: 1px solid #4fc2b2a0; background: #0e1a1ee8; color: #cfeee8; font: inherit; font-weight: 700; letter-spacing: .08em; font-size: .85rem; cursor: grab; touch-action: none; box-shadow: 0 4px 14px #0008; user-select: none; -webkit-user-select: none; }
+.campill:focus-visible { outline: 2px solid var(--amber, #f0b44c); outline-offset: 2px; } .campill[aria-expanded="true"] { border-color: var(--amber, #f0b44c); }
+.camdot { width: 9px; height: 9px; border-radius: 50%; background: #4fc2b2; box-shadow: 0 0 8px #4fc2b2; display: inline-block; flex: none; }
+@media (prefers-reduced-motion: no-preference) { body:not(.calm) .campill .camdot { animation: campulse 2.4s ease-in-out infinite; } }
+@keyframes campulse { 50% { opacity: .45; } }
+.camwin { position: fixed; z-index: 46; display: flex; flex-direction: column; background: #0b1418f5; border: 1px solid #4fc2b280; border-radius: 14px; box-shadow: 0 10px 34px #000c; overflow: hidden; color: #e8eef6; }
+.camhead { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #ffffff18; } .camhead .camsub { font-size: .8rem; } .camhead .camx { margin-left: auto; }
+.camlog { flex: 1; overflow-y: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; -webkit-overflow-scrolling: touch; }
+.cammsg { display: flex; flex-direction: column; gap: 4px; } .cammsg.me { align-items: flex-end; } .cammsg.cam { align-items: flex-start; }
+.cambub { max-width: 88%; padding: 7px 10px; border-radius: 12px; font-size: .92rem; line-height: 1.35; } .cammsg.cam .cambub { background: #13303a; border-top-left-radius: 4px; } .cammsg.me .cambub { background: #3a2c12; border-top-right-radius: 4px; }
+.camfrom { font-size: .75rem; color: #9fe6d8; margin-bottom: 2px; } .camlore { font-size: .78rem; color: #f0c27a; margin-top: 4px; }
+.camacts { display: flex; flex-wrap: wrap; gap: 4px; max-width: 100%; } .camacts .btn { font-size: .8rem; }
+.camform { display: flex; gap: 6px; padding: 8px; border-top: 1px solid #ffffff18; } .camin { flex: 1; min-width: 0; min-height: 36px; border-radius: 8px; border: 1px solid #ffffff30; background: #0006; color: inherit; padding: 4px 8px; font: inherit; font-size: 16px; }

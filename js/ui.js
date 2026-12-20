@@ -40,8 +40,14 @@ async function boot() {
   if (!seen) { try { sessionStorage.setItem('sm-logos', '1'); } catch (e) {} await INTRO.logos(O, { sound: id => AUDIO.play(id) }); }
   mainMenu(saved);
 }
+function camGo(k) {   // v0.278: CAM's Take me there
+  if (!k) return; closeSheet(true); if (k === 'money') return openMoney('ship'); if (k === 'inbox') return openInbox();
+  const [tab, seg] = k.split(':'); UI.tab = tab; if (seg) { if (tab === 'crew') UI.crewSeg = seg; else if (tab === 'missions') UI.spaceSeg = seg; else if (tab === 'log') UI.logSeg = seg; else if (tab === 'ship') B().view = seg; } else if (tab === 'ship') B().view = 'deck';
+  renderAll(); window.scrollTo(0, 0); const m = document.getElementById('main'); if (m) m.focus(); }
+function camChatStart() { if (!window.CAMCHAT || UI.camInit) return; UI.camInit = true;
+  CAMCHAT.init(() => (S && S.captain && !S.over ? { D, SIM: window.SIM, settings: () => UI.settings, saveSettings, tip: k => tip(k), ui: { openCraft: id => openCraftCard(id), openPerson: id => openPerson(id), go: camGo, waiting: () => needsYou().map(a => a.text) } } : { D, settings: () => UI.settings, saveSettings, tip: k => tip(k), ui: {} })); }
 function enterGame(saved) {   // the game proper: catch up on the time away, then the usual loop
-  if (UI.started) { if (S && S.captain) renderGame(); return; } startLoops();
+  if (UI.started) { if (S && S.captain) renderGame(); return; } startLoops(); setTimeout(camChatStart, 1200);
   if (saved && saved.json && S) {
     if (!S.captain && !S.over) startIntro();
     else { const away = S.lastReal ? Date.now() - S.lastReal : 0; const summary = SIM.catchUp(away); renderGame(); if (summary) toast('While you were away: ' + summary, 7000); if (UI.fromMenu) setTimeout(() => tip('panel:mainmenu'), 3000); }
@@ -727,7 +733,7 @@ function renderMain() {
   applyWide(); setSides('', ''); { const mm = document.getElementById('main'); if (mm) mm.classList.remove('anwide', 'recwide'); }
   if (UI.sheet && UI.sheet.side && (UI.sheet.tab !== UI.tab || !isWide())) { const el = UI.sheet.el; UI.sheet = null; if (el) el.remove(); }
   ({ ship: viewShip, manifest: viewManifest, missions: viewSpace, crew: viewCrewTab, log: viewLog, menu: viewMenu })[UI.tab](m);
-  wideAfter(m); tipsAfterRender(m); try { miniRender(); } catch (e) { console.warn('live view:', e); } try { syncGuests(); } catch (e) { console.warn('visitors:', e); } tabBadges();
+  wideAfter(m); tipsAfterRender(m); if (window.CAMCHAT && UI.camInit) try { CAMCHAT.refresh(); } catch (e) {} try { miniRender(); } catch (e) { console.warn('live view:', e); } try { syncGuests(); } catch (e) { console.warn('visitors:', e); } tabBadges();
   if (UI.sheet && UI.sheet.side && UI.sheet.el) { const wr = $('#wr'); if (wr) { wr.innerHTML = ''; wr.appendChild(UI.sheet.el); } }
 }
 /* ---------- Ship tab: the deck as a city builder ---------- */
@@ -4964,6 +4970,7 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="sbig"${st.big ? ' checked' : ''} style="width:22px;height:22px"> Larger text</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="scalm"${st.calm ? ' checked' : ''} style="width:22px;height:22px"> Reduce motion</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sgmbtn"${st.gameMenuBtn !== false ? ' checked' : ''} style="width:22px;height:22px"> ⚙ Menu button in races, the Pit, battles and the Game Room</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="scamchat"${st.camChat !== false ? ' checked' : ''} style="width:22px;height:22px"> 💬 CAM chat pill (drag it anywhere; tap to ask CAM)</label>${st.camPill ? '<button class="btn small" id="scampos">Put the CAM pill back in its corner</button>' : ''}
    <label class="row" style="min-height:40px"><input type="checkbox" id="sflat"${st.flat ? ' checked' : ''}${V3D.ok ? '' : ' disabled'} style="width:22px;height:22px"> Flat 2D graphics (faster on older phones)${V3D.ok ? '' : ' — this device has no 3D support'}</label>
    <label class="field"><span>Game Room: looking around</span><select id="slook">${[['auto', 'Automatic (mouse look in the installed app, drag in a browser, thumb stick on touch screens)'], ['drag', 'Drag to look (hold a mouse button and drag)'], ['mouse', 'Mouse look (click the room, then just move the mouse; Esc lets go)'], ['stick', 'Thumb stick to walk, drag to look (touch screens)']].map(([k, l]) => `<option value="${k}"${(st.lookMode || 'auto') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="scard4"${st.card2 ? '' : ' checked'} style="width:22px;height:22px"> Four-colour cards (♠ black, ♣ green, ♥ red, ♦ blue)</label>
@@ -5028,7 +5035,7 @@ function viewMenu(m) {
   { const r = $('#suis'); if (r) { r.oninput = e => { st.uiScale = +e.target.value; $('#suisv').textContent = Math.round(st.uiScale * 100) + '%'; applySettings(); }; } }
   { const c = $('#scb'); if (c) c.onchange = e => { st.cb = e.target.value; applySettings(); toast(st.cb ? 'Colours changed.' : 'Standard colours.'); }; }
   { const b = $('#skeys'); if (b) b.onclick = openKeys; const ph = $('#sphoto'); if (ph) ph.onclick = () => { UI.tab = 'ship'; renderGame(); setTimeout(() => photoMode(true), 300); }; const pp = $('#sphotos'); if (pp) pp.onclick = openPhotos; const sl = $('#sslots'); if (sl) sl.onclick = openSlots; const mu = $('#smusic'); if (mu) mu.onclick = openMusic; }
-  $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); }; $('#sgmbtn').onchange = e => { st.gameMenuBtn = e.target.checked; applySettings(); toast(e.target.checked ? 'The ⚙ Menu button shows in full-screen modes.' : 'The ⚙ Menu button is hidden.'); }; $('#smictest').onclick = () => openMicTest(); $('#scard4').onchange = e => { st.card2 = !e.target.checked; window.CARD2 = st.card2; saveSettings(); }; $('#sroompop').onchange = e => { st.roomPops = e.target.checked; saveSettings(); }; $('#shdcut').onchange = e => { st.hdCut = e.target.value; saveSettings(); }; $('#slook').onchange = e => { st.lookMode = e.target.value; saveSettings(); }; $('#slowres').onchange = e => { st.lowRes = e.target.checked; saveSettings(); toast('Takes effect the next time a 3D view opens.'); };
+  $('#scalm').onchange = e => { st.calm = e.target.checked; applySettings(); }; { const cc = $('#scamchat'); if (cc) cc.onchange = e => { st.camChat = e.target.checked; applySettings(); saveSettings(); if (window.CAMCHAT) CAMCHAT.refresh(); }; const cp = $('#scampos'); if (cp) cp.onclick = () => { delete st.camPill; saveSettings(); if (window.CAMCHAT) { CAMCHAT.close(); const pl = document.getElementById('campill'); if (pl) pl.remove(); CAMCHAT._C.pill = null; CAMCHAT.refresh(); } renderMain(); }; } $('#sgmbtn').onchange = e => { st.gameMenuBtn = e.target.checked; applySettings(); toast(e.target.checked ? 'The ⚙ Menu button shows in full-screen modes.' : 'The ⚙ Menu button is hidden.'); }; $('#smictest').onclick = () => openMicTest(); $('#scard4').onchange = e => { st.card2 = !e.target.checked; window.CARD2 = st.card2; saveSettings(); }; $('#sroompop').onchange = e => { st.roomPops = e.target.checked; saveSettings(); }; $('#shdcut').onchange = e => { st.hdCut = e.target.value; saveSettings(); }; $('#slook').onchange = e => { st.lookMode = e.target.value; saveSettings(); }; $('#slowres').onchange = e => { st.lowRes = e.target.checked; saveSettings(); toast('Takes effect the next time a 3D view opens.'); };
   wireStanding($('#main'));
   $('#spaper').onchange = e => { st.paperPop = e.target.checked; applySettings(); };
   $('#sevs').onchange = e => { st.eventSlow = e.target.checked; applySettings(); };

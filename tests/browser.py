@@ -416,6 +416,18 @@ def steps(pg, name):
         if pg.evaluate("document.documentElement.scrollWidth") > pg.evaluate("window.innerWidth") + 2: errors.append(f'{name}: the money breakdown is wider than the screen')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     except Exception as ex: errors.append(f'{name}: money breakdown: {ex}')
+    try:   # v0.278: talking to CAM
+        pg.wait_for_selector('#campill', timeout=6000); pg.click('#campill'); pg.wait_for_selector('.camwin .camin', timeout=4000); pg.wait_for_timeout(500)
+        for q in ["How do I wake people?", "Tell me a joke", "who's free", "damn you"]:
+            pg.fill('.camin', q); pg.press('.camin', 'Enter'); pg.wait_for_timeout(200)
+        n = pg.locator('.cammsg.cam').count()
+        if n < 5: errors.append(f'{name}: CAM answered only {n} times')
+        if 'damn you' in pg.locator('.cammsg.cam').last.inner_text().lower(): errors.append(f'{name}: CAM repeated the player\'s words')
+        pg.locator('.camnext').first.click(); pg.wait_for_timeout(200)
+        pg.screenshot(path=f'{SHOTS}/{name}_5s_camchat.png', full_page=False)
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+        if pg.locator('.camwin').count(): errors.append(f'{name}: Esc did not close the CAM chat')
+    except Exception as ex: errors.append(f'{name}: CAM chat: {ex}')
     try:   # v0.271: TV anywhere: the pocket TV in the live view, popped out, and off
         pg.keyboard.press('Escape'); pg.evaluate("document.querySelector('#mdbtn').click()"); pg.wait_for_selector('#mdurl'); pg.fill('#mdurl', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); pg.click('#mdgo'); pg.wait_for_timeout(600)
         if not pg.locator('#ptv iframe').count(): errors.append(f'{name}: the pocket TV did not start')

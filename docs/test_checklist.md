@@ -9,6 +9,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.278 (talking to CAM)
+- [ ] The CAM pill: drag it around; reload: it stays put. Tap: the chat opens beside it.
+- [ ] Ask "how do I build a corridor", "tell me a joke", "who's free", "where is <a craft>", "who is <a crew member>", "how much money do we have". Take me there and Open card buttons work.
+- [ ] Not what I'm looking for gives another answer each time, then suggestions.
+- [ ] Ask about the Gale, Earth, CAM itself: Story found counts up.
+- [ ] Settings: hide the pill; put it back in its corner. Phone: the window fits and the keyboard doesn't cover the box.
 ## v0.277 (send from anywhere, our ships on the map)
 - [ ] Base a craft at a colony. Answer a call: it's listed "from <colony>", with its time; send it without picking crew. Afterwards it goes back to the colony.
 - [ ] Space → Map: "Our ships away" lists every craft away with its Card; the map shows ▲ and ■ markers with names; tapping one opens its card; the checkbox hides them.

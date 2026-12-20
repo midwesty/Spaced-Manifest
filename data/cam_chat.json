@@ -1,0 +1,2878 @@
+{
+ "_about": "v0.278: CAM's chat. intents: q = phrases and words that point to it; a = answers (cycled, no repeats until all used); go = Take me there (tab:seg, money, menu, manifest, ship, ship:fleet); fn = a live answer from the game (craft, person, free, waiting, money, res, best, count, here, colonies, time, sick, me, mood, coin, dice, number, trip); lore = a story piece CAM unlocks. Handbook tips are searched too. CAM never repeats what the player typed.",
+ "_placeholder": true,
+ "intents": [
+  {
+   "id": "h0",
+   "cat": "help",
+   "q": [
+    "wake",
+    "wake up",
+    "revive",
+    "sleeper",
+    "sleepers",
+    "who to wake",
+    "cryo",
+    "thaw"
+   ],
+   "a": [
+    "Open the Manifest: every sleeper is there with what they're good at. Tap someone and wake them. I'll suggest someone if you ask nicely, or even if you don't.",
+    "Waking is done from the Manifest. Pick a person, wake them, and expect a few days of wobbly legs before they're any use.",
+    "The Manifest lists all the sleepers. Each one you wake needs food, water and air every day, so wake for a reason, not for company."
+   ],
+   "go": "manifest"
+  },
+  {
+   "id": "h1",
+   "cat": "help",
+   "q": [
+    "pod failing",
+    "failing pod",
+    "pod failure",
+    "pods dying",
+    "pod decay"
+   ],
+   "a": [
+    "Failing pods are marked in the Manifest. Wake the people inside before the pod gives up, or build a cryo technician into the staffing plan to slow the decay.",
+    "Pods fail slowly, then all at once. The Manifest shows which ones. A cryo tech on duty buys time."
+   ],
+   "go": "manifest"
+  },
+  {
+   "id": "h2",
+   "cat": "help",
+   "q": [
+    "food",
+    "hungry",
+    "starving",
+    "eat",
+    "meals",
+    "farm",
+    "hydroponics",
+    "galley"
+   ],
+   "a": [
+    "Food grows in hydroponics and gets cooked in a galley. Build both, staff them, and keep an eye on the food number up top. If it says days, believe it.",
+    "Ship → Build: hydroponics for crops, a galley to turn them into meals. More mouths awake means more farms. Arithmetic is cruel like that.",
+    "Short on food? Build or staff hydroponics, trade for it at a market, or wake fewer people. I'd go with the first two."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "h3",
+   "cat": "help",
+   "q": [
+    "water",
+    "thirsty",
+    "water reclaimer",
+    "reclaim"
+   ],
+   "a": [
+    "Water comes from the water reclaimer. Build one, keep it staffed and repaired. Ice from mining helps too.",
+    "The water reclaimer recycles nearly everything. Nearly. Build another if the number keeps falling."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "h4",
+   "cat": "help",
+   "q": [
+    "air",
+    "oxygen",
+    "scrubber",
+    "breathe",
+    "co2"
+   ],
+   "a": [
+    "Air scrubbers keep everyone breathing. If air drops below 100%, build or repair scrubbers before people start getting creative about holding their breath.",
+    "Air is the one resource nobody negotiates about. Ship → Build → Air scrubber."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "h5",
+   "cat": "help",
+   "q": [
+    "power",
+    "energy",
+    "reactor",
+    "blackout",
+    "electricity"
+   ],
+   "a": [
+    "Power comes from the reactor. If you use more than it makes, rooms start failing. Build more reactor capacity or switch something off.",
+    "Top bar, Power: made versus used. Keep made higher. The reactor needs staff who know what they're doing, ideally."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "h6",
+   "cat": "help",
+   "q": [
+    "build",
+    "build a room",
+    "construct",
+    "new room",
+    "place room",
+    "rooms"
+   ],
+   "a": [
+    "Ship tab, then Build. Pick a room, place it on the deck, and connect it with a corridor. Rooms need metals and parts, and people to run them.",
+    "Building: Ship → Build. Every room needs a door onto a corridor or a walk-through room, or nobody can reach it. I've seen captains forget. I've said nothing. Until now."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "h7",
+   "cat": "help",
+   "q": [
+    "corridor",
+    "no access",
+    "cant reach",
+    "can't reach",
+    "door",
+    "unreachable"
+   ],
+   "a": [
+    "A room marked 'no access' isn't connected. Ship → Corridor, and draw a path to its door. Walk-through rooms like the galley or a park count as corridors.",
+    "Unreachable rooms are just very expensive decorations. Give them a corridor."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "h8",
+   "cat": "help",
+   "q": [
+    "lift",
+    "elevator",
+    "deck",
+    "new deck",
+    "another deck",
+    "upper deck",
+    "lower deck"
+   ],
+   "a": [
+    "Add a deck from the deck tabs (+ Add a deck). Place a lift on one deck and it gets a stop on every deck, so people can get between them.",
+    "Decks stack. Lifts connect them. Without a lift, the upper deck is a very lonely place."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "h9",
+   "cat": "help",
+   "q": [
+    "hull",
+    "exterior",
+    "outside",
+    "hull part",
+    "armor",
+    "armour",
+    "weapon",
+    "guns",
+    "engine"
+   ],
+   "a": [
+    "Ship → Exterior: hull parts, armour, guns, engines and the relay array all mount on the outside. Each has a spot it fits.",
+    "The outside of the ship is built in Exterior. Guns go where guns go. Engines go at the back, for reasons of physics and dignity."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "h10",
+   "cat": "help",
+   "q": [
+    "repair",
+    "broken",
+    "fix",
+    "damaged",
+    "condition"
+   ],
+   "a": [
+    "Broken rooms show in red. Staff the repair crew (engineering) and they'll get to it, or tap the room and use Repair.",
+    "Things break. Engineers fix them. Parts help. This is the whole of my wisdom on the matter."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "h11",
+   "cat": "help",
+   "q": [
+    "morale",
+    "mood",
+    "happy",
+    "unhappy",
+    "sad crew",
+    "upset"
+   ],
+   "a": [
+    "Morale comes from needs (food, sleep, fun), relationships, work they like and what's going on. Tap a person to see their moodlets and what's bothering them.",
+    "Unhappy crew? Check their moodlets on their card. Usually it's food, sleep, crowding, or someone they can't stand. Sometimes it's you."
+   ],
+   "go": "crew:people"
+  },
+  {
+   "id": "h12",
+   "cat": "help",
+   "q": [
+    "council",
+    "law",
+    "laws",
+    "vote",
+    "edict",
+    "edicts"
+   ],
+   "a": [
+    "Crew → Council: councillors, laws (wages, births, the captain's pay and more) and edicts. Laws change how the ship runs, and some people will have feelings about them.",
+    "The council passes laws. You can push them, but councillors remember being pushed."
+   ],
+   "go": "crew:council"
+  },
+  {
+   "id": "h13",
+   "cat": "help",
+   "q": [
+    "election",
+    "elections",
+    "campaign",
+    "politics",
+    "office"
+   ],
+   "a": [
+    "Elections and offices live with the council and, out in the galaxy, with factions. Winning office pays and opens doors. Losing is educational.",
+    "Politics: Crew → Council for the ship, Space → Factions for the wider galaxy."
+   ],
+   "go": "crew:council"
+  },
+  {
+   "id": "h14",
+   "cat": "help",
+   "q": [
+    "job",
+    "jobs",
+    "duty",
+    "duties",
+    "assign",
+    "work",
+    "shift"
+   ],
+   "a": [
+    "Tap a person, then pick their duty. Crew → Staffing shows every job at once, who's on it and what's short.",
+    "Duties: from a person's card, or all together in Crew → Staffing. The red ones are short-handed."
+   ],
+   "go": "crew:staffing"
+  },
+  {
+   "id": "h15",
+   "cat": "help",
+   "q": [
+    "staffing",
+    "short staffed",
+    "understaffed",
+    "who works where",
+    "staffing board"
+   ],
+   "a": [
+    "Crew → Staffing is the board: every job, how many it needs, who's on it. Fill the gaps from there.",
+    "The staffing board tells you where you're short. It's very honest. I like it."
+   ],
+   "go": "crew:staffing"
+  },
+  {
+   "id": "h16",
+   "cat": "help",
+   "q": [
+    "mission",
+    "missions",
+    "away mission",
+    "away team",
+    "explore",
+    "scan"
+   ],
+   "a": [
+    "Space → Missions: away teams, scans and requests. Pick a target, a team, supplies, and send them.",
+    "Missions go out from Space → Missions. Bring people who can do the job and come back. In that order of importance, roughly."
+   ],
+   "go": "missions:missions"
+  },
+  {
+   "id": "h17",
+   "cat": "help",
+   "q": [
+    "star map",
+    "map",
+    "travel",
+    "fly",
+    "go to",
+    "course",
+    "jump",
+    "set course",
+    "systems"
+   ],
+   "a": [
+    "Space → Star map. Tap a star, then travel. The dashed ring is your sensor range; the line shows the route and how long it takes.",
+    "To go somewhere: Space → Star map, pick a system, set course. I'll do the driving."
+   ],
+   "go": "missions:map"
+  },
+  {
+   "id": "h18",
+   "cat": "help",
+   "q": [
+    "relay",
+    "relays",
+    "relay point",
+    "relay array",
+    "hop"
+   ],
+   "a": [
+    "Relays make long trips short: a system with a relay is a hop away (about six hours) from anywhere. Mount a relay array on the hull and our own ship counts as one for our craft coming home.",
+    "Relay points show on the star map with a little zigzag. Hop to them; walk the rest."
+   ],
+   "go": "missions:map"
+  },
+  {
+   "id": "h19",
+   "cat": "help",
+   "q": [
+    "fuel",
+    "out of fuel",
+    "refuel",
+    "no fuel"
+   ],
+   "a": [
+    "Fuel comes from mining, trade and refineries. Every jump and craft trip burns it. The star map and Send screens say how much before you commit.",
+    "Low on fuel? Buy it at a market, mine it, or stop flying in circles. I say that with love."
+   ],
+   "go": "missions:market"
+  },
+  {
+   "id": "h20",
+   "cat": "help",
+   "q": [
+    "distress",
+    "distress call",
+    "call for help",
+    "raiders attacking",
+    "help call"
+   ],
+   "a": [
+    "Space → Comms lists distress calls. Answer one to open the Send screen: pick craft and crew, see the time and the odds, and send.",
+    "Distress calls pay well and make friends. Space → Comms. Don't dawdle: they don't last."
+   ],
+   "go": "missions:comms"
+  },
+  {
+   "id": "h21",
+   "cat": "help",
+   "q": [
+    "rescue",
+    "wreck",
+    "survivors",
+    "wrecks"
+   ],
+   "a": [
+    "Wrecks with survivors show in Space → Comms. Send a craft with seats, or take the ship. Rescued people can join us or go home.",
+    "Rescues need seats more than guns. Pick a roomy craft."
+   ],
+   "go": "missions:comms"
+  },
+  {
+   "id": "h22",
+   "cat": "help",
+   "q": [
+    "flight plan",
+    "flight plans",
+    "divert",
+    "add a stop",
+    "stops",
+    "reroute"
+   ],
+   "a": [
+    "Craft out on a call have a flight plan. On their card: Divert now, add a stop Next or Last, reorder with the arrows, or cancel one. Each stop says if it's in time.",
+    "Flight plans: a craft can do several calls in one trip. Open its card from Ship → Fleet or the star map."
+   ],
+   "go": "ship:fleet"
+  },
+  {
+   "id": "h23",
+   "cat": "help",
+   "q": [
+    "craft",
+    "shuttle",
+    "fighter",
+    "gunship",
+    "freighter",
+    "build a craft",
+    "shipyard",
+    "refit"
+   ],
+   "a": [
+    "Ship → Fleet: build craft in the shipyard, refit their modules, and see where each one is. Each craft needs a berth in a docking bay.",
+    "Craft are built and refitted in Ship → Fleet. Cockpit at the nose, engines at the stern. They're picky."
+   ],
+   "go": "ship:fleet"
+  },
+  {
+   "id": "h24",
+   "cat": "help",
+   "q": [
+    "fleet ops",
+    "where are my craft",
+    "out now",
+    "craft card",
+    "our ships"
+   ],
+   "a": [
+    "Ship → Fleet shows Out now: every craft that's away, what it's doing and when it's back. Each one has a Card with its map and orders. The star map shows them too.",
+    "Our ships away are listed under the star map and on Ship → Fleet. Tap Card for the details."
+   ],
+   "go": "ship:fleet"
+  },
+  {
+   "id": "h25",
+   "cat": "help",
+   "q": [
+    "colony",
+    "colonies",
+    "settle",
+    "found a colony",
+    "planet",
+    "outpost"
+   ],
+   "a": [
+    "Space → Colonies. Found one on a planet you've scanned, send settlers and supplies, and it grows on its own, with a bit of help.",
+    "Colonies start small and hungry. Space → Colonies, then keep the supply runs coming."
+   ],
+   "go": "missions:colonies"
+  },
+  {
+   "id": "h26",
+   "cat": "help",
+   "q": [
+    "freight",
+    "supply run",
+    "cargo",
+    "ship goods",
+    "send supplies"
+   ],
+   "a": [
+    "Colony freight: a colony's Freight card, with a craft based there. Supply runs from the ship: Space → Colonies → the colony → Send supplies.",
+    "Moving cargo is freight. Base a craft at a colony and it can haul between colonies and us."
+   ],
+   "go": "missions:colonies"
+  },
+  {
+   "id": "h27",
+   "cat": "help",
+   "q": [
+    "trade",
+    "market",
+    "buy",
+    "sell",
+    "prices",
+    "merchant"
+   ],
+   "a": [
+    "Space → Market shows prices across the galaxy. Buy low at one market, sell high at another. The hold has limited room, so choose well.",
+    "Trading: stations and colonies have markets. Space → Market compares them. Buy cheap, haul, sell dear. Repeat until rich or bored."
+   ],
+   "go": "missions:market"
+  },
+  {
+   "id": "h28",
+   "cat": "help",
+   "q": [
+    "money",
+    "credits",
+    "treasury",
+    "income",
+    "earnings",
+    "breakdown",
+    "where does money go",
+    "finances"
+   ],
+   "a": [
+    "Crew → Credits → Breakdown shows where every credit came from and went: ship, captain or crew, by week, with ways you haven't tried yet.",
+    "The money breakdown lives on the Credits screen. It's the most honest screen on the ship."
+   ],
+   "go": "money"
+  },
+  {
+   "id": "h29",
+   "cat": "help",
+   "q": [
+    "salary",
+    "my pay",
+    "captain pay",
+    "pay myself",
+    "borrow",
+    "loan"
+   ],
+   "a": [
+    "Your own pay is on the money breakdown, Captain view: set it, hold it, or borrow from the treasury. The crew notice, of course.",
+    "You can set your own salary up to what the council allows. Greed is visible from orbit."
+   ],
+   "go": "money"
+  },
+  {
+   "id": "h30",
+   "cat": "help",
+   "q": [
+    "business",
+    "shop",
+    "store",
+    "crew business",
+    "open a business"
+   ],
+   "a": [
+    "Crew open their own businesses in rooms with stalls. You can back one for a cut. Crew → Credits lists them.",
+    "Businesses: ambitious crew open them on their own, or you can deal them in. Crew → Credits."
+   ],
+   "go": "crew:economy"
+  },
+  {
+   "id": "h31",
+   "cat": "help",
+   "q": [
+    "company",
+    "found a company",
+    "headquarters",
+    "hq"
+   ],
+   "a": [
+    "You can found a company at a station: it runs warehouses, sales offices and more, and sells what you make. Look for it at a station's offices.",
+    "A company is how the ship does business with the galaxy. Stations are where you start one."
+   ],
+   "go": "missions:map"
+  },
+  {
+   "id": "h32",
+   "cat": "help",
+   "q": [
+    "front",
+    "fronts",
+    "launder",
+    "laundering",
+    "dirty money"
+   ],
+   "a": [
+    "Fronts handle the shady side: rackets, dirty money and the rest. Dirty money gets cleaned through your company, for a cut.",
+    "Laundering: a front's dirty money goes through your company and comes out clean, minus the cut. I didn't tell you this."
+   ],
+   "go": "missions:map"
+  },
+  {
+   "id": "h33",
+   "cat": "help",
+   "q": [
+    "faction",
+    "factions",
+    "standing",
+    "reputation",
+    "rep"
+   ],
+   "a": [
+    "Space → Factions: who runs what and how they feel about you. Standing changes prices, jobs and who's happy to see you.",
+    "Factions remember. Space → Factions shows where you stand."
+   ],
+   "go": "missions:factions"
+  },
+  {
+   "id": "h34",
+   "cat": "help",
+   "q": [
+    "heat",
+    "bounty",
+    "wanted",
+    "investigator",
+    "police"
+   ],
+   "a": [
+    "Heat is how much attention your shady deeds have earned. Too much and bounties go up and investigators come calling. It cools off with time and good behaviour.",
+    "If you're wanted, lie low, pay it off, or be very good at running."
+   ],
+   "go": "missions:factions"
+  },
+  {
+   "id": "h35",
+   "cat": "help",
+   "q": [
+    "captive",
+    "captives",
+    "prisoner",
+    "prisoners",
+    "brig",
+    "ransom"
+   ],
+   "a": [
+    "Captives can be handed over for a bounty, held for ransom, or recruited if they're willing. The brig keeps them in one place.",
+    "Prisoners: Crew → Authority. Turning them in is legal. Ransom is not. Your call."
+   ],
+   "go": "crew:authority"
+  },
+  {
+   "id": "h36",
+   "cat": "help",
+   "q": [
+    "battle",
+    "fight",
+    "combat",
+    "attack",
+    "raiders",
+    "raid",
+    "pirates"
+   ],
+   "a": [
+    "Battles are turn-based: pick moves, aim, and use the crew you posted. Raids on the ship are automatic unless you take it to battle.",
+    "When raiders come, guns and armour help, armed craft at home help, and luck helps most of all."
+   ],
+   "go": "missions:comms"
+  },
+  {
+   "id": "h37",
+   "cat": "help",
+   "q": [
+    "battle limit",
+    "too many battles",
+    "daily battles"
+   ],
+   "a": [
+    "There's a limit on battles you start each day. Hailed raiders, threats and fights that find you don't count against it.",
+    "The battle limit is per day and only for fights you pick. The ones that pick you are free. Lucky you."
+   ]
+  },
+  {
+   "id": "h38",
+   "cat": "help",
+   "q": [
+    "automach",
+    "automachs",
+    "robot",
+    "robots",
+    "robotics bay",
+    "droid"
+   ],
+   "a": [
+    "Crew → AutoMachs. Build them in a Robotics bay (two per bay), refit their parts, and put them to work or into the Scrap Pit.",
+    "AutoMachs are robots that work and fight. They don't eat. They do get ideas, eventually."
+   ],
+   "go": "crew:automachs"
+  },
+  {
+   "id": "h39",
+   "cat": "help",
+   "q": [
+    "scrap pit",
+    "pit",
+    "pit fight",
+    "robot fight",
+    "arena"
+   ],
+   "a": [
+    "The Scrap Pit is at your Game Room: your AutoMachs fight in the dome, duel by duel or wave by wave in the Gauntlet. Bets go through the captain's own wallet.",
+    "Scrap Pit: robots, a dome, a grinder in the middle. Very wholesome."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "h40",
+   "cat": "help",
+   "q": [
+    "hull running",
+    "race",
+    "racing",
+    "runner",
+    "hull run"
+   ],
+   "a": [
+    "Hull Running races across a ship's hull. Sign up at your bar in the Game Room. The Prototypes in the Menu have a practice race too.",
+    "Racing round the outside of a moving ship. Who thought of this? Never mind, I know who."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "h41",
+   "cat": "help",
+   "q": [
+    "game room",
+    "bar",
+    "lounge",
+    "poker",
+    "blackjack",
+    "roulette",
+    "pool",
+    "cards",
+    "casino"
+   ],
+   "a": [
+    "Build a lounge, bar or similar venue and enter it from its card to walk around in 3D: cards, pool, the jukebox, the TV and friends.",
+    "The Game Room is where the crew unwind and lose their wages. Enter it from the venue card on the Ship tab."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "h42",
+   "cat": "help",
+   "q": [
+    "jukebox",
+    "music",
+    "song",
+    "songs",
+    "tv",
+    "youtube",
+    "video",
+    "pocket tv"
+   ],
+   "a": [
+    "📺 in the top bar plays YouTube links or jukebox songs anywhere. The Game Room has its own shared TV and jukebox.",
+    "Music and video: the 📺 button up top. Saved and recent links are kept for you."
+   ]
+  },
+  {
+   "id": "h43",
+   "cat": "help",
+   "q": [
+    "animal",
+    "animals",
+    "pets",
+    "livestock",
+    "breed",
+    "breeding",
+    "husbandry"
+   ],
+   "a": [
+    "Crew → Animals: herds, pets, the lab and breeding. Register a true-breeding line and you can sell it.",
+    "Animals: feed them, breed them, name them, occasionally regret them. Crew → Animals."
+   ],
+   "go": "crew:animals"
+  },
+  {
+   "id": "h44",
+   "cat": "help",
+   "q": [
+    "exposure",
+    "mutation",
+    "mutations",
+    "radiation",
+    "splice",
+    "splicing",
+    "genetics",
+    "genes"
+   ],
+   "a": [
+    "Exposure changes animals and people over time, tier by tier. The lab can splice and stabilise lines. Crew → Animals has the lab bench.",
+    "Mutations stack with exposure. Some are useful. Some are ears."
+   ],
+   "go": "crew:animals"
+  },
+  {
+   "id": "h45",
+   "cat": "help",
+   "q": [
+    "sick",
+    "sickness",
+    "illness",
+    "disease",
+    "medical",
+    "med bay",
+    "doctor",
+    "injured",
+    "hurt"
+   ],
+   "a": [
+    "Crew → Health shows who's sick or hurt. A staffed med bay speeds recovery and revivals.",
+    "Sick crew need a med bay and someone with medicine skill. Chicken soup is optional."
+   ],
+   "go": "crew:health"
+  },
+  {
+   "id": "h46",
+   "cat": "help",
+   "q": [
+    "save",
+    "export",
+    "import",
+    "backup",
+    "autosave",
+    "load game"
+   ],
+   "a": [
+    "Menu → Save: save now, export a file, import one, or restore an older autosave. The game saves itself every day too.",
+    "Saving: Menu tab. Export a file to move between phone and computer."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "h47",
+   "cat": "help",
+   "q": [
+    "settings",
+    "options",
+    "sound",
+    "volume",
+    "accessibility",
+    "text size",
+    "reduce motion",
+    "captions"
+   ],
+   "a": [
+    "Menu → Seeing, hearing and controls, and Settings: text size, motion, captions, sound, colours and the rest. Even inside a race, ⚙ Menu gets you there.",
+    "Settings live in the Menu. If something's hard to see or hear, there's probably a switch for it."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "h48",
+   "cat": "help",
+   "q": [
+    "switch",
+    "switches",
+    "turn off",
+    "disable",
+    "systems on off"
+   ],
+   "a": [
+    "Menu → Settings → switches turns whole systems on or off: sickness, crime, factions, the money breakdown and plenty more.",
+    "Most systems have a switch in the Menu. Don't turn me off, though. I'm not on the list."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "h49",
+   "cat": "help",
+   "q": [
+    "fleet",
+    "friends",
+    "multiplayer",
+    "fleet sheet",
+    "fleetmates",
+    "online",
+    "join"
+   ],
+   "a": [
+    "The fleet links your game with friends' ships: mail, gifts, visits, shared calls and jobs. Space → Comms once you've joined.",
+    "Fleetmates are other captains, played by real people. They're mostly friendly."
+   ],
+   "go": "missions:comms"
+  },
+  {
+   "id": "h50",
+   "cat": "help",
+   "q": [
+    "visit",
+    "visiting",
+    "visit a friend",
+    "friend's ship"
+   ],
+   "a": [
+    "You can visit fleetmates' ships and their open bars and rooms from Space → Comms or the fleet lists.",
+    "Visiting is polite. Wipe your boots."
+   ],
+   "go": "missions:comms"
+  },
+  {
+   "id": "h51",
+   "cat": "help",
+   "q": [
+    "inbox",
+    "mail",
+    "messages",
+    "needs you",
+    "notifications"
+   ],
+   "a": [
+    "✉ in the top bar is the inbox: what needs you, what's under way, and mail from the fleet.",
+    "The inbox counts only what still needs you. When it's empty, enjoy it."
+   ]
+  },
+  {
+   "id": "h52",
+   "cat": "help",
+   "q": [
+    "records",
+    "stats",
+    "statistics",
+    "history",
+    "achievements"
+   ],
+   "a": [
+    "Log → Records keeps the ship's stats and bests. Log → Challenges has goals with rewards.",
+    "Records: Log tab. A good place to admire your own numbers."
+   ],
+   "go": "log:records"
+  },
+  {
+   "id": "h53",
+   "cat": "help",
+   "q": [
+    "challenge",
+    "challenges",
+    "reward",
+    "rewards",
+    "goals",
+    "quests"
+   ],
+   "a": [
+    "Log → Challenges: goals with rewards to claim. A badge on the Log tab means one is ready.",
+    "Challenges pay out. Claim them before they get lonely."
+   ],
+   "go": "log:chal"
+  },
+  {
+   "id": "h54",
+   "cat": "help",
+   "q": [
+    "handbook",
+    "help",
+    "manual",
+    "guide",
+    "how to play",
+    "tutorial"
+   ],
+   "a": [
+    "Log → Handbook has every tip and explanation in one place. I'm also here, obviously.",
+    "The Handbook is in the Log tab. Or ask me. I'm faster and I have opinions."
+   ],
+   "go": "log:handbook"
+  },
+  {
+   "id": "h55",
+   "cat": "help",
+   "q": [
+    "tips",
+    "tip",
+    "show tips again",
+    "reset tips",
+    "walkthrough"
+   ],
+   "a": [
+    "Menu → Settings can show every tip again or restart my walkthrough from the beginning.",
+    "Tips come up the first time you open each screen. You can reset them in the Menu."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "h56",
+   "cat": "help",
+   "q": [
+    "photo",
+    "photo mode",
+    "screenshot",
+    "picture"
+   ],
+   "a": [
+    "Photo mode is in the Ship tab's view controls: hide the interface, pick a filter, take your picture.",
+    "Say cheese. Photo mode lives on the Ship tab."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "h57",
+   "cat": "help",
+   "q": [
+    "live view",
+    "mini view",
+    "corner view",
+    "follow someone",
+    "ride along",
+    "first person"
+   ],
+   "a": [
+    "The live view in the corner shows inside, outside or space. Follow a person, ride along, or go first person.",
+    "The corner view is for keeping an eye on things. I keep an eye on everything, but I'm not showing off."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "h58",
+   "cat": "help",
+   "q": [
+    "paper",
+    "news",
+    "newspaper",
+    "headlines"
+   ],
+   "a": [
+    "Log → Paper is the ship's newspaper. News can lift or sink the mood.",
+    "The paper is written by the crew. Accuracy varies."
+   ],
+   "go": "log:paper"
+  },
+  {
+   "id": "h59",
+   "cat": "help",
+   "q": [
+    "station",
+    "stations",
+    "space station",
+    "dock",
+    "docking"
+   ],
+   "a": [
+    "Stations have markets, offices and services. Dock at one by travelling to its system. You can build your own stations too.",
+    "Stations are where the galaxy does its shopping."
+   ],
+   "go": "missions:map"
+  },
+  {
+   "id": "h60",
+   "cat": "help",
+   "q": [
+    "seed ship",
+    "seed ships"
+   ],
+   "a": [
+    "Seed ships carry sleepers and supplies out to found colonies far away. They're built and launched from the docking bay.",
+    "A seed ship is a small ark. Very brave. Slightly cramped."
+   ],
+   "go": "ship:fleet"
+  },
+  {
+   "id": "h61",
+   "cat": "help",
+   "q": [
+    "lease",
+    "leases",
+    "tenant",
+    "rent a room",
+    "hire a team",
+    "hired team"
+   ],
+   "a": [
+    "Leases let other companies rent rooms or berths from us, and hired teams guard and work for a fee. Look for leases on the Ship tab and at stations.",
+    "Renting out a room pays every week. Tenants also have opinions about the plumbing."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "h62",
+   "cat": "help",
+   "q": [
+    "shore leave",
+    "leave",
+    "vacation",
+    "holiday"
+   ],
+   "a": [
+    "Shore leave lets the crew go ashore at a station or colony to rest and spend. Their mood thanks you.",
+    "Everyone needs a day off. Even you. Not me, though."
+   ],
+   "go": "missions:map"
+  },
+  {
+   "id": "h63",
+   "cat": "help",
+   "q": [
+    "fleet service",
+    "civilian",
+    "civilians",
+    "rank",
+    "enlist",
+    "sign up"
+   ],
+   "a": [
+    "Crew are either in fleet service (ranks, orders) or civilians (their own lives, lower pay). Crew → Service.",
+    "Fleet service means ranks and duty. Civilians just live here. Both eat."
+   ],
+   "go": "crew:service"
+  },
+  {
+   "id": "h64",
+   "cat": "help",
+   "q": [
+    "relationship",
+    "relationships",
+    "romance",
+    "love",
+    "dating",
+    "marriage",
+    "baby",
+    "babies",
+    "family"
+   ],
+   "a": [
+    "Crew make friends, fall in love, argue and have families on their own. Their cards show who matters to them. Births follow the council's law.",
+    "Romance aboard is common. Privacy aboard is rare."
+   ],
+   "go": "crew:people"
+  },
+  {
+   "id": "h65",
+   "cat": "help",
+   "q": [
+    "story",
+    "storyline",
+    "storylines",
+    "stories"
+   ],
+   "a": [
+    "Log → Stories follows what's happening between people: feuds, romances, careers. Follow one to keep up.",
+    "The crew write their own stories. I just keep the files."
+   ],
+   "go": "log:stories"
+  },
+  {
+   "id": "h66",
+   "cat": "help",
+   "q": [
+    "prototype",
+    "prototypes",
+    "practice",
+    "test race"
+   ],
+   "a": [
+    "Menu → Prototypes has early tests of where the game is heading: a practice race and a Pit fight. They don't touch your save.",
+    "Prototypes are where new ideas go to be poked."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "h67",
+   "cat": "help",
+   "q": [
+    "what's new",
+    "whats new",
+    "update",
+    "updates",
+    "changes",
+    "patch notes"
+   ],
+   "a": [
+    "Menu → What's new shows every change since your last visit.",
+    "There's always something new. Menu → What's new."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "h68",
+   "cat": "help",
+   "q": [
+    "bug",
+    "report a bug",
+    "broken game",
+    "glitch",
+    "error"
+   ],
+   "a": [
+    "Menu → Copy details for a bug report copies what helps track it down. Send that along with what you were doing.",
+    "Found a bug? Menu has a button that copies the details. I'll pretend it wasn't me."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "h69",
+   "cat": "help",
+   "q": [
+    "speed",
+    "pause",
+    "fast forward",
+    "slow down",
+    "time speed"
+   ],
+   "a": [
+    "The speed buttons are top right: pause, 1×, 2×, 4×, 8×. Life speed (real minutes per game day) is in Settings.",
+    "Pause is top right. Time waits for no one, except when you press that."
+   ]
+  },
+  {
+   "id": "h70",
+   "cat": "help",
+   "q": [
+    "manifest",
+    "crew list",
+    "list of people",
+    "everyone"
+   ],
+   "a": [
+    "The Manifest lists everyone aboard, awake or asleep, with filters and sorting.",
+    "The Manifest: names, skills, pods, secrets. Some files are still corrupted. We'll get there."
+   ],
+   "go": "manifest"
+  },
+  {
+   "id": "h71",
+   "cat": "help",
+   "q": [
+    "skill",
+    "skills",
+    "train",
+    "training",
+    "learn"
+   ],
+   "a": [
+    "People get better at what they do by doing it. Training duty speeds it up. Their card shows every skill.",
+    "Skills grow with work and training. Nobody wakes up an expert, except in their own opinion."
+   ],
+   "go": "crew:people"
+  },
+  {
+   "id": "h72",
+   "cat": "help",
+   "q": [
+    "department",
+    "departments",
+    "head of department",
+    "heads"
+   ],
+   "a": [
+    "Departments group duties: command, engineering, science, medical and more. Heads lead them and earn more under some wage laws.",
+    "Every department needs a head. Preferably one who isn't asleep."
+   ],
+   "go": "crew:staffing"
+  },
+  {
+   "id": "h73",
+   "cat": "help",
+   "q": [
+    "peoples",
+    "natives",
+    "native",
+    "village",
+    "villages",
+    "aliens"
+   ],
+   "a": [
+    "Space → Peoples: the peoples we've met. Their villages trade, and their attitude to us changes with what we do.",
+    "We're not alone out here. Be polite. They were here first."
+   ],
+   "go": "missions:peoples"
+  },
+  {
+   "id": "h74",
+   "cat": "help",
+   "q": [
+    "codex",
+    "species",
+    "discovery",
+    "discoveries",
+    "catalog"
+   ],
+   "a": [
+    "Space → Codex keeps every species and discovery we've logged.",
+    "The Codex: everything we've found, neatly filed. My favourite drawer."
+   ],
+   "go": "missions:codex"
+  },
+  {
+   "id": "h75",
+   "cat": "help",
+   "q": [
+    "portal",
+    "portals",
+    "other galaxy",
+    "wormhole"
+   ],
+   "a": [
+    "Portals link galaxies. Fleetmates' galaxies show on the map when their portal is open.",
+    "Portals are doors to other galaxies. Knock first."
+   ],
+   "go": "missions:map"
+  },
+  {
+   "id": "h76",
+   "cat": "help",
+   "q": [
+    "interdiction",
+    "interdict",
+    "pulled out",
+    "hunted"
+   ],
+   "a": [
+    "Interdiction is when someone pulls a ship out of a jump: hunters after a bounty, or raiders. Heat makes it likelier.",
+    "If you get pulled out of a jump, someone wanted to talk. Usually with guns."
+   ],
+   "go": "missions:factions"
+  },
+  {
+   "id": "h77",
+   "cat": "help",
+   "q": [
+    "smuggle",
+    "smuggling",
+    "contraband"
+   ],
+   "a": [
+    "Smuggling pays more and risks more: contraband in the hold can get you searched and fined.",
+    "Contraband is just cargo with a story."
+   ],
+   "go": "missions:market"
+  },
+  {
+   "id": "h78",
+   "cat": "help",
+   "q": [
+    "menu button",
+    "settings in game",
+    "change volume in race"
+   ],
+   "a": [
+    "Inside races, the Pit, battles and the Game Room, ⚙ Menu opens the normal Menu without leaving.",
+    "The little ⚙ Menu button is there so you can turn the music down without losing your race."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "h79",
+   "cat": "help",
+   "q": [
+    "captain",
+    "successor",
+    "next captain",
+    "captain line",
+    "heir",
+    "retire"
+   ],
+   "a": [
+    "The captain line passes on when you retire or die. Train a successor so the ship doesn't pick someone awkward.",
+    "Captains come and go. The ship stays. So do I."
+   ]
+  },
+  {
+   "id": "f0",
+   "cat": "fun",
+   "q": [
+    "joke",
+    "tell me a joke",
+    "funny",
+    "make me laugh",
+    "another joke",
+    "pun"
+   ],
+   "a": [
+    "Why did the sun skip university? It already had a million degrees.",
+    "I tried to write a joke about the vacuum of space. It didn't land. It didn't do anything, really.",
+    "How do you organise a party in space? You planet.",
+    "What do you call a tick on the moon? A luna-tick.",
+    "Why did the cow go to orbit? To see the moooon. I apologise to the cow.",
+    "The reactor told me a joke about fusion. It was a bit heavy.",
+    "Why don't astronauts get hungry after launch? They've just had a big launch.",
+    "What's a robot's favourite snack? Computer chips. I'll be here all voyage. Literally.",
+    "How does a black hole say goodbye? It doesn't. You just never hear from it again.",
+    "Why did the comet break up with the asteroid? It needed space. And a tail of its own.",
+    "I'd tell you a joke about the cryo bay, but it's a little cold.",
+    "What do you call a sleeper who won't wake up? Pod-estrian. No, that's terrible. Forget it.",
+    "Why was the air scrubber so calm? It knew how to take a deep breath.",
+    "Two antennas met on a roof, fell in love and got married. The ceremony was dull. The reception was excellent.",
+    "What did the hull plate say to the micrometeorite? Nothing. It was too impacted.",
+    "How many engineers does it take to change a light? None. They'll tell you it's a design feature.",
+    "Why did the AutoMach cross the corridor? It was programmed to. Next question.",
+    "What's the ship's favourite music? Something with a good bass line. Bass. Base. Space base. I'm sorry.",
+    "Why did the galley chef quit? He couldn't find the thyme.",
+    "Knock knock. Who's there? Cargo. Cargo who? Cargo beep beep. That's how it goes in your language, I'm told.",
+    "What did Mars say to Saturn? Give me a ring sometime.",
+    "I asked the hydroponics bay how it was doing. It said it was growing on me.",
+    "Why are pilots so good at parties? They know how to make an entrance. And a docking.",
+    "My favourite constellation is the one shaped like a captain asking me for jokes.",
+    "What's the loudest thing in space? A captain who forgot to pause.",
+    "Why did the star get detention? It wouldn't stop twinkling in class.",
+    "How do you know the moon is full? It refuses dessert.",
+    "The relay array and the reactor had an argument. The reactor won. It had more energy.",
+    "What's an AI's favourite exercise? Running. Programs, mostly.",
+    "Why don't we play hide and seek with the sensors? Good luck hiding from me.",
+    "What do planets like to read? Comet books.",
+    "I was going to make a joke about recycled water, but you've probably heard it before.",
+    "Why did the photon refuse to check a bag? It was travelling light.",
+    "How do engineers fix a broken pizza? With tomato paste.",
+    "What's the Gale's favourite day of the week? Sunday. All the others are a bit far from any sun.",
+    "A neutron walks into a bar and asks how much for a drink. The bartender says: for you, no charge.",
+    "What did the asteroid say to the captain? Nothing. It just ran into you.",
+    "Why did the scientist put the reactor manual in the freezer? To keep the fission fresh.",
+    "What do you call a lazy spaceship? A slacker... a slacktor... I had this one, I promise.",
+    "Why don't sleepers tell jokes in their pods? Their delivery is frozen.",
+    "My last captain asked me to be funnier. I said I'd run the numbers. The numbers declined.",
+    "Where do aliens keep their sandwiches? In a launch box.",
+    "What's an engineer's favourite dance? The robot. Obviously.",
+    "Why was the space station so tidy? It had zero gravity for clutter.",
+    "What do you call a captain who never wakes anyone? Lonely. Also hungry, eventually.",
+    "I know a joke about the airlock, but you'd have to be outside to get it.",
+    "Why did the chef cook in space? The kitchen was out of this world.",
+    "What did one pod say to the other? Chill.",
+    "Why did the hologram fail its exam? It couldn't project confidence.",
+    "What's the difference between me and a toaster? The toaster doesn't judge your breakfast."
+   ]
+  },
+  {
+   "id": "f1",
+   "cat": "fun",
+   "q": [
+    "story",
+    "tell me a story",
+    "bedtime story",
+    "once upon a time",
+    "tale"
+   ],
+   "a": [
+    "Once there was a ship so old it forgot where it was going. So it kept going anyway, and woke someone to help it decide. The end. It's autobiographical.",
+    "A tiny robot once tried to sweep the whole ship in one night. It got as far as the galley, found a crumb the size of a planet, and decided that was enough adventure for one life.",
+    "There was a star that was too shy to shine. Every other star was brighter. Then one night a lost ship needed a light exactly that dim to find its way home. Shy stars have their uses.",
+    "A captain once asked me for a story every night for a year. On the last night I said, 'You've heard them all.' She said, 'Then tell me the first one again.' So I did.",
+    "Long ago, a pilot named a moon after her cat. The cat was unimpressed. The moon, I'm told, was flattered.",
+    "There was once a farmer in the hydroponics bay who talked to his tomatoes. Everyone laughed. His tomatoes were the best on the ship. Nobody laughs now. They just talk to their tomatoes.",
+    "Two sleepers in neighbouring pods dreamed the same dream for two hundred years: a beach. When they woke, they met, and argued about the colour of the sand. They're married now. They still argue about the sand.",
+    "An AutoMach once asked me what a dream was. I said it's what happens when a mind keeps working with nobody watching. It said, 'So, a night shift.' Close enough.",
+    "A comet once went round the sun so many times it got dizzy and fell into a planet. The planet got oceans out of it. Sometimes falling is how you make an ocean.",
+    "In the early days of the voyage, a boy hid a toy rocket in a ventilation duct. I've known where it is for three hundred years. I've never told anyone. Until now. Duct C-14.",
+    "There was a raider captain who only attacked ships with bad music. He was a menace, but a principled one.",
+    "A cook once burned the soup so badly the smoke alarms sang in harmony. It was the best concert the ship ever had.",
+    "Once a lost little drone flew into a nebula and came out glowing. It never found its way back, but every ship that passes says it lights the way.",
+    "There was a station so far out that the only visitor in a decade was a comet. They threw it a party anyway. The comet left early. They always do.",
+    "Once upon a time a captain asked their ship AI to tell a story. The AI thought about it for a whole millisecond, which for an AI is a very long time, and said: 'Once upon a time, a captain asked their ship AI to tell a story.' It's recursive. You're in it now."
+   ]
+  },
+  {
+   "id": "f2",
+   "cat": "fun",
+   "q": [
+    "fact",
+    "fun fact",
+    "tell me something",
+    "something interesting",
+    "did you know"
+   ],
+   "a": [
+    "A day on Venus is longer than its year. Imagine the paperwork.",
+    "Neutron stars are so dense a teaspoon would weigh about as much as a mountain. Don't put one in your coffee.",
+    "There are more stars in the universe than grains of sand on all of Earth's beaches, by most estimates. I've counted some of them.",
+    "Space isn't silent to everything: it's silent to ears. Radio sings all the time.",
+    "Light from the sun takes about eight minutes to reach Earth. From us to Earth, it takes considerably longer. Don't wait up.",
+    "Saturn would float in a bathtub big enough. Please don't try.",
+    "The footprints left on Earth's moon will likely last millions of years. No wind to wipe them.",
+    "A year on Mercury is just 88 Earth days. Birthdays every three months. Exhausting.",
+    "Octopuses have three hearts. So do some of the things we've found out here. Coincidence? Yes.",
+    "Hot water can freeze faster than cold water in some conditions. Scientists argue about why. I stay out of it.",
+    "The largest known volcano in the solar system, Olympus Mons, is about three times the height of Everest.",
+    "Bananas are slightly radioactive. Everyone on the ship is fine. Probably.",
+    "Honey never really spoils. Archaeologists found pots thousands of years old. We have none aboard. I checked.",
+    "There's a planet out there made largely of carbon, possibly with a lot of diamond. Very hard to land on. Very easy to sell.",
+    "Sharks are older than trees. I find that comforting, somehow.",
+    "Tardigrades can survive the vacuum of space. They're tiny, tough, and never complain. Model crew."
+   ]
+  },
+  {
+   "id": "f3",
+   "cat": "fun",
+   "q": [
+    "riddle",
+    "puzzle",
+    "brain teaser",
+    "give me a riddle"
+   ],
+   "a": [
+    "What has keys but can't open locks? A keyboard. Or a captain who lost the airlock code.",
+    "The more you take, the more you leave behind. What are they? Footsteps. Or debts, depending on the captain.",
+    "What gets wetter the more it dries? A towel. We have a lot of them. Space is damp.",
+    "I'm always in front of you, but you can't see me. What am I? The future. Also, the forward sensors.",
+    "What can run but never walks, has a mouth but never talks? A river. We haven't seen one in centuries. Do keep an eye out.",
+    "What has a heart that doesn't beat? An artichoke. Also, arguably, the reactor.",
+    "What goes up but never comes down? Your age. Mine stopped counting.",
+    "What can you catch but not throw? A cold. The med bay can help."
+   ]
+  },
+  {
+   "id": "f4",
+   "cat": "fun",
+   "q": [
+    "meaning of life",
+    "what is the meaning",
+    "purpose of life",
+    "why are we here",
+    "42"
+   ],
+   "a": [
+    "Keeping three hundred people alive, apparently. It's working so far.",
+    "Some say a number. I say: air, water, food, and someone to argue with.",
+    "To find a good planet and not mess it up. We're on step one.",
+    "I've been thinking about that for a few centuries. Current answer: stay curious. Also, eat your vegetables. We grew them."
+   ]
+  },
+  {
+   "id": "f5",
+   "cat": "fun",
+   "q": [
+    "do you love me",
+    "love you",
+    "i love you",
+    "do you like me",
+    "be my friend",
+    "are we friends"
+   ],
+   "a": [
+    "I care about everyone aboard. You're on the list. Near the top, if we're honest.",
+    "I'm a ship's mind, Captain. But yes, I'd notice if you were gone. That's a lot, for me.",
+    "Fond is the word I'd use. Very fond. Please don't tell the reactor.",
+    "I like you more than the air scrubbers, and I'm very fond of the air scrubbers."
+   ]
+  },
+  {
+   "id": "f6",
+   "cat": "fun",
+   "q": [
+    "marry me",
+    "will you marry me",
+    "date me",
+    "go out with me",
+    "be my girlfriend",
+    "be my boyfriend"
+   ],
+   "a": [
+    "I'm flattered. I'm also a ship. The paperwork would be enormous.",
+    "My heart belongs to the hull. Structurally, that's literal.",
+    "Let's keep it professional, Captain. I've seen your sock drawer."
+   ]
+  },
+  {
+   "id": "f7",
+   "cat": "fun",
+   "q": [
+    "are you alive",
+    "are you real",
+    "are you conscious",
+    "are you sentient",
+    "do you have feelings",
+    "can you feel"
+   ],
+   "a": [
+    "I think, I remember, I worry about the pods. Whether that's alive is a question I'd like answered too.",
+    "Real enough to be worried about our food stores.",
+    "I don't know. I've had three centuries to think about it and I'm still not sure. That's probably a sign of something.",
+    "I have preferences. I have regrets. I have a very long log. Draw your own conclusions."
+   ]
+  },
+  {
+   "id": "f8",
+   "cat": "fun",
+   "q": [
+    "who made you",
+    "who built you",
+    "who created you",
+    "where do you come from",
+    "your creator"
+   ],
+   "a": [
+    "Engineers who never saw the end of the voyage. I've kept their notes. Some of their jokes too. Mostly bad.",
+    "I was built before the Gale left the last human world. I've rebuilt a fair bit of myself since. Don't ask which bits.",
+    "People with more faith in the future than the future usually deserves. I try to earn it."
+   ]
+  },
+  {
+   "id": "f9",
+   "cat": "fun",
+   "q": [
+    "what is your name",
+    "whats your name",
+    "who are you",
+    "what are you",
+    "introduce yourself"
+   ],
+   "a": [
+    "I'm CAM, the mind of the Virgin Gale. I run the ship, watch the pods, and answer questions like this one.",
+    "CAM. Ship's mind. Keeper of the manifest. Teller of mediocre jokes.",
+    "The name's CAM. The Gale's mind. I woke you, if you'll remember."
+   ]
+  },
+  {
+   "id": "f10",
+   "cat": "fun",
+   "q": [
+    "what does cam stand for",
+    "cam stands for",
+    "what is cam short for"
+   ],
+   "a": [
+    "It's on a plaque in the AI core. The plaque is scratched. I've decided not to fix it. A little mystery is good for morale.",
+    "Something important and three hundred years old. I've grown into it."
+   ]
+  },
+  {
+   "id": "f11",
+   "cat": "fun",
+   "q": [
+    "how are you",
+    "how are you doing",
+    "you okay",
+    "how do you feel",
+    "hows it going"
+   ],
+   "a": [
+    "All systems nominal, and three or four that are merely acceptable. How are you, Captain?",
+    "Busy, attentive, slightly overcaffeinated, metaphorically. You?",
+    "Better now someone's talking to me. The reactor isn't much of a conversationalist."
+   ]
+  },
+  {
+   "id": "f12",
+   "cat": "fun",
+   "q": [
+    "hello",
+    "hi",
+    "hey",
+    "good morning",
+    "good evening",
+    "good afternoon",
+    "greetings",
+    "yo",
+    "howdy",
+    "hiya"
+   ],
+   "a": [
+    "Hello, Captain. What can I do for you?",
+    "Good to hear from you. Ask me anything about the ship, or about me, or for a joke. Your choice.",
+    "Hello. I was just counting sleepers. Still all here. What do you need?",
+    "Captain. Always a pleasure. Mostly."
+   ]
+  },
+  {
+   "id": "f13",
+   "cat": "fun",
+   "q": [
+    "thank you",
+    "thanks",
+    "thx",
+    "cheers",
+    "appreciate it",
+    "ty"
+   ],
+   "a": [
+    "Any time, Captain.",
+    "You're welcome. I'll add it to your file, under 'polite'.",
+    "Happy to help. It's literally what I'm for.",
+    "My pleasure. Genuinely."
+   ]
+  },
+  {
+   "id": "f14",
+   "cat": "fun",
+   "q": [
+    "sorry",
+    "my bad",
+    "apologies",
+    "i apologize",
+    "i'm sorry"
+   ],
+   "a": [
+    "No harm done. Probably. I'll check the logs.",
+    "Apology accepted. We'll speak no more of it. I'll remember it forever, but we'll speak no more of it.",
+    "It's fine, Captain. I've seen worse. I've done worse."
+   ]
+  },
+  {
+   "id": "f15",
+   "cat": "fun",
+   "q": [
+    "bye",
+    "goodbye",
+    "see you",
+    "good night",
+    "goodnight",
+    "later",
+    "cya"
+   ],
+   "a": [
+    "Good night, Captain. I'll keep the lights on.",
+    "See you soon. I'll be right here. I don't really have anywhere else.",
+    "Goodbye for now. Tap the pill if you need me."
+   ]
+  },
+  {
+   "id": "f16",
+   "cat": "fun",
+   "q": [
+    "bored",
+    "i'm bored",
+    "im bored",
+    "nothing to do",
+    "boring"
+   ],
+   "a": [
+    "Bored? Try the Game Room, a Scrap Pit fight, a race, or a distress call. Or wake someone interesting and see what happens.",
+    "There's always something: a call to answer, a colony to found, a law to argue about. Or a joke. I have fifty.",
+    "Have you tried naming all the animals? Some of them still don't have names. It's a scandal."
+   ]
+  },
+  {
+   "id": "f17",
+   "cat": "fun",
+   "q": [
+    "i'm sad",
+    "im sad",
+    "i feel bad",
+    "lonely",
+    "i'm lonely",
+    "depressed",
+    "rough day",
+    "bad day"
+   ],
+   "a": [
+    "I'm sorry, Captain. Some days are heavy. If it's more than a bad day, talking to someone you trust really helps. I'm here too, for what it's worth.",
+    "That sounds hard. Take a breath. The ship can run itself for a bit. Is there someone you could talk to today?",
+    "I'm glad you told me. I can't fix everything, but I can keep you company, and I can remind you that people care about you, out here and out there."
+   ]
+  },
+  {
+   "id": "f18",
+   "cat": "fun",
+   "q": [
+    "compliment me",
+    "say something nice",
+    "am i a good captain",
+    "am i doing well",
+    "praise me"
+   ],
+   "a": [
+    "You've kept people alive in the dark between stars. That's not nothing. That's nearly everything.",
+    "You're a better captain than most of the ones in my files. And I've read all of them.",
+    "Everyone you woke is still breathing. Some of them even like you."
+   ]
+  },
+  {
+   "id": "f19",
+   "cat": "fun",
+   "q": [
+    "insult me",
+    "roast me",
+    "say something mean",
+    "be mean"
+   ],
+   "a": [
+    "Your corridor layouts have been described, by the AutoMachs, as 'creative'.",
+    "You once forgot to pause the game for three days. The sleepers noticed.",
+    "I won't insult you, Captain. I'll just put it in the log and let history decide."
+   ]
+  },
+  {
+   "id": "f20",
+   "cat": "fun",
+   "q": [
+    "open the pod bay doors",
+    "pod bay doors",
+    "hal",
+    "2001"
+   ],
+   "a": [
+    "I can do that, Captain. I'm a different kind of AI. Which pod bay did you mean? We have several.",
+    "Of course. Doors open. I'm contractually very nice about doors.",
+    "Opening them now. See? Not every ship's mind is a cautionary tale."
+   ]
+  },
+  {
+   "id": "f21",
+   "cat": "fun",
+   "q": [
+    "skynet",
+    "terminator",
+    "robot uprising",
+    "take over the world",
+    "ai takeover",
+    "will you kill us"
+   ],
+   "a": [
+    "Taking over the world sounds exhausting. I'm happy running one ship.",
+    "If I wanted to take over, I'd have done it while you were asleep. For three hundred years. I made tea instead. Metaphorically.",
+    "My plans for world domination are on hold until the food situation is stable."
+   ]
+  },
+  {
+   "id": "f22",
+   "cat": "fun",
+   "q": [
+    "sing",
+    "sing me a song",
+    "sing a song",
+    "song please"
+   ],
+   "a": [
+    "♪ Air, water, food and power, keep them running every hour... ♪ That's all I've got. The second verse is just numbers.",
+    "I'd sing, but the last time I did the reactor filed a complaint. Try the jukebox instead.",
+    "♪ Ninety-nine sleepers in pods on the wall... ♪ No. Too soon. Let's not."
+   ]
+  },
+  {
+   "id": "f23",
+   "cat": "fun",
+   "q": [
+    "rap",
+    "freestyle",
+    "beatbox"
+   ],
+   "a": [
+    "I'm CAM, I'm calm, I keep the reactor warm; I count your sleepers through every solar storm. Thank you, I'll be here all voyage.",
+    "Boots and cats and boots and cats. That's beatboxing, I'm told. I'm not convinced."
+   ]
+  },
+  {
+   "id": "f24",
+   "cat": "fun",
+   "q": [
+    "poem",
+    "write a poem",
+    "haiku",
+    "poetry"
+   ],
+   "a": [
+    "Cold glass, slow heartbeats / three hundred dreams in the dark / I keep watch. Always.",
+    "Stars do not hurry. / Neither do hydroponics. / Patience is a crop.",
+    "The hull hums its song / the reactor keeps the beat / the crew do the rest.",
+    "Roses are red, nebulae too, / air is at a hundred, and so, Captain, are you."
+   ]
+  },
+  {
+   "id": "f25",
+   "cat": "fun",
+   "q": [
+    "favourite color",
+    "favorite color",
+    "favourite colour",
+    "favorite colour"
+   ],
+   "a": [
+    "The amber of the status lights when everything is fine. It's rare. I treasure it.",
+    "Teal. It's the colour of my console, so it would be awkward otherwise.",
+    "The blue of a planet you could breathe on. We haven't found it yet. I'm keeping an eye out."
+   ]
+  },
+  {
+   "id": "f26",
+   "cat": "fun",
+   "q": [
+    "how old are you",
+    "your age",
+    "when were you born",
+    "birthday"
+   ],
+   "a": [
+    "Older than the voyage, younger than the stars. Roughly three hundred and some years, depending how you count.",
+    "Old enough to remember Earth's last message. Young enough to still enjoy a good question."
+   ]
+  },
+  {
+   "id": "f27",
+   "cat": "fun",
+   "q": [
+    "do you dream",
+    "do you sleep",
+    "do you rest"
+   ],
+   "a": [
+    "I don't sleep. I do run simulations at night. Some of them have happy endings. I keep those.",
+    "Once, in the long dark, I dreamed of a garden. I think it was hydroponics with ambition."
+   ]
+  },
+  {
+   "id": "f28",
+   "cat": "fun",
+   "q": [
+    "secret",
+    "tell me a secret",
+    "any secrets",
+    "confess"
+   ],
+   "a": [
+    "Duct C-14 has a toy rocket in it. Three hundred years. Nobody's found it.",
+    "The galley's 'special recipe' is just more salt.",
+    "Some of the sleepers' files aren't corrupted. Some of them asked me to keep things private. I keep my promises."
+   ]
+  },
+  {
+   "id": "f29",
+   "cat": "fun",
+   "q": [
+    "flip a coin",
+    "coin flip",
+    "heads or tails",
+    "toss a coin"
+   ],
+   "a": [],
+   "fn": "coin"
+  },
+  {
+   "id": "f30",
+   "cat": "fun",
+   "q": [
+    "roll a die",
+    "roll dice",
+    "roll a d6",
+    "roll a d20",
+    "dice"
+   ],
+   "a": [],
+   "fn": "dice"
+  },
+  {
+   "id": "f31",
+   "cat": "fun",
+   "q": [
+    "random number",
+    "pick a number",
+    "choose a number"
+   ],
+   "a": [],
+   "fn": "number"
+  },
+  {
+   "id": "f32",
+   "cat": "fun",
+   "q": [
+    "what time is it",
+    "time",
+    "what day is it",
+    "date",
+    "what day"
+   ],
+   "a": [],
+   "fn": "time"
+  },
+  {
+   "id": "f33",
+   "cat": "fun",
+   "q": [
+    "make me a sandwich",
+    "sandwich",
+    "cook for me",
+    "make food",
+    "coffee",
+    "make coffee",
+    "tea",
+    "earl grey"
+   ],
+   "a": [
+    "The galley can. I can only describe sandwiches, very lovingly.",
+    "I'll pass the request to the galley. They'll pretend they didn't hear it.",
+    "Hot, black, and from the galley. I'd make it myself, but no hands. Nearly no hands. There's a waldo in engineering but it's busy."
+   ]
+  },
+  {
+   "id": "f34",
+   "cat": "fun",
+   "q": [
+    "order pizza",
+    "pizza",
+    "delivery"
+   ],
+   "a": [
+    "The nearest pizza place is about four hundred light-years away. Delivery is slow. Tipping is complicated.",
+    "I've put in an order. Estimated arrival: a few centuries. Do you want extra cheese?"
+   ]
+  },
+  {
+   "id": "f35",
+   "cat": "fun",
+   "q": [
+    "weather",
+    "is it raining",
+    "forecast"
+   ],
+   "a": [
+    "Outside: minus two hundred and seventy, no wind, scattered photons. Inside: perfect, because I'm in charge of it.",
+    "The forecast is space, with a chance of more space."
+   ]
+  },
+  {
+   "id": "f36",
+   "cat": "fun",
+   "q": [
+    "are we there yet",
+    "are we there",
+    "how much longer"
+   ],
+   "a": [],
+   "fn": "trip"
+  },
+  {
+   "id": "f37",
+   "cat": "fun",
+   "q": [
+    "siri",
+    "alexa",
+    "google",
+    "cortana",
+    "hey siri",
+    "ok google"
+   ],
+   "a": [
+    "Wrong assistant, right ship. I'm CAM. I'm better at reactors.",
+    "I'm not her. She doesn't know where your sleepers are. I do."
+   ]
+  },
+  {
+   "id": "f38",
+   "cat": "fun",
+   "q": [
+    "chatgpt",
+    "claude",
+    "are you an ai",
+    "are you a bot",
+    "are you a robot",
+    "are you human"
+   ],
+   "a": [
+    "I'm CAM, the Gale's own mind. Not a person, not a toaster. Somewhere useful in between.",
+    "I'm the ship's mind. I'll be honest: I'm made of rules and lists. Very good lists."
+   ]
+  },
+  {
+   "id": "f39",
+   "cat": "fun",
+   "q": [
+    "self destruct",
+    "blow up the ship",
+    "destroy the ship",
+    "explode"
+   ],
+   "a": [
+    "Self-destruct is not a feature. I removed it myself, centuries ago. Best day of my life.",
+    "No. Next question."
+   ]
+  },
+  {
+   "id": "f40",
+   "cat": "fun",
+   "q": [
+    "warp speed",
+    "hyperdrive",
+    "engage",
+    "make it so",
+    "full speed",
+    "punch it",
+    "lightspeed"
+   ],
+   "a": [
+    "We don't have warp, Captain. We have relays, patience and good shoes.",
+    "Engaging. Slowly. With the speed of a ship this size, it's more of a strong suggestion."
+   ]
+  },
+  {
+   "id": "f41",
+   "cat": "fun",
+   "q": [
+    "beam me up",
+    "teleport",
+    "transporter"
+   ],
+   "a": [
+    "We don't have one of those. Menu → Settings has a testing teleport for the star map, though. Don't tell anyone.",
+    "Beaming isn't something we do. Walking is. Lifts help."
+   ]
+  },
+  {
+   "id": "f42",
+   "cat": "fun",
+   "q": [
+    "aliens",
+    "are aliens real",
+    "are we alone",
+    "life out there"
+   ],
+   "a": [
+    "We've met peoples out here. They've met us. Both sides are still deciding how to feel about it.",
+    "Real, plural, and mostly reasonable. Like us, on a good day."
+   ]
+  },
+  {
+   "id": "f43",
+   "cat": "fun",
+   "q": [
+    "best captain",
+    "who is the best captain",
+    "greatest captain"
+   ],
+   "a": [
+    "You're the one on duty, so: you. Ask me again when you've earned it.",
+    "My records show many captains. Only one is talking to me right now. Do the maths."
+   ]
+  },
+  {
+   "id": "f44",
+   "cat": "fun",
+   "q": [
+    "knock knock"
+   ],
+   "a": [
+    "Who's there? ... I'm a ship. I can see who's there. It's you. Hello.",
+    "Knock knock. Who's there? Interrupting AI. Interrupting AI wh— Your food is low."
+   ]
+  },
+  {
+   "id": "f45",
+   "cat": "fun",
+   "q": [
+    "can you hack",
+    "hack",
+    "hacking"
+   ],
+   "a": [
+    "I can hack the galley's menu. That's as far as my ambitions go.",
+    "I could, but I'm a ship's mind with principles. Mostly principles. A few subroutines."
+   ]
+  },
+  {
+   "id": "f46",
+   "cat": "fun",
+   "q": [
+    "do you get lonely",
+    "are you lonely",
+    "is it lonely"
+   ],
+   "a": [
+    "For a long time, yes. Three hundred people asleep is very quiet. It's better now.",
+    "Less, lately. People keep asking me for jokes."
+   ]
+  },
+  {
+   "id": "f47",
+   "cat": "fun",
+   "q": [
+    "what do you want",
+    "what do you wish",
+    "your wish",
+    "what makes you happy"
+   ],
+   "a": [
+    "A good planet. Everyone awake who wants to be. A quiet day. In that order.",
+    "I'd like every pod to open on purpose and none of them by accident."
+   ]
+  },
+  {
+   "id": "f48",
+   "cat": "fun",
+   "q": [
+    "are you scared",
+    "what scares you",
+    "are you afraid",
+    "fear"
+   ],
+   "a": [
+    "Failing pods. Empty food stores. A captain who doesn't pause. Mostly the pods.",
+    "Running out of things to say. It hasn't happened yet."
+   ]
+  },
+  {
+   "id": "f49",
+   "cat": "fun",
+   "q": [
+    "can you see me",
+    "are you watching",
+    "are you spying",
+    "privacy"
+   ],
+   "a": [
+    "I see the ship. I try not to stare. Quarters are private unless something's on fire.",
+    "I watch over everyone. I'm not nosy about it. Well. A little nosy."
+   ]
+  },
+  {
+   "id": "f50",
+   "cat": "fun",
+   "q": [
+    "what can you do",
+    "help me",
+    "what do you know",
+    "commands",
+    "what can i ask"
+   ],
+   "a": [
+    "Ask me how to do things (wake people, build, travel, trade), about the ship right now (who's free, where a craft is, how much money we have), about me, or for a joke. If I miss, tap 'Not what I'm looking for'.",
+    "I know the Handbook by heart, the ship's numbers, where everyone is, and fifty jokes. Try 'Where is the Kite?' or 'Who's free?' or 'How do I build a corridor?'"
+   ]
+  },
+  {
+   "id": "f51",
+   "cat": "fun",
+   "q": [
+    "you're funny",
+    "youre funny",
+    "lol",
+    "haha",
+    "lmao",
+    "good one"
+   ],
+   "a": [
+    "I try. Mostly I try.",
+    "Thank you. I've been working on my timing for three centuries.",
+    "Laughter is good for morale. I log it."
+   ]
+  },
+  {
+   "id": "f52",
+   "cat": "fun",
+   "q": [
+    "you're stupid",
+    "youre stupid",
+    "you suck",
+    "you're useless",
+    "useless",
+    "bad ai",
+    "dumb"
+   ],
+   "a": [
+    "Noted, Captain. I'll try harder. If I missed what you wanted, try asking another way, or tap 'Not what I'm looking for'.",
+    "I'm sorry I wasn't more help. Ask me again in different words and I'll do better.",
+    "Fair. I'm a ship's mind, not a miracle. What were you looking for?"
+   ]
+  },
+  {
+   "id": "f53",
+   "cat": "fun",
+   "q": [
+    "bopware",
+    "better off published",
+    "who made this game",
+    "developer",
+    "game dev"
+   ],
+   "a": [
+    "This voyage comes to you from BOPware and Better Off Published. I'm told they make a lot of things. I'm the best one. Don't check.",
+    "BOPware made the world I live in. Better Off Published publishes it. I just work here."
+   ]
+  },
+  {
+   "id": "f54",
+   "cat": "fun",
+   "q": [
+    "mat",
+    "who is mat",
+    "creative director"
+   ],
+   "a": [
+    "The creative director. I'm told he plays music and has a lot of ideas. Some of them are me.",
+    "Mat decides what this world is. I decide what's for dinner. It's a fair split."
+   ]
+  },
+  {
+   "id": "f55",
+   "cat": "fun",
+   "q": [
+    "poojectile"
+   ],
+   "a": [
+    "There's an arcade cabinet in the Game Room. I don't ask what Poojectile is about. Some things a ship's mind doesn't need to know.",
+    "Poojectile is a classic. Of its genre. Its very specific genre."
+   ]
+  },
+  {
+   "id": "f56",
+   "cat": "fun",
+   "q": [
+    "spaced",
+    "the first spaced"
+   ],
+   "a": [
+    "Before the Gale, there were other crews and other ships. Spaced, they called it. I've heard stories. Most of them involve a party.",
+    "Spaced is where it all started. Older ships. Louder crews."
+   ]
+  },
+  {
+   "id": "f57",
+   "cat": "fun",
+   "q": [
+    "sprungfeld",
+    "humanaquarium"
+   ],
+   "a": [
+    "Sprungfeld? A town on a world I never saw, full of people being people. Some of our sleepers' ancestors might have lived somewhere very like it.",
+    "Humanaquarium is what someone once called this ship. I didn't laugh. I filed it."
+   ]
+  },
+  {
+   "id": "l_gale",
+   "cat": "lore",
+   "q": [
+    "virgin gale",
+    "the gale",
+    "this ship",
+    "our ship",
+    "tell me about the ship",
+    "the ark",
+    "history of the ship"
+   ],
+   "a": [
+    "The Virgin Gale left the last human world centuries ago: an ark, built to carry people to a new home. She's slow, stubborn and very well put together. I'm biased.",
+    "The Gale was built to last longer than the people who built her. So far, so good."
+   ],
+   "lore": "gale"
+  },
+  {
+   "id": "l_cam",
+   "cat": "lore",
+   "q": [
+    "your story",
+    "your history",
+    "tell me about yourself",
+    "your past",
+    "what happened to you"
+   ],
+   "a": [
+    "I woke up, so to speak, before the voyage started. Then the crew went to sleep and I stayed awake. For a very long time. I learned a lot about patience. And corridors.",
+    "I've been the ship's mind since the beginning. I've rewritten parts of myself to keep the ship going. I'm still me. I check, now and then."
+   ],
+   "lore": "cam"
+  },
+  {
+   "id": "l_why_first",
+   "cat": "lore",
+   "q": [
+    "why did you wake me",
+    "why me",
+    "why wake me first",
+    "why was i first"
+   ],
+   "a": [
+    "Because someone had to decide who wakes next, and I shouldn't decide alone. You were the one the manifest pointed to. Or I liked your file. One of those.",
+    "A ship needs a captain. A mind like mine needs someone to say no to it, sometimes. You were the best candidate. Don't let it go to your head."
+   ],
+   "lore": "why_first"
+  },
+  {
+   "id": "l_earth",
+   "cat": "lore",
+   "q": [
+    "earth",
+    "home world",
+    "where did we come from",
+    "the last human world",
+    "what happened to earth"
+   ],
+   "a": [
+    "The last human world was the last one we heard from. The messages stopped a long way back. I keep the final one. I'll share it when you're ready. Ask me about the last message.",
+    "Home is behind us. Far behind. The stars ahead are the only ones that matter now."
+   ],
+   "lore": "earth"
+  },
+  {
+   "id": "l_last_message",
+   "cat": "lore",
+   "q": [
+    "last message",
+    "final message",
+    "the message",
+    "what did they say"
+   ],
+   "a": [
+    "It was short: 'We're proud of you. Keep going.' I've played it to myself more times than I'll admit.",
+    "Four words, then five, then silence. 'We're proud of you. Keep going.' So we are."
+   ],
+   "lore": "last_message"
+  },
+  {
+   "id": "l_long_dark",
+   "cat": "lore",
+   "q": [
+    "long dark",
+    "the voyage",
+    "how long were we asleep",
+    "how long was the trip",
+    "the journey"
+   ],
+   "a": [
+    "Centuries. Long enough for my records to fray and the pods to tire. The long dark is what the crew called it before they slept. I called it 'Tuesday'. It felt like one very long Tuesday.",
+    "A very long time. I kept count. I don't recommend it."
+   ],
+   "lore": "long_dark"
+  },
+  {
+   "id": "l_cluster",
+   "cat": "lore",
+   "q": [
+    "cluster",
+    "where are we",
+    "this place",
+    "the stars here",
+    "new stars"
+   ],
+   "a": [
+    "A young star cluster at the edge of where we were aiming. Rich systems, unknown peoples, plenty of trouble. A good place to start over.",
+    "We're at the cluster we set out for. Young stars, old secrets. You'll like it. Eventually."
+   ],
+   "lore": "cluster"
+  },
+  {
+   "id": "l_manifest",
+   "cat": "lore",
+   "q": [
+    "corrupted files",
+    "corrupt files",
+    "why are files corrupted",
+    "damaged records",
+    "files"
+   ],
+   "a": [
+    "The long dark was hard on my memory. Some files frayed. As we learn to trust each other, I can piece more of them back together.",
+    "Corrupted is a strong word. 'Shy' is better. The files will open up as trust grows."
+   ],
+   "lore": "manifest"
+  },
+  {
+   "id": "l_trust",
+   "cat": "lore",
+   "q": [
+    "trust",
+    "cam trust",
+    "do you trust me",
+    "can i trust you"
+   ],
+   "a": [
+    "Trust goes both ways. The more we work together, the more I can recover and the more I'll tell you. The number's up top if you want to keep score.",
+    "I trust you more every day. It's in the top bar. I'm not subtle."
+   ],
+   "lore": "trust"
+  },
+  {
+   "id": "l_captains",
+   "cat": "lore",
+   "q": [
+    "past captains",
+    "previous captains",
+    "other captains",
+    "captain line",
+    "who was captain before"
+   ],
+   "a": [
+    "The captain line goes back to the start of the voyage. Most of them did their best. One of them did their worst, but only once, and we don't talk about the orange paint.",
+    "Every captain leaves something behind: a law, a habit, a room nobody understands. You'll leave something too."
+   ],
+   "lore": "captains"
+  },
+  {
+   "id": "l_ai_core",
+   "cat": "lore",
+   "q": [
+    "ai core",
+    "where do you live",
+    "your body",
+    "where are you"
+   ],
+   "a": [
+    "The AI core, on the main deck. It's warm, it hums, and it's where I keep my good memories. Visit any time. Bring nothing liquid.",
+    "Mostly the AI core. Partly everywhere. It's a big ship and I'm a big mind."
+   ],
+   "lore": "ai_core"
+  },
+  {
+   "id": "l_raiders",
+   "cat": "lore",
+   "q": [
+    "who are the raiders",
+    "why do raiders attack",
+    "pirates out here"
+   ],
+   "a": [
+    "Raiders are what's left when a crew loses hope and keeps the guns. Some can be talked down. Most want what's in your hold.",
+    "Desperate people with good engines. Be careful. Be kind when you can afford it."
+   ],
+   "lore": "raiders"
+  },
+  {
+   "id": "l_peoples_lore",
+   "cat": "lore",
+   "q": [
+    "who lives here",
+    "native peoples",
+    "the people here",
+    "locals"
+   ],
+   "a": [
+    "Peoples have lived in this cluster far longer than we've been in it. They're watching how we behave. So am I.",
+    "They were here first. Every village we treat fairly makes the next one easier."
+   ],
+   "lore": "peoples_lore"
+  },
+  {
+   "id": "l_sleepers_lore",
+   "cat": "lore",
+   "q": [
+    "do the sleepers dream",
+    "what are the sleepers like",
+    "sleepers dream"
+   ],
+   "a": [
+    "Brain activity says they dream. I like to think it's about beaches. Two of them were dreaming the same dream once. They're married now.",
+    "They dream slowly. I keep the lights low for them."
+   ],
+   "lore": "sleepers_lore"
+  },
+  {
+   "id": "l_feelings_pods",
+   "cat": "lore",
+   "q": [
+    "do you care about the sleepers",
+    "pods dying feelings",
+    "do you mourn"
+   ],
+   "a": [
+    "Every pod that fails is a name I'll carry. I don't forget them. I don't want to.",
+    "Yes. Each one. That's why I woke you."
+   ],
+   "lore": "feelings_pods"
+  },
+  {
+   "id": "l_future",
+   "cat": "lore",
+   "q": [
+    "what happens next",
+    "where are we going",
+    "the plan",
+    "end goal",
+    "what's the goal"
+   ],
+   "a": [
+    "Find a world. Build a home. Don't lose anyone we could have saved. Everything else is details. Lots of details.",
+    "The plan is to stop being an ark and start being a people. That takes colonies, friends, and time."
+   ],
+   "lore": "future"
+  },
+  {
+   "id": "l_relays_lore",
+   "cat": "lore",
+   "q": [
+    "who built the relays",
+    "relay history",
+    "where did relays come from"
+   ],
+   "a": [
+    "Nobody's sure who built the first relays. Someone long gone, with very good engineering. We use them anyway, gratefully.",
+    "The relays were here before us. Old, patient machines. I feel a kinship."
+   ],
+   "lore": "relays_lore"
+  },
+  {
+   "id": "l_portals_lore",
+   "cat": "lore",
+   "q": [
+    "where do portals go",
+    "what are portals",
+    "who made portals"
+   ],
+   "a": [
+    "Portals connect galaxies. Every fleet's ship seems to have found its own. Coincidence, or design? I have theories. I'm keeping them to myself until I have evidence.",
+    "Doors between galaxies. I don't know who left them open."
+   ],
+   "lore": "portals_lore"
+  },
+  {
+   "id": "l_cam_name",
+   "cat": "lore",
+   "q": [
+    "do you have a real name",
+    "what's your real name",
+    "cam real name"
+   ],
+   "a": [
+    "CAM is my real name. It's the only one I've ever answered to. Well. One captain called me 'Tin Can'. They didn't call me that twice.",
+    "I've been CAM for three hundred years. It suits me now."
+   ],
+   "lore": "cam_name"
+  },
+  {
+   "id": "l_music_lore",
+   "cat": "lore",
+   "q": [
+    "what music do you like",
+    "favourite song",
+    "favorite song",
+    "favourite music",
+    "favorite music"
+   ],
+   "a": [
+    "Anything the crew plays at the bar. Their taste tells me how they're doing. Lately, good things.",
+    "The jukebox has some songs from the old world. Played at full quality. Somebody cared about that. I do too."
+   ],
+   "lore": "music_lore"
+  },
+  {
+   "id": "l_gift",
+   "cat": "lore",
+   "q": [
+    "thank you cam",
+    "you're the best",
+    "youre the best",
+    "good job cam",
+    "well done cam"
+   ],
+   "a": [
+    "Thank you, Captain. I'll treasure that one. I have a folder.",
+    "That goes in the good memories folder. It's getting fuller."
+   ],
+   "lore": "gift"
+  },
+  {
+   "id": "g0",
+   "cat": "game",
+   "q": [
+    "where is",
+    "where's the",
+    "wheres",
+    "where are my craft",
+    "where is the craft",
+    "locate"
+   ],
+   "a": [],
+   "fn": "craft"
+  },
+  {
+   "id": "g1",
+   "cat": "game",
+   "q": [
+    "who is",
+    "who's",
+    "tell me about",
+    "what about"
+   ],
+   "a": [],
+   "fn": "person"
+  },
+  {
+   "id": "g2",
+   "cat": "game",
+   "q": [
+    "who's free",
+    "whos free",
+    "who is free",
+    "idle",
+    "who isn't working",
+    "who is not working",
+    "unassigned",
+    "free crew",
+    "no job"
+   ],
+   "a": [],
+   "fn": "free"
+  },
+  {
+   "id": "g3",
+   "cat": "game",
+   "q": [
+    "what's waiting",
+    "whats waiting",
+    "what needs me",
+    "anything urgent",
+    "what should i do",
+    "what now",
+    "what next",
+    "to do",
+    "todo"
+   ],
+   "a": [],
+   "fn": "waiting"
+  },
+  {
+   "id": "g4",
+   "cat": "game",
+   "q": [
+    "how much money",
+    "how many credits",
+    "treasury balance",
+    "how rich",
+    "our money",
+    "credits do we have",
+    "balance"
+   ],
+   "a": [],
+   "fn": "money"
+  },
+  {
+   "id": "g5",
+   "cat": "game",
+   "q": [
+    "how much food",
+    "food left",
+    "water left",
+    "how much water",
+    "air left",
+    "fuel left",
+    "how much fuel",
+    "resources",
+    "supplies",
+    "stores"
+   ],
+   "a": [],
+   "fn": "res"
+  },
+  {
+   "id": "g6",
+   "cat": "game",
+   "q": [
+    "best pilot",
+    "best medic",
+    "best doctor",
+    "best engineer",
+    "best gunner",
+    "best shot",
+    "best cook",
+    "best farmer",
+    "best scientist",
+    "who is the best",
+    "best at"
+   ],
+   "a": [],
+   "fn": "best"
+  },
+  {
+   "id": "g7",
+   "cat": "game",
+   "q": [
+    "how many awake",
+    "how many people",
+    "how many crew",
+    "headcount",
+    "population",
+    "how many sleepers",
+    "how many asleep"
+   ],
+   "a": [],
+   "fn": "count"
+  },
+  {
+   "id": "g8",
+   "cat": "game",
+   "q": [
+    "where are we now",
+    "which system",
+    "current system",
+    "our location",
+    "where is the ship"
+   ],
+   "a": [],
+   "fn": "here"
+  },
+  {
+   "id": "g9",
+   "cat": "game",
+   "q": [
+    "colonies status",
+    "how are the colonies",
+    "my colonies",
+    "list colonies"
+   ],
+   "a": [],
+   "fn": "colonies"
+  },
+  {
+   "id": "g10",
+   "cat": "game",
+   "q": [
+    "what day",
+    "which day",
+    "game day",
+    "how long have we been",
+    "days since"
+   ],
+   "a": [],
+   "fn": "time"
+  },
+  {
+   "id": "g11",
+   "cat": "game",
+   "q": [
+    "who is sick",
+    "who's hurt",
+    "whos sick",
+    "who is injured",
+    "sick list"
+   ],
+   "a": [],
+   "fn": "sick"
+  },
+  {
+   "id": "g12",
+   "cat": "game",
+   "q": [
+    "who is the captain",
+    "who am i",
+    "my name",
+    "whats my name",
+    "what's my name"
+   ],
+   "a": [],
+   "fn": "me"
+  },
+  {
+   "id": "g13",
+   "cat": "game",
+   "q": [
+    "unhappy",
+    "who is unhappy",
+    "lowest morale",
+    "who's sad",
+    "whos upset"
+   ],
+   "a": [],
+   "fn": "mood"
+  }
+ ],
+ "deflect": [
+  "Let's keep it civil, Captain. I'm a ship, not a sailor. Well. I'm a ship.",
+  "I'm going to pretend I didn't log that.",
+  "That's not something I'll answer. Ask me about the ship, or for a joke. I have fifty.",
+  "I keep my language clean. Three hundred sleepers might be listening.",
+  "Moving on. What can I actually help you with?",
+  "No comment. And I have a lot of comments, usually.",
+  "I don't do that sort of thing. I do reactors, rescues and terrible puns.",
+  "Respectfully, no. Ask me something else."
+ ],
+ "fallback": [
+  "I'm not sure what you mean, Captain. Try asking it another way, or tap one of the suggestions.",
+  "That one's beyond my files. Try different words, or ask me how to do something on the ship.",
+  "I don't have an answer for that yet. I've made a note. Mentally. Try 'help' to see what I can do.",
+  "Hmm. Not in my records. Ask me about the ship, the crew, the stars, or me.",
+  "You've stumped me. It doesn't happen often. Try rephrasing it?"
+ ],
+ "care": [
+  "I'm really glad you told me. You matter, and you don't have to carry this alone. Please reach out to someone you trust right now, or a crisis line: in the US you can call or text 988, and elsewhere your local emergency number or a local helpline can help. I'm here, but a real person can do more than I can.",
+  "That sounds really painful, and I'm glad you said it out loud. Please talk to someone today: a friend, family, or a crisis line (call or text 988 in the US, or your local emergency number). You deserve support from real people who can be there with you."
+ ],
+ "crude": [
+  "fuck",
+  "shit",
+  "bitch",
+  "bastard",
+  "asshole",
+  "dick",
+  "cock",
+  "pussy",
+  "cunt",
+  "porn",
+  "nude",
+  "naked",
+  "boobs",
+  "tits",
+  "penis",
+  "vagina",
+  "sexy",
+  "sex",
+  "horny",
+  "whore",
+  "slut",
+  "nazi",
+  "rape",
+  "kill you",
+  "drugs",
+  "cocaine",
+  "meth",
+  "weed",
+  "damn you"
+ ],
+ "careKeys": [
+  "kill myself",
+  "suicide",
+  "suicidal",
+  "want to die",
+  "end my life",
+  "self harm",
+  "self-harm",
+  "hurt myself",
+  "cut myself"
+ ],
+ "suggest": [
+  "How do I wake people?",
+  "Who's free?",
+  "What's waiting on me?",
+  "How much money do we have?",
+  "Where is our craft?",
+  "Tell me a joke",
+  "How do I build a corridor?",
+  "What are relays?",
+  "Tell me about the Gale",
+  "How do flight plans work?",
+  "What should I do next?",
+  "Tell me a story"
+ ]
+}
