@@ -5044,6 +5044,24 @@ SIM.advance(1440 * 2); sane(SIM.S);
   X.setRedAlert(true); ok(X.redAlertOn(), 'red alert is on'); X.advance(7 * 60); ok(!X.redAlertOn(), 'and stands down on its own after a few hours');
   console.log('262 the Bridge ok');
 }
+// ---- 263. v0.282: craft based at our stations and other ships, sent from there; the auto-pick takes the craft that gets there first ----
+{
+  const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(2820); X.createCaptain({ first: 'S', last: 'T' });
+  X.S.rooms.forEach(r => { r.built = true; }); X.relink(); Object.assign(X.S.res, { fuel: 9999 }); for (const p of Object.values(X.S.people).filter(q => q.state === 'asleep').slice(0, 6)) { p.state = 'active'; p.reviveLeft = 0; }
+  const sy = X.S.map.systems.filter(q => !q.br && q.id !== X.S.map.here); X.S.localSt = { st9: { kind: 'station', name: 'Spindle Point', sys: sy[0].id } };
+  const mk = (id, tpl, cls) => ({ id, name: 'Craft ' + id, cls: cls || 'freighter', tpl, cells: X.D.ctpl[tpl].cells.slice(), cond: 100, built: true, progress: 0, berth: X.S.rooms[0].uid, status: 'docked' });
+  const G = mk(907, 'escort', X.D.ctpl.escort.class || 'gunship'); G.cells.push('jump'); X.S.fleet.push(G);
+  ok(X.baseSpots().some(b => b.base === 'st:st9'), 'our station is somewhere a craft can be based');
+  ok(X.baseCraftAt(907, 'st:st9') === '' && G.status === 'based' && G.base === 'st:st9', 'base a craft at our station');
+  ok(!X.craftBasedOk(G), 'not ready until it gets there'); X.advance(1440 * 30); ok(X.craftBasedOk(G) && X.craftOrigin(G) === sy[0].id, 'based at the station, flying from there');
+  ok(/Spindle Point/.test(X.craftOps(G).what), 'its status says where it’s based');
+  const pid = Object.keys(X.D.ppl || {})[0]; X.S.distress = [{ id: 'dq', name: 'the Quill', sys: sy[0].id, until: X.S.t + 99999, str: 1, ship: 'q', pid, crew: 4 }];
+  const a = X.autoSortie('fight', 'dq'); ok(a.craft.includes(907), 'the auto-pick sends the station craft for a call right next to it');
+  ok(X.launchSortie({ kind: 'fight', target: 'dq', craft: [907], crew: [], hire: null, gale: false }) === '', 'it launches with the station’s pilots');
+  for (let i = 0; i < 10 && X.S.sorties.length; i++) X.advance(1440 * 5); ok(G.status === 'based' && G.base === 'st:st9', 'and goes back to its station');
+  ok(X.recallCraft(907) === '' && G.status === 'returning', 'call it home');
+  console.log('263 based at stations ok');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

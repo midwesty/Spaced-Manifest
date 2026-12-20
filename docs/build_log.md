@@ -1,5 +1,11 @@
 # Build log
 
+## v0.282.0 — send from anywhere, part 2: craft based at our stations and other ships (Dec 20, 2026)
+- One "🚀 Send…" on every craft's card and its Fleet tile. It lists, soonest first: every open call and wreck (with ✓ in time or ✗ too late), every place of ours it can be based (colonies, space stations, seed ships, headquarters ships) with the trip time, Call it home if it's based away, and Hand it over (to a station's own fleet, a seed ship or a friend, as before). Craft already out get Divert now and Add after for each call.
+- Craft can now be based at our space stations, seed ships and headquarters ships, not only colonies. They fly from there with that place's pilots, go back there afterwards, and show where they're based everywhere (Fleet, the star map, the craft card).
+- The automatic pick for a call now considers every craft we have, wherever it's based: one based right next to the call gets sent instead of one days away aboard the Gale (a slower one is only added if it isn't much slower).
+- Fuel: colony craft use the colony's fuel; craft based at stations and other ships use the Gale's for now.
+
 ## v0.281.0 — CAM knows more (Dec 20, 2026)
 - About 110 more things for CAM to say: 30 more jokes, 14 more fun facts, and 30 new topics (what's for dinner, what are you doing, good morning and good night, birthdays and holidays, what should I build first, how do I get more people, how do I win, what is CAM trust, what happens if I die, and more). Now about 550 written answers plus every Handbook tip, room and mission note.
 - Short replies like "yes", "no" or just "CAM" only get their chit-chat answer when that's all you typed, so they don't take over a real question.

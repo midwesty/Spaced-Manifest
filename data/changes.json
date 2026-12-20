@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.282.0",
+   "date": "Dec 20, 2026",
+   "title": "send from anywhere, part 2: craft based at our stations and other ships",
+   "items": [
+    "One \"🚀 Send…\" on every craft's card and its Fleet tile. It lists, soonest first: every open call and wreck (with ✓ in time or ✗ too late), every place of ours it can be based (colonies, space stations, seed ships, headquarters ships) with the trip time, Call it home if it's based away, and Hand it over (to a station's own fleet, a seed ship or a friend, as before). Craft already out get Divert now and Add after for each call.",
+    "Craft can now be based at our space stations, seed ships and headquarters ships, not only colonies. They fly from there with that place's pilots, go back there afterwards, and show where they're based everywhere (Fleet, the star map, the craft card).",
+    "The automatic pick for a call now considers every craft we have, wherever it's based: one based right next to the call gets sent instead of one days away aboard the Gale (a slower one is only added if it isn't much slower).",
+    "Fuel: colony craft use the colony's fuel; craft based at stations and other ships use the Gale's for now."
+   ]
+  },
+  {
    "v": "v0.281.0",
    "date": "Dec 20, 2026",
    "title": "CAM knows more",

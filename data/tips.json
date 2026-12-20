@@ -1710,6 +1710,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:sendcraft",
+   "cat": "start",
+   "title": "Sending a craft",
+   "text": "🚀 Send… on a craft's card or its Fleet tile lists everywhere it can go, soonest first: open calls (with ✓ in time or ✗ too late), our colonies, stations and other ships to be based at, and home. Craft based away fly with that place's pilots. Craft already out can be diverted or given another stop.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",
