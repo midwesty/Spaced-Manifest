@@ -84,7 +84,7 @@ function openHowTo(saved) {   // How to play: aboard, the Handbook; before your 
    narrower screens keep everything in the centre column, with drawers and sheets where the new layout needs them. */
 const WIDE_MIN = 1750;
 function newLayout() { return !!UI.settings.wide; }
-function isWide() { return newLayout() && innerWidth >= WIDE_MIN; }
+function isWide() { return !UI.noWide && newLayout() && innerWidth >= WIDE_MIN; }
 function applyWide() { const w = isWide(); document.body.classList.toggle('wide', w); const t = document.getElementById('top'); if (t) document.documentElement.style.setProperty('--toph', (t.offsetHeight + (document.getElementById('cambar') || { offsetHeight: 0 }).offsetHeight) + 'px'); return w; }
 function setSides(l, r) { const a = document.getElementById('wl'), b = document.getElementById('wr'); if (a && a.innerHTML !== (l || '')) a.innerHTML = l || ''; if (b && b.innerHTML !== (r || '')) b.innerHTML = r || ''; }
 addEventListener('resize', () => { const was = document.body.classList.contains('wide'); if (applyWide() !== was && typeof S !== 'undefined' && S && document.getElementById('main')) renderMain(); });
@@ -1653,28 +1653,28 @@ function gmenuButton() {
   else if (b.parentNode !== document.body) { b.className = 'gmbtn'; document.body.appendChild(b); }
   if (!GMENU.iv) GMENU.iv = setInterval(gmenuButton, 700);
 }
-function openGameMenu() {
-  if (GMENU.el) return; const m = document.getElementById('main'); if (!m) return;
+function openGameMenu(tab, seg) {   // v0.280: also opens any screen (Star map, Comms, Staffing...) over a 3D room, from the Bridge's consoles
+  tab = tab || 'menu'; if (GMENU.el) closeGameMenu(); const m = document.getElementById('main'); if (!m) return;
   try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {}
   GMENU.focus = document.activeElement; GMENU.prevTab = UI.tab; GMENU.home = m.parentNode; GMENU.next = m.nextSibling;
   const back = document.createElement('div'); back.className = 'gmenu-back'; back.setAttribute('role', 'dialog'); back.setAttribute('aria-modal', 'true'); back.setAttribute('aria-label', 'Menu');
-  back.innerHTML = '<div class="gmenu"><div class="gmhead"><strong>⚙ Menu</strong><span class="muted gmnote" style="font-size:.85rem">The game keeps going behind this.</span><button class="btn small" id="gmsound">🔊 Sound</button><button class="btn small" id="gmsee">♿ Seeing and controls</button><button class="btn small" id="gmclose" aria-label="Close the menu and go back">✕ Back</button></div><div class="gmbody"></div></div>';
+  const TT = { menu: '⚙ Menu', ship: '🚀 The ship', crew: '👥 Crew', missions: '🌌 Space', log: '📜 Log', manifest: '📋 Manifest' }[tab] || tab;
+  back.innerHTML = `<div class="gmenu"><div class="gmhead"><strong>${TT}</strong><span class="muted gmnote" style="font-size:.85rem">The game keeps going behind this.</span>${tab === 'menu' ? '<button class="btn small" id="gmsound">🔊 Sound</button><button class="btn small" id="gmsee">♿ Seeing and controls</button>' : ''}<button class="btn small" id="gmclose" aria-label="Close and go back">✕ Back</button></div><div class="gmbody"></div></div>`;
   document.body.appendChild(back); document.body.classList.add('gmenuon'); GMENU.el = back; gmenuButton(); try { tip('panel:gamemenu'); } catch (e) {}
-  back.querySelector('.gmbody').appendChild(m); UI.tab = 'menu'; renderMain(); m.scrollTop = 0;
+  GMENU.segs = { crewSeg: UI.crewSeg, spaceSeg: UI.spaceSeg, logSeg: UI.logSeg, view: B().view }; UI.noWide = true; back.querySelector('.gmbody').appendChild(m); UI.tab = tab; if (seg) { if (tab === 'crew') UI.crewSeg = seg; else if (tab === 'missions') UI.spaceSeg = seg; else if (tab === 'log') UI.logSeg = seg; else if (tab === 'ship') B().view = seg; } renderMain(); m.scrollTop = 0;
   const jump = el => { if (el) { el.scrollIntoView({ block: 'start', behavior: UI.settings.calm ? 'auto' : 'smooth' }); const f = el.querySelector('input, select, button'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 300); } };
-  back.querySelector('#gmsound').onclick = () => { const v = document.getElementById('svm'); jump(v && (v.closest('label') || v)); };
-  back.querySelector('#gmsee').onclick = () => jump(document.getElementById('access'));
+  if (back.querySelector('#gmsound')) { back.querySelector('#gmsound').onclick = () => { const v = document.getElementById('svm'); jump(v && (v.closest('label') || v)); }; back.querySelector('#gmsee').onclick = () => jump(document.getElementById('access')); }
   back.querySelector('#gmclose').onclick = closeGameMenu; back.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('.sheet-back')) { e.preventDefault(); e.stopPropagation(); closeGameMenu(); } });
   back.onclick = e => { if (e.target === back) closeGameMenu(); }; setTimeout(() => { const c = back.querySelector('#gmclose'); if (c) c.focus(); }, 30);
 }
 function closeGameMenu() {
   if (!GMENU.el) return; const m = document.getElementById('main'); if (UI.sheet && !UI.sheet.side) closeSheet(true);
   if (m && GMENU.home) GMENU.home.insertBefore(m, GMENU.next && GMENU.next.parentNode === GMENU.home ? GMENU.next : null);
-  GMENU.el.remove(); GMENU.el = null; document.body.classList.remove('gmenuon'); UI.tab = GMENU.prevTab || UI.tab; try { renderMain(); } catch (e) { console.warn(e); }
+  GMENU.el.remove(); GMENU.el = null; document.body.classList.remove('gmenuon'); UI.noWide = false; UI.tab = GMENU.prevTab || UI.tab; if (GMENU.segs) { UI.crewSeg = GMENU.segs.crewSeg; UI.spaceSeg = GMENU.segs.spaceSeg; UI.logSeg = GMENU.segs.logSeg; B().view = GMENU.segs.view; GMENU.segs = null; } try { renderMain(); } catch (e) { console.warn(e); }
   gmenuButton(); const f = GMENU.focus; GMENU.focus = null; if (f && f.focus && document.body.contains(f)) try { f.focus(); } catch (e) {}
 }
 new MutationObserver(() => { if (!gmenuOn() && GMENU.el) closeGameMenu(); gmenuButton(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-UI.openGameMenu = () => openGameMenu(); UI.closeGameMenu = () => closeGameMenu();
+UI.openGameMenu = (t, g) => openGameMenu(t, g); UI.closeGameMenu = () => closeGameMenu();
 /* ---------- v0.275: the money breakdown: where every credit came from and went, for the ship, the captain and the crew ---------- */
 const MNY = { pot: 'ship', per: 'week', sel: null, table: false };
 const MPER = [['day', 'Today'], ['week', 'This week'], ['month', 'This month'], ['year', 'This year'], ['life', 'Lifetime']];
@@ -4323,12 +4323,46 @@ function songForm(file, x) {
 function venuesCardHTML() {
   if (!D.venue || S.cfg.switches.gameRoom === false || !SIM.venues || S.station) return ''; const L = SIM.venues();
   const FR = (HOME.S.fh && HOME.S.fh.rooms) || [];
-  return `<section class="card" id="vncard"><h3 style="margin:0 0 4px">🎱 Bars and game rooms</h3>${FR.length ? `<p style="margin:0 0 2px"><strong>Open in the fleet</strong></p><ul class="plain">${FR.map(r => `<li class="row" style="gap:6px;align-items:center;padding:3px 0"><span style="flex:1"><strong>${esc(r.name)}</strong> <span class="muted" style="font-size:.82rem">on the ${esc(r.ship)} · ${r.n} inside</span></span><button class="btn small" data-vnfr="${esc(r.venue)}">🚶 Walk in</button></li>`).join('')}</ul><p style="margin:6px 0 2px"><strong>Aboard</strong></p>` : ''}${L.length ? `<ul class="plain">${L.map(v => `<li class="row" style="gap:6px;align-items:center;padding:3px 0"><span style="flex:1"><strong>${esc(v.name)}</strong> <span class="muted" style="font-size:.82rem">${esc((D.venue.kinds[v.kind] || {}).label || '')} · ${esc(D.room[v.roomType].label)} · run by ${esc(v.owner)}</span></span><button class="btn small" data-vnin="${esc(v.id)}">🚶 Walk in</button></li>`).join('')}</ul>` : '<p class="muted" style="margin:0;font-size:.88rem">No bar or game room yet. Build a lounge or rec deck, or let someone open a bar or game room there.</p>'}</section>`;
+  return `<section class="card" id="vncard"><h3 style="margin:0 0 4px">🎱 Bars and game rooms</h3>${SIM.bridgeRoom && SIM.bridgeRoom() && D.venue.templates && D.venue.templates.bridge && V3D.ok ? '<p style="margin:0 0 6px"><button class="btn small" data-walkbridge="1">🧭 Walk onto the Bridge</button> <span class="muted" style="font-size:.82rem">the captain\'s chair, the star map table, CAM</span></p>' : ''}${FR.length ? `<p style="margin:0 0 2px"><strong>Open in the fleet</strong></p><ul class="plain">${FR.map(r => `<li class="row" style="gap:6px;align-items:center;padding:3px 0"><span style="flex:1"><strong>${esc(r.name)}</strong> <span class="muted" style="font-size:.82rem">on the ${esc(r.ship)} · ${r.n} inside</span></span><button class="btn small" data-vnfr="${esc(r.venue)}">🚶 Walk in</button></li>`).join('')}</ul><p style="margin:6px 0 2px"><strong>Aboard</strong></p>` : ''}${L.length ? `<ul class="plain">${L.map(v => `<li class="row" style="gap:6px;align-items:center;padding:3px 0"><span style="flex:1"><strong>${esc(v.name)}</strong> <span class="muted" style="font-size:.82rem">${esc((D.venue.kinds[v.kind] || {}).label || '')} · ${esc(D.room[v.roomType].label)} · run by ${esc(v.owner)}</span></span><button class="btn small" data-vnin="${esc(v.id)}">🚶 Walk in</button></li>`).join('')}</ul>` : '<p class="muted" style="margin:0;font-size:.88rem">No bar or game room yet. Build a lounge or rec deck, or let someone open a bar or game room there.</p>'}</section>`;
 }
 function walkRooms(not) {   // v0.279: every room on this ship you can walk around in (bars and game rooms; the Bridge and Quarters join them), for Go to
   if (window.SIM !== HOME || !SIM.venues) return []; const ic = { bar: '🍺', games: '🎲', arcade: '🕹' };
-  return SIM.venues().filter(x => x.id !== not).map(x => { const r = S.rooms.find(q => q.uid === x.room); return { id: x.id, name: x.name, icon: ic[x.kind] || '🍸', where: (r ? deckName(r.deck || 0) + ' · ' : '') + 'run by ' + x.owner }; }); }
-function walkTo(id) { if (String(id).startsWith('room:')) return; openVenue(id); }
+  const br = SIM.bridgeRoom && SIM.bridgeRoom() && D.venue.templates && D.venue.templates.bridge && not !== 'room:bridge' ? [{ id: 'room:bridge', name: 'The Bridge', icon: '🧭', where: deckName(SIM.bridgeRoom().deck || 0) + ' · command, the star map table, CAM' }] : [];
+  return br.concat(SIM.venues().filter(x => x.id !== not).map(x => { const r = S.rooms.find(q => q.uid === x.room); return { id: x.id, name: x.name, icon: ic[x.kind] || '🍸', where: (r ? deckName(r.deck || 0) + ' · ' : '') + 'run by ' + x.owner }; })); }
+function walkTo(id) { if (id === 'room:bridge') return openBridge(); if (String(id).startsWith('room:')) return; openVenue(id); }
+/* ---------- v0.280: the Bridge you can walk around in ---------- */
+function bridgeScreen(k) {   // what the Bridge's wall screens show (refreshed every few seconds)
+  try {
+    if (k === 'staffing') { const L = SIM.awake().filter(p => !p.isCaptain && !p.robot), idle = L.filter(p => !p.duty && p.state === 'active').length; return { title: 'CREW · ' + L.length + ' AWAKE', lines: [{ t: 'On a job: ' + (L.length - idle) }, { t: 'No job: ' + idle, c: idle ? '#ffc060' : '#9fd36a' }, { t: 'Asleep: ' + S.order.filter(id => S.people[id] && S.people[id].state === 'asleep').length }, { t: 'Unhappy: ' + L.filter(p => p.morale != null && p.morale < 40).length, c: '#ff9a8a' }] }; }
+    if (k === 'fleet') { const F = (S.fleet || []).filter(c => c.built).map(c => [c, SIM.craftOps(c)]); const out = F.filter(([, o]) => o.state !== 'home'); return { title: 'FLEET · ' + out.length + ' AWAY', lines: (out.length ? out : F).slice(0, 7).map(([c, o]) => ({ t: c.name + ': ' + (o.state === 'home' ? 'home' : o.what), c: o.state === 'home' ? '#9fd36a' : '#7fd3ff' })) }; }
+    if (k === 'ship') { const r = S.res, fl = SIM.flows ? SIM.flows() : null, d = x => fl && fl.sum && fl.sum[x] < 0 ? ' (' + Math.floor((r[x] || 0) / -fl.sum[x]) + 'd)' : ''; return { title: (S.shipName || 'THE SHIP').toUpperCase(), lines: [{ t: 'Food ' + Math.floor(r.food || 0) + d('food') }, { t: 'Water ' + Math.floor(r.water || 0) + d('water') }, { t: 'Air ' + Math.round(r.air || 0) + '%' }, { t: 'Fuel ' + Math.floor(r.fuel || 0) }, { t: 'Treasury ' + (SIM.econ ? SIM.credFmt(SIM.econ().treasury) : '—') }] }; }
+    if (k === 'calls') { const L = (S.distress || []).filter(d => S.t < d.until).map(d => ({ t: '🛡 ' + d.name.replace(/^the /, ''), c: d.sortie ? '#9fd36a' : '#ffc060' })).concat((S.wrecks || []).filter(w => S.t < w.until).map(w => ({ t: '🛟 ' + w.name.replace(/^the /, '') + ' (' + w.n + ')', c: w.sortie ? '#9fd36a' : '#ff9a8a' }))); return { title: 'CALLS · ' + L.length, lines: L.length ? L : [{ t: 'All quiet out there.' }] }; }
+  } catch (e) { console.warn('bridge screen', e); }
+  return { title: '', lines: [] }; }
+function bridgeCommand() {   // the captain's chair: the ship's big levers, without leaving the Bridge
+  const side = document.querySelector('.groom #grside'); if (!side) return; tip('panel:bridgechair');
+  const an = [['pep', '💪 Pep talk', 'Lifts spirits for a day or two.'], ['thanks', '🙏 Thank the crew', 'A little goodwill all round.'], ['quiet', '🌙 Quiet hours', 'Rest for most; the social butterflies grumble.'], ['drill', '🚨 Emergency drill', 'Keeps people sharp; not everyone enjoys it.']];
+  const red = SIM.redAlertOn && SIM.redAlertOn();
+  side.innerHTML = `<h2 tabindex="-1" id="grcmdh">🪑 The captain's chair</h2><p class="muted" style="margin:0 0 6px;font-size:.85rem">The ship's big levers. Screens open over the Bridge; ✕ Back returns you here.</p>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px"><button class="btn small" data-cmdgo="missions:map">🧭 Set a course</button><button class="btn small" data-cmdgo="missions:missions">🚀 Missions</button><button class="btn small" data-cmdgo="missions:comms">📡 Calls and comms</button><button class="btn small" data-cmdgo="ship:fleet">🛰 Fleet ops</button><button class="btn small" data-cmdgo="crew:staffing">👥 Staffing</button></div>
+    <button class="btn small${red ? ' danger' : ''}" id="cmdred" aria-pressed="${red}">${red ? '🔴 Stand down red alert' : '🔴 Red alert'}</button>
+    <h3 style="margin:10px 0 4px">📣 Announce to the ship</h3><ul class="plain">${an.map(([k, l, n]) => { const w = SIM.announceWhy(k); return `<li class="row" style="gap:6px;align-items:center;padding:3px 0"><span style="flex:1">${l}<br><span class="muted" style="font-size:.8rem">${esc(w || n)}</span></span><button class="btn small" data-cmdann="${k}"${w ? ' aria-disabled="true"' : ''}>Announce</button></li>`; }).join('')}</ul><button class="btn small" id="cmdx">Close</button>`;
+  side.hidden = false;
+  side.querySelectorAll('[data-cmdgo]').forEach(b => b.onclick = () => { const [t, g] = b.dataset.cmdgo.split(':'); openGameMenu(t, g); });
+  side.querySelectorAll('[data-cmdann]').forEach(b => b.onclick = () => { const e = SIM.captainAnnounce(b.dataset.cmdann); if (e) { AUDIO.play('error'); return toast(e); } AUDIO.play('confirm'); toast('Announced.'); bridgeCommand(); });
+  side.querySelector('#cmdred').onclick = () => { SIM.setRedAlert(!(SIM.redAlertOn && SIM.redAlertOn())); AUDIO.play(red ? 'click' : 'alert'); bridgeCommand(); };
+  side.querySelector('#cmdx').onclick = () => { side.hidden = true; }; side.querySelector('#grcmdh').focus(); }
+function openBridge() {
+  if (!window.GROOM || !V3D.ok) return toast('This device can’t show the 3D room.'); if (window.SIM !== HOME) return toast('Walk your own Bridge from your own ship.'); if (!D.venue.templates || !D.venue.templates.bridge) return;
+  const r = SIM.bridgeRoom(); if (!r) return toast('The ship has no Bridge built.'); closeSheet(true); UI.inBattle = true; UI.inRoom = 'room:bridge'; AUDIO.play('confirm'); tip('panel:bridge');
+  const capP = S.people[S.captain], v = { id: 'room:bridge', kind: 'bridge', name: 'The Bridge', owner: 'the ship', room: r.uid };
+  UI.room = GROOM.open({ venue: v, template: 'bridge', crowd: SIM.bridgeCrew(), D, SIM, S, ui: { ...liveUi(), tip: k => tip(k), rooms: () => walkRooms('room:bridge'), goRoom: rid => { UI.goNext = rid; if (UI.room) UI.room.close(true); },
+      go: (t, g) => openGameMenu(t, g), command: () => bridgeCommand(), screen: k => bridgeScreen(k), redAlert: () => SIM.redAlertOn && SIM.redAlertOn(), cam: () => { if (window.CAMCHAT) CAMCHAT.open(true); },
+      music: () => openMusic(), voice: () => openVoiceRec(), toast, announce, sound: x => AUDIO.play(x), price: () => (SIM.econ() && SIM.econ().price) || 1, fmt: n => SIM.credFmt(n), credits: () => capP ? SIM.credFmt(SIM.wallet(capP)) : '—', emoteKey: keyOf('emote') || 't', lookMode: UI.settings.lookMode || 'auto', useKey: keyOf('use') || 'e', person: pid => openPerson(pid),
+      tvLine: () => 'All stations reporting.', chat: t => { const F = HOME.S.fh; if (!F || !F.id) return toast('Join a fleet to chat (Space → Comms).'); F.outbox.push({ kind: 'chat', text: t.slice(0, (D.fleet && D.fleet.messageMax) || 280) }); FST.next = 0; fleetSync(); } },
+    done: () => { if (GMENU.el) closeGameMenu(); if (window.CAMCHAT) CAMCHAT.close(); const nx = UI.goNext; UI.goNext = null; UI.inBattle = false; UI.inRoom = null; UI.room = null; if (nx) { setTimeout(() => walkTo(nx), 60); return; } try { HOME.advance(30); } catch (e) { console.warn(e); } save().catch(() => {}); renderAll(); } });
+}
+UI.openBridge = () => openBridge();
 function openVenue(id) {
   if (!window.GROOM || !V3D.ok) return toast('This device can’t show the 3D room.'); const v = SIM.venueById(id); if (!v) return toast('That place isn’t open.');
   const er = SIM.venueEnter(id); if (er) return toast(er); closeSheet(true); UI.inBattle = true; UI.inRoom = id; AUDIO.play('confirm'); tip('panel:gameroom');
@@ -4743,6 +4777,7 @@ function vLinger(v, pid, kind, o) {   // Hot Dose's lingering effects: our crew 
 async function openArcade(k) {   // v0.212: the arcade cabinets: Poojectile runs in its own overlay on top of the room
   if (k !== 'poojectile') return; try { if (!document.getElementById('pjcss')) { const l = document.createElement('link'); l.id = 'pjcss'; l.rel = 'stylesheet'; l.href = 'games/poojectile/css/embed.css'; document.head.appendChild(l); }
     const M = await import('../games/poojectile/js/main.js'); AUDIO.music && AUDIO.music(null); await M.openPoojectile({ ship: S.shipName }, null, null, { onClose: () => { announce('Back in the room.'); } }); } catch (e) { console.warn(e); toast('The cabinet won’t start: ' + (e.message || e)); } }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-walkbridge]'); if (!b || !S) return; e.preventDefault(); openBridge(); });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-vnin]'); if (!b || !S) return; e.preventDefault(); openVenue(b.dataset.vnin); });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-vnfr]'); if (!b || !S) return; e.preventDefault(); const r = ((HOME.S.fh && HOME.S.fh.rooms) || []).find(x => x.venue === b.dataset.vnfr); if (r) openFriendVenue(r); });
 /* ---------- install to the home screen (v0.53) ---------- */
@@ -5374,7 +5409,7 @@ function openRoom(uid) {
   const staff = SIM.working().filter(p => duties.some(d => d.id === p.duty));
   const v = SIM.variantOf(r.type, r.variant);
   const ven = r.built && SIM.venues && !S.station ? SIM.venues().find(x => x.room === r.uid) : null;   // v0.212
-  openSheet(`<h2>${esc(def.label)}</h2>${ven ? `<p style="margin:0 0 6px"><button class="btn small primary" data-vnin="${esc(ven.id)}">🚶 Walk into ${esc(ven.name)}</button></p>` : ''}${r.built && window.DECKVIEW && DECKVIEW.ok && !UI.settings.flat && !UI.settings.miniOffRoom ? '<div class="roomcam" id="roomcam"></div><p class="muted roomcamcap" id="roomcamcap" style="font-size:.84rem;margin:2px 0 6px"></p>' : ''}<p class="muted">${esc(D.departments.find(d => d.id === def.dept).label)} · ${esc(deckName(r.deck || 0))} · ${esc(v.label)} · ${r.cells.length} cells at ${cellName(r.x, r.y)} · size ×${r.size} · power ${def.power > 0 ? '+' + def.power : Math.round(def.power * r.size * 10) / 10}</p>
+  openSheet(`<h2>${esc(def.label)}</h2>${ven ? `<p style="margin:0 0 6px"><button class="btn small primary" data-vnin="${esc(ven.id)}">🚶 Walk into ${esc(ven.name)}</button></p>` : ''}${r.built && r.type === 'bridge' && !S.station && window.SIM === HOME && D.venue && D.venue.templates && D.venue.templates.bridge && V3D.ok ? `<p style="margin:0 0 6px"><button class="btn small primary" data-walkbridge="1">🚶 Walk onto the Bridge</button></p>` : ''}${r.built && window.DECKVIEW && DECKVIEW.ok && !UI.settings.flat && !UI.settings.miniOffRoom ? '<div class="roomcam" id="roomcam"></div><p class="muted roomcamcap" id="roomcamcap" style="font-size:.84rem;margin:2px 0 6px"></p>' : ''}<p class="muted">${esc(D.departments.find(d => d.id === def.dept).label)} · ${esc(deckName(r.deck || 0))} · ${esc(v.label)} · ${r.cells.length} cells at ${cellName(r.x, r.y)} · size ×${r.size} · power ${def.power > 0 ? '+' + def.power : Math.round(def.power * r.size * 10) / 10}</p>
    ${roomAboutHTML(r.type, true)}
    <p>${esc(def.notes)}</p><p class="${SIM.isLinked(r) ? 'muted' : 'bad'}" style="font-size:.9rem">Access: ${esc(viaText(r))}.</p>
    ${r.built ? `<div class="kv"><span>Condition</span>${bar(r.cond, 'Condition')}</div>${r.cond < 30 ? '<p class="bad">Broken: it does nothing until repaired. Assign someone to Repair rounds or Fixing a breakdown.</p>' : ''}` :

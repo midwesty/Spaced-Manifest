@@ -111,7 +111,7 @@
     if (!C.ranked.length) { C.misses++; return say('cam', pick(C.data.fallback), { chips: C.data.suggest.slice(0, 4) }); }
     const a = answerOf(C.ranked[0]); say('cam', a.text, Object.assign({ more: true }, a)); }
   function place() {   // keep the pill on screen; the window opens beside it
-    const p = C.pill; if (!p) return; const x = X(), st = (x && x.settings && x.settings()) || {}, pos = st.camPill || null, W = innerWidth, H = innerHeight, r = p.getBoundingClientRect();
+    const p = C.pill; if (!p) { if (C.win) { const W = innerWidth, H = innerHeight, ww = Math.min(380, W - 16), wh = Math.min(480, H - 24); Object.assign(C.win.style, { width: ww + 'px', height: wh + 'px', left: Math.max(8, W - ww - 16) + 'px', top: Math.max(8, (H - wh) / 2) + 'px' }); } return; } const x = X(), st = (x && x.settings && x.settings()) || {}, pos = st.camPill || null, W = innerWidth, H = innerHeight, r = p.getBoundingClientRect();
     let left = pos ? pos.x * W : W - r.width - 10, top = pos ? pos.y * H : H * 0.42; left = Math.max(4, Math.min(W - r.width - 4, left)); top = Math.max(4, Math.min(H - r.height - 4, top));
     p.style.left = left + 'px'; p.style.top = top + 'px';
     if (C.win) { const w = C.win, ww = Math.min(380, W - 16), wh = Math.min(480, H - 24); w.style.width = ww + 'px'; w.style.height = wh + 'px';
@@ -119,7 +119,7 @@
   function savePos(left, top) { const x = X(); if (!x || !x.settings) return; const st = x.settings(); st.camPill = { x: left / innerWidth, y: top / innerHeight }; if (x.saveSettings) x.saveSettings(); }
   function show() {   // the pill: in the main game only (not inside races, the Pit, battles, the Game Room or the title)
     const x = X(), st = (x && x.settings && x.settings()) || {}, on = x && game() && st.camChat !== false && !/\b(inbattle|inroom|inmenu|gmenuon)\b/.test(document.body.className);
-    if (!on) { if (C.pill) { C.pill.remove(); C.pill = null; } if (C.win) close(); return; }
+    if (!on) { if (C.pill) { C.pill.remove(); C.pill = null; } if (C.win && !C.forced) close(); return; }
     if (C.pill) return; const p = document.createElement('button'); p.type = 'button'; p.id = 'campill'; p.className = 'campill'; p.setAttribute('aria-label', 'Talk to CAM. Drag to move; arrow keys move it too.'); p.innerHTML = '<span class="camdot" aria-hidden="true"></span><span>CAM</span>';
     document.body.appendChild(p); C.pill = p; place();
     let drag = null; p.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, l: p.offsetLeft, t: p.offsetTop, moved: false }; try { p.setPointerCapture(e.pointerId); } catch (er) {} });
@@ -127,10 +127,10 @@
     p.addEventListener('pointerup', () => { if (drag && drag.moved) { savePos(p.offsetLeft, p.offsetTop); place(); p._noclick = true; setTimeout(() => { p._noclick = false; }, 50); } drag = null; });
     p.addEventListener('click', () => { if (p._noclick) return; C.win ? close() : open(); });
     p.addEventListener('keydown', e => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!k) return; e.preventDefault(); const n = e.shiftKey ? 48 : 16; savePos(Math.max(4, Math.min(innerWidth - p.offsetWidth - 4, p.offsetLeft + k[0] * n)), Math.max(4, Math.min(innerHeight - p.offsetHeight - 4, p.offsetTop + k[1] * n))); place(); }); }
-  async function open() {
-    if (C.win) return; const w = document.createElement('div'); w.className = 'camwin'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Talk to CAM');
+  async function open(forced) {   // forced: opened from CAM's console on the Bridge, over the 3D room
+    if (forced) C.forced = true; if (C.win) return; const w = document.createElement('div'); w.className = 'camwin'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Talk to CAM');
     w.innerHTML = '<div class="camhead"><span class="camdot" aria-hidden="true"></span><strong>CAM</strong><span class="muted camsub">the Gale’s mind</span><button type="button" class="btn small camx" aria-label="Close the chat">✕</button></div><div class="camlog" role="log" aria-live="polite"></div><form class="camform"><input type="text" class="camin" maxlength="200" autocomplete="off" aria-label="Ask CAM something" placeholder="Ask me anything…"><button class="btn small primary" type="submit">Send</button></form>';
-    document.body.appendChild(w); C.win = w; if (C.pill) C.pill.setAttribute('aria-expanded', 'true'); place();
+    if (C.forced) w.classList.add('camover'); document.body.appendChild(w); C.win = w; if (C.pill) C.pill.setAttribute('aria-expanded', 'true'); place();
     w.querySelector('.camx').onclick = () => close(); w.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); if (C.pill) C.pill.focus(); } });
     const inp = w.querySelector('.camin'); w.querySelector('.camform').onsubmit = e => { e.preventDefault(); const v = inp.value; inp.value = ''; ask(v); };
     try { await load(); } catch (e) { say('cam', 'My conversation files didn’t load. Try again in a moment.'); return; }
@@ -138,7 +138,7 @@
     const c = game() && game().SIM.S.captain && game().SIM.S.people[game().SIM.S.captain];
     say('cam', (c ? 'Captain ' + c.name.last + '. ' : '') + pick(['What can I do for you?', 'Ask me anything: the ship, the crew, the stars, or me.', 'I’m listening. I’m always listening, but now officially.']), { chips: C.data.suggest.slice(0, 4) });
     setTimeout(() => inp.focus(), 30); }
-  function close() { if (C.win) { C.win.remove(); C.win = null; } if (C.pill) C.pill.setAttribute('aria-expanded', 'false'); }
+  function close() { C.forced = false; if (C.win) { C.win.remove(); C.win = null; } if (C.pill) C.pill.setAttribute('aria-expanded', 'false'); }
   window.CAMCHAT = { init(ctx) { C.ctx = ctx; show(); new MutationObserver(show).observe(document.body, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', place); },
     refresh: show, open, close, ask, rank: q => rank(q).map(r => r.d.kind === 'intent' ? r.d.it.id : 'tip:' + r.d.title), load, _C: C };
 })();

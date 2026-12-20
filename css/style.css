@@ -938,3 +938,5 @@ body.gmenuon .sheet-back { z-index:1010 } body.gmenuon .toast { z-index:1020 }
 
 /* v0.279: talking to people in 3D rooms */
 .groom .grsay { font-size: 1rem; margin: 4px 0 10px; padding: 8px 10px; border-left: 3px solid #4fc2b2; background: #ffffff0c; border-radius: 6px; }
+.camwin.camover { z-index: 1001; }
+@media (max-width: 600px) { .groom .grside:not([hidden]) ~ .grstick { display: none; } }

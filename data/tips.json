@@ -1696,6 +1696,20 @@
    "_placeholder": true
   },
   {
+   "id": "panel:bridge",
+   "cat": "start",
+   "title": "The Bridge",
+   "text": "Walk the Bridge like the Game Room. The forward viewport looks out ahead; the star map table shows the cluster turning over it (gold is us, blue cones are our craft). Each console opens its screen over the Bridge: the helm sets a course, comms has the calls, personnel has the staffing board, fleet ops has our craft. The wall screens show the latest. CAM's console at the back opens a chat with CAM. The crew on Bridge duty are at their stations; walk up and press E to talk.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:bridgechair",
+   "cat": "start",
+   "title": "The captain's chair",
+   "text": "From the chair: set a course, missions, calls, fleet ops and staffing open over the Bridge. Red alert sends everyone to their stations (and makes them a little tense). Announcements reach the whole ship: a pep talk, thanking the crew, quiet hours, or an emergency drill. Each can be made once a day, and people take them their own way.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

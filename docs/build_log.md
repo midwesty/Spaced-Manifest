@@ -1,5 +1,15 @@
 # Build log
 
+## v0.280.0 — the Bridge you can walk around in (Dec 20, 2026)
+- A room's card for the Bridge (and the 🎱 Bars and game rooms card) has "🚶 Walk onto the Bridge". It's built like the Game Room: walk, look, sit, E to use things and talk to people. It's bigger than the deck's room, on purpose.
+- The forward viewport looks out ahead (planets, the sun, ships going by). The star map table in the middle has the cluster glowing and turning slowly over it: gold is us, blue cones are our craft away.
+- The captain's chair on its raised dais: sit and use it for the ship's big levers: set a course, missions, calls and comms, fleet ops, staffing (each opens its real screen over the Bridge; ✕ Back returns you to the Bridge), 🔴 Red alert (red lights flash; everyone to stations, a little tense; stands down on its own after a few hours), and 📣 announcements to the whole ship: a pep talk, thanking the crew, quiet hours, or an emergency drill. Each once a day; people take them their own way.
+- Six consoles (helm, navigation, comms, fleet ops, personnel, ship's systems) open their screens over the Bridge too. Four wall screens show the crew, the fleet, the ship's supplies and the open calls, refreshed every few seconds.
+- CAM's console at the back: a glowing orb; use it to talk to CAM right there.
+- The crew on Bridge duty (helm, course, command watch, personnel) are at their stations while on shift; walk up and press E to talk to them.
+- 🚪 Go to (and the door marked GO TO) lists the Bridge with the bars and game rooms, so you can hop between them. Leaving the Bridge takes half an hour of game time.
+- The ⚙ Menu works here too. Everything on the Bridge is also listed under 👥 In the room.
+
 ## v0.279.0 — talking to people in the Game Room, and Go to (Dec 20, 2026)
 - Walk up to someone in the Game Room and press E (or tap the prompt) to talk to them. Their card slides in: what they do, a line from them (from how they're doing, what's on their mind and how they feel about you), and 🍺 Buy them a drink (from your own wallet; they like you more for it), 👋 Wave, and 👤 Their card.
 - 👥 In the room now has a Talk button by each person: you talk to them right away (no need to cross the room).

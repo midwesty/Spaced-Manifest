@@ -9,6 +9,14 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.280 (the Bridge)
+- [ ] Ship tab → 🎱 card → Walk onto the Bridge (or the Bridge room's card). Walk around: viewport, star map table, consoles, wall screens, CAM's console.
+- [ ] Take the captain's chair: you sit; the panel opens. Set a course opens the star map over the Bridge; ✕ Back returns.
+- [ ] Red alert: red lights flash; stand it down. Make a pep talk; try it again (refused until tomorrow).
+- [ ] Consoles and wall screens open their screens; CAM's console opens the chat.
+- [ ] Bridge crew on shift are at their stations; E to talk to them.
+- [ ] Go to: hop to a bar and back.
+- [ ] Phone: the thumb stick works; the panels fit.
 ## v0.279 (talking to people, Go to)
 - [ ] Game Room: walk right up to someone: the prompt says Talk to <name>; E opens their card with a line. Buy them a drink; wave; open their card.
 - [ ] 👥 In the room → Talk opens their card right away.

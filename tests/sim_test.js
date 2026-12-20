@@ -5032,6 +5032,18 @@ SIM.advance(1440 * 2); sane(SIM.S);
   for (let i = 0; i < 12 && X.S.sorties.length; i++) X.advance(1440 * 15); ok(!X.S.sorties.length && G.status === 'based' && G.base === col.id, 'and goes back to its colony after');
   console.log('261 send from anywhere ok');
 }
+// ---- 262. v0.280: the Bridge: who's on duty there, announcements from the captain's chair, red alert ----
+{
+  const X = freshSim(); X.setData(data()); X.newGame(2800); X.createCaptain({ first: 'B', last: 'R' }); X.S.rooms.forEach(r => { r.built = true; });
+  for (const p of Object.values(X.S.people).filter(q => q.state === 'asleep').slice(0, 6)) { p.state = 'active'; p.reviveLeft = 0; }
+  ok(!!X.bridgeRoom(), 'the ship has a Bridge');
+  const L = X.awake().filter(p => !p.isCaptain); L.slice(0, 2).forEach(p => { p.duty = 'helm_watch'; });
+  let crew = []; for (let i = 0; i < 24 && !crew.length; i++) { crew = X.bridgeCrew(); if (!crew.length) X.advance(60); } ok(crew.length >= 1 && crew.every(c => c.act === 'duty'), 'the crew on Bridge duty are at their stations');
+  ok(X.captainAnnounce('pep') === '' && L.some(p => (p.moodlets || []).some(m => /pep talk/.test(m.text))), 'a pep talk reaches the crew'); ok(X.captainAnnounce('pep') !== '', 'not twice in a day');
+  X.advance(1440 + 10); ok(X.announceWhy('pep') === '', 'the next day it can be made again'); ok(X.captainAnnounce('nonsense') !== '', 'only real announcements');
+  X.setRedAlert(true); ok(X.redAlertOn(), 'red alert is on'); X.advance(7 * 60); ok(!X.redAlertOn(), 'and stands down on its own after a few hours');
+  console.log('262 the Bridge ok');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

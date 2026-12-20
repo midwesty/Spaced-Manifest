@@ -16,10 +16,10 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   const coarse = root.matchMedia && matchMedia('(pointer:coarse)').matches, app = root.matchMedia && matchMedia('(display-mode: standalone)').matches;   // v0.229: how you look around
   const LOOK = o.ui.lookMode && o.ui.lookMode !== 'auto' ? o.ui.lookMode : coarse ? 'stick' : app ? 'mouse' : 'drag';
   if (OPEN) OPEN.close(); if (!T || !root.V3D || !root.V3D.ok) { o.ui.toast('This device can’t show the 3D room.'); return null; }
-  const V = o.D.venue, v = o.venue, K = V.kinds[v.kind] || V.kinds.bar, RM = V.room, SIM = o.SIM, S = o.S, R = V.rules;
+  const TPL = o.template && o.D.venue.templates && o.D.venue.templates[o.template], V = TPL ? Object.assign({}, o.D.venue, TPL) : o.D.venue, v = o.venue, K = TPL ? TPL.kind : (V.kinds[v.kind] || V.kinds.bar), RM = V.room, SIM = o.SIM, S = o.S, R = V.rules;   // v0.280: other rooms (the Bridge) from templates
   const el = document.createElement('div'); el.className = 'groom'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', v.name);
   el.innerHTML = `<div class="grhost" id="grhost"></div>
-    <div class="grtop"><div class="grname"><strong>${esc(v.name)}</strong><span class="muted"> · ${esc(K.label)} · run by ${esc(v.owner)}</span></div>
+    <div class="grtop"><div class="grname"><strong>${esc(v.name)}</strong><span class="muted"> · ${esc(K.label)}${TPL ? '' : ' · run by ' + esc(v.owner)}</span></div>
       <div class="grhud" role="toolbar" aria-label="Game Room controls"><span class="grcred" id="grcred" aria-live="polite"></span>
         <button class="btn small" id="gremote" aria-haspopup="true" title="Emotes (hold ${esc(String(o.ui.emoteKey || 't').toUpperCase())})">😀<span class="sr-only"> Emotes</span></button>
         <button class="btn small" id="grmusic" title="Music">♪<span class="sr-only"> Music</span></button>
@@ -41,7 +41,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   r.setPixelRatio(root.GFXPR ? root.GFXPR() : Math.min(2, root.devicePixelRatio || 1)); r.setClearColor(0x05060a);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(55, 1, 0.05, 200);
   scene.add(new T.HemisphereLight(0xcfd8ff, 0x2a2018, 1.0)); const key = new T.DirectionalLight(0xfff0dc, 0.8); key.position.set(4, 10, 6); scene.add(key);
-  for (const [x, z, c] of [[-5, 4, 0xffc070], [2, 1, 0xfff0e0], [-4.5, -1.2, 0xffe0b0], [6, 3, hx(V.kinds[o.venue.kind] ? V.kinds[o.venue.kind].neon : '#ffffff')]]) { const L = new T.PointLight(c, 0.9, 9); L.position.set(x, 3.4, z); scene.add(L); }
+  for (const [x, z, c] of [[-5, 4, 0xffc070], [2, 1, 0xfff0e0], [-4.5, -1.2, 0xffe0b0], [6, 3, hx(TPL ? (K.light || K.neon) : V.kinds[o.venue.kind] ? V.kinds[o.venue.kind].neon : '#ffffff')]]) { const L = new T.PointLight(c, 0.9, 9); L.position.set(x, 3.4, z); scene.add(L); }
   const toon = c => new T.MeshToonMaterial({ color: c }), basic = (c, op) => new T.MeshBasicMaterial({ color: c, transparent: op != null, opacity: op == null ? 1 : op });
   const box = (w, h, d, m, x, y, z, ry) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); if (ry) b.rotation.y = ry; return b; };
   const W2 = RM.w / 2, D2 = RM.d / 2, H = RM.h, neon = hx(K.neon);
@@ -65,7 +65,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     const ship = new T.Group(); ship.add(box(0.9, 0.18, 0.3, toon(0x8a8f99), 0, 0, 0)); ship.add(box(0.3, 0.1, 0.6, toon(0x6a6f79), -0.2, 0, 0)); const eng = new T.Mesh(new T.SphereGeometry(0.08, 8, 6), basic(0x7fd3ff)); eng.position.set(-0.5, 0, 0); ship.add(eng); ship.position.set(-20, 2.6, -D2 - 0.5); ship.visible = false; g.add(ship);
     scene.add(g); return { tx, pane, ship }; })();
   // things in the room
-  const colliders = [], usable = [], objs = {};
+  const colliders = [], usable = [], objs = {}, screens = [];
   const addCol = (x, z, w, d) => colliders.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
   function build(it) { const g = new T.Group(); g.position.set(it.x, 0, it.z); g.rotation.y = it.rot || 0; let w = 1, d = 1;
     if (it.type === 'bar') { w = 6; d = 1; g.add(box(6, 1.1, 0.9, toon(0x4a2e1e), 0, 0.55, 0)); g.add(box(6.2, 0.08, 1.1, toon(0x8a5a3a), 0, 1.12, 0)); g.add(box(6.4, 2.4, 0.3, toon(0x2a1c14), 0, 1.4, 1.0));
@@ -82,8 +82,27 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     else if (it.type === 'sofa') { w = 2.4; d = 1; g.add(box(2.4, 0.4, 0.9, toon(0x3a3550), 0, 0.2, 0)); g.add(box(2.4, 0.7, 0.25, toon(0x34304a), 0, 0.55, -0.4)); g.add(box(0.25, 0.55, 0.9, toon(0x34304a), -1.15, 0.35, 0)); g.add(box(0.25, 0.55, 0.9, toon(0x34304a), 1.15, 0.35, 0)); }
     else if (it.type === 'plant') { w = 0.6; d = 0.6; const pot = new T.Mesh(new T.CylinderGeometry(0.28, 0.22, 0.5, 10), toon(0x5a4a3a)); pot.position.y = 0.25; g.add(pot); for (let i = 0; i < 5; i++) { const lf = new T.Mesh(new T.SphereGeometry(0.28, 8, 6), toon(0x2a7a4a)); lf.position.set(Math.cos(i * 1.3) * 0.18, 0.75 + i * 0.12, Math.sin(i * 1.3) * 0.18); g.add(lf); } }
     else if (it.type === 'viewport') { w = 0; }
+    else if (it.type === 'holomap') { w = 3.2; d = 3.2;   // v0.280: the walk-around star map table: a round table with the cluster glowing over it
+      const base = new T.Mesh(new T.CylinderGeometry(1.5, 1.7, 0.9, 32), toon(0x1c2633)); base.position.y = 0.45; g.add(base); const top = new T.Mesh(new T.CylinderGeometry(1.55, 1.55, 0.06, 40), basic(0x0e2a33)); top.position.y = 0.92; g.add(top);
+      const rim = new T.Mesh(new T.TorusGeometry(1.55, 0.04, 6, 48), basic(neon)); rim.rotation.x = Math.PI / 2; rim.position.y = 0.95; g.add(rim);
+      const holo = new T.Group(); holo.position.y = 1.75; g.add(holo); const sys = (S.map && S.map.systems) || []; let mx = 1; for (const q of sys) mx = Math.max(mx, Math.abs(q.x - 50), Math.abs(q.y - 50));
+      const known = q => SIM.chartLevel ? SIM.chartLevel(q) > 0 : true, here = S.map && S.map.here, dotG = new T.SphereGeometry(0.05, 8, 6);
+      for (const q of sys) { if (q.br) continue; const m = new T.Mesh(dotG, basic(q.id === here ? 0xffc060 : known(q) ? 0x9fe6ff : 0x3a5a6a, 0.95)); m.position.set((q.x - 50) / mx * 1.3, ((q.x * 7 + q.y * 13) % 10 - 5) / 40, (q.y - 50) / mx * 1.3); if (q.id === here) m.scale.setScalar(2.2); holo.add(m); }
+      if (here) { const hs = sys.find(q => q.id === here); if (hs) { const ring = new T.Mesh(new T.TorusGeometry(0.12, 0.012, 6, 20), basic(0xffc060)); ring.position.set((hs.x - 50) / mx * 1.3, 0, (hs.y - 50) / mx * 1.3); ring.rotation.x = Math.PI / 2; holo.add(ring); objs.holoHere = ring; } }
+      for (const c0 of (S.fleet || [])) { try { const op = SIM.craftOps(c0); if (op.state === 'home') continue; const a = sys.find(q => q.id === op.a), b = sys.find(q => q.id === op.b); if (!b) continue; const k = a ? op.k || 0 : 1, x = a ? a.x + (b.x - a.x) * k : b.x, y = a ? a.y + (b.y - a.y) * k : b.y; const m = new T.Mesh(new T.ConeGeometry(0.04, 0.1, 6), basic(0x7fd3ff)); m.position.set((x - 50) / mx * 1.3, 0.08, (y - 50) / mx * 1.3); holo.add(m); } catch (e) {} }
+      const beam = new T.Mesh(new T.CylinderGeometry(1.45, 1.5, 0.9, 32, 1, true), new T.MeshBasicMaterial({ color: neon, transparent: true, opacity: 0.07, side: T.DoubleSide, depthWrite: false })); beam.position.y = 1.42; g.add(beam);
+      objs.holo = holo; }
+    else if (it.type === 'captchair') { w = 2.6; d = 2.4;   // the raised captain's chair
+      const dais = new T.Mesh(new T.CylinderGeometry(1.3, 1.4, 0.12, 28), toon(0x243040)); dais.position.y = 0.06; g.add(dais); const edge = new T.Mesh(new T.TorusGeometry(1.35, 0.03, 6, 40), basic(neon)); edge.rotation.x = Math.PI / 2; edge.position.y = 0.13; g.add(edge);
+      g.add(box(0.8, 0.14, 0.75, toon(0x5a2a1e), 0, 0.32 * FS, 0)); g.add(box(0.8, 0.95, 0.14, toon(0x4a2218), 0, 0.32 * FS + 0.5, 0.36)); g.add(box(0.12, 0.3, 0.7, toon(0x3a1a12), -0.46, 0.32 * FS + 0.18, 0)); g.add(box(0.12, 0.3, 0.7, toon(0x3a1a12), 0.46, 0.32 * FS + 0.18, 0));
+      g.add(box(0.3, 0.04, 0.2, basic(0x7fd3ff, 0.9), 0.46, 0.32 * FS + 0.35, -0.15)); g.add(box(0.3, 0.04, 0.2, basic(0xffc060, 0.9), -0.46, 0.32 * FS + 0.35, -0.15)); }
+    else if (it.type === 'console') { w = 1.6; d = 0.9; g.add(box(1.5, 0.9, 0.7, toon(0x1e2834), 0, 0.45, 0)); const sc = box(1.3, 0.05, 0.55, basic(hx(it.screen || '#7fd3ff'), 0.85), 0, 0.93, -0.02); sc.rotation.x = -0.35; g.add(sc);
+      g.add(box(1.4, 0.6, 0.06, toon(0x18202a), 0, 1.25, 0.32)); const up = box(1.2, 0.48, 0.02, basic(hx(it.screen || '#7fd3ff'), 0.35), 0, 1.25, 0.28); g.add(up); objs['con_' + it.id] = up; }
+    else if (it.type === 'screen') { w = 0; const fr = box(2.6, 1.5, 0.1, toon(0x111116), 0, it.y || 2.7, 0); g.add(fr); const c = document.createElement('canvas'); c.width = 512; c.height = 300; const tx = new T.CanvasTexture(c); const sc = new T.Mesh(new T.PlaneGeometry(2.45, 1.36), new T.MeshBasicMaterial({ map: tx })); sc.position.set(0, it.y || 2.7, -0.06); sc.rotation.y = Math.PI; g.add(sc); screens.push({ it, c, tx }); }
+    else if (it.type === 'camcore') { w = 1.2; d = 1.2; g.add(box(1.0, 1.0, 0.8, toon(0x1a2a30), 0, 0.5, 0)); const orb = new T.Mesh(new T.SphereGeometry(0.32, 20, 14), new T.MeshBasicMaterial({ color: 0x4fc2b2, transparent: true, opacity: 0.85 })); orb.position.y = 1.55; g.add(orb); objs.camOrb = orb;
+      const halo = new T.Mesh(new T.TorusGeometry(0.5, 0.02, 6, 32), basic(0x9fe6d8, 0.7)); halo.position.y = 1.55; g.add(halo); objs.camHalo = halo; const lt = new T.PointLight(0x4fc2b2, 0.8, 5); lt.position.y = 1.6; g.add(lt); }
     else if (it.type === 'door') { w = 0; g.add(box(1.4, 2.5, 0.12, toon(0x2a2422), 0, 1.25, 0.02)); g.add(box(1.1, 2.25, 0.06, toon(0x4a3a32), 0, 1.13, -0.04)); g.add(box(0.08, 0.08, 0.1, basic(0xf0a63a), 0.4, 1.1, -0.1));   // v0.257: the Scrap Pit door, with its neon sign
-      const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x2 = c.getContext('2d'); x2.fillStyle = 'rgba(0,0,0,0)'; x2.fillRect(0, 0, 512, 128); x2.font = 'bold 84px sans-serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.shadowColor = it.neon || '#ff3b6b'; x2.shadowBlur = 24; x2.fillStyle = it.neon || '#ff3b6b'; x2.fillText('SCRAP PIT', 256, 66);
+      const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x2 = c.getContext('2d'); x2.fillStyle = 'rgba(0,0,0,0)'; x2.fillRect(0, 0, 512, 128); x2.font = 'bold 84px sans-serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.shadowColor = it.neon || '#ff3b6b'; x2.shadowBlur = 24; x2.fillStyle = it.neon || '#ff3b6b'; x2.fillText(it.sign || 'SCRAP PIT', 256, 66);
       const sg = new T.Mesh(new T.PlaneGeometry(1.9, 0.48), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true })); sg.position.set(0, 2.85, -0.09); sg.rotation.y = Math.PI; g.add(sg); }
     scene.add(g); objs[it.id] = g; if (w) { const sw = Math.abs(Math.sin(it.rot || 0)) > 0.7; addCol(it.x, it.z, sw ? d : w, sw ? w : d); }
     if (it.use) usable.push(it); }
@@ -98,14 +117,14 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   function addComps(f, p) { if (!p || p.remote || !SIM.compHolder || !root.V3D.creature) return; for (const cm of (S.companions || []).filter(x => SIM.compHolder(x) === p)) { try { const L = SIM.compLook(cm.c); if (!L) continue; const m = root.V3D.creature(L.look, L.hues, 1); m.scale.multiplyScalar(0.5);
       const at = { shoulder: [0.24, 1.45, 0], neck: [0, 1.42, -0.14], orbit: [0.5, 1.95, 0], heel: [0.5, 0.05, 0.3] }[cm.ride] || [0.24, 1.45, 0]; m.position.set(at[0], at[1], at[2]); if (cm.ride === 'heel') m.scale.multiplyScalar(1.5); f.add(m); if (cm.ride === 'orbit') orbits.push(m); } catch (e) {} } }
   const fig = p => { const L = lookOf(p), f = root.V3D.person(L.look, L.muts, ML); f.scale.setScalar(FS); scene.add(f); addComps(f, p); return f; };
-  const seatFree = at => V.seats.filter(s => (at === 'sofa' ? s.kind === 'sofa' : s.at === at) && !taken.has(s.id));
+  const seatFree = at => V.seats.filter(s => (at === 'sofa' ? s.kind === 'sofa' : at === 'station' ? /^b_/.test(s.id) : s.at === at) && !taken.has(s.id));
   function placeNPC(n) {
     const sp = V.spots[V.actSpots[n.act] || 'chat'] || V.spots.chat; n.spot = V.actSpots[n.act] || 'chat'; n.anim = sp.anim || ''; n.prop = sp.prop || ''; n.sit = false; n.face = null;
     if (sp.seat) { const fr = seatFree(sp.seat); if (fr.length) { const s = fr[(hs(n.pid) % fr.length)]; taken.add(s.id); n.seat = s.id; n.tx = s.x; n.tz = s.z; n.face = sf(s); n.sit = true; return; } }
     const A = sp.area || V.spots.chat.area; const a = (hs(n.pid + n.act) % 628) / 100, rr = (hs(n.pid) % 100) / 100 * A[2]; n.tx = A[0] + Math.cos(a) * rr; n.tz = A[1] + Math.sin(a) * rr; if (sp.ring) { n.tx = A[0] + Math.cos(a) * 2.2; n.tz = A[1] + Math.sin(a) * 1.55; }
     n.face = sp.face != null ? sp.face : null; }
   const hs = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-  for (const c of (o.remoteCrowd || SIM.venueCrowd(v.id))) { const p = c.look ? { id: c.pid, look: c.look, name: { first: c.name, last: '' }, remote: true } : S.people[c.pid]; if (!p) continue; const n = { p, pid: c.pid, act: c.act, name: c.name || SIM.fullName(p), look: c.look ? null : lookOf(p).look, regular: !!c.regular, f: fig(p), gait: { seed: (hs(c.pid) % 100) / 10 }, t0: Math.random() * 20 };
+  for (const c of (o.remoteCrowd || o.crowd || SIM.venueCrowd(v.id))) { const p = c.look ? { id: c.pid, look: c.look, name: { first: c.name, last: '' }, remote: true } : S.people[c.pid]; if (!p) continue; const n = { p, pid: c.pid, act: c.act, name: c.name || SIM.fullName(p), look: c.look ? null : lookOf(p).look, regular: !!c.regular, f: fig(p), gait: { seed: (hs(c.pid) % 100) / 10 }, t0: Math.random() * 20 };
     placeNPC(n); const door = [W2 - 1, 0]; n.f.position.set(n.regular ? door[0] : n.tx, 0, n.regular ? door[1] : n.tz); n.walking = n.regular; if (n.face != null && !n.regular) n.f.rotation.y = n.face; if (n.prop && !calm()) root.V3D.hold(n.f, n.prop); crowd.push(n); }
   // the captain
   const capP = S.people[S.captain]; const me = { f: fig(capP), x: W2 - 1.5, z: 0, yaw: -Math.PI / 2, vx: 0, vz: 0, sit: null, emote: null, emoteT: 0, held: null, heldUntil: 0, walkTo: null, gait: { seed: 1 } };
@@ -150,7 +169,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   cv.addEventListener('touchmove', e => { if (e.touches.length === 2 && pinch) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); C.dist = Math.max(2.2, Math.min(14, C.dist * pinch / d)); pinch = d; } }, { passive: true });
   cv.addEventListener('touchend', () => { pinch = null; }, { passive: true });
   const typing = () => { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); };
-  function onKey(e, down) { if (typing() || document.querySelector('.pj-overlay, .sheet-back, .gmenu-back')) { for (const k in keys) keys[k] = false; return; } const k = e.key.toLowerCase(), EK = (o.ui.emoteKey || 't').toLowerCase();
+  function onKey(e, down) { if (typing() || document.querySelector('.pj-overlay, .sheet-back, .gmenu-back, .camwin.camover')) { for (const k in keys) keys[k] = false; return; } const k = e.key.toLowerCase(), EK = (o.ui.emoteKey || 't').toLowerCase();
     if (k === EK) { e.preventDefault(); if (down && !e.repeat && wheel.hidden) openWheel(true); else if (!down && wheel.dataset.hold === '1') pickWheel(); return; }
     if (!wheel.hidden) { if (down && /arrow/.test(k)) { e.preventDefault(); moveWheel(k === 'arrowright' || k === 'arrowdown' ? 1 : -1); } else if (down && k === 'enter') { e.preventDefault(); pickWheel(); } else if (down && k === 'escape') { e.preventDefault(); closeWheel(); } return; }
     if (down && k === 'escape' && (locked || document.pointerLockElement === cv)) { e.preventDefault(); unlock(); return; }   // v0.229: Esc gives the mouse back first
@@ -183,7 +202,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   function nearest0() { const st0 = nearSeat(); /* stools only when you're right at one, so the bar stays easy to reach */ if (st0 && st0.d < (st0.seat.kind === 'stool' ? 0.62 : 0.8) && st0.seat.at !== 'cards') return st0; let best = null, bd = 1e9; for (const it of usable) { const d = Math.hypot(it.x - me.x, it.z - me.z) - (it.type === 'bar' ? 2.6 : it.type === 'viewport' ? 4.5 : it.type === 'tv' ? 3 : it.type === 'cards' ? 1.5 : it.type === 'pool' ? 1.6 : 0.6); if (d < R.reach && d < bd) { bd = d; best = it; } } return best; }
   function nearNPC() { let best = null, bd = 1.35; for (const n of crowd) { if (n.held) continue; const d = Math.hypot(n.f.position.x - me.x, n.f.position.z - me.z); if (d < bd) { bd = d; best = n; } } return best ? { type: 'npc', id: 'npc:' + best.pid, x: best.f.position.x, z: best.f.position.z, n: best, label: 'Talk to ' + best.name.split(' ')[0], d: bd } : null; }   // v0.279
   function useNear(it) { it = it || nearest(); if (!it) { o.ui.toast('Nothing to use right here. Walk up to something, or open 👥 In the room.'); return; } use(it); }
-  function goUse(it) { const tx = it.type === 'bar' ? it.x : it.type === 'viewport' ? me.x : it.type === 'tv' ? it.x : it.x - Math.sin(it.rot || 0) * 1.1, tz = it.type === 'bar' ? it.z - 1.6 : it.type === 'viewport' ? -D2 + 1.4 : it.type === 'tv' ? it.z - 3.5 : it.z - Math.cos(it.rot || 0) * 1.1;
+  function goUse(it) { const tx = it.type === 'bar' ? it.x : it.type === 'viewport' ? me.x : it.type === 'tv' ? it.x : it.x - Math.sin(it.rot || 0) * (it.stand || 1.1), tz = it.type === 'bar' ? it.z - 1.6 : it.type === 'viewport' ? -D2 + 1.4 : it.type === 'tv' ? it.z - 3.5 : it.z - Math.cos(it.rot || 0) * (it.stand || 1.1);
     if (me.sit) stand(); me.walkTo = { x: tx, z: tz }; me.after = () => { me.yaw = Math.atan2(it.x - me.x, it.z - me.z); use(it); }; }
   function use(it) { o.ui.sound('click'); for (const k in keys) keys[k] = false; unlock();
     if (it.type === 'seat') { if (taken.has(it.seat.id)) return o.ui.toast('Someone’s sitting there.'); sit(it.seat); return; }
@@ -200,6 +219,11 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
       if (!(me.sit && me.sit.at === 'cards')) { const sct = free.sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0]; sit(sct); }
       const at = crowd.filter(n => n.seat && (V.seats.find(x => x.id === n.seat) || {}).at === 'cards'), near = crowd.filter(n => !at.includes(n));
       return o.ui.cards && o.ui.cards({ at: at.map(n => n.pid), near: near.map(n => n.pid), join: pid => { const n = crowd.find(x => x.pid === pid); if (!n) return; const fr = V.seats.filter(x => x.at === 'cards' && !taken.has(x.id))[0]; if (!fr) return; if (n.seat) taken.delete(n.seat); taken.add(fr.id); n.seat = fr.id; n.tx = fr.x; n.tz = fr.z; n.face = sf(fr); n.sit = true; n.spot = 'cards'; n.anim = 'cards'; n.prop = 'cards'; n.walking = true; root.V3D.hold(n.f, ''); }, host: el, table: tableCards }); }
+    if (it.use === 'command') { const cs = V.seats.find(x => x.captain); if (cs && !(me.sit && me.sit.id === cs.id)) sit(cs); return o.ui.command ? o.ui.command() : null; }   // v0.280: the Bridge
+    if (it.use === 'holomap') { C.mode = 'follow'; C.pitch = 0.75; C.dist = 4.2; caption('The cluster, turning slowly over the table. Gold is us; blue cones are our craft.'); return o.ui.go ? o.ui.go('missions', 'map') : null; }
+    if (it.use === 'console' || it.use === 'screen') { const [tab, seg] = String(it.go || '').split(':'); return o.ui.go ? o.ui.go(tab, seg) : null; }
+    if (it.use === 'cam') { caption('CAM’s light brightens.'); return o.ui.cam ? o.ui.cam() : null; }
+    if (it.use === 'goto') return o.ui.rooms ? gotoPanel() : null;
     if (it.use === 'viewport') { C.mode = 'follow'; C.yaw = Math.PI; C.pitch = 0.12; C.dist = 3.2; caption('Stars, and the colour of the nearest nebula.'); return; }
     if (it.use === 'tv') { C.yaw = 0; C.pitch = 0.25; C.dist = 5; return tvPanel(); } }
   // ---------- the bar ----------
@@ -267,7 +291,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     side.querySelector('#grsitnear').onclick = () => { let best = null, bd = 1e9; for (const s of V.seats) { if (taken.has(s.id)) continue; const d = Math.hypot(s.x - me.x, s.z - me.z); if (d < bd) { bd = d; best = s; } } if (!best) return o.ui.toast('Every seat is taken.'); toggleList(false); me.walkTo = { x: best.x - Math.sin(sf(best)) * 0.6, z: best.z - Math.cos(sf(best)) * 0.6 }; me.after = () => sit(best); };
     const ib = side.querySelector('#grinvite'); if (ib) ib.onclick = () => o.ui.invite();   // v0.236
     side.querySelector('#grlisth').focus(); }
-  const DOING = { drink: 'having a drink at the bar', cards: 'playing cards', gamble: 'gambling at cards', dance: 'dancing', watch: 'watching the TV', view: 'looking out the viewport', vape: 'vaping by the window', pool: 'watching the pool table', arcade: 'at the arcade cabinets', chat: 'chatting' };
+  const DOING = { station: 'on duty at a station', map: 'at the star map table', drink: 'having a drink at the bar', cards: 'playing cards', gamble: 'gambling at cards', dance: 'dancing', watch: 'watching the TV', view: 'looking out the viewport', vape: 'vaping by the window', pool: 'watching the pool table', arcade: 'at the arcade cabinets', chat: 'chatting' };
   const doing = n => (n.regular ? 'just came in, ' : '') + (DOING[n.spot] || 'hanging out');
   // ---------- captions, credits, the TV ----------
   let capT = 0; function caption(t) { const c = el.querySelector('#grcap'); c.textContent = t; c.classList.add('on'); clearTimeout(capT); capT = setTimeout(() => c.classList.remove('on'), 3500); }
@@ -381,8 +405,22 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     if (q('#grtvvol')) q('#grtvvol').oninput = e => { TV.vol = +e.target.value; tvVolume(); if (o.ui.saveTvVol) o.ui.saveTvVol(TV.vol); };
     q('#grtvcc').onchange = e => { TV.cc = e.target.checked; if (TV.el && !TV.cam) { const pos = tvPosNow(), p = { id: TV.list ? null : (TV.vid || TV.id), list: TV.list, index: TV.idx, start: pos || 0 }; tvStart(p, { quiet: true, keepT0: true, remote: TV.remote, remoteKey: TV.remoteKey }); } };
     q('#grtvx').onclick = () => { side.hidden = true; cv.focus(); }; q('#grtvh').focus(); }
+  // ---------- v0.280: the Bridge's touches: light strips, a rail round the captain's dais, ceiling panels; the holo map turns, CAM's orb breathes; red alert ----------
+  function bridgeDeco() { const g = new T.Group(); scene.add(g); for (const [x, z, c, i] of [[-5, -3, 0xbfe8ff, 0.9], [5, -3, 0xbfe8ff, 0.9], [-5, 3.5, 0xdff0ff, 0.8], [5, 3.5, 0xdff0ff, 0.8], [0, -1.2, 0x4fc2b2, 1.2], [0, 3.2, 0xffd8a0, 0.7]]) { const L0 = new T.PointLight(c, i, 11); L0.position.set(x, H - 0.4, z); g.add(L0); }
+    for (const z of [-4, 0, 4]) { const p0 = box(RM.w - 3, 0.04, 0.5, basic(0xbfe8ff, 0.35), 0, H - 0.02, z); g.add(p0); }
+    for (const [x, z, w0, d0] of [[0, -6.3, RM.w - 2, 0.06], [-W2 + 0.4, 0, 0.06, RM.d - 2], [W2 - 0.4, 0, 0.06, RM.d - 2]]) g.add(box(w0, 0.03, d0, basic(neon, 0.8), x, 0.02, z));
+    const cc = V.layout.find(x => x.type === 'captchair'); if (cc) for (let i = 0; i < 10; i++) { const a = Math.PI * 0.25 + i / 9 * Math.PI * 1.5; g.add(box(0.06, 0.8, 0.06, toon(0x3a4a5a), cc.x + Math.cos(a) * 1.5, 0.4, cc.z + Math.sin(a) * 1.5)); }
+    const alertL = []; for (const [x, z] of [[-W2 + 0.3, -5], [W2 - 0.3, -5], [-W2 + 0.3, 5], [W2 - 0.3, 5]]) { const L0 = new T.PointLight(0xff2020, 0, 8); L0.position.set(x, 3.6, z); g.add(L0); const bulb = new T.Mesh(new T.SphereGeometry(0.12, 10, 8), basic(0x551010)); bulb.position.set(x, 3.6, z); g.add(bulb); alertL.push([L0, bulb]); }
+    return t3 => { if (objs.holo && !calm()) objs.holo.rotation.y = t3 * 0.08; if (objs.holoHere) objs.holoHere.scale.setScalar(1 + 0.25 * Math.sin(t3 * 3));
+      if (objs.camOrb) { const k = calm() ? 1 : 1 + 0.06 * Math.sin(t3 * 1.6); objs.camOrb.scale.setScalar(k); if (objs.camHalo && !calm()) objs.camHalo.rotation.x = t3 * 0.5; }
+      const red = o.ui.redAlert && o.ui.redAlert(); for (const [L0, b] of alertL) { const on = red && (calm() || Math.sin(t3 * 4) > 0); L0.intensity = on ? 1.4 : 0; b.material.color.setHex(on ? 0xff2020 : 0x551010); }
+      drawScreens(t3); }; }
+  let scrAt = -99; function drawScreens(t) { if (!screens.length || t - scrAt < 3) return; scrAt = t;
+    for (const sc of screens) { const x = sc.c.getContext('2d'), w = sc.c.width, h = sc.c.height, L = o.ui.screen ? o.ui.screen(sc.it.show) : { title: sc.it.label, lines: [] };
+      x.fillStyle = '#06121a'; x.fillRect(0, 0, w, h); x.fillStyle = '#4fc2b2'; x.fillRect(0, 0, w, 56); x.fillStyle = '#06121a'; x.font = 'bold 34px sans-serif'; x.textBaseline = 'middle'; x.fillText(L.title || '', 14, 29);
+      x.font = '32px sans-serif'; (L.lines || []).slice(0, 6).forEach((ln, i) => { x.fillStyle = ln.c || '#cfe8f0'; x.fillText(String(ln.t || ln).slice(0, 26), 14, 90 + i * 40); }); sc.tx.needsUpdate = true; } }
   // ---------- v0.233: cozy touches: a neon sign over the bar, posters, the trophy wall, wall lights, string lights, a rug ----------
-  const cozy = (() => { const g = new T.Group(); scene.add(g); const cv2 = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t2 = new T.CanvasTexture(c); return t2; };
+  const cozy = TPL ? bridgeDeco() : (() => { const g = new T.Group(); scene.add(g); const cv2 = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t2 = new T.CanvasTexture(c); return t2; };
     const plane = (w, h, tex, x, y, z, ry, extra) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial(Object.assign({ map: tex, transparent: true }, extra || {}))); m.position.set(x, y, z); m.rotation.y = ry || 0; g.add(m); return m; };
     const nm = String(v.name || 'The bar').toUpperCase().slice(0, 22);
     plane(3.6, 0.8, cv2(1024, 228, (x, w, h) => { x.font = 'bold 120px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = '#ff4aa0'; x.shadowBlur = 40; x.fillStyle = '#ffd0ec'; x.fillText(nm, w / 2, h / 2, w - 40); x.shadowBlur = 0; x.strokeStyle = '#ff4aa0'; x.lineWidth = 4; x.strokeText(nm, w / 2, h / 2, w - 40); }), -5.2, 3.55, D2 - 0.06, Math.PI);

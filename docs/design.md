@@ -610,3 +610,10 @@ Build order and check-ins are in docs/roadmap.md ("Dec 18 (2)"). Everything belo
 - Storage: per-pot daily totals for 60 days, then weekly buckets for two years, then yearly; lifetime per stream; 60 recent entries; weekly balance. Pots: ship, cap, crew (the crew pot is booked directly by econDay, so the ship view only counts money crossing the line).
 - Legit ⚖ / shady ◆ is a per-stream mark in data. Shady income still goes straight into the treasury; a dirty-money pot that must be laundered is held for Choose your path.
 - Captain's pay: S.capPay { rate, hold, held, owed, loanDay }. Cap = council law capPay (3, 1.5, 1× the normal wage). Loans up to the smaller of 20% of the treasury and 30 days' pay, repaid at half the daily pay. Weekly reactions from crew who care (kindness and low ambition).
+
+## Walkable rooms (v0.279–v0.280, Dec 20)
+- Rooms other than bars come from data/venue.json → templates (the Bridge first): room size, colours, layout, seats, spots. gameroom.js builds them with the same walker, camera, HUD, E prompt and seats; new item types: holomap, captchair, console, screen, camcore; door items take a sign.
+- Front of an item = (−sin rot, −cos rot); goUse stands the captain it.stand (default 1.1) in front.
+- Screens a room opens (consoles, the chair) use the in-game Menu overlay generalised: openGameMenu(tab, seg) moves #main over the room, with the wide layout off while it's open, and puts everything back on ✕ Back.
+- Go to lists the Bridge and every bar and game room aboard; hopping closes one room and opens the next without the hour passing.
+- People in rooms: E (or tap) to talk; a line from SIM.venueChat; buy a drink (SIM.venueTreat, captain's wallet).

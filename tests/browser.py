@@ -428,6 +428,19 @@ def steps(pg, name):
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         if pg.locator('.camwin').count(): errors.append(f'{name}: Esc did not close the CAM chat')
     except Exception as ex: errors.append(f'{name}: CAM chat: {ex}')
+    if pg.evaluate('V3D.ok'):   # v0.280: the Bridge
+        try:
+            pg.evaluate("UI_DEBUG.openBridge()"); pg.wait_for_selector('.groom canvas', timeout=8000); pg.wait_for_timeout(1200)
+            pg.screenshot(path=f'{SHOTS}/{name}_5t_bridge.png', full_page=False)
+            pg.evaluate("GROOM.current().place(0, 1.4)"); pg.wait_for_timeout(400)
+            if pg.evaluate("GROOM.current().debug().near") != 'captchair': errors.append(f'{name}: the captain\'s chair is not usable from in front of it')
+            pg.click('#gruse'); pg.wait_for_selector('#grcmdh', timeout=4000)
+            pg.click('[data-cmdgo="crew:staffing"]'); pg.wait_for_selector('.gmenu-back', timeout=3000)
+            if not pg.locator('.gmenu #main').count(): errors.append(f'{name}: a Bridge console did not open its screen over the room')
+            pg.click('#gmclose'); pg.wait_for_timeout(300)
+            if not pg.locator('.groom').count(): errors.append(f'{name}: closing a console screen left the Bridge')
+            pg.click('#grleave'); pg.wait_for_timeout(600)
+        except Exception as ex: errors.append(f'{name}: the Bridge: {ex}')
     try:   # v0.271: TV anywhere: the pocket TV in the live view, popped out, and off
         pg.keyboard.press('Escape'); pg.evaluate("document.querySelector('#mdbtn').click()"); pg.wait_for_selector('#mdurl'); pg.fill('#mdurl', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); pg.click('#mdgo'); pg.wait_for_timeout(600)
         if not pg.locator('#ptv iframe').count(): errors.append(f'{name}: the pocket TV did not start')

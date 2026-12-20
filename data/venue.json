@@ -150,8 +150,28 @@
    "rot": 0,
    "label": "Plant"
   },
-  {"id": "hullrun", "type": "arcade", "x": 8.2, "z": 3.0, "rot": 1.5708, "label": "Hull Running sign-up", "use": "hullrun", "prompt": "Sign up for a Hull Running race", "screen": "#ff8a3a"},
-  {"id": "scrappit", "type": "door", "x": 8.92, "z": -2.9, "rot": 1.5708, "label": "Scrap Pit", "use": "scrappit", "prompt": "Go into the Scrap Pit", "neon": "#ff3b6b"},
+  {
+   "id": "hullrun",
+   "type": "arcade",
+   "x": 8.2,
+   "z": 3.0,
+   "rot": 1.5708,
+   "label": "Hull Running sign-up",
+   "use": "hullrun",
+   "prompt": "Sign up for a Hull Running race",
+   "screen": "#ff8a3a"
+  },
+  {
+   "id": "scrappit",
+   "type": "door",
+   "x": 8.92,
+   "z": -2.9,
+   "rot": 1.5708,
+   "label": "Scrap Pit",
+   "use": "scrappit",
+   "prompt": "Go into the Scrap Pit",
+   "neon": "#ff3b6b"
+  },
   {
    "id": "plant2",
    "type": "plant",
@@ -509,5 +529,323 @@
  "pitch": {
   "target": 11,
   "_note": "v0.222: Pitch, first side to this many points wins."
+ },
+ "templates": {
+  "_about": "v0.280: other rooms you can walk around in, built the same way as the Game Room. Each has its own room size, colours, layout, seats and spots.",
+  "_placeholder": true,
+  "bridge": {
+   "kind": {
+    "label": "Bridge",
+    "neon": "#4fc2b2",
+    "floor": "#223042",
+    "wall": "#26344a",
+    "light": "#bfe8ff"
+   },
+   "room": {
+    "w": 18,
+    "d": 14,
+    "h": 4.6
+   },
+   "layout": [
+    {
+     "id": "viewport",
+     "type": "viewport",
+     "x": 0,
+     "z": -6.95,
+     "rot": 0,
+     "label": "The forward viewport",
+     "use": "viewport",
+     "prompt": "Look out the forward viewport"
+    },
+    {
+     "id": "holomap",
+     "type": "holomap",
+     "x": 0,
+     "z": -1.2,
+     "rot": 0,
+     "label": "The star map table",
+     "use": "holomap",
+     "prompt": "Use the star map table",
+     "stand": 2.3
+    },
+    {
+     "id": "captchair",
+     "type": "captchair",
+     "x": 0,
+     "z": 3.2,
+     "rot": 0,
+     "label": "The captain's chair",
+     "use": "command",
+     "prompt": "Take the captain's chair",
+     "stand": 1.8
+    },
+    {
+     "id": "helm",
+     "type": "console",
+     "x": -3.2,
+     "z": -5.2,
+     "rot": 3.1416,
+     "label": "Helm",
+     "use": "console",
+     "go": "missions:map",
+     "prompt": "Helm: set a course",
+     "screen": "#7fd3ff",
+     "stand": 1.0
+    },
+    {
+     "id": "nav",
+     "type": "console",
+     "x": 3.2,
+     "z": -5.2,
+     "rot": 3.1416,
+     "label": "Navigation",
+     "use": "console",
+     "go": "missions:missions",
+     "prompt": "Navigation: missions",
+     "screen": "#9fd36a",
+     "stand": 1.0
+    },
+    {
+     "id": "comms",
+     "type": "console",
+     "x": -7.6,
+     "z": -2.4,
+     "rot": -1.5708,
+     "label": "Comms",
+     "use": "console",
+     "go": "missions:comms",
+     "prompt": "Comms: calls and the fleet",
+     "screen": "#f0b44c",
+     "stand": 1.0
+    },
+    {
+     "id": "ops",
+     "type": "console",
+     "x": 7.6,
+     "z": -2.4,
+     "rot": 1.5708,
+     "label": "Fleet ops",
+     "use": "console",
+     "go": "ship:fleet",
+     "prompt": "Fleet ops: our craft",
+     "screen": "#c77dff",
+     "stand": 1.0
+    },
+    {
+     "id": "crewcon",
+     "type": "console",
+     "x": -7.6,
+     "z": 1.8,
+     "rot": -1.5708,
+     "label": "Personnel",
+     "use": "console",
+     "go": "crew:staffing",
+     "prompt": "Personnel: the staffing board",
+     "screen": "#ff9a7a",
+     "stand": 1.0
+    },
+    {
+     "id": "shipcon",
+     "type": "console",
+     "x": 7.6,
+     "z": 1.8,
+     "rot": 1.5708,
+     "label": "Ship's systems",
+     "use": "console",
+     "go": "ship",
+     "prompt": "Ship's systems: the deck",
+     "screen": "#5fbf6f",
+     "stand": 1.0
+    },
+    {
+     "id": "scr_staff",
+     "type": "screen",
+     "x": -8.9,
+     "z": 5.0,
+     "rot": -1.5708,
+     "y": 2.7,
+     "label": "Staffing screen",
+     "use": "screen",
+     "show": "staffing",
+     "go": "crew:staffing",
+     "prompt": "Open the staffing board"
+    },
+    {
+     "id": "scr_out",
+     "type": "screen",
+     "x": 8.9,
+     "z": 5.0,
+     "rot": 1.5708,
+     "y": 2.7,
+     "label": "Fleet screen",
+     "use": "screen",
+     "show": "fleet",
+     "go": "ship:fleet",
+     "prompt": "Open Fleet ops"
+    },
+    {
+     "id": "scr_ship",
+     "type": "screen",
+     "x": -4.2,
+     "z": 6.9,
+     "rot": 0,
+     "y": 2.8,
+     "label": "Ship status screen",
+     "use": "screen",
+     "show": "ship",
+     "go": "ship",
+     "prompt": "Open the ship"
+    },
+    {
+     "id": "scr_calls",
+     "type": "screen",
+     "x": 4.2,
+     "z": 6.9,
+     "rot": 0,
+     "y": 2.8,
+     "label": "Calls screen",
+     "use": "screen",
+     "show": "calls",
+     "go": "missions:comms",
+     "prompt": "Open Comms"
+    },
+    {
+     "id": "camcore",
+     "type": "camcore",
+     "x": 0,
+     "z": 6.3,
+     "rot": 0,
+     "label": "CAM's console",
+     "use": "cam",
+     "prompt": "Talk to CAM",
+     "stand": 1.3
+    },
+    {
+     "id": "door",
+     "type": "door",
+     "x": 8.92,
+     "z": -5.6,
+     "rot": 1.5708,
+     "label": "Go to another room",
+     "use": "goto",
+     "prompt": "Go to another room",
+     "neon": "#4fc2b2",
+     "sign": "GO TO"
+    },
+    {
+     "id": "plant1",
+     "type": "plant",
+     "x": -8.3,
+     "z": -6.2
+    },
+    {
+     "id": "plant2",
+     "type": "plant",
+     "x": 8.3,
+     "z": 6.3
+    },
+    {
+     "id": "plant3",
+     "type": "plant",
+     "x": -8.3,
+     "z": 6.3
+    }
+   ],
+   "seats": [
+    {
+     "id": "cap",
+     "at": "captchair",
+     "x": 0,
+     "z": 3.2,
+     "kind": "none",
+     "face": 3.1416,
+     "captain": true
+    },
+    {
+     "id": "b_helm",
+     "at": "helm",
+     "x": -3.2,
+     "z": -4.3,
+     "kind": "chair",
+     "face": 3.1416
+    },
+    {
+     "id": "b_nav",
+     "at": "nav",
+     "x": 3.2,
+     "z": -4.3,
+     "kind": "chair",
+     "face": 3.1416
+    },
+    {
+     "id": "b_comms",
+     "at": "comms",
+     "x": -6.7,
+     "z": -2.4,
+     "kind": "chair",
+     "face": -1.5708
+    },
+    {
+     "id": "b_ops",
+     "at": "ops",
+     "x": 6.7,
+     "z": -2.4,
+     "kind": "chair",
+     "face": 1.5708
+    },
+    {
+     "id": "b_crew",
+     "at": "crewcon",
+     "x": -6.7,
+     "z": 1.8,
+     "kind": "chair",
+     "face": -1.5708
+    },
+    {
+     "id": "b_ship",
+     "at": "shipcon",
+     "x": 6.7,
+     "z": 1.8,
+     "kind": "chair",
+     "face": 1.5708
+    }
+   ],
+   "spots": {
+    "station": {
+     "seat": "station",
+     "anim": "",
+     "prop": "tablet"
+    },
+    "chat": {
+     "area": [
+      0,
+      1.6,
+      2.4
+     ]
+    },
+    "view": {
+     "area": [
+      0,
+      -5.3,
+      3.2
+     ],
+     "face": 3.1416
+    },
+    "map": {
+     "area": [
+      0,
+      -1.2,
+      2.0
+     ],
+     "ring": true,
+     "face": null
+    }
+   },
+   "actSpots": {
+    "duty": "station",
+    "map": "map",
+    "view": "view"
+   }
+  }
  }
 }
