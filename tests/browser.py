@@ -404,6 +404,18 @@ def steps(pg, name):
         if before != after: errors.append(f'{name}: a prototype fight touched the save')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     except Exception as ex: errors.append(f'{name}: Prototypes: {ex}')
+    try:   # v0.275: the money breakdown
+        pg.evaluate("UI_DEBUG.openMoney('ship')"); pg.wait_for_selector('#mnyroot h2', timeout=4000)
+        for pot in ['cap', 'crew', 'ship']:
+            pg.click(f'[data-mnypot="{pot}"]'); pg.wait_for_timeout(150)
+        pg.click('[data-mnyper="life"]'); pg.wait_for_timeout(150); pg.click('#mnytbl'); pg.wait_for_timeout(150)
+        if not pg.locator('.mnytbl').count() and 'fills in week by week' not in pg.inner_text('#mnyroot'): errors.append(f'{name}: the money chart has no table version')
+        if pg.locator('[data-mnysel]').count(): pg.locator('[data-mnysel]').first.click(); pg.wait_for_timeout(150)
+        if pg.locator('[data-mnysel]').count() and not pg.locator('#mnydetail').count(): errors.append(f'{name}: tapping a money stream showed no details')
+        pg.screenshot(path=f'{SHOTS}/{name}_5r_money.png', full_page=False)
+        if pg.evaluate("document.documentElement.scrollWidth") > pg.evaluate("window.innerWidth") + 2: errors.append(f'{name}: the money breakdown is wider than the screen')
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+    except Exception as ex: errors.append(f'{name}: money breakdown: {ex}')
     try:   # v0.271: TV anywhere: the pocket TV in the live view, popped out, and off
         pg.keyboard.press('Escape'); pg.evaluate("document.querySelector('#mdbtn').click()"); pg.wait_for_selector('#mdurl'); pg.fill('#mdurl', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); pg.click('#mdgo'); pg.wait_for_timeout(600)
         if not pg.locator('#ptv iframe').count(): errors.append(f'{name}: the pocket TV did not start')

@@ -462,6 +462,52 @@
           }
         }
       ]
+    },
+    {
+      "id": "capPay",
+      "label": "Captain's pay",
+      "about": "How much the captain may pay themself (v0.275).",
+      "default": "free",
+      "options": [
+        {
+          "id": "free",
+          "label": "The captain decides",
+          "note": "Up to three times the normal wage.",
+          "fx": {
+            "capPayMax": 3
+          },
+          "lean": {
+            "ambition": 1
+          },
+          "depts": {
+            "command": 1
+          }
+        },
+        {
+          "id": "modest",
+          "label": "Modest",
+          "note": "At most half again the normal wage.",
+          "fx": {
+            "capPayMax": 1.5
+          },
+          "lean": {
+            "kindness": 1
+          }
+        },
+        {
+          "id": "same",
+          "label": "Same as the crew",
+          "note": "The captain earns the normal wage, no more.",
+          "fx": {
+            "capPayMax": 1
+          },
+          "lean": {
+            "kindness": 2,
+            "ambition": -1
+          }
+        }
+      ],
+      "_placeholder": true
     }
   ],
   "edicts": [

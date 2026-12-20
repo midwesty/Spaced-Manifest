@@ -1661,6 +1661,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:money",
+   "cat": "crew",
+   "title": "Where the money goes",
+   "text": "Every credit in and out, by kind: pick Ship, Captain or Crew and a period. The chart is week by week (▲ in, ▼ out, the dashed line is the balance); the lists are biggest first, ⚖ legit and ◆ shady. Tap a stream for its story and Take me there. Ways you haven't tried yet lists the ways to earn you haven't used. On the Captain view you set your own pay, hold it, or borrow from the treasury.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

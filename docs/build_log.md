@@ -1,5 +1,14 @@
 # Build log
 
+## v0.275.0 — the money breakdown, and the captain's own pay (Dec 20, 2026)
+- Crew → Credits → "📊 Breakdown": where every credit came from and where it went. Pick whose money (🚀 Ship, 💳 Captain or 👥 Crew) and a period (today, this week, this month, this year, lifetime).
+- Left: money in, money out, net, legit ⚖ against shady ◆, and totals by kind (trade, rescues and jobs, the ship's own economy, business, colonies, games, the shady side, running costs). Middle: a week-by-week chart (▲ in, ▼ out, the dashed line is the balance) with a table version, then every stream biggest first. Right: tap a stream for its all-time total, best week, recent entries, how it works and ➜ Take me there; the latest entries; and 💡 Ways you haven't tried yet.
+- Every change to the treasury and the captain's wallet is caught where it happens and booked to one of about 60 streams (data/money.json), so new ways to earn show up without extra work. History starts today; older saves show "kept since day N".
+- Crew view: wages earned, spending, business takings, helpers' pay; savings and debt all together, the best off, the top crew businesses.
+- The captain's pay (Captain view): set your own salary (up to 3× the normal wage), go back to the normal wage, hold your pay (it stays in the treasury until you take it), or borrow from the treasury (paid back from your pay). A big salary or an old loan sours the principled and the kind each week; a pay cut, holding your pay or paying back earns respect.
+- New council law "Captain's pay": the captain decides (3×), modest (1.5×) or same as the crew.
+- Settings switch: "Money breakdown" (on).
+
 ## v0.274.0 — the Menu inside races, the Pit, battles and the Game Room (Dec 20, 2026)
 - A small ⚙ Menu button now sits in every full-screen mode: beside the camera buttons in Hull Running, the Scrap Pit and ship battles; in the Game Room's top bar (next to Leave); and in the top bar of the pool and Hot Dose tables.
 - It opens the normal Menu over the game, the same one as the Menu tab (saving, sound, seeing and controls, settings), with quick jumps to 🔊 Sound and ♿ Seeing and controls. The game keeps going behind it.

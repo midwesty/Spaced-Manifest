@@ -9,6 +9,13 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.275 (money breakdown, captain's pay)
+- [ ] Crew → Credits → 📊 Breakdown. Ship / Captain / Crew and each period change the numbers; the chart has a table version.
+- [ ] Play a few days: wages, taxes and the stores show up; sell something at a market and it shows as Selling goods.
+- [ ] Tap a stream: details on the right, Take me there goes somewhere sensible.
+- [ ] Ways you haven't tried yet lists streams still at zero.
+- [ ] Captain view: set your pay higher, hold it, take it back, borrow and pay back; the crew's opinion of you moves over a week.
+- [ ] Phone: it's one column and nothing runs off the side.
 ## v0.274 (Menu inside full-screen modes)
 - [ ] Hull Running, the Pit and a ship battle: ⚙ Menu beside the camera buttons opens the Menu over the game; change the music volume; ✕ Back returns you.
 - [ ] Game Room: ⚙ Menu next to Leave; same again at the pool and Hot Dose tables. Walking keys don't move you while it's open.

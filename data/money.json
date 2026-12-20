@@ -1,0 +1,645 @@
+{
+ "_about": "v0.275: the money breakdown. cats: one per stream (in = label when money comes in, out = label when it goes out; shady marks ◆; hint shows in Ways you haven't tried yet; go is where Take me there leads). fns: the engine function that moved the money → its category. weak: generic helpers, used only when no caller is known. skip: frames never named as unknown.",
+ "_placeholder": true,
+ "groups": [
+  {
+   "id": "trade",
+   "label": "Trade"
+  },
+  {
+   "id": "jobs",
+   "label": "Rescues and jobs"
+  },
+  {
+   "id": "ship",
+   "label": "The ship's own economy"
+  },
+  {
+   "id": "business",
+   "label": "Business and investing"
+  },
+  {
+   "id": "colonies",
+   "label": "Colonies"
+  },
+  {
+   "id": "politics",
+   "label": "Politics"
+  },
+  {
+   "id": "games",
+   "label": "Games and sport"
+  },
+  {
+   "id": "captain",
+   "label": "The captain's own"
+  },
+  {
+   "id": "shady",
+   "label": "Captives and the shady side"
+  },
+  {
+   "id": "costs",
+   "label": "Running costs"
+  },
+  {
+   "id": "other",
+   "label": "Other"
+  }
+ ],
+ "cats": [
+  {
+   "id": "trade",
+   "group": "trade",
+   "icon": "📦",
+   "in": "Selling goods",
+   "out": "Buying goods",
+   "hint": "Buy low at one market, sell high at another (Space → a station or colony → Trade).",
+   "go": "market"
+  },
+  {
+   "id": "villages",
+   "group": "trade",
+   "icon": "🛖",
+   "in": "Trading with native villages",
+   "out": "Paid to native villages",
+   "hint": "Native villages trade what they make for what they need.",
+   "go": "villages"
+  },
+  {
+   "id": "breeds",
+   "group": "trade",
+   "icon": "🧬",
+   "in": "Selling breeds",
+   "hint": "Register a breed (three true-breeding generations), then sell it through your company.",
+   "go": "animals"
+  },
+  {
+   "id": "charts",
+   "group": "trade",
+   "icon": "🗺",
+   "in": "Selling star charts",
+   "hint": "Charts of systems you've explored sell at stations.",
+   "go": "map"
+  },
+  {
+   "id": "robots",
+   "group": "trade",
+   "icon": "🤖",
+   "in": "Selling AutoMachs",
+   "out": "Buying AutoMachs",
+   "hint": "AutoMachs can be bought and sold at robot markets.",
+   "go": "robotics"
+  },
+  {
+   "id": "surplus",
+   "group": "colonies",
+   "icon": "🌾",
+   "in": "Colony surplus sales",
+   "hint": "Set a colony to sell what it won't need each week.",
+   "go": "colonies"
+  },
+  {
+   "id": "rescue",
+   "group": "jobs",
+   "icon": "🛟",
+   "in": "Rescues and distress calls",
+   "hint": "Answer distress calls: stranded captains pay for rescue.",
+   "go": "calls"
+  },
+  {
+   "id": "jobs",
+   "group": "jobs",
+   "icon": "📋",
+   "in": "Jobs and contracts",
+   "hint": "Take jobs from a station's job board and hand them in.",
+   "go": "jobs"
+  },
+  {
+   "id": "fleetjobs",
+   "group": "jobs",
+   "icon": "🤝",
+   "in": "Fleetmates' jobs and requests",
+   "out": "Paid to fleetmates",
+   "hint": "Take a job a fleetmate posted and hand it in.",
+   "go": "fleet"
+  },
+  {
+   "id": "sorties",
+   "group": "jobs",
+   "icon": "🚀",
+   "in": "Craft coming home with pay",
+   "hint": "Send a craft on a sortie; some bring back pay.",
+   "go": "fleetops"
+  },
+  {
+   "id": "rewards",
+   "group": "jobs",
+   "icon": "🎁",
+   "in": "Rewards and finds",
+   "hint": "Missions and events can pay out."
+  },
+  {
+   "id": "taxes",
+   "group": "ship",
+   "icon": "🧾",
+   "in": "Crew taxes"
+  },
+  {
+   "id": "stores",
+   "group": "ship",
+   "icon": "🏪",
+   "in": "Ship's stores"
+  },
+  {
+   "id": "bizsupply",
+   "group": "ship",
+   "icon": "📦",
+   "in": "Supplies sold to crew businesses"
+  },
+  {
+   "id": "shipbiz",
+   "group": "ship",
+   "icon": "🍲",
+   "in": "Ship-run businesses"
+  },
+  {
+   "id": "debtrepay",
+   "group": "ship",
+   "icon": "↩",
+   "in": "Crew paying back overdrafts"
+  },
+  {
+   "id": "printed",
+   "group": "ship",
+   "icon": "🖨",
+   "in": "Money printed (pushes prices up)"
+  },
+  {
+   "id": "wages",
+   "group": "ship",
+   "icon": "💸",
+   "out": "Crew wages",
+   "in": "Wages earned"
+  },
+  {
+   "id": "capheld",
+   "group": "ship",
+   "icon": "⏸",
+   "out": "Captain's held pay, paid out"
+  },
+  {
+   "id": "caploan",
+   "group": "ship",
+   "icon": "🏦",
+   "in": "Captain's loan paid back",
+   "out": "Lent to the captain"
+  },
+  {
+   "id": "leases",
+   "group": "business",
+   "icon": "🔑",
+   "in": "Leases and docking fees",
+   "out": "Lease costs",
+   "hint": "Lease rooms or docking to other captains and companies.",
+   "go": "leases"
+  },
+  {
+   "id": "bookings",
+   "group": "business",
+   "icon": "🎫",
+   "in": "Venue bookings",
+   "out": "Booking costs",
+   "hint": "Book acts and events into your venues."
+  },
+  {
+   "id": "company",
+   "group": "business",
+   "icon": "🏢",
+   "in": "Company profits",
+   "out": "Company costs",
+   "hint": "Found a company and run it.",
+   "go": "company"
+  },
+  {
+   "id": "invest",
+   "group": "business",
+   "icon": "📈",
+   "in": "Stakes, shares and holdings",
+   "out": "Investments",
+   "hint": "Buy stakes and shares on the Exchange.",
+   "go": "exchange"
+  },
+  {
+   "id": "backer",
+   "group": "business",
+   "icon": "🤝",
+   "in": "Backer's cut of crew businesses",
+   "out": "Backing crew businesses",
+   "hint": "Back a crew member's business for a share of their takings.",
+   "go": "credits"
+  },
+  {
+   "id": "exchange",
+   "group": "business",
+   "icon": "💱",
+   "in": "Currency exchange",
+   "out": "Currency bought",
+   "go": "exchange"
+  },
+  {
+   "id": "parties",
+   "group": "business",
+   "icon": "🎉",
+   "in": "Station parties",
+   "out": "Station parties"
+  },
+  {
+   "id": "colbiz",
+   "group": "colonies",
+   "icon": "🏘",
+   "in": "Colony businesses",
+   "out": "Colony business costs",
+   "hint": "Open businesses in your colonies.",
+   "go": "colonies"
+  },
+  {
+   "id": "colonies",
+   "group": "colonies",
+   "icon": "🏗",
+   "in": "Colony income",
+   "out": "Colony costs",
+   "go": "colonies"
+  },
+  {
+   "id": "politics",
+   "group": "politics",
+   "icon": "🗳",
+   "in": "Politics and office",
+   "out": "Politics",
+   "hint": "Win office: council seats and offices pay.",
+   "go": "politics"
+  },
+  {
+   "id": "hires",
+   "group": "costs",
+   "icon": "🧑‍🔧",
+   "out": "Hires and specialists"
+  },
+  {
+   "id": "charter",
+   "group": "costs",
+   "icon": "🛳",
+   "out": "Charters"
+  },
+  {
+   "id": "incidents",
+   "group": "costs",
+   "icon": "⚠",
+   "in": "Incidents",
+   "out": "Incidents and accidents"
+  },
+  {
+   "id": "gifts",
+   "group": "costs",
+   "icon": "🎁",
+   "in": "Gifts from fleetmates",
+   "out": "Gifts to fleetmates"
+  },
+  {
+   "id": "raiders",
+   "group": "costs",
+   "icon": "🏴‍☠️",
+   "out": "Paid to raiders"
+  },
+  {
+   "id": "bounty",
+   "group": "shady",
+   "icon": "🎯",
+   "in": "Bounties for captives",
+   "out": "Bounties paid",
+   "hint": "Hand captured raiders over to the authorities for a bounty.",
+   "go": "captives"
+  },
+  {
+   "id": "ransom",
+   "group": "shady",
+   "icon": "🔗",
+   "in": "Ransoms",
+   "out": "Ransoms paid",
+   "shady": true,
+   "hint": "Hold captives for ransom.",
+   "go": "captives"
+  },
+  {
+   "id": "raid",
+   "group": "shady",
+   "icon": "☠",
+   "in": "Raids",
+   "shady": true,
+   "hint": "Raid other ships."
+  },
+  {
+   "id": "racket",
+   "group": "shady",
+   "icon": "🧱",
+   "in": "Protection rackets",
+   "shady": true,
+   "hint": "Run a protection racket through a front.",
+   "go": "fronts"
+  },
+  {
+   "id": "launder",
+   "group": "shady",
+   "icon": "🧺",
+   "in": "Laundered money",
+   "shady": true,
+   "hint": "Clean a front's dirty money through your company.",
+   "go": "fronts"
+  },
+  {
+   "id": "doublecross",
+   "group": "shady",
+   "icon": "🗡",
+   "in": "Double-crosses",
+   "shady": true
+  },
+  {
+   "id": "bribes",
+   "group": "shady",
+   "icon": "💼",
+   "out": "Bribes",
+   "shady": true
+  },
+  {
+   "id": "fronts",
+   "group": "shady",
+   "icon": "🎭",
+   "out": "Fronts",
+   "shady": true,
+   "hint": "Start a front for the shady side of things.",
+   "go": "fronts"
+  },
+  {
+   "id": "salary",
+   "group": "captain",
+   "icon": "💳",
+   "in": "Salary",
+   "go": "credits"
+  },
+  {
+   "id": "loan",
+   "group": "captain",
+   "icon": "🏦",
+   "in": "Borrowed from the treasury",
+   "out": "Loan repaid",
+   "go": "credits"
+  },
+  {
+   "id": "treats",
+   "group": "captain",
+   "icon": "🛍",
+   "out": "Treats, hobbies and gifts",
+   "in": "Gifts and treats returned"
+  },
+  {
+   "id": "bizstart",
+   "group": "captain",
+   "icon": "🏁",
+   "out": "Starting a business"
+  },
+  {
+   "id": "bizdraw",
+   "group": "captain",
+   "icon": "🏪",
+   "in": "Business takings"
+  },
+  {
+   "id": "helper",
+   "group": "captain",
+   "icon": "🧑‍🍳",
+   "in": "Helping at a business"
+  },
+  {
+   "id": "pit",
+   "group": "games",
+   "icon": "🥊",
+   "in": "Scrap Pit winnings",
+   "out": "Scrap Pit stakes",
+   "hint": "Fight your AutoMachs in the Scrap Pit (Game Room).",
+   "go": "pit"
+  },
+  {
+   "id": "racing",
+   "group": "games",
+   "icon": "🏁",
+   "in": "Hull Running prizes",
+   "out": "Hull Running entry",
+   "hint": "Race in Hull Running from the Game Room.",
+   "go": "hullrun"
+  },
+  {
+   "id": "cards",
+   "group": "games",
+   "icon": "🃏",
+   "in": "Card tables",
+   "out": "Card tables",
+   "hint": "Hold'em, blackjack and roulette in the Game Room.",
+   "go": "gameroom"
+  },
+  {
+   "id": "gamble",
+   "group": "games",
+   "icon": "🎲",
+   "in": "Gambling",
+   "out": "Gambling",
+   "go": "gameroom"
+  },
+  {
+   "id": "venue",
+   "group": "games",
+   "icon": "🍸",
+   "in": "Bar and venue",
+   "out": "Drinks and venue",
+   "go": "gameroom"
+  },
+  {
+   "id": "tourney",
+   "group": "games",
+   "icon": "🏆",
+   "in": "Tournaments",
+   "out": "Tournament entry",
+   "go": "gameroom"
+  },
+  {
+   "id": "building",
+   "group": "costs",
+   "icon": "🔨",
+   "out": "Building and refits"
+  },
+  {
+   "id": "admin",
+   "group": "other",
+   "icon": "🛠",
+   "in": "Admin tools",
+   "out": "Admin tools"
+  },
+  {
+   "id": "other",
+   "group": "other",
+   "icon": "•",
+   "in": "Other",
+   "out": "Other"
+  }
+ ],
+ "captain": {
+  "maxDefault": 3,
+  "loanTreasuryShare": 0.2,
+  "loanDays": 30,
+  "repayShare": 0.5,
+  "greedyAt": 1.5,
+  "oldLoanDays": 45,
+  "careAt": 55
+ },
+ "fns": {
+  "sellGood": "trade",
+  "buyGood": "trade",
+  "tradeWith": "trade",
+  "buyFromTraders": "trade",
+  "villageTrade": "villages",
+  "sellBreed": "breeds",
+  "sellCharts": "charts",
+  "sellRobot": "robots",
+  "buyRobot": "robots",
+  "freeRobot": "robots",
+  "surplusDay": "surplus",
+  "sortieArrive": "sorties",
+  "contractReward": "jobs",
+  "jobDone": "jobs",
+  "jobDoneIn": "fleetjobs",
+  "fleetAccept": "fleetjobs",
+  "answerReq": "fleetjobs",
+  "leaseDay": "leases",
+  "signLease": "leases",
+  "leaseTrouble": "leases",
+  "bookingsStep": "bookings",
+  "bookLine": "bookings",
+  "companyWeek": "company",
+  "companyDecide": "company",
+  "foundCompany": "company",
+  "hqStart": "company",
+  "hqHire": "company",
+  "groundStart": "company",
+  "groundWeek": "company",
+  "stakesDay": "invest",
+  "sellStake": "invest",
+  "sellShares": "invest",
+  "buyShares": "invest",
+  "buyStake": "invest",
+  "holdingsDay": "invest",
+  "investHolding": "invest",
+  "dealBiz": "backer",
+  "canDealBiz": "backer",
+  "exchange": "exchange",
+  "throwStationParty": "parties",
+  "colBizDay": "colbiz",
+  "openColBiz": "colbiz",
+  "claimRuins": "colonies",
+  "negotiate": "colonies",
+  "residentsChoose": "colonies",
+  "politicsWeek": "politics",
+  "backCandidate": "politics",
+  "lobby": "politics",
+  "hireSpecialist": "hires",
+  "payEng": "hires",
+  "teamOut": "hires",
+  "charter": "charter",
+  "ixAnswer": "incidents",
+  "ixOutcome": "incidents",
+  "ixAfter": "incidents",
+  "ixDay2": "incidents",
+  "incidentMaybe": "incidents",
+  "invDay": "incidents",
+  "runsDay": "incidents",
+  "putGift": "gifts",
+  "takeGift": "gifts",
+  "payRansom": "raiders",
+  "threatAnswer": "raiders",
+  "threatIgnored": "raiders",
+  "threatOnBattle": "raiders",
+  "surrender": "raiders",
+  "handOverCaptive": "bounty",
+  "payBounty": "bounty",
+  "ransomDay": "ransom",
+  "doRaid": "raid",
+  "collectRacket": "racket",
+  "racketAgreed": "racket",
+  "launder": "launder",
+  "doubleCross": "doublecross",
+  "bribeCase": "bribes",
+  "invBribe": "bribes",
+  "invFrame": "bribes",
+  "rigElection": "bribes",
+  "coup": "bribes",
+  "ownOfficial": "bribes",
+  "foundFront": "fronts",
+  "frontWeek": "fronts",
+  "frontsDay": "fronts",
+  "payFront": "fronts",
+  "pitFinish": "pit",
+  "pitStart": "pit",
+  "hrFinish": "racing",
+  "cardsSettle": "cards",
+  "cardsSelf": "cards",
+  "gambleNow": "gamble",
+  "venueBuy": "venue",
+  "venuePay": "venue",
+  "tourneyEnd": "tourney",
+  "openBiz": "bizstart",
+  "closeBiz": "bizdraw",
+  "adminCredits": "admin"
+ },
+ "weak": {
+  "giveReward": "rewards",
+  "dealPayer": "other",
+  "pay": "building"
+ },
+ "skip": [
+  "set",
+  "get",
+  "mrec",
+  "mWho",
+  "mtag",
+  "econ",
+  "wallet",
+  "Object",
+  "Array",
+  "forEach",
+  "map",
+  "filter",
+  "reduce",
+  "some",
+  "find",
+  "call",
+  "apply",
+  "eval",
+  "anonymous",
+  "Module",
+  "require",
+  "processTicksAndRejections",
+  "listOnTimeout",
+  "setTimeout",
+  "Timeout",
+  "Promise",
+  "run",
+  "runMicrotasks",
+  "HTMLButtonElement",
+  "HTMLDocument",
+  "onclick",
+  "step",
+  "tick",
+  "advance",
+  "dayTick",
+  "hourTick"
+ ]
+}

@@ -902,3 +902,16 @@ body.calm .hrcount.pop { animation: none; }
 .gmbody { overflow:auto; flex:1; -webkit-overflow-scrolling:touch } .gmbody main { max-width:none; margin:0; padding:10px 12px 20px; flex:none }
 body.gmenuon .sheet-back { z-index:1010 } body.gmenuon .toast { z-index:1020 }
 @media (max-width:600px) { .gmhead .gmnote { display:none } }
+
+/* v0.275: the money breakdown */
+.sheet.mnysheet.ibwide { max-width: 1280px; }
+.mnycol { min-width: 0; } .mnyh { margin: 10px 0 4px; font-size: .9rem; color: var(--amber, #f0b44c); }
+.mnytot .kv { padding: 2px 0; } .mnygroups, .mnybars, .mnyrecent, .mnyuntried { list-style: none; margin: 0; padding: 0; }
+.mnygroups li, .mnyrecent li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px solid #ffffff12; font-size: .88rem; }
+.mnyuntried li { padding: 6px 0; border-bottom: 1px solid #ffffff12; }
+.mnybars li { margin: 0 0 4px; } .mnyrow { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%; text-align: left; padding: 4px 6px; border-radius: 8px; color: inherit; text-decoration: none; }
+.mnyrow:hover, .mnyrow.on { background: #ffffff10; } .mnyrow.on { outline: 1px solid var(--amber, #f0b44c); }
+.mnylab { font-size: .9rem; } .mnyamt { font-size: .88rem; font-weight: 600; text-align: right; white-space: nowrap; }
+.mnybar { grid-column: 1 / -1; height: 6px; background: #ffffff10; border-radius: 3px; overflow: hidden; } .mnybar span { display: block; height: 100%; border-radius: 3px; }
+.mnyshady { color: #d6a8ff; font-size: .8rem; } .mnylegit { color: #9fd6a0; font-size: .8rem; opacity: .8; }
+.mnychart { width: 100%; height: auto; display: block; margin-top: 6px; } .mnytbl { width: 100%; font-size: .85rem; border-collapse: collapse; } .mnytbl td, .mnytbl th { padding: 3px 6px; border-bottom: 1px solid #ffffff14; text-align: right; } .mnytbl td:first-child, .mnytbl th:first-child { text-align: left; }
