@@ -1,5 +1,13 @@
 # Build log
 
+## v0.276.0 — flight plans, and taking the Gale anywhere (Dec 20, 2026)
+- A craft that's out answering a call or on a rescue now has a flight plan: an ordered list of stops. On its card (Ship → Fleet → Card), under Orders: every stop with when it gets there and ✓ in time / ✗ too late against how long they hold out, then when it's home.
+- ➕ Add a stop lists the open calls and wrecks: Divert now (turns it aside from where it is; the stop it was going to moves to next), Next, or Last. ▲ ▼ reorder stops; ✕ cancels one (cancelling the current stop sends it on to the next, or home).
+- When it's done at a stop it flies straight on to the next one instead of coming home. Calls that ended meanwhile are skipped (the log says so). Survivors stay aboard between stops; seats are checked.
+- The Send screen of every call (Answer the call / Rescue) lists 🧭 Craft already out, each with when it could be there if diverted now or after its other stops, and Divert now / Add next / Add after.
+- Take the Gale is on the Send screen for calls in any system, not only our own: the ship sets course and stays there (the travel time is shown), and craft you pick ride along aboard. Greyed out with the reason when it can't go.
+- Extra legs burn fuel when you add them. Rescue pay from fights now counts as Rescues in the money breakdown.
+
 ## v0.275.0 — the money breakdown, and the captain's own pay (Dec 20, 2026)
 - Crew → Credits → "📊 Breakdown": where every credit came from and where it went. Pick whose money (🚀 Ship, 💳 Captain or 👥 Crew) and a period (today, this week, this month, this year, lifetime).
 - Left: money in, money out, net, legit ⚖ against shady ◆, and totals by kind (trade, rescues and jobs, the ship's own economy, business, colonies, games, the shady side, running costs). Middle: a week-by-week chart (▲ in, ▼ out, the dashed line is the balance) with a table version, then every stream biggest first. Right: tap a stream for its all-time total, best week, recent entries, how it works and ➜ Take me there; the latest entries; and 💡 Ways you haven't tried yet.

@@ -1668,6 +1668,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:flightplan",
+   "cat": "start",
+   "title": "Flight plans",
+   "text": "A craft that's out can make more than one stop. On its card (or the Send screen of any call): Divert now turns it aside from where it is (the old stop moves to next), Next and Last add a stop, ▲ ▼ reorder and ✕ cancels. Each stop says when it gets there and whether that's in time. Extra legs use fuel when you add them. When the last stop is done, it comes home.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",

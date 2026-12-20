@@ -9,6 +9,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.276 (flight plans, the Gale anywhere)
+- [ ] Send a craft to a call in another system. On its card: Flight plan shows the stop and when it's home.
+- [ ] Add a second call as Last, a third as Next; reorder with ▲ ▼; cancel one. Times and ✓/✗ update.
+- [ ] Divert now: it turns aside; the old stop moves to next. Let time run: it flies on stop to stop, then home.
+- [ ] Answer the call screen: "Craft already out" lists the flight with its times; Add after works from there.
+- [ ] A call in another system: Take the Gale is offered with the travel time; tick it and send: the ship sets course there.
 ## v0.275 (money breakdown, captain's pay)
 - [ ] Crew → Credits → 📊 Breakdown. Ship / Captain / Crew and each period change the numbers; the chart has a table version.
 - [ ] Play a few days: wages, taxes and the stores show up; sell something at a market and it shows as Selling goods.

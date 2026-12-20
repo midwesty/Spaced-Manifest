@@ -4995,6 +4995,28 @@ SIM.advance(1440 * 2); sane(SIM.S);
   X.S.cfg.switches.ledger = false; const L0 = JSON.stringify(X.S.money.pots.ship.life); X.adminCredits(5); ok(JSON.stringify(X.S.money.pots.ship.life) === L0, 'the switch turns the ledger off');
   console.log('259 money breakdown ok');
 }
+// ---- 260. v0.276: flight plans (on to the next stop, divert from where it is, reorder, cancel) and taking the Gale anywhere ----
+{
+  const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.newGame(2760); X.createCaptain({ first: 'F', last: 'P' });
+  Object.assign(X.S.res, { metals: 9000, parts: 9000, fuel: 9999 }); for (const p of Object.values(X.S.people).filter(q => q.state === 'asleep').slice(0, 6)) { p.state = 'active'; p.reviveLeft = 0; }
+  const mk = (id, tpl, cls) => ({ id, name: 'Craft ' + id, cls: cls || 'freighter', tpl, cells: X.D.ctpl[tpl].cells.slice(), cond: 100, built: true, progress: 0, berth: X.S.rooms[0].uid, status: 'docked' });
+  const G = mk(904, 'escort', X.D.ctpl.escort.class || 'gunship'); G.cells.push('jump'); X.S.fleet.push(G);
+  const sy = X.S.map.systems.filter(q => !q.br && q.id !== X.S.map.here), pid = Object.keys(X.D.ppl || {})[0];
+  X.S.distress = [{ id: 'da', name: 'the Ash', sys: sy[0].id, until: X.S.t + 999999, str: 1, ship: 'x', pid, crew: 4 }, { id: 'db', name: 'the Birch', sys: sy[1].id, until: X.S.t + 999999, str: 1, ship: 'y', pid, crew: 4 }, { id: 'dc', name: 'the Cedar', sys: sy[2].id, until: X.S.t + 999999, str: 1, ship: 'z', pid, crew: 4 }];
+  const f = X.fillSortie({ kind: 'fight', target: 'da', craft: [904] }); ok(X.launchSortie({ kind: 'fight', target: 'da', craft: [904], crew: f.crew, hire: null, gale: false }) === '', 'send a craft');
+  const s = X.S.sorties[0], fuel0 = X.S.res.fuel; ok(X.planAdd(s.id, 'fight', 'db', 'last') === '' && s.plan.length === 1 && X.S.res.fuel < fuel0, 'add a stop after; the extra leg burns fuel');
+  ok(X.planAdd(s.id, 'fight', 'db', 'last') !== '', 'not the same stop twice'); ok(X.planAdd(s.id, 'fight', 'dc', 'next') === '' && s.plan[0].target === 'dc', 'add a stop next');
+  ok(X.planMove(s.id, 0, 1) === '' && s.plan[0].target === 'db', 'move a stop down'); const I = X.planInfo(s.id); ok(I.stops.length === 3 && I.stops.every(x => x.eta && x.ok) && I.home > I.stops[2].eta, 'each stop has its time, in time, then home');
+  ok(X.planCancel(s.id, 1) === '' && s.plan.length === 1 && !X.S.distress.find(d => d.id === 'dc').sortie, 'cancel a stop frees the call');
+  X.advance(Math.ceil((s.arr - X.S.t) / 60 + 1) * 60); ok(X.S.sorties[0] && X.S.sorties[0].target === 'db' && X.S.sorties[0].state === 'out' && X.S.sorties[0].from === sy[0].id, 'done at the first stop, it flies on to the next');
+  ok(X.planAdd(s.id, 'fight', 'dc', 'now') === '' && s.target === 'dc' && s.plan[0].target === 'db', 'divert now: the old stop moves to next');
+  for (let i = 0; i < 12 && X.S.sorties.length; i++) X.advance(1440 * 15); ok(!X.S.sorties.length && G.status === 'docked', 'after the last stop it comes home');
+  // the Gale goes anywhere, craft ride along
+  X.S.distress.push({ id: 'dd', name: 'the Dune', sys: sy[3].id, until: X.S.t + 999999, str: 1, ship: 'w', pid, crew: 4 }); const o2 = { kind: 'fight', target: 'dd', craft: [904], crew: [], hire: null, gale: true }, p2 = X.sortiePlan(o2);
+  ok(p2 && p2.ride && p2.hours > 0 && p2.legs[0].ride, 'the Gale can take a call in another system, with craft aboard'); o2.craft = [];
+  const w = X.canSortie(o2); if (!w) { ok(X.launchSortie(o2) === '' && X.S.map.trip && X.S.map.trip.to === sy[3].id, 'the Gale really sets course for it'); } else ok(false, 'the Gale should be able to go: ' + w);
+  console.log('260 flight plans ok');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

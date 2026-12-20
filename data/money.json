@@ -513,7 +513,7 @@
   "buyRobot": "robots",
   "freeRobot": "robots",
   "surplusDay": "surplus",
-  "sortieArrive": "sorties",
+  "sortieArrive": "rescue",
   "contractReward": "jobs",
   "jobDone": "jobs",
   "jobDoneIn": "fleetjobs",
@@ -597,7 +597,8 @@
   "tourneyEnd": "tourney",
   "openBiz": "bizstart",
   "closeBiz": "bizdraw",
-  "adminCredits": "admin"
+  "adminCredits": "admin",
+  "sortieArrive0": "rescue"
  },
  "weak": {
   "giveReward": "rewards",
