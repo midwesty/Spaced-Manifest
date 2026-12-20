@@ -733,22 +733,126 @@
      "sign": "GO TO"
     },
     {
-     "id": "plant1",
-     "type": "plant",
-     "x": -8.3,
-     "z": -6.2
-    },
-    {
      "id": "plant2",
      "type": "plant",
      "x": 8.3,
-     "z": 6.3
+     "z": 6.3,
+     "label": "A potted plant",
+     "use": "water",
+     "prompt": "Water the plant"
     },
     {
      "id": "plant3",
      "type": "plant",
      "x": -8.3,
-     "z": 6.3
+     "z": 6.3,
+     "label": "A potted plant",
+     "use": "water",
+     "prompt": "Water the plant"
+    },
+    {
+     "id": "coffee",
+     "type": "coffee",
+     "x": -8.3,
+     "z": -5.6,
+     "rot": -1.5708,
+     "label": "The coffee station",
+     "use": "snacks",
+     "prompt": "Grab a coffee",
+     "stand": 1.0,
+     "menu": [
+      {
+       "id": "coffee",
+       "label": "Coffee, black",
+       "icon": "☕",
+       "prop": "mug"
+      },
+      {
+       "id": "tea",
+       "label": "Glowmoss tea",
+       "icon": "🍵",
+       "prop": "mug"
+      },
+      {
+       "id": "cocoa",
+       "label": "Hot cocoa",
+       "icon": "🍫",
+       "prop": "mug"
+      },
+      {
+       "id": "bar",
+       "label": "Protein bar",
+       "icon": "🥜",
+       "prop": "snack"
+      }
+     ]
+    },
+    {
+     "id": "bench",
+     "type": "sofa",
+     "x": 0,
+     "z": -5.9,
+     "rot": 3.1416,
+     "label": "The window bench"
+    },
+    {
+     "id": "couch1",
+     "type": "sofa",
+     "x": -3.4,
+     "z": 6.1,
+     "rot": 3.1416,
+     "label": "A crew couch"
+    },
+    {
+     "id": "couch2",
+     "type": "sofa",
+     "x": 3.4,
+     "z": 6.1,
+     "rot": 3.1416,
+     "label": "A crew couch"
+    },
+    {
+     "id": "mug",
+     "type": "mug",
+     "x": 0.46,
+     "z": 3.0,
+     "label": "Your mug",
+     "use": "mug",
+     "prompt": "Pick up your mug",
+     "stand": 0.8
+    },
+    {
+     "id": "plaque",
+     "type": "plaque",
+     "x": -1.9,
+     "z": 6.95,
+     "rot": 0,
+     "y": 1.7,
+     "label": "The ship's plaque",
+     "use": "plaque",
+     "prompt": "Read the plaque"
+    },
+    {
+     "id": "photo",
+     "type": "photo",
+     "x": 1.9,
+     "z": 6.95,
+     "rot": 0,
+     "y": 1.7,
+     "label": "The crew photo",
+     "use": "photo",
+     "prompt": "Look at the crew photo"
+    },
+    {
+     "id": "intercom",
+     "type": "intercom",
+     "x": 8.93,
+     "z": -3.9,
+     "rot": 1.5708,
+     "y": 1.4,
+     "label": "The intercom",
+     "use": "intercom",
+     "prompt": "Listen in on the intercom"
     }
    ],
    "seats": [
@@ -808,6 +912,54 @@
      "z": 1.8,
      "kind": "chair",
      "face": 1.5708
+    },
+    {
+     "id": "wb1",
+     "at": "bench",
+     "x": -0.6,
+     "z": -5.7,
+     "kind": "sofa",
+     "face": 3.1416
+    },
+    {
+     "id": "wb2",
+     "at": "bench",
+     "x": 0.6,
+     "z": -5.7,
+     "kind": "sofa",
+     "face": 3.1416
+    },
+    {
+     "id": "cc1",
+     "at": "couch1",
+     "x": -4.0,
+     "z": 5.9,
+     "kind": "sofa",
+     "face": 3.1416
+    },
+    {
+     "id": "cc2",
+     "at": "couch1",
+     "x": -2.8,
+     "z": 5.9,
+     "kind": "sofa",
+     "face": 3.1416
+    },
+    {
+     "id": "cc3",
+     "at": "couch2",
+     "x": 2.8,
+     "z": 5.9,
+     "kind": "sofa",
+     "face": 3.1416
+    },
+    {
+     "id": "cc4",
+     "at": "couch2",
+     "x": 4.0,
+     "z": 5.9,
+     "kind": "sofa",
+     "face": 3.1416
     }
    ],
    "spots": {
@@ -839,12 +991,18 @@
      ],
      "ring": true,
      "face": null
+    },
+    "rest": {
+     "seat": "sofa",
+     "anim": "",
+     "prop": "mug"
     }
    },
    "actSpots": {
     "duty": "station",
     "map": "map",
-    "view": "view"
+    "view": "view",
+    "rest": "rest"
    }
   }
  }

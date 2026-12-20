@@ -1,5 +1,11 @@
 # Build log
 
+## v0.283.0 — the Bridge, made cozy (Dec 20, 2026)
+- A coffee station in the front corner: coffee, glowmoss tea, hot cocoa or a protein bar, on the house (it reuses the bar's menu; you hold what you take, and it lifts your mood a touch).
+- A bench under the forward viewport and two crew couches at the back, all sittable. A couple of off-duty crew sometimes hang about on the couches during the day.
+- Your mug on the captain's chair arm (pick it up), the ship's plaque (read it: the ship, days since waking, the captain line), a crew photo of whoever's on Bridge duty, an intercom that lets you overhear someone aboard, and plants you can water.
+- Every piece on the Bridge now has a prompt, and everything is listed under 👥 In the room.
+
 ## v0.282.0 — send from anywhere, part 2: craft based at our stations and other ships (Dec 20, 2026)
 - One "🚀 Send…" on every craft's card and its Fleet tile. It lists, soonest first: every open call and wreck (with ✓ in time or ✗ too late), every place of ours it can be based (colonies, space stations, seed ships, headquarters ships) with the trip time, Call it home if it's based away, and Hand it over (to a station's own fleet, a seed ship or a friend, as before). Craft already out get Divert now and Add after for each call.
 - Craft can now be based at our space stations, seed ships and headquarters ships, not only colonies. They fly from there with that place's pilots, go back there afterwards, and show where they're based everywhere (Fleet, the star map, the craft card).

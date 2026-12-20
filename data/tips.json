@@ -1699,7 +1699,7 @@
    "id": "panel:bridge",
    "cat": "start",
    "title": "The Bridge",
-   "text": "Walk the Bridge like the Game Room. The forward viewport looks out ahead; the star map table shows the cluster turning over it (gold is us, blue cones are our craft). Each console opens its screen over the Bridge: the helm sets a course, comms has the calls, personnel has the staffing board, fleet ops has our craft. The wall screens show the latest. CAM's console at the back opens a chat with CAM. The crew on Bridge duty are at their stations; walk up and press E to talk.",
+   "text": "Walk the Bridge like the Game Room. The forward viewport looks out ahead; the star map table shows the cluster turning over it (gold is us, blue cones are our craft). Each console opens its screen over the Bridge: the helm sets a course, comms has the calls, personnel has the staffing board, fleet ops has our craft. The wall screens show the latest. CAM's console at the back opens a chat with CAM. The crew on Bridge duty are at their stations; walk up and press E to talk. There's a free coffee station, a bench at the window, couches at the back, your mug on the chair arm, the ship's plaque, a crew photo, an intercom to listen in on, and plants that like being watered.",
    "_placeholder": true
   },
   {

@@ -9,6 +9,8 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.283 (the Bridge, made cozy)
+- [ ] Coffee station: take a coffee; it's in your hand. Sit on the window bench and a couch. Pick up your mug. Read the plaque; look at the photo; press the intercom; water a plant.
 ## v0.282 (send from anywhere, part 2)
 - [ ] A craft's card or Fleet tile → 🚀 Send…: calls sorted by arrival, places to be based (colonies, stations, seed ships, HQ ships), home.
 - [ ] Base a craft at a station. When it's there, answer a call near the station: the auto-pick suggests it; it flies from there and goes back.

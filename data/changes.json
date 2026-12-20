@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.283.0",
+   "date": "Dec 20, 2026",
+   "title": "the Bridge, made cozy",
+   "items": [
+    "A coffee station in the front corner: coffee, glowmoss tea, hot cocoa or a protein bar, on the house (it reuses the bar's menu; you hold what you take, and it lifts your mood a touch).",
+    "A bench under the forward viewport and two crew couches at the back, all sittable. A couple of off-duty crew sometimes hang about on the couches during the day.",
+    "Your mug on the captain's chair arm (pick it up), the ship's plaque (read it: the ship, days since waking, the captain line), a crew photo of whoever's on Bridge duty, an intercom that lets you overhear someone aboard, and plants you can water.",
+    "Every piece on the Bridge now has a prompt, and everything is listed under 👥 In the room."
+   ]
+  },
+  {
    "v": "v0.282.0",
    "date": "Dec 20, 2026",
    "title": "send from anywhere, part 2: craft based at our stations and other ships",
