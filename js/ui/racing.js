@@ -1,6 +1,7 @@
 /* SPACED: Manifest — the Scrap Pit, Hull Running and Prototypes: sign-up, lobbies and launching (the fights and races themselves run in pitfight.js, pitview.js, hullrun.js and hullrunview.js). */
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
-import { D, HOME, S, UI, amBuildOf, amColors, amSVG, announce, closeSheet, esc, fleetLive, focusSel, isWide, mainMenu, mpLeave, mpMail, mpMe, mpPoke, openSheet, openVenue, renderAll, save, tip, toast } from '../ui.js';
+import { D, HOME, S, UI, announce, closeSheet, esc, fleetLive, focusSel, isWide, mainMenu, mpLeave, mpMail, mpMe, mpPoke, openSheet, openVenue, renderAll, save, tip, toast } from '../ui.js';
+import { amBuildOf, amColors, amSVG } from './automachs.js';
 export { openHullRun, openProtoPit, openProtos, openScrapPit };
 /* ---------- v0.257: the Scrap Pit (the bar's back room): AutoMach fights on the battle engine, with data/pit.json ---------- */
 function pitRobotOpts(s, Dp) { const look = s.side === 'us' ? s.robotBuild : ((Dp.battle.classes.find(c => c.id === s.cls) || {}).look); if (!look) return { shape: 'box', height: 1.2, legs: 'legs', arms: 'claws', head: 'dome', colors: s.colors };
