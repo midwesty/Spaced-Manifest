@@ -839,7 +839,7 @@ function dress(g, look, o) {
   if (st === 'kids') { Z('torso', new T.CircleGeometry(0.05, 5), toon(0xfff0a0), [0.08, ty + 0.08, 0.215], null, 0); boots(0x3a6ab2); }
   if (st === 'formal') { Z('torso', box(0.05, 0.26, 0.02), toon(0xa02030), [0, ty + 0.05, 0.215], null, 0); Z('torso', box(0.12, 0.05, 0.022), toon(0xf4f4f0), [0, ty + 0.2, 0.21], null, 0); }
   if (st === 'blur') { const cs = [0xd8b090, 0xc09070, 0xe8c8a8, 0xb08060]; let k = 0;   // a pixel square for decency (the figures have nothing to hide; it's a joke)
-    for (const zz of [0.2, -0.2]) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) Z('torso', box(0.095, 0.095, 0.03), new T.MeshBasicMaterial({ color: cs[k++ % cs.length] }), [-0.095 + c * 0.095, 0.38 + lift + r * 0.095, zz * bw], null, 0); }
+    for (const zz of [0.245, -0.245]) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) Z('torso', box(0.095, 0.095, 0.03), new T.MeshBasicMaterial({ color: cs[k++ % cs.length] }), [-0.095 + c * 0.095, 0.38 + lift + r * 0.095, zz * bw], null, 0); }   // v0.290: sits clear of the widest part of the body, so nothing pokes through
 }
 /* v0.186: joints for the figures: the same parts, hung on hips, knees, shoulders, elbows, hands and a neck so they can walk, sit, reach and hold things */
 function rigUp(g, MK, o) {

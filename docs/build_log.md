@@ -1,5 +1,19 @@
 # Build log
 
+## v0.290.0 — rooms, music, CAM's pill and Go to (Dec 22, 2026)
+- Clothes: you walk into a 3D room wearing whatever your captain had on (mid-shower means the pixel blur). The wardrobe in the Quarters now changes you into your own clothes for as long as you're in the room. The simulation carries on as normal when you leave.
+- The pixel blur no longer has a sliver of body poking through it, front or back.
+- The Bridge coffee pot gets its own prompt back. The TV only answers when you're where you'd watch it from (in front of it, or right under it).
+- The game music fades while your TV or a Fleet film plays with sound, and comes back when it stops, pauses or is muted. Rooms already did this for the room's TV and jukebox; now your own TV counts too.
+- CAM's chat: CAM "types" (…) for a moment before each reply, which lands with a soft chime; replies queue in order. With reduced motion the dots hold still.
+- CAM's banner at the top of the main game is gone by default, freeing a row:
+  - New CAM notes make the CAM pill glow with a count, and urgent ones turn it amber and pop up briefly.
+  - Opening the pill shows "My recent notes" and the wake suggestion (with the person's button) above the chat.
+  - Settings → CAM's banner brings the strip back. It also comes back on its own if the CAM pill is turned off.
+- 🚪 Go to is in the top bar of every 3D room (now labelled on computers), friends' rooms included. Rooms with Go to doors keep them.
+- Standing right at something (the bar, a table) uses it even when someone's standing beside you; you talk to people by walking up to them away from things.
+- Removed the one-time name swap from v0.81 (every ark rolls its own crew).
+
 ## v0.289.0 — Fleet Films (Dec 21, 2026)
 - Twelve short public-service films from the Fleet, on the TV: 📺 → 🎞 Fleet Films. All twelve are there from the start: The Airlock Is Not a Door; Wash Up, Space Germs!; Your Cloning Tube and You; Spectator Safety at the Hull Races; AutoMach Etiquette; Cryo Sleep: Sweet Dreams, Citizen!; Hot Dose Responsibly; So You've Met an Alien; Recycling: It All Comes Back; Red Alert Means Red Alert; Your Captain Loves You; Loyalty to the Fleet.
 - Each is 30–40 seconds of its own 3D scenes, styled as old government film (grain, vignette, a seal, title cards), using your own ship and crew where it can: an airlock and a spacewalk, a washroom full of smug germs, cloning tubes, a Hull Running course and a crowd behind a moving yellow line, the AutoMach Pit, a cryo bay, a Hot Dose table, a first-contact trade, the recycling plant, a red alert (and a disco), a captain at a podium, the Fleet flying together and the seal.

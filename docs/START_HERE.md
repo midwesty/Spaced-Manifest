@@ -6,6 +6,29 @@ For a new chat (or a second helper chat) picking up this project. Read this page
 
 A generation-ship command game in the SPACED universe. You wake alone aboard **The Virgin Gale** with a cryo manifest of sleepers and **CAM**, the ship's conflicted AI. You wake people one at a time, build the ship like a city (decks, rooms, a hull you grow), send crew and craft on missions, study and breed alien species, found colonies, deal with peoples and factions, fight (automated and turn-based), and play with friends through a shared fleet hub. Built on ideas and code ported from Mat's Humanaquarium (people sim) and SPACED (party RPG). Live at GitHub Pages from `main` of `midwesty/Spaced-Manifest`.
 
+## Copy-paste prompts for Mat
+
+**A new main chat (builds and pushes):**
+```
+You're taking over as lead developer on my game SPACED: Manifest (GitHub repo midwesty/Spaced-Manifest). I'm Mat, the creative director; I don't code.
+
+Before anything else:
+1. Attach and clone midwesty/Spaced-Manifest.
+2. Read CLAUDE.md, then docs/START_HERE.md, then docs/decisions.md, then the top of docs/roadmap.md. Use docs/dev_handbook.md for testing and pushing.
+3. Don't build anything yet. Tell me in a few lines: the current version, what I'm testing, the agreed next batch, and what's on hold. Then wait for my go.
+
+Rules that matter most: check decisions.md before suggesting anything so you don't re-ask settled questions; record my decisions there the same day; never change the Humanaquarium, Spaced or BOPware repos; my save and my fleet hub link/password never go in the repo; full tests before every push, one push per version.
+```
+
+**A helper chat (scoping only, no pushing):**
+```
+You're a helper on my game SPACED: Manifest (GitHub repo midwesty/Spaced-Manifest). I'm Mat, the creative director; I don't code. Another chat is the lead developer and is the only one that pushes.
+
+1. Read the latest main branch: CLAUDE.md, docs/START_HERE.md, docs/decisions.md, and the top of docs/roadmap.md. The top of docs/build_log.md shows the newest version.
+2. Don't change or push anything in the repo.
+3. Help me scope the idea I bring you. Check decisions.md first so you don't suggest anything we've already decided against. When we're done, give me a short brief I can paste into the main chat: what I decided, why, and any open questions.
+```
+
 ## Who's who
 
 - **Mat**: creative director, owner (Better Off Published / BOPware). Not a coder. Tests on iPhone Safari and desktop Chrome, often with his partner and a few friends in one fleet. Often writes by voice-to-text, so read for meaning.
@@ -51,9 +74,9 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 
 Keep this section current at the end of each batch.
 
-- **Version:** v0.289 (Dec 21, 2026). Live on `main`.
-- **Mat is testing:** v0.282–v0.289 (send from anywhere, Bridge and Quarters, follow prompts, 3D screens, seat and walking fixes, one TV with Room / Just me, Fleet Films).
-- **Agreed next batch (v0.290), waiting for Mat's go:** wardrobe overrides what the captain wore in, fix the cone under the pixel blur; remove the one-time name swap; coffee pot vs TV prompt; game music fades under your TV and films; CAM typing bubble, chime and glow; the CAM banner moves into the CAM pill (setting to bring it back); 🚪 Go to button in every 3D room's top bar; video messages on the roadmap.
+- **Version:** v0.290 (Dec 22, 2026). Live on `main`.
+- **Mat is testing:** v0.282–v0.290 (send from anywhere, Bridge and Quarters, follow prompts, 3D screens, seat and walking fixes, one TV with Room / Just me, Fleet Films, the v0.290 room/music/CAM fixes).
+- **Next:** nothing agreed yet; waiting on Mat's test notes and his racing and Pit notes.
 - **Held:** see `docs/decisions.md` → On hold.
 
 ## Starting a new chat

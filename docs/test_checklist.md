@@ -9,6 +9,15 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.290 (rooms, music, CAM's pill, Go to)
+- [ ] Walk into a room while your captain is showering: pixel blur, nothing poking through. Use the wardrobe in the Quarters: you're dressed for the rest of the visit.
+- [ ] Bridge: the coffee pot's prompt shows when you walk up to it; the TV's when you stand back in front of it.
+- [ ] Play a YouTube video or a Fleet film outside a room: the game music fades; stop or mute it and the music comes back.
+- [ ] Ask CAM a few things fast: "…" for a moment, then each reply in order with a chime.
+- [ ] No CAM strip at the top. When CAM notes something, the pill glows with a count (amber for urgent). Open it: recent notes and the wake suggestion are at the top.
+- [ ] Settings → CAM's banner brings the strip back.
+- [ ] 🚪 Go to in the top bar of a bar, the Bridge, the Quarters and a friend's room.
+
 ## v0.289 (Fleet Films)
 - [ ] 📺 → 🎞 Fleet Films lists all twelve. Play one: title card, scenes, captions, the march with crackle.
 - [ ] Switch the crackle off: the next film plays clean.

@@ -420,10 +420,12 @@ def steps(pg, name):
         pg.wait_for_selector('#campill', timeout=6000); pg.click('#campill'); pg.wait_for_selector('.camwin .camin', timeout=4000); pg.wait_for_timeout(500)
         for q in ["How do I wake people?", "Tell me a joke", "who's free", "damn you"]:
             pg.fill('.camin', q); pg.press('.camin', 'Enter'); pg.wait_for_timeout(200)
+        pg.wait_for_timeout(7000)   # v0.290: CAM types for a moment before each reply
+        if pg.locator('.cammsg.typing').count(): errors.append(f'{name}: CAM was still typing after 7 seconds')
         n = pg.locator('.cammsg.cam').count()
         if n < 5: errors.append(f'{name}: CAM answered only {n} times')
         if 'damn you' in pg.locator('.cammsg.cam').last.inner_text().lower(): errors.append(f'{name}: CAM repeated the player\'s words')
-        pg.locator('.camnext').first.click(); pg.wait_for_timeout(200)
+        pg.locator('.camnext').first.click(); pg.wait_for_timeout(1500)
         pg.screenshot(path=f'{SHOTS}/{name}_5s_camchat.png', full_page=False)
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         if pg.locator('.camwin').count(): errors.append(f'{name}: Esc did not close the CAM chat')
@@ -548,9 +550,10 @@ def steps(pg, name):
         pg.evaluate(f"SIM.setBackup('{bid}', null)")
     pg.click('[data-sfmode="list"]'); pg.wait_for_selector('#sflist'); pg.screenshot(path=f'{SHOTS}/{name}_5j_stafflist.png', full_page=False); pg.click('[data-sfmode="board"]'); pg.wait_for_selector('.sboard')
     if pg.locator('#mgrs').count() != 1: errors.append(f'{name}: no managers card')
-    pg.click('#camfold'); pg.wait_for_timeout(50)
-    if pg.locator('#cambar.folded').count() != 1: errors.append(f'{name}: CAM did not fold')
-    pg.click('#camfold'); pg.click('[data-csub="people"]')
+    if pg.locator('#cambar:not([hidden])').count(): errors.append(f'{name}: the CAM banner shows though it moved into the CAM pill')   # v0.290
+    n0 = pg.evaluate("(CAMCHAT._C.unread || 0) + (CAMCHAT._C.alerts || 0)"); pg.evaluate("SIM.S.log.push({ t: SIM.S.t + 1, text: 'Test note from CAM.', kind: 'cam' }); UI_DEBUG.renderAll && UI_DEBUG.renderAll()"); pg.wait_for_timeout(400)
+    if pg.evaluate("(CAMCHAT._C.unread || 0) + (CAMCHAT._C.alerts || 0)") <= n0 and not pg.locator('.camwin').count(): errors.append(f'{name}: a new CAM note did not light up the CAM pill')
+    pg.click('[data-csub="people"]')
     # v0.31: authority (cases, brig, reputation) and the captain's hand on a person
     pg.evaluate("const p = SIM.working().find(q => !q.isCaptain) || SIM.sleepers()[0]; p.state = 'active'; p.reviveLeft = 0; SIM.S.cases = [{ id: 'caseT', pid: p.id, kind: 'theft', text: SIM.fullName(p) + ' stole from the stores', t: SIM.S.t }]; window.__suspect = p.id")
     pg.click('[data-tab="log"]'); pg.click('[data-tab="crew"]'); pg.wait_for_timeout(150)

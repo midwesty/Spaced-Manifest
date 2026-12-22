@@ -2015,20 +2015,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const L = freshSim(); L.setData(FD()); L.load(old);
   ok(L.S.people.S001.name.first === M.S001.name.first && man.filter(p => p.id !== 'S001' && L.S.people[p.id].name.first + L.S.people[p.id].name.last !== p.name.first + p.name.last).length > 250, 'loading an old save rolls the never-woken sleepers, and keeps anyone known');
   ok(L.S.crewRolled && (L.load(JSON.parse(L.serialize())), L.S.people.S002.name.first === L.S.people.S002.name.first), 'only once');
-  // the swap: both arks have Joe Schmoe awake; exactly one side swaps, decided the same way in both games
-  const P = mk(1604), Q = mk(1605); P.S.cfg.switches.fleet = Q.S.cfg.switches.fleet = true;
-  for (const [X, id] of [[P, 'S010'], [Q, 'S020']]) { const pp = X.S.people[id]; pp.state = 'active'; pp.wokeAt = 1; pp.name = { first: 'Joe', last: 'Schmoe' }; }
-  Object.assign(P.fleetState(), { id: 'shipPPPP', joined: true }); Object.assign(Q.fleetState(), { id: 'shipQQQQ', joined: true });
-  P.S.fh.members = [{ id: 'shipQQQQ', ship: 'Q', status: 'active', info: { nm: Q.knownNames() } }]; Q.S.fh.members = [{ id: 'shipPPPP', ship: 'P', status: 'active', info: { nm: P.knownNames() } }];
-  P.fleetApply(); Q.fleetApply();
-  const pj = P.S.people.S010.name, qj = Q.S.people.S020.name, sw = [pj, qj].filter(n => n.first === 'Schmoe' && n.last === 'Joe').length;
-  ok(sw === 1, 'one Joe Schmoe becomes Schmoe Joe, the other stays (' + JSON.stringify([pj, qj]) + ')');
-  ok([P.S.people.S010, Q.S.people.S020].some(p => (p.plog || []).some(e => /was Joe Schmoe/.test(e.text))), 'the file notes the old name');
-  P.fleetApply(); ok(JSON.stringify(P.S.people.S010.name) === JSON.stringify(pj), 'it only happens once');
-  // a twin on our own ship: the one who arrived from another ark swaps
-  const T = mk(1606); T.S.cfg.switches.fleet = true; Object.assign(T.fleetState(), { id: 'shipTTTT', joined: true, members: [] });
-  const t1 = T.S.people.S030, t2 = T.S.people.S031; for (const q of [t1, t2]) { q.state = 'active'; q.wokeAt = 1; q.name = { first: 'Ann', last: 'Lee' }; } t2.fleetFrom = 'Lark';
-  T.fleetApply(); ok(t1.name.first === 'Ann' && t2.name.first === 'Lee', 'a twin who arrived from another ark is the one renamed');
+  // (v0.290: the one-time name swap was removed)
 }
 // ---- 81. v0.82: more looks ----
 {

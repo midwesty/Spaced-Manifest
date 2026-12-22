@@ -100,17 +100,24 @@
       for (const c of extra.chips || []) btn(c, () => ask(c), 'camchip');
       m.appendChild(row); }
     log.appendChild(m); log.scrollTop = log.scrollHeight; }
+  // v0.290: CAM "types" for a moment, then the reply lands with a soft chime
+  function calm() { return document.body.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function camSay(text, extra) {   // replies queue up in order, each with its own moment of typing
+    const delay = calm() ? 450 : 700 + Math.min(500, String(text).length * 4);
+    C.chain = (C.chain || Promise.resolve()).then(() => new Promise(res => { const log = C.win && C.win.querySelector('.camlog'); if (!log) return res();
+      const t = document.createElement('div'); t.className = 'cammsg cam typing'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<div class="cambub"><span class="camdots"><i></i><i></i><i></i></span></div>'; log.appendChild(t); log.scrollTop = log.scrollHeight;
+      setTimeout(() => { t.remove(); if (C.win) { say('cam', text, extra); try { const x = X(); if (x && x.chime) x.chime(); } catch (e) {} } res(); }, delay); })); }
   function next() {
-    C.at++; if (C.at < C.ranked.length) { const a = answerOf(C.ranked[C.at]); say('cam', a.text, Object.assign({ more: true }, a)); return; }
+    C.at++; if (C.at < C.ranked.length) { const a = answerOf(C.ranked[C.at]); camSay(a.text, Object.assign({ more: true }, a)); return; }
     C.misses++;
-    say('cam', pick(C.data.fallback), { chips: pick([C.data.suggest.slice(0, 4), C.data.suggest.slice(4, 8), C.data.suggest.slice(8)]), go: 'log:handbook' }); }
+    camSay(pick(C.data.fallback), { chips: pick([C.data.suggest.slice(0, 4), C.data.suggest.slice(4, 8), C.data.suggest.slice(8)]), go: 'log:handbook' }); }
   async function ask(text) {
     const q = String(text || '').trim().slice(0, 200); if (!q) return; await load(); if (!C.idx) buildIndex(); say('me', q); const nI = norm(q);
-    if (C.data.careKeys.some(k => nI.includes(' ' + norm(k).trim() + ' '))) { C.ranked = []; C.at = 0; return say('cam', pick(C.data.care)); }
-    if (C.data.crude.some(k => nI.includes(' ' + norm(k).trim() + ' '))) { C.ranked = []; C.at = 0; return say('cam', pick(C.data.deflect)); }
+    if (C.data.careKeys.some(k => nI.includes(' ' + norm(k).trim() + ' '))) { C.ranked = []; C.at = 0; return camSay(pick(C.data.care)); }
+    if (C.data.crude.some(k => nI.includes(' ' + norm(k).trim() + ' '))) { C.ranked = []; C.at = 0; return camSay(pick(C.data.deflect)); }
     C.ranked = rank(q); C.at = 0;
-    if (!C.ranked.length) { C.misses++; return say('cam', pick(C.data.fallback), { chips: C.data.suggest.slice(0, 4) }); }
-    const a = answerOf(C.ranked[0]); say('cam', a.text, Object.assign({ more: true }, a)); }
+    if (!C.ranked.length) { C.misses++; return camSay(pick(C.data.fallback), { chips: C.data.suggest.slice(0, 4) }); }
+    const a = answerOf(C.ranked[0]); camSay(a.text, Object.assign({ more: true }, a)); }
   function place() {   // keep the pill on screen; the window opens beside it
     const p = C.pill; if (!p) { if (C.win) { const W = innerWidth, H = innerHeight, ww = Math.min(380, W - 16), wh = Math.min(480, H - 24); Object.assign(C.win.style, { width: ww + 'px', height: wh + 'px', left: Math.max(8, W - ww - 16) + 'px', top: Math.max(8, (H - wh) / 2) + 'px' }); } return; } const x = X(), st = (x && x.settings && x.settings()) || {}, pos = st.camPill || null, W = innerWidth, H = innerHeight, r = p.getBoundingClientRect();
     let left = pos ? pos.x * W : W - r.width - 10, top = pos ? pos.y * H : H * 0.42; left = Math.max(4, Math.min(W - r.width - 4, left)); top = Math.max(4, Math.min(H - r.height - 4, top));
@@ -122,7 +129,7 @@
     const x = X(), st = (x && x.settings && x.settings()) || {}, on = x && game() && st.camChat !== false && !/\b(inbattle|inroom|inmenu|gmenuon)\b/.test(document.body.className);
     if (!on) { if (C.pill) { C.pill.remove(); C.pill = null; } if (C.win && !C.forced) close(); return; }
     if (C.pill) return; const p = document.createElement('button'); p.type = 'button'; p.id = 'campill'; p.className = 'campill'; p.setAttribute('aria-label', 'Talk to CAM. Drag to move; arrow keys move it too.'); p.innerHTML = '<span class="camdot" aria-hidden="true"></span><span>CAM</span>';
-    document.body.appendChild(p); C.pill = p; place();
+    document.body.appendChild(p); C.pill = p; place(); badge();
     let drag = null; p.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, l: p.offsetLeft, t: p.offsetTop, moved: false }; try { p.setPointerCapture(e.pointerId); } catch (er) {} });
     p.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.moved && Math.hypot(dx, dy) < 6) return; drag.moved = true; p.style.left = Math.max(4, Math.min(innerWidth - p.offsetWidth - 4, drag.l + dx)) + 'px'; p.style.top = Math.max(4, Math.min(innerHeight - p.offsetHeight - 4, drag.t + dy)) + 'px'; if (C.win) { savePos(p.offsetLeft, p.offsetTop); place(); } });
     p.addEventListener('pointerup', () => { if (drag && drag.moved) { savePos(p.offsetLeft, p.offsetTop); place(); p._noclick = true; setTimeout(() => { p._noclick = false; }, 50); } drag = null; });
@@ -137,9 +144,20 @@
     try { await load(); } catch (e) { say('cam', 'My conversation files didn’t load. Try again in a moment.'); return; }
     const x = X(); if (x && x.tip) x.tip('panel:camchat');
     const c = game() && game().SIM.S.captain && game().SIM.S.people[game().SIM.S.captain];
-    say('cam', (c ? 'Captain ' + c.name.last + '. ' : '') + pick(['What can I do for you?', 'Ask me anything: the ship, the crew, the stars, or me.', 'I’m listening. I’m always listening, but now officially.']), { chips: C.data.suggest.slice(0, 4) });
+    notesInto(w); C.unread = 0; C.alerts = 0; badge();
+    camSay((c ? 'Captain ' + c.name.last + '. ' : '') + pick(['What can I do for you?', 'Ask me anything: the ship, the crew, the stars, or me.', 'I’m listening. I’m always listening, but now officially.']), { chips: C.data.suggest.slice(0, 4) });
     setTimeout(() => inp.focus(), 30); }
-  function close() { C.forced = false; if (C.win) { C.win.remove(); C.win = null; } if (C.pill) C.pill.setAttribute('aria-expanded', 'false'); }
+  // v0.290: CAM's latest notes (what the old banner showed) and the wake suggestion sit at the top of the chat
+  function notesInto(w) { const x = X(); const N = x && x.camNotes ? x.camNotes() : null; if (!N) return; const log = w.querySelector('.camlog'); const box = document.createElement('div'); box.className = 'camnotes';
+    if (N.suggest) { const sg = document.createElement('div'); sg.className = 'camsuggest'; const t = document.createElement('div'); t.textContent = 'I suggest waking ' + N.suggest.name + ': ' + N.suggest.reason; sg.appendChild(t); const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small primary'; b.id = 'camsgbtn'; b.textContent = '👤 ' + N.suggest.name; b.onclick = () => { if (x.ui && x.ui.openPerson) x.ui.openPerson(N.suggest.id); }; sg.appendChild(b); box.appendChild(sg); }
+    if (N.lines.length) { const h = document.createElement('div'); h.className = 'camnoteh'; h.textContent = 'My recent notes'; box.appendChild(h); for (const l of N.lines) { const d = document.createElement('div'); d.className = 'camnote' + (l.alert ? ' alert' : ''); d.innerHTML = (l.alert ? '<span aria-hidden="true">⚠ </span>' : '') + l.html; box.appendChild(d); } }
+    if (box.childNodes.length) log.appendChild(box); }
+  function badge() { const p = C.pill; if (!p) return; let b = p.querySelector('.cambadge'); const n = (C.alerts || 0) + (C.unread || 0); p.classList.toggle('alert', !!C.alerts); if (!n) { if (b) b.remove(); p.setAttribute('aria-label', 'Talk to CAM. Drag to move; arrow keys move it too.'); return; }
+    if (!b) { b = document.createElement('span'); b.className = 'cambadge'; p.appendChild(b); } b.textContent = n > 9 ? '9+' : String(n); p.setAttribute('aria-label', 'Talk to CAM: ' + n + ' new' + (C.alerts ? ', ' + C.alerts + ' urgent' : '') + '. Drag to move; arrow keys move it too.'); }
+  function notify(line) {   // a new CAM line arrived: glow (and count it) unless the chat is open
+    if (C.win) { const log = C.win.querySelector('.camlog'); if (log) { const d = document.createElement('div'); d.className = 'camnote live' + (line.alert ? ' alert' : ''); d.innerHTML = (line.alert ? '<span aria-hidden="true">⚠ </span>' : '') + line.html; log.appendChild(d); log.scrollTop = log.scrollHeight; } return; }
+    if (line.alert) C.alerts = (C.alerts || 0) + 1; else C.unread = (C.unread || 0) + 1; badge(); const p = C.pill; if (!p) return; p.classList.remove('pulse'); void p.offsetWidth; p.classList.add('pulse'); setTimeout(() => p.classList.remove('pulse'), 1600); }
+  function close() { C.chain = null; C.forced = false; if (C.win) { C.win.remove(); C.win = null; } if (C.pill) C.pill.setAttribute('aria-expanded', 'false'); }
   window.CAMCHAT = { init(ctx) { C.ctx = ctx; show(); new MutationObserver(show).observe(document.body, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', place); },
-    refresh: show, open, close, ask, rank: q => rank(q).map(r => r.d.kind === 'intent' ? r.d.it.id : 'tip:' + r.d.title), load, _C: C };
+    refresh: show, open, close, ask, notify, rank: q => rank(q).map(r => r.d.kind === 'intent' ? r.d.it.id : 'tip:' + r.d.title), load, _C: C };
 })();
