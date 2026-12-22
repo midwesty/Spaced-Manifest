@@ -1,5 +1,17 @@
 # Build log
 
+## v0.288.0 — one TV, everywhere (Dec 21, 2026)
+- One 📺 button. It sits next to ⚙ Menu in every 3D room, race, Pit fight and break-away screen, and on the top bar as before. It's the same TV everywhere, with the same saved and recent links. The Game Room's separate TV panel is folded into it.
+- Your video comes with you. Alone in a room, it goes up on the room's wall screen and carries on from the same spot; when you leave it comes back out with you. In races and fights it rides along in the corner (🙈 Sound only hides the picture).
+- With fleetmates: a switch on the 📺 panel, 🔊 Room or 🎧 Just me.
+  - Walk in where someone's playing something: you join theirs; yours pauses and waits.
+  - Walk into a quiet shared room with something on: it keeps playing just for you, and a prompt asks whether to put it on the room's screen.
+  - Someone puts something new on: on Room you switch to it; on Just me you get a note with Join.
+  - Replacing what someone else put on asks first. The TV says who put it on.
+  - Leaving: your saved video picks up where it left off; if you were the one who put the room's video on, it comes with you.
+- Every 3D room has a wall TV: the Bridge's is over the coffee station; the Quarters' is on the lounge wall by the sofa. The Game Room and venues already had one.
+- New tip: One TV: Room or Just me.
+
 ## v0.287.0 — rooms: getting up, seats and walking fixed; screens work over rooms (Dec 21, 2026)
 - Fixed: standing up from a seat with something solid in front (the captain's chair platform, the Quarters couch) put you behind it, stuck. Standing up now finds the nearest clear spot you can walk away from, in front first, then to the sides. Every seat in every room is checked by the tests.
 - Nobody takes a seat that's in use: not you, not a fleetmate, not an NPC. NPCs never sit in the captain's chair, and if a fleetmate sits where one of your NPCs was, the NPC gets up and finds somewhere else.

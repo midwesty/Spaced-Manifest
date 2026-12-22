@@ -943,3 +943,13 @@ body.gmenuon .sheet-back { z-index:1010 } body.gmenuon .toast { z-index:1020 }
 
 /* v0.285: Follow a friend to another room */
 .followcard { position: fixed; z-index: 1002; left: calc(10px + env(safe-area-inset-left, 0px)); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); max-width: min(360px, calc(100vw - 20px)); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #0f1626f2; border: 1px solid #4fc2b2a0; border-radius: 12px; padding: 8px 10px; color: #e8eef6; box-shadow: 0 6px 20px #000a; font-size: .9rem; }
+/* v0.288: one TV everywhere */
+body.inbattle .ptv, body.inroom .ptv { z-index: 1004; }
+body.inroom .ptv.pop, body.inbattle .ptv.pop { top: 64px; bottom: auto; left: 12px; right: auto; width: 288px; height: 162px; }
+@media (max-width: 700px) { body.inroom .ptv.pop, body.inbattle .ptv.pop { top: 96px; left: 6px; width: min(56vw, 240px); height: calc(min(56vw, 240px) * .5625); } }
+.gmbtn.gmtv { left: calc(96px + env(safe-area-inset-left, 0px)); }
+@media (max-width:480px) { .gmbtn.gmtv { left: calc(58px + env(safe-area-inset-left, 0px)); } }
+.grtvask { position: absolute; left: 50%; transform: translateX(-50%); bottom: 150px; z-index: 30; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: min(92vw, 560px); padding: 8px 12px; border-radius: 12px; background: #0f1626ee; border: 1px solid #ffb84d88; color: #e8eef6; font-size: .9rem; }
+.grtvask.note { border-color: #4fc2b288; }
+.grtvmode { display: flex; gap: 6px; margin: 0 0 8px; }
+.grtvmode .btn[aria-pressed="true"] { outline: 2px solid var(--amber, #ffb84d); }

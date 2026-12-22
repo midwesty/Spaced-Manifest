@@ -9,6 +9,15 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.288 (one TV)
+- [ ] Put a video on, walk onto the Bridge: it goes up on the wall over the coffee station and keeps going. Leave: it carries on in the live view.
+- [ ] 📺 TV is beside ⚙ Menu in every room, race and Pit fight, and opens the same TV.
+- [ ] Quarters: the TV on the lounge wall works.
+- [ ] With a fleetmate: walk in where they're playing something: you join theirs, yours waits. Switch to 🎧 Just me: yours comes back, only for you. They put something new on: you get a Join note.
+- [ ] Walk into a quiet room with a fleetmate while your video's on: you're asked before it goes on the room screen.
+- [ ] Try to replace what a fleetmate put on: you're asked first.
+- [ ] Nothing restarts when someone walks in or leaves.
+
 ## v0.287 (rooms fixed)
 - [ ] Sit in the captain's chair, then stand: you can walk off the platform.
 - [ ] Sit on the Quarters couch, then stand: you can walk away.

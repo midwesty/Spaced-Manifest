@@ -854,6 +854,17 @@
      "label": "The intercom",
      "use": "intercom",
      "prompt": "Listen in on the intercom"
+    },
+    {
+     "id": "tv",
+     "type": "tv",
+     "x": -8.93,
+     "z": -4.3,
+     "rot": 1.5708,
+     "y": 2.7,
+     "label": "The TV",
+     "use": "tv",
+     "prompt": "Put something on the TV"
     }
    ],
    "seats": [
@@ -1249,6 +1260,17 @@
      "label": "A potted plant",
      "use": "water",
      "prompt": "Water the plant"
+    },
+    {
+     "id": "tv",
+     "type": "tv",
+     "x": -9.93,
+     "z": -3.05,
+     "rot": 1.5708,
+     "y": 2.7,
+     "label": "The TV",
+     "use": "tv",
+     "prompt": "Put something on the TV"
     }
    ],
    "seats": [

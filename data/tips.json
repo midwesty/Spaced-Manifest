@@ -1745,6 +1745,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:tvmode",
+   "cat": "start",
+   "title": "One TV: Room or Just me",
+   "text": "The 📺 button is the same TV everywhere, and your video comes with you from room to room. With fleetmates around: 🔊 Room watches the room's TV together (yours waits, paused, right where you left it); 🎧 Just me plays your own, only for you. Walk into a quiet room and you'll be asked before your video goes up for everyone; you'll also be asked before replacing someone else's.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",
