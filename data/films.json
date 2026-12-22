@@ -1,0 +1,494 @@
+{
+ "_note": "v0.289: Fleet Films. Short government public-service films on the TV (📺 → 🎞 Fleet Films). Each film is a list of shots: a set (the 3D scene), how long it runs in seconds (d), the caption, and sometimes a variant (v). 'card' shots are title cards (title, sub). Per film: music and voice are file paths (e.g. audio/films/airlock_voice.mp3); leave music empty to use the shared tune below, and set shot lengths to match a voiceover. crackle: the old-radio sound (players can switch it off).",
+ "music": {
+  "file": "",
+  "about": "The shared tune for every film without its own music. Empty uses a built-in newsreel march.",
+  "_placeholder": true
+ },
+ "crackle": true,
+ "films": [
+  {
+   "id": "airlock",
+   "title": "The Airlock Is Not a Door",
+   "blurb": "Suit up first. Every time. Yes, even for a quick one.",
+   "shots": [
+    {
+     "set": "card",
+     "d": 4,
+     "title": "The Airlock Is Not a Door",
+     "sub": "A Fleet Public Service Film"
+    },
+    {
+     "set": "corridor",
+     "d": 6.5,
+     "cap": "Meet Dale. Dale is in a hurry. Dale has places to be.",
+     "v": "whistle"
+    },
+    {
+     "set": "airlock",
+     "d": 7,
+     "cap": "Dale has forgotten something. Dale has forgotten his suit.",
+     "v": "nohelmet"
+    },
+    {
+     "set": "corridor",
+     "d": 5.5,
+     "cap": "Be like Dale’s replacement. Check the rack. The suit lives on the rack."
+    },
+    {
+     "set": "airlock",
+     "d": 7,
+     "cap": "Helmet on. Tether clipped. Now the airlock is a door, and a nice one.",
+     "v": "helmet"
+    },
+    {
+     "set": "card",
+     "d": 4.5,
+     "title": "This has been a message from the Fleet.",
+     "sub": "Space is big. You are not. Suit up."
+    }
+   ],
+   "music": "",
+   "voice": "",
+   "_placeholder": true
+  },
+  {
+   "id": "germs",
+   "title": "Wash Up, Space Germs!",
+   "blurb": "Twenty seconds at the sink keeps the whole deck off the sick list.",
+   "shots": [
+    {
+     "set": "card",
+     "d": 4,
+     "title": "Wash Up, Space Germs!",
+     "sub": "A Fleet Public Service Film"
+    },
+    {
+     "set": "washroom",
+     "d": 7,
+     "cap": "These are space germs. They are small, smug, and they have been everywhere you have.",
+     "v": "germs"
+    },
+    {
+     "set": "washroom",
+     "d": 6,
+     "cap": "They love handrails. They love shared snacks. They especially love you.",
+     "v": "germs"
+    },
+    {
+     "set": "washroom",
+     "d": 8,
+     "cap": "But space germs have one weakness: soap, water, and twenty honest seconds.",
+     "v": "wash"
+    },
+    {
+     "set": "washroom",
+     "d": 5,
+     "cap": "Look at them go. Rude little things.",
+     "v": "wash"
+    },
+    {
+     "set": "card",
+     "d": 4.5,
+     "title": "This has been a message from the Fleet.",
+     "sub": "A clean hand is a Fleet hand."
+    }
+   ],
+   "music": "",
+   "voice": "",
+   "_placeholder": true
+  },
+  {
+   "id": "cloning",
+   "title": "Your Cloning Tube and You",
+   "blurb": "A clean tube makes a clean copy. A dirty tube makes… Gary.",
+   "shots": [
+    {
+     "set": "card",
+     "d": 4,
+     "title": "Your Cloning Tube and You",
+     "sub": "A Fleet Public Service Film"
+    },
+    {
+     "set": "clonelab",
+     "d": 6,
+     "cap": "Cloning: the miracle that keeps the manifest full and the funerals short.",
+     "v": "clean"
+    },
+    {
+     "set": "clonelab",
+     "d": 8,
+     "cap": "But a neglected tube is a tube of surprises. This is Gary. Gary came out with someone else’s eyebrows.",
+     "v": "dirty"
+    },
+    {
+     "set": "clonelab",
+     "d": 7,
+     "cap": "Scrub the glass. Flush the fluid. Log it, initial it, and never, ever lick it.",
+     "v": "clean"
+    },
+    {
+     "set": "card",
+     "d": 4.5,
+     "title": "This has been a message from the Fleet.",
+     "sub": "One tube. One you. Keep it that way."
+    }
+   ],
+   "music": "",
+   "voice": "",
+   "_placeholder": true
+  },
+  {
+   "id": "hullrace",
+   "title": "Spectator Safety at the Hull Races",
+   "blurb": "The yellow line is there for a reason. The reason moves.",
+   "shots": [
+    {
+     "set": "card",
+     "d": 4,
+     "title": "Spectator Safety at the Hull Races",
+     "sub": "A Fleet Public Service Film"
+    },
+    {
+     "set": "racetrack",
+     "d": 7,
+     "cap": "Hull Running: speed, skill, and a great many tiny explosions."
+    },
+    {
+     "set": "stands",
+     "d": 9,
+     "cap": "Please enjoy the race from behind the yellow line.",
+     "v": "still"
+    },
+    {
+     "set": "stands",
+     "d": 10,
+     "cap": "A little further back, please. Further. The yellow line has been updated.",
+     "v": "line"
+    },
+    {
+     "set": "racetrack",
+     "d": 6,
+     "cap": "Remember: if you can read a runner’s sponsor decals, you are too close."
+    },
+    {
+     "set": "card",
+     "d": 4.5,
+     "title": "This has been a message from the Fleet.",
+     "sub": "Cheer loudly. Stand back further."
+    }
+   ],
+   "music": "",
+   "voice": "",
+   "_placeholder": true
+  },
+  {
+   "id": "automach",
+   "title": "AutoMach Etiquette",
+   "blurb": "Don't feed the Pit robots. Don't name them. Don't cry. (Cry a little.)",
+   "shots": [
+    {
+     "set": "card",
+     "d": 4,
+     "title": "AutoMach Etiquette",
+     "sub": "A Fleet Public Service Film"
+    },
+    {
+     "set": "pit",
+     "d": 8,
+     "cap": "AutoMachs are working machines that fight for sport, sponsorship, and the occasional grudge.",
+     "v": "fight"
+    },
+    {
+     "set": "pit",
+     "d": 8,
+     "cap": "Do not feed the AutoMachs. They cannot eat. They will try.",
+     "v": "feed"
+    },
+    {
+     "set": "pit",
+     "d": 8,
+     "cap": "Do not name them. Do not knit them scarves. And when one falls, citizens, keep your composure.",
+     "v": "cry"
+    },
+    {
+     "set": "card",
+     "d": 4.5,
+     "title": "This has been a message from the Fleet.",
+     "sub": "They are robots. Probably."
+    }
+   ],
+   "music": "",
+   "voice": "",
+   "_placeholder": true
+  },
+  {
+   "id": "cryo",
+   "title": "Cryo Sleep: Sweet Dreams, Citizen!",
+   "blurb": "Your pod is your friend. Please stop knocking on the lid.",
+   "shots": [
+    {
+     "set": "card",
+     "d": 4,
+     "title": "Cryo Sleep: Sweet Dreams, Citizen!",
+     "sub": "A Fleet Public Service Film"
+    },
+    {
+     "set": "cryo",
+     "d": 8,
+     "cap": "Rows of happy sleepers, every one of them waiting their turn."
+    },
+    {
+     "set": "cryo",
+     "d": 8,
+     "cap": "If you wake early, stay calm. Knocking on the lid does not make the thaw go faster.",
+     "v": "knock"
+    },
+    {
+     "set": "cryo",
+     "d": 7,
+     "cap": "Breathe slowly. Think of fields. Someone will be along within a decade or so."
+    },
+    {
+     "set": "card",
+     "d": 4.5,
+     "title": "This has been a message from the Fleet.",
+     "sub": "Sleep well. Wake useful."
+    }
+   ],
+   "music": "",
+   "voice": "",
+   "_placeholder": true
+  },
+  {
+   "id": "hotdose",
+   "title": "Hot Dose Responsibly",
+   "blurb": "Mutations are a privilege. The extra arm is not covered by Fleet insurance.",
+   "shots": [
+    {
+     "set": "card",
+     "d": 4,
+     "title": "Hot Dose Responsibly",
+     "sub": "A Fleet Public Service Film"
+    },
+    {
+     "set": "hotdose",
+     "d": 7,
+     "cap": "Hot Dose: a fun, sociable game of chance, chemistry and consequences."
+    },
+    {
+     "set": "hotdose",
+     "d": 9,
+     "cap": "Play with friends. Know your limits. Read the vial before you drink the vial.",
+     "v": "drink"
+    },
+    {
+     "set": "card",
+     "d": 5,
+     "title": "Please note",
+     "sub": "Fleet insurance does not cover extra arms, extra eyes, or extra opinions."
+    },
+    {
+     "set": "card",
+     "d": 4.5,
+     "title": "This has been a message from the Fleet.",
+     "sub": "Dose hot. Dose kind."
+    }
+   ],
+   "music": "",
+   "voice": "",
+   "_placeholder": true
+  },
+  {
+   "id": "alien",
+   "title": "So You've Met an Alien",
+   "blurb": "Smile, nod, and do not trade your ship for a very good rock.",
+   "shots": [
+    {
+     "set": "card",
+     "d": 4,
+     "title": "So You've Met an Alien",
+     "sub": "A Fleet Public Service Film"
+    },
+    {
+     "set": "trade",
+     "d": 8,
+     "cap": "First contact is a proud moment. Smile. Keep your hands where your new friend can count them."
+    },
+    {
+     "set": "trade",
+     "d": 9,
+     "cap": "Your friend may offer a gift. This is a very good rock. It is not worth your ship.",
+     "v": "offer"
+    },
+    {
+     "set": "trade",
+     "d": 6,
+     "cap": "Trade fairly, learn their name, and write everything down for the Codex."
+    },
+    {
+     "set": "card",
+     "d": 4.5,
+     "title": "This has been a message from the Fleet.",
+     "sub": "Be curious. Be courteous. Keep the ship."
+    }
+   ],
+   "music": "",
+   "voice": "",
+   "_placeholder": true
+  },
+  {
+   "id": "recycling",
+   "title": "Recycling: It All Comes Back",
+   "blurb": "An upbeat, very vague tour of where the water comes from.",
+   "shots": [
+    {
+     "set": "card",
+     "d": 4,
+     "title": "Recycling: It All Comes Back",
+     "sub": "A Fleet Public Service Film"
+    },
+    {
+     "set": "recycling",
+     "d": 8,
+     "cap": "On a ship, nothing is wasted. Everything goes somewhere. Everything comes back."
+    },
+    {
+     "set": "recycling",
+     "d": 8,
+     "cap": "Through the pipes. Through the tanks. Through the other tanks. We don’t talk about the other tanks."
+    },
+    {
+     "set": "recycling",
+     "d": 7,
+     "cap": "And here it is again: fresh, clean, and absolutely nobody’s business.",
+     "v": "drink"
+    },
+    {
+     "set": "card",
+     "d": 4.5,
+     "title": "This has been a message from the Fleet.",
+     "sub": "Drink up. Don’t ask."
+    }
+   ],
+   "music": "",
+   "voice": "",
+   "_placeholder": true
+  },
+  {
+   "id": "redalert",
+   "title": "Red Alert Means Red Alert",
+   "blurb": "Not a party. The disco lighting is a coincidence.",
+   "shots": [
+    {
+     "set": "card",
+     "d": 4,
+     "title": "Red Alert Means Red Alert",
+     "sub": "A Fleet Public Service Film"
+    },
+    {
+     "set": "bridge",
+     "d": 7,
+     "cap": "When the lights go red, every citizen goes to their station."
+    },
+    {
+     "set": "bridge",
+     "d": 8,
+     "cap": "Red alert is not a party. It has never been a party.",
+     "v": "disco"
+    },
+    {
+     "set": "bridge",
+     "d": 7,
+     "cap": "Stations. Seatbelts. Serious faces. Thank you.",
+     "v": "serious"
+    },
+    {
+     "set": "card",
+     "d": 4.5,
+     "title": "This has been a message from the Fleet.",
+     "sub": "Red means ready."
+    }
+   ],
+   "music": "",
+   "voice": "",
+   "_placeholder": true
+  },
+  {
+   "id": "captain",
+   "title": "Your Captain Loves You",
+   "blurb": "A warm message about your captain. It gets less convincing.",
+   "shots": [
+    {
+     "set": "card",
+     "d": 4,
+     "title": "Your Captain Loves You",
+     "sub": "A Fleet Public Service Film"
+    },
+    {
+     "set": "podium",
+     "d": 8,
+     "cap": "Your captain works tirelessly for every soul aboard."
+    },
+    {
+     "set": "podium",
+     "d": 8,
+     "cap": "Your captain hears your concerns. Your captain values your input. Please hold your applause until it is requested."
+    },
+    {
+     "set": "podium",
+     "d": 9,
+     "cap": "Your captain loves you. Your captain loves you. Your captain is still smiling.",
+     "v": "smile"
+    },
+    {
+     "set": "card",
+     "d": 4.5,
+     "title": "This has been a message from the Fleet.",
+     "sub": "Morale is mandatory."
+    }
+   ],
+   "music": "",
+   "voice": "",
+   "_placeholder": true
+  },
+  {
+   "id": "loyalty",
+   "title": "Loyalty to the Fleet",
+   "blurb": "A short one. It ends with a slightly too long look at the seal.",
+   "shots": [
+    {
+     "set": "card",
+     "d": 4,
+     "title": "Loyalty to the Fleet",
+     "sub": "A Fleet Public Service Film"
+    },
+    {
+     "set": "exterior",
+     "d": 8,
+     "cap": "Many ships. One Fleet. Every one of them flying home together."
+    },
+    {
+     "set": "seal",
+     "d": 6,
+     "cap": "The seal of the Fleet: service, survival, and a very nice star."
+    },
+    {
+     "set": "seal",
+     "d": 12,
+     "cap": "…",
+     "v": "long"
+    },
+    {
+     "set": "card",
+     "d": 4.5,
+     "title": "Thank you for your loyalty.",
+     "sub": "You may stop looking at the seal now."
+    }
+   ],
+   "music": "",
+   "voice": "",
+   "_placeholder": true
+  }
+ ]
+}

@@ -1,5 +1,14 @@
 # Build log
 
+## v0.289.0 — Fleet Films (Dec 21, 2026)
+- Twelve short public-service films from the Fleet, on the TV: 📺 → 🎞 Fleet Films. All twelve are there from the start: The Airlock Is Not a Door; Wash Up, Space Germs!; Your Cloning Tube and You; Spectator Safety at the Hull Races; AutoMach Etiquette; Cryo Sleep: Sweet Dreams, Citizen!; Hot Dose Responsibly; So You've Met an Alien; Recycling: It All Comes Back; Red Alert Means Red Alert; Your Captain Loves You; Loyalty to the Fleet.
+- Each is 30–40 seconds of its own 3D scenes, styled as old government film (grain, vignette, a seal, title cards), using your own ship and crew where it can: an airlock and a spacewalk, a washroom full of smug germs, cloning tubes, a Hull Running course and a crowd behind a moving yellow line, the AutoMach Pit, a cryo bay, a Hot Dose table, a first-contact trade, the recycling plant, a red alert (and a disco), a captain at a podium, the Fleet flying together and the seal.
+- Watch one, or ▶ Play them all. Save favourites (☆) and they show up in your saved and recent lists with your YouTube links. ⛶ watches full screen. In a room the film goes on the wall TV (only on your screen, like the camera channel), and comes back out with you when you leave.
+- Captions are always on and read out to screen readers. Reduced motion holds each shot still.
+- Sound: every film has a music slot and a voiceover slot in data/films.json. Until Mat drops in his own, they share one built-in newsreel march with an old-radio crackle (switch it off in the films list). Shot lengths are editable to match a voiceover.
+- Scripts are in data/films.json (all flagged for Mat to edit). The validator checks every shot uses a scene the player knows.
+- New tip: Fleet Films.
+
 ## v0.288.0 — one TV, everywhere (Dec 21, 2026)
 - One 📺 button. It sits next to ⚙ Menu in every 3D room, race, Pit fight and break-away screen, and on the top bar as before. It's the same TV everywhere, with the same saved and recent links. The Game Room's separate TV panel is folded into it.
 - Your video comes with you. Alone in a room, it goes up on the room's wall screen and carries on from the same spot; when you leave it comes back out with you. In races and fights it rides along in the corner (🙈 Sound only hides the picture).

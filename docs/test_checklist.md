@@ -9,6 +9,15 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.289 (Fleet Films)
+- [ ] 📺 → 🎞 Fleet Films lists all twelve. Play one: title card, scenes, captions, the march with crackle.
+- [ ] Switch the crackle off: the next film plays clean.
+- [ ] ⛶ full screen and back; ✕ stops it.
+- [ ] ▶ Play them all runs one after another.
+- [ ] ☆ a film: it shows in saved links; recent shows the films you watched.
+- [ ] Play a film in the Quarters: it's on the wall TV; leave and it carries on in the live view.
+- [ ] Reduced motion: shots hold still, captions still change.
+
 ## v0.288 (one TV)
 - [ ] Put a video on, walk onto the Bridge: it goes up on the wall over the coffee station and keeps going. Leave: it carries on in the live view.
 - [ ] 📺 TV is beside ⚙ Menu in every room, race and Pit fight, and opens the same TV.

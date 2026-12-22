@@ -495,6 +495,24 @@ def steps(pg, name):
             if st()['paused'] or st()['id'] != 'dQw4w9WgXcQ': errors.append(f'{name}: leaving, your saved video did not pick up again')
             pg.evaluate("UI_DEBUG.ptv.stop()")
         except Exception as ex: errors.append(f'{name}: one TV: {ex}')
+        try:   # v0.289: Fleet Films: the list, a film on your own TV, every shot of every film builds, and a film on a room's wall
+            pg.keyboard.press('Escape'); pg.evaluate("UI_DEBUG.openFilms()"); pg.wait_for_selector('[data-flplay]', timeout=3000)
+            nf = pg.locator('[data-flplay]').count()
+            if nf < 12: errors.append(f'{name}: Fleet Films lists {nf} films, not 12')
+            pg.locator('[data-flplay]').first.click(); pg.wait_for_timeout(800)
+            if not pg.locator('#ptv .flm').count(): errors.append(f'{name}: a Fleet film did not start on the TV')
+            if pg.evaluate("!(document.querySelector('#ptv .flmcard') && document.querySelector('#ptv .flmcard').textContent.length)") and not pg.inner_text('#ptv .flmcap'): errors.append(f'{name}: the film shows no title card or caption')
+            pg.screenshot(path=f'{SHOTS}/{name}_5u_film.png', full_page=False)
+            bad = pg.evaluate("""(async () => { const out = []; for (const fid of UI_DEBUG.filmIds()) { const f = { id: fid }; UI_DEBUG.filmPlay(f.id); await new Promise(r => setTimeout(r, 120)); const h = UI_DEBUG.ptv.film(); if (!h) { out.push(f.id + ': no player'); continue; }
+              for (let i = 0; i < h.shots(); i++) { try { h.goto(i); } catch (e) { out.push(f.id + ' shot ' + (i + 1) + ': ' + e.message); } await new Promise(r => setTimeout(r, 60)); } } UI_DEBUG.ptv.stop(); return out; })()""")
+            if bad: errors.append(f'{name}: film shots that failed: {bad[:4]}')
+            pg.evaluate("UI_DEBUG.openBridge()"); pg.wait_for_selector('.groom canvas', timeout=8000); pg.wait_for_timeout(2600)
+            pg.evaluate("UI_DEBUG.filmPlay('germs')"); pg.wait_for_timeout(500)
+            if not (pg.evaluate("UI_DEBUG.room.tvAny()") or {}).get('film'): errors.append(f'{name}: a Fleet film did not go on the Bridge wall TV')
+            pg.click('#grleave'); pg.wait_for_timeout(900)
+            if pg.evaluate("UI_DEBUG.ptv.state().id") != 'film:germs': errors.append(f'{name}: the film did not come back out with you')
+            pg.evaluate("UI_DEBUG.ptv.stop()")
+        except Exception as ex: errors.append(f'{name}: Fleet Films: {ex}')
     try:   # v0.271: TV anywhere: the pocket TV in the live view, popped out, and off
         pg.keyboard.press('Escape'); pg.evaluate("document.querySelector('#mdbtn').click()"); pg.wait_for_selector('#mdurl'); pg.fill('#mdurl', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); pg.click('#mdgo'); pg.wait_for_timeout(600)
         if not pg.locator('#ptv iframe').count(): errors.append(f'{name}: the pocket TV did not start')
@@ -1256,8 +1274,8 @@ def steps(pg, name):
     if pg.locator('[data-scan]').count() < 1 and pg.evaluate("SIM.planetById(SIM.S.map.at).scan") < 1: errors.append(f'{name}: no Scan button for the world in orbit')
     if pg.evaluate('V3D.ok'):
         pg.wait_for_selector('#sysview canvas'); pg.wait_for_timeout(600); pg.locator('#sysview').screenshot(path=f'{SHOTS}/{name}_5m_system.png')
-        pg.click('[data-mapmode="cluster"]'); pg.wait_for_timeout(700); pg.locator('#sysview').screenshot(path=f'{SHOTS}/{name}_5n_cluster.png')
-        pg.click('[data-mapmode="follow"]'); pg.wait_for_timeout(1500); pg.locator('#sysview').screenshot(path=f'{SHOTS}/{name}_5o_follow.png')
+        pg.click('[data-mapmode="cluster"]'); pg.wait_for_timeout(700); shot_el(pg, '#sysview', f'{SHOTS}/{name}_5n_cluster.png')
+        pg.click('[data-mapmode="follow"]'); pg.wait_for_timeout(1500); shot_el(pg, '#sysview', f'{SHOTS}/{name}_5o_follow.png')
         pg.click('[data-mapmode="system"]')
         # a phone can take the 3D map's graphics away (iPhone Safari does this); it must come back
         pg.evaluate("(() => { const cv = document.querySelector('#sysview canvas'); const gl = cv.getContext('webgl2') || cv.getContext('webgl'); gl.getExtension('WEBGL_lose_context').loseContext(); })()")
@@ -2513,9 +2531,11 @@ def deck(p, name, vp, mobile):
     b.close()
 
 with sync_playwright() as p:
-    deck(p, 'phone', {'width': 390, 'height': 844}, True)
-    deck(p, 'desktop', {'width': 1280, 'height': 860}, False)
-    play(p, 'phone', {'width': 390, 'height': 844}, True)
+    ONLY = os.environ.get('ONLY', '')   # ONLY=desktop (or phone) runs one pass, for re-checking after an interrupted run
+    if ONLY != 'desktop': deck(p, 'phone', {'width': 390, 'height': 844}, True)
+    if ONLY != 'phone': deck(p, 'desktop', {'width': 1280, 'height': 860}, False)
+    if ONLY != 'desktop': play(p, 'phone', {'width': 390, 'height': 844}, True)
+    if ONLY == 'phone': srv.shutdown(); [print('ERROR', e) for e in errors]; print('BROWSER OK' if not errors else f'{len(errors)} browser errors'); sys.exit(1 if errors else 0)
     play(p, 'desktop', {'width': 1280, 'height': 860}, False)
     wide(p, 'wide', {'width': 1920, 'height': 1080})
 srv.shutdown()

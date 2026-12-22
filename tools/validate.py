@@ -1,6 +1,6 @@
 """Cross-checks every Phase 0 data file. Run: python3 tools/validate.py data
 Exits non-zero on any error so it can run before every commit."""
-import json, csv, os, sys
+import json, re, csv, os, sys
 D = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'data')
 err, warn = [], []
 J = lambda n: json.load(open(os.path.join(D, n), encoding='utf-8'))
@@ -390,6 +390,18 @@ try:
     _bl = _re.search(r"^## v([0-9.]+)", open(os.path.join(_root, 'docs', 'build_log.md'), encoding='utf-8').read(), _re.M)
     if _sv and _bl and _sv.group(1) != _bl.group(1): err.append(f"js/sim.js VERSION is {_sv.group(1)} but the build log's newest entry is v{_bl.group(1)}: bump VERSION")
 except Exception as _e: warn.append('could not check changes.json: ' + str(_e))
+# v0.289: Fleet Films: unique ids, every shot uses a set the player knows, every shot has a length
+try:
+    _fl = J('films.json'); _fids = set(); _root2 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    _known = set(re.findall(r"^SETS\.([a-z]+) = ", open(os.path.join(_root2, 'js', 'films.js'), encoding='utf-8').read(), re.M))
+    for f in _fl.get('films', []):
+        if f['id'] in _fids: err.append(f"films: duplicate id {f['id']}")
+        _fids.add(f['id'])
+        if not f.get('shots'): err.append(f"films: {f['id']} has no shots")
+        for i, sh in enumerate(f.get('shots', [])):
+            if sh.get('set') not in _known: err.append(f"films: {f['id']} shot {i + 1} uses an unknown set '{sh.get('set')}' (known: {', '.join(sorted(_known))})")
+            if not isinstance(sh.get('d'), (int, float)) or sh['d'] <= 0: err.append(f"films: {f['id']} shot {i + 1} needs a length d in seconds")
+except Exception as _e: err.append('films.json: ' + str(_e))
 print(f'checked {len(os.listdir(D))} files in {D}')
 for w in warn: print('WARN ', w)
 for e in err: print('ERROR', e)

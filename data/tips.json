@@ -1752,6 +1752,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:films",
+   "cat": "start",
+   "title": "Fleet Films",
+   "text": "The Fleet's public-service films, on your TV (📺 → 🎞 Fleet Films). Watch one, or play them all in a row. In a room they go on the wall, just on your screen. ⛶ watches full screen; captions are always on, and the old-radio crackle can be switched off.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:roomfleet",
    "cat": "fleet",
    "title": "Fleetmates in the Game Room",
