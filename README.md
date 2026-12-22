@@ -1,30 +1,27 @@
-# SPACED: Manifest (working title)
+# SPACED: Manifest
 
-A generation-ship command game set in the SPACED universe. You wake alone aboard *The Virgin Gale* with ~300 sleepers and CAM, the ship's conflicted AI. You choose who to wake, build out the ship, send crew on missions, study alien species, found colonies, and watch the stars change humanity one body part at a time.
+A generation-ship command game set in the SPACED universe. You wake alone aboard *The Virgin Gale* with a manifest of sleepers and CAM, the ship's conflicted AI. Wake your crew, grow the ship into a city, send craft and crews on missions, study and breed alien life, found colonies, deal with factions, fight, and fly with friends through a shared fleet.
 
-**Status:** Phase 0, data and design only. No game code yet.
+**Play:** GitHub Pages from `main`. **Status:** in active development and playtesting (see `docs/build_log.md` for the latest version).
 
-Vanilla HTML/CSS/JS, no build step, GitHub Pages, JSON-driven (BOPware house rules).
+Vanilla HTML/CSS/JS, no build step, JSON-driven data (BOPware house rules). Works on desktop Chrome and iPhone Safari.
 
-## What's here
+## Start here
 
 | Path | What it is |
 |---|---|
-| `docs/design.md` | Every design decision so far, in one place |
-| `docs/lore.md` | Canon for this game (this game is now the SPACED canon source) |
-| `docs/data_reference.md` | What each data file holds and how files link together |
-| `docs/phase0_review.md` | The short list of things Mat needs to look at |
-| `data/` | All game data (JSON + CSV); Builder-editable later |
-| `tools/` | Scripts that generated the data, plus the validator |
+| `docs/START_HERE.md` | The project, how we work, current state, how to pick up in a new chat |
+| `docs/decisions.md` | Standing rules, what's on hold, every decision and why |
+| `docs/roadmap.md` | What's built, next, held and waiting on Mat |
+| `docs/design.md` | How each system works |
+| `docs/build_log.md` | What changed in each version |
+| `docs/test_checklist.md` | What to test for each version |
+| `docs/dev_handbook.md` | Tests, the debug harness, pushing, private data |
+| `docs/lore.md` | Canon |
+| `data/` | All game data (Builder-editable) |
+| `tests/` | Simulation, battle, multiplayer, hub and browser tests |
+| `tools/` | Validator, generators, `dev/` quick-look harness |
 
-## Before every commit
+Before every commit: `python3 tools/validate.py data` must print OK.
 
-```
-python3 tools/validate.py data
-```
-
-It checks every cross-reference (rooms, skills, departments, exposures, family links) and confirms the first-act wake puzzle is solvable. It must print `OK`.
-
-## Source data
-
-Humanaquarium's activity and job lists were read from a local copy. Nothing was changed in the Humanaquarium or Spaced repos.
+Nothing here is changed in the Humanaquarium, Spaced or BOPware repos; they're read from local copies.

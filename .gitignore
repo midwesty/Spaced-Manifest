@@ -1,2 +1,7 @@
 tests/shots/
 __pycache__/
+
+# Saves never go in the repo
+*save*.json
+!data/**
+matsave/

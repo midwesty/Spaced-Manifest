@@ -1,5 +1,10 @@
 # SPACED: Manifest — project rules
 
+**New chat or helper chat? Read `docs/START_HERE.md` first, then `docs/decisions.md`, then the top of `docs/roadmap.md`.**
+- Before scoping or suggesting anything, check `docs/decisions.md` (standing rules, what's on hold, what Mat decided and why). Don't re-ask settled questions.
+- When Mat decides something, add it to `docs/decisions.md` the same day (date, what, why, what it replaced). Keep "State right now" in `docs/START_HERE.md` current at the end of each batch.
+- How to test and push: `docs/dev_handbook.md`.
+
 - Mat is the creative director and a non-coder; Claude is lead developer. Explain changes in plain words.
 - Vanilla HTML/CSS/JS, no build step, GitHub Pages, JSON-driven data. Works on iPhone Safari and desktop Chrome.
 - **Never change other repos** this game draws from (Humanaquarium, Spaced). Read-only copies only.
@@ -7,7 +12,11 @@
 - Data IDs never change once used; labels can. New content merges in additively.
 - Accessibility is a standing requirement: everything in 3D also available as readable lists, shape plus color on icons, captions, reduced motion, no reflex timing.
 - Engineering rules from Humanaquarium: admin sheets, save export/import, a test harness and a validator from day one; IndexedDB saves; deterministic simulation (same seed, same ship); new systems get an on/off switch.
-- Design decisions live in `docs/design.md`; update it when a decision changes.
+- How each system works lives in `docs/design.md`; what was decided and why lives in `docs/decisions.md`. Update both when something changes.
 - `docs/roadmap.md` is Mat's checklist of what's next; update it whenever something is built, scoped or added.
 - Tips: every new tab, sub-tab, mode, panel or feature gets a tip in `data/tips.json` (and a `tip('id')` call or a `TIPKEYS` entry where it first appears), plus Handbook coverage: new rooms need an `about`, new missions an `about`, new falling resources a `fixes` entry. The validator fails on any tip the game asks for that tips.json lacks.
 - Every new or revamped tab, screen or builder uses the wide-screen layout from day one: all three columns at their established sizes (like Build and Animals), filled out properly, and placed where it makes sense with cross-links from the places players would look for it.
+- Mat's save, his fleet hub link and password never go in the repo. Tell Mat before any change to `hub/Code.gs`.
+- Never show the word "placeholder" in the game; flag it with `_placeholder: true` in data.
+- Every fixture and piece of furniture in a 3D room gets a prompt or small interaction.
+- Reuse existing systems (one TV, one people picker, one wide layout, one room engine) before building new ones.

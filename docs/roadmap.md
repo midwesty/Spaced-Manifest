@@ -1,7 +1,7 @@
 # SPACED: Manifest — roadmap
 
 Mat's checklist of what's next. Built work is logged in `build_log.md`; testing steps are in `test_checklist.md`; decisions are in `design.md`.
-Updated: Dec 20, 2026 (v0.274; the Dec 20 plan below).
+Updated: Dec 22, 2026 (v0.289). New chats: start with `docs/START_HERE.md` and `docs/decisions.md`.
 
 ## Ready to build (scoped or greenlit)
 
@@ -241,7 +241,7 @@ Updated: Dec 20, 2026 (v0.274; the Dec 20 plan below).
 - [ ] Settle the resource balance from playtesting, then remove Settings → Resources (testing).
 - [ ] Builder: list everything marked _placeholder (names, blurbs, tips, events) for Mat to rewrite. The game itself never shows the word.
 - [ ] Remove the admin teleport on the star map.
-- [ ] Remove the one-time name swap (`nameSwapOnce`) once Mat and his partner are past it.
+- [ ] Remove the one-time name swap (`nameSwapOnce`): Mat OK'd it Dec 22 (in the v0.290 batch).
 
 ## Building now: the galaxy coming alive
 - [x] G1 traffic and hailing (v0.104): traders, Poignance ships, station and tenant shuttles, raiders on real routes; same for everyone in the fleet; map list with filter; Nearby ships in Comms; hail, trade, swap news. Switch: traffic.
@@ -378,6 +378,10 @@ A new mission type alongside the automated combat. Built in three playable stage
 - [ ] Captain's spending, banishment and excommunication.
 - [ ] A second cryo vault and pod limits.
 - [ ] Crossbreeding rules revisit (finer animal groups) after breeding is tested.
+
+### Later polish
+- [ ] Improve the Better Off Published opening logo (Mat, Dec 22: it's in and looks good; worth another pass).
+- [ ] Video messages: short camera clips next to voice memos (Mat, Dec 22). Live video calls maybe later.
 
 ### Waiting on Mat's writing
 - [ ] Rewrite the v0.90 mission text (missions.json, marked _placeholder).

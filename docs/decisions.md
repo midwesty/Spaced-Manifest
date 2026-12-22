@@ -1,0 +1,220 @@
+# SPACED: Manifest — decisions
+
+What Mat decided, why, and whether it still stands. **Read this before scoping or suggesting anything**, so we don't re-ask settled questions or suggest something that undoes a decision.
+
+How to keep it:
+- Add an entry the same day Mat decides something: the date, what, why (in his words where possible), and what it replaced.
+- When a decision changes, don't delete the old entry. Mark it *Replaced* and point to the new one.
+- `design.md` says how things work; this file says what was chosen and why. Entries written before Dec 22, 2026 were filled in afterwards from the design notes, the roadmap and memory, so some have no recorded reason. Add one if it comes up.
+
+---
+
+## Standing rules (always apply)
+
+**Working together**
+- Mat is the creative director and doesn't code. Explain in plain words. Answers in the chat, not in files, unless something needs to leave the chat.
+- Scope first. Nothing gets built until Mat says go. "Holding" means no building.
+- Once he says go, keep the pipeline full to the agreed stop point. Push each version on its own, straight to `main`, fully tested.
+- Reuse what exists before building something new: one TV, one people picker, one wide layout, one room engine. *Why:* duplicates confuse players and double the bugs (Dec 21, two TV buttons).
+- Keep a list of everything Mat needs to test (`test_checklist.md`) and hand it to him when he's ready.
+
+**Players and accessibility**
+- Every game must be fully accessible for people with any disability: everything in 3D is also a readable list, icons use shape plus colour, captions, reduced motion, no reflex timing. Side games (pool, arcade) may use timing if there are adjustable or assisted options.
+- Never show the word "placeholder" (or anything like it) in the game. Flag placeholder content with `_placeholder: true` in the data so Mat can find it in the Builder.
+- Desktop comes first if phone performance has to suffer. Phones must still work; optimise later.
+- Kids under 18 always keep their everyday outfit. Adults with no clothes get the pixel blur (a joke; the figures have nothing to hide).
+
+**Code and data**
+- Never change Humanaquarium, Spaced or BOPware. Use read-only copies only.
+- Nothing from Mat's save or fleet hub goes into the code: no names, no hub link, no password. The showcase ship is scrubbed (`data/showcase.json`). The hub link and password are never put in snapshots or saves.
+- Tell Mat before any change to the hub script (`hub/Code.gs`). He redeploys it himself, and no sheet data may be lost.
+- Data IDs never change once used; labels can. New content merges in additively. Existing saves are never reset.
+- Every new system gets an on/off switch. Every new tab, panel or feature gets a tip and Handbook coverage. Every new or revamped screen uses the wide three-column layout.
+- Every fixture and piece of furniture in a 3D room gets a cute prompt or small interaction (Dec 20).
+- The simulation's dice come from the ship's seed (deterministic). Saves export and import.
+
+**Tone and content**
+- CAM is dry and witty, PG to PG-13, never hateful or lewd. It deflects crude input with a few dry lines and never repeats the player's words back.
+- No selling or trading people or aliens. Captivity, ransom and handing captives to their enemies are fine.
+- Player ships are never destroyed in battles, only damaged, disabled or injured.
+- Mat names the native peoples and writes the story pieces (Poignance, mission and event text, tips). Claude writes placeholders, flagged in the data.
+- No music files in the game's download beyond one placeholder tune. Mat adds his own through the Builder/JSON.
+
+---
+
+## On hold (and why)
+
+| Item | Held since | Why / waiting on |
+|---|---|---|
+| Another player's screen taking over yours ("media follows you", the rest) | Dec 21 | Mat tests the one-TV build (v0.288) first |
+| Circuits (KOTOR-style Hull Running and Pit circuits) | Dec 20 | After Mat's racing and Pit notes |
+| Pit and Hull Running gameplay changes and their multiplayer; the Pit camera | Dec 19 | Mat is writing one set of notes from playtests |
+| A kitted-out test ship under Prototypes | Dec 20 | Keep it away from fleet sheet syncing first |
+| Fleet money comparison | Dec 20 | Version two; maybe legit money only |
+| A dirty-money pot for all shady income | Dec 20 | Part of Choose your path |
+| Craft defence extras (per-craft switch, take command of automated fights) | Dec 19 | Kept simple for now |
+| Inbox expiry timers | Dec 19 | Only if they bug him |
+| People-held break-outs, the next part of fronts, the rest of Choose your path | Dec 19 | Until he tests or scopes more |
+| Multiplayer battles (stage 3 changes), fleet-mate front partners | Dec 14, 16 | After he tests the single-player pieces |
+| A bigger deck build area | Dec 14 | Risky and not needed now |
+| Moving colonies to the unified ship-style building | Dec 16 | Needs Mat's OK after the pilot |
+| Bigger song uploads (40 MB, fleet total) | Dec 18 | Needs a fleet sheet update; Mat's call |
+| Video messages (camera clips next to voice memos) | Dec 22 | Roadmap, later. Live video calls maybe |
+| Unlocking the Fleet Films as you go | Dec 21 | All twelve available from the start for now |
+| Voice chat | Dec 17 | His players use Discord or phones for now |
+| Polishing the Better Off Published logo | Dec 22 | Built and fine for now; improve later |
+
+**Waiting on Mat** (only the things that need him; everything else still to build is in `docs/roadmap.md`): his racing and Pit notes; testing v0.282–v0.289; writing Poignance's backstory, names for the native peoples (with one line each on how they see us), and the mission, event, tip and company text; film voiceovers and music when he records them.
+
+---
+
+## Decisions, newest first
+
+### Dec 22, 2026
+- **Captain's clothes in 3D rooms:** you keep whatever you were wearing when you walked in, even mid-shower with the pixel blur. The wardrobe overrides it while you're in the room, and the simulation carries on as normal when you leave. *Why:* he found it funny and it fits the sim. *Replaced:* Claude's plan to always dress you in rooms.
+- **CAM banner:** remove the teal CAM strip at the top of the main game and move its lines into the CAM pill. Alerts make the pill glow with a count, the wake suggestion becomes a card in the chat, recent notes sit above the chat, and a setting brings the banner back. *Why:* frees a full row of screen, and the pill already shows what's new.
+- **CAM chat:** a typing bubble (about a second), a soft chime and a short glow on the pill for new replies. *Why:* to feel alive and show something arrived.
+- **🚪 Go to button** in the top bar of every 3D room. Rooms with Go to doors keep them; bars have no front door (only the Pit door), so the button is how you leave them for another room. *Why:* no room for another door in the bars, and it's easier for everyone.
+- **Fleet film ship:** the "Loyalty to the Fleet" film shows the player's own ship with its current name. *Why:* fun.
+- **Video messages** go on the roadmap alongside voice memos.
+- **Handover docs:** this file, `START_HERE.md` and `dev_handbook.md` exist so a new or second chat can pick up without losing decisions. *Why:* the chat had grown so long (about 250 versions) that older decisions were being forgotten. Helper chats scope only and hand briefs back; only the main chat pushes, for now.
+- **The showcase scrub tool goes in the repo** (`tools/make_showcase.js`). Mat's save never does.
+- **Remove the one-time name swap** (v0.81 fix for arks linked before crews were rolled): Mat and his testers are past it, and new games roll their own crews.
+
+### Dec 21, 2026
+- **One TV.** One 📺 button everywhere: the top bar, next to ⚙ Menu in every room, race and fight. The Game Room's separate panel is folded in. *Why:* two buttons were confusing. Mat keeps music videos on during long passive sessions.
+- **Shared rooms:** nobody owns a room's TV; whatever's playing has priority. A 🔊 Room / 🎧 Just me switch:
+  - Walking in where someone's playing: you join theirs, and yours pauses, saved.
+  - Walking into a quiet room with something on: it stays just yours, with a prompt to share it.
+  - Someone puts something new on: on Just me you get a Join note.
+  - Replacing what someone else put on asks first.
+  - Leaving: yours resumes where it was.
+  - Nothing restarts because someone walked in.
+  - *Why:* share, never overlap someone's video, don't bombard people arriving, still watch your own.
+- **A wall TV in every 3D room.** The Bridge's is over the coffee station. The Quarters' is on the lounge wall, not across from the bed, because the window frame crossed it there.
+- **Fleet Films:** twelve tongue-in-cheek government PSA films, all available from the start. Each has its own scenes (Pit, AutoMachs, Hull Racing and more), scripts editable in data, a music slot and a voiceover slot per film (Mat plans an old-radio announcer voice), a placeholder march with switchable crackle, and captions always on. No CAM commentary. Films on a room's wall play only on your screen (not shared); sharing them would be extra work.
+- **Seats:** nobody (NPC, player or fleetmate) takes a seat in use, and NPCs never take the captain's chair. Standing up always lands somewhere you can walk away from. People walk around furniture.
+
+### Dec 20, 2026
+- **Build order for the Dec 20 plan:** menu button in minigames, money breakdown, flight plans and map overlay, media, CAM chat, walkable rooms, then circuits (after racing and Pit notes).
+- **Menu button** (⚙) on every break-away screen (Hull Running, Pit, Game Room, battles), opening the normal Menu.
+- **Money breakdown:** every credit tagged by source. Ship, Captain and Crew views, periods, legit ⚖ and shady ◆ marks, graphs, and "ways you haven't tried". *Why:* so players see every way to earn.
+- **Captain's pay:** set by a council law (free, modest or same). You can take less, hold pay, or borrow from the treasury and repay, with crew and council reactions.
+- **Flight plans:** the captain orders each craft's stops (cancel, divert now, next, after, reorder). Take the Gale can go anywhere, with craft riding along.
+- **Send from anywhere:** craft can be based at colonies, our stations and other ships. One Send button on every craft card and Fleet tile, and the auto-pick uses any craft that arrives in time.
+- **CAM chat:** a draggable pill with written answers plus game-aware ones, "Not what I'm looking for" retries, and Take me there.
+- **Walkable rooms:**
+  - A room must be built before you can enter it in 3D.
+  - Friends get a Follow prompt (lower-left HUD) when you hop rooms, and all 3D rooms on a ship you share are open to each other.
+  - E to interact on desktop, tap on phone, people included.
+  - No bed time-skip.
+  - 3D rooms aren't scaled to deck size; the Quarters are lavish.
+  - The Captain's Quarters room type becomes the L-shaped loft: aquarium (feed, tap, lights, name the fish), terrarium, free fridge reusing the bar menu, trophies, past captains, log desk, bed, wardrobe (Edit appearance), lamp, Poojectile cabinet.
+  - Captain's-chair announcements affect crew mood.
+- **3D maps and screens setting:** Automatic (on for computers, off for phones), On or Off. The Bridge window shows the real system you're in.
+- **Workshop and robots:** the Workshop is for racers and runners; the Robotics Bay is for AutoMachs (the same robots as the Pit).
+
+### Dec 19, 2026
+- **Relays:** only the destination needs a relay; no 12-relay cap; a relay mount on any ship's hull makes it a relay point anywhere; flat 6-hour hops for now.
+- **Battle daily limit** counts only fights started from the menu. Real-world fights (raiders, interdictions, distress calls) never count.
+- **Media outside the Game Room:** the same TV panel works in the main game (live view).
+- **Fleet Ops:** track ships that are out in Ship → Fleet (no new tab), with status on every tile and a craft card with map and orders. Armed craft at home help defend the Gale as a bonus number (one switch, no re-simulation).
+- **Prototypes list:** the Scrap Pit and Hull Running launch outside the game with no save impact.
+- **Going public** (thinking, not decided): Patreon or Kickstarter, YouTube dev logs, but only once new players get hooked. Polish and onboarding first, and check nothing private or unowned is in the code.
+
+### Dec 18, 2026
+- **AutoMachs:**
+  - The name for robots.
+  - Each Robotics Bay houses 2, with no cap on bays.
+  - Their build sets their purpose.
+  - They count as crew in pickers and missions.
+  - They have a sentience arc: grant, deny or wipe, and a Memory Lock part.
+  - Minds can be uploaded into them, and freed ones live as people.
+  - Robo-pets get one Companion slot per bay.
+- **Scrap Pit** (arena, turn-based or automated, non-lethal, a door in the Game Room) and **Hull Running** (racing over real ship hulls; captains only; NPC racers; tracks drawn on your own hull; 1–2 unique moves per build; pickups). Started as a prototype; Mat tested prototypes 2 and 3 and liked them.
+- **Major and minor moves** (turn queue plus personal-clock moves) are the game's signature system, used in battles, the Pit and racing.
+- **Game Room tone:** Red Dead-style card feel, bright Vegas slots with safe flash rates, the four-colour deck on by default, the room around the pool table, cozier decor, and sitting on couches.
+- **Joining a fleetmate's bar:** a pop-up with join-now, an Invite button, anyone can start a lobby, and the owner's crew fill seats (not CAM drones).
+- **Hot Dose:** in the room (not a void), a bit slower, toy figures on the table while real bodies stay seated and show the mutations, and cutaways with a switch.
+- **Opening logos** (BOPware sphere, then a new Better Off Published logo: a record skids in and crashes into the text, "GAMES" underneath) before a main menu. Built; Mat likes them. The Better Off Published logo could use more polish later (roadmap).
+- **Crew life:**
+  - Civilians can't work the bridge, security, weapons or reactor.
+  - Fleet sign-up is the player's call, with an optional rule.
+  - Shore leave works anywhere you're docked and never loses crew.
+  - Desertion is rare, and you can choose to hunt the deserter down.
+
+### Dec 17, 2026
+- **Game Room:** an existing bar or game room becomes a walkable 3D room and public lobby; any fleet mate can host. The games are Hold'em, blackjack, roulette, Pitch, pool (with Space Pool), slots, the jukebox, Poojectile and Hot Dose (his take on a pill-roulette party game). Bets are in-game captain credits only.
+- **Jukebox and TV:** anyone can paste a YouTube link; only the controller pauses, and others can mute or hide it. Song uploads go through the fleet sheet, and Mat's own tracks stay out for now.
+- **Records screen, death and memory, settings bundle** (key rebinding, colour-blind palettes, UI scale, photo mode, named saves, Ironman), and **sickness** (fun, not punishing; Off, Mild by default, Normal or Harsh).
+- **Staffing board** replaces the barely used department skill chart, under Crew → Staffing. A main duty plus a backup duty.
+- **Drive saves and photos** go through the existing fleet sheet (one link and password, no Google sign-in).
+- **Arrivals from other ships** (crew, exchanges, prisoners) are accept-or-decline, with the person's card first.
+
+### Dec 16, 2026
+- **3D pass:** keep the toy diorama style and bring it to life (jointed people, poses and props, outfits by job, mutations per body part, room effects and sound, social moments, the mini view, room close-ups, the character editor revamp). Edit appearance is free for anyone (a barber shop later).
+- **Genetics:**
+  - A stability meter instead of a hard cap.
+  - Exposure types stack.
+  - Animals breed only as adults, with a juvenile window and no inbreeding penalties for animals.
+  - Splicing people is blocked within three generations.
+  - Clones are as fertile as anyone.
+  - Registered breeds need three true-breeding generations and follow the ark through portals.
+  - Monsters are possible only by pushing past safe limits.
+- **People picker:** one unified picker for mission teams and every crew dropdown. The colony People list changes last, and Mat sees it before it's replaced.
+- **Fronts and companies:** equal opposites; the HQ starts as a ship (give one or build one, three layouts); ground HQs are piloting the unified building.
+- **Inbox:** a tab per vessel; things already handled stop counting; new vessels pause while you're away.
+
+### Dec 15, 2026
+- **Factions:**
+  - Generated per galaxy from name lists by area type, never one fixed list.
+  - Poignance's descendants appear in every galaxy.
+  - Landfall gets a few hand-written starter factions, the same for everyone.
+  - Standing doesn't carry across portals.
+- **Bounties:** from factions, raiders or players, enforced where that faction holds territory. No galaxy-wide police, no rank-locked systems. Bounties run on game time.
+- **Shady side:** shady jobs from factions, smuggling with consequences, raiding (rob, capture, destroy, blockade, occupy, commandeer), and razing asks what happens to survivors. Captives go in a brig, with ransom or rescue.
+- **Economy:** a real, manipulable economy. Buy stakes in villages and outposts; land and businesses are separate; coups and elections; companies run themselves but Mat makes the calls; fronts need a hideout or ship HQ.
+- **Interdiction:** rare (about 1 in 10 risky trips), pauses and asks. Surrender options; handing over the captain needs a named heir.
+- **The galaxy runs on the real calendar:** markets about hourly, politics every few hours. Everyone visiting a galaxy sees the same state.
+
+### Dec 14, 2026
+- **Turn-based battles (FF7-style)** alongside automated combat:
+  - Moves come from what's installed on the ship.
+  - Major moves go in the turn queue; minor moves run on each player's own timer.
+  - Heat and shields are the resources.
+  - A sphere of about 36 parking points.
+  - Player ships are never destroyed.
+  - Rewards go to the station bank in multiplayer, with shared XP and recap bonuses.
+  - At least one daily battle; a CAM tutorial for the first one.
+- **Seed ships:** small, fixed, two decks, with a smaller cryo bay. Any settlement with about 10 people can build a relay. Seed ship crews signed up for a one-way trip.
+- **Food types** become trade commodities you can convert into ship food for a morale boost.
+- **Choose your path:** no flat good or evil; standing per faction or people; deniable shadow groups.
+
+### Dec 11, 2026
+- **Wide-screen layout** behind a setting (classic stays available).
+- **Tips:** pause the game, tracked per save, CAM's walkthrough on for new games, and every tip collected in CAM's Handbook.
+- **Visitors and tenants:** crews truly mingle (romance too). You lease space to third-party companies (Mat's named brands), there's a Visitor terminal and Contractor quarters, and charter crews can refuse jobs.
+
+### Dec 9–10, 2026
+- **Multiplayer:**
+  - Friends play independently but together through a Google Sheet hub Mat runs, capped at 6.
+  - Each ark is its own nation.
+  - A portal in the shared home system leads to each friend's galaxy, which mirrors their own game and stays usable whether they're online or not.
+  - Crew can transfer for good with family and belongings.
+  - On linking, "Virgin" in the ship name becomes the captain's first name.
+  - A one-time name swap for Mat's and his partner's matching crew names is temporary, to be removed later.
+- **Ship currency** first (more currencies later). The ship auto-captures everyone's DNA; cloning is body-only, with minds later. Only freighters and gunships carry jump drives.
+- **Every craft mission needs a pilot** (or CAM remotely at a penalty). Stations have standard crew plus specialist slots, and every duty must do something real.
+
+### Earlier (Dec 2026, the foundations)
+- **Title:** SPACED: Manifest. The ship is The Virgin Gale (never renamed internally). The AI is CAM. The First Ark is Poignance.
+- **Premise and opening:**
+  - The player is a line of captains, with CAM as the constant character.
+  - You wake alone, then wake people one at a time from a manifest of named people.
+  - Captains name their heirs; if they haven't, CAM picks.
+  - Failure is real but not too punishing (roll back a save).
+- **Look:** cel-shaded, leaning gritty sci-fi rather than cute. The ship is a city inside a huge hull: snap-in modules, multiple decks, an angled diorama view, a hull you grow, and exterior parts that feed a stat block.
+- **Travel:** click a destination, Mass Effect-style, taking real time (minutes to a couple of hours). Time doesn't speed up in transit.
+- **Combat** is automated (you build and staff), with turn-based battles added later as a separate mode.
+- **Exposure** (from SPACED, 10 types) stacks and depends on the body part. Native peoples have non-human body plans, and Mat names them.
+- **Ships don't die because a player didn't log in** (safe offline mode).
