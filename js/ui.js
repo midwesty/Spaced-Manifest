@@ -4,6 +4,9 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
+// v0.287: a screen opened over a 3D room is lifted out of #app into the menu overlay, so look in both places
+const appAll = sel => { const a = [...app.querySelectorAll(sel)]; const g = document.querySelector('.gmenu-back'); if (g) for (const x of g.querySelectorAll(sel)) if (!app.contains(x)) a.push(x); return a; };
+const appOne = sel => app.querySelector(sel) || (document.querySelector('.gmenu-back') ? document.querySelector('.gmenu-back').querySelector(sel) : null);
 const FILES = { money: 'money.json', pitfight: 'pitfight.json', hullrun: 'hullrun.json', pit: 'pit.json', automachs: 'automachs.json', service: 'service.json', opening: 'opening.json', slots: 'slots.json', hotdose: 'hotdose.json', jukebox: 'jukebox.json', venue: 'venue.json', dependence: 'dependence.json', revenge: 'revenge.json', interactions: 'interactions.json', traits: 'traits.json', storylines: 'storylines.json', work: 'work.json', exchanges: 'exchanges.json', sickness: 'sickness.json', records: 'records.json', shipStats: 'ship_stats.json', hullParts: 'hull_parts.json', shipNames: 'ship_names.json', crewNames: 'names.json', morale: 'morale.json', freight: 'freight.json', changes: 'changes.json', leases: 'leases.json', hours: 'hours.json', traffic: 'traffic.json', villages: 'villages.json', factions: 'factions.json', commodities: 'commodities.json', tips: 'tips.json', craft: 'craft.json', upgrades: 'upgrades.json', cluster: 'cluster.json', planets: 'planets.json', missionRules: 'mission_rules.json', exposures: 'exposures.json', exposureRules: 'exposure_rules.json', mutationLooks: 'mutation_looks.json', fauna: 'fauna.json', husbandry: 'husbandry.json', decor: 'decor.json', peoples: 'peoples.json', life: 'life.json', managers: 'managers.json', stations: 'stations.json', missionFeed: 'mission_feed.json', paper: 'paper.json', colonies: 'colonies.json', economy: 'economy.json', challenges: 'challenges.json', fleet: 'fleet.json', events: 'events.json', council: 'council.json', rooms: 'rooms.json', skills: 'skills.json', duties: 'duties.json', missions: 'missions.json', departments: 'departments.json',
   poses: 'poses.json', roomFx: 'room_fx.json', config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json', battle: 'battle.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true, eventSlow: true }, toastT: 0, lastLogLen: 0 };
@@ -585,7 +588,7 @@ function creator() {
     `<button type="button" class="swatch" role="radio" aria-checked="${c.look[key] === col}" aria-label="${key} ${esc(((L.labels || {})[key] || {})[col] || 'option ' + (i + 1))}" data-k="${key}" data-v="${col}" style="background:${col}"></button>`).join('')}</div>`;
   const draw = () => {
     const left = POINTS - spent();
-    { const old = app.querySelector('#crfig'); if (old && old._fv) old._fv.dispose(); }   // v0.195: one turntable at a time
+    { const old = appOne('#crfig'); if (old && old._fv) old._fv.dispose(); }   // v0.195: one turntable at a time
     app.innerHTML = `<div class="creator"><h1>Captain's record</h1><p class="muted">CAM recovered fragments. Fill in the rest. You can change your mind until you confirm.</p>
     <div class="creator-grid"><div class="creator-preview card">${lookPreviewHTML('crfig')}<div style="display:flex;justify-content:center">${portrait(c.look, 110)}</div>
       <p style="text-align:center;margin:.5em 0 0"><strong>${esc((c.first + ' ' + c.last).trim() || 'Unnamed')}</strong><br><span class="muted">${esc(D.story.backgrounds.find(b => b.id === c.background).label)}</span></p></div>
@@ -608,9 +611,9 @@ function creator() {
     </div></div></div>`;
     const keep = () => { c.first = $('#cfirst').value.trim(); c.last = $('#clast').value.trim(); c.gender = $('#cgender').value; c.attraction = $('#cattr').value; c.age = Math.max(21, Math.min(70, +$('#cage').value || 35)); };
     wireLookEditor(app, c.look, (f, quick) => { keep(); if (quick) { try { crRefresh(); } catch (e) {} return; } draw(); if (f) focusSel(f); }); const crRefresh = lookPreviewRun(app, 'crfig', () => c.look, null);
-    app.querySelectorAll('[data-bg]').forEach(b => b.onclick = () => { keep(); c.background = b.dataset.bg; draw(); focusSel(`[data-bg="${b.dataset.bg}"]`); });
-    app.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => { keep(); const k = b.dataset.inc; if (c.stats[k] < 6 && spent() < POINTS) c.stats[k]++; draw(); focusSel(`[data-inc="${k}"]`); });
-    app.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { keep(); const k = b.dataset.dec; if (c.stats[k] > 1) c.stats[k]--; draw(); focusSel(`[data-dec="${k}"]`); });
+    appAll('[data-bg]').forEach(b => b.onclick = () => { keep(); c.background = b.dataset.bg; draw(); focusSel(`[data-bg="${b.dataset.bg}"]`); });
+    appAll('[data-inc]').forEach(b => b.onclick = () => { keep(); const k = b.dataset.inc; if (c.stats[k] < 6 && spent() < POINTS) c.stats[k]++; draw(); focusSel(`[data-inc="${k}"]`); });
+    appAll('[data-dec]').forEach(b => b.onclick = () => { keep(); const k = b.dataset.dec; if (c.stats[k] > 1) c.stats[k]--; draw(); focusSel(`[data-dec="${k}"]`); });
     $('#rlooks').onclick = () => { keep(); randLooks(); draw(); focusSel('#rlooks'); };
     $('#rstats').onclick = () => { keep(); randStats(); draw(); focusSel('#rstats'); };
     ['#cfirst', '#clast'].forEach(s => $(s).oninput = () => { keep(); });
@@ -625,7 +628,7 @@ function creator() {
   };
   randStats(); draw(); $('#cfirst').focus();
 }
-function focusSel(sel) { const el = app.querySelector(sel); if (el) el.focus(); return el; }
+function focusSel(sel) { const el = appOne(sel); if (el) el.focus(); return el; }
 
 /* ---------- game shell ---------- */
 function renderGame() { if (UI.mm) { UI.mm.close(); UI.mm = null; } startLoops();   // v0.242: a saved game loaded from the main menu goes straight aboard
@@ -636,7 +639,7 @@ function renderGame() { if (UI.mm) { UI.mm.close(); UI.mm = null; } startLoops()
   app.innerHTML = `<div class="shell"><header class="top" id="top"></header><div class="cambar" id="cambar"></div><div id="hazbar"></div><div id="fxcap" class="fxcap" role="status" aria-live="polite" hidden></div>
    <div class="mainrow"><aside id="wl" class="wcol" aria-label="Side panel"></aside><main id="main" tabindex="-1"></main><aside id="wr" class="wcol" aria-label="Details panel"></aside></div>
    <nav class="tabs" aria-label="Sections">${tabs.map(([k, l]) => `<button data-tab="${k}"${UI.tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TABICON[k]}</svg>${l}${k === 'missions' && spaceAttention().length ? ' <span class="badge act" aria-label="decision waiting">!</span>' : ''}${k === 'log' && paperUnread() ? ' <span class="badge" aria-label="new paper">📰</span>' : ''}${k === 'log' && SIM.chalReady && UI.chalN ? ' <span class="badge chalb" aria-label="rewards ready">🏅</span>' : ''}${k === 'crew' && crewAttention().length ? ' <span class="badge act" aria-label="something waiting">!</span>' : ''}</button>`).join('')}</nav></div>`;
-  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { AUDIO.play('click'); const cs = S.cases || [], nc = cs.map(c => c.id).join(','); if (b.dataset.tab === 'crew') { if (UI.tab !== 'crew' && cs.length && cs.some(c => !(UI.casesSeen || '').split(',').includes(c.id))) UI.crewSeg = 'authority'; UI.casesSeen = nc; } UI.tab = b.dataset.tab; app.querySelectorAll('[data-tab]').forEach(x => { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); renderMain(); $('#main').focus(); });
+  appAll('[data-tab]').forEach(b => b.onclick = () => { AUDIO.play('click'); const cs = S.cases || [], nc = cs.map(c => c.id).join(','); if (b.dataset.tab === 'crew') { if (UI.tab !== 'crew' && cs.length && cs.some(c => !(UI.casesSeen || '').split(',').includes(c.id))) UI.crewSeg = 'authority'; UI.casesSeen = nc; } UI.tab = b.dataset.tab; appAll('[data-tab]').forEach(x => { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); renderMain(); $('#main').focus(); });
   renderTop(); renderCam(); renderMain();
   AUDIO.music('ship');
   if (HOME && HOME.S && HOME.S.battleNow && window.BATTLE) { try { const sv = JSON.parse(HOME.S.battleNow); setTimeout(() => startBattle(null, sv), 600); } catch (e) { delete HOME.S.battleNow; } }   // v0.125: back into the fight you left
@@ -942,7 +945,7 @@ function floatHTML() {
 function floatStat(g) { const el = $('#fstat'); if (!el) return; const b = B(); el.textContent = cellName(b.gx, b.gy) + (g && g.why ? ' ▲' : ' ✓'); el.className = g && g.why ? 'warn' : 'ok'; el.title = g && g.why ? g.why : 'Fits here'; }
 function wireFloat() {
   const prox = sel => { const el = document.querySelector('#bpanel ' + sel); if (el) { el.click(); return true; } return false; };
-  app.querySelectorAll('[data-fn]').forEach(x => x.onclick = () => { if (!prox(`[data-nudge="${x.dataset.fn}"]`)) { const [dx, dy] = x.dataset.fn.split(',').map(Number), b = B(), dk = S.decks[0]; b.gx = Math.max(0, Math.min(dk.w - 1, b.gx + dx)); b.gy = Math.max(0, Math.min(dk.h - 1, b.gy + dy)); refreshPanel(); } focusSel(`[data-fn="${x.dataset.fn}"]`); });
+  appAll('[data-fn]').forEach(x => x.onclick = () => { if (!prox(`[data-nudge="${x.dataset.fn}"]`)) { const [dx, dy] = x.dataset.fn.split(',').map(Number), b = B(), dk = S.decks[0]; b.gx = Math.max(0, Math.min(dk.w - 1, b.gx + dx)); b.gy = Math.max(0, Math.min(dk.h - 1, b.gy + dy)); refreshPanel(); } focusSel(`[data-fn="${x.dataset.fn}"]`); });
   const r = $('#frot'); if (r) r.onclick = () => { if (!prox('#brot')) { B().rot = (B().rot + 1) % 4; refreshPanel(); } focusSel('#frot'); };
   const pl = $('#fplace'); if (pl) pl.onclick = () => { prox('#bplace'); setTimeout(() => focusSel('#fplace'), 0); };
   const cn = $('#fcancel'); if (cn) cn.onclick = () => { const b = B(); b.mode = 'look'; b.copyPlan = null; UI.catOpen = false; renderMain(); focusSel('[data-bm="look"]'); };
@@ -961,7 +964,7 @@ document.addEventListener('keydown', e => {   // v0.94: building shortcuts, only
   if (UI.sheet) return;
   if (isKey(e, 'rotate')) { const x = $('#frot'); if (x) { e.preventDefault(); x.click(); } return; }
   if (k === 'Enter' && !(tag === 'BUTTON' || tag === 'A')) { const x = $('#fplace'); if (x) { e.preventDefault(); x.click(); } return; }
-  const dir = { ArrowLeft: '-1,0', ArrowRight: '1,0', ArrowUp: '0,-1', ArrowDown: '0,1' }[k]; if (dir && !(tag === 'BUTTON' && t.closest && t.closest('[role="radiogroup"]'))) { const x = app.querySelector(`[data-fn="${dir}"]`); if (x) { e.preventDefault(); x.click(); } }
+  const dir = { ArrowLeft: '-1,0', ArrowRight: '1,0', ArrowUp: '0,-1', ArrowDown: '0,1' }[k]; if (dir && !(tag === 'BUTTON' && t.closest && t.closest('[role="radiogroup"]'))) { const x = appOne(`[data-fn="${dir}"]`); if (x) { e.preventDefault(); x.click(); } }
 });
 /* v0.100: opening hours in words, for the rooms list, business rows and room cards */
 function openLine(spec, open) { if (!D.hours || S.cfg.switches.hours === false || !spec || spec === 'always') return ''; const h = Math.floor((S.t % SIM.DAY) / 60), f = x => String(x % 24).padStart(2, '0') + ':00';
@@ -1000,9 +1003,9 @@ function viewShip(m) {
   if (W) { m.innerHTML = `<h2 class="sr-only">Ship</h2>${rail}${shipTop}`; setSides(`<h3 class="wtitle">BUILD QUEUE AND ROOMS</h3>${queueH}${roomsH}`, `${statusPanel()}${undoH}${panelH}`); }
   else m.innerHTML = `<h2 class="sr-only">Ship</h2>${statusPanel()}${rail}${shipTop}${undoH}${panelH}${queueH}${roomsH}`;
   { const dh = $('#deckhost'), fh = floatHTML(); if (dh && fh) dh.insertAdjacentHTML('beforeend', fh); }
-  app.querySelectorAll('[data-room]').forEach(x => x.onclick = () => openRoom(+x.dataset.room));
-  app.querySelectorAll('[data-prio]').forEach(x => x.onchange = () => { const e = SIM.setPriority(+x.dataset.prio, x.value); if (e) return toast(e); renderMain(); focusSel(`[data-prio="${x.dataset.prio}"]`); announce('Priority set to ' + x.value + '.'); });
-  { const bq = app.querySelector('#bqueue'); if (bq) bq.ontoggle = () => { UI.qOpen = bq.open; }; }
+  appAll('[data-room]').forEach(x => x.onclick = () => openRoom(+x.dataset.room));
+  appAll('[data-prio]').forEach(x => x.onchange = () => { const e = SIM.setPriority(+x.dataset.prio, x.value); if (e) return toast(e); renderMain(); focusSel(`[data-prio="${x.dataset.prio}"]`); announce('Priority set to ' + x.value + '.'); });
+  { const bq = appOne('#bqueue'); if (bq) bq.ontoggle = () => { UI.qOpen = bq.open; }; }
   $('#bundo').onclick = () => { const e = SIM.undo(); if (e) return toast(e); AUDIO.play('click'); renderAll(); focusSel('#bundo'); };
   m.querySelectorAll('[data-ov]').forEach(x => x.onclick = () => { b.overlay = x.dataset.ov || null; AUDIO.play('click'); renderMain(); focusSel(`[data-ov="${x.dataset.ov}"]`); announce((b.overlay ? D.upgrades.overlays.find(o => o.id === b.overlay).label : 'No') + ' overlay.'); });
   wireRail(m);
@@ -2731,8 +2734,8 @@ function viewSpace(m) {
     m.innerHTML = '<div id="spacebody"></div>';
   } else m.innerHTML = `<div class="pal" role="tablist" aria-label="Space" style="margin-bottom:8px">${segs.map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-msub="${k}">${l}${segHas(k) ? ' <span class="badge" aria-label="needs you">!</span>' : ''}</button>`).join('')}</div>
    ${att.length ? `<section class="card" style="border-color:#e0a03a;padding:8px;margin-bottom:8px"><h3 style="margin:0 0 4px;font-size:1rem">Needs you (${att.length})</h3><ul class="plain">${att.map((a, i) => `<li><span>${a.text}</span><button class="btn small" data-attn="${i}">Go</button></li>`).join('')}</ul></section>` : ''}<div id="spacebody"></div>`;
-  app.querySelectorAll('[data-attn]').forEach(b => b.onclick = () => { const a = att[+b.dataset.attn]; AUDIO.play('click'); goTo({ tab: 'missions', sub: a.seg, colony: a.colony, focus: a.focus || `[data-msub="${a.seg}"]` }); });
-  app.querySelectorAll('[data-msub]').forEach(b => b.onclick = () => { UI.spaceSeg = b.dataset.msub; AUDIO.play('click'); renderMain(); focusSel(`[data-msub="${UI.spaceSeg}"]`); });
+  appAll('[data-attn]').forEach(b => b.onclick = () => { const a = att[+b.dataset.attn]; AUDIO.play('click'); goTo({ tab: 'missions', sub: a.seg, colony: a.colony, focus: a.focus || `[data-msub="${a.seg}"]` }); });
+  appAll('[data-msub]').forEach(b => b.onclick = () => { UI.spaceSeg = b.dataset.msub; AUDIO.play('click'); renderMain(); focusSel(`[data-msub="${UI.spaceSeg}"]`); });
   const body = $('#spacebody');
   if (seg === 'missions') viewMissions(body); else if (seg === 'codex') viewCodex(body); else if (seg === 'peoples') viewPeoples(body); else if (seg === 'factions') viewFactions(body); else if (seg === 'market') viewMarketScreen(body); else if (seg === 'colonies') viewColonies(body); else if (seg === 'comms' && (FLON() || trafficOn())) viewComms(body); else viewMap(body);
   spaceSides(seg, body);

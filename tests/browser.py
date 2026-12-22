@@ -430,7 +430,9 @@ def steps(pg, name):
     except Exception as ex: errors.append(f'{name}: CAM chat: {ex}')
     if pg.evaluate('V3D.ok'):   # v0.280: the Bridge
         try:
-            pg.evaluate("UI_DEBUG.openBridge()"); pg.wait_for_selector('.groom canvas', timeout=8000); pg.wait_for_timeout(1200)
+            pg.evaluate("UI_DEBUG.openBridge()"); pg.wait_for_selector('.groom canvas', timeout=8000); pg.wait_for_timeout(1200); _sc = pg.evaluate("GROOM.current().seatCheck()"); _bad = [x['id'] for x in _sc if not x['ok']]
+            if _bad: errors.append(f'{name}: standing up from Bridge seats {_bad[:5]} leaves you stuck')
+            if pg.evaluate("GROOM.current().seatClash()"): errors.append(f'{name}: two people share a seat in the Bridge')
             pg.screenshot(path=f'{SHOTS}/{name}_5t_bridge.png', full_page=False)
             pg.evaluate("GROOM.current().place(0, 1.4)"); pg.wait_for_timeout(400)
             if pg.evaluate("GROOM.current().debug().near") != 'captchair': errors.append(f'{name}: the captain\'s chair is not usable from in front of it')
@@ -439,6 +441,14 @@ def steps(pg, name):
             if not pg.locator('.gmenu #main').count(): errors.append(f'{name}: a Bridge console did not open its screen over the room')
             pg.click('#gmclose'); pg.wait_for_timeout(300)
             if not pg.locator('.groom').count(): errors.append(f'{name}: closing a console screen left the Bridge')
+            for t, g, k, i in [('ship', '', 'dk', 1), ('ship', '', 'fleet', 0), ('crew', 'people', 'csub', 2), ('log', 'captain', 'lseg', 3), ('missions', 'map', 'msub', 2), ('manifest', '', 'f', 1)]:   # v0.287: every screen's own buttons work over a room
+                pg.evaluate(f"UI_DEBUG.openGameMenu('{t}','{g}')"); pg.wait_for_selector('.gmenu-back', timeout=3000); pg.wait_for_timeout(300)
+                h0 = pg.evaluate("document.querySelector('.gmenu-back #main').innerHTML")
+                loc = pg.locator(f'.gmenu-back #main [data-{k}]').nth(i)
+                if loc.count():
+                    loc.click(); pg.wait_for_timeout(400)
+                    if pg.evaluate("document.querySelector('.gmenu-back #main').innerHTML") == h0: errors.append(f'{name}: the {t} screen button [{k}] did nothing over the Bridge')
+                pg.click('#gmclose'); pg.wait_for_timeout(300)
             if pg.locator('#cmdx').count(): pg.click('#cmdx')
             pg.evaluate("GROOM.current().place(0, -5)"); pg.wait_for_timeout(300); pg.click('#gruse'); pg.wait_for_timeout(400)   # v0.286: the window shows the real system
             cap = pg.inner_text('#grcap')
@@ -448,7 +458,9 @@ def steps(pg, name):
     if pg.evaluate('V3D.ok'):   # v0.284: the Captain's Quarters
         try:
             pg.evaluate("(() => { const S = SIM.S; let r = S.rooms.find(x => x.type === 'captains_quarters'); if (!r) { const q = S.rooms.find(x => x.type === 'quarters') || S.rooms[0]; r = Object.assign({}, q, { uid: 99991, type: 'captains_quarters', built: true }); S.rooms.push(r); window._qAdded = 1; } r.built = true; })()")
-            pg.evaluate("UI_DEBUG.openQuarters()"); pg.wait_for_selector('.groom canvas', timeout=8000); pg.wait_for_timeout(1000)
+            pg.evaluate("UI_DEBUG.openQuarters()"); pg.wait_for_selector('.groom canvas', timeout=8000); pg.wait_for_timeout(1000); _sc = pg.evaluate("GROOM.current().seatCheck()"); _bad = [x['id'] for x in _sc if not x['ok']]
+            if _bad: errors.append(f'{name}: standing up from Quarters seats {_bad[:5]} leaves you stuck')
+            if pg.evaluate("GROOM.current().seatClash()"): errors.append(f'{name}: two people share a seat in the Quarters')
             pg.evaluate("GROOM.current().place(2, -1.2)"); pg.wait_for_timeout(300)
             if pg.evaluate("GROOM.current().debug().near") != 'aquarium': errors.append(f'{name}: the aquarium is not usable from in front of it')
             pg.click('#gruse'); pg.wait_for_selector('[data-aq="feed"]', timeout=4000); pg.click('[data-aq="feed"]'); pg.click('[data-aq="tap"]'); pg.click('[data-aq="light"]'); pg.wait_for_timeout(300)
@@ -552,7 +564,9 @@ def steps(pg, name):
     if pg.evaluate('V3D.ok'):   # v0.212: the Game Room
         try:
             vid = pg.evaluate("(() => { const S = SIM.S; let v = SIM.venues()[0]; if (!v) { const r = S.rooms.find(x => x.built && !['cryo_bay', 'bridge', 'quarters'].includes(x.type)); window._grType = [r.uid, r.type]; r.type = 'lounge'; v = SIM.venues()[0]; } return v ? v.id : null; })()")
-            pg.evaluate(f"UI_DEBUG.openVenue('{vid}')"); pg.wait_for_selector('.groom canvas', timeout=8000); pg.wait_for_timeout(1500)
+            pg.evaluate(f"UI_DEBUG.openVenue('{vid}')"); pg.wait_for_selector('.groom canvas', timeout=8000); pg.wait_for_timeout(1500); _sc = pg.evaluate("GROOM.current().seatCheck()"); _bad = [x['id'] for x in _sc if not x['ok']]
+            if _bad: errors.append(f'{name}: standing up from Game Room seats {_bad[:5]} leaves you stuck')
+            if pg.evaluate("GROOM.current().seatClash()"): errors.append(f'{name}: two people share a seat in the Game Room')
             pg.screenshot(path=f'{SHOTS}/{name}_5gr_room.png', full_page=False)
             if pg.evaluate("matchMedia('(pointer:coarse)').matches") and not pg.locator('#grstick').count(): errors.append(f'{name}: no thumb stick on a touch screen')   # v0.229
             pg.evaluate("GROOM.current().place(-5.2, 2.6)"); pg.wait_for_timeout(400)

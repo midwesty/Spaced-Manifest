@@ -1,5 +1,11 @@
 # Build log
 
+## v0.287.0 — rooms: getting up, seats and walking fixed; screens work over rooms (Dec 21, 2026)
+- Fixed: standing up from a seat with something solid in front (the captain's chair platform, the Quarters couch) put you behind it, stuck. Standing up now finds the nearest clear spot you can walk away from, in front first, then to the sides. Every seat in every room is checked by the tests.
+- Nobody takes a seat that's in use: not you, not a fleetmate, not an NPC. NPCs never sit in the captain's chair, and if a fleetmate sits where one of your NPCs was, the NPC gets up and finds somewhere else.
+- People walk around furniture now (the star map, tables, couches) instead of through it, and never stop inside anything.
+- Fixed: on screens opened over a 3D room (from the Bridge consoles, the star map, the ⚙ Menu), many of the screen's own buttons did nothing: the Space sub-tabs (Missions, Codex, Peoples...), Go buttons, and others. They all work now.
+
 ## v0.286.0 — 3D maps and screens setting (Dec 20, 2026)
 - New setting, 3D maps and screens: Automatic (on for computers, off for phones), On, Off. Off gives the 2D star map and 2D wall screens.
 - With it on, the Bridge's ship screen shows the Gale turning in 3D (drawn five times a second, only while you're in the room; still when reduced motion is on).

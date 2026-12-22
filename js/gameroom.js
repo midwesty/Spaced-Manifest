@@ -145,18 +145,30 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   function addComps(f, p) { if (!p || p.remote || !SIM.compHolder || !root.V3D.creature) return; for (const cm of (S.companions || []).filter(x => SIM.compHolder(x) === p)) { try { const L = SIM.compLook(cm.c); if (!L) continue; const m = root.V3D.creature(L.look, L.hues, 1); m.scale.multiplyScalar(0.5);
       const at = { shoulder: [0.24, 1.45, 0], neck: [0, 1.42, -0.14], orbit: [0.5, 1.95, 0], heel: [0.5, 0.05, 0.3] }[cm.ride] || [0.24, 1.45, 0]; m.position.set(at[0], at[1], at[2]); if (cm.ride === 'heel') m.scale.multiplyScalar(1.5); f.add(m); if (cm.ride === 'orbit') orbits.push(m); } catch (e) {} } }
   const fig = p => { const L = lookOf(p), f = root.V3D.person(L.look, L.muts, ML); f.scale.setScalar(FS); scene.add(f); addComps(f, p); return f; };
-  const seatFree = at => V.seats.filter(s => (at === 'sofa' ? s.kind === 'sofa' : at === 'station' ? /^b_/.test(s.id) : s.at === at) && !taken.has(s.id));
+  // v0.287: a seat is in use if an NPC holds it, you're in it, or a fleetmate is sitting on it; NPCs never take the captain's chair
+  const PL = { me: null, others: null }; const playerOn = s => (PL.me && PL.me.sit && PL.me.sit.id === s.id) || (PL.others && [...PL.others.values()].some(q => q.sit && Math.hypot((q.tx != null ? q.tx : q.x) - s.x, (q.tz != null ? q.tz : q.z) - s.z) < 0.45));
+  const seatUsed = s => taken.has(s.id) || playerOn(s);
+  const seatFree = at => V.seats.filter(s => (at === 'sofa' ? s.kind === 'sofa' : at === 'station' ? /^b_/.test(s.id) : s.at === at) && !s.captain && !seatUsed(s));
+  // v0.287: people walk around furniture: a small grid path from where they are to where they're going
+  const GS = 0.4; function freeNear(x, z) { if (!blocked(x, z)) return [x, z]; for (let r = GS; r < 6; r += GS) for (let a = 0; a < 16; a++) { const nx = x + Math.cos(a / 16 * 6.283) * r, nz = z + Math.sin(a / 16 * 6.283) * r; if (!blocked(nx, nz)) return [nx, nz]; } return [x, z]; }
+  function findPath(x0, z0, x1, z1) { const nx = Math.ceil(W2 * 2 / GS) + 1, nz = Math.ceil(D2 * 2 / GS) + 1, ci = (x, z) => [Math.max(0, Math.min(nx - 1, Math.round((x + W2) / GS))), Math.max(0, Math.min(nz - 1, Math.round((z + D2) / GS)))], cx = i => -W2 + i * GS, cz = j => -D2 + j * GS;
+    const [si, sj] = ci(x0, z0), [gi, gj] = ci(x1, z1), K = (i, j) => j * nx + i, open = new Map(), g = new Map(), from = new Map(), done = new Set(), ok = (i, j) => (i === gi && j === gj) || (i === si && j === sj) || Math.hypot(cx(i) - x1, cz(j) - z1) < 0.7 || !blocked(cx(i), cz(j));
+    const h = (i, j) => Math.hypot(i - gi, j - gj); g.set(K(si, sj), 0); open.set(K(si, sj), h(si, sj)); let steps = 0;
+    while (open.size && steps++ < 4000) { let bk = -1, bf = 1e9; for (const [k, f] of open) if (f < bf) { bf = f; bk = k; } open.delete(bk); if (done.has(bk)) continue; done.add(bk); const i = bk % nx, j = (bk - i) / nx;
+      if (i === gi && j === gj) { const out = [[x1, z1]]; let k = from.get(bk); while (k != null && k !== K(si, sj)) { const a = k % nx; out.unshift([cx(a), cz((k - a) / nx)]); k = from.get(k); } return out; }
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const a = i + di, b2 = j + dj; if (a < 0 || b2 < 0 || a >= nx || b2 >= nz || !ok(a, b2)) continue; if (di && dj && (!ok(i + di, j) || !ok(i, j + dj))) continue; const k = K(a, b2); if (done.has(k)) continue; const ng = g.get(bk) + Math.hypot(di, dj); if (ng < (g.has(k) ? g.get(k) : 1e9)) { g.set(k, ng); from.set(k, bk); open.set(k, ng + h(a, b2)); } } }
+    return [[x1, z1]]; }
   function placeNPC(n) {
     const sp = V.spots[V.actSpots[n.act] || 'chat'] || V.spots.chat; n.spot = V.actSpots[n.act] || 'chat'; n.anim = sp.anim || ''; n.prop = sp.prop || ''; n.sit = false; n.face = null;
     if (sp.seat) { const fr = seatFree(sp.seat); if (fr.length) { const s = fr[(hs(n.pid) % fr.length)]; taken.add(s.id); n.seat = s.id; n.tx = s.x; n.tz = s.z; n.face = sf(s); n.sit = true; return; } }
     const A = sp.area || V.spots.chat.area; const a = (hs(n.pid + n.act) % 628) / 100, rr = (hs(n.pid) % 100) / 100 * A[2]; n.tx = A[0] + Math.cos(a) * rr; n.tz = A[1] + Math.sin(a) * rr; if (sp.ring) { n.tx = A[0] + Math.cos(a) * 2.2; n.tz = A[1] + Math.sin(a) * 1.55; }
-    n.face = sp.face != null ? sp.face : null; }
+    { const fz = freeNear(n.tx, n.tz); n.tx = fz[0]; n.tz = fz[1]; } n.path = null; n.face = sp.face != null ? sp.face : null; }
   const hs = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   for (const c of (o.remoteCrowd || o.crowd || SIM.venueCrowd(v.id))) { const p = c.look ? { id: c.pid, look: c.look, name: { first: c.name, last: '' }, remote: true } : S.people[c.pid]; if (!p) continue; const n = { p, pid: c.pid, act: c.act, name: c.name || SIM.fullName(p), look: c.look ? null : lookOf(p).look, regular: !!c.regular, f: fig(p), gait: { seed: (hs(c.pid) % 100) / 10 }, t0: Math.random() * 20 };
     placeNPC(n); const door = [W2 - 1, 0]; n.f.position.set(n.regular ? door[0] : n.tx, 0, n.regular ? door[1] : n.tz); n.walking = n.regular; if (n.face != null && !n.regular) n.f.rotation.y = n.face; if (n.prop && !calm()) root.V3D.hold(n.f, n.prop); crowd.push(n); }
   // the captain
   const capP = S.people[S.captain]; const me = { f: fig(capP), x: W2 - 1.5, z: 0, yaw: -Math.PI / 2, vx: 0, vz: 0, sit: null, emote: null, emoteT: 0, held: null, heldUntil: 0, walkTo: null, gait: { seed: 1 } };
-  me.f.position.set(me.x, 0, me.z); me.f.rotation.y = me.yaw;
+  me.f.position.set(me.x, 0, me.z); me.f.rotation.y = me.yaw; PL.me = me;
   // ---------- camera ----------
   const C = { yaw: -Math.PI / 2 + 0.5, pitch: 0.42, dist: 6.5, mode: 'follow', tx: me.x, ty: 1.4, tz: me.z };
   function size() { const rc = host.getBoundingClientRect(); const w = Math.max(50, rc.width), h = Math.max(50, rc.height); r.setSize(w, h, false); cv.style.width = w + 'px'; cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); const tb = el.querySelector('.grtop'); if (tb) el.style.setProperty('--grtop', Math.round(tb.getBoundingClientRect().height) + 'px'); }   // side panels start under the top bar (it wraps on phones)
@@ -233,7 +245,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   function goUse(it) { const tx = it.type === 'bar' ? it.x : it.type === 'viewport' ? me.x : it.type === 'tv' ? it.x : it.x - Math.sin(it.rot || 0) * (it.stand || 1.1), tz = it.type === 'bar' ? it.z - 1.6 : it.type === 'viewport' ? -D2 + 1.4 : it.type === 'tv' ? it.z - 3.5 : it.z - Math.cos(it.rot || 0) * (it.stand || 1.1);
     if (me.sit) stand(); me.walkTo = { x: tx, z: tz }; me.after = () => { me.yaw = Math.atan2(it.x - me.x, it.z - me.z); use(it); }; }
   function use(it) { o.ui.sound('click'); for (const k in keys) keys[k] = false; unlock();
-    if (it.type === 'seat') { if (taken.has(it.seat.id)) return o.ui.toast('Someone’s sitting there.'); sit(it.seat); return; }
+    if (it.type === 'seat') { if (seatUsed(it.seat) && !(me.sit && me.sit.id === it.seat.id)) return o.ui.toast('Someone’s sitting there.'); sit(it.seat); return; }
     if (it.type === 'npc') return npcCard(it.n);   // v0.228: opening anything stops walking
 
     if (it.use === 'bar') return barMenu();
@@ -308,7 +320,9 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     const isMe = pid === 'me', n = isMe ? me : crowd.find(x => x.pid === pid); if (!n || !n.f) return; const key = JSON.stringify(muts || null); if ((n.extraKey || 'null') === key) return; n.extraKey = key; n.extraMuts = muts || null;
     const p = isMe ? S.people[S.captain] : (n.p || S.people[pid]); if (!p) return; const L = lookOf(p), mm = Object.assign({}, L.muts, muts || {}), old = n.f, f = root.V3D.person(L.look, mm, ML); f.scale.setScalar(FS); f.position.copy(old.position); f.rotation.copy(old.rotation); f.visible = old.visible; scene.remove(old); scene.add(f); addComps(f, p); n.f = f; if (isMe) f.userData.me = true; }
   function sit(s) { me.sit = s; me.x = s.x; me.z = s.z; me.yaw = sf(s); me.walkTo = null; me.f.position.set(me.x, 0, me.z); me.f.rotation.y = me.yaw; caption('You sit down.'); }
-  function stand() { if (!me.sit) return; const s = me.sit; me.sit = null; me.x = s.x - Math.sin(sf(s)) * 0.7; me.z = s.z - Math.cos(sf(s)) * 0.7; if (blocked(me.x, me.z)) { me.x = s.x; me.z = s.z + 0.8; } }
+  function standSpot(s) { const f = sf(s); for (const r of [0.7, 1.0, 1.3, 1.7, 2.2]) for (const da of [0, 0.5, -0.5, 1.0, -1.0, Math.PI / 2, -Math.PI / 2, 2.2, -2.2, Math.PI]) { const x = s.x - Math.sin(f + da) * r, z = s.z - Math.cos(f + da) * r; if (!blocked(x, z) && pathOut(x, z)) return [x, z]; } return freeNear(s.x - Math.sin(f) * 0.7, s.z - Math.cos(f) * 0.7); }
+  function pathOut(x, z) { let n = 0; for (const [dx, dz] of [[0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]]) if (!blocked(x + dx, z + dz)) n++; return n >= 2; }   // not a pocket you can't walk out of
+  function stand() { if (!me.sit) return; const s = me.sit; me.sit = null; const p0 = standSpot(s); me.x = p0[0]; me.z = p0[1]; }   // v0.287: always a spot you can walk away from
   // ---------- emotes ----------
   const wheel = el.querySelector('#grwheel'); let wSel = 0; const EM = V.emotes.concat([{ id: 'sit', icon: '🪑', label: 'Sit / stand' }]);
   function openWheel(hold) { wSel = 0; wheel.dataset.hold = hold ? '1' : ''; const grid = innerWidth < 600;
@@ -583,7 +597,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     const JS = root.JUKE && root.JUKE.state ? root.JUKE.state() : null; if (root.AUDIO && root.AUDIO.roomDuck) root.AUDIO.roomDuck(tvLoud() || !!(JS && JS.cur));   // v0.235: the soundtrack steps aside for the TV and the jukebox
     if (tvLoud() && root.JUKE && root.JUKE.dropNpc) root.JUKE.dropNpc(); gamesDraw(); }, 1000);   // and the crew's songs make way for the TV
   // ---------- fleetmates in the room (presence) ----------
-  const others = new Map(); let sayMine = null;
+  const others = new Map(); let sayMine = null; PL.others = others;
   function tagEl(text) { const d = document.createElement('div'); d.className = 'grtag'; d.textContent = text; el.appendChild(d); return d; }
   function setOthers(list) { const seen = new Set();
     for (const x of list || []) { const d = x.d || {}; seen.add(x.id); let q = others.get(x.id);
@@ -609,12 +623,15 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     const sipping = me.held && !me.moving && !me.emote && (Math.floor(ts) % 14 < 2);
     if (me.moving) root.V3D.pose(me.f, me.moving, calm() ? 0 : t, me.gait); else root.V3D.pose(me.f, 'stand', calm() ? 0 : t, me.gait, { pose: me.sit ? 'sit' : 'stand', anim: calm() ? '' : me.emote || (sipping ? (me.held === 'snack' ? 'drink' : 'drink') : '') });
     for (const n of crowd) { const f = n.f, dx = n.tx - f.position.x, dz = n.tz - f.position.z, d = Math.hypot(dx, dz);
-      if (n.walking && d > 0.08) { const sp = 1.6 * dt; f.position.x += dx / d * Math.min(sp, d); f.position.z += dz / d * Math.min(sp, d); f.rotation.y = Math.atan2(dx, dz); root.V3D.pose(f, 'walk', calm() ? 0 : t + n.t0, n.gait); continue; }
+      if (n.walking && d > 0.08) { const pk = n.tx.toFixed(2) + ',' + n.tz.toFixed(2); if (n.pathFor !== pk) { n.pathFor = pk; n.path = findPath(f.position.x, f.position.z, n.tx, n.tz); }
+        const wp = n.path && n.path.length ? n.path[0] : [n.tx, n.tz], wx = wp[0] - f.position.x, wz = wp[1] - f.position.z, wd = Math.hypot(wx, wz); if (wd < 0.1 && n.path && n.path.length > 1) { n.path.shift(); continue; }
+        const sp = 1.6 * dt; if (wd > 0.001) { f.position.x += wx / wd * Math.min(sp, wd); f.position.z += wz / wd * Math.min(sp, wd); f.rotation.y = Math.atan2(wx, wz); } root.V3D.pose(f, 'walk', calm() ? 0 : t + n.t0, n.gait); continue; }
       if (n.walking) { n.walking = false; if (n.face != null) f.rotation.y = n.face; if (n.prop && !calm()) root.V3D.hold(f, n.prop); }
       if (n.face == null && n.spot === 'chat') { const o2 = crowd.find(x => x !== n && x.spot === 'chat' && Math.hypot(x.f.position.x - f.position.x, x.f.position.z - f.position.z) < 2.2); if (o2) f.rotation.y = Math.atan2(o2.f.position.x - f.position.x, o2.f.position.z - f.position.z); }
       const re = n.react && ts < n.react.until ? n.react.anim : null; if (re && !n.sit) f.rotation.y = Math.atan2(me.x - f.position.x, me.z - f.position.z);
       root.V3D.pose(f, 'stand', calm() ? 0 : t + n.t0, n.gait, { pose: n.sit ? 'sit' : 'stand', anim: calm() ? '' : re || n.anim });
       if (!calm() && n.anim === 'vape' && n.f.visible) puff(n.f, ts, n); }
+    if (ts - (PL.bumpAt || 0) > 1) { PL.bumpAt = ts; for (const n of crowd) if (n.seat && n.sit) { const st = V.seats.find(x => x.id === n.seat); if (st && playerOn(st)) { taken.delete(n.seat); n.seat = null; placeNPC(n); n.walking = true; } } }   // v0.287: a player sat down there: the NPC gets up
     // now and then someone moves on to something else
     if (!calm() && crowd.length && Math.random() < dt / 9) { const n = crowd[Math.floor(Math.random() * crowd.length)]; if (!n.walking && !n.held) { if (n.seat) taken.delete(n.seat); n.seat = null; const opts = ['drink', 'dance', 'chat', 'view', 'pool', 'arcade', 'watch', 'cards']; n.act = Object.keys(V.actSpots).find(k => V.actSpots[k] === opts[Math.floor(Math.random() * opts.length)]) || 'chat'; root.V3D.hold(n.f, ''); placeNPC(n); n.walking = true; } }
     // the jukebox glows, ships pass the viewport, the TV changes
@@ -652,7 +669,8 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
         if (ref.list && ref.vid && TV.vid && ref.vid !== TV.vid && ref.idx != null) { TV.fixT = Date.now(); tvCmd('playVideoAt', [ref.idx]); setTimeout(() => tvCmd('seekTo', [Math.max(0, guess + 2), true]), 1500); return; }
         const mine = tvPosNow(); if (mine != null && ref.pos != null && (!ref.vid || ref.vid === TV.vid) && Math.abs(mine - ref.pos) > 60) { TV.fixT = Date.now(); tvCmd('seekTo', [Math.max(0, ref.pos + 1), true]); } return; }
       if (TV.el && !TV.remote) { if (ref.id === TV.id && ref.list === TV.list) { TV.remote = true; TV.remoteKey = key; return; } if (ref.t0 < (TV.pickAt || 0) - 15000) return; }   // our own pick: the host puts it on too and we just carry on; a newer pick by the host wins
-      tvStart({ id: ref.list ? (ref.idx != null ? null : ref.id) : (ref.vid || ref.id), list: ref.list, index: ref.list ? ref.idx : null, start: guess }, { remote: true, remoteKey: key }); }, crowdData: () => crowd.map(n => ({ pid: n.pid, name: n.name, act: n.act, look: n.look || null })), use: id => { const it = usable.find(x => x.id === id); if (it) use(it); }, debug: () => ({ crowd: crowd.map(n => ({ pid: n.pid, spot: n.spot, sit: n.sit, walking: !!n.walking })), me: { x: me.x, z: me.z, sit: !!me.sit, held: me.held, emote: me.emote }, near: (nearest() || {}).id || null, cam: C.mode, tv: TV.el ? { id: TV.id, list: TV.list, pop: TV.pop, hide: TV.hide, tf: TV.el.style.transform.slice(0, 20) } : null }), tvStart: u => { const p = ytParse(u); if (p) tvStart(p); return p; }, tvPanel: () => tvPanel(), ytParse, walkTo: (x, z) => { me.walkTo = { x, z }; }, place: (x, z) => { me.x = x; me.z = z; me.walkTo = null; }, list: on => toggleList(on), wheel: on => on ? openWheel(false) : closeWheel(), credits };
+      tvStart({ id: ref.list ? (ref.idx != null ? null : ref.id) : (ref.vid || ref.id), list: ref.list, index: ref.list ? ref.idx : null, start: guess }, { remote: true, remoteKey: key }); }, crowdData: () => crowd.map(n => ({ pid: n.pid, name: n.name, act: n.act, look: n.look || null })), use: id => { const it = usable.find(x => x.id === id); if (it) use(it); }, debug: () => ({ crowd: crowd.map(n => ({ pid: n.pid, spot: n.spot, sit: n.sit, walking: !!n.walking })), me: { x: me.x, z: me.z, sit: !!me.sit, held: me.held, emote: me.emote }, near: (nearest() || {}).id || null, cam: C.mode, tv: TV.el ? { id: TV.id, list: TV.list, pop: TV.pop, hide: TV.hide, tf: TV.el.style.transform.slice(0, 20) } : null }), tvStart: u => { const p = ytParse(u); if (p) tvStart(p); return p; }, tvPanel: () => tvPanel(), ytParse, walkTo: (x, z) => { me.walkTo = { x, z }; }, place: (x, z) => { me.x = x; me.z = z; me.walkTo = null; }, seatCheck: () => { const out = []; const was = me.sit; for (const st of V.seats) { me.sit = st; stand(); const okSpot = !blocked(me.x, me.z) && pathOut(me.x, me.z); out.push({ id: st.id, ok: okSpot, x: +me.x.toFixed(2), z: +me.z.toFixed(2) }); } me.sit = was; return out; },   // v0.287: tests stand up from every seat
+      npcCheck: all => crowd.filter(n => (all ? n.walking && Math.hypot(n.tx - n.f.position.x, n.tz - n.f.position.z) > 0.8 : !n.walking && !n.sit) && blocked(n.f.position.x, n.f.position.z)).map(n => n.pid), seatClash: () => { const ids = crowd.filter(n => n.seat).map(n => n.seat); return ids.length - new Set(ids).size + crowd.filter(n => n.seat && me.sit && me.sit.id === n.seat).length; }, sitAt: id => { const st = V.seats.find(x => x.id === id); if (st) sit(st); }, list: on => toggleList(on), wheel: on => on ? openWheel(false) : closeWheel(), credits };
   return OPEN;
 }
 root.GROOM = { open, isOpen: () => !!OPEN, current: () => OPEN };

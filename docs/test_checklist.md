@@ -9,6 +9,12 @@ Tip: Menu → admin tools can add resources or skip time if something takes too 
 
 
 
+## v0.287 (rooms fixed)
+- [ ] Sit in the captain's chair, then stand: you can walk off the platform.
+- [ ] Sit on the Quarters couch, then stand: you can walk away.
+- [ ] From the Bridge, open the star map: Missions, Codex, Peoples, Comms and the rest all switch; Go works. Same for the Fleet and Comms consoles.
+- [ ] Watch people on the Bridge and in the Game Room for a while: nobody walks through the star map or furniture, and nobody sits on someone.
+
 ## v0.286 (3D maps and screens)
 - [ ] On a computer, walk onto the Bridge: the left screen at the back shows the Gale turning in 3D.
 - [ ] Look out the forward window (E): the caption names the system you're in, and the star and worlds match its colours.
