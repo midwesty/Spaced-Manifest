@@ -14,9 +14,9 @@ How to keep it:
 **Working together**
 - Mat is the creative director and doesn't code. Explain in plain words. Answers in the chat, not in files, unless something needs to leave the chat.
 - Scope first. Nothing gets built until Mat says go. "Holding" means no building.
-- Once he says go, keep the pipeline full to the agreed stop point. Push each version on its own, straight to `main`, fully tested.
+- Once he says go, keep the pipeline full to the agreed stop point. One commit per version, quick-checked; the full test passes on the batch before it goes to `main` (Dec 22).
 - Reuse what exists before building something new: one TV, one people picker, one wide layout, one room engine. *Why:* duplicates confuse players and double the bugs (Dec 21, two TV buttons).
-- Keep a list of everything Mat needs to test (`test_checklist.md`) and hand it to him when he's ready.
+- After each batch, post 5 to 10 things to try in the chat. No checklist file (Dec 22).
 
 **Players and accessibility**
 - Every game must be fully accessible for people with any disability: everything in 3D is also a readable list, icons use shape plus colour, captions, reduced motion, no reflex timing. Side games (pool, arcade) may use timing if there are adjustable or assisted options.
@@ -64,11 +64,23 @@ How to keep it:
 | Voice chat | Dec 17 | His players use Discord or phones for now |
 | Polishing the Better Off Published logo | Dec 22 | Built and fine for now; improve later |
 
-**Waiting on Mat** (only the things that need him; everything else still to build is in `docs/roadmap.md`): his racing and Pit notes; testing v0.282–v0.289; writing Poignance's backstory, names for the native peoples (with one line each on how they see us), and the mission, event, tip and company text; film voiceovers and music when he records them.
+**Waiting on Mat** (only the things that need him; everything else still to build is in `docs/roadmap.md`): his racing and Pit notes; testing v0.282–v0.290; writing Poignance's backstory, names for the native peoples (with one line each on how they see us), and the mission, event, tip and company text; film voiceovers and music when he records them.
 
 ---
 
 ## Decisions, newest first
+
+### Dec 22, 2026 (the new main chat)
+- **New main chat:** the old chat is finished and won't push again. Only the new main chat pushes. `restore-v0.290` marks the last version before it.
+- **Testing:** a quick check per version for the areas it touches, and the full test once per batch of 3 to 5 versions, always before anything goes live. *Why:* the full test took 45 minutes per version, longer than writing the code. *Replaced:* the full test before every single version's push.
+- **Test checklist archived.** Claude posts 5 to 10 things to try in the chat after each batch. *Why:* it had over 1,100 boxes, none ticked, and grew with every version.
+- **File sizes:** big new features start in their own file. Existing screens move out of `js/ui.js` only when we're about to work on them, starting with a small trial; one move per version, no other changes in it. Stop if the trial doesn't clearly help. `js/sim.js` stays whole unless it causes real problems. *Why:* safer edits and smaller tests, without a long risky project.
+- **What the game is for:** Mat wants people to talk about how immersive and interesting it is. The huge amount of content is a feature: side games like the Pit and Hull Running belong, the way KOTOR's do, as things to find in the world.
+- **Unlocking:** players should earn systems, at least through the tutorial (idea: a broken scanner, or being stuck at Landfall). Roadmap; scope it after more testing. *Why held back until now:* gates get in the way of testing, and rooms and resources already gate a lot.
+- **No fixed ending.** Mainline story missions Mat writes, some bosses and basic goals come after the game is fully working, maybe once there are players.
+- **Phone:** optimise for desktop, keep phone working, do a proper mobile pass later. A phone companion app is on the roadmap as its own thing, not a replacement for the iPhone build.
+- **A test version** to try builds before they go live: roadmap.
+- **Order:** HUD and menu polish and the unlocking pass come further down the line; features first.
 
 ### Dec 22, 2026
 - **Captain's clothes in 3D rooms:** you keep whatever you were wearing when you walked in, even mid-shower with the pixel blur. The wardrobe overrides it while you're in the room, and the simulation carries on as normal when you leave. *Why:* he found it funny and it fits the sim. *Replaced:* Claude's plan to always dress you in rooms.

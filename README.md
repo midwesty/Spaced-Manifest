@@ -15,7 +15,7 @@ Vanilla HTML/CSS/JS, no build step, JSON-driven data (BOPware house rules). Work
 | `docs/roadmap.md` | What's built, next, held and waiting on Mat |
 | `docs/design.md` | How each system works |
 | `docs/build_log.md` | What changed in each version |
-| `docs/test_checklist.md` | What to test for each version |
+| `docs/archive/` | Old roadmap and test checklist, kept for reference |
 | `docs/dev_handbook.md` | Tests, the debug harness, pushing, private data |
 | `docs/lore.md` | Canon |
 | `data/` | All game data (Builder-editable) |

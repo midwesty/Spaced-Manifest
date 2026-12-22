@@ -1,3 +1,5 @@
+> **Archived Dec 22, 2026.** No longer kept up. After each batch, Claude posts 5 to 10 things to try in the chat instead.
+
 # What to test (kept up to date with each version)
 
 Plain-language list of everything built since Mat last tested (v0.5). Tick as you go; tell Claude anything that feels off.

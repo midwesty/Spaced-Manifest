@@ -1,7 +1,7 @@
 """Plays the real page in headless Chrome at phone and desktop size.
 Run from the repo root: python3 tests/browser.py
 Fails on any page error. Screenshots go to tests/shots/ for a person to look over."""
-import http.server, threading, os, sys, functools, shutil
+import gzip, http.server, json, threading, os, subprocess, sys, functools, shutil, time
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -15,6 +15,12 @@ URL = f'http://127.0.0.1:{srv.server_address[1]}/index.html?notitle'   # (v0.242
 TITLE = URL.replace('?notitle', '')
 CHROME = shutil.which('google-chrome') or shutil.which('chromium')
 errors = []
+CHECKS = os.path.join(ROOT, 'tests', 'checkpoints')
+ONLY = os.environ.get('ONLY', '')     # desktop or phone: just that pass
+AREA = [a for a in os.environ.get('AREA', '').replace(',', ' ').split() if a]   # only these areas, from prepared saves
+MAKE = os.environ.get('MAKE') == '1'  # refresh the prepared saves during a full desktop pass
+REDRAW = int(os.environ.get('REDRAW', '100'))   # ms between screen redraws. The test machine has no graphics card, so drawing 3D flat out starves everything else. 0 = full speed.
+CALM = f"window.requestAnimationFrame = f => setTimeout(() => f(performance.now()), {REDRAW}); window.cancelAnimationFrame = id => clearTimeout(id);"
 
 def shot_el(pg, sel, path):   # an element screenshot that survives the view re-drawing underneath it
     for _ in range(3):
@@ -28,6 +34,7 @@ def play(p, name, vp, mobile):
     b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
     ctx = b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile)
     pg = ctx.new_page()
+    if REDRAW: pg.add_init_script(CALM)
     pg.add_init_script("try { if (!localStorage.getItem('spaced-manifest-settings')) localStorage.setItem('spaced-manifest-settings', JSON.stringify({ miniOff: true })); } catch (e) {}")   # v0.193: the live view is checked on its own; keep it out of the way elsewhere
     pg.on('pageerror', lambda e: errors.append(f'{name}: {e} | ' + str(getattr(e, 'stack', '') or '')[:600].replace(chr(10), ' ')))
     pg.on('console', lambda m: (m.type == 'error' or 'hull model' in m.text) and 'ERR_TUNNEL_CONNECTION_FAILED' not in m.text and errors.append(f'{name} console: {m.text}'))   # (the test machine has no internet: the TV's YouTube can't load)   # v0.133: a failed ship model is an error too
@@ -50,7 +57,7 @@ def no_overflow(pg, name, where):
     w = pg.evaluate('[document.documentElement.clientWidth, document.documentElement.scrollWidth]')
     if w[1] > w[0] + 1: errors.append(f'{name}: page wider than screen on {where} ({w[1]} > {w[0]})')
 
-def steps(pg, name):
+def seg_start(pg, name):   # a brand-new game: title, intro, the captain, the first tips
     pg.goto(TITLE); pg.wait_for_selector('.oplogo', timeout=8000); pg.wait_for_timeout(3900); pg.screenshot(path=f'{SHOTS}/{name}_0_boplogo.png')   # v0.242: the opening logos and the main menu
     pg.keyboard.press('Escape'); pg.wait_for_selector('.mmenu', timeout=6000); pg.wait_for_timeout(400); pg.screenshot(path=f'{SHOTS}/{name}_0b_menu.png')
     if pg.locator('.mmnav .mmbtn').count() != 8 or pg.locator('#mmgo').count(): errors.append(f'{name}: the main menu (no save yet) should have 8 buttons (with Prototypes) and no Continue')
@@ -130,6 +137,8 @@ def steps(pg, name):
         pg.click('#viewport'); pg.wait_for_selector('#vp canvas'); pg.wait_for_timeout(800)
         pg.screenshot(path=f'{SHOTS}/{name}_3c_viewport.png'); pg.click('#sheetclose')
     else: print(name, 'WebGL not available in this browser; 2D fallback used')
+
+def seg_build(pg, name):
     # manifest: wake CAM's pick
     # manifest finder: search narrows the list, a favorite sticks, clearing brings everyone back
     pg.click('[data-tab="manifest"]'); total = pg.locator('#plist article').count()
@@ -290,6 +299,8 @@ def steps(pg, name):
     pg.click('[data-dk="0"]')
     if pg.evaluate(f"SIM.S.rooms.find(r => r.uid === {qid}).y") != 8: errors.append(f'{name}: undo did not put the room back')
     pg.click('[data-dk="0"]')
+
+def seg_crewview(pg, name):
     # captain to construction
     pg.click('[data-tab="crew"]'); pg.click('[data-csub="people"]'); pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pduty')
     pg.select_option('#pduty', 'construct'); pg.keyboard.press('Escape')
@@ -329,6 +340,8 @@ def steps(pg, name):
         pg.screenshot(path=f'{SHOTS}/{name}_5r_automachs.png', full_page=False); no_overflow(pg, name, 'automachs')
         pg.click('[data-csub="people"]'); pg.wait_for_timeout(200)
     else: errors.append(f'{name}: no AutoMachs tab under Crew')
+
+def seg_arcade(pg, name):
     pg.evaluate("UI_DEBUG.openScrapPit()"); pg.wait_for_timeout(300)   # v0.257: the Scrap Pit screen opens
     if 'Scrap Pit' not in pg.inner_text('.sheet'): errors.append(f'{name}: the Scrap Pit screen did not open')
     # v0.266: the Fleet orientation reel plays on the showcase ship and can be skipped
@@ -404,6 +417,8 @@ def steps(pg, name):
         if before != after: errors.append(f'{name}: a prototype fight touched the save')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     except Exception as ex: errors.append(f'{name}: Prototypes: {ex}')
+
+def seg_money_cam(pg, name):
     try:   # v0.275: the money breakdown
         pg.evaluate("UI_DEBUG.openMoney('ship')"); pg.wait_for_selector('#mnyroot h2', timeout=4000)
         for pot in ['cap', 'crew', 'ship']:
@@ -430,6 +445,8 @@ def steps(pg, name):
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         if pg.locator('.camwin').count(): errors.append(f'{name}: Esc did not close the CAM chat')
     except Exception as ex: errors.append(f'{name}: CAM chat: {ex}')
+
+def seg_rooms(pg, name):
     if pg.evaluate('V3D.ok'):   # v0.280: the Bridge
         try:
             pg.evaluate("UI_DEBUG.openBridge()"); pg.wait_for_selector('.groom canvas', timeout=8000); pg.wait_for_timeout(1200); _sc = pg.evaluate("GROOM.current().seatCheck()"); _bad = [x['id'] for x in _sc if not x['ok']]
@@ -537,6 +554,8 @@ def steps(pg, name):
     except Exception as ex: errors.append(f'{name}: Fleet Ops: {ex}')
     pg.keyboard.press('Escape'); pg.evaluate("(() => { const d = document.querySelector('[data-dk=\"0\"]'); if (d) d.click(); })()"); pg.wait_for_timeout(200)   # back to the main deck and the tab we were on
     pg.evaluate("(t => { UI_DEBUG.tab = t[0]; if (t[1]) UI_DEBUG.csub = t[1]; UI_DEBUG.renderAll(); })(" + tab0 + ")"); pg.wait_for_timeout(300)
+
+def seg_people(pg, name):
     # v0.25: duty picker grid, staffing board, folding CAM
     pg.click('[data-person="CAPT"]'); pg.wait_for_selector('#pgrid'); pg.click('#pgrid'); pg.wait_for_selector('.dgrid')
     pg.screenshot(path=f'{SHOTS}/{name}_5h_picker.png', full_page=False)
@@ -606,6 +625,8 @@ def steps(pg, name):
             pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
         pg.click('[data-stseg="moments"]'); pg.wait_for_timeout(100)
     else: errors.append(f'{name}: no Stories sub-tabs')
+
+def seg_gameroom(pg, name):
     if pg.evaluate('V3D.ok'):   # v0.212: the Game Room
         try:
             vid = pg.evaluate("(() => { const S = SIM.S; let v = SIM.venues()[0]; if (!v) { const r = S.rooms.find(x => x.built && !['cryo_bay', 'bridge', 'quarters'].includes(x.type)); window._grType = [r.uid, r.type]; r.type = 'lounge'; v = SIM.venues()[0]; } return v ? v.id : null; })()")
@@ -719,6 +740,8 @@ def steps(pg, name):
             pg.evaluate("(() => { if (window._grType) { const r = SIM.S.rooms.find(x => x.uid === window._grType[0]); r.type = window._grType[1]; } })()")
         except Exception as ex: errors.append(f'{name}: Game Room: {str(ex)[:200]}')
         if pg.locator('.groom').count(): pg.evaluate("GROOM.current() && GROOM.current().close()")
+
+def seg_records_animals(pg, name):
     pg.evaluate("SIM.advance(SIM.DAY * 3)"); pg.click('[data-lseg="records"]'); pg.wait_for_timeout(200)   # v0.197: Records
     if pg.locator('#reclist li').count() < 10: errors.append(f'{name}: Records stats list is empty')
     pg.fill('#recq', 'meals'); pg.wait_for_timeout(500)
@@ -810,6 +833,8 @@ def steps(pg, name):
         if pg.evaluate('V3D.ok'): shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_5g_pens.png')
     else: errors.append(f'{name}: no room for the captain\'s quarters in the test')
     pg.click('[data-tab="crew"]')
+
+def seg_codex_factions(pg, name):
     # the codex: reveal the home worlds' life and look
     pg.evaluate("for (const p of SIM.S.map.systems[0].planets.slice(2)) { p.scan = 2; SIM.faunaOf(p).forEach((x, i) => { x.known = 1 + (i % 3); }); }")
     pg.evaluate("const h = SIM.S.herds.find(q => q.sp === 'dog'), d = SIM.herdDef(h); SIM.S.genes['hybrid:hybrid:test'] = { kind: 'hybrid', label: 'Testbeast', hybrid: Object.assign({}, d, { family: 'hybrid:test', fertile: false, parents: ['Dog', 'Goat'], gen: 2 }) }")
@@ -1028,6 +1053,8 @@ def steps(pg, name):
     pg.wait_for_timeout(200)
     pg.click('[data-enc="talk"]')
     if pg.evaluate("!!SIM.S.encounter"): errors.append(f'{name}: answering the hail failed')
+
+def seg_aliens_council(pg, name):
     # alien crew: a Poignant volunteer (no craft needed for a fleet people), plus a Thallin to check how other bodies draw
     home = pg.evaluate("SIM.S.map.here")
     pg.evaluate("UI_DEBUG.paused = true; const st = SIM.S.peoples.poignant; st.contact = 3; st.attitude = 40; st.nextOffer = 0; st.offer = null; SIM.S.map.here = st.base; SIM.advance(SIM.DAY)")
@@ -1091,6 +1118,8 @@ def steps(pg, name):
     if not pg.evaluate("SIM.S.council.edicts.festival"): errors.append(f'{name}: edict did not switch on')
     pg.screenshot(path=f'{SHOTS}/{name}_5u_council.png', full_page=True); no_overflow(pg, name, 'council')
     pg.uncheck('[data-edict="festival"]')
+
+def seg_colony(pg, name):
     # v0.42: found a colony
     pg.evaluate("Object.assign(SIM.S.res, { metals: 3000, parts: 800, food: 2000, water: 2000, medicine: 100 }); SIM.S.fleet.forEach(c => { c.built = true; c.status = 'docked'; c.cond = 100; }); const pl = SIM.S.map.systems.find(x => x.id === SIM.S.map.here).planets.find(p => p.biome !== 'gas_giant'); pl.scan = 2; pl.atmosphere = 'breathable'; UI_DEBUG.paused = true")
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="colonies"]'); pg.wait_for_selector('#fgo')
@@ -1137,6 +1166,8 @@ def steps(pg, name):
         if pg.locator('summary:has-text("Animals")').count() != 1: errors.append(f'{name}: no Animals card on the colony page')
         pg.click('#colback')
     pg.evaluate("UI_DEBUG.paused = false")
+
+def seg_economy(pg, name):
     # v0.44.1: deck people stop when paused and only cross walls at doors
     pg.click('[data-tab="ship"]'); pg.wait_for_timeout(600)
     if pg.evaluate("!!(UI_DEBUG.deck && UI_DEBUG.deck.debugWalkers)"):
@@ -1221,6 +1252,8 @@ def steps(pg, name):
             if pg.locator('.photogrid img').count() < 1: errors.append(f'{name}: the photo was not kept')
             else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_9e_photos.png')
             pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+
+def seg_live_views(pg, name):
     # v0.51: events play live in the views
     if pg.evaluate('V3D.ok'):
         pg.click('[data-tab="ship"]'); pg.click('[data-ext]'); pg.wait_for_selector('#deckhost canvas'); pg.wait_for_timeout(500)
@@ -1246,7 +1279,8 @@ def steps(pg, name):
         shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_7a_fp_captain.png')
         opts = pg.locator('#fpgo option').count()
         if opts > 2:
-            pg.select_option('#fpgo', index=2); pg.wait_for_timeout(1500)
+            far = pg.evaluate("r => [...document.querySelectorAll('#fpgo option')].map(o => o.value).filter(v => v && v !== String(r))[1]", i0.get('room'))   # any room but the one we're standing in
+            pg.select_option('#fpgo', value=far); pg.wait_for_timeout(1500)
             for _ in range(10):   # a busy machine can take a moment to start walking
                 i1 = pg.evaluate("UI_DEBUG.deck.fpInfo()")
                 if (i1['x'], i1['z']) != (i0['x'], i0['z']): break
@@ -1263,6 +1297,8 @@ def steps(pg, name):
         pg.click('#fpbtn'); pg.click('#fpfree'); pg.wait_for_selector('#fpbar .fpwhere'); pg.wait_for_timeout(600)
         shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_7d_fp_free.png')
         pg.evaluate("document.querySelector('#fpbar [data-fp=\"exit\"]').click()"); pg.wait_for_timeout(200)
+
+def seg_starmap(pg, name):
     # the star map
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_selector('#syspanel')
     no_overflow(pg, name, 'map')
@@ -1276,6 +1312,7 @@ def steps(pg, name):
     pg.click(f'[data-sysl="{sysl[0]}"]')
     if pg.locator('[data-scan]').count() < 1 and pg.evaluate("SIM.planetById(SIM.S.map.at).scan") < 1: errors.append(f'{name}: no Scan button for the world in orbit')
     if pg.evaluate('V3D.ok'):
+        if name == 'phone' and not pg.locator('#sysview canvas').count(): pg.evaluate("UI_DEBUG.settings.screens3d = 'on'; UI_DEBUG.renderAll()")   # phones start with the 2D map (v0.286); check the 3D one too
         pg.wait_for_selector('#sysview canvas'); pg.wait_for_timeout(600); pg.locator('#sysview').screenshot(path=f'{SHOTS}/{name}_5m_system.png')
         pg.click('[data-mapmode="cluster"]'); pg.wait_for_timeout(700); shot_el(pg, '#sysview', f'{SHOTS}/{name}_5n_cluster.png')
         pg.click('[data-mapmode="follow"]'); pg.wait_for_timeout(1500); shot_el(pg, '#sysview', f'{SHOTS}/{name}_5o_follow.png')
@@ -1330,6 +1367,8 @@ def steps(pg, name):
     if pg.locator('.mmenu').count(): errors.append(f'{name}: the main menu stayed up after Continue')
     capt = pg.inner_text('#capt')
     if before not in capt: errors.append(f'{name}: save did not restore ({capt}, expected {before})')
+
+def seg_freight(pg, name):
     # open a room sheet via keyboard
     pg.click('[data-tab="ship"]'); pg.focus('.list-rooms button[data-room]'); pg.keyboard.press('Enter'); pg.wait_for_selector('.sheet')
     pg.screenshot(path=f'{SHOTS}/{name}_8_room.png')
@@ -1400,6 +1439,8 @@ def steps(pg, name):
             pg.locator('#colbiz').screenshot(path=f'{SHOTS}/{name}_11d_colbiz.png'); pg.click('#colbiz #bzgo'); pg.wait_for_timeout(200)
             if not pg.evaluate("(SIM.S.colonies[0].biz || []).length"): errors.append(f'{name}: opening a colony business failed: ' + pg.inner_text('#colbiz')[-200:])
     pg.evaluate("UI_DEBUG.colony = null")
+
+def seg_fleet(pg, name):
     # v0.66: the fleet hub, with the pretend fleet (the real hub script running in memory)
     pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_selector('#flmock', state='attached')
@@ -1441,6 +1482,9 @@ def steps(pg, name):
         if 'Test Song' not in pg.inner_text('.sheet'): errors.append(f'{name}: fleet music does not list the song')
         shot_el(pg, '.sheet', path=f'{SHOTS}/{name}_13m_music.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
         if pg.evaluate('V3D.ok'):   # v0.215: a fleetmate's bar, and a fleetmate in ours
+            # Real fleetmates check in every few seconds, and the sheet drops anyone quiet for 20. The pretend Lark repeats its last check-in the same way.
+            pg.evaluate("""() => { const M = FLEET._mock, h = M.hub; let last = null; M.hub = b => { if (b && b.act === 'grp' && b.ship && b.ship.id === 'mockLark01') last = b; return h(b); };
+              setInterval(() => { if (last) h(last); }, 4000); }""")
             pg.evaluate("() => { const h = FLEET._mock.hub; h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar', x: 2, z: 1, yaw: 0, look: {}, crowd: [{ pid: 'X1', name: 'Dee', act: 'drink_bar', look: {} }] }) }); }")
             pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(200); pg.click('#flnow'); pg.wait_for_function("(SIM.S.fh.rooms || []).length > 0", timeout=8000); pg.click('[data-msub="comms"]'); pg.wait_for_selector('[data-vnfr]', timeout=5000)
             pg.evaluate("() => { const h = FLEET._mock.hub; h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'send', to: SIM.S.fh.id, kind: 'gift', mid: 'mockInv' + Date.now().toString(36), payload: JSON.stringify({ v: 1, inv: { venue: 'mockLark01:r9', name: 'The Rusty Spoon', kind: 'bar', by: 'Kim Lark' } }) }); }")   # v0.236: an invite pops up
@@ -2031,6 +2075,8 @@ def steps(pg, name):
         n0 = pg.evaluate("Object.values(SIM.S.people).filter(p => p.state === 'departed').length")
         pg.click('#smgo'); pg.wait_for_timeout(1500)
         if pg.evaluate("Object.values(SIM.S.people).filter(p => p.state === 'departed').length") < n0 + 2: errors.append(f'{name}: the sleepers did not set off')
+
+def seg_happenings(pg, name):
     # v0.90: a request from the comms team shows on the Missions screen
     pg.click('[data-tab="menu"]'); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
     pg.select_option('#adev', 'comms_request'); pg.click('#adevgo'); pg.wait_for_timeout(300)
@@ -2313,6 +2359,8 @@ def steps(pg, name):
                 pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_34_reneg.png'); pg.click('#rnx')
 
 
+
+def seg_battles(pg, name):
     # v0.125: a battle, start to finish: the Battle stations card, orders, a helm move, the summary, back to the ship
     if pg.locator('#helmbar').count(): pg.click('#helmback'); pg.wait_for_timeout(1500)
     pg.keyboard.press('Escape'); pg.wait_for_timeout(200); pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_timeout(400)
@@ -2400,10 +2448,60 @@ def steps(pg, name):
             pg.evaluate("UI_DEBUG.openHandbook('Keel Lance')"); pg.wait_for_timeout(500)
             if 'Order: Keel Lance' not in pg.inner_text('#main'): errors.append(f'{name}: battle moves are missing from the Handbook')
 
+# The long playthrough, in order. Each piece belongs to an area; the full run plays them all, one after another.
+# An area run (AREA=racing) starts each of its pieces from a prepared save in tests/checkpoints/ instead.
+SEGS = [
+    ('start', 'ship', seg_start),
+    ('build', 'ship', seg_build),
+    ('crewview', 'crew', seg_crewview),
+    ('arcade', 'racing', seg_arcade),
+    ('money_cam', 'money', seg_money_cam),
+    ('rooms', 'rooms', seg_rooms),
+    ('people', 'crew', seg_people),
+    ('gameroom', 'rooms', seg_gameroom),
+    ('records_animals', 'crew', seg_records_animals),
+    ('codex_factions', 'space', seg_codex_factions),
+    ('aliens_council', 'crew', seg_aliens_council),
+    ('colony', 'colonies', seg_colony),
+    ('economy', 'money', seg_economy),
+    ('live_views', 'ship', seg_live_views),
+    ('starmap', 'space', seg_starmap),
+    ('freight', 'colonies', seg_freight),
+    ('fleet', 'fleet', seg_fleet),
+    ('happenings', 'money', seg_happenings),
+    ('battles', 'battles', seg_battles),
+]
+AREAS = sorted({a for _, a, _ in SEGS})
+
+def keep_checkpoint(pg, seg):   # MAKE=1: the ship and settings as they are when this piece starts
+    d = pg.evaluate("""() => ({ save: SIM.serialize(), day: Math.floor(SIM.S.t / SIM.DAY), v: SIM.VERSION, paused: !!UI_DEBUG.paused, tab: UI_DEBUG.tab, csub: UI_DEBUG.csub || null,
+      ls: Object.fromEntries(Object.keys(localStorage).filter(k => k !== 'spaced-manifest-auto').map(k => [k, localStorage.getItem(k)])) })""")
+    with open(os.path.join(CHECKS, seg + '.json.gz'), 'wb') as f: f.write(gzip.compress(json.dumps(d, separators=(',', ':')).encode(), mtime=0))
+
+def from_checkpoint(pg, seg):   # open the page and load that piece's prepared save, the way a player's own save loads
+    d = json.loads(gzip.decompress(open(os.path.join(CHECKS, seg + '.json.gz'), 'rb').read()))
+    pg.goto(URL.replace('index.html?notitle', 'tests/blank.html')); pg.add_script_tag(url=URL.replace('index.html?notitle', 'js/store.js'))
+    pg.evaluate("async d => { localStorage.clear(); for (const k in d.ls) localStorage.setItem(k, d.ls[k]); await STORE.wipe(); const s = JSON.parse(d.save); if ('lastReal' in s) s.lastReal = Date.now(); await STORE.autosave(JSON.stringify(s), d.day, d.v); }", d)   # (no 'while you were away' catch-up)
+    pg.goto(URL); pg.wait_for_selector('#top', timeout=20000)
+    pg.evaluate("d => { UI_DEBUG.tipsOff(); UI_DEBUG.paused = d.paused; UI_DEBUG.tab = d.tab; if (d.csub) UI_DEBUG.csub = d.csub; UI_DEBUG.renderAll(); }", d); pg.wait_for_timeout(300)
+
+def steps(pg, name):
+    for seg, area, run in SEGS:
+        if AREA and area not in AREA: continue
+        t = time.time()
+        if AREA and seg != 'start': from_checkpoint(pg, seg)
+        elif MAKE and name == 'desktop' and seg != 'start': keep_checkpoint(pg, seg)
+        try: run(pg, name)
+        except Exception as e:
+            if not AREA: raise   # the full run is one long story: the rest can't follow
+            pg.screenshot(path=f'{SHOTS}/{name}_{seg}_FAILED.png', full_page=True); errors.append(f"{name}: {seg} failed: {type(e).__name__} {str(e)[:300]}")
+        print(f'  {name}: {seg} ({area}) {time.time() - t:.0f}s', flush=True)
+
 def wide(p, name, vp):   # v0.94: the new layout on a wide screen, then narrower
     ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
     b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
     pg = b.new_context(viewport=vp).new_page()
+    if REDRAW: pg.add_init_script(CALM)
     pg.add_init_script("try { if (!localStorage.getItem('spaced-manifest-settings')) localStorage.setItem('spaced-manifest-settings', JSON.stringify({ miniOff: true })); } catch (e) {}")   # v0.193: the live view is checked on its own; keep it out of the way elsewhere
     pg.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
     pg.on('console', lambda m: (m.type == 'error' or 'hull model' in m.text) and 'ERR_TUNNEL_CONNECTION_FAILED' not in m.text and errors.append(f'{name} console: {m.text}'))   # (the test machine has no internet: the TV's YouTube can't load)   # v0.133: a failed ship model is an error too
@@ -2500,6 +2598,7 @@ def deck(p, name, vp, mobile):
     ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
     b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
     pg = b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile).new_page()
+    if REDRAW: pg.add_init_script(CALM)
     pg.add_init_script("try { if (!localStorage.getItem('spaced-manifest-settings')) localStorage.setItem('spaced-manifest-settings', JSON.stringify({ miniOff: true })); } catch (e) {}")   # v0.193: the live view is checked on its own; keep it out of the way elsewhere
     pg.on('pageerror', lambda e: errors.append(f'{name} deck: {e}'))
     pg.on('console', lambda m: m.type == 'error' and errors.append(f'{name} deck console: {m.text}'))
@@ -2533,14 +2632,24 @@ def deck(p, name, vp, mobile):
         errors.append(f'{name} deck step failed: ' + str(e).splitlines()[0])
     b.close()
 
-with sync_playwright() as p:
-    ONLY = os.environ.get('ONLY', '')   # ONLY=desktop (or phone) runs one pass, for re-checking after an interrupted run
-    if ONLY != 'desktop': deck(p, 'phone', {'width': 390, 'height': 844}, True)
-    if ONLY != 'phone': deck(p, 'desktop', {'width': 1280, 'height': 860}, False)
-    if ONLY != 'desktop': play(p, 'phone', {'width': 390, 'height': 844}, True)
-    if ONLY == 'phone': srv.shutdown(); [print('ERROR', e) for e in errors]; print('BROWSER OK' if not errors else f'{len(errors)} browser errors'); sys.exit(1 if errors else 0)
-    play(p, 'desktop', {'width': 1280, 'height': 860}, False)
-    wide(p, 'wide', {'width': 1920, 'height': 1080})
-srv.shutdown()
-for e in errors: print('ERROR', e)
-print('BROWSER OK' if not errors else f'{len(errors)} browser errors'); sys.exit(1 if errors else 0)
+PHONE, DESK, WIDE = {'width': 390, 'height': 844}, {'width': 1280, 'height': 860}, {'width': 1920, 'height': 1080}
+
+def finish():
+    srv.shutdown()
+    for e in errors: print('ERROR', e)
+    print('BROWSER OK' if not errors else f'{len(errors)} browser errors'); sys.exit(1 if errors else 0)
+
+if __name__ == '__main__':
+    bad = [a for a in AREA if a not in AREAS]
+    if bad: print('No such area:', ', '.join(bad), '- pick from', ', '.join(AREAS)); sys.exit(2)
+    if AREA:   # a quick check of just these areas, on desktop unless ONLY=phone
+        with sync_playwright() as p: play(p, *(('phone', PHONE, True) if ONLY == 'phone' else ('desktop', DESK, False)))
+        finish()
+    if not ONLY:   # everything: the phone and desktop passes side by side, each in its own process
+        t0 = time.time(); runs = [(o, subprocess.Popen([sys.executable, '-u', os.path.abspath(__file__)], env=dict(os.environ, ONLY=o))) for o in ('desktop', 'phone')]
+        codes = {o: r.wait() for o, r in runs}; ok = not any(codes.values()); srv.shutdown()
+        print(f'Full browser test: {(time.time() - t0) / 60:.1f} minutes. ' + ('ALL BROWSER PASSES OK' if ok else 'FAILED: ' + ', '.join(o for o, c in codes.items() if c))); sys.exit(0 if ok else 1)
+    with sync_playwright() as p:
+        if ONLY == 'phone': deck(p, 'phone', PHONE, True); play(p, 'phone', PHONE, True)
+        else: deck(p, 'desktop', DESK, False); play(p, 'desktop', DESK, False); wide(p, 'wide', WIDE)
+    finish()

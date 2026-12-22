@@ -17,7 +17,7 @@ Before anything else:
 2. Read CLAUDE.md, then docs/START_HERE.md, then docs/decisions.md, then the top of docs/roadmap.md. Use docs/dev_handbook.md for testing and pushing.
 3. Don't build anything yet. Tell me in a few lines: the current version, what I'm testing, the agreed next batch, and what's on hold. Then wait for my go.
 
-Rules that matter most: check decisions.md before suggesting anything so you don't re-ask settled questions; record my decisions there the same day; never change the Humanaquarium, Spaced or BOPware repos; my save and my fleet hub link/password never go in the repo; full tests before every push, one push per version.
+Rules that matter most: check decisions.md before suggesting anything so you don't re-ask settled questions; record my decisions there the same day; never change the Humanaquarium, Spaced or BOPware repos; my save and my fleet hub link/password never go in the repo; the full test passes before anything goes live, one commit per version.
 ```
 
 **A helper chat (scoping only, no pushing):**
@@ -39,9 +39,9 @@ You're a helper on my game SPACED: Manifest (GitHub repo midwesty/Spaced-Manifes
 1. **Scope first, then build.** Mat brings ideas and test notes. Claude answers in the chat (not in files): what it found, what it suggests, questions that change the outcome. Nothing gets built until Mat says go.
 2. **"Hold" means hold.** When Mat says he's holding, don't build; scope and answer.
 3. **When he says go**, keep the pipeline full: build version after version up to the agreed stop point, running tests in the background while building the next piece. Stop early only for a real question or problem.
-4. **One push per version** straight to `main` (no branches), each tested. Mat plays the live game.
+4. **One commit per version**, in batches of 3 to 5. Each version gets the quick check for the areas it touches; the full test runs once on the finished batch, and only then does the batch go to `main`. Mat plays the live game.
 5. **Record decisions the same day** in `docs/decisions.md` (what, why, what it replaced). Update `docs/roadmap.md` when anything is built, scoped or held.
-6. **Finish each batch with a short report**: what's live, what to test (points to `docs/test_checklist.md`), anything Mat must decide, and where we stopped.
+6. **Finish each batch with a short report**: what's live, 5 to 10 things to try (in the chat, not a file; Mat answers "all good except 3"), anything Mat must decide, and where we stopped.
 7. **Reuse before rebuilding.** If something similar exists (the TV, the people picker, the wide layout, the Game Room engine), extend it.
 
 Mat likes: plain words, short phone-sized answers, options with a recommendation, being told honestly when something is a bad idea or out of reach, and fun details. He dislikes: re-asking things already decided, suggestions that forget what's built, in-game text that says "placeholder", and losing his saves.
@@ -52,10 +52,10 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 |---|---|
 | `CLAUDE.md` | Short project rules (loaded automatically) |
 | `docs/decisions.md` | **Standing rules, things on hold, every decision and why. Read before scoping.** |
-| `docs/roadmap.md` | Mat's checklist: built, next, held, waiting on Mat |
+| `docs/roadmap.md` | Only what's still to do |
 | `docs/design.md` | How each system works (long; per feature) |
 | `docs/build_log.md` | What changed in each version, newest first |
-| `docs/test_checklist.md` | What Mat should try for each version |
+| `docs/archive/` | The old roadmap and test checklist up to v0.290. Reference only; don't read by default |
 | `docs/dev_handbook.md` | Running tests, the debug harness, pushing, private data, known flaky tests |
 | `docs/lore.md` | Canon (this game is now the SPACED canon source) |
 | `docs/data_reference.md` | What each data file holds |
@@ -66,7 +66,7 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 | `js/*.js` others | Battles, Pit, Hull Running, card games, pool, Hot Dose, films, CAM chat, jukebox, voice memos |
 | `data/*.json` | Everything editable (Builder-ready). `_placeholder: true` marks text Mat will rewrite |
 | `hub/Code.gs` | The fleet hub (Google Apps Script). **Mat deploys it himself; tell him before any change.** |
-| `tests/` | `sim_test.js`, `battle_test.js`, `mp_test.js`, `mp_hub_test.js`, `browser.py` |
+| `tests/` | `sim_test.js`, `battle_test.js`, `mp_test.js`, `mp_hub_test.js`, `browser.py`; `quick.sh` (some areas) and `run_all.sh` (everything); `checkpoints/` holds the prepared saves the area tests start from |
 | `tools/validate.py` | Data validator; must print OK before every commit |
 | `tools/dev/` | The debug harness for quick looks at the real page |
 
@@ -76,7 +76,8 @@ Keep this section current at the end of each batch.
 
 - **Version:** v0.290 (Dec 22, 2026). Live on `main`.
 - **Mat is testing:** v0.282–v0.290 (send from anywhere, Bridge and Quarters, follow prompts, 3D screens, seat and walking fixes, one TV with Room / Just me, Fleet Films, the v0.290 room/music/CAM fixes).
-- **Next:** nothing agreed yet; waiting on Mat's test notes and his racing and Pit notes.
+- **Main chat:** a new main chat took over on Dec 22, 2026 after v0.290. It's the only one that pushes. The `restore-v0.290` branch marks the last version from the old chat.
+- **Next:** Mat's racing and Pit notes, plus his test notes. See the top of `docs/roadmap.md`.
 - **Held:** see `docs/decisions.md` → On hold.
 
 ## Starting a new chat

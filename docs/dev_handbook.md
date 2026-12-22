@@ -15,12 +15,14 @@ The how-to for whoever is building. For what the game is and how we work, start 
 1. `python3 tools/validate.py data` must print OK. It checks cross-references, tips the game asks for, film scripts and more.
 2. Bump `VERSION` in `js/sim.js`.
 3. Add a build log entry at the top of `docs/build_log.md` (`## vX.Y.Z — title (Mon DD, YYYY)`), then run `python3 tools/changes.py`. It regenerates the in-game "What's new".
-4. Add a section to the top of `docs/test_checklist.md` for Mat to test.
-5. Update `docs/roadmap.md` (tick what's built, add what's scoped or held).
+4. Run the quick check for the areas you touched: `sh tests/quick.sh racing`.
+5. Update `docs/roadmap.md` (delete what's built, add what's scoped or held).
 6. Update `docs/decisions.md` if Mat decided anything, and `docs/design.md` if how a system works changed.
 7. New panel, tab or feature: a tip in `data/tips.json` (id, cat `start`, title, text, `_placeholder: true`) plus a `tip('id')` call where it first appears.
 
-Commit message: `vX.Y.Z — short title`. Push each version as its own commit to `main`.
+Commit message: `vX.Y.Z — short title`, one commit per version. After 3 to 5 versions, run the full test (`sh tests/run_all.sh`) on the last one, then push them all.
+
+Big new features start in their own file (`js/<feature>.js`, loaded from `index.html` before `ui.js`).
 
 ## Tests
 
@@ -31,9 +33,10 @@ Commit message: `vX.Y.Z — short title`. Push each version as its own commit to
 | Battles | `node tests/battle_test.js` | under a minute | all pass (about 89) |
 | Multiplayer | `node tests/mp_test.js` | under a minute | all pass (about 46) |
 | Hub | `node tests/mp_hub_test.js` | seconds | all pass (about 12) |
-| Browser | `python3 -u tests/browser.py` | about 45 min | prints BROWSER OK |
+| Browser | `python3 -u tests/browser.py` | about 16 min | prints ALL BROWSER PASSES OK |
 
-- The browser test plays the real page at phone and desktop size, plus a wide-screen pass. `ONLY=desktop` or `ONLY=phone` runs one pass, which is useful after an interrupted run. Screenshots go to `tests/shots/` (not committed).
+- **Quick check per version:** `sh tests/quick.sh <areas>`. **Full test before going live:** `sh tests/run_all.sh`. Areas, options and the prepared saves are explained in `tests/README.md`.
+- `ONLY=desktop` or `ONLY=phone` runs one browser pass, which is useful after an interrupted run.
 - Run the long tests from a separate git worktree so you can keep editing:
   `git worktree add /tmp/gNN HEAD`, then run them there in the background.
 - New simulation tests go at the end of `tests/sim_test.js` as numbered blocks.
@@ -43,7 +46,7 @@ Commit message: `vX.Y.Z — short title`. Push each version as its own commit to
 
 Everything is in the repo:
 - `tools/validate.py`
-- the five tests in `tests/` (`sh tests/run_all.sh` runs the main three)
+- the five tests in `tests/`, all run by `sh tests/run_all.sh`
 - the quick-look harness in `tools/dev/`
 
 The only things that never go in are Mat's save and the hub link and password.

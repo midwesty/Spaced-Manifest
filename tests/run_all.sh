@@ -1,6 +1,12 @@
 #!/bin/sh
-# Run every check before a release. From the repo root: sh tests/run_all.sh
+# The full test: everything, before anything goes live. From the repo root: sh tests/run_all.sh
+# The quick ones go first, so a simple mistake shows up in seconds.
 set -e
+t0=$(date +%s)
 python3 tools/validate.py data
+node tests/mp_hub_test.js
+node tests/mp_test.js
+node tests/battle_test.js
 node tests/sim_test.js
-python3 tests/browser.py
+python3 -u tests/browser.py
+echo "EVERYTHING PASSED in $(( ($(date +%s) - t0) / 60 )) minutes"
