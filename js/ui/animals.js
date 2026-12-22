@@ -1,6 +1,7 @@
 /* SPACED: Manifest — Crew → Animals (v0.176) and the lab board (v0.30): herds, pets, breeding, labs, the shelter. */
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
-import { D, S, SIM_sys, UI, bar, breedsHTML, closeSheet, consequences, creatureSVG, deckName, esc, expChip, fitMark, focusSel, genomeLine, nameFor, openPerson, openStaffPicker, openVault, personCols, pic, pickOneButton, renderAll, renderMain, strainChip, tip, toast } from '../ui.js';
+import { D, S, SIM_sys, UI, bar, breedsHTML, closeSheet, consequences, creatureSVG, deckName, esc, fitMark, focusSel, nameFor, openPerson, openStaffPicker, openVault, personCols, pic, pickOneButton, renderAll, renderMain, tip, toast } from '../ui.js';
+import { expChip, genomeLine, strainChip } from './art.js';
 export { initAnimals, lineName, petStatusHTML, quirkLine, viewAnimals };
 /* ---------- the lab board (v0.30) ---------- */
 function labBoardHTML() {
