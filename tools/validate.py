@@ -333,7 +333,9 @@ for t in tj['tips']:
     if t.get('cat') not in cats: err.append(f"tips: {t['id']} has unknown category {t.get('cat')}")
 if len(set(tids)) != len(tids): err.append('tips: duplicate ids')
 import re as _re
-_js = ''.join(open(os.path.join(os.path.dirname(D.rstrip('/')) or '.', 'js', f), encoding='utf-8').read() for f in ('ui.js',) if os.path.exists(os.path.join(os.path.dirname(D.rstrip('/')) or '.', 'js', f)))
+_jsdir = os.path.join(os.path.dirname(D.rstrip('/')) or '.', 'js')
+_uifiles = ['ui.js'] + sorted('ui/' + f for f in (os.listdir(os.path.join(_jsdir, 'ui')) if os.path.isdir(os.path.join(_jsdir, 'ui')) else []) if f.endswith('.js'))   # v0.291: the screens are split into js/ui/*.js
+_js = ''.join(open(os.path.join(os.path.dirname(D.rstrip('/')) or '.', 'js', f), encoding='utf-8').read() for f in _uifiles if os.path.exists(os.path.join(os.path.dirname(D.rstrip('/')) or '.', 'js', f)))
 _tk = _js[_js.find('const TIPKEYS = {'):]; _tk = _tk[:_tk.find('};')] if 'const TIPKEYS' in _js else ''
 for k in sorted(set(_re.findall(r"\btip\('([a-z:_]+)'", _js)) | set(_re.findall(r"'([a-z_]+:[a-z_:]+)'", _tk))):
     if k not in tids: err.append(f"tips: the game shows tip '{k}' but tips.json has no entry for it")
@@ -345,7 +347,7 @@ for r in rooms:
 for m in J('missions.json'):
     if not m.get('about'): err.append(f"missions: {m['id']} needs an 'about' line for the Handbook")
 # v0.141: no two top-level functions or consts with the same name in one script (a later one silently replaces the first)
-for _js in ('sim.js', 'ui.js'):
+for _js in ['sim.js'] + _uifiles:
     _p = os.path.join(os.path.dirname(os.path.abspath(D)), 'js', _js)
     if os.path.exists(_p):
         _seen = {}
