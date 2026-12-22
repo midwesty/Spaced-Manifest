@@ -2,6 +2,15 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.291.0",
+   "date": "Dec 22, 2026",
+   "title": "tidying behind the scenes",
+   "items": [
+    "Nothing in the game looks or plays differently. Seven groups of screens moved out of the one big interface file into their own, so future changes are safer and quicker: Records, Money breakdown, the Scrap Pit with Hull Running and Prototypes, AutoMachs, Animals and labs, portraits and icons, and the look editor.",
+    "Updates arrive all together: once you're on this version, the game checks for newer copies of its own files every time it opens, instead of sometimes running an older one for up to ten minutes."
+   ]
+  },
+  {
    "v": "v0.290.0",
    "date": "Dec 22, 2026",
    "title": "rooms, music, CAM's pill and Go to",

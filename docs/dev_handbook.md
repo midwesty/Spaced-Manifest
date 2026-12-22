@@ -22,7 +22,9 @@ The how-to for whoever is building. For what the game is and how we work, start 
 
 Commit message: `vX.Y.Z — short title`, one commit per version. After 3 to 5 versions, run the full test (`sh tests/run_all.sh`) on the last one, then push them all.
 
-Big new features start in their own file (`js/<feature>.js`, loaded from `index.html` before `ui.js`).
+Behind-the-scenes work (nothing a player would notice) is one version for the whole job, with a commit after each piece as a save point.
+
+Big new features start in their own file: screens in `js/ui/<part>.js`, engines and 3D views in `js/<feature>.js` (loaded from `index.html` before `ui.js`).
 
 ## Tests
 
@@ -92,6 +94,10 @@ Before pushing, check:
 ## Where the big pieces live
 
 - `js/sim.js`: the whole simulation, with exports listed at the bottom. Days run through `econDay` and friends. The money ledger and the rooms' stock (aquarium, trophies) are here too.
+- `js/ui.js` and `js/ui/*.js` are one set of JavaScript modules that share names with import and export lines at the top of each file.
+  - After editing any of them, run `node tools/dev/split_ui.js link`. It rewrites those lines to match the code and reports any name nobody defines. Setup is at the top of that file.
+  - To move more out of `ui.js`, use its `move` command: it moves the text unchanged. Add a `modulepreload` line to `index.html` for a new file.
+  - Only `ui.js` may assign `S`, `D` and `HOME`; the others read them live. Code in `js/ui/` can't use another file's names while it's loading, only inside functions. The tool stops you on both.
 - `js/ui.js`:
   - Every screen. `openGameMenu` lifts a screen over a 3D room; use `appAll` / `appOne` (not `app.querySelectorAll`) so buttons work there too.
   - The pocket TV (`PTV`, `ptvStart`) and the one-TV hooks (`tvUi`).

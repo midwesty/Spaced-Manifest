@@ -1,5 +1,9 @@
 # Build log
 
+## v0.291.0 — tidying behind the scenes (Dec 22, 2026)
+- Nothing in the game looks or plays differently. Seven groups of screens moved out of the one big interface file into their own, so future changes are safer and quicker: Records, Money breakdown, the Scrap Pit with Hull Running and Prototypes, AutoMachs, Animals and labs, portraits and icons, and the look editor.
+- Updates arrive all together: once you're on this version, the game checks for newer copies of its own files every time it opens, instead of sometimes running an older one for up to ten minutes.
+
 ## v0.290.0 — rooms, music, CAM's pill and Go to (Dec 22, 2026)
 - Clothes: you walk into a 3D room wearing whatever your captain had on (mid-shower means the pixel blur). The wardrobe in the Quarters now changes you into your own clothes for as long as you're in the room. The simulation carries on as normal when you leave.
 - The pixel blur no longer has a sliver of body poking through it, front or back.

@@ -6,7 +6,7 @@
 - How to test and push: `docs/dev_handbook.md`.
 
 - Mat is the creative director and a non-coder; Claude is lead developer. Explain changes in plain words.
-- **Big new features start in their own file** (`js/<feature>.js`, loaded from `index.html`), not in `js/ui.js` or `js/sim.js`.
+- **Big new features start in their own file**, not in `js/ui.js` or `js/sim.js`: screens in `js/ui/<part>.js` (add a `modulepreload` line to `index.html`), engines and 3D views in `js/<feature>.js`. After editing any screen file run `node tools/dev/split_ui.js link`.
 - Quick check for each version (`sh tests/quick.sh <areas>`); the full test (`sh tests/run_all.sh`) before anything is pushed live.
 - Vanilla HTML/CSS/JS, no build step, GitHub Pages, JSON-driven data. Works on iPhone Safari and desktop Chrome.
 - **Never change other repos** this game draws from (Humanaquarium, Spaced). Read-only copies only.

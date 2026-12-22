@@ -60,7 +60,8 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 | `docs/lore.md` | Canon (this game is now the SPACED canon source) |
 | `docs/data_reference.md` | What each data file holds |
 | `js/sim.js` | The simulation (no DOM; runs in Node for tests) |
-| `js/ui.js` | All screens and HUD |
+| `js/ui.js` | Most screens and the HUD |
+| `js/ui/*.js` | Screens in their own files: `records`, `money`, `racing` (Pit, Hull Running, Prototypes), `automachs`, `animals` (and labs), `art` (portraits, icons), `looks` (look editor) |
 | `js/view3d.js` | 3D models: people, ships, rooms, creatures |
 | `js/gameroom.js` | The walkable 3D rooms (Game Room, bars, Bridge, Quarters) |
 | `js/*.js` others | Battles, Pit, Hull Running, card games, pool, Hot Dose, films, CAM chat, jukebox, voice memos |
@@ -74,7 +75,7 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 
 Keep this section current at the end of each batch.
 
-- **Version:** v0.290 (Dec 22, 2026). Live on `main`.
+- **Version:** v0.291 (Dec 22, 2026). Live on `main`. Behind the scenes only: seven groups of screens moved to `js/ui/`.
 - **Mat is testing:** v0.282–v0.290 (send from anywhere, Bridge and Quarters, follow prompts, 3D screens, seat and walking fixes, one TV with Room / Just me, Fleet Films, the v0.290 room/music/CAM fixes).
 - **Main chat:** a new main chat took over on Dec 22, 2026 after v0.290. It's the only one that pushes. The `restore-v0.290` branch marks the last version from the old chat.
 - **Next:** Mat's racing and Pit notes, plus his test notes. See the top of `docs/roadmap.md`.

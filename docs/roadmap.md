@@ -9,7 +9,7 @@ Updated: Dec 22, 2026 (v0.290).
 
 ## Next
 1. Mat's racing and Pit notes: gameplay changes for Hull Running and the Scrap Pit, then multiplayer for both, then circuits. Waiting on his notes.
-2. Trial file split: move one self-contained screen (Records or Money breakdown) out of `js/ui.js`. After that, split a screen only when we're about to work on it. `js/sim.js` stays whole (stations and seed ships run their own copy of it).
+2. File splitting: the first seven are out (v0.291). From here, split a screen only when we're about to work on it. Good next ones: settings, photos and saved games; staffing and room cards; voice notes and fleet music. Leave colonies, stations and seed ships, and `js/sim.js` (stations and seed ships run their own copy of it).
 3. Mat's test notes on v0.282–v0.290.
 
 ## Small annoyances (fix as we go)
