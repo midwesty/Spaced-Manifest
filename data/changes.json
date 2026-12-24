@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.294.0",
+   "date": "Dec 24, 2026",
+   "title": "parts for the Pit",
+   "items": [
+    "Every part does something in the Scrap Pit now, and says so: look for the 🥊 line in both builders. The med kit patches you up, the floodlamp dazzles, the cargo rack holds a third gift, the long-life cell runs cool, the Memory Lock can't be stunned, the sensor array shows what faster rivals are about to do.",
+    "Ten new parts, in the prototype for now: hook and winch, wrecking ball, pressure hose, battering head, spiked shell, bumper shell, shockwave core, magnet coil, net launcher and jump jets. Each looks different on the robot, and most will have a ship job too.",
+    "Nine new moves with them, for 28 in all. A robot can have up to nine.",
+    "Part levels, Mk I to III, in the prototype: better stats and harder hits.",
+    "Saved designs: keep up to 24 builds and swap between them, in the AutoMachs tab and in the prototype.",
+    "The prototype shows your robot, its numbers and its moves as you build. Seasoned and Champion rivals bring better parts."
+   ]
+  },
+  {
    "v": "v0.293.0",
    "date": "Dec 24, 2026",
    "title": "new rules for the Scrap Pit",

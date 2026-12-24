@@ -520,7 +520,7 @@
       "steps": 2,
       "fly": true,
       "about": "Flies anywhere in the dome, but light: falls and drops don't hurt it, hits do.",
-      "hp": -32
+      "hp": -26
     }
   },
   "frames": {
@@ -538,7 +538,7 @@
       "hp": -6
     },
     "guardian": {
-      "hp": -6
+      "hp": -10
     }
   },
   "moves": [
@@ -638,7 +638,7 @@
       "label": "Pinpoint shot",
       "part": "arms_fine",
       "kind": "ranged",
-      "dmg": 10,
+      "dmg": 11,
       "heat": 8,
       "sensors": 1,
       "loosen": true,
@@ -720,6 +720,143 @@
       "anim": "dive",
       "icon": "🦅",
       "anywhere": true
+    },
+    {
+      "id": "hook",
+      "label": "Hook and drag",
+      "icon": "🪝",
+      "part": "arms_hook",
+      "kind": "reach",
+      "dmg": 0,
+      "heat": 14,
+      "push": 2,
+      "pull": true,
+      "about": "Catch them from up to two spots away and drag them toward you: off a ledge, through a hazard, or right up close.",
+      "anim": "hook",
+      "_placeholder": true,
+      "hit": -0.15
+    },
+    {
+      "id": "wrecking_ball",
+      "label": "Wrecking ball",
+      "icon": "🏐",
+      "part": "arms_ball",
+      "kind": "area",
+      "near": true,
+      "dmg": 19,
+      "heat": 12,
+      "push": 1,
+      "shove": true,
+      "about": "Swing it all the way round: hits everyone beside you on your level and knocks them back a spot.",
+      "anim": "ball",
+      "_placeholder": true
+    },
+    {
+      "id": "hose_down",
+      "label": "Hose down",
+      "icon": "💦",
+      "part": "arms_hose",
+      "kind": "reach",
+      "dmg": 6,
+      "heat": 3,
+      "push": 1,
+      "shove": true,
+      "sets": [
+        "soaked"
+      ],
+      "about": "Blast someone up to a spot away: it pushes them back and leaves them soaked, so electricity hurts a lot more.",
+      "anim": "hose",
+      "_placeholder": true
+    },
+    {
+      "id": "headbutt",
+      "label": "Headbutt",
+      "icon": "🐏",
+      "part": "head_ram",
+      "kind": "melee",
+      "dmg": 8,
+      "heat": 7,
+      "sets": [
+        "stagger"
+      ],
+      "about": "Lead with your head: it staggers, so the next hit on them can’t miss.",
+      "anim": "punch",
+      "_placeholder": true
+    },
+    {
+      "id": "shockwave",
+      "label": "Shockwave",
+      "icon": "🌀",
+      "part": "core_wave",
+      "kind": "area",
+      "near": true,
+      "dmg": 9,
+      "heat": 24,
+      "uses": 3,
+      "sets": [
+        "dazzled"
+      ],
+      "about": "Three a fight: a blast that hits everyone beside you and dazzles them.",
+      "anim": "wave",
+      "_placeholder": true
+    },
+    {
+      "id": "magnet_pull",
+      "label": "Magnet pull",
+      "icon": "🧲",
+      "part": "extra_magnet",
+      "kind": "area",
+      "dmg": 8,
+      "heat": 12,
+      "push": 1,
+      "pull": true,
+      "uses": 3,
+      "about": "Three a fight: everyone within two spots is dragged a spot closer, through whatever’s in the way.",
+      "anim": "pull",
+      "_placeholder": true
+    },
+    {
+      "id": "net_shot",
+      "label": "Net shot",
+      "icon": "🕸",
+      "part": "extra_net",
+      "kind": "ranged",
+      "dmg": 3,
+      "heat": 6,
+      "uses": 2,
+      "pin": true,
+      "about": "Two a fight: net someone from anywhere. They can’t walk next.",
+      "anim": "net",
+      "_placeholder": true
+    },
+    {
+      "id": "patch",
+      "label": "Patch up",
+      "icon": "⛑",
+      "part": "extra_med",
+      "kind": "self",
+      "heal": 16,
+      "once": true,
+      "about": "Once a fight: use the med kit on yourself (+16).",
+      "anim": "heal",
+      "_placeholder": true
+    },
+    {
+      "id": "dazzle",
+      "label": "Dazzle",
+      "icon": "💡",
+      "part": "extra_lamp",
+      "kind": "ranged",
+      "dmg": 4,
+      "flat": true,
+      "heat": 4,
+      "uses": 3,
+      "sets": [
+        "dazzled"
+      ],
+      "about": "Three a fight: shine the floodlamp in someone’s eyes. They miss a lot more.",
+      "anim": "shot",
+      "_placeholder": true
     },
     {
       "id": "second_wind",
@@ -1042,13 +1179,94 @@
     }
   ],
   "partFx": {
+    "_about": "What a part does in the Pit on top of its stats and its move. ticks: extra minor moves; slots: extra gifts; links: ways up; thorns: damage back; hazard/land: share of that damage it takes; weight: heavier to throw; vent/cool: heat; nostun; read: see rivals' plans; bumper.",
     "core_overclock": {
       "ticks": 1,
       "text": "One extra minor move every round."
     },
+    "core_long": {
+      "vent": 15,
+      "cool": 5,
+      "text": "Runs cooler, and venting blows off more heat."
+    },
+    "core_standard": {
+      "text": "Nothing special: steady and light."
+    },
+    "core_wave": {
+      "text": "Shockwave: hits everyone beside you."
+    },
     "head_face": {
       "face": true,
       "text": "Playing to the crowd earns double the hype."
+    },
+    "head_array": {
+      "read": true,
+      "text": "Aims better, and shows what rivals who go before you are about to do."
+    },
+    "head_basic": {
+      "text": "Helps a little with aim."
+    },
+    "head_ram": {
+      "text": "Headbutt: staggers them."
+    },
+    "plate_light": {
+      "dodge": 0.1,
+      "hp": 7,
+      "text": "Light on your feet: harder to hit."
+    },
+    "plate_heavy": {
+      "weight": 1,
+      "text": "More plating, and heavier to shove and throw."
+    },
+    "plate_shielded": {
+      "hazard": 0.5,
+      "text": "Hazards do half damage to you."
+    },
+    "plate_spiked": {
+      "thorns": 3,
+      "text": "Anyone who hits you up close takes 3."
+    },
+    "plate_bumper": {
+      "bumper": true,
+      "land": 0.4,
+      "hp": 8,
+      "text": "Falls, walls and crashes hardly hurt."
+    },
+    "extra_med": {
+      "text": "Patch up once a fight."
+    },
+    "extra_lamp": {
+      "text": "Dazzle: they miss a lot more."
+    },
+    "extra_cargo": {
+      "slots": 1,
+      "hp": 5,
+      "text": "Hold one more gift."
+    },
+    "extra_lock": {
+      "nostun": true,
+      "hp": 6,
+      "text": "Can’t be stunned."
+    },
+    "extra_magnet": {
+      "text": "Magnet pull: drags everyone near closer."
+    },
+    "extra_net": {
+      "text": "Net shot: they can’t walk next."
+    },
+    "extra_jets": {
+      "links": [
+        "jump",
+        "climb"
+      ],
+      "hp": -6,
+      "text": "Get up to any ledge or catwalk on any legs. A little less plating."
+    },
+    "arms_hook": {
+      "links": [
+        "jump"
+      ],
+      "text": "Hook and drag, and winch yourself up to a low ledge."
     }
   },
   "callouts": {

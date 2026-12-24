@@ -47,7 +47,7 @@ Updated: Dec 22, 2026 (v0.290).
 - One feed for everything you own, with a Captain or Steward job on stations and seed ships.
 
 ## Racing, Pit and battles
-- Unlocking Pit parts in the real game: some won in the Pit, some opened by engineers. The prototype keeps every part open for testing (Mat, Dec 24).
+- Unlocking Pit parts and part levels (Mk I to III) in the real game: some won in the Pit, some opened by engineers. The ten new parts are marked `proto` in `data/automachs.json` until then. The prototype keeps every part open for testing (Mat, Dec 24).
 - Ship battles: the same action pass as racing and the Pit (shared camera, intros, banners, replays, slow-motion finishes). Visuals only, no rule changes. Later, after the Pit (Mat, Dec 24).
 - Hull Running: trace a track on your own hull, a runner builder, full Track Mode.
 - Scrap Pit: an action camera, fights between fleet mates, betting on them, ground and air berths. Fleet co-op fights still run on the old ship-battle version.

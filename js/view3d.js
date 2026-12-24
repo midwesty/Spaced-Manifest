@@ -714,6 +714,23 @@ function robot(o) {
   if (o.extra === 'lamp') add(g, new T.SphereGeometry(0.035, 6, 5), glow(0xffe08a), [-W / 2 + 0.05, legH + Hb + 0.02, W * 0.3], null, 0);
   if (o.extra === 'rack') add(g, new T.BoxGeometry(0.2, 0.16, 0.16), toon(0x6e7a6a), [0, legH + Hb * 0.6, -W * 0.5], null, 1.06);
   if (o.extra === 'lock') add(g, new T.BoxGeometry(0.08, 0.07, 0.02), glow(0xc0392b), [0, legH + 0.08, W * 0.38], null, 0);
+  // v0.294: the Pit's new parts, and plating and cores you can see
+  const top = legH + Hb, mid = legH + Hb / 2, steel = toon(0xb0b6bc), hand = x => [x * (W / 2 + 0.07), legH + 0.02, 0.06];
+  if (o.arms === 'claws') for (const x of [-1, 1]) for (const z of [0.03, 0.1]) add(g, new T.BoxGeometry(0.03, 0.09, 0.025), steel, [x * (W / 2 + 0.05), legH - 0.03, z - 0.05], null, 0);
+  if (o.arms === 'hook') { add(g, new T.CylinderGeometry(0.075, 0.075, 0.1, 12), dark, [W / 2 + 0.07, mid, 0.08], [0, 0, Math.PI / 2], 1.05); add(g, new T.TorusGeometry(0.07, 0.022, 6, 12, 4.4), steel, [W / 2 + 0.07, legH - 0.02, 0.16], [0, Math.PI / 2, 0], 0); add(g, new T.CylinderGeometry(0.01, 0.01, 0.24, 4), steel, [W / 2 + 0.07, legH + 0.14, 0.14], null, 0); }
+  if (o.arms === 'ball') { add(g, new T.CylinderGeometry(0.012, 0.012, 0.26, 4), steel, [W / 2 + 0.1, legH + 0.06, 0.14], null, 0); add(g, new T.SphereGeometry(0.13, 12, 9), toon(0x4a4e54), [W / 2 + 0.1, legH - 0.1, 0.14], null, 1.05); }
+  if (o.arms === 'hose') { add(g, new T.CylinderGeometry(0.035, 0.05, 0.3, 8), toon(0xc0392b), [W / 2 + 0.07, legH + 0.08, 0.16], [1.2, 0, 0], 1.05); add(g, new T.CylinderGeometry(0.09, 0.09, 0.26, 12), toon(0x2e86c1), [0, mid, -W * 0.46], null, 1.05); }
+  if (o.arms === 'tools') add(g, new T.CylinderGeometry(0.08, 0.08, 0.015, 14), steel, hand(1), [0, 0, Math.PI / 2], 0);
+  if (o.head === 'ram') { add(g, new T.BoxGeometry(0.26, 0.2, 0.26), steel, [0, hy + 0.02, 0.05], null, 1.06); add(g, new T.BoxGeometry(0.2, 0.05, 0.02), glow(0xff5a3a), [0, hy + 0.05, 0.185], null, 0); }
+  if (o.plating === 'spikes') for (const x of [-1, 1]) for (let i = 0; i < 3; i++) add(g, new T.ConeGeometry(0.035, 0.12, 6), steel, [x * (W / 2 - 0.02), top - 0.02 - i * 0.02, -W * 0.25 + i * W * 0.25], [0, 0, -x * 0.7], 0);
+  if (o.plating === 'bumper') for (const y of [legH + 0.08, top - 0.08]) { const t = add(g, new T.TorusGeometry(W * 0.56, 0.05, 8, 20), dark, [0, y, 0], [Math.PI / 2, 0, 0], 0); t.scale.y = 0.82; }
+  if (o.plating === 'plated') for (const x of [-1, 1]) add(g, new T.BoxGeometry(0.05, Hb * 0.8, W * 0.7), toon(c2), [x * (W / 2 + 0.01), mid + 0.03, 0], null, 1.05);
+  if (o.plating === 'shielded') add(g, new T.BoxGeometry(W * 0.7, Hb * 0.5, 0.03), toon(0x4fc2b2), [0, mid - 0.04, W * 0.39], null, 0);
+  if (o.core === 'wave') for (const s of [0.09, 0.13]) add(g, new T.TorusGeometry(s, 0.012, 6, 18), glow(0x7fb8ff), [0, mid, W * 0.4], null, 0);
+  if (o.extra === 'cross') { add(g, new T.BoxGeometry(0.12, 0.04, 0.02), glow(0xffffff), [0, top - 0.09, -W * 0.39], null, 0); add(g, new T.BoxGeometry(0.04, 0.12, 0.02), glow(0xffffff), [0, top - 0.09, -W * 0.39], null, 0); }
+  if (o.extra === 'magnet') { add(g, new T.TorusGeometry(0.1, 0.035, 6, 14, Math.PI), toon(0xc0392b), [0, top + 0.02, -W * 0.3], null, 1.05); for (const x of [-0.1, 0.1]) add(g, new T.BoxGeometry(0.07, 0.05, 0.07), steel, [x, top, -W * 0.3], null, 0); }
+  if (o.extra === 'net') add(g, new T.CylinderGeometry(0.06, 0.05, 0.22, 10), toon(0x3a5a44), [-W / 2 + 0.06, top + 0.05, 0.02], [1.2, 0, 0], 1.05);
+  if (o.extra === 'jets') for (const x of [-1, 1]) { add(g, new T.CylinderGeometry(0.05, 0.065, 0.24, 10), steel, [x * 0.1, mid, -W * 0.48], null, 1.05); add(g, new T.ConeGeometry(0.045, 0.1, 8), glow(0xff8a3a), [x * 0.1, mid - 0.17, -W * 0.48], [Math.PI, 0, 0], 0); }
   g.scale.setScalar(o.height || 1); g.userData.robot = true; return g; }
 function person(look, muts, ML) {
   look = look || {}; muts = muts || {}; const RIG = V3DX.look !== 'classic', MK = [];   // v0.186: jointed figures (Classic keeps the old one-piece figure)

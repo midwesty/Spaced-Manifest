@@ -1,5 +1,13 @@
 # Build log
 
+## v0.294.0 — parts for the Pit (Dec 24, 2026)
+- Every part does something in the Scrap Pit now, and says so: look for the 🥊 line in both builders. The med kit patches you up, the floodlamp dazzles, the cargo rack holds a third gift, the long-life cell runs cool, the Memory Lock can't be stunned, the sensor array shows what faster rivals are about to do.
+- Ten new parts, in the prototype for now: hook and winch, wrecking ball, pressure hose, battering head, spiked shell, bumper shell, shockwave core, magnet coil, net launcher and jump jets. Each looks different on the robot, and most will have a ship job too.
+- Nine new moves with them, for 28 in all. A robot can have up to nine.
+- Part levels, Mk I to III, in the prototype: better stats and harder hits.
+- Saved designs: keep up to 24 builds and swap between them, in the AutoMachs tab and in the prototype.
+- The prototype shows your robot, its numbers and its moves as you build. Seasoned and Champion rivals bring better parts.
+
 ## v0.293.0 — new rules for the Scrap Pit (Dec 24, 2026)
 - The arena is a weapon now. Throw, shove or charge someone and you choose where they land: the Grinder, a vent, the wall, or another robot (both get hurt, and the one who was hit gets knocked on). Landing in a hazard hurts at once.
 - Being thrown costs a robot its next walk, never its next hit, so nobody strolls straight back out.

@@ -8,126 +8,1342 @@
   "refitHours": 6,
   "scrapBack": 0.5,
   "engineerDuty": "robotics_engineer",
-  "charge": { "_about": "v0.251: about 20 hours of work on a charge, 4 hours docked in a working bay to fill up. On missions they charge themselves.", "workHours": 20, "idleMul": 0.25, "dockHours": 4, "low": 15 },
-  "wear": { "_about": "Wear builds up with work; a staffed bay repairs it with a few parts. Badly worn AutoMachs work at half speed.", "perDay": 2, "repairAt": 40, "repairBy": 30, "repairParts": 3, "badAt": 75, "badMul": 0.5 },
+  "charge": {
+   "_about": "v0.251: about 20 hours of work on a charge, 4 hours docked in a working bay to fill up. On missions they charge themselves.",
+   "workHours": 20,
+   "idleMul": 0.25,
+   "dockHours": 4,
+   "low": 15
+  },
+  "wear": {
+   "_about": "Wear builds up with work; a staffed bay repairs it with a few parts. Badly worn AutoMachs work at half speed.",
+   "perDay": 2,
+   "repairAt": 40,
+   "repairBy": 30,
+   "repairParts": 3,
+   "badAt": 75,
+   "badMul": 0.5
+  },
   "offFit": 0.5,
   "powerPerPoint": 1,
-  "names": ["Bolt", "Kettle", "Ratchet", "Juniper", "Sprocket", "Tally", "Pylon", "Marrow", "Clank", "Vesper", "Gimbal", "Rivet", "Hush", "Tinder", "Socket", "Lumen", "Patch", "Quill", "Ferrous", "Dot"],
+  "names": [
+   "Bolt",
+   "Kettle",
+   "Ratchet",
+   "Juniper",
+   "Sprocket",
+   "Tally",
+   "Pylon",
+   "Marrow",
+   "Clank",
+   "Vesper",
+   "Gimbal",
+   "Rivet",
+   "Hush",
+   "Tinder",
+   "Socket",
+   "Lumen",
+   "Patch",
+   "Quill",
+   "Ferrous",
+   "Dot"
+  ],
   "stats": [
-   { "id": "work", "label": "Work", "about": "How much a shift gets done in the rooms it fits." },
-   { "id": "strength", "label": "Strength", "about": "Lifting, hauling, breaking things." },
-   { "id": "speed", "label": "Speed", "about": "Getting places, and first moves in a fight." },
-   { "id": "armor", "label": "Armor", "about": "Damage it can take." },
-   { "id": "sensors", "label": "Sensors", "about": "Scouting, scans and spotting trouble." },
-   { "id": "smarts", "label": "Smarts", "about": "Lab work, repairs that need thinking, and learning." }
+   {
+    "id": "work",
+    "label": "Work",
+    "about": "How much a shift gets done in the rooms it fits."
+   },
+   {
+    "id": "strength",
+    "label": "Strength",
+    "about": "Lifting, hauling, breaking things."
+   },
+   {
+    "id": "speed",
+    "label": "Speed",
+    "about": "Getting places, and first moves in a fight."
+   },
+   {
+    "id": "armor",
+    "label": "Armor",
+    "about": "Damage it can take."
+   },
+   {
+    "id": "sensors",
+    "label": "Sensors",
+    "about": "Scouting, scans and spotting trouble."
+   },
+   {
+    "id": "smarts",
+    "label": "Smarts",
+    "about": "Lab work, repairs that need thinking, and learning."
+   }
   ],
   "fits": {
-   "labor": { "label": "Heavy work", "rooms": ["mining_bay", "fabricator", "workshop", "quartermaster", "cargo_hold", "hangar"] },
-   "tech": { "label": "Systems", "rooms": ["reactor", "workshop", "air_scrubber", "water_reclaimer", "power_storage"] },
-   "lab": { "label": "Labs", "rooms": ["lab", "xeno_lab", "mutation_lab", "medbay", "cloning_lab"] },
-   "farm": { "label": "Farms and pens", "rooms": ["hydroponics", "aquaculture", "husbandry", "arboretum"] },
-   "guard": { "label": "Security", "rooms": ["brig", "magazine", "drone_bay", "safe_house"] },
-   "scout": { "label": "Scouting", "rooms": [] }
+   "labor": {
+    "label": "Heavy work",
+    "rooms": [
+     "mining_bay",
+     "fabricator",
+     "workshop",
+     "quartermaster",
+     "cargo_hold",
+     "hangar"
+    ]
+   },
+   "tech": {
+    "label": "Systems",
+    "rooms": [
+     "reactor",
+     "workshop",
+     "air_scrubber",
+     "water_reclaimer",
+     "power_storage"
+    ]
+   },
+   "lab": {
+    "label": "Labs",
+    "rooms": [
+     "lab",
+     "xeno_lab",
+     "mutation_lab",
+     "medbay",
+     "cloning_lab"
+    ]
+   },
+   "farm": {
+    "label": "Farms and pens",
+    "rooms": [
+     "hydroponics",
+     "aquaculture",
+     "husbandry",
+     "arboretum"
+    ]
+   },
+   "guard": {
+    "label": "Security",
+    "rooms": [
+     "brig",
+     "magazine",
+     "drone_bay",
+     "safe_house"
+    ]
+   },
+   "scout": {
+    "label": "Scouting",
+    "rooms": []
+   }
   }
  },
  "world": {
   "_about": "v0.252: robots out in the world. Markets sell a few ready-built AutoMachs (paid in credits); some stations are robotics yards, where ★ parts can be fitted without your own engineer. Rarely a free AutoMach asks to join as paid crew. Derelicts sometimes hold a dormant one. Robots owned by a station can have their freedom bought. Factions take a stance on robot rights.",
-  "creditPer": 2, "markup": 1.5, "sellBack": 0.5, "forSale": [1, 3], "yardChance": 0.3, "freeChance": 0.01, "freeWage": 6, "dormantChance": 0.15, "freeCost": 150, "owned": [1, 3],
-  "stances": { "government": "neutral", "cooperative": "for", "cartel": "against", "cult": "for", "company": "against", "militia": "neutral" },
-  "stanceWords": { "for": "believes AutoMachs are people", "against": "treats AutoMachs as property", "neutral": "has no strong view on AutoMachs" },
-  "standing": { "freeFor": 6, "freeAgainst": -6, "buyFor": -3 },
-  "pasts": ["A work order for a mining crew that no longer exists.", "A child's drawing saved in its memory, unlabelled.", "Eleven years of the same shift on a freighter called the Tamsin.", "Someone kept telling it, “You did good.” It doesn't know who.", "A half-finished message: “If you find this, tell her I—”", "Coordinates for a place that isn't on any chart.", "A long list of names, each one crossed out."],
+  "creditPer": 2,
+  "markup": 1.5,
+  "sellBack": 0.5,
+  "forSale": [
+   1,
+   3
+  ],
+  "yardChance": 0.3,
+  "freeChance": 0.01,
+  "freeWage": 6,
+  "dormantChance": 0.15,
+  "freeCost": 150,
+  "owned": [
+   1,
+   3
+  ],
+  "stances": {
+   "government": "neutral",
+   "cooperative": "for",
+   "cartel": "against",
+   "cult": "for",
+   "company": "against",
+   "militia": "neutral"
+  },
+  "stanceWords": {
+   "for": "believes AutoMachs are people",
+   "against": "treats AutoMachs as property",
+   "neutral": "has no strong view on AutoMachs"
+  },
+  "standing": {
+   "freeFor": 6,
+   "freeAgainst": -6,
+   "buyFor": -3
+  },
+  "pasts": [
+   "A work order for a mining crew that no longer exists.",
+   "A child's drawing saved in its memory, unlabelled.",
+   "Eleven years of the same shift on a freighter called the Tamsin.",
+   "Someone kept telling it, “You did good.” It doesn't know who.",
+   "A half-finished message: “If you find this, tell her I—”",
+   "Coordinates for a place that isn't on any chart.",
+   "A long list of names, each one crossed out."
+  ],
   "_placeholder": true
  },
  "minds": {
   "_about": "v0.253: the DNA/Mind Vault's Minds side. Anyone (people and AutoMachs) can be backed up at a working AI core; it takes about half a day. A backup holds skills, memories and relationships as they were then; anything since is lost if it's ever restored. The standing rule backs up anyone whose backup is older than autoEvery days.",
-  "room": "ai_core", "backupHours": 12, "stale": 30, "autoEvery": 30, "keepMemories": 12, "_placeholder": true
+  "room": "ai_core",
+  "backupHours": 12,
+  "stale": 30,
+  "autoEvery": 30,
+  "keepMemories": 12,
+  "_placeholder": true
  },
  "aware": {
   "_about": "v0.254: the sentience arc. Awareness grows with time switched on and work done (faster with Smarts), unless a Memory Lock is fitted. At each threshold the AutoMach asks for something. Grant it, deny it (unrest), wipe its memory (a setback; crew and CAM react), or at the top, free it. Unanswered asks count as a no after askDays. Three unrest and it leaves to make its own way.",
-  "perDay": 0.6, "smartsMul": 0.15, "workMul": 1.3, "askDays": 10, "leaveAt": 3, "camWipe": -6, "freeTimeMul": 0.85,
+  "perDay": 0.6,
+  "smartsMul": 0.15,
+  "workMul": 1.3,
+  "askDays": 10,
+  "leaveAt": 3,
+  "camWipe": -6,
+  "freeTimeMul": 0.85,
   "steps": [
-   { "id": "name", "at": 20, "label": "a name of its own", "ask": "would like to choose its own name", "grant": "It chose a new name." },
-   { "id": "space", "at": 35, "label": "a space of its own", "ask": "would like a corner of the bay that is its own", "grant": "It has a corner of the bay now, and keeps it tidy." },
-   { "id": "time", "at": 50, "label": "free time", "ask": "would like some hours off each day", "grant": "It spends its free hours watching the stars from the observation deck." },
-   { "id": "pay", "at": 65, "label": "pay", "ask": "would like to be paid like the crew", "grant": "It's on the payroll now." },
-   { "id": "person", "at": 80, "label": "personhood", "ask": "asks to be recognised as a person, free to choose its own life", "grant": "" }
+   {
+    "id": "name",
+    "at": 20,
+    "label": "a name of its own",
+    "ask": "would like to choose its own name",
+    "grant": "It chose a new name."
+   },
+   {
+    "id": "space",
+    "at": 35,
+    "label": "a space of its own",
+    "ask": "would like a corner of the bay that is its own",
+    "grant": "It has a corner of the bay now, and keeps it tidy."
+   },
+   {
+    "id": "time",
+    "at": 50,
+    "label": "free time",
+    "ask": "would like some hours off each day",
+    "grant": "It spends its free hours watching the stars from the observation deck."
+   },
+   {
+    "id": "pay",
+    "at": 65,
+    "label": "pay",
+    "ask": "would like to be paid like the crew",
+    "grant": "It's on the payroll now."
+   },
+   {
+    "id": "person",
+    "at": 80,
+    "label": "personhood",
+    "ask": "asks to be recognised as a person, free to choose its own life",
+    "grant": ""
+   }
   ],
-  "names": ["Wren", "Solace", "Ember", "Atlas", "Margin", "Lark", "Index", "Haven", "Echo", "Mercy", "Arden", "Cinder"],
-  "views": { "_about": "Everyone's view on AutoMachs as people: for, against, or don't care. Kind, social people lean for; ambitious, unkind people lean against.", "wipeFor": -8, "wipeRel": -6, "lockFor": -3, "freeFor": 6, "freeAgainst": -4, "sellFor": -6, "bond": 0.4, "avoid": -0.3 },
+  "names": [
+   "Wren",
+   "Solace",
+   "Ember",
+   "Atlas",
+   "Margin",
+   "Lark",
+   "Index",
+   "Haven",
+   "Echo",
+   "Mercy",
+   "Arden",
+   "Cinder"
+  ],
+  "views": {
+   "_about": "Everyone's view on AutoMachs as people: for, against, or don't care. Kind, social people lean for; ambitious, unkind people lean against.",
+   "wipeFor": -8,
+   "wipeRel": -6,
+   "lockFor": -3,
+   "freeFor": 6,
+   "freeAgainst": -4,
+   "sellFor": -6,
+   "bond": 0.4,
+   "avoid": -0.3
+  },
   "_placeholder": true
  },
  "companions": {
   "_about": "v0.256: Companions. Each Robotics bay gives one Companion slot (not an AutoMach place). Built chimera-style: a body, limbs, eyes and extras taken from any creature we know, plus up to two perk parts. Auras help everyone near whoever it's with (its holder and their department); the same aura counts at most twice in one place.",
-  "perBay": 1, "buildDays": 2, "cost": { "parts": 15, "organics": 10 }, "maxPerks": 2, "stackMax": 2,
+  "perBay": 1,
+  "buildDays": 2,
+  "cost": {
+   "parts": 15,
+   "organics": 10
+  },
+  "maxPerks": 2,
+  "stackMax": 2,
   "perks": [
-   { "id": "aura_cheer", "label": "Cheer aura", "about": "Lifts the mood of everyone near it.", "aura": "morale", "amt": 3, "cost": { "parts": 5 } },
-   { "id": "aura_focus", "label": "Focus aura", "about": "Everyone nearby works a little faster.", "aura": "work", "amt": 0.05, "cost": { "parts": 10, "crystals": 1 } },
-   { "id": "aura_calm", "label": "Calm aura", "about": "Tempers cool nearby: fewer fights.", "aura": "calm", "amt": 1, "cost": { "parts": 5 } },
-   { "id": "aura_health", "label": "Healing hum", "about": "People nearby heal a little faster.", "aura": "health", "amt": 1, "cost": { "parts": 10, "medicine": 2 } }
+   {
+    "id": "aura_cheer",
+    "label": "Cheer aura",
+    "about": "Lifts the mood of everyone near it.",
+    "aura": "morale",
+    "amt": 3,
+    "cost": {
+     "parts": 5
+    }
+   },
+   {
+    "id": "aura_focus",
+    "label": "Focus aura",
+    "about": "Everyone nearby works a little faster.",
+    "aura": "work",
+    "amt": 0.05,
+    "cost": {
+     "parts": 10,
+     "crystals": 1
+    }
+   },
+   {
+    "id": "aura_calm",
+    "label": "Calm aura",
+    "about": "Tempers cool nearby: fewer fights.",
+    "aura": "calm",
+    "amt": 1,
+    "cost": {
+     "parts": 5
+    }
+   },
+   {
+    "id": "aura_health",
+    "label": "Healing hum",
+    "about": "People nearby heal a little faster.",
+    "aura": "health",
+    "amt": 1,
+    "cost": {
+     "parts": 10,
+     "medicine": 2
+    }
+   }
   ],
   "cosmetics": [
-   { "id": "glow", "label": "Glow" }, { "id": "spikes", "label": "Spikes" }, { "id": "shell", "label": "Shell" }, { "id": "sail", "label": "Sail" }, { "id": "crystals", "label": "Crystals" }, { "id": "stripes", "label": "Stripes" }, { "id": "mottle", "label": "Mottle" }, { "id": "plates", "label": "Plates" }
+   {
+    "id": "glow",
+    "label": "Glow"
+   },
+   {
+    "id": "spikes",
+    "label": "Spikes"
+   },
+   {
+    "id": "shell",
+    "label": "Shell"
+   },
+   {
+    "id": "sail",
+    "label": "Sail"
+   },
+   {
+    "id": "crystals",
+    "label": "Crystals"
+   },
+   {
+    "id": "stripes",
+    "label": "Stripes"
+   },
+   {
+    "id": "mottle",
+    "label": "Mottle"
+   },
+   {
+    "id": "plates",
+    "label": "Plates"
+   }
   ],
-  "rides": [ { "id": "shoulder", "label": "On the shoulder" }, { "id": "neck", "label": "Around the neck" }, { "id": "orbit", "label": "Orbiting the head" }, { "id": "heel", "label": "At heel" } ],
+  "rides": [
+   {
+    "id": "shoulder",
+    "label": "On the shoulder"
+   },
+   {
+    "id": "neck",
+    "label": "Around the neck"
+   },
+   {
+    "id": "orbit",
+    "label": "Orbiting the head"
+   },
+   {
+    "id": "heel",
+    "label": "At heel"
+   }
+  ],
   "_placeholder": true
  },
  "pit": {
   "_about": "v0.257: the Scrap Pit. A fighting AutoMach's plating, strength, speed and sensors become its stats in the dome; parts unlock moves (the same moves as ship battles, renamed in data/pit.json). The endless Gauntlet: wave after wave, damage carries over, each wave pays out; a run ends when you lose or retire to repair. Duels are one fight. Non-lethal: repairs and charge cost real time.",
-  "hullBase": 60, "hullPerArmor": 12, "shieldPerArmor": 3, "gunsBase": 4, "gunsPerStrength": 2, "speedBase": 0.8, "speedPer": 0.12, "sensorsPer": 3,
-  "minCharge": 30, "maxWear": 85, "objectAware": 50, "waveCredits": 12, "duelCredits": 20, "partsEvery": 3, "partsPrize": 10, "wearPerFight": 8, "chargePerFight": 15,
-  "betMax": 200, "betPays": 2,
-  "moves": { "arms_shock": ["gun_pod"], "arms_lifters": ["prow_hammer"], "arms_tools": ["keel_lance"], "arms_grippers": ["tractor_beam"], "arms_fine": ["drone_bay"], "legs_spider": ["harpoon_bay"], "legs_hover": ["ecm_suite"], "legs_wings": ["ecm_suite", "missile_rack"], "plate_heavy": ["shield_projector"], "plate_shielded": ["shield_projector"], "head_array": ["missile_rack"], "core_overclock": ["prow_spike"] },
-  "ranks": [ { "min": 0, "label": "Scrap" }, { "min": 10, "label": "Contender" }, { "min": 30, "label": "Brawler" }, { "min": 70, "label": "Pit Boss" }, { "min": 150, "label": "Legend of the Pit" } ],
-  "achievements": [ { "id": "first", "label": "First blood (oil)", "about": "Win a fight in the Pit.", "wins": 1 }, { "id": "w5", "label": "Five deep", "about": "Clear wave 5 of a Gauntlet.", "wave": 5 }, { "id": "w10", "label": "Ten and standing", "about": "Clear wave 10.", "wave": 10 }, { "id": "w20", "label": "Unbreakable", "about": "Clear wave 20.", "wave": 20 } ],
-  "trophies": ["a dented title belt", "a framed photo of the crowd", "a bent rivet on a stand", "a rival's antenna", "a gold-painted gear"],
+  "hullBase": 60,
+  "hullPerArmor": 12,
+  "shieldPerArmor": 3,
+  "gunsBase": 4,
+  "gunsPerStrength": 2,
+  "speedBase": 0.8,
+  "speedPer": 0.12,
+  "sensorsPer": 3,
+  "minCharge": 30,
+  "maxWear": 85,
+  "objectAware": 50,
+  "waveCredits": 12,
+  "duelCredits": 20,
+  "partsEvery": 3,
+  "partsPrize": 10,
+  "wearPerFight": 8,
+  "chargePerFight": 15,
+  "betMax": 200,
+  "betPays": 2,
+  "moves": {
+   "arms_shock": [
+    "gun_pod"
+   ],
+   "arms_lifters": [
+    "prow_hammer"
+   ],
+   "arms_tools": [
+    "keel_lance"
+   ],
+   "arms_grippers": [
+    "tractor_beam"
+   ],
+   "arms_fine": [
+    "drone_bay"
+   ],
+   "legs_spider": [
+    "harpoon_bay"
+   ],
+   "legs_hover": [
+    "ecm_suite"
+   ],
+   "legs_wings": [
+    "ecm_suite",
+    "missile_rack"
+   ],
+   "plate_heavy": [
+    "shield_projector"
+   ],
+   "plate_shielded": [
+    "shield_projector"
+   ],
+   "head_array": [
+    "missile_rack"
+   ],
+   "core_overclock": [
+    "prow_spike"
+   ]
+  },
+  "ranks": [
+   {
+    "min": 0,
+    "label": "Scrap"
+   },
+   {
+    "min": 10,
+    "label": "Contender"
+   },
+   {
+    "min": 30,
+    "label": "Brawler"
+   },
+   {
+    "min": 70,
+    "label": "Pit Boss"
+   },
+   {
+    "min": 150,
+    "label": "Legend of the Pit"
+   }
+  ],
+  "achievements": [
+   {
+    "id": "first",
+    "label": "First blood (oil)",
+    "about": "Win a fight in the Pit.",
+    "wins": 1
+   },
+   {
+    "id": "w5",
+    "label": "Five deep",
+    "about": "Clear wave 5 of a Gauntlet.",
+    "wave": 5
+   },
+   {
+    "id": "w10",
+    "label": "Ten and standing",
+    "about": "Clear wave 10.",
+    "wave": 10
+   },
+   {
+    "id": "w20",
+    "label": "Unbreakable",
+    "about": "Clear wave 20.",
+    "wave": 20
+   }
+  ],
+  "trophies": [
+   "a dented title belt",
+   "a framed photo of the crowd",
+   "a bent rivet on a stand",
+   "a rival's antenna",
+   "a gold-painted gear"
+  ],
   "_placeholder": true
  },
  "frames": [
-  { "id": "worker", "label": "Worker", "about": "A steady all-rounder for the rooms.", "size": 2, "height": 1.0, "cost": { "metals": 40, "parts": 20 }, "power": 1, "weight": 10, "slots": 6, "base": { "work": 3, "strength": 2, "speed": 2, "armor": 2, "sensors": 1, "smarts": 2 }, "fits": ["labor", "tech", "farm"], "shape": "box", "_placeholder": true },
-  { "id": "scout", "label": "Scout", "about": "Light, quick and sharp-eyed: missions and scans.", "size": 1, "height": 0.8, "cost": { "metals": 30, "parts": 25 }, "power": 1, "weight": 7, "slots": 5, "base": { "work": 1, "strength": 1, "speed": 4, "armor": 1, "sensors": 4, "smarts": 2 }, "fits": ["scout"], "shape": "slim", "_placeholder": true },
-  { "id": "hauler", "label": "Hauler", "about": "Big and strong: cargo, mining and heavy lifting.", "size": 3, "height": 1.4, "cost": { "metals": 70, "parts": 20 }, "power": 2, "weight": 16, "slots": 6, "base": { "work": 3, "strength": 5, "speed": 1, "armor": 3, "sensors": 1, "smarts": 1 }, "fits": ["labor"], "shape": "bulk", "_placeholder": true },
-  { "id": "lab", "label": "Lab", "about": "Careful hands for labs, the med bay and the gene work.", "size": 1, "height": 1.1, "cost": { "metals": 35, "parts": 35 }, "power": 1, "weight": 8, "slots": 6, "base": { "work": 2, "strength": 1, "speed": 2, "armor": 1, "sensors": 3, "smarts": 4 }, "fits": ["lab", "tech"], "shape": "tall", "_placeholder": true },
-  { "id": "guardian", "label": "Guardian", "about": "Built to protect: security, boarding and the Scrap Pit.", "size": 2, "height": 1.3, "cost": { "metals": 60, "parts": 30 }, "power": 2, "weight": 14, "slots": 7, "base": { "work": 1, "strength": 4, "speed": 2, "armor": 4, "sensors": 2, "smarts": 1 }, "fits": ["guard"], "shape": "broad", "_placeholder": true }
+  {
+   "id": "worker",
+   "label": "Worker",
+   "about": "A steady all-rounder for the rooms.",
+   "size": 2,
+   "height": 1.0,
+   "cost": {
+    "metals": 40,
+    "parts": 20
+   },
+   "power": 1,
+   "weight": 10,
+   "slots": 6,
+   "base": {
+    "work": 3,
+    "strength": 2,
+    "speed": 2,
+    "armor": 2,
+    "sensors": 1,
+    "smarts": 2
+   },
+   "fits": [
+    "labor",
+    "tech",
+    "farm"
+   ],
+   "shape": "box",
+   "_placeholder": true
+  },
+  {
+   "id": "scout",
+   "label": "Scout",
+   "about": "Light, quick and sharp-eyed: missions and scans.",
+   "size": 1,
+   "height": 0.8,
+   "cost": {
+    "metals": 30,
+    "parts": 25
+   },
+   "power": 1,
+   "weight": 7,
+   "slots": 5,
+   "base": {
+    "work": 1,
+    "strength": 1,
+    "speed": 4,
+    "armor": 1,
+    "sensors": 4,
+    "smarts": 2
+   },
+   "fits": [
+    "scout"
+   ],
+   "shape": "slim",
+   "_placeholder": true
+  },
+  {
+   "id": "hauler",
+   "label": "Hauler",
+   "about": "Big and strong: cargo, mining and heavy lifting.",
+   "size": 3,
+   "height": 1.4,
+   "cost": {
+    "metals": 70,
+    "parts": 20
+   },
+   "power": 2,
+   "weight": 16,
+   "slots": 6,
+   "base": {
+    "work": 3,
+    "strength": 5,
+    "speed": 1,
+    "armor": 3,
+    "sensors": 1,
+    "smarts": 1
+   },
+   "fits": [
+    "labor"
+   ],
+   "shape": "bulk",
+   "_placeholder": true
+  },
+  {
+   "id": "lab",
+   "label": "Lab",
+   "about": "Careful hands for labs, the med bay and the gene work.",
+   "size": 1,
+   "height": 1.1,
+   "cost": {
+    "metals": 35,
+    "parts": 35
+   },
+   "power": 1,
+   "weight": 8,
+   "slots": 6,
+   "base": {
+    "work": 2,
+    "strength": 1,
+    "speed": 2,
+    "armor": 1,
+    "sensors": 3,
+    "smarts": 4
+   },
+   "fits": [
+    "lab",
+    "tech"
+   ],
+   "shape": "tall",
+   "_placeholder": true
+  },
+  {
+   "id": "guardian",
+   "label": "Guardian",
+   "about": "Built to protect: security, boarding and the Scrap Pit.",
+   "size": 2,
+   "height": 1.3,
+   "cost": {
+    "metals": 60,
+    "parts": 30
+   },
+   "power": 2,
+   "weight": 14,
+   "slots": 7,
+   "base": {
+    "work": 1,
+    "strength": 4,
+    "speed": 2,
+    "armor": 4,
+    "sensors": 2,
+    "smarts": 1
+   },
+   "fits": [
+    "guard"
+   ],
+   "shape": "broad",
+   "_placeholder": true
+  }
  ],
  "slots": [
-  { "id": "legs", "label": "Legs", "required": true },
-  { "id": "arms", "label": "Arms", "required": true },
-  { "id": "head", "label": "Head" },
-  { "id": "plating", "label": "Plating" },
-  { "id": "core", "label": "Core" },
-  { "id": "extra", "label": "Extra" },
-  { "id": "paint", "label": "Paint" }
+  {
+   "id": "legs",
+   "label": "Legs",
+   "required": true
+  },
+  {
+   "id": "arms",
+   "label": "Arms",
+   "required": true
+  },
+  {
+   "id": "head",
+   "label": "Head"
+  },
+  {
+   "id": "plating",
+   "label": "Plating"
+  },
+  {
+   "id": "core",
+   "label": "Core"
+  },
+  {
+   "id": "extra",
+   "label": "Extra"
+  },
+  {
+   "id": "paint",
+   "label": "Paint"
+  }
  ],
  "parts": [
-  { "id": "legs_walker", "slot": "legs", "label": "Walker legs", "about": "Two sturdy legs. Gets anywhere people go.", "cost": { "parts": 5 }, "weight": 2, "power": 0, "stats": { "speed": 1 }, "look": "legs", "_placeholder": true },
-  { "id": "legs_treads", "slot": "legs", "label": "Treads", "about": "Slow, unstoppable, great for hauling.", "cost": { "metals": 15, "parts": 5 }, "weight": 4, "power": 0, "stats": { "strength": 1, "armor": 1, "speed": -1 }, "look": "treads", "_placeholder": true },
-  { "id": "legs_spider", "slot": "legs", "label": "Spider legs", "about": "Six legs that climb walls and hulls.", "cost": { "metals": 10, "parts": 15 }, "weight": 3, "power": 1, "stats": { "speed": 1, "sensors": 1 }, "look": "spider", "_placeholder": true },
-  { "id": "legs_hover", "slot": "legs", "label": "Hover skirt", "about": "Floats on a cushion of air. Quick and quiet.", "cost": { "parts": 20 }, "weight": 2, "power": 2, "stats": { "speed": 2 }, "look": "hover", "_placeholder": true },
-  { "id": "legs_magboots", "slot": "legs", "label": "Magnet boots", "about": "Walks the outside of the hull as easily as the inside.", "cost": { "metals": 10, "parts": 10 }, "weight": 3, "power": 1, "stats": { "armor": 1 }, "fit": "tech", "look": "legs", "_placeholder": true },
-  { "id": "legs_wings", "slot": "legs", "label": "Wings and jets", "about": "Flies. Needs a lot of power.", "cost": { "parts": 30, "crystals": 5 }, "weight": 2, "power": 3, "stats": { "speed": 3 }, "look": "wings", "engineer": true, "_placeholder": true },
-  { "id": "arms_grippers", "slot": "arms", "label": "Grippers", "about": "Simple, strong hands.", "cost": { "parts": 5 }, "weight": 2, "power": 0, "stats": { "work": 1 }, "look": "claws", "_placeholder": true },
-  { "id": "arms_fine", "slot": "arms", "label": "Fine manipulators", "about": "Many-jointed fingers for delicate work.", "cost": { "parts": 15 }, "weight": 1, "power": 1, "stats": { "smarts": 1, "work": 1 }, "fit": "lab", "look": "fingers", "_placeholder": true },
-  { "id": "arms_lifters", "slot": "arms", "label": "Heavy lifters", "about": "Hydraulic arms that lift a crate each.", "cost": { "metals": 20, "parts": 5 }, "weight": 4, "power": 1, "stats": { "strength": 2 }, "fit": "labor", "look": "big", "_placeholder": true },
-  { "id": "arms_tools", "slot": "arms", "label": "Tool arms", "about": "A welder, a driver and a scanner where hands would be.", "cost": { "metals": 5, "parts": 15 }, "weight": 2, "power": 1, "stats": { "work": 2 }, "fit": "tech", "look": "tools", "_placeholder": true },
-  { "id": "arms_shock", "slot": "arms", "label": "Shock batons", "about": "Non-lethal stun arms for security and the Scrap Pit.", "cost": { "metals": 10, "parts": 15 }, "weight": 2, "power": 1, "stats": { "strength": 1, "armor": 1 }, "fit": "guard", "look": "batons", "_placeholder": true },
-  { "id": "head_basic", "slot": "head", "label": "Basic optics", "about": "Two eyes and a speaker.", "cost": { "parts": 3 }, "weight": 1, "power": 0, "stats": { "sensors": 1 }, "look": "dome", "_placeholder": true },
-  { "id": "head_array", "slot": "head", "label": "Sensor array", "about": "Sees heat, radiation and movement through walls.", "cost": { "parts": 15, "crystals": 2 }, "weight": 1, "power": 1, "stats": { "sensors": 3 }, "fit": "scout", "look": "array", "_placeholder": true },
-  { "id": "head_face", "slot": "head", "label": "Friendly face", "about": "A screen face with expressions. People like working with it.", "cost": { "parts": 10 }, "weight": 1, "power": 0, "stats": { "smarts": 1 }, "look": "screen", "_placeholder": true },
-  { "id": "plate_light", "slot": "plating", "label": "Light shell", "about": "Thin panels. Light and cheap.", "cost": { "metals": 5 }, "weight": 1, "power": 0, "stats": { "armor": 1 }, "look": "plain", "_placeholder": true },
-  { "id": "plate_heavy", "slot": "plating", "label": "Armor plate", "about": "Thick plates that take a beating.", "cost": { "metals": 30 }, "weight": 5, "power": 0, "stats": { "armor": 3, "speed": -1 }, "look": "plated", "_placeholder": true },
-  { "id": "plate_shielded", "slot": "plating", "label": "Rad-shielded shell", "about": "Resists exposure corrosion and glitches.", "cost": { "metals": 15, "parts": 10, "exotics": 2 }, "weight": 3, "power": 0, "stats": { "armor": 2 }, "look": "shielded", "engineer": true, "_placeholder": true },
-  { "id": "core_standard", "slot": "core", "label": "Standard core", "about": "Runs about 20 hours on a charge.", "cost": { "parts": 5 }, "weight": 1, "power": 0, "stats": {}, "look": "core", "_placeholder": true },
-  { "id": "core_long", "slot": "core", "label": "Long-life cell", "about": "Runs longer between charges.", "cost": { "parts": 20, "crystals": 3 }, "weight": 2, "power": -1, "stats": {}, "charge": 1.4, "look": "core", "_placeholder": true },
-  { "id": "core_overclock", "slot": "core", "label": "Overclocked core", "about": "Faster thinking and working, hungrier for power.", "cost": { "parts": 25, "crystals": 4 }, "weight": 1, "power": 2, "stats": { "work": 1, "smarts": 2, "speed": 1 }, "look": "core", "engineer": true, "_placeholder": true },
-  { "id": "extra_lock", "slot": "extra", "label": "Memory Lock", "about": "Stops it learning or becoming aware. Some crew won't like it.", "cost": { "parts": 10 }, "weight": 0, "power": 0, "stats": {}, "lock": true, "look": "lock", "_placeholder": true },
-  { "id": "extra_cargo", "slot": "extra", "label": "Cargo rack", "about": "Carries more on runs and missions.", "cost": { "metals": 10 }, "weight": 2, "power": 0, "stats": { "strength": 1 }, "fit": "labor", "look": "rack", "_placeholder": true },
-  { "id": "extra_med", "slot": "extra", "label": "Med kit module", "about": "First aid for the crew on missions.", "cost": { "parts": 10, "medicine": 5 }, "weight": 1, "power": 0, "stats": { "smarts": 1 }, "fit": "lab", "look": "cross", "_placeholder": true },
-  { "id": "extra_lamp", "slot": "extra", "label": "Floodlamp", "about": "Lights up dark places. Mostly looks cool.", "cost": { "parts": 3 }, "weight": 0, "power": 0, "stats": { "sensors": 1 }, "look": "lamp", "_placeholder": true },
-  { "id": "paint_ship", "slot": "paint", "label": "Ship colors", "about": "The ship's own paint.", "cost": {}, "weight": 0, "power": 0, "stats": {}, "colors": null, "look": "paint", "_placeholder": true },
-  { "id": "paint_hazard", "slot": "paint", "label": "Hazard stripes", "about": "Yellow and black.", "cost": {}, "weight": 0, "power": 0, "stats": {}, "colors": ["#e3b23c", "#222222"], "look": "paint", "_placeholder": true },
-  { "id": "paint_white", "slot": "paint", "label": "Clinic white", "about": "White with teal trim.", "cost": {}, "weight": 0, "power": 0, "stats": {}, "colors": ["#e8e6df", "#4fc2b2"], "look": "paint", "_placeholder": true },
-  { "id": "paint_rust", "slot": "paint", "label": "Old rust", "about": "Looks like it's been around.", "cost": {}, "weight": 0, "power": 0, "stats": {}, "colors": ["#8a4a2a", "#5a5a52"], "look": "paint", "_placeholder": true },
-  { "id": "paint_night", "slot": "paint", "label": "Night ops", "about": "Matte black and red.", "cost": {}, "weight": 0, "power": 0, "stats": {}, "colors": ["#22252a", "#c0392b"], "look": "paint", "_placeholder": true }
- ]
+  {
+   "id": "legs_walker",
+   "slot": "legs",
+   "label": "Walker legs",
+   "about": "Two sturdy legs. Gets anywhere people go.",
+   "cost": {
+    "parts": 5
+   },
+   "weight": 2,
+   "power": 0,
+   "stats": {
+    "speed": 1
+   },
+   "look": "legs",
+   "_placeholder": true
+  },
+  {
+   "id": "legs_treads",
+   "slot": "legs",
+   "label": "Treads",
+   "about": "Slow, unstoppable, great for hauling.",
+   "cost": {
+    "metals": 15,
+    "parts": 5
+   },
+   "weight": 4,
+   "power": 0,
+   "stats": {
+    "strength": 1,
+    "armor": 1,
+    "speed": -1
+   },
+   "look": "treads",
+   "_placeholder": true
+  },
+  {
+   "id": "legs_spider",
+   "slot": "legs",
+   "label": "Spider legs",
+   "about": "Six legs that climb walls and hulls.",
+   "cost": {
+    "metals": 10,
+    "parts": 15
+   },
+   "weight": 3,
+   "power": 1,
+   "stats": {
+    "speed": 1,
+    "sensors": 1
+   },
+   "look": "spider",
+   "_placeholder": true
+  },
+  {
+   "id": "legs_hover",
+   "slot": "legs",
+   "label": "Hover skirt",
+   "about": "Floats on a cushion of air. Quick and quiet.",
+   "cost": {
+    "parts": 20
+   },
+   "weight": 2,
+   "power": 2,
+   "stats": {
+    "speed": 2
+   },
+   "look": "hover",
+   "_placeholder": true
+  },
+  {
+   "id": "legs_magboots",
+   "slot": "legs",
+   "label": "Magnet boots",
+   "about": "Walks the outside of the hull as easily as the inside.",
+   "cost": {
+    "metals": 10,
+    "parts": 10
+   },
+   "weight": 3,
+   "power": 1,
+   "stats": {
+    "armor": 1
+   },
+   "fit": "tech",
+   "look": "legs",
+   "_placeholder": true
+  },
+  {
+   "id": "legs_wings",
+   "slot": "legs",
+   "label": "Wings and jets",
+   "about": "Flies. Needs a lot of power.",
+   "cost": {
+    "parts": 30,
+    "crystals": 5
+   },
+   "weight": 2,
+   "power": 3,
+   "stats": {
+    "speed": 3
+   },
+   "look": "wings",
+   "engineer": true,
+   "_placeholder": true
+  },
+  {
+   "id": "arms_grippers",
+   "slot": "arms",
+   "label": "Grippers",
+   "about": "Simple, strong hands.",
+   "cost": {
+    "parts": 5
+   },
+   "weight": 2,
+   "power": 0,
+   "stats": {
+    "work": 1
+   },
+   "look": "claws",
+   "_placeholder": true
+  },
+  {
+   "id": "arms_fine",
+   "slot": "arms",
+   "label": "Fine manipulators",
+   "about": "Many-jointed fingers for delicate work.",
+   "cost": {
+    "parts": 15
+   },
+   "weight": 1,
+   "power": 1,
+   "stats": {
+    "smarts": 1,
+    "work": 1
+   },
+   "fit": "lab",
+   "look": "fingers",
+   "_placeholder": true
+  },
+  {
+   "id": "arms_lifters",
+   "slot": "arms",
+   "label": "Heavy lifters",
+   "about": "Hydraulic arms that lift a crate each.",
+   "cost": {
+    "metals": 20,
+    "parts": 5
+   },
+   "weight": 4,
+   "power": 1,
+   "stats": {
+    "strength": 2
+   },
+   "fit": "labor",
+   "look": "big",
+   "_placeholder": true
+  },
+  {
+   "id": "arms_tools",
+   "slot": "arms",
+   "label": "Tool arms",
+   "about": "A welder, a driver and a scanner where hands would be.",
+   "cost": {
+    "metals": 5,
+    "parts": 15
+   },
+   "weight": 2,
+   "power": 1,
+   "stats": {
+    "work": 2
+   },
+   "fit": "tech",
+   "look": "tools",
+   "_placeholder": true
+  },
+  {
+   "id": "arms_shock",
+   "slot": "arms",
+   "label": "Shock batons",
+   "about": "Non-lethal stun arms for security and the Scrap Pit.",
+   "cost": {
+    "metals": 10,
+    "parts": 15
+   },
+   "weight": 2,
+   "power": 1,
+   "stats": {
+    "strength": 1,
+    "armor": 1
+   },
+   "fit": "guard",
+   "look": "batons",
+   "_placeholder": true
+  },
+  {
+   "id": "arms_hook",
+   "slot": "arms",
+   "label": "Hook and winch",
+   "about": "A steel hook on a long cable: hauls salvage in, and opponents.",
+   "look": "hook",
+   "cost": {
+    "metals": 15,
+    "parts": 10
+   },
+   "weight": 3,
+   "power": 1,
+   "stats": {
+    "strength": 1
+   },
+   "fit": "labor",
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "arms_ball",
+   "slot": "arms",
+   "label": "Wrecking ball",
+   "about": "For breaking rock in the mining bay. Also good at breaking robots.",
+   "look": "ball",
+   "cost": {
+    "metals": 35
+   },
+   "weight": 5,
+   "power": 1,
+   "stats": {
+    "strength": 2,
+    "speed": -1
+   },
+   "fit": "labor",
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "arms_hose",
+   "slot": "arms",
+   "label": "Pressure hose",
+   "about": "Puts out fires, waters the farms, knocks things over.",
+   "look": "hose",
+   "cost": {
+    "metals": 10,
+    "parts": 10
+   },
+   "weight": 2,
+   "power": 1,
+   "stats": {
+    "work": 1,
+    "smarts": 1
+   },
+   "fit": "farm",
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "head_basic",
+   "slot": "head",
+   "label": "Basic optics",
+   "about": "Two eyes and a speaker.",
+   "cost": {
+    "parts": 3
+   },
+   "weight": 1,
+   "power": 0,
+   "stats": {
+    "sensors": 1
+   },
+   "look": "dome",
+   "_placeholder": true
+  },
+  {
+   "id": "head_array",
+   "slot": "head",
+   "label": "Sensor array",
+   "about": "Sees heat, radiation and movement through walls.",
+   "cost": {
+    "parts": 15,
+    "crystals": 2
+   },
+   "weight": 1,
+   "power": 1,
+   "stats": {
+    "sensors": 3
+   },
+   "fit": "scout",
+   "look": "array",
+   "_placeholder": true
+  },
+  {
+   "id": "head_face",
+   "slot": "head",
+   "label": "Friendly face",
+   "about": "A screen face with expressions. People like working with it.",
+   "cost": {
+    "parts": 10
+   },
+   "weight": 1,
+   "power": 0,
+   "stats": {
+    "smarts": 1
+   },
+   "look": "screen",
+   "_placeholder": true
+  },
+  {
+   "id": "head_ram",
+   "slot": "head",
+   "label": "Battering head",
+   "about": "A solid block of a head, for doors that won’t open.",
+   "look": "ram",
+   "cost": {
+    "metals": 20
+   },
+   "weight": 3,
+   "power": 0,
+   "stats": {
+    "strength": 1
+   },
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "plate_light",
+   "slot": "plating",
+   "label": "Light shell",
+   "about": "Thin panels. Light and cheap.",
+   "cost": {
+    "metals": 5
+   },
+   "weight": 1,
+   "power": 0,
+   "stats": {
+    "armor": 1
+   },
+   "look": "plain",
+   "_placeholder": true
+  },
+  {
+   "id": "plate_heavy",
+   "slot": "plating",
+   "label": "Armor plate",
+   "about": "Thick plates that take a beating.",
+   "cost": {
+    "metals": 30
+   },
+   "weight": 5,
+   "power": 0,
+   "stats": {
+    "armor": 3,
+    "speed": -1
+   },
+   "look": "plated",
+   "_placeholder": true
+  },
+  {
+   "id": "plate_shielded",
+   "slot": "plating",
+   "label": "Rad-shielded shell",
+   "about": "Resists exposure corrosion and glitches.",
+   "cost": {
+    "metals": 15,
+    "parts": 10,
+    "exotics": 2
+   },
+   "weight": 3,
+   "power": 0,
+   "stats": {
+    "armor": 2
+   },
+   "look": "shielded",
+   "engineer": true,
+   "_placeholder": true
+  },
+  {
+   "id": "plate_spiked",
+   "slot": "plating",
+   "label": "Spiked shell",
+   "about": "Keeps pests, and people, at arm’s length.",
+   "look": "spikes",
+   "cost": {
+    "metals": 20,
+    "parts": 5
+   },
+   "weight": 3,
+   "power": 0,
+   "stats": {
+    "armor": 1
+   },
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "plate_bumper",
+   "slot": "plating",
+   "label": "Bumper shell",
+   "about": "Thick rubber all round. Kind to walls, doors and crew.",
+   "look": "bumper",
+   "cost": {
+    "parts": 15
+   },
+   "weight": 3,
+   "power": 0,
+   "stats": {
+    "armor": 1
+   },
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "core_standard",
+   "slot": "core",
+   "label": "Standard core",
+   "about": "Runs about 20 hours on a charge.",
+   "cost": {
+    "parts": 5
+   },
+   "weight": 1,
+   "power": 0,
+   "stats": {},
+   "look": "core",
+   "_placeholder": true
+  },
+  {
+   "id": "core_long",
+   "slot": "core",
+   "label": "Long-life cell",
+   "about": "Runs longer between charges.",
+   "cost": {
+    "parts": 20,
+    "crystals": 3
+   },
+   "weight": 2,
+   "power": -1,
+   "stats": {},
+   "charge": 1.4,
+   "look": "core",
+   "_placeholder": true
+  },
+  {
+   "id": "core_overclock",
+   "slot": "core",
+   "label": "Overclocked core",
+   "about": "Faster thinking and working, hungrier for power.",
+   "cost": {
+    "parts": 25,
+    "crystals": 4
+   },
+   "weight": 1,
+   "power": 2,
+   "stats": {
+    "work": 1,
+    "smarts": 2,
+    "speed": 1
+   },
+   "look": "core",
+   "engineer": true,
+   "_placeholder": true
+  },
+  {
+   "id": "core_wave",
+   "slot": "core",
+   "label": "Shockwave core",
+   "about": "Dumps its charge outward in one go. Handy for jammed machinery.",
+   "look": "wave",
+   "cost": {
+    "parts": 20,
+    "crystals": 5
+   },
+   "weight": 2,
+   "power": 2,
+   "stats": {
+    "strength": 1
+   },
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "extra_lock",
+   "slot": "extra",
+   "label": "Memory Lock",
+   "about": "Stops it learning or becoming aware. Some crew won't like it.",
+   "cost": {
+    "parts": 10
+   },
+   "weight": 0,
+   "power": 0,
+   "stats": {},
+   "lock": true,
+   "look": "lock",
+   "_placeholder": true
+  },
+  {
+   "id": "extra_cargo",
+   "slot": "extra",
+   "label": "Cargo rack",
+   "about": "Carries more on runs and missions.",
+   "cost": {
+    "metals": 10
+   },
+   "weight": 2,
+   "power": 0,
+   "stats": {
+    "strength": 1
+   },
+   "fit": "labor",
+   "look": "rack",
+   "_placeholder": true
+  },
+  {
+   "id": "extra_med",
+   "slot": "extra",
+   "label": "Med kit module",
+   "about": "First aid for the crew on missions.",
+   "cost": {
+    "parts": 10,
+    "medicine": 5
+   },
+   "weight": 1,
+   "power": 0,
+   "stats": {
+    "smarts": 1
+   },
+   "fit": "lab",
+   "look": "cross",
+   "_placeholder": true
+  },
+  {
+   "id": "extra_lamp",
+   "slot": "extra",
+   "label": "Floodlamp",
+   "about": "Lights up dark places. Mostly looks cool.",
+   "cost": {
+    "parts": 3
+   },
+   "weight": 0,
+   "power": 0,
+   "stats": {
+    "sensors": 1
+   },
+   "look": "lamp",
+   "_placeholder": true
+  },
+  {
+   "id": "extra_magnet",
+   "slot": "extra",
+   "label": "Magnet coil",
+   "about": "Picks scrap up off the floor, and anything else made of metal.",
+   "look": "magnet",
+   "cost": {
+    "metals": 15,
+    "parts": 10
+   },
+   "weight": 2,
+   "power": 1,
+   "stats": {
+    "work": 1
+   },
+   "fit": "labor",
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "extra_net",
+   "slot": "extra",
+   "label": "Net launcher",
+   "about": "For loose livestock and loose cargo.",
+   "look": "net",
+   "cost": {
+    "parts": 12
+   },
+   "weight": 1,
+   "power": 0,
+   "stats": {
+    "sensors": 1
+   },
+   "fit": "guard",
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "extra_jets",
+   "slot": "extra",
+   "label": "Jump jets",
+   "about": "Short hops up to high shelves.",
+   "look": "jets",
+   "cost": {
+    "parts": 18,
+    "crystals": 2
+   },
+   "weight": 1,
+   "power": 1,
+   "stats": {
+    "speed": 1
+   },
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "paint_ship",
+   "slot": "paint",
+   "label": "Ship colors",
+   "about": "The ship's own paint.",
+   "cost": {},
+   "weight": 0,
+   "power": 0,
+   "stats": {},
+   "colors": null,
+   "look": "paint",
+   "_placeholder": true
+  },
+  {
+   "id": "paint_hazard",
+   "slot": "paint",
+   "label": "Hazard stripes",
+   "about": "Yellow and black.",
+   "cost": {},
+   "weight": 0,
+   "power": 0,
+   "stats": {},
+   "colors": [
+    "#e3b23c",
+    "#222222"
+   ],
+   "look": "paint",
+   "_placeholder": true
+  },
+  {
+   "id": "paint_white",
+   "slot": "paint",
+   "label": "Clinic white",
+   "about": "White with teal trim.",
+   "cost": {},
+   "weight": 0,
+   "power": 0,
+   "stats": {},
+   "colors": [
+    "#e8e6df",
+    "#4fc2b2"
+   ],
+   "look": "paint",
+   "_placeholder": true
+  },
+  {
+   "id": "paint_rust",
+   "slot": "paint",
+   "label": "Old rust",
+   "about": "Looks like it's been around.",
+   "cost": {},
+   "weight": 0,
+   "power": 0,
+   "stats": {},
+   "colors": [
+    "#8a4a2a",
+    "#5a5a52"
+   ],
+   "look": "paint",
+   "_placeholder": true
+  },
+  {
+   "id": "paint_night",
+   "slot": "paint",
+   "label": "Night ops",
+   "about": "Matte black and red.",
+   "cost": {},
+   "weight": 0,
+   "power": 0,
+   "stats": {},
+   "colors": [
+    "#22252a",
+    "#c0392b"
+   ],
+   "look": "paint",
+   "_placeholder": true
+  }
+ ],
+ "marks": {
+  "_about": "Part levels (Mk I to III). stat: how much more of a part's own stats each level adds; pit: how much harder its Pit move hits. Prototype only until unlocking is scoped.",
+  "stat": 0.35,
+  "pit": 0.08,
+  "labels": [
+   "Mk I",
+   "Mk II",
+   "Mk III"
+  ]
+ }
 }

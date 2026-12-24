@@ -1640,6 +1640,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:pitparts",
+   "cat": "crew",
+   "title": "Parts for the Pit",
+   "text": "Every part does something in the Pit now: look for the 🥊 line under it. Legs decide where you can go, arms and heads give you moves, plating and cores change how you take a hit, and extras are your trick up the sleeve. The prototype has every part and level open. Save a design you like and swap back to it any time.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:hrcourse",
    "cat": "crew",
    "title": "Hull Running courses",

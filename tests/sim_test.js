@@ -5096,6 +5096,17 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(hit > 0 && hit === warned, 'the arena never acts without a warning'); ok(own / tot > 0.15, 'the arena does real damage (' + Math.round(own / tot * 100) + '%)'); ok(len / n >= 5.5 && len / n <= 9.5, 'duels run about 6 to 9 rounds (' + (len / n).toFixed(1) + ')');
   console.log('267 the new Pit ok');
 }
+// ---- 268. v0.294: parts in the Pit: every part does something, the new ones stay in the prototype, levels, balance ----
+{
+  const PF = require('../js/pitfight.js'), P = load('pitfight.json'), AM = load('automachs.json'), A = freshSim(); A.newGame(2940);
+  const dull = AM.parts.filter(p => p.slot !== 'paint' && p.slot !== 'legs' && !P.moves.some(m => m.part === p.id) && !P.partFx[p.id]); ok(!dull.length, 'every part does something in the Pit ' + dull.map(p => p.id)); ok(P.moves.every(m => !m.part || AM.parts.some(p => p.id === m.part)), 'every move’s part exists');
+  const np = AM.parts.filter(p => p.proto); ok(np.length === 10 && np.every(p => !A.D.am.parts.some(q => q.id === p.id)), 'the ten new parts stay out of the real game');
+  const one = PF.statsOf({ frame: 'worker', parts: { arms: 'arms_lifters' } }, AM).st.strength, three = PF.statsOf({ frame: 'worker', parts: { arms: 'arms_lifters' }, mk: { arms: 3 } }, AM).st.strength; ok(three > one, 'a Mk III part is stronger (' + one + ' to ' + three.toFixed(1) + ')');
+  const by = s => AM.parts.filter(p => p.slot === s).map(p => p.id), W = {}, C = {}; let rs = 11; const pk = a => a[Math.floor((rs = (rs * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff * a.length)];
+  for (let g = 0; g < 1500; g++) { const F = PF.create({ seed: g + 1, mode: 'duel', fighters: [0, 1].map(i => ({ id: 'f' + i, name: 'F' + i, team: i, build: { frame: pk(AM.frames).id, parts: Object.fromEntries(['legs', 'arms', 'head', 'core', 'plating', 'extra'].map(s => [s, pk(by(s))])) } })) }, P, AM); let n = 0; while (!F.done && n++ < 60) PF.resolve(F); if (!F.done) ok(false, 'a fight never ended'); for (const f of F.fighters) for (const id of Object.values(f.build.parts).concat(f.frame)) { C[id] = (C[id] || 0) + 1; if (F.winner === f.team) W[id] = (W[id] || 0) + 1; } }
+  const off = Object.keys(C).filter(id => { const r = (W[id] || 0) / C[id]; return r < 0.33 || r > 0.67; }); ok(!off.length, 'no part is a must-have or a dud ' + off.map(id => id + ' ' + Math.round(W[id] / C[id] * 100) + '%'));
+  console.log('268 Pit parts ok');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

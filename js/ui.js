@@ -7,7 +7,7 @@ import { lookEditorHTML, lookPreviewHTML, lookPreviewRun, openLookEditor, random
 import { initMoney, openMoney } from './ui/money.js';
 import { openHullRun, openProtoPit, openProtos, openScrapPit } from './ui/racing.js';
 import { recHallHTML, recordsHTML, wireRecords } from './ui/records.js';
-export { $, CR, D, HOME, S, SIM_sys, UI, announce, bar, breedsHTML, closeSheet, consequences, creatureSVG, deckName, esc, fitMark, fleetLive, focusSel, isWide, linkNames, mainMenu, mpLeave, mpMail, mpMe, mpPoke, nameFor, openMarket, openPerson, openSheet, openStaffPicker, openVault, openVenue, personCols, pic, pickOneButton, renderAll, renderGame, renderMain, save, setSides, stateText, tip, toast };
+export { $, CR, D, HOME, S, SIM_sys, UI, announce, bar, breedsHTML, closeSheet, consequences, creatureSVG, deckName, esc, fitMark, fleetLive, focusSel, isWide, linkNames, mainMenu, mpLeave, mpMail, mpMe, mpPoke, nameFor, openMarket, openPerson, openSheet, openStaffPicker, openVault, openVenue, personCols, pic, pickOneButton, renderAll, renderGame, renderMain, save, saveSettings, setSides, stateText, tip, toast };
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
