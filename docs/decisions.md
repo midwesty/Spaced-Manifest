@@ -48,7 +48,7 @@ How to keep it:
 |---|---|---|
 | Another player's screen taking over yours ("media follows you", the rest) | Dec 21 | Mat tests the one-TV build (v0.288) first |
 | Circuits (KOTOR-style Hull Running and Pit circuits) | Dec 20 | After Mat's racing and Pit notes |
-| Pit and Hull Running gameplay changes and their multiplayer; the Pit camera | Dec 19 | Mat is writing one set of notes from playtests |
+| Pit and Hull Running multiplayer | Dec 19 | After Mat tests the Dec 24 run |
 | A kitted-out test ship under Prototypes | Dec 20 | Keep it away from fleet sheet syncing first |
 | Fleet money comparison | Dec 20 | Version two; maybe legit money only |
 | A dirty-money pot for all shady income | Dec 20 | Part of Choose your path |
@@ -71,7 +71,7 @@ How to keep it:
 ## Decisions, newest first
 
 ### Dec 22, 2026 (the new main chat)
-- **Racing and Pit plan, agreed so far (Dec 24; still scoping, not cleared to build):**
+- **Racing and Pit plan, agreed (Dec 24; Mat said go: build all four batches in a row, each pushed live as it passes its full test):**
   - *Order:* racing fixes, replay banner, colours and rubble; Pit rules; a shared camera and replay system, then the Pit show and crowd; runner builder; multiplayer; circuits and new arenas.
   - *Hazards:* being thrown into hazards often is fine. *Why:* that's the fun of the Pit.
   - *Crowd gifts:* the player holds them and uses them when they like ("for now"). *Replaces:* gifts used the moment they land.
@@ -82,6 +82,7 @@ How to keep it:
   - *Robot builder:* the Pit keeps using the same build menu and the same parts as working AutoMachs. Parts that are only for work are fine.
   - *Parts:* every Pit part is open in the prototype so Mat can test. Locking parts in the real game (Pit wins, engineers) is on the roadmap.
   - *Testing:* Mat wants to test the whole run (racing, Pit rules, Pit parts, the show) once it's all done, not batch by batch.
+  - *YouTube:* an Open on YouTube button and a short VPN note. No YouTube sign-in option for now. *Why:* it costs players privacy, is unreliable on iPhone, and the cause is probably Mat's VPN.
   - *Settlement-built ships* live at the settlement once finished and are never assigned to the Gale.
 - **New main chat:** the old chat is finished and won't push again. Only the new main chat pushes. `restore-v0.290` marks the last version before it.
 - **Testing:** a quick check per version for the areas it touches, and the full test once per batch of 3 to 5 versions, always before anything goes live. *Why:* the full test took 45 minutes per version, longer than writing the code. *Replaced:* the full test before every single version's push.
