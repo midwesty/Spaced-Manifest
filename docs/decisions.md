@@ -77,6 +77,9 @@ How to keep it:
   - *Crowd gifts:* the player holds them and uses them when they like ("for now"). *Replaces:* gifts used the moment they land.
   - *Ship battles* get the same action pass later (on the roadmap): visuals only.
   - *Agreed picks:* Pit duels of about 6 to 8 rounds; replays only for knockouts, big throws and finishes, skippable, with an off switch; racing rubble slows you or forces a detour but never knocks you out; the captain's own crew in the Pit's front row.
+  - *Stunned or thrown robots* lose their movement or minor moves, never their whole turn. *Why:* sitting out a turn isn't fun.
+  - *Combos:* one move leaves a robot in a state (stunned, down, staggered) and another takes advantage of it. Nothing to memorize.
+  - *Robot builder:* the Pit keeps using the same build menu and the same parts as working AutoMachs. Parts that are only for work are fine.
   - *Settlement-built ships* live at the settlement once finished and are never assigned to the Gale.
 - **New main chat:** the old chat is finished and won't push again. Only the new main chat pushes. `restore-v0.290` marks the last version before it.
 - **Testing:** a quick check per version for the areas it touches, and the full test once per batch of 3 to 5 versions, always before anything goes live. *Why:* the full test took 45 minutes per version, longer than writing the code. *Replaced:* the full test before every single version's push.
