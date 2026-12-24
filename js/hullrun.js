@@ -36,6 +36,8 @@ function genTrack(sum, tpl, H, seed) {
     for (let i = 0; i < n; i++) mk('under', ['Keel run', 'Underbelly', 'Forward keel'][i], 'Upside down along the underside, on magnetic plating.', { rows: tops(), xa: Math.round(x0 + (x1 - x0) * i / n), xb: Math.round(x0 + (x1 - x0) * (i + 1) / n) });
     mk('bow', 'Bow climb', 'Up the face of the bow and back over the top.', { rows: tops() }); }
   const T = { id: 'ship:' + tpl, label: (tpl === 'topside' ? 'Topside Circuit' : 'Keel Loop') + ': ' + sum.name, ship: sum.name, template: tpl, stretches: [] };
+  // v0.292: extra routes run a lane over from the centre line, on the plating (they used to lie on top of it, or under it)
+  const beside = (path, zone, dz) => path.map(p => { const x = Math.floor(p[0]), z = Math.floor(p[2]) + dz, t = zone === 'top' ? G.top(x, z) : zone === 'under' ? G.bot(x, z) : 1; return [p[0], zone === 'top' ? Math.max(p[1], t) : zone === 'under' ? Math.min(p[1], t) : p[1], p[2] + dz * 0.95, p[3], p[4], p[5]]; });
   for (const s of st) { const ways = [], L = s.lanes;
     const lanePath = (y, xa, xb, zone) => { const pts = [], dx = xb >= xa ? 1 : -1; let steps = 0, gaps = 0, prev = null;
       for (let x = xa; dx > 0 ? x <= xb : x >= xb; x += dx) { const t = zone === 'under' ? G.bot(x, y) : G.top(x, y); if (zone === 'under' ? t > 90 : t < 0) { gaps++; continue; } if (prev != null && prev !== t) steps++; prev = t; pts.push([x + 0.5, t, y + 0.5, 0, zone === 'under' ? -1 : 1, 0]); }
@@ -55,7 +57,7 @@ function genTrack(sum, tpl, H, seed) {
       w.base = q.unitTime * Math.max(4, P.pts.length) + P.steps * q.stepTime + P.gaps * q.gapTime; feats(w, face, cells); ways.push(w); return w; };
     (L.cross ? [null, null, null] : (L.rows || [yc]).slice(0, 3)).forEach((y, i) => addLane(y, i));
     if (!ways.length) continue; const main = ways[0], hasPiece = ways.some(w => w.pieces.length), hasStep = ways.some(w => w.steps || w.gaps), hang = ways.find(w => w.hangar);
-    if (hang && ways.length < 4) ways.push({ id: 'hangar', label: hang.hangar.label, kind: 'tunnel', path: main.path.map(p => [p[0], p[1] - (p[4] < 0 ? -0.6 : 0.6), p[2], p[3], p[4], p[5]]), hazards: [], pieces: [], room: 2, risk: 0.07, base: main.base * hang.hangar.time, about: hang.hangar.about || '' });
+    if (hang && ways.length < 4) ways.push({ id: 'hangar', label: hang.hangar.label, kind: 'tunnel', path: beside(main.path, s.zone, 1), hazards: [], pieces: [], room: 2, risk: 0.07, base: main.base * hang.hangar.time, about: hang.hangar.about || '' });
     const extra = (H.extraRoutes || []).filter(x => (x.id === 'wall' && (s.zone === 'top' || s.zone === 'under') && !L.cross) || (x.id === 'fly' && s.zone !== 'under') || (x.id === 'leap' && (hasStep || s.zone === 'stern')) || (x.id === 'smash' && (hasPiece || ways.some(w => w.hazards.length >= 2))));
     for (const x of extra) { if (ways.length >= 4) break; let path;
       if (x.id === 'fly') path = main.path.map((p, k, a) => [p[0] + (s.zone === 'stern' ? -1.5 * Math.sin(k / Math.max(1, a.length - 1) * Math.PI) : 0), p[1] + (s.zone === 'stern' ? 0 : Math.sin(k / Math.max(1, a.length - 1) * Math.PI) * 2.2 + 0.3), p[2], p[3], p[4], p[5]]);
@@ -63,10 +65,10 @@ function genTrack(sum, tpl, H, seed) {
         path = main.path.map(p => { const cx = Math.floor(p[0]); let yE = port ? firstRow : lastRow; for (let yy = 0; yy < G.Hh; yy++) { const y2 = port ? yy : G.Hh - 1 - yy; if (G.top(cx, y2) > 0) { yE = y2; break; } }
           cells.add(cx + ',' + yE); const mid = (G.top(cx, yE) + G.bot(cx, yE)) / 2; return [p[0], mid, port ? yE : yE + 1, 0, 0, port ? -1 : 1]; });
         const ww = { id: x.id, label: x.label, kind: x.kind, needs: x.needs, air: false, path, hazards: [], pieces: [], room: 2, risk: 0.05, base: main.base * x.time, about: x.about }; feats(ww, port ? 'n' : 's', cells); ways.push(ww); continue; }
-      else path = main.path.map(p => [p[0], p[1] + (x.id === 'leap' ? 0.15 : 0), p[2] + (x.id === 'smash' ? 0.35 : 0), p[3], p[4], p[5]]);
+      else path = beside(main.path, s.zone, -1);
       ways.push({ id: x.id, label: x.label, kind: x.kind, needs: x.needs, air: !!x.air, path, hazards: [], pieces: [], room: 2, risk: x.air ? q.airRisk : 0.05, base: main.base * x.time, about: x.about }); }
     T.stretches.push({ id: s.id, label: s.label, about: s.about, zone: s.zone, ways }); }
-  if (T.stretches.length < 4) return null; return T; }
+  if (T.stretches.length < 4) return null; const HT = [], HB = []; for (let y = 0; y < G.Hh; y++) for (let x = 0; x < G.W; x++) { HT.push(G.top(x, y)); HB.push(G.bot(x, y)); } T.hull = { W: G.W, H: G.Hh, top: HT, bot: HB }; return T; }
 /* ---- runners from parts ---- */
 function buildOf(H, r) { if (r.build && r.build.parts) return r.build; const c = H.chassis.find(x => x.id === r.chassis) || H.chassis[0]; return { preset: c.id, parts: Object.assign({}, c.parts || {}) }; }
 function runnerStats(H, build) { const P = id => (H.runnerParts || []).find(p => p.id === id), C = { speed: 1, grip: 1, air: 1, armor: 1, cool: 1, abilities: [], moves: [], tags: [], looks: {} };
@@ -82,7 +84,7 @@ function create(setup, H) {   // setup: { seed, laps, track | ship + template, c
   Object.defineProperty(R, 'H', { value: H, enumerable: false, writable: true }); Object.defineProperty(R, 'T', { value: TR, enumerable: false, writable: true });
   for (const s of TR.stretches) for (const w of s.ways) for (const p of w.pieces || []) R.pieces[p.uid] = { hp: p.hp, max: p.hp, state: 'intact' };
   setup.racers.forEach((r, i) => { const build = buildOf(H, r), C = runnerStats(H, build);
-    R.racers.push({ id: r.id, name: r.name, chassis: build.preset || r.chassis || 'custom', build, you: !!r.you, style: r.style || 'push', look: r.look || null, t: i * 0.15, heat: 0, flow: 0, charges: {}, finished: false, place: null, mishaps: 0,
+    R.racers.push({ id: r.id, name: r.name, chassis: build.preset || r.chassis || 'custom', build, you: !!r.you, style: r.style || 'push', look: r.look || null, colors: r.colors || null, mark: r.mark || null, num: r.num || null, t: i * 0.15, heat: 0, flow: 0, charges: {}, finished: false, place: null, mishaps: 0,
       power: 100, boost: 0, glide: 0, item: null, item2: null, armed: false, ticks: H.rules.ticks || 3, grip: 0, u: -i * 0.03, hits: 0, shield: 0, turbo: 0, od: 0, warp: 0, wrecks: 0 });
     Object.defineProperty(R.racers[i], 'C', { value: C, enumerable: false, writable: true }); });
   newLap(R); say(R, 'start', {}); return R; }

@@ -5058,6 +5058,27 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(X.smallComfort('fish') === '' && (X.S.people[X.S.captain].moodlets || []).some(m => /fish/i.test(m.text)), 'feeding the fish is a small comfort');
   console.log('264 quarters ok');
 }
+// ---- 265. v0.292: the Hull Running road: nobody jumps between routes or drives through the ship ----
+{
+  const HR = require('../js/hullrun.js'), HC = require('../js/hullcourse.js'), H = load('hullrun.json'), sum = H.exemplar, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const cells = new Set(); for (const d of sum.decks) for (let i = 0; i < d.hull.length; i++) if (d.hull[i] === '1') cells.add((i % sum.W) + ',' + Math.floor(i / sum.W) + ',' + d.level);
+  const deep = q => cells.has([0, 2, 1].map(k => Math.floor((q.p[k] + q.n[k] * 0.12) / (k === 1 ? HC.DHT : 1))).join(','));
+  for (const tpl of ['keel', 'topside']) { let jump = 0, inside = 0, n = 0, parked = 0;
+    for (let g = 0; g < 8; g++) { const R = HR.create({ seed: g + 1, laps: 2, ship: sum, template: tpl, racers: H.regulars.slice(0, 6) }, H), TR = HR.track(R), C = HC.build(TR), wo = {}, at = (id, u) => C.pos(u, si => (wo[id] || {})[TR.stretches[si].id]);
+      while (!R.done) { const was = {}; for (const r of R.racers) was[r.id] = at(r.id, r.u); const ev = HR.resolve(R), s = TR.stretches[ev.si];
+        for (const e of ev) { (wo[e.id] = wo[e.id] || {})[s.id] = e.way; jump = Math.max(jump, dist(was[e.id].p, at(e.id, e.u0).p)); for (let k = 0; k <= 40; k++) { n++; if (deep(at(e.id, e.u0 + (e.u1 - e.u0) * k / 40))) inside++; } if (deep(at(e.id, e.u1))) parked++; } } }
+    ok(jump < 0.05, tpl + ': racers steer onto the route they picked, no jumps (' + jump.toFixed(3) + ' cells)'); ok(inside / n < 0.002 && !parked, tpl + ': nobody drives or stops inside the hull (' + (inside / n * 100).toFixed(2) + '%)'); }
+  const seen = new Set(H.regulars.map(r => (r.colors || []).join())); ok(seen.size === H.regulars.length, 'every regular races in their own colors'); ok(H.tracks[0].stretches.some(s => s.ways.some(w => (w.pieces || []).length)), 'the practice loop has things to wreck');
+  console.log('265 the road ok');
+}
+// ---- 266. v0.292: craft built at a settlement live there, whatever finishes them ----
+{
+  const X = freshSim(); X.setData(Object.assign(data(), { fleet: load('fleet.json') })); X.load(JSON.stringify(load('showcase.json').save)); const S = X.S, col = S.colonies[0];
+  const mk = o => Object.assign({ id: 9900 + S.fleet.length, name: 'Test Ox', cls: 'freighter', tpl: Object.keys(X.D.ctpl)[0], cells: [], cond: 100, built: false, progress: 0, cprog: 0.4, berth: null, status: 'based', base: col.id }, o); const a = mk({}); S.fleet.push(a); X.adminFinishAll();
+  ok(a.built && a.status === 'based' && a.base === col.id && !a.berth, 'finish-everything leaves a settlement craft at its settlement');
+  a.status = 'docked'; a.berth = 753; X.load(JSON.stringify(S)); const b = X.S.fleet.find(c => c.id === a.id); ok(b.status === 'based' && !b.berth, 'a stuck one goes home when the save opens');
+  console.log('266 settlement craft ok');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

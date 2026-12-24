@@ -874,11 +874,9 @@ body.calm #reel .rlfilm { animation: none; } body.calm #reel .rlcap.in { animati
 .hrcount:empty { display: none; }
 .hrcount.pop { animation: hrpop .9s ease-out; }
 @keyframes hrpop { from { transform: scale(1.8); opacity: 0; } 30% { transform: scale(1); opacity: 1; } to { transform: scale(.9); opacity: .85; } }
-.hrreplay { position: absolute; right: 12px; bottom: 54px; display: none; padding: 4px 10px; border-radius: 6px; background: #c0392b; color: #fff; font: 800 1rem system-ui, sans-serif; letter-spacing: .12em; z-index: 3; pointer-events: none; }
-.hrreplay.on { display: block; }
 body.calm .hrcount.pop { animation: none; }
 @media (prefers-reduced-motion: reduce) { .hrcount.pop { animation: none; } }
-@media (max-width: 700px) { .hrbig b { font-size: 2.2rem; } .hrcount { font-size: 4.5rem; } .hrhud { top: auto; bottom: 6px; flex-direction: row; align-items: center; gap: 10px; } .hrreplay { bottom: 8px; } }
+@media (max-width: 700px) { .hrbig b { font-size: 2.2rem; } .hrcount { font-size: 4.5rem; } .hrhud { top: auto; bottom: 6px; flex-direction: row; align-items: center; gap: 10px; } }
 /* v0.271: the pocket TV: in the live view's 📺 tab, or popped out over the live view's corner */
 .ptv { position: fixed; z-index: 25; background: #000; border-radius: 10px; overflow: hidden; }
 .ptv iframe { width: 100%; height: 100%; border: 0; display: block; }
@@ -992,3 +990,22 @@ body.calm .camdots i { animation: none; opacity: .7; }
 .camnote.live { border-left: 3px solid #4fc2b2; padding-left: 6px; margin: 4px 0; font-size: .85rem; } .camnote.live.alert { border-color: #ffb84d; }
 .camsuggest { display: grid; gap: 6px; padding-bottom: 6px; border-bottom: 1px solid #1f3a37; }
 @media (max-width: 600px) { .grtop .grlab { display: none; } }
+/* v0.292: the show (js/show.js): banners, the instant replay frame and the wipe, shared by racing, the Pit and (later) ship battles */
+.show { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; font-family: system-ui, sans-serif; }
+.shbars { position: absolute; inset: 0; opacity: 0; box-shadow: inset 0 0 0 6px #e0322a, inset 0 0 90px 10px #000c; }
+.shbars::before, .shbars::after { content: ''; position: absolute; left: 0; right: 0; height: 9%; background: #07090ef2; }
+.shbars::before { top: 0; border-bottom: 3px solid #e0322a; } .shbars::after { bottom: 0; border-top: 3px solid #e0322a; }
+.shrep { position: absolute; left: 50%; top: 0; height: 9%; min-height: 40px; transform: translateX(-50%); display: none; align-items: center; gap: 14px; max-width: 96%; white-space: nowrap; }
+.shtag { display: inline-flex; align-items: center; gap: 10px; padding: 5px 18px; background: #e0322a; color: #fff; font-weight: 900; font-size: 1.7rem; letter-spacing: .1em; transform: skewX(-10deg); box-shadow: 0 4px 16px #000a; }
+.shtag i { width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.shsub { color: #fff; font-weight: 700; font-size: 1.05rem; text-shadow: 0 2px 6px #000; overflow: hidden; text-overflow: ellipsis; }
+.show.rep .shbars { opacity: 1; } .show.rep .shrep { display: flex; }
+#battle .bstage:has(.show.rep) .hrhud, #battle .bstage:has(.show.rep) .hrstrip, #battle .bstage:has(.show.rep) .hrcams { visibility: hidden; }
+.shban { position: absolute; left: 0; right: 0; top: 30%; display: none; flex-direction: column; align-items: center; text-align: center; padding: 12px 4% 14px; background: linear-gradient(90deg, #0000, #07090ed9 18%, #07090ed9 82%, #0000); color: #fff; }
+.shban.on { display: flex; } .shban b { font-size: clamp(1.7rem, 5vw, 4rem); line-height: 1.02; font-weight: 900; font-style: italic; letter-spacing: .02em; color: var(--shc, #f0a63a); text-shadow: 0 4px 0 #000, 0 0 26px #000; }
+.shban small { font-size: clamp(.95rem, 1.7vw, 1.35rem); font-weight: 700; text-shadow: 0 2px 6px #000; } .shban.low { top: auto; bottom: 12%; } .shban.low b { font-size: clamp(1.3rem, 3vw, 2.3rem); }
+.shban.pop { animation: shpop .35s ease-out; } @keyframes shpop { from { transform: scale(1.5); opacity: 0; } to { transform: none; opacity: 1; } }
+.shwipe { position: absolute; inset: 0; display: none; place-items: center; background: linear-gradient(100deg, #e0322a 0 88%, #f0a63a 88%); } .shwipe span { color: #fff; font-weight: 900; font-style: italic; font-size: clamp(1.8rem, 6vw, 4.5rem); }
+.shwipe.go { display: grid; animation: shwipe .85s ease-in-out both; } @keyframes shwipe { from { transform: translateX(-108%); } 45%, 55% { transform: none; } to { transform: translateX(108%); } }
+@media (max-width: 700px) { .shtag { font-size: 1.05rem; padding: 4px 10px; } .shsub { font-size: .8rem; } .shrep { flex-direction: column; gap: 2px; height: auto; top: 6px; } .shbars::before { height: 58px; } }
+.hrpaint { display: flex; gap: 6px; flex-wrap: wrap; } .hrpaint .btn { display: inline-flex; align-items: center; gap: 6px; } .hrpaint i { width: 28px; height: 18px; border-radius: 4px; border: 1px solid #fff8; }

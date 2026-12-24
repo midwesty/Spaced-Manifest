@@ -305,7 +305,23 @@
         "crawler"
        ],
        "kind": "rail",
-       "room": 2
+       "room": 2,
+       "pieces": [
+        {
+         "id": "gantry",
+         "uid": "spine:edge:gantry",
+         "label": "Rail gantry",
+         "icon": "🏗",
+         "tags": [
+          "blast",
+          "ram",
+          "cut",
+          "meteor"
+         ],
+         "hp": 2,
+         "at": 0.6
+        }
+       ]
       }
      ]
     },
@@ -367,7 +383,23 @@
         "crawler"
        ],
        "kind": "mast",
-       "room": 3
+       "room": 3,
+       "pieces": [
+        {
+         "id": "mast",
+         "uid": "ramp:around:mast",
+         "label": "Comms mast",
+         "icon": "📡",
+         "tags": [
+          "blast",
+          "ram",
+          "cut",
+          "meteor"
+         ],
+         "hp": 1,
+         "at": 0.6
+        }
+       ]
       }
      ]
     },
@@ -397,7 +429,23 @@
         "skimmer"
        ],
        "kind": "roof",
-       "room": 3
+       "room": 3,
+       "pieces": [
+        {
+         "id": "cargo",
+         "uid": "duct:roof:cargo",
+         "label": "Cargo stack",
+         "icon": "📦",
+         "tags": [
+          "blast",
+          "ram",
+          "cut",
+          "meteor"
+         ],
+         "hp": 2,
+         "at": 0.6
+        }
+       ]
       }
      ]
     },
@@ -430,7 +478,23 @@
         "grinder"
        ],
        "kind": "rim",
-       "room": 3
+       "room": 3,
+       "pieces": [
+        {
+         "id": "hatch",
+         "uid": "gap:rim:hatch",
+         "label": "Hangar hatch",
+         "icon": "🚪",
+         "tags": [
+          "blast",
+          "ram",
+          "cut",
+          "meteor"
+         ],
+         "hp": 2,
+         "at": 0.6
+        }
+       ]
       }
      ]
     },
@@ -473,49 +537,173 @@
    "id": "vex",
    "name": "Vex Marlowe",
    "chassis": "skimmer",
-   "style": "redline"
+   "style": "redline",
+   "colors": [
+    "#c4283a",
+    "#16181d",
+    "#ffffff"
+   ],
+   "mark": "stripe",
+   "num": 7
   },
   {
    "id": "tum",
    "name": "Old Tumbler",
    "chassis": "grinder",
-   "style": "safe"
+   "style": "safe",
+   "colors": [
+    "#6b4a2e",
+    "#c9a96f",
+    "#e3b23c"
+   ],
+   "mark": "band",
+   "num": 3
   },
   {
    "id": "kit",
    "name": "Kit Sorrow",
    "chassis": "bounder",
-   "style": "push"
+   "style": "push",
+   "colors": [
+    "#2f6fd6",
+    "#f0d040",
+    "#ffffff"
+   ],
+   "mark": "twin",
+   "num": 22
   },
   {
    "id": "nails",
    "name": "Nails Okafor",
    "chassis": "crawler",
-   "style": "push"
+   "style": "push",
+   "colors": [
+    "#3f8f4a",
+    "#1d2420",
+    "#e8e6df"
+   ],
+   "mark": "check",
+   "num": 13
   },
   {
    "id": "duke",
    "name": "The Duke",
    "chassis": "grinder",
-   "style": "redline"
+   "style": "redline",
+   "colors": [
+    "#1c1c24",
+    "#c9a24a",
+    "#c9a24a"
+   ],
+   "mark": "stripe",
+   "num": 2
   },
   {
    "id": "pip",
    "name": "Pip Quell",
    "chassis": "skimmer",
-   "style": "safe"
+   "style": "safe",
+   "colors": [
+    "#ff8fc0",
+    "#ffffff",
+    "#5a2a4a"
+   ],
+   "mark": "twin",
+   "num": 44
   },
   {
    "id": "ana",
    "name": "Ana Brightwater",
    "chassis": "crawler",
-   "style": "redline"
+   "style": "redline",
+   "colors": [
+    "#19b5c8",
+    "#0e2a3a",
+    "#ff8a3a"
+   ],
+   "mark": "band",
+   "num": 9
   },
   {
    "id": "rook",
    "name": "Rook",
    "chassis": "bounder",
-   "style": "safe"
+   "style": "safe",
+   "colors": [
+    "#e8e6df",
+    "#2a2d33",
+    "#c0392b"
+   ],
+   "mark": "check",
+   "num": 88
+  }
+ ],
+ "paints": [
+  {
+   "id": "ember",
+   "label": "Ember",
+   "colors": [
+    "#e0522a",
+    "#22252a",
+    "#f0d040"
+   ],
+   "mark": "stripe",
+   "_placeholder": true
+  },
+  {
+   "id": "deep",
+   "label": "Deep space",
+   "colors": [
+    "#2a3a8a",
+    "#0e1430",
+    "#7fd3ff"
+   ],
+   "mark": "twin",
+   "_placeholder": true
+  },
+  {
+   "id": "mint",
+   "label": "Mint",
+   "colors": [
+    "#7fe0b0",
+    "#1d4a3a",
+    "#ffffff"
+   ],
+   "mark": "band",
+   "_placeholder": true
+  },
+  {
+   "id": "royal",
+   "label": "Royal",
+   "colors": [
+    "#6a2ab0",
+    "#e3b23c",
+    "#e3b23c"
+   ],
+   "mark": "stripe",
+   "_placeholder": true
+  },
+  {
+   "id": "ghost",
+   "label": "Ghost",
+   "colors": [
+    "#f2f2f0",
+    "#9aa4ad",
+    "#22252a"
+   ],
+   "mark": "check",
+   "_placeholder": true
+  },
+  {
+   "id": "toxic",
+   "label": "Toxic",
+   "colors": [
+    "#b6e02a",
+    "#22252a",
+    "#22252a"
+   ],
+   "mark": "band",
+   "_placeholder": true
   }
  ],
  "announcer": {

@@ -1566,7 +1566,7 @@
    "id": "panel:hullrun",
    "cat": "crew",
    "title": "Hull Running",
-   "text": "Captains race small runner machines over a ship's hull. Each stretch has more than one way through: the card shows each way's time and crash risk for your runner, any hazards and when they fire, and routes your runner's abilities open (✓). Pick a throttle (safe, push, redline: faster but riskier and hotter), a way, and maybe a move (one charge each per lap), then Go, or Same as last time, or Plan it for me. Everyone's runs play out together; Skip if you like. Run too hot and you spin out.",
+   "text": "Captains race small runner machines over a ship's hull. Each stretch has more than one way through: the card shows each way's time and crash risk for your runner, any hazards and when they fire, and routes your runner's abilities open (✓). Pick a throttle (safe, push, redline: faster but riskier and hotter), a way (tap a glowing route on the hull, or use the list), and maybe a move (one charge each per lap), then Go, or Same as last time, or Plan it for me. Everyone's runs play out together; Skip if you like. Run too hot and you spin out.",
    "_placeholder": true
   },
   {
@@ -1622,14 +1622,14 @@
    "id": "panel:hrcourse",
    "cat": "crew",
    "title": "Hull Running courses",
-   "text": "Races run over real hulls: your own ship's, or the FSV Exemplar's. Parts on the course become hazards that fire on a cycle (the route list shows when), and some pieces can be wrecked into rubble. Abilities open special routes: climbers take the hull wall, gliders go over the top, bashers smash through. Pick race conditions for a twist, or Random.",
+   "text": "Races run over real hulls: your own ship's, or the FSV Exemplar's. Parts on the course become hazards that fire on a cycle (the route list shows when), and some pieces can be wrecked into rubble that blocks their route for the rest of the race: slower and riskier, never the end of your race. Abilities open special routes: climbers take the hull wall, gliders go over the top, bashers smash through. Pick race conditions for a twist, or Random.",
    "_placeholder": true
   },
   {
    "id": "panel:hrshow",
    "cat": "crew",
    "title": "Watching a race",
-   "text": "The Director camera cuts to the big moments and plays an instant replay (turn Replays off at the top). Drag on the view to look around; it eases back after a moment. Follow me, Leader and Whole ship pick a fixed camera. The big number is your place; the two boxes are your item slots. The panels say everything the view shows.",
+   "text": "The Director camera cuts to the big moments and plays an INSTANT REPLAY in a red frame (skip it, or turn Replays off at the top). Drag on the view to look around; it eases back after a moment. Follow me, Leader and Whole ship pick a fixed camera. The big number is your place; the two boxes are your item slots. The panels say everything the view shows.",
    "_placeholder": true
   },
   {
@@ -1643,7 +1643,7 @@
    "id": "panel:media",
    "cat": "start",
    "title": "TV and music anywhere",
-   "text": "📺 in the top bar: put on a YouTube link (your saved and recent links are here) or play songs from the jukebox library. Videos play in the live view's 📺 tab, or pop out over its corner. The Game Room keeps its own shared TV and jukebox; walking in pauses the sound here.",
+   "text": "📺 in the top bar: put on a YouTube link (your saved and recent links are here) or play songs from the jukebox library. Videos play in the live view's 📺 tab, or pop out over its corner. The Game Room keeps its own shared TV and jukebox; walking in pauses the sound here. If a video asks you to sign in, a VPN is the usual cause: ↗ opens it on YouTube instead.",
    "_placeholder": true
   },
   {

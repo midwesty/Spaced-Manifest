@@ -1,5 +1,16 @@
 # Build log
 
+## v0.292.0 — racing smoothed out (Dec 24, 2026)
+- Hull Running: runners stop at a clear line, then steer onto the route they picked. They no longer jump sideways between routes, and the end of one stretch meets the start of the next.
+- Runners go around the hull's corners and climb deck steps from the outside, instead of cutting through the ship. Hangar and docking routes are now a clear tube on the plating.
+- Tap a glowing route on the hull to pick it. The list on the side still does the same job.
+- INSTANT REPLAY: a big red frame, slow motion around the moment, and a wipe back to the race. Skip it, or switch replays off at the top. The finish always gets one.
+- Every regular races in their own colors, pattern and number. Pick a paint for your own runner when you sign up.
+- Wrecking counts: a big callout, a heap of rubble with a warning sign across the route, and it stays for the rest of the race (slower and riskier, never the end of your race). The practice loop now has things to wreck.
+- A start and finish arch, a winner's callout, and labels that no longer fill the screen up close.
+- Craft built at a settlement live there, whatever finishes them. Any that ended up on the Gale's list without a berth go home when you open your save.
+- TV: ↗ Open on YouTube on every video, with a note about VPNs and YouTube's sign-in message.
+
 ## v0.291.0 — tidying behind the scenes (Dec 22, 2026)
 - Nothing in the game looks or plays differently. Seven groups of screens moved out of the one big interface file into their own, so future changes are safer and quicker: Records, Money breakdown, the Scrap Pit with Hull Running and Prototypes, AutoMachs, Animals and labs, portraits and icons, and the look editor.
 - Updates arrive all together: once you're on this version, the game checks for newer copies of its own files every time it opens, instead of sometimes running an older one for up to ten minutes.

@@ -8,7 +8,7 @@ How to keep it short: when something is built, **delete it here** (the build log
 Updated: Dec 22, 2026 (v0.290).
 
 ## Next
-1. Mat's racing and Pit notes: gameplay changes for Hull Running and the Scrap Pit, then multiplayer for both, then circuits. Waiting on his notes.
+1. The Dec 24 run (Mat's go): Pit rules, then Pit parts, then the show (shared camera, intros, crowd). Racing is out (v0.292). After Mat tests: runner builder, multiplayer for both, circuits and new arenas.
 2. File splitting: the first seven are out (v0.291). From here, split a screen only when we're about to work on it. Good next ones: settings, photos and saved games; staffing and room cards; voice notes and fleet music. Leave colonies, stations and seed ships, and `js/sim.js` (stations and seed ships run their own copy of it).
 3. Mat's test notes on v0.282–v0.290.
 

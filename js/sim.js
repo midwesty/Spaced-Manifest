@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.291.0';
+const VERSION = '0.292.0';
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -1199,6 +1199,7 @@ function baseCraft(cid, colId) { const why = canBaseCraft(cid, colId); if (why) 
 function craftPack(c) { return { v: 1, name: String(c.name || 'Craft').slice(0, 40), cls: c.cls, tpl: c.tpl, cells: c.cells.slice(), cond: Math.round(c.cond) }; }
 function packShape(k) { if (!k || typeof k !== 'object' || !D.ccls[k.cls] || !Array.isArray(k.cells) || k.cells.length > 60 || !k.cells.every(m => !m || D.cmod[m])) return 'That isn’t a ship we understand.'; if (typeof k.name !== 'string' || !k.name) return 'It needs a name.'; return ''; }
 function craftRoom(k) { const why = packShape(k); if (why) return why; return freeBerth(D.ccls[k.cls].size) ? '' : 'No free berth for the ' + k.name + ': a docking bay or a hangar with room.'; }
+function craftHome(c) { if (c.base && baseOf(c.base)) { c.status = 'based'; c.baseAt = Math.min(c.baseAt || 0, S.t); c.berth = null; } else c.status = 'docked'; }   // v0.293: a craft that lives at a settlement or station goes home there, never to the Gale's berths
 function takeCraftPack(k, from) { const why = craftRoom(k); if (why) return why; const fb = freeBerth(D.ccls[k.cls].size), c = { id: S.uid++, name: k.name, cls: k.cls, tpl: D.ctpl[k.tpl] ? k.tpl : Object.keys(D.ctpl).find(t => D.ctpl[t].class === k.cls), cells: k.cells.slice(), cond: clamp(+k.cond || 50, 5, 100), built: true, progress: 0, berth: fb.uid, status: 'docked' };
   c.progress = craftNeed(c); S.fleet.push(c); log('🚀 The ' + c.name + ' docked with us' + (from ? ', sent from ' + String(from).slice(0, 40) : '') + '.', 'good'); return ''; }
 function ferryPilots() { return S.order.map(P).filter(p => p && p.state === 'active' && !p.isCaptain && !p.child); }
@@ -3549,7 +3550,7 @@ function resolveMission(m) {
   contractReward(m, result, got);
   { const c = m.craft && S.fleet.find(q => q.id === m.craft); if (c && FR() && raidsOn() && !disaster) { const r0 = flightAttack({ craft: c, escorts: (m.escorts || []).map(id => S.fleet.find(q => q.id === id)).filter(Boolean), hold: m.haul || {}, people: m.team.length, crew: m.team, from: m.sys, at: m.sys, noLoss: true, quiet: true }); if (r0) got.push(r0 === 'drove' ? 'raiders tried for us on the way home and were driven off' : 'raiders hit us on the way home'); } }
   if (m.hire != null && D.lse) teamJobDone(m, result, disaster);
-  { const c = m.craft && S.fleet.find(q => q.id === m.craft); if (c) c.status = 'docked'; for (const id of m.escorts || []) { const e = S.fleet.find(q => q.id === id); if (e && e.status === 'escort') e.status = 'docked'; } }
+  { const c = m.craft && S.fleet.find(q => q.id === m.craft); if (c) craftHome(c); for (const id of m.escorts || []) { const e = S.fleet.find(q => q.id === id); if (e && e.status === 'escort') e.status = 'docked'; } }
   m.done = true; m.result = disaster ? 'disaster' : result; m.got = got.slice();
   if (m.feed) { const words = D.feed ? D.feed.debrief : {}; m.debrief = { result: m.result, text: (words[m.result] || '') + note, got: got.slice(), team: m.team.map(id => ({ id, name: P(id) ? fullName(P(id)) : '?', state: P(id) ? P(id).state : 'dead', health: P(id) ? Math.round(P(id).health) : 0 })), exposure: m.exposure ? Object.assign({}, m.exposure) : null, odds: m.odds, days: Math.round((S.t - m.start) / DAY * 10) / 10 };
     m.feed.push({ t: S.t, text: 'Back aboard. ' + (words[m.result] || '') + (got.length ? ' Brought back: ' + got.join(', ') + '.' : '') + note, tone: /great|success/.test(m.result) ? 'good' : 'bad' }); m.news = true; }
@@ -4467,7 +4468,7 @@ function adminStationSupplies() {
 function adminFinishAll() {   // every room, upgrade, craft and colony building done and working now
   let n = 0;
   for (const r of S.rooms) { if (!r.built) { r.progress = buildNeed(r); r.built = true; delete r.prio; S.stats.built++; n++; } if (r.up) { r.mk = r.up; delete r.up; delete r.upProg; delete r.prio; n++; } if (r.cond != null && r.cond < 30) r.cond = 100; }
-  for (const c of S.fleet || []) if (!c.built) { c.progress = craftNeed(c); c.built = true; c.status = 'docked'; n++; }
+  for (const c of S.fleet || []) if (!c.built) { c.progress = craftNeed(c); c.built = true; if (c.base) c.cprog = 1; craftHome(c); n++; }
   for (const c of S.colonies || []) for (const b of c.buildings || []) if (!b.built) { b.progress = bldNeed(b); b.built = true; n++; }
   SSC = null; relink(); powerStep(true); computeSuggestion(); log('🛠 Admin: finished ' + n + ' construction job' + (n === 1 ? '' : 's') + '.', 'info'); return n;
 }
@@ -5499,7 +5500,7 @@ function hrSetup(chassis, laps, o) { const H = D.hr; if (!H || S.cfg.switches.hu
   // the course: our own hull by default (keel loop or topside circuit), another ship's hull when the screen hands one over, or the practice loop
   const tpl = o.template === 'topside' ? 'topside' : 'keel', ship = o.course === 'practice' ? null : (o.ship || hrSummary());
   const mine = typeof chassis === 'object' && chassis && chassis.parts ? chassis : null;
-  return { seed, laps: laps || H.rules.laps, track: H.tracks[0].id, ship, template: tpl, cond, racers: [{ id: 'me', name: fullName(cap), chassis: mine ? (mine.preset || 'custom') : H.chassis.some(c => c.id === chassis) ? chassis : H.chassis[0].id, build: mine || undefined, you: true, look: { person: cap.id } }].concat(pickd.map(r => ({ id: r.id, name: r.name, chassis: r.chassis, style: r.style }))) }; }
+  return { seed, laps: laps || H.rules.laps, track: H.tracks[0].id, ship, template: tpl, cond, racers: [{ id: 'me', name: fullName(cap), chassis: mine ? (mine.preset || 'custom') : H.chassis.some(c => c.id === chassis) ? chassis : H.chassis[0].id, build: mine || undefined, you: true, look: { person: cap.id }, colors: o.colors, mark: o.mark, num: o.num }].concat(pickd.map(r => ({ id: r.id, name: r.name, chassis: r.chassis, style: r.style, colors: r.colors, mark: r.mark, num: r.num }))) }; }
 function hrSummary() { const d0 = S.decks[0]; return { name: S.shipName || 'The ship', W: d0.w, H: d0.h, paint: Object.assign({}, S.paint || {}), decks: S.decks.map(d => ({ level: d.level || 0, hull: d.hull.map(v => v ? 1 : 0).join('') })), parts: (S.parts || []).map(p => ({ part: p.part, deck: p.deck, x: p.x, y: p.y, face: p.face })) }; }
 function hrFinish(res) { const H = D.hr, st = hrState(), cap = P(S.captain); if (!H || !res || !res.done) return {}; const me = res.order.find(r => r.you); st.races++; if (!me) return {};
   const prize = H.rules.prizes[me.place - 1] || 0, ren = H.rules.renown[me.place - 1] || 0; if (cap && prize) cap.cr = wallet(cap) + prize; st.renown += ren; if (me.place === 1) st.wins++; if (me.place <= 3) st.podiums++; if (st.best == null || me.time < st.best) st.best = me.time;
@@ -9019,6 +9020,7 @@ function load(json) { for (const k in TRV) delete TRV[k];
       log('CAM: I have opened the seed vault records. Embryos of every Earth animal we carry are listed under Crew → Animals.', 'cam'); } }
   for (const k of ['ice', 'silicates', 'organics', 'chemicals', 'crystals', 'exotics']) if (S.res[k] === undefined) S.res[k] = 0;   // v0.12: more stores
   if (!S.vaultV) { S.vaultV = 1; if (D.ship.start.vault && S.decks.length > 1 && !S.rooms.some(r => r.variant === 'vault')) { const e = placeCryoVault(false); log(e ? 'CAM: I could not find room on the lower deck for the new cryo vault (' + e + '). The sleepers stay where they are.' : 'CAM: The sleepers now rest in one cryo vault at the back of the lower deck: all 300 pods, one crew, one set of repairs. Build a lift down and a corridor to it so the crew can reach it. Waking still works; my pod conveyors bring them up.', 'cam'); } }
+  for (const c of S.fleet || []) if (c.base && c.status === 'docked' && c.built && baseOf(c.base)) { craftHome(c); try { log('The ' + c.name + ' is back where it belongs: based at ' + baseOf(c.base).name + '.', 'good'); } catch (e) {} }   // v0.293: settlement-built craft that ended up on the Gale's list
   UNDO.length = 0;
   S.version = VERSION;
   { const pw0 = S.power && S.power.gen != null ? JSON.stringify(S.power) : null, bt0 = S.battery, bc0 = S.batteryCap; syncShafts(); relink(); powerStep(true); if (pw0) { S.power = JSON.parse(pw0); S.battery = bt0; S.batteryCap = bc0; } }   // v0.88: loading never changes the power reading (it's refreshed by the next day)

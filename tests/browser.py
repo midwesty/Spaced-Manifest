@@ -375,6 +375,9 @@ def seg_arcade(pg, name):
     pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     pg.evaluate("UI_DEBUG.openHullRun()"); pg.wait_for_selector('#hrstart'); pg.click('#hrstart'); pg.wait_for_selector('#hrgo')   # v0.259: a Hull Running stretch
     pg.wait_for_function("!(document.querySelector('#hrcount') || {}).textContent", timeout=15000)   # v0.269: the 3-2-1-GO countdown
+    if pg.evaluate("!!(window.THREE && window.V3D && V3D.ok) && !!(UI_DEBUG.hrNow && UI_DEBUG.hrNow.tapRoute)"):   # v0.292: tap a route on the hull
+        pick = pg.evaluate("UI_DEBUG.hrNow.tapRoute()")
+        if pick and pg.evaluate("(document.querySelector('[name=hrway]:checked') || {}).value") != pick: errors.append(f'{name}: Hull Running: tapping a route on the hull did not pick it')
     if pg.locator('[data-hrmin="charge"]').count(): pg.click('[data-hrmin="charge"]'); pg.wait_for_timeout(150)   # v0.262: a minor move on your own clock
     if '2 minor moves left' not in pg.inner_text('#hrpanel'): errors.append(f'{name}: Hull Running: a minor move did not use your clock')
     pg.click('#hrgo'); pg.wait_for_selector('#hrskip'); pg.click('#hrskip'); pg.wait_for_selector('#hrgo')
