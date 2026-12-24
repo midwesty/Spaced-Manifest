@@ -80,6 +80,8 @@ How to keep it:
   - *Stunned or thrown robots* lose their movement or minor moves, never their whole turn. *Why:* sitting out a turn isn't fun.
   - *Combos:* one move leaves a robot in a state (stunned, down, staggered) and another takes advantage of it. Nothing to memorize.
   - *Robot builder:* the Pit keeps using the same build menu and the same parts as working AutoMachs. Parts that are only for work are fine.
+  - *Parts:* every Pit part is open in the prototype so Mat can test. Locking parts in the real game (Pit wins, engineers) is on the roadmap.
+  - *Testing:* Mat wants to test the whole run (racing, Pit rules, Pit parts, the show) once it's all done, not batch by batch.
   - *Settlement-built ships* live at the settlement once finished and are never assigned to the Gale.
 - **New main chat:** the old chat is finished and won't push again. Only the new main chat pushes. `restore-v0.290` marks the last version before it.
 - **Testing:** a quick check per version for the areas it touches, and the full test once per batch of 3 to 5 versions, always before anything goes live. *Why:* the full test took 45 minutes per version, longer than writing the code. *Replaced:* the full test before every single version's push.
