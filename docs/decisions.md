@@ -72,9 +72,11 @@ How to keep it:
 
 ### Dec 22, 2026 (the new main chat)
 - **Racing and Pit plan, agreed so far (Dec 24; still scoping, not cleared to build):**
-  - *Order:* racing fixes, replay banner, colours and rubble; Pit rules; a shared camera and replay system, then the Pit show and crowd; ship battle visuals; runner builder; multiplayer; circuits and new arenas.
+  - *Order:* racing fixes, replay banner, colours and rubble; Pit rules; a shared camera and replay system, then the Pit show and crowd; runner builder; multiplayer; circuits and new arenas.
   - *Hazards:* being thrown into hazards often is fine. *Why:* that's the fun of the Pit.
   - *Crowd gifts:* the player holds them and uses them when they like ("for now"). *Replaces:* gifts used the moment they land.
+  - *Ship battles* get the same action pass later (on the roadmap): visuals only.
+  - *Agreed picks:* Pit duels of about 6 to 8 rounds; replays only for knockouts, big throws and finishes, skippable, with an off switch; racing rubble slows you or forces a detour but never knocks you out; the captain's own crew in the Pit's front row.
   - *Settlement-built ships* live at the settlement once finished and are never assigned to the Gale.
 - **New main chat:** the old chat is finished and won't push again. Only the new main chat pushes. `restore-v0.290` marks the last version before it.
 - **Testing:** a quick check per version for the areas it touches, and the full test once per batch of 3 to 5 versions, always before anything goes live. *Why:* the full test took 45 minutes per version, longer than writing the code. *Replaced:* the full test before every single version's push.

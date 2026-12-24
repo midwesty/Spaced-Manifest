@@ -47,6 +47,7 @@ Updated: Dec 22, 2026 (v0.290).
 - One feed for everything you own, with a Captain or Steward job on stations and seed ships.
 
 ## Racing, Pit and battles
+- Ship battles: the same action pass as racing and the Pit (shared camera, intros, banners, replays, slow-motion finishes). Visuals only, no rule changes. Later, after the Pit (Mat, Dec 24).
 - Hull Running: trace a track on your own hull, a runner builder, full Track Mode.
 - Scrap Pit: an action camera, fights between fleet mates, betting on them, ground and air berths. Fleet co-op fights still run on the old ship-battle version.
 - Take command: switch an automated fight into a turn-based one. Per-craft defence switch.
