@@ -1,819 +1,1127 @@
 {
- "_about": "v0.264: Scrap Pit 2. Its own fight engine (js/pitfight.js) and screen (js/pitview.js). A round: in initiative order each fighter claims where they're going (spots have room for so many), spends their own clock on minor moves, then commits one major move. Legs decide where a robot can go; arms, legs and frame decide the moves. Heat builds; venting cools you but drops your guard. Each fighter earns their own crowd hype, and a crowd that's into you throws something in. Every label and number is a placeholder for Mat.",
- "_placeholder": true,
- "rules": {
-  "ticks": 3,
-  "rounds": 24,
-  "hpBase": 40,
-  "hpPerArmor": 7,
-  "atkPerStrength": 1.6,
-  "aimPerSensors": 0.04,
-  "dodgePerSpeed": 0.025,
-  "armorCut": 0.04,
-  "heatMax": 100,
-  "overheatDmg": 8,
-  "coolPerRound": 6,
-  "heightAim": 0.08,
-  "heightDmg": 0.15,
-  "fallPerTier": 7,
-  "grinderDmg": 10,
-  "flameDmg": 9,
-  "flameEvery": 3,
-  "shockDmg": 5,
-  "hypeGift": 75,
-  "hypeDecay": 4,
-  "giftCost": 70,
-  "ventGuard": 0.35,
-  "braceCut": 0.3,
-  "baseHit": 0.82,
-  "rangedRange": 14,
-  "flyRange": 10,
-  "breakChance": {
-   "duel": 0.06,
-   "tag": 0.08,
-   "brawl": 0.12,
-   "gauntlet": 0.04,
-   "gauntletPerWave": 0.02,
-   "bet": 0.05
+  "_about": "v0.293: Scrap Pit rules, second edition. The engine is js/pitfight.js, the screen js/pitview.js. Fighters move, then act, in initiative order. Moves can push (spots), set states (stunned, down, stagger, soaked, dazzled) and take advantage of them (combos). Gifts are held. Events are warned a round ahead. partFx: what each part does in the Pit. Every label and number is for Mat to edit.",
+  "_placeholder": true,
+  "rules": {
+    "ticks": 2,
+    "rounds": 30,
+    "hpBase": 80,
+    "hpPerArmor": 5,
+    "atkPerStrength": 1.2,
+    "aimPerSensors": 0.04,
+    "dodgePerSpeed": 0.025,
+    "armorCut": 0.04,
+    "heatMax": 100,
+    "overheatDmg": 8,
+    "coolPerRound": 6,
+    "heightAim": 0.08,
+    "heightDmg": 0.1,
+    "fallPerTier": 6,
+    "grinderDmg": 12,
+    "flameDmg": 10,
+    "flameEvery": 3,
+    "shockDmg": 7,
+    "hypeGift": 75,
+    "hypeDecay": 4,
+    "giftCost": 70,
+    "ventGuard": 0.35,
+    "braceCut": 0.3,
+    "baseHit": 0.82,
+    "rangedRange": 14,
+    "flyRange": 10,
+    "breakChance": {
+      "duel": 0.06,
+      "tag": 0.08,
+      "brawl": 0.12,
+      "gauntlet": 0.04,
+      "gauntletPerWave": 0.02,
+      "bet": 0.05
+    },
+    "modes": {
+      "duel": {
+        "label": "Duel (1 on 1)",
+        "teams": [
+          1,
+          1
+        ]
+      },
+      "tag": {
+        "label": "Tag team (2 on 2)",
+        "teams": [
+          2,
+          2
+        ]
+      },
+      "brawl": {
+        "label": "Free-for-all (4 robots)",
+        "ffa": 4
+      },
+      "gauntlet": {
+        "label": "Endless Gauntlet",
+        "teams": [
+          1,
+          1
+        ]
+      }
+    },
+    "aimOpen": 0.08,
+    "easyHit": 0.12,
+    "dazzle": 0.3,
+    "braceSelf": 0.25,
+    "tauntGuard": 0.12,
+    "flameLand": 7,
+    "wallDmg": 5,
+    "collideDmg": 7,
+    "blockDmg": 8,
+    "itemSlots": 2,
+    "eventFrom": 3,
+    "eventEvery": 3,
+    "frenzyFrom": 10,
+    "frenzyMul": 1.5
   },
-  "modes": {
-   "duel": {
-    "label": "Duel (1 on 1)",
-    "teams": [
-     1,
-     1
+  "arena": {
+    "radius": 12,
+    "wall": 8,
+    "spots": [
+      {
+        "id": "G",
+        "label": "The Grinder",
+        "kind": "hazard",
+        "tier": 0,
+        "ang": 0,
+        "r": 0,
+        "y": 0,
+        "cap": 2,
+        "about": "The spinning teeth in the middle of the floor. Anyone in it gets chewed every round (hover skirts float over it).",
+        "hazard": "grinder"
+      },
+      {
+        "id": "F1",
+        "label": "Pit floor east",
+        "kind": "floor",
+        "tier": 0,
+        "ang": 0,
+        "r": 6,
+        "y": 0,
+        "cap": 2,
+        "about": "Open floor. Two can fight here."
+      },
+      {
+        "id": "F2",
+        "label": "Flame vent (north-east)",
+        "kind": "floor",
+        "tier": 0,
+        "ang": 60,
+        "r": 6,
+        "y": 0,
+        "cap": 2,
+        "about": "A floor spot over a flame vent: it erupts every third round.",
+        "hazard": "flame"
+      },
+      {
+        "id": "F3",
+        "label": "Pit floor north-west",
+        "kind": "floor",
+        "tier": 0,
+        "ang": 120,
+        "r": 6,
+        "y": 0,
+        "cap": 2,
+        "about": "Open floor. Two can fight here."
+      },
+      {
+        "id": "F4",
+        "label": "Shock plate",
+        "kind": "floor",
+        "tier": 0,
+        "ang": 180,
+        "r": 6,
+        "y": 0,
+        "cap": 2,
+        "about": "A live plate: it zaps whoever stands on it each round (hover skirts float over it).",
+        "hazard": "shock"
+      },
+      {
+        "id": "F5",
+        "label": "Flame vent (south-west)",
+        "kind": "floor",
+        "tier": 0,
+        "ang": 240,
+        "r": 6,
+        "y": 0,
+        "cap": 2,
+        "about": "A floor spot over a flame vent: it erupts every third round.",
+        "hazard": "flame"
+      },
+      {
+        "id": "F6",
+        "label": "Pit floor south-east",
+        "kind": "floor",
+        "tier": 0,
+        "ang": 300,
+        "r": 6,
+        "y": 0,
+        "cap": 2,
+        "about": "Open floor. Two can fight here."
+      },
+      {
+        "id": "R1",
+        "label": "East ramp",
+        "kind": "ramp",
+        "tier": 0.5,
+        "ang": 30,
+        "r": 9,
+        "y": 1.2,
+        "cap": 2,
+        "about": "A ramp up to the east ledge. Treads and hover skirts get up this way."
+      },
+      {
+        "id": "R2",
+        "label": "West ramp",
+        "kind": "ramp",
+        "tier": 0.5,
+        "ang": 210,
+        "r": 9,
+        "y": 1.2,
+        "cap": 2,
+        "about": "A ramp up to the west ledge."
+      },
+      {
+        "id": "L1",
+        "label": "East ledge",
+        "kind": "ledge",
+        "tier": 1,
+        "ang": 30,
+        "r": 10.6,
+        "y": 2.6,
+        "cap": 1,
+        "about": "A ledge on the wall. Height helps your aim; a fall from here hurts."
+      },
+      {
+        "id": "L2",
+        "label": "North ledge",
+        "kind": "ledge",
+        "tier": 1,
+        "ang": 120,
+        "r": 10.6,
+        "y": 2.6,
+        "cap": 1,
+        "about": "A ledge on the wall. Height helps your aim; a fall from here hurts."
+      },
+      {
+        "id": "L3",
+        "label": "West ledge",
+        "kind": "ledge",
+        "tier": 1,
+        "ang": 210,
+        "r": 10.6,
+        "y": 2.6,
+        "cap": 1,
+        "about": "A ledge on the wall. Height helps your aim; a fall from here hurts."
+      },
+      {
+        "id": "L4",
+        "label": "South ledge",
+        "kind": "ledge",
+        "tier": 1,
+        "ang": 300,
+        "r": 10.6,
+        "y": 2.6,
+        "cap": 1,
+        "about": "A ledge on the wall. Height helps your aim; a fall from here hurts."
+      },
+      {
+        "id": "H1",
+        "label": "North catwalk",
+        "kind": "catwalk",
+        "tier": 2,
+        "ang": 75,
+        "r": 10.6,
+        "y": 5.2,
+        "cap": 1,
+        "about": "High on the wall. Only climbers and flyers get up here."
+      },
+      {
+        "id": "H2",
+        "label": "South catwalk",
+        "kind": "catwalk",
+        "tier": 2,
+        "ang": 255,
+        "r": 10.6,
+        "y": 5.2,
+        "cap": 1,
+        "about": "High on the wall. Only climbers and flyers get up here."
+      },
+      {
+        "id": "C",
+        "label": "The Cage",
+        "kind": "cage",
+        "tier": 3,
+        "ang": 0,
+        "r": 0,
+        "y": 6.8,
+        "cap": 1,
+        "about": "A cage hanging over the Grinder. Flyers get in; climbers get there across the ceiling. The best view in the house, and a long way down."
+      }
+    ],
+    "links": [
+      [
+        "F1",
+        "F2",
+        "walk"
+      ],
+      [
+        "F1",
+        "G",
+        "walk"
+      ],
+      [
+        "F2",
+        "F3",
+        "walk"
+      ],
+      [
+        "F2",
+        "G",
+        "walk"
+      ],
+      [
+        "F3",
+        "F4",
+        "walk"
+      ],
+      [
+        "F3",
+        "G",
+        "walk"
+      ],
+      [
+        "F4",
+        "F5",
+        "walk"
+      ],
+      [
+        "F4",
+        "G",
+        "walk"
+      ],
+      [
+        "F5",
+        "F6",
+        "walk"
+      ],
+      [
+        "F5",
+        "G",
+        "walk"
+      ],
+      [
+        "F6",
+        "F1",
+        "walk"
+      ],
+      [
+        "F6",
+        "G",
+        "walk"
+      ],
+      [
+        "F1",
+        "R1",
+        "walk"
+      ],
+      [
+        "F2",
+        "R1",
+        "walk"
+      ],
+      [
+        "R1",
+        "L1",
+        "ramp"
+      ],
+      [
+        "F4",
+        "R2",
+        "walk"
+      ],
+      [
+        "F5",
+        "R2",
+        "walk"
+      ],
+      [
+        "R2",
+        "L3",
+        "ramp"
+      ],
+      [
+        "F1",
+        "L1",
+        "jump"
+      ],
+      [
+        "F3",
+        "L2",
+        "jump"
+      ],
+      [
+        "F4",
+        "L3",
+        "jump"
+      ],
+      [
+        "F6",
+        "L4",
+        "jump"
+      ],
+      [
+        "F1",
+        "L1",
+        "climb"
+      ],
+      [
+        "F2",
+        "L2",
+        "climb"
+      ],
+      [
+        "F3",
+        "L2",
+        "climb"
+      ],
+      [
+        "F4",
+        "L3",
+        "climb"
+      ],
+      [
+        "F5",
+        "L4",
+        "climb"
+      ],
+      [
+        "F6",
+        "L4",
+        "climb"
+      ],
+      [
+        "L1",
+        "H1",
+        "climb"
+      ],
+      [
+        "L2",
+        "H1",
+        "climb"
+      ],
+      [
+        "L3",
+        "H2",
+        "climb"
+      ],
+      [
+        "L4",
+        "H2",
+        "climb"
+      ],
+      [
+        "H1",
+        "C",
+        "climb"
+      ],
+      [
+        "H2",
+        "C",
+        "climb"
+      ],
+      [
+        "H1",
+        "H2",
+        "walk"
+      ],
+      [
+        "L1",
+        "L2",
+        "climb"
+      ],
+      [
+        "L3",
+        "L4",
+        "climb"
+      ]
     ]
-   },
-   "tag": {
-    "label": "Tag team (2 on 2)",
-    "teams": [
-     2,
-     2
-    ]
-   },
-   "brawl": {
-    "label": "Free-for-all (4 robots)",
-    "ffa": 4
-   },
-   "gauntlet": {
-    "label": "Endless Gauntlet",
-    "teams": [
-     1,
-     1
-    ]
-   }
-  }
- },
- "arena": {
-  "radius": 12,
-  "wall": 8,
-  "spots": [
-   {
-    "id": "G",
-    "label": "The Grinder",
-    "kind": "hazard",
-    "tier": 0,
-    "ang": 0,
-    "r": 0,
-    "y": 0,
-    "cap": 2,
-    "about": "The spinning teeth in the middle of the floor. Anyone in it gets chewed every round (hover skirts float over it).",
-    "hazard": "grinder"
-   },
-   {
-    "id": "F1",
-    "label": "Pit floor east",
-    "kind": "floor",
-    "tier": 0,
-    "ang": 0,
-    "r": 6,
-    "y": 0,
-    "cap": 2,
-    "about": "Open floor. Two can fight here."
-   },
-   {
-    "id": "F2",
-    "label": "Flame vent (north-east)",
-    "kind": "floor",
-    "tier": 0,
-    "ang": 60,
-    "r": 6,
-    "y": 0,
-    "cap": 2,
-    "about": "A floor spot over a flame vent: it erupts every third round.",
-    "hazard": "flame"
-   },
-   {
-    "id": "F3",
-    "label": "Pit floor north-west",
-    "kind": "floor",
-    "tier": 0,
-    "ang": 120,
-    "r": 6,
-    "y": 0,
-    "cap": 2,
-    "about": "Open floor. Two can fight here."
-   },
-   {
-    "id": "F4",
-    "label": "Shock plate",
-    "kind": "floor",
-    "tier": 0,
-    "ang": 180,
-    "r": 6,
-    "y": 0,
-    "cap": 2,
-    "about": "A live plate: it zaps whoever stands on it each round (hover skirts float over it).",
-    "hazard": "shock"
-   },
-   {
-    "id": "F5",
-    "label": "Flame vent (south-west)",
-    "kind": "floor",
-    "tier": 0,
-    "ang": 240,
-    "r": 6,
-    "y": 0,
-    "cap": 2,
-    "about": "A floor spot over a flame vent: it erupts every third round.",
-    "hazard": "flame"
-   },
-   {
-    "id": "F6",
-    "label": "Pit floor south-east",
-    "kind": "floor",
-    "tier": 0,
-    "ang": 300,
-    "r": 6,
-    "y": 0,
-    "cap": 2,
-    "about": "Open floor. Two can fight here."
-   },
-   {
-    "id": "R1",
-    "label": "East ramp",
-    "kind": "ramp",
-    "tier": 0.5,
-    "ang": 30,
-    "r": 9,
-    "y": 1.2,
-    "cap": 2,
-    "about": "A ramp up to the east ledge. Treads and hover skirts get up this way."
-   },
-   {
-    "id": "R2",
-    "label": "West ramp",
-    "kind": "ramp",
-    "tier": 0.5,
-    "ang": 210,
-    "r": 9,
-    "y": 1.2,
-    "cap": 2,
-    "about": "A ramp up to the west ledge."
-   },
-   {
-    "id": "L1",
-    "label": "East ledge",
-    "kind": "ledge",
-    "tier": 1,
-    "ang": 30,
-    "r": 10.6,
-    "y": 2.6,
-    "cap": 1,
-    "about": "A ledge on the wall. Height helps your aim; a fall from here hurts."
-   },
-   {
-    "id": "L2",
-    "label": "North ledge",
-    "kind": "ledge",
-    "tier": 1,
-    "ang": 120,
-    "r": 10.6,
-    "y": 2.6,
-    "cap": 1,
-    "about": "A ledge on the wall. Height helps your aim; a fall from here hurts."
-   },
-   {
-    "id": "L3",
-    "label": "West ledge",
-    "kind": "ledge",
-    "tier": 1,
-    "ang": 210,
-    "r": 10.6,
-    "y": 2.6,
-    "cap": 1,
-    "about": "A ledge on the wall. Height helps your aim; a fall from here hurts."
-   },
-   {
-    "id": "L4",
-    "label": "South ledge",
-    "kind": "ledge",
-    "tier": 1,
-    "ang": 300,
-    "r": 10.6,
-    "y": 2.6,
-    "cap": 1,
-    "about": "A ledge on the wall. Height helps your aim; a fall from here hurts."
-   },
-   {
-    "id": "H1",
-    "label": "North catwalk",
-    "kind": "catwalk",
-    "tier": 2,
-    "ang": 75,
-    "r": 10.6,
-    "y": 5.2,
-    "cap": 1,
-    "about": "High on the wall. Only climbers and flyers get up here."
-   },
-   {
-    "id": "H2",
-    "label": "South catwalk",
-    "kind": "catwalk",
-    "tier": 2,
-    "ang": 255,
-    "r": 10.6,
-    "y": 5.2,
-    "cap": 1,
-    "about": "High on the wall. Only climbers and flyers get up here."
-   },
-   {
-    "id": "C",
-    "label": "The Cage",
-    "kind": "cage",
-    "tier": 3,
-    "ang": 0,
-    "r": 0,
-    "y": 6.8,
-    "cap": 1,
-    "about": "A cage hanging over the Grinder. Flyers get in; climbers get there across the ceiling. The best view in the house, and a long way down."
-   }
-  ],
-  "links": [
-   [
-    "F1",
-    "F2",
-    "walk"
-   ],
-   [
-    "F1",
-    "G",
-    "walk"
-   ],
-   [
-    "F2",
-    "F3",
-    "walk"
-   ],
-   [
-    "F2",
-    "G",
-    "walk"
-   ],
-   [
-    "F3",
-    "F4",
-    "walk"
-   ],
-   [
-    "F3",
-    "G",
-    "walk"
-   ],
-   [
-    "F4",
-    "F5",
-    "walk"
-   ],
-   [
-    "F4",
-    "G",
-    "walk"
-   ],
-   [
-    "F5",
-    "F6",
-    "walk"
-   ],
-   [
-    "F5",
-    "G",
-    "walk"
-   ],
-   [
-    "F6",
-    "F1",
-    "walk"
-   ],
-   [
-    "F6",
-    "G",
-    "walk"
-   ],
-   [
-    "F1",
-    "R1",
-    "walk"
-   ],
-   [
-    "F2",
-    "R1",
-    "walk"
-   ],
-   [
-    "R1",
-    "L1",
-    "ramp"
-   ],
-   [
-    "F4",
-    "R2",
-    "walk"
-   ],
-   [
-    "F5",
-    "R2",
-    "walk"
-   ],
-   [
-    "R2",
-    "L3",
-    "ramp"
-   ],
-   [
-    "F1",
-    "L1",
-    "jump"
-   ],
-   [
-    "F3",
-    "L2",
-    "jump"
-   ],
-   [
-    "F4",
-    "L3",
-    "jump"
-   ],
-   [
-    "F6",
-    "L4",
-    "jump"
-   ],
-   [
-    "F1",
-    "L1",
-    "climb"
-   ],
-   [
-    "F2",
-    "L2",
-    "climb"
-   ],
-   [
-    "F3",
-    "L2",
-    "climb"
-   ],
-   [
-    "F4",
-    "L3",
-    "climb"
-   ],
-   [
-    "F5",
-    "L4",
-    "climb"
-   ],
-   [
-    "F6",
-    "L4",
-    "climb"
-   ],
-   [
-    "L1",
-    "H1",
-    "climb"
-   ],
-   [
-    "L2",
-    "H1",
-    "climb"
-   ],
-   [
-    "L3",
-    "H2",
-    "climb"
-   ],
-   [
-    "L4",
-    "H2",
-    "climb"
-   ],
-   [
-    "H1",
-    "C",
-    "climb"
-   ],
-   [
-    "H2",
-    "C",
-    "climb"
-   ],
-   [
-    "H1",
-    "H2",
-    "walk"
-   ],
-   [
-    "L1",
-    "L2",
-    "climb"
-   ],
-   [
-    "L3",
-    "L4",
-    "climb"
-   ]
-  ]
- },
- "legs": {
+  },
   "legs": {
-   "label": "Walker legs",
-   "links": [
-    "walk",
-    "ramp",
-    "jump"
-   ],
-   "steps": 2,
-   "about": "Walks, takes ramps and jumps up to a low ledge.",
-   "dodge": 0.09,
-   "hp": 4
+    "legs": {
+      "label": "Walker legs",
+      "links": [
+        "walk",
+        "ramp",
+        "jump"
+      ],
+      "steps": 2,
+      "about": "Walks, takes ramps and jumps up to a low ledge.",
+      "dodge": 0.09,
+      "hp": 16
+    },
+    "treads": {
+      "label": "Treads",
+      "links": [
+        "walk",
+        "ramp"
+      ],
+      "steps": 1,
+      "heavy": true,
+      "about": "Stays on the floor and ramps, but can't be shoved and hits hardest on a charge.",
+      "hp": 8
+    },
+    "spider": {
+      "label": "Spider legs",
+      "links": [
+        "walk",
+        "ramp",
+        "climb"
+      ],
+      "steps": 2,
+      "about": "Climbs any wall and crosses the ceiling."
+    },
+    "hover": {
+      "label": "Hover skirt",
+      "links": [
+        "walk",
+        "ramp"
+      ],
+      "steps": 3,
+      "float": true,
+      "about": "Floats over the Grinder, flames and shock plates; can't climb.",
+      "dodge": 0.2,
+      "hp": -6
+    },
+    "magboots": {
+      "label": "Magboots",
+      "links": [
+        "walk",
+        "ramp",
+        "climb"
+      ],
+      "steps": 1,
+      "about": "Walks up the metal walls and hangs from the ceiling; slow.",
+      "hp": 16
+    },
+    "wings": {
+      "label": "Wings",
+      "links": [
+        "walk",
+        "ramp",
+        "jump",
+        "climb",
+        "fly"
+      ],
+      "steps": 2,
+      "fly": true,
+      "about": "Flies anywhere in the dome, but light: falls and drops don't hurt it, hits do.",
+      "hp": -32
+    }
   },
-  "treads": {
-   "label": "Treads",
-   "links": [
-    "walk",
-    "ramp"
-   ],
-   "steps": 1,
-   "heavy": true,
-   "about": "Stays on the floor and ramps, but can't be shoved and hits hardest on a charge.",
-   "hp": 8
+  "frames": {
+    "_about": "Extra plating in the Pit, so a light frame still stands a chance.",
+    "worker": {
+      "hp": 10
+    },
+    "scout": {
+      "hp": 18
+    },
+    "lab": {
+      "hp": 26
+    },
+    "hauler": {
+      "hp": -6
+    },
+    "guardian": {
+      "hp": -6
+    }
   },
-  "spider": {
-   "label": "Spider legs",
-   "links": [
-    "walk",
-    "ramp",
-    "climb"
-   ],
-   "steps": 2,
-   "about": "Climbs any wall and crosses the ceiling."
+  "moves": [
+    {
+      "id": "strike",
+      "label": "Strike",
+      "from": "any",
+      "kind": "melee",
+      "dmg": 6,
+      "heat": 6,
+      "about": "A plain hit on someone in your spot or next to you.",
+      "anim": "punch",
+      "icon": "👊"
+    },
+    {
+      "id": "shove",
+      "label": "Shove",
+      "icon": "🫸",
+      "from": "any",
+      "kind": "melee",
+      "dmg": 2,
+      "heat": 4,
+      "push": 1,
+      "shove": true,
+      "about": "Everyone can do it: a light hit that pushes them one spot, or into the wall behind them. Treads and braced robots won't budge.",
+      "anim": "ram",
+      "_placeholder": true
+    },
+    {
+      "id": "leap",
+      "label": "Leap attack",
+      "icon": "⤵",
+      "from": "any",
+      "kind": "drop",
+      "dmg": 4,
+      "perTier": 5,
+      "range": 8,
+      "heat": 8,
+      "about": "From a ramp or higher: jump down onto someone below. The higher you start, the harder it hits. Miss, and you take the fall.",
+      "anim": "drop",
+      "_placeholder": true
+    },
+    {
+      "id": "grab_throw",
+      "label": "Grab and throw",
+      "part": "arms_grippers",
+      "kind": "melee",
+      "dmg": 2,
+      "heat": 10,
+      "throw": true,
+      "about": "Grab them and throw them up to two spots, any way you like: a hazard, a wall, or another robot.",
+      "anim": "throw",
+      "icon": "🤾",
+      "push": 2
+    },
+    {
+      "id": "slam",
+      "label": "Slam",
+      "part": "arms_lifters",
+      "kind": "melee",
+      "dmg": 10,
+      "heat": 14,
+      "about": "Lift them over your head and slam them down on their back. Anyone else in their spot gets some of it.",
+      "anim": "slam",
+      "icon": "🔨",
+      "splash": 0.4,
+      "sets": [
+        "down"
+      ]
+    },
+    {
+      "id": "saw",
+      "label": "Saw",
+      "part": "arms_tools",
+      "kind": "melee",
+      "dmg": 14,
+      "heat": 12,
+      "shred": 3,
+      "about": "Saw through their plating: they take more damage for the rest of the fight.",
+      "anim": "saw",
+      "icon": "🪚"
+    },
+    {
+      "id": "stun_arc",
+      "label": "Stun arc",
+      "part": "arms_shock",
+      "kind": "reach",
+      "dmg": 6,
+      "heat": 12,
+      "stun": true,
+      "about": "Zap someone up to a spot away: they lose their minor moves next round, and they’re easy to hit and to throw.",
+      "anim": "zap",
+      "icon": "⚡"
+    },
+    {
+      "id": "pinpoint",
+      "label": "Pinpoint shot",
+      "part": "arms_fine",
+      "kind": "ranged",
+      "dmg": 10,
+      "heat": 8,
+      "sensors": 1,
+      "loosen": true,
+      "about": "A careful shot at a weak spot from anywhere: it can knock a move loose for the fight.",
+      "anim": "shot",
+      "icon": "🎯"
+    },
+    {
+      "id": "kick",
+      "label": "Flying kick",
+      "part": "legs_walker",
+      "kind": "melee",
+      "dmg": 12,
+      "heat": 8,
+      "about": "A jumping kick that staggers: the next hit on them can’t miss.",
+      "anim": "kick",
+      "icon": "🦵",
+      "sets": [
+        "stagger"
+      ]
+    },
+    {
+      "id": "ram",
+      "label": "Charge",
+      "part": "legs_treads",
+      "kind": "melee",
+      "dmg": 8,
+      "heat": 12,
+      "shove": true,
+      "about": "Roll in hard and drive them straight back, up to two spots, or into the wall.",
+      "anim": "ram",
+      "icon": "🚜",
+      "push": 2
+    },
+    {
+      "id": "pounce",
+      "label": "Pounce",
+      "part": "legs_spider",
+      "kind": "drop",
+      "dmg": 9,
+      "heat": 12,
+      "about": "Drop from above onto someone lower down and pin them: no walking for them next.",
+      "anim": "pounce",
+      "icon": "🕷",
+      "perTier": 2,
+      "pin": true
+    },
+    {
+      "id": "strafe",
+      "label": "Glide strafe",
+      "part": "legs_hover",
+      "kind": "reach",
+      "dmg": 9,
+      "heat": 6,
+      "about": "Sweep past and clip them on the way.",
+      "anim": "strafe",
+      "icon": "💨"
+    },
+    {
+      "id": "ceiling_drop",
+      "label": "Ceiling drop",
+      "part": "legs_magboots",
+      "kind": "drop",
+      "dmg": 13,
+      "heat": 10,
+      "about": "Let go of the ceiling or a wall and land on them. The heaviest drop there is.",
+      "anim": "drop",
+      "icon": "🧲",
+      "perTier": 3
+    },
+    {
+      "id": "dive_bomb",
+      "label": "Dive bomb",
+      "part": "legs_wings",
+      "kind": "drop",
+      "dmg": 6,
+      "heat": 14,
+      "about": "Climb high, fold the wings and dive on anyone, from anywhere.",
+      "anim": "dive",
+      "icon": "🦅",
+      "anywhere": true
+    },
+    {
+      "id": "second_wind",
+      "label": "Second wind",
+      "frame": "worker",
+      "kind": "self",
+      "heal": 24,
+      "once": true,
+      "about": "Once a fight: patch yourself up (+20).",
+      "anim": "heal",
+      "icon": "🩹"
+    },
+    {
+      "id": "evade",
+      "label": "Evade",
+      "frame": "scout",
+      "kind": "self",
+      "evade": true,
+      "once": true,
+      "about": "Once a fight: nothing hits you this round.",
+      "anim": "evade",
+      "icon": "👻"
+    },
+    {
+      "id": "anchor",
+      "label": "Anchor",
+      "frame": "hauler",
+      "kind": "self",
+      "anchor": true,
+      "once": true,
+      "about": "Once a fight: bolt down. Can't be moved and takes half damage this round.",
+      "anim": "anchor",
+      "icon": "⚓"
+    },
+    {
+      "id": "smoke_drone",
+      "label": "Smoke and drone",
+      "frame": "lab",
+      "kind": "self",
+      "smoke": true,
+      "heal": 26,
+      "once": true,
+      "about": "Once a fight: smoke your spot (shots at you miss) and a little drone patches you (+10).",
+      "anim": "smoke",
+      "icon": "🌫"
+    },
+    {
+      "id": "shield_wall",
+      "label": "Shield wall",
+      "frame": "guardian",
+      "kind": "self",
+      "block": true,
+      "once": true,
+      "about": "Once a fight: block the next hit and hit back.",
+      "anim": "shield",
+      "icon": "🛡"
+    }
+  ],
+  "minor": [
+    {
+      "id": "vent",
+      "label": "Vent heat",
+      "icon": "♨",
+      "about": "Blow off heat (−30). The cost: your guard drops, and hits do 35% more this round.",
+      "ticks": 1,
+      "heat": -30,
+      "vent": true,
+      "_placeholder": true
+    },
+    {
+      "id": "brace",
+      "label": "Brace",
+      "icon": "🛡",
+      "about": "Set your feet: 30% less damage, and nobody can shove you. The cost: you hit 25% softer this round.",
+      "ticks": 1,
+      "brace": true,
+      "_placeholder": true
+    },
+    {
+      "id": "aim",
+      "label": "Take aim",
+      "icon": "🎯",
+      "about": "Line it up: +15% to hit. The cost: standing still makes you easier to hit too (+8%).",
+      "ticks": 1,
+      "aim": 0.15,
+      "_placeholder": true
+    },
+    {
+      "id": "sprint",
+      "label": "Sprint",
+      "icon": "🏃",
+      "about": "One more spot of movement this round. The cost: +12 heat.",
+      "ticks": 1,
+      "heat": 12,
+      "sprint": true,
+      "_placeholder": true
+    },
+    {
+      "id": "taunt",
+      "label": "Play to the crowd",
+      "icon": "📣",
+      "about": "Ham it up: +12 hype (double with a face screen). The cost: hits do 12% more to you this round.",
+      "ticks": 1,
+      "hype": 12,
+      "_placeholder": true
+    },
+    {
+      "id": "overclock",
+      "label": "Overclock",
+      "icon": "⚡",
+      "about": "Push the core: 25% more damage. The cost: +18 heat.",
+      "ticks": 1,
+      "heat": 18,
+      "power": 0.25,
+      "_placeholder": true
+    }
+  ],
+  "states": [
+    {
+      "id": "stunned",
+      "label": "Stunned",
+      "icon": "⚡",
+      "hint": "no minor moves next round, and easy to throw.",
+      "about": "No minor moves. Easy to hit, and throws carry farther.",
+      "_placeholder": true
+    },
+    {
+      "id": "down",
+      "label": "Down",
+      "icon": "⤵",
+      "hint": "easy to hit, and slams hurt more.",
+      "about": "On its back. Easy to hit, and drops and slams hurt more.",
+      "_placeholder": true
+    },
+    {
+      "id": "stagger",
+      "label": "Staggered",
+      "icon": "💫",
+      "hint": "the next hit can’t miss.",
+      "about": "The next hit on it can’t miss, and does more.",
+      "_placeholder": true
+    },
+    {
+      "id": "soaked",
+      "label": "Soaked",
+      "icon": "💧",
+      "hint": "electricity hurts double.",
+      "about": "Shock plates and stun arcs hit much harder.",
+      "_placeholder": true
+    },
+    {
+      "id": "dazzled",
+      "label": "Dazzled",
+      "icon": "✨",
+      "hint": "it misses a lot more.",
+      "about": "Much less likely to hit anything.",
+      "_placeholder": true
+    }
+  ],
+  "combos": [
+    {
+      "id": "sitting_duck",
+      "label": "SITTING DUCK",
+      "state": "stunned",
+      "kinds": [
+        "throw",
+        "pull",
+        "shove"
+      ],
+      "dmg": 0.35,
+      "about": "A stunned robot can’t resist being thrown.",
+      "_placeholder": true
+    },
+    {
+      "id": "flattened",
+      "label": "FLATTENED",
+      "state": "down",
+      "moves": [
+        "slam",
+        "leap",
+        "pounce",
+        "ceiling_drop",
+        "dive_bomb"
+      ],
+      "dmg": 0.45,
+      "about": "Landing on someone who’s already down.",
+      "_placeholder": true
+    },
+    {
+      "id": "short_circuit",
+      "label": "SHORT CIRCUIT",
+      "state": "soaked",
+      "moves": [
+        "stun_arc"
+      ],
+      "dmg": 0.8,
+      "about": "Water and electricity.",
+      "_placeholder": true
+    },
+    {
+      "id": "open_goal",
+      "label": "OPEN GOAL",
+      "state": "stagger",
+      "any": true,
+      "dmg": 0.15,
+      "about": "A staggered robot can’t dodge.",
+      "_placeholder": true
+    }
+  ],
+  "events": [
+    {
+      "id": "surge",
+      "label": "Power surge",
+      "icon": "⚡",
+      "anim": "shock",
+      "spots": [
+        "F3",
+        "F4",
+        "F5"
+      ],
+      "dmg": 8,
+      "warn": "The shock plate is overloading: this round it reaches the floor on both sides of it.",
+      "go": "The shock plate arcs across the floor.",
+      "_placeholder": true
+    },
+    {
+      "id": "fire_ring",
+      "label": "Ring of fire",
+      "icon": "🔥",
+      "anim": "flame",
+      "spots": [
+        "F1",
+        "F3",
+        "F6"
+      ],
+      "dmg": 9,
+      "warn": "Gas is hissing under the open floor: it goes up at the end of this round.",
+      "go": "The open floor goes up in flames.",
+      "_placeholder": true
+    },
+    {
+      "id": "cage_drop",
+      "label": "The cage drop",
+      "icon": "⛓",
+      "anim": "crush",
+      "spots": [
+        "G",
+        "C"
+      ],
+      "dmg": 18,
+      "warn": "The cage chain is slipping: at the end of this round it comes down on the Grinder.",
+      "go": "The cage crashes down onto the Grinder and winds back up.",
+      "_placeholder": true
+    },
+    {
+      "id": "magnet_sweep",
+      "label": "Magnet sweep",
+      "icon": "🧲",
+      "anim": "magnet",
+      "spots": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "H1",
+        "H2"
+      ],
+      "dmg": 0,
+      "warn": "The salvage magnet is warming up: at the end of this round it hauls everyone down off the ledges and catwalks.",
+      "go": "The salvage magnet sweeps the walls.",
+      "_placeholder": true
+    }
+  ],
+  "gifts": [
+    {
+      "id": "scrap_patch",
+      "label": "a scrap patch",
+      "name": "Scrap patch",
+      "icon": "🔧",
+      "heal": 15,
+      "about": "Use it for +15 plating.",
+      "_placeholder": true
+    },
+    {
+      "id": "coolant",
+      "label": "a can of coolant",
+      "name": "Coolant",
+      "icon": "❄",
+      "heat": -40,
+      "about": "Use it for −40 heat.",
+      "_placeholder": true
+    },
+    {
+      "id": "boost",
+      "label": "a weapon boost",
+      "name": "Weapon boost",
+      "icon": "💥",
+      "boost": 0.5,
+      "about": "Use it and your next hit does half again.",
+      "_placeholder": true
+    },
+    {
+      "id": "pipe",
+      "label": "a lead pipe",
+      "name": "Lead pipe",
+      "icon": "🪈",
+      "boost": 0.25,
+      "stagger": true,
+      "about": "Swing it with your next hit: a quarter more damage, and it staggers them.",
+      "_placeholder": true
+    },
+    {
+      "id": "cracker",
+      "label": "a firecracker",
+      "name": "Firecracker",
+      "icon": "🧨",
+      "bang": true,
+      "about": "Set it off: everyone next to you is dazzled and misses a lot more.",
+      "_placeholder": true
+    }
+  ],
+  "partFx": {
+    "core_overclock": {
+      "ticks": 1,
+      "text": "One extra minor move every round."
+    },
+    "head_face": {
+      "face": true,
+      "text": "Playing to the crowd earns double the hype."
+    }
   },
-  "hover": {
-   "label": "Hover skirt",
-   "links": [
-    "walk",
-    "ramp"
-   ],
-   "steps": 3,
-   "float": true,
-   "about": "Floats over the Grinder, flames and shock plates; can't climb.",
-   "dodge": 0.2,
-   "hp": 6
+  "callouts": {
+    "start": [
+      "Ladies, gentlemen and machines: welcome to the Scrap Pit!",
+      "The dome is sealed. Let's see some sparks!"
+    ],
+    "climb": [
+      "{name} is going up the wall!"
+    ],
+    "fly": [
+      "{name} takes to the air!"
+    ],
+    "hit": [
+      "{name} connects with a {move} on {target}!",
+      "Ooh! {target} felt that {move}!"
+    ],
+    "miss": [
+      "{name}'s {move} whiffs!"
+    ],
+    "throw": [
+      "{name} throws {target} into the {spot}!"
+    ],
+    "fall": [
+      "{name} takes a nasty fall!"
+    ],
+    "hazard": [
+      "The {spot} gets {name}!"
+    ],
+    "vent": [
+      "{name} vents, and that's a big cloud of steam!"
+    ],
+    "overheat": [
+      "{name} has overheated!"
+    ],
+    "gift": [
+      "The crowd loves {name}! Here comes {gift}!"
+    ],
+    "ko": [
+      "{name} is down! That's scrap!"
+    ],
+    "broken": [
+      "Something snapped off {name}. That's going to need the bay."
+    ],
+    "win": [
+      "And that's the fight! {name} takes it!"
+    ],
+    "wall": [
+      "{name} introduces {target} to the wall!",
+      "{target} leaves a dent!"
+    ],
+    "crash": [
+      "{name} just threw {target} into {other}! Two for one!",
+      "That’s {target} into {other}. Bowling night!"
+    ],
+    "combo": [
+      "{combo}! {name} set that up!",
+      "{combo}! The crowd is on its feet!"
+    ],
+    "warn": [
+      "Heads up in there: {what}!"
+    ]
   },
-  "magboots": {
-   "label": "Magboots",
-   "links": [
-    "walk",
-    "ramp",
-    "climb"
-   ],
-   "steps": 1,
-   "about": "Walks up the metal walls and hangs from the ceiling; slow."
-  },
-  "wings": {
-   "label": "Wings",
-   "links": [
-    "walk",
-    "ramp",
-    "jump",
-    "climb",
-    "fly"
-   ],
-   "steps": 2,
-   "fly": true,
-   "about": "Flies anywhere in the dome, but light: falls and drops don't hurt it, hits do.",
-   "hp": -18
+  "crowdHype": {
+    "hit": 4,
+    "bigHit": 10,
+    "height": 6,
+    "throwHazard": 14,
+    "ko": 20,
+    "miss": -2,
+    "vent": -1,
+    "wall": 8,
+    "crash": 16,
+    "combo": 12
   }
- },
- "moves": [
-  {
-   "id": "strike",
-   "label": "Strike",
-   "from": "any",
-   "kind": "melee",
-   "dmg": 6,
-   "heat": 6,
-   "about": "A plain hit on someone in your spot or next to you.",
-   "anim": "punch"
-  },
-  {
-   "id": "grab_throw",
-   "label": "Grab and throw",
-   "part": "arms_grippers",
-   "kind": "melee",
-   "dmg": 6,
-   "heat": 10,
-   "throw": true,
-   "about": "Grab them and throw them to a spot below (into a hazard if there's one handy).",
-   "anim": "throw"
-  },
-  {
-   "id": "slam",
-   "label": "Slam",
-   "part": "arms_lifters",
-   "kind": "melee",
-   "dmg": 12,
-   "heat": 14,
-   "about": "Lift them over your head and slam them down.",
-   "anim": "slam"
-  },
-  {
-   "id": "saw",
-   "label": "Saw",
-   "part": "arms_tools",
-   "kind": "melee",
-   "dmg": 8,
-   "heat": 12,
-   "shred": 2,
-   "about": "Saw through their plating: they take more damage for the rest of the fight.",
-   "anim": "saw"
-  },
-  {
-   "id": "stun_arc",
-   "label": "Stun arc",
-   "part": "arms_shock",
-   "kind": "reach",
-   "dmg": 6,
-   "heat": 12,
-   "stun": true,
-   "about": "Zap someone up to a spot away: they lose their minor moves next round.",
-   "anim": "zap"
-  },
-  {
-   "id": "pinpoint",
-   "label": "Pinpoint shot",
-   "part": "arms_fine",
-   "kind": "ranged",
-   "dmg": 5,
-   "heat": 8,
-   "sensors": 1,
-   "loosen": true,
-   "about": "A careful shot at a weak spot from anywhere: it can knock a move loose for the fight.",
-   "anim": "shot"
-  },
-  {
-   "id": "kick",
-   "label": "Flying kick",
-   "part": "legs_walker",
-   "kind": "melee",
-   "dmg": 10,
-   "heat": 8,
-   "about": "A jumping kick.",
-   "anim": "kick"
-  },
-  {
-   "id": "ram",
-   "label": "Charge",
-   "part": "legs_treads",
-   "kind": "melee",
-   "dmg": 10,
-   "heat": 12,
-   "shove": true,
-   "about": "Roll in hard and shove them off their spot.",
-   "anim": "ram"
-  },
-  {
-   "id": "pounce",
-   "label": "Pounce",
-   "part": "legs_spider",
-   "kind": "drop",
-   "dmg": 13,
-   "heat": 12,
-   "about": "Drop from above onto someone lower down and pin them with all six legs.",
-   "anim": "pounce"
-  },
-  {
-   "id": "strafe",
-   "label": "Glide strafe",
-   "part": "legs_hover",
-   "kind": "reach",
-   "dmg": 10,
-   "heat": 6,
-   "about": "Sweep past and clip them on the way.",
-   "anim": "strafe"
-  },
-  {
-   "id": "ceiling_drop",
-   "label": "Ceiling drop",
-   "part": "legs_magboots",
-   "kind": "drop",
-   "dmg": 14,
-   "heat": 10,
-   "about": "Let go of the ceiling or a wall and land on them.",
-   "anim": "drop"
-  },
-  {
-   "id": "dive_bomb",
-   "label": "Dive bomb",
-   "part": "legs_wings",
-   "kind": "drop",
-   "dmg": 10,
-   "heat": 14,
-   "about": "Climb high, fold the wings and dive.",
-   "anim": "dive"
-  },
-  {
-   "id": "second_wind",
-   "label": "Second wind",
-   "frame": "worker",
-   "kind": "self",
-   "heal": 20,
-   "once": true,
-   "about": "Once a fight: patch yourself up (+20).",
-   "anim": "heal"
-  },
-  {
-   "id": "evade",
-   "label": "Evade",
-   "frame": "scout",
-   "kind": "self",
-   "evade": true,
-   "once": true,
-   "about": "Once a fight: nothing hits you this round.",
-   "anim": "evade"
-  },
-  {
-   "id": "anchor",
-   "label": "Anchor",
-   "frame": "hauler",
-   "kind": "self",
-   "anchor": true,
-   "once": true,
-   "about": "Once a fight: bolt down. Can't be moved and takes half damage this round.",
-   "anim": "anchor"
-  },
-  {
-   "id": "smoke_drone",
-   "label": "Smoke and drone",
-   "frame": "lab",
-   "kind": "self",
-   "smoke": true,
-   "heal": 10,
-   "once": true,
-   "about": "Once a fight: smoke your spot (shots at you miss) and a little drone patches you (+10).",
-   "anim": "smoke"
-  },
-  {
-   "id": "shield_wall",
-   "label": "Shield wall",
-   "frame": "guardian",
-   "kind": "self",
-   "block": true,
-   "once": true,
-   "about": "Once a fight: block the next hit and hit back.",
-   "anim": "shield"
-  }
- ],
- "minor": [
-  {
-   "id": "vent",
-   "label": "Vent heat",
-   "icon": "♨",
-   "about": "Blow off heat (−30). Your guard drops while you vent: hits do more this round.",
-   "ticks": 1,
-   "heat": -30,
-   "vent": true
-  },
-  {
-   "id": "brace",
-   "label": "Brace",
-   "icon": "🛡",
-   "about": "Set your feet: take less damage this round.",
-   "ticks": 1,
-   "brace": true
-  },
-  {
-   "id": "aim",
-   "label": "Take aim",
-   "icon": "🎯",
-   "about": "Line up your major move: likelier to hit.",
-   "ticks": 1,
-   "aim": 0.15
-  },
-  {
-   "id": "taunt",
-   "label": "Play to the crowd",
-   "icon": "📣",
-   "about": "Ham it up: the crowd warms to you (more with a face screen).",
-   "ticks": 1,
-   "hype": 9
-  },
-  {
-   "id": "overclock",
-   "label": "Overclock",
-   "icon": "⚡",
-   "about": "Push the core: your major move hits harder, but runs hotter (+15 heat).",
-   "ticks": 1,
-   "heat": 15,
-   "power": 0.25
-  }
- ],
- "gifts": [
-  {
-   "id": "scrap_patch",
-   "label": "a scrap patch",
-   "icon": "🔧",
-   "heal": 15,
-   "about": "The crowd throws in scrap: +15."
-  },
-  {
-   "id": "coolant",
-   "label": "a can of coolant",
-   "icon": "❄",
-   "heat": -40,
-   "about": "The crowd throws in coolant: −40 heat."
-  },
-  {
-   "id": "boost",
-   "label": "a weapon boost",
-   "icon": "💥",
-   "boost": 0.5,
-   "about": "The crowd throws in a weapon boost: your next hit does half again."
-  },
-  {
-   "id": "pipe",
-   "label": "a lead pipe",
-   "icon": "🪛",
-   "boost": 0.3,
-   "about": "Someone in the stands throws a pipe: your next hit does more."
-  }
- ],
- "callouts": {
-  "start": [
-   "Ladies, gentlemen and machines: welcome to the Scrap Pit!",
-   "The dome is sealed. Let's see some sparks!"
-  ],
-  "climb": [
-   "{name} is going up the wall!"
-  ],
-  "fly": [
-   "{name} takes to the air!"
-  ],
-  "hit": [
-   "{name} connects with a {move} on {target}!",
-   "Ooh! {target} felt that {move}!"
-  ],
-  "miss": [
-   "{name}'s {move} whiffs!"
-  ],
-  "throw": [
-   "{name} throws {target} into the {spot}!"
-  ],
-  "fall": [
-   "{name} takes a nasty fall!"
-  ],
-  "hazard": [
-   "The {spot} gets {name}!"
-  ],
-  "vent": [
-   "{name} vents, and that's a big cloud of steam!"
-  ],
-  "overheat": [
-   "{name} has overheated!"
-  ],
-  "gift": [
-   "The crowd loves {name}! Here comes {gift}!"
-  ],
-  "ko": [
-   "{name} is down! That's scrap!"
-  ],
-  "broken": [
-   "Something snapped off {name}. That's going to need the bay."
-  ],
-  "win": [
-   "And that's the fight! {name} takes it!"
-  ]
- },
- "crowdHype": {
-  "hit": 4,
-  "bigHit": 10,
-  "height": 6,
-  "throwHazard": 14,
-  "ko": 20,
-  "miss": -2,
-  "vent": -1
- }
 }

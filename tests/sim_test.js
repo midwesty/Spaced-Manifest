@@ -5079,6 +5079,23 @@ SIM.advance(1440 * 2); sane(SIM.S);
   a.status = 'docked'; a.berth = 753; X.load(JSON.stringify(S)); const b = X.S.fleet.find(c => c.id === a.id); ok(b.status === 'based' && !b.berth, 'a stuck one goes home when the save opens');
   console.log('266 settlement craft ok');
 }
+// ---- 267. v0.293: the Pit's new rules: where they land, on your back, combos, held gifts, warned events ----
+{
+  const PF = require('../js/pitfight.js'), P = load('pitfight.json'), AM = load('automachs.json'), bot = (legs, arms, frame) => ({ frame: frame || 'worker', parts: { legs, arms, head: 'head_basic', core: 'core_standard' } });
+  const mk = (a, b, seed) => { const F = PF.create({ seed: seed || 5, mode: 'duel', fighters: [{ id: 'a', name: 'A', team: 1, you: true, build: a }, { id: 'b', name: 'B', team: 2, build: b }] }, P, AM); F.order = ['a', 'b']; return F; }, hold = F => { for (const f of F.fighters) if (!F.plans[f.id]) PF.plan(F, f.id, { to: f.at }); };
+  let F = mk(bot('legs_walker', 'arms_grippers'), bot('legs_walker', 'arms_fine')), [a, b] = F.fighters; a.at = 'F1'; b.at = 'F2'; a.st.sensors = 40; b.st.speed = 0; let t = PF.preview(F, 'a').moves.find(m => m.id === 'grab_throw').targets[0];
+  ok(t.dests.some(d => d.id === 'G') && t.dests.some(d => d.id === 'wall') && t.dests.some(d => d.id === 'F4'), 'grippers throw up to two spots, any way: ' + t.dests.map(d => d.id).join()); ok(!PF.preview(F, 'a').moves.find(m => m.id === 'shove').targets[0].dests.some(d => d.id === 'F4'), 'a shove goes one spot');
+  PF.plan(F, 'a', { to: 'F1', move: 'grab_throw', target: 'b', dest: 'G', strict: true }); PF.plan(F, 'b', { to: 'F3', move: 'strike', target: 'a' }); const hp = b.hp, ev = PF.resolve(F);
+  ok(b.at === 'G' && ev.some(e => e.k === 'hazard' && e.id === 'b' && e.dmg === P.rules.grinderDmg) && ev.filter(e => e.k === 'hazard' && e.id === 'b').length === 1, 'thrown into the Grinder: hurt once, on landing'); ok(ev.some(e => e.k === 'stuck' && e.id === 'b') && ev.some(e => (e.k === 'hit' || e.k === 'miss') && e.id === 'b'), 'it can’t walk out, but it hits back'); ok(b.hp < hp && !b.r.stuck, 'and it’s on its feet next round');
+  F = mk(bot('legs_walker', 'arms_shock'), bot('legs_walker', 'arms_fine'), 9); [a, b] = F.fighters; a.at = 'F1'; b.at = 'F2'; a.st.sensors = 40; PF.plan(F, 'a', { to: 'F1', move: 'stun_arc', target: 'b' }); hold(F); PF.resolve(F); ok(b.ticks === 0 && PF.statesOf(F, b).some(s => s.id === 'stunned'), 'stunned: no minor moves next round');
+  ok(PF.preview(F, 'a').moves.find(m => m.id === 'shove').targets[0].combo, 'and shoving it now is a combo');
+  F = mk(bot('legs_treads', 'arms_fine'), bot('legs_walker', 'arms_fine')); [a, b] = F.fighters; a.at = 'L1'; b.at = 'F1'; ok(PF.reach(F, a).F1 === 'hop' && !PF.reach(F, b).H1, 'anyone can jump down, not everyone can climb'); ok(PF.preview(F, 'a').moves.find(m => m.id === 'leap').targets.length === 1, 'anyone up high can leap onto someone below');
+  a.items = ['scrap_patch']; a.hp = 20; ok(PF.useItem(F, 'a', 'scrap_patch') === '' && a.hp === 35 && !a.items.length, 'a held gift is used when you say'); a.hype = 100; hold(F); PF.resolve(F); ok(a.items.length === 1, 'a new one goes in your hands, not on you'); ok(P.minor.every(m => /cost/i.test(m.about)), 'every minor move says what it costs');
+  let warned = 0, hit = 0, own = 0, tot = 0, len = 0, n = 0; for (let g = 0; g < 60; g++) { const X = PF.create({ seed: g + 1, mode: 'duel', fighters: [0, 1].map(i => ({ id: 'f' + i, name: 'F' + i, team: i, build: bot(['legs_walker', 'legs_treads', 'legs_spider', 'legs_hover'][(g + i) % 4], ['arms_grippers', 'arms_shock', 'arms_tools'][(g + i) % 3], AM.frames[(g + i * 2) % 5].id) })) }, P, AM);
+    let last = null; while (!X.done) { const now = X.now, e2 = PF.resolve(X); if (e2.some(e => e.k === 'event')) { hit++; if (now) warned++; } for (const e of e2) if (typeof e.dmg === 'number') { tot += e.dmg; if (e.k !== 'hit') own += e.dmg; } last = X; } len += last.round; n++; }
+  ok(hit > 0 && hit === warned, 'the arena never acts without a warning'); ok(own / tot > 0.15, 'the arena does real damage (' + Math.round(own / tot * 100) + '%)'); ok(len / n >= 5.5 && len / n <= 9.5, 'duels run about 6 to 9 rounds (' + (len / n).toFixed(1) + ')');
+  console.log('267 the new Pit ok');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

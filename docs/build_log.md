@@ -1,5 +1,17 @@
 # Build log
 
+## v0.293.0 — new rules for the Scrap Pit (Dec 24, 2026)
+- The arena is a weapon now. Throw, shove or charge someone and you choose where they land: the Grinder, a vent, the wall, or another robot (both get hurt, and the one who was hit gets knocked on). Landing in a hazard hurts at once.
+- Being thrown costs a robot its next walk, never its next hit, so nobody strolls straight back out.
+- Everyone can shove, and everyone can leap: jump off a ramp, ledge or catwalk onto someone below. The higher you start, the harder it hits; miss, and you take the fall. Spiders pin, magboots hit hardest, and wings dive from anywhere.
+- Combos: stun someone, then throw them; knock them down, then land on them; stagger them, and the next hit can't miss.
+- Two minor moves a round instead of three, and every one has a cost. Sprint (one more spot of movement) is new.
+- Crowd gifts are yours to hold (two at most) and use when you like. New: the lead pipe staggers, and a firecracker dazzles everyone next to you.
+- The Pit does things of its own every few rounds, with a warning and red spots: a power surge, a ring of fire, the cage dropping on the Grinder, a magnet that hauls everyone off the ledges. After round ten it's every round.
+- Tap a ring to move there; tap an opponent for your moves on them, even if you'd have to walk over first; tap where they land. The panel does all of it too, with the turn order at the top and the moves other parts would give you.
+- Health bars across the top follow the fight as you watch it. Duels run about 6 to 8 rounds, and builds are much more even.
+- Hover skirts really do float over the flame vents now.
+
 ## v0.292.0 — racing smoothed out (Dec 24, 2026)
 - Hull Running: runners stop at a clear line, then steer onto the route they picked. They no longer jump sideways between routes, and the end of one stretch meets the start of the next.
 - Runners go around the hull's corners and climb deck steps from the outside, instead of cutting through the ship. Hangar and docking routes are now a clear tube on the plating.

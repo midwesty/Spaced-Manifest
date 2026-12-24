@@ -1615,7 +1615,28 @@
    "id": "panel:pitfight",
    "cat": "crew",
    "title": "Fighting in the Pit",
-   "text": "Each round, robots pick where they're going in turn: your legs decide what you can reach (spiders and magboots climb, wings fly, walkers jump, treads and hover skirts use the ramps). Then your clock: vent heat (it drops your guard), brace, aim, play to the crowd or overclock. Then one major move. Height helps; the Grinder, flames and the shock plate hurt. Win the crowd and they'll throw you something.",
+   "text": "Each robot moves, then hits, one after another in the order at the top. Tap a ring to go there. Tap an opponent for the moves you can use on them, and if it throws or shoves, tap where they should land: a hazard, a wall or another robot. Everyone can shove, and anyone up high can leap onto someone below (miss, and you take the fall). Being thrown costs you your next walk, never your next hit. You get two minor moves, and each one has a cost. Everything you can tap is in the panel too.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:pitcombo",
+   "cat": "crew",
+   "title": "Combos in the Pit",
+   "text": "Some moves leave a robot in a state: stunned, down, staggered, soaked or dazzled. Other moves take advantage of it. Stun someone, then throw them. Knock them down, then land on them. Look for combo! on your moves, and for the little tags by each robot's name. They can see it coming too.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:pitgifts",
+   "cat": "crew",
+   "title": "Gifts from the crowd",
+   "text": "Win the crowd over and they throw something in. You hold it (two at most) and use it whenever you like, one a round, for free: a patch, coolant, a boost, a lead pipe or a firecracker.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:pitevents",
+   "cat": "crew",
+   "title": "The arena joins in",
+   "text": "Every few rounds the Pit does something of its own, with a warning first: the red spots are where it hits at the end of the round. Get off them, or put someone else on them. After round ten it happens every round, and harder.",
    "_placeholder": true
   },
   {

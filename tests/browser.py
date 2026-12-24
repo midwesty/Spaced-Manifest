@@ -358,8 +358,13 @@ def seg_arcade(pg, name):
           SIM.buildAM({ frame: 'scout', parts: { legs: 'legs_spider', arms: 'arms_grippers' } }, 'Testbot'); SIM.advance(SIM.DAY * 6); const p = SIM.automachs().slice(-1)[0]; if (!p) return null; p.state = 'active'; p.robot.charge = 100; p.robot.wear = 0; delete p.robot.aware; S.pitRun = null; return p.id; })()""")
         if pg.locator('.sheet').count(): pg.keyboard.press('Escape')
         pg.evaluate("UI_DEBUG.openScrapPit()"); pg.wait_for_timeout(300); pg.locator('[name="pitbot"]').last.check(); pg.wait_for_timeout(200); pg.click('[data-pitmode="duel"]'); pg.wait_for_timeout(200); pg.click('#pitgo'); pg.wait_for_selector('#pfgo', timeout=10000)
+        foe = pg.evaluate("UI_DEBUG.pfNow.tapFoe()"); pg.wait_for_timeout(200)   # v0.293: tap an opponent, pick a move beside them
+        if foe and not pg.locator('#pfpop:not([hidden]) [data-ppm2]').count(): errors.append(f'{name}: Pit: tapping an opponent showed no moves')
+        elif foe and pg.locator('#pfpop [data-ppm2]:not([aria-disabled])').count():
+            pg.evaluate("document.querySelector('#pfpop [data-ppm2]:not([aria-disabled])').click()"); pg.wait_for_timeout(150)
+            if not pg.evaluate("UI_DEBUG.pfNow.debug().plan.move"): errors.append(f'{name}: Pit: picking a move beside an opponent did nothing')
         if pg.locator('[data-pfmin="aim"]').count(): pg.click('[data-pfmin="aim"]'); pg.wait_for_timeout(150)
-        if '2 minor moves left' not in pg.inner_text('#pfpanel'): errors.append(f'{name}: Pit 2: a minor move did not use the clock')
+        if 'Minor moves: 1 left' not in pg.inner_text('#pfpanel'): errors.append(f'{name}: Pit 2: a minor move did not use the clock')
         for i in range(30):
             if pg.locator('#pfclose').count(): break
             if pg.locator('#pfgo').count(): pg.click('#pfauto')
