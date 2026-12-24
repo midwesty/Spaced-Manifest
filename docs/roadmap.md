@@ -8,7 +8,7 @@ How to keep it short: when something is built, **delete it here** (the build log
 Updated: Dec 22, 2026 (v0.290).
 
 ## Next
-1. The Dec 24 run (Mat's go): Pit rules, then Pit parts, then the show (shared camera, intros, crowd). Racing is out (v0.292). After Mat tests: runner builder, multiplayer for both, circuits and new arenas.
+1. Mat tests the Dec 24 run (v0.292 to v0.295: racing, Pit rules, Pit parts, the show). Then one tuning pass on his notes, and after that: runner builder, multiplayer for both, circuits and new arenas.
 2. File splitting: the first seven are out (v0.291). From here, split a screen only when we're about to work on it. Good next ones: settings, photos and saved games; staffing and room cards; voice notes and fleet music. Leave colonies, stations and seed ships, and `js/sim.js` (stations and seed ships run their own copy of it).
 3. Mat's test notes on v0.282–v0.290.
 
@@ -50,7 +50,7 @@ Updated: Dec 22, 2026 (v0.290).
 - Unlocking Pit parts and part levels (Mk I to III) in the real game: some won in the Pit, some opened by engineers. The ten new parts are marked `proto` in `data/automachs.json` until then. The prototype keeps every part open for testing (Mat, Dec 24).
 - Ship battles: the same action pass as racing and the Pit (shared camera, intros, banners, replays, slow-motion finishes). Visuals only, no rule changes. Later, after the Pit (Mat, Dec 24).
 - Hull Running: trace a track on your own hull, a runner builder, full Track Mode.
-- Scrap Pit: an action camera, fights between fleet mates, betting on them, ground and air berths. Fleet co-op fights still run on the old ship-battle version.
+- Scrap Pit: fights between fleet mates, betting on them, ground and air berths. Fleet co-op fights still run on the old ship-battle version.
 - Take command: switch an automated fight into a turn-based one. Per-craft defence switch.
 - Fleet battles: hand over if the host leaves, resume after a reload.
 - Battles, version two: section damage, lasting damage, targetable boss sections, damage types, Battle Rank effects, boarding fights, multi-ship fleets.

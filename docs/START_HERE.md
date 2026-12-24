@@ -64,7 +64,7 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 | `js/ui/*.js` | Screens in their own files: `records`, `money`, `racing` (Pit, Hull Running, Prototypes), `automachs`, `animals` (and labs), `art` (portraits, icons), `looks` (look editor) |
 | `js/view3d.js` | 3D models: people, ships, rooms, creatures |
 | `js/gameroom.js` | The walkable 3D rooms (Game Room, bars, Bridge, Quarters) |
-| `js/*.js` others | Battles, Pit, Hull Running, card games, pool, Hot Dose, films, CAM chat, jukebox, voice memos |
+| `js/*.js` others | Battles, Pit, Hull Running (`hullcourse.js` is its road), `show.js` (cameras, banners and replays shared by both), card games, pool, Hot Dose, films, CAM chat, jukebox, voice memos |
 | `data/*.json` | Everything editable (Builder-ready). `_placeholder: true` marks text Mat will rewrite |
 | `hub/Code.gs` | The fleet hub (Google Apps Script). **Mat deploys it himself; tell him before any change.** |
 | `tests/` | `sim_test.js`, `battle_test.js`, `mp_test.js`, `mp_hub_test.js`, `browser.py`; `quick.sh` (some areas) and `run_all.sh` (everything); `checkpoints/` holds the prepared saves the area tests start from |
@@ -75,10 +75,10 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 
 Keep this section current at the end of each batch.
 
-- **Version:** v0.291 (Dec 22, 2026). Live on `main`. Behind the scenes only: seven groups of screens moved to `js/ui/`.
-- **Mat is testing:** v0.282–v0.290 (send from anywhere, Bridge and Quarters, follow prompts, 3D screens, seat and walking fixes, one TV with Room / Just me, Fleet Films, the v0.290 room/music/CAM fixes).
+- **Version:** v0.295 (Dec 24, 2026). The racing and Pit run: v0.292 racing smoothed out, v0.293 new Pit rules, v0.294 Pit parts, v0.295 the show. Restore branches: `restore-before-racing`, `restore-before-pit`, `restore-before-parts`, `restore-before-show`.
+- **Mat is testing:** v0.292–v0.295 first, then v0.282–v0.290 (send from anywhere, Bridge and Quarters, follow prompts, 3D screens, seat and walking fixes, one TV with Room / Just me, Fleet Films, the v0.290 room/music/CAM fixes).
 - **Main chat:** a new main chat took over on Dec 22, 2026 after v0.290. It's the only one that pushes. The `restore-v0.290` branch marks the last version from the old chat.
-- **Next:** Mat's racing and Pit notes, plus his test notes. See the top of `docs/roadmap.md`.
+- **Next:** his notes on the run, then one tuning pass (Pit damage, distances and costs are all in `data/pitfight.json`). See the top of `docs/roadmap.md`.
 - **Held:** see `docs/decisions.md` → On hold.
 
 ## Starting a new chat

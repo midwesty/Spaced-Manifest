@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.295.0",
+   "date": "Dec 24, 2026",
+   "title": "fight night",
+   "items": [
+    "The Scrap Pit gets its show. Each robot makes an entrance, then 3, 2, 1, FIGHT! You can plan your first move while it plays, and pressing Go cuts straight to the round.",
+    "A Director camera cuts to the action: side-on for a hit, chasing whoever's flying through the air, in close for a knockout, and over to the crowd when something big happens. The cage and the bridge fade when they're in the way. Free look and Overhead are still there.",
+    "INSTANT REPLAY for knockouts and the biggest throws, in slow motion from a new angle. Skip it, ask for it again, or turn replays off (it's one switch for the Pit and racing, and it's remembered). The results screen keeps the best moment of the fight.",
+    "The final knockout plays in slow motion, and the winner takes the floor.",
+    "The front row is real people: your own crew first, then faces from the docks, watching and cheering. The rows behind got arms and hair. Phones get a smaller front row.",
+    "Racing and the Pit now share one camera and replay system, ready for ship battles later."
+   ]
+  },
+  {
    "v": "v0.294.0",
    "date": "Dec 24, 2026",
    "title": "parts for the Pit",

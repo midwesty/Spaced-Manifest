@@ -13,5 +13,16 @@ function overlay(stage, o) { o = o || {}; const el = doc.createElement('div'); e
   const wipe = text => { if (reduced()) return; const W = q('.shwipe'); clearTimeout(wt); W.querySelector('span').textContent = text || ''; W.className = 'shwipe'; void W.offsetWidth; W.className = 'shwipe go'; wt = setTimeout(() => { W.className = 'shwipe'; }, 900); };
   const replay = (on, sub) => { if (on) { q('.shsub').textContent = sub || ''; clearTimeout(bt); q('.shban').className = 'shban'; } const was = el.classList.contains('rep'); el.classList.toggle('rep', !!on); if (!!on !== was) wipe(on ? 'INSTANT REPLAY' : (o.back || 'BACK TO THE ACTION')); };
   return { el, banner, wipe, replay, clear: () => { clearTimeout(bt); q('.shban').className = 'shban'; el.classList.remove('rep'); }, dispose: () => { clearTimeout(bt); clearTimeout(wt); el.remove(); } }; }
-root.SHOW = { overlay, slowmo, reduced };
+// one camera for every show: glide to a shot, cut to it, shake; a rig never fights the player's own dragging (each game decides when to use it)
+function rig(T, start) { const R = { p: start.p.clone(), l: start.l.clone(), up: (start.up || new T.Vector3(0, 1, 0)).clone(), fov: null, _cut: false, _shake: 0 };
+  R.cut = () => { R._cut = true; }; R.shake = v => { R._shake = Math.max(R._shake, v); };
+  R.update = (cam, goal, dt, speed) => { const calm = reduced(), k = calm || R._cut ? 1 : Math.min(1, dt * (speed || 3.2)); R._cut = false; R.p.lerp(goal.p, k); R.l.lerp(goal.l, k); R.up.lerp(goal.up || new T.Vector3(0, 1, 0), Math.min(1, k * 0.8)).normalize(); cam.up.copy(R.up); cam.position.copy(R.p);
+    if (R._shake > 0) { R._shake = Math.max(0, R._shake - dt * 1.7); if (!calm) cam.position.add(new T.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(R._shake * 0.7)); }
+    const f = goal.fov || 0; if (f && Math.abs(cam.fov - f) > 0.05) { cam.fov += (f - cam.fov) * k; cam.updateProjectionMatrix(); } cam.lookAt(R.l); };
+  return R; }
+// replays on or off is one choice for every show, kept on this device
+const prefs = { get replays() { try { return root.localStorage.getItem('show.replays') !== 'off'; } catch (e) { return true; } }, set replays(v) { try { root.localStorage.setItem('show.replays', v ? 'on' : 'off'); } catch (e) {} } };
+// 3, 2, 1 and a word, in the big numbers; stops at once if told to
+async function countdown(node, word, stop, sound) { if (reduced()) { node.textContent = ''; return; } for (let i = 3; i >= 0; i--) { if (stop()) break; node.textContent = i ? String(i) : word; node.classList.remove('pop'); void node.offsetWidth; node.classList.add('pop'); if (sound) sound(i ? 'click' : 'klaxon'); const t0 = performance.now(); while (performance.now() - t0 < (i ? 700 : 750) && !stop()) await new Promise(r => setTimeout(r, 40)); } node.textContent = ''; }
+root.SHOW = { overlay, slowmo, reduced, rig, prefs, countdown };
 })(typeof window !== 'undefined' ? window : globalThis);

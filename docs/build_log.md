@@ -1,5 +1,13 @@
 # Build log
 
+## v0.295.0 — fight night (Dec 24, 2026)
+- The Scrap Pit gets its show. Each robot makes an entrance, then 3, 2, 1, FIGHT! You can plan your first move while it plays, and pressing Go cuts straight to the round.
+- A Director camera cuts to the action: side-on for a hit, chasing whoever's flying through the air, in close for a knockout, and over to the crowd when something big happens. The cage and the bridge fade when they're in the way. Free look and Overhead are still there.
+- INSTANT REPLAY for knockouts and the biggest throws, in slow motion from a new angle. Skip it, ask for it again, or turn replays off (it's one switch for the Pit and racing, and it's remembered). The results screen keeps the best moment of the fight.
+- The final knockout plays in slow motion, and the winner takes the floor.
+- The front row is real people: your own crew first, then faces from the docks, watching and cheering. The rows behind got arms and hair. Phones get a smaller front row.
+- Racing and the Pit now share one camera and replay system, ready for ship battles later.
+
 ## v0.294.0 — parts for the Pit (Dec 24, 2026)
 - Every part does something in the Scrap Pit now, and says so: look for the 🥊 line in both builders. The med kit patches you up, the floodlamp dazzles, the cargo rack holds a third gift, the long-life cell runs cool, the Memory Lock can't be stunned, the sensor array shows what faster rivals are about to do.
 - Ten new parts, in the prototype for now: hook and winch, wrecking ball, pressure hose, battering head, spiked shell, bumper shell, shockwave core, magnet coil, net launcher and jump jets. Each looks different on the robot, and most will have a ship job too.

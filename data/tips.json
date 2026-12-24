@@ -1647,6 +1647,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:pitshow",
+   "cat": "crew",
+   "title": "Watching a fight",
+   "text": "The Director camera cuts to the action and plays an instant replay of knockouts and the biggest throws. Skip any of it, or turn Replays off at the top (it remembers, for racing too). Drag to look around yourself, or pick Overhead. You can plan your first move during the entrances: press Go whenever you're ready. The best moment is waiting on the results screen. The panels say everything the view shows.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:hrcourse",
    "cat": "crew",
    "title": "Hull Running courses",

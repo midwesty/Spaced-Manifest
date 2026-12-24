@@ -29,6 +29,11 @@ def shot_el(pg, sel, path):   # an element screenshot that survives the view re-
         except Exception:
             pg.wait_for_timeout(400)
 
+def shot_loc(pg, loc, path):   # the same, for a locator: the pictures are for looking at, so a redraw mid-photo never fails a run
+    for _ in range(4):
+        try: loc.screenshot(path=path, timeout=8000); return
+        except Exception: pg.wait_for_timeout(400)
+
 def play(p, name, vp, mobile):
     ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream']
     b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
@@ -109,7 +114,7 @@ def seg_start(pg, name):   # a brand-new game: title, intro, the captain, the fi
         if pg.locator('#minibox canvas').count() < 1: errors.append(f'{name}: no live view in the corner')
         for cam in ['ride', 'eyes', 'tv', 'follow']:
             pg.select_option('#minicam', cam); pg.wait_for_timeout(1300)
-        pg.locator('#minibox').screenshot(path=f'{SHOTS}/{name}_3c_liveview.png')
+        shot_loc(pg, pg.locator('#minibox'), f'{SHOTS}/{name}_3c_liveview.png')
         pg.click('[data-mtab="outside"]'); pg.wait_for_timeout(1200)
         if pg.locator('#minibox canvas').count() < 1: errors.append(f'{name}: live view Outside shows nothing')
         pg.click('[data-mtab="inside"]'); pg.wait_for_timeout(500)
@@ -120,12 +125,12 @@ def seg_start(pg, name):   # a brand-new game: title, intro, the captain, the fi
         pg.evaluate("UI_DEBUG.settings.miniOff = true; UI_DEBUG.renderAll()")   # out of the way of the rest of the run
         pg.evaluate("UI_DEBUG.openRoom(SIM.S.rooms.find(r => r.built && r.type === 'galley' || r.built).uid)"); pg.wait_for_timeout(1200)   # v0.194: the room card's live close-up
         if pg.locator('#roomcam canvas').count() < 1: errors.append(f'{name}: the room card has no live close-up')
-        else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_3d_roomcam.png')
+        else: shot_loc(pg, pg.locator('.sheet').first, f'{SHOTS}/{name}_3d_roomcam.png')
         pg.click('#sheetclose'); pg.wait_for_timeout(300)
         pg.evaluate("UI_DEBUG.openLookEditor(SIM.S.captain)"); pg.wait_for_timeout(1200)   # v0.195: Edit appearance with a turntable
         if pg.locator('#lefig canvas').count() < 1 and pg.evaluate('V3D.ok'): errors.append(f'{name}: the look editor has no 3D preview')
         pg.select_option('[data-lsel="hairStyle"]', 'twin_buns'); pg.select_option('[data-lsel="acc"]', 'headphones'); pg.wait_for_timeout(300)
-        pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_3e_lookedit.png'); pg.click('#lesave'); pg.wait_for_timeout(300)
+        shot_loc(pg, pg.locator('.sheet').first, f'{SHOTS}/{name}_3e_lookedit.png'); pg.click('#lesave'); pg.wait_for_timeout(300)
         if pg.evaluate("SIM.S.people[SIM.S.captain].look.hairStyle") != 'twin_buns': errors.append(f'{name}: Edit appearance did not save')
         fits = pg.evaluate("(async () => { const big = 'x'.repeat(250000); const r1 = await STFITS(SIM, ''); const r2 = await STFITS(SIM, big); return [r1, r2]; })()")   # v0.196: station room check measures the packed size
         if fits[0] != '' or fits[1] != '': errors.append(f'{name}: the station room check measured raw size, not packed: {fits}')
@@ -164,7 +169,7 @@ def seg_build(pg, name):
     else:
         pg.click('#bppb'); pg.wait_for_timeout(150)
         if pg.locator('#bppl [data-shp]').count() < 14: errors.append(f'{name}: the hull piece list is short: ' + str(pg.locator('#bppl [data-shp]').count()))
-        pg.locator('#bpanel').screenshot(path=f'{SHOTS}/{name}_3c_hullpicker.png'); pg.click('#bppl [data-shp="round"]'); pg.wait_for_timeout(150)
+        shot_loc(pg, pg.locator('#bpanel'), f'{SHOTS}/{name}_3c_hullpicker.png'); pg.click('#bppl [data-shp="round"]'); pg.wait_for_timeout(150)
     pg.click('[data-htool="add"]'); pg.wait_for_timeout(150)
     cell = pg.evaluate("(() => { const dk = SIM.S.decks[0], W = dk.w; for (let y = 1; y < dk.h - 1; y++) for (let x = 1; x < W - 1; x++) if (!dk.hull[y * W + x] && [[1,0],[-1,0],[0,1],[0,-1]].some(([a,b]) => dk.hull[(y+b)*W+x+a] === 1)) return [x, y]; return null; })()")
     if cell:
@@ -358,6 +363,8 @@ def seg_arcade(pg, name):
           SIM.buildAM({ frame: 'scout', parts: { legs: 'legs_spider', arms: 'arms_grippers' } }, 'Testbot'); SIM.advance(SIM.DAY * 6); const p = SIM.automachs().slice(-1)[0]; if (!p) return null; p.state = 'active'; p.robot.charge = 100; p.robot.wear = 0; delete p.robot.aware; S.pitRun = null; return p.id; })()""")
         if pg.locator('.sheet').count(): pg.keyboard.press('Escape')
         pg.evaluate("UI_DEBUG.openScrapPit()"); pg.wait_for_timeout(300); pg.locator('[name="pitbot"]').last.check(); pg.wait_for_timeout(200); pg.click('[data-pitmode="duel"]'); pg.wait_for_timeout(200); pg.click('#pitgo'); pg.wait_for_selector('#pfgo', timeout=10000)
+        if pg.evaluate("!!(window.PITVIEW_DEBUG && PITVIEW_DEBUG().crowd === 0)"): errors.append(f'{name}: Pit: nobody in the front row')   # v0.295
+        pg.evaluate("UI_DEBUG.pfNow.skipIntro()"); pg.wait_for_function("!UI_DEBUG.pfNow.debug().intro", timeout=20000)
         foe = pg.evaluate("UI_DEBUG.pfNow.tapFoe()"); pg.wait_for_timeout(200)   # v0.293: tap an opponent, pick a move beside them
         if foe and not pg.locator('#pfpop:not([hidden]) [data-ppm2]').count(): errors.append(f'{name}: Pit: tapping an opponent showed no moves')
         elif foe and pg.locator('#pfpop [data-ppm2]:not([aria-disabled])').count():
@@ -373,7 +380,10 @@ def seg_arcade(pg, name):
             if pg.locator('#pfskip').count(): pg.click('#pfskip')
             pg.wait_for_selector('#pfgo, #pfclose, #pfwatch', timeout=20000)
         if not pg.locator('#pfclose').count(): errors.append(f'{name}: Pit 2: the duel did not finish')
-        else: pg.click('#pfclose'); pg.wait_for_timeout(500)
+        else:
+            if pg.locator('#pfbest').count():   # v0.295: the best moment plays and comes back
+                pg.evaluate("document.querySelector('#pfbest').click()"); pg.wait_for_selector('#pfskip', timeout=8000); pg.wait_for_timeout(300); pg.evaluate("document.querySelector('#pfskip') && document.querySelector('#pfskip').click()"); pg.wait_for_selector('#pfclose', timeout=20000)
+            pg.click('#pfclose'); pg.wait_for_timeout(500)
         if pg.evaluate('!!SIM.S.pitRun'): errors.append(f'{name}: Pit 2: the duel did not end the run')
         if pg.locator('.sheet').count(): pg.keyboard.press('Escape')
     except Exception as ex: errors.append(f'{name}: Pit 2: {ex}')
@@ -664,7 +674,7 @@ def seg_gameroom(pg, name):
             pg.click('#grtvpop'); pg.wait_for_timeout(300)
             if not pg.evaluate("!!document.querySelector('.grtv.pop')"): errors.append(f'{name}: the TV did not pop out')
             pg.click('#grtvoff'); pg.click('#grtvx'); pg.evaluate("GROOM.current().use('jukebox')"); pg.wait_for_selector('.jk-modal', timeout=3000)
-            pg.locator('.jk-modal').screenshot(path=f'{SHOTS}/{name}_5gr3_jukebox.png')
+            shot_loc(pg, pg.locator('.jk-modal'), f'{SHOTS}/{name}_5gr3_jukebox.png')
             if 'Dock Lights' not in pg.inner_text('.jk-catalogue'): errors.append(f'{name}: the house song made from notes is not on the jukebox')   # v0.228
             pg.locator('.jk-catalogue .jk-queue-btn').first.click(); pg.click('#jkCloseBtn'); pg.wait_for_timeout(200)
             pg.wait_for_function("!document.querySelector('.grpill').hidden", timeout=5000); pg.click('#grpillb'); pg.wait_for_selector('#gpskip', timeout=3000)   # v0.228: the media pill
@@ -680,7 +690,7 @@ def seg_gameroom(pg, name):
             elif not pg.locator('.cdbanner').count(): errors.append(f'{name}: no result banner after a blackjack hand')   # v0.231
             if not pg.locator('.cdpanel .cdsay').count(): errors.append(f'{name}: the dealer said nothing')   # v0.241
             if not pg.locator('.cdpanel .ccard i small').count(): errors.append(f'{name}: cards are missing their suit letters')   # v0.235
-            else: pg.locator('.cdpanel').screenshot(path=f'{SHOTS}/{name}_5gr4_blackjack.png')
+            else: shot_loc(pg, pg.locator('.cdpanel'), f'{SHOTS}/{name}_5gr4_blackjack.png')
             if pg.locator('#cdleave').count(): pg.click('#cdleave'); pg.wait_for_timeout(200)
             pg.evaluate("GROOM.current().place(1.5, -0.8)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('pool')"); pg.wait_for_selector('#plgo', timeout=3000)   # v0.217: pool
             pg.click('#plgo'); pg.wait_for_selector('.plview canvas', timeout=5000); pg.wait_for_timeout(800)
@@ -702,7 +712,7 @@ def seg_gameroom(pg, name):
                     if pg.locator('#tuplay').count(): pg.click('#tuplay'); pg.wait_for_selector('.plview', timeout=5000); pg.click('#plx'); pg.wait_for_timeout(500)
                     pg.wait_for_timeout(800)
                 if not pg.locator('#tuend').count(): errors.append(f'{name}: the tournament did not finish')
-                else: pg.locator('#grside').screenshot(path=f'{SHOTS}/{name}_5gr6t_tourney.png'); pg.click('#tuend')
+                else: shot_loc(pg, pg.locator('#grside'), f'{SHOTS}/{name}_5gr6t_tourney.png'); pg.click('#tuend')
             elif pg.locator('#tux').count(): pg.click('#tux')
             pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="hd"]', timeout=3000)   # v0.219: Hot Dose
             pg.click('[data-cdgo="hd"]'); pg.wait_for_selector('#hdgo', timeout=3000); pg.click('#hdgo'); pg.wait_for_selector('.hdview canvas', timeout=6000); pg.wait_for_timeout(1200)
@@ -723,7 +733,7 @@ def seg_gameroom(pg, name):
             pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="rl"]', timeout=3000); pg.click('[data-cdgo="rl"]'); pg.wait_for_selector('#rlspin', timeout=3000)   # v0.221: roulette
             pg.click('[data-rlb="red"]'); pg.click('[data-rlb="d2"]'); pg.click('#rlspin'); pg.wait_for_function("UI_DEBUG.rlNow && !UI_DEBUG.rlNow.state().spinning", timeout=8000)
             if pg.evaluate("UI_DEBUG.rlNow.state().num") is None: errors.append(f'{name}: the roulette wheel did not land')
-            pg.locator('.rlpanel').screenshot(path=f'{SHOTS}/{name}_5gr8_roulette.png'); pg.click('#rlx'); pg.wait_for_timeout(200)
+            shot_loc(pg, pg.locator('.rlpanel'), f'{SHOTS}/{name}_5gr8_roulette.png'); pg.click('#rlx'); pg.wait_for_timeout(200)
             pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="pt"]', timeout=3000); pg.click('[data-cdgo="pt"]'); pg.wait_for_selector('.ptpanel', timeout=3000); pg.evaluate("document.body.classList.add('calm')")   # v0.222: Pitch, one hand
             for _ in range(80):
                 if pg.evaluate("['between', 'over'].includes(UI_DEBUG.ptNow.state().phase)"): break
@@ -731,11 +741,11 @@ def seg_gameroom(pg, name):
                 elif pg.locator('[data-ptc]:not([disabled])').count(): pg.locator('[data-ptc]:not([disabled])').first.click()
                 pg.wait_for_timeout(350)
             if not pg.evaluate("['between', 'over'].includes(UI_DEBUG.ptNow.state().phase)"): errors.append(f'{name}: a hand of Pitch did not finish')
-            pg.locator('.ptpanel').screenshot(path=f'{SHOTS}/{name}_5gr9_pitch.png'); pg.click('#ptx'); pg.wait_for_timeout(200); pg.evaluate("document.body.classList.remove('calm')")
+            shot_loc(pg, pg.locator('.ptpanel'), f'{SHOTS}/{name}_5gr9_pitch.png'); pg.click('#ptx'); pg.wait_for_timeout(200); pg.evaluate("document.body.classList.remove('calm')")
             pg.evaluate("SIM.S.people[SIM.S.captain].cr = Math.max(60, SIM.S.people[SIM.S.captain].cr); GROOM.current().use('arcade2')"); pg.wait_for_selector('.slpanel', timeout=3000)   # v0.223: the slot machines
             pg.click('#slgo'); pg.wait_for_function("UI_DEBUG.slNow && !UI_DEBUG.slNow.state().spinning && UI_DEBUG.slNow.state().last !== null", timeout=8000)
             pg.click('[data-slm="1"]'); pg.click('#slgo'); pg.wait_for_function("!UI_DEBUG.slNow.state().spinning", timeout=8000)
-            pg.locator('.slpanel').screenshot(path=f'{SHOTS}/{name}_5gr10_slots.png'); pg.click('#slx'); pg.wait_for_timeout(200)
+            shot_loc(pg, pg.locator('.slpanel'), f'{SHOTS}/{name}_5gr10_slots.png'); pg.click('#slx'); pg.wait_for_timeout(200)
             for sx in (3.0, 4.2, -1.0, 0.2):   # v0.233: sit on a sofa (whichever seat is free)
                 pg.evaluate(f"GROOM.current().place({sx}, -4.1)"); pg.wait_for_timeout(500); pg.keyboard.press('e'); pg.wait_for_timeout(300)
                 if pg.evaluate("GROOM.current().debug().me.sit"): break
@@ -761,13 +771,13 @@ def seg_records_animals(pg, name):
     for sg in ['hall', 'chron', 'gens', 'lives']: pg.click(f'[data-recseg="{sg}"]'); pg.wait_for_timeout(150)
     pg.locator('[data-life]').first.click(); pg.wait_for_timeout(300)
     if pg.locator('.lifeline li').count() < 1: errors.append(f'{name}: life story is empty')
-    else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_5r_life.png')
+    else: shot_loc(pg, pg.locator('.sheet').first, f'{SHOTS}/{name}_5r_life.png')
     pg.click('#sheetclose'); pg.wait_for_timeout(200); pg.evaluate("UI_DEBUG.recSeg = 'stats'; UI_DEBUG.recQ = ''")
     dead = pg.evaluate("(() => { SIM.D.rec.memory.lastWordsChance = 1; const q = SIM.S.order.map(id => SIM.S.people[id]).find(x => x && !x.isCaptain && x.state === 'asleep'); if (!q) return null; SIM.kill(q, 'of old age'); return q.id; })()")   # v0.198: memory on the card (a sleeper, so the crew stays whole for later steps)
     if dead:
         pg.evaluate(f"UI_DEBUG.openPerson('{dead}')"); pg.wait_for_timeout(300)
         if 'Remembered and kept' not in pg.inner_text('.sheet'): errors.append(f'{name}: no memory section on a dead person’s card')
-        else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_5r_memory.png')
+        else: shot_loc(pg, pg.locator('.sheet').first, f'{SHOTS}/{name}_5r_memory.png')
         pg.click('#sheetclose'); pg.wait_for_timeout(200)
     pg.click('[data-lseg="log"]'); pg.click('[data-tab="crew"]'); pg.wait_for_timeout(150)
     pg.evaluate("SIM.S.cfg.sickness = 'mild'")
@@ -783,7 +793,7 @@ def seg_records_animals(pg, name):
     pg.evaluate("SIM.S.cfg.sickness = 'off'")
     pg.evaluate("const c = SIM.S.people[SIM.S.captain]; SIM.dose(c, 'abyssal', 'legs', 105); SIM.dose(c, 'volcanic', 'arms', 105); SIM.dose(c, 'bioelectric', 'head', 105); SIM.dose(c, 'fungal', 'torso', 62)")
     pg.click(f'[data-person="{pg.evaluate("SIM.S.captain")}"]'); pg.wait_for_selector('text=Body changes')
-    pg.locator('.bodyfig').screenshot(path=f'{SHOTS}/{name}_5c_body.png')
+    shot_loc(pg, pg.locator('.bodyfig'), f'{SHOTS}/{name}_5c_body.png')
     pg.screenshot(path=f'{SHOTS}/{name}_5c_changes.png', full_page=True); pg.keyboard.press('Escape')
     pg.click('[data-tab="ship"]'); pg.wait_for_timeout(600)
     if pg.evaluate('V3D.ok'): shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_5d_figures.png')
@@ -1139,7 +1149,7 @@ def seg_colony(pg, name):
         pg.click('#fgo'); pg.wait_for_selector('#colhead')
         if pg.evaluate("(SIM.S.colonies || []).length") != 1: errors.append(f'{name}: colony not founded')
         if pg.evaluate('V3D.ok'):
-            pg.wait_for_selector('#townhost canvas'); pg.wait_for_timeout(700); pg.locator('#townhost').screenshot(path=f'{SHOTS}/{name}_5z_town3d.png')
+            pg.wait_for_selector('#townhost canvas'); pg.wait_for_timeout(700); shot_loc(pg, pg.locator('#townhost'), f'{SHOTS}/{name}_5z_town3d.png')
         if not pg.evaluate('V3D.ok') and pg.locator('svg.colmap').count() != 1: errors.append(f'{name}: no colony map')
         # v0.47: build like the ship: pick, outline, nudge, rotate, Build here; move; undo
         pg.evaluate("SIM.S.colonies[0].res.metals += 300; SIM.S.colonies[0].res.parts += 60")
@@ -1185,7 +1195,7 @@ def seg_economy(pg, name):
         if not all(w['ok'] for w in pg.evaluate("UI_DEBUG.deck.debugWalkers()")): errors.append(f'{name}: someone is routed through a wall')
     # v0.56: credits
     pg.click('[data-tab="crew"]'); pg.click('[data-csub="economy"]'); pg.wait_for_selector('#ecouncil')
-    pg.locator('#main').screenshot(path=f'{SHOTS}/{name}_10_credits.png')
+    shot_loc(pg, pg.locator('#main'), f'{SHOTS}/{name}_10_credits.png')
     # v0.92: back a crew member's business for a share; a greedy share is refused
     pg.evaluate("SIM.S.econ.treasury = 5000; document.querySelectorAll('#main details').forEach(d => d.open = true)")
     if pg.locator('#bzby').count() < 1: errors.append(f'{name}: the business form has no "who pays" choice')
@@ -1198,7 +1208,7 @@ def seg_economy(pg, name):
             pg.fill('#bzshare', '90'); pg.locator('#bzshare').dispatch_event('change'); pg.wait_for_timeout(200); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
             if pg.locator('[data-bzfair="no"]').count() < 1: errors.append(f'{name}: a 90% share is not shown as refused')
             pg.fill('#bzshare', '20'); pg.locator('#bzshare').dispatch_event('change'); pg.wait_for_timeout(200); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
-            n0 = pg.evaluate("SIM.S.econ.biz.length"); pg.locator('#main').screenshot(path=f'{SHOTS}/{name}_10b_backbiz.png'); pg.click('#bzgo'); pg.wait_for_timeout(200)
+            n0 = pg.evaluate("SIM.S.econ.biz.length"); shot_loc(pg, pg.locator('#main'), f'{SHOTS}/{name}_10b_backbiz.png'); pg.click('#bzgo'); pg.wait_for_timeout(200)
             if pg.evaluate("SIM.S.econ.biz.length") != n0 + 1 or not pg.evaluate("SIM.S.econ.biz[SIM.S.econ.biz.length - 1].backer === 'ship'"): errors.append(f'{name}: backing a business did not work: ' + pg.inner_text('#main')[-300:])
     # v0.63: captain's orders on a file
     pg.evaluate("UI_DEBUG.ordOpen = true"); pid = pg.evaluate("SIM.working().find(p => !p.isCaptain && p.state === 'active').id")
@@ -1221,13 +1231,13 @@ def seg_economy(pg, name):
         pg.click('[data-pres="food"]'); pg.wait_for_timeout(100)
         if pg.locator('[data-psrc]').count() < 1: errors.append(f'{name}: production shows no food sources')
         else: pg.locator('[data-psrc]').first.click(); pg.wait_for_selector('.sheet:has-text("Lifetime made")'); pg.keyboard.press('Escape')
-        pg.locator('#main').screenshot(path=f'{SHOTS}/{name}_9_production.png')
+        shot_loc(pg, pg.locator('#main'), f'{SHOTS}/{name}_9_production.png')
     elif 'first day' not in pg.inner_text('#main'): errors.append(f'{name}: production page missing')
     # v0.53: gene vault, the dead keep their file, install card
     pg.evaluate("(() => { const p = SIM.S.people[SIM.sleepers()[5].id]; p.state = 'active'; SIM.kill(p, 'fell down a lift shaft'); SIM.S.genes = SIM.S.genes || {}; SIM.captureDNA(p); UI_DEBUG.deadTest = p.id; })()")
     pg.evaluate("UI_DEBUG.openVault()"); pg.wait_for_selector('[data-vgrp="dead"]'); pg.click('[data-vgrp="dead"]'); pg.wait_for_timeout(200)
     if pg.locator('[data-vclone]').count() < 1: errors.append(f'{name}: the dead are not listed in the gene vault')
-    pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_8a_vault.png')
+    shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_8a_vault.png')
     pg.locator('.sheet .plink').first.click(); pg.wait_for_timeout(300)
     if pg.locator('.sheet:has-text("In memory")').count() < 1: errors.append(f'{name}: a dead person has no memorial on their file')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(100); pg.keyboard.press('Escape')
@@ -1243,10 +1253,10 @@ def seg_economy(pg, name):
     pg.evaluate("const r = document.querySelector('#suis'); r.value = '1'; r.dispatchEvent(new Event('input'))"); pg.select_option('#scb', '')
     pg.click('#skeys'); pg.wait_for_selector('[data-krb="liveView"]'); pg.click('[data-krb="liveView"]'); pg.keyboard.press('k'); pg.wait_for_timeout(150)
     if pg.evaluate("KEYMAP().liveView") != 'k': errors.append(f'{name}: key rebinding did not take')
-    pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_9b_keys.png'); pg.click('#kreset'); pg.wait_for_timeout(100); pg.click('#sheetclose'); pg.wait_for_timeout(150)
+    shot_loc(pg, pg.locator('.sheet').first, f'{SHOTS}/{name}_9b_keys.png'); pg.click('#kreset'); pg.wait_for_timeout(100); pg.click('#sheetclose'); pg.wait_for_timeout(150)
     pg.click('#sslots'); pg.wait_for_selector('#slsave'); pg.fill('#slname', 'Test slot'); pg.click('#slsave'); pg.wait_for_timeout(600)
     if pg.locator('#sllist [data-slload]').count() < 1: errors.append(f'{name}: saved game not listed')
-    else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_9c_slots.png')
+    else: shot_loc(pg, pg.locator('.sheet').first, f'{SHOTS}/{name}_9c_slots.png')
     pg.click('#sheetclose'); pg.wait_for_timeout(150)
     if pg.evaluate('V3D.ok'):
         pg.click('[data-tab="ship"]'); pg.wait_for_selector('#deckhost canvas'); pg.wait_for_timeout(400)
@@ -1258,7 +1268,7 @@ def seg_economy(pg, name):
             if pg.evaluate("document.body.classList.contains('photomode')"): errors.append(f'{name}: Escape did not leave photo mode')
             pg.click('[data-tab="menu"]'); pg.wait_for_timeout(200); pg.click('#sphotos'); pg.wait_for_timeout(500)
             if pg.locator('.photogrid img').count() < 1: errors.append(f'{name}: the photo was not kept')
-            else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_9e_photos.png')
+            else: shot_loc(pg, pg.locator('.sheet').first, f'{SHOTS}/{name}_9e_photos.png')
             pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
 
 def seg_live_views(pg, name):
@@ -1321,7 +1331,7 @@ def seg_starmap(pg, name):
     if pg.locator('[data-scan]').count() < 1 and pg.evaluate("SIM.planetById(SIM.S.map.at).scan") < 1: errors.append(f'{name}: no Scan button for the world in orbit')
     if pg.evaluate('V3D.ok'):
         if name == 'phone' and not pg.locator('#sysview canvas').count(): pg.evaluate("UI_DEBUG.settings.screens3d = 'on'; UI_DEBUG.renderAll()")   # phones start with the 2D map (v0.286); check the 3D one too
-        pg.wait_for_selector('#sysview canvas'); pg.wait_for_timeout(600); pg.locator('#sysview').screenshot(path=f'{SHOTS}/{name}_5m_system.png')
+        pg.wait_for_selector('#sysview canvas'); pg.wait_for_timeout(600); shot_loc(pg, pg.locator('#sysview'), f'{SHOTS}/{name}_5m_system.png')
         pg.click('[data-mapmode="cluster"]'); pg.wait_for_timeout(700); shot_el(pg, '#sysview', f'{SHOTS}/{name}_5n_cluster.png')
         pg.click('[data-mapmode="follow"]'); pg.wait_for_timeout(1500); shot_el(pg, '#sysview', f'{SHOTS}/{name}_5o_follow.png')
         pg.click('[data-mapmode="system"]')
@@ -1387,7 +1397,7 @@ def seg_freight(pg, name):
     pg.click('[data-fleet]'); pg.wait_for_timeout(150)
     if pg.locator('#newrun').count():
         pg.click('#newrun'); pg.wait_for_selector('#rgo'); pg.fill('[data-rq="food"]', '50'); pg.locator('[data-rq="food"]').dispatch_event('change'); pg.wait_for_timeout(100)
-        pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_11_supplyrun.png')
+        shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_11_supplyrun.png')
         if pg.locator('.sheet [data-threat]').count() < 1: errors.append(f'{name}: the supply run shows no raider risk')
         pg.click('#rgo'); pg.wait_for_timeout(200)
         if not pg.evaluate("(SIM.S.runs || []).length"): errors.append(f'{name}: the supply run did not launch: ' + pg.inner_text('.sheet')[-200:] if pg.locator('.sheet').count() else f'{name}: no run')
@@ -1399,7 +1409,7 @@ def seg_freight(pg, name):
         else:
             pg.locator('#ourflights [data-fmeet]').first.click(); pg.wait_for_timeout(400)
             if 'Meet the' not in pg.inner_text('.sheet'): errors.append(f'{name}: the meet planner did not open')
-            else: pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_11b_meet.png')
+            else: shot_loc(pg, pg.locator('.sheet').last, f'{SHOTS}/{name}_11b_meet.png')
             pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     # v0.91: colony freight: base a craft at the colony, then send freight from the colony screen
     pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
@@ -1416,7 +1426,7 @@ def seg_freight(pg, name):
         else:
             pg.click('[data-cfsend="9998"]'); pg.wait_for_selector('#frgo'); pg.fill('[data-fq="metals"]', '50'); pg.locator('[data-fq="metals"]').dispatch_event('change'); pg.wait_for_timeout(150)
             if pg.locator('.sheet [data-threat]').count() < 1: errors.append(f'{name}: the freight screen shows no raider risk')
-            pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_11b_freight.png'); no_overflow(pg, name, 'freight')
+            shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_11b_freight.png'); no_overflow(pg, name, 'freight')
             pg.click('#frgo'); pg.wait_for_timeout(200)
             if pg.evaluate("(SIM.S.freight || []).length") != 1: errors.append(f'{name}: the freight did not leave: ' + (pg.inner_text('.sheet')[-200:] if pg.locator('.sheet').count() else ''))
             pg.click('[data-msub="map"]'); pg.wait_for_timeout(800)
@@ -1432,7 +1442,7 @@ def seg_freight(pg, name):
         if 'Far Meadow' not in pg.inner_text('.sheet'): errors.append(f'{name}: the friend colony is not listed')
         pg.select_option('#ctwant', 'metals'); pg.wait_for_timeout(150)
         if 'trade over' not in pg.inner_text('#ctgo'): errors.append(f'{name}: picking something in return does not make it a trade')
-        pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_11c_coltrade.png'); no_overflow(pg, name, 'colony trade')
+        shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_11c_coltrade.png'); no_overflow(pg, name, 'colony trade')
         pg.click('#ctx'); pg.wait_for_timeout(100)
     pg.evaluate("SIM.S.fh = JSON.parse(UI_DEBUG.fhKeep); if (!SIM.S.fh) delete SIM.S.fh")
     # v0.92: the colony market and taxes
@@ -1444,7 +1454,7 @@ def seg_freight(pg, name):
         if abs(pg.evaluate("SIM.colTax(SIM.S.colonies[0])") - 0.15) > 0.001: errors.append(f'{name}: setting the colony tax did not stick')
         pg.evaluate("document.querySelectorAll('#colbiz details').forEach(d => d.open = true)")
         if pg.locator('#colbiz #bzgo').count():
-            pg.locator('#colbiz').screenshot(path=f'{SHOTS}/{name}_11d_colbiz.png'); pg.click('#colbiz #bzgo'); pg.wait_for_timeout(200)
+            shot_loc(pg, pg.locator('#colbiz'), f'{SHOTS}/{name}_11d_colbiz.png'); pg.click('#colbiz #bzgo'); pg.wait_for_timeout(200)
             if not pg.evaluate("(SIM.S.colonies[0].biz || []).length"): errors.append(f'{name}: opening a colony business failed: ' + pg.inner_text('#colbiz')[-200:])
     pg.evaluate("UI_DEBUG.colony = null")
 
@@ -1468,12 +1478,14 @@ def seg_fleet(pg, name):
     try:   # v0.201: the fleet sheet's Drive (the mock hub has an in-memory Drive)
         pg.wait_for_function("SIM.S.fh && SIM.S.fh.drive === true", timeout=8000)
         pg.evaluate("() => { const h = FLEET._mock.hub; h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'phput', to: SIM.S.fh.id, data: btoa('not really a jpeg'), cap: 'Greetings', day: 2 }); }")
+        if pg.locator('#sheetback').count() and pg.is_visible('#sheetback'):   # an area run starts from an older save, so What's new (or another notice) can be up
+            pg.evaluate("document.querySelector('#sheetclose') && document.querySelector('#sheetclose').click()"); pg.wait_for_timeout(200)
         pg.click('#flnow'); pg.wait_for_function("SIM.S.log.some(l => /sent us a photo/.test(l.text))", timeout=8000)
         pg.click('[data-tab="menu"]'); pg.wait_for_timeout(200); pg.click('#sslots'); pg.wait_for_selector('#dvsave', timeout=8000); pg.click('#dvsave'); pg.wait_for_timeout(1500); pg.wait_for_selector('[data-dvload]', timeout=8000)
         shot_el(pg, '.sheet', path=f'{SHOTS}/{name}_13d_drive.png'); pg.click('#sheetclose'); pg.wait_for_timeout(150)
         pg.click('#sphotos'); pg.wait_for_selector('[data-phtab="shared"]', timeout=8000); pg.click('[data-phtab="shared"]'); pg.wait_for_selector('#phbody img[data-phid]', timeout=8000)
         pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
-    except Exception as ex: errors.append(f'{name}: fleet Drive saves/photos: {str(ex)[:200]}')
+    except Exception as ex: errors.append(f'{name}: fleet Drive saves/photos: ' + (pg.inner_text('#sheetback')[:300] if pg.locator('#sheetback').count() else '') + f' | {str(ex)[:300]}')
     if pg.locator('#sheetclose').count(): pg.click('#sheetclose'); pg.wait_for_timeout(150)
     try:   # v0.211: voice notes and fleet music through hub v6
         pg.evaluate("() => { const h = FLEET._mock.hub; h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'vput', to: SIM.S.fh.id, mime: 'audio/webm', dur: 3, text: 'Ahoy from the Lark', data: btoa('not really audio') }); h({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'sgput', title: 'Test Song', artist: 'Lark Band', list: 'Lounge', mime: 'audio/mpeg', dur: 60, data: btoa('not really a song') }); }")
@@ -1517,7 +1529,8 @@ def seg_fleet(pg, name):
             pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('#cdh', timeout=6000)   # v0.216: a fleetmate's card table
             if not pg.locator('[data-cdgo="bj"]').count(): errors.append(f'{name}: a guest can’t start a game at a fleetmate’s empty card table')   # v0.237: anyone can start a game
             else:
-                if not pg.locator('[data-cdinv="X1"]').count(): errors.append(f'{name}: the bar owner’s crew can’t be invited to a guest’s game')
+                if not pg.locator('[data-cdinv="X1"]').count():   # she may have wandered over and sat down already
+                    if 'Dee' not in pg.inner_text('#grside'): errors.append(f'{name}: the bar owner’s crew can’t be invited to a guest’s game')
                 else: pg.click('[data-cdinv="X1"]'); pg.wait_for_timeout(200)
                 pg.click('[data-cdgo="bj"]'); pg.wait_for_selector('.cdpanel', timeout=4000); pg.wait_for_timeout(4500)
                 if pg.evaluate("(() => { const r = FLEET._mock.hub({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar' }) }); const me = r.here.find(x => x.id === SIM.S.fh.id); return !!(me && me.d.tbl); })()") is not True: errors.append(f'{name}: a guest’s own game is not shared with the room')
@@ -1579,12 +1592,12 @@ def seg_fleet(pg, name):
     if pid:
         pg.evaluate(f"UI_DEBUG.openExchange('{pid}')"); pg.wait_for_timeout(300)
         if pg.locator('#exgo').count() < 1: errors.append(f'{name}: the exchange sheet did not open')
-        else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_13f_exchange.png')
+        else: shot_loc(pg, pg.locator('.sheet').first, f'{SHOTS}/{name}_13f_exchange.png')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
     pg.evaluate("(() => { SIM.S.prisoners = (SIM.S.prisoners || []).concat([{ id: 'prT1', name: { first: 'Rook', last: 'Vane' }, pid: Object.keys(SIM.D.ppl).find(k => SIM.D.ppl[k].crew), mood: 'willing', taken: 0, from: 'raider', fac: null, rank: null }]); })()")
     pg.evaluate("UI_DEBUG.openPrisoner('prT1')"); pg.wait_for_timeout(300)
     if 'Prisoner' not in pg.inner_text('.sheet') or pg.locator('#prsend').count() < 1: errors.append(f'{name}: prisoner card missing or no transfer')
-    else: pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_13g_prisoner.png')
+    else: shot_loc(pg, pg.locator('.sheet').first, f'{SHOTS}/{name}_13g_prisoner.png')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(150); pg.evaluate("SIM.S.prisoners = SIM.S.prisoners.filter(x => x.id !== 'prT1')")
     if pg.evaluate('V3D.ok'):   # v0.204: watch a friend, and calls, in the live view
         pg.evaluate("UI_DEBUG.settings.miniOff = false; UI_DEBUG.settings.mini = Object.assign(UI_DEBUG.settings.mini || {}, { open: true, tab: 'inside', cam: 'follow', full: false }); UI_DEBUG.renderAll()"); pg.wait_for_timeout(800)
@@ -1592,18 +1605,18 @@ def seg_fleet(pg, name):
             pg.wait_for_selector('#minisrc option[value="mockLark01"]', state='attached', timeout=8000); pg.select_option('#minisrc', 'mockLark01')
             pg.wait_for_function("(document.getElementById('minicap') || {}).textContent && document.getElementById('minicap').textContent.includes('Wandering Lark')", timeout=15000)
             pg.evaluate("(UI_DEBUG.callQ = UI_DEBUG.callQ || []).push({ name: 'Ines Ruiz', ship: 'Wandering Lark', text: 'Hello from the Lark!', look: null, go: 'comms' })"); pg.wait_for_selector('.minicall', timeout=5000)
-            pg.locator('#minibox').screenshot(path=f'{SHOTS}/{name}_13h_watchfriend.png'); pg.click('[data-callx]'); pg.select_option('#minisrc', '')
+            shot_loc(pg, pg.locator('#minibox'), f'{SHOTS}/{name}_13h_watchfriend.png'); pg.click('[data-callx]'); pg.select_option('#minisrc', '')
         except Exception as ex: errors.append(f'{name}: watching a friend in the live view: {ex}')
         pg.evaluate("UI_DEBUG.settings.miniOff = true; UI_DEBUG.renderAll()"); pg.wait_for_timeout(200)
     if pg.locator('#flboard').count():   # v0.202: records board and challenges
         pg.click('#flboard'); pg.wait_for_selector('#fbtable')
         if pg.locator('#fbtable tbody tr').count() < 10: errors.append(f'{name}: fleet records board is empty')
-        pg.locator('.sheet').first.screenshot(path=f'{SHOTS}/{name}_13e_board.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+        shot_loc(pg, pg.locator('.sheet').first, f'{SHOTS}/{name}_13e_board.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
         pg.click('#flchalnew'); pg.wait_for_selector('#cngo'); pg.select_option('#cnstat', 'meals'); pg.click('#cngo'); pg.wait_for_timeout(300)
         if pg.locator('#flchal li').count() < 1: errors.append(f'{name}: the new challenge is not listed')
     else: errors.append(f'{name}: no fleet records card')
     food = pg.evaluate('SIM.S.res.food'); n0 = pg.evaluate('SIM.S.order.length')
-    pg.locator('[data-flview]').first.click(); pg.wait_for_selector('#arok'); pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_13a_arrivals.png'); pg.click('#arok'); pg.wait_for_timeout(500)
+    pg.locator('[data-flview]').first.click(); pg.wait_for_selector('#arok'); shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_13a_arrivals.png'); pg.click('#arok'); pg.wait_for_timeout(500)
     if pg.evaluate('SIM.S.order.length') != n0 + 2: errors.append(f'{name}: the two crew did not come aboard')
     pg.locator('[data-flok]').first.click(); pg.wait_for_timeout(500)
     if pg.evaluate('SIM.S.res.food') < food + 24: errors.append(f'{name}: the gift of food did not arrive')
@@ -1617,7 +1630,7 @@ def seg_fleet(pg, name):
     # transfer someone from their file, then call them back
     pid = pg.evaluate("SIM.working().find(p => !p.isCaptain).id")
     pg.evaluate(f"UI_DEBUG.openPerson('{pid}')"); pg.wait_for_selector('#pfleet'); pg.click('#pfleet'); pg.wait_for_selector('#trgo')
-    pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_13b_transfer.png'); pg.click('#trgo'); pg.wait_for_timeout(700)
+    shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_13b_transfer.png'); pg.click('#trgo'); pg.wait_for_timeout(700)
     if pg.evaluate(f"SIM.S.people['{pid}'].state") != 'departed': errors.append(f'{name}: the transfer did not send them')
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(200)
     pg.locator('[data-flback]').first.click(); pg.wait_for_timeout(700)
@@ -1708,7 +1721,7 @@ def seg_fleet(pg, name):
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
     pg.locator('[data-fltrade]').first.click(); pg.wait_for_selector('#tsend')
     pg.select_option('#tgw', 'metals'); pg.fill('#tgn', '40'); pg.select_option('#tww', 'food'); pg.fill('#twn', '15')
-    pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_18_trade.png')
+    shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_18_trade.png')
     met = pg.evaluate('SIM.S.res.metals'); pg.click('#tsend'); pg.wait_for_timeout(800)
     if pg.evaluate('SIM.S.res.metals') != met - 40: errors.append(f'{name}: the trade offer did not hold our metals')
     pg.evaluate("""() => { const h = FLEET._mock.hub, F = { id: 'mockLark01', name: 'Wandering Lark' }, me = SIM.S.fh.id;
@@ -1778,7 +1791,7 @@ def seg_fleet(pg, name):
             pg.click('[data-msub="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_timeout(800)
             if pg.locator('#sendpod').count() < 1: errors.append(f'{name}: no Send a relay pod button for a system without a relay')
             else:
-                pg.click('#sendpod'); pg.wait_for_selector('#podgo'); pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_27b_relaypod.png'); pg.click('#podgo'); pg.wait_for_timeout(400)
+                pg.click('#sendpod'); pg.wait_for_selector('#podgo'); shot_loc(pg, pg.locator('.sheet').last, f'{SHOTS}/{name}_27b_relaypod.png'); pg.click('#podgo'); pg.wait_for_timeout(400)
                 if pg.evaluate(f"!(SIM.S.pods || []).some(q => q.to === '{tgt}')"): errors.append(f'{name}: sending a relay pod did not work')
                 elif 'relay pod is on the way' not in pg.inner_text('#syspanel'): errors.append(f'{name}: the map does not show the pod on its way')
             pg.evaluate("UI_DEBUG.sysSel = SIM.S.map.here"); pg.click('[data-msub="missions"]'); pg.click('[data-msub="map"]'); pg.wait_for_timeout(500)
@@ -1900,7 +1913,7 @@ def seg_fleet(pg, name):
             pg.click('#ibbtn'); pg.wait_for_selector('#ibneeds', timeout=5000)
             if pg.locator('[data-ibsa$="|talk"]').count() < 1: errors.append(f'{name}: the station alert has no answers in the inbox')
             else:
-                pg.locator('#ibneeds').screenshot(path=f'{SHOTS}/{name}_49_station_watch.png'); pg.locator('[data-ibsa$="|talk"]').first.click(); pg.wait_for_timeout(500)
+                shot_loc(pg, pg.locator('#ibneeds'), f'{SHOTS}/{name}_49_station_watch.png'); pg.locator('[data-ibsa$="|talk"]').first.click(); pg.wait_for_timeout(500)
                 if pg.evaluate("Object.values(UI_DEBUG.T.sta().keep)[0].X.S.encounter"): errors.append(f'{name}: answering a station alert from the inbox did nothing')
             pg.keyboard.press('Escape'); pg.wait_for_timeout(300); pg.evaluate('UI_DEBUG.paused = false')
         # v0.118: the Vessels switcher lists our ship and the stations
@@ -1908,7 +1921,7 @@ def seg_fleet(pg, name):
         else:
             pg.click('#vsbtn'); pg.wait_for_timeout(400)
             if pg.locator('[data-vsgo]').count() < 1: errors.append(f'{name}: the Vessels list has nothing to switch to')
-            else: pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_49b_vessels.png')
+            else: shot_loc(pg, pg.locator('.sheet').last, f'{SHOTS}/{name}_49b_vessels.png')
             pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
         # v0.119: build-ready seed ship: load it, launch it, take its helm, come back
         pg.evaluate("(() => { UI_DEBUG.paused = true; const S = SIM.S; S.seedYard = { name: 'Acorn', start: 0, until: 0, ready: true }; S.order.filter(id => S.people[id].state === 'asleep').slice(0, 3).forEach(id => { S.people[id].state = 'active'; S.people[id].pod = 'none'; }); Object.assign(S.res, { fuel: Math.max(S.res.fuel, 500), food: Math.max(S.res.food, 800), water: Math.max(S.res.water, 800), metals: Math.max(S.res.metals, 500), parts: Math.max(S.res.parts, 300), medicine: Math.max(S.res.medicine, 50) }); })()")
@@ -1918,7 +1931,7 @@ def seg_fleet(pg, name):
             pg.click('#seedload'); pg.wait_for_selector('#sdto'); pg.select_option('#sdto', index=1); pg.wait_for_timeout(200)
             for i in range(3): pg.locator('[data-sdp]:not(:checked)').first.click(); pg.wait_for_timeout(250)
             pg.fill('#sdn', '9'); pg.locator('#sdn').dispatch_event('change'); pg.wait_for_timeout(200)
-            pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_49c_seed_launch.png')
+            shot_loc(pg, pg.locator('.sheet').last, f'{SHOTS}/{name}_49c_seed_launch.png')
             if pg.locator('#sdgo[aria-disabled]').count(): errors.append(f'{name}: the seed ship would not launch: ' + pg.inner_text('.sheet')[-200:])
             else:
                 pg.click('#sdgo'); pg.wait_for_timeout(2500)
@@ -1979,7 +1992,7 @@ def seg_fleet(pg, name):
         for _ in range(3): pg.click('#flnow'); pg.wait_for_timeout(2500)   # whoever keeps the station takes in the offer
         pg.locator('[data-sthall]').first.click(); pg.wait_for_selector('#hpost', timeout=10000)
         if pg.locator('[data-hx]').count() < 1: errors.append(f'{name}: our offer is not in the hall')
-        pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_22_hall.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+        shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_22_hall.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     # v0.76: the captains' council
     if pg.locator('[data-stcouncil]').count() < 1: errors.append(f'{name}: no Council button')
     else:
@@ -1988,7 +2001,7 @@ def seg_fleet(pg, name):
         for _ in range(2): pg.click('#flnow'); pg.wait_for_timeout(2500)
         pg.locator('[data-stcouncil]').first.click(); pg.wait_for_selector('#cgo', timeout=10000)
         if 'Haven Prime' not in pg.inner_text('.sheet'): errors.append(f'{name}: the proposal is not on the council')
-        pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_23_council.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+        shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_23_council.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     # v0.77: the station sets off; we ride along, then part ways
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
     if pg.locator('[data-stdock]').count():
@@ -2010,7 +2023,7 @@ def seg_fleet(pg, name):
     if pg.locator('[data-fldockwhy]').count() < 1: errors.append(f'{name}: no reason shown for not docking')
     pg.click('#jobopen'); pg.wait_for_selector('#jobtheirs')
     if 'Deliver 10' not in pg.inner_text('#jobtheirs'): errors.append(f'{name}: the Lark’s job is not on the board')
-    pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_25_jobs.png')
+    shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_25_jobs.png')
     if pg.locator('[data-jtake]').count() < 1: errors.append(f'{name}: no Take button')
     else:
         pg.locator('[data-jtake]').first.click(); pg.wait_for_timeout(800)
@@ -2079,7 +2092,7 @@ def seg_fleet(pg, name):
         pg.click('#sendmany'); pg.wait_for_selector('#smto')
         pg.evaluate("document.getElementById('smto').value = 'mockLark01'; document.getElementById('smto').dispatchEvent(new Event('change'))"); pg.wait_for_timeout(300)
         for k in range(2): pg.locator('[data-smp]').nth(k).check(); pg.wait_for_timeout(250)
-        pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_26_send_sleepers.png')
+        shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_26_send_sleepers.png')
         n0 = pg.evaluate("Object.values(SIM.S.people).filter(p => p.state === 'departed').length")
         pg.click('#smgo'); pg.wait_for_timeout(1500)
         if pg.evaluate("Object.values(SIM.S.people).filter(p => p.state === 'departed').length") < n0 + 2: errors.append(f'{name}: the sleepers did not set off')
@@ -2137,7 +2150,7 @@ def seg_happenings(pg, name):
             else:
                 pg.locator('[data-lbook="9901"]').first.click(); pg.wait_for_timeout(400)
                 if 'Book on the line' not in pg.inner_text('.sheet'): errors.append(f'{name}: the booking sheet did not open')
-                else: pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_30b_booking.png')
+                else: shot_loc(pg, pg.locator('.sheet').last, f'{SHOTS}/{name}_30b_booking.png')
                 pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
             pg.evaluate("(() => { const l = SIM.S.lease.list.find(x => x.id === 9901); if (l) l.ended = Math.floor(SIM.S.t / SIM.DAY); })()")
             pg.evaluate('SIM.advance(SIM.DAY)'); pg.wait_for_timeout(300)
@@ -2155,13 +2168,13 @@ def seg_happenings(pg, name):
                 if pg.locator('#tipcard').count(): pg.click('#tipok'); pg.wait_for_timeout(200)
                 pg.locator('#mteams [data-mhire]').nth(1).check(); pg.wait_for_timeout(300)
                 if pg.evaluate("UI_DEBUG.msel ? 1 : 1") and pg.locator('#mteams [data-mhire]').nth(1).is_checked() is not True: errors.append(f'{name}: could not pick the hired team')
-                pg.locator('#mteams').screenshot(path=f'{SHOTS}/{name}_32_team_pick.png')
+                shot_loc(pg, pg.locator('#mteams'), f'{SHOTS}/{name}_32_team_pick.png')
             # v0.102: trouble with a visitor reaches Crew → Authority and the inbox; a ban shows in Settings and can be lifted
             pg.evaluate("(() => { const c = SIM.S.order.find(id => SIM.S.people[id].state === 'active' && !SIM.S.people[id].isCaptain) || SIM.S.order[0]; SIM.S.incN = (SIM.S.incN || 0) + 1; SIM.S.incidents = (SIM.S.incidents || []).concat([{ id: SIM.S.incN, t: SIM.S.t, day: 3, kind: 'scuffle', text: 'Tor Grim and someone came to blows. Bruises, nothing worse.', guestStarted: true, gid: 'G:shipX:t1', gname: 'Tor Grim', from: 'shipX', ship: 'Lark', crew: c, done: false }]); })()")
             pg.click('[data-tab="crew"]'); pg.wait_for_timeout(300); pg.click('[data-csub="authority"]'); pg.wait_for_timeout(400)
             if pg.locator('#incidents [data-inc]').count() < 3: errors.append(f'{name}: no trouble-with-visitors card with choices')
             else:
-                pg.locator('#incidents').screenshot(path=f'{SHOTS}/{name}_37_incident.png')
+                shot_loc(pg, pg.locator('#incidents'), f'{SHOTS}/{name}_37_incident.png')
                 pg.locator('#incidents [data-inc$="|ban"]').first.click(); pg.wait_for_timeout(300)
                 if pg.evaluate("SIM.incidentsOpen().length") != 0: errors.append(f'{name}: answering the incident did not clear it')
                 if not pg.evaluate("SIM.banned('shipX', 't1')"): errors.append(f'{name}: the ban did not stick')
@@ -2185,7 +2198,7 @@ def seg_happenings(pg, name):
                 if first != 'v' + pg.evaluate('SIM.VERSION'): errors.append(f'{name}: What’s new does not start with this version ({first})')
                 pg.fill('#wnq', 'bar night'); pg.wait_for_timeout(300)
                 if 'v0.101.0' not in pg.inner_text('#wnlist') or 'v0.1.0' in pg.inner_text('#wnlist'): errors.append(f'{name}: What’s new search does not filter')
-                pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_38_whatsnew.png'); pg.click('#wnx'); pg.wait_for_timeout(200)
+                shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_38_whatsnew.png'); pg.click('#wnx'); pg.wait_for_timeout(200)
             rep = pg.evaluate('UI_DEBUG.bugReportText()')
             if 'Version: ' not in rep or 'Switches off' not in rep: errors.append(f'{name}: the bug report details are incomplete')
             # v0.104: traffic on the star map (list + filter) and Nearby ships in Comms with hailing
@@ -2216,7 +2229,7 @@ def seg_happenings(pg, name):
                 pg.keyboard.press('1'); pg.wait_for_timeout(300)
                 if pg.locator('.sheet #hx').count() < 1: errors.append(f'{name}: number key did not hail')
                 else:
-                    pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_39_hail.png')
+                    shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_39_hail.png')
                     if pg.locator('.sheet #hnews').count(): pg.click('.sheet #hnews'); pg.wait_for_timeout(200)
                     pg.click('.sheet #hx'); pg.wait_for_timeout(200)
             # v0.163: hail a raider and take the fight to it
@@ -2238,7 +2251,7 @@ def seg_happenings(pg, name):
                 pg.locator('#syspanel [data-village]').first.click(); pg.wait_for_timeout(300)
                 if pg.locator('.sheet #vx').count() < 1 or 'Trade' not in pg.inner_text('.sheet'): errors.append(f'{name}: the village card did not open')
                 else:
-                    pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_40_village.png')
+                    shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_40_village.png')
                     b = pg.locator('.sheet [data-vbuy]:not([disabled]), .sheet [data-vsell]:not([disabled])')
                     if b.count():
                         b.first.click(); pg.wait_for_timeout(300)
@@ -2248,7 +2261,7 @@ def seg_happenings(pg, name):
             pg.evaluate("(() => { const f = SIM.trafficNow().find(x => x.regular); if (f) SIM.S.npcDock = [{ id: f.id, ship: f.ship, name: f.name.replace(/^the /, ''), pid: f.pid, kind: f.kind, cls: 'freighter', colors: ['#4a3a32', '#d9762a'], at: null }]; if (f) UI_DEBUG.openShipCard('N:' + f.id); })()")
             pg.wait_for_timeout(300)
             if pg.locator('.sheet #scX').count() < 1 or 'Crew:' not in pg.inner_text('.sheet'): errors.append(f'{name}: tapping an NPC ship did not bring up its card')
-            else: pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_42_shipcard.png'); pg.click('.sheet #scX'); pg.wait_for_timeout(200)
+            else: shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_42_shipcard.png'); pg.click('.sheet #scX'); pg.wait_for_timeout(200)
             pg.click('[data-tab="ship"]'); pg.wait_for_timeout(300)
             if pg.locator('[data-dk="x"], [data-ext]').count(): pg.locator('[data-dk="x"], [data-ext]').first.click(); pg.wait_for_timeout(2500); shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_43_npc_docked_ext.png'); pg.locator('[data-dk="0"]').first.click(); pg.wait_for_timeout(1500)
             pg.evaluate("SIM.S.npcDock = []")
@@ -2279,7 +2292,7 @@ def seg_happenings(pg, name):
             pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
             if pg.locator('#distress').count() < 1: errors.append(f'{name}: no Calls for help card after a raid')
             else:
-                pg.locator('#distress').screenshot(path=f'{SHOTS}/{name}_41_distress.png')
+                shot_loc(pg, pg.locator('#distress'), f'{SHOTS}/{name}_41_distress.png')
                 # v0.111: plan a response: the planner opens, and sending them starts a mission (nothing settles instantly)
                 if pg.locator('#distress [data-sortie^="fight|"]').count():
                     pg.locator('#distress [data-sortie^="fight|"]').first.click(); pg.wait_for_timeout(400)
@@ -2292,7 +2305,7 @@ def seg_happenings(pg, name):
                             if pg.evaluate("(UI_DEBUG.pk.sortie || {}).sort") != 'raw:piloting': errors.append(f'{name}: sorting the response team by Flying did nothing')
                         else: errors.append(f'{name}: no Flying column to sort the response team')
                         if pg.locator('.sheet #soFill').count() < 1: errors.append(f'{name}: no Fill the team in the response planner')
-                        pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_47_planner.png')
+                        shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_47_planner.png')
                         if pg.locator('.sheet #soGo').is_enabled():
                             pg.click('.sheet #soGo'); pg.wait_for_timeout(400)
                             if pg.evaluate('(SIM.S.sorties || []).length') < 1: errors.append(f'{name}: sending help did not start a mission')
@@ -2316,7 +2329,7 @@ def seg_happenings(pg, name):
                 pg.evaluate("document.getElementById('balance').open = true"); pg.wait_for_timeout(200)
                 pg.evaluate("(() => { const i = document.querySelector('[data-bal=\"air\"]'); i.value = 150; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); })()"); pg.wait_for_timeout(400)
                 if pg.evaluate("SIM.balProd('air')") != 1.5: errors.append(f'{name}: the air slider did not change production')
-                pg.locator('#balance').screenshot(path=f'{SHOTS}/{name}_36_sliders.png')
+                shot_loc(pg, pg.locator('#balance'), f'{SHOTS}/{name}_36_sliders.png')
                 pg.click('[data-tab="ship"]'); pg.wait_for_timeout(500); pg.evaluate("document.querySelectorAll('#statusbox details').forEach(d => d.open = true)")
                 if '150% in Settings' not in pg.inner_text('#statusbox'): errors.append(f'{name}: Ship status does not mark the slider')
                 pg.click('[data-tab="menu"]'); pg.wait_for_timeout(300); pg.evaluate("document.getElementById('balance').open = true"); pg.click('#balreset'); pg.wait_for_timeout(300)
@@ -2328,7 +2341,7 @@ def seg_happenings(pg, name):
             if pg.locator('#ibbtn .ibn').count() < 1: errors.append(f'{name}: the inbox button shows no count')
             pg.click('#ibbtn'); pg.wait_for_selector('#ibneeds', timeout=5000)
             if 'members-only' not in pg.inner_text('#ibneeds'): errors.append(f'{name}: the request is not in the inbox')
-            pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_33_inbox.png')
+            shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_33_inbox.png')
             pg.click('[data-ibseg="updates"]'); pg.wait_for_timeout(300)
             if 'Test update' not in pg.inner_text('.sheet'): errors.append(f'{name}: updates tab missing the update')
             pg.click('[data-ibseg="needs"]'); pg.wait_for_timeout(200)
@@ -2364,7 +2377,7 @@ def seg_happenings(pg, name):
             if pg.locator('[data-lreneg]').count():
                 pg.locator('[data-lreneg]').first.click(); pg.wait_for_selector('#rngo', timeout=5000)
                 if '%' not in pg.inner_text('.sheet') and 'accept' not in pg.inner_text('.sheet'): errors.append(f'{name}: renegotiating shows no odds')
-                pg.locator('.sheet').screenshot(path=f'{SHOTS}/{name}_34_reneg.png'); pg.click('#rnx')
+                shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_34_reneg.png'); pg.click('#rnx')
 
 
 
@@ -2389,7 +2402,7 @@ def seg_battles(pg, name):
         if 'Intel' not in pg.inner_text('.sheet') or 'Fabricate' not in pg.inner_text('.sheet'): errors.append(f'{name}: the battle prep screen is missing Intel or Fabricate')
         pg.locator('[data-bpfab="chaff|1"]').click(); pg.wait_for_timeout(300)
         if pg.evaluate('SIM.mag().chaff') < 1: errors.append(f'{name}: fabricating chaff did not stock the magazine')
-        pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_59_battle_prep.png'); pg.click('#bpgo'); pg.wait_for_selector('#battle', timeout=8000); pg.wait_for_timeout(2500)
+        shot_loc(pg, pg.locator('.sheet').last, f'{SHOTS}/{name}_59_battle_prep.png'); pg.click('#bpgo'); pg.wait_for_selector('#battle', timeout=8000); pg.wait_for_timeout(2500)
         pg.screenshot(path=f'{SHOTS}/{name}_60_battle.png')
         if pg.locator('#battle [data-bo="point_guns"]').count() < 1: errors.append(f'{name}: the battle shows no orders')
         if pg.locator('#battle .blab').count() < 2: errors.append(f'{name}: no ship labels over the 3D battle')
@@ -2403,7 +2416,7 @@ def seg_battles(pg, name):
                 pg.locator('[data-bb]').first.click(); pg.wait_for_timeout(300)
                 if pg.locator('#bconfirm').count() < 1 or pg.locator('[data-bb][aria-pressed="true"]').count() != 1: errors.append(f'{name}: picking a berth did not highlight it and ask to confirm')
                 else:
-                    pg.locator('#battle .bpanel').screenshot(path=f'{SHOTS}/{name}_60b_burn_confirm.png'); pg.click('#bconfirm'); pg.wait_for_timeout(400)
+                    shot_loc(pg, pg.locator('#battle .bpanel'), f'{SHOTS}/{name}_60b_burn_confirm.png'); pg.click('#bconfirm'); pg.wait_for_timeout(400)
                     if pg.locator('[data-bb]').count(): errors.append(f'{name}: Confirm did not give the Burn order')
         pg.locator('[data-bspd="0"]').click(); pg.wait_for_timeout(200)
         for k in range(120):
@@ -2416,7 +2429,7 @@ def seg_battles(pg, name):
             pg.wait_for_timeout(250)
         if pg.locator('#battle .bsum').count() < 1: errors.append(f'{name}: the battle never reached its summary')
         else:
-            pg.locator('#battle .bpanel').screenshot(path=f'{SHOTS}/{name}_61_battle_summary.png'); pg.click('#bback'); pg.wait_for_timeout(800)
+            shot_loc(pg, pg.locator('#battle .bpanel'), f'{SHOTS}/{name}_61_battle_summary.png'); pg.click('#bback'); pg.wait_for_timeout(800)
             if pg.locator('#battle').count(): errors.append(f'{name}: Back to the ship did not close the battle')
             if pg.evaluate('SIM.S.t') < t0 + 59: errors.append(f'{name}: no hour passed aboard after the battle')
             if pg.evaluate('(SIM.S.battles || {}).n || 0') < 1: errors.append(f'{name}: the battle was not counted')
@@ -2433,7 +2446,7 @@ def seg_battles(pg, name):
                 if pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.battles])") != r0: errors.append(f'{name}: watching a replay changed the game')
             pg.click('#btgo'); pg.wait_for_timeout(600)
             if pg.locator('#bpmis').count() < 1: errors.append(f'{name}: no mission picker on the prep screen')
-            else: pg.select_option('#bpmis', 'escort'); pg.wait_for_timeout(400); pg.locator('.sheet').last.screenshot(path=f'{SHOTS}/{name}_63_mission.png')
+            else: pg.select_option('#bpmis', 'escort'); pg.wait_for_timeout(400); shot_loc(pg, pg.locator('.sheet').last, f'{SHOTS}/{name}_63_mission.png')
             pg.click('#bpx'); pg.wait_for_timeout(300)
             # v0.135: host a fleet battle (alone is fine): the lobby, then the fight with the fleet bar, then back
             pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_timeout(400)
@@ -2633,7 +2646,7 @@ def deck(p, name, vp, mobile):
         if st['sealed'] >= 24 + 12: errors.append(f'{name} deck: repair did nothing')
         pg.click('[data-mode="look"]'); pg.wait_for_timeout(1500)
         pg.screenshot(path=f'{SHOTS}/{name}_deck.png', full_page=False)
-        pg.locator('#view').screenshot(path=f'{SHOTS}/{name}_deck_view.png')
+        shot_loc(pg, pg.locator('#view'), f'{SHOTS}/{name}_deck_view.png')
         no_overflow(pg, name, 'deck')
     except Exception as e:
         pg.screenshot(path=f'{SHOTS}/{name}_deck_FAILED.png', full_page=True)
