@@ -13,6 +13,7 @@ Updated: Dec 26, 2026 (v0.299).
 3. Mat's test notes on v0.282–v0.290.
 
 ## Small annoyances (fix as we go)
+- **BUG, do first (found Dec 26, confirmed in a test run):** every successful cross makes its own herd of 1. A herd only breeds with 2 or more, and two herds of the same line can't be crossed ("they already breed together in the pens"), so two fertile horse × cattle never breed. A newborn of an existing line should join that herd (keep its youngster stage, and blend its genome). Also: a later sterile cross overwrites the line's gene vault record, so a fertile line can read as sterile there. Repair existing saves on load.
 - Gestation tank (Mat, Dec 26): it's buried at the bottom of Crew → Animals. Link to it from the cloning lab's room card and each person's page, next to Grow a clone.
 - Lab jobs (Mat, Dec 26): a cross at 100% next to a Stop button looks like it's waiting on you. Show "Ready: results at midnight" and the chance of it taking, and rename the button "Cancel this cross" (its own wording for a child and for fertility work).
 - Phone: the 8× speed button wraps onto its own row.
@@ -40,7 +41,7 @@ Updated: Dec 26, 2026 (v0.299).
 - The Poignance mystery, raider clans with bases, and peoples' politics as longer arcs; events that start chains.
 
 ## Bigger ideas
-- **Splicing people across species (agreed in scoping Dec 16, never built; Mat raised it Dec 26):** the gestation tank (v0.183) only takes humans. The Dec 16 plan was DNA on file, human or alien. Suggested steps, not greenlit: (1) let the Poignant in, they can already have children with humans naturally; (2) two of the same alien people; (3) human × alien and alien × alien, with a blended body, diet, air and home. Step 3 needs scoping with Mat (looks, names, fertility).
+- **Splicing people across species (agreed in scoping Dec 16, never built; Mat raised it Dec 26):** the gestation tank (v0.183) only takes humans. The Dec 16 plan was DNA on file, human or alien. Suggested steps, not greenlit: (1) let the Poignant in, they can already have children with humans naturally; (2) two of the same alien people; (3) human × alien and alien × alien, with a blended body, diet, air and home. Step 3 needs scoping with Mat (looks, names, fertility). Leading idea (Dec 26): plan each body part from one parent or leave it to chance, with odds; not final. Kids already inherit stats, personality, interests and born exposure from both parents. Spliced kids with no parent aboard: wards of the ship, with guardians (idea).
 - **Phone companion app (Mat, Dec 22):** check on the ship, read the inbox, answer requests from your phone. Its own small app, not a replacement for playing on iPhone. The game only runs where it's open, so orders would wait until the main game loads.
 - Fleet cloud saves: pick up your ship on any device with your fleet login. Undecided.
 - A shared fleet clock. Unblocks fleet mates booking seats on shuttle lines.

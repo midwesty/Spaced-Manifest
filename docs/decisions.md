@@ -78,6 +78,11 @@ How to keep it:
 - Multiplayer turn timer: host button plus optional 1 or 2 minutes, off for testing.
 - **Circuits are held for both games:** they need scoping and working into the game with progression in mind. Everything stays in Prototypes for now.
 
+### Dec 26, 2026, evening (splicing people; scoping, NOT greenlit)
+- **Any DNA on file can be spliced, no permission needed.** People can have feelings about it.
+- **More than two species over generations: yes.**
+- Mat likes the part-by-part plan with some chance in it; still scoping.
+
 ### Dec 22, 2026 (the new main chat)
 - **Racing and Pit plan, agreed (Dec 24; Mat said go: build all four batches in a row, each pushed live as it passes its full test):**
   - *Order:* racing fixes, replay banner, colours and rubble; Pit rules; a shared camera and replay system, then the Pit show and crowd; runner builder; multiplayer; circuits and new arenas.
