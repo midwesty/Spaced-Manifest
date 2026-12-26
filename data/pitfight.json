@@ -80,9 +80,16 @@
     "airHit": 0.2,
     "airSlam": 8,
     "airDive": 1.75,
-    "reelDmg": 7
+    "reelDmg": 7,
+    "moltenDmg": 13,
+    "puddleDmg": 6,
+    "gooDmg": 4
   },
   "arena": {
+    "id": "pit",
+    "label": "The Scrap Pit",
+    "icon": "🥊",
+    "about": "The old dome behind the bar: the Grinder, flame vents, a shock plate and a cage up top.",
     "radius": 12,
     "wall": 8,
     "spots": [
@@ -461,7 +468,8 @@
       "links": [
         "walk",
         "ramp",
-        "jump"
+        "jump",
+        "swing"
       ],
       "steps": 2,
       "about": "Walks, takes ramps and jumps up to a low ledge.",
@@ -484,7 +492,8 @@
       "links": [
         "walk",
         "ramp",
-        "climb"
+        "climb",
+        "swing"
       ],
       "steps": 2,
       "about": "Climbs any wall and crosses the ceiling."
@@ -506,7 +515,8 @@
       "links": [
         "walk",
         "ramp",
-        "climb"
+        "climb",
+        "swing"
       ],
       "steps": 1,
       "about": "Walks up the metal walls and hangs from the ceiling; slow.",
@@ -519,7 +529,8 @@
         "ramp",
         "jump",
         "climb",
-        "fly"
+        "fly",
+        "swing"
       ],
       "steps": 2,
       "fly": true,
@@ -682,12 +693,12 @@
       "label": "Pounce",
       "part": "legs_spider",
       "kind": "drop",
-      "dmg": 9,
+      "dmg": 10,
       "heat": 12,
       "about": "Drop from above onto someone lower down and pin them: no walking for them next.",
       "anim": "pounce",
       "icon": "🕷",
-      "perTier": 2,
+      "perTier": 3,
       "pin": true
     },
     {
@@ -990,6 +1001,24 @@
       "ticks": 1,
       "heat": 18,
       "power": 0.25,
+      "_placeholder": true
+    },
+    {
+      "id": "lever",
+      "label": "Pull the lever",
+      "icon": "🕹",
+      "about": "Reverse both belts, from this round on. The cost: a minor move, and everyone sees you do it.",
+      "ticks": 1,
+      "tool": "lever",
+      "_placeholder": true
+    },
+    {
+      "id": "jam",
+      "label": "Hit the jam button",
+      "icon": "🛑",
+      "about": "Stop the walls for one round (+10 hype). The cost: a minor move, and this button burns out.",
+      "ticks": 1,
+      "tool": "jam",
       "_placeholder": true
     }
   ],
@@ -1370,6 +1399,10 @@
     ],
     "reel": [
       "{target} won’t move, so {name} goes to {target}! Feet first!"
+    ],
+    "belt": [
+      "The belt drops {name} right into the {spot}!",
+      "{name} wasn’t watching the belt!"
     ]
   },
   "crowdHype": {
@@ -1383,5 +1416,1170 @@
     "wall": 8,
     "crash": 16,
     "combo": 12
-  }
+  },
+  "arenas": [
+    {
+      "id": "foundry",
+      "label": "The Foundry",
+      "icon": "🫗",
+      "proto": true,
+      "_placeholder": true,
+      "radius": 12,
+      "wall": 8,
+      "about": "Conveyor belts feed everything into the Crucible, unless you pull the lever.",
+      "how": [
+        "Belts carry whoever’s on them one spot at the end of every round, toward the Crucible. Hover skirts float over them.",
+        "The levers on the two ramp ledges reverse both belts. Pulling one is a minor move.",
+        "Grab a crane hook from a ledge and it carries you round, a stop each round.",
+        "The ladle leaves spilled metal behind for two rounds."
+      ],
+      "starts": [
+        "F1",
+        "F3",
+        "F4",
+        "F2",
+        "R1",
+        "R2"
+      ],
+      "spots": [
+        {
+          "id": "G",
+          "label": "The Crucible",
+          "kind": "hazard",
+          "tier": 0,
+          "ang": 0,
+          "r": 0,
+          "y": 0,
+          "cap": 3,
+          "about": "A pot of molten metal in the middle of the floor. The belts feed into it.",
+          "hazard": "molten"
+        },
+        {
+          "id": "EO",
+          "label": "East belt, far end",
+          "kind": "belt",
+          "tier": 0,
+          "ang": 0,
+          "r": 8,
+          "y": 0.25,
+          "cap": 2,
+          "about": "A conveyor. At the end of the round it carries you one spot along, toward the Crucible (or away, if someone’s pulled the lever).",
+          "belt": "EI"
+        },
+        {
+          "id": "EI",
+          "label": "East belt, hot end",
+          "kind": "belt",
+          "tier": 0,
+          "ang": 0,
+          "r": 4,
+          "y": 0.25,
+          "cap": 2,
+          "about": "The last stretch of belt before the Crucible.",
+          "belt": "G",
+          "back": "EO"
+        },
+        {
+          "id": "WO",
+          "label": "West belt, far end",
+          "kind": "belt",
+          "tier": 0,
+          "ang": 180,
+          "r": 8,
+          "y": 0.25,
+          "cap": 2,
+          "about": "A conveyor. At the end of the round it carries you one spot along, toward the Crucible (or away, if someone’s pulled the lever).",
+          "belt": "WI"
+        },
+        {
+          "id": "WI",
+          "label": "West belt, hot end",
+          "kind": "belt",
+          "tier": 0,
+          "ang": 180,
+          "r": 4,
+          "y": 0.25,
+          "cap": 2,
+          "about": "The last stretch of belt before the Crucible.",
+          "belt": "G",
+          "back": "WO"
+        },
+        {
+          "id": "F1",
+          "label": "Casting floor north-east",
+          "kind": "floor",
+          "tier": 0,
+          "ang": 60,
+          "r": 6.4,
+          "y": 0,
+          "cap": 2,
+          "about": "Solid floor between the belts."
+        },
+        {
+          "id": "F2",
+          "label": "Casting floor north-west",
+          "kind": "floor",
+          "tier": 0,
+          "ang": 120,
+          "r": 6.4,
+          "y": 0,
+          "cap": 2,
+          "about": "Solid floor between the belts."
+        },
+        {
+          "id": "F3",
+          "label": "Casting floor south-west",
+          "kind": "floor",
+          "tier": 0,
+          "ang": 240,
+          "r": 6.4,
+          "y": 0,
+          "cap": 2,
+          "about": "Solid floor between the belts."
+        },
+        {
+          "id": "F4",
+          "label": "Casting floor south-east",
+          "kind": "floor",
+          "tier": 0,
+          "ang": 300,
+          "r": 6.4,
+          "y": 0,
+          "cap": 2,
+          "about": "Solid floor between the belts."
+        },
+        {
+          "id": "R1",
+          "label": "North-east ramp",
+          "kind": "ramp",
+          "tier": 0.5,
+          "ang": 42,
+          "r": 9,
+          "y": 1.2,
+          "cap": 2,
+          "about": "A ramp up to a lever."
+        },
+        {
+          "id": "R2",
+          "label": "South-west ramp",
+          "kind": "ramp",
+          "tier": 0.5,
+          "ang": 222,
+          "r": 9,
+          "y": 1.2,
+          "cap": 2,
+          "about": "A ramp up to a lever."
+        },
+        {
+          "id": "L1",
+          "label": "North-east lever ledge",
+          "kind": "ledge",
+          "tier": 1,
+          "ang": 42,
+          "r": 10.6,
+          "y": 2.6,
+          "cap": 1,
+          "about": "A ledge on the wall. Height helps your aim; a fall from here hurts. The lever here reverses both belts.",
+          "tool": "lever"
+        },
+        {
+          "id": "L2",
+          "label": "North-west ledge",
+          "kind": "ledge",
+          "tier": 1,
+          "ang": 135,
+          "r": 10.6,
+          "y": 2.6,
+          "cap": 1,
+          "about": "A ledge on the wall. Height helps your aim; a fall from here hurts."
+        },
+        {
+          "id": "L3",
+          "label": "South-west lever ledge",
+          "kind": "ledge",
+          "tier": 1,
+          "ang": 222,
+          "r": 10.6,
+          "y": 2.6,
+          "cap": 1,
+          "about": "A ledge on the wall. Height helps your aim; a fall from here hurts. The lever here reverses both belts.",
+          "tool": "lever"
+        },
+        {
+          "id": "L4",
+          "label": "South-east ledge",
+          "kind": "ledge",
+          "tier": 1,
+          "ang": 315,
+          "r": 10.6,
+          "y": 2.6,
+          "cap": 1,
+          "about": "A ledge on the wall. Height helps your aim; a fall from here hurts."
+        },
+        {
+          "id": "K1",
+          "label": "Crane hook one",
+          "kind": "hook",
+          "tier": 2,
+          "ang": 90,
+          "r": 5.6,
+          "y": 5.2,
+          "cap": 1,
+          "about": "A hook on the overhead crane. Grab it from a ledge; every round it swings on to the next stop. A good place to jump on someone from.",
+          "rail": "K2"
+        },
+        {
+          "id": "K2",
+          "label": "Crane hook two",
+          "kind": "hook",
+          "tier": 2,
+          "ang": 210,
+          "r": 5.6,
+          "y": 5.2,
+          "cap": 1,
+          "about": "A hook on the overhead crane. Grab it from a ledge; every round it swings on to the next stop. A good place to jump on someone from.",
+          "rail": "K3"
+        },
+        {
+          "id": "K3",
+          "label": "Crane hook three",
+          "kind": "hook",
+          "tier": 2,
+          "ang": 330,
+          "r": 5.6,
+          "y": 5.2,
+          "cap": 1,
+          "about": "A hook on the overhead crane. Grab it from a ledge; every round it swings on to the next stop. A good place to jump on someone from.",
+          "rail": "K1"
+        },
+        {
+          "id": "H1",
+          "label": "North pipes",
+          "kind": "catwalk",
+          "tier": 2,
+          "ang": 90,
+          "r": 10.6,
+          "y": 5.2,
+          "cap": 1,
+          "about": "High on the wall. Climbers and flyers get up here, and it’s a short hop to a crane hook."
+        },
+        {
+          "id": "H2",
+          "label": "South pipes",
+          "kind": "catwalk",
+          "tier": 2,
+          "ang": 270,
+          "r": 10.6,
+          "y": 5.2,
+          "cap": 1,
+          "about": "High on the wall. Climbers and flyers get up here, and it’s a short hop to a crane hook."
+        }
+      ],
+      "links": [
+        [
+          "EO",
+          "EI",
+          "walk"
+        ],
+        [
+          "EI",
+          "G",
+          "walk"
+        ],
+        [
+          "WO",
+          "WI",
+          "walk"
+        ],
+        [
+          "WI",
+          "G",
+          "walk"
+        ],
+        [
+          "F1",
+          "EI",
+          "walk"
+        ],
+        [
+          "F1",
+          "EO",
+          "walk"
+        ],
+        [
+          "F4",
+          "EI",
+          "walk"
+        ],
+        [
+          "F4",
+          "EO",
+          "walk"
+        ],
+        [
+          "F2",
+          "WI",
+          "walk"
+        ],
+        [
+          "F2",
+          "WO",
+          "walk"
+        ],
+        [
+          "F3",
+          "WI",
+          "walk"
+        ],
+        [
+          "F3",
+          "WO",
+          "walk"
+        ],
+        [
+          "F1",
+          "F2",
+          "walk"
+        ],
+        [
+          "F3",
+          "F4",
+          "walk"
+        ],
+        [
+          "F1",
+          "G",
+          "walk"
+        ],
+        [
+          "F2",
+          "G",
+          "walk"
+        ],
+        [
+          "F3",
+          "G",
+          "walk"
+        ],
+        [
+          "F4",
+          "G",
+          "walk"
+        ],
+        [
+          "F1",
+          "R1",
+          "walk"
+        ],
+        [
+          "EO",
+          "R1",
+          "walk"
+        ],
+        [
+          "F3",
+          "R2",
+          "walk"
+        ],
+        [
+          "WO",
+          "R2",
+          "walk"
+        ],
+        [
+          "R1",
+          "L1",
+          "ramp"
+        ],
+        [
+          "R2",
+          "L3",
+          "ramp"
+        ],
+        [
+          "F1",
+          "L1",
+          "jump"
+        ],
+        [
+          "F2",
+          "L2",
+          "jump"
+        ],
+        [
+          "WO",
+          "L2",
+          "jump"
+        ],
+        [
+          "F3",
+          "L3",
+          "jump"
+        ],
+        [
+          "F4",
+          "L4",
+          "jump"
+        ],
+        [
+          "EO",
+          "L4",
+          "jump"
+        ],
+        [
+          "F1",
+          "L1",
+          "climb"
+        ],
+        [
+          "F2",
+          "L2",
+          "climb"
+        ],
+        [
+          "WO",
+          "L2",
+          "climb"
+        ],
+        [
+          "F3",
+          "L3",
+          "climb"
+        ],
+        [
+          "F4",
+          "L4",
+          "climb"
+        ],
+        [
+          "EO",
+          "L4",
+          "climb"
+        ],
+        [
+          "L1",
+          "L2",
+          "climb"
+        ],
+        [
+          "L2",
+          "L3",
+          "climb"
+        ],
+        [
+          "L3",
+          "L4",
+          "climb"
+        ],
+        [
+          "L4",
+          "L1",
+          "climb"
+        ],
+        [
+          "L1",
+          "K1",
+          "swing"
+        ],
+        [
+          "L2",
+          "K1",
+          "swing"
+        ],
+        [
+          "L2",
+          "K2",
+          "swing"
+        ],
+        [
+          "L3",
+          "K2",
+          "swing"
+        ],
+        [
+          "L4",
+          "K3",
+          "swing"
+        ],
+        [
+          "L1",
+          "K3",
+          "swing"
+        ],
+        [
+          "K1",
+          "F1",
+          "drop"
+        ],
+        [
+          "K1",
+          "F2",
+          "drop"
+        ],
+        [
+          "K2",
+          "F3",
+          "drop"
+        ],
+        [
+          "K2",
+          "WO",
+          "drop"
+        ],
+        [
+          "K3",
+          "F4",
+          "drop"
+        ],
+        [
+          "K3",
+          "EO",
+          "drop"
+        ],
+        [
+          "L1",
+          "H1",
+          "climb"
+        ],
+        [
+          "L2",
+          "H1",
+          "climb"
+        ],
+        [
+          "L3",
+          "H2",
+          "climb"
+        ],
+        [
+          "L4",
+          "H2",
+          "climb"
+        ],
+        [
+          "H1",
+          "K1",
+          "climb"
+        ],
+        [
+          "H2",
+          "K2",
+          "climb"
+        ],
+        [
+          "H2",
+          "K3",
+          "climb"
+        ]
+      ],
+      "events": [
+        {
+          "id": "pour_n",
+          "label": "Ladle pour",
+          "icon": "🫗",
+          "anim": "pour",
+          "spots": [
+            "F1",
+            "F2"
+          ],
+          "dmg": 12,
+          "leaves": 2,
+          "warn": "The ladle is swinging over the north floor: it pours at the end of this round.",
+          "go": "Molten metal splashes across the north floor.",
+          "_placeholder": true
+        },
+        {
+          "id": "pour_s",
+          "label": "Ladle pour",
+          "icon": "🫗",
+          "anim": "pour",
+          "spots": [
+            "F3",
+            "F4"
+          ],
+          "dmg": 12,
+          "leaves": 2,
+          "warn": "The ladle is swinging over the south floor: it pours at the end of this round.",
+          "go": "Molten metal splashes across the south floor.",
+          "_placeholder": true
+        },
+        {
+          "id": "boil",
+          "label": "The Crucible boils over",
+          "icon": "🔥",
+          "anim": "flame",
+          "spots": [
+            "G",
+            "EI",
+            "WI"
+          ],
+          "dmg": 10,
+          "warn": "The Crucible is bubbling up: at the end of this round it spills over the hot end of both belts.",
+          "go": "The Crucible boils over.",
+          "_placeholder": true
+        },
+        {
+          "id": "overdrive",
+          "label": "Belts in overdrive",
+          "icon": "⏩",
+          "anim": "overdrive",
+          "spots": [
+            "EO",
+            "EI",
+            "WO",
+            "WI"
+          ],
+          "dmg": 0,
+          "warn": "The belts are winding up: this round they carry you two spots, not one.",
+          "go": "The belts scream into overdrive.",
+          "_placeholder": true
+        },
+        {
+          "id": "steam",
+          "label": "Steam blast",
+          "icon": "♨",
+          "anim": "steam",
+          "spots": [
+            "L1",
+            "L3",
+            "R1",
+            "R2"
+          ],
+          "dmg": 7,
+          "warn": "The pipes by the lever ledges are whistling: they blow at the end of this round.",
+          "go": "Steam blasts out across the lever ledges and their ramps.",
+          "_placeholder": true
+        }
+      ]
+    },
+    {
+      "id": "compactor",
+      "label": "The Trash Compactor",
+      "icon": "🧱",
+      "proto": true,
+      "_placeholder": true,
+      "radius": 12,
+      "wall": 8,
+      "box": true,
+      "about": "The walls close in. There’s a little less room every few rounds.",
+      "how": [
+        "The walls move in twice, always with a round’s warning. Be on a red spot when they do and you’re crushed, then shoved inward.",
+        "Hit a jam button while they’re moving and they stop for a round. Each button works once.",
+        "Anyone can climb a junk pile, and jump from one up to the gantry.",
+        "The Sump soaks you, and electricity hurts a lot more when you’re wet."
+      ],
+      "starts": [
+        "B2",
+        "D2",
+        "B3",
+        "D1",
+        "A1",
+        "E3"
+      ],
+      "spots": [
+        {
+          "id": "A1",
+          "label": "West wall, north",
+          "kind": "floor",
+          "tier": 0,
+          "ang": 209.05,
+          "r": 10.3,
+          "y": 0,
+          "cap": 2,
+          "about": "Open floor right by the wall. It’s the first to go."
+        },
+        {
+          "id": "A2",
+          "label": "West wall",
+          "kind": "floor",
+          "tier": 0,
+          "ang": 180.0,
+          "r": 9.0,
+          "y": 0,
+          "cap": 2,
+          "about": "Open floor, with a jam button: hit it while the walls are moving and they stop for a round. Each button works once.",
+          "tool": "jam"
+        },
+        {
+          "id": "A3",
+          "label": "West wall, south",
+          "kind": "floor",
+          "tier": 0,
+          "ang": 150.95,
+          "r": 10.3,
+          "y": 0,
+          "cap": 2,
+          "about": "Open floor right by the wall. It’s the first to go."
+        },
+        {
+          "id": "B1",
+          "label": "Junk pile, north-west",
+          "kind": "pile",
+          "tier": 1,
+          "ang": 226.17,
+          "r": 6.93,
+          "y": 1.7,
+          "cap": 1,
+          "about": "A heap of scrap anyone can climb. It won’t be here once the walls get to it."
+        },
+        {
+          "id": "B2",
+          "label": "West side",
+          "kind": "floor",
+          "tier": 0,
+          "ang": 180.0,
+          "r": 4.8,
+          "y": 0,
+          "cap": 2,
+          "about": "Open floor, with a jam button: hit it while the walls are moving and they stop for a round. Each button works once.",
+          "tool": "jam"
+        },
+        {
+          "id": "B3",
+          "label": "West side, south",
+          "kind": "floor",
+          "tier": 0,
+          "ang": 133.83,
+          "r": 6.93,
+          "y": 0,
+          "cap": 2,
+          "about": "Open floor."
+        },
+        {
+          "id": "C1",
+          "label": "Middle, north",
+          "kind": "floor",
+          "tier": 0,
+          "ang": 270.0,
+          "r": 5.0,
+          "y": 0,
+          "cap": 2,
+          "about": "Open floor."
+        },
+        {
+          "id": "C2",
+          "label": "The Sump",
+          "kind": "hazard",
+          "tier": 0,
+          "ang": 0,
+          "r": 0,
+          "y": 0,
+          "cap": 2,
+          "about": "A pool of oily goo in the middle. It stings, it soaks you, and something lives down there.",
+          "hazard": "goo"
+        },
+        {
+          "id": "C3",
+          "label": "Middle, south",
+          "kind": "floor",
+          "tier": 0,
+          "ang": 90.0,
+          "r": 5.0,
+          "y": 0,
+          "cap": 2,
+          "about": "Open floor."
+        },
+        {
+          "id": "D1",
+          "label": "East side, north",
+          "kind": "floor",
+          "tier": 0,
+          "ang": 313.83,
+          "r": 6.93,
+          "y": 0,
+          "cap": 2,
+          "about": "Open floor."
+        },
+        {
+          "id": "D2",
+          "label": "East side",
+          "kind": "floor",
+          "tier": 0,
+          "ang": 0.0,
+          "r": 4.8,
+          "y": 0,
+          "cap": 2,
+          "about": "Open floor, with a jam button: hit it while the walls are moving and they stop for a round. Each button works once.",
+          "tool": "jam"
+        },
+        {
+          "id": "D3",
+          "label": "Junk pile, south-east",
+          "kind": "pile",
+          "tier": 1,
+          "ang": 46.17,
+          "r": 6.93,
+          "y": 1.7,
+          "cap": 1,
+          "about": "A heap of scrap anyone can climb. It won’t be here once the walls get to it."
+        },
+        {
+          "id": "E1",
+          "label": "East wall, north",
+          "kind": "floor",
+          "tier": 0,
+          "ang": 330.95,
+          "r": 10.3,
+          "y": 0,
+          "cap": 2,
+          "about": "Open floor right by the wall. It’s the first to go."
+        },
+        {
+          "id": "E2",
+          "label": "East wall",
+          "kind": "floor",
+          "tier": 0,
+          "ang": 0.0,
+          "r": 9.0,
+          "y": 0,
+          "cap": 2,
+          "about": "Open floor, with a jam button: hit it while the walls are moving and they stop for a round. Each button works once.",
+          "tool": "jam"
+        },
+        {
+          "id": "E3",
+          "label": "East wall, south",
+          "kind": "floor",
+          "tier": 0,
+          "ang": 29.05,
+          "r": 10.3,
+          "y": 0,
+          "cap": 2,
+          "about": "Open floor right by the wall. It’s the first to go."
+        },
+        {
+          "id": "H1",
+          "label": "The gantry, north end",
+          "kind": "catwalk",
+          "tier": 2,
+          "ang": 270,
+          "r": 3.4,
+          "y": 5.2,
+          "cap": 1,
+          "about": "A beam over the middle. Jump up from a junk pile, climb, or fly. The walls never reach it."
+        },
+        {
+          "id": "H2",
+          "label": "The gantry, south end",
+          "kind": "catwalk",
+          "tier": 2,
+          "ang": 90,
+          "r": 3.4,
+          "y": 5.2,
+          "cap": 1,
+          "about": "A beam over the middle. Jump up from a junk pile, climb, or fly. The walls never reach it."
+        },
+        {
+          "id": "P1",
+          "label": "North pipe rack",
+          "kind": "ledge",
+          "tier": 1,
+          "ang": 270,
+          "r": 7.4,
+          "y": 2.8,
+          "cap": 1,
+          "about": "Pipes along the north wall, for anyone who can climb. The walls never reach it."
+        },
+        {
+          "id": "P2",
+          "label": "South pipe rack",
+          "kind": "ledge",
+          "tier": 1,
+          "ang": 90,
+          "r": 7.4,
+          "y": 2.8,
+          "cap": 1,
+          "about": "Pipes along the south wall, for anyone who can climb. The walls never reach it."
+        }
+      ],
+      "links": [
+        [
+          "A1",
+          "B1",
+          "ramp"
+        ],
+        [
+          "A1",
+          "A2",
+          "walk"
+        ],
+        [
+          "A2",
+          "B2",
+          "walk"
+        ],
+        [
+          "A2",
+          "A3",
+          "walk"
+        ],
+        [
+          "A3",
+          "B3",
+          "walk"
+        ],
+        [
+          "B1",
+          "C1",
+          "ramp"
+        ],
+        [
+          "B1",
+          "B2",
+          "ramp"
+        ],
+        [
+          "B2",
+          "C2",
+          "walk"
+        ],
+        [
+          "B2",
+          "B3",
+          "walk"
+        ],
+        [
+          "B3",
+          "C3",
+          "walk"
+        ],
+        [
+          "C1",
+          "D1",
+          "walk"
+        ],
+        [
+          "C1",
+          "C2",
+          "walk"
+        ],
+        [
+          "C2",
+          "D2",
+          "walk"
+        ],
+        [
+          "C2",
+          "C3",
+          "walk"
+        ],
+        [
+          "C3",
+          "D3",
+          "ramp"
+        ],
+        [
+          "D1",
+          "E1",
+          "walk"
+        ],
+        [
+          "D1",
+          "D2",
+          "walk"
+        ],
+        [
+          "D2",
+          "E2",
+          "walk"
+        ],
+        [
+          "D2",
+          "D3",
+          "ramp"
+        ],
+        [
+          "D3",
+          "E3",
+          "ramp"
+        ],
+        [
+          "E1",
+          "E2",
+          "walk"
+        ],
+        [
+          "E2",
+          "E3",
+          "walk"
+        ],
+        [
+          "H1",
+          "H2",
+          "walk"
+        ],
+        [
+          "B1",
+          "H1",
+          "jump"
+        ],
+        [
+          "D3",
+          "H2",
+          "jump"
+        ],
+        [
+          "B1",
+          "H1",
+          "climb"
+        ],
+        [
+          "D3",
+          "H2",
+          "climb"
+        ],
+        [
+          "C1",
+          "H1",
+          "climb"
+        ],
+        [
+          "C3",
+          "H2",
+          "climb"
+        ],
+        [
+          "C1",
+          "P1",
+          "climb"
+        ],
+        [
+          "C3",
+          "P2",
+          "climb"
+        ],
+        [
+          "B1",
+          "P1",
+          "climb"
+        ],
+        [
+          "D3",
+          "P2",
+          "climb"
+        ],
+        [
+          "B3",
+          "P2",
+          "climb"
+        ],
+        [
+          "D1",
+          "P1",
+          "climb"
+        ],
+        [
+          "P1",
+          "H1",
+          "climb"
+        ],
+        [
+          "P2",
+          "H2",
+          "climb"
+        ]
+      ],
+      "events": [
+        {
+          "id": "chute_a",
+          "label": "Garbage chute",
+          "icon": "🗑",
+          "anim": "junk",
+          "spots": [
+            "B2",
+            "C1",
+            "D1"
+          ],
+          "dmg": 10,
+          "warn": "The chute overhead is rattling: a load of scrap comes down at the end of this round.",
+          "go": "A load of scrap crashes down.",
+          "_placeholder": true
+        },
+        {
+          "id": "chute_b",
+          "label": "Garbage chute",
+          "icon": "🗑",
+          "anim": "junk",
+          "spots": [
+            "B3",
+            "C3",
+            "D2"
+          ],
+          "dmg": 10,
+          "warn": "The chute overhead is rattling: a load of scrap comes down at the end of this round.",
+          "go": "A load of scrap crashes down.",
+          "_placeholder": true
+        },
+        {
+          "id": "gulper",
+          "label": "Old Gulper",
+          "icon": "🐍",
+          "anim": "grab",
+          "spots": [
+            "C1",
+            "C2",
+            "C3"
+          ],
+          "dmg": 6,
+          "nets": true,
+          "warn": "Something is moving in the Sump. At the end of this round it grabs whoever’s in the middle.",
+          "go": "Old Gulper comes up out of the Sump.",
+          "_placeholder": true
+        },
+        {
+          "id": "live_wire",
+          "label": "Live wire",
+          "icon": "⚡",
+          "anim": "shock",
+          "spots": [
+            "B2",
+            "C2",
+            "D2"
+          ],
+          "dmg": 8,
+          "warn": "A torn cable is swinging over the Sump: at the end of this round the middle row goes live.",
+          "go": "The cable hits the Sump and the middle row lights up.",
+          "_placeholder": true
+        }
+      ],
+      "squeeze": {
+        "first": 4,
+        "gap": 3,
+        "dmg": 15,
+        "wallX": [
+          11.4,
+          7,
+          2.5
+        ],
+        "stages": [
+          {
+            "label": "The walls close in",
+            "warn": "The walls are moving: at the end of this round they crush everything along both sides.",
+            "go": "The walls grind inward.",
+            "spots": [
+              "A1",
+              "A2",
+              "A3",
+              "E1",
+              "E2",
+              "E3"
+            ]
+          },
+          {
+            "label": "The walls close in again",
+            "warn": "The walls are moving again: at the end of this round only the middle is left.",
+            "go": "The walls grind inward again. That’s all the room there is.",
+            "spots": [
+              "B1",
+              "B2",
+              "B3",
+              "D1",
+              "D2",
+              "D3"
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

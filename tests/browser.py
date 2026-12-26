@@ -442,6 +442,15 @@ def seg_arcade(pg, name):
             if pg.locator('#pfclose').count(): break
             pg.evaluate("(document.querySelector(document.querySelector('[data-pfmv=takeoff].primary') ? '#pfgo' : '#pfauto') || {click(){}}).click()"); pg.wait_for_selector('#pfskip, #pfclose', timeout=10000); pg.evaluate("(document.querySelector('#pfskip') || {click(){}}).click()"); pg.wait_for_selector('#pfgo, #pfclose', timeout=20000)
         pg.wait_for_selector('#pfwat', timeout=5000); pg.evaluate("document.querySelector('#pfwat').click()"); pg.wait_for_selector('#pfwn', timeout=8000); pg.evaluate("document.querySelector('#pfwn').click()"); pg.wait_for_selector('#pfskip', timeout=8000); pg.evaluate("document.querySelector('#pfskip').click()"); pg.wait_for_selector('#pfwx', timeout=20000); pg.evaluate("document.querySelector('#pfwx').click()"); pg.wait_for_selector('#pprem', timeout=8000)
+        for ar, word in (('foundry', 'carries you to'), ('compactor', 'jam button')):   # v0.297: the two new arenas
+            pg.evaluate(f"document.querySelector('[data-ppa={ar}]').click()"); pg.wait_for_timeout(200); pg.evaluate("document.querySelector('#ppgo').click()"); pg.wait_for_selector('#pfgo', timeout=8000); pg.evaluate("UI_DEBUG.pfNow.skipIntro()"); pg.wait_for_function("!UI_DEBUG.pfNow.debug().intro", timeout=20000)
+            if pg.evaluate("UI_DEBUG.pfNow.F.arena") != ar or word not in pg.inner_text('#pfpanel'): errors.append(f'{name}: Pit arena {ar} did not open right')
+            pg.evaluate("UI_DEBUG.pfNow.F.fighters.forEach(f => { f.hp = f.hpMax = 900; })")
+            for i in range(8):
+                if pg.locator('#pfclose').count(): break
+                pg.evaluate("document.querySelector('#pfauto').click()"); pg.wait_for_selector('#pfskip, #pfclose', timeout=10000); pg.evaluate("(document.querySelector('#pfskip') || {click(){}}).click()"); pg.wait_for_selector('#pfgo, #pfclose', timeout=20000)
+            if ar == 'compactor' and not pg.evaluate("UI_DEBUG.pfNow.F.sqN > 0"): errors.append(f'{name}: the compactor walls never moved')
+            pg.screenshot(path=f'{SHOTS}/{name}_5q_{ar}.png'); pg.evaluate("UI_DEBUG.pfNow.close()"); pg.wait_for_selector('#ppgo', timeout=8000)
         after = pg.evaluate("JSON.stringify([UI_DEBUG.T.home().S.pitStats || null, UI_DEBUG.T.home().S.hr || null, UI_DEBUG.T.home().S.res.credits])")
         if before != after: errors.append(f'{name}: a prototype fight touched the save')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)

@@ -1661,6 +1661,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:pitarenas",
+   "cat": "crew",
+   "title": "New arenas",
+   "text": "Each arena changes how you get around. In the Foundry, belts carry you toward the Crucible at the end of every round (a lever on the ramp ledges reverses them), and a crane hook gives you a ride. In the Trash Compactor, the walls close in, with a round’s warning, until only the middle is left; a jam button stops them for a round. The list beside the fight says where every spot will take you and what it will do.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:pitagain",
    "cat": "crew",
    "title": "Rematch and watch again",

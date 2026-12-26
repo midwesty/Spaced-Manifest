@@ -1,5 +1,12 @@
 # Build log
 
+## v0.297.0 — two new arenas (Dec 26, 2026)
+- **The Foundry** (prototype): conveyor belts carry whoever's on them toward the Crucible at the end of every round, unless someone pulls a lever and reverses them. Three crane hooks ride round overhead: grab one from a ledge. The ladle pours molten metal, with a warning, and the spill stays hot for two rounds. The Crucible boils over, steam blasts the lever ledges, and the belts go into overdrive.
+- **The Trash Compactor** (prototype): the walls close in twice, with a round's warning, until only the middle is left. Hit a jam button to stop them for a round (each works once). Junk piles anyone can climb, a gantry over the Sump, garbage chutes, a live wire, and Old Gulper, who lives down there.
+- Pick the arena on the prototype sign-up screen, or let it surprise you. The spot list says where a belt will take you, what it will do, and where the levers and buttons are.
+- Different builds shine in each: hover skirts and treads like the Foundry, climbers like the Compactor.
+- The spider's Pounce hits a little harder.
+
 ## v0.296.0 — off the top rope (Dec 26, 2026)
 - New in the prototype Pit: winged robots can **Take off** and hover over the mat for a round. Floor hazards can't touch them, most ground punches miss, and a dive bomb from up there hits much harder. A net, a hook or a throw slams them back down.
 - The TV button works in fights and races again (its window was opening behind them), and it no longer gets in the way of the Menu.
