@@ -13,6 +13,7 @@ Updated: Dec 26, 2026 (v0.299).
 3. Mat's test notes on v0.282–v0.290.
 
 ## Small annoyances (fix as we go)
+- Lab jobs (Mat, Dec 26): a cross at 100% next to a Stop button looks like it's waiting on you. Show "Ready: results at midnight" and the chance of it taking, and rename the button "Cancel this cross" (its own wording for a child and for fertility work).
 - Phone: the 8× speed button wraps onto its own row.
 - Phone: the first tip covers CAM's walkthrough card on a new game, and the ship starts below the fold.
 - Phone: with a big crew, the Crew page is dozens of screens long; the dead are mixed in near the top.
