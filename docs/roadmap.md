@@ -40,6 +40,7 @@ Updated: Dec 26, 2026 (v0.299).
 - The Poignance mystery, raider clans with bases, and peoples' politics as longer arcs; events that start chains.
 
 ## Bigger ideas
+- **Splicing people across species (agreed in scoping Dec 16, never built; Mat raised it Dec 26):** the gestation tank (v0.183) only takes humans. The Dec 16 plan was DNA on file, human or alien. Suggested steps, not greenlit: (1) let the Poignant in, they can already have children with humans naturally; (2) two of the same alien people; (3) human × alien and alien × alien, with a blended body, diet, air and home. Step 3 needs scoping with Mat (looks, names, fertility).
 - **Phone companion app (Mat, Dec 22):** check on the ship, read the inbox, answer requests from your phone. Its own small app, not a replacement for playing on iPhone. The game only runs where it's open, so orders would wait until the main game loads.
 - Fleet cloud saves: pick up your ship on any device with your fleet login. Undecided.
 - A shared fleet clock. Unblocks fleet mates booking seats on shuttle lines.
