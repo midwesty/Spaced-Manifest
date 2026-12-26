@@ -82,6 +82,10 @@ How to keep it:
 - **Any DNA on file can be spliced, no permission needed.** People can have feelings about it.
 - **More than two species over generations: yes.**
 - Mat likes the part-by-part plan with some chance in it; still scoping.
+- **The kids' dormitory is called the Wardroom.** For kids with no living parent, or whose parents live on another ship or colony.
+- **Herd repair:** on load, fertile animals of one breed with matching mutations combine; sterile ones and different mutations stay separate, with a Combine herds button.
+- **An alien people's feelings about you shift a little when you splice one of theirs,** up or down depending on the people.
+- Proposed, awaiting Mat: combining averages mutations by head count (bigger herd counts more), shown before you confirm, any number of animals can be moved; a guardian is treated as family but isn't blood, usually lives apart and can take the child in.
 
 ### Dec 22, 2026 (the new main chat)
 - **Racing and Pit plan, agreed (Dec 24; Mat said go: build all four batches in a row, each pushed live as it passes its full test):**
