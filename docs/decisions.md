@@ -70,6 +70,13 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 26, 2026 (Mat's first test of the Dec 24 run; scoping, NOT greenlit to build yet)
+- **Hooking someone who can't be moved reels you to them**, on purpose, as a real trick.
+- **Next two Pit arenas: a foundry (conveyors, ladle, crane hook) and a trash compactor (closing walls).** Each needs its own unique hazards; more arenas later for the circuit.
+- **Take off for winged robots: try it.** A move, not midair spots: hover over your own spot until the end of the next round; floor hazards and most ground punches miss; guns, hooks, nets and leapers still hit; a net or hook slams you down; stronger dive bomb; costs heat, not twice in a row. Why: midair spots would mean reworking every arena, and he likes the pro wrestling feel.
+- **Order:** Claude's call. Take off comes before the new arenas so they're designed around it.
+- Still open: whether hover robots get anything (Claude suggests no); multiplayer turn timer (Claude suggests host button plus optional 1 or 2 minutes, off for testing).
+
 ### Dec 22, 2026 (the new main chat)
 - **Racing and Pit plan, agreed (Dec 24; Mat said go: build all four batches in a row, each pushed live as it passes its full test):**
   - *Order:* racing fixes, replay banner, colours and rubble; Pit rules; a shared camera and replay system, then the Pit show and crowd; runner builder; multiplayer; circuits and new arenas.
