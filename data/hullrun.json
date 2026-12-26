@@ -10,19 +10,23 @@
     "label": "Safe",
     "time": 1.05,
     "risk": -0.06,
-    "heat": 0
+    "heat": 0,
+    "about": "Slower, but the least likely to go wrong. Doesn’t heat you."
    },
    "push": {
     "label": "Push",
     "time": 1,
     "risk": 0.04,
-    "heat": 8
+    "heat": 8,
+    "about": "The everyday pace: a little risk, a little heat."
    },
    "redline": {
     "label": "Redline",
     "time": 0.95,
     "risk": 0.17,
-    "heat": 24
+    "heat": 24,
+    "about": "Fast and hot, and the riskiest. Come through clean and you bank 14 extra boost.",
+    "cleanBoost": 14
    },
    "boost": {
     "label": "Boost",
@@ -30,7 +34,7 @@
     "risk": 0.06,
     "heat": 4,
     "needBoost": 50,
-    "about": "Burn 50 boost for a big burst; barely heats you."
+    "about": "Spends 50 of your stored boost for the fastest run there is. Safer than Redline because the boost does the work, not the engine."
    }
   },
   "goodTime": 0.9,

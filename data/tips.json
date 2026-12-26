@@ -1615,7 +1615,7 @@
    "id": "panel:pitfight",
    "cat": "crew",
    "title": "Fighting in the Pit",
-   "text": "Each robot moves, then hits, one after another in the order at the top. Tap a ring to go there. Tap an opponent for the moves you can use on them, and if it throws or shoves, tap where they should land: a hazard, a wall or another robot. Everyone can shove, and anyone up high can leap onto someone below (miss, and you take the fall). Being thrown costs you your next walk, never your next hit. You get two minor moves, and each one has a cost. Everything you can tap is in the panel too.",
+   "text": "Each robot moves, then hits, one after another in the order at the top. Tap a ring to go there. Tap an opponent for the moves you can use on them, and if it throws or shoves, tap where they should land: a hazard, a wall or another robot. If someone won’t budge, it tells you why before you commit. Everyone can shove (and up on a ledge you can always send them over the edge), and anyone up high can leap onto someone below (miss, and you take the fall). Being thrown costs you your next walk, never your next hit. You get two minor moves, and each one has a cost. Everything you can tap is in the panel too.",
    "_placeholder": true
   },
   {
@@ -1650,7 +1650,21 @@
    "id": "panel:pitshow",
    "cat": "crew",
    "title": "Watching a fight",
-   "text": "The Director camera cuts to the action and plays an instant replay of knockouts and the biggest throws. Skip any of it, or turn Replays off at the top (it remembers, for racing too). Drag to look around yourself, or pick Overhead. You can plan your first move during the entrances: press Go whenever you're ready. The best moment is waiting on the results screen. The panels say everything the view shows.",
+   "text": "The Director camera cuts to the action and plays an instant replay of knockouts and the biggest throws. Skip any of it, or turn Replays off at the top (it remembers, for racing too). Drag, scroll or pinch to look around yourself (that switches to Free look and stays where you put it), or pick Overhead. You can plan your first move during the entrances: press Go whenever you're ready. The best moment is waiting on the results screen. The panels say everything the view shows.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:pitair",
+   "cat": "crew",
+   "title": "Taking off",
+   "text": "Winged robots can take off and hover over their spot until the end of the next round. Floor hazards can’t touch you up there and most ground punches miss, and a dive bomb hits much harder. The catch: guns, hooks, nets and leaps still reach you, and a net, a hook or a throw slams you to the mat. You need a round on the ground before you can do it again.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:pitagain",
+   "cat": "crew",
+   "title": "Rematch and watch again",
+   "text": "When a fight or a race ends in the prototypes, you can have a rematch with the same opponents (change your build first if you like, on the sign-up screen) or watch the whole thing again from the start. The last one is kept on this device until the next game update.",
    "_placeholder": true
   },
   {

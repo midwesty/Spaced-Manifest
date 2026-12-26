@@ -430,7 +430,18 @@ def seg_arcade(pg, name):
             if pg.locator('.gmenu-back').count(): errors.append(f'{name}: Esc did not close the in-game Menu')
             if pg.evaluate('UI_DEBUG.tab') != tab0 or not pg.evaluate("document.getElementById('main').parentNode.classList.contains('mainrow')"): errors.append(f'{name}: closing the in-game Menu did not put the page back')
             if not pg.locator('#battle #gmbtn').count(): errors.append(f'{name}: the Menu button did not come back')
+            pg.click('#battle #gmtv'); pg.wait_for_timeout(350)   # v0.296: the TV panel opens over the fight, not behind it
+            if not pg.evaluate("(() => { const s = document.querySelector('.sheet'); if (!s) return false; const r = s.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + 24); return !!(e && s.contains(e)); })()"): errors.append(f'{name}: the TV panel opens behind the fight')
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
+            if pg.locator('.sheet-back').count(): errors.append(f'{name}: Esc did not close the TV panel over the fight')
         pg.evaluate("UI_DEBUG.pfNow && UI_DEBUG.pfNow.close && UI_DEBUG.pfNow.close()"); pg.wait_for_selector('#ppgo', timeout=5000)
+        pg.select_option('[data-pps="legs"]', 'legs_wings'); pg.wait_for_timeout(200); pg.click('#ppgo'); pg.wait_for_selector('#pfgo', timeout=8000); pg.evaluate("UI_DEBUG.pfNow.skipIntro()"); pg.wait_for_function("!UI_DEBUG.pfNow.debug().intro", timeout=20000)   # v0.296: take off, rematch, watch it again
+        pg.evaluate("document.querySelector('[data-pfmv=takeoff]').click()"); pg.wait_for_timeout(150)
+        if 'Take off' not in pg.inner_text('#pfgo'): errors.append(f'{name}: Pit: Take off is not in the Go button')
+        for i in range(30):
+            if pg.locator('#pfclose').count(): break
+            pg.evaluate("(document.querySelector(document.querySelector('[data-pfmv=takeoff].primary') ? '#pfgo' : '#pfauto') || {click(){}}).click()"); pg.wait_for_selector('#pfskip, #pfclose', timeout=10000); pg.evaluate("(document.querySelector('#pfskip') || {click(){}}).click()"); pg.wait_for_selector('#pfgo, #pfclose', timeout=20000)
+        pg.wait_for_selector('#pfwat', timeout=5000); pg.evaluate("document.querySelector('#pfwat').click()"); pg.wait_for_selector('#pfwn', timeout=8000); pg.evaluate("document.querySelector('#pfwn').click()"); pg.wait_for_selector('#pfskip', timeout=8000); pg.evaluate("document.querySelector('#pfskip').click()"); pg.wait_for_selector('#pfwx', timeout=20000); pg.evaluate("document.querySelector('#pfwx').click()"); pg.wait_for_selector('#pprem', timeout=8000)
         after = pg.evaluate("JSON.stringify([UI_DEBUG.T.home().S.pitStats || null, UI_DEBUG.T.home().S.hr || null, UI_DEBUG.T.home().S.res.credits])")
         if before != after: errors.append(f'{name}: a prototype fight touched the save')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)

@@ -1,5 +1,16 @@
 # Build log
 
+## v0.296.0 — off the top rope (Dec 26, 2026)
+- New in the prototype Pit: winged robots can **Take off** and hover over the mat for a round. Floor hazards can't touch them, most ground punches miss, and a dive bomb from up there hits much harder. A net, a hook or a throw slams them back down.
+- The TV button works in fights and races again (its window was opening behind them), and it no longer gets in the way of the Menu.
+- Scrolling or pinching in a fight or a race stays where you put it. In the Pit it switches to Free look.
+- Nets always hold now, and a netted robot can't leap or dive its way out. You can see the net on them.
+- Up on a ledge or a catwalk, a shove can always send someone over the edge, not just into the wall.
+- Hook someone who's bolted down and you fly to them instead, feet first.
+- "Stay here" is always the first choice, your own spot is marked, and the Go button says exactly what you're about to do, including when you'd walk first. If someone won't budge, it tells you why before you commit.
+- Rematch (same opponents) and Watch the whole fight or race again, on the prototype results and sign-up screens.
+- Racing: Boost says it spends 50 of your stored boost, each throttle explains itself, and a clean Redline banks extra boost.
+
 ## v0.295.0 — fight night (Dec 24, 2026)
 - The Scrap Pit gets its show. Each robot makes an entrance, then 3, 2, 1, FIGHT! You can plan your first move while it plays, and pressing Go cuts straight to the round.
 - A Director camera cuts to the action: side-on for a hit, chasing whoever's flying through the air, in close for a knockout, and over to the crowd when something big happens. The cage and the bridge fade when they're in the way. Free look and Overhead are still there.

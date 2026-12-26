@@ -20,9 +20,12 @@ function rig(T, start) { const R = { p: start.p.clone(), l: start.l.clone(), up:
     if (R._shake > 0) { R._shake = Math.max(0, R._shake - dt * 1.7); if (!calm) cam.position.add(new T.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(R._shake * 0.7)); }
     const f = goal.fov || 0; if (f && Math.abs(cam.fov - f) > 0.05) { cam.fov += (f - cam.fov) * k; cam.updateProjectionMatrix(); } cam.lookAt(R.l); };
   return R; }
+// two fingers on a screen: how much they moved apart or together
+function pinch(cv, fn) { const P = new Map(), X = { on: false }; let d0 = 0; const D = () => { const [a, b] = [...P.values()]; return Math.hypot(a.x - b.x, a.y - b.y); }; cv.addEventListener('pointerdown', e => { P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (P.size === 2) { X.on = true; d0 = D(); } });
+  cv.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (P.size === 2) { const d = D(); if (d0 > 8 && d > 8) fn(d0 / d); d0 = d; } }); const off = e => { P.delete(e.pointerId); if (!P.size) X.on = false; }; for (const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, off); return X; }
 // replays on or off is one choice for every show, kept on this device
 const prefs = { get replays() { try { return root.localStorage.getItem('show.replays') !== 'off'; } catch (e) { return true; } }, set replays(v) { try { root.localStorage.setItem('show.replays', v ? 'on' : 'off'); } catch (e) {} } };
 // 3, 2, 1 and a word, in the big numbers; stops at once if told to
 async function countdown(node, word, stop, sound) { if (reduced()) { node.textContent = ''; return; } for (let i = 3; i >= 0; i--) { if (stop()) break; node.textContent = i ? String(i) : word; node.classList.remove('pop'); void node.offsetWidth; node.classList.add('pop'); if (sound) sound(i ? 'click' : 'klaxon'); const t0 = performance.now(); while (performance.now() - t0 < (i ? 700 : 750) && !stop()) await new Promise(r => setTimeout(r, 40)); } node.textContent = ''; }
-root.SHOW = { overlay, slowmo, reduced, rig, prefs, countdown };
+root.SHOW = { overlay, pinch, slowmo, reduced, rig, prefs, countdown };
 })(typeof window !== 'undefined' ? window : globalThis);

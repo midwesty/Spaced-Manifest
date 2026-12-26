@@ -898,7 +898,7 @@ body.calm .hrcount.pop { animation: none; }
 .gmenu { background:var(--bg, #0b0f17); color:var(--fg, #e8eef6); border:1px solid #ffffff30; border-radius:14px; width:min(900px, 100%); display:flex; flex-direction:column; overflow:hidden; box-shadow:0 10px 40px #000c }
 .gmhead { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 12px; border-bottom:1px solid #ffffff20 } .gmhead #gmclose { margin-left:auto }
 .gmbody { overflow:auto; flex:1; -webkit-overflow-scrolling:touch } .gmbody main { max-width:none; margin:0; padding:10px 12px 20px; flex:none }
-body.gmenuon .sheet-back { z-index:1010 } body.gmenuon .toast { z-index:1020 }
+body.inbattle .sheet-back { z-index:1010 } body.inbattle .sheet-back.sheetover { z-index:1015 } body.inbattle .toast { z-index:1020 } body.gmenuon .sheet-back { z-index:1010 } body.gmenuon .toast { z-index:1020 }
 @media (max-width:600px) { .gmhead .gmnote { display:none } }
 
 /* v0.275: the money breakdown */

@@ -1,5 +1,5 @@
 {
-  "_about": "v0.293: Scrap Pit rules, second edition. The engine is js/pitfight.js, the screen js/pitview.js. Fighters move, then act, in initiative order. Moves can push (spots), set states (stunned, down, stagger, soaked, dazzled) and take advantage of them (combos). Gifts are held. Events are warned a round ahead. partFx: what each part does in the Pit. Every label and number is for Mat to edit.",
+  "_about": "v0.296: Scrap Pit rules, second edition. The engine is js/pitfight.js, the screen js/pitview.js. Fighters move, then act, in initiative order. Moves can push (spots), set states (stunned, down, stagger, soaked, dazzled) and take advantage of them (combos). Gifts are held. Events are warned a round ahead. partFx: what each part does in the Pit. Every label and number is for Mat to edit.",
   "_placeholder": true,
   "rules": {
     "ticks": 2,
@@ -76,7 +76,11 @@
     "eventFrom": 3,
     "eventEvery": 3,
     "frenzyFrom": 10,
-    "frenzyMul": 1.5
+    "frenzyMul": 1.5,
+    "airHit": 0.2,
+    "airSlam": 8,
+    "airDive": 1.75,
+    "reelDmg": 7
   },
   "arena": {
     "radius": 12,
@@ -462,7 +466,7 @@
       "steps": 2,
       "about": "Walks, takes ramps and jumps up to a low ledge.",
       "dodge": 0.09,
-      "hp": 16
+      "hp": 22
     },
     "treads": {
       "label": "Treads",
@@ -473,7 +477,7 @@
       "steps": 1,
       "heavy": true,
       "about": "Stays on the floor and ramps, but can't be shoved and hits hardest on a charge.",
-      "hp": 8
+      "hp": 0
     },
     "spider": {
       "label": "Spider legs",
@@ -563,7 +567,7 @@
       "heat": 4,
       "push": 1,
       "shove": true,
-      "about": "Everyone can do it: a light hit that pushes them one spot, or into the wall behind them. Treads and braced robots won't budge.",
+      "about": "Everyone can do it: a light hit that pushes them one spot, or into the wall behind them. Up on a ledge or catwalk, you can always send them off the edge. Treads and braced robots won't budge.",
       "anim": "ram",
       "_placeholder": true
     },
@@ -722,6 +726,20 @@
       "anywhere": true
     },
     {
+      "id": "takeoff",
+      "label": "Take off",
+      "icon": "🪽",
+      "part": "legs_wings",
+      "kind": "self",
+      "air": true,
+      "proto": true,
+      "heat": 12,
+      "about": "Hover over your spot until the end of next round; the crowd loves it (+15 hype). Floor hazards can’t touch you and most ground punches miss. Dive bombs hit much harder from up here. But a net, a hook or a throw slams you to the mat.",
+      "anim": "air",
+      "_placeholder": true,
+      "hype": 15
+    },
+    {
       "id": "hook",
       "label": "Hook and drag",
       "icon": "🪝",
@@ -731,10 +749,11 @@
       "heat": 14,
       "push": 2,
       "pull": true,
-      "about": "Catch them from up to two spots away and drag them toward you: off a ledge, through a hazard, or right up close.",
+      "about": "Catch them from up to two spots away and drag them toward you: off a ledge, through a hazard, or right up close. If they’re bolted down, you fly to them instead, feet first.",
       "anim": "hook",
       "_placeholder": true,
-      "hit": -0.15
+      "hit": -0.15,
+      "reel": true
     },
     {
       "id": "wrecking_ball",
@@ -824,10 +843,10 @@
       "dmg": 3,
       "heat": 6,
       "uses": 2,
-      "pin": true,
-      "about": "Two a fight: net someone from anywhere. They can’t walk next.",
+      "about": "Two a fight: net someone from anywhere. They can’t walk, leap or dive next, even off a ledge. It knocks flyers out of the air.",
       "anim": "net",
-      "_placeholder": true
+      "_placeholder": true,
+      "net": true
     },
     {
       "id": "patch",
@@ -1013,6 +1032,14 @@
       "icon": "✨",
       "hint": "it misses a lot more.",
       "about": "Much less likely to hit anything.",
+      "_placeholder": true
+    },
+    {
+      "id": "air",
+      "label": "In the air",
+      "icon": "🪽",
+      "hint": "ground hits mostly miss, but a net or a hook brings it down hard.",
+      "about": "Hovering: floor hazards can’t touch it and most ground punches miss. Shots, hooks, nets and leaps still hit.",
       "_placeholder": true
     }
   ],
@@ -1267,6 +1294,10 @@
         "jump"
       ],
       "text": "Hook and drag, and winch yourself up to a low ledge."
+    },
+    "legs_wings": {
+      "text": "Dive bomb: dive on anyone, from anywhere. In the prototype, also Take off: hover over the mat for a round.",
+      "_placeholder": true
     }
   },
   "callouts": {
@@ -1328,6 +1359,17 @@
     ],
     "warn": [
       "Heads up in there: {what}!"
+    ],
+    "takeoff": [
+      "{name} leaves the mat! Look at that!",
+      "{name} is airborne!"
+    ],
+    "grounded": [
+      "{by} swats {name} out of the sky!",
+      "Down comes {name}! That shook the dome!"
+    ],
+    "reel": [
+      "{target} won’t move, so {name} goes to {target}! Feet first!"
     ]
   },
   "crowdHype": {

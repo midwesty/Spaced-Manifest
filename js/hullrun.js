@@ -80,7 +80,7 @@ function runnerStats(H, build) { const P = id => (H.runnerParts || []).find(p =>
 /* ---- a race ---- */
 function create(setup, H) {   // setup: { seed, laps, track | ship + template, cond, racers: [{ id, name, chassis | build, you, style, look }] }
   let TR = null; if (setup.ship) TR = genTrack(setup.ship, setup.template || 'keel', H, setup.seed >>> 0); if (!TR) TR = H.tracks.find(t => t.id === setup.track) || H.tracks[0];
-  const R = { v: 3, rng: (setup.seed >>> 0) || 7, laps: setup.laps || H.rules.laps, track: TR.id, lap: 1, si: 0, done: false, log: [], ev: 0, racers: [], plans: {}, last: {}, stretchNo: 0, minors: {}, crates: {}, cond: setup.cond || 'clear', pieces: {}, fires: {}, warnNow: null };
+  const R = { v: 3, rng: (setup.seed >>> 0) || 7, laps: setup.laps || H.rules.laps, track: TR.id, lap: 1, si: 0, done: false, log: [], ev: 0, racers: [], plans: {}, last: {}, stretchNo: 0, minors: {}, crates: {}, cond: setup.cond || 'clear', pieces: {}, fires: {}, warnNow: null, rec: [] };
   Object.defineProperty(R, 'H', { value: H, enumerable: false, writable: true }); Object.defineProperty(R, 'T', { value: TR, enumerable: false, writable: true });
   for (const s of TR.stretches) for (const w of s.ways) for (const p of w.pieces || []) R.pieces[p.uid] = { hp: p.hp, max: p.hp, state: 'intact' };
   setup.racers.forEach((r, i) => { const build = buildOf(H, r), C = runnerStats(H, build);
@@ -182,6 +182,7 @@ const CAUSE = { steps: 'caught a lip on the deck step', gappy: 'misjudged a gap 
 function hitPiece(R, s, w, uid, n, by, ev) { const p = (w.pieces || []).find(x => x.uid === uid), ps = R.pieces[uid]; if (!p || !ps || ps.state === 'rubble') return; ps.hp = Math.max(0, ps.hp - (n || 1)); const was = ps.state; ps.state = ps.hp <= 0 ? 'rubble' : 'damaged';
   if (ps.state !== was) { ev.push({ k: 'piece', uid, way: w.id, state: ps.state, label: p.label, by: by ? by.id : null, at: p.at }); if (ps.state === 'rubble') { if (by) by.wrecks++; say(R, 'wreck', { name: by ? by.name : 'The storm', piece: p.label }); } } }
 function resolve(R) { if (R.done) return []; for (const r of standings(R)) if (!r.finished && !R.plans[r.id]) { autoMinors(R, r); plan(R, r.id, 'auto'); }
+  R.rec.push(JSON.parse(JSON.stringify({ rng: R.rng, plans: R.plans, minors: R.minors })));   // what everyone chose: enough to watch it again, or to send it to another ship
   const s = stretch(R), q = Q(R), cd = COND(R), st0 = standings(R), lead0 = st0[0].id, add = {}, riskAdd = {}, E = {}, crates = R.crates[s.id] || {}, PE = [];
   for (const r of R.racers) { add[r.id] = 0; riskAdd[r.id] = 0; } const live = st0.filter(r => !r.finished), n0 = live.length; let EV = null;
   // 1. each racer's own run: route, throttle, boost, glide, warp, the route's hazards
@@ -229,7 +230,7 @@ function resolve(R) { if (R.done) return []; for (const r of standings(R)) if (!
       e.cause = wh ? 'lost it in ' + wh.name + '’s ' + wh.what : e.crowd && roll < riskAdd[r.id] ? 'bumped by ' + R.racers.find(x => x.id === e.crowd).name : dp ? 'hit debris from the ' + dp.label.toLowerCase() : CAUSE[e.kind] || 'clipped the ' + s.label.toLowerCase();
       e.causeKind = wh ? 'weapon' : e.crowd && roll < riskAdd[r.id] ? 'bump' : 'track';
       if (e.causeKind === 'bump') say(R, 'bump', { name: r.name, other: R.racers.find(x => x.id === e.crowd).name, feature: s.label }); else say(R, 'mishap', { name: r.name, feature: s.label }); }
-    else { r.flow = Math.min(100, r.flow + q.flowPer); r.boost = clamp(r.boost + (q.boostPerClean || 0), 0, 100); }
+    else { r.flow = Math.min(100, r.flow + q.flowPer); r.boost = clamp(r.boost + (q.boostPerClean || 0) + (TH.cleanBoost || 0), 0, 100); }
     if (e.hazHits.length && !e.cause) { e.cause = 'caught by the ' + e.hazHits[0].label.toLowerCase(); e.causeKind = 'hazard'; }
     r.heat = Math.max(0, r.heat + TH.heat - q.coolPerStretch * (CH(R, r).cool || 1)); if (r.heat >= q.spinAt) { e.t += q.spinTime; r.heat = 50; e.spin = true; e.cause = e.cause || 'overheated and spun'; say(R, 'mishap', { name: r.name, feature: s.label }); }
     else if (r.heat >= 70 && !e.mishap) say(R, 'hot', { name: r.name });
@@ -248,7 +249,8 @@ function resolve(R) { if (R.done) return []; for (const r of standings(R)) if (!
   if (R.lap > R.laps) { R.done = true; const st = standings(R); st.forEach((r, i) => { r.finished = true; r.place = i + 1; }); say(R, st[1] && st[1].t - st[0].t < 0.3 ? 'close' : 'finish', { name: st[0].name }); }
   R.warnNow = null; if (!R.done && (cd.id === 'meteors' || cd.id === 'raiders') && rng(R) < 0.45) { const ns = T(R).stretches[R.si]; R.warnNow = { kind: cd.id, si: R.si, stretchNo: R.stretchNo, label: ns.label }; say(R, 'warn', { what: cd.id === 'meteors' ? 'a meteor front' : 'a raider strafing run', stretch: ns.label }); }
   const out = live.map(r => E[r.id]); out.pieces = PE; out.event = EV; out.si = siPlayed; return out; }
+function playRec(R, x) { if (R.done || !x) return false; for (const id in x.minors || {}) for (const m of x.minors[id]) minor(R, id, m.id); R.minors = JSON.parse(JSON.stringify(x.minors || {})); R.plans = JSON.parse(JSON.stringify(x.plans || {})); R.rng = x.rng >>> 0; return true; }
 function result(R) { const st = standings(R); return { done: R.done, order: st.map(r => ({ id: r.id, name: r.name, chassis: r.chassis, you: r.you, time: +r.t.toFixed(2), place: r.place, mishaps: r.mishaps, hits: r.hits, wrecks: r.wrecks, look: r.look })) }; }
-const API = { create, preview, plan, ready, resolve, standings, result, autoPlan, stretch, minor, planAhead, claims, autoMinors, summary, genTrack, runnerStats, buildOf, track: T, can, hazardNow };
+const API = { create, playRec, preview, plan, ready, resolve, standings, result, autoPlan, stretch, minor, planAhead, claims, autoMinors, summary, genTrack, runnerStats, buildOf, track: T, can, hazardNow };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.HULLRUN = API;
 })(typeof window !== 'undefined' ? window : globalThis);
