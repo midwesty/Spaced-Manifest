@@ -225,12 +225,15 @@ function nextEvent(F, ev) {   // is something about to happen? One round's warni
   if (!(F.round >= (q.eventFrom || 3) && ((F.round - (q.eventFrom || 3)) % (q.eventEvery || 3) === 0 || F.round >= (q.frenzyFrom || 99)) && (F.EV || []).length)) return;
   const L = F.EV.filter(e => e.id !== F.lastEvent && e.spots.some(id => !F.closed[id])); if (!L.length) return; const E = pick(F, L), spots = E.spots.filter(id => !F.closed[id]); F.lastEvent = E.id;
   F.now = { id: E.id, label: E.label, icon: E.icon, anim: E.anim, spots, dmg: Math.round((E.dmg || 0) * (F.round >= (q.frenzyFrom || 99) ? q.frenzyMul || 1.5 : 1)), warn: E.warn }; if (E.leaves) F.now.leaves = E.leaves; if (E.nets) F.now.nets = true; ev.push({ k: 'warn', event: E.id, label: E.label, warn: E.warn, spots, text: 'Warning: ' + E.warn }); say(F, 'warn', { what: E.label }); }
+function snapshot(F) { return JSON.stringify(F); }
+function restore(F, s) {   // put everything back as it was then, in place (the screen keeps hold of the same objects)
+  const o = JSON.parse(s), L = F.fighters; for (const k in o) if (k !== 'fighters') F[k] = o[k]; o.fighters.forEach((x, i) => { for (const k of Object.keys(L[i])) if (!(k in x)) delete L[i][k]; Object.assign(L[i], x); }); return F; }
 function playRec(F, x) {   // set a round up exactly as it was chosen before (watching again, or a fleetmate's screen), then resolve() plays it
   if (F.done || !x) return false; for (const id in x.minors || {}) for (const m of x.minors[id]) { if (m.startsWith('item:')) useItem(F, id, m.slice(5)); else minor(F, id, m); } F.minors = JSON.parse(JSON.stringify(x.minors || {})); F.plans = JSON.parse(JSON.stringify(x.plans || {})); F.rng = x.rng >>> 0; return true; }
 function bestTeam(F) { const by = {}; for (const f of F.fighters) by[f.team] = (by[f.team] || 0) + (f.out ? 0 : f.hp / f.hpMax); return Object.entries(by).sort((a, b) => b[1] - a[1])[0][0]; }
 function result(F, me) { const f = fi(F, me) || F.fighters.find(x => x.you); const won = F.done && f && String(F.winner) === String(f.team);
   return { done: F.done, result: won ? 'won' : 'lost', rounds: F.round, myHp: f ? f.hp : 0, hype: f ? f.hype : 0, myOut: f ? f.out : true, disabled: F.fighters.filter(x => x.out && x.team !== (f || {}).team).map(x => ({ name: x.name })),
     order: F.fighters.map(x => ({ id: x.id, name: x.name, team: x.team, hp: x.hp, hpMax: x.hpMax, out: x.out, you: x.you })) }; }
-const API = { hz, beltOf, create, playRec, airborne, netted, whyStuck, preview, plan, minor, useItem, resolve, result, autoPlan, autoMinors, planAhead, approach, reach, spot, pos, dist, statsOf, statesOf, movesOf, fxOf, LEGKEY };
+const API = { snapshot, restore, hz, beltOf, create, playRec, airborne, netted, whyStuck, preview, plan, minor, useItem, resolve, result, autoPlan, autoMinors, planAhead, approach, reach, spot, pos, dist, statsOf, statesOf, movesOf, fxOf, LEGKEY };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.PITFIGHT = API;
 })(typeof window !== 'undefined' ? window : globalThis);

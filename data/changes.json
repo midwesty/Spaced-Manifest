@@ -2,6 +2,20 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.299.0",
+   "date": "Dec 26, 2026",
+   "title": "play with your fleet",
+   "items": [
+    "The Scrap Pit and Hull Running with fleetmates, in the prototype: Menu → Prototypes → Play with your fleet. One of you hosts, the others join, and everyone brings the robot or runner from their own builder.",
+    "Everyone picks at the same time. When every plan is in, you all watch the same round, and you can change your mind until then.",
+    "Pit: any arena, every robot for itself or all of you against the bots, up to four. Racing: any course (the host's own ship too), up to six, with the regulars filling empty places.",
+    "If someone steps away, the host can have the computer plan for them. If a connection drops, the computer takes over by itself and hands back when they return.",
+    "An optional turn timer: 1 or 2 minutes, off unless the host turns it on.",
+    "When it's over you all land back in the lobby, ready for another.",
+    "It runs on the fleet hub you already have: nothing to update there. Everyone needs the same version of the game."
+   ]
+  },
+  {
    "v": "v0.298.0",
    "date": "Dec 26, 2026",
    "title": "build your own runner",

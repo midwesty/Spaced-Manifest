@@ -5,10 +5,10 @@ Older scope notes for many of these items are in `archive/roadmap_to_v0.290.md`;
 
 How to keep it short: when something is built, **delete it here** (the build log has it). When something is scoped or held, add one line.
 
-Updated: Dec 22, 2026 (v0.290).
+Updated: Dec 26, 2026 (v0.299).
 
 ## Next
-1. Mat tests the Dec 24 run (v0.292 to v0.295: racing, Pit rules, Pit parts, the show). Then one tuning pass on his notes, and after that: runner builder, multiplayer for both, circuits and new arenas.
+1. Mat tests the Dec 26 run (v0.296 to v0.299: Pit fixes and Take off, two arenas, the runner builder, fleet multiplayer). Then a tuning pass on his notes, and scoping circuits together: a season across both games, how it fits the real game, and progression.
 2. File splitting: the first seven are out (v0.291). From here, split a screen only when we're about to work on it. Good next ones: settings, photos and saved games; staffing and room cards; voice notes and fleet music. Leave colonies, stations and seed ships, and `js/sim.js` (stations and seed ships run their own copy of it).
 3. Mat's test notes on v0.282–v0.290.
 
@@ -49,8 +49,10 @@ Updated: Dec 22, 2026 (v0.290).
 ## Racing, Pit and battles
 - Unlocking Pit parts and part levels (Mk I to III) in the real game: some won in the Pit, some opened by engineers. The ten new parts are marked `proto` in `data/automachs.json` until then. The prototype keeps every part open for testing (Mat, Dec 24).
 - Ship battles: the same action pass as racing and the Pit (shared camera, intros, banners, replays, slow-motion finishes). Visuals only, no rule changes. Later, after the Pit (Mat, Dec 24).
-- Hull Running: trace a track on your own hull, a runner builder, full Track Mode.
-- Scrap Pit: fights between fleet mates, betting on them, ground and air berths. Fleet co-op fights still run on the old ship-battle version.
+- Hull Running: trace a track on your own hull, full Track Mode. More tracks. Unlocking runner parts in the real game (21 are marked `proto` in `data/hullrun.json`).
+- Scrap Pit: betting on fleet fights, ground and air berths; more arenas (a low-gravity one is the front-runner; five or six in all for circuits). The bar's own fleet co-op fights still run on the old ship-battle version; the new multiplayer is in Prototypes.
+- Bringing the new arenas, Take off, the runner builder and multiplayer into the real game: with circuits and unlocks.
+- Fleet games: hand over if the host leaves, resume after a reload, fleetmates watching.
 - Take command: switch an automated fight into a turn-based one. Per-craft defence switch.
 - Fleet battles: hand over if the host leaves, resume after a reload.
 - Battles, version two: section damage, lasting damage, targetable boss sections, damage types, Battle Rank effects, boarding fights, multi-ship fleets.

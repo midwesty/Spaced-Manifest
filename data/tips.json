@@ -1675,6 +1675,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:fleetgames",
+   "cat": "crew",
+   "title": "Playing with your fleet",
+   "text": "One of you hosts, the others join from Menu → Prototypes → Play with your fleet. Bring your own robot or runner (change it any time before the start). Everyone chooses at the same time; when every plan is in, you all watch the same round. If someone steps away, the host can have the computer plan for them, and it takes over by itself if their connection drops. Plans travel in the fleet’s check-ins, so give each round a few seconds. Everyone needs the same version of the game.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:pitagain",
    "cat": "crew",
    "title": "Rematch and watch again",

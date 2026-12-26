@@ -1026,3 +1026,5 @@ body.calm .camdots i { animation: none; opacity: .7; }
 .rbstats { display:grid; grid-template-columns:repeat(auto-fit, minmax(118px, 1fr)); gap:3px 10px; margin:4px 0; font-size:.88rem }
 .rbstats li { display:flex; justify-content:space-between; border-bottom:1px solid #ffffff18; padding:1px 0 }
 .pparena { text-align:left; display:block; width:100% }
+/* v0.299: the fleet games lobby */
+.fgcols { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px }

@@ -61,13 +61,13 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 | `docs/data_reference.md` | What each data file holds |
 | `js/sim.js` | The simulation (no DOM; runs in Node for tests) |
 | `js/ui.js` | Most screens and the HUD |
-| `js/ui/*.js` | Screens in their own files: `records`, `money`, `racing` (Pit, Hull Running, Prototypes), `automachs`, `animals` (and labs), `art` (portraits, icons), `looks` (look editor) |
+| `js/ui/*.js` | Screens in their own files: `records`, `money`, `racing` (Pit, Hull Running, Prototypes), `automachs`, `animals` (and labs), `art` (portraits, icons), `looks` (look editor), `runnerbuild` (the runner builder), `fleetgames` (Pit and racing with fleetmates) |
 | `js/view3d.js` | 3D models: people, ships, rooms, creatures |
 | `js/gameroom.js` | The walkable 3D rooms (Game Room, bars, Bridge, Quarters) |
-| `js/*.js` others | Battles, Pit, Hull Running (`hullcourse.js` is its road), `show.js` (cameras, banners and replays shared by both), card games, pool, Hot Dose, films, CAM chat, jukebox, voice memos |
+| `js/*.js` others | Battles, Pit, Hull Running (`hullcourse.js` is its road), `pitarenas.js` (the newer arenas' scenes), `mpgames.js` (fleet games), `show.js` (cameras, banners and replays shared by both), card games, pool, Hot Dose, films, CAM chat, jukebox, voice memos |
 | `data/*.json` | Everything editable (Builder-ready). `_placeholder: true` marks text Mat will rewrite |
 | `hub/Code.gs` | The fleet hub (Google Apps Script). **Mat deploys it himself; tell him before any change.** |
-| `tests/` | `sim_test.js`, `battle_test.js`, `mp_test.js`, `mp_hub_test.js`, `browser.py`; `quick.sh` (some areas) and `run_all.sh` (everything); `checkpoints/` holds the prepared saves the area tests start from |
+| `tests/` | `sim_test.js`, `battle_test.js`, `mp_test.js`, `mp_hub_test.js`, `mp_games_test.js`, `browser.py`, `mp_browser.py` (two players, two pages); `quick.sh` (some areas) and `run_all.sh` (everything); `checkpoints/` holds the prepared saves the area tests start from |
 | `tools/validate.py` | Data validator; must print OK before every commit |
 | `tools/dev/` | The debug harness for quick looks at the real page |
 
@@ -75,10 +75,10 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 
 Keep this section current at the end of each batch.
 
-- **Version:** v0.295 (Dec 24, 2026). The racing and Pit run: v0.292 racing smoothed out, v0.293 new Pit rules, v0.294 Pit parts, v0.295 the show. Restore branches: `restore-before-racing`, `restore-before-pit`, `restore-before-parts`, `restore-before-show`.
-- **Mat is testing:** v0.292–v0.295 first, then v0.282–v0.290 (send from anywhere, Bridge and Quarters, follow prompts, 3D screens, seat and walking fixes, one TV with Room / Just me, Fleet Films, the v0.290 room/music/CAM fixes).
-- **Main chat:** a new main chat took over on Dec 22, 2026 after v0.290. It's the only one that pushes. The `restore-v0.290` branch marks the last version from the old chat.
-- **Next:** his notes on the run, then one tuning pass (Pit damage, distances and costs are all in `data/pitfight.json`). See the top of `docs/roadmap.md`.
+- **Version:** v0.299 (Dec 26, 2026). The second Pit and racing run: v0.296 fixes from Mat's first test plus Take off, v0.297 the Foundry and the Trash Compactor, v0.298 the runner builder, v0.299 both games with fleetmates. All in Prototypes. Restore branches: `restore-v0.295`, `restore-v0.296`, `restore-v0.297`.
+- **Mat is testing:** v0.296–v0.299 (multiplayer needs a second player), then v0.282–v0.290 (send from anywhere, Bridge and Quarters, follow prompts, 3D screens, seat and walking fixes, one TV with Room / Just me, Fleet Films, the v0.290 room/music/CAM fixes).
+- **Main chat:** a new main chat took over on Dec 22, 2026 after v0.290. It's the only one that pushes.
+- **Next:** his notes on this run. Then scope circuits with him (held: they need working into the game with progression in mind).
 - **Held:** see `docs/decisions.md` → On hold.
 
 ## Starting a new chat

@@ -34,6 +34,8 @@ Big new features start in their own file: screens in `js/ui/<part>.js`, engines 
 | Simulation | `node tests/sim_test.js` | about 5 min | ALL PASSED |
 | Battles | `node tests/battle_test.js` | under a minute | all pass (about 89) |
 | Multiplayer | `node tests/mp_test.js` | under a minute | all pass (about 46) |
+| Fleet games | `node tests/mp_games_test.js` | seconds | ALL PASSED (about 48) |
+| Two players | `python3 -u tests/mp_browser.py` | about 3 min | TWO PLAYERS OK |
 | Hub | `node tests/mp_hub_test.js` | seconds | all pass (about 12) |
 | Browser | `python3 -u tests/browser.py` | about 16 min | prints ALL BROWSER PASSES OK |
 

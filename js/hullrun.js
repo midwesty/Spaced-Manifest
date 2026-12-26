@@ -249,8 +249,11 @@ function resolve(R) { if (R.done) return []; for (const r of standings(R)) if (!
   if (R.lap > R.laps) { R.done = true; const st = standings(R); st.forEach((r, i) => { r.finished = true; r.place = i + 1; }); say(R, st[1] && st[1].t - st[0].t < 0.3 ? 'close' : 'finish', { name: st[0].name }); }
   R.warnNow = null; if (!R.done && (cd.id === 'meteors' || cd.id === 'raiders') && rng(R) < 0.45) { const ns = T(R).stretches[R.si]; R.warnNow = { kind: cd.id, si: R.si, stretchNo: R.stretchNo, label: ns.label }; say(R, 'warn', { what: cd.id === 'meteors' ? 'a meteor front' : 'a raider strafing run', stretch: ns.label }); }
   const out = live.map(r => E[r.id]); out.pieces = PE; out.event = EV; out.si = siPlayed; return out; }
+function snapshot(R) { return JSON.stringify(R); }
+function restore(R, s) {   // put everything back as it was then, in place (the screen keeps hold of the same objects)
+  const o = JSON.parse(s), L = R.racers; for (const k in o) if (k !== 'racers') R[k] = o[k]; o.racers.forEach((x, i) => { for (const k of Object.keys(L[i])) if (!(k in x)) delete L[i][k]; Object.assign(L[i], x); }); return R; }
 function playRec(R, x) { if (R.done || !x) return false; for (const id in x.minors || {}) for (const m of x.minors[id]) minor(R, id, m.id); R.minors = JSON.parse(JSON.stringify(x.minors || {})); R.plans = JSON.parse(JSON.stringify(x.plans || {})); R.rng = x.rng >>> 0; return true; }
 function result(R) { const st = standings(R); return { done: R.done, order: st.map(r => ({ id: r.id, name: r.name, chassis: r.chassis, you: r.you, time: +r.t.toFixed(2), place: r.place, mishaps: r.mishaps, hits: r.hits, wrecks: r.wrecks, look: r.look })) }; }
-const API = { create, playRec, preview, plan, ready, resolve, standings, result, autoPlan, stretch, minor, planAhead, claims, autoMinors, summary, genTrack, runnerStats, buildOf, track: T, can, hazardNow };
+const API = { create, snapshot, restore, playRec, preview, plan, ready, resolve, standings, result, autoPlan, stretch, minor, planAhead, claims, autoMinors, summary, genTrack, runnerStats, buildOf, track: T, can, hazardNow };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.HULLRUN = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,5 +1,14 @@
 # Build log
 
+## v0.299.0 — play with your fleet (Dec 26, 2026)
+- The Scrap Pit and Hull Running with fleetmates, in the prototype: Menu → Prototypes → **Play with your fleet**. One of you hosts, the others join, and everyone brings the robot or runner from their own builder.
+- Everyone picks at the same time. When every plan is in, you all watch the same round, and you can change your mind until then.
+- Pit: any arena, every robot for itself or all of you against the bots, up to four. Racing: any course (the host's own ship too), up to six, with the regulars filling empty places.
+- If someone steps away, the host can have the computer plan for them. If a connection drops, the computer takes over by itself and hands back when they return.
+- An optional turn timer: 1 or 2 minutes, off unless the host turns it on.
+- When it's over you all land back in the lobby, ready for another.
+- It runs on the fleet hub you already have: nothing to update there. Everyone needs the same version of the game.
+
 ## v0.298.0 — build your own runner (Dec 26, 2026)
 - Hull Running gets a builder, in the prototype: seven slots (core, locomotion, drive, tool, shell, canopy, and a new bolt-on), 43 parts, and levels Mk I to III. The picture, the numbers, the routes and the moves change as you build.
 - Twenty-one new parts, each with its own look: a saucer and an open frame, strider legs, mag skis and a snake track, an ion drive and a rocket rack, a tow winch, an oil tank and a cutting torch, heat tiles, a mirror-slick shell and a bumper ring, a scope dome and an open cockpit, and six bolt-ons (battery, fins, boost tank, coolant loop, patch kit, lucky flag).

@@ -6,7 +6,9 @@ t0=$(date +%s)
 python3 tools/validate.py data
 node tests/mp_hub_test.js
 node tests/mp_test.js
+node tests/mp_games_test.js
 node tests/battle_test.js
 node tests/sim_test.js
 python3 -u tests/browser.py
+python3 -u tests/mp_browser.py
 echo "EVERYTHING PASSED in $(( ($(date +%s) - t0) / 60 )) minutes"
