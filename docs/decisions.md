@@ -70,12 +70,14 @@ How to keep it:
 
 ## Decisions, newest first
 
-### Dec 26, 2026 (Mat's first test of the Dec 24 run; scoping, NOT greenlit to build yet)
+### Dec 26, 2026 (Mat's first test of the Dec 24 run; GREENLIT 14:13: build tuning + Take off, two arenas, runner builder, multiplayer in a row; STOP before circuits)
 - **Hooking someone who can't be moved reels you to them**, on purpose, as a real trick.
 - **Next two Pit arenas: a foundry (conveyors, ladle, crane hook) and a trash compactor (closing walls).** Each needs its own unique hazards; more arenas later for the circuit.
 - **Take off for winged robots: try it.** A move, not midair spots: hover over your own spot until the end of the next round; floor hazards and most ground punches miss; guns, hooks, nets and leapers still hit; a net or hook slams you down; stronger dive bomb; costs heat, not twice in a row. Why: midair spots would mean reworking every arena, and he likes the pro wrestling feel.
 - **Order:** Claude's call. Take off comes before the new arenas so they're designed around it.
-- Still open: whether hover robots get anything (Claude suggests no); multiplayer turn timer (Claude suggests host button plus optional 1 or 2 minutes, off for testing).
+- Hover robots get no version of Take off (floor-hazard specialists; wings stay unique).
+- Multiplayer turn timer: host button plus optional 1 or 2 minutes, off for testing.
+- **Circuits are held for both games:** they need scoping and working into the game with progression in mind. Everything stays in Prototypes for now.
 
 ### Dec 22, 2026 (the new main chat)
 - **Racing and Pit plan, agreed (Dec 24; Mat said go: build all four batches in a row, each pushed live as it passes its full test):**
