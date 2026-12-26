@@ -89,6 +89,9 @@ How to keep it:
 - **Guardians:** family in every way but blood; usually live apart. If the player doesn't pick one, people the child spends time with volunteer. Close guardians ask to adopt.
 - **Adoptions come up naturally and the player approves them,** the way fleet service applications work, with a setting to let them through automatically.
 - **Animals in the DNA vault get a picture and a line of information.** Don't move or rework the menu.
+- **Cloning a mutated animal costs more:** one extra exotic per mutation level.
+- **Animal DNA is saved automatically, never by hand,** and must not fill the vault with every in-between version (replaces the "save this herd's DNA" button idea).
+- **A new mutation must not make a new breed by itself.** Mat wants an easy, clear way to turn a herd into a breed, plus splitting, combining and naming herds.
 
 ### Dec 22, 2026 (the new main chat)
 - **Racing and Pit plan, agreed (Dec 24; Mat said go: build all four batches in a row, each pushed live as it passes its full test):**
