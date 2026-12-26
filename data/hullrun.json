@@ -1324,7 +1324,7 @@
    "slot": "move",
    "label": "Mag wheels",
    "stats": {
-    "speed": 0.025,
+    "speed": 0.02,
     "grip": -0.02
    },
    "abilities": [],
@@ -1508,7 +1508,7 @@
    "look": "truss",
    "about": "A bare truss and a seat. Fast, light, and not much between you and the hull.",
    "stats": {
-    "speed": 1.04,
+    "speed": 1.03,
     "grip": 0.95,
     "air": 1,
     "armor": 0.82
@@ -1661,7 +1661,7 @@
    "look": "slick",
    "about": "Polished to a mirror. Fast, thin.",
    "stats": {
-    "speed": 0.015,
+    "speed": 0.012,
     "armor": -0.1
    },
    "proto": true,
