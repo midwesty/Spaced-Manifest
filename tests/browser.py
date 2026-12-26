@@ -451,6 +451,17 @@ def seg_arcade(pg, name):
                 pg.evaluate("document.querySelector('#pfauto').click()"); pg.wait_for_selector('#pfskip, #pfclose', timeout=10000); pg.evaluate("(document.querySelector('#pfskip') || {click(){}}).click()"); pg.wait_for_selector('#pfgo, #pfclose', timeout=20000)
             if ar == 'compactor' and not pg.evaluate("UI_DEBUG.pfNow.F.sqN > 0"): errors.append(f'{name}: the compactor walls never moved')
             pg.screenshot(path=f'{SHOTS}/{name}_5q_{ar}.png'); pg.evaluate("UI_DEBUG.pfNow.close()"); pg.wait_for_selector('#ppgo', timeout=8000)
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(200); pg.evaluate("UI_DEBUG.openProtos()"); pg.wait_for_selector('#prhr'); pg.click('#prhr'); pg.wait_for_selector('[data-rbs="move"]')   # v0.298: the runner builder, a race in it, and a rematch
+        for sl, pt in (('move', 'move_strider'), ('extra', 'ex_booster')): pg.select_option(f'[data-rbs="{sl}"]', pt); pg.wait_for_timeout(150)
+        if 'leaps gaps' not in pg.inner_text('.rbench'): errors.append(f'{name}: runner builder: new legs did not open their route')
+        pg.fill('#rbname', 'Test Comet') if pg.locator('.rbdes[open]').count() else (pg.click('.rbdes summary'), pg.wait_for_timeout(100), pg.fill('#rbname', 'Test Comet')); pg.click('#rbsave'); pg.wait_for_timeout(250)
+        if 'Test Comet' not in pg.inner_text('.rbdes'): errors.append(f'{name}: runner builder: saving a runner did not list it')
+        pg.screenshot(path=f'{SHOTS}/{name}_5q_runnerbuild.png'); pg.evaluate("document.querySelector('[data-hrlaps=\"1\"]').click()"); pg.wait_for_timeout(150); pg.evaluate("document.querySelector('#hrstart').click()"); pg.wait_for_selector('#hrgo', timeout=10000); pg.wait_for_function("!(document.querySelector('#hrcount') || {}).textContent", timeout=20000)
+        if pg.evaluate("(UI_DEBUG.hrNow.R.racers.find(r => r.you) || {}).boost") != 50: errors.append(f'{name}: the race did not use the runner we built')
+        for _ in range(120):
+            if pg.locator('#hrclose').count(): break
+            pg.evaluate("(document.querySelector('#hrskip') || document.querySelector('#hrauto') || {click(){}}).click()"); pg.wait_for_timeout(200)
+        pg.wait_for_selector('#hrwat', timeout=8000); pg.evaluate("document.querySelector('#hrwat').click()"); pg.wait_for_selector('#hrwx', timeout=10000); pg.evaluate("document.querySelector('#hrwx').click()"); pg.wait_for_selector('#hrrem1', timeout=8000)
         after = pg.evaluate("JSON.stringify([UI_DEBUG.T.home().S.pitStats || null, UI_DEBUG.T.home().S.hr || null, UI_DEBUG.T.home().S.res.credits])")
         if before != after: errors.append(f'{name}: a prototype fight touched the save')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)

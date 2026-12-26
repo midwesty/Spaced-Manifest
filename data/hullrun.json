@@ -275,6 +275,49 @@
    "tags": [
     "blast"
    ]
+  },
+  {
+   "id": "power_slide",
+   "label": "Power Slide",
+   "about": "Throw it sideways through the stretch: quicker, but it heats you up.",
+   "kind": "self",
+   "time": -0.3,
+   "anim": "draft",
+   "tags": [],
+   "heat": 8,
+   "_placeholder": true
+  },
+  {
+   "id": "afterburn",
+   "label": "Afterburn",
+   "about": "Light every rocket at once: much quicker, and very hot.",
+   "kind": "self",
+   "time": -0.55,
+   "anim": "draft",
+   "tags": [],
+   "heat": 22,
+   "_placeholder": true
+  },
+  {
+   "id": "tow_line",
+   "label": "Tow Line",
+   "about": "Hook onto the racer ahead: they drag you along and lose a little time.",
+   "kind": "grab",
+   "time": 0.3,
+   "anim": "hook",
+   "tags": [],
+   "self": -0.45,
+   "_placeholder": true
+  },
+  {
+   "id": "oil_trail",
+   "label": "Oil Trail",
+   "about": "Spill it behind you: the racer right behind loses time.",
+   "kind": "behind",
+   "time": 0.7,
+   "anim": "slick",
+   "tags": [],
+   "_placeholder": true
   }
  ],
  "tracks": [
@@ -1148,6 +1191,11 @@
   {
    "id": "canopy",
    "label": "Canopy"
+  },
+  {
+   "id": "extra",
+   "label": "Bolt-on",
+   "optional": true
   }
  ],
  "runnerParts": [
@@ -1224,7 +1272,8 @@
    "slot": "move",
    "label": "Hydraulic legs (6)",
    "stats": {
-    "grip": 0.04
+    "grip": 0.02,
+    "speed": -0.02
    },
    "abilities": [
     "climb"
@@ -1257,7 +1306,8 @@
    "slot": "move",
    "label": "Spring legs",
    "stats": {
-    "air": 0.05
+    "air": 0.05,
+    "speed": 0.01
    },
    "abilities": [
     "jump"
@@ -1274,13 +1324,15 @@
    "slot": "move",
    "label": "Mag wheels",
    "stats": {
-    "speed": 0.03,
-    "grip": -0.04
+    "speed": 0.025,
+    "grip": -0.02
    },
    "abilities": [],
-   "moves": [],
+   "moves": [
+    "power_slide"
+   ],
    "look": "wheels",
-   "about": "Fast and simple."
+   "about": "Fast and simple, with a slide up their sleeve."
   },
   {
    "id": "drive_thruster",
@@ -1300,7 +1352,8 @@
    "slot": "drive",
    "label": "Turbine",
    "stats": {
-    "grip": 0.03
+    "grip": 0.03,
+    "speed": 0.005
    },
    "look": "turbine",
    "about": "A steady turbine."
@@ -1310,7 +1363,8 @@
    "slot": "drive",
    "label": "Glide vanes",
    "stats": {
-    "air": 0.1
+    "air": 0.05,
+    "speed": -0.01
    },
    "abilities": [
     "glide"
@@ -1322,7 +1376,11 @@
    "id": "tool_none",
    "slot": "tool",
    "label": "No tool",
-   "look": "none"
+   "look": "none",
+   "about": "Nothing bolted on the front. Lighter.",
+   "stats": {
+    "speed": 0.01
+   }
   },
   {
    "id": "tool_plow",
@@ -1384,7 +1442,8 @@
     "speed": 0.01,
     "armor": -0.05
    },
-   "look": "light"
+   "look": "light",
+   "about": "Thin plates. A little quicker."
   },
   {
    "id": "shell_plated",
@@ -1394,19 +1453,28 @@
     "armor": 0.08,
     "speed": -0.01
    },
-   "look": "plated"
+   "look": "plated",
+   "about": "Riveted armor: hits cost less."
   },
   {
    "id": "canopy_bubble",
    "slot": "canopy",
    "label": "Bubble canopy",
-   "look": "bubble"
+   "look": "bubble",
+   "about": "A clear bubble. Good all-round view.",
+   "stats": {
+    "grip": 0.01
+   }
   },
   {
    "id": "canopy_visor",
    "slot": "canopy",
    "label": "Visor",
-   "look": "visor"
+   "look": "visor",
+   "about": "A dark slit. Looks mean.",
+   "stats": {
+    "armor": 0.02
+   }
   },
   {
    "id": "canopy_cage",
@@ -1415,7 +1483,300 @@
    "stats": {
     "armor": 0.04
    },
-   "look": "cage"
+   "look": "cage",
+   "about": "Bars all round: crashes hurt less."
+  },
+  {
+   "id": "core_saucer",
+   "slot": "core",
+   "label": "Saucer core",
+   "look": "saucer",
+   "about": "Flat, round and slippery: it goes over most of what hits it.",
+   "stats": {
+    "speed": 1.01,
+    "grip": 0.98,
+    "air": 1.12,
+    "armor": 0.95
+   },
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "core_truss",
+   "slot": "core",
+   "label": "Open frame",
+   "look": "truss",
+   "about": "A bare truss and a seat. Fast, light, and not much between you and the hull.",
+   "stats": {
+    "speed": 1.04,
+    "grip": 0.95,
+    "air": 1,
+    "armor": 0.82
+   },
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "move_strider",
+   "slot": "move",
+   "label": "Strider legs (2)",
+   "look": "strider",
+   "about": "Two long legs with a springy stride: steps over what others go round.",
+   "stats": {
+    "grip": 0.03,
+    "speed": 0.015
+   },
+   "abilities": [
+    "jump"
+   ],
+   "moves": [
+    "gap_leap"
+   ],
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "move_skis",
+   "slot": "move",
+   "label": "Mag skis",
+   "look": "skis",
+   "about": "Long magnetic skis: quick on the flats and twitchy on everything else.",
+   "stats": {
+    "speed": 0.03,
+    "grip": -0.05
+   },
+   "moves": [
+    "power_slide"
+   ],
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "move_snake",
+   "slot": "move",
+   "label": "Snake track",
+   "look": "snake",
+   "about": "One long jointed track that grips anything, walls too.",
+   "stats": {
+    "grip": 0.05,
+    "speed": -0.025
+   },
+   "abilities": [
+    "climb"
+   ],
+   "moves": [
+    "wall_skitter"
+   ],
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "drive_ion",
+   "slot": "drive",
+   "label": "Ion drive",
+   "look": "ion",
+   "about": "Quiet, cool and steady. It hardly heats up at all.",
+   "stats": {
+    "cool": 0.6
+   },
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "drive_rocket",
+   "slot": "drive",
+   "label": "Rocket rack",
+   "look": "rocket",
+   "about": "A rack of small rockets: it banks boost, and once a lap you can light the lot.",
+   "stats": {
+    "grip": -0.02,
+    "boostGain": 4
+   },
+   "moves": [
+    "afterburn"
+   ],
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "tool_winch",
+   "slot": "tool",
+   "label": "Tow winch",
+   "look": "winch",
+   "about": "Clip onto whoever’s ahead and let them do the work.",
+   "moves": [
+    "tow_line"
+   ],
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "tool_tank",
+   "slot": "tool",
+   "label": "Oil tank",
+   "look": "tank",
+   "about": "A tank of something slippery, pointed backwards.",
+   "moves": [
+    "oil_trail"
+   ],
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "tool_torch",
+   "slot": "tool",
+   "label": "Cutting torch",
+   "look": "torch",
+   "about": "Burns through hatches, gantries and masts.",
+   "stats": {
+    "grip": 0.01
+   },
+   "abilities": [
+    "bash"
+   ],
+   "tags": [
+    "cut",
+    "fire"
+   ],
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "shell_tiles",
+   "slot": "shell",
+   "label": "Heat tiles",
+   "look": "tiles",
+   "about": "Ceramic tiles: runs cool, takes a knock.",
+   "stats": {
+    "cool": 0.35,
+    "armor": 0.03
+   },
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "shell_slick",
+   "slot": "shell",
+   "label": "Slick shell",
+   "look": "slick",
+   "about": "Polished to a mirror. Fast, thin.",
+   "stats": {
+    "speed": 0.015,
+    "armor": -0.1
+   },
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "shell_ring",
+   "slot": "shell",
+   "label": "Bumper ring",
+   "look": "ring",
+   "about": "A fat rubber ring all the way round. Bounce off everything.",
+   "stats": {
+    "armor": 0.14,
+    "speed": -0.012
+   },
+   "tags": [
+    "ram"
+   ],
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "canopy_scope",
+   "slot": "canopy",
+   "label": "Scope dome",
+   "look": "scope",
+   "about": "A turret of lenses: you see trouble coming.",
+   "stats": {
+    "grip": 0.03
+   },
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "canopy_open",
+   "slot": "canopy",
+   "label": "Open cockpit",
+   "look": "open",
+   "about": "No glass, just goggles. Lighter.",
+   "stats": {
+    "speed": 0.006,
+    "armor": -0.04
+   },
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "ex_battery",
+   "slot": "extra",
+   "label": "Spare battery",
+   "look": "battery",
+   "about": "More power to spend every stretch.",
+   "stats": {
+    "powerGain": 8
+   },
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "ex_fins",
+   "slot": "extra",
+   "label": "Stabilizer fins",
+   "look": "fins",
+   "about": "Keeps you pointed the right way.",
+   "stats": {
+    "grip": 0.05
+   },
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "ex_booster",
+   "slot": "extra",
+   "label": "Boost tank",
+   "look": "booster",
+   "about": "Start the race with the bar half full.",
+   "stats": {
+    "startBoost": 50
+   },
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "ex_cooler",
+   "slot": "extra",
+   "label": "Coolant loop",
+   "look": "cooler",
+   "about": "Bleeds heat away between stretches.",
+   "stats": {
+    "cool": 0.7
+   },
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "ex_patch",
+   "slot": "extra",
+   "label": "Patch kit",
+   "look": "patch",
+   "about": "A hull patch in the first slot, from the start.",
+   "start": "hull_patch",
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "ex_flag",
+   "slot": "extra",
+   "label": "Lucky flag",
+   "look": "flag",
+   "about": "Does nothing you can measure. The crowd likes it.",
+   "stats": {
+    "boostGain": 2
+   },
+   "proto": true,
+   "_placeholder": true
   }
  ],
  "templates": [
@@ -2151,5 +2512,10 @@
     "face": "bottom"
    }
   ]
- }
+ },
+ "partMarks": [
+  "Mk I",
+  "Mk II",
+  "Mk III"
+ ]
 }

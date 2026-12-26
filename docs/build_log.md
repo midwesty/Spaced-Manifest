@@ -1,5 +1,13 @@
 # Build log
 
+## v0.298.0 — build your own runner (Dec 26, 2026)
+- Hull Running gets a builder, in the prototype: seven slots (core, locomotion, drive, tool, shell, canopy, and a new bolt-on), 43 parts, and levels Mk I to III. The picture, the numbers, the routes and the moves change as you build.
+- Twenty-one new parts, each with its own look: a saucer and an open frame, strider legs, mag skis and a snake track, an ion drive and a rocket rack, a tow winch, an oil tank and a cutting torch, heat tiles, a mirror-slick shell and a bumper ring, a scope dome and an open cockpit, and six bolt-ons (battery, fins, boost tank, coolant loop, patch kit, lucky flag).
+- Four new moves with them: Power Slide, Afterburn, Tow Line and Oil Trail.
+- Name your runners and save up to 24. Start from one of the four classics, or hit Surprise me.
+- Rookie, Seasoned and Champion rivals, like the Pit: the regulars keep their own machines and bring better parts.
+- Climbing was a little too good, so it costs some speed now. No part is a must-have.
+
 ## v0.297.0 — two new arenas (Dec 26, 2026)
 - **The Foundry** (prototype): conveyor belts carry whoever's on them toward the Crucible at the end of every round, unless someone pulls a lever and reverses them. Three crane hooks ride round overhead: grab one from a ledge. The ladle pours molten metal, with a warning, and the spill stays hot for two rounds. The Crucible boils over, steam blasts the lever ledges, and the belts go into overdrive.
 - **The Trash Compactor** (prototype): the walls close in twice, with a round's warning, until only the middle is left. Hit a jam button to stop them for a round (each works once). Junk piles anyone can climb, a gantry over the Sump, garbage chutes, a live wire, and Old Gulper, who lives down there.

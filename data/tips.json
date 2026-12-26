@@ -1668,6 +1668,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:runnerbuild",
+   "cat": "crew",
+   "title": "Building a runner",
+   "text": "Pick a part for every slot and watch the picture and the numbers change. What it rolls, walks or floats on decides which routes open up: climbers take the hull wall, jumpers leap gaps, floaters shrug off vents. Drives, tools and some bolt-ons bring moves, once a lap each. Start from one of the four ready-made runners or let it surprise you, then name it and save it. Every part and level is open in the prototype.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:pitagain",
    "cat": "crew",
    "title": "Rematch and watch again",

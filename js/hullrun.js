@@ -72,10 +72,10 @@ function genTrack(sum, tpl, H, seed) {
 /* ---- runners from parts ---- */
 function buildOf(H, r) { if (r.build && r.build.parts) return r.build; const c = H.chassis.find(x => x.id === r.chassis) || H.chassis[0]; return { preset: c.id, parts: Object.assign({}, c.parts || {}) }; }
 function runnerStats(H, build) { const P = id => (H.runnerParts || []).find(p => p.id === id), C = { speed: 1, grip: 1, air: 1, armor: 1, cool: 1, abilities: [], moves: [], tags: [], looks: {} };
-  const core = P((build.parts || {}).core); if (core) Object.assign(C, core.stats || {});
-  for (const sl in build.parts || {}) { const p = P(build.parts[sl]); if (!p) continue; C.looks[sl] = p.look; if (sl !== 'core') for (const k in p.stats || {}) C[k] = (C[k] || 0) + p.stats[k];
+  const mk = sl => Math.max(1, Math.min(3, (build.mk || {})[sl] || 1)) - 1, core = P((build.parts || {}).core); if (core) { Object.assign(C, core.stats || {}); if (mk('core')) { C.speed += 0.005 * mk('core'); C.armor += 0.04 * mk('core'); } }
+  for (const sl in build.parts || {}) { const p = P(build.parts[sl]); if (!p) continue; C.looks[sl] = p.look; if (p.start) C.start = p.start; if (sl !== 'core') for (const k in p.stats || {}) { const v = p.stats[k]; C[k] = (C[k] || 0) + (v > 0 ? v * (1 + 0.25 * mk(sl)) : v * (1 - 0.2 * mk(sl))); } if (sl !== 'core' && mk(sl)) C.grip += 0.004 * mk(sl);
     for (const a of p.abilities || []) if (!C.abilities.includes(a)) C.abilities.push(a); for (const m of p.moves || []) if (!C.moves.includes(m)) C.moves.push(m); for (const t of p.tags || []) if (!C.tags.includes(t)) C.tags.push(t); }
-  const pre = H.chassis.find(c => c.id === build.preset); if (pre) { C.moves = pre.moves.slice(); C.label = pre.label; C.colors = pre.colors; if (!build.parts || !build.parts.core) Object.assign(C, { speed: pre.speed, grip: pre.grip, air: pre.air, armor: pre.armor }); } else { C.label = 'Custom runner'; C.colors = build.colors || ['#8a929a', '#22252a']; }
+  const pre = H.chassis.find(c => c.id === build.preset); if (pre) { C.moves = pre.moves.slice(); C.label = pre.label; C.colors = pre.colors; if (!build.parts || !build.parts.core) Object.assign(C, { speed: pre.speed, grip: pre.grip, air: pre.air, armor: pre.armor }); } else { C.label = build.label || 'Custom runner'; C.colors = build.colors || ['#8a929a', '#22252a']; }
   for (const m of C.moves) for (const t of ((H.moves.find(x => x.id === m) || {}).tags || [])) if (!C.tags.includes(t)) C.tags.push(t); return C; }
 /* ---- a race ---- */
 function create(setup, H) {   // setup: { seed, laps, track | ship + template, cond, racers: [{ id, name, chassis | build, you, style, look }] }
@@ -85,7 +85,7 @@ function create(setup, H) {   // setup: { seed, laps, track | ship + template, c
   for (const s of TR.stretches) for (const w of s.ways) for (const p of w.pieces || []) R.pieces[p.uid] = { hp: p.hp, max: p.hp, state: 'intact' };
   setup.racers.forEach((r, i) => { const build = buildOf(H, r), C = runnerStats(H, build);
     R.racers.push({ id: r.id, name: r.name, chassis: build.preset || r.chassis || 'custom', build, you: !!r.you, style: r.style || 'push', look: r.look || null, colors: r.colors || null, mark: r.mark || null, num: r.num || null, t: i * 0.15, heat: 0, flow: 0, charges: {}, finished: false, place: null, mishaps: 0,
-      power: 100, boost: 0, glide: 0, item: null, item2: null, armed: false, ticks: H.rules.ticks || 3, grip: 0, u: -i * 0.03, hits: 0, shield: 0, turbo: 0, od: 0, warp: 0, wrecks: 0 });
+      power: 100, boost: C.startBoost ? Math.round(C.startBoost) : 0, glide: 0, item: C.start || null, item2: null, armed: false, ticks: H.rules.ticks || 3, grip: 0, u: -i * 0.03, hits: 0, shield: 0, turbo: 0, od: 0, warp: 0, wrecks: 0 });
     Object.defineProperty(R.racers[i], 'C', { value: C, enumerable: false, writable: true }); });
   newLap(R); say(R, 'start', {}); return R; }
 function Q(R) { return R.H.rules; }
@@ -155,7 +155,7 @@ function autoPlan(R, r) { const s = stretch(R), q = Q(R), crates = R.crates[s.id
   let move = null; const W = r.item && WP(R, r.item);
   if (W && r.armed && W.kind !== 'self') { const tgt = W.kind === 'ahead' || W.kind === 'hook' ? aheadOf(R, r, W.kind === 'hook' ? 3 : range(R)) : W.kind === 'behind' ? behindOf(R, r, range(R)) : W.kind === 'leader' ? (standings(R)[0] !== r) : W.kind === 'allahead' ? !!aheadOf(R, r, 99) : W.kind === 'near' ? (aheadOf(R, r, 2) || behindOf(R, r, 2)) : null; if (tgt) move = 'fire'; }
   if (!move) for (const m of CH(R, r).moves.filter(m => r.charges[m] > 0)) { const M = MV(R, m); if (!M) continue;
-    if ((M.kind === 'air' && best.w.air) || (M.kind === 'safe' && riskOf(R, r, best.w, thr, null) > 0.15) || (M.kind === 'self' && R.si === T(R).stretches.length - 1) || ((M.kind === 'ahead' || M.kind === 'draft' || M.kind === 'grab') && aheadOf(R, r)) || (M.kind === 'behind' && behindOf(R, r))) { move = m; break; } }
+    if ((M.kind === 'air' && best.w.air) || (M.kind === 'safe' && riskOf(R, r, best.w, thr, null) > 0.15) || (M.kind === 'self' && (M.heat ? r.heat + M.heat < 55 : R.si === T(R).stretches.length - 1)) || ((M.kind === 'ahead' || M.kind === 'draft' || M.kind === 'grab') && aheadOf(R, r)) || (M.kind === 'behind' && behindOf(R, r))) { move = m; break; } }
   if (!move && behindOf(R, r, 1.5)) { const C = CH(R, r); for (const p of best.w.pieces || []) { const ps = R.pieces[p.uid]; if (ps && ps.state !== 'rubble' && C.tags.some(t => p.tags.includes(t)) && rng(R) < 0.5) { move = 'wreck:' + p.uid; break; } } }
   return { throttle: thr, way: best.w.id, move }; }
 function autoMinors(R, r) { const s = stretch(R), q = Q(R);
@@ -216,7 +216,7 @@ function resolve(R) { if (R.done) return []; for (const r of standings(R)) if (!
       else if (W.kind === 'allahead') { e.targets = []; for (const x of live) if (x.t < r.t) { if (hit(x, r, W.label, W.icon, W.anim, W.time)) { x.armed = false; e.targets.push(x.id); } } }
       continue; }
     const M = MV(R, p.move); if (!M) continue; r.charges[p.move]--; e.moveLabel = M.label; e.anim = M.anim; say(R, 'move', { name: r.name, move: M.label });
-    if (M.kind === 'self') e.t += M.time; if (M.kind === 'air' && w.air) e.t *= 1 + M.time; if (M.kind === 'draft') { const a = aheadOf(R, r); if (a) { e.t *= 1 + M.time; e.target = a.id; } }
+    if (M.heat) r.heat = clamp(r.heat + M.heat, 0, 150); if (M.kind === 'self') e.t += M.time; if (M.kind === 'air' && w.air) e.t *= 1 + M.time; if (M.kind === 'draft') { const a = aheadOf(R, r); if (a) { e.t *= 1 + M.time; e.target = a.id; } }
     if (M.kind === 'ahead' || M.kind === 'grab') { const a = aheadOf(R, r); if (a) { hit(a, r, M.label, '💥', M.anim, M.time); e.target = a.id; if (M.self) e.t += M.self; } }
     if (M.kind === 'behind') { const b = behindOf(R, r); if (b) { hit(b, r, M.label, '💥', M.anim, M.time); e.target = b.id; } }
     if ((M.tags || []).length) for (const pp of w.pieces || []) if (pp.tags.some(t => M.tags.includes(t))) { hitPiece(R, s, w, pp.uid, 1, r, PE); break; } }
@@ -230,11 +230,11 @@ function resolve(R) { if (R.done) return []; for (const r of standings(R)) if (!
       e.cause = wh ? 'lost it in ' + wh.name + '’s ' + wh.what : e.crowd && roll < riskAdd[r.id] ? 'bumped by ' + R.racers.find(x => x.id === e.crowd).name : dp ? 'hit debris from the ' + dp.label.toLowerCase() : CAUSE[e.kind] || 'clipped the ' + s.label.toLowerCase();
       e.causeKind = wh ? 'weapon' : e.crowd && roll < riskAdd[r.id] ? 'bump' : 'track';
       if (e.causeKind === 'bump') say(R, 'bump', { name: r.name, other: R.racers.find(x => x.id === e.crowd).name, feature: s.label }); else say(R, 'mishap', { name: r.name, feature: s.label }); }
-    else { r.flow = Math.min(100, r.flow + q.flowPer); r.boost = clamp(r.boost + (q.boostPerClean || 0) + (TH.cleanBoost || 0), 0, 100); }
+    else { r.flow = Math.min(100, r.flow + q.flowPer); r.boost = clamp(r.boost + (q.boostPerClean || 0) + (TH.cleanBoost || 0) + (CH(R, r).boostGain || 0), 0, 100); }
     if (e.hazHits.length && !e.cause) { e.cause = 'caught by the ' + e.hazHits[0].label.toLowerCase(); e.causeKind = 'hazard'; }
     r.heat = Math.max(0, r.heat + TH.heat - q.coolPerStretch * (CH(R, r).cool || 1)); if (r.heat >= q.spinAt) { e.t += q.spinTime; r.heat = 50; e.spin = true; e.cause = e.cause || 'overheated and spun'; say(R, 'mishap', { name: r.name, feature: s.label }); }
     else if (r.heat >= 70 && !e.mishap) say(R, 'hot', { name: r.name });
-    r.power = clamp(r.power + (q.powerRegen || 0) + (cd.power || 0), 0, 100);
+    r.power = clamp(r.power + (q.powerRegen || 0) + (CH(R, r).powerGain || 0) + (cd.power || 0), 0, 100);
     if (crates[w.id] && (!r.item || !r.item2)) { const pos = ordF.indexOf(r.id) / Math.max(1, n0 - 1), B = q.tierBands || [0.34, 0.67], tier = pos < B[0] ? 'A' : pos < B[1] ? 'B' : 'C';
       const L = (R.H.weapons || []).filter(x => x.tier === tier || (tier === 'C' && x.tier === 'B' && rng(R) < 0.25)); const got = pick(R, L.length ? L : R.H.weapons).id;
       if (!r.item) { r.item = got; r.armed = false; } else r.item2 = got; e.pickup = got; e.tier = tier; delete crates[w.id]; say(R, 'pickup', { name: r.name, item: WP(R, got).label }); }

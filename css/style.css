@@ -1022,3 +1022,7 @@ body.calm .camdots i { animation: none; opacity: .7; }
 @media (max-width: 760px) { .pfh b { font-size: .72rem; } .pfhb { height: 10px; } .pfpop { width: 210px; font-size: .85rem; } #pfgo2 { bottom: 8px; min-height: 42px; padding: 6px 16px; font-size: .9rem; } #battle.pit2 .hrcams { top: 44px; } }
 /* v0.294: Pit parts in the builder */
 .pitline { display: block; color: #ffb98a; } .ppmoves { display: flex; flex-wrap: wrap; gap: 4px; } .ppmoves li { border: 1px solid #2b3a4a; border-radius: 8px; padding: 2px 8px; font-size: .85rem; } .ppbot { height: 170px; border-radius: 10px; background: radial-gradient(#2a2f38, #0c1016); margin-bottom: 6px; overflow: hidden; } .ppbot img { width: 100%; height: 100%; object-fit: contain; display: block; } .ppbot:empty { display: none; } .amdes { margin: 6px 0; }
+/* v0.298: the runner builder */
+.rbstats { display:grid; grid-template-columns:repeat(auto-fit, minmax(118px, 1fr)); gap:3px 10px; margin:4px 0; font-size:.88rem }
+.rbstats li { display:flex; justify-content:space-between; border-bottom:1px solid #ffffff18; padding:1px 0 }
+.pparena { text-align:left; display:block; width:100% }

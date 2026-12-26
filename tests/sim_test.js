@@ -5141,6 +5141,16 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(!bad, 'nobody ends up inside a wall, every fight ends, and they replay exactly'); ok(sq > 300 && len / 1400 > 5 && len / 1400 < 10, 'fights run ' + (len / 1400).toFixed(1) + ' rounds'); const off = Object.keys(C).filter(l => { const r = (W[l] || 0) / C[l]; return r < 0.3 || r > 0.7; }); ok(!off.length, 'every kind of legs can win in both ' + off.map(l => l + ' ' + Math.round(W[l] / C[l] * 100) + '%'));
   console.log('270 two new arenas ok');
 }
+// ---- 271. v0.298: runners built from parts ----
+{
+  const HR = require('../js/hullrun.js'), H = load('hullrun.json'), slots = H.runnerSlots.map(s => s.id), of = s => H.runnerParts.filter(p => p.slot === s), full = o => ({ parts: Object.assign({ core: 'core_dart', move: 'move_wheels', drive: 'drive_thruster', tool: 'tool_none', shell: 'shell_light', canopy: 'canopy_bubble' }, o) });
+  ok(H.runnerParts.every(p => slots.includes(p.slot) && p.look && p.about && (p.moves || []).every(m => H.moves.some(x => x.id === m)) && (!p.start || H.weapons.some(w => w.id === p.start))), 'every runner part has a slot, a look, a line about it, and real moves'); ok(slots.every(s => of(s).length >= 5), 'at least five parts to pick from in every slot: ' + slots.map(s => of(s).length));
+  const S1 = HR.runnerStats(H, full()), S3 = HR.runnerStats(H, Object.assign(full(), { mk: { core: 3, move: 3 } })); ok(S3.speed > S1.speed && S3.speed < S1.speed + 0.05, 'better levels help, a little'); ok(HR.runnerStats(H, full({ move: 'move_snake', drive: 'drive_vanes' })).abilities.sort().join() === 'climb,glide', 'parts open routes');
+  const R = HR.create({ seed: 4, laps: 1, ship: H.exemplar, template: 'keel', racers: [{ id: 'a', name: 'A', chassis: 'custom', build: full({ extra: 'ex_booster' }) }, { id: 'b', name: 'B', chassis: 'custom', build: full({ extra: 'ex_patch', drive: 'drive_rocket' }) }] }, H); ok(R.racers[0].boost === 50 && R.racers[1].item === 'hull_patch' && R.racers[1].C.moves.includes('afterburn'), 'bolt-ons do what they say');
+  let rs = 5; const rn = () => ((rs = (Math.imul(rs, 1103515245) + 12345) & 0x7fffffff) / 0x7fffffff), pk = a => a[Math.floor(rn() * a.length)], W = {}, C = {}; for (let g = 0; g < 900; g++) { const X = HR.create({ seed: g + 1, laps: 1 + g % 2, ship: H.exemplar, template: g % 2 ? 'keel' : 'topside', cond: H.conditions[g % H.conditions.length].id, racers: Array.from({ length: 6 }, (_, i) => ({ id: 'r' + i, name: 'R', chassis: 'custom', style: 'push', build: { parts: Object.fromEntries(slots.map(s => [s, pk(of(s)).id])) } })) }, H); while (!X.done) HR.resolve(X); HR.standings(X).forEach((r, i) => { for (const p of Object.values(r.build.parts)) { C[p] = (C[p] || 0) + 1; W[p] = (W[p] || 0) + 1 - i / 5; } }); }
+  const off = Object.keys(C).filter(p => W[p] / C[p] < 0.4 || W[p] / C[p] > 0.6); ok(!off.length, 'no runner part is a must-have or a dud ' + off.map(p => p + ' ' + Math.round(W[p] / C[p] * 100)));
+  console.log('271 runner parts ok');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);
