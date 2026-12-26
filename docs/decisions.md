@@ -85,7 +85,10 @@ How to keep it:
 - **The kids' dormitory is called the Wardroom.** For kids with no living parent, or whose parents live on another ship or colony.
 - **Herd repair:** on load, fertile animals of one breed with matching mutations combine; sterile ones and different mutations stay separate, with a Combine herds button.
 - **An alien people's feelings about you shift a little when you splice one of theirs,** up or down depending on the people.
-- Proposed, awaiting Mat: combining averages mutations by head count (bigger herd counts more), shown before you confirm, any number of animals can be moved; a guardian is treated as family but isn't blood, usually lives apart and can take the child in.
+- **Combining herds:** mutations average by head count (bigger herd counts more), shown before you confirm; you choose how many animals to move. Mat likes it as a fair way to join two mutation lines.
+- **Guardians:** family in every way but blood; usually live apart. If the player doesn't pick one, people the child spends time with volunteer. Close guardians ask to adopt.
+- **Adoptions come up naturally and the player approves them,** the way fleet service applications work, with a setting to let them through automatically.
+- **Animals in the DNA vault get a picture and a line of information.** Don't move or rework the menu.
 
 ### Dec 22, 2026 (the new main chat)
 - **Racing and Pit plan, agreed (Dec 24; Mat said go: build all four batches in a row, each pushed live as it passes its full test):**
