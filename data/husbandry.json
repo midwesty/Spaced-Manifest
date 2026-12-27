@@ -480,6 +480,7 @@
     "tamePerOutput": 0.03,
     "domesticAt": 0.8,
     "careNeedPer": 8,
+    "freezer": { "_note": "v0.306: thaw = cost for each animal taken out of the freezer.", "thaw": { "medicine": 1 } },
     "thawPer": 2,
     "thawCost": {
       "medicine": 2

@@ -1,5 +1,13 @@
 # Build log
 
+## v0.306.0 — the labs explain themselves (Dec 27, 2026)
+- **No more wasted doses.** Exposure stops at level 3 and says so, without taking an exotic. Every dose shows how close the next level is, and a second exposure reports its own level.
+- Doses build on what a herd was born with.
+- **The next generation has a count:** how many births to go, about how many days, and why if it has stalled (full pens, your limit, one animal, sterile, or poor health).
+- **Freeze herd animals:** any number, from This herd in Crew → Animals. They don't eat or age, and thaw back exactly as they were. The Freezer section shows everything you've kept.
+- **More labs, more jobs:** each mutation lab runs 2, or 3 at Mk III, and they add up. Each cloning lab grows 1, 2 or 3 clones at once at Mk I, II and III, even of the same animal.
+- **What each lab does:** one place that lists every animal lab, what's in use, and how to get more. Each lab's own card says it too.
+
 ## v0.305.0 — nobody grows up alone (Dec 26, 2026)
 - **The Wardroom** (new room): a home for children with no parent awake aboard, with bunks, toys and drawings on the walls. A grown-up sleeps there at night: crèche or childcare staff take turns, or a guardian does.
 - **Guardians:** pick one for a child, or wait, and someone they already spend time with may offer. A married couple do it together. Two children each at most, and the captain can be one.

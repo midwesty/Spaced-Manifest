@@ -5259,6 +5259,25 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(W.follow(ma).includes(k3), 'a child goes where their family goes'); W.setRule('ask', false); ok(S.wards.ask === false, 'the standing yes'); const B = freshSim(); B.load ? 0 : 0; ok(JSON.parse(JSON.stringify(S)).people.k3.takenIn > 0, 'it saves'); S.cfg.switches.wards = false; days(1); ok(!W.isWard(k2) && !W.requests().length, 'switched off');
   console.log('277 kids ok');
 }
+// ---- 278. v0.306: doses, lab slots, generations, the freezer ----
+{
+  const A = freshSim(); A.newGame(6); A.createCaptain({ first: 'T', last: 'C', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } }); const S = A.S, L = A.labs; for (const k of ['food', 'water', 'air', 'medicine', 'organics', 'metals', 'parts', 'exotics']) S.res[k] = 1e5;
+  for (const r of S.rooms) { r.built = true; r.cond = 100; } A.relink(); const spare = S.rooms.filter(r => A.isLinked(r) && !['bridge', 'reactor', 'cryo_bay', 'quarters'].includes(r.type)), put = (t, mk) => { const r = spare.pop(); ok(r, 'a room for ' + t); Object.assign(r, { type: t, size: 1, mk: mk || 1 }); return r; };
+  const pens = put('husbandry'); pens.size = 6; S.herds = []; const mk = (sp, n, o) => { const h = Object.assign({ id: S.uid++, src: 'earth', sp, count: n, tame: 1, health: 90 }, o); S.herds.push(h); return h; }, g = mk('goat', 6);
+  ok(/mutation lab/.test(A.mutateHerd(g.id, 'bioelectric')), 'needs a lab'); const m1 = put('mutation_lab'); ok(A.labSlots() === 2, 'one lab, two jobs'); const m2 = put('mutation_lab', 3); ok(A.labSlots() === 5, 'labs add up: ' + A.labSlots()); m2.type = 'workshop'; pens.mk = 3; ok(A.labSlots() === 3, 'nobody loses the old Mk III slot'); pens.mk = 1;
+  let X = L.dose(g.id, 'bioelectric'); ok(X.level === 0 && X.after === 1 && X.left === 1 && X.per === 30, 'the first dose reaches level 1'); const x0 = S.res.exotics; for (let i = 0; i < 4; i++) ok(A.mutateHerd(g.id, 'bioelectric') === '', 'dose ' + i); ok(L.dose(g.id, 'bioelectric').max && A.tiersOfHerd(g).bioelectric === 3 && S.res.exotics === x0 - 4, 'four doses to level 3'); ok(/Already at level 3/.test(A.mutateHerd(g.id, 'bioelectric')) && S.res.exotics === x0 - 4, 'a fifth is refused and costs nothing');
+  A.mutateHerd(g.id, 'glassform'); ok(/Glassform is level 1/.test(S.log.map(l => l.text || l.t || '').slice(-4).join()), 'a second exposure says its own level');
+  { const b = mk('sheep', 4); A.herdGenome(b).born = { cryonic: 2 }; X = L.dose(b.id, 'cryonic'); ok(X.level === 2 && X.at === 60 && X.left === 2, 'doses build on what they were born with'); }
+  S.protocols = [{ id: 9, name: 'p', steps: ['bioelectric', 'glassform'], from: g.id }]; ok(A.runProtocol(9, g.id) === '' && g.exposure.glassform === 60, 'a protocol skips what is already done');
+  // generations
+  let G = L.generation(g.id); ok(G.need === 6 && G.days > 0 && !G.why, 'the next generation has a count'); g.cap = 6; ok(/limit/.test(L.generation(g.id).why), 'stalled at the limit'); g.extra = 'eat'; ok(!L.generation(g.id).why, 'unless the extras go'); delete g.cap;
+  // clones
+  put('cloning_lab', 2); ok(L.cloneTanks() === 2 && A.startClone('earth:dog') === '' && A.startClone('earth:dog') === '' && S.cloneJobs.filter(j => !j.queued).length === 2, 'a Mk II lab grows two at once, even of the same animal');
+  // freezer
+  if (!A.roomOk('cryo_bay')) put('cryo_bay'); const T0 = JSON.stringify(A.tiersOfHerd(g)), born = A.herdGenome(g).born = { bioelectric: 2 }; ok(L.freeze(g.id, 2) === '' && g.count === 4 && S.cold.length === 1 && A.frozenTotal() === 2, 'two in the freezer'); ok(/Freeze between/.test(L.freeze(g.id, 9)), 'not more than there are'); const c = S.cold[0]; ok(L.thaw(c.id, 1) === '' && g.count === 5 && c.n === 1, 'one back into its own herd'); g.exposure.volcanic = 100; ok(L.thaw(c.id, 1) === '' && !S.cold.length && g.count === 5, 'if the herd has changed, it stays apart'); const h2 = S.herds[S.herds.length - 1]; ok(JSON.stringify(A.tiersOfHerd(h2)) === T0 && A.herdGenome(h2).born.bioelectric === 2 && h2.id !== g.id, 'with everything it had');
+  L.freeze(g.id, 5); A.herds.dnaDay(); ok(g.count === 0 && !A.herds.samples().some(s => s.kind === 'lost'), 'a frozen herd is not a lost one'); const cc = S.cold[0]; ok(L.thaw(cc.id, 5) === '' && S.herds.filter(h => h.id === g.id).length === 1 && S.herds.find(h => h.id === g.id).count === 5, 'and comes back as itself'); ok(L.rooms().every(r => r.does && r.of >= 0), 'every lab says what it does');
+  console.log('278 labs ok');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

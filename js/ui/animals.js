@@ -3,6 +3,7 @@
 import { D, S, SIM_sys, UI, bar, closeSheet, consequences, creatureSVG, deckName, esc, fitMark, focusSel, nameFor, openPerson, openStaffPicker, openVault, personCols, pic, pickOneButton, renderAll, renderMain, tip, toast } from '../ui.js';
 import { expChip, genomeLine, strainChip } from './art.js';
 import { breedsHTML, herdDeskHTML, herdTitle, wireHerdDesk } from './herds.js';
+import { doseRowHTML, freezerHTML, genLineHTML, labsGlanceHTML, wireLabs } from './labs.js';
 import { tankHTML, wireTank } from './tank.js';
 export { initAnimals, lineName, petStatusHTML, quirkLine, viewAnimals };
 /* ---------- the lab board (v0.30) ---------- */
@@ -31,8 +32,7 @@ function wireLabBoard(m) {
 }
 function herdPic(h, size) { const d = SIM.herdDef(h); return creatureSVG({ look: d.look, hues: d.hues, size: d.size, known: 3, desc: d.label }, size); }
 function herdTools(h, d, dom) {
-  const B = D.husbandry.breeding, mu = SIM.herdMut(h), tr = h.traits || {}, notes = [];
-  if (mu) notes.push(D.exposures.types.find(t => t.id === mu.type).name + ' changes, tier ' + mu.tier + ' (hardier, more productive)');
+  const B = D.husbandry.breeding, tr = h.traits || {}, notes = [];
   const shown = Object.entries(tr).filter(([, v]) => v > 0.05).map(([k, v]) => B.traits[k] + ' +' + v.toFixed(1)); if (shown.length) notes.push('Bred for: ' + shown.join(', '));
   if (h.src === 'hybrid') notes.push(h.hybrid.fertile ? 'Fertile hybrid: a new breed' : 'Sterile hybrid, like a mule');
   const others = S.herds.filter(o => o !== h && o.count && o.tame >= D.husbandry.herds.domesticAt);
@@ -45,10 +45,10 @@ function herdTools(h, d, dom) {
     <p class="muted" style="font-size:.8rem;margin:2px 0 6px">Herds breed on their own while there's pen room${h.cap ? '; this one stops at ' + h.cap : ''}.${h.lastCull ? ' Last cull: ' + h.lastCull + '.' : ''}</p>
     <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" data-cull="${h.id}">Slaughter one (+${Math.round(d.size * D.husbandry.herds.slaughterFood * (d.yieldMul || 1))} food)</button>${known.length ? `${sel('gft' + h.id, 'Give ' + (d.fertile === false ? 'one' : 'a pair') + ' to', known.map(pid => [pid, D.peoples.peoples.find(x => x.id === pid).name]))}<button class="btn small" data-gift="${h.id}">Give</button>` : ''}</div>
    </details>
-   ${genomeLine(h)}
+   ${genomeLine(h)}${genLineHTML(h)}
    <details style="margin-top:4px"><summary style="cursor:pointer;font-size:.88rem">Breeding, mutation, release</summary>
     <div class="row" style="gap:6px;margin-top:6px">${sel('fav' + h.id, 'Breed for', [['', 'nothing in particular'], ...Object.entries(B.traits).map(([k, v]) => [k, v])])}<button class="btn small" data-favor="${h.id}">Set</button></div>
-    ${SIM.roomOk ? '' : ''}<div class="row" style="gap:6px">${sel('mut' + h.id, 'Expose in the mutation lab', D.exposures.types.filter(t => t.id !== 'hollow').map(t => [t.id, t.name + ' (' + Object.entries(SIM.mutCost ? SIM.mutCost(h) : D.husbandry.breeding.mutate.cost).map(([k, v]) => v + ' ' + k).join(', ') + ')']))}<button class="btn small" data-mutate="${h.id}">Expose</button></div>${SIM.isJuvenile && SIM.isJuvenile(h) ? '<p class="muted" style="font-size:.82rem;margin:2px 0">🐣 A youngster: exposure costs less, works better, and causes no bad reactions while it grows.</p>' : ''}
+    ${doseRowHTML(h)}
     ${(h.expLog || []).length || (S.protocols || []).length ? `<div class="row" style="gap:6px;flex-wrap:wrap">${(h.expLog || []).length ? `<button class="btn small" data-prsave="${h.id}">📋 Save its exposures as a protocol</button>` : ''}${(S.protocols || []).length ? sel('prr' + h.id, 'Run a protocol', S.protocols.map(pr => [pr.id, (SIM.protocolProven(pr) ? '✔ ' : '') + pr.name + ' (' + pr.steps.length + ' steps)'])) + `<button class="btn small" data-prrun="${h.id}">Run</button>` : ''}</div>` : ''}
     ${dom && D.husbandry.breeding.splice && others.some(o => SIM.relation(h, o) === 'none') ? `<div class="row" style="gap:6px">${sel('spl' + h.id, 'Gene-splice with', others.filter(o => SIM.relation(h, o) === 'none').map(o => [o.id, SIM.herds.name(o) + ' (' + SIM.herdDef(o).cls + ', ' + Math.round(SIM.fertileOdds(h.id, o.id, true) * 100) + '% fertile)']))}<button class="btn small" data-splice="${h.id}">Splice</button></div><p class="muted" style="font-size:.8rem;margin:2px 0">Splicing joins two different kinds of body in the mutation lab (${esc(Object.entries(D.husbandry.breeding.splice.cost).map(([k, v]) => v + ' ' + k).join(', '))}): about a ${Math.round(SIM.spliceOdds() * 100)}% chance it takes, and it's usually sterile.</p>` : ''}
     ${dom && others.length ? `<div class="row" style="gap:6px">${sel('crs' + h.id, 'Crossbreed with', others.map(o => [o.id, SIM.herds.name(o) + (SIM.relation(h, o) === 'class' ? ' (same class' + (SIM.isBackcross && SIM.isBackcross(h.id, o.id) ? ', backcross' : '') + (SIM.fertileOdds ? ', ' + Math.round(SIM.fertileOdds(h.id, o.id) * 100) + '% fertile' : '') + ')' : SIM.relation(h, o) === 'family' ? ' (same family)' : ' (different class)')]))}<button class="btn small" data-cross="${h.id}">Try</button></div>${h.src === 'hybrid' && h.hybrid && !h.hybrid.fertile && D.husbandry.breeds.work ? (() => { const W = D.husbandry.breeds.work, why = SIM.fertWorkWhy(h.id); return `<div class="row" style="gap:6px;align-items:center"><button class="btn small" data-fertw="${h.id}"${why ? ' aria-disabled="true"' : ''} aria-label="Fertility work${why ? ': ' + esc(why) : ''}">🧬 Fertility work</button><span class="muted" style="font-size:.8rem">${W.days} days in the lab, ${Object.entries(W.cost).map(([k, v]) => v + ' ' + k).join(', ')}: a ${Math.round(W.chance * 100)}% chance this sterile line turns fertile.${why ? ' ' + esc(why) : ''}</span></div>`; })() : ''}${S.cfg.switches.labStages !== false && D.husbandry.breeding.stages ? `<p class="muted" style="font-size:.8rem;margin:2px 0">A cross goes to the lab: an embryo check in ${D.husbandry.breeding.stages.embryoDays} days, then gestation. Lab slots in use: ${SIM.labBusy()} of ${SIM.labSlots()}.</p>` : ''}` : ''}
@@ -105,7 +105,7 @@ function animalsNewHTML(herdCard, pets, careH, pensH, geneH, seedH) {
   const sec = (k, title, inner) => `<details class="card ansec" data-ansec="${k}"${(UI.anShut || {})[k] ? '' : ' open'}><summary><h3 style="display:inline;margin:0">${title}</h3></summary>${inner}</details>`;
   return `<h2 class="sr-only">Animals</h2><div class="row" style="justify-content:flex-end;margin-bottom:4px"><button class="btn small" id="anlayout">Old layout</button></div>
     <div class="angrid"><div class="anleft">${list}</div><div class="anright" aria-live="polite">${looseHTML()}${labJobsHTML()}${detail}${shelterHTML()}</div><div class="ancare">${careH}${pensH}</div></div>
-    ${SIM.ourBreeds().length ? sec('breeds', '📜 Our breeds and the registry', breedsHTML().replace('<section class="card"><h3 style="margin:0 0 4px">Our breeds</h3>', '<section>')) : ''}${sec('lab', '🔬 Lab bench', labBoardHTML())}${D.life && D.life.splice ? sec('tank', '👶 Gestation tank', tankHTML()) : ''}${sec('prot', '📋 Protocols', protocolsHTML())}${sec('gene', '🧬 Gene vault', geneH.replace('<section class="card"><h3 style="margin:0 0 4px">Gene vault</h3>', '<section>'))}${sec('seed', '❄ Seed vault', seedH.replace('<h3>Seed vault</h3>', ''))}`; }
+    ${SIM.ourBreeds().length ? sec('breeds', '📜 Our breeds and the registry', breedsHTML().replace('<section class="card"><h3 style="margin:0 0 4px">Our breeds</h3>', '<section>')) : ''}${sec('lab', '🔬 Lab bench', labBoardHTML())}${D.life && D.life.splice ? sec('tank', '👶 Gestation tank', tankHTML()) : ''}${sec('prot', '📋 Protocols', protocolsHTML())}${sec('gene', '🧬 Gene vault', geneH.replace('<section class="card"><h3 style="margin:0 0 4px">Gene vault</h3>', '<section>'))}${sec('cold', '❄ Freezer', freezerHTML())}${sec('labsg', '🧫 What each lab does', labsGlanceHTML())}${sec('seed', '🥚 Seed vault', seedH.replace('<h3>Seed vault</h3>', ''))}`; }
 function petStatusHTML(p) {   // v0.248: lost, minded, trained, bites; train and search buttons (wired by one document-level handler)
   const x = p.pet, L = D.husbandry.pets.life; if (!x || !L || S.cfg.switches.petLife === false) return ''; const bits = [];
   if (x.lost) bits.push(`<span class="warn">🐾 Lost ${x.lost.where ? 'at ' + esc(x.lost.where) : 'somewhere aboard'} (${Math.max(1, Math.round((S.t - x.lost.at) / SIM.DAY))} day${Math.round((S.t - x.lost.at) / SIM.DAY) <= 1 ? '' : 's'})</span> <button class="btn small" data-petsearch="${p.id}">Search for ${esc(x.name)}</button>`);
@@ -162,7 +162,7 @@ function viewAnimals(m) {
   { const vo = m.querySelector('#vaultopen'); if (vo) vo.onclick = () => openVault(); }
   const val = id => m.querySelector('#' + id).value;
   m.querySelectorAll('[data-favor]').forEach(b => b.onclick = () => { SIM.setFavor(+b.dataset.favor, val('fav' + b.dataset.favor)); toast('Breeders will favor that.'); renderMain(); });
-  m.querySelectorAll('[data-mutate]').forEach(b => b.onclick = () => { const e = SIM.mutateHerd(+b.dataset.mutate, val('mut' + b.dataset.mutate)); if (e) return toast(e); renderAll(); });
+  wireLabs(m);
   m.querySelectorAll('[data-hrule]').forEach(b => b.onclick = () => { const id = +b.dataset.hrule, e = SIM.setHerdRule(id, +val('cap' + id) || 0, val('ext' + id)); if (e) return toast(e); toast('Herd rule set.'); renderAll(); });
   m.querySelectorAll('[data-cull]').forEach(b => b.onclick = () => { const e = SIM.cullHerd(+b.dataset.cull, 1); if (e) return toast(e); AUDIO.play('click'); renderAll(); });
   m.querySelectorAll('[data-gift]').forEach(b => b.onclick = () => { const id = +b.dataset.gift, e = SIM.giftAnimal(id, val('gft' + id)); if (e) return toast(e); AUDIO.play('confirm'); renderAll(); });

@@ -1563,6 +1563,27 @@
    "_placeholder": true
   },
   {
+   "id": "panel:doses",
+   "cat": "crew",
+   "title": "Doses and levels",
+   "text": "One press is one dose for the whole herd. Points add up to level 1, 2 and 3, and the bar shows how close the next level is. Skilled people running mutation trials make each dose stronger. Different exposures stack, so keep an eye on strain.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:freezer",
+   "cat": "crew",
+   "title": "The freezer",
+   "text": "Animals from any herd can go in the cryo bay just as they are. They don’t eat, age or breed, and thaw back with every mutation. Good for a backup pair before you try something risky.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:labsglance",
+   "cat": "crew",
+   "title": "Which lab does what",
+   "text": "Every animal lab in one place: what it does, how much is in use, and how to get more. Mutation labs and cloning labs add up, so two do more at once than one.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:homes",
    "cat": "crew",
    "title": "Everyone needs a home",
