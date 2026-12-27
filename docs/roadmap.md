@@ -39,7 +39,7 @@ Updated: Dec 27, 2026 (v0.314).
 - **v0.315 Matches and minor moves:** items 1 to 3 above, plus the four phone and wording fixes under Small annoyances.
 - **v0.316 The runner garage** (prototype): the approved mockup; four new presets; Skimmer, Crawler, Grinder and Bounder touched up (third color, markings, more pieces, same shapes; Mat, Dec 27); saved runners kept. **STOP: Mat and his partner test.**
 - **v0.317 The Pit locker room** (prototype only; the Robotics Bay keeps its own builder): mockup in `archive/mockups/pit/`. The sharper robot drawing is shared, so AutoMachs look better everywhere, the bay included. Eight presets, Spar, arena and fight choices, saved designs kept.
-- **v0.318 Lighting trial:** the Pit arena and the race course only. Real shadows, shinier metal, richer color, with a Graphics setting (Full, Light, Off) and automatic step-down on slow devices. **STOP: Mat judges look and speed** before any walkable room (Bridge first), then other rooms, then the deck view last.
+- **v0.318** is now the first graphics push below (shared light kit, tried on the Pit and the race).
 
 ## The whole game to the mockups' look (Mat, Dec 27 14:52: he wants it; scoping, HOLDING, not greenlit)
 Measured Dec 27, nothing changed in the game: light alone on the real Bridge helps only a little, because the people and furniture are too simple. Work per frame: showcase ship's deck view 322 draws / 13k triangles; Bridge 136 / 5k; Pit mockup 473 / 73k (ran fine on Mat's iPhone, single screen, short session). A big, busy save still needs measuring.
@@ -52,7 +52,10 @@ Proposed order after v0.317, each its own push or two:
 5. Our ship's outside, craft, other ships, ship battles.
 6. Star map, planets, villages and colonies. 7. Animals and monsters. 8. Films, intro, reel. 9. Menus and panels to match.
 Risks: heat and battery in long phone sessions; several 3D views at once (live view plus main view); people unreadable when tiny on the deck; favorites looking different; dark scenes hurting readability; new 3D features built mid-way in the old style. Rules: a speed budget checked in every push, a restore point, Light and Off settings, one style page every model follows.
-To decide: drop the black ink outlines (the look decided for v0.3 is cel-shaded; the mockups aren't).
+**Mockups made Dec 27, waiting on Mat's approval** (copies in `archive/mockups/look/`): `crew.html` (13 crew today and new, on a finished Bridge) and `deck.html` (all four show ship decks, today and new). Approving them also approves losing the ink outlines.
+Learned: the new figure keeps the game's joints, so every pose and animation works unchanged; folding a deck's furniture into a few meshes means fewer separate draws than today, but about five times the triangles (441k against 91k with 83 crew), so it needs testing on a real phone.
+**Graphics setting (Mat asked for a switch back to low detail; Claude's proposal):** one set of new models with Full and Light (Light: no shadows or reflections, simpler crew); the old drawings stay behind a temporary "Classic" choice while the work is under way, then get removed so nothing has to be drawn twice. Flat 2D stays.
+**Menus:** mock up at their own stop, once the 3D they sit around is settled.
 
 ## The overnight run (Mat's idea, Dec 27 14:12; to scope with him, not greenlit)
 For a night when Mat can't test or scope: many small versions in a row, each tested. Two bodies of work:
