@@ -7,7 +7,8 @@ function make(C) {
   const classes = () => Object.keys(X().response), combos = () => (C.D.mlooks || {}).combos || [];
   function learnHerd(h) { const c = st(), T = C.tiersOfHerd(h), d = C.herdDef(Object.assign({ count: 1 }, h)), news = []; for (const t in T) { if (!c.t[t]) { c.t[t] = 1; news.push(t); } c.c[t + ':' + d.cls] = 1; } if (d.combo && !c.b[d.combo.id]) { c.b[d.combo.id] = 1; news.push('combo:' + d.combo.id); } return news; }
   function scan() {   // everything the ship has already done counts (older saves too)
-    const S = C.S, c = st(); if (!X()) return; for (const h of S.herds || []) if (h.count || h.exposure) try { learnHerd(h); } catch (e) {} for (const x of S.cold || []) try { learnHerd(x.h); } catch (e) {} for (const id in S.herdDna || {}) try { learnHerd(S.herdDna[id]); } catch (e) {}
+    const S = C.S, c = st(); if (!X()) return; for (const h of S.herds || []) if (h.count || h.exposure) try { learnHerd(h); } catch (e) {} for (const x of S.cold || []) try { learnHerd(x.h); } catch (e) {} for (const p of S.pens || []) for (const x of [p.a, p.b].concat(p.young || [])) if (x) try { learnHerd(Object.assign({}, p.line, { count: 1, exposure: x.ex || {}, genome: Object.assign({}, p.line.genome, { born: x.born || {} }) })); } catch (e) {}
+    for (const id in S.herdDna || {}) try { learnHerd(S.herdDna[id]); } catch (e) {}
     for (const k in S.genes || {}) { const g = S.genes[k]; if (g.kind === 'breed' && g.std) for (const t in g.std.tiers || {}) c.t[t] = 1; }
     for (const id of S.order || []) { const p = S.people[id]; if (!p || (!p.exposure && !p.bornT)) continue; for (const t in C.tiersOfPerson(p)) c.p[t] = 1; for (const m of C.mutations(p)) c.z[m.m.type + ':' + m.zone] = Math.max(c.z[m.m.type + ':' + m.zone] || 0, m.m.tier); } }
   const studied = cls => C.knownSpecies().some(s => (s.known || 0) >= 3 && C.classOf(s) === cls);   // studying one kind of body in the lab shows how all of them take exposure

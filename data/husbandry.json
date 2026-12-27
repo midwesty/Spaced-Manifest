@@ -691,10 +691,12 @@
       "cost": {
         "exotics": 1
       },
-      "ep": 30,
+      "perAnimals": 10, "ep": 30,
       "tierYield": 0.1,
       "tierHardy": 1
     },
+    "pens": { "_note": "v0.308: breeding pens. perBay = pens for each husbandry bay (perBayMk3 at Mk III); hold = young a pen keeps before the rule moves the weakest out. gapBase - fertility x gapPerFert = days between litters (never under gapMin; breeding staff shorten it). litter = [least, most] young by fertility 1 to 6. growPerSize = days to grow up for each size. inherit: chances with both parents at the same level (up = one level higher, up4 = from 4 to 5, down, lost), oneParent = chance when only one has it; perSkill and skillMax = what breeding staff add to up. traitDrift = how far bred traits move. sale: credits = base x size x (1 + perLevel x levels).", "_placeholder": true,
+      "perBay": 1, "perBayMk3": 2, "hold": 8, "gapBase": 18, "gapPerFert": 2, "gapMin": 5, "growPerSize": 3, "litter": [[1, 1], [1, 1], [1, 2], [2, 4], [3, 5], [3, 6]], "traitDrift": 0.3, "inherit": { "up": 0.2, "up4": 0.12, "down": 0.2, "lost": 0.05, "oneParent": 0.5, "perSkill": 0.01, "skillMax": 0.08 }, "sale": { "base": 20, "perLevel": 0.15 } },
     "release": {
       "min": 2,
       "fit": {

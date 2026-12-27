@@ -1,5 +1,15 @@
 # Build log
 
+## v0.308.0 — breeding pens (Dec 27, 2026)
+- **Herds are for producing. A breeding pair is for improving.** Press Pick a pair on any herd and two animals get their own pen: one pen for each husbandry bay, two at Mk III.
+- **Pick any two animals** and the game works out the job: the same kind is a breeding pair, related kinds are a cross, very different bodies are a splice. You see the odds and the cost first. This replaces the old Crossbreed and Splice menus.
+- **Expose just the pair,** for one exotic. A whole herd now takes 1 exotic for every 10 animals.
+- **See every baby:** picture, levels, strain and bred traits. Make the best ones the next parents, whenever you like. The pen keeps the best 8.
+- **Levels 4 and 5 can only be born.** Two level 3 parents have about a 20% chance of a 4.
+- **Set a goal** and a strain limit, and the game marks the young that hit it.
+- Extra young can join a herd, start their own, go in the freezer, become food, or be sold. Pick what happens to the weakest when a pen is full.
+- Pairs show in the animal list, and a litter that beats its parents lands in your inbox once.
+
 ## v0.307.0 — the mutation chart (Dec 27, 2026)
 - **A Mutation chart button in Crew → Animals** (and beside Expose): every exposure, what's good and bad about it, and how each kind of animal takes it, side by side or one kind at a time. A People page too.
 - **It starts blank and fills in** as you try exposures. Studying a species in the xenobiology lab shows how its kind takes all of them. Older ships get credit for everything they've already done.

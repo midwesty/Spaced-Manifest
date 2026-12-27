@@ -11,6 +11,7 @@ import { homeRowHTML, homesCardHTML, initHomes, ratesCardHTML, wireHomes, wireRa
 import { labLineHTML } from './ui/labs.js';
 import { lookEditorHTML, lookPreviewHTML, lookPreviewRun, openLookEditor, randomLook, wireLookEditor } from './ui/looks.js';
 import { initMoney, openMoney } from './ui/money.js';
+import { initPens, penInbox } from './ui/pens.js';
 import { openHullRun, openProtoPit, openProtos, openScrapPit } from './ui/racing.js';
 import { recHallHTML, recordsHTML, wireRecords } from './ui/records.js';
 import { initTank, mixRowsHTML } from './ui/tank.js';
@@ -1857,7 +1858,7 @@ function viewHealth(m) {
   tip('panel:health');
   if (isWide()) { const R = $('#wr'); if (R) { R.insertAdjacentHTML('beforeend', '<h3 class="wtitle">PREVENTION</h3>'); R.appendChild(m.querySelector('#hlvacc')); } }
 }
-initAnimals(); initTank(); initAboard(); initHomes(); initWards(); initChart();
+initAnimals(); initTank(); initAboard(); initHomes(); initWards(); initChart(); initPens();
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#flboard,#flchalnew'); if (!b || !S || !HOME.fleetBoard) return; e.preventDefault(); if (b.id === 'flboard') openFleetBoard(); else openChalNew(); });   // v0.202
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hlq1]'); if (!b || !S || !SIM.setQuarantine) return; e.preventDefault(); const p = S.people[b.dataset.hlq1]; SIM.setQuarantine(b.dataset.hlq1, !(p && p.quarantine)); AUDIO.play('click'); toast(p && p.quarantine ? '😷 ' + nameFor(p) + ' is in quarantine.' : 'Quarantine ended.'); if (UI.sheet && p) { closeSheet(true); openPerson(p.id); } });   // v0.200
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tankfor]'); if (!b || !S) return; e.preventDefault(); const pid = b.dataset.tankfor; UI.tank = UI.tank || {}; if (pid && UI.tank.a !== pid && UI.tank.b !== pid) { if (!UI.tank.a) UI.tank.a = pid; else UI.tank.b = pid; }   // v0.300: straight to the gestation tank from a cloning lab or a person's page
@@ -2048,7 +2049,7 @@ function crewAttention() {
 }
 function needsYou() { return inboxAll().filter(a => !a.under); }   // v0.167: everything waiting on you, every vessel; what's under way doesn't count
 function vesselNeeds() {   // this engine's own list (the one S and SIM point at)
-  return spaceAttention(true).map(a => ({ text: a.text, kind: a.kind, under: a.under || '', go: Object.assign({ tab: 'missions', sub: a.seg, colony: a.colony }, a.focus ? { focus: a.focus } : {}) })).concat(crewAttention()).concat(leaveItems(), wardItems(), amOfferItems(), amAskItems()); }
+  return spaceAttention(true).map(a => ({ text: a.text, kind: a.kind, under: a.under || '', go: Object.assign({ tab: 'missions', sub: a.seg, colony: a.colony }, a.focus ? { focus: a.focus } : {}) })).concat(crewAttention()).concat(leaveItems(), wardItems(), penInbox(), amOfferItems(), amAskItems()); }
 function asVessel(E, fn) { const s0 = S, m0 = window.SIM; try { S = E.S; window.SIM = E; return fn(); } finally { S = s0; window.SIM = m0; } }
 function vesselEngineOf(v) { return !v.id ? HOME : atHelm() && STA.id === v.id ? STA.X : stationEngine(v.id); }
 function inboxVessels() { const L = vesselList(); return L.length ? L : [{ kind: S && S.station ? 'station' : 'ship', id: '', name: S && S.station ? S.station.name : 'The ' + SIM.bareShip(S.shipName), here: true }]; }

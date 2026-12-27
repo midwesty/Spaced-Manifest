@@ -2,6 +2,21 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.308.0",
+   "date": "Dec 27, 2026",
+   "title": "breeding pens",
+   "items": [
+    "Herds are for producing. A breeding pair is for improving. Press Pick a pair on any herd and two animals get their own pen: one pen for each husbandry bay, two at Mk III.",
+    "Pick any two animals and the game works out the job: the same kind is a breeding pair, related kinds are a cross, very different bodies are a splice. You see the odds and the cost first. This replaces the old Crossbreed and Splice menus.",
+    "Expose just the pair, for one exotic. A whole herd now takes 1 exotic for every 10 animals.",
+    "See every baby: picture, levels, strain and bred traits. Make the best ones the next parents, whenever you like. The pen keeps the best 8.",
+    "Levels 4 and 5 can only be born. Two level 3 parents have about a 20% chance of a 4.",
+    "Set a goal and a strain limit, and the game marks the young that hit it.",
+    "Extra young can join a herd, start their own, go in the freezer, become food, or be sold. Pick what happens to the weakest when a pen is full.",
+    "Pairs show in the animal list, and a litter that beats its parents lands in your inbox once."
+   ]
+  },
+  {
    "v": "v0.307.0",
    "date": "Dec 27, 2026",
    "title": "the mutation chart",

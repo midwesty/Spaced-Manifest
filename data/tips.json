@@ -1570,6 +1570,20 @@
    "_placeholder": true
   },
   {
+   "id": "panel:pens",
+   "cat": "crew",
+   "title": "Breeding pens",
+   "text": "Herds are for producing. A breeding pair is for improving. Expose just the two of them, wait for a litter, and make the best young the next parents. The lab stops at level 3, but young can be born at 4 or 5. Set a goal and the game marks the ones that hit it. There’s no rush: the best always stay when a pen fills up.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:pair",
+   "cat": "crew",
+   "title": "Picking a pair",
+   "text": "Two of the same kind go to a breeding pen and always work. Two related kinds make a cross in the mutation lab, and two very different bodies make a splice. You see the odds and the cost before anything starts.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:doses",
    "cat": "crew",
    "title": "Doses and levels",

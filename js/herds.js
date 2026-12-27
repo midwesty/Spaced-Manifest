@@ -21,17 +21,17 @@ function make(C) {   // C: live S and D, and the simulation's own helpers
   const mates = id => { const h = herd(id); return h ? C.S.herds.filter(q => q !== h && q.count && q.src === h.src && q.sp === h.sp) : []; };
   function blend(from, to, n) {   // what the target herd turns into: every change averaged by head count, so the bigger herd counts more
     const a = herd(from), b = herd(to); n = Math.min(a.count, Math.max(1, Math.floor(n == null ? a.count : +n))); const m = b.count, w = (x, y) => (x * n + y * m) / (n + m), Ta = T(a), Tb = T(b), Ba = born(a), Bb = born(b), tiers = {}, bn = {}, ex = {};
-    for (const t of new Set([...Object.keys(Ta), ...Object.keys(Tb)])) { const v = Math.round(w(Ta[t] || 0, Tb[t] || 0)), bv = Math.min(v, Math.round(w(Ba[t] || 0, Bb[t] || 0))); if (v) { tiers[t] = v; if (bv) bn[t] = bv; if (v > bv) ex[t] = EP[v]; } }
+    for (const t of new Set([...Object.keys(Ta), ...Object.keys(Tb)])) { const bv0 = Math.round(w(Ba[t] || 0, Bb[t] || 0)), v = Math.min(Math.round(w(Ta[t] || 0, Tb[t] || 0)), Math.max(3, bv0)), bv = Math.min(v, bv0); if (v) { tiers[t] = v; if (bv) bn[t] = bv; if (v > bv) ex[t] = EP[v]; } }
     const tr = {}; for (const k of new Set([...Object.keys(a.traits || {}), ...Object.keys(b.traits || {})])) { const v = w((a.traits || {})[k] || 0, (b.traits || {})[k] || 0); if (v > 0.01) tr[k] = Math.round(v * 100) / 100; }
     const strain = C.strainOf(tiers, bn); return { n, count: n + m, tiers, born: bn, exposure: ex, traits: tr, strain, band: C.strainBand(strain) }; }
   const preview = (from, to, n) => { const why = combineWhy(from, to, n); if (why) return { why }; const X = blend(from, to, n), b = herd(to), d = C.herdDef(Object.assign({}, b, { count: X.count, exposure: X.exposure, traits: X.traits, genome: Object.assign({}, C.herdGenome(b), { born: X.born }) })); return Object.assign(X, { why: '', def: d }); };
-  function combine(from, to, n) { const why = combineWhy(from, to, n); if (why) return why; const a = herd(from), b = herd(to), X = blend(from, to, n), ga = C.herdGenome(a), gb = C.herdGenome(b), m = b.count, k = X.n, lin = {};
+  function combine(from, to, n, quiet) { const why = combineWhy(from, to, n); if (why) return why; const a = herd(from), b = herd(to), X = blend(from, to, n), ga = C.herdGenome(a), gb = C.herdGenome(b), m = b.count, k = X.n, lin = {};
     for (const [g, c] of [[ga, k], [gb, m]]) for (const s in g.lineage || {}) lin[s] = Math.round(((lin[s] || 0) + g.lineage[s] * c / (k + m)) * 10) / 10;
     b.genome = Object.assign({}, gb, { lineage: lin, born: X.born, genBirths: 0, gen: Math.max(gb.gen || 0, ga.gen || 0) }); b.exposure = X.exposure; b.traits = X.traits; b.health = Math.round((a.health * k + b.health * m) / (k + m)); b.tame = Math.min(1, Math.max(a.tame, b.tame));
     if (k >= m && a.quirks) b.quirks = [...new Set((b.quirks || []).concat(a.quirks))].slice(0, 3); if (!(a.juvUntil && b.juvUntil)) delete b.juvUntil; delete b.offered;
     b.count += k; a.count -= k; const na = name(a), nb = name(b);
     if (!a.count) { lose(a); C.S.herds = C.S.herds.filter(x => x !== a); for (const j of C.S.labJobs || []) if (j.kind !== 'person') for (const q of ['a', 'b', 'h']) if (j[q] === a.id) j[q] = b.id; for (const l of C.S.loose || []) if (l.from === a.id) l.from = b.id; }
-    C.log('🐾 ' + k + ' of the ' + na + ' joined the ' + nb + ': ' + b.count + ' in one herd now.', 'info'); return ''; }
+    if (!quiet) C.log('🐾 ' + k + ' of the ' + na + ' joined the ' + nb + ': ' + b.count + ' in one herd now.', 'info'); return ''; }
 
   /* ---------- breeds: a herd's design, made official ---------- */
   const keyOf = h => !h ? '' : h.breed && C.S.genes[h.breed] ? h.breed : h.src === 'hybrid' && C.S.genes['hybrid:' + h.sp] && !C.S.genes['hybrid:' + h.sp].line ? 'hybrid:' + h.sp : '';
