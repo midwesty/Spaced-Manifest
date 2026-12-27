@@ -18,6 +18,16 @@ Updated: Dec 26, 2026 (v0.305).
 2. **Give temper and hardiness a real job.** Today temper only matters while taming, hardiness mostly when releasing.
 3. Tuning after Mat's test: volunteer pay and trust, perk sizes, a herd dose at 1 exotic per 10, the pen's 8 places, 20% for a level 4, monster odds and recovery time.
 
+## Mat's notes, Dec 27 11:34 (scoping, NOT greenlit; on hold while he gathers more)
+1. **Children with adult habits** (bug, checked): `habitOf` and `habitsDay` have no age check, so a baby can show "A drink after shift" and gets its mood and health effect. No habits, gambling or money-sense line under 18.
+2. **Tank children and the Wardroom.** Mat: every spliced child goes to the ward, but a living parent aboard is much likelier to become the guardian; nobody asks permission for DNA, raising a child is different. Claude agrees; proposal: the donors get a few days to decide (kindness, family wish, feelings about it), yes = their child as now; no = Wardroom and guardians as today, the donor stays "donor" on the family line. Exceptions: the captain is asked; a couple who are together take the child home. Children already with a parent stay.
+3. **One people search everywhere.** Every picker has its own five quick filters. Give them all the Crew list's finder (people, department, skill, sex, age, state, favorites, sort). Two tools exist: `finderHTML` (Crew, Manifest, vault) and `peoplePicker` (26 uses).
+4. **Shape of a child of two alien peoples.** Today any mixed body is put on a human frame. Mat: alien × alien should choose from those species' own body styles; keep the upright version as a switch, for extra cost or risk. Claude's proposal: a Body shape choice (first parent's, second parent's, chance, Upright at extra exotics and lower odds). The creature drawing already takes body, limbs, extras and colors. Clothes, volunteer trials and monsters only work on the human frame today.
+5. **Tank page layout** (photo): on his PC the previews cover the third choice and the captions run under the buttons. Needs one column or a wider card.
+6. **Station supplies** (checked): supplies from a station to our ship or a settlement use distance ÷ 10 for days, ignore relays and need no craft (`openDrop`, `openShipDrop`). Mat: a relay trip should be 6 hours each way, and you should pick a ship. Claude's proposal: pick a craft (station's, ship's, or settlement's) with its cargo limit, flown like any other flight; or pay for a hired courier.
+7. **Stations don't know our relays** (bug, checked): `relayPoints()` reads the station's own list, and a station never gets our ship's or the fleet's relays (`S.fh` is empty there). So from the helm of a station (seed ships and headquarters ships too) every trip out is a slow flight, while the way back hops. Photo: Draane 11.3 days there, 6 hours back. Feed it the list like `extPull`.
+8. Small, from the photos: "the The Debt" and "The The Debt"; a stray full stop before "Room for"; babies listed under Who goes on a rescue.
+
 ## Small annoyances (fix as we go)
 - Phone: the 8× speed button wraps onto its own row.
 - Phone: the first tip covers CAM's walkthrough card on a new game, and the ship starts below the fold.
