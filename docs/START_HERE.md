@@ -75,7 +75,7 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 
 Keep this section current at the end of each batch.
 
-- **Version:** v0.316 (Dec 27, 2026). v0.315 matches in step and undo for minor moves; v0.316 the runner garage. Restore branch from before them: `restore-v0.314`.
+- **Version:** v0.316, live Dec 27, 2026 (16:32). v0.315 matches in step and undo for minor moves; v0.316 the runner garage. Restore branch from before them: `restore-v0.314`.
 - **Mat is testing:** v0.315–v0.316 with his partner (we stop here until he has), then v0.306–v0.314 (labs, chart, pens, trials, monsters, then this run), then v0.300–v0.305, then v0.296–v0.299 (multiplayer needs a second player), then v0.282–v0.290 (send from anywhere, Bridge and Quarters, follow prompts, 3D screens, seat and walking fixes, one TV with Room / Just me, Fleet Films, the v0.290 room/music/CAM fixes).
 - **Main chat:** a new main chat took over on Dec 22, 2026 after v0.290. It's the only one that pushes.
 - **Next (GO given Dec 27, with stops):** v0.317 the Pit's locker room, v0.318 the shared light kit, then people. Order and stops are in `docs/roadmap.md`.
