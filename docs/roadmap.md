@@ -29,7 +29,6 @@ Updated: Dec 27, 2026 (v0.316).
 
 ### Proposed pushes for the above (GO, Dec 27 15:33)
 - **STOP after v0.316: Mat and his partner test** (match timing, undo, the garage).
-- **v0.318** is now the first graphics push below (shared light kit, tried on the Pit and the race).
 
 ## The whole game to the mockups' look (Mat, Dec 27 14:52: he wants it; scoping, HOLDING, not greenlit)
 Measured Dec 27, nothing changed in the game: light alone on the real Bridge helps only a little, because the people and furniture are too simple. Work per frame: showcase ship's deck view 322 draws / 13k triangles; Bridge 136 / 5k; Pit mockup 473 / 73k (ran fine on Mat's iPhone, single screen, short session). A big, busy save still needs measuring.

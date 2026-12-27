@@ -5,7 +5,7 @@
 (function (root) {
 'use strict';
 const T = root.THREE; if (!T) { root.RUNNERS = {}; return; }
-const lam = c => new T.MeshLambertMaterial({ color: c }), glow = (c, o) => new T.MeshBasicMaterial({ color: c, transparent: o != null, opacity: o == null ? 1 : o, depthWrite: o == null });
+const lam = c => root.LOOK.std(c, 0.45, 0.3), glow = root.LOOK.glow;
 function runnerModel(C, you) { const L = C.looks || {}, col = C.colors || ['#8a929a', '#22252a'], g = new T.Group(), body = new T.Group(); g.add(body);
   const m1 = lam(col[0]), m2 = lam(col[1]), m3 = lam(col[2] || col[1]), dark = lam(0x1a1c20), metal = lam(0x9aa4ad), P = { legs: [], wheels: [], vanes: [], hover: [], blades: null, saw: null, glow: null, spring: null, arms: [], mats: [m1, m2, m3, metal, dark], body };
   const add = (geo, m, x, y, z, par) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); (par || body).add(o); return o; };
@@ -32,7 +32,7 @@ function runnerModel(C, you) { const L = C.looks || {}, col = C.colors || ['#8a9
   if (L.shell === 'plated') for (const z of [0.42, -0.42]) { const pl = add(new T.BoxGeometry(0.9, 0.3, 0.05), m2, -0.05, lift + 0.05, z); for (const x of [-0.35, 0.3]) add(new T.SphereGeometry(0.035, 6, 4), metal, x, 0.05, z > 0 ? 0.03 : -0.03, pl); }
   else if (L.shell === 'tiles') { for (let i = 0; i < 4; i++) for (const z of [0.4, -0.4]) for (let j = 0; j < 2; j++) add(new T.BoxGeometry(0.2, 0.15, 0.04), (i + j) % 2 ? dark : m2, -0.42 + i * 0.23, lift - 0.04 + j * 0.17, z); }
   else if (L.shell === 'ring') { const q = add(new T.TorusGeometry(0.72, 0.11, 10, 30), dark, 0, lift + 0.02, 0); q.rotation.x = Math.PI / 2; q.scale.set(1.15, 0.8, 1); for (let k = 0; k < 8; k++) add(new T.BoxGeometry(0.1, 0.24, 0.16), m2, Math.cos(k * 0.785) * 0.83, lift + 0.02, Math.sin(k * 0.785) * 0.58).rotation.y = -k * 0.785; }
-  else if (L.shell === 'slick') { for (const z of [0.4, -0.4]) { const f = add(new T.SphereGeometry(0.3, 14, 10), new T.MeshPhongMaterial({ color: col[1], shininess: 120, specular: 0xffffff }), -0.1, lift + 0.02, z); f.scale.set(1.9, 0.5, 0.25); } }
+  else if (L.shell === 'slick') { for (const z of [0.4, -0.4]) { const f = add(new T.SphereGeometry(0.3, 14, 10), root.LOOK.std(col[1], 0.12, 0.7), -0.1, lift + 0.02, z); f.scale.set(1.9, 0.5, 0.25); } }
   else add(new T.BoxGeometry(0.3, 0.32, 0.04), m2, -0.62, topY + 0.1, 0);
   // canopy
   if (L.canopy === 'bubble') add(new T.SphereGeometry(0.24, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), glow(0x9fe8ff, 0.6), 0.12, topY - 0.04, 0);

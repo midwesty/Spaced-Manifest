@@ -438,6 +438,7 @@ def seg_arcade(pg, name):
             pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
             if pg.locator('.sheet-back').count(): errors.append(f'{name}: Esc did not close the TV panel over the fight')
         pg.evaluate("UI_DEBUG.pfNow && UI_DEBUG.pfNow.close && UI_DEBUG.pfNow.close()"); pg.wait_for_selector('#ppgo', timeout=5000)
+        pg.evaluate('UI_DEBUG.settings.lowRes = true')   # v0.318: the first fight was in Full 3D; the rest run in Light, which is quicker here
         pg.click('#ppopen'); pg.wait_for_selector('.benchback [data-go]')   # v0.317: the locker room
         if pg.locator('.gstage canvas').count() != 1 and pg.evaluate('V3D.ok'): errors.append(f'{name}: the locker room has no 3D view')
         if pg.locator('[data-go]').count() < 8: errors.append(f'{name}: the locker room is missing presets')
@@ -450,7 +451,7 @@ def seg_arcade(pg, name):
         if 'Test Clank' not in pg.inner_text('#ppswap'): errors.append(f'{name}: locker room: saving a robot did not list it')
         if not pg.evaluate("UI_DEBUG.settings.amDesigns.some(x => x.name === 'Test Clank' && x.parts.arms === 'arms_hook' && x.mk.arms === 2)"): errors.append(f'{name}: locker room: the save is wrong')
         pg.click('#ppgo'); pg.wait_for_selector('#pfgo', timeout=8000); pg.evaluate("UI_DEBUG.pfNow.skipIntro()"); pg.wait_for_function("!UI_DEBUG.pfNow.debug().intro", timeout=20000)   # v0.296: take off, rematch, watch it again
-        pg.evaluate("document.querySelector('[data-pfmv=takeoff]').click()"); pg.wait_for_timeout(150)
+        pg.wait_for_selector('[data-pfmv=takeoff]', timeout=20000, state='attached'); pg.evaluate("document.querySelector('[data-pfmv=takeoff]').click()"); pg.wait_for_timeout(150)
         if 'Take off' not in pg.inner_text('#pfgo'): errors.append(f'{name}: Pit: Take off is not in the Go button')
         for i in range(30):
             if pg.locator('#pfclose').count(): break
@@ -487,7 +488,8 @@ def seg_arcade(pg, name):
         after = pg.evaluate("JSON.stringify([UI_DEBUG.T.home().S.pitStats || null, UI_DEBUG.T.home().S.hr || null, UI_DEBUG.T.home().S.res.credits])")
         if before != after: errors.append(f'{name}: a prototype fight touched the save')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
-    except Exception as ex: errors.append(f'{name}: Prototypes: {ex}')
+    except Exception as ex:
+        import traceback; errors.append(f'{name}: Prototypes: {ex} at ' + '|'.join(l.strip()[:160] for l in traceback.format_exc().split(chr(10)) if 'browser.py' in l))
 
 def seg_money_cam(pg, name):
     try:   # v0.275: the money breakdown

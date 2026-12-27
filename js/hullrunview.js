@@ -10,11 +10,11 @@ const reduced = () => !!(root.matchMedia && root.matchMedia('(prefers-reduced-mo
 const SHAPE = { skimmer: '▲', crawler: '●', grinder: '■', bounder: '◆', magpie: '✚', longshanks: '▼', bonfire: '✹', eel: '≈' };
 const ink = cs => { cs = cs || ['#cccccc']; const lum = c => { const n = parseInt(String(c).slice(1), 16); return (n >> 16 & 255) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11; }; return cs.find(c => lum(c) > 80) || '#cccccc'; };   // a racer's color that reads on a dark panel
 const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
-const lam = c => new T.MeshLambertMaterial({ color: c }), glow = (c, o) => new T.MeshBasicMaterial({ color: c, transparent: o != null, opacity: o == null ? 1 : o, depthWrite: o == null });
+const LK = root.LOOK, lam = LK ? LK.lam : null, glow = LK ? LK.glow : null;
 const SC = 3, DHT = 1.4, OFF = 0.2;   // OFF: every stretch's stop line sits a fifth of the way in (js/hullcourse.js)   // world units per hull cell; deck height in cells (as the hull model)
 function label(text, col) { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'); x.fillStyle = 'rgba(8,10,16,.78)'; x.beginPath(); x.roundRect ? x.roundRect(2, 8, 252, 48, 14) : x.rect(2, 8, 252, 48); x.fill();
   x.strokeStyle = col || '#e8eef6'; x.lineWidth = 3; x.stroke(); x.font = 'bold 28px sans-serif'; x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, 33, 240);
-  const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true })); s.scale.set(2.4, 0.6, 1); s.renderOrder = 5; return s; }
+  const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true, toneMapped: false })); s.scale.set(2.4, 0.6, 1); s.renderOrder = 5; return s; }
 // ---- runner machines: js/runners.js ----
 const runnerModel = root.RUNNERS.model, animRunner = root.RUNNERS.anim;
 function scuff(m, amount) { const P = m.userData.parts; if (!P) return; const k = Math.min(1, amount);   // race wear: darker paint, scorch marks, a tilt (cosmetic)
@@ -44,16 +44,17 @@ function open(o) {   // o: { R, H, HR (engine), me, announce, sound, music, done
   let V = null;
   if (T && root.V3D && root.V3D.ok) try {
     const host = el.querySelector('#hrstage'), cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'width:100%;height:100%;display:block;touch-action:none'; host.prepend(cv);
-    const r3 = new T.WebGLRenderer({ canvas: cv, antialias: true }); r3.setPixelRatio(Math.min(2, root.devicePixelRatio || 1)); r3.setClearColor(0x04050a);
-    const scene = new T.Scene(), cam = new T.PerspectiveCamera(58, 1, 0.1, 3000); scene.add(new T.AmbientLight(0xb8c4ff, 0.6)); const sun = new T.DirectionalLight(0xfff0d8, 1.05); sun.position.set(-40, 60, 25); scene.add(sun); const sun2 = new T.DirectionalLight(0x8fb8ff, 0.45); sun2.position.set(30, -50, -20); scene.add(sun2); scene.add(new T.HemisphereLight(0x8fb8ff, 0x302418, 0.35));
-    { const g = new T.BufferGeometry(), n = 1100, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, b = Math.random() * 3.14, rr = 900; p[i * 3] = Math.cos(a) * Math.sin(b) * rr; p[i * 3 + 1] = Math.cos(b) * rr; p[i * 3 + 2] = Math.sin(a) * Math.sin(b) * rr; } g.setAttribute('position', new T.BufferAttribute(p, 3)); scene.add(new T.Points(g, new T.PointsMaterial({ color: 0xcfd8ff, size: 1.5, sizeAttenuation: false }))); }
-    const planet = new T.Mesh(new T.SphereGeometry(160, 32, 20), lam(0x3a5a8a)); planet.position.set(-260, -220, -420); scene.add(planet);
+    const r3 = new T.WebGLRenderer({ canvas: cv, antialias: true }); r3.setPixelRatio(root.GFXPR ? root.GFXPR() : Math.min(2, root.devicePixelRatio || 1)); r3.setClearColor(0x04050a); LK.stage(r3, 1.0);
+    // v0.318: the shared light: a hard sun with shadows that follow the action, light off the planet underneath, a painted sky
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(58, 1, 0.1, 3000); LK.env(r3, scene, [[-4, 2.4, 3.5, 4, 3, 0xffe6c4], [4, 1, -4, 5, 1.4, 0x3f6fae], [0, -2.8, 0, 8, 8, 0x7a3a20], [2, 2.8, 1, 2, 1, 0x9fb8e0]]);
+    const sun = LK.key(scene, { color: 0xffe3bd, power: 2, from: [-46, 62, 30], size: 26, bias: 0.05 }), sun2 = new T.DirectionalLight(0xff9a5a, 0.85); sun2.position.set(20, -50, -20); scene.add(sun2); const rim = new T.DirectionalLight(0x6fb0ff, 0.7); rim.position.set(40, 14, -50); scene.add(rim, new T.HemisphereLight(0x7a9ad0, 0x3a2418, 0.78));
+    scene.add(LK.sky(1500, 2600)); const planet = LK.giant(300, new T.Vector3(-4600, 6200, 3000)); planet.position.set(-380, -420, -640); scene.add(planet); const sunS = LK.halo(0xffe0b0, 420, 1); sunS.position.set(-700, 940, 455); scene.add(sunS);
     const world = new T.Group(); world.scale.setScalar(SC); scene.add(world);
     const W2 = v => world.localToWorld(v.clone());   // grid space → world
     // the hull: the real ship's model, or the practice loop's schematic hull
     let shipObj = null; try { shipObj = o.shipModel ? o.shipModel() : null; } catch (e) { console.warn('hull running ship model:', e); }
     const blinkers = [], nozzles = [];
-    if (shipObj) { shipObj.position.set(0, 0, 0); world.add(shipObj); }
+    if (shipObj) { LK.upgrade(shipObj); shipObj.position.set(0, 0, 0); world.add(shipObj); }
     else { const hm = lam(0x5e6266), hd = lam(0x3c4044), hb = new T.Mesh(new T.BoxGeometry(28, 1.6, 10), hm); hb.position.set(16, -0.82, 10); world.add(hb);
       for (let i = 3; i <= 29; i += 1.33) { const l = new T.Mesh(new T.BoxGeometry(0.04, 0.02, 10), hd); l.position.set(i, -0.01, 10); world.add(l); }
       for (const z of [7.3, 10, 12.7]) { const nz = new T.Mesh(new T.CylinderGeometry(0.73, 1, 1.33, 16, 1, true), lam(0x2a2c30)); nz.rotation.z = Math.PI / 2; nz.position.set(1.4, -0.5, z); world.add(nz); const fl = new T.Mesh(new T.ConeGeometry(0.66, 2.3, 16, 1, true), glow(0x7fb8ff, 0.45)); fl.rotation.z = Math.PI / 2; fl.position.set(-0.3, -0.5, z); world.add(fl); nozzles.push(fl); }
@@ -67,7 +68,7 @@ function open(o) {   // o: { R, H, HR (engine), me, announce, sound, music, done
     // a route drawn as a flat ribbon on the plating, with chevrons when it's yours
     const ribbon = (c, wdt, col, lift) => { const pos = [], idx = []; const n = Math.max(2, Math.ceil(c.len * 3)); for (let i = 0; i <= n; i++) { const q = pointAt(c, i / n), side = q.t.clone().cross(q.n).normalize().multiplyScalar(wdt / 2), up = q.n.clone().multiplyScalar(lift);
         const a = q.p.clone().add(up).add(side), b = q.p.clone().add(up).sub(side); pos.push(a.x, a.y, a.z, b.x, b.y, b.z); if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); } }
-      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return new T.Mesh(g, new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false })); };
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return new T.Mesh(g, new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false, toneMapped: false })); };
     const ways = {}; TR.stretches.forEach((s, si) => s.ways.forEach(w => { const key = s.id + '|' + w.id, c = curves[key], K = WK[w.kind] || {}, col = new T.Color(K.color || '#8a929a');
       const rib = ribbon(c, 0.62, col, 0.04), edge = ribbon(c, 0.08, col.clone().lerp(new T.Color(0xffffff), 0.4), 0.06); world.add(rib); world.add(edge);
       const chev = []; for (let k = 0; k < 5; k++) { const cm = new T.Mesh(new T.ConeGeometry(0.16, 0.3, 3), glow(col.getHex(), 0)); world.add(cm); chev.push(cm); }
@@ -77,11 +78,11 @@ function open(o) {   // o: { R, H, HR (engine), me, announce, sound, music, done
     const lines = TR.stretches.map((s, si) => { const q = q3(HC.line(si)), side = q.t.clone().cross(q.n).normalize(), g = new T.Group(), up = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(q.t, q.n, side)); g.position.copy(q.p); g.quaternion.copy(up); world.add(g);
       if (!si) { for (let a = 0; a < 2; a++) for (let k = -5; k <= 5; k++) { const sq = new T.Mesh(new T.BoxGeometry(0.16, 0.02, 0.16), glow((k + a + 6) % 2 ? 0x111111 : 0xffffff)); sq.position.set(a * 0.16, 0.05, k * 0.16); g.add(sq); }
         for (const z of [-1.05, 1.05]) { const po = new T.Mesh(new T.BoxGeometry(0.1, 1.7, 0.1), lam(0x9aa4ad)); po.position.set(0, 0.85, z); g.add(po); } const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const x = cv.getContext('2d'); x.fillStyle = '#14181f'; x.fillRect(0, 0, 512, 96); for (let k = 0; k < 32; k++) for (const y of [0, 80]) { x.fillStyle = (k + (y ? 1 : 0)) % 2 ? '#fff' : '#111'; x.fillRect(k * 16, y, 16, 16); } x.fillStyle = '#f0a63a'; x.font = '900 50px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('START · FINISH', 256, 50);
-        const mt = new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv) }); for (const ry of [Math.PI / 2, -Math.PI / 2]) { const b = new T.Mesh(new T.PlaneGeometry(2.2, 0.42), mt); b.position.set(ry > 0 ? 0.06 : -0.06, 1.72, 0); b.rotation.y = ry; g.add(b); } }
+        const mt = new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv), toneMapped: false }); for (const ry of [Math.PI / 2, -Math.PI / 2]) { const b = new T.Mesh(new T.PlaneGeometry(2.2, 0.42), mt); b.position.set(ry > 0 ? 0.06 : -0.06, 1.72, 0); b.rotation.y = ry; g.add(b); } }
       const bar0 = new T.Mesh(new T.BoxGeometry(0.1, 0.02, 1.9), glow(0xffffff, 0.25)); bar0.position.set(si ? 0 : -0.18, 0.045, 0); g.add(bar0); return bar0; });
     // hangar and docking routes run through a clear tube on the plating
     TR.stretches.forEach(s => s.ways.forEach(w => { if (w.kind !== 'tunnel' && w.kind !== 'duct') return; const c = curves[s.id + '|' + w.id], n = Math.max(3, Math.round(c.len * 0.66 / 0.7)); for (let i = 0; i <= n; i++) { const q = pointAt(c, 0.3 + 0.62 * i / n), r = new T.Mesh(new T.TorusGeometry(0.62, 0.035, 6, 18, Math.PI), lam(0xb48fd6)); r.position.copy(q.p); r.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(q.t.clone().cross(q.n).normalize(), q.n, q.t.clone().negate())); world.add(r);
-        if (i < n) { const q2 = pointAt(c, 0.3 + 0.62 * (i + 0.5) / n), L = c.len * 0.62 / n, tb = new T.Mesh(new T.CylinderGeometry(0.6, 0.6, L, 16, 1, true, 0, Math.PI), new T.MeshLambertMaterial({ color: 0xb48fd6, transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false })); const sd = q2.t.clone().cross(q2.n).normalize(); tb.position.copy(q2.p); tb.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(q2.n, q2.t, q2.n.clone().cross(q2.t).normalize())); void sd; world.add(tb); } } }));
+        if (i < n) { const q2 = pointAt(c, 0.3 + 0.62 * (i + 0.5) / n), L = c.len * 0.62 / n, tb = new T.Mesh(new T.CylinderGeometry(0.6, 0.6, L, 16, 1, true, 0, Math.PI), LK.std(0xb48fd6, 0.2, 0.1, { transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false })); const sd = q2.t.clone().cross(q2.n).normalize(); tb.position.copy(q2.p); tb.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(q2.n, q2.t, q2.n.clone().cross(q2.t).normalize())); void sd; world.add(tb); } } }));
     // ship parts working as hazards
     const hazards = []; TR.stretches.forEach(s => s.ways.forEach(w => (w.hazards || []).forEach(h => { const q = atWay(s.id + '|' + w.id, h.at || 0.5), side = q.t.clone().cross(q.n).normalize(), at = q.p.clone().add(side.clone().multiplyScalar(0.55)), g = new T.Group(); g.position.copy(at); g.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), q.n); world.add(g);
       const add = (geo, m, x, y, z) => { const ob = new T.Mesh(geo, m); ob.position.set(x, y, z); g.add(ob); return ob; }; const H0 = { s, w, h, g, q, at, side, warn: null, drones: [] };
@@ -133,7 +134,7 @@ function open(o) {   // o: { R, H, HR (engine), me, announce, sound, music, done
         if (F.fade) { if (F.m.material) F.m.material.opacity = Math.min(1, (1 - k) * 3); continue; }
         if (F.v) { if (F.g) F.v.y -= F.g * dt; F.m.position.addScaledVector(F.v, dt); if (F.grow) F.m.scale.setScalar(1 + k * F.grow); F.m.material.opacity = 0.7 * (1 - k); } } };
     // runners and their name tags
-    const meshes = {}, tags = {}; R.racers.forEach(r => { const C = chOf(r), X = statsOf(r), m = runnerModel(Object.assign({}, X, { colors: C.colors || X.colors, mark: C.mark, num: C.num }), r.id === ME); m.scale.setScalar(0.95); scene.add(m); meshes[r.id] = m;
+    const meshes = {}, tags = {}; R.racers.forEach(r => { const C = chOf(r), X = statsOf(r), m = runnerModel(Object.assign({}, X, { colors: C.colors || X.colors, mark: C.mark, num: C.num }), r.id === ME); m.scale.setScalar(0.95); scene.add(m); meshes[r.id] = m; { const gl = m.userData.parts && m.userData.parts.glow; if (gl) { const s = LK.halo(gl.material.color.getHex(), 2.4, 0.7); s.position.copy(gl.position); m.userData.parts.body.add(s); } }
       const tg = label((r.id === ME ? '★ ' : '') + (SHAPE[C.id] || '◇') + ' ' + r.name.replace(/^(The|Old) /, '').split(' ')[0], ink(C.colors)); tg.scale.set(1.5, 0.38, 1); scene.add(tg); tags[r.id] = tg; });
     const pos = {}; R.racers.forEach((r, i) => { pos[r.id] = { u: r.u, side0: ((i % 3) - 1) * 0.26, side: ((i % 3) - 1) * 0.26, hop: 0, spin: 0, moving: false, air: false, roll: 0, wall: 0 }; });
     const frameOf = (id, u) => q3(HC.pos(u, si => (st.wayOf[id] || {})[TR.stretches[si].id]));   // only ever on a route they've really picked, or on the way to the next line
@@ -165,12 +166,12 @@ function open(o) {   // o: { R, H, HR (engine), me, announce, sound, music, done
     cv.addEventListener('wheel', e => { e.preventDefault(); free.zoom = Math.max(0.4, Math.min(3, free.zoom * (e.deltaY > 0 ? 1.1 : 0.9))); free.t = performance.now(); }, { passive: false }); const PINCH = root.SHOW.pinch(cv, k => { free.drag = null; free.zoom = Math.max(0.4, Math.min(3, free.zoom * k)); });
     const sizeF = () => { const w = host.clientWidth, h = host.clientHeight; r3.setSize(w, h, false); cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); };
     sizeF(); root.addEventListener('resize', sizeF);
-    let raf = 0, last = performance.now(), clock = 0, ambT = 0;
+    LK.cast(scene); let raf = 0, last = performance.now(), clock = 0, ambT = 0;
     const frame = () => { raf = requestAnimationFrame(frame); const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt; const calm = reduced();
       if (!st.podium) for (const id in pos) { place(id); animRunner(meshes[id], clock, pos[id].moving && !calm, pos[id].air); }
       else st.podium.tick(dt, clock);
       if (!free.drag && now - free.t > 2500 && (free.yaw || free.pitch)) { const e = calm ? 1 : Math.min(1, dt * 2); free.yaw -= free.yaw * e; free.pitch -= free.pitch * e; if (Math.abs(free.yaw) < 0.002 && Math.abs(free.pitch) < 0.002) { free.yaw = 0; free.pitch = 0; } }
-      if (st.cut) { C.cut(); st.cut = false; } if (st.shake) { C.shake(st.shake); st.shake = 0; } C.update(cam, applyFree(camGoal()), dt);
+      if (st.cut) { C.cut(); st.cut = false; } if (st.shake) { C.shake(st.shake); st.shake = 0; } C.update(cam, applyFree(camGoal()), dt); sun.follow(C.l);
       if (!calm) { for (const B of blinkers) B.b.visible = Math.sin(clock * 3 + B.ph) > -0.2; for (const n of nozzles) n.scale.set(1, 1 + Math.sin(clock * 20) * 0.08, 1);
         for (const H0 of hazards) { if (H0.drones.length) H0.drones.forEach((d, i) => { const a = clock * 1.6 + i * 2.1; d.position.set(Math.cos(a) * 0.7, 0.6 + Math.sin(a * 2) * 0.1, Math.sin(a) * 0.7); }); if (H0.beam) H0.beam.material.opacity = 0.08 + Math.abs(Math.sin(clock * 2)) * 0.1; if (H0.barrel) H0.barrel.parent.rotation.y = Math.sin(clock * 0.8 + H0.at.x) * 0.9; if (H0.orb) H0.orb.material.opacity = 0.5 + Math.random() * 0.5;
           if (H0.warn) { H0.warn.material.opacity = 0.45 + Math.sin(clock * 8) * 0.35; H0.warn.scale.setScalar(1 + Math.sin(clock * 4) * 0.12); } }

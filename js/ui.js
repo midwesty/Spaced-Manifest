@@ -382,6 +382,7 @@ function roomSoundTick() {   // v0.191: room sounds follow the deck camera; capt
     if (UI.settings.captions && (keys.length || ev) && D.audio.ambience) { if (!cap) { cap = document.createElement('div'); cap.className = 'deckcap'; cap.setAttribute('aria-hidden', 'true'); host.appendChild(cap); } cap.textContent = ev + keys.map(k => '[' + ((D.audio.ambience[k] || {}).caption || k) + ']').join(' '); cap.hidden = false; }
     else if (cap) cap.hidden = true; } catch (e) {} }
 setInterval(roomSoundTick, 400);
+window.GFXLIGHT = () => !!UI.settings.lowRes;   // v0.318: Light 3D graphics (js/lightkit.js asks)
 window.GFXPR = () => UI.settings.lowRes ? Math.min(1, window.devicePixelRatio || 1) * 0.75 : Math.min(2, window.devicePixelRatio || 1);   // v0.226: the Lighter 3D setting
 function legTime(d) { return d < 1.5 ? Math.max(1, Math.round(d * 24)) + ' hours' : Math.round(d * 10) / 10 + ' days'; }
 function legText(lg) {   // v0.272: one way of saying how a trip goes: a relay hop, a hop and a short flight, or the long way
@@ -4410,7 +4411,7 @@ function viewMenu(m) {
    <label class="row" style="gap:6px;min-height:40px">Hot Dose cutaways <select id="shdcut">${[['big', 'Big moments only'], ['every', 'Every move'], ['off', 'Off']].map(([k, l]) => `<option value="${k}"${(st.hdCut || 'big') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sroompop"${st.roomPops === false ? '' : ' checked'} style="width:22px;height:22px"> Pop-up when a fleetmate opens their bar (invites always pop up)</label>
    <div class="row" style="gap:6px;margin:6px 0"><button class="btn small" id="smictest">🎙 Mic test (voice notes)</button><span class="muted small">Pick how voice notes record, if they sound wrong.</span></div>
-   <label class="row" style="min-height:40px"><input type="checkbox" id="slowres"${st.lowRes ? ' checked' : ''} style="width:22px;height:22px"> Lighter 3D (lower resolution in the Game Room, pool, battles and the live view; smoother on phones)</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="slowres"${st.lowRes ? ' checked' : ''} style="width:22px;height:22px"> Light 3D graphics (no shadows or reflections, lower resolution; smoother on phones and older computers). Changes show the next time a 3D screen opens.</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spaper"${st.paperPop ? ' checked' : ''} style="width:22px;height:22px"> Open The Daily Gale each morning</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sevs"${st.eventSlow !== false ? ' checked' : ''} style="width:22px;height:22px"> Slow to 1× while an event plays out</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spw"${st.pauseWarn !== false ? ' checked' : ''} style="width:22px;height:22px"> Pause when sensors warn of a hazard</label>

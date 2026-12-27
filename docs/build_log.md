@@ -1,5 +1,11 @@
 # Build log
 
+## v0.318.0 — real light for the Pit and the race (Dec 27, 2026)
+- **The Pit and Hull Running have real light:** shadows, reflections on metal, spotlights with beams, and a flash when something big lands. The Pit's floor is concrete and its walls are plated steel.
+- **Races run under a hard sun** with a painted sky and a giant planet below. Your route's color stays bright whatever the light.
+- **Light 3D graphics** in Settings (it was Lighter 3D) now also turns off shadows and reflections and uses simpler materials. Your old choice is kept, and changes show the next time a 3D screen opens.
+- This is the light the rest of the 3D will use as it's redone.
+
 ## v0.317.0 — the locker room, and sharper robots (Dec 27, 2026)
 - **AutoMachs are redrawn everywhere:** joints, pistons, panels, working hands, saws that spin and chains that swing. They breathe, look around, step as they walk and swing when they hit. That covers the deck, the Pit, the Robotics Bay's crew and the films.
 - **The Pit prototype has a locker room,** built like the runner garage: your robot on a stand by the gate, steps in any order, picture cards, bars that show the change, and Undo. Cards say when a part brings a new move.

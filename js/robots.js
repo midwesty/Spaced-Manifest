@@ -3,7 +3,7 @@
    with reflections. ROBOTS.anim(g, time, hit, walk): breathing, looking about, whirring; hit 0 to 1 is a swing; walk steps. V3D.robot is this. */
 (function(root){'use strict';const T=root.THREE;if(!T){root.ROBOTS={};return}const hx=c=>new T.Color(c);
 function make(o){o=o||{};const mk=o.rich?1:.3;const g=new T.Group(),B=new T.Group();g.add(B);const C=o.colors||['#8e938a','#5a5f58'];
-const std=(c,r=.5,m=.35,x)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m*mk,envMapIntensity:.55},x)),gl=(c,a=1)=>new T.MeshBasicMaterial({color:c,transparent:a<1,opacity:a,depthWrite:a>=1,toneMapped:false});
+const std=(c,r=.5,m=.35,x)=>root.LOOK.std(c,r,m*mk,Object.assign({envMapIntensity:.55},x)),gl=(c,a=1)=>new T.MeshBasicMaterial({color:c,transparent:a<1,opacity:a,depthWrite:a>=1,toneMapped:false});
 const m1=std(C[0],.42,.3),m2=std(C[1],.5,.35),m3=std(C[2]||'#f1e6d0',.5,.2),dk=std('#25211e',.7,.4),st=std('#b4bbc2',.28,.9),rb=std('#16130f',.95,0);
 const P={arms:[],legs:[],spin:[],glow:[],hang:null,flames:[],head:null,B};
 const add=(geo,m,x=0,y=0,z=0,p=B,rx=0,ry=0,rz=0)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);q.rotation.set(rx,ry,rz);p.add(q);return q};
