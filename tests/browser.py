@@ -454,12 +454,20 @@ def seg_arcade(pg, name):
                 pg.evaluate("document.querySelector('#pfauto').click()"); pg.wait_for_selector('#pfskip, #pfclose', timeout=10000); pg.evaluate("(document.querySelector('#pfskip') || {click(){}}).click()"); pg.wait_for_selector('#pfgo, #pfclose', timeout=20000)
             if ar == 'compactor' and not pg.evaluate("UI_DEBUG.pfNow.F.sqN > 0"): errors.append(f'{name}: the compactor walls never moved')
             pg.screenshot(path=f'{SHOTS}/{name}_5q_{ar}.png'); pg.evaluate("UI_DEBUG.pfNow.close()"); pg.wait_for_selector('#ppgo', timeout=8000)
-        pg.keyboard.press('Escape'); pg.wait_for_timeout(200); pg.evaluate("UI_DEBUG.openProtos()"); pg.wait_for_selector('#prhr'); pg.click('#prhr'); pg.wait_for_selector('[data-rbs="move"]')   # v0.298: the runner builder, a race in it, and a rematch
-        for sl, pt in (('move', 'move_strider'), ('extra', 'ex_booster')): pg.select_option(f'[data-rbs="{sl}"]', pt); pg.wait_for_timeout(150)
-        if 'leaps gaps' not in pg.inner_text('.rbench'): errors.append(f'{name}: runner builder: new legs did not open their route')
-        pg.fill('#rbname', 'Test Comet') if pg.locator('.rbdes[open]').count() else (pg.click('.rbdes summary'), pg.wait_for_timeout(100), pg.fill('#rbname', 'Test Comet')); pg.click('#rbsave'); pg.wait_for_timeout(250)
-        if 'Test Comet' not in pg.inner_text('.rbdes'): errors.append(f'{name}: runner builder: saving a runner did not list it')
-        pg.screenshot(path=f'{SHOTS}/{name}_5q_runnerbuild.png'); pg.evaluate("document.querySelector('[data-hrlaps=\"1\"]').click()"); pg.wait_for_timeout(150); pg.evaluate("document.querySelector('#hrstart').click()"); pg.wait_for_selector('#hrgo', timeout=10000); pg.wait_for_function("!(document.querySelector('#hrcount') || {}).textContent", timeout=20000)
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(200); pg.evaluate("UI_DEBUG.openProtos()"); pg.wait_for_selector('#prhr'); pg.click('#prhr'); pg.wait_for_selector('#rbopen'); pg.click('#rbopen'); pg.wait_for_selector('.benchback [data-go]')   # v0.316: the garage, a race in what we built, and a rematch
+        if pg.locator('.gstage canvas').count() != 1 and pg.evaluate('V3D.ok'): errors.append(f'{name}: the garage has no 3D view')
+        if pg.locator('[data-go]').count() < 8: errors.append(f'{name}: the garage is missing presets')
+        for sl, lab in (('move', 'Strider legs (2)'), ('extra', 'Boost tank')): pg.click(f'[data-gs="{sl}"]'); pg.locator('[data-go]', has=pg.locator(f'b:text-is("{lab}")')).click(); pg.wait_for_timeout(150)
+        good = pg.evaluate("document.querySelector('#ggood').textContent")
+        if 'gaps and deck steps' not in good.lower(): errors.append(f'{name}: garage: new legs did not open their route: {good}')
+        pg.click('[data-gs="tool"]'); was = pg.evaluate("document.querySelector('#gbars').textContent"); pg.click('[data-gmk="3"]'); pg.locator('[data-go]').nth(1).click(); pg.wait_for_timeout(100)
+        if pg.evaluate("document.querySelector('#gbars').textContent") == was: errors.append(f'{name}: garage: the bars did not move')
+        pg.click('#gundo'); pg.click('#gundo'); pg.click('#grun'); pg.wait_for_timeout(200); pg.click('#grun')
+        pg.click('[data-gs="name"]'); pg.fill('#gwho', 'Test Comet'); pg.fill('#gnum', '42'); pg.click('#gsave'); pg.wait_for_timeout(150); pg.click('[data-gs="preset"]')
+        if 'Test Comet' not in pg.inner_text('#gcards'): errors.append(f'{name}: garage: saving a runner did not list it')
+        pg.screenshot(path=f'{SHOTS}/{name}_5q_runnerbuild.png'); pg.keyboard.press('Escape'); pg.wait_for_selector('#hrstart')
+        if pg.locator('.benchback').count() or 'Test Comet' not in pg.inner_text('.rbench'): errors.append(f'{name}: garage: Escape did not go back to the race with our runner')
+        pg.evaluate("document.querySelector('[data-hrlaps=\"1\"]').click()"); pg.wait_for_timeout(150); pg.evaluate("document.querySelector('#hrstart').click()"); pg.wait_for_selector('#hrgo', timeout=10000); pg.wait_for_function("!(document.querySelector('#hrcount') || {}).textContent", timeout=20000)
         if pg.evaluate("(UI_DEBUG.hrNow.R.racers.find(r => r.you) || {}).boost") != 50: errors.append(f'{name}: the race did not use the runner we built')
         for _ in range(120):
             if pg.locator('#hrclose').count(): break

@@ -111,7 +111,8 @@
    ],
    "colors": [
     "#4fc2b2",
-    "#22252a"
+    "#22252a",
+    "#f0a63a"
    ],
    "parts": {
     "core": "core_dart",
@@ -120,7 +121,8 @@
     "tool": "tool_launcher",
     "shell": "shell_light",
     "canopy": "canopy_bubble"
-   }
+   },
+   "mark": "stripe"
   },
   {
    "id": "crawler",
@@ -136,7 +138,8 @@
    ],
    "colors": [
     "#b5562b",
-    "#2e2a26"
+    "#2e2a26",
+    "#e3b23c"
    ],
    "parts": {
     "core": "core_pod",
@@ -145,7 +148,8 @@
     "tool": "tool_grabber",
     "shell": "shell_plated",
     "canopy": "canopy_visor"
-   }
+   },
+   "mark": "check"
   },
   {
    "id": "grinder",
@@ -161,7 +165,8 @@
    ],
    "colors": [
     "#e3b23c",
-    "#2e2a26"
+    "#2e2a26",
+    "#c8612f"
    ],
    "parts": {
     "core": "core_brick",
@@ -170,7 +175,8 @@
     "tool": "tool_plow",
     "shell": "shell_plated",
     "canopy": "canopy_cage"
-   }
+   },
+   "mark": "band"
   },
   {
    "id": "bounder",
@@ -186,7 +192,8 @@
    ],
    "colors": [
     "#9b59b6",
-    "#f0d040"
+    "#f0d040",
+    "#4fc2b2"
    ],
    "parts": {
     "core": "core_drum",
@@ -195,7 +202,128 @@
     "tool": "tool_cutter",
     "shell": "shell_light",
     "canopy": "canopy_bubble"
-   }
+   },
+   "mark": "twin"
+  },
+  {
+   "id": "magpie",
+   "label": "Magpie",
+   "about": "Steals a tow, then slips past.",
+   "speed": 1.01,
+   "grip": 0.98,
+   "armor": 0.95,
+   "air": 1.12,
+   "moves": [
+    "power_slide",
+    "tow_line"
+   ],
+   "colors": [
+    "#e8e6df",
+    "#1d2a4a",
+    "#4fb8ff"
+   ],
+   "parts": {
+    "core": "core_saucer",
+    "move": "move_wheels",
+    "drive": "drive_ion",
+    "tool": "tool_winch",
+    "shell": "shell_slick",
+    "canopy": "canopy_scope",
+    "extra": "ex_fins"
+   },
+   "mark": "twin",
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "longshanks",
+   "label": "Longshanks",
+   "about": "Two long legs and a torch: steps over trouble, burns through the rest.",
+   "speed": 1.01,
+   "grip": 0.95,
+   "armor": 0.95,
+   "air": 1.2,
+   "moves": [
+    "gap_leap",
+    "slipstream"
+   ],
+   "colors": [
+    "#c8612f",
+    "#2e2a26",
+    "#f1e6d0"
+   ],
+   "parts": {
+    "core": "core_drum",
+    "move": "move_strider",
+    "drive": "drive_thruster",
+    "tool": "tool_torch",
+    "shell": "shell_tiles",
+    "canopy": "canopy_cage",
+    "extra": "ex_cooler"
+   },
+   "mark": "band",
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "bonfire",
+   "label": "Bonfire",
+   "about": "All rocket, very little sense.",
+   "speed": 1.03,
+   "grip": 0.95,
+   "armor": 0.82,
+   "air": 1,
+   "moves": [
+    "power_slide",
+    "afterburn",
+    "oil_trail"
+   ],
+   "colors": [
+    "#d6312b",
+    "#22252a",
+    "#f0d040"
+   ],
+   "parts": {
+    "core": "core_truss",
+    "move": "move_skis",
+    "drive": "drive_rocket",
+    "tool": "tool_tank",
+    "shell": "shell_light",
+    "canopy": "canopy_open",
+    "extra": "ex_booster"
+   },
+   "mark": "stripe",
+   "proto": true,
+   "_placeholder": true
+  },
+  {
+   "id": "eel",
+   "label": "Eel",
+   "about": "Low, jointed and stuck to the hull like glue.",
+   "speed": 0.99,
+   "grip": 1.04,
+   "armor": 1,
+   "air": 0.9,
+   "moves": [
+    "wall_skitter"
+   ],
+   "colors": [
+    "#8a9a6a",
+    "#2a2f22",
+    "#f0a63a"
+   ],
+   "parts": {
+    "core": "core_pod",
+    "move": "move_snake",
+    "drive": "drive_turbine",
+    "tool": "tool_cutter",
+    "shell": "shell_ring",
+    "canopy": "canopy_visor",
+    "extra": "ex_battery"
+   },
+   "mark": "check",
+   "proto": true,
+   "_placeholder": true
   }
  ],
  "moves": [

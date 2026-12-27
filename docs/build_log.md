@@ -1,5 +1,15 @@
 # Build log
 
+## v0.316.0 — the runner garage (Dec 27, 2026)
+- **A real garage for the Hull Running prototype.** Your runner stands on a turntable in a working shop and never leaves the screen. Two arms weld on whatever you change.
+- **Jump between the steps in any order.** Parts are picture cards, the bars show what a change does before and after you make it, and Undo goes back up to 40 changes.
+- **Four new ready-made runners:** Magpie, Longshanks, Bonfire and Eel.
+- **Skimmer, Crawler, Grinder and Bounder touched up:** a third color, markings and a lot more detail, same shapes. The regulars' runners get the detail too.
+- Run it puts your runner on the rollers. Compare puts another runner's numbers beside yours.
+- Your number is yours to pick, and shows in the race.
+- Saved runners are kept, and show as cards beside the ready-made ones. The garage remembers the last one you had.
+- From the fleet lobby, Change my runner goes straight to the garage and back.
+
 ## v0.315.0 — matches in step, and minor moves you can take back (Dec 27, 2026)
 - **Both screens start each round together.** The host sends a round the moment it's worked out, with a start time on it, and everyone counts down to the same moment. A slow phone plays the round as soon as it arrives.
 - **No more lost check-ins.** During a match your game asks the hub more often while it's waiting for somebody, and goes straight back if something new came up. It skips the ship picture until the match is over.

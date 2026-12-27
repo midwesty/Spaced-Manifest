@@ -237,7 +237,7 @@ function shipView(container, opts) {
     }
     r.render(scene, cam);
   }
-  function loop() { if (!alive) return; raf = requestAnimationFrame(loop); if (!cv.isConnected || document.hidden) return; frame(); }
+  function loop() { if (!alive) return; raf = requestAnimationFrame(loop); if (!cv.isConnected || document.hidden || covered()) return; frame(); }
   // picking + drag to pan
   const ray = new T.Raycaster(), v = new T.Vector2(); let down = null;
   cv.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, pan }; });
@@ -348,7 +348,7 @@ function exterior(container, mode, opts) {
     if (FXL) { const nw = performance.now(), dt = Math.min(0.1, (nw - tl) / 1000); tl = nw; FXL.tick(dt); const sk = FXL.shake; if (sk > 0) cam.position.add(new T.Vector3((Math.random() - 0.5) * sk * 0.4, (Math.random() - 0.5) * sk * 0.4, 0)); const tn = FXL.tint; scene.background.copy(BG0); if (tn) scene.background.lerp(new T.Color(tn.color), tn.a); }
     r.render(scene, cam);
   }
-  function loop() { if (!alive) return; raf = requestAnimationFrame(loop); if (!cv.isConnected || document.hidden) return; frame(); }
+  function loop() { if (!alive) return; raf = requestAnimationFrame(loop); if (!cv.isConnected || document.hidden || covered()) return; frame(); }
   loop();
   return { canvas: cv, playEvent(spec) { if (!FXL) return; const fwd = new T.Vector3(); cam.getWorldDirection(fwd); const c = cam.position.clone().add(fwd.clone().multiplyScalar(14)).add(new T.Vector3(0, -2, 0));
       FXL.setShip({ center: c, size: new T.Vector3(10, 3, 10), point: h => c.clone().add(new T.Vector3(((h.cell || [0, 0])[0] % 7) - 3, ((h.cell || [0, 0])[1] % 3) - 1, 0)) }); FXL.play(Object.assign({}, spec, { dirVec: fwd.clone(), shields: 0 })); },
@@ -635,7 +635,7 @@ function hullView(container, SIM, opts) {
     if (FXL) { const nowF = performance.now(), dtF = Math.min(0.1, (nowF - (FXL._t || nowF)) / 1000); FXL._t = nowF; FXL.tick(dtF); const sk = FXL.shake; if (sk > 0) cam.position.add(new T.Vector3((Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk)); const tn = FXL.tint; scene.background.copy(BG); if (tn) scene.background.lerp(new T.Color(tn.color), tn.a); }
     r.render(scene, cam);
   }
-  function loop() { if (!alive) return; raf = requestAnimationFrame(loop); if (!cv.isConnected || document.hidden) return; frame(); }
+  function loop() { if (!alive) return; raf = requestAnimationFrame(loop); if (!cv.isConnected || document.hidden || covered()) return; frame(); }
   loop();
   return {
     canvas: cv,
@@ -928,6 +928,7 @@ function rigUp(g, MK, o) {
     else if (z === 'head') to = P.y < nkY + 0.02 && !(P.z > 0.08 && P.y > 0.8 + lift) ? torso : head;
     const A = abs.get(to); m.position.set(P.x - A[0], P.y - A[1], P.z - A[2]); to.add(m); });
   g.userData.rig = { torso, head, hipL, hipR, knL, knR, shL, shR, elL, elR, haL, haR, hipY }; return g; }
+const covered = () => !!document.querySelector('.benchback');   // v0.316: a full-screen builder is in front of the ship: don't draw what nobody can see
 const V3DX = { look: 'new' };
 /* Poses. t is time in seconds; gait carries how this person moves (stride, lean, limp, swing, speed); act is what they're doing: { pose, anim }. */
 function pose(f, mode, t, gait, act) {
@@ -1160,7 +1161,7 @@ function systemView(container, SIM, opts) {
   cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(14, Math.min(140, dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
   let lastW = 0, broke = null;
   function frame() {
-    if (!alive) return; raf = requestAnimationFrame(frame); if (!cv.isConnected || document.hidden || cv.dataset.lost) return;
+    if (!alive) return; raf = requestAnimationFrame(frame); if (!cv.isConnected || document.hidden || covered() || cv.dataset.lost) return;
     if (![dist, yaw, pitch, pan.x, pan.y, pan.z, focus.x, focus.y, focus.z].every(Number.isFinite)) { pan.set(0, 0, 0); focus.set(0, 0, 0); dist = 60; yaw = 0.6; pitch = 0.75; }
     try { frame1(); } catch (e) { if (!broke) { broke = e; console.error('star map:', e); if (opts.onBroke) opts.onBroke(e); } }
   }
@@ -1318,7 +1319,7 @@ function townView(container, SIM, opts) {
     for (const [x, y] of g.cells) { const b = new T.Mesh(new T.BoxGeometry(0.94, 0.8, 0.94), m); b.position.set(x + 0.5 - n / 2, 0.4, y + 0.5 - n / 2); ghost.add(b); } }
   let lastW = 0, last = performance.now();
   function frame() {
-    if (!alive) return; raf = requestAnimationFrame(frame); if (!cv.isConnected || document.hidden || cv.dataset.lost) return;
+    if (!alive) return; raf = requestAnimationFrame(frame); if (!cv.isConnected || document.hidden || covered() || cv.dataset.lost) return;
     const [w, h] = size(); if (w !== lastW) { lastW = w; cam.aspect = w / h; cam.updateProjectionMatrix(); }
     const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; const P = grp.userData.paths || [], N = grp.userData.size || 20;
     if (!calm()) for (const wk of walkers) { const tx = wk.to[0] + 0.5 - N / 2, tz = wk.to[1] + 0.5 - N / 2, dx = tx - wk.f.position.x, dz = tz - wk.f.position.z, dd = Math.hypot(dx, dz);

@@ -5,7 +5,7 @@ Older scope notes for many of these items are in `archive/roadmap_to_v0.290.md`;
 
 How to keep it short: when something is built, **delete it here** (the build log has it). When something is scoped or held, add one line.
 
-Updated: Dec 27, 2026 (v0.314).
+Updated: Dec 27, 2026 (v0.316).
 
 ## Next
 0. Mat tests v0.300 to v0.305 (herds, splicing, who lives aboard, homes, children), then a tuning pass on his notes: rent and fees, how fast guardians step up, splice odds.
@@ -25,10 +25,10 @@ Updated: Dec 27, 2026 (v0.314).
 
 ## Playing together and the garage (Mat's notes, Dec 27 14:03; GO 15:33)
 1. **Match timing, what's left** (built in v0.315): time it on the real Sheet with Mat and his partner (the waiting screen shows check-in times). If it's still slow, a light check-in for matches: the hub's `grp` call reads far less than a full `sync`; check its size limit and that a match isn't listed as an open room. Aim for no `Code.gs` change. Not doing: running the fight inside the Sheet.
-2. **The garage** (mockup approved as it is by Mat Dec 27 14:34, copy in `archive/mockups/garage_mockup.html`; runner builder first, in the prototype; Pit robots on the same screen after): live 3D runner that never leaves the view, a rail of steps you can jump between, part cards instead of dropdowns, stat bars that show the change before you commit, presets as the first step, test drive. Until then nothing may scroll back to the top on a pick.
+2. **The garage in the real game** (its own scope, after the prototype test): buying parts, your own builds as presets, and Mk fairness between players (the host picks Even or Bring what you've got).
 
 ### Proposed pushes for the above (GO, Dec 27 15:33)
-- **v0.316 The runner garage** (prototype): the approved mockup; four new presets; Skimmer, Crawler, Grinder and Bounder touched up (third color, markings, more pieces, same shapes; Mat, Dec 27); saved runners kept. **STOP: Mat and his partner test.**
+- **STOP after v0.316: Mat and his partner test** (match timing, undo, the garage).
 - **v0.317 The Pit locker room** (prototype only; the Robotics Bay keeps its own builder): mockup in `archive/mockups/pit/`. The sharper robot drawing is shared, so AutoMachs look better everywhere, the bay included. Eight presets, Spar, arena and fight choices, saved designs kept.
 - **v0.318** is now the first graphics push below (shared light kit, tried on the Pit and the race).
 

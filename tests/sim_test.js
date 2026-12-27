@@ -4819,7 +4819,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
 // ---- 252. v0.259: Hull Running prototype ----
 {
   const A = freshSim(); A.newGame(2590); A.createCaptain({ name: { first: 'H', last: 'R' } }); const HR = require('../js/hullrun.js'), H = A.D.hr;
-  ok(H.chassis.length === 4, 'all four chassis');
+  ok(H.chassis.length === 8 && H.chassis.filter(c => !c.proto).length === 4, 'four chassis in the game, four more in the garage'); ok(H.chassis.every(c => c.colors.length === 3 && c.mark && Object.values(c.parts).every(id => H.runnerParts.some(p => p.id === id))), 'each with three colors, a marking and real parts');
   const su = A.hrSetup('bounder', 2); ok(su.racers.length === 6 && su.racers[0].you && su.racers[0].chassis === 'bounder', 'six racers: the captain and five regulars');
   const R = HR.create(su, H), pv = HR.preview(R, 'me'); ok(pv.ways.length >= 2 && pv.ways[0].risk.redline >= pv.ways[0].risk.safe, 'each stretch offers ways through, riskier at redline');
   let n = 0; while (!R.done && n < 40) { HR.plan(R, 'me', n === 0 ? { throttle: 'push', way: pv.ways[0].id, move: null } : 'same'); HR.resolve(R); n++; } ok(R.done && n === 2 * HR.track(R).stretches.length, '2 laps × every stretch (' + n + ')');

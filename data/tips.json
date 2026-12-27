@@ -1810,8 +1810,15 @@
   {
    "id": "panel:runnerbuild",
    "cat": "crew",
-   "title": "Building a runner",
-   "text": "Pick a part for every slot and watch the picture and the numbers change. What it rolls, walks or floats on decides which routes open up: climbers take the hull wall, jumpers leap gaps, floaters shrug off vents. Drives, tools and some bolt-ons bring moves, once a lap each. Start from one of the four ready-made runners or let it surprise you, then name it and save it. Every part and level is open in the prototype.",
+   "title": "Your runner",
+   "text": "This is what you're bringing to the race. Open the garage to change any part, or swap straight to a ready-made or saved runner here. The garage remembers the last one you had.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:garage",
+   "cat": "crew",
+   "title": "The runner garage",
+   "text": "Pick a ready-made runner, then change any part: jump around the steps in any order. The bars show what a change does, and Undo takes it back. What it rolls, walks or floats on decides which routes open up: climbers take the hull wall, jumpers leap gaps, floaters shrug off vents. Run it puts it on the rollers. Name and save it on the last step. Every part and level is open in the prototype.",
    "_placeholder": true
   },
   {
