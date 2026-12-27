@@ -23,6 +23,18 @@ Updated: Dec 27, 2026 (v0.314).
 2. **Tuning after Mat's test:** courier price (50 plus 5 a light-year), how often donors say yes, upright's extra cost and odds.
 3. Repeating supply runs out of a station, like the settlements' freight schedules (Claude's idea, not asked for).
 
+## Playing together and the garage (Mat's notes, Dec 27 14:03; scoped, HOLDING, not greenlit)
+1. **Match timing.** Matches already check in every 3 seconds after the last one finishes (`battlePollSeconds`), whatever the setting says. Found by reading the code, not yet timed on the real Sheet:
+   - The host works out the round and starts its replay at once, but only publishes it at its next timed check-in. Fix: publish the moment it's resolved.
+   - A poke while a check-in is running (`FST.again`) is lost during a match, because `fleetWatch` runs from `tick()`, which stops while `UI.inBattle`. Fix: check in again straight away.
+   - Fix: the host stamps a shared start time (the hub's own clock, `r.now`) on the round, and both screens count down to it.
+   - Then a light check-in for matches: the hub's `grp` call (made for walkable rooms) reads far less than a full `sync`. Check its size limit and that it doesn't list a match as an open room. Aim for no `Code.gs` change.
+   - Time each step on the real Sheet first and show it in a small readout, so tuning is on numbers.
+   - Not doing: running the fight inside the Sheet. The waiting is in the check-ins, not the maths.
+2. **Undo small moves before Go**, Hull Running and Pit: tap a chosen one to take it back, plus Start over. Nothing is spent until Go. Both engines already have `snapshot`/`restore`. "Change my plan" after sending should allow it too.
+3. **Hull Running small moves: say why.** Every runner gets 3 each stretch, unused ones don't carry over. They grey out for a real reason (low power, already cool, glide full, nothing carried) that only shows on hover. Show the reason on the button as the Pit does, and "Nothing useful left" when all are blocked.
+4. **The garage** (runner builder first, in the prototype; Pit robots on the same screen after): live 3D runner that never leaves the view, a rail of steps you can jump between, part cards instead of dropdowns, stat bars that show the change before you commit, presets as the first step, test drive. Until then nothing may scroll back to the top on a pick.
+
 ## Small annoyances (fix as we go)
 - Phone: the 8× speed button wraps onto its own row.
 - Phone: the first tip covers CAM's walkthrough card on a new game, and the ship starts below the fold.
