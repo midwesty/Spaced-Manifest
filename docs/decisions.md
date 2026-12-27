@@ -69,6 +69,12 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 27, 2026, 16:57 (GO: all the 3D visual passes, back to back)
+- **Order:** Pit locker room; lighting and graphics setting on the Pit and race; people and character creator; aliens and mutations; deck view; walkable rooms with the Game Room, tables and pool; outside of ships (ours, craft, stations, others) plus the race course's hull; star map and planets; animals and monsters; films, intro and reel.
+- **Saved for later:** battles (new look and the action pass as one job), colonies and villages (after the building-style choice), menus and logos (own mockup), 2D icons, Hot Dose. Flat 2D stays as it is.
+- **Phone speed is fixed later, not tested at each step.** *Why:* he doubts many will play on phones and doesn't want them to limit the vision; phones must still work. Light graphics is built in from the start.
+- **When Claude needs a check, it stops and waits.** *Why:* he's nervous that chiming in mid-build loses work. First planned stop: a look at the new crew. Nothing goes live until he says games are closed.
+
 ### Dec 27, 2026, 16:47 (look approved; HOLDING on order)
 - **The new look is approved for the ship's outside and the star map,** as mocked up in `docs/archive/mockups/outside/`. With the garage, Pit, crew and deck mockups, that's a green light for the look of all the 3D. *Why:* he loves the mockups and trusts we're on the same page.
 - **He expects small visual notes as he plays,** and can't test every room and part first. Back-to-back visual passes with fewer stops are being discussed; colonies and menus left out.
