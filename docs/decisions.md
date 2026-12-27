@@ -78,6 +78,10 @@ How to keep it:
 - Multiplayer turn timer: host button plus optional 1 or 2 minutes, off for testing.
 - **Circuits are held for both games:** they need scoping and working into the game with progression in mind. Everything stays in Prototypes for now.
 
+### Dec 27, 2026 (Mat testing v0.305; HOLDING)
+- **Put the five exposure fixes on the roadmap,** plus whatever else turned up in the same talk ("Animals and labs, round two"). Not greenlit to build.
+- Mat expected this loop: expose a herd as far as you're comfortable, babies are born with some or all of it and are steadier, then expose the babies further. Today it happens inside one herd and only halves the strain.
+
 ### Dec 26, 2026, evening (splicing people; scoping, NOT greenlit)
 - **Any DNA on file can be spliced, no permission needed.** People can have feelings about it.
 - **More than two species over generations: yes.**

@@ -13,6 +13,24 @@ Updated: Dec 26, 2026 (v0.305).
 2. File splitting: the first seven are out (v0.291). From here, split a screen only when we're about to work on it. Good next ones: settings, photos and saved games; staffing and room cards; voice notes and fleet music. Leave colonies, stations and seed ships, and `js/sim.js` (stations and seed ships run their own copy of it).
 3. Mat's test notes on v0.282–v0.290.
 
+## Animals and labs, round two (Mat asked for this list Dec 27; HOLDING, not greenlit to build)
+Agreed to roadmap (1–5):
+1. **Preview before Expose:** picture, good, bad, new strain, chance for this kind of body, like the Combine preview.
+2. **An exposure chart** in the Handbook, linked from the lab and the Expose menu (animals and people).
+3. **Rare blends stay secret** until found; the preview only hints.
+4. **Training films**, a second set beside the joke films: exposures, then herds and breeds, then the gestation tank. Teach the idea, link to the chart.
+5. **Give temper and hardiness a real job.** Today temper only matters while taming, hardiness mostly when releasing.
+Found Dec 27, bugs and wording:
+6. Expose at level 3 still takes an exotic and does nothing. Block it and say "Already at the top level". Show progress to the next level (30 of 60).
+7. "No visible change yet" shows even when a second exposure went up a level, because it only watches the strongest.
+8. Youngsters: the game says exposure costs less; it still costs 1 exotic (rounding).
+9. Generations stall silently when a herd is at its limit or the pens are full. Say so, and show "next generation: 6 of 10 births".
+Proposed, Mat to decide:
+10. **Start a line from the babies:** when a generation is born, take some young as their own herd, with only what they were born with (parents' levels, sometimes one lower), picked-up exposure gone, youngster bonus on. This is the loop Mat expected.
+11. **Freeze a herd** in the cryo bay and thaw it later exactly as it was. Today only wild specimens in the xeno lab can be frozen.
+12. **Exposing people on purpose** in the mutation lab, by body part. Never built (exposures.json calls it "late game"). Volunteers, feelings, med bay reversal at level 1.
+13. **"What each lab does"**: one line on every lab's card, with slots used (tanks 1 of 2) and a button to add one.
+
 ## Small annoyances (fix as we go)
 - Phone: the 8× speed button wraps onto its own row.
 - Phone: the first tip covers CAM's walkthrough card on a new game, and the ship starts below the fold.
