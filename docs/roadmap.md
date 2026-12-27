@@ -35,6 +35,12 @@ Updated: Dec 27, 2026 (v0.314).
 3. **Hull Running small moves: say why.** Every runner gets 3 each stretch, unused ones don't carry over. They grey out for a real reason (low power, already cool, glide full, nothing carried) that only shows on hover. Show the reason on the button as the Pit does, and "Nothing useful left" when all are blocked.
 4. **The garage** (mockup approved as it is by Mat Dec 27 14:34, copy in `archive/mockups/garage_mockup.html`; runner builder first, in the prototype; Pit robots on the same screen after): live 3D runner that never leaves the view, a rail of steps you can jump between, part cards instead of dropdowns, stat bars that show the change before you commit, presets as the first step, test drive. Until then nothing may scroll back to the top on a pick.
 
+### Proposed pushes for the above (Dec 27 14:39; HOLDING, waiting for Mat's go)
+- **v0.315 Matches and minor moves:** items 1 to 3 above, plus the four phone and wording fixes under Small annoyances.
+- **v0.316 The runner garage** (prototype): the approved mockup; four new presets; Skimmer, Crawler, Grinder and Bounder touched up (third color, markings, more pieces, same shapes; Mat, Dec 27); saved runners kept. **STOP: Mat and his partner test.**
+- **v0.317 The Pit locker room** (prototype only; the Robotics Bay keeps its own builder): mockup in `archive/mockups/pit/`. The sharper robot drawing is shared, so AutoMachs look better everywhere, the bay included. Eight presets, Spar, arena and fight choices, saved designs kept.
+- **v0.318 Lighting trial:** the Pit arena and the race course only. Real shadows, shinier metal, richer color, with a Graphics setting (Full, Light, Off) and automatic step-down on slow devices. **STOP: Mat judges look and speed** before any walkable room (Bridge first), then other rooms, then the deck view last.
+
 ## The overnight run (Mat's idea, Dec 27 14:12; to scope with him, not greenlit)
 For a night when Mat can't test or scope: many small versions in a row, each tested. Two bodies of work:
 1. **Training films catalog**, real tutorials beside the joke films: running the ship, crew, colonies, stations, supplies, flying, money, labs. Replaces the narrower "Training films" item above. Tone (Mat, Dec 27): straightforward, a little goofy so they aren't a trudge. Needs from Mat first: the topic list and one approved sample film. Each film links to its Handbook page and a Take me there button.

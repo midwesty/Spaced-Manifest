@@ -73,6 +73,7 @@ How to keep it:
 - **Matches: a short shared countdown before each replay**, so everyone starts together, even though the host waits longer. *Why:* the host's replay was finishing before the other player's began.
 - **The garage looks like the ship's Workshop**, not a clean showroom: live, animated 3D with sparks and steam. *Why:* it ties racing to your ship. Tried in the prototype first; mockup before building.
 - **Garage mockup approved as it is (14:34).** Build it with that animation style and layout. The prototype keeps every part open; the real game is a separate scope (buying parts, your own builds as presets, Mk levels and fairness).
+- **Original runner presets get touched up** to match the new ones (14:39): more pieces, third color and markings, using the parts we have.
 - **Overnight run: push each version live as it passes** (this run only; Mat and his partner are asleep and test in the morning). *Replaces, for that night, asking that both games are closed first.*
 - **Tutorial films:** straightforward, a little goofy and entertaining.
 - **An overnight run** of tutorial films and CAM answers is Mat's idea for a night he can't test; scope it with him first.
