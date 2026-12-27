@@ -41,6 +41,19 @@ Updated: Dec 27, 2026 (v0.314).
 - **v0.317 The Pit locker room** (prototype only; the Robotics Bay keeps its own builder): mockup in `archive/mockups/pit/`. The sharper robot drawing is shared, so AutoMachs look better everywhere, the bay included. Eight presets, Spar, arena and fight choices, saved designs kept.
 - **v0.318 Lighting trial:** the Pit arena and the race course only. Real shadows, shinier metal, richer color, with a Graphics setting (Full, Light, Off) and automatic step-down on slow devices. **STOP: Mat judges look and speed** before any walkable room (Bridge first), then other rooms, then the deck view last.
 
+## The whole game to the mockups' look (Mat, Dec 27 14:52: he wants it; scoping, HOLDING, not greenlit)
+Measured Dec 27, nothing changed in the game: light alone on the real Bridge helps only a little, because the people and furniture are too simple. Work per frame: showcase ship's deck view 322 draws / 13k triangles; Bridge 136 / 5k; Pit mockup 473 / 73k (ran fine on Mat's iPhone, single screen, short session). A big, busy save still needs measuring.
+Good news: people, robots, animals, ships and hulls are each drawn in one shared place (`js/view3d.js`), and it's all code, so no downloads. Biggest piles: deck room furniture (75 room types) and people (clothes, body changes, alien bodies all hang on the figure).
+Proposed order after v0.317, each its own push or two:
+1. Shared light and materials kit (one new file every 3D screen uses) with the graphics setting; Pit and race on it. **STOP**
+2. People: one art sample for Mat first, then figures, clothes, body changes, alien bodies, portraits. **STOP**
+3. Walkable rooms: Bridge first, then the rest and the game tables. **STOP**
+4. Deck view: the light, then furniture in two or three groups.
+5. Our ship's outside, craft, other ships, ship battles.
+6. Star map, planets, villages and colonies. 7. Animals and monsters. 8. Films, intro, reel. 9. Menus and panels to match.
+Risks: heat and battery in long phone sessions; several 3D views at once (live view plus main view); people unreadable when tiny on the deck; favorites looking different; dark scenes hurting readability; new 3D features built mid-way in the old style. Rules: a speed budget checked in every push, a restore point, Light and Off settings, one style page every model follows.
+To decide: drop the black ink outlines (the look decided for v0.3 is cel-shaded; the mockups aren't).
+
 ## The overnight run (Mat's idea, Dec 27 14:12; to scope with him, not greenlit)
 For a night when Mat can't test or scope: many small versions in a row, each tested. Two bodies of work:
 1. **Training films catalog**, real tutorials beside the joke films: running the ship, crew, colonies, stations, supplies, flying, money, labs. Replaces the narrower "Training films" item above. Tone (Mat, Dec 27): straightforward, a little goofy so they aren't a trudge. Needs from Mat first: the topic list and one approved sample film. Each film links to its Handbook page and a Take me there button.
