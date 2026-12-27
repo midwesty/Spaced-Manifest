@@ -1,5 +1,16 @@
 # Build log
 
+## v0.303.0 — who lives aboard (Dec 26, 2026)
+- **Crew → People shows everyone, in clear groups:** Lives here, Fleet, Residents, Passengers, Visitors, Everyone. Search, filters and sorting work on all of them.
+- **Residents** are the people we used to call civilians: rescued, freed, born aboard. Same jobs, same pay. They tell you before they leave for good, and you can wish them well, talk to them, offer a better job, or refuse at a cost.
+- **Passengers are new.** Someone you rescue who'd rather go home rides along until a stop, a shuttle, one of our supply runs, or a passing ship takes them on. Nobody vanishes on the spot any more.
+- **Full cards for passengers and visitors:** people, skills, stats, personality, who they've met, and when they're leaving. Talk with them, give a gift, praise, warn, confine or ban them, or **offer them a place** aboard.
+- Shop staff and hired teams sleep aboard now instead of disappearing at 22:00.
+- DNA is saved for everyone who sleeps aboard. You can ask a day visitor for a sample.
+- The Service tab moved into People, under Fleet: applications, ranks and rules. The Crew tab has one button less.
+- When someone leaves, the log says which job needs filling. People on parole can't leave.
+- What's new never opens on top of a room you've walked into. It waits until you're back.
+
 ## v0.302.0 — children of any two peoples (Dec 26, 2026)
 - **The gestation tank takes anyone.** Human, Poignant, Thallin, Cindrak and Lumari, in any pairing, living or gone. Two people of the same alien people works too.
 - **Plan the child part by part:** head, torso, arms, legs, skin and insides, from one parent, the other, or left to chance. A choice comes out that way about 75% of the time, more with a better lab. Two humans can choose skin, hair color and build.

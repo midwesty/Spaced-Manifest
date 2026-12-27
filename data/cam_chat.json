@@ -1066,13 +1066,15 @@
     "fleet service",
     "civilian",
     "civilians",
+    "residents",
+    "passengers",
     "rank",
     "enlist",
     "sign up"
    ],
    "a": [
-    "Crew are either in fleet service (ranks, orders) or civilians (their own lives, lower pay). Crew → Service.",
-    "Fleet service means ranks and duty. Civilians just live here. Both eat."
+    "People here are fleet (ranks, orders), residents (their own lives, lower pay), passengers, or visitors. Crew → People.",
+    "Fleet service means ranks and duty. Residents just live here. Both eat."
    ],
    "go": "crew:service"
   },

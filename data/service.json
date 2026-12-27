@@ -1,5 +1,5 @@
 {
-  "_about": "Fleet service and civilians (v0.245). Everyone aboard is Fleet or a Civilian. The first generation (woken from the manifest) is Fleet; people born aboard are Civilians until they sign up (16 or older); visitors, colonists, people from stations and released prisoners come aboard as Civilians and can sign up too. Civilians can't take the posts below and earn less, with no rank. Fleet crew rise in rank with service time and skill; rank adds pay, a little pride and more weight on the council. All numbers are for the Builder. IDs never change.",
+  "_about": "Fleet service and civilians (v0.245). Everyone who lives aboard is Fleet or a Resident (called civilians before v0.303). The first generation (woken from the manifest) is Fleet; people born aboard are Civilians until they sign up (16 or older); visitors, colonists, people from stations and released prisoners come aboard as Civilians and can sign up too. Civilians can't take the posts below and earn less, with no rank. Fleet crew rise in rank with service time and skill; rank adds pay, a little pride and more weight on the council. All numbers are for the Builder. IDs never change.",
   "on": true,
   "signUpAge": 16,
   "civilian": {
@@ -35,5 +35,19 @@
     "dishonourGrudge": 60,
     "_why": "Relieving someone of duty makes them a civilian: for a while (they're back in uniform after tempDays) or for good, dishonourably, which leaves a grudge."
   },
-  "offer": { "baseYes": 0.35, "_why": "The captain can also invite a civilian to sign up; they say yes more often if they're dutiful, ambitious and like the captain." }
+  "offer": { "baseYes": 0.35, "_why": "The captain can also invite a civilian to sign up; they say yes more often if they're dutiful, ambitious and like the captain." },
+  "aboard": {
+    "_about": "v0.303: who lives aboard. waitMax = days before someone waiting for a way off gets one from a passing ship. stayDays = how long a passenger who'd like to stay waits for your offer. place = the chance a guest says yes to a place aboard (friends aboard add friend, close or love). guest = what the captain can do with a guest: rel = how it changes what they think of the captain, people = standing with their people if it wasn't earned.",
+    "waitMax": 30, "stayDays": 7, "guestRecords": 60, "dnaOdds": 0.6,
+    "place": { "pax": 0.35, "staff": 0.12, "visitor": 0.08, "friend": 0.2, "close": 0.35, "love": 0.5 },
+    "guest": {
+      "talk": { "label": "Talk with them", "about": "A friendly word. They get to know you.", "kind": 1, "rel": 6, "mood": "The captain stopped to talk", "v": 4, "log": "a word with {name}." },
+      "gift": { "label": "Give them a gift", "about": "Something from the stores.", "kind": 1, "rel": 12, "mood": "A gift from the captain", "v": 8, "cost": { "food": 3 }, "log": "a gift for {name}." },
+      "praise": { "label": "Praise them", "about": "Thank them in front of everyone.", "kind": 1, "rel": 8, "mood": "Praised by the captain", "v": 6, "log": "praise for {name}." },
+      "warn": { "label": "Warn them", "about": "Tell them to behave.", "kind": -1, "rel": -8, "people": -1, "mood": "Warned by the captain", "v": -6, "log": "a warning for {name}." },
+      "confine": { "label": "Confine them", "about": "Kept to their cabin for two days.", "kind": -2, "rel": -18, "people": -2, "days": 2, "mood": "Confined by the captain", "v": -15, "log": "{name} is confined for two days." },
+      "ban": { "label": "Ban them from the ship", "about": "They leave now and can't come back.", "kind": -3, "rel": -30, "people": -3, "mood": "Thrown off a ship", "v": -15, "log": "{name} is off the ship, for good." }
+    },
+    "notice": { "days": 7, "base": 0.35, "offer": 0.25, "stayDays": 180, "refuseRel": 25, "refuseGrudge": 30, "refuseDays": 60, "refuseMood": -5, "refuseTrust": 3 }
+  }
 }

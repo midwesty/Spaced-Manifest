@@ -489,8 +489,8 @@
   {
    "id": "panel:visitor",
    "cat": "crew",
-   "title": "Visitors",
-   "text": "People from docked ships, stations and colonies you orbit come aboard between 08:00 and 22:00. They eat, chat, make friends and even fall in love with your crew. Friendships carry on through fleet check-ins. Set how many can visit at once in Settings.",
+   "title": "Guests",
+   "text": "Visitors and passengers have a full card too: their skills, personality, who they've met and when they're leaving. Talk with them, give them a gift, or offer them a place aboard. Most have a life elsewhere, but friends here can change that. Friendships they make are remembered after they go home.",
    "go": {
     "tab": "crew"
    },
@@ -1530,8 +1530,22 @@
   {
    "id": "panel:service",
    "cat": "crew",
-   "title": "Fleet and civilians",
-   "text": "Everyone aboard is fleet crew or a civilian. The first generation is fleet; people born aboard, visitors, colonists and people from stations are civilians until they sign up (16 or older). Civilians can't take the bridge, security, weapons or the reactor, and earn less, with no rank. Fleet crew rise in rank with time served and skill. Crew → Service shows who's who and lets you answer applications, or switch on a standing rule to accept anyone with a clean record. Relieve someone of duty from their card.",
+   "title": "Fleet and residents",
+   "text": "Fleet crew are sworn in: ranks, any job, and they need your permission to leave for good. Residents live and work here without signing up. They can't take the bridge, security, weapons or the reactor, and earn less, with no rank. Fleet crew rise in rank with time and skill. Residents 16 and older can ask to sign up: you decide, or set a rule. You'll find all of it in Crew → People → Fleet.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:groups",
+   "cat": "crew",
+   "title": "Everyone aboard",
+   "text": "Fleet are sworn in. Residents live and work here. Passengers are on their way somewhere and sleep aboard until their stop. Visitors come for the day, or for work. Pick a group at the top, or see Everyone; search, filters and sorting work on all of them.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:notice",
+   "cat": "crew",
+   "title": "Giving notice",
+   "text": "Residents are free to go, but they tell you first. You have about a week to wish them well, talk to them, or offer something better. You can refuse, but they aren't prisoners: they'll resent it, the other residents will hear, and CAM will trust you less.",
    "_placeholder": true
   },
   {
@@ -1545,7 +1559,7 @@
    "id": "panel:askrules",
    "cat": "crew",
    "title": "Requests to the captain",
-   "text": "Crew ask for a few days ashore, honeymoons, visits to family at a colony, or to leave for good. Fleet crew need your OK; civilians just go. Answer each in the inbox, or set a standing rule per kind: ask me, always yes, or always no. A no stings and builds a grudge, and someone refused lately is likelier to slip off on a later leave.",
+   "text": "Crew ask for a few days ashore, honeymoons, visits to family at a colony, or to leave for good. Fleet crew need your OK; residents just go ashore, and give notice before leaving for good. Answer each in the inbox, or set a standing rule per kind: ask me, always yes, or always no. A no stings and builds a grudge, and someone refused lately is likelier to slip off on a later leave.",
    "_placeholder": true
   },
   {

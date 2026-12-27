@@ -1,5 +1,6 @@
 /* SPACED: Manifest — interface (v0.1). Reads/writes the simulation only through SIM's actions. */
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
+import { crewGroup, groupBarHTML, groupPeople, guestRowHTML, initAboard, noticeItem, openVisitor, wireGroupBar } from './ui/aboard.js';
 import { initAnimals, petStatusHTML, quirkLine, viewAnimals } from './ui/animals.js';
 import { TABICON, bodySVG, expChip, expoEffects, icon, mutMap, portrait, strainChip } from './ui/art.js';
 import { amBuildOf, amCardRowsHTML, amSVG, amStatBars, initAutomachs, viewAutomachs } from './ui/automachs.js';
@@ -10,7 +11,7 @@ import { initMoney, openMoney } from './ui/money.js';
 import { openHullRun, openProtoPit, openProtos, openScrapPit } from './ui/racing.js';
 import { recHallHTML, recordsHTML, wireRecords } from './ui/records.js';
 import { initTank, mixRowsHTML } from './ui/tank.js';
-export { $, CR, D, HOME, S, SIM_sys, UI, announce, bar, closeSheet, consequences, creatureSVG, deckName, esc, fitMark, fleetLive, focusSel, isWide, linkNames, mainMenu, mpLeave, mpMail, mpMe, mpPoke, nameFor, openMarket, openPerson, openSheet, openStaffPicker, openVault, openVenue, personCols, pic, pickOneButton, renderAll, renderGame, renderMain, save, saveSettings, setSides, stateText, tip, toast };
+export { $, CR, D, HOME, S, SIM_sys, UI, announce, bar, closeSheet, consequences, creatureSVG, deckName, esc, favBtn, fitMark, fleetLive, focusSel, isWide, linkNames, mainMenu, mpLeave, mpMail, mpMe, mpPoke, nameFor, nowText, openMarket, openPerson, openSheet, openStaffPicker, openVault, openVenue, personCols, pic, pickOneButton, renderAll, renderGame, renderMain, save, saveSettings, setSides, stateText, tip, toast, traitsHTML };
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
@@ -1187,14 +1188,6 @@ function stationGuests(id, X) {   // the stations we run get the crews docked at
     X.setGuests(pickVisitors(src, Math.ceil(visitCap() * busy / Math.max(1, dockedHere(id).length)), X.S.station ? X.S.station.name : '', x.name, pr), from); }
   for (const gid of (X.S.guests || []).slice()) { const g = X.S.people[gid]; if (g && !froms.has(g.guest.from)) X.guestLeaves(gid); }
 }
-function openVisitor(p) {
-  const day = Math.floor(S.t / SIM.DAY), col = p.colony && (S.colonies || []).find(c => c.id === p.colony), gf = p.guest && p.guest.from || '', from = p.guest ? (gf === 'pub' ? 'A public visitor, through the visitor terminal' : /^ten/.test(gf) ? 'Works for ' + p.guest.ship : /^tm/.test(gf) ? 'One of ' + p.guest.ship + ', a hired team' : 'Visiting from the ' + p.guest.ship) : 'Up for the day from ' + (col ? col.name : 'the colony');
-  const sp = p.species && D.peoples ? (D.peoples.peoples.find(x => x.id === p.species) || {}).name : ''; const rels = S.order.map(id => S.people[id]).filter(q => q && q.rel && q.rel[p.id]).map(q => ({ q, r: q.rel[p.id] })).sort((a, b) => b.r.f - a.r.f).slice(0, 10);
-  openSheet(`<h2>${esc(nameFor(p))}</h2><p class="muted" style="margin:0 0 6px">${esc(from)}${sp ? ' · ' + esc(sp) : ''}${p.ageY != null ? ' · age ' + Math.floor(SIM.ageOf ? SIM.ageOf(p) : p.ageY) : ''}</p>
-    ${p.act ? `<p><span aria-hidden="true">${p.act.emo || ''}</span> <strong>${esc(p.act.label || '')}</strong></p>` : ''}
-    <h3 style="margin:10px 0 4px">People they’ve met aboard</h3>${rels.length ? `<ul class="plain">${rels.map(({ q, r }) => `<li><button class="linkish" data-person="${q.id}">${esc(nameFor(q))}</button> <span class="muted">${esc(SIM.relWord ? SIM.relWord(r) : '')}</span></li>`).join('')}</ul>` : '<p class="muted">Nobody yet.</p>'}
-    <p class="muted" style="font-size:.85rem">Visitors use our rooms, eat with the crew and make friends. Friendships they make here are remembered after they go home.</p>`, sh => sh.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person))); tip('panel:visitor');
-}
 const ofSrc = (gid, s) => /^G:(pub|ten|tm)/.test(gid || '') ? 'from ' + s : 'of the ' + s;
 function contactsHTML(p) {
   const c = Object.entries(p.contacts || {}).sort((a, b) => (b[1].f + Math.abs(b[1].a)) - (a[1].f + Math.abs(a[1].a))).slice(0, 12), fl = p.farLove;
@@ -1774,11 +1767,11 @@ function viewEconomy(m) {
 }
 /* ---------- v0.245: fleet service and civilians ---------- */
 function svcBadge(p) { if (!SIM.svcInfo || p.isCaptain || p.state === 'asleep' || p.state === 'dead' || (p.born != null && SIM.ageOf(p) < 16)) return ''; const I = SIM.svcInfo(p.id); if (!I) return '';   // v0.245: rank (fleet) or CIV (civilian), as text
-  return I.svc === 'civ' ? ' <span class="badge" title="Civilian">CIV</span>' : I.rank && I.rank.id !== 'recruit' && I.rank.id !== 'crewman' ? ' <span class="badge" title="' + esc(I.rank.label) + '">' + esc(I.rank.icon) + '</span>' : ''; }
+  return I.svc === 'civ' ? ' <span class="badge" title="Resident: lives here, not in the fleet">RES</span>' : I.rank && I.rank.id !== 'recruit' && I.rank.id !== 'crewman' ? ' <span class="badge" title="' + esc(I.rank.label) + '">' + esc(I.rank.icon) + '</span>' : ''; }
 function svcRowHTML(p) { const I = SIM.svcInfo && SIM.svcInfo(p.id); if (!I || p.state === 'asleep' || p.state === 'dead') return '';
   const r = I.rank, act = !p.isCaptain && ['active', 'reviving', 'leave'].includes(p.state);
   return `
-    <span>Service</span><span>${I.svc === 'fleet' ? `<strong>${esc(r ? r.icon + ' ' + r.label : 'Fleet')}</strong>${!p.isCaptain ? ` · ${I.days} day${I.days === 1 ? '' : 's'} served${I.next ? ` · next: ${esc(I.next.label)}` : ''}` : ''}` : `<strong>Civilian</strong>${I.relieved ? (I.relieved.kind === 'temp' ? ' · relieved of duty for now' : ' · dishonourably discharged') : ''}${I.applied ? ' · has applied to sign up' : ''}`}
+    <span>Service</span><span>${I.svc === 'fleet' ? `<strong>${esc(r ? r.icon + ' ' + r.label : 'Fleet')}</strong>${!p.isCaptain ? ` · ${I.days} day${I.days === 1 ? '' : 's'} served${I.next ? ` · next: ${esc(I.next.label)}` : ''}` : ''}` : `<strong>Resident</strong>${I.relieved ? (I.relieved.kind === 'temp' ? ' · relieved of duty for now' : ' · dishonourably discharged') : ''}${I.applied ? ' · has applied to sign up' : ''}`}
       ${act && I.svc === 'fleet' ? '<br><button class="btn small" id="psvrel">Relieve of duty…</button>' : ''}${act && I.canApply && !I.applied ? '<br><button class="btn small" id="psvoff">Invite to sign up</button>' : ''}${act && I.applied ? '<br><button class="btn small primary" id="psvyes">Accept into the fleet</button> <button class="btn small" id="psvno">Turn down</button>' : ''}${p.state === 'leave' && p.desertWarn ? '<br><span class="warn">⚠ Talking about staying behind.</span> <button class="btn small primary" id="psvtalk">Talk to them</button> <button class="btn small" id="psvback">Call them back now</button>' : ''}${p.state === 'deserted' ? `<br><span class="warn">🧳 Slipped off at ${esc(p.deserted.where)}.</span> <button class="btn small primary" id="psvhunt"${SIM.huntWhy(p.id) ? ' aria-disabled="true"' : ''}>Send people after them</button> <button class="btn small" id="psvgo">Let them go</button>` : ''}</span>`; }
 function wireSvcRow(sh, p) { const q = id => sh.querySelector(id), done = m => { if (m) toast(m); closeSheet(); renderAll(); openPerson(p.id); };
   if (q('#psvoff')) q('#psvoff').onclick = () => { const r = SIM.offerEnlist(p.id); done(r === 'yes' ? nameFor(p) + ' said yes: welcome to the fleet!' : r === 'no' ? nameFor(p) + ' said no, for now.' : r); };
@@ -1788,15 +1781,15 @@ function wireSvcRow(sh, p) { const q = id => sh.querySelector(id), done = m => {
   if (q('#psvgo')) q('#psvgo').onclick = () => done(SIM.letGo(p.id) || nameFor(p) + ' is gone.');
   if (q('#psvyes')) q('#psvyes').onclick = () => done(SIM.answerApp(p.id, true) || nameFor(p) + ' is fleet crew now.');
   if (q('#psvno')) q('#psvno').onclick = () => done(SIM.answerApp(p.id, false) || 'Turned down.');
-  if (q('#psvrel')) q('#psvrel').onclick = () => openSheet(`<h2>Relieve ${esc(nameFor(p))} of duty</h2><p>They become a civilian: no fleet-only posts (bridge, security, weapons, the reactor), less pay, no rank.</p>
+  if (q('#psvrel')) q('#psvrel').onclick = () => openSheet(`<h2>Relieve ${esc(nameFor(p))} of duty</h2><p>They become a resident: no fleet-only posts (bridge, security, weapons, the reactor), less pay, no rank.</p>
     <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" id="rlt">For ${(D.service.relieve || {}).tempDays || 14} days, then back in uniform</button><button class="btn danger" id="rld">Dishonourably, for good</button></div><p class="muted small">A dishonourable discharge leaves a grudge against the captain and a story to follow.</p>`, s2 => {
       s2.querySelector('#rlt').onclick = () => { closeSheet(true); done(SIM.relieve(p.id, 'temp') || nameFor(p) + ' is relieved of duty.'); };
       s2.querySelector('#rld').onclick = () => { closeSheet(true); done(SIM.relieve(p.id, 'dishonour') || nameFor(p) + ' is out of the fleet.'); }; }); }
-const ASKLABEL = { shore: 'A few days ashore', honeymoon: 'Honeymoons', visit: 'Visiting family at a colony', stay: 'Leaving the ship for good' };
+const ASKLABEL = { shore: 'A few days ashore', honeymoon: 'Honeymoons', visit: 'Visiting family at a colony', stay: 'Fleet: leaving the ship for good', notice: 'Residents: giving notice' };
 function askRulesHTML() {   // v0.247: standing rules for crew requests
   if (!SIM.askRule) return ''; const o = (k, v, t) => `<option value="${v}"${SIM.askRule(k) === v ? ' selected' : ''}>${t}</option>`;
-  return `<section class="card" id="askrules"><h3 style="margin:0 0 4px">Requests to the captain</h3><p class="muted small" style="margin:0 0 4px">Fleet crew ask you first; civilians just go. Saying no (or a rule that says no) stings, and builds a grudge.</p>
-    ${Object.keys(ASKLABEL).map(k => `<label class="field" style="margin:3px 0"><span>${ASKLABEL[k]}</span><select data-askrule="${k}">${o(k, 'ask', 'Ask me')}${o(k, 'always', 'Always yes')}${o(k, 'never', 'Always no')}</select></label>`).join('')}</section>`; }
+  return `<section class="card" id="askrules"><h3 style="margin:0 0 4px">Requests to the captain</h3><p class="muted small" style="margin:0 0 4px">Fleet crew ask you first. Residents go ashore as they like, and give notice before leaving for good. Saying no (or a rule that says no) stings, and builds a grudge.</p>
+    ${Object.keys(ASKLABEL).map(k => `<label class="field" style="margin:3px 0"><span>${ASKLABEL[k]}</span><select data-askrule="${k}">${k === 'notice' ? o(k, 'ask', 'Tell me first') + o(k, 'always', 'Let them go') : `${o(k, 'ask', 'Ask me')}${o(k, 'always', 'Always yes')}${o(k, 'never', 'Always no')}`}</select></label>`).join('')}</section>`; }
 function wireAskRules(root) { root.querySelectorAll('[data-askrule]').forEach(x => x.onchange = () => { const e = SIM.setAskRule(x.dataset.askrule, x.value); if (e) return toast(e); toast(ASKLABEL[x.dataset.askrule] + ': ' + x.options[x.selectedIndex].text.toLowerCase() + '.'); }); }
 initAutomachs();
 function viewService(m) {
@@ -1805,29 +1798,28 @@ function viewService(m) {
   const byRank = V.ranks.slice().reverse().map(r => ({ r, L: fleet.filter(p => !p.isCaptain && (info(p).rank || {}).id === r.id) })), cap = S.people[S.captain];
   const nm = p => `<button class="linkish" data-pid="${p.id}">${esc(nameFor(p))}</button>`, job = p => p.duty && D.duty[p.duty] ? D.duty[p.duty].label : 'no job';
   tip('panel:service');
-  const appsH = `<section class="card" id="svapps"><h3 style="margin:0 0 4px">Applications${apps.length ? ' (' + apps.length + ')' : ''}</h3>${apps.length ? `<ul class="plain">${apps.map(({ a, p }) => `<li class="row" style="gap:6px;align-items:center;flex-wrap:wrap;padding:3px 0"><span style="flex:1;min-width:160px">${nm(p)} <span class="muted small">age ${Math.floor(SIM.ageOf(p))} · ${esc(job(p))} · ${a.clean ? 'clean record' : '<span class="warn">has a record</span>'}</span></span><button class="btn small primary" data-svy="${p.id}">Accept</button><button class="btn small" data-svn="${p.id}">Turn down</button></li>`).join('')}</ul>` : '<p class="muted" style="margin:0">Nobody has asked to sign up right now. Civilians 16 and older ask now and then, more often if they’re loyal or ambitious. You can also invite someone from their card.</p>'}
+  const appsH = `<section class="card" id="svapps"><h3 style="margin:0 0 4px">Applications${apps.length ? ' (' + apps.length + ')' : ''}</h3>${apps.length ? `<ul class="plain">${apps.map(({ a, p }) => `<li class="row" style="gap:6px;align-items:center;flex-wrap:wrap;padding:3px 0"><span style="flex:1;min-width:160px">${nm(p)} <span class="muted small">age ${Math.floor(SIM.ageOf(p))} · ${esc(job(p))} · ${a.clean ? 'clean record' : '<span class="warn">has a record</span>'}</span></span><button class="btn small primary" data-svy="${p.id}">Accept</button><button class="btn small" data-svn="${p.id}">Turn down</button></li>`).join('')}</ul>` : '<p class="muted" style="margin:0">Nobody has asked to sign up right now. Residents 16 and older ask now and then, more often if they’re loyal or ambitious. You can also invite someone from their card.</p>'}
     <label class="row" style="min-height:40px;margin-top:6px"><input type="checkbox" id="svauto"${R.autoClean ? ' checked' : ''} style="width:22px;height:22px"> Standing rule: accept anyone with a clean record</label></section>`;
   const fleetH = `<section class="card" id="svfleet"><h3 style="margin:0 0 4px">Fleet crew (${fleet.length})</h3>${cap ? `<p style="margin:0 0 4px">✦ <strong>Captain</strong>: ${nm(cap)}</p>` : ''}${byRank.filter(x => x.L.length).map(x => `<p style="margin:4px 0 2px"><strong>${esc(x.r.icon + ' ' + x.r.label)}</strong> <span class="muted small">(${x.L.length})</span></p><p style="margin:0 0 4px;font-size:.9rem">${x.L.map(nm).join(', ')}</p>`).join('') || '<p class="muted">Nobody else yet.</p>'}</section>`;
-  const civH = `<section class="card" id="svciv"><h3 style="margin:0 0 4px">Civilians (${civ.length})</h3>${civ.length ? `<ul class="plain">${civ.map(p => { const I = info(p); return `<li class="row" style="gap:6px;align-items:baseline;flex-wrap:wrap;padding:2px 0">${nm(p)} <span class="muted small">${esc(job(p))}${I.relieved ? (I.relieved.kind === 'temp' ? ' · relieved for now' : ' · discharged') : ''}${I.canApply ? ' · can sign up' : SIM.ageOf(p) < V.signUpAge ? ' · under ' + V.signUpAge : ''}</span></li>`; }).join('')}</ul>` : '<p class="muted">Everyone aboard is fleet crew.</p>'}</section>`;
   const rulesH = `<section class="card" id="svrules"><h3 style="margin:0 0 4px">How it works</h3><ul style="margin:0;padding-left:18px;font-size:.9rem">
     <li><strong>Fleet</strong>: the first generation, and anyone who signs up. Rank comes with time served and skill: ${V.ranks.map(r => esc(r.label)).join(' → ')}. Rank brings more pay, pride, and more weight on the council.</li>
-    <li><strong>Civilians</strong>: born aboard, visitors, colonists, people from stations, released prisoners. They can’t take the bridge, security, weapons or the reactor, and earn ${Math.round(V.civilian.pay * 100)}% of fleet pay, with no rank.</li>
-    <li>Civilians can sign up from ${V.signUpAge}. You decide each one, unless the standing rule is on.</li>
+    <li><strong>Residents</strong>: born aboard, rescued, freed prisoners, colonists, people from stations. They can’t take the bridge, security, weapons or the reactor, and earn ${Math.round(V.civilian.pay * 100)}% of fleet pay, with no rank.</li>
+    <li>Residents can sign up from ${V.signUpAge}. You decide each one, unless the standing rule is on.</li>
     <li>From a fleet member’s card you can <strong>relieve them of duty</strong>: for ${V.relieve.tempDays} days, or dishonourably for good (they’ll hold a grudge).</li></ul></section>`;
   const recent = (S.log || []).filter(x => /signed up for the fleet|promoted to|relieved of duty|dishonourably|back on duty|application to the fleet/.test(x.text || x.t || '')).slice(-12).reverse();
   const recentH = `<section class="card" id="svlog"><h3 style="margin:0 0 4px">Recently</h3>${recent.length ? `<ul class="plain small">${recent.map(x => `<li style="padding:2px 0">${esc(x.text || x.t || '')}</li>`).join('')}</ul>` : '<p class="muted">Promotions, sign-ups and discharges show up here.</p>'}</section>`;
-  if (isWide()) { m.innerHTML = `<h2 class="sr-only">Service</h2>${appsH}${fleetH}${civH}`; setSides(`<h3 class="wtitle">SERVICE</h3>${rulesH}${askRulesHTML()}`, `<h3 class="wtitle">RECENTLY</h3>${recentH}`); }
-  else m.innerHTML = `<h2 class="sr-only">Service</h2>${appsH}${fleetH}${civH}${rulesH}${askRulesHTML()}${recentH}`;
+  const open = (S.svcApps || []).length || UI.svcOpen; m.insertAdjacentHTML('beforeend', `<details class="card" id="svcbox"${open ? ' open' : ''}><summary><strong>🎖 Service: applications${apps.length ? ' (' + apps.length + ')' : ''}, ranks and rules</strong></summary><div class="svcgrid">${appsH}${fleetH}${rulesH}${askRulesHTML()}${recentH}</div></details>`); m.querySelector('#svcbox').ontoggle = e => { UI.svcOpen = e.target.open; };
   wireAskRules(document);
   const root2 = document; root2.querySelectorAll('#svapps [data-svy]').forEach(b => b.onclick = () => { const e = SIM.answerApp(b.dataset.svy, true); if (e) toast(e); else { AUDIO.play('confirm'); toast('Welcome to the fleet.'); } renderMain(); });
   root2.querySelectorAll('#svapps [data-svn]').forEach(b => b.onclick = () => { const e = SIM.answerApp(b.dataset.svn, false); if (e) toast(e); renderMain(); });
   const au = root2.querySelector('#svauto'); if (au) au.onchange = e => { SIM.setSvcRule(e.target.checked); toast(e.target.checked ? 'Anyone with a clean record who asks is now signed up straight away.' : 'You’ll decide each application yourself.'); };
   root2.querySelectorAll('#svapps [data-pid], #svfleet [data-pid], #svciv [data-pid]').forEach(b => b.onclick = () => openPerson(b.dataset.pid)); }
 function viewCrewTab(m) {
+  if (UI.crewSeg === 'service') { UI.crewSeg = 'people'; UI.crewGrp = 'fleet'; UI.svcOpen = true; }   // v0.303: service lives with the fleet, under People
   const seg = UI.crewSeg || 'people';
-  m.innerHTML = `<div class="pal" role="tablist" aria-label="Crew" style="margin-bottom:8px">${[['people', 'People'], ['staffing', 'Staffing'], ['authority', 'Authority' + ((S.cases || []).length ? ' !' : '')], ['council', 'Council' + (S.council && (S.council.proposal || S.council.ultimatum) ? ' !' : '')], ...(D.economy && D.economy.on ? [['economy', 'Credits']] : []), ['animals', 'Animals'], ...(D.service && D.service.on !== false && S.cfg.switches.service !== false && !S.station ? [['service', 'Service' + ((S.svcApps || []).length ? ' !' : '')]] : []), ...(D.automachs && S.cfg.switches.automachs !== false && !S.station ? [['automachs', 'AutoMachs']] : []), ...(D.sickness && S.cfg.switches.sickness !== false && !S.station ? [['health', 'Health' + (sickAttention() ? ' !' : '')]] : [])].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-csub="${k}">${l}</button>`).join('')}</div><div id="crewbody"></div>`;
+  m.innerHTML = `<div class="pal" role="tablist" aria-label="Crew" style="margin-bottom:8px">${[['people', 'People' + ((S.svcApps || []).length ? ' !' : '')], ['staffing', 'Staffing'], ['authority', 'Authority' + ((S.cases || []).length ? ' !' : '')], ['council', 'Council' + (S.council && (S.council.proposal || S.council.ultimatum) ? ' !' : '')], ...(D.economy && D.economy.on ? [['economy', 'Credits']] : []), ['animals', 'Animals'], ...(D.automachs && S.cfg.switches.automachs !== false && !S.station ? [['automachs', 'AutoMachs']] : []), ...(D.sickness && S.cfg.switches.sickness !== false && !S.station ? [['health', 'Health' + (sickAttention() ? ' !' : '')]] : [])].map(([k, l]) => `<button role="tab" aria-selected="${seg === k}" aria-pressed="${seg === k}" data-csub="${k}">${l}</button>`).join('')}</div><div id="crewbody"></div>`;
   m.querySelectorAll('[data-csub]').forEach(b => b.onclick = () => { UI.crewSeg = b.dataset.csub; AUDIO.play('click'); renderMain(); focusSel(`[data-csub="${UI.crewSeg}"]`); });
-  if (seg === 'automachs') viewAutomachs($('#crewbody')); else if (seg === 'service') viewService($('#crewbody')); else if (seg === 'health') viewHealth($('#crewbody')); else if (seg === 'economy') viewEconomy($('#crewbody')); else if (seg === 'council') viewCouncil($('#crewbody')); else if (seg === 'animals') viewAnimals($('#crewbody')); else if (seg === 'authority') viewAuthority($('#crewbody')); else if (seg === 'staffing') viewStaffing($('#crewbody')); else viewCrew($('#crewbody'));
+  if (seg === 'automachs') viewAutomachs($('#crewbody')); else if (seg === 'health') viewHealth($('#crewbody')); else if (seg === 'economy') viewEconomy($('#crewbody')); else if (seg === 'council') viewCouncil($('#crewbody')); else if (seg === 'animals') viewAnimals($('#crewbody')); else if (seg === 'authority') viewAuthority($('#crewbody')); else if (seg === 'staffing') viewStaffing($('#crewbody')); else viewCrew($('#crewbody'));
 }
 /* ---------- v0.200: Crew → Health. Who's sick, who's at risk, quarantine, contact tracing, masks and vaccines ---------- */
 function sickAttention() { try { const r = SIM.sickReport && SIM.sickReport(); return !!(r && r.sick.some(x => x.risk && x.shows && !x.treated)); } catch (e) { return false; } }
@@ -1861,7 +1853,7 @@ function viewHealth(m) {
   tip('panel:health');
   if (isWide()) { const R = $('#wr'); if (R) { R.insertAdjacentHTML('beforeend', '<h3 class="wtitle">PREVENTION</h3>'); R.appendChild(m.querySelector('#hlvacc')); } }
 }
-initAnimals(); initTank();
+initAnimals(); initTank(); initAboard();
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#flboard,#flchalnew'); if (!b || !S || !HOME.fleetBoard) return; e.preventDefault(); if (b.id === 'flboard') openFleetBoard(); else openChalNew(); });   // v0.202
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hlq1]'); if (!b || !S || !SIM.setQuarantine) return; e.preventDefault(); const p = S.people[b.dataset.hlq1]; SIM.setQuarantine(b.dataset.hlq1, !(p && p.quarantine)); AUDIO.play('click'); toast(p && p.quarantine ? '😷 ' + nameFor(p) + ' is in quarantine.' : 'Quarantine ended.'); if (UI.sheet && p) { closeSheet(true); openPerson(p.id); } });   // v0.200
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tankfor]'); if (!b || !S) return; e.preventDefault(); const pid = b.dataset.tankfor; UI.tank = UI.tank || {}; if (pid && UI.tank.a !== pid && UI.tank.b !== pid) { if (!UI.tank.a) UI.tank.a = pid; else UI.tank.b = pid; }   // v0.300: straight to the gestation tank from a cloning lab or a person's page
@@ -1947,13 +1939,15 @@ function crewStripHTML(all) {
   return `<div class="row qstrip" role="group" aria-label="Quick filters" style="flex-wrap:wrap;gap:6px;margin:4px 0 8px">${chip('avail', avail, '✓ ' + avail + ' available')}${chip('waking', c('waking'), '⧗ ' + c('waking') + ' waking' + (next ? ' (next in ' + next + 'd)' : ''))}${chip('hurt', c('hurt'), '✚ ' + c('hurt') + ' hurt')}${chip('sick', c('sick'), '☣ ' + c('sick') + ' sick')}${chip('away', c('away'), '➜ ' + c('away') + ' away')}${chip('nojob', c('nojob'), '◌ ' + c('nojob') + ' no job')}${chip('low', c('low'), '☁ ' + c('low') + ' low morale')}${chip('brig', c('brig'), '▥ ' + c('brig') + ' in the brig')}</div>`;
 }
 function viewCrew(m) {
-  const all = S.order.map(id => S.people[id]).filter(p => p.state !== 'asleep');
+  const grp = crewGroup(), all = groupPeople(grp), guests = grp === 'pax' || grp === 'vis';
   m.innerHTML = `<h2 class="sr-only">Crew</h2><h3 style="margin:0 0 6px">People <span class="muted" style="font-size:.9rem">${SIM.awake().length} awake · ${SIM.beds()} bunks</span></h3>
-   ${ashoreCardHTML()}${crewStripHTML(all)}${finderHTML('crew', [['', 'Ship order'], ['ready', 'Ready soonest'], ['dept', 'By department'], ['name', 'Name'], ['age', 'Age'], ['skill', 'Best skill'], ['morale', 'Lowest morale'], ['health', 'Lowest health'], ['fav', 'Favorites first']])}
+   ${groupBarHTML()}${guests ? '' : ashoreCardHTML() + crewStripHTML(all)}${finderHTML('crew', [['', 'Ship order'], ['ready', 'Ready soonest'], ['dept', 'By department'], ['name', 'Name'], ['age', 'Age'], ['skill', 'Best skill'], ['morale', 'Lowest morale'], ['health', 'Lowest health'], ['fav', 'Favorites first']])}
    <details class="legend"><summary>What the outlines mean</summary><ul class="plain" style="font-size:.85rem">${Object.values(STAT).map(x => `<li><span class="stbadge st-${x.k}">${x.icon} ${esc(x.word)}</span> ${esc(x.about)}</li>`).join('')}</ul></details><div id="plist"></div>`;
+  wireGroupBar(m); if (grp === 'fleet' && D.service && D.service.on !== false && S.cfg.switches.service !== false && !S.station) { const sb = document.createElement('div'); m.insertBefore(sb, m.querySelector('#plist')); viewService(sb); }
   m.querySelectorAll('[data-quick]').forEach(b => b.onclick = () => { UI.crewQuick = UI.crewQuick === b.dataset.quick ? null : b.dataset.quick; renderMain(); focusSel(`[data-quick="${b.dataset.quick}"]`); });
   const draw = full => { if (full) return renderMain(); const people = applyFinder('crew', UI.crewQuick ? all.filter(p => statusOf(p).some(x => x.k === UI.crewQuick) || (UI.crewQuick === 'avail' && isAvail(p))) : all), host = m.querySelector('#plist');
   host.innerHTML = `<p class="muted sr-live" aria-live="polite" style="font-size:.85rem;margin:4px 0">${people.length === all.length ? '' : 'Showing ' + people.length + ' of ' + all.length}</p><div class="people">${people.map(p => {
+     if (p.guest) return guestRowHTML(p);
      const duty = p.duty ? D.duties.find(d => d.id === p.duty) : null;
      const sts = statusOf(p);
      return `<article class="card person${sts.length ? ' st-' + sts[0].k : ''}"${p.state === 'dead' ? ' style="opacity:.6"' : ''}>${pic(p, 64)}<div>
@@ -1961,7 +1955,7 @@ function viewCrew(m) {
       <div class="muted" style="font-size:.85rem">${esc(p.earthProfession)} · ${stateText(p)}</div>${nowText(p)}
       ${p.state !== 'dead' ? `<div class="kv" style="margin:6px 0"><span>Health</span>${bar(p.health, 'Health')}<span>Morale</span>${bar(p.morale, 'Morale')}</div>
       <div style="font-size:.88rem">${duty && p.state === 'reviving' ? 'Will start: ' : ''}${duty ? (p.state === 'reviving' ? '' : 'Duty: ') + '<strong>' + esc(duty.label) + '</strong>' + (p.duty === 'train' ? ' (' + esc(D.skills.find(s => s.id === p.trainSkill).label) + ')' : '') + (SIM.isOffRole(p, p.duty) && p.duty !== 'train' ? ' <span class="warn">(untrained)</span>' : '') : (p.state === 'active' ? '<span class="warn">No duty assigned</span>' : '')}</div>` : `<div class="muted">${esc(p.cause || '')}</div>`}
-      <div class="row" style="margin-top:6px"><button class="btn small" data-person="${p.id}">${p.state === 'active' || p.state === 'reviving' ? 'Assign / details' : 'Details'}</button>${favBtn(p)}</div></div></article>`; }).join('') || '<p class="muted">Nobody matches.</p>'}</div>`;
+      <div class="row" style="margin-top:6px"><button class="btn small" data-person="${p.id}">${p.state === 'active' || p.state === 'reviving' ? 'Assign / details' : 'Details'}</button>${favBtn(p)}</div></div></article>`; }).join('') || `<p class="muted">${all.length ? 'Nobody matches.' : guests ? grp === 'pax' ? 'No passengers right now. People you rescue and take home ride along here.' : 'No visitors right now. They come by day, from docked ships, shops, and the visitor terminal.' : 'Nobody yet.'}</p>`}</div>`;
   host.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person)); wireFavs(host, () => draw()); };
   wireAshore(m); wireFinder(m, 'crew', draw); draw();
 }
@@ -2079,6 +2073,7 @@ function amOfferItems() {   // v0.252: a free AutoMach asking to join
 function leaveItems() {   // v0.121: someone asking to leave
   const q = S && S.leaveReq, p = q && S.people[q.pid]; if (!p) return [];
   const short = q.kind && q.kind !== 'stay';
+  if (q.notice) return [noticeItem(q, p)];
   return [{ text: (short ? '🏖 ' : '🧳 ') + '<strong>' + esc(nameFor(p)) + '</strong> ' + esc(SIM.leaveText(q)) + '.', opts: short ? [{ id: 'yes', label: 'Yes, go' }, { id: 'no', label: 'Not now' }] : [{ id: 'yes', label: 'Let them go' }, { id: 'no', label: 'Ask them to stay' }], act: opt => { tip('panel:leaving'); return SIM.answerLeave(opt === 'yes'); }, go: { tab: 'crew' } }];
 }
 function stationAlertItems() {
@@ -4377,7 +4372,7 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="slifeev"${S.cfg.switches.lifeEvents !== false ? ' checked' : ''} style="width:22px;height:22px"> Life events (wedding drama, big birthdays, big names, Gale Net)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spetlife"${S.cfg.switches.petLife !== false ? ' checked' : ''} style="width:22px;height:22px"> Pet life (lost pets, bites, galley thieves, pet sitters, shelters)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="screwasks"${S.cfg.switches.crewAsks !== false ? ' checked' : ''} style="width:22px;height:22px"> Crew ask for shore leave, honeymoons and family visits</label>
-   ${D.service ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sservice"${S.cfg.switches.service !== false ? ' checked' : ''} style="width:22px;height:22px"> Fleet service and civilians (ranks, sign-ups, fleet-only posts)</label>` : ''}
+   ${D.service ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sservice"${S.cfg.switches.service !== false ? ' checked' : ''} style="width:22px;height:22px"> Fleet service (ranks, sign-ups, fleet-only posts)</label>` : ''}
    ${D.leases ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sleases"${S.cfg.switches.leases !== false ? ' checked' : ''} style="width:22px;height:22px"> Tenants and charters (shops, shuttle lines, hired teams, mining claims, public visitors)</label>` : ''}
    ${D.freight ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sraids"${S.cfg.switches.flightRaids !== false ? ' checked' : ''} style="width:22px;height:22px"> Raiders can attack our flights (supply runs, freight, escorts)</label>` : ''}
    ${FLON() ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sfleet"${S.cfg.switches.fleet ? ' checked' : ''} style="width:22px;height:22px"> Fleet Hub: link with friends’ ships (set up in Space → Comms)</label>` : ''}
@@ -4519,7 +4514,7 @@ function openWhatsNew(since) {
 }
 function whatsNewOnce() {   // once per update: the first time a newer version opens
   if (UI.wnChecked) return; UI.wnChecked = true; const seen = UI.settings.seenVersion, now = SIM.VERSION;
-  if (seen !== now) { UI.settings.seenVersion = now; applySettings(); if (seen && UI.settings.whatsNewPopup !== false && D.changes) setTimeout(() => { if (!UI.sheet) openWhatsNew(seen); }, 1500); }
+  if (seen !== now) { UI.settings.seenVersion = now; applySettings(); if (seen && UI.settings.whatsNewPopup !== false && D.changes) { const show = n => setTimeout(() => { if (!UI.sheet && !UI.room) openWhatsNew(seen); else if (n) show(n - 1); }, n === 40 ? 1500 : 5000); show(40); } }   // v0.303: never on top of a room you've walked into; it waits its turn
 }
 function bugReportText() {
   const H = HOME.S, sw = H.cfg && H.cfg.switches || {}, off = Object.keys(sw).filter(k => sw[k] === false), bal = H.cfg && H.cfg.bal, F = H.fh || {};
@@ -6458,7 +6453,7 @@ function distressHTML() {   // v0.111: calls, wrecks, our missions under way, an
       <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small primary" data-sortie="rescue|${esc(w.id)}">🛟 Plan a rescue</button>${q.pl ? `<button class="btn small" data-wrres="${esc(w.id)}">⚡ Send what’s ready</button>` : ''}</div>`}</div>`; }).join('')}
     ${So.filter(s => s.state === 'back').map(s => `<p style="margin:6px 0;padding-top:6px;border-top:1px solid #333;font-size:.88rem">${soLine(s)}.</p>`).join('')}
     ${Rs.map(x => `<div style="margin:6px 0;padding:6px 0;border-top:1px solid #333"><p style="margin:0 0 4px"><strong>${esc(x.person.name.first + ' ' + x.person.name.last)}</strong> <span class="muted">· ${esc(SIM.peopleName(x.pid))}, rescued from the ${esc(x.ship.replace(/^the /, ''))}</span>${x.wants ? ' · <span class="ok">would like to stay with us</span>' : ' · <span class="muted">would rather go home</span>'}</p>
-      <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" data-rsc="${esc(x.id)}|join">Join the crew</button><button class="btn small" data-rsc="${esc(x.id)}|home">Take them home</button>${FACON() && D.factions.captives ? `<button class="btn small" data-rsc="${esc(x.id)}|keep">⛓ Hold them in the brig</button>` : ''}</div></div>`).join('')}</section>`;
+      <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" data-rsc="${esc(x.id)}|join">Stay as a resident</button><button class="btn small" data-rsc="${esc(x.id)}|home">Take them home</button>${FACON() && D.factions.captives ? `<button class="btn small" data-rsc="${esc(x.id)}|keep">⛓ Hold them in the brig</button>` : ''}</div></div>`).join('')}</section>`;
 }
 function sortieEta(c, T) { const org = SIM.craftOrigin ? SIM.craftOrigin(c) : SIM.galeSys(); if (org === T.sys) return ((D.traffic && D.traffic.npc && D.traffic.npc.raids && D.traffic.npc.raids.sortie) || {}).inSystemHours || 1; const l = SIM.runLeg(c, org, T.sys); return l ? l.days * 24 : 1e9; }
 function openSortie(kind, target) {   // v0.111: plan a response or a rescue: craft, crew, a guard team, or the Gale

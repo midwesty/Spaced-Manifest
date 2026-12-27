@@ -227,7 +227,7 @@
    "text": { "shore": "would like {days} days ashore at {to}", "honeymoon": "and {partner} would like a {days}-day honeymoon at {to}", "visit": "would like {days} days with family at {to}" }
   },
   "refuse": { "_about": "A no (yours, or a standing rule's) stings: a grudge against the captain, and it makes slipping off on a later leave more likely for 60 days.", "rel": -6, "grudge": 12, "askAgainDays": 30 },
-  "civilianStay": "is a civilian, so they're free to go: they'll leave at our next stop",
+  "civilianStay": "is a resident, so they're free to go: they'll leave at our next stop",
   "_placeholder": true
   }
 }

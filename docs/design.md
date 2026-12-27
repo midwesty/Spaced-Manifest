@@ -648,3 +648,11 @@ Build order and check-ins are in docs/roadmap.md ("Dec 18 (2)"). Everything belo
 - `personSplice(a, b, plan)`; the roll happens at the embryo check (`j.made`) and `makeChild(…, made)` uses it. Natural births roll 50/50 per part. Ships with only human parents draw the same dice as before.
 - Odds and numbers: `data/life.json` → `splice.mix`, `fertWork`, `feelings`. Human and Poignant count as one kind of body (always fertile together).
 - A people of our own: `S.folks`, after `mix.gen` reaches 3 (both parents with the identical body).
+
+## Who lives aboard (v0.303)
+- Engine: `js/aboard.js` (`ABOARDKIT`, `SIM.aboard`). Screen: `js/ui/aboard.js`. Numbers: `data/service.json` → `aboard`.
+- Groups (`groupOf`): fleet and res from `svcOf` (the save still says `civ`), pax and vis are guests (`S.people` with `.guest`, listed in `S.guests`, never in `S.order`, so they don't work, vote, or count as awake).
+- Passengers: `S.pax[]` `{ id, person, pid, ship, why, reward, since, stay }`, shown through `setGuests(…, 'pax')` as `G:pax:<id>`. `ride(since)` is the one rule for getting off the ship (port, shuttle line, our supply run, a passing ship after `waitMax` days, never between stars) and leaving crew use it too (`p.leaving.at`).
+- Lodgers (`ten`, `tm`, `pax`) are aboard day and night and while travelling; other guests keep visiting hours.
+- Notice: `S.leaveReq` with `notice:true, until`. Rule `askRules.notice`: ask or always. `noticeAct`: bye, talk, job, home, refuse.
+- DNA: `guestDNA` daily for lodgers, `askDNA` for visitors. A sampled guest who leaves stays in `S.people` as a slim `departed` record with `guest.left` (60 at most, more if they have children).
