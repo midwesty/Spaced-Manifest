@@ -1380,6 +1380,8 @@
     }
    ]
   },
+  "residence": { "base": 4, "walkthrough": false, "variants": [ { "id": "standard", "label": "Standard", "mask": ["##", "##"] }, { "id": "row", "label": "Row homes", "mask": ["####"] }, { "id": "terrace", "label": "Terrace (L)", "mask": ["###", "#.."] }, { "id": "courtyard", "label": "Courtyard homes", "mask": ["###", "#.#", "###"] }, { "id": "block", "label": "Apartment block", "mask": ["###", "###"] } ] },
+  "guest_cabin": { "base": 2, "walkthrough": false, "variants": [ { "id": "standard", "label": "Standard", "mask": ["##"] }, { "id": "wing", "label": "Guest wing", "mask": ["####"] }, { "id": "block", "label": "Block", "mask": ["##", "##"] } ] },
   "contractor_quarters": {
    "base": 3,
    "walkthrough": false,

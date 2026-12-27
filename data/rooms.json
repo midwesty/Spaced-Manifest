@@ -936,6 +936,42 @@
   "_v": "v0.97"
  },
  {
+  "id": "residence",
+  "label": "Residences",
+  "dept": "culture",
+  "w": 2,
+  "h": 2,
+  "power": -1,
+  "staff": 0,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 25,
+   "parts": 4
+  },
+  "notes": "Homes for residents, about 4 to a unit of size. They pay rent, and companies pay for their shop staff.",
+  "about": "Proper homes for people who live here but aren't in the fleet. They pay rent, sleep in their own beds, and free up crew bunks.",
+  "staffTip": "Nobody works here: people live here. Set the rent in Crew → Credits.",
+  "_v": "v0.304"
+ },
+ {
+  "id": "guest_cabin",
+  "label": "Guest cabins",
+  "dept": "culture",
+  "w": 2,
+  "h": 1,
+  "power": -1,
+  "staff": 0,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 15,
+   "parts": 3
+  },
+  "notes": "Beds for guests: passengers on their way home, and public visitors who stay the night.",
+  "about": "Somewhere for passengers to sleep. Public visitors rent what's left over by the night.",
+  "staffTip": "Nobody works here. Set the nightly rate in Crew → Credits.",
+  "_v": "v0.304"
+ },
+ {
   "id": "contractor_quarters",
   "label": "Contractor quarters",
   "dept": "security",

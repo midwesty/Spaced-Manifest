@@ -80,9 +80,9 @@ function bodySVG(p, size) {
   // head
   o += `<rect x="27" y="21" width="6" height="6" fill="${skin}" stroke="#06070a"/>`;
   if (H.top && mz.head.head === 'elongate') o += `<ellipse cx="30" cy="8" rx="8" ry="9" fill="${esc(mz.head.color)}" stroke="#06070a"/>`;
-  o += `<circle cx="30" cy="15" r="9" fill="${H.skin ? esc(H.skin) : skin}" stroke="#06070a"/>${X && X.head !== 'human' && X.head !== 'poignant' ? '' : `<path d="M21 13 Q30 3 39 13 Q35 9 30 9 Q25 9 21 13Z" fill="${esc(look.hair || '#1c1a17')}"/>`}`; if (H.mix) o += `<g transform="translate(11.5 -0.6) scale(0.58)">${H.mix}</g>`;
+  o += `<circle cx="30" cy="15" r="9" fill="${H.skin ? esc(H.skin) : skin}" stroke="#06070a"/>${X && X.head !== 'human' && X.head !== 'poignant' ? '' : `<path d="M21 13 Q30 3 39 13 Q35 9 30 9 Q25 9 21 13Z" fill="${esc(look.hair || '#1c1a17')}"/>`}`; if (H.blend) o += `<g transform="translate(11.5 -0.6) scale(0.58)">${H.blend}</g>`;
   const fh = { beard: `<path d="M21 15 Q22 25 30 25 Q38 25 39 15 Q36 21 30 20 Q24 21 21 15Z" fill="${esc(look.hair || '#1c1a17')}"/>`, goatee: `<path d="M28 20 Q30 25 32 20Z" fill="${esc(look.hair || '#1c1a17')}"/>`, mustache: `<path d="M27 19 Q30 17.5 33 19Z" fill="${esc(look.hair || '#1c1a17')}"/>` }[look.face]; if (fh) o += fh;   // v0.82
-  o += `<circle cx="27" cy="16" r="1.3" fill="${(Object.keys(mz).length || H.mix) && H.eyes ? H.eyes : esc(look.eyes || H.eyes || '#06070a')}"/><circle cx="33" cy="16" r="1.3" fill="${(Object.keys(mz).length || H.mix) && H.eyes ? H.eyes : esc(look.eyes || H.eyes || '#06070a')}"/>`;
+  o += `<circle cx="27" cy="16" r="1.3" fill="${(Object.keys(mz).length || H.blend) && H.eyes ? H.eyes : esc(look.eyes || H.eyes || '#06070a')}"/><circle cx="33" cy="16" r="1.3" fill="${(Object.keys(mz).length || H.blend) && H.eyes ? H.eyes : esc(look.eyes || H.eyes || '#06070a')}"/>`;
   if (look.acc === 'glasses' || look.acc === 'round_glasses') o += `<g fill="none" stroke="#06070a" stroke-width=".8"><circle cx="27" cy="16" r="2.4"/><circle cx="33" cy="16" r="2.4"/><path d="M29.4 16 H30.6"/></g>`;
   if (H.top && mz.head.head !== 'elongate') o += `<g transform="translate(14 0) scale(0.5)">${H.top}</g>`;
   return o + '</svg>';

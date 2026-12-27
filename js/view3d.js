@@ -93,6 +93,10 @@ function props(g, type, w) {
       add(g, box(1.4, 0.3, 1.2), dark, [0, 0.15, -0.5]); break;
     case 'quarters':
       for (let i = 0; i < 2; i++) { add(g, box(1.4, 0.3, 0.8), mat('bunk', 0x5b4a6e), [-W / 2 + 0.9 + i * 1.6, 0.35, -0.8]); add(g, box(1.4, 0.3, 0.8), mat('bunk', 0x5b4a6e), [-W / 2 + 0.9 + i * 1.6, 1.35, -0.8]); } break;
+    case 'residence':
+      for (let i = 0; i < 2; i++) { add(g, box(1.3, 0.35, 0.8), mat('bunk', 0x7a5a4a), [-W / 2 + 0.9 + i * 1.7, 0.3, -0.8]); add(g, box(0.5, 0.7, 0.4), dark, [-W / 2 + 1.8 + i * 1.7, 0.35, -0.9]); add(g, new T.SphereGeometry(0.09, 7, 5), glow(0xffd48a), [-W / 2 + 1.8 + i * 1.7, 0.8, -0.9], null, 0); } break;
+    case 'guest_cabin':
+      for (let i = 0; i < 2; i++) { add(g, box(1.3, 0.35, 0.8), mat('bunk', 0xe8e0d0), [-W / 2 + 0.9 + i * 1.6, 0.35, -0.8]); add(g, new T.SphereGeometry(0.08, 7, 5), glow(0xffe08a), [-W / 2 + 0.3 + i * 1.6, 0.7, -0.9], null, 0); } break;
     case 'galley': case 'mess_hall':
       add(g, box(W - 0.6, 0.8, 0.7), metal, [0, 0.4, -0.9]); add(g, box(0.5, 0.06, 0.4), glow(0xff8a3a), [-0.5, 0.82, -0.9], null, 0);
       if (type === 'mess_hall') add(g, box(W - 1.4, 0.5, 0.9), dark, [0, 0.4, 0.4]); break;

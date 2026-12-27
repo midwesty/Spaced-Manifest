@@ -5645,6 +5645,10 @@
       }
     }
   },
+  "homes": { "_about": "v0.304: homes and rates. rates = what the captain can set (credits a day per person, per night, per visitor, per ship): default, max, and the words on screen. rent.steepAt = the rent where people start to mind; lateMood when someone can't pay; outAfter = days owed before they lose their place, if the captain chose that. cabins.share = how many public visitors would stay the night; tooMuch = the price that puts them off. landing.perCredit and dock.perCredit = how much each credit changes how many come. couchChance = a day's chance a friend takes in someone sleeping rough.",
+    "rates": { "residence": { "label": "Rent in the residences", "unit": "a day, each adult", "default": 2, "max": 12 }, "guest_cabin": { "label": "Guest cabins", "unit": "a night", "default": 6, "max": 30 }, "landing": { "label": "Landing fee", "unit": "each public visitor", "default": 3, "max": 12 }, "dock": { "label": "Docking fee", "unit": "a day, each trading ship", "default": 0, "max": 60 } },
+    "rent": { "steepAt": 5, "lateMood": -6, "outAfter": 14, "outDays": 30 }, "cabins": { "share": 0.35, "tooMuch": 14 }, "landing": { "perCredit": 0.09 }, "dock": { "perCredit": 0.012 }, "couchChance": 0.2,
+    "mood": { "rough": -12, "roughEnergy": 20, "couch": -3, "home": 3 } },
   "splice": {
     "_note": "v0.183: splicing people: a child grown from two people's banked DNA in a gestation tank (the room at Mk mk or higher). Blocked if they share family within relatedDepth generations (3 = great-grandparents); a clone counts as the person it was copied from. odds at the embryo check. Placeholders for the Builder.",
     "room": "cloning_lab",

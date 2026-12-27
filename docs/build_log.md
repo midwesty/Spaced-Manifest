@@ -1,5 +1,15 @@
 # Build log
 
+## v0.304.0 — a place to live (Dec 26, 2026)
+- **Residences** (new room): proper homes for residents and shop staff. They pay rent, sleep in their own beds, and free up crew bunks for sleepers. Residents move in by themselves.
+- **Guest cabins** (new room): beds for passengers. What's left over is rented to public visitors by the night.
+- **A Rates card in Crew → Credits:** one rent for all the residences, a nightly cabin rate, a landing fee and a docking fee for trading ships. Each one says what it will do before you commit. Friends always dock free.
+- **A Homes card in Crew → People → Residents:** how full each kind of home is, who has nowhere to live, who's behind on the rent, and a switch for letting residents use spare crew bunks.
+- Everyone's page says where they live, and you can move them between quarters and a residence.
+- Someone with no home sleeps in lounges and corridors: tired, unhappy and more likely to leave, but never in danger. A friend may take them in.
+- Offer a better home when a resident gives notice.
+- Everyone already aboard keeps their bunk, with no penalty. Starting rates match what you had: rent begins at 2 credits a day.
+
 ## v0.303.0 — who lives aboard (Dec 26, 2026)
 - **Crew → People shows everyone, in clear groups:** Lives here, Fleet, Residents, Passengers, Visitors, Everyone. Search, filters and sorting work on all of them.
 - **Residents** are the people we used to call civilians: rescued, freed, born aboard. Same jobs, same pay. They tell you before they leave for good, and you can wish them well, talk to them, offer a better job, or refuse at a cost.

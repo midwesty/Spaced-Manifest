@@ -2,6 +2,21 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.304.0",
+   "date": "Dec 26, 2026",
+   "title": "a place to live",
+   "items": [
+    "Residences (new room): proper homes for residents and shop staff. They pay rent, sleep in their own beds, and free up crew bunks for sleepers. Residents move in by themselves.",
+    "Guest cabins (new room): beds for passengers. What's left over is rented to public visitors by the night.",
+    "A Rates card in Crew → Credits: one rent for all the residences, a nightly cabin rate, a landing fee and a docking fee for trading ships. Each one says what it will do before you commit. Friends always dock free.",
+    "A Homes card in Crew → People → Residents: how full each kind of home is, who has nowhere to live, who's behind on the rent, and a switch for letting residents use spare crew bunks.",
+    "Everyone's page says where they live, and you can move them between quarters and a residence.",
+    "Someone with no home sleeps in lounges and corridors: tired, unhappy and more likely to leave, but never in danger. A friend may take them in.",
+    "Offer a better home when a resident gives notice.",
+    "Everyone already aboard keeps their bunk, with no penalty. Starting rates match what you had: rent begins at 2 credits a day."
+   ]
+  },
+  {
    "v": "v0.303.0",
    "date": "Dec 26, 2026",
    "title": "who lives aboard",

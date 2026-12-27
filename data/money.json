@@ -146,6 +146,28 @@
    "in": "Crew taxes"
   },
   {
+   "id": "rent",
+   "group": "ship",
+   "icon": "🏠",
+   "in": "Rent from the residences",
+   "out": "Rent",
+   "hint": "Build residences and set the rent in Crew → Credits."
+  },
+  {
+   "id": "cabins",
+   "group": "ship",
+   "icon": "🛏",
+   "in": "Guest cabins",
+   "hint": "With a visitor terminal and guest cabins, some visitors stay the night."
+  },
+  {
+   "id": "docking",
+   "group": "ship",
+   "icon": "⚓",
+   "in": "Docking fees",
+   "hint": "Charge trading ships to dock: Crew → Credits → Rates."
+  },
+  {
    "id": "stores",
    "group": "ship",
    "icon": "🏪",

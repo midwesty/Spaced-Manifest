@@ -1549,6 +1549,20 @@
    "_placeholder": true
   },
   {
+   "id": "panel:homes",
+   "cat": "crew",
+   "title": "Everyone needs a home",
+   "text": "Fleet crew sleep in quarters, free with the job. Build residences for residents and shop staff, and guest cabins for passengers. Until you do, they use spare crew bunks. Someone with nowhere to go sleeps in lounges and corridors: tired, unhappy and likely to leave, but never in danger. A friend may take them in.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:rates",
+   "cat": "crew",
+   "title": "Setting your rates",
+   "text": "One rent for all the residences, a nightly rate for guest cabins, a landing fee for public visitors, and a docking fee for trading ships. Higher prices bring in more from each, and put some people off. Friends always dock free.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:shoreleave",
    "cat": "crew",
    "title": "Shore leave",
