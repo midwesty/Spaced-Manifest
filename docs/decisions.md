@@ -91,6 +91,7 @@ How to keep it:
 - **Animals in the DNA vault get a picture and a line of information.** Don't move or rework the menu.
 - **Cloning a mutated animal costs more:** one extra exotic per mutation level.
 - **Animal DNA is saved automatically, never by hand,** and must not fill the vault with every in-between version (replaces the "save this herd's DNA" button idea).
+- **Wards who grow up are treated like any other civilian aboard** (rescued, picked up, freed from prison). They live and work on the ship; no special "join or leave" moment at 18.
 - **A new mutation must not make a new breed by itself.** Mat wants an easy, clear way to turn a herd into a breed, plus splitting, combining and naming herds.
 
 ### Dec 22, 2026 (the new main chat)

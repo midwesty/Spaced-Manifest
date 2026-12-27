@@ -16,6 +16,8 @@ Updated: Dec 26, 2026 (v0.299).
 - **BUG, do first (found Dec 26, confirmed in a test run):** every successful cross makes its own herd of 1. A herd only breeds with 2 or more, and two herds of the same line can't be crossed ("they already breed together in the pens"), so two fertile horse × cattle never breed. A newborn of an existing line should join that herd (keep its youngster stage, and blend its genome). Also: a later sterile cross overwrites the line's gene vault record, so a fertile line can read as sterile there. Repair existing saves on load.
 - Gestation tank (Mat, Dec 26): it's buried at the bottom of Crew → Animals. Link to it from the cloning lab's room card and each person's page, next to Grow a clone.
 - Lab jobs (Mat, Dec 26): a cross at 100% next to a Stop button looks like it's waiting on you. Show "Ready: results at midnight" and the chance of it taking, and rename the button "Cancel this cross" (its own wording for a child and for fertility work).
+- **BUG (found Dec 26 by reading the code, for the kids push):** leaving for good (`leaveDay`) has no age check, so a very unhappy child (morale under 30) could leave the ship alone, with no OK asked since children are civilians. Under-18s should only leave with a parent or guardian.
+- Civilians leave for good without asking the captain (v0.247). Mat thought they had to ask. Proposed Dec 26, awaiting him: a notice in the inbox with a chance to talk them into staying, for every civilian.
 - Phone: the 8× speed button wraps onto its own row.
 - Phone: the first tip covers CAM's walkthrough card on a new game, and the ship starts below the fold.
 - Phone: with a big crew, the Crew page is dozens of screens long; the dead are mixed in near the top.
