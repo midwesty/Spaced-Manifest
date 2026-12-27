@@ -82,6 +82,9 @@ How to keep it:
 - **Put the five exposure fixes on the roadmap,** plus whatever else turned up in the same talk ("Animals and labs, round two"). Not greenlit to build.
 - Mat expected this loop: expose a herd as far as you're comfortable, babies are born with some or all of it and are steadier, then expose the babies further. Today it happens inside one herd and only halves the strain.
 
+- **Breeding pens** (agreed in scoping, not greenlit to build): herds produce, a chosen pair improves; levels 4 and 5 come only from breeding; one pen per husbandry bay, two at Mk III; one Pick a pair button. Details in roadmap.md, "Animals and labs, round two".
+- **Mutation chart:** blank for new players, "reveal all" setting off by default, credit for what a ship already studied or used.
+
 ### Dec 26, 2026, evening (splicing people; scoping, NOT greenlit)
 - **Any DNA on file can be spliced, no permission needed.** People can have feelings about it.
 - **More than two species over generations: yes.**
