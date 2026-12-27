@@ -9,7 +9,7 @@ import { gamesInfo, gamesMail, gamesSync, openFleetGames } from './ui/fleetgames
 import { breedsHTML, vaultAnimalsHTML } from './ui/herds.js';
 import { homeRowHTML, homesCardHTML, initHomes, ratesCardHTML, wireHomes, wireRates } from './ui/homes.js';
 import { labLineHTML } from './ui/labs.js';
-import { lookEditorHTML, lookPreviewHTML, lookPreviewRun, openLookEditor, randomLook, wireLookEditor } from './ui/looks.js';
+import { lookStudio, openLookEditor, randomLook } from './ui/looks.js';
 import { initMoney, openMoney } from './ui/money.js';
 import { monsterItems, monsterLine, monsterWatch } from './ui/monsters.js';
 import { initPens, penInbox } from './ui/pens.js';
@@ -390,7 +390,6 @@ function legText(lg) {   // v0.272: one way of saying how a trip goes: a relay h
 function saveSettings() { try { localStorage.setItem('spaced-manifest-settings', JSON.stringify(UI.settings)); } catch (e) {} }   // v0.271: just keep them (the Game Room TV volume called this before it existed)
 function applySettings() { window.CARD2 = !!UI.settings.card2;
   document.body.classList.toggle('big', !!UI.settings.big); applyWide();
-  if (window.V3D && V3D.setLook && V3D.getLook() !== (UI.settings.deckLook || 'new')) { V3D.setLook(UI.settings.deckLook || 'new'); if (UI.deck && UI.deck.relook) UI.deck.relook(); }   // v0.186
   document.body.classList.toggle('calm', !!UI.settings.calm);
   { const sc = Math.max(0.75, Math.min(1.5, +UI.settings.uiScale || 1)); document.documentElement.style.fontSize = Math.round((UI.settings.big ? 19 : 16) * sc * 10) / 10 + 'px'; }   // v0.199: interface size
   for (const c of ['rg', 'by', 'hc']) document.body.classList.toggle('cb-' + c, UI.settings.cb === c);   // v0.199: colour modes
@@ -486,58 +485,45 @@ function sceneSVG(name) {
   return `<svg class="scene scenein" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${sc[0]}">${sc[1]}</svg>`;
 }
 const STATS6 = ['might', 'agility', 'wit', 'grit', 'tech', 'presence'];
-function creator() {
+function creator() {   // v0.320: the captain's record, with the new character creator in it
   const L = D.story.looks, pick = a => a[Math.floor(Math.random() * a.length)];
   const c = { first: '', last: '', gender: 'woman', attraction: 'both', age: 35, background: 'officer',
     stats: { might: 2, agility: 2, wit: 2, grit: 2, tech: 2, presence: 2 },
-    look: { skin: pick(L.skin), hair: pick(L.hair), hairStyle: pick(L.hairStyle), suit: pick(L.suit), build: 'average', height: 1, eyes: pick(L.eyes || ['#3b2a1a']), face: 'none', acc: 'none' } };
+    look: Object.assign(randomLook('woman'), { build: 'average', height: 1, face: 'none', acc: 'none', suit: pick(L.suit) }) };
   const POINTS = 6, spent = () => STATS6.reduce((a, k) => a + c.stats[k], 0) - 12;
-  const randLooks = () => { Object.assign(c.look, randomLook(c.gender)); };   // v0.195: the shared randomizer (more styles, face shapes, trousers)
-  const LB = L.labels || {}, lab = (k, v) => (LB[k] && LB[k][v]) || v;
-  const randStats = () => { for (const k of STATS6) c.stats[k] = 2; for (let n = 0; n < POINTS; n++) { const k = pick(STATS6.filter(s => c.stats[s] < 6)); c.stats[k]++; } };
-  const sw = (key, list) => `<div class="swatches" role="radiogroup" aria-label="${key}">${list.map((col, i) =>
-    `<button type="button" class="swatch" role="radio" aria-checked="${c.look[key] === col}" aria-label="${key} ${esc(((L.labels || {})[key] || {})[col] || 'option ' + (i + 1))}" data-k="${key}" data-v="${col}" style="background:${col}"></button>`).join('')}</div>`;
-  const draw = () => {
-    const left = POINTS - spent();
-    { const old = appOne('#crfig'); if (old && old._fv) old._fv.dispose(); }   // v0.195: one turntable at a time
-    app.innerHTML = `<div class="creator"><h1>Captain's record</h1><p class="muted">CAM recovered fragments. Fill in the rest. You can change your mind until you confirm.</p>
-    <div class="creator-grid"><div class="creator-preview card">${lookPreviewHTML('crfig')}<div style="display:flex;justify-content:center">${portrait(c.look, 110)}</div>
-      <p style="text-align:center;margin:.5em 0 0"><strong>${esc((c.first + ' ' + c.last).trim() || 'Unnamed')}</strong><br><span class="muted">${esc(D.story.backgrounds.find(b => b.id === c.background).label)}</span></p></div>
-    <div>
-     <section class="card"><h2>Name</h2>
-      <div class="row" style="flex-wrap:nowrap"><label class="field" style="flex:1"><span>First name</span><input type="text" id="cfirst" maxlength="20" value="${esc(c.first)}"></label>
-      <label class="field" style="flex:1"><span>Last name</span><input type="text" id="clast" maxlength="20" value="${esc(c.last)}"></label></div>
-      <div class="row" style="flex-wrap:nowrap"><label class="field" style="flex:1"><span>Gender</span><select id="cgender"><option value="woman"${c.gender === 'woman' ? ' selected' : ''}>Woman</option><option value="man"${c.gender === 'man' ? ' selected' : ''}>Man</option></select></label>
-      <label class="field" style="flex:1"><span>Attracted to</span><select id="cattr">${['men', 'women', 'both'].map(v => `<option value="${v}"${c.attraction === v ? ' selected' : ''}>${v[0].toUpperCase() + v.slice(1)}</option>`).join('')}</select></label>
-      <label class="field" style="flex:1"><span>Age</span><input type="number" id="cage" min="21" max="70" value="${c.age}"></label></div></section>
-     <section class="card"><h2>Appearance</h2><button class="btn small" id="rlooks">Randomize looks</button>${lookEditorHTML(c.look, { suitTitle: 'Suit colour' })}</section>
-     <section class="card"><h2>Background</h2><div class="bgcards" role="radiogroup" aria-label="Background">${D.story.backgrounds.map(b =>
-       `<button type="button" class="bgcard" role="radio" aria-checked="${c.background === b.id}" data-bg="${b.id}"><strong>${esc(b.label)}</strong><br><span class="muted" style="font-size:.85rem">${esc(b.about)}</span></button>`).join('')}</div></section>
-     <section class="card"><h2>Stats</h2><p class="muted" style="margin:0 0 6px">Points left: <strong id="pleft">${left}</strong>. Each stat runs 1–6.</p>
-      <button class="btn small" id="rstats">Randomize stats</button>
+  const randStats = () => { for (const k of STATS6) c.stats[k] = 2; for (let n = 0; n < POINTS; n++) { const k = pick(STATS6.filter(s => c.stats[s] < 6)); c.stats[k]++; } }; randStats();
+  const X = lookStudio(c.look, { id: 'crfig', suitTitle: 'Shirt and jacket colour', dept: 'command', gender: () => c.gender });
+  const statRows = () => { const left = POINTS - spent(); return `<p class="muted" style="margin:0 0 6px">Points left: <strong id="pleft">${left}</strong>. Each stat runs 1–6.</p><button class="btn small" id="rstats">Randomize stats</button>
       ${STATS6.map(k => { const st = D.stats.find(x => x.id === k); return `<div class="stat-row"><span><strong>${st.label}</strong> <span class="muted" style="font-size:.85rem">${esc(st.about)}</span></span>
         <button class="btn small" data-dec="${k}" aria-label="Lower ${st.label}"${c.stats[k] <= 1 ? ' disabled' : ''}>−</button><output aria-live="polite" aria-label="${st.label}">${c.stats[k]}</output>
-        <button class="btn small" data-inc="${k}" aria-label="Raise ${st.label}"${c.stats[k] >= 6 || left <= 0 ? ' disabled' : ''}>+</button></div>`; }).join('')}</section>
-     <div class="row" style="margin:12px 0 40px"><button class="btn primary" id="cdone">Confirm and take command</button><span id="cerr" class="warn" role="alert"></span></div>
-    </div></div></div>`;
-    const keep = () => { c.first = $('#cfirst').value.trim(); c.last = $('#clast').value.trim(); c.gender = $('#cgender').value; c.attraction = $('#cattr').value; c.age = Math.max(21, Math.min(70, +$('#cage').value || 35)); };
-    wireLookEditor(app, c.look, (f, quick) => { keep(); if (quick) { try { crRefresh(); } catch (e) {} return; } draw(); if (f) focusSel(f); }); const crRefresh = lookPreviewRun(app, 'crfig', () => c.look, null);
-    appAll('[data-bg]').forEach(b => b.onclick = () => { keep(); c.background = b.dataset.bg; draw(); focusSel(`[data-bg="${b.dataset.bg}"]`); });
-    appAll('[data-inc]').forEach(b => b.onclick = () => { keep(); const k = b.dataset.inc; if (c.stats[k] < 6 && spent() < POINTS) c.stats[k]++; draw(); focusSel(`[data-inc="${k}"]`); });
-    appAll('[data-dec]').forEach(b => b.onclick = () => { keep(); const k = b.dataset.dec; if (c.stats[k] > 1) c.stats[k]--; draw(); focusSel(`[data-dec="${k}"]`); });
-    $('#rlooks').onclick = () => { keep(); randLooks(); draw(); focusSel('#rlooks'); };
-    $('#rstats').onclick = () => { keep(); randStats(); draw(); focusSel('#rstats'); };
-    ['#cfirst', '#clast'].forEach(s => $(s).oninput = () => { keep(); });
-    $('#cdone').onclick = () => {
-      keep();
-      if (!c.first) { $('#cerr').textContent = 'Give your captain a first name.'; $('#cfirst').focus(); return; }
-      if (spent() < POINTS) { $('#cerr').textContent = 'Spend all your stat points (' + (POINTS - spent()) + ' left).'; return; }
-      SIM.createCaptain(c); S = SIM.S;
-      SIM.S.log.push({ t: S.t, text: 'Captain ' + SIM.fullName(S.people.CAPT) + ' takes command of The Virgin Gale.', kind: 'good' });
-      dialogue(D.story.briefing, () => { renderGame(); save(); }, { name: c.last || c.first });
-    };
+        <button class="btn small" data-inc="${k}" aria-label="Raise ${st.label}"${c.stats[k] >= 6 || left <= 0 ? ' disabled' : ''}>+</button></div>`; }).join('')}`; };
+  app.innerHTML = `<div class="creator wide"><header class="crhead"><h1>Captain's record</h1><p class="muted">CAM recovered fragments. Fill in the rest. You can change your mind until you confirm.</p></header>
+     <section class="card crname"><h2 class="sr-only">Name</h2>
+      <label class="field"><span>First name</span><input type="text" id="cfirst" maxlength="20" autocomplete="off"></label><label class="field"><span>Last name</span><input type="text" id="clast" maxlength="20" autocomplete="off"></label>
+      <label class="field"><span>Gender</span><select id="cgender"><option value="woman">Woman</option><option value="man">Man</option></select></label>
+      <label class="field"><span>Attracted to</span><select id="cattr">${['men', 'women', 'both'].map(v => `<option value="${v}"${c.attraction === v ? ' selected' : ''}>${v[0].toUpperCase() + v.slice(1)}</option>`).join('')}</select></label>
+      <label class="field"><span>Age</span><input type="number" id="cage" min="21" max="70" value="${c.age}"></label></section>
+     <section class="card crlook"><h2 class="sr-only">Appearance</h2>${X.html}</section>
+     <div class="crtwo"><section class="card"><h2>Background</h2><div class="bgcards" role="radiogroup" aria-label="Background">${D.story.backgrounds.map(b =>
+       `<button type="button" class="bgcard" role="radio" aria-checked="${c.background === b.id}" data-bg="${b.id}"><strong>${esc(b.label)}</strong><br><span class="muted" style="font-size:.85rem">${esc(b.about)}</span></button>`).join('')}</div></section>
+     <section class="card"><h2>Stats</h2><div id="crstats">${statRows()}</div></section></div>
+     <div class="row crdone"><button class="btn primary" id="cdone">Confirm and take command</button><span id="cerr" class="warn" role="alert"></span></div></div>`;
+  X.wire(app);
+  const keep = () => { c.first = $('#cfirst').value.trim(); c.last = $('#clast').value.trim(); c.gender = $('#cgender').value; c.attraction = $('#cattr').value; c.age = Math.max(21, Math.min(70, +$('#cage').value || 35)); };
+  $('#cgender').onchange = keep;
+  appAll('[data-bg]').forEach(b => b.onclick = () => { c.background = b.dataset.bg; appAll('[data-bg]').forEach(x => x.setAttribute('aria-checked', x === b)); });
+  const stats = sel => { $('#crstats').innerHTML = statRows(); if (sel) focusSel(sel); };
+  $('#crstats').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'rstats') { randStats(); return stats('#rstats'); }
+    if (b.dataset.inc) { const k = b.dataset.inc; if (c.stats[k] < 6 && spent() < POINTS) c.stats[k]++; stats(`[data-inc="${k}"]`); } else if (b.dataset.dec) { const k = b.dataset.dec; if (c.stats[k] > 1) c.stats[k]--; stats(`[data-dec="${k}"]`); } };
+  $('#cdone').onclick = () => {
+    keep();
+    if (!c.first) { $('#cerr').textContent = 'Give your captain a first name.'; $('#cfirst').focus(); return; }
+    if (spent() < POINTS) { $('#cerr').textContent = 'Spend all your stat points (' + (POINTS - spent()) + ' left).'; return; }
+    X.dispose(); SIM.createCaptain(c); S = SIM.S;
+    SIM.S.log.push({ t: S.t, text: 'Captain ' + SIM.fullName(S.people.CAPT) + ' takes command of The Virgin Gale.', kind: 'good' });
+    dialogue(D.story.briefing, () => { renderGame(); save(); }, { name: c.last || c.first });
   };
-  randStats(); draw(); $('#cfirst').focus();
+  $('#cfirst').focus({ preventScroll: true });
 }
 function focusSel(sel) { const el = appOne(sel); if (el) el.focus(); return el; }
 
@@ -938,7 +924,7 @@ function viewShip(m) {
     if (UI.deck && UI.deck.lost) { UI.deck.dispose(); UI.deck = null; }
     if (window.SIM === HOME && HOME.S.fh && HOME.S.fh.dock) loadGuestSrc();
     if (atHelm()) loadDockSnaps();
-    if (!UI.deck) UI.deck = DECKVIEW.create(host, { onSound: (id, near) => { if (UI.settings.roomSound !== false) { AUDIO.play(id, near); UI.capEvent = { text: '[' + ({ cheer: 'cheering', argue: 'raised voices', fight: 'a scuffle' }[id] || id) + ']', until: Date.now() + 3500 }; } }, onSlow: () => { if (!UI.settings.slowSaid) { UI.settings.slowSaid = true; applySettings(); toast('The deck is running slowly here. Menu → Settings → Deck look: Classic is lighter.', 7000); } }, paused: () => UI.paused, overlay: () => B().overlay, onTap: deckTap, isPainting: () => B().mode === 'corridor' || (B().mode === 'hull' && ['add', 'remove'].includes(B().hullTool)), onPaint: (x, y) => { const hb = B().mode === 'hull'; if (!UI.painting) { UI.painting = true; SIM.snapshot(hb ? (B().hullTool === 'add' ? 'add hull blocks' : 'remove hull blocks') : B().erase ? 'erase corridor' : 'lay corridor'); } if (hb) { const e = SIM.setHullCell(x, y, B().deck, B().hullTool === 'add'); if (e && e !== 'Already hull.' && e !== 'Not hull.' && UI.hullMsg !== e) { UI.hullMsg = e; toast(e); } } else SIM.setCorridor(x, y, !B().erase, B().deck); UI.deck.update(S, D, SIM, null, B().deck); }, onPaintEnd: () => { UI.painting = false; UI.hullMsg = null; renderAll(true); refreshPanel(); }, follow: () => UI.follow, onFollowDeck: d => { B().deck = d; renderMain(); }, onPerson: id => { if (!guestTap(id)) openPerson(id); }, guests: () => atHelm() ? helmGuestsOnDeck() : homeGuests(), hide: () => homeHide(), docked: () => (atHelm() ? helmDocked() : []).concat(npcDockedList()), onDocked: dd => { if (dd.id === 'home') toast('That’s your own ship, docked here.'); else openShipCard(dd.id); } });
+    if (!UI.deck) UI.deck = DECKVIEW.create(host, { onSound: (id, near) => { if (UI.settings.roomSound !== false) { AUDIO.play(id, near); UI.capEvent = { text: '[' + ({ cheer: 'cheering', argue: 'raised voices', fight: 'a scuffle' }[id] || id) + ']', until: Date.now() + 3500 }; } }, onSlow: () => { if (!UI.settings.slowSaid) { UI.settings.slowSaid = true; applySettings(); toast('The deck is running slowly here. Menu → Settings → Light 3D graphics is easier on this device.', 7000); } }, paused: () => UI.paused, overlay: () => B().overlay, onTap: deckTap, isPainting: () => B().mode === 'corridor' || (B().mode === 'hull' && ['add', 'remove'].includes(B().hullTool)), onPaint: (x, y) => { const hb = B().mode === 'hull'; if (!UI.painting) { UI.painting = true; SIM.snapshot(hb ? (B().hullTool === 'add' ? 'add hull blocks' : 'remove hull blocks') : B().erase ? 'erase corridor' : 'lay corridor'); } if (hb) { const e = SIM.setHullCell(x, y, B().deck, B().hullTool === 'add'); if (e && e !== 'Already hull.' && e !== 'Not hull.' && UI.hullMsg !== e) { UI.hullMsg = e; toast(e); } } else SIM.setCorridor(x, y, !B().erase, B().deck); UI.deck.update(S, D, SIM, null, B().deck); }, onPaintEnd: () => { UI.painting = false; UI.hullMsg = null; renderAll(true); refreshPanel(); }, follow: () => UI.follow, onFollowDeck: d => { B().deck = d; renderMain(); }, onPerson: id => { if (!guestTap(id)) openPerson(id); }, guests: () => atHelm() ? helmGuestsOnDeck() : homeGuests(), hide: () => homeHide(), docked: () => (atHelm() ? helmDocked() : []).concat(npcDockedList()), onDocked: dd => { if (dd.id === 'home') toast('That’s your own ship, docked here.'); else openShipCard(dd.id); } });
     else UI.deck.attach(host);
     host.insertBefore(UI.deck.canvas, host.firstChild);
     UI.deck.update(S, D, SIM, g && { cells: g.cells, bad: !!g.why }, b.deck);
@@ -2351,7 +2337,7 @@ let glLostAt = 0;
 document.addEventListener('webglcontextlost', e => { if (e.target && e.target.isConnected && Date.now() - glLostAt > 5000) glLostAt = Date.now(), setTimeout(() => { if (typeof renderMain === 'function') renderMain(); }, 300); }, true);
 function pic(p, size, dead) {
   if (p && p.robot && typeof amSVG === 'function') return amSVG(amBuildOf(p), size);   // v0.260: AutoMachs look like themselves everywhere
-  if (!(SIM.isAlien(p) && !SIM.humanBody(p))) return portrait(p.look, size, dead === undefined ? p.state === 'dead' : dead, mutMap(p));
+  if (!(SIM.isAlien(p) && !SIM.humanBody(p))) return portrait(p.look && p.id && SIM.ageOf(p) < 18 ? Object.assign({}, p.look, { style: 'kids' }) : p.look, size, dead === undefined ? p.state === 'dead' : dead, mutMap(p), SIM.S && p.id && p.state !== 'asleep' && SIM.faceOf ? SIM.faceOf(p) : 'content');
   const P0 = D.peoples.peoples.find(x => x.id === p.species), ms = SIM.mutations(p), ML = ms.length && D.mutationLooks.types[ms[0].m.type], CL = SIM.creatureLook ? SIM.creatureLook(p) : P0;   // v0.314: a body of more than one people, in its own shape
   const svg = creatureSVG({ look: CL.look, hues: [CL.hues[0], ML ? ML.glow : CL.hues[1]], size: 2, known: 3, desc: nameFor(p) }, size);
   return `<span class="portrait alienpic" role="img" aria-label="${esc(nameFor(p) + ', one of ' + P0.name + (ms.length ? ', with body changes' : ''))}" style="display:inline-block${p.state === 'dead' ? ';opacity:.5;filter:grayscale(1)' : ''}">${svg}</span>`;
@@ -4432,7 +4418,6 @@ function viewMenu(m) {
    ${Object.keys(S.bans || {}).length ? `<div style="margin:6px 0"><strong>Banned from coming aboard</strong><ul class="plain">${Object.entries(S.bans).map(([k, b]) => `<li><span>${esc(b.name)} <span class="muted">(the ${esc(b.ship)}, since day ${b.day + 1})</span></span> <button class="btn small" data-unban="${esc(k)}">Lift the ban</button></li>`).join('')}</ul></div>` : ''}
    ${D.leases ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sfleetreq"${UI.settings.fleetReqs !== false ? ' checked' : ''} style="width:22px;height:22px"> Show requests and updates from fleet stations in my inbox</label>` : ''}
    <label class="row" style="min-height:40px"><input type="checkbox" id="swide"${st.wide ? ' checked' : ''} style="width:22px;height:22px"> New layout (beta): side columns on wide screens and the new build menu</label>
-   <label class="field" style="max-width:360px"><span>Deck look (people on the deck)</span><select id="sdlook"><option value="new"${(st.deckLook || 'new') === 'new' ? ' selected' : ''}>New: jointed figures that walk, sit and work</option><option value="classic"${st.deckLook === 'classic' ? ' selected' : ''}>Classic: the original figures (lighter for older phones)</option></select></label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sminion"${!st.miniOff ? ' checked' : ''} style="width:22px;height:22px"> Live view in the corner (${esc(keyName(keyOf('liveView')))} opens and closes it; ${esc(keyName(keyOf('deckPrev')))} and ${esc(keyName(keyOf('deckNext')))} change deck)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="smincut"${st.miniCuts !== false ? ' checked' : ''} style="width:22px;height:22px"> Live view: cut to launches, returns and docking</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="smincall"${st.miniCalls !== false ? ' checked' : ''} style="width:22px;height:22px"> Live view: show incoming calls (fleet messages, hails)</label>
@@ -4489,7 +4474,6 @@ function viewMenu(m) {
   { const mo = $('#sminion'); if (mo) mo.onchange = () => { st.miniOff = !mo.checked; applySettings(); miniRender(); }; }
   { const mc = $('#sminictrl'); if (mc) mc.onchange = () => { st.miniCtrlZoom = mc.checked; applySettings(); }; }
   { const rf = $('#sroomfx'); if (rf) rf.onchange = () => { st.roomFx = rf.checked; applySettings(); renderAll(); }; }
-  { const dl = $('#sdlook'); if (dl) dl.onchange = () => { st.deckLook = dl.value; applySettings(); toast(dl.value === 'classic' ? 'Classic deck look.' : 'New deck look.'); }; }
   $('#swide').onchange = e => { st.wide = e.target.checked; applySettings(); toast(e.target.checked ? (isWide() ? 'New layout on. The Ship page uses the side columns.' : 'New layout on. Side columns need a wider window; the new build menu works everywhere.') : 'Classic layout.'); };
   { const s3 = $('#sscr3d'); if (s3) s3.onchange = e => { st.screens3d = e.target.value; applySettings(); saveSettings(); if (UI.sysv) { try { UI.sysv.dispose(); } catch (er) {} UI.sysv = null; } toast(screens3dOn() ? '3D maps and screens are on.' : '3D maps and screens are off: 2D, and lighter.'); }; }
   $('#sflat').onchange = e => { st.flat = e.target.checked; applySettings(); if (st.flat && UI.deck) { UI.deck.dispose(); UI.deck = null; } };
@@ -5144,12 +5128,12 @@ function openPerson(id) {
   const groups = {};
   const canAssign = p.state === 'active' || p.state === 'reviving';
   if (canAssign) for (const d of SIM.dutyOptions()) (groups[d.dept] = groups[d.dept] || []).push(d);
-  openSheet(`<div class="person">${v >= 40 ? (p.robot ? pic(p, 110) : SIM.isAlien(p) && !SIM.humanBody(p) ? pic(p, 110) : SIM.mutations(p).length || p.blend ? bodySVG(p, 170) : portrait(p.look, 64, p.state === 'dead')) : ''}<div><h2 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h2>
+  openSheet(`<div class="person">${v >= 40 ? (p.robot ? pic(p, 110) : SIM.isAlien(p) && !SIM.humanBody(p) ? pic(p, 110) : p.state === 'dead' ? pic(p, 110) : bodySVG(p, 170)) : ''}<div><h2 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h2>
     <div class="muted">${stateText(p)} · pod ${esc(p.pod)}</div></div></div>
    <div class="kv" style="margin-top:10px">
     <span>Profession</span><span>${v >= 40 ? esc(p.earthProfession) : CORRUPT}</span>${svcRowHTML(p)}${p.robot ? amCardRowsHTML(p) : ''}${p.look && SIM.lookText && SIM.lookText(p.look) && !(SIM.isAlien(p) && !SIM.humanBody(p)) ? `
     <span>Looks</span><span>${esc(SIM.lookText(p.look))}</span>` : ''}${['active', 'reviving'].includes(p.state) && SIM.outfitOf && !p.robot ? `
-    <span>Wearing</span><span>${esc(SIM.outfitOf(p).label.replace(/^./, c => c.toUpperCase()))}</span>` : ''}${SIM.habitOf && SIM.habitOf(p) ? `
+    <span>Mood</span><span>${esc(SIM.faceWord(p).replace(/^./, c => c.toUpperCase()))}</span><span>Wearing</span><span>${esc(SIM.outfitOf(p).label.replace(/^./, c => c.toUpperCase()))}</span>` : ''}${SIM.habitOf && SIM.habitOf(p) ? `
     <span>Habit</span><span>${esc(SIM.habitOf(p).label.replace(/^./, c => c.toUpperCase()))}</span>` : ''}${D.economy && D.economy.on && p.cr != null && p.state !== 'asleep' ? `
     <span>Credits</span><span>${SIM.credFmt(p.cr)}${p.cr < 0 ? ' <span class="bad">(in debt)</span>' : ''}${SIM.wageOf(p) ? ' · earns ' + SIM.credFmt(SIM.wageOf(p)) + '/day' : ''} · <span class="muted">${esc(SIM.ageOf(p) < 18 ? 'Pocket money' : SIM.moneyHabit(p))}</span></span>${(() => { const b = SIM.bizOf(p.id); return b ? `
     <span>Business</span><span>${b.owner === p.id ? 'Runs' : 'Helps out at'} ${esc(b.name)}</span>` : ''; })()}` : ''}${p.shipRole && v >= 40 ? `

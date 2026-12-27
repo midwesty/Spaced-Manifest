@@ -1,5 +1,15 @@
 # Build log
 
+## v0.319.0 — new people, faces and the character creator (Dec 27, 2026)
+- Everyone has a new body: real shoulders, hands with fingers, boots, and clothes that hang properly. The black outlines are gone.
+- Faces show how people feel. They blink, look around, smile, frown, grit their teeth, yawn and nod off. Their file says the mood in words too.
+- Bigger, more natural walks. Age, mood, injuries and sickness still show in how someone moves.
+- Everyone has a body shape of their own. Your crew got gentle ones; captains were left alone.
+- Body changes and parts from other peoples were redrawn, with proper tentacles, claws, horns and shells.
+- Portraits are now photos of the same 3D person you see on the deck, wherever a face appears.
+- New character creator: pick by picture, shape the body with sliders, turn the figure, watch them walk, try moods, uniforms and body changes, and undo.
+- The old Classic deck look is gone. Light 3D graphics in Settings is the one to use on a slower device.
+
 ## v0.318.0 — real light for the Pit and the race (Dec 27, 2026)
 - **The Pit and Hull Running have real light:** shadows, reflections on metal, spotlights with beams, and a flash when something big lands. The Pit's floor is concrete and its walls are plated steel.
 - **Races run under a hard sun** with a painted sky and a giant planet below. Your route's color stays bright whatever the light.

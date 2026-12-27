@@ -48,7 +48,7 @@ function headFx(mz, look) {
   return { eyes: g, skin: H.tier >= 2 ? H.color : null, top: H.tier >= 3 ? (shapes[H.head] || '') : '' };
 }
 /* The full body, with every zone's changes. Used in the person panel. */
-function bodySVG(p, size) {
+function bodyDraw(p, size) {
   const look = p.look || {}, mz = mutMap(p), s = size || 120, skin = esc(look.skin || '#c98d63'), suit = esc(look.suit || '#6e7a6a');
   const Z = z => mz[z], col = (z, base) => Z(z) && Z(z).tier >= 2 ? esc(Z(z).color) : base, H = headFx(mz, look), X = look.mix;
   const A = Z('arms'), L = Z('legs'), Tq = Z('torso'), I = Z('internal');
@@ -93,7 +93,11 @@ function bodySVG(p, size) {
   if (look.monster) o += `<path d="M22 12.5 L29 14.5 M38 12.5 L31 14.5" stroke="#06070a" stroke-width="2"/><circle cx="27" cy="16" r="1.7" fill="${esc((mz.head || Tq || A || {}).glow || '#ff5a3a')}"/><circle cx="33" cy="16" r="1.7" fill="${esc((mz.head || Tq || A || {}).glow || '#ff5a3a')}"/><path d="M26 20.5 L28 22 L30 20.5 L32 22 L34 20.5" stroke="#f4ecd8" stroke-width="1" fill="none"/>`;
   return o + '</svg>';
 }
-function portrait(look, size, dead, mz) {
+/* v0.320: photos of the 3D figure, with these drawings standing in until one is ready (and on a device with no 3D) */
+const alt = s => esc(String(s));
+function portrait(look, size, dead, mz, mood) { return window.FACES ? window.FACES.html('face', look, mz, { size: size || 64, dead, mood, ML: D.mutationLooks, svg: () => portraitSVG(look, size, dead, mz) }) : portraitSVG(look, size, dead, mz); }
+function bodySVG(p, size) { const mz = mutMap(p), n = Object.keys(mz).length; return window.FACES ? window.FACES.html('body', p.look, mz, { size: size || 120, mood: p.look && p.look.monster ? 'angry' : SIM.S && p.id && SIM.faceOf ? SIM.faceOf(p) : 'content', ML: D.mutationLooks, label: (p.look && p.look.monster ? 'Monster. ' : '') + 'Full body of ' + alt(p.name ? p.name.first : 'this person') + (n ? ', with the changes listed beside it' : ''), svg: () => bodyDraw(p, size) }) : bodyDraw(p, size); }
+function portraitSVG(look, size, dead, mz) {
   look = look || {}; const s = size || 64, hc = esc(look.hair || '#1c1a17');
   const capS = '<path d="M16 30 Q14 10 32 9 Q50 10 48 30 Q44 18 32 18 Q20 18 16 30Z"/>';
   const back = { long: '<path d="M14 50 Q10 10 32 9 Q54 10 50 50 L46 50 Q46 22 32 18 Q18 22 18 50Z"/>', afro: '<circle cx="32" cy="23" r="20"/>', locs: '<path d="M13 54 Q9 10 32 8 Q55 10 51 54 L46 54 L45 30 L19 30 L18 54Z"/>',

@@ -2,6 +2,21 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.319.0",
+   "date": "Dec 27, 2026",
+   "title": "new people, faces and the character creator",
+   "items": [
+    "Everyone has a new body: real shoulders, hands with fingers, boots, and clothes that hang properly. The black outlines are gone.",
+    "Faces show how people feel. They blink, look around, smile, frown, grit their teeth, yawn and nod off. Their file says the mood in words too.",
+    "Bigger, more natural walks. Age, mood, injuries and sickness still show in how someone moves.",
+    "Everyone has a body shape of their own. Your crew got gentle ones; captains were left alone.",
+    "Body changes and parts from other peoples were redrawn, with proper tentacles, claws, horns and shells.",
+    "Portraits are now photos of the same 3D person you see on the deck, wherever a face appears.",
+    "New character creator: pick by picture, shape the body with sliders, turn the figure, watch them walk, try moods, uniforms and body changes, and undo.",
+    "The old Classic deck look is gone. Light 3D graphics in Settings is the one to use on a slower device."
+   ]
+  },
+  {
    "v": "v0.318.0",
    "date": "Dec 27, 2026",
    "title": "real light for the Pit and the race",

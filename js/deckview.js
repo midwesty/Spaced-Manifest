@@ -240,7 +240,7 @@ function create(container, opts) {
   }
   /* crew: each active person walks to their duty room; idle people go to quarters; reviving people lie in the cryo bay */
   function gaitOf(p) {   // v0.186: how someone walks: kids bounce, elders stoop, the hurt limp, the low drag their feet, the happy swing their arms
-    const g = { stride: 0.55, swing: 0.6, lean: 0, speed: 1, seed: (hstrDV(String(p && p.id)) % 100) / 10 }; if (!p) return g;
+    const g = { stride: 0.55, swing: 0.6, lean: 0, speed: 1, seed: (hstrDV(String(p && p.id)) % 100) / 10 }; if (!p) return g; g.mood = SIM.faceOf ? SIM.faceOf(p) : '';
     const ag = SIM.ageOf ? SIM.ageOf(p) : 30, mo = p.morale == null ? 60 : p.morale;
     if (ag < 13) Object.assign(g, { stride: 0.75, swing: 0.9, speed: 1.3 }); else if (ag >= 65) Object.assign(g, { stride: 0.32, swing: 0.3, lean: 0.18, speed: 0.7 });
     if (p.injured || (p.health != null && p.health < 40)) Object.assign(g, { limp: true, speed: g.speed * 0.7 });
@@ -296,7 +296,7 @@ function create(container, opts) {
       let f; if (p.robot && root.V3D.robot) { const F = SIM.amFrame(p.robot.frame) || {}, pt = sl => { const x = SIM.amPart((p.robot.parts || {})[sl]); return x ? x.look : null; }, X = SIM.amStats({ frame: p.robot.frame, parts: p.robot.parts }) || {}, pm = D.hullParts.paint, hex = (k, i) => { const c = (pm[k] || []).find(q => q.id === (S.paint || {})[k]) || (pm[k] || [])[i || 0]; return c ? c.hex : '#8e938a'; };
         f = root.V3D.robot({ shape: F.shape, height: (F.height || 1) * 1.15, legs: pt('legs'), arms: pt('arms'), head: pt('head'), extra: pt('extra'), colors: X.colors || [hex('main'), hex('trim')] }); }
       else if (SIM.isAlien(p) && !SIM.humanBody(p)) { const P0 = D.peoples.peoples.find(x => x.id === p.species), ms = SIM.mutations(p), ML = ms.length && D.mutationLooks.types[ms[0].m.type]; const CL = SIM.creatureLook ? SIM.creatureLook(p) : P0; f = root.V3D.creature(CL.look, [CL.hues[0], ML ? ML.glow : CL.hues[1]], 2); f.scale.multiplyScalar(1.6); }
-      else f = root.V3D.person(SIM.outfitOf ? SIM.outfitOf(p).look : p.look, mz, D.mutationLooks);
+      else f = root.V3D.person(SIM.outfitOf ? SIM.outfitOf(p).look : p.look, mz, D.mutationLooks, { q: 0 });
       if (SIM.ageOf) { const ag = SIM.ageOf(p); if (ag < 18) f.scale.multiplyScalar(ag < 3 ? 0.4 : ag < 13 ? 0.6 : 0.85); }
       scene.add(f); f.visible = here;
       const cells = room.cells, at = cells[k++ % cells.length];
@@ -316,7 +316,7 @@ function create(container, opts) {
       let gr = S.rooms.filter(r => r.built && (r.deck || 0) === DI && SOC.includes(r.type)).map(r => r.cells);
       if (!gr.length) { const c = []; dk.corr.forEach((v, i) => { if (v) c.push([i % W, (i / W) | 0]); }); if (c.length) gr = [c]; }
       gs.slice(0, 4).forEach((g, n) => { const cells = gr[n % gr.length]; if (!cells || !cells.length) return;
-        const f = root.V3D.person(g.look, {}, D.mutationLooks); scene.add(f);
+        const f = root.V3D.person(g.look, {}, D.mutationLooks, { q: 0 }); scene.add(f);
         const at = cells[(n * 5 + 2) % cells.length]; k++;
         f.position.set(wx(at[0]) + ((k % 3) - 1) * 0.45, 0, wz(at[1]) + ((k % 2) ? 0.4 : -0.4));
         walkers.push({ f, gait: gaitOf(null), pid: 'g:' + g.id, guest: g, cells: cells.map(([x, y]) => y * W + x), at: at[1] * W + at[0], path: [], t: 0, wait: 1 + n * 1.5, passable, owner, life: false, off: [(k % 2 ? 1 : -1) * 0.78, ((k >> 1) % 2 ? 1 : -1) * 0.78] }); });
@@ -400,12 +400,13 @@ function create(container, opts) {
       if (!w.life || w.still) continue; walkersPass = w.passable;
       const p = S.people[w.pid]; if (!p || !p.act) continue;
       if (SIM.outfitOf && !SIM.isAlien(p)) { const o = SIM.outfitOf(p); if (w.outfit !== o.kind) { if (w.outfit != null) {   // v0.50: change clothes in place
-          const mz = {}; for (const x of SIM.mutations(p)) mz[x.zone] = { type: x.m.type, tier: x.m.tier }; const nf = root.V3D.person(o.look, mz, D.mutationLooks); nf.position.copy(w.f.position); nf.rotation.copy(w.f.rotation); nf.scale.copy(w.f.scale); nf.visible = w.f.visible;
+          const mz = {}; for (const x of SIM.mutations(p)) mz[x.zone] = { type: x.m.type, tier: x.m.tier }; const nf = root.V3D.person(o.look, mz, D.mutationLooks, { q: 0 }); nf.position.copy(w.f.position); nf.rotation.copy(w.f.rotation); nf.scale.copy(w.f.scale); nf.visible = w.f.visible;
           if (w.bub && !opts.noLabels) { w.f.remove(w.bub); nf.add(w.bub); } if (w.ring) { w.f.remove(w.ring); nf.add(w.ring); } scene.remove(w.f); scene.add(nf); w.f = nf; } w.outfit = o.kind; } }
       if (Math.random() < 0.05) w.gait = gaitOf(p);
       if (w.emo !== p.act.emo) { w.emo = p.act.emo; if (w.bub) w.f.remove(w.bub); w.bub = bubble(p.act.emo); if (!opts.noLabels) w.f.add(w.bub); }
       const lie = (p.act.id === 'sleep' || p.act.id === 'reviving' || p.act.pose === 'lie' || p.act.pose === 'tub') && !w.path.length;
       if (w.f.userData.rig) { const rm = S.rooms.find(r => r.uid === (p.act.room != null ? p.act.room : w.roomUid)); w.spec = actSpec(p, rm); root.V3D.hold(w.f, calm() || lie || w.outfit === 'bare' ? '' : (w.beat && ctime < w.beat.until && w.beat.prop) || w.spec.prop); }
+      if (lie && w.f.userData.rig && !w.lying) { root.V3D.hold(w.f, ''); root.V3D.pose(w.f, 'lie', 0, { mood: p.act.id === 'sleep' ? 'asleep' : 'content' }); }
       if (lie !== w.lying) { w.lying = lie; w.f.rotation.z = lie ? Math.PI / 2.2 : 0; w.f.position.y = lie ? 0.35 : 0; }
       if (p.act.room == null || p.act.room === w.roomUid) continue;
       const tr = S.rooms.find(r => r.uid === p.act.room); if (!tr) continue;
@@ -607,7 +608,7 @@ function create(container, opts) {
     if (opts.fps) { if (now - fpsL < 1000 / opts.fps) return; fpsL = now; }   // v0.193: the corner view runs slower
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     C.yaw += (C.yawGoal - C.yaw) * (calm() ? 1 : 0.15);
-    if (!slowSaid && root.V3D && root.V3D.getLook && root.V3D.getLook() !== 'classic' && walkers.length > 8) { slowT += dt; slowN++; if (slowT > 8) { if (slowT / slowN > 1 / 16 && opts.onSlow) { slowSaid = true; opts.onSlow(); } slowT = 0; slowN = 0; } }   // v0.186: suggest the lighter look once if the deck struggles
+    if (!slowSaid && root.LOOK && root.LOOK.full() && walkers.length > 8) { slowT += dt; slowN++; if (slowT > 8) { if (slowT / slowN > 1 / 16 && opts.onSlow) { slowSaid = true; opts.onSlow(); } slowT = 0; slowN = 0; } }   // v0.186: suggest the lighter look once if the deck struggles
     { const rk = opts.lowCam ? 0.9 : 0.62, hk = opts.lowCam ? 0.38 : 0.78; cam.position.set(C.tx + Math.sin(C.yaw) * C.dist * rk, C.dist * hk, C.tz + Math.cos(C.yaw) * C.dist * rk); cam.lookAt(C.tx, opts.lowCam ? 1 : 0, C.tz); }   // (lowCam: the reel's cinematic angle)
     rt += dt; if (rt > 0.3) { rt = 0; retarget(); }
     if (!calm() && !(opts.paused && opts.paused())) step(dt);

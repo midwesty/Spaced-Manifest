@@ -1,50 +1,66 @@
-/* SPACED: Manifest — the look editor (v0.195), shared by the captain's record and Edit appearance on every card. */
+/* SPACED: Manifest — the character creator (rebuilt in v0.320): the captain's record and Edit appearance on every card share it.
+   lookStudio(look, o) gives { html, wire(root), dispose }: a live figure that stays put, a rail of steps, picture cards, swatches and body sliders,
+   with Undo, Surprise me and Start over. It changes `look` in place and calls o.change() after each change. */
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
-import { D, S, UI, closeSheet, esc, focusSel, openSheet, renderAll, tip, toast } from '../ui.js';
+import { D, S, UI, closeSheet, esc, openSheet, renderAll, tip, toast } from '../ui.js';
 import { portrait } from './art.js';
-export { lookEditorHTML, lookPreviewHTML, lookPreviewRun, openLookEditor, randomLook, wireLookEditor };
-/* ---------- v0.195: the look editor, shared by the captain's record and Edit appearance on anyone's card ---------- */
-function lookEditorHTML(look, opts) {
-  const L = D.story.looks, LB = L.labels || {}, lab = (k, v) => (LB[k] && LB[k][v]) || (v === 'none' ? 'None' : String(v).replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())); opts = opts || {};
-  const sw = (key, list, title) => `<h3 class="lehd">${title}</h3><div class="swatches" role="radiogroup" aria-label="${esc(title)}">${[...new Set(list)].map((col, i) => `<button type="button" class="swatch" role="radio" aria-checked="${look[key] === col}" aria-label="${esc(title)}: ${esc(((LB[key] || {})[col]) || 'option ' + (i + 1))}" data-lk="${key}" data-lv="${col}" style="background:${col}"></button>`).join('')}</div>`;
-  const sel = (key, list, title) => `<label class="field"><span>${title}</span><select data-lsel="${key}">${[...new Set(list)].map(v => `<option value="${esc(v)}"${look[key] === v ? ' selected' : ''}>${esc(lab(key, v))}</option>`).join('')}</select></label>`;
-  return `<div class="legrid">${sw('skin', L.skin, 'Skin')}${sw('hair', L.hair.concat(L.dyed || []), 'Hair colour')}
-    <div class="row lerow">${sel('hairStyle', L.hairStyle, 'Hair style')}${sel('faceShape', L.faceShape || ['oval'], 'Face shape')}</div>
-    ${sw('eyes', L.eyes || ['#3b2a1a'], 'Eye colour')}
-    <div class="row lerow">${sel('build', L.build || ['average'], 'Build')}<label class="field"><span>Height <output id="lehv">${Math.round((look.height || 1) * 100)}%</output></span><input type="range" min="0.88" max="1.12" step="0.01" value="${look.height || 1}" data-lrange="height" aria-label="Height"></label></div>
-    <div class="row lerow">${sel('face', L.face, 'Facial hair')}${sel('acc', L.acc, 'Accessory')}</div>
-    ${sw('suit', L.suit, opts.suitTitle || 'Their own clothes (and suit) colour')}${L.pants ? sw('pants', L.pants, 'Trousers off duty') : ''}</div>`; }
-function wireLookEditor(root, look, redraw) {
-  root.querySelectorAll('[data-lk]').forEach(b => b.onclick = () => { look[b.dataset.lk] = b.dataset.lv; redraw(`[data-lk="${b.dataset.lk}"][data-lv="${b.dataset.lv}"]`); });
-  root.querySelectorAll('[data-lsel]').forEach(x => x.onchange = () => { look[x.dataset.lsel] = x.value; redraw(`[data-lsel="${x.dataset.lsel}"]`); });
-  root.querySelectorAll('[data-lrange]').forEach(x => x.oninput = () => { look[x.dataset.lrange] = +x.value; const o = root.querySelector('#lehv'); if (o) o.textContent = Math.round(+x.value * 100) + '%'; redraw(null, true); }); }
-function randomLook(gender) { const L = D.story.looks, pick = a => a[Math.floor(Math.random() * a.length)];
+export { lookStudio, openLookEditor, randomLook };
+const LKTABS = [['body', 'Body', 'body'], ['face', 'Face', 'face'], ['hair', 'Hair', 'head'], ['clothes', 'Clothes', 'body'], ['extras', 'Extras', 'head']];
+const LKBODY = [['weight', 'Weight', 'lighter', 'heavier'], ['muscle', 'Muscle', 'softer', 'stronger'], ['shoulders', 'Shoulders', 'narrower', 'wider'], ['hips', 'Hips', 'narrower', 'wider'], ['headSize', 'Head', 'smaller', 'bigger']];
+const LKCUTS = [[0, 'Open jacket'], [1, 'Short sleeves'], [2, 'Short sleeves, trainers']];
+const LKMOODS = [['content', 'Relaxed'], ['happy', 'Happy'], ['great', 'Laughing'], ['sad', 'Sad'], ['angry', 'Angry'], ['scared', 'Scared'], ['tired', 'Tired'], ['asleep', 'Asleep']];
+const LPREV = [['own', 'Own clothes'], ['uniform', 'On shift'], ['sleep', 'Bedtime'], ['formal', 'Best clothes'], ['space', 'Space suit']];
+const lkCopy = x => JSON.parse(JSON.stringify(x)), lkCap = s => String(s).replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+function randomLook(gender) { const L = D.story.looks, pick = a => a[Math.floor(Math.random() * a.length)], sl = (m, w) => Math.round((m + (Math.random() + Math.random() - 1) * w) * 100) / 100, g = gender === 'man' ? 1 : gender === 'woman' ? -1 : 0;
   return { skin: pick(L.skin), hair: Math.random() < 0.08 && L.dyed ? pick(L.dyed) : pick(L.hair), hairStyle: pick(L.hairStyle), suit: pick(L.suit), pants: L.pants ? pick(L.pants) : undefined, build: pick(L.build || ['average']), height: Math.round((0.92 + Math.random() * 0.16) * 100) / 100, eyes: pick(L.eyes || ['#3b2a1a']), faceShape: pick(L.faceShape || ['oval']),
-    face: gender === 'man' && Math.random() < 0.5 ? pick((L.face || ['none']).filter(f => f !== 'none')) : 'none', acc: pick(L.acc) }; }
-const LPREV = [['own', 'Own clothes'], ['uniform', 'On shift'], ['sleep', 'Asleep'], ['space', 'Space suit']];
+    face: gender === 'man' && Math.random() < 0.5 ? pick((L.face || ['none']).filter(f => f !== 'none')) : 'none', acc: pick(L.acc), weight: sl(0, 0.7), muscle: sl(0.05 * g, 0.7), shoulders: sl(0.15 * g, 0.6), hips: sl(-0.2 * g, 0.6), headSize: sl(0, 0.5), cut: Math.floor(Math.random() * 3) }; }
 function previewLook(look, kind, pdept) {   // what they'd wear, for the preview
   const O = D.life.outfits || {}; if (kind === 'sleep') return Object.assign({}, look, { suit: O.sleep || '#8aa0c0', style: O.sleepStyle || 'pjs' });
+  if (kind === 'formal') return Object.assign({}, look, { suit: O.formal || '#2c2433', style: 'formal' });
   if (kind === 'space') return Object.assign({}, look, { suit: (O.uniform || {}).eva || '#d96a2e', style: 'spacesuit' });
   if (kind === 'uniform') { const d = pdept || 'command'; return Object.assign({}, look, { suit: (O.uniform || {})[d] || look.suit, style: (O.styles || {})[d] || 'jumpsuit' }); }
   return Object.assign({}, look, { style: 'street', pants: look.pants || (O.streetPants || ['#2e4a6e'])[0] }); }
-function lookPreviewHTML(id) { return `<div class="lepreview"><div class="le3d" id="${id}"></div><div class="row" style="gap:6px;justify-content:center;flex-wrap:wrap;margin-top:4px"><label class="field" style="max-width:160px"><span class="sr-only">Preview outfit</span><select id="${id}w">${LPREV.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
-  <label class="field" style="max-width:190px"><span class="sr-only">Preview a body change</span><select id="${id}m"><option value="">No body changes</option>${D.exposures.types.map(t => `<option value="${t.id}">Preview: ${esc(t.name)} tier 3</option>`).join('')}</select></label></div></div>`; }
-function lookPreviewRun(root, id, getLook, dept, keepMuts) {   // starts (or refreshes) the turntable
-  const host = root.querySelector('#' + id); if (!host || !window.V3D || !V3D.ok || !V3D.figureView) { if (host) host.remove(); return () => {}; }
-  if (!host._fv) host._fv = V3D.figureView(host); const fv = host._fv; if (!fv) return () => {};
-  const w = root.querySelector('#' + id + 'w'), m = root.querySelector('#' + id + 'm');
-  const go = () => { const t = m && m.value, mz = t ? { head: { type: t, tier: 3 }, torso: { type: t, tier: 3 }, arms: { type: t, tier: 3 }, legs: { type: t, tier: 2 } } : (keepMuts || {}); fv.set(previewLook(getLook(), w ? w.value : 'own', dept), mz, D.mutationLooks); };
-  if (w) w.onchange = go; if (m) m.onchange = go; go(); return go; }
+function lookStudio(look, o) {
+  o = o || {}; const L = D.story.looks, LB = L.labels || {}, own = !(look.mix && look.mix.head && !['human', 'poignant'].includes(look.mix.head)), lab = (k, v) => v === 'none' ? 'None' : lkCap((LB[k] && LB[k][v]) || v).replace(/^(An?|In an?) /, '').replace(/^./, c => c.toUpperCase());
+  const st = { tab: 'body', wear: 'own', mood: 'content', mut: '', walk: false, hist: [], start: lkCopy(look) }; let el = null, V = null, slide = null;
+  const uniq = a => [...new Set(a)];
+  const sw = (key, list, title) => { list = uniq(list); return `<h3>${title}</h3><div class="swatches" role="radiogroup" aria-label="${esc(title)}">${list.map((col, i) => `<button type="button" class="swatch" role="radio" aria-checked="${look[key] === col}" aria-label="${esc(title)}: ${esc((LB[key] || {})[col] || (i + 1) + ' of ' + list.length)}" title="${esc(lkCap((LB[key] || {})[col] || ''))}" data-lk="${key}" data-lv="${col}" style="background:${col}"></button>`).join('')}</div>`; };
+  const cards = (key, list, title, kind) => `<h3>${title}</h3><div class="lkcards${kind === 'body' ? ' tall' : ''}" role="radiogroup" aria-label="${esc(title)}">${uniq(list).map(v => { const on = String(look[key] == null ? (key === 'cut' ? -1 : 'none') : look[key]) === String(v), q = Object.assign({}, look, key === 'hairStyle' || key === 'face' || key === 'faceShape' ? { acc: 'none' } : {}, { [key]: v, style: 'street', pants: look.pants || '#2e4a6e' }), nm = key === 'cut' ? LKCUTS[v][1] : lab(key, v);
+    return `<button type="button" class="lkcard" role="radio" aria-checked="${on}" data-lk="${key}" data-lv="${esc(v)}"><i aria-hidden="true">${kind === 'body' && window.FACES ? window.FACES.html('body', q, {}, { size: 116, ML: D.mutationLooks, svg: () => '' }) : portrait(q, 76)}</i><b>${esc(nm)}</b></button>`; }).join('')}</div>`;
+  const range = (k, title, lo, hi, min, max, step, val, words) => `<label class="lkrange"><span><b>${title}</b><output data-lout="${k}">${words}</output></span><input type="range" min="${min}" max="${max}" step="${step}" value="${val}" data-lrange="${k}" aria-label="${title}" aria-valuetext="${words}"><small aria-hidden="true"><i>${lo}</i><i>${hi}</i></small></label>`;
+  const amt = (v, lo, hi) => { v = +v || 0; const a = Math.abs(v); return a < 0.08 ? 'Middling' : (a < 0.4 ? 'A little ' : a < 0.75 ? '' : 'Much ') + (v < 0 ? lo : hi); }, words = (k, v) => k === 'height' ? Math.round(v * 100) + '%' : lkCap(amt(v, ...LKBODY.find(b => b[0] === k).slice(2)));
+  const part = () => { const t = st.tab;
+    if (t === 'body') return cards('build', L.build || ['average'], 'Start from a build', 'body') + `<h3>Then shape it</h3><div class="lkranges">${range('height', 'Height', 'shorter', 'taller', 0.88, 1.12, 0.01, look.height || 1, words('height', look.height || 1))}${LKBODY.map(([k, l, a, b]) => range(k, l, a, b, -1, 1, 0.05, look[k] || 0, words(k, look[k]))).join('')}</div>`;
+    if (t === 'face') return sw('skin', L.skin, 'Skin') + (own ? cards('faceShape', L.faceShape || ['oval'], 'Face shape') + sw('eyes', L.eyes || ['#3b2a1a'], 'Eye colour') + cards('face', L.face, 'Facial hair') : '<p class="muted">The rest of this face came from another people, and stays as it is.</p>');
+    if (t === 'hair') return own ? sw('hair', L.hair.concat(L.dyed || []), 'Hair colour') + cards('hairStyle', L.hairStyle, 'Hair style') : '<p class="muted">No hair on this head.</p>';
+    if (t === 'clothes') return sw('suit', L.suit, o.suitTitle || 'Shirt and jacket colour') + (L.pants ? sw('pants', L.pants, 'Trousers off duty') : '') + cards('cut', [0, 1, 2], 'How they wear it', 'body') + '<p class="muted small">Uniforms follow the job. This is what they wear off shift.</p>';
+    return own ? cards('acc', L.acc, 'Accessory') : '<p class="muted">Nothing fits this head.</p>'; };
+  const rail = () => LKTABS.map(([k, l]) => `<button type="button" data-ltab="${k}"${k === st.tab ? ' aria-current="step"' : ''}>${l}</button>`).join('');
+  const html = `<div class="lkstudio"><div class="lkstage"><div class="lkfig" id="${o.id || 'lefig'}"></div><div class="lkcam"><button type="button" class="btn" data-lturn="-0.8" aria-label="Turn left">↺</button><button type="button" class="btn" data-lturn="0.8" aria-label="Turn right">↻</button><button type="button" class="btn" data-lwalk aria-pressed="false">Walk</button></div>
+      <div class="lkprev"><label><span>Wearing</span><select data-lwear>${LPREV.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label><label><span>Feeling</span><select data-lmood>${LKMOODS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label><label><span>Try a body change</span><select data-lmut><option value="">None</option>${D.exposures.types.map(t => `<option value="${t.id}">${esc(t.name)}, level 3</option>`).join('')}</select></label></div></div>
+    <nav class="lkrail" aria-label="Appearance steps">${rail()}</nav><div class="lkpanel"><div class="lktools"><button type="button" class="btn" data-lrand>🎲 Surprise me</button><button type="button" class="btn" data-lrand1></button><button type="button" class="btn" data-lundo disabled>Undo</button><button type="button" class="btn" data-lreset disabled>Start over</button></div><div class="lkpart"></div></div><div class="sr-only" role="status" data-lsay></div></div>`;
+  const q = s => el.querySelector(s), say = t => { q('[data-lsay]').textContent = t; };
+  const fit = () => { if (!V) return; const m = st.mut, mz = m ? { head: { type: m, tier: 3 }, torso: { type: m, tier: 3 }, arms: { type: m, tier: 3 }, legs: { type: m, tier: 2 } } : o.muts || {}; V.set(previewLook(look, st.wear, o.dept), mz, D.mutationLooks); };
+  const draw = keep => { const P = q('.lkpart'), y = P.scrollTop; q('.lkrail').innerHTML = rail(); P.innerHTML = part(); P.scrollTop = keep ? y : 0; q('[data-lundo]').disabled = !st.hist.length; q('[data-lreset]').disabled = JSON.stringify(look) === JSON.stringify(st.start); q('[data-lrand1]').textContent = 'New ' + LKTABS.find(t => t[0] === st.tab)[1].toLowerCase(); };
+  const took = () => { if (o.change) o.change(look); }, mark = () => { st.hist.push(lkCopy(look)); if (st.hist.length > 60) st.hist.shift(); }, swap = n => { for (const k in look) if (!(k in n)) delete look[k]; Object.assign(look, n); };
+  const MINE = { body: ['build', 'height', 'weight', 'muscle', 'shoulders', 'hips', 'headSize'], face: own ? ['skin', 'faceShape', 'eyes', 'face'] : ['skin'], hair: own ? ['hair', 'hairStyle'] : [], clothes: ['suit', 'pants', 'cut'], extras: own ? ['acc'] : [] };
+  function dice(only) { const n = randomLook(o.gender ? o.gender() : 'woman'), ks = only ? MINE[only] : [].concat(...Object.values(MINE)); mark(); for (const k of ks) if (n[k] !== undefined) look[k] = n[k]; draw(true); fit(); took(); say(only ? 'New ' + only + '.' : 'A new look.'); }
+  function wire(root) { el = root.querySelector('.lkstudio'); draw(); try { V = window.V3D && window.V3D.ok && window.FIGVIEW ? window.FIGVIEW.open(q('.lkfig')) : null; } catch (e) { V = null; } if (!V) { q('.lkstage').classList.add('noview'); q('.lkfig').innerHTML = portrait(look, 150); } fit(); if (V) V.aim('body');
+    el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !el.contains(b)) return; const d = b.dataset;
+      if (d.ltab) { st.tab = d.ltab; draw(); if (V) V.aim(LKTABS.find(t => t[0] === st.tab)[2]); say(LKTABS.find(t => t[0] === st.tab)[1]); const c = q('[data-ltab="' + st.tab + '"]'); c.focus({ preventScroll: true }); return; }
+      if (d.lk) { const v = d.lk === 'cut' ? +d.lv : d.lv; if (look[d.lk] === v) return; mark(); look[d.lk] = v; draw(true); fit(); took(); say(b.getAttribute('aria-label') || b.textContent); const n = q(`[data-lk="${d.lk}"][data-lv="${d.lv}"]`); if (n) n.focus({ preventScroll: true }); return; }
+      if (d.lturn) return V && V.turn(+d.lturn); if ('lwalk' in d) { st.walk = !st.walk; b.setAttribute('aria-pressed', st.walk); if (V) V.walk(st.walk); return; }
+      if ('lrand' in d) return dice(); if ('lrand1' in d) return dice(st.tab);
+      if ('lundo' in d) { if (!st.hist.length) return; swap(st.hist.pop()); draw(true); fit(); took(); say('Undone.'); return; } if ('lreset' in d) { mark(); swap(lkCopy(st.start)); draw(true); fit(); took(); say('Back to how they started.'); } });
+    el.addEventListener('input', e => { const k = e.target.dataset.lrange; if (!k) return; if (slide !== k) { mark(); slide = k; } look[k] = +e.target.value; const w = words(k, look[k]); q(`[data-lout="${k}"]`).textContent = w; e.target.setAttribute('aria-valuetext', w); fit(); });
+    el.addEventListener('change', e => { const x = e.target, d = x.dataset; if (d.lrange) { slide = null; q('[data-lundo]').disabled = false; q('[data-lreset]').disabled = false; took(); return; } if ('lwear' in d) st.wear = x.value; else if ('lmut' in d) st.mut = x.value; else if ('lmood' in d) { st.mood = x.value; if (V) V.mood(x.value); return; } else return; fit(); }); }
+  return { html, wire, dice, dispose() { if (V) V.dispose(); V = null; } };
+}
 function openLookEditor(pid) {   // Edit appearance: free, for anyone aboard
   const p = S.people[pid]; if (!p) return; const look = Object.assign({}, p.look || {}), dept = p.duty && D.duty[p.duty] && D.duty[p.duty].dept;
-  const mz = {}; for (const x of SIM.mutations(p)) mz[x.zone] = { type: x.m.type, tier: x.m.tier };
-  let refresh = () => {};
-  const body = sh => `<h2>Edit appearance: ${esc(SIM.fullName(p))}</h2><div class="legrid2"><div class="lepane">${lookPreviewHTML('lefig')}<div style="display:flex;justify-content:center;margin-top:6px" id="leport">${portrait(look, 96)}</div></div>
-     <div>${lookEditorHTML(look)}<div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" id="lesave">Save</button><button class="btn" id="lerand">Randomize</button><button class="btn" id="lecancel">Cancel</button></div></div></div>`;
-  openSheet(body(), sh => {
-    const redraw = (focus, quick) => { const pp = sh.querySelector('#leport'); if (pp) pp.innerHTML = portrait(look, 96); if (!quick) { const ed = sh.querySelector('.legrid'); if (ed) { ed.outerHTML = lookEditorHTML(look); wireLookEditor(sh, look, redraw); } } refresh(); if (focus) focusSel(focus); };
-    wireLookEditor(sh, look, redraw); refresh = lookPreviewRun(sh, 'lefig', () => look, dept, mz);
-    sh.querySelector('#lesave').onclick = () => { const e = SIM.setLook(pid, look); if (e) return toast(e); if (UI.deck && UI.deck.relook) UI.deck.relook(); if (UI.inRoom && UI.room && UI.room.relookMe && pid === S.captain) UI.room.relookMe(); closeSheet(); renderAll(); toast('Saved.'); };
-    sh.querySelector('#lerand').onclick = () => { Object.assign(look, randomLook(p.gender)); redraw('#lerand'); };
-    sh.querySelector('#lecancel').onclick = () => closeSheet();
-    setTimeout(() => tip('panel:lookedit'), 0); }); }
+  const mz = {}; for (const x of SIM.mutations(p)) mz[x.zone] = { type: x.m.type, tier: x.m.tier }; const X = lookStudio(look, { id: 'lefig', dept, muts: mz, gender: () => p.gender });
+  openSheet(`<div class="lkfull"><header><h2>${esc(SIM.fullName(p))}</h2><button class="btn" id="lecancel">Cancel</button><button class="btn primary" id="lesave">Save</button></header>${X.html}</div>`, back => {
+    back.classList.add('benchback', 'lkback'); const x = back.querySelector('#sheetclose'); if (x) x.hidden = true; X.wire(back); const done = () => { X.dispose(); closeSheet(true); };
+    back.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); done(); } }, true);
+    back.querySelector('#lesave').onclick = () => { const e = SIM.setLook(pid, look); if (e) return toast(e); if (UI.deck && UI.deck.relook) UI.deck.relook(); if (UI.inRoom && UI.room && UI.room.relookMe && pid === S.captain) UI.room.relookMe(); done(); renderAll(); toast('Saved.'); };
+    back.querySelector('#lecancel').onclick = done; setTimeout(() => tip('panel:lookedit'), 0); }); }

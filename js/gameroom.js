@@ -165,10 +165,10 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     const A = sp.area || V.spots.chat.area; const a = (hs(n.pid + n.act) % 628) / 100, rr = (hs(n.pid) % 100) / 100 * A[2]; n.tx = A[0] + Math.cos(a) * rr; n.tz = A[1] + Math.sin(a) * rr; if (sp.ring) { n.tx = A[0] + Math.cos(a) * 2.2; n.tz = A[1] + Math.sin(a) * 1.55; }
     { const fz = freeNear(n.tx, n.tz); n.tx = fz[0]; n.tz = fz[1]; } n.path = null; n.face = sp.face != null ? sp.face : null; }
   const hs = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-  for (const c of (o.remoteCrowd || o.crowd || SIM.venueCrowd(v.id))) { const p = c.look ? { id: c.pid, look: c.look, name: { first: c.name, last: '' }, remote: true } : S.people[c.pid]; if (!p) continue; const n = { p, pid: c.pid, act: c.act, name: c.name || SIM.fullName(p), look: c.look ? null : lookOf(p).look, regular: !!c.regular, f: fig(p), gait: { seed: (hs(c.pid) % 100) / 10 }, t0: Math.random() * 20 };
+  for (const c of (o.remoteCrowd || o.crowd || SIM.venueCrowd(v.id))) { const p = c.look ? { id: c.pid, look: c.look, name: { first: c.name, last: '' }, remote: true } : S.people[c.pid]; if (!p) continue; const n = { p, pid: c.pid, act: c.act, name: c.name || SIM.fullName(p), look: c.look ? null : lookOf(p).look, regular: !!c.regular, f: fig(p), gait: { seed: (hs(c.pid) % 100) / 10, mood: p.remote ? 'happy' : SIM.faceOf(p) }, t0: Math.random() * 20 };
     placeNPC(n); const door = [W2 - 1, 0]; n.f.position.set(n.regular ? door[0] : n.tx, 0, n.regular ? door[1] : n.tz); n.walking = n.regular; if (n.face != null && !n.regular) n.f.rotation.y = n.face; if (n.prop && !calm()) root.V3D.hold(n.f, n.prop); crowd.push(n); }
   // the captain
-  const capP = S.people[S.captain]; const me = { f: fig(capP), x: W2 - 1.5, z: 0, yaw: -Math.PI / 2, vx: 0, vz: 0, sit: null, emote: null, emoteT: 0, held: null, heldUntil: 0, walkTo: null, gait: { seed: 1 } };
+  const capP = S.people[S.captain]; const me = { f: fig(capP), x: W2 - 1.5, z: 0, yaw: -Math.PI / 2, vx: 0, vz: 0, sit: null, emote: null, emoteT: 0, held: null, heldUntil: 0, walkTo: null, gait: { seed: 1, mood: SIM.faceOf(capP) } };
   me.f.position.set(me.x, 0, me.z); me.f.rotation.y = me.yaw; PL.me = me;
   // ---------- camera ----------
   const C = { yaw: -Math.PI / 2 + 0.5, pitch: 0.42, dist: 6.5, mode: 'follow', tx: me.x, ty: 1.4, tz: me.z };
@@ -619,7 +619,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   function tagEl(text) { const d = document.createElement('div'); d.className = 'grtag'; d.textContent = text; el.appendChild(d); return d; }
   function setOthers(list) { const seen = new Set();
     for (const x of list || []) { const d = x.d || {}; seen.add(x.id); let q = others.get(x.id);
-      if (!q) { const f = root.V3D.person(d.look || {}, d.muts || {}, ML); f.scale.setScalar(FS); scene.add(f); q = { id: x.id, f, tag: tagEl('⛵ ' + (d.cap || 'Captain') + ' · ' + (d.ship || '')), x: d.x || 0, z: d.z || 0, yaw: d.yaw || 0, gait: { seed: 3 } }; f.position.set(q.x, 0, q.z); others.set(x.id, q); caption('⛵ ' + (d.cap || 'A captain') + ' of the ' + (d.ship || 'fleet') + ' walked in.'); if (o.ui.sound) o.ui.sound('click'); }
+      if (!q) { const f = root.V3D.person(d.look || {}, d.muts || {}, ML); f.scale.setScalar(FS); scene.add(f); q = { id: x.id, f, tag: tagEl('⛵ ' + (d.cap || 'Captain') + ' · ' + (d.ship || '')), x: d.x || 0, z: d.z || 0, yaw: d.yaw || 0, gait: { seed: 3, mood: 'happy' } }; f.position.set(q.x, 0, q.z); others.set(x.id, q); caption('⛵ ' + (d.cap || 'A captain') + ' of the ' + (d.ship || 'fleet') + ' walked in.'); if (o.ui.sound) o.ui.sound('click'); }
       q.talk = !!(d.vc && d.vc.on && d.vc.talk); q.tag.classList.toggle('talk', q.talk); q.tx = d.x; q.tz = d.z; q.tyaw = d.yaw; q.sit = !!d.sit; q.held = d.held || ''; q.em = d.em && Date.now() - (d.emT || 0) < 10000 ? d.em : null; q.cap = d.cap; q.ship = d.ship;
       if (d.say && d.sayT && d.sayT !== q.sayT) { q.sayT = d.sayT; q.say = d.say; q.sayUntil = performance.now() / 1000 + 6; caption('💬 ' + (d.cap || 'Someone') + ': ' + d.say); roomLog.push({ who: d.cap || 'Someone', text: d.say }); }
       if (q.heldNow !== q.held) { q.heldNow = q.held; if (!calm()) root.V3D.hold(q.f, q.held); } }
@@ -628,7 +628,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
   function stepOthers(dt, t) { const rc = host.getBoundingClientRect();
     for (const q of others.values()) { if (q.tx == null) continue; const dx = q.tx - q.x, dz = q.tz - q.z, d = Math.hypot(dx, dz); const moving = d > 0.12 && !q.sit;
       if (moving) { const sp = Math.min(d, 3.2 * dt); q.x += dx / d * sp; q.z += dz / d * sp; q.yaw = Math.atan2(dx, dz); } else { q.x = q.tx; q.z = q.tz; if (q.tyaw != null) q.yaw = q.tyaw; }
-      q.f.position.set(q.x, 0, q.z); q.f.rotation.y = q.yaw; if (moving) root.V3D.pose(q.f, 'walk', calm() ? 0 : t, q.gait); else root.V3D.pose(q.f, 'stand', calm() ? 0 : t, q.gait, { pose: q.sit ? 'sit' : 'stand', anim: calm() ? '' : q.em || '' });
+      q.f.position.set(q.x, 0, q.z); q.f.rotation.y = q.yaw; if (moving) root.V3D.pose(q.f, 'walk', calm() ? 0 : t, q.gait); else root.V3D.pose(q.f, 'stand', calm() ? 0 : t, q.gait, { pose: q.sit ? 'sit' : 'stand', chair: 1, anim: calm() ? '' : q.em || '' });
       const v = new T.Vector3(q.x, (q.sit ? 1.25 : 1.5) * FS, q.z).project(cam); const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; q.tag.style.display = vis ? '' : 'none'; if (vis) { q.tag.style.transform = `translate(${(v.x + 1) / 2 * rc.width}px, ${(1 - v.y) / 2 * rc.height}px) translate(-50%, -100%)`; q.tag.textContent = (q.say && performance.now() / 1000 < q.sayUntil ? '💬 ' + q.say : '⛵ ' + (q.cap || 'Captain')); q.tag.classList.toggle('say', !!(q.say && performance.now() / 1000 < q.sayUntil)); } } }
   function presence() { const em = me.emote && performance.now() / 1000 < me.emoteT ? me.emote : null;
     return { x: Math.round(me.x * 100) / 100, z: Math.round(me.z * 100) / 100, yaw: Math.round(me.yaw * 100) / 100, sit: me.sit ? 1 : 0, held: me.held || '', em, emT: em ? (me.emAt || Date.now()) : 0, say: sayMine && Date.now() - sayMine.t < 8000 ? sayMine.text : '', sayT: sayMine ? sayMine.t : 0 }; }
@@ -639,7 +639,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
     if (wheel.hidden || wheel.dataset.hold === '1') stepMe(dt);
     const ts = now / 1000; if (me.held && ts > me.heldUntil) { me.held = null; root.V3D.hold(me.f, ''); } if (me.emote && ts > me.emoteT) { me.emote = null; root.V3D.hold(me.f, me.held && !calm() ? me.held : ''); }
     const sipping = me.held && !me.moving && !me.emote && (Math.floor(ts) % 14 < 2);
-    if (me.moving) root.V3D.pose(me.f, me.moving, calm() ? 0 : t, me.gait); else root.V3D.pose(me.f, 'stand', calm() ? 0 : t, me.gait, { pose: me.sit ? 'sit' : 'stand', anim: calm() ? '' : me.emote || (sipping ? (me.held === 'snack' ? 'drink' : 'drink') : '') });
+    if (me.moving) root.V3D.pose(me.f, me.moving, calm() ? 0 : t, me.gait); else root.V3D.pose(me.f, 'stand', calm() ? 0 : t, me.gait, { pose: me.sit ? 'sit' : 'stand', chair: 1, anim: calm() ? '' : me.emote || (sipping ? (me.held === 'snack' ? 'drink' : 'drink') : '') });
     for (const n of crowd) { const f = n.f, dx = n.tx - f.position.x, dz = n.tz - f.position.z, d = Math.hypot(dx, dz);
       if (n.walking && d > 0.08) { const pk = n.tx.toFixed(2) + ',' + n.tz.toFixed(2); if (n.pathFor !== pk) { n.pathFor = pk; n.path = findPath(f.position.x, f.position.z, n.tx, n.tz); }
         const wp = n.path && n.path.length ? n.path[0] : [n.tx, n.tz], wx = wp[0] - f.position.x, wz = wp[1] - f.position.z, wd = Math.hypot(wx, wz); if (wd < 0.1 && n.path && n.path.length > 1) { n.path.shift(); continue; }
@@ -647,7 +647,7 @@ function open(o) {   // o: { venue, D, SIM, S, ui: { toast, announce, sound, mus
       if (n.walking) { n.walking = false; if (n.face != null) f.rotation.y = n.face; if (n.prop && !calm()) root.V3D.hold(f, n.prop); }
       if (n.face == null && n.spot === 'chat') { const o2 = crowd.find(x => x !== n && x.spot === 'chat' && Math.hypot(x.f.position.x - f.position.x, x.f.position.z - f.position.z) < 2.2); if (o2) f.rotation.y = Math.atan2(o2.f.position.x - f.position.x, o2.f.position.z - f.position.z); }
       const re = n.react && ts < n.react.until ? n.react.anim : null; if (re && !n.sit) f.rotation.y = Math.atan2(me.x - f.position.x, me.z - f.position.z);
-      root.V3D.pose(f, 'stand', calm() ? 0 : t + n.t0, n.gait, { pose: n.sit ? 'sit' : 'stand', anim: calm() ? '' : re || n.anim });
+      root.V3D.pose(f, 'stand', calm() ? 0 : t + n.t0, n.gait, { pose: n.sit ? 'sit' : 'stand', chair: 1, anim: calm() ? '' : re || n.anim });
       if (!calm() && n.anim === 'vape' && n.f.visible) puff(n.f, ts, n); }
     if (ts - (PL.bumpAt || 0) > 1) { PL.bumpAt = ts; for (const n of crowd) if (n.seat && n.sit) { const st = V.seats.find(x => x.id === n.seat); if (st && playerOn(st)) { taken.delete(n.seat); n.seat = null; placeNPC(n); n.walking = true; } } }   // v0.287: a player sat down there: the NPC gets up
     // now and then someone moves on to something else

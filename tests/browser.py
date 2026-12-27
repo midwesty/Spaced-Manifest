@@ -77,7 +77,7 @@ def seg_start(pg, name):   # a brand-new game: title, intro, the captain, the fi
     if not pg.query_selector('#stage svg.scene, #stage .rlwake'): errors.append(f'{name}: cutscene scene missing')
     pg.click('#dskip')
     pg.wait_for_selector('#cfirst'); pg.fill('#cfirst', 'Mara'); pg.fill('#clast', 'Vey')
-    pg.click('[data-bg="engineer"]'); pg.click('#rlooks')
+    pg.click('[data-bg="engineer"]'); pg.click('[data-lrand]')
     pg.screenshot(path=f'{SHOTS}/{name}_2_creator.png', full_page=True)
     pg.click('#cdone'); pg.wait_for_selector('#dnext'); pg.click('#dskip')
     pg.wait_for_selector('#top'); pg.wait_for_timeout(400)
@@ -100,10 +100,6 @@ def seg_start(pg, name):   # a brand-new game: title, intro, the captain, the fi
         if dw and not any(w['rig'] for w in dw): errors.append(f'{name}: the deck figures have no joints')
         pg.wait_for_timeout(800); dw = pg.evaluate('UI_DEBUG.deck.debugWalkers()')
         if len(dw) > 3 and not any(w['held'] or w['pose'] not in ('', 'stand') for w in dw): errors.append(f'{name}: nobody on the deck is holding anything or doing anything but standing')   # v0.187
-        pg.evaluate("UI_DEBUG.settings.deckLook = 'classic'; V3D.setLook('classic'); UI_DEBUG.deck.relook()"); pg.wait_for_timeout(300)
-        dw = pg.evaluate('UI_DEBUG.deck.debugWalkers()')
-        if dw and any(w['rig'] for w in dw): errors.append(f'{name}: Classic look still shows jointed figures')
-        pg.evaluate("UI_DEBUG.settings.deckLook = 'new'; V3D.setLook('new'); UI_DEBUG.deck.relook()")
         if pg.evaluate('UI_DEBUG.deck.fxCount()') < 1: errors.append(f'{name}: no room effects on the deck')   # v0.190
         pg.evaluate("UI_DEBUG.deck.zoom(0.3); UI_DEBUG.settings.captions = true"); pg.wait_for_timeout(1500)   # v0.191: room sound up close
         if pg.evaluate("UI_DEBUG.deck.soundNear().length") and pg.evaluate("!!AUDIO.ambientInfo") and not pg.evaluate("AUDIO.ambientInfo().length"): errors.append(f'{name}: no room sound when zoomed in')
@@ -130,7 +126,10 @@ def seg_start(pg, name):   # a brand-new game: title, intro, the captain, the fi
         pg.click('#sheetclose'); pg.wait_for_timeout(300)
         pg.evaluate("UI_DEBUG.openLookEditor(SIM.S.captain)"); pg.wait_for_timeout(1200)   # v0.195: Edit appearance with a turntable
         if pg.locator('#lefig canvas').count() < 1 and pg.evaluate('V3D.ok'): errors.append(f'{name}: the look editor has no 3D preview')
-        pg.select_option('[data-lsel="hairStyle"]', 'twin_buns'); pg.select_option('[data-lsel="acc"]', 'headphones'); pg.wait_for_timeout(300)
+        pg.click('[data-ltab=hair]'); pg.click('[data-lk="hairStyle"][data-lv="twin_buns"]'); pg.click('[data-ltab=extras]'); pg.click('[data-lk="acc"][data-lv="headphones"]'); pg.wait_for_timeout(900)
+        pg.click('[data-ltab=body]'); pg.locator('[data-lrange=weight]').fill('0.6'); pg.locator('[data-lrange=weight]').dispatch_event('change'); pg.click('[data-ltab=face]'); pg.click('[data-lundo]')
+        if pg.evaluate("document.querySelector('[data-lreset]').disabled"): errors.append(f'{name}: the look editor lost its changes after one Undo')
+        pg.click('[data-ltab=extras]')
         shot_loc(pg, pg.locator('.sheet').first, f'{SHOTS}/{name}_3e_lookedit.png'); pg.click('#lesave'); pg.wait_for_timeout(300)
         if pg.evaluate("SIM.S.people[SIM.S.captain].look.hairStyle") != 'twin_buns': errors.append(f'{name}: Edit appearance did not save')
         fits = pg.evaluate("(async () => { const big = 'x'.repeat(250000); const r1 = await STFITS(SIM, ''); const r2 = await STFITS(SIM, big); return [r1, r2]; })()")   # v0.196: station room check measures the packed size
