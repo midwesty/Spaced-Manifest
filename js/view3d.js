@@ -848,12 +848,16 @@ function person(look, muts, ML) {
     if (sh === 'antennae') [-1, 1].forEach(sd => { add(g, new T.CylinderGeometry(0.01, 0.01, 0.25, 4), hc, [sd * 0.08, y + 0.05, 0], [0, 0, -sd * 0.3], 0); add(g, new T.SphereGeometry(0.03, 5, 4), glow(hx(H.glow)), [sd * 0.12, y + 0.17, 0], null, 0); });
     if (sh === 'facets') add(g, new T.OctahedronGeometry(0.1), toon(hx(H.glow)), [0, y + 0.02, 0], null, 1.1);
     if (sh === 'tendrils') [-0.08, 0.08].forEach(x => add(g, new T.CylinderGeometry(0.015, 0.008, 0.22, 4), hc, [x, 0.86 + lift, 0.12], null, 0)); }
+  if (look.monster) {   // v0.310: someone who turned: spines down the back, a heavy brow, glowing eyes
+    const c1 = toon(hx((Tq || A || H || L || I || {}).color || '#5a4a6a')), c2 = hx((H || Tq || A || L || I || {}).glow || '#ff5a3a'); for (let i = 0; i < 5; i++) add(g, new T.ConeGeometry(0.05, 0.2 - Math.abs(i - 2) * 0.03, 5), c1, [0, 0.45 + i * 0.11 + lift, -0.2], [-1.1, 0, 0], 1.08);
+    [-1, 1].forEach(sd => { add(g, new T.SphereGeometry(0.12, 8, 6), c1, [sd * 0.25 * bw, 0.84 + lift, 0], null, 1.08); add(g, new T.ConeGeometry(0.04, 0.17, 5), c1, [sd * 0.31 * bw, 0.95 + lift, 0], [0, 0, -sd * 0.6], 0); add(g, new T.SphereGeometry(0.034, 6, 5), glow(c2), [sd * 0.07, 1.05 + lift, 0.18], null, 0); }); add(g, box(0.26, 0.045, 0.06), c1, [0, 1.105 + lift, 0.16], null, 1.05); }
   if (RIG && look.style) dress(g, look, { lift, bw, hx, H, Tq, A, L });
   if (RIG) { rigUp(g, MK, { lift, stilt, bw }); const R = g.userData.rig, mo = {}; for (const z of [H, Tq, A, L, I]) if (z && z.motion && z.t >= 1) for (const k in z.motion) mo[k] = Math.max(mo[k] || 0, z.motion[k] * (z.t / 3));
     R.motion = mo; R.glows = []; g.traverse(o => { if (o.isMesh && o.material && o.material.type === 'MeshBasicMaterial' && !o.userData.zone && !o.material.transparent && o.material.color) R.glows.push(o); });
     R.tent = { legs: !!(L && L.t >= 3 && L.legs === 'tentacles') || XM.l === 'lumari', arms: !!(A && A.t >= 3 && A.arms === 'tentacles') || XM.a === 'lumari' };
     if (mo.spark) { const sp = new T.Mesh(new T.OctahedronGeometry(0.035), glow(hx((A || H || Tq || I || L || {}).glow || '#ffd83a'))); sp.position.set(0, -0.04, 0.05); R.haR.add(sp); R.spark = sp; } }
   if (look.height && look.height !== 1) g.scale.multiplyScalar(Math.max(0.88, Math.min(1.12, look.height)));
+  if (look.monster) { const k = Math.max(1, Math.min(1.7, look.monster)); g.scale.set(g.scale.x * k * 1.12, g.scale.y * k, g.scale.z * k * 1.12); }
   return g;
 }
 
@@ -1035,10 +1039,10 @@ function figureView(container, opts) {
   const fl = new T.Mesh(new T.CylinderGeometry(0.75, 0.75, 0.04, 28), toon(0x2a2e36)); fl.position.y = -0.02; scene.add(fl);
   const cam = new T.PerspectiveCamera(28, 1, 0.1, 50); let fig = null, alive = true, t = 0, last = performance.now(), act = null, raf = 0;
   const calm = () => document.body.classList.contains('calm') || (root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  function set(look, muts, ML, a) { if (fig) scene.remove(fig); fig = person(look || {}, muts || {}, ML); fig.rotation.y = 0.5; scene.add(fig); act = a || null; if (act && act.prop) hold(fig, act.prop); }
+  function set(look, muts, ML, a) { if (fig) scene.remove(fig); fig = person(look || {}, muts || {}, ML); fig.userData.big = (look && look.monster) || 1; fig.rotation.y = 0.5; scene.add(fig); act = a || null; if (act && act.prop) hold(fig, act.prop); }
   let gone = 0; const kill = () => { alive = false; cancelAnimationFrame(raf); try { r.dispose(); r.forceContextLoss(); } catch (e) {} cv.remove(); };
   (function loop(now) { if (!alive) return; raf = requestAnimationFrame(loop); if (!cv.isConnected) { if (!gone) gone = now; else if (now - gone > 2000) kill(); last = now; return; } gone = 0; if (document.hidden) { last = now; return; } const dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
-    const [w, h] = size(); cam.aspect = w / h; cam.position.set(0, 1.05, 3.3); cam.lookAt(0, 0.62, 0); cam.updateProjectionMatrix();
+    const [w, h] = size(); cam.aspect = w / h; { const k = fig && fig.userData.big || 1; cam.position.set(0, 1.05 * k, 3.3 * k); cam.lookAt(0, 0.62 * k, 0); } cam.updateProjectionMatrix();
     if (fig) { if (!calm()) { fig.rotation.y += dt * 0.6; pose(fig, 'stand', t, {}, act || {}); mutAnim(fig, t, 0); } else pose(fig, 'stand', 0, {}, { pose: (act || {}).pose }); }
     r.render(scene, cam); })(last);
   return { canvas: cv, set, turn(d) { if (fig) fig.rotation.y += d; }, dispose: kill };

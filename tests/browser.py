@@ -91,6 +91,7 @@ def seg_start(pg, name):   # a brand-new game: title, intro, the captain, the fi
     if pg.locator('#walkcard').count() < 1: errors.append(f'{name}: no walkthrough card on a new game')
     pg.evaluate('UI_DEBUG.tipsOff()'); pg.wait_for_timeout(150)
     if pg.evaluate('UI_DEBUG.paused'): errors.append(f'{name}: turning tips off did not unpause')
+    pg.evaluate("SIM.S.cfg.switches.monsters = false")   # v0.310: the script doses people heavily; the monsters piece turns it on for itself
     pg.evaluate("SIM.S.cfg.sickness = 'off'")   # v0.200: random illness would make later steps flaky; the Health step turns it on for itself
     pg.screenshot(path=f'{SHOTS}/{name}_3_ship.png', full_page=True)
     if pg.evaluate('V3D.ok') and pg.evaluate('!!UI_DEBUG.deck'):   # v0.186: jointed figures, and the Classic look switch
@@ -2500,6 +2501,26 @@ def seg_battles(pg, name):
             pg.evaluate("UI_DEBUG.openHandbook('Keel Lance')"); pg.wait_for_timeout(500)
             if 'Order: Keel Lance' not in pg.inner_text('#main'): errors.append(f'{name}: battle moves are missing from the Handbook')
 
+def seg_monsters(pg, name):   # v0.310: the question for older saves, the warning, the turn, a monster loose, and helping them back
+    pg.evaluate("""() => { const S = SIM.S; if (UI_DEBUG.sheet) UI_DEBUG.closeSheet && UI_DEBUG.closeSheet(); S.hazard = null; S.cfg.switches.events = false; S.rooms.forEach(r => { if (r.built) r.cond = 100; });
+      const L = Object.values(S.people).filter(p => p.state === 'asleep').slice(0, 3); window.__mo = L.map(p => p.id); for (const p of L) { p.state = 'active'; p.reviveLeft = 0; p.ageAtSleep = 30; if (!S.order.includes(p.id)) S.order.push(p.id); for (const [t, z] of [['volcanic', 'torso'], ['fungal', 'arms'], ['abyssal', 'head']]) SIM.dose(p, t, z, 110); }
+      delete S.volOk; delete S.volAsk; S.cfg.switches.monsters = true; SIM.monsters.check(); }""")
+    for _ in range(12):
+        if pg.locator('[data-ask]').count(): break
+        if pg.locator('#sheetclose').count(): pg.click('#sheetclose')
+        pg.wait_for_timeout(500)
+    if not pg.locator('[data-ask]').count(): errors.append(f'{name}: an older save was not asked about its Volatile crew'); return
+    pg.screenshot(path=f'{SHOTS}/{name}_mon1_ask.png'); a = pg.evaluate('window.__mo'); pg.click(f'[data-ask="{a[0]}|0"]'); pg.wait_for_timeout(250); pg.click(f'[data-ask="{a[1]}|1"]'); pg.wait_for_timeout(250)
+    if pg.evaluate(f"SIM.personStrain(SIM.S.people['{a[0]}'])") != 7 or not pg.evaluate(f"!!SIM.S.people['{a[1]}'].vol"): errors.append(f'{name}: the answers did not take')
+    while pg.locator('[data-ask$="|0"]').count(): pg.locator('[data-ask$="|0"]').first.click(); pg.wait_for_timeout(250)
+    pg.evaluate(f"SIM.monsters.turn(SIM.S.people['{a[1]}'])"); pg.wait_for_selector('.monturn', timeout=8000); pg.wait_for_timeout(1700); pg.screenshot(path=f'{SHOTS}/{name}_mon2_turn.png'); pg.click('#mongo'); pg.wait_for_selector('#monsters', timeout=5000)
+    if pg.locator('#main #monsters [data-mon$="|security"]').count() != 1: errors.append(f'{name}: the loose monster has no Send security button')
+    pg.click('[data-mon$="|seal"]'); pg.wait_for_timeout(400)
+    if not pg.evaluate("SIM.monsters.loose()[0].monster.seal > 0"): errors.append(f'{name}: the room was not sealed')
+    pg.evaluate("() => { const p = SIM.monsters.loose()[0]; p.monster.st = 'held'; p.monster.place = 'brig'; UI_DEBUG.renderAll(); }"); pg.wait_for_timeout(300); pg.click('[data-mon$="|helpback"]'); pg.wait_for_timeout(400)
+    if 'Recovery' not in pg.inner_text('#monsters') or not pg.evaluate("SIM.monsters.held()[0].monster.help === 1"): errors.append(f'{name}: helping a monster back did not start')
+    pg.screenshot(path=f'{SHOTS}/{name}_mon3_page.png'); pg.evaluate("SIM.S.cfg.switches.monsters = false")
+
 # The long playthrough, in order. Each piece belongs to an area; the full run plays them all, one after another.
 # An area run (AREA=racing) starts each of its pieces from a prepared save in tests/checkpoints/ instead.
 SEGS = [
@@ -2522,6 +2543,7 @@ SEGS = [
     ('fleet', 'fleet', seg_fleet),
     ('happenings', 'money', seg_happenings),
     ('battles', 'battles', seg_battles),
+    ('monsters', 'crew', seg_monsters),
 ]
 AREAS = sorted({a for _, a, _ in SEGS})
 
@@ -2533,7 +2555,7 @@ def keep_checkpoint(pg, seg):   # MAKE=1: the ship and settings as they are when
 def from_checkpoint(pg, seg):   # open the page and load that piece's prepared save, the way a player's own save loads
     d = json.loads(gzip.decompress(open(os.path.join(CHECKS, seg + '.json.gz'), 'rb').read()))
     pg.goto(URL.replace('index.html?notitle', 'tests/blank.html')); pg.add_script_tag(url=URL.replace('index.html?notitle', 'js/store.js'))
-    pg.evaluate("async d => { localStorage.clear(); for (const k in d.ls) localStorage.setItem(k, d.ls[k]); await STORE.wipe(); const s = JSON.parse(d.save); if ('lastReal' in s) s.lastReal = Date.now(); await STORE.autosave(JSON.stringify(s), d.day, d.v); }", d)   # (no 'while you were away' catch-up)
+    pg.evaluate("async d => { localStorage.clear(); for (const k in d.ls) localStorage.setItem(k, d.ls[k]); try { const k = 'spaced-manifest-settings', st = JSON.parse(localStorage.getItem(k) || '{}'); st.whatsNewPopup = false; localStorage.setItem(k, JSON.stringify(st)); } catch (e) {} await STORE.wipe(); const s = JSON.parse(d.save); if ('lastReal' in s) s.lastReal = Date.now(); if (s.cfg && s.cfg.switches) s.cfg.switches.monsters = false; await STORE.autosave(JSON.stringify(s), d.day, d.v); }", d)   # (no 'while you were away' catch-up)
     pg.goto(URL); pg.wait_for_selector('#top', timeout=20000)
     pg.evaluate("d => { UI_DEBUG.tipsOff(); UI_DEBUG.paused = d.paused; UI_DEBUG.tab = d.tab; if (d.csub) UI_DEBUG.csub = d.csub; UI_DEBUG.renderAll(); }", d); pg.wait_for_timeout(300)
 

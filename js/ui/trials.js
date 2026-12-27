@@ -2,6 +2,7 @@
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
 import { D, S, UI, esc, focusSel, nameFor, pic, renderAll, renderMain, tip, toast } from '../ui.js';
 import { bodySVG, expChip, strainChip } from './art.js';
+import { monsterCount, monstersHTML, wireMonsters } from './monsters.js';
 export { mutAttention, perkText, viewMutations };
 const lbl = (list, id) => (list.find(x => x.id === id) || {}).label || id, missionName = id => lbl(Array.isArray(D.missions) ? D.missions : D.missions.missions || [], id).toLowerCase(), skillName = id => lbl(D.skills, id).toLowerCase(), typ = t => D.exposures.types.find(x => x.id === t) || {}, zon = z => D.exposures.zones.find(x => x.id === z) || {}, sig = v => (v > 0 ? '+' : '−') + Math.abs(v), andList = L => L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1];
 const NEED = { food: 'food eaten', water: 'water', air: 'air', power: 'power', work: 'work done', morale: 'mood' };
@@ -33,10 +34,10 @@ function trialsHTML() {
     ${on ? `<div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="field" style="width:130px"><span>Pay for each dose</span><input type="number" id="mupay" min="0" max="${T.X().payMax}" value="${t.pay}" inputmode="numeric"></label><span class="small">Trust in the trials: <strong>${Math.round(t.trust)}</strong> of 100. ${T.trustWord(t.trust)}.<br><span class="muted">Better pay and more trust bring more people. The list changes each week.</span></span></div>
       <h4 style="margin:8px 0 4px">Signed up (${L.length})</h4><div class="muvols">${L.map(p => subjectCard(p, V, p.trialRest && S.t < p.trialRest ? 'resting' : (p.trials || 0) ? (p.trials || 0) + ' doses so far' : 'first time')).join('')}${cap && cap.state === 'active' && !(SIM.isAlien(cap) && !SIM.humanBody(cap)) ? subjectCard(cap, V, 'the captain') : ''}</div>${L.length ? '' : '<p class="muted small" style="margin:4px 0">Nobody has signed up yet. Look again in a few days, raise the pay, or go first yourself.</p>'}` : ''}
     ${on && T.brig().length ? `<h4 style="margin:8px 0 4px">In the brig (${T.brig().length})</h4><div class="muvols">${T.brig().map(p => subjectCard(p, V, T.prisoner(p.id) ? 'captured raider' : 'our own')).join('')}</div>` : ''}${on ? planHTML() : ''}</section>`; }
-const mutAttention = () => false;
-function viewMutations(m) { if (!SIM.trials || !D.life.trials) { m.innerHTML = ''; return; } m.innerHTML = `<h2 class="sr-only">Mutations</h2><div class="mugrid"><div>${trialsHTML()}</div><div>${peopleHTML()}</div></div>`; wireMutations(m); }
+const mutAttention = () => monsterCount() > 0;
+function viewMutations(m) { if (!SIM.trials || !D.life.trials) { m.innerHTML = ''; return; } m.innerHTML = `<h2 class="sr-only">Mutations</h2><div class="mugrid"><div>${monstersHTML()}${trialsHTML()}</div><div>${peopleHTML()}</div></div>`; wireMutations(m); }
 function wireMutations(m) {
-  const V = MU(), T = SIM.trials, on = (s, ev, f) => { const x = m.querySelector(s); if (x) x[ev] = f; };
+  wireMonsters(m); const V = MU(), T = SIM.trials, on = (s, ev, f) => { const x = m.querySelector(s); if (x) x[ev] = f; };
   m.querySelectorAll('[data-muf]').forEach(b => b.onclick = () => { V.f = b.dataset.muf; renderMain(); focusSel(`[data-muf="${V.f}"]`); }); on('#mugood', 'onchange', e => { V.good = e.target.value; renderMain(); focusSel('#mugood'); }); on('#mumore', 'onclick', () => { V.more = true; renderMain(); });
   on('#muon', 'onchange', e => { const er = T.set('on', e.target.checked); if (er) { e.target.checked = !e.target.checked; return toast(er); } if (T.on()) T.week(); renderAll(); focusSel('#muon'); }); on('#mupay', 'onchange', e => { T.set('pay', e.target.value); renderMain(); focusSel('#mupay'); });
   m.querySelectorAll('[data-mupick]').forEach(b => b.onclick = () => { V.pick = b.dataset.mupick; renderMain(); focusSel(`[data-mupick="${V.pick}"]`); }); on('#muz', 'onchange', e => { V.z = e.target.value; renderMain(); focusSel('#muz'); }); on('#mut', 'onchange', e => { V.t = e.target.value; renderMain(); focusSel('#mut'); });

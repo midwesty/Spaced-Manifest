@@ -673,3 +673,25 @@ Build order and check-ins are in docs/roadmap.md ("Dec 18 (2)"). Everything belo
 - `act(p, h)` adds evenings together (17 to 19), play in the Wardroom, and one grown-up sleeping there (`S.wardNight`).
 - `lesson()`: about half of a class goes to what the teacher knows best.
 - A child who was taken in moves, transfers or leaves with their guardian (`follow`).
+
+## Labs, doses and the freezer (v0.306)
+`js/labs.js` (`SIM.labs`), screens `js/ui/labs.js`. A dose adds points; 25, 60 and 100 are levels 1, 2 and 3. A dose at the top is refused. Mutation labs add up (2 jobs each, 3 at Mk III); cloning labs grow 1, 2 or 3 at once. `S.cold` is the freezer for whole animals.
+
+## The mutation chart (v0.307)
+`js/chart.js` (`SIM.chart`), `js/ui/chart.js`. `S.chart` holds what this ship has found: t exposures tried, c type × kind of animal, b blends, p people, z body parts. `scan()` credits older saves each day. The setting `chartAll` shows everything. `preview` gives the look before a dose.
+
+## Breeding pens (v0.308)
+`js/pens.js` (`SIM.pens`), `js/ui/pens.js`, numbers in `data/husbandry.json` → breeding.pens. One pen per husbandry bay, two at Mk III. Picking two animals decides the job (pair, cross, splice). Levels 4 and 5 only come from birth.
+
+## Volunteer trials and perks (v0.309)
+`js/trials.js` (`SIM.trials`), `js/ui/trials.js`, numbers in `data/life.json` → trials, perks in `data/exposures.json` → types[].perks. A perk is one body part × one exposure, from level 2. `expoFx(p).perk` carries them; `teamOdds` adds them to missions.
+
+## Going Volatile and monsters (v0.310)
+`js/monsters.js` (`SIM.monsters`), `js/ui/monsters.js`, numbers in `data/life.json` → monsters, switch `monsters`.
+- **Strain** is worked out from levels, less `p.settled`. Med bay treatment and pulling an older save back both raise `settled`; mutations are never touched.
+- **`p.vol`** {at, due, sign, away} is the clock, `p.volCare` treatment, `p.volHold` a cell. After `due` there's a daily chance. Someone away turns away and comes home tied down (`vol.away`). Someone expecting doesn't turn until the baby is born.
+- **`p.state = 'monster'`** with `p.monster` {st: loose, held, back or gone; place: brig, medbay, hold or colony; room, rec, size, help, seal, next}. They're outside `awake()`, so nothing else in the game gives them work. `fill()` changes every body part using types they already carry, so strain doesn't move. `look.monster` is the size and drives the 3D and the pictures.
+- **Back:** state active again, `st: 'back'`. `bonus()` adds skills, missions and appetite. `can()` refuses anyone with `p.monster`, so they never turn twice.
+- **DNA:** `S.genes['monster:' + id]`, beside `person:`. `dnaDay` skips monsters, so the original is never overwritten. `hatch()` puts a clone in a cell at 50%.
+- **Older saves:** `check()` on load fills `S.volAsk` once (`S.volOk`); new games set `volOk` at the start. People on the list are left alone until there's an answer.
+- **Animals:** a caught breakout goes to `S.caged` (sell, study, back to its herd).

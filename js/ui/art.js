@@ -53,7 +53,7 @@ function bodySVG(p, size) {
   const Z = z => mz[z], col = (z, base) => Z(z) && Z(z).tier >= 2 ? esc(Z(z).color) : base, H = headFx(mz, look), X = look.mix;
   const A = Z('arms'), L = Z('legs'), Tq = Z('torso'), I = Z('internal');
   const stilt = L && L.tier >= 3 && L.legs === 'stilts', tail = L && L.tier >= 3 && L.legs === 'tail', tent = A && A.tier >= 3 && A.arms === 'tentacles';
-  let o = `<svg class="bodyfig" viewBox="0 0 60 100" width="${s * 0.6}" height="${s}" role="img" aria-label="Full body of ${esc(p.name ? p.name.first : 'this person')}${Object.keys(mz).length ? ', with the changes listed beside it' : ''}"><rect width="60" height="100" fill="#0b1120" rx="4"/>`;
+  let o = `<svg class="bodyfig" viewBox="0 0 60 100" width="${s * 0.6}" height="${s}" role="img" aria-label="${look.monster ? 'Monster. ' : ''}Full body of ${esc(p.name ? p.name.first : 'this person')}${Object.keys(mz).length ? ', with the changes listed beside it' : ''}"><rect width="60" height="100" fill="#0b1120" rx="4"/>`;
   // legs
   const tleg = L && L.tier >= 3 && L.legs === 'tentacles';
   if (tleg) o += `<path d="M25 56 C 20 70 30 80 18 94" stroke="${esc(L.color)}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M35 56 C 40 70 30 80 42 94" stroke="${esc(L.color)}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
@@ -80,6 +80,7 @@ function bodySVG(p, size) {
     const hc = A ? esc(A.color) : skin; o += `<circle cx="14.5" cy="54" r="3" fill="${hc}" stroke="#06070a"/><circle cx="45.5" cy="54" r="3" fill="${hc}" stroke="#06070a"/>`;
     if (A && A.tier >= 3) o += ({ claws: `<path d="M12 56 L13 62 L15 57 L16 62 L17 56Z M43 56 L44 62 L46 57 L47 62 L48 56Z" fill="${esc(A.glow)}"/>`, blades: `<path d="M11 38 L3 58 L12 50Z M49 38 L57 58 L48 50Z" fill="${esc(A.glow)}" stroke="#06070a" stroke-width=".6"/>`,
       sparks: `<path d="M12 30 L16 36 L12 42 L16 48 M48 30 L44 36 L48 42 L44 48" stroke="${esc(A.glow)}" stroke-width="1.2" fill="none"/>`, veins: `<path d="M14 30 L15 40 L13 50 M46 30 L45 40 L47 50" stroke="${esc(A.glow)}" stroke-width="1.4" fill="none"/>`, vines: `<path d="M11 32 Q18 36 11 40 Q18 44 11 48 M49 32 Q42 36 49 40 Q42 44 49 48" stroke="${esc(A.color)}" stroke-width="1.5" fill="none"/>` })[A.arms] || ''; }
+  if (look.monster) { const mc = esc((Tq || A || L || mz.head || I || {}).color || '#5a4a6a'); o += `<path d="M19 28 Q16 20 12 19 Q15 25 15 30Z M41 28 Q44 20 48 19 Q45 25 45 30Z" fill="${mc}" stroke="#06070a" stroke-width=".8"/><path d="M19 34 L13 32 L19 38Z M41 34 L47 32 L41 38Z M19 42 L14 41 L19 46Z M41 42 L46 41 L41 46Z" fill="${mc}" stroke="#06070a" stroke-width=".6"/>`; }   // v0.310
   if (X) o += mixBody2(X);
   // head
   o += `<rect x="27" y="21" width="6" height="6" fill="${skin}" stroke="#06070a"/>`;
@@ -89,6 +90,7 @@ function bodySVG(p, size) {
   o += `<circle cx="27" cy="16" r="1.3" fill="${(Object.keys(mz).length || H.blend) && H.eyes ? H.eyes : esc(look.eyes || H.eyes || '#06070a')}"/><circle cx="33" cy="16" r="1.3" fill="${(Object.keys(mz).length || H.blend) && H.eyes ? H.eyes : esc(look.eyes || H.eyes || '#06070a')}"/>`;
   if (look.acc === 'glasses' || look.acc === 'round_glasses') o += `<g fill="none" stroke="#06070a" stroke-width=".8"><circle cx="27" cy="16" r="2.4"/><circle cx="33" cy="16" r="2.4"/><path d="M29.4 16 H30.6"/></g>`;
   if (H.top && mz.head.head !== 'elongate') o += `<g transform="translate(14 0) scale(0.5)">${H.top}</g>`;
+  if (look.monster) o += `<path d="M22 12.5 L29 14.5 M38 12.5 L31 14.5" stroke="#06070a" stroke-width="2"/><circle cx="27" cy="16" r="1.7" fill="${esc((mz.head || Tq || A || {}).glow || '#ff5a3a')}"/><circle cx="33" cy="16" r="1.7" fill="${esc((mz.head || Tq || A || {}).glow || '#ff5a3a')}"/><path d="M26 20.5 L28 22 L30 20.5 L32 22 L34 20.5" stroke="#f4ecd8" stroke-width="1" fill="none"/>`;
   return o + '</svg>';
 }
 function portrait(look, size, dead, mz) {
@@ -140,7 +142,7 @@ ${(mz && mz.head && mz.head.tier >= 3 && mz.head.head === 'elongate') ? `<ellips
 ${face}<g fill="${hc}" stroke="#06070a" stroke-width="1.5">${hair}</g>
 ${eyes}${MH && !(mz && mz.head) ? MH.top : ''}${mz && headFx(mz).top && mz.head.head !== 'elongate' ? headFx(mz).top : ''}
 <path d="M27 36 Q32 38 37 36" stroke="#06070a" stroke-width="1.6" fill="none"/>${acc}
-${dead ? '<path d="M6 6 L58 58" stroke="#ff6b4a" stroke-width="3"/>' : ''}</svg>`;
+${look.monster ? `<path d="M18 22 L29 26 M46 22 L35 26" stroke="#06070a" stroke-width="3"/><circle cx="26.5" cy="28.5" r="2.6" fill="${esc(((mz && (mz.head || mz.torso || mz.arms)) || {}).glow || '#ff5a3a')}"/><circle cx="37.5" cy="28.5" r="2.6" fill="${esc(((mz && (mz.head || mz.torso || mz.arms)) || {}).glow || '#ff5a3a')}"/><path d="M25 36 L28 39 L31 36 L34 39 L37 36" stroke="#f4ecd8" stroke-width="1.5" fill="none"/>` : ''}${dead ? '<path d="M6 6 L58 58" stroke="#ff6b4a" stroke-width="3"/>' : ''}</svg>`;
 }
 const ICON = {
   food: '<rect x="3" y="3" width="10" height="10" rx="2" fill="#8fd18a"/>',

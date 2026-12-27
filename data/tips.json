@@ -1584,6 +1584,20 @@
    "_placeholder": true
   },
   {
+   "id": "panel:volatile",
+   "cat": "crew",
+   "title": "Going Volatile",
+   "text": "An adult with 8 strain or more can turn into a monster, your captain included. You get about two weeks. Treat them in the med bay to bring the strain down, or put them in a cell so nobody gets hurt if it happens. Nothing they’ve gained is lost in treatment. Children never turn.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:monsters",
+   "cat": "crew",
+   "title": "A monster aboard",
+   "text": "Send security to catch them, or someone they love to talk them down. Sealing the room buys a couple of days. Security never kills them unless you order it. Once they’re held, you can help them back: it takes weeks, and they return with a monster’s body and their own mind.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:trials",
    "cat": "crew",
    "title": "Volunteer trials",

@@ -1036,3 +1036,5 @@ body.calm .camdots i { animation: none; opacity: .7; }
 .pparena { text-align:left; display:block; width:100% }
 /* v0.299: the fleet games lobby */
 .fgcols { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px }
+ul.plain li.moncard { display:flex; gap:10px; align-items:flex-start; justify-content:flex-start; flex-wrap:wrap; padding:8px 0; border-bottom:1px solid var(--line, #444) } .monloose { border-color:#ff7a6a } .monpair { display:flex; gap:14px; align-items:center; justify-content:center } .monpair figure { margin:0; text-align:center } .monpair figcaption { font-size:.85rem; opacity:.8 } .monarrow { font-size:1.6rem } .stbadge.st-mon { color:#ff9ad0; border-color:#c0387a } .card.person.st-mon { box-shadow:inset 0 0 0 2px #c0387a }
+.monturn.go .after svg { animation:monrise 1.5s cubic-bezier(.3,1.5,.5,1) both } @keyframes monrise { 0% { transform:scale(.72); filter:brightness(3) } 40% { transform:scale(.8) rotate(-2deg) } 55% { transform:scale(.9) rotate(2deg) } 100% { transform:none; filter:none } } body.calm .monturn .after svg { animation:none }

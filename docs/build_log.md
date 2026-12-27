@@ -1,5 +1,16 @@
 # Build log
 
+## v0.310.0 — monsters (Dec 27, 2026)
+- **Going Volatile means something now.** An adult with 8 strain or more can turn into a monster: aboard, on a mission or in a settlement. Your captain is no exception. Children never turn.
+- **You get a warning** in the inbox, about 14 days ahead. Treat them in the med bay (strain comes down, mutations stay), put them in a cell, or let it happen.
+- **The turn:** a before and after, and a monster bigger than anyone, made of everything they carried.
+- **Loose aboard,** they wreck rooms and hurt people. Send security, send someone they love to talk them down, or seal the room. After about five days security corners them. Nobody is killed unless you order it.
+- **Held,** you can help them back over weeks, leave them behind, or end it. Someone who comes back keeps the monster's body and their own mind: strong in a fight and at heavy work, hungry, and can't turn again.
+- **Monster DNA** goes into the gene vault the moment they turn, apart from their own. A clone grown from it wakes in a cell, half way back.
+- **Older saves are asked once** about anyone already past the edge: let it happen or pull them back, one by one or all together.
+- Crew lists have a Volatile badge and filter, mission teams warn you about anyone near the edge, and auto-picks leave them home.
+- **Animal monsters** you catch can be sold, studied, or put back with the herd.
+
 ## v0.309.0 — volunteer trials (Dec 27, 2026)
 - **A Mutations page in Crew:** who's changed, how strained they are, and who's good at what, plus the trials and the chart.
 - **Every changed body part is good for something** from level 2: jobs, kinds of mission, healing people nearby, or needing less. It adds to everything mutations already did, and crew who are already changed have it straight away.

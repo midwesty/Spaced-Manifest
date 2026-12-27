@@ -86,6 +86,7 @@ How to keep it:
 - **GREENLIT 9:47:** five pushes in a row (lab fixes, chart and preview, breeding pens, people, monsters), then one test list. Training films wait.
 - **People:** an edict with pay for volunteers; a volunteer is open to anything; nobody under 18; brig prisoners and our own lawbreakers can be forced, at a cost; perks added on top of what mutations already do; the lab stops at 3 and children can be born at 4 and 5.
 - **Monsters:** anyone can go Volatile, on missions and in settlements too, the captain included, always with a warning first; children never turn; people are never sold, animal monsters can be; monster DNA is banked by itself apart from the original; old saves get a one-time popup.
+- **Claude's calls while building v0.310 (Mat to confirm or change):** someone expecting a baby doesn't turn until it's born; a sealed room holds about two days; strain settled in the med bay stops at 4 in all; a clone from monster DNA wakes half way back; a caught animal monster goes in a cage, not straight back to the herd; animals nobody catches are still put down by security after a few days, people never are.
 - **Mutation chart:** blank for new players, "reveal all" setting off by default, credit for what a ship already studied or used.
 
 ### Dec 26, 2026, evening (splicing people; scoping, NOT greenlit)

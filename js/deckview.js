@@ -286,7 +286,7 @@ function create(container, opts) {
     const life = SIM.LIFEON && SIM.LIFEON();
     const VIS = new Set(SIM.visitorsOnBoard ? SIM.visitorsOnBoard() : []);   // v0.97: real visitors walk the decks too
     for (const id of S.order.concat([...VIS].filter(x => !S.order.includes(x)))) {
-      const p = S.people[id]; if (!p || (!['active', 'reviving'].includes(p.state) && !VIS.has(id))) continue; if (HIDE.has(id)) continue;   // v0.84: away visiting a docked ship
+      const p = S.people[id]; if (!p || (!['active', 'reviving'].includes(p.state) && !(p.state === 'monster' && p.act) && !VIS.has(id))) continue; if (HIDE.has(id)) continue;   // v0.84: away visiting a docked ship
       const du = p.duty && D.duty[p.duty];
       let room = life && p.act && p.act.room != null ? S.rooms.find(r => r.uid === p.act.room) : p.state === 'reviving' ? cryo : du && du.room !== 'anywhere' ? S.rooms.find(r => r.type === du.room && r.built) : home;
       if (p.robot && (!du || !room || room === home)) room = S.rooms.find(r => r.type === 'robotics_bay' && r.built) || room;   // v0.250: idle AutoMachs wait in their bay
