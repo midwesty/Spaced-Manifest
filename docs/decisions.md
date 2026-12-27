@@ -76,6 +76,10 @@ How to keep it:
 - **Original runner presets get touched up** to match the new ones (14:39): more pieces, third color and markings, using the parts we have.
 - **Overnight run: push each version live as it passes** (this run only; Mat and his partner are asleep and test in the morning). *Replaces, for that night, asking that both games are closed first.*
 - **Tutorial films:** straightforward, a little goofy and entertaining.
+- **New look approved for the whole game (15:29)**, from the crew and deck mockups, losing the black ink outlines. *Replaces:* the cel-shaded look from v0.3. *Why:* people, clothes and rooms read much better, and it's closer to a professional game.
+- **The deck view moves up to right after people.**
+- **Mat leans toward one set of models only** (the new one); Full versus Light still being talked out.
+- **Faces show feelings and moods, and what someone is doing**; walks keep showing age, mood and sickness. **More body variety** (heavier, thinner, taller, shorter), with the character creator rebuilt in the new 3D at the same time.
 - **An overnight run** of tutorial films and CAM answers is Mat's idea for a night he can't test; scope it with him first.
 
 ### Dec 26, 2026 (Mat's first test of the Dec 24 run; GREENLIT 14:13: build tuning + Take off, two arenas, runner builder, multiplayer in a row; STOP before circuits)
