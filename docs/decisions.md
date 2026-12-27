@@ -98,6 +98,7 @@ How to keep it:
 - **The Service tab moves into Crew → People** (under Fleet), so Crew has eight sub-tabs.
 - **DNA:** automatic for anyone living aboard or staying overnight; day visitors only when asked from their card.
 - **Homes (direction agreed, details in scoping):** people should need a place to stay, with more than one kind of home, rent set by the captain, and the captain able to put people in crew cabins in emergencies. Civilians doing ship jobs stays as it is.
+- **No home means tired and unhappy, never in danger. Rent is one rate per type of home,** not per person. Mat also likes rent as something for residents to spend money on.
 - **A new mutation must not make a new breed by itself.** Mat wants an easy, clear way to turn a herd into a breed, plus splitting, combining and naming herds.
 
 ### Dec 22, 2026 (the new main chat)
