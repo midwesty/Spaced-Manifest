@@ -92,6 +92,9 @@ How to keep it:
 - **Cloning a mutated animal costs more:** one extra exotic per mutation level.
 - **Animal DNA is saved automatically, never by hand,** and must not fill the vault with every in-between version (replaces the "save this herd's DNA" button idea).
 - **Wards who grow up are treated like any other civilian aboard** (rescued, picked up, freed from prison). They live and work on the ship; no special "join or leave" moment at 18.
+- **Four groups aboard: Fleet, Residents (today's civilians), Passengers (new), Visitors.** Nobody vanishes: they leave by a stop, a shuttle or our craft. Residents give notice; you can refuse, at a cost (resentment, word gets round, CAM's trust).
+- **Job rules don't change.** Mat doesn't want assigning redone or balance upset: residents keep the jobs civilians have now, fleet-only posts stay fleet-only.
+- **Every group gets full cards you can view, search and act on** (offer jobs, captain's hand and orders), from one easy place. No tenth Crew sub-tab.
 - **A new mutation must not make a new breed by itself.** Mat wants an easy, clear way to turn a herd into a breed, plus splitting, combining and naming herds.
 
 ### Dec 22, 2026 (the new main chat)
