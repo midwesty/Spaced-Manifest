@@ -5656,6 +5656,6 @@
     "embryoDays": 2,
     "gestDays": 30,
     "odds": 0.7,
-    "relatedDepth": 3
+    "relatedDepth": 3, "mix": { "_note": "v0.302: splicing across peoples. The embryo check loses perPeople for each people after the first and perKind if they aren't all human stock. part = the chance a part you chose turns out that way; labOdds and labPart are added per lab level above the first tank. fertile = the chance a cross-people child can have children of their own; fertileParent is added for each fertile mixed parent; fertileTrue when both parents share one body. trueGens = generations with the same body before a people can be registered.", "perPeople": 0.08, "perKind": 0.12, "minOdds": 0.25, "labOdds": 0.05, "part": 0.75, "partMax": 0.95, "labPart": 0.08, "skillPart": 0.06, "fertile": 0.2, "fertileParent": 0.25, "fertileTrue": 0.9, "trueGens": 3, "poignantSkin": "#a3a49b" }, "fertWork": { "_note": "Helping a mixed person who can't have children.", "days": 10, "chance": 0.5, "cost": { "medicine": 10, "exotics": 2 } }, "feelings": { "_note": "Donors who weren't asked, and how each people takes a child of mixed blood (standing).", "glad": 8, "sore": -8, "peoples": { "thallin": 2, "lumari": 1, "poignant": 2, "cindrak": -2 } }
   }
 }

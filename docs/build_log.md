@@ -1,5 +1,16 @@
 # Build log
 
+## v0.302.0 — children of any two peoples (Dec 26, 2026)
+- **The gestation tank takes anyone.** Human, Poignant, Thallin, Cindrak and Lumari, in any pairing, living or gone. Two people of the same alien people works too.
+- **Plan the child part by part:** head, torso, arms, legs, skin and insides, from one parent, the other, or left to chance. A choice comes out that way about 75% of the time, more with a better lab. Two humans can choose skin, hair color and build.
+- **See how they might turn out** before you start, with three sketches and as many more as you like. The embryo scan then tells you roughly what's coming.
+- New body parts for all four peoples, in 3D and in portraits: Lumari mantles, fins and tentacles, Cindrak shells and claws, Thallin bark, leaves and roots, Poignant plating and spines.
+- Insides decide what someone eats, what they breathe and where they feel at home. Stats, personality and inborn changes come from both parents.
+- The further apart the parents, the lower the odds. Children of two kinds of body usually can't have children of their own; once grown, fertility treatment may change that.
+- **A people of your own:** a body that breeds true for three generations can be named and put on the record.
+- Children of a Poignant and a human show both sides now, however they're born.
+- Donors who weren't asked have feelings about it, and so do their peoples.
+
 ## v0.301.0 — herds and breeds (Dec 26, 2026)
 - **Herds are your animals; breeds are designs you've made official.** Pick any animal in Crew → Animals and there's a new box, This herd.
 - **Name** a herd, **split** some off to try something new, or **combine** two herds of the same animal. Mutations average out and the bigger herd counts more, with a picture of the result before you say yes.

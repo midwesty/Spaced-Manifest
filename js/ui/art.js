@@ -14,9 +14,31 @@ function strainChip(v) { setTimeout(() => tip('panel:strain'), 0); const b = SIM
 function expoEffects(T, forHerd, cls, fam) { const X = D.husbandry.exposure; if (!X) return ''; const rows = Object.keys(T).map(t => { const E = forHerd ? X.effects[t] : (D.exposures.types.find(x => x.id === t) || {}).effects; if (!E) return ''; const rs = forHerd ? (((X.families || {})[fam] || {})[t] || (X.response[cls] || {})[t] || 'neutral') : '', nm = (D.exposures.types.find(x => x.id === t) || {}).name || t;
     return `<li><span>${expChip(t, T[t], false)} <span class="ok">▲ ${esc(E.upText)}</span> · <span class="bad">▼ ${esc(E.downText)}</span>${rs && rs !== 'neutral' ? ` <span class="muted">(${rs === 'thrives' ? 'this kind of body takes ' + esc(nm.toLowerCase()) + ' well' : 'this kind of body takes ' + esc(nm.toLowerCase()) + ' badly'})</span>` : ''}</span></li>`; }).join('');
   return rows ? `<ul class="plain expfx">${rows}</ul>` : ''; }
+const MIXTOP = {   // v0.302: heads of other peoples on the small portrait (64 wide, the face centred at 32, 27)
+  thallin: (c, g) => `<g stroke="#06070a" stroke-width="1"><path d="M20 16 L10 4 L25 11Z M27 12 L24 0 L33 10Z M35 11 L42 0 L41 13Z M43 15 L55 5 L47 20Z" fill="#6f9a44"/><path d="M29 12 L32 2 L36 12Z" fill="${g}"/></g><circle cx="32" cy="21" r="1.7" fill="${g}"/><path d="M22 31 Q24 38 22 42 M42 31 Q40 38 42 42" stroke="${c}" stroke-width="1.6" fill="none"/>`,
+  cindrak: (c, g) => `<g stroke="#06070a" stroke-width="1.4"><path d="M18 22 Q18 9 32 9 Q46 9 46 22 L41 20 L32 22 L23 20Z" fill="${c}"/><path d="M20 14 Q12 10 8 1 Q20 2 26 11Z M44 14 Q52 10 56 1 Q44 2 38 11Z" fill="${g}"/><path d="M21 23 L43 23 L40 26 L24 26Z" fill="${g}"/></g>`,
+  lumari: (c, g) => `<g stroke="#06070a" stroke-width="1.4"><path d="M17 26 Q13 3 32 2 Q51 3 47 26 Q42 15 32 15 Q22 15 17 26Z" fill="${c}"/><path d="M17 25 L4 19 L9 33 L18 33Z M47 25 L60 19 L55 33 L46 33Z" fill="${g}"/></g><g fill="${g}"><circle cx="26" cy="9" r="1.6"/><circle cx="33" cy="7" r="1.3"/><circle cx="39" cy="10" r="1.6"/></g><path d="M27 39 Q25 46 28 51 M37 39 Q39 46 36 51" stroke="${c}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+  poignant: (c, g) => `<g fill="${c}" stroke="#06070a" stroke-width=".9"><path d="M21 23 L30 24 L29 26 L22 25.5Z M43 23 L34 24 L35 26 L42 25.5Z M18.5 32 L22 33 L22 37 L19.5 35.5Z M45.5 32 L42 33 L42 37 L44.5 35.5Z"/></g>` };
+const mixHue = (X, s) => ((X.hue || {})[s] || ['#8a8a82', '#c8c0a8']).map(esc);
+function mixHead2(look) { const X = look && look.mix; if (!X || X.head === 'human' || !MIXTOP[X.head]) return null; const [c, g] = mixHue(X, X.head), own = X.head !== 'poignant'; return { top: MIXTOP[X.head](c, g), skin: own ? c : null, eyes: own ? (X.head === 'cindrak' ? '#ffb04a' : g) : null }; }
+function mixBody2(X) {   // the rest of the body on the full figure (60 by 100)
+  const at = (z, f) => { const s = X[z]; if (!s || s === 'human') return ''; const [c, g] = mixHue(X, s); return (f[s] || (() => ''))(c, g); }, st = 'stroke="#06070a" stroke-width=".9"';
+  return at('legs', { lumari: (c, g) => `<rect x="20" y="57" width="20" height="33" fill="#0b1120"/><path d="M25 56 C18 70 28 78 14 95 M27 56 C26 72 32 80 24 96 M35 56 C42 70 32 78 46 95 M33 56 C34 72 28 80 36 96" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M22 72 h1 M38 72 h1 M20 84 h1 M41 84 h1" stroke="${g}" stroke-width="3" stroke-linecap="round"/>`,
+      cindrak: (c, g) => `<path d="M20 56 H30 V88 H16 V84 L20 74Z M40 56 H30 V88 H44 V84 L40 74Z" fill="${c}" ${st}/><path d="M19 66 H28 V73 H20Z M41 66 H32 V73 H40Z" fill="${g}" ${st}/><path d="M16 88 l2 4 l2-4 l2 4 l2-4 M36 88 l2 4 l2-4 l2 4 l2-4" stroke="${g}" stroke-width="1.6" fill="none"/>`,
+      thallin: (c, g) => `<rect x="20" y="57" width="20" height="33" fill="#0b1120"/><path d="M22 56 Q25 72 22 86 L27 86 Q29 70 29 56Z M38 56 Q35 72 38 86 L33 86 Q31 70 31 56Z" fill="${c}" ${st}/><path d="M23 86 l-7 8 M25 86 l0 9 M27 86 l4 8 M33 86 l-4 8 M35 86 l0 9 M37 86 l7 8" stroke="${c}" stroke-width="2.4"/><circle cx="25" cy="70" r="1.4" fill="${g}"/>`,
+      poignant: c => `<path d="M22 68 H28 V78 H23Z M38 68 H32 V78 H37Z" fill="${c}" ${st}/>` })
+    + at('torso', { cindrak: (c, g) => `<path d="M16 52 Q13 23 30 22 Q47 23 44 52 Q30 60 16 52Z" fill="${c}" ${st}/><path d="M20 33 H40 V39 H20Z M21 43 H39 V48 H21Z" fill="${g}" ${st}/>`,
+      lumari: (c, g) => `<path d="M19 28 L9 40 L19 46Z M41 28 L51 40 L41 46Z" fill="${g}" ${st}/><path d="M19 32 H41 M19 40 H41 M19 48 H41" stroke="${c}" stroke-width="3"/><circle cx="26" cy="36" r="1.8" fill="${g}"/><circle cx="34" cy="44" r="1.8" fill="${g}"/><circle cx="29" cy="52" r="1.6" fill="${g}"/>`,
+      thallin: (c, g) => `<path d="M20 27 H24 V56 H20Z M25.5 26 H29.5 V57 H25.5Z M31 26 H35 V57 H31Z M36.5 27 H40 V56 H36.5Z" fill="${c}" ${st}/><path d="M20 28 L10 18 L23 24Z M40 28 L50 18 L37 24Z" fill="#6f9a44" ${st}/><circle cx="33" cy="38" r="2" fill="${g}"/>`,
+      poignant: c => `<path d="M21 31 L29 32 V41 L21 40Z M39 31 L31 32 V41 L39 40Z M22 43 L29 44 V51 L22 50Z M38 43 L31 44 V51 L38 50Z" fill="${c}" ${st}/>` })
+    + at('arms', { lumari: (c, g) => `<rect x="10" y="27" width="9" height="31" fill="#0b1120"/><rect x="41" y="27" width="9" height="31" fill="#0b1120"/><path d="M18 30 C6 40 20 50 8 64 M42 30 C54 40 40 50 52 64" stroke="${c}" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="M12 42 h1 M14 52 h1 M47 42 h1 M46 52 h1" stroke="${g}" stroke-width="3" stroke-linecap="round"/>`,
+      cindrak: (c, g) => `<path d="M8 28 Q13 23 19 28 V52 H9Z M52 28 Q47 23 41 28 V52 H51Z" fill="${c}" ${st}/><path d="M8 29 Q13 22 19 29 L18 35 H9Z M52 29 Q47 22 41 29 L42 35 H51Z" fill="${g}" ${st}/><path d="M9 52 L11 62 L14 55 L16 62 L18 52Z M42 52 L44 62 L46 55 L49 62 L51 52Z" fill="${g}" ${st}/>`,
+      thallin: (c, g) => `<rect x="10" y="27" width="9" height="31" fill="#0b1120"/><rect x="41" y="27" width="9" height="31" fill="#0b1120"/><path d="M17 28 L12 54 M43 28 L48 54" stroke="${c}" stroke-width="4"/><path d="M14 40 L5 35 L13 44Z M46 40 L55 35 L47 44Z" fill="#6f9a44" ${st}/><path d="M12 54 l-3 7 M12 54 l0 8 M12 54 l3 7 M48 54 l-3 7 M48 54 l0 8 M48 54 l3 7" stroke="${c}" stroke-width="1.4"/><circle cx="14" cy="47" r="1.2" fill="${g}"/>`,
+      poignant: c => `<path d="M11 32 H18 V37 H11Z M11 42 H18 V47 H11Z M42 32 H49 V37 H42Z M42 42 H49 V47 H42Z" fill="${c}" ${st}/>` }); }
 function mutMap(p) { const o = {}; if (p && (p.exposure || p.bornT)) for (const x of SIM.mutations(p)) o[x.zone] = Object.assign({ tier: x.m.tier, type: x.m.type }, D.mutationLooks.types[x.m.type]); return o; }
 /* Head changes on the small portrait: glowing eyes, the zone's color, and the tier 3 shape. */
-function headFx(mz) {
+function headFx(mz, look) {
+  const M = mixHead2(look); if (M && !mz.head) return { eyes: M.eyes, skin: M.skin, top: '', mix: M.top };
   const H = mz.head; if (!H) return { eyes: '#06070a', skin: null, top: '' };
   const c = esc(H.color), g = esc(H.glow);
   const shapes = { crest: `<path d="M27 12 L32 0 L37 12Z" fill="${c}"/>`, caps: `<ellipse cx="22" cy="13" rx="6" ry="4" fill="${c}"/><ellipse cx="42" cy="13" rx="6" ry="4" fill="${c}"/>`,
@@ -28,7 +50,7 @@ function headFx(mz) {
 /* The full body, with every zone's changes. Used in the person panel. */
 function bodySVG(p, size) {
   const look = p.look || {}, mz = mutMap(p), s = size || 120, skin = esc(look.skin || '#c98d63'), suit = esc(look.suit || '#6e7a6a');
-  const Z = z => mz[z], col = (z, base) => Z(z) && Z(z).tier >= 2 ? esc(Z(z).color) : base, H = headFx(mz);
+  const Z = z => mz[z], col = (z, base) => Z(z) && Z(z).tier >= 2 ? esc(Z(z).color) : base, H = headFx(mz, look), X = look.mix;
   const A = Z('arms'), L = Z('legs'), Tq = Z('torso'), I = Z('internal');
   const stilt = L && L.tier >= 3 && L.legs === 'stilts', tail = L && L.tier >= 3 && L.legs === 'tail', tent = A && A.tier >= 3 && A.arms === 'tentacles';
   let o = `<svg class="bodyfig" viewBox="0 0 60 100" width="${s * 0.6}" height="${s}" role="img" aria-label="Full body of ${esc(p.name ? p.name.first : 'this person')}${Object.keys(mz).length ? ', with the changes listed beside it' : ''}"><rect width="60" height="100" fill="#0b1120" rx="4"/>`;
@@ -54,12 +76,13 @@ function bodySVG(p, size) {
     const hc = A ? esc(A.color) : skin; o += `<circle cx="14.5" cy="54" r="3" fill="${hc}" stroke="#06070a"/><circle cx="45.5" cy="54" r="3" fill="${hc}" stroke="#06070a"/>`;
     if (A && A.tier >= 3) o += ({ claws: `<path d="M12 56 L13 62 L15 57 L16 62 L17 56Z M43 56 L44 62 L46 57 L47 62 L48 56Z" fill="${esc(A.glow)}"/>`, blades: `<path d="M11 38 L3 58 L12 50Z M49 38 L57 58 L48 50Z" fill="${esc(A.glow)}" stroke="#06070a" stroke-width=".6"/>`,
       sparks: `<path d="M12 30 L16 36 L12 42 L16 48 M48 30 L44 36 L48 42 L44 48" stroke="${esc(A.glow)}" stroke-width="1.2" fill="none"/>`, veins: `<path d="M14 30 L15 40 L13 50 M46 30 L45 40 L47 50" stroke="${esc(A.glow)}" stroke-width="1.4" fill="none"/>`, vines: `<path d="M11 32 Q18 36 11 40 Q18 44 11 48 M49 32 Q42 36 49 40 Q42 44 49 48" stroke="${esc(A.color)}" stroke-width="1.5" fill="none"/>` })[A.arms] || ''; }
+  if (X) o += mixBody2(X);
   // head
   o += `<rect x="27" y="21" width="6" height="6" fill="${skin}" stroke="#06070a"/>`;
   if (H.top && mz.head.head === 'elongate') o += `<ellipse cx="30" cy="8" rx="8" ry="9" fill="${esc(mz.head.color)}" stroke="#06070a"/>`;
-  o += `<circle cx="30" cy="15" r="9" fill="${H.skin ? esc(H.skin) : skin}" stroke="#06070a"/><path d="M21 13 Q30 3 39 13 Q35 9 30 9 Q25 9 21 13Z" fill="${esc(look.hair || '#1c1a17')}"/>`;
+  o += `<circle cx="30" cy="15" r="9" fill="${H.skin ? esc(H.skin) : skin}" stroke="#06070a"/>${X && X.head !== 'human' && X.head !== 'poignant' ? '' : `<path d="M21 13 Q30 3 39 13 Q35 9 30 9 Q25 9 21 13Z" fill="${esc(look.hair || '#1c1a17')}"/>`}`; if (H.mix) o += `<g transform="translate(11.5 -0.6) scale(0.58)">${H.mix}</g>`;
   const fh = { beard: `<path d="M21 15 Q22 25 30 25 Q38 25 39 15 Q36 21 30 20 Q24 21 21 15Z" fill="${esc(look.hair || '#1c1a17')}"/>`, goatee: `<path d="M28 20 Q30 25 32 20Z" fill="${esc(look.hair || '#1c1a17')}"/>`, mustache: `<path d="M27 19 Q30 17.5 33 19Z" fill="${esc(look.hair || '#1c1a17')}"/>` }[look.face]; if (fh) o += fh;   // v0.82
-  o += `<circle cx="27" cy="16" r="1.3" fill="${Object.keys(mz).length ? H.eyes : esc(look.eyes || H.eyes)}"/><circle cx="33" cy="16" r="1.3" fill="${Object.keys(mz).length ? H.eyes : esc(look.eyes || H.eyes)}"/>`;
+  o += `<circle cx="27" cy="16" r="1.3" fill="${(Object.keys(mz).length || H.mix) && H.eyes ? H.eyes : esc(look.eyes || H.eyes || '#06070a')}"/><circle cx="33" cy="16" r="1.3" fill="${(Object.keys(mz).length || H.mix) && H.eyes ? H.eyes : esc(look.eyes || H.eyes || '#06070a')}"/>`;
   if (look.acc === 'glasses' || look.acc === 'round_glasses') o += `<g fill="none" stroke="#06070a" stroke-width=".8"><circle cx="27" cy="16" r="2.4"/><circle cx="33" cy="16" r="2.4"/><path d="M29.4 16 H30.6"/></g>`;
   if (H.top && mz.head.head !== 'elongate') o += `<g transform="translate(14 0) scale(0.5)">${H.top}</g>`;
   return o + '</svg>';
@@ -91,7 +114,7 @@ function portrait(look, size, dead, mz) {
   const sh = { slim: 'M12 64 Q14 48 32 46 Q50 48 52 64Z', broad: 'M3 64 Q5 45 32 43 Q59 45 61 64Z', heavy: 'M1 64 Q1 41 32 41 Q63 41 63 64Z' }[look.build] || 'M8 64 Q10 46 32 44 Q54 46 56 64Z';
   const face = { stubble: `<path d="M20 34 Q32 47 44 34" stroke="${hc}" stroke-width="3.5" opacity=".35" fill="none"/>`, mustache: `<path d="M26.5 34.6 Q32 32 37.5 34.6 Q32 36 26.5 34.6Z" fill="${hc}"/>`,
     beard: `<path d="M18 30 Q19 47 32 47 Q45 47 46 30 Q44 40 37 38.5 Q32 40.5 27 38.5 Q20 40 18 30Z" fill="${hc}" stroke="#06070a" stroke-width="1"/>`, goatee: `<path d="M28 38.5 Q32 46 36 38.5 Q32 40.5 28 38.5Z" fill="${hc}"/>`, sideburns: `<path d="M17 24 L19 36 L21 35 L20 24Z M47 24 L45 36 L43 35 L44 24Z" fill="${hc}"/>`, handlebar: `<path d="M25 37 Q22 33 24 31 Q28 35 32 33.5 Q36 35 40 31 Q42 33 39 37 Q36 34 32 35.5 Q28 34 25 37Z" fill="${hc}"/>`, chin_strap: `<path d="M18 30 Q20 46 32 46 Q44 46 46 30 L44 30 Q42 43 32 43 Q22 43 20 30Z" fill="${hc}"/>` }[look.face] || '';
-  const eye = mz ? headFx(mz).eyes : null, ec = esc(look.eyes || '#3b2a1a');
+  const MH = mixHead2(look), eye = mz && !(MH && !mz.head) ? headFx(mz).eyes : MH ? MH.eyes : null, ec = esc(look.eyes || '#3b2a1a');
   const eyes = eye ? `<circle cx="26.5" cy="28" r="1.8" fill="${eye}"/><circle cx="37.5" cy="28" r="1.8" fill="${eye}"/>` : `<circle cx="26.5" cy="28" r="2" fill="${ec}"/><circle cx="37.5" cy="28" r="2" fill="${ec}"/><circle cx="26.5" cy="28" r=".85" fill="#06070a"/><circle cx="37.5" cy="28" r=".85" fill="#06070a"/>`;
   const acc = { glasses: '<g fill="none" stroke="#06070a" stroke-width="1.3"><rect x="22" y="25" width="9" height="6" rx="1.5"/><rect x="33" y="25" width="9" height="6" rx="1.5"/><path d="M31 27.5 H33"/></g>',
     round_glasses: '<g fill="none" stroke="#06070a" stroke-width="1.3"><circle cx="26.5" cy="28" r="4"/><circle cx="37.5" cy="28" r="4"/><path d="M30.5 28 H33.5"/></g>',
@@ -109,9 +132,9 @@ function portrait(look, size, dead, mz) {
 <rect width="64" height="64" fill="#0b1120"/>
 ${back ? `<g fill="${hc}" stroke="#06070a" stroke-width="1.5">${back}</g>` : ''}<path d="${sh}" fill="${esc(look.suit || '#6e7a6a')}" stroke="#06070a" stroke-width="2"/>
 <rect x="27" y="36" width="10" height="10" fill="${esc(look.skin || '#c98d63')}" stroke="#06070a" stroke-width="2"/>${scarf}
-${(mz && mz.head && mz.head.tier >= 3 && mz.head.head === 'elongate') ? `<ellipse cx="32" cy="16" rx="12" ry="14" fill="${esc(mz.head.color)}" stroke="#06070a" stroke-width="2"/>` : ''}${(() => { const fs = { round: [15, 15, 0], square: [14, 15.5, 1], long: [12.5, 17.5, 0] }[look.faceShape] || [14, 16, 0], fc = esc((mz && headFx(mz).skin) || look.skin || '#c98d63'); return fs[2] ? `<rect x="${32 - fs[0]}" y="${27 - fs[1]}" width="${fs[0] * 2}" height="${fs[1] * 2}" rx="9" fill="${fc}" stroke="#06070a" stroke-width="2"/>` : `<ellipse cx="32" cy="27" rx="${fs[0]}" ry="${fs[1]}" fill="${fc}" stroke="#06070a" stroke-width="2"/>`; })()}
+${(mz && mz.head && mz.head.tier >= 3 && mz.head.head === 'elongate') ? `<ellipse cx="32" cy="16" rx="12" ry="14" fill="${esc(mz.head.color)}" stroke="#06070a" stroke-width="2"/>` : ''}${(() => { const fs = { round: [15, 15, 0], square: [14, 15.5, 1], long: [12.5, 17.5, 0] }[look.faceShape] || [14, 16, 0], fc = esc((mz && mz.head && headFx(mz).skin) || (MH && MH.skin) || look.skin || '#c98d63'); return fs[2] ? `<rect x="${32 - fs[0]}" y="${27 - fs[1]}" width="${fs[0] * 2}" height="${fs[1] * 2}" rx="9" fill="${fc}" stroke="#06070a" stroke-width="2"/>` : `<ellipse cx="32" cy="27" rx="${fs[0]}" ry="${fs[1]}" fill="${fc}" stroke="#06070a" stroke-width="2"/>`; })()}
 ${face}<g fill="${hc}" stroke="#06070a" stroke-width="1.5">${hair}</g>
-${eyes}${mz && headFx(mz).top && mz.head.head !== 'elongate' ? headFx(mz).top : ''}
+${eyes}${MH && !(mz && mz.head) ? MH.top : ''}${mz && headFx(mz).top && mz.head.head !== 'elongate' ? headFx(mz).top : ''}
 <path d="M27 36 Q32 38 37 36" stroke="#06070a" stroke-width="1.6" fill="none"/>${acc}
 ${dead ? '<path d="M6 6 L58 58" stroke="#ff6b4a" stroke-width="3"/>' : ''}</svg>`;
 }

@@ -1370,7 +1370,21 @@
    "id": "panel:tank",
    "cat": "crew",
    "title": "The gestation tank",
-   "text": "Find it in Crew → Animals, from a cloning lab's room card, or from anyone's page next to Grow a clone. Upgrade a cloning lab to Mk II and it can grow a child spliced from two people's banked DNA, even someone long gone. Pick the two, start it, and after an embryo check and about a month in the tank a baby is born aboard with both as parents, inheriting from both (exposure too). The lab won't splice people who share family back to their great-grandparents, and a clone counts as the person it was copied from.",
+   "text": "Find it in Crew → Animals, from a cloning lab's room card, or from anyone's page next to Grow a clone. Upgrade a cloning lab to Mk II and it can grow a child spliced from two people's banked DNA, even someone long gone, and they needn't be the same people: human, Poignant, Thallin, Cindrak and Lumari can all be mixed. After an embryo check and about a month in the tank a baby is born aboard with both as parents. The lab won't splice people who share family back to their great-grandparents, and a clone counts as the person it was copied from.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:tankplan",
+   "cat": "crew",
+   "title": "Planning a child",
+   "text": "Choose which parent each part comes from, or leave it to chance. A choice usually comes out that way, not always, and a better lab makes it surer. The further apart the two parents are, the lower the odds of it taking. The embryo scan tells you roughly what's coming.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:mixed",
+   "cat": "crew",
+   "title": "More than one people",
+   "text": "Their insides decide what they eat, what they breathe and where they feel at home; the rest is how they're built. Many can't have children of their own at first: once they're grown, fertility treatment may help. If a body breeds true for three generations, you can put them on the record as a people of your own.",
    "_placeholder": true
   },
   {

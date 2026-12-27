@@ -640,3 +640,11 @@ Build order and check-ins are in docs/roadmap.md ("Dec 18 (2)"). Everything belo
 - Vault: `S.herdDna[herdId]` refreshed daily; `gone` when the herd is; ten most recent kept, `keep` holds one for good. Numbers in `data/husbandry.json` → `breeds.herds`.
 - Clone cost: base + 1 exotic per mutation tier (`cloneCost`).
 - Leaving: under-18s never ask or leave alone; they go with a departing parent when no other parent is aboard.
+
+## Bodies of more than one people (v0.302)
+- Engine: `js/bodies.js` (`BODYKIT`, `SIM.bodies`). Screen: `js/ui/tank.js` (planner, sketches, a person's rows).
+- Parts: head, torso, arms, legs, skin, inner. `p.mix = { parts, fertile, gen }` only when the parts come from more than one people; `p.lineage` = shares of each people; `p.species` always follows `inner` (food, air, home, bestAt). `humanBody` is true for any mix (human frame), `canBear` also needs `mix.fertile`.
+- Pictures read `look.mix` (`dress()` writes it: part owners and hues), so every place that draws a look draws the mix: `V3D.person` (mixHead, mixTorso, mixArm, mixLegs), `portrait`, `bodySVG`. An exposure change on a zone wins over the inherited part.
+- `personSplice(a, b, plan)`; the roll happens at the embryo check (`j.made`) and `makeChild(…, made)` uses it. Natural births roll 50/50 per part. Ships with only human parents draw the same dice as before.
+- Odds and numbers: `data/life.json` → `splice.mix`, `fertWork`, `feelings`. Human and Poignant count as one kind of body (always fertile together).
+- A people of our own: `S.folks`, after `mix.gen` reaches 3 (both parents with the identical body).

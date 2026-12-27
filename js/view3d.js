@@ -736,18 +736,22 @@ function person(look, muts, ML) {
   look = look || {}; muts = muts || {}; const RIG = V3DX.look !== 'classic', MK = [];   // v0.186: jointed figures (Classic keeps the old one-piece figure)
   const hx = c => parseInt(String(c || '#6e7a6a').slice(1), 16);
   const g = new T.Group(), Z = z => muts[z] && ML && ML.types[muts[z].type] ? Object.assign({ t: muts[z].tier }, ML.types[muts[z].type]) : null;
+  const X = look.mix || null, xs = z => X && X[z] !== 'human' && !muts[z] ? X[z] : '', xc = (s, i) => hx(((X.hue || {})[s] || ['#8a8a82', '#c8c0a8'])[i]);   // v0.302: whose head, whose hands (js/bodies.js)
+  const XM = { h: xs('head'), t: xs('torso'), a: xs('arms'), l: xs('legs') };
   const H = Z('head'), Tq = Z('torso'), A = Z('arms'), L = Z('legs'), I = Z('internal');
   const col = (z, base) => z && z.t >= 2 ? hx(z.color) : hx(base);
   const stilt = L && L.t >= 3 && L.legs === 'stilts' ? 1.5 : 1, lift = (stilt - 1) * 0.36;
   // legs
   MK.push(['legs', g.children.length]);
-  if (L && L.t >= 3 && L.legs === 'tentacles') [-0.09, 0.09].forEach(x => { for (let i = 0; i < 4; i++) add(g, new T.SphereGeometry(0.07 - i * 0.01, 6, 5), toon(hx(L.color)), [x * (1 + i * 0.4), 0.3 - i * 0.08, 0.02 * i], null, 1.1); });
+  if (XM.l && XM.l !== 'poignant') mixLegs(g, XM.l, xc(XM.l, 0), xc(XM.l, 1));
+  else if (L && L.t >= 3 && L.legs === 'tentacles') [-0.09, 0.09].forEach(x => { for (let i = 0; i < 4; i++) add(g, new T.SphereGeometry(0.07 - i * 0.01, 6, 5), toon(hx(L.color)), [x * (1 + i * 0.4), 0.3 - i * 0.08, 0.02 * i], null, 1.1); });
   else if (!(L && L.t >= 3 && L.legs === 'tail')) [-0.09, 0.09].forEach(x => { if (RIG) { add(g, new T.CylinderGeometry(0.075, 0.068, 0.19 * stilt, 6), toon(col(L, look.pants || look.suit)), [x, 0.27 * stilt, 0], null, 1.1); add(g, new T.CylinderGeometry(0.066, 0.058, 0.19 * stilt, 6), toon(col(L, look.pants || look.suit)), [x, 0.095 * stilt, 0], null, 1.1); add(g, box(0.1, 0.05, 0.16), toon(0x2a2622), [x, 0.025, 0.03], null, 0); } else add(g, new T.CylinderGeometry(0.07, 0.06, 0.36 * stilt, 6), toon(col(L, look.suit)), [x, 0.18 * stilt, 0], null, 1.1); });
   else add(g, new T.CylinderGeometry(0.13, 0.03, 0.75, 8), toon(hx(L.color)), [0, 0.22, -0.18], [0.9, 0, 0], 1.1);
   if (L && L.t === 1) [-0.09, 0.09].forEach(x => add(g, new T.SphereGeometry(0.07, 6, 5), toon(hx(L.color)), [x, 0.03, 0.03], null, 0));
   if (L && L.t >= 3 && L.legs === 'roots') [-0.12, 0, 0.12].forEach(x => add(g, new T.ConeGeometry(0.04, 0.2, 5), toon(hx(L.color)), [x, 0.05, 0.05], [Math.PI, 0, 0], 0));
   if (L && L.t >= 3 && L.legs === 'veins') [-0.09, 0.09].forEach(x => add(g, new T.CylinderGeometry(0.075, 0.065, 0.3, 6, 1, true), new T.MeshBasicMaterial({ color: hx(L.glow), wireframe: true }), [x, 0.18, 0], null, 0));
   if (L && L.t >= 3 && L.legs === 'webbing') add(g, box(0.3, 0.2, 0.02), toon(hx(L.color)), [0, 0.2, -0.06], null, 0);
+  if (XM.l === 'poignant') [-0.09, 0.09].forEach(x => add(g, box(0.1, 0.12, 0.03), toon(xc('poignant', 0)), [x, 0.2, 0.075], null, 1.05));
   // torso
   MK.push(['torso', g.children.length]);
   const bw = { slim: 0.85, broad: 1.15, heavy: 1.27 }[look.build] || 1;   // v0.82: build
@@ -760,9 +764,12 @@ function person(look, muts, ML) {
     if (sh === 'fins') add(g, new T.ConeGeometry(0.12, 0.4, 3), toon(hx(Tq.color)), [0, 0.7 + lift, -0.22], [-0.3, 0, 0], 1.1);
     if (sh === 'frost') [-0.2, 0.2].forEach(x => add(g, new T.ConeGeometry(0.05, 0.22, 5), toon(hx(Tq.glow)), [x, 0.9 + lift, 0], [0, 0, x > 0 ? -0.5 : 0.5], 0)); }
   if (I && I.t >= 2) add(g, new T.TorusGeometry(0.24, 0.015, 4, 20), glow(hx(I.glow)), [0, 0.6 + lift, 0], [Math.PI / 2, 0, 0], 0);
+  if (XM.t) mixTorso(g, XM.t, xc(XM.t, 0), xc(XM.t, 1), lift, bw);
   // arms
   MK.push(['arms', g.children.length]);
   [-1, 1].forEach(sd => {
+    if (XM.a && XM.a !== 'poignant') { mixArm(g, XM.a, xc(XM.a, 0), xc(XM.a, 1), sd, sd * (0.27 + (bw - 1) * 0.2), lift); return; }
+    if (XM.a === 'poignant') [0.7, 0.56].forEach(y => add(g, box(0.12, 0.05, 0.12), toon(xc('poignant', 0)), [sd * (0.27 + (bw - 1) * 0.2), y + lift, 0], null, 1.05));
     if (A && A.t >= 3 && A.arms === 'tentacles') { for (let i = 0; i < 4; i++) add(g, new T.SphereGeometry(0.06 - i * 0.008, 6, 5), toon(hx(A.color)), [sd * (0.27 + i * 0.03), 0.75 - i * 0.12 + lift, 0.03 * i], null, 1.1); return; }
     if (RIG) { const ax = sd * (0.27 + (bw - 1) * 0.2); add(g, new T.CylinderGeometry(0.055, 0.05, 0.22, 6), toon(col(A, look.suit)), [ax, 0.71 + lift, 0], null, 1.1); add(g, new T.CylinderGeometry(0.05, 0.045, 0.22, 6), toon(col(A, look.suit)), [ax, 0.5 + lift, 0], null, 1.1); }
     else add(g, new T.CylinderGeometry(0.05, 0.05, 0.42, 6), toon(col(A, look.suit)), [sd * (0.27 + (bw - 1) * 0.2), 0.6 + lift, 0], [0, 0, sd * 0.12], 1.1);
@@ -776,7 +783,8 @@ function person(look, muts, ML) {
   });
   // head
   MK.push(['head', g.children.length]);
-  const hd = add(g, new T.SphereGeometry(0.19, 12, 10), toon(H && H.t >= 2 ? hx(H.color) : hx(look.skin || '#c98d63')), [0, 1.03 + lift, 0], null, 1.08);
+  const hd = add(g, new T.SphereGeometry(0.19, 12, 10), toon(H && H.t >= 2 ? hx(H.color) : XM.h && XM.h !== 'poignant' ? xc(XM.h, 0) : hx(look.skin || '#c98d63')), [0, 1.03 + lift, 0], null, 1.08);
+  if (XM.h) mixHead(g, hd, XM.h, xc(XM.h, 0), xc(XM.h, 1), lift);
   if (H && H.t >= 3 && H.head === 'elongate') hd.scale.set(0.9, 1.4, 0.9);
   else if (look.faceShape) hd.scale.set(...({ round: [1.06, 0.96, 1.04], square: [1.04, 1, 1.02], long: [0.92, 1.12, 0.95] }[look.faceShape] || [1, 1, 1]));   // v0.195: face shape
   { const hm = toon(hx(look.hair || '#1c1a17')), hy = 1.06 + lift, st = look.hairStyle;   // v0.82: hairstyles, facial hair, accessories
@@ -825,7 +833,7 @@ function person(look, muts, ML) {
   if (RIG && look.style) dress(g, look, { lift, bw, hx, H, Tq, A, L });
   if (RIG) { rigUp(g, MK, { lift, stilt, bw }); const R = g.userData.rig, mo = {}; for (const z of [H, Tq, A, L, I]) if (z && z.motion && z.t >= 1) for (const k in z.motion) mo[k] = Math.max(mo[k] || 0, z.motion[k] * (z.t / 3));
     R.motion = mo; R.glows = []; g.traverse(o => { if (o.isMesh && o.material && o.material.type === 'MeshBasicMaterial' && !o.userData.zone && !o.material.transparent && o.material.color) R.glows.push(o); });
-    R.tent = { legs: !!(L && L.t >= 3 && L.legs === 'tentacles'), arms: !!(A && A.t >= 3 && A.arms === 'tentacles') };
+    R.tent = { legs: !!(L && L.t >= 3 && L.legs === 'tentacles') || XM.l === 'lumari', arms: !!(A && A.t >= 3 && A.arms === 'tentacles') || XM.a === 'lumari' };
     if (mo.spark) { const sp = new T.Mesh(new T.OctahedronGeometry(0.035), glow(hx((A || H || Tq || I || L || {}).glow || '#ffd83a'))); sp.position.set(0, -0.04, 0.05); R.haR.add(sp); R.spark = sp; } }
   if (look.height && look.height !== 1) g.scale.multiplyScalar(Math.max(0.88, Math.min(1.12, look.height)));
   return g;
@@ -833,6 +841,31 @@ function person(look, muts, ML) {
 
 
 /* v0.188: clothes on the jointed figures. Each piece says which body zone it belongs to, so it moves with that part. */
+/* v0.302: body parts from other peoples, on a human frame. Thallin: bark, leaves and roots. Cindrak: shell, plates and claws. Lumari: mantle, fins and tentacles. Poignant: grey skin, plating and spines. */
+function mixLegs(g, s, c, c2) {
+  [-0.09, 0.09].forEach(x => { const sd = x < 0 ? -1 : 1;
+    if (s === 'lumari') { for (let k = 0; k < 2; k++) for (let i = 0; i < 5; i++) add(g, new T.SphereGeometry(0.066 - i * 0.009, 6, 5), toon(i % 2 ? c2 : c), [x * (1 + i * (k ? 0.35 : 0.12)), 0.32 - i * 0.068, (k ? -0.03 : 0.03) * (1 + i * 0.5)], null, 1.08); }
+    else if (s === 'cindrak') { add(g, new T.CylinderGeometry(0.1, 0.085, 0.2, 6), toon(c), [x, 0.27, 0], null, 1.08); add(g, new T.CylinderGeometry(0.085, 0.11, 0.2, 6), toon(c), [x, 0.1, 0], null, 1.08); add(g, new T.SphereGeometry(0.07, 7, 5, 0, 6.283, 0, 1.5), toon(c2), [x, 0.19, 0.06], [1.2, 0, 0], 0); [-0.05, 0, 0.05].forEach(z => add(g, new T.ConeGeometry(0.022, 0.07, 4), toon(c2), [x + z, 0.03, 0.11], [1.4, 0, 0], 0)); }
+    else { add(g, new T.CylinderGeometry(0.055, 0.05, 0.2, 5), toon(c), [x, 0.27, 0], [0, 0, -sd * 0.08], 1.08); add(g, new T.CylinderGeometry(0.05, 0.06, 0.18, 5), toon(c), [x, 0.1, 0], [0, 0, sd * 0.1], 1.08); [[0.07, 0.02], [-0.03, 0.09], [-0.03, -0.08]].forEach(([rx, rz]) => add(g, new T.ConeGeometry(0.024, 0.16, 4), toon(c), [x + sd * rx, 0.035, rz], [rz * 14, 0, -sd * rx * 16], 0)); add(g, new T.SphereGeometry(0.03, 5, 4), glow(c2), [x, 0.2, 0.05], null, 0); } });
+}
+function mixTorso(g, s, c, c2, lift, bw) { const y = 0.6 + lift;
+  if (s === 'cindrak') { const m = add(g, new T.SphereGeometry(0.29 * bw, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), toon(c), [0, y + 0.06, -0.09], [-0.45, 0, 0], 1.06); m.scale.set(1, 1.15, 0.85); [0.14, 0.02, -0.1].forEach((d, i) => add(g, box((0.34 - i * 0.03) * bw, 0.09, 0.04), toon(i % 2 ? c2 : c), [0, y + d, 0.21], null, 1.04)); }
+  else if (s === 'lumari') { [0.1, -0.02, -0.14].forEach((d, i) => add(g, new T.TorusGeometry((0.21 + i * 0.012) * bw, 0.022, 5, 18), toon(c), [0, y + d, 0], [Math.PI / 2, 0, 0], 0)); [[-0.07, 0.1], [0.08, 0.03], [-0.02, -0.07], [0.06, -0.15]].forEach(([x, d]) => add(g, new T.SphereGeometry(0.026, 6, 5), glow(c2), [x, y + d, 0.215], null, 0)); [-1, 1].forEach(sd => add(g, new T.ConeGeometry(0.1, 0.3, 3), toon(c2), [sd * 0.1, y + 0.04, -0.24], [-0.4, 0, -sd * 0.4], 1.05)); }
+  else if (s === 'thallin') { [-0.14, -0.05, 0.05, 0.14].forEach((x, i) => add(g, box(0.06, 0.42 - (i % 2) * 0.08, 0.03), toon(c), [x, y, 0.2 - Math.abs(x) * 0.25], null, 1.04)); [[-0.16, 0.24], [0.17, 0.2], [0.02, 0.27]].forEach(([x, d], i) => add(g, new T.ConeGeometry(0.055, 0.2, 3), toon(i % 2 ? c2 : 0x6f9a44), [x, y + d - 0.02, -0.12], [-0.7, 0, -x * 4], 1.05)); add(g, new T.SphereGeometry(0.04, 6, 5), glow(c2), [0.05, y + 0.08, 0.215], null, 0); }
+  else { [0.12, -0.02].forEach(d => [-1, 1].forEach(sd => add(g, box(0.15 * bw, 0.11, 0.03), toon(c), [sd * 0.085, y + d, 0.205], [0, sd * 0.25, 0], 1.04))); [0.2, 0.08, -0.04].forEach(d => add(g, new T.ConeGeometry(0.028, 0.11, 4), toon(c2), [0, y + d, -0.24], [-1.3, 0, 0], 0)); }
+}
+function mixArm(g, s, c, c2, sd, ax, lift) {
+  if (s === 'lumari') { for (let i = 0; i < 6; i++) add(g, new T.SphereGeometry(0.06 - i * 0.007, 6, 5), toon(i % 2 ? c2 : c), [ax + sd * i * 0.018, 0.79 - i * 0.088 + lift, 0.012 * i * i * 0.35], null, 1.08); return; }
+  const w = s === 'cindrak' ? 0.078 : 0.042; add(g, new T.CylinderGeometry(w, w * 0.9, 0.22, 6), toon(c), [ax, 0.71 + lift, 0], null, 1.08); add(g, new T.CylinderGeometry(w * 0.9, w * 0.95, 0.22, 6), toon(c), [ax, 0.5 + lift, 0], null, 1.08);
+  if (s === 'cindrak') { add(g, new T.SphereGeometry(0.1, 8, 5, 0, 6.283, 0, 1.5), toon(c2), [ax, 0.79 + lift, 0], [0, 0, -sd * 0.5], 1.05); [-0.035, 0.035].forEach(z => add(g, new T.ConeGeometry(0.036, 0.15, 5), toon(c2), [ax + z * 0.4, 0.33 + lift, z + 0.02], [Math.PI, 0, 0], 1.05)); }
+  else { [[0.76, 0.05], [0.6, -0.05], [0.5, 0.05]].forEach(([y, z], i) => add(g, new T.ConeGeometry(0.035, 0.13, 3), toon(i % 2 ? c2 : 0x6f9a44), [ax + sd * 0.05, y + lift, z], [0, 0, -sd * 1.1], 0)); [-0.03, 0, 0.03].forEach(z => add(g, new T.CylinderGeometry(0.009, 0.005, 0.11, 4), toon(c), [ax + z * 0.5, 0.34 + lift, z], null, 0)); }
+}
+function mixHead(g, hd, s, c, c2, lift) { const y = 1.03 + lift, eye = (x, dy, r, m) => add(g, new T.SphereGeometry(r, 7, 5), m, [x, y + dy, 0.165], null, 0);
+  if (s === 'lumari') { hd.scale.set(1, 1.12, 1.08); const m = add(g, new T.SphereGeometry(0.21, 12, 8, 0, Math.PI * 2, 0, 1.45), toon(c), [0, y + 0.05, -0.03], [-0.25, 0, 0], 1.05); m.scale.set(1, 1.35, 1.05); [-1, 1].forEach(sd => { add(g, new T.ConeGeometry(0.08, 0.24, 3), toon(c2), [sd * 0.21, y + 0.02, -0.03], [0, 0, sd * 1.35], 1.05); eye(sd * 0.085, 0.01, 0.045, glow(c2)); add(g, new T.CylinderGeometry(0.018, 0.008, 0.16, 5), toon(c), [sd * 0.05, y - 0.19, 0.13], null, 0); }); }
+  else if (s === 'cindrak') { hd.scale.set(1.08, 0.94, 1.04); add(g, box(0.34, 0.07, 0.12), toon(c2), [0, y + 0.08, 0.14], [0.25, 0, 0], 1.05); add(g, new T.SphereGeometry(0.2, 10, 6, 0, Math.PI * 2, 0, 1.25), toon(c), [0, y + 0.03, -0.02], null, 1.06); [-1, 1].forEach(sd => { add(g, new T.ConeGeometry(0.045, 0.24, 6), toon(c2), [sd * 0.15, y + 0.2, 0], [0, 0, -sd * 0.6], 1.05); eye(sd * 0.07, 0.01, 0.026, glow(0xffb04a)); }); add(g, box(0.16, 0.07, 0.06), toon(c), [0, y - 0.11, 0.15], null, 1.04); }
+  else if (s === 'thallin') { hd.scale.set(0.9, 1.16, 0.92); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; add(g, new T.ConeGeometry(0.055, 0.24, 3), toon(i % 3 ? 0x6f9a44 : c2), [Math.sin(a) * 0.12, y + 0.22, Math.cos(a) * 0.12 - 0.02], [Math.cos(a) * 0.7, 0, -Math.sin(a) * 0.7], 1.04); } add(g, new T.SphereGeometry(0.05, 7, 5), glow(c2), [0, y + 0.26, -0.01], null, 0); [-1, 0, 1].forEach(k => eye(k * 0.065, k ? 0.02 : 0.075, 0.02, glow(c2))); }
+  else { [-0.06, 0.06].forEach(x => add(g, box(0.07, 0.035, 0.05), toon(c), [x, y + 0.07, 0.165], [0, 0, x > 0 ? -0.2 : 0.2], 0)); [0.19, 0.13, 0.04].forEach((d, i) => add(g, new T.ConeGeometry(0.024, 0.1, 4), toon(c2), [0, y + d, -0.08 - i * 0.055], [-0.5 - i * 0.4, 0, 0], 0)); }
+}
 function dress(g, look, o) {
   const lift = o.lift, bw = o.bw, hx = o.hx, Z = (zone, geo, m, pos, rot, ol) => { const q = add(g, geo, m, pos, rot, ol == null ? 0 : ol); q.userData.zone = zone; return q; };
   const dark = c => { const v = hx(c); return (((v >> 16 & 255) * 0.55) << 16) | (((v >> 8 & 255) * 0.55) << 8) | ((v & 255) * 0.55); }, st = look.style, suit = look.suit, hy = 1.03 + lift, ty = 0.6 + lift;
