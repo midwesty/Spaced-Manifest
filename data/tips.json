@@ -1328,7 +1328,7 @@
    "id": "panel:labjobs",
    "cat": "crew",
    "title": "Crosses in the lab",
-   "text": "A crossbreed isn't instant any more. First the embryo check (a couple of days): did it take, and does it look fertile? Then gestation, longer for bigger animals. Then it's born as a youngster: while it grows, exposing it costs less, works better and causes no bad reactions, so that's the time to shape it. Two crosses at once, three once the mutation lab or a husbandry bay is Mk III. Stop a cross any time (the cost isn't refunded).",
+   "text": "A crossbreed isn't instant any more. First the embryo check (a couple of days): did it take, and does it look fertile? Then gestation, longer for bigger animals. Then it's born as a youngster: while it grows, exposing it costs less, works better and causes no bad reactions, so that's the time to shape it. Two crosses at once, three once the mutation lab or a husbandry bay is Mk III. Results come in at midnight by themselves; there's nothing to press. You can cancel a cross any time (the cost isn't refunded). A newborn that matches a herd you already have joins it.",
    "_placeholder": true
   },
   {
@@ -1349,7 +1349,7 @@
    "id": "panel:tank",
    "cat": "crew",
    "title": "The gestation tank",
-   "text": "Upgrade a cloning lab to Mk II and it can grow a child spliced from two people's banked DNA, even someone long gone. Pick the two, start it, and after an embryo check and about a month in the tank a baby is born aboard with both as parents, inheriting from both (exposure too). The lab won't splice people who share family back to their great-grandparents, and a clone counts as the person it was copied from.",
+   "text": "Find it in Crew → Animals, from a cloning lab's room card, or from anyone's page next to Grow a clone. Upgrade a cloning lab to Mk II and it can grow a child spliced from two people's banked DNA, even someone long gone. Pick the two, start it, and after an embryo check and about a month in the tank a baby is born aboard with both as parents, inheriting from both (exposure too). The lab won't splice people who share family back to their great-grandparents, and a clone counts as the person it was copied from.",
    "_placeholder": true
   },
   {

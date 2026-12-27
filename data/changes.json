@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.300.0",
+   "date": "Dec 26, 2026",
+   "title": "herds get back together",
+   "items": [
+    "Fixed: fertile crossbreeds that never bred. Every successful cross made a separate herd of one, and a lone animal can't breed. Newborns now join their line's herd when they match (same fertility, same mutations). Older ships are put right the first time they load.",
+    "A new sterile cross no longer spoils a line that had turned fertile.",
+    "The DNA vault shows a picture of every animal, with its size, kind, what it's good for, where it's from and how many you have.",
+    "Lab jobs say \"Ready: results at midnight\" when a stage is done, show the chance of it taking, and the button says what it does: Cancel this cross, Stop this work, or Stop the tank.",
+    "Shortcuts to the gestation tank: from a cloning lab's room card, and on each person's page next to Grow a clone.",
+    "Children never leave the ship alone. If their only parent aboard leaves for good, they go together."
+   ]
+  },
+  {
    "v": "v0.299.0",
    "date": "Dec 26, 2026",
    "title": "play with your fleet",

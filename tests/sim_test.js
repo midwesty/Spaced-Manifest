@@ -5151,6 +5151,20 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const off = Object.keys(C).filter(p => W[p] / C[p] < 0.4 || W[p] / C[p] > 0.6); ok(!off.length, 'no runner part is a must-have or a dud ' + off.map(p => p + ' ' + Math.round(W[p] / C[p] * 100)));
   console.log('271 runner parts ok');
 }
+// ---- 272. v0.300: crossbreeds share a herd, old saves are repaired, children never leave alone ----
+{
+  const A = freshSim(); A.newGame(5); A.createCaptain({ first: 'T', last: 'C', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } }); let S = A.S; S.res.food = 1e6;
+  const herd = (src, sp, n, o) => { const h = Object.assign({ id: S.uid++, src, sp, count: n, tame: 1, health: 100 }, o); S.herds.push(h); return h; }, hy = f => ({ label: 'Horse × cattle', size: 4, uses: ['work', 'food'], fertility: 2, cls: 'grazer', family: 'hybrid:earth:cattle+earth:horse', look: { body: 'quad', limbs: 'legs', n: 4, extras: [], eyes: 1 }, hues: ['#885533', '#ccaa88'], hardiness: 4, fertile: f, parents: ['Horse', 'Cattle'], gen: 2 });
+  const fam = 'hybrid:earth:cattle+earth:horse'; S.genes['hybrid:' + fam] = { kind: 'hybrid', label: 'Horse × cattle', hybrid: hy(true), day: 1 };
+  const a = herd('hybrid', fam, 1, { hybrid: hy(true) }), b = herd('hybrid', fam, 1, { hybrid: hy(true) }), st = herd('hybrid', fam, 1, { hybrid: hy(false) }), mu = herd('hybrid', fam, 1, { hybrid: hy(true), exposure: { abyssal: 200 } });
+  delete S.herdFix; A.load(A.serialize()); S = A.S; ok(S.herds.length === 3 && S.herds.find(h => h.id === a.id).count === 2 && !S.herds.some(h => h.id === b.id), 'an old save’s split pair is one herd again; sterile and mutated ones stay apart'); A.load(A.serialize()); S = A.S; ok(S.herds.length === 3, 'only once');
+  const f0 = A.fingerprint(), again = freshSim(); again.load(A.serialize()); ok(again.fingerprint() === f0, 'and it saves the same');
+  ok(A.kindInfo('hybrid:' + fam).aboard === 4 && A.kindInfo('earth:cattle').def.look && A.kindInfo('earth:cattle').from === 'Earth', 'the vault can describe a sample'); ok(A.geneList().filter(g => g.kind !== 'person').every(g => A.kindInfo(g.key)), 'every animal sample has a picture');
+  const p = A.working().find(q => !q.isCaptain) || A.S.people[A.S.order.find(id => A.S.people[id] && !A.S.people[id].isCaptain)], mk = (id, o) => { const q = A.S.people[id] = Object.assign(JSON.parse(JSON.stringify(p)), { id, state: 'active', name: { first: id, last: 'Q' }, parents: [], children: [], rel: {}, duty: null, svc: 'civ' }, o); A.S.order.push(id); return q; };
+  const kid = mk('kid', { morale: 5, parents: ['mum'], ageY: 9, ageAtSleep: 9, born: 0, pod: 'born aboard' }), mum = mk('mum', { morale: 5, children: ['kid'], rescued: 'a wreck', ageY: 40, ageAtSleep: 40 }); ok(A.ageOf(kid) < 18, 'a child');
+  let alone = false; for (let d = 0; d < 900 && mum.state !== 'departed'; d++) { A.S.res.food = 1e6; mum.morale = kid.morale = 5; mum.health = kid.health = 100; A.advance(1440); if (kid.state === 'departed' && mum.state !== 'departed') alone = kid.state; } ok(!alone && mum.state === 'departed' && kid.state === 'departed', 'a child leaves with their only parent, never alone: ' + [alone, mum.state, kid.state]);
+  console.log('272 herds together, children not alone ok');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

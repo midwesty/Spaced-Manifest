@@ -1,5 +1,13 @@
 # Build log
 
+## v0.300.0 — herds get back together (Dec 26, 2026)
+- **Fixed: fertile crossbreeds that never bred.** Every successful cross made a separate herd of one, and a lone animal can't breed. Newborns now join their line's herd when they match (same fertility, same mutations). Older ships are put right the first time they load.
+- A new sterile cross no longer spoils a line that had turned fertile.
+- The DNA vault shows a picture of every animal, with its size, kind, what it's good for, where it's from and how many you have.
+- Lab jobs say "Ready: results at midnight" when a stage is done, show the chance of it taking, and the button says what it does: Cancel this cross, Stop this work, or Stop the tank.
+- Shortcuts to the gestation tank: from a cloning lab's room card, and on each person's page next to Grow a clone.
+- Children never leave the ship alone. If their only parent aboard leaves for good, they go together.
+
 ## v0.299.0 — play with your fleet (Dec 26, 2026)
 - The Scrap Pit and Hull Running with fleetmates, in the prototype: Menu → Prototypes → **Play with your fleet**. One of you hosts, the others join, and everyone brings the robot or runner from their own builder.
 - Everyone picks at the same time. When every plan is in, you all watch the same round, and you can change your mind until then.
