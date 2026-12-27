@@ -78,6 +78,13 @@ How to keep it:
 - Multiplayer turn timer: host button plus optional 1 or 2 minutes, off for testing.
 - **Circuits are held for both games:** they need scoping and working into the game with progression in mind. Everything stays in Prototypes for now.
 
+### Dec 27, 2026, 12:09 (after v0.310; GREENLIT: four pushes)
+- **Four pushes in a row, then one test list:** v0.311 bug fixes and the amber helm pill, v0.312 one people search everywhere, v0.313 supplies by ship, v0.314 spliced kids (ward choice, body shapes). Mat is playing v0.310 with his partner while this is built.
+- **Courier:** 50 credits plus 5 per light-year. **Donor parents saying yes** to a tank child: about half, up to three in four if kind, down to one in five if cold.
+- Every spliced child: living donors aboard decide first, else the Wardroom. A couple takes their child home. The captain is asked. Children already with a parent stay.
+- Alien shapes for alien × alien; Upright costs extra. Other shapes wear no clothes for now; trials, monsters and altered clothes for them come later.
+- The helm bar becomes a pill in empty space; nothing else may move.
+
 ### Dec 27, 2026 (Mat testing v0.305)
 - **Put the five exposure fixes on the roadmap,** plus whatever else turned up in the same talk ("Animals and labs, round two"). Greenlit 9:47.
 - Mat expected this loop: expose a herd as far as you're comfortable, babies are born with some or all of it and are steadier, then expose the babies further. Today it happens inside one herd and only halves the strain.
