@@ -94,9 +94,13 @@ function props(g, type, w) {
     case 'quarters':
       for (let i = 0; i < 2; i++) { add(g, box(1.4, 0.3, 0.8), mat('bunk', 0x5b4a6e), [-W / 2 + 0.9 + i * 1.6, 0.35, -0.8]); add(g, box(1.4, 0.3, 0.8), mat('bunk', 0x5b4a6e), [-W / 2 + 0.9 + i * 1.6, 1.35, -0.8]); } break;
     case 'residence':
-      for (let i = 0; i < 2; i++) { add(g, box(1.3, 0.35, 0.8), mat('bunk', 0x7a5a4a), [-W / 2 + 0.9 + i * 1.7, 0.3, -0.8]); add(g, box(0.5, 0.7, 0.4), dark, [-W / 2 + 1.8 + i * 1.7, 0.35, -0.9]); add(g, new T.SphereGeometry(0.09, 7, 5), glow(0xffd48a), [-W / 2 + 1.8 + i * 1.7, 0.8, -0.9], null, 0); } break;
+      for (let i = 0; i < 2; i++) { add(g, box(1.3, 0.35, 0.8), mat('resbunk', 0x7a5a4a), [-W / 2 + 0.9 + i * 1.7, 0.3, -0.8]); add(g, box(0.5, 0.7, 0.4), dark, [-W / 2 + 1.8 + i * 1.7, 0.35, -0.9]); add(g, new T.SphereGeometry(0.09, 7, 5), glow(0xffd48a), [-W / 2 + 1.8 + i * 1.7, 0.8, -0.9], null, 0); } break;
+    case 'wardroom':   // v0.305: two bright bunks, a rug, toys, and drawings on the wall
+      for (let i = 0; i < 2; i++) { add(g, box(1.2, 0.3, 0.7), mat(i ? 'wrb2' : 'wrb1', i ? 0x4a8a9a : 0xc87a4a), [-W / 2 + 0.85 + i * 1.5, 0.3, -0.85]); add(g, box(1.2, 0.3, 0.7), mat(i ? 'wrb2' : 'wrb1', i ? 0x4a8a9a : 0xc87a4a), [-W / 2 + 0.85 + i * 1.5, 1.15, -0.85]); }
+      for (let i = 0; i < 4; i++) add(g, box(0.3, 0.24, 0.03), mat('art' + i, [0xf0d060, 0x8ad0a0, 0xe08a9a, 0x9ab8f0][i]), [-0.9 + i * 0.55, 1.75 + (i % 2) * 0.16, -1.24], [0, 0, (i % 2 ? 1 : -1) * 0.08], 0);
+      add(g, new T.CylinderGeometry(0.7, 0.7, 0.03, 18), mat('rug', 0x9a5a7a), [0.5, 0.03, 0.35], null, 0); add(g, box(0.18, 0.18, 0.18), mat('toy1', 0xe0564a), [0.3, 0.13, 0.4]); add(g, box(0.18, 0.18, 0.18), mat('toy2', 0x4a8ae0), [0.52, 0.13, 0.32]); add(g, box(0.18, 0.18, 0.18), mat('toy3', 0xf0c040), [0.4, 0.31, 0.37]); add(g, new T.SphereGeometry(0.14, 10, 8), mat('ball', 0x6ab04a), [0.95, 0.15, 0.5]); break;
     case 'guest_cabin':
-      for (let i = 0; i < 2; i++) { add(g, box(1.3, 0.35, 0.8), mat('bunk', 0xe8e0d0), [-W / 2 + 0.9 + i * 1.6, 0.35, -0.8]); add(g, new T.SphereGeometry(0.08, 7, 5), glow(0xffe08a), [-W / 2 + 0.3 + i * 1.6, 0.7, -0.9], null, 0); } break;
+      for (let i = 0; i < 2; i++) { add(g, box(1.3, 0.35, 0.8), mat('gcbunk', 0xe8e0d0), [-W / 2 + 0.9 + i * 1.6, 0.35, -0.8]); add(g, new T.SphereGeometry(0.08, 7, 5), glow(0xffe08a), [-W / 2 + 0.3 + i * 1.6, 0.7, -0.9], null, 0); } break;
     case 'galley': case 'mess_hall':
       add(g, box(W - 0.6, 0.8, 0.7), metal, [0, 0.4, -0.9]); add(g, box(0.5, 0.06, 0.4), glow(0xff8a3a), [-0.5, 0.82, -0.9], null, 0);
       if (type === 'mess_hall') add(g, box(W - 1.4, 0.5, 0.9), dark, [0, 0.4, 0.4]); break;

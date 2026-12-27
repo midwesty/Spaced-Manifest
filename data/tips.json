@@ -1549,6 +1549,20 @@
    "_placeholder": true
   },
   {
+   "id": "panel:wards",
+   "cat": "crew",
+   "title": "Children without family aboard",
+   "text": "A child with no parent aboard lives in the Wardroom until someone takes them in, or until they turn 18. Pick a guardian for them, or wait: someone they already spend time with may offer. Later that guardian may ask to take them in for good, and you get the last word. Until then, crèche and childcare staff look after them.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:guardian",
+   "cat": "crew",
+   "title": "Picking a guardian",
+   "text": "The list starts with the people this child knows best. Kind people make good guardians, and each can look after two children. A guardian counts as family for life, but never as a blood relative.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:homes",
    "cat": "crew",
    "title": "Everyone needs a home",

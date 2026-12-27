@@ -5,14 +5,15 @@ import { initAnimals, petStatusHTML, quirkLine, viewAnimals } from './ui/animals
 import { TABICON, bodySVG, expChip, expoEffects, icon, mutMap, portrait, strainChip } from './ui/art.js';
 import { amBuildOf, amCardRowsHTML, amSVG, amStatBars, initAutomachs, viewAutomachs } from './ui/automachs.js';
 import { gamesInfo, gamesMail, gamesSync, openFleetGames } from './ui/fleetgames.js';
-import { HD, breedsHTML, vaultAnimalsHTML } from './ui/herds.js';
+import { breedsHTML, vaultAnimalsHTML } from './ui/herds.js';
 import { homeRowHTML, homesCardHTML, initHomes, ratesCardHTML, wireHomes, wireRates } from './ui/homes.js';
 import { lookEditorHTML, lookPreviewHTML, lookPreviewRun, openLookEditor, randomLook, wireLookEditor } from './ui/looks.js';
 import { initMoney, openMoney } from './ui/money.js';
 import { openHullRun, openProtoPit, openProtos, openScrapPit } from './ui/racing.js';
 import { recHallHTML, recordsHTML, wireRecords } from './ui/records.js';
 import { initTank, mixRowsHTML } from './ui/tank.js';
-export { $, CR, D, HOME, S, SIM_sys, UI, announce, bar, closeSheet, consequences, creatureSVG, deckName, esc, favBtn, fitMark, fleetLive, focusSel, isWide, linkNames, mainMenu, mpLeave, mpMail, mpMe, mpPoke, nameFor, nowText, openMarket, openPerson, openSheet, openStaffPicker, openVault, openVenue, personCols, pic, pickOneButton, renderAll, renderGame, renderMain, save, saveSettings, setSides, stateText, tip, toast, traitsHTML };
+import { guardRowsHTML, initWards, kidsCardHTML, wardItems, wireKids } from './ui/wards.js';
+export { $, CR, D, HOME, S, SIM_sys, UI, announce, bar, closeSheet, consequences, creatureSVG, deckName, esc, favBtn, fitMark, fleetLive, focusSel, isWide, linkNames, mainMenu, mpLeave, mpMail, mpMe, mpPoke, nameFor, nowText, openMarket, openPerson, openSheet, openStaffPicker, openVault, openVenue, personCols, pic, pickOneButton, pkReg, renderAll, renderGame, renderMain, save, saveSettings, setSides, stateText, tip, toast, traitsHTML };
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
@@ -1854,7 +1855,7 @@ function viewHealth(m) {
   tip('panel:health');
   if (isWide()) { const R = $('#wr'); if (R) { R.insertAdjacentHTML('beforeend', '<h3 class="wtitle">PREVENTION</h3>'); R.appendChild(m.querySelector('#hlvacc')); } }
 }
-initAnimals(); initTank(); initAboard(); initHomes();
+initAnimals(); initTank(); initAboard(); initHomes(); initWards();
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#flboard,#flchalnew'); if (!b || !S || !HOME.fleetBoard) return; e.preventDefault(); if (b.id === 'flboard') openFleetBoard(); else openChalNew(); });   // v0.202
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hlq1]'); if (!b || !S || !SIM.setQuarantine) return; e.preventDefault(); const p = S.people[b.dataset.hlq1]; SIM.setQuarantine(b.dataset.hlq1, !(p && p.quarantine)); AUDIO.play('click'); toast(p && p.quarantine ? '😷 ' + nameFor(p) + ' is in quarantine.' : 'Quarantine ended.'); if (UI.sheet && p) { closeSheet(true); openPerson(p.id); } });   // v0.200
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tankfor]'); if (!b || !S) return; e.preventDefault(); const pid = b.dataset.tankfor; UI.tank = UI.tank || {}; if (pid && UI.tank.a !== pid && UI.tank.b !== pid) { if (!UI.tank.a) UI.tank.a = pid; else UI.tank.b = pid; }   // v0.300: straight to the gestation tank from a cloning lab or a person's page
@@ -1945,7 +1946,7 @@ function viewCrew(m) {
    ${groupBarHTML()}${guests ? '' : ashoreCardHTML() + crewStripHTML(all)}${finderHTML('crew', [['', 'Ship order'], ['ready', 'Ready soonest'], ['dept', 'By department'], ['name', 'Name'], ['age', 'Age'], ['skill', 'Best skill'], ['morale', 'Lowest morale'], ['health', 'Lowest health'], ['fav', 'Favorites first']])}
    <details class="legend"><summary>What the outlines mean</summary><ul class="plain" style="font-size:.85rem">${Object.values(STAT).map(x => `<li><span class="stbadge st-${x.k}">${x.icon} ${esc(x.word)}</span> ${esc(x.about)}</li>`).join('')}</ul></details><div id="plist"></div>`;
   wireGroupBar(m); if (grp === 'fleet' && D.service && D.service.on !== false && S.cfg.switches.service !== false && !S.station) { const sb = document.createElement('div'); m.insertBefore(sb, m.querySelector('#plist')); viewService(sb); }
-  if (grp === 'res' || grp === 'pax') { const hb = document.createElement('div'); hb.innerHTML = homesCardHTML(); m.insertBefore(hb, m.querySelector('#plist')); wireHomes(hb); }
+  if (grp === 'res' || grp === 'pax') { const hb = document.createElement('div'); hb.innerHTML = (grp === 'res' ? kidsCardHTML() : '') + homesCardHTML(); m.insertBefore(hb, m.querySelector('#plist')); wireHomes(hb); wireKids(hb); }
   m.querySelectorAll('[data-quick]').forEach(b => b.onclick = () => { UI.crewQuick = UI.crewQuick === b.dataset.quick ? null : b.dataset.quick; renderMain(); focusSel(`[data-quick="${b.dataset.quick}"]`); });
   const draw = full => { if (full) return renderMain(); const people = applyFinder('crew', UI.crewQuick ? all.filter(p => statusOf(p).some(x => x.k === UI.crewQuick) || (UI.crewQuick === 'avail' && isAvail(p))) : all), host = m.querySelector('#plist');
   host.innerHTML = `<p class="muted sr-live" aria-live="polite" style="font-size:.85rem;margin:4px 0">${people.length === all.length ? '' : 'Showing ' + people.length + ' of ' + all.length}</p><div class="people">${people.map(p => {
@@ -2045,7 +2046,7 @@ function crewAttention() {
 }
 function needsYou() { return inboxAll().filter(a => !a.under); }   // v0.167: everything waiting on you, every vessel; what's under way doesn't count
 function vesselNeeds() {   // this engine's own list (the one S and SIM point at)
-  return spaceAttention(true).map(a => ({ text: a.text, kind: a.kind, under: a.under || '', go: Object.assign({ tab: 'missions', sub: a.seg, colony: a.colony }, a.focus ? { focus: a.focus } : {}) })).concat(crewAttention()).concat(leaveItems(), amOfferItems(), amAskItems()); }
+  return spaceAttention(true).map(a => ({ text: a.text, kind: a.kind, under: a.under || '', go: Object.assign({ tab: 'missions', sub: a.seg, colony: a.colony }, a.focus ? { focus: a.focus } : {}) })).concat(crewAttention()).concat(leaveItems(), wardItems(), amOfferItems(), amAskItems()); }
 function asVessel(E, fn) { const s0 = S, m0 = window.SIM; try { S = E.S; window.SIM = E; return fn(); } finally { S = s0; window.SIM = m0; } }
 function vesselEngineOf(v) { return !v.id ? HOME : atHelm() && STA.id === v.id ? STA.X : stationEngine(v.id); }
 function inboxVessels() { const L = vesselList(); return L.length ? L : [{ kind: S && S.station ? 'station' : 'ship', id: '', name: S && S.station ? S.station.name : 'The ' + SIM.bareShip(S.shipName), here: true }]; }
@@ -5111,7 +5112,7 @@ function openPerson(id) {
     <span>Origin</span><span>${v >= 40 ? esc(p.origin) : CORRUPT}</span>
     ${homeRowHTML(p)}${mixRowsHTML(p)}${SIM.isAlien(p) ? (() => { const P0 = D.peoples.peoples.find(x => x.id === p.species), C = P0.crew, home = SIM.hasHome(p); return `<span>${p.blend ? 'Inside' : 'People'}</span><span>${esc(P0.name.replace(/^./, c => c.toUpperCase()))}${p.blend ? '' : p.state === 'active' ? ` <button class="btn small" id="penvoy"${SIM.canAmbassador(p.id) ? ' aria-disabled="true" title="' + esc(SIM.canAmbassador(p.id)) + '"' : ''}>Send home as our envoy</button>` : p.state === 'ambassador' ? ' · <strong>our envoy there</strong>' : ''}</span>${C.bestAt ? `<span>Best at</span><span>${esc(Object.entries(C.bestAt).map(([d, m]) => D.duty[d].label + ' ×' + m).join(', '))}. <span class="muted">${esc(C.bestWhy || '')}</span></span>` : ''}<span>Needs</span><span>${esc(Object.entries(C.diet).map(([k, v]) => v + ' ' + k).join(', '))} a day${C.air > 0 ? '; breathes out air' : ''}</span><span>Feels at home</span><span class="${home ? 'ok' : 'bad'}">${C.lives.length ? (home ? '✓ ' : '✗ none: ') + esc(C.lives.map(t => D.rooms.find(r => r.id === t).label.toLowerCase()).join(' or ')) : 'anywhere aboard'}</span>`; })() : ''}
     <span>Age</span><span>${p.robot ? 'Built day ' + (Math.floor((p.robot.built || 0) / SIM.DAY) + 1) : v >= 40 ? (p.born != null ? Math.floor(SIM.ageOf(p)) + ' (born aboard, day ' + (Math.floor(p.born / SIM.DAY) + 1) + ')' : Math.floor(SIM.ageOf(p)) + (Math.floor(SIM.ageOf(p)) !== p.ageAtSleep ? ' (' + p.ageAtSleep + ' at sleep)' : ' at sleep')) : CORRUPT}</span>
-    ${familyRows(p)}
+    ${familyRows(p)}${guardRowsHTML(p)}
     <span>Stats</span><span>${v >= 75 ? STATS6.map(k => esc(D.stats.find(s => s.id === k).label) + ' ' + p.stats[k]).join(' · ') : CORRUPT}</span>
     ${ixRows(p)}
     ${D.traits && SIM.traitWords ? `<span>Personality</span><span>${v >= 75 ? esc(SIM.traitWords(p) || 'nothing stands out') : CORRUPT}</span>` : ''}

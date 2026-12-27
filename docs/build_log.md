@@ -1,5 +1,16 @@
 # Build log
 
+## v0.305.0 — nobody grows up alone (Dec 26, 2026)
+- **The Wardroom** (new room): a home for children with no parent awake aboard, with bunks, toys and drawings on the walls. A grown-up sleeps there at night: crèche or childcare staff take turns, or a guardian does.
+- **Guardians:** pick one for a child, or wait, and someone they already spend time with may offer. A married couple do it together. Two children each at most, and the captain can be one.
+- Guardians and children spend evenings together, and children slowly take after whoever raises them: personality, interests, a little skill.
+- **Taking a child in for good:** a close guardian asks, and it waits in your inbox for a yes or a not yet. A setting lets them all through. The child then moves in with them.
+- They're family for life in every way but blood: grief, visits, birthdays and stories all count it, and it carries on after 18.
+- Until someone steps up, crèche and childcare staff look after them. If a guardian dies or leaves, staff fill in again.
+- **School:** teachers pass on what they know best, and you're told when school-age children have no schoolroom or no teacher.
+- **A Children card in Crew → People → Residents** shows every child, who has them, the Wardroom and the school.
+- At 18 they're ordinary residents, free to work, sign up or move on like anyone else.
+
 ## v0.304.0 — a place to live (Dec 26, 2026)
 - **Residences** (new room): proper homes for residents and shop staff. They pay rent, sleep in their own beds, and free up crew bunks for sleepers. Residents move in by themselves.
 - **Guest cabins** (new room): beds for passengers. What's left over is rented to public visitors by the night.

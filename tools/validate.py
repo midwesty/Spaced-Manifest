@@ -392,6 +392,14 @@ try:
     _bl = _re.search(r"^## v([0-9.]+)", open(os.path.join(_root, 'docs', 'build_log.md'), encoding='utf-8').read(), _re.M)
     if _sv and _bl and _sv.group(1) != _bl.group(1): err.append(f"js/sim.js VERSION is {_sv.group(1)} but the build log's newest entry is v{_bl.group(1)}: bump VERSION")
 except Exception as _e: warn.append('could not check changes.json: ' + str(_e))
+# v0.305: a screen file must not reuse the name of a page-wide engine (js/ui/herds.js once hid the Hot Dose engine, HD)
+import re as _rg, glob as _gg
+_rt = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); _glob = set()
+for _f in _gg.glob(os.path.join(_rt, 'js', '*.js')): _glob |= set(_rg.findall(r"\broot\.([A-Z][A-Z0-9]+)\s*=[^=]", open(_f, encoding='utf-8').read()))
+for _f in _gg.glob(os.path.join(_rt, 'js', 'ui', '*.js')) + [os.path.join(_rt, 'js', 'ui.js')]:
+    _tx = open(_f, encoding='utf-8').read(); _own = set(_rg.findall(r"^(?:export )?(?:async )?(?:function|const|let|var|class) ([A-Za-z0-9_$]+)", _tx, _rg.M))
+    for _im in _rg.findall(r"^import \{([^}]*)\}", _tx, _rg.M): _own |= {x.strip() for x in _im.split(',')}
+    for _n in sorted(_own & _glob): err.append(f"{os.path.relpath(_f, _rt)} uses the name {_n}, which hides a page-wide engine: rename it")
 # v0.289: Fleet Films: unique ids, every shot uses a set the player knows, every shot has a length
 try:
     _fl = J('films.json'); _fids = set(); _root2 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

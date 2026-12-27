@@ -75,8 +75,8 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 
 Keep this section current at the end of each batch.
 
-- **Version:** v0.299 (Dec 26, 2026). The second Pit and racing run: v0.296 fixes from Mat's first test plus Take off, v0.297 the Foundry and the Trash Compactor, v0.298 the runner builder, v0.299 both games with fleetmates. All in Prototypes. Restore branches: `restore-v0.295`, `restore-v0.296`, `restore-v0.297`.
-- **Mat is testing:** v0.296–v0.299 (multiplayer needs a second player), then v0.282–v0.290 (send from anywhere, Bridge and Quarters, follow prompts, 3D screens, seat and walking fixes, one TV with Room / Just me, Fleet Films, the v0.290 room/music/CAM fixes).
+- **Version:** v0.305 (Dec 26, 2026). Six in a row: v0.300 fixes, v0.301 herds and breeds, v0.302 splicing any two peoples, v0.303 who lives aboard, v0.304 homes and rates, v0.305 children and guardians. Restore branch from before it: `restore-v0.299`.
+- **Mat is testing:** v0.300–v0.305, then v0.296–v0.299 (multiplayer needs a second player), then v0.282–v0.290 (send from anywhere, Bridge and Quarters, follow prompts, 3D screens, seat and walking fixes, one TV with Room / Just me, Fleet Films, the v0.290 room/music/CAM fixes).
 - **Main chat:** a new main chat took over on Dec 22, 2026 after v0.290. It's the only one that pushes.
 - **Next:** his notes on this run. Then scope circuits with him (held: they need working into the game with progression in mind).
 - **Held:** see `docs/decisions.md` → On hold.

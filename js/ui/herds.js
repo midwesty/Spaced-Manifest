@@ -2,14 +2,14 @@
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
 import { D, S, UI, creatureSVG, esc, focusSel, renderAll, renderMain, tip, toast } from '../ui.js';
 import { expChip, strainChip } from './art.js';
-export { HD, breedsHTML, herdDeskHTML, herdTitle, vaultAnimalsHTML, wireHerdDesk };
+export { breedsHTML, herdDeskHTML, herdTitle, vaultAnimalsHTML, wireHerdDesk };
 const herdCost = c => Object.entries(c).map(([k, v]) => v + ' ' + k).join(', ');
 const tierChips = (T, B) => Object.keys(T).map(t => expChip(t, T[t], ((B || {})[t] || 0) >= T[t])).join(' ');
 const defPic = (d, size, desc) => creatureSVG({ look: d.look, hues: d.hues, size: d.size, known: 3, desc: desc || d.label }, size);
-function HD(id) { UI.hd = UI.hd || {}; return UI.hd[id] = UI.hd[id] || {}; }
+function herdDeskOpen(id) { UI.hd = UI.hd || {}; return UI.hd[id] = UI.hd[id] || {}; }
 function herdTitle(h) { const d = SIM.herdDef(h); return h.name ? `${esc(h.name)} <span class="muted" style="font-weight:400;font-size:.85rem">(${esc(d.label.toLowerCase())})</span>` : esc(d.label); }
 function herdDeskHTML(h) {   // name it, split it, combine it, make it a breed
-  const K = SIM.herds, st = HD(h.id), key = K.keyOf(h), g = key && S.genes[key], ch = K.changed(h), mates = K.mates(h.id), offered = (S.breedOffers || []).includes(h.id), why = K.breedWhy(h.id), R = (D.husbandry.breeds.registry || { gens: 3 }).gens;
+  const K = SIM.herds, st = herdDeskOpen(h.id), key = K.keyOf(h), g = key && S.genes[key], ch = K.changed(h), mates = K.mates(h.id), offered = (S.breedOffers || []).includes(h.id), why = K.breedWhy(h.id), R = (D.husbandry.breeds.registry || { gens: 3 }).gens;
   const to = mates.find(q => q.id === st.to) || mates[0], n = Math.min(h.count, st.m || h.count), pv = to ? K.preview(h.id, to.id, n) : null;
   setTimeout(() => tip('panel:herds'), 0);
   return `<section class="card herddesk" id="herddesk"><h4 style="margin:0 0 4px">🐾 This herd</h4>
@@ -23,7 +23,7 @@ function herdDeskHTML(h) {   // name it, split it, combine it, make it a breed
     ${!why ? `<div class="row" style="gap:6px;align-items:flex-end;flex-wrap:wrap"><label class="field" style="flex:1;min-width:140px"><span>${g ? 'New breed’s name' : 'Breed name'}</span><input id="hdbn" maxlength="40" value="${esc(st.bn || (g ? '' : h.name || ''))}"></label><button class="btn small primary" data-hdbreed="${h.id}">${g ? 'Make it a new breed' : 'Make this a breed'}</button>${g && ch && !K.updateWhy(h.id) ? `<button class="btn small" data-hdupd="${h.id}">Update ${esc(g.label)} to match</button>` : ''}${offered ? `<button class="btn small" data-hdno="${h.id}">Not now</button>` : ''}</div>` : ''}</section>`; }
 function splitWarn(h, n) { return n === 1 || h.count - n === 1 ? '▲ An animal on its own can’t breed.' : ''; }
 function wireHerdDesk(m) {
-  const box = m.querySelector('#herddesk'); if (!box) return; const K = SIM.herds, q = s => box.querySelector(s), hid = +(box.querySelector('[data-hdname]') || { dataset: {} }).dataset.hdname, st = HD(hid), h = K.herd(hid); if (!h) return;
+  const box = m.querySelector('#herddesk'); if (!box) return; const K = SIM.herds, q = s => box.querySelector(s), hid = +(box.querySelector('[data-hdname]') || { dataset: {} }).dataset.hdname, st = herdDeskOpen(hid), h = K.herd(hid); if (!h) return;
   const done = (e, msg, foc) => { if (e) return toast(e); AUDIO.play('confirm'); if (msg) toast(msg); renderAll(); if (foc) focusSel(foc); };
   q('[data-hdname]').onclick = () => done(K.rename(hid, q('#hdname').value), 'Named.', '[data-hdname]');
   if (q('#hdsn')) { q('#hdsn').oninput = () => { st.n = +q('#hdsn').value; q('#hdswarn').textContent = splitWarn(h, st.n); }; q('#hdsnm').oninput = () => { st.nm = q('#hdsnm').value; };

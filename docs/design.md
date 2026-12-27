@@ -656,3 +656,20 @@ Build order and check-ins are in docs/roadmap.md ("Dec 18 (2)"). Everything belo
 - Lodgers (`ten`, `tm`, `pax`) are aboard day and night and while travelling; other guests keep visiting hours.
 - Notice: `S.leaveReq` with `notice:true, until`. Rule `askRules.notice`: ask or always. `noticeAct`: bye, talk, job, home, refuse.
 - DNA: `guestDNA` daily for lodgers, `askDNA` for visitors. A sampled guest who leaves stays in `S.people` as a slim `departed` record with `guest.left` (60 at most, more if they have children).
+
+## Homes and rates (v0.304)
+- Engine: `js/homes.js` (`HOMEKIT`, `SIM.homes`). Screen: `js/ui/homes.js` (Homes card in Crew → People → Residents, Rates card in Crew → Credits). Numbers: `data/life.json` → `homes`. Switch: `homes`.
+- `plan()` works out who lives where from scratch every day, always in the same order: fleet first, then residents, then children (with a parent, a guardian who took them in, or the Wardroom), then guests. The result is `p.home = { k, uid, with, couch, tight }`; `k: 'rough'` means nowhere. Rooms hold 4 to a unit of size.
+- Anyone aboard before v0.304 has `bunkOk` and always keeps a bunk. `rules.open` lets residents and passengers use spare crew bunks.
+- `homesDay` (start of `econDay`) moves people in and sets moods; `rentDay` (after wages) takes rent, cabins and docking. Money tags: rent, cabins, docking. Someone two weeks behind only loses their place if the captain chose that.
+- `beds()` counts housed residents and wards, so their bunks go back to sleepers. `homeFor(p)` is the test for taking someone in who isn't fleet.
+- No dice: chances come from the seed and the day (`roll`), so nothing else on the ship shifts.
+
+## Children, guardians and the Wardroom (v0.305)
+- Engine: `js/wards.js` (`WARDKIT`, `SIM.wards`). Screen: `js/ui/wards.js` (Children card in Crew → People → Residents, guardian rows on a person's page, the guardian picker, inbox requests). Numbers and words: `data/life.json` → `wards`. Switch: `wards`. No dice here either.
+- A ward is under 18 with no living parent awake aboard, and hasn't been taken in. Worked out fresh, never stored.
+- `p.guards` (one person, or a married couple) and `q.guardOf` are the live tie; `p.takenIn` means they live together. At 18, when a parent comes back, or when a guardian is lost, the names move to `p.raisedBy`, which lasts for life. Relationship status is `family`, so visits, grief, birthdays and stories work as for any family. Never in `p.family` or `p.parents`: they aren't blood, so splicing isn't blocked. `bonded()` stops them ever being a couple.
+- Day (`wardDay`, in `familyDay`): clean up, moods, staff fill in, volunteers after `waitDays`, requests to take a child in (`S.wards.reqs`; `S.wards.ask === false` allows them all), slow changes to traits, interests and skills (`shape`), a school warning every two weeks.
+- `act(p, h)` adds evenings together (17 to 19), play in the Wardroom, and one grown-up sleeping there (`S.wardNight`).
+- `lesson()`: about half of a class goes to what the teacher knows best.
+- A child who was taken in moves, transfers or leaves with their guardian (`follow`).

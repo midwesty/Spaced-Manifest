@@ -972,6 +972,24 @@
   "_v": "v0.304"
  },
  {
+  "id": "wardroom",
+  "label": "The Wardroom",
+  "dept": "education",
+  "w": 2,
+  "h": 2,
+  "power": -1,
+  "staff": 0,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 20,
+   "parts": 2
+  },
+  "notes": "A home for children with no parent aboard, about 4 to a unit of size. Bunks, toys, and drawings on every wall.",
+  "about": "Where children live when they have no parent aboard: their own bunks, toys, and drawings all over the walls. A grown-up sleeps nearby at night. They stay until someone takes them in, or until they turn 18.",
+  "staffTip": "Crèche and childcare staff take turns sleeping here at night. If there are none, the children's guardians do.",
+  "_v": "v0.305"
+ },
+ {
   "id": "contractor_quarters",
   "label": "Contractor quarters",
   "dept": "security",

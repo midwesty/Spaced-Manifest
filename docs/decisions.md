@@ -100,6 +100,7 @@ How to keep it:
 - **Homes (direction agreed, details in scoping):** people should need a place to stay, with more than one kind of home, rent set by the captain, and the captain able to put people in crew cabins in emergencies. Civilians doing ship jobs stays as it is.
 - **No home means tired and unhappy, never in danger. Rent is one rate per type of home,** not per person. Mat also likes rent as something for residents to spend money on.
 - **Go for all six pushes in a row** (fixes, herds and breeds, splicing, who lives aboard, homes and rates, kids), then one test list. *Replaces:* stopping after the homes push.
+- **Claude's calls while building the six (Mat to say if any feel wrong):** starting rent 2 credits a day and nobody already aboard loses their bunk; two weeks behind on rent costs a home only if the captain picks that rule; volunteers step up after about a week without a guardian; a guardian must be 21 or older; guardians ask to take a child in after at least a month; "taken in" is the wording on screen for adoption; AutoMachs can't be guardians.
 - **A new mutation must not make a new breed by itself.** Mat wants an easy, clear way to turn a herd into a breed, plus splitting, combining and naming herds.
 
 ### Dec 22, 2026 (the new main chat)
