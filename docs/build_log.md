@@ -1,5 +1,15 @@
 # Build log
 
+## v0.311.0 — relays from the helm, and a smaller bar (Dec 27, 2026)
+- **Relays work from the helm of a station, seed ship or headquarters ship.** They now know every relay your ship and the fleet know, so their craft hop out in hours, not just home. A station itself still creeps along.
+- **The yellow bar is a small pill** in the empty middle of the top row: the name, Back to my ship, and how many things need you. Tap the count for the rest. Phones get a slimmer row.
+- **No habits under 18:** no drinks after shift, gambling or money traits for children, and older saves are cleaned up.
+- **No two ships in a galaxy share a name,** and raiders have many more names. A wrecked ship stays out of service until it's repaired; before, it kept flying and could be raided again.
+- Children can't be picked for rescues or fights.
+- The gestation tank's plan no longer runs under its pictures in a narrow column.
+- Craft are named without "The", so nothing says "the The Debt".
+- An update going live while you play can't mix two versions any more.
+
 ## v0.310.0 — monsters (Dec 27, 2026)
 - **Going Volatile means something now.** An adult with 8 strain or more can turn into a monster: aboard, on a mission or in a settlement. Your captain is no exception. Children never turn.
 - **You get a warning** in the inbox, about 14 days ahead. Treat them in the med bay (strain comes down, mutations stay), put them in a cell, or let it happen.

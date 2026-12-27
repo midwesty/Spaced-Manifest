@@ -121,7 +121,8 @@
    "Chorus",
    "Errand"
   ],
-  "raider": [
+  "raiderFirst": ["Black", "Red", "Broken", "Hungry", "Last", "Iron", "Crooked", "Silent", "Bitter", "Burning", "Pale", "Rusted"],
+   "raider": [
    "Knife",
    "Grudge",
    "Wake",

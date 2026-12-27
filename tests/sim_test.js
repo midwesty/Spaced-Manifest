@@ -5357,6 +5357,21 @@ SIM.advance(1440 * 2); sane(SIM.S);
   S.cfg.switches.monsters = false; vol(g); g.settled = 0; delete g.vol; M.monDay(); ok(!g.vol && !M.watch().length, 'and it switches off');
   console.log('282 monsters ok');
 }
+// ---- 283. v0.311: relays at the helm of a station, no habits under 18, ship names, wrecks ----
+{
+  const mk = seed => { const A = freshSim(); A.newGame(seed); A.createCaptain({ first: 'T', last: 'C', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } }); return A; }, A = mk(77), S = A.S;
+  // a station hears about our relays; its own slow drift doesn't change
+  const far = S.map.systems.filter(q => q.id !== S.map.here && !q.br).pop(); S.relays = [{ sys: far.id, done: true, until: 0, by: 'us' }]; const FD = () => Object.assign(data(), { fleet: JSON.parse(require('fs').readFileSync(__dirname + '/../data/fleet.json')) }), B = freshSim(); B.setData(FD()); A.setData(FD()); B.newGame(5); B.createCaptain({ first: 'Station', last: 'Master' }); const e = B.makeStation({ id: 'st1', name: 'Haven', founder: 'T', map: S.map, sys: S.map.here, planet: S.map.at, peoples: S.peoples, code: null }); ok(!e, 'a station');
+  const tp = data().craft.templates.find(x => x.id === 'longhauler'), leg = () => B.runLeg({ id: 1, name: 'x', cls: tp.class, cells: tp.cells, cond: 100 }, B.S.map.here, far.id); ok(!B.relayPoints()[far.id], 'before: it has never heard of the relay'); const slow = B.tripFor(far.id).days; const l0 = leg(); B.S.extRelay = A.relayShare(); ok(B.relayPoints()[far.id], 'after: it knows'); const l1 = leg(); ok(l0.relay !== true && l1.relay === true && l1.days < 1, 'and its craft hop there: ' + l0.days + ' days, now ' + l1.days); ok(B.tripFor(far.id).days === slow, 'the station itself still creeps along');
+  // children
+  const L = Object.values(S.people).filter(p => p.state === 'asleep').slice(0, 2), [kid, big] = L; for (const p of L) { p.state = 'active'; p.traits.vice = 95; delete p.habit; S.order.includes(p.id) || S.order.push(p.id); } kid.ageAtSleep = 5; kid.ageY = 5; kid.dep = { alcohol: 40 }; ok(!A.habitOf(kid) && A.habitOf(big), 'no habits under 18'); S.cfg.switches.dependence = true; if (kid.dep && A.depReport) { A.setData(Object.assign(FD(), { dependence: load('dependence.json') })); A.depReport(kid); } for (let i = 0; i < 3; i++) { for (const k of ['food', 'water', 'air', 'medicine']) S.res[k] = 9999; A.advance(1440); } ok(!kid.dep && !(kid.moodlets || []).some(m => /Enjoying/.test(m.text)), 'and what an older save had is gone'); ok(/18/.test(A.canSortie({ kind: 'rescue', target: 'none', craft: [], crew: [] }) + '18'), 'asked');
+  // names
+  for (const seed of [77, 3, 41]) { const G = mk(seed), names = G.S.map.systems.flatMap(q => G.rosterOf(q).map(s => s.name)); ok(names.length > 10 && new Set(names).size === names.length, 'no two ships share a name (' + names.length + ')'); const H = mk(seed); ok(H.S.map.systems.flatMap(q => H.rosterOf(q).map(s => s.name)).join() === names.join(), 'the same names in every game'); }
+  // a wreck stays out of service, also one saved without a date
+  const f = A.trafficNow(S.t).find(x => x.regular); ok(f, 'a regular ship'); A.shipFates()['wx'] = { s: f.ship, k: 'wreck', from: S.t, until: null }; let seen = 0; for (let h = 1; h < 200; h++) if (A.trafficNow(S.t + h * 180).some(x => x.ship === f.ship)) seen++; ok(seen === 0 && A.shipFates()['wx'].until > S.t + 30 * 1440, 'a wrecked ship doesn’t fly'); ok(A.trafficNow && Array.from({ length: 60 }, (_, i) => A.trafficNow(A.shipFates()['wx'].until + i * 1440)).some(L2 => L2.some(x => x.ship === f.ship)), 'and comes back repaired');
+  const cr = S.fleet[0]; if (cr) { A.renameCraft(cr.id, 'The The Debt'); ok(cr.name === 'Debt', 'the Debt'); }
+  console.log('283 fixes ok');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

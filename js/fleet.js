@@ -78,6 +78,7 @@ async function call(cfg, body) {
 
 /* a separate, frozen copy of the game engine: friends' ships load into it for viewing, never into ours */
 const SAND = { src: null };
+if (typeof setTimeout === 'function' && root.document) setTimeout(() => { if (!SAND.src) fetch('js/sim.js').then(r => r.ok ? r.text() : null).then(t => { if (t && !SAND.src) SAND.src = t; }).catch(() => {}); }, 6000);   // v0.311: fetched at the start, so an update going live while you play never mixes versions
 async function sandbox() {
   if (!SAND.src) SAND.src = await fetch('js/sim.js', { cache: 'no-store' }).then(r => r.text());
   const m = { exports: {} }; new Function('module', SAND.src)(m); return m.exports;
