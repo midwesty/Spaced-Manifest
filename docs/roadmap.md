@@ -35,7 +35,7 @@ Updated: Dec 27, 2026 (v0.314).
 3. **Hull Running small moves: say why.** Every runner gets 3 each stretch, unused ones don't carry over. They grey out for a real reason (low power, already cool, glide full, nothing carried) that only shows on hover. Show the reason on the button as the Pit does, and "Nothing useful left" when all are blocked.
 4. **The garage** (mockup approved as it is by Mat Dec 27 14:34, copy in `archive/mockups/garage_mockup.html`; runner builder first, in the prototype; Pit robots on the same screen after): live 3D runner that never leaves the view, a rail of steps you can jump between, part cards instead of dropdowns, stat bars that show the change before you commit, presets as the first step, test drive. Until then nothing may scroll back to the top on a pick.
 
-### Proposed pushes for the above (Dec 27 14:39; HOLDING, waiting for Mat's go)
+### Proposed pushes for the above (GO, Dec 27 15:33)
 - **v0.315 Matches and minor moves:** items 1 to 3 above, plus the four phone and wording fixes under Small annoyances.
 - **v0.316 The runner garage** (prototype): the approved mockup; four new presets; Skimmer, Crawler, Grinder and Bounder touched up (third color, markings, more pieces, same shapes; Mat, Dec 27); saved runners kept. **STOP: Mat and his partner test.**
 - **v0.317 The Pit locker room** (prototype only; the Robotics Bay keeps its own builder): mockup in `archive/mockups/pit/`. The sharper robot drawing is shared, so AutoMachs look better everywhere, the bay included. Eight presets, Spar, arena and fight choices, saved designs kept.
@@ -55,13 +55,13 @@ Risks: heat and battery in long phone sessions; several 3D views at once (live v
 **Mockups made Dec 27, waiting on Mat's approval** (copies in `archive/mockups/look/`): `crew.html` (13 crew today and new, on a finished Bridge) and `deck.html` (all four show ship decks, today and new). Approving them also approves losing the ink outlines.
 Learned: the new figure keeps the game's joints, so every pose and animation works unchanged; folding a deck's furniture into a few meshes means fewer separate draws than today, but about five times the triangles (441k against 91k with 83 crew), so it needs testing on a real phone.
 **Graphics setting (Mat asked for a switch back to low detail; Claude's proposal):** one set of new models with Full and Light (Light: no shadows or reflections, simpler crew); the old drawings stay behind a temporary "Classic" choice while the work is under way, then get removed so nothing has to be drawn twice. Flat 2D stays.
-**Order now (Mat, 15:29):** shared light kit, people, **deck view**, walkable rooms, then the rest.
+**Order (Mat's go, 15:33):** shared light kit (STOP), people and the character creator (STOP), aliens and mutations (STOP), deck view, walkable rooms, then the rest.
 **The people push includes** (Mat, 15:29):
 - Faces: eyes, lids, brows and mouth that follow mood and what's happening (happy, sad, angry, scared, sick, tired, in pain, laughing, talking, asleep), blinking, looking at who they're talking to. Nothing like it exists today. On the deck, a simpler version when zoomed in. Never the only sign of a mood: words stay on the card.
 - Walks: keep `gaitOf` (kids bounce, elders stoop, hurt limp, sick and sad droop, happy swing) and make them bigger.
 - Bodies: today four builds and heights 0.92 to 1.08. Add sliders: height, weight, muscle, shoulders, hips, head size; saved characters keep their look and get gentle variety. Clothes shaped from the body so everything fits.
 - Character creator rebuilt on the new figure, with the portrait icon made from the same 3D figure so they always match.
-**Aliens (proposal, waiting on Mat):** full-blooded Thallin, Cindrak and Lumari keep their own shapes (tall rooted plant, four-legged shelled bug, six-tentacled octopus), redrawn, with joints of their own so they can walk, work, sit and show feelings. Today they are the simple animal drawing, with no poses at all. Spliced with a human: human frame with their parts, as now. Two alien parents: their own shape, or Upright, as decided for v0.314. Poignant stay human-shaped. The mockup's Cindrak was the human-frame version.
+**Aliens (agreed 15:33):** full-blooded Thallin, Cindrak and Lumari keep their own shapes (tall rooted plant, four-legged shelled bug, six-tentacled octopus), redrawn, with joints of their own so they can walk, work, sit and show feelings. Today they are the simple animal drawing, with no poses at all. Spliced with a human: human frame with their parts, as now. Two alien parents: their own shape, or Upright, as decided for v0.314. Poignant stay human-shaped. The mockup's Cindrak was the human-frame version.
 **Menus:** mock up at their own stop, once the 3D they sit around is settled.
 
 ## The overnight run (Mat's idea, Dec 27 14:12; to scope with him, not greenlit)

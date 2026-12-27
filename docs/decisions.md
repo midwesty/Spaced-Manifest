@@ -78,7 +78,10 @@ How to keep it:
 - **Tutorial films:** straightforward, a little goofy and entertaining.
 - **New look approved for the whole game (15:29)**, from the crew and deck mockups, losing the black ink outlines. *Replaces:* the cel-shaded look from v0.3. *Why:* people, clothes and rooms read much better, and it's closer to a professional game.
 - **The deck view moves up to right after people.**
-- **Mat leans toward one set of models only** (the new one); Full versus Light still being talked out.
+- **GO at 15:33** for the graphics roadmap in order, stopping at each STOP or if a question comes up.
+- **One set of models, the new ones.** A Light switch in Settings only turns off shadows and reflections and simplifies shapes. No Classic option; a restore point covers going back. *Why:* nothing has to be drawn twice.
+- **Full-blooded Thallin, Cindrak and Lumari keep their own non-human shapes**, with joints and feelings of their own; spliced bodies as decided for v0.314. Aliens and mutations are their own push between people and the deck view.
+- **Saved crew get gently varied body shapes** (faces, hair and clothes kept); captains are left alone.
 - **Faces show feelings and moods, and what someone is doing**; walks keep showing age, mood and sickness. **More body variety** (heavier, thinner, taller, shorter), with the character creator rebuilt in the new 3D at the same time.
 - **An overnight run** of tutorial films and CAM answers is Mat's idea for a night he can't test; scope it with him first.
 
