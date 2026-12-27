@@ -1377,7 +1377,7 @@
    "id": "panel:tankplan",
    "cat": "crew",
    "title": "Planning a child",
-   "text": "Choose which parent each part comes from, or leave it to chance. A choice usually comes out that way, not always, and a better lab makes it surer. The further apart the two parents are, the lower the odds of it taking. The embryo scan tells you roughly what's coming.",
+   "text": "Choose which parent each part comes from, or leave it to chance. A choice usually comes out that way, not always, and a better lab makes it surer. The further apart the two parents are, the lower the odds of it taking. The embryo scan tells you roughly what's coming. Two parents who aren’t human-shaped have a child with their own kind of body; tick Upright body for two arms and two legs, at an extra cost.",
    "_placeholder": true
   },
   {

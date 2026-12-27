@@ -84,6 +84,7 @@ How to keep it:
 - Every spliced child: living donors aboard decide first, else the Wardroom. A couple takes their child home. The captain is asked. Children already with a parent stay.
 - Alien shapes for alien × alien; Upright costs extra. Other shapes wear no clothes for now; trials, monsters and altered clothes for them come later.
 - The helm bar becomes a pill in empty space; nothing else may move.
+- **Claude's calls while building (Mat to confirm or change):** a station moving itself still creeps along, relays are for its craft; donors answer in 1 to 4 days, the captain has 14 and no answer means no; three or more children at home halves the odds; a donor who said no can still be picked as guardian; couriers are never raided, craft can lose cargo but never the craft or its crew.
 
 ### Dec 27, 2026 (Mat testing v0.305)
 - **Put the five exposure fixes on the roadmap,** plus whatever else turned up in the same talk ("Animals and labs, round two"). Greenlit 9:47.

@@ -9,8 +9,9 @@ function make(C) {
   const roll = k => mix(C.hash(C.S.seed + ':ward:' + day() + ':' + k));
   const ABOARD = ['active', 'reviving', 'mission', 'leave'], near = q => !!q && !q.guest && ABOARD.includes(q.state), set = () => { const S = C.S; if (!S.wards) S.wards = { ask: true, reqs: [] }; if (!S.wards.reqs) S.wards.reqs = []; return S.wards; };
   const minor = p => !!p && !p.robot && !p.isCaptain && !p.guest && C.ageOf(p) < 18;
+  const raising = p => (p.parents || []).filter(id => !(p.donors || []).includes(id));   // v0.314: a donor gave their DNA to a tank child, and isn't raising them
   /* a child with no living parent aboard: none at all, or theirs are asleep, on another ship, or in a colony */
-  const alone = p => minor(p) && ABOARD.includes(p.state) && !(p.parents || []).some(id => near(per(id)));
+  const alone = p => minor(p) && ABOARD.includes(p.state) && !raising(p).some(id => near(per(id)));
   const guardsOf = p => (p && on() ? (p.guards || []).map(per).filter(near) : []);
   const inCare = q => (q.guardOf || []).map(per).filter(k => near(k) && minor(k) && (k.guards || []).includes(q.id));
   const taken = p => !!p.takenIn && guardsOf(p).length > 0;
@@ -37,10 +38,25 @@ function make(C) {
   function endGuard(kidId) { const k = per(kidId); if (!k || !(k.guards || []).length) return 'They have no guardian.'; const L = guardsOf(k); for (const o of L) { o.guardOf = (o.guardOf || []).filter(x => x !== k.id); C.moodlet(o, 'No longer looking after ' + first(k), -8, 8, k.id); } C.moodlet(k, 'Lost my guardian', -12, 10); k.volAfter = day() + X().restDays; delete k.guards; delete k.takenIn; delete k.guardSince; set().reqs = set().reqs.filter(r => r.kid !== k.id); C.log('🤝 ' + full(k) + ' no longer has a guardian. The staff will look after them until someone steps up.', 'info'); C.rehome(); return ''; }
 
   /* ---------- volunteers: someone the child already spends time with ---------- */
-  const kin = (k, q) => (k.family || []).some(f => f && f.id === q.id) || (q.family || []).some(f => f && f.id === k.id);
+  const kin = (k, q) => !(k.donors || []).includes(q.id) && ((k.family || []).some(f => f && f.id === q.id) || (q.family || []).some(f => f && f.id === k.id));
   function suits(k, q) { const b = bond(k, q); return b.a + b.f + (kin(k, q) ? 60 : 0) + (C.trait(q, 'kindness') - 50) / 2 + (['run_creche', 'childcare', 'teach_class'].includes(q.duty) ? 10 : 0) - inCare(q).length * 15; }
   function candidates(k) { return C.awake().filter(q => q !== k && !guardWhy(k.id, q.id)).sort((a, b) => suits(k, b) - suits(k, a) || (a.id < b.id ? -1 : 1)); }
-  function volunteer(k) { if (k.volAfter > day() || day() - Math.floor((k.aloneSince || C.S.t) / DAY) < X().waitDays) return; const q = candidates(k).find(q => !q.isCaptain && (kin(k, q) || (bond(k, q).a >= X().volunteer.a && bond(k, q).f >= X().volunteer.f))); if (q && roll('vol:' + k.id) < X().volunteer.chance) setGuard(k.id, q.id, 'offer'); }
+  function volunteer(k) { if (k.donorAsk || k.volAfter > day() || day() - Math.floor((k.aloneSince || C.S.t) / DAY) < X().waitDays) return; const q = candidates(k).find(q => !q.isCaptain && (kin(k, q) || (bond(k, q).a >= X().volunteer.a && bond(k, q).f >= X().volunteer.f))); if (q && roll('vol:' + k.id) < X().volunteer.chance) setGuard(k.id, q.id, 'offer'); }
+
+  /* ---------- v0.314: grown in a tank: whose child is it? A couple takes theirs home. Any other donor aboard gets a few days to decide; if nobody says yes, it's the Wardroom ---------- */
+  const donorX = () => X().donors || { odds: 0.5, kind: 0.25, cold: 0.3, days: [1, 4], captainDays: 14, full: 3 }, donorOdds = q => { const t = C.trait(q, 'kindness'), O = donorX(), n = (q.children || []).map(per).filter(k => minor(k) && near(k) && raising(k).includes(q.id)).length + inCare(q).length; return clamp(O.odds + (t >= 50 ? (t - 50) / 50 * O.kind : (t - 50) / 50 * O.cold), 0.05, 0.95) * (n >= O.full ? 0.5 : 1); };
+  function tankBorn(k, a, b) {
+    if (!on() || !k) return; const L = [a, b].filter(Boolean), can = q => near(q) && !q.robot && C.ageOf(q) >= 18; if (a && b && a.partner === b.id && (can(a) || can(b))) return;   // together: the child goes home with them
+    k.donors = L.map(q => q.id); k.donorAsk = L.filter(can).map(q => ({ id: q.id, by: day() + (q.isCaptain ? donorX().captainDays : donorX().days[0] + Math.floor(roll('ask:' + k.id + q.id) * (donorX().days[1] - donorX().days[0] + 1))) }));
+    for (const q of L) { for (const r of [C.relOf(q, k), C.relOf(k, q)]) { r.st = 'family'; r.a = 5; r.f = 0; } if (q.moodlets) q.moodlets = q.moodlets.filter(m => !(m.text === 'New baby' && m.src === k.id) && !(m.text === 'New baby' && m.who === k.id)); }
+    if (!k.donorAsk.length) delete k.donorAsk; C.log(k.donorAsk ? '👶 ' + k.donorAsk.map(x => full(per(x.id))).join(' and ') + ' will decide about ' + full(k) + ' in the next few days. The staff have them until then.' : '👶 ' + full(k) + ' is a ward of the ship: neither parent is aboard to raise them.', 'info'); C.rehome(); }
+  function donorSays(kidId, id, yes) {
+    const k = per(kidId), q = per(id); if (!k || !q || !(k.donors || []).includes(id)) return 'Nothing to decide.'; k.donorAsk = (k.donorAsk || []).filter(x => x.id !== id); if (!k.donorAsk.length) delete k.donorAsk;
+    if (yes) { k.donors = k.donors.filter(x => x !== id); if (!k.donors.length) delete k.donors; for (const o of guardsOf(k)) if (o !== q) { o.guardOf = (o.guardOf || []).filter(x => x !== k.id); k.raisedBy = [...new Set((k.raisedBy || []).concat(o.id))]; } delete k.guards; delete k.guardSince; delete k.takenIn; tie(k, q, 60); C.moodlet(q, 'Took ' + first(k) + ' home', 18, 14, k.id); C.moodlet(k, 'I have a family', 14, 14, q.id); C.plog(q, 'Said yes to raising ' + full(k) + '.'); const t = full(q) + ' looked at ' + full(k) + ' for a long time, and took them home.'; C.story(t, [q.id, k.id], 'warm'); C.log('🏠 ' + t, 'good'); }
+    else { C.plog(q, 'Said no to raising ' + full(k) + '.'); if (C.trait(q, 'kindness') >= 55) C.moodlet(q, 'I couldn’t take ' + first(k) + ' home', -5, 8, k.id); C.log('👶 ' + full(q) + ' won’t be raising ' + full(k) + '.' + (alone(k) && !k.donorAsk ? ' They’re a ward of the ship now, and need a guardian.' : ''), 'info'); }
+    C.rehome(); return ''; }
+  const donorWaiting = () => (on() ? kids().filter(k => k.donorAsk).flatMap(k => k.donorAsk.filter(x => per(x.id) && per(x.id).isCaptain).map(x => ({ kid: k, q: per(x.id), left: Math.max(0, x.by - day()) }))) : []);
+  function donorDay() { for (const k of C.order().filter(q => q.donorAsk)) for (const x of k.donorAsk.slice()) { const q = per(x.id); if (!q || !near(q) || k.state === 'dead') { k.donorAsk = k.donorAsk.filter(y => y !== x); if (!k.donorAsk.length) delete k.donorAsk; continue; } if (day() < x.by) continue; donorSays(k.id, x.id, !q.isCaptain && !C.inBrig(q) && roll('yes:' + k.id + q.id) < donorOdds(q)); } }
 
   /* ---------- taking a child in for good: they ask, the captain answers ---------- */
   function askWhy(k) { const g = guardsOf(k); if (!on() || !alone(k) || !g.length || k.takenIn) return 'no'; if (g.some(q => q.isCaptain)) return ''; const b = bond(k, g[0]); return b.a >= X().adopt.a && b.f >= X().adopt.f && C.S.t - (k.guardSince || C.S.t) >= X().adopt.days * DAY && !(k.adoptAfter > day()) ? '' : 'Not close enough yet.'; }
@@ -62,7 +78,7 @@ function make(C) {
     if (L.length === k.guards.length) return; const lost = k.guards.filter(id => !L.some(q => q.id === id)); k.raisedBy = [...new Set((k.raisedBy || []).concat(lost.filter(id => per(id))))]; k.guards = L.map(q => q.id);
     if (!L.length) { delete k.guards; delete k.takenIn; delete k.guardSince; k.volAfter = day() + X().restDays; C.moodlet(k, 'My guardian is gone', -14, 14); C.log('🧸 ' + full(k) + ' has lost their guardian. The staff will look after them until someone steps up.', 'info'); C.rehome(); } }
   function wardDay() {
-    if (!on()) return; const S = C.S, M = X().mood, St = staff(), all = C.order().filter(p => p.guards && ABOARD.includes(p.state)); set(); for (const k of all) clean(k);
+    if (!on()) return; donorDay(); const S = C.S, M = X().mood, St = staff(), all = C.order().filter(p => p.guards && ABOARD.includes(p.state)); set(); for (const k of all) clean(k);
     const W = wards(), night = {}; S.wardNight = null;
     if (C.okRooms('wardroom').length && W.length) { const g = W.flatMap(guardsOf).filter(q => q.state === 'active' && !q.isCaptain), P = St.length ? St : g; if (P.length) S.wardNight = P[day() % P.length].id; }
     for (const k of kids()) { const w = isWard(k), g = guardsOf(k); if (!alone(k)) { delete k.aloneSince; continue; } if (k.aloneSince == null) k.aloneSince = S.t;
@@ -87,7 +103,7 @@ function make(C) {
     return null; }
   function follow(q) { return inCare(q).filter(k => k.takenIn && alone(k) && !guardsOf(k).some(g => g !== q)); }   // children who go where this guardian goes
   function summary() { const K = kids(); return { kids: K, wards: K.filter(isWard), taken: K.filter(p => taken(p) && alone(p)), room: C.okRooms('wardroom').length, night: C.S.wardNight ? per(C.S.wardNight) : null, staff: staff(), school: school(), reqs: requests(), ask: set().ask !== false }; }
-  return { on, isWard, alone, taken, guardsOf, inCare, raised, bonded, bond, guardWhy, setGuard, endGuard, candidates, suits, takeIn, answer, requests, setRule, askWhy, wardDay, lesson, school, act, follow, summary, bestSkill };
+  return { raising, tankBorn, donorSays, donorWaiting, donorOdds, on, isWard, alone, taken, guardsOf, inCare, raised, bonded, bond, guardWhy, setGuard, endGuard, candidates, suits, takeIn, answer, requests, setRule, askWhy, wardDay, lesson, school, act, follow, summary, bestSkill };
 }
 if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.WARDKIT = make;
 })(typeof window !== 'undefined' ? window : globalThis);

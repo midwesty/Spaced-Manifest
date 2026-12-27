@@ -695,3 +695,16 @@ Build order and check-ins are in docs/roadmap.md ("Dec 18 (2)"). Everything belo
 - **DNA:** `S.genes['monster:' + id]`, beside `person:`. `dnaDay` skips monsters, so the original is never overwritten. `hatch()` puts a clone in a cell at 50%.
 - **Older saves:** `check()` on load fills `S.volAsk` once (`S.volOk`); new games set `volOk` at the start. People on the list are left alone until there's an answer.
 - **Animals:** a caught breakout goes to `S.caged` (sell, study, back to its herd).
+
+## Relays at a station's helm, and the pill (v0.311)
+A station, seed ship or headquarters ship has no fleet link of its own, so `feedPull()` in ui.js hands it `S.extRelay` ({code, pts}) from our ship's `relayShare()`. `relayPoints()` adds those. `OWNMOVE` keeps a station's own travel slow. `helmBar()` measures the gap in the top row and only sits there if it fits; otherwise it's a slim row underneath. Regular ships are named once per galaxy (`FLEETNAMES`), in the same order in every game.
+
+## One people search (v0.312)
+`finderMore(key, list)` draws the filters, `finderMatch` and `finderHit` apply them, one handler (`data-fx`) looks after every copy. `peoplePicker` uses them for every picker. `whoBtn()` beside a dropdown of people opens the full picker and puts the choice back.
+
+## Supplies out of a station (v0.313)
+`js/supply.js` (`SIM.supply`), `js/ui/supply.js`, numbers in `data/fleet.json` → supply. The flight (`S.supply`) lives in our own save; the station only lends goods, fuel and craft (`lend`, `unlend`, `c.supBack`). Four carriers: station, based, ours, courier. `step()` runs hourly. Test 284 adds up every resource before and after each kind of trip; keep it passing.
+
+## Tank children and body shapes (v0.314)
+- `k.donors` = parents who gave DNA but aren't raising the child; `WD.raising(p)` = the rest. Anything about living together uses `raising`, family trees use `parents`. `k.donorAsk` holds who is still deciding; `donorDay` settles it.
+- `p.blend.own` = a mixed body in its own shape. `humanBody()` is false for it. `BOD.creature(p)` (`SIM.creatureLook`) builds the picture: body from the torso part, limbs from the legs part, head features from the head. `made.up` or `plan.up` = Upright.

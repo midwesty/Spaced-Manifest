@@ -2347,8 +2347,8 @@ document.addEventListener('webglcontextlost', e => { if (e.target && e.target.is
 function pic(p, size, dead) {
   if (p && p.robot && typeof amSVG === 'function') return amSVG(amBuildOf(p), size);   // v0.260: AutoMachs look like themselves everywhere
   if (!(SIM.isAlien(p) && !SIM.humanBody(p))) return portrait(p.look, size, dead === undefined ? p.state === 'dead' : dead, mutMap(p));
-  const P0 = D.peoples.peoples.find(x => x.id === p.species), ms = SIM.mutations(p), ML = ms.length && D.mutationLooks.types[ms[0].m.type];
-  const svg = creatureSVG({ look: P0.look, hues: [P0.hues[0], ML ? ML.glow : P0.hues[1]], size: 2, known: 3, desc: nameFor(p) }, size);
+  const P0 = D.peoples.peoples.find(x => x.id === p.species), ms = SIM.mutations(p), ML = ms.length && D.mutationLooks.types[ms[0].m.type], CL = SIM.creatureLook ? SIM.creatureLook(p) : P0;   // v0.314: a body of more than one people, in its own shape
+  const svg = creatureSVG({ look: CL.look, hues: [CL.hues[0], ML ? ML.glow : CL.hues[1]], size: 2, known: 3, desc: nameFor(p) }, size);
   return `<span class="portrait alienpic" role="img" aria-label="${esc(nameFor(p) + ', one of ' + P0.name + (ms.length ? ', with body changes' : ''))}" style="display:inline-block${p.state === 'dead' ? ';opacity:.5;filter:grayscale(1)' : ''}">${svg}</span>`;
 }
 function creatureSVG(sp, size) {
@@ -4976,7 +4976,7 @@ function familyRows(p) {
   let h = '';
   if (p.partner || p.pstat === 'widowed') h += `<span>Partner</span><span>${p.pstat === 'widowed' ? 'Widowed' : (p.pstat === 'married' ? '💍 Married to ' : p.engaged ? '💍 Engaged to ' : '♥ Seeing ') + link(p.partner)}${p.engaged ? ' · wedding on day ' + (p.engaged + 1) : ''}${p.pregUntil ? ' · 🍼 expecting' : ''}</span>`;
   const kids = (p.children || []).filter(id => S.people[id]); if (kids.length) h += `<span>Children</span><span>${kids.map(link).join(', ')}</span>`;
-  const par = (p.parents || []).filter(id => S.people[id]); if (par.length) h += `<span>Parents</span><span>${par.map(link).join(', ')}</span>`;
+  const par = (p.parents || []).filter(id => S.people[id]); if (par.length) h += `<span>Parents</span><span>${par.map(id => link(id) + ((p.donors || []).includes(id) ? ' <span class="muted">(donor)</span>' : '')).join(', ')}</span>`;
   if (p.innate && p.innate.length) h += `<span>Born with</span><span class="ok">Tolerance to ${esc(p.innate.map(t => (D.exposures.types.find(x => x.id === t) || {}).name || t).join(', '))}</span>`;
   return h;
 }

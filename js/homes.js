@@ -11,7 +11,7 @@ function make(C) {
   const H = () => { const S = C.S; if (!S.homes) S.homes = { open: true, late: 'wait', rates: {} }; const R = S.homes.rates, X = (D() || {}).rates || {}; for (const k in X) if (R[k] == null) R[k] = X[k].default; return S.homes; };
   const rate = k => H().rates[k] || 0, rooms = k => C.okRooms(k), capOf = r => Math.max(1, Math.round((r.size || 1) * 4)), cap = k => rooms(k).reduce((a, r) => a + capOf(r), 0);
   const own = () => C.awake(), child = p => C.ageOf(p) < 18, res = p => !p.isCaptain && C.svcOf(p) !== 'fleet';
-  const parentOf = p => (p.parents || []).map(per).find(q => q && ['active', 'reviving', 'mission', 'leave'].includes(q.state));
+  const parentOf = p => (p.parents || []).filter(id => !(p.donors || []).includes(id)).map(per).find(q => q && ['active', 'reviving', 'mission', 'leave'].includes(q.state));
 
   /* ---------- who lives where: worked out fresh, in the same order every time ---------- */
   function plan() {

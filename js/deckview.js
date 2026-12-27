@@ -295,7 +295,7 @@ function create(container, opts) {
       const mz = {}; for (const x of SIM.mutations(p)) mz[x.zone] = { type: x.m.type, tier: x.m.tier };
       let f; if (p.robot && root.V3D.robot) { const F = SIM.amFrame(p.robot.frame) || {}, pt = sl => { const x = SIM.amPart((p.robot.parts || {})[sl]); return x ? x.look : null; }, X = SIM.amStats({ frame: p.robot.frame, parts: p.robot.parts }) || {}, pm = D.hullParts.paint, hex = (k, i) => { const c = (pm[k] || []).find(q => q.id === (S.paint || {})[k]) || (pm[k] || [])[i || 0]; return c ? c.hex : '#8e938a'; };
         f = root.V3D.robot({ shape: F.shape, height: (F.height || 1) * 1.15, legs: pt('legs'), arms: pt('arms'), head: pt('head'), extra: pt('extra'), colors: X.colors || [hex('main'), hex('trim')] }); }
-      else if (SIM.isAlien(p) && !SIM.humanBody(p)) { const P0 = D.peoples.peoples.find(x => x.id === p.species), ms = SIM.mutations(p), ML = ms.length && D.mutationLooks.types[ms[0].m.type]; f = root.V3D.creature(P0.look, [P0.hues[0], ML ? ML.glow : P0.hues[1]], 2); f.scale.multiplyScalar(1.6); }
+      else if (SIM.isAlien(p) && !SIM.humanBody(p)) { const P0 = D.peoples.peoples.find(x => x.id === p.species), ms = SIM.mutations(p), ML = ms.length && D.mutationLooks.types[ms[0].m.type]; const CL = SIM.creatureLook ? SIM.creatureLook(p) : P0; f = root.V3D.creature(CL.look, [CL.hues[0], ML ? ML.glow : CL.hues[1]], 2); f.scale.multiplyScalar(1.6); }
       else f = root.V3D.person(SIM.outfitOf ? SIM.outfitOf(p).look : p.look, mz, D.mutationLooks);
       if (SIM.ageOf) { const ag = SIM.ageOf(p); if (ag < 18) f.scale.multiplyScalar(ag < 3 ? 0.4 : ag < 13 ? 0.6 : 0.85); }
       scene.add(f); f.visible = here;

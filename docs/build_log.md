@@ -1,5 +1,15 @@
 # Build log
 
+## v0.314.0 — spliced children (Dec 27, 2026)
+- **Whose child is it?** A couple takes their tank child home. Any other parent aboard gets a few days to decide: about half say yes, kind people more often, cold ones less. If it's your captain's DNA, the game asks you.
+- **If nobody says yes, the child is a ward of the ship.** The staff look after them until someone becomes their guardian. The parents still show on their page, marked as donors.
+- Children who already live with a parent stay where they are.
+- **Two alien parents have an alien-shaped child:** pick the body shape, limbs, head, colors and insides from either one, or leave it to chance.
+- **Upright body** is a tick box when both parents are alien: two arms and two legs, for 2 more exotics and lower odds. A child with a human parent is always upright, as before.
+- Tanks already growing a child keep the body they showed when you started.
+- Alien-shaped bodies don't wear clothes yet, and can't join trials or go Volatile for now.
+- Fixed: friends viewing your ship saw children of mixed peoples as one people.
+
 ## v0.313.0 — supplies by ship (Dec 27, 2026)
 - **Supplies out of a station now need something to carry them.** Pick the station's own craft, one of ours based there, or one from our ship, each with its real speed, room and fuel.
 - **Relays count both ways:** about 6 hours to anywhere with a relay, your ship included if it carries one. Without a relay, a craft with a jump drive still makes the trip at its own pace.
