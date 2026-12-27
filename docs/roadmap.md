@@ -28,6 +28,13 @@ Updated: Dec 26, 2026 (v0.305).
 7. **Stations don't know our relays** (bug, checked): `relayPoints()` reads the station's own list, and a station never gets our ship's or the fleet's relays (`S.fh` is empty there). So from the helm of a station (seed ships and headquarters ships too) every trip out is a slow flight, while the way back hops. Photo: Draane 11.3 days there, 6 hours back. Feed it the list like `extPull`.
 8. Small, from the photos: "the The Debt" and "The The Debt"; a stray full stop before "Room for"; babies listed under Who goes on a rescue.
 
+**Mat, 12:03 (still on hold):**
+- Alien-shaped children can join trials and turn into monsters too: yes, as a later step. For now other body shapes simply don't need clothes; altering clothes to fit other shapes is a later roadmap item, done with that step.
+- Supplies: stations and other ships have fleets of their own and can send a craft without a relay, at normal flight time, if it has a jump drive. The hired courier is good as a second option.
+- Children who already live with a parent stay put: yes.
+- **The yellow helm bar** (at the helm of a station, seed ship or headquarters ship) is too wide. He wants it small, in empty space, and **nothing else may move or change size**. Claude's proposal: a small amber pill in the empty middle of the top row, beside the day and captain, with the vessel's name, Back to my ship, and a number when home needs you; tap for the rest (needs, history, Break it up here). Narrow screens keep a slim row, because there's no gap up there.
+- **Duplicate ship names** (checked): two separate things. Names come from 16 × 16 words picked per system, so different ships do share names. And a wrecked ship isn't taken out of service: `raidOutcome` adds a list (`survivorDays` is [low, high]) to a number, so the end date is broken and the ship keeps flying and can be wrecked again. Fix both: unique names per galaxy (keep existing ships' names where possible, same in every fleet game), and a proper end date.
+
 ## Small annoyances (fix as we go)
 - Phone: the 8× speed button wraps onto its own row.
 - Phone: the first tip covers CAM's walkthrough card on a new game, and the ship starts below the fold.
