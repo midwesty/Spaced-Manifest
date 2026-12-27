@@ -1895,7 +1895,7 @@ def seg_fleet(pg, name):
             pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)
             if pg.locator('[data-stdrop]').count():
                 pg.locator('[data-stdrop]').first.click(); pg.wait_for_timeout(400)
-                if pg.locator('#drgo').count(): pg.fill('#drn', '40'); pg.click('#drgo'); pg.wait_for_timeout(500)
+                if pg.locator('#sugo').count(): pg.fill('[data-sun="0"]', '40'); pg.locator('.suopt input').last.check(); pg.wait_for_timeout(300); pg.click('#sugo'); pg.wait_for_timeout(700)
             pg.screenshot(path=f'{SHOTS}/{name}_21_station_helm_comms.png', full_page=True)
         # v0.98.2: the station setting and the two rescue buttons, at the helm
         pg.click('[data-tab="menu"]'); pg.wait_for_timeout(300); pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
@@ -1927,7 +1927,7 @@ def seg_fleet(pg, name):
         if pg.locator('#helmgo').count() < 1: errors.append(f'{name}: an urgent call to our own ship did not reach the station helm')
         else:
             if not pg.evaluate('UI_DEBUG.paused'): errors.append(f'{name}: an urgent call to our own ship did not pause the game at the helm')
-            shot_el(pg, '#helmbar', path=f'{SHOTS}/{name}_48_helm_ship_alert.png'); pg.click('#helmok'); pg.wait_for_timeout(300)
+            shot_el(pg, '#helmbar', path=f'{SHOTS}/{name}_48_helm_ship_alert.png'); pg.click('#helmmore > summary'); pg.wait_for_timeout(200); pg.click('#helmok'); pg.wait_for_timeout(300)
         pg.evaluate("(() => { const H = UI_DEBUG.T.home(); H.S.distress = (H.S.distress || []).filter(d => d.id !== 'rdHELM'); })()")
         # v0.110.1: station saves are packed small; a station too big to share never traps you at the helm
         pg.evaluate("UI_DEBUG.T.saveHelm()"); pg.wait_for_timeout(1500)
@@ -2095,13 +2095,23 @@ def seg_fleet(pg, name):
     stt = pg.locator('[data-ststat]').first.inner_text() if pg.locator('[data-ststat]').count() else ''
     if 'awake' not in stt: errors.append(f'{name}: no station status line ({stt})')
     if pg.locator('[data-stdrop]').count():
-        d0 = pg.evaluate('(SIM.S.drops || []).length'); pg.locator('[data-stdrop]').first.click(); pg.wait_for_selector('#drgo'); pg.select_option('#drw', 'water'); pg.fill('#drn', '50'); pg.click('#drgo'); pg.wait_for_timeout(3000)
-        if pg.evaluate('(SIM.S.drops || []).length') != d0 + 1: errors.append(f'{name}: a remote supply drop did not go out (' + pg.inner_text('#drm') if pg.locator('#drm').count() else '' + ')')
+        d0 = pg.evaluate("SIM.S.log.filter(l => /30 water/.test(l.text)).length"); pg.evaluate("SIM.econ().treasury = Math.max(SIM.econ().treasury, 5000)"); pg.locator('[data-stdrop]').first.click(); pg.wait_for_selector('#sugo'); pg.wait_for_timeout(1500); pg.select_option('[data-suw="0"]', 'water'); pg.fill('[data-sun="0"]', '30'); pg.keyboard.press('Tab'); pg.wait_for_timeout(300)
+        if pg.locator('.suopt').count(): pg.locator('.suopt input').last.check(); pg.wait_for_timeout(300)   # v0.313: the hired courier is always there
+        pg.screenshot(path=f'{SHOTS}/{name}_supply.png'); pg.click('#sugo')
+        for _ in range(30):   # the station answers through the hub; slow machines need a moment
+            pg.wait_for_timeout(500)
+            if not pg.locator('#sugo').count(): break
+        if pg.evaluate("SIM.S.log.filter(l => /30 water/.test(l.text)).length") <= d0: errors.append(f'{name}: a remote supply drop did not go out (' + (pg.inner_text('.sheet')[-300:] if pg.locator('.sheet').count() else '') + ')')
         if pg.locator('.sheet').count(): pg.keyboard.press('Escape')
     else: errors.append(f'{name}: no Supply my colonies order on the station card')
     if pg.locator('[data-stships]').count():   # v0.149: supplies from the station to our own ship
-        d0 = pg.evaluate('(SIM.S.drops || []).filter(d => d.ship).length'); f0 = pg.evaluate('SIM.S.res.water'); pg.locator('[data-stships]').first.click(); pg.wait_for_selector('#sdgo'); pg.select_option('#sdw', 'water'); pg.fill('#sdn', '30'); pg.click('#sdgo'); pg.wait_for_timeout(3000)
-        if pg.evaluate('(SIM.S.drops || []).filter(d => d.ship).length') != d0 + 1 and pg.evaluate('SIM.S.res.water') < f0 + 30: errors.append(f'{name}: supplies to our ship did not go out (' + (pg.inner_text('#sdm') if pg.locator('#sdm').count() else '') + ')')
+        d0 = pg.evaluate("SIM.S.log.filter(l => /30 water/.test(l.text)).length"); pg.evaluate("SIM.econ().treasury = Math.max(SIM.econ().treasury, 5000)"); pg.locator('[data-stships]').first.click(); pg.wait_for_selector('#sugo'); pg.wait_for_timeout(1500); pg.select_option('[data-suw="0"]', 'water'); pg.fill('[data-sun="0"]', '30'); pg.keyboard.press('Tab'); pg.wait_for_timeout(300)
+        if pg.locator('.suopt').count(): pg.locator('.suopt input').last.check(); pg.wait_for_timeout(300)   # v0.313: the hired courier is always there
+        pg.screenshot(path=f'{SHOTS}/{name}_supply.png'); pg.click('#sugo')
+        for _ in range(30):   # the station answers through the hub; slow machines need a moment
+            pg.wait_for_timeout(500)
+            if not pg.locator('#sugo').count(): break
+        if pg.evaluate("SIM.S.log.filter(l => /30 water/.test(l.text)).length") <= d0: errors.append(f'{name}: supplies to our ship did not go out (' + (pg.inner_text('.sheet')[-300:] if pg.locator('.sheet').count() else '') + ')')
         if pg.locator('.sheet').count(): pg.keyboard.press('Escape')
     else: errors.append(f'{name}: no Supply my ships order on the station card')
     # v0.153: send a captured ship somewhere else

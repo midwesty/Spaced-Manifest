@@ -524,6 +524,7 @@
   "careAt": 55
  },
  "fns": {
+  "payCourier": "charter",
   "sellGood": "trade",
   "buyGood": "trade",
   "tradeWith": "trade",

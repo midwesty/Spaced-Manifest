@@ -15,10 +15,11 @@ import { monsterItems, monsterLine, monsterWatch } from './ui/monsters.js';
 import { initPens, penInbox } from './ui/pens.js';
 import { openHullRun, openProtoPit, openProtos, openScrapPit } from './ui/racing.js';
 import { recHallHTML, recordsHTML, wireRecords } from './ui/records.js';
+import { openSupply } from './ui/supply.js';
 import { initTank, mixRowsHTML } from './ui/tank.js';
 import { mutAttention, perkText, viewMutations } from './ui/trials.js';
 import { guardRowsHTML, initWards, kidsCardHTML, wardItems, wireKids } from './ui/wards.js';
-export { $, CR, D, HOME, S, SIM_sys, UI, announce, bar, closeSheet, consequences, creatureSVG, deckName, esc, favBtn, fitMark, fleetLive, focusSel, goTo, isWide, linkNames, mainMenu, mpLeave, mpMail, mpMe, mpPoke, nameFor, nowText, openMarket, openPerson, openSheet, openStaffPicker, openVault, openVenue, personCols, pic, pickOneButton, pkReg, renderAll, renderGame, renderMain, save, saveSettings, setSides, stateText, tip, toast, traitsHTML, whoBtn };
+export { $, CR, D, HOME, S, SIM_sys, UI, announce, atHelm, bar, closeSheet, consequences, creatureSVG, deckName, engineFor, esc, favBtn, fitMark, fleetLive, fleetSendGift, focusSel, goTo, herdLabel, isWide, legTime, linkNames, mainMenu, mpLeave, mpMail, mpMe, mpPoke, nameFor, nowText, openMarket, openPerson, openSheet, openStaffPicker, openVault, openVenue, otherShips, personCols, pic, pickOneButton, pkReg, renderAll, renderGame, renderMain, save, saveSettings, setSides, shipName, stateText, stationData, stationList, tip, toast, traitsHTML, whoBtn, withStation };
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
@@ -6642,7 +6643,7 @@ function viewFleetComms(m) {
   const post = () => { const t = msgIn.value.trim().slice(0, G.messageMax); if (!t) return; F.outbox.push({ kind: 'chat', text: t }); UI.flDraft = ''; FST.next = 0; AUDIO.play('click'); renderMain(); focusSel('#flmsgin'); fleetSync(); };
   $('#flpost').onclick = post; msgIn.onkeydown = e => { if (e.key === 'Enter') post(); };
   m.querySelectorAll('[data-flsend]').forEach(b => b.onclick = () => openGiftSheet(b.dataset.flsend));
-  m.querySelectorAll('[data-mysupply]').forEach(b => b.onclick = () => { const st = stationList(true).find(x => x.id === STA.id); if (st) openShipDrop(st, 'me'); else toast('Open the station’s card in Comms → Stations.'); });
+  m.querySelectorAll('[data-mysupply]').forEach(b => b.onclick = () => { const st = stationList(true).find(x => x.id === STA.id); if (st) openSupply(st, 'ship'); else toast('Open the station’s card in Comms → Stations.'); });
   m.querySelectorAll('[data-flgale]').forEach(b => b.onclick = () => { UI.tab = 'log'; UI.logSeg = 'paper'; UI.galeFleet = true; UI.galeShip = b.dataset.flgale; renderAll(); focusSel('#paperhead'); });
   m.querySelectorAll('[data-flview]').forEach(b => b.onclick = () => openArrivalFiles(b.dataset.flview));
   m.querySelectorAll('[data-flvisit]').forEach(b => b.onclick = () => openShipVisit(b.dataset.flvisit, `[data-flvisit="${b.dataset.flvisit}"]`));
@@ -7270,8 +7271,8 @@ function wireStations(m) {
   m.querySelectorAll('[data-sthall]').forEach(b => b.onclick = () => { const st = stationList().find(x => x.id === b.dataset.sthall); if (st) openHall(st); });
   m.querySelectorAll('[data-stbank]').forEach(b => b.onclick = () => { const st = stationList().find(x => x.id === b.dataset.stbank); if (st) openBank(st); });
   m.querySelectorAll('[data-streqs]').forEach(box => { const X = stationEngine(box.dataset.streqs); if (X) wireReqs(box, X, () => { saveKept(box.dataset.streqs); renderAll(); }); });
-  m.querySelectorAll('[data-stdrop]').forEach(b => b.onclick = () => { const st = stationList().find(x => x.id === b.dataset.stdrop); if (st) openDrop(st); });
-  m.querySelectorAll('[data-stships]').forEach(b => b.onclick = () => { const st = stationList().find(x => x.id === b.dataset.stships); if (st) openShipDrop(st); });
+  m.querySelectorAll('[data-stdrop]').forEach(b => b.onclick = () => { const st = stationList().find(x => x.id === b.dataset.stdrop); if (st) openSupply(st, 'col'); });
+  m.querySelectorAll('[data-stships]').forEach(b => b.onclick = () => { const st = stationList().find(x => x.id === b.dataset.stships); if (st) openSupply(st, 'ship'); });
   m.querySelectorAll('[data-sthop]').forEach(b => b.onclick = () => { const st = stationList().find(x => x.id === b.dataset.sthop); if (!st) return; const E = engineFor(st.id), mv = (E && E.stationMove ? E.stationMove() : null) || (fleetStNotes()[st.id] || {}).mv, t0 = HOME.tripFor(st.dest);   // v0.114
     const e = HOME.hopToStation(st.id, st.name, mv && mv.to ? mv.to : HOME.gidOf(st.dest), mv && mv.left != null ? mv.left : (t0 ? t0.days * 5 : 10)); if (e) { AUDIO.play('error'); return toast(e); } AUDIO.play('mission_launch'); tip('panel:movingrelay'); renderAll(); });
   m.querySelectorAll('[data-stfly]').forEach(b => b.onclick = () => { const st = stationList().find(x => x.id === b.dataset.stfly); if (!st) return; const to = st.moving ? st.dest : st.sys; if (atHelm()) return toast('Go back to your own ship first.');
@@ -7389,49 +7390,6 @@ async function stationStatus(st) {   // a quick look, from the copy we're runnin
   return c[st.id];
 }
 function statText(x) { if (!x) return 'Checking on it…'; if (x.err) return 'No word from it right now.'; return x.awake + ' awake, ' + x.asleep + ' asleep · air ' + x.air + '% · food ' + x.food + ' · water ' + x.water + (x.short ? ' · ⚠ power short' : '') + (x.air < 25 ? ' · ⚠ air low' : ''); }
-function openDrop(st) {   // from the station's stores to one of our colonies
-  const E = engineFor(st.id), cols = (HOME.S.colonies || []).filter(c => !c.indep); if (!E && atHelm()) return toast('Go back to your own ship first.'); if (!cols.length) return toast('We have no colonies to supply yet.');
-  openSheet(`<h2>📦 Supplies from ${esc(st.name)}</h2><p style="font-size:.9rem">A fast courier from the station’s stores to one of our colonies.</p>
-    <label class="field"><span>To</span><select id="drc">${cols.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
-    <label class="field"><span>Supply</span><select id="drw">${D.fleet.gifts.res.map(r => `<option value="${r}">${esc(HOME.resLabel(r))}${E ? ' (station has ' + Math.floor(E.S.res[r] || 0) + ')' : ''}</option>`).join('')}</select></label>
-    <label class="field"><span>How many</span><input id="drn" type="number" min="1" step="1" value="100"></label><p id="drm" role="status" class="muted"></p>
-    <div class="row"><button class="btn primary" id="drgo">Send</button><button class="btn" id="drx">Cancel</button></div>`, sh => {
-    sh.querySelector('#drx').onclick = () => closeSheet();
-    sh.querySelector('#drgo').onclick = async () => { const g = { kind: 'res', res: sh.querySelector('#drw').value, n: Math.floor(+sh.querySelector('#drn').value) }, c = cols.find(x => x.id === sh.querySelector('#drc').value), msg = sh.querySelector('#drm');
-      const w0 = HOME.giftShape(g); if (w0) { msg.textContent = w0; return; } msg.textContent = 'Sending the order…';
-      const a = HOME.sysOf(st.sys), b = HOME.sysOf(c.sys), days = a && b ? Math.max(0.5, Math.round(HOME.lyBetween(a, b) / 10 * 10) / 10) : 3;
-      const e = await withStation(st, X => { if ((X.S.res[g.res] || 0) < g.n) return 'The station only has ' + Math.floor(X.S.res[g.res] || 0) + '.'; X.stationTake(g); X.stationNote('sent ' + HOME.giftText(g) + ' to the colony ' + c.name, 'Captain of the ' + HOME.bareShip(HOME.S.shipName)); const e2 = HOME.scheduleDrop(c.id, g, days, st.name); if (e2) { X.stationGiveBack(g); return e2; } return ''; });
-      if (e) { msg.textContent = e; AUDIO.play('error'); return; } if (UI.stStat) delete UI.stStat[st.id];
-      AUDIO.play('confirm'); closeSheet(); toast('📦 On its way to ' + c.name + ': about ' + Math.max(1, Math.round(days)) + ' days.'); renderAll(); };
-  });
-}
-/* v0.149: from a station's stores to our own ship (instant if we're docked there, otherwise a courier) or to a fleet mate (a gift they accept) */
-function openShipDrop(st, to) {
-  const E = engineFor(st.id); if (!E && atHelm()) return toast('Go back to your own ship first.'); tip('panel:shipdrop'); const H = HOME.S, docked = !!(H.fh && H.fh.dock && H.fh.dock.fid === st.id);
-  const mates = fleetLive() ? otherShips().filter(x => !stationList(true).some(q => q.id === x.id)) : [], herds = E ? E.giftableHerds() : [];
-  const hereOf = X => X.map.trip ? X.map.trip.to : X.map.here, a = HOME.sysOf(st.sys), b = HOME.sysOf(hereOf(H)), days = docked ? 0 : a && b ? Math.max(0.5, Math.round(HOME.lyBetween(a, b) / 10 * 10) / 10) : 3;
-  UI.sdTo = to || UI.sdTo || 'me'; if (UI.sdTo !== 'me' && !mates.some(x => x.id === UI.sdTo)) UI.sdTo = 'me';
-  openSheet(`<h2>📦 Supplies from ${esc(st.name)}</h2>
-    <label class="field"><span>To</span><select id="sdto"><option value="me"${UI.sdTo === 'me' ? ' selected' : ''}>⛵ Our ship, the ${esc(HOME.bareShip(H.shipName))}</option>${mates.map(x => `<option value="${esc(x.id)}"${UI.sdTo === x.id ? ' selected' : ''}>The ${esc(x.ship)} (fleet)</option>`).join('')}</select></label>
-    <p id="sdwhen" style="font-size:.88rem;margin:0 0 6px"></p>
-    <label class="field"><span>What</span><select id="sdw">${D.fleet.gifts.res.map(r => `<option value="${r}">${esc(HOME.resLabel(r))}${E ? ' (station has ' + Math.floor(E.S.res[r] || 0) + ')' : ''}</option>`).join('')}${herds.map(h => `<option value="animal:${h.id}">🐾 Live ${esc(herdLabel(E, h).toLowerCase())} (station has ${h.count}; needs pen room)</option>`).join('')}</select></label>
-    <label class="field"><span>How many</span><input id="sdn" type="number" min="1" step="1" value="100"></label><p id="sdm" role="status" class="muted"></p>
-    <div class="row"><button class="btn primary" id="sdgo">Send</button><button class="btn" id="sdx">Cancel</button></div>`, sh => {
-    const when = () => { const v = sh.querySelector('#sdto').value; UI.sdTo = v; sh.querySelector('#sdwhen').textContent = v === 'me' ? (docked ? 'We’re docked here: it comes aboard right away.' : 'A courier flies it out to us: about ' + Math.max(1, Math.round(days)) + ' day' + (Math.round(days) > 1 ? 's' : '') + '. Dock here and it’s instant.') : 'It goes as a gift from the station’s stores. They accept it when they like; it never expires, and several stack up. If they decline, it comes to our ship.'; };
-    when(); sh.querySelector('#sdto').onchange = when; sh.querySelector('#sdx').onclick = () => closeSheet();
-    sh.querySelector('#sdgo').onclick = async () => { const wv = sh.querySelector('#sdw').value, n = Math.floor(+sh.querySelector('#sdn').value), dest = sh.querySelector('#sdto').value, msg = sh.querySelector('#sdm');
-      let g = { kind: 'res', res: wv, n }; if (wv.startsWith('animal:')) { if (!E) { msg.textContent = 'Open the station first.'; return; } g = E.herdGift(wv.slice(7), n); if (!g) { msg.textContent = 'Those animals can’t travel.'; return; } }
-      const w0 = HOME.giftShape(g) || (dest === 'me' && docked && g.kind === 'animals' ? HOME.animalRoom(g.sp, g.n, g) : ''); if (w0) { msg.textContent = w0; AUDIO.play('error'); return; } msg.textContent = 'Sending…'; sh.querySelector('#sdgo').disabled = true;
-      const has = X => g.kind === 'res' ? (X.S.res[g.res] || 0) : ((X.S.herds || []).find(h => h.src === (g.hsrc || 'earth') && h.sp === g.sp) || { count: 0 }).count;
-      const who = 'Captain of the ' + HOME.bareShip(H.shipName); let sent = false;
-      const e = await withStation(st, X => { if (has(X) < g.n) return 'The station only has ' + Math.floor(has(X)) + '.'; X.stationTake(g); X.stationNote('sent ' + HOME.giftText(g) + (dest === 'me' ? ' to the ' + HOME.bareShip(H.shipName) : ' to a fleet ship'), who); sent = true; return ''; });
-      if (e) { msg.textContent = e; sh.querySelector('#sdgo').disabled = false; AUDIO.play('error'); return; }
-      let e2 = ''; if (dest === 'me') e2 = docked ? HOME.shipDropNow(g, st.name) : HOME.shipDrop(g, days, st.name); else e2 = await fleetSendGift(dest, g, null, true);
-      if (e2 && sent) { await withStation(st, X => { X.stationGiveBack(g); return ''; }); }
-      if (e2) { msg.textContent = e2; sh.querySelector('#sdgo').disabled = false; AUDIO.play('error'); return; } if (UI.stStat) delete UI.stStat[st.id];
-      AUDIO.play('confirm'); closeSheet(); toast(dest === 'me' ? (docked ? '📦 Aboard now: ' + HOME.giftText(g) + '.' : '📦 On its way to us: about ' + Math.max(1, Math.round(days)) + ' days.') : '📦 Sent to the ' + shipName(dest) + ' as a gift.'); renderAll(); };
-  });
-}
 /* v0.111: our own ship while we hold a station's helm: its action items show at the helm, and anything urgent pauses the game with a way back */
 function homeNeeds() { if (!atHelm() || !HOME) return []; const n = Date.now(); if (UI.hnAt && n - UI.hnAt < 2000) return UI.hn || []; UI.hnAt = n; const s0 = S, m0 = window.SIM; let L = [];
   try { S = HOME.S; window.SIM = HOME; L = vesselNeeds().filter(a => !a.under); } catch (e) { L = UI.hn || []; } finally { S = s0; window.SIM = m0; } UI.hn = L; return L; }
@@ -7440,7 +7398,7 @@ function homeUrgent() { if (!atHelm() || !HOME) return; const H = HOME.S, u = []
   if (H.encounter) u.push(['e' + (H.encounter.id || H.encounter.at || 1), 'An encounter is waiting for your answer aboard your ship', { tab: 'missions', sub: 'peoples' }]);
   for (const d of (H.distress || []).filter(d => H.t < d.until && !(H.sorties || []).some(s => s.target === d.id))) u.push(['d' + d.id, 'Raiders are attacking the ' + d.name.replace(/^the /, '') + ' near your ship', { tab: 'missions', sub: 'comms', focus: '#distress' }]);
   UI.homeSeen = UI.homeSeen || {}; const fresh = u.filter(x => !UI.homeSeen[x[0]]); for (const x of u) UI.homeSeen[x[0]] = 1; UI.homeUrgent = u;
-  if (fresh.length) { if (UI.settings.pauseWarn !== false && !UI.paused) setPaused(true); AUDIO.play('alert'); announce('Your ship needs you: ' + fresh[0][1] + '.'); UI.homeAlert = fresh[0]; }
+  if (fresh.length) { if (UI.settings.pauseWarn !== false && !UI.paused) setPaused(true); AUDIO.play('alert'); toast('⚠ ' + fresh[0][1] + '.', 7000); UI.homeAlert = fresh[0]; }
 }
 function goHomeTo(go) { leaveHelm().then(() => { if (!atHelm() && go) goTo(go); }); }
 function helmBar() {   // v0.311: a small pill in the empty middle of the top row; where there's no gap (phones), a slim row under it
@@ -7449,10 +7407,10 @@ function helmBar() {   // v0.311: a small pill in the empty middle of the top ro
   if (!el) { el = document.createElement('div'); el.id = 'helmbar'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'At the helm of ' + vName(X)); }
   const icon = X.S.seedShip ? '🌱' : X.S.hqShip ? '🚀' : '🛰', tk = [icon + vName(X), note, hn.map(x => x.text).join('/'), ha ? ha[0] : '', X.S.map.trip ? 1 : 0, (X.S.station && X.S.station.hist || []).length].join('|');
   if (el.dataset.t !== tk) { const open = !!(el.querySelector('#helmmore') || {}).open; el.dataset.t = tk;
-    el.innerHTML = `<span class="hbname" title="${esc(vName(X))}">${icon} ${esc(vName(X))}</span><button class="btn small" id="helmback">⬅ Back to my ship</button><details id="helmmore"${ha || open ? ' open' : ''}><summary aria-label="${hn.length ? 'Your ship: ' + hn.length + ' need' + (hn.length === 1 ? 's' : '') + ' you' : 'Your ship: all quiet'}. More">${ha || note ? '⚠' : '🚀'} ${hn.length || '✓'} ▾</summary><div class="hbpanel">
+    el.innerHTML = `<span class="hbname" title="${esc(vName(X))}">${icon} ${esc(vName(X))}</span><button class="btn small" id="helmback">⬅ Back to my ship</button><details id="helmmore"${open ? ' open' : ''}${ha ? ' class="urgent"' : ''}><summary aria-label="${hn.length ? 'Your ship: ' + hn.length + ' need' + (hn.length === 1 ? 's' : '') + ' you' : 'Your ship: all quiet'}. More">${ha ? '⚠ Your ship needs you' : (note ? '⚠ ' : '🚀 ') + (hn.length || '✓')} ▾</summary><div class="hbpanel">
       <p style="margin:0 0 6px;font-size:.88rem">You’re at the helm of <strong>${esc(vName(X))}</strong>. Your ship keeps running.</p>${note ? `<p class="warn" style="margin:0 0 6px;font-size:.88rem">⚠ ${esc(note)}</p>` : ''}
       ${ha ? `<div class="warn" role="alert" style="margin:0 0 8px;font-size:.9rem">⚠ ${esc(ha[1])}.<div class="row" style="gap:6px;margin-top:4px"><button class="btn small primary" id="helmgo">Go to my ship</button><button class="btn small" id="helmok">Later</button></div></div>` : ''}
-      <div id="homeneeds">${hn.length ? `<strong style="font-size:.88rem">🚀 Your ship: ${hn.length} need${hn.length === 1 ? 's' : ''} you</strong><ul class="plain" style="font-size:.85rem">${hn.map((x, i) => `<li style="margin:3px 0">${x.text} <button class="btn small" data-hgo="${i}">Go</button></li>`).join('')}</ul>` : '<span class="muted" style="font-size:.88rem">🚀 Your ship: all quiet</span>'}</div>
+      <div id="homeneeds">${hn.length ? `<strong style="font-size:.88rem">🚀 Your ship: ${hn.length} need${hn.length === 1 ? 's' : ''} you</strong><ul class="plain" style="font-size:.85rem">${hn.map((x, i) => `<li style="margin:3px 0;display:block">${x.text} <button class="btn small" data-hgo="${i}">Go</button></li>`).join('')}</ul>` : '<span class="muted" style="font-size:.88rem">🚀 Your ship: all quiet</span>'}</div>
       ${X.S.seedShip && !X.S.map.trip ? '<p style="margin:8px 0 0"><button class="btn small" id="seedbreak">🌱 Break it up here</button></p>' : ''}
       ${X.S.station ? `<details style="margin-top:8px"><summary class="muted" style="font-size:.85rem">History</summary><ul class="plain" style="font-size:.85rem">${(X.S.station.hist || []).slice(0, 40).map(h => `<li>${esc(h.who)} ${esc(h.what)}</li>`).join('')}</ul></details>` : ''}</div></details>`;
     const on = (s, f) => { const b = el.querySelector(s); if (b) b.onclick = f; };

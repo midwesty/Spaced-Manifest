@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.313.0",
+   "date": "Dec 27, 2026",
+   "title": "supplies by ship",
+   "items": [
+    "Supplies out of a station now need something to carry them. Pick the station's own craft, one of ours based there, or one from our ship, each with its real speed, room and fuel.",
+    "Relays count both ways: about 6 hours to anywhere with a relay, your ship included if it carries one. Without a relay, a craft with a jump drive still makes the trip at its own pace.",
+    "Or hire a courier: 50 credits plus 5 for each light-year, any size of load, and never raided.",
+    "Load several things at once, to our ship or a settlement, from one screen. It also works for seed ships and headquarters ships.",
+    "Craft on a supply trip show on the star map and in Fleet Ops, can meet raiders like any flight, and follow us if we've moved on.",
+    "Docked at the station, supplies still come aboard at once. Gifts to fleet mates haven't changed."
+   ]
+  },
+  {
    "v": "v0.312.0",
    "date": "Dec 27, 2026",
    "title": "one people search",

@@ -1293,7 +1293,7 @@
    "id": "panel:shipdrop",
    "cat": "space",
    "title": "Supplies from a station",
-   "text": "Send supplies or live animals from a station's stores to our own ship or a fleet mate. Docked at that station, they come aboard at once; anywhere else a courier flies them out, taking longer the farther we are. Fleet mates get them as a gift they accept when they like: gifts never expire, and several stack up.",
+   "text": "Send supplies from a station’s stores to our ship, a settlement or a fleet mate, and pick who carries them: the station’s own craft, one of ours based there, one from our ship, or a hired courier. With a relay at the far end it’s about 6 hours. Without one it takes as long as the craft needs. Craft can be raided on the way; couriers are safe, but cost credits. Docked at the station, it comes aboard at once.",
    "_placeholder": true
   },
   {

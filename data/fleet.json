@@ -16,7 +16,8 @@
   "crewMax": 8,
   "messageMax": 280,
   "feedKeep": 150,
-  "gifts": {
+  "supply": {"_about": "v0.313: supplies out of a station by craft or hired courier. courier: base and perLy = the price in credits; daysPerLy = how fast without a relay. inSystemHours = a trip inside one system.", "inSystemHours": 3, "courier": {"base": 50, "perLy": 5, "daysPerLy": 0.1}},
+ "gifts": {
     "res": [
       "food",
       "water",

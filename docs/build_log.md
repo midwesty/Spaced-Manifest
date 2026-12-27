@@ -1,5 +1,13 @@
 # Build log
 
+## v0.313.0 — supplies by ship (Dec 27, 2026)
+- **Supplies out of a station now need something to carry them.** Pick the station's own craft, one of ours based there, or one from our ship, each with its real speed, room and fuel.
+- **Relays count both ways:** about 6 hours to anywhere with a relay, your ship included if it carries one. Without a relay, a craft with a jump drive still makes the trip at its own pace.
+- **Or hire a courier:** 50 credits plus 5 for each light-year, any size of load, and never raided.
+- **Load several things at once,** to our ship or a settlement, from one screen. It also works for seed ships and headquarters ships.
+- Craft on a supply trip show on the star map and in Fleet Ops, can meet raiders like any flight, and follow us if we've moved on.
+- Docked at the station, supplies still come aboard at once. Gifts to fleet mates haven't changed.
+
 ## v0.312.0 — one people search (Dec 27, 2026)
 - **Every people picker has the Crew list's search and filters:** people, department, skill, sex, age, state, mutations and favorites. That covers missions, rescues, the gestation tank, trials, guardians, sending people, staffing and the rest.
 - **The search box finds more:** name, job, skill, where they're from, or duty.
