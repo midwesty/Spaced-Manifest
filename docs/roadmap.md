@@ -16,7 +16,7 @@ Updated: Dec 26, 2026 (v0.305).
 ## Animals and labs, round two (Mat asked for this list Dec 27; HOLDING, not greenlit to build)
 Agreed to roadmap (1–5):
 1. **Preview before Expose:** picture, good, bad, new strain, chance for this kind of body, like the Combine preview.
-2. **An exposure chart** in the Handbook, linked from the lab and the Expose menu (animals and people).
+2. **A mutation chart** (Mat, Dec 27: a button in the Animals tab; blank until discovered; compare kinds of animal in one place). Exposures down, kinds of body across. Claude's proposal: the first use of an exposure fills in its good and bad side; trying it on a kind of body, or studying one in the xeno lab, fills in that match; existing ships start with what they've already done; the Expose preview shows only what's known; rare blends as a page of silhouettes.
 3. **Rare blends stay secret** until found; the preview only hints.
 4. **Training films**, a second set beside the joke films: exposures, then herds and breeds, then the gestation tank. Teach the idea, link to the chart.
 5. **Give temper and hardiness a real job.** Today temper only matters while taming, hardiness mostly when releasing.
@@ -26,9 +26,10 @@ Found Dec 27, bugs and wording:
 8. Youngsters: the game says exposure costs less; it still costs 1 exotic (rounding).
 9. Generations stall silently when a herd is at its limit or the pens are full. Say so, and show "next generation: 6 of 10 births".
 Proposed, Mat to decide:
-10. **Start a line from the babies:** when a generation is born, take some young as their own herd, with only what they were born with (parents' levels, sometimes one lower), picked-up exposure gone, youngster bonus on. This is the loop Mat expected.
-11. **Freeze a herd** in the cryo bay and thaw it later exactly as it was. Today only wild specimens in the xeno lab can be frozen.
-12. **Exposing people on purpose** in the mutation lab, by body part. Never built (exposures.json calls it "late game"). Volunteers, feelings, med bay reversal at level 1.
+10. **Newborn picks and lines from the babies** (scoping Dec 27). Claude's proposal: herds stay groups, no list of every animal. Each generation shows 3 or 4 standout young with picture, inherited levels and strain; ignore them and they join the herd. Pick a pair to start a line. A goal per herd ("Bioelectric 3, strain under 4") so only young that fit get flagged. Lines sit under their parent herd in the list. First idea: when a generation is born, take some young as their own herd, with only what they were born with (parents' levels, sometimes one lower), picked-up exposure gone, youngster bonus on. This is the loop Mat expected.
+11. **Freeze animals** (Mat wants it: a pair or more, maybe on the embryo list). Claude's proposal: one Freeze button, any number, kept exactly as they are in the cryo bay, on one Freezer list with the Earth embryos. Today only wild specimens in the xeno lab can be frozen.
+12. **Exposing people on purpose** in the mutation lab, by body part. Mat, Dec 27: probably yes, with volunteers; scope it on its own later, including real benefits and how it plays. Never built (exposures.json calls it "late game"). Volunteers, feelings, med bay reversal at level 1.
+14. **More labs, more jobs** (Mat, Dec 27). Claude's proposal: mutation labs add up, 2 jobs each and 3 at Mk III; cloning labs grow 1, 2 or 3 at once at Mk I, II, III. Nobody loses a slot they have now.
 13. **"What each lab does"**: one line on every lab's card, with slots used (tanks 1 of 2) and a button to add one.
 
 ## Small annoyances (fix as we go)
