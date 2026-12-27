@@ -1,5 +1,12 @@
 # Build log
 
+## v0.307.0 — the mutation chart (Dec 27, 2026)
+- **A Mutation chart button in Crew → Animals** (and beside Expose): every exposure, what's good and bad about it, and how each kind of animal takes it, side by side or one kind at a time. A People page too.
+- **It starts blank and fills in** as you try exposures. Studying a species in the xenobiology lab shows how its kind takes all of them. Older ships get credit for everything they've already done.
+- **Rare blends** stay secret until you make one.
+- **A look before you press Expose:** the picture, the good, the bad and the strain after the dose, as far as your ship knows. A hint shows when something unusual could happen.
+- Don't want to wait? **Show everything** at the bottom of the chart. It's off to start.
+
 ## v0.306.0 — the labs explain themselves (Dec 27, 2026)
 - **No more wasted doses.** Exposure stops at level 3 and says so, without taking an exotic. Every dose shows how close the next level is, and a second exposure reports its own level.
 - Doses build on what a herd was born with.

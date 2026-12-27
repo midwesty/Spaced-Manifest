@@ -5278,6 +5278,16 @@ SIM.advance(1440 * 2); sane(SIM.S);
   L.freeze(g.id, 5); A.herds.dnaDay(); ok(g.count === 0 && !A.herds.samples().some(s => s.kind === 'lost'), 'a frozen herd is not a lost one'); const cc = S.cold[0]; ok(L.thaw(cc.id, 5) === '' && S.herds.filter(h => h.id === g.id).length === 1 && S.herds.find(h => h.id === g.id).count === 5, 'and comes back as itself'); ok(L.rooms().every(r => r.does && r.of >= 0), 'every lab says what it does');
   console.log('278 labs ok');
 }
+// ---- 279. v0.307: the mutation chart and the look before a dose ----
+{
+  const A = freshSim(); A.newGame(7); A.createCaptain({ first: 'T', last: 'C', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } }); const S = A.S, K = A.chart; for (const k of ['food', 'water', 'air', 'medicine', 'metals', 'parts', 'exotics']) S.res[k] = 1e5; for (const r of S.rooms) { r.built = true; r.cond = 100; } A.relink();
+  const spare = S.rooms.filter(r => A.isLinked(r) && !['bridge', 'reactor', 'cryo_bay', 'quarters'].includes(r.type)), put = t => Object.assign(spare.pop(), { type: t, size: 4, mk: 1 }); put('husbandry'); put('mutation_lab'); S.herds = []; const mk = (sp, n) => { const h = { id: S.uid++, src: 'earth', sp, count: n, tame: 1, health: 90 }; S.herds.push(h); return h; }, g = mk('goat', 4), b = mk('chicken', 4);
+  ok(K.table(false).every(r => !r.known) && K.table(true).every(r => r.known) && K.progress().types === 0, 'blank to start, all there if you ask'); let P = K.preview(g, 'cryonic', false); ok(!P.knownType && !P.up && P.changes && P.strain === 1 && P.dose.after === 1, 'an unknown exposure stays unknown, but strain is shown');
+  A.mutateHerd(g.id, 'cryonic'); ok(K.knowsType('cryonic') && K.knowsMatch('cryonic', 'furred') && !K.knowsMatch('cryonic', 'avian'), 'the first use fills in that box'); P = K.preview(b, 'cryonic', false); ok(P.knownType && !P.knownMatch && !P.words.length && P.up, 'known, but not how birds take it'); A.mutateHerd(g.id, 'cryonic'); P = K.preview(g, 'cryonic', false); ok(!P.changes && P.match === 'thrives' && P.words.some(w => w.good && w.text === '−20% food eaten'), 'numbers for a kind we know: ' + P.words.map(w => w.text));
+  A.mutateHerd(g.id, 'glassform'); P = K.preview(g, 'glassform', false); ok(P.blend && P.blend.hidden && !P.picture, 'a blend is only hinted at'); ok(K.preview(g, 'glassform', true).blend.name === 'Frostglass', 'unless you ask'); A.mutateHerd(g.id, 'glassform'); ok(K.blends(false).find(x => x.id === 'frostglass').known && K.progress().blends === 1, 'and found by making it');
+  const cap = S.people[S.captain]; A.dose(cap, 'volcanic', 'arms', 70); const J = JSON.parse(JSON.stringify(S)); delete J.chart; const B = freshSim(); B.load(J); ok(B.S.chart.t.cryonic && B.S.chart.c['glassform:furred'] && B.S.chart.b.frostglass && B.S.chart.p.volcanic && B.S.chart.z['volcanic:arms'] === 2, 'an older save gets credit for what it has done');
+  console.log('279 chart ok');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

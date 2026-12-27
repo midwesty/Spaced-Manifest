@@ -2,8 +2,9 @@
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
 import { D, S, UI, creatureSVG, esc, focusSel, renderAll, renderMain, tip, toast } from '../ui.js';
 import { expChip, strainChip } from './art.js';
+import { doseLookHTML } from './chart.js';
 export { doseRowHTML, freezeRowHTML, freezerHTML, genLineHTML, labLineHTML, labsGlanceHTML, wireLabs };
-const costWords = c => Object.entries(c).map(([k, v]) => v + ' ' + k).join(', '), typeName = t => (D.exposures.types.find(x => x.id === t) || {}).name || t, plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const costWords = c => Object.entries(c).map(([k, v]) => v + ' ' + (v === 1 ? k.replace(/s$/, '') : k)).join(', '), typeName = t => (D.exposures.types.find(x => x.id === t) || {}).name || t, plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 function pickType(h) { UI.dz = UI.dz || {}; const L = D.exposures.types.filter(t => t.id !== 'hollow').map(t => t.id); return L.includes(UI.dz[h.id]) ? UI.dz[h.id] : UI.dz[h.id] = L[0]; }
 function doseRowHTML(h) {   // expose the herd, and what the next dose does
   const t = pickType(h), X = SIM.labs.dose(h.id, t), why = SIM.canMutate(h.id, t), young = SIM.isJuvenile && SIM.isJuvenile(h); setTimeout(() => tip('panel:doses'), 0);
@@ -11,7 +12,8 @@ function doseRowHTML(h) {   // expose the herd, and what the next dose does
   return `<div class="dosebox"><div class="row" style="gap:6px;align-items:flex-end"><label class="field" style="flex:1;min-width:140px"><span>Expose in the mutation lab</span><select data-dosepick="${h.id}">${D.exposures.types.filter(x => x.id !== 'hollow').map(x => { const q = SIM.labs.dose(h.id, x.id); return `<option value="${x.id}"${x.id === t ? ' selected' : ''}>${esc(x.name)}${q.level ? ' (level ' + q.level + (q.max ? ', top' : '') + ')' : ''}</option>`; }).join('')}</select></label><button class="btn small" data-mutate="${h.id}"${why ? ' aria-disabled="true"' : ''}>Expose (${esc(costWords(SIM.mutCost(h)))})</button></div>
     <p class="small" style="margin:4px 0" aria-live="polite">${line}${X.max ? '' : ` <span class="muted">(${X.at} of ${X.next} points, ${X.per} a dose)</span>`}${why && !X.max ? ` <span class="warn">▲ ${esc(why)}</span>` : ''}</p>
     ${X.max ? '' : `<span class="labbar" role="img" aria-label="${X.at} of ${X.next} points"><span style="width:${Math.min(100, Math.round(X.at / X.next * 100))}%"></span></span>`}
-    <p class="muted small" style="margin:4px 0">One dose treats all ${h.count}.${young ? ' 🐣 Youngsters: doses work better and cause no bad reactions while they grow.' : ''}</p></div>`; }
+    ${doseLookHTML(h, t)}
+    <p class="muted small" style="margin:4px 0"><button class="btn small" data-chart="${SIM.herdDef(h).cls}">🧬 Mutation chart</button> One dose treats all ${h.count}.${young ? ' 🐣 Youngsters: doses work better and cause no bad reactions while they grow.' : ''}</p></div>`; }
 function genLineHTML(h) { const g = SIM.labs.generation(h.id); if (!g) return ''; return `<p class="small" style="margin:4px 0">🐣 Next generation: ${g.why ? `<span class="warn">▲ ${esc(g.why)}</span>` : `<strong>${g.have} of ${g.need} births</strong>, about ${plural(g.days, 'day')}`}${Object.keys(SIM.tiersOfHerd(h)).length && !g.why ? ' <span class="muted">Each new generation can be born with more of its mutations, and those count half the strain.</span>' : ''}</p>`; }
 function freezeRowHTML(h) {
   const n = Math.min(h.count, Math.max(1, (UI.fz || {})[h.id] || Math.min(2, h.count))), why = SIM.labs.freezeWhy(h.id, n);

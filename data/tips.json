@@ -1563,6 +1563,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:chart",
+   "cat": "crew",
+   "title": "The mutation chart",
+   "text": "Everything this ship has learned about exposures, side by side for every kind of animal. It starts blank and fills in as you try things or study species in the lab. If you’d rather not wait, tick Show everything at the bottom.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:doses",
    "cat": "crew",
    "title": "Doses and levels",

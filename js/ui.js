@@ -4,6 +4,7 @@ import { crewGroup, groupBarHTML, groupPeople, guestRowHTML, initAboard, noticeI
 import { initAnimals, petStatusHTML, quirkLine, viewAnimals } from './ui/animals.js';
 import { TABICON, bodySVG, expChip, expoEffects, icon, mutMap, portrait, strainChip } from './ui/art.js';
 import { amBuildOf, amCardRowsHTML, amSVG, amStatBars, initAutomachs, viewAutomachs } from './ui/automachs.js';
+import { initChart } from './ui/chart.js';
 import { gamesInfo, gamesMail, gamesSync, openFleetGames } from './ui/fleetgames.js';
 import { breedsHTML, vaultAnimalsHTML } from './ui/herds.js';
 import { homeRowHTML, homesCardHTML, initHomes, ratesCardHTML, wireHomes, wireRates } from './ui/homes.js';
@@ -1856,7 +1857,7 @@ function viewHealth(m) {
   tip('panel:health');
   if (isWide()) { const R = $('#wr'); if (R) { R.insertAdjacentHTML('beforeend', '<h3 class="wtitle">PREVENTION</h3>'); R.appendChild(m.querySelector('#hlvacc')); } }
 }
-initAnimals(); initTank(); initAboard(); initHomes(); initWards();
+initAnimals(); initTank(); initAboard(); initHomes(); initWards(); initChart();
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#flboard,#flchalnew'); if (!b || !S || !HOME.fleetBoard) return; e.preventDefault(); if (b.id === 'flboard') openFleetBoard(); else openChalNew(); });   // v0.202
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hlq1]'); if (!b || !S || !SIM.setQuarantine) return; e.preventDefault(); const p = S.people[b.dataset.hlq1]; SIM.setQuarantine(b.dataset.hlq1, !(p && p.quarantine)); AUDIO.play('click'); toast(p && p.quarantine ? '😷 ' + nameFor(p) + ' is in quarantine.' : 'Quarantine ended.'); if (UI.sheet && p) { closeSheet(true); openPerson(p.id); } });   // v0.200
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tankfor]'); if (!b || !S) return; e.preventDefault(); const pid = b.dataset.tankfor; UI.tank = UI.tank || {}; if (pid && UI.tank.a !== pid && UI.tank.b !== pid) { if (!UI.tank.a) UI.tank.a = pid; else UI.tank.b = pid; }   // v0.300: straight to the gestation tank from a cloning lab or a person's page
