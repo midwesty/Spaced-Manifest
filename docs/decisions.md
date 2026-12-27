@@ -69,6 +69,11 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 27, 2026, 14:12 (match timing and the garage; still HOLDING)
+- **Matches: a short shared countdown before each replay**, so everyone starts together, even though the host waits longer. *Why:* the host's replay was finishing before the other player's began.
+- **The garage looks like the ship's Workshop**, not a clean showroom: live, animated 3D with sparks and steam. *Why:* it ties racing to your ship. Tried in the prototype first; mockup before building.
+- **An overnight run** of tutorial films and CAM answers is Mat's idea for a night he can't test; scope it with him first.
+
 ### Dec 26, 2026 (Mat's first test of the Dec 24 run; GREENLIT 14:13: build tuning + Take off, two arenas, runner builder, multiplayer in a row; STOP before circuits)
 - **Hooking someone who can't be moved reels you to them**, on purpose, as a real trick.
 - **Next two Pit arenas: a foundry (conveyors, ladle, crane hook) and a trash compactor (closing walls).** Each needs its own unique hazards; more arenas later for the circuit.

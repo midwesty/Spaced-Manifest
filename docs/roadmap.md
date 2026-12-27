@@ -33,7 +33,12 @@ Updated: Dec 27, 2026 (v0.314).
    - Not doing: running the fight inside the Sheet. The waiting is in the check-ins, not the maths.
 2. **Undo small moves before Go**, Hull Running and Pit: tap a chosen one to take it back, plus Start over. Nothing is spent until Go. Both engines already have `snapshot`/`restore`. "Change my plan" after sending should allow it too.
 3. **Hull Running small moves: say why.** Every runner gets 3 each stretch, unused ones don't carry over. They grey out for a real reason (low power, already cool, glide full, nothing carried) that only shows on hover. Show the reason on the button as the Pit does, and "Nothing useful left" when all are blocked.
-4. **The garage** (runner builder first, in the prototype; Pit robots on the same screen after): live 3D runner that never leaves the view, a rail of steps you can jump between, part cards instead of dropdowns, stat bars that show the change before you commit, presets as the first step, test drive. Until then nothing may scroll back to the top on a pick.
+4. **The garage** (mockup sent Dec 27, copy in `archive/mockups/garage_mockup.html`; runner builder first, in the prototype; Pit robots on the same screen after): live 3D runner that never leaves the view, a rail of steps you can jump between, part cards instead of dropdowns, stat bars that show the change before you commit, presets as the first step, test drive. Until then nothing may scroll back to the top on a pick.
+
+## The overnight run (Mat's idea, Dec 27 14:12; to scope with him, not greenlit)
+For a night when Mat can't test or scope: many small versions in a row, each tested. Two bodies of work:
+1. **Training films catalog**, real tutorials beside the joke films: running the ship, crew, colonies, stations, supplies, flying, money, labs. Replaces the narrower "Training films" item above. Needs from Mat first: the topic list, tone, one approved sample film. Each film links to its Handbook page and a Take me there button.
+2. **CAM's chat, better answers.** On 30 everyday questions (Dec 27, no save loaded), CAM's first answer was clearly wrong on 6: what a ward is, promoting someone, getting metals, changing an outfit, stopping someone drinking, why a crew member left. Plan: a test list of a few hundred real questions that must land; other words for the same thing and typo tolerance; answers for everything built since v0.281; "why" answers that read the save (why a colony is hungry, why a craft can't launch); follow-ups ("how do I fix that?"); "did you mean" instead of a wrong guess; a list of questions CAM missed that Mat can copy out. No outside AI in the first pass.
 
 ## Small annoyances (fix as we go)
 - Phone: the 8× speed button wraps onto its own row.
