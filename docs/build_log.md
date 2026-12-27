@@ -1,5 +1,15 @@
 # Build log
 
+## v0.315.0 — matches in step, and minor moves you can take back (Dec 27, 2026)
+- **Both screens start each round together.** The host sends a round the moment it's worked out, with a start time on it, and everyone counts down to the same moment. A slow phone plays the round as soon as it arrives.
+- **No more lost check-ins.** During a match your game asks the hub more often while it's waiting for somebody, and goes straight back if something new came up. It skips the ship picture until the match is over.
+- The waiting screen says how long a check-in takes, so you can tell the Sheet from a slow player.
+- **Undo minor moves, in Hull Running and the Pit.** What you've picked shows at the top: tap one to take it back, or Start over. Nothing is final until Go.
+- **Greyed-out moves in Hull Running say why,** on the button, like the Pit does.
+- Crew page: a screenful at a time with Show more. People who have died are in Remembered at the end.
+- Phones: the speed buttons fit on one row, tips sit at the bottom, and the ship's status starts folded so the ship is on the first screen.
+- The scanning tip points to Space, Missions, where it is.
+
 ## v0.314.0 — spliced children (Dec 27, 2026)
 - **Whose child is it?** A couple takes their tank child home. Any other parent aboard gets a few days to decide: about half say yes, kind people more often, cold ones less. If it's your captain's DNA, the game asks you.
 - **If nobody says yes, the child is a ward of the ship.** The staff look after them until someone becomes their guardian. The parents still show on their page, marked as donors.

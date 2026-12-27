@@ -133,7 +133,7 @@ function preview(R, rid) { const s = stretch(R), r = R.racers.find(x => x.id ===
     item: r.item ? Object.assign({}, WP(R, r.item), { armed: r.armed }) : null, item2: r.item2 ? Object.assign({}, WP(R, r.item2)) : null, throttles: Object.keys(q.throttle).filter(k => canThrottle(R, r, k)), minors: (R.H.minor || []).map(m => Object.assign({}, m, { why: minorWhy(R, r, m) })),
     pos: pos + 1, ahead: order.slice(0, pos).map(x => x.id), planned: Object.keys(R.plans), cond: cd, warn: R.warnNow && R.warnNow.si === R.si && R.warnNow.stretchNo === R.stretchNo ? R.warnNow : null, abilities: C.abilities, shield: r.shield, od: r.od, turbo: r.turbo }; }
 function selfItem(R, r) { return [r.item, r.item2].find(id => id && (WP(R, id) || {}).kind === 'self'); }
-function minorWhy(R, r, M) { if (r.ticks < (M.ticks || 1)) return 'No time left on your clock this stretch.'; if (M.power && r.power < -M.power) return 'Not enough power.';
+function minorWhy(R, r, M) { if (r.ticks < (M.ticks || 1)) return 'No minor moves left this stretch.'; if (M.power && r.power < -M.power) return 'Not enough power.';
   if (M.heat && r.heat <= 0) return 'You’re already cool.'; if (M.boost && r.boost >= 100) return 'Boost is full.'; if (M.glide && r.glide >= 100) return 'Glide is full.';
   const W = r.item && WP(R, r.item); if (M.arm && (!W || W.kind === 'self')) return 'You aren’t carrying a weapon in your first slot.'; if (M.arm && r.armed) return 'Already prepped.'; if (M.use && !selfItem(R, r)) return 'You aren’t carrying an item for yourself.';
   if (M.risk && r.grip) return 'Already done this stretch.'; return ''; }
@@ -252,8 +252,10 @@ function resolve(R) { if (R.done) return []; for (const r of standings(R)) if (!
 function snapshot(R) { return JSON.stringify(R); }
 function restore(R, s) {   // put everything back as it was then, in place (the screen keeps hold of the same objects)
   const o = JSON.parse(s), L = R.racers; for (const k in o) if (k !== 'racers') R[k] = o[k]; o.racers.forEach((x, i) => { for (const k of Object.keys(L[i])) if (!(k in x)) delete L[i][k]; Object.assign(L[i], x); }); return R; }
+/* v0.315: take a minor move back before Go. base = how things stood when planning began; keep = the ones to do again, in order. Says which no longer work. */
+function redoMinors(R, base, rid, keep) { restore(R, base); return keep.filter(id => minor(R, rid, id)); }
 function playRec(R, x) { if (R.done || !x) return false; for (const id in x.minors || {}) for (const m of x.minors[id]) minor(R, id, m.id); R.minors = JSON.parse(JSON.stringify(x.minors || {})); R.plans = JSON.parse(JSON.stringify(x.plans || {})); R.rng = x.rng >>> 0; return true; }
 function result(R) { const st = standings(R); return { done: R.done, order: st.map(r => ({ id: r.id, name: r.name, chassis: r.chassis, you: r.you, time: +r.t.toFixed(2), place: r.place, mishaps: r.mishaps, hits: r.hits, wrecks: r.wrecks, look: r.look })) }; }
-const API = { create, snapshot, restore, playRec, preview, plan, ready, resolve, standings, result, autoPlan, stretch, minor, planAhead, claims, autoMinors, summary, genTrack, runnerStats, buildOf, track: T, can, hazardNow };
+const API = { create, snapshot, restore, redoMinors, playRec, preview, plan, ready, resolve, standings, result, autoPlan, stretch, minor, planAhead, claims, autoMinors, summary, genTrack, runnerStats, buildOf, track: T, can, hazardNow };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.HULLRUN = API;
 })(typeof window !== 'undefined' ? window : globalThis);

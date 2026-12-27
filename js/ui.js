@@ -19,7 +19,7 @@ import { openSupply } from './ui/supply.js';
 import { initTank, mixRowsHTML } from './ui/tank.js';
 import { mutAttention, perkText, viewMutations } from './ui/trials.js';
 import { guardRowsHTML, initWards, kidsCardHTML, wardItems, wireKids } from './ui/wards.js';
-export { $, CR, D, HOME, S, SIM_sys, UI, announce, atHelm, bar, closeSheet, consequences, creatureSVG, deckName, engineFor, esc, favBtn, fitMark, fleetLive, fleetSendGift, focusSel, goTo, herdLabel, isWide, legTime, linkNames, mainMenu, mpLeave, mpMail, mpMe, mpPoke, nameFor, nowText, openMarket, openPerson, openSheet, openStaffPicker, openVault, openVenue, otherShips, personCols, pic, pickOneButton, pkReg, renderAll, renderGame, renderMain, save, saveSettings, setSides, shipName, stateText, stationData, stationList, tip, toast, traitsHTML, whoBtn, withStation };
+export { $, CR, D, HOME, S, SIM_sys, UI, announce, atHelm, bar, closeSheet, consequences, creatureSVG, deckName, engineFor, esc, favBtn, fitMark, fleetLive, fleetSendGift, focusSel, goTo, herdLabel, isWide, legTime, linkNames, mainMenu, mpCallMs, mpClock, mpLeave, mpMail, mpMe, mpPoke, nameFor, nowText, openMarket, openPerson, openSheet, openStaffPicker, openVault, openVenue, otherShips, personCols, pic, pickOneButton, pkReg, renderAll, renderGame, renderMain, save, saveSettings, setSides, shipName, stateText, stationData, stationList, tip, toast, traitsHTML, whoBtn, withStation };
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
@@ -30,7 +30,7 @@ const FILES = { films: 'films.json', money: 'money.json', pitfight: 'pitfight.js
   poses: 'poses.json', roomFx: 'room_fx.json', config: 'game_config.json', manifest: 'manifest_v01.json', story: 'story.json', resources: 'resources.json', stats: 'stats.json', audio: 'audio.json', ship: 'ship_modules.json', battle: 'battle.json' };
 const UI = { tab: 'ship', speed: 1, paused: false, sheet: null, lastDay: -1, settings: { big: false, calm: false, pauseMenus: true, pauseWarn: true, eventSlow: true }, toastT: 0, lastLogLen: 0 };
 window.UI_DEBUG = UI; UI.openPerson = id => openPerson(id); document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#protos')) openProtos(); }); UI.openProtos = () => openProtos(); UI.openFleetGames = () => openFleetGames(); UI.fleetSync = () => fleetSync(); UI.fleetJoin = (u, p, n) => fleetJoin(u, p, n); UI.openProtoPit = () => openProtoPit(); UI.playReel = () => playReel(); UI.startIntro = () => startIntro(); UI.openMarket = v => openMarket(v); UI.openRoom = uid => openRoom(uid); UI.openHullRun = () => openHullRun(); UI.openScrapPit = () => openScrapPit(); UI.openVenue = id => openVenue(id); UI.rp = () => RP; UI.openLookEditor = pid => openLookEditor(pid); UI.openSurrender = id => openSurrender(id); UI.homeNews = t => HOME.news(t); UI.updatesAll = () => updatesAll(); UI.renderAll = () => renderAll(); UI.openFerry = k => openFerry(k); UI.ferryTick = () => ferryTick(); UI.openShipCard = id => openShipCard(id); UI.openMarket = id => openMarket(id); UI.openBoard = id => openBoard(id); UI.openEngineer = id => openEngineer(id); UI.openShady = id => openShady(id); UI.openStakes = id => openStakes(id); UI.openHolding = id => openHolding(id); UI.openFaction = id => openFaction(id); UI.startBattle = (o, sv) => startBattle(o, sv); UI.openHandbook = q => openHandbook(q); UI.bugReportText = () => bugReportText(); UI.openWhatsNew = s => openWhatsNew(s); UI.T = { fleetLive: () => fleetLive(), stationList: () => stationList(), stationEngine: id => stationEngine(id), needsYou: () => needsYou(), sta: () => STA, fst: () => FST, stn: () => STN(), saveHelm: () => saveHelm(), home: () => HOME }; UI.openVault = openVault; UI.openVisitor = p => openVisitor(p); UI.portrait = (...a) => portrait(...a); UI.openPerson = openPerson;
-try { UI.statusOpen = localStorage.getItem('manifest.statusOpen') !== '0'; } catch (_) {}
+try { const q = localStorage.getItem('manifest.statusOpen'); UI.statusOpen = q == null ? innerWidth > 700 : q !== '0'; } catch (_) {}   // v0.315: folded to start with on a phone, so the ship is on screen
 document.addEventListener('toggle', e => { if (e.target && e.target.id === 'statusbox') { UI.statusOpen = e.target.open; try { localStorage.setItem('manifest.statusOpen', e.target.open ? '1' : '0'); } catch (_) {} } }, true);   // read-only peek for the test harness
 let D, S, HOME = null;   // HOME: our own ship's engine; SIM can be a station's while we hold its helm (v0.72)
 
@@ -1980,7 +1980,8 @@ function viewCrew(m) {
   if (grp === 'res' || grp === 'pax') { const hb = document.createElement('div'); hb.innerHTML = (grp === 'res' ? kidsCardHTML() : '') + homesCardHTML(); m.insertBefore(hb, m.querySelector('#plist')); wireHomes(hb); wireKids(hb); }
   m.querySelectorAll('[data-quick]').forEach(b => b.onclick = () => { UI.crewQuick = UI.crewQuick === b.dataset.quick ? null : b.dataset.quick; renderMain(); focusSel(`[data-quick="${b.dataset.quick}"]`); });
   const draw = full => { if (full) return renderMain(); const people = applyFinder('crew', UI.crewQuick ? all.filter(p => statusOf(p).some(x => x.k === UI.crewQuick) || (UI.crewQuick === 'avail' && isAvail(p))) : all), host = m.querySelector('#plist');
-  host.innerHTML = `<p class="muted sr-live" aria-live="polite" style="font-size:.85rem;margin:4px 0">${people.length === all.length ? '' : 'Showing ' + people.length + ' of ' + all.length}</p><div class="people">${people.map(p => {
+  const gone = F('crew').state === 'dead' ? [] : people.filter(p => p.state === 'dead'), here = gone.length ? people.filter(p => p.state !== 'dead') : people, step = isWide() ? 60 : 24, lim = Math.max(step, UI.crewShow || 0), shown = here.slice(0, lim);   // v0.315: a screenful at a time, and the dead in their own fold at the end
+  const rowHTML = p => {
      if (p.guest) return guestRowHTML(p);
      const duty = p.duty ? D.duties.find(d => d.id === p.duty) : null;
      const sts = statusOf(p);
@@ -1989,7 +1990,10 @@ function viewCrew(m) {
       <div class="muted" style="font-size:.85rem">${esc(p.earthProfession)} · ${stateText(p)}</div>${nowText(p)}
       ${p.state !== 'dead' ? `<div class="kv" style="margin:6px 0"><span>Health</span>${bar(p.health, 'Health')}<span>Morale</span>${bar(p.morale, 'Morale')}</div>
       <div style="font-size:.88rem">${duty && p.state === 'reviving' ? 'Will start: ' : ''}${duty ? (p.state === 'reviving' ? '' : 'Duty: ') + '<strong>' + esc(duty.label) + '</strong>' + (p.duty === 'train' ? ' (' + esc(D.skills.find(s => s.id === p.trainSkill).label) + ')' : '') + (SIM.isOffRole(p, p.duty) && p.duty !== 'train' ? ' <span class="warn">(untrained)</span>' : '') : (p.state === 'active' ? '<span class="warn">No duty assigned</span>' : '')}</div>` : `<div class="muted">${esc(p.cause || '')}</div>`}
-      <div class="row" style="margin-top:6px"><button class="btn small" data-person="${p.id}">${p.state === 'active' || p.state === 'reviving' ? 'Assign / details' : 'Details'}</button>${favBtn(p)}</div></div></article>`; }).join('') || `<p class="muted">${all.length ? 'Nobody matches.' : guests ? grp === 'pax' ? 'No passengers right now. People you rescue and take home ride along here.' : 'No visitors right now. They come by day, from docked ships, shops, and the visitor terminal.' : 'Nobody yet.'}</p>`}</div>`;
+      <div class="row" style="margin-top:6px"><button class="btn small" data-person="${p.id}">${p.state === 'active' || p.state === 'reviving' ? 'Assign / details' : 'Details'}</button>${favBtn(p)}</div></div></article>`; };
+  const NOBODY = `<p class="muted">${all.length ? 'Nobody matches.' : guests ? grp === 'pax' ? 'No passengers right now. People you rescue and take home ride along here.' : 'No visitors right now. They come by day, from docked ships, shops, and the visitor terminal.' : 'Nobody yet.'}</p>`;
+  host.innerHTML = `<p class="muted sr-live" aria-live="polite" style="font-size:.85rem;margin:4px 0">${people.length === all.length ? '' : 'Showing ' + people.length + ' of ' + all.length}</p><div class="people">${shown.map(rowHTML).join('') || (gone.length ? '<p class="muted">Nobody else matches.</p>' : NOBODY)}</div>${here.length > lim ? `<p style="margin:8px 0"><button class="btn" id="crewmore">Show ${Math.min(step, here.length - lim)} more</button> <span class="muted small">${lim} of ${here.length} shown</span></p>` : ''}${gone.length ? `<details class="card" id="crewgone"${UI.crewGone || !here.length ? ' open' : ''}><summary>🕯 Remembered (${gone.length})</summary><div class="people">${gone.map(rowHTML).join('')}</div></details>` : ''}`;
+  { const mo = host.querySelector('#crewmore'), gd = host.querySelector('#crewgone'); if (mo) mo.onclick = () => { UI.crewShow = lim + step; draw(); const n = host.querySelectorAll('.people article')[lim], b = n && n.querySelector('button'); if (b) b.focus(); }; if (gd) gd.ontoggle = () => { UI.crewGone = gd.open; }; }
   host.querySelectorAll('[data-person]').forEach(b => b.onclick = () => openPerson(b.dataset.person)); wireFavs(host, () => draw()); };
   wireAshore(m); wireFinder(m, 'crew', draw); draw();
 }
@@ -3195,6 +3199,11 @@ function startBattle(o, saved, seed) {
 /* ---------- v0.135: fleet battles. The station keeper's idea of a referee, done with check-ins and a little mail (js/mpbattle.js) ---------- */
 function mpMe() { const F = HOME.S.fh; return { id: F.id, name: HOME.bareShip(HOME.S.shipName) }; }
 function mpInfo() { const M = UI.mp; if (!M || !window.MPB) return null; return M.role === 'host' ? MPB.hostInfo(M) : MPB.clientInfo(M); }
+/* v0.315: how long a check-in takes, and the hub's clock as best we can tell (the quickest recent check-in is the best guess), so every ship can start a round together */
+function mpCallMs() { return Math.round(FST.ct || 0); }
+function mpClock() { return Date.now() + (FST.off || 0); }
+function mpClockSet(t0, t1, hub) { const rt = t1 - t0; FST.ct = FST.ct ? FST.ct * 0.7 + rt * 0.3 : rt; if (!hub) return; if (!FST.offRt || rt <= FST.offRt) { FST.off = hub - (t0 + rt / 2); FST.offRt = rt; } else FST.offRt *= 1.04; }
+const inMatch = () => (UI.mg && UI.mg.phase === 'live') || (UI.mp && UI.mp.phase === 'live');
 function mpPoke() { if (!fleetLive()) return; FST.next = 0; if (FST.busy) FST.again = true; else fleetSync(); }
 async function mpMail(to, bt) {
   try { const r = await FLEET.call(fleetCfg(), { act: 'send', ship: shipCard(), to, kind: 'gift', mid: newMid(), note: '⚔ fleet battle', payload: JSON.stringify({ v: 1, bt }) }); if (!r.ok) throw new Error(r.error); return ''; }
@@ -3222,7 +3231,7 @@ async function mpAfterSync(F) {
   for (const l of ls) if (!UI.mpSeen[l.id]) { UI.mpSeen[l.id] = 1; if (!UI.mp) { toast('⚔ The ' + l.host.name + ' is gathering a fleet battle: Missions → Battle stations to join.', 7000); announce('The ' + l.host.name + ' is gathering a fleet battle.'); } }
   if (UI.lobbyRedraw) UI.lobbyRedraw();
 }
-setInterval(() => { try { if ((UI.mp || UI.mg) && fleetLive() && !FST.busy && Date.now() - (FST.last || 0) > (D.fleet.battlePollSeconds || 3) * 1000) fleetSync(); } catch (e) {} }, 1000);   // fleet battles check in every few seconds, even while the ship's clocks wait
+setInterval(() => { try { if ((UI.mp || UI.mg) && fleetLive() && !FST.busy && Date.now() - (FST.last || 0) > (UI.mg && window.MPG && MPG.eager(UI.mg) ? D.fleet.eagerPollSeconds || 0.7 : D.fleet.battlePollSeconds || 3) * 1000) fleetSync(); } catch (e) {} }, 250);   // fleet battles check in every few seconds, even while the ship's clocks wait; v0.315: almost back to back while our plan is in and we're waiting
 function mpHost() {
   if (!fleetLive()) return toast('Join a fleet first (Space → Comms).'); if (UI.mp) return openBattlePrep({ mp: UI.mp.role === 'host' ? 'host' : 'join' });
   const hs = stationList().find(x => x.sys && x.sys === HOME.S.map.here); UI.mp = MPB.hostOpen({ me: mpMe(), v: SIM.VERSION, cfg: { mission: 'skirmish', tier: SIM.battleSetup({}).tier, home: hs ? { id: hs.id, name: hs.name } : null }, hooks: { D, lobby: () => { if (UI.lobbyRedraw) UI.lobbyRedraw(); } } }); tip('panel:fleetbattle');
@@ -5467,9 +5476,9 @@ async function fleetSync() {
   try { const gm = gamesInfo(); if (gm) { info.gm = gm; if (JSON.stringify(info).length > 15000) { delete info.hz; info.ev = []; } if (JSON.stringify(info).length > 15000) delete info.st; while (JSON.stringify(info).length > 15000 && gm.rs && gm.rs.length > 1) gm.rs.shift(); } } catch (e) { console.warn('fleet game info:', e); }   // v0.299: a Pit fight or a race with fleetmates
   const body = { act: 'sync', ship: shipCard(), info, posts: posts.concat(auto).slice(0, 10), since: F.cursor, galeSince: F.galeAt, watch: Object.keys(F.out), photoSince: F.photoAt || 0, voiceSince: F.voiceAt || 0 };
   if (galeNew) body.gale = JSON.stringify(Object.assign({}, galeNew, { ship: HOME.S.shipName }));
-  let snapK = null; try { snapK = HOME.snapKey(); if (snapK !== F.snapKey || Date.now() - (FST.snapAt || 0) > 300000) { const sn = JSON.stringify(HOME.shipSnapshot()); if (sn.length <= 135000) body.snap = sn; } } catch (e) { console.warn('ship plans:', e); }
+  let snapK = null; if (!inMatch()) try { snapK = HOME.snapKey(); if (snapK !== F.snapKey || Date.now() - (FST.snapAt || 0) > 300000) { const sn = JSON.stringify(HOME.shipSnapshot()); if (sn.length <= 135000) body.snap = sn; } } catch (e) { console.warn('ship plans:', e); }
   try {
-    const r = await FLEET.call(fleetCfg(), body);
+    const t0 = Date.now(), r = await FLEET.call(fleetCfg(), body); mpClockSet(t0, Date.now(), r && r.now);
     if (HOME.S.fh !== F) return;   // a different game was loaded meanwhile
     if (!r.ok) {
       if (r.code === 'removed' || r.code === 'member') { HOME.fleetLeave(); toast(r.code === 'removed' ? 'The fleet host removed this ship from the fleet.' : 'This ship is no longer in that fleet. Join again from Space → Comms.', 7000); fleetRefresh(true); return; }
@@ -5500,7 +5509,7 @@ async function fleetSync() {
     if (fresh.length) { const t = fresh.length === 1 ? (fresh[0].kind === 'crew' ? 'Crew from the ' + fresh[0].fromName + ' want to come aboard.' : 'A gift arrived from the ' + fresh[0].fromName + '.') : fresh.length + ' deliveries arrived from the fleet.'; toast('📡 ' + t + ' Space → Comms.', 6000); announce(t); AUDIO.play('confirm'); }
     fleetRefresh(fresh.length || portals ? 'mail' : add.length || Object.keys(r.watch || {}).some(k => r.watch[k] !== 'sent') || (r.gales || []).length);
   } catch (e) { FST.err = e.message || String(e); FST.fails++; fleetRefresh(false); }
-  finally { FST.busy = false; FST.last = Date.now(); const base = (HOME.S.fh && HOME.S.fh.poll) || D.fleet.poll.default; FST.next = Date.now() + Math.min(D.fleet.poll.maxBackoff, base * Math.pow(2, Math.min(FST.fails, 4))) * 1000; if (FST.again && !FST.fails) FST.next = 0; }
+  finally { FST.busy = false; FST.last = Date.now(); const base = (HOME.S.fh && HOME.S.fh.poll) || D.fleet.poll.default; FST.next = Date.now() + Math.min(D.fleet.poll.maxBackoff, base * Math.pow(2, Math.min(FST.fails, 4))) * 1000; if (FST.again && !FST.fails) { FST.next = 0; if (UI.mg || UI.mp) setTimeout(() => { if (!FST.busy) fleetSync(); }, 0); } }
 }
 function fleetDockCheck(F) {   // v0.70: stay docked while we're both still here; notice when a friend docks with us
   if (F.dock && F.dock.station) { const st = stationList().find(x => x.id === F.dock.fid), M = HOME.S.map, d = F.dock;

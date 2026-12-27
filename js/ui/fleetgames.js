@@ -1,6 +1,6 @@
 /* SPACED: Manifest — playing the Scrap Pit and Hull Running with fleetmates (v0.299, prototype): the lobby, and carrying it over the fleet's check-ins. The rules of who waits for whom are in js/mpgames.js; the fight and race screens are the usual ones. */
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
-import { D, HOME, S, UI, announce, esc, fleetLive, focusSel, mpMail, mpMe, mpPoke, openSheet, tip, toast } from '../ui.js';
+import { D, HOME, S, UI, announce, esc, fleetLive, focusSel, mpCallMs, mpClock, mpMail, mpMe, mpPoke, openSheet, tip, toast } from '../ui.js';
 import { amColors } from './automachs.js';
 import { hrCourses, hrRivalBuild, openHullRun, openProtoPit, pitPartLabel, protoPitBuild, rndBot, runProtoPit, runProtoRace } from './racing.js';
 import { runnerRacer } from './runnerbuild.js';
@@ -10,7 +10,7 @@ function mgEntry(game) {   // what we bring: the robot or runner on our bench ri
   const cap = mgCap(), first = cap ? cap.name.first : 'Captain'; if (game === 'pit') { const U = protoPitBuild(), look = { frame: U.frame, parts: Object.assign({}, U.parts), mk: Object.assign({}, U.mk) }; return { name: first + '’s bot', build: look, colors: amColors(look) }; }
   const U = UI.hr = UI.hr || {}, r = runnerRacer(U); let fig = null; try { fig = cap ? (SIM.outfitOf && SIM.outfitOf(cap).look) || cap.look : null; } catch (e) {} return { name: cap ? SIM.fullName(cap) : first, build: r.build, chassis: r.chassis, colors: r.colors, mark: r.mark, fig }; }
 const mgLabel = c => c.game === 'race' ? '🏁 a race' : '🥊 a Scrap Pit fight';
-function mgHooks() { return { D, poke: () => mpPoke(), started: () => mgLaunch(), resend: all => { const X = UI.mg; if (X) mpMail(X.host.id, { gm: 1, t: 'resend', id: X.id, all: all ? 1 : 0 }); } }; }
+function mgHooks() { return { D, poke: () => mpPoke(), resolved: () => mpPoke(), hub: () => mpClock(), ct: () => mpCallMs(), started: () => mgLaunch(), resend: all => { const X = UI.mg; if (X) mpMail(X.host.id, { gm: 1, t: 'resend', id: X.id, all: all ? 1 : 0 }); } }; }
 function mgHost(game) { if (!fleetLive()) return toast('Join a fleet first (Space → Comms).'); if (UI.mg) return openFleetGames(); const cfg = game === 'race' ? { game, max: 6, course: 'exemplar:topside', laps: 1, cond: 'clear', tier: 1, bots: true, timer: 0 } : { game: 'pit', max: 4, arena: 'pit', kind: 'ffa', tier: 1, bots: true, timer: 0 };
   UI.mg = MPG.hostOpen({ me: mpMe(), v: SIM.VERSION, cfg, entry: mgEntry(game), hooks: mgHooks() }); tip('panel:fleetgames'); mpPoke(); openFleetGames(); }
 function mgJoin(l) { if (!fleetLive() || UI.mg) return; if (l.v !== SIM.VERSION) return toast('The ' + l.host.name + ' is on a different version (' + l.v + '; you have ' + SIM.VERSION + '). One of you needs to reload the page.', 7000); UI.mg = MPG.clientOpen({ me: mpMe(), v: SIM.VERSION, host: l.host, lobby: l.id, cfg: l.cfg, entry: mgEntry(l.cfg.game), hooks: mgHooks() }); tip('panel:fleetgames'); mpPoke(); openFleetGames(); }

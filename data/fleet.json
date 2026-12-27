@@ -2,6 +2,7 @@
   "_about": "Fleet Hub: play alongside friends through a shared Google Sheet hub. v0.66 comms, Gales, gifts, crew; v0.67 the portal and shared universe.",
   "on": true,
   "battlePollSeconds": 3,
+  "eagerPollSeconds": 0.7,
   "cap": 6,
   "poll": {
     "default": 30,

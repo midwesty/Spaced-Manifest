@@ -1741,7 +1741,7 @@
    "id": "panel:hrclock",
    "cat": "crew",
    "title": "Major and minor moves",
-   "text": "Each stretch, the leader claims a route first: a route only has room for so many. Then it's your clock: minor moves (vent heat, power to grip, charge boost, trim glide, prep a weapon) happen at once, as many as your clock allows. Then pick your major move (route, throttle, one move or weapon) and Go. No rush: nothing happens until you press Go.",
+   "text": "Each stretch, the leader claims a route first: a route only has room for so many. Then it's your clock: minor moves (vent heat, power to grip, charge boost, trim glide, prep a weapon) happen just before the stretch, three each time. Changed your mind? Tap one you picked to take it back. Then pick your major move (route, throttle, one move or weapon) and Go. No rush: nothing happens until you press Go.",
    "_placeholder": true
   },
   {
@@ -2245,7 +2245,7 @@
   {
    "id": "scan",
    "title": "Scan a world",
-   "text": "Space → Operations: plan an Orbital scan of a world in this system and launch it.",
+   "text": "Space → Missions: plan an Orbital scan of a world in this system and launch it.",
    "go": {
     "tab": "missions",
     "sub": "missions"

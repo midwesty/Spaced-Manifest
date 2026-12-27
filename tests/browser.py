@@ -395,7 +395,9 @@ def seg_arcade(pg, name):
         pick = pg.evaluate("UI_DEBUG.hrNow.tapRoute()")
         if pick and pg.evaluate("(document.querySelector('[name=hrway]:checked') || {}).value") != pick: errors.append(f'{name}: Hull Running: tapping a route on the hull did not pick it')
     if pg.locator('[data-hrmin="charge"]').count(): pg.click('[data-hrmin="charge"]'); pg.wait_for_timeout(150)   # v0.262: a minor move on your own clock
-    if '2 minor moves left' not in pg.inner_text('#hrpanel'): errors.append(f'{name}: Hull Running: a minor move did not use your clock')
+    if 'Minor moves: 2 left' not in pg.inner_text('#hrpanel'): errors.append(f'{name}: Hull Running: a minor move did not use your clock')
+    pg.click('[data-mnback="0"]'); pg.wait_for_timeout(100)   # v0.315: and can be taken back
+    if 'Minor moves: 3 left' not in pg.inner_text('#hrpanel'): errors.append(f'{name}: Hull Running: a minor move could not be taken back')
     pg.click('#hrgo'); pg.wait_for_selector('#hrskip'); pg.click('#hrskip'); pg.wait_for_selector('#hrgo')
     pg.click('#hrauto'); pg.wait_for_selector('#hrskip'); pg.click('#hrskip'); pg.wait_for_selector('#hrgo')
     pg.screenshot(path=f'{SHOTS}/{name}_5q_hullrun.png', full_page=False)

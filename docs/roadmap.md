@@ -23,20 +23,11 @@ Updated: Dec 27, 2026 (v0.314).
 2. **Tuning after Mat's test:** courier price (50 plus 5 a light-year), how often donors say yes, upright's extra cost and odds.
 3. Repeating supply runs out of a station, like the settlements' freight schedules (Claude's idea, not asked for).
 
-## Playing together and the garage (Mat's notes, Dec 27 14:03; scoped, HOLDING, not greenlit)
-1. **Match timing.** Matches already check in every 3 seconds after the last one finishes (`battlePollSeconds`), whatever the setting says. Found by reading the code, not yet timed on the real Sheet:
-   - The host works out the round and starts its replay at once, but only publishes it at its next timed check-in. Fix: publish the moment it's resolved.
-   - A poke while a check-in is running (`FST.again`) is lost during a match, because `fleetWatch` runs from `tick()`, which stops while `UI.inBattle`. Fix: check in again straight away.
-   - Fix: the host stamps a shared start time (the hub's own clock, `r.now`) on the round, and both screens count down to it.
-   - Then a light check-in for matches: the hub's `grp` call (made for walkable rooms) reads far less than a full `sync`. Check its size limit and that it doesn't list a match as an open room. Aim for no `Code.gs` change.
-   - Time each step on the real Sheet first and show it in a small readout, so tuning is on numbers.
-   - Not doing: running the fight inside the Sheet. The waiting is in the check-ins, not the maths.
-2. **Undo small moves before Go**, Hull Running and Pit: tap a chosen one to take it back, plus Start over. Nothing is spent until Go. Both engines already have `snapshot`/`restore`. "Change my plan" after sending should allow it too.
-3. **Hull Running small moves: say why.** Every runner gets 3 each stretch, unused ones don't carry over. They grey out for a real reason (low power, already cool, glide full, nothing carried) that only shows on hover. Show the reason on the button as the Pit does, and "Nothing useful left" when all are blocked.
-4. **The garage** (mockup approved as it is by Mat Dec 27 14:34, copy in `archive/mockups/garage_mockup.html`; runner builder first, in the prototype; Pit robots on the same screen after): live 3D runner that never leaves the view, a rail of steps you can jump between, part cards instead of dropdowns, stat bars that show the change before you commit, presets as the first step, test drive. Until then nothing may scroll back to the top on a pick.
+## Playing together and the garage (Mat's notes, Dec 27 14:03; GO 15:33)
+1. **Match timing, what's left** (built in v0.315): time it on the real Sheet with Mat and his partner (the waiting screen shows check-in times). If it's still slow, a light check-in for matches: the hub's `grp` call reads far less than a full `sync`; check its size limit and that a match isn't listed as an open room. Aim for no `Code.gs` change. Not doing: running the fight inside the Sheet.
+2. **The garage** (mockup approved as it is by Mat Dec 27 14:34, copy in `archive/mockups/garage_mockup.html`; runner builder first, in the prototype; Pit robots on the same screen after): live 3D runner that never leaves the view, a rail of steps you can jump between, part cards instead of dropdowns, stat bars that show the change before you commit, presets as the first step, test drive. Until then nothing may scroll back to the top on a pick.
 
 ### Proposed pushes for the above (GO, Dec 27 15:33)
-- **v0.315 Matches and minor moves:** items 1 to 3 above, plus the four phone and wording fixes under Small annoyances.
 - **v0.316 The runner garage** (prototype): the approved mockup; four new presets; Skimmer, Crawler, Grinder and Bounder touched up (third color, markings, more pieces, same shapes; Mat, Dec 27); saved runners kept. **STOP: Mat and his partner test.**
 - **v0.317 The Pit locker room** (prototype only; the Robotics Bay keeps its own builder): mockup in `archive/mockups/pit/`. The sharper robot drawing is shared, so AutoMachs look better everywhere, the bay included. Eight presets, Spar, arena and fight choices, saved designs kept.
 - **v0.318** is now the first graphics push below (shared light kit, tried on the Pit and the race).
@@ -70,10 +61,6 @@ For a night when Mat can't test or scope: many small versions in a row, each tes
 2. **CAM's chat, better answers.** On 30 everyday questions (Dec 27, no save loaded), CAM's first answer was clearly wrong on 6: what a ward is, promoting someone, getting metals, changing an outfit, stopping someone drinking, why a crew member left. Plan: a test list of a few hundred real questions that must land; other words for the same thing and typo tolerance; answers for everything built since v0.281; "why" answers that read the save (why a colony is hungry, why a craft can't launch); follow-ups ("how do I fix that?"); "did you mean" instead of a wrong guess; a list of questions CAM missed that Mat can copy out. No outside AI in the first pass.
 
 ## Small annoyances (fix as we go)
-- Phone: the 8× speed button wraps onto its own row.
-- Phone: the first tip covers CAM's walkthrough card on a new game, and the ship starts below the fold.
-- Phone: with a big crew, the Crew page is dozens of screens long; the dead are mixed in near the top.
-- CAM's walkthrough says "Space → Operations"; the tab is called Missions in the classic layout.
 - Big ships pause for a fraction of a second once each game day.
 
 ## Before the public sees it

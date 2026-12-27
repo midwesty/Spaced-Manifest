@@ -10,7 +10,9 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, dir
 B = f'http://127.0.0.1:{srv.server_address[1]}/'; HUB = 'https://script.google.com/macros/s/TEST/exec'; errors = []
 with sync_playwright() as p:
     b = p.chromium.launch(); hp = b.new_page(); hp.goto(B + 'tests/blank.html'); hp.add_script_tag(url=B + 'js/fleet.js'); hp.evaluate("async () => { const t = await (await fetch('/hub/Code.gs')).text(); window.__hub = FLEET.hubFromSource(t, 'pw'); }")
-    def route(r): r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=hp.evaluate("s => JSON.stringify(__hub(JSON.parse(s)))", r.request.post_data))
+    def route(r):
+        if os.environ.get('HUBDELAY'): time.sleep(float(os.environ['HUBDELAY']))
+        r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=hp.evaluate("s => JSON.stringify(__hub(JSON.parse(s)))", r.request.post_data))
     P = []
     for nm, ph in (('Alpha', False), ('Bravo', True)):
         c = b.new_context(viewport={'width': 390, 'height': 844} if ph else {'width': 1200, 'height': 760}, is_mobile=ph, has_touch=ph, reduced_motion='reduce'); c.route('https://script.google.com/**', route); pg = c.new_page(); pg.on('pageerror', lambda e, nm=nm: errors.append(f'{nm}: page error {e}'))
@@ -41,6 +43,8 @@ with sync_playwright() as p:
         if [st(x) for x in P] != ['done', 'done']: errors.append(f'{game}: never finished ({[st(x) for x in P]})'); break
         r = [x.evaluate(f"(() => {{ const G = UI_DEBUG.{now}.{key}; return JSON.stringify([G.rec, G.rng, (G.fighters || G.racers).map(f => [f.id, f.hp, f.at, f.t])]); }})()") for x in P]
         if r[0] != r[1]: errors.append(f'{game}: the two screens saw different games')
+        g = [x.evaluate("(UI_DEBUG.mg || {}).played || {}") for x in P]; gap = sorted(abs(g[0][k] - g[1][k]) for k in g[0] if k in g[1]); mid = gap[len(gap) // 2] if gap else 9e9; print(f'  {game}: replays start {mid:.0f} ms apart (typical), worst {gap[-1] if gap else 0:.0f} ms')
+        if mid > 1200: errors.append(f'{game}: the two replays start {mid} ms apart')
         if not waited or not changed: errors.append(f'{game}: nobody ever waited for the other')
         A.evaluate(f"document.querySelector('{cls}').click()"); C.evaluate(f"document.querySelector('{cls}').click()"); A.wait_for_selector('#fgstart', timeout=15000); C.wait_for_selector('#fgleave', timeout=15000)
         try: A.wait_for_function("(document.querySelector('#fgwho') || {}).children && document.querySelector('#fgwho').children.length === 2", timeout=30000)
