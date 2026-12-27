@@ -47,7 +47,7 @@ aside{border:0;border-top:1px solid var(--line);padding:7px 12px;overflow:visibl
 </style>
 <section id="tray" aria-label="Choices"><div id="top"><h2 id="st"></h2><p id="ds"></p><div id="lv" role="group" aria-label="Part level"></div><button class="b" id="undo" disabled>Undo</button><button class="b go" id="next">Next</button></div><div id="cards"></div></section>
 <div class="sr" role="status" id="say"></div></div>
-<script src="three.min.js"></script><script src="runner.js"></script>
+<script src="../../../js/vendor/three.min.js"></script><script src="runner.js"></script>
 <script>
 {
 const $=q=>document.querySelector(q),T=THREE,H=RUNNER.H,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
