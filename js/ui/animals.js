@@ -1,6 +1,6 @@
 /* SPACED: Manifest — Crew → Animals (v0.176) and the lab board (v0.30): herds, pets, breeding, labs, the shelter. */
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
-import { D, S, SIM_sys, UI, bar, closeSheet, consequences, creatureSVG, deckName, esc, fitMark, focusSel, nameFor, openPerson, openStaffPicker, openVault, personCols, pic, pickOneButton, renderAll, renderMain, tip, toast } from '../ui.js';
+import { D, S, SIM_sys, UI, bar, closeSheet, consequences, creatureSVG, deckName, esc, fitMark, focusSel, nameFor, openPerson, openStaffPicker, openVault, personCols, pic, pickOneButton, renderAll, renderMain, tip, toast, whoBtn } from '../ui.js';
 import { expChip, genomeLine, strainChip } from './art.js';
 import { breedsHTML, herdDeskHTML, herdTitle, wireHerdDesk } from './herds.js';
 import { doseRowHTML, freezerHTML, genLineHTML, labsGlanceHTML, wireLabs } from './labs.js';
@@ -121,7 +121,7 @@ function shelterHTML() {   // v0.248: adopt at a station, village or Landfall sh
   const L = SIM.shelterPets ? SIM.shelterPets() : []; if (!L.length) return ''; const ppl = S.order.map(id => S.people[id]).filter(p => p && p.state === 'active' && !p.pet);
   UI.shelterWho = ppl.some(p => p.id === UI.shelterWho) ? UI.shelterWho : (ppl[0] || {}).id; const cost = D.husbandry.pets.life.shelter.cost;
   return `<section class="card" id="shelter"><h3 style="margin:0 0 4px">🐾 Shelter at ${esc(L[0].at)}</h3><p class="muted small" style="margin:0 0 4px">Pets looking for a home, ${Object.entries(cost).map(([k, v]) => v + ' ' + k).join(', ')} each.</p>
-    ${ppl.length ? `<label class="field"><span>Who adopts</span><select id="shwho">${ppl.map(p => `<option value="${p.id}"${p.id === UI.shelterWho ? ' selected' : ''}>${esc(nameFor(p))}</option>`).join('')}</select></label>` : '<p class="muted">Everyone aboard already has a pet.</p>'}
+    ${ppl.length ? `<label class="field"><span>Who adopts</span><select id="shwho">${ppl.map(p => `<option value="${p.id}"${p.id === UI.shelterWho ? ' selected' : ''}>${esc(nameFor(p))}</option>`).join('')}</select>${whoBtn()}</label>` : '<p class="muted">Everyone aboard already has a pet.</p>'}
     <ul class="plain">${L.map(x => { const e = D.husbandry.earth.find(q => q.id === x.sp), pers = D.husbandry.pets.personalities.find(q => q.id === x.personality); return `<li class="row" style="gap:8px;align-items:center;padding:3px 0">${e ? creatureSVG({ look: e.look, hues: e.hues, size: e.size, known: 3, desc: e.label }, 44) : ''}<span style="flex:1"><strong>${esc(x.name)}</strong>, ${esc(x.label.toLowerCase())} <span class="muted small">· ${esc(pers ? pers.label : '')}</span></span>${ppl.length ? `<button class="btn small" data-shadopt="${x.id}">Adopt</button>` : ''}</li>`; }).join('')}</ul></section>`; }
 function wireShelter(m) { const w = m.querySelector('#shwho'); if (w) w.onchange = () => { UI.shelterWho = w.value; };
   m.querySelectorAll('[data-shadopt]').forEach(b => b.onclick = () => { const e = SIM.adoptShelter(UI.shelterWho, b.dataset.shadopt); if (e) return toast(e); AUDIO.play('confirm'); tip('panel:petlife'); renderAll(); }); }

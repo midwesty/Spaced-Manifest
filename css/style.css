@@ -456,7 +456,7 @@ section.card, details.card { min-width: 0; }
 .hqlay svg { max-width: 100%; height: auto; }
 .sheet.hqwide { max-width: 980px; }
 .hqwide .hqgrid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; align-items: start; }
-.pksortsel { display: none; margin: 0; }
+.pksortsel { margin: 0; } .whorow { display:flex; gap:6px; align-items:center } .whorow select { min-width:0; flex:1 } .fmore .field { margin:0 } .pkbar .fmore { flex:1 1 100% } .pkbar .fmore summary { cursor:pointer; font-size:.9rem; padding:4px 0; min-height:32px } .fmore [data-fxfav][aria-pressed="true"] { background:var(--amber); color:#1a1208; font-weight:700 }
 @media (max-width: 600px) { .pksortsel { display: block; } }
 .frsvc { display: grid; grid-template-columns: 1fr; gap: 8px; }
 @media (min-width: 900px) { .frsvc { grid-template-columns: 1fr 1fr; } }

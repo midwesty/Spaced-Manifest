@@ -1161,6 +1161,11 @@ def seg_aliens_council(pg, name):
     pg.click('[data-tab="crew"]'); pg.click('[data-csub="council"]'); pg.wait_for_selector('[data-seat="command"]')
     pid = pg.evaluate("SIM.working().find(p => !p.isCaptain).id")
     pg.select_option('[data-seat="command"]', pid); pg.wait_for_timeout(150)
+    pg.click('[data-seat="command"] + [data-whofind]'); pg.wait_for_selector('.pkdlg [data-pk]', timeout=3000)   # v0.312: a dropdown of people opens the full picker, with every filter
+    if not pg.locator('.pkdlg [data-fx$="|sex"]').count(): errors.append(f'{name}: the people picker has no filters')
+    pg.locator('.pkdlg details.fmore').evaluate('d => { d.open = true; }'); pg.select_option('.pkdlg [data-fx$="|age"]', '60-999'); pg.wait_for_timeout(200); nold = pg.locator('.pkdlg [data-pk]').count(); pg.locator('.pkdlg [data-fxclear]').click(); pg.wait_for_timeout(200)
+    if pg.locator('.pkdlg [data-pk]').count() < max(1, nold): errors.append(f'{name}: clearing the picker filters did not bring people back')
+    pg.click('#pkonecan'); pg.wait_for_timeout(150)
     if pg.evaluate(f"SIM.councilSeatOf('{pid}')") != 'command': errors.append(f'{name}: appointing a councillor failed')
     pg.select_option('[data-lawsel="rationing"]', 'generous'); pg.click('[data-propose="rationing"]'); pg.wait_for_timeout(150)
     if pg.evaluate("SIM.S.council.votes.length") < 1: errors.append(f'{name}: putting a law to a vote failed')

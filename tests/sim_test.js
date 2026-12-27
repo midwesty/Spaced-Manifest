@@ -3675,7 +3675,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(/No free berth/.test(B.craftRoom(pk)), 'no berth: it waits');
   A.ferryWait(A.ferriesDue()[0].id, 'No free berth'); ok(A.S.ferries.length === 1, 'still waiting alongside');
   const r0 = B.S.rooms.find(r => r.type === 'quarters'); B.S.rooms.push(Object.assign(JSON.parse(JSON.stringify(r0)), { uid: 99901, type: 'docking_bay', built: true }));
-  ok(B.craftRoom(pk) === '' && B.takeCraftPack(pk, 'the Gale') === '' && B.S.fleet.some(c => c.name === pk.name && c.status === 'docked' && c.built), 'docked at the other end');
+  ok(B.craftRoom(pk) === '' && B.takeCraftPack(pk, 'the Gale') === '' && B.S.fleet.some(c => c.name === pk.name.replace(/^the /i, '') && c.status === 'docked' && c.built), 'docked at the other end');
   A.ferryDone(A.ferriesDue()[0].id, 'done'); ok(!A.S.ferries.length, 'delivery done');
   A.S.t = pil.leaveUntil + 1; A.advance(A.DAY); ok(pil.state === 'active' && !pil.ferry, 'the pilot comes home');
   // craft gifts between fleet mates

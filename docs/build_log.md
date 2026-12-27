@@ -1,5 +1,12 @@
 # Build log
 
+## v0.312.0 — one people search (Dec 27, 2026)
+- **Every people picker has the Crew list's search and filters:** people, department, skill, sex, age, state, mutations and favorites. That covers missions, rescues, the gestation tank, trials, guardians, sending people, staffing and the rest.
+- **The search box finds more:** name, job, skill, where they're from, or duty.
+- **More ways to sort:** oldest, youngest, department and favorites first.
+- **Plain dropdowns of people** (council seats, the captain's hand, who runs a business, who adopts a pet) have a 🔍 that opens the full picker.
+- The Crew list and gene vault can also filter by mutations and by under 18.
+
 ## v0.311.0 — relays from the helm, and a smaller bar (Dec 27, 2026)
 - **Relays work from the helm of a station, seed ship or headquarters ship.** They now know every relay your ship and the fleet know, so their craft hop out in hours, not just home. A station itself still creeps along.
 - **The yellow bar is a small pill** in the empty middle of the top row: the name, Back to my ship, and how many things need you. Tap the count for the rest. Phones get a slimmer row.

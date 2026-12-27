@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.312.0",
+   "date": "Dec 27, 2026",
+   "title": "one people search",
+   "items": [
+    "Every people picker has the Crew list's search and filters: people, department, skill, sex, age, state, mutations and favorites. That covers missions, rescues, the gestation tank, trials, guardians, sending people, staffing and the rest.",
+    "The search box finds more: name, job, skill, where they're from, or duty.",
+    "More ways to sort: oldest, youngest, department and favorites first.",
+    "Plain dropdowns of people (council seats, the captain's hand, who runs a business, who adopts a pet) have a 🔍 that opens the full picker.",
+    "The Crew list and gene vault can also filter by mutations and by under 18."
+   ]
+  },
+  {
    "v": "v0.311.0",
    "date": "Dec 27, 2026",
    "title": "relays from the helm, and a smaller bar",

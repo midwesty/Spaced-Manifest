@@ -18,7 +18,7 @@ import { recHallHTML, recordsHTML, wireRecords } from './ui/records.js';
 import { initTank, mixRowsHTML } from './ui/tank.js';
 import { mutAttention, perkText, viewMutations } from './ui/trials.js';
 import { guardRowsHTML, initWards, kidsCardHTML, wardItems, wireKids } from './ui/wards.js';
-export { $, CR, D, HOME, S, SIM_sys, UI, announce, bar, closeSheet, consequences, creatureSVG, deckName, esc, favBtn, fitMark, fleetLive, focusSel, goTo, isWide, linkNames, mainMenu, mpLeave, mpMail, mpMe, mpPoke, nameFor, nowText, openMarket, openPerson, openSheet, openStaffPicker, openVault, openVenue, personCols, pic, pickOneButton, pkReg, renderAll, renderGame, renderMain, save, saveSettings, setSides, stateText, tip, toast, traitsHTML };
+export { $, CR, D, HOME, S, SIM_sys, UI, announce, bar, closeSheet, consequences, creatureSVG, deckName, esc, favBtn, fitMark, fleetLive, focusSel, goTo, isWide, linkNames, mainMenu, mpLeave, mpMail, mpMe, mpPoke, nameFor, nowText, openMarket, openPerson, openSheet, openStaffPicker, openVault, openVenue, personCols, pic, pickOneButton, pkReg, renderAll, renderGame, renderMain, save, saveSettings, setSides, stateText, tip, toast, traitsHTML, whoBtn };
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
@@ -1028,7 +1028,7 @@ function wireRuns(m) {
 /* v0.92: deals. Who runs it, who pays the start-up, and the backer's share (with how the owner feels about it) */
 function bizDealFields(z, people, extra) {
   const cap = S.captain && S.people[S.captain], self = z.who !== 'ship' && z.by === 'self', capOwn = cap && z.who === cap.id, f = !self && z.who !== 'ship' && !capOwn ? SIM.bizFair(z.who, z.share / 100) : null;
-  return `<div class="row" style="flex-wrap:wrap;gap:6px"><label class="field fsel"><span>Who runs it</span><select id="bzwho"><option value="ship"${z.who === 'ship' ? ' selected' : ''}>The ship (a company business)</option>${cap && extra.captain ? `<option value="${cap.id}"${z.who === cap.id ? ' selected' : ''}>You, the captain (${CR(SIM.wallet(cap))})</option>` : ''}${people.map(p => `<option value="${p.id}"${z.who === p.id ? ' selected' : ''}>${esc(nameFor(p))} (${CR(SIM.wallet(p))})</option>`).join('')}</select></label>
+  return `<div class="row" style="flex-wrap:wrap;gap:6px"><label class="field fsel"><span>Who runs it</span><select id="bzwho"><option value="ship"${z.who === 'ship' ? ' selected' : ''}>The ship (a company business)</option>${cap && extra.captain ? `<option value="${cap.id}"${z.who === cap.id ? ' selected' : ''}>You, the captain (${CR(SIM.wallet(cap))})</option>` : ''}${people.map(p => `<option value="${p.id}"${z.who === p.id ? ' selected' : ''}>${esc(nameFor(p))} (${CR(SIM.wallet(p))})</option>`).join('')}</select>${whoBtn()}</label>
      <label class="field fsel"><span>Kind</span><select id="bzkind">${extra.kinds.map(k => `<option value="${k.id}"${z.kind === k.id ? ' selected' : ''}>${esc(k.label)}</option>`).join('')}</select></label>${extra.where || ''}</div>
     ${z.who === 'ship' ? `<p class="muted" style="font-size:.85rem;margin:4px 0">The treasury pays ${CR(extra.cost)} to start; everything it makes (after tax) goes to the treasury.</p>` : `<div class="row" style="flex-wrap:wrap;gap:6px"><label class="field fsel"><span>Who pays the ${CR(extra.cost)} start-up</span><select id="bzby">${capOwn ? '' : `<option value="self"${z.by === 'self' ? ' selected' : ''}>Their own savings</option><option value="ship"${z.by === 'ship' ? ' selected' : ''}>The ship’s treasury (for a share)</option>`}<option value="captain"${z.by === 'captain' || capOwn ? ' selected' : ''}>${capOwn ? 'Your own wallet' : 'Your own wallet (for a share)'}</option></select></label>
       ${f ? `<label class="field" style="width:110px"><span>Our share %</span><input id="bzshare" type="number" min="0" max="95" step="5" value="${z.share}" inputmode="numeric"></label>` : ''}</div>
@@ -1868,12 +1868,44 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   while (UI.sheet) closeSheet(true); UI.animOld = false; (UI.anShut = UI.anShut || {}).tank = false; UI.tab = 'crew'; UI.crewSeg = 'animals'; renderGame(); setTimeout(() => { const x = document.querySelector('[data-ansec="tank"]'); if (x) { x.open = true; x.scrollIntoView({ block: 'center' }); const f = x.querySelector('[data-pkone]'); if (f) f.focus({ preventScroll: true }); } }, 80); });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lookedit]'); if (!b || !S) return; e.preventDefault(); openLookEditor(b.dataset.lookedit); });   // v0.195
 /* ---------- finder: search, filters, sort and favorites for Crew and Manifest ---------- */
-function F(key) { UI.find = UI.find || {}; return UI.find[key] = UI.find[key] || { q: '', dept: '', skill: '', sex: '', age: '', state: '', people: '', fav: false, sort: '' }; }
+function F(key) { UI.find = UI.find || {}; return UI.find[key] = UI.find[key] || { q: '', dept: '', skill: '', sex: '', age: '', state: '', people: '', mut: '', fav: false, sort: '' }; }
+const F0 = key => F(key);   // for screens with an F of their own
 const isFav = p => !!(S.favs && S.favs[p.id]);
+/* v0.312: the same filters everywhere people are listed. finderMore draws them for any list; one handler looks after every copy */
+const FAGES = [['0-17', 'Under 18'], ['18-29', '18–29'], ['30-44', '30–44'], ['45-59', '45–59'], ['60-999', '60 and up']], FSTATES = { active: 'Aboard', reviving: 'Reviving', asleep: 'In a pod', mission: 'On a mission', leave: 'On leave', colony: 'In a settlement', monster: 'Turned', dead: 'Dead', departed: 'Left the ship', prisoner: 'Captured' }, FKEYS = ['dept', 'skill', 'sex', 'age', 'state', 'people', 'mut'];
+const fxBox = key => key.startsWith('pk:') ? 'pk' : key;   // open the filters in one picker and they stay open in the next
+const fCount = f => FKEYS.filter(k => f[k]).length + (f.fav ? 1 : 0);
+function finderMore(key, list, skip) {
+  const f = F(key), n = fCount(f), no = skip || [], sel = (id, label, opts) => no.includes(id) || (opts.length < 2 && !f[id]) ? '' : `<label class="field fsel"><span>${label}</span><select data-fx="${esc(key)}|${id}"><option value="">Any</option>${opts.map(([v, l]) => `<option value="${esc(v)}"${f[id] === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`, uniq = g => [...new Set(list.map(g).filter(Boolean))];
+  const st = uniq(p => p.state), pe = uniq(p => SIM.isAlien(p) ? p.species : 'human'), open = (UI.fxOpen = UI.fxOpen || {})[fxBox(key)];
+  return `<details class="fmore" data-fxbox="${esc(key)}"${open || n ? ' open' : ''}><summary>Filters${n ? ' (' + n + ')' : ''}</summary><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px;align-items:flex-end">${sel('people', 'People', pe.map(id => [id, id === 'human' ? 'Human (Earth)' : ((D.peoples.peoples.find(q => q.id === id) || {}).name || id).replace(/^the /, '')]))}${sel('dept', 'Department', D.departments.map(d => [d.id, d.label]))}${sel('skill', 'Has skill', D.skills.map(k => [k.id, k.label]))}${sel('sex', 'Sex', [['woman', 'Woman'], ['man', 'Man'], ['none', 'Other / none']])}${sel('age', 'Age', FAGES)}${sel('state', 'State', st.map(s => [s, FSTATES[s] || s]))}${sel('mut', 'Mutations', [['yes', 'Changed'], ['strained', 'Strained or worse'], ['no', 'None']])}
+    <button class="btn small" data-fxfav="${esc(key)}" aria-pressed="${f.fav}">★ Favorites</button>${n ? `<button class="btn small" data-fxclear="${esc(key)}">Clear filters</button>` : ''}</div></details>`; }
+function finderMatch(f, p, v) {   // everything but the search box
+  const sk = v >= 60 ? Object.keys(p.skills || {}).filter(k => p.skills[k] > 0) : [];
+  if (f.fav && !isFav(p)) return false;
+  if (f.dept && (v < 40 || p.dept !== f.dept)) return false;
+  if (f.skill && !sk.includes(f.skill)) return false;
+  if (f.sex && (v < 40 || (f.sex === 'none' ? ['woman', 'man'].includes(p.gender) : p.gender !== f.sex))) return false;
+  if (f.age) { const [lo, hi] = f.age.split('-').map(Number), a = SIM.ageOf(p); if (v < 40 || a < lo || a >= hi + 1) return false; }
+  if (f.state && p.state !== f.state) return false;
+  if (f.people && (f.people === 'human' ? SIM.isAlien(p) : p.species !== f.people)) return false;
+  if (f.mut) { const ch = !p.robot && SIM.tiersOfPerson && Object.keys(SIM.tiersOfPerson(p)).length > 0; if (f.mut === 'no' ? ch : f.mut === 'yes' ? !ch : !ch || SIM.strainBand(SIM.personStrain(p)) === 'stable') return false; }
+  return true; }
+function finderText(p, v) { const sk = v >= 60 ? Object.keys(p.skills || {}).filter(k => p.skills[k] > 0) : []; return [nameFor(p), v >= 40 ? p.earthProfession : '', v >= 40 ? p.origin : '', ...sk.map(k => (D.skills.find(x => x.id === k) || {}).label || ''), p.duty ? (D.duties.find(d => d.id === p.duty) || {}).label : ''].join(' ').toLowerCase(); }
+const finderHit = (q, p, v) => { q = q.trim().toLowerCase(); if (!q) return true; const hay = finderText(p, v); return q.split(/\s+/).every(w => hay.includes(w)); };
+function fxRedraw(key, focus) { if (key.startsWith('pk:')) { const k = key.slice(3), o = UI.pkOpts && UI.pkOpts[k]; if (o) pkState(k, o).page = 0; return pkRedraw(k, focus); } if (key === 'send') openSendMany(); else renderMain(); focusSel(focus); }
+document.addEventListener('change', e => { const t = e.target; if (!t.dataset || !t.dataset.fx) return; const i = t.dataset.fx.lastIndexOf('|'), key = t.dataset.fx.slice(0, i), f = t.dataset.fx.slice(i + 1); F(key)[f] = t.value; (UI.fxOpen = UI.fxOpen || {})[fxBox(key)] = true; fxRedraw(key, `[data-fx="${key}|${f}"]`); });
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-fxfav],[data-fxclear],[data-whofind]'); if (!t) return; e.preventDefault(); if (t.dataset.whofind != null) return whoFind(t);
+  const key = t.dataset.fxfav || t.dataset.fxclear, f = F(key); (UI.fxOpen = UI.fxOpen || {})[fxBox(key)] = true; if (t.dataset.fxfav) f.fav = !f.fav; else { for (const k of FKEYS) f[k] = ''; f.fav = false; } fxRedraw(key, `[data-fxfav="${key}"]`); });
+document.addEventListener('toggle', e => { const b = e.target; if (b && b.dataset && b.dataset.fxbox) (UI.fxOpen = UI.fxOpen || {})[fxBox(b.dataset.fxbox)] = b.open; }, true);
+/* a dropdown of people gets a 🔍 beside it: the full picker, for the same people; what you choose goes back in the dropdown */
+const whoBtn = () => '<button type="button" class="btn small" data-whofind aria-label="Search people" title="Search people">🔍</button>';
+function whoFind(b) { const s = b.previousElementSibling; if (!s || s.tagName !== 'SELECT') return; const ids = [...s.options].map(o => o.value).filter(v => S.people[v]); if (!ids.length) return toast('Nobody to choose from.');
+  const lb = s.getAttribute('aria-label') || ((s.closest('label') || {}).firstElementChild || {}).textContent || 'Who'; UI.pk1 = UI.pk1 || {}; UI.pk1.who = { label: lb.split(' · ')[0], people: () => ids.map(id => S.people[id]), extra: {}, onPick: id => { s.value = id; s.dispatchEvent(new Event('change', { bubbles: true })); if (s.isConnected) s.focus(); } }; openPickOne('who'); }
 function finderHTML(key, sorts) {
   const f = F(key), sel = (id, label, opts) => `<label class="field fsel"><span>${label}</span><select data-fk="${id}"><option value="">Any</option>${opts.map(([v, l]) => `<option value="${esc(v)}"${f[id] === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
   const peoples = [...new Set(S.order.map(id => S.people[id]).filter(SIM.isAlien).map(p => p.species))];
-  const n = ['dept', 'skill', 'sex', 'age', 'state', 'people'].filter(k => f[k]).length + (f.fav ? 1 : 0);
+  const n = fCount(f);
   return `<div class="finder" role="search" aria-label="Find people">
     <label class="field" style="flex:1 1 180px"><span class="sr-only">Search</span><input type="search" data-fk="q" value="${esc(f.q)}" placeholder="Search name, job, skill, origin…" autocomplete="off"></label>
     <label class="field fsel"><span>Sort</span><select data-fk="sort">${sorts.map(([v, l]) => `<option value="${v}"${f.sort === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
@@ -1882,24 +1914,14 @@ function finderHTML(key, sorts) {
       ${sel('dept', 'Department', D.departments.map(d => [d.id, d.label]))}
       ${sel('skill', 'Has skill', D.skills.map(k => [k.id, k.label]))}
       ${sel('sex', 'Sex', [['woman', 'Woman'], ['man', 'Man'], ['none', 'Other / none']])}
-      ${sel('age', 'Age', [['0-29', 'Under 30'], ['30-44', '30–44'], ['45-59', '45–59'], ['60-200', '60 and up']])}
+      ${sel('age', 'Age', FAGES)}
+      ${key === 'crew' || key === 'vault' ? sel('mut', 'Mutations', [['yes', 'Changed'], ['strained', 'Strained or worse'], ['no', 'None']]) : ''}
       ${key === 'crew' ? sel('state', 'State', [['active', 'Aboard'], ['reviving', 'Reviving'], ['mission', 'On a mission'], ['dead', 'Dead']]) : ''}
       ${peoples.length ? sel('people', 'People', [['human', 'Human (Earth)'], ...peoples.map(id => [id, D.peoples.peoples.find(q => q.id === id).name.replace(/^the /, '')])]) : ''}
       ${n ? '<button class="btn small" data-fclear>Clear filters</button>' : ''}</div></details></div>`;
 }
 function applyFinder(key, list, seeOk) {
-  const f = F(key), q = f.q.trim().toLowerCase(), see = seeOk || (() => 999);
-  let out = list.filter(p => {
-    const v = see(p), job = v >= 40 ? p.earthProfession : '', sk = v >= 60 ? Object.keys(p.skills).filter(k => p.skills[k] > 0) : [];
-    if (f.fav && !isFav(p)) return false;
-    if (f.dept && (v < 40 || p.dept !== f.dept)) return false;
-    if (f.skill && !sk.includes(f.skill)) return false;
-    if (f.sex && (v < 40 || (f.sex === 'none' ? ['woman', 'man'].includes(p.gender) : p.gender !== f.sex))) return false;
-    if (f.age) { const [lo, hi] = f.age.split('-').map(Number); if (v < 40 || SIM.ageOf(p) < lo || SIM.ageOf(p) > hi) return false; }
-    if (f.state && p.state !== f.state) return false;
-    if (f.people && (f.people === 'human' ? SIM.isAlien(p) : p.species !== f.people)) return false;
-    if (q) { const hay = [nameFor(p), job, v >= 40 ? p.origin : '', ...sk.map(k => D.skills.find(x => x.id === k).label), p.duty ? (D.duties.find(d => d.id === p.duty) || {}).label : ''].join(' ').toLowerCase(); if (!q.split(/\s+/).every(w => hay.includes(w))) return false; }
-    return true; });
+  const f = F(key), see = seeOk || (() => 999); let out = list.filter(p => finderMatch(f, p, see(p)) && finderHit(f.q, p, see(p)));
   const best = p => Math.max(0, ...Object.values(p.skills || {}));
   const by = { name: (a, b) => nameFor(a).localeCompare(nameFor(b)), age: (a, b) => SIM.ageOf(a) - SIM.ageOf(b), morale: (a, b) => a.morale - b.morale, health: (a, b) => a.health - b.health,
     skill: (a, b) => (f.skill ? (b.skills[f.skill] || 0) - (a.skills[f.skill] || 0) : best(b) - best(a)), pod: (a, b) => a.podCondition - b.podCondition, fav: (a, b) => isFav(b) - isFav(a), ready: (a, b) => readyIn(a) - readyIn(b), dept: (a, b) => String(a.dept || '').localeCompare(String(b.dept || '')) || nameFor(a).localeCompare(nameFor(b)) };
@@ -1912,7 +1934,7 @@ function wireFinder(m, key, redraw) {
     if (k === 'q') el.oninput = () => { f.q = el.value; redraw(); };
     else el.onchange = () => { f[k] = el.value; redraw(true); }; });
   const fo = m.querySelector('[data-fav-only]'); if (fo) fo.onclick = () => { f.fav = !f.fav; redraw(true); };
-  const fc = m.querySelector('[data-fclear]'); if (fc) fc.onclick = () => { Object.assign(f, { dept: '', skill: '', sex: '', age: '', state: '', people: '', fav: false }); redraw(true); };
+  const fc = m.querySelector('[data-fclear]'); if (fc) fc.onclick = () => { Object.assign(f, { dept: '', skill: '', sex: '', age: '', state: '', people: '', mut: '', fav: false }); redraw(true); };
 }
 const favBtn = p => `<button class="btn small favbtn" data-fav="${p.id}" aria-pressed="${isFav(p)}" aria-label="${isFav(p) ? 'Remove from' : 'Add to'} favorites: ${esc(nameFor(p))}">${isFav(p) ? '★' : '☆'}</button>`;
 function wireFavs(m, redraw) { m.querySelectorAll('[data-fav]').forEach(b => b.onclick = () => { S.favs = S.favs || {}; if (S.favs[b.dataset.fav]) delete S.favs[b.dataset.fav]; else S.favs[b.dataset.fav] = true; redraw(); }); }
@@ -4682,16 +4704,16 @@ function viewStaffing(m) {   // v0.205: the staffing board: managers (folded), f
   const ppl0 = SIM.working().concat(S.order.map(id => S.people[id]).filter(p => p.state === 'reviving'));
   const deps = D.departments, best = (p, dep) => Math.max(0, ...D.duties.filter(d => d.dept === dep.id).map(d => dutyFit(p, d)));
   const WB = SIM.workBoard ? SIM.workBoard() : [], WL = id => WB.find(x => x.id === id) || { state: 'busy' }, WI = { busy: '●', idle: '○', backlog: '▲' }, WT = (D.work && D.work.labels) || { busy: 'Work waiting', idle: 'Nothing to do', backlog: 'More work than hands' };
-  const F = UI.sf = UI.sf || { dept: '', show: 'all', q: '', mode: innerWidth < 700 ? 'list' : 'board' }, q = F.q.trim().toLowerCase();
+  const SFX = F0('staff'), F = UI.sf = UI.sf || { dept: '', show: 'all', q: '', mode: innerWidth < 700 ? 'list' : 'board' }, q = F.q.trim().toLowerCase();
   const curDep = p => { const id = p.mainDuty || p.duty; return id && D.duty[id] ? D.duty[id].dept : null; };
-  const ppl = ppl0.filter(p => (!F.dept || curDep(p) === F.dept) && (!q || nameFor(p).toLowerCase().includes(q)) && (F.show === 'all' || (F.show === 'idle' && p.duty && WL(p.duty).state === 'idle') || (F.show === 'backup' && SIM.onBackup(p)) || (F.show === 'nobackup' && !p.backup) || (F.show === 'noduty' && !p.duty)));
+  const ppl = ppl0.filter(p => (!F.dept || curDep(p) === F.dept) && finderHit(q, p, vis(p)) && finderMatch(SFX, p, vis(p)) && (F.show === 'all' || (F.show === 'idle' && p.duty && WL(p.duty).state === 'idle') || (F.show === 'backup' && SIM.onBackup(p)) || (F.show === 'nobackup' && !p.backup) || (F.show === 'noduty' && !p.duty)));
   const nowCell = p => { const id = p.duty, L = id ? WL(id) : null; return id && D.duty[id] ? `<span title="${esc(WT[L.state])}">${WI[L.state]}</span> ${esc(D.duty[id].label)}${SIM.onBackup(p) ? ` <span class="badge" title="Their own job (${esc(D.duty[p.mainDuty].label)}) has nothing to do right now">backup</span>` : ''}` : '<span class="muted">no duty</span>'; };
   const bkSel = p => `<label class="sr-only" for="bk-${p.id}">Backup duty for ${esc(nameFor(p))}</label><select id="bk-${p.id}" data-bk="${p.id}" class="bksel"><option value="">${p.backup ? 'No backup' : '— stay at post —'}</option>${D.duties.filter(d => !(D.stations && D.stations.aliases[d.id]) && d.id !== (p.mainDuty || p.duty) && d.id !== 'train').map(d => `<option value="${d.id}"${p.backup === d.id ? ' selected' : ''}>${esc(d.label)}</option>`).join('')}</select>`;
   const sums = deps.map(dep => { const L = WB.filter(x => x.dept === dep.id && (x.staff || x.backups)), n = ppl0.filter(p => curDep(p) === dep.id).length, c = k => L.filter(x => x.state === k).length; return { dep, n, idle: c('idle'), back: c('backlog') }; }).filter(x => x.n || x.back);
   m.innerHTML = `<details class="card" id="mgrsbox"${UI.mgrOpen ? ' open' : ''}><summary><strong>Managers</strong> <span class="muted" style="font-size:.85rem">who runs each department</span></summary>${managersHTML()}</details>
-   <div id="sfside"><section class="card" id="sffilt"><h3 style="margin:0 0 4px">Find</h3><label class="sr-only" for="sfq">Search people</label><input id="sfq" type="search" placeholder="Search names" value="${esc(F.q)}" style="width:100%;margin-bottom:6px">
+   <div id="sfside"><section class="card" id="sffilt"><h3 style="margin:0 0 4px">Find</h3><label class="sr-only" for="sfq">Search people</label><input id="sfq" type="search" placeholder="Name, job, skill, origin" value="${esc(F.q)}" style="width:100%;margin-bottom:6px">
      <div class="pal" role="group" aria-label="Show">${[['all', 'Everyone'], ['idle', '○ Nothing to do'], ['backup', 'On backup'], ['nobackup', 'No backup set'], ['noduty', 'No duty']].map(([k, l]) => `<button aria-pressed="${F.show === k}" data-sfshow="${k}">${l}</button>`).join('')}</div>
-     <label class="field" style="margin-top:6px"><span>Department</span><select id="sfdept"><option value="">All</option>${deps.map(d => `<option value="${d.id}"${F.dept === d.id ? ' selected' : ''}>${esc(d.label)}</option>`).join('')}</select></label>
+     <label class="field" style="margin-top:6px"><span>Department</span><select id="sfdept"><option value="">All</option>${deps.map(d => `<option value="${d.id}"${F.dept === d.id ? ' selected' : ''}>${esc(d.label)}</option>`).join('')}</select></label>${finderMore('staff', ppl0, ['dept', 'state'])}
      <div class="pal" role="group" aria-label="Layout" style="margin-top:6px"><button aria-pressed="${F.mode === 'board'}" data-sfmode="board">▦ Board</button><button aria-pressed="${F.mode === 'list'}" data-sfmode="list">☰ List</button></div></section>
     <section class="card" id="sfsums"><h3 style="margin:0 0 4px">Departments</h3><ul class="plain" style="font-size:.88rem">${sums.map(x => `<li><button class="linkish" data-sfdep="${x.dep.id}">${esc(x.dep.label)}</button><span>${x.n} · ${x.back ? '<span class="warn">▲ ' + x.back + ' backlog</span>' : ''}${x.idle ? ' <span class="muted">○ ' + x.idle + ' idle</span>' : ''}${!x.back && !x.idle ? '<span class="ok">● working</span>' : ''}</span></li>`).join('') || '<li class="muted">Nobody yet.</li>'}</ul>
      <p class="muted" style="font-size:.8rem;margin:4px 0 0">● work waiting · ○ nothing to do right now · ▲ more work than hands. Someone whose job runs dry moves to their backup duty, and back when work comes in. Full-shift jobs are always ●.</p></section></div>
@@ -4859,10 +4881,11 @@ function followText() {
 const PK_PAGE = 25;
 function pkState(key, o) { UI.pk = UI.pk || {}; return UI.pk[key] || (UI.pk[key] = { q: '', f: 'all', sort: o.sortDefault || (o.cols[0] ? o.cols[0].id : 'name'), dir: o.sortDir || 1, page: 0, open: null }); }
 function pkFilters(o) { if (o.onlyFilters) return [['all', 'Everyone', () => true]].concat(o.onlyFilters); return [['all', 'Everyone', () => true], ['free', 'Free now', p => !p.duty && (!p.act || !/work|shift/i.test(p.act.label || ''))], ['hurt', 'Hurt or ill', p => !!p.injured || p.sick || (p.health != null && p.health < 60)], ['low', 'Low mood', p => (p.morale == null ? 50 : p.morale) < 40], ['council', 'Council', p => !!SIM.councilSeatOf(p.id)]].concat(o.filters || []); }   // v0.158: filters that narrow things down
+const pkFx = key => F0('pk:' + key), PKX = [['x:old', 'Oldest first', p => SIM.ageOf(p)], ['x:young', 'Youngest first', p => -SIM.ageOf(p)], ['x:dept', 'Department', p => String(p.dept || '~')], ['x:fav', 'Favorites first', p => isFav(p) ? 1 : 0]];   // v0.312
 function pkRows(o) {
-  const st = pkState(o.key, o), F = pkFilters(o).find(f => f[0] === st.f) || pkFilters(o)[0], q = st.q.trim().toLowerCase();
-  let L = o.people.filter(p => F[2](p) && (!q || SIM.fullName(p).toLowerCase().includes(q) || (p.duty && String(p.duty).toLowerCase().includes(q))));
-  const col = o.cols.find(c => c.id === st.sort), v = p => st.sort === 'name' ? SIM.fullName(p) : col ? col.val(p) : 0;
+  const st = pkState(o.key, o), F = pkFilters(o).find(f => f[0] === st.f) || pkFilters(o)[0], fx = pkFx(o.key);
+  let L = o.people.filter(p => F[2](p) && finderMatch(fx, p, vis(p)) && finderHit(st.q, p, vis(p)));
+  const col = o.cols.find(c => c.id === st.sort), px = PKX.find(x => x[0] === st.sort), v = p => st.sort === 'name' ? SIM.fullName(p) : col ? col.val(p) : px ? px[2](p) : 0;
   L.sort((a, b) => { const x = v(a), y = v(b); const r = typeof x === 'string' ? x.localeCompare(y) : (y - x); return st.dir * r || SIM.fullName(a).localeCompare(SIM.fullName(b)); });   // dir 1: names A→Z, numbers best first
   return L; }
 function peoplePicker(o) {
@@ -4876,8 +4899,8 @@ function peoplePicker(o) {
       ${o.cols.map((c, i) => `<td class="pkcol${i ? ' pkcx' : ''}" data-label="${esc(c.label)}">${c.show ? c.show(p) : esc(String(c.val(p)))}</td>`).join('')}
       ${o.extra ? `<td class="pkextra">${o.extra(p)}</td>` : ''}<td class="pkinfo"><button class="btn small" data-pkinfo="${esc(o.key)}:${p.id}" aria-expanded="${info}" aria-label="About ${esc(SIM.fullName(p))}">ⓘ</button></td></tr>${info ? `<tr class="pkcard"><td colspan="${o.cols.length + 4 + (o.extra ? 1 : 0) - (o.view ? 1 : 0)}">${pkCard(p)}</td></tr>` : ''}`; };
   return `<div class="pk" data-pkroot="${esc(o.key)}">${strip}
-    <div class="row pkbar"><label class="field pksearch"><span class="sr-only">Search people</span><input type="search" data-pkq="${esc(o.key)}" value="${esc(st.q)}" placeholder="🔍 Search by name or job"></label><label class="field pksortsel"><span class="sr-only">Sort by</span><select data-pksortsel="${esc(o.key)}">${[['name', 'Sort: name']].concat(o.cols.map(c => [c.id, 'Sort: ' + c.label])).map(([v, l]) => `<option value="${esc(v)}"${st.sort === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-      <div class="row pkf" role="group" aria-label="Show">${pkFilters(o).map(f => `<button class="btn small${st.f === f[0] ? ' primary' : ''}" aria-pressed="${st.f === f[0]}" data-pkf="${esc(o.key)}:${f[0]}">${esc(f[1])}</button>`).join('')}</div></div>
+    <div class="row pkbar"><label class="field pksearch"><span class="sr-only">Search people</span><input type="search" data-pkq="${esc(o.key)}" value="${esc(st.q)}" placeholder="🔍 Name, job, skill, origin"></label><label class="field pksortsel"><span class="sr-only">Sort by</span><select data-pksortsel="${esc(o.key)}">${[['name', 'Sort: name']].concat(o.cols.map(c => [c.id, 'Sort: ' + c.label]), PKX.map(x => [x[0], 'Sort: ' + x[1].toLowerCase()])).map(([v, l]) => `<option value="${esc(v)}"${st.sort === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+      <div class="row pkf" role="group" aria-label="Show">${pkFilters(o).map(f => `<button class="btn small${st.f === f[0] ? ' primary' : ''}" aria-pressed="${st.f === f[0]}" data-pkf="${esc(o.key)}:${f[0]}">${esc(f[1])}</button>`).join('')}</div>${finderMore('pk:' + o.key, o.people)}</div>
     ${full ? `<p class="muted pkfull" role="status">This team is full (${picked.length} of ${o.max}): take someone off to add another.</p>` : ''}
     <div class="pkwrap"><table class="pktab"><caption class="sr-only">${esc(o.caption || 'People')}, sorted by ${esc(st.sort === 'name' ? 'name' : (o.cols.find(c => c.id === st.sort) || {}).label || '')}</caption><thead><tr>${o.view ? '' : '<th scope="col"><span class="sr-only">Pick</span></th>'}<th scope="col"><span class="sr-only">Portrait</span></th>${head('name', 'Name')}${o.cols.map((c, i) => head(c.id, c.label, i)).join('')}${o.extra ? `<th scope="col">${esc(o.extraLabel || '')}</th>` : ''}<th scope="col"><span class="sr-only">More</span></th></tr></thead>
     <tbody>${shown.map(row).join('') || `<tr><td colspan="${o.cols.length + 5}" class="muted">${o.people.length ? 'Nobody matches.' : esc(o.empty || 'Nobody is free.')}</td></tr>`}</tbody></table></div>
@@ -5002,7 +5025,7 @@ function viewCouncil(m) {
    ${K.ultimatum ? `<section class="card" style="border-color:#c8402a"><h3 style="margin:0 0 4px">▲ Ultimatum</h3><p style="margin:0 0 6px">${nm(K.ultimatum.by)} speaks for the council: change <strong>${esc(C.laws.find(x => x.id === K.ultimatum.law).label.toLowerCase())}</strong> to <strong>${lawName(K.ultimatum.law, K.ultimatum.opt)}</strong> within ${Math.max(0, K.ultimatum.until - day)} days, or they stop cooperating (work slows, trust drops).</p><div class="row"><button class="btn small primary" id="cmeet">Give them this</button></div></section>` : ''}
    ${K.proposal ? `<section class="card" style="border-color:#e0a03a"><h3 style="margin:0 0 4px">● A proposal from the council</h3><p style="margin:0 0 6px">${nm(K.proposal.by)} proposes <strong>${lawName(K.proposal.law, K.proposal.opt)}</strong> (${esc(C.laws.find(x => x.id === K.proposal.law).label.toLowerCase())}). ${K.proposal.yes} of ${K.proposal.of} councillors back it. Lapses in ${Math.max(0, K.proposal.until - day)} days.</p><p class="muted" style="font-size:.85rem;margin:0 0 6px">${esc(C.laws.find(x => x.id === K.proposal.law).options.find(o => o.id === K.proposal.opt).note)}</p><div class="row"><button class="btn small primary" id="cacc">Accept</button><button class="btn small" id="cveto">Veto</button></div></section>` : ''}
    <section class="card"><h3 style="margin:0 0 4px">Seats</h3><p class="muted" style="font-size:.82rem;margin:0 0 6px">Councillors keep their regular jobs. Each votes from their personality, their department and how they feel about you.</p>
-     ${C.seats.map(st => { const pid = K.seats[st.id], p = pid && S.people[pid]; return `<label class="field"><span>${esc(st.label)}${p ? ' · ' + nm(pid) + (p.state !== 'active' ? ' <span class="muted">(away, keeps the seat, can’t vote until back)</span>' : '') : ''}</span><select data-seat="${st.id}">${seatOpts(pid)}</select></label>`; }).join('')}${Object.keys(K.seats).filter(k => k.startsWith('col:')).map(k => { const col = (S.colonies || []).find(c => 'col:' + c.id === k), pid = K.seats[k]; return col ? `<p style="margin:6px 0 0;font-size:.9rem">🏘 <strong>${esc(col.name)}</strong> · ${pid ? nm(pid) : 'choosing someone'} <span class="muted" style="font-size:.82rem">(the colony picks its own)</span></p>` : ''; }).join('')}</section>
+     ${C.seats.map(st => { const pid = K.seats[st.id], p = pid && S.people[pid]; return `<label class="field"><span>${esc(st.label)}${p ? ' · ' + nm(pid) + (p.state !== 'active' ? ' <span class="muted">(away, keeps the seat, can’t vote until back)</span>' : '') : ''}</span><span class="whorow"><select data-seat="${st.id}" aria-label="${esc(st.label)}">${seatOpts(pid)}</select>${whoBtn()}</span></label>`; }).join('')}${Object.keys(K.seats).filter(k => k.startsWith('col:')).map(k => { const col = (S.colonies || []).find(c => 'col:' + c.id === k), pid = K.seats[k]; return col ? `<p style="margin:6px 0 0;font-size:.9rem">🏘 <strong>${esc(col.name)}</strong> · ${pid ? nm(pid) : 'choosing someone'} <span class="muted" style="font-size:.82rem">(the colony picks its own)</span></p>` : ''; }).join('')}</section>
    <section class="card"><h3 style="margin:0 0 4px">Laws</h3>
      ${C.laws.map(L => { const cur = K.laws[L.id], lf = K.lastFailed && K.lastFailed.law === L.id;
        return `<div style="margin:8px 0;padding-top:6px;border-top:1px solid var(--line)"><strong>${esc(L.label)}:</strong> ${lawName(L.id, cur)} <span class="muted" style="font-size:.85rem">· ${esc(L.about)}</span>
@@ -5045,7 +5068,7 @@ function wireOrders(sh, p) {
 function handHTML(p) {
   const A = D.life.authority; if (!A || p.state !== 'active' || p.isCaptain) return '';
   const others = SIM.working().filter(q => q !== p && !q.isCaptain), busy = SIM.capBusy();
-  const tsel = id => `<select data-htarget="${id}" aria-label="Who"><option value="">Who…</option>${others.map(q => `<option value="${q.id}">${esc(nameFor(q))}</option>`).join('')}</select>`;
+  const tsel = id => `<select data-htarget="${id}" aria-label="Who"><option value="">Who…</option>${others.map(q => `<option value="${q.id}">${esc(nameFor(q))}</option>`).join('')}</select>${whoBtn()}`;
   const btn = (kind, a, extra) => `<span class="row" style="gap:4px"><button class="btn small${(a.kind || 0) < 0 ? ' danger' : ''}" data-hand="${kind}|${a.id}" title="${esc(a.about)}"${a.needs && !SIM.hasRoom(a.needs) ? ' aria-disabled="true"' : ''}>${esc(a.label.replace('…', ''))}${extra || ''}</button>${a.target ? tsel(kind + a.id) : ''}</span>`;
   return `<details class="lifebox"><summary>Captain's hand${busy ? ' <span class="muted" style="font-weight:400">(busy ~' + busy + 'h)</span>' : ''}</summary><p class="muted" style="font-size:.8rem;margin:2px 0">Visible to everyone. Each takes the captain about ${Math.round(A.busyMinutes / 60 * 10) / 10} hours, and the crew react by personality.</p>
     <div class="row" style="flex-wrap:wrap;gap:4px">${A.hand.map(a => btn('cap', a)).join('')}</div></details>
@@ -6679,7 +6702,7 @@ function openSendMany(pre) {
   const H = HOME, U = UI.sendM = UI.sendM || { sel: [], q: '' }; if (pre) U.sel = pre;
   const ships = fleetLive() ? otherShips() : [], sts = stationList(), cols = (H.S.colonies || []).filter(c => !c.indep);
   const pool = H.sleepers().filter(p => !p.fleet).concat(H.working().filter(p => !p.isCaptain && !p.fleet)).filter((p, i, a) => a.indexOf(p) === i);
-  const q = U.q.toLowerCase(), shown = pool.filter(p => !q || H.fullName(p).toLowerCase().includes(q) || String(p.earthProfession || '').toLowerCase().includes(q)).slice(0, 80);
+  const fx = F('send'), hits = pool.filter(p => finderMatch(fx, p, vis(p)) && finderHit(U.q, p, vis(p))), shown = hits.slice(0, 80);
   const why = U.sel.length ? H.fleetCanSend(U.sel) : '', n = U.sel.length ? new Set(U.sel.flatMap(id => H.fleetGroup(id).map(x => x.id))).size : 0;
   const dest = U.dest || (ships[0] ? ships[0].id : sts[0] ? sts[0].id : cols[0] ? 'col:' + cols[0].id : '');
   const stD = sts.find(x => x.id === dest), E = stD ? engineFor(stD.id) : null, lacks = E ? ['cryo_bay', 'medbay'].filter(t => !E.S.rooms.some(r => r.type === t && r.built)).map(t => (D.room[t] || { label: t }).label.toLowerCase()) : [];
@@ -6687,7 +6710,7 @@ function openSendMany(pre) {
     <label class="field"><span>To</span><select id="smto">${ships.map(x => `<option value="${esc(x.id)}"${dest === x.id ? ' selected' : ''}>The ${esc(x.ship)}</option>`).join('')}${sts.map(x => `<option value="${esc(x.id)}"${dest === x.id ? ' selected' : ''}>🛰 ${esc(x.name)}</option>`).join('')}${cols.map(c => `<option value="col:${esc(c.id)}"${dest === 'col:' + c.id ? ' selected' : ''}>🏕 Our colony ${esc(c.name)}</option>`).join('')}</select></label>
     ${dest.startsWith('col:') ? `<p style="font-size:.9rem">Our colonies take sleepers by supply run: a jump-capable craft carries them and they’re woken on the ground.</p><button class="btn primary" id="smrun">Plan a supply run with ${n || 'some'} sleeper${n === 1 ? '' : 's'}</button>`
       : `${lacks.length ? `<p class="bad" style="font-size:.88rem">${esc(stD.name)} has no ${lacks.join(' or ')} yet: sleepers stay safely frozen there until it does.</p>` : ''}
-    <label class="field"><span>Find</span><input id="smq" type="search" value="${esc(U.q)}" placeholder="Name or job"></label>
+    <label class="field"><span>Find</span><input id="smq" type="search" value="${esc(U.q)}" placeholder="Name, job, skill, origin"></label>${finderMore('send', pool)}<p class="muted small" style="margin:2px 0">${hits.length > shown.length ? 'Showing the first ' + shown.length + ' of ' + hits.length : hits.length + (hits.length === 1 ? ' person' : ' people')}</p>
     <p class="muted" style="font-size:.85rem;margin:2px 0" aria-live="polite">${U.sel.length} picked${n > U.sel.length ? ' (' + n + ' with family)' : ''}${why ? ' · ' + esc(why) : ''}</p>
     <ul class="plain" id="smlist" style="max-height:40vh;overflow:auto">${shown.map(p => `<li><label style="display:flex;gap:8px;align-items:center;width:100%"><input type="checkbox" data-smp="${esc(p.id)}"${U.sel.includes(p.id) ? ' checked' : ''}><span>${esc(nameFor(p))} <span class="muted" style="font-size:.85rem">· ${p.state === 'asleep' ? '❄ in a pod' : 'awake'}${vis(p) >= 40 && p.earthProfession ? ' · ' + esc(p.earthProfession) : ''}</span></span></label></li>`).join('') || '<li class="muted">Nobody matches.</li>'}</ul>
     <p id="smmsg" role="status" class="muted"></p><div class="row"><button class="btn primary" id="smgo"${!U.sel.length || why ? ' aria-disabled="true"' : ''}>🚀 Send ${n || ''}</button><button class="btn" id="smx">Close</button></div>`}`, sh => {
