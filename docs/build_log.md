@@ -1,5 +1,14 @@
 # Build log
 
+## v0.301.0 — herds and breeds (Dec 26, 2026)
+- **Herds are your animals; breeds are designs you've made official.** Pick any animal in Crew → Animals and there's a new box, This herd.
+- **Name** a herd, **split** some off to try something new, or **combine** two herds of the same animal. Mutations average out and the bigger herd counts more, with a picture of the result before you say yes.
+- **Make this a breed** when you're ready. The game also offers, once, when a herd's babies start being born with its mutations. New crosses arrive as herds and never become breeds by themselves.
+- A breed's card shows its own look, mutations and all, and lists its herds. Mutate a herd later and it says "changed since": update the breed (until it's registered) or make a new one.
+- **The DNA vault saves animals by itself:** one sample for each breed, one for each living herd, and the last sample of the ten herds you lost most recently (Keep holds on to a favorite).
+- Clones keep the mutations you picked them for, and join the herd they came from. Mutated animals cost an extra exotic for each mutation level.
+- Mutated herds keep their changes when they're shipped to a colony and back.
+
 ## v0.300.0 — herds get back together (Dec 26, 2026)
 - **Fixed: fertile crossbreeds that never bred.** Every successful cross made a separate herd of one, and a lone animal can't breed. Newborns now join their line's herd when they match (same fertility, same mutations). Older ships are put right the first time they load.
 - A new sterile cross no longer spoils a line that had turned fertile.

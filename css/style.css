@@ -477,6 +477,8 @@ ul.expfx { margin:4px 0; font-size:.84rem } ul.expfx li { padding:2px 0 }
 @media (min-width: 900px) { .angrid { grid-template-columns:minmax(320px,1fr) minmax(380px,1.25fr); grid-template-areas:'list detail' 'care detail'; align-items:start } .anleft { grid-area:list } .anright { grid-area:detail; position:sticky; top:8px } .ancare { grid-area:care } }
 .anleft, .anright, .ancare { min-width:0 }
 .anlist .pktab td.pkcol { white-space:normal }
+.herddesk .field { margin-bottom:0 }
+.hdprev { display:flex; gap:10px; align-items:center; margin:6px 0; padding:8px; border:1px solid var(--line,#444); border-radius:8px } .hdprev svg { flex:none }
 .vanim { display:flex; gap:8px; align-items:center; min-width:0 } .vanim svg { flex:none }
 .anlin { display:flex; gap:2px; border-radius:6px; overflow:hidden; font-size:.78rem; margin:2px 0 4px }
 .anseg { padding:2px 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#0b0e14; min-width:0 }

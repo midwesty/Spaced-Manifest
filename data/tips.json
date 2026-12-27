@@ -1332,6 +1332,27 @@
    "_placeholder": true
   },
   {
+   "id": "panel:herds",
+   "cat": "crew",
+   "title": "Herds and breeds",
+   "text": "A herd is a group of animals. A breed is a design you've made official. Name a herd, split some off to try something new, or combine two of the same animal: their mutations average out, and the bigger herd counts more. That's a way to join two mutations without overloading one herd. Making something a breed is always up to you.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:breeds",
+   "cat": "crew",
+   "title": "A breed of your own",
+   "text": "Its card shows the design, mutations and all, and every herd that carries it. Breed it true for three generations and it goes on the register: the name is fixed, and your company can sell it. Mutate a herd after that and its card says 'changed since'. Update the breed if it isn't registered yet, or make a new one.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:vaultanimals",
+   "cat": "crew",
+   "title": "Animal samples",
+   "text": "Nothing to collect: the ship keeps one sample for each breed and each living herd, and the last sample of herds you've lost. Press Keep on a lost one and it never drops off. Clones join the herd they were copied from, or start a new one.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:fertwork",
    "cat": "crew",
    "title": "Making a crossbreed fertile",
