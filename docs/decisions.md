@@ -78,11 +78,14 @@ How to keep it:
 - Multiplayer turn timer: host button plus optional 1 or 2 minutes, off for testing.
 - **Circuits are held for both games:** they need scoping and working into the game with progression in mind. Everything stays in Prototypes for now.
 
-### Dec 27, 2026 (Mat testing v0.305; HOLDING)
-- **Put the five exposure fixes on the roadmap,** plus whatever else turned up in the same talk ("Animals and labs, round two"). Not greenlit to build.
+### Dec 27, 2026 (Mat testing v0.305)
+- **Put the five exposure fixes on the roadmap,** plus whatever else turned up in the same talk ("Animals and labs, round two"). Greenlit 9:47.
 - Mat expected this loop: expose a herd as far as you're comfortable, babies are born with some or all of it and are steadier, then expose the babies further. Today it happens inside one herd and only halves the strain.
 
-- **Breeding pens** (agreed in scoping, not greenlit to build): herds produce, a chosen pair improves; levels 4 and 5 come only from breeding; one pen per husbandry bay, two at Mk III; one Pick a pair button. Details in roadmap.md, "Animals and labs, round two".
+- **Breeding pens** : herds produce, a chosen pair improves; levels 4 and 5 come only from breeding; one pen per husbandry bay, two at Mk III; one Pick a pair button. Details in roadmap.md, "Animals and labs, round two".
+- **GREENLIT 9:47:** five pushes in a row (lab fixes, chart and preview, breeding pens, people, monsters), then one test list. Training films wait.
+- **People:** an edict with pay for volunteers; a volunteer is open to anything; nobody under 18; brig prisoners and our own lawbreakers can be forced, at a cost; perks added on top of what mutations already do; the lab stops at 3 and children can be born at 4 and 5.
+- **Monsters:** anyone can go Volatile, on missions and in settlements too, the captain included, always with a warning first; children never turn; people are never sold, animal monsters can be; monster DNA is banked by itself apart from the original; old saves get a one-time popup.
 - **Mutation chart:** blank for new players, "reveal all" setting off by default, credit for what a ship already studied or used.
 
 ### Dec 26, 2026, evening (splicing people; scoping, NOT greenlit)

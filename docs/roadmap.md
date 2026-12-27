@@ -13,7 +13,7 @@ Updated: Dec 26, 2026 (v0.305).
 2. File splitting: the first seven are out (v0.291). From here, split a screen only when we're about to work on it. Good next ones: settings, photos and saved games; staffing and room cards; voice notes and fleet music. Leave colonies, stations and seed ships, and `js/sim.js` (stations and seed ships run their own copy of it).
 3. Mat's test notes on v0.282–v0.290.
 
-## Animals and labs, round two (Mat asked for this list Dec 27; HOLDING, not greenlit to build)
+## Animals and labs, round two (**GREENLIT Dec 27, 9:47:** v0.306 lab fixes, v0.307 chart and preview, v0.308 breeding pens, v0.309 people, v0.310 monsters, built in a row, then one test list)
 Agreed to roadmap (1–5):
 1. **Preview before Expose:** picture, good, bad, new strain, chance for this kind of body, like the Combine preview.
 2. **A mutation chart** (Mat, Dec 27: a button in the Animals tab; blank until discovered; compare kinds of animal in one place). Exposures down, kinds of body across. Claude's proposal: the first use of an exposure fills in its good and bad side; trying it on a kind of body, or studying one in the xeno lab, fills in that match; existing ships start with what they've already done; the Expose preview shows only what's known; rare blends as a page of silhouettes. **Decided by Mat Dec 27:** blank for new players; a setting to reveal it all, off by default; existing ships get credit for species already studied and exposures already used.
@@ -53,6 +53,7 @@ Proposed, Mat to decide:
      3. Loose: same place animal monsters show plus the inbox and Crew. Shows the room they're in. Send security (odds from security patrol), talk them down (counsel, better if a close friend or family member goes), seal the room (buys time, damage to that room), or lethal force (order only). Up to 5 days, then security corners and confines, never kills by itself.
      4. Contained: brig cell, one monster per brig. Person page shows Monster, a Recovery bar and choices: help them (about 30 to 60 days, counselling crew and visits speed it up, setbacks; still in there: they remember names), set them down (settlement, station or wild), end it. No time limit.
      5. Back aboard: new body and personality for good, big in fights and heavy work, eats more, some fear then pride, can't be dosed again, can't turn twice. Friends and family react at each step.
+   - **Mat, Dec 27 9:47, decided:** the captain isn't immune; treat them like anyone else (the game is meant to run through many captains). The minute someone becomes a monster, their monster DNA goes in the vault by itself, separate from their original DNA.
    - Edict "Volunteer trials": influence upkeep plus pay per dose, set by the captain. Changing list of adult volunteers (curious, brave, short of money, loyal, already changed). One shared trust in the program, moved by how people come out of it. Med bay can settle strain over time. Children never.
 14. **More labs, more jobs** (Mat, Dec 27). Claude's proposal: mutation labs add up, 2 jobs each and 3 at Mk III; cloning labs grow 1, 2 or 3 at once at Mk I, II, III. Nobody loses a slot they have now.
 13. **"What each lab does"**: one line on every lab's card, with slots used (tanks 1 of 2) and a button to add one.
