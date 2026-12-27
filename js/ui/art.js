@@ -59,12 +59,15 @@ function bodySVG(p, size) {
   if (tleg) o += `<path d="M25 56 C 20 70 30 80 18 94" stroke="${esc(L.color)}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M35 56 C 40 70 30 80 42 94" stroke="${esc(L.color)}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
   else if (tail) o += `<path d="M30 56 Q30 80 46 92 Q50 95 52 90" stroke="${esc(L.color)}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
   else { const lh = stilt ? 40 : 32, lw = stilt ? 5 : 7; o += `<rect x="${29 - lw}" y="56" width="${lw}" height="${lh}" fill="${col('legs', suit)}" stroke="#06070a"/><rect x="31" y="56" width="${lw}" height="${lh}" fill="${col('legs', suit)}" stroke="#06070a"/>`;
-    const fy = 56 + lh; if (L && L.tier === 1) o += `<ellipse cx="25" cy="${fy}" rx="4" ry="2" fill="${esc(L.color)}"/><ellipse cx="35" cy="${fy}" rx="4" ry="2" fill="${esc(L.color)}"/>`;
+    const fy = 56 + lh; if (L && L.tier === 1) o += `<path d="M22 76 h7 M31 76 h7" stroke="${esc(L.glow)}" stroke-width="1.6"/><ellipse cx="25" cy="${fy}" rx="4" ry="2" fill="${esc(L.color)}"/><ellipse cx="35" cy="${fy}" rx="4" ry="2" fill="${esc(L.color)}"/>`;
     if (L && L.tier >= 3 && L.legs === 'roots') o += `<path d="M25 ${fy} l-5 6 M25 ${fy} l0 7 M25 ${fy} l5 6 M35 ${fy} l-5 6 M35 ${fy} l0 7 M35 ${fy} l5 6" stroke="${esc(L.color)}" stroke-width="1.5"/>`;
     if (L && L.tier >= 3 && L.legs === 'veins') o += `<path d="M25 58 L24 72 L26 86 M35 58 L36 72 L34 86" stroke="${esc(L.glow)}" stroke-width="1.4" fill="none"/>`;
     if (L && L.tier >= 3 && L.legs === 'webbing') o += `<path d="M22 70 L16 82 L22 84Z M38 70 L44 82 L38 84Z" fill="${esc(L.color)}"/>`; }
   // torso
   o += `<rect x="19" y="26" width="22" height="32" rx="4" fill="${col('torso', suit)}" stroke="${I && I.tier >= 2 ? esc(I.glow) : '#06070a'}" stroke-width="${I && I.tier >= 2 ? 1.5 : 1}"/>`;
+  if (I && I.tier === 1) o += `<circle cx="30" cy="52" r="1.8" fill="${esc(I.glow)}"/>`;
+  for (const [z, x, y] of [[Tq, 30, 30], [A, 14.5, 32], [A, 45.5, 32], [L, 26, 62], [L, 34, 62]]) if (z && z.tier >= 4) o += `<path d="M${x - 3} ${y} h6 M${x - 3} ${y + 3} h6${z.tier >= 5 ? ` M${x - 3} ${y + 6} h6` : ''}" stroke="${esc(z.glow)}" stroke-width="1.4"/>`;   // v0.309: born at level 4 or 5
+  if (mz.head && mz.head.tier >= 4) o += `<ellipse cx="30" cy="3" rx="${mz.head.tier >= 5 ? 9 : 7}" ry="2" fill="none" stroke="${esc(mz.head.glow)}" stroke-width="1.4"/>`;
   if (Tq && Tq.tier === 1) o += `<ellipse cx="34" cy="38" rx="4" ry="3" fill="${esc(Tq.color)}"/>`;
   if (Tq && Tq.tier === 2) o += `<path d="M20 36 H40 M20 44 H40" stroke="#06070a" stroke-width=".8" opacity=".6"/>`;
   if (Tq && Tq.tier >= 3) o += ({ shell: `<path d="M17 50 Q16 22 30 22 Q44 22 43 50Z" fill="${esc(Tq.color)}" stroke="#06070a"/><path d="M20 32 H40 M19 40 H41" stroke="#06070a" stroke-width=".8"/>`, core: `<circle cx="30" cy="40" r="7" fill="${esc(Tq.glow)}" opacity=".35"/><circle cx="30" cy="40" r="3.5" fill="${esc(Tq.glow)}"/>`,
@@ -73,6 +76,7 @@ function bodySVG(p, size) {
   // arms
   if (tent) o += `<path d="M18 30 C 8 40 20 48 10 62" stroke="${esc(A.color)}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M42 30 C 52 40 40 48 50 62" stroke="${esc(A.color)}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
   else { o += `<rect x="11" y="28" width="7" height="24" rx="3" fill="${col('arms', suit)}" stroke="#06070a"/><rect x="42" y="28" width="7" height="24" rx="3" fill="${col('arms', suit)}" stroke="#06070a"/>`;
+    if (A && A.tier === 1) o += `<path d="M11 47 h7 M42 47 h7" stroke="${esc(A.glow)}" stroke-width="1.6"/>`;
     const hc = A ? esc(A.color) : skin; o += `<circle cx="14.5" cy="54" r="3" fill="${hc}" stroke="#06070a"/><circle cx="45.5" cy="54" r="3" fill="${hc}" stroke="#06070a"/>`;
     if (A && A.tier >= 3) o += ({ claws: `<path d="M12 56 L13 62 L15 57 L16 62 L17 56Z M43 56 L44 62 L46 57 L47 62 L48 56Z" fill="${esc(A.glow)}"/>`, blades: `<path d="M11 38 L3 58 L12 50Z M49 38 L57 58 L48 50Z" fill="${esc(A.glow)}" stroke="#06070a" stroke-width=".6"/>`,
       sparks: `<path d="M12 30 L16 36 L12 42 L16 48 M48 30 L44 36 L48 42 L44 48" stroke="${esc(A.glow)}" stroke-width="1.2" fill="none"/>`, veins: `<path d="M14 30 L15 40 L13 50 M46 30 L45 40 L47 50" stroke="${esc(A.glow)}" stroke-width="1.4" fill="none"/>`, vines: `<path d="M11 32 Q18 36 11 40 Q18 44 11 48 M49 32 Q42 36 49 40 Q42 44 49 48" stroke="${esc(A.color)}" stroke-width="1.5" fill="none"/>` })[A.arms] || ''; }

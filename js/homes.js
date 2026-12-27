@@ -5,8 +5,9 @@
 'use strict';
 const KINDS = ['quarters', 'residence', 'habitat', 'guest_cabin', 'wardroom', 'contractor_quarters'];
 function make(C) {
+  const mix = h => { h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };   // v0.309: people with neighbouring ids no longer roll nearly the same number
   const DAY = 1440, D = () => (C.D.life && C.D.life.homes && C.S.cfg.switches.homes !== false ? C.D.life.homes : null), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), day = () => Math.floor(C.S.t / DAY), per = id => C.S.people[id], full = p => C.fullName(p);
-  const roll = k => (C.hash(C.S.seed + ':home:' + day() + ':' + k) >>> 0) / 4294967296;
+  const roll = k => mix(C.hash(C.S.seed + ':home:' + day() + ':' + k));
   const H = () => { const S = C.S; if (!S.homes) S.homes = { open: true, late: 'wait', rates: {} }; const R = S.homes.rates, X = (D() || {}).rates || {}; for (const k in X) if (R[k] == null) R[k] = X[k].default; return S.homes; };
   const rate = k => H().rates[k] || 0, rooms = k => C.okRooms(k), capOf = r => Math.max(1, Math.round((r.size || 1) * 4)), cap = k => rooms(k).reduce((a, r) => a + capOf(r), 0);
   const own = () => C.awake(), child = p => C.ageOf(p) < 18, res = p => !p.isCaptain && C.svcOf(p) !== 'fleet';

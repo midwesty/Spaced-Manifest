@@ -756,6 +756,8 @@ function person(look, muts, ML) {
   else if (!(L && L.t >= 3 && L.legs === 'tail')) [-0.09, 0.09].forEach(x => { if (RIG) { add(g, new T.CylinderGeometry(0.075, 0.068, 0.19 * stilt, 6), toon(col(L, look.pants || look.suit)), [x, 0.27 * stilt, 0], null, 1.1); add(g, new T.CylinderGeometry(0.066, 0.058, 0.19 * stilt, 6), toon(col(L, look.pants || look.suit)), [x, 0.095 * stilt, 0], null, 1.1); add(g, box(0.1, 0.05, 0.16), toon(0x2a2622), [x, 0.025, 0.03], null, 0); } else add(g, new T.CylinderGeometry(0.07, 0.06, 0.36 * stilt, 6), toon(col(L, look.suit)), [x, 0.18 * stilt, 0], null, 1.1); });
   else add(g, new T.CylinderGeometry(0.13, 0.03, 0.75, 8), toon(hx(L.color)), [0, 0.22, -0.18], [0.9, 0, 0], 1.1);
   if (L && L.t === 1) [-0.09, 0.09].forEach(x => add(g, new T.SphereGeometry(0.07, 6, 5), toon(hx(L.color)), [x, 0.03, 0.03], null, 0));
+  if (L && L.t === 1) [-0.09, 0.09].forEach(x => add(g, new T.CylinderGeometry(0.076, 0.076, 0.045, 8), glow(hx(L.glow)), [x, 0.22, 0], null, 0));   // v0.309: level 1 is easier to see
+  if (L && L.t >= 4) [-0.09, 0.09].forEach(x => { for (let i = 0; i < L.t - 2; i++) add(g, new T.TorusGeometry(0.095, 0.012, 4, 12), glow(hx(L.glow)), [x, 0.1 + i * 0.1, 0], [Math.PI / 2, 0, 0], 0); });
   if (L && L.t >= 3 && L.legs === 'roots') [-0.12, 0, 0.12].forEach(x => add(g, new T.ConeGeometry(0.04, 0.2, 5), toon(hx(L.color)), [x, 0.05, 0.05], [Math.PI, 0, 0], 0));
   if (L && L.t >= 3 && L.legs === 'veins') [-0.09, 0.09].forEach(x => add(g, new T.CylinderGeometry(0.075, 0.065, 0.3, 6, 1, true), new T.MeshBasicMaterial({ color: hx(L.glow), wireframe: true }), [x, 0.18, 0], null, 0));
   if (L && L.t >= 3 && L.legs === 'webbing') add(g, box(0.3, 0.2, 0.02), toon(hx(L.color)), [0, 0.2, -0.06], null, 0);
@@ -771,6 +773,10 @@ function person(look, muts, ML) {
     if (sh === 'growths') [[0.14, 0.7], [-0.12, 0.55], [0.05, 0.48]].forEach(([x, y]) => add(g, new T.SphereGeometry(0.07, 6, 5), toon(hx(Tq.color)), [x, y + lift, 0.16], null, 1.1));
     if (sh === 'fins') add(g, new T.ConeGeometry(0.12, 0.4, 3), toon(hx(Tq.color)), [0, 0.7 + lift, -0.22], [-0.3, 0, 0], 1.1);
     if (sh === 'frost') [-0.2, 0.2].forEach(x => add(g, new T.ConeGeometry(0.05, 0.22, 5), toon(hx(Tq.glow)), [x, 0.9 + lift, 0], [0, 0, x > 0 ? -0.5 : 0.5], 0)); }
+  if (Tq && Tq.t === 1) add(g, box(0.05, 0.3, 0.02), glow(hx(Tq.glow)), [-0.09, 0.62 + lift, 0.192], [-0.05, 0, 0.25], 0);
+  if (Tq && Tq.t >= 4) for (let i = 0; i < Tq.t; i++) add(g, new T.OctahedronGeometry(0.045), glow(hx(Tq.glow)), [Math.sin(i * 6.283 / Tq.t) * 0.33 * bw, 0.78 + lift, Math.cos(i * 6.283 / Tq.t) * 0.33], null, 0);
+  if (I && I.t === 1) add(g, new T.SphereGeometry(0.035, 6, 5), glow(hx(I.glow)), [0, 0.52 + lift, 0.225], null, 0);
+  if (I && I.t >= 4) add(g, new T.TorusGeometry(0.3, 0.02, 4, 20), glow(hx(I.glow)), [0, 0.5 + lift, 0], [Math.PI / 2, 0, 0], 0);
   if (I && I.t >= 2) add(g, new T.TorusGeometry(0.24, 0.015, 4, 20), glow(hx(I.glow)), [0, 0.6 + lift, 0], [Math.PI / 2, 0, 0], 0);
   if (XM.t) mixTorso(g, XM.t, xc(XM.t, 0), xc(XM.t, 1), lift, bw);
   // arms
@@ -782,6 +788,8 @@ function person(look, muts, ML) {
     if (RIG) { const ax = sd * (0.27 + (bw - 1) * 0.2); add(g, new T.CylinderGeometry(0.055, 0.05, 0.22, 6), toon(col(A, look.suit)), [ax, 0.71 + lift, 0], null, 1.1); add(g, new T.CylinderGeometry(0.05, 0.045, 0.22, 6), toon(col(A, look.suit)), [ax, 0.5 + lift, 0], null, 1.1); }
     else add(g, new T.CylinderGeometry(0.05, 0.05, 0.42, 6), toon(col(A, look.suit)), [sd * (0.27 + (bw - 1) * 0.2), 0.6 + lift, 0], [0, 0, sd * 0.12], 1.1);
     add(g, new T.SphereGeometry(0.055, 6, 5), toon(A && A.t >= 1 ? hx(A.color) : hx(look.skin || '#c98d63')), [sd * ((RIG ? 0.27 : 0.3) + (bw - 1) * 0.2), 0.37 + lift, 0], null, 0);
+    if (A && A.t === 1) add(g, new T.CylinderGeometry(0.062, 0.062, 0.05, 8), glow(hx(A.glow)), [sd * (0.27 + (bw - 1) * 0.2), 0.45 + lift, 0], null, 0);
+    if (A && A.t >= 4) for (let i = 0; i < A.t - 2; i++) add(g, new T.TorusGeometry(0.075, 0.012, 4, 12), glow(hx(A.glow)), [sd * (0.27 + (bw - 1) * 0.2), 0.48 + i * 0.1 + lift, 0], [Math.PI / 2, 0, 0], 0);
     if (A && A.t >= 3) { const sh = A.arms;
       if (sh === 'claws') add(g, new T.ConeGeometry(0.04, 0.16, 5), toon(hx(A.glow)), [sd * 0.31, 0.27 + lift, 0.03], [Math.PI, 0, 0], 0);
       if (sh === 'blades') add(g, box(0.02, 0.35, 0.08), toon(hx(A.glow)), [sd * 0.34, 0.5 + lift, 0], [0, 0, sd * 0.3], 0);
@@ -829,6 +837,8 @@ function person(look, muts, ML) {
     if (look.acc === 'scarf') add(g, new T.TorusGeometry(0.13, 0.045, 6, 16), toon(0xc9534a), [0, 0.87 + lift, 0], [Math.PI / 2, 0, 0], 0);
     if (look.acc === 'earring') [-1, 1].forEach(sd => add(g, new T.SphereGeometry(0.02, 5, 4), toon(0xf0c040), [sd * 0.19, fy - 0.04, 0], null, 0)); }
   if (H) [-0.07, 0.07].forEach(x => add(g, new T.SphereGeometry(0.03, 5, 4), glow(hx(H.glow)), [x, 1.05 + lift, 0.17], null, 0));
+  if (H && H.t === 1) [-0.09, 0.09].forEach(x => add(g, box(0.05, 0.02, 0.02), glow(hx(H.glow)), [x, 0.97 + lift, 0.17], [0, x * 4, 0], 0));
+  if (H && H.t >= 4) add(g, new T.TorusGeometry(H.t >= 5 ? 0.27 : 0.23, 0.014, 4, 22), glow(hx(H.glow)), [0, 1.34 + lift, 0], [Math.PI / 2, 0, 0], 0);
   if (H && H.t >= 3) { const sh = H.head, y = 1.2 + lift, hc = toon(hx(H.color));
     if (sh === 'crest') add(g, new T.ConeGeometry(0.06, 0.25, 4), hc, [0, y + 0.08, 0], null, 1.1);
     if (sh === 'caps') [-0.1, 0.1].forEach(x => add(g, new T.SphereGeometry(0.08, 8, 5, 0, 6.283, 0, 1.6), hc, [x, y, 0], null, 1.1));

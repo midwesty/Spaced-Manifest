@@ -1,5 +1,16 @@
 # Build log
 
+## v0.309.0 — volunteer trials (Dec 27, 2026)
+- **A Mutations page in Crew:** who's changed, how strained they are, and who's good at what, plus the trials and the chart.
+- **Every changed body part is good for something** from level 2: jobs, kinds of mission, healing people nearby, or needing less. It adds to everything mutations already did, and crew who are already changed have it straight away.
+- **Volunteer trials** is an edict. Adults sign up for the pay you set, and the list changes each week. Once they've signed up, any exposure and any body part is open. You see the change, the strain and the picture before each dose.
+- **Trust in the trials** goes up when people come out well, and down when they don't. Your captain can go first.
+- **The brig:** offer a deal for a shorter sentence (a raider may ask to stay), or force them and live with how the crew, CAM and their people take it.
+- **Children can be born at levels 4 and 5,** by the same rules as animals. The lab stops at 3.
+- **Looks:** level 1 is easier to spot, and 4 and 5 have looks of their own.
+- What a people grew up in no longer strains their bodies.
+- Fixed: people who boarded one after another used to make the same choices on the same day, like volunteering as guardians together.
+
 ## v0.308.0 — breeding pens (Dec 27, 2026)
 - **Herds are for producing. A breeding pair is for improving.** Press Pick a pair on any herd and two animals get their own pen: one pen for each husbandry bay, two at Mk III.
 - **Pick any two animals** and the game works out the job: the same kind is a breeding pair, related kinds are a cross, very different bodies are a splice. You see the odds and the cost first. This replaces the old Crossbreed and Splice menus.

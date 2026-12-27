@@ -1584,6 +1584,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:trials",
+   "cat": "crew",
+   "title": "Volunteer trials",
+   "text": "Turn on the edict and adults can sign up to be mutated, for pay. Once they’ve signed up they’re open to anything you pick. Each body part shows its strongest exposure, and from level 2 it’s good for something. One exposure all over the body strains it no more than in one place. Mixing several is what makes someone Volatile.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:doses",
    "cat": "crew",
    "title": "Doses and levels",

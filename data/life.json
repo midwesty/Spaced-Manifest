@@ -5645,6 +5645,91 @@
       }
     }
   },
+  "trials": {
+   "_note": "v0.309: volunteer trials (exposing people in the mutation lab) and what mutations are good for. perk = strength by level 1 to 5; capMission = most a team can add to a mission's odds. pay = starting credits a dose; cost = what a dose takes; rest = days between doses for one person. trust = 0 to 100: how the crew feel about the program. sign = who signs up each week: base chance plus these. brig = people in the brig: forced or in return for a shorter sentence.",
+   "_placeholder": true,
+   "perk": [
+    0,
+    0,
+    0.5,
+    1,
+    1.25,
+    1.5
+   ],
+   "capMission": 12,
+   "capHeal": 4,
+   "pay": 25,
+   "payMax": 500,
+   "minAge": 18,
+   "cost": {
+    "exotics": 1,
+    "medicine": 2
+   },
+   "rest": 3,
+   "signMax": 8,
+   "stay": 30,
+   "trust": {
+    "start": 50,
+    "stable": 1,
+    "strained": -1.5,
+    "volatile": -6,
+    "forced": -8,
+    "agreed": -1,
+    "captain": 6,
+    "drift": 0.1
+   },
+   "sign": {
+    "base": 0.04,
+    "creativity": 0.05,
+    "impulse": 0.04,
+    "broke": 0.05,
+    "changed": 0.06,
+    "pay": 0.06
+   },
+   "brig": {
+    "daysOff": 3,
+    "camTrust": -2,
+    "people": -8,
+    "dosesToWilling": 3
+   },
+   "mood": {
+    "paid": [
+     6,
+     5,
+     "Paid for the trial, and proud of it"
+    ],
+    "strained": [
+     -6,
+     7,
+     "My body doesn’t feel right"
+    ],
+    "volatile": [
+     -14,
+     10,
+     "Something is very wrong with me"
+    ],
+    "forced": [
+     -22,
+     20,
+     "They experimented on me"
+    ],
+    "agreed": [
+     -4,
+     5,
+     "A few doses for a shorter sentence"
+    ],
+    "kind": [
+     -6,
+     8,
+     "They experimented on a prisoner"
+    ],
+    "family": [
+     -9,
+     8,
+     "Worried sick about {name}"
+    ]
+   }
+  },
   "wards": { "_about": "v0.305: children with no living parent aboard, and guardians. minAge and max = who can be a guardian, and how many children each. waitDays = how long the captain has before someone volunteers; restDays = the wait after a guardian is lost. volunteer.a and f = how much they must like and know each other; chance = each day. adopt = the same, for asking to take a child in for good (days as guardian first; again = days before asking after a no). daily = how fast the bond grows. shape = one in this many days the child takes after them. lessonShare = how often a teacher teaches what they know best.",
     "minAge": 21, "max": 2, "waitDays": 6, "restDays": 14, "daily": 0.8, "evening": 0.55, "lessonShare": 0.5, "_placeholder": true,
     "volunteer": { "a": 20, "f": 18, "chance": 0.12 }, "adopt": { "a": 60, "f": 60, "days": 30, "chance": 0.06, "again": 60 }, "shape": { "traitEvery": 9, "traitStep": 1, "interestEvery": 50, "skillEvery": 6, "xp": 4 },

@@ -602,6 +602,21 @@
       }
     },
     {
+    "id": "volunteer_trials",
+    "label": "Volunteer trials",
+    "icon": "🧪",
+    "about": "Adults can sign up to be mutated in the lab, for pay. Kind crew worry, curious crew love it. Crew → Mutations.",
+    "upkeep": 0.3,
+    "fx": {
+     "trials": 1
+    },
+    "lean": {
+     "creativity": 1,
+     "impulse": 1,
+     "kindness": -1
+    }
+   },
+   {
       "id": "cam_watch",
       "label": "CAM watches the corridors",
       "icon": "◉",

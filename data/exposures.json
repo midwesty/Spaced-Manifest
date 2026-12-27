@@ -59,7 +59,9 @@
    "statBonus": 3,
    "reversible": false,
    "note": "Permanent. Grants the ability. Strongest drawback. Can be inherited."
-  }
+  },
+  {"tier": 4, "ep": null, "statBonus": 4, "reversible": false, "note": "v0.309: only born, never dosed."},
+  {"tier": 5, "ep": null, "statBonus": 5, "reversible": false, "note": "v0.309: only born, never dosed."}
  ],
  "rules": {
   "umbrella": "In SPACED canon all exposure types are kinds of radiation.",
@@ -120,6 +122,7 @@
    "animals": "armored, slow, heat-tolerant livestock",
    "hazard": "burns, heatstroke, gear warping",
    "drawback": "Weak to cold; drinks 25% more water.",
+   "perks": {"head": {"sk": ["geology"], "v": 0.8}, "torso": {"m": ["board", "raider_base"], "v": 4}, "arms": {"sk": ["fabricating", "repair"], "v": 0.8}, "legs": {"m": ["survey_landing", "scout_party"], "v": 4}, "internal": {"sk": ["reactor_ops"], "v": 0.8}},
    "id": "volcanic",
    "mutations": {
     "head": [
@@ -250,6 +253,7 @@
    "animals": "soft, grazing, spore-carrying herd animals",
    "hazard": "infection, spores spreading through ship air",
    "drawback": "Spreads spores aboard (can contaminate hydroponics); dry air hurts.",
+   "perks": {"head": {"sk": ["counsel"], "v": 0.8}, "torso": {"heal": 1.5}, "arms": {"sk": ["botany", "cooking"], "v": 0.8}, "legs": {"sk": ["survival"], "v": 0.8}, "internal": {"fx": {"food": -0.15}}},
    "id": "fungal",
    "mutations": {
     "head": [
@@ -381,6 +385,7 @@
    "animals": "dense, metal-shelled grazers",
    "hazard": "navigation and electronics interference",
    "drawback": "Disrupts med scanners and electronics nearby; heavy (sinks).",
+   "perks": {"head": {"sk": ["navigation"], "v": 0.8}, "torso": {"m": ["board", "raider_base", "breakout"], "v": 4}, "arms": {"sk": ["electrical", "fabricating"], "v": 0.8}, "legs": {"m": ["salvage", "mining_run"], "v": 4}, "internal": {"sk": ["mining"], "v": 0.8}},
    "id": "magnetic",
    "mutations": {
     "head": [
@@ -511,6 +516,7 @@
    "animals": "aquatic livestock, glowing deep species",
    "hazard": "pressure, drowning, darkness",
    "drawback": "Suffers in dry air and bright light; slow on land.",
+   "perks": {"head": {"m": ["scout_party", "ruin_dig"], "v": 4}, "torso": {"m": ["sample_collect", "specimen_hunt"], "v": 4}, "arms": {"sk": ["aquaculture", "surgery"], "v": 0.8}, "legs": {"m": ["ice_harvest", "survey_landing"], "v": 4}, "internal": {"fx": {"water": -0.15}}},
    "id": "abyssal",
    "mutations": {
     "head": [
@@ -641,6 +647,7 @@
    "animals": "insulated, slow-metabolism livestock",
    "hazard": "hypothermia, frostbite",
    "drawback": "Weak to heat; slower reactions in warm rooms.",
+   "perks": {"head": {"sk": ["leadership"], "v": 0.8}, "torso": {"m": ["ice_harvest", "survey_landing"], "v": 4}, "arms": {"sk": ["cryo_tech"], "v": 0.8}, "legs": {"m": ["ice_harvest", "hunt"], "v": 4}, "internal": {"fx": {"food": -0.15}}},
    "id": "cryonic",
    "mutations": {
     "head": [
@@ -771,6 +778,7 @@
    "animals": "caustic-skinned scavengers",
    "hazard": "burns, equipment wears out faster",
    "drawback": "Wears out clothes, gear and deck plating faster.",
+   "perks": {"head": {"sk": ["chemistry"], "v": 0.8}, "torso": {"m": ["board", "first_contact"], "v": 4}, "arms": {"m": ["salvage", "seed_probe"], "v": 4}, "legs": {"m": ["gas_skim", "nebula_harvest"], "v": 4}, "internal": {"sk": ["medicine"], "v": 0.8}},
    "id": "corrosive",
    "mutations": {
     "head": [
@@ -902,6 +910,7 @@
    "animals": "eel-like, charged livestock",
    "hazard": "shocks, electrical shorts",
    "drawback": "Shorts out delicate electronics; dangerous near water.",
+   "perks": {"head": {"sk": ["comms"], "v": 0.8}, "torso": {"fx": {"power": 0.4}}, "arms": {"sk": ["repair", "security"], "v": 0.8}, "legs": {"m": ["hunt", "rescue"], "v": 4}, "internal": {"fx": {"food": -0.12}}},
    "id": "bioelectric",
    "mutations": {
     "head": [
@@ -1031,6 +1040,7 @@
    "animals": "near-weightless, eerie species",
    "hazard": "brittle bones, isolation, unsettling others",
    "drawback": "Weak in high gravity; brittle bones; unsettles non-Hollow crew nearby.",
+   "perks": {"head": {"sk": ["research"], "v": 0.8}, "torso": {"m": ["salvage", "breakout"], "v": 4}, "arms": {"sk": ["eva"], "v": 0.8}, "legs": {"m": ["salvage", "mining_run", "breakout"], "v": 4}, "internal": {"fx": {"air": -0.2}}},
    "id": "hollow",
    "mutations": {
     "head": [
@@ -1159,6 +1169,7 @@
    "animals": "crystalline, chiming creatures",
    "hazard": "shatter injuries, sound sensitivity",
    "drawback": "Injuries are more severe; loud noise and vibration hurt.",
+   "perks": {"head": {"sk": ["research", "astrogation"], "v": 0.8}, "torso": {"m": ["board", "escort_convoy"], "v": 4}, "arms": {"sk": ["arts", "fabricating"], "v": 0.8}, "legs": {"sk": ["arts"], "v": 0.8}, "internal": {"sk": ["mining"], "v": 0.8}},
    "id": "glassform",
    "mutations": {
     "head": [
@@ -1288,6 +1299,7 @@
    "animals": "host and parasite species pairs",
    "hazard": "infection that changes behavior; spreads person to person",
    "drawback": "Behavior sometimes isn't their own; can infect others; social stigma.",
+   "perks": {"head": {"sk": ["xenobiology"], "v": 0.8}, "torso": {"m": ["raider_base", "rescue"], "v": 4}, "arms": {"sk": ["logistics", "surgery"], "v": 0.8}, "legs": {"fx": {"work": 0.04}}, "internal": {"m": ["specimen_hunt", "sample_collect"], "v": 4}},
    "id": "parasitic",
    "mutations": {
     "head": [

@@ -4,8 +4,9 @@
 (function (root) {
 'use strict';
 function make(C) {
+  const mix = h => { h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };   // v0.309: people with neighbouring ids no longer roll nearly the same number
   const DAY = 1440, on = () => !!(C.D.life && C.D.life.wards && C.S.cfg.switches.wards !== false), X = () => C.D.life.wards, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), day = () => Math.floor(C.S.t / DAY), per = id => C.S.people[id], full = p => C.fullName(p), first = p => p.name.first;
-  const roll = k => (C.hash(C.S.seed + ':ward:' + day() + ':' + k) >>> 0) / 4294967296;
+  const roll = k => mix(C.hash(C.S.seed + ':ward:' + day() + ':' + k));
   const ABOARD = ['active', 'reviving', 'mission', 'leave'], near = q => !!q && !q.guest && ABOARD.includes(q.state), set = () => { const S = C.S; if (!S.wards) S.wards = { ask: true, reqs: [] }; if (!S.wards.reqs) S.wards.reqs = []; return S.wards; };
   const minor = p => !!p && !p.robot && !p.isCaptain && !p.guest && C.ageOf(p) < 18;
   /* a child with no living parent aboard: none at all, or theirs are asleep, on another ship, or in a colony */

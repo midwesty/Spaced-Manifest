@@ -2,6 +2,22 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.309.0",
+   "date": "Dec 27, 2026",
+   "title": "volunteer trials",
+   "items": [
+    "A Mutations page in Crew: who's changed, how strained they are, and who's good at what, plus the trials and the chart.",
+    "Every changed body part is good for something from level 2: jobs, kinds of mission, healing people nearby, or needing less. It adds to everything mutations already did, and crew who are already changed have it straight away.",
+    "Volunteer trials is an edict. Adults sign up for the pay you set, and the list changes each week. Once they've signed up, any exposure and any body part is open. You see the change, the strain and the picture before each dose.",
+    "Trust in the trials goes up when people come out well, and down when they don't. Your captain can go first.",
+    "The brig: offer a deal for a shorter sentence (a raider may ask to stay), or force them and live with how the crew, CAM and their people take it.",
+    "Children can be born at levels 4 and 5, by the same rules as animals. The lab stops at 3.",
+    "Looks: level 1 is easier to spot, and 4 and 5 have looks of their own.",
+    "What a people grew up in no longer strains their bodies.",
+    "Fixed: people who boarded one after another used to make the same choices on the same day, like volunteering as guardians together."
+   ]
+  },
+  {
    "v": "v0.308.0",
    "date": "Dec 27, 2026",
    "title": "breeding pens",
