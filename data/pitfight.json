@@ -2581,5 +2581,167 @@
         ]
       }
     }
+  ],
+  "presets": [
+    {
+      "id": "old",
+      "label": "Old Reliable",
+      "about": "A steady all-rounder. Grabs you, throws you, fixes itself.",
+      "frame": "worker",
+      "parts": {
+        "legs": "legs_walker",
+        "arms": "arms_grippers",
+        "head": "head_basic",
+        "core": "core_standard",
+        "plating": "plate_light",
+        "extra": "extra_med"
+      },
+      "colors": [
+        "#d9742f",
+        "#3a4a52",
+        "#f1e6d0"
+      ],
+      "_placeholder": true
+    },
+    {
+      "id": "brick",
+      "label": "Brickhouse",
+      "about": "Slow, heavy and swinging a wrecking ball.",
+      "frame": "hauler",
+      "parts": {
+        "legs": "legs_treads",
+        "arms": "arms_ball",
+        "head": "head_ram",
+        "core": "core_wave",
+        "plating": "plate_heavy",
+        "extra": "extra_lock"
+      },
+      "colors": [
+        "#e3b23c",
+        "#3a332c",
+        "#d6312b"
+      ],
+      "_placeholder": true
+    },
+    {
+      "id": "widow",
+      "label": "Widow",
+      "about": "Climbs the walls, hooks you, reels you in.",
+      "frame": "lab",
+      "parts": {
+        "legs": "legs_spider",
+        "arms": "arms_hook",
+        "head": "head_array",
+        "core": "core_long",
+        "plating": "plate_spiked",
+        "extra": "extra_net"
+      },
+      "colors": [
+        "#6a2ab0",
+        "#26222e",
+        "#7dffa0"
+      ],
+      "_placeholder": true
+    },
+    {
+      "id": "zing",
+      "label": "Zinger",
+      "about": "Tiny, airborne and full of electricity.",
+      "frame": "scout",
+      "parts": {
+        "legs": "legs_wings",
+        "arms": "arms_shock",
+        "head": "head_array",
+        "core": "core_overclock",
+        "plating": "plate_light",
+        "extra": "extra_jets"
+      },
+      "colors": [
+        "#2fa8c8",
+        "#e8e6df",
+        "#ffd040"
+      ],
+      "_placeholder": true
+    },
+    {
+      "id": "bounce",
+      "label": "Bouncer",
+      "about": "Guards the door. Is also the door.",
+      "frame": "guardian",
+      "parts": {
+        "legs": "legs_magboots",
+        "arms": "arms_lifters",
+        "head": "head_basic",
+        "core": "core_standard",
+        "plating": "plate_bumper",
+        "extra": "extra_magnet"
+      },
+      "colors": [
+        "#2f3a5a",
+        "#b5562b",
+        "#f1e6d0"
+      ],
+      "_placeholder": true
+    },
+    {
+      "id": "marshal",
+      "label": "Fire Marshal",
+      "about": "Floats over the hazards and hoses everyone down.",
+      "frame": "worker",
+      "parts": {
+        "legs": "legs_hover",
+        "arms": "arms_hose",
+        "head": "head_face",
+        "core": "core_long",
+        "plating": "plate_shielded",
+        "extra": "extra_cargo"
+      },
+      "colors": [
+        "#c0392b",
+        "#e8dfcc",
+        "#f0d040"
+      ],
+      "_placeholder": true
+    },
+    {
+      "id": "ouch",
+      "label": "Doc Ouch",
+      "about": "A friendly face, a spinning saw and a floodlamp.",
+      "frame": "lab",
+      "parts": {
+        "legs": "legs_walker",
+        "arms": "arms_tools",
+        "head": "head_face",
+        "core": "core_overclock",
+        "plating": "plate_shielded",
+        "extra": "extra_lamp"
+      },
+      "colors": [
+        "#e8e6df",
+        "#4fc2b2",
+        "#d6312b"
+      ],
+      "_placeholder": true
+    },
+    {
+      "id": "shark",
+      "label": "Loan Shark",
+      "about": "Precise, armored and here about the money.",
+      "frame": "guardian",
+      "parts": {
+        "legs": "legs_walker",
+        "arms": "arms_fine",
+        "head": "head_array",
+        "core": "core_wave",
+        "plating": "plate_heavy",
+        "extra": "extra_cargo"
+      },
+      "colors": [
+        "#4a6a3a",
+        "#22252a",
+        "#e3b23c"
+      ],
+      "_placeholder": true
+    }
   ]
 }

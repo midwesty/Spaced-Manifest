@@ -1,5 +1,14 @@
 # Build log
 
+## v0.317.0 — the locker room, and sharper robots (Dec 27, 2026)
+- **AutoMachs are redrawn everywhere:** joints, pistons, panels, working hands, saws that spin and chains that swing. They breathe, look around, step as they walk and swing when they hit. That covers the deck, the Pit, the Robotics Bay's crew and the films.
+- **The Pit prototype has a locker room,** built like the runner garage: your robot on a stand by the gate, steps in any order, picture cards, bars that show the change, and Undo. Cards say when a part brings a new move.
+- **Eight ready-made robots:** Old Reliable, Brickhouse, Widow, Zinger, Bouncer, Fire Marshal, Doc Ouch and Loan Shark.
+- **Spar** drops a dummy down the rail so you can see your robot hit.
+- Your robot's name and number show in the fight. The locker room remembers the last one you had.
+- Saved designs are kept, and are shared with the Robotics Bay as before. The Bay keeps its own builder.
+- From the fleet lobby, Change my robot goes straight to the locker room and back.
+
 ## v0.316.0 — the runner garage (Dec 27, 2026)
 - **A real garage for the Hull Running prototype.** Your runner stands on a turntable in a working shop and never leaves the screen. Two arms weld on whatever you change.
 - **Jump between the steps in any order.** Parts are picture cards, the bars show what a change does before and after you make it, and Undo goes back up to 40 changes.

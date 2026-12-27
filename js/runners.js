@@ -107,15 +107,9 @@ function trim(o) {   // the small pieces: lamps, bolts, struts, seams. Shapes st
   else if (L.tool === 'launcher') { const mz = add(new T.TorusGeometry(0.1, 0.022, 6, 16), m3, 0.39, topY + 0.16, 0.22); mz.rotation.y = H2; mz.rotation.x = 0; box(0.18, 0.12, 0.12, m2, -0.12, topY + 0.02, 0.22); for (let k = 0; k < 3; k++) ball(0.045, lamp(0xff7a3a), -0.18 + k * 0.07, topY + 0.1, 0.22); }
   if (L.extra !== 'flag' && L.shell !== 'ring') { cyl(0.012, 0.34, metal, -0.42, topY + 0.16, -0.28); ball(0.028, lamp(0xff5a3a), -0.42, topY + 0.34, -0.28); }   // a whip aerial: every runner has a radio
   void m1; void body; }
-/* ---- fewer draws: everything that never moves becomes one mesh per material ---- */
+/* ---- fewer draws: js/bake.js joins everything that never moves ---- */
 function movers(P) { const s = new Set(); for (const L of P.legs) s.add(L.hip); for (const V of P.vanes) s.add(V.v); for (const k of ['wheels', 'hover', 'arms']) for (const x of P[k]) s.add(x); for (const x of P.snake || []) s.add(x.q); for (const k of ['blades', 'saw', 'glow', 'spring', 'scope', 'flame', 'flag']) if (P[k]) s.add(P[k]); return s; }
-function bake(node, keep) { const bins = new Map(), later = []; const walk = (par, M) => { for (const o of par.children.slice()) { o.updateMatrix(); const W = M.clone().multiply(o.matrix);
-      if (keep.has(o)) { if (par !== node) { W.decompose(o.position, o.quaternion, o.scale); node.add(o); } later.push(o); continue; }
-      const m = o.material, ok = o.isMesh && !m.map && !m.transparent && m.side === T.FrontSide; if (ok) { const k = m.isMeshLambertMaterial ? m.uuid : m.type + m.color.getHex(); if (!bins.has(k)) bins.set(k, { m, L: [] }); const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(W); bins.get(k).L.push(g); o.geometry.dispose(); }
-      walk(o, W); if (ok || !o.isMesh) par.remove(o); else if (par !== node) { W.decompose(o.position, o.quaternion, o.scale); node.add(o); } } };
-  walk(node, new T.Matrix4()); for (const { m, L } of bins.values()) { let n = 0; for (const g of L) n += g.attributes.position.count; const p = new Float32Array(n * 3), q = new Float32Array(n * 3); let i = 0; for (const g of L) { p.set(g.attributes.position.array, i); q.set(g.attributes.normal.array, i); i += g.attributes.position.array.length; g.dispose(); }
-    const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(p, 3)); G.setAttribute('normal', new T.BufferAttribute(q, 3)); node.add(new T.Mesh(G, m)); }
-  for (const o of later) bake(o, keep); }
+const bake = root.BAKE;
 function animRunner(m, t, moving, air) { const P = m.userData.parts; if (!P) return;
   for (const L of P.legs) { if (L.stride) L.hip.rotation.z = moving ? Math.sin(t * 10 + L.ph) * 0.55 : 0; else L.hip.rotation.y = moving ? Math.sin(t * 14 + L.ph) * 0.45 : 0; }
   if (P.snake) for (const s of P.snake) s.q.position.z = moving ? Math.sin(t * 10 + s.k * 0.9) * 0.08 : 0; if (P.flag) P.flag.rotation.y = Math.sin(t * (moving ? 12 : 3)) * 0.3; if (P.flame) P.flame.scale.y = 0.8 + Math.random() * 0.4; if (P.scope) P.scope.rotation.y = Math.sin(t * 1.3) * 0.7;

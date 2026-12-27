@@ -447,7 +447,7 @@ function create(container, opts) {
         pm.visible = f.visible; if (dd > 0.05) { const k = Math.min(1, dt * 3); pm.position.x += dx * k; pm.position.z += dz * k; pm.rotation.y = Math.atan2(dx, dz); } pm.position.y = calm() ? 0 : Math.abs(Math.sin(ctime * 9)) * 0.06 * Math.min(1, dd * 2); }
       const ox = i => { const o = OWN.get(i); return o && !(D.ship.modules[o.type] || {}).walkthrough ? 1 : o ? 0.6 : 0.3; };   // stand beside fixtures, not in them
       const ka = ox(w.at), ax = wx(w.at % W) + w.off[0] * ka, az = wz((w.at / W) | 0) + w.off[1] * ka;
-      if (!w.f.visible) continue;
+      if (!w.f.visible) continue; if (w.f.userData.P && !calm()) root.ROBOTS.anim(w.f, ctime + (w.gait && w.gait.seed || 0), -1, w.path.length > 0);
       if (!w.path.length) {
         if (w.leaving) { w.leaving = false; w.f.visible = false; continue; }
         if (w.lying) continue;

@@ -1782,8 +1782,15 @@
   {
    "id": "panel:pitparts",
    "cat": "crew",
-   "title": "Parts for the Pit",
-   "text": "Every part does something in the Pit now: look for the 🥊 line under it. Legs decide where you can go, arms and heads give you moves, plating and cores change how you take a hit, and extras are your trick up the sleeve. The prototype has every part and level open. Save a design you like and swap back to it any time.",
+   "title": "Your robot",
+   "text": "This is who you're bringing to the fight. Open the locker room to change any part, or swap straight to a ready-made or saved robot here. It remembers the last one you had.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:locker",
+   "cat": "crew",
+   "title": "The locker room",
+   "text": "Pick a ready-made robot, then change any part: jump around the steps in any order. The bars show what a change does, cards tell you when a part brings a new move, and Undo takes it back. Legs decide where it can go, arms bring most of the attacks, and heavy frames hit harder but go later. Spar tries it on the dummy. Name and save it on the last step. Designs saved in the Robotics Bay are here too.",
    "_placeholder": true
   },
   {

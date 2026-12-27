@@ -2,10 +2,12 @@
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
 import { D, S, UI, closeSheet, creatureSVG, esc, focusSel, isWide, nameFor, openMarket, openPerson, renderAll, renderGame, renderMain, saveSettings, setSides, stateText, tip, toast, whoBtn } from '../ui.js';
 import { openScrapPit } from './racing.js';
-export { amBuildOf, amCardRowsHTML, amColors, amSVG, amStatBars, designsHTML, initAutomachs, pitLine, viewAutomachs, wireDesigns };
+export { amBuildOf, amCardRowsHTML, amColors, amLook, amSVG, amStatBars, initAutomachs, viewAutomachs };
 /* ---------- v0.250: AutoMachs: Crew → AutoMachs (also from the Robotics bay). A list on the left, the builder in the middle, stats on the right. ---------- */
 const amHex = (k, i) => { const L = D.hullParts.paint[k] || []; const c = L.find(x => x.id === (S.paint || {})[k]) || L[i || 0]; return c ? c.hex : '#8e938a'; };
-function amColors(b) { const X = SIM.amStats(b); return X && X.colors ? X.colors : [amHex('main'), amHex('trim')]; }
+function amLook(b, height) { const Fr = SIM.amFrame(b.frame) || {}, pt = sl => (D.automachs.parts.find(p => p.id === (b.parts || {})[sl]) || {}).look || null;   // v0.317: what js/robots.js needs to draw a build
+  return { shape: Fr.shape, height: (Fr.height || 1) * (height || 1), legs: pt('legs'), mag: (b.parts || {}).legs === 'legs_magboots', arms: pt('arms'), head: pt('head'), extra: pt('extra'), plating: pt('plating'), core: pt('core'), coreId: (b.parts || {}).core || null, colors: amColors(b), num: b.num || 0 }; }
+function amColors(b) { if (b && b.colors && !(b.parts || {}).paint) return b.colors; const X = SIM.amStats(b); return X && X.colors ? X.colors : [amHex('main'), amHex('trim')]; }
 function amSVG(b, size) {   // a picture of the build: frame silhouette, legs, arms, head, extras, in its paint
   const F = SIM.amFrame(b && b.frame); if (!F) return ''; const [c1, c2] = amColors(b), pt = sl => { const x = SIM.amPart((b.parts || {})[sl]); return x ? x.look : null; };
   const W = { box: 34, slim: 24, bulk: 44, tall: 26, broad: 42 }[F.shape] || 34, H = { box: 34, slim: 30, bulk: 40, tall: 44, broad: 38 }[F.shape] || 34, cx = 50, by = 66, ty = by - H;

@@ -438,7 +438,18 @@ def seg_arcade(pg, name):
             pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
             if pg.locator('.sheet-back').count(): errors.append(f'{name}: Esc did not close the TV panel over the fight')
         pg.evaluate("UI_DEBUG.pfNow && UI_DEBUG.pfNow.close && UI_DEBUG.pfNow.close()"); pg.wait_for_selector('#ppgo', timeout=5000)
-        pg.select_option('[data-pps="legs"]', 'legs_wings'); pg.wait_for_timeout(200); pg.click('#ppgo'); pg.wait_for_selector('#pfgo', timeout=8000); pg.evaluate("UI_DEBUG.pfNow.skipIntro()"); pg.wait_for_function("!UI_DEBUG.pfNow.debug().intro", timeout=20000)   # v0.296: take off, rematch, watch it again
+        pg.click('#ppopen'); pg.wait_for_selector('.benchback [data-go]')   # v0.317: the locker room
+        if pg.locator('.gstage canvas').count() != 1 and pg.evaluate('V3D.ok'): errors.append(f'{name}: the locker room has no 3D view')
+        if pg.locator('[data-go]').count() < 8: errors.append(f'{name}: the locker room is missing presets')
+        pg.locator('[data-go]', has=pg.locator('b:text-is("Bouncer")')).click(); pg.click('[data-gs="frame"]'); pg.locator('[data-go]', has=pg.locator('b:text-is("Worker")')).click()
+        pg.click('[data-gs="arms"]'); pg.locator('[data-go]', has=pg.locator('b:text-is("Hook and winch")')).click(); pg.click('[data-gmk="2"]')
+        if 'Hook' not in pg.evaluate("document.querySelector('#gmoves').textContent"): errors.append(f'{name}: locker room: the hook did not bring its move')
+        pg.click('#grun'); pg.wait_for_timeout(300); pg.click('#grun')
+        pg.click('[data-gs="name"]'); pg.fill('#gwho', 'Test Clank'); pg.click('#gsave'); pg.click('[data-gs="legs"]'); pg.locator('[data-go]', has=pg.locator('b:text-is("Wings and jets")')).click(); pg.screenshot(path=f'{SHOTS}/{name}_5q_locker.png')
+        pg.keyboard.press('Escape'); pg.wait_for_selector('#ppgo')
+        if 'Test Clank' not in pg.inner_text('#ppswap'): errors.append(f'{name}: locker room: saving a robot did not list it')
+        if not pg.evaluate("UI_DEBUG.settings.amDesigns.some(x => x.name === 'Test Clank' && x.parts.arms === 'arms_hook' && x.mk.arms === 2)"): errors.append(f'{name}: locker room: the save is wrong')
+        pg.click('#ppgo'); pg.wait_for_selector('#pfgo', timeout=8000); pg.evaluate("UI_DEBUG.pfNow.skipIntro()"); pg.wait_for_function("!UI_DEBUG.pfNow.debug().intro", timeout=20000)   # v0.296: take off, rematch, watch it again
         pg.evaluate("document.querySelector('[data-pfmv=takeoff]').click()"); pg.wait_for_timeout(150)
         if 'Take off' not in pg.inner_text('#pfgo'): errors.append(f'{name}: Pit: Take off is not in the Go button')
         for i in range(30):

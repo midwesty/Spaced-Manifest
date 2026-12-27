@@ -2,6 +2,20 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.317.0",
+   "date": "Dec 27, 2026",
+   "title": "the locker room, and sharper robots",
+   "items": [
+    "AutoMachs are redrawn everywhere: joints, pistons, panels, working hands, saws that spin and chains that swing. They breathe, look around, step as they walk and swing when they hit. That covers the deck, the Pit, the Robotics Bay's crew and the films.",
+    "The Pit prototype has a locker room, built like the runner garage: your robot on a stand by the gate, steps in any order, picture cards, bars that show the change, and Undo. Cards say when a part brings a new move.",
+    "Eight ready-made robots: Old Reliable, Brickhouse, Widow, Zinger, Bouncer, Fire Marshal, Doc Ouch and Loan Shark.",
+    "Spar drops a dummy down the rail so you can see your robot hit.",
+    "Your robot's name and number show in the fight. The locker room remembers the last one you had.",
+    "Saved designs are kept, and are shared with the Robotics Bay as before. The Bay keeps its own builder.",
+    "From the fleet lobby, Change my robot goes straight to the locker room and back."
+   ]
+  },
+  {
    "v": "v0.316.0",
    "date": "Dec 27, 2026",
    "title": "the runner garage",

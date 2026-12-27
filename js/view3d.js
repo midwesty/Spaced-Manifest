@@ -703,43 +703,7 @@ function hullView(container, SIM, opts) {
 }
 
 /* ---------- crew figures with their body changes (data/mutation_looks.json) ---------- */
-/* v0.250: AutoMachs. o = { shape, height, legs, arms, head, extra, colors: [main, trim] } — a frame-shaped body with its parts, about person-sized */
-function robot(o) {
-  o = o || {}; const g = new T.Group(), hx = c => parseInt(String(c || '#8e938a').slice(1), 16), c1 = hx((o.colors || [])[0]), c2 = hx((o.colors || [])[1] || '#5a5f58'), dark = toon(0x2e2a26);
-  const W = { box: 0.42, slim: 0.3, bulk: 0.56, tall: 0.32, broad: 0.54 }[o.shape] || 0.42, Hb = { box: 0.45, slim: 0.4, bulk: 0.55, tall: 0.62, broad: 0.5 }[o.shape] || 0.45, legH = o.legs === 'treads' || o.legs === 'hover' ? 0.22 : o.legs === 'spider' ? 0.3 : 0.42;
-  const body = add(g, new T.BoxGeometry(W, Hb, W * 0.75), toon(c1), [0, legH + Hb / 2, 0], null, 1.06); body.userData.part = 'body';
-  add(g, new T.SphereGeometry(0.06, 8, 6), glow(0x4fc2b2), [0, legH + Hb / 2, W * 0.38], null, 0);
-  if (o.legs === 'treads') { for (const x of [-1, 1]) add(g, new T.BoxGeometry(0.14, 0.2, W * 0.9), dark, [x * (W / 2 + 0.02), 0.1, 0], null, 1.04); }
-  else if (o.legs === 'hover') { add(g, new T.CylinderGeometry(W * 0.62, W * 0.5, 0.12, 14), toon(c2), [0, 0.16, 0], null, 1.04); add(g, new T.CylinderGeometry(W * 0.45, W * 0.45, 0.02, 14), glow(0x4fc2b2), [0, 0.07, 0], null, 0); }
-  else if (o.legs === 'spider') { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const l = add(g, new T.CylinderGeometry(0.025, 0.02, 0.42, 5), toon(c2), [Math.cos(a) * W * 0.55, 0.16, Math.sin(a) * W * 0.45], [Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9], 0); l.userData.leg = i; } }
-  else if (o.legs === 'wings') { for (const x of [-1, 1]) add(g, new T.BoxGeometry(0.4, 0.03, 0.22), toon(c2), [x * (W / 2 + 0.2), legH + Hb * 0.7, -0.05], [0, 0, x * 0.35], 1.04); add(g, new T.ConeGeometry(0.06, 0.16, 8), glow(0xff8a3a), [0, legH - 0.08, 0], [Math.PI, 0, 0], 0); }
-  else { for (const x of [-1, 1]) { const l = add(g, new T.BoxGeometry(0.09, legH, 0.1), toon(c2), [x * 0.1, legH / 2, 0], null, 1.06); l.userData.leg = x; } }
-  if (o.arms) { const aw = o.arms === 'big' ? 0.12 : 0.07; for (const x of [-1, 1]) { const a = add(g, new T.BoxGeometry(aw, Hb * 0.9, aw), toon(c2), [x * (W / 2 + aw / 2 + 0.02), legH + Hb * 0.48, 0], null, 1.06); a.userData.arm = x; if (o.arms === 'batons') add(a, new T.CylinderGeometry(0.02, 0.02, 0.2, 5), glow(0xf0d040), [0, -Hb * 0.5, 0.04], [0.6, 0, 0], 0); } }
-  const hy = legH + Hb + 0.08;
-  if (o.head === 'array') { add(g, new T.BoxGeometry(0.26, 0.1, 0.12), toon(c2), [0, hy, 0], null, 1.06); for (const x of [-0.07, 0, 0.07]) add(g, new T.SphereGeometry(0.025, 6, 5), glow(0xff6b4a), [x, hy, 0.065], null, 0); }
-  else if (o.head === 'screen') { add(g, new T.BoxGeometry(0.24, 0.17, 0.06), dark, [0, hy + 0.03, 0.02], null, 1.06); add(g, new T.PlaneGeometry(0.2, 0.13), glow(0x16312e), [0, hy + 0.03, 0.055], null, 0); for (const x of [-0.05, 0.05]) add(g, new T.SphereGeometry(0.016, 6, 5), glow(0x4fc2b2), [x, hy + 0.05, 0.06], null, 0); }
-  else if (o.head) { add(g, new T.SphereGeometry(0.11, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), toon(c2), [0, hy - 0.06, 0], null, 1.06); for (const x of [-0.04, 0.04]) add(g, new T.SphereGeometry(0.018, 6, 5), glow(0xffe08a), [x, hy - 0.02, 0.095], null, 0); }
-  if (o.extra === 'lamp') add(g, new T.SphereGeometry(0.035, 6, 5), glow(0xffe08a), [-W / 2 + 0.05, legH + Hb + 0.02, W * 0.3], null, 0);
-  if (o.extra === 'rack') add(g, new T.BoxGeometry(0.2, 0.16, 0.16), toon(0x6e7a6a), [0, legH + Hb * 0.6, -W * 0.5], null, 1.06);
-  if (o.extra === 'lock') add(g, new T.BoxGeometry(0.08, 0.07, 0.02), glow(0xc0392b), [0, legH + 0.08, W * 0.38], null, 0);
-  // v0.294: the Pit's new parts, and plating and cores you can see
-  const top = legH + Hb, mid = legH + Hb / 2, steel = toon(0xb0b6bc), hand = x => [x * (W / 2 + 0.07), legH + 0.02, 0.06];
-  if (o.arms === 'claws') for (const x of [-1, 1]) for (const z of [0.03, 0.1]) add(g, new T.BoxGeometry(0.03, 0.09, 0.025), steel, [x * (W / 2 + 0.05), legH - 0.03, z - 0.05], null, 0);
-  if (o.arms === 'hook') { add(g, new T.CylinderGeometry(0.075, 0.075, 0.1, 12), dark, [W / 2 + 0.07, mid, 0.08], [0, 0, Math.PI / 2], 1.05); add(g, new T.TorusGeometry(0.07, 0.022, 6, 12, 4.4), steel, [W / 2 + 0.07, legH - 0.02, 0.16], [0, Math.PI / 2, 0], 0); add(g, new T.CylinderGeometry(0.01, 0.01, 0.24, 4), steel, [W / 2 + 0.07, legH + 0.14, 0.14], null, 0); }
-  if (o.arms === 'ball') { add(g, new T.CylinderGeometry(0.012, 0.012, 0.26, 4), steel, [W / 2 + 0.1, legH + 0.06, 0.14], null, 0); add(g, new T.SphereGeometry(0.13, 12, 9), toon(0x4a4e54), [W / 2 + 0.1, legH - 0.1, 0.14], null, 1.05); }
-  if (o.arms === 'hose') { add(g, new T.CylinderGeometry(0.035, 0.05, 0.3, 8), toon(0xc0392b), [W / 2 + 0.07, legH + 0.08, 0.16], [1.2, 0, 0], 1.05); add(g, new T.CylinderGeometry(0.09, 0.09, 0.26, 12), toon(0x2e86c1), [0, mid, -W * 0.46], null, 1.05); }
-  if (o.arms === 'tools') add(g, new T.CylinderGeometry(0.08, 0.08, 0.015, 14), steel, hand(1), [0, 0, Math.PI / 2], 0);
-  if (o.head === 'ram') { add(g, new T.BoxGeometry(0.26, 0.2, 0.26), steel, [0, hy + 0.02, 0.05], null, 1.06); add(g, new T.BoxGeometry(0.2, 0.05, 0.02), glow(0xff5a3a), [0, hy + 0.05, 0.185], null, 0); }
-  if (o.plating === 'spikes') for (const x of [-1, 1]) for (let i = 0; i < 3; i++) add(g, new T.ConeGeometry(0.035, 0.12, 6), steel, [x * (W / 2 - 0.02), top - 0.02 - i * 0.02, -W * 0.25 + i * W * 0.25], [0, 0, -x * 0.7], 0);
-  if (o.plating === 'bumper') for (const y of [legH + 0.08, top - 0.08]) { const t = add(g, new T.TorusGeometry(W * 0.56, 0.05, 8, 20), dark, [0, y, 0], [Math.PI / 2, 0, 0], 0); t.scale.y = 0.82; }
-  if (o.plating === 'plated') for (const x of [-1, 1]) add(g, new T.BoxGeometry(0.05, Hb * 0.8, W * 0.7), toon(c2), [x * (W / 2 + 0.01), mid + 0.03, 0], null, 1.05);
-  if (o.plating === 'shielded') add(g, new T.BoxGeometry(W * 0.7, Hb * 0.5, 0.03), toon(0x4fc2b2), [0, mid - 0.04, W * 0.39], null, 0);
-  if (o.core === 'wave') for (const s of [0.09, 0.13]) add(g, new T.TorusGeometry(s, 0.012, 6, 18), glow(0x7fb8ff), [0, mid, W * 0.4], null, 0);
-  if (o.extra === 'cross') { add(g, new T.BoxGeometry(0.12, 0.04, 0.02), glow(0xffffff), [0, top - 0.09, -W * 0.39], null, 0); add(g, new T.BoxGeometry(0.04, 0.12, 0.02), glow(0xffffff), [0, top - 0.09, -W * 0.39], null, 0); }
-  if (o.extra === 'magnet') { add(g, new T.TorusGeometry(0.1, 0.035, 6, 14, Math.PI), toon(0xc0392b), [0, top + 0.02, -W * 0.3], null, 1.05); for (const x of [-0.1, 0.1]) add(g, new T.BoxGeometry(0.07, 0.05, 0.07), steel, [x, top, -W * 0.3], null, 0); }
-  if (o.extra === 'net') add(g, new T.CylinderGeometry(0.06, 0.05, 0.22, 10), toon(0x3a5a44), [-W / 2 + 0.06, top + 0.05, 0.02], [1.2, 0, 0], 1.05);
-  if (o.extra === 'jets') for (const x of [-1, 1]) { add(g, new T.CylinderGeometry(0.05, 0.065, 0.24, 10), steel, [x * 0.1, mid, -W * 0.48], null, 1.05); add(g, new T.ConeGeometry(0.045, 0.1, 8), glow(0xff8a3a), [x * 0.1, mid - 0.17, -W * 0.48], [Math.PI, 0, 0], 0); }
-  g.scale.setScalar(o.height || 1); g.userData.robot = true; return g; }
+const robot = o => root.ROBOTS.make(o);   // AutoMachs: js/robots.js
 function person(look, muts, ML) {
   look = look || {}; muts = muts || {}; const RIG = V3DX.look !== 'classic', MK = [];   // v0.186: jointed figures (Classic keeps the old one-piece figure)
   const hx = c => parseInt(String(c || '#6e7a6a').slice(1), 16);

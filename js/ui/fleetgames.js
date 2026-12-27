@@ -2,12 +2,13 @@
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
 import { D, HOME, S, UI, announce, esc, fleetLive, focusSel, mpCallMs, mpClock, mpMail, mpMe, mpPoke, openSheet, tip, toast } from '../ui.js';
 import { amColors } from './automachs.js';
-import { hrCourses, hrRivalBuild, openProtoPit, pitPartLabel, protoPitBuild, rndBot, runProtoPit, runProtoRace } from './racing.js';
+import { openLocker, pitBring, protoPitBuild } from './pitlocker.js';
+import { hrCourses, hrRivalBuild, pitPartLabel, rndBot, runProtoPit, runProtoRace } from './racing.js';
 import { openGarage, runnerRacer } from './runnerbuild.js';
 export { gamesInfo, gamesMail, gamesSync, openFleetGames };
 const mgCap = () => (S && S.captain && S.people[S.captain]) || null;
 function mgEntry(game) {   // what we bring: the robot or runner on our bench right now
-  const cap = mgCap(), first = cap ? cap.name.first : 'Captain'; if (game === 'pit') { const U = protoPitBuild(), look = { frame: U.frame, parts: Object.assign({}, U.parts), mk: Object.assign({}, U.mk) }; return { name: first + '’s bot', build: look, colors: amColors(look) }; }
+  const cap = mgCap(), first = cap ? cap.name.first : 'Captain'; if (game === 'pit') { const U = protoPitBuild(), look = pitBring(U); return { name: look.name || first + '’s bot', build: look, colors: amColors(look) }; }
   const U = UI.hr = UI.hr || {}, r = runnerRacer(U); let fig = null; try { fig = cap ? (SIM.outfitOf && SIM.outfitOf(cap).look) || cap.look : null; } catch (e) {} return { name: cap ? SIM.fullName(cap) : first, build: r.build, chassis: r.chassis, colors: r.colors, mark: r.mark, num: r.num, fig }; }
 const mgLabel = c => c.game === 'race' ? '🏁 a race' : '🥊 a Scrap Pit fight';
 function mgHooks() { return { D, poke: () => mpPoke(), resolved: () => mpPoke(), hub: () => mpClock(), ct: () => mpCallMs(), started: () => mgLaunch(), resend: all => { const X = UI.mg; if (X) mpMail(X.host.id, { gm: 1, t: 'resend', id: X.id, all: all ? 1 : 0 }); } }; }
@@ -43,7 +44,7 @@ function openFleetGames() {
   openSheet(`<div id="fgames"><h2>🎮 Play with your fleet <span class="muted small">(prototype)</span></h2><p class="muted" style="font-size:.88rem;margin:0 0 8px">Everyone picks their moves at the same time, then you all watch it play out together. Nothing here touches your save.</p>${h}</div>`, sh => {
     const on = (id, fn) => { const b = sh.querySelector(id); if (b) b.onclick = fn; }, set = (id, k, num) => { const x = sh.querySelector(id); if (x) x.onchange = () => { X.cfg[k] = num ? +x.value : x.value; if (k === 'bots') X.cfg.bots = !!+x.value; mpPoke(); openFleetGames(); focusSel(id); }; };
     on('#fghpit', () => mgHost('pit')); on('#fghrace', () => mgHost('race')); sh.querySelectorAll('[data-fgjoin]').forEach(b => b.onclick = () => { const l = MPG.lobbies(HOME.S.fh.members, HOME.S.fh.id)[+b.dataset.fgjoin]; if (l) mgJoin(l); }); if (!X) return;
-    on('#fgleave', () => { mgLeave(); openFleetGames(); }); on('#fgbuild', () => { if (c.game === 'race') openGarage({ label: '← Back to the lobby', go: () => openFleetGames() }); else openProtoPit(); }); on('#fgstart', () => { if (Object.keys(X.seats).length) mgStart(); });
+    on('#fgleave', () => { mgLeave(); openFleetGames(); }); on('#fgbuild', () => { if (c.game === 'race') openGarage({ label: '← Back to the lobby', go: () => openFleetGames() }); else openLocker({ label: '← Back to the lobby', go: () => openFleetGames() }); }); on('#fgstart', () => { if (Object.keys(X.seats).length) mgStart(); });
     set('#fgarena', 'arena'); set('#fgkind', 'kind'); set('#fgcourse', 'course'); set('#fgcond', 'cond'); set('#fglaps', 'laps', 1); set('#fgtier', 'tier', 1); set('#fgtimer', 'timer', 1); set('#fgbots', 'bots', 1); }); }
 function mgCourses(host) { return hrCourses().filter(q => q.who !== 'ours' || host).map(q => [q.id, q.label]); }
 /* ---------- off we go ---------- */
