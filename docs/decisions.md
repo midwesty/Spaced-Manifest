@@ -94,7 +94,8 @@ How to keep it:
 - 10:59: **yes to "smaller"** next to today's "bigger" goal. Steering and homes still being scoped.
 - 11:07: **yes to all of it.** Crossbreeding is chance, splicing picks shape, home and size (likely, not certain), breeding pens steer both afterwards; a "Lives in" choice for herds that can live in more than one place; Aquaculture copies the husbandry bay (space per Mk and per room, breeding pens). In the batch after D. No go yet.
 - 11:14: **agreed with the aviary and the three terraforming steps as described** (terraforming gets its own scoping when we reach it). Still HOLDING.
-- Being scoped: where captured animals wait without the right building, and animal parts that do something.
+- 11:28: **yes:** a baby with no room waits 30 days in a crate, then goes to the freezer, or is sold if that's full. **Yes:** upgrades are paid when queued and build one at a time in order. Old herds may keep one-off oddities. Parts go wherever Claude thinks best in the batch. **No stop after v0.332:** Mat is at work with the game closed at home and tests later; run the whole batch unless something needs him.
+- Being scoped: slots (Mat doesn't want big animals overpowered), what parts give, crystal and machine animals.
 - Earlier note, now settled above: an aviary for flyers. Later idea: released animals that live on, and terraforming whole worlds.
 
 ### Dec 27, 2026, 16:47 (look approved; HOLDING on order)
