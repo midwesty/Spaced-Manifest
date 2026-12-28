@@ -671,6 +671,10 @@
      },
      "_placeholder": true
     },
+    "bigFrom": 3,
+    "outMax": 4,
+    "gaveUp": [-8, 5],
+    "ask": {"chance": 0.12, "gap": 10, "days": 6, "minAge": 8, "leave": 1, "again": 40, "no": [-5, 3], "lines": ["I'd look after it. I mean it this time.", "It keeps following me around the pens anyway.", "The bunk's a bit quiet at night.", "I already have a name. I'm not saying it out loud yet.", "My shifts line up. I've made a chart.", "It would be good for morale. Mine, mostly."]},
     "moraleOwner": 5,
     "food": 0.2,
     "storyChance": 0.03,

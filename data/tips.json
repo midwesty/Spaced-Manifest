@@ -1353,6 +1353,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:pethome",
+   "cat": "crew",
+   "title": "Pets live at home",
+   "text": "Pets stay in their owner’s quarters and come along when they’re taken out, a few at a time. Big ones, like horses, have a stall in the husbandry bay, the tanks or the aviary, and their owner visits. A pet’s card says where it is now. You can give it to someone else, or send it back to its herd with its breed and mutation levels, to breed, clone or freeze.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:crate",
    "cat": "crew",
    "title": "Waiting for a home",

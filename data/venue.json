@@ -1232,7 +1232,10 @@
      "type": "petbed",
      "x": -3.2,
      "z": 7.2,
-     "label": "A pet bed"
+     "label": "The pet bed",
+     "use": "pet",
+     "prompt": "Fuss the pet",
+     "stand": 0.9
     },
     {
      "id": "plant1",

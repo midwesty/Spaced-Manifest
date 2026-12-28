@@ -1,5 +1,14 @@
 # Build log
 
+## v0.338.0 — pets at home (Dec 28, 2026)
+- Pets live at home now. They stay in their owner's quarters and only come along when they're taken for a walk, a few at a time, however many live aboard.
+- Horses and other big pets are drawn at their real size and have a stall in the husbandry bay, the tanks or the aviary. Their owner visits.
+- A pet's card says where it is right now. You can give it to somebody else, or send it back to its herd.
+- A pet keeps its breed and mutation levels, so a bred animal can be a pet for a while and still be bred, cloned or frozen later.
+- Crew sometimes ask you for a pet. The answer is yours, in the inbox.
+- The captain's small pets are in the walkable Captain's Quarters, and the pet bed does something now.
+- Pets and herd animals keep out of the furniture on the deck view. Nobody washes the goldfish any more.
+
 ## v0.337.0 — work animals (Dec 28, 2026)
 - Put animals to work. Pick how many horses, cattle, donkeys, dogs or other work animals, and they become a work crew of their own.
 - While something's being built they haul for it, and it goes faster. Otherwise they walk the treadmill for power. The game always says which, and by how much.

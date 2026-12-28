@@ -2072,7 +2072,7 @@ function crewAttention() {
 }
 function needsYou() { return inboxAll().filter(a => !a.under); }   // v0.167: everything waiting on you, every vessel; what's under way doesn't count
 function vesselNeeds() {   // this engine's own list (the one S and SIM point at)
-  return spaceAttention(true).map(a => ({ text: a.text, kind: a.kind, under: a.under || '', go: Object.assign({ tab: 'missions', sub: a.seg, colony: a.colony }, a.focus ? { focus: a.focus } : {}) })).concat(crewAttention()).concat(leaveItems(), wardItems(), monsterItems(), penInbox(), amOfferItems(), amAskItems()); }
+  return spaceAttention(true).map(a => ({ text: a.text, kind: a.kind, under: a.under || '', go: Object.assign({ tab: 'missions', sub: a.seg, colony: a.colony }, a.focus ? { focus: a.focus } : {}) })).concat(crewAttention()).concat(leaveItems(), petAskItems(), wardItems(), monsterItems(), penInbox(), amOfferItems(), amAskItems()); }
 function asVessel(E, fn) { const s0 = S, m0 = window.SIM; try { S = E.S; window.SIM = E; return fn(); } finally { S = s0; window.SIM = m0; } }
 function vesselEngineOf(v) { return !v.id ? HOME : atHelm() && STA.id === v.id ? STA.X : stationEngine(v.id); }
 function inboxVessels() { const L = vesselList(); return L.length ? L : [{ kind: S && S.station ? 'station' : 'ship', id: '', name: S && S.station ? S.station.name : 'The ' + SIM.bareShip(S.shipName), here: true }]; }
@@ -2099,6 +2099,8 @@ function amAskItems() {   // v0.254: AutoMachs asking for things
     return { text: '🤖 <strong>' + esc(p.name.first) + '</strong> ' + esc(st.ask) + '. (Awareness ' + Math.round(p.robot.aware) + '%' + ((p.robot.unrest || 0) ? ', unrest ' + p.robot.unrest + ' of ' + A.leaveAt : '') + ')', opts, act: opt => { if (opt === 'wipe' && !confirm('Wipe ' + p.name.first + '’s memory? It loses its memories, relationships and some skill, and some crew will be upset.')) return 'Kept.'; return SIM.answerAsk(q.pid, opt); }, go: { tab: 'crew', sub: 'automachs' } }; }).filter(Boolean); }
 function amOfferItems() {   // v0.252: a free AutoMach asking to join
   const o = S && S.amOffer; if (!o) return []; return [{ text: '🤖 <strong>' + esc(o.name) + '</strong>, a free ' + esc((SIM.amFrame(o.build.frame) || {}).label || '') + ' AutoMach at ' + esc(o.where) + ', asks to join the crew as paid crew (' + o.wage + ' credits a day). Its memory: “' + esc(o.past) + '”', opts: [{ id: 'yes', label: 'Welcome aboard' }, { id: 'no', label: 'Not now' }], act: opt => SIM.answerAmOffer(opt === 'yes'), go: { tab: 'crew', sub: 'automachs' } }]; }
+function petAskItems() {   // v0.338: somebody would like a pet
+  const t = S && S.petAsk && SIM.pets ? SIM.pets.askText() : ''; if (!t) return []; return [{ text: '🐾 ' + esc(t), opts: [{ id: 'yes', label: 'Yes, pick one' }, { id: 'no', label: 'Not now' }], act: opt => { tip('panel:pethome'); return SIM.pets.answer(opt === 'yes'); }, go: { tab: 'crew', sub: 'animals' } }]; }
 function leaveItems() {   // v0.121: someone asking to leave
   const q = S && S.leaveReq, p = q && S.people[q.pid]; if (!p) return [];
   const short = q.kind && q.kind !== 'stay';
@@ -3986,7 +3988,7 @@ function tableRunner(table) {   // who else is running a game at this table righ
   const g = (RP.games || []).find(x => x.table === table && !x.mine); return g || null; }
 /* ---------- v0.285: Follow: when someone in the room you're in hops to another room, a card offers to follow them; friends can walk into your Bridge and Quarters ---------- */
 function roomData(tpl) { try { if (tpl === 'bridge') return { screens: { staffing: bridgeScreen('staffing'), fleet: bridgeScreen('fleet'), ship: bridgeScreen('ship'), calls: bridgeScreen('calls') } };
-  if (tpl === 'quarters') { const st = SIM.quartersStock(); return { stock: { fish: st.fish.slice(0, 8), bugs: st.bugs.slice(0, 5) }, trophies: SIM.trophyShelf().slice(0, 12), captains: SIM.pastCaptains().slice(-6) }; } } catch (e) {} return null; }
+  if (tpl === 'quarters') { const st = SIM.quartersStock(); return { stock: { fish: st.fish.slice(0, 8), bugs: st.bugs.slice(0, 5), pets: (st.pets || []).slice(0, 4) }, trophies: SIM.trophyShelf().slice(0, 12), captains: SIM.pastCaptains().slice(-6) }; } } catch (e) {} return null; }
 function followCheck(here) { const me = HOME.S.fh && HOME.S.fh.id; RP.hopSeen = RP.hopSeen || {}; RP.joinedAt = RP.joinedAt || Date.now();
   for (const x of here) { const h = (x.d || {}).hop; if (!h || x.id === me || !h.to || h.t <= RP.joinedAt - 5000 || RP.hopSeen[x.id] === h.t) continue; RP.hopSeen[x.id] = h.t; followCard(x, h); } }
 function followCard(x, h) { const old = document.getElementById('followcard'); if (old) old.remove(); const c = document.createElement('div'); c.id = 'followcard'; c.className = 'followcard'; c.setAttribute('role', 'status');

@@ -1817,6 +1817,7 @@
       "label": "Walking the dog",
       "rooms": [
         "arboretum",
+        "commons",
         "observation",
         "rec_deck"
       ],
@@ -1835,6 +1836,7 @@
       "fit": 2,
       "minAge": 9,
       "pet": "dog",
+      "petOut": 1,
       "petNeed": [
         "walk",
         70
@@ -1845,6 +1847,8 @@
       "emo": "🐕",
       "with": "pet"
     },
+    {"id": "stroll_pet", "label": "Out with {pet}", "rooms": ["arboretum", "commons", "observation", "lounge", "rec_deck"], "here": false, "fx": {"fun": 10, "comfort": 8, "social": 3}, "dur": [20, 45], "social": 1, "interest": "animals", "minAge": 6, "pet": "walks", "petOut": 1, "cat": "kids", "pose": "walk", "emo": "🐾", "with": "pet"},
+    {"id": "visit_pet", "label": "Visiting {pet}", "rooms": ["husbandry", "aquaculture", "aviary"], "here": false, "fx": {"fun": 8, "comfort": 12}, "dur": [20, 45], "interest": "animals", "minAge": 6, "pet": "big", "cat": "kids", "pose": "kneel", "emo": "🐴", "with": "pet"},
     {
       "id": "feed_pet",
       "label": "Feeding the pets",

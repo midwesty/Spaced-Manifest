@@ -105,5 +105,19 @@ function fresh(seed) {   // a small ship with everything built, plenty in store,
   // from a pen
   const g = herd('horse', 4), pr = A.pens.start(g.id, g.id, 'Pair'), P = A.pens.pen(pr.id); P.young = [{ id: S.uid++, born: {}, ex: {}, traits: {}, health: 90, gen: 1 }]; ok(A.pens.dests(P).some(z => z[0] === 'work') && A.pens.promote(P.id, P.young[0].id, 'a', 'work') === '' && S.herds.some(h => h.job && h.sp === 'horse' && h.count === 1), 'an old parent can go to work'); S.cfg.switches.workAnimals = false; W.decide(); ok(!W.milling() && !W.hauling(), 'and it switches off'); console.log('337 work ok');
 }
+// ---- v0.338: pets ----
+{
+  const { A, S, D, put, herd, days, fill } = fresh(13), T = A.pets; put('husbandry', 20); put('quarters', 4); const ppl = Object.values(S.people).filter(p => p.state === 'asleep').slice(0, 7).map(p => { p.state = 'active'; p.reviveLeft = 0; p.health = 100; p.ageAtSleep = 30; p.isCaptain = false; if (!S.order.includes(p.id)) S.order.push(p.id); return p; }); S.herds = [];
+  const cat = herd('cat', 5), hz = herd('horse', 4), gf = herd('goldfish', 5), dg = herd('dog', 6), M = Object.keys(D.mutations && D.mutations.types ? D.mutations.types : { fungal: 1 })[0] || 'fungal'; A.herdGenome(cat); cat.genome.born = { fungal: 2 }; cat.exposure = { fungal: 60 };
+  const [a, b, c, d] = ppl; ok(!A.adopt(a.id, cat.id, 'Tuft') && cat.count === 4 && a.pet.herd && (A.tiersOfHerd ? A.tiersOfHerd(T.animal(a.pet)).fungal : 2) === 2, 'a pet keeps its mutation levels'); ok(!A.adopt(b.id, hz.id, 'Rex') && T.kindOf(b.pet) === 'big' && T.where(b).k === 'stall' && T.look(b).size >= 3, 'a horse has a stall, at its true size'); ok(!A.adopt(c.id, gf.id, 'Bub') && T.kindOf(c.pet) === 'fish', 'fish');
+  const act = id => D.life.acts.find(x => x.id === id); ok(!T.fits(c, act('wash_dog')) && T.fits(c, act('clean_tank')) && !T.fits(a, act('walk_dog')) && T.fits(a, act('stroll_pet')) && !T.fits(b, act('stroll_pet')) && T.fits(b, act('visit_pet')), 'nobody washes the goldfish'); ok(T.name(a, act('groom_pet').label) === 'Brushing Tuft', 'by name');
+  ok(T.where(a).k === 'home' && T.where(a).room.type === 'quarters', 'pets stay at home'); for (const p of ppl.slice(3, 7)) A.adopt(p.id, dg.id); const com = put('commons', 2); for (const p of ppl.slice(3, 7)) p.act = { id: 'walk_dog', room: com.uid, label: '' }; ok(T.outNow().length === 4 && T.where(d).k === 'out' && !T.fits(a, act('stroll_pet')), 'only a few out at once');
+  // giving one up
+  ok(/already has/.test(T.give(a.id, b.id)), 'one pet each'); const n0 = cat.count; ok(T.back(a.id) === '' && !a.pet && cat.count === n0 + 1 && S.herds.length === 4, 'back to its own herd, levels and all'); ok(T.give(b.id, a.id) === '' && a.pet.name === 'Rex' && !b.pet && T.where(a).k === 'stall', 'or to somebody else');
+  const old = { name: 'Old', src: 'earth', sp: 'rabbit', label: 'Rabbit', personality: 'lazy', born: S.t, lifespan: 900 }; b.pet = old; ok(T.where(b).k === 'home' && T.back(b.id) === '' && S.herds.some(h => h.sp === 'rabbit' && h.count === 1), 'pets from before go back too');
+  // asking for one
+  let k = 0; for (let i = 0; i < 90 && !S.petAsk; i++) T.day(1000 + i, z => ((k = (k * 7 + 3) % 97), z === 'pet' ? (i % 10 ? 1 : 0) : k / 97)); ok(S.petAsk && /would like a pet/.test(T.askText()), 'somebody asks: ' + T.askText()); const q = S.people[S.petAsk.pid]; ok(T.answer(true) === '' && q.pet && !S.petAsk, 'and gets one');
+  for (let i = 0; i < 3; i++) days(1); ok(T.list().every(p => T.where(p).text), 'and the days go by');
+}
 // ---- the end ----
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms'); process.exit(fails ? 1 : 0);

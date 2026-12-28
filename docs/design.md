@@ -776,3 +776,10 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - `decide()` runs daily and whenever crews change: `S.crewJob` is `{ kind: 'haul', v, uid }` (construction × (1 + v)) or `{ kind: 'mill', v }` (a Treadmill line in `flows()` and in `powerStep`). If power would be short without them they stay on the treadmill.
 - Condition drops daily, they rest at `tired` and return at `fresh`. Without care, tired ones can go lame and rejoin the herd.
 - Pens can send grown young and old parents to work (`dests` → `work`).
+
+## Pets at home (v0.338)
+- `js/pets.js` (`SIM.pets`), numbers in `husbandry.json` → pets (`bigFrom`, `outMax`, `gaveUp`, `ask`). `p.pet.herd` is the animal as a herd of one (breed, exposure, genome), so mutation levels survive being a pet. `back()` returns it with `intoHerds`; `give()` moves it to someone else.
+- `where(p)` is the one answer to "where is it": home, out, stall, minded, lost, ashore, nowhere. "Out" means the owner is doing a pet activity (`with: "pet"`) away from home; `petOut: 1` activities stop being offered once `outMax` pets are out. `fits()` matches an activity to the kind of pet.
+- Deck view: `placePets()` stands each pet on a clear patch of floor. `DECKLOOK.build` records where furniture stands (`spots[uid].solid`) and `clearSpots()` keeps pets and herd animals off it.
+- Crew ask through `S.petAsk` (inbox item `petAskItems`), with its own dice. Off with the pet life or crew requests switch.
+- The captain's pets show in the walkable Captain's Quarters (`quartersStock().pets`).
