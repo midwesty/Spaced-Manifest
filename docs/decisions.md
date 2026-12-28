@@ -79,6 +79,13 @@ How to keep it:
 - **Phone speed is fixed later, not tested at each step.** *Why:* he doubts many will play on phones and doesn't want them to limit the vision; phones must still work. Light graphics is built in from the start.
 - **When Claude needs a check, it stops and waits.** *Why:* he's nervous that chiming in mid-build loses work. First planned stop: a look at the new crew. Nothing goes live until he says games are closed.
 
+### Dec 28, 2026, 10:47 (after testing v0.328; still HOLDING)
+- **Yes:** size, food and sale value on herd and pen cards, folded so the screen isn't crowded; queue as many upgrades as you can pay for; a Born here list for tank babies; a pop-up about the old parent on Make it a parent.
+- **No trade-offs for the phone:** fixing taps and screen flips must not lower graphics or data in the main game. If something needs major rework, handle it on its own.
+- **All animals stay managed in one place**, the Animals screen, wherever they live.
+- **Later, together:** selling live animals on the market, then balance (pairs against herds, bay space).
+- Waiting on Mat: water animals living in Aquaculture, how young animals count in herds.
+
 ### Dec 27, 2026, 16:47 (look approved; HOLDING on order)
 - **The new look is approved for the ship's outside and the star map,** as mocked up in `docs/archive/mockups/outside/`. With the garage, Pit, crew and deck mockups, that's a green light for the look of all the 3D. *Why:* he loves the mockups and trusts we're on the same page.
 - **He expects small visual notes as he plays,** and can't test every room and part first. Back-to-back visual passes with fewer stops are being discussed; colonies and menus left out.
