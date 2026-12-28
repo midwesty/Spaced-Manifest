@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.323.0",
+   "date": "Dec 27, 2026",
+   "title": "the walk-in rooms",
+   "items": [
+    "The Game Room, the Bridge and the Captain's Quarters are redone: panelled walls, real floors, warm light with shadows, and every piece of furniture redrawn.",
+    "A proper bar with taps, a brass rail and rows of bottles. New pool table, card table, jukebox, arcade cabinets, sofas, consoles and captain's chair.",
+    "Pool balls shine, and the games play exactly as before."
+   ]
+  },
+  {
    "v": "v0.322.0",
    "date": "Dec 27, 2026",
    "title": "the decks in the new look",

@@ -1,5 +1,10 @@
 # Build log
 
+## v0.323.0 — the walk-in rooms (Dec 27, 2026)
+- The Game Room, the Bridge and the Captain's Quarters are redone: panelled walls, real floors, warm light with shadows, and every piece of furniture redrawn.
+- A proper bar with taps, a brass rail and rows of bottles. New pool table, card table, jukebox, arcade cabinets, sofas, consoles and captain's chair.
+- Pool balls shine, and the games play exactly as before.
+
 ## v0.322.0 — the decks in the new look (Dec 27, 2026)
 - The decks are rebuilt in the new look: real floors, walls with doorways, and your hull in your own paint, with light, shadows and stars outside.
 - Every room type has its own furniture, all 75 of them: the reactor's core runs, CAM's core floats, the galley steams, the workshop sparks.

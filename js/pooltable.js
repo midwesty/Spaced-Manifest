@@ -26,7 +26,7 @@ function open(o) {   // o: { host, G (from POOL.newGame), me (player id), names,
   let r; try { r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: !!o.inRoom }); } catch (e) { el.remove(); o.ui.toast('This device can’t show the table.'); return null; }
   r.setPixelRatio(root.GFXPR ? root.GFXPR() : Math.min(2, root.devicePixelRatio || 1)); r.setClearColor(space ? 0x0a0418 : 0x0b0d12, o.inRoom ? 0 : 1);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, 0.01, 50); scene.add(new T.HemisphereLight(0xffffff, 0x303030, space ? 0.6 : 1.0)); const L1 = new T.DirectionalLight(0xffffff, space ? 0.5 : 0.8); L1.position.set(0.5, 3, 1); scene.add(L1);
-  const toon = c => new T.MeshToonMaterial({ color: c }), basic = (c, op) => new T.MeshBasicMaterial({ color: c, transparent: op != null, opacity: op == null ? 1 : op });
+  const toon = c => root.LOOK.lam(c), basic = (c, op) => new T.MeshBasicMaterial({ color: c, transparent: op != null, opacity: op == null ? 1 : op });
   // the table
   { const felt = new T.Mesh(new T.BoxGeometry(TB.L + 0.02, 0.04, TB.W + 0.02), toon(space ? 0x14062e : 0x1f6a3a)); felt.position.y = -0.02; scene.add(felt);
     const rail = toon(space ? 0x2a0a4a : 0x4a2a16), cush = toon(space ? 0x3a1a7a : 0x1a5a30);
@@ -39,7 +39,7 @@ function open(o) {   // o: { host, G (from POOL.newGame), me (player id), names,
     for (const [lx, lz] of [[-HL, -HW], [HL, -HW], [-HL, HW], [HL, HW]]) { const lg = new T.Mesh(new T.BoxGeometry(0.09, 0.62, 0.09), rail); lg.position.set(lx, -0.49, lz); scene.add(lg); } }
   const BG = new T.SphereGeometry(TB.R, 20, 14), meshes = new Map();
   function ballMesh(b) { let m; if (b.kind === 'bottle') { m = new T.Group(); const body = new T.Mesh(new T.CylinderGeometry(TB.R * 0.7, TB.R * 0.85, TB.R * 3.2, 12), basic(0x7affea, 0.75)); body.position.y = TB.R * 0.6; m.add(body); const glowM = new T.Mesh(new T.SphereGeometry(TB.R * 1.4, 10, 8), basic(0x7affea, 0.18)); glowM.position.y = TB.R * 0.6; m.add(glowM); }
-    else m = new T.Mesh(BG, new T.MeshToonMaterial({ map: ballTex(b.n, space), emissive: space ? new T.Color(BALLC[b.n] || '#ffffff').multiplyScalar(0.35) : 0x000000 })); scene.add(m); meshes.set(b.n, m); return m; }
+    else m = new T.Mesh(BG, new T.MeshStandardMaterial({ roughness: 0.18, metalness: 0.02, map: ballTex(b.n, space), emissive: space ? new T.Color(BALLC[b.n] || '#ffffff').multiplyScalar(0.35) : 0x000000 })); scene.add(m); meshes.set(b.n, m); return m; }
   function place(balls) { for (const b of balls) { const m = meshes.get(b.n) || ballMesh(b); m.visible = !b.pocketed; m.position.set(b.x, TB.R + (b.z || 0), b.y); } }
   // the cue and the guide
   const cue = new T.Group(); { const stick = new T.Mesh(new T.CylinderGeometry(0.006, 0.012, 1.45, 10), toon(0xc8a060)); stick.rotation.z = Math.PI / 2; stick.position.x = -0.75; cue.add(stick); const tip = new T.Mesh(new T.CylinderGeometry(0.006, 0.006, 0.02, 8), toon(0x3a6ad0)); tip.rotation.z = Math.PI / 2; tip.position.x = -0.03; cue.add(tip); } scene.add(cue);
