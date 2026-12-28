@@ -5,7 +5,7 @@ import { expChip, strainChip } from './art.js';
 import { perkText } from './trials.js';
 export { doseLookHTML, initChart, peopleRows };
 const all = () => !!UI.settings.chartAll, CN = c => (D.husbandry.exposure.classNames || {})[c] || [c, ''], TY = t => D.exposures.types.find(x => x.id === t) || {};
-const MW = { thrives: ['▲', 'takes it well', 'ok'], neutral: ['●', 'takes it normally', ''], poor: ['▼', 'takes it badly', 'bad'] }, mark = m => m ? `<span class="${MW[m][2]}"><span aria-hidden="true">${MW[m][0]}</span><span class="sr-only">${MW[m][1]}</span></span>` : '<span class="muted"><span aria-hidden="true">?</span><span class="sr-only">not known yet</span></span>';
+const MW = { thrives: ['▲', 'takes it well', 'ok'], neutral: ['●', 'takes it normally', ''], poor: ['▼', 'takes it badly', 'bad'], immune: ['○', 'shrugs it off', 'muted'] }, mark = m => m ? `<span class="${MW[m][2]}"><span aria-hidden="true">${MW[m][0]}</span><span class="sr-only">${MW[m][1]}</span></span>` : '<span class="muted"><span aria-hidden="true">?</span><span class="sr-only">not known yet</span></span>';
 const wordList = L => L.map(w => `<span class="${w.good ? 'ok' : 'bad'}">${w.good ? '▲' : '▼'} ${esc(w.text)}</span>`).join(' · ');
 function doseLookHTML(h, t) {   // before you press Expose
   const P = SIM.chart.preview(h, t, all()); if (!P || P.dose.max) return ''; const nm = TY(t).name, pic = P.changes && P.picture ? creatureSVG({ look: P.then.look, hues: P.then.hues, size: P.then.size, known: 3, desc: 'How they would look' }, 72) : `<span class="dsq" aria-hidden="true">${P.changes ? '?' : '…'}</span>`;

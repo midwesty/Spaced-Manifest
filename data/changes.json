@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.340.0",
+   "date": "Dec 28, 2026",
+   "title": "crystal and cyborg animals",
+   "items": [
+    "Six new kinds of animal. Living crystal: the geode grazer, the prism serpent and the chime drifter, on crystal, ice and airless worlds. Cyborgs: the gearjaw hound, the piston ox and the wirewing, on iron deserts, infested and airless worlds.",
+    "Crystal animals eat very little, breed slowly, can't be eaten and make crystals. Cyborgs eat half as much, draw a little power, make spare parts and metals, and shrug off fungal and parasitic exposure. Magnetic is hard on them.",
+    "Neither crossbreeds with flesh and blood. A Mk III mutation lab can splice them with anything.",
+    "About half the worlds that suit them have one, in new games and old ones, and all six live somewhere in every galaxy. Worlds you've already surveyed show New life signs, with a list in the Codex, and a scouting party can go back to find out what it is. Nothing you already found changes.",
+    "The gears on animals turn the right way out."
+   ]
+  },
+  {
    "v": "v0.339.0",
    "date": "Dec 28, 2026",
    "title": "animal parts",

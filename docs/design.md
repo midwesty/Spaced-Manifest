@@ -791,3 +791,8 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - Crossing: `pass()` in `CROSSKIT.roll` and `child`. A part both sides have always passes, others 50/50; a splice plan's `parts` uses the same odds as shape and size. 3 slots, 4 only from a plan of 4 in a Mk III lab, then `hybrid.slots` passes down. Parts are in `formOf`, so different parts mean different herds.
 - Looks: each part's `look` is an extra drawn in `js/creatures.js` and `creatureSVG`.
 - Released animals keep their levels and body (`sp.born`, `sp.hybrid`).
+
+## Crystal and cyborg animals (v0.340)
+- Six kinds in `fauna.json` families with `rare: true`; `faunaOf` never picks those for a world's ordinary life. Classes `crystalline` and `cyborg` have body rules in `husbandry.json` → bodies (`feed`, `power`, `meat`, `rich`, `lab`), applied in `PARTKIT.apply` and `products`. Response `immune` = [0, 0].
+- `js/rarelife.js` (`SIM.rareLife`): `map()` works out, once per galaxy and from the galaxy itself, which worlds have one (`S.rareLife`), about `fauna.rare.chance` of the fitting ones, with every kind placed somewhere. `setup()` runs on load and adds them to worlds already in `S.fauna` without touching the rest; CAM tells the player once (`S.rareTold`). `sign(p)` = surveyed, with one still unseen; missions with `reveal` can go back to those worlds.
+- Different class means no crossing with flesh; `spliceWhy` asks for a Mk III mutation lab. Cyborgs are not AutoMachs: fur, hide and feathers with metal legs, jaw and one lens (`cyber`), no wheels, frames or paint.

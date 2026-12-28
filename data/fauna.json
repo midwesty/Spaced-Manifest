@@ -1,6 +1,6 @@
 {
  "_note": "Planet life. Hand-made families; each world rolls its own species from the families that live in its biome. class decides breeding: same family breeds freely; same class sometimes (often sterile); different classes only with the gene lab. size 1 tiny to 5 huge; temper 0 docile to 5 savage; tame 0..1. IDs never change.",
- "classes": {
+ "classes": { "crystalline": "living crystal", "cyborg": "half animal, half machine",
   "avian": "winged",
   "aquatic": "fish-like swimmer",
   "furred": "furred walker",
@@ -1253,8 +1253,15 @@
     "#5a6a6a",
     "#c8d0c8"
    ]
-  }
+  },
+  {"id": "geode_grazer", "label": "geode grazer", "class": "crystalline", "rare": true, "biomes": ["crystal", "ice", "airless"], "move": "walks", "home": ["land"], "breathes": "almost nothing", "diet": "licks minerals", "size": [2, 4], "temper": [0, 2], "fertility": [1, 2], "tame": 0.45, "uses": ["crystals", "labor"], "parts": ["crystals", "shell"], "look": {"body": "round", "limbs": "legs", "n": 4, "extras": ["crystals", "shell", "facets"], "eyes": 2}, "hues": ["#7a6ad0", "#9fe6ff"]},
+  {"id": "prism_serpent", "label": "prism serpent", "class": "crystalline", "rare": true, "biomes": ["crystal", "ice", "airless"], "move": "slides", "home": ["land"], "breathes": "almost nothing", "diet": "eats light and salt", "size": [2, 4], "temper": [2, 4], "fertility": [1, 2], "tame": 0.3, "uses": ["crystals", "research"], "parts": ["crystals", "glow"], "look": {"body": "serpent", "limbs": "none", "n": 0, "extras": ["crystals", "glow", "facets"], "eyes": 2}, "hues": ["#3f9ab8", "#ffb0f0"]},
+  {"id": "chime_drifter", "label": "chime drifter", "class": "crystalline", "rare": true, "biomes": ["crystal", "ice", "airless"], "move": "floats, ringing softly", "home": ["air"], "breathes": "almost nothing", "diet": "drinks starlight", "size": [1, 2], "temper": [0, 1], "fertility": [1, 2], "tame": 0.55, "uses": ["crystals", "fun", "companion"], "parts": ["crystals", "frills"], "look": {"body": "blob", "limbs": "tentacles", "n": 5, "extras": ["crystals", "frills", "facets"], "eyes": 2}, "hues": ["#e0a0d8", "#d8fff4"]},
+  {"id": "gearjaw_hound", "label": "gearjaw hound", "class": "cyborg", "rare": true, "biomes": ["iron_desert", "infested", "airless"], "move": "lopes on metal legs", "home": ["land"], "breathes": "air, through filters", "diet": "eats meat and scrap", "size": [2, 3], "temper": [1, 3], "fertility": [2, 3], "tame": 0.6, "uses": ["parts", "companion", "labor"], "parts": ["gears", "scales"], "look": {"body": "long", "limbs": "legs", "n": 4, "extras": ["gears", "metalscales", "cyber"], "eyes": 2}, "hues": ["#7a5a44", "#c8a070"]},
+  {"id": "piston_ox", "label": "piston ox", "class": "cyborg", "rare": true, "biomes": ["iron_desert", "infested", "airless"], "move": "walks, hissing", "home": ["land"], "breathes": "air, through filters", "diet": "grazes, and chews ore", "size": [4, 5], "temper": [0, 2], "fertility": [1, 2], "tame": 0.5, "uses": ["parts", "materials", "labor"], "parts": ["gears", "scales", "horns"], "look": {"body": "round", "limbs": "legs", "n": 4, "extras": ["gears", "horns", "cyber"], "eyes": 2}, "hues": ["#5a4a3e", "#a88a64"]},
+  {"id": "wirewing", "label": "wirewing", "class": "cyborg", "rare": true, "biomes": ["iron_desert", "infested", "airless"], "move": "flies on patched wings", "home": ["air"], "breathes": "air, through filters", "diet": "eats insects and wire", "size": [1, 2], "temper": [1, 2], "fertility": [2, 3], "tame": 0.5, "uses": ["parts", "research", "companion"], "parts": ["gears", "antennae"], "look": {"body": "round", "limbs": "wings", "n": 2, "extras": ["gears", "antennae", "cyber"], "eyes": 2}, "hues": ["#3e4a5a", "#d08a4a"]}
  ],
+ "rare": {"_note": "v0.340: kinds with rare: true are not part of a world's ordinary life. About `chance` of the worlds that suit them have one, and every kind lives somewhere.", "_placeholder": true, "chance": 0.45},
  "perWorld": {
   "airless": [
    0,
@@ -1378,7 +1385,7 @@
   "aggressive",
   "savage"
  ],
- "useWords": {
+ "useWords": { "crystals": "crystals", "parts": "spare parts",
   "food": "food",
   "fiber": "fiber",
   "hide": "hide",

@@ -1367,6 +1367,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:lifesigns",
+   "cat": "space",
+   "title": "New life signs",
+   "text": "Something on a world you’ve already surveyed didn’t show up the first time. Living crystal turns up on crystal, ice and airless worlds; animals that are half machine on iron deserts, infested and airless ones. Fly there and send a scouting party or a survey landing to find out what it is, then sample or capture it like any other animal.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:crate",
    "cat": "crew",
    "title": "Waiting for a home",
