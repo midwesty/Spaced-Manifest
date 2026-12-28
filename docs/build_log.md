@@ -1,5 +1,8 @@
 # Build log
 
+## v0.320.0 — builds that look different (Dec 27, 2026)
+- Builds look clearly different now: Broad has a real chest and shoulders, Heavy is properly big, and the weight slider goes further at the heavy end. Clothes, pockets and badges follow the body.
+
 ## v0.319.0 — new people, faces and the character creator (Dec 27, 2026)
 - Everyone has a new body: real shoulders, hands with fingers, boots, and clothes that hang properly. The black outlines are gone.
 - Faces show how people feel. They blink, look around, smile, frown, grit their teeth, yawn and nod off. Their file says the mood in words too.

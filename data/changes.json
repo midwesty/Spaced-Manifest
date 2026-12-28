@@ -2,6 +2,14 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.320.0",
+   "date": "Dec 27, 2026",
+   "title": "builds that look different",
+   "items": [
+    "Builds look clearly different now: Broad has a real chest and shoulders, Heavy is properly big, and the weight slider goes further at the heavy end. Clothes, pockets and badges follow the body."
+   ]
+  },
+  {
    "v": "v0.319.0",
    "date": "Dec 27, 2026",
    "title": "new people, faces and the character creator",

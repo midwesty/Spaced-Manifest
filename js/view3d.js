@@ -707,7 +707,7 @@ const robot = o => root.ROBOTS.make(o);   // AutoMachs: js/robots.js
 const person = (look, muts, ML, o) => root.PEOPLE.person(look, muts, ML, o);   // v0.319: js/people.js
 const covered = () => !!document.querySelector('.benchback');   // v0.316: a full-screen builder is in front of the ship: don't draw what nobody can see
 /* Poses. t is time in seconds; gait carries how this person moves (stride, lean, limp, swing, speed); act is what they're doing: { pose, anim }. */
-function pose(f, mode, t, gait, act) { pose0(f, mode, t, gait, act); const R = f && f.userData && f.userData.rig; if (R && R.moFlat || R && R.liL) root.PEOPLE.face(f, (gait && gait.mood) || (act && act.mood), mode === 'lie' ? '' : (act && act.anim) || '', t, act); }
+function pose(f, mode, t, gait, act) { pose0(f, mode, t, gait, act); const R = f && f.userData && f.userData.rig; if (R && R.splay) for (const [k, s] of [['shL', -1], ['shR', 1]]) R[k].rotation.z += s * R.splay * Math.max(0, 1 - Math.abs(R[k].rotation.x) / 1.3); if (R && R.moFlat || R && R.liL) root.PEOPLE.face(f, (gait && gait.mood) || (act && act.mood), mode === 'lie' ? '' : (act && act.anim) || '', t, act); }
 function pose0(f, mode, t, gait, act) {
   const R = f && f.userData && f.userData.rig; if (!R) return; const G = gait || {}, st = G.stride == null ? 0.55 : G.stride, sw = G.swing == null ? 0.6 : G.swing, lean = G.lean || 0, A = act || {};
   const Z = (o, x, y, z) => o.rotation.set(x || 0, y || 0, z || 0); Z(R.torso, lean); Z(R.head, G.headDown || 0); for (const k of ['hipL', 'hipR', 'knL', 'knR', 'shL', 'shR', 'elL', 'elR']) Z(R[k]);

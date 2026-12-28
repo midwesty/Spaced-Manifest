@@ -69,6 +69,10 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 27, 2026, 18:07 (new crew approved; GO for the rest of the visual run)
+- **The new crew, faces, clothes and character creator are approved.** One change: builds more distinct, bigger at the big end; the slim end stays. Done in v0.320.
+- **Go straight through the rest of the list** (aliens and mutations, decks, walkable rooms, ship outsides, star map and planets, animals and monsters, films). Nothing goes live until the end, then one test list. Stop only for a problem or a decision that needs Mat.
+
 ### Dec 27, 2026, 16:57 (GO: all the 3D visual passes, back to back)
 - **Order:** Pit locker room; lighting and graphics setting on the Pit and race; people and character creator; aliens and mutations; deck view; walkable rooms with the Game Room, tables and pool; outside of ships (ours, craft, stations, others) plus the race course's hull; star map and planets; animals and monsters; films, intro and reel.
 - **Saved for later:** battles (new look and the action pass as one job), colonies and villages (after the building-style choice), menus and logos (own mockup), 2D icons, Hot Dose. Flat 2D stays as it is.
