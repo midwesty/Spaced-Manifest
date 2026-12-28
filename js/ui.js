@@ -235,7 +235,7 @@ function tvUi() { return {
 /* ---------- v0.289: Fleet Films — short government films on the TV (data/films.json, js/films.js) ---------- */
 function filmById(id) { return ((D.films && D.films.films) || []).find(f => f.id === id) || null; }
 function filmOpts(extra) { return Object.assign({ D, ML: D.mutationLooks, announce: t => announce(t),
-  looks: n => { const L = []; try { for (const id of HOME.S.order) { const p = HOME.S.people[id]; if (p && !p.robot && p.state === 'active' && p.look) { let lk = p.look; try { if (HOME.outfitOf && !HOME.isAlien(p)) lk = HOME.outfitOf(p).look || lk; } catch (e) {} L.push(lk); } if (L.length >= 40) break; } } catch (e) {} for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L.slice(0, n || 12); },
+  looks: n => { const L = []; try { for (const id of HOME.S.order) { const p = HOME.S.people[id]; if (p && !p.robot && p.state === 'active' && (p.look || HOME.isAlien(p))) { let lk = p.look; try { if (HOME.outfitOf) lk = HOME.outfitOf(p).look || lk; } catch (e) {} L.push(lk); } if (L.length >= 40) break; } } catch (e) {} for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L.slice(0, n || 12); },
   ship: () => { try { return V3D.hullModel(HOME.S, D); } catch (e) { return null; } },
   volume: () => { try { const a = AUDIO.settings(); return a.muted ? { music: 0, sfx: 0 } : { music: a.music != null ? a.music : 0.6, sfx: a.sfx != null ? a.sfx : 0.8 }; } catch (e) { return { music: 0.6, sfx: 0.8 }; } },
   crackle: UI.settings.filmCrackle != null ? !!UI.settings.filmCrackle : !(D.films && D.films.crackle === false) }, extra || {}); }
@@ -2335,11 +2335,12 @@ function planetLine(p) {
 /* a person's picture: humans get a face; crew from other peoples are drawn with their own body, tinted by any body changes */
 let glLostAt = 0;
 document.addEventListener('webglcontextlost', e => { if (e.target && e.target.isConnected && Date.now() - glLostAt > 5000) glLostAt = Date.now(), setTimeout(() => { if (typeof renderMain === 'function') renderMain(); }, 300); }, true);
-function pic(p, size, dead) {
+function pic(p, size, dead, whole) {
   if (p && p.robot && typeof amSVG === 'function') return amSVG(amBuildOf(p), size);   // v0.260: AutoMachs look like themselves everywhere
   if (!(SIM.isAlien(p) && !SIM.humanBody(p))) return portrait(p.look && p.id && SIM.ageOf(p) < 18 ? Object.assign({}, p.look, { style: 'kids' }) : p.look, size, dead === undefined ? p.state === 'dead' : dead, mutMap(p), SIM.S && p.id && p.state !== 'asleep' && SIM.faceOf ? SIM.faceOf(p) : 'content');
   const P0 = D.peoples.peoples.find(x => x.id === p.species), ms = SIM.mutations(p), ML = ms.length && D.mutationLooks.types[ms[0].m.type], CL = SIM.creatureLook ? SIM.creatureLook(p) : P0;   // v0.314: a body of more than one people, in its own shape
   const svg = creatureSVG({ look: CL.look, hues: [CL.hues[0], ML ? ML.glow : CL.hues[1]], size: 2, known: 3, desc: nameFor(p) }, size);
+  if (window.FACES) { const lk = { alien: Object.assign({}, SIM.outfitOf(p).look.alien, { sash: '' }) }, gone = dead === undefined ? p.state === 'dead' : dead; return window.FACES.html(whole ? 'body' : 'face', lk, mutMap(p), { size, dead: gone, mood: p.state !== 'asleep' ? SIM.faceOf(p) : 'content', ML: D.mutationLooks, label: esc(nameFor(p) + ', one of ' + P0.name + (ms.length ? ', with body changes' : '')), svg: () => svg }); }   // v0.321
   return `<span class="portrait alienpic" role="img" aria-label="${esc(nameFor(p) + ', one of ' + P0.name + (ms.length ? ', with body changes' : ''))}" style="display:inline-block${p.state === 'dead' ? ';opacity:.5;filter:grayscale(1)' : ''}">${svg}</span>`;
 }
 function creatureSVG(sp, size) {
@@ -5128,7 +5129,7 @@ function openPerson(id) {
   const groups = {};
   const canAssign = p.state === 'active' || p.state === 'reviving';
   if (canAssign) for (const d of SIM.dutyOptions()) (groups[d.dept] = groups[d.dept] || []).push(d);
-  openSheet(`<div class="person">${v >= 40 ? (p.robot ? pic(p, 110) : SIM.isAlien(p) && !SIM.humanBody(p) ? pic(p, 110) : p.state === 'dead' ? pic(p, 110) : bodySVG(p, 170)) : ''}<div><h2 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h2>
+  openSheet(`<div class="person">${v >= 40 ? (p.robot ? pic(p, 110) : SIM.isAlien(p) && !SIM.humanBody(p) ? pic(p, 170, undefined, true) : p.state === 'dead' ? pic(p, 110) : bodySVG(p, 170)) : ''}<div><h2 style="margin:0">${esc(nameFor(p))}${roleBadges(p)}</h2>
     <div class="muted">${stateText(p)} · pod ${esc(p.pod)}</div></div></div>
    <div class="kv" style="margin-top:10px">
     <span>Profession</span><span>${v >= 40 ? esc(p.earthProfession) : CORRUPT}</span>${svcRowHTML(p)}${p.robot ? amCardRowsHTML(p) : ''}${p.look && SIM.lookText && SIM.lookText(p.look) && !(SIM.isAlien(p) && !SIM.humanBody(p)) ? `

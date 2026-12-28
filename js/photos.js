@@ -15,7 +15,8 @@ function shoot(j) {
   const S = studio(), [w, h] = SIZE[j.kind], f = root.PEOPLE.person(j.look, j.muts, j.ML, { q: 1 }), Rg = f.userData.rig; S.r.setSize(w, h, false); S.s.background = S.back[j.kind];
   root.V3D.pose(f, 'stand', 0, { mood: j.mood }, {}); f.rotation.y = j.kind === 'face' ? 0.3 : 0.42; S.s.add(f); f.updateMatrixWorld(true);
   const H = new T.Vector3().setFromMatrixPosition(Rg.head.matrixWorld), k = f.scale.y * Rg.inn.scale.y, C = S.cam; C.aspect = w / h;
-  if (j.kind === 'face') { C.fov = 19; const y = H.y + 0.165 * k; C.position.set(0, y + 0.05, 1.68 * k); C.lookAt(H.x * 0.6, y, 0); } else { const top = H.y + 0.48 * k; C.fov = 20; C.position.set(0, top * 0.56, top * 3.05); C.lookAt(0, top * 0.485, 0); }
+  if (Rg.alien) { const bx = new T.Box3().setFromObject(f), wd = Math.max(bx.max.y, j.kind === 'face' ? 0 : (bx.max.x - bx.min.x) * 1.5), low = Rg.alien.torso === 'cindrak'; if (j.kind === 'face') { C.fov = 19; const y = H.y + (low ? 0.05 : 0.13); f.rotation.y = 0.35; C.position.set(0, y + 0.1, low ? 2.6 : 2.3); C.lookAt(H.x * 0.8, y, 0); } else { C.fov = 20; C.position.set(0, wd * 0.62, wd * 3.3); C.lookAt(0, wd * (low ? 0.3 : 0.47), 0); } }
+  else if (j.kind === 'face') { C.fov = 19; const y = H.y + 0.165 * k; C.position.set(0, y + 0.05, 1.68 * k); C.lookAt(H.x * 0.6, y, 0); } else { const top = H.y + 0.48 * k; C.fov = 20; C.position.set(0, top * 0.56, top * 3.05); C.lookAt(0, top * 0.485, 0); }
   C.updateProjectionMatrix(); S.r.render(S.s, C); S.s.remove(f); taken++;
   return new Promise(ok => S.c.toBlob(b => ok(b ? URL.createObjectURL(b) : ''), 'image/webp', 0.86)); }
 const img = u => `<img src="${u}" alt="" draggable="false">`;
@@ -26,7 +27,7 @@ function next() { if (busy || off) return; const j = JOBS.values().next().value;
 const hash = s => { let a = 7, b = 131; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619) >>> 0; b = Math.imul(b + c, 2654435761) >>> 0; } return a.toString(36) + b.toString(36); };
 /* o: { size, mood, svg: () => the drawn picture, dead, label } */
 function html(kind, look, muts, o) {
-  if (off || !root.PEOPLE || !root.V3D || !root.V3D.ok || root.FACES_OFF) return o.svg(); look = look || {}; if (!look.style) look = Object.assign({}, look, { style: 'street' });
+  if (off || !root.PEOPLE || !root.V3D || !root.V3D.ok || root.FACES_OFF) return o.svg(); look = look || {}; if (!look.style && !look.alien) look = Object.assign({}, look, { style: 'street' });
   const m = {}; for (const z in muts || {}) if (muts[z]) m[z] = { type: muts[z].type, tier: muts[z].tier }; const base = kind[0] + hash(JSON.stringify([look, m])), mood = o.dead ? 'asleep' : o.mood || 'content', key = base + mood; let u = READY.get(key);
   if (u) { READY.delete(key); READY.set(key, u); } else { u = LAST.get(base); if (!JOBS.has(key)) JOBS.set(key, { key, base, kind, look, muts: m, ML: o.ML, mood }); setTimeout(next, 0); }
   const w = o.size || 64; return `<span class="${kind === 'face' ? 'portrait' : 'bodyfig'} ph${o.dead ? ' gone' : ''}" data-pk="${key}" style="--pw:${kind === 'face' ? w : Math.round(w * 0.6)}px;--ph:${w}px"${o.label ? ` role="img" aria-label="${o.label}"` : ' aria-hidden="true"'}>${u ? img(u) : o.svg()}</span>`; }

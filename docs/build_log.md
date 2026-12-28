@@ -1,5 +1,12 @@
 # Build log
 
+## v0.321.0 — aliens with bodies of their own (Dec 27, 2026)
+- The Thallin, Cindrak and Lumari have proper bodies: a tall rooted plant, an armoured four-legged grazer, and a mantle on tentacles. Mixes of the three are built from the same parts.
+- They walk on their own legs, sit, work, hold things and talk with their own arms, and wear a sash in their department's color on shift.
+- They show feelings their own way: leaves droop, fins flare, brows dip, jaws and tendrils move when they talk.
+- Body changes show on them, zone by zone.
+- Fixed: in the lounge and other walk-in rooms, alien crew were being drawn as plain humans.
+
 ## v0.320.0 — builds that look different (Dec 27, 2026)
 - Builds look clearly different now: Broad has a real chest and shoulders, Heavy is properly big, and the weight slider goes further at the heavy end. Clothes, pockets and badges follow the body.
 

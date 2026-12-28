@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.321.0",
+   "date": "Dec 27, 2026",
+   "title": "aliens with bodies of their own",
+   "items": [
+    "The Thallin, Cindrak and Lumari have proper bodies: a tall rooted plant, an armoured four-legged grazer, and a mantle on tentacles. Mixes of the three are built from the same parts.",
+    "They walk on their own legs, sit, work, hold things and talk with their own arms, and wear a sash in their department's color on shift.",
+    "They show feelings their own way: leaves droop, fins flare, brows dip, jaws and tendrils move when they talk.",
+    "Body changes show on them, zone by zone.",
+    "Fixed: in the lounge and other walk-in rooms, alien crew were being drawn as plain humans."
+   ]
+  },
+  {
    "v": "v0.320.0",
    "date": "Dec 27, 2026",
    "title": "builds that look different",

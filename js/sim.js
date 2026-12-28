@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.320.0';
+const VERSION = '0.321.0';
 const KIT = (n, f) => root[n] || (typeof require !== 'undefined' ? require(f) : null);   // engine parts kept in their own files; a station's or seed ship's copy of this file uses the page's
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
@@ -5675,6 +5675,9 @@ function setLook(pid, look) {   // v0.195: change how someone looks (free, for a
   p.look = L; return ''; }
 function outfitOf(p) {   // v0.50: what someone is wearing right now; v0.188: styles by job, kids' clothes, street clothes, the pixel blur
   const O = D.life.outfits; if (!O) return { kind: 'own', look: p.look };
+  if (isAlien(p) && !humanBody(p) && BOD) {   // v0.321: their own shape, their own colours, and a sash in the department's colour on shift
+    const B = BOD.bodyOf(p), on = p.duty && D.duty[p.duty] && p.act && p.act.id === 'work' && O.uniform[D.duty[p.duty].dept] || '', sk = (D.peoples.peoples.find(x => x.id === B.skin) || D.peoples.peoples.find(x => x.id === p.species) || {}).hues || ['#5a7a3a', '#d8e86a'];
+    return { kind: on ? 'uniform' : 'own', label: on ? 'A work sash over their own hide' : 'Nothing but themselves', look: { alien: { head: B.head, torso: B.torso, arms: B.arms, legs: B.legs, skin: B.skin, hue: sk.slice(0, 2), seed: hstr(String(p.id) + 'body') % 1000, sash: on, own: p.species } } }; }
   const dept = p.duty && D.duty[p.duty] && D.duty[p.duty].dept, lab = (k, dp) => (O.labels[k] || k).replace('{dept}', dp ? ((D.departments.find(x => x.id === dp) || {}).label || dp) : ''), L = p.look || {};
   if (O.kids && ageOf(p) < 18) return { kind: 'kids', label: lab('kids'), look: Object.assign({}, L, { suit: O.kids, style: 'kids' }) };   // children wear their own outfit at all times
   if (O.blurActs && p.act && O.blurActs.includes(p.act.id)) return { kind: 'bare', label: lab('bare'), look: Object.assign({}, L, { suit: L.skin || '#c98d63', style: 'blur' }) };

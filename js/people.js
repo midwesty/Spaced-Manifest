@@ -195,7 +195,7 @@ function stand(S,zones){const g=new T.Group(),inn=new T.Group();g.add(inn);const
  return{g,inn,B,gm,mo}}
 const KEYS=['skin','hair','suit','pants','eyes','hairStyle','face','acc','build','faceShape','style','weight','muscle','shoulders','hips','headSize','cut','monster'];
 const RAY=new T.Ray(),RM=new T.Matrix4(),RP=V(0,0,0),RB=new T.Box3(V(-.26,0,-.26),V(.26,1.45,.26));
-function person(look,muts,ML,o){look=look||{};muts=muts||{};const q=(o&&o.q!=null?o.q:1)&&(!root.LOOK||root.LOOK.full())?1:0;
+function person(look,muts,ML,o){look=look||{};muts=muts||{};if(look.alien)return root.ALIENS.fromLook(look.alien,muts,ML,o&&o.q);const q=(o&&o.q!=null?o.q:1)&&(!root.LOOK||root.LOOK.full())?1:0;
  const key=q+'|'+KEYS.map(k=>look[k]==null?'':look[k]).join()+'|'+(look.cut==null?look.height||'':'')+'|'+(look.mix?JSON.stringify(look.mix):'')+'|'+Object.keys(muts).sort().map(z=>muts[z]?z+muts[z].type+muts[z].tier:'').join();
  const S=kept(key,()=>shape(pieces(look,muts,ML,q),q)),{g,inn,B,gm,mo}=stand(S,[S.Z.head,S.Z.torso,S.Z.arms,S.Z.legs,S.Z.internal]),HH=look.height?cl(+look.height||1,.88,1.12):1;
  const [H,TQ,A,L,I]=[S.Z.head,S.Z.torso,S.Z.arms,S.Z.legs,S.Z.internal];
