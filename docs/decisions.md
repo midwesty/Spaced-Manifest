@@ -112,6 +112,9 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 28, 2026, 17:38 (GO)
+- **GO for the run:** Hot Dose; battles, ship events and the live view fix; main menu and logos; every panel, tab, pop-up and icon; each pushed live as it passes the full test; then stop for Mat to test. "Be careful with the menu pass and that everything we currently have gets carried over." Restore point: tag `restore-v0.340`.
+
 ### Dec 28, 2026, 10:47 (after testing v0.328; still HOLDING)
 - **Yes:** size, food and sale value on herd and pen cards, folded so the screen isn't crowded; queue as many upgrades as you can pay for; a Born here list for tank babies; a pop-up about the old parent on Make it a parent.
 - **No trade-offs for the phone:** fixing taps and screen flips must not lower graphics or data in the main game. If something needs major rework, handle it on its own.
