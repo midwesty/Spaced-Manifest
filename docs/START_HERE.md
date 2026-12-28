@@ -76,8 +76,9 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 
 Keep this section current at the end of each batch.
 
-- **Version:** v0.328, Dec 27, 2026: the whole visual run (v0.317 to v0.328: locker room, light, people, builds, aliens, decks, walk-in rooms, ships, star map, animals, films). Restore branch from before it: `restore-v0.316`; each version is its own commit.
-- **Mat is testing:** the new look (v0.317–v0.328), then v0.315–v0.316 with his partner, then v0.306–v0.314 (labs, chart, pens, trials, monsters), then v0.300–v0.305, v0.296–v0.299 (multiplayer needs a second player), and v0.282–v0.290.
+- **Version:** v0.340, Dec 28, 2026: the animals run (v0.329 to v0.340: phone taps, young animals, herd cards, upgrade queue, tanks, crossbreeds, aviary, resources, work animals, pets, parts, crystal and cyborg animals). Restore branch from before it: `restore-v0.328`; each version is its own commit.
+- **Mat is testing:** v0.329–v0.340, phone first. Before that and still open: the new look (v0.317–v0.328), v0.315–v0.316 with his partner, v0.296–v0.314.
+- **Next:** a mockup of the game-wide colors (v0.341) for Mat to approve; then selling live animals and balance, scoped together.
 - **Main chat:** a new main chat took over on Dec 22, 2026 after v0.290. It's the only one that pushes.
 - **Next look work, not greenlit:** battles with an action pass, settlements, menus and logos, small icons, Hot Dose, a phone speed pass (`docs/roadmap.md`).
 - **Held:** see `docs/decisions.md` → On hold.
