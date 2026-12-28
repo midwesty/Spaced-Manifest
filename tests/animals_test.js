@@ -37,5 +37,13 @@ function fresh(seed) {   // a small ship with everything built, plenty in store,
   ok(B.homesOf(X).join() === 'land,water' && /air and water/.test(B.about(X).breathes) && /algae/.test(B.about(X).diet), 'a mix of land and water can live in either'); X.genome.lineage = {}; X.hybrid.parents = ['Goat', 'Goldfish']; ok(B.homesOf(X).join() === 'land,water', 'even one from before family trees');
   console.log('331 numbers ok');
 }
+// ---- v0.332: queue as many upgrades as you can pay for ----
+{
+  const { A, S, put, days, fill } = fresh(7), a = put('husbandry', 4), b = put('aquaculture', 4), c = put('hydroponics', 4), m0 = S.res.metals; ok(A.upgradeRoom(a.uid) === '' && A.upgradeRoom(b.uid) === '' && A.upgradeRoom(c.uid) === '' && S.res.metals < m0, 'three at once, all paid');
+  ok(A.buildQueue().map(r => r.uid).join() === [a, b, c].map(r => r.uid).join(), 'in the order they were asked for'); ok(A.moveJob(c.uid, -1) === '' && A.moveJob(c.uid, -1) === '' && A.buildQueue()[0] === c && /first/.test(A.moveJob(c.uid, -1)), 'moved to the front');
+  const p0 = S.res.metals, cost = b.upCost.metals; ok(A.dropUpgrade(b.uid) === '' && !b.up && S.res.metals === p0 + cost && A.buildQueue().length === 2, 'called off, with everything back'); A.advance(1440); ok(c.upProg > 0 && a.upProg === 0 && /started/.test(A.dropUpgrade(c.uid)), 'one at a time');
+  ok(A.setPriority(a.uid, 'high') === '' && A.buildQueue()[0] === a, 'priority still jumps the line'); days(60); ok(a.mk === 2 && c.mk === 2 && !A.buildQueue().length && a.q == null && !a.upCost, 'both get done'); S.res.metals = 0; ok(A.canUpgrade(b.uid).length > 0, 'but not without the materials');
+  a.plan = { mk: 3, decor: [] }; b.plan = { mk: 3, decor: [] }; days(1); ok(S.rooms.filter(r => r.up).length === 1, 'plans still go one at a time'); console.log('332 queue ok');
+}
 // ---- the end ----
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms'); process.exit(fails ? 1 : 0);

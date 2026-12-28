@@ -740,3 +740,6 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - `js/habitat.js` (`SIM.habitat`): `homesOf(h)` (land, water, air), `about(h)`, `numbers(h)`. Every kind in `fauna.json` and `husbandry.json` has `home`, `breathes`, `move`, `diet`. A mix without its own `hybrid.home` can live wherever its parents could.
 - `js/ui/herdinfo.js`: `herdState(row)` gives one state per row (colour class, icon, word, why, how bad); `stateChip`, `spaceBarHTML` (one bar for no room, one for short care, never every row), `numbersHTML`, `aboutHTML`, and `buildLink(type)` / `goBuild(type)`, the "build one" button to use anywhere a room is missing.
 - Born here (on the Gestation tank): everyone whose `origin` starts "Grown in the gestation tank", wherever they are.
+
+## The build queue (v0.332)
+- As many upgrades as you can pay for: `upgradeRoom` pays at once (`r.upCost`, `r.upAt`), `buildQueue()` orders by priority, then the captain's own order (`r.q`, set by `moveJob`), then new rooms, then upgrades. One job is built at a time. `dropUpgrade` gives everything back if work hasn't started. Room plans still start one upgrade at a time so they can't empty the stores.

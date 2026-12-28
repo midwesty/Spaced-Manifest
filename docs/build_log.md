@@ -1,5 +1,9 @@
 # Build log
 
+## v0.332.0 — the upgrade queue (Dec 28, 2026)
+- Queue as many upgrades as you can pay for. They're built one at a time, and you can move them up or down.
+- Call off an upgrade that hasn't started and get everything back.
+
 ## v0.331.0 — herds at a glance (Dec 28, 2026)
 - Herds at a glance: every row shows what that herd is doing with a color, an icon and a word. Amber needs you soon, red has stopped, and both say why. Problems come first, and there's a filter for them.
 - One big bar tells you when the pens are full or there aren't enough carers.

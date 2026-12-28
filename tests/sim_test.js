@@ -442,7 +442,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(SIM.canUpgrade(SIM.S.rooms.find(r => r.type === 'lift') ? SIM.S.rooms.find(r => r.type === 'lift').uid : -1).length > 0, 'some rooms have no upgrades');
   const m0 = SIM.S.res.metals;
   ok(SIM.upgradeRoom(hy.uid) === '' && hy.up === 2 && SIM.S.res.metals < m0, 'an upgrade starts and costs materials');
-  ok(SIM.canUpgrade(SIM.S.rooms.find(r => r.type === 'galley').uid).length > 0, 'one upgrade at a time');
+  ok(SIM.canUpgrade(SIM.S.rooms.find(r => r.up).uid).length > 0, 'not twice at once');
   for (let i = 0; i < 30 && hy.up; i++) SIM.advance(SIM.DAY);
   ok(hy.mk === 2 && !hy.up, 'the upgrade finishes (Mk II)');
   const food1 = SIM.flows().F.food.find(x => /Hydroponics/.test(x.src)).v;

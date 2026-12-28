@@ -1332,6 +1332,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:upqueue",
+   "cat": "ship",
+   "title": "Queue up upgrades",
+   "text": "You can start as many upgrades as you can pay for. They wait in the build queue and get built one at a time, top to bottom. ▲ and ▼ change the order. ✕ calls off one that hasn’t started and gives you everything back.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:labjobs",
    "cat": "crew",
    "title": "Crosses in the lab",

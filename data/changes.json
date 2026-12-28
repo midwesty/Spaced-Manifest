@@ -2,6 +2,15 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.332.0",
+   "date": "Dec 28, 2026",
+   "title": "the upgrade queue",
+   "items": [
+    "Queue as many upgrades as you can pay for. They're built one at a time, and you can move them up or down.",
+    "Call off an upgrade that hasn't started and get everything back."
+   ]
+  },
+  {
    "v": "v0.331.0",
    "date": "Dec 28, 2026",
    "title": "herds at a glance",
