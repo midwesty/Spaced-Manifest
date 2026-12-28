@@ -221,7 +221,7 @@ function create(container, opts) {
     let k = 0;
     // animals: herds wander their pens, held specimens sit in the xeno lab, fish swim in aquariums
     const critters = [];
-    const placeIn = (rooms, list, max) => { let k2 = 0; for (const it of list) for (let n = 0; n < Math.min(it.n, max); n++) { const r = rooms[k2++ % rooms.length]; if (!r) return; const c = r.cells[(k2 * 7 + n) % r.cells.length]; const m = root.V3D.creature(it.look, it.hues, it.size); m.scale.multiplyScalar(1.6); m.position.set(wx(c[0]) + ((n % 3) - 1) * 0.35, 0.02, wz(c[1]) + (n % 2 ? 0.3 : -0.3)); m.rotation.y = (k2 * 1.7 + n) % 6.28; scene.add(m); critters.push({ m, c, ph: k2 + n, r }); } };
+    const placeIn = (rooms, list, max) => { let k2 = 0; const room = rooms.reduce((a, r) => a + r.cells.length, 0) * 1.1, per = Math.max(1, Math.min(max, Math.floor(room / Math.max(1, list.length)))); for (const it of list) for (let n = 0; n < Math.min(it.n, per); n++) { const r = rooms[k2++ % rooms.length]; if (!r) return; const c = r.cells[(k2 * 7 + n) % r.cells.length]; const m = root.V3D.creature(it.look, it.hues, it.size); m.scale.multiplyScalar(1.05); m.position.set(wx(c[0]) + ((n % 3) - 1) * 0.35, 0.02, wz(c[1]) + (n % 2 ? 0.3 : -0.3)); m.rotation.y = (k2 * 1.7 + n) % 6.28; scene.add(m); critters.push({ m, c, ph: k2 + n, r }); } };
     if (root.V3D && root.V3D.creature) {
       const pens = S.rooms.filter(r => r.type === 'husbandry' && r.built && (r.deck || 0) === DI);
       if (pens.length && S.herds) placeIn(pens, S.herds.filter(h => h.count).map(h => { const d = SIM.herdDef(h); return { look: d.look, hues: d.hues, size: d.size, n: h.count }; }), 4);
@@ -254,7 +254,7 @@ function create(container, opts) {
       const w = { f, gait: gaitOf(p), pid: id, room, roomUid: room.uid, cells: cells.map(([x, y]) => y * W + x), at: at[1] * W + at[0], path: [], t: 0, wait: Math.random() * 4, passable, owner, life, off: [(k % 2 ? 1 : -1) * 0.78, ((k >> 1) % 2 ? 1 : -1) * 0.78] };
       if (life && p.act) { w.emo = p.act.emo; w.bub = bubble(p.act.emo); if (!opts.noLabels) f.add(w.bub); w.lying = false; }
       if (p.pet && root.V3D.creature) { try { const g0 = S.genes['hybrid:' + p.pet.sp], d = SIM.herdDef({ id: -1, src: p.pet.src, sp: p.pet.sp, count: 1, tame: 1, health: 100, hybrid: g0 && g0.hybrid }), pm = root.V3D.creature(d.look, d.hues, Math.min(2, d.size)); pm.scale.multiplyScalar(0.9); pm.position.copy(f.position); pm.position.x += 0.6; scene.add(pm); pm.visible = f.visible; w.pet = { m: pm }; } catch (e) {} }   // v0.192: pets follow their owners
-      if (SIM.compHolder && root.V3D.creature) for (const cm of (S.companions || []).filter(x => SIM.compHolder(x) === p)) { try { const L = SIM.compLook(cm.c); if (!L) continue; const cmm = root.V3D.creature(L.look, L.hues, 1); cmm.scale.multiplyScalar(0.55);   // v0.256: Companions ride along
+      if (SIM.compHolder && root.V3D.creature) for (const cm of (S.companions || []).filter(x => SIM.compHolder(x) === p)) { try { const L = SIM.compLook(cm.c); if (!L) continue; const cmm = root.V3D.creature(L.look, L.hues, 1); cmm.rotation.y = -Math.PI / 2; cmm.scale.multiplyScalar(0.55);   // v0.256: Companions ride along
           const at = { shoulder: [0.22, 1.42, 0], neck: [0, 1.38, -0.12], orbit: [0.5, 1.95, 0], heel: [0.5, 0.05, 0.3] }[cm.ride] || [0.22, 1.42, 0]; cmm.position.set(at[0], at[1], at[2]); if (cm.ride === 'heel') cmm.scale.multiplyScalar(1.6); f.add(cmm); if (cm.ride === 'orbit') w.orbit = cmm; } catch (e) {} }
       walkers.push(w);
     }
@@ -389,12 +389,15 @@ function create(container, opts) {
   function step(dt) {
     ctime += dt; try { fxTick(FXL2, ctime, calm()); root.DECKLOOK.tick(MOVE, ctime, calm()); } catch (e) {}
     for (const g of dockedObjs) for (const f of g.children) if (f.userData.crewName) { f.rotation.y = Math.sin(ctime * 0.4 + f.userData.bob) * 1.2; f.position.y = Math.abs(Math.sin(ctime * 2 + f.userData.bob)) * 0.04; }
-    for (const c of crit) { if (c.swim) { c.m.position.x = c.x0 + Math.sin(ctime * 0.8 + c.ph) * 0.25; c.m.rotation.y = Math.cos(ctime * 0.8 + c.ph) > 0 ? 0 : Math.PI; } else { c.m.rotation.y += Math.sin(ctime * 0.3 + c.ph) * dt * 0.6; c.m.position.y = 0.02 + Math.abs(Math.sin(ctime * 2 + c.ph)) * 0.02; } }
+    for (const c of crit) { if (c.swim) { c.m.position.x = c.x0 + Math.sin(ctime * 0.8 + c.ph) * 0.25; c.m.rotation.y = Math.cos(ctime * 0.8 + c.ph) > 0 ? 0 : Math.PI; } else if (!calm()) {   // v0.326: they amble about near their spot, stop, look round and go again
+        if (!c.home) { c.home = [c.m.position.x, c.m.position.z]; c.go = null; c.wait = c.ph % 5; }
+        if (!c.go) { c.wait -= dt; if (c.wait < 0) { const a = Math.random() * 6.283, q = 0.15 + Math.random() * 0.4; c.go = [c.home[0] + Math.cos(a) * q, c.home[1] + Math.sin(a) * q]; } }
+        else { const dx = c.go[0] - c.m.position.x, dz = c.go[1] - c.m.position.z, dd = Math.hypot(dx, dz), want = Math.atan2(-dz, dx); let da = want - c.m.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); c.m.rotation.y += da * Math.min(1, dt * 4); if (dd < 0.03) { c.go = null; c.wait = 2 + Math.random() * 6; } else if (Math.abs(da) < 0.8) { const v = Math.min(dd, dt * 0.3); c.m.position.x += dx / dd * v; c.m.position.z += dz / dd * v; } } } }
     for (const w of walkers) {
       if (w.still) continue;
       if (w.orbit && !(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches)) { const t0 = performance.now() / 1600; w.orbit.position.x = Math.cos(t0) * 0.5; w.orbit.position.z = Math.sin(t0) * 0.5; }
       if (w.pet) { const pm = w.pet.m, f = w.f, ry = f.rotation.y, tx = f.position.x - Math.sin(ry) * 0.7 + Math.cos(ry) * 0.45, tz = f.position.z - Math.cos(ry) * 0.7 - Math.sin(ry) * 0.45, dx = tx - pm.position.x, dz = tz - pm.position.z, dd = Math.hypot(dx, dz);
-        pm.visible = f.visible; if (dd > 0.05) { const k = Math.min(1, dt * 3); pm.position.x += dx * k; pm.position.z += dz * k; pm.rotation.y = Math.atan2(dx, dz); } pm.position.y = calm() ? 0 : Math.abs(Math.sin(ctime * 9)) * 0.06 * Math.min(1, dd * 2); }
+        pm.visible = f.visible; if (dd > 0.05) { const k = Math.min(1, dt * 3); pm.position.x += dx * k; pm.position.z += dz * k; pm.rotation.y = Math.atan2(-dz, dx); } pm.position.y = 0; }
       const ox = i => { const o = OWN.get(i); return o && !(D.ship.modules[o.type] || {}).walkthrough ? 1 : o ? 0.6 : 0.3; };   // stand beside fixtures, not in them
       const ka = ox(w.at), ax = wx(w.at % W) + w.off[0] * ka, az = wz((w.at / W) | 0) + w.off[1] * ka;
       if (!w.f.visible) continue; if (w.f.userData.P && !calm()) root.ROBOTS.anim(w.f, ctime + (w.gait && w.gait.seed || 0), -1, w.path.length > 0);

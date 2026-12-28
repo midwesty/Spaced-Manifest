@@ -4,21 +4,28 @@
 (function (root) {
 'use strict';
 const T = root.THREE, KEEP = 420, READY = new Map(), LAST = new Map(), JOBS = new Map(); let R = null, busy = false, idle = 0, off = !T, taken = 0;
-const BACK = { face: ['#3b4a58', '#141a22'], body: ['#33404c', '#11161d'] }, SIZE = { face: [176, 176], body: [240, 400] };
+const BACK = { beast: ['#45525a', '#151b20'], face: ['#3b4a58', '#141a22'], body: ['#33404c', '#11161d'] }, SIZE = { beast: [240, 180], face: [176, 176], body: [240, 400] };
 function studio() {
   if (R) return R; const c = document.createElement('canvas'), r = new T.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true }), s = new T.Scene(); r.setPixelRatio(1); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
   const back = {}; for (const k in BACK) { const b = document.createElement('canvas'); b.width = 4; b.height = 128; const x = b.getContext('2d'), g = x.createRadialGradient(2, 40, 4, 2, 60, 90); g.addColorStop(0, BACK[k][0]); g.addColorStop(1, BACK[k][1]); x.fillStyle = g; x.fillRect(0, 0, 4, 128); back[k] = new T.CanvasTexture(b); }
   s.add(new T.HemisphereLight(0xffeeda, 0x4a5468, 0.62)); for (const [x, y, z, col, p] of [[2.2, 3.2, 4, 0xffe6c8, 1.05], [-3, 1.5, 2, 0x9fc4e8, 0.28], [-2.4, 3, -3.4, 0x8fd8ff, 1.0]]) { const l = new T.DirectionalLight(col, p); l.position.set(x, y, z); s.add(l); }
   return R = { r, s, c, back, cam: new T.PerspectiveCamera(20, 1, 0.1, 30) }; }
 function closeStudio() { if (!R) return; try { R.r.dispose(); R.r.forceContextLoss(); } catch (e) {} R = null; }
+const send = S => new Promise(ok => S.c.toBlob(b => ok(b ? URL.createObjectURL(b) : ''), 'image/webp', 0.86));
+function shootBeast(j) {   // v0.326: an animal, three-quarter view, framed to fit whatever shape it is
+  const S = studio(), [w, h] = SIZE.beast, f = root.CREATURES.make(j.look, j.muts, 5, j.ML), k = f.scale.x, C = S.cam, bx = new T.Box3(), v = new T.Vector3(), yaw = -0.62; S.r.setSize(w, h, false); S.s.background = S.back.beast;
+  f.traverse(o => { if (!o.isSkinnedMesh || (o.material.transparent && !o.material.depthWrite)) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 3) bx.expandByPoint(v.fromBufferAttribute(p, i)); });
+  f.rotation.y = yaw; f.updateMatrixWorld(true); S.s.add(f); const wd = ((bx.max.x - bx.min.x) * 0.82 + (bx.max.z - bx.min.z) * 0.5) * k, ht = (bx.max.y - bx.min.y) * k + 0.1, d = Math.max(ht, wd * h / w, 0.42) * 0.5 / Math.tan(9 * Math.PI / 180) + 0.4, cx = bx.getCenter(v); cx.multiplyScalar(k).applyAxisAngle(new T.Vector3(0, 1, 0), yaw);
+  C.aspect = w / h; C.fov = 18; C.position.set(cx.x, cx.y + d * 0.16, cx.z + d); C.lookAt(cx); C.updateProjectionMatrix(); S.r.render(S.s, C); S.s.remove(f); taken++; return send(S); }
 function shoot(j) {
+  if (j.kind === 'beast') return shootBeast(j);
   const S = studio(), [w, h] = SIZE[j.kind], f = root.PEOPLE.person(j.look, j.muts, j.ML, { q: 1 }), Rg = f.userData.rig; S.r.setSize(w, h, false); S.s.background = S.back[j.kind];
   root.V3D.pose(f, 'stand', 0, { mood: j.mood }, {}); f.rotation.y = j.kind === 'face' ? 0.3 : 0.42; S.s.add(f); f.updateMatrixWorld(true);
   const H = new T.Vector3().setFromMatrixPosition(Rg.head.matrixWorld), k = f.scale.y * Rg.inn.scale.y, C = S.cam; C.aspect = w / h;
   if (Rg.alien) { const bx = new T.Box3().setFromObject(f), wd = Math.max(bx.max.y, j.kind === 'face' ? 0 : (bx.max.x - bx.min.x) * 1.5), low = Rg.alien.torso === 'cindrak'; if (j.kind === 'face') { C.fov = 19; const y = H.y + (low ? 0.05 : 0.13); f.rotation.y = 0.35; C.position.set(0, y + 0.1, low ? 2.6 : 2.3); C.lookAt(H.x * 0.8, y, 0); } else { C.fov = 20; C.position.set(0, wd * 0.62, wd * 3.3); C.lookAt(0, wd * (low ? 0.3 : 0.47), 0); } }
   else if (j.kind === 'face') { C.fov = 19; const y = H.y + 0.165 * k; C.position.set(0, y + 0.05, 1.68 * k); C.lookAt(H.x * 0.6, y, 0); } else { const top = H.y + 0.48 * k; C.fov = 20; C.position.set(0, top * 0.56, top * 3.05); C.lookAt(0, top * 0.485, 0); }
   C.updateProjectionMatrix(); S.r.render(S.s, C); S.s.remove(f); taken++;
-  return new Promise(ok => S.c.toBlob(b => ok(b ? URL.createObjectURL(b) : ''), 'image/webp', 0.86)); }
+  return send(S); }
 const img = u => `<img src="${u}" alt="" draggable="false">`;
 function put(j, u) { READY.set(j.key, u); LAST.set(j.base, u); if (READY.size > KEEP) { const k = READY.keys().next().value, old = READY.get(k); READY.delete(k); if (![...LAST.values()].includes(old)) setTimeout(() => URL.revokeObjectURL(old), 4000); }
   document.querySelectorAll('[data-pk="' + j.key + '"]').forEach(e => { e.innerHTML = img(u); }); }
@@ -31,5 +38,10 @@ function html(kind, look, muts, o) {
   const m = {}; for (const z in muts || {}) if (muts[z]) m[z] = { type: muts[z].type, tier: muts[z].tier }; const base = kind[0] + hash(JSON.stringify([look, m])), mood = o.dead ? 'asleep' : o.mood || 'content', key = base + mood; let u = READY.get(key);
   if (u) { READY.delete(key); READY.set(key, u); } else { u = LAST.get(base); if (!JOBS.has(key)) JOBS.set(key, { key, base, kind, look, muts: m, ML: o.ML, mood }); setTimeout(next, 0); }
   const w = o.size || 64; return `<span class="${kind === 'face' ? 'portrait' : 'bodyfig'} ph${o.dead ? ' gone' : ''}" data-pk="${key}" style="--pw:${kind === 'face' ? w : Math.round(w * 0.6)}px;--ph:${w}px"${o.label ? ` role="img" aria-label="${o.label}"` : ' aria-hidden="true"'}>${u ? img(u) : o.svg()}</span>`; }
-root.FACES = { html, stats: () => ({ taken, kept: READY.size, waiting: JOBS.size, off }), idle: () => !busy && !JOBS.size };
+/* an animal's picture: sp = { look, hues, cls }, o = { size (width), svg, label } */
+function beast(sp, o) {
+  if (off || !root.CREATURES || !root.V3D || !root.V3D.ok || root.FACES_OFF) return o.svg(); const key = 'b' + hash(JSON.stringify([sp.look, sp.hues, sp.cls])); let u = READY.get(key);
+  if (u) { READY.delete(key); READY.set(key, u); } else { if (!JOBS.has(key)) JOBS.set(key, { key, base: key, kind: 'beast', look: sp.look, muts: sp.hues, ML: sp.cls }); setTimeout(next, 0); }
+  return `<span class="beastpic ph" data-pk="${key}" style="--pw:${o.size}px;--ph:${Math.round(o.size * 0.75)}px"${o.label ? ` role="img" aria-label="${o.label}"` : ' aria-hidden="true"'}>${u ? img(u) : o.svg()}</span>`; }
+root.FACES = { html, beast, stats: () => ({ taken, kept: READY.size, waiting: JOBS.size, off }), idle: () => !busy && !JOBS.size };
 })(typeof window !== 'undefined' ? window : globalThis);

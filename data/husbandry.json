@@ -12,7 +12,7 @@
       "lifespan": 500,
       "fertility": 5,
       "vault": 24,
-      "look": {
+      "look": {"as": "chicken", 
         "body": "round",
         "limbs": "legs",
         "n": 2,
@@ -38,7 +38,7 @@
       "lifespan": 600,
       "fertility": 4,
       "vault": 10,
-      "look": {
+      "look": {"as": "duck", 
         "body": "round",
         "limbs": "legs",
         "n": 2,
@@ -62,7 +62,7 @@
       "lifespan": 900,
       "fertility": 3,
       "vault": 12,
-      "look": {
+      "look": {"as": "goat", 
         "body": "long",
         "limbs": "legs",
         "n": 4,
@@ -88,7 +88,7 @@
       "lifespan": 900,
       "fertility": 3,
       "vault": 10,
-      "look": {
+      "look": {"as": "sheep", 
         "body": "round",
         "limbs": "legs",
         "n": 4,
@@ -113,7 +113,7 @@
       "lifespan": 900,
       "fertility": 4,
       "vault": 8,
-      "look": {
+      "look": {"as": "pig", 
         "body": "round",
         "limbs": "legs",
         "n": 4,
@@ -137,7 +137,7 @@
       "lifespan": 1200,
       "fertility": 2,
       "vault": 6,
-      "look": {
+      "look": {"as": "cattle", 
         "body": "long",
         "limbs": "legs",
         "n": 4,
@@ -163,7 +163,7 @@
       "lifespan": 1400,
       "fertility": 2,
       "vault": 4,
-      "look": {
+      "look": {"as": "horse", 
         "body": "tall",
         "limbs": "legs",
         "n": 4,
@@ -188,7 +188,7 @@
       "lifespan": 1400,
       "fertility": 2,
       "vault": 4,
-      "look": {
+      "look": {"as": "donkey", 
         "body": "long",
         "limbs": "legs",
         "n": 4,
@@ -212,7 +212,7 @@
       "lifespan": 450,
       "fertility": 5,
       "vault": 10,
-      "look": {
+      "look": {"as": "rabbit", 
         "body": "round",
         "limbs": "legs",
         "n": 2,
@@ -238,7 +238,7 @@
       "lifespan": 1100,
       "fertility": 3,
       "vault": 6,
-      "look": {
+      "look": {"as": "dog", 
         "body": "long",
         "limbs": "legs",
         "n": 4,
@@ -263,7 +263,7 @@
       "lifespan": 1200,
       "fertility": 3,
       "vault": 6,
-      "look": {
+      "look": {"as": "cat", 
         "body": "long",
         "limbs": "legs",
         "n": 4,
@@ -289,7 +289,7 @@
       "lifespan": 600,
       "fertility": 3,
       "vault": 4,
-      "look": {
+      "look": {"as": "ferret", 
         "body": "serpent",
         "limbs": "none",
         "n": 0,
@@ -313,7 +313,7 @@
       "lifespan": 700,
       "fertility": 4,
       "vault": 6,
-      "look": {
+      "look": {"as": "canary", 
         "body": "round",
         "limbs": "wings",
         "n": 2,
@@ -337,7 +337,7 @@
       "lifespan": 4000,
       "fertility": 1,
       "vault": 3,
-      "look": {
+      "look": {"as": "tortoise", 
         "body": "round",
         "limbs": "legs",
         "n": 4,
@@ -362,7 +362,7 @@
       "lifespan": 400,
       "fertility": 5,
       "vault": 40,
-      "look": {
+      "look": {"as": "tilapia", 
         "body": "long",
         "limbs": "fins",
         "n": 2,
@@ -386,7 +386,7 @@
       "lifespan": 1500,
       "fertility": 4,
       "vault": 30,
-      "look": {
+      "look": {"as": "goldfish", 
         "body": "round",
         "limbs": "fins",
         "n": 2,
@@ -410,7 +410,7 @@
       "lifespan": 800,
       "fertility": 4,
       "vault": 4,
-      "look": {
+      "look": {"as": "honeybee", 
         "body": "round",
         "limbs": "wings",
         "n": 2,
@@ -435,7 +435,7 @@
       "lifespan": 300,
       "fertility": 5,
       "vault": 50,
-      "look": {
+      "look": {"as": "lab_mouse", 
         "body": "round",
         "limbs": "legs",
         "n": 4,
@@ -460,7 +460,7 @@
       "lifespan": 120,
       "fertility": 5,
       "vault": 200,
-      "look": {
+      "look": {"as": "fruit_fly", 
         "body": "round",
         "limbs": "wings",
         "n": 2,

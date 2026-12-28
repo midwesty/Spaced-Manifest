@@ -2346,6 +2346,7 @@ function pic(p, size, dead, whole) {
 function creatureSVG(sp, size) {
   const L = sp.look, c1 = esc(sp.hues[0]), c2 = esc(sp.hues[1]), s = size || 80, unk = sp.known < 1;
   if (unk) return `<svg viewBox="0 0 80 60" width="${s}" height="${s * 0.75}" aria-hidden="true"><rect width="80" height="60" rx="6" fill="#0b1120"/><text x="40" y="38" text-anchor="middle" font-size="22" fill="#6d6253">?</text></svg>`;
+  if (!sp.drawn && window.FACES && window.FACES.beast) return window.FACES.beast({ look: L, hues: sp.hues, cls: sp.cls || (sp.family && (D.fauna.families.find(f => f.id === sp.family) || {}).class) || null }, { size: s, label: esc(sp.desc || describeCreature(sp)), svg: () => creatureSVG(Object.assign({}, sp, { drawn: 1 }), size) });   // v0.326: a photo of the real thing, once it's been taken
   const sc = 0.7 + sp.size * 0.08, B = { round: [40, 32, 18, 13], long: [40, 32, 24, 10], flat: [40, 36, 22, 7], tall: [40, 28, 12, 17], blob: [40, 33, 17, 14], serpent: [40, 32, 26, 6] }[L.body] || [40, 32, 18, 12];
   const [cx, cy, rx, ry] = B, hx = cx + rx * 0.85, hy = cy - ry * 0.4, ex = L.extras || [];
   let back = '', front = '';

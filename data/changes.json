@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.326.0",
+   "date": "Dec 27, 2026",
+   "title": "animals and monsters",
+   "items": [
+    "Every animal is redone: fur, scales, feathers, shells, fins and feelers, with big eyes, and the exposure looks (stripes, smoke, crystals, arcs and the rest) drawn on them properly.",
+    "The animals from Earth look like themselves: woolly sheep, patched cattle, a horse with a mane, a duck with a bill.",
+    "They're alive: they breathe, blink, wag, flap, graze and step when they walk, and they amble round their pens.",
+    "Animal pictures in the Codex, herds, labs, pens and the vault are photos of the same animals.",
+    "Fixed: pets and Companions faced sideways."
+   ]
+  },
+  {
    "v": "v0.325.0",
    "date": "Dec 27, 2026",
    "title": "star map and planets",

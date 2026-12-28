@@ -1,5 +1,12 @@
 # Build log
 
+## v0.326.0 — animals and monsters (Dec 27, 2026)
+- Every animal is redone: fur, scales, feathers, shells, fins and feelers, with big eyes, and the exposure looks (stripes, smoke, crystals, arcs and the rest) drawn on them properly.
+- The animals from Earth look like themselves: woolly sheep, patched cattle, a horse with a mane, a duck with a bill.
+- They're alive: they breathe, blink, wag, flap, graze and step when they walk, and they amble round their pens.
+- Animal pictures in the Codex, herds, labs, pens and the vault are photos of the same animals.
+- Fixed: pets and Companions faced sideways.
+
 ## v0.325.0 — star map and planets (Dec 27, 2026)
 - The star map is redone. Every world has its own ground, seas, ice, craters, lava or bands, with clouds and a rim of air. Suns burn, gas giants wear real rings.
 - The galaxy turns below the cluster map, your sensors sweep outward, and ships fly as ships with their kind's shape floating over them.
