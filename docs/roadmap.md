@@ -33,17 +33,19 @@ Updated: Dec 28, 2026 (v0.340).
 ## The new look, what's left (agreed order, Dec 28 17:20; waiting for Mat's go)
 1. **Hot Dose:** table, canisters, tools, lighting, mutation effects.
 2. **Battles and ship events:** the new battle look (mockups 1 to 6 and 16, rules unchanged), with raids, meteors, flares, wrecks and the other ship events (`js/fx.js`, from v0.51) sharing the new effects and light.
+   - **Live view (the mini player) shows what the big outside view shows** (proposed, Dec 28 17:28). Today `playHazard` only sends events to the big views, and docked ships and the seed ship alongside never reach the mini one. Plan: send it every event, docked ships too; cut to the outside for big events from any mode (follow, TV mode, 📺, a friend's ship), then go back; pause and resume a video; collapsed stays collapsed with a named alert; reduced motion gets a still and a caption; own setting.
 3. **Main menu and both logos** (full animations, same lengths, skippable).
 4. **Every panel, tab, pop-up and icon**, including the 3D room menus and the panels around the Pit, racing, locker room and garage (their 3D stays as it is). Keep an automatic list of every control per screen; anything missing or moved stops the push.
 5. **STOP: Mat tests.** Then fixes, alien bodies, and the overnight run (CAM answers, film library, new films, trailer last).
 
 Later, not in this run:
+- **Pool, a second visual pass:** already 3D, but made before the current standard. Rules and feel stay the same.
 - **3D tables** for cards, roulette and slots (they get new panels now; the games are still flat).
 - **Settlements and ground headquarters:** towns and the land around them, after the choice about ship-style building.
 - **Villages** as 3D places (menus only today).
 - **Phone speed pass**: a big, busy save on Mat's iPhone, long sessions, heat, several 3D views at once.
 
-Leave alone: the jukebox's neon look and the Daily Gale's newspaper look (the panels and menus around them match the rest).
+Leave alone: the jukebox's neon look and the Daily Gale's newspaper look (the panels and menus around them match the rest). Poojectile stays exactly as it is.
 Flat 2D mode stays as it is.
 
 ## The overnight run (Mat's idea, Dec 27 14:12; to scope with him, not greenlit)

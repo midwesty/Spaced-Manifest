@@ -106,6 +106,12 @@ How to keep it:
 - **Later, on the roadmap:** 3D card, roulette and slot tables; settlements and ground headquarters; villages in 3D.
 - **Left alone:** the jukebox and Daily Gale looks, and flat 2D mode. The panels and menus around them match the rest of the game.
 
+### Dec 28, 2026, 17:28 (roadmap locked in; still HOLDING)
+- **The order in the roadmap is locked in.**
+- **Poojectile stays the same,** gameplay and all.
+- **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
+- **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
+
 ### Dec 28, 2026, 10:47 (after testing v0.328; still HOLDING)
 - **Yes:** size, food and sale value on herd and pen cards, folded so the screen isn't crowded; queue as many upgrades as you can pay for; a Born here list for tank babies; a pop-up about the old parent on Make it a parent.
 - **No trade-offs for the phone:** fixing taps and screen flips must not lower graphics or data in the main game. If something needs major rework, handle it on its own.
