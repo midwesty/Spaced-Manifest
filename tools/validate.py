@@ -282,11 +282,16 @@ for r, v in stj['stations'].items():
         if k not in sk_ids: err.append(f'stations: {r} unknown skill {k}')
 for a, b in stj['aliases'].items():
     if b not in duty_ids: err.append(f'stations: alias {a} points at unknown duty {b}')
+for k, v in J('husbandry.json')['habitats']['kinds'].items():   # v0.333: homes for animals
+    if v['room'] not in {r['id'] for r in J('rooms.json')}: err.append(f'husbandry habitats: {k} names unknown room {v["room"]}')
+    for d in v['crew']:
+        if d not in duty_ids: err.append(f'husbandry habitats: {k} names unknown duty {d}')
 EFFECT_KEYS = {'morale','air','water','power','research','travelTime','travelFuel','fuelSave','foodMul','heal','lowMorale','fade','medicine','suitCut','leadChance','ice','odds','xp','trainMul','calm','waste','kidXp','parentMorale','lang','fix','ore','griefCut','alienHealth','cloneSpeed'}
 for d in J('duties.json'):
     i = d['id']
     if i not in covered: err.append(f'duty {i} is not part of any station (stations.json)')
     if i in stj['aliases'] or i in stj['managers']: continue
+    if any(i in k['crew'] for k in J('husbandry.json')['habitats']['kinds'].values()): continue   # v0.333: they look after the animals there
     if f"'{i}'" not in simsrc and not (set(stj['effects'].get(i, {})) & EFFECT_KEYS): err.append(f'duty {i} does nothing: give it an effect in stations.json or use it in the sim')
 # events and hazards (v0.36)
 evj = J('events.json'); res_ids = {x['id'] for x in J('resources.json')} if isinstance(J('resources.json'), list) else set(J('resources.json').get('resources', {}) and [x['id'] for x in J('resources.json')['resources']])

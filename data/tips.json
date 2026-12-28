@@ -1332,6 +1332,20 @@
    "_placeholder": true
   },
   {
+   "id": "panel:livesin",
+   "cat": "crew",
+   "title": "Where they live",
+   "text": "Some animals can live in more than one place. Leave it on “Wherever there’s room”, or pick one for the whole herd. Swimmers live in Aquaculture, which has the same space, upgrades and breeding pens as a husbandry bay, and still grows fish and algae for the ship.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:crate",
+   "cat": "crew",
+   "title": "Waiting for a home",
+   "text": "Something was born and there’s nowhere for it to live. It waits safely in a holding crate for 30 days and moves in by itself once there’s room. After that it goes in the freezer, or is sold if the freezer is full. Nothing is lost without CAM telling you.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:upqueue",
    "cat": "ship",
    "title": "Queue up upgrades",

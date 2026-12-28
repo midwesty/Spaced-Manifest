@@ -1,5 +1,14 @@
 # Build log
 
+## v0.333.0 — tanks (Dec 28, 2026)
+- Aquaculture is a real home for animals that swim, with the same space, upgrades, care and breeding pens as a husbandry bay. It still grows fish and algae.
+- Animals that can live on land or in water have a Lives in choice. Leave it alone and they go wherever there's room.
+- Fish you already have stay in the bays until there's tank room for the whole herd, then move by themselves.
+- Room for animals shows a meter for pens and for tanks. Full or short-handed places say so at the top of the list.
+- A newborn with nowhere to live waits in a holding crate for 30 days. CAM reminds you, and it's never just lost.
+- Wherever the game says you need a room for animals, there's a button that takes you to build it. Capture missions say what an animal will need.
+- On the deck, Aquaculture has glass tanks with your own animals swimming in them.
+
 ## v0.332.0 — the upgrade queue (Dec 28, 2026)
 - Queue as many upgrades as you can pay for. They're built one at a time, and you can move them up or down.
 - Call off an upgrade that hasn't started and get everything back.

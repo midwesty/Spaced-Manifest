@@ -1093,7 +1093,8 @@ button, a, summary, label, select, input, [role="button"], [role="tab"], [role="
 .anst { display: inline-flex; align-items: center; gap: 4px; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 10px; border: 1.5px solid var(--st); color: var(--st); white-space: nowrap; }
 .an-make { --st: var(--good); } .an-pair { --st: #e79ad0; } .an-young { --st: #8fc0ff; } .an-work { --st: #d8b06a; } .an-pet { --st: #c8a0f0; } .an-amber { --st: var(--amber); } .an-red { --st: var(--red); }
 .anrow.an-red td { background: #ff6b4a14; } .anst.an-red { background: var(--red); color: #1a0d08; }
-.anfull { background: var(--red); color: #1a0d08; border-radius: 8px; padding: 8px 10px; margin: 0 0 8px; } .anfull .btn { margin-left: 4px; }
+.anfull { background: var(--red); color: #1a0d08; border-radius: 8px; padding: 8px 10px; margin: 0 0 8px; } .anfull .btn { margin-left: 4px; color: var(--ink); }
 .anfull.anshort { background: var(--amber); }
 ul.plain.annum li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: start; padding: 3px 0; border-bottom: 1px solid #ffffff10; } ul.plain.annum li > span:last-child { max-width: 52vw; }
 .bqm { display: inline-flex; gap: 4px; } .bq li { flex-wrap: wrap; } .bqm .btn { min-width: 40px; }
+.anplace { padding: 5px 0; border-bottom: 1px solid #ffffff14; } .anmeter { height: 9px; border-radius: 5px; background: #00000055; border: 1px solid var(--line); overflow: hidden; margin: 3px 0; } .anmeter span { display: block; height: 100%; background: var(--good); } .anplace.near .anmeter span { background: var(--amber); } .anplace.full .anmeter span { background: var(--red); }

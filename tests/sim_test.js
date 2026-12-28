@@ -670,8 +670,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   let sp = free('captains_quarters');
   ok(sp && SIM.build('captains_quarters', sp[0], sp[1], {}) === '', "the captain's quarters");
   ok(SIM.canBuild('captains_quarters', 6, 6, {}).length > 0, "only one captain's quarters");
-  sp = free('husbandry'); SIM.build('husbandry', sp[0], sp[1], {});
-  SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink();
+  sp = free('husbandry'); SIM.build('husbandry', sp[0], sp[1], {}); SIM.S.rooms.forEach(r => { r.built = true; }); SIM.relink(); Object.assign(SIM.S.rooms.find(r => SIM.isLinked(r) && !['captains_quarters', 'galley', 'husbandry', 'seed_vault', 'quarters', 'bridge', 'reactor', 'cryo_bay', 'lift'].includes(r.type)), { type: 'aquaculture', size: 1, cond: 100 });   // v0.333: fish need tanks
   const cq = SIM.S.rooms.find(r => r.type === 'captains_quarters'), gal = SIM.S.rooms.find(r => r.type === 'galley');
   ok(SIM.decorSlots(cq) === 6 && SIM.decorSlots(gal) >= 2, "the captain's quarters has more decor slots");
   const cap = SIM.S.people[SIM.S.captain], m0 = SIM.decorMorale(cap);
@@ -3228,7 +3227,7 @@ SIM.advance(1440 * 2); sane(SIM.S);
   ok(A.giftShape(g) === '' && /live/.test(A.giftText(g)), 'live animals are a gift: ' + A.giftText(g));
   ok(A.giftShape({ kind: 'animals', sp, n: 99 }) !== '', 'only a few at once');
   const B2 = freshSim(); B2.setData(FD()); B2.newGame(3611); B2.createCaptain({ name: { first: 'M', last: 'Rx' } });
-  ok(/pen room/.test(B2.animalRoom(sp, 4)), 'no pens, no animals');
+  ok(/to live in|No room/.test(B2.animalRoom(sp, 4)), 'no pens, no animals');
   const rb = B2.S.rooms.find(q => q.type !== 'bridge'); B2.S.rooms.push(Object.assign(JSON.parse(JSON.stringify(rb)), { uid: B2.S.uid++, type: 'husbandry', built: true, cond: 100 })); B2.relink();
   ok(B2.animalRoom(sp, 4) === '', 'with a husbandry bay there is room');
   B2.putGift(g); ok((B2.S.herds || []).some(h => h.sp === sp && h.count === 4), 'they arrive in the pens');

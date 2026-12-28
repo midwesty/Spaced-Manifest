@@ -743,3 +743,12 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 
 ## The build queue (v0.332)
 - As many upgrades as you can pay for: `upgradeRoom` pays at once (`r.upCost`, `r.upAt`), `buildQueue()` orders by priority, then the captain's own order (`r.q`, set by `moveJob`), then new rooms, then upgrades. One job is built at a time. `dropUpgrade` gives everything back if work hasn't started. Room plans still start one upgrade at a time so they can't empty the stores.
+
+## Where animals live (v0.333)
+- `husbandry.json` → `habitats.kinds`: one entry per home (land, water; air comes with the aviary) with its room, words, icon and crew duties. Everything below works from that table, so a new kind of home is a data entry plus a room.
+- `SIM.habitat`: `space(k)`, `used(k)`, `free(k)` (spacePerRoom × room size × Mk), `placeOf(h)` (`h.at`, missing = the bays), `allowed(h)`, `fit(h, need)`, `roomWhy(h, need)` (the one place that says why there's no room), `settle(h)` (daily: moves a herd that has to or can), `setPick` (`h.pick`, the captain's choice), `care(out)` (each place's crew first, spare herders help). `penSpace()`/`penUsed()` are the totals.
+- Swimmers from before tanks stay in the bays, and move once there's room for the whole herd.
+- Breeding pens: `p.at`; `PEN.capIn(k)` pens in each kind of home.
+- Holding crates: `S.crates` `{ id, h, label, at, until }`. `HAB.arrive(herd)` places a newborn or crates it for `crateDays`; daily it moves in, or CAM warns, or it's frozen, or sold. Clones wait in their tank instead.
+- Captured animals stay in the xeno lab with no time limit; a capture mission says what they'll need (`captureHint`).
+- The deck view puts every herd and pair in the room it lives in; swimmers swim in the tanks.

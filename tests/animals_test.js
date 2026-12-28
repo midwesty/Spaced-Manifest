@@ -45,5 +45,22 @@ function fresh(seed) {   // a small ship with everything built, plenty in store,
   ok(A.setPriority(a.uid, 'high') === '' && A.buildQueue()[0] === a, 'priority still jumps the line'); days(60); ok(a.mk === 2 && c.mk === 2 && !A.buildQueue().length && a.q == null && !a.upCost, 'both get done'); S.res.metals = 0; ok(A.canUpgrade(b.uid).length > 0, 'but not without the materials');
   a.plan = { mk: 3, decor: [] }; b.plan = { mk: 3, decor: [] }; days(1); ok(S.rooms.filter(r => r.up).length === 1, 'plans still go one at a time'); console.log('332 queue ok');
 }
+// ---- v0.333: tanks, and where a herd lives ----
+{
+  const { A, S, put, herd, days, fill } = fresh(8), B = A.habitat, N = A.pens; const bay = put('husbandry', 2); const t = herd('tilapia', 5), c = herd('cattle', 2);
+  ok(B.space('land') === 24 && B.space('water') === 0 && B.placeOf(t) === 'land' && B.used('land') === 5 + 2 * A.herdDef(c).size, 'fish from before tanks are in the bays'); ok(/Aquaculture/.test(A.canThaw('goldfish')) || /seed vault/.test(A.canThaw('goldfish')), 'new swimmers need tanks: ' + A.canThaw('goldfish'));
+  days(1); ok(B.placeOf(t) === 'land', 'nowhere better yet'); const aq = put('aquaculture', 1); days(1); ok(B.placeOf(t) === 'water' && B.used('water') === t.count && B.space('water') === 12, 'and they move once there are tanks'); aq.mk = 3; ok(B.space('water') === 19 && N.capIn('water') === 2 && N.capIn('land') === 1, 'same space and pens as a bay, by Mk'); aq.mk = 1;
+  // a mix can live in either, and the captain decides
+  const m = { id: S.uid++, src: 'hybrid', sp: 'hybrid:x', count: 2, tame: 1, health: 90, hybrid: { label: 'Goatfish', size: 2, uses: ['food'], cls: 'furred', fertility: 2, fertile: true, look: A.herdDef(c).look, hues: A.herdDef(c).hues, parents: ['Goat', 'Tilapia'], family: 'hybrid:x' } }; S.herds.push(m);
+  ok(B.allowed(m).join() === 'land,water' && B.setPick(m.id, 'water') === '' && B.placeOf(m) === 'water' && /can’t live/.test(B.setPick(c.id, 'water')) && /can’t live/.test(B.setPick(t.id, 'land')), 'pick where it lives, if it can'); B.setPick(m.id, ''); aq.cond = 0; ok(B.space('water') === 0, 'a broken room holds nobody'); B.settle(m); ok(B.placeOf(m) === 'land', 'and they move if they can'); aq.cond = 100;
+  // care: each place's crew first, spare herders help
+  const D1 = { feed_herd: 1, muck_pens: 0, fish_tanks: 0 }, q = B.care(d => D1[d] || 0, false); ok(q.land.n === 4 && q.land.ok && q.water.got === Math.min(q.water.n, 4), 'herders with time to spare help with the tanks'); ok(!B.care(d => (d === 'fish_tanks' ? 9 : 0), false).land.ok && B.care(d => (d === 'fish_tanks' ? 9 : 0), false).water.ok, 'tank crew look after the tanks'); ok(A.careInfo().by.water.n === t.count, 'and the screen knows');
+  // pairs
+  const r = N.start(t.id, t.id, 'Fins'); ok(!r.error && N.at(N.pen(r.id)) === 'water' && /tank|aquaculture/i.test(N.why(t.id, t.id)), 'a pair of fish gets a tank: ' + (r.error || '')); days(40); ok(N.pen(r.id).litters > 0, 'and breeds'); N.close(r.id); ok(S.herds.filter(h => h.sp === 'tilapia').every(h => B.placeOf(h) === 'water'), 'and goes back to the water');
+  // the holding crate
+  S.herds = []; S.labJobs = []; aq.type = 'lounge'; A.relink(); bay.size = 1; const g = herd('goat', 1), y = { id: S.uid++, src: 'earth', sp: 'goldfish', count: 1, tame: 1, health: 90 }; ok(B.arrive(y) === null && S.crates.length === 1 && !S.herds.includes(y) && /needs|Needs/i.test(B.uncrate(S.crates[0].id)), 'nowhere to live: it waits in a crate'); days(10); ok(S.crates.length === 1, 'and waits'); aq.type = 'aquaculture'; A.relink(); days(1); ok(!S.crates.length && S.herds.some(h => h.sp === 'goldfish' && B.placeOf(h) === 'water'), 'until there’s room');
+  aq.type = 'lounge'; A.relink(); S.herds = [g]; B.arrive({ id: S.uid++, src: 'earth', sp: 'goldfish', count: 1, tame: 1, health: 90 }); const tr = S.econ.treasury, cold = (S.cold || []).length; days(31); ok(!S.crates.length && ((S.cold || []).length > cold || S.econ.treasury !== tr), 'after 30 days it’s frozen or sold, never just gone');
+  const J = JSON.parse(JSON.stringify(S)), Z = require('../js/sim.js'); ok(J.herds.length === S.herds.length, 'it saves'); console.log('333 tanks ok');
+}
 // ---- the end ----
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms'); process.exit(fails ? 1 : 0);

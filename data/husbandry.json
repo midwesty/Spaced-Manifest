@@ -549,6 +549,16 @@
       ]
     }
   ],
+  "habitats": {
+    "_note": "v0.333: where animals live. Each home has a room; space = spacePerRoom x room size x its Mk, the same for all. crew = duties that care for the animals there (herders with time to spare help everywhere). crateDays = how long a newborn waits in a holding crate when there is no room; warnDays = when CAM reminds you.",
+    "_placeholder": true,
+    "crateDays": 30,
+    "warnDays": [14, 5, 1],
+    "kinds": {
+      "land": {"room": "husbandry", "place": "Pens", "one": "pen", "space": "pen space", "icon": "🌾", "crew": ["feed_herd", "muck_pens"]},
+      "water": {"room": "aquaculture", "place": "Tanks", "one": "tank", "space": "tank space", "icon": "🌊", "crew": ["fish_tanks"]}
+    }
+  },
   "herds": {
     "spacePerRoom": 12,
     "feedPerSize": 0.25,

@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.332.0';
+const VERSION = '0.333.0';
 const KIT = (n, f) => root[n] || (typeof require !== 'undefined' ? require(f) : null);   // engine parts kept in their own files; a station's or seed ship's copy of this file uses the page's
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
@@ -354,10 +354,10 @@ const sleepers = () => S.order.map(P).filter(p => p.state === 'asleep');
 const fullName = p => (p.name.first + ' ' + p.name.last).trim();
 const roomOk = type => S.rooms.some(r => r.type === type && r.built && r.cond >= 30 && isLinked(r));
 const hasRoom = type => S.rooms.some(r => r.type === type && r.built);
-const LAB = KIT('LABKIT', './labs.js')({ get S() { return S; }, get D() { return D; }, okRooms: t => okRooms(t), herdGenome: h => herdGenome(h), herdDef: h => herdDef(h), name: h => HK.name(h), isYoung: h => !!(LST() && isJuvenile(h)), stages: () => LST(), output: d => out0(d), penUsed: () => penUsed(), penSpace: () => penSpace(), heldTotal: () => heldTotal(), holdCap: () => holdCap(), labBusy: () => labBusy(), gestTanks: () => gestTanks(), tanksBusy: () => tanksBusy(), frozenCap: () => frozenCap(), frozenTotal: () => frozenTotal(), sameChanges: (a, b) => sameChanges(a, b), afford: c => afford(c), pay: c => pay(c), log: (...a) => log(...a) });   // v0.306: doses, lab slots, generations and the freezer (js/labs.js)
+const LAB = KIT('LABKIT', './labs.js')({ get S() { return S; }, get D() { return D; }, okRooms: t => okRooms(t), habitat: () => HAB, herdGenome: h => herdGenome(h), herdDef: h => herdDef(h), name: h => HK.name(h), isYoung: h => !!(LST() && isJuvenile(h)), stages: () => LST(), output: d => out0(d), penUsed: () => penUsed(), penSpace: () => penSpace(), heldTotal: () => heldTotal(), holdCap: () => holdCap(), labBusy: () => labBusy(), gestTanks: () => gestTanks(), tanksBusy: () => tanksBusy(), frozenCap: () => frozenCap(), frozenTotal: () => frozenTotal(), sameChanges: (a, b) => sameChanges(a, b), afford: c => afford(c), pay: c => pay(c), log: (...a) => log(...a) });   // v0.306: doses, lab slots, generations and the freezer (js/labs.js)
 const MCH = KIT('CHARTKIT', './chart.js')({ get S() { return S; }, get D() { return D; }, tiersOfHerd: h => tiersOfHerd(h), herdDef: h => herdDef(h), herdGenome: h => herdGenome(h), strainOf: (a, b) => strainOf(a, b), strainBand: v => strainBand(v), tiersOfPerson: p => tiersOfPerson(p), mutations: p => mutations(p), knownSpecies: () => allKnownSpecies(), classOf: sp => (herdDef({ src: 'wild', sp: sp.id, count: 1 }) || {}).cls, dose: (id, t) => LAB.dose(id, t) });   // v0.307: the mutation chart (js/chart.js)
 const PEN = KIT('PENKIT', './pens.js')({ get S() { return S; }, get D() { return D; }, rand: () => rand(), okRooms: t => okRooms(t), output: d => out0(d), herdDef: h => herdDef(h), herdGenome: h => herdGenome(h), strainOf: (a, b) => strainOf(a, b), strainBand: v => strainBand(v), strainRoll: (...a) => strainRoll(...a), gainQuirk: (...a) => gainQuirk(...a), breakout: (h, d) => breakout(h, d), relation: (a, b) => relation(a, b), canCross: (a, b) => canCross(a, b), spliceWhy: (a, b) => spliceWhy(a, b), isYoung: h => !!(LST() && isJuvenile(h)), stages: () => LST() || { juvEpMul: 1 },
-  lose: h => HK.lose(h), name: h => HK.name(h), combine: (a, b, n) => HK.combine(a, b, n, true), freeze: (id, n) => LAB.freeze(id, n), freezeRoom: () => frozenCap() - frozenTotal(), penUsed: () => penUsed(), penSpace: () => penSpace(), learn: h => MCH.learnHerd(h), births: n => bump('herdBirths', n), credit: n => mtag('breeds', () => { econ().treasury += n; }), afford: c => afford(c), pay: c => pay(c), log: (...a) => log(...a) });   // v0.308: breeding pens (js/pens.js)
+  lose: h => HK.lose(h), name: h => HK.name(h), combine: (a, b, n) => HK.combine(a, b, n, true), freeze: (id, n) => LAB.freeze(id, n), freezeRoom: () => frozenCap() - frozenTotal(), habitat: () => HAB, learn: h => MCH.learnHerd(h), births: n => bump('herdBirths', n), credit: n => mtag('breeds', () => { econ().treasury += n; }), afford: c => afford(c), pay: c => pay(c), log: (...a) => log(...a) });   // v0.308: breeding pens (js/pens.js)
 const TRI = KIT('TRIALKIT', './trials.js')({ get S() { return S; }, get D() { return D; }, hash: k => hstr(k), okRooms: t => okRooms(t), output: d => out0(d), awake: () => awake(), ageOf: p => ageOf(p), fullName: p => fullName(p), body: p => !isAlien(p) || humanBody(p), trait: (p, k) => trv(p, k), wallet: p => wallet(p), inBrig: p => !!inBrig(p), mutations: p => mutations(p), tiersOf: p => tiersOfPerson(p), zoneOf: (p, z) => zoneMutation(p, z), zoneEP: (p, t, z) => zoneEP(p, t, z), tierOf: v => tierOf(v), zoneLabel: z => D.exp.zones.find(q => q.id === z).label.toLowerCase(), strain: p => personStrain(p), band: p => strainBand(personStrain(p)), perks: p => expoFx(p).perk || TRI.perks(p),
   prisonerPerson: x => prisonerPerson(x), council: () => !!CO(), edict: id => !!council().edicts[id], setEdict: (id, v) => setEdict(id, v), treasury: () => ECO() ? econ().treasury : 1e9, payTo: (p, n) => { if (!ECO()) return; mtag('wages', () => { econ().treasury -= n; }); p.cr = wallet(p) + n; }, afford: c => afford(c), pay: c => pay(c), dose: (p, t, z, n) => { p._dosing = true; dose(p, t, z, n); delete p._dosing; }, learn: p => { const c = MCH.st(); for (const t in tiersOfPerson(p)) c.p[t] = 1; for (const m of mutations(p)) c.z[m.m.type + ':' + m.zone] = Math.max(c.z[m.m.type + ':' + m.zone] || 0, m.m.tier); },
   close: p => (p.state === 'prisoner' ? [] : closeOnes(p).map(x => x.q)), moodlet: (...a) => moodlet(...a), plog: (...a) => plog(...a), log: (...a) => log(...a), story: (...a) => story(...a), camTrust: v => { S.trust = clamp(S.trust + v, 0, 100); }, peopleFeel: (pid, v) => pAtt(pid, v) });   // v0.309: volunteer trials, and what mutations are good for (js/trials.js)
@@ -1669,54 +1669,56 @@ function herdDef(h) {
   if (h.breed && S.genes && S.genes[h.breed]) d.label = S.genes[h.breed].label;   // v0.301: a breed's own name
   return d;
 }
-const penSpace = () => okRooms('husbandry').reduce((a, r) => a + Math.round(D.hb.herds.spacePerRoom * r.size * TIER(r).out), 0);
-const penUsed = () => (S.herds || []).reduce((a, h) => a + h.count * herdDef(h).size, 0) + Math.round(PEN.space());
+const penSpace = () => HAB.totalSpace(), penUsed = () => HAB.totalUsed();   // v0.333: every home together; HAB.space(k), HAB.used(k) for one
 const HAB = KIT('HABKIT', './habitat.js')({ get S() { return S; }, get D() { return D; }, species: id => speciesById(id), genome: h => herdGenome(h), herdDef: h => herdDef(h), tiers: h => tiersOfHerd(h),
-  youngPrice: (d, T) => { const X = (D.hb.breeding.pens || {}).sale; return X ? Math.round(X.base * d.size * (1 + X.perLevel * Object.values(T).reduce((a, b) => a + b, 0))) : 0; }, breedPrice: h => { const k = HK.keyOf(h), g = k && S.genes[k]; return g && g.registered && !HK.changed(h) ? breedPrice(k) : 0; } });   // v0.331: homes, what a kind is like, and its numbers (js/habitat.js)
+  youngPrice: (d, T) => { const X = (D.hb.breeding.pens || {}).sale; return X ? Math.round(X.base * d.size * (1 + X.perLevel * Object.values(T).reduce((a, b) => a + b, 0))) : 0; }, breedPrice: h => { const k = HK.keyOf(h), g = k && S.genes[k]; return g && g.registered && !HK.changed(h) ? breedPrice(k) : 0; },
+  okRooms: t => okRooms(t), out: r => TIER(r).out, name: h => HK.name(h), penSpaceUsed: k => PEN.spaceIn(k), penAnimals: k => PEN.animalsIn(k), freezeRoom: () => frozenCap() - frozenTotal(), freeze: (id, n) => LAB.freeze(id, n), credit: n => mtag('breeds', () => { econ().treasury += n; }), joined: h => crossJoins(h), log: (...a) => log(...a) });   // v0.331: homes, what a kind is like, and its numbers (js/habitat.js)
 const HK = KIT('HERDKIT', './herds.js')({ get S() { return S; }, get D() { return D; }, tiersOfHerd: h => tiersOfHerd(h), herdGenome: h => herdGenome(h), herdDef: h => herdDef(h), strainOf: (a, b) => strainOf(a, b), strainBand: v => strainBand(v), log: (...a) => log(...a), story: (...a) => story(...a), news: (...a) => news(...a) });   // v0.301: herds and breeds (js/herds.js)
 function herdFor(src, sp) { let h = S.herds.find(q => q.src === src && q.sp === sp && !q.breed && !Object.keys(tiersOfHerd(q)).length); if (!h) { h = { id: S.uid++, src, sp, count: 0, tame: src === 'wild' ? 0 : 1, health: 80 }; const g = src === 'hybrid' && S.genes['hybrid:' + sp]; if (g) h.hybrid = JSON.parse(JSON.stringify(g.hybrid)); S.herds.push(h); } return h; }
+const herdLike = (src, sp) => S.herds.find(q => q.src === src && q.sp === sp && q.count && !q.breed && !Object.keys(tiersOfHerd(q)).length) || { src, sp, count: 0, tame: 1, health: 90 };   // the herd new ones would join, or a stand-in
+const placed = (h, n) => { const k = HAB.fit(Object.assign({}, h, { count: Math.max(0, h.count - n) }), n * herdDef(h).size); if (k && h.count <= n) h.at = k; HAB.settle(h, true); return h; };
 function canThaw(id) {
   const e = D.earth[id]; if (!e) return 'No such animal.';
   if (!roomOk('seed_vault')) return 'The seed vault is not working.';
   if ((S.vault[id] || 0) < D.hb.herds.thawPer) return 'Not enough embryos left.';
-  if (penSpace() - penUsed() < e.size * D.hb.herds.thawPer) return 'No room in the pens. Build or upgrade a husbandry bay.';
+  { const w = HAB.roomWhy(herdLike('earth', id), e.size * D.hb.herds.thawPer); if (w) return w; }
   return afford(D.hb.herds.thawCost);
 }
 function thaw(id) {
   const why = canThaw(id); if (why) return why;
-  pay(D.hb.herds.thawCost); S.vault[id] -= D.hb.herds.thawPer; herdFor('earth', id).count += D.hb.herds.thawPer;
+  pay(D.hb.herds.thawCost); S.vault[id] -= D.hb.herds.thawPer; { const h = herdFor('earth', id); h.count += D.hb.herds.thawPer; placed(h, D.hb.herds.thawPer); }
   log(D.hb.herds.thawPer + ' ' + D.earth[id].label.toLowerCase() + ' embryos thawed and raised. ' + S.vault[id] + ' left in the vault.', 'good'); return '';
 }
 function toPens(spId) {
   const sp = speciesById(spId); if (!sp || !sp.held) return 'None held.';
-  const room = penSpace() - penUsed(), n = Math.min(sp.held, Math.floor(room / sp.size)); if (n < 1) return 'No room in the pens.';
-  takeFromLabs(spId, n); herdFor('wild', spId).count += n; log(n + ' ' + sp.name + (n > 1 ? 's' : '') + ' moved to the husbandry pens. Taming begins with people on "Taming a specimen".', 'info'); return '';
+  const like = herdLike('wild', spId), room = Math.max(0, ...HAB.allowed(like).map(HAB.free)), n = Math.min(sp.held, Math.floor(room / sp.size)); if (n < 1) return HAB.roomWhy(like, sp.size) || 'No room.';
+  takeFromLabs(spId, n); const hw = herdFor('wild', spId); hw.count += n; placed(hw, n); log(n + ' ' + sp.name + (n > 1 ? 's' : '') + ' moved to the ' + HAB.kind(HAB.placeOf(hw)).place.toLowerCase() + '. Taming begins with people on "Taming a specimen".', 'info'); return '';
 }
 function shipCondition() {   // v0.137: the ship's health outside battle: average room condition, and what's worn
   const built = S.rooms.filter(r => r.built), cond = built.length ? Math.round(built.reduce((a, r) => a + (r.cond == null ? 100 : r.cond), 0) / built.length) : 100;
   const worn = built.filter(r => (r.cond == null ? 100 : r.cond) < 60).sort((a, b) => a.cond - b.cond).map(r => ({ uid: r.uid, label: D.room[r.type] ? D.room[r.type].label : r.type, cond: Math.round(r.cond), off: r.cond < 30 }));
   const R = D.battle && D.battle.rules.gale, hull = R ? Math.round(R.hullBase + (shipStats().val.armor || 0) * R.hullPerArmor) : null;
   return { cond, worn, hull, hullNow: hull != null ? Math.round(hull * cond / 100) : null }; }
-function careInfo() {   // v0.137: animal care in plain numbers, for the screens
-  const H = D.hb.herds, animals = (S.herds || []).reduce((a, h) => a + h.count, 0) + PEN.animals(), care = shiftOutput('feed_herd') + (STX() ? 0 : shiftOutput('muck_pens')), covered = Math.floor(care * H.careNeedPer);
-  const carers = working().filter(p => ['feed_herd', 'muck_pens'].includes(p.duty)).length, spots = slots('husbandry');
+function careInfo() {   // v0.137: animal care in plain numbers, for the screens; v0.333: by place
+  const H = D.hb.herds, by = HAB.care(shiftOutput, STX()), animals = Object.values(by).reduce((a, q) => a + q.n, 0), covered = Math.floor(Object.values(by).reduce((a, q) => a + q.got, 0) + 1e-9);
+  const crewD = HAB.KINDS().flatMap(k => HAB.kind(k).crew), carers = working().filter(p => crewD.includes(p.duty)).length, spots = HAB.KINDS().reduce((a, k) => a + slots(HAB.kind(k).room), 0);
   const labs = LABS().map(r => { const st = labStaff(r), n = labHeld(r), cov = Math.floor(st.reduce((a, p) => a + Math.max(1, effSkill(p, 'animal_care')), 0) * H.careNeedPer / 3); return { uid: r.uid, held: n, covered: cov, carers: st.length, health: r.spc == null ? 100 : Math.round(r.spc), spots: Math.max(1, Math.round((D.room.xeno_lab.staff || 1) * r.size)) + TIER(r).slots }; });
   const eat = (S.herds || []).reduce((a, h) => { const d = herdDef(h); return a + h.count * d.size * H.feedPerSize * (d.foodMul || 1); }, 0) + PEN.feed() * H.feedPerSize + heldTotal() * 0.2;
-  return { animals, covered, carers, spots, bays: okRooms('husbandry').length, per: H.careNeedPer, labs, eat: Math.round(eat * 10) / 10, food: Math.floor(S.res.food || 0), sick: (S.herds || []).filter(h => h.count && h.health < 50).map(h => herdDef(h).label) }; }
+  return { animals, covered, by, carers, spots, bays: HAB.KINDS().reduce((a, k) => a + okRooms(HAB.kind(k).room).length, 0), per: H.careNeedPer, labs, eat: Math.round(eat * 10) / 10, food: Math.floor(S.res.food || 0), sick: (S.herds || []).filter(h => h.count && h.health < 50).map(h => herdDef(h).label) }; }
 function herdDay(out) {
-  if (PEN.list().length) { const c = out('feed_herd') + (STX() ? 0 : out('muck_pens')); PEN.day(c * D.hb.herds.careNeedPer >= (S.herds || []).reduce((a, h) => a + h.count, 0) + PEN.animals(), S.res.food > 0); }   // v0.308
+  HAB.day(); const cared = HAB.care(out, STX()); if (PEN.list().length) PEN.day(k => cared[k].ok, S.res.food > 0);   // v0.308; v0.333: care by where they live
   if (!S.herds || !S.herds.length) { petDay(); return; }
-  const H = D.hb.herds, animals = S.herds.reduce((a, h) => a + h.count, 0) + PEN.animals(), care = out('feed_herd') + (STX() ? 0 : out('muck_pens')), fed = S.res.food > 0;
+  const H = D.hb.herds, fed = S.res.food > 0;
   const wild = S.herds.filter(h => h.count && h.tame < H.domesticAt);
   for (const h of S.herds) {
     if (!h.count) continue; const d = herdDef(h);
-    h.health = clamp(h.health + (!fed ? -8 : care * H.careNeedPer >= animals ? 2 : -2), 10, 100);
+    const at = HAB.placeOf(h); h.health = clamp(h.health + (!fed ? -8 : cared[at].ok ? 2 : -2), 10, 100);
     if (d.band && !isJuvenile(h) && strainRoll(d.band, 'The ' + d.label + ' herd', v => { h.health = Math.max(10, h.health - v); }, 7) && d.band === 'volatile') { gainQuirk(h, 'animal', 'The ' + d.label + ' herd'); breakout(h, d); }   // v0.175, v0.181
     if (h.yg) HK.tidyYoung(h); const grown = HK.adultsOf(h);   // v0.330: young ones wait until they're grown
-    if (grown >= 2 && h.health > 50 && d.fertile !== false && penUsed() + d.size <= penSpace() && !(h.cap && h.extra !== 'eat' && h.count >= h.cap)) { const br = 1 + out('breed_animals') * 0.3, b = grown * H.birthRate * d.fertility * br; const nb = Math.floor(b) + (rand() < b % 1 ? 1 : 0);
+    if (grown >= 2 && h.health > 50 && d.fertile !== false && HAB.free(at) >= d.size && !(h.cap && h.extra !== 'eat' && h.count >= h.cap)) { const br = 1 + out('breed_animals') * 0.3, b = grown * H.birthRate * d.fertility * br; const nb = Math.floor(b) + (rand() < b % 1 ? 1 : 0);
       if (nb) { h.count += nb; bump('herdBirths', nb); try { herdGenerations(h, nb); } catch (e) {} if (h.favor) { const B = D.hb.breeding; h.traits = h.traits || {}; h.traits[h.favor] = Math.min(B.shiftCap, (h.traits[h.favor] || 0) + B.shiftPerBirth * nb * (1 + out('breed_animals') * (B.breederBoost - 1))); } } }
     if (h.cap && h.extra === 'eat' && h.count > h.cap) { const n = h.count - h.cap, f = HK.foodOf(h, n); h.count = h.cap; HK.tidyYoung(h); S.res.food += f; S.meatToday = (S.meatToday || 0) + f; h.lastCull = n; }
-    if (h.health <= 15 && rand() < 0.2) { h.count--; const cv = Math.floor(care * H.careNeedPer); log('One of the ' + d.label.toLowerCase() + (h.src === 'earth' ? '' : 's') + ' died in the pens. ' + (!fed ? 'We ran out of food.' : 'Care covers ' + cv + ' of ' + animals + ' animals: each carer looks after about ' + H.careNeedPer + ' (Feeding the herds or Mucking out pens; ' + slots('husbandry') + ' working spots in the bays).'), 'bad'); }
+    if (h.health <= 15 && rand() < 0.2) { h.count--; const Q = cared[at]; log('One of the ' + d.label.toLowerCase() + (h.src === 'earth' ? '' : 's') + ' died in the ' + HAB.kind(at).place.toLowerCase() + '. ' + (!fed ? 'We ran out of food.' : 'Care there covers ' + Math.floor(Q.got) + ' of ' + Q.n + ' animals: each carer looks after about ' + H.careNeedPer + ' (' + HAB.kind(at).crew.map(d => D.duty[d].label).join(' or ') + ').'), 'bad'); }
     if (wild.includes(h)) { h.tame = Math.min(1, h.tame + out('tame_specimen') * H.tamePerOutput * d.tame / (1 + d.temper * 0.3) / wild.length);
       if (h.tame >= H.domesticAt) log('The ' + d.label + ' herd is domesticated. They breed in the pens, work, and some could become pets.', 'good'); }
   }
@@ -1753,7 +1755,7 @@ function canCross(aId, bId) {
   if (a.tame < D.hb.herds.domesticAt || b.tame < D.hb.herds.domesticAt) return 'Both need to be domesticated first.';
   const rel = relation(a, b); if (rel === 'none') return 'Different body classes (' + baseDef(a).cls + ' and ' + baseDef(b).cls + ') cannot interbreed. A gene lab might, later.';
   if (a.src === b.src && a.sp === b.sp) return 'The same kind: they breed on their own, or make them a breeding pair.';
-  if (penUsed() + Math.round((baseDef(a).size + baseDef(b).size) / 2) > penSpace()) return 'No room in the pens.';
+  { const L = [...new Set(HAB.homesOf(a).concat(HAB.homesOf(b)))], w = HAB.roomWhy({ src: 'hybrid', sp: '', count: 0, hybrid: { home: L } }, Math.round((baseDef(a).size + baseDef(b).size) / 2)); if (w) return w; }
   if (LST() && labBusy() >= labSlots()) return 'Every lab slot is busy (' + labBusy() + ' of ' + labSlots() + '). Wait for one to finish, build another mutation lab, or upgrade one to Mk III.';
   return afford(D.hb.breeding.cross.cost);
 }
@@ -1772,7 +1774,7 @@ function labJobsDay() {   // embryo check → gestation → born (a youngster), 
     if (j.kind === 'fert') { S.labJobs = S.labJobs.filter(x => x !== j); const W = D.hb.breeds.work; if (rand() < W.chance) makeFertile(j.key, 'Gene-lab work'); else log('🧬 Gene-lab work on the ' + j.label.toLowerCase() + ' line didn’t take. It can be tried again.', 'info'); continue; }
     if (j.stage === 'embryo') { const took = rand() <= (j.splice ? spliceOdds() : crossOdds(j.a, j.b)); if (!took) { S.labJobs = S.labJobs.filter(x => x !== j); labResult(j, 'The embryo didn’t take.'); log('🔬 Embryo check: the ' + j.label + ' cross did not take this time.', 'bad'); continue; }
       j.fertile = rand() < fertileOdds(j.a, j.b); j.stage = 'gestation'; j.since = S.t; j.until = S.t + gestDays(j.size) * DAY; log('🔬 Embryo check: the ' + j.label + ' cross took' + (j.fertile ? ', and it looks fertile' : '') + '. Born in about ' + gestDays(j.size) + ' days.', 'good'); continue; }
-    if (j.stage === 'gestation') { S.labJobs = S.labJobs.filter(x => x !== j); const n0 = S.herds.length, e = crossBirth(j.a, j.b, true, !!j.fertile, !!j.splice, juvDays(j.size)); if (e) { labResult(j, 'It couldn’t be born: a parent herd is gone.'); log('🔬 The ' + j.label + ' couldn’t be born. One of its parent herds is gone.', 'alert'); continue; } labResult(j, 'Born.', 1); const h = S.herds.length > n0 ? S.herds[S.herds.length - 1] : null; if (h) { h.juvUntil = S.t + juvDays(j.size) * DAY; log('🐣 It’s a youngster for about ' + juvDays(j.size) + ' days: exposure is cheaper and gentler while it grows.', 'info'); } }
+    if (j.stage === 'gestation') { S.labJobs = S.labJobs.filter(x => x !== j); const e = crossBirth(j.a, j.b, true, !!j.fertile, !!j.splice, juvDays(j.size)); if (e) { labResult(j, 'It couldn’t be born: a parent herd is gone.'); log('🔬 The ' + j.label + ' couldn’t be born. One of its parent herds is gone.', 'alert'); continue; } labResult(j, 'Born.', 1); log('🐣 It’s a youngster for about ' + juvDays(j.size) + ' days: exposure is cheaper and gentler while it grows.', 'info'); }
   } }
 function fertileOdds(aId, bId, spl) {   // v0.178: crosses start sterile; backcrossing to a parent line and fertile parents raise the odds
   const C = D.hb.breeding.cross, F = D.hb.breeds || {}, a = S.herds.find(q => q.id === aId), b = S.herds.find(q => q.id === bId); let o = C.fertileChance; if (!a || !b) return o;
@@ -1849,7 +1851,7 @@ function SPL() { return D.hb.breeding.splice || null; }   // v0.182: gene splici
 function spliceWhy(aId, bId) { const P = SPL(); if (!P) return 'Not available.'; const a = S.herds.find(q => q.id === aId), b = S.herds.find(q => q.id === bId);
   if (!a || !b || a === b) return 'Pick two different herds.'; if (!a.count || !b.count) return 'Both herds need animals.'; if (a.tame < D.hb.herds.domesticAt || b.tame < D.hb.herds.domesticAt) return 'Both need to be domesticated first.';
   if (relation(a, b) !== 'none') return 'Same body class: crossbreed them instead.'; if (!roomOk(P.room)) return 'Needs a working ' + ((D.room[P.room] || {}).label || P.room).toLowerCase() + '.';
-  if (penUsed() + Math.round((baseDef(a).size + baseDef(b).size) / 2) > penSpace()) return 'No room in the pens.'; if (LST() && labBusy() >= labSlots()) return 'Every lab slot is busy (' + labBusy() + ' of ' + labSlots() + ').'; return afford(P.cost); }
+  { const L = [...new Set(HAB.homesOf(a).concat(HAB.homesOf(b)))], w = HAB.roomWhy({ src: 'hybrid', sp: '', count: 0, hybrid: { home: L } }, Math.round((baseDef(a).size + baseDef(b).size) / 2)); if (w) return w; } if (LST() && labBusy() >= labSlots()) return 'Every lab slot is busy (' + labBusy() + ' of ' + labSlots() + ').'; return afford(P.cost); }
 function spliceOdds() { const P = SPL(); return Math.min(P.maxOdds, P.odds + out0('mutation_trial') * P.perOutput); }
 function splice(aId, bId) { const why = spliceWhy(aId, bId); if (why) return why; const P = SPL(), A = herdDef(S.herds.find(q => q.id === aId)), B = herdDef(S.herds.find(q => q.id === bId)); pay(P.cost);
   if (LST()) { const L = LST(); S.labJobs = S.labJobs || []; S.labJobs.push({ id: S.uid++, kind: 'cross', splice: true, a: aId, b: bId, label: A.label + ' ⧓ ' + B.label.toLowerCase(), stage: 'embryo', since: S.t, until: S.t + L.embryoDays * DAY, size: Math.round((A.size + B.size) / 2) });
@@ -1862,14 +1864,16 @@ function crossBirth(aId, bId, took, fertile0, spliced, young) {   // v0.177: the
   const hyb = { label: A.label + ' × ' + B.label.toLowerCase(), size: Math.round((A.size + B.size) / 2), uses: [...new Set([...A.uses, ...B.uses])], fertility: (A.fertility + B.fertility) / 2, cls: A.cls, family: 'hybrid:' + [A.family, B.family].sort().join('+'), look, hues: [A.hues[0], B.hues[1]], hardiness: Math.max(A.hardiness || 3, B.hardiness || 3) + 1, fertile, parents: [A.label, B.label], gen: Math.max(A.gen || 1, B.gen || 1) + 1 };
   if (spliced) { hyb.label = A.label + ' ⧓ ' + B.label.toLowerCase(); hyb.spliced = true; hyb.family = 'hybrid:' + [A.family, B.family].sort().join('⧓'); }   // v0.182: a splice is its own family
   const line = S.genes['hybrid:' + hyb.family]; if (line && line.hybrid) { hyb.label = line.label === line.hybrid.label ? line.label : hyb.label; hyb.gen = Math.max(hyb.gen, line.hybrid.gen || 2); }   // v0.300: another of a line we already have keeps the line's name
-  const h = { id: S.uid++, src: 'hybrid', sp: hyb.family, count: 1, tame: 1, health: 90, hybrid: hyb }; S.herds.push(h);
+  const h = { id: S.uid++, src: 'hybrid', sp: hyb.family, count: 1, tame: 1, health: 90, hybrid: hyb };
   { const ga = herdGenome(a), gb = herdGenome(b), lin = {}; for (const [g0, w] of [[ga, 0.5], [gb, 0.5]]) for (const k in g0.lineage || {}) lin[k] = Math.round(((lin[k] || 0) + g0.lineage[k] * w) * 10) / 10;   // v0.174: the cross's genome from both lines
     const G = newGenome(lin); for (const k in LOOKG) G.looks[k] = [ga.looks[k][rand() < 0.5 ? 0 : 1], gb.looks[k][rand() < 0.5 ? 0 : 1]]; G.born = inheritBorn([tiersOfHerd(a), tiersOfHerd(b)]); h.genome = G; }
   { const gh = herdGenome(h); gh.parents = [{ id: a.id, label: A.label }, { id: b.id, label: B.label }]; }   // v0.176: the family tree remembers which lines made it
   if (!line) S.genes['hybrid:' + hyb.family] = { kind: 'hybrid', line: 1, label: hyb.label, hybrid: JSON.parse(JSON.stringify(hyb)), day: Math.floor(S.t / DAY) }; else if (fertile && line.hybrid) line.hybrid.fertile = true;   // v0.300: a sterile cross never spoils a fertile line
   log('A ' + hyb.label.toLowerCase() + ' was born. Hardier than either parent' + (fertile ? ', and fertile: a new breed could start here.' : ', but sterile, like a mule.'), 'good');
-  const mate = lineMate(h); if (mate) { mergeHerd(h, mate); if (young) HK.addYoung(mate, 1, S.t + young * DAY); log('It joined the other ' + herdDef(mate).label.toLowerCase() + ' in the pens (' + mate.count + ' now).', 'info'); } return '';
+  if (young) h.juvUntil = S.t + young * DAY; const h1 = HAB.arrive(h, hyb.label); if (h1) crossJoins(h1); return '';
 }
+function crossJoins(h) {   // a newborn of a line we already have joins it, if they can share a place
+  const mate = lineMate(h); if (!mate || (HAB.placeOf(mate) !== HAB.placeOf(h) && HAB.free(HAB.placeOf(mate)) < h.count * herdDef(h).size)) return; const t = h.juvUntil, n = h.count; mergeHerd(h, mate); if (t && t > S.t && !(mate.juvUntil > S.t)) HK.addYoung(mate, n, t); log('It joined the other ' + herdDef(mate).label.toLowerCase() + ' (' + mate.count + ' now).', 'info'); }
 /* v0.300: animals of one crossbred line that match (same fertility, same changes) live as one herd, so they can breed */
 function sameChanges(a, b) { const s = h => JSON.stringify([tiersOfHerd(h), herdGenome(h).born || {}].map(o => Object.entries(o).filter(([, v]) => v).sort())); return s(a) === s(b); }
 function lineMate(h) { return S.herds.find(q => q !== h && q.count && q.src === 'hybrid' && h.src === 'hybrid' && q.sp === h.sp && !!q.hybrid.fertile === !!h.hybrid.fertile && (q.breed || '') === (h.breed || '') && !h.name && sameChanges(q, h)) || null; }
@@ -1956,10 +1960,10 @@ function cloneDay() {
     if (j.queued || S.t < j.done) continue;
     const [kind, id] = [j.key.slice(0, j.key.indexOf(':')), j.key.slice(j.key.indexOf(':') + 1)];
     if (kind === 'earth' || kind === 'sp' || kind === 'hybrid' || kind === 'breed' || kind === 'herd') {
-      const h0 = j.snap || HK.sampleHerd(j.key); if (!h0) { S.cloneJobs = S.cloneJobs.filter(x => x !== j); continue; } const need = 2 * herdDef(h0).size; if (penUsed() + need > penSpace()) continue;   // waits for pen room
-      const h = HK.grow(j.key, j.snap, D.hb.genes.animal.count);
+      const h0 = j.snap || HK.sampleHerd(j.key); if (!h0) { S.cloneJobs = S.cloneJobs.filter(x => x !== j); continue; } const need = 2 * herdDef(h0).size; { const w = HAB.roomWhy(h0, need); if (w) { if (!j.said) { j.said = true; log('The cloning lab has ' + j.label.toLowerCase() + ' ready, but there’s nowhere to put them. ' + w + ' They can wait in the tank.', 'alert'); } continue; } }   // waits for pen room
+      const h = HK.grow(j.key, j.snap, D.hb.genes.animal.count); if (h) placed(h, D.hb.genes.animal.count);
       if (h && h.src === 'hybrid' && !h.hybrid.fertile && D.hb.breeds && rand() < D.hb.breeds.cloneFertile) makeFertile('hybrid:' + h.sp, 'A copying error in the tank');
-      log('The cloning lab finished: ' + j.label.toLowerCase() + ' ×' + D.hb.genes.animal.count + ' in the pens.', 'good');
+      log('The cloning lab finished: ' + j.label.toLowerCase() + ' ×' + D.hb.genes.animal.count + (h ? ', in the ' + HAB.kind(HAB.placeOf(h)).place.toLowerCase() : '') + '.', 'good');
     } else if (kind === 'person' || kind === 'monster') {
       const g = S.genes[j.key], nid = 'c' + S.uid++;
       const B = JSON.parse(JSON.stringify(g.base)); if (!B.species && P(g.pid) && P(g.pid).species) B.species = P(g.pid).species;   // v0.87: a clone is of the same people
@@ -3263,7 +3267,7 @@ function addDecor(uid, what) {
 }
 function removeDecor(uid, i) {
   const r = S.rooms.find(q => q.uid === uid); if (!r || !r.decor || !r.decor[i]) return 'Nothing there.';
-  const e = r.decor[i]; if (e.fish) { const h = herdFor(e.fish.src, e.fish.sp); h.count += D.decItem.aquarium.fish; }
+  const e = r.decor[i]; if (e.fish) { const h = herdFor(e.fish.src, e.fish.sp); h.count += D.decItem.aquarium.fish; placed(h, D.decItem.aquarium.fish); }
   r.decor.splice(i, 1); return '';
 }
 function decorValue(r) { return (r.decor || []).reduce((a, e) => a + (e.trophy ? D.dec.trophyMorale : D.decItem[e.item] ? D.decItem[e.item].morale : 0), 0); }
@@ -5200,8 +5204,8 @@ function canHerdDown(herdId, cid, n) {
 function herdDown(herdId, cid, n) { const why = canHerdDown(herdId, cid, n); if (why) return why; bump('shippedDown'); const c = colonyById(cid), h = S.herds.find(q => q.id === herdId); n = Math.floor(n);
   c.herds = c.herds || []; h.count -= n; intoHerds(c.herds, h, n); clog(c, n + ' ' + herdDef(h).label.toLowerCase() + ' came down from the Gale.'); log(n + ' ' + herdDef(h).label.toLowerCase() + ' went down to ' + c.name + '.', 'info'); return ''; }
 function herdUp(cid, herdId, n) { const c = colonyById(cid), h = c && (c.herds || []).find(q => q.id === herdId); n = Math.floor(n);
-  if (!c || !colonyHere(c)) return 'The Gale has to be in that system.'; if (!h || !(n > 0) || h.count < n) return 'Not that many.'; if (penSpace() - penUsed() < n * herdDef(h).size) return 'No room in the Gale’s pens.';
-  h.count -= n; intoHerds(S.herds, h, n); c.herds = c.herds.filter(q => q.count > 0); clog(c, n + ' ' + herdDef(h).label.toLowerCase() + ' went up to the Gale.'); return ''; }
+  if (!c || !colonyHere(c)) return 'The Gale has to be in that system.'; if (!h || !(n > 0) || h.count < n) return 'Not that many.'; { const w = HAB.roomWhy(Object.assign({}, h, { count: 0 }), n * herdDef(h).size); if (w) return w; }
+  h.count -= n; { const u = intoHerds(S.herds, h, n); if (u.count === n) { delete u.at; delete u.pick; } placed(u, n); } c.herds = c.herds.filter(q => q.count > 0); clog(c, n + ' ' + herdDef(h).label.toLowerCase() + ' went up to the Gale.'); return ''; }
 function colonyHerdDay(c, work) {
   const A = CA(); if (!A || !D.hb) return; c.herds = (c.herds || []).filter(h => h.count > 0); const H = D.hb.herds, pl = planetById(c.planet);
   const ranchers = work.filter(p => p.cjob === 'rancher'), care = ranchers.reduce((a, p) => a + Math.max(0.5, effSkill(p, 'animal_care')), 0), pens = colPens(c);
@@ -5861,8 +5865,8 @@ function herdGift(hid, n) {   // what a gift of animals from this herd looks lik
   const spec = h.src === 'hybrid' ? cleanSpec(h.hybrid, true) : cleanSpec(speciesById(h.sp)); if (!spec) return null;
   return { kind: 'animals', sp: h.sp, n, hsrc: h.src, spec }; }
 function giftableHerds() { return (S.herds || []).filter(h => h.count > 0 && (h.src === 'earth' ? !!(D.earth && D.earth[h.sp]) : h.src === 'hybrid' ? !!h.hybrid : !!speciesById(h.sp))); }   // v0.137: live animals travel between ships and stations
-function animalRoom(sp, n, g) { if (alienGift(g)) { const sz = (g.spec && g.spec.size) || 1, lb = String((g.spec && (g.spec.name || g.spec.label)) || 'animals').toLowerCase(); return penSpace() - penUsed() >= sz * n ? '' : 'No pen room for ' + n + ' ' + lb + ': build or upgrade a husbandry bay.'; }
-  const e = D.earth && D.earth[sp]; if (!e) return 'Unknown animal.'; const sz = (herdDef({ src: 'earth', sp }) || {}).size || 1; return penSpace() - penUsed() >= sz * n ? '' : 'No pen room for ' + n + ' ' + e.label.toLowerCase() + ': build or upgrade a husbandry bay.'; }
+function animalRoom(sp, n, g) { if (alienGift(g)) { const sz = (g.spec && g.spec.size) || 1, lb = String((g.spec && (g.spec.name || g.spec.label)) || 'animals').toLowerCase(); return HAB.roomWhy(g.hsrc === 'hybrid' ? { src: 'hybrid', sp: g.sp, count: 0, hybrid: Object.assign({ parents: [] }, g.spec) } : { src: g.hsrc || 'wild', sp: g.sp, count: 0 }, sz * n); }
+  const e = D.earth && D.earth[sp]; if (!e) return 'Unknown animal.'; const sz = (herdDef({ src: 'earth', sp }) || {}).size || 1; return HAB.roomWhy(herdLike('earth', sp), sz * n); }
 function takeGift(g) { const c = giftStore(g); if (c) { c.res[g.res] -= g.n; return; } if (g.kind === 'goods') { cargo()[g.good] = Math.max(0, (cargo()[g.good] || 0) - g.n); if (!cargo()[g.good]) delete cargo()[g.good]; return; } if (g.kind === 'animals') { const h = giftHerd(g); if (h) h.count = Math.max(0, h.count - g.n); return; } if (g.kind === 'res') S.res[g.res] -= g.n; else if (g.kind === 'credits') econ().treasury -= g.n; else if (g.kind === 'embryos') S.vault[g.sp] -= g.n; }
 function putGift(g) { if (g && g.kind === 'craft') { const e = takeCraftPack(g.pack, 'a fleet ship'); if (e) ferryHomeless(g.pack); return; } const c = giftStore(g); if (c) { c.res[g.res] = (c.res[g.res] || 0) + g.n; return; } if (g.kind === 'goods') { cargo()[g.good] = (cargo()[g.good] || 0) + g.n; return; } if (g.kind === 'animals') { if (alienGift(g)) { if (g.hsrc !== 'hybrid' && !speciesById(g.sp) && g.spec) { S.xfauna = S.xfauna || {}; S.xfauna[g.sp] = cleanSpec(g.spec); } const h = herdFor(g.hsrc, g.sp); if (g.hsrc === 'hybrid' && !h.hybrid && g.spec) h.hybrid = cleanSpec(g.spec, true); h.count += g.n; return; } herdFor('earth', g.sp).count += g.n; return; } if (g.kind === 'res') S.res[g.res] = (S.res[g.res] || 0) + g.n; else if (g.kind === 'credits') econ().treasury += g.n; else if (g.kind === 'embryos') { S.vault = S.vault || {}; S.vault[g.sp] = (S.vault[g.sp] || 0) + g.n; } }
 function giftText(g) {

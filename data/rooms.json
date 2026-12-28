@@ -129,8 +129,8 @@
    "parts": 10
   },
   "notes": "Fish and algae; uses water.",
-  "about": "Fish and algae: food on its own.",
-  "staffTip": "Fish tank crew add more food."
+  "about": "Tanks for anything that swims, with breeding tanks, just like a husbandry bay. The fish and algae that grow here feed the ship a little on their own.",
+  "staffTip": "Fish tank crew add more food and look after the animals in the tanks."
  },
  {
   "id": "arboretum",

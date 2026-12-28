@@ -20,7 +20,7 @@ function make(C) {
   function rooms() {   // each lab in a line: what it does, what's in use, how to get more
     const n = t => C.okRooms(t).length, S = C.S, growing = (S.cloneJobs || []).filter(j => !j.queued).length, waiting = (S.cloneJobs || []).length - growing;
     return [
-      { id: 'husbandry', does: 'Pens for your herds. They breed here.', n: n('husbandry'), use: C.penUsed(), of: C.penSpace(), unit: 'pen space', more: 'Build more, or upgrade one.' },
+      ...C.habitat().KINDS().map(k => { const K = C.habitat().kind(k); return { id: K.room, does: { land: 'Pens for your herds. They breed here.', water: 'Tanks for anything that swims. They breed here, and the fish and algae feed the ship.', air: 'Room to fly. They breed here.' }[k], n: n(K.room), use: C.habitat().used(k), of: C.habitat().space(k), unit: K.space, more: 'Build more, or upgrade one.' }; }),
       { id: 'xeno_lab', does: 'Holds and studies wild animals. Studying fills in the Codex.', n: n('xeno_lab'), use: C.heldTotal(), of: C.holdCap(), unit: 'places', more: 'Build more.' },
       { id: 'mutation_lab', does: 'Exposures, crosses, splices and fertility work on animals.', n: n('mutation_lab'), use: C.labBusy(), of: n('mutation_lab') ? jobSlots() : 0, unit: 'jobs', more: 'Each lab runs 2 jobs, or 3 at Mk III. Exposures don’t use one.' },
       { id: 'cloning_lab', does: 'Grows clones of animals and people from the DNA vault.', n: n('cloning_lab'), use: growing, of: cloneTanks(), unit: 'tanks', note: waiting ? waiting + ' waiting' : '', more: 'Each lab grows 1 at Mk I, 2 at Mk II, 3 at Mk III.' },
@@ -29,7 +29,7 @@ function make(C) {
 
   /* ---------- the next generation ---------- */
   function generation(id) { const h = herd(id); if (!h || !h.count) return null; const g = C.herdGenome(h), d = C.herdDef(h), need = Math.max(2, h.count), have = Math.min(need, g.genBirths || 0);
-    const why = d.fertile === false ? 'They’re sterile, so there won’t be one.' : h.count < 2 ? 'One animal can’t breed alone.' : h.cap && h.extra !== 'eat' && h.count >= h.cap ? 'Stopped: the herd is at the limit you set. Raise it, or slaughter the extras.' : C.penUsed() + d.size > C.penSpace() ? 'Stopped: the pens are full.' : h.health <= 50 ? 'Stopped: they’re not well enough to breed.' : '';
+    const why = d.fertile === false ? 'They’re sterile, so there won’t be one.' : h.count < 2 ? 'One animal can’t breed alone.' : h.cap && h.extra !== 'eat' && h.count >= h.cap ? 'Stopped: the herd is at the limit you set. Raise it, or slaughter the extras.' : C.habitat().free(C.habitat().placeOf(h)) < d.size ? 'Stopped: the ' + C.habitat().kind(C.habitat().placeOf(h)).place.toLowerCase() + ' are full.' : h.health <= 50 ? 'Stopped: they’re not well enough to breed.' : '';
     const rate = why ? 0 : h.count * C.D.hb.herds.birthRate * d.fertility * (1 + C.output('breed_animals') * 0.3); return { gen: g.gen || 0, have, need, why, days: rate ? Math.max(1, Math.ceil((need - have) / rate)) : null }; }
 
   /* ---------- the freezer: herd animals, kept exactly as they are ---------- */
@@ -38,11 +38,11 @@ function make(C) {
   function freeze(id, n) { const why = freezeWhy(id, n); if (why) return why; const h = herd(id); n = Math.floor(+n); const k = clone(h); delete k.count; cold().push({ id: C.S.uid++, h: k, n, at: C.S.t, label: C.name(h) }); h.count -= n; C.log('❄ ' + n + ' of the ' + C.name(h) + ' went into the freezer, just as they are.', 'info'); return ''; }
   function coldHerd(c, n) { return Object.assign(clone(c.h), { count: n || c.n }); }
   const thawCost = n => { const o = {}; for (const k in F().thaw) o[k] = F().thaw[k] * n; return o; };
-  function thawWhy(cid, n) { const c = cold().find(x => x.id === +cid); n = Math.floor(+n || 0); if (!c) return 'Not in the freezer.'; if (n < 1 || n > c.n) return 'Thaw between 1 and ' + c.n + '.'; if (C.penUsed() + C.herdDef(coldHerd(c, n)).size * n > C.penSpace()) return 'No room in the pens for ' + n + '.'; return C.afford(thawCost(n)); }
+  function thawWhy(cid, n) { const c = cold().find(x => x.id === +cid); n = Math.floor(+n || 0); if (!c) return 'Not in the freezer.'; if (n < 1 || n > c.n) return 'Thaw between 1 and ' + c.n + '.'; { const w = C.habitat().roomWhy(Object.assign(coldHerd(c, n), { count: 0 }), C.herdDef(coldHerd(c, n)).size * n); if (w) return w; } return C.afford(thawCost(n)); }
   function thaw(cid, n) { const why = thawWhy(cid, n); if (why) return why; const S = C.S, c = cold().find(x => x.id === +cid); n = Math.floor(+n); C.pay(thawCost(n)); const h0 = coldHerd(c, n), same = q => q.src === h0.src && q.sp === h0.sp && (q.breed || '') === (h0.breed || '') && (q.name || '') === (h0.name || '') && (!h0.hybrid || !!q.hybrid.fertile === !!h0.hybrid.fertile) && C.sameChanges(q, h0) && JSON.stringify(C.herdGenome(q).born || {}) === JSON.stringify(C.herdGenome(h0).born || {});
     const home = S.herds.find(q => q.id === h0.id && same(q)) || S.herds.find(q => q.count && same(q)); if (h0.juvUntil) h0.juvUntil += S.t - c.at;
-    if (home) { if (!home.count) { home.health = h0.health; home.tame = h0.tame; } home.count += n; } else { const old = S.herds.find(q => q.id === h0.id); if (old && !old.count) S.herds.splice(S.herds.indexOf(old), 1); else if (old) h0.id = S.uid++; S.herds.push(h0); }
-    c.n -= n; if (!c.n) S.cold = S.cold.filter(x => x !== c); C.log('❄ ' + n + ' ' + c.label + ' thawed and back in the pens.', 'good'); return ''; }
+    if (home) { if (!home.count) { home.health = h0.health; home.tame = h0.tame; } home.count += n; C.habitat().settle(home, true); } else { h0.at = C.habitat().fit(Object.assign({}, h0, { count: 0 }), C.herdDef(h0).size * n) || h0.at;  const old = S.herds.find(q => q.id === h0.id); if (old && !old.count) S.herds.splice(S.herds.indexOf(old), 1); else if (old) h0.id = S.uid++; S.herds.push(h0); }
+    c.n -= n; if (!c.n) S.cold = S.cold.filter(x => x !== c); C.log('❄ ' + n + ' ' + c.label + ' thawed and back with the herds.', 'good'); return ''; }
   return { dose, give, perDose, points, jobSlots, cloneTanks, rooms, generation, cold, coldCount, coldHerd, freezeWhy, freeze, thawWhy, thaw, thawCost, TOP };
 }
 if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.LABKIT = make;
