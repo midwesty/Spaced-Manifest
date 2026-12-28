@@ -42,7 +42,7 @@ For a night when Mat can't test or scope: many small versions in a row, each tes
 1. **Training films catalog**, real tutorials beside the joke films: running the ship, crew, colonies, stations, supplies, flying, money, labs. Replaces the narrower "Training films" item above. Tone (Mat, Dec 27): straightforward, a little goofy so they aren't a trudge. Needs from Mat first: the topic list and one approved sample film. Each film links to its Handbook page and a Take me there button.
 2. **CAM's chat, better answers.** On 30 everyday questions (Dec 27, no save loaded), CAM's first answer was clearly wrong on 6: what a ward is, promoting someone, getting metals, changing an outfit, stopping someone drinking, why a crew member left. Plan: a test list of a few hundred real questions that must land; other words for the same thing and typo tolerance; answers for everything built since v0.281; "why" answers that read the save (why a colony is hungry, why a craft can't launch); follow-ups ("how do I fix that?"); "did you mean" instead of a wrong guess; a list of questions CAM missed that Mat can copy out. No outside AI in the first pass.
 
-## Next fix pass (Mat's test of v0.328, Dec 28; HOLDING, not greenlit)
+## Next fix pass (Mat's test of v0.328, Dec 28; GO, Dec 28 12:17: v0.329 to v0.340)
 1. **Taps on the phone** sometimes need several tries (Mat). Suspects: the screen redraws between finger down and up, or a portrait photo being taken blocks the tap. Not confirmed.
 2. **Screens take a moment to flip** (Mat). Suspect: 3D views rebuilt on every switch.
 3. **Automatic slaughter ignores "produces more"**: `herdDay` in `js/sim.js` ("slaughter the extras" and the slaughter duty) and the colony thinning leave out `yieldMul`. Slaughter one and the pens have it right.
@@ -161,6 +161,7 @@ For a night when Mat can't test or scope: many small versions in a row, each tes
 
 ## Crew, animals and worlds
 - NPC ships: crews mingling, couples and families, people who sign on elsewhere turning up again. Traders and life events in villages.
+- **Progression pass (Mat, Dec 28):** use reasons to go back to known worlds (New life signs, and things like it) to push relays and the travel loop; unlocks tie in here.
 - **Living worlds, then terraforming (Mat's idea, Dec 28; needs its own scoping):** released animals that grow, spread, compete and adapt, with a page to follow them; then changing a world with plants, animals or a machine; then whole worlds that develop from it.
 - Peoples: taming released animals, territory over generations, their own exposure drift.
 - Animals: breed shows, exposure suits, breeding goals, more body plans, better species names, a second look at crossbreeding groups.

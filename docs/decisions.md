@@ -99,7 +99,8 @@ How to keep it:
 - 11:51: **work animals are something you choose, never a hidden bonus:** set a number from a herd, or send babies and old parents; they stay in the pens and count toward the cap, don't breed, aren't eaten, wear harder than herd animals, and the player doesn't pick where they work. **Flavor names stay** (fiber, hide); every message, log and pop-up also says what it became.
 - 12:01: **work animals are their own herd** (choose how many, they split off). Mat wants the herd list to show at a glance what each herd is for and what has a problem. He isn't sure about pets following owners everywhere; likes the Humanaquarium way (at home, taken for walks, played with).
 - 12:12: **machine animals are cyborgs:** part living animal, part machine, clearly different from AutoMachs in looks and in how they work. A tie-in with AutoMachs can come later. The rest of the plan sounds good; still HOLDING on how old saves find the new kinds and what "no downsides" means.
-- Being scoped: what work animals give, pets (giving back, freezing, cloning, where they show up). Still HOLDING.
+- 12:17: **GO for v0.329 to v0.340** as scoped in the roadmap (work animals, pets, parts, new-kind finding rule, downsides rule and all). One push per version as each passes; no planned stops; one test list at the end, phone first. The color push (v0.341) waits for a mockup he approves. *Replaces* every "HOLDING" line above.
+- **Progression:** new life on worlds already scanned is the kind of thing that sends players back out and makes relays worth building. Use it in the progression pass.
 - Earlier note, now settled above: an aviary for flyers. Later idea: released animals that live on, and terraforming whole worlds.
 
 ### Dec 27, 2026, 16:47 (look approved; HOLDING on order)
