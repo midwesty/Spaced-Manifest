@@ -1,4 +1,4 @@
-/* SPACED: Manifest — Hot Dose at the table (v0.219). Toy figures of everyone playing stand on a round lab table; doses make them
+/* SPACED: Manifest — Hot Dose at the table (v0.219; its look is js/hotdoselook.js since v0.341). Toy figures of everyone playing stand on a round lab table; doses make them
    bubble, swell and change (the same mutation looks as the crew), and a Volatile player becomes a Monster. Canisters sit in the
    middle, numbered; each player's tools lie in front of them, every one its own shape. Everything also runs from the panel's
    lists (keyboard and screen reader, no timing). Rules are js/hotdose.js. */
@@ -9,21 +9,13 @@ const logOpen = () => { try { return localStorage.getItem('sm-logopen') !== '0';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const calm = () => document.body.classList.contains('calm') || (root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const hx = c => parseInt(String(c || '#888888').slice(1), 16);
-function labelSprite(text, opts) { opts = opts || {}; const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
-  x.fillStyle = opts.bg || '#000000b0'; x.beginPath(); x.roundRect ? x.roundRect(2, 2, 252, 60, 14) : x.rect(2, 2, 252, 60); x.fill(); x.fillStyle = opts.fg || '#ffffff'; x.font = 'bold 26px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, 33, 244);
+function labelSprite(text, opts) { opts = opts || {}; const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.scale(2, 2);
+  x.font = '700 26px "Barlow Semi Condensed", system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; const tw = Math.min(252, x.measureText(text).width + 26);   // the backing is only as wide as the words
+  x.fillStyle = opts.bg || '#0b0e14d0'; x.beginPath(); x.roundRect ? x.roundRect(128 - tw / 2, 8, tw, 48, 9) : x.rect(128 - tw / 2, 8, tw, 48); x.fill(); x.fillStyle = opts.fg || '#ffffff'; x.fillText(text, 128, 33, 240);
   const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true })); s.scale.set(opts.w || 0.32, (opts.w || 0.32) / 4, 1); s.renderOrder = 5; return s; }
-const toon = c => new T.MeshToonMaterial({ color: c }), glowM = c => new T.MeshBasicMaterial({ color: c });
+const HL = root.HDLOOK, LK = root.LOOK, TOOLS3D = HL ? HL.TOOLS : {};
+const glowM = c => LK.glow(c);
 function mesh(geo, mat, pos, rot) { const m = new T.Mesh(geo, mat); if (pos) m.position.set(pos[0], pos[1], pos[2]); if (rot) m.rotation.set(rot[0], rot[1], rot[2]); return m; }
-/* the lab tools: each its own shape (so they read without colour) */
-const TOOLS3D = {
-  wand: g => { g.add(mesh(new T.CylinderGeometry(0.008, 0.01, 0.12, 6), toon(0x3a3f4a), [0, 0.01, 0], [0, 0, Math.PI / 2])); g.add(mesh(new T.SphereGeometry(0.018, 8, 6), glowM(0x7fd3ff), [0.065, 0.01, 0])); },
-  syringe: g => { g.add(mesh(new T.CylinderGeometry(0.012, 0.012, 0.08, 8), toon(0xe8f0ff), [0, 0.012, 0], [0, 0, Math.PI / 2])); g.add(mesh(new T.CylinderGeometry(0.002, 0.002, 0.04, 4), toon(0x999999), [0.06, 0.012, 0], [0, 0, Math.PI / 2])); g.add(mesh(new T.BoxGeometry(0.01, 0.03, 0.03), toon(0x4caf50), [-0.045, 0.012, 0])); },
-  tongs: g => { for (const s of [-1, 1]) g.add(mesh(new T.BoxGeometry(0.11, 0.006, 0.008), toon(0xb0b8c0), [0, 0.006, s * 0.008], [0, s * 0.12, 0])); },
-  gun: g => { g.add(mesh(new T.BoxGeometry(0.09, 0.035, 0.03), toon(0xd8602a), [0, 0.03, 0])); g.add(mesh(new T.BoxGeometry(0.025, 0.05, 0.025), toon(0x3a3f4a), [-0.025, 0.0, 0])); g.add(mesh(new T.CylinderGeometry(0.006, 0.006, 0.04, 6), toon(0x999999), [0.06, 0.03, 0], [0, 0, Math.PI / 2])); },
-  apron: g => { const m = mesh(new T.BoxGeometry(0.09, 0.008, 0.07), toon(0x5a6070), [0, 0.004, 0]); g.add(m); g.add(mesh(new T.TorusGeometry(0.02, 0.004, 4, 8, Math.PI), toon(0x5a6070), [0, 0.006, -0.04], [Math.PI / 2, 0, 0])); },
-  siphon: g => { g.add(mesh(new T.TorusGeometry(0.03, 0.006, 6, 12, Math.PI * 1.3), toon(0x7a4ad8), [0, 0.03, 0])); g.add(mesh(new T.CylinderGeometry(0.012, 0.012, 0.02, 8), toon(0x3a3f4a), [0.03, 0.01, 0])); },
-  shaker: g => { g.add(mesh(new T.CylinderGeometry(0.02, 0.025, 0.06, 8), toon(0xd8c040), [0, 0.03, 0])); g.add(mesh(new T.ConeGeometry(0.02, 0.02, 8), toon(0xb0b8c0), [0, 0.07, 0])); },
-  kit: g => { g.add(mesh(new T.BoxGeometry(0.07, 0.03, 0.05), toon(0xf0f0f0), [0, 0.015, 0])); g.add(mesh(new T.BoxGeometry(0.02, 0.031, 0.006), toon(0xd02020), [0, 0.016, 0])); g.add(mesh(new T.BoxGeometry(0.006, 0.031, 0.02), toon(0xd02020), [0, 0.016, 0])); } };
 
 function open(o) {   // o: { host, G (HD.newGame), me (player id or null to watch), looks: { id: look }, ML, ui: { announce, sound, toast }, onEnd(G), onLeave(G), send (fleet: actions), npcDelay }
   const HD = root.HD, G = o.G, H = G.H, ML = o.ML;
@@ -34,10 +26,9 @@ function open(o) {   // o: { host, G (HD.newGame), me (player id or null to watc
   let r; try { r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: !!o.inRoom }); } catch (e) { el.remove(); o.ui.toast('This device can’t show the table.'); return null; }
   r.setPixelRatio(root.GFXPR ? root.GFXPR() : Math.min(2, root.devicePixelRatio || 1)); r.setClearColor(0x0a0d14, o.inRoom ? 0 : 1);
   const fxEl = el.querySelector('.hdfx'), tipEl = el.querySelector('.hdtip'), cardsEl = el.querySelector('#hdcards');
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(40, 1, 0.01, 30); scene.add(new T.HemisphereLight(0xffffff, 0x203040, 0.9)); const L1 = new T.DirectionalLight(0xffffff, 0.7); L1.position.set(0.6, 3, 1); scene.add(L1);
-  // the lab table
-  const RAD = 0.75; if (!o.inRoom) { scene.add(mesh(new T.CylinderGeometry(RAD, RAD * 0.95, 0.06, 40), toon(0x2a3340), [0, -0.03, 0])); scene.add(mesh(new T.TorusGeometry(RAD, 0.02, 6, 48), toon(0x8fa0b0), [0, 0, 0], [Math.PI / 2, 0, 0])); }   // v0.240: in the Game Room the room's own card table is the lab table
-  scene.add(mesh(new T.CylinderGeometry(0.24, 0.24, 0.012, 32), toon(0x1a2028), [0, 0.006, 0])); { const ring = mesh(new T.TorusGeometry(0.24, 0.006, 4, 40), glowM(0x3ac0ff), [0, 0.013, 0], [Math.PI / 2, 0, 0]); scene.add(ring); }
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(40, 1, 0.01, 30), LIGHTS = HL.light(scene, r, !!o.inRoom), FXS = HL.Effects(scene, LIGHTS);
+  const RAD = 0.75, TABLE = HL.table(scene, G.players.length, RAD, !!o.inRoom);   // v0.341: a steel lab top; in the Game Room it lies over the card table
+  const turnRing = new T.Group(); turnRing.add(mesh(new T.TorusGeometry(0.105, 0.0035, 8, 48), LK.glow(0xf4e6c6), [0, 0, 0], [Math.PI / 2, 0, 0]), mesh(new T.CircleGeometry(0.105, 40), LK.glow(0xf4e6c6, 0.16), [0, 0, 0], [-Math.PI / 2, 0, 0])); turnRing.position.y = 0.004; scene.add(turnRing);
   const FIG = 0.26, seats = new Map(), N = G.players.length, meIdx = Math.max(0, G.players.findIndex(p => p.id === o.me));
   G.players.forEach((p, i) => { const a = Math.PI / 2 + (i - meIdx) * (Math.PI * 2 / N), x = Math.cos(a) * (RAD - 0.14), z = Math.sin(a) * (RAD - 0.14); const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = -a - Math.PI / 2; scene.add(g);
     const tag = labelSprite(p.name, { w: 0.24 }); tag.position.set(0, 0.5, 0); g.add(tag); const tools = new T.Group(); tools.position.set(0, 0, 0.12); g.add(tools);
@@ -49,8 +40,8 @@ function open(o) {   // o: { host, G (HD.newGame), me (player id or null to watc
     x.fillStyle = p.out ? '#d0302a' : k >= 0.8 ? '#e0402a' : k >= 0.5 ? '#e0a03a' : '#4caf50'; const hgt = 80 * k; x.fillRect(9, 88 - hgt, 14, hgt); for (let i = 1; i < n; i++) { x.fillStyle = '#ffffff40'; x.fillRect(9, 88 - 80 * i / n, 14, 1); }
     S.vial.material.map.needsUpdate = true; }
   function mutsOf(p) { const m = {}; for (const z in p.zones) m[z] = { type: p.zones[z].type, tier: p.zones[z].tier }; if (p.out) for (const z of ['head', 'torso', 'arms', 'legs']) { if (!m[z]) { const t = Object.keys(p.muts)[0] || 'parasitic'; m[z] = { type: t, tier: 3 }; } else m[z].tier = 3; } return m; }
-  function build(p) { const S = seats.get(p.id); if (S.fig) S.g.remove(S.fig); const f = root.V3D.person((o.looks || {})[p.id] || {}, mutsOf(p), ML); f.scale.setScalar(FIG * (p.out ? 1.35 : 1)); S.g.add(f); S.fig = f; S.monster = p.out; if (o.onBody) try { o.onBody(p.id, mutsOf(p)); } catch (e) {}
-    if (p.out) { const aura = mesh(new T.SphereGeometry(0.16, 12, 8), new T.MeshBasicMaterial({ color: 0xd0302a, transparent: true, opacity: 0.18 }), [0, 0.22, 0]); f.add(aura); } }
+  function build(p) { const S = seats.get(p.id); if (S.fig) S.g.remove(S.fig); const f = root.V3D.person((o.looks || {})[p.id] || {}, mutsOf(p), ML); f.scale.setScalar(FIG * (p.out ? 1.35 : 1)); LK.cast(f); S.g.add(f); S.fig = f; S.monster = p.out; if (o.onBody) try { o.onBody(p.id, mutsOf(p)); } catch (e) {}
+    if (p.out) { const aura = LK.halo(0xff3a2a, 2.6, 0.5); aura.position.set(0, 0.9, -0.1); f.add(aura); } }
   function toolsFor(p) { const S = seats.get(p.id); S.tools.clear(); p.tools.forEach((id, i) => { const D0 = H.tools.find(t => t.id === id); const g = new T.Group(); (TOOLS3D[D0 && D0.shape] || TOOLS3D.kit)(g); g.position.set((i - (p.tools.length - 1) / 2) * 0.1, 0, 0); g.userData.tool = id; g.userData.owner = p.id; g.traverse(m => { m.userData.tool = id; m.userData.owner = p.id; }); S.tools.add(g); }); }
   function tagFor(p) { const S = seats.get(p.id); S.g.remove(S.tag); const gl = Object.keys(p.muts).map(t => HD.glyph(G, t)).join(''); S.tag = labelSprite((p.out ? '👹 ' : '') + p.name + ' · ' + p.strain + '/' + H.rules.volatileAt + (gl ? ' ' + gl : '') + (G.mode === 'research' ? ' · ' + p.pts + ' pts' : ''), { w: 0.24, bg: G.players[G.turn] === p && !G.over ? '#e0a03ae0' : '#000000b0', fg: G.players[G.turn] === p && !G.over ? '#000' : '#fff' }); S.tag.position.set(0, p.out ? 0.6 : 0.5, 0); S.g.add(S.tag); }
   // canisters
@@ -58,13 +49,12 @@ function open(o) {   // o: { host, G (HD.newGame), me (player id or null to watc
   function drawTray() { cans.clear(); const me = G.players.find(p => p.id === o.me); const n = G.tray.length;
     G.tray.forEach((c, i) => { const a = (i / n) * Math.PI * 2, rr = n > 1 ? 0.15 : 0; const g = new T.Group(); g.position.set(Math.cos(a) * rr, 0, Math.sin(a) * rr); cans.add(g);
       const known = me && me.seen[c.uid]; const LT = c.kind === 'dose' && known ? ML.types[c.type] || {} : null;
-      g.add(mesh(new T.CylinderGeometry(0.03, 0.03, 0.09, 12), toon(0x8a96a6), [0, 0.045, 0])); g.add(mesh(new T.CylinderGeometry(0.031, 0.031, 0.012, 12), toon(0x3a3f4a), [0, 0.095, 0]));
-      g.add(mesh(new T.CylinderGeometry(0.032, 0.032, 0.03, 12), known ? (LT ? glowM(hx(LT.glow)) : glowM(c.kind === 'stab' ? 0x4caf50 : 0x999999)) : toon(0x5a6474), [0, 0.045, 0]));
-      const lab = labelSprite((i + 1) + (known ? ' ' + (c.kind === 'dose' ? (LT.glyph || '') + ' T' + c.tier : c.kind === 'stab' ? '✚ Stab' : '○ Dud') : ''), { w: 0.2 }); lab.position.set(0, 0.16, 0); g.add(lab); }); }
+      g.add(HL.canister({ known: !!known, kind: c.kind, tier: c.tier, col: LT ? hx(LT.glow) : 0x999999 })); g.children[0].rotation.y = -a;
+      const lab = labelSprite((i + 1) + (known ? ' ' + (c.kind === 'dose' ? (LT.glyph || '') + ' T' + c.tier : c.kind === 'stab' ? '✚ Stab' : '○ Dud') : ''), { w: 0.2 }); lab.position.set(0, 0.17, 0); g.add(lab); }); }
   drawTray(); G.players.forEach(tagFor); G.players.forEach(vialDraw);
-  // a burst of glowing bubbles from a figure (shared look: the same colours as the crew's mutations)
-  function burst(pid, col, n, big) { const S = seats.get(pid); if (!S) return; if (calm()) { S.flash = 0.6; return; } S.wob = big ? 1.6 : 1;
-    for (let i = 0; i < n; i++) { const m = mesh(new T.SphereGeometry(0.012 + Math.random() * 0.012, 6, 5), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9 }), [(Math.random() - 0.5) * 0.12, 0.1 + Math.random() * 0.2, (Math.random() - 0.5) * 0.12]); S.g.add(m); S.fx.push({ m, v: 0.15 + Math.random() * 0.25, t: 0, life: 0.8 + Math.random() * 0.7 }); } }
+  // what a change does to the air around someone: each kind has its own (js/hotdoselook.js)
+  const feet = pid => { const S = seats.get(pid); return new T.Vector3(S.g.position.x, S.lift, S.g.position.z); };
+  function burst(pid, type, col, big) { const S = seats.get(pid); if (!S || calm()) return; S.wob = big ? 1.6 : 1; if (o.fast) return; if (type === 'volatile') FXS.volatile(feet(pid), col); else if (type === 'heal') FXS.heal(feet(pid)); else if (type === 'shield') FXS.shield(feet(pid)); else FXS.burst(feet(pid), type, col, big); }
   // camera
   /* v0.240: the camera. Free look stays yours (drag or arrow keys). Cutaways only for big moments (a mutation, going Volatile, a dose
      fired at you, the winner), at most one every few seconds, eased, never during your own move; any input hands control straight
@@ -119,8 +109,8 @@ function open(o) {   // o: { host, G (HD.newGame), me (player id or null to watc
   const BEAT = k => o.fast ? 0 : calm() ? Math.round(k * 0.4) : Math.round(k * paceOf()[2]);
   const flies = [], pops = []; let lastTurn = -1;
   function seatPos(pid, y) { const S = seats.get(pid); if (!S) return new T.Vector3(0, y || 0.15, 0); return new T.Vector3(S.g.position.x, (y || 0.15) + S.lift, S.g.position.z); }
-  function fly(from, to, kind, col, ms) { if (calm() || o.fast) return; const g = new T.Group(); if (kind === 'can') { g.add(mesh(new T.CylinderGeometry(0.03, 0.03, 0.09, 10), toon(0x8a96a6))); g.add(mesh(new T.CylinderGeometry(0.032, 0.032, 0.03, 10), glowM(col || 0x7fd3ff))); }
-    else if (kind === 'dart') { g.add(mesh(new T.ConeGeometry(0.012, 0.06, 6), glowM(0xff7a3a), [0, 0, 0], [Math.PI / 2, 0, 0])); }
+  function fly(from, to, kind, col, ms) { if (calm() || o.fast) return; const g = new T.Group(); if (kind === 'can') { g.add(HL.canister({ known: true, kind: col === 0x999999 ? 'dud' : 'dose', tier: 2, col: col || 0x7fd3ff })); }
+    else if (kind === 'dart') { g.add(mesh(new T.ConeGeometry(0.009, 0.05, 12), glowM(0xffb05a), [0, 0, 0.02], [Math.PI / 2, 0, 0]), mesh(new T.CylinderGeometry(0.007, 0.007, 0.03, 12), LK.std(0xb9c2c8, 0.3, 0.8), [0, 0, -0.018], [Math.PI / 2, 0, 0])); for (let i = 0; i < 3; i++) g.add(mesh(new T.BoxGeometry(0.002, 0.018, 0.016), LK.std(0xe07a2c), [Math.sin(i * 2.094) * 0.008, Math.cos(i * 2.094) * 0.008, -0.034], [0, 0, -i * 2.094])); const tl = LK.halo(0xff8a3a, 0.09, 0.8); g.add(tl); }
     else { const fn = TOOLS3D[kind] || TOOLS3D.kit; fn(g); }
     g.position.copy(from); scene.add(g); flies.push({ g, from, to, t0: performance.now(), dur: ms || 600, arc: kind === 'dart' ? 0.04 : 0.22 }); }
   function pop(pid, text, col, big) { if (o.fast) return; const sp = labelSprite(text, { w: big ? 0.36 : 0.26, bg: '#000000c8', fg: col || '#ffffff' }); const P0 = seatPos(pid, 0.42); sp.position.copy(P0); scene.add(sp); pops.push({ sp, y0: P0.y, t0: performance.now(), life: calm() ? 1200 : 1600 }); }
@@ -130,10 +120,10 @@ function open(o) {   // o: { host, G (HD.newGame), me (player id or null to watc
       if (k === 'dose' || k === 'stab' || k === 'dud' || (k === 'block' && !e.tool)) { if (e.fromTray !== false && who) fly(new T.Vector3(0, 0.12, 0), seatPos(who, 0.18), 'can', k === 'dose' ? hx((ML.types[e.type] || {}).glow) : k === 'stab' ? 0x4caf50 : 0x999999, 550); }
       const res = () => { if (k === 'dose') { pop(who, '+' + (e.gain != null ? e.gain : e.tier) + ' strain' + (e.clash ? ' · clash!' : ''), '#ff6a5a', e.gain >= 3); o.ui.sound('gulp'); if (e.gain >= 3) setTimeout(() => o.ui.sound('fizz'), 180);
           if (!e.stack && H.powers[e.type]) { const W = H.powers[e.type]; overlay('hdnewpow', `<div class="hdpowcard"><div class="hdpowg">${esc(HD.glyph(G, e.type))}</div><div><small>${esc((G.players.find(p => p.id === who) || {}).name || '')} · new power</small><strong>${esc(W.label)}</strong><span>${esc(W.about || '')}</span></div></div>`, 2600); } }
-        else if (k === 'stab') pop(who, '−' + (e.n != null ? e.n : H.rules.stabRemoves) + ' strain', '#6be07a'), o.ui.sound('chime');
+        else if (k === 'stab') pop(who, '−' + (e.n != null ? e.n : H.rules.stabRemoves) + ' strain', '#6be07a'), burst(who, 'heal'), o.ui.sound('chime');
         else if (k === 'dud') pop(who, 'Dud', '#c0c8d0'), o.ui.sound('thunk');
-        else if (k === 'block') pop(who, '🛡 Blocked', '#7fd3ff'), o.ui.sound('shield');
-        else if (k === 'tool' && e.tool === 'stab') pop(who, '−' + (e.n || H.rules.stabRemoves) + ' strain', '#6be07a'), o.ui.sound('chime');
+        else if (k === 'block') pop(who, '🛡 Blocked', '#7fd3ff'), burst(who, 'shield'), o.ui.sound('shield');
+        else if (k === 'tool' && e.tool === 'stab') pop(who, '−' + (e.n || H.rules.stabRemoves) + ' strain', '#6be07a'), burst(who, 'heal'), o.ui.sound('chime');
         else if (k === 'tool' && e.tool === 'gun' && e.at) { fly(seatPos(who, 0.2), seatPos(e.at, 0.2), 'dart', 0, 450); o.ui.sound('dart'); if (e.at === o.me) cutTo(e.at, 'atme', 1800); else if (cutMode() === 'every') cutTo(e.at, false); }
         else if ((k === 'tool' && e.tool === 'siphon' || k === 'sab' && e.tool === 'siphon' || k === 'power' && e.type === 'magnetic') && e.at) { fly(seatPos(e.at, 0.06), seatPos(who, 0.06), 'siphon', 0, 700); o.ui.sound('pull'); }
         else if (k === 'volatile') { o.ui.sound('klaxon'); setTimeout(() => o.ui.sound('roar'), 700); pop(who, '👹 VOLATILE', '#ff4a3a', true); overlay('hdpulse' + (calm() ? ' still' : ''), '', 2400); cutTo(who, true, 3000); }
@@ -144,14 +134,14 @@ function open(o) {   // o: { host, G (HD.newGame), me (player id or null to watc
       const flying = (k === 'dose' || k === 'stab' || k === 'dud' || k === 'block') && !calm() && !o.fast; if (flying) setTimeout(res, 520); else res();
       d = BEAT(k === 'volatile' ? 2600 : k === 'win' ? 2400 : k === 'round' ? 1400 : k === 'dose' ? 1700 : k === 'tray' ? 700 : 1200); }
     else if (e.t === 'peek') { if (e.who === me) { const s = 'Canister ' + (e.can + 1) + ': ' + e.see + '.'; log.push('🔎 (only you) ' + s); caption('🔎 ' + s); o.ui.announce('Only you see: ' + s); } }
-    else if (e.t === 'mutate') { const p = G.players.find(x => x.id === e.who); if (p) { build(p); burst(e.who, hx((ML.types[e.type] || {}).glow), 16, false); cutTo(e.who, true, 2200); } d = BEAT(700); }
-    else if (e.t === 'volatile') { const p = G.players.find(x => x.id === e.who); if (p) { build(p); burst(e.who, 0xff3030, 30, true); } d = BEAT(500); }
-    else if (e.t === 'win') { burst(e.who, 0xffe060, 24, false); cutTo(e.who, true, 3200); }
+    else if (e.t === 'mutate') { const p = G.players.find(x => x.id === e.who); if (p) { build(p); burst(e.who, e.type, hx((ML.types[e.type] || {}).glow), false); cutTo(e.who, true, 2200); } d = BEAT(700); }
+    else if (e.t === 'volatile') { const p = G.players.find(x => x.id === e.who); if (p) { build(p); burst(e.who, 'volatile', 0xff3030, true); } d = BEAT(500); }
+    else if (e.t === 'win') { burst(e.who, 'fungal', 0xffe060, false); cutTo(e.who, true, 3200); }
     G.players.forEach(p => { tagFor(p); toolsFor(p); vialDraw(p); }); drawTray(); refresh();
     setTimeout(() => { qBusy = false; pump(); }, d); }
   function turnBeat() { if (G.over || G.turn === lastTurn) return; lastTurn = G.turn; const c = G.players[G.turn]; if (!c || o.fast) return; o.ui.sound(c.id === o.me ? 'turn' : 'click');
     overlay('hdturn', c.id === o.me ? '<span>Your turn</span>' : `<span>${esc(c.name)}${c.out ? ' (Monster)' : ''} is up</span>`, 1300); }
-  function podium(pid) { const S = seats.get(pid); if (!S) return; const pd = mesh(new T.CylinderGeometry(0.07, 0.08, 0.06, 20), glowM(0xe0b040), [0, 0.03, 0]); S.g.add(pd); S.lift = 0.06; if (S.fig) S.fig.position.y = 0.06; S.tag.position.y += 0.06;
+  function podium(pid) { const S = seats.get(pid); if (!S) return; const pd = mesh(new T.CylinderGeometry(0.085, 0.095, 0.06, 40), LK.std(0xe0b040, 0.25, 0.9), [0, 0.03, 0]); LK.cast(pd); S.g.add(pd); S.lift = 0.06; if (S.fig) S.fig.position.y = 0.06; S.tag.position.y += 0.06;
     if (!calm() && !o.fast) for (let i = 0; i < 40; i++) { const m = mesh(new T.BoxGeometry(0.012, 0.012, 0.002), new T.MeshBasicMaterial({ color: [0xffd84a, 0xff6a5a, 0x7fd3ff, 0x6be07a][i % 4], transparent: true }), [(Math.random() - 0.5) * 0.2, 0.5 + Math.random() * 0.2, (Math.random() - 0.5) * 0.2]); S.g.add(m); S.fx.push({ m, v: -0.12 - Math.random() * 0.15, t: 0, life: 2.4, spin: Math.random() * 6 }); }
     const w = G.players.find(p => p.id === pid), perks = w ? Object.keys(w.muts) : [];
     overlay('hdwin', `<div class="hdwincard"><div class="hdwint">🏆 ${esc(w ? (w.id === o.me ? 'You win!' : w.name + ' wins') : 'Winner')}</div>${perks.length ? `<div class="hdperks">${perks.map((t, i) => `<span style="animation-delay:${0.4 + i * 0.35}s">${esc(HD.glyph(G, t))} ${esc(H.powers[t].label)}</span>`).join('')}</div><small>${w && w.id === o.me ? 'Pick the one that lingers in the panel.' : 'One of these lingers when they walk out.'}</small>` : ''}</div>`, 4200); }
@@ -226,10 +216,12 @@ function open(o) {   // o: { host, G (HD.newGame), me (player id or null to watc
     for (let i = pops.length - 1; i >= 0; i--) { const P0 = pops[i], k = (nowp - P0.t0) / P0.life; P0.sp.position.y = P0.y0 + (calm() ? 0 : k * 0.16); P0.sp.material.opacity = k < 0.7 ? 1 : Math.max(0, 1 - (k - 0.7) / 0.3); if (k >= 1) { scene.remove(P0.sp); pops.splice(i, 1); } }
     for (const p of G.players) { const S = seats.get(p.id); if (!S) continue; const hot = !p.out && p.strain >= H.rules.volatileAt - 2; S.vial.position.x = 0.11 + (hot && !calm() ? Math.sin(t * 40 + p.id.length) * 0.004 : 0); S.vial.position.y = 0.24 + S.lift; }
     { const meP = G.players.find(p => p.id === o.me); if (meP && !meP.out && !G.over && meP.strain >= H.rules.volatileAt - 2 && nowp - (frame.hb || 0) > (meP.strain >= H.rules.volatileAt - 1 ? 900 : 1300)) { frame.hb = nowp; o.ui.sound('heartbeat'); } }
+    { const c = G.players[G.turn], S = c && seats.get(c.id); turnRing.visible = !!S && !G.over; if (S) { const q = S.g.position; if (calm() || o.fast) turnRing.position.set(q.x, 0.004, q.z); else { turnRing.position.x += (q.x - turnRing.position.x) * Math.min(1, dt * 6); turnRing.position.z += (q.z - turnRing.position.z) * Math.min(1, dt * 6); } turnRing.children[1].material.opacity = calm() ? 0.18 : 0.14 + Math.sin(t * 3) * 0.07; } }
+    if (!calm() && !o.fast) { FXS.step(dt); if (nowp - (frame.mt || 0) > 420) { frame.mt = nowp; const L = G.players.filter(p => Object.keys(p.muts).length), p = L[Math.floor(Math.random() * L.length)]; if (p && FXS.count() < 60) { const ks = Object.keys(p.muts), k = ks[Math.floor(Math.random() * ks.length)]; FXS.burst(feet(p.id), k, hx((ML.types[k] || {}).glow), false, p.out ? 4 : 2); } } }
     camStep(dt); camUpdate(); r.render(scene, cam); roomCam(); }
   let t = 0; requestAnimationFrame(frame); cv.focus(); flush(); refresh();
   function close() { if (!alive) return; if (G.over && !ended) { ended = true; if (o.onEnd) o.onEnd(G); }   /* left while the last scenes were still playing: the trial still counts as finished */ alive = false; clearTimeout(npcT); if (IR && IR.cam) IR.cam(null); ro.disconnect(); try { r.dispose(); r.forceContextLoss(); } catch (e) {} el.remove(); if (o.onLeave) o.onLeave(G, ended); }
-  return { close, G, refresh, remoteAct, camDebug: () => ({ CAM: Object.assign({}, CAM), cut: !!CUT.goal, seats: [...seats].map(([id, S]) => ({ id, a: S.a, x: S.g.position.x, z: S.g.position.z })), cam: cam.position.toArray() }), cutTo, act: a => doAct(a), state: () => ({ busy: qBusy || Q.length > 0, turn: G.players[G.turn].id, over: !!G.over, stage: G.stage }) };
+  return { close, G, refresh, remoteAct, burst,  camDebug: () => ({ CAM: Object.assign({}, CAM), cut: !!CUT.goal, seats: [...seats].map(([id, S]) => ({ id, a: S.a, x: S.g.position.x, z: S.g.position.z })), cam: cam.position.toArray() }), cutTo, act: a => doAct(a), state: () => ({ busy: qBusy || Q.length > 0, turn: G.players[G.turn].id, over: !!G.over, stage: G.stage }) };
 }
 root.HDUI = { open, TOOLS3D };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,5 +1,13 @@
 # Build log
 
+## v0.341.0 — Hot Dose, redone (Dec 28, 2026)
+- **Hot Dose has a new look.** A steel lab table with a hazard rim and a cold-lit well in the middle, real light and shadows, and it lies right over the Game Room's card table.
+- **Canisters are proper flasks** in steel frames. Peek at one and its shutter is up, so you see the liquid (or the dud).
+- **All eight tools are redrawn,** each with its own shape: the dose gun, syringe, tongs, scanner wand, lead apron, siphon magnet, shaker and sample kit.
+- **Every kind of mutation does something of its own** when it takes hold: embers and smoke, drifting spores, circling metal filings, bubbles, frost crystals, acid drips, lightning, ghostly rings, glass shards, or wriggling things. Changed players keep giving off a little of it.
+- **Going Volatile cracks the table with red lightning.** Stabilisers and blocks have their own effects too, and a ring of light shows whose turn it is.
+- The rules, the odds and every button are exactly as before.
+
 ## v0.340.0 — crystal and cyborg animals (Dec 28, 2026)
 - Six new kinds of animal. Living crystal: the geode grazer, the prism serpent and the chime drifter, on crystal, ice and airless worlds. Cyborgs: the gearjaw hound, the piston ox and the wirewing, on iron deserts, infested and airless worlds.
 - Crystal animals eat very little, breed slowly, can't be eaten and make crystals. Cyborgs eat half as much, draw a little power, make spare parts and metals, and shrug off fungal and parasitic exposure. Magnetic is hard on them.

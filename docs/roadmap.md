@@ -31,7 +31,6 @@ Updated: Dec 28, 2026 (v0.340).
 - **STOP after v0.316: Mat and his partner test** (match timing, undo, the garage).
 
 ## The new look, what's left (agreed order, Dec 28 17:20; waiting for Mat's go)
-1. **Hot Dose:** table, canisters, tools, lighting, mutation effects.
 2. **Battles and ship events:** the new battle look (mockups 1 to 6 and 16, rules unchanged), with raids, meteors, flares, wrecks and the other ship events (`js/fx.js`, from v0.51) sharing the new effects and light.
    - **Live view (the mini player) shows what the big outside view shows** (proposed, Dec 28 17:28). Today `playHazard` only sends events to the big views, and docked ships and the seed ship alongside never reach the mini one. Plan: send it every event, docked ships too; cut to the outside for big events from any mode (follow, TV mode, 📺, a friend's ship), then go back; pause and resume a video; collapsed stays collapsed with a named alert; reduced motion gets a still and a caption; own setting.
 3. **Main menu and both logos** (full animations, same lengths, skippable).
