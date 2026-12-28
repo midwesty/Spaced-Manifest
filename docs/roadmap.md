@@ -5,7 +5,7 @@ Older scope notes for many of these items are in `archive/roadmap_to_v0.290.md`;
 
 How to keep it short: when something is built, **delete it here** (the build log has it). When something is scoped or held, add one line.
 
-Updated: Dec 27, 2026 (v0.327).
+Updated: Dec 27, 2026 (v0.328).
 
 ## Next
 0. Mat tests v0.300 to v0.305 (herds, splicing, who lives aboard, homes, children), then a tuning pass on his notes: rent and fees, how fast guardians step up, splice odds.
@@ -30,7 +30,7 @@ Updated: Dec 27, 2026 (v0.327).
 ### Proposed pushes for the above (GO, Dec 27 15:33)
 - **STOP after v0.316: Mat and his partner test** (match timing, undo, the garage).
 
-## The new look, what's left (v0.317 to v0.327 did the rest; Mat's GO Dec 27 18:07)
+## The new look, what's left (v0.317 to v0.328 did the rest; Mat's GO Dec 27 18:07)
 1. **Battles**: ship and ground, the look together with an action pass. They already use the new ships and people, on the old stage.
 2. **Settlements and villages**: after the choice about moving colonies to ship-style building (and Mat's ground-headquarters test), so the old town view isn't redrawn twice.
 3. **Menus, panels, the main menu and logos**, mocked up at their own stop. Then small 2D icons, and Hot Dose.

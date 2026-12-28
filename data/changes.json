@@ -2,6 +2,14 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.328.0",
+   "date": "Dec 27, 2026",
+   "title": "room pictures",
+   "items": [
+    "Room pictures (the build catalog, tips and room lists) are back, drawn from the new furniture."
+   ]
+  },
+  {
    "v": "v0.327.0",
    "date": "Dec 27, 2026",
    "title": "films, the reel and the opening",

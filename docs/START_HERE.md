@@ -76,8 +76,8 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 
 Keep this section current at the end of each batch.
 
-- **Version:** v0.327, Dec 27, 2026: the whole visual run (v0.317 to v0.327: locker room, light, people, builds, aliens, decks, walk-in rooms, ships, star map, animals, films). Restore branch from before it: `restore-v0.316`; each version is its own commit.
-- **Mat is testing:** the new look (v0.317–v0.327), then v0.315–v0.316 with his partner, then v0.306–v0.314 (labs, chart, pens, trials, monsters), then v0.300–v0.305, v0.296–v0.299 (multiplayer needs a second player), and v0.282–v0.290.
+- **Version:** v0.328, Dec 27, 2026: the whole visual run (v0.317 to v0.328: locker room, light, people, builds, aliens, decks, walk-in rooms, ships, star map, animals, films). Restore branch from before it: `restore-v0.316`; each version is its own commit.
+- **Mat is testing:** the new look (v0.317–v0.328), then v0.315–v0.316 with his partner, then v0.306–v0.314 (labs, chart, pens, trials, monsters), then v0.300–v0.305, v0.296–v0.299 (multiplayer needs a second player), and v0.282–v0.290.
 - **Main chat:** a new main chat took over on Dec 22, 2026 after v0.290. It's the only one that pushes.
 - **Next look work, not greenlit:** battles with an action pass, settlements, menus and logos, small icons, Hot Dose, a phone speed pass (`docs/roadmap.md`).
 - **Held:** see `docs/decisions.md` → On hold.

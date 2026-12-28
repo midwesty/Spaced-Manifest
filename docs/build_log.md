@@ -1,5 +1,8 @@
 # Build log
 
+## v0.328.0 — room pictures (Dec 27, 2026)
+- Room pictures (the build catalog, tips and room lists) are back, drawn from the new furniture.
+
 ## v0.327.0 — films, the reel and the opening (Dec 27, 2026)
 - The opening is redone: you wake in a real cryo bay, frost clearing off your lid, with other people frozen in the pods around you.
 - The Fleet's orientation reel shows the new ships, the new station and a proper planet.

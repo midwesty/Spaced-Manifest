@@ -2226,10 +2226,10 @@ def seg_happenings(pg, name):
             if pg.evaluate("Object.keys(SIM.S.people).filter(k => k.startsWith('G:ten')).length") < 1: errors.append(f"{name}: the tenant's staff did not come aboard")
             v = pg.evaluate("Object.keys(SIM.S.people).find(k => k.startsWith('G:ten'))")
             if v:
-                pg.evaluate(f"UI_DEBUG.openVisitor(SIM.S.people['{v}'])"); pg.wait_for_timeout(400)
+                pg.evaluate(f"UI_DEBUG.openVisitor(SIM.S.people['{v}'])"); pg.wait_for_selector('.sheet .kv', timeout=8000); pg.wait_for_timeout(400)
                 if pg.locator('#tipcard').count(): pg.click('#tipok'); pg.wait_for_timeout(200)
                 card = pg.locator('.sheet').last.inner_text() if pg.locator('.sheet').count() else 'no card'   # (in the long run other shops can have staff aboard too)
-                if 'Works for' not in card: errors.append(f'{name}: the tenant card does not say who they work for: ' + card[:300])
+                if 'works for' not in card.lower(): errors.append(f'{name}: the tenant card does not say who they work for: ' + card[:300])
                 elif 'Slurry Cola' not in card: print('  (the first shop worker aboard was from another shop: ' + card[:120].replace(chr(10), ' ') + ')')
                 pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
             pg.click('[data-tab="ship"]'); pg.wait_for_timeout(1500); pg.screenshot(path=f'{SHOTS}/{name}_31_storefront.png')
