@@ -84,7 +84,13 @@ How to keep it:
 - **No trade-offs for the phone:** fixing taps and screen flips must not lower graphics or data in the main game. If something needs major rework, handle it on its own.
 - **All animals stay managed in one place**, the Animals screen, wherever they live.
 - **Later, together:** selling live animals on the market, then balance (pairs against herds, bay space).
-- Waiting on Mat: water animals living in Aquaculture, how young animals count in herds.
+
+### Dec 28, 2026, 10:52 (still HOLDING)
+- **The Lumari and Cindrak baby already in the tank stays as it is.**
+- **Young animals stay young in herds:** half meat and no breeding until grown, automatic slaughter takes adults first. Animals born in a herd still arrive grown.
+- **Swimmers live in Aquaculture,** same space, Mk levels and care as a husbandry bay; land and water mixes can live in either; nobody loses animals; all managed in Animals.
+- The batch as listed (four fixes, old-parent pop-up, smaller holes, A, B, C, D) is the plan to aim for. No go yet.
+- Waiting on Mat: whether crossbreeds vary (shape, where they live, size) and how much the player steers it.
 
 ### Dec 27, 2026, 16:47 (look approved; HOLDING on order)
 - **The new look is approved for the ship's outside and the star map,** as mocked up in `docs/archive/mockups/outside/`. With the garage, Pit, crew and deck mockups, that's a green light for the look of all the 3D. *Why:* he loves the mockups and trusts we're on the same page.
