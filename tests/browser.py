@@ -316,6 +316,14 @@ def seg_crewview(pg, name):
     if pg.evaluate("SIM.S.rooms.some(r => !r.built || !Number.isFinite(r.progress))"): errors.append(f'{name}: finish-construction left rooms unbuilt or broken')
     pg.click('[data-tab="crew"]'); pg.click('[data-csub="people"]'); pg.wait_for_timeout(200)
     pg.screenshot(path=f'{SHOTS}/{name}_5_crew.png', full_page=True); no_overflow(pg, name, 'crew')
+    if name == 'phone':   # v0.329: a tap still lands when its button is redrawn mid-press, a drag doesn't, and nothing is redrawn under a finger
+        t = pg.evaluate("""async () => { const w = ms => new Promise(r => setTimeout(r, ms)), was = UI_DEBUG.paused; UI_DEBUG.paused = true; let n = 0; const c = () => n++; document.addEventListener('click', c, true);
+          const T = (k, el, x, y) => el.dispatchEvent(new TouchEvent(k, { bubbles: true, touches: k === 'touchend' ? [] : [new Touch({ identifier: 1, target: el, clientX: x, clientY: y })], changedTouches: [new Touch({ identifier: 1, target: el, clientX: x, clientY: y })] }));
+          const go = async d => { n = 0; const el = [...document.querySelectorAll('#main [role=tablist] button')].find(b => b.getAttribute('aria-selected') === 'false'), r = el.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; T('touchstart', el, x, y); UI_DEBUG.renderAll(); T('touchend', el, x + d, y); await w(400); return n; };
+          const tap = await go(0), drag = await go(60); let ran = 0; document.dispatchEvent(new PointerEvent('pointerdown')); TOUCH.free('t', () => ran++); const waits = !ran; document.dispatchEvent(new PointerEvent('pointerup')); await w(300);
+          document.removeEventListener('click', c, true); UI_DEBUG.paused = was; return [tap, drag, waits, ran]; }""")
+        if t != [1, 0, True, 1]: errors.append(f'{name}: taps on a redrawn button {t}')
+        pg.click('[data-csub="people"]'); pg.wait_for_timeout(200)
     if pg.locator('#ashgo').count():   # v0.246: shore leave from the crew view, then called back early
         pg.click('#ashgo'); pg.wait_for_selector('#slwhere'); pg.click('#slall'); pg.wait_for_timeout(150); pg.select_option('#sldays', '4'); pg.wait_for_timeout(150)
         if pg.locator('#slgo[aria-disabled]').count(): pg.locator('[data-sl]').first.check(); pg.wait_for_timeout(150)

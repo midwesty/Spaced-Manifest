@@ -1,5 +1,11 @@
 # Build log
 
+## v0.329.0 — phone taps and quicker screens (Dec 28, 2026)
+- Taps on phones: nothing redraws the button under your finger any more, and a tap still counts if its button was redrawn while you pressed.
+- Portrait pictures are made in small steps, and only while you're not touching the screen.
+- Switching to the Ship tab is much quicker on a big ship. The page shows first, and only what changed is redrawn.
+- Nothing was taken away: the pictures and the ship look the same.
+
 ## v0.328.0 — room pictures (Dec 27, 2026)
 - Room pictures (the build catalog, tips and room lists) are back, drawn from the new furniture.
 

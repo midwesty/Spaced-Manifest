@@ -722,3 +722,9 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 ## Tank children and body shapes (v0.314)
 - `k.donors` = parents who gave DNA but aren't raising the child; `WD.raising(p)` = the rest. Anything about living together uses `raising`, family trees use `parents`. `k.donorAsk` holds who is still deciding; `donorDay` settles it.
 - `p.blend.own` = a mixed body in its own shape. `humanBody()` is false for it. `BOD.creature(p)` (`SIM.creatureLook`) builds the picture: body from the torso part, limbs from the legs part, head features from the head. `made.up` or `plan.up` = Upright.
+
+## Taps and screen flips (v0.329)
+- `js/touch.js` (`TOUCH`): `held()`, `free(key, fn)` (now, or once the finger is up), `idle(fn)` (once the screen is quiet). Anything that redraws by itself (the clock, a photo arriving) goes through `TOUCH.free`; heavy background work goes through `TOUCH.idle`. Redraws that answer a tap are called straight.
+- iPhones have no `requestIdleCallback`, and a touch's end event goes to the button it started on even after that button was redrawn. `TOUCH` listens there and presses the new copy if the browser didn't.
+- The resource bar is only rewritten when a number changes. Photos are taken in three short steps.
+- `DECKVIEW.update(…, soon)`: the ship itself (`sig`) and who's aboard (`sigW`) are compared apart, so a new job or a birth moves people without rebuilding rooms. `soon` (opening the Ship tab) shows the page first with the last picture, then brings it up to date.

@@ -17,9 +17,10 @@ function shootBeast(j) {   // v0.326: an animal, three-quarter view, framed to f
   f.traverse(o => { if (!o.isSkinnedMesh || (o.material.transparent && !o.material.depthWrite)) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 3) bx.expandByPoint(v.fromBufferAttribute(p, i)); });
   f.rotation.y = yaw; f.updateMatrixWorld(true); S.s.add(f); const wd = ((bx.max.x - bx.min.x) * 0.82 + (bx.max.z - bx.min.z) * 0.5) * k, ht = (bx.max.y - bx.min.y) * k + 0.1, d = Math.max(ht, wd * h / w, 0.42) * 0.5 / Math.tan(9 * Math.PI / 180) + 0.4, cx = bx.getCenter(v); cx.multiplyScalar(k).applyAxisAngle(new T.Vector3(0, 1, 0), yaw);
   C.aspect = w / h; C.fov = 18; C.position.set(cx.x, cx.y + d * 0.16, cx.z + d); C.lookAt(cx); C.updateProjectionMatrix(); S.r.render(S.s, C); S.s.remove(f); taken++; return send(S); }
-function shoot(j) {
+const TOUCH = root.TOUCH, rest = () => new Promise(ok => TOUCH.idle(ok, 250));   // v0.329: a photo is taken in three short steps, and waits while the screen is being touched
+async function shoot(j) {
   if (j.kind === 'beast') return shootBeast(j);
-  const S = studio(), [w, h] = SIZE[j.kind], f = root.PEOPLE.person(j.look, j.muts, j.ML, { q: 1 }), Rg = f.userData.rig; S.r.setSize(w, h, false); S.s.background = S.back[j.kind];
+  const f = root.PEOPLE.person(j.look, j.muts, j.ML, { q: 1 }), Rg = f.userData.rig; await rest(); const S = studio(), [w, h] = SIZE[j.kind]; S.r.setSize(w, h, false); S.s.background = S.back[j.kind];
   root.V3D.pose(f, 'stand', 0, { mood: j.mood }, {}); f.rotation.y = j.kind === 'face' ? 0.3 : 0.42; S.s.add(f); f.updateMatrixWorld(true);
   const H = new T.Vector3().setFromMatrixPosition(Rg.head.matrixWorld), k = f.scale.y * Rg.inn.scale.y, C = S.cam; C.aspect = w / h;
   if (Rg.alien) { const bx = new T.Box3().setFromObject(f), wd = Math.max(bx.max.y, j.kind === 'face' ? 0 : (bx.max.x - bx.min.x) * 1.5), low = Rg.alien.torso === 'cindrak'; if (j.kind === 'face') { C.fov = 19; const y = H.y + (low ? 0.05 : 0.13); f.rotation.y = 0.35; C.position.set(0, y + 0.1, low ? 2.6 : 2.3); C.lookAt(H.x * 0.8, y, 0); } else { C.fov = 20; C.position.set(0, wd * 0.62, wd * 3.3); C.lookAt(0, wd * (low ? 0.3 : 0.47), 0); } }
@@ -28,9 +29,9 @@ function shoot(j) {
   return send(S); }
 const img = u => `<img src="${u}" alt="" draggable="false">`;
 function put(j, u) { READY.set(j.key, u); LAST.set(j.base, u); if (READY.size > KEEP) { const k = READY.keys().next().value, old = READY.get(k); READY.delete(k); if (![...LAST.values()].includes(old)) setTimeout(() => URL.revokeObjectURL(old), 4000); }
-  document.querySelectorAll('[data-pk="' + j.key + '"]').forEach(e => { e.innerHTML = img(u); }); }
+  TOUCH.free('photo' + j.key, () => document.querySelectorAll('[data-pk="' + j.key + '"]').forEach(e => { e.innerHTML = img(u); })); }
 function next() { if (busy || off) return; const j = JOBS.values().next().value; if (!j) { clearTimeout(idle); idle = setTimeout(closeStudio, 8000); return; } busy = true; clearTimeout(idle);
-  (root.requestIdleCallback || (f => setTimeout(f, 24)))(async () => { JOBS.delete(j.key); try { if (document.querySelector('[data-pk="' + j.key + '"]')) { const u = await shoot(j); if (u) put(j, u); } } catch (e) { console.warn('photo:', e); off = true; JOBS.clear(); } busy = false; next(); }, { timeout: 400 }); }
+  TOUCH.idle(async () => { JOBS.delete(j.key); try { if (document.querySelector('[data-pk="' + j.key + '"]')) { const u = await shoot(j); if (u) put(j, u); } } catch (e) { console.warn('photo:', e); off = true; JOBS.clear(); } busy = false; next(); }); }
 const hash = s => { let a = 7, b = 131; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619) >>> 0; b = Math.imul(b + c, 2654435761) >>> 0; } return a.toString(36) + b.toString(36); };
 /* o: { size, mood, svg: () => the drawn picture, dead, label } */
 function html(kind, look, muts, o) {

@@ -582,7 +582,7 @@ function updateTop() {
   const c = $('#clk'); if (!c) return renderTop();
   if ((vesselList().length > 1) !== !!$('#vsbtn')) return renderTop();   // v0.119: the Vessels button comes and goes
   if (S && Math.floor(S.t / 60) !== UI.badgeHr) { UI.badgeHr = Math.floor(S.t / 60); tabBadges(); const dk = (S.npcDock || []).map(n => n.id + n.at).join(); if (dk !== UI.dockKey) { UI.dockKey = dk; if (UI.hull && UI.hull.canvas && UI.hull.canvas.isConnected) UI.hull.update(S, D, xGhost()); if (UI.deck && UI.deck.redock) UI.deck.redock(); } }   // hourly is plenty; v0.109: NPC ships come and go at our berths
-  c.textContent = clockText(); $('#capt').textContent = captText(); $('#resbar').innerHTML = resChips();
+  c.textContent = clockText(); $('#capt').textContent = captText(); { const rb = $('#resbar'), h = resChips(); if (rb._h !== h) window.TOUCH.free('resbar', () => { const r = $('#resbar'); if (r) { r.innerHTML = r._h = h; } }); }   // v0.329: only when something changed, and never under a finger
 }
 const PACE = () => (S && S.cfg && S.cfg.pace) || D.config.time.realMinutesPerGameDayAt1x;
 function camNotes() {   // v0.290: what the old banner showed, for the top of CAM's chat
@@ -927,7 +927,7 @@ function viewShip(m) {
     if (!UI.deck) UI.deck = DECKVIEW.create(host, { onSound: (id, near) => { if (UI.settings.roomSound !== false) { AUDIO.play(id, near); UI.capEvent = { text: '[' + ({ cheer: 'cheering', argue: 'raised voices', fight: 'a scuffle' }[id] || id) + ']', until: Date.now() + 3500 }; } }, onSlow: () => { if (!UI.settings.slowSaid) { UI.settings.slowSaid = true; applySettings(); toast('The deck is running slowly here. Menu → Settings → Light 3D graphics is easier on this device.', 7000); } }, paused: () => UI.paused, overlay: () => B().overlay, onTap: deckTap, isPainting: () => B().mode === 'corridor' || (B().mode === 'hull' && ['add', 'remove'].includes(B().hullTool)), onPaint: (x, y) => { const hb = B().mode === 'hull'; if (!UI.painting) { UI.painting = true; SIM.snapshot(hb ? (B().hullTool === 'add' ? 'add hull blocks' : 'remove hull blocks') : B().erase ? 'erase corridor' : 'lay corridor'); } if (hb) { const e = SIM.setHullCell(x, y, B().deck, B().hullTool === 'add'); if (e && e !== 'Already hull.' && e !== 'Not hull.' && UI.hullMsg !== e) { UI.hullMsg = e; toast(e); } } else SIM.setCorridor(x, y, !B().erase, B().deck); UI.deck.update(S, D, SIM, null, B().deck); }, onPaintEnd: () => { UI.painting = false; UI.hullMsg = null; renderAll(true); refreshPanel(); }, follow: () => UI.follow, onFollowDeck: d => { B().deck = d; renderMain(); }, onPerson: id => { if (!guestTap(id)) openPerson(id); }, guests: () => atHelm() ? helmGuestsOnDeck() : homeGuests(), hide: () => homeHide(), docked: () => (atHelm() ? helmDocked() : []).concat(npcDockedList()), onDocked: dd => { if (dd.id === 'home') toast('That’s your own ship, docked here.'); else openShipCard(dd.id); } });
     else UI.deck.attach(host);
     host.insertBefore(UI.deck.canvas, host.firstChild);
-    UI.deck.update(S, D, SIM, g && { cells: g.cells, bad: !!g.why }, b.deck);
+    UI.deck.update(S, D, SIM, g && { cells: g.cells, bad: !!g.why }, b.deck, true);
     if (UI.fp && !UI.deck.fpInfo()) UI.deck.fpEnter(UI.fp.mode, UI.fp.pid);
     $('#fpbtn').onclick = () => UI.fp ? fpLeave() : openFirstPerson();
     if (UI.fp) { UI.fpSig = null; fpWatch(); }
@@ -7428,8 +7428,8 @@ function tick() {
   if (STN() && !document.hidden) stationTick(Math.round(SIM.DAY / (PACE() * 60) * 0.25));
   const d = Math.floor(S.t / SIM.DAY);
   updateTop(); helmBar(); followText(); try { ixWatch(); } catch (e) {} hazardWatch(); paperWatch(); eventWatch(); fpWatch(); chalWatch(); fleetWatch(); monsterWatch();
-  if (S.log.length !== UI.lastLogLen) { UI.lastLogLen = S.log.length; renderCam(); const ae = document.activeElement, typing = ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName) && $('#main') && $('#main').contains(ae); if (!UI.sheet && !typing && (UI.tab === 'log' || UI.tab === 'missions')) renderMain(); }
-  if (d !== UI.lastDay) { UI.lastDay = d; if (!UI.sheet && UI.tab !== 'menu' && !(document.activeElement && /SELECT|INPUT/.test(document.activeElement.tagName))) renderMain(); save(); }
+  if (S.log.length !== UI.lastLogLen) { UI.lastLogLen = S.log.length; window.TOUCH.free('cam', renderCam); const ae = document.activeElement, typing = ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName) && $('#main') && $('#main').contains(ae); if (!UI.sheet && !typing && (UI.tab === 'log' || UI.tab === 'missions')) window.TOUCH.free('main', renderMain); }
+  if (d !== UI.lastDay) { UI.lastDay = d; if (!UI.sheet && UI.tab !== 'menu' && !(document.activeElement && /SELECT|INPUT/.test(document.activeElement.tagName))) window.TOUCH.free('main', renderMain); save(); }
 }
 UI.closeTurn = () => closeSheet(); UI.watchMonster = p => { const r = S.rooms.find(q => q.uid === p.monster.room); UI.tab = 'ship'; B().view = 'deck'; if (r) B().deck = r.deck || 0; UI.follow = p.id; renderGame(); };
 boot();
