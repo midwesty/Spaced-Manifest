@@ -50,6 +50,8 @@ For a night when Mat can't test or scope: many small versions in a row, each tes
 5. **Make it a parent asks about the old one** (Mat: yes, Dec 28): a pop-up with which parent to replace and where the old one goes (own herd, freezer, join a herd, food, sell), warning that a herd averages levels. Then say where it went, with a link.
 6. **Balance to look at:** one good breeding pair may make far more meat than a full herd.
 
+7. **Watch, not a confirmed bug:** Mat remembers an earlier human and Lumari tank child that isn't in the lab, on the parents or on the Children card (Dec 28). No cause found in the code: a tank job only goes by a failed embryo check, being stopped, finishing, or an older save. Recheck when his current one is born, 22 game days from Dec 28.
+
 ### Animals and upgrades: brainstorm with Mat (Dec 28; nothing decided)
 - **Show the numbers:** size, food for one animal, food made and eaten each day, pen space, sale value. One short line on the herd and pen cards, the rest folded under Details. Today only Slaughter one shows food, and the pen's Sell shows no price.
 - **Selling:** young ones from a pen sell anywhere for base 20 x size x levels. Registered breeds sell through our company for base 300 x size. Ordinary herds can't be sold at all. Neither uses the market. Idea: live animals as goods with prices by place, registered breeds as the premium.
