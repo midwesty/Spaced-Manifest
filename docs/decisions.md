@@ -95,7 +95,8 @@ How to keep it:
 - 11:07: **yes to all of it.** Crossbreeding is chance, splicing picks shape, home and size (likely, not certain), breeding pens steer both afterwards; a "Lives in" choice for herds that can live in more than one place; Aquaculture copies the husbandry bay (space per Mk and per room, breeding pens). In the batch after D. No go yet.
 - 11:14: **agreed with the aviary and the three terraforming steps as described** (terraforming gets its own scoping when we reach it). Still HOLDING.
 - 11:28: **yes:** a baby with no room waits 30 days in a crate, then goes to the freezer, or is sold if that's full. **Yes:** upgrades are paid when queued and build one at a time in order. Old herds may keep one-off oddities. Parts go wherever Claude thinks best in the batch. **No stop after v0.332:** Mat is at work with the game closed at home and tests later; run the whole batch unless something needs him.
-- Being scoped: slots (Mat doesn't want big animals overpowered), what parts give, crystal and machine animals.
+- 11:38: **keep natural home as described** (not a slot; only a second home is), tweak after he sees it. **Yes to closing the gap** where wild animals' uses do nothing. **Players must be able to tell when something is broken down into something else.** Don't lean on textiles or the market yet; trade gets its own revamp later. A changed animal is not the same breed any more.
+- Being scoped: how the fourth slot is earned (not by registering), and giving every resource a job.
 - Earlier note, now settled above: an aviary for flyers. Later idea: released animals that live on, and terraforming whole worlds.
 
 ### Dec 27, 2026, 16:47 (look approved; HOLDING on order)
