@@ -42,6 +42,14 @@ For a night when Mat can't test or scope: many small versions in a row, each tes
 1. **Training films catalog**, real tutorials beside the joke films: running the ship, crew, colonies, stations, supplies, flying, money, labs. Replaces the narrower "Training films" item above. Tone (Mat, Dec 27): straightforward, a little goofy so they aren't a trudge. Needs from Mat first: the topic list and one approved sample film. Each film links to its Handbook page and a Take me there button.
 2. **CAM's chat, better answers.** On 30 everyday questions (Dec 27, no save loaded), CAM's first answer was clearly wrong on 6: what a ward is, promoting someone, getting metals, changing an outfit, stopping someone drinking, why a crew member left. Plan: a test list of a few hundred real questions that must land; other words for the same thing and typo tolerance; answers for everything built since v0.281; "why" answers that read the save (why a colony is hungry, why a craft can't launch); follow-ups ("how do I fix that?"); "did you mean" instead of a wrong guess; a list of questions CAM missed that Mat can copy out. No outside AI in the first pass.
 
+## Next fix pass (Mat's test of v0.328, Dec 28; HOLDING, not greenlit)
+1. **Taps on the phone** sometimes need several tries (Mat). Suspects: the screen redraws between finger down and up, or a portrait photo being taken blocks the tap. Not confirmed.
+2. **Screens take a moment to flip** (Mat). Suspect: 3D views rebuilt on every switch.
+3. **Automatic slaughter ignores "produces more"**: `herdDay` in `js/sim.js` ("slaughter the extras" and the slaughter duty) and the colony thinning leave out `yieldMul`. Slaughter one and the pens have it right.
+4. **Claiming a challenge shows "Only ruins can be claimed."** The reward is paid. Cause: challenge buttons and Claim the ruins both use `data-claim`, so the ruins listener in `js/ui.js` also answers. Give ruins their own name.
+5. **Make it a parent doesn't say where the old parent went** (Mat lost track of his). Say it and link to it. Claude's suggestions, not decided: ask which parent to replace and where the old one goes, and don't mix a well-bred parent into an ordinary herd without asking, because herds average their levels.
+6. **Balance to look at:** one good breeding pair may make far more meat than a full herd.
+
 ## Small annoyances (fix as we go)
 - Big ships pause for a fraction of a second once each game day.
 
