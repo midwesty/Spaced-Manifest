@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.324.0",
+   "date": "Dec 27, 2026",
+   "title": "ships from outside",
+   "items": [
+    "Ships from outside are redone: armour plating with seams and rust, lit portholes, real engine bells with fire, floodlights and the ship's name painted on both sides.",
+    "Stations have a proper spinning ring with windows, solar wings and engines.",
+    "Shuttles, gunships and freighters each have their own shape, in their owners' colours. That goes for ours and everyone else's.",
+    "The race course runs over the new plating, and nothing stands in the runners' way.",
+    "The planet and the sky outside the windows are painted, not flat."
+   ]
+  },
+  {
    "v": "v0.323.0",
    "date": "Dec 27, 2026",
    "title": "the walk-in rooms",

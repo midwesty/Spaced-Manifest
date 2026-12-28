@@ -52,7 +52,9 @@ function open(o) {   // o: { R, H, HR (engine), me, announce, sound, music, done
     const world = new T.Group(); world.scale.setScalar(SC); scene.add(world);
     const W2 = v => world.localToWorld(v.clone());   // grid space → world
     // the hull: the real ship's model, or the practice loop's schematic hull
-    let shipObj = null; try { shipObj = o.shipModel ? o.shipModel() : null; } catch (e) { console.warn('hull running ship model:', e); }
+    const PP = TR.stretches[0].ways[0].path ? null : practicePaths(TR), HC = root.HULLCOURSE.build(TR, PP);
+    const onCourse = new Set(); for (const k in HC.road) { const c = HC.road[k]; c.P.forEach((p, i) => { const n = c.N[i], q = c.P[Math.min(i + 1, c.P.length - 1)]; for (let s = 0; s < 4; s++) for (const w of [-0.4, 0, 0.4]) for (const v of [0, 1, 2]) { const a = [0, 1, 2].map(j => p[j] + (q[j] - p[j]) * s / 4 - n[j] * 0.3 + (j === v && Math.abs(n[v]) < 0.5 ? w : 0)), f = Math.abs(n[1]) > 0.5 ? (n[1] > 0 ? 'top' : 'bottom') : Math.abs(n[0]) > 0.5 ? (n[0] > 0 ? 'e' : 'w') : n[2] > 0 ? 's' : 'n'; onCourse.add([Math.floor(a[1] / 1.4), Math.floor(a[0]), Math.floor(a[2]), f].join()); } }); }   // v0.324: no vents, pipes or masts standing on the course
+    let shipObj = null; try { shipObj = o.shipModel ? o.shipModel((L, x, y, f) => onCourse.has([L, x, y, f].join())) : null; } catch (e) { console.warn('hull running ship model:', e); }
     const blinkers = [], nozzles = [];
     if (shipObj) { LK.upgrade(shipObj); shipObj.position.set(0, 0, 0); world.add(shipObj); }
     else { const hm = lam(0x5e6266), hd = lam(0x3c4044), hb = new T.Mesh(new T.BoxGeometry(28, 1.6, 10), hm); hb.position.set(16, -0.82, 10); world.add(hb);
@@ -60,8 +62,7 @@ function open(o) {   // o: { R, H, HR (engine), me, announce, sound, music, done
       for (const z of [7.3, 10, 12.7]) { const nz = new T.Mesh(new T.CylinderGeometry(0.73, 1, 1.33, 16, 1, true), lam(0x2a2c30)); nz.rotation.z = Math.PI / 2; nz.position.set(1.4, -0.5, z); world.add(nz); const fl = new T.Mesh(new T.ConeGeometry(0.66, 2.3, 16, 1, true), glow(0x7fb8ff, 0.45)); fl.rotation.z = Math.PI / 2; fl.position.set(-0.3, -0.5, z); world.add(fl); nozzles.push(fl); }
       for (let i = 0; i < 14; i++) { const b = new T.Mesh(new T.SphereGeometry(0.06, 8, 6), glow(i % 2 ? 0xff4a4a : 0x5aff8a)); b.position.set(3.3 + i * 1.93, 0.05, i % 2 ? 14.9 : 5.1); world.add(b); blinkers.push({ b, ph: i * 0.7 }); } }
     // the course: every route as a curve on the hull
-    const PP = TR.stretches[0].ways[0].path ? null : practicePaths(TR);
-    const HC = root.HULLCOURSE.build(TR, PP), v3 = a => new T.Vector3(a[0], a[1], a[2]), q3 = q => ({ p: v3(q.p), n: v3(q.n), t: v3(q.t) });   // v0.292: the roads themselves (stop lines, corners, steps) come from js/hullcourse.js
+    const  v3 = a => new T.Vector3(a[0], a[1], a[2]), q3 = q => ({ p: v3(q.p), n: v3(q.n), t: v3(q.t) });   // v0.292: the roads themselves (stop lines, corners, steps) come from js/hullcourse.js
     const curves = {}; for (const k in HC.road) { const c = HC.road[k]; curves[k] = { P: c.P.map(v3), N: c.N.map(v3), cum: c.cum, len: c.len }; }
     const atWay = (key, f) => pointAt(curves[key], HC.frac(key, f));   // a point on a route by its own measure (hazards, pieces, crates)
     const box = new T.Box3(); for (const k in curves) for (const p of curves[k].P) box.expandByPoint(p); const centre = box.getCenter(new T.Vector3()), size = box.getSize(new T.Vector3()).length();
@@ -172,6 +173,7 @@ function open(o) {   // o: { R, H, HR (engine), me, announce, sound, music, done
       else st.podium.tick(dt, clock);
       if (!free.drag && now - free.t > 2500 && (free.yaw || free.pitch)) { const e = calm ? 1 : Math.min(1, dt * 2); free.yaw -= free.yaw * e; free.pitch -= free.pitch * e; if (Math.abs(free.yaw) < 0.002 && Math.abs(free.pitch) < 0.002) { free.yaw = 0; free.pitch = 0; } }
       if (st.cut) { C.cut(); st.cut = false; } if (st.shake) { C.shake(st.shake); st.shake = 0; } C.update(cam, applyFree(camGoal()), dt); sun.follow(C.l);
+      if (shipObj && shipObj.userData.spark) root.SHIPLOOK.tick(shipObj.userData.spark, clock, calm);
       if (!calm) { for (const B of blinkers) B.b.visible = Math.sin(clock * 3 + B.ph) > -0.2; for (const n of nozzles) n.scale.set(1, 1 + Math.sin(clock * 20) * 0.08, 1);
         for (const H0 of hazards) { if (H0.drones.length) H0.drones.forEach((d, i) => { const a = clock * 1.6 + i * 2.1; d.position.set(Math.cos(a) * 0.7, 0.6 + Math.sin(a * 2) * 0.1, Math.sin(a) * 0.7); }); if (H0.beam) H0.beam.material.opacity = 0.08 + Math.abs(Math.sin(clock * 2)) * 0.1; if (H0.barrel) H0.barrel.parent.rotation.y = Math.sin(clock * 0.8 + H0.at.x) * 0.9; if (H0.orb) H0.orb.material.opacity = 0.5 + Math.random() * 0.5;
           if (H0.warn) { H0.warn.material.opacity = 0.45 + Math.sin(clock * 8) * 0.35; H0.warn.scale.setScalar(1 + Math.sin(clock * 4) * 0.12); } }

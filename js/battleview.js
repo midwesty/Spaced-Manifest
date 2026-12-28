@@ -17,7 +17,7 @@ function scene3d(host, B, D, SIMS, hooks) { const ME = hooks.me || 'gale';
   const cv = document.createElement('canvas'); cv.className = 'bcanvas'; cv.setAttribute('aria-hidden', 'true'); host.appendChild(cv);
   let r; try { r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: false }); } catch (e) { cv.remove(); return null; }
   r.setPixelRatio(root.GFXPR ? root.GFXPR() : Math.min(2, root.devicePixelRatio || 1)); r.setClearColor(0x05060a);
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, 0.1, 2000); scene.add(new T.AmbientLight(0xffffff, 0.55)); const sun = new T.DirectionalLight(0xfff0d8, 1.1); sun.position.set(-60, 40, 30); scene.add(sun);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, 0.1, 2000); scene.add(new T.AmbientLight(0xffffff, 0.55)); const sun = new T.DirectionalLight(0xfff0d8, 1.1); sun.position.set(-60, 40, 30); scene.add(sun); root.LOOK.env(r, scene);
   // v0.257: the Scrap Pit: a dome in the bar's back room, a cheering ring all round
   if (hooks.pit) { scene.background = new T.Color(0x120d0b); const dome = new T.Mesh(new T.SphereGeometry(30, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ color: 0xff8a3a, wireframe: true, transparent: true, opacity: 0.08 })); dome.position.y = -6; scene.add(dome);
     const floor = new T.Mesh(new T.CircleGeometry(30, 48), new T.MeshLambertMaterial({ color: 0x2e2a26 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -6; scene.add(floor); const ring = new T.Mesh(new T.RingGeometry(26, 27, 48), new T.MeshBasicMaterial({ color: 0xf0a63a, side: T.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = -5.9; scene.add(ring);

@@ -1,5 +1,12 @@
 # Build log
 
+## v0.324.0 — ships from outside (Dec 27, 2026)
+- Ships from outside are redone: armour plating with seams and rust, lit portholes, real engine bells with fire, floodlights and the ship's name painted on both sides.
+- Stations have a proper spinning ring with windows, solar wings and engines.
+- Shuttles, gunships and freighters each have their own shape, in their owners' colours. That goes for ours and everyone else's.
+- The race course runs over the new plating, and nothing stands in the runners' way.
+- The planet and the sky outside the windows are painted, not flat.
+
 ## v0.323.0 — the walk-in rooms (Dec 27, 2026)
 - The Game Room, the Bridge and the Captain's Quarters are redone: panelled walls, real floors, warm light with shadows, and every piece of furniture redrawn.
 - A proper bar with taps, a brass rail and rows of bottles. New pool table, card table, jukebox, arcade cabinets, sofas, consoles and captain's chair.

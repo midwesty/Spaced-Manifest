@@ -291,20 +291,6 @@ function shipModel() {
   s.userData.ring = ring;
   return s;
 }
-function gasGiant(radius) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
-  const pal = ['#c8612f', '#e08a48', '#9e4524', '#e9a55f', '#8a3a1f', '#d97a3e', '#f0c07c', '#b0532a'];
-  let y = 0, seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  while (y < 256) { const hh = 5 + rnd() * 22; x.fillStyle = pal[Math.floor(rnd() * pal.length)]; x.fillRect(0, y, 512, hh + 1); y += hh; }
-  x.fillStyle = '#f2c27a'; x.beginPath(); x.ellipse(330, 150, 36, 14, 0, 0, 7); x.fill();
-  const g = new T.Group();
-  const p = new T.Mesh(new T.SphereGeometry(radius, 64, 48), toon(0xffffff, { map: new T.CanvasTexture(c) })); g.add(p);
-  const rg = new T.Group(); rg.rotation.set(-Math.PI / 2 + 0.32, 0, 0.22); g.add(rg);
-  rg.add(new T.Mesh(new T.RingGeometry(radius * 1.27, radius * 1.73, 128), new T.MeshBasicMaterial({ color: 0xc9a46a, transparent: true, opacity: 0.5, side: T.DoubleSide })));
-  rg.add(new T.Mesh(new T.RingGeometry(radius * 1.8, radius * 2.03, 128), new T.MeshBasicMaterial({ color: 0xe8cf98, transparent: true, opacity: 0.75, side: T.DoubleSide })));
-  g.userData.planet = p;
-  return g;
-}
 function cluster(scene) {
   const cols = [0xf0a63a, 0x4fc2b2, 0xf4ead2, 0xff8a6a, 0xf4ead2, 0xffd24a];
   [[-60, 40, -260, 5], [-30, 55, -280, 3.5], [-80, 20, -240, 3], [-45, 70, -300, 2.5], [-15, 35, -250, 2], [-95, 50, -270, 2.2]].forEach((s, i) => {
@@ -315,10 +301,10 @@ function cluster(scene) {
 function exterior(container, mode, opts) {
   if (!ok) return null;
   const { r, cv, size } = renderer(container, mode === 'helm' ? 0.62 : 0.6, mode === 'helm' ? 520 : 420);
-  const scene = new T.Scene(); scene.background = new T.Color(0x0b1120); lights(scene); scene.add(stars(1500, 900));
+  const scene = new T.Scene(); scene.background = new T.Color(0x0b1120); const SL = root.SHIPLOOK, LK = root.LOOK; SL.light(scene, r, 30, { from: [-60, 40, 60] }); scene.add(LK.sky(1800, 2600));
   const cam = new T.PerspectiveCamera(45, 1.6, 0.05, 3000); scene.add(cam);
-  const ship = shipModel(); scene.add(ship);
-  const gg = gasGiant(60); gg.position.set(-70, 10, -160); scene.add(gg);
+  const ship = SL.dress(shipModel()); SL.plate(ship); scene.add(ship);
+  const gg = LK.giant(60, new T.Vector3(-60, 40, 60)); gg.userData.planet = gg.userData.body; gg.position.set(-70, 10, -160); scene.add(gg);
   if (mode !== 'space') cluster(scene);
   let bridge = null;
   if (mode === 'helm') {
@@ -331,7 +317,7 @@ function exterior(container, mode, opts) {
     add(bridge, box(2.8, 0.36, 0.7), bk2, [0, -0.86, -1.6], null, 0);
     for (let i = 0; i < 9; i++) { const b = new T.Mesh(box(0.05, 0.02, 0.05), i === 6 ? glow(0xd9472b) : lm); b.position.set(-0.55 + i * 0.12, -0.67, -1.48); bridge.add(b); }
     [-0.78, 0.78].forEach(x => { const s = new T.Mesh(new T.PlaneGeometry(0.34, 0.18), glow(0x4fc2b2)); s.position.set(x, -0.56, -1.72); s.rotation.x = -0.3; bridge.add(s); });
-    if (opts && opts.figure) { const f = figure(opts.figure); f.scale.setScalar(0.42); f.position.set(-0.42, -0.98, -1.35); bridge.add(f); }
+    SL.dress(bridge); if (opts && opts.figure) { const f = figure(opts.figure); f.scale.setScalar(0.42); f.position.set(-0.42, -0.98, -1.35); bridge.add(f); }
   }
   let alive = true, raf = 0, t0 = performance.now(), yaw = 0, down = null, lastW = 0, tl = performance.now();
   const FXL = mode === 'helm' && root.FX ? root.FX.layer(scene, { scale: 1.4 }) : null, BG0 = new T.Color(0x0b1120);   // v0.51: the port view: events seen through the glass
@@ -360,7 +346,8 @@ function hullView(container, SIM, opts) {
   opts = opts || {};
   if (!ok) return null;
   const { r, cv, size } = opts.modelOnly ? { r: null, cv: null, size: () => [1, 1] } : renderer(container, 0.62, 460);   // v0.109: modelOnly just builds a ship model for other views
-  const scene = new T.Scene(); scene.background = new T.Color(0x0b1120); let starsX = null; if (!opts.modelOnly) { lights(scene); starsX = stars(1200, 700); scene.add(starsX); }
+  const scene = new T.Scene(); scene.background = new T.Color(0x0b1120); let starsX = null, SUN = null; const SL = root.SHIPLOOK, SPARK = [];   // v0.324: the hull itself lives in js/shiplook.js
+  if (!opts.modelOnly) { SUN = SL.light(scene, r, 40); starsX = root.LOOK.sky(900, 2200); scene.add(starsX); }
   const cam = new T.PerspectiveCamera(40, 1.6, 0.1, 2000); scene.add(cam);
   const FXL = root.FX && !opts.modelOnly ? root.FX.layer(scene, { scale: 1 }) : null, BG = new T.Color(0x0b1120);   // v0.51: events play around the ship
   let along = null, guest = null, link = null, guests = [], ship = null, key = '', engines = [], blinkers = [], anims = [], hullMesh = null, ghostObj = null, levels = {}, PD = null, yaw = 0.7, pitch = 0.45, dist = 1, base = 40, drag = null, touched = 0, alive = true, raf = 0, lastW = 0;
@@ -368,81 +355,21 @@ function hullView(container, SIM, opts) {
   function build(S, D) {
     PD = D;
     if (ship) { scene.remove(ship); ship.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
-    ship = new T.Group(); engines = []; blinkers = []; anims = []; const onGround = !!(S.hqShip && S.hqShip.ground);   // v0.173: a building on the ground: sky, earth, no drive
-    if (!opts.modelOnly && key !== 'guest') { BG.set(onGround ? 0x7f9bbd : 0x0b1120); scene.background = BG.clone(); if (starsX) starsX.visible = !onGround; }
-    const pos = [], nor = [], col = [], c3 = new T.Color();
+    ship = new T.Group(); engines = []; blinkers = []; anims = []; SPARK.length = 0; const onGround = !!(S.hqShip && S.hqShip.ground);   // v0.173: a building on the ground: sky, earth, no drive
+    if (!opts.modelOnly && key !== 'guest') { BG.set(onGround ? 0x7f9bbd : 0x0b1120); scene.background = BG.clone(); if (starsX) starsX.visible = !onGround; if (SUN) SUN.hemi.intensity = onGround ? 0.8 : 0.34; }
     const pm = D.hullParts.paint, MAIN = new T.Color((pm.main.find(c => c.id === S.paint.main) || pm.main[0]).hex), TRIM = new T.Color((pm.trim.find(c => c.id === S.paint.trim) || pm.trim[0]).hex);
     const W = S.decks[0].w, Hh = S.decks[0].h, at = (d, x, y) => x >= 0 && y >= 0 && x < W && y < Hh ? S.decks[d].hull[y * W + x] : 0;
     const byLevel = {}; S.decks.forEach((k, i) => { byLevel[k.level || 0] = i; }); levels = byLevel;
-    const quad = (p, n, c) => { const [a, b, e, f] = p; for (const v of [a, b, e, a, e, f]) pos.push(...v); for (let i = 0; i < 6; i++) { nor.push(...n); col.push(c.r, c.g, c.b); } };
-    const tops = [], bots = [];
     let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minL = 1e9, maxL = -1e9;
     S.decks.forEach((dk, d) => {
-      const L = dk.level || 0, y0 = L * DH, y1 = y0 + DH, up = byLevel[L + 1], dn = byLevel[L - 1];
-      for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
-        const v = at(d, x, y); if (!v) continue;
-        minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); minL = Math.min(minL, L); maxL = Math.max(maxL, L);
-        const hsh = ((x * 73856093) ^ (y * 19349663) ^ ((L + 9) * 83492791)) >>> 0, jit = 0.9 + (hsh % 7) * 0.035;
-        if (v === 2) c3.setHex(hsh % 5 === 0 ? 0x6a4a32 : 0x4a4e4c).multiplyScalar(jit); else c3.copy(MAIN).multiplyScalar(jit * (L % 2 ? 0.92 : 1));
-        const t3 = v === 2 ? c3 : TRIM, ym = y0 + DH * 0.82;
-        const x0 = x * C, x1 = x0 + C, z0 = y * C, z1 = z0 + C;
-        const side = (pts, n) => { const lo = pts.map(p => [p[0], p[1] === y1 ? ym : p[1], p[2]]), hi = pts.map(p => [p[0], p[1] === y0 ? ym : p[1], p[2]]); quad(lo, n, c3); quad(hi, n, t3); };
-        if (!at(d, x + 1, y)) side([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], [1, 0, 0]);
-        if (!at(d, x - 1, y)) side([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], [-1, 0, 0]);
-        if (!at(d, x, y + 1)) side([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1]);
-        if (!at(d, x, y - 1)) side([[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], [0, 0, -1]);
-        if (up === undefined || !at(up, x, y)) { if (v === 2) c3.setHex(hsh % 5 === 0 ? 0x6a4a32 : (x + y) % 2 ? 0x45484a : 0x3c3f40).multiplyScalar(jit); else c3.copy(MAIN).multiplyScalar(jit * 1.12); if (v === 1 && hsh % 13 === 0) c3.copy(MAIN).multiplyScalar(0.7);
-          if (v === 1 && hsh % 9 === 0) tops.push([x, y1, y, hsh]); quad([[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]], [0, 1, 0], c3); }
-        if (dn === undefined || !at(dn, x, y)) {   // v0.243: the underside wears the same plating as the top, in the ship's own paint, with its own vents and hatches
-          if (v === 2) c3.setHex(hsh % 5 === 0 ? 0x6a4a32 : (x + y) % 2 ? 0x45484a : 0x3c3f40).multiplyScalar(jit); else c3.copy(MAIN).multiplyScalar(jit * 0.96); if (v === 1 && hsh % 11 === 0) c3.copy(MAIN).multiplyScalar(0.68);
-          if (v === 1 && hsh % 8 === 0) bots.push([x, y0, y, hsh]); quad([[x0, y0, z1], [x0, y0, z0], [x1, y0, z0], [x1, y0, z1]], [0, -1, 0], c3); }
-      }
+      const L = dk.level || 0;
+      for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (at(d, x, y)) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); minL = Math.min(minL, L); maxL = Math.max(maxL, L); }
     });
-    const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
-    hullMesh = new T.Mesh(g, toon(0xffffff, { vertexColors: true })); ship.add(hullMesh);
-    ship.add(new T.LineSegments(new T.EdgesGeometry(g, 20), new T.LineBasicMaterial({ color: 0x06070a })));
-    // small details on the top plating: vents, hatches, antennae
-    const dk1 = toon(0x5e625c), dk2 = toon(0x7a7f76);
-    for (const [x, yy, z, hsh] of tops) {
-      const k = hsh % 3;
-      if (k === 0) add(ship, box(0.55, 0.16, 0.55), dk1, [(x + 0.5) * C, yy + 0.08, (z + 0.5) * C], null, 1.08);
-      else if (k === 1) add(ship, box(0.3, 0.1, 0.8), dk2, [(x + 0.5) * C, yy + 0.05, (z + 0.5) * C], null, 1.08);
-      else { add(ship, new T.CylinderGeometry(0.03, 0.03, 0.9, 5), dk1, [(x + 0.5) * C, yy + 0.45, (z + 0.5) * C], null, 0); const tip = new T.Mesh(new T.SphereGeometry(0.07, 6, 5), glow(0xd9472b)); tip.position.set((x + 0.5) * C, yy + 0.92, (z + 0.5) * C); ship.add(tip); blinkers.push(tip); }
-    }
-    for (const [x, yy, z, hsh] of bots) {   // underneath: hatches, vents and a landing pad or two (nothing that would snag on landing)
-      const k = hsh % 4, px = (x + 0.5) * C, pz = (z + 0.5) * C;
-      if (k === 0) add(ship, box(0.55, 0.14, 0.55), dk1, [px, yy - 0.07, pz], null, 1.08);
-      else if (k === 1) add(ship, box(0.3, 0.08, 0.8), dk2, [px, yy - 0.04, pz], null, 1.08);
-      else if (k === 2) add(ship, new T.CylinderGeometry(0.28, 0.32, 0.1, 10), dk2, [px, yy - 0.05, pz], null, 1.08);
-      else { add(ship, box(0.7, 0.06, 0.12), TRIM.getHex ? toon(TRIM.getHex()) : dk1, [px, yy - 0.03, pz], null, 1.06); } }
-    // windows facing space: lit panes on the hull
-    const wm = glow(0x9fe6ff);
-    for (const w of (S.windows || [])) {
-      if (winFacing(S, w) !== 'outside') continue;   // v0.133: works without a game link (battle and fleet ship models)
-      const [a, b] = SIDES[w.side], L = S.decks[w.deck].level || 0, p = new T.Mesh(new T.PlaneGeometry(0.62, 0.5), wm);
-      p.position.set((w.x + 0.5 + a * 0.52) * C, L * DH + DH * 0.55, (w.y + 0.5 + b * 0.52) * C);
-      p.rotation.y = a ? (a > 0 ? Math.PI / 2 : -Math.PI / 2) : (b > 0 ? 0 : Math.PI); ship.add(p);
-    }
+    const HL = SL.hull(ship, S, D, { ground: onGround || !!S.station, small: opts.modelOnly, clear: build.clear }); hullMesh = HL.mesh; SPARK.push(...HL.anim);
     if (onGround) { const gw = W * C + 40, gd = Hh * C + 40, lowest = Math.min(...S.decks.map(d => d.level || 0)), gy = lowest * DH - 0.02;   // the lot it stands on
-      const earth = new T.Mesh(new T.BoxGeometry(gw, 0.4, gd), toon(0x6a5a44)); earth.position.set(W * C / 2, gy - 0.2, Hh * C / 2); ship.add(earth);
-      const lot = new T.Mesh(new T.BoxGeometry(W * C + 2, 0.06, Hh * C + 2), toon(0x8a8676)); lot.position.set(W * C / 2, gy + 0.03, Hh * C / 2); ship.add(lot); }
-    // the main drive at the stern (lowest x of the main deck)
-    if (minX < 1e9 && !onGround) {
-      const main = S.decks[0], rows = []; let sx = W;
-      for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (main.hull[y * W + x]) { if (x < sx) { sx = x; rows.length = 0; } if (x === sx) rows.push(y); }
-      const zc = (rows.reduce((a, b) => a + b, 0) / rows.length + 0.5) * C, yc = DH * 0.5, dark = toon(0x3e4240);
-      [-1.4, 0, 1.4].forEach(dz => {
-        add(ship, new T.CylinderGeometry(0.45, 0.7, 1.2, 14), dark, [sx * C - 0.6, yc, zc + dz], [0, 0, Math.PI / 2], 1.06);
-        const f = new T.Mesh(new T.CircleGeometry(0.6, 16), glow(0xffb06a)); f.position.set(sx * C - 1.22, yc, zc + dz); f.rotation.y = -Math.PI / 2; ship.add(f); engines.push(f);
-        const halo = new T.Mesh(new T.ConeGeometry(0.62, 2.6, 16, 1, true), new T.MeshBasicMaterial({ color: 0xff8a3a, transparent: true, opacity: 0.45, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending }));
-        halo.position.set(sx * C - 2.5, yc, zc + dz); halo.rotation.z = -Math.PI / 2; ship.add(halo); engines.push(halo);
-      });
-      // the ship's name along the side of the main deck
-      let ny = -1; for (let y = Hh - 1; y >= 0 && ny < 0; y--) for (let x = 0; x < W; x++) if (main.hull[y * W + x]) { ny = y; break; }
-      if (!(S.parts || []).some(p => p.part === 'name_plate')) { const nm = labelPlane((S.shipName || 'The Virgin Gale').toUpperCase(), 7, 1.75, '#' + TRIM.getHexString(), 70); nm.position.set(((minX + maxX) / 2 + 0.5) * C, DH * 0.5, (ny + 1) * C + 0.05); ship.add(nm); }
-    }
-    for (const p of (S.parts || [])) { const g2 = partMesh(p, S, D, MAIN, TRIM); if (g2) { g2.traverse(o => { o.userData.partId = p.id; }); ship.add(g2); } }
+      const earth = new T.Mesh(new T.BoxGeometry(gw, 0.4, gd), root.LOOK.std(0x6a5a44, 0.95, 0)); earth.receiveShadow = true; earth.position.set(W * C / 2, gy - 0.2, Hh * C / 2); ship.add(earth);
+      const lot = new T.Mesh(new T.BoxGeometry(W * C + 2, 0.06, Hh * C + 2), root.LOOK.std(0x8a8676, 0.8, 0.05)); lot.receiveShadow = true; lot.position.set(W * C / 2, gy + 0.03, Hh * C / 2); ship.add(lot); }
+    for (const p of (S.parts || [])) { const g2 = partMesh(p, S, D, MAIN, TRIM); if (g2) { SL.dress(g2, (D.part[p.part] || {}).shape); g2.traverse(o => { o.userData.partId = p.id; }); ship.add(g2); } }
     // the fleet: docked craft hold station off their berth; craft being built show as a frame
     const perBerth = {};
     for (const c of (S.fleet || [])) {
@@ -451,11 +378,7 @@ function hullView(container, SIM, opts) {
       const k = perBerth[c.berth] = (perBerth[c.berth] || 0) + 1, cl = D.craft.classes.find(q => q.id === c.cls), n = new T.Vector3(...NRM[bp.face]);
       const g3 = new T.Group(), L = cl.w * 0.45, Wd = cl.h * 0.32;
       if (c.built) {
-        add(g3, box(L, 0.32, Wd), toon(MAIN.clone().multiplyScalar(1.1).getHex()), [0, 0, 0], null, 1.06);
-        add(g3, box(L * 0.9, 0.05, Wd + 0.02), toon(TRIM.getHex()), [0, 0.12, 0], null, 0);
-        add(g3, box(0.12, 0.06, Wd * 2.2), toon(0x3e4240), [-L * 0.15, -0.05, 0], null, 1.06);
-        const ck = new T.Mesh(box(0.12, 0.14, Wd * 0.6), glow(0x9fe6ff)); ck.position.set(L / 2 + 0.02, 0.05, 0); g3.add(ck);
-        const eg = new T.Mesh(new T.CircleGeometry(0.1, 10), glow(0xffb06a)); eg.position.set(-L / 2 - 0.01, 0, 0); eg.rotation.y = -Math.PI / 2; g3.add(eg); engines.push(eg);
+        g3.add(SL.craft(cl, MAIN.clone().multiplyScalar(1.1).getHex(), TRIM.getHex()));
       } else g3.add(new T.LineSegments(new T.EdgesGeometry(box(L, 0.32, Wd)), new T.LineBasicMaterial({ color: 0xf0a63a })));
       g3.traverse(o => { o.userData.vessel = { kind: 'craft', id: c.id }; });   // v0.159: tap for its card
       g3.position.copy(anchor(S, bp.deck, bp.x, bp.y, bp.face)).add(n.clone().multiplyScalar(0.9 + k * 0.9));
@@ -472,17 +395,13 @@ function hullView(container, SIM, opts) {
         if (st >= 2) { const fl = st >= 4 ? 1 : Math.max(0.3, (f - 0.5) * 2 + 0.3); add(g4, box(L * Math.min(1, fl), H * 0.45, W * 0.94), toon(MAIN.clone().multiplyScalar(1.08).getHex()), [-L * (1 - Math.min(1, fl)) / 2, H * 0.24, 0], null, 1.04); }
         if (st >= 3) { add(g4, box(L * 0.92, 0.05, W + 0.02), toon(0x6fbf5a), [0, 0.02, 0], null, 0); const ck = new T.Mesh(box(0.14, 0.18, W * 0.5), glow(0x9fe6ff)); ck.position.set(L / 2 + 0.02, 0.12, 0); g4.add(ck); }
         if (st >= 4) { const eg = new T.Mesh(new T.CircleGeometry(0.16, 12), glow(0xffb06a)); eg.position.set(-L / 2 - 0.01, 0, 0); eg.rotation.y = -Math.PI / 2; g4.add(eg); engines.push(eg); }
-        g4.position.copy(anchor(S, bp.deck, bp.x, bp.y, bp.face)).add(n.clone().multiplyScalar(1.2 + k * 1.1)); g4.userData.seedYard = st; g4.traverse(o => { o.userData.vessel = { kind: 'seed' }; }); ship.add(g4); ship.userData.seedYard = st; } }
+        SL.dress(g4); g4.position.copy(anchor(S, bp.deck, bp.x, bp.y, bp.face)).add(n.clone().multiplyScalar(1.2 + k * 1.1)); g4.userData.seedYard = st; g4.traverse(o => { o.userData.vessel = { kind: 'seed' }; }); ship.add(g4); ship.userData.seedYard = st; } }
     // v0.97: company ships in their own colours: hired teams' craft in a berth, shuttle lines at the visitor terminal (they come and go)
     for (const ls of leaseShips(S)) {
       const bp = (S.parts || []).find(p => p.room === ls.at); if (!bp) continue;
       const k = perBerth[ls.at] = (perBerth[ls.at] || 0) + 1, cl = D.craft.classes.find(q => q.id === ls.cls) || D.craft.classes[0], n = new T.Vector3(...NRM[bp.face]);
       const g3 = new T.Group(), L = cl.w * 0.45, Wd = cl.h * 0.32, c0 = new T.Color(ls.colors[0]), c1 = new T.Color(ls.colors[1]);
-      add(g3, box(L, 0.32, Wd), toon(c1.getHex()), [0, 0, 0], null, 1.06);
-      add(g3, box(L * 0.9, 0.06, Wd + 0.02), toon(c0.getHex()), [0, 0.12, 0], null, 0);
-      add(g3, box(L * 0.3, 0.2, 0.02), toon(c0.getHex()), [0, 0, Wd / 2 + 0.01], null, 0);
-      const ck = new T.Mesh(box(0.12, 0.14, Wd * 0.6), glow(0x9fe6ff)); ck.position.set(L / 2 + 0.02, 0.05, 0); g3.add(ck);
-      const eg = new T.Mesh(new T.CircleGeometry(0.1, 10), glow(0xffb06a)); eg.position.set(-L / 2 - 0.01, 0, 0); eg.rotation.y = -Math.PI / 2; g3.add(eg); engines.push(eg);
+      g3.add(SL.craft(cl, c1.getHex(), c0.getHex()));
       const to = anchor(S, bp.deck, bp.x, bp.y, bp.face).add(n.clone().multiplyScalar(0.9 + k * 0.9)); if (bp.face === 'top' || bp.face === 'bottom') to.x += (k - 1) * 0.4;
       g3.traverse(o => { o.userData.vessel = { kind: 'lease', id: ls.id }; }); g3.position.copy(to); ship.add(g3);
       if (ls.arrive && !calm()) anims.push({ kind: 'arrive', obj: g3, from: to.clone().add(n.clone().multiplyScalar(8)), to: to.clone(), t0: performance.now() / 1000 });
@@ -497,22 +416,14 @@ function hullView(container, SIM, opts) {
     ship.position.set(-cx, -cy, -cz); scene.add(ship);
     if (S.station) {   // v0.72: a station gets its spinning habitat ring, spokes, solar wings and a slow-travel engine cluster
       const R = Math.max(maxX - minX + 1, maxY - minY + 1) * C / 2, top = (maxL + 1) * DH, bot = minL * DH, g = new T.Group(), spin = new T.Group(); g.position.set(cx, cy, cz); ship.add(g); g.add(spin);
-      const ring = new T.Mesh(new T.TorusGeometry(R + 5, 1.1, 12, 64), toon(0xc98a2e)); ring.rotation.x = Math.PI / 2; spin.add(ring);
-      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, sp = new T.Mesh(new T.BoxGeometry(5.4, 0.35, 0.35), toon(0x9aa3ad)); sp.position.set(Math.cos(a) * (R + 2.4), 0, Math.sin(a) * (R + 2.4)); sp.rotation.y = -a; spin.add(sp);
-        const lt = new T.Mesh(new T.SphereGeometry(0.22, 6, 5), glow(k % 2 ? 0x5ad17a : 0xf0b44c)); lt.position.set(Math.cos(a) * (R + 5), 1.2, Math.sin(a) * (R + 5)); spin.add(lt); }
-      for (const sgn of [1, -1]) { const mast = new T.Mesh(new T.CylinderGeometry(0.25, 0.25, 4, 8), toon(0x8a93a0)); mast.position.set(0, sgn > 0 ? top - cy + 2 : bot - cy - 2, 0); g.add(mast);
-        for (const side of [1, -1]) { const w = new T.Mesh(new T.BoxGeometry(R * 1.1, 0.12, 3), toon(0x1e3a5f)); w.position.set(side * (R * 0.55 + 0.6), sgn > 0 ? top - cy + 3.6 : bot - cy - 3.6, 0); g.add(w); } }
-      for (let k = 0; k < 3; k++) { const e = new T.Mesh(new T.CylinderGeometry(0.7, 1, 1.6, 12), toon(0x3a3f46)); e.position.set((k - 1) * 2.2, bot - cy - 6.2, 0); g.add(e);
-        const eg = new T.Mesh(new T.CircleGeometry(0.6, 12), glow(0xffb06a)); eg.rotation.x = Math.PI / 2; eg.position.set((k - 1) * 2.2, bot - cy - 7.05, 0); g.add(eg); engines.push(eg); }
+      SL.station(g, spin, R, top - cy, bot - cy, MAIN.getHex(), TRIM.getHex(), SPARK);
       anims.push({ kind: 'spin', obj: spin });
     }
     if (S.station) base = Math.max(base, (Math.max(maxX - minX + 1, maxY - minY + 1) * C / 2 + 7) * 2.4);
     if (FXL) FXL.setShip({ center: new T.Vector3(0, 0, 0), size: new T.Vector3((maxX - minX + 1) * C, (maxL - minL + 1) * DH, (maxY - minY + 1) * C), point: h => new T.Vector3((h.cell[0] + 0.5) * C - cx, (h.level || 0) * DH + DH * 0.55 - cy, (h.cell[1] + 0.5) * C - cz) });
-    // running lights on the outer corners of each deck
-    S.decks.forEach((dk, d) => { const L = dk.level || 0;
-      for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { if (!at(d, x, y)) continue; const ex = !at(d, x + 1, y) ? 1 : !at(d, x - 1, y) ? -1 : 0, ez = !at(d, x, y + 1) ? 1 : !at(d, x, y - 1) ? -1 : 0;
-        if (ex && ez) { const l = new T.Mesh(new T.SphereGeometry(0.09, 6, 5), glow(ez > 0 ? 0x5ad17a : 0xd9472b)); l.position.set((x + 0.5 + ex * 0.52) * C, L * DH + DH - 0.15, (y + 0.5 + ez * 0.52) * C); ship.add(l); blinkers.push(l); } } });
-    base = Math.max(16, (maxX - minX + 1) * C * 1.05);
+    if (opts.modelOnly) ship.userData.spark = SPARK.slice();
+    else SL.reach(SUN.key, Math.max(maxX - minX + 1, maxY - minY + 1) * 0.62 + (S.station ? 8 : 4));
+    base = Math.max(S.station ? base : 16, (maxX - minX + 1) * C * 1.05);
   }
   const NRM = { n: [0, 0, -1], s: [0, 0, 1], e: [1, 0, 0], w: [-1, 0, 0], top: [0, 1, 0], bottom: [0, -1, 0] };
   function anchor(S, d, x, y, face) {
@@ -597,7 +508,7 @@ function hullView(container, SIM, opts) {
     if (d === undefined) return; opts.onTap({ deck: d, x, y, face });
   }
   // touch and mouse: one finger turns, two fingers pinch to zoom and drag to pan, a tap picks; the page never scrolls under the ship
-  if (opts.modelOnly) return { model(S, D) { key = ''; build(S, D); const g = ship; scene.remove(g); ship = null; return g; } };
+  if (opts.modelOnly) return { model(S, D, x) { key = ''; build.clear = x && x.clear; try { build(S, D); } finally { build.clear = null; } const g = ship; scene.remove(g); ship = null; return g; } };
   cv.style.touchAction = 'none';
   const ptrs = new Map(); let pinch = null, tapAt = null, panX = 0, panY = 0;
   const two = () => { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; };
@@ -619,7 +530,7 @@ function hullView(container, SIM, opts) {
     if (!calm() && !drag && performance.now() - touched > 4000) yaw += 0.0015;
     engines.forEach((f, i) => f.scale.setScalar(calm() ? 1 : 0.9 + 0.12 * Math.sin(t * 9 + i * 2)));
     blinkers.forEach((b, i) => { b.visible = calm() || Math.sin(t * 2.2 + i * 1.7) > -0.3; });
-    const still = calm();
+    const still = calm(); SL.tick(SPARK, t, still);
     for (const a of anims) {
       if (a.kind === 'doors') { const cyc = still ? 0 : ((t + a.phase) % 20) / 20, open = cyc < 0.05 ? cyc / 0.05 : cyc < 0.45 ? 1 : cyc < 0.5 ? (0.5 - cyc) / 0.05 : 0;
         a.l.position.x = -0.21 - open * 0.3; a.r.position.x = 0.21 + open * 0.3;
@@ -632,7 +543,7 @@ function hullView(container, SIM, opts) {
       else if (a.kind === 'drone') { if (still) { a.dr.position.set(-0.3 + a.i * 0.3, 0.3, 0); } else { const w = t * 0.5 + a.phase; a.dr.position.set(Math.cos(w) * (2 + a.i), 1.2 + Math.sin(w * 1.7) * 0.6, Math.sin(w) * (2 + a.i)); a.dr.rotation.y = w; } }
     }
     const R = base * dist, px = Math.cos(yaw) * panX, pz = -Math.sin(yaw) * panX; cam.position.set(px + Math.sin(yaw) * Math.cos(pitch) * R, panY + Math.sin(pitch) * R, pz + Math.cos(yaw) * Math.cos(pitch) * R); cam.lookAt(px, panY, pz);
-    if (FXL) { const nowF = performance.now(), dtF = Math.min(0.1, (nowF - (FXL._t || nowF)) / 1000); FXL._t = nowF; FXL.tick(dtF); const sk = FXL.shake; if (sk > 0) cam.position.add(new T.Vector3((Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk)); const tn = FXL.tint; scene.background.copy(BG); if (tn) scene.background.lerp(new T.Color(tn.color), tn.a); }
+    if (FXL) { const nowF = performance.now(), dtF = Math.min(0.1, (nowF - (FXL._t || nowF)) / 1000); FXL._t = nowF; FXL.tick(dtF); const sk = FXL.shake; if (sk > 0) cam.position.add(new T.Vector3((Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk)); const tn = FXL.tint; scene.background.copy(BG); if (starsX && scene.background) { const sk0 = starsX.children[0]; sk0.material.color.setHex(0xffffff); if (tn) sk0.material.color.lerp(new T.Color(tn.color).multiplyScalar(3), tn.a); } if (tn) scene.background.lerp(new T.Color(tn.color), tn.a); }
     r.render(scene, cam);
   }
   function loop() { if (!alive) return; raf = requestAnimationFrame(loop); if (!cv.isConnected || document.hidden || covered()) return; frame(); }
@@ -652,7 +563,7 @@ function hullView(container, SIM, opts) {
         const b1 = new T.Box3().setFromObject(ship), b2 = new T.Box3().setFromObject(guest), gap = o && o.collar ? 1.2 : 3.2;
         guest.position.z += b1.max.z - b2.min.z + gap; guest.position.x += ((b1.min.x + b1.max.x) - (b2.min.x + b2.max.x)) / 2;
         const z0 = b1.max.z, z1 = b1.max.z + gap, y = (b1.min.y + b1.max.y) / 2, x = (b1.min.x + b1.max.x) / 2;
-        link = new T.Group(); const m = new T.MeshToonMaterial({ color: o && o.collar ? 0x9aa3ad : 0xd8c9a8 });
+        link = new T.Group(); const m = root.LOOK.std(o && o.collar ? 0x9aa3ad : 0xd8c9a8, 0.45, 0.5);
         const tube = new T.Mesh(o && o.collar ? new T.BoxGeometry(1.4, 1.0, gap) : new T.CylinderGeometry(0.32, 0.32, gap, 14, 4), m);
         if (!(o && o.collar)) tube.rotation.x = Math.PI / 2; tube.position.set(x, y, (z0 + z1) / 2); link.add(tube);
         for (const z of [z0, z1]) { const ring = new T.Mesh(new T.TorusGeometry(o && o.collar ? 0.8 : 0.42, 0.08, 6, 18), new T.MeshBasicMaterial({ color: 0xf0b44c })); ring.position.set(x, y, z); link.add(ring); }
@@ -662,7 +573,7 @@ function hullView(container, SIM, opts) {
           o.others.slice(0, 5).forEach((x, i) => { const own = ship; ship = null; key = ''; build(x.S, D); const g = ship; ship = own; const a = a0 + (i + 1) * Math.PI / 3;
             g.rotation.y = -a + Math.PI / 2; g.updateMatrixWorld(true); const b3 = new T.Box3().setFromObject(g), half = ((b3.max.x - b3.min.x) * Math.abs(Math.cos(a)) + (b3.max.z - b3.min.z) * Math.abs(Math.sin(a))) / 2, gp = 1.6;
             const at = new T.Vector3(c.x + Math.cos(a) * (R + gp + half), c.y, c.z + Math.sin(a) * (R + gp + half)); g.position.add(at.sub(b3.getCenter(new T.Vector3()))); g.userData.guestId = x.id;
-            const tg = new T.Group(), tube = new T.Mesh(new T.CylinderGeometry(0.32, 0.32, gp + 0.6, 12), new T.MeshToonMaterial({ color: 0xd8c9a8 })); tube.rotation.z = Math.PI / 2; tube.position.set(R + gp / 2, 0, 0); tg.add(tube);
+            const tg = new T.Group(), tube = new T.Mesh(new T.CylinderGeometry(0.32, 0.32, gp + 0.6, 12), root.LOOK.std(0xd8c9a8, 0.45, 0.5)); tube.rotation.z = Math.PI / 2; tube.position.set(R + gp / 2, 0, 0); tg.add(tube);
             tg.position.copy(c); tg.rotation.y = -a; scene.add(tg); guests.push(tg); scene.add(g); guests.push(g); });
           key = ''; build(MS, D); key = 'guest'; base = Math.max(base, R * 3.2);
         }
@@ -686,7 +597,7 @@ function hullView(container, SIM, opts) {
         list.slice(0, 6).forEach((o, i) => { const own = ship; ship = null; key = ''; build(o.S, D); const g = ship; ship = own; const a = ((o.port != null ? o.port : i) % 6) * Math.PI / 3;
           g.rotation.y = -a + Math.PI / 2; g.updateMatrixWorld(true); const b2 = new T.Box3().setFromObject(g), half = ((b2.max.x - b2.min.x) * Math.abs(Math.cos(a)) + (b2.max.z - b2.min.z) * Math.abs(Math.sin(a))) / 2, gap = 1.6;   // its depth facing the station
           const at = new T.Vector3(c.x + Math.cos(a) * (R + gap + half), c.y, c.z + Math.sin(a) * (R + gap + half)); g.position.add(at.sub(b2.getCenter(new T.Vector3()))); g.userData.guestId = o.id;
-          const tg = new T.Group(), tube = new T.Mesh(new T.CylinderGeometry(0.32, 0.32, gap + 0.6, 12), new T.MeshToonMaterial({ color: 0xd8c9a8 })); tube.rotation.z = Math.PI / 2; tube.position.set(R + gap / 2, 0, 0); tg.add(tube);
+          const tg = new T.Group(), tube = new T.Mesh(new T.CylinderGeometry(0.32, 0.32, gap + 0.6, 12), root.LOOK.std(0xd8c9a8, 0.45, 0.5)); tube.rotation.z = Math.PI / 2; tube.position.set(R + gap / 2, 0, 0); tg.add(tube);
           tg.position.copy(c); tg.rotation.y = -a; scene.add(tg); guests.push(tg);
           scene.add(g); guests.push(g); });
         key = 'guests'; base = Math.max(base, R * 2.6);
@@ -1096,19 +1007,12 @@ function townView(container, SIM, opts) {
   return { update(c, D, g) { N0 = c.size; build(c, D); drawGhost(g, c.size); size(); }, attach(el) { el.insertBefore(cv, el.firstChild); size(); }, zoom(f) { C.dist = Math.max(8, Math.min(60, C.dist * f)); }, turn(d) { C.yawGoal += d * Math.PI / 2; }, home() { C.tx = 0; C.tz = 0; C.dist = 22; C.yawGoal = 0.8; }, get lost() { return cv.dataset.lost === '1'; }, get canvas() { return cv; }, dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); try { r.forceContextLoss(); } catch (_) {} cv.remove(); } };
 }
 function npcShipModel(n, D) {   // v0.109: an NPC ship, built from the small-craft shapes, in its people's colours (1 unit = one of our squares)
-  const cl = D.craft.classes.find(q => q.id === n.cls) || D.craft.classes[0], g = new T.Group(), c0 = new T.Color((n.colors || [])[0] || '#6a6e6a'), c1 = new T.Color((n.colors || [])[1] || '#c8402a'), L = cl.w * 0.45, Wd = cl.h * 0.32;
-  add(g, box(L, 0.32, Wd), toon(c0.getHex()), [0, 0, 0], null, 1.06); add(g, box(L * 0.9, 0.06, Wd + 0.02), toon(c1.getHex()), [0, 0.12, 0], null, 0);
-  add(g, box(L * 0.3, 0.2, 0.02), toon(c1.getHex()), [0, 0, Wd / 2 + 0.01], null, 0); add(g, box(L * 0.3, 0.2, 0.02), toon(c1.getHex()), [0, 0, -Wd / 2 - 0.01], null, 0);
-  if (cl.id === 'freighter') for (const z of [-1, 1]) add(g, box(L * 0.55, 0.24, Wd * 0.34), toon(c1.clone().multiplyScalar(0.75).getHex()), [-L * 0.08, -0.04, z * Wd * 0.64], null, 1.06);
-  if (cl.id === 'gunship') add(g, box(0.12, 0.06, Wd * 2.2), toon(0x3e4240), [-L * 0.15, -0.05, 0], null, 1.06);
-  const ck = new T.Mesh(box(0.12, 0.14, Wd * 0.6), glow(0x9fe6ff)); ck.position.set(L / 2 + 0.02, 0.05, 0); g.add(ck);
-  const eg = new T.Mesh(new T.CircleGeometry(0.1, 10), glow(0xffb06a)); eg.position.set(-L / 2 - 0.01, 0, 0); eg.rotation.y = -Math.PI / 2; g.add(eg);
-  return g;
+  const cl = D.craft.classes.find(q => q.id === n.cls) || D.craft.classes[0]; return root.SHIPLOOK.craft(cl, (n.colors || [])[0] || '#6a6e6a', (n.colors || [])[1] || '#c8402a');
 }
 let MB = null;
 function winFacing(S, w) {   // v0.133: which way a window looks, from the ship's own decks (same rule as the game's windowFacing)
   const dk = S.decks && S.decks[w.deck || 0]; if (!dk) return 'outside'; const d = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }[w.side] || [0, 0], nx = w.x + d[0], ny = w.y + d[1], W0 = S.decks[0].w, H0 = S.decks[0].h;
   if (nx < 0 || ny < 0 || nx >= W0 || ny >= H0 || !dk.hull[ny * W0 + nx]) return 'outside'; return 'inside'; }
-function hullModel(S, D) { if (!ok) return null; try { MB = MB || hullView(null, null, { modelOnly: true }); return MB.model(S, D); } catch (e) { console.warn('hull model:', e); return null; } }   // v0.109: any ship's real exterior, centred, 1 unit a square
+function hullModel(S, D, x) { if (!ok) return null; try { MB = MB || hullView(null, null, { modelOnly: true }); return MB.model(S, D, x); } catch (e) { console.warn('hull model:', e); return null; } }   // v0.109: any ship's real exterior, centred, 1 unit a square
 root.V3D = { ok, shipView, exterior, hullView, person, robot, pose, hold, mutAnim, face: (...a) => root.PEOPLE.face(...a), creature, systemView, townView, hullModel, npcShipModel };
 })(window);
