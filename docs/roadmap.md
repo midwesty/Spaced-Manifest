@@ -47,8 +47,17 @@ For a night when Mat can't test or scope: many small versions in a row, each tes
 2. **Screens take a moment to flip** (Mat). Suspect: 3D views rebuilt on every switch.
 3. **Automatic slaughter ignores "produces more"**: `herdDay` in `js/sim.js` ("slaughter the extras" and the slaughter duty) and the colony thinning leave out `yieldMul`. Slaughter one and the pens have it right.
 4. **Claiming a challenge shows "Only ruins can be claimed."** The reward is paid. Cause: challenge buttons and Claim the ruins both use `data-claim`, so the ruins listener in `js/ui.js` also answers. Give ruins their own name.
-5. **Make it a parent doesn't say where the old parent went** (Mat lost track of his). Say it and link to it. Claude's suggestions, not decided: ask which parent to replace and where the old one goes, and don't mix a well-bred parent into an ordinary herd without asking, because herds average their levels.
+5. **Make it a parent asks about the old one** (Mat: yes, Dec 28): a pop-up with which parent to replace and where the old one goes (own herd, freezer, join a herd, food, sell), warning that a herd averages levels. Then say where it went, with a link.
 6. **Balance to look at:** one good breeding pair may make far more meat than a full herd.
+
+### Animals and upgrades: brainstorm with Mat (Dec 28; nothing decided)
+- **Show the numbers:** size, food for one animal, food made and eaten each day, pen space, sale value. One short line on the herd and pen cards, the rest folded under Details. Today only Slaughter one shows food, and the pen's Sell shows no price.
+- **Selling:** young ones from a pen sell anywhere for base 20 x size x levels. Registered breeds sell through our company for base 300 x size. Ordinary herds can't be sold at all. Neither uses the market. Idea: live animals as goods with prices by place, registered breeds as the premium.
+- **Holes found:** a baby in a pen is worth half its meat, but full the moment it's moved to a herd; young herds are slaughtered and breed like adults; what a herd eats on the care screen leaves out the "eats less" and "eats more" changes; Sell refuses young ones, though a pen is often full of them; a gestation tank finishes with no baby and no message if a donor's record is gone.
+- **Water animals** live in the husbandry bays and walk about there. The Aquaculture room makes food on its own and holds no herds. Idea: show swimmers in a tank in the bay, no rule change.
+- **Upgrades, one at a time:** let players queue as many as they can pay for. The crew already works one job at a time, so the pace stays the same.
+- **Tank children are hard to find** (Mat lost track of his): a Born here list on the lab and tank screen, linking to each person or herd.
+- Bay space (12 for a 6-square Mk I) may be tight for experimenting. Mat isn't asking for a change.
 
 ## Small annoyances (fix as we go)
 - Big ships pause for a fraction of a second once each game day.
