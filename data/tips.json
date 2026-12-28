@@ -1346,6 +1346,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:work",
+   "cat": "crew",
+   "title": "Work animals",
+   "text": "Horses, cattle, donkeys, dogs and a few wild kinds can work. Pick how many: they become a work crew of their own. While something is being built they haul for it, and it goes faster. Otherwise they walk the treadmill for power. They wear down, rest by themselves, and need care.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:crate",
    "cat": "crew",
    "title": "Waiting for a home",

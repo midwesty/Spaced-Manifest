@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.337.0",
+   "date": "Dec 28, 2026",
+   "title": "work animals",
+   "items": [
+    "Put animals to work. Pick how many horses, cattle, donkeys, dogs or other work animals, and they become a work crew of their own.",
+    "While something's being built they haul for it, and it goes faster. Otherwise they walk the treadmill for power. The game always says which, and by how much.",
+    "They don't breed and aren't eaten, but they eat half again as much. Condition wears down, they rest by themselves, and tired ones without care can go lame and retire.",
+    "Grown young and old parents from a breeding pen can go straight to work.",
+    "Work crews have their own mark in the herd list. The whole thing can be switched off in the settings."
+   ]
+  },
+  {
    "v": "v0.336.0",
    "date": "Dec 28, 2026",
    "title": "every resource has a job",

@@ -770,3 +770,9 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - `js/ui/stores.js`: `openStores(k)`; every chip in the top bar and All stores open it. Sources and uses are in `resources.json`; daily lines come from `flows()`.
 - Chemicals: `chemSpare()` = everything over 20. A chemist (`synth_medicine.chem`) doubles medicine with them; a fuel handler (`refuel_reactor.chem`, `chemFuel`) mixes them into fuel, shown as a line in `flows()` and taken in `stationDay()`.
 - Flavor names stay (hide, specimens, silicates, wool); `addYield`, `toStores` and the hold say what each became. New messages must do the same: "6 hide, made into 3 spare parts".
+
+## Work animals (v0.337)
+- `js/workers.js` (`SIM.workers`), numbers in `husbandry.json` → herds.work, switch `workAnimals`. A work crew is a herd with `h.job = 'work'`, `h.cond`, `h.rest`, `h.from` (the herd it came from). It doesn't breed, produce, get butchered or take in newcomers, and eats `eats` times as much.
+- `decide()` runs daily and whenever crews change: `S.crewJob` is `{ kind: 'haul', v, uid }` (construction × (1 + v)) or `{ kind: 'mill', v }` (a Treadmill line in `flows()` and in `powerStep`). If power would be short without them they stay on the treadmill.
+- Condition drops daily, they rest at `tired` and return at `fresh`. Without care, tired ones can go lame and rejoin the herd.
+- Pens can send grown young and old parents to work (`dests` → `work`).

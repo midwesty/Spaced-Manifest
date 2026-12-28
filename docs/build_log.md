@@ -1,5 +1,12 @@
 # Build log
 
+## v0.337.0 — work animals (Dec 28, 2026)
+- Put animals to work. Pick how many horses, cattle, donkeys, dogs or other work animals, and they become a work crew of their own.
+- While something's being built they haul for it, and it goes faster. Otherwise they walk the treadmill for power. The game always says which, and by how much.
+- They don't breed and aren't eaten, but they eat half again as much. Condition wears down, they rest by themselves, and tired ones without care can go lame and retire.
+- Grown young and old parents from a breeding pen can go straight to work.
+- Work crews have their own mark in the herd list. The whole thing can be switched off in the settings.
+
 ## v0.336.0 — every resource has a job (Dec 28, 2026)
 - Tap any resource at the top to see how much there is, what adds to it and uses it each day, where it comes from and what it's for. All stores shows the rest: ice, silicates, organics, chemicals, crystals and exotics.
 - Chemicals finally have a job. A chemist makes twice the medicine with them, and a fuel handler mixes them into new fuel. The last 20 are always kept back for building.

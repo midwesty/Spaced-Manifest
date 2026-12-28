@@ -579,6 +579,15 @@
       "research": 0.03,
       "fun": 0
     },
+    "work": {
+      "_note": "v0.337: work animals. Strength = count x size x health x condition. haul = how much faster building goes per strength (up to haulMax), mill = power per strength (up to millMax). They eat 'eats' times as much. Condition drops by wear a day (wearBad without care), they rest at 'tired' and start again at 'fresh', getting recover back a day. Without care and under lameUnder, 'lame' is the daily chance one retires.",
+      "_placeholder": true,
+      "haul": 0.008, "haulMax": 0.5, "mill": 0.16, "millMax": 12, "eats": 1.5, "wear": 4, "wearBad": 8, "tired": 30, "fresh": 85, "recover": 9, "lameUnder": 30, "lame": 0.1,
+      "flavor": {
+        "mill": ["Somebody hung a carrot on a string. It’s been working since Tuesday.", "The treadmill squeaks. They seem to like the squeak.", "One of them has worked out how to coast.", "The generator room smells like a barn now. Nobody’s complaining about the lights.", "They keep better time than the night shift."],
+        "haul": ["Hull plates go up the ramp two at a time, with opinions.", "The builders have given them all hard hats. The hats don’t fit.", "One stopped in the corridor. So did everything behind it.", "They know the way to the site better than the crew does.", "Someone’s been feeding them biscuits on the job."]
+      }
+    },
     "slaughterFood": 10
   },
   "pets": {
