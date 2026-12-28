@@ -1,5 +1,13 @@
 # Build log
 
+## v0.330.0 — young animals and small fixes (Dec 28, 2026)
+- Young animals stay young when they join a herd: half the food, and no babies until they're grown. Butchers take grown ones first.
+- "Produces more" now counts when a herd's extras are eaten and when the crew does the butchering, aboard and at settlements.
+- Make it a parent asks which parent it replaces and where the old one goes, and warns you about herds averaging levels. The pen's card links to where it went.
+- In the lab remembers what became of the last few jobs, and CAM speaks up when a tank embryo doesn't take.
+- The care panel's "eats a day" counts animals that eat less or more.
+- Fixed: claiming a challenge reward said "Only ruins can be claimed."
+
 ## v0.329.0 — phone taps and quicker screens (Dec 28, 2026)
 - Taps on phones: nothing redraws the button under your finger any more, and a tap still counts if its button was redrawn while you pressed.
 - Portrait pictures are made in small steps, and only while you're not touching the screen.

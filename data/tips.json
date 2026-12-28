@@ -1584,6 +1584,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:newparent",
+   "cat": "crew",
+   "title": "A new parent",
+   "text": "Pick which parent the young one replaces, and where the old one goes. In a herd, levels average out over everyone. A herd of its own, or the freezer, keeps what it has.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:volatile",
    "cat": "crew",
    "title": "Going Volatile",

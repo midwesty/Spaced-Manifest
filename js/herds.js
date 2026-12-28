@@ -10,10 +10,18 @@ function make(C) {   // C: live S and D, and the simulation's own helpers
   const name = h => h ? h.name || C.herdDef(h).label : '';
   function rename(id, n) { const h = herd(id); if (!h) return 'No such herd.'; n = String(n || '').trim().slice(0, 40); if (n) h.name = n; else delete h.name; return ''; }
 
+  /* ---------- young ones (v0.330): a herd's count includes them; they give half the food and don't breed until they're grown.
+     h.juvUntil = the whole herd is young. h.yg = [{ n, t }]: n of them grown at time t. Animals born in a herd arrive grown, as before. ---------- */
+  const batches = h => (h.yg || []).filter(y => y.n > 0 && C.S.t < y.t);
+  const youngOf = h => !h || !h.count ? 0 : h.juvUntil && C.S.t < h.juvUntil ? h.count : Math.min(h.count, batches(h).reduce((a, y) => a + y.n, 0)), adultsOf = h => (h ? h.count - youngOf(h) : 0);
+  const foodOf = (h, n) => { const d = C.herdDef(h), a = Math.min(n, adultsOf(h)); return (a + (n - a) * 0.5) * d.size * C.D.hb.herds.slaughterFood * (d.yieldMul || 1); };   // grown ones go first
+  const tidyYoung = h => { if (!h.yg) return; const L = batches(h); if (L.length && h.count) h.yg = L; else delete h.yg; };
+  const addYoung = (h, n, t) => { if (n > 0 && t > C.S.t) h.yg = batches(h).concat({ n, t }); };
+
   /* ---------- splitting and combining ---------- */
   function splitWhy(id, n) { const h = herd(id); n = Math.floor(+n || 0); if (!h || !h.count) return 'No such herd.'; if (h.count < 2) return 'There’s only one animal.'; if (n < 1) return 'Move at least one.'; if (n >= h.count) return 'Leave at least one behind.'; return ''; }
   function split(id, n, nm) { const why = splitWhy(id, n); if (why) return { error: why }; const h = herd(id); n = Math.floor(+n);
-    const k = clone(h); k.id = C.S.uid++; k.count = n; delete k.cap; delete k.extra; delete k.offered; nm = String(nm || '').trim().slice(0, 40); if (nm) k.name = nm; else if (h.name) k.name = (h.name + ' II').slice(0, 40);
+    const yn = youngOf(h), k = clone(h); k.id = C.S.uid++; k.count = n; if (h.yg && yn) { let go = Math.round(n * yn / h.count); delete k.yg; for (const y of h.yg) { const m = Math.min(go, y.n); if (m) { addYoung(k, m, y.t); y.n -= m; go -= m; } } tidyYoung(h); } delete k.cap; delete k.extra; delete k.offered; nm = String(nm || '').trim().slice(0, 40); if (nm) k.name = nm; else if (h.name) k.name = (h.name + ' II').slice(0, 40);
     h.count -= n; C.S.herds.push(k); C.log('🐾 ' + n + ' of the ' + name(h) + ' were split off' + (k.name ? ' as ' + k.name : '') + '.', 'info'); return { id: k.id }; }
   function combineWhy(from, to, n) { const a = herd(from), b = herd(to); if (!a || !b || a === b || !a.count || !b.count) return 'Pick two different herds.'; if (a.src !== b.src || a.sp !== b.sp) return 'Only the same kind of animal can share a herd.';
     if (a.src === 'hybrid' && !!a.hybrid.fertile !== !!b.hybrid.fertile) return 'One is fertile and the other is sterile. Try fertility work on the sterile herd first.';
@@ -28,7 +36,7 @@ function make(C) {   // C: live S and D, and the simulation's own helpers
   function combine(from, to, n, quiet) { const why = combineWhy(from, to, n); if (why) return why; const a = herd(from), b = herd(to), X = blend(from, to, n), ga = C.herdGenome(a), gb = C.herdGenome(b), m = b.count, k = X.n, lin = {};
     for (const [g, c] of [[ga, k], [gb, m]]) for (const s in g.lineage || {}) lin[s] = Math.round(((lin[s] || 0) + g.lineage[s] * c / (k + m)) * 10) / 10;
     b.genome = Object.assign({}, gb, { lineage: lin, born: X.born, genBirths: 0, gen: Math.max(gb.gen || 0, ga.gen || 0) }); b.exposure = X.exposure; b.traits = X.traits; b.health = Math.round((a.health * k + b.health * m) / (k + m)); b.tame = Math.min(1, Math.max(a.tame, b.tame));
-    if (k >= m && a.quirks) b.quirks = [...new Set((b.quirks || []).concat(a.quirks))].slice(0, 3); if (!(a.juvUntil && b.juvUntil)) delete b.juvUntil; delete b.offered;
+    if (k >= m && a.quirks) b.quirks = [...new Set((b.quirks || []).concat(a.quirks))].slice(0, 3); { const yA = a.juvUntil && C.S.t < a.juvUntil, yB = b.juvUntil && C.S.t < b.juvUntil; if (yA && !yB) addYoung(b, k, a.juvUntil); else if (yB && !yA) { addYoung(b, b.count, b.juvUntil); delete b.juvUntil; } else if (!yA) for (const y of (a.yg || []).slice()) { const q = Math.min(y.n, Math.round(y.n * k / Math.max(1, a.count))); addYoung(b, q, y.t); y.n -= q; } if (!yA && !yB) delete b.juvUntil; tidyYoung(a); } delete b.offered;
     b.count += k; a.count -= k; const na = name(a), nb = name(b);
     if (!a.count) { lose(a); C.S.herds = C.S.herds.filter(x => x !== a); for (const j of C.S.labJobs || []) if (j.kind !== 'person') for (const q of ['a', 'b', 'h']) if (j[q] === a.id) j[q] = b.id; for (const l of C.S.loose || []) if (l.from === a.id) l.from = b.id; }
     if (!quiet) C.log('🐾 ' + k + ' of the ' + na + ' joined the ' + nb + ': ' + b.count + ' in one herd now.', 'info'); return ''; }
@@ -74,7 +82,7 @@ function make(C) {   // C: live S and D, and the simulation's own helpers
     let h = src && src.count && same(T(src), T(h0)) ? src : S.herds.find(q => q.count && q.src === h0.src && q.sp === h0.sp && (q.breed || '') === (h0.breed || '') && (!h0.hybrid || !!q.hybrid.fertile === !!h0.hybrid.fertile) && same(T(q), T(h0)) && !(k === 'herd' && q.name && q.name !== h0.name));
     if (!h) { h = clone(h0); h.id = S.uid++; h.count = 0; h.offered = 1; if (h.name === C.herdDef(Object.assign({}, h, { name: '' })).label) delete h.name; if (h.src === 'wild') h.tame = Math.max(0, ...S.herds.filter(q => q.count && q.src === 'wild' && q.sp === h.sp).map(q => q.tame)); if (h.genome && !Object.keys(h.genome.looks || {}).length) { const lin = h.genome.lineage, bn = h.genome.born; delete h.genome; const g = C.herdGenome(h); if (Object.keys(lin || {}).length) g.lineage = lin; g.born = bn || {}; } S.herds.push(h); }
     h.count += n; return h; }
-  return { herd, name, rename, splitWhy, split, combineWhy, mates, preview, combine, keyOf, std, changed, herdsOf, breedWhy, makeBreed, updateWhy, update, offerDay, noOffer, offers, dnaDay, lose, keep, samples, sampleHerd, extra, grow, sum, same };
+  return { herd, name, youngOf, adultsOf, foodOf, tidyYoung, addYoung, rename, splitWhy, split, combineWhy, mates, preview, combine, keyOf, std, changed, herdsOf, breedWhy, makeBreed, updateWhy, update, offerDay, noOffer, offers, dnaDay, lose, keep, samples, sampleHerd, extra, grow, sum, same };
 }
 if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.HERDKIT = make;
 })(typeof window !== 'undefined' ? window : globalThis);

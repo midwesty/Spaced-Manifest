@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.329.0';
+const VERSION = '0.330.0';
 const KIT = (n, f) => root[n] || (typeof require !== 'undefined' ? require(f) : null);   // engine parts kept in their own files; a station's or seed ship's copy of this file uses the page's
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
@@ -1694,7 +1694,7 @@ function careInfo() {   // v0.137: animal care in plain numbers, for the screens
   const H = D.hb.herds, animals = (S.herds || []).reduce((a, h) => a + h.count, 0) + PEN.animals(), care = shiftOutput('feed_herd') + (STX() ? 0 : shiftOutput('muck_pens')), covered = Math.floor(care * H.careNeedPer);
   const carers = working().filter(p => ['feed_herd', 'muck_pens'].includes(p.duty)).length, spots = slots('husbandry');
   const labs = LABS().map(r => { const st = labStaff(r), n = labHeld(r), cov = Math.floor(st.reduce((a, p) => a + Math.max(1, effSkill(p, 'animal_care')), 0) * H.careNeedPer / 3); return { uid: r.uid, held: n, covered: cov, carers: st.length, health: r.spc == null ? 100 : Math.round(r.spc), spots: Math.max(1, Math.round((D.room.xeno_lab.staff || 1) * r.size)) + TIER(r).slots }; });
-  const eat = (S.herds || []).reduce((a, h) => a + h.count * herdDef(h).size * H.feedPerSize, 0) + PEN.feed() * H.feedPerSize + heldTotal() * 0.2;
+  const eat = (S.herds || []).reduce((a, h) => { const d = herdDef(h); return a + h.count * d.size * H.feedPerSize * (d.foodMul || 1); }, 0) + PEN.feed() * H.feedPerSize + heldTotal() * 0.2;
   return { animals, covered, carers, spots, bays: okRooms('husbandry').length, per: H.careNeedPer, labs, eat: Math.round(eat * 10) / 10, food: Math.floor(S.res.food || 0), sick: (S.herds || []).filter(h => h.count && h.health < 50).map(h => herdDef(h).label) }; }
 function herdDay(out) {
   if (PEN.list().length) { const c = out('feed_herd') + (STX() ? 0 : out('muck_pens')); PEN.day(c * D.hb.herds.careNeedPer >= (S.herds || []).reduce((a, h) => a + h.count, 0) + PEN.animals(), S.res.food > 0); }   // v0.308
@@ -1705,14 +1705,15 @@ function herdDay(out) {
     if (!h.count) continue; const d = herdDef(h);
     h.health = clamp(h.health + (!fed ? -8 : care * H.careNeedPer >= animals ? 2 : -2), 10, 100);
     if (d.band && !isJuvenile(h) && strainRoll(d.band, 'The ' + d.label + ' herd', v => { h.health = Math.max(10, h.health - v); }, 7) && d.band === 'volatile') { gainQuirk(h, 'animal', 'The ' + d.label + ' herd'); breakout(h, d); }   // v0.175, v0.181
-    if (h.count >= 2 && h.health > 50 && d.fertile !== false && penUsed() + d.size <= penSpace() && !(h.cap && h.extra !== 'eat' && h.count >= h.cap)) { const br = 1 + out('breed_animals') * 0.3, b = h.count * H.birthRate * d.fertility * br; const nb = Math.floor(b) + (rand() < b % 1 ? 1 : 0);
+    if (h.yg) HK.tidyYoung(h); const grown = HK.adultsOf(h);   // v0.330: young ones wait until they're grown
+    if (grown >= 2 && h.health > 50 && d.fertile !== false && penUsed() + d.size <= penSpace() && !(h.cap && h.extra !== 'eat' && h.count >= h.cap)) { const br = 1 + out('breed_animals') * 0.3, b = grown * H.birthRate * d.fertility * br; const nb = Math.floor(b) + (rand() < b % 1 ? 1 : 0);
       if (nb) { h.count += nb; bump('herdBirths', nb); try { herdGenerations(h, nb); } catch (e) {} if (h.favor) { const B = D.hb.breeding; h.traits = h.traits || {}; h.traits[h.favor] = Math.min(B.shiftCap, (h.traits[h.favor] || 0) + B.shiftPerBirth * nb * (1 + out('breed_animals') * (B.breederBoost - 1))); } } }
-    if (h.cap && h.extra === 'eat' && h.count > h.cap) { const n = h.count - h.cap; h.count = h.cap; S.res.food += n * d.size * D.hb.herds.slaughterFood; S.meatToday = (S.meatToday || 0) + n * d.size * D.hb.herds.slaughterFood; h.lastCull = n; }
+    if (h.cap && h.extra === 'eat' && h.count > h.cap) { const n = h.count - h.cap, f = HK.foodOf(h, n); h.count = h.cap; HK.tidyYoung(h); S.res.food += f; S.meatToday = (S.meatToday || 0) + f; h.lastCull = n; }
     if (h.health <= 15 && rand() < 0.2) { h.count--; const cv = Math.floor(care * H.careNeedPer); log('One of the ' + d.label.toLowerCase() + (h.src === 'earth' ? '' : 's') + ' died in the pens. ' + (!fed ? 'We ran out of food.' : 'Care covers ' + cv + ' of ' + animals + ' animals: each carer looks after about ' + H.careNeedPer + ' (Feeding the herds or Mucking out pens; ' + slots('husbandry') + ' working spots in the bays).'), 'bad'); }
     if (wild.includes(h)) { h.tame = Math.min(1, h.tame + out('tame_specimen') * H.tamePerOutput * d.tame / (1 + d.temper * 0.3) / wild.length);
       if (h.tame >= H.domesticAt) log('The ' + d.label + ' herd is domesticated. They breed in the pens, work, and some could become pets.', 'good'); }
   }
-  const sl = Math.floor(out('slaughter')); if (sl > 0) { const h = S.herds.filter(q => q.count > 2 && herdDef(q).uses.includes('food')).sort((a, b) => b.count - a.count)[0]; if (h) { const n = Math.min(sl, h.count - 2); h.count -= n; S.res.food += n * herdDef(h).size * H.slaughterFood; S.meatToday = (S.meatToday || 0) + n * herdDef(h).size * H.slaughterFood; } }
+  const sl = Math.floor(out('slaughter')); if (sl > 0) { const A = q => HK.adultsOf(q), h = S.herds.filter(q => A(q) > 2 && herdDef(q).uses.includes('food')).sort((a, b) => A(b) - A(a))[0]; if (h) { const n = Math.min(sl, A(h) - 2), f = HK.foodOf(h, n); h.count -= n; S.res.food += f; S.meatToday = (S.meatToday || 0) + f; } }
   petDay();
 }
 /* ---------- breeding: favor a trait, expose to mutate, crossbreed, release ---------- */
@@ -1755,15 +1756,16 @@ function labBusy() { return (S.labJobs || []).filter(j => j.kind !== 'person' &&
 function gestDays(size) { const L = LST(); return Math.round(L.gestMin + (L.gestMax - L.gestMin) * (clamp(size, 1, 5) - 1) / 4); }
 function juvDays(size) { const L = LST(); return Math.round(L.juvMin + (L.juvMax - L.juvMin) * (clamp(size, 1, 5) - 1) / 4); }
 const isJuvenile = h => !!(h && h.juvUntil && S.t < h.juvUntil);
+function labResult(j, what, good) { S.labPast = (S.labPast || []).concat({ label: j.label, kind: j.kind, day: Math.floor(S.t / DAY), what, good: good ? 1 : 0 }).slice(-8); }   // v0.330: what became of each lab job stays on the lab card
 function labJobsDay() {   // embryo check → gestation → born (a youngster), one stage at a time
   if (!S.labJobs || !S.labJobs.length) return; const C = D.hb.breeding.cross;
   for (const j of S.labJobs.slice()) { if (S.t < j.until) continue;
     if (j.kind === 'person') { personJobDay(j); continue; }
     if (j.kind === 'pfert') { S.labJobs = S.labJobs.filter(x => x !== j); const p = P(j.a); if (!p || !p.blend) continue; if (rand() < PSP().fertWork.chance) { p.blend.fertile = true; moodlet(p, 'I could have children one day', 10, 10); log('🧬 The treatment worked: ' + fullName(p) + ' can have children of their own.', 'good'); } else log('🧬 ' + fullName(p) + '’s treatment didn’t take. It can be tried again.', 'info'); continue; }
     if (j.kind === 'fert') { S.labJobs = S.labJobs.filter(x => x !== j); const W = D.hb.breeds.work; if (rand() < W.chance) makeFertile(j.key, 'Gene-lab work'); else log('🧬 Gene-lab work on the ' + j.label.toLowerCase() + ' line didn’t take. It can be tried again.', 'info'); continue; }
-    if (j.stage === 'embryo') { const took = rand() <= (j.splice ? spliceOdds() : crossOdds(j.a, j.b)); if (!took) { S.labJobs = S.labJobs.filter(x => x !== j); log('🔬 Embryo check: the ' + j.label + ' cross did not take this time.', 'info'); continue; }
+    if (j.stage === 'embryo') { const took = rand() <= (j.splice ? spliceOdds() : crossOdds(j.a, j.b)); if (!took) { S.labJobs = S.labJobs.filter(x => x !== j); labResult(j, 'The embryo didn’t take.'); log('🔬 Embryo check: the ' + j.label + ' cross did not take this time.', 'bad'); continue; }
       j.fertile = rand() < fertileOdds(j.a, j.b); j.stage = 'gestation'; j.since = S.t; j.until = S.t + gestDays(j.size) * DAY; log('🔬 Embryo check: the ' + j.label + ' cross took' + (j.fertile ? ', and it looks fertile' : '') + '. Born in about ' + gestDays(j.size) + ' days.', 'good'); continue; }
-    if (j.stage === 'gestation') { S.labJobs = S.labJobs.filter(x => x !== j); const n0 = S.herds.length; crossBirth(j.a, j.b, true, !!j.fertile, !!j.splice); const h = S.herds.length > n0 ? S.herds[S.herds.length - 1] : null; if (h) { h.juvUntil = S.t + juvDays(j.size) * DAY; log('🐣 It’s a youngster for about ' + juvDays(j.size) + ' days: exposure is cheaper and gentler while it grows.', 'info'); } }
+    if (j.stage === 'gestation') { S.labJobs = S.labJobs.filter(x => x !== j); const n0 = S.herds.length, e = crossBirth(j.a, j.b, true, !!j.fertile, !!j.splice, juvDays(j.size)); if (e) { labResult(j, 'It couldn’t be born: a parent herd is gone.'); log('🔬 The ' + j.label + ' couldn’t be born. One of its parent herds is gone.', 'alert'); continue; } labResult(j, 'Born.', 1); const h = S.herds.length > n0 ? S.herds[S.herds.length - 1] : null; if (h) { h.juvUntil = S.t + juvDays(j.size) * DAY; log('🐣 It’s a youngster for about ' + juvDays(j.size) + ' days: exposure is cheaper and gentler while it grows.', 'info'); } }
   } }
 function fertileOdds(aId, bId, spl) {   // v0.178: crosses start sterile; backcrossing to a parent line and fertile parents raise the odds
   const C = D.hb.breeding.cross, F = D.hb.breeds || {}, a = S.herds.find(q => q.id === aId), b = S.herds.find(q => q.id === bId); let o = C.fertileChance; if (!a || !b) return o;
@@ -1795,12 +1797,12 @@ function spliceCost(aId, bId, up) { const P = PSP(), c = Object.assign({}, P.cos
 function personSplice(aId, bId, plan) { const up = !!(plan && plan.up), why = personSpliceWhy(aId, bId, up); if (why) return why; const P = PSP(), a = S.people[aId], b = S.people[bId]; pay(spliceCost(aId, bId, up)); S.labJobs = S.labJobs || [];
   S.labJobs.push({ id: S.uid++, kind: 'person', v: 314, up: up || undefined, a: aId, b: bId, plan: Object.fromEntries(Object.entries(plan || {}).filter(([k, v]) => (BOD.PARTS.includes(k) || BOD.LOOKS.includes(k)) && (v === 'a' || v === 'b'))), label: 'A child of ' + fullName(a) + ' and ' + fullName(b), stage: 'embryo', since: S.t, until: S.t + P.embryoDays * DAY });
   geneReact('tank'); log('🧬 An embryo from ' + fullName(a) + ' and ' + fullName(b) + ' is in the gestation tank. The embryo check comes in ' + P.embryoDays + ' days.', 'info'); return ''; }
-function personJobDay(j) { const P = PSP(); if (j.stage === 'embryo') { const pa = S.people[j.a], pb = S.people[j.b]; if (rand() > (pa && pb ? BOD.odds(pa, pb, j.up) : P.odds)) { S.labJobs = S.labJobs.filter(x => x !== j); log('🧬 Embryo check: the embryo from ' + j.label.replace(/^A child of /, '') + ' did not take.', 'info'); return; }
+function personJobDay(j) { const P = PSP(); if (j.stage === 'embryo') { const pa = S.people[j.a], pb = S.people[j.b]; if (rand() > (pa && pb ? BOD.odds(pa, pb, j.up) : P.odds)) { S.labJobs = S.labJobs.filter(x => x !== j); log('🧬 Embryo check: the embryo from ' + j.label.replace(/^A child of /, '') + ' did not take. The tank is free again.', 'alert'); labResult(j, 'The embryo didn’t take. The tank is free again.'); return; }
     if (pa && pb && (j.up || BOD.mixed(pa, pb) || Object.keys(j.plan || {}).length)) j.made = BOD.roll(pa, pb, j.plan, rand);
     j.stage = 'gestation'; j.since = S.t; j.until = S.t + P.gestDays * DAY; log('🧬 Embryo check: it took. ' + j.label + ' will be born from the tank in about ' + P.gestDays + ' days.' + (j.made && BOD.uniq(j.made.parts).length > 1 ? ' The scan shows ' + BOD.PARTS.filter(k => k !== 'inner').map(k => k + ': ' + BOD.name(j.made.parts[k])).join(', ') + '.' : ''), 'good'); return; }
-  S.labJobs = S.labJobs.filter(x => x !== j); const a = S.people[j.a], b = S.people[j.b]; if (!a || !b) return; if (j.made && (j.up || !j.v)) j.made.up = BOD.ownShape(a, b) || undefined;   // v0.314: jobs started before shapes were a choice keep the upright body they showed
+  S.labJobs = S.labJobs.filter(x => x !== j); const a = S.people[j.a], b = S.people[j.b]; if (!a || !b) { labResult(j, 'It couldn’t be finished: a parent’s file is gone.'); log('🧬 ' + j.label + ' couldn’t be finished: a parent’s file is gone. The tank is free again.', 'alert'); return; } if (j.made && (j.up || !j.v)) j.made.up = BOD.ownShape(a, b) || undefined;   // v0.314: jobs started before shapes were a choice keep the upright body they showed
   const ps = [a, b].sort((x, y) => (x.state === 'colony') - (y.state === 'colony'));
-  if (j.made && ps[0] !== a) { for (const q in j.made.look) j.made.look[q] = j.made.look[q] === 'a' ? 'b' : 'a'; } const k = makeChild(ps[0], ps[1], 'tank', j.made); if (k) bornFeelings(k, a, b); if (k && k.state === 'colony' && ps[0].state !== 'colony') { k.state = 'active'; delete k.colony; } if (k) k.origin = 'Grown in the gestation tank aboard ' + S.shipName; if (k && k.state === 'active') WD.tankBorn(k, a, b); }
+  if (j.made && ps[0] !== a) { for (const q in j.made.look) j.made.look[q] = j.made.look[q] === 'a' ? 'b' : 'a'; } const k = makeChild(ps[0], ps[1], 'tank', j.made); labResult(j, k ? 'Born: ' + fullName(k) + '.' : 'There was no birth.', !!k); if (k) bornFeelings(k, a, b); if (k && k.state === 'colony' && ps[0].state !== 'colony') { k.state = 'active'; delete k.colony; } if (k) k.origin = 'Grown in the gestation tank aboard ' + S.shipName; if (k && k.state === 'active') WD.tankBorn(k, a, b); }
 function bornFeelings(k, a, b) {   // nobody asks the donors; they have feelings about it, and so do their peoples
   const F = PSP().feelings || {}; if (a.partner !== b.id) for (const p of [a, b]) if (p.state === 'active') { const glad = tr(p, 'kindness') + tr(p, 'creativity') >= 110; moodlet(p, glad ? 'A child of mine, grown in a tank: how strange and good' : 'They used my DNA without asking', glad ? F.glad || 8 : F.sore || -8, 10, k.id); }
   if (BOD.mixed(a, b)) for (const s of BOD.peoplesIn(a, b)) if (S.peoples && S.peoples[s] && (F.peoples || {})[s]) { const v = F.peoples[s]; S.peoples[s].attitude = clamp((S.peoples[s].attitude || 0) + v, -100, 100); log(D.ppl[s].name.replace(/^./, c => c.toUpperCase()) + (v > 0 ? ' heard about ' + k.name.first + ', and think better of us for it.' : ' heard about ' + k.name.first + ', and don’t like it.'), 'info'); } }
@@ -1826,7 +1828,7 @@ function sellBreed(key, n) { const why = sellBreedWhy(key, n); if (why) return w
   for (const h of HK.herdsOf(key).filter(h => !HK.changed(h)).sort((a, b) => b.count - a.count)) { const take = Math.min(left, h.count); for (let q = 0; q < take; q++) { got += breedPrice(key); S.breedSold = S.breedSold || {}; S.breedSold[key] = (S.breedSold[key] || 0) + 1; } h.count -= take; left -= take; if (!left) break; }
   econ().treasury += got; log('💰 ' + S.company.name + ' sold ' + n + ' ' + G.label + (n === 1 ? '' : 's') + ' for ' + credFmt(got) + '.', 'good'); return ''; }
 function breedSalesWeek() { const X = GX().sale; if (!X || !S.breedSold) return; const wk = Math.floor(S.t / (7 * DAY)); if (S.bsWeek === wk) return; S.bsWeek = wk; for (const k in S.breedSold) { S.breedSold[k] = Math.max(0, S.breedSold[k] - X.recoverPerWeek); if (!S.breedSold[k]) delete S.breedSold[k]; } }
-function cancelLabJob(id) { const j = (S.labJobs || []).find(x => x.id === id); if (!j) return 'No such lab job.'; S.labJobs = S.labJobs.filter(x => x !== j); log(j.kind === 'person' || j.kind === 'pfert' ? '🧬 ' + j.label + ': stopped.' : j.kind === 'fert' ? '🧬 Fertility work on the ' + j.label.toLowerCase() + ' was stopped.' : '🔬 The ' + j.label + ' cross was cancelled.', 'warn'); return ''; }
+function cancelLabJob(id) { const j = (S.labJobs || []).find(x => x.id === id); if (!j) return 'No such lab job.'; S.labJobs = S.labJobs.filter(x => x !== j); labResult(j, 'Stopped.'); log(j.kind === 'person' || j.kind === 'pfert' ? '🧬 ' + j.label + ': stopped.' : j.kind === 'fert' ? '🧬 Fertility work on the ' + j.label.toLowerCase() + ' was stopped.' : '🔬 The ' + j.label + ' cross was cancelled.', 'warn'); return ''; }
 function labOdds(j) { return j.stage === 'gestation' ? null : j.kind === 'pfert' ? PSP().fertWork.chance : j.kind === 'person' ? (S.people[j.a] && S.people[j.b] ? BOD.odds(S.people[j.a], S.people[j.b], j.up) : PSP().odds) : j.kind === 'fert' ? D.hb.breeds.work.chance : j.splice ? spliceOdds() : crossOdds(j.a, j.b); }
 function crossOdds(aId, bId) { const C = D.hb.breeding.cross, a = S.herds.find(q => q.id === aId), b = S.herds.find(q => q.id === bId); if (a && b && relation(a, b) === 'family') return C.sameFamily; return Math.min(0.6, C.sameClass + out0('breed_animals') * C.perBreederOutput); }
 function crossbreed(aId, bId) {
@@ -1846,7 +1848,7 @@ function splice(aId, bId) { const why = spliceWhy(aId, bId); if (why) return why
   if (LST()) { const L = LST(); S.labJobs = S.labJobs || []; S.labJobs.push({ id: S.uid++, kind: 'cross', splice: true, a: aId, b: bId, label: A.label + ' ⧓ ' + B.label.toLowerCase(), stage: 'embryo', since: S.t, until: S.t + L.embryoDays * DAY, size: Math.round((A.size + B.size) / 2) });
     log('🧬 A ' + A.label.toLowerCase() + ' and ' + B.label.toLowerCase() + ' splice is in the lab. The embryo check comes in ' + L.embryoDays + ' days.', 'info'); return ''; }
   return crossBirth(aId, bId, rand() <= spliceOdds(), rand() < fertileOdds(aId, bId, true), true); }
-function crossBirth(aId, bId, took, fertile0, spliced) {   // v0.177: the cross itself, now or when the lab stages finish
+function crossBirth(aId, bId, took, fertile0, spliced, young) {   // v0.177: the cross itself, now or when the lab stages finish
   const C = D.hb.breeding.cross, a = S.herds.find(q => q.id === aId), b = S.herds.find(q => q.id === bId); if (!a || !b) return 'A parent line is gone.'; const A = herdDef(a), B = herdDef(b);
   if (!took) { log('The ' + A.label.toLowerCase() + ' and ' + B.label.toLowerCase() + (spliced ? ' splice' : ' cross') + ' did not take this time.', 'info'); return ''; }
   const fertile = fertile0, look = { body: A.look.body, limbs: B.look.limbs, n: B.look.n, extras: [...new Set([...(A.look.extras || []).slice(0, 2), ...(B.look.extras || []).slice(0, 2)])], eyes: A.look.eyes };
@@ -1859,7 +1861,7 @@ function crossBirth(aId, bId, took, fertile0, spliced) {   // v0.177: the cross 
   { const gh = herdGenome(h); gh.parents = [{ id: a.id, label: A.label }, { id: b.id, label: B.label }]; }   // v0.176: the family tree remembers which lines made it
   if (!line) S.genes['hybrid:' + hyb.family] = { kind: 'hybrid', line: 1, label: hyb.label, hybrid: JSON.parse(JSON.stringify(hyb)), day: Math.floor(S.t / DAY) }; else if (fertile && line.hybrid) line.hybrid.fertile = true;   // v0.300: a sterile cross never spoils a fertile line
   log('A ' + hyb.label.toLowerCase() + ' was born. Hardier than either parent' + (fertile ? ', and fertile: a new breed could start here.' : ', but sterile, like a mule.'), 'good');
-  const mate = lineMate(h); if (mate) { mergeHerd(h, mate); log('It joined the other ' + herdDef(mate).label.toLowerCase() + ' in the pens (' + mate.count + ' now).', 'info'); } return '';
+  const mate = lineMate(h); if (mate) { mergeHerd(h, mate); if (young) HK.addYoung(mate, 1, S.t + young * DAY); log('It joined the other ' + herdDef(mate).label.toLowerCase() + ' in the pens (' + mate.count + ' now).', 'info'); } return '';
 }
 /* v0.300: animals of one crossbred line that match (same fertility, same changes) live as one herd, so they can breed */
 function sameChanges(a, b) { const s = h => JSON.stringify([tiersOfHerd(h), herdGenome(h).born || {}].map(o => Object.entries(o).filter(([, v]) => v).sort())); return s(a) === s(b); }
@@ -4779,7 +4781,7 @@ function renameBreed(key, name) {
 function setHerdRule(herdId, cap, extra) { const h = S.herds.find(q => q.id === herdId); if (!h) return 'No such herd.'; h.cap = cap > 0 ? Math.round(cap) : null; h.extra = extra === 'eat' ? 'eat' : 'stop'; return ''; }
 function cullHerd(herdId, n) {
   const h = S.herds.find(q => q.id === herdId); if (!h || !h.count) return 'No animals there.'; n = Math.min(h.count, Math.max(1, n || 1));
-  const d = herdDef(h), f = Math.round(n * d.size * D.hb.herds.slaughterFood * (d.yieldMul || 1)); h.count -= n; S.res.food += f; S.meatToday = (S.meatToday || 0) + f;
+  const d = herdDef(h), f = Math.round(HK.foodOf(h, n)); h.count -= n; HK.tidyYoung(h); S.res.food += f; S.meatToday = (S.meatToday || 0) + f;
   log('We slaughtered ' + n + ' ' + d.label.toLowerCase() + (n > 1 ? 's' : '') + ' for ' + f + ' food.', 'info'); return '';
 }
 function canGiftAnimal(herdId, pid) {
@@ -5178,8 +5180,8 @@ function colPenUsed(c) { return (c.herds || []).reduce((a, h) => a + h.count * h
 function herdKey(h) { return h.src + '|' + h.sp + (h.hybrid ? '|' + (h.hybrid.family || '') : ''); }
 function intoHerds(list, from, n) {   // add n animals like `from` to a herd list, merging with the same kind
   let h = list.find(q => herdKey(q) === herdKey(from) && (q.breed || '') === (from.breed || '') && sameChanges(q, from));   // v0.301: a mutated herd keeps its changes when it travels
-  if (!h) { h = JSON.parse(JSON.stringify(Object.assign({}, from, { count: 0 }))); h.id = S.uid++; delete h.cap; delete h.extra; list.push(h); }
-  else { h.tame = Math.max(h.tame, from.tame); h.health = Math.round((h.health * h.count + from.health * n) / Math.max(1, h.count + n)); }
+  if (!h) { h = JSON.parse(JSON.stringify(Object.assign({}, from, { count: 0 }))); h.id = S.uid++; delete h.cap; delete h.extra; delete h.yg; list.push(h); }
+  else { if (from.juvUntil && S.t < from.juvUntil && !(h.juvUntil && S.t < h.juvUntil)) HK.addYoung(h, n, from.juvUntil); h.tame = Math.max(h.tame, from.tame); h.health = Math.round((h.health * h.count + from.health * n) / Math.max(1, h.count + n)); }
   h.count += n; return h;
 }
 function canHerdDown(herdId, cid, n) {
@@ -5205,15 +5207,15 @@ function colonyHerdDay(c, work) {
   const animals = c.herds.reduce((a, h) => a + h.count, 0), wild = c.herds.filter(h => h.tame < H.domesticAt); let eat = 0;
   const fed = (c.res.food || 0) > 0;
   for (const h of c.herds) {
-    const d = herdDef(h); eat += h.count * d.size * H.feedPerSize;
+    const d = herdDef(h); eat += h.count * d.size * H.feedPerSize * (d.foodMul || 1); if (h.yg) HK.tidyYoung(h); const grown = HK.adultsOf(h);
     h.health = clamp(h.health + (!fed ? -8 : care * A.careNeedPer >= animals ? 2 : -2), 10, 100);
     if (h.tame >= H.domesticAt) for (const u of d.uses) { const v = h.count * d.size * (H.produce[u] || 0) * (h.health / 100) * (d.yieldMul || 1); if (u === 'food') c.res.food = (c.res.food || 0) + v; if (u === 'fiber') c.res.organics = (c.res.organics || 0) + v; }
-    if (h.count >= 2 && h.health > 50 && d.fertile !== false && colPenUsed(c) + d.size <= pens) { const b = h.count * H.birthRate * d.fertility * (1 + ranchers.filter(p => effSkill(p, 'breeding') > 1).length * 0.3); const nb = Math.floor(b) + (rand() < b % 1 ? 1 : 0); if (nb) h.count += nb; }
+    if (grown >= 2 && h.health > 50 && d.fertile !== false && colPenUsed(c) + d.size <= pens) { const b = grown * H.birthRate * d.fertility * (1 + ranchers.filter(p => effSkill(p, 'breeding') > 1).length * 0.3); const nb = Math.floor(b) + (rand() < b % 1 ? 1 : 0); if (nb) h.count += nb; }
     if (h.health <= 15 && rand() < 0.2) { h.count--; clog(c, 'One of our ' + d.label.toLowerCase() + ' died. The herds need ranchers and food.'); }
     if (wild.includes(h)) { h.tame = Math.min(1, h.tame + care * H.tamePerOutput * 0.5 * d.tame / (1 + d.temper * 0.3) / wild.length); if (h.tame >= H.domesticAt) clog(c, 'The ' + d.label + ' herd is domesticated.'); }
   }
   c.res.food = Math.max(0, (c.res.food || 0) - eat);
-  if (colPenUsed(c) > pens) { const h = c.herds.slice().sort((a, b) => b.count - a.count)[0]; if (h && h.count > 0) { h.count--; if (herdDef(h).uses.includes('food')) c.res.food += herdDef(h).size * H.slaughterFood; } }   // no room: the herd is thinned for meat
+  if (colPenUsed(c) > pens) { const h = c.herds.slice().sort((a, b) => b.count - a.count)[0]; if (h && h.count > 0) { h.count--; if (herdDef(h).uses.includes('food')) c.res.food += HK.foodOf(Object.assign({}, h, { count: h.count + 1 }), 1); } }   // no room: the herd is thinned for meat
 }
 function colonyHere(c) { return !!(S.map && !S.map.trip && S.map.here === c.sys); }
 function shipToColony(cid, k, n) { const c = colonyById(cid); if (!c || !colonyHere(c)) return 'The Gale has to be in that system.'; n = Math.floor(n); if (!(n > 0) || (S.res[k] || 0) < n) return 'The Gale doesn’t have that much.'; S.res[k] -= n; c.res[k] = (c.res[k] || 0) + n; return ''; }

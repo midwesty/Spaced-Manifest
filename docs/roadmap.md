@@ -43,13 +43,7 @@ For a night when Mat can't test or scope: many small versions in a row, each tes
 2. **CAM's chat, better answers.** On 30 everyday questions (Dec 27, no save loaded), CAM's first answer was clearly wrong on 6: what a ward is, promoting someone, getting metals, changing an outfit, stopping someone drinking, why a crew member left. Plan: a test list of a few hundred real questions that must land; other words for the same thing and typo tolerance; answers for everything built since v0.281; "why" answers that read the save (why a colony is hungry, why a craft can't launch); follow-ups ("how do I fix that?"); "did you mean" instead of a wrong guess; a list of questions CAM missed that Mat can copy out. No outside AI in the first pass.
 
 ## Next fix pass (Mat's test of v0.328, Dec 28; GO, Dec 28 12:17: v0.329 to v0.340)
-1. **Taps on the phone** sometimes need several tries (Mat). Suspects: the screen redraws between finger down and up, or a portrait photo being taken blocks the tap. Not confirmed.
-2. **Screens take a moment to flip** (Mat). Suspect: 3D views rebuilt on every switch.
-3. **Automatic slaughter ignores "produces more"**: `herdDay` in `js/sim.js` ("slaughter the extras" and the slaughter duty) and the colony thinning leave out `yieldMul`. Slaughter one and the pens have it right.
-4. **Claiming a challenge shows "Only ruins can be claimed."** The reward is paid. Cause: challenge buttons and Claim the ruins both use `data-claim`, so the ruins listener in `js/ui.js` also answers. Give ruins their own name.
-5. **Make it a parent asks about the old one** (Mat: yes, Dec 28): a pop-up with which parent to replace and where the old one goes (own herd, freezer, join a herd, food, sell), warning that a herd averages levels. Then say where it went, with a link.
 6. **Balance to look at:** one good breeding pair may make far more meat than a full herd.
-
 7. **Watch, not a confirmed bug:** Mat remembers an earlier human and Lumari tank child that isn't in the lab, on the parents or on the Children card (Dec 28). No cause found in the code: a tank job only goes by a failed embryo check, being stopped, finishing, or an older save. Recheck when his current one is born, 22 game days from Dec 28.
 
 ### Animals and upgrades: brainstorm with Mat (Dec 28; nothing decided)

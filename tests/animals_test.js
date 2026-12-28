@@ -1,0 +1,32 @@
+/* Tests for the animal work of v0.330 on: young ones, tanks, crossbreeds, the aviary, work crews, pets, parts. Quick: node tests/animals_test.js */
+const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..');
+const src = fs.readFileSync(path.join(__dirname, 'sim_test.js'), 'utf8'), data = new Function('load', 'return ' + src.slice(src.indexOf('function data()'), src.indexOf('function freshSim')).trim())(f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8')));
+let fails = 0; const t0 = Date.now(), ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } }, near = (a, b, e) => Math.abs(a - b) < (e || 1e-6);
+function fresh(seed) {   // a small ship with everything built, plenty in store, and empty pens
+  delete require.cache[require.resolve('../js/sim.js')]; const A = require('../js/sim.js'); A.setData(data()); A.newGame(seed || 5); for (const k of ['events', 'sickness']) A.S.cfg.switches[k] = false;
+  A.createCaptain({ first: 'T', last: 'C', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } }); const S = A.S; for (const r of S.rooms) { r.built = true; r.cond = 100; } A.relink(); S.herds = []; S.pens = [];
+  const fill = () => { for (const k of ['food', 'water', 'air', 'fuel', 'medicine', 'metals', 'parts', 'exotics', 'organics', 'chemicals', 'crystals']) S.res[k] = 1e5; for (const r of S.rooms) r.cond = 100; }; fill();
+  const spare = S.rooms.filter(r => A.isLinked(r) && !['bridge', 'reactor', 'cryo_bay', 'quarters'].includes(r.type)), put = (t, n, mk) => Object.assign(spare.pop(), { type: t, size: n || 6, mk: mk || 1 });
+  const herd = (sp, n, o) => { const h = Object.assign({ id: S.uid++, src: 'earth', sp, count: n, tame: 1, health: 90 }, o); S.herds.push(h); return h; }, days = n => { for (let i = 0; i < n; i++) { fill(); for (const h of S.herds) if (!h.sickOk) h.health = Math.max(80, h.health); A.advance(1440); } };
+  return { A, S, D: A.D || data(), fill, put, herd, days }; }
+// ---- v0.330: young ones in herds, automatic slaughter, the old parent, what became of a lab job ----
+{
+  const { A, S, put, herd, days } = fresh(5), K = A.herds, DAY = 1440; put('husbandry', 40); put('mutation_lab');
+  const g = herd('cattle', 10); K.addYoung(g, 4, S.t + 20 * DAY); ok(K.youngOf(g) === 4 && K.adultsOf(g) === 6, 'four young among ten');
+  const one = A.herdDef(g).size * 10; ok(near(K.foodOf(g, 6), one * 6) && near(K.foodOf(g, 8), one * 7), 'grown ones first, young worth half');
+  g.traits = { yield: 2 }; ok(near(K.foodOf(g, 1), one * A.herdDef(g).yieldMul) && A.herdDef(g).yieldMul > 1.2, 'produces more counts'); g.cap = 8; g.extra = 'eat'; g.sickOk = 1; g.health = 40; const m0 = S.meatToday || 0; let fed = 0; { const c0 = g.count; days(1); fed = g.lastCull; ok(g.count === 8 && fed === 2 && K.youngOf(g) === 4, 'the extras go, grown ones first'); }
+  delete g.sickOk; delete g.cap; delete g.extra; const J = JSON.parse(JSON.stringify(g)); days(21); ok(K.youngOf(g) === 0 && !g.yg, 'and they grow up');
+  // moving young into a herd keeps them young; a young herd doesn't breed
+  const a = herd('goat', 5), b = herd('goat', 2, { juvUntil: S.t + 30 * DAY }); ok(K.combine(b.id, a.id) === '' && a.count === 7 && K.youngOf(a) === 2, 'young that join a herd stay young'); const s = K.split(a.id, 4), k = K.herd(s.id); ok(K.youngOf(a) + K.youngOf(k) === 2 && a.count + k.count === 7, 'a split shares them out');
+  const y = herd('rabbit', 12, { juvUntil: S.t + 25 * DAY }); days(20); ok(y.count === 12, 'a young herd has no babies'); days(60); ok(y.count > 12, 'a grown one does');
+  // slaughter duty leaves the young and two grown ones
+  S.herds = []; const c = herd('pig', 6); K.addYoung(c, 3, S.t + 90 * DAY); const f0 = S.res.food; const cap = S.people[S.captain]; ok(A.cullHerd(c.id, 1) === '' && c.count === 5 && K.youngOf(c) === 3, 'slaughter one takes a grown one');
+  // the old parent goes where you say
+  S.herds = []; const h = herd('goat', 6); const N = A.pens, r = N.start(h.id, h.id, 'Two'), p = N.pen(r.id); p.young = [{ id: S.uid++, born: { cryonic: 3 }, ex: {}, traits: {}, health: 90, gen: 1 }]; const old = p.b, n0 = S.herds.length; ok(N.promote(p.id, p.young[0].id, 'b', 'own') === '' && p.b !== old && S.herds.length === n0 + 1 && p.sent.to === 'own' && S.herds.some(q => q.id === p.sent.id), 'the old parent starts its own herd');
+  p.young = [{ id: S.uid++, born: {}, ex: {}, traits: {}, health: 90, gen: 1 }]; const c0 = h.count; ok(N.promote(p.id, p.young[0].id, 'a', 'herd') === '' && h.count === c0 + 1 && p.sent.id === h.id, 'or joins the herd'); p.young = [{ id: S.uid++, born: {}, ex: {}, traits: {}, health: 90, gen: 1, grown: S.t + 9 * DAY }]; const F0 = S.res.food; ok(N.promote(p.id, p.young[0].id, 'a', 'food') === '' && S.res.food > F0, 'or is food');
+  // a lab job always leaves a note
+  S.labJobs = [{ id: 1, kind: 'person', v: 314, a: 'nobody', b: S.captain, label: 'A child of X and Y', stage: 'gestation', since: S.t, until: S.t }, { id: 2, kind: 'cross', a: 999, b: 998, label: 'Goat × cow', stage: 'gestation', since: S.t, until: S.t, size: 2 }]; days(1); ok(!S.labJobs.length && S.labPast.length === 2 && S.labPast.every(x => !x.good && x.what), 'nothing vanishes without a word');
+  console.log('330 young ok');
+}
+// ---- the end ----
+console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms'); process.exit(fails ? 1 : 0);

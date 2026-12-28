@@ -728,3 +728,10 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - iPhones have no `requestIdleCallback`, and a touch's end event goes to the button it started on even after that button was redrawn. `TOUCH` listens there and presses the new copy if the browser didn't.
 - The resource bar is only rewritten when a number changes. Photos are taken in three short steps.
 - `DECKVIEW.update(…, soon)`: the ship itself (`sig`) and who's aboard (`sigW`) are compared apart, so a new job or a birth moves people without rebuilding rooms. `soon` (opening the Ship tab) shows the page first with the last picture, then brings it up to date.
+
+## Young ones in herds (v0.330)
+- `h.juvUntil` = the whole herd is young. `h.yg = [{ n, t }]` = n of its animals are grown at time t. `HK.youngOf`, `adultsOf`, `foodOf(h, n)` (grown ones first, young worth half, "produces more" counted), `addYoung`, `tidyYoung`. Splitting shares them out; joining keeps them young. Animals born in a herd arrive grown.
+- Young don't breed; the slaughter duty and the extras rule use `foodOf`. A colony's herds follow the same rules.
+- `PEN.promote(pen, young, slot, to, herd)`: which parent it replaces and where that one goes; `p.sent` remembers it for the card.
+- `S.labPast`: what became of the last eight lab jobs, shown on In the lab. A failed tank embryo is an alert.
+- Tests for the animal batch live in `tests/animals_test.js`.
