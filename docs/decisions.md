@@ -87,6 +87,15 @@ How to keep it:
 - **Later, not now:** selling animals and balance, circuits, the garage in the real game, living worlds, progression. Settlements and the phone speed pass wait until he has tested more.
 - *Proposed, waiting for Mat's approval:* red stopped, amber needs attention, green fine; one color per main section; cream for the main button and selections; one line icon set; new looks for battles, menu, panels and both logos (mockups shown in the chat Dec 28).
 
+### Dec 28, 2026, 16:36 (first 15 mockups seen; still HOLDING)
+- **Approved:** battles, main menu, panels, icons and both logos, with the changes below. Logos stay full animations at today's lengths.
+- **Resource bubbles keep the word** next to the icon. *Why:* players shouldn't have to guess or memorize.
+- **Animals shown in 3D stand in their real home** (pen, tank, aviary) and move, not in an empty space.
+- **Section colors must be more distinct and more vibrant;** Ship and Space were too alike.
+- **Battle turns must be obvious.** The rule itself is unchanged: one order from any group ends the turn, quick (Helm) moves are extras.
+- **Buttons stay where they are** in the new look. The battle screen and main menu are the exceptions, as shown in their mockups.
+- *Waiting for approval:* mockups 16 to 21 (turn order, new colors, Space tab, animals in their pen).
+
 ### Dec 28, 2026, 10:47 (after testing v0.328; still HOLDING)
 - **Yes:** size, food and sale value on herd and pen cards, folded so the screen isn't crowded; queue as many upgrades as you can pay for; a Born here list for tank babies; a pop-up about the old parent on Make it a parent.
 - **No trade-offs for the phone:** fixing taps and screen flips must not lower graphics or data in the main game. If something needs major rework, handle it on its own.
