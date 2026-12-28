@@ -3,6 +3,7 @@
   "earth": [
     {
       "id": "chicken",
+      "parts": ["milk", "frills"],
       "label": "Chicken",
       "class": "avian",
       "size": 1,
@@ -32,6 +33,7 @@
     },
     {
       "id": "duck",
+      "parts": ["milk"],
       "label": "Duck",
       "class": "avian",
       "size": 1,
@@ -60,6 +62,7 @@
     },
     {
       "id": "goat",
+      "parts": ["wool", "milk", "horns"],
       "label": "Goat",
       "class": "furred",
       "size": 2,
@@ -90,6 +93,7 @@
     },
     {
       "id": "sheep",
+      "parts": ["wool", "milk"],
       "label": "Sheep",
       "class": "furred",
       "size": 2,
@@ -120,6 +124,7 @@
     },
     {
       "id": "pig",
+      "parts": ["milk"],
       "label": "Pig",
       "class": "furred",
       "size": 3,
@@ -147,6 +152,7 @@
     },
     {
       "id": "cattle",
+      "parts": ["milk", "horns"],
       "label": "Cattle",
       "class": "furred",
       "size": 4,
@@ -234,6 +240,7 @@
     },
     {
       "id": "rabbit",
+      "parts": ["milk"],
       "label": "Rabbit",
       "class": "furred",
       "size": 1,
@@ -379,6 +386,7 @@
     },
     {
       "id": "tortoise",
+      "parts": ["shell"],
       "label": "Tortoise",
       "class": "reptilian",
       "size": 2,
@@ -409,6 +417,7 @@
     },
     {
       "id": "tilapia",
+      "parts": ["milk"],
       "label": "Tilapia",
       "class": "aquatic",
       "size": 1,
@@ -464,6 +473,7 @@
     },
     {
       "id": "honeybee",
+      "parts": ["milk", "antennae"],
       "label": "Honeybee colony",
       "class": "insectile",
       "size": 1,
@@ -589,6 +599,36 @@
       }
     },
     "slaughterFood": 10
+  },
+  "parts": {
+    "_note": "v0.339: animal parts. products = what each use or part makes a day, per animal and size: [resource, amount]. A kind's own parts are in its data (parts) and never cost it anything; down only counts for a part it got by crossing. slots = how many a body holds; the 4th needs a splice in a mutation lab of fourthMk.",
+    "_placeholder": true,
+    "slots": 3,
+    "slotsMax": 4,
+    "fourthMk": 3,
+    "antennaeTame": 1.25,
+    "sting": {"chance": 0.05, "health": 6},
+    "frills": {"people": 2, "mood": 2},
+    "products": {"food": ["food", 0.08], "fiber": ["organics", 0.1], "research": ["research", 0.03], "medicine": ["medicine", 0.008], "materials": ["metals", 0.02], "chemicals": ["chemicals", 0.02], "hide": ["organics", 0.03], "organics": ["organics", 0.04], "crystals": ["crystals", 0.008], "parts": ["parts", 0.008], "fuel": ["fuel", 0.015], "air": ["air", 0.05], "power": ["power", 0.04]},
+    "list": [
+      {"id": "gills", "label": "Gills", "icon": "🐟", "gives": "lives in water too", "cost": "it breeds slower", "kind": "home", "down": {"fertility": 0.75}},
+      {"id": "wings", "label": "Wings", "icon": "🪽", "gives": "lives in the air too", "cost": "it gives less meat", "kind": "home", "down": {"meat": 0.7}},
+      {"id": "wool", "label": "Wool", "icon": "🧶", "gives": "makes organics", "cost": "it eats more", "kind": "make", "makes": "fiber", "look": "fleece", "down": {"feed": 1.15}},
+      {"id": "milk", "label": "Milk or eggs", "icon": "🥛", "gives": "makes food every day", "cost": "it eats more", "kind": "make", "makes": "food", "look": "udder", "down": {"feed": 1.15}},
+      {"id": "stinger", "label": "Stinger", "icon": "🦂", "gives": "makes medicine from its venom", "cost": "it sometimes stings its handlers", "kind": "make", "makes": "medicine", "look": "stinger"},
+      {"id": "glow", "label": "Glow", "icon": "💡", "gives": "makes research, and the lab loves it", "cost": "it’s less hardy", "kind": "make", "makes": "research", "look": "glow", "down": {"hardiness": -1}},
+      {"id": "crystals", "label": "Crystal growths", "icon": "💎", "gives": "makes crystals", "cost": "nobody can eat it", "kind": "make", "makes": "crystals", "look": "crystals", "down": {"meat": 0}},
+      {"id": "scales", "label": "Metal scales", "icon": "🔩", "gives": "sheds metals", "cost": "it eats more", "kind": "make", "makes": "materials", "look": "metalscales", "down": {"feed": 1.15}},
+      {"id": "gears", "label": "Gearwork", "icon": "⚙", "gives": "grows spare parts", "cost": "it gives half the meat", "kind": "make", "makes": "parts", "look": "gears", "down": {"meat": 0.5}},
+      {"id": "acid", "label": "Acid glands", "icon": "🧪", "gives": "makes chemicals", "cost": "it’s worse tempered", "kind": "make", "makes": "chemicals", "look": "acidsacs", "down": {"temper": 1}},
+      {"id": "fuel", "label": "Fuel sac", "icon": "🔥", "gives": "makes fuel", "cost": "it’s less hardy", "kind": "make", "makes": "fuel", "look": "fuelsac", "down": {"hardiness": -1}},
+      {"id": "leaf", "label": "Leaf skin", "icon": "🍃", "gives": "makes air", "cost": "it gives less meat", "kind": "make", "makes": "air", "look": "leaves", "down": {"meat": 0.8}},
+      {"id": "spark", "label": "Spark organ", "icon": "⚡", "gives": "makes power", "cost": "it’s less hardy", "kind": "make", "makes": "power", "look": "sparkorgan", "down": {"hardiness": -1}},
+      {"id": "shell", "label": "Shell", "icon": "🐚", "gives": "makes it much hardier", "cost": "it breeds slower", "kind": "trait", "look": "shell", "up": {"hardiness": 2}, "down": {"fertility": 0.8}},
+      {"id": "horns", "label": "Horns", "icon": "🦌", "gives": "its young sell for a quarter more", "cost": "it’s worse tempered", "kind": "trait", "look": "horns", "up": {"sale": 1.25}, "down": {"temper": 1}},
+      {"id": "frills", "label": "Frills", "icon": "🪭", "gives": "cheers up whoever sees it", "cost": "it’s less hardy", "kind": "trait", "look": "frills", "down": {"hardiness": -1}},
+      {"id": "antennae", "label": "Antennae", "icon": "📡", "gives": "calms wild animals, so taming goes a quarter faster", "cost": "it gives less meat", "kind": "trait", "look": "antennae", "down": {"meat": 0.85}}
+    ]
   },
   "pets": {
     "life": {

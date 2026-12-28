@@ -15,6 +15,7 @@
  "families": [
   {
    "id": "ash_grazer",
+   "parts": ["milk", "scales", "shell"],
    "label": "ash grazer",
    "class": "shelled",
    "biomes": [
@@ -56,6 +57,7 @@
   },
   {
    "id": "cinder_stalker",
+   "parts": ["scales", "fuel"],
    "label": "cinder stalker",
    "class": "reptilian",
    "biomes": [
@@ -97,6 +99,7 @@
   },
   {
    "id": "vent_crawler",
+   "parts": ["acid", "antennae"],
    "label": "vent crawler",
    "class": "insectile",
    "biomes": [
@@ -137,6 +140,7 @@
   },
   {
    "id": "spore_drifter",
+   "parts": ["leaf", "frills"],
    "label": "spore drifter",
    "class": "plantlike",
    "biomes": [
@@ -178,6 +182,7 @@
   },
   {
    "id": "canopy_glider",
+   "parts": ["milk", "frills"],
    "label": "canopy glider",
    "class": "avian",
    "biomes": [
@@ -219,6 +224,7 @@
   },
   {
    "id": "mire_hulk",
+   "parts": ["wool", "milk", "horns"],
    "label": "mire hulk",
    "class": "furred",
    "biomes": [
@@ -259,6 +265,7 @@
   },
   {
    "id": "rootling",
+   "parts": ["milk", "leaf", "frills"],
    "label": "rootling",
    "class": "plantlike",
    "biomes": [
@@ -301,6 +308,7 @@
   },
   {
    "id": "dune_runner",
+   "parts": ["milk"],
    "label": "dune runner",
    "class": "reptilian",
    "biomes": [
@@ -341,6 +349,7 @@
   },
   {
    "id": "burrow_mole",
+   "parts": ["wool"],
    "label": "burrowing delver",
    "class": "furred",
    "biomes": [
@@ -381,6 +390,7 @@
   },
   {
    "id": "rust_beetle",
+   "parts": ["scales", "shell", "horns"],
    "label": "rust beetle",
    "class": "insectile",
    "biomes": [
@@ -422,6 +432,7 @@
   },
   {
    "id": "deep_lantern",
+   "parts": ["milk", "glow", "antennae"],
    "label": "deep lantern",
    "class": "aquatic",
    "biomes": [
@@ -463,6 +474,7 @@
   },
   {
    "id": "reef_mantle",
+   "parts": ["milk", "stinger", "frills"],
    "label": "reef mantle",
    "class": "tentacled",
    "biomes": [
@@ -503,6 +515,7 @@
   },
   {
    "id": "shell_strider",
+   "parts": ["milk", "scales", "shell"],
    "label": "shell strider",
    "class": "shelled",
    "biomes": [
@@ -544,6 +557,7 @@
   },
   {
    "id": "kelp_drifter",
+   "parts": ["wool", "leaf", "frills"],
    "label": "kelp drifter",
    "class": "plantlike",
    "biomes": [
@@ -584,6 +598,7 @@
   },
   {
    "id": "frost_loper",
+   "parts": ["frills"],
    "label": "frost loper",
    "class": "furred",
    "biomes": [
@@ -624,6 +639,7 @@
   },
   {
    "id": "ice_wyrm",
+   "parts": ["crystals", "scales"],
    "label": "ice wyrm",
    "class": "reptilian",
    "biomes": [
@@ -665,6 +681,7 @@
   },
   {
    "id": "brine_skater",
+   "parts": ["antennae"],
    "label": "brine skater",
    "class": "insectile",
    "biomes": [
@@ -705,6 +722,7 @@
   },
   {
    "id": "acid_slug",
+   "parts": ["acid", "antennae"],
    "label": "acid slug",
    "class": "tentacled",
    "biomes": [
@@ -745,6 +763,7 @@
   },
   {
    "id": "storm_kite",
+   "parts": ["glow", "spark"],
    "label": "storm kite",
    "class": "avian",
    "biomes": [
@@ -786,6 +805,7 @@
   },
   {
    "id": "static_eel",
+   "parts": ["glow", "spark"],
    "label": "static eel",
    "class": "aquatic",
    "biomes": [
@@ -825,6 +845,7 @@
   },
   {
    "id": "lichen_mat",
+   "parts": ["glow", "leaf"],
    "label": "lichen mat",
    "class": "plantlike",
    "biomes": [
@@ -866,6 +887,7 @@
   },
   {
    "id": "vacuum_mite",
+   "parts": ["scales"],
    "label": "vacuum mite",
    "class": "insectile",
    "biomes": [
@@ -905,6 +927,7 @@
   },
   {
    "id": "glass_crab",
+   "parts": ["crystals"],
    "label": "glass crab",
    "class": "shelled",
    "biomes": [
@@ -946,6 +969,7 @@
   },
   {
    "id": "prism_moth",
+   "parts": ["glow", "antennae"],
    "label": "prism moth",
    "class": "avian",
    "biomes": [
@@ -987,6 +1011,7 @@
   },
   {
    "id": "hive_swarm",
+   "parts": ["stinger", "acid", "antennae"],
    "label": "hive swarmer",
    "class": "insectile",
    "biomes": [
@@ -1027,6 +1052,7 @@
   },
   {
    "id": "host_crawler",
+   "parts": ["stinger", "glow"],
    "label": "host crawler",
    "class": "tentacled",
    "biomes": [
@@ -1065,6 +1091,7 @@
   },
   {
    "id": "sky_whale",
+   "parts": ["glow", "fuel"],
    "label": "sky whale",
    "class": "floater",
    "biomes": [
@@ -1105,6 +1132,7 @@
   },
   {
    "id": "gas_jelly",
+   "parts": ["stinger", "glow", "fuel"],
    "label": "gas jelly",
    "class": "floater",
    "biomes": [
@@ -1145,6 +1173,7 @@
   },
   {
    "id": "meadow_hopper",
+   "parts": ["milk", "frills"],
    "label": "meadow hopper",
    "class": "furred",
    "biomes": [
@@ -1185,6 +1214,7 @@
   },
   {
    "id": "tide_grazer",
+   "parts": ["milk", "frills"],
    "label": "tide grazer",
    "class": "aquatic",
    "biomes": [

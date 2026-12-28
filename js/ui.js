@@ -13,6 +13,7 @@ import { labLineHTML } from './ui/labs.js';
 import { lookStudio, openLookEditor, randomLook } from './ui/looks.js';
 import { initMoney, openMoney } from './ui/money.js';
 import { monsterItems, monsterLine, monsterWatch } from './ui/monsters.js';
+import { initParts } from './ui/parts.js';
 import { initPens, penInbox } from './ui/pens.js';
 import { openHullRun, openProtoPit, openProtos, openScrapPit } from './ui/racing.js';
 import { recHallHTML, recordsHTML, wireRecords } from './ui/records.js';
@@ -1853,7 +1854,7 @@ function viewHealth(m) {
   tip('panel:health');
   if (isWide()) { const R = $('#wr'); if (R) { R.insertAdjacentHTML('beforeend', '<h3 class="wtitle">PREVENTION</h3>'); R.appendChild(m.querySelector('#hlvacc')); } }
 }
-initAnimals(); initTank(); initAboard(); initHomes(); initWards(); initChart(); initPens(); initHerdInfo(); initStores();
+initAnimals(); initTank(); initAboard(); initHomes(); initWards(); initChart(); initPens(); initHerdInfo(); initParts(); initStores();
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#flboard,#flchalnew'); if (!b || !S || !HOME.fleetBoard) return; e.preventDefault(); if (b.id === 'flboard') openFleetBoard(); else openChalNew(); });   // v0.202
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hlq1]'); if (!b || !S || !SIM.setQuarantine) return; e.preventDefault(); const p = S.people[b.dataset.hlq1]; SIM.setQuarantine(b.dataset.hlq1, !(p && p.quarantine)); AUDIO.play('click'); toast(p && p.quarantine ? '😷 ' + nameFor(p) + ' is in quarantine.' : 'Quarantine ended.'); if (UI.sheet && p) { closeSheet(true); openPerson(p.id); } });   // v0.200
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tankfor]'); if (!b || !S) return; e.preventDefault(); const pid = b.dataset.tankfor; UI.tank = UI.tank || {}; if (pid && UI.tank.a !== pid && UI.tank.b !== pid) { if (!UI.tank.a) UI.tank.a = pid; else UI.tank.b = pid; }   // v0.300: straight to the gestation tank from a cloning lab or a person's page
@@ -2350,7 +2351,7 @@ function pic(p, size, dead, whole) {
   return `<span class="portrait alienpic" role="img" aria-label="${esc(nameFor(p) + ', one of ' + P0.name + (ms.length ? ', with body changes' : ''))}" style="display:inline-block${p.state === 'dead' ? ';opacity:.5;filter:grayscale(1)' : ''}">${svg}</span>`;
 }
 function creatureSVG(sp, size) {
-  const L = sp.look, c1 = esc(sp.hues[0]), c2 = esc(sp.hues[1]), s = size || 80, unk = sp.known < 1;
+  const L = sp.look, c1 = esc(sp.hues[0]), hx2 = Number('0x' + String(sp.hues[1]).slice(1)), dim = ((hx2 >> 16) + (hx2 >> 8 & 255) + (hx2 & 255)) / 3 < 70 && (L.extras || []).some(e => e === 'glow' || e === 'crystals'), c2 = dim ? '#8fe6ff' : esc(sp.hues[1]), s = size || 80, unk = sp.known < 1;
   if (unk) return `<svg viewBox="0 0 80 60" width="${s}" height="${s * 0.75}" aria-hidden="true"><rect width="80" height="60" rx="6" fill="#0b1120"/><text x="40" y="38" text-anchor="middle" font-size="22" fill="#6d6253">?</text></svg>`;
   if (!sp.drawn && window.FACES && window.FACES.beast) return window.FACES.beast({ look: L, hues: sp.hues, cls: sp.cls || (sp.family && (D.fauna.families.find(f => f.id === sp.family) || {}).class) || null }, { size: s, label: esc(sp.desc || describeCreature(sp)), svg: () => creatureSVG(Object.assign({}, sp, { drawn: 1 }), size) });   // v0.326: a photo of the real thing, once it's been taken
   const sc = 0.7 + sp.size * 0.08, B = { round: [40, 32, 18, 13], long: [40, 32, 24, 10], flat: [40, 36, 22, 7], tall: [40, 28, 12, 17], blob: [40, 33, 17, 14], serpent: [40, 32, 26, 6] }[L.body] || [40, 32, 18, 12];
@@ -2381,6 +2382,16 @@ function creatureSVG(sp, size) {
     if (ex.includes('hollow')) body += `<ellipse cx="${cx}" cy="${cy}" rx="${rx * 0.55}" ry="${ry * 0.5}" fill="#0b1120" opacity=".55" stroke="${c3}" stroke-width="1" stroke-dasharray="2 2"/>`;
     if (ex.includes('shards')) body += `<path d="M${cx - rx * 0.9} ${cy - ry * 0.1} l -6 -3 l 4 5Z M${cx + rx * 0.5} ${cy + ry * 0.7} l 3 6 l 2 -6Z M${cx - rx * 0.2} ${cy + ry * 0.85} l -2 6 l 4 -4Z" fill="${c3}" stroke="#06070a" stroke-width=".7"/>`;
     if (ex.includes('vents')) body += `<circle cx="${cx - rx * 0.3}" cy="${cy - ry * 0.3}" r="1.8" fill="#06070a" stroke="${c3}"/><circle cx="${cx + rx * 0.25}" cy="${cy - ry * 0.1}" r="1.5" fill="#06070a" stroke="${c3}"/>`; }
+  // v0.339: parts
+  if (ex.includes('fleece')) body += [-0.75, -0.4, 0, 0.4, 0.7].map((q, i) => `<circle cx="${cx + rx * q}" cy="${cy - ry * (0.55 + (i % 2) * 0.25)}" r="${ry * 0.42}" fill="#efe6d4" stroke="#06070a" stroke-width=".7"/>`).join('');
+  if (ex.includes('udder')) body += `<path d="M${cx - rx * 0.5} ${cy + ry * 0.8} q ${rx * 0.2} ${ry * 0.8} ${rx * 0.4} 0Z M${cx - rx * 0.36} ${cy + ry * 1.1} v 3 M${cx - rx * 0.24} ${cy + ry * 1.1} v 3" fill="#f0a8a0" stroke="#c87870" stroke-width="1"/>`;
+  if (ex.includes('stinger')) back += `<path d="M${cx - rx * 0.8} ${cy} q -14 -4 -9 -16 q 3 -6 9 -5" stroke="${c1}" stroke-width="3.4" fill="none"/><path d="M${cx - rx * 0.8 - 1} ${cy - 23} l 8 3 l -7 3Z" fill="#e8505a" stroke="#06070a" stroke-width=".6"/>`;
+  if (ex.includes('metalscales')) body += [[-0.6, -0.3], [-0.3, -0.5], [0, -0.35], [0.3, -0.5], [-0.45, 0.1], [-0.15, 0], [0.15, 0.1], [0.45, 0]].map(([dx, dy]) => `<path d="M${cx + rx * dx - 3} ${cy + ry * dy} a 3 3 0 0 0 6 0Z" fill="#c4ccd3" stroke="#4a5258" stroke-width=".6"/>`).join('');
+  if (ex.includes('gears')) body += [[0.1, 0.05, 4.6, '#c89a4a'], [-0.42, -0.1, 3.4, '#9aa5ad']].map(([dx, dy, r, c]) => `<circle cx="${cx + rx * dx}" cy="${cy + ry * dy}" r="${r}" fill="none" stroke="${c}" stroke-width="2.6" stroke-dasharray="${r * 0.52} ${r * 0.27}"/><circle cx="${cx + rx * dx}" cy="${cy + ry * dy}" r="${r * 0.7}" fill="${c}" stroke="#06070a" stroke-width=".6"/>`).join('');
+  if (ex.includes('acidsacs')) body += [[0.5, 0.25, 3.2], [0.22, 0.4, 2.6], [-0.05, 0.5, 2.1]].map(([dx, dy, r]) => `<circle cx="${cx + rx * dx}" cy="${cy + ry * dy}" r="${r}" fill="#c6ee4a" stroke="#4a6a10" stroke-width=".8"/>`).join('');
+  if (ex.includes('fuelsac')) body += `<ellipse cx="${cx - rx * 0.1}" cy="${cy - ry * 0.95}" rx="${rx * 0.36}" ry="${ry * 0.38}" fill="#ff8a2a" stroke="#7a3a08" stroke-width="1"/><ellipse cx="${cx - rx * 0.05}" cy="${cy - ry * 0.95}" rx="${rx * 0.16}" ry="${ry * 0.17}" fill="#ffd23a"/>`;
+  if (ex.includes('leaves')) body += [-0.7, -0.4, -0.1, 0.2, 0.5].map((q, i) => `<path d="M${cx + rx * q} ${cy - ry * 0.7} q -5 -6 -1 -11 q 5 5 1 11Z" fill="${i % 2 ? '#5fa63c' : '#8acb52'}" stroke="#2a4a18" stroke-width=".6"/>`).join('');
+  if (ex.includes('sparkorgan')) body += [-0.4, 0, 0.4].map(q => `<path d="M${cx + rx * q - 2} ${cy - ry * 0.85} h 4 M${cx + rx * q - 2} ${cy - ry * 0.85 - 2.4} h 4" stroke="#d08a4a" stroke-width="1.5"/><circle cx="${cx + rx * q}" cy="${cy - ry * 0.85 - 6}" r="2.1" fill="#7fe0ff"/>`).join('') + `<path d="M${cx - rx * 0.4} ${cy - ry * 0.85 - 8} l ${rx * 0.15} -4 l ${rx * 0.1} 3 l ${rx * 0.15} -2" stroke="#7fe0ff" stroke-width="1" fill="none"/>`;
   if (ex.includes('glow')) body += `<circle cx="${cx - rx * 0.4}" cy="${cy}" r="2" fill="${c2}"/><circle cx="${cx + rx * 0.1}" cy="${cy + ry * 0.3}" r="1.6" fill="${c2}"/><circle cx="${cx - rx * 0.1}" cy="${cy - ry * 0.3}" r="1.4" fill="${c2}"/>`;
   // head and face
   let head = L.body === 'serpent' || L.body === 'blob' || L.body === 'flat' ? '' : `<circle cx="${hx}" cy="${hy}" r="${Math.max(5, ry * 0.6)}" fill="${c1}" stroke="#06070a" stroke-width="1.2"/>`;
@@ -2397,13 +2408,14 @@ function describeCreature(sp) {
   if (sp.known < 1) return 'An unknown lifeform.';
   const f = D.fauna.families.find(x => x.id === sp.family) || { class: sp.cls || 'furred', move: 'lives here now' }, L = sp.look;
   const limbs = L.limbs === 'legs' ? L.n + ' legs' : L.limbs === 'tentacles' ? L.n + ' tentacles' : L.limbs === 'fins' ? 'fins' : L.limbs === 'wings' ? 'wings' : 'no limbs';
-  const ex = (L.extras || []).map(e => ({ xfins: 'fins as well', xwings: 'wings as well', stripes: 'stripes', mottle: 'a mottled hide', smoke: 'smoke curling off it', spores: 'a haze of spores', arcs: 'sparks crackling over it', frost: 'a frosted rim', hollow: 'a see-through middle', shards: 'glassy shards', vents: 'small vents', shell: 'a shell', plates: 'plating', spikes: 'spikes', sail: 'a back sail', crystals: 'crystal growths', glow: 'glowing spots', antennae: 'antennae', horns: 'horns', frills: 'frills', claws_front: 'big front claws' })[e]).filter(Boolean);
+  const ex = (L.extras || []).map(e => ({ fleece: 'a woolly coat', udder: 'milk glands', stinger: 'a stinger', metalscales: 'metal scales', gears: 'gears turning in its side', acidsacs: 'sacs of acid', fuelsac: 'a sac of fuel on its back', leaves: 'leaves growing from its skin', sparkorgan: 'organs that spark', xfins: 'fins as well', xwings: 'wings as well', stripes: 'stripes', mottle: 'a mottled hide', smoke: 'smoke curling off it', spores: 'a haze of spores', arcs: 'sparks crackling over it', frost: 'a frosted rim', hollow: 'a see-through middle', shards: 'glassy shards', vents: 'small vents', shell: 'a shell', plates: 'plating', spikes: 'spikes', sail: 'a back sail', crystals: 'crystal growths', glow: 'glowing spots', antennae: 'antennae', horns: 'horns', frills: 'frills', claws_front: 'big front claws' })[e]).filter(Boolean);
   return `A ${D.fauna.sizeWords[sp.size]} ${D.fauna.classes[f.class]} with ${limbs}${L.eyes ? ', ' + L.eyes + ' eye' + (L.eyes > 1 ? 's' : '') : ''}${ex.length ? ', ' + ex.join(', ') : ''}. It ${f.move}.`;
 }
 function speciesInfo(sp) {
   const f = D.fauna.families.find(x => x.id === sp.family) || { diet: 'what it finds', uses: sp.uses || [], class: sp.cls || '' }, out = [describeCreature(sp)];
   if (sp.introduced) out.push('Brought here by your crew.');
   if (sp.known >= 2) out.push('Diet: ' + f.diet + '. Temper: ' + D.fauna.temperWords[sp.temper] + '. Hardiness ' + sp.hardiness + ' of 5.');
+  if (sp.known >= 3 && SIM.parts) { const L = SIM.parts.of({ src: 'wild', sp: sp.id }); if (L.length) out.push('Parts: ' + L.map(id => SIM.parts.part(id).label.toLowerCase()).join(', ') + '.'); }
   if (sp.known >= 3) out.push('Good for: ' + f.uses.map(u => D.fauna.useWords[u]).join(', ') + '. Tamability ' + Math.round(sp.tame * 100) + '%. Breeding rate ' + sp.fertility + ' of 5, smarts ' + sp.smarts + ' of 5. Class: ' + f.class + ' (breeds freely with its own family, sometimes with other ' + f.class + ' animals).');
   return out;
 }
@@ -4412,6 +4424,7 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="spw"${st.pauseWarn !== false ? ' checked' : ''} style="width:22px;height:22px"> Pause when sensors warn of a hazard</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="slifeev"${S.cfg.switches.lifeEvents !== false ? ' checked' : ''} style="width:22px;height:22px"> Life events (wedding drama, big birthdays, big names, Gale Net)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sworkan"${S.cfg.switches.workAnimals !== false ? ' checked' : ''} style="width:22px;height:22px"> Work animals (crews of horses, cattle, donkeys and dogs)</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="spartdn"${S.cfg.switches.animalParts !== false ? ' checked' : ''} style="width:22px;height:22px"> Added animal parts have downsides (and stingers sting)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="spetlife"${S.cfg.switches.petLife !== false ? ' checked' : ''} style="width:22px;height:22px"> Pet life (lost pets, bites, galley thieves, pet sitters, shelters)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="screwasks"${S.cfg.switches.crewAsks !== false ? ' checked' : ''} style="width:22px;height:22px"> Crew ask for shore leave, honeymoons and family visits</label>
    ${D.service ? `<label class="row" style="min-height:40px"><input type="checkbox" id="sservice"${S.cfg.switches.service !== false ? ' checked' : ''} style="width:22px;height:22px"> Fleet service (ranks, sign-ups, fleet-only posts)</label>` : ''}
@@ -4497,6 +4510,7 @@ function viewMenu(m) {
   $('#smute').onchange = e => { AUDIO.setMuted(e.target.checked); keepAudio(); };
   m.querySelectorAll('[data-sw]').forEach(c => c.onchange = () => { S.cfg.switches[c.dataset.sw] = c.checked; });
   const slv = $('#slifeev'); if (slv) slv.onchange = e => { S.cfg.switches.lifeEvents = e.target.checked; toast(e.target.checked ? 'Life events are on.' : 'Life events are off: plain weddings and birthdays.'); };
+  const swp = $('#spartdn'); if (swp) swp.onchange = e => { S.cfg.switches.animalParts = e.target.checked; toast(e.target.checked ? 'Added parts have their downsides.' : 'Added parts have no downsides.'); };
   const swa = $('#sworkan'); if (swa) swa.onchange = e => { S.cfg.switches.workAnimals = e.target.checked; SIM.workers.decide(); toast(e.target.checked ? 'Animals can be put to work.' : 'Work crews stand idle.'); };
   const spl = $('#spetlife'); if (spl) spl.onchange = e => { S.cfg.switches.petLife = e.target.checked; toast(e.target.checked ? 'Pets get up to things now.' : 'Pets just keep their owners company.'); };
   const sca = $('#screwasks'); if (sca) sca.onchange = e => { S.cfg.switches.crewAsks = e.target.checked; toast(e.target.checked ? 'Crew will ask for leave now and then.' : 'Crew won’t ask for short leave.'); };

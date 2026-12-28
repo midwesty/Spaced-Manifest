@@ -783,3 +783,11 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - Deck view: `placePets()` stands each pet on a clear patch of floor. `DECKLOOK.build` records where furniture stands (`spots[uid].solid`) and `clearSpots()` keeps pets and herd animals off it.
 - Crew ask through `S.petAsk` (inbox item `petAskItems`), with its own dice. Off with the pet life or crew requests switch.
 - The captain's pets show in the walkable Captain's Quarters (`quartersStock().pets`).
+
+## Animal parts (v0.339)
+- `js/parts.js` (`SIM.parts`), data in `husbandry.json` → parts (the 17, `products`, slots) and a `parts` list on each kind in `husbandry.json` earth and `fauna.json` families.
+- A pure kind's parts are natural and cost nothing. A crossbreed carries `hybrid.parts` and `hybrid.nat` (the ones its shape was made with); anything in parts but not in nat is **added** and gets its `down`. Crossbreeds without `parts` (older saves) count everything their kinds had as natural. `gills` and `wings` aren't stored: they are a second home (`hybrid.home`), natural only if `homeNat`.
+- `products(h, d)` is the one place daily produce is worked out: uses and parts both map to `products`, each counted once. For a crossbreed with parts, daily food needs the milk part; the `food` use only means it can be eaten. Food, organics, research, metals, parts, fuel, air and power are lines in `flows()`; medicine, chemicals and crystals come in once a day.
+- Crossing: `pass()` in `CROSSKIT.roll` and `child`. A part both sides have always passes, others 50/50; a splice plan's `parts` uses the same odds as shape and size. 3 slots, 4 only from a plan of 4 in a Mk III lab, then `hybrid.slots` passes down. Parts are in `formOf`, so different parts mean different herds.
+- Looks: each part's `look` is an extra drawn in `js/creatures.js` and `creatureSVG`.
+- Released animals keep their levels and body (`sp.born`, `sp.hybrid`).

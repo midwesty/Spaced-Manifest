@@ -2,6 +2,21 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.339.0",
+   "date": "Dec 28, 2026",
+   "title": "animal parts",
+   "items": [
+    "Animals have parts: 17 of them, from wool and milk to stingers, fuel sacs, spark organs and gearwork. Every kind has its own, shown on its card, in the breeding pens and in the Codex.",
+    "Eleven of them make something every day: food, organics, medicine, research, crystals, metals, spare parts, chemicals, fuel, air and power. Wild kinds that used to give nothing for their medicine, materials, chemicals or hide now give a little.",
+    "Crossing passes each part on by chance. A splice can ask for the parts you want, with the same odds as shape and size, and shows you how it might look.",
+    "An animal holds three parts, whatever its size. A fourth can be fitted by splicing in a Mk III mutation lab, and is passed down after that.",
+    "A part an animal wasn't made with has a downside: crystal animals can't be eaten, stingers sting their handlers. Natural parts cost nothing, and nothing you already own makes less. A setting turns the downsides off.",
+    "A breeding pen can aim for a part. Animals with different parts keep to their own herds.",
+    "You can see every part on the animal, in 3D and in the pictures.",
+    "Animals you release keep the mutation levels they were born with."
+   ]
+  },
+  {
    "v": "v0.338.0",
    "date": "Dec 28, 2026",
    "title": "pets at home",

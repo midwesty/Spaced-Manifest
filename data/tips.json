@@ -1360,6 +1360,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:parts",
+   "cat": "crew",
+   "title": "Animal parts",
+   "text": "Wool, a stinger, a fuel sac: parts are what an animal’s body does. Every kind has its own, and they’re already in its numbers. Crossing passes each part on by chance. A splice can ask for the ones you want, up to three, or four in a Mk III mutation lab. A part an animal wasn’t made with has a downside, shown on its card.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:crate",
    "cat": "crew",
    "title": "Waiting for a home",

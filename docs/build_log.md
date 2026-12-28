@@ -1,5 +1,15 @@
 # Build log
 
+## v0.339.0 — animal parts (Dec 28, 2026)
+- Animals have parts: 17 of them, from wool and milk to stingers, fuel sacs, spark organs and gearwork. Every kind has its own, shown on its card, in the breeding pens and in the Codex.
+- Eleven of them make something every day: food, organics, medicine, research, crystals, metals, spare parts, chemicals, fuel, air and power. Wild kinds that used to give nothing for their medicine, materials, chemicals or hide now give a little.
+- Crossing passes each part on by chance. A splice can ask for the parts you want, with the same odds as shape and size, and shows you how it might look.
+- An animal holds three parts, whatever its size. A fourth can be fitted by splicing in a Mk III mutation lab, and is passed down after that.
+- A part an animal wasn't made with has a downside: crystal animals can't be eaten, stingers sting their handlers. Natural parts cost nothing, and nothing you already own makes less. A setting turns the downsides off.
+- A breeding pen can aim for a part. Animals with different parts keep to their own herds.
+- You can see every part on the animal, in 3D and in the pictures.
+- Animals you release keep the mutation levels they were born with.
+
 ## v0.338.0 — pets at home (Dec 28, 2026)
 - Pets live at home now. They stay in their owner's quarters and only come along when they're taken for a walk, a few at a time, however many live aboard.
 - Horses and other big pets are drawn at their real size and have a stall in the husbandry bay, the tanks or the aviary. Their owner visits.

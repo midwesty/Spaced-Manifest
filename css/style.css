@@ -1100,3 +1100,5 @@ ul.plain.annum li { display: grid; grid-template-columns: minmax(0, 1fr) auto; g
 .anplace { padding: 5px 0; border-bottom: 1px solid #ffffff14; } .anmeter { height: 9px; border-radius: 5px; background: #00000055; border: 1px solid var(--line); overflow: hidden; margin: 3px 0; } .anmeter span { display: block; height: 100%; background: var(--good); } .anplace.near .anmeter span { background: var(--amber); } .anplace.full .anmeter span { background: var(--red); }
 button.chip { color: var(--ink); font: inherit; font-size: .85rem; cursor: pointer; min-height: 28px; } button.chip.low { color: var(--red); } .resbar > span[role="listitem"] { flex: none; display: inline-flex; }
 ul.annum li > .linkish { justify-self: start; text-align: left; }
+/* v0.339: animal parts */
+.partrow { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; } .partchip { display: inline-block; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: .82rem; background: #ffffff0a; white-space: nowrap; } .partchip.added { border-color: var(--amber); border-style: dashed; }

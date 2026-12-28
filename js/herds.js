@@ -14,7 +14,7 @@ function make(C) {   // C: live S and D, and the simulation's own helpers
      h.juvUntil = the whole herd is young. h.yg = [{ n, t }]: n of them grown at time t. Animals born in a herd arrive grown, as before. ---------- */
   const batches = h => (h.yg || []).filter(y => y.n > 0 && C.S.t < y.t);
   const youngOf = h => !h || !h.count ? 0 : h.juvUntil && C.S.t < h.juvUntil ? h.count : Math.min(h.count, batches(h).reduce((a, y) => a + y.n, 0)), adultsOf = h => (h ? h.count - youngOf(h) : 0);
-  const foodOf = (h, n) => { const d = C.herdDef(h), a = Math.min(n, adultsOf(h)); return (a + (n - a) * 0.5) * d.size * C.D.hb.herds.slaughterFood * (d.yieldMul || 1); };   // grown ones go first
+  const foodOf = (h, n) => { const d = C.herdDef(h), a = Math.min(n, adultsOf(h)); return (a + (n - a) * 0.5) * d.size * C.D.hb.herds.slaughterFood * (d.yieldMul || 1) * (d.meatMul == null ? 1 : d.meatMul); };   // grown ones go first
   const tidyYoung = h => { if (!h.yg) return; const L = batches(h); if (L.length && h.count) h.yg = L; else delete h.yg; };
   const addYoung = (h, n, t) => { if (n > 0 && t > C.S.t) h.yg = batches(h).concat({ n, t }); };
 
