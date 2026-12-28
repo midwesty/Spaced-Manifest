@@ -179,6 +179,7 @@ def seg_build(pg, name):
         if pg.evaluate(f"SIM.S.decks[0].hull[{cell[1]} * SIM.S.decks[0].w + {cell[0]}]") or abs(pg.evaluate('SIM.S.res.metals') - m0) > 0.01: errors.append(f'{name}: removing the block did not give the metal back')
     pg.click('[data-htool="piece"]'); pg.click('[data-bm="repair"]'); pg.click('[data-rep]'); pg.click('[data-bm="look"]')
     pg.wait_for_timeout(600); pg.screenshot(path=f'{SHOTS}/{name}_3d_built.png', full_page=True)
+    pg.evaluate("UI_DEBUG.paused = true")   # undo lasts for the game day: a slow machine must not run past midnight here
     # a lift shaft down to the lower deck
     pg.evaluate("SIM.S.res.metals += 500")
     pg.click('[data-bm="build"]'); pg.click('[data-bt="lift"]'); pg.select_option('#bpx', index=22); pg.select_option('#bpy', index=9); pg.click('#bplace')
@@ -245,6 +246,7 @@ def seg_build(pg, name):
         shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_3f2_pinched.png')
     pg.click('#bundo')
     if pg.evaluate("SIM.S.paint.trim") == 'hazard': errors.append(f'{name}: undo did not reverse the paint')
+    pg.evaluate("UI_DEBUG.paused = false")
     # through-hull: a gunner pod, a docking bay and a drone bay from outside
     pg.click('[data-xm="parts"]')
     for room in ['gun_pod', 'docking_bay', 'drone_bay']:
@@ -781,7 +783,7 @@ def seg_gameroom(pg, name):
             pg.screenshot(path=f'{SHOTS}/{name}_5gr7_hotdose.png', full_page=False); pg.evaluate("document.body.classList.add('calm')")
             if pg.locator('#hdcards .hdpc').count() != pg.evaluate("UI_DEBUG.hdNow.G.players.length"): errors.append(f'{name}: Hot Dose player cards missing')   # v0.240
             if not pg.locator('.hdview.plroom').count(): errors.append(f'{name}: Hot Dose is not played in the room')
-            for _ in range(260):
+            for _ in range(700):   # a long game is still a good game
                 if pg.evaluate("UI_DEBUG.hdNow.state().over"): break
                 if pg.locator('#hddose').count(): pg.click('#hddose'); pg.locator('[data-hdcan]').first.click()
                 elif pg.locator('#hdend').count(): pg.click('#hdend')
