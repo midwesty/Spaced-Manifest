@@ -79,6 +79,14 @@ How to keep it:
 - **Phone speed is fixed later, not tested at each step.** *Why:* he doubts many will play on phones and doesn't want them to limit the vision; phones must still work. Light graphics is built in from the start.
 - **When Claude needs a check, it stops and waits.** *Why:* he's nervous that chiming in mid-build loses work. First planned stop: a look at the new crew. Nothing goes live until he says games are closed.
 
+### Dec 28, 2026, 15:27 to 15:59 (v0.340 live; HOLDING, mockups only)
+- **Order of work** (Mat agreed): mockups, stop for approval; Hot Dose look (one push); battles, then menus, panels and logos (about five pushes in a row), stop for Mat to test; fixes from his testing; alien bodies (one push); overnight run of CAM answers, film library, new films, trailer last. Serious bugs and anything that risks a save jump the line. Nothing goes live while he is playing.
+- **Ship battles are presentation only.** Moves, turns, odds, damage and rewards stay exactly the same. Same idea as the Pit and racing upgrades.
+- **Main menu:** players see their own ship and system as they last logged off. Only new players get the default ship (FSV Exemplar), in a random system each time, until they have their own. Menu buttons match the in-game panels.
+- **Alien bodies:** full alien-shaped crew join trials, go Volatile, become monsters grown from their own shape, and wear fitted clothes. Same rules and odds as humans.
+- **Later, not now:** selling animals and balance, circuits, the garage in the real game, living worlds, progression. Settlements and the phone speed pass wait until he has tested more.
+- *Proposed, waiting for Mat's approval:* red stopped, amber needs attention, green fine; one color per main section; cream for the main button and selections; one line icon set; new looks for battles, menu, panels and both logos (mockups shown in the chat Dec 28).
+
 ### Dec 28, 2026, 10:47 (after testing v0.328; still HOLDING)
 - **Yes:** size, food and sale value on herd and pen cards, folded so the screen isn't crowded; queue as many upgrades as you can pay for; a Born here list for tank babies; a pop-up about the old parent on Make it a parent.
 - **No trade-offs for the phone:** fixing taps and screen flips must not lower graphics or data in the main game. If something needs major rework, handle it on its own.
