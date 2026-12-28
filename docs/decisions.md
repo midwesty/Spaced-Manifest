@@ -96,6 +96,11 @@ How to keep it:
 - **Buttons stay where they are** in the new look. The battle screen and main menu are the exceptions, as shown in their mockups.
 - *Waiting for approval:* mockups 16 to 21 (turn order, new colors, Space tab, animals in their pen).
 
+### Dec 28, 2026, 17:00 (mockup 16 approved; still HOLDING)
+- **The new look is a visual pass only.** Every button, feature, tab, column, icon, picture, avatar and link stays, in the same place, except the battle screen and the few spots agreed. *Why:* everyone should still know at once where to click and how to play. Where a mockup and the game differ, the game is right.
+- **Battle rules don't change;** the numbered turn layout (mockup 16) works for him.
+- **Pushing live as we go is fine for this run:** both games are off and he doesn't expect either of them to play first. He asked for Claude's view before the go.
+
 ### Dec 28, 2026, 10:47 (after testing v0.328; still HOLDING)
 - **Yes:** size, food and sale value on herd and pen cards, folded so the screen isn't crowded; queue as many upgrades as you can pay for; a Born here list for tank babies; a pop-up about the old parent on Make it a parent.
 - **No trade-offs for the phone:** fixing taps and screen flips must not lower graphics or data in the main game. If something needs major rework, handle it on its own.
