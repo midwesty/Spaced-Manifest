@@ -3,7 +3,7 @@
   "id": "air",
   "label": "Air",
   "category": "life",
-  "sources": "life support, plants",
+  "sources": "scrubbers and life support, and anything green",
   "uses": "everyone, always",
   "perPersonPerDay": 1.0
  },
@@ -11,101 +11,101 @@
   "id": "water",
   "label": "Water",
   "category": "life",
-  "sources": "reclaimer, ice, ocean worlds",
-  "uses": "drinking, hygiene, crops",
+  "sources": "the reclaimer, ice, and ocean worlds",
+  "uses": "drinking, washing and crops",
   "perPersonPerDay": 3.0
  },
  {
   "id": "food",
   "label": "Food",
   "category": "life",
-  "sources": "hydroponics, aquaculture, husbandry, missions",
-  "uses": "meals",
+  "sources": "hydroponics, Aquaculture, herds, hunting and trade",
+  "uses": "meals, and feeding the animals",
   "perPersonPerDay": 1.0
  },
  {
   "id": "power",
   "label": "Power",
   "category": "ship",
-  "sources": "reactor, storage, bioelectric worlds",
-  "uses": "every room"
+  "sources": "the reactor and solar wings; power storage keeps the spare",
+  "uses": "every working room"
  },
  {
   "id": "fuel",
   "label": "Fuel",
   "category": "ship",
-  "sources": "gas giants, fuel ices (cryonic)",
-  "uses": "reactor, travel, shuttles"
+  "sources": "gas giants, ice, trade, and chemicals mixed in by a fuel handler",
+  "uses": "the reactor, travel, and every craft"
  },
  {
   "id": "metals",
   "label": "Metals",
   "category": "material",
-  "sources": "asteroids, magnetic & volcanic worlds",
-  "uses": "building, parts"
+  "sources": "mining runs, salvage, and iron and lava worlds",
+  "uses": "building and upgrading nearly everything"
  },
  {
   "id": "ice",
   "label": "Ice & volatiles",
   "category": "material",
-  "sources": "comets, cryonic worlds",
-  "uses": "water, fuel, coolant"
+  "sources": "ice worlds and ice harvests",
+  "uses": "water and a little fuel, once someone on Processing ice works through it in the mining bay"
  },
  {
   "id": "silicates",
   "label": "Silicates",
   "category": "material",
-  "sources": "rocky worlds, glassform",
-  "uses": "glass, optics, building"
+  "sources": "stations, gifts and lucky finds; mission crews melt theirs down for metals on the way home",
+  "uses": "relays, seed ships and headquarters. Refining ore turns the rest into metals"
  },
  {
   "id": "organics",
   "label": "Organics",
   "category": "material",
-  "sources": "fungal & abyssal worlds, compost",
-  "uses": "crops, fabric, medicine"
+  "sources": "jungle, ocean and temperate worlds, hunting, and herds that give wool and fiber",
+  "uses": "medicine, relays and settlements, the Arboretum and Lounge, and some decor"
  },
  {
   "id": "chemicals",
   "label": "Chemicals",
   "category": "material",
-  "sources": "corrosive & volcanic worlds",
-  "uses": "medicine, fuel catalysts"
+  "sources": "acid, lava and jungle worlds, gas giants and nebula harvests",
+  "uses": "better medicine (a chemist in the xenobiology lab) and new fuel (a fuel handler at the reactor), both only while there are more than 20, and the Alien habitat"
  },
  {
   "id": "crystals",
   "label": "Crystals",
   "category": "rare",
-  "sources": "glassform worlds",
-  "uses": "optics, AI upgrades, training sim"
+  "sources": "crystal worlds, crystal caves and ruins",
+  "uses": "labs, the Observation deck, the Shield projector, the Keel Lance and fine AutoMach parts"
  },
  {
   "id": "exotics",
   "label": "Exotics",
   "category": "rare",
-  "sources": "hollow relics, parasitic samples, xeno research",
-  "uses": "advanced tech, mutation lab"
+  "sources": "ruins, airless and infested worlds, and strange readings",
+  "uses": "the mutation and cloning labs, exposures, splices and the gestation tank"
  },
  {
   "id": "parts",
   "label": "Spare parts",
   "category": "made",
-  "sources": "fabricator, salvage",
-  "uses": "repairs, upgrades; everything wears out"
+  "sources": "the fabricator, salvage, and hides from hunting",
+  "uses": "repairs, upgrades, building and AutoMachs. Everything wears out"
  },
  {
   "id": "medicine",
   "label": "Medicine",
   "category": "made",
-  "sources": "med bay, xeno lab",
-  "uses": "injuries, illness, exposure treatment"
+  "sources": "a chemist in the xenobiology lab, the med bay and trade",
+  "uses": "waking people, injuries, illness, and lab work on animals"
  },
  {
   "id": "research",
   "label": "Research",
   "category": "knowledge",
-  "sources": "labs, surveys, specimens",
-  "uses": "unlocks"
+  "sources": "labs, surveys, studying animals, and specimens",
+  "uses": "unlocking things and earning CAM’s trust"
  },
  {
   "id": "specimens",

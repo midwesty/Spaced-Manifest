@@ -1360,6 +1360,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:stores",
+   "cat": "ship",
+   "title": "What everything is for",
+   "text": "Tap any resource at the top to see how much there is, what adds to it and uses it each day, where it comes from and what it’s for. All stores lists the rest, like ice, chemicals and crystals. When something is turned into something else, missions and the log say so.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:labjobs",
    "cat": "crew",
    "title": "Crosses in the lab",

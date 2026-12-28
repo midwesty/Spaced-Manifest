@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.336.0",
+   "date": "Dec 28, 2026",
+   "title": "every resource has a job",
+   "items": [
+    "Tap any resource at the top to see how much there is, what adds to it and uses it each day, where it comes from and what it's for. All stores shows the rest: ice, silicates, organics, chemicals, crystals and exotics.",
+    "Chemicals finally have a job. A chemist makes twice the medicine with them, and a fuel handler mixes them into new fuel. The last 20 are always kept back for building.",
+    "Missions and the log say what things turned into: \"6 hide, made into 3 spare parts.\"",
+    "Wool and fiber from herds shows by name in the daily numbers for organics.",
+    "Trade goods that can't go into the stores say \"to sell\"."
+   ]
+  },
+  {
    "v": "v0.335.0",
    "date": "Dec 28, 2026",
    "title": "the aviary",

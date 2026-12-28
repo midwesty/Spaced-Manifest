@@ -765,3 +765,8 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - Room `aviary`, duty `keep_aviary` (animal_care), home `air` in `habitats.kinds`. Everything else comes from the v0.333 table.
 - `HAB.proper(h)` = homes that suit it; `allowed(h)` adds the bays for animals that only fly. `HAB.breedMul(h)` = `penFlyers` (half) when a flyer lives in a bay; it slows herd births, pairs and the next-generation estimate. Flyers move to an aviary by themselves once it has room for the whole herd, unless the captain picked the pens.
 - Deck view: flyers circle over their room (`critters` with `fly`), swimmers swim, the rest amble.
+
+## Stores, and a job for every resource (v0.336)
+- `js/ui/stores.js`: `openStores(k)`; every chip in the top bar and All stores open it. Sources and uses are in `resources.json`; daily lines come from `flows()`.
+- Chemicals: `chemSpare()` = everything over 20. A chemist (`synth_medicine.chem`) doubles medicine with them; a fuel handler (`refuel_reactor.chem`, `chemFuel`) mixes them into fuel, shown as a line in `flows()` and taken in `stationDay()`.
+- Flavor names stay (hide, specimens, silicates, wool); `addYield`, `toStores` and the hold say what each became. New messages must do the same: "6 hide, made into 3 spare parts".

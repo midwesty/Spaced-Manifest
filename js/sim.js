@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.335.0';
+const VERSION = '0.336.0';
 const KIT = (n, f) => root[n] || (typeof require !== 'undefined' ? require(f) : null);   // engine parts kept in their own files; a station's or seed ship's copy of this file uses the page's
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
@@ -2495,10 +2495,13 @@ function stationMorale(p) {
   if ((p.moodlets || []).some(x => /^Grieving/.test(x.text)) && sp('memorial_keeper') > 0) m += 15 * effAmt('memorial_keeper', 'griefCut');
   return Math.min(10, m);
 }
+const chemSpare = () => Math.max(0, (S.res.chemicals || 0) - 20);   // v0.336: spare chemicals go into medicine and fuel; the last 20 are kept back for building
+const chemFuel = () => { if (!STX() || !STX().effects.refuel_reactor) return 0; const e = EF('refuel_reactor'); return e.chem && sp('refuel_reactor') > 0 ? Math.min(chemSpare(), e.chem * sp('refuel_reactor')) : 0; };
 function stationDay() {
   if (!STX()) return;
   // chemist: medicine from organics
-  if (sp('synth_medicine') > 0) { const e = EF('synth_medicine'), use = Math.min(S.res.organics || 0, e.organics * sp('synth_medicine')); if (use > 0) { S.res.organics -= use; S.res.medicine += use / e.organics * e.medicine; } }
+  if (sp('synth_medicine') > 0) { const e = EF('synth_medicine'), use = Math.min(S.res.organics || 0, e.organics * sp('synth_medicine')); if (use > 0) { S.res.organics -= use; S.res.medicine += use / e.organics * e.medicine; const c = Math.min(chemSpare(), (e.chem || 0) * use / e.organics); if (c > 0) { S.res.chemicals -= c; S.res.medicine += c / e.chem * e.medicine; } } }
+  { const c = chemFuel(); if (c > 0) S.res.chemicals -= c; }   // the fuel itself is a line in flows()
   // ore and ice
   if (sp('refine_ore') > 0) { const c = (D.mrules.convert && D.mrules.convert.silicates) || { metals: 0.5 }, n = Math.min(S.res.silicates || 0, EF('refine_ore').ore * sp('refine_ore')); if (n > 0) { S.res.silicates -= n; for (const k in c) S.res[k] = (S.res[k] || 0) + n * c[k]; } }
   if (sp('process_ice') > 0) { const n = Math.min(S.res.ice || 0, EF('process_ice').ice * sp('process_ice')); if (n > 0) { S.res.ice -= n; S.res.water += n * 3; S.res.fuel += n * 0.25; } }
@@ -3546,7 +3549,7 @@ function addYield(spec, mult, got, pl) {
   for (const k in out) {
     let v = Math.round(out[k] * mult); if (!v) continue;
     const to = conv[k] && k !== '_note' ? conv[k] : { [k]: 1 };
-    for (const t in to) { const n = Math.round(v * to[t]); if (!n) continue; if (t === 'specimens') { S.res.research += n * 3; got.push('+' + n + ' specimen' + (n > 1 ? 's' : '') + ' (studied for research)'); continue; } S.res[t] = (S.res[t] || 0) + n; got.push('+' + n + ' ' + t); }
+    for (const t in to) { const n = Math.round(v * to[t]); if (!n) continue; if (t === 'specimens') { S.res.research += n * 3; got.push('+' + n + ' specimen' + (n > 1 ? 's' : '') + ' (studied: +' + n * 3 + ' research)'); continue; } S.res[t] = (S.res[t] || 0) + n; got.push(t === k ? '+' + n + ' ' + t : v + ' ' + k + ', made into ' + n + ' ' + (t === 'parts' ? 'spare part' + (n > 1 ? 's' : '') : t)); }   // v0.336: say what became of it
   }
 }
 function newLead(m, pl) {
@@ -4160,9 +4163,10 @@ function flows() {
   if (S.herds) { const H = D.hb.herds; let eat = 0; const pr = { food: 0, fiber: 0, research: 0 };
     eat += PEN.feed() * H.feedPerSize;
     for (const h of S.herds) { const d = herdDef(h); eat += h.count * d.size * H.feedPerSize * (d.foodMul || 1); if (h.tame >= H.domesticAt) for (const u of d.uses) if (pr[u] !== undefined) pr[u] += h.count * d.size * H.produce[u] * (h.health / 100) * (d.yieldMul || 1); }
-    add('food', 'Herds (feed)', -eat); add('food', 'Herd produce (eggs, milk, honey)', pr.food); add('organics', 'Fiber and wool', pr.fiber); add('research', 'Lab animals', pr.research); if (D.hb.breeds) add('research', 'Studying our own breeds', breedsAboard() * D.hb.breeds.researchPerBreed);
+    add('food', 'Herds (feed)', -eat); add('food', 'Herd produce (eggs, milk, honey)', pr.food); add('organics', 'Wool and fiber from herds', pr.fiber); add('research', 'Lab animals', pr.research); if (D.hb.breeds) add('research', 'Studying our own breeds', breedsAboard() * D.hb.breeds.researchPerBreed);
     add('food', 'Pets', -S.order.filter(id => S.people[id] && S.people[id].pet && !['dead', 'colony', 'colony_reviving', 'departed', 'captive'].includes(S.people[id].state)).length * D.hb.pets.food); }
   { const pp = partPower(); add('power', 'Solar wings', pp.make); add('power', 'Hull parts (shields, sensors, turrets)', -pp.use); }
+  { const c = chemFuel(); if (c > 0.001) add('fuel', 'Fuel mixed from chemicals', c / EF('refuel_reactor').chem * EF('refuel_reactor').chemFuel); }
   if (reactors && fueled) add('fuel', 'Reactor burn', -reactors * 0.6 * (1 - (STX() ? effAmt('refuel_reactor', 'fuelSave') : (out('refuel_reactor') > 0 ? 0.33 : 0))));
   const hydro = okCount('hydroponics');
   if (hydro && LSE() && leasePerk('crops')) add('food', 'Tenant fertilizer', hydro * 1.5 * pf * leasePerk('crops'));
@@ -6954,7 +6958,7 @@ function toStores(g, n) {   // goods named like ship supplies can go to stores; 
     const variety = Object.keys(E).length, mood = Math.min(R.galleyMaxMood, R.galleyMood + R.galleyVariety * (variety - 1)), days = Math.min(R.galleyMaxDays, 1 + Math.floor(n / R.galleyBoostPer));
     for (const p of working()) { const old = (p.moodlets || []).find(m => m.text === 'Good eating'); if (!old || old.until < S.t + days * DAY || old.v < mood) moodlet(p, 'Good eating', Math.max(mood, old ? old.v : 0), Math.max(days, old ? Math.ceil((old.until - S.t) / DAY) : 0)); }
     log('Sent ' + n + ' ' + G.label.toLowerCase() + ' to the galley: good eating for ' + days + ' day' + (days > 1 ? 's' : '') + (variety > 1 ? ', and the variety helps' : '') + '.', 'good'); }
-  else log('Moved ' + n + ' ' + G.label.toLowerCase() + ' into the ship’s ' + G.stores + '.', 'info');
+  else log('Moved ' + n + ' ' + G.label.toLowerCase() + ' into the stores: +' + n + ' ' + resLabel(G.stores).toLowerCase() + '.', 'info');
   return '';
 }
 function adminCargo() { const ks = Object.keys(D.cmd.goods), C = cargo(); for (const g of ['grains', 'iron', 'medkits', ks[Math.floor(rand() * ks.length)]]) C[g] = (C[g] || 0) + 5; return cargoUsed(); }

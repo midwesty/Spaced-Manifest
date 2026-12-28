@@ -461,8 +461,10 @@
     },
     "refuel_reactor": {
       "label": "Fuel handler",
-      "about": "The reactor burns less fuel.",
+      "about": "The reactor burns less fuel, and spare chemicals are mixed into new fuel.",
       "fuelSave": 0.06,
+      "chem": 0.15,
+      "chemFuel": 0.2,
       "cap": 0.5
     },
     "crossbreed_crops": {
@@ -507,9 +509,10 @@
     },
     "synth_medicine": {
       "label": "Chemist",
-      "about": "Makes medicine from organics.",
+      "about": "Makes medicine from organics, and twice as much when there are chemicals to spare.",
       "medicine": 0.3,
-      "organics": 0.2
+      "organics": 0.2,
+      "chem": 0.1
     },
     "fab_gear": {
       "label": "Gear maker",

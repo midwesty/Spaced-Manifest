@@ -1,5 +1,12 @@
 # Build log
 
+## v0.336.0 — every resource has a job (Dec 28, 2026)
+- Tap any resource at the top to see how much there is, what adds to it and uses it each day, where it comes from and what it's for. All stores shows the rest: ice, silicates, organics, chemicals, crystals and exotics.
+- Chemicals finally have a job. A chemist makes twice the medicine with them, and a fuel handler mixes them into new fuel. The last 20 are always kept back for building.
+- Missions and the log say what things turned into: "6 hide, made into 3 spare parts."
+- Wool and fiber from herds shows by name in the daily numbers for organics.
+- Trade goods that can't go into the stores say "to sell".
+
 ## v0.335.0 — the aviary (Dec 28, 2026)
 - New room: the aviary, for anything that flies or floats. Same space, upgrades and breeding pens as a husbandry bay, looked after by people on "Keeping the aviary".
 - Flyers can still live in a husbandry bay, but they breed at half speed there. Yours move over by themselves once an aviary has room for the whole herd.

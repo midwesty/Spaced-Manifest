@@ -85,5 +85,12 @@ function fresh(seed) {   // a small ship with everything built, plenty in store,
   const q = B.care(d => (d === 'keep_aviary' ? 5 : 0), false); ok(q.air.ok && !q.land.ok, 'aviary keepers look after the aviary'); ok(A.slots('aviary') > 0 && D.duties.some(d => d.room === 'aviary'), 'and it can be staffed'); const e = { src: 'wild', sp: 'x', count: 0 }; ok(D.fauna.families.filter(f => f.home.includes('air')).length + D.husbandry.earth.filter(f => f.home.includes('air')).length >= 10, 'plenty flies');
   put('aquaculture', 2); put('mutation_lab', 1, 3); const h = herd('horse', 4); let w = null; let s = 11; const rnd = () => (s = (s * 48271) % 2147483647) / 2147483647; for (let i = 0; i < 80 && !w; i++) { const f = A.crossing.roll(h, c, { shape: 'a', home: 'b', size: 'big' }, rnd); if (f.home.join() === 'air' && f.from === 'a' && f.size === 4) w = f; } ok(w && w.look.limbs === 'wings' && w.look.as === 'horse', 'a flying horse'); console.log('335 aviary ok');
 }
+// ---- v0.336: every resource has a job ----
+{
+  const { A, S, D, put, days } = fresh(11); put('xeno_lab', 1); const cap = S.people[S.captain], up = Object.values(S.people).filter(p => p.state === 'asleep').slice(0, 2).map(p => { p.state = 'active'; p.reviveLeft = 0; p.health = 100; if (!S.order.includes(p.id)) S.order.push(p.id); return p; });
+  A.assign(up[0].id, 'synth_medicine'); A.assign(up[1].id, 'refuel_reactor'); A.advance(1440); const run = chem => { S.res.organics = 500; S.res.chemicals = chem; const m0 = S.res.medicine; const f = A.flows().F.fuel.find(x => /chemicals/.test(x.src)); A.advance(1440); return { med: S.res.medicine - m0, chem: chem - S.res.chemicals, fuel: f ? f.v : 0 }; }; const lo = run(20), hi = run(500);
+  ok(lo.chem === 0 && !lo.fuel, 'the last 20 chemicals are kept back'); ok(hi.chem > 0 && hi.fuel > 0, 'spare ones go into fuel: ' + JSON.stringify(hi)); ok(hi.med > lo.med, 'and medicine');
+  ok(D.resources.every(r => r.sources && r.uses), 'every resource says where it comes from and what it’s for'); const used = k => D.rooms.some(r => (r.cost || {})[k]); ok(['metals', 'parts', 'organics', 'chemicals', 'crystals', 'exotics'].every(used), 'and is used'); console.log('336 resources ok');
+}
 // ---- the end ----
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms'); process.exit(fails ? 1 : 0);

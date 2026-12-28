@@ -1,0 +1,22 @@
+/* SPACED: Manifest — the ship's stores (v0.336): tap a resource to see how much there is, where it comes from, what uses it, and what turns into it. */
+/* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
+import { D, S, esc, openSheet, tip } from '../ui.js';
+export { initStores };
+const capS = s => s.charAt(0).toUpperCase() + s.slice(1);
+const nmS = k => (D.resources.find(r => r.id === k) || { label: k }).label, rd = v => (Math.abs(v) >= 10 ? Math.round(v) : Math.round(v * 10) / 10);
+const roomsFor = k => D.rooms.filter(r => (r.cost || {})[k] && r.unlockAct <= S.act).map(r => r.label);
+/* things found or made under one name that go into the stores as another */
+function turnsInto(k) { const C = D.missionRules && D.missionRules.convert || {}, out = []; for (const f in C) if (f !== '_note' && C[f][k] && f !== k) { const n = C[f][k]; out.push(`${f} (${n >= 1 ? '1 makes ' + n : Math.round(1 / n) + ' make 1'})`); } if (k === 'organics') out.push('wool and fiber from herds (1 makes 1)'); if (k === 'research') out.push('specimens from missions (1 makes 3)'); if (k === 'water') out.push('ice, processed (1 makes 3, and a little fuel)'); if (k === 'metals') out.push('silicates, refined in the mining bay (2 make 1)'); if (k === 'food') out.push('meat from hunting and butchering'); return out; }
+function storeLine(k, F) { const have = k === 'power' ? Math.round(S.power.gen) + ' made, ' + Math.round(S.power.use) + ' used' : rd(S.res[k] || 0) + (k === 'air' ? '%' : ''), d = F.sum[k]; return `<li><button class="linkish" data-store="${k}"><strong>${esc(nmS(k))}</strong></button><span>${have}${d != null && k !== 'power' && Math.abs(d) >= 0.05 ? ` <span class="${d < 0 ? 'warn' : 'ok'} small">${d > 0 ? '+' : ''}${rd(d)} a day</span>` : ''}</span></li>`; }
+function openStores(k) {
+  const F = SIM.flows(), L = D.resources.filter(r => r.id !== 'specimens' && r.id !== 'credits');
+  const one = () => { const r = D.resources.find(x => x.id === k), f = (F.F[k] || []).filter(x => Math.abs(x.v) >= 0.05), tr = turnsInto(k), rm = roomsFor(k), have = k === 'power' ? '' : rd(S.res[k] || 0);
+    return `<h2 style="margin:0 0 4px">${esc(r.label)}</h2><p style="margin:0 0 6px;font-size:1.05rem">${k === 'power' ? `<strong>${Math.round(S.power.gen)}</strong> made and <strong>${Math.round(S.power.use)}</strong> used right now.` : `<strong>${have}${k === 'air' ? '%' : ''}</strong> in the stores.`}</p>
+     ${f.length ? `<h3 style="margin:8px 0 2px">${k === 'power' ? 'Right now' : 'Each day'}</h3><ul class="plain annum">${f.sort((a, b) => b.v - a.v).map(x => `<li><span>${esc(x.src)}</span><span class="${x.v < 0 ? 'warn' : 'ok'}">${x.v > 0 ? '+' : ''}${rd(x.v)}</span></li>`).join('')}</ul>` : ''}
+     <h3 style="margin:8px 0 2px">Where it comes from</h3><p style="margin:0">${esc(capS(r.sources))}.</p>${tr.length ? `<p class="small" style="margin:4px 0 0">Also made from: ${esc(tr.join('; '))}.</p>` : ''}
+     <h3 style="margin:8px 0 2px">What it’s for</h3><p style="margin:0">${esc(capS(r.uses))}.</p>${rm.length ? `<p class="small muted" style="margin:4px 0 0">Needed to build ${rm.length > 12 ? rm.length + ' kinds of room' : esc(rm.join(', '))}.</p>` : ''}
+     <div class="row" style="margin-top:10px"><button class="btn" data-store="">All stores</button></div>`; };
+  const all = () => `<h2 style="margin:0 0 4px">The ship’s stores</h2><p class="muted small" style="margin:0 0 6px">Tap one to see where it comes from and what it’s for. Trade goods are kept apart, in the cargo hold.</p>${[['life', 'To live'], ['ship', 'To run the ship'], ['material', 'Materials'], ['rare', 'Rare'], ['made', 'Made'], ['knowledge', 'Knowledge']].map(([c, l]) => { const G = L.filter(r => r.category === c); return G.length ? `<h3 style="margin:8px 0 2px">${l}</h3><ul class="plain annum">${G.map(r => storeLine(r.id, F)).join('')}</ul>` : ''; }).join('')}`;
+  openSheet(`<div id="storebox">${k ? one() : all()}</div>`, sh => { const wire = () => sh.querySelectorAll('[data-store]').forEach(b => b.onclick = () => { k = b.dataset.store; AUDIO.play('click'); sh.querySelector('#storebox').innerHTML = k ? one() : all(); wire(); sh.scrollTop = 0; const f = sh.querySelector('#storebox [data-store]'); if (f) f.focus(); }); wire(); }); tip('panel:stores');
+}
+function initStores() { document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-reschip]'); if (!b || !S) return; e.preventDefault(); openStores(b.dataset.reschip); }); }

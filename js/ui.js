@@ -16,6 +16,7 @@ import { monsterItems, monsterLine, monsterWatch } from './ui/monsters.js';
 import { initPens, penInbox } from './ui/pens.js';
 import { openHullRun, openProtoPit, openProtos, openScrapPit } from './ui/racing.js';
 import { recHallHTML, recordsHTML, wireRecords } from './ui/records.js';
+import { initStores } from './ui/stores.js';
 import { openSupply } from './ui/supply.js';
 import { initTank, mixRowsHTML } from './ui/tank.js';
 import { mutAttention, perkText, viewMutations } from './ui/trials.js';
@@ -549,7 +550,7 @@ function clockText() {
 function trustLevel() { const L = D.config.aiTrust.levels; let l = L[0]; for (const x of L) if (S.trust >= x.min) l = x; return l; }
 function resChips() {
   const n = SIM.awake().length, foodDays = S.res.food / Math.max(1, n), waterDays = S.res.water / Math.max(1, n * 0.6);
-  const chip = (k, label, val, low, extra) => `<span class="chip${low ? ' low' : ''}" role="listitem">${icon(k)}<span>${label} <strong>${val}</strong>${extra || ''}${low ? '<span class="sr-only"> (low)</span>' : ''}</span></span>`;
+  const chip = (k, label, val, low, extra) => k === 'people' || k === 'trust' ? `<span class="chip" role="listitem">${icon(k)}<span>${label} <strong>${val}</strong>${extra || ''}</span></span>` : `<span role="listitem"><button class="chip${low ? ' low' : ''}" data-reschip="${k}">${icon(k)}<span>${label} <strong>${val}</strong>${extra || ''}${low ? '<span class="sr-only"> (low)</span>' : ''}</span></button></span>`;
   return chip('people', 'Awake', n + '/' + (SIM.bedsAll ? SIM.bedsAll() : SIM.beds()), false) +
     chip('food', 'Food', Math.round(S.res.food), foodDays < 7, ' <span class="muted">(' + Math.floor(foodDays) + 'd)</span>') +
     chip('water', 'Water', Math.round(S.res.water), waterDays < 10) +
@@ -560,7 +561,7 @@ function resChips() {
     chip('parts', 'Parts', Math.round(S.res.parts), S.res.parts < 5) +
     chip('medicine', 'Medicine', Math.round(S.res.medicine), S.res.medicine < 3) +
     chip('research', 'Research', Math.round(S.res.research), false) +
-    chip('trust', 'CAM trust', Math.round(S.trust), false, ' <span class="muted">' + trustLevel().label + '</span>') +
+    chip('trust', 'CAM trust', Math.round(S.trust), false, ' <span class="muted">' + trustLevel().label + '</span>') + '<span role="listitem"><button class="chip" data-reschip=""><span>▤ All stores</span></button></span>' +
     (TRADEON() && SIM.cargoCap ? (() => { const u = SIM.cargoUsed(), c = SIM.cargoCap(), out = u > c && (S.fleet || []).some(q => SIM.craftOut(q)); return `<button class="chip cargochip" role="listitem" data-cargochip="1" aria-label="Cargo hold: ${u} of ${c}${out ? ', with craft away' : ''}. Open the hold"><span aria-hidden="true">📦</span><span>Cargo <strong>${u}/${c}</strong>${out ? ' <span class="muted">· craft away</span>' : ''}</span></button>`; })() : '');   // v0.157
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cargochip]'); if (!b || !S) return; e.preventDefault(); UI.openCargo = true; const t = document.querySelector('[data-tab="ship"]'); if (t) t.click(); setTimeout(() => { const st = document.querySelector('#statusbox'); if (st) st.open = true; const c = document.querySelector('#cargobox'); if (c) { c.open = true; c.scrollIntoView({ block: 'center' }); const sm = c.querySelector('summary'); if (sm) sm.focus(); } }, 120); });
@@ -1852,7 +1853,7 @@ function viewHealth(m) {
   tip('panel:health');
   if (isWide()) { const R = $('#wr'); if (R) { R.insertAdjacentHTML('beforeend', '<h3 class="wtitle">PREVENTION</h3>'); R.appendChild(m.querySelector('#hlvacc')); } }
 }
-initAnimals(); initTank(); initAboard(); initHomes(); initWards(); initChart(); initPens(); initHerdInfo();
+initAnimals(); initTank(); initAboard(); initHomes(); initWards(); initChart(); initPens(); initHerdInfo(); initStores();
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#flboard,#flchalnew'); if (!b || !S || !HOME.fleetBoard) return; e.preventDefault(); if (b.id === 'flboard') openFleetBoard(); else openChalNew(); });   // v0.202
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hlq1]'); if (!b || !S || !SIM.setQuarantine) return; e.preventDefault(); const p = S.people[b.dataset.hlq1]; SIM.setQuarantine(b.dataset.hlq1, !(p && p.quarantine)); AUDIO.play('click'); toast(p && p.quarantine ? '😷 ' + nameFor(p) + ' is in quarantine.' : 'Quarantine ended.'); if (UI.sheet && p) { closeSheet(true); openPerson(p.id); } });   // v0.200
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tankfor]'); if (!b || !S) return; e.preventDefault(); const pid = b.dataset.tankfor; UI.tank = UI.tank || {}; if (pid && UI.tank.a !== pid && UI.tank.b !== pid) { if (!UI.tank.a) UI.tank.a = pid; else UI.tank.b = pid; }   // v0.300: straight to the gestation tank from a cloning lab or a person's page
@@ -5943,7 +5944,7 @@ function openMarket(vid) {
 function cargoHTML() {   // Ship status: the hold, with what can go to stores or the galley
   if (!TRADEON()) return ''; const C = SIM.cargo(), ks = Object.keys(C), used = SIM.cargoUsed(), cap = SIM.cargoCap();
   return `<details id="cargobox" style="margin:4px 0"><summary style="cursor:pointer">📦 Cargo hold: <strong>${used} of ${cap}</strong>${used > cap && (S.fleet || []).some(q => SIM.craftOut(q)) ? ' <span class="muted">(craft carrying the rest of the hold are away)</span>' : ''}${ks.length ? ' · ' + ks.length + ' kind' + (ks.length > 1 ? 's' : '') : ' · empty'}</summary>
-    ${ks.length ? `<ul class="plain" style="font-size:.88rem;margin:4px 0">${ks.map(g => { const G = D.commodities.goods[g]; return `<li style="display:flex;justify-content:space-between;gap:6px;align-items:center;margin:3px 0;flex-wrap:wrap"><span>${goodTag(G)} ${esc(G.label)} × ${C[g]}</span><span>${G.stores ? `<button class="btn small" data-cgo="stores:${g}">${G.group === 'food' ? 'To the galley' : 'To stores'}</button> ` : ''}<button class="btn small" data-cgo="dump:${g}">Jettison 1</button></span></li>`; }).join('')}</ul>` : '<p class="muted" style="font-size:.86rem;margin:4px 0">Buy trade goods at a village, outpost or trading post market. Build a cargo hold for more room.</p>'}
+    ${ks.length ? `<ul class="plain" style="font-size:.88rem;margin:4px 0">${ks.map(g => { const G = D.commodities.goods[g]; return `<li style="display:flex;justify-content:space-between;gap:6px;align-items:center;margin:3px 0;flex-wrap:wrap"><span>${goodTag(G)} ${esc(G.label)} × ${C[g]}</span><span>${G.stores ? `<button class="btn small" data-cgo="stores:${g}">${G.group === 'food' ? 'To the galley' : 'To stores as ' + esc((D.resources.find(r => r.id === G.stores) || { label: G.stores }).label.toLowerCase())}</button> ` : '<span class="muted small">to sell</span> '}<button class="btn small" data-cgo="dump:${g}">Jettison 1</button></span></li>`; }).join('')}</ul>` : '<p class="muted" style="font-size:.86rem;margin:4px 0">Buy trade goods at a village, outpost or trading post market. Build a cargo hold for more room.</p>'}
     <p class="muted" style="font-size:.82rem;margin:2px 0">The corridors hold ${D.commodities.rules.cargoBase}; each cargo hold cell holds ${D.commodities.rules.holdPerCell} more (Mk II and III hold more)${SIM.craftHold() ? '; docked craft add ' + SIM.craftHold() : '; craft with cargo modules add room while docked'}.${used > cap ? ' <span class="warn">Over the limit while craft are away: no buying until there’s room.</span>' : ''}</p>
     <label class="row" style="gap:6px;font-size:.86rem;margin:2px 0"><input type="checkbox" id="cgather"${S.cfg.gather === false ? '' : ' checked'}> Crewed rooms gather goods (mining bay, gardens, husbandry, fabricator, labs)</label></details>`;
 }
