@@ -30,11 +30,20 @@ Updated: Dec 28, 2026 (v0.340).
 ### Proposed pushes for the above (GO, Dec 27 15:33)
 - **STOP after v0.316: Mat and his partner test** (match timing, undo, the garage).
 
-## The new look, what's left (v0.317 to v0.328 did the rest; Mat's GO Dec 27 18:07)
-1. **Battles**: ship and ground, the look together with an action pass. They already use the new ships and people, on the old stage.
-2. **Settlements and villages**: after the choice about moving colonies to ship-style building (and Mat's ground-headquarters test), so the old town view isn't redrawn twice.
-3. **Menus, panels, the main menu and logos**, mocked up at their own stop. Then small 2D icons, and Hot Dose.
-4. **Phone speed pass**: a big, busy save on Mat's iPhone, long sessions, heat, several 3D views at once. Light 3D graphics is in everything already.
+## The new look, what's left (agreed order, Dec 28 17:20; waiting for Mat's go)
+1. **Hot Dose:** table, canisters, tools, lighting, mutation effects.
+2. **Battles and ship events:** the new battle look (mockups 1 to 6 and 16, rules unchanged), with raids, meteors, flares, wrecks and the other ship events (`js/fx.js`, from v0.51) sharing the new effects and light.
+3. **Main menu and both logos** (full animations, same lengths, skippable).
+4. **Every panel, tab, pop-up and icon**, including the 3D room menus and the panels around the Pit, racing, locker room and garage (their 3D stays as it is). Keep an automatic list of every control per screen; anything missing or moved stops the push.
+5. **STOP: Mat tests.** Then fixes, alien bodies, and the overnight run (CAM answers, film library, new films, trailer last).
+
+Later, not in this run:
+- **3D tables** for cards, roulette and slots (they get new panels now; the games are still flat).
+- **Settlements and ground headquarters:** towns and the land around them, after the choice about ship-style building.
+- **Villages** as 3D places (menus only today).
+- **Phone speed pass**: a big, busy save on Mat's iPhone, long sessions, heat, several 3D views at once.
+
+Leave alone: the jukebox's neon look and the Daily Gale's newspaper look (the panels and menus around them match the rest).
 Flat 2D mode stays as it is.
 
 ## The overnight run (Mat's idea, Dec 27 14:12; to scope with him, not greenlit)

@@ -101,6 +101,11 @@ How to keep it:
 - **Battle rules don't change;** the numbered turn layout (mockup 16) works for him.
 - **Pushing live as we go is fine for this run:** both games are off and he doesn't expect either of them to play first. He asked for Claude's view before the go.
 
+### Dec 28, 2026, 17:20 (still HOLDING)
+- **Yes:** raids, meteors and all other ship events get the new detail, light and effects, together with battles.
+- **Later, on the roadmap:** 3D card, roulette and slot tables; settlements and ground headquarters; villages in 3D.
+- **Left alone:** the jukebox and Daily Gale looks, and flat 2D mode. The panels and menus around them match the rest of the game.
+
 ### Dec 28, 2026, 10:47 (after testing v0.328; still HOLDING)
 - **Yes:** size, food and sale value on herd and pen cards, folded so the screen isn't crowded; queue as many upgrades as you can pay for; a Born here list for tank babies; a pop-up about the old parent on Make it a parent.
 - **No trade-offs for the phone:** fixing taps and screen flips must not lower graphics or data in the main game. If something needs major rework, handle it on its own.
