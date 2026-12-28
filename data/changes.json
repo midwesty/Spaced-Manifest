@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.334.0",
+   "date": "Dec 28, 2026",
+   "title": "crossbreeds that vary",
+   "items": [
+    "Crossbreeds aren't all alike any more. Each takes its shape from one parent, can live where either parent could (or both), and lands somewhere between their sizes.",
+    "Splicing lets you ask for the shape, the home and the size, with the odds shown and pictures of how it might turn out.",
+    "The embryo check shows a scan of what's coming, and tells you early if it will have nowhere to live.",
+    "Young in a breeding pen take after either parent, so you can steer a line. \"Smaller\" joins \"bigger\" as something to breed for.",
+    "Animals of one line with different bodies keep separate herds, but can still be a pair.",
+    "Your crossbreeds from before stay exactly as they are."
+   ]
+  },
+  {
    "v": "v0.333.0",
    "date": "Dec 28, 2026",
    "title": "tanks",

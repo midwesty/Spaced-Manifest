@@ -752,3 +752,11 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - Holding crates: `S.crates` `{ id, h, label, at, until }`. `HAB.arrive(herd)` places a newborn or crates it for `crateDays`; daily it moves in, or CAM warns, or it's frozen, or sold. Clones wait in their tank instead.
 - Captured animals stay in the xeno lab with no time limit; a capture mission says what they'll need (`captureHint`).
 - The deck view puts every herd and pair in the room it lives in; swimmers swim in the tanks.
+
+## What a crossbreed turns out to be (v0.334)
+- `js/crossing.js` (`SIM.crossing`), numbers in `husbandry.json` → breeding.forms. `roll(a, b, plan, rnd)` gives shape (body, head and class from one parent, colours from both), home and size. Limbs follow the home: `build` picks legs, fins or wings from whichever parent suits, and an animal with two homes gets the extras `xfins` or `xwings` as well.
+- Crossing (same class) is all chance. Splicing takes `plan { shape: a|b, home: a|b|both, size: small|mid|big }`; each part comes out as asked at `partOdds()`, "both" at `bothOdds()`.
+- `crossMake` runs once, at the embryo check, and is kept on the job (`j.made`: hybrid + genome), so the scan can show it and the birth no longer needs its parents. Jobs already in gestation before this roll when they're born.
+- Same line, different bodies: `sameForm` (shape and home) decides who can share a herd, `exact` (size too) who merges by itself. In a pen every animal carries its own body (`x.hy`), and `child()` takes shape, home and size after either parent.
+- Hybrids from before this keep their look; they have no `hybrid.home`, so they live wherever their parents could.
+- "Smaller" (`traits.small`) takes size off, and only drifts when it's what the pair is bred for.

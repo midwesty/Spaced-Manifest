@@ -1612,6 +1612,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:spliceplan",
+   "cat": "crew",
+   "title": "Plan a splice",
+   "text": "Crossbreeding is chance. Splicing lets you ask: whose shape, where it lives, and how big. Each comes out as asked most of the time, not always. The embryo check shows what you got, and you can stop it there. Young from a pair take after either parent, so breeding steadies a line afterwards.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:newparent",
    "cat": "crew",
    "title": "A new parent",

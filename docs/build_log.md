@@ -1,5 +1,13 @@
 # Build log
 
+## v0.334.0 — crossbreeds that vary (Dec 28, 2026)
+- Crossbreeds aren't all alike any more. Each takes its shape from one parent, can live where either parent could (or both), and lands somewhere between their sizes.
+- Splicing lets you ask for the shape, the home and the size, with the odds shown and pictures of how it might turn out.
+- The embryo check shows a scan of what's coming, and tells you early if it will have nowhere to live.
+- Young in a breeding pen take after either parent, so you can steer a line. "Smaller" joins "bigger" as something to breed for.
+- Animals of one line with different bodies keep separate herds, but can still be a pair.
+- Your crossbreeds from before stay exactly as they are.
+
 ## v0.333.0 — tanks (Dec 28, 2026)
 - Aquaculture is a real home for animals that swim, with the same space, upgrades, care and breeding pens as a husbandry bay. It still grows fish and algae.
 - Animals that can live on land or in water have a Lives in choice. Leave it alone and they go wherever there's room.

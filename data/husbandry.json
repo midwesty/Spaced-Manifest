@@ -754,6 +754,7 @@
     "_note": "Selective breeding, crossbreeding, mutation and release. Trait shifts per newborn while a trait is favored; crossbreeding odds by relationship; release outcomes by how well a body class suits a biome.",
     "traits": {
       "size": "bigger",
+      "small": "smaller",
       "fertility": "breeds faster",
       "hardiness": "hardier",
       "temper": "calmer",
@@ -762,6 +763,7 @@
     "shiftPerBirth": 0.04,
     "shiftCap": 2,
     "breederBoost": 1.5,
+    "forms": {"_note": "v0.334: what a crossbreed turns out to be. both = chance it can live everywhere its parents could, when it's left to chance. part = chance a splice comes out the way you asked, plus labPart per lab Mk above the first and up to skillPart from the crew, never over partMax; bothMul makes asking for both homes harder.", "_placeholder": true, "both": 0.12, "part": 0.75, "partMax": 0.95, "labPart": 0.06, "skillPart": 0.06, "bothMul": 0.6},
     "splice": { "_note": "v0.182: gene splicing two animals of different body classes in the given room. Takes a lab slot and the lab stages like a cross. odds at the embryo check (+perOutput per point of mutation-trial work, up to maxOdds); fertileChance replaces the cross chance (backcrossing and fertile parents still add). Placeholders for the Builder.", "room": "mutation_lab", "cost": { "medicine": 8, "exotics": 2 }, "odds": 0.3, "perOutput": 0.04, "maxOdds": 0.6, "fertileChance": 0.1 },
     "stages": { "_note": "v0.177: crossbreeds take lab time. Embryo check after embryoDays (does it take, is it fertile), gestation by size (gestMin at size 1 to gestMax at size 5), then a youngster for juvMin–juvMax days: exposure costs juvCostMul and works juvEpMul as well, and no bad reactions. slots crosses at once; slotsMk3 if any slotRooms room is Mk III. Placeholders for the Builder.", "embryoDays": 2, "gestMin": 5, "gestMax": 20, "juvMin": 10, "juvMax": 30, "slots": 2, "slotsMk3": 3, "slotRooms": ["mutation_lab", "husbandry"], "juvCostMul": 0.5, "juvEpMul": 1.25 },
     "cross": {
