@@ -550,13 +550,15 @@
     }
   ],
   "habitats": {
-    "_note": "v0.333: where animals live. Each home has a room; space = spacePerRoom x room size x its Mk, the same for all. crew = duties that care for the animals there (herders with time to spare help everywhere). crateDays = how long a newborn waits in a holding crate when there is no room; warnDays = when CAM reminds you.",
+    "_note": "v0.333: where animals live. Each home has a room; space = spacePerRoom x room size x its Mk, the same for all. crew = duties that care for the animals there (herders with time to spare help everywhere). crateDays = how long a newborn waits in a holding crate when there is no room; warnDays = when CAM reminds you. penFlyers = how fast flyers breed when they live in a husbandry bay instead of an aviary.",
     "_placeholder": true,
     "crateDays": 30,
+    "penFlyers": 0.5,
     "warnDays": [14, 5, 1],
     "kinds": {
       "land": {"room": "husbandry", "place": "Pens", "one": "pen", "space": "pen space", "icon": "🌾", "crew": ["feed_herd", "muck_pens"]},
-      "water": {"room": "aquaculture", "place": "Tanks", "one": "tank", "space": "tank space", "icon": "🌊", "crew": ["fish_tanks"]}
+      "water": {"room": "aquaculture", "place": "Tanks", "one": "tank", "space": "tank space", "icon": "🌊", "crew": ["fish_tanks"]},
+      "air": {"room": "aviary", "place": "Aviary", "one": "aviary pen", "space": "aviary space", "icon": "🪶", "crew": ["keep_aviary"]}
     }
   },
   "herds": {

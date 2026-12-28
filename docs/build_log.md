@@ -1,5 +1,11 @@
 # Build log
 
+## v0.335.0 — the aviary (Dec 28, 2026)
+- New room: the aviary, for anything that flies or floats. Same space, upgrades and breeding pens as a husbandry bay, looked after by people on "Keeping the aviary".
+- Flyers can still live in a husbandry bay, but they breed at half speed there. Yours move over by themselves once an aviary has room for the whole herd.
+- Splicing has a third home now. A flying horse is possible.
+- On the deck you'll see netting, perches and nest boxes, with your own animals circling inside.
+
 ## v0.334.0 — crossbreeds that vary (Dec 28, 2026)
 - Crossbreeds aren't all alike any more. Each takes its shape from one parent, can live where either parent could (or both), and lands somewhere between their sizes.
 - Splicing lets you ask for the shape, the home and the size, with the odds shown and pictures of how it might turn out.

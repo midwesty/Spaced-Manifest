@@ -1339,6 +1339,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:aviary",
+   "cat": "crew",
+   "title": "The aviary",
+   "text": "Anything that flies or floats belongs in an aviary: the same space, upgrades and breeding pens as a husbandry bay, looked after by people on “Keeping the aviary”. Flyers can stay in a husbandry bay, but they breed at half speed there. Chickens and ducks are happiest on the ground.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:crate",
    "cat": "crew",
    "title": "Waiting for a home",

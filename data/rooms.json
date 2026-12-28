@@ -695,6 +695,23 @@
   "staffTip": "Keepers feed and care; specialists breed, tame and butcher."
  },
  {
+  "id": "aviary",
+  "label": "Aviary",
+  "dept": "husbandry",
+  "w": 3,
+  "h": 2,
+  "power": -2,
+  "staff": 2,
+  "unlockAct": 2,
+  "cost": {
+   "metals": 40,
+   "parts": 12
+  },
+  "notes": "Netting, perches and warm air for anything that flies or floats.",
+  "about": "Room to fly, for anything with wings or that floats. They breed here, just like in a husbandry bay. Flyers can live in a husbandry bay too, but they only breed at half speed there.",
+  "staffTip": "Aviary keepers feed and care for everything that lives here."
+ },
+ {
   "id": "mutation_lab",
   "label": "Mutation lab",
   "dept": "science",

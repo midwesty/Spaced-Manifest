@@ -760,3 +760,8 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - Same line, different bodies: `sameForm` (shape and home) decides who can share a herd, `exact` (size too) who merges by itself. In a pen every animal carries its own body (`x.hy`), and `child()` takes shape, home and size after either parent.
 - Hybrids from before this keep their look; they have no `hybrid.home`, so they live wherever their parents could.
 - "Smaller" (`traits.small`) takes size off, and only drifts when it's what the pair is bred for.
+
+## The aviary (v0.335)
+- Room `aviary`, duty `keep_aviary` (animal_care), home `air` in `habitats.kinds`. Everything else comes from the v0.333 table.
+- `HAB.proper(h)` = homes that suit it; `allowed(h)` adds the bays for animals that only fly. `HAB.breedMul(h)` = `penFlyers` (half) when a flyer lives in a bay; it slows herd births, pairs and the next-generation estimate. Flyers move to an aviary by themselves once it has room for the whole herd, unless the captain picked the pens.
+- Deck view: flyers circle over their room (`critters` with `fly`), swimmers swim, the rest amble.

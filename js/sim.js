@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.334.0';
+const VERSION = '0.335.0';
 const KIT = (n, f) => root[n] || (typeof require !== 'undefined' ? require(f) : null);   // engine parts kept in their own files; a station's or seed ship's copy of this file uses the page's
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
@@ -1716,7 +1716,7 @@ function herdDay(out) {
     const at = HAB.placeOf(h); h.health = clamp(h.health + (!fed ? -8 : cared[at].ok ? 2 : -2), 10, 100);
     if (d.band && !isJuvenile(h) && strainRoll(d.band, 'The ' + d.label + ' herd', v => { h.health = Math.max(10, h.health - v); }, 7) && d.band === 'volatile') { gainQuirk(h, 'animal', 'The ' + d.label + ' herd'); breakout(h, d); }   // v0.175, v0.181
     if (h.yg) HK.tidyYoung(h); const grown = HK.adultsOf(h);   // v0.330: young ones wait until they're grown
-    if (grown >= 2 && h.health > 50 && d.fertile !== false && HAB.free(at) >= d.size && !(h.cap && h.extra !== 'eat' && h.count >= h.cap)) { const br = 1 + out('breed_animals') * 0.3, b = grown * H.birthRate * d.fertility * br; const nb = Math.floor(b) + (rand() < b % 1 ? 1 : 0);
+    if (grown >= 2 && h.health > 50 && d.fertile !== false && HAB.free(at) >= d.size && !(h.cap && h.extra !== 'eat' && h.count >= h.cap)) { const br = (1 + out('breed_animals') * 0.3) * HAB.breedMul(h), b = grown * H.birthRate * d.fertility * br; const nb = Math.floor(b) + (rand() < b % 1 ? 1 : 0);
       if (nb) { h.count += nb; bump('herdBirths', nb); try { herdGenerations(h, nb); } catch (e) {} if (h.favor) { const B = D.hb.breeding; h.traits = h.traits || {}; h.traits[h.favor] = Math.min(B.shiftCap, (h.traits[h.favor] || 0) + B.shiftPerBirth * nb * (1 + out('breed_animals') * (B.breederBoost - 1))); } } }
     if (h.cap && h.extra === 'eat' && h.count > h.cap) { const n = h.count - h.cap, f = HK.foodOf(h, n); h.count = h.cap; HK.tidyYoung(h); S.res.food += f; S.meatToday = (S.meatToday || 0) + f; h.lastCull = n; }
     if (h.health <= 15 && rand() < 0.2) { h.count--; const Q = cared[at]; log('One of the ' + d.label.toLowerCase() + (h.src === 'earth' ? '' : 's') + ' died in the ' + HAB.kind(at).place.toLowerCase() + '. ' + (!fed ? 'We ran out of food.' : 'Care there covers ' + Math.floor(Q.got) + ' of ' + Q.n + ' animals: each carer looks after about ' + H.careNeedPer + ' (' + HAB.kind(at).crew.map(d => D.duty[d].label).join(' or ') + ').'), 'bad'); }

@@ -90,6 +90,14 @@
       ],
       "specialists": []
     },
+    "aviary": {
+      "crew": "keep_aviary",
+      "skills": [
+        "animal_care",
+        "breeding"
+      ],
+      "specialists": []
+    },
     "husbandry": {
       "crew": "feed_herd",
       "skills": [

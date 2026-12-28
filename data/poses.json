@@ -243,6 +243,7 @@
    "prop": "book",
    "anim": "read"
   },
+  "aviary": {"pose": "stand", "prop": "can", "anim": "water"},
   "husbandry": {
    "pose": "bend",
    "prop": "can",

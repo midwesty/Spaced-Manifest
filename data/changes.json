@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.335.0",
+   "date": "Dec 28, 2026",
+   "title": "the aviary",
+   "items": [
+    "New room: the aviary, for anything that flies or floats. Same space, upgrades and breeding pens as a husbandry bay, looked after by people on \"Keeping the aviary\".",
+    "Flyers can still live in a husbandry bay, but they breed at half speed there. Yours move over by themselves once an aviary has room for the whole herd.",
+    "Splicing has a third home now. A flying horse is possible.",
+    "On the deck you'll see netting, perches and nest boxes, with your own animals circling inside."
+   ]
+  },
+  {
    "v": "v0.334.0",
    "date": "Dec 28, 2026",
    "title": "crossbreeds that vary",

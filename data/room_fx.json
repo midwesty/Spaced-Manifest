@@ -249,6 +249,7 @@
     "c": "#f0f0f0"
    }
   ],
+  "aviary": [{"k": "dust", "each": true, "y": 0.9, "h": 1.1, "c": "#ffe9b8"}],
   "husbandry": [
    {
     "k": "dust",

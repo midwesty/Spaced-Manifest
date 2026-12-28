@@ -30,7 +30,7 @@ function make(C) {
   /* ---------- the next generation ---------- */
   function generation(id) { const h = herd(id); if (!h || !h.count) return null; const g = C.herdGenome(h), d = C.herdDef(h), need = Math.max(2, h.count), have = Math.min(need, g.genBirths || 0);
     const why = d.fertile === false ? 'They’re sterile, so there won’t be one.' : h.count < 2 ? 'One animal can’t breed alone.' : h.cap && h.extra !== 'eat' && h.count >= h.cap ? 'Stopped: the herd is at the limit you set. Raise it, or slaughter the extras.' : C.habitat().free(C.habitat().placeOf(h)) < d.size ? 'Stopped: the ' + C.habitat().kind(C.habitat().placeOf(h)).place.toLowerCase() + ' are full.' : h.health <= 50 ? 'Stopped: they’re not well enough to breed.' : '';
-    const rate = why ? 0 : h.count * C.D.hb.herds.birthRate * d.fertility * (1 + C.output('breed_animals') * 0.3); return { gen: g.gen || 0, have, need, why, days: rate ? Math.max(1, Math.ceil((need - have) / rate)) : null }; }
+    const rate = why ? 0 : h.count * C.D.hb.herds.birthRate * d.fertility * (1 + C.output('breed_animals') * 0.3) * C.habitat().breedMul(h); return { gen: g.gen || 0, have, need, why, days: rate ? Math.max(1, Math.ceil((need - have) / rate)) : null }; }
 
   /* ---------- the freezer: herd animals, kept exactly as they are ---------- */
   const cold = () => C.S.cold = C.S.cold || [], coldCount = () => (C.S.cold || []).reduce((a, c) => a + c.n, 0), cap = () => C.frozenCap(), used = () => C.frozenTotal();

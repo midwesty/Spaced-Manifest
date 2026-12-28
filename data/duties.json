@@ -187,6 +187,17 @@
   "exposure": ""
  },
  {
+  "id": "keep_aviary",
+  "label": "Keeping the aviary",
+  "dept": "husbandry",
+  "room": "aviary",
+  "skill": "animal_care",
+  "shiftHours": 3,
+  "output": "animal health",
+  "risk": "low",
+  "exposure": ""
+ },
+ {
   "id": "feed_herd",
   "label": "Feeding the herd",
   "dept": "husbandry",
