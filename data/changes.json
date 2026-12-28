@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.322.0",
+   "date": "Dec 27, 2026",
+   "title": "the decks in the new look",
+   "items": [
+    "The decks are rebuilt in the new look: real floors, walls with doorways, and your hull in your own paint, with light, shadows and stars outside.",
+    "Every room type has its own furniture, all 75 of them: the reactor's core runs, CAM's core floats, the galley steams, the workshop sparks.",
+    "People use it. They sleep in beds, sit in chairs and at the bar, and only the captain takes the big chair on the bridge.",
+    "Upgraded rooms get a teal (Mk II) or gold (Mk III) edge on their walls. Overlays, closed rooms and trouble signs still work the same way."
+   ]
+  },
+  {
    "v": "v0.321.0",
    "date": "Dec 27, 2026",
    "title": "aliens with bodies of their own",

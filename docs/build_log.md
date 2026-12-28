@@ -1,5 +1,11 @@
 # Build log
 
+## v0.322.0 — the decks in the new look (Dec 27, 2026)
+- The decks are rebuilt in the new look: real floors, walls with doorways, and your hull in your own paint, with light, shadows and stars outside.
+- Every room type has its own furniture, all 75 of them: the reactor's core runs, CAM's core floats, the galley steams, the workshop sparks.
+- People use it. They sleep in beds, sit in chairs and at the bar, and only the captain takes the big chair on the bridge.
+- Upgraded rooms get a teal (Mk II) or gold (Mk III) edge on their walls. Overlays, closed rooms and trouble signs still work the same way.
+
 ## v0.321.0 — aliens with bodies of their own (Dec 27, 2026)
 - The Thallin, Cindrak and Lumari have proper bodies: a tall rooted plant, an armoured four-legged grazer, and a mantle on tentacles. Mixes of the three are built from the same parts.
 - They walk on their own legs, sit, work, hold things and talk with their own arms, and wear a sash in their department's color on shift.

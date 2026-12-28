@@ -20,7 +20,7 @@ function sprite(text, warn) {
   let fs = 60; x.font = '700 ' + fs + 'px system-ui,sans-serif'; while (x.measureText(text).width > 460 && fs > 26) { fs -= 4; x.font = '700 ' + fs + 'px system-ui,sans-serif'; }
   const tw = x.measureText(text).width; x.fillStyle = warn ? 'rgba(90,20,10,.85)' : 'rgba(11,10,9,.8)'; x.beginPath(); (x.roundRect ? x.roundRect(256 - tw / 2 - 18, 22, tw + 36, 84, 16) : x.rect(256 - tw / 2 - 18, 22, tw + 36, 84)); x.fill();
   x.fillStyle = warn ? '#ffd0c4' : '#f1e6d0'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 66);
-  const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true })); s.scale.set(5.6, 1.4, 1); s.renderOrder = 10; return s;
+  const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true, toneMapped: false })); s.scale.set(5.6, 1.4, 1); s.renderOrder = 10; return s;
 }
 function tiles(cells, h, m, y, wx, wz, scale) {
   const im = new T.InstancedMesh(BOX, m, Math.max(1, cells.length)); im.count = cells.length; const d = new T.Object3D();
@@ -56,50 +56,16 @@ function storefront(g, r, wx, wz, SIM) {
     else add(g, new T.BoxGeometry(1.0, 0.6, 0.5), body, x, y0 + .3, z, 1.05); });
 }
 function hstrDV(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-function props(g, type, cells, col, wx, wz) {
-  const cx = cells.reduce((a, c) => a + wx(c[0]), 0) / cells.length, cz = cells.reduce((a, c) => a + wz(c[1]), 0) / cells.length;
-  const each = f => cells.forEach(([x, y], i) => f(wx(x), wz(y), i));
-  const dark = toon(0x2e2a26), metal = toon(0x8a8f86);
-  switch (type) {
-    case 'arboretum': each((x, z, i) => { add(g, new T.CylinderGeometry(0.12, 0.15, 0.6, 6), toon(0x6a4a2a), x + (i % 2 ? .4 : -.3), 0.5, z + .2); add(g, new T.ConeGeometry(0.55, 1.2, 8), toon(i % 3 ? 0x5f9a48 : 0x7fb055), x + (i % 2 ? .4 : -.3), 1.3, z + .2, 1.06); }); break;
-    case 'hydroponics': case 'aquaculture': each((x, z) => { for (let r = -1; r <= 1; r++) add(g, new T.BoxGeometry(1.6, 0.35, 0.3), toon(type === 'aquaculture' ? 0x3a8aa8 : 0x6fb04a), x, 0.35, z + r * 0.55); }); break;
-    case 'quarters': each((x, z, i) => { add(g, new T.BoxGeometry(1.5, 1.0 + (i % 2) * 0.4, 1.5), toon(col), x, 0.65, z, 1.04); add(g, new T.BoxGeometry(1.52, 0.12, 1.52), glow(0xf0a63a), x, 0.85, z); }); break;
-    case 'residence': each((x, z, i) => { add(g, new T.BoxGeometry(1.55, 0.95 + (i % 3) * 0.25, 1.4), toon([0x8a6a52, 0x6a7a8a, 0x7a8a5a][i % 3]), x, 0.62, z, 1.04); add(g, new T.BoxGeometry(0.4, 0.62, 0.06), toon(0x3a2a20), x - .35, 0.45, z + .72); add(g, new T.BoxGeometry(0.4, 0.3, 0.05), glow(0xffd48a), x + .35, 0.75, z + .72); if (i % 2) add(g, new T.SphereGeometry(0.16, 7, 5), toon(0x5f9a48), x + .35, 0.42, z + .85); }); break;   // v0.304: front doors, lit windows, a plant or two
-    case 'wardroom': each((x, z, i) => { const c = [0xc87a4a, 0x4a8a9a, 0x7fb055, 0x9a5a7a][i % 4]; for (const y of [0.3, 0.85]) add(g, new T.BoxGeometry(1.3, 0.22, 0.6), toon(c), x, y, z - .5, 1.04); add(g, new T.CylinderGeometry(0.5, 0.5, 0.04, 14), toon(0xe0c070), x, 0.16, z + .35); add(g, new T.BoxGeometry(0.2, 0.2, 0.2), toon(0xe0564a), x - .15, 0.28, z + .35); add(g, new T.SphereGeometry(0.13, 8, 6), toon(0x4a8ae0), x + .2, 0.3, z + .45); }); break;   // v0.305: bright bunks, a rug and toys
-    case 'guest_cabin': each((x, z, i) => { for (const k of [-.42, .42]) { add(g, new T.BoxGeometry(0.62, 0.35, 1.3), toon(0xe8e0d0), x + k, 0.4, z, 1.04); add(g, new T.BoxGeometry(0.62, 0.1, 0.8), toon(i % 2 ? 0x3a7a8a : 0xa8504a), x + k, 0.62, z + .22); } add(g, new T.BoxGeometry(0.16, 0.5, 0.3), toon(0x6a4a2a), x, 0.45, z - .5); add(g, new T.SphereGeometry(0.1, 7, 5), glow(0xffe08a), x, 0.82, z - .5); }); break;
-    case 'lounge': case 'mess_hall': case 'commons': each((x, z) => { add(g, new T.CylinderGeometry(0.4, 0.4, 0.5, 10), toon(0x3a2a20), x, 0.4, z, 1.06); add(g, new T.SphereGeometry(0.12, 8, 6), glow(0xff8a3a), x, 0.8, z); }); break;
-    case 'lease_shop': each((x, z, i) => { if (i === 0) add(g, new T.BoxGeometry(1.6, 0.9, 0.5), dark, x, 0.5, z - .5, 1.04); }); break;
-    case 'visitor_terminal': each((x, z, i) => { add(g, new T.BoxGeometry(1.4, 0.06, 1.4), toon(0x3e4a52), x, 0.24, z); add(g, new T.BoxGeometry(0.3, 0.06, 1.2), glow(i % 2 ? 0xf0a63a : 0x4fc2b2), x + .55, 0.28, z); if (i === 0) { add(g, new T.BoxGeometry(1.2, 0.8, 0.4), metal, x, 0.6, z - .5, 1.04); add(g, new T.BoxGeometry(0.9, 0.3, 0.05), glow(0x9fe6ff), x, 1.15, z - .3); } }); break;
-    case 'contractor_quarters': each((x, z, i) => { add(g, new T.BoxGeometry(1.4, 0.9, 0.6), toon(0x4a4f3a), x, 0.55, z - .35, 1.04); add(g, new T.BoxGeometry(0.5, 1.4, 0.4), metal, x + .45, 0.8, z + .4, 1.04); add(g, new T.BoxGeometry(0.08, 0.08, 0.3), glow(0xff6b4a), x + .45, 1.3, z + .62); }); break;
-    case 'galley': each((x, z) => { add(g, new T.BoxGeometry(1.5, 0.6, 0.6), metal, x, 0.4, z, 1.04); add(g, new T.BoxGeometry(0.4, 0.05, 0.3), glow(0xff8a3a), x, 0.72, z); }); break;
-    case 'robotics_bay': each((x, z, i) => { if (i % 3 === 0) { add(g, new T.BoxGeometry(0.7, 1.3, 0.25), metal, x, 0.65, z - .6, 1.04); add(g, new T.BoxGeometry(0.5, 0.06, 0.04), glow(0x4fc2b2), x, 1.1, z - .47); } else if (i % 3 === 1) { add(g, new T.BoxGeometry(1.3, 0.55, 0.6), dark, x, 0.35, z - .3, 1.04); add(g, new T.CylinderGeometry(0.05, 0.05, 0.6, 6), toon(0xf0a63a), x + .4, 0.9, z - .3); } else add(g, new T.CylinderGeometry(0.5, 0.5, 0.06, 16), glow(0x2c5f5a), x, 0.06, z); }); break;
-    case 'medbay': each((x, z) => { add(g, new T.BoxGeometry(1.2, 0.35, 0.6), toon(0xd9d2c4), x, 0.35, z); add(g, new T.BoxGeometry(0.25, 0.25, 0.05), glow(0xff6b4a), x, 0.9, z - .6); }); break;
-    case 'cryo_bay': each((x, z) => { add(g, new T.CylinderGeometry(0.35, 0.35, 1.5, 10), toon(0x1d3a3a), x - .4, 0.8, z, 1.05); add(g, new T.CylinderGeometry(0.35, 0.35, 1.5, 10), toon(0x1d3a3a), x + .4, 0.8, z, 1.05); add(g, new T.BoxGeometry(1.4, 0.06, 0.2), glow(0x4fc2b2), x, 1.6, z); }); break;
-    case 'reactor': add(g, new T.CylinderGeometry(1.2, 1.5, 2.4, 16), metal, cx, 1.3, cz, 1.04); add(g, new T.CylinderGeometry(0.6, 0.6, 2.6, 14), glow(0x7af0ff), cx, 1.4, cz); break;
-    case 'bridge': add(g, new T.BoxGeometry(cells.length > 3 ? 3.6 : 2, 0.6, 0.8), dark, cx, 0.4, cz, 1.04); add(g, new T.BoxGeometry(2.2, 0.06, 0.5), glow(0xf0a63a), cx, 0.74, cz); add(g, new T.CylinderGeometry(0.3, 0.35, 0.8, 10), metal, cx, 0.5, cz + 1.2, 1.05); break;
-    case 'ai_core': add(g, new T.SphereGeometry(0.9, 16, 12), glow(0x4fc2b2), cx, 1.4, cz); add(g, new T.TorusGeometry(1.2, 0.1, 8, 24), glow(0xf0a63a), cx, 1.4, cz).rotation.x = Math.PI / 2; break;
-    case 'water_reclaimer': case 'water_reservoir': each((x, z) => add(g, new T.CylinderGeometry(0.6, 0.6, 1.6, 14), toon(0x3a6a8a), x, 0.9, z, 1.04)); break;
-    case 'air_scrubber': each((x, z) => { add(g, new T.CylinderGeometry(0.6, 0.6, 0.3, 16), metal, x, 1.0, z, 1.05); add(g, new T.CylinderGeometry(0.45, 0.45, 0.32, 16), glow(0x4fc2b2), x, 1.0, z); }); break;
-    case 'quartermaster': case 'commissary': case 'swap_meet': each((x, z, i) => add(g, new T.BoxGeometry(0.8, 0.8, 0.8), toon(i % 2 ? 0xb5562b : 0x6e7a6a), x + (i % 2 ? .3 : -.3), 0.5, z, 1.05)); break;
-    case 'workshop': case 'fabricator': case 'mining_bay': each((x, z) => { add(g, new T.BoxGeometry(1.5, 0.6, 0.7), dark, x, 0.4, z, 1.04); add(g, new T.BoxGeometry(0.4, 0.4, 0.4), metal, x - .3, 0.9, z); }); break;
-    case 'lab': case 'xeno_lab': case 'mutation_lab': each((x, z, i) => { add(g, new T.BoxGeometry(1.4, 0.6, 0.6), toon(0xd9d2c4), x, 0.4, z); add(g, new T.CylinderGeometry(0.15, 0.15, 0.5, 8), glow(i % 2 ? 0xb48ad8 : 0x8fd18a), x, 1.0, z); }); break;
-    case 'hangar': add(g, new T.BoxGeometry(2.6, 0.8, 1.2), toon(0xb5562b), cx, 0.6, cz, 1.04); add(g, new T.ConeGeometry(0.6, 1.1, 8), toon(0xb5562b), cx + 1.8, 0.6, cz, 1.04).rotation.z = -Math.PI / 2; break;
-    case 'power_storage': each((x, z) => { add(g, new T.BoxGeometry(0.7, 1.4, 0.7), dark, x, 0.8, z, 1.05); add(g, new T.BoxGeometry(0.5, 0.1, 0.05), glow(0xffd24a), x, 1.2, z + .36); }); break;
-    case 'lift': add(g, new T.CylinderGeometry(0.7, 0.7, 3.2, 12), toon(0x4f534e), cx, 1.6, cz, 1.05); add(g, new T.TorusGeometry(0.75, 0.08, 6, 20), glow(0xf0a63a), cx, 2.6, cz).rotation.x = Math.PI / 2; break;
-    default: each((x, z, i) => { if (i % 2 === 0) add(g, new T.BoxGeometry(1.0, 0.6, 0.8), dark, x, 0.4, z, 1.04); });
-  }
-}
-
 /* v0.190: room life. Working rooms get their own little motion (data/room_fx.json); rooms in trouble get one look everywhere:
    greyed out, cracks, a pulsing ⚠ and erratic orange sparks. Everything moves from the clock, so nothing piles up. */
 const FXG = { p: null, c: null };
 const UI_FX = () => !(root.UI_DEBUG && root.UI_DEBUG.settings && root.UI_DEBUG.settings.roomFx === false);
-function fxRoom(list, g, r, state, RF, wx, wz, cx, cz) {
+function fxRoom(list, g, r, state, RF, wx, wz, cx, cz, has) {   // has: what the furniture already does by itself (js/decklook.js)
   const cells = r.cells.slice(0, 4), H = c => parseInt(String(c || '#ffffff').slice(1), 16), P = FXG.p || (FXG.p = new T.BoxGeometry(0.1, 0.1, 0.1));
-  const part = (c, op) => { const m = new T.Mesh(P, new T.MeshBasicMaterial({ color: H(c), transparent: true, opacity: op == null ? 0.8 : op, depthWrite: false })); g.add(m); return m; };
-  if (state === 'ok') for (const e of (RF.rooms[r.type] || [])) { const spots = e.each ? cells.map(([x, y]) => [wx(x), wz(y)]) : [[cx, cz]];
+  const part = (c, op, bit) => { const m = bit ? new T.Mesh(P, new T.MeshBasicMaterial({ color: H(c), transparent: true, opacity: op == null ? 0.8 : op, depthWrite: false, toneMapped: false })) : new T.Sprite(new T.SpriteMaterial({ map: root.LOOK.tex('spot'), color: H(c), transparent: true, opacity: op == null ? 0.8 : op, depthWrite: false })); if (!bit) m.scale.setScalar(0.2); g.add(m); return m; }, OWN2 = { fan: 'fan', weld: 'weld', steam: 'steam', arcs: 'arc' };
+  if (state === 'ok') for (const e of (RF.rooms[r.type] || [])) { if (e.k === 'screen' || (has && (has.has(OWN2[e.k]) || (e.k === 'spin' && (has.has('core') || has.has('reactor')))))) continue; const spots = e.each ? cells.map(([x, y]) => [wx(x), wz(y)]) : [[cx, cz]];
     for (const [x, z] of spots) {
-      if (['bubbles', 'steam', 'smoke', 'dust', 'weld'].includes(e.k)) { const n = e.k === 'dust' ? 5 : 4, ps = []; for (let i = 0; i < n; i++) { const m = part(e.c, e.k === 'smoke' || e.k === 'steam' ? 0.5 : 0.8); if (e.k === 'steam' || e.k === 'smoke') m.scale.setScalar(1.8); ps.push(m); } list.push({ k: e.k, ps, x, z, y: e.y || 0.5, h: e.h || 1, ph: (x * 7 + z * 3) % 5 }); }
+      if (['bubbles', 'steam', 'smoke', 'dust', 'weld'].includes(e.k)) { const n = e.k === 'dust' ? 5 : 4, ps = []; for (let i = 0; i < n; i++) { const m = part(e.c, e.k === 'smoke' || e.k === 'steam' ? 0.5 : 0.8); if (e.k === 'steam' || e.k === 'smoke') m.scale.setScalar(0.6); if (e.k === 'dust') m.scale.setScalar(0.1); ps.push(m); } list.push({ k: e.k, ps, x, z, y: e.y || 0.5, h: e.h || 1, ph: (x * 7 + z * 3) % 5 }); }
       else if (e.k === 'fan' || e.k === 'spin') { const q = new T.Group(); q.position.set(x, e.y || 1, z); g.add(q); const rr = e.r || 0.5;
         if (e.k === 'fan') for (let i = 0; i < 3; i++) { const b = new T.Mesh(new T.BoxGeometry(rr * 1.9, 0.03, 0.12), new T.MeshBasicMaterial({ color: H(e.c) })); b.rotation.y = i * Math.PI / 3; q.add(b); }
         else { const tr = new T.Mesh(new T.TorusGeometry(rr, 0.05, 5, 24, Math.PI * 1.4), new T.MeshBasicMaterial({ color: H(e.c) })); tr.rotation.x = Math.PI / 2; q.add(tr); }
@@ -109,7 +75,7 @@ function fxRoom(list, g, r, state, RF, wx, wz, cx, cz) {
   if (state === 'damaged' || state === 'broken') { const TR = RF.trouble || {};
     for (const [x, y] of r.cells) { const gr = new T.Mesh(new T.BoxGeometry(CELL * 0.96, 0.02, CELL * 0.96), new T.MeshBasicMaterial({ color: 0x55585c, transparent: true, opacity: TR.greyOpacity || 0.45, depthWrite: false })); gr.position.set(wx(x), 0.24, wz(y)); g.add(gr); }
     for (const [x, y] of cells) { const pts = [], ox = wx(x), oz = wz(y); for (let i = 0; i < 6; i++) pts.push(new T.Vector3(ox - 0.8 + i * 0.32, 0.27, oz + (i % 2 ? 0.25 : -0.2) + ((x + y + i) % 3) * 0.08)); g.add(new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: 0x0a0a0a }))); }
-    const ps = []; for (let i = 0; i < (state === 'broken' ? 6 : 3); i++) ps.push(part(TR.sparkC || '#ff9a2a', 1)); list.push({ k: 'trouble', ps, x: cx, z: cz, ph: cx * 3 + cz });
+    const ps = []; for (let i = 0; i < (state === 'broken' ? 6 : 3); i++) ps.push(part(TR.sparkC || '#ff9a2a', 1, 1)); list.push({ k: 'trouble', ps, x: cx, z: cz, ph: cx * 3 + cz });
     const wn = sprite('⚠', true); wn.scale.set(1.5, 1.5, 1); wn.position.set(cx, 2.2, cz); g.add(wn); list.push({ k: 'warn', m: wn }); }
   if (state === 'nopower') for (const [x, y] of r.cells) { const gr = new T.Mesh(new T.BoxGeometry(CELL * 0.96, 0.02, CELL * 0.96), new T.MeshBasicMaterial({ color: 0x050608, transparent: true, opacity: 0.55, depthWrite: false })); gr.position.set(wx(x), 0.24, wz(y)); g.add(gr); }
   if (state === 'sealed') for (const [x, y] of r.cells) for (let i = -1; i <= 1; i++) { const st = new T.Mesh(new T.BoxGeometry(CELL * 0.9, 0.03, 0.16), new T.MeshBasicMaterial({ color: i ? 0xf0c020 : 0x111111 })); st.rotation.y = Math.PI / 4; st.position.set(wx(x) + i * 0.35, 0.26, wz(y) + i * 0.35); g.add(st); }
@@ -153,36 +119,25 @@ function create(container, opts) {
   const cv = R.domElement; cv.setAttribute('aria-hidden', 'true'); cv.style.display = 'block'; cv.style.width = '100%'; cv.style.touchAction = 'none';
   const wrap = document.createElement('div'); wrap.className = 'dvwrap'; wrap.appendChild(cv); container.appendChild(wrap); cv.addEventListener('webglcontextlost', () => { cv.dataset.lost = '1'; }); cv.addEventListener('webglcontextrestored', () => { delete cv.dataset.lost; });
   const scene = new T.Scene();
-  const sun = new T.DirectionalLight(0xffe2b8, 1.2); sun.position.set(-20, 40, 18); scene.add(sun); scene.add(new T.AmbientLight(0x56648a, 0.65));
-  { const p = []; for (let i = 0; i < 700; i++) p.push((Math.random() - .5) * 400, -30 - Math.random() * 60, (Math.random() - .5) * 400);
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); scene.add(new T.Points(g, new T.PointsMaterial({ color: 0xf4ead2, size: 1.4, sizeAttenuation: false }))); }
+  const LK = root.LOOK; LK.stage(R, 1.02); LK.env(R, scene, [[2, 2.9, 1, 6, 4, 0xfff0da], [0, 0.8, -4.9, 8, 2, 0x5f8fc0], [-4.9, 0.2, 0, 3, 3, 0xc87a4a]]); const HEMI = new T.HemisphereLight(0xd4e0ff, 0x5a4030, 0.5); scene.add(HEMI); const sun = LK.key(scene, { color: 0xffe4bc, power: 1.35, from: [-22, 34, 20], size: 38, map: 2048, bias: 0.05 }); { const f = new T.DirectionalLight(0x6fb8ff, 0.35); f.position.set(24, 14, -18); scene.add(f); }
+  scene.add(LK.sky(420, 1800));
   const cam = new T.PerspectiveCamera(38, 1, 0.5, 1500);
   const C = { tx: 4, tz: 0, yaw: Math.PI * 0.12, yawGoal: Math.PI * 0.12, dist: 46 };
   const FXL = root.FX ? root.FX.layer(scene, { scale: 2 }) : null, alertLight = new T.AmbientLight(0xff2a1a, 0); scene.add(alertLight);   // v0.51: events inside
-  let fpsL = 0, FXL2 = [], alarmUntil = -1, lastSnd = {}, lastFp = null, ringW = null, rt = 0, S = null, D = null, SIM = null, DI = 0, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], crit = [], ctime = 0, alive = true, raf = 0;
+  let SPOTS = {}, MOVE = [], TAKEN = new Map(), fpsL = 0, FXL2 = [], alarmUntil = -1, lastSnd = {}, lastFp = null, ringW = null, rt = 0, S = null, D = null, SIM = null, DI = 0, deck = new T.Group(), ghost = new T.Group(), sig = '', walkers = [], crit = [], ctime = 0, alive = true, raf = 0;
   scene.add(deck); scene.add(ghost);
   let W = 32, H = 20; const wx = x => (x + 0.5) * CELL - W * CELL / 2, wz = y => (y + 0.5) * CELL - H * CELL / 2;
   function size() { const host = cv.parentElement || container, par = wrap.parentElement || container, fill = par.classList && (par.classList.contains('minihost') || par.classList.contains('roomcam') || (par.id === 'deckhost' && document.body.classList.contains('photomode'))); const w = host.clientWidth || 360, h = fill ? Math.max(100, par.clientHeight || 200) : Math.round(Math.min(Math.max(innerHeight * 0.5, 300), 600)); R.setSize(w, h, false); cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
   function rebuild() {
     const fc = FP.on && FP.mode !== 'ride' && W ? fpCell() : null;
     const dk = S.decks[DI]; W = dk.w; H = dk.h; computeDoors(dk);
-    scene.remove(deck); deck = new T.Group(); scene.add(deck); FXL2 = [];
-    const open = [], sealed = [], corr = [], dead = [], edges = [];
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const v = dk.hull[y * W + x]; if (!v) continue;
-      if (dk.corr[y * W + x]) (SIM.corridorLive(x, y, DI) ? corr : dead).push([x, y]); else (v === 2 ? sealed : open).push([x, y]);
-      for (const [a, b, ex, ez, sw, sd] of [[1, 0, .5, 0, .2, 1], [-1, 0, -.5, 0, .2, 1], [0, 1, 0, .5, 1, .2], [0, -1, 0, -.5, 1, .2]]) {
-        const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= W || ny >= H || !dk.hull[ny * W + nx]) edges.push([wx(x) + ex * CELL, wz(y) + ez * CELL, sw, sd]);
-      }
-    }
-    deck.add(tiles(open, 0.3, toon(0x3a3632), -0.15, wx, wz)); deck.add(tiles(sealed, 0.3, toon(0x1a1816), -0.15, wx, wz));
-    deck.add(tiles(corr, 0.32, toon(0x5d625c), -0.13, wx, wz)); deck.add(tiles(corr, 0.02, glow(0xf0a63a), 0.04, wx, wz, 0.18));
-    deck.add(tiles(dead, 0.32, toon(0x4a3a34), -0.13, wx, wz)); deck.add(tiles(dead, 0.02, glow(0x8a3a2a), 0.04, wx, wz, 0.18));
-    const wm = new T.InstancedMesh(BOX, toon(0x8a8f86), Math.max(1, edges.length)); wm.count = edges.length; const d = new T.Object3D();
-    edges.forEach(([x, z, sw, sd], i) => { d.position.set(x, 0.55, z); d.scale.set(sw * CELL + (sw < 1 ? 0 : 0.2), 1.4, sd * CELL + (sd < 1 ? 0 : 0.2)); d.updateMatrix(); wm.setMatrixAt(i, d.matrix); });
-    wm.instanceMatrix.needsUpdate = true; deck.add(wm); wm.userData.hullWall = 1;
-    { const hc = []; for (let i = 0; i < dk.hull.length; i++) if (dk.hull[i]) hc.push([i % W, (i / W) | 0]); const ceil = tiles(hc, 0.1, toon(0x2b2e33), 3.05, wx, wz, 1.02); ceil.userData.ceil = 1; ceil.visible = false; deck.add(ceil); }
-    sealed.forEach(([x, y]) => { if ((x + y) % 2 === 0) add(deck, new T.BoxGeometry(CELL * 0.9, 0.04, 0.12), glow(0x6d4a1c), wx(x), 0.02, wz(y)).rotation.y = Math.PI / 4; });
+    scene.remove(deck); deck.traverse(o => { if (o.geometry && !o.isSprite && o.geometry !== BOX && !(FXG.p === o.geometry)) o.geometry.dispose(); }); deck = new T.Group(); scene.add(deck); FXL2 = [];
+    // v0.322: floors, walls and furniture are drawn in one go by js/decklook.js; this file adds what changes or carries a meaning
+    const OV0 = opts.overlay && opts.overlay(), DOORSET = DOORS, RL = [], SHUT = new Map(), pal = (D.hullParts && D.hullParts.paint) || {}, paint = (k, dflt) => ((pal[k] || []).find(x => x.id === (S.paint || {})[k]) || {}).hex || dflt, hx6 = c => '#' + new T.Color(c).getHexString();
+    for (const r of S.rooms) { if ((r.deck || 0) !== DI || !r.built) continue; const def = D.room[r.type], mod = D.ship.modules[r.type]; if (!def || !mod) continue; const v = mod.variants.find(x => x.id === r.variant) || mod.variants[0], fin = D.ship.finishes.find(f => f.id === r.finish) || D.ship.finishes[0], ov = OV0 ? overlayInfo(OV0, r, S, D, SIM) : null, base = DEPT[def.dept] || 0x777777;
+      const shut = !ov && SIM.roomOpen && SIM.roomHours && SIM.roomHours(r) && SIM.roomHours(r) !== 'always' && !SIM.roomOpen(r); SHUT.set(r.uid, shut); RL.push({ uid: r.uid, id: r.uid, t: r.type, c: r.cells, col: hx6(ov ? ov.col : fin.tint ? mix(base, fin.tint, 0.55) : base), dim: shut ? 0.42 : 1, flat: !!ov, mk: r.mk || 1, round: !!v.round }); }
+    const still = root.DECKLOOK.build({ w: W, h: H, hull: (x, y) => dk.hull[y * W + x], corr: (x, y) => dk.corr[y * W + x] ? (SIM.corridorLive(x, y, DI) ? 'on' : 'off') : '', rooms: RL, door: (i, j) => DOORSET.has(i + '>' + j), wx, wz, seed: DI, skin: hx6(new T.Color(paint('main', '#c9c4b6')).lerp(new T.Color('#e8e2d4'), 0.4)), trim: paint('trim', '#b5562b') }); deck.add(still); SPOTS = still.userData.spots; MOVE = []; for (const u in SPOTS) if (!RL.find(r => String(r.uid) === u).flat) for (const a of SPOTS[u]) if (root.DECKLOOK.MOVES.has(a.k) && !(UI_FX() === false && !['reactor', 'core', 'holo', 'lift'].includes(a.k))) { const o = root.DECKLOOK.anim(deck, a); if (o) { o.uid = +u; MOVE.push(o); } } TAKEN = new Map();
+    { const hc = []; for (let i = 0; i < dk.hull.length; i++) if (dk.hull[i]) hc.push([i % W, (i / W) | 0]); const ceil = tiles(hc, 0.1, new T.MeshBasicMaterial({ color: 0x3d4248 }), 3.05, wx, wz, 1.02); ceil.userData.ceil = 1; ceil.visible = false; deck.add(ceil); }
     // the deck below, as a faint layer
     const below = S.decks[SIM.deckBelow(DI)];
     if (below) { const bc = []; for (let i = 0; i < below.hull.length; i++) if (below.hull[i]) bc.push([i % W, (i / W) | 0]);
@@ -209,7 +164,7 @@ function create(container, opts) {
       const def = D.room[r.type], mod = D.ship.modules[r.type]; if (!def || !mod) continue;
       const v = mod.variants.find(x => x.id === r.variant) || mod.variants[0], fin = D.ship.finishes.find(f => f.id === r.finish) || D.ship.finishes[0];
       const OV = opts.overlay && opts.overlay(), ov = OV && r.built ? overlayInfo(OV, r, S, D, SIM) : null;
-      const base = DEPT[def.dept] || 0x777777, shut = !ov && r.built && SIM.roomOpen && SIM.roomHours && SIM.roomHours(r) && SIM.roomHours(r) !== 'always' && !SIM.roomOpen(r), col0 = ov ? ov.col : fin.tint ? mix(base, fin.tint, 0.55) : base, col = shut ? new T.Color(col0).multiplyScalar(0.45).getHex() : col0, linked = SIM.isLinked(r);   // v0.157: closed places go dim
+      const base = DEPT[def.dept] || 0x777777, shut = SHUT.get(r.uid), linked = SIM.isLinked(r);   // v0.157: closed places go dim
       const g = new T.Group(); deck.add(g);
       const cx = r.cells.reduce((a, c) => a + wx(c[0]), 0) / r.cells.length, cz = r.cells.reduce((a, c) => a + wz(c[1]), 0) / r.cells.length;
       if (!r.built) {
@@ -218,19 +173,9 @@ function create(container, opts) {
         const pct = Math.min(1, r.progress / (r.cells.length * 3));
         const lab = sprite(def.label + ' ' + Math.round(pct * 100) + '%'); lab.position.set(cx, 2.6, cz); g.add(lab); continue;
       }
-      if (v.round) {
-        const n = Math.sqrt(r.cells.length);
-        add(g, new T.CylinderGeometry(n * CELL / 2 - 0.1, n * CELL / 2 - 0.1, 0.3, 32), toon(col), cx, 0.05, cz, 1.03);
-        add(g, new T.TorusGeometry(n * CELL / 2 - 0.15, 0.14, 6, 40), toon(mix(col, 0xffffff, 0.3)), cx, 0.35, cz).rotation.x = Math.PI / 2;
-      } else {
-        g.add(tiles(r.cells, 0.3, toon(col), 0.05, wx, wz));
-        for (const [x, y] of r.cells) for (const [a, b, ex, ez, sw, sd] of [[1, 0, .5, 0, .12, 1], [-1, 0, -.5, 0, .12, 1], [0, 1, 0, .5, 1, .12], [0, -1, 0, -.5, 1, .12]])
-          if (!r.cells.some(c => c[0] === x + a && c[1] === y + b) && !DOORS.has((y * W + x) + '>' + ((y + b) * W + x + a))) { const wm2 = add(g, BOX, toon(mix(col, 0xffffff, 0.25)), wx(x) + ex * CELL * 0.96, 0.45, wz(y) + ez * CELL * 0.96); wm2.scale.set(sw * CELL, 0.5, sd * CELL); wm2.userData.wall = 1; }
-      }
-      props(g, r.type, r.cells, col, wx, wz); if (SIM.leaseActive) storefront(g, r, wx, wz, SIM);
-      if (D.roomFx && UI_FX()) { const TRB = D.roomFx.trouble || {}, nopow = S.power && S.power.short && (def.power || 0) < 0, st = r.sealedIn ? 'sealed' : r.cond < (TRB.brokenBelow || 30) ? 'broken' : r.cond < (TRB.damagedBelow || 60) ? 'damaged' : nopow ? 'nopower' : !linked || shut ? 'off' : 'ok'; r._fx = st; fxRoom(FXL2, g, r, st, D.roomFx, wx, wz, cx, cz); }
+      if (SIM.leaseActive) storefront(g, r, wx, wz, SIM);
+      if (D.roomFx && UI_FX()) { const TRB = D.roomFx.trouble || {}, nopow = S.power && S.power.short && (def.power || 0) < 0, st = r.sealedIn ? 'sealed' : r.cond < (TRB.brokenBelow || 30) ? 'broken' : r.cond < (TRB.damagedBelow || 60) ? 'damaged' : nopow ? 'nopower' : !linked || shut ? 'off' : 'ok'; r._fx = st; fxRoom(FXL2, g, r, st, D.roomFx, wx, wz, cx, cz, new Set((SPOTS[r.uid] || []).map(a => a.k))); if (st !== 'ok') for (const o of MOVE) if (o.uid === r.uid) o.g.visible = false; }
       const ci = SIM.connInfo(r.uid);
-      if (ci && ci.door) { const [x, y, a, b] = ci.door; add(g, BOX, glow(0xf0a63a), wx(x) + a * CELL * 0.48, 0.55, wz(y) + b * CELL * 0.48).scale.set(a ? 0.12 : CELL * 0.45, 0.7, b ? 0.12 : CELL * 0.45); }
       const broken = r.cond < 30;
       if (!linked || broken || r.sealedIn) { const w = add(g, new T.SphereGeometry(0.3, 10, 8), glow(0xff3b2a), cx, 2.4, cz); w.userData.blink = true; }
       const lab = sprite(def.label + (ov ? ' · ' + ov.text : (r.mk || 1) > 1 ? ' ' + D.upgrades.tiers[r.mk - 1].label : '') + (!ov && !linked ? ' · no access' : !ov && r.sealedIn ? ' · sealed in' : !ov && broken ? ' · broken' : !ov && r._fx === 'damaged' ? ' · damaged' : !ov && r._fx === 'nopower' ? ' · no power' : ''), !linked || broken || r.sealedIn); lab.position.set(cx, 3.2, cz); if (!opts.noLabels) g.add(lab);
@@ -260,9 +205,14 @@ function create(container, opts) {
     const PZ = D.poses; if (!PZ || !p || !p.act) return { pose: 'stand' }; const a = p.act;
     if (a.id === 'work') { const wk = (room && PZ.work[room.type]) || PZ.workDefault; return { pose: wk.pose, anim: wk.anim, prop: wk.prop }; }
     const ps = a.pose === 'walk' || a.pose === 'run' ? 'stand' : a.pose; return { pose: ps || 'stand', anim: PZ.anims[a.id] || '', prop: PZ.props[a.id] || '' }; }
+  /* v0.322: people use the furniture: a bed to sleep in, a chair to sit on. Whoever claims a spot keeps it until they leave the room. */
+  function claim(w, kind) { const L = (SPOTS[w.roomUid] || []).filter(a => a.k === kind); if (w.spot && w.spot.k === kind && L.includes(w.spot)) return w.spot; free(w); let best = null, bd = 1e9; for (const a of L) { const own = TAKEN.get(a); if (own && own !== w) continue; if (a.cap && w.pid !== S.captain) continue; const d = Math.hypot(a.x - w.f.position.x, a.z - w.f.position.z); if (d < bd) { bd = d; best = a; } } if (best) { TAKEN.set(best, w); w.spot = best; } return best; }
+  function free(w) { if (w.spot) { if (TAKEN.get(w.spot) === w) TAKEN.delete(w.spot); w.spot = null; } }
+  function lay(w, on) { w.lying = on; const f = w.f; if (!on) { free(w); f.rotation.set(0, f.rotation.y, 0); f.position.y = 0; return; }
+    const b = claim(w, 'bed'), al = f.userData.rig && f.userData.rig.alien; if (b && !al) { f.rotation.set(-Math.PI / 2, 0, 0); f.position.set(b.x, b.y + 0.02, b.z); } else if (al) { f.rotation.set(0, f.rotation.y, 0); f.position.y = 0; } else { f.rotation.set(-Math.PI / 2, 0, 0); f.position.y = 0.14; } }
   function buildWalkers() {
     HIDE = new Set((opts.hide && opts.hide()) || []);
-    walkers.forEach(w => { scene.remove(w.f); if (w.pet) scene.remove(w.pet.m); }); walkers = []; crit.forEach(c => scene.remove(c.m)); crit = [];
+    walkers.forEach(w => { scene.remove(w.f); if (w.pet) scene.remove(w.pet.m); }); walkers = []; TAKEN = new Map(); crit.forEach(c => scene.remove(c.m)); crit = [];
     const dk = S.decks[DI], owner = new Map();
     for (const r of S.rooms) if ((r.deck || 0) === DI) for (const [x, y] of r.cells) owner.set(y * W + x, r);
     const passable = i => { if (dk.corr[i]) return true; const r = owner.get(i); return r && r.built && D.ship.modules[r.type].walkthrough; };
@@ -362,7 +312,7 @@ function create(container, opts) {
   function bubble(emo) {   // a small activity icon floating over someone's head
     let tex = EMO.get(emo);
     if (!tex) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = 'rgba(11,17,32,.78)'; g.beginPath(); g.arc(32, 32, 28, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#f0b44c'; g.lineWidth = 3; g.stroke(); g.font = '34px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(emo || '•', 32, 35); tex = new T.CanvasTexture(c); EMO.set(emo, tex); }
-    const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, depthTest: false, transparent: true })); sp.scale.set(0.62, 0.62, 1); sp.position.set(0, 2.05, 0); sp.renderOrder = 5; return sp;
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, depthTest: false, transparent: true, toneMapped: false })); sp.scale.set(0.62, 0.62, 1); sp.position.set(0, 2.05, 0); sp.renderOrder = 5; return sp;
   }
   function bfs(from, goals, extra) {
     const G = new Set(goals), prev = new Map([[from, -1]]), q = [from]; let end = -1;
@@ -406,10 +356,10 @@ function create(container, opts) {
       const lie = (p.act.id === 'sleep' || p.act.id === 'reviving' || p.act.pose === 'lie' || p.act.pose === 'tub') && !w.path.length;
       if (w.f.userData.rig) { const rm = S.rooms.find(r => r.uid === (p.act.room != null ? p.act.room : w.roomUid)); w.spec = actSpec(p, rm); root.V3D.hold(w.f, calm() || lie || w.outfit === 'bare' ? '' : (w.beat && ctime < w.beat.until && w.beat.prop) || w.spec.prop); }
       if (lie && w.f.userData.rig && !w.lying) { root.V3D.hold(w.f, ''); root.V3D.pose(w.f, 'lie', 0, { mood: p.act.id === 'sleep' ? 'asleep' : 'content' }); }
-      if (lie !== w.lying) { w.lying = lie; w.f.rotation.z = lie ? Math.PI / 2.2 : 0; w.f.position.y = lie ? 0.35 : 0; }
+      if (lie !== w.lying) lay(w, lie);
       if (p.act.room == null || p.act.room === w.roomUid) continue;
       const tr = S.rooms.find(r => r.uid === p.act.room); if (!tr) continue;
-      w.roomUid = tr.uid; w.lying = false; w.f.rotation.z = 0;
+      if (w.lying) lay(w, false); free(w); w.roomUid = tr.uid;
       const tcells = tr.cells.map(([x, y]) => y * W + x);
       if ((tr.deck || 0) === DI) {
         if (!w.f.visible) { const lc = liftCells(); w.at = lc.length ? lc[0] : tcells[0]; w.f.position.set(wx(w.at % W), 0, wz((w.at / W) | 0)); w.f.visible = true; }
@@ -437,7 +387,7 @@ function create(container, opts) {
     return p.slice(0, 24);
   }
   function step(dt) {
-    ctime += dt; try { fxTick(FXL2, ctime, calm()); } catch (e) {}
+    ctime += dt; try { fxTick(FXL2, ctime, calm()); root.DECKLOOK.tick(MOVE, ctime, calm()); } catch (e) {}
     for (const g of dockedObjs) for (const f of g.children) if (f.userData.crewName) { f.rotation.y = Math.sin(ctime * 0.4 + f.userData.bob) * 1.2; f.position.y = Math.abs(Math.sin(ctime * 2 + f.userData.bob)) * 0.04; }
     for (const c of crit) { if (c.swim) { c.m.position.x = c.x0 + Math.sin(ctime * 0.8 + c.ph) * 0.25; c.m.rotation.y = Math.cos(ctime * 0.8 + c.ph) > 0 ? 0 : Math.PI; } else { c.m.rotation.y += Math.sin(ctime * 0.3 + c.ph) * dt * 0.6; c.m.position.y = 0.02 + Math.abs(Math.sin(ctime * 2 + c.ph)) * 0.02; } }
     for (const w of walkers) {
@@ -451,13 +401,13 @@ function create(container, opts) {
       if (!w.path.length) {
         if (w.leaving) { w.leaving = false; w.f.visible = false; continue; }
         if (w.lying) continue;
-        if (!w.settled) { w.f.position.x = ax; w.f.position.z = az; w.settled = true; if (w.spec && w.spec.pose !== 'stand' && (w.off[0] || w.off[1]) && OWN.get(w.at)) w.f.rotation.y = Math.atan2(-w.off[0], -w.off[1]); }
+        if (!w.settled) { w.f.position.x = ax; w.f.position.z = az; w.settled = true; const ch = w.spec && w.spec.pose === 'sit' && w.f.userData.rig && !w.guest ? claim(w, 'seat') : null; if (ch) { w.f.position.set(ch.x, 0, ch.z); w.f.rotation.y = ch.ry; } else if (w.spec && w.spec.pose !== 'stand' && (w.off[0] || w.off[1]) && OWN.get(w.at)) w.f.rotation.y = Math.atan2(-w.off[0], -w.off[1]); }
         if (w.f.userData.rig) { let sp = w.spec;
           if (!calm()) { const BK = { chat: 'talk', joke: 'talk', deep: 'talk', help: 'talk', brag: 'talk', teach: 'talk', gossip: 'talk', flirt: 'talk', argue: 'argue', insult: 'argue', fight: 'fight', cheer: 'cheer', give: 'give', take: 'take', shove: 'shove', cower: 'cower', snicker: 'snicker' };
             if (w.beat && ctime < w.beat.until) { sp = Object.assign({}, w.spec, { pose: ['cheer', 'fight', 'argue', 'shove', 'cower'].includes(w.beat.k) ? 'stand' : (w.spec || {}).pose, anim: BK[w.beat.k] || 'talk' });
               const o = w.beat.other && walkers.find(x => x.pid === w.beat.other && x.f.visible); if (o && o.f.position.distanceTo(w.f.position) < 5) w.f.rotation.y = Math.atan2(o.f.position.x - w.f.position.x, o.f.position.z - w.f.position.z); if (w.beat.spin) w.f.rotation.y += dt * 7; }
             else if (!(w.spec && w.spec.anim)) { if (!w.fid || ctime > w.fid.until) { w.fid = null; if (Math.random() < dt * (w.gait && (w.gait.sick || w.gait.jit) ? 0.3 : 0.07)) w.fid = { k: w.gait && w.gait.jit && Math.random() < 0.7 ? 'jitter' : w.gait && w.gait.sick && Math.random() < 0.8 ? 'cough' : ['scratch', 'yawn', 'wrist', 'stretch'][Math.floor(Math.random() * 4)], until: ctime + (w.gait && w.gait.sick ? 1.6 : 2.5) }; } if (w.fid) sp = Object.assign({}, w.spec, { anim: w.fid.k }); } }
-          root.V3D.pose(w.f, 'stand', calm() ? 0 : ctime, w.gait, calm() ? { pose: (w.spec || {}).pose } : sp); if (!calm()) root.V3D.mutAnim(w.f, ctime, w.gait && w.gait.seed); }
+          root.V3D.pose(w.f, 'stand', calm() ? 0 : ctime, w.gait, Object.assign({ chair: w.spot && w.spot.k === 'seat' }, calm() ? { pose: (w.spec || {}).pose } : sp)); if (!calm()) root.V3D.mutAnim(w.f, ctime, w.gait && w.gait.seed); }
         if (w.spec && w.spec.anim === 'vape' && !calm() && UI_FX()) puffTick(w);
         w.wait -= dt;
         if (w.wait <= 0) {
@@ -469,7 +419,7 @@ function create(container, opts) {
       }
       const nx = w.path[0], kb = ox(nx), bx = wx(nx % W) + w.off[0] * kb, bz = wz((nx / W) | 0) + w.off[1] * kb;
       const alarm = ctime < alarmUntil && !calm(); w.t += dt * 1.5 * ((w.gait && w.gait.speed) || 1) * (alarm ? 1.8 : 1);
-      w.settled = false; if (w.t >= 1) { w.at = w.path.shift(); w.t = 0; continue; }
+      w.settled = false; if (w.spot) free(w); if (w.t >= 1) { w.at = w.path.shift(); w.t = 0; continue; }
       w.f.position.set(ax + (bx - ax) * w.t, Math.abs(Math.sin(w.t * Math.PI)) * 0.06 * ((w.gait && w.gait.bounce) || 1), az + (bz - az) * w.t);
       if (w.f.userData.rig) { root.V3D.pose(w.f, calm() ? 'stand' : alarm ? 'run' : 'walk', ctime, w.gait); if (!calm()) root.V3D.mutAnim(w.f, ctime, w.gait && w.gait.seed); }
       w.f.rotation.y = Math.atan2(bx - ax, bz - az);
@@ -507,12 +457,12 @@ function create(container, opts) {
   }
   function fpDress(on) {   // tall walls and a ceiling when you're down among the crew; labels become small signs
     deck.traverse(o => {
-      if (o.userData.wall) { o.scale.y = on ? 2.9 : 0.5; o.position.y = on ? 1.55 : 0.45; }
-      if (o.userData.hullWall) o.scale.y = on ? 2.45 : 1;
+      if (o.userData.tall) o.scale.y = on ? o.userData.tall : 1;
       if (o.userData.ceil) o.visible = on && FP.mode !== 'free';
     });
     scene.traverse(o => { if (o.isSprite) { if (o.userData.dt0 == null) { o.userData.dt0 = o.material.depthTest; o.userData.s0 = o.scale.clone(); }
       o.material.depthTest = on ? true : o.userData.dt0; if (o.renderOrder === 10) o.scale.copy(o.userData.s0).multiplyScalar(on && FP.mode !== 'free' ? 0.4 : 1); } });
+    const under = on && FP.mode !== 'free'; HEMI.intensity = under ? 1.0 : 0.5; HEMI.groundColor.set(under ? 0x8a7868 : 0x5a4030); sun.intensity = under ? 0.7 : 1.35;   // indoors the light is softer
     cam.fov = on ? 72 : 38; cam.near = on ? 0.05 : 0.5; cam.updateProjectionMatrix();
   }
   function fpWalker() { return walkers.find(w => w.pid === FP.pid && !w.still); }
