@@ -556,7 +556,7 @@ function create(container, opts) {
   let last = performance.now();
   (function loop(now) {
     if (!alive) return; raf = requestAnimationFrame(loop);
-    if (!cv.isConnected || document.hidden || !S) { last = now; return; }
+    if (!cv.isConnected || document.hidden || !S || (root.V3D && root.V3D.kit && root.V3D.kit.covered(cv))) { last = now; return; }   // v0.327: and not when a walk-in room is in front of it
     if (opts.fps) { if (now - fpsL < 1000 / opts.fps) return; fpsL = now; }   // v0.193: the corner view runs slower
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     C.yaw += (C.yawGoal - C.yaw) * (calm() ? 1 : 0.15);

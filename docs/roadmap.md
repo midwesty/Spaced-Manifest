@@ -5,7 +5,7 @@ Older scope notes for many of these items are in `archive/roadmap_to_v0.290.md`;
 
 How to keep it short: when something is built, **delete it here** (the build log has it). When something is scoped or held, add one line.
 
-Updated: Dec 27, 2026 (v0.316).
+Updated: Dec 27, 2026 (v0.327).
 
 ## Next
 0. Mat tests v0.300 to v0.305 (herds, splicing, who lives aboard, homes, children), then a tuning pass on his notes: rent and fees, how fast guardians step up, splice odds.
@@ -30,30 +30,12 @@ Updated: Dec 27, 2026 (v0.316).
 ### Proposed pushes for the above (GO, Dec 27 15:33)
 - **STOP after v0.316: Mat and his partner test** (match timing, undo, the garage).
 
-## The whole game to the mockups' look (Mat, Dec 27 14:52: he wants it; scoping, HOLDING, not greenlit)
-Measured Dec 27, nothing changed in the game: light alone on the real Bridge helps only a little, because the people and furniture are too simple. Work per frame: showcase ship's deck view 322 draws / 13k triangles; Bridge 136 / 5k; Pit mockup 473 / 73k (ran fine on Mat's iPhone, single screen, short session). A big, busy save still needs measuring.
-Good news: people, robots, animals, ships and hulls are each drawn in one shared place (`js/view3d.js`), and it's all code, so no downloads. Biggest piles: deck room furniture (75 room types) and people (clothes, body changes, alien bodies all hang on the figure).
-Proposed order after v0.317, each its own push or two:
-1. Shared light and materials kit (one new file every 3D screen uses) with the graphics setting; Pit and race on it. **STOP**
-2. People: one art sample for Mat first, then figures, clothes, body changes, alien bodies, portraits. **STOP**
-3. Walkable rooms: Bridge first, then the rest and the game tables. **STOP**
-4. Deck view: the light, then furniture in two or three groups.
-5. Our ship's outside, craft, other ships, ship battles.
-6. Star map, planets, villages and colonies. 7. Animals and monsters. 8. Films, intro, reel. 9. Menus and panels to match.
-Risks: heat and battery in long phone sessions; several 3D views at once (live view plus main view); people unreadable when tiny on the deck; favorites looking different; dark scenes hurting readability; new 3D features built mid-way in the old style. Rules: a speed budget checked in every push, a restore point, Light and Off settings, one style page every model follows.
-**Mockups made Dec 27, waiting on Mat's approval** (copies in `archive/mockups/look/`): `crew.html` (13 crew today and new, on a finished Bridge) and `deck.html` (all four show ship decks, today and new). Approving them also approves losing the ink outlines.
-Learned: the new figure keeps the game's joints, so every pose and animation works unchanged; folding a deck's furniture into a few meshes means fewer separate draws than today, but about five times the triangles (441k against 91k with 83 crew), so it needs testing on a real phone.
-**Ship outside and star map mockup** (approved as it is, Mat, Dec 27 16:47: "a green light for all these graphics"). He's asking about doing the visual passes back to back with fewer stops, leaving out menus and colonies; HOLDING until he says go: `archive/mockups/outside/`. Same hull, parts, paint, windows, systems and labels as today; draws about 750 separate pieces, to be joined up in the real build.
-**Settlements' look comes after the choice about moving colonies to ship-style building** (and Mat's ground-headquarters test), so the old town view isn't redrawn and then thrown away. Nothing else in the visual work waits on testing fronts or companies.
-**Graphics setting (Mat asked for a switch back to low detail; Claude's proposal):** one set of new models with Full and Light (Light: no shadows or reflections, simpler crew); the old drawings stay behind a temporary "Classic" choice while the work is under way, then get removed so nothing has to be drawn twice. Flat 2D stays.
-**Order (Mat's GO, Dec 27 16:57, replaces the 15:33 order and its stops):** see decisions.md. Later, outside this run: battles with their action pass, colonies and villages, menus and logos, 2D icons, Hot Dose, then a phone speed pass.
-**The people push includes** (Mat, 15:29):
-- Faces: eyes, lids, brows and mouth that follow mood and what's happening (happy, sad, angry, scared, sick, tired, in pain, laughing, talking, asleep), blinking, looking at who they're talking to. Nothing like it exists today. On the deck, a simpler version when zoomed in. Never the only sign of a mood: words stay on the card.
-- Walks: keep `gaitOf` (kids bounce, elders stoop, hurt limp, sick and sad droop, happy swing) and make them bigger.
-- Bodies: today four builds and heights 0.92 to 1.08. Add sliders: height, weight, muscle, shoulders, hips, head size; saved characters keep their look and get gentle variety. Clothes shaped from the body so everything fits.
-- Character creator rebuilt on the new figure, with the portrait icon made from the same 3D figure so they always match.
-**Aliens (agreed 15:33):** full-blooded Thallin, Cindrak and Lumari keep their own shapes (tall rooted plant, four-legged shelled bug, six-tentacled octopus), redrawn, with joints of their own so they can walk, work, sit and show feelings. Today they are the simple animal drawing, with no poses at all. Spliced with a human: human frame with their parts, as now. Two alien parents: their own shape, or Upright, as decided for v0.314. Poignant stay human-shaped. The mockup's Cindrak was the human-frame version.
-**Menus:** mock up at their own stop, once the 3D they sit around is settled.
+## The new look, what's left (v0.317 to v0.327 did the rest; Mat's GO Dec 27 18:07)
+1. **Battles**: ship and ground, the look together with an action pass. They already use the new ships and people, on the old stage.
+2. **Settlements and villages**: after the choice about moving colonies to ship-style building (and Mat's ground-headquarters test), so the old town view isn't redrawn twice.
+3. **Menus, panels, the main menu and logos**, mocked up at their own stop. Then small 2D icons, and Hot Dose.
+4. **Phone speed pass**: a big, busy save on Mat's iPhone, long sessions, heat, several 3D views at once. Light 3D graphics is in everything already.
+Flat 2D mode stays as it is.
 
 ## The overnight run (Mat's idea, Dec 27 14:12; to scope with him, not greenlit)
 For a night when Mat can't test or scope: many small versions in a row, each tested. Two bodies of work:

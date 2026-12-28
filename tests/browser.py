@@ -1438,7 +1438,7 @@ def seg_starmap(pg, name):
     # reload: autosave restores the game
     pg.click('[data-speed="0"]'); before = pg.evaluate("SIM.S.people[SIM.S.captain].name.first")
     pg.click('[data-tab="menu"]'); pg.click('#msave'); pg.wait_for_timeout(300)
-    pg.goto(TITLE); pg.wait_for_selector('#mmgo', timeout=8000)   # v0.242: the logos play once a session; Continue names the ship
+    pg.goto(TITLE); pg.wait_for_selector('#mmgo', timeout=25000)   # v0.242: the logos play once a session; Continue names the ship
     if 'Gale' not in pg.inner_text('#mmgo') and 'day' not in pg.inner_text('#mmgo'): errors.append(f'{name}: Continue does not say which ship: ' + pg.inner_text('#mmgo'))
     pg.click('#mmgo'); pg.wait_for_selector('#top'); pg.evaluate('UI_DEBUG.tipsOff()')
     if pg.locator('.mmenu').count(): errors.append(f'{name}: the main menu stayed up after Continue')

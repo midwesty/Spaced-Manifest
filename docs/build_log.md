@@ -1,5 +1,10 @@
 # Build log
 
+## v0.327.0 — films, the reel and the opening (Dec 27, 2026)
+- The opening is redone: you wake in a real cryo bay, frost clearing off your lid, with other people frozen in the pods around you.
+- The Fleet's orientation reel shows the new ships, the new station and a proper planet.
+- All twelve Fleet Films have real rooms, light and shadow. Gary still has someone else's eyebrows.
+
 ## v0.326.0 — animals and monsters (Dec 27, 2026)
 - Every animal is redone: fur, scales, feathers, shells, fins and feelers, with big eyes, and the exposure looks (stripes, smoke, crystals, arcs and the rest) drawn on them properly.
 - The animals from Earth look like themselves: woolly sheep, patched cattle, a horse with a mane, a duck with a bill.

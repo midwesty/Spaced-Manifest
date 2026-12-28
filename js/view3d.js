@@ -237,7 +237,7 @@ function shipView(container, opts) {
     }
     r.render(scene, cam);
   }
-  function loop() { if (!alive) return; raf = requestAnimationFrame(loop); if (!cv.isConnected || document.hidden || covered()) return; frame(); }
+  function loop() { if (!alive) return; raf = requestAnimationFrame(loop); if (!cv.isConnected || document.hidden || covered(cv)) return; frame(); }
   // picking + drag to pan
   const ray = new T.Raycaster(), v = new T.Vector2(); let down = null;
   cv.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, pan }; });
@@ -334,7 +334,7 @@ function exterior(container, mode, opts) {
     if (FXL) { const nw = performance.now(), dt = Math.min(0.1, (nw - tl) / 1000); tl = nw; FXL.tick(dt); const sk = FXL.shake; if (sk > 0) cam.position.add(new T.Vector3((Math.random() - 0.5) * sk * 0.4, (Math.random() - 0.5) * sk * 0.4, 0)); const tn = FXL.tint; scene.background.copy(BG0); if (tn) scene.background.lerp(new T.Color(tn.color), tn.a); }
     r.render(scene, cam);
   }
-  function loop() { if (!alive) return; raf = requestAnimationFrame(loop); if (!cv.isConnected || document.hidden || covered()) return; frame(); }
+  function loop() { if (!alive) return; raf = requestAnimationFrame(loop); if (!cv.isConnected || document.hidden || covered(cv)) return; frame(); }
   loop();
   return { canvas: cv, playEvent(spec) { if (!FXL) return; const fwd = new T.Vector3(); cam.getWorldDirection(fwd); const c = cam.position.clone().add(fwd.clone().multiplyScalar(14)).add(new T.Vector3(0, -2, 0));
       FXL.setShip({ center: c, size: new T.Vector3(10, 3, 10), point: h => c.clone().add(new T.Vector3(((h.cell || [0, 0])[0] % 7) - 3, ((h.cell || [0, 0])[1] % 3) - 1, 0)) }); FXL.play(Object.assign({}, spec, { dirVec: fwd.clone(), shields: 0 })); },
@@ -547,7 +547,7 @@ function hullView(container, SIM, opts) {
     if (FXL) { const nowF = performance.now(), dtF = Math.min(0.1, (nowF - (FXL._t || nowF)) / 1000); FXL._t = nowF; FXL.tick(dtF); const sk = FXL.shake; if (sk > 0) cam.position.add(new T.Vector3((Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk)); const tn = FXL.tint; scene.background.copy(BG); if (starsX && scene.background) { const sk0 = starsX.children[0]; sk0.material.color.setHex(0xffffff); if (tn) sk0.material.color.lerp(new T.Color(tn.color).multiplyScalar(3), tn.a); } if (tn) scene.background.lerp(new T.Color(tn.color), tn.a); }
     r.render(scene, cam);
   }
-  function loop() { if (!alive) return; raf = requestAnimationFrame(loop); if (!cv.isConnected || document.hidden || covered()) return; frame(); }
+  function loop() { if (!alive) return; raf = requestAnimationFrame(loop); if (!cv.isConnected || document.hidden || covered(cv)) return; frame(); }
   loop();
   return {
     canvas: cv,
@@ -617,7 +617,7 @@ function hullView(container, SIM, opts) {
 /* ---------- crew figures with their body changes (data/mutation_looks.json) ---------- */
 const robot = o => root.ROBOTS.make(o);   // AutoMachs: js/robots.js
 const person = (look, muts, ML, o) => root.PEOPLE.person(look, muts, ML, o);   // v0.319: js/people.js
-const covered = () => !!document.querySelector('.benchback');   // v0.316: a full-screen builder is in front of the ship: don't draw what nobody can see
+const covered = cv => !!document.querySelector('.benchback') || !!(cv && cv.closest('#main') && document.querySelector('.groom, #reel'));   // v0.316: a full-screen builder is in front of the ship: don't draw what nobody can see
 /* Poses. t is time in seconds; gait carries how this person moves (stride, lean, limp, swing, speed); act is what they're doing: { pose, anim }. */
 function pose(f, mode, t, gait, act) { pose0(f, mode, t, gait, act); const R = f && f.userData && f.userData.rig; if (R && R.splay) for (const [k, s] of [['shL', -1], ['shR', 1]]) R[k].rotation.z += s * R.splay * Math.max(0, 1 - Math.abs(R[k].rotation.x) / 1.3); if (R && R.alien) root.ALIENS.after(f, mode, t, gait, act); else if (R && R.moFlat || R && R.liL) root.PEOPLE.face(f, (gait && gait.mood) || (act && act.mood), mode === 'lie' ? '' : (act && act.anim) || '', t, act); }
 function pose0(f, mode, t, gait, act) {
@@ -793,7 +793,7 @@ function townView(container, SIM, opts) {
     for (const [x, y] of g.cells) { const b = new T.Mesh(new T.BoxGeometry(0.94, 0.8, 0.94), m); b.position.set(x + 0.5 - n / 2, 0.4, y + 0.5 - n / 2); ghost.add(b); } }
   let lastW = 0, last = performance.now();
   function frame() {
-    if (!alive) return; raf = requestAnimationFrame(frame); if (!cv.isConnected || document.hidden || covered() || cv.dataset.lost) return;
+    if (!alive) return; raf = requestAnimationFrame(frame); if (!cv.isConnected || document.hidden || covered(cv) || cv.dataset.lost) return;
     const [w, h] = size(); if (w !== lastW) { lastW = w; cam.aspect = w / h; cam.updateProjectionMatrix(); }
     const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; const P = grp.userData.paths || [], N = grp.userData.size || 20;
     if (!calm()) for (const wk of walkers) { const tx = wk.to[0] + 0.5 - N / 2, tz = wk.to[1] + 0.5 - N / 2, dx = tx - wk.f.position.x, dz = tz - wk.f.position.z, dd = Math.hypot(dx, dz);
@@ -812,5 +812,5 @@ function winFacing(S, w) {   // v0.133: which way a window looks, from the ship'
   const dk = S.decks && S.decks[w.deck || 0]; if (!dk) return 'outside'; const d = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }[w.side] || [0, 0], nx = w.x + d[0], ny = w.y + d[1], W0 = S.decks[0].w, H0 = S.decks[0].h;
   if (nx < 0 || ny < 0 || nx >= W0 || ny >= H0 || !dk.hull[ny * W0 + nx]) return 'outside'; return 'inside'; }
 function hullModel(S, D, x) { if (!ok) return null; try { MB = MB || hullView(null, null, { modelOnly: true }); return MB.model(S, D, x); } catch (e) { console.warn('hull model:', e); return null; } }   // v0.109: any ship's real exterior, centred, 1 unit a square
-root.V3D = { ok, shipView, exterior, hullView, person, robot, pose, hold, mutAnim, face: (...a) => root.PEOPLE.face(...a), creature, systemView: (...a) => root.STARMAP.view(...a), kit: { renderer, covered: () => covered(), add }, townView, hullModel, npcShipModel };
+root.V3D = { ok, shipView, exterior, hullView, person, robot, pose, hold, mutAnim, face: (...a) => root.PEOPLE.face(...a), creature, systemView: (...a) => root.STARMAP.view(...a), kit: { renderer, covered: c => covered(c), add }, townView, hullModel, npcShipModel };
 })(window);

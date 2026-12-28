@@ -62,7 +62,8 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 | `js/sim.js` | The simulation (no DOM; runs in Node for tests) |
 | `js/ui.js` | Most screens and the HUD |
 | `js/ui/*.js` | Screens in their own files: `records`, `money`, `racing` (Pit, Hull Running, Prototypes), `automachs`, `animals` (and labs), `art` (portraits, icons), `looks` (look editor), `runnerbuild` (the runner builder), `fleetgames` (Pit and racing with fleetmates) |
-| `js/view3d.js` | 3D models: people, ships, rooms, creatures |
+| `js/view3d.js` | The ship from outside, towns, poses, robots; hands other models to their own files |
+| The look: `js/lightkit.js` (light, materials), `people.js`, `aliens.js`, `creatures.js`, `photos.js` (portraits taken from the 3D models), `figureview.js`, `decklook.js`, `roomlook.js`, `shiplook.js`, `spacelook.js`, `starmap.js` | One file per kind of thing; every 3D view uses them. How each works is in `docs/design.md` |
 | `js/gameroom.js` | The walkable 3D rooms (Game Room, bars, Bridge, Quarters) |
 | `js/*.js` others | Battles, Pit, Hull Running (`hullcourse.js` is its road), `pitarenas.js` (the newer arenas' scenes), `mpgames.js` (fleet games), `show.js` (cameras, banners and replays shared by both), card games, pool, Hot Dose, films, CAM chat, jukebox, voice memos |
 | `data/*.json` | Everything editable (Builder-ready). `_placeholder: true` marks text Mat will rewrite |
@@ -75,10 +76,10 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 
 Keep this section current at the end of each batch.
 
-- **Version:** v0.316, live Dec 27, 2026 (16:32). v0.315 matches in step and undo for minor moves; v0.316 the runner garage. Restore branch from before them: `restore-v0.314`.
-- **Mat is testing:** v0.315–v0.316 with his partner (we stop here until he has), then v0.306–v0.314 (labs, chart, pens, trials, monsters, then this run), then v0.300–v0.305, then v0.296–v0.299 (multiplayer needs a second player), then v0.282–v0.290 (send from anywhere, Bridge and Quarters, follow prompts, 3D screens, seat and walking fixes, one TV with Room / Just me, Fleet Films, the v0.290 room/music/CAM fixes).
+- **Version:** v0.327, Dec 27, 2026: the whole visual run (v0.317 to v0.327: locker room, light, people, builds, aliens, decks, walk-in rooms, ships, star map, animals, films). Restore branch from before it: `restore-v0.316`; each version is its own commit.
+- **Mat is testing:** the new look (v0.317–v0.327), then v0.315–v0.316 with his partner, then v0.306–v0.314 (labs, chart, pens, trials, monsters), then v0.300–v0.305, v0.296–v0.299 (multiplayer needs a second player), and v0.282–v0.290.
 - **Main chat:** a new main chat took over on Dec 22, 2026 after v0.290. It's the only one that pushes.
-- **Built, not live yet:** v0.317 locker room, v0.318 light kit, v0.319 people, faces, photos and the character creator. **Waiting for Mat to look at the new crew** before aliens and mutations. Order and stops are in `docs/roadmap.md`.
+- **Next look work, not greenlit:** battles with an action pass, settlements, menus and logos, small icons, Hot Dose, a phone speed pass (`docs/roadmap.md`).
 - **Held:** see `docs/decisions.md` → On hold.
 
 ## Starting a new chat

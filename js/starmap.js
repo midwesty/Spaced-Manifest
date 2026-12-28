@@ -94,7 +94,7 @@ function systemView(container, SIM, opts) {
   cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(14, Math.min(140, dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
   let lastW = 0, broke = null;
   function frame() {
-    if (!alive) return; raf = requestAnimationFrame(frame); if (!cv.isConnected || document.hidden || covered() || cv.dataset.lost) return;
+    if (!alive) return; raf = requestAnimationFrame(frame); if (!cv.isConnected || document.hidden || covered(cv) || cv.dataset.lost) return;
     if (![dist, yaw, pitch, pan.x, pan.y, pan.z, focus.x, focus.y, focus.z].every(Number.isFinite)) { pan.set(0, 0, 0); focus.set(0, 0, 0); dist = 60; yaw = 0.6; pitch = 0.75; }
     try { frame1(); } catch (e) { if (!broke) { broke = e; console.error('star map:', e); if (opts.onBroke) opts.onBroke(e); } }
   }

@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.327.0",
+   "date": "Dec 27, 2026",
+   "title": "films, the reel and the opening",
+   "items": [
+    "The opening is redone: you wake in a real cryo bay, frost clearing off your lid, with other people frozen in the pods around you.",
+    "The Fleet's orientation reel shows the new ships, the new station and a proper planet.",
+    "All twelve Fleet Films have real rooms, light and shadow. Gary still has someone else's eyebrows."
+   ]
+  },
+  {
    "v": "v0.326.0",
    "date": "Dec 27, 2026",
    "title": "animals and monsters",
