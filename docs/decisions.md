@@ -92,6 +92,8 @@ How to keep it:
 - The batch as listed (four fixes, old-parent pop-up, smaller holes, A, B, C, D) is the plan to aim for. No go yet.
 - Waiting on Mat: whether crossbreeds vary (shape, where they live, size) and how much the player steers it.
 - 10:59: **yes to "smaller"** next to today's "bigger" goal. Steering and homes still being scoped.
+- 11:07: **yes to all of it.** Crossbreeding is chance, splicing picks shape, home and size (likely, not certain), breeding pens steer both afterwards; a "Lives in" choice for herds that can live in more than one place; Aquaculture copies the husbandry bay (space per Mk and per room, breeding pens). In the batch after D. No go yet.
+- Being scoped: an aviary for flyers. Later idea: released animals that live on, and terraforming whole worlds.
 
 ### Dec 27, 2026, 16:47 (look approved; HOLDING on order)
 - **The new look is approved for the ship's outside and the star map,** as mocked up in `docs/archive/mockups/outside/`. With the garage, Pit, crew and deck mockups, that's a green light for the look of all the 3D. *Why:* he loves the mockups and trusts we're on the same page.
