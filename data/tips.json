@@ -1325,6 +1325,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:atglance",
+   "cat": "crew",
+   "title": "What each herd is doing",
+   "text": "Every row has a color, an icon and a word: making something, a breeding pair, youngsters, a pet. Amber needs you soon, red has stopped, and both say why. Problems come first. Open a herd for its size, what it makes and eats, what it’s worth, and how it lives.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:labjobs",
    "cat": "crew",
    "title": "Crosses in the lab",

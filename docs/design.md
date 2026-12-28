@@ -735,3 +735,8 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - `PEN.promote(pen, young, slot, to, herd)`: which parent it replaces and where that one goes; `p.sent` remembers it for the card.
 - `S.labPast`: what became of the last eight lab jobs, shown on In the lab. A failed tank embryo is an alert.
 - Tests for the animal batch live in `tests/animals_test.js`.
+
+## Herds at a glance (v0.331)
+- `js/habitat.js` (`SIM.habitat`): `homesOf(h)` (land, water, air), `about(h)`, `numbers(h)`. Every kind in `fauna.json` and `husbandry.json` has `home`, `breathes`, `move`, `diet`. A mix without its own `hybrid.home` can live wherever its parents could.
+- `js/ui/herdinfo.js`: `herdState(row)` gives one state per row (colour class, icon, word, why, how bad); `stateChip`, `spaceBarHTML` (one bar for no room, one for short care, never every row), `numbersHTML`, `aboutHTML`, and `buildLink(type)` / `goBuild(type)`, the "build one" button to use anywhere a room is missing.
+- Born here (on the Gestation tank): everyone whose `origin` starts "Grown in the gestation tank", wherever they are.

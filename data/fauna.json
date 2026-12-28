@@ -22,6 +22,8 @@
     "iron_desert"
    ],
    "move": "walks",
+   "home": ["land"],
+   "breathes": "air",
    "diet": "licks minerals",
    "size": [
     3,
@@ -62,6 +64,8 @@
     "storm"
    ],
    "move": "walks",
+   "home": ["land"],
+   "breathes": "air",
    "diet": "hunts",
    "size": [
     2,
@@ -101,6 +105,8 @@
     "ocean"
    ],
    "move": "crawls",
+   "home": ["land"],
+   "breathes": "air",
    "diet": "scavenges",
    "size": [
     1,
@@ -138,6 +144,8 @@
     "infested"
    ],
    "move": "drifts",
+   "home": ["air"],
+   "breathes": "air and light",
    "diet": "feeds on light",
    "size": [
     1,
@@ -178,6 +186,8 @@
     "storm"
    ],
    "move": "glides",
+   "home": ["air"],
+   "breathes": "air",
    "diet": "eats fruit and insects",
    "size": [
     1,
@@ -216,6 +226,8 @@
     "temperate"
    ],
    "move": "walks",
+   "home": ["land"],
+   "breathes": "air",
    "diet": "grazes",
    "size": [
     4,
@@ -255,6 +267,8 @@
     "infested"
    ],
    "move": "shuffles",
+   "home": ["land"],
+   "breathes": "air and light",
    "diet": "drinks sunlight and soil",
    "size": [
     1,
@@ -294,6 +308,8 @@
     "temperate"
    ],
    "move": "runs",
+   "home": ["land"],
+   "breathes": "air",
    "diet": "eats seeds and bugs",
    "size": [
     2,
@@ -332,6 +348,8 @@
     "ice"
    ],
    "move": "burrows",
+   "home": ["land"],
+   "breathes": "air",
    "diet": "eats roots and grubs",
    "size": [
     1,
@@ -371,6 +389,8 @@
     "crystal"
    ],
    "move": "crawls",
+   "home": ["land"],
+   "breathes": "air",
    "diet": "eats metal oxides",
    "size": [
     1,
@@ -409,6 +429,8 @@
     "ice"
    ],
    "move": "swims",
+   "home": ["water"],
+   "breathes": "water, through gills",
    "diet": "hunts small fish",
    "size": [
     1,
@@ -448,6 +470,8 @@
     "acid"
    ],
    "move": "swims",
+   "home": ["water"],
+   "breathes": "water, through gills",
    "diet": "filters and grabs",
    "size": [
     2,
@@ -487,6 +511,8 @@
     "crystal"
    ],
    "move": "walks",
+   "home": ["land", "water"],
+   "breathes": "air and water alike",
    "diet": "scavenges the shallows",
    "size": [
     1,
@@ -525,6 +551,8 @@
     "temperate"
    ],
    "move": "floats",
+   "home": ["water"],
+   "breathes": "water and light",
    "diet": "drinks sunlight",
    "size": [
     2,
@@ -563,6 +591,8 @@
     "temperate"
    ],
    "move": "runs",
+   "home": ["land"],
+   "breathes": "air",
    "diet": "hunts and scavenges",
    "size": [
     2,
@@ -601,6 +631,8 @@
     "crystal"
    ],
    "move": "burrows",
+   "home": ["land"],
+   "breathes": "air",
    "diet": "hunts burrowers",
    "size": [
     3,
@@ -641,6 +673,8 @@
     "acid"
    ],
    "move": "skates",
+   "home": ["land"],
+   "breathes": "air",
    "diet": "eats algae",
    "size": [
     1,
@@ -678,6 +712,8 @@
     "infested"
    ],
    "move": "crawls",
+   "home": ["land"],
+   "breathes": "air, through its skin",
    "diet": "dissolves anything",
    "size": [
     1,
@@ -716,6 +752,8 @@
     "gas_giant"
    ],
    "move": "soars",
+   "home": ["air"],
+   "breathes": "air",
    "diet": "snatches drifting prey",
    "size": [
     2,
@@ -755,6 +793,8 @@
     "ocean"
    ],
    "move": "swims through air and water",
+   "home": ["water", "air"],
+   "breathes": "air and water alike",
    "diet": "eats small prey",
    "size": [
     2,
@@ -793,6 +833,8 @@
     "ice"
    ],
    "move": "spreads",
+   "home": ["land"],
+   "breathes": "almost nothing",
    "diet": "eats starlight and rock",
    "size": [
     1,
@@ -831,6 +873,8 @@
     "crystal"
    ],
    "move": "crawls",
+   "home": ["land"],
+   "breathes": "almost nothing",
    "diet": "grazes lichen",
    "size": [
     1,
@@ -868,6 +912,8 @@
     "airless"
    ],
    "move": "walks",
+   "home": ["land"],
+   "breathes": "air",
    "diet": "grinds crystal",
    "size": [
     1,
@@ -907,6 +953,8 @@
     "temperate"
    ],
    "move": "flutters",
+   "home": ["air"],
+   "breathes": "air, through its skin",
    "diet": "sips mineral water",
    "size": [
     1,
@@ -946,6 +994,8 @@
     "spore_jungle"
    ],
    "move": "swarms",
+   "home": ["air"],
+   "breathes": "air",
    "diet": "eats everything",
    "size": [
     1,
@@ -983,6 +1033,8 @@
     "infested"
    ],
    "move": "crawls",
+   "home": ["land"],
+   "breathes": "air, through its skin",
    "diet": "lives inside other animals",
    "size": [
     1,
@@ -1019,6 +1071,8 @@
     "gas_giant"
    ],
    "move": "floats",
+   "home": ["air"],
+   "breathes": "thick air",
    "diet": "filters drifting life",
    "size": [
     5,
@@ -1058,6 +1112,8 @@
     "storm"
    ],
    "move": "drifts",
+   "home": ["air"],
+   "breathes": "thick air",
    "diet": "stings drifting prey",
    "size": [
     1,
@@ -1096,6 +1152,8 @@
     "spore_jungle"
    ],
    "move": "hops",
+   "home": ["land"],
+   "breathes": "air",
    "diet": "grazes",
    "size": [
     1,
@@ -1135,6 +1193,8 @@
     "temperate"
    ],
    "move": "swims and hauls out",
+   "home": ["land", "water"],
+   "breathes": "air, and holds its breath for an hour",
    "diet": "grazes kelp",
    "size": [
     2,

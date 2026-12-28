@@ -1,5 +1,12 @@
 # Build log
 
+## v0.331.0 — herds at a glance (Dec 28, 2026)
+- Herds at a glance: every row shows what that herd is doing with a color, an icon and a word. Amber needs you soon, red has stopped, and both say why. Problems come first, and there's a filter for them.
+- One big bar tells you when the pens are full or there aren't enough carers.
+- Every herd shows its size, food, what it makes and eats, and what it's worth. Tap The numbers for the rest.
+- About this animal: where it lives, what it breathes, how it gets about, what it eats, its temper and more.
+- Born here, on the gestation tank: every child the tank has grown, and where they are now.
+
 ## v0.330.0 — young animals and small fixes (Dec 28, 2026)
 - Young animals stay young when they join a herd: half the food, and no babies until they're grown. Butchers take grown ones first.
 - "Produces more" now counts when a herd's extras are eaten and when the crew does the butchering, aboard and at settlements.

@@ -6,6 +6,10 @@
       "label": "Chicken",
       "class": "avian",
       "size": 1,
+      "home": ["land"],
+      "breathes": "air",
+      "move": "scratches and struts",
+      "diet": "seeds, scraps and bugs",
       "uses": [
         "food"
       ],
@@ -31,6 +35,10 @@
       "label": "Duck",
       "class": "avian",
       "size": 1,
+      "home": ["land"],
+      "breathes": "air",
+      "move": "waddles, and swims when it can",
+      "diet": "grain, weeds and bugs",
       "uses": [
         "food",
         "fun"
@@ -55,6 +63,10 @@
       "label": "Goat",
       "class": "furred",
       "size": 2,
+      "home": ["land"],
+      "breathes": "air",
+      "move": "climbs anything",
+      "diet": "whatever you put down",
       "uses": [
         "food",
         "fiber"
@@ -81,6 +93,10 @@
       "label": "Sheep",
       "class": "furred",
       "size": 2,
+      "home": ["land"],
+      "breathes": "air",
+      "move": "walks",
+      "diet": "grass",
       "uses": [
         "fiber",
         "food"
@@ -107,6 +123,10 @@
       "label": "Pig",
       "class": "furred",
       "size": 3,
+      "home": ["land"],
+      "breathes": "air",
+      "move": "trots and roots about",
+      "diet": "everything",
       "uses": [
         "food"
       ],
@@ -130,6 +150,10 @@
       "label": "Cattle",
       "class": "furred",
       "size": 4,
+      "home": ["land"],
+      "breathes": "air",
+      "move": "walks",
+      "diet": "grass and grain",
       "uses": [
         "food",
         "labor"
@@ -156,6 +180,10 @@
       "label": "Horse",
       "class": "furred",
       "size": 4,
+      "home": ["land"],
+      "breathes": "air",
+      "move": "walks, trots and gallops",
+      "diet": "grass and grain",
       "uses": [
         "labor",
         "companion"
@@ -182,6 +210,10 @@
       "label": "Donkey",
       "class": "furred",
       "size": 3,
+      "home": ["land"],
+      "breathes": "air",
+      "move": "walks, when it feels like it",
+      "diet": "grass and hay",
       "uses": [
         "labor"
       ],
@@ -205,6 +237,10 @@
       "label": "Rabbit",
       "class": "furred",
       "size": 1,
+      "home": ["land"],
+      "breathes": "air",
+      "move": "hops",
+      "diet": "greens and hay",
       "uses": [
         "food",
         "companion"
@@ -231,6 +267,10 @@
       "label": "Dog",
       "class": "furred",
       "size": 2,
+      "home": ["land"],
+      "breathes": "air",
+      "move": "runs",
+      "diet": "meat and scraps",
       "uses": [
         "companion",
         "labor"
@@ -257,6 +297,10 @@
       "label": "Cat",
       "class": "furred",
       "size": 1,
+      "home": ["land"],
+      "breathes": "air",
+      "move": "prowls",
+      "diet": "meat",
       "uses": [
         "companion"
       ],
@@ -282,6 +326,10 @@
       "label": "Ferret",
       "class": "furred",
       "size": 1,
+      "home": ["land"],
+      "breathes": "air",
+      "move": "slinks and tunnels",
+      "diet": "meat",
       "uses": [
         "companion",
         "fun"
@@ -306,6 +354,10 @@
       "label": "Canary",
       "class": "avian",
       "size": 1,
+      "home": ["air"],
+      "breathes": "air",
+      "move": "flies",
+      "diet": "seeds",
       "uses": [
         "companion",
         "fun"
@@ -330,6 +382,10 @@
       "label": "Tortoise",
       "class": "reptilian",
       "size": 2,
+      "home": ["land"],
+      "breathes": "air",
+      "move": "plods",
+      "diet": "greens",
       "uses": [
         "companion",
         "fun"
@@ -356,6 +412,10 @@
       "label": "Tilapia",
       "class": "aquatic",
       "size": 1,
+      "home": ["water"],
+      "breathes": "water, through gills",
+      "move": "swims",
+      "diet": "algae and scraps",
       "uses": [
         "food"
       ],
@@ -379,6 +439,10 @@
       "label": "Goldfish",
       "class": "aquatic",
       "size": 1,
+      "home": ["water"],
+      "breathes": "water, through gills",
+      "move": "swims",
+      "diet": "flakes and algae",
       "uses": [
         "fun",
         "companion"
@@ -403,6 +467,10 @@
       "label": "Honeybee colony",
       "class": "insectile",
       "size": 1,
+      "home": ["air"],
+      "breathes": "air",
+      "move": "flies",
+      "diet": "nectar",
       "uses": [
         "food",
         "fun"
@@ -429,6 +497,10 @@
       "label": "Lab mouse",
       "class": "furred",
       "size": 1,
+      "home": ["land"],
+      "breathes": "air",
+      "move": "scurries",
+      "diet": "pellets",
       "uses": [
         "research"
       ],
@@ -454,6 +526,10 @@
       "label": "Fruit fly culture",
       "class": "insectile",
       "size": 1,
+      "home": ["air"],
+      "breathes": "air",
+      "move": "flies",
+      "diet": "ripe fruit",
       "uses": [
         "research"
       ],

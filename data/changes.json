@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.331.0",
+   "date": "Dec 28, 2026",
+   "title": "herds at a glance",
+   "items": [
+    "Herds at a glance: every row shows what that herd is doing with a color, an icon and a word. Amber needs you soon, red has stopped, and both say why. Problems come first, and there's a filter for them.",
+    "One big bar tells you when the pens are full or there aren't enough carers.",
+    "Every herd shows its size, food, what it makes and eats, and what it's worth. Tap The numbers for the rest.",
+    "About this animal: where it lives, what it breathes, how it gets about, what it eats, its temper and more.",
+    "Born here, on the gestation tank: every child the tank has grown, and where they are now."
+   ]
+  },
+  {
    "v": "v0.330.0",
    "date": "Dec 28, 2026",
    "title": "young animals and small fixes",

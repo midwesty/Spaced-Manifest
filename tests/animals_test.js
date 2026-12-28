@@ -28,5 +28,14 @@ function fresh(seed) {   // a small ship with everything built, plenty in store,
   S.labJobs = [{ id: 1, kind: 'person', v: 314, a: 'nobody', b: S.captain, label: 'A child of X and Y', stage: 'gestation', since: S.t, until: S.t }, { id: 2, kind: 'cross', a: 999, b: 998, label: 'Goat × cow', stage: 'gestation', since: S.t, until: S.t, size: 2 }]; days(1); ok(!S.labJobs.length && S.labPast.length === 2 && S.labPast.every(x => !x.good && x.what), 'nothing vanishes without a word');
   console.log('330 young ok');
 }
+// ---- v0.331: homes, numbers and what a kind is like ----
+{
+  const { A, S, D, put, herd } = fresh(6), B = A.habitat; put('husbandry', 40); const c = herd('cattle', 4), t = herd('tilapia', 5), d = herd('duck', 2);
+  ok(D.fauna.families.every(f => f.home.length && f.home.every(k => B.HOMES.includes(k)) && f.breathes && f.move && f.diet) && D.husbandry.earth.every(e => e.home.length && e.breathes && e.move && e.diet), 'every kind says where it lives, what it breathes and eats');
+  ok(B.homesOf(c).join() === 'land' && B.homesOf(t).join() === 'water' && B.homesOf(d).join() === 'land', 'cattle, fish and ducks'); const N = B.numbers(c), a = A.herdDef(c); ok(N.food === a.size * 10 && N.eatsAll === Math.round(4 * a.size * 2.5) / 10 && N.makes.food > 0 && N.youngSale > 0 && !N.breedSale, 'its numbers');
+  const X = { id: 1, src: 'hybrid', sp: 'q', count: 1, tame: 1, health: 90, hybrid: { label: 'Horse × cattle ⧓ tilapia', size: 2, uses: ['food'], cls: 'furred', look: a.look, hues: a.hues, fertility: 2, parents: ['Horse × cattle', 'Tilapia'] }, genome: { lineage: { horse: 25, cattle: 25, tilapia: 50 }, born: {}, looks: {} } };
+  ok(B.homesOf(X).join() === 'land,water' && /air and water/.test(B.about(X).breathes) && /algae/.test(B.about(X).diet), 'a mix of land and water can live in either'); X.genome.lineage = {}; X.hybrid.parents = ['Goat', 'Goldfish']; ok(B.homesOf(X).join() === 'land,water', 'even one from before family trees');
+  console.log('331 numbers ok');
+}
 // ---- the end ----
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms'); process.exit(fails ? 1 : 0);
