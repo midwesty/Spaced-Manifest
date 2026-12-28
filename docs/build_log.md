@@ -1,5 +1,11 @@
 # Build log
 
+## v0.325.0 — star map and planets (Dec 27, 2026)
+- The star map is redone. Every world has its own ground, seas, ice, craters, lava or bands, with clouds and a rim of air. Suns burn, gas giants wear real rings.
+- The galaxy turns below the cluster map, your sensors sweep outward, and ships fly as ships with their kind's shape floating over them.
+- The world you're orbiting now hangs behind your ship, behind the decks, outside the helm and in the window of every walk-in room.
+- Fixed: on the star map the Gale flew sideways between worlds.
+
 ## v0.324.0 — ships from outside (Dec 27, 2026)
 - Ships from outside are redone: armour plating with seams and rust, lit portholes, real engine bells with fire, floodlights and the ship's name painted on both sides.
 - Stations have a proper spinning ring with windows, solar wings and engines.

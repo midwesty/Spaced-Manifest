@@ -120,7 +120,7 @@ function create(container, opts) {
   const wrap = document.createElement('div'); wrap.className = 'dvwrap'; wrap.appendChild(cv); container.appendChild(wrap); cv.addEventListener('webglcontextlost', () => { cv.dataset.lost = '1'; }); cv.addEventListener('webglcontextrestored', () => { delete cv.dataset.lost; });
   const scene = new T.Scene();
   const LK = root.LOOK; LK.stage(R, 1.02); LK.env(R, scene, [[2, 2.9, 1, 6, 4, 0xfff0da], [0, 0.8, -4.9, 8, 2, 0x5f8fc0], [-4.9, 0.2, 0, 3, 3, 0xc87a4a]]); const HEMI = new T.HemisphereLight(0xd4e0ff, 0x5a4030, 0.5); scene.add(HEMI); const sun = LK.key(scene, { color: 0xffe4bc, power: 1.35, from: [-22, 34, 20], size: 38, map: 2048, bias: 0.05 }); { const f = new T.DirectionalLight(0x6fb8ff, 0.35); f.position.set(24, 14, -18); scene.add(f); }
-  scene.add(LK.sky(420, 1800));
+  scene.add(LK.sky(420, 1800)); const WORLD = root.SPACE.behind(scene, { at: [-150, -190, -230], r: 125 });
   const cam = new T.PerspectiveCamera(38, 1, 0.5, 1500);
   const C = { tx: 4, tz: 0, yaw: Math.PI * 0.12, yawGoal: Math.PI * 0.12, dist: 46 };
   const FXL = root.FX ? root.FX.layer(scene, { scale: 2 }) : null, alertLight = new T.AmbientLight(0xff2a1a, 0); scene.add(alertLight);   // v0.51: events inside
@@ -570,7 +570,7 @@ function create(container, opts) {
       if (w && w.f.visible) { C.tx += (w.f.position.x - C.tx) * (calm() ? 1 : 0.08); C.tz += (w.f.position.z - C.tz) * (calm() ? 1 : 0.08); }
       else if (p && p.act && p.act.room != null && opts.onFollowDeck) { const r = S.rooms.find(q => q.uid === p.act.room); if (r && (r.deck || 0) !== DI && !(w && w.leaving)) opts.onFollowDeck(r.deck || 0); } }
     const blink = Math.sin(now / 160) > 0; deck.traverse(o => { if (o.userData.blink) o.visible = blink || calm(); });
-    R.render(scene, cam);
+    if (!calm()) WORLD.turn(performance.now() / 1000); R.render(scene, cam);
   })(last);
   return {
     canvas: wrap,
@@ -581,7 +581,7 @@ function create(container, opts) {
       S = state; D = data; SIM = sim; DI = Math.min(di || 0, S.decks.length - 1);
       const OVk = opts.overlay && opts.overlay(), s = JSON.stringify([DI, OVk, (UI_FX() ? 1 : 0) + S.rooms.map(r => r.cond < 60 ? 1 : 0).join('') + (S.power && S.power.short ? 'P' : ''), SIM.roomOpen && SIM.roomHours ? S.rooms.filter(r => (r.deck || 0) === DI && r.built && SIM.roomHours(r) && SIM.roomHours(r) !== 'always').map(r => SIM.roomOpen(r) ? 1 : 0).join('') : '', (S.herds || []).map(h => h.sp + h.count).join(''), S.rooms.map(r => (r.decor || []).length).join(''), SIM.leaseActive ? SIM.leaseActive().map(l => l.id + ':' + (l.room || '') + ':' + (SIM.roomOpen && l.room != null ? (SIM.roomOpen(S.rooms.find(r => r.uid === l.room)) ? 1 : 0) : '')).join(',') : '', S.fauna ? S.rooms.filter(r => r.type === 'xeno_lab').map(r => JSON.stringify(r.held || {})).join('') : 0, OVk ? S.rooms.filter(r => (r.deck || 0) === DI).map(r => (overlayInfo(OVk, r, S, D, SIM) || {}).text).join('|') : '', S.rooms.map(r => (r.mk || 1) + (r.up ? 'u' : '')).join(''), (S.parts || []).filter(p => p.room).map(p => p.id + p.face + p.x + ',' + p.y).join(''), S.rooms.map(r => r.sealedIn ? 1 : 0).join(''), S.decks.length, (S.shafts || []).length, (S.windows || []).map(w => w.id + w.deck + w.x + w.y + w.side).join(''), S.rooms.map(r => r.finish + r.x + ',' + r.y).join(''), S.decks[DI].hull.join(''), S.decks[DI].corr.join(''), S.rooms.map(r => [r.uid, r.built, r.cond < 30, r.built ? 0 : Math.floor(r.progress), r.cells.length]), S.order.map(id => S.people[id].state + (S.people[id].duty || '') + SIM.mutations(S.people[id]).map(x => x.zone + x.m.type + x.m.tier).join('')), ((opts.guests && opts.guests()) || []).map(g => g.id).join(','), (SIM.visitorsOnBoard ? SIM.visitorsOnBoard() : []).join(','), ((opts.hide && opts.hide()) || []).join(','), ((opts.docked && opts.docked()) || []).map(d => d.id + ':' + (d.S ? 1 : 0)).join(',')]);
       const s2 = s + '|' + (S.companions || []).map(m => m.id + m.ride + m.follow + m.name).join(',');   // v0.263: a new or changed Companion shows up at once
-      if (s2 !== sig) { sig = s2; rebuild(); }
+      WORLD.set(S, S.hqShip && S.hqShip.ground); if (s2 !== sig) { sig = s2; rebuild(); }
       drawGhost(g); size();
     },
     turn(d) { C.yawGoal += d * Math.PI / 2; },

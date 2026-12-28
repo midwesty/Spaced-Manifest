@@ -1507,7 +1507,7 @@ function openViewport() {
   const capt = S.captain && S.people[S.captain];
   openSheet(`<h2>The viewport</h2><div id="vp"></div>
     <p class="muted" style="font-size:.9rem">Through the glass: an orange gas giant with pale rings fills the view, and beyond it a cluster of young stars, amber, teal and white. Drag to look around.</p>`,
-    sh => { UI.vp = V3D.exterior(sh.querySelector('#vp'), 'helm', { figure: capt && capt.look }); });
+    sh => { UI.vp = V3D.exterior(sh.querySelector('#vp'), 'helm', { figure: capt && capt.look, world: window.SPACE && window.SPACE.here(S) }); });
 }
 const FLOWLABEL = { food: 'Food', water: 'Water', air: 'Air', power: 'Power', fuel: 'Fuel', research: 'Research', parts: 'Parts', metals: 'Metals' };
 /* v0.99: Settings → Resources: sliders for testing and balancing (to be removed once balanced). Saved with this game (a station: by whoever has the helm). */
@@ -3676,7 +3676,7 @@ function walkRooms(not) {   // v0.279: every room on this ship you can walk arou
 function walkTo(id) { if (id === 'room:bridge') return openBridge(); if (id === 'room:quarters') return openQuarters(); if (String(id).startsWith('room:')) return; openVenue(id); }
 /* ---------- v0.280: the Bridge you can walk around in ---------- */
 function screens3dOn() { const v = UI.settings.screens3d || 'auto'; if (v === 'on') return true; if (v === 'off') return false; const coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches; return !(coarse && innerWidth < 900); }   // v0.286: Auto: on for computers, off for phones
-function roomSystem() { try { const M = S.map, tr = M.trip, sy = SIM.sysOf(tr && !tr.stopped ? tr.to : M.here); if (!sy) return null; const st = D.cluster.starTypes.find(t => t.id === sy.star); return { name: sy.name, moving: !!(tr && !tr.stopped), star: st ? { hex: st.hex, label: st.label } : null, planets: (sy.planets || []).map(p => ({ name: p.name, biome: p.biome })) }; } catch (e) { return null; } }
+function roomSystem() { try { const M = S.map, tr = M.trip, sy = SIM.sysOf(tr && !tr.stopped ? tr.to : M.here); if (!sy) return null; const st = D.cluster.starTypes.find(t => t.id === sy.star); return { name: sy.name, moving: !!(tr && !tr.stopped), star: st ? { hex: st.hex, label: st.label } : null, at: tr ? null : M.at, planets: (sy.planets || []).map(p => ({ id: p.id, size: p.size, scan: p.scan, name: p.name, biome: p.biome })) }; } catch (e) { return null; } }
 function bridgeScreen(k) {   // what the Bridge's wall screens show (refreshed every few seconds)
   try {
     if (k === 'staffing') { const L = SIM.awake().filter(p => !p.isCaptain && !p.robot), idle = L.filter(p => !p.duty && p.state === 'active').length; return { title: 'CREW · ' + L.length + ' AWAKE', lines: [{ t: 'On a job: ' + (L.length - idle) }, { t: 'No job: ' + idle, c: idle ? '#ffc060' : '#9fd36a' }, { t: 'Asleep: ' + S.order.filter(id => S.people[id] && S.people[id].state === 'asleep').length }, { t: 'Unhappy: ' + L.filter(p => p.morale != null && p.morale < 40).length, c: '#ff9a8a' }] }; }

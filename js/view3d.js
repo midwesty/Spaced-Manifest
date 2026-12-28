@@ -304,7 +304,7 @@ function exterior(container, mode, opts) {
   const scene = new T.Scene(); scene.background = new T.Color(0x0b1120); const SL = root.SHIPLOOK, LK = root.LOOK; SL.light(scene, r, 30, { from: [-60, 40, 60] }); scene.add(LK.sky(1800, 2600));
   const cam = new T.PerspectiveCamera(45, 1.6, 0.05, 3000); scene.add(cam);
   const ship = SL.dress(shipModel()); SL.plate(ship); scene.add(ship);
-  const gg = LK.giant(60, new T.Vector3(-60, 40, 60)); gg.userData.planet = gg.userData.body; gg.position.set(-70, 10, -160); scene.add(gg);
+  const gg = opts && opts.world ? root.SPACE.world(opts.world, { r: 60, self: true, sun: new T.Vector3(-6000, 4000, 6000) }) : LK.giant(60, new T.Vector3(-60, 40, 60)); gg.userData.planet = gg.userData.body; gg.position.set(-70, 10, -160); scene.add(gg);
   if (mode !== 'space') cluster(scene);
   let bridge = null;
   if (mode === 'helm') {
@@ -348,6 +348,7 @@ function hullView(container, SIM, opts) {
   const { r, cv, size } = opts.modelOnly ? { r: null, cv: null, size: () => [1, 1] } : renderer(container, 0.62, 460);   // v0.109: modelOnly just builds a ship model for other views
   const scene = new T.Scene(); scene.background = new T.Color(0x0b1120); let starsX = null, SUN = null; const SL = root.SHIPLOOK, SPARK = [];   // v0.324: the hull itself lives in js/shiplook.js
   if (!opts.modelOnly) { SUN = SL.light(scene, r, 40); starsX = root.LOOK.sky(900, 2200); scene.add(starsX); }
+  const WORLD = opts.modelOnly ? null : root.SPACE.behind(scene, { at: [-430, -170, -560], r: 250 });
   const cam = new T.PerspectiveCamera(40, 1.6, 0.1, 2000); scene.add(cam);
   const FXL = root.FX && !opts.modelOnly ? root.FX.layer(scene, { scale: 1 }) : null, BG = new T.Color(0x0b1120);   // v0.51: events play around the ship
   let along = null, guest = null, link = null, guests = [], ship = null, key = '', engines = [], blinkers = [], anims = [], hullMesh = null, ghostObj = null, levels = {}, PD = null, yaw = 0.7, pitch = 0.45, dist = 1, base = 40, drag = null, touched = 0, alive = true, raf = 0, lastW = 0;
@@ -530,7 +531,7 @@ function hullView(container, SIM, opts) {
     if (!calm() && !drag && performance.now() - touched > 4000) yaw += 0.0015;
     engines.forEach((f, i) => f.scale.setScalar(calm() ? 1 : 0.9 + 0.12 * Math.sin(t * 9 + i * 2)));
     blinkers.forEach((b, i) => { b.visible = calm() || Math.sin(t * 2.2 + i * 1.7) > -0.3; });
-    const still = calm(); SL.tick(SPARK, t, still);
+    const still = calm(); SL.tick(SPARK, t, still); if (!still) WORLD.turn(t);
     for (const a of anims) {
       if (a.kind === 'doors') { const cyc = still ? 0 : ((t + a.phase) % 20) / 20, open = cyc < 0.05 ? cyc / 0.05 : cyc < 0.45 ? 1 : cyc < 0.5 ? (0.5 - cyc) / 0.05 : 0;
         a.l.position.x = -0.21 - open * 0.3; a.r.position.x = 0.21 + open * 0.3;
@@ -552,7 +553,7 @@ function hullView(container, SIM, opts) {
     canvas: cv,
     snap(type, q) { r.render(scene, cam); return cv.toDataURL(type || 'image/jpeg', q || 0.92); },   // v0.199: photo mode outside too
     attach(host) { host.insertBefore(cv, host.firstChild); },
-    update(S, D, ghost) { const k = JSON.stringify([(S.npcDock || []).map(n => n.id + n.at), S.decks.map(d => [d.level, d.hull.join('')]), (S.windows || []).map(w => [w.x, w.y, w.side, w.deck]), (S.parts || []).map(p => [p.id, p.part, p.deck, p.x, p.y, p.face]), S.paint, S.shipName, (S.fleet || []).map(c => [c.id, c.built, c.status, c.berth]), S.seedYard ? [S.seedYard.name, S.seedYard.alongside || '', S.seedYard.ready ? 4 : Math.min(3, Math.floor(Math.max(0, (S.t - S.seedYard.start) / Math.max(1, S.seedYard.until - S.seedYard.start)) * 4))] : 0, leaseShips(S).map(l => [l.id, l.at])]); if (k !== key) { key = k; build(S, D); } setGhost(S, ghost); },
+    update(S, D, ghost) { WORLD.set(S, S.hqShip && S.hqShip.ground); const k = JSON.stringify([(S.npcDock || []).map(n => n.id + n.at), S.decks.map(d => [d.level, d.hull.join('')]), (S.windows || []).map(w => [w.x, w.y, w.side, w.deck]), (S.parts || []).map(p => [p.id, p.part, p.deck, p.x, p.y, p.face]), S.paint, S.shipName, (S.fleet || []).map(c => [c.id, c.built, c.status, c.berth]), S.seedYard ? [S.seedYard.name, S.seedYard.alongside || '', S.seedYard.ready ? 4 : Math.min(3, Math.floor(Math.max(0, (S.t - S.seedYard.start) / Math.max(1, S.seedYard.until - S.seedYard.start)) * 4))] : 0, leaseShips(S).map(l => [l.id, l.at])]); if (k !== key) { key = k; build(S, D); } setGhost(S, ghost); },
     setGuest(GS, D, MS, o) {   // v0.70: a docked friend's ship alongside ours, joined by a tube (airlocks) or a collar (docking bays)
       if (guest) { scene.remove(guest); guest.traverse(q => { if (q.geometry) q.geometry.dispose(); }); guest = null; }
       if (link) { scene.remove(link); link.traverse(q => { if (q.geometry) q.geometry.dispose(); }); link = null; }
@@ -754,182 +755,6 @@ function creature(look, hues, size) {
 
 /* the system view (v0.33): the star, its worlds on their orbits, and the Gale beside the world it orbits */
 const BIOMECOL = { lava: 0xc9442a, ice: 0xbfe3f0, ocean: 0x2f6fb0, iron_desert: 0xb5652e, spore_jungle: 0x5f9a3a, gas_giant: 0xd9a35a, airless: 0x8d8a84, acid: 0xa9c43a, crystal: 0x9fd6e8, infested: 0x6b4a6e, storm: 0x5a6a8a, temperate: 0x4f9a6a };
-function systemView(container, SIM, opts) {
-  const { r, cv, size } = renderer(container, 0.62, 420); cv.style.touchAction = 'none';
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1.6, 0.1, 900); lights(scene); scene.add(stars(500, 400));
-  let sys = null, key = '', star = null, worlds = {}, ship = null, ring = null, yaw = 0.6, pitch = 0.75, dist = 60, focus = new T.Vector3(), alive = true, raf = 0, drag = null, t0 = performance.now();
-  const calm = () => !!(opts.calm && opts.calm());
-  const mode = () => (opts.mode ? opts.mode() : 'system');
-  const orbitR = i => 9 + i * 7;
-  const posOf = (i, t) => { const a = i * 2.1 + (calm() ? 0 : t * 0.02 / (1 + i * 0.6)); return new T.Vector3(Math.cos(a) * orbitR(i), 0, Math.sin(a) * orbitR(i)); };
-  function makeShip() {   // a slim long hull: nose cone, spine, two swept fins, engine glow
-    const g = new T.Group(), hull = toon(0x9aa098);
-    add(g, new T.CylinderGeometry(0.16, 0.24, 2.2, 10), hull, [0, 0, 0], [0, 0, Math.PI / 2], 1.08);
-    add(g, new T.ConeGeometry(0.16, 0.6, 10), hull, [1.4, 0, 0], [0, 0, -Math.PI / 2], 1.08);
-    add(g, box(0.7, 0.05, 0.9), toon(0xd9a85a), [-0.6, 0, 0], [0, 0.35, 0], 1.1); add(g, box(0.5, 0.4, 0.05), toon(0xd9a85a), [-0.75, 0.2, 0]);
-    g.children.forEach(c => { c.userData.gen = true; }); const e = add(g, new T.SphereGeometry(0.2, 10, 8), glow(0x7fd8ff), [-1.2, 0, 0], null, 0); g.userData.eng = e; g.scale.setScalar(1.3); return g; }
-  /* v0.150: a Gale on the map as itself: its real hull (the same model the battle shows), nose along +x, the engine glow kept; the slim marker stays if there's no model */
-  const hullSig = X => X ? [X.shipName, (X.decks || []).length, (X.rooms || []).length, (X.parts || []).length, (X.windows || []).length, JSON.stringify(X.paint || {})].join('|') : '';
-  function dressShip(o, X, D) { if (!o) return; const sig = X && !X.station ? hullSig(X) : ''; if (o.userData.sig === sig) return; o.userData.sig = sig;
-    if (o.userData.gale) { o.remove(o.userData.gale); o.userData.gale = null; } let m = null; if (sig) { try { m = hullModel(X, D); } catch (e) { m = null; } }
-    o.children.forEach(c => { if (c.userData.gen) c.visible = !m; }); if (!m) return;
-    const hold = new T.Group(); m.rotation.y = -Math.PI / 2; hold.add(m); const bx = new T.Box3().setFromObject(hold), sz = bx.getSize(new T.Vector3()), ctr = bx.getCenter(new T.Vector3()); m.position.sub(ctr);
-    hold.scale.setScalar(2.6 / Math.max(0.5, sz.x, sz.z)); o.add(hold); o.userData.gale = hold; if (o.userData.eng) o.userData.eng.position.set(-1.45, 0, 0); }
-  /* v0.110: the galaxy alive in 3D: ships on their routes (shape and colour by kind), places we've found, relays, our craft in flight */
-  const KSHAPE = { trader: () => new T.OctahedronGeometry(0.9), poignant: () => new T.SphereGeometry(0.75, 10, 8), shuttle: () => new T.BoxGeometry(1.2, 1.2, 1.2), raider: () => new T.TetrahedronGeometry(1.0), tenant: () => new T.ConeGeometry(0.8, 1.4, 4), craft: () => new T.ConeGeometry(0.6, 1.6, 6) };
-  function tMarker(kind, color) { const g = new T.Group(), m = new T.Mesh((KSHAPE[kind] || KSHAPE.trader)(), toon(new T.Color(color || '#e0b04a').getHex())); g.add(m); const o = new T.Mesh(m.geometry, new T.MeshBasicMaterial({ color: 0x0e1a1e, side: T.BackSide })); o.scale.setScalar(1.18); g.add(o); return g; }
-  function vMarker(kind, color) { const g = new T.Group(), c = toon(new T.Color(color || '#9fd36a').getHex());
-    if (kind === 'village') { add(g, box(0.9, 0.7, 0.9), c, [0, 0.35, 0], null, 1.12); add(g, new T.ConeGeometry(0.8, 0.7, 4), c, [0, 1.05, 0], [0, Math.PI / 4, 0], 1.12); }
-    else if (kind === 'outpost') add(g, new T.ConeGeometry(0.6, 1.4, 3), c, [0, 0.7, 0], null, 1.12); else add(g, new T.OctahedronGeometry(0.75), c, [0, 0.75, 0], null, 1.12); return g; }
-  const tObjs = new Map(), sObjs = new Map(); let tList = [], tAt = -1;
-  const clGroup = new T.Group(); scene.add(clGroup); let clKey = '', clStars = {}, shipC = null, selRing = null, hereRing = null, rangeRing = null, tripLine = null;
-  (function galaxy() { const p = [], c = []; for (let i = 0; i < 2400; i++) { const arm = i % 2, rr = Math.pow(Math.random(), 0.6) * 260, a = rr * 0.03 + arm * Math.PI + (Math.random() - 0.5) * 0.6; p.push(Math.cos(a) * rr * 1.6, -320 + (Math.random() - 0.5) * 10, Math.sin(a) * rr * 1.6 - 200); const k = 1 - rr / 260; c.push(0.9 * k + 0.3, 0.75 * k + 0.25, 0.6 + 0.3 * (1 - k)); }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); const pts = new T.Points(g, new T.PointsMaterial({ size: 1.1, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.35 })); clGroup.add(pts); })();
-  function buildCluster(S, D) {
-    const M = S.map, W = D.cluster.size[0], H = D.cluster.size[1], BR = opts.branch ? opts.branch() : '', SHOW = x => !SIM.inBranch || SIM.inBranch(x, BR), k = BR + M.systems.map(x => SIM.chartLevel(x)).join('') + M.here + (M.trip ? M.trip.to + (M.trip.via ? 'v' : '') : '') + SIM.sensorRange() + '|' + (SIM.knownVillages ? SIM.knownVillages().length : 0) + '|' + Object.keys(SIM.relayPoints ? SIM.relayPoints() : {}).join(); if (k === clKey) return; clKey = k;
-    for (const o of [...clGroup.children]) if (o.userData.cl) clGroup.remove(o); clStars = {};
-    const at = (x, y) => new T.Vector3((x - W / 2) * 1.6, 0, (y - H / 2) * 1.6);
-    for (const sy of M.systems) { if (!SHOW(sy)) continue; const lv = SIM.chartLevel(sy), st = D.cluster.starTypes.find(t => t.id === sy.star), col = lv ? new T.Color(st.hex) : new T.Color('#55595a');
-      const m = add(clGroup, new T.SphereGeometry(lv ? 2.0 : 1.0, 16, 12), glow(col), at(sy.x, sy.y).toArray(), null, 0); m.userData.cl = true; m.userData.sys = sy.id; clStars[sy.id] = m;
-      if (lv) { const h = add(m, new T.SphereGeometry(3.1, 16, 12), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.18 }), [0, 0, 0], null, 0); const lb = labelPlane(sy.name, 16, 4); lb.position.set(0, 5, 0); m.add(lb); m.userData.lb = lb; } }
-    const mk = (r1, r2, c, op) => { const g = new T.Mesh(new T.RingGeometry(r1, r2, 64), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide, transparent: true, opacity: op })); g.rotation.x = -Math.PI / 2; g.userData.cl = true; clGroup.add(g); return g; };
-    const hs = M.systems.find(x => x.id === M.here); rangeRing = mk(SIM.sensorRange() * 1.6 - 0.25, SIM.sensorRange() * 1.6, 0x4fc2b2, 0.6); rangeRing.position.copy(at(hs.x, hs.y));
-    hereRing = mk(3.8, 4.4, 0xf0a63a, 1); hereRing.position.copy(at(hs.x, hs.y)); selRing = mk(4.8, 5.2, 0xf1e6d0, 0.8);
-    if (M.trip) { const a = M.trip.via || M.systems.find(x => x.id === M.trip.from), b = M.systems.find(x => x.id === M.trip.to); tripLine = new T.Line(new T.BufferGeometry().setFromPoints([at(a.x, a.y), at(b.x, b.y)]), new T.LineDashedMaterial({ color: 0xf0a63a, dashSize: 1.5, gapSize: 1 })); tripLine.computeLineDistances(); tripLine.userData.cl = true; clGroup.add(tripLine); }
-    if (!shipC) { shipC = makeShip(); shipC.scale.setScalar(2.2); } dressShip(shipC, S, D); shipC.userData.cl = true; clGroup.add(shipC); clGroup.userData.at = at;
-    const VK = D.villages && D.villages.kinds, RP = SIM.relayPoints ? SIM.relayPoints() : {};
-    for (const sy of M.systems) { if (!SHOW(sy) || !SIM.chartLevel(sy)) continue; const c = at(sy.x, sy.y);
-      if (VK && SIM.knownVillages) SIM.knownVillages(sy.id).slice(0, 4).forEach((vv, i) => { const mk2 = vMarker(vv.kind, (VK[vv.kind] || {}).color); mk2.position.copy(c).add(new T.Vector3(3.4 + i * 1.6, 0, -2.4)); mk2.userData.cl = true; clGroup.add(mk2); });
-      if (RP[sy.id]) { const rl = new T.Mesh(new T.TorusGeometry(1.0, 0.18, 6, 16), toon(0xb58cff)); rl.position.copy(c).add(new T.Vector3(-3.4, 1.2, -2.0)); rl.rotation.x = Math.PI / 2.6; rl.userData.cl = true; clGroup.add(rl); } }
-  }
-  function build(S, D) {
-    buildCluster(S, D);
-    sys = S.map.systems.find(x => x.id === S.map.here); const k = sys ? sys.id + sys.planets.map(p => p.scan).join('') : ''; if (k === key) return; key = k;
-    for (const o of [...scene.children]) if (o.userData.sys) scene.remove(o); worlds = {}; for (const id in sstations) { scene.remove(sstations[id]); scene.remove(sorbits[id]); delete sstations[id]; delete sorbits[id]; }
-    if (!sys) return; const st = D.cluster.starTypes.find(t => t.id === sys.star), sc = new T.Color(st ? st.hex : '#ffd27a');
-    star = add(scene, new T.SphereGeometry(3.2, 24, 16), glow(sc), [0, 0, 0], null, 0); star.userData.sys = true;
-    const halo = add(scene, new T.SphereGeometry(4.4, 24, 16), new T.MeshBasicMaterial({ color: sc, transparent: true, opacity: 0.18 }), [0, 0, 0], null, 0); halo.userData.sys = true;
-    sys.planets.forEach((p, i) => {
-      const pts = []; for (let a = 0; a <= 64; a++) pts.push(new T.Vector3(Math.cos(a / 64 * 6.283) * orbitR(i), 0, Math.sin(a / 64 * 6.283) * orbitR(i)));
-      const ln = new T.LineLoop(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: 0x3a4a63 })); ln.userData.sys = true; scene.add(ln);
-      const rad = { small: 0.9, medium: 1.3, large: 1.8 }[p.size] * (p.biome === 'gas_giant' ? 1.6 : 1), col = p.scan >= 1 ? (BIOMECOL[p.biome] || 0x888888) : 0x5a5a5a;
-      const m = add(scene, new T.SphereGeometry(rad, 20, 14), toon(col)); m.userData.sys = true; m.userData.pid = p.id; m.userData.i = i; m.userData.rad = rad;
-      if (p.biome === 'gas_giant' && p.scan >= 1) { const rg = add(m, new T.RingGeometry(rad * 1.4, rad * 2, 32), new T.MeshBasicMaterial({ color: 0xe8c88a, side: T.DoubleSide, transparent: true, opacity: 0.6 }), [0, 0, 0], [-1.2, 0, 0], 0); }
-      const lb = labelPlane(p.name, 7, 1.75); lb.position.set(0, rad + 1.5, 0); m.add(lb); m.userData.lb = lb;
-      worlds[p.id] = m;
-    });
-    if (!ship) ship = makeShip(); dressShip(ship, opts.state ? opts.state() : null, D); ship.userData.sys = true; scene.add(ship);
-    if (!ring) { ring = new T.Mesh(new T.RingGeometry(1, 1.15, 32), new T.MeshBasicMaterial({ color: 0xf0b44c, side: T.DoubleSide })); ring.rotation.x = -Math.PI / 2; } ring.userData.sys = true; scene.add(ring);
-  }
-  const ptrs = new Map(); let pinch = null, tapAt = null;
-  const ray = new T.Raycaster(), v2 = new T.Vector2();
-  function pick(e) { const b = cv.getBoundingClientRect(); v2.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(v2, cam); { const pool = [...(mode() === 'cluster' ? tObjs : sObjs).values()].filter(o => o.visible), hs = ray.intersectObjects(pool, true); if (hs.length && opts.onTapShip && hs[0].object.userData.ship) { opts.onTapShip(hs[0].object.userData.ship); return; } } if (mode() === 'cluster') { const hits = ray.intersectObjects(Object.values(clStars), false); if (hits.length && opts.onTapSys) opts.onTapSys(hits[0].object.userData.sys); return; } const sh = ray.intersectObjects(Object.values(sstations).filter(o => o.visible), true); if (sh.length && opts.onTapStation) { let o = sh[0].object; while (o && !o.userData.stid) o = o.parent; if (o) return opts.onTapStation(o.userData.stid); } const hits = ray.intersectObjects(Object.values(worlds), false); if (hits.length && opts.onTap) opts.onTap(hits[0].object.userData.pid); }
-  const pan = new T.Vector3();   // two fingers (or right-drag / shift-drag) slide the view around
-  const panBy = (dx, dy) => { const k = dist / 260, s = Math.sin(yaw), c = Math.cos(yaw); pan.x -= (dx * c - dy * s) * k * (mode() === 'cluster' ? 2.6 : 1); pan.z -= (-dx * s - dy * c) * k * (mode() === 'cluster' ? 2.6 : 1); };
-  cv.addEventListener('contextmenu', e => e.preventDefault());
-  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), dist, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; drag = null; tapAt = null; } else { drag = { x: e.clientX, y: e.clientY, yaw, pitch, pan: e.button === 2 || e.shiftKey, lx: e.clientX, ly: e.clientY }; tapAt = [e.clientX, e.clientY]; } });
-  cv.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; dist = Math.max(10, Math.min(140, pinch.dist * pinch.d / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])))); panBy(mx - pinch.mx, my - pinch.my); pinch.mx = mx; pinch.my = my; return; }
-    if (!drag) return; if (drag.pan) { panBy(e.clientX - drag.lx, e.clientY - drag.ly); drag.lx = e.clientX; drag.ly = e.clientY; return; }
-    yaw = drag.yaw - (e.clientX - drag.x) * 0.008; pitch = Math.max(0.15, Math.min(1.4, drag.pitch + (e.clientY - drag.y) * 0.006)); });
-  const up = e => { const was = ptrs.size; ptrs.delete(e.pointerId); if (e.type === 'pointerup' && was === 1 && tapAt && Math.abs(e.clientX - tapAt[0]) + Math.abs(e.clientY - tapAt[1]) < 8) pick(e); if (ptrs.size < 2) pinch = null; drag = null; tapAt = null; };
-  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(14, Math.min(140, dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
-  let lastW = 0, broke = null;
-  function frame() {
-    if (!alive) return; raf = requestAnimationFrame(frame); if (!cv.isConnected || document.hidden || covered() || cv.dataset.lost) return;
-    if (![dist, yaw, pitch, pan.x, pan.y, pan.z, focus.x, focus.y, focus.z].every(Number.isFinite)) { pan.set(0, 0, 0); focus.set(0, 0, 0); dist = 60; yaw = 0.6; pitch = 0.75; }
-    try { frame1(); } catch (e) { if (!broke) { broke = e; console.error('star map:', e); if (opts.onBroke) opts.onBroke(e); } }
-  }
-  const sstations = {}, sorbits = {};   // v0.83: fleet stations circle the sun on their own ring
-  function stationMini() { const g = new T.Group(), hull = toon(0xb9bcb4), trim = toon(0xc98a2e);
-    const rg = add(g, new T.TorusGeometry(1.7, 0.28, 8, 28), hull, [0, 0, 0], [Math.PI / 2, 0, 0], 1.06); rg.userData.spin = true;
-    add(g, new T.SphereGeometry(0.6, 14, 10), trim, [0, 0, 0], null, 1.08);
-    [0, 1, 2, 3].forEach(k => add(rg, new T.CylinderGeometry(0.07, 0.07, 1.7, 5), hull, [Math.cos(k * Math.PI / 2) * 0.85, Math.sin(k * Math.PI / 2) * 0.85, 0], [0, 0, k * Math.PI / 2 + Math.PI / 2], 0));
-    [-1, 1].forEach(sd => add(g, box(1.6, 0.05, 0.7), toon(0x2f4f8a), [sd * 3.0, 0, 0], null, 1.1));
-    add(g, new T.CylinderGeometry(0.08, 0.08, 4.4, 5), hull, [0, 0, 0], [0, 0, Math.PI / 2], 0);
-    g.scale.setScalar(0.9); return g; }
-  function stationsHere(t) {
-    const list = (opts.stations ? opts.stations() : []).filter(x => sys && x.sys === sys.id), seen = {}, n = sys ? sys.planets.length : 0;
-    list.forEach((x, i) => { seen[x.id] = true; let o = sstations[x.id];
-      let h = 7; for (const c of String(x.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-      const slot = n ? h % n : 0, R = n ? (slot < n - 1 ? (orbitR(slot) + orbitR(slot + 1)) / 2 : orbitR(n - 1) + 4) : 12;
-      if (!o) { o = stationMini(); o.userData.stid = x.id; const lb = labelPlane('🛰 ' + x.name, 8, 2); lb.position.set(0, 3.4, 0); o.add(lb); o.userData.lb = lb; scene.add(o); sstations[x.id] = o;
-        const pts = []; for (let a = 0; a <= 72; a++) pts.push(new T.Vector3(Math.cos(a / 72 * 6.283) * R, 0, Math.sin(a / 72 * 6.283) * R));
-        const ln = new T.LineLoop(new T.BufferGeometry().setFromPoints(pts), new T.LineDashedMaterial({ color: 0xc98a2e, dashSize: 1.2, gapSize: 1 })); ln.computeLineDistances(); scene.add(ln); sorbits[x.id] = ln; }
-      const a = (h % 628) / 100 + (calm() ? 0 : t * 0.012); o.position.set(Math.cos(a) * R, 0.4, Math.sin(a) * R); o.visible = true; sorbits[x.id].visible = true; o.userData.lb.lookAt(cam.position);
-      if (!calm()) o.children.forEach(c => { if (c.userData.spin) c.rotation.z += 0.004; }); });
-    for (const id in sstations) if (!seen[id]) { sstations[id].visible = false; sorbits[id].visible = false; }
-  }
-  const fships = {};   // v0.68: ships of the fleet in this system, as of their last check-in
-  function friendShips(t, mine) {
-    const list = (opts.friends ? opts.friends() : []).filter(k => sys && k.sys === sys.id), seen = {};
-    list.forEach((k, i) => { seen[k.fid] = true; let o = fships[k.fid];
-      if (!o) { o = makeShip(); o.userData.fr = true; const lb = labelPlane('The ' + k.ship, 7.5, 1.9); lb.position.set(0, 3.8, 0); o.add(lb); o.userData.lb = lb; scene.add(o); fships[k.fid] = o; }
-      if (opts.shipOf && (!o.userData.asked || t - o.userData.asked > 5)) { o.userData.asked = t || 0.001; try { dressShip(o, opts.shipOf(k.fid), opts.data ? opts.data() : null); } catch (e) {} }
-      const w = k.planet && worlds[k.planet], a = (calm() ? 0.8 : t * 0.6) + 2.2 + i * 1.3;
-      if (w) o.position.copy(w.position).add(new T.Vector3(Math.cos(a) * (w.userData.rad + 2.6), 1.0, Math.sin(a) * (w.userData.rad + 2.6)));
-      else o.position.set(Math.cos(a) * (orbitR(sys.planets.length) + 6), 1.2, Math.sin(a) * (orbitR(sys.planets.length) + 6));
-      if (mine && o.position.distanceTo(mine) < 1.6) o.position.y += 1.8;
-      o.rotation.set(0, -a, 0); o.visible = true; o.userData.lb.lookAt(cam.position); if (o.userData.eng) o.userData.eng.scale.setScalar(calm() ? 1 : 0.85 + 0.3 * Math.sin(t * 9 + i)); });
-    for (const id in fships) if (!seen[id]) fships[id].visible = false;
-  }
-  function refreshTraffic() { const n = performance.now(); if (n - tAt < 900) return; tAt = n; try { tList = opts.traffic ? opts.traffic() : []; } catch (e) { tList = []; } }
-  function clusterTraffic(S, at, t) {   // ships between the stars (docked ones wait by their star), and our craft in flight
-    refreshTraffic(); const D = opts.data ? opts.data() : null, KC = (D && D.traffic && D.traffic.kinds) || {}, seen = new Set(), M = S.map;
-    tList.forEach((f, i) => { const a = M.systems.find(x => x.id === f.from), b = M.systems.find(x => x.id === f.to); if (!a || !b) return; if (opts.branch && SIM.inBranch && (!SIM.inBranch(a, opts.branch()) || !SIM.inBranch(b, opts.branch()))) return;
-      seen.add(f.id); let o = tObjs.get(f.id); if (!o) { o = tMarker(f.craft ? 'craft' : f.kind, f.craft ? '#7fd3ff' : (KC[f.kind] || {}).color); o.userData.cl = true; o.traverse(q => { q.userData.ship = f.id; }); clGroup.add(o); tObjs.set(f.id, o); }
-      const k = f.docked ? 1 : Math.max(0, Math.min(1, f.k)), p = at(a.x, a.y).lerp(at(b.x, b.y), k); let h = 0; for (const c of String(f.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-      if (f.docked) { const ang = (h % 628) / 100; p.add(new T.Vector3(Math.cos(ang) * 4.6, 0.6, Math.sin(ang) * 4.6)); } else p.y = 1.5;
-      o.position.copy(p); o.visible = true; if (!calm()) o.rotation.y = t * 0.8 + i; o.scale.setScalar(f.docked ? 1.3 : 2.0); });
-    for (const [id, o] of tObjs) if (!seen.has(id)) { clGroup.remove(o); tObjs.delete(id); }
-  }
-  function systemTraffic(S, t, mine) {   // ships in this system: at a village's world, arriving from the edge, leaving for it
-    refreshTraffic(); const D = opts.data ? opts.data() : null, KC = (D && D.traffic && D.traffic.kinds) || {}, here = S.map.here, inS = (D && D.traffic && D.traffic.rules.inSystem) || 0.25, seen = new Set(), n = sys.planets.length;
-    const vil = SIM.knownVillages ? SIM.knownVillages(here) : [], dockedUs = new Set((S.npcDock || []).map(x => x.id));
-    tList.forEach((f, i) => { if (f.craft || (f.kind === 'raider' && f.docked)) return; const arr = f.to === here, dep = f.from === here; if (!arr && !dep) return; const kk = f.docked ? 1 : f.k; if (!f.docked && !(dep && kk < inS) && !(arr && kk > 1 - inS)) return;
-      seen.add(f.id); let o = sObjs.get(f.id); if (!o) { o = tMarker(f.kind, (KC[f.kind] || {}).color); o.scale.setScalar(0.55); o.userData.sys = true; o.traverse(q => { q.userData.ship = f.id; }); scene.add(o); sObjs.set(f.id, o); }
-      let h = 0; for (const c of String(f.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const ang = (h % 628) / 100;
-      if (f.docked) { if (dockedUs.has(f.id) && mine) o.position.copy(mine).add(new T.Vector3(Math.cos(ang + t * 0.2) * 2.4, 1.2, Math.sin(ang + t * 0.2) * 2.4));
-        else { const vv = vil[h % Math.max(1, vil.length)], pl = n ? sys.planets[h % n] : null, w = vv ? worlds[vv.planet] : pl ? worlds[pl.id] : null, a2 = ang + (calm() ? 0 : t * 0.3);
-          if (w) o.position.copy(w.position).add(new T.Vector3(Math.cos(a2) * (w.userData.rad + 2.2), 0.9, Math.sin(a2) * (w.userData.rad + 2.2))); else o.position.set(Math.cos(a2) * 8, 1, Math.sin(a2) * 8); } }
-      else { const edge = orbitR(n) + 34, d0 = dep ? 6 + (kk / inS) * edge : 6 + ((1 - kk) / inS) * edge; o.position.set(Math.cos(ang) * d0, 1.2, Math.sin(ang) * d0); }
-      o.visible = true; if (!calm()) o.rotation.y = t + i; });
-    for (const [id, o] of sObjs) if (!seen.has(id)) { scene.remove(o); sObjs.delete(id); }
-  }
-  function frame1() {
-    const [w, h] = size(); if (w !== lastW) { lastW = w; cam.aspect = w / h; cam.updateProjectionMatrix(); }
-    if (mode() === 'cluster' || !sys) { for (const id in fships) fships[id].visible = false; for (const id in sstations) { sstations[id].visible = false; sorbits[id].visible = false; } }
-    const S = opts.state(), t = (performance.now() - t0) / 1000; if (!S.map) { r.render(scene, cam); return; }
-    const md = mode(), inCl = md === 'cluster'; clGroup.visible = inCl; for (const o of scene.children) if (o.userData.sys) o.visible = !inCl; if (ship) ship.visible = !inCl && !!sys;
-    if (inCl && clGroup.userData.at) { const M = S.map, at = clGroup.userData.at, hs = M.systems.find(x => x.id === M.here), sel = M.systems.find(x => x.id === (opts.selected ? opts.selected() : M.here)) || hs;
-      for (const id in clStars) { const lb = clStars[id].userData.lb; if (lb) lb.lookAt(cam.position); }
-      let sp; if (M.trip) { const a = M.trip.via || M.systems.find(x => x.id === M.trip.from), b = M.systems.find(x => x.id === M.trip.to), k = Math.min(1, Math.max(0, (S.t - M.trip.start) / Math.max(1, M.trip.end - M.trip.start))); sp = at(a.x, a.y).lerp(at(b.x, b.y), k); shipC.lookAt(at(b.x, b.y)); shipC.rotateY(-Math.PI / 2); hereRing.visible = false; }
-      else { const c = at(hs.x, hs.y), a = calm() ? 0.5 : t * 0.5; sp = c.clone().add(new T.Vector3(Math.cos(a) * 3.6, 0.8, Math.sin(a) * 3.6)); shipC.rotation.set(0, -a, 0); hereRing.visible = true; }
-      shipC.position.copy(sp); shipC.userData.eng.scale.setScalar(calm() ? 1 : 0.85 + 0.3 * Math.sin(t * 9));
-      selRing.position.copy(at(sel.x, sel.y)); selRing.visible = sel !== hs;
-      clusterTraffic(S, at, t);
-      focus.lerp(pan.clone(), calm() ? 1 : 0.2); const R = dist * 2.6, P = Math.max(pitch, 0.9);
-      cam.position.set(focus.x + Math.sin(yaw) * Math.cos(P) * R, focus.y + Math.sin(P) * R, focus.z + Math.cos(yaw) * Math.cos(P) * R); cam.lookAt(focus); r.render(scene, cam); return; }
-    if (!sys) { r.render(scene, cam); return; }
-    for (const id in worlds) { const m = worlds[id]; m.position.copy(posOf(m.userData.i, t)); m.userData.lb.lookAt(cam.position); if (!calm()) m.rotation.y += 0.003; }
-    const M = S.map, at = M.at && worlds[M.at];
-    let sp;
-    if (M.hop && worlds[M.hop.from] && worlds[M.hop.to]) { const k = Math.min(1, Math.max(0, (S.t - M.hop.start) / Math.max(1, M.hop.end - M.hop.start))); const a = worlds[M.hop.from].position, b = worlds[M.hop.to].position; sp = a.clone().lerp(b, k); sp.y = Math.sin(k * Math.PI) * 3; ship.lookAt(b); ship.rotateY(-Math.PI / 2); }
-    else if (at) { const a = calm() ? 0.8 : t * 0.6; sp = at.position.clone().add(new T.Vector3(Math.cos(a) * (at.userData.rad + 1.6), 0.6, Math.sin(a) * (at.userData.rad + 1.6))); ship.rotation.set(0, -a, 0); }
-    else sp = new T.Vector3(orbitR(sys.planets.length) + 4, 0, 0);
-    ship.position.copy(sp); ship.userData.eng.scale.setScalar(calm() ? 1 : 0.85 + 0.3 * Math.sin(t * 9));
-    friendShips(t, sp); stationsHere(t); systemTraffic(S, t, sp);
-    if (at && !M.hop) { ring.visible = true; ring.position.set(at.position.x, -at.userData.rad - 0.4, at.position.z); ring.scale.setScalar(at.userData.rad + 0.8); } else ring.visible = false;
-    const fol = md === 'follow', goal = fol && (at || M.hop) ? ship.position.clone().add(pan) : pan.clone(); focus.lerp(goal, calm() ? 1 : fol ? 0.06 : 0.2);
-    const R = fol ? Math.min(dist, 30) : dist;
-    cam.position.set(focus.x + Math.sin(yaw) * Math.cos(pitch) * R, focus.y + Math.sin(pitch) * R, focus.z + Math.cos(yaw) * Math.cos(pitch) * R); cam.lookAt(focus);
-    r.render(scene, cam);
-  }
-  frame();
-  let lastMode = null;
-  return { shipsShown() { return { cluster: [...tObjs.values()].filter(o => o.visible).length, system: [...sObjs.values()].filter(o => o.visible).length, places: clGroup.children.filter(o => o.userData.cl && o.type === 'Group' && o !== shipC).length, gale: !!((ship && ship.userData.gale) || (shipC && shipC.userData.gale)) }; }, home() { pan.set(0, 0, 0); dist = 60; yaw = 0.6; pitch = 0.75; }, zoom(f) { dist = Math.max(10, Math.min(140, dist * f)); }, update(S, D) { build(S, D); try { dressShip(ship, S, D); dressShip(shipC, S, D); } catch (e) {} size(); if (mode() !== lastMode) { lastMode = mode(); pan.set(0, 0, 0); } }, attach(el) { el.appendChild(cv); size(); }, get lost() { return cv.dataset.lost === '1' || !!broke; }, dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); try { r.forceContextLoss(); } catch (_) {} cv.remove(); }, get canvas() { return cv; } };
-}
 /* ---------- a colony town (v0.43): ground, buildings, paths, people walking. Reads the state; the map and lists below hold everything ---------- */
 function townView(container, SIM, opts) {
   if (!ok) return null; opts = opts || {};
@@ -1014,5 +839,5 @@ function winFacing(S, w) {   // v0.133: which way a window looks, from the ship'
   const dk = S.decks && S.decks[w.deck || 0]; if (!dk) return 'outside'; const d = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }[w.side] || [0, 0], nx = w.x + d[0], ny = w.y + d[1], W0 = S.decks[0].w, H0 = S.decks[0].h;
   if (nx < 0 || ny < 0 || nx >= W0 || ny >= H0 || !dk.hull[ny * W0 + nx]) return 'outside'; return 'inside'; }
 function hullModel(S, D, x) { if (!ok) return null; try { MB = MB || hullView(null, null, { modelOnly: true }); return MB.model(S, D, x); } catch (e) { console.warn('hull model:', e); return null; } }   // v0.109: any ship's real exterior, centred, 1 unit a square
-root.V3D = { ok, shipView, exterior, hullView, person, robot, pose, hold, mutAnim, face: (...a) => root.PEOPLE.face(...a), creature, systemView, townView, hullModel, npcShipModel };
+root.V3D = { ok, shipView, exterior, hullView, person, robot, pose, hold, mutAnim, face: (...a) => root.PEOPLE.face(...a), creature, systemView: (...a) => root.STARMAP.view(...a), kit: { renderer, covered: () => covered(), add }, townView, hullModel, npcShipModel };
 })(window);
