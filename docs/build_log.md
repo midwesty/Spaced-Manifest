@@ -1,5 +1,11 @@
 # Build log
 
+## v0.349.0 — The ships you capture are the ships they were (Dec 29, 2026)
+- A captured ship is now **the ship it really was**: a skiff becomes a shuttle, a frigate becomes an armed freighter with a jump drive, and so on, with its own parts. Before, every one turned into the same gunship.
+- After a fight you command, **pick which of the ships you disabled to take**. It comes to you in better shape (65% instead of 40%).
+- Fights the crew handle still leave you a prize as they did before: one of the ships that came.
+- Freighters need a big berth, and bigger ships have more people aboard and more in the hold.
+
 ## v0.348.0 — Take command (Dec 29, 2026)
 - **Take command.** When raiders reach the ship, or you answer a call for help with the ship itself, you can fight it turn by turn. The clock waits while you decide and while you fight.
 - Winning pays about a quarter more than letting the crew handle it. Pull out and you lose half of what losing costs. There are no second tries.

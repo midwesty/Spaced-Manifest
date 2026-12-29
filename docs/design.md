@@ -840,3 +840,8 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - **Which fights:** raiders reaching the ship (or catching it), stepping in on an attack, and calls for help answered with the ship itself. Fights with only fleet ships come in step 8.
 - **Settling:** `battleFinish` hands the result back (`setup.cmd`), and the hazard or sortie finishes with it: winning pays 1.25 times, pulling out costs half of what losing does, the battle's own damage replaces the automatic damage, no separate salvage, one prize.
 - **Asked how often:** `S.cmdPref` ask, big (their strength at least 0.7 of ours) or never; `hazard.cmd` or `sortie.cmd` overrides it for one fight.
+
+## Captured ships (v0.349)
+- `data/events.json` `combat.kinds`: every kind of raider ship, its template (its real class), its parts, crew aboard, hold size, and how often one is left behind. `prizeToCraft` builds it; prizes from older saves (no kind) stay gunships.
+- The crew's own wins still leave a prize as before, now one of the ships that really came, at 40%. A fight you command offers any ship you disabled (`res.prizeOpts`, `pickPrize`), at 65%.
+- Freighters need a big berth. Bigger ships hold more people and cargo.

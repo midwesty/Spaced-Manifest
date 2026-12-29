@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.349.0",
+   "date": "Dec 29, 2026",
+   "title": "The ships you capture are the ships they were",
+   "items": [
+    "A captured ship is now the ship it really was: a skiff becomes a shuttle, a frigate becomes an armed freighter with a jump drive, and so on, with its own parts. Before, every one turned into the same gunship.",
+    "After a fight you command, pick which of the ships you disabled to take. It comes to you in better shape (65% instead of 40%).",
+    "Fights the crew handle still leave you a prize as they did before: one of the ships that came.",
+    "Freighters need a big berth, and bigger ships have more people aboard and more in the hold."
+   ]
+  },
+  {
    "v": "v0.348.0",
    "date": "Dec 29, 2026",
    "title": "Take command",

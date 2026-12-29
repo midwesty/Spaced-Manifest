@@ -1318,7 +1318,18 @@
       10,
       25
     ],
-    "keepAs": "escort",
+    "_kinds": "v0.349: what each kind of raider ship becomes when we keep it: its template (so its real class), its parts, how many are aboard, how full its hold is, and how often a crew-won fight leaves one behind. keepCondCmd: condition when the captain fought it by hand.",
+  "keepCondCmd": 65,
+  "kinds": {
+   "skiff": {"tpl": "courier", "crew": [2, 5], "hold": 0.7, "w": 3, "cells": ["engine", "gun", "cockpit", "engine", "cargo", "sensor"]},
+   "mender": {"tpl": "courier", "crew": [3, 6], "hold": 0.8, "w": 1, "cells": ["engine", "cabin", "cockpit", "engine", "medbed", "medbed"]},
+   "jammer": {"tpl": "courier", "crew": [3, 6], "hold": 0.8, "w": 1, "cells": ["engine", "sensor", "cockpit", "engine", "sensor", "tank"]},
+   "gunship": {"tpl": "escort", "crew": [3, 8], "hold": 1, "w": 4, "cells": ["engine", "armor", "gun", "cockpit", "engine", "gun", "armor", "sensor"]},
+   "brute": {"tpl": "escort", "crew": [4, 8], "hold": 1, "w": 2, "cells": ["engine", "armor", "armor", "cockpit", "engine", "gun", "armor", "armor"]},
+   "frigate": {"tpl": "hauler", "crew": [5, 9], "hold": 1.5, "w": 1, "cells": ["engine", "gun", "cargo", "armor", "cockpit", "engine", "jump", "cabin", "cargo", "sensor", "engine", "gun", "tank", "armor", "cargo"]},
+   "carrier": {"tpl": "hauler", "crew": [6, 10], "hold": 1.6, "w": 0, "cells": ["engine", "cabin", "cargo", "gun", "cockpit", "engine", "jump", "medbed", "cargo", "sensor", "engine", "tank", "cargo", "gun", "armor"]}
+  },
+  "keepAs": "escort",
     "keepCond": 40,
     "captiveOdds": 0.3,
     "captives": [
