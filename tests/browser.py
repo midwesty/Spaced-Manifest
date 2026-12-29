@@ -2504,6 +2504,19 @@ def border(pg, mid):   # v0.343: find an order in whichever group holds it (Atta
     return False
 
 def seg_battles(pg, name):
+    # v0.347 and v0.348: raiders reach us; intel on the card; the clock waits; take command, back out of the prep, then let the crew handle it
+    try:
+        pg.evaluate("() => { const S = SIM.S; document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; S.cfg.switches.events = true; S.hazard = null; SIM.spawnHazard('raiders', 1); UI_DEBUG.hazSeen = S.hazard.uid; S.hazard.picks = { posture: 'fight' }; SIM.advance(120); }")
+        pg.wait_for_selector('#cmdgo', timeout=8000); t0 = pg.evaluate('SIM.S.t')
+        if pg.locator('.sheet .intel').count() < 1: errors.append(f'{name}: no intel on the Take command pop-up')
+        pg.click('#cmdgo'); pg.wait_for_selector('#bpgo', timeout=8000)
+        if pg.locator('#bpmis').count(): errors.append(f'{name}: a fight that came to us offers other missions')
+        pg.click('#bpx'); pg.wait_for_selector('#cmdback', timeout=8000)
+        if pg.evaluate('SIM.S.t') != t0: errors.append(f'{name}: the clock moved while a fight was waiting')
+        pg.click('#cmdback'); pg.wait_for_selector('#cmdauto', timeout=8000); pg.click('#cmdauto'); pg.wait_for_timeout(400)
+        if pg.evaluate('!!SIM.S.cmdWait || !!SIM.S.hazard'): errors.append(f'{name}: letting the crew handle it did not settle the fight')
+        pg.evaluate("() => { document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; SIM.S.cfg.switches.events = false; }")
+    except Exception as e: errors.append(f'{name}: take command broke: {str(e)[:200]}')
     # v0.125: a battle, start to finish: the Battle stations card, orders, a helm move, the summary, back to the ship
     if pg.locator('#helmbar').count(): pg.click('#helmback'); pg.wait_for_timeout(1500)
     pg.keyboard.press('Escape'); pg.wait_for_timeout(200); pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_timeout(400)

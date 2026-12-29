@@ -833,3 +833,10 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - **What the card says is what's there:** `foes(key)` turns a strength number into the same list of ships every time, and a bounty or defence battle uses that list (`setup.foes` in `js/battle.js`).
 - **Worlds, creatures and peoples** use what scans already found (`placeIntel`).
 - **Strange signs:** `js/riftmap.js` draws the edge of the cluster and the sleeping knot at Landfall; words in `data/rift.json`; switch `riftSigns`. Scenery until the Rift opens.
+
+## Take Command (v0.348)
+- **Engine:** `js/command.js` (kit `SIM.command`), pop-up and choices in `js/ui/command.js`, numbers in `data/battle.json` `command`, switch `command`.
+- **How it waits:** a fight the ship is in sets `S.cmdWait` and `advance()` stops there while `command.live()` says someone's at this ship's helm. If nobody is (closed game, catch-up, another helm), `auto()` settles it by the old rules.
+- **Which fights:** raiders reaching the ship (or catching it), stepping in on an attack, and calls for help answered with the ship itself. Fights with only fleet ships come in step 8.
+- **Settling:** `battleFinish` hands the result back (`setup.cmd`), and the hazard or sortie finishes with it: winning pays 1.25 times, pulling out costs half of what losing does, the battle's own damage replaces the automatic damage, no separate salvage, one prize.
+- **Asked how often:** `S.cmdPref` ask, big (their strength at least 0.7 of ours) or never; `hazard.cmd` or `sortie.cmd` overrides it for one fight.

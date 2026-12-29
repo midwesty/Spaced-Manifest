@@ -2232,6 +2232,13 @@
    "title": "Something asleep",
    "text": "There's something out past the last world at Landfall. It isn't doing anything. You can listen to it once a day.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:command",
+   "cat": "battle",
+   "title": "Take command",
+   "text": "When a fight reaches the ship, you can fight it yourself. The clock waits while you decide and while you fight. Winning pays about a quarter more than letting the crew handle it, but there are no second tries: lose or pull out, and it counts. If the game is closed, the crew handle it. Choose how often you're asked: always, big fights only, or never (Menu, Settings).",
+   "_placeholder": true
   }
  ],
  "fixes": {

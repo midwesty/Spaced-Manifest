@@ -1,5 +1,13 @@
 # Build log
 
+## v0.348.0 — Take command (Dec 29, 2026)
+- **Take command.** When raiders reach the ship, or you answer a call for help with the ship itself, you can fight it turn by turn. The clock waits while you decide and while you fight.
+- Winning pays about a quarter more than letting the crew handle it. Pull out and you lose half of what losing costs. There are no second tries.
+- You choose ahead of time: on the bridge's decision, or with **I'll command** beside Send them.
+- Fights you didn't plan ask first. Menu, Settings: **Always ask**, **Big fights only**, or **Never**.
+- If the game is closed, the crew handle it the way they always have.
+- The ships you meet are the ones your intel counted.
+
 ## v0.347.0 — Know before you go, and something asleep at Landfall (Dec 29, 2026)
 - **Intel.** Before you go, the game tells you what it knows about trouble: who, how many, and what shape they're in. Three levels: Unknown, Rough, Clear. It's on mission planning, calls for help, bounties, raider bases, and raiders heading for the ship.
 - **Scan first** sweeps with the ship's sensors, one thing at a time. **Send a scout** flies one craft and one pilot ahead to look. Having looked adds a few points to your odds.

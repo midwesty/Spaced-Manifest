@@ -9,7 +9,7 @@ function make(C) {
   /* ---------- what a key stands for: d: a distress call, h: the danger coming at us, j: a bounty or defence job, c: raiders on the ground ---------- */
   function find(k) { const S = C.S, id = String(k).slice(2);
     if (k[0] === 'd') { const d = (S.distress || []).find(x => x.id === id); return d && { t: 'ships', sys: d.sys, str: d.str, fac: 'raiders', until: d.until, name: 'the raiders attacking ' + d.name }; }
-    if (k[0] === 'h') { const h = S.hazard; return h && String(h.uid) === id && h.str > 0 ? { t: 'ships', sys: C.at(), coming: true, str: h.str, fac: h.kind === 'raiders' ? 'poignant' : 'raiders', until: h.at, name: 'the ships ahead' } : null; }
+    if (k[0] === 'h') { const h = S.hazard; return h && String(h.uid) === id && h.str > 0 ? { t: 'ships', sys: C.at(), coming: true, str: h.str, fac: h.kind === 'raiders' ? 'poignant' : 'raiders', until: h.at, name: h.kind === 'raiders' ? 'the raiders' : 'the raiders attacking that ship' } : null; }
     if (k[0] === 'j') { const a = ((S.fj || {}).active || []).find(x => x.id === id); return a && (a.type === 'bounty' || a.type === 'defend') ? { t: 'ships', sys: a.destSys, str: X().jobStrength[clamp(a.tier || 0, 0, 2)], fac: 'raiders', until: a.until, lead: a.type === 'bounty' ? a.target : null, name: a.type === 'bounty' ? a.target || 'the target' : 'the raiders at ' + a.destName } : null; }
     if (k[0] === 'c') { const c = (S.contracts || []).find(x => String(x.id) === id); return c && X().ground[c.type] ? { t: 'ground', sys: c.sys, G: X().ground[c.type], until: c.until, name: c.label } : null; }
     return null; }
@@ -31,7 +31,7 @@ function make(C) {
       out.lines = [['Who', lv >= 1 ? fl + (o.lead ? ', led by ' + o.lead : '') : 'Can’t tell yet'], ['How many', lv === 2 ? n + ' ship' + (n > 1 ? 's' : '') + ': ' + Object.entries(cnt).map(([c, m]) => m + ' ' + CL(c).toLowerCase() + (m > 1 ? 's' : '')).join(', ') : lv === 1 ? (n <= 2 ? 'One or two ships' : n <= 4 ? 'Three or four ships' : 'Five ships or more') : 'Can’t tell yet'], ['Condition', lv === 2 ? condW(av).replace(/^./, c => c.toUpperCase()) + ' (hulls about ' + Math.round(av) + '%)' : lv === 1 ? 'Can’t tell yet' : 'Can’t tell yet']]; if (lv === 2) out.str = Math.round(o.str); }
     else { const q = squad(k, o), G = o.G; out.lines = [['Who', lv >= 1 ? G.who : 'Can’t tell yet'], ['How many', lv === 2 ? 'About ' + q.n + ' people' : lv === 1 ? (q.n <= 6 ? 'A handful of people' : 'A dozen or so people') : 'Can’t tell yet'], ['Condition', lv === 2 ? ['Tired and short of food', 'Rested and ready', 'Well armed and dug in'][q.cond] : 'Can’t tell yet']]; }
     const q = all()[k] || {}; out.busy = q.scan && C.S.t < q.scan ? q.scan : 0; out.scout = (C.S.sorties || []).find(s => s.kind === 'scout' && s.target === 'i:' + k) || null; out.bonus = bonus(k);
-    if (lv < 2 && !out.busy) out.scanWhy = scanWhy(k); if (lv < 2 && !out.scout && !(o.coming)) out.scoutWhy = scoutPlan(k).why; return out; }
+    if (lv < 2 && !out.busy) { const w = scanWhy(k); if (w !== 'There isn’t time.' || !o.coming) out.scanWhy = w; } if (lv < 2 && !out.scout && !(o.coming)) out.scoutWhy = scoutPlan(k).why; return out; }
   const bonus = k => { const q = all()[k]; return on() && q && q.did ? X().bonus[clamp(q.lv, 0, 2)] : 0; };   // looking first pays: a few points on the odds
   /* ---------- a sensor sweep ---------- */
   const scanMins = () => Math.round(clamp(X().scan.hours[1] - C.sensors() * X().scan.perSensor, X().scan.hours[0], X().scan.hours[1]) * 60);

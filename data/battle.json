@@ -1,4 +1,5 @@
 {
+ "command": { "_about": "v0.348: fights the ship is in, fought by hand. bigShare: a fight is big when their strength is at least this share of ours. reward: how much better it pays.", "bigShare": 0.7, "reward": 1.25 },
  "_about": "v0.125: turn-based battles (Stage 1, single player). Every number here is tunable. Move and enemy names are Mat's to rewrite (flagged _placeholder). IDs never change; labels can.",
  "_placeholder": true,
  "rules": {

@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.348.0",
+   "date": "Dec 29, 2026",
+   "title": "Take command",
+   "items": [
+    "Take command. When raiders reach the ship, or you answer a call for help with the ship itself, you can fight it turn by turn. The clock waits while you decide and while you fight.",
+    "Winning pays about a quarter more than letting the crew handle it. Pull out and you lose half of what losing costs. There are no second tries.",
+    "You choose ahead of time: on the bridge's decision, or with I'll command beside Send them.",
+    "Fights you didn't plan ask first. Menu, Settings: Always ask, Big fights only, or Never.",
+    "If the game is closed, the crew handle it the way they always have.",
+    "The ships you meet are the ones your intel counted."
+   ]
+  },
+  {
    "v": "v0.347.0",
    "date": "Dec 29, 2026",
    "title": "Know before you go, and something asleep at Landfall",

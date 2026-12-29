@@ -5434,6 +5434,29 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const J = JSON.parse(A.serialize()); const Z = freshSim(); Z.load(J); ok(Z.intel.level('c:cT') === 2, 'it survives a save'); S.cfg.switches.intel = false; ok(I.read('c:cT') === null && I.bonus('c:cT') === 0 && I.inSystem(here).length === 0, 'switched off, it’s gone'); S.contracts = []; S.cfg.switches.intel = true; I.step(); ok(!S.intel['c:cT'], 'old notes are cleared away');
   console.log('286 intel ok');
 }
+// ---- 287. v0.348: take command ----
+{
+  const mk = seed => { const A = freshSim(); A.newGame(seed); A.S.cfg.switches.events = true; A.createCaptain({ first: 'T', last: 'C', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } }); for (const k of ['food', 'air', 'water', 'fuel', 'metals', 'parts']) A.S.res[k] = 5000; A.S.flags = { firstMeteor: true, firstRaid: true }; A.S.hazNext = 1e9; return A; };
+  const BT = require('../js/battle.js'), fin = (A, how, n) => { const su = A.battleSetup(A.command.setup()); return A.battleFinish({ result: how, disabled: how === 'won' ? BT.start(su, A.D).ships.filter(s => s.side === 'them').slice(0, n || 9) : [], faction: su.faction, tier: 1, rounds: 3, galeLostFrac: 0.1, replay: { setup: su, rec: [] }, wings: [], used: {} }); };
+  const raid = (A, pick, cmd) => { A.spawnHazard('raiders', 1); A.pickHazard('posture', pick); if (cmd != null) A.S.hazard.cmd = cmd; A.advance(120); };
+  // nobody there: the crew handle it, exactly as before
+  { const A = mk(31); raid(A, 'fight'); ok(!A.S.hazard && !A.S.cmdWait && A.S.hazLog.length === 1, 'with no one at the helm, nothing waits'); }
+  // someone there: the clock waits
+  { const A = mk(31); A.command.setLive(() => true); raid(A, 'fight'); const t = A.S.t; ok(A.S.cmdWait && A.S.hazard, 'it waits'); A.advance(600); ok(A.S.t === t, 'time stands still'); const o = A.command.setup(), F = A.intel.foes(o.intel), su = A.battleSetup(o); ok(su.foes.length === F.length && !su.counts, 'the counted ships, and it isn’t one of today’s fights');
+    const p0 = A.S.res.parts, z0 = A.S.prizes ? A.S.prizes.length : 0, r = fin(A, 'won'); ok(!A.S.cmdWait && !A.S.hazard && /took command/.test(r.cmd) && A.S.res.parts > p0 && !Object.keys(r.got).length, 'won: ' + r.cmd); ok(r.prize && (A.S.prizes || []).length === z0 + 1, 'one prize, not two (' + z0 + ' to ' + (A.S.prizes || []).length + ')'); A.advance(60); ok(A.S.t === t + 60, 'and time moves on'); }
+  { const A = mk(32); A.command.setLive(() => true); raid(A, 'fight'); const f0 = A.S.res.food, r = fin(A, 'withdrew'); ok(f0 - A.S.res.food > 0 && f0 - A.S.res.food < 25 && /broke off/.test(r.cmd), 'pulling out costs half: ' + r.cmd); }
+  { const A = mk(33); A.command.setLive(() => true); raid(A, 'fight'); const f0 = A.S.res.food; fin(A, 'lost'); ok(f0 - A.S.res.food === 25 && A.S.hazLog.slice(-1)[0].outcome === 'bad', 'losing costs it all'); }
+  // the setting, and the choice for one fight
+  { const A = mk(34); A.command.setLive(() => true); A.command.setPref('never'); raid(A, 'fight'); ok(!A.S.cmdWait && !A.S.hazard, 'never: the crew do it'); raid(A, 'fight', true); ok(A.S.cmdWait, 'unless you said you would'); A.command.auto(); ok(!A.S.cmdWait && !A.S.hazard && A.S.hazLog.length === 2, 'let the crew handle it after all'); A.command.setPref('ask'); raid(A, 'fight', false); ok(!A.S.cmdWait, 'or said you wouldn’t'); raid(A, 'pay'); ok(!A.S.cmdWait, 'paying is not a fight');
+    A.command.setPref('big'); A.shipStats().val; A.spawnHazard('raiders', 1); A.S.hazard.str = 0.1; A.S.hazard.picks = { posture: 'fight' }; const g0 = A.command.big(0.1); A.advance(120); ok(!!A.S.cmdWait === g0, 'big fights only'); }
+  // closing the game while it waits
+  { const A = mk(35); A.command.setLive(() => true); raid(A, 'fight'); const B = freshSim(); B.load(JSON.parse(A.serialize())); B.S.offlineRun = true; B.command.setLive(() => true); B.advance(300); B.S.offlineRun = false; ok(!B.S.cmdWait && !B.S.hazard, 'closed the game: the crew handled it'); }
+  // running: they catch you or they don't, decided once
+  { let held = 0, away = 0; for (let i = 0; i < 12; i++) { const A = mk(50 + i); A.command.setLive(() => true); raid(A, 'run'); if (A.S.cmdWait) held++; else away++; } ok(held > 0 && away > 0, 'run: ' + away + ' got away, ' + held + ' had to fight'); }
+  // answering a call with the ship
+  { const A = mk(36), S = A.S; A.command.setLive(() => true); S.distress = [{ id: 'rdC', sys: S.map.here, ship: 'x', name: 'the Lark', pid: 'poignant', crew: 3, str: 12, at: S.t, until: S.t + 5000 }]; const c0 = A.econ().treasury, e = A.launchSortie({ kind: 'fight', target: 'rdC', craft: [], crew: [], gale: true, cmd: true }); ok(e === '', 'going: ' + e); let g = 0; while (!S.cmdWait && g++ < 40) A.advance(60); ok(S.cmdWait && S.cmdWait.src === 'sortie' && S.distress.length === 1, 'we’re there, and it waits'); const r = fin(A, 'won'); ok(S.distress.length === 0 && A.econ().treasury > c0 && /drove the raiders off/.test(r.cmd), 'saved them: ' + r.cmd); A.advance(300); ok(!S.sorties.length, 'home'); }
+  console.log('287 command ok');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);
